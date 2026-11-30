@@ -10,6 +10,7 @@ import lecture
 import score
 import gemini_tts
 import review_clips
+import dispatch_codex
 sys.path.insert(0,str(lecture.KIT/"scripts"))
 from prepare_narration import voice_budget
 from locate_feedback import to_frame, locate
@@ -151,3 +152,13 @@ class V2WorkflowTests(unittest.TestCase):
         gaps = review_clips.parse_srt_gaps(srt, 10)
         self.assertEqual(len(gaps), 1)
         self.assertEqual(float(gaps[0][0]), 5.5)
+
+    def test_dispatch_codex_command_and_prompts(self):
+        issue = {"number": 7, "title": "[Episode] L01 - Pilot", "url": "https://example/issues/7", "body": "实现 L01 首幕"}
+        prompt = dispatch_codex.build_issue_prompt(issue)
+        self.assertIn("Closes #7", prompt)
+        self.assertIn("stage:in-review", prompt)
+        cmd = dispatch_codex.build_codex_command(prompt)
+        self.assertEqual(cmd[:5], ["codex", "exec", "-m", "gpt-6.2-astra", "-c"])
+        self.assertIn('model_reasoning_effort="max"', cmd)
+        self.assertIn("sandbox_workspace_write.network_access=true", cmd)

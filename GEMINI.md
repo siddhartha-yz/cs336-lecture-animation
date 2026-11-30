@@ -58,6 +58,14 @@ Gemini Agent 担任 **总策划 + 一手来源把关人 + 声音导演（Gemini 
    - 本机已生成的配音与帧钟清单路径（`local/voice/<id>/voice-manifest.json`）；
    - 关键视觉装置、禁止事项（依据 `VISUAL_CONSTITUTION_v2.md`）与验收清单。
 2. 打上标签：`stage:ready-for-codex`、`owner:codex`、`type:episode`。
+3. 如用户授权直接由命令行接力触发本地 Codex CLI（默认固定 `gpt-6.2-astra` + `reasoning effort = max`），执行：
+   ```bash
+   python3 pipeline/dispatch_codex.py --issue <issue_number>
+   ```
+   若后续审片退回返工，可执行：
+   ```bash
+   python3 pipeline/dispatch_codex.py --pr <pr_number>
+   ```
 
 ---
 

@@ -24,10 +24,11 @@ python3 pipeline/gemini_tts.py --intake intake/l01 --out local/voice/l01 --voice
 # 4. 锁稿校验后开 GitHub Issue (stage:ready-for-codex)
 python3 pipeline/lecture.py check l01
 
-# 5. 本地 Codex CLI 认领 Issue 并初始化 Remotion 工程
-python3 pipeline/lecture.py bootstrap l01
+# 5. 一键唤起本地 Codex CLI（默认 gpt-6.2-astra @ max）认领 Issue、实现 Remotion 并提 PR
+python3 pipeline/dispatch_codex.py --issue <issue_number>
 
-# 6. 本地渲染后切出 <10MB 审片切片供 Gemini 多模态审查
+# （也可由 Codex CLI 内部手动执行 bootstrap 与 <10MB 审片切片）
+python3 pipeline/lecture.py bootstrap l01
 python3 pipeline/review_clips.py --input local/renders/l01/l01-pilot.mp4 --out local/review-clips/l01
 ```
 
