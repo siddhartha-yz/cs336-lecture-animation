@@ -16,23 +16,23 @@ import urllib.request
 import wave
 
 DEFAULT_MODEL = "gemini-2.5-flash-preview-tts"
-DEFAULT_VOICE = "Charon"
+DEFAULT_VOICE = "Orus"
 DEFAULT_FPS = 60
 DEFAULT_SAMPLE_RATE = 24000
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 BASE_STYLE = (
-    "请用自然、沉稳、带着好奇心的中文科普讲者口吻朗读，像给同行朋友面对面讲清楚原理一样。"
-    "避免新闻联播式播音腔、避免浮夸的营销号腔，也不要句尾机械硬降调。"
-    "中英文技术术语平顺融合，保持真实呼吸感和自然的逻辑停顿。"
+    "请用低沉、厚重、干练沉稳的高校教授讲课口吻朗读。语速保持自然流畅的正常人类讲课节奏（约每分钟两百五到两百七十字），"
+    "干脆利落、绝不拖腔或放慢念字，句间停顿简洁紧凑，只在核心提问后略微留白。"
+    "吐字清晰扎实，绝不轻浮、不浮夸，也避免机械播音腔。中英文技术术语平顺融合，UTF-8 统一读作 U-T-F-八。"
 )
 
 EMOTION_DIRECTIONS = {
-    "E1": "悬念自然抬起，问句末尾略微留白，给听众思考空间。",
-    "E2": "轻松点破一个有趣的现象，语气温和带一点会心感。",
-    "E3": "清晰平实地讲清因果与数值，不赶语速，关键词略作轻重区分。",
-    "E4": "转折干脆利落，重音自然落在意料之外的变化上。",
-    "E5": "沉静收束，最后几个字放稳落地。",
+    "E1": "语速稳健，自然抛出核心问题，问句末尾略微留白。",
+    "E2": "沉稳利落地点出反直觉现象，克制笃定，不浮夸、不拖沓。",
+    "E3": "清晰干练地讲清因果与数值，节奏流畅紧凑，关键词自然加重。",
+    "E4": "转折干脆有力，重音落在关键机制上，不放慢拖音。",
+    "E5": "沉静收束，尾音干净落地。",
 }
 
 
@@ -111,7 +111,17 @@ def wav_duration(path):
         return wf.getnframes() / wf.getframerate()
 
 
-def call_gemini_tts(api_key, model, voice_name, prompt_text, timeout=120, retries=3):
+def parse_retry_delay(detail, default=22.0):
+    m = re.search(r"retryDelay[\"']?\s*[:=]\s*[\"']?(\d+(?:\.\d+)?)s", detail)
+    if m:
+        return min(90.0, float(m.group(1)) + 1.5)
+    m = re.search(r"retry in (\d+(?:\.\d+)?)s", detail, re.I)
+    if m:
+        return min(90.0, float(m.group(1)) + 1.5)
+    return default
+
+
+def call_gemini_tts(api_key, model, voice_name, prompt_text, timeout=120, retries=4):
     url = f"{API_BASE}/{model}:generateContent"
     payload = json.dumps(build_request_payload(prompt_text, voice_name)).encode("utf-8")
     headers = {
@@ -132,15 +142,22 @@ def call_gemini_tts(api_key, model, voice_name, prompt_text, timeout=120, retrie
         except (urllib.error.HTTPError, urllib.error.URLError, KeyError, StopIteration, TimeoutError) as e:
             last_err = e
             detail = ""
+            wait_s = 2.0 * attempt
             if isinstance(e, urllib.error.HTTPError):
                 try:
-                    detail = e.read().decode("utf-8", errors="replace")[:400]
+                    detail = e.read().decode("utf-8", errors="replace")[:500]
                 except Exception:
                     detail = ""
                 if e.code in (400, 401, 403, 404):
                     raise RuntimeError(f"Gemini TTS API 错误 ({e.code}): {detail}") from e
+                if e.code == 429:
+                    low = detail.lower()
+                    if "perday" in low or "per day" in low or "daily" in low or "limit: 0" in low:
+                        raise RuntimeError(f"Gemini TTS 触发每日或零配额上限 (429): {detail}") from e
+                    wait_s = parse_retry_delay(detail)
             if attempt < retries:
-                time.sleep(2 * attempt)
+                print(f"[retry {attempt}/{retries}] 遇 {last_err}，等待 {wait_s:.1f}s...", flush=True)
+                time.sleep(wait_s)
             else:
                 raise RuntimeError(f"Gemini TTS 调用失败（已重试 {retries} 次）：{last_err} {detail}") from last_err
 
@@ -228,6 +245,19 @@ def synthesize_cues(cues, out_dir, model, voice_name, fps, style, api_key, call_
         old = json.loads(manifest_path.read_text(encoding="utf-8"))
         existing = {item["id"]: item for item in old.get("cues", [])}
 
+    def write_manifest(items):
+        manifest = {
+            "engine": "gemini-native-tts",
+            "model": model,
+            "voice": voice_name,
+            "fps": fps,
+            "total_seconds": round(sum(r["seconds"] for r in items), 4),
+            "total_frames": sum(r["frames"] for r in items),
+            "cues": items,
+        }
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return manifest
+
     records = []
     for cue in cues:
         cid = cue["id"]
@@ -245,33 +275,25 @@ def synthesize_cues(cues, out_dir, model, voice_name, fps, style, api_key, call_
             seconds = write_pcm_wav(pcm, wav_path, sample_rate=rate)
             reused = False
         frames = round(seconds * fps)
-        records.append(
-            {
-                "id": cid,
-                "sub": cue.get("sub", tts_text),
-                "tts": tts_text,
-                "emotion": emotion,
-                "wav": str(wav_path.relative_to(out_dir).as_posix()),
-                "seconds": round(seconds, 4),
-                "frames": frames,
-                "cache_key": digest,
-                "reused": reused,
-            }
-        )
+        rec = {
+            "id": cid,
+            "sub": cue.get("sub", tts_text),
+            "tts": tts_text,
+            "emotion": emotion,
+            "wav": str(wav_path.relative_to(out_dir).as_posix()),
+            "seconds": round(seconds, 4),
+            "frames": frames,
+            "cache_key": digest,
+            "reused": reused,
+        }
+        records.append(rec)
+        existing[cid] = rec
+        # Checkpoint manifest incrementally so partial runs resume cleanly.
+        write_manifest(list(existing.values()))
         tag = "reuse" if reused else "synth"
         print(f"[{tag}] {cid}: {seconds:.2f}s ({frames}f @ {fps}fps)", flush=True)
 
-    manifest = {
-        "engine": "gemini-native-tts",
-        "model": model,
-        "voice": voice_name,
-        "fps": fps,
-        "total_seconds": round(sum(r["seconds"] for r in records), 4),
-        "total_frames": sum(r["frames"] for r in records),
-        "cues": records,
-    }
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return manifest
+    return write_manifest(records)
 
 
 def main():
@@ -286,6 +308,7 @@ def main():
     p.add_argument("--only", nargs="+", help="仅合成指定意群 id（用于试点试听）")
     p.add_argument("--fps", type=int, default=DEFAULT_FPS)
     p.add_argument("--concat-preview", action="store_true", help="使用 ffmpeg 拼合为单个 preview.mp3 试听")
+    p.add_argument("--single-shot", action="store_true", help="把选中意群合并为单次 API 请求合成，避免音色漂移并节省配额")
     p.add_argument("--gap-seconds", type=float, default=0.35, help="拼合试听时的句间停顿秒数")
     p.add_argument("--plan", action="store_true", help="仅打印计划与导演指令，不发起网络请求")
     a = p.parse_args()
@@ -294,6 +317,10 @@ def main():
         brief, cues = load_cues(a.intake, only=a.only)
         voice_name = strip_voice_prefix(a.voice or brief.get("voice", DEFAULT_VOICE))
         fps = brief.get("fps", a.fps)
+        if a.single_shot and len(cues) > 1:
+            merged_sub = "\n\n".join(c["sub"] for c in cues)
+            merged_tts = "\n\n".join(c["tts"] for c in cues)
+            cues = [{"id": "pilot_full", "sub": merged_sub, "tts": merged_tts, "emotion": "E3"}]
     else:
         cues = [{"id": "sample", "sub": a.text, "tts": a.text, "emotion": "E3"}]
         voice_name = strip_voice_prefix(a.voice or DEFAULT_VOICE)

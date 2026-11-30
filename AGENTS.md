@@ -1,8 +1,8 @@
 # CS336 动画制作 · ChatGPT / 本地 Codex CLI 执行规范（v2）
 
 本仓库采用 **GitHub 驱动的双 Agent 协作流**：
-- **Gemini Agent**（见 [GEMINI.md](GEMINI.md)）负责顶层规划、真实课堂原录采集与精编、Gemini 原生 TTS 配音定轨、开具 GitHub Issue 派单，以及 PR 代码与渲染样片的多模态审查。
-- **ChatGPT / 本地 Codex CLI（你）** 负责认领已派发的 Issue，使用 **Remotion** 完成动画工程实现、运行门禁校验、本地渲染并切出 `<10 MB` 审片切片，提交 PR 并按审查意见迭代。
+- **Gemini Agent**（见 [GEMINI.md](GEMINI.md)）负责顶层规划（真实课堂原录采集与精编）、声音全链路（Gemini 原生 TTS 与配乐）、开具 GitHub Issue 派单，以及 PR 审查（艺术设计、动画 Bug、是否人类化）。
+- **ChatGPT / 本地 Codex CLI（`gpt-6.2-astra` @ `max`，你）** 专注负责 **动画实现与渲染**：认领已派发的 Issue，使用 **Remotion** 完成工程实现、接入 Gemini 交付的配音与配乐轨、运行门禁校验、本地渲染并切出 `<10 MB` 审片切片，提交 PR 并按审查意见定点返工。
 
 动手前必读：[制作流程 v2](docs/production-flow.md)、[视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) 与 [cs336-lecture-animation Skill](production/cs336-lecture-animation/SKILL.md)。不要另起炉灶重写渲染器。
 

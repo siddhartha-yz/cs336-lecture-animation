@@ -100,7 +100,7 @@ class V2WorkflowTests(unittest.TestCase):
             lecture.new("l01", d, "把字拼成词元", "engineering", tts_engine="gemini", no_music=True)
             brief = score.read(d / "brief.json")
             self.assertEqual((brief["tts_engine"], brief["voice"], brief["source_mode"]),
-                             ("gemini", "gemini:Charon", "transcript"))
+                             ("gemini", "gemini:Orus", "transcript"))
             self.assertEqual(score.read(d / "music.json"), {"mode": "none"})
             self.assertTrue((d / "transcript.md").is_file())
             brief["status"] = "ready"

@@ -16,7 +16,7 @@ IDENT = re.compile(r"l(0[1-9]|[1-9]\d*)(?:-(upper|lower))?\Z")
 FORMATS = {"engineering": (16, 20), "derivation": (22, 26)}
 TTS_ENGINES = ("gemini", "drama3")
 GEMINI_VOICE = re.compile(r"gemini:[A-Z][a-zA-Z0-9_-]{1,30}\Z")
-DEFAULT_GEMINI_VOICE = "gemini:Charon"
+DEFAULT_GEMINI_VOICE = "gemini:Orus"
 
 
 def lecture_number(ident):
