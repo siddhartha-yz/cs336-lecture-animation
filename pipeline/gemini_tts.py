@@ -36,6 +36,20 @@ EMOTION_DIRECTIONS = {
 }
 
 
+def load_dotenv(env_path):
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and val and key not in os.environ:
+            os.environ[key] = val
+
+
 def strip_voice_prefix(voice):
     if voice.startswith("gemini:"):
         return voice.split(":", 1)[1]
@@ -291,9 +305,10 @@ def main():
             print(f"- {c['id']} ({c.get('emotion', 'E3')}): {c['tts'][:60]}")
         return
 
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if not api_key:
-        p.exit(1, "缺少环境变量 GEMINI_API_KEY（或 GOOGLE_API_KEY）\n")
+        p.exit(1, "缺少 GEMINI_API_KEY：请写入仓库根目录 .env 或设置环境变量\n")
 
     manifest = synthesize_cues(cues, a.out, a.model, voice_name, fps, a.style, api_key)
     print(
