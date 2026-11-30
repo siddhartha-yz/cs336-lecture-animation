@@ -1,29 +1,41 @@
-# cs336-lecture动画
+# cs336-lecture-animation
 
-把 Stanford CS336 做成可复剪的中文数学动画。正片、片源、口播和声音各有自己的入口；下一讲可以从同一套帧钟、门禁和复剪方法开工。
+把 Stanford CS336 做成**忠实于真实课堂原录、可复剪的中文数学动画**。
 
-| 讲次 | 从这里进 |
-| --- | --- |
+## v2 双 Agent GitHub 协作流
+
+| 角色 | 负责内容 | 规范入口 |
+| :--- | :--- | :--- |
+| **Gemini Agent** | 真实课堂原录采集与精编、分镜规划、Gemini 原生 TTS 配音定帧、GitHub Issue 派单、PR 代码与 `<10 MB` 视频多模态审片 | [GEMINI.md](GEMINI.md) |
+| **ChatGPT / 本地 Codex CLI** | 认领 Issue、使用 Remotion 实现动画工程、跑视觉与帧钟门禁、本地渲染并生成 `<10 MB` 审片切片、提 PR 与返工 | [AGENTS.md](AGENTS.md) |
+
+详细流程与标签状态机见：[制作流程 v2](docs/production-flow.md) · [视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) · [已验证镜头做法](production/cs336-lecture-animation/references/shot-study.md)。
+
+## 快速开始（开一讲 v2）
+
+```bash
+# 1. Gemini Agent 立项（默认 Gemini TTS + 真实课堂原录模式，暂不启本地配乐）
+python3 pipeline/lecture.py new l01 --title '把字拼成词元' --format engineering --no-music
+
+# 2. 填入真实原录 transcript.md、精编 narration.json、storyboard.md、sources.md
+# 3. 用 Gemini 原生 TTS 生成试听样音与 60fps 帧表（不进 Git）
+python3 pipeline/gemini_tts.py --intake intake/l01 --out local/voice/l01 --voice Charon
+
+# 4. 锁稿校验后开 GitHub Issue (stage:ready-for-codex)
+python3 pipeline/lecture.py check l01
+
+# 5. 本地 Codex CLI 认领 Issue 并初始化 Remotion 工程
+python3 pipeline/lecture.py bootstrap l01
+
+# 6. 本地渲染后切出 <10MB 审片切片供 Gemini 多模态审查
+python3 pipeline/review_clips.py --input local/renders/l01/l01-pilot.mp4 --out local/review-clips/l01
+```
+
+## 历史讲次
+
+| 讲次 | 入口 |
+| :--- | :--- |
 | **Lecture 12 · 能力的影子** | [原说明与复剪命令](LECTURE12.md) · [v6.2.0 发布页](https://github.com/siddhartha-yz/cs336-lecture-animation/releases/tag/v6.2.0) |
 | **Lecture 15 上 · 后训练的困局** | [Remotion 工程](lectures/l15-upper/) · [镜表](lectures/l15-upper/docs/镜表.csv) · [来源](lectures/l15-upper/sources.md) |
 
-## 开一讲
-
-~~~bash
-python3 pipeline/lecture.py new l16 --title '本讲片名' --format engineering
-~~~
-
-用[交稿模板](intake/)让 Gemini 分开给字幕、送读、分镜和配乐方案，把文件放进 `intake/l16/`。整理并核完事实、素材和源稿后，把 `brief.json` 的 `status` 改成 `ready`：
-
-~~~bash
-python3 pipeline/lecture.py check l16
-python3 pipeline/lecture.py bootstrap l16
-~~~
-
-生成 `lectures/l16/` 后，先替换一段最能说明机制的样片，再逐镜制作。新讲用 Remotion；Lecture 12 的 Cairo 入口、Git 历史和 Release 保留。
-
-- [从 Gemini 底稿到审片返工](docs/production-flow.md)
-- [视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md)
-- [已验证的镜头做法](production/cs336-lecture-animation/references/shot-study.md)
-
-GitHub 检查源稿、帧钟和渲染。Drama 3「科普声音」和 Stable Audio 3 Medium 在课题组服务器私有运行；模型、参考音频、声纹码及审片音视频不进 Git。
+GitHub 公共仓库与 Actions 只存放文本源稿、Remotion 代码、时钟校验与不含私音的单帧实渲检查；API 密钥、音频及渲染视频均留在 `local/`，不进入 Git。

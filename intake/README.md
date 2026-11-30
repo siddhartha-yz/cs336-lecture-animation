@@ -1,32 +1,30 @@
-# 待制作讲次
+# 待制作讲次（`intake/`）
 
-从仓库根目录执行：
+从仓库根目录初始化新讲（v2 默认启用 **真实课堂原录模式 + Gemini 原生 TTS**）：
 
-~~~bash
-python3 pipeline/lecture.py new l16 --title '本讲片名' --format engineering
-~~~
+```bash
+python3 pipeline/lecture.py new l01 --title '把字拼成词元' --format engineering --no-music
+```
 
-将输入填进生成的目录：
+## 目录内容
 
 | 文件 | 放什么 |
-| --- | --- |
-| `brief.json` | 讲次、片名、时长类型；核完后把 `status` 从 `draft` 改成 `ready` |
-| `narration.json` | 按意群排列的 `sub`、`tts`、情绪、候选数与种子 |
-| `storyboard.md` | 对应意群号的物件、动作、停顿、切点与来源 |
-| `music.json` | 各乐段提示词、关系调、3 个试听种子和预估长轨 |
-| `sources.md` | 讲义、论文、页码、真实数据/代码和素材许可 |
+| :--- | :--- |
+| `brief.json` | 讲次、片名、时长类型、`tts_engine`（`gemini` / `drama3`）、`voice`（如 `gemini:Charon`）、`source_mode`（`transcript`）；核完定稿后把 `status` 从 `draft` 改成 `ready` |
+| `transcript.md` | **真实课堂原录字幕底稿**（附原视频 URL 与原片时间码；v2 `source_mode: "transcript"` 必填） |
+| `sources.md` | 讲义、论文、代码行号与实测数据核对表，以及素材许可 |
+| `narration.json` | 从真实原录忠实精编的逐意群 `sub`（屏幕字幕）、`tts`（送读口播）、`emotion`（`E1–E5`）、`kind`、`N` 与整数 `seed` |
+| `storyboard.md` | 对应意群号的视觉物件、运动变量、保持不变的参考系、停顿与切点 |
+| `music.json` | 配乐配置；v2 试点默认 `{"mode": "none"}`（暂不生成本地配乐），需要配乐时再填乐段 |
 
-[小型输入例](../pipeline/example-intake/) 只示范格式。公开仓库只放可公开的文字与源；暂不公开的稿件放在私有工作副本。参见 [制作流程](../docs/production-flow.md)。
+## 来源与写稿硬性原则
 
-## 发给 Gemini 的交稿模板
+1. **原录优先，笔记核数**：口播骨架必须来自真实讲课实录（如 Stanford CS336 官方录像、Karpathy 原课录像），禁止直接拼凑代码大纲/Colab 笔记条目，也不允许 AI 凭空杜撰段子。
+2. **字幕与送读分离**：`sub` 保持干净可读的屏幕写法；`tts` 做轻度口语规范化（展开易错多音字与符号），不在字幕里烧进播读写法。
+3. **先校验再派单**：填入并核准后把 `brief.json` 的 `status` 改为 `ready`，跑通：
+   ```bash
+   python3 pipeline/lecture.py check <id>
+   ```
+   再通过 GitHub Issue（模板 `episode-spec.yml`）派发给本地 Codex CLI。
 
-附上原讲材料、这次的范围和[视觉宪法 v2](../production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md)，再发这段：
-
-> 按文件分别交稿，所有分镜和音乐入口引用同一个意群号。
->
-> - **narration.json**：JSON 数组。每项写 `id`、屏幕字幕 `sub`、独立送读 `tts`、`kind`、`emotion`、`N` 和整数 `seed`。字幕保留公式的可读写法，送读展开数字与符号。核心问句和反转各写一条正文、设四候选，不写四套台词。
-> - **storyboard.md**：每个意群写清「物件是什么、哪一个量动、什么始终不动」。用口播原词标记动作，秒数只作粗估。正文不加标题或解释贴片；标出首问、OP、内部问句后的章门、观众思考窗和 END。
-> - **music.json**：顶层 `model` 为 `stabilityai/stable-audio-3-medium`，另有相配的 `global_musical_key` 和 `tracks`。每段给 `id`、整数秒 `duration_seconds`、三个不同的 `preview_seeds` 和以 `TrackType: Music, VocalType: Instrumental` 开头的 `prompt`。长乐章拆开写，不用短段循环。
-> - **sources.md**：关键数字对应原表、论文版本和页码；自己编的算例给出输入与算式。把尚未查明的说法单列，不当作已核准事实写入旁白。
-
-`brief.json` 留给制作者锁定范围。先核准再把 `status` 改成 `ready`，随后运行 `python3 pipeline/lecture.py check <讲次>`。
+[小型输入例](../pipeline/example-intake/) 保留用于兼容旧版自动化测试；完整流程见 [制作流程 v2](../docs/production-flow.md)。

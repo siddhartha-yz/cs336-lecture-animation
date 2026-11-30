@@ -18,6 +18,8 @@ def read(path):
 
 
 def validate(plan):
+    if plan.get("mode") == "none":
+        return []
     if plan.get("model") != MODEL or not str(plan.get("global_musical_key", "")).strip():
         raise ValueError("指定 Stable Audio 3 Medium 与全片关系调")
     tracks, sfx = plan.get("tracks"), plan.get("sfx", [])

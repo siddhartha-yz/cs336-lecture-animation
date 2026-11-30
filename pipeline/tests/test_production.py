@@ -8,6 +8,8 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import lecture
 import score
+import gemini_tts
+import review_clips
 sys.path.insert(0,str(lecture.KIT/"scripts"))
 from prepare_narration import voice_budget
 from locate_feedback import to_frame, locate
@@ -88,3 +90,64 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(locate(cut,to_frame("00:01",60)),("b",0,30,None,None,None))
         with self.assertRaisesRegex(ValueError,"超出"):
             locate(cut,to_frame("#90",60))
+
+
+class V2WorkflowTests(unittest.TestCase):
+    def test_v2_gemini_intake_requires_transcript_and_allows_no_music(self):
+        with tempfile.TemporaryDirectory() as temp:
+            d = Path(temp) / "l01"
+            lecture.new("l01", d, "把字拼成词元", "engineering", tts_engine="gemini", no_music=True)
+            brief = score.read(d / "brief.json")
+            self.assertEqual((brief["tts_engine"], brief["voice"], brief["source_mode"]),
+                             ("gemini", "gemini:Charon", "transcript"))
+            self.assertEqual(score.read(d / "music.json"), {"mode": "none"})
+            self.assertTrue((d / "transcript.md").is_file())
+            brief["status"] = "ready"
+            (d / "brief.json").write_text(json.dumps(brief, ensure_ascii=False), encoding="utf-8")
+            (d / "narration.json").write_text(
+                json.dumps([{"id": "open", "sub": "你好。", "tts": "你好。", "emotion": "E3", "kind": "prose", "N": 1, "seed": 1}]),
+                encoding="utf-8",
+            )
+            (d / "storyboard.md").write_text("# 分镜\n\n真实物件说明。\n", encoding="utf-8")
+            (d / "sources.md").write_text("# 资料来源\n\nCS336 L01 原录。\n", encoding="utf-8")
+            (d / "transcript.md").write_text("# 原录\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "transcript.md"):
+                lecture.check("l01", d)
+            (d / "transcript.md").write_text("# 原录\n\n[00:00] Karpathy 原话摘录。\n", encoding="utf-8")
+            checked = lecture.check("l01", d)
+            self.assertEqual(checked["tts_engine"], "gemini")
+
+    def test_gemini_tts_payload_wav_and_cache_reuse(self):
+        payload = gemini_tts.build_request_payload("测试正文", "Charon")
+        self.assertEqual(payload["generationConfig"]["responseModalities"], ["AUDIO"])
+        self.assertEqual(payload["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"], "Charon")
+        self.assertEqual(gemini_tts.parse_pcm_rate("audio/L16;codec=pcm;rate=24000"), 24000)
+
+        calls = []
+        def fake_call(api_key, model, voice, prompt):
+            calls.append((model, voice))
+            # 0.5 second of silence @ 24kHz 16-bit mono = 24000 bytes
+            return b"\x00\x00" * 12000, 24000
+
+        cues = [{"id": "open", "sub": "开场", "tts": "开场测试", "emotion": "E1"}]
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "voice"
+            m1 = gemini_tts.synthesize_cues(cues, out, gemini_tts.DEFAULT_MODEL, "Charon", 60, gemini_tts.BASE_STYLE, "fake", call_fn=fake_call)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(m1["cues"][0]["frames"], 30)
+            self.assertFalse(m1["cues"][0]["reused"])
+            m2 = gemini_tts.synthesize_cues(cues, out, gemini_tts.DEFAULT_MODEL, "Charon", 60, gemini_tts.BASE_STYLE, "fake", call_fn=fake_call)
+            self.assertEqual(len(calls), 1)
+            self.assertTrue(m2["cues"][0]["reused"])
+
+    def test_review_clips_plan_cuts_and_srt_gaps(self):
+        short = review_clips.plan_cuts(120)
+        self.assertEqual(len(short), 1)
+        long_cuts = review_clips.plan_cuts(900, limit=340)
+        self.assertEqual(len(long_cuts), 3)
+        self.assertEqual(long_cuts[0][0], 0)
+        self.assertEqual(long_cuts[-1][1], 900)
+        srt = "1\n00:00:00,000 --> 00:00:05,000\nA\n\n2\n00:00:06,000 --> 00:00:10,000\nB\n"
+        gaps = review_clips.parse_srt_gaps(srt, 10)
+        self.assertEqual(len(gaps), 1)
+        self.assertEqual(float(gaps[0][0]), 5.5)

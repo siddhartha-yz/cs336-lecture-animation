@@ -1,60 +1,106 @@
-# 从底稿到审片
+# 制作流程 v2：真实原录 + Gemini TTS + GitHub 双 Agent 协作
 
-先用一段真正会变的装置过关，再铺整集。配乐只有放在说话底下听，才知道它有没有抢戏。
+本流程将顶层策划、声音导演和成片审查交给 **Gemini Agent**，将 Remotion 工程实现与本地渲染交给 **ChatGPT（本地 Codex CLI）**，双方通过 **GitHub Issue / PR 与标签状态机** 异步对齐，避免互相覆盖文件。
 
-## 1. 收稿：Gemini 给材料，ChatGPT 核准后锁稿
+```text
+[Gemini Agent] 真实课堂原录采集与精编 (intake/<id>/)
+        │  stage:plan
+        ▼
+[Gemini Agent] Gemini 原生 TTS 生成试听与帧表 (local/voice/<id>/) ──▶ 用户拍板音色/节奏
+        │  pipeline/lecture.py check <id> & 开 GitHub Issue (stage:ready-for-codex)
+        ▼
+[Codex CLI]    认领 Issue → bootstrap Remotion 工程 → 编写场景 (lectures/<id>/)
+        │  stage:in-progress
+        ▼
+[Codex CLI]    typecheck / lint:visuals / check:frames → 本地渲染 → 切 <10MB 审片片
+        │  开 PR (stage:in-review)
+        ▼
+[Gemini Agent] 代码 diff + 多模态看片听音审查 ──(有阻塞项)──▶ stage:changes-requested ──▶ Codex 返工
+        │  (0 阻塞项)
+        ▼
+[Gemini Agent] PR Approve (stage:approved) ──▶ 用户最终确认合并与发布
+```
 
-用户把 Gemini 的 `sub` / `tts`、粗分镜、音乐方向和一手出处放到 [intake/讲次](../intake/)；先查数字、前提、单位、论文版本和朗读，再按 [视觉宪法 v2](../production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) 拆意群。事实改动在对应版本记明，语言维持原稿语感。临时图不能替代成片里的真实关系。
+---
 
-标记 `ready` 可以开始制片，不代表成片已签收。用 `check` 验格式与送读；`bootstrap` 复制已实跑的 Remotion 模板、带入收稿的时长类型。工程仍是 `demo: true`，未替换内容和干声前不能导出正式版。
+## 1. GitHub 状态机与标签约定
 
-定稿前做一次[送读字数预算](../production/cs336-lecture-animation/references/voice-and-mix.md#1-字幕送读与表演各存一栏)：先扣掉 OP、章门、净切、思考窗和片尾的秒数，再按原生语速估长度。用同声线试读校准，保住推导步骤和观众停顿。
+| 标签 | 含义 | 当前负责人 |
+| :--- | :--- | :--- |
+| `stage:plan` | Gemini 正在收集真实课堂原录、编写分镜并调试 Gemini TTS 样音 | `owner:gemini` |
+| `stage:ready-for-codex` | 源稿与配音帧表已锁定，等待本地 Codex CLI 认领开发 | `owner:codex` |
+| `stage:in-progress` | Codex CLI 正在实现 Remotion 场景与本地渲染 | `owner:codex` |
+| `stage:in-review` | PR 与 `<10 MB` 审片切片已就绪，等待 Gemini 多模态审查 | `owner:gemini` |
+| `stage:changes-requested` | 审查发现阻塞项，附时间码与现象，退回 Codex CLI 返工 | `owner:codex` |
+| `stage:approved` | Gemini 审查通过（0 阻塞项），等待用户最终拍板合并 | `owner:gemini` |
 
-## 2. 私有制作：人声、配乐和原生画面
+---
 
-| 工序 | 用哪套工具 | 通过时留下什么 |
-| --- | --- | --- |
-| **旁白** | `python3 pipeline/lecture.py voice-queue l16 --out "$PRIVATE_JOB/queue.json"`；在已授权 GPU 环境运行 [Drama 3 runner](../production/cs336-lecture-animation/scripts/drama3_takes.py) | 只用「科普声音」。关键问句和反转四选一；记录实际选 take、时长、罕见词读法、字级帧位 |
-| **配乐** | 用下面的试听及长轨命令，在 Stable Audio 3 Medium 的既有 GPU 环境执行 | 每乐段 30 秒 × 3，不循环短样。用户可送 Gemini 复听；选种子后才出长轨。锁动机和调性、记录每段实际入点。 |
-| **动画** | 进 `lectures/<id>/`：Remotion Studio、静帧、逐镜渲染 | 已选人声的一份 60fps 时钟给画面数值、字幕和节奏。上下或左右两区用同一数据；无关镜头净切，章节末帧接真实下一镜 |
-| **混音** | [声音与实录帧钟](../production/cs336-lecture-animation/references/voice-and-mix.md) 中的读回和 v2 混音器；已批准的干声、音乐分轨接入 | 保留可切的纯旁白，不重生已验收的声音；锁定问题铃、预测静默和片尾余韵 |
+## 2. 阶段细则
 
-Stable Audio 3 Medium 只读取课题组已安装的授权缓存。先把版本化的 runner 和锁定的 `music.json` 放在私有任务目录，在服务器的既有 Python 环境中运行：
+### 阶段 1：立项与真实原录定源（Gemini Agent）
 
-~~~bash
-python3 pipeline/score.py check --project intake/l16/music.json
-CUDA_VISIBLE_DEVICES="$ASSIGNED_GPU" HF_HUB_OFFLINE=1 \
-  python3 pipeline/score.py previews --project "$PRIVATE_JOB/music.json" --out "$PRIVATE_JOB/score"
-CUDA_VISIBLE_DEVICES="$ASSIGNED_GPU" HF_HUB_OFFLINE=1 \
-  python3 pipeline/score.py masters --project "$PRIVATE_JOB/music.json" --out "$PRIVATE_JOB/score" \
-  --choices "$PRIVATE_JOB/score-choices.json"
-~~~
+```bash
+python3 pipeline/lecture.py new l01 --title '把字拼成词元' --format engineering --no-music
+```
 
-`score-choices.json` 形如 `{"m1":[32301],"m2":[32501]}`，用实际试听时间和观感决定。超过单次长度上限的乐章先按画面节拍拆为同调性乐段，不能用短轨循环或默默截断。精确时长取已经锁定的成片帧号，不用预估时间反推字词。
+新立项默认使用 `tts_engine: "gemini"`、`source_mode: "transcript"`，并在 `intake/<id>/` 生成：
+- `brief.json`：讲次、片名、时长类型、60fps、Gemini TTS 音色（如 `gemini:Charon`）与状态（`draft` → `ready`）。
+- `transcript.md`：**真实课堂原录字幕底稿**（附视频 URL 与原片时间码），禁止用 AI 凭空编稿，也禁止把碎片化的代码笔记直接拼成旁白。
+- `sources.md`：原视频、讲义、论文与算例锚点核对表。
+- `narration.json`：从原录忠实精编的逐意群字幕 `sub` 与送读文本 `tts`（附情绪档位 `E1–E5`）。
+- `storyboard.md`：逐意群视觉装置描述（哪一个量在动、什么始终不动、停顿与切点），严格遵循 [视觉宪法 v2](../production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md)。
+- `music.json`：v2 试点默认 `"mode": "none"`，节省本地 GPU 资源；需要配乐时再切换或接入。
 
-相同种子换成几分钟，调性与织体仍可能漂。长轨再查前、中、后和将被拼接的位置，只换出问题的乐段。片尾从干声最后可听字结束算余韵，把候选录音自带的尾静音也算进去。
+### 阶段 2：Gemini 原生 TTS 生成与锁帧（Gemini Agent）
 
-开多 lane 前用一镜测实际吞吐与内存。需要先拿关键镜审片时，用 `render:shots -- --priority=<镜号,镜号>` 把本 lane 的关键镜提前；同机编码开始争内存时再限制 `--encoder-threads=3`，不要把浏览器并行数与编码线程数混为一谈。Linux 的 `/tmp` 若是有限额的 tmpfs，在常规磁盘上设每次独立的短 `TMPDIR`（例如 `mktemp -d -p /var/tmp cs336.XXXXXX`）；太深的路径会超过 Chromium 的 Unix socket 长度。不要清空共享临时目录。
+使用 `pipeline/gemini_tts.py`（纯 Python 标准库调用 Gemini REST API，零额外 GPU 开销）：
 
-## 3. 审片：同一版号，听和看分别诊断
+```bash
+# 仅跑前几个意群做 1-2 分钟试听样音
+export GEMINI_API_KEY="你的密钥"
+python3 pipeline/gemini_tts.py \
+  --intake intake/l01 \
+  --out local/voice/l01 \
+  --only ask bytes_intro bpe_start \
+  --voice Charon
+```
 
-先运行工程内 `npm run typecheck` 和 `node scripts/lint-visuals.mjs`；有声交付加 `--release`。实际解码并看手机宽度、章门末帧、密文字、思考窗、碰撞和片尾。按 [样片案册](../production/cs336-lecture-animation/references/shot-study.md) 看动作是否真的在解释变化。
+- 脚本自动输出 24 kHz WAV（及可选 48 kHz 规范化 WAV / 拼合试听 MP3）与 `local/voice/<id>/voice-manifest.json`（含每条意群的精确时长秒数与 60 fps 帧数）。
+- 用户听完试听确认自然度后，补跑全量意群，将 `brief.json` 的 `status` 改为 `ready`，执行 `python3 pipeline/lecture.py check <id>` 并提交 `intake/<id>/` 后开 Issue 派单。
 
-一版审片对应一个源码提交和一个实际视频。用户把这一版交 Gemini 做音画检查，再做自己的判断。记“时间码/实际帧 → 看见或听见了什么 → 采用哪条改动 → 新版结果”。ChatGPT 按实际反馈返工，再交下一版。版本变了，旧的“通过”只覆盖未动部分。GitHub CI 的通过不能代替人听、人看。
+### 阶段 3：Remotion 实现与自检（本地 Codex CLI）
 
-给审片者同版压字幕 MP4 和镜表。可以直接问：「按本版时间码，列必须修和可选两组；每条写实际看到或听到的现象。画面、声音、事实分开，字幕正确不等于 TTS 没读错。」没有具体现象的改稿建议不直接覆盖已验收的镜。
+Codex CLI 认领 `stage:ready-for-codex` Issue 后：
 
-用同一版镜表把反馈时间落到实际镜号、镜内帧、字幕和词锚。例如上集梯度/优化器的反馈：
+```bash
+python3 pipeline/lecture.py bootstrap l01
+cd lectures/l01
+npm ci
+npm run typecheck
+npm run lint:visuals
+npm run check:frames
+```
 
-~~~bash
-python3 production/cs336-lecture-animation/scripts/locate_feedback.py \
-  lectures/l15-upper/src/data/cut.json 14:21 14:43
-~~~
+- 严格按 `local/voice/<id>/voice-manifest.json` 写入 `src/data/cut.json` 帧数，先做试点首幕样片过审再铺整片。
+- 渲染完成后，用 `pipeline/review_clips.py` 切出 `<10 MB` 的 720p/24fps 审片切片：
 
-需要精确到帧就直接传 `'#帧号'`（从 0 数）。得到镜号后看实际视频再修；改首尾姿态时，用 `render:shots -- --with-joins <镜号>` 带上借用它的下一镜或章门。
+```bash
+python3 pipeline/review_clips.py \
+  --input local/renders/l01/l01-pilot.mp4 \
+  --out local/review-clips/l01
+```
 
-## 4. 交付：看、听、剪有各自入口
+- 提交代码 PR（不含音视频），在 PR 中贴出本地命令通过记录与 `local/review-clips/<id>/review-index.json` 摘要，切为 `stage:in-review`。
 
-交付压印字幕的分享版、带软字幕的双音轨母版、封面和可从源复剪的工程。用交付包解压到新目录，重画受影响的镜与接缝，再合片；只有真正从零画完全程才能称全片源回编。对外发成片、原声和审片素材，分别听用户的授权。
+### 阶段 4：多模态审查与返工闭环（Gemini Agent）
 
-公共 CI 不登录服务器，不保存音频；模型许可、私有 runner 执行和发布是不同的事。
+- Gemini Agent 同时检查 **PR 代码 diff** 与 **本机 `local/review-clips/<id>/` 切片视频/音频**。
+- 发现问题时，用 `production/cs336-lecture-animation/scripts/locate_feedback.py` 将时间码定位到精确镜号和帧号，在 PR Review 中分列「必须修」与「可选」，退回 Codex CLI 精确返工；0 阻塞项时 `APPROVE` 并交由用户最终确认合并。
+
+---
+
+## 3. 历史工程说明（L12 / L15 上）
+
+- `editions/`、`film/`（Lecture 12 Cairo 工程）及 `lectures/l15-upper/`（旧版 Drama 3 / Stable Audio 3 流程）保持只读兼容。
+- `pipeline/lecture.py` 与 `pipeline/score.py` 仍向后兼容旧版 `brief.json`（`voice: "科普声音"`）与既有单元测试，不破坏已有 CI。

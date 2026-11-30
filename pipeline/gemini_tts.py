@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Generate narration audio and a 60fps frame manifest via Gemini native TTS REST API (stdlib only)."""
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+import wave
+
+DEFAULT_MODEL = "gemini-2.5-flash-preview-tts"
+DEFAULT_VOICE = "Charon"
+DEFAULT_FPS = 60
+DEFAULT_SAMPLE_RATE = 24000
+API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+
+BASE_STYLE = (
+    "请用自然、沉稳、带着好奇心的中文科普讲者口吻朗读，像给同行朋友面对面讲清楚原理一样。"
+    "避免新闻联播式播音腔、避免浮夸的营销号腔，也不要句尾机械硬降调。"
+    "中英文技术术语平顺融合，保持真实呼吸感和自然的逻辑停顿。"
+)
+
+EMOTION_DIRECTIONS = {
+    "E1": "悬念自然抬起，问句末尾略微留白，给听众思考空间。",
+    "E2": "轻松点破一个有趣的现象，语气温和带一点会心感。",
+    "E3": "清晰平实地讲清因果与数值，不赶语速，关键词略作轻重区分。",
+    "E4": "转折干脆利落，重音自然落在意料之外的变化上。",
+    "E5": "沉静收束，最后几个字放稳落地。",
+}
+
+
+def strip_voice_prefix(voice):
+    if voice.startswith("gemini:"):
+        return voice.split(":", 1)[1]
+    return voice
+
+
+def build_director_prompt(text, emotion="E3", base_style=BASE_STYLE):
+    note = EMOTION_DIRECTIONS.get(emotion, "")
+    direction = f"{base_style} {note}".strip()
+    return f"【朗读导演指令（勿念出）】{direction}\n\n请只朗读下面这段正文：\n{text}"
+
+
+def build_request_payload(prompt_text, voice_name):
+    return {
+        "contents": [
+            {
+                "parts": [
+                    {"text": prompt_text},
+                ]
+            }
+        ],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {
+                        "voiceName": voice_name,
+                    }
+                }
+            },
+        },
+    }
+
+
+def parse_pcm_rate(mime_type, default=DEFAULT_SAMPLE_RATE):
+    if not mime_type:
+        return default
+    m = re.search(r"rate=(\d+)", mime_type)
+    return int(m.group(1)) if m else default
+
+
+def write_pcm_wav(pcm_bytes, out_path, sample_rate=DEFAULT_SAMPLE_RATE, channels=1, sampwidth=2):
+    if not pcm_bytes or len(pcm_bytes) % (channels * sampwidth) != 0:
+        raise ValueError(f"异常的 PCM 字节长度：{len(pcm_bytes)}")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out_path.with_suffix(".wav.tmp")
+    with wave.open(str(tmp), "wb") as wf:
+        wf.setnchannels(channels)
+        wf.setsampwidth(sampwidth)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm_bytes)
+    tmp.replace(out_path)
+    frames = len(pcm_bytes) // (channels * sampwidth)
+    return frames / sample_rate
+
+
+def wav_duration(path):
+    with wave.open(str(path), "rb") as wf:
+        return wf.getnframes() / wf.getframerate()
+
+
+def call_gemini_tts(api_key, model, voice_name, prompt_text, timeout=120, retries=3):
+    url = f"{API_BASE}/{model}:generateContent"
+    payload = json.dumps(build_request_payload(prompt_text, voice_name)).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": api_key,
+    }
+    last_err = None
+    for attempt in range(1, retries + 1):
+        req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            parts = data["candidates"][0]["content"]["parts"]
+            inline = next(p["inlineData"] for p in parts if "inlineData" in p)
+            pcm = base64.b64decode(inline["data"])
+            rate = parse_pcm_rate(inline.get("mimeType", ""))
+            return pcm, rate
+        except (urllib.error.HTTPError, urllib.error.URLError, KeyError, StopIteration, TimeoutError) as e:
+            last_err = e
+            detail = ""
+            if isinstance(e, urllib.error.HTTPError):
+                try:
+                    detail = e.read().decode("utf-8", errors="replace")[:400]
+                except Exception:
+                    detail = ""
+                if e.code in (400, 401, 403, 404):
+                    raise RuntimeError(f"Gemini TTS API 错误 ({e.code}): {detail}") from e
+            if attempt < retries:
+                time.sleep(2 * attempt)
+            else:
+                raise RuntimeError(f"Gemini TTS 调用失败（已重试 {retries} 次）：{last_err} {detail}") from last_err
+
+
+def cache_key(model, voice_name, prompt_text):
+    return hashlib.sha256(f"{model}\n{voice_name}\n{prompt_text}".encode("utf-8")).hexdigest()[:16]
+
+
+def load_cues(intake_dir, only=None):
+    brief_path = intake_dir / "brief.json"
+    brief = json.loads(brief_path.read_text(encoding="utf-8")) if brief_path.is_file() else {}
+    narration = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
+    if only:
+        want = set(only)
+        found = {c["id"] for c in narration}
+        missing = sorted(want - found)
+        if missing:
+            raise ValueError(f"narration.json 中找不到以下意群 id：{missing}")
+        narration = [c for c in narration if c["id"] in want]
+    return brief, narration
+
+
+def concat_preview(wav_paths, out_mp3, gap_seconds=0.35, ffmpeg="ffmpeg"):
+    if not wav_paths:
+        return
+    with tempfile.TemporaryDirectory(prefix="gemini-tts-concat-") as td:
+        td = Path(td)
+        silence = td / "gap.wav"
+        subprocess.run(
+            [
+                ffmpeg,
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "anullsrc=r=24000:cl=mono",
+                "-t",
+                f"{gap_seconds:.3f}",
+                "-c:a",
+                "pcm_s16le",
+                str(silence),
+            ],
+            check=True,
+        )
+        lst = td / "list.ffconcat"
+        lines = ["ffconcat version 1.0"]
+        for i, p in enumerate(wav_paths):
+            escaped = str(p.resolve()).replace("'", "'\\''")
+            lines.append(f"file '{escaped}'")
+            if i + 1 < len(wav_paths) and gap_seconds > 0:
+                lines.append(f"file '{silence.resolve()}'")
+        lst.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        out_mp3.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            [
+                ffmpeg,
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(lst),
+                "-c:a",
+                "libmp3lame",
+                "-b:a",
+                "160k",
+                str(out_mp3),
+            ],
+            check=True,
+        )
+
+
+def synthesize_cues(cues, out_dir, model, voice_name, fps, style, api_key, call_fn=call_gemini_tts):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = out_dir / "voice-manifest.json"
+    existing = {}
+    if manifest_path.is_file():
+        old = json.loads(manifest_path.read_text(encoding="utf-8"))
+        existing = {item["id"]: item for item in old.get("cues", [])}
+
+    records = []
+    for cue in cues:
+        cid = cue["id"]
+        tts_text = cue["tts"]
+        emotion = cue.get("emotion", "E3")
+        prompt = build_director_prompt(tts_text, emotion=emotion, base_style=style)
+        digest = cache_key(model, voice_name, prompt)
+        wav_path = out_dir / "cues" / f"{cid}.wav"
+        prev = existing.get(cid)
+        if prev and prev.get("cache_key") == digest and wav_path.is_file():
+            seconds = wav_duration(wav_path)
+            reused = True
+        else:
+            pcm, rate = call_fn(api_key, model, voice_name, prompt)
+            seconds = write_pcm_wav(pcm, wav_path, sample_rate=rate)
+            reused = False
+        frames = round(seconds * fps)
+        records.append(
+            {
+                "id": cid,
+                "sub": cue.get("sub", tts_text),
+                "tts": tts_text,
+                "emotion": emotion,
+                "wav": str(wav_path.relative_to(out_dir).as_posix()),
+                "seconds": round(seconds, 4),
+                "frames": frames,
+                "cache_key": digest,
+                "reused": reused,
+            }
+        )
+        tag = "reuse" if reused else "synth"
+        print(f"[{tag}] {cid}: {seconds:.2f}s ({frames}f @ {fps}fps)", flush=True)
+
+    manifest = {
+        "engine": "gemini-native-tts",
+        "model": model,
+        "voice": voice_name,
+        "fps": fps,
+        "total_seconds": round(sum(r["seconds"] for r in records), 4),
+        "total_frames": sum(r["frames"] for r in records),
+        "cues": records,
+    }
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    src = p.add_mutually_exclusive_group(required=True)
+    src.add_argument("--intake", type=Path, help="intake/<id> 目录")
+    src.add_argument("--text", help="单段测试文本（快速试听音色）")
+    p.add_argument("--out", required=True, type=Path, help="本地输出目录（如 local/voice/l01）")
+    p.add_argument("--model", default=DEFAULT_MODEL, help=f"Gemini TTS 模型（默认 {DEFAULT_MODEL}）")
+    p.add_argument("--voice", help="Gemini 音色名（如 Charon / Kore / Orus / Puck / Zephyr）")
+    p.add_argument("--style", default=BASE_STYLE, help="自然语言朗读导演指令")
+    p.add_argument("--only", nargs="+", help="仅合成指定意群 id（用于试点试听）")
+    p.add_argument("--fps", type=int, default=DEFAULT_FPS)
+    p.add_argument("--concat-preview", action="store_true", help="使用 ffmpeg 拼合为单个 preview.mp3 试听")
+    p.add_argument("--gap-seconds", type=float, default=0.35, help="拼合试听时的句间停顿秒数")
+    p.add_argument("--plan", action="store_true", help="仅打印计划与导演指令，不发起网络请求")
+    a = p.parse_args()
+
+    if a.intake:
+        brief, cues = load_cues(a.intake, only=a.only)
+        voice_name = strip_voice_prefix(a.voice or brief.get("voice", DEFAULT_VOICE))
+        fps = brief.get("fps", a.fps)
+    else:
+        cues = [{"id": "sample", "sub": a.text, "tts": a.text, "emotion": "E3"}]
+        voice_name = strip_voice_prefix(a.voice or DEFAULT_VOICE)
+        fps = a.fps
+
+    if a.plan:
+        print(f"model={a.model} voice={voice_name} fps={fps} cues={len(cues)}")
+        for c in cues:
+            print(f"- {c['id']} ({c.get('emotion', 'E3')}): {c['tts'][:60]}")
+        return
+
+    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not api_key:
+        p.exit(1, "缺少环境变量 GEMINI_API_KEY（或 GOOGLE_API_KEY）\n")
+
+    manifest = synthesize_cues(cues, a.out, a.model, voice_name, fps, a.style, api_key)
+    print(
+        f"完成 {len(manifest['cues'])} 条意群，共 {manifest['total_seconds']:.2f}s "
+        f"({manifest['total_frames']}f @ {fps}fps) -> {a.out / 'voice-manifest.json'}"
+    )
+    if a.concat_preview:
+        wavs = [a.out / r["wav"] for r in manifest["cues"]]
+        preview = a.out / "preview.mp3"
+        concat_preview(wavs, preview, gap_seconds=a.gap_seconds)
+        print(f"试听拼合文件：{preview}")
+
+
+if __name__ == "__main__":
+    main()

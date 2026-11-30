@@ -1,0 +1,67 @@
+name: "Episode Spec（Gemini → Codex 派单）"
+description: "由 Gemini Agent 定源、配音并锁稿后，向本地 Codex CLI 派发 Remotion 实现任务"
+title: "[Episode] L01 - "
+labels: ["stage:ready-for-codex", "owner:codex", "type:episode"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本单由 **Gemini Agent** 在完成真实课堂原录精编与 Gemini TTS 定轨后创建。
+        本地 **ChatGPT / Codex CLI** 认领后请先将标签切为 `stage:in-progress`，并严格遵循根目录 `AGENTS.md`。
+  - type: input
+    id: episode_id
+    attributes:
+      label: "讲次 ID"
+      description: "如 l01、l02、l15-lower"
+      placeholder: "l01"
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: "本轮实现范围"
+      options:
+        - "Pilot 首幕样片（前 1.5–2.5 分钟，先过审风格与节奏）"
+        - "整片实现（全部分镜）"
+        - "局部扩写 / 续段实现"
+    validations:
+      required: true
+  - type: input
+    id: intake_ref
+    attributes:
+      label: "已锁定的 Intake 目录与 Commit"
+      description: "标明 intake/<id>/ 路径与锁稿提交 SHA（Codex 严禁修改该目录）"
+      placeholder: "intake/l01/ @ <commit-sha>"
+    validations:
+      required: true
+  - type: input
+    id: local_voice_path
+    attributes:
+      label: "本机已锁定的 Gemini TTS 音轨与帧表路径（不进 Git）"
+      description: "由 pipeline/gemini_tts.py 生成的目录及 voice-manifest.json"
+      placeholder: "local/voice/l01/voice-manifest.json"
+    validations:
+      required: true
+  - type: textarea
+    id: visual_plan
+    attributes:
+      label: "核心视觉装置与约束"
+      description: "概括本轮关键物件、运动变量、不可变参考系，以及对 VISUAL_CONSTITUTION_v2.md 的重点要求"
+      placeholder: |
+        - 核心装置：...
+        - 必须避免：标题卡填画面、硬编码时长、未核实数值
+    validations:
+      required: true
+  - type: checkboxes
+    id: acceptance
+    attributes:
+      label: "验收清单（Codex 提交 PR 前必须逐项确认）"
+      options:
+        - label: "仅修改 lectures/<id>/（及本单明确授权的共享组件），未改动 intake/<id>/ 或已锁定音频"
+          required: true
+        - label: "所有镜头帧数与切点严格由 voice-manifest.json / 60fps 整数帧表驱动"
+          required: true
+        - label: "已通过 python3 pipeline/lecture.py check <id> 与 npm run typecheck / lint:visuals / check:frames"
+          required: true
+        - label: "已在本地渲染审片 MP4 并使用 pipeline/review_clips.py 生成 <10MB 切片供 Gemini 审查"
+          required: true

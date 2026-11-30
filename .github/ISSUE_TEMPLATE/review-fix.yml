@@ -1,0 +1,28 @@
+name: "Review Fix（Gemini 审片返工单）"
+description: "记录 Gemini 多模态审片发现的具体时间码阻塞问题，派给 Codex CLI 定点修复"
+title: "[Fix] L01 - "
+labels: ["stage:changes-requested", "owner:codex", "type:episode"]
+body:
+  - type: input
+    id: target_ref
+    attributes:
+      label: "关联 PR / 版号与审片切片路径"
+      placeholder: "PR #12 / local/review-clips/l01/review-index.json"
+    validations:
+      required: true
+  - type: textarea
+    id: blocking_items
+    attributes:
+      label: "必须修复项（Blocking）"
+      description: "按「时间码/帧号 → 实际看到或听到的现象 → 期望修改」分列，区分画面 / 声音 / 事实"
+      placeholder: |
+        1. [画面] 00:42 (#2520) 左侧公式与底部字幕发生重叠 → 调高公式容器底部边距至少 48px。
+    validations:
+      required: true
+  - type: textarea
+    id: non_blocking
+    attributes:
+      label: "非阻塞建议（Optional，仅留档）"
+      placeholder: "如有可顺手优化但不阻塞合入的小点写在这里"
+    validations:
+      required: false

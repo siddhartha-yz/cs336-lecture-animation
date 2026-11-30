@@ -12,8 +12,11 @@ from score import read, validate as check_score, MODEL
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "production/cs336-lecture-animation"
 EXAMPLE = ROOT / "pipeline/example-intake"
-IDENT = re.compile(r"l([1-9]\d*)(?:-(upper|lower))?\Z")
+IDENT = re.compile(r"l(0[1-9]|[1-9]\d*)(?:-(upper|lower))?\Z")
 FORMATS = {"engineering": (16, 20), "derivation": (22, 26)}
+TTS_ENGINES = ("gemini", "drama3")
+GEMINI_VOICE = re.compile(r"gemini:[A-Z][a-zA-Z0-9_-]{1,30}\Z")
+DEFAULT_GEMINI_VOICE = "gemini:Charon"
 
 
 def lecture_number(ident):
@@ -29,88 +32,163 @@ def script(name, *args):
 
 def put(dir, name, content):
     with (dir / name).open("x", encoding="utf-8") as f:
-        f.write(content if isinstance(content, str) else json.dumps(content,ensure_ascii=False,indent=2)+"\n")
+        f.write(content if isinstance(content, str) else json.dumps(content, ensure_ascii=False, indent=2) + "\n")
 
 
-def new(ident, dir, title, format):
+def valid_voice(engine, voice):
+    if engine == "drama3":
+        return voice == "科普声音"
+    if engine == "gemini":
+        return isinstance(voice, str) and bool(GEMINI_VOICE.fullmatch(voice))
+    return False
+
+
+def new(ident, dir, title, format, tts_engine="gemini", voice=None, no_music=False, source_mode="transcript"):
     k = lecture_number(ident)
     if not title.strip():
         raise ValueError("片名不能为空")
+    if tts_engine not in TTS_ENGINES:
+        raise ValueError(f"不支持的 TTS 引擎：{tts_engine}")
+    resolved_voice = voice or (DEFAULT_GEMINI_VOICE if tts_engine == "gemini" else "科普声音")
+    if not valid_voice(tts_engine, resolved_voice):
+        raise ValueError(f"{ident}: voice「{resolved_voice}」与引擎 {tts_engine} 不匹配")
     dir.mkdir(exist_ok=False)
-    put(dir,"brief.json",{"id":ident,"lecture":k,"title":title,"format":format,
-        "fps":60,"voice":"科普声音","status":"draft"})
-    put(dir,"narration.json",[])
-    put(dir,"storyboard.md","# 分镜\n\n按意群号写真实物件、动作、停顿、切点与来源。\n")
-    put(dir,"sources.md","# 资料来源\n\n记原讲义、论文、数据和素材许可。\n")
-    put(dir,"music.json",{"model":MODEL,"global_musical_key":"","tracks":[]})
+    brief = {
+        "id": ident,
+        "lecture": k,
+        "title": title,
+        "format": format,
+        "fps": 60,
+        "tts_engine": tts_engine,
+        "voice": resolved_voice,
+        "source_mode": source_mode,
+        "status": "draft",
+    }
+    put(dir, "brief.json", brief)
+    put(dir, "narration.json", [])
+    if source_mode == "transcript":
+        put(
+            dir,
+            "transcript.md",
+            "# 真实课堂原录底稿\n\n粘贴一手课堂录像字幕或真实讲演实录（附原视频链接与时间戳），精编旁白须忠实于此。\n",
+        )
+    put(dir, "storyboard.md", "# 分镜\n\n按意群号写真实物件、动作、停顿、切点与来源。\n")
+    put(dir, "sources.md", "# 资料来源\n\n记原视频实录、讲义、论文、数据和素材许可。\n")
+    music = {"mode": "none"} if no_music else {"model": MODEL, "global_musical_key": "", "tracks": []}
+    put(dir, "music.json", music)
     print(dir)
 
 
 def check(ident, dir, draft_ok=False):
     k = lecture_number(ident)
-    b = read(dir/"brief.json")
-    if (b.get("id")!=ident or b.get("lecture")!=k or not str(b.get("title","")).strip()
-        or b.get("format") not in FORMATS or b.get("fps")!=60 or b.get("voice")!="科普声音"):
-        raise ValueError(f"{ident}: 检查 brief 的讲次、片名、类型、60fps 与音色")
-    for name in ("narration.json","storyboard.md","sources.md","music.json"):
-        if not (dir/name).is_file():
+    b = read(dir / "brief.json")
+    engine = b.get("tts_engine", "drama3")
+    if (
+        b.get("id") != ident
+        or b.get("lecture") != k
+        or not str(b.get("title", "")).strip()
+        or b.get("format") not in FORMATS
+        or b.get("fps") != 60
+        or engine not in TTS_ENGINES
+        or not valid_voice(engine, b.get("voice"))
+    ):
+        raise ValueError(f"{ident}: 检查 brief 的讲次、片名、类型、60fps、tts_engine 与音色")
+    required_files = ["narration.json", "storyboard.md", "sources.md", "music.json"]
+    if b.get("source_mode") == "transcript":
+        required_files.append("transcript.md")
+    for name in required_files:
+        if not (dir / name).is_file():
             raise ValueError(f"{ident}: 缺 {name}")
-    if b.get("status")=="draft" and draft_ok:
+    if b.get("status") == "draft" and draft_ok:
         print(f"{ident}: 待交稿，不制作")
         return None
-    if b.get("status")!="ready":
+    if b.get("status") != "ready":
         raise ValueError(f"{ident}: 先完成资料并标 brief 的 status 为 ready")
-    for name in ("storyboard.md","sources.md"):
-        doc=(dir/name).read_text(encoding="utf-8")
+    doc_files = ["storyboard.md", "sources.md"]
+    if b.get("source_mode") == "transcript":
+        doc_files.append("transcript.md")
+    for name in doc_files:
+        doc = (dir / name).read_text(encoding="utf-8")
         if not any(x.strip() and not x.lstrip().startswith("#") for x in doc.splitlines()[1:]):
             raise ValueError(f"{ident}: {name} 没有正文")
-    check_score(read(dir/"music.json"))
-    script("prepare_narration.py", dir/"narration.json")
+    check_score(read(dir / "music.json"))
+    script("prepare_narration.py", dir / "narration.json")
     print(f"{ident}: 源稿准备完成")
     return b
 
 
 def bootstrap(brief, target):
-    script("init_lecture.py",target,"--renderer","remotion","--lecture",brief["lecture"],
-           "--title",brief["title"],"--format",brief["format"])
+    script(
+        "init_lecture.py",
+        target,
+        "--renderer",
+        "remotion",
+        "--lecture",
+        brief["lecture"],
+        "--title",
+        brief["title"],
+        "--format",
+        brief["format"],
+    )
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    rs=p.add_subparsers(dest="action",required=True)
-    for act in ("new","check","bootstrap","voice-queue","check-all"):
-        c=rs.add_parser(act)
-        if act!="check-all":
+    p = argparse.ArgumentParser(description=__doc__)
+    rs = p.add_subparsers(dest="action", required=True)
+    for act in ("new", "check", "bootstrap", "voice-queue", "check-all"):
+        c = rs.add_parser(act)
+        if act != "check-all":
             c.add_argument("id")
-        if act=="new":
-            c.add_argument("--title",required=True)
-            c.add_argument("--format",choices=FORMATS,required=True)
-        if act=="voice-queue":
-            c.add_argument("--out",required=True,type=Path)
-    a=p.parse_args()
+        if act == "new":
+            c.add_argument("--title", required=True)
+            c.add_argument("--format", choices=FORMATS, required=True)
+            c.add_argument("--tts-engine", choices=TTS_ENGINES, default="gemini")
+            c.add_argument("--voice", help="如 gemini:Charon（默认）或 drama3 时的 科普声音")
+            c.add_argument("--no-music", action="store_true", help="暂不使用本地配乐（写入 mode=none）")
+            c.add_argument(
+                "--source-mode",
+                choices=("transcript", "legacy"),
+                default="transcript",
+                help="默认 transcript（要求提供真实课堂原录 transcript.md）",
+            )
+        if act == "voice-queue":
+            c.add_argument("--out", required=True, type=Path)
+    a = p.parse_args()
     try:
-        if a.action=="check-all":
-            check(read(EXAMPLE/"brief.json")["id"],EXAMPLE)
-            for d in sorted((ROOT/"intake").iterdir()):
+        if a.action == "check-all":
+            check(read(EXAMPLE / "brief.json")["id"], EXAMPLE)
+            for d in sorted((ROOT / "intake").iterdir()):
                 if d.is_dir():
-                    check(d.name,d,draft_ok=True)
+                    check(d.name, d, draft_ok=True)
             return
         lecture_number(a.id)
-        intake=ROOT/"intake"/a.id
-        if a.action=="new":
-            new(a.id,intake,a.title,a.format)
+        intake = ROOT / "intake" / a.id
+        if a.action == "new":
+            new(
+                a.id,
+                intake,
+                a.title,
+                a.format,
+                tts_engine=a.tts_engine,
+                voice=a.voice,
+                no_music=a.no_music,
+                source_mode=a.source_mode,
+            )
             return
-        brief=check(a.id,intake)
-        if a.action=="bootstrap":
-            target=ROOT/"lectures"/a.id
-            bootstrap(brief,target)
+        brief = check(a.id, intake)
+        if a.action == "bootstrap":
+            target = ROOT / "lectures" / a.id
+            bootstrap(brief, target)
             print(f"项目已生成。把示范换成本讲实际内容；{brief['format']} 成片目标 {FORMATS[brief['format']]} 分钟。")
-        elif a.action=="voice-queue":
-            script("prepare_narration.py",intake/"narration.json","--out",a.out)
-            script("drama3_takes.py","check",a.out)
-    except (ValueError,KeyError,TypeError,OSError,subprocess.CalledProcessError) as e:
-        p.exit(1,f"{e}\n")
+        elif a.action == "voice-queue":
+            script("prepare_narration.py", intake / "narration.json", "--out", a.out)
+            if brief.get("tts_engine", "drama3") == "drama3":
+                script("drama3_takes.py", "check", a.out)
+            else:
+                print(f"{a.id}: 已生成 Gemini TTS 送读队列 {a.out}（使用 pipeline/gemini_tts.py 执行合成）")
+    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as e:
+        p.exit(1, f"{e}\n")
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()
