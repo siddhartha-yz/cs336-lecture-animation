@@ -41,16 +41,23 @@ function fork(g:Stage,pairs:number,q:number,active:number,input:number){
   ['␣','t','h','e'].forEach((s,j)=>chip(g,s,xQ+j*qPitch,qY,qPitch-9,89,P.cyan,input,48));
   const edges=[
     {i:0,d:-22,y:qY-59,col:P.lightCyan},
-    {i:1,d:49,y:qY+59,col:P.purple},
+    {i:1,d:15,y:qY+93,col:P.purple},
     {i:2,d:18,y:qY+59,col:P.magenta},
   ];
   const pulse=(i:number)=>.65+.35*(.5+.5*Math.cos(Math.PI*2*(active-i/3)));
   for(const [j,s] of edges.entries()){
     const a=pairs*pulse(j),x=xQ+s.i*qPitch+2,x2=x+2*qPitch-15;
-    brace(g,x,x2,s.y,s.d,s.col,a);
-    const cx=(x+x2)/2,by=s.y+s.d,to=j===0?246:j===1?607:505,ex=j===0?931:j===1?931:843;
-    g.path([[cx,by],[cx,to],[ex,to]],s.col,2.2,a,true);
-    if(j!==2)g.line([ex,to,ex,j===0?419:565],s.col,2.2,a,true,true);
+    // The lower t+h bracket sits beneath h+e, clear of its outgoing stem.
+    const inset=j===1?12:0,cx=(x+x2)/2,by=s.y+s.d;
+    brace(g,x+inset,x2-inset,s.y,s.d,s.col,a);
+    if(j===2){
+      g.line([cx,by,cx,505],s.col,2.2,a,false,true);
+      g.line([cx,505,875,505],s.col,2.2,a,true,true);
+    }else{
+      const to=j===0?246:607;
+      g.path([[cx,by],[cx,to],[931,to]],s.col,2.2,a,true);
+      g.line([931,to,931,j===0?419:565],s.col,2.2,a,true,true);
+    }
   }
   math(g,'?',929,496,117,P.gold,q);
   title(g,'编码顺序 · Encode priority?',xQ,734,34,P.white,q);

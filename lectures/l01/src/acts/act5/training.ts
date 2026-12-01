@@ -57,9 +57,9 @@ export function idea(g:Stage,b:Clock){
   }else g.rect([1310,451,383,82],P.green,1.7,phase*(.42+.58*allocate),true,true);
   const send=between(b,'winner','replace');
   if(send>0&&send<1){
-    const y0=568,x0=barX+43;
-    g.path([[x0,y0],[x0,540],[1258,540],[1258,492],[1298,492]],P.gold,1.8,mint,false);
-    g.dot(mix(x0,1258,send),540,6,P.gold,mint);
+    const x0=barX+74,y0=549;
+    g.path([[x0,y0],[1258,y0],[1258,492],[1298,492]],P.gold,1.8,mint,false);
+    g.dot(mix(x0,1258,send),y0,6,P.gold,mint);
   }
   if(f>=c.rare)brace(g,x+7*pitch+1,x+9*pitch-7,360,17,P.lightCyan,motion(b,'rare'));
 }

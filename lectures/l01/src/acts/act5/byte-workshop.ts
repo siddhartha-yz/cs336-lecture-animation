@@ -24,7 +24,7 @@ const merge:SourceLine[]=[
   [538,'    if (i + 1 < len(indices) and','scan'],
   ['','        indices[i] == pair[0] and','scan'],
   ['','        indices[i + 1] == pair[1]):','scan'],
-  [539,'        new_indices.append(new_index)','scan'],
+  [539,'        new_indices.append(new_index)','append'],
   [540,'        i += 2','step'],
   [541,'    else:','other'],[542,'        new_indices.append(indices[i])','other'],
   [543,'        i += 1','other'],[544,'return new_indices','other'],
@@ -32,7 +32,10 @@ const merge:SourceLine[]=[
 const timings=['encode','base','round','zip','count','max','mint','concat','scan','step'];
 
 export function codeWalk(g:Stage,b:Clock){
-  const f=b.frame,c=b.row.cues, active=timings.filter(k=>f>=c[k]).at(-1)??'encode';
+  const f=b.frame,c=b.row.cues;
+  // Append the matched pair's ID just before the locked two-step beat.
+  const appendFrames=8,appendStart=c.step-appendFrames;
+  const active=f>=appendStart&&f<c.step?'append':timings.filter(k=>f>=c[k]).at(-1)??'encode';
   const turn=motion(b,'scan',14),lite=turn<.5?1-turn*2:(turn-.5)*2;
   const source=turn<.5?train:merge,fn=turn<.5?'train_bpe':'merge';
   g.paper([195,139,930,638]);
@@ -82,12 +85,11 @@ export function codeWalk(g:Stage,b:Clock){
     }
   }else{
     const p=motion(b,'step',25),i=2*p,xx0=xx(0)+51,px=xx0+pitch*i;
-    const cy=438-42*Math.sin(Math.PI*p);
-    g.path([[xx0,425],[xx0,449],[xx(2)+51,449],[xx(2)+51,425]],P.gold,2.2,.7,true);
-    g.line([px,cy,px,389],P.gold,3.3,1,true,true);
-    mono(g,'i = '+(p<.5?'0':'2'),px,501,30,P.gold);
+    brace(g,xx0,xx(2)+51,446,16,P.gold,.7*p);
+    g.line([px,436,px,389],P.gold,3.3,1,true,true);
+    mono(g,p===0?'i = 0':p===1?'i = 2':'i += 2',px,501,30,P.gold);
     mono(g,'new_indices',x,603,27,P.lightCyan,turn,'left');
-    chip(g,256,x,691,178,76,P.green,turn,40);
+    chip(g,256,x,691,178,76,P.green,ease((f-appendStart)/appendFrames),40);
   }
 }
 

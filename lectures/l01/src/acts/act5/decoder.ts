@@ -48,7 +48,8 @@ export function decode(g:Stage,b:Clock){
   mono(g,'b"".join',577,732,32,P.lightCyan,join,'left');
   g.line([1261,y2,1332,y2],P.green,3,.2+.8*join,true,true);
   gate(g,1346,y2,307,P.green,.23+.77*utf);
-  g.path([[1499,672],[1499,733],[1448,733]],P.green,2.7,utf,true);
+  g.line([1499,672,1499,733],P.green,2.7,utf,false,true);
+  g.line([1499,733,1448,733],P.green,2.7,utf,true,true);
   mono(g,plaintext,1417,735,36,P.white,out,'right');
 }
 const ok=97,bad=128;
