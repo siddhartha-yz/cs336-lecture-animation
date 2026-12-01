@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Export copy-paste blocks for AI Studio ULTRA Web TTS and ingest downloaded audio into a 60fps manifest."""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import wave
+
+DEFAULT_FPS = 60
+DEFAULT_BLOCK_SIZE = 6
+DEFAULT_STYLE_PROMPT = (
+    "Read as a calm, authoritative, deep-voiced university computer science professor lecturing clearly in Chinese. "
+    "Keep a natural, crisp lecture pace (~250 Chinese characters per minute), steady and articulate, "
+    "never flippant or theatrical, avoiding robotic news-anchor cadence. "
+    "Blend English technical terms smoothly into Chinese speech, pronounce UTF-8 consistently as U-T-F-8, "
+    "and leave a brief natural breath between paragraphs."
+)
+
+
+def group_cues(cues, block_size=DEFAULT_BLOCK_SIZE, explicit_counts=None):
+    if explicit_counts:
+        if sum(explicit_counts) != len(cues):
+            raise ValueError(f"分组条数总和 {sum(explicit_counts)} 与意群总数 {len(cues)} 不一致")
+        blocks = []
+        idx = 0
+        for n in explicit_counts:
+            blocks.append(cues[idx : idx + n])
+            idx += n
+        return blocks
+    return [cues[i : i + block_size] for i in range(0, len(cues), block_size)]
+
+
+def export_web_blocks(intake_dir, out_dir, voice="Orus", model="gemini-2.5-flash-preview-tts",
+                      block_size=DEFAULT_BLOCK_SIZE, explicit_counts=None):
+    narration = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
+    blocks = group_cues(narration, block_size=block_size, explicit_counts=explicit_counts)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    raw_dir = out_dir / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+
+    lines = [
+        f"# AI Studio ULTRA 网页端 TTS 送读包 · {intake_dir.name}",
+        "",
+        "## 1. 网页端固定参数（只需设一次）",
+        "- 入口：打开 [Google AI Studio](https://aistudio.google.com/) → **Generate Media → Speech（Text-to-Speech）**",
+        f"- Model：`{model}`",
+        f"- Voice：**`{voice}`**",
+        "- Style instructions（复制粘贴到 Style 框，不放到正文框）：",
+        "",
+        "```text",
+        DEFAULT_STYLE_PROMPT,
+        "```",
+        "",
+        f"## 2. 共 {len(blocks)} 块正文（逐块生成并下载到 `{raw_dir}`）",
+        "",
+    ]
+
+    plan = []
+    for idx, grp in enumerate(blocks, 1):
+        fname = f"block-{idx:02d}"
+        cue_ids = [c["id"] for c in grp]
+        text_body = "\n\n".join(c["tts"] for c in grp)
+        char_count = sum(len(re.findall(r"[\u4e00-\u9fff]", c["tts"])) for c in grp)
+        lines.extend([
+            f"### {fname}（包含 {len(grp)} 条意群：`{cue_ids[0]}` → `{cue_ids[-1]}`，约 {char_count} 汉字 ≈ {char_count/250:.1f} 分钟）",
+            f"- 保存路径：`{raw_dir / (fname + '.wav')}`（下载为 `.mp3` 也可，命名为 `{fname}.mp3` 即可）",
+            "",
+            "```text",
+            text_body,
+            "```",
+            "",
+        ])
+        plan.append({"block": fname, "cues": cue_ids, "chars": char_count})
+
+    lines.extend([
+        "## 3. 全部下载完后，一键自动对齐生成 60fps 帧表",
+        "```bash",
+        f"python3 pipeline/ingest_web_tts.py ingest --intake {intake_dir} --out {out_dir} --tempo 1.0",
+        "```",
+        "（如听感偏慢可传 `--tempo 1.20` 或 `--tempo 1.25` 保音调提速。）",
+        "",
+    ])
+
+    md_path = out_dir / "web-tts-blocks.md"
+    md_path.write_text("\n".join(lines), encoding="utf-8")
+    (out_dir / "blocks-plan.json").write_text(
+        json.dumps({"intake": str(intake_dir), "voice": voice, "model": model, "blocks": plan}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return md_path, plan
+
+
+def wav_duration(path):
+    with wave.open(str(path), "rb") as wf:
+        return wf.getnframes() / wf.getframerate()
+
+
+def detect_silences(wav_path, noise_db=-35, min_dur=0.25, ffmpeg="ffmpeg"):
+    proc = subprocess.run(
+        [ffmpeg, "-hide_banner", "-i", str(wav_path), "-af", f"silencedetect=noise={noise_db}dB:d={min_dur}", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    starts = [float(x) for x in re.findall(r"silence_start:\s*([0-9.]+)", proc.stderr)]
+    ends = [float(x) for x in re.findall(r"silence_end:\s*([0-9.]+)", proc.stderr)]
+    return [{"start": round(s, 4), "end": round(e, 4), "mid": round((s + e) / 2, 4), "dur": round(e - s, 4)}
+            for s, e in zip(starts, ends)]
+
+
+def find_raw_file(raw_dir, block_name):
+    for ext in (".wav", ".mp3", ".m4a", ".flac", ".ogg"):
+        cand = raw_dir / f"{block_name}{ext}"
+        if cand.is_file():
+            return cand
+    raise FileNotFoundError(f"在 {raw_dir} 中找不到 {block_name}.wav/.mp3")
+
+
+def ingest_web_blocks(intake_dir, out_dir, tempo=1.0, fps=DEFAULT_FPS, gap_seconds=0.45, ffmpeg="ffmpeg"):
+    plan_path = out_dir / "blocks-plan.json"
+    if not plan_path.is_file():
+        raise FileNotFoundError(f"缺少 {plan_path}，请先运行 export")
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    raw_dir = out_dir / "raw"
+    blocks_dir = out_dir / "blocks"
+    blocks_dir.mkdir(parents=True, exist_ok=True)
+
+    block_records = []
+    wavs = []
+    cursor_frame = 0
+    for item in plan["blocks"]:
+        bname = item["block"]
+        src = find_raw_file(raw_dir, bname)
+        dst = blocks_dir / f"{bname}.wav"
+        af = [f"atempo={tempo:.4f}"] if abs(tempo - 1.0) > 1e-4 else []
+        cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(src)]
+        if af:
+            cmd += ["-af", ",".join(af)]
+        cmd += ["-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(dst)]
+        subprocess.run(cmd, check=True)
+        sec = wav_duration(dst)
+        frames = round(sec * fps)
+        silences = detect_silences(dst, ffmpeg=ffmpeg)
+        block_records.append({
+            "id": bname,
+            "cues": item["cues"],
+            "wav": str(dst.relative_to(out_dir).as_posix()),
+            "seconds": round(sec, 4),
+            "frames": frames,
+            "start_frame": cursor_frame,
+            "end_frame": cursor_frame + frames,
+            "silences": silences,
+        })
+        wavs.append(dst)
+        cursor_frame += frames
+
+    # Concatenate blocks into full.wav and preview.mp3
+    with tempfile.TemporaryDirectory(prefix="ingest-web-tts-") as td:
+        td = Path(td)
+        silence = td / "gap.wav"
+        subprocess.run(
+            [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+             "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono",
+             "-t", f"{gap_seconds:.3f}", "-c:a", "pcm_s16le", str(silence)],
+            check=True,
+        )
+        lst = td / "list.ffconcat"
+        lines = ["ffconcat version 1.0"]
+        for i, w in enumerate(wavs):
+            escaped = str(w.resolve()).replace("'", "'\\''")
+            lines.append(f"file '{escaped}'")
+            if i + 1 < len(wavs) and gap_seconds > 0:
+                lines.append(f"file '{silence.resolve()}'")
+        lst.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        full_wav = out_dir / "full.wav"
+        subprocess.run(
+            [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+             "-f", "concat", "-safe", "0", "-i", str(lst),
+             "-c:a", "pcm_s16le", str(full_wav)],
+            check=True,
+        )
+        preview_mp3 = out_dir / "preview.mp3"
+        subprocess.run(
+            [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+             "-i", str(full_wav), "-c:a", "libmp3lame", "-b:a", "160k", str(preview_mp3)],
+            check=True,
+        )
+
+    total_sec = wav_duration(full_wav)
+    manifest = {
+        "engine": "gemini-ai-studio-web-tts",
+        "model": plan["model"],
+        "voice": plan["voice"],
+        "tempo_scale": tempo,
+        "fps": fps,
+        "full_wav": "full.wav",
+        "preview_mp3": "preview.mp3",
+        "total_seconds": round(total_sec, 4),
+        "total_frames": round(total_sec * fps),
+        "blocks": block_records,
+    }
+    manifest_path = out_dir / "voice-manifest.json"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    for name in ("export", "ingest"):
+        c = sub.add_parser(name)
+        c.add_argument("--intake", required=True, type=Path)
+        c.add_argument("--out", required=True, type=Path)
+        if name == "export":
+            c.add_argument("--voice", default="Orus")
+            c.add_argument("--model", default="gemini-2.5-flash-preview-tts")
+            c.add_argument("--block-size", type=int, default=DEFAULT_BLOCK_SIZE)
+            c.add_argument("--counts", type=int, nargs="+", help="手动指定每块包含的意群数（如 8 5 5 5）")
+        else:
+            c.add_argument("--tempo", type=float, default=1.0)
+            c.add_argument("--fps", type=int, default=DEFAULT_FPS)
+            c.add_argument("--gap-seconds", type=float, default=0.45)
+    a = p.parse_args()
+    if a.cmd == "export":
+        md, plan = export_web_blocks(a.intake, a.out, voice=a.voice, model=a.model,
+                                     block_size=a.block_size, explicit_counts=a.counts)
+        print(f"已导出 {len(plan)} 个 AI Studio 网页送读块 -> {md}")
+    else:
+        m = ingest_web_blocks(a.intake, a.out, tempo=a.tempo, fps=a.fps, gap_seconds=a.gap_seconds)
+        print(f"导入完成：{len(m['blocks'])} 块，共 {m['total_seconds']:.2f}s ({m['total_frames']}f @ {m['fps']}fps) -> {a.out / 'voice-manifest.json'}")
+
+
+if __name__ == "__main__":
+    main()

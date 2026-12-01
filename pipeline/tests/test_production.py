@@ -10,6 +10,7 @@ import lecture
 import score
 import gemini_tts
 import gemini_music
+import ingest_web_tts
 import check_palette
 import review_clips
 import dispatch_codex
@@ -195,3 +196,14 @@ class V2WorkflowTests(unittest.TestCase):
         self.assertEqual(payload["generationConfig"]["responseModalities"], ["AUDIO", "TEXT"])
         self.assertEqual(gemini_music.ext_from_mime("audio/mpeg"), ".mp3")
         self.assertEqual(gemini_music.ext_from_mime("audio/wav"), ".wav")
+
+    def test_ingest_web_tts_export_groups_cleanly(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            intake = root / "intake"
+            intake.mkdir()
+            cues = [{"id": f"c{i}", "sub": f"句{i}。", "tts": f"句{i}。"} for i in range(6)]
+            (intake / "narration.json").write_text(json.dumps(cues, ensure_ascii=False), encoding="utf-8")
+            md, plan = ingest_web_tts.export_web_blocks(intake, root / "out", explicit_counts=[2, 4])
+            self.assertTrue(md.is_file())
+            self.assertEqual([len(b["cues"]) for b in plan], [2, 4])
