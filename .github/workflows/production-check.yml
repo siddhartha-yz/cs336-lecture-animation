@@ -7,10 +7,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: production-check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   source-and-render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -18,13 +22,31 @@ jobs:
           node-version: '22.22.1'
           cache: npm
           cache-dependency-path: |
+            lectures/l01/package-lock.json
             lectures/l15-upper/package-lock.json
             production/cs336-lecture-animation/assets/remotion-starter/package-lock.json
-      - name: Intake, 3B1B palette, and cue validation
+      - name: Install system media and font tools
         run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg fontconfig
+      - name: Repository hygiene, intake, 3B1B palette, and unit tests
+        run: |
+          ! git ls-files | grep -Ei '\.(mp4|mp3|wav|flac|m4a|aac|ogg|mov|mkv|zip|safetensors|pth|pt|ckpt|pem|key)$|(^|/)\.env($|\.)'
           python3 pipeline/lecture.py check-all
           python3 pipeline/check_palette.py
           python3 -m unittest discover -s pipeline/tests
+      - name: Lecture 01 full 7-Act 46m source, font, and frame gates
+        working-directory: lectures/l01
+        run: |
+          export REMOTION_BROWSER="$(command -v google-chrome)"
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run lint:visuals
+          npm run check:frames
+          npm run still -- FullAct1 build/act1-probe.png --frame=120
+          npm run still -- FullAct7 build/act7-probe.png --frame=540
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 build/act1-probe.png)" = "1920,1080"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 build/act7-probe.png)" = "1920,1080"
       - name: Lecture 15 upper source and frame clock
         working-directory: lectures/l15-upper
         run: |
@@ -32,10 +54,8 @@ jobs:
           npm run typecheck
           npm run lint:visuals
           npm run check:frames
-      - name: Bootstrap and render an actual Remotion frame
+      - name: Bootstrap and render an actual Remotion starter frame
         run: |
-          sudo apt-get -qq update
-          sudo apt-get -qq install -y ffmpeg fontconfig
           export REMOTION_BROWSER="$(command -v google-chrome)"
           test -x "$REMOTION_BROWSER"
           python3 production/cs336-lecture-animation/scripts/init_lecture.py "$RUNNER_TEMP/cs336-frame" --renderer remotion --format derivation

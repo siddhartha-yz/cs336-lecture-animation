@@ -98,9 +98,9 @@ export function portico(g: Stage, heights: number[], accents: number[], beam: nu
   const from=256,to=1652;
   if(beam>0){
     g.data([from,250,(to-from)*beam,20],P.gold,a);
-    label(g,'Common Crawl',724,184,44,a*beam,P.gold);
-    label(g,'+  32 × H100',1012,184,44,a*cards,P.gold);
-    label(g,'·  14 Days',1263,184,44,a*days,P.gold);
+    label(g,'Common Crawl',656,184,42,a*beam,P.gold);
+    label(g,'+  32 × H100',1004,184,42,a*cards,P.gold);
+    label(g,'·  14 Days',1316,184,42,a*days,P.gold);
   }
   if(full>0)label(g,'端到端 · Full Pipeline',954,815,30,a*full,P.lightCyan);
 }

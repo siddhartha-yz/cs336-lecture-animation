@@ -38,7 +38,7 @@ export function along(g:Stage,points:[number,number][],p:number,ink:string,a=1){
   let d=clamp(p)*lens.reduce((s,n)=>s+n,0);
   for(let i=0;i<lens.length;i++){
     if(d<=lens[i]||i===lens.length-1){
-      const k=clamp(d/lens[i]);
+      const k=lens[i]>1e-6?clamp(d/lens[i]):0;
       g.dot(mix(points[i][0],points[i+1][0],k),mix(points[i][1],points[i+1][1],k),6,ink,a);
       return;
     }

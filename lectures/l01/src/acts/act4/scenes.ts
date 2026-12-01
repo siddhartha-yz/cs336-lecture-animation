@@ -97,8 +97,25 @@ function atom(g:Stage,b:Clock){
   }
 }
 
+function unifyEarthSpecimen(g:Stage){
+  for(const m of g.items){
+    if(m.kind==='text'){
+      if(m.value==='😀')m.value='🌍';
+      else if(m.value==='U+1F600')m.value='U+1F30D';
+      else if(m.x>1400&&m.value==='98')m.value='8C';
+      else if(m.x>1400&&m.value==='80')m.value='8D';
+    }
+  }
+}
+
+function limitEarth(g:Stage,b:Clock){
+  unicodeLimit(g,b);
+  unifyEarthSpecimen(g);
+}
+
 function bytes(g:Stage,b:Clock){
   utfTradeoff(g,b);
+  unifyEarthSpecimen(g);
   const a=b.intro(.33);
   term(g,'ByteTokenizer',right,121,29,a,P.lightCyan,'right');
   mono(g,'1.0 B/token',1170,567,29,a*at(b,'ratio'),P.lightCyan,'right');
@@ -109,7 +126,7 @@ function bytes(g:Stage,b:Clock){
 const paint: Record<string,(g:Stage,b:Clock)=>void> = {
   cold_open:opening, token_atom:atom, roundtrip_and_compression_ratio:metrics,
   live_specimen_hello_world:liveSpecimen, unicode_codepoints_explained:codePoints,
-  unicode_limit:unicodeLimit, utf8_bit_templates:bitTemplates,
+  unicode_limit:limitEarth, utf8_bit_templates:bitTemplates,
   utf8_earth_emoji_walkthrough:earthWalkthrough, utf8_tradeoff:bytes,
   word_tokenizer_high_compression:wordCompression, word_tokenizer_unk_trap:unknownTrap,
 };

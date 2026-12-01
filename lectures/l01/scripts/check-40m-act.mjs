@@ -28,6 +28,19 @@ for(const f of walkFiles(actDir).filter(n=>/\.[tj]sx?$/.test(n))){
       if(/#(?:[\dA-Fa-f]{8}|[\dA-Fa-f]{6}|[\dA-Fa-f]{4}|[\dA-Fa-f]{3})\b|rgba?\s*\(|(?:slate-|zinc-|gray-[89]00)|(?:linear|radial)-gradient/i.test(s))
         fail(n,'裸色值、灰色系或背景渐变');
     }
+    const name=n.name?.getText(source)?.replace(/['"]/g,'');
+    if(['boxShadow','backdropFilter','box-shadow','backdrop-filter'].includes(name))fail(n,'PPT 浮层样式');
+    if(name==='fontSize'&&/\b(?:interpolate|lerp|mix)\s*\(/.test((n.initializer??n.value)?.getText(source)??''))fail(n,'缩放用 transform，不插值 fontSize');
+    const rectRadius=name==='rx'&&ts.isJsxAttribute(n)&&n.parent.parent.tagName?.getText(source)==='rect';
+    if(rectRadius||['borderRadius','border-radius'].includes(name)){
+      const v=(n.initializer??n.value)?.getText(source)?.replace(/[{}'"px]/g,'')??'';
+      if(Number(v)>=4)fail(n,'正文圆角不得达到 4px');
+    }
+    if(ts.isCallExpression(n)){
+      const fnName=n.expression.getText(source);
+      if(/(?:^|\.)(?:prism|IsoCube|Badge|TakeawayBanner|SlideTitle)$/i.test(fnName))fail(n,'禁止等轴测模型和 PPT 控件');
+      if(/(?:^|\.)Write$/.test(fnName)&&/\p{Script=Han}/u.test(n.arguments.map(a=>a.getText(source)).join('')))fail(n,'禁止给汉字用 Write');
+    }
     ts.forEachChild(n,visit);
   }
   visit(source);
@@ -78,8 +91,14 @@ try{
     const swatches=new Set<string>(Object.values(P));
     const banned=${banned.toString()};
     const cjk=/[\\p{Script=Han}\\u3000-\\u303F\\uFF01-\\uFF60]/gu;
-    const glyphs=new Set<string>();
-    const addGlyph=(s:string)=>{for(const c of s.match(cjk)??[])glyphs.add(c);};
+    const glyphs=new Set<string>(),nonAscii=new Set<string>();
+    const addGlyph=(s:string)=>{
+      for(const c of s.match(cjk)??[])glyphs.add(c);
+      for(const c of Array.from(s)){
+        const cp=c.codePointAt(0)??0;
+        if(cp>127&&cp!==0xFE0E&&cp!==0xFE0F&&cp!==0x200B)nonAscii.add(c);
+      }
+    };
     const vis=(m:any)=>m.a>=0.13;
     const xf=(x:number,y:number,c?:any)=>c?[c.pivot[0]+c.dx+(x-c.pivot[0])*c.scale,c.pivot[1]+c.dy+(y-c.pivot[1])*c.scale]:[x,y];
     let totalFrames=0;
@@ -160,18 +179,28 @@ try{
       prevId=row.id;
       totalFrames+=picFrames;
     }
-    fs.writeFileSync(${JSON.stringify(glyphOut)},JSON.stringify([...glyphs]));
-    console.log('Act '+actNo+' verified: '+cut.scenes.length+' scenes, '+totalFrames+' frames, '+glyphs.size+' CJK glyphs.');
+    fs.writeFileSync(${JSON.stringify(glyphOut)},JSON.stringify({cjk:[...glyphs],nonAscii:[...nonAscii]}));
+    console.log('Act '+actNo+' verified: '+cut.scenes.length+' scenes, '+totalFrames+' frames, '+glyphs.size+' CJK / '+nonAscii.size+' non-ASCII glyphs.');
   `);
   await build({entryPoints:[runnerSrc],bundle:true,platform:'node',format:'cjs',outfile:bundleOut,logLevel:'silent'});
   const p=spawnSync(process.execPath,[bundleOut],{stdio:'inherit'});
   if(p.status!==0)process.exit(p.status??1);
 
-  // Verify WOFF covers every CJK glyph used
-  const scan=spawnSync('fc-scan',['--format=%{charset}','public/fonts/noto-serif-sc.woff'],{encoding:'utf8'});
-  const ranges=scan.stdout.trim().split(/\s+/).map(r=>r.split('-').map(x=>parseInt(x,16)));
-  const missing=JSON.parse(fs.readFileSync(glyphOut,'utf8')).filter(c=>!ranges.some(([a,b=a])=>a<=c.codePointAt(0)&&c.codePointAt(0)<=b));
-  assert.equal(missing.length,0,`Font missing glyphs in Act ${actNo}: `+missing.join(' '));
+  // Verify CJK against noto-serif-sc.woff AND all non-ASCII glyphs against the bundled font stack
+  const parseRanges=fontFile=>{
+    const scan=spawnSync('fc-scan',['--format=%{charset}',fontFile],{encoding:'utf8'});
+    return scan.stdout.trim().split(/\s+/).filter(Boolean).map(r=>r.split('-').map(x=>parseInt(x,16)));
+  };
+  const hasCp=(ranges,cp)=>ranges.some(([a,b=a])=>a<=cp&&cp<=b);
+  const {cjk:cjkList,nonAscii:nonAsciiList}=JSON.parse(fs.readFileSync(glyphOut,'utf8'));
+  const scRanges=parseRanges('public/fonts/noto-serif-sc.woff');
+  const missingCjk=cjkList.filter(c=>!hasCp(scRanges,c.codePointAt(0)));
+  assert.equal(missingCjk.length,0,`SC font missing CJK glyphs in Act ${actNo}: `+missingCjk.join(' '));
+
+  const allRanges=['noto-serif-sc.woff','latin-modern.otf','mono.ttf','emoji-mono.woff','symbols-mono.woff']
+    .map(f=>path.join('public','fonts',f)).filter(f=>fs.existsSync(f)).flatMap(parseRanges);
+  const missingAny=nonAsciiList.filter(c=>!hasCp(allRanges,c.codePointAt(0)));
+  assert.equal(missingAny.length,0,`Bundled font stack missing glyphs in Act ${actNo}: `+missingAny.map(c=>`${c}(U+${c.codePointAt(0).toString(16).toUpperCase()})`).join(' '));
 }finally{
   fs.rmSync(tmp,{recursive:true,force:true});
 }

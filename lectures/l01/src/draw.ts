@@ -5,10 +5,10 @@ import {H,W} from './timeline';
 import {clamp,type Pose,type Text} from './stage';
 
 const fonts={
-  symbol:'"Film Symbol", sans-serif',
-  math:'"Film Latin", "Film Chinese", serif',
-  serif:'"Film Chinese", "Film Latin", serif',
-  mono:'"Film Mono", "Film Chinese", monospace',
+  symbol:'"Film Symbol", "Film Globe", "Film Mono", sans-serif',
+  math:'"Film Latin", "Film Mono", "Film Symbol", "Film Globe", "Film Chinese", serif',
+  serif:'"Film Chinese", "Film Latin", "Film Mono", "Film Symbol", "Film Globe", serif',
+  mono:'"Film Mono", "Film Symbol", "Film Globe", "Film Chinese", monospace',
 };
 const images=new Map<string,HTMLImageElement>();
 let ready:Promise<unknown>|undefined;
@@ -18,6 +18,7 @@ export function loadAssets(){
     ['Film Latin','latin-modern.otf'],
     ['Film Mono','mono.ttf'],
     ['Film Symbol','emoji-mono.woff'],
+    ['Film Globe','symbols-mono.woff'],
   ];
   return ready??=Promise.all([
     ...fonts.map(async ([family,file])=>{

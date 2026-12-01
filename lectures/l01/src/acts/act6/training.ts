@@ -21,7 +21,7 @@ function cost(g:Stage,v:Cost){
   type(g,'lecture_01.py',x+28,y+38,27,1,P.bg,'left');
   code.forEach((s,i)=>{
     const yy=297+i*43;
-    type(g,String(lineNos[i]),x+59,yy,19,1,P.bg,'right');
+    type(g,String(lineNos[i]),x+59,yy,20,1,P.bg,'right');
     type(g,s,x+78,yy,21,1,P.bg,'left');
     if(v.active===i)g.line([x+15,yy-14,x+15,yy+14],P.orange,5);
   });

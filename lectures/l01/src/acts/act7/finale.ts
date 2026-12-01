@@ -83,11 +83,11 @@ export function finale(g:Stage,b:Clock,title:string):Pose[]{
   if(arch)port.data([252,264,1410*arch,14],P.gold,arch);
   const t=hit(b,'efficiency',20),rr=hit(b,'resources',20);
   term(port,'效率定律 · Efficiency',954,97,30,P.lightCyan,eq,'center');
-  formula(port,'Accuracy',684,187,58,P.gold,eq);
-  formula(port,'=',840,187,52,P.white,eq);
-  formula(port,'Efficiency',1000,187,58,P.cyan,t);
-  formula(port,'×',1155,187,49,P.white,t);
-  formula(port,'Resources',1309,187,58,P.gold,rr);
+  formula(port,'Accuracy',614,187,54,P.gold,eq);
+  formula(port,'=',818,187,50,P.white,eq);
+  formula(port,'Efficiency',1008,187,54,P.cyan,t);
+  formula(port,'×',1202,187,48,P.white,t);
+  formula(port,'Resources',1392,187,54,P.gold,rr);
 
   const forge=hit(b,'forge',40),grain=hit(b,'grain',24),ledger=hit(b,'budget'),next=hit(b,'next',45);
   port.path([[centers[0],678],[centers[0],727],[left,727],[left,770]],P.gold,2,forge,true);
@@ -105,8 +105,8 @@ export function finale(g:Stage,b:Clock,title:string):Pose[]{
   gain(g,1-recede);
   // The shared edit freezes the final narrated pose for the 90 picture-only
   // frames. Land the slight push BEFORE that hold so the title stays legible.
-  end.text(title,960,428,72,'format',{a:strike,rise:strike,color:P.gold});
-  end.text('CS336 · L01',960,556,46,'format',{font:'math',a:hit(b,'title',26)});
+  end.text(title,960,428,72,'anchor',{a:strike,rise:strike,color:P.gold});
+  end.text('CS336 · L01',960,556,46,'anchor',{font:'math',a:hit(b,'title',26)});
   end.camera(1+.03*hit(b,'push',Math.max(1,b.row.frames-1-c.push)),0,0,[960,464]);
   return [port.pose,gate.pose,g.pose,end.pose];
 }
