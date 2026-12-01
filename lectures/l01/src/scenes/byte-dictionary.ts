@@ -6,9 +6,9 @@ import {byteBank} from './character-desk';
 import {symbolInk} from './merge-bench';
 
 const fresh=history(newText).at(-1)!;
+const inputBytes=new TextEncoder().encode(newText);
 const decoded=fresh.flatMap(t=>expandId(byteId(t.symbol)));
 const X=1193, BW=R-X, baseY=608, bankH=210;
-const asHex=(v:number)=>v.toString(16).toUpperCase().padStart(2,'0');
 function dictionary(g:Stage,b:Clock,a:number){
   const f=b.frame,c=b.row.cues, triggers=[c.merge,c.append,c.nextId];
   const k=triggers.filter(t=>f>=t).length;
@@ -66,26 +66,25 @@ function roundTrip(g:Stage,b:Clock,a:number){
   newText.split('').forEach((s,i)=>letter(g,s,x+(i+.5)*pitch,250,59,a));
   g.line([x,293,x+newText.length*pitch,293],P.axis,2,a,false,true);
   const code=move(f-c.encode,32),rev=move(f-c.decode,40),out=move(f-c.restored,17);
-  const colors=fresh.map(t=>symbolInk(t.symbol));
-  const datum=(v:string,xx:number,yy:number,col:string,alpha:number)=>{
+  const datum=(v:number,xx:number,yy:number,col:string,alpha:number)=>{
     g.glass([xx-48,yy-26,96,52],col,alpha);
-    letter(g,v,xx,yy,33,alpha);
+    id(g,v,xx,yy,33,alpha);
   };
   label(g,'UTF-8',L,352,a,P.white,'left',28);
-  decoded.forEach((v,i)=>datum(asHex(v),x+(i+.5)*pitch,352,colors[i<4?0:1],a));
   const rowY=513;
-  fresh.forEach((token,j)=>{
-    const lo=x+token.lo*pitch+10,hi=x+token.hi*pitch-10,mid=(lo+hi)/2,col=colors[j];
+  fresh.forEach(token=>{
+    const lo=x+token.lo*pitch+10,hi=x+token.hi*pitch-10,mid=(lo+hi)/2,col=symbolInk(token.symbol);
+    for(let i=token.lo;i<token.hi;i++)datum(inputBytes[i],x+(i+.5)*pitch,352,col,a);
     g.path([[lo,396],[lo,408],[hi,408],[hi,396]],col,2.5,a,true);
     g.line([mid,408,mid,467],col,2.2,a*code,true,true);
-    datum(String(byteId(token.symbol)),mid,mix(465,rowY,code),col,a*code);
+    datum(byteId(token.symbol),mid,mix(465,rowY,code),col,a*code);
     if(rev){
       g.line([mid,550,mid,599],col,2.5,a*rev,false,true);
       g.line([x+(token.lo+.5)*pitch,599,x+(token.hi-.5)*pitch,599],col,2.5,a*rev,false,true);
       for(let i=token.lo;i<token.hi;i++){
         const xx=x+(i+.5)*pitch;
         g.line([xx,599,xx,627],col,2,a*rev,true,true);
-        datum(asHex(decoded[i]),xx,675,col,a*rev);
+        datum(decoded[i],xx,675,col,a*rev);
       }
     }
   });

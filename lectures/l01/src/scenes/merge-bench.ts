@@ -1,4 +1,4 @@
-import {Clock,Stage,mix} from '../stage';
+import {Clock,Stage,ease,mix} from '../stage';
 import {PALETTE as P} from '../theme/palette';
 import {alphabet,countPairs,rawText,rounds,rules,type Token} from '../data/bpe';
 import {L,R,id,label,letter,move} from './bench';
@@ -26,12 +26,14 @@ function cell(g:Stage,s:string,x:number,y:number,w:number,a=1,opacity=1){
   g.glass([x+4,y,w-8,cellH],symbolInk(s),a*opacity);
   sym(g,s,x+w/2,y+cellH/2,47,a*opacity);
 }
+function rowOfCells(g:Stage,tokens:Token[],a=1){
+  tokens.forEach(({symbol},i)=>cell(g,symbol,L+i*pitch,workY,pitch,a));
+}
 // Collapse each disjoint match to ONE slot. Its source interval continues to
 // identify the same letters in the stationary top ruler during the entire move.
 function tape(g:Stage,stage:number,p:number){
   const from=rounds[stage],to=rounds[stage+1];
-  if(p===0){from.forEach(({symbol},i)=>cell(g,symbol,L+i*pitch,workY,pitch));return;}
-  if(p===1){to.forEach(({symbol},i)=>cell(g,symbol,L+i*pitch,workY,pitch));return;}
+  if(p===0||p===1){rowOfCells(g,p===0?from:to);return;}
   for(const [j,dst] of to.entries()){
     const members=from.map((s,i)=>({s,i})).filter(({s})=>s.lo>=dst.lo&&s.hi<=dst.hi);
     const x=L+mix(members[0].i,j,p)*pitch;
@@ -90,17 +92,18 @@ function vocabulary(g:Stage,b:Clock,a:number){
   }
 }
 const tail=(b:Clock,n:number)=>move(b.frame-(b.row.frames-1-n),n);
-// Both shots meet on the completed first merge. The first line of the trace
-// unwinds it beneath the fixed original rather than jumping to a new diagram.
-function shared(g:Stage){
-  ruler(g);tape(g,0,1);
-}
 export function bpeIdea(g:Stage,b:Clock){
   const f=b.frame,c=b.row.cues,exit=tail(b,41);
-  if(exit===1){shared(g);return;}
   ruler(g);
-  const p=move(f-c.replace,Math.max(1,c.land-c.replace));
-  tape(g,0,p);
+  const lastCaptionEnd=b.row.captions.at(-1)![1];
+  if(f<=lastCaptionEnd){
+    tape(g,0,move(f-c.replace,c.land-c.replace));
+  }else{
+    // Keep the ruler. Swap tapes in the breath *after* the replacement line,
+    // so the next shot starts with eleven cells and never plays a merge backward.
+    const swap=(f-lastCaptionEnd)/(b.row.frames-1-lastCaptionEnd);
+    rowOfCells(g,swap<.5?rounds[1]:raw,ease(Math.abs(2*swap-1)));
+  }
   const a=1-exit;
   const pair=move(f-c.answer,28)*(1-move(f-c.plain,24));
   label(g,'BPE',L,310,a*move(f-c.bpe,16),P.lightCyan,'left',39);
@@ -157,10 +160,9 @@ function ledger(g:Stage,known:number,committed:number,a:number){
 }
 export function bpeTrace(g:Stage,b:Clock){
   const f=b.frame,c=b.row.cues;
-  if(f===0){shared(g);return;}
   ruler(g);
-  const a=move(f,26), back=1-move(f-c.rewind,c.original-c.rewind);
-  let stage=0,p=back,known=back>.5?1:0,focus=0;
+  const a=move(f,26);
+  let stage=0,p=0,known=0,focus=0;
   if(f>=c.first){
     stage=f>=c.third?2:f>=c.second?1:0;
     const launch=[c.first,c.second,c.third][stage],stamp=[c.z,c.y,c.x][stage],
@@ -168,7 +170,7 @@ export function bpeTrace(g:Stage,b:Clock){
     p=move(f-begin,2*(end-begin));known=stage+Number(f>=stamp);
     focus=move(f-launch,18)*(1-move(f-begin+8,8));
   }
-  const completed=f<c.first?Number(back>=.5):stage+Number(p>=.5);
+  const completed=stage+Number(p>=.5);
   tape(g,stage,p);matched(g,stage,focus);
   label(g,'BPE',L,310,a,P.lightCyan,'left',39);
   ledger(g,known,completed,a);

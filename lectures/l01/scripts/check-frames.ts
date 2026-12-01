@@ -169,5 +169,25 @@ for(const text of [rawText,newText]){
   assert.deepEqual(ids,text===rawText?[258,100,258,97,99]:[258,99]);
   assert.deepEqual(ids.flatMap(expandId),Array.from(new TextEncoder().encode(text)));
 }
+// Check the registers the viewer sees, not just the numbers in the BPE model.
+const marksAt=(shot:string,f:number)=>posesFor(rows[shot],f).flatMap(p=>p.marks);
+const textsAt=(shot:string,f:number)=>marksAt(shot,f).filter(m=>m.kind==='text').filter(visibility);
+const trip=textsAt('bpe_to_bytes',rows.bpe_to_bytes.cues.restored);
+const dictX=trip.find(m=>m.value==='词表')!.x;
+const registers=trip.filter(m=>m.x<dictX&&/^\d+$/.test(m.value))
+  .sort((a,b)=>a.y-b.y||a.x-b.x).map(m=>m.value);
+const bytes=Array.from(new TextEncoder().encode(newText),String);
+assert.deepEqual(registers,[...bytes,'258','99',...bytes],'UTF-8 → IDs → Decode: decimal on all three rows');
+
+const probe=marksAt('unicode_limit',rows.unicode_limit.cues.count-1);
+const decimal=probe.find(m=>m.kind==='text'&&m.value==='35874');
+const pin=probe.find(m=>m.kind==='dot'&&m.color===P.green);
+assert.ok(decimal?.kind==='text'&&pin?.kind==='dot'&&decimal.x===pin.x&&decimal.y-decimal.size/2>pin.y+pin.r,
+  'Keep the decimal reading under its tick, clear of the incoming code-point leaders');
+
+const firstTape=textsAt('bpe_trace',0).filter(m=>m.role==='sample').map(m=>m.value).join('');
+assert.equal(firstTape,rawText+rawText,'Start the trace with the original sequence on both rows');
+const counters=textsAt('bpe_trace',rows.bpe_trace.cues.rewind).filter(m=>/^[LV] = /.test(m.value));
+assert.deepEqual(counters.map(m=>m.value),['L = 11','V = 4']);
 writeFileSync(process.argv[2],JSON.stringify([...glyphs]));
 console.log(`Frame contract: ${clock} frames, ${glyphs.size} distinct CJK/full-width glyphs.`);

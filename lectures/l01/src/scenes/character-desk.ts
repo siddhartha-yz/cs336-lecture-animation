@@ -44,9 +44,9 @@ export function unicodeLimit(g:Stage,b:Clock){
   // Read one actual point in decimal on the ruler as the narrator asks
   // whether the code point itself could be the token ID.
   const probe=t(b,'why',16)*(1-t(b,'count',15));
-  const cp=sample[2].codePointAt(0)!,pin=scale(cp);
-  id(g,String(cp),pin,445,36,a*probe,colors[2]);
-  g.line([pin,472,pin,509],colors[2],2.5,a*probe,false,true);
+  const cp=sample[2].codePointAt(0)!,pin=scale(cp),readoutY=y+88;
+  g.line([pin,y+7,pin,readoutY-27],colors[2],2.5,a*probe,false,true);
+  id(g,cp,pin,readoutY,36,a*probe,colors[2]);
   const count=t(b,'count',30), change=t(b,'update',35);
   label(g,'Unicode 15.1',L,681,a,P.white,'left',36);
   label(g,'已收字符',L+230,683,a,P.white,'left',29);
