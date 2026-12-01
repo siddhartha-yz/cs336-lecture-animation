@@ -11,9 +11,20 @@ export const letter = (g: Stage, s: string, x: number, y: number, size: number, 
   g.text(s, x, y, size, 'sample', {font: 'mono', a, color});
 export const id = (g: Stage, value: number | string, x: number, y: number, size: number, a = 1, color: string = P.white) =>
   g.text(String(value), x, y, size, 'number', {font: 'mono', a, color});
+const terms:Record<string,string>={
+  '字符':'字符 · Character', '词元':'词元 · Token', '码点':'码点 · Code Point',
+  'Tokenizer':'分词器 · Tokenizer', 'Embedding Table':'嵌入表 · Embedding Table',
+  '词表':'词表 · Vocabulary','合并表':'合并表 · Merge Table','BPE':'字节对编码 · BPE',
+  '词表大小':'词表大小 · Vocab Size','序列长度':'序列长度 · Length',
+  '字节词表':'字节词表 · Bytes','预切分':'预切分 · Pre-tokenization',
+  '特殊词元':'特殊词元 · Special Token','嵌入表':'嵌入表 · Embedding Table','输出层':'输出层 · Output Head',
+  '二进制':'二进制 · Binary','尾随空格':'尾随空格 · Trailing Space','字节流':'字节流 · Byte Stream',
+};
 export const label = (g: Stage, value: string, x: number, y: number, a = 1, color: string = P.white,
-  align: 'left' | 'center' | 'right' = 'left', size = 31) =>
-  g.text(value, x, y, size, 'anchor', {a, color, align, font: /[\u3400-\u9fff]/.test(value) ? 'serif' : 'math'});
+  align: 'left' | 'center' | 'right' = 'left', size = 31) => {
+  const s=g.bilingual?(terms[value]??value):value;
+  g.text(s,x,y,s!==value?Math.min(size,36):size,'anchor',{a,color,align,font:g.bilingual||!/[\u3400-\u9fff]/.test(value)?'math':'serif'});
+};
 
 // A pair of sharpened index marks rather than a box standing in for the algorithm.
 export function knife(g: Stage, x: number, y: number, a: number, stroke = 1) {

@@ -1,3 +1,4 @@
+import {pictureFrames} from '../src/edits.mjs';
 import {compositionId} from '../src/composition-id.mjs';
 import {bundle} from '@remotion/bundler';
 import {openBrowser, renderMedia, selectComposition} from '@remotion/renderer';
@@ -44,7 +45,7 @@ function inspect(file){
 }
 function check(file,row){
   const s=inspect(file);
-  if(s.nb_frames!==String(row.frames)||s.avg_frame_rate!==`${cut.fps}/1`||s.width!==1920||s.height!==1080) {
+  if(s.nb_frames!==String(pictureFrames(row))||s.avg_frame_rate!==`${cut.fps}/1`||s.width!==1920||s.height!==1080) {
     throw Error(`${row.id} has a different frame clock: ${s.nb_frames}/${s.avg_frame_rate}`);
   }
   return s;
@@ -61,7 +62,7 @@ try{
       logLevel:'warn',timeoutInMilliseconds:180000});
     const start=Date.now();
     let last=0;
-    console.log(new Date().toISOString(),'BEGIN',row.id,row.frames);
+    console.log(new Date().toISOString(),'BEGIN',row.id,pictureFrames(row));
     await renderMedia({serveUrl,composition:comp,inputProps,puppeteerInstance:browser,outputLocation:temp,
       codec:'h264',muted:true,concurrency:workers,overwrite:true,timeoutInMilliseconds:180000,
       imageFormat:'jpeg',jpegQuality:96,crf:17,x264Preset:'veryfast',pixelFormat:'yuv420p',colorSpace:'bt709',
@@ -69,8 +70,8 @@ try{
         ?['-threads:v','1','-filter_threads','2',...args.slice(0,-1),'-threads:v',String(encoder),args.at(-1)]
         :args:undefined,
       logLevel:'warn',onProgress:({renderedFrames})=>{
-        if(renderedFrames-last>=180||renderedFrames===row.frames&&last!==row.frames){
-          console.log(new Date().toISOString(),row.id,renderedFrames,'/',row.frames,
+        if(renderedFrames-last>=180||renderedFrames===pictureFrames(row)&&last!==pictureFrames(row)){
+          console.log(new Date().toISOString(),row.id,renderedFrames,'/',pictureFrames(row),
             Math.round(renderedFrames*1000/(Date.now()-start)),'fps');
           last=renderedFrames;
         }

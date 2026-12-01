@@ -1,3 +1,4 @@
+import {pictureFrames,editFrames} from '../src/edits.mjs';
 // Review the delivered pixels. Full artwork must be black inside declared resets;
 // captions are intentionally excluded from that probe.
 import fs from 'node:fs';
@@ -14,7 +15,7 @@ const to=arg('--out')??'build/review';
 const selected=arg('--ids')?.split(',');
 const cut=readCut(), fps=cut.fps;
 const meta=JSON.parse(execFileSync('ffprobe',['-v','error','-select_streams','v:0','-show_streams','-of','json',file]));
-const v=meta.streams[0],N=cut.scenes.reduce((a,s)=>a+s.frames,0);
+const v=meta.streams[0],N=editFrames(cut);
 assert.ok(v&&Number(v.nb_frames)===N&&v.avg_frame_rate===fps+'/1','审查文件的全片帧钟不同于当前镜表');
 if(selected)for(const id of selected)assert.ok(cut.scenes.some(r=>r.id===id),'不认识镜号 '+id);
 fs.mkdirSync(to,{recursive:true});
@@ -82,7 +83,7 @@ for(const [i,r] of cut.scenes.entries()){
    report.push({shot:r.id,phase:label,frame,seconds:+(frame/fps).toFixed(6),still:name});
   }
  }
- at+=r.frames;
+ at+=pictureFrames(r);
 }
 fs.writeFileSync(path.join(to,'frames.json'),JSON.stringify(report,null,2)+'\n');
 console.log(to,report.length,'actual review frames; inspect the stills.');

@@ -1,6 +1,6 @@
 # 切口与行号从哪来
 
-[锁稿来源](../../intake/l01/sources.md)中的 [Karpathy 原课](https://www.youtube.com/watch?v=zduSFxRajkE)在 03:27–03:52 以 token 为模型的计量单位，04:49–05:29 提出四类怪现象，06:16 起演示 GPT-2 分词，07:24–07:57 演示 `127 + 677 = 804`。尾随空格的警告出自 1:58:49 起的 **completion 界面**，不是 tokenizer 拒绝合法字符串。中文旁白、镜头次序见[全片分镜](../../intake/l01/storyboard.md)。
+[锁稿来源](../../intake/l01/sources.md)中的 [Karpathy 原课](https://www.youtube.com/watch?v=zduSFxRajkE)在 03:27–03:52 以 token 为模型的计量单位，04:49–05:29 提出四类怪现象，06:16 起演示 GPT-2 分词，07:24–07:57 演示 `127 + 677 = 804`。尾随空格的警告出自 1:58:49 起的 **completion 界面**，不是 tokenizer 拒绝合法字符串。英文送读和中文字幕见[锁定台词](../../intake/l01/narration.json)，镜头次序见[全片分镜](../../intake/l01/storyboard.md)。
 
 ## 复算屏上的切口
 
@@ -79,3 +79,27 @@ assert b.decode("utf-8", errors="replace") == "a\uFFFDa"
 [原录 01:45:48–01:48:10](../../intake/l01/transcript.md) 比较序列长度、矩阵规模和训练频次。滑块每前进一步，就开放第一幕的下一条合并规则。在固定训练串 `aaabdaaabac` 上，序列长度依次为 11、9、7、5；同样取**最后四个词元**，所含原字符数分别是 4、4、6、7。柱高来自当前序列逐 ID 计数；“本串频次”是这 11 个字符的统计，不是 GPT-2 的训练语料统计。
 
 矩阵图省略中段，留下首尾几行看地址如何增加。按权重存储方向，嵌入表和输出权重均为 `[V,D]`；即使两者共享权重，新增角色与工具词元也要能在输入和输出两侧寻址。末镜取两个标记，行号为 `V`、`V+1`，列数不变；锁住旧行，只显示新增行从初始化到微调的变化。
+
+## 尾随空格掉出的是哪条路径
+
+同一个 GPT-2 编码器：整串 `ice cream shop` 给出 `[501, 8566, 6128]`，固定提示 `ice cream ` 再单独接 `shop` 则是 `[501, 8566, 220]` 接 `[24643]`。[原课的 completion 演示](https://www.youtube.com/watch?v=zduSFxRajkE&t=7129s)讲的是常见的“前导空格 + 词”切法被打断。上下轨的 ID 可以逐个复算；曲线用于区分常见与偏离的路径，没有把语料频率或回答成功率标成实测值。
+
+## 幽灵词元：能测到的坐标，与演示的成因
+
+[散点数据](src/data/gptj-projection.ts)取自 [EleutherAI 的 GPT-J 6B 固定修订](https://huggingface.co/EleutherAI/gpt-j-6b/tree/47e169305d2e8376be1d31e765533382721b2cc1)。每个点是一行输入嵌入 `e`：横轴为整行 4,096 维的 `‖e‖₂`，纵轴为第一维 `e[0]`。146 个样本来自词表不同区间及异常词元邻域，并非对整张词表的频率抽样。带前导空格的 ` SolidGoldMagikarp` 在第 **43453** 行，坐标约 **(1.7407, 0.00181)**。镜头把五个靠得很近的点在两轴上同时放大 30 倍，位置仍来自同一份测量。复算时，从该修订 `pytorch_model.bin` 的输入嵌入区起点 17,202,640,192 加 `16384 × id` 字节，按 4,096 个小端 float32 读取一行即可。
+
+右侧的复述来自 [Rumbelow 与 Watkins 的原始对话记录](https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation)：早期 ChatGPT 曾将它答为 `distribute`。左图测的是 GPT-J，不是这次聊天所用模型。下一镜按[原课](https://www.youtube.com/watch?v=zduSFxRajkE&t=7640s)演示一个条件：**如果模型训练从未遇到这个 ID**，那么作为输入的嵌入行不会从这种使用中得到更新。漏斗的 `0` 表示这个条件，并非对 ChatGPT 私有语料的计数。[研究者的后续实测](https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent)讨论了不同模型的异常嵌入，也区分了输入与输出侧的权重。
+
+## 116 和 99 数的是哪份配置
+
+[原课 2:09:42 附近的屏幕](https://www.youtube.com/watch?v=zduSFxRajkE&t=7782s)在两种格式间切换同一件 T 恤的商品记录，含价格、三个尺码和两条带时间戳的评论。[画面数据](src/data/serialization.json)保存两份完整文本的 `cl100k_base` 切片；画面只展开开头几行，两把尺计的是**整条记录**。YAML 的 99 包含原演示开头那个换行（ID 198）；删掉它就是 98。差额是此例的 17 个词元，不是两种格式的固定比例。
+
+```python
+# lectures/l01/；需 tiktoken
+import json, tiktoken
+enc = tiktoken.get_encoding("cl100k_base")
+for name, parts in json.load(open("src/data/serialization.json")).items():
+    ids = enc.encode("".join(parts))
+    assert [enc.decode([i]) for i in ids] == parts
+    print(name, len(ids))  # JSON 116，YAML 99
+```

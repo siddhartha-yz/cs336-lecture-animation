@@ -175,5 +175,6 @@ export function bpeTrace(g:Stage,b:Clock){
   label(g,'BPE',L,310,a,P.lightCyan,'left',39);
   ledger(g,known,completed,a);
   const pulse=Math.max(...[c.five,c.six,c.lastSeven].map(v=>1-move(Math.abs(f-v),28)));
-  traceScales(g,rounds[completed].length,alphabet.length+completed,pulse,a);
+  const learned=g.bilingual?[c.five,c.six,c.lastSeven].filter(t=>f>=t).length:completed;
+  traceScales(g,rounds[completed].length,alphabet.length+learned,pulse,a);
 }

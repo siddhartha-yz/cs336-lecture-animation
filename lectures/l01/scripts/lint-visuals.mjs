@@ -7,6 +7,7 @@ import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import ts from 'typescript';
+import {pictureFrames} from '../src/edits.mjs';
 import {validateSound} from './audio-gate.mjs';
 
 const release=process.argv.includes('--release');
@@ -135,13 +136,20 @@ for(const [i,r] of scenes.entries()){
   guard(r.cues[cue]!==undefined&&title&&r.captions.some(([a,b])=>a-9<=r.cues[cue]&&r.cues[cue]<b+9),id+': 数值算例不能脱开口播：'+cue);
   guard(r.beats?.some(b=>b.cue===cue&&b.kind==='number'),id+': 数值算例缺真实词首帧 '+cue);
  }
- at+=r.frames;
+ if(r.holdFrames!==undefined){
+  guard(!next&&id==='closing_end'&&r.holdFrames===90,id+': only the signed 90-frame end freeze follows the dialogue');
+  exemptWindows.push([(at+r.frames)/fps,(at+pictureFrames(r))/fps]);
+ }
+ at+=pictureFrames(r);
 }
 if(release){
- guard(nOP===1,'正式片必须有唯一 OP');
+ const englishReview=cut.audioTag==='l01-full-en';
+ if(englishReview){
+  guard(nOP===0&&scenes.length===23&&at===28501+90,'英文锁轨：23 镜连续原声，加 90 帧片尾；不得插入旧版 OP');
+ }else guard(nOP===1,'正式片必须有唯一 OP');
  guard(cut.demo===false,'模板示范不能发成正片；先替换内容、声音与时钟');
  const length=cut.format==='engineering'?[16,20]:cut.format==='derivation'?[22,26]:[];
- guard(length.length&&at/fps>=length[0]*60&&at/fps<=length[1]*60,'正式片长：动机工程 16–20 分钟 / 数理推导 22–26 分钟');
+ if(!englishReview)guard(length.length&&at/fps>=length[0]*60&&at/fps<=length[1]*60,'正式片长：动机工程 16–20 分钟 / 数理推导 22–26 分钟');
  guard(/^[\w-]+$/.test(cut.audioTag),'音轨目录名无效');
 }
 if(errors.length){console.error(errors.join('\n'));process.exit(1);}
@@ -184,7 +192,7 @@ if(release){
  const base=path.join('public/audio',cut.audioTag);
  validateSound({
   mix:arg('--mix')??path.join(base,'mix.m4a'),dialogue:arg('--dialogue')??path.join(base,'dialogue.m4a'),
-  master:arg('--master'),duration:at/fps,exempt:exemptWindows,holds,events:audioEvents,fps
+  master:arg('--master'),review:arg('--review'),duration:at/fps,exempt:exemptWindows,holds,events:audioEvents,fps
  });
 }
 console.log('Visual constitution v2: 0 errors'+(release?' (source, frame and dry-voice gates).':' (source and frame gates).'));

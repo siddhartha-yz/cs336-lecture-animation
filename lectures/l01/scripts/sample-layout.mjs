@@ -1,3 +1,4 @@
+import {pictureFrames} from '../src/edits.mjs';
 // Text-only datasets already have a real silhouette. Check their decoded
 // ink instead of making them carry empty rectangles to satisfy composition.
 import {execFileSync} from 'node:child_process';
@@ -30,6 +31,6 @@ export function verifySampleCut(cut,locate){
       const {file,offset}=locate(row,at);
       for(const f of row.stableFrames)verifySampleFrame(file,f+offset,cut.fps,row.id+'+'+f);
     }
-    at+=row.frames;
+    at+=pictureFrames(row);
   }
 }

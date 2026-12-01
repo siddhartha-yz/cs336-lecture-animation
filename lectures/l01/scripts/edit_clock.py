@@ -17,4 +17,10 @@ def select_edit(cut, edition):
 
 
 def read_edit(path=CLOCK, edition=None):
+    if path == CLOCK and edition in ("act1", "act2-3"):
+        path = CLOCK.with_name("zh-review.json")
     return select_edit(json.loads(path.read_text()), edition)
+
+
+def picture_frames(row):
+    return row["frames"] + row.get("holdFrames", 0)
