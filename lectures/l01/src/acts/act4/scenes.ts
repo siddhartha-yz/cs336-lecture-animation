@@ -18,9 +18,22 @@ function opening(g:Stage,b:Clock){
   if(b.frame>=b.row.cues.arithmetic){
     coldOpen(g,b);
     const c=b.row.cues;
-    // Stage the approved short-cut poses to Orus's longer clauses: first the
-    // first operand, then 677, then the result; first two positions, then six.
-    if(b.frame<c.converge){
+    if(b.frame>=c.converge){
+      // coldOpen draws the outgoing feeders first, then the incoming register
+      // and table. Keep the rows dark until the last feeder has disappeared.
+      const tableIn=at(b,'converge',36,92);
+      let incoming=false;
+      for(const mark of g.items){
+        if(mark.kind==='text'&&mark.value==='Token IDs'){
+          mark.value='词元编号 · Token IDs';
+          incoming=true;
+        }
+        if(incoming&&((mark.kind==='text'&&mark.y>460)||(mark.kind==='line'&&mark.dots[1]>460)||
+          (mark.kind==='rect'&&mark.box[1]>460)))mark.a*=tableIn;
+      }
+    }else{
+      // Stage the approved short-cut poses to Orus's longer clauses: first the
+      // first operand, then 677, then the result; first two positions, then six.
       for(const mark of g.items){
         const [x,y]=mark.kind==='text'||mark.kind==='dot'||mark.kind==='arc'?[mark.x,mark.y]:
           mark.kind==='rect'||mark.kind==='plate'?[mark.box[0]+mark.box[2]/2,mark.box[1]+mark.box[3]/2]:

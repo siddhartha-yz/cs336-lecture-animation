@@ -28,7 +28,10 @@ export function wordCompression(g:Stage,b:Clock){
     const hint=(k===4||k===8)?spaces*.58:reg*.25;
     const alpha=a*Math.max(q,hint);
     g.path([[x-8,189],[x,176],[x,207]],P.cyan,3,alpha,true);
-    g.line([x,251,x,mix(273,407,q)],P.cyan,2.5,alpha,false,true);
+    const endY=mix(273,407,q);
+    // Offset 8 is both a cut and a printed tick. Leave its label band clear.
+    g.line([x,251,x,k===8?Math.min(312,endY):endY],P.cyan,2.5,alpha,false,true);
+    if(k===8&&endY>358)g.line([x,358,x,endY],P.cyan,2.5,alpha,false,true);
   });
   // Preserve the original text until the gaps close. Letters never scale.
   const final=offsets([76,143,164,962,79]);
@@ -93,26 +96,32 @@ export function unknownTrap(g:Stage,b:Clock){
   const testA=a*(.18+.82*novel), gateX=1289, inX=843;
   term(g,'测试词形 · Test',inX,131,33,testA);
   term(g,'未知词 · UNK',right,133,31,testA*(.22+.78*collapse),P.coral,'right');
-  const ys=[252,347,442], targetY=347, landing=1546;
+  const ys=[252,347,442], targetY=ys[1], landing=1546;
+  const boxW=262, exitX=inX+boxW, homeX=inX+boxW/2, advance=32*.602;
   test.forEach((w,i)=>{
     const y=ys[i], col=hues[i], q=at(b,'novel',25,i*8), t=at(b,'collapse',48,i*37);
-    g.glass([inX,y-30,262,60],col,testA*(.40+.60*q));
-    const xx=inX+278;
-    g.path([[xx,y+34],[xx+38,y+34],[gateX-14,targetY+(i-1)*25+33]],col,2,testA*(.34+.66*t),true);
-    // The spelling itself travels. Each letter is extinguished as it passes
-    // the red gate. A faint original remains for comparison once it arrives.
-    if(t<=0||t>=1)mono(g,w,inX+131,y,32,testA*(t>=1?.56:.18+.82*q));
-    else {
-      const advance=32*.602, dx=mix(inX+131,gateX+w.length*advance/2+6,t);
-      const py=mix(y,targetY+(i-1)*25,t);
+    const half=w.length*advance/2, dx=mix(homeX,gateX+half+6,t);
+    const head=dx+half, tail=dx-half, boxA=testA*(.40+.60*q);
+    // Retract only the exit edge, before the first glyph arrives. Close it
+    // behind the last glyph; the other three sides and the glass stay put.
+    const gap=24*ease((head-exitX+32)/22)*(1-ease((tail-exitX-10)/22));
+    if(gap===0)g.glass([inX,y-30,boxW,60],col,boxA);
+    else{
+      g.items.push({kind:'rect',box:[inX,y-30,boxW,60],material:'glass',fill:col,st:0,a:boxA,main:true});
+      g.path([[exitX,y-gap],[exitX,y-30],[inX,y-30],[inX,y+30],[exitX,y+30],[exitX,y+gap]],col,2,boxA,true);
+    }
+    g.line([exitX+16,y+34,gateX-14,y+34],col,2,testA*(.34+.66*t),false,true);
+    const homeA=t===0?.18+.82*q:.56*ease((tail-exitX-10)/56);
+    mono(g,w,homeX,y,32,testA*homeA);
+    if(t>0&&t<1){
       [...w].forEach((s,k)=>{
         const px=dx+(k-(w.length-1)/2)*advance;
-        mono(g,s,px,py,32,testA*ease((gateX-3-px)/19));
+        mono(g,s,px,y,32,testA*ease((gateX-8-(px+advance/2))/20));
       });
     }
   });
-  g.path([[gateX-12,245],[gateX,257],[gateX,309]],P.coral,3.4,testA,true);
-  g.path([[gateX,385],[gateX,439],[gateX+12,451]],P.coral,3.4,testA,true);
+  const top=ys[0]-38,bottom=ys[2]+38;
+  g.path([[gateX-14,top],[gateX,top],[gateX,bottom],[gateX-14,bottom]],P.coral,3.4,testA,true);
   g.line([gateX+8,targetY,landing-101,targetY],P.coral,2.3,testA*collapse,true,true);
   g.glass([landing-89,targetY-42,178,84],P.coral,testA*(.18+.82*collapse));
   mono(g,'UNK',landing,targetY,53,testA*at(b,'unknown'),P.white);

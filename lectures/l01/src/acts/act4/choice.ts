@@ -69,10 +69,11 @@ export function choose(g:Stage,b:Clock):Pose[]{
     for(let r=0;r<16;r++)for(let c=0;c<16;c++)
       g.data([bx+c*10,by+r*4.36,9.2,3.71],P.lightCyan,a*.93);
     ['th','the'].forEach((s,i)=>{
-      const t=i===0?add1:add2, w=i===0?52:63, x=lx+(i===0?-62:0);
-      g.rect([x,by-42,w,34],P.cyan,1.6,a*(.6+.4*t),true,true);
-      g.glass([x,by-42,w,34],P.cyan,a*t);
-      mono(g,s,x+w/2,by-25,22,a*t);
+      const t=i===0?add1:add2, w=i===0?42:52, x=lx+(i===0?-50:-2);
+      const y=by-37,h=31;
+      g.rect([x,y,w,h],P.cyan,1.6,a*(.6+.4*t),true,true);
+      g.glass([x,y,w,h],P.cyan,a*t);
+      mono(g,s,x+w/2,y+h/2,22,a*t);
     });
 
     // Each new dictionary entry consumes the same adjacent symbols on the
