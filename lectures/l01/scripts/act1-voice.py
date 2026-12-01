@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Place the eight signed cue WAVs and the silent OP on the 48 kHz edit grid."""
+"""Place the signed WAVs for one review edit on its 48 kHz grid."""
 import argparse
 from array import array
 import json
@@ -9,18 +9,23 @@ from pathlib import Path
 import sys
 import wave
 
-ROOT = Path(__file__).resolve().parents[1]
+from edit_clock import read_edit
 
 
-def assemble(voice, target):
-    cut = json.loads((ROOT / "src/data/cut.json").read_text())
+def assemble(voice, target, edition="act1"):
+    cut = read_edit(edition=edition)
     manifest = json.loads((voice / "voice-manifest.json").read_text())
     cues = {c["id"]: c for c in manifest["cues"]}
     rate = 48000
+    # Acts 2 and 3 are consecutive cuts from the same take. A non-silent tail
+    # straddles a rounded video boundary: preserve all its PCM in order.
+    continuous = edition == "act2-3"
+    grid_end = 0
     with wave.open(str(target), "wb") as output:
         output.setparams((1, 2, rate, 0, "NONE", "not compressed"))
         for row in cut["scenes"]:
             size = row["frames"] * (rate // cut["fps"])
+            grid_end += size
             if row["kind"] == "op":
                 output.writeframesraw(bytes(2 * size))
                 continue
@@ -31,6 +36,11 @@ def assemble(voice, target):
                 if abs(size - count) >= rate // cut["fps"]:
                     raise ValueError(row["id"] + ": WAV and signed cue differ by at least one frame")
                 pcm = source.readframes(count)
+                if continuous:
+                    output.writeframesraw(pcm)
+                    if abs(output.getnframes() - grid_end) >= rate // cut["fps"]:
+                        raise ValueError(row["id"] + ": source boundary drifts a full video frame")
+                    continue
                 if count > size:
                     # The manifest rounds cumulative frame boundaries. Only discard
                     # sub-frame room tone; never trim a word to fit a different take.
@@ -41,10 +51,16 @@ def assemble(voice, target):
                     if max(map(abs, tail)) > 104:  # -50 dBFS
                         raise ValueError(row["id"] + ": non-quiet samples would be trimmed")
                 output.writeframesraw(pcm[:2*size] + bytes(2*max(0, size-count)))
+        if continuous:
+            pad = grid_end - output.getnframes()
+            if not 0 <= pad < rate // cut["fps"]:
+                raise ValueError("Continuous take does not fit the review cut")
+            output.writeframesraw(bytes(2 * pad))
+            print(f"Joined all source samples; {pad} silent samples at the tail.")
 
 
-def verify(voice, master):
-    cut = json.loads((ROOT / "src/data/cut.json").read_text())
+def verify(voice, master, edition="act1"):
+    cut = read_edit(edition=edition)
     ref = json.loads((voice / "voice-manifest.json").read_text())
     cues = {c["id"]: c for c in ref["cues"]}
     data = subprocess.check_output(["ffmpeg", "-v", "error", "-nostdin", "-i", str(master),
@@ -65,6 +81,8 @@ def verify(voice, master):
             print(f"OP: {n} samples, decoded peak {peak}/32768")
         else:
             with wave.open(str(voice / cues[row["id"]]["wav"]), "rb") as w:
+                if edition == "act2-3":
+                    n = w.getnframes()  # signed, native seam; no shift search
                 ref_pcm = array("h")
                 ref_pcm.frombytes(w.readframes(min(n, w.getnframes())))
                 if sys.byteorder != "little":
@@ -84,5 +102,6 @@ if __name__ == "__main__":
     p.add_argument("voice", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--verify", action="store_true", help="compare the decoded review MP4 with each locked source")
+    p.add_argument("--edit", choices=["act1", "act2-3"], default="act1")
     args = p.parse_args()
-    (verify if args.verify else assemble)(args.voice, args.output)
+    (verify if args.verify else assemble)(args.voice, args.output, args.edit)

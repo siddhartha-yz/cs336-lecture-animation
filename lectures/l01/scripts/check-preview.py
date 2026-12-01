@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """Check the encoded edit's burned caption edges in the phone-size safe area."""
 import argparse
-import json
 from pathlib import Path
 import subprocess
+from edit_clock import read_edit, select_edit
 
 ROOT = Path(__file__).resolve().parents[1]
 W, H = 480, 45  # bottom 180 lines of the 1920x1080 master, at quarter scale
 
 
-def inspect(path, cut_file=ROOT / "src/data/pilot.json"):
-    cut = json.loads(cut_file.read_text())
+def inspect(path, cut_file=ROOT / "src/data/pilot.json", edition=None):
+    cut = read_edit(cut_file)
+    # --cut cut.json originally checked the first-act master, including when
+    # the caller chose a custom output name. Keep that default for the multi-act clock.
+    if edition != "all" and (edition or cut.get("edits")):
+        cut = select_edit(cut, edition or "act1")
     subtitles, mids, total = {}, set(), 0
     for shot in cut["scenes"]:
         for a, b, text in shot["captions"]:
@@ -53,5 +57,6 @@ if __name__ == "__main__":
     parser.add_argument("preview", type=Path)
     parser.add_argument("--cut", type=Path, default=ROOT / "src/data/pilot.json",
                         help="镜表；旧入口默认使用两镜 pilot.json")
+    parser.add_argument("--edit", choices=["act1", "act2-3", "all"], help="仅检查此审片分段")
     args = parser.parse_args()
-    inspect(args.preview, args.cut)
+    inspect(args.preview, args.cut, args.edit)

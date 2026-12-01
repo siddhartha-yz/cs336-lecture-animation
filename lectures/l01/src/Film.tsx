@@ -8,6 +8,7 @@ import {posesFor} from './story';
 import {PALETTE} from './theme/palette';
 import {captionAt,cut,durationInFrames,FPS,H,rows,type Shot,W} from './timeline';
 
+import {selectEdit} from './edits.mjs';
 import pilotRaw from './data/pilot.json';
 import type {Cut} from './timeline';
 const pilot=pilotRaw as unknown as Cut;
@@ -44,9 +45,11 @@ function ShotCanvas({id,showCaps,legacy=false}:ShotProps){
   </AbsoluteFill>;
 }
 
-type EditProps={showCaps:boolean;audioMode:'silent'|'mix'|'dialogue';legacy?:boolean};
-function Edit({showCaps,audioMode,legacy=false}:EditProps){
-  const edit=legacy?pilot:cut;
+type Edition='act1'|'act2-3';
+const cuts:Record<Edition,Cut>={act1:selectEdit(cut,'act1'),'act2-3':selectEdit(cut,'act2-3')};
+type EditProps={edition?:Edition;showCaps:boolean;audioMode:'silent'|'mix'|'dialogue';legacy?:boolean};
+function Edit({showCaps,audioMode,legacy=false,edition}:EditProps){
+  const edit=legacy?pilot:edition?cuts[edition]:cut;
   const name=`audio/${edit.audioTag}/${audioMode}.m4a`;
   if(audioMode!=='silent'&&!getStaticFiles().some(f=>f.name===name))throw Error('Missing audio input: public/'+name);
   return <AbsoluteFill style={{background:PALETTE.bg}}>
@@ -61,6 +64,9 @@ export function Root(){
   return <>
     <Composition id="Lecture" component={Edit} durationInFrames={durationInFrames}
       fps={FPS} width={W} height={H} defaultProps={{showCaps:true,audioMode:'silent'}}/>
+    {(['act1','act2-3'] as const).map(edition=><Composition key={edition} id={edition==='act1'?'Act1':'Act2-3'}
+      component={Edit} durationInFrames={cuts[edition].scenes.reduce((n,s)=>n+s.frames,0)}
+      fps={FPS} width={W} height={H} defaultProps={{edition,showCaps:true,audioMode:'silent'}}/>)}
     <Composition id="Pilot" component={Edit} durationInFrames={pilot.scenes.reduce((n,s)=>n+s.frames,0)}
       fps={FPS} width={W} height={H} defaultProps={{showCaps:true,audioMode:'silent',legacy:true}}/>
     <Folder name="Shots">{cut.scenes.map(s=><Composition key={s.id} id={compositionId(s.id)} component={ShotCanvas}

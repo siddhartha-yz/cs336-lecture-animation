@@ -8,6 +8,12 @@ import {balance} from './scenes/balance';
 import {bpeIdea,bpeTrace} from './scenes/merge-bench';
 import {byteDictionary} from './scenes/byte-dictionary';
 
+import {encodeQuestion,encodeRank,decodeBytes} from './scenes/encoding';
+import {invalidUtf,errorsReplace} from './scenes/utf-gate';
+import {regexWhy,regexSplit} from './scenes/precut';
+import {specialTokens} from './scenes/special';
+import {vocabTradeoff,vocabSurgery} from './scenes/vocabulary';
+
 export function posesFor(row:Shot,frame:number):Pose[]{
   const g=new Stage(),b=new Clock(row,frame);
   if(b.black)return [];
@@ -37,6 +43,16 @@ export function posesFor(row:Shot,frame:number):Pose[]{
     case 'bpe_idea': bpeIdea(g,b); break;
     case 'bpe_trace': bpeTrace(g,b); break;
     case 'bpe_to_bytes': byteDictionary(g,b); break;
+    case 'encode_order_q': encodeQuestion(g,b); break;
+    case 'encode_min_rank': encodeRank(g,b); break;
+    case 'decode_bytes': decodeBytes(g,b); break;
+    case 'invalid_utf8': invalidUtf(g,b); break;
+    case 'errors_replace': errorsReplace(g,b); break;
+    case 'regex_why': regexWhy(g,b); break;
+    case 'regex_split': regexSplit(g,b); break;
+    case 'special_tokens': specialTokens(g,b); break;
+    case 'vocab_tradeoff': vocabTradeoff(g,b); break;
+    case 'vocab_surgery': vocabSurgery(g,b); break;
     default:throw Error('Missing scene: '+row.id);
   }
   return [g.pose];
