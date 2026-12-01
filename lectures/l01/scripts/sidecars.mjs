@@ -1,4 +1,5 @@
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {selectEdit} from '../src/edits.mjs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -42,7 +43,7 @@ const rememberTable=(lines)=>lines.map(r=>r.map(csv).join(',')).join('\r\n')+'\r
 export const captionAss=(captions,fps)=>assHead+captions.map(([a,b,t])=>
   `Dialogue: 0,${clock(a,fps,true)},${clock(b,fps,true)},Chinese,,0,0,0,,${ass(t)}\n`).join('');
 
-export const readCut=()=>JSON.parse(readFileSync('src/data/cut.json','utf8'));
+export const readCut=(edition)=>selectEdit(JSON.parse(readFileSync('src/data/cut.json','utf8')),edition);
 
 export function writeSidecars(cut,dir,{guide=false}={}){
   const chapters=[],captions=[],scenes=[],caseIndex=[];

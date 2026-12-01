@@ -1,8 +1,8 @@
-# 把字拼成词元 · L01 Act 1
+# 把字拼成词元 · L01 Act 1–3
 
-在一排固定的 `a a a b d a a a b a c` 下，看操作行从 11 格缩到 5 格。参照尺不动：每一轮都可以沿金色或彩色括号，看清被合并的是哪几个原字符。
+**审第二、三幕：** 打开仓库根目录下的 `local/renders/l01/l01-act2-3.mp4`。从 `aab` 的两种切口开始，到为模型追加两行参数结束：10 镜，12,185 帧，**3:23.083 / 1080p60**，带 Orus 原声和 86 条压印中文字幕。第三幕从 **1:22.917** 开始。
 
-**审片入口：** 仓库根目录下的 `local/renders/l01/l01-act1.mp4`。片长 **2:37.350**（9441 帧，1080p60），带 Orus 口播和 60 条压印小句字幕。OP 位于问句之后。
+第一幕的母片仍是 `local/renders/l01/l01-act1.mp4`：8 镜 + 问句后的 5 秒 OP，9,441 帧，**2:37.350**，60 条小句字幕。Studio 的 `Lecture` 将三幕顺接到第 18 镜，共 21,626 帧（6:00.433）。
 
 ## 看一镜，或在 Studio 对帧
 
@@ -11,11 +11,33 @@
 ```bash
 cd lectures/l01
 npm ci
-npm run still -- Lecture build/third-merge.png --frame=7930
+npm run still -- Act2-3 build/utf8-error.png --frame=3941
 npm run studio -- --port=3097
 ```
 
-打开 [Studio / Lecture](http://127.0.0.1:3097/Lecture) 看带字幕的 Act 1；**Shots** 下可以逐镜看清片（例如 `bpe-trace`）。[cut.json](src/data/cut.json) 是本幕唯一画面时钟：镜内从 0 开始，字幕的出点不含在显示区间内。
+在 [Studio / Act2-3](http://127.0.0.1:3097/Act2-3) 按新母片的时间码对帧；[Act1](http://127.0.0.1:3097/Act1) 保留原剪辑，[Lecture](http://127.0.0.1:3097/Lecture) 是三幕连续版。`Shots` 中可单看不带字幕的镜头。三者共读 [cut.json](src/data/cut.json)，镜内从 0 起算，字幕在出点帧消失。
+
+| 新母片入点 | 镜号 | 看什么 |
+| ---: | --- | --- |
+| 0:00.000 | `encode_order_q` | `aab` 的两个候选共享中间的 `a` |
+| 0:12.083 | `encode_min_rank` | 256 先于 257；规则表外侧的箭头指向依赖它的 258 |
+| 0:33.400 | `decode_bytes` | 两组词表切片落入同一条字节流，只做一次 UTF-8 解码 |
+| 0:45.417 | `invalid_utf8` | 并排检查 `97 / 0x61` 与 `128 / 0x80` 的开头位 |
+| 1:06.783 | `errors_replace` | 打开替换开关，整串返回 `a�a` |
+| 1:22.917 | `regex_why` | `dog.`、`dog!`、`dog?` 各占一个槽 |
+| 1:44.333 | `regex_split` | 刀切出五个独立片段；`␣you` 的空格在墙内 |
+| 2:07.800 | `special_tokens` | 词表有 50,257 项，最后一项的地址是 50256 |
+| 2:34.067 | `vocab_tradeoff` | 用同一串、同一窗口量序列、矩阵和词频 |
+| 3:02.517 | `vocab_surgery` | 两张矩阵同时追加行；旧行锁住，新增行开始更新 |
+
+新母片的局部帧加 **9,441** 即为 `Lecture` 的帧号。例如母片 f3941（单字节 `0x80`）可用以下命令定位：
+
+```bash
+# 仓库根目录
+python3 production/cs336-lecture-animation/scripts/locate_feedback.py lectures/l01/src/data/cut.json '#13382'
+```
+
+### 第一幕与 OP 的原帧号
 
 | 镜号 | 整片帧 [入, 出) | 看什么 |
 | --- | ---: | --- |
@@ -29,34 +51,28 @@ npm run studio -- --port=3097
 | `bpe_trace` | 6692–8057 | 三次合并：`L: 11→9→7→5`，`V: 4→5→6→7` |
 | `bpe_to_bytes` | 8057–9441 | 在 0–255 之上学到 256、257、258；新串 `aaabc` 编为 `[258, 99]` 再还原 |
 
-整片帧号可直接反查，例如从仓库根目录运行：
-
-```bash
-python3 production/cs336-lecture-animation/scripts/locate_feedback.py lectures/l01/src/data/cut.json '#7930'
-```
-
 ## 用锁定音轨出母片
 
 在有 `local/voice/l01/` 的审片机上，从仓库根目录运行：
 
 ```bash
-(cd lectures/l01 && npm run render:act1)
-python3 lectures/l01/scripts/check-preview.py local/renders/l01/l01-act1.mp4 \
-  --cut lectures/l01/src/data/cut.json
+(cd lectures/l01 && npm run render:act2-3)
+python3 lectures/l01/scripts/check-preview.py local/renders/l01/l01-act2-3.mp4 \
+  --cut lectures/l01/src/data/cut.json --edit act2-3
 ```
 
-导出器对照 `voice-manifest.json` 的 `acts.act1` 和八条 cue 核对镜长、顺序和完整字幕，逐镜读取 48 kHz 单声道 PCM。每帧对应 800 个采样；仅在镜尾补零或去掉不足一帧的底噪以对齐整数边界，不调速。OP 单独写入 240,000 个零采样。写入正式路径前会核对成片帧数、音频流，并将解码后的八段 AAC 对原 WAV 做零偏移相关检查。
+导出器先对照 `voice-manifest.json` 的两幕逐镜核对顺序、帧数和完整字幕，再顺接十条 48 kHz 单声道 PCM。每视频帧是 800 个采样；实录切口与其整数帧相差最多 640 个采样（13.33 ms）。镜间保留全部原采样，片尾补 160 个零采样到 f12185。写入正式路径前，导出器把成片 AAC 解码，按每条原 WAV 的原始采样位置逐段比对。
 
-本次小句由**实录波形**定时：先把已锁送读文本在各自 WAV 上用本地 Whisper large-v3 做强制词对齐，再用 `silencedetect` 的停顿校正入退点；连续语流的动作用具体词首，不硬贴字幕首帧。例如 `utf8_tradeoff` 的「256」在镜内 f462，「二次」在 f1136。问句最后的语音在本镜 f668 附近结束，到镜尾仅余 37 帧；接下来的 OP 延续天平，至 OP f53 才开始显标题，末字到标题仍有约 1.5 秒。
+字幕先用本地 Whisper large-v3 将**送读文本**对齐到各自的 WAV，再用 `silencedetect` 的停顿校正小句入退；屏幕保留锁稿的**显示文本**。例如 `encode_min_rank` 的「256」在镜内 f520，`regex_split` 的「空格」在 f1012，动作锚点不挪到句首。
 
-如需指定声音目录或输出位置：
+**重出首幕**用 `npm run render:act1`，无需准备后十镜音轨。它逐镜补齐或裁去不足一帧的静音底噪，保留 240,000 个片头静音采样；对原文件运行 `check-preview.py … --cut lectures/l01/src/data/cut.json` 仍按首幕检查。两个导出命令都支持指定声音目录与输出路径：
 
 ```bash
-cd lectures/l01
-npm run render:act1 -- /path/to/voice/l01 /path/to/l01-act1.mp4
+# lectures/l01/
+npm run render:act2-3 -- /path/to/voice/l01 /path/to/l01-act2-3.mp4
 ```
 
-**旧两镜样片**仍可用 `npm run render:pilot` 从 `local/voice/l01-pilot/` 按 [pilot.json](src/data/pilot.json) 的 2428 帧重出；在 Studio 选择 `Pilot` 即可看旧时钟。`Lecture` 的静帧和旁车字幕使用本幕时钟。切分、码点、字节及合并规则见[数值来源](sources.md)。
+旧两镜样片仍用 `npm run render:pilot` 从 `local/voice/l01-pilot/` 按 [pilot.json](src/data/pilot.json) 的 2,428 帧重出。切口、码点、字节与矩阵的读法见[数值来源](sources.md)。
 
 ## 提交前自检
 

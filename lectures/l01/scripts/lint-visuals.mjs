@@ -175,6 +175,9 @@ try{
  assert.ok(ranges.every(r=>r.every(Number.isFinite)),'字体字符表错误');
  const missing=JSON.parse(fs.readFileSync(letters,'utf8')).filter(c=>!ranges.some(([a,b=a])=>a<=c.codePointAt(0)&&c.codePointAt(0)<=b));
  if(missing.length)throw Error('字体缺字：'+missing.map(c=>c+' U+'+c.codePointAt(0).toString(16)).join(' '));
+ const mono=run('fc-scan',['--format=%{charset}','public/fonts/mono.ttf']).stdout.trim()
+  .split(/\s+/).map(r=>r.split('-').map(x=>parseInt(x,16)));
+ for(const cp of [0x2423,0xFFFD])assert.ok(mono.some(([a,b=a])=>a<=cp&&cp<=b),'词元字体缺少 U+'+cp.toString(16));
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 
 if(release){

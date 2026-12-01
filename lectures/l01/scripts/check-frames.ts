@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {rounds,history,byteId,countPairs,expandId,rawText,newText} from '../src/data/bpe';
+import {conflict,fragments,idsOf,pretext,rankedPasses,replacement,special,utf8Hex} from '../src/data/encoding';
 import {posesFor} from '../src/story';
 import {ART_BOTTOM,captionAt,cut,FPS,FORMAT_EXEMPT,H,rows,W} from '../src/timeline';
 import {PALETTE as P,PAPER_EDGE} from '../src/theme/palette';
@@ -189,5 +190,34 @@ const firstTape=textsAt('bpe_trace',0).filter(m=>m.role==='sample').map(m=>m.val
 assert.equal(firstTape,rawText+rawText,'Start the trace with the original sequence on both rows');
 const counters=textsAt('bpe_trace',rows.bpe_trace.cues.rewind).filter(m=>/^[LV] = /.test(m.value));
 assert.deepEqual(counters.map(m=>m.value),['L = 11','V = 4']);
+// Read back the new displays at the spoken results, including the two
+// different meanings of 50,257 (a count) and 50256 (an address).
+const words=(shot:string,f:number)=>textsAt(shot,f).map(m=>m.value);
+const nearEnd=(key:string)=>rows[key].frames-(rows[key].black_tail??0)-1;
+assert.deepEqual(rankedPasses(conflict).map(p=>idsOf(p.after)),[[256,98]]);
+const passes=rankedPasses(newText);
+assert.deepEqual(passes.map(p=>p.rule.id),[256,257,258]);
+const terminal=idsOf(passes.at(-1)!.after);
+assert.deepEqual(terminal,[258,99]);
+assert.deepEqual(textsAt('encode_min_rank',nearEnd('encode_min_rank')).filter(m=>m.x<1000&&m.y===707&&m.role==='number').map(m=>m.value),terminal.map(String));
+const joined=textsAt('decode_bytes',nearEnd('decode_bytes')).filter(m=>m.y===687);
+assert.deepEqual(joined.filter(m=>m.value.startsWith('0x')).map(m=>m.value),terminal.flatMap(expandId).map(utf8Hex));
+assert.ok(joined.some(m=>m.value===newText));
+for(const [v,y] of [[97,330],[128,597]]){
+  const ink=textsAt('invalid_utf8',nearEnd('invalid_utf8'));
+  assert.ok(ink.some(m=>m.value===utf8Hex(v)&&m.y===y+38));
+  assert.equal(ink.filter(m=>m.y===y&&m.x>=540&&m.x<1000).map(m=>m.value).join(''),v.toString(2).padStart(8,'0'));
+}
+assert.equal(replacement,'\uFFFD');
+const repaired=words('errors_replace',nearEnd('errors_replace'));
+for(const v of ["errors='replace'",replacement,'U+FFFD','a'+replacement+'a'])assert.ok(repaired.includes(v),v);
+assert.deepEqual(fragments,['Thank',' you',' 127','!',' ']);assert.equal(fragments.join(''),pretext);
+const prefix=words('regex_split',nearEnd('regex_split'));assert.ok(prefix.includes('␣you')&&prefix.includes('ID 345'));
+assert.equal(special.id,special.base+special.merges);
+const inventory=words('special_tokens',nearEnd('special_tokens'));
+for(const value of ['256','50,000','1','|V| = 50,257','50256 : <|endoftext|>','50256','<|user|>','<|assistant|>'])
+  assert.ok(inventory.includes(value),value);
+assert.ok(words('vocab_tradeoff',nearEnd('vocab_tradeoff')).includes('L = 5'));
+assert.equal(words('vocab_surgery',nearEnd('vocab_surgery')).filter(s=>s==='(V + 2) × D').length,2);
 writeFileSync(process.argv[2],JSON.stringify([...glyphs]));
 console.log(`Frame contract: ${clock} frames, ${glyphs.size} distinct CJK/full-width glyphs.`);

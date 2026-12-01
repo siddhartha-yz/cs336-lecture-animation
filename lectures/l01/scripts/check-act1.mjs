@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {readCut} from './sidecars.mjs';
-const cut=readCut(), ref=process.argv[2]&&JSON.parse(readFileSync(process.argv[2],'utf8'));
+const cut=readCut('act1'), ref=process.argv[2]&&JSON.parse(readFileSync(process.argv[2],'utf8'));
 const clock=[['cold_open',1134],['token_atom',1134],['unicode_limit',1010],['utf8_tradeoff',1290],
   ['core_question',705],['op',300],['bpe_idea',1119],['bpe_trace',1365],['bpe_to_bytes',1384]];
 assert.equal(cut.fps,60);
