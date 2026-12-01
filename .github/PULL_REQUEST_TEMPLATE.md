@@ -18,9 +18,9 @@
 - [ ] `cd lectures/<id> && npm run check:frames` 通过
 - [ ] 确认未修改 `intake/<id>/` 定稿文本，未提交任何 `.mp4` / `.mp3` / `.wav` / 密钥文件
 
-## 本地审片母片（供 Gemini 直接多模态审查）
+## 本地审片母片（宿主机独显渲染，供 Gemini 直接多模态审查）
 
-- 本地带声审片母片路径（不进 Git）：`local/renders/<id>/...`
+- 宿主机渲染目标 / 母片路径（不进 Git，沙箱退出后由 `pipeline/render_host.py` 产出）：`local/renders/<id>/...`
 - 规格（分辨率 / 帧率 / 总帧数 / 时长）：
 
 ## 审片状态流转

@@ -16,7 +16,7 @@ export function paintFormat(g:Stage,b:Clock){
     for(let i=0;i<5;i++){
       const h=32+i*29;
       g.data([196+39*i-78*b.frame/r.frames,222-h,34,h],i===4?P.gold:P.cyan,a*.24);
-      g.data([1570+38*i-78*b.frame/r.frames,915-h*.75,34,h*.75],i%2?P.purple:P.green,a*.24);
+      g.data([1570+38*i-78*b.frame/r.frames,834-h*.75,34,h*.75],i%2?P.purple:P.green,a*.24);
     }
   }
   g.text(op?'CS336 Lecture '+cut.lecture:r.title!,960,463,72,'format',

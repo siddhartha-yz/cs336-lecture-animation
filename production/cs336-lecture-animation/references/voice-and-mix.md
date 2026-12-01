@@ -1,5 +1,7 @@
 # 先听同一个人的两个意群，再把声音锁到帧
 
+> **v2 双语正片默认规范（优先适用）**：新讲默认采用 **Gemini 原生 TTS 英文 `Orus` 原声（`pipeline/gemini_tts.py` 或 `pipeline/ingest_web_tts.py`，目标语速 145–170 wpm）+ 纯中文字幕 + Gemini Lyria 3 多乐章侧链压限配乐（`local/music/<id>/`）**，详细命令与参数见根目录 `GEMINI.md`、`docs/production-flow.md` 及同级 `VISUAL_CONSTITUTION_v2.md` 铁律 5–6。下文保留本地 `Fish Speech Drama 3`、`faster-whisper` 中文词首对齐与 `Stable Audio 3` 独立 stem 重混细则，供历史中文单集工程（如 L12 / L15）维护与复剪使用。
+
 用用户授权的参考音色。指定《科普声音》就沿用这一套，不拿用户本人录音填空，也不以别的 TTS 冒充。同声的悬念和反转应当能明显分辨；先试听关键意群，各找一条自然的读法，再批合成。声音已批过则直接锁定，画面和混音改动分别进行。
 
 ## 1. 字幕、送读与表演各存一栏

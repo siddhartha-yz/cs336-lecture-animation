@@ -23,15 +23,27 @@ RISK = {
     "卡在": "拦在或堵在",
 }
 HAN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U0002ffff\U00030000-\U000323af]")
+EN_WORD = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
 NATIVE_HAN_PER_MIN = (230, 250)
+NATIVE_WORDS_PER_MIN = (145, 170)
+
+
+def _is_english_tts(tts: str) -> bool:
+    zh = len(HAN.findall(tts))
+    en = len(EN_WORD.findall(tts))
+    return en > zh * 2
+
 
 def prepare(rows):
     if not isinstance(rows,list) or not rows:
         raise ValueError("需要非空的意群数组")
     ids=set()
-    for r in rows:
+    for idx, r in enumerate(rows):
         name,sub,tts,emotion=(r[k] for k in ("id","sub","tts","emotion"))
-        n,kind=r.get("N",1),r.get("kind","prose")
+        kind=r.get("kind","prose")
+        is_en=_is_english_tts(tts)
+        default_n=1 if is_en else (4 if kind in ("question","reveal") else 1)
+        n=r.get("N",default_n)
         if not ID.fullmatch(name) or name in ids:
             raise ValueError(f"{name}: 意群 id 重复或不能用于文件名")
         ids.add(name)
@@ -41,8 +53,8 @@ def prepare(rows):
             raise ValueError(f"{name}: 删除制作标签")
         if kind not in ("prose","number","question","reveal") or emotion not in DIRECTION:
             raise ValueError(f"{name}: 检查意群类型与 E1–E5")
-        if type(n) is not int or not 1<=n<=4 or (kind in ("question","reveal") and n!=4):
-            raise ValueError(f"{name}: 普通 1–4 遍；核心问句/大反转 4 遍后人工取")
+        if type(n) is not int or not 1<=n<=4 or (not is_en and kind in ("question","reveal") and n!=4):
+            raise ValueError(f"{name}: 普通 1–4 遍；中文 Drama3 核心问句/大反转 4 遍后人工取")
         if kind=="question" and not sub.endswith("？"):
             raise ValueError(f"{name}: 屏幕问句用全角问号")
         for word,better in RISK.items():
@@ -50,18 +62,22 @@ def prepare(rows):
                 raise ValueError(f"{name}: tts「{word}」改读「{better}」")
         if re.search(r"(?:^|[，。！？“])沸水(?:[，。！？”]|$)(?!这个词)",tts):
             raise ValueError(f"{name}: 孤立词元用「沸水这个词」")
-        if "π" in sub and ("派" not in tts or "π" in tts):
-            raise ValueError(f"{name}: π 写作派")
-        if re.search(r"G\s*[-–—]\s*V",sub,re.I) and not re.search(r"G[，,]\s*V[，,。]",tts,re.I):
+        if "π" in sub:
+            if is_en:
+                if "π" in tts:
+                    raise ValueError(f"{name}: 英文 tts 中 π 请展开为 pi")
+            elif "派" not in tts or "π" in tts:
+                raise ValueError(f"{name}: π 写作派")
+        if not is_en and re.search(r"G\s*[-–—]\s*V",sub,re.I) and not re.search(r"G[，,]\s*V[，,。]",tts,re.I):
             raise ValueError(f"{name}: G-V 拆成「G，V，」")
         if "前缀和" in tts and re.search(r"前缀和\s*(?:C U|cu)",tts,re.I):
             raise ValueError(f"{name}: 前缀和后补逗号和「也就是」")
-        seed=r.get("seed")
+        seed=r.get("seed", 1000 + idx if is_en else None)
         if type(seed) is not int or not 0<=seed<2**31-4:
             raise ValueError(f"{name}: 用明确的非负整数 seed 记录复选")
         for k in range(n):
             yield {
-                "id":f"{name}-t{k+1}","text":tts,"say":f"[{DIRECTION[emotion]}。]{tts}",
+                "id":f"{name}-t{k+1}","text":tts,"say":tts if is_en else f"[{DIRECTION[emotion]}。]{tts}",
                 "seed":seed+k,"temperature":r.get("temperature",0.80),
                 "top_p":r.get("top_p",0.85),"sub":sub,"cue":name,"emotion":emotion,
             }
@@ -71,9 +87,14 @@ def voice_budget(rows, max_minutes, reserved_seconds):
     if not (math.isfinite(limit) and math.isfinite(reserved_seconds)
             and 0 <= reserved_seconds < limit):
         raise ValueError("片长上限必须大于已预留的非旁白秒数，两者都用有限值")
-    # Budget the delivery text once per cue, never once per candidate.
-    count = sum(len(HAN.findall(row["tts"])) for row in rows)
-    slow, fast = NATIVE_HAN_PER_MIN
+    # Budget the delivery text once per cue, supporting both Chinese Han pace and English word pace.
+    sample = " ".join(row.get("tts", "") for row in rows)
+    if _is_english_tts(sample):
+        count = sum(len(EN_WORD.findall(row["tts"])) for row in rows)
+        slow, fast = NATIVE_WORDS_PER_MIN
+    else:
+        count = sum(len(HAN.findall(row["tts"])) for row in rows)
+        slow, fast = NATIVE_HAN_PER_MIN
     capacity = math.floor((limit - reserved_seconds) * fast / 60)
     return count, capacity, (reserved_seconds + count * 60 / fast,
                               reserved_seconds + count * 60 / slow)

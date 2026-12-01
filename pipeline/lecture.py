@@ -13,10 +13,16 @@ ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "production/cs336-lecture-animation"
 EXAMPLE = ROOT / "pipeline/example-intake"
 IDENT = re.compile(r"l(0[1-9]|[1-9]\d*)(?:-(upper|lower))?\Z")
-FORMATS = {"engineering": (16, 20), "derivation": (22, 26)}
+FORMATS = {"master": (40, 48), "engineering": (16, 20), "derivation": (22, 26)}
 TTS_ENGINES = ("gemini", "drama3")
 GEMINI_VOICE = re.compile(r"gemini:[A-Z][a-zA-Z0-9_-]{1,30}\Z")
 DEFAULT_GEMINI_VOICE = "gemini:Orus"
+STORYBOARD_CUE_RE = re.compile(r"^\s*\d+\.\s+\*\*`([a-zA-Z0-9_-]+)`\*\*", re.M)
+TEMPLATE_PLACEHOLDERS = {
+    "transcript.md": "粘贴一手课堂录像字幕或真实讲演实录（附原视频链接与时间戳），精编旁白须忠实于此。",
+    "storyboard.md": "按意群号写真实物件、动作、停顿、切点与来源。",
+    "sources.md": "记原视频实录、讲义、论文、数据和素材许可。",
+}
 
 
 def lecture_number(ident):
@@ -61,6 +67,9 @@ def new(ident, dir, title, format, tts_engine="gemini", voice=None, no_music=Fal
         "fps": 60,
         "tts_engine": tts_engine,
         "voice": resolved_voice,
+        "audio_language": "en" if tts_engine == "gemini" else "zh",
+        "subtitle_language": "zh",
+        "on_screen_terms": "bilingual" if tts_engine == "gemini" else "zh",
         "source_mode": source_mode,
         "status": "draft",
     }
@@ -83,6 +92,7 @@ def check(ident, dir, draft_ok=False):
     k = lecture_number(ident)
     b = read(dir / "brief.json")
     engine = b.get("tts_engine", "drama3")
+    source_mode = b.get("source_mode", "transcript" if engine == "gemini" else "legacy")
     if (
         b.get("id") != ident
         or b.get("lecture") != k
@@ -90,11 +100,12 @@ def check(ident, dir, draft_ok=False):
         or b.get("format") not in FORMATS
         or b.get("fps") != 60
         or engine not in TTS_ENGINES
+        or source_mode not in ("transcript", "legacy")
         or not valid_voice(engine, b.get("voice"))
     ):
-        raise ValueError(f"{ident}: 检查 brief 的讲次、片名、类型、60fps、tts_engine 与音色")
+        raise ValueError(f"{ident}: 检查 brief 的讲次、片名、类型、60fps、tts_engine、source_mode 与音色")
     required_files = ["narration.json", "storyboard.md", "sources.md", "music.json"]
-    if b.get("source_mode") == "transcript":
+    if source_mode == "transcript":
         required_files.append("transcript.md")
     for name in required_files:
         if not (dir / name).is_file():
@@ -105,14 +116,23 @@ def check(ident, dir, draft_ok=False):
     if b.get("status") != "ready":
         raise ValueError(f"{ident}: 先完成资料并标 brief 的 status 为 ready")
     doc_files = ["storyboard.md", "sources.md"]
-    if b.get("source_mode") == "transcript":
+    if source_mode == "transcript":
         doc_files.append("transcript.md")
     for name in doc_files:
         doc = (dir / name).read_text(encoding="utf-8")
-        if not any(x.strip() and not x.lstrip().startswith("#") for x in doc.splitlines()[1:]):
-            raise ValueError(f"{ident}: {name} 没有正文")
+        body_lines = [x.strip() for x in doc.splitlines()[1:] if x.strip() and not x.lstrip().startswith("#")]
+        if not body_lines or (len(body_lines) == 1 and body_lines[0] == TEMPLATE_PLACEHOLDERS.get(name)):
+            raise ValueError(f"{ident}: {name} 没有实际正文（仍是空白或初始占位模板）")
     check_score(read(dir / "music.json"))
     script("prepare_narration.py", dir / "narration.json")
+    sb_text = (dir / "storyboard.md").read_text(encoding="utf-8")
+    sb_cues = STORYBOARD_CUE_RE.findall(sb_text)
+    nar_cues = [c["id"] for c in read(dir / "narration.json")]
+    if sb_cues and len(sb_cues) == len(nar_cues) and sb_cues != nar_cues:
+        mismatch = next((i + 1, a, s) for i, (a, s) in enumerate(zip(nar_cues, sb_cues)) if a != s)
+        raise ValueError(f"{ident}: storyboard.md 第 {mismatch[0]} 镜 ID ({mismatch[2]!r}) 与 narration.json ({mismatch[1]!r}) 不一致")
+    elif sb_cues and len(sb_cues) >= max(1, int(len(nar_cues) * 0.9)) and len(sb_cues) != len(nar_cues):
+        raise ValueError(f"{ident}: storyboard.md 编号分镜条数 ({len(sb_cues)}) 与 narration.json ({len(nar_cues)}) 不一致")
     print(f"{ident}: 源稿准备完成")
     return b
 
@@ -143,7 +163,7 @@ def main():
             c.add_argument("--title", required=True)
             c.add_argument("--format", choices=FORMATS, required=True)
             c.add_argument("--tts-engine", choices=TTS_ENGINES, default="gemini")
-            c.add_argument("--voice", help="如 gemini:Charon（默认）或 drama3 时的 科普声音")
+            c.add_argument("--voice", help="如 gemini:Orus（默认）或 drama3 时的 科普声音")
             c.add_argument("--no-music", action="store_true", help="暂不使用本地配乐（写入 mode=none）")
             c.add_argument(
                 "--source-mode",

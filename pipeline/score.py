@@ -53,12 +53,17 @@ def validate(plan):
 
 
 def choose(cues, only):
-    by_id = {c["id"]: c for c in cues}
+    def cue_key(idx_cue):
+        idx, c = idx_cue
+        return c.get("id") or c.get("role") or f"track-{idx}"
+
+    keyed = [(cue_key((i, c)), c) for i, c in enumerate(cues, 1)]
+    by_id = {k: c for k, c in keyed}
     if only:
         unknown = set(only) - by_id.keys()
         if unknown:
             raise ValueError(f"未知提示：{sorted(unknown)}")
-        return [c for c in cues if c["id"] in only]
+        return [c for k, c in keyed if k in only]
     return cues
 
 
@@ -150,11 +155,20 @@ def main():
     p.add_argument("--only", nargs="+")
     a = p.parse_args()
     try:
-        cues = validate(read(a.project))
+        plan = read(a.project)
+        plan_mode = plan.get("mode", "stable_audio")
+        cues = validate(plan)
         shortlist = choose(cues, a.only)
         if a.mode == "check":
-            print(f"{len(shortlist)} 个乐段 · 每段 3 个不同试听种子")
+            if plan_mode == "none":
+                print("配乐模式：none（暂不启用本地配乐）")
+            elif plan_mode == "lyria":
+                print(f"Lyria 配乐校验通过：{len(shortlist)} 个乐章")
+            else:
+                print(f"{len(shortlist)} 个乐段 · 每段 3 个不同试听种子")
             return
+        if plan_mode in ("none", "lyria"):
+            p.error(f"当前 music.json 为 mode={plan_mode!r}；Lyria 生成与混音请使用 pipeline/gemini_music.py")
         if not a.out or (a.mode == "masters" and not a.choices):
             p.error("渲染需 --out；长轨还需 --choices")
         import os

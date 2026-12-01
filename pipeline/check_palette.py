@@ -35,8 +35,8 @@ FORBIDDEN_BG_HEX = {
     "#09090B", "#0F172A", "#111827", "#18181B", "#1E293B",
 }
 
-HEX_RE = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
-CSS_COLOR_FUNC_RE = re.compile(r"\b(?:rgba?|hsla?)\s*\([^)]*\)", re.I)
+HEX_RE = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b")
+CSS_COLOR_FUNC_RE = re.compile(r"\b(?:rgba?|hsla?|oklch|oklab|color-mix)\s*\([^)]*\)", re.I)
 GRADIENT_RE = re.compile(r"\b(?:linear|radial|conic)-gradient\s*\(", re.I)
 PALETTE_ENTRY_RE = re.compile(r"\b([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*['\"](#[0-9a-fA-F]{3,8})['\"]")
 
@@ -47,14 +47,18 @@ def normalize_hex(code):
     c = code.upper()
     if len(c) == 4:
         return "#" + "".join(ch * 2 for ch in c[1:])
+    if len(c) == 5:
+        return "#" + "".join(ch * 2 for ch in c[1:4])
     if len(c) == 9:
         return c[:7]
     return c
 
 
-def strip_comments(text):
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    text = re.sub(r"//[^\n]*", "", text)
+def strip_comments_preserve_lines(text):
+    # Replace block comments while preserving line breaks so error line numbers remain exact.
+    text = re.sub(r"/\*.*?\*/", lambda m: "".join("\n" if ch == "\n" else " " for ch in m.group(0)), text, flags=re.S)
+    # Strip line comments without truncating URLs like "https://..." inside string literals.
+    text = re.sub(r"(?<!:)//[^\n]*", "", text)
     return text
 
 
@@ -65,27 +69,27 @@ def check_palette_file(palette_path, legacy=False):
     errors = []
     if not palette_path.is_file():
         return [f"{palette_path}: 缺少唯一合法色板 src/theme/palette.ts"]
-    raw = strip_comments(palette_path.read_text(encoding="utf-8"))
+    raw = strip_comments_preserve_lines(palette_path.read_text(encoding="utf-8"))
     if legacy:
         return []
-    found_map = {k: normalize_hex(v) for k, v in PALETTE_ENTRY_RE.findall(raw)}
+    raw_entries = dict(PALETTE_ENTRY_RE.findall(raw))
     for key, expected in CANONICAL_PALETTE.items():
-        actual = found_map.get(key)
+        actual_raw = raw_entries.get(key)
+        actual = actual_raw.upper() if actual_raw else None
         if actual != expected:
-            errors.append(f"{palette_path}: PALETTE.{key} 须为 {expected}（当前 {actual!r}）")
+            errors.append(f"{palette_path}: PALETTE.{key} 须严格为 {expected}（当前 {actual_raw!r}）")
     for m in HEX_RE.finditer(raw):
-        norm = normalize_hex(m.group(0))
-        if norm not in ALLOWED_HEX:
-            errors.append(f"{palette_path}: 出现非 3B1B 宪法色板颜色 {m.group(0)}")
+        token = m.group(0).upper()
+        if len(token) != 7 or token not in ALLOWED_HEX:
+            errors.append(f"{palette_path}: 出现非标准或带透明度的色板颜色 {m.group(0)}")
     return errors
 
 
 def check_source_file(path):
     errors = []
-    text = path.read_text(encoding="utf-8")
+    text = strip_comments_preserve_lines(path.read_text(encoding="utf-8"))
     lines = text.splitlines()
-    for lineno, raw_line in enumerate(lines, 1):
-        line = re.sub(r"//.*$", "", raw_line)
+    for lineno, line in enumerate(lines, 1):
         if GRADIENT_RE.search(line):
             errors.append(f"{path}:{lineno}: 禁止使用 CSS 渐变背景（须纯黑 #000000 底）")
         for m in HEX_RE.finditer(line):
@@ -98,8 +102,7 @@ def check_source_file(path):
                 errors.append(f"{path}:{lineno}: 禁止在场景/组件中直接硬编码十六进制颜色 {m.group(0)}（请改用 PALETTE 常量）")
         for m in CSS_COLOR_FUNC_RE.finditer(line):
             snippet = m.group(0)
-            # Allow helper function calls like rgb(a) or rgba(hex, alpha) taking identifiers, forbid numeric literals.
-            if re.search(r"\(\s*\d", snippet):
+            if re.search(r"\(\s*(?:\d|\.\d)", snippet) or snippet.lower().startswith(("oklch", "oklab", "color-mix")):
                 errors.append(f"{path}:{lineno}: 禁止硬编码数值色 {snippet}（请改用 PALETTE 常量 + 透明度参数）")
     return errors
 
@@ -131,6 +134,10 @@ def main():
         if (d / "src").is_dir():
             scanned += 1
             all_errors.extend(check_lecture_dir(d))
+        elif a.dirs:
+            all_errors.append(f"{d}: 未找到有效的讲次工程目录（缺少 src/ 子目录）")
+    if scanned == 0 and not all_errors:
+        all_errors.append("未找到任何可扫描的讲次工程目录")
     if all_errors:
         print("3B1B 配色宪法静态扫描未通过：", file=sys.stderr)
         for err in all_errors:

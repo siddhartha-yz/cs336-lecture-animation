@@ -21,8 +21,9 @@ body:
     attributes:
       label: "本轮实现范围"
       options:
+        - "Act k/7 分幕实现（40–48m 全集并行分片）"
         - "Pilot 首幕样片（前 1.5–2.5 分钟，先过审风格与节奏）"
-        - "整片实现（全部分镜）"
+        - "整片实现 / 全幕总装"
         - "局部扩写 / 续段实现"
     validations:
       required: true
@@ -38,7 +39,7 @@ body:
     id: local_voice_path
     attributes:
       label: "本机已锁定的 Gemini TTS 音轨与帧表路径（不进 Git）"
-      description: "由 pipeline/gemini_tts.py 生成的目录及 voice-manifest.json"
+      description: "由 pipeline/gemini_tts.py 或 pipeline/ingest_web_tts.py 生成的目录及 voice-manifest.json"
       placeholder: "local/voice/l01/voice-manifest.json"
     validations:
       required: true
@@ -57,11 +58,11 @@ body:
     attributes:
       label: "验收清单（Codex 提交 PR 前必须逐项确认）"
       options:
-        - label: "仅修改 lectures/<id>/（及本单明确授权的共享组件），未改动 intake/<id>/ 或已锁定音频"
+        - label: "仅修改 lectures/<id>/（及本单明确授权的分片目录），未改动 intake/<id>/ 或已锁定音频"
           required: true
-        - label: "所有镜头帧数与切点严格由 voice-manifest.json / 60fps 整数帧表驱动"
+        - label: "所有镜头帧数、提问后 180f 思考窗与切点严格由 voice-manifest.json / 60fps 整数帧表驱动"
           required: true
-        - label: "已通过 python3 pipeline/lecture.py check <id>、python3 pipeline/check_palette.py lectures/<id> 与 npm run typecheck / lint:visuals / check:frames"
+        - label: "已通过 python3 pipeline/lecture.py check <id>、python3 pipeline/check_palette.py lectures/<id>、python3 -m unittest discover -s pipeline/tests 与 npm run typecheck / lint:visuals / check:frames"
           required: true
-        - label: "已在本地渲染带声审片母片 MP4 至 local/renders/<id>/ 供 Gemini 直接多模态审查"
+        - label: "沙箱内已完成关键帧 still 抽检，退出沙箱后由宿主机 pipeline/render_host.py 产出 local/renders/<id>/ 审片母片"
           required: true

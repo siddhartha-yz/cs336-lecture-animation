@@ -3,7 +3,7 @@ import {FPS,type Shot} from './timeline';
 
 export type Bounds=[x:number,y:number,w:number,h:number];
 export type TextRole='formula'|'number'|'anchor'|'sample'|'gloss'|'source'|'question'|'format';
-type Font='serif'|'math'|'mono';
+type Font='serif'|'math'|'mono'|'symbol';
 // Formats may supply their own ink. Body colors are checked from rendered marks.
 type Ink=string;
 type Rect={kind:'rect';box:Bounds;fill?:Ink;line?:Ink|typeof PAPER_EDGE;st:number;a:number;main?:boolean;dashed?:boolean;material?:'data'|'glass'|'paper'};

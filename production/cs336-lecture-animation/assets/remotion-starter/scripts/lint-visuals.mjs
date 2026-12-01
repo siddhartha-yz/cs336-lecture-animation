@@ -69,7 +69,7 @@ const idSet=new Set(),exemptWindows=[],holds=[],audioEvents=[];
 const exempt=new Set(['op','chapter','end']);
 for(const [i,r] of scenes.entries()){
  const id=r.id,old=scenes[i-1],next=scenes[i+1];
- guard(/^[a-z][a-z0-9-]*$/.test(id)&&!idSet.has(id),id+': 镜号无效或重复');idSet.add(id);
+ guard(/^[a-z][a-z0-9_-]*$/.test(id)&&!idSet.has(id),id+': 镜号无效或重复');idSet.add(id);
  guard(['body','question',...exempt].includes(r.kind),id+': 段类无效');
  guard(Number.isInteger(r.frames)&&r.frames>0,id+': 镜长必须为正整数帧');
  const lo=r.black_head??0,tail=r.black_tail??0;
@@ -94,7 +94,7 @@ for(const [i,r] of scenes.entries()){
  if(r.kind==='question')guard(!!r.prompt&&/[？]$/.test(r.prompt),id+': 核心问句用全角问号');
  if(r.paper){
   guard(r.kind==='body'&&typeof r.paper.source==='string'&&r.paper.source.trim()&&!/fig\.|eq\.|讲义|slide/i.test(r.paper.source)&&r.paper.ref,id+': 切面需要纯净的学术出处与真实出处记录');
-  guard(at-lastPaper>=360*fps,id+': 两处文献切面至少相隔六分钟');
+  guard(at-lastPaper>=300*fps,id+': 两处文献切面至少相隔五分钟');
   lastPaper=at;
  }
  if(old){
@@ -140,8 +140,8 @@ for(const [i,r] of scenes.entries()){
 if(release){
  guard(nOP===1,'正式片必须有唯一 OP');
  guard(cut.demo===false,'模板示范不能发成正片；先替换内容、声音与时钟');
- const length=cut.format==='engineering'?[16,20]:cut.format==='derivation'?[22,26]:[];
- guard(length.length&&at/fps>=length[0]*60&&at/fps<=length[1]*60,'正式片长：动机工程 16–20 分钟 / 数理推导 22–26 分钟');
+ const length=cut.format==='master'?[40,48]:cut.format==='engineering'?[16,20]:cut.format==='derivation'?[22,26]:[];
+ guard(length.length&&at/fps>=length[0]*60&&at/fps<=length[1]*60,'正式片长：全集深潜 40–48 分钟 / 动机工程 16–20 分钟 / 数理推导 22–26 分钟');
  guard(/^[\w-]+$/.test(cut.audioTag),'音轨目录名无效');
 }
 if(errors.length){console.error(errors.join('\n'));process.exit(1);}

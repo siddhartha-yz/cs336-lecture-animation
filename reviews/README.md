@@ -1,6 +1,6 @@
 # 审片记录（`reviews/`）
 
-本目录用于归档 **Gemini Agent** 对各讲 PR 与本地 `<10 MB` 审片切片的结构化审查结论（仅存 Markdown 记录，不存音视频）。
+本目录用于归档 **Gemini Agent** 对各讲 PR 与本机 `local/renders/<id>/` 审片母片的结构化审查结论（仅存 Markdown 记录，不存音视频）。
 
 建议命名：`reviews/<id>/pr-<pr_number>-r<round>.md`。
 

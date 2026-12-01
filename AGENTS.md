@@ -2,7 +2,7 @@
 
 本仓库采用 **GitHub 驱动的双 Agent 协作流**：
 - **Gemini Agent**（见 [GEMINI.md](GEMINI.md)）负责顶层规划（真实课堂原录采集与精编）、声音全链路（Gemini 原生 TTS 与配乐）、开具 GitHub Issue 派单，以及 PR 审查（艺术设计、动画 Bug、是否人类化）。
-- **ChatGPT / 本地 Codex CLI（`gpt-6.2-astra` @ `max`，你）** 专注负责 **动画实现与渲染**：认领已派发的 Issue，使用 **Remotion** 完成工程实现、接入 Gemini 交付的配音与配乐轨、运行门禁与 3B1B 配色合规校验、本地渲染母片，提交 PR 并按审查意见定点返工。
+- **ChatGPT / 本地 Codex CLI（`gpt-6.2-astra` @ `max`，你）** 专注负责 **动画实现与帧钟门禁**：认领已派发的 Issue，使用 **Remotion** 完成工程实现、绑定 Gemini 交付的 60fps 帧表、运行 3B1B 配色合规校验与关键帧 `still` 抽检，退出沙箱后由宿主机独显渲染审片母片，提交 PR 并按审查意见定点返工。
 
 动手前必读：[制作流程 v2](docs/production-flow.md)、[视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) 与 [cs336-lecture-animation Skill](production/cs336-lecture-animation/SKILL.md)。不要另起炉灶重写渲染器。
 
@@ -23,10 +23,10 @@
 ## 2. 领单与开发工作流
 
 1. **只处理已放行任务**：只认领带有 `stage:ready-for-codex`（新建实现）或 `stage:changes-requested`（审查返工）标签的 GitHub Issue / PR。开工前把标签切到 `stage:in-progress`。
-2. **创建特性分支**：从最新工作流主干切出分支，例如 `feat/l01-pilot` 或 `feat/l01-full`，绝不直接向 `main` 强推。
+2. **创建特性分支**：从最新默认主干 `main` 切出特性分支（如 `feat/l01-40m-act1`），PR 统一向 `main` 提交，绝不直接向 `main` 强推。
 3. **严格遵守声画帧钟契约**：
-   - 画面动作、转场、数值演化与字幕全部绑定到同一张 **60 fps 整数帧表**（`src/data/cut.json`），以 Gemini TTS 实录音频的实际时长为准，禁止写死拍脑袋的估算秒数。
-   - 正文必须用真实物件与真实数值驱动，不拿标题卡或大段文字贴片糊弄画面（OP、疑问句过渡章门、思考窗、END 按视觉宪法 v2 执行）。
+   - 画面动作、转场、数值演化与字幕全部绑定到同一张 **60 fps 整数帧表**（单集 `src/data/cut.json` 或 7 幕分片 `src/acts/act<k>/cut.json`），以 Gemini TTS 实录音频的实际时长为准，禁止写死拍脑袋的估算秒数。
+   - `kind: "question"` 提问镜在口播结束前严禁提前旋转倒计时圆弧，口播结束后必须留出 `holdFrames: 180`（3.0 秒）静默思考窗并挂载金色倒计时圆弧；正文必须用真实物件与真实数值驱动，不拿标题卡或大段文字贴片糊弄画面。
    - 不得杜撰原讲以外的段子、数据或结论；所有数值须能在 `intake/<id>/sources.md` 核对。
 4. **返工原则**：收到 Gemini 的 `REQUEST_CHANGES` 后，只修复被点名的坏镜与相邻接点（可用 `production/cs336-lecture-animation/scripts/locate_feedback.py` 将时间码反查到精确镜号和帧号），不无故重做已验收的镜头，也不改动已锁定的音轨。
 

@@ -33,8 +33,8 @@ function ShotCanvas({id,showCaps}:ShotProps){
     {loaded&&sub&&<AbsoluteFill style={{
       color:PALETTE.white,pointerEvents:'none',justifyContent:'end',alignItems:'center',paddingBottom:height*52/H,
     }}>
-      <div style={{fontFamily:'Film Chinese, serif',fontSize:64*width/W,fontWeight:700,whiteSpace:'pre-wrap',
-        textAlign:'center',maxWidth:'90%',lineHeight:1.12,textShadow:`0 1px 3px ${PALETTE.bg}`}}>{sub}</div>
+      <div style={{fontFamily:'Film Chinese, serif',fontSize:60*width/W,fontWeight:600,whiteSpace:'pre-wrap',
+        textAlign:'center',maxWidth:'88%',lineHeight:1.24}}>{sub}</div>
     </AbsoluteFill>}
   </AbsoluteFill>;
 }
@@ -42,20 +42,22 @@ function ShotCanvas({id,showCaps}:ShotProps){
 type EditProps={showCaps:boolean;audioMode:'silent'|'mix'|'dialogue'};
 function Edit({showCaps,audioMode}:EditProps){
   const name=`audio/${cut.audioTag}/${audioMode}.m4a`;
-  if(audioMode!=='silent'&&!getStaticFiles().some(f=>f.name===name))throw Error('Missing audio input: public/'+name);
+  const hasAudio=audioMode!=='silent'&&getStaticFiles().some(f=>f.name===name);
   return <AbsoluteFill style={{background:PALETTE.bg}}>
-    <Series>{cut.scenes.map(s=><Series.Sequence key={s.id} name={s.title??s.id} durationInFrames={s.frames} premountFor={FPS}>
+    <Series>{cut.scenes.map(s=><Series.Sequence key={s.id} name={s.title??s.id} durationInFrames={s.frames+(s.holdFrames??0)} premountFor={FPS}>
       <ShotCanvas id={s.id} showCaps={showCaps}/>
     </Series.Sequence>)}</Series>
-    {audioMode!=='silent'&&<Audio src={staticFile(name)}/>}
+    {hasAudio&&<Audio src={staticFile(name)}/>}
   </AbsoluteFill>;
 }
+
+const compId=(id:string)=>id.replaceAll('_','-');
 
 export function Root(){
   return <>
     <Composition id="Lecture" component={Edit} durationInFrames={durationInFrames}
       fps={FPS} width={W} height={H} defaultProps={{showCaps:true,audioMode:'silent'}}/>
-    <Folder name="Shots">{cut.scenes.map(s=><Composition key={s.id} id={s.id} component={ShotCanvas}
-      durationInFrames={s.frames} fps={FPS} width={W} height={H} defaultProps={{id:s.id,showCaps:false}}/>)}</Folder>
+    <Folder name="Shots">{cut.scenes.map(s=><Composition key={s.id} id={compId(s.id)} component={ShotCanvas}
+      durationInFrames={s.frames+(s.holdFrames??0)} fps={FPS} width={W} height={H} defaultProps={{id:s.id,showCaps:false}}/>)}</Folder>
   </>;
 }

@@ -1,32 +1,32 @@
 # cs336-lecture-animation
 
-把 Stanford CS336 做成**忠实于真实课堂原录、可复剪的中文数学动画**。
+把 Stanford CS336 做成**忠实于真实课堂原录、英文原声 + 纯中文字幕 + 画面双语锚点、可复剪的深度数学工程动画**。
 
 ## v2 双 Agent GitHub 协作流
 
 | 角色 | 负责内容 | 规范入口 |
 | :--- | :--- | :--- |
-| **Gemini Agent** | 真实课堂原录采集与精编、分镜规划、Gemini 原生 TTS 配音与 Lyria 配乐、GitHub Issue 派单、PR 代码与本地母片多模态审片（艺术设计 / 动画 Bug / 是否人类化） | [GEMINI.md](GEMINI.md) |
-| **ChatGPT / 本地 Codex CLI（`gpt-6.2-astra` @ `max`）** | 认领 Issue、使用 Remotion 实现动画工程、跑 3B1B 配色宪法与帧钟门禁、本地渲染审片母片、提 PR 与返工 | [AGENTS.md](AGENTS.md) |
+| **Gemini Agent** | 真实课堂原录采集与全深度精编（7 幕 84 镜 · 40–48m）、Gemini 原生 TTS（`Orus` 英文定轨）与 Lyria 3 四乐章配乐、GitHub Issue 派单、PR 代码与本地母片多模态审片（艺术设计 / 动画 Bug / 是否人类化） | [GEMINI.md](GEMINI.md) |
+| **ChatGPT / 本地 Codex CLI（`gpt-6.2-astra` @ `max`）** | 认领 Issue、使用 Remotion 实现分幕场景与共享视觉组件、跑 3B1B 配色宪法与帧钟门禁、关键帧 `still` 抽检并配合宿主机独显渲染审片母片、提 PR 与返工 | [AGENTS.md](AGENTS.md) |
 
 详细流程与标签状态机见：[制作流程 v2](docs/production-flow.md) · [视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) · [已验证镜头做法](production/cs336-lecture-animation/references/shot-study.md)。
 
 ## 快速开始（开一讲 v2）
 
 ```bash
-# 1. Gemini Agent 立项（默认 Gemini TTS + 真实课堂原录模式，暂不启本地配乐）
-python3 pipeline/lecture.py new l01 --title '把字拼成词元' --format engineering --no-music
+# 1. Gemini Agent 立项（默认英文 gemini:Orus 原声 + 中文字幕 + 画面双语术语）
+python3 pipeline/lecture.py new l01 --title '把字拼成词元' --format master --no-music
 
-# 2. 填入真实原录 transcript.md、精编 narration.json、storyboard.md、sources.md
-# 3. 用 Gemini 原生 TTS（--single-shot 省配额防漂移）与 Lyria 配乐生成音轨（不进 Git）
-python3 pipeline/gemini_tts.py --intake intake/l01 --out local/voice/l01 --voice Orus --single-shot
-python3 pipeline/gemini_music.py --out local/score/l01 --mix-video local/renders/l01/l01-pilot.mp4
+# 2. 填入真实原录参考 transcript.md、精编 narration.json（EN tts + ZH sub）、storyboard.md、sources.md
+# 3. 用 Gemini TTS（或 ingest_web_tts.py 批量分块定轨）生成逐镜音轨，并用 Lyria 3 生成配乐（均不进 Git）
+python3 pipeline/gemini_tts.py --intake intake/l01 --out local/voice/l01 --voice Orus
+python3 pipeline/gemini_music.py --out local/music/l01
 
 # 4. 锁稿校验后开 GitHub Issue (stage:ready-for-codex)
 python3 pipeline/lecture.py check l01
 python3 pipeline/check_palette.py
 
-# 5. 一键唤起本地 Codex CLI（默认 gpt-6.2-astra @ max）认领 Issue、实现 Remotion 并提 PR
+# 5. 唤起本地 Codex CLI（默认 gpt-6.2-astra @ max）认领 Issue，退出沙箱后由宿主机 RTX + NVENC 自动渲染母片
 python3 pipeline/dispatch_codex.py --issue <issue_number>
 ```
 

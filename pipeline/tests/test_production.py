@@ -259,3 +259,128 @@ class V2WorkflowTests(unittest.TestCase):
             self.assertIn("--hardware-acceleration=if-possible", res["gpuRender"])
             self.assertNotIn("--gl=angle-egl", res["cpuStill"])
             self.assertEqual(res["c32"], 16)
+
+    def test_gemini_tts_partial_only_preserves_existing_cues_and_en_director(self):
+        en_prompt = gemini_tts.build_director_prompt("How does byte pair encoding compress text?", emotion="E1")
+        self.assertIn("[Director instructions - do NOT read aloud]", en_prompt)
+        self.assertNotIn("U-T-F-八", en_prompt)
+        zh_prompt = gemini_tts.build_director_prompt("字节对编码如何压缩文本？", emotion="E1")
+        self.assertIn("【朗读导演指令（勿念出）】", zh_prompt)
+
+        def fake_call(api_key, model, voice, prompt):
+            return b"\x00\x00" * 24000, 24000  # 1.0s = 60 frames
+
+        all_cues = [
+            {"id": "c1", "sub": "一", "tts": "First sentence.", "emotion": "E3"},
+            {"id": "c2", "sub": "二", "tts": "Second sentence.", "emotion": "E3"},
+            {"id": "c3", "sub": "三", "tts": "Third sentence.", "emotion": "E3"},
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "voice"
+            m_full = gemini_tts.synthesize_cues(
+                all_cues, out, gemini_tts.DEFAULT_MODEL, "Orus", 60, None, "fake",
+                call_fn=fake_call, all_cue_ids=["c1", "c2", "c3"]
+            )
+            self.assertEqual([c["id"] for c in m_full["cues"]], ["c1", "c2", "c3"])
+            self.assertEqual(m_full["total_frames"], 180)
+            # Re-synthesizing only c2 must preserve c1 and c3 in exact order!
+            m_partial = gemini_tts.synthesize_cues(
+                [all_cues[1]], out, gemini_tts.DEFAULT_MODEL, "Orus", 60, None, "fake",
+                call_fn=fake_call, all_cue_ids=["c1", "c2", "c3"]
+            )
+            self.assertEqual([c["id"] for c in m_partial["cues"]], ["c1", "c2", "c3"])
+            self.assertEqual(m_partial["total_frames"], 180)
+
+    def test_score_lyria_and_none_choose_without_keyerror(self):
+        lyria_plan = {
+            "mode": "lyria",
+            "tracks": [
+                {"role": "movement-1", "prompt": "Calm felt piano instrumental."},
+                {"role": "movement-2", "prompt": "Warm marimba ostinato instrumental."},
+            ],
+        }
+        cues = score.validate(lyria_plan)
+        chosen = score.choose(cues, ["movement-2"])
+        self.assertEqual(len(chosen), 1)
+        self.assertEqual(chosen[0]["role"], "movement-2")
+        self.assertEqual(score.choose(score.validate({"mode": "none"}), None), [])
+
+    def test_english_voice_budget_and_pi_check(self):
+        from prepare_narration import prepare
+        en_cues = [
+            {
+                "id": "pi_cue",
+                "sub": "圆周率 π 约为 3.14。",
+                "tts": "The constant pi is roughly three point one four.",
+                "emotion": "E3",
+                "kind": "prose",
+            }
+        ]
+        compiled = list(prepare(en_cues))
+        self.assertEqual(len(compiled), 1)
+        words, cap, _ = voice_budget(en_cues, 2, 10)
+        self.assertEqual(words, 9)
+        self.assertGreater(cap, 200)
+
+    def test_lecture_check_rejects_untouched_placeholder_and_storyboard_id_mismatch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            d = Path(temp) / "l05"
+            lecture.new("l05", d, "显卡到底读了几次", "master", no_music=True)
+            brief = score.read(d / "brief.json")
+            brief["status"] = "ready"
+            (d / "brief.json").write_text(json.dumps(brief, ensure_ascii=False), encoding="utf-8")
+            (d / "narration.json").write_text(
+                json.dumps([{"id": "cue_a", "sub": "开场。", "tts": "Opening line.", "emotion": "E3", "kind": "prose"}]),
+                encoding="utf-8",
+            )
+            # Untouched template placeholder in storyboard.md must be rejected
+            with self.assertRaisesRegex(ValueError, "没有实际正文"):
+                lecture.check("l05", d)
+            (d / "storyboard.md").write_text("# 分镜\n\n1. **`wrong_id`**（Act 1.1）\n- 主装置\n", encoding="utf-8")
+            (d / "sources.md").write_text("# 来源\n\nFlashAttention 论文。\n", encoding="utf-8")
+            (d / "transcript.md").write_text("# 原录\n\n[00:00] GPU bandwidth lecture.\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "storyboard.md 第 1 镜 ID"):
+                lecture.check("l05", d)
+            (d / "storyboard.md").write_text("# 分镜\n\n1. **`cue_a`**（Act 1.1）\n- 主装置\n", encoding="utf-8")
+            self.assertEqual(lecture.check("l05", d)["format"], "master")
+
+    def test_check_palette_catches_4digit_hex_and_url_same_line_and_comments(self):
+        with tempfile.TemporaryDirectory() as temp:
+            lec = Path(temp) / "l03"
+            (lec / "src/theme").mkdir(parents=True)
+            entries = "\n".join(f"  {k}: '{v}'," for k, v in check_palette.CANONICAL_PALETTE.items())
+            (lec / "src/theme/palette.ts").write_text(
+                f"export const PALETTE = {{\n{entries}\n}} as const;\nexport const PAPER_EDGE = '#C8C6BE';\n",
+                encoding="utf-8",
+            )
+            # Block comment with #123456 should be ignored, but #0f1f on same line as https:// must be caught!
+            (lec / "src/scene.ts").write_text(
+                "/* comment #abcdef */\nexport const u = 'https://example.com'; export const c = '#0f1f';\n",
+                encoding="utf-8",
+            )
+            errs = check_palette.check_lecture_dir(lec)
+            self.assertEqual(len(errs), 1)
+            self.assertIn("#0f1f", errs[0])
+
+    def test_dispatch_codex_worktree_add_dir_with_no_network_and_effort_guard(self):
+        with self.assertRaises(ValueError):
+            dispatch_codex.build_codex_command("hi", effort='max"\nfoo="bar')
+        wt = dispatch_codex.ROOT / "local/worktrees/feat__l01-40m-act1"
+        cmd = dispatch_codex.build_codex_command("hi", allow_network=False, workdir=wt)
+        self.assertIn("--add-dir", cmd)
+        self.assertNotIn("sandbox_workspace_write.network_access=true", cmd)
+
+    def test_render_host_legacy_out_argument_order_and_locate_hold_frames(self):
+        cmd_pilot = render_host.render_target(
+            {"lecture": "l01", "kind": "script", "script": "render:pilot"},
+            out_mp4=Path("/tmp/test-pilot.mp4"),
+            dry_run=True,
+        )
+        # arg[0] after '--' must be voice dir, arg[1] must be output mp4
+        sep = cmd_pilot.index("--")
+        self.assertTrue(cmd_pilot[sep + 1].endswith("local/voice/l01-pilot"))
+        self.assertEqual(cmd_pilot[sep + 2], "/tmp/test-pilot.mp4")
+
+        cut = {"fps": 60, "scenes": [{"id": "q1", "frames": 100, "holdFrames": 180, "captions": [[0, 100, "问？"]]}]}
+        self.assertEqual(locate(cut, 250)[0], "q1")
+        self.assertEqual(to_frame("01m02.500s", 60), 3750)

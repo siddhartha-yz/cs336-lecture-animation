@@ -31,10 +31,10 @@
 
 | 标签 | 含义 | 当前负责人 |
 | :--- | :--- | :--- |
-| `stage:plan` | Gemini 正在收集真实课堂原录、编写分镜并调试 Gemini TTS 样音 | `owner:gemini` |
+| `stage:plan` | Gemini 正在采集真实课堂原录、编写全深度分镜并调试 Gemini TTS（`Orus`）样音 | `owner:gemini` |
 | `stage:ready-for-codex` | 源稿与配音帧表已锁定，等待本地 Codex CLI 认领开发 | `owner:codex` |
-| `stage:in-progress` | Codex CLI 正在实现 Remotion 场景与本地渲染 | `owner:codex` |
-| `stage:in-review` | PR 与 `<10 MB` 审片切片已就绪，等待 Gemini 多模态审查 | `owner:gemini` |
+| `stage:in-progress` | Codex CLI 正在实现 Remotion 场景、运行门禁与关键帧抽检 | `owner:codex` |
+| `stage:in-review` | PR 与宿主机 `local/renders/<id>/` 审片母片已就绪，等待 Gemini 多模态审查 | `owner:gemini` |
 | `stage:changes-requested` | 审查发现阻塞项，附时间码与现象，退回 Codex CLI 返工 | `owner:codex` |
 | `stage:approved` | Gemini 审查通过（0 阻塞项），等待用户最终拍板合并 | `owner:gemini` |
 
@@ -45,33 +45,32 @@
 ### 阶段 1：立项与真实原录定源（Gemini Agent）
 
 ```bash
-python3 pipeline/lecture.py new l01 --title '把字拼成词元' --format engineering --no-music
+python3 pipeline/lecture.py new l01 --title '把字拼成词元' --format master --no-music
 ```
 
-新立项默认使用 `tts_engine: "gemini"`、`source_mode: "transcript"`，并在 `intake/<id>/` 生成：
-- `brief.json`：讲次、片名、时长类型、60fps、Gemini TTS 音色（如 `gemini:Charon`）与状态（`draft` → `ready`）。
-- `transcript.md`：**真实课堂原录字幕底稿**（附视频 URL 与原片时间码），禁止用 AI 凭空编稿，也禁止把碎片化的代码笔记直接拼成旁白。
+新立项默认使用 `tts_engine: "gemini"`、`voice: "gemini:Orus"`、`audio_language: "en"`、`subtitle_language: "zh"`、`on_screen_terms: "bilingual"`、`source_mode: "transcript"`，并在 `intake/<id>/` 生成：
+- `brief.json`：讲次、片名、时长类型（`master` 40–48m 7 幕全集 / `engineering` / `derivation`）、60fps、Gemini TTS 音色（默认 `gemini:Orus`）与状态（`draft` → `ready`）。
+- `transcript.md`：**真实课堂原录锚点与原话摘录**（附视频 URL 与原片时间码；完整逐字原录存于 `local/transcripts/<id>/`），禁止用 AI 凭空编稿，也禁止把碎片化的代码笔记直接拼成旁白。
 - `sources.md`：原视频、讲义、论文与算例锚点核对表。
-- `narration.json`：从原录忠实精编的逐意群字幕 `sub` 与送读文本 `tts`（附情绪档位 `E1–E5`）。
-- `storyboard.md`：逐意群视觉装置描述（哪一个量在动、什么始终不动、停顿与切点），严格遵循 [视觉宪法 v2](../production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md)。
-- `music.json`：v2 试点默认 `"mode": "none"`，节省本地 GPU 资源；需要配乐时再切换或接入。
+- `narration.json`：从原录忠实精编的逐意群中文字幕 `sub` 与英文送读文本 `tts`（附情绪档位 `E1–E5`）。
+- `storyboard.md`：与 `narration.json` 意群 ID 一一对应的视觉装置描述（哪一个量在动、什么始终不动、提问后 3 秒思考窗与平滑叠化切点），严格遵循 [视觉宪法 v2](../production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md)。
+- `music.json`：默认支持 `"mode": "lyria"`（`local/music/<id>/` 四乐章侧链混音）或 `"mode": "none"`。
 
 ### 阶段 2：Gemini 原生 TTS 生成与锁帧（Gemini Agent）
 
-使用 `pipeline/gemini_tts.py`（纯 Python 标准库调用 Gemini REST API，零额外 GPU 开销）：
+使用 `pipeline/gemini_tts.py`（REST API 直连）或 `pipeline/ingest_web_tts.py`（AI Studio Web TTS 分块回灌）：
 
 ```bash
-# 仅跑前几个意群做 1-2 分钟试听样音
 export GEMINI_API_KEY="你的密钥"
 python3 pipeline/gemini_tts.py \
   --intake intake/l01 \
   --out local/voice/l01 \
-  --only ask bytes_intro bpe_start \
-  --voice Charon
+  --only cold_open token_atom \
+  --voice Orus
 ```
 
-- 脚本自动输出 24 kHz WAV（及可选 48 kHz 规范化 WAV / 拼合试听 MP3）与 `local/voice/<id>/voice-manifest.json`（含每条意群的精确时长秒数与 60 fps 帧数）。
-- 用户听完试听确认自然度后，补跑全量意群，将 `brief.json` 的 `status` 改为 `ready`，执行 `python3 pipeline/lecture.py check <id>` 并提交 `intake/<id>/` 后开 Issue 派单。
+- 脚本输出 WAV 与 `local/voice/<id>/voice-manifest.json`（含每条意群的精确时长秒数与 60 fps 帧数；`--only` 局部补录会自动合并保留既有其他意群记录）。
+- 用户确认音色与节奏后补跑全量意群，将 `brief.json` 的 `status` 改为 `ready`，执行 `python3 pipeline/lecture.py check <id>` 并提交 `intake/<id>/` 后开 Issue 派单。
 
 ### 阶段 3：Remotion 实现与自检（本地 Codex CLI）
 

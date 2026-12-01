@@ -70,7 +70,9 @@ def export_web_blocks(intake_dir, out_dir, voice="Orus", model="gemini-3.8-flash
         style_prompt,
         "```",
         "",
-        f"## 2. 共 {len(blocks)} 块正文（可分 4 个 speech block 一次生成整段保存为 `{raw_dir / 'full.wav'}`，或逐块保存为 `block-01..04.wav`）",
+        f"## 2. 共 {len(blocks)} 块正文（逐块保存为 `block-01..{len(blocks):02d}.wav`"
+        + (f"，或单块直接保存为 `{raw_dir / 'full.wav'}`" if len(blocks) == 1 else "")
+        + "）",
         "",
     ]
 
@@ -89,7 +91,7 @@ def export_web_blocks(intake_dir, out_dir, voice="Orus", model="gemini-3.8-flash
             plan.append({"block": fname, "cues": cue_ids, "chars": char_count})
         lines.extend([
             f"### {fname}（包含 {len(grp)} 条意群：`{cue_ids[0]}` → `{cue_ids[-1]}`，{stat}）",
-            f"- 单块保存路径：`{raw_dir / (fname + '.wav')}`（若 4 块合并一次生成，直接保存为 `{raw_dir / 'full.wav'}` 即可）",
+            f"- 保存路径：`{raw_dir / (fname + '.wav')}`",
             "",
             "```text",
             text_body,
@@ -132,11 +134,13 @@ def detect_silences(wav_path, noise_db=-35, min_dur=0.25, ffmpeg="ffmpeg"):
             for s, e in zip(starts, ends)]
 
 
-def find_raw_file(raw_dir, block_name):
-    for ext in (".wav", ".mp3", ".m4a", ".flac", ".ogg"):
-        cand = raw_dir / f"{block_name}{ext}"
-        if cand.is_file():
-            return cand
+def find_raw_file(raw_dir, block_name, allow_full_fallback=False):
+    names = [block_name] + (["full"] if allow_full_fallback else [])
+    for name in names:
+        for ext in (".wav", ".mp3", ".m4a", ".flac", ".ogg"):
+            cand = raw_dir / f"{name}{ext}"
+            if cand.is_file():
+                return cand
     raise FileNotFoundError(f"在 {raw_dir} 中找不到 {block_name}.wav/.mp3")
 
 
@@ -151,10 +155,11 @@ def ingest_web_blocks(intake_dir, out_dir, tempo=1.0, fps=DEFAULT_FPS, gap_secon
 
     block_records = []
     wavs = []
-    cursor_frame = 0
-    for item in plan["blocks"]:
+    cum_sec = 0.0
+    total_blocks = len(plan["blocks"])
+    for idx, item in enumerate(plan["blocks"]):
         bname = item["block"]
-        src = find_raw_file(raw_dir, bname)
+        src = find_raw_file(raw_dir, bname, allow_full_fallback=(total_blocks == 1))
         dst = blocks_dir / f"{bname}.wav"
         af = [f"atempo={tempo:.4f}"] if abs(tempo - 1.0) > 1e-4 else []
         cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(src)]
@@ -163,7 +168,9 @@ def ingest_web_blocks(intake_dir, out_dir, tempo=1.0, fps=DEFAULT_FPS, gap_secon
         cmd += ["-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(dst)]
         subprocess.run(cmd, check=True)
         sec = wav_duration(dst)
-        frames = round(sec * fps)
+        start_frame = round(cum_sec * fps)
+        end_frame = round((cum_sec + sec) * fps)
+        frames = end_frame - start_frame
         silences = detect_silences(dst, ffmpeg=ffmpeg)
         block_records.append({
             "id": bname,
@@ -171,12 +178,14 @@ def ingest_web_blocks(intake_dir, out_dir, tempo=1.0, fps=DEFAULT_FPS, gap_secon
             "wav": str(dst.relative_to(out_dir).as_posix()),
             "seconds": round(sec, 4),
             "frames": frames,
-            "start_frame": cursor_frame,
-            "end_frame": cursor_frame + frames,
+            "start_frame": start_frame,
+            "end_frame": end_frame,
             "silences": silences,
         })
         wavs.append(dst)
-        cursor_frame += frames
+        cum_sec += sec
+        if idx + 1 < total_blocks and gap_seconds > 0:
+            cum_sec += gap_seconds
 
     # Concatenate blocks into full.wav and preview.mp3
     with tempfile.TemporaryDirectory(prefix="ingest-web-tts-") as td:

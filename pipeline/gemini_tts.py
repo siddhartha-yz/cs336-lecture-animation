@@ -21,19 +21,41 @@ DEFAULT_FPS = 60
 DEFAULT_SAMPLE_RATE = 24000
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
-BASE_STYLE = (
+BASE_STYLE_ZH = (
     "请用低沉、厚重、干练沉稳的高校教授讲课口吻朗读。语速保持自然流畅的正常人类讲课节奏（约每分钟两百五到两百七十字），"
     "干脆利落、绝不拖腔或放慢念字，句间停顿简洁紧凑，只在核心提问后略微留白。"
     "吐字清晰扎实，绝不轻浮、不浮夸，也避免机械播音腔。中英文技术术语平顺融合，UTF-8 统一读作 U-T-F-八。"
 )
+BASE_STYLE_EN = (
+    "Speak as a calm, grounded Stanford computer science professor lecturing at the whiteboard "
+    "in the clear, curious style of Andrej Karpathy and 3Blue1Brown. "
+    "Maintain a natural, crisp lecture pace (~155-165 words per minute), warm authority, "
+    "clean diction on technical terms and numbers, brief natural pauses at core questions, "
+    "and zero radio-announcer hype."
+)
+BASE_STYLE = BASE_STYLE_ZH
 
-EMOTION_DIRECTIONS = {
+EMOTION_DIRECTIONS_ZH = {
     "E1": "语速稳健，自然抛出核心问题，问句末尾略微留白。",
     "E2": "沉稳利落地点出反直觉现象，克制笃定，不浮夸、不拖沓。",
     "E3": "清晰干练地讲清因果与数值，节奏流畅紧凑，关键词自然加重。",
     "E4": "转折干脆有力，重音落在关键机制上，不放慢拖音。",
     "E5": "沉静收束，尾音干净落地。",
 }
+EMOTION_DIRECTIONS_EN = {
+    "E1": "Pose the core question steadily and leave a brief thoughtful beat at the end.",
+    "E2": "Point out the counter-intuitive observation crisply with understated clarity.",
+    "E3": "Walk through the mechanism and numbers clearly at a steady, engaging pace.",
+    "E4": "Land the key pivot and contrast cleanly without rushing or theatrical emphasis.",
+    "E5": "Bring the thought to a calm, grounded close.",
+}
+EMOTION_DIRECTIONS = EMOTION_DIRECTIONS_ZH
+
+
+def detect_text_lang(text: str) -> str:
+    zh = len(re.findall(r"[\u4e00-\u9fff]", text))
+    en = len(re.findall(r"[A-Za-z]+", text))
+    return "en" if en > zh * 2 else "zh"
 
 
 def load_dotenv(env_path):
@@ -43,9 +65,15 @@ def load_dotenv(env_path):
         line = raw.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
+        if line.startswith("export "):
+            line = line[len("export ") :].strip()
         key, val = line.split("=", 1)
         key = key.strip()
-        val = val.strip().strip('"').strip("'")
+        val = val.strip()
+        if val and val[0] in ('"', "'") and len(val) >= 2 and val[-1] == val[0]:
+            val = val[1:-1]
+        else:
+            val = re.split(r"\s+#", val, maxsplit=1)[0].strip()
         if key and val and key not in os.environ:
             os.environ[key] = val
 
@@ -56,8 +84,15 @@ def strip_voice_prefix(voice):
     return voice
 
 
-def build_director_prompt(text, emotion="E3", base_style=BASE_STYLE):
-    note = EMOTION_DIRECTIONS.get(emotion, "")
+def build_director_prompt(text, emotion="E3", base_style=None):
+    lang = detect_text_lang(text)
+    if base_style is None:
+        base_style = BASE_STYLE_EN if lang == "en" else BASE_STYLE_ZH
+    if lang == "en" and base_style == BASE_STYLE_EN:
+        note = EMOTION_DIRECTIONS_EN.get(emotion, "")
+        direction = f"{base_style} {note}".strip()
+        return f"[Director instructions - do NOT read aloud] {direction}\n\nRead ONLY the lecture narration below:\n{text}"
+    note = EMOTION_DIRECTIONS_ZH.get(emotion, "")
     direction = f"{base_style} {note}".strip()
     return f"【朗读导演指令（勿念出）】{direction}\n\n请只朗读下面这段正文：\n{text}"
 
@@ -139,7 +174,7 @@ def call_gemini_tts(api_key, model, voice_name, prompt_text, timeout=120, retrie
             pcm = base64.b64decode(inline["data"])
             rate = parse_pcm_rate(inline.get("mimeType", ""))
             return pcm, rate
-        except (urllib.error.HTTPError, urllib.error.URLError, KeyError, StopIteration, TimeoutError) as e:
+        except (urllib.error.HTTPError, urllib.error.URLError, KeyError, IndexError, StopIteration, TimeoutError) as e:
             last_err = e
             detail = ""
             wait_s = 2.0 * attempt
@@ -237,13 +272,42 @@ def concat_preview(wav_paths, out_mp3, gap_seconds=0.35, ffmpeg="ffmpeg"):
         )
 
 
-def synthesize_cues(cues, out_dir, model, voice_name, fps, style, api_key, call_fn=call_gemini_tts):
+def synthesize_cues(
+    cues,
+    out_dir,
+    model,
+    voice_name,
+    fps,
+    style,
+    api_key,
+    call_fn=call_gemini_tts,
+    all_cue_ids=None,
+    manifest_name="voice-manifest.json",
+):
     out_dir.mkdir(parents=True, exist_ok=True)
-    manifest_path = out_dir / "voice-manifest.json"
+    manifest_path = out_dir / manifest_name
     existing = {}
+    existing_order = []
     if manifest_path.is_file():
         old = json.loads(manifest_path.read_text(encoding="utf-8"))
-        existing = {item["id"]: item for item in old.get("cues", [])}
+        for item in old.get("cues", []):
+            cid = item["id"]
+            existing[cid] = item
+            existing_order.append(cid)
+
+    def ordered_items():
+        if all_cue_ids:
+            known = set(all_cue_ids)
+            base = [existing[cid] for cid in all_cue_ids if cid in existing]
+            extras = [existing[cid] for cid in existing_order if cid not in known and cid in existing]
+            return base + extras
+        seen = set()
+        out_items = []
+        for cid in existing_order + [c["id"] for c in cues]:
+            if cid in existing and cid not in seen:
+                seen.add(cid)
+                out_items.append(existing[cid])
+        return out_items
 
     def write_manifest(items):
         manifest = {
@@ -255,10 +319,11 @@ def synthesize_cues(cues, out_dir, model, voice_name, fps, style, api_key, call_
             "total_frames": sum(r["frames"] for r in items),
             "cues": items,
         }
-        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp = manifest_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(manifest_path)
         return manifest
 
-    records = []
     for cue in cues:
         cid = cue["id"]
         tts_text = cue["tts"]
@@ -275,7 +340,8 @@ def synthesize_cues(cues, out_dir, model, voice_name, fps, style, api_key, call_
             seconds = write_pcm_wav(pcm, wav_path, sample_rate=rate)
             reused = False
         frames = round(seconds * fps)
-        rec = {
+        rec = dict(prev) if isinstance(prev, dict) else {}
+        rec.update({
             "id": cid,
             "sub": cue.get("sub", tts_text),
             "tts": tts_text,
@@ -285,15 +351,16 @@ def synthesize_cues(cues, out_dir, model, voice_name, fps, style, api_key, call_
             "frames": frames,
             "cache_key": digest,
             "reused": reused,
-        }
-        records.append(rec)
+        })
         existing[cid] = rec
-        # Checkpoint manifest incrementally so partial runs resume cleanly.
-        write_manifest(list(existing.values()))
+        if cid not in existing_order:
+            existing_order.append(cid)
+        # Checkpoint manifest incrementally while preserving all previously synthesized cues.
+        write_manifest(ordered_items())
         tag = "reuse" if reused else "synth"
         print(f"[{tag}] {cid}: {seconds:.2f}s ({frames}f @ {fps}fps)", flush=True)
 
-    return write_manifest(records)
+    return write_manifest(ordered_items())
 
 
 def main():
@@ -303,17 +370,21 @@ def main():
     src.add_argument("--text", help="单段测试文本（快速试听音色）")
     p.add_argument("--out", required=True, type=Path, help="本地输出目录（如 local/voice/l01）")
     p.add_argument("--model", default=DEFAULT_MODEL, help=f"Gemini TTS 模型（默认 {DEFAULT_MODEL}）")
-    p.add_argument("--voice", help="Gemini 音色名（如 Charon / Kore / Orus / Puck / Zephyr）")
-    p.add_argument("--style", default=BASE_STYLE, help="自然语言朗读导演指令")
-    p.add_argument("--only", nargs="+", help="仅合成指定意群 id（用于试点试听）")
+    p.add_argument("--voice", help="Gemini 音色名（默认 Orus；可选 Charon / Kore / Puck / Zephyr）")
+    p.add_argument("--style", default=None, help="自然语言朗读导演指令（默认按中/英文本自动匹配）")
+    p.add_argument("--only", nargs="+", help="仅合成指定意群 id（自动合并更新既有清单，不清空其他意群）")
     p.add_argument("--fps", type=int, default=DEFAULT_FPS)
     p.add_argument("--concat-preview", action="store_true", help="使用 ffmpeg 拼合为单个 preview.mp3 试听")
-    p.add_argument("--single-shot", action="store_true", help="把选中意群合并为单次 API 请求合成，避免音色漂移并节省配额")
+    p.add_argument("--single-shot", action="store_true", help="仅用于短样试听：把选中意群合并为单次请求输出至 single-shot-manifest.json")
     p.add_argument("--gap-seconds", type=float, default=0.35, help="拼合试听时的句间停顿秒数")
     p.add_argument("--plan", action="store_true", help="仅打印计划与导演指令，不发起网络请求")
     a = p.parse_args()
 
+    all_cue_ids = None
+    manifest_name = "voice-manifest.json"
     if a.intake:
+        full_nar = json.loads((a.intake / "narration.json").read_text(encoding="utf-8"))
+        all_cue_ids = [c["id"] for c in full_nar]
         brief, cues = load_cues(a.intake, only=a.only)
         voice_name = strip_voice_prefix(a.voice or brief.get("voice", DEFAULT_VOICE))
         fps = brief.get("fps", a.fps)
@@ -321,10 +392,13 @@ def main():
             merged_sub = "\n\n".join(c["sub"] for c in cues)
             merged_tts = "\n\n".join(c["tts"] for c in cues)
             cues = [{"id": "pilot_full", "sub": merged_sub, "tts": merged_tts, "emotion": "E3"}]
+            all_cue_ids = None
+            manifest_name = "single-shot-manifest.json"
     else:
         cues = [{"id": "sample", "sub": a.text, "tts": a.text, "emotion": "E3"}]
         voice_name = strip_voice_prefix(a.voice or DEFAULT_VOICE)
         fps = a.fps
+        manifest_name = "sample-manifest.json" if (a.out / "voice-manifest.json").is_file() else "voice-manifest.json"
 
     if a.plan:
         print(f"model={a.model} voice={voice_name} fps={fps} cues={len(cues)}")
@@ -337,10 +411,20 @@ def main():
     if not api_key:
         p.exit(1, "缺少 GEMINI_API_KEY：请写入仓库根目录 .env 或设置环境变量\n")
 
-    manifest = synthesize_cues(cues, a.out, a.model, voice_name, fps, a.style, api_key)
+    manifest = synthesize_cues(
+        cues,
+        a.out,
+        a.model,
+        voice_name,
+        fps,
+        a.style,
+        api_key,
+        all_cue_ids=all_cue_ids,
+        manifest_name=manifest_name,
+    )
     print(
         f"完成 {len(manifest['cues'])} 条意群，共 {manifest['total_seconds']:.2f}s "
-        f"({manifest['total_frames']}f @ {fps}fps) -> {a.out / 'voice-manifest.json'}"
+        f"({manifest['total_frames']}f @ {fps}fps) -> {a.out / manifest_name}"
     )
     if a.concat_preview:
         wavs = [a.out / r["wav"] for r in manifest["cues"]]

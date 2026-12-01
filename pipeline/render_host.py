@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 ACT_BRANCH_RE = re.compile(r"(?:^|/|\b)(l\d{2}(?:-(?:upper|lower))?)[-_](?:\d+m[-_])?act(\d+)\b", re.I)
-ACT_TITLE_RE = re.compile(r"\b(L\d{2})\b.*?\bAct\s*(\d+)\s*(?:/\s*\d+|\b)", re.I)
+ACT_TITLE_RE = re.compile(r"\b(L\d{2}(?:-(?:upper|lower))?)\b.*?\bAct\s*(\d+)\s*(?:/\s*\d+|\b)", re.I)
 LEC_RE = re.compile(r"\b(l\d{2}(?:-(?:upper|lower))?)\b", re.I)
 
 
@@ -28,13 +28,17 @@ def has_nvidia_gpu(env: dict | None = None, platform: str = sys.platform) -> boo
         return False
     if not os.access("/proc/driver/nvidia/version", os.R_OK):
         return False
-    return _rw_device("/dev/nvidiactl") and _rw_device("/dev/nvidia0")
+    if not _rw_device("/dev/nvidiactl"):
+        return False
+    dev_dir = Path("/dev")
+    gpu_nodes = [p for p in dev_dir.glob("nvidia[0-9]*") if _rw_device(str(p))] if dev_dir.is_dir() else []
+    return bool(gpu_nodes) or _rw_device("/dev/nvidia0")
 
 
 def default_concurrency(env: dict | None = None, cpu_threads: int | None = None) -> int:
     e = env if env is not None else os.environ
     raw = e.get("REMOTION_CONCURRENCY")
-    if raw and raw.isdigit() and int(raw) >= 1:
+    if raw and raw.isascii() and raw.isdigit() and int(raw) >= 1:
         return int(raw)
     threads = cpu_threads if cpu_threads is not None else (os.cpu_count() or 8)
     return max(4, min(16, threads // 2))
@@ -62,11 +66,17 @@ def resolve_lecture_workdir(lecture_id: str, worktree: str | None = None, root: 
         if not cand.is_dir():
             raise FileNotFoundError(f"未找到 worktree 目录：{cand}")
         wt_local = cand / "local"
-        if not wt_local.exists() and (root / "local").is_dir():
-            wt_local.symlink_to(root / "local")
+        root_local = root / "local"
+        if root_local.is_dir() and not wt_local.exists() and not wt_local.is_symlink():
+            wt_local.mkdir(parents=True, exist_ok=True)
+            for sub in ("voice", "music", "renders", "transcripts", "review-frames"):
+                src = root_local / sub
+                dst = wt_local / sub
+                if src.exists() and not dst.exists() and not dst.is_symlink():
+                    dst.symlink_to(src)
         src_nm = root / "lectures" / lec / "node_modules"
         dst_nm = cand / "lectures" / lec / "node_modules"
-        if src_nm.is_dir() and dst_nm.parent.is_dir() and not dst_nm.exists():
+        if src_nm.is_dir() and dst_nm.parent.is_dir() and not dst_nm.exists() and not dst_nm.is_symlink():
             dst_nm.symlink_to(src_nm)
         lec_dir = cand / "lectures" / lec
     else:
@@ -76,7 +86,7 @@ def resolve_lecture_workdir(lecture_id: str, worktree: str | None = None, root: 
     return lec_dir
 
 
-def infer_render_target(*hints: str, root: Path = ROOT) -> dict | None:
+def infer_render_target(*hints: str, root: Path = ROOT, worktree: str | None = None) -> dict | None:
     joined = " | ".join(h for h in hints if h)
     m_branch = ACT_BRANCH_RE.search(joined)
     if m_branch:
@@ -85,7 +95,14 @@ def infer_render_target(*hints: str, root: Path = ROOT) -> dict | None:
     if m_title:
         lec = m_title.group(1).lower()
         act_no = int(m_title.group(2))
-        if (root / "lectures" / lec / "scripts" / "render-40m-act.mjs").is_file() or "40m" in joined.lower() or "/7" in joined:
+        base_dir = root
+        if worktree:
+            cand = Path(worktree)
+            if not cand.is_dir():
+                cand = root / "local" / "worktrees" / worktree.replace("/", "__")
+            if cand.is_dir():
+                base_dir = cand
+        if (base_dir / "lectures" / lec / "scripts" / "render-40m-act.mjs").is_file() or "40m" in joined.lower() or "/7" in joined:
             return {"lecture": lec, "kind": "act", "act": act_no}
     m_lec = LEC_RE.search(joined)
     if not m_lec:
@@ -94,11 +111,20 @@ def infer_render_target(*hints: str, root: Path = ROOT) -> dict | None:
     if "pilot" in joined.lower() or "试点" in joined:
         return {"lecture": lec, "kind": "script", "script": "render:pilot"}
     lec_dir = root / "lectures" / lec
+    if worktree:
+        cand = Path(worktree)
+        if not cand.is_dir():
+            cand = root / "local" / "worktrees" / worktree.replace("/", "__")
+        if (cand / "lectures" / lec).is_dir():
+            lec_dir = cand / "lectures" / lec
     pkg_file = lec_dir / "package.json"
     if pkg_file.is_file():
         scripts = json.loads(pkg_file.read_text(encoding="utf-8")).get("scripts", {})
-        if "render:full" in scripts and ("full" in joined.lower() or "全片" in joined or "总装" in joined):
-            return {"lecture": lec, "kind": "script", "script": "render:full"}
+        if ("full" in joined.lower() or "全片" in joined or "总装" in joined):
+            if "render:40m:full" in scripts:
+                return {"lecture": lec, "kind": "script", "script": "render:40m:full"}
+            if "render:full" in scripts:
+                return {"lecture": lec, "kind": "script", "script": "render:full"}
     return {"lecture": lec, "kind": "shots"}
 
 
@@ -129,11 +155,22 @@ def render_target(
         npm_script = target["script"]
         cmd = ["npm", "run", npm_script]
         if out_mp4 is not None:
-            cmd += ["--", str(Path(out_mp4).resolve())]
+            resolved_out = str(Path(out_mp4).resolve())
+            # Legacy scripts (render:pilot, render:act1, render:act2-3, render:act4, render:full) take [voice-dir] [output.mp4]
+            if npm_script == "render:pilot":
+                voice_dir = str((root / "local" / "voice" / f"{lec}-pilot").resolve())
+                cmd += ["--", voice_dir, resolved_out]
+            elif npm_script in ("render:act1", "render:act2-3", "render:act4", "render:full"):
+                voice_dir = str((root / "local" / "voice" / lec).resolve())
+                cmd += ["--", voice_dir, resolved_out]
+            else:
+                cmd += ["--", resolved_out]
     elif kind == "shots":
         cmd = ["node", "scripts/render-shots.mjs", f"--workers={workers}"]
         if replace:
             cmd.append("--replace")
+        if out_mp4 is not None:
+            cmd.append(f"--out-dir={Path(out_mp4).resolve()}")
     else:
         raise ValueError(f"未知渲染模式：{kind}")
 

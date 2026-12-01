@@ -80,7 +80,9 @@ def probe_duration(path):
 def mix_music_into_video(video_mp4, music_file, out_mp4, music_db=-20.0, fade_in=1.2, fade_out=2.2, ffmpeg="ffmpeg"):
     dur = probe_duration(video_mp4)
     fade_out_start = max(0.0, dur - fade_out)
+    out_mp4 = Path(out_mp4)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    tmp_out = out_mp4.with_name(f".{out_mp4.stem}.mix-tmp{out_mp4.suffix or '.mp4'}")
     # Loop music cleanly if clip is shorter than video, apply gentle ducked gain + fade in/out, mix with original narration.
     fc = (
         f"[1:a]aloop=loop=-1:size=2e+09,atrim=0:{dur:.3f},asetpts=N/SR/TB,"
@@ -88,27 +90,32 @@ def mix_music_into_video(video_mp4, music_file, out_mp4, music_db=-20.0, fade_in
         f"afade=t=out:st={fade_out_start:.3f}:d={fade_out:.2f}[bgm];"
         f"[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]"
     )
-    subprocess.run(
-        [
-            ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-            "-i", str(video_mp4),
-            "-i", str(music_file),
-            "-filter_complex", fc,
-            "-map", "0:v:0",
-            "-map", "[aout]",
-            "-c:v", "copy",
-            "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-            "-movflags", "+faststart",
-            str(out_mp4),
-        ],
-        check=True,
-    )
+    try:
+        subprocess.run(
+            [
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                "-i", str(video_mp4),
+                "-i", str(music_file),
+                "-filter_complex", fc,
+                "-map", "0:v:0",
+                "-map", "[aout]",
+                "-c:v", "copy",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                "-movflags", "+faststart",
+                str(tmp_out),
+            ],
+            check=True,
+        )
+        tmp_out.replace(out_mp4)
+    finally:
+        if tmp_out.exists():
+            tmp_out.unlink()
     return dur
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", required=True, type=Path, help="本地输出目录（如 local/score/l01）")
+    p.add_argument("--out", required=True, type=Path, help="本地输出目录（如 local/music/l01）")
     p.add_argument("--model", default=DEFAULT_MODEL, help=f"Lyria 模型（默认 {DEFAULT_MODEL}，长轨可选 lyria-3-pro-preview / lyria-3.5）")
     p.add_argument("--prompt", default=DEFAULT_PROMPT, help="纯器乐配乐提示词")
     p.add_argument("--name", default="bgm", help="输出文件名前缀")
