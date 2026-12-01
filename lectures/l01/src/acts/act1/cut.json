@@ -1,0 +1,983 @@
+{
+  "title": "课程全景与分词：把字拼成词元",
+  "lecture": 1,
+  "act": 1,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "audioTag": "l01-40m-act1",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "abstraction_ladder",
+      "kind": "body",
+      "title": "abstraction_ladder",
+      "apparatus": "act1-abstraction_ladder",
+      "frames": 2150,
+      "black_head": 0,
+      "black_tail": 12,
+      "stableFrames": [
+        1075,
+        2108
+      ],
+      "cues": {
+        "open": 0,
+        "mid": 1075
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          287,
+          "欢迎来到斯坦福 CS336《从零构建语言模型》。"
+        ],
+        [
+          287,
+          379,
+          "回想短短十年间，"
+        ],
+        [
+          379,
+          574,
+          "整个领域沿着抽象阶梯爬升得有多快："
+        ],
+        [
+          574,
+          677,
+          "2016 年前后，"
+        ],
+        [
+          677,
+          987,
+          "几乎每位研究者都会亲手写训练循环、从底层训练神经网络；"
+        ],
+        [
+          987,
+          1102,
+          "到了 2018 年，"
+        ],
+        [
+          1102,
+          1377,
+          "主流做法变成下载 BERT 预训练权重再做微调；"
+        ],
+        [
+          1377,
+          1526,
+          "而在 2026 年的今天，"
+        ],
+        [
+          1526,
+          1721,
+          "大多数工作只需向闭源接口发提示词，"
+        ],
+        [
+          1721,
+          1950,
+          "编程智能体甚至能零样本生成语言模型代码，"
+        ],
+        [
+          1950,
+          2134,
+          "研究者却因此与底层机理渐行渐远。"
+        ]
+      ]
+    },
+    {
+      "id": "leaky_abstractions",
+      "kind": "body",
+      "title": "leaky_abstractions",
+      "apparatus": "act1-leaky_abstractions",
+      "frames": 2100,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1050,
+        2058
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1050
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          262,
+          "顺着抽象层级往上走通常能大幅提升效率，"
+        ],
+        [
+          262,
+          469,
+          "单靠提示词也确实能做出惊艳成果。"
+        ],
+        [
+          469,
+          650,
+          "然而不同于操作系统或编译器，"
+        ],
+        [
+          650,
+          831,
+          "语言模型的抽象处处都在漏水。"
+        ],
+        [
+          831,
+          1051,
+          "深入调过提示词的人都撞见过那堵墙："
+        ],
+        [
+          1051,
+          1219,
+          "模型在简单指令上莫名失效，"
+        ],
+        [
+          1219,
+          1374,
+          "隔着文本框你却毫无办法。"
+        ],
+        [
+          1374,
+          1452,
+          "更致命的是，"
+        ],
+        [
+          1452,
+          1710,
+          "把模型当黑盒会把探索空间锁死在表面措辞。"
+        ],
+        [
+          1710,
+          1930,
+          "真正的底层研究必须拆开整套技术栈，"
+        ],
+        [
+          1930,
+          2084,
+          "靠从零构建赢得透彻理解。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "abstraction_ladder"
+      }
+    },
+    {
+      "id": "industrialization_blackbox",
+      "kind": "body",
+      "title": "industrialization_blackbox",
+      "apparatus": "act1-industrialization_blackbox",
+      "frames": 2260,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1130,
+        2218
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1130
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1130,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          229,
+          "但我们立刻就会撞上语言模型工业化的高墙。"
+        ],
+        [
+          229,
+          442,
+          "前沿训练已从学术代码演变为巨型资本工程："
+        ],
+        [
+          442,
+          868,
+          "2023 年 GPT-4 据报道拥有约 1.8T 参数、训练耗资约 1 亿美元；"
+        ],
+        [
+          868,
+          964,
+          "到 2026 年，"
+        ],
+        [
+          964,
+          1113,
+          "前沿预算逼近 10 亿美元，"
+        ],
+        [
+          1113,
+          1454,
+          "运行在 xAI 200,000 张 H100 这样的超级集群上。"
+        ],
+        [
+          1454,
+          1507,
+          "与此同时，"
+        ],
+        [
+          1507,
+          1603,
+          "技术黑箱彻底合拢："
+        ],
+        [
+          1603,
+          1955,
+          "OpenAI 在 GPT-4 技术报告中以竞争格局与安全影响为由，"
+        ],
+        [
+          1955,
+          2244,
+          "明确拒绝公开架构、模型规模、硬件、训练算力与训练数据。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "leaky_abstractions"
+      }
+    },
+    {
+      "id": "scale_flops_shift",
+      "kind": "body",
+      "title": "scale_flops_shift",
+      "apparatus": "act1-scale_flops_shift",
+      "frames": 1954,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        977,
+        1912
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 977
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 977,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          84,
+          "在高校集群上，"
+        ],
+        [
+          84,
+          269,
+          "我们仍能构建 1B 参数以内的小模型，"
+        ],
+        [
+          269,
+          513,
+          "可小模型并非前沿大模型的微缩版——正如物理学所言，"
+        ],
+        [
+          513,
+          581,
+          "“多即不同”。"
+        ],
+        [
+          581,
+          991,
+          "看看 Stephen Roller 对 Transformer 训练算力去向的拆解："
+        ],
+        [
+          991,
+          1040,
+          "小规模下，"
+        ],
+        [
+          1040,
+          1274,
+          "前馈 MLP 层仅占约 44% 的 FLOPs，"
+        ],
+        [
+          1274,
+          1352,
+          "注意力占去大头；"
+        ],
+        [
+          1352,
+          1489,
+          "一旦放大到 175B 参数，"
+        ],
+        [
+          1489,
+          1723,
+          "稠密 MLP 矩阵便会吞噬约 80% 的总算力，"
+        ],
+        [
+          1723,
+          1938,
+          "小规模下的注意力加速到大模型上可能瞬间失效。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "industrialization_blackbox"
+      }
+    },
+    {
+      "id": "emergent_abilities",
+      "kind": "body",
+      "title": "emergent_abilities",
+      "apparatus": "act1-emergent_abilities",
+      "frames": 2056,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1028,
+        2014
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1028
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1028,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          163,
+          "规模不仅会转移硬件瓶颈，"
+        ],
+        [
+          163,
+          310,
+          "还会从质上改写模型行为。"
+        ],
+        [
+          310,
+          617,
+          "Jason Wei 等人在 2022 年的研究中，"
+        ],
+        [
+          617,
+          948,
+          "追踪了多位数算术、词序还原等数十项零样本与少样本任务。"
+        ],
+        [
+          948,
+          1157,
+          "在跨越好几个数量级的小模型区间内，"
+        ],
+        [
+          1157,
+          1329,
+          "准确率始终贴着随机基线躺平，"
+        ],
+        [
+          1329,
+          1476,
+          "仿佛一切尝试都毫无起色；"
+        ],
+        [
+          1476,
+          1660,
+          "唯有当参数与算力越过临界阈值，"
+        ],
+        [
+          1660,
+          1758,
+          "性能才骤然跃升，"
+        ],
+        [
+          1758,
+          2040,
+          "展现出纯靠小规模课堂实验根本看不见的涌现能力。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "scale_flops_shift"
+      }
+    },
+    {
+      "id": "what_transfers_q",
+      "kind": "body",
+      "title": "what_transfers_q",
+      "apparatus": "act1-what_transfers_q",
+      "frames": 1765,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        882,
+        1723
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 882
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 882,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          140,
+          "不妨在这里停下来想一想，"
+        ],
+        [
+          140,
+          346,
+          "这两个事实给大学课程抛出了一个尖锐问题："
+        ],
+        [
+          346,
+          800,
+          "假如课堂算力预算把训练限制在 1B 参数以内——在那里 MLP 与注意力的算力占比失真，"
+        ],
+        [
+          800,
+          1140,
+          "少样本涌现行为也尚未苏醒——我们为什么还要费力从零构建小语言模型？"
+        ],
+        [
+          1140,
+          1274,
+          "跨越四个数量级的算力鸿沟，"
+        ],
+        [
+          1274,
+          1614,
+          "小型高校集群上学到的哪些知识能真正迁移到 100B+ 的前沿训练，"
+        ],
+        [
+          1614,
+          1749,
+          "又有哪些会在放大时失效呢？"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "emergent_abilities"
+      }
+    },
+    {
+      "id": "mechanics_mindset_intuitions",
+      "kind": "body",
+      "title": "mechanics_mindset_intuitions",
+      "apparatus": "act1-mechanics_mindset_intuitions",
+      "frames": 2091,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1045,
+        2049
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1045
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1045,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          307,
+          "Percy Liang 将深度学习知识拆成三个层次，"
+        ],
+        [
+          307,
+          430,
+          "漂亮地解开了这个心结。"
+        ],
+        [
+          430,
+          531,
+          "第一层是底层机制："
+        ],
+        [
+          531,
+          900,
+          "Transformer 张量数学、GPU 核函数与分布式模型并行；"
+        ],
+        [
+          900,
+          1001,
+          "第二层是工程思维："
+        ],
+        [
+          1001,
+          1191,
+          "剖析每一处瓶颈、压榨硬件极限吞吐，"
+        ],
+        [
+          1191,
+          1303,
+          "并严肃对待缩放定律。"
+        ],
+        [
+          1303,
+          1549,
+          "机制与思维能 100% 迁移到任何前沿集群！"
+        ],
+        [
+          1549,
+          1963,
+          "唯有第三层——哪种架构微调或数据配比更提分的经验直觉——才容易跨尺度失效，"
+        ],
+        [
+          1963,
+          2075,
+          "需要全尺寸实验验证。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "what_transfers_q"
+      }
+    },
+    {
+      "id": "divine_benevolence_swiglu",
+      "kind": "body",
+      "title": "divine_benevolence_swiglu",
+      "apparatus": "act1-divine_benevolence_swiglu",
+      "frames": 1860,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        930,
+        1818
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 930
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 930,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          53,
+          "事实上，"
+        ],
+        [
+          53,
+          255,
+          "许多著名的建模直觉根本无法从第一性原理推导，"
+        ],
+        [
+          255,
+          338,
+          "纯粹源于实验试错。"
+        ],
+        [
+          338,
+          402,
+          "在系统机制上，"
+        ],
+        [
+          402,
+          678,
+          "你能在纸面上严格证明融合 GPU 核函数为何能省下显存流量；"
+        ],
+        [
+          678,
+          1413,
+          "不妨对比 Noam Shazeer 在 2020 年提出 SwiGLU 门控激活的经典论文——如今它已是现代 Transformer 的标配——测遍各种变体后，"
+        ],
+        [
+          1413,
+          1496,
+          "他在结尾坦诚写道："
+        ],
+        [
+          1496,
+          1606,
+          "“我们提供不了任何解释；"
+        ],
+        [
+          1606,
+          1670,
+          "正如万物一样，"
+        ],
+        [
+          1670,
+          1808,
+          "我们将其成功归因于神明的仁慈。"
+        ],
+        [
+          1808,
+          1844,
+          "”"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "mechanics_mindset_intuitions"
+      }
+    },
+    {
+      "id": "bitter_lesson_true_meaning",
+      "kind": "body",
+      "title": "bitter_lesson_true_meaning",
+      "apparatus": "act1-bitter_lesson_true_meaning",
+      "frames": 1807,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        903,
+        1765
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 903
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 903,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          300,
+          "这就引出了 Rich Sutton 的名篇《苦涩的教训》，"
+        ],
+        [
+          300,
+          457,
+          "以及 AI 界最常见的一个误读。"
+        ],
+        [
+          457,
+          614,
+          "悲观者常把它曲解成“唯规模论”："
+        ],
+        [
+          614,
+          702,
+          "算法已经不重要了，"
+        ],
+        [
+          702,
+          771,
+          "不必再做创新，"
+        ],
+        [
+          771,
+          928,
+          "只管买更多 GPU 堆算力就行。"
+        ],
+        [
+          928,
+          1124,
+          "Percy 强调这种读法完全颠倒了历史："
+        ],
+        [
+          1124,
+          1418,
+          "Sutton 真正揭示的是“能随算力扩展的算法才真正重要”。"
+        ],
+        [
+          1418,
+          1536,
+          "脆弱的手工技巧很快触顶，"
+        ],
+        [
+          1536,
+          1791,
+          "唯有能将算力顺滑转化为能力的通用算法才会指数级胜出。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "divine_benevolence_swiglu"
+      }
+    },
+    {
+      "id": "algorithmic_efficiency_44x",
+      "kind": "body",
+      "title": "algorithmic_efficiency_44x",
+      "apparatus": "act1-algorithmic_efficiency_44x",
+      "frames": 1972,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        986,
+        1930
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 986
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 986,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          178,
+          "我们可以把这条原则写成一道极简公式："
+        ],
+        [
+          178,
+          304,
+          "准确率 = 效率 × 资源。"
+        ],
+        [
+          304,
+          385,
+          "在周末校园实验里，"
+        ],
+        [
+          385,
+          529,
+          "损失一半效率无非是多等一倍时间；"
+        ],
+        [
+          529,
+          682,
+          "但在耗资 1 亿美元的前沿训练中，"
+        ],
+        [
+          682,
+          953,
+          "哪怕 5% 的效率提升都能直接省下 500 万美元真金白银。"
+        ],
+        [
+          953,
+          1314,
+          "2020 年 OpenAI 的 Hernandez 与 Brown 更实测证明，"
+        ],
+        [
+          1314,
+          1657,
+          "2012 至 2019 年间 ImageNet 上的算法效率提升了 44×，"
+        ],
+        [
+          1657,
+          1738,
+          "增速超越摩尔定律，"
+        ],
+        [
+          1738,
+          1956,
+          "这也定义了 CS336 追求极致效率的核心使命。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "bitter_lesson_true_meaning"
+      }
+    },
+    {
+      "id": "history_shannon_to_chinchilla",
+      "kind": "body",
+      "title": "history_shannon_to_chinchilla",
+      "apparatus": "act1-history_shannon_to_chinchilla",
+      "frames": 1998,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        999,
+        1956
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 999
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 999,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          52,
+          "拉远视角，"
+        ],
+        [
+          52,
+          196,
+          "便能看清七十五年的思想如何拼出这台引擎："
+        ],
+        [
+          196,
+          333,
+          "1950 年香农用语言模型测算英语熵，"
+        ],
+        [
+          333,
+          542,
+          "随后 N-gram 统计表支撑了数十年语音识别与机器翻译；"
+        ],
+        [
+          542,
+          967,
+          "接着神经要素逐一就位——Bengio 2003 年前馈神经语言模型、2014 年 Seq2Seq、Adam 与注意力，"
+        ],
+        [
+          967,
+          1125,
+          "直至 2017 年 Transformer。"
+        ],
+        [
+          1125,
+          1291,
+          "ELMo、BERT 与 T5 开启预训练时代，"
+        ],
+        [
+          1291,
+          1521,
+          "OpenAI 从 GPT-2 放大到 175B 的 GPT-3；"
+        ],
+        [
+          1521,
+          1694,
+          "而在谷歌 540B 的 PaLM 暴露欠训练后，"
+        ],
+        [
+          1694,
+          1982,
+          "DeepMind 用 70B 的 Chinchilla 确立了算力最优缩放定律。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "algorithmic_efficiency_44x"
+      }
+    },
+    {
+      "id": "open_weights_vs_open_source",
+      "kind": "body",
+      "title": "open_weights_vs_open_source",
+      "apparatus": "act1-open_weights_vs_open_source",
+      "frames": 1905,
+      "black_head": 12,
+      "black_tail": 0,
+      "stableFrames": [
+        952,
+        1875
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 952
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 952,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          113,
+          "GPT-3 敲响警钟后，"
+        ],
+        [
+          113,
+          510,
+          "Meta 的 OPT 与 BigScience 的 BLOOM 等早期开源复现曾饱受硬件故障困扰。"
+        ],
+        [
+          510,
+          559,
+          "但近三年来，"
+        ],
+        [
+          559,
+          851,
+          "从 Llama 3、Mistral 到 DeepSeek 与 Qwen，"
+        ],
+        [
+          851,
+          997,
+          "开放权重模型强势崛起并逼近闭源水准，"
+        ],
+        [
+          997,
+          1086,
+          "只是数据配比仍未公开。"
+        ],
+        [
+          1086,
+          1126,
+          "更进一步，"
+        ],
+        [
+          1126,
+          1490,
+          "AI2 的 OLMo 与斯坦福 Marin 等全栈开源项目将权重、代码与训练数据一并开放。"
+        ],
+        [
+          1490,
+          1571,
+          "即便步入智能体时代，"
+        ],
+        [
+          1571,
+          1822,
+          "GPU、梯度下降与 Transformer 这套基石依然稳固，"
+        ],
+        [
+          1822,
+          1895,
+          "静待我们亲手构建。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "history_shannon_to_chinchilla"
+      }
+    }
+  ]
+}

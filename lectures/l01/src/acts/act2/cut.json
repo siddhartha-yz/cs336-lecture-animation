@@ -1,0 +1,948 @@
+{
+  "title": "课程全景与分词：把字拼成词元",
+  "lecture": 1,
+  "act": 2,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "audioTag": "l01-40m-act2",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "no_scaffolding_philosophy",
+      "kind": "body",
+      "title": "no_scaffolding_philosophy",
+      "apparatus": "act2-no_scaffolding_philosophy",
+      "frames": 1975,
+      "black_head": 0,
+      "black_tail": 12,
+      "stableFrames": [
+        987,
+        1933
+      ],
+      "cues": {
+        "open": 0,
+        "mid": 987
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 987,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          132,
+          "在写下第一行代码前，"
+        ],
+        [
+          132,
+          312,
+          "先看 CS336 的教学哲学："
+        ],
+        [
+          312,
+          396,
+          "零填空脚手架。"
+        ],
+        [
+          396,
+          504,
+          "曾有著名评价调侃，"
+        ],
+        [
+          504,
+          889,
+          "单是第一次作业的工作量就抵得上 CS224N 全部五次作业之和。"
+        ],
+        [
+          889,
+          1093,
+          "课程只给严格单元测试与适配器接口，"
+        ],
+        [
+          1093,
+          1333,
+          "让你先在本地逐块验证、避开稀疏奖励陷阱，"
+        ],
+        [
+          1333,
+          1621,
+          "随后登上九十分钟 H100 榜单竞速压低困惑度，"
+        ],
+        [
+          1621,
+          1959,
+          "并用 agents.md 让 AI 只做苏格拉底式导师。"
+        ]
+      ]
+    },
+    {
+      "id": "five_pillars_map",
+      "kind": "body",
+      "title": "five_pillars_map",
+      "apparatus": "act2-five_pillars_map",
+      "frames": 1960,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        980,
+        1918
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 980
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 980,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          197,
+          "这一理念贯穿全课五大交织支柱，"
+        ],
+        [
+          197,
+          342,
+          "对应五次从零构建的作业："
+        ],
+        [
+          342,
+          547,
+          "基础、系统、缩放定律、数据与对齐。"
+        ],
+        [
+          547,
+          1017,
+          "假设给你一份原始 Common Crawl 快照和三十二张 H100 跑两周，"
+        ],
+        [
+          1017,
+          1125,
+          "怎样训出最强模型？"
+        ],
+        [
+          1125,
+          1330,
+          "前两周的「基础」就能跑通完整链路，"
+        ],
+        [
+          1330,
+          1776,
+          "但迈向前沿还得靠「系统」压榨芯片、「缩放定律」预判预算、「数据」提纯语料，"
+        ],
+        [
+          1776,
+          1944,
+          "再由「对齐」打磨出推理助手。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "no_scaffolding_philosophy"
+      }
+    },
+    {
+      "id": "basics_modern_transformer",
+      "kind": "body",
+      "title": "basics_modern_transformer",
+      "apparatus": "act2-basics_modern_transformer",
+      "frames": 2134,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1067,
+        2092
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1067
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1067,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          101,
+          "步入第一支柱："
+        ],
+        [
+          101,
+          150,
+          "基础。"
+        ],
+        [
+          150,
+          454,
+          "BPE 分词器把 UTF-8 字节压成整数词元后，"
+        ],
+        [
+          454,
+          673,
+          "序列便进入 Transformer。"
+        ],
+        [
+          673,
+          989,
+          "今天几乎没有生产级大模型原样沿用二零一七年初代架构："
+        ],
+        [
+          989,
+          1256,
+          "归一化移至残差主干前并换成 RMSNorm，"
+        ],
+        [
+          1256,
+          1475,
+          "省去减均值以减少访存、稳住深层梯度，"
+        ],
+        [
+          1475,
+          1779,
+          "前馈层升级为双分支门控 SwiGLU 增强表达力，"
+        ],
+        [
+          1779,
+          1986,
+          "位置编码则换成二维旋转 RoPE，"
+        ],
+        [
+          1986,
+          2118,
+          "天然刻画词元相对距离。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "five_pillars_map"
+      }
+    },
+    {
+      "id": "basics_attention_and_moe",
+      "kind": "body",
+      "title": "basics_attention_and_moe",
+      "apparatus": "act2-basics_attention_and_moe",
+      "frames": 2151,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1075,
+        2109
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1075
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          129,
+          "即便基础块更精良，"
+        ],
+        [
+          129,
+          305,
+          "规模一放大仍会撞上两处瓶颈。"
+        ],
+        [
+          305,
+          531,
+          "全注意力随序列长度呈 N 平方膨胀，"
+        ],
+        [
+          531,
+          1045,
+          "现代架构一面用滑动窗口、共享键值的 GQA 与压入低维潜向量的 MLA 削减显存，"
+        ],
+        [
+          1045,
+          1421,
+          "一面混入 Mamba 与门控 DeltaNet 等线性模块。"
+        ],
+        [
+          1421,
+          1559,
+          "而在算力大头前馈层中，"
+        ],
+        [
+          1559,
+          1847,
+          "混合专家 MoE 用多路专精子网络取代稠密层，"
+        ],
+        [
+          1847,
+          1997,
+          "每个词元仅激活少数专家，"
+        ],
+        [
+          1997,
+          2135,
+          "扩容参数却不倍增算力。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "basics_modern_transformer"
+      }
+    },
+    {
+      "id": "basics_optimizers_goldilocks",
+      "kind": "body",
+      "title": "basics_optimizers_goldilocks",
+      "apparatus": "act2-basics_optimizers_goldilocks",
+      "frames": 2410,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1205,
+        2368
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1205
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1205,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          223,
+          "搭好网络只是「基础」的一半，"
+        ],
+        [
+          223,
+          326,
+          "训练一旦发散，"
+        ],
+        [
+          326,
+          474,
+          "再强的表达力也归零。"
+        ],
+        [
+          474,
+          636,
+          "除了标准下一词元预测，"
+        ],
+        [
+          636,
+          843,
+          "多词元预测常能学出更强表征；"
+        ],
+        [
+          843,
+          1109,
+          "优化器也从逐坐标缩放的 AdamW，"
+        ],
+        [
+          1109,
+          1537,
+          "演进到 Kimi K2 采用的矩阵正交化优化器 Muon。"
+        ],
+        [
+          1537,
+          1862,
+          "配合初始化以及余弦或预热稳态衰减学习率调度，"
+        ],
+        [
+          1862,
+          2394,
+          "所有抉择都在把参数与梯度范数锁进兼顾表达力、稳定性与硬件速度的黄金区间。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "basics_attention_and_moe"
+      }
+    },
+    {
+      "id": "systems_why_hardware_matters",
+      "kind": "body",
+      "title": "systems_why_hardware_matters",
+      "apparatus": "act2-systems_why_hardware_matters",
+      "frames": 1888,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        944,
+        1846
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 944
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 944,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          125,
+          "模型能稳稳训起来后，"
+        ],
+        [
+          125,
+          342,
+          "第二支柱「系统」要追问如何榨干硅片性能。"
+        ],
+        [
+          342,
+          440,
+          "第一步是精准算账："
+        ],
+        [
+          440,
+          668,
+          "用 D 个词元训练 N 个参数的稠密模型，"
+        ],
+        [
+          668,
+          853,
+          "约需六倍 N 乘 D 次浮点运算，"
+        ],
+        [
+          853,
+          962,
+          "前向占二倍 N D，"
+        ],
+        [
+          962,
+          1157,
+          "反向求激活与权重梯度占四倍 N D。"
+        ],
+        [
+          1157,
+          1493,
+          "七十亿参数训一万亿词元就是四点二乘十的二十二次方 FLOPs。"
+        ],
+        [
+          1493,
+          1656,
+          "可既然芯片每秒能算上千万亿次，"
+        ],
+        [
+          1656,
+          1872,
+          "为什么纯算术几乎从不会成为真正的瓶颈呢？"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "basics_optimizers_goldilocks"
+      }
+    },
+    {
+      "id": "systems_b200_memory_wall",
+      "kind": "body",
+      "title": "systems_b200_memory_wall",
+      "apparatus": "act2-systems_b200_memory_wall",
+      "frames": 1746,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        873,
+        1704
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 873
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 873,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          112,
+          "拆开现代 GPU，"
+        ],
+        [
+          112,
+          187,
+          "真凶一目了然："
+        ],
+        [
+          187,
+          336,
+          "显存与计算核心物理相隔甚远。"
+        ],
+        [
+          336,
+          538,
+          "把片外高带宽显存 HBM 看作大仓库，"
+        ],
+        [
+          538,
+          794,
+          "紧贴张量核心的片上缓存 SRAM 就是加工车间。"
+        ],
+        [
+          794,
+          1113,
+          "英伟达 B200 的 BF16 算力达每秒二点二五千万亿次，"
+        ],
+        [
+          1113,
+          1283,
+          "HBM 带宽却只有每秒八太字节。"
+        ],
+        [
+          1283,
+          1379,
+          "用屋顶线模型一除，"
+        ],
+        [
+          1379,
+          1581,
+          "每搬一字节至少得配满约二百八十次运算，"
+        ],
+        [
+          1581,
+          1730,
+          "否则核心只能在内存墙后干等。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "systems_why_hardware_matters"
+      }
+    },
+    {
+      "id": "systems_triton_fusion_tiling",
+      "kind": "body",
+      "title": "systems_triton_fusion_tiling",
+      "apparatus": "act2-systems_triton_fusion_tiling",
+      "frames": 1906,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        953,
+        1864
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 953
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 953,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          112,
+          "怎样凿穿这堵内存墙？"
+        ],
+        [
+          112,
+          381,
+          "朴素 PyTorch 中每个基础算子都会单独启动核函数，"
+        ],
+        [
+          381,
+          525,
+          "从 HBM 读入、写回中间值，"
+        ],
+        [
+          525,
+          583,
+          "再重复读取。"
+        ],
+        [
+          583,
+          833,
+          "用 Triton 编写自定义核函数即可实现算子融合："
+        ],
+        [
+          833,
+          977,
+          "数据块一次读入片上 SRAM，"
+        ],
+        [
+          977,
+          1208,
+          "连做乘法、归约与 RMSNorm 后只写回一次。"
+        ],
+        [
+          1208,
+          1564,
+          "把同一思想推向分块 Tiling 就诞生了 FlashAttention，"
+        ],
+        [
+          1564,
+          1679,
+          "让小分块流过 SRAM，"
+        ],
+        [
+          1679,
+          1890,
+          "绝不在 HBM 中生成庞大的 N 平方矩阵。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "systems_b200_memory_wall"
+      }
+    },
+    {
+      "id": "systems_five_parallelisms",
+      "kind": "body",
+      "title": "systems_five_parallelisms",
+      "apparatus": "act2-systems_five_parallelisms",
+      "frames": 2086,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1043,
+        2044
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1043
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1043,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          313,
+          "当单卡装不下模型、扩展到一万张 GPU 时，"
+        ],
+        [
+          313,
+          462,
+          "减少数据搬运愈发关键。"
+        ],
+        [
+          462,
+          624,
+          "训练状态含四类显存大户："
+        ],
+        [
+          624,
+          759,
+          "参数、梯度、激活值，"
+        ],
+        [
+          759,
+          962,
+          "以及远超权重体积的优化器状态。"
+        ],
+        [
+          962,
+          1097,
+          "为此我们沿五维切分："
+        ],
+        [
+          1097,
+          1300,
+          "数据并行切分批次与优化器状态，"
+        ],
+        [
+          1300,
+          1449,
+          "张量并行切开层内矩阵，"
+        ],
+        [
+          1449,
+          1638,
+          "流水线并行将连续层分段接力，"
+        ],
+        [
+          1638,
+          1787,
+          "序列并行拆解长上下文，"
+        ],
+        [
+          1787,
+          2070,
+          "专家并行则把 MoE 专家分散到整座集群。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "systems_triton_fusion_tiling"
+      }
+    },
+    {
+      "id": "systems_collectives_nvlink",
+      "kind": "body",
+      "title": "systems_collectives_nvlink",
+      "apparatus": "act2-systems_collectives_nvlink",
+      "frames": 2134,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1067,
+        2092
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1067
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1067,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          102,
+          "五维并行怎么摆，"
+        ],
+        [
+          102,
+          220,
+          "完全顺应集群物理拓扑。"
+        ],
+        [
+          220,
+          392,
+          "单台 DGX B200 节点内，"
+        ],
+        [
+          392,
+          628,
+          "八张 GPU 经超高速 NVLink 互联，"
+        ],
+        [
+          628,
+          789,
+          "最适合高频通信的层内张量并行；"
+        ],
+        [
+          789,
+          918,
+          "跨节点连成数千卡集群时，"
+        ],
+        [
+          918,
+          1165,
+          "只能走较慢的 InfiniBand 或以太网，"
+        ],
+        [
+          1165,
+          1304,
+          "适合布置流水线与数据并行。"
+        ],
+        [
+          1304,
+          1454,
+          "底层由三大集合通信原语调度："
+        ],
+        [
+          1454,
+          1647,
+          "All-Gather 算前拼齐权重，"
+        ],
+        [
+          1647,
+          1904,
+          "Reduce-Scatter 算后求和重切梯度，"
+        ],
+        [
+          1904,
+          2118,
+          "All-Reduce 合二为一同步副本。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "systems_five_parallelisms"
+      }
+    },
+    {
+      "id": "systems_inference_prefill_decode",
+      "kind": "body",
+      "title": "systems_inference_prefill_decode",
+      "apparatus": "act2-systems_inference_prefill_decode",
+      "frames": 2003,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1001,
+        1961
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1001
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1001,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          156,
+          "训练只需算一次权重，"
+        ],
+        [
+          156,
+          673,
+          "而日常对话、强化学习采样、测试时推理、合成数据与评测让推理总算力反超训练。"
+        ],
+        [
+          673,
+          799,
+          "机理上推理分两段："
+        ],
+        [
+          799,
+          1009,
+          "预填充阶段一次拿到全部提示词，"
+        ],
+        [
+          1009,
+          1163,
+          "并行前向算出键值状态，"
+        ],
+        [
+          1163,
+          1303,
+          "像训练一样算力受限；"
+        ],
+        [
+          1303,
+          1513,
+          "进入自回归解码后只能逐词生成，"
+        ],
+        [
+          1513,
+          1793,
+          "每吐一词都要从 HBM 重搬数十亿权重，"
+        ],
+        [
+          1793,
+          1987,
+          "瞬间陷入严重的访存受限瓶颈。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "systems_collectives_nvlink"
+      }
+    },
+    {
+      "id": "systems_kv_cache_speculative",
+      "kind": "body",
+      "title": "systems_kv_cache_speculative",
+      "apparatus": "act2-systems_kv_cache_speculative",
+      "frames": 2031,
+      "black_head": 12,
+      "black_tail": 0,
+      "stableFrames": [
+        1015,
+        2001
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1015
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1015,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          260,
+          "突破解码访存瓶颈需要一整套系统优化。"
+        ],
+        [
+          260,
+          531,
+          "KV 缓存把历史键值留在显存中免去重算，"
+        ],
+        [
+          531,
+          897,
+          "连续批处理将交错到达的在线请求动态拼批以平摊权重读取，"
+        ],
+        [
+          897,
+          1168,
+          "量化、剪枝与蒸馏进一步压缩每参数字节数。"
+        ],
+        [
+          1168,
+          1303,
+          "最巧妙的是投机解码："
+        ],
+        [
+          1303,
+          1587,
+          "先用轻量草稿模型向前连猜 K 个候选词元，"
+        ],
+        [
+          1587,
+          1871,
+          "再由完整目标模型单次并行前向传播同时核验，"
+        ],
+        [
+          1871,
+          2021,
+          "无损保持精确输出分布。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "systems_inference_prefill_decode"
+      }
+    }
+  ]
+}

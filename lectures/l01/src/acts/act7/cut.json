@@ -1,0 +1,1024 @@
+{
+  "title": "课程全景与分词：把字拼成词元",
+  "lecture": 1,
+  "act": 7,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "audioTag": "l01-40m-act7",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "revisit_loop",
+      "kind": "body",
+      "title": "revisit_loop",
+      "apparatus": "act7-revisit_loop",
+      "frames": 1888,
+      "black_head": 0,
+      "black_tail": 12,
+      "stableFrames": [
+        944,
+        1846
+      ],
+      "cues": {
+        "open": 0,
+        "mid": 944
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 944,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          413,
+          "既然我们已经从原始 UTF-8 字节一路亲手搭出了合并表、正则隔墙与嵌入矩阵，"
+        ],
+        [
+          413,
+          629,
+          "现在不妨回到旅途起点的那块「怪象破案板」。"
+        ],
+        [
+          629,
+          793,
+          "一旦戴上分词器的 X 光透视镜，"
+        ],
+        [
+          793,
+          1019,
+          "所有看似莫名其妙的翻车现场都会瞬间水落石出。"
+        ],
+        [
+          1019,
+          1225,
+          "人类阅读时看到的是一颗颗干净独立的字符，"
+        ],
+        [
+          1225,
+          1513,
+          "可 Transformer 从头到尾根本看不见单个字母："
+        ],
+        [
+          1513,
+          1688,
+          "它眼里只有长短不一的整数词元编号，"
+        ],
+        [
+          1688,
+          1872,
+          "那才是模型世界里不可再分的真正原子。"
+        ]
+      ]
+    },
+    {
+      "id": "spelling_and_giant_tokens",
+      "kind": "body",
+      "title": "spelling_and_giant_tokens",
+      "apparatus": "act7-spelling_and_giant_tokens",
+      "frames": 2069,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1034,
+        2027
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1034
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1034,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          75,
+          "先看第一案："
+        ],
+        [
+          75,
+          163,
+          "拼写与字符串反转。"
+        ],
+        [
+          163,
+          261,
+          "在 GPT-2 里，"
+        ],
+        [
+          261,
+          594,
+          "strawberry 被切成 301、1831、8396 三个词块，"
+        ],
+        [
+          594,
+          790,
+          "三个字母 r 被藏进了不透明的向量内部。"
+        ],
+        [
+          790,
+          849,
+          "更夸张的是，"
+        ],
+        [
+          849,
+          1378,
+          "GPT-4 把 .DefaultCellStyle——前导点号加 16 个字母——硬塞进单一超长词元 ID。"
+        ],
+        [
+          1378,
+          1476,
+          "问它里面有几个 l，"
+        ],
+        [
+          1476,
+          1623,
+          "明明有 4 个它却猜 3 个；"
+        ],
+        [
+          1623,
+          1750,
+          "让它直接反转更是乱成一团，"
+        ],
+        [
+          1750,
+          1936,
+          "可只要先用空格把每个字符拆成独立词元，"
+        ],
+        [
+          1936,
+          2053,
+          "它立刻就能准确倒序输出。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "revisit_loop"
+      }
+    },
+    {
+      "id": "arithmetic_digit_slicing",
+      "kind": "body",
+      "title": "arithmetic_digit_slicing",
+      "apparatus": "act7-arithmetic_digit_slicing",
+      "frames": 1910,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        955,
+        1868
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 955
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 955,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          171,
+          "第二案揭开了简单算术为何屡屡翻车。"
+        ],
+        [
+          171,
+          335,
+          "加减乘除本质上是严格的按位对齐算法："
+        ],
+        [
+          335,
+          444,
+          "你必须先把个位对齐相加，"
+        ],
+        [
+          444,
+          553,
+          "再依次进位到十位与百位。"
+        ],
+        [
+          553,
+          744,
+          "然而原始 BPE 完全按语料巧合合并数字，"
+        ],
+        [
+          744,
+          872,
+          "像 1277 这样的四位数，"
+        ],
+        [
+          872,
+          981,
+          "有时被切成 12|77，"
+        ],
+        [
+          981,
+          1081,
+          "有时变成 1|277，"
+        ],
+        [
+          1081,
+          1172,
+          "有时又整串合为一格，"
+        ],
+        [
+          1172,
+          1327,
+          "每一道算式的数位边界都在随机漂移。"
+        ],
+        [
+          1327,
+          1427,
+          "正是为了消除这股逆风，"
+        ],
+        [
+          1427,
+          1637,
+          "Llama 2 强制把每一位数字拆成独立词元，"
+        ],
+        [
+          1637,
+          1894,
+          "而 GPT-4 则把数字切块严格限制在 1 到 3 位。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "spelling_and_giant_tokens"
+      }
+    },
+    {
+      "id": "python_whitespace_crisis",
+      "kind": "body",
+      "title": "python_whitespace_crisis",
+      "apparatus": "act7-python_whitespace_crisis",
+      "frames": 2135,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1067,
+        2093
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1067
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1067,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          190,
+          "第三案破解了早期代码模型的一桩悬案："
+        ],
+        [
+          190,
+          393,
+          "为什么 GPT-2 写不好 Python。"
+        ],
+        [
+          393,
+          586,
+          "Python 靠缩进空格表达代码块结构，"
+        ],
+        [
+          586,
+          856,
+          "偏偏 GPT-2 的预切分规则禁止把连续空格合并在一起，"
+        ],
+        [
+          856,
+          1068,
+          "导致每一个空格都变成独立的 220 号词元。"
+        ],
+        [
+          1068,
+          1232,
+          "仅仅四格缩进就要连吞四个 220，"
+        ],
+        [
+          1232,
+          1357,
+          "八格嵌套循环更是连占八格，"
+        ],
+        [
+          1357,
+          1608,
+          "瞬间挤爆 GPT-2 仅有的 1024 上下文窗口，"
+        ],
+        [
+          1608,
+          1733,
+          "让自注意力在空白符里空转。"
+        ],
+        [
+          1733,
+          1955,
+          "直到 GPT-4 把整段连续空白压进单一词元，"
+        ],
+        [
+          1955,
+          2119,
+          "Python 编码密度才彻底翻身。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "arithmetic_digit_slicing"
+      }
+    },
+    {
+      "id": "multilingual_fertility_tax",
+      "kind": "body",
+      "title": "multilingual_fertility_tax",
+      "apparatus": "act7-multilingual_fertility_tax",
+      "frames": 2181,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1090,
+        2139
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1090
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1090,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          209,
+          "第四案揭示了隐蔽的「多语言分词税」。"
+        ],
+        [
+          209,
+          359,
+          "非英语落后不仅因为语料偏少，"
+        ],
+        [
+          359,
+          606,
+          "更因为 UTF-8 把非拉丁文字展开成多字节，"
+        ],
+        [
+          606,
+          821,
+          "而偏重英语的 BPE 又没给足合并名额。"
+        ],
+        [
+          821,
+          939,
+          "英文五词元的日常问候，"
+        ],
+        [
+          939,
+          1111,
+          "译成韩语竟暴涨到 15 个词元，"
+        ],
+        [
+          1111,
+          1186,
+          "整整膨胀三倍；"
+        ],
+        [
+          1186,
+          1293,
+          "在 GPT-2 里，"
+        ],
+        [
+          1293,
+          1497,
+          "Thank you 只要 2 个词元，"
+        ],
+        [
+          1497,
+          1712,
+          "中文「谢谢」却碎成 6 个原始字节词元。"
+        ],
+        [
+          1712,
+          1884,
+          "在中文、韩语、印地语或缅甸语里，"
+        ],
+        [
+          1884,
+          2165,
+          "表达同一意思往往要多付两到四倍的上下文、延迟与账单。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "python_whitespace_crisis"
+      }
+    },
+    {
+      "id": "trailing_space_bug",
+      "kind": "body",
+      "title": "trailing_space_bug",
+      "apparatus": "act7-trailing_space_bug",
+      "frames": 1833,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        916,
+        1791
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 916
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 916,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          238,
+          "第五案解释了补全接口里那条著名的「尾随空格警告」。"
+        ],
+        [
+          238,
+          478,
+          "由于 GPT 的正则规则习惯把空格挂在后一个词的词头，"
+        ],
+        [
+          478,
+          922,
+          "正常语料里的 ice cream shop 会编码成 501、8566 以及带前导空格的 6128。"
+        ],
+        [
+          922,
+          1206,
+          "可一旦你在提示词末尾敲完 ice cream 多留一个孤立空格，"
+        ],
+        [
+          1206,
+          1295,
+          "分词器没法向后粘连，"
+        ],
+        [
+          1295,
+          1437,
+          "只能吐出单独的空格词元 220，"
+        ],
+        [
+          1437,
+          1641,
+          "把续写的 shop 逼成无空格的 24643，"
+        ],
+        [
+          1641,
+          1817,
+          "瞬间把下一词元预测推入罕见的分布外悬崖。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "multilingual_fertility_tax"
+      }
+    },
+    {
+      "id": "glitch_token_mystery",
+      "kind": "body",
+      "title": "glitch_token_mystery",
+      "apparatus": "act7-glitch_token_mystery",
+      "frames": 2183,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1091,
+        2141
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1091
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1091,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          99,
+          "这便引出了第六案，"
+        ],
+        [
+          99,
+          182,
+          "也是最离奇的悬案："
+        ],
+        [
+          182,
+          228,
+          "幽灵词元。"
+        ],
+        [
+          228,
+          734,
+          "研究者 Rumbelow 与 Watkins 按向量范数对 GPT-J 和 GPT-2 的词元嵌入表做聚类时，"
+        ],
+        [
+          734,
+          909,
+          "在靠近原点处发现了一小簇诡异的离群点，"
+        ],
+        [
+          909,
+          1194,
+          "领头的是一串名叫 SolidGoldMagikarp 的字符。"
+        ],
+        [
+          1194,
+          1479,
+          "只要在提示词里请模型复述 SolidGoldMagikarp，"
+        ],
+        [
+          1479,
+          1700,
+          "原本温顺的模型就会突然逃避、胡言乱语、出言骂人，"
+        ],
+        [
+          1700,
+          1865,
+          "甚至莫名吐出 distribute。"
+        ],
+        [
+          1865,
+          1939,
+          "究竟是什么机制，"
+        ],
+        [
+          1939,
+          2167,
+          "能让区区一串普通字符瞬间击穿数十亿参数的神经网络？"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "trailing_space_bug"
+      }
+    },
+    {
+      "id": "glitch_token_cause",
+      "kind": "body",
+      "title": "glitch_token_cause",
+      "apparatus": "act7-glitch_token_cause",
+      "frames": 1943,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        971,
+        1901
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 971
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 971,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          137,
+          "真凶正是两份语料之间的错配。"
+        ],
+        [
+          137,
+          524,
+          "SolidGoldMagikarp 是一位在 Reddit 接龙数数帖里高频发言的用户名。"
+        ],
+        [
+          524,
+          679,
+          "由于分词器语料库混入了海量这类帖子，"
+        ],
+        [
+          679,
+          886,
+          "BPE 便将整个名字熔铸成专属词元 43453。"
+        ],
+        [
+          886,
+          989,
+          "可到了大模型预训练阶段，"
+        ],
+        [
+          989,
+          1092,
+          "这批论坛数据被剔除在外，"
+        ],
+        [
+          1092,
+          1152,
+          "出现次数为零。"
+        ],
+        [
+          1152,
+          1229,
+          "于是整场训练下来，"
+        ],
+        [
+          1229,
+          1436,
+          "嵌入表第 43453 行从未收到过一次梯度更新，"
+        ],
+        [
+          1436,
+          1703,
+          "死死冻结在随机初值 W[i] = W₀[i]——推理时点名它，"
+        ],
+        [
+          1703,
+          1927,
+          "就等于把未初始化的 C 语言野内存直接灌进前向传播。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "glitch_token_mystery"
+      }
+    },
+    {
+      "id": "json_vs_yaml_token_bill",
+      "kind": "body",
+      "title": "json_vs_yaml_token_bill",
+      "apparatus": "act7-json_vs_yaml_token_bill",
+      "frames": 1914,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        957,
+        1872
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 957
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 957,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          202,
+          "这六桩案子共同指向一条极其实用的工程铁律："
+        ],
+        [
+          202,
+          264,
+          "在词元经济里，"
+        ],
+        [
+          264,
+          406,
+          "编码密度就是真金白银与有效算力。"
+        ],
+        [
+          406,
+          841,
+          "Karpathy 用 GPT-4 的 cl100k_base 分词器实测了同一条 T 恤商品记录："
+        ],
+        [
+          841,
+          1125,
+          "写成遍布花括号、引号与逗号的 JSON 要花掉 116 个词元，"
+        ],
+        [
+          1125,
+          1347,
+          "而改写成干净紧凑的 YAML 只要 99 个词元，"
+        ],
+        [
+          1347,
+          1409,
+          "信息分毫不差，"
+        ],
+        [
+          1409,
+          1524,
+          "却凭空省下 17 个词元，"
+        ],
+        [
+          1524,
+          1604,
+          "缩减近百分之十五。"
+        ],
+        [
+          1604,
+          1666,
+          "选对数据格式，"
+        ],
+        [
+          1666,
+          1898,
+          "就能直接拓宽有效上下文、降低解码延迟并削减推理账单。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "glitch_token_cause"
+      }
+    },
+    {
+      "id": "why_not_delete_tokenizer",
+      "kind": "body",
+      "title": "why_not_delete_tokenizer",
+      "apparatus": "act7-why_not_delete_tokenizer",
+      "frames": 2248,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1124,
+        2206
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1124
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1124,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          83,
+          "退后一步看，"
+        ],
+        [
+          83,
+          319,
+          "我们很难不同意 Karpathy 的感慨："
+        ],
+        [
+          319,
+          488,
+          "分词粗糙、恼人、暗藏安全陷阱，"
+        ],
+        [
+          488,
+          657,
+          "谁能消灭它谁就配得上永恒荣耀。"
+        ],
+        [
+          657,
+          871,
+          "可为什么前沿实验室还不干脆删掉分词器，"
+        ],
+        [
+          871,
+          1220,
+          "把原始 UTF-8 字节直接喂给标准 Transformer？"
+        ],
+        [
+          1220,
+          1422,
+          "用 CS336 的效率透镜一照便知："
+        ],
+        [
+          1422,
+          1613,
+          "失去 BPE 约四倍的长度压缩后，"
+        ],
+        [
+          1613,
+          1725,
+          "字节序列会拉长四倍，"
+        ],
+        [
+          1725,
+          1916,
+          "二次方 N² 自注意力暴涨十六倍，"
+        ],
+        [
+          1916,
+          2232,
+          "还会把同等昂贵的前向浮点运算浪费在毫无悬念的拼写字节上。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "json_vs_yaml_token_bill"
+      }
+    },
+    {
+      "id": "tokenizer_free_architectures",
+      "kind": "body",
+      "title": "tokenizer_free_architectures",
+      "apparatus": "act7-tokenizer_free_architectures",
+      "frames": 2203,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1101,
+        2161
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1101
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          155,
+          "每年站在 CS336 讲台上，"
+        ],
+        [
+          155,
+          331,
+          "Percy Liang 都会笑着许愿，"
+        ],
+        [
+          331,
+          452,
+          "希望明年再也不用讲分词了。"
+        ],
+        [
+          452,
+          600,
+          "从 ByT5、MegaByte，"
+        ],
+        [
+          600,
+          776,
+          "到 Meta 的字节潜在架构 BLT，"
+        ],
+        [
+          776,
+          924,
+          "再到层级动态切块的 H-Net，"
+        ],
+        [
+          924,
+          1045,
+          "端到端字节模型正不断推进，"
+        ],
+        [
+          1045,
+          1193,
+          "尽管尚未在前沿规模取代 BPE。"
+        ],
+        [
+          1193,
+          1360,
+          "但 Percy 点出了更本质的规律："
+        ],
+        [
+          1360,
+          1481,
+          "即便未来真的告别外部词表，"
+        ],
+        [
+          1481,
+          2038,
+          "任何继任架构依然必须在网络内部学会两件事——把文本字节、视频像素或 DNA 碱基这类低信噪比原始信号提炼为「序列抽象」，"
+        ],
+        [
+          2038,
+          2187,
+          "并按信息密度实施「自适应计算」。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "why_not_delete_tokenizer"
+      }
+    },
+    {
+      "id": "closing_end",
+      "kind": "body",
+      "title": "closing_end",
+      "apparatus": "act7-closing_end",
+      "frames": 2108,
+      "black_head": 12,
+      "black_tail": 0,
+      "stableFrames": [
+        1054,
+        2078
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1054
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1054,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          59,
+          "至此，"
+        ],
+        [
+          59,
+          287,
+          "第一讲的上下半场终于合拢为一幅完整的拼图。"
+        ],
+        [
+          287,
+          450,
+          "纵贯 CS336 的五大支柱，"
+        ],
+        [
+          450,
+          591,
+          "模型精度等于效率乘以资源；"
+        ],
+        [
+          591,
+          840,
+          "而在有限的硬件、算法与数据预算下榨取最高智能，"
+        ],
+        [
+          840,
+          1046,
+          "恰恰始于把原始字节锻造成词元的这一刻。"
+        ],
+        [
+          1046,
+          1371,
+          "分词器悄然决定了 Transformer 感知语言的颗粒度，"
+        ],
+        [
+          1371,
+          1555,
+          "也写下了上下文与算力账本的第一行。"
+        ],
+        [
+          1555,
+          1902,
+          "请带着这枚效率透镜迈入第二讲——我们将正式掀开 GPU 引擎盖，"
+        ],
+        [
+          1902,
+          2098,
+          "亲手拆解构建模块与每一笔算力显存账。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "tokenizer_free_architectures"
+      },
+      "holdFrames": 90
+    }
+  ]
+}

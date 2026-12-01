@@ -18,12 +18,22 @@ import {revisit,trailingSpace} from './scenes/return-bench';
 import {glitchMystery,glitchCause} from './scenes/glitch';
 import {closing} from './scenes/closing';
 
-export function posesFor(row:Shot,frame:number,table=rows,bilingual=true):Pose[]{
+import {paintAct1} from './acts/act1/scenes';
+import {paintAct2} from './acts/act2/scenes';
+import {paintAct3} from './acts/act3/scenes';
+import {paintAct4} from './acts/act4/scenes';
+import {paintAct5} from './acts/act5/scenes';
+import {paintAct6} from './acts/act6/scenes';
+import {paintAct7} from './acts/act7/scenes';
+
+const actPainters:Record<number,(g:Stage,b:Clock,row:Shot,table:Record<string,Shot>)=>Pose[]|null>={
+  1:paintAct1,2:paintAct2,3:paintAct3,4:paintAct4,5:paintAct5,6:paintAct6,7:paintAct7,
+};
+
+export function posesFor(row:Shot,frame:number,table=rows,bilingual=true,actNum?:number):Pose[]{
   const g=new Stage(bilingual),b=new Clock(row,frame);
   if(b.black)return [];
   if(row.kind==='op'){
-    // Keep the balance through the question's actual tail and the opening of
-    // the silent OP. The typography starts after a full 90-frame breath.
     const title=row.cues.title;
     if(frame<title){
       const prev=table[row.handoff!.from];
@@ -34,9 +44,13 @@ export function posesFor(row:Shot,frame:number,table=rows,bilingual=true):Pose[]
     const p=ease((frame-(row.frames-.46*FPS))/(.40*FPS));
     if(p){
       const [x,y]=next.origin,radius=p*(Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+2);
-      for(const pose of posesFor(table[next.id],0,table,bilingual))out.push({...pose,iris:{x,y,radius}});
+      for(const pose of posesFor(table[next.id],0,table,bilingual,actNum))out.push({...pose,iris:{x,y,radius}});
     }
     return out;
+  }
+  if(actNum&&actPainters[actNum]){
+    const custom=actPainters[actNum](g,b,row,table);
+    if(custom)return custom;
   }
   switch(row.id){
     case 'cold_open': coldOpen(g,b); break;

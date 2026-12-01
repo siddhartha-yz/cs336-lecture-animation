@@ -1,0 +1,943 @@
+{
+  "title": "课程全景与分词：把字拼成词元",
+  "lecture": 1,
+  "act": 6,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "audioTag": "l01-40m-act6",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "regex_why",
+      "kind": "body",
+      "title": "regex_why",
+      "apparatus": "act6-regex_why",
+      "frames": 1976,
+      "black_head": 0,
+      "black_tail": 12,
+      "stableFrames": [
+        988,
+        1934
+      ],
+      "cues": {
+        "open": 0,
+        "mid": 988
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 988,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          394,
+          "假设把纯字节 BPE 直接放到几吉字节的原始网页语料上运行，"
+        ],
+        [
+          394,
+          852,
+          "一个恼人的毛病立刻露头——这也是二零一九年 GPT-2 论文点出的问题。"
+        ],
+        [
+          852,
+          1132,
+          "像 dog 这样的高频词常紧挨各种句尾出现："
+        ],
+        [
+          1132,
+          1323,
+          "带句号、感叹号、问号或换行符。"
+        ],
+        [
+          1323,
+          1616,
+          "朴素 BPE 会把每种组合都焊成独立词元编号，"
+        ],
+        [
+          1616,
+          1769,
+          "把词义与标点硬绑在一起，"
+        ],
+        [
+          1769,
+          1960,
+          "白白烧掉数千个宝贵的词表名额。"
+        ]
+      ]
+    },
+    {
+      "id": "regex_split",
+      "kind": "body",
+      "title": "regex_split",
+      "apparatus": "act6-regex_split",
+      "frames": 1996,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        998,
+        1954
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 998
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 998,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          110,
+          "为斩断跨界粘连，"
+        ],
+        [
+          110,
+          416,
+          "工业级分词器在 BPE 接触字节前先筑起预切分屏障。"
+        ],
+        [
+          416,
+          675,
+          "正则表达式从左往右把文本切成彼此隔离的片段，"
+        ],
+        [
+          675,
+          863,
+          "BPE 只在各片段内部独立合并，"
+        ],
+        [
+          863,
+          945,
+          "最后顺次拼接，"
+        ],
+        [
+          945,
+          1086,
+          "彻底禁止合并跨越类别墙。"
+        ],
+        [
+          1086,
+          1168,
+          "关键转折在于："
+        ],
+        [
+          1168,
+          1403,
+          "规则会刻意把词前紧邻的单个空格挂在词首，"
+        ],
+        [
+          1403,
+          1732,
+          "使空格加 you 合为 GPT-2 的三百四十五号词元，"
+        ],
+        [
+          1732,
+          1980,
+          "空格加 world 合为九百九十五号词元。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "regex_why"
+      }
+    },
+    {
+      "id": "gpt2_regex_anatomy",
+      "kind": "body",
+      "title": "gpt2_regex_anatomy",
+      "apparatus": "act6-gpt2_regex_anatomy",
+      "frames": 2056,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1028,
+        2014
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1028
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1028,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          347,
+          "从左往右拆解 GPT-2 在第三方正则库里的切分模式："
+        ],
+        [
+          347,
+          519,
+          "第一支剥离七种英语撇号缩写，"
+        ],
+        [
+          519,
+          703,
+          "只是当年漏加了忽略大小写标志，"
+        ],
+        [
+          703,
+          838,
+          "遇上大写缩写就会失灵；"
+        ],
+        [
+          838,
+          1378,
+          "随后三支用 Unicode 属性转义依次捕获带可选空格的任意语种字母串、数字串与标点串。"
+        ],
+        [
+          1378,
+          1587,
+          "最精妙的是空白分支的负向先行断言："
+        ],
+        [
+          1587,
+          1673,
+          "面对连续空格，"
+        ],
+        [
+          1673,
+          1808,
+          "它会吞下前面所有空格，"
+        ],
+        [
+          1808,
+          2040,
+          "唯独留下最后一个空格嫁接给下一个单词。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "regex_split"
+      }
+    },
+    {
+      "id": "gpt4_cl100k_upgrades",
+      "kind": "body",
+      "title": "gpt4_cl100k_upgrades",
+      "apparatus": "act6-gpt4_cl100k_upgrades",
+      "frames": 1928,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        964,
+        1886
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 964
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 964,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          309,
+          "GPT-4 的十万级词表分词器精准修补了这些短板，"
+        ],
+        [
+          309,
+          496,
+          "同时把词表从约五万翻倍至约十万。"
+        ],
+        [
+          496,
+          543,
+          "第一，"
+        ],
+        [
+          543,
+          754,
+          "内联忽略大小写标志统一了大小写缩写；"
+        ],
+        [
+          754,
+          801,
+          "第二，"
+        ],
+        [
+          801,
+          953,
+          "不再放任长串数字随意粘连，"
+        ],
+        [
+          953,
+          1129,
+          "严格限制每次匹配一至三位数字，"
+        ],
+        [
+          1129,
+          1305,
+          "让零到九百九十九成为规整积木；"
+        ],
+        [
+          1305,
+          1352,
+          "第三，"
+        ],
+        [
+          1352,
+          1912,
+          "新版空白规则将换行与多空格 Python 缩进合并为单词元——其首条合并二百五十六号正是双空格。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "gpt2_regex_anatomy"
+      }
+    },
+    {
+      "id": "naive_bpe_bottleneck",
+      "kind": "body",
+      "title": "naive_bpe_bottleneck",
+      "apparatus": "act6-naive_bpe_bottleneck",
+      "frames": 2043,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1021,
+        2001
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1021
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1021,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          338,
+          "接下来是斯坦福 CS336 作业一的真实性能考验。"
+        ],
+        [
+          338,
+          570,
+          "基础版 BPE 训练循环每合并一轮，"
+        ],
+        [
+          570,
+          776,
+          "都要重扫整条字节序列统计相邻对，"
+        ],
+        [
+          776,
+          879,
+          "再重建整张列表。"
+        ],
+        [
+          879,
+          1059,
+          "跑十八字节短句自然瞬间完成；"
+        ],
+        [
+          1059,
+          1265,
+          "可面对十吉字节语料与五万次合并，"
+        ],
+        [
+          1265,
+          1561,
+          "把百亿字节重扫五万遍的复杂度高达语料乘合并数，"
+        ],
+        [
+          1561,
+          1793,
+          "足足五百万亿步 Python 循环，"
+        ],
+        [
+          1793,
+          1883,
+          "会拖上好几天。"
+        ],
+        [
+          1883,
+          2027,
+          "怎样才能提速上千倍呢？"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "gpt4_cl100k_upgrades"
+      }
+    },
+    {
+      "id": "bpe_fast_indexing_and_rust",
+      "kind": "body",
+      "title": "bpe_fast_indexing_and_rust",
+      "apparatus": "act6-bpe_fast_indexing_and_rust",
+      "frames": 1861,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        930,
+        1819
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 930
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 930,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          142,
+          "秘诀是绝不重扫未改动文本。"
+        ],
+        [
+          142,
+          181,
+          "第一步，"
+        ],
+        [
+          181,
+          414,
+          "按文档边界将语料分片到多核 CPU 并行预切分，"
+        ],
+        [
+          414,
+          813,
+          "把相同词块折叠为频次表——数百万次空格加 the 变成单条字节元组配一个整数计数。"
+        ],
+        [
+          813,
+          852,
+          "第二步，"
+        ],
+        [
+          852,
+          959,
+          "用最大堆配合倒排索引，"
+        ],
+        [
+          959,
+          1144,
+          "将每个字节对精准指向包含它的唯一词块，"
+        ],
+        [
+          1144,
+          1270,
+          "每次合并仅做局部邻位增减。"
+        ],
+        [
+          1270,
+          1465,
+          "再把核心循环搬进 Rust 或 C++，"
+        ],
+        [
+          1465,
+          1747,
+          "如 tiktoken 与 HuggingFace 分词器，"
+        ],
+        [
+          1747,
+          1845,
+          "几天耗时立降为几秒。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "naive_bpe_bottleneck"
+      }
+    },
+    {
+      "id": "sentencepiece_vs_tiktoken",
+      "kind": "body",
+      "title": "sentencepiece_vs_tiktoken",
+      "apparatus": "act6-sentencepiece_vs_tiktoken",
+      "frames": 2251,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        1125,
+        2209
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 1125
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          174,
+          "顺便厘清工业界常混淆的两条路线："
+        ],
+        [
+          174,
+          729,
+          "OpenAI 的 tiktoken 与支撑 Llama-2、Mistral 的谷歌 SentencePiece。"
+        ],
+        [
+          729,
+          818,
+          "两者次序刚好颠倒："
+        ],
+        [
+          818,
+          1125,
+          "tiktoken 先把字符串编码为 UTF-8 字节再做合并；"
+        ],
+        [
+          1125,
+          1472,
+          "SentencePiece 直接在 Unicode 码点上跑 BPE，"
+        ],
+        [
+          1472,
+          1611,
+          "并在句首加粗下划线虚拟前缀，"
+        ],
+        [
+          1611,
+          1760,
+          "让句首与句中的同一词共享编号。"
+        ],
+        [
+          1760,
+          1918,
+          "为避免生僻字符坍缩为零号未知词，"
+        ],
+        [
+          1918,
+          2067,
+          "Llama-2 开启字节回退，"
+        ],
+        [
+          2067,
+          2235,
+          "将其拆入二百五十六个备用字节词元。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "bpe_fast_indexing_and_rust"
+      }
+    },
+    {
+      "id": "special_tokens",
+      "kind": "body",
+      "title": "special_tokens",
+      "apparatus": "act6-special_tokens",
+      "frames": 1944,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        972,
+        1902
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 972
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 972,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          359,
+          "至此就能彻底解开 GPT-2 词表为何定在五万零二百五十七："
+        ],
+        [
+          359,
+          519,
+          "底层是二百五十六个原始字节，"
+        ],
+        [
+          519,
+          771,
+          "叠上五万次 BPE 合并达五万零二百五十六，"
+        ],
+        [
+          771,
+          1069,
+          "最后在索引五万零二百五十六处留出一格给文档结束标记。"
+        ],
+        [
+          1069,
+          1161,
+          "与普通文本不同，"
+        ],
+        [
+          1161,
+          1344,
+          "特殊词元完全绕开 BPE 合并，"
+        ],
+        [
+          1344,
+          1493,
+          "由独立扫描器直接精确截获，"
+        ],
+        [
+          1493,
+          1676,
+          "插在预训练流中两篇无关文档之间，"
+        ],
+        [
+          1676,
+          1928,
+          "提示 Transformer 重置上文记忆。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "sentencepiece_vs_tiktoken"
+      }
+    },
+    {
+      "id": "special_token_injection_safety",
+      "kind": "body",
+      "title": "special_token_injection_safety",
+      "apparatus": "act6-special_token_injection_safety",
+      "frames": 1975,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        987,
+        1933
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 987
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 987,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          247,
+          "对话与代码模型更重度依赖特殊控制词元："
+        ],
+        [
+          247,
+          514,
+          "对话模板用起止标记框定系统、用户和助手轮次，"
+        ],
+        [
+          514,
+          854,
+          "GPT-4 还注册了中间代码填充的前缀、中段与后缀标记。"
+        ],
+        [
+          854,
+          975,
+          "但这会埋下注入隐患，"
+        ],
+        [
+          975,
+          1145,
+          "因为用户输入属于不可信文本。"
+        ],
+        [
+          1145,
+          1364,
+          "若有人手敲文档结束符或伪造角色标记，"
+        ],
+        [
+          1364,
+          1534,
+          "粗暴解析会让他劫持对话边界。"
+        ],
+        [
+          1534,
+          1789,
+          "因此 tiktoken 默认直接抛出异常，"
+        ],
+        [
+          1789,
+          1959,
+          "除非显式配置特殊词元白名单。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "special_tokens"
+      }
+    },
+    {
+      "id": "vocab_tradeoff",
+      "kind": "body",
+      "title": "vocab_tradeoff",
+      "apparatus": "act6-vocab_tradeoff",
+      "frames": 1836,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        918,
+        1794
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 918
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 918,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          149,
+          "这引出一个核心架构问题："
+        ],
+        [
+          149,
+          359,
+          "为何不把词表规模 V 一路扩到一百万？"
+        ],
+        [
+          359,
+          503,
+          "增大 V 会触发四方拉锯。"
+        ],
+        [
+          503,
+          569,
+          "收益很直观："
+        ],
+        [
+          569,
+          680,
+          "单词元容纳更多字节，"
+        ],
+        [
+          680,
+          735,
+          "序列缩短，"
+        ],
+        [
+          735,
+          868,
+          "二次注意力视野显著拓宽。"
+        ],
+        [
+          868,
+          979,
+          "但三重代价随之而来："
+        ],
+        [
+          979,
+          1388,
+          "V 乘 D 的输入嵌入表与末尾输出头矩阵同步膨胀、推高显存与对数几率算力；"
+        ],
+        [
+          1388,
+          1532,
+          "长尾词元露面太少难以训透；"
+        ],
+        [
+          1532,
+          1820,
+          "过多字符挤进单词元还会压缩每字符分到的前向计算步数。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "special_token_injection_safety"
+      }
+    },
+    {
+      "id": "modern_vocab_sweet_spot",
+      "kind": "body",
+      "title": "modern_vocab_sweet_spot",
+      "apparatus": "act6-modern_vocab_sweet_spot",
+      "frames": 1925,
+      "black_head": 12,
+      "black_tail": 12,
+      "stableFrames": [
+        962,
+        1883
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 962
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 962,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          163,
+          "前沿模型如何平衡这四股力量？"
+        ],
+        [
+          163,
+          300,
+          "早期偏英语的模型词表偏小："
+        ],
+        [
+          300,
+          405,
+          "GPT-2 取五万，"
+        ],
+        [
+          405,
+          542,
+          "Llama-2 取三万二，"
+        ],
+        [
+          542,
+          721,
+          "省了参数却把多语言与代码切得过碎。"
+        ],
+        [
+          721,
+          952,
+          "现代多语种前沿普遍收敛至十万到二十万甜点区："
+        ],
+        [
+          952,
+          1162,
+          "Llama-3 达十二万八千二百五十六，"
+        ],
+        [
+          1162,
+          1288,
+          "Qwen 约十五万二千，"
+        ],
+        [
+          1288,
+          1498,
+          "GPT-4o 的二十万级词表直抵二十万。"
+        ],
+        [
+          1498,
+          1761,
+          "工程上还会将词表补齐到六十四或一百二十八的整数倍，"
+        ],
+        [
+          1761,
+          1909,
+          "契合 GPU 张量核心分块。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "vocab_tradeoff"
+      }
+    },
+    {
+      "id": "vocab_surgery",
+      "kind": "body",
+      "title": "vocab_surgery",
+      "apparatus": "act6-vocab_surgery",
+      "frames": 1870,
+      "black_head": 12,
+      "black_tail": 0,
+      "stableFrames": [
+        935,
+        1840
+      ],
+      "cues": {
+        "open": 12,
+        "mid": 935
+      },
+      "beats": [
+        {
+          "cue": "mid",
+          "wordFrame": 935,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          71,
+          "更妙的是，"
+        ],
+        [
+          71,
+          256,
+          "预训练前选定的词表并未把模型焊死。"
+        ],
+        [
+          256,
+          605,
+          "由于 Transformer 内部各层只在隐藏维度 D 上运算，"
+        ],
+        [
+          605,
+          856,
+          "词表规模 V 仅涉及输入嵌入矩阵与末尾输出头。"
+        ],
+        [
+          856,
+          1194,
+          "后训练阶段新增对话标记、工具调用、摘要压缩词元或多模态词元时，"
+        ],
+        [
+          1194,
+          1336,
+          "只需做温和的词表微创手术："
+        ],
+        [
+          1336,
+          1860,
+          "在两张矩阵底部追加新行——常以既有嵌入均值初始化以稳住初始输出——保留预训练权重不动并微调即可。"
+        ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "modern_vocab_sweet_spot"
+      }
+    }
+  ]
+}
