@@ -3,6 +3,9 @@
 import {mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
+import browserTools from './local-browser.cjs';
+
+browserTools.applyGpuEnv();
 
 const arg=process.argv.slice(2);
 if (arg.length>2) throw Error('Usage: npm run render:pilot -- [voice-directory] [output.mp4]');
@@ -27,7 +30,8 @@ const tmp=mkdtempSync(join(dirname(out),'.pilot-'));
 try{
   const video=join(tmp,'picture.mp4'),candidate=join(tmp,'preview.mp4');
   run(process.execPath,['scripts/remotion-local.cjs','render','src/index.ts','Pilot',video,
-    '--muted','--codec=h264','--crf=17','--x264-preset=veryfast','--color-space=bt709','--concurrency=6','--log=warn']);
+    '--muted','--codec=h264',...browserTools.videoEncodeCliFlags({bitrate:'8M',crf:17}),'--color-space=bt709',
+    `--concurrency=${browserTools.defaultConcurrency()}`,'--log=warn']);
   // Do not round or stretch the source. Its tail extends 7 ms beyond the last
   // video frame boundary; mapping the whole WAV retains those samples.
   run('ffmpeg',['-v','error','-nostdin','-i',video,'-i',wav,'-map','0:v:0','-map','1:a:0',
