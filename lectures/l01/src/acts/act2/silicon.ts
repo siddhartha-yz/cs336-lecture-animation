@@ -45,7 +45,6 @@ export function computeLedger(g:Stage,b:Clock) {
   label(g,'Compute',x+run/2,817,27,wait,P.cyan);
   label(g,'等待 · Waiting',x+3*w-18,817,30,wait,P.coral,'right');
   math(g,'?',x+3*w-22,645,72,ask,P.gold,'right');
-  g.countdown(b.frame,{kind:'prediction',start:b.row.cues.think,frames:90},832);
 }
 
 // Left half of the Roofline bench. It survives the cut to the kernel so memory stays on the same side.
