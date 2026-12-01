@@ -16,80 +16,160 @@
     {
       "id": "cold_open",
       "kind": "body",
-      "title": "cold_open",
-      "apparatus": "act4-cold_open",
+      "title": "四种切口，一把切刀",
+      "apparatus": "字符标尺与金色切刀",
       "frames": 1930,
       "black_head": 0,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
+        290,
         965,
+        1080,
         1888
       ],
       "cues": {
         "open": 0,
-        "mid": 965
+        "specimens": 5,
+        "r": 119,
+        "spelling": 193,
+        "arithmetic": 349,
+        "operand": 480,
+        "sum": 612,
+        "language": 754,
+        "chinese": 854,
+        "triples": 1040,
+        "space": 1144,
+        "warn": 1295,
+        "converge": 1752
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 965,
+          "cue": "specimens",
+          "word": "Ask",
+          "wordFrame": 5,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r",
+          "word": "R's",
+          "wordFrame": 119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spelling",
+          "word": "strawberry",
+          "wordFrame": 193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arithmetic",
+          "word": "Ask",
+          "wordFrame": 349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "operand",
+          "word": "six",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "arithmetic",
+          "wordFrame": 612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
+          "word": "Translate",
+          "wordFrame": 754,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chinese",
+          "word": "Chinese",
+          "wordFrame": 854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triples",
+          "word": "three",
+          "wordFrame": 1040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "space",
+          "word": "while",
+          "wordFrame": 1144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warn",
+          "word": "triggers",
+          "wordFrame": 1295,
+          "kind": "highlight"
+        },
+        {
+          "cue": "converge",
+          "word": "Every",
+          "wordFrame": 1752,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          12,
-          313,
+          5,
+          260,
           "问前沿大模型英文单词 strawberry 里有几个字母 r，"
         ],
         [
-          313,
-          391,
+          260,
+          349,
           "它常常当场数错。"
         ],
         [
-          391,
-          537,
+          349,
+          545,
           "让它计算 127 + 677，"
         ],
         [
-          537,
-          673,
+          545,
+          754,
           "简单的进位加法也会突然摇晃。"
         ],
         [
-          673,
-          896,
+          754,
+          916,
           "把英文 Thank you 换成中文「谢谢」，"
         ],
         [
-          896,
-          1051,
+          916,
+          1144,
           "短短一句道谢竟被拉长成三倍步数，"
         ],
         [
-          1051,
-          1362,
+          1144,
+          1295,
           "而在 ice cream shop 的末尾词前多留一个尾随空格，"
         ],
         [
-          1362,
-          1469,
+          1295,
+          1419,
           "补全界面就会弹出警告。"
         ],
         [
-          1469,
-          1721,
+          1419,
+          1610,
           "正如 Percy 与 Karpathy 反复强调的，"
         ],
         [
-          1721,
-          1876,
+          1610,
+          1858,
           "这些怪象全都源于同一把隐形切刀："
         ],
         [
-          1876,
-          1914,
+          1858,
+          1921,
           "分词。"
         ]
       ]
@@ -97,260 +177,497 @@
     {
       "id": "token_atom",
       "kind": "body",
-      "title": "token_atom",
-      "apparatus": "act4-token_atom",
+      "title": "原文如何抵达嵌入表",
+      "apparatus": "分词闸门与向量查表",
       "frames": 1793,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
         896,
+        1150,
+        1630,
         1751
       ],
       "cues": {
-        "open": 12,
-        "mid": 896
+        "open": 0,
+        "input": 235,
+        "distribution": 620,
+        "encode": 1027,
+        "decode": 1188,
+        "atom": 1408,
+        "lookup": 1542,
+        "context": 1683,
+        "unit": 1734
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 896,
+          "cue": "input",
+          "word": "raw",
+          "wordFrame": 235,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distribution",
+          "word": "probability",
+          "wordFrame": 620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "encode",
+          "word": "encode",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decode",
+          "word": "decode",
+          "wordFrame": 1188,
+          "kind": "number"
+        },
+        {
+          "cue": "atom",
+          "word": "tokens",
+          "wordFrame": 1408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lookup",
+          "word": "indexing",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "filling",
+          "wordFrame": 1683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "window",
+          "wordFrame": 1734,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          142,
+          30,
+          130,
           "为什么非要有这把切刀不可？"
         ],
         [
-          142,
-          326,
+          130,
+          235,
           "因为在 Transformer 内部，"
         ],
         [
-          326,
-          481,
+          235,
+          385,
           "原始字符串从不直接接触神经网络。"
         ],
         [
-          481,
-          665,
+          385,
+          527,
           "人类输入的是 Unicode 字符串，"
         ],
         [
-          665,
-          907,
+          527,
+          864,
           "而语言模型严格定义在离散整数编号序列的概率分布上。"
         ],
         [
-          907,
-          1004,
+          864,
+          1005,
           "分词器负责连通两端："
         ],
         [
-          1004,
-          1168,
+          1005,
+          1160,
           "encode 把文本切成整数序列，"
         ],
         [
-          1168,
-          1342,
+          1160,
+          1338,
           "decode 再把整数无损拼回原串。"
         ],
         [
-          1342,
-          1410,
+          1338,
+          1408,
           "一旦完成编码，"
         ],
         [
-          1410,
-          1526,
+          1408,
+          1542,
           "词元就成了大模型的原子，"
         ],
         [
-          1526,
-          1671,
+          1542,
+          1664,
           "既用来按行检索可训练的嵌入表，"
         ],
         [
-          1671,
-          1777,
+          1664,
+          1781,
           "也逐格填满上下文窗口。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "cold_open"
       }
     },
     {
       "id": "roundtrip_and_compression_ratio",
       "kind": "body",
-      "title": "roundtrip_and_compression_ratio",
-      "apparatus": "act4-roundtrip_and_compression_ratio",
+      "title": "三把量尺",
+      "apparatus": "源码切面与压缩比量尺",
       "frames": 1992,
       "black_head": 12,
       "black_tail": 12,
       "stableFrames": [
+        780,
         996,
+        1920,
         1950
       ],
       "cues": {
         "open": 12,
-        "mid": 996
+        "roundtrip": 394,
+        "string": 532,
+        "encode": 642,
+        "return": 707,
+        "vocab": 944,
+        "rows": 1121,
+        "ratio": 1398,
+        "bytes": 1469,
+        "tokens": 1606,
+        "shorter": 1736,
+        "quadratic": 1885
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 996,
+          "cue": "roundtrip",
+          "word": "lossless",
+          "wordFrame": 394,
+          "kind": "highlight"
+        },
+        {
+          "cue": "string",
+          "word": "string",
+          "wordFrame": 532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "encode",
+          "word": "encode",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "return",
+          "word": "return",
+          "wordFrame": 707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vocab",
+          "word": "vocabulary",
+          "wordFrame": 944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "word": "rows",
+          "wordFrame": 1121,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "compression",
+          "wordFrame": 1398,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "word": "raw",
+          "wordFrame": 1469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "token",
+          "wordFrame": 1606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shorter",
+          "word": "shorter",
+          "wordFrame": 1736,
+          "kind": "number"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1885,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          133,
+          17,
+          88,
           "在横向评测候选方案前，"
         ],
         [
-          133,
-          355,
+          88,
+          328,
           "CS336 先为所有分词器立下三条硬指标。"
         ],
         [
-          355,
-          461,
+          328,
+          496,
           "第一是无损往返契约："
         ],
         [
-          461,
-          556,
+          496,
+          572,
           "对任意字符串 s，"
         ],
         [
-          556,
+          572,
           916,
           "执行 decode(encode(s)) 必须一字不差地还原回原串。"
         ],
         [
           916,
-          1022,
+          1025,
           "第二是词表大小 V，"
         ],
         [
-          1022,
-          1244,
+          1025,
+          1265,
           "决定嵌入矩阵与输出层总共要维护多少行参数。"
         ],
         [
-          1244,
-          1445,
+          1265,
+          1469,
           "第三是衡量紧致度的核心标尺——压缩比，"
         ],
         [
-          1445,
-          1689,
+          1469,
+          1656,
           "即原始 UTF-8 字节数除以切出的词元个数。"
         ],
         [
-          1689,
-          1753,
+          1656,
+          1736,
           "压缩比越高，"
         ],
         [
-          1753,
-          1806,
+          1736,
+          1796,
           "序列越短，"
         ],
         [
-          1806,
-          1976,
+          1796,
+          1977,
           "二次方自注意力省下的算力就越多。"
         ]
       ],
       "handoff": {
         "kind": "reset",
         "from": "token_atom"
+      },
+      "paper": {
+        "source": "Stanford CS336 · lecture_01.py",
+        "ref": "https://github.com/stanford-cs336/spring2025-lectures/blob/main/lecture_01.py#L565-L569"
       }
     },
     {
       "id": "live_specimen_hello_world",
       "kind": "body",
-      "title": "live_specimen_hello_world",
-      "apparatus": "act4-live_specimen_hello_world",
+      "title": "同一句话，两把尺",
+      "apparatus": "多语种字节与词元映射",
       "frames": 2064,
       "black_head": 12,
       "black_tail": 12,
       "stableFrames": [
         1032,
+        1490,
+        2010,
         2022
       ],
       "cues": {
         "open": 12,
-        "mid": 1032
+        "hello": 186,
+        "earth": 250,
+        "chinese": 392,
+        "punct": 478,
+        "measure": 555,
+        "byteCount": 730,
+        "model": 879,
+        "vocab": 987,
+        "pack": 1195,
+        "eight": 1230,
+        "divide": 1330,
+        "rate": 1425,
+        "detail": 1532,
+        "leading": 1704,
+        "ids": 1776,
+        "number": 1936
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1032,
+          "cue": "hello",
+          "word": "Hello",
+          "wordFrame": 186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "earth",
+          "word": "Earth",
+          "wordFrame": 250,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chinese",
+          "word": "Ni",
+          "wordFrame": 392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "punct",
+          "word": "punctuation",
+          "wordFrame": 478,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measure",
+          "word": "Measured",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byteCount",
+          "word": "twenty",
+          "wordFrame": 730,
+          "kind": "number"
+        },
+        {
+          "cue": "model",
+          "word": "GPT",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vocab",
+          "word": "two",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pack",
+          "word": "pack",
+          "wordFrame": 1195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1230,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "word": "twenty",
+          "wordFrame": 1330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "two",
+          "wordFrame": 1425,
+          "kind": "number"
+        },
+        {
+          "cue": "detail",
+          "word": "Yet",
+          "wordFrame": 1532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leading",
+          "word": "leading",
+          "wordFrame": 1704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ids",
+          "word": "two",
+          "wordFrame": 1776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "number",
+          "word": "numbers",
+          "wordFrame": 1936,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          265,
+          22,
+          186,
           "拿这把标尺实测 Percy 课堂上的多语种标本："
         ],
         [
-          265,
-          535,
+          186,
+          555,
           "英文 Hello、地球表情与中文「你好!」连同标点，"
         ],
         [
-          535,
-          773,
+          555,
+          809,
           "按原始 UTF-8 计算恰好占 20 个字节。"
         ],
         [
-          773,
-          1032,
+          809,
+          1125,
           "送入词表约 20 万的现代 GPT-5 分词器后，"
         ],
         [
-          1032,
-          1239,
+          1125,
+          1315,
           "20 个字节被紧凑压成 8 个整数词元，"
         ],
         [
-          1239,
-          1374,
+          1315,
+          1414,
           "压缩比等于 20 / 8，"
         ],
         [
-          1374,
-          1498,
+          1414,
+          1532,
           "即每词元 2.5 字节。"
         ],
         [
-          1498,
-          1602,
+          1532,
+          1656,
           "但细看切口怪象立现："
         ],
         [
-          1602,
-          1706,
+          1656,
+          1776,
           "单词会吞并前导空格，"
         ],
         [
-          1706,
-          1934,
+          1776,
+          1912,
           "句首与句中的两个 hello 编号毫无关联，"
         ],
         [
-          1934,
-          2048,
+          1912,
+          2051,
           "多位数也会不规则碎裂。"
         ]
       ],
@@ -362,95 +679,184 @@
     {
       "id": "unicode_codepoints_explained",
       "kind": "body",
-      "title": "unicode_codepoints_explained",
-      "apparatus": "act4-unicode_codepoints_explained",
+      "title": "字符与码点",
+      "apparatus": "字符码点寄存器",
       "frames": 1943,
       "black_head": 12,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
         971,
+        1320,
+        1810,
         1901
       ],
       "cues": {
         "open": 12,
-        "mid": 971
+        "python": 426,
+        "ord": 646,
+        "ascii": 808,
+        "numA": 865,
+        "thanks": 976,
+        "numXie": 1012,
+        "earth": 1174,
+        "numEarth": 1232,
+        "chr": 1417,
+        "greeting": 1508,
+        "thirteen": 1603,
+        "tokenCount": 1678,
+        "ratio": 1750,
+        "answer": 1862
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 971,
+          "cue": "python",
+          "word": "Python",
+          "wordFrame": 426,
           "kind": "highlight"
+        },
+        {
+          "cue": "ord",
+          "word": "ord",
+          "wordFrame": 646,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ascii",
+          "word": "lowercase",
+          "wordFrame": 808,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numA",
+          "word": "ninety",
+          "wordFrame": 865,
+          "kind": "number"
+        },
+        {
+          "cue": "thanks",
+          "word": "thanks",
+          "wordFrame": 976,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numXie",
+          "word": "thirty",
+          "wordFrame": 1012,
+          "kind": "number"
+        },
+        {
+          "cue": "earth",
+          "word": "Earth",
+          "wordFrame": 1174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numEarth",
+          "word": "one",
+          "wordFrame": 1232,
+          "kind": "number"
+        },
+        {
+          "cue": "chr",
+          "word": "chr",
+          "wordFrame": 1417,
+          "kind": "highlight"
+        },
+        {
+          "cue": "greeting",
+          "word": "On",
+          "wordFrame": 1508,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thirteen",
+          "word": "thirteen",
+          "wordFrame": 1603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokenCount",
+          "word": "thirteen",
+          "wordFrame": 1678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "giving",
+          "wordFrame": 1750,
+          "kind": "number"
+        },
+        {
+          "cue": "answer",
+          "word": "one",
+          "wordFrame": 1862,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          115,
-          "能不能从第一性原理出发，"
+          20,
+          196,
+          "能不能从第一性原理出发，造一把更纯粹的分词器？"
         ],
         [
-          115,
-          206,
-          "造一把更纯粹的分词器？"
-        ],
-        [
-          206,
-          529,
+          196,
+          389,
           "一号候选是 CS336 的字符级分词器 CharacterTokenizer。"
         ],
         [
-          529,
-          620,
+          389,
+          457,
           "在 Python 中，"
         ],
         [
-          620,
-          843,
+          457,
+          631,
           "每个字符串本来就是不可变的 Unicode 码点序列，"
         ],
         [
-          843,
-          1000,
+          631,
+          808,
           "内置函数 ord 能直接读出整数码点："
         ],
         [
-          1000,
-          1099,
+          808,
+          910,
           "小写字母 a 是 97，"
         ],
         [
-          1099,
-          1207,
+          910,
+          1144,
           "汉字「谢」是 35874，"
         ],
         [
-          1207,
-          1315,
+          1144,
+          1391,
           "地球表情是 127757，"
         ],
         [
-          1315,
-          1447,
+          1391,
+          1508,
           "再用 chr 就能逐一逆向还原。"
         ],
         [
-          1447,
-          1654,
+          1508,
+          1658,
           "那句 20 字节的多语种问候语共有 13 个字符，"
         ],
         [
-          1654,
-          1737,
+          1658,
+          1750,
           "编成 13 个词元，"
         ],
         [
-          1737,
-          1853,
+          1750,
+          1862,
           "压缩比仅为 20 / 13，"
         ],
         [
-          1853,
-          1927,
+          1862,
+          1930,
           "约等于 1.54。"
         ]
       ],
@@ -462,165 +868,292 @@
     {
       "id": "unicode_limit",
       "kind": "body",
-      "title": "unicode_limit",
-      "apparatus": "act4-unicode_limit",
+      "title": "码点不是词表大小",
+      "apparatus": "码点坐标尺与字符数标尺",
       "frames": 1868,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
+        830,
         934,
+        1330,
         1826
       ],
       "cues": {
-        "open": 12,
-        "mid": 934
+        "open": 0,
+        "points": 62,
+        "assigned": 504,
+        "scripts": 690,
+        "tail": 1196,
+        "prose": 1414,
+        "extend": 1748
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 934,
+          "cue": "points",
+          "word": "character",
+          "wordFrame": 62,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assigned",
+          "word": "one",
+          "wordFrame": 504,
+          "kind": "number"
+        },
+        {
+          "cue": "scripts",
+          "word": "one",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tail",
+          "word": "sparse",
+          "wordFrame": 1196,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prose",
+          "word": "while",
+          "wordFrame": 1414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extend",
+          "word": "adds",
+          "wordFrame": 1748,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          151,
+          21,
+          185,
           "乍看之下字符级分词毫不费力，"
         ],
         [
-          151,
-          314,
+          185,
+          371,
           "但落到实战就会因三重硬伤败下阵来。"
         ],
         [
-          314,
-          352,
+          371,
+          396,
           "第一，"
         ],
         [
-          352,
-          737,
+          396,
+          790,
           "Unicode 15.1 横跨 161 种文字、已收录 149,813 个字符，"
         ],
         [
-          737,
-          852,
-          "还没合并任何一个常见词，"
+          790,
+          1039,
+          "还没合并任何一个常见词，就先耗掉近 15 万行嵌入表。"
         ],
         [
-          852,
-          996,
-          "就先耗掉近 15 万行嵌入表。"
-        ],
-        [
-          996,
-          1034,
+          1039,
+          1102,
           "第二，"
         ],
         [
-          1034,
-          1207,
+          1102,
+          1278,
           "绝大多数符号处于极度生僻的长尾区间，"
         ],
         [
-          1207,
-          1361,
+          1278,
+          1414,
           "对应向量在训练中几乎分不到梯度，"
         ],
         [
-          1361,
-          1496,
+          1414,
+          1574,
           "而日常英文却仍得逐字母爬行。"
         ],
         [
-          1496,
-          1554,
+          1574,
+          1660,
           "更棘手的是，"
         ],
         [
-          1554,
-          1765,
-          "Unicode 标准每年都在新增表情与字符，"
-        ],
-        [
-          1765,
-          1852,
-          "词表根本无法定型。"
+          1660,
+          1856,
+          "Unicode 标准每年都在新增表情与字符，词表根本无法定型。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "unicode_codepoints_explained"
       }
     },
     {
       "id": "utf8_bit_templates",
       "kind": "body",
-      "title": "utf8_bit_templates",
-      "apparatus": "act4-utf8_bit_templates",
+      "title": "UTF-8 的字节外壳",
+      "apparatus": "控制前缀与载荷位矩阵",
       "frames": 1938,
       "black_head": 12,
       "black_tail": 12,
       "stableFrames": [
         969,
+        1425,
+        1850,
         1896
       ],
       "cues": {
         "open": 12,
-        "mid": 969
+        "sixteen": 347,
+        "thirtytwo": 420,
+        "zeros": 595,
+        "matrix": 642,
+        "ascii": 925,
+        "multi": 1140,
+        "lead2": 1303,
+        "lead3": 1367,
+        "lead4": 1447,
+        "continuation": 1650,
+        "bits7": 1711,
+        "bits11": 1746,
+        "bits16": 1779,
+        "bits21": 1836
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 969,
+          "cue": "sixteen",
+          "word": "UTF",
+          "wordFrame": 347,
           "kind": "highlight"
+        },
+        {
+          "cue": "thirtytwo",
+          "word": "UTF",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeros",
+          "word": "zero",
+          "wordFrame": 595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "UTF",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ascii",
+          "word": "ASCII",
+          "wordFrame": 925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multi",
+          "word": "Multi",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lead2",
+          "word": "one",
+          "wordFrame": 1303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lead3",
+          "word": "one",
+          "wordFrame": 1367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lead4",
+          "word": "four",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "continuation",
+          "word": "one",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bits7",
+          "word": "seven",
+          "wordFrame": 1711,
+          "kind": "number"
+        },
+        {
+          "cue": "bits11",
+          "word": "eleven",
+          "wordFrame": 1746,
+          "kind": "number"
+        },
+        {
+          "cue": "bits16",
+          "word": "sixteen",
+          "wordFrame": 1779,
+          "kind": "number"
+        },
+        {
+          "cue": "bits21",
+          "word": "twenty",
+          "wordFrame": 1836,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          146,
+          25,
+          149,
           "为了摆脱年年变动的字符表，"
         ],
         [
-          146,
-          316,
+          149,
+          307,
           "我们从抽象码点下沉到底层字节编码。"
         ],
         [
-          316,
-          625,
+          307,
+          642,
           "不同于给普通英文塞满零字节的 UTF-16 与 UTF-32，"
         ],
         [
-          625,
-          855,
+          642,
+          902,
           "UTF-8 采用一至四字节的自同步变长位模板："
         ],
         [
-          855,
-          1055,
+          902,
+          1004,
           "7 位 ASCII 以最高位 0 开头，"
         ],
         [
-          1055,
-          1125,
+          1004,
+          1140,
           "彻底向下兼容。"
         ],
         [
-          1125,
-          1504,
-          "多字节字符分别以首字节前缀 110、1110 或 11110 标明总字节数，"
+          1140,
+          1303,
+          "多字节字符分别以首字节前缀 "
         ],
         [
-          1504,
-          1674,
+          1303,
+          1518,
+          "110、1110 或 11110 标明总字节数，"
+        ],
+        [
+          1518,
+          1689,
           "后续每个续字节统一以 10 开头，"
         ],
         [
-          1674,
-          1922,
+          1689,
+          1917,
           "依次留出 7、11、16 与 21 个有效载荷位。"
         ]
       ],
@@ -632,80 +1165,223 @@
     {
       "id": "utf8_earth_emoji_walkthrough",
       "kind": "body",
-      "title": "utf8_earth_emoji_walkthrough",
-      "apparatus": "act4-utf8_earth_emoji_walkthrough",
+      "title": "把地球放进四个字节",
+      "apparatus": "四字节与三字节位槽",
       "frames": 1836,
       "black_head": 12,
       "black_tail": 12,
       "stableFrames": [
         918,
+        1260,
+        1789,
         1794
       ],
       "cues": {
         "open": 12,
-        "mid": 918
+        "earth": 110,
+        "codePoint": 202,
+        "decimalCP": 352,
+        "binary": 584,
+        "split": 684,
+        "pour": 730,
+        "lead": 853,
+        "six": 957,
+        "hex0": 1116,
+        "hex1": 1162,
+        "hex2": 1216,
+        "hex3": 1263,
+        "dec0": 1345,
+        "dec1": 1395,
+        "dec2": 1458,
+        "dec3": 1513,
+        "ni": 1594,
+        "packNi": 1632,
+        "niHex0": 1676,
+        "niHex1": 1720,
+        "niHex2": 1758
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 918,
+          "cue": "earth",
+          "word": "Earth",
+          "wordFrame": 110,
           "kind": "highlight"
+        },
+        {
+          "cue": "codePoint",
+          "word": "U",
+          "wordFrame": 202,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decimalCP",
+          "word": "one",
+          "wordFrame": 352,
+          "kind": "number"
+        },
+        {
+          "cue": "binary",
+          "word": "twenty",
+          "wordFrame": 584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "payload",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pour",
+          "word": "right",
+          "wordFrame": 730,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lead",
+          "word": "three",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "six",
+          "word": "six",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hex0",
+          "word": "F",
+          "wordFrame": 1116,
+          "kind": "number"
+        },
+        {
+          "cue": "hex1",
+          "word": "nine",
+          "wordFrame": 1162,
+          "kind": "number"
+        },
+        {
+          "cue": "hex2",
+          "word": "eight",
+          "wordFrame": 1216,
+          "kind": "number"
+        },
+        {
+          "cue": "hex3",
+          "word": "eight",
+          "wordFrame": 1263,
+          "kind": "number"
+        },
+        {
+          "cue": "dec0",
+          "word": "two",
+          "wordFrame": 1345,
+          "kind": "number"
+        },
+        {
+          "cue": "dec1",
+          "word": "one",
+          "wordFrame": 1395,
+          "kind": "number"
+        },
+        {
+          "cue": "dec2",
+          "word": "one",
+          "wordFrame": 1458,
+          "kind": "number"
+        },
+        {
+          "cue": "dec3",
+          "word": "one",
+          "wordFrame": 1513,
+          "kind": "number"
+        },
+        {
+          "cue": "ni",
+          "word": "Chinese",
+          "wordFrame": 1594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "packNi",
+          "word": "packs",
+          "wordFrame": 1632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "niHex0",
+          "word": "E",
+          "wordFrame": 1676,
+          "kind": "number"
+        },
+        {
+          "cue": "niHex1",
+          "word": "B",
+          "wordFrame": 1720,
+          "kind": "number"
+        },
+        {
+          "cue": "niHex2",
+          "word": "A",
+          "wordFrame": 1758,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          201,
+          29,
+          110,
           "让我们亲手推演这套位模板的二进制拆解过程："
         ],
         [
-          201,
-          351,
+          110,
+          334,
           "地球表情的码点是 U+1F30D，"
         ],
         [
-          351,
-          483,
+          334,
+          566,
           "对应十进制整数 127757。"
         ],
         [
-          483,
-          633,
+          566,
+          660,
           "将它展开写成 21 位二进制数后，"
         ],
         [
-          633,
-          871,
-          "从右向左依次填入四字节外壳——首字节装入最高 3 位，"
+          660,
+          853,
+          "从右向左依次填入四字节外壳——"
         ],
         [
-          871,
-          1065,
+          853,
+          933,
+          "首字节装入最高 3 位，"
+        ],
+        [
+          933,
+          1078,
           "后面三个以 10 开头的续字节各装 6 位，"
         ],
         [
-          1065,
-          1250,
+          1078,
+          1308,
           "立刻算出十六进制 F0 9F 8C 8D，"
         ],
         [
-          1250,
-          1479,
+          1308,
+          1558,
           "对应十进制字节 240、159、140 与 141。"
         ],
         [
-          1479,
-          1514,
-          "同理，"
+          1558,
+          1676,
+          "同理，汉字「你」填入三字节模板，"
         ],
         [
-          1514,
-          1628,
-          "汉字「你」填入三字节模板，"
-        ],
-        [
-          1628,
-          1820,
+          1676,
+          1819,
           "精准化作 E4 BD A0 共 3 个字节。"
         ]
       ],
@@ -717,80 +1393,132 @@
     {
       "id": "utf8_tradeoff",
       "kind": "body",
-      "title": "utf8_tradeoff",
-      "apparatus": "act4-utf8_tradeoff",
+      "title": "四个字符，十个字节",
+      "apparatus": "字节词表与注意力方阵",
       "frames": 2003,
       "black_head": 12,
       "black_tail": 12,
       "stableFrames": [
+        882,
         1001,
+        1930,
         1961
       ],
       "cues": {
         "open": 12,
-        "mid": 1001
+        "expand": 336,
+        "byteCount": 820,
+        "ratio": 1429,
+        "long": 1480,
+        "stretch": 1542,
+        "context": 1705,
+        "attention": 1804,
+        "sixfold": 1936
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1001,
+          "cue": "expand",
+          "word": "UTF",
+          "wordFrame": 336,
           "kind": "highlight"
+        },
+        {
+          "cue": "byteCount",
+          "word": "two",
+          "wordFrame": 820,
+          "kind": "number"
+        },
+        {
+          "cue": "ratio",
+          "word": "one",
+          "wordFrame": 1429,
+          "kind": "number"
+        },
+        {
+          "cue": "long",
+          "word": "stretching",
+          "wordFrame": 1480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stretch",
+          "word": "two",
+          "wordFrame": 1542,
+          "kind": "number"
+        },
+        {
+          "cue": "context",
+          "word": "context",
+          "wordFrame": 1705,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "order",
+          "wordFrame": 1804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixfold",
+          "word": "sixfold",
+          "wordFrame": 1936,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          118,
+          29,
+          111,
           "由此便得到二号候选："
         ],
         [
-          118,
-          404,
+          111,
+          220,
           "CS336 的字节级分词器 ByteTokenizer，"
         ],
         [
-          404,
-          741,
+          220,
+          509,
           "把任意字符串直接映射成 0 到 255 的 UTF-8 字节整数。"
         ],
         [
-          741,
-          864,
+          509,
+          714,
           "在架构上它干净到了极致："
         ],
         [
-          864,
-          1130,
+          714,
+          1022,
           "区区 256 个固定词元就能囊括世上一切文字与表情，"
         ],
         [
-          1130,
-          1242,
+          1022,
+          1124,
           "永远不会产生未知符号。"
         ],
         [
-          1242,
-          1344,
+          1124,
+          1266,
           "但算力代价极其惨烈："
         ],
         [
-          1344,
-          1528,
+          1266,
+          1480,
           "一字节一词元将压缩比锁死在 1.0，"
         ],
         [
-          1528,
-          1661,
+          1480,
+          1644,
           "序列长度拉长 2.5 倍，"
         ],
         [
-          1661,
-          1814,
+          1644,
+          1766,
           "不仅迅速耗尽有限的上下文窗口，"
         ],
         [
-          1814,
-          1987,
+          1766,
+          1991,
           "更让二次方注意力开销激增六倍以上。"
         ]
       ],
@@ -802,75 +1530,148 @@
     {
       "id": "word_tokenizer_high_compression",
       "kind": "body",
-      "title": "word_tokenizer_high_compression",
-      "apparatus": "act4-word_tokenizer_high_compression",
+      "title": "一刀留下三十五个字节",
+      "apparatus": "字节长尺与正则切口",
       "frames": 2012,
       "black_head": 12,
       "black_tail": 12,
       "stableFrames": [
         1006,
+        1630,
+        1910,
         1970
       ],
       "cues": {
         "open": 12,
-        "mid": 1006
+        "fine": 78,
+        "spaces": 666,
+        "regex": 716,
+        "whole": 859,
+        "size": 1014,
+        "long": 1092,
+        "cut": 1319,
+        "collapse": 1543,
+        "five": 1595,
+        "ratio": 1747,
+        "answer": 1855
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1006,
+          "cue": "fine",
+          "word": "chop",
+          "wordFrame": 78,
           "kind": "highlight"
+        },
+        {
+          "cue": "spaces",
+          "word": "spaces",
+          "wordFrame": 666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regex",
+          "word": "regular",
+          "wordFrame": 716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whole",
+          "word": "whole",
+          "wordFrame": 859,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "forty",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "supercalifragilisticexpialidocious",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "word": "Split",
+          "wordFrame": 1319,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapse",
+          "wordFrame": 1543,
+          "kind": "highlight"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 1595,
+          "kind": "number"
+        },
+        {
+          "cue": "ratio",
+          "word": "forty",
+          "wordFrame": 1747,
+          "kind": "number"
+        },
+        {
+          "cue": "answer",
+          "word": "eight",
+          "wordFrame": 1855,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          191,
+          19,
+          163,
           "既然按字符与按字节都切得太碎，"
         ],
         [
-          191,
-          307,
+          163,
+          274,
           "不妨走向另一个极端，"
         ],
         [
-          307,
-          389,
+          274,
+          320,
           "试试三号候选："
         ],
         [
-          389,
-          552,
+          320,
+          436,
           "传统自然语言处理的词级分词。"
         ],
         [
-          552,
-          773,
+          436,
+          762,
           "早年系统常按空格或正则表达式切分文本，"
         ],
         [
-          773,
-          971,
+          762,
+          982,
           "让每个词元对应语义稳定的完整单词。"
         ],
         [
-          971,
-          1390,
+          982,
+          1319,
           "实测 Percy 课堂上那句包含超长英文单词与感叹号的 44 字节例句，"
         ],
         [
-          1390,
-          1670,
+          1319,
+          1654,
           "经 GPT-2 分词正则切开后只剩短短 5 段，"
         ],
         [
-          1670,
-          1856,
+          1654,
+          1844,
           "压缩比一举跃升至 44 / 5，"
         ],
         [
-          1856,
-          1996,
+          1844,
+          2000,
           "即每词元 8.8 字节。"
         ]
       ],
@@ -882,80 +1683,169 @@
     {
       "id": "word_tokenizer_unk_trap",
       "kind": "body",
-      "title": "word_tokenizer_unk_trap",
-      "apparatus": "act4-word_tokenizer_unk_trap",
+      "title": "拼写消失在哪里？",
+      "apparatus": "词表追加与未知词概率汇流",
       "frames": 1959,
       "black_head": 12,
       "black_tail": 12,
       "stableFrames": [
+        780,
         979,
+        1890,
         1917
       ],
       "cues": {
         "open": 12,
-        "mid": 979
+        "web": 246,
+        "inflection": 347,
+        "compound": 406,
+        "typo": 474,
+        "variable": 512,
+        "language": 569,
+        "unbounded": 967,
+        "test": 1090,
+        "novel": 1236,
+        "collapse": 1424,
+        "unknown": 1564,
+        "spelling": 1719,
+        "prob": 1755,
+        "perplexity": 1851
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 979,
+          "cue": "web",
+          "word": "open",
+          "wordFrame": 246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inflection",
+          "word": "verb",
+          "wordFrame": 347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compound",
+          "word": "compound",
+          "wordFrame": 406,
+          "kind": "highlight"
+        },
+        {
+          "cue": "typo",
+          "word": "typo",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variable",
+          "word": "identifier",
+          "wordFrame": 512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
+          "word": "language",
+          "wordFrame": 569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unbounded",
+          "word": "bound",
+          "wordFrame": 967,
+          "kind": "highlight"
+        },
+        {
+          "cue": "test",
+          "word": "test",
+          "wordFrame": 1090,
+          "kind": "highlight"
+        },
+        {
+          "cue": "novel",
+          "word": "novel",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapse",
+          "wordFrame": 1424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unknown",
+          "word": "unknown",
+          "wordFrame": 1564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spelling",
+          "word": "spelling",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prob",
+          "word": "distorting",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perplexity",
+          "word": "perplexity",
+          "wordFrame": 1851,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          212,
+          25,
+          151,
           "每词元 8.8 字节看似大获全胜，"
         ],
         [
-          212,
-          339,
-          "可一碰上开放网页语料，"
+          151,
+          313,
+          "可一碰上开放网页语料，词级分词就会迅速失控。"
         ],
         [
-          339,
-          466,
-          "词级分词就会迅速失控。"
-        ],
-        [
-          466,
-          812,
+          313,
+          697,
           "每种词形变化、拼写笔误、代码变量与多语种词汇都在催生新词条，"
         ],
         [
-          812,
-          893,
+          697,
+          850,
           "词表不仅庞大，"
         ],
         [
-          893,
-          1020,
+          850,
+          1047,
           "甚至根本没有固定上限。"
         ],
         [
-          1020,
-          1089,
+          1047,
+          1083,
           "更致命的是，"
         ],
         [
-          1089,
-          1285,
+          1083,
+          1359,
           "测试时模型一旦撞见训练未见的生词，"
         ],
         [
-          1285,
-          1585,
+          1359,
+          1626,
           "传统流水线只能将其统统压成同一个未知词标记 UNK，"
         ],
         [
-          1585,
-          1747,
+          1626,
+          1740,
           "既让网络彻底看不见拼写细节，"
         ],
         [
-          1747,
-          1943,
+          1740,
+          1947,
           "还会扭曲概率分布、破坏困惑度对比。"
         ]
       ],
@@ -966,83 +1856,129 @@
     },
     {
       "id": "core_question",
-      "kind": "body",
-      "title": "core_question",
-      "apparatus": "act4-core_question",
+      "kind": "question",
+      "title": "词表和序列之间",
+      "apparatus": "字节与序列的天平",
       "frames": 2065,
       "black_head": 12,
       "black_tail": 0,
       "stableFrames": [
         1032,
+        1120,
+        2000,
         2035
       ],
       "cues": {
         "open": 12,
-        "mid": 1032
+        "character": 298,
+        "byte": 637,
+        "word": 1019,
+        "foundation": 1316,
+        "merge": 1777,
+        "target": 1884,
+        "ask": 1953
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1032,
+          "cue": "character",
+          "word": "Character",
+          "wordFrame": 298,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byte",
+          "word": "raw",
+          "wordFrame": 637,
+          "kind": "highlight"
+        },
+        {
+          "cue": "word",
+          "word": "word",
+          "wordFrame": 1019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "foundation",
+          "word": "How",
+          "wordFrame": 1316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "merge",
+          "word": "merge",
+          "wordFrame": 1777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 1884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "V",
+          "wordFrame": 1953,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          74,
+          24,
+          56,
           "退后一步，"
         ],
         [
-          74,
-          235,
+          56,
+          298,
           "把三种基线方案同时摆上天平："
         ],
         [
-          235,
-          569,
+          298,
+          637,
           "字符级分词让词表虚胖到近 15 万个稀疏且年年变动的符号；"
         ],
         [
-          569,
-          834,
+          637,
+          844,
           "原始 UTF-8 字节把压缩比锁死在 1.0，"
         ],
         [
-          834,
-          995,
+          844,
+          982,
           "将序列拉长到超出注意力预算；"
         ],
         [
-          995,
-          1110,
+          982,
+          1152,
           "词级分词则词表无界，"
         ],
         [
-          1110,
-          1340,
+          1152,
+          1316,
           "还会把生词统统坍缩成未知词标记 UNK。"
         ],
         [
-          1340,
-          1720,
+          1316,
+          1710,
           "我们究竟该如何守住 256 字节 UTF-8 零未知词的坚固底座，"
         ],
         [
-          1720,
-          1858,
+          1710,
+          1848,
           "同时自适应合并高频片段，"
         ],
         [
-          1858,
-          2055,
+          1848,
+          2034,
           "精准命中任意目标词表预算 V 呢？"
         ]
       ],
       "handoff": {
         "kind": "reset",
         "from": "word_tokenizer_unk_trap"
-      }
+      },
+      "holdFrames": 180
     }
   ]
 }
