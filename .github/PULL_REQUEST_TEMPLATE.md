@@ -11,20 +11,17 @@
 ## 本地门禁自检（提交前必填）
 
 - [ ] `python3 pipeline/lecture.py check <id>` 通过
+- [ ] `python3 pipeline/check_palette.py lectures/<id>` 通过（3B1B 色板严格合规）
 - [ ] `python3 -m unittest discover -s pipeline/tests` 通过
 - [ ] `cd lectures/<id> && npm run typecheck` 通过
 - [ ] `cd lectures/<id> && npm run lint:visuals` 通过
 - [ ] `cd lectures/<id> && npm run check:frames` 通过
 - [ ] 确认未修改 `intake/<id>/` 定稿文本，未提交任何 `.mp4` / `.mp3` / `.wav` / 密钥文件
 
-## 本地渲染与 `<10 MB` 审片切片（供 Gemini 多模态审查）
+## 本地审片母片（供 Gemini 直接多模态审查）
 
-- 本地整片/样片路径（不进 Git）：`local/renders/<id>/...`
-- 审片切片索引路径（不进 Git）：`local/review-clips/<id>/review-index.json`
-- 切片列表与时长概要：
-  ```text
-  （粘贴 pipeline/review_clips.py 输出的片段列表与字节数）
-  ```
+- 本地带声审片母片路径（不进 Git）：`local/renders/<id>/...`
+- 规格（分辨率 / 帧率 / 总帧数 / 时长）：
 
 ## 审片状态流转
 

@@ -2,7 +2,7 @@
 
 本仓库采用 **GitHub 驱动的双 Agent 协作流**：
 - **Gemini Agent**（见 [GEMINI.md](GEMINI.md)）负责顶层规划（真实课堂原录采集与精编）、声音全链路（Gemini 原生 TTS 与配乐）、开具 GitHub Issue 派单，以及 PR 审查（艺术设计、动画 Bug、是否人类化）。
-- **ChatGPT / 本地 Codex CLI（`gpt-6.2-astra` @ `max`，你）** 专注负责 **动画实现与渲染**：认领已派发的 Issue，使用 **Remotion** 完成工程实现、接入 Gemini 交付的配音与配乐轨、运行门禁校验、本地渲染并切出 `<10 MB` 审片切片，提交 PR 并按审查意见定点返工。
+- **ChatGPT / 本地 Codex CLI（`gpt-6.2-astra` @ `max`，你）** 专注负责 **动画实现与渲染**：认领已派发的 Issue，使用 **Remotion** 完成工程实现、接入 Gemini 交付的配音与配乐轨、运行门禁与 3B1B 配色合规校验、本地渲染母片，提交 PR 并按审查意见定点返工。
 
 动手前必读：[制作流程 v2](docs/production-flow.md)、[视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) 与 [cs336-lecture-animation Skill](production/cs336-lecture-animation/SKILL.md)。不要另起炉灶重写渲染器。
 
@@ -15,7 +15,7 @@
 | `intake/<id>/` | Gemini Agent | **只读**。严禁擅自改写定稿的 `transcript.md`、`narration.json`、`storyboard.md`、`sources.md` 或 `brief.json`。若发现事实/时间码冲突，在 Issue/PR 留言反馈给 Gemini。 |
 | `local/voice/<id>/` | Gemini Agent | **只读**。存放已签核的 Gemini TTS 音频与时长清单（不进 Git）。不得自行重新生成或替换配音。 |
 | `lectures/<id>/` | **Codex CLI（你）** | **读写主战场**。由 `pipeline/lecture.py bootstrap <id>` 初始化，在此编写 Remotion 场景、共享视觉组件、数据与时钟配置。 |
-| `local/renders/<id>/`、`local/review-clips/<id>/` | **Codex CLI（你）** | **读写输出区（不进 Git）**。存放本地渲染的审片 MP4 及 `<10 MB` 低码率审片切片与 `review-index.json`。 |
+| `local/renders/<id>/` | **Codex CLI（你）** | **读写输出区（不进 Git）**。存放本地渲染的带声审片母片 MP4，直接供本机 Gemini Agent 多模态审片。 |
 | `editions/`、`film/`、`lectures/l15-upper/` | 历史定版 | **只读封存**。不得重排、覆盖或将新规则倒套到历史成片。 |
 
 ---
@@ -37,8 +37,9 @@
 提交或更新 PR 前，必须在本地依次跑通以下门禁：
 
 ```bash
-# 1. 源稿与工程基础校验
+# 1. 源稿、3B1B 配色宪法与工程基础校验
 python3 pipeline/lecture.py check <id>
+python3 pipeline/check_palette.py lectures/<id>
 python3 -m unittest discover -s pipeline/tests
 
 # 2. Remotion 工程类型、视觉与帧钟校验
@@ -48,19 +49,11 @@ npm run lint:visuals
 npm run check:frames
 ```
 
-### 本地渲染与 `<10 MB` 审片切片（供 Gemini 多模态审片）
+### 本地渲染审片母片（供 Gemini 直接多模态审查）
 
-完成自检后，在本地渲染待审片段或整片 MP4（放到 `local/renders/<id>/`，不提交到 Git），再用统一脚本切出 `<10 MB` 的 720p/24fps 审片切片：
+完成自检后，在本地渲染带声审片母片 MP4 至 `local/renders/<id>/`（不提交到 Git；不再强制压制 `<10 MB` 网页版小切片，如需外传小片可按需选用 `pipeline/review_clips.py`）：
 
-```bash
-python3 pipeline/review_clips.py \
-  --input local/renders/<id>/<output>.mp4 \
-  --out local/review-clips/<id> \
-  --srt local/voice/<id>/captions.srt
-```
-
-- 切片输出目录 `local/review-clips/<id>/` 会附带 `review-index.json`，供本机 Gemini Agent 直接读取视频画面与声音做多模态审查。
-- 在 PR 描述中按 `.github/PULL_REQUEST_TEMPLATE.md` 填全自检结果、渲染版本、审片切片路径与已知限制，关联 `Closes #<issue>`，并将 PR 标签设为 `stage:in-review` + `owner:gemini`。
+- 在 PR 描述中按 `.github/PULL_REQUEST_TEMPLATE.md` 填全自检结果、渲染版本与本地母片路径（如 `local/renders/<id>/<output>.mp4`），关联 `Closes #<issue>`，并将 PR 标签设为 `stage:in-review` + `owner:gemini`。
 
 ---
 

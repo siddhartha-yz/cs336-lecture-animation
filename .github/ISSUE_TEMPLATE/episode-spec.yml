@@ -61,7 +61,7 @@ body:
           required: true
         - label: "所有镜头帧数与切点严格由 voice-manifest.json / 60fps 整数帧表驱动"
           required: true
-        - label: "已通过 python3 pipeline/lecture.py check <id> 与 npm run typecheck / lint:visuals / check:frames"
+        - label: "已通过 python3 pipeline/lecture.py check <id>、python3 pipeline/check_palette.py lectures/<id> 与 npm run typecheck / lint:visuals / check:frames"
           required: true
-        - label: "已在本地渲染审片 MP4 并使用 pipeline/review_clips.py 生成 <10MB 切片供 Gemini 审查"
+        - label: "已在本地渲染带声审片母片 MP4 至 local/renders/<id>/ 供 Gemini 直接多模态审查"
           required: true

@@ -20,9 +20,10 @@ jobs:
           cache-dependency-path: |
             lectures/l15-upper/package-lock.json
             production/cs336-lecture-animation/assets/remotion-starter/package-lock.json
-      - name: Intake and cue validation
+      - name: Intake, 3B1B palette, and cue validation
         run: |
           python3 pipeline/lecture.py check-all
+          python3 pipeline/check_palette.py
           python3 -m unittest discover -s pipeline/tests
       - name: Lecture 15 upper source and frame clock
         working-directory: lectures/l15-upper

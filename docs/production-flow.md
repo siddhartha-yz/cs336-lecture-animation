@@ -12,10 +12,11 @@
 [Codex CLI]    认领 Issue → bootstrap Remotion 工程 → 编写场景 (lectures/<id>/)
         │  stage:in-progress
         ▼
-[Codex CLI]    typecheck / lint:visuals / check:frames → 本地渲染 → 切 <10MB 审片片
+[Codex CLI]    3B1B 配色扫描 / typecheck / lint:visuals / check:frames → 本地渲染审片母片
         │  开 PR (stage:in-review)
         ▼
-[Gemini Agent] 代码 diff + 多模态看片听音审查 ──(有阻塞项)──▶ stage:changes-requested ──▶ Codex 返工
+[Gemini Agent] 代码 diff + 本地母片多模态审查（艺术设计 / 动画 Bug / 是否人类化）
+        │  (有阻塞项)──▶ stage:changes-requested ──▶ Codex 返工
         │  (0 阻塞项)
         ▼
 [Gemini Agent] PR Approve (stage:approved) ──▶ 用户最终确认合并与发布
@@ -83,19 +84,12 @@ npm run check:frames
 ```
 
 - 严格按 `local/voice/<id>/voice-manifest.json` 写入 `src/data/cut.json` 帧数，先做试点首幕样片过审再铺整片。
-- 渲染完成后，用 `pipeline/review_clips.py` 切出 `<10 MB` 的 720p/24fps 审片切片：
-
-```bash
-python3 pipeline/review_clips.py \
-  --input local/renders/l01/l01-pilot.mp4 \
-  --out local/review-clips/l01
-```
-
-- 提交代码 PR（不含音视频），在 PR 中贴出本地命令通过记录与 `local/review-clips/<id>/review-index.json` 摘要，切为 `stage:in-review`。
+- 提交 PR 前必须通过 `python3 pipeline/check_palette.py lectures/<id>`（CI 也会自动扫描全仓 3B1B 色板合规性）。
+- 在本地渲染带声审片母片至 `local/renders/<id>/`（不进 Git；无需强制切 `<10 MB` 小片，如需外传小片可按需选用 `pipeline/review_clips.py`），在 PR 中贴出自检结果与本地母片路径，切为 `stage:in-review`。
 
 ### 阶段 4：多模态审查与返工闭环（Gemini Agent）
 
-- Gemini Agent 同时检查 **PR 代码 diff** 与 **本机 `local/review-clips/<id>/` 切片视频/音频**。
+- Gemini Agent 同时检查 **PR 代码 diff** 与 **本机 `local/renders/<id>/*.mp4` 审片母片**，按 **艺术设计 / 动画 Bug / 是否人类化** 三维度严格把关。
 - 发现问题时，用 `production/cs336-lecture-animation/scripts/locate_feedback.py` 将时间码定位到精确镜号和帧号，在 PR Review 中分列「必须修」与「可选」，退回 Codex CLI 精确返工；0 阻塞项时 `APPROVE` 并交由用户最终确认合并。
 
 ---

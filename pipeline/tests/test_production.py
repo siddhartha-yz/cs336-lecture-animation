@@ -9,6 +9,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import lecture
 import score
 import gemini_tts
+import gemini_music
+import check_palette
 import review_clips
 import dispatch_codex
 sys.path.insert(0,str(lecture.KIT/"scripts"))
@@ -162,3 +164,34 @@ class V2WorkflowTests(unittest.TestCase):
         self.assertEqual(cmd[:5], ["codex", "exec", "-m", "gpt-6.2-astra", "-c"])
         self.assertIn('model_reasoning_effort="max"', cmd)
         self.assertIn("sandbox_workspace_write.network_access=true", cmd)
+
+    def test_check_palette_enforces_3b1b_swatches_and_blocks_hardcoded_colors(self):
+        with tempfile.TemporaryDirectory() as temp:
+            lec = Path(temp) / "l02"
+            (lec / "src/theme").mkdir(parents=True)
+            entries = "\n".join(f"  {k}: '{v}'," for k, v in check_palette.CANONICAL_PALETTE.items())
+            (lec / "src/theme/palette.ts").write_text(
+                f"export const PALETTE = {{\n{entries}\n}} as const;\nexport const PAPER_EDGE = '#C8C6BE';\n",
+                encoding="utf-8",
+            )
+            (lec / "src/scene.ts").write_text("import {PALETTE} from './theme/palette';\nexport const bg = PALETTE.bg;\n", encoding="utf-8")
+            self.assertEqual(check_palette.check_lecture_dir(lec), [])
+
+            (lec / "src/scene.ts").write_text("export const bad = '#0f172a';\n", encoding="utf-8")
+            errs = check_palette.check_lecture_dir(lec)
+            self.assertTrue(any("#0f172a" in e for e in errs))
+
+            (lec / "src/scene.ts").write_text("export const grad = 'linear-gradient(#000, #fff)';\n", encoding="utf-8")
+            errs = check_palette.check_lecture_dir(lec)
+            self.assertTrue(any("渐变" in e for e in errs))
+
+            (lec / "src/scene.ts").write_text("export const ok = 'rgb(a)';\nexport const bad = 'rgba(12, 34, 56, 0.5)';\n", encoding="utf-8")
+            errs = check_palette.check_lecture_dir(lec)
+            self.assertEqual(len(errs), 1)
+            self.assertIn("rgba(12, 34, 56, 0.5)", errs[0])
+
+    def test_gemini_music_payload_and_mime_extension(self):
+        payload = gemini_music.build_music_payload("calm piano instrumental")
+        self.assertEqual(payload["generationConfig"]["responseModalities"], ["AUDIO", "TEXT"])
+        self.assertEqual(gemini_music.ext_from_mime("audio/mpeg"), ".mp3")
+        self.assertEqual(gemini_music.ext_from_mime("audio/wav"), ".wav")
