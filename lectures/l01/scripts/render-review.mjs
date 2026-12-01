@@ -6,7 +6,9 @@ import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {editFrames,historical} from '../src/edits.mjs';
 import {readCut} from './sidecars.mjs';
+import browserTools from './local-browser.cjs';
 export function renderReview(edition,args){
+  browserTools.applyGpuEnv();
   const editions={act1:'Act1','act2-3':'Act2-3',act4:'Act4',full:'Full'};
   if(!editions[edition])throw Error('Unknown review edit: '+edition);
   const archive=historical(edition);
@@ -29,7 +31,8 @@ export function renderReview(edition,args){
     const pcm=join(dir,'dialogue.wav'),video=join(dir,'picture.mp4'),candidate=join(dir,'review.mp4');
     run('python3',[script,voice,pcm,'--edit',edition]);
     run(process.execPath,['scripts/remotion-local.cjs','render','src/index.ts',editions[edition],video,
-      '--muted','--codec=h264','--crf=17','--x264-preset=veryfast','--color-space=bt709','--concurrency=8','--log=warn']);
+      '--muted','--codec=h264',...browserTools.videoEncodeCliFlags({bitrate:'8M',crf:17}),'--color-space=bt709',
+      `--concurrency=${browserTools.defaultConcurrency()}`,'--log=warn']);
     run('ffmpeg',['-v','error','-nostdin','-i',video,'-i',pcm,'-map','0:v:0','-map','1:a:0',
       '-c:v','copy','-c:a','aac','-b:a','192k','-metadata:s:a:0','language='+(archive?'zho':'eng'),'-movflags','+faststart',candidate]);
     const {streams}=JSON.parse(run('ffprobe',['-v','error','-show_streams','-of','json',candidate],true));

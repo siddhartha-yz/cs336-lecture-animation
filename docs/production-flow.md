@@ -12,7 +12,10 @@
 [Codex CLI]    认领 Issue → bootstrap Remotion 工程 → 编写场景 (lectures/<id>/)
         │  stage:in-progress
         ▼
-[Codex CLI]    3B1B 配色扫描 / typecheck / lint:visuals / check:frames → 本地渲染审片母片
+[Codex CLI]    3B1B 配色扫描 / typecheck / lint:visuals / check:frames + 单帧 still 抽检
+        │  退出沙箱
+        ▼
+[宿主机独显]    pipeline/render_host.py（PRIME Offload + angle-egl + h264_nvenc + 16 并发）渲染审片母片
         │  开 PR (stage:in-review)
         ▼
 [Gemini Agent] 代码 diff + 本地母片多模态审查（艺术设计 / 动画 Bug / 是否人类化）
@@ -85,7 +88,7 @@ npm run check:frames
 
 - 严格按 `local/voice/<id>/voice-manifest.json` 写入 `src/data/cut.json` 帧数，先做试点首幕样片过审再铺整片。
 - 提交 PR 前必须通过 `python3 pipeline/check_palette.py lectures/<id>`（CI 也会自动扫描全仓 3B1B 色板合规性）。
-- 在本地渲染带声审片母片至 `local/renders/<id>/`（不进 Git；无需强制切 `<10 MB` 小片，如需外传小片可按需选用 `pipeline/review_clips.py`），在 PR 中贴出自检结果与本地母片路径，切为 `stage:in-review`。
+- **沙箱外独显渲染母片**：Codex 沙箱内仅执行静态门禁与关键帧 `still` 抽检，禁止在受限沙箱内跑整幕/整片 CPU 软编；退出后由 `dispatch_codex.py` 自动接力（或单独调用 `python3 pipeline/render_host.py <id> [--act <k> | --script render:full | --shots] [--worktree <branch>]`）在宿主机调用 RTX 独显（PRIME Offload + `chrome-for-testing` + `angle-egl` + `h264_nvenc` + 16 并发）输出带声审片母片至 `local/renders/<id>/`，在 PR 中贴出自检结果与本地母片路径，切为 `stage:in-review`。
 
 ### 阶段 4：多模态审查与返工闭环（Gemini Agent）
 
