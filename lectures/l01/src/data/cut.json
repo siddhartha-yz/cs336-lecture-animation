@@ -2,9 +2,9 @@
   "title": "把字拼成词元",
   "lecture": 1,
   "fps": 60,
-  "format": "pilot",
+  "format": "engineering",
   "demo": false,
-  "audioTag": "l01-pilot",
+  "audioTag": "l01-act1",
   "speed_clamp": [
     0.97,
     1.04
@@ -14,98 +14,103 @@
       "id": "cold_open",
       "kind": "body",
       "title": "同一把切刀",
-      "chapter": "分词",
-      "frames": 1291,
       "apparatus": "token-bench",
+      "frames": 1134,
+      "chapter": "分词",
       "stableFrames": [
-        228,
-        610,
-        708,
-        811,
-        973,
-        1269
+        214,
+        510,
+        587,
+        682,
+        837,
+        1128
       ],
       "cues": {
-        "open": 22,
-        "specimens": 361,
-        "spelling": 564,
-        "arithmetic": 662,
-        "language": 758,
-        "space": 874,
-        "converge": 1071
+        "open": 0,
+        "specimens": 260,
+        "spelling": 478,
+        "arithmetic": 553,
+        "language": 634,
+        "space": 799,
+        "converge": 882
       },
       "beats": [
         {
           "cue": "open",
-          "wordFrame": 22,
+          "wordFrame": 0,
           "kind": "highlight"
         },
         {
           "cue": "specimens",
-          "wordFrame": 361,
+          "wordFrame": 260,
           "kind": "highlight"
         },
         {
           "cue": "spelling",
-          "wordFrame": 564,
+          "wordFrame": 478,
           "kind": "highlight"
         },
         {
           "cue": "arithmetic",
-          "wordFrame": 662,
+          "wordFrame": 553,
           "kind": "number"
         },
         {
           "cue": "language",
-          "wordFrame": 758,
+          "wordFrame": 634,
           "kind": "number"
         },
         {
           "cue": "space",
-          "wordFrame": 874,
+          "wordFrame": 799,
           "kind": "highlight"
         },
         {
           "cue": "converge",
-          "wordFrame": 1071,
+          "wordFrame": 882,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          317,
+          0,
+          239,
           "大模型里最让人头疼、却又绕不开的一环，就是分词。"
         ],
         [
-          361,
-          539,
+          260,
+          450,
           "很多看起来像模型本身犯傻的怪毛病，"
         ],
         [
-          564,
-          645,
+          459,
+          537,
           "比如拼不对单词、"
         ],
         [
-          662,
-          738,
+          553,
+          615,
           "简单算术翻车、"
         ],
         [
-          758,
-          847,
+          634,
+          732,
           "非英语表现差一截，"
         ],
         [
-          874,
-          1044,
-          "甚至末尾多一个空格就会弹出警告，"
+          740,
+          865,
+          "甚至末尾多一个空格就弹警告，"
         ],
         [
-          1071,
-          1270,
-          "追到根上，其实全都出在分词这一步。"
+          882,
+          933,
+          "追到根上，"
+        ],
+        [
+          951,
+          1065,
+          "其实全都出在分词这一步。"
         ]
       ]
     },
@@ -113,102 +118,865 @@
       "id": "token_atom",
       "kind": "body",
       "title": "从词块到行号",
-      "chapter": "词元",
-      "frames": 1137,
       "apparatus": "token-bench",
-      "stableFrames": [
-        0,
-        400,
-        569,
-        870,
-        1027,
-        1135
-      ],
+      "frames": 1134,
       "handoff": {
         "kind": "carry",
         "from": "cold_open"
       },
+      "stableFrames": [
+        0,
+        409,
+        555,
+        868,
+        1072
+      ],
       "cues": {
-        "input": 22,
-        "encode": 277,
-        "decode": 531,
-        "atom": 667,
-        "context": 832,
-        "lookup": 945,
-        "unit": 1042
+        "input": 20,
+        "encode": 269,
+        "decode": 496,
+        "atom": 651,
+        "context": 815,
+        "lookup": 921,
+        "unit": 997
       },
       "beats": [
         {
           "cue": "input",
-          "wordFrame": 22,
+          "wordFrame": 20,
           "kind": "highlight"
         },
         {
           "cue": "encode",
-          "wordFrame": 277,
+          "wordFrame": 269,
           "kind": "number"
         },
         {
           "cue": "decode",
-          "wordFrame": 531,
+          "wordFrame": 496,
           "kind": "highlight"
         },
         {
           "cue": "atom",
-          "wordFrame": 667,
+          "wordFrame": 651,
           "kind": "highlight"
         },
         {
           "cue": "context",
-          "wordFrame": 832,
+          "wordFrame": 815,
           "kind": "number"
         },
         {
           "cue": "lookup",
-          "wordFrame": 945,
+          "wordFrame": 921,
           "kind": "number"
         },
         {
           "cue": "unit",
-          "wordFrame": 1042,
+          "wordFrame": 997,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          242,
+          20,
+          232,
           "在 Transformer 的世界里，文本不会直接输入神经网络。"
         ],
         [
-          277,
-          507,
-          "分词器先把字符串翻译成一串整数，也就是 token，"
+          269,
+          427,
+          "分词器先把字符串翻译成一串整数，"
         ],
         [
-          531,
-          628,
+          433,
+          483,
+          "也就是 token，"
+        ],
+        [
+          496,
+          599,
           "解码时再翻回文字。"
         ],
         [
-          667,
-          806,
+          651,
+          783,
           "你可以把 token 看作大模型的原子，"
         ],
         [
-          832,
-          925,
+          815,
+          903,
           "上下文窗口按它算，"
         ],
         [
-          945,
-          1020,
+          921,
+          989,
           "嵌入表按它查，"
         ],
         [
-          1042,
-          1136,
+          997,
+          1093,
           "一切都以它为单位。"
+        ]
+      ],
+      "black_tail": 12
+    },
+    {
+      "id": "unicode_limit",
+      "kind": "body",
+      "title": "给字符一个坐标",
+      "apparatus": "unicode-desk",
+      "frames": 1010,
+      "handoff": {
+        "kind": "reset",
+        "from": "token_atom"
+      },
+      "black_head": 12,
+      "stableFrames": [
+        340,
+        665,
+        753,
+        931
+      ],
+      "cues": {
+        "chars": 42,
+        "point": 164,
+        "number": 241,
+        "unicode": 311,
+        "why": 390,
+        "count": 638,
+        "vocab": 711,
+        "update": 893,
+        "unstable": 957
+      },
+      "beats": [
+        {
+          "cue": "chars",
+          "wordFrame": 42,
+          "kind": "highlight"
+        },
+        {
+          "cue": "point",
+          "wordFrame": 164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "number",
+          "wordFrame": 241,
+          "kind": "number"
+        },
+        {
+          "cue": "unicode",
+          "wordFrame": 311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "wordFrame": 390,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "wordFrame": 638,
+          "kind": "number"
+        },
+        {
+          "cue": "vocab",
+          "wordFrame": 711,
+          "kind": "number"
+        },
+        {
+          "cue": "update",
+          "wordFrame": 893,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unstable",
+          "wordFrame": 957,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          42,
+          74,
+          "那问题来了："
+        ],
+        [
+          90,
+          289,
+          "计算机里每个字符本来就有一个整数编号，"
+        ],
+        [
+          301,
+          364,
+          "也就是 Unicode 码点，"
+        ],
+        [
+          390,
+          500,
+          "为什么不直接拿码点当 token？"
+        ],
+        [
+          525,
+          701,
+          "一方面，Unicode 大约有十五万个字符，"
+        ],
+        [
+          711,
+          778,
+          "词表太庞大；"
+        ],
+        [
+          801,
+          847,
+          "更麻烦的是，"
+        ],
+        [
+          854,
+          942,
+          "这个标准还在不断更新，"
+        ],
+        [
+          957,
+          989,
+          "并不稳定。"
+        ]
+      ]
+    },
+    {
+      "id": "utf8_tradeoff",
+      "kind": "body",
+      "title": "四个字符，十个字节",
+      "apparatus": "unicode-desk",
+      "frames": 1290,
+      "handoff": {
+        "kind": "carry",
+        "from": "unicode_limit"
+      },
+      "stableFrames": [
+        302,
+        477,
+        680,
+        1016,
+        1205
+      ],
+      "cues": {
+        "utf": 127,
+        "expand": 239,
+        "byteCount": 462,
+        "cover": 535,
+        "one": 763,
+        "long": 949,
+        "context": 1082,
+        "attention": 1136
+      },
+      "beats": [
+        {
+          "cue": "utf",
+          "wordFrame": 127,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
+          "wordFrame": 239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byteCount",
+          "wordFrame": 462,
+          "kind": "number"
+        },
+        {
+          "cue": "cover",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "wordFrame": 763,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "wordFrame": 949,
+          "kind": "number"
+        },
+        {
+          "cue": "context",
+          "wordFrame": 1082,
+          "kind": "number"
+        },
+        {
+          "cue": "attention",
+          "wordFrame": 1136,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          104,
+          "于是我们退一步，"
+        ],
+        [
+          125,
+          323,
+          "用 UTF-8 把每个字符编成一到四个字节。"
+        ],
+        [
+          361,
+          526,
+          "这样词表立刻小到只剩 256 个取值，"
+        ],
+        [
+          535,
+          657,
+          "任何语言和符号都不会漏。"
+        ],
+        [
+          709,
+          846,
+          "可如果一个字节就算一个 token，"
+        ],
+        [
+          856,
+          1031,
+          "原本很短的话也会被拉成极长的序列，"
+        ],
+        [
+          1043,
+          1263,
+          "有限的上下文窗口和二次增长的注意力根本吃不消。"
+        ]
+      ],
+      "black_tail": 12
+    },
+    {
+      "id": "core_question",
+      "kind": "question",
+      "title": "基本单位怎么造",
+      "apparatus": "balance",
+      "frames": 705,
+      "handoff": {
+        "kind": "reset",
+        "from": "utf8_tradeoff"
+      },
+      "black_head": 12,
+      "prompt": "模型处理文本的基本单位到底该怎么造出来？",
+      "cues": {
+        "base": 130,
+        "short": 281,
+        "vocab": 377,
+        "ask": 472,
+        "turn": 601,
+        "speechEnd": 668
+      },
+      "beats": [
+        {
+          "cue": "base",
+          "wordFrame": 130,
+          "kind": "number"
+        },
+        {
+          "cue": "short",
+          "wordFrame": 281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vocab",
+          "wordFrame": 377,
+          "kind": "number"
+        },
+        {
+          "cue": "ask",
+          "wordFrame": 472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turn",
+          "wordFrame": 601,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          39,
+          253,
+          "既要保住 UTF-8 字节流这个万无一失的底座，"
+        ],
+        [
+          260,
+          339,
+          "又想把序列压短、"
+        ],
+        [
+          348,
+          450,
+          "还能自由调节词表大小，"
+        ],
+        [
+          469,
+          668,
+          "模型处理文本的基本单位到底该怎么造出来？"
+        ]
+      ]
+    },
+    {
+      "id": "op",
+      "kind": "op",
+      "title": "把字拼成词元",
+      "frames": 300,
+      "handoff": {
+        "kind": "gate",
+        "from": "core_question"
+      },
+      "opens_into": {
+        "id": "bpe_idea",
+        "origin": [
+          318,
+          385
+        ]
+      },
+      "cues": {
+        "title": 53
+      },
+      "captions": []
+    },
+    {
+      "id": "bpe_idea",
+      "kind": "body",
+      "title": "扫描与铸造",
+      "apparatus": "merge-bench",
+      "frames": 1119,
+      "handoff": {
+        "kind": "gate",
+        "from": "op"
+      },
+      "stableFrames": [
+        0,
+        492,
+        657,
+        869,
+        1060
+      ],
+      "cues": {
+        "answer": 38,
+        "bpe": 169,
+        "plain": 263,
+        "long": 378,
+        "scan": 485,
+        "find": 553,
+        "most": 623,
+        "mint": 739,
+        "store": 832,
+        "replace": 932,
+        "land": 1060
+      },
+      "beats": [
+        {
+          "cue": "answer",
+          "wordFrame": 38,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bpe",
+          "wordFrame": 169,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plain",
+          "wordFrame": 263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "wordFrame": 378,
+          "kind": "number"
+        },
+        {
+          "cue": "scan",
+          "wordFrame": 485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "find",
+          "wordFrame": 553,
+          "kind": "highlight"
+        },
+        {
+          "cue": "most",
+          "wordFrame": 623,
+          "kind": "number"
+        },
+        {
+          "cue": "mint",
+          "wordFrame": 739,
+          "kind": "number"
+        },
+        {
+          "cue": "store",
+          "wordFrame": 832,
+          "kind": "number"
+        },
+        {
+          "cue": "replace",
+          "wordFrame": 932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "land",
+          "wordFrame": 1060,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          38,
+          195,
+          "答案就是字节对编码，BPE。"
+        ],
+        [
+          262,
+          335,
+          "它的想法非常朴素："
+        ],
+        [
+          353,
+          440,
+          "既然序列太长，"
+        ],
+        [
+          452,
+          548,
+          "就反复扫描当前序列，"
+        ],
+        [
+          553,
+          723,
+          "找出出现次数最多的那一对相邻元素，"
+        ],
+        [
+          733,
+          877,
+          "铸造一个全新的 token 放进词表，"
+        ],
+        [
+          932,
+          1091,
+          "再把序列里所有这一对都替换成它。"
+        ]
+      ]
+    },
+    {
+      "id": "bpe_trace",
+      "kind": "body",
+      "title": "十一格怎样变五格",
+      "apparatus": "merge-bench",
+      "frames": 1365,
+      "handoff": {
+        "kind": "carry",
+        "from": "bpe_idea"
+      },
+      "stableFrames": [
+        130,
+        450,
+        631,
+        940,
+        1222,
+        1324
+      ],
+      "cues": {
+        "rewind": 28,
+        "original": 118,
+        "first": 227,
+        "z": 383,
+        "shrinkZ": 515,
+        "nine": 541,
+        "five": 673,
+        "second": 713,
+        "y": 865,
+        "shrinkY": 895,
+        "seven": 919,
+        "six": 984,
+        "third": 1031,
+        "x": 1097,
+        "shrinkX": 1187,
+        "lastFive": 1217,
+        "lastSeven": 1330
+      },
+      "beats": [
+        {
+          "cue": "rewind",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "original",
+          "wordFrame": 118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "wordFrame": 227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "z",
+          "wordFrame": 383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrinkZ",
+          "wordFrame": 515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nine",
+          "wordFrame": 541,
+          "kind": "number"
+        },
+        {
+          "cue": "five",
+          "wordFrame": 673,
+          "kind": "number"
+        },
+        {
+          "cue": "second",
+          "wordFrame": 713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "y",
+          "wordFrame": 865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrinkY",
+          "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seven",
+          "wordFrame": 919,
+          "kind": "number"
+        },
+        {
+          "cue": "six",
+          "wordFrame": 984,
+          "kind": "number"
+        },
+        {
+          "cue": "third",
+          "wordFrame": 1031,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x",
+          "wordFrame": 1097,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrinkX",
+          "wordFrame": 1187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lastFive",
+          "wordFrame": 1217,
+          "kind": "number"
+        },
+        {
+          "cue": "lastSeven",
+          "wordFrame": 1330,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          196,
+          "拿一段只有四个字母的十一格序列来看："
+        ],
+        [
+          227,
+          402,
+          "第一轮把出现最多的相邻对合成 Z，"
+        ],
+        [
+          421,
+          580,
+          "序列立刻从十一格缩成九格，"
+        ],
+        [
+          596,
+          685,
+          "词表从四涨到五；"
+        ],
+        [
+          712,
+          884,
+          "接着把下一对出现最多的合成 Y，"
+        ],
+        [
+          895,
+          950,
+          "缩成七格、"
+        ],
+        [
+          959,
+          998,
+          "词表到六；"
+        ],
+        [
+          1031,
+          1128,
+          "第三轮再合并成 X，"
+        ],
+        [
+          1138,
+          1241,
+          "十一格就压成了五格，"
+        ],
+        [
+          1261,
+          1347,
+          "词表也只涨到七。"
+        ]
+      ],
+      "black_tail": 12
+    },
+    {
+      "id": "bpe_to_bytes",
+      "kind": "body",
+      "title": "从字节出发，再回到文字",
+      "apparatus": "byte-dictionary",
+      "frames": 1384,
+      "handoff": {
+        "kind": "reset",
+        "from": "bpe_trace"
+      },
+      "black_head": 12,
+      "stableFrames": [
+        200,
+        380,
+        640,
+        843,
+        955,
+        1200,
+        1340
+      ],
+      "cues": {
+        "text": 18,
+        "base": 298,
+        "merge": 523,
+        "frequent": 550,
+        "append": 764,
+        "nextId": 805,
+        "compressed": 880,
+        "newText": 982,
+        "unseen": 1082,
+        "encode": 1162,
+        "decode": 1248,
+        "restored": 1294
+      },
+      "beats": [
+        {
+          "cue": "text",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "wordFrame": 298,
+          "kind": "number"
+        },
+        {
+          "cue": "merge",
+          "wordFrame": 523,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frequent",
+          "wordFrame": 550,
+          "kind": "highlight"
+        },
+        {
+          "cue": "append",
+          "wordFrame": 764,
+          "kind": "number"
+        },
+        {
+          "cue": "nextId",
+          "wordFrame": 805,
+          "kind": "number"
+        },
+        {
+          "cue": "compressed",
+          "wordFrame": 880,
+          "kind": "number"
+        },
+        {
+          "cue": "newText",
+          "wordFrame": 982,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unseen",
+          "wordFrame": 1082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "encode",
+          "wordFrame": 1162,
+          "kind": "number"
+        },
+        {
+          "cue": "decode",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restored",
+          "wordFrame": 1294,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          181,
+          "把这套办法搬回真实文本，"
+        ],
+        [
+          208,
+          445,
+          "只不过起点换成 256 个原始字节："
+        ],
+        [
+          468,
+          698,
+          "一遍遍合并最常见的相邻字节对，"
+        ],
+        [
+          729,
+          837,
+          "往词表里添新编号，"
+        ],
+        [
+          873,
+          969,
+          "既压短了训练序列，"
+        ],
+        [
+          976,
+          1229,
+          "也顺手学出了一套把任意新文本编成编号、"
+        ],
+        [
+          1235,
+          1365,
+          "再还原回文字的规则。"
         ]
       ]
     }

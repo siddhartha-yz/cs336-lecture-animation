@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the *encoded* pilot's burned caption edges in the phone-size safe area."""
+"""Check the encoded edit's burned caption edges in the phone-size safe area."""
 import argparse
 import json
 from pathlib import Path
@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 W, H = 480, 45  # bottom 180 lines of the 1920x1080 master, at quarter scale
 
 
-def inspect(path):
-    cut = json.loads((ROOT / "src/data/cut.json").read_text())
+def inspect(path, cut_file=ROOT / "src/data/pilot.json"):
+    cut = json.loads(cut_file.read_text())
     subtitles, mids, total = {}, set(), 0
     for shot in cut["scenes"]:
         for a, b, text in shot["captions"]:
@@ -51,4 +51,7 @@ def inspect(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("preview", type=Path)
-    inspect(parser.parse_args().preview)
+    parser.add_argument("--cut", type=Path, default=ROOT / "src/data/pilot.json",
+                        help="镜表；旧入口默认使用两镜 pilot.json")
+    args = parser.parse_args()
+    inspect(args.preview, args.cut)

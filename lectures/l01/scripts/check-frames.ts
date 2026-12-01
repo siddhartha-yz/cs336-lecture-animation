@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
+import {rounds,history,byteId,countPairs,expandId,rawText,newText} from '../src/data/bpe';
 import {posesFor} from '../src/story';
 import {ART_BOTTOM,captionAt,cut,FPS,FORMAT_EXEMPT,H,rows,W} from '../src/timeline';
 import {PALETTE as P,PAPER_EDGE} from '../src/theme/palette';
@@ -153,9 +154,20 @@ for(const row of cut.scenes){
   clock+=row.frames;
 }
 assert.equal(geometryErrors.length,0,geometryErrors.join('\n'));
-// This is a carry cut, including the matrix below the knife, not just two labels
-// at roughly the same position. Compare the complete native pose before encoding.
-const first=cut.scenes[0], second=cut.scenes[1];
-assert.deepEqual(posesFor(first,first.frames-1),posesFor(second,0),'两镜接点必须是同一原生姿态');
+for(const [i,scene] of cut.scenes.entries()){
+  if(scene.handoff?.kind==='carry'){
+    const prev=cut.scenes[i-1];
+    assert.deepEqual(posesFor(prev,prev.frames-1),posesFor(scene,0),scene.id+' 共姿态接点');
+  }
+  for(let f=0;f<(scene.black_head??0);f++)assert.deepEqual(posesFor(scene,f),[]);
+  for(let f=scene.frames-(scene.black_tail??0);f<scene.frames;f++)assert.deepEqual(posesFor(scene,f),[]);
+}
+assert.deepEqual(rounds.map(r=>r.map(t=>t.symbol).join('')),[rawText,'ZabdZabac','ZYdZYac','XdXac']);
+assert.equal(countPairs(rounds[0]).get('aa'),4);  // overlapping observations, two disjoint replacements
+for(const text of [rawText,newText]){
+  const ids=history(text).at(-1)!.map(t=>byteId(t.symbol));
+  assert.deepEqual(ids,text===rawText?[258,100,258,97,99]:[258,99]);
+  assert.deepEqual(ids.flatMap(expandId),Array.from(new TextEncoder().encode(text)));
+}
 writeFileSync(process.argv[2],JSON.stringify([...glyphs]));
 console.log(`Frame contract: ${clock} frames, ${glyphs.size} distinct CJK/full-width glyphs.`);

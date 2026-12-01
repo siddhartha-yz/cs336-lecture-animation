@@ -3,7 +3,6 @@
 import {mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {readCut} from './sidecars.mjs';
 
 const arg=process.argv.slice(2);
 if (arg.length>2) throw Error('Usage: npm run render:pilot -- [voice-directory] [output.mp4]');
@@ -18,7 +17,7 @@ function streams(file){
   return JSON.parse(run('ffprobe',['-v','error','-show_streams','-of','json',file],true)).streams;
 }
 run(process.execPath,['scripts/check-pilot.mjs',manifest]);
-const cut=readCut(),frames=cut.scenes.reduce((n,r)=>n+r.frames,0);
+const cut=JSON.parse(readFileSync('src/data/pilot.json','utf8')),frames=cut.scenes.reduce((n,r)=>n+r.frames,0);
 const wav=join(voice,JSON.parse(readFileSync(manifest,'utf8')).full_wav);
 const [pcm]=streams(wav);
 if(pcm.codec_name!=='pcm_s16le'||pcm.sample_rate!=='48000'||pcm.channels!==1||
@@ -27,7 +26,7 @@ mkdirSync(dirname(out),{recursive:true});
 const tmp=mkdtempSync(join(dirname(out),'.pilot-'));
 try{
   const video=join(tmp,'picture.mp4'),candidate=join(tmp,'preview.mp4');
-  run(process.execPath,['scripts/remotion-local.cjs','render','src/index.ts','Lecture',video,
+  run(process.execPath,['scripts/remotion-local.cjs','render','src/index.ts','Pilot',video,
     '--muted','--codec=h264','--crf=17','--x264-preset=veryfast','--color-space=bt709','--concurrency=6','--log=warn']);
   // Do not round or stretch the source. Its tail extends 7 ms beyond the last
   // video frame boundary; mapping the whole WAV retains those samples.

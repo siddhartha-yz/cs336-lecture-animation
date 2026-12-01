@@ -14,9 +14,9 @@ function square(g:Stage,x:number,y:number,h:number,sign:number,a:number,color:st
 
 // The two arrows have separate tracks. A packet going left reconstructs a
 // substring in the original order; it does not reverse the sequence of letters.
-function packet(g:Stage,t:number,reverse:boolean,ink:string,a:number){
+function packet(g:Stage,t:number,ink:string,a:number){
   if(t<0||t>=1)return;
-  const x=mix(reverse?1120:707,reverse?707:1120,move(t,1)),y=reverse?382:288;
+  const x=mix(707,1120,move(t,1)),y=288;
   g.data([x-13,y-5,26,10],ink,a);
 }
 
@@ -79,15 +79,21 @@ export function mapping(g:Stage,b?:Clock,a=1){
   // Encode temporarily opens the two cut boundaries. Reverse travel closes them:
   // the decoded text has ten contiguous letters, with no inserted separators.
   const cutOpen=move(enc,40)*(1-move(dec-18,57));
+  // One trip at a time. The source register, travelling piece and destination
+  // share one (word, id, ink, phase). A different segment cannot light up.
+  const tripFrames=b ? Math.min(34,Math.floor((b.row.cues.atom-b.row.cues.decode)/3)) : 34;
+  const phase=(i:number)=>(dec-i*tripFrames)/tripFrames;
+  const returned=dec>=3*tripFrames;
   let n=0;
   for(const [i,[word]] of fruit.entries()){
     const ink=tokenInk(i), split=move(enc,40), x=L+n*39+cutOpen*i*12;
-    const decoded=decoding?move(dec-i*18-26,15):1;
+    const t=phase(i), dock=move(t-.70,.15);
+    const decoded=decoding&&!returned?(t<0?.19:t<1?.32+.68*dock:.64):1;
     const strength=focus>=0&&focus!==i?.20+.80*all:1;
     for(const [j,ch] of [...word].entries()){
-      letter(g,ch,x+(j+.5)*39,329,62,a*strength*(.19+.81*decoded));
+      letter(g,ch,x+(j+.5)*39,329,62,a*strength*decoded,decoding&&(returned||t>=0&&t<1)?ink:P.white);
     }
-    const lineA=a*split*strength;
+    const lineA=a*split*strength*(decoding&&!returned&&(t<0||t>=1)?.2:1);
     g.path([[x+3,369],[x+3,381],[x+word.length*39-3,381],[x+word.length*39-3,369]],ink,3,lineA,true);
     n+=word.length;
   }
@@ -110,20 +116,29 @@ export function mapping(g:Stage,b?:Clock,a=1){
   g.line([1125,382,699,382],P.gold,3,back,false,true);
   g.path([[718,372],[699,382],[718,392]],P.gold,3.5,back);
   label(g,'Encode',795,253,forward,P.cyan,'center',34);
-  label(g,'Decode',1050,417,back,P.gold,'center',34);
+  label(g,'Decode',1050,decoding?335:417,back,P.gold,'center',34);
   knife(g,gateX,335,a);
   square(g,outL-20,268,116,1,a*.82);
   square(g,R,268,116,-1,a*.82);
-  for(const [i,[,number]] of fruit.entries()){
+  for(const [i,[word,number]] of fruit.entries()){
     const x=slot(i),ink=tokenInk(i);
     const arrive=move(enc-27-i*29,17);
     const strength=focus>=0&&focus!==i?.20+.80*all:1;
-    const boxA=a*strength;
+    const t=phase(i), boxA=a*strength*(decoding&&!returned&&(t<0||t>=1)?.22:1);
     g.glass([x,281,outW,89],ink,boxA*(.18+.82*arrive));
     id(g,number,x+outW/2,326,45,boxA*arrive);
     if(i<fruit.length-1)letter(g,',',x+outW+gap/2,363,26,a*arrive);
-    if(encoding)packet(g,(enc-i*29)/42,false,ink,a);
-    if(decoding)packet(g,(dec-i*18)/34,true,ink,a);
+    if(encoding)packet(g,(enc-i*29)/42,ink,a);
+    if(decoding&&t>=0&&t<.86){
+      const left=fruit.slice(0,i).reduce((k,[s])=>k+s.length,0);
+      const dest=L+(left+word.length/2)*39+cutOpen*i*12, source=x+outW/2;
+      const xx=mix(source,dest,move(t-.12,.58));
+      const yy=373+53*move(t,.13)-53*move(t-.58,.18);
+      const alpha=a*(1-move(t-.70,.16));
+      const w=word.length*19+23;
+      g.glass([xx-w/2,yy+6,w,40],ink,alpha);
+      letter(g,word,xx,yy+26,29,alpha);
+    }
   }
   if(on(ctx)){
     const count=Math.min(3,Math.floor(ctx/23)+1), x=slot(0), end=slot(count-1)+outW;

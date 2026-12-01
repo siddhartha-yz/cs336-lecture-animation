@@ -8,9 +8,13 @@ import {posesFor} from './story';
 import {PALETTE} from './theme/palette';
 import {captionAt,cut,durationInFrames,FPS,H,rows,type Shot,W} from './timeline';
 
-type ShotProps={id:string;showCaps:boolean};
-function ShotCanvas({id,showCaps}:ShotProps){
-  const f=useCurrentFrame(),{width,height}=useVideoConfig(),row:Shot=rows[id];
+import pilotRaw from './data/pilot.json';
+import type {Cut} from './timeline';
+const pilot=pilotRaw as unknown as Cut;
+const pilotRows=Object.fromEntries(pilot.scenes.map(s=>[s.id,s]));
+type ShotProps={id:string;showCaps:boolean;legacy?:boolean};
+function ShotCanvas({id,showCaps,legacy=false}:ShotProps){
+  const f=useCurrentFrame(),{width,height}=useVideoConfig(),row:Shot=(legacy?pilotRows:rows)[id];
   const can=useRef<HTMLCanvasElement>(null),done=useRef(false);
   const [handle]=useState(()=>delayRender('Loading video assets: '+id));
   const [loaded,setLoaded]=useState(false);
@@ -40,13 +44,14 @@ function ShotCanvas({id,showCaps}:ShotProps){
   </AbsoluteFill>;
 }
 
-type EditProps={showCaps:boolean;audioMode:'silent'|'mix'|'dialogue'};
-function Edit({showCaps,audioMode}:EditProps){
-  const name=`audio/${cut.audioTag}/${audioMode}.m4a`;
+type EditProps={showCaps:boolean;audioMode:'silent'|'mix'|'dialogue';legacy?:boolean};
+function Edit({showCaps,audioMode,legacy=false}:EditProps){
+  const edit=legacy?pilot:cut;
+  const name=`audio/${edit.audioTag}/${audioMode}.m4a`;
   if(audioMode!=='silent'&&!getStaticFiles().some(f=>f.name===name))throw Error('Missing audio input: public/'+name);
   return <AbsoluteFill style={{background:PALETTE.bg}}>
-    <Series>{cut.scenes.map(s=><Series.Sequence key={s.id} name={s.title??s.id} durationInFrames={s.frames} premountFor={FPS}>
-      <ShotCanvas id={s.id} showCaps={showCaps}/>
+    <Series>{edit.scenes.map(s=><Series.Sequence key={s.id} name={s.title??s.id} durationInFrames={s.frames} premountFor={FPS}>
+      <ShotCanvas id={s.id} showCaps={showCaps} legacy={legacy}/>
     </Series.Sequence>)}</Series>
     {audioMode!=='silent'&&<Audio src={staticFile(name)}/>}
   </AbsoluteFill>;
@@ -56,6 +61,8 @@ export function Root(){
   return <>
     <Composition id="Lecture" component={Edit} durationInFrames={durationInFrames}
       fps={FPS} width={W} height={H} defaultProps={{showCaps:true,audioMode:'silent'}}/>
+    <Composition id="Pilot" component={Edit} durationInFrames={pilot.scenes.reduce((n,s)=>n+s.frames,0)}
+      fps={FPS} width={W} height={H} defaultProps={{showCaps:true,audioMode:'silent',legacy:true}}/>
     <Folder name="Shots">{cut.scenes.map(s=><Composition key={s.id} id={compositionId(s.id)} component={ShotCanvas}
       durationInFrames={s.frames} fps={FPS} width={W} height={H} defaultProps={{id:s.id,showCaps:false}}/>)}</Folder>
   </>;

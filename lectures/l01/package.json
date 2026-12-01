@@ -12,9 +12,10 @@
     "sidecars": "node scripts/sidecars.mjs",
     "captions:check": "node scripts/check-caption-fit.mjs",
     "lint:visuals": "node scripts/lint-visuals.mjs",
-    "check:frames": "node scripts/lint-visuals.mjs && node scripts/check-pilot.mjs",
+    "check:frames": "node scripts/lint-visuals.mjs && node scripts/check-act1.mjs && node scripts/check-pilot.mjs",
     "prerender": "npm run lint:visuals",
-    "render:pilot": "node scripts/render-pilot.mjs"
+    "render:pilot": "node scripts/render-pilot.mjs",
+    "render:act1": "node scripts/render-act1.mjs"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.534",
