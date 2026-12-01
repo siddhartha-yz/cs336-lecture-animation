@@ -23,9 +23,9 @@ function mystery(g:Stage,b:Clock){
   term(g,'ChatGPT',1672,204,28,P.white,hit(b,'prompt',20),'right');
 }
 function bill(g:Stage,b:Clock){
-  // closing.ts presents the cost desk until its "row" cue. Here the desk has
-  // a whole shot; that cue is its out-point, not a cut to the tokenizer gate.
-  closing(g,b);
+  // closing.ts presents the cost desk until its "row" cue. Hold the completed desk
+  // steady through the end of this shot so the engine cross-dissolves it smoothly.
+  closing(g,new Clock(b.row,Math.min(b.frame,b.row.cues.row-1)));
   const save=hit(b,'saving',22),pct=hit(b,'percent',20);
   brace(g,1028+3*19.7,733,(20-3)*19.7-3,P.gold,save);
   formula(g,'−17',1239,807,43,P.gold,save);
@@ -53,13 +53,13 @@ export function paintAct7(g:Stage,b:Clock,row:Shot,table:Record<string,Shot>):Po
       if(yy<y-44||yy>y+51)m.a*=.18;
     }
     const zoom=hit(b,'open',Math.max(1,focusOut-b.head));g.camera(1+.055*zoom,0,0,[930,Math.max(465,y)]);
-    gain(g,b.intro(.2)*(1-Math.max(0,1-(focusOut-b.frame)/8)));
+    gain(g,b.intro(.2)*(1-Math.max(0,1-(focusOut-b.frame)/20)));
     return [g.pose];
   }
   const scene=paint[row.id];if(!scene)return null;
   scene(g,b);
   // Shared archive desks already have their own lead-in.
   const shared=[trailingSpace,mystery,glitchCause,bill].includes(scene);
-  gain(g,(sample>=0?hit(b,'detail',12):shared?1:row.id==='revisit_loop'?.42+.58*b.intro(.25):b.intro(.25))*b.exit(.16));
+  gain(g,sample>=0?hit(b,'detail',20):shared?1:row.id==='revisit_loop'?.42+.58*b.intro(.25):1);
   return [g.pose];
 }
