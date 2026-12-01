@@ -1,0 +1,216 @@
+{
+  "title": "把字拼成词元",
+  "lecture": 1,
+  "fps": 60,
+  "format": "pilot",
+  "demo": false,
+  "audioTag": "l01-pilot",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "cold_open",
+      "kind": "body",
+      "title": "同一把切刀",
+      "chapter": "分词",
+      "frames": 1291,
+      "apparatus": "token-bench",
+      "stableFrames": [
+        228,
+        610,
+        708,
+        811,
+        973,
+        1269
+      ],
+      "cues": {
+        "open": 22,
+        "specimens": 361,
+        "spelling": 564,
+        "arithmetic": 662,
+        "language": 758,
+        "space": 874,
+        "converge": 1071
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "specimens",
+          "wordFrame": 361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spelling",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arithmetic",
+          "wordFrame": 662,
+          "kind": "number"
+        },
+        {
+          "cue": "language",
+          "wordFrame": 758,
+          "kind": "number"
+        },
+        {
+          "cue": "space",
+          "wordFrame": 874,
+          "kind": "highlight"
+        },
+        {
+          "cue": "converge",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          317,
+          "大模型里最让人头疼、却又绕不开的一环，就是分词。"
+        ],
+        [
+          361,
+          539,
+          "很多看起来像模型本身犯傻的怪毛病，"
+        ],
+        [
+          564,
+          645,
+          "比如拼不对单词、"
+        ],
+        [
+          662,
+          738,
+          "简单算术翻车、"
+        ],
+        [
+          758,
+          847,
+          "非英语表现差一截，"
+        ],
+        [
+          874,
+          1044,
+          "甚至末尾多一个空格就会弹出警告，"
+        ],
+        [
+          1071,
+          1270,
+          "追到根上，其实全都出在分词这一步。"
+        ]
+      ]
+    },
+    {
+      "id": "token_atom",
+      "kind": "body",
+      "title": "从词块到行号",
+      "chapter": "词元",
+      "frames": 1137,
+      "apparatus": "token-bench",
+      "stableFrames": [
+        0,
+        400,
+        569,
+        870,
+        1027,
+        1135
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "cold_open"
+      },
+      "cues": {
+        "input": 22,
+        "encode": 277,
+        "decode": 531,
+        "atom": 667,
+        "context": 832,
+        "lookup": 945,
+        "unit": 1042
+      },
+      "beats": [
+        {
+          "cue": "input",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "encode",
+          "wordFrame": 277,
+          "kind": "number"
+        },
+        {
+          "cue": "decode",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "atom",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "wordFrame": 832,
+          "kind": "number"
+        },
+        {
+          "cue": "lookup",
+          "wordFrame": 945,
+          "kind": "number"
+        },
+        {
+          "cue": "unit",
+          "wordFrame": 1042,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          242,
+          "在 Transformer 的世界里，文本不会直接输入神经网络。"
+        ],
+        [
+          277,
+          507,
+          "分词器先把字符串翻译成一串整数，也就是 token，"
+        ],
+        [
+          531,
+          628,
+          "解码时再翻回文字。"
+        ],
+        [
+          667,
+          806,
+          "你可以把 token 看作大模型的原子，"
+        ],
+        [
+          832,
+          925,
+          "上下文窗口按它算，"
+        ],
+        [
+          945,
+          1020,
+          "嵌入表按它查，"
+        ],
+        [
+          1042,
+          1136,
+          "一切都以它为单位。"
+        ]
+      ]
+    }
+  ]
+}
