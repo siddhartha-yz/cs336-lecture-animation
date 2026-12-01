@@ -72,9 +72,6 @@ export function orderQuestion(g:Stage,b:Clock){
     const lock=motion(b,'freeze');
     math(g,lock?'training  →  inference':'training',xQ,735,44,P.lightCyan,1,'left');
   }
-  // The signed WAV contains 24 quiet frames after the question, not 270.
-  // Give the eye a 270-frame decision arc without adding silence or frames.
-  g.countdown(b.frame,{kind:'prediction',start:c.decision,frames:270},832);
 }
 
 const toRule=([rank,left,right]:typeof rows[number]):Rule=>({left,right,name:left+right,id:rank+256});
