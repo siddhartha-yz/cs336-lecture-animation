@@ -16,211 +16,447 @@
     {
       "id": "regex_why",
       "kind": "body",
-      "title": "regex_why",
-      "apparatus": "act6-regex_why",
+      "title": "标点粘连",
+      "apparatus": "weld-and-cut",
       "frames": 1976,
       "black_head": 0,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
+        454,
         988,
-        1934
+        1919
       ],
       "cues": {
         "open": 0,
-        "mid": 988
+        "byte": 72,
+        "raw": 320,
+        "pathology": 469,
+        "paper": 660,
+        "word": 835,
+        "period": 1069,
+        "bang": 1136,
+        "question": 1224,
+        "newline": 1327,
+        "weld": 1454,
+        "slots": 1601,
+        "waste": 1675,
+        "seam": 1818
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 988,
+          "cue": "byte",
+          "wordFrame": 72,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "wordFrame": 320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pathology",
+          "wordFrame": 469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "word",
+          "wordFrame": 835,
+          "kind": "highlight"
+        },
+        {
+          "cue": "period",
+          "wordFrame": 1069,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bang",
+          "wordFrame": 1136,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newline",
+          "wordFrame": 1327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weld",
+          "wordFrame": 1454,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slots",
+          "wordFrame": 1601,
+          "kind": "number"
+        },
+        {
+          "cue": "waste",
+          "wordFrame": 1675,
+          "kind": "number"
+        },
+        {
+          "cue": "seam",
+          "wordFrame": 1818,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          12,
-          394,
+          0,
+          390,
           "假设把纯字节 BPE 直接放到几吉字节的原始网页语料上运行，"
         ],
         [
-          394,
-          852,
-          "一个恼人的毛病立刻露头——这也是二零一九年 GPT-2 论文点出的问题。"
+          390,
+          560,
+          "一个恼人的毛病立刻露头——"
         ],
         [
-          852,
-          1132,
+          560,
+          761,
+          "这也是二零一九年 GPT-2 论文点出的问题。"
+        ],
+        [
+          761,
+          1028,
           "像 dog 这样的高频词常紧挨各种句尾出现："
         ],
         [
-          1132,
-          1323,
+          1028,
+          1389,
           "带句号、感叹号、问号或换行符。"
         ],
         [
-          1323,
-          1616,
+          1389,
+          1675,
           "朴素 BPE 会把每种组合都焊成独立词元编号，"
         ],
         [
-          1616,
-          1769,
-          "把词义与标点硬绑在一起，"
-        ],
-        [
-          1769,
-          1960,
-          "白白烧掉数千个宝贵的词表名额。"
+          1675,
+          1955,
+          "把词义与标点硬绑在一起，白白烧掉数千个宝贵的词表名额。"
         ]
       ]
     },
     {
       "id": "regex_split",
       "kind": "body",
-      "title": "regex_split",
-      "apparatus": "act6-regex_split",
+      "title": "类别墙",
+      "apparatus": "weld-and-cut",
       "frames": 1996,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
+        459,
         998,
-        1954
+        1939
       ],
       "cues": {
-        "open": 12,
-        "mid": 998
+        "open": 0,
+        "barrier": 275,
+        "slice": 539,
+        "inside": 827,
+        "concat": 978,
+        "wall": 1159,
+        "leading": 1474,
+        "youID": 1753,
+        "world": 1842,
+        "worldID": 1906
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 998,
+          "cue": "barrier",
+          "wordFrame": 275,
           "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "wordFrame": 539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inside",
+          "wordFrame": 827,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concat",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wall",
+          "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leading",
+          "wordFrame": 1474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "youID",
+          "wordFrame": 1753,
+          "kind": "number"
+        },
+        {
+          "cue": "world",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "worldID",
+          "wordFrame": 1906,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          110,
+          24,
+          116,
           "为斩断跨界粘连，"
         ],
         [
-          110,
-          416,
+          116,
+          454,
           "工业级分词器在 BPE 接触字节前先筑起预切分屏障。"
         ],
         [
-          416,
-          675,
+          454,
+          766,
           "正则表达式从左往右把文本切成彼此隔离的片段，"
         ],
         [
-          675,
-          863,
+          766,
+          925,
           "BPE 只在各片段内部独立合并，"
         ],
         [
-          863,
-          945,
+          925,
+          1067,
           "最后顺次拼接，"
         ],
         [
-          945,
-          1086,
+          1067,
+          1234,
           "彻底禁止合并跨越类别墙。"
         ],
         [
-          1086,
-          1168,
+          1234,
+          1344,
           "关键转折在于："
         ],
         [
-          1168,
-          1403,
+          1344,
+          1579,
           "规则会刻意把词前紧邻的单个空格挂在词首，"
         ],
         [
-          1403,
-          1732,
+          1579,
+          1788,
           "使空格加 you 合为 GPT-2 的三百四十五号词元，"
         ],
         [
-          1732,
-          1980,
+          1788,
+          1975,
           "空格加 world 合为九百九十五号词元。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "regex_why"
       }
     },
     {
       "id": "gpt2_regex_anatomy",
       "kind": "body",
-      "title": "gpt2_regex_anatomy",
-      "apparatus": "act6-gpt2_regex_anatomy",
+      "title": "GPT-2 正则解剖",
+      "apparatus": "regex-bench",
       "frames": 2056,
       "black_head": 12,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
+        473,
         1028,
-        2014
+        1999
       ],
       "cues": {
         "open": 12,
-        "mid": 1028
+        "contractions": 347,
+        "say_s": 520,
+        "say_t": 545,
+        "say_re": 572,
+        "say_ve": 617,
+        "say_m": 656,
+        "say_ll": 684,
+        "say_d": 743,
+        "upper": 958,
+        "unicode": 1078,
+        "optional": 1181,
+        "letters": 1256,
+        "digits": 1354,
+        "punct": 1398,
+        "look": 1542,
+        "whitespace": 1606,
+        "consecutive": 1679,
+        "consume": 1771,
+        "last": 1868
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1028,
+          "cue": "contractions",
+          "wordFrame": 347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "say_s",
+          "wordFrame": 520,
+          "kind": "highlight"
+        },
+        {
+          "cue": "say_t",
+          "wordFrame": 545,
+          "kind": "highlight"
+        },
+        {
+          "cue": "say_re",
+          "wordFrame": 572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "say_ve",
+          "wordFrame": 617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "say_m",
+          "wordFrame": 656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "say_ll",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "say_d",
+          "wordFrame": 743,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upper",
+          "wordFrame": 958,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unicode",
+          "wordFrame": 1078,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optional",
+          "wordFrame": 1181,
+          "kind": "highlight"
+        },
+        {
+          "cue": "letters",
+          "wordFrame": 1256,
+          "kind": "highlight"
+        },
+        {
+          "cue": "digits",
+          "wordFrame": 1354,
+          "kind": "number"
+        },
+        {
+          "cue": "punct",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "look",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whitespace",
+          "wordFrame": 1606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "consecutive",
+          "wordFrame": 1679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "consume",
+          "wordFrame": 1771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "last",
+          "wordFrame": 1868,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          347,
+          25,
+          283,
           "从左往右拆解 GPT-2 在第三方正则库里的切分模式："
         ],
         [
-          347,
-          519,
+          283,
+          766,
           "第一支剥离七种英语撇号缩写，"
         ],
         [
-          519,
-          703,
+          766,
+          943,
           "只是当年漏加了忽略大小写标志，"
         ],
         [
-          703,
-          838,
+          943,
+          1026,
           "遇上大写缩写就会失灵；"
         ],
         [
-          838,
-          1378,
-          "随后三支用 Unicode 属性转义依次捕获带可选空格的任意语种字母串、数字串与标点串。"
+          1026,
+          1181,
+          "随后三支用 Unicode 属性转义依次捕获"
         ],
         [
-          1378,
-          1587,
+          1181,
+          1468,
+          "带可选空格的任意语种字母串、数字串与标点串。"
+        ],
+        [
+          1468,
+          1648,
           "最精妙的是空白分支的负向先行断言："
         ],
         [
-          1587,
-          1673,
+          1648,
+          1753,
           "面对连续空格，"
         ],
         [
-          1673,
-          1808,
+          1753,
+          1842,
           "它会吞下前面所有空格，"
         ],
         [
-          1808,
-          2040,
+          1842,
+          2034,
           "唯独留下最后一个空格嫁接给下一个单词。"
         ]
       ],
@@ -232,320 +468,546 @@
     {
       "id": "gpt4_cl100k_upgrades",
       "kind": "body",
-      "title": "gpt4_cl100k_upgrades",
-      "apparatus": "act6-gpt4_cl100k_upgrades",
+      "title": "cl100k_base",
+      "apparatus": "regex-bench",
       "frames": 1928,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
+        443,
         964,
-        1886
+        1871
       ],
       "cues": {
-        "open": 12,
-        "mid": 964
+        "open": 0,
+        "fifty": 473,
+        "hundred": 524,
+        "ignore": 703,
+        "long": 994,
+        "digits": 1210,
+        "blocks": 1324,
+        "newlines": 1645,
+        "indent": 1721,
+        "double": 1854
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 964,
+          "cue": "fifty",
+          "wordFrame": 473,
+          "kind": "number"
+        },
+        {
+          "cue": "hundred",
+          "wordFrame": 524,
+          "kind": "number"
+        },
+        {
+          "cue": "ignore",
+          "wordFrame": 703,
           "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "wordFrame": 994,
+          "kind": "highlight"
+        },
+        {
+          "cue": "digits",
+          "wordFrame": 1210,
+          "kind": "number"
+        },
+        {
+          "cue": "blocks",
+          "wordFrame": 1324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newlines",
+          "wordFrame": 1645,
+          "kind": "highlight"
+        },
+        {
+          "cue": "indent",
+          "wordFrame": 1721,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "wordFrame": 1854,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          309,
+          24,
+          330,
           "GPT-4 的十万级词表分词器精准修补了这些短板，"
         ],
         [
-          309,
-          496,
+          330,
+          612,
           "同时把词表从约五万翻倍至约十万。"
         ],
         [
-          496,
-          543,
-          "第一，"
+          612,
+          919,
+          "第一，内联忽略大小写标志统一了大小写缩写；"
         ],
         [
-          543,
-          754,
-          "内联忽略大小写标志统一了大小写缩写；"
+          919,
+          1127,
+          "第二，不再放任长串数字随意粘连，"
         ],
         [
-          754,
-          801,
-          "第二，"
-        ],
-        [
-          801,
-          953,
-          "不再放任长串数字随意粘连，"
-        ],
-        [
-          953,
-          1129,
+          1127,
+          1297,
           "严格限制每次匹配一至三位数字，"
         ],
         [
-          1129,
-          1305,
+          1297,
+          1486,
           "让零到九百九十九成为规整积木；"
         ],
         [
-          1305,
-          1352,
-          "第三，"
+          1486,
+          1645,
+          "第三，新版空白规则将"
         ],
         [
-          1352,
-          1912,
-          "新版空白规则将换行与多空格 Python 缩进合并为单词元——其首条合并二百五十六号正是双空格。"
+          1645,
+          1769,
+          "换行与多空格 Python 缩进合并为单词元——"
+        ],
+        [
+          1769,
+          1916,
+          "其首条合并二百五十六号正是双空格。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "gpt2_regex_anatomy"
       }
     },
     {
       "id": "naive_bpe_bottleneck",
       "kind": "body",
-      "title": "naive_bpe_bottleneck",
-      "apparatus": "act6-naive_bpe_bottleneck",
+      "title": "全量重扫",
+      "apparatus": "training-workbench",
       "frames": 2043,
       "black_head": 12,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
+        470,
         1021,
-        2001
+        1986
       ],
       "cues": {
         "open": 12,
-        "mid": 1021
+        "assignment": 270,
+        "merge": 522,
+        "scan": 559,
+        "rebuild": 779,
+        "toy": 900,
+        "corpus": 1086,
+        "merges": 1187,
+        "ops": 1618,
+        "ask": 1859
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1021,
+          "cue": "assignment",
+          "wordFrame": 270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "merge",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scan",
+          "wordFrame": 559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rebuild",
+          "wordFrame": 779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "toy",
+          "wordFrame": 900,
+          "kind": "number"
+        },
+        {
+          "cue": "corpus",
+          "wordFrame": 1086,
+          "kind": "number"
+        },
+        {
+          "cue": "merges",
+          "wordFrame": 1187,
+          "kind": "number"
+        },
+        {
+          "cue": "ops",
+          "wordFrame": 1618,
+          "kind": "number"
+        },
+        {
+          "cue": "ask",
+          "wordFrame": 1859,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          338,
+          12,
+          340,
           "接下来是斯坦福 CS336 作业一的真实性能考验。"
         ],
         [
-          338,
-          570,
+          340,
+          553,
           "基础版 BPE 训练循环每合并一轮，"
         ],
         [
-          570,
-          776,
+          553,
+          756,
           "都要重扫整条字节序列统计相邻对，"
         ],
         [
-          776,
-          879,
+          756,
+          863,
           "再重建整张列表。"
         ],
         [
-          879,
-          1059,
+          863,
+          1075,
           "跑十八字节短句自然瞬间完成；"
         ],
         [
-          1059,
-          1265,
+          1075,
+          1278,
           "可面对十吉字节语料与五万次合并，"
         ],
         [
-          1265,
-          1561,
+          1278,
+          1601,
           "把百亿字节重扫五万遍的复杂度高达语料乘合并数，"
         ],
         [
-          1561,
-          1793,
+          1601,
+          1754,
           "足足五百万亿步 Python 循环，"
         ],
         [
-          1793,
-          1883,
+          1754,
+          1859,
           "会拖上好几天。"
         ],
         [
-          1883,
-          2027,
+          1859,
+          2030,
           "怎样才能提速上千倍呢？"
         ]
       ],
       "handoff": {
         "kind": "reset",
         "from": "gpt4_cl100k_upgrades"
-      }
+      },
+      "paper": {
+        "source": "Liang, CS336 2026",
+        "ref": "lecture_01.py, train_bpe, lines 728–742"
+      },
+      "prompt": "怎样才能提速上千倍呢？"
     },
     {
       "id": "bpe_fast_indexing_and_rust",
       "kind": "body",
-      "title": "bpe_fast_indexing_and_rust",
-      "apparatus": "act6-bpe_fast_indexing_and_rust",
+      "title": "倒排索引",
+      "apparatus": "training-workbench",
       "frames": 1861,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
+        428,
         930,
-        1819
+        1804
       ],
       "cues": {
-        "open": 12,
-        "mid": 930
+        "open": 0,
+        "cores": 316,
+        "parallel": 505,
+        "collapse": 556,
+        "tuple": 887,
+        "count": 942,
+        "heap": 1064,
+        "index": 1111,
+        "contains": 1295,
+        "update": 1343,
+        "rust": 1555,
+        "drop": 1765,
+        "seconds": 1796
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 930,
+          "cue": "cores",
+          "wordFrame": 316,
           "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "wordFrame": 505,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "wordFrame": 556,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tuple",
+          "wordFrame": 887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "wordFrame": 942,
+          "kind": "number"
+        },
+        {
+          "cue": "heap",
+          "wordFrame": 1064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "wordFrame": 1111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contains",
+          "wordFrame": 1295,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "wordFrame": 1343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rust",
+          "wordFrame": 1555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "wordFrame": 1765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seconds",
+          "wordFrame": 1796,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          142,
+          15,
+          204,
           "秘诀是绝不重扫未改动文本。"
         ],
         [
-          142,
-          181,
-          "第一步，"
+          204,
+          536,
+          "第一步，按文档边界将语料分片到多核 CPU 并行预切分，"
         ],
         [
-          181,
-          414,
-          "按文档边界将语料分片到多核 CPU 并行预切分，"
+          536,
+          713,
+          "把相同词块折叠为频次表——"
         ],
         [
-          414,
-          813,
-          "把相同词块折叠为频次表——数百万次空格加 the 变成单条字节元组配一个整数计数。"
+          713,
+          1009,
+          "数百万次空格加 the 变成单条字节元组配一个整数计数。"
         ],
         [
-          813,
-          852,
-          "第二步，"
+          1009,
+          1163,
+          "第二步，用最大堆配合倒排索引，"
         ],
         [
-          852,
-          959,
-          "用最大堆配合倒排索引，"
-        ],
-        [
-          959,
-          1144,
+          1163,
+          1343,
           "将每个字节对精准指向包含它的唯一词块，"
         ],
         [
-          1144,
-          1270,
+          1343,
+          1474,
           "每次合并仅做局部邻位增减。"
         ],
         [
-          1270,
-          1465,
+          1474,
+          1602,
           "再把核心循环搬进 Rust 或 C++，"
         ],
         [
-          1465,
-          1747,
+          1602,
+          1752,
           "如 tiktoken 与 HuggingFace 分词器，"
         ],
         [
-          1747,
-          1845,
+          1752,
+          1837,
           "几天耗时立降为几秒。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "naive_bpe_bottleneck"
       }
     },
     {
       "id": "sentencepiece_vs_tiktoken",
       "kind": "body",
-      "title": "sentencepiece_vs_tiktoken",
-      "apparatus": "act6-sentencepiece_vs_tiktoken",
+      "title": "两条分词路线",
+      "apparatus": "encoding-streams",
       "frames": 2251,
       "black_head": 12,
       "black_tail": 12,
       "stableFrames": [
+        518,
         1125,
-        2209
+        2194
       ],
       "cues": {
         "open": 12,
-        "mid": 1125
+        "tiktoken": 210,
+        "spm": 298,
+        "bytes": 748,
+        "merge": 865,
+        "points": 1084,
+        "prefix": 1255,
+        "same": 1352,
+        "unseen": 1650,
+        "unk": 1748,
+        "fallback": 1921,
+        "reserve": 2101
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1125,
+          "cue": "tiktoken",
+          "wordFrame": 210,
           "kind": "highlight"
+        },
+        {
+          "cue": "spm",
+          "wordFrame": 298,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "wordFrame": 748,
+          "kind": "number"
+        },
+        {
+          "cue": "merge",
+          "wordFrame": 865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "points",
+          "wordFrame": 1084,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "wordFrame": 1255,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "wordFrame": 1352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unseen",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unk",
+          "wordFrame": 1748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fallback",
+          "wordFrame": 1921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reserve",
+          "wordFrame": 2101,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          174,
+          25,
+          157,
           "顺便厘清工业界常混淆的两条路线："
         ],
         [
-          174,
-          729,
-          "OpenAI 的 tiktoken 与支撑 Llama-2、Mistral 的谷歌 SentencePiece。"
+          157,
+          270,
+          "OpenAI 的 tiktoken "
         ],
         [
-          729,
-          818,
+          270,
+          483,
+          "与支撑 Llama-2、Mistral 的谷歌 SentencePiece。"
+        ],
+        [
+          483,
+          656,
           "两者次序刚好颠倒："
         ],
         [
-          818,
-          1125,
+          656,
+          949,
           "tiktoken 先把字符串编码为 UTF-8 字节再做合并；"
         ],
         [
-          1125,
-          1472,
+          949,
+          1164,
           "SentencePiece 直接在 Unicode 码点上跑 BPE，"
         ],
         [
-          1472,
-          1611,
+          1164,
+          1328,
           "并在句首加粗下划线虚拟前缀，"
         ],
         [
-          1611,
-          1760,
+          1328,
+          1583,
           "让句首与句中的同一词共享编号。"
         ],
         [
-          1760,
-          1918,
+          1583,
+          1849,
           "为避免生僻字符坍缩为零号未知词，"
         ],
         [
-          1918,
-          2067,
+          1849,
+          1987,
           "Llama-2 开启字节回退，"
         ],
         [
-          2067,
-          2235,
+          1987,
+          2231,
           "将其拆入二百五十六个备用字节词元。"
         ]
       ],
@@ -557,70 +1019,125 @@
     {
       "id": "special_tokens",
       "kind": "body",
-      "title": "special_tokens",
-      "apparatus": "act6-special_tokens",
+      "title": "文档边界",
+      "apparatus": "literal-router",
       "frames": 1944,
       "black_head": 12,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
+        447,
         972,
-        1902
+        1887
       ],
       "cues": {
         "open": 12,
-        "mid": 972
+        "total": 321,
+        "bytes": 503,
+        "merges": 642,
+        "extra": 907,
+        "id": 991,
+        "marker": 1124,
+        "bypass": 1330,
+        "intercept": 1501,
+        "docs": 1626,
+        "context": 1850
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 972,
+          "cue": "total",
+          "wordFrame": 321,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "wordFrame": 503,
+          "kind": "number"
+        },
+        {
+          "cue": "merges",
+          "wordFrame": 642,
+          "kind": "number"
+        },
+        {
+          "cue": "extra",
+          "wordFrame": 907,
+          "kind": "number"
+        },
+        {
+          "cue": "id",
+          "wordFrame": 991,
+          "kind": "number"
+        },
+        {
+          "cue": "marker",
+          "wordFrame": 1124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bypass",
+          "wordFrame": 1330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intercept",
+          "wordFrame": 1501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "docs",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "wordFrame": 1850,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          359,
-          "至此就能彻底解开 GPT-2 词表为何定在五万零二百五十七："
+          27,
+          321,
+          "至此就能彻底解开 GPT-2 词表为何定在"
         ],
         [
-          359,
-          519,
+          321,
+          450,
+          "五万零二百五十七："
+        ],
+        [
+          450,
+          616,
           "底层是二百五十六个原始字节，"
         ],
         [
-          519,
-          771,
+          616,
+          865,
           "叠上五万次 BPE 合并达五万零二百五十六，"
         ],
         [
-          771,
-          1069,
+          865,
+          1193,
           "最后在索引五万零二百五十六处留出一格给文档结束标记。"
         ],
         [
-          1069,
-          1161,
-          "与普通文本不同，"
+          1193,
+          1433,
+          "与普通文本不同，特殊词元完全绕开 BPE 合并，"
         ],
         [
-          1161,
-          1344,
-          "特殊词元完全绕开 BPE 合并，"
-        ],
-        [
-          1344,
-          1493,
+          1433,
+          1602,
           "由独立扫描器直接精确截获，"
         ],
         [
-          1493,
-          1676,
+          1602,
+          1771,
           "插在预训练流中两篇无关文档之间，"
         ],
         [
-          1676,
-          1928,
+          1771,
+          1919,
           "提示 Transformer 重置上文记忆。"
         ]
       ],
@@ -632,155 +1149,265 @@
     {
       "id": "special_token_injection_safety",
       "kind": "body",
-      "title": "special_token_injection_safety",
-      "apparatus": "act6-special_token_injection_safety",
+      "title": "特殊词元白名单",
+      "apparatus": "literal-router",
       "frames": 1975,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
+        454,
         987,
-        1933
+        1918
       ],
       "cues": {
-        "open": 12,
-        "mid": 987
+        "open": 0,
+        "chat": 220,
+        "system": 289,
+        "user": 329,
+        "assistant": 367,
+        "markers": 466,
+        "fim": 685,
+        "untrusted": 1136,
+        "literal": 1256,
+        "error": 1723,
+        "allow": 1798
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 987,
+          "cue": "chat",
+          "wordFrame": 220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "system",
+          "wordFrame": 289,
+          "kind": "highlight"
+        },
+        {
+          "cue": "user",
+          "wordFrame": 329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assistant",
+          "wordFrame": 367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "markers",
+          "wordFrame": 466,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fim",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "untrusted",
+          "wordFrame": 1136,
+          "kind": "highlight"
+        },
+        {
+          "cue": "literal",
+          "wordFrame": 1256,
+          "kind": "highlight"
+        },
+        {
+          "cue": "error",
+          "wordFrame": 1723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allow",
+          "wordFrame": 1798,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          247,
+          27,
+          220,
           "对话与代码模型更重度依赖特殊控制词元："
         ],
         [
-          247,
-          514,
+          220,
+          577,
           "对话模板用起止标记框定系统、用户和助手轮次，"
         ],
         [
-          514,
-          854,
+          577,
+          908,
           "GPT-4 还注册了中间代码填充的前缀、中段与后缀标记。"
         ],
         [
-          854,
-          975,
+          908,
+          1043,
           "但这会埋下注入隐患，"
         ],
         [
-          975,
-          1145,
+          1043,
+          1201,
           "因为用户输入属于不可信文本。"
         ],
         [
-          1145,
-          1364,
+          1201,
+          1446,
           "若有人手敲文档结束符或伪造角色标记，"
         ],
         [
-          1364,
-          1534,
+          1446,
+          1618,
           "粗暴解析会让他劫持对话边界。"
         ],
         [
-          1534,
-          1789,
+          1618,
+          1765,
           "因此 tiktoken 默认直接抛出异常，"
         ],
         [
-          1789,
-          1959,
+          1765,
+          1949,
           "除非显式配置特殊词元白名单。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "special_tokens"
       }
     },
     {
       "id": "vocab_tradeoff",
       "kind": "body",
-      "title": "vocab_tradeoff",
-      "apparatus": "act6-vocab_tradeoff",
+      "title": "词表的四方拉锯",
+      "apparatus": "vocabulary-bench",
       "frames": 1836,
       "black_head": 12,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
+        422,
         918,
-        1794
+        1779
       ],
       "cues": {
         "open": 12,
-        "mid": 918
+        "million": 338,
+        "grow": 408,
+        "pack": 684,
+        "short": 760,
+        "context": 844,
+        "embed": 1112,
+        "head": 1206,
+        "tail": 1373,
+        "chunk": 1540,
+        "forward": 1620
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 918,
+          "cue": "million",
+          "wordFrame": 338,
+          "kind": "number"
+        },
+        {
+          "cue": "grow",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pack",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "short",
+          "wordFrame": 760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "wordFrame": 844,
+          "kind": "highlight"
+        },
+        {
+          "cue": "embed",
+          "wordFrame": 1112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "head",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tail",
+          "wordFrame": 1373,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chunk",
+          "wordFrame": 1540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "wordFrame": 1620,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          149,
+          28,
+          163,
           "这引出一个核心架构问题："
         ],
         [
-          149,
-          359,
+          163,
+          408,
           "为何不把词表规模 V 一路扩到一百万？"
         ],
         [
-          359,
-          503,
+          408,
+          554,
           "增大 V 会触发四方拉锯。"
         ],
         [
-          503,
-          569,
+          554,
+          617,
           "收益很直观："
         ],
         [
-          569,
-          680,
+          617,
+          760,
           "单词元容纳更多字节，"
         ],
         [
-          680,
-          735,
-          "序列缩短，"
+          760,
+          965,
+          "序列缩短，二次注意力视野显著拓宽。"
         ],
         [
-          735,
-          868,
-          "二次注意力视野显著拓宽。"
-        ],
-        [
-          868,
-          979,
+          965,
+          1039,
           "但三重代价随之而来："
         ],
         [
-          979,
-          1388,
-          "V 乘 D 的输入嵌入表与末尾输出头矩阵同步膨胀、推高显存与对数几率算力；"
+          1039,
+          1240,
+          "V 乘 D 的输入嵌入表与末尾输出头矩阵"
         ],
         [
-          1388,
-          1532,
+          1240,
+          1373,
+          "同步膨胀、推高显存与对数几率算力；"
+        ],
+        [
+          1373,
+          1518,
           "长尾词元露面太少难以训透；"
         ],
         [
-          1532,
-          1820,
+          1518,
+          1816,
           "过多字符挤进单词元还会压缩每字符分到的前向计算步数。"
         ]
       ],
@@ -792,150 +1419,269 @@
     {
       "id": "modern_vocab_sweet_spot",
       "kind": "body",
-      "title": "modern_vocab_sweet_spot",
-      "apparatus": "act6-modern_vocab_sweet_spot",
+      "title": "词表与张量分块",
+      "apparatus": "vocabulary-bench",
       "frames": 1925,
-      "black_head": 12,
-      "black_tail": 12,
+      "black_head": 0,
+      "black_tail": 0,
       "stableFrames": [
+        443,
         962,
-        1883
+        1868
       ],
       "cues": {
-        "open": 12,
-        "mid": 962
+        "open": 0,
+        "gpt2": 377,
+        "llama2": 517,
+        "zone": 890,
+        "llama3": 1051,
+        "qwen": 1241,
+        "o200k": 1476,
+        "pad": 1586,
+        "tile": 1693
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 962,
-          "kind": "highlight"
+          "cue": "gpt2",
+          "wordFrame": 377,
+          "kind": "number"
+        },
+        {
+          "cue": "llama2",
+          "wordFrame": 517,
+          "kind": "number"
+        },
+        {
+          "cue": "zone",
+          "wordFrame": 890,
+          "kind": "number"
+        },
+        {
+          "cue": "llama3",
+          "wordFrame": 1051,
+          "kind": "number"
+        },
+        {
+          "cue": "qwen",
+          "wordFrame": 1241,
+          "kind": "number"
+        },
+        {
+          "cue": "o200k",
+          "wordFrame": 1476,
+          "kind": "number"
+        },
+        {
+          "cue": "pad",
+          "wordFrame": 1586,
+          "kind": "number"
+        },
+        {
+          "cue": "tile",
+          "wordFrame": 1693,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          163,
+          22,
+          166,
           "前沿模型如何平衡这四股力量？"
         ],
         [
-          163,
-          300,
+          166,
+          327,
           "早期偏英语的模型词表偏小："
         ],
         [
-          300,
-          405,
+          327,
+          438,
           "GPT-2 取五万，"
         ],
         [
-          405,
-          542,
+          438,
+          571,
           "Llama-2 取三万二，"
         ],
         [
-          542,
-          721,
+          571,
+          780,
           "省了参数却把多语言与代码切得过碎。"
         ],
         [
-          721,
-          952,
+          780,
+          986,
           "现代多语种前沿普遍收敛至十万到二十万甜点区："
         ],
         [
-          952,
-          1162,
+          986,
+          1171,
           "Llama-3 达十二万八千二百五十六，"
         ],
         [
-          1162,
-          1288,
+          1171,
+          1327,
           "Qwen 约十五万二千，"
         ],
         [
-          1288,
-          1498,
+          1327,
+          1526,
           "GPT-4o 的二十万级词表直抵二十万。"
         ],
         [
-          1498,
-          1761,
+          1526,
+          1766,
           "工程上还会将词表补齐到六十四或一百二十八的整数倍，"
         ],
         [
-          1761,
-          1909,
+          1766,
+          1903,
           "契合 GPU 张量核心分块。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "vocab_tradeoff"
       }
     },
     {
       "id": "vocab_surgery",
       "kind": "body",
-      "title": "vocab_surgery",
-      "apparatus": "act6-vocab_surgery",
+      "title": "词表手术",
+      "apparatus": "vocabulary-bench",
       "frames": 1870,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
+        430,
         935,
-        1840
+        1813
       ],
       "cues": {
-        "open": 12,
-        "mid": 935
+        "open": 0,
+        "hidden": 468,
+        "embed": 691,
+        "head": 772,
+        "chat": 905,
+        "tool": 964,
+        "gist": 1073,
+        "vision": 1126,
+        "append": 1334,
+        "mean": 1511,
+        "fixed": 1676,
+        "tune": 1795
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 935,
+          "cue": "hidden",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "embed",
+          "wordFrame": 691,
+          "kind": "highlight"
+        },
+        {
+          "cue": "head",
+          "wordFrame": 772,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chat",
+          "wordFrame": 905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tool",
+          "wordFrame": 964,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gist",
+          "wordFrame": 1073,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vision",
+          "wordFrame": 1126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "append",
+          "wordFrame": 1334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "wordFrame": 1511,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "wordFrame": 1676,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "wordFrame": 1795,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          71,
+          24,
+          50,
           "更妙的是，"
         ],
         [
-          71,
-          256,
+          50,
+          295,
           "预训练前选定的词表并未把模型焊死。"
         ],
         [
-          256,
-          605,
+          295,
+          529,
           "由于 Transformer 内部各层只在隐藏维度 D 上运算，"
         ],
         [
-          605,
-          856,
+          529,
+          822,
           "词表规模 V 仅涉及输入嵌入矩阵与末尾输出头。"
         ],
         [
-          856,
-          1194,
-          "后训练阶段新增对话标记、工具调用、摘要压缩词元或多模态词元时，"
+          822,
+          1020,
+          "后训练阶段新增对话标记、工具调用、"
         ],
         [
-          1194,
-          1336,
+          1020,
+          1189,
+          "摘要压缩词元或多模态词元时，"
+        ],
+        [
+          1189,
+          1334,
           "只需做温和的词表微创手术："
         ],
         [
-          1336,
-          1860,
-          "在两张矩阵底部追加新行——常以既有嵌入均值初始化以稳住初始输出——保留预训练权重不动并微调即可。"
+          1334,
+          1433,
+          "在两张矩阵底部追加新行——"
+        ],
+        [
+          1433,
+          1676,
+          "常以既有嵌入均值初始化以稳住初始输出——"
+        ],
+        [
+          1676,
+          1833,
+          "保留预训练权重不动并微调即可。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "modern_vocab_sweet_spot"
       }
     }
