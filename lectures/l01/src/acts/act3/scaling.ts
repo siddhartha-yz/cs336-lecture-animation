@@ -25,7 +25,7 @@ function plotLabels(g:Stage,a=1){
 }
 
 export const oneShot:Painter=(g,b)=>{
-  const a=tail(b), focus=at(b,'one',52), search=span(b,'small','one');
+  const a=b.intro(.35), focus=at(b,'one',52), search=span(b,'small','one');
   axes(g);decades(g,18,25);plotLabels(g);
   const gridIn=.78+.22*at(b,'scale',40), dim=1-.82*focus;
   const x0=375,y0=290,cw=68,ch=57,gap=10;
