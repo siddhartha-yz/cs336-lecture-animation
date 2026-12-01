@@ -1,4 +1,5 @@
 import {pictureFrames} from '../src/edits.mjs';
+import {readClock} from './sidecars.mjs';
 import {compositionId} from '../src/composition-id.mjs';
 import {bundle} from '@remotion/bundler';
 import {openBrowser, renderMedia, selectComposition} from '@remotion/renderer';
@@ -22,7 +23,12 @@ if(!Number.isInteger(lane)||!Number.isInteger(lanes)||!Number.isInteger(workers)
 const replace=args.includes('--replace');
 const selected=args.filter(x=>!x.startsWith('--'));
 const active=new Set(selected);
-for(const id of selected)if(!cut.scenes.find(r=>r.id===id))throw Error(`Unknown shot ${id}`);
+// A named archival insert (the silent OP) remains renderable by its old ID;
+// an unqualified export still contains exactly the current 23 shots.
+const archived=selected.some(id=>!cut.scenes.some(r=>r.id===id))
+  ?readClock('zh-review').scenes.filter(r=>active.has(r.id)&&!cut.scenes.some(s=>s.id===r.id)):[];
+const available=[...cut.scenes,...archived];
+for(const id of selected)if(!available.find(r=>r.id===id))throw Error(`Unknown shot ${id}`);
 if(args.includes('--with-joins')){
   const requested=new Set(active);
   for(const row of cut.scenes){
@@ -30,7 +36,7 @@ if(args.includes('--with-joins')){
     if(requested.has(row.opens_into?.id))active.add(row.id);
   }
 }
-const jobs=cut.scenes.filter((r,i)=>i%lanes===lane&&(!active.size||active.has(r.id)));
+const jobs=available.filter((r,i)=>i%lanes===lane&&(!active.size||active.has(r.id)));
 const priority=(flag('priority')??'').split(',').filter(Boolean);
 const rank=id=>{const i=priority.indexOf(id);return i<0?priority.length:i;};
 jobs.sort((a,b)=>rank(a.id)-rank(b.id));
@@ -57,7 +63,7 @@ try{
       check(out,row);console.log(new Date().toISOString(),'REUSE',row.id);continue;
     }
     const temp=resolve(root,`.${row.id}.${process.pid}.mp4`);
-    const inputProps={id:row.id,showCaps:false};
+    const inputProps={id:row.id,showCaps:false,...(archived.includes(row)?{clock:'archive'}:{})};
     const comp=await selectComposition({serveUrl,id:compositionId(row.id),inputProps,puppeteerInstance:browser,
       logLevel:'warn',timeoutInMilliseconds:180000});
     const start=Date.now();

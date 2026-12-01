@@ -55,6 +55,6 @@ python3 pipeline/lecture.py check-all
 python3 pipeline/check_palette.py
 ```
 
-有私音时，可再运行 `node scripts/check-english.mjs ../../local/voice/l01/voice-manifest.json --intake=../../intake/l01/narration.json`（工作目录 `lectures/l01/`）。改过画面文案时，以 `python3 scripts/rebuild-font.py` 对 Noto Serif CJK SC 重新取子集，然后运行 `npm run check:frames`。
+有私音时，可再运行 `node scripts/check-english.mjs ../../local/voice/l01/voice-manifest.json --intake=../../intake/l01/narration.json`（工作目录 `lectures/l01/`）。改过画面文案时，在有 FontTools、Fontconfig 和 Noto Serif CJK SC Regular 的环境里运行 `python3 scripts/rebuild-font.py` 重建子集，再运行 `npm run check:frames`。
 
-旧版 [Act1、Act2-3](src/data/zh-review.json) 和两镜 [Pilot](src/data/pilot.json) 仍可独立复剪：`npm run render:act1` 保留 300 帧 OP，`npm run render:act2-3` 保留原两幕镜表，`npm run render:pilot` 保留 2,428 帧样片。前两者优先读 `local/voice/l01-zh-archive/`；在仍按旧布局存放中文签核音轨的机器上，原来的目录参数也可继续使用。
+旧版 [Act1、Act2-3](src/data/zh-review.json) 和两镜 [Pilot](src/data/pilot.json) 仍可独立复剪：`npm run render:act1` 保留 300 帧 OP（仍可按原 ID `op` 单镜渲染），`npm run render:act2-3` 保留原两幕镜表，`npm run render:pilot` 保留 2,428 帧样片。前两者优先读 `local/voice/l01-zh-archive/`；在仍按旧布局存放中文签核音轨的机器上，原来的目录参数也可继续使用。

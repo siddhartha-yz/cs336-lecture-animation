@@ -77,5 +77,7 @@ export function Root(){
       fps={FPS} width={W} height={H} defaultProps={{showCaps:true,audioMode:'silent',legacy:true}}/>
     <Folder name="Shots">{cut.scenes.map(s=><Composition key={s.id} id={compositionId(s.id)} component={ShotCanvas}
       durationInFrames={pictureFrames(s)} fps={FPS} width={W} height={H} defaultProps={{id:s.id,showCaps:false}}/>)}</Folder>
+    <Folder name="Archive">{archive.scenes.filter(s=>!rows[s.id]).map(s=><Composition key={s.id} id={compositionId(s.id)} component={ShotCanvas}
+      durationInFrames={pictureFrames(s)} fps={FPS} width={W} height={H} defaultProps={{id:s.id,showCaps:false,clock:'archive'}}/>)}</Folder>
   </>;
 }
