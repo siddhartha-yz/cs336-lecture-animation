@@ -1,5 +1,5 @@
 import {Clock,Stage,mix} from '../stage';
-import {rows} from '../timeline';
+import type {Shot} from '../timeline';
 import {PALETTE as P} from '../theme/palette';
 import {byteId,expandId,rawText,rounds} from '../data/bpe';
 import {L,R,id,label,letter,move} from './bench';
@@ -75,7 +75,7 @@ function frequency(g:Stage,k:number,focus:number){
 export function vocabTradeoff(g:Stage,b:Clock){
   const f=b.frame,c=b.row.cues,pos=schedule(f,c),k=Math.round(pos);
   const x0=490,x1=1150,y=183;
-  label(g,'词表',L,y,1,P.white,'left',43);
+  label(g,'词表',L,g.bilingual?y-57:y,1,P.white,'left',43);
   id(g,'V',421,y,52,1,P.gold);
   g.line([x0,y,x1,y],P.axis,3,1,false,true);
   for(let j=0;j<4;j++){
@@ -135,10 +135,9 @@ function parameterTable(g:Stage,x:number,w:number,col:string,name:string,index:n
   const added=newYs.filter((_,i)=>f>c.append+i*13).length;
   label(g,added?'(V + '+added+') × D':'V × D',x+w/2,853,1,P.white,'center',32);
 }
-export function vocabSurgery(g:Stage,b:Clock){
+export function vocabSurgery(g:Stage,b:Clock,prev:Shot){
   const f=b.frame,c=b.row.cues;
   if(f<c.open+16){
-    const prev=rows.vocab_tradeoff;
     vocabTradeoff(g,new Clock(prev,prev.frames-1));
     for(const m of g.items)m.a*=1-move(f-c.open,16);
     return;

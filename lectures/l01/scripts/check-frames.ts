@@ -1,3 +1,4 @@
+import {pictureFrames} from '../src/edits.mjs';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {rounds,history,byteId,countPairs,expandId,rawText,newText} from '../src/data/bpe';
@@ -152,7 +153,7 @@ for(const row of cut.scenes){
   }
   assert.equal(Boolean(paperFrames),Boolean(row.paper),row.id+' 纸面标注与实际渲染不一致');
   for(const [s,count] of glossary)assert.ok(count>=4*FPS,row.id+' 术语注解不足四秒：'+s);
-  clock+=row.frames;
+  clock+=pictureFrames(row);
 }
 assert.equal(geometryErrors.length,0,geometryErrors.join('\n'));
 for(const [i,scene] of cut.scenes.entries()){
@@ -174,7 +175,7 @@ for(const text of [rawText,newText]){
 const marksAt=(shot:string,f:number)=>posesFor(rows[shot],f).flatMap(p=>p.marks);
 const textsAt=(shot:string,f:number)=>marksAt(shot,f).filter(m=>m.kind==='text').filter(visibility);
 const trip=textsAt('bpe_to_bytes',rows.bpe_to_bytes.cues.restored);
-const dictX=trip.find(m=>m.value==='词表')!.x;
+const dictX=trip.find(m=>m.value==='词表 · Vocabulary')!.x;
 const registers=trip.filter(m=>m.x<dictX&&/^\d+$/.test(m.value))
   .sort((a,b)=>a.y-b.y||a.x-b.x).map(m=>m.value);
 const bytes=Array.from(new TextEncoder().encode(newText),String);
@@ -219,5 +220,18 @@ for(const value of ['256','50,000','1','|V| = 50,257','50256 : <|endoftext|>','5
   assert.ok(inventory.includes(value),value);
 assert.ok(words('vocab_tradeoff',nearEnd('vocab_tradeoff')).includes('L = 5'));
 assert.equal(words('vocab_surgery',nearEnd('vocab_surgery')).filter(s=>s==='(V + 2) × D').length,2);
+// Act 4 checks inspect the ink downstream of the signed beats.
+const addressRows=textsAt('trailing_space_bug',nearEnd('trailing_space_bug')).filter(m=>m.role==='number');
+assert.deepEqual(addressRows.filter(m=>m.y===434).map(m=>m.value),['501','8566','6128']);
+assert.deepEqual(addressRows.filter(m=>m.y===728).map(m=>m.value),['501','8566','220','24643']);
+const glitch=words('glitch_token_mystery',nearEnd('glitch_token_mystery'));
+for(const s of ['SolidGoldMagikarp','ID 43453','distribute'])assert.ok(glitch.includes(s),s);
+const cause=words('glitch_token_cause',nearEnd('glitch_token_cause'));
+assert.ok(cause.includes('n = 0')&&cause.includes('从未更新 · Uninitialized')&&cause.includes('Forward'));
+assert.equal(cause.filter(s=>s==='43453').length,2);
+const costs=words('closing_end',rows.closing_end.cues.yaml+35);
+assert.ok(costs.includes('116 tokens')&&costs.includes('99 tokens'));
+const end=words('closing_end',nearEnd('closing_end'));
+for(const t of ['把字拼成词元','分词器 · Tokenizer','Token','ization','30642','1634'])assert.ok(end.includes(t),t);
 writeFileSync(process.argv[2],JSON.stringify([...glyphs]));
 console.log(`Frame contract: ${clock} frames, ${glyphs.size} distinct CJK/full-width glyphs.`);

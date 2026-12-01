@@ -14,15 +14,19 @@ import {regexWhy,regexSplit} from './scenes/precut';
 import {specialTokens} from './scenes/special';
 import {vocabTradeoff,vocabSurgery} from './scenes/vocabulary';
 
-export function posesFor(row:Shot,frame:number):Pose[]{
-  const g=new Stage(),b=new Clock(row,frame);
+import {revisit,trailingSpace} from './scenes/return-bench';
+import {glitchMystery,glitchCause} from './scenes/glitch';
+import {closing} from './scenes/closing';
+
+export function posesFor(row:Shot,frame:number,table=rows,bilingual=true):Pose[]{
+  const g=new Stage(bilingual),b=new Clock(row,frame);
   if(b.black)return [];
   if(row.kind==='op'){
     // Keep the balance through the question's actual tail and the opening of
     // the silent OP. The typography starts after a full 90-frame breath.
     const title=row.cues.title;
     if(frame<title){
-      const prev=rows[row.handoff!.from];
+      const prev=table[row.handoff!.from];
       balance(g,new Clock(prev,prev.frames-1),1-ease((frame-(title-19))/19));
     }
     paintFormat(g,b);
@@ -30,7 +34,7 @@ export function posesFor(row:Shot,frame:number):Pose[]{
     const p=ease((frame-(row.frames-.46*FPS))/(.40*FPS));
     if(p){
       const [x,y]=next.origin,radius=p*(Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+2);
-      for(const pose of posesFor(rows[next.id],0))out.push({...pose,iris:{x,y,radius}});
+      for(const pose of posesFor(table[next.id],0,table,bilingual))out.push({...pose,iris:{x,y,radius}});
     }
     return out;
   }
@@ -52,7 +56,12 @@ export function posesFor(row:Shot,frame:number):Pose[]{
     case 'regex_split': regexSplit(g,b); break;
     case 'special_tokens': specialTokens(g,b); break;
     case 'vocab_tradeoff': vocabTradeoff(g,b); break;
-    case 'vocab_surgery': vocabSurgery(g,b); break;
+    case 'vocab_surgery': vocabSurgery(g,b,table.vocab_tradeoff); break;
+    case 'revisit_loop': revisit(g,b); break;
+    case 'trailing_space_bug': trailingSpace(g,b); break;
+    case 'glitch_token_mystery': glitchMystery(g,b); break;
+    case 'glitch_token_cause': glitchCause(g,b); break;
+    case 'closing_end': closing(g,b); break;
     default:throw Error('Missing scene: '+row.id);
   }
   return [g.pose];

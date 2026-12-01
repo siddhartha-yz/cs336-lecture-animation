@@ -1,10 +1,11 @@
+import {pictureFrames} from './edits.mjs';
 import raw from './data/cut.json';
 
 export type Caption=[from:number,to:number,sub:string];
 export type ShotKind='body'|'question'|'op'|'chapter'|'end';
 export type Hold={kind:'prediction'|'blind';start:number;frames:number};
 export type Shot={
-  id:string;kind:ShotKind;frames:number;title?:string;chapter?:string;captions:Caption[];cues:Record<string,number>;
+  id:string;kind:ShotKind;frames:number;holdFrames?:number;title?:string;chapter?:string;captions:Caption[];cues:Record<string,number>;
   apparatus?:string;stableFrames?:number[];paper?:{source:string;ref:string};
   layout?:'sample-text';
   handoff?:{kind:'carry'|'reset'|'gate';from:string};
@@ -24,6 +25,6 @@ export const W=1920,H=1080,FPS=60,ART_BOTTOM=890;
 export const FORMAT_EXEMPT=new Set<ShotKind>(['op','chapter','end']);
 export const rows=Object.fromEntries(cut.scenes.map(s=>[s.id,s]));
 export const starts:Record<string,number>={};let n=0;
-for(const s of cut.scenes){starts[s.id]=n;n+=s.frames;}
+for(const s of cut.scenes){starts[s.id]=n;n+=pictureFrames(s);}
 export const durationInFrames=n;
 export const captionAt=(s:Shot,f:number)=>s.captions.find(([a,b])=>a<=f&&f<b)?.[2];

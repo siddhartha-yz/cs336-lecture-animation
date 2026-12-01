@@ -1,3 +1,4 @@
+import {pictureFrames} from '../src/edits.mjs';
 import {join,resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {writeFileSync,mkdirSync,existsSync,renameSync} from 'node:fs';
@@ -81,11 +82,11 @@ if(kind==='share'){
     const source=join(shotDir,`${row.id}.mp4`);
     if(!existsSync(source))throw Error(`Missing Remotion shot: ${source}`);
     const {streams:[v],packets:[p]}=inspect(source,'-select_streams','v:0','-show_streams','-show_packets','-read_intervals','%+#1');
-    if(v.nb_frames!==String(row.frames)||v.avg_frame_rate!==`${fps}/1`||v.width!==1920||v.height!==1080||
+    if(v.nb_frames!==String(pictureFrames(row))||v.avg_frame_rate!==`${fps}/1`||v.width!==1920||v.height!==1080||
        p.pts!==0||v.codec_name!=='h264')throw Error(`Incompatible clean shot ${row.id}`);
     const [a,b]=v.time_base.split('/').map(Number);
     startOrder.push(Math.round(-p.dts*a/b*timeScale));
-    frames+=row.frames;
+    frames+=pictureFrames(row);
     const next=Math.round(frames*1e6/fps);
     lines.push('file '+escaped(source),'duration '+((next-last)/1e6).toFixed(6));
     last=next;
@@ -98,7 +99,7 @@ if(kind==='share'){
     inputs.push('-i',inMix,'-i',inDialogue);
     maps.push('-map','1:a:0','-map','2:a:0',
       '-metadata:s:a:0','handler_name=旁白与配乐','-metadata:s:a:1','handler_name=纯旁白',
-      '-metadata:s:a:0','language=zho','-metadata:s:a:1','language=zho','-disposition:a:1','0');
+      '-metadata:s:a:0','language=eng','-metadata:s:a:1','language=eng','-disposition:a:1','0');
     codec.push('-c:a','copy');
   }
   const sub=mixed?3:1;

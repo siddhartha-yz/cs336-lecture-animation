@@ -1,5 +1,5 @@
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
-import {selectEdit} from '../src/edits.mjs';
+import {historical,pictureFrames,selectEdit} from '../src/edits.mjs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -43,13 +43,14 @@ const rememberTable=(lines)=>lines.map(r=>r.map(csv).join(',')).join('\r\n')+'\r
 export const captionAss=(captions,fps)=>assHead+captions.map(([a,b,t])=>
   `Dialogue: 0,${clock(a,fps,true)},${clock(b,fps,true)},Chinese,,0,0,0,,${ass(t)}\n`).join('');
 
-export const readCut=(edition)=>selectEdit(JSON.parse(readFileSync('src/data/cut.json','utf8')),edition);
+export const readClock=file=>JSON.parse(readFileSync('src/data/'+file+'.json','utf8'));
+export const readCut=edition=>selectEdit(readClock(historical(edition)?'zh-review':'cut'),edition);
 
 export function writeSidecars(cut,dir,{guide=false}={}){
   const chapters=[],captions=[],scenes=[],caseIndex=[];
   let at=0;
   for(const row of cut.scenes){
-    const frames=row.frames;
+    const frames=pictureFrames(row);
     if(row.chapter)chapters.push([at,row.chapter]);
     for(const item of row.examples??[])caseIndex.push([at+row.cues[item.cue],item.title]);
     scenes.push([row.id,brief(at,cut.fps),row.title??row.chapter??'片头或章卡',frames]);

@@ -27,9 +27,14 @@ export function quietIntervals(file,track,duration){
  if(open!==undefined)silence.push([open,duration]);
  return silence;
 }
-export function validateSound({mix,dialogue,master,duration,exempt,holds,events,fps=60}){
+export function validateSound({mix,dialogue,master,review,duration,exempt,holds,events,fps=60}){
  let file=dialogue,track=0;
- if(master){
+ if(review){
+  const audio=inspect(review);
+  assert.equal(audio.length,1,'无配乐的英文审片只含一轨原声');
+  check(audio[0],1,duration);assert.equal(audio[0].tags?.language,'eng');
+  file=review;
+ }else if(master){
   const audio=inspect(master);
   assert.equal(audio.length,2,'母版必须是混音和干旁白两轨');
   check(audio[0],2,duration);check(audio[1],1,duration);

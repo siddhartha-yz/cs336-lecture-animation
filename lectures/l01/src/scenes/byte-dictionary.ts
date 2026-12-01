@@ -12,7 +12,7 @@ const X=1193, BW=R-X, baseY=608, bankH=210;
 function dictionary(g:Stage,b:Clock,a:number){
   const f=b.frame,c=b.row.cues, triggers=[c.merge,c.append,c.nextId];
   const k=triggers.filter(t=>f>=t).length;
-  label(g,'词表',X,173,a,P.white,'left',37);
+  label(g,'词表',X,173,a,P.white,'left',g.bilingual?29:37);
   id(g,'|V| = '+(256+k),R-105,173,37,a,P.lightCyan);
   const active=new Map<number,string>(alphabet.map(s=>[byteId(s),P.lightCyan]));
   byteBank(g,X,baseY,BW,bankH,active,a*(.44+.56*move(f-c.base,24)));

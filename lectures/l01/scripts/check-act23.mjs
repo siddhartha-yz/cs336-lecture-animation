@@ -2,8 +2,8 @@
 // both signed acts, including the absolute dry-voice boundary between them.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {readCut} from './sidecars.mjs';
-const cut=readCut('act2-3'),full=readCut(),act1=readCut('act1');
+import {readClock,readCut} from './sidecars.mjs';
+const cut=readCut('act2-3'),full=readClock('zh-review'),act1=readCut('act1');
 const lengths=[[725,1279,721,1282,968],[1285,1408,1576,1707,1234]];
 const ids=[['encode_order_q','encode_min_rank','decode_bytes','invalid_utf8','errors_replace'],
   ['regex_why','regex_split','special_tokens','vocab_tradeoff','vocab_surgery']];
@@ -34,4 +34,4 @@ for(const [i,names] of ids.entries()){
   if(ref)assert.deepEqual([act.end_frame,act.frames],[dry,dry-start]);
 }
 assert.equal(dry+300,21626);
-console.log('Act 2+3: 4975 + 7210 = 12185 frames, '+lines+' captions; Lecture: 21626 frames'+(ref?' · Orus manifest matched.':'.'));
+console.log('Act 2+3: 4975 + 7210 = 12185 frames, '+lines+' captions; archived three-act edit: 21626 frames'+(ref?' · Orus manifest matched.':'.'));

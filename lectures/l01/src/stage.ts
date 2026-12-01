@@ -37,6 +37,7 @@ export class Clock {
   get remaining(){return this.row.frames-this.frame;}
 }
 export class Stage {
+  constructor(readonly bilingual=false){}
   readonly pose:Pose={marks:[]};
   get items(){return this.pose.marks;}
   camera(scale:number,dx=0,dy=0,pivot:Camera['pivot']=[960,450]){
