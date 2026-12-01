@@ -99,11 +99,9 @@ def build_codex_command(
         str(workdir),
     ]
     if allow_network and sandbox == "workspace-write":
-        # Also grant writable roots to main repo .git/worktrees and shared local/ when running in a git worktree
         cmd += ["-c", "sandbox_workspace_write.network_access=true"]
         if Path(workdir).resolve() != ROOT.resolve():
-            roots_json = json.dumps([str(ROOT / ".git"), str(ROOT / "local")])
-            cmd += ["-c", f"sandbox_workspace_write.writable_roots={roots_json}"]
+            cmd += ["--add-dir", str(ROOT / ".git"), "--add-dir", str(ROOT / "local")]
     if output_file is not None:
         cmd += ["-o", str(output_file)]
     cmd.append(prompt)
