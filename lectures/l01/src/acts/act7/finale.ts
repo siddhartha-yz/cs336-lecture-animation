@@ -12,9 +12,10 @@ const centers=[382,668,954,1240,1526];
 // contracts into the foot of Basics; its two glass pieces keep their colors.
 export function finale(g:Stage,b:Clock,title:string):Pose[]{
   const c=b.row.cues,f=b.frame,gate=new Stage(true),port=new Stage(true),end=new Stage(true);
-  const dock=hit(b,'map',100),cut=hit(b,'lock',32),eq=hit(b,'accuracy',28);
+  const dockFrames=42,dock=hit(b,'map',dockFrames),cut=hit(b,'lock',32),eq=hit(b,'accuracy',28);
   const recede=hit(b,'retire',44),strike=hit(b,'title',19);
-  const gx=922,gy=470,atomX=1115,atomW=[216,275],word=raw(opening),d=49,ox=left+28;
+  const gx=922,gy=470,atomX=1115,atomW=[216,275],gap=13,word=raw(opening),d=49,ox=left+28;
+  const gateCenterX=(ox+atomX+atomW[0]+gap+atomW[1])/2,socketY=561;
   const letterA=1-hit(b,'map',22);
   term(gate,'字符 · Characters',ox,264,44,P.white,letterA);
   term(gate,'词元 · Token IDs',atomX,264,44,P.lightCyan,letterA);
@@ -31,30 +32,36 @@ export function finale(g:Stage,b:Clock,title:string):Pose[]{
     gate.glass([x,gy-61,w,120],ink,a);
     mono(gate,s,x+w/2,gy-23,39,letterA);
     mono(gate,String(n),x+w/2,gy+28,35,letterA*cut);
-    x+=w+13;
+    x+=w+gap;
   }
   const footer=gy+201;
   term(gate,'分词器 · Tokenizer',gx,footer,44,P.gold,letterA,'center');
   // The two output IDs address embedding rows, independently of word width.
-  for(const [i,x] of [atomX+108,atomX+216+13+137.5].entries()){
+  for(const [i,x] of [atomX+atomW[0]/2,atomX+atomW[0]+gap+atomW[1]/2].entries()){
     gate.line([x,gy+79,x,gy+142],i?P.purple:P.cyan,2,letterA*cut,true,true);
     mono(gate,'W['+opening[i][1]+']',x,gy+175,28,letterA*cut,i?P.purple:P.cyan);
   }
-  gate.camera(mix(1,.145,dock),(centers[0]-gx)*dock,(561-gy)*dock,[gx,gy]);
+  gate.camera(mix(1,.125,dock),(centers[0]-gateCenterX)*dock,(socketY-gy)*dock,[gateCenterX,gy]);
 
-  const arch=hit(b,'map',82);
+  const landed=c.map+dockFrames,arch=ramp(f,landed,62);
+  const footing=hit(b,'map',28),slot=ramp(f,landed,16);
   centers.forEach((x,i)=>{
-    const [name,col]=pillars[i],rise=ramp(f,c.map+i*6,62),h=291*rise,y=602-h;
+    const [name,col]=pillars[i],rise=ramp(f,landed+i*6,62);
+    // Basics grows from above the occupied socket, never through the miniature.
+    const y=mix(i===0?socketY-40:602,311,rise),h=602-y;
     const a=arch*(1-.48*hit(b,'forge')*(i===0?0:1));
     if(h>1){
       port.glass([x-104,y,208,h],col,a);
       port.data([x-113,y,226,11],col,a);
-      port.data([x-113,598,226,10],col,a);
+      if(i)port.data([x-113,598,226,10],col,a);
     }
     const inside=ramp(rise,.86,.14)*a,cy=416;
     if(i===0){
+      // Give the flying gate a visible target. The far wall closes only after landing.
+      port.data([x-113,598,226,10],col,footing);
+      port.line([x-96,socketY+28,x+96,socketY+28],P.gold,1.8,.86*footing*(1-slot),false,true,true);
+      port.rect([x-96,socketY-28,192,56],P.gold,1.8,.86*slot,true,true);
       for(let j=0;j<3;j++)port.data([x-59,cy-39+24*j,118,10],col,inside);
-      port.rect([x-96,533,192,56],P.gold,1.8,inside*.86,true,true);
     }else if(i===1){
       port.rect([x-45,cy-35,90,84],col,2,inside,true);
       for(let j=0;j<4;j++){
@@ -76,8 +83,8 @@ export function finale(g:Stage,b:Clock,title:string):Pose[]{
   if(arch)port.data([252,264,1410*arch,14],P.gold,arch);
   const t=hit(b,'efficiency',20),rr=hit(b,'resources',20);
   term(port,'效率定律 · Efficiency',954,97,30,P.lightCyan,eq,'center');
-  formula(port,'Accuracy',709,187,58,P.gold,eq);
-  formula(port,'=',847,187,52,P.white,eq);
+  formula(port,'Accuracy',684,187,58,P.gold,eq);
+  formula(port,'=',840,187,52,P.white,eq);
   formula(port,'Efficiency',1000,187,58,P.cyan,t);
   formula(port,'×',1155,187,49,P.white,t);
   formula(port,'Resources',1309,187,58,P.gold,rr);
@@ -88,9 +95,9 @@ export function finale(g:Stage,b:Clock,title:string):Pose[]{
     const x=left+28+i*238,col=i?P.purple:P.cyan;
     chip(port,[x,747,221,78],grain?String(opening[i][1]):opening[i][0],col,forge,36);
   }
-  mono(port,'2 positions',797,790,32,ledger,P.lightCyan);
+  mono(port,'2 positions',735,790,32,ledger,P.lightCyan,'left');
   const nx=1264;
-  port.line([951,790,nx-26,790],P.green,2,next,true,true);
+  port.line([975,790,nx-26,790],P.green,2,next,true,true);
   port.dot(nx,790,8,P.green,next,true);
   term(port,'L02 · Resource Accounting',nx+24,790,34,P.green,next);
   gain(gate,b.intro(.25)*(1-recede));

@@ -26,10 +26,11 @@ export function evidence(g:Stage,b:Clock){
     const chars=[...s],base=j===3?x0+1:x0;
     chars.forEach((ch,i)=>{
       const col=j===3&&i<4?P.gold:j===4&&ch==='/'?P.lightCyan:P.white;
-      mono(g,ch===' '?'␣':ch,base+(i+.5)*step,y,34,emphasis,col);
+      mono(g,ch===' '?'␣':ch,base+(i+.5)*step,y,ch==='谢'?28:34,emphasis,col);
       if(character>.01)g.line([base+i*step+4,y+20,base+(i+1)*step-4,y+20],P.gold,1.5,character*(1-atom)*.68);
     });
     rule(g,base,y+33,chars.length,step,appear);
+    if(j===1)mono(g,'cl100k_base',base+chars.length*step,y+57,20,.74*board,P.orange,'right');
     if(j===3)brace(g,base+2,y+40,4*step-4,P.gold,board);
     // Before the X ray the rack is a quiet outline, not a preview of the answers.
     let xx=x1;const gutter=j===4?22:0,unit=(x2-x1-gutter)/weights.reduce((a,z)=>a+z,0);
@@ -49,8 +50,6 @@ export function evidence(g:Stage,b:Clock){
     const x=mix(x1-12,x2+10,scan);
     g.path([[x-9,149],[x,160],[x+9,149]],P.gold,3,1);
   }
-  const gloss=.74*board;
-  mono(g,'cl100k_base',x1-27,349,20,gloss,P.orange,'right');
   // Foot of the bench: the previous act's four instruments hand back one
   // actual byte, one merge, one regex span and one embedding address.
   const early=1-ramp(f,c.board,35);

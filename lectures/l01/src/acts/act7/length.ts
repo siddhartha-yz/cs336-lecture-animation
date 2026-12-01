@@ -41,7 +41,7 @@ export function whitespace(g:Stage,b:Clock){
   const compressed=(x:number,w:number,n:number,id:number)=>{
     const a=.20+.80*gpt4,dx=w/n;
     g.glass([x,446,w,71],P.green,a);
-    for(let j=1;j<n;j++)g.line([x+j*dx,447,x+j*dx,515],P.green,2,a*(1-run));
+    for(let j=1;j<n;j++)g.line([x+j*dx,447,x+j*dx,515],P.green,2,a*(1-ramp(run,0,.50)));
     for(let j=0;j<n;j++)mono(g,'␣',x+(j+.5)*dx,481,28,a*(1-ramp(run,0,.45)));
     mono(g,'␣ × '+n,x+w/2,481,32,ramp(run,.55,.45));
     formula(g,String(id),x+w/2,555,31,P.green,run);

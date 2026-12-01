@@ -8,18 +8,20 @@ const pieces=['the',' quick',' brown',' '],bytes=[...pieces.join('')];
 const display=(s:string)=>s.replaceAll(' ','␣');
 export function byteCost(g:Stage,b:Clock){
   const f=b.frame,c=b.row.cues, x=left,top=215,pitch=78;
-  const lifted=hit(b,'remove',40),preview=hit(b,'raw'),spread=hit(b,'stretch',65);
+  const stretchFrames=38;
+  const lifted=hit(b,'remove',40),preview=hit(b,'raw'),spread=hit(b,'stretch',stretchFrames);
   term(g,'序列长度 · Length',x,106,40);
   mono(g,'the quick brown␣',x+585,108,35,1,P.white);
   const knifeX=right-100,knifeY=276;
-  term(g,'Tokenizer',knifeX,130,33,P.gold,1,'center');
+  term(g,'Tokenizer',knifeX,106,33,P.gold,1,'center');
   g.rect([knifeX-46,knifeY-96,92,192],P.gold,2,lifted,true,true);
-  knife(g,knifeX,knifeY-75*lifted,1-lifted);
+  knife(g,knifeX,knifeY-30*lifted,1-lifted);
   const flash=(1-hit(b,'fourfold',47))*preview;
   const ns=pitch*4,ws=pitch*16;
   const yy=top+58;
-  const opening=1-ramp(f,c.stretch,18);
-  const cellAlpha=ramp(f,c.stretch+30,23);
+  // Move empty token shells; reveal bytes only once every seam is on the byte grid.
+  const opening=1-ramp(f,c.stretch-15,15);
+  const cellAlpha=ramp(f,c.stretch+stretchFrames,22);
   let at=0;
   pieces.forEach((s,i)=>{
     const w=mix(pitch,pitch*s.length,spread),xx=x+mix(i*pitch,at*pitch,spread);
