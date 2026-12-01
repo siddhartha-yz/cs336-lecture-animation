@@ -2,7 +2,7 @@
   {
     "id": "cold_open",
     "sub": "大模型里最让人头疼、却又绕不开的一环，就是分词。很多看起来像模型本身犯傻的怪毛病，比如拼不对单词、简单算术翻车、非英语表现差一截，甚至末尾多一个空格就弹警告，追到根上，其实全都出在分词这一步。",
-    "tts": "大模型里最让人头疼、却又绕不开的一环，就是分词。很多看起来像模型本身犯傻的怪毛病，比如拼不对单词、简单算术翻车、非英语表现差一截，甚至末尾多一个空格就弹警告，追到根上，其实全都出在分词这一步。",
+    "tts": "Tokenization is the gnarliest, most unavoidable part of working with large language models. A lot of the weirdness that looks like the model itself acting strangely — struggling with spelling, botching simple arithmetic, doing worse on non-English text, or even throwing a warning over a single trailing space — actually traces all the way back to tokenization.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -11,7 +11,7 @@
   {
     "id": "token_atom",
     "sub": "在 Transformer 的世界里，文本不会直接输入神经网络。分词器先把字符串翻译成一串整数，也就是 token，解码时再翻回文字。你可以把 token 看作大模型的原子，上下文窗口按它算，嵌入表按它查，一切都以它为单位。",
-    "tts": "在 Transformer 的世界里，文本不会直接输入神经网络。分词器先把字符串翻译成一串整数，也就是 token，解码时再翻回文字。你可以把 token 看作大模型的原子，上下文窗口按它算，嵌入表按它查，一切都以它为单位。",
+    "tts": "Inside a Transformer, raw text never goes straight into the neural network. A tokenizer first translates strings into sequences of integers, called tokens, and decodes them back into text. Think of tokens as the atoms of a language model: context windows are measured in them, embedding tables are indexed by them — everything runs in units of tokens.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -20,7 +20,7 @@
   {
     "id": "unicode_limit",
     "sub": "那问题来了：计算机里每个字符本来就有一个整数编号，也就是 Unicode 码点，为什么不直接拿码点当 token？一方面，Unicode 大约有十五万个字符，词表太庞大；更麻烦的是，这个标准还在不断更新，并不稳定。",
-    "tts": "那问题来了：计算机里每个字符本来就有一个整数编号，也就是 Unicode 码点，为什么不直接拿码点当 token？一方面，Unicode 大约有十五万个字符，词表太庞大，更麻烦的是，这个标准还在不断更新，并不稳定。",
+    "tts": "So here's the natural first question: every character on a computer already has an integer ID — its Unicode code point. Why not just feed those code points directly as tokens? For one, Unicode has roughly a hundred and fifty thousand characters, which makes the vocabulary way too huge. Worse yet, the standard keeps evolving, so it isn't even stable.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -29,7 +29,7 @@
   {
     "id": "utf8_tradeoff",
     "sub": "于是我们退一步，用 UTF-8 把每个字符编成一到四个字节。这样词表立刻小到只剩 256 个取值，任何语言和符号都不会漏。可如果一个字节就算一个 token，原本很短的话也会被拉成极长的序列，有限的上下文窗口和二次增长的注意力根本吃不消。",
-    "tts": "于是我们退一步，用 UTF-8 把每个字符编成一到四个字节。这样词表立刻小到只剩两百五十六个取值，任何语言和符号都不会漏。可如果一个字节就算一个 token，原本很短的话也会被拉成极长的序列，有限的上下文窗口和二次增长的注意力根本吃不消。",
+    "tts": "Instead, we step down to UTF-8, encoding every character into one to four raw bytes. Immediately, the vocabulary shrinks to just two hundred and fifty-six values, covering every language and symbol without exception. The catch is that if one byte equals one token, even short sentences stretch into enormous sequences — and both the finite context window and quadratic attention quickly choke.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -38,7 +38,7 @@
   {
     "id": "core_question",
     "sub": "既要保住 UTF-8 字节流这个万无一失的底座，又想把序列压短、还能自由调节词表大小，模型处理文本的基本单位到底该怎么造出来？",
-    "tts": "既要保住 UTF-8 字节流这个万无一失的底座，又想把序列压短、还能自由调节词表大小，模型处理文本的基本单位到底该怎么造出来？",
+    "tts": "So how do we keep this rock-solid foundation of raw UTF-8 bytes, while still compressing sequences down and letting us tune the vocabulary size freely? How do we actually build the basic units of text?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
@@ -47,7 +47,7 @@
   {
     "id": "bpe_idea",
     "sub": "答案就是字节对编码，BPE。它的想法非常朴素：既然序列太长，就反复扫描当前序列，找出出现次数最多的那一对相邻元素，铸造一个全新的 token 放进词表，再把序列里所有这一对都替换成它。",
-    "tts": "答案就是字节对编码，BPE。它的想法非常朴素：既然序列太长，就反复扫描当前序列，找出出现次数最多的那一对相邻元素，铸造一个全新的 token 放进词表，再把序列里所有这一对都替换成它。",
+    "tts": "The answer is Byte Pair Encoding — BPE. The idea is remarkably simple: since our sequence is too long, we repeatedly scan it, find the pair of adjacent elements that appears most frequently, mint a brand-new token into the vocabulary, and replace every occurrence of that pair with the new token.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -56,7 +56,7 @@
   {
     "id": "bpe_trace",
     "sub": "拿一段只有四个字母的十一格序列来看：第一轮把出现最多的相邻对合成 Z，序列立刻从十一格缩成九格，词表从四涨到五；接着把下一对出现最多的合成 Y，缩成七格、词表到六；第三轮再合并成 X，十一格就压成了五格，词表也只涨到七。",
-    "tts": "拿一段只有四个字母的十一格序列来看：第一轮把出现最多的相邻对合成 Z，序列立刻从十一格缩成九格，词表从四涨到五，接着把下一对出现最多的合成 Y，缩成七格，词表到六，第三轮再合并成 X，十一格就压成了五格，词表也只涨到七。",
+    "tts": "Take an eleven-token sequence built from just four letters. In round one, we merge the most common adjacent pair into Z: the sequence immediately shrinks from eleven down to nine, while the vocabulary grows from four to five. Next, we merge the most frequent pair into Y — down to seven, vocabulary six. One more merge into X compresses all eleven elements into five, with a vocabulary of only seven.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -65,7 +65,7 @@
   {
     "id": "bpe_to_bytes",
     "sub": "把这套办法搬回真实文本，只不过起点换成 256 个原始字节：一遍遍合并最常见的相邻字节对，往词表里添新编号，既压短了训练序列，也顺手学出了一套把任意新文本编成编号、再还原回文字的规则。",
-    "tts": "把这套办法搬回真实文本，只不过起点换成两百五十六个原始字节：一遍遍合并最常见的相邻字节对，往词表里添新编号，既压短了训练序列，也顺手学出了一套把任意新文本编成编号、再还原回文字的规则。",
+    "tts": "Bringing this back to real text just means starting from the two hundred and fifty-six raw bytes. Round after round, we merge the most common adjacent byte pairs and append new IDs to the vocabulary. That compresses the training sequence, and at the same time gives us a complete set of rules to encode any new text into IDs — and decode it right back.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -74,7 +74,7 @@
   {
     "id": "encode_order_q",
     "sub": "训练结束以后，我们手里有了一整张从上往下学出来的合并表。可当一段全新文本进来，画面里同时有两对都能合并时，编码器到底该先合哪一对？",
-    "tts": "训练结束以后，我们手里有了一整张从上往下学出来的合并表。可当一段全新文本进来，画面里同时有两对都能合并时，编码器到底该先合哪一对？",
+    "tts": "Once training finishes, we hold an ordered merge table built from top to bottom. Now suppose a brand-new string comes in, and two different pairs are both eligible to merge at the same time. Which pair should the encoder merge first?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
@@ -83,7 +83,7 @@
   {
     "id": "encode_min_rank",
     "sub": "顺序绝不能乱。合并表是自上而下长出来的，后面的新规则往往依赖前面已经合好的编号，比如先有了 256，才能继续往后合。所以编码时每一步都要扫描当前所有相邻对，优先执行合并表里编号最早的那一条，直到再也没有可合并的对为止。",
-    "tts": "顺序绝不能乱。合并表是自上而下长出来的，后面的新规则往往依赖前面已经合好的编号，比如先有了两百五十六，才能继续往后合。所以编码时每一步都要扫描当前所有相邻对，优先执行合并表里编号最早的那一条，直到再也没有可合并的对为止。",
+    "tts": "The order is strict. Because the merge table grows from the top down, later rules often depend on tokens created earlier — you have to form token two fifty-six before you can build on top of it. So at every step, the encoder scans all adjacent pairs currently in the sequence and applies whichever merge has the lowest index in the table, repeating until nothing left can merge.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -92,7 +92,7 @@
   {
     "id": "decode_bytes",
     "sub": "解码正好倒过来走。拿到一串整数编号后，先按词表把每个编号查回对应的原始字节，顺次拼成一整条字节流，最后再按 UTF-8 解码成字符串。",
-    "tts": "解码正好倒过来走。拿到一串整数编号后，先按词表把每个编号查回对应的原始字节，顺次拼成一整条字节流，最后再按 UTF-8 解码成字符串。",
+    "tts": "Decoding runs cleanly in reverse. Given a sequence of integer token IDs, we look up each ID in the vocabulary to recover its raw bytes, concatenate them into a single byte stream, and finally decode that stream as UTF-8 back into a string.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -100,8 +100,8 @@
   },
   {
     "id": "invalid_utf8",
-    "sub": "听起来很简单，但这里藏着一个很容易报错的坑。单独解码 97 会老老实实吐出字母 a，可如果只丢一个 128 进去，UTF-8 会直接报错。因为 128 的二进制是 1 后面跟七个 0，按 UTF-8 的格式规定，它只能跟在多字节字符后面，绝不能当开头。",
-    "tts": "听起来很简单，但这里藏着一个很容易报错的坑。单独解码九十七会顺顺利利吐出字母 a，可如果只丢一个一百二十八进去，UTF-8 会直接报错。因为一百二十八的二进制是 1 后面跟七个 0，按 UTF-8 的格式规定，它只能跟在多字节字符后面，绝不能当开头。",
+    "sub": "听起来很简单，但这里藏着一个很容易报错的坑。单独解码 97 会顺顺利利吐出字母 a，可如果只丢一个 128 进去，UTF-8 会直接报错。因为 128 的二进制是 1 后面跟七个 0，按 UTF-8 的格式规定，它只能跟在多字节字符后面，绝不能当开头。",
+    "tts": "It sounds trivial, yet there's a classic trap hiding right here. Decoding ninety-seven on its own happily gives you the letter A. Feed in a lone one hundred and twenty-eight, though, and UTF-8 throws an error immediately. In binary, one twenty-eight is a one followed by seven zeros — under UTF-8's rules, that's a continuation byte that can follow a multi-byte character, never start one.",
     "emotion": "E2",
     "kind": "number",
     "N": 1,
@@ -110,7 +110,7 @@
   {
     "id": "errors_replace",
     "sub": "并不是任意一串字节都能拼成合法的 UTF-8。要是语言模型采样时吐出了一组对不上的字节编号，标准做法是在解码时开启替换模式，把无法解析的字节换成那个熟悉的菱形问号占位符，而不是让整条输出直接崩溃。",
-    "tts": "并不是任意一串字节都能拼成合法的 UTF-8。要是语言模型采样时吐出了一组对不上的字节编号，标准做法是在解码时开启替换模式，把无法解析的字节换成那个熟悉的菱形问号占位符，而不是让整条输出直接崩溃。",
+    "tts": "Not every arbitrary sequence of bytes forms valid UTF-8. If a language model samples a stray combination of byte tokens that don't line up, standard decoders run with errors set to replace — substituting any unparseable byte with that familiar diamond question-mark placeholder, instead of crashing the entire output.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -119,7 +119,7 @@
   {
     "id": "regex_why",
     "sub": "把纯字节 BPE 搬到真实大模型之前，还有一道绕不开的工序。如果直接对整篇语料做合并，像句尾的标点会和高频词反复粘在一起，同一个词带上句号、感叹号、问号就会被焊出好几个不同编号，白白浪费宝贵的词表名额。",
-    "tts": "把纯字节 BPE 搬到真实大模型之前，还有一道绕不开的工序。如果直接对整篇语料做合并，像句尾的标点会和高频词反复粘在一起，同一个词带上句号、感叹号、问号就会被焊出好几个不同编号，白白浪费宝贵的词表名额。",
+    "tts": "Before raw byte-level BPE goes into a production model, there's one more essential step. If you run merges blindly across an entire corpus, punctuation keeps fusing onto common words. One word followed by a period, an exclamation mark, or a question mark ends up welded into separate token IDs, burning precious slots in the vocabulary.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -128,7 +128,7 @@
   {
     "id": "regex_split",
     "sub": "GPT-2 的做法是先用一条正则表达式把文本预切分成一串独立片段，把字母、数字、标点和空白隔开，规定合并绝不跨越这些边界。更微妙的是，规则会习惯性地把前面那个空格挂在词头，所以空格加单词经常作为一个整体词元出现。",
-    "tts": "GPT-2 的做法是先用一条正则表达式把文本预切分成一串独立片段，把字母、数字、标点和空白隔开，规定合并绝不跨越这些边界。更微妙的是，规则会习惯性地把前面那个空格挂在词头，所以空格加单词经常作为一个整体词元出现。",
+    "tts": "GPT-2 solves this by pre-splitting text with a regular expression into isolated chunks — separating letters, numbers, punctuation, and whitespace — and forbidding merges from ever crossing those boundaries. Subtle detail: the pattern deliberately attaches the preceding space onto the front of a word, which is why space-plus-word so often lives as a single token.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -137,7 +137,7 @@
   {
     "id": "special_tokens",
     "sub": "这也能解释为什么 GPT-2 的词表大小是 50257 这个看似奇怪的数字：256 个原始字节，加上正好五万次合并，最后多出来的第 50257 个，就是文档结束标记。这类特殊词元不走 BPE 合并，而是由独立规则直接截获，专门用来分隔不同文档和对话角色。",
-    "tts": "这也能解释为什么 GPT-2 的词表大小是五万零两百五十七这个看似奇怪的数字：两百五十六个原始字节，加上正好五万次合并，最后多出来的第五万零两百五十七个，就是文档结束标记。这类特殊词元不走 BPE 合并，而是由独立规则直接截获，专门用来分隔不同文档和对话角色。",
+    "tts": "That also explains why GPT-2's vocabulary size is that oddly specific number: fifty thousand two hundred and fifty-seven. You get two hundred and fifty-six raw bytes, plus exactly fifty thousand merges, and one final slot for the end-of-text marker. Special tokens like this bypass BPE altogether — they're intercepted directly to separate documents and conversation roles.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -146,7 +146,7 @@
   {
     "id": "vocab_tradeoff",
     "sub": "那词表是不是越大越好？并不是。词表变大，序列确实变短，注意力能看到更长的前文；但嵌入表和输出层线性矩阵会成倍膨胀，生僻词元在训练里露面太少很难学充分，单个词元里塞进太多字符，也会让模型一步前向计算来不及细细消化。所以现代模型通常把词表折中在几万到十几万之间。",
-    "tts": "那词表是不是越大越好？并不是。词表变大，序列确实变短，注意力能看到更长的前文，但嵌入表和输出层线性矩阵会成倍膨胀，生僻词元在训练里露面太少很难学充分，单个词元里塞进太多字符，也会让模型一步前向计算来不及细细消化。所以现代模型通常把词表折中在几万到十几万之间。",
+    "tts": "So is a larger vocabulary always better? Not quite. Growing the vocabulary shortens sequences so attention sees further back, but the embedding table and output projection swell proportionally. Rare tokens show up too seldom during training to learn well, and cramming too many characters into a single token leaves the model less room to process them in one forward pass. Modern models usually settle somewhere between tens of thousands and a few hundred thousand tokens.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -155,7 +155,7 @@
   {
     "id": "vocab_surgery",
     "sub": "而且词表并不是焊死不能动的。到了对话微调阶段，如果要给模型新增角色或工具标记，只需要做一次温和的微创扩容：在嵌入表和输出线性层末尾多加几行新参数，随机初始化后配合微调，就能把新词元接进原来的架构里。",
-    "tts": "而且词表并不是焊死不能动的。到了对话微调阶段，如果要给模型新增角色或工具标记，只需要做一次温和的微创扩容：在嵌入表和输出线性层末尾多加几行新参数，随机初始化后配合微调，就能把新词元接进原来的架构里。",
+    "tts": "Better still, a vocabulary isn't welded shut forever. When you move to chat fine-tuning and need new role or tool markers, you only need gentle model surgery: append a few freshly initialized rows to the embedding table and the final output head, keep the existing weights intact, and fine-tune the new tokens right into the architecture.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -164,7 +164,7 @@
   {
     "id": "revisit_loop",
     "sub": "现在回过头看开场那几个怪毛病，每一条其实都一目了然。因为模型眼里从来没有单个字母，只有一个个压缩后的词块，拼写、反转和竖式算术自然吃力；而多字节编码的中文被切得更碎，同样一句话就会白白吃掉更多上下文位置。",
-    "tts": "现在回过头看开场那几个怪毛病，每一条其实都一目了然。因为模型眼里从来没有单个字母，只有一个个压缩后的词块，拼写、反转和竖式算术自然吃力，而多字节编码的中文被切得更碎，同样一句话就会白白吃掉更多上下文位置。",
+    "tts": "Now look back at those opening quirks — every single one clicks into place. Because the model never sees individual letters, only compressed chunks, tasks like spelling, reversing strings, and column arithmetic are genuinely awkward. Meanwhile, multi-byte languages like Chinese get sliced into far more pieces, quietly burning through much more of the context window for the exact same sentence.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -173,7 +173,7 @@
   {
     "id": "trailing_space_bug",
     "sub": "至于末尾多敲一个空格为什么会弹警告，原因就藏在刚才说的空格前缀里。训练语料里，空格通常和后面的词绑成同一个编号，比如空格加 shop 是 6128；你在提示词末尾硬塞一个孤立空格，它就成了单独的 220，把原本一体的词元劈成两半，模型立刻掉出了熟悉的训练分布。",
-    "tts": "至于末尾多敲一个空格为什么会弹警告，原因就藏在刚才说的空格前缀里。训练语料里，空格通常和后面的词绑成同一个编号，比如空格加 shop 是六一二八，你在提示词末尾硬塞一个孤立空格，它就成了单独的两百二十，把原本一体的词元劈成两半，模型立刻掉出了熟悉的训练分布。",
+    "tts": "And why does a single trailing space at the end of your prompt trigger a warning? The culprit is that leading-space habit we just saw. In training data, a space usually binds to the word right after it — space-plus-shop is a single token, sixty-one twenty-eight. Stick an isolated space at the very end of your prompt, and it turns into standalone token two twenty, splitting a familiar unit in two and knocking the model straight out of its training distribution.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -182,7 +182,7 @@
   {
     "id": "glitch_token_mystery",
     "sub": "最离奇的案子，叫作幽灵词元。研究者把模型的嵌入表做聚类时，发现了一小撮诡异的词元，比如一个名叫 SolidGoldMagikarp 的串。只要你在提示词里让模型复述它，模型就会突然答非所问、胡言乱语，仿佛瞬间坏掉一样。",
-    "tts": "最离奇的案子，叫作幽灵词元。研究者把模型的嵌入表做聚类时，发现了一小撮诡异的词元，比如一个名叫 SolidGoldMagikarp 的串。只要你在提示词里让模型复述它，模型就会突然答非所问、胡言乱语，仿佛瞬间坏掉一样。",
+    "tts": "The strangest failure mode of all is what researchers call glitch tokens. When people clustered a model's embedding table, they found a bizarre pocket of outlier tokens — including a string called SolidGoldMagikarp. Simply asking the model to repeat that word caused it to suddenly derail into complete nonsense, as if something inside had snapped.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -191,7 +191,7 @@
   {
     "id": "glitch_token_cause",
     "sub": "真相依然出在分词这一步。这个论坛用户名在训练分词器的语料里频繁出现，被合进词表占了一个专属编号；可到了真正训练大模型的阶段，这份论坛数据并没有出现。于是嵌入表里这一行自随机初始化后从未更新过，像未初始化的内存一样，一旦在推理时被点名，就会直接引发未定义行为。",
-    "tts": "真相依然出在分词这一步。这个论坛用户名在训练分词器的语料里频繁出现，被合进词表占了一个专属编号，可到了真正训练大模型的阶段，这份论坛数据并没有出现。于是嵌入表里这一行自随机初始化后从未更新过，像未初始化的内存一样，一旦在推理时被点名，就会直接引发未定义行为。",
+    "tts": "Once again, tokenization is the smoking gun. That Reddit username appeared so often in the tokenizer's training data that it earned its own dedicated token ID. Yet when it came time to train the language model itself, that forum data wasn't in the mix. So its row in the embedding table stayed frozen at random initialization — like uninitialized memory, triggering undefined behavior the moment you invoke it at inference time.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -200,7 +200,7 @@
   {
     "id": "closing_end",
     "sub": "从同一段数据写成 JSON 要 116 个词元、换成 YAML 只要 99 个，到嵌入表里每一行参数的命运，分词器悄悄决定了模型看见世界的颗粒度，也决定了每一轮计算的上下文与算力账单。理解大语言模型，必须从把字拼成词元这一步开始。",
-    "tts": "从同一段数据写成 JSON 要一百一十六个词元、换成 YAML 只要九十九个，到嵌入表里每一行参数的命运，分词器悄悄决定了模型看见世界的颗粒度，也决定了每一轮计算的上下文与算力账单。理解大语言模型，必须从把字拼成词元这一步开始。",
+    "tts": "From the exact same data taking one hundred and sixteen tokens in JSON versus ninety-nine in YAML, down to the fate of every row in the embedding table, the tokenizer quietly sets the granularity at which a model sees the world — along with its context budget and compute bill. Truly understanding large language models begins right here, with how raw characters are forged into tokens.",
     "emotion": "E5",
     "kind": "prose",
     "N": 1,

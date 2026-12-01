@@ -11,13 +11,27 @@ import wave
 
 DEFAULT_FPS = 60
 DEFAULT_BLOCK_SIZE = 6
-DEFAULT_STYLE_PROMPT = (
+DEFAULT_STYLE_PROMPT_ZH = (
     "Read as a calm, authoritative, deep-voiced university computer science professor lecturing clearly in Chinese. "
     "Keep a natural, crisp lecture pace (~250 Chinese characters per minute), steady and articulate, "
     "never flippant or theatrical, avoiding robotic news-anchor cadence. "
     "Blend English technical terms smoothly into Chinese speech, pronounce UTF-8 consistently as U-T-F-8, "
     "and leave a brief natural breath between paragraphs."
 )
+DEFAULT_STYLE_PROMPT_EN = (
+    "Speak as a calm, articulate computer science educator explaining ideas clearly, "
+    "in the grounded, thoughtful lecture style of 3Blue1Brown and Andrej Karpathy. "
+    "Natural conversational pacing (~160 words per minute), warm authority, crisp diction, "
+    "brief natural pauses between paragraphs, no radio-announcer hype."
+)
+DEFAULT_STYLE_PROMPT = DEFAULT_STYLE_PROMPT_ZH
+
+
+def detect_narration_lang(narration):
+    sample = " ".join(c.get("tts", "") for c in narration)
+    zh = len(re.findall(r"[\u4e00-\u9fff]", sample))
+    en = len(re.findall(r"[A-Za-z]+", sample))
+    return "en" if en > zh * 2 else "zh"
 
 
 def group_cues(cues, block_size=DEFAULT_BLOCK_SIZE, explicit_counts=None):
@@ -33,28 +47,30 @@ def group_cues(cues, block_size=DEFAULT_BLOCK_SIZE, explicit_counts=None):
     return [cues[i : i + block_size] for i in range(0, len(cues), block_size)]
 
 
-def export_web_blocks(intake_dir, out_dir, voice="Orus", model="gemini-2.5-flash-preview-tts",
-                      block_size=DEFAULT_BLOCK_SIZE, explicit_counts=None):
+def export_web_blocks(intake_dir, out_dir, voice="Orus", model="gemini-3.8-flash-tts",
+                      block_size=DEFAULT_BLOCK_SIZE, explicit_counts=None, lang="auto"):
     narration = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
+    resolved_lang = detect_narration_lang(narration) if lang == "auto" else lang
+    style_prompt = DEFAULT_STYLE_PROMPT_EN if resolved_lang == "en" else DEFAULT_STYLE_PROMPT_ZH
     blocks = group_cues(narration, block_size=block_size, explicit_counts=explicit_counts)
     out_dir.mkdir(parents=True, exist_ok=True)
     raw_dir = out_dir / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
 
     lines = [
-        f"# AI Studio ULTRA 网页端 TTS 送读包 · {intake_dir.name}",
+        f"# AI Studio ULTRA 网页端 TTS 送读包 · {intake_dir.name}（{resolved_lang.upper()}）",
         "",
         "## 1. 网页端固定参数（只需设一次）",
-        "- 入口：打开 [Google AI Studio](https://aistudio.google.com/) → **Generate Media → Speech（Text-to-Speech）**",
+        "- 入口：打开 [Google AI Studio Speech](https://aistudio.google.com/generate-speech)（左侧 Playground → 选 `Gemini 3.8 Flash TTS`）",
         f"- Model：`{model}`",
-        f"- Voice：**`{voice}`**",
-        "- Style instructions（复制粘贴到 Style 框，不放到正文框）：",
+        f"- Speaker 1 Voice：**`{voice}`**",
+        "- Style instructions（复制粘贴到每个 speech block 的 Style 栏，不要放到正文框）：",
         "",
         "```text",
-        DEFAULT_STYLE_PROMPT,
+        style_prompt,
         "```",
         "",
-        f"## 2. 共 {len(blocks)} 块正文（逐块生成并下载到 `{raw_dir}`）",
+        f"## 2. 共 {len(blocks)} 块正文（可分 4 个 speech block 一次生成整段保存为 `{raw_dir / 'full.wav'}`，或逐块保存为 `block-01..04.wav`）",
         "",
     ]
 
@@ -63,31 +79,36 @@ def export_web_blocks(intake_dir, out_dir, voice="Orus", model="gemini-2.5-flash
         fname = f"block-{idx:02d}"
         cue_ids = [c["id"] for c in grp]
         text_body = "\n\n".join(c["tts"] for c in grp)
-        char_count = sum(len(re.findall(r"[\u4e00-\u9fff]", c["tts"])) for c in grp)
+        if resolved_lang == "en":
+            word_count = sum(len(re.findall(r"[A-Za-z0-9'-]+", c["tts"])) for c in grp)
+            stat = f"约 {word_count} 词 ≈ {word_count/160:.1f} 分钟"
+            plan.append({"block": fname, "cues": cue_ids, "words": word_count})
+        else:
+            char_count = sum(len(re.findall(r"[\u4e00-\u9fff]", c["tts"])) for c in grp)
+            stat = f"约 {char_count} 汉字 ≈ {char_count/250:.1f} 分钟"
+            plan.append({"block": fname, "cues": cue_ids, "chars": char_count})
         lines.extend([
-            f"### {fname}（包含 {len(grp)} 条意群：`{cue_ids[0]}` → `{cue_ids[-1]}`，约 {char_count} 汉字 ≈ {char_count/250:.1f} 分钟）",
-            f"- 保存路径：`{raw_dir / (fname + '.wav')}`（下载为 `.mp3` 也可，命名为 `{fname}.mp3` 即可）",
+            f"### {fname}（包含 {len(grp)} 条意群：`{cue_ids[0]}` → `{cue_ids[-1]}`，{stat}）",
+            f"- 单块保存路径：`{raw_dir / (fname + '.wav')}`（若 4 块合并一次生成，直接保存为 `{raw_dir / 'full.wav'}` 即可）",
             "",
             "```text",
             text_body,
             "```",
             "",
         ])
-        plan.append({"block": fname, "cues": cue_ids, "chars": char_count})
 
     lines.extend([
-        "## 3. 全部下载完后，一键自动对齐生成 60fps 帧表",
+        "## 3. 放好音频后告知 Gemini 即可自动全片听审 + 60fps 逐镜切分锁定",
         "```bash",
         f"python3 pipeline/ingest_web_tts.py ingest --intake {intake_dir} --out {out_dir} --tempo 1.0",
         "```",
-        "（如听感偏慢可传 `--tempo 1.20` 或 `--tempo 1.25` 保音调提速。）",
         "",
     ])
 
     md_path = out_dir / "web-tts-blocks.md"
     md_path.write_text("\n".join(lines), encoding="utf-8")
     (out_dir / "blocks-plan.json").write_text(
-        json.dumps({"intake": str(intake_dir), "voice": voice, "model": model, "blocks": plan}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"intake": str(intake_dir), "voice": voice, "model": model, "lang": resolved_lang, "blocks": plan}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return md_path, plan
@@ -216,7 +237,8 @@ def main():
         c.add_argument("--out", required=True, type=Path)
         if name == "export":
             c.add_argument("--voice", default="Orus")
-            c.add_argument("--model", default="gemini-2.5-flash-preview-tts")
+            c.add_argument("--model", default="gemini-3.8-flash-tts")
+            c.add_argument("--lang", choices=("auto", "zh", "en"), default="auto")
             c.add_argument("--block-size", type=int, default=DEFAULT_BLOCK_SIZE)
             c.add_argument("--counts", type=int, nargs="+", help="手动指定每块包含的意群数（如 8 5 5 5）")
         else:
@@ -226,7 +248,7 @@ def main():
     a = p.parse_args()
     if a.cmd == "export":
         md, plan = export_web_blocks(a.intake, a.out, voice=a.voice, model=a.model,
-                                     block_size=a.block_size, explicit_counts=a.counts)
+                                     block_size=a.block_size, explicit_counts=a.counts, lang=a.lang)
         print(f"已导出 {len(plan)} 个 AI Studio 网页送读块 -> {md}")
     else:
         m = ingest_web_blocks(a.intake, a.out, tempo=a.tempo, fps=a.fps, gap_seconds=a.gap_seconds)
