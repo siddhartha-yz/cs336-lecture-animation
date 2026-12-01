@@ -1,0 +1,758 @@
+[
+  {
+    "id": "single_to_multi_gpu_unifying_thesis",
+    "sub": "欢迎来到斯坦福 CS336 第七讲。上一周我们钻进单张 GPU 内部，在流式多处理器、寄存器、一级缓存与高带宽显存之间手写融合算子压榨极限速度；今天我们要把镜头猛然拉远，把四张乃至上千张 GPU 连成一张算力巨网。Percy Liang 一开场就点破了贯穿两周的底层物理母题：无论单卡核函数还是千卡分布式训练，算术逻辑单元与张量核心永远离它急需的数据太远太远。",
+    "tts": "Welcome back to Lecture Seven of Stanford CS336. Last week we zoomed deep inside a single GPU, writing custom kernels across streaming multiprocessors, registers, L1 cache, and high-bandwidth memory to make one chip fly. Today we zoom all the way out, wiring four, sixty-four, or a thousand GPUs together to train frontier models. Percy Liang opens with one unifying physical truth: whether inside one chip or across a giant cluster, your arithmetic units sit painfully far away from your data, and renting GPUs is easy whereas using them effectively is hard.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 71010
+  },
+  {
+    "id": "two_reasons_capacity_and_throughput",
+    "sub": "为什么一定要动用多卡集群？表面答案是为了扩容提速，拆开细算其实源于两堵硬墙。第一堵是显存容量墙：哪怕英伟达最新旗舰 B200 坐拥 192 GB 显存、H100 配备 80 GB 显存，一旦你要训万亿参数大模型，权重、梯度、优化器状态与激活值加起来根本塞不进单卡。第二堵是吞吐时间墙：即便模型勉强塞得下单卡，想借更多核心缩短工期，就必须拿跨卡通信带宽去换取并行算力。",
+    "tts": "Why move to multiple GPUs in the first place? Beyond the obvious desire to scale, two concrete physical walls force your hand. First is the memory capacity wall: even NVIDIA's flagship B200 carries one hundred ninety-two gigabytes of HBM, and an H100 holds eighty gigabytes, so a one-trillion-parameter model with its gradients, optimizer state, and activations simply cannot fit on one card. Second is wall-clock speed: even when a model fits, harnessing more cores requires paying communication bandwidth across links.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 71020
+  },
+  {
+    "id": "four_tier_generalized_hierarchy",
+    "sub": "只要拉通距离与带宽标尺，单卡与集群立刻统一成一座四级广义存储金字塔。塔尖是紧贴计算核心的单卡寄存器与共享内存 SRAM；第二级是单卡高带宽显存 HBM——上周我们还嫌它太慢，到了跨卡视角下它却成了快如闪电的本地黄金内存！再往下走，第三级是单机多卡间的 NVLink 与 NVSwitch 高速互联；最底层的第四级则是跨节点机柜间的 InfiniBand 与以太网。",
+    "tts": "Zoom out far enough, and single-chip memory merges seamlessly with cluster networking into one four-tier generalized hierarchy. Right beside the streaming multiprocessors sits Tier One: tiny, blazing-fast L1 cache and shared SRAM, where fusion and tiling shone last week. Tier Two is local HBM, which we lamented as terribly slow last week, yet today HBM looks blazingly fast! Step off the chip into Tier Three, single-node multi-GPU NVLink and NVSwitch fabric, before dropping to Tier Four, multi-node InfiniBand and Ethernet links where replication and sharding rule.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 71030
+  },
+  {
+    "id": "classic_pcie_and_home_ethernet_bottleneck",
+    "sub": "想看懂现代超算为何昂贵，先看一眼传统服务器或家用双卡主板的拓扑结构。几张消费级显卡挂在同一根 PCIe 总线树上，跟 CPU、内存条甚至键鼠外设争抢通道——哪怕排满 16 条通道的第七代 PCIe 理论峰值也才 242 GB/s，主流第五代单向更只有 64 GB/s；一旦跨出机箱连向朋友的电脑，普通家用以太网瞬间跌到每秒两百兆字节量级，海量梯度当场堵死在半路。",
+    "tts": "To appreciate modern AI supercomputers, look first at a classic workstation or home gaming rig. Inside the box, GPUs hang off a shared PCI Express bus alongside CPUs, host DRAM, and everyday peripherals. Even a theoretical sixteen-lane PCIe Gen Seven bus tops out around two hundred forty-two gigabytes per second, while Gen Five delivers roughly sixty-four gigabytes per second unidirectional. Step outside the chassis onto standard home Ethernet at two hundred megabytes per second, and distributed training grinds to a halt.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 71040
+  },
+  {
+    "id": "datacenter_nvlink_and_nvswitch_node",
+    "sub": "严肃的大模型数据中心彻底抛弃了慢吞吞的 CPU 中转。标准单机节点内置 8 张 GPU，每张卡伸出专属高速通道直连板载 NVSwitch 全交叉交换芯片，任意两张 GPU 都能绕开 CPU 与 PCIe 点对点全速直通！在 H100 上，18 根第四代 NVLink 凑出 900 GB/s 双向带宽，对比 3.9 TB/s 本地 HBM；到了 B200 第五代 NVLink，单卡互联飙至 1.8 TB/s，仅比 8 TB/s 的 HBM 慢约四倍。",
+    "tts": "Serious data-center hardware rewires intra-node topology from the ground up. A standard server node packs eight GPUs wired directly via NVIDIA NVLink into dedicated NVSwitch crossbar chips, completely bypassing both PCIe and the host CPU so any GPU talks to any peer at full speed. Each H100 bonds eighteen NVLink four links—shown as NV18 in nvidia-smi—for nine hundred gigabytes per second versus three point nine terabytes per second HBM. On B200, NVLink five hits one point eight terabytes per second against eight terabytes per second HBM.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 71050
+  },
+  {
+    "id": "scaling_beyond_a_node_infiniband_pods",
+    "sub": "既然 NVSwitch 这么快，为什么不干脆造一台挂满十万张 GPU 的超级 NVSwitch？物理布线密度与信号衰减决定了高速铜缆交叉开关存在严格的规模半径。一旦集群规模跨出单台节点，就必须给每张卡配上 PCIe 网卡，通过专用 InfiniBand 光纤与叶脊交换机把几十台机器编织成计算集群 Pod；当规模继续扩张到跨越多个超级 Pod 时，最外层甚至还得退回汇聚以太网。",
+    "tts": "If NVSwitch is that fast, why not wire a hundred thousand GPUs into one mammoth NVSwitch? Physical pin radix and copper signaling physics make a cluster-wide crossbar impossible. Once your job outgrows a single NVLink domain, GPUs must exit through PCIe network interface cards onto optical InfiniBand cables and leaf-spine switches, grouping nodes into compute pods at noticeably lower bandwidth. Outgrow even an InfiniBand pod across massive data-center halls, and outer tiers fall back to converged Ethernet fabrics.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 71060
+  },
+  {
+    "id": "traditional_tcp_kernel_copy_vs_rdma",
+    "sub": "跨机通信除了拼带宽，更要命的隐形杀手是软件栈延迟。传统以太网发包时，GPU 必须先把张量经 PCIe 拷给主存里的操作系统内核套接字缓冲区，等 CPU 打包协议头再推向网卡，来回折腾耗尽微秒。现代超算靠「远程直接内存访问」RDMA 破局：网卡与交换机在硬件层直接读写远端另一张 GPU 的显存，全程彻底绕开两端 CPU 与操作系统内核！",
+    "tts": "Across nodes, raw bandwidth is only half the story—latency through host software can be even deadlier. Over traditional Ethernet, a GPU must copy tensors across PCIe into the host CPU's operating-system kernel socket buffer, wait for the CPU to frame TCP packets, and copy them again out to the network card. Remote Direct Memory Access, or RDMA, eliminates the middleman completely: hardware lets one GPU read and write another GPU's memory across NVLink or InfiniBand without waking either host CPU.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 71070
+  },
+  {
+    "id": "nvl72_rack_domain_and_roce_ethernet",
+    "sub": "Percy 在 2026 课堂上特意补充了两项改变游戏规则的硬件演进。其一是英伟达在 Blackwell 世代推出的 NVL72 整机柜：把 9 层计算托盘（每盘 2 颗 Grace CPU 配 8 张 GPU）叠进同一机柜并接入统一 NVSwitch 背板，硬生生把超高速 NVLink 域从 8 卡撑大到 72 卡！其二是基于融合以太网的 RoCE 协议，让低成本以太网也跑通绕开 CPU 的 RDMA，连 Meta 都在大模型集群中重度试水。",
+    "tts": "Percy highlighted two frontier hardware shifts reshaping cluster design in 2026. First, NVIDIA's Blackwell NVL72 rack stacks nine compute trays—each holding two Grace CPUs and eight GPUs—into one unified NVSwitch backplane, stretching that ultra-fast NVLink domain from eight cards all the way to seventy-two GPUs! Second, RDMA over Converged Ethernet, or RoCE, brings CPU-bypass direct memory transfers onto commodity Ethernet switches, offering a cost-effective alternative to InfiniBand explored heavily by Meta at Llama scale.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 71080
+  },
+  {
+    "id": "odd_nine_gpu_straggler_riddle_q",
+    "sub": "课堂上有同学抛出了一道极富洞察力的真问题：假设你的数据中心按标准每节点 8 张 GPU 铺设高速 NVLink，而节点之间只连着慢得多的跨机网络。现在管理员刚好拨给你 9 张 GPU——前 8 张挤在一号节点内享受 1.8 TB/s 互联，唯独第 9 张孤零零落在二号节点上。如果把同步训练任务均匀切给这 9 张卡，为什么多加一张卡反而可能让整体训练变得更慢？",
+    "tts": "Right then in lecture, a student asked a deceptively simple hardware puzzle. Suppose your cluster houses standard eight-GPU nodes wired internally with blazing-fast NVLink, while separate nodes connect over a much slower cross-node network. Now suppose you are allocated nine GPUs total: eight sitting together inside Node One, and a ninth stranded over on Node Two. If you distribute a synchronous training step evenly across all nine GPUs instead of sticking with eight, why can adding that ninth card actually slow training down?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 71090
+  },
+  {
+    "id": "bottleneck_link_and_tpu_torus_contrast",
+    "sub": "答案就藏在木桶效应里：同步训练每一步都必须等最慢的那条链路收工！第 9 张卡只带来八分之一的额外算力，却逼着整组集合通信跨出 NVLink 域去等那根狭窄的跨机网线，拖垮前面 8 张快卡。对比之下，谷歌 TPU 走了另一条极简拓扑路线：省掉庞大的外部交换机阵列，让每颗脉动阵列芯片直接伸出专有链路与相邻芯片首尾相连，编织成规整的二维或三维环面网格。",
+    "tts": "Synchronous parallel training marches at the pace of its slowest bottleneck link! That lone ninth GPU contributes barely twelve percent extra compute, yet forces every collective synchronization to cross the slow inter-node cable, leaving eight fast GPUs stalled waiting on one straggler. Google TPUs tackle cluster scaling from a different hardware angle altogether: instead of hierarchical NVSwitch and InfiniBand switches, simpler TPU chips wire directly to nearest neighbors via dedicated inter-chip links arranged in a clean two-D or three-D torus.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 71100
+  },
+  {
+    "id": "executable_multiprocessing_lecture_note",
+    "sub": "延续 CS336「代码即课程」的硬核传统，今天整堂课全部浓缩在一份可直接运行的 Python 脚本里。有趣的是，2025 春季这节手写并行代码课排在第八讲，而 2026 春季 Percy 特意将它提上第七讲打头阵，让你先亲手跑通每一行底层通信与分片代码，再去听下周的理论纵深。单步演示时脚本以单进程追踪模式逐行解剖，真实多进程并发输出则完整保存在实测日志中。",
+    "tts": "True to CS336's executable philosophy, today's entire lecture runs as a self-contained Python program—originally numbered lecture zero eight dot P Y in 2025, and moved forward by Percy in Spring 2026 to anchor Lecture Seven first! Because interactive line-by-line stepping cannot fork live OS processes mid-debugger, Percy traces the script in deterministic single-process inspection mode while cross-checking real multi-GPU stdout logs, giving you the exact blueprint you will implement from scratch on Assignment Two.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 71110
+  },
+  {
+    "id": "two_part_lecture_roadmap",
+    "sub": "接下来我们将分上下半场打穿整座分布式训练大厦。上半场（第二、三幕）专攻通信积木：先掌握源自上世纪八十年代的集合通信代数并证明黄金分解恒等式，再下探英伟达 NCCL 与 PyTorch 多进程组，现场实测单机 NVLink 真实有效带宽。下半场（第四至七幕）在深层多层感知机上亲手写出数据并行 DDP 与 FSDP、张量并行及微批次流水线并行，最终收束于计算、存储与通信大一统法则。",
+    "tts": "Our climb from here splits cleanly into two halves across Acts Two through Seven. Part One builds the communication bedrock: Act Two masters the algebra of 1980s collective operations and proves their fundamental decomposition, while Act Three drops into NVIDIA's nickel library, PyTorch process groups, and live NVLink bandwidth benchmarking. Part Two builds distributed training from scratch on deep MLPs: data parallelism and FSDP in Act Four, tensor parallelism in Act Five, micro-batched pipeline parallelism in Act Six, and 5D synthesis in Act Seven.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 71120
+  },
+  {
+    "id": "why_1980s_collectives_beat_point_to_point",
+    "sub": "进入第二幕，我们先学习分布式编程的通用语言——集合通信原语。早在语言模型诞生三十多年前的上世纪八十年代，超算界就已经锤炼出这套经典抽象。试想手握 256 张甚至上千张显卡，如果靠程序员手写「3 号卡发给 17 号卡、17 号卡再转给 92 号卡」的点对点收发面条代码，不仅极易死锁出错，还会白白错失底层拓扑捷径；直接声明全局通信模板，系统才能替你榨干硬件极限。",
+    "tts": "Act Two begins with the conceptual alphabet of distributed computing: collective operations. Long before large language models existed, parallel computing pioneers in the 1980s crystallized these exact primitives, and frontier training still runs on them today. Imagine managing two hundred fifty-six GPUs by manually coding point-to-point messages—GPU three sends to GPU seventeen, while GPU eight waits on GPU twelve. Instead of error-prone spaghetti, a collective specifies one global communication pattern across the whole group so the runtime can optimize routing.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 72010
+  },
+  {
+    "id": "world_size_and_rank_coordinates",
+    "sub": "在动手画张量流动图前，先锁死两个伴随全课的标准术语。第一个叫「世界大小」World Size，记作 W，代表参与本组协同通信的设备总数，比如我们接下来的四卡实验台中 W 等于 4。第二个叫「秩号」Rank，是从 0 一直排到 W 减 1 的设备身份证号——0 号卡、1 号卡、2 号卡与 3 号卡。每一条集合通信原语，本质上都在精确定义张量块如何在这张设备网格间搬运与归并。",
+    "tts": "Before tracing our first tensor, lock in two slightly quirky but universal pieces of parallel programming terminology. First, world size denotes the total number of participating devices—in our four-GPU examples, world size equals four. Second, rank identifies each individual device by an integer from zero up to world size minus one: rank zero, rank one, rank two, and rank three. Every collective primitive we study simply defines a clean, deterministic rule for moving or combining tensor slices across those ranks.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 72020
+  },
+  {
+    "id": "broadcast_one_to_all_checkpoint_init",
+    "sub": "先拿四个基础原语热身。最直观的第一招叫「广播」Broadcast：假设指定源节点 0 号卡手里握着一份长度为 4 的向量 [0, 1, 2, 3]（源节点可在调用时任意指定），执行广播后，0、1、2、3 号四张卡上全都拥有了一模一样的 [0, 1, 2, 3] 完整副本。它在概念上很像 NumPy 把标量扩成数组的一对多映射，在训练中通常只在开局加载初始权重存档并分发给全员时调用一次。",
+    "tts": "Let's warm up with four foundational primitives, starting with the simplest: broadcast. Suppose a designated root rank—say rank zero, though you can specify any source rank ID when invoking the call—holds a four-element tensor zero, one, two, three. Executing broadcast copies that exact tensor to every participant, leaving ranks zero, one, two, and three holding identical replicas. Conceptually it echoes NumPy's one-to-many broadcasting, and in LLM training it mostly runs once at startup to distribute initial checkpoint weights.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 72030
+  },
+  {
+    "id": "scatter_slicing_across_ranks",
+    "sub": "第二招热身原语叫「散播」Scatter。同样从 0 号卡手握完整四元张量 [0, 1, 2, 3] 出发，这次我们不再整份复制，而是按世界大小 W 将它均匀切成四块切片，挨个发牌给各张显卡：0 号卡留第零片 [0]，1 号卡拿第一片 [1]，2 号卡拿第二片 [2]，3 号卡拿第三片 [3]。虽然单训循环很少裸调它，但它却是理解稍后分片通信不可或缺的垫脚石。",
+    "tts": "Our second warm-up primitive is scatter. Again start with a four-part tensor zero, one, two, three sitting on root rank zero, partitioned into world size chunks. Instead of duplicating the whole array everywhere, scatter deals distinct slices out across the cluster: rank zero keeps slice zero, rank one receives one, rank two receives two, and rank three receives three. While rarely called standalone inside a training loop, scatter gives each GPU its own local piece of work and sets up reduce-scatter.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 72040
+  },
+  {
+    "id": "gather_inverse_concatenation",
+    "sub": "有了把大张量拆散下发的 Scatter，它的精确逆运算自然就是第三招——「收集」Gather。这回起点反过来：0 号到 3 号卡各自手握一块局部切片 [0]、[1]、[2]、[3]；当我们以 0 号卡为目标发起 Gather 时，系统把四张卡上的碎片悉数拉回 0 号卡，按秩号顺序首尾拼接还原成完整的 [0, 1, 2, 3]，而其余三张卡并不保留拼好的全量结果。",
+    "tts": "Flip scatter completely in reverse, and you get its exact mathematical inverse: gather. Now we begin decentralized, with rank zero holding slice zero, rank one holding one, rank two holding two, and rank three holding three. Executing gather toward target rank zero pulls every remote shard across the interconnect and concatenates them in rank order back into the full vector zero, one, two, three on rank zero alone—serving as our direct stepping stone to all-gather.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 72050
+  },
+  {
+    "id": "reduce_associative_aggregation",
+    "sub": "第四招热身原语是函数式编程老朋友——「归约」Reduce。它的起点与 Gather 分毫不差，每张卡各自拿着数值 0、1、2、3；区别在于收回 0 号卡时不再做水平拼接，而是跨卡执行满足结合律与交换律的二元算子，比如求和、取最大或取最小。以求和为例，0 加 1 加 2 加 3 算出标量 6 落入 0 号卡。用 Percy 的俏皮话说，Gather 其实就像把归约算子换成了「拼接」！",
+    "tts": "Fourth in our warm-up quartet is reduce, familiar from functional programming. Starting from the exact same distributed layout as gather—zero, one, two, and three sitting on ranks zero through three—reduce applies an associative, commutative operator such as sum, min, or max across ranks and writes the collapsed result onto root rank zero. Under sum, zero plus one plus two plus three lands six on rank zero. As Percy quips, gather is really just reduce where the operator happens to be concatenation!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 72060
+  },
+  {
+    "id": "all_gather_every_rank_gets_full_tensor",
+    "sub": "热身完毕，真正驱动现代大模型训练的三巨头正式登场！第一巨头叫「全收集」All-Gather。前缀 All 的含义极其纯粹：让所有设备都成为终点。刚才普通 Gather 只在 0 号卡拼出完整张量，现在假设四张卡分别握着分片 [6]、[10]、[14]、[18]，一旦调用 All-Gather，每一张 GPU 都会集齐并拼出完整的 [6, 10, 14, 18]！凡是权重或激活被分片存放时，前向传播全靠它现场拼回完整矩阵。",
+    "tts": "With warm-ups done, meet the three workhorse collectives that actually drive large language model training, starting with all-gather. In collective naming, the prefix all means every single rank receives the final output. Whereas plain gather assembled shards onto rank zero alone, suppose ranks zero through three hold shards six, ten, fourteen, and eighteen, and you invoke all-gather: every single GPU receives the full concatenated vector six, ten, fourteen, eighteen! Whenever model weights or activations live sharded across memory, training loops alternate constantly between gathering pieces to compute and scattering them back out.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 72070
+  },
+  {
+    "id": "reduce_scatter_sum_and_shard_simultaneously",
+    "sub": "第二巨头叫「归约散播」Reduce-Scatter，它把跨卡求和与结果分片巧妙拧成了一步！照课堂算例，让 0 号卡拿向量 [0, 1, 2, 3]、1 号卡拿 [1, 2, 3, 4]、2 号卡拿 [2, 3, 4, 5]、3 号卡拿 [3, 4, 5, 6]。竖着把四列分别相加得到 6、10、14、18 后，它并不把整条结果堆在同一张卡上，而是顺手散播出去：0 号卡只拿 [6]，1 号卡拿 [10]，2 号卡拿 [14]，3 号卡拿 [18]！",
+    "tts": "Workhorse number two is reduce-scatter, fusing reduction and sharding into one sleek operation. Follow Percy's exact matrix trace: rank zero holds zero, one, two, three, rank one holds one, two, three, four, rank two holds two, three, four, five, and rank three holds three, four, five, six. Summing down each of the four columns yields six, ten, fourteen, and eighteen, and reduce-scatter immediately deals column zero's six to rank zero, ten to rank one, fourteen to rank two, and eighteen to rank three, matching backward gradient sharding across workers!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 72080
+  },
+  {
+    "id": "collective_decomposition_and_ring_cost_q",
+    "sub": "现在轮到最著名的第三巨头「全归约」All-Reduce：要求结束时全部 W 张卡都拿到完整的逐列总和 [6, 10, 14, 18]。假设每张卡上的梯度张量高达 M 字节，如果天真地让每张卡向其余 W 减 1 张卡群发全量数据，单卡通信量就会随卡数 W 线性爆炸，千卡集群瞬间瘫痪！你能否用刚学的两个原语首尾相接拼出 All-Reduce，并证明无论集群扩到多少张卡，单卡总收发流量永远不超过 2M 字节？",
+    "tts": "Now comes the third workhorse, all-reduce: starting from those same four vectors, every single one of W GPUs must end up holding the complete summed vector six, ten, fourteen, eighteen. Suppose each GPU's gradient tensor spans M bytes. Naive all-to-all broadcasting would scale traffic per GPU linearly with W, choking a thousand-GPU cluster! How can you chain two collectives we just met to build all-reduce cleanly, while guaranteeing each GPU sends fewer than two M bytes no matter how large W grows?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 72090
+  },
+  {
+    "id": "all_reduce_equals_reduce_scatter_plus_all_gather",
+    "sub": "揭晓整门课最核心的通信代数恒等式：All-Reduce 严格等价于先执行一次 Reduce-Scatter，紧接着执行一次 All-Gather！第一步 Reduce-Scatter 在环形链路上走 W 减 1 跳，每跳只传 M 除以 W 字节的分片，让四张卡各握住 6、10、14、18；第二步 All-Gather 再走 W 减 1 跳传回全员。两步相加，单卡总发送量精确等于 2 倍 (W-1)/W 乘 M，恒小于 2M 且与卡数无关！更妙的是，拆开这两半就能在中间动手术。",
+    "tts": "Behold the golden identity of distributed training: all-reduce equals reduce-scatter followed immediately by all-gather! First, ring reduce-scatter passes M-over-W byte chunks across W minus one hops, landing shards six, ten, fourteen, and eighteen onto their home ranks. Second, ring all-gather circulates those exact reduced shards across W minus one more hops so every rank holds six, ten, fourteen, eighteen. Total bytes sent per GPU equals two times W minus one over W times M—strictly under two M regardless of cluster scale, and ready to split open later!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 72100
+  },
+  {
+    "id": "all_to_all_distributed_transpose_and_moe",
+    "sub": "除了三大主力，课堂还点出了最通用的王牌原语「全对全」All-to-All。设 0 至 3 号卡分别持有 [0..3]、[4..7]、[8..11] 与 [12..15]，每张卡把第 j 个槽位精准寄给 j 号卡：结果 0 号卡收齐第零列 [0, 4, 8, 12]，1 号卡收齐第一列 [1, 5, 9, 13]，恰如一次完美的分布式矩阵转置！在混合专家模型 MoE 中，各卡既管一部分词元又驻扎不同专家，动态路由全靠非均匀 All-to-All 调度，这也印证了为何专家负载均衡如此关键。",
+    "tts": "One more collective completes our gallery: all-to-all, the most general routing pattern of all. Give rank zero elements zero through three, rank one four through seven, rank two eight through eleven, and rank three twelve through fifteen, where slot j designates destination rank j. Afterward, rank zero holds zero, four, eight, twelve—an exact distributed matrix transpose when traffic is balanced! Mixture-of-Experts models rely on generalized all-to-all to dynamically route tokens to remote experts, which is why load balancing across ranks matters so deeply.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 72110
+  },
+  {
+    "id": "three_rule_collective_vocabulary_summary",
+    "sub": "一口气看完八种集合原语不必死记硬背，Percy 给出了三条极简词根拆解法：凡带 Reduce，必做满足结合律与交换律的跨卡聚合；Scatter 与 Broadcast 负责把一份数据向外分发，Gather 则是逆向收拢集中；凡挂上前缀 All，就代表终点覆盖全体参与设备。记牢这套清爽的代数积木，第三幕我们就钻进 NCCL 与 PyTorch 代码，亲眼看它们在真实显卡上怎样轰鸣运转！",
+    "tts": "You never have to memorize those eight primitives by rote if you keep Percy's three root rules in mind. First, reduce always applies an associative, commutative aggregation like sum, min, or max. Second, scatter and broadcast distribute data outward, whereas gather is their inverse, centralizing pieces together. Third, the prefix all simply declares that every rank receives the final output, instantly explaining all-gather and all-reduce. Armed with this clean algebra, let's drop into NCCL and PyTorch code in Act Three!",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 72120
+  },
+  {
+    "id": "nccl_topology_discovery_and_comm_kernels",
+    "sub": "推开第三幕大门，抽象的几何箭头要落地成飞驰的数据包了。站在硬件之上的第一层基石是英伟达集合通信库 NCCL（业内常读作 nickel）。当你喊出一句 All-Reduce 时，NCCL 会自动调用底层探针摸清整机拓扑——比如查出八张卡由 18 路 NVLink 互连且外挂 PCIe 网卡，随即规划出最优环形或树形路径，并直接在 GPU 上启动专门的 CUDA 通信核函数收发分片：没错，在 GPU 上连跨卡通信本身都是核函数！",
+    "tts": "Act Three bridges clean diagrams to real silicon packets, starting at the lowest software layer: NVIDIA's Collective Communications Library, N C C L, universally pronounced nickel. When your program requests an all-reduce, nickel automatically probes physical topology—spotting NV18 NVLink bridges, switches, and PCIe network cards via tools like nvidia-smi topo—plans optimal ring or tree routes, and launches specialized CUDA kernels to transmit and receive packets. Remember Lecture Six: everything that executes on a GPU, even communication itself, runs as a CUDA kernel!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 73010
+  },
+  {
+    "id": "torch_distributed_backends_nccl_vs_gloo",
+    "sub": "好在我们不必手写繁琐的 C 语言 NCCL 接口，PyTorch 内置的 torch.distributed 库在顶层封装了一套干净统一的 Python 原语。它的一大妙处是多后端可插拔：到了真刀真枪的 NVIDIA GPU 集群上，一行配置切入 nccl 后端飙满硬件带宽；平时在没有独显的个人笔记本上调试分布式逻辑（就像 Percy 现场演示那样），无缝切到 CPU 专属的 gloo 后端就能原样跑通全部集合通信代码。",
+    "tts": "Thankfully, we never have to call C-level nickel APIs by hand. PyTorch wraps them cleanly inside torch dot distributed, exposing Pythonic collective calls across interchangeable hardware backends. Run on an NVIDIA GPU node, and you select the nickel backend for full NVLink and RDMA acceleration, whereas debugging on a laptop without CUDA GPUs—just as Percy does live in class—lets you swap in the gloo CPU backend with identical parallel semantics. While PyTorch also ships black-box FSDP wrappers, CS336 builds straight from raw primitives.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 73020
+  },
+  {
+    "id": "mp_spawn_spmd_execution_model",
+    "sub": "一段 Python 脚本是怎样同时驾驭四张显卡的？课堂代码调用了多进程派生器 mp.spawn，传入目标函数与世界大小 4。操作系统当场派生出 4 个彼此独立的 Python 进程并发异步奔跑，每个进程都在跑同一份函数代码，唯一的区别是各自领到了不同的秩号参数 rank = 0、1、2、3，并据此把张量绑定到专属显卡 cuda:0 直至 cuda:3。这种「单程序多数据」正是现代分布式训练的标准范式。",
+    "tts": "How does one Python script command four GPUs at once? In lecture zero eight dot P Y, calling torch dot multiprocessing dot spawn with world size four forks four independent operating-system processes running asynchronously side by side. Every process executes the exact same Python function from top to bottom—a paradigm known as single program, multiple data—distinguished solely by the integer rank argument zero, one, two, or three passed in, which binds each worker cleanly to its dedicated GPU device.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 73030
+  },
+  {
+    "id": "master_addr_rendezvous_vs_nccl_data_plane",
+    "sub": "进到子进程第一行，初始化函数写下了两句环境变量：主节点地址设为 localhost，端口设为 15623，随后初始化分布式进程组，并在剧终配对销毁进程组优雅收尾。这里 Percy 特意敲黑板澄清了一个极易误解的工程细节：localhost:15623 仅仅用于开局握手对表与元数据协调，真正的海量张量数据绝不会走这个本地端口，而是全程贴着底层 NCCL 高速通道狂飙！",
+    "tts": "Right at the top of each worker process, Percy's setup function sets master address to localhost and master port to fifteen six twenty-three before calling init process group, paired cleanly with destroy process group at exit. Pay close attention to a vital systems distinction here: that localhost TCP port handles only lightweight startup rendezvous and coordination metadata among ranks. Actual multi-gigabyte tensor payloads never squeeze through localhost sockets—they stream directly across nickel's high-speed NVLink or RDMA data plane!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 73040
+  },
+  {
+    "id": "async_processes_and_dist_barrier",
+    "sub": "由于四个操作系统进程各跑各的异步调度，哪张卡先算完、哪行 print 先刷上终端完全看硬件心情——实测日志里经常看到 0 号、2 号、1 号、3 号乱序交错弹出。为了让课堂阶段输出整整齐齐，代码插入了同步路障 dist.barrier()：先到的进程必须原地立正等齐所有同伴才能放行。不过在真实训练内循环里千万克制使用路障，否则快卡白等慢卡会平白烧掉宝贵吞吐。",
+    "tts": "Because those four OS processes execute asynchronously, one worker can race ahead while another lags, scrambling print statements onto your terminal in whatever order the scheduler pleases—rank zero, then rank two, rank one, rank three. Calling dist dot barrier erects a synchronization gate that blocks early arrivals until every rank reaches that line. Barriers keep classroom traces readable, yet sprinkling extra barriers inside production loops forces fast GPUs to sit idle waiting on stragglers.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 73050
+  },
+  {
+    "id": "live_trace_in_place_all_reduce",
+    "sub": "现在跑起第一个真实例程！我们在每张卡上构造四维浮点张量 [0, 1, 2, 3] 并加上各自的 rank 编号：于是 0 号卡持 [0, 1, 2, 3]，1 号卡持 [1, 2, 3, 4]，2 号卡持 [2, 3, 4, 5]，3 号卡持 [3, 4, 5, 6]。紧接着一行同步调用全归约原语传入求和算子 SUM。注意它是直接「原地覆写」的：函数返回瞬间，四张卡的原张量全部齐刷刷变成了 [6, 10, 14, 18]！",
+    "tts": "Let's trace our first live collective call! Each process constructs vector zero, one, two, three on its own device and adds its integer rank, giving zero, one, two, three on rank zero, one, two, three, four on rank one, two, three, four, five on rank two, and three, four, five, six on rank three. Calling dist dot all reduce with ReduceOp dot SUM and async op false spins up communication kernels and overwrites each tensor in place—leaving six, ten, fourteen, eighteen replicated on every single rank!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 73060
+  },
+  {
+    "id": "live_trace_reduce_scatter_then_all_gather",
+    "sub": "紧接着用代码现场验证黄金分解！先调归约散播接口：它不动原输入张量，将逐列求和结果分别写进各卡预分配的单元素输出槽——0 至 3 号卡精准拿到 [6]、[10]、[14]、[18]；再把这份单元素输出直接喂进全收集张量接口，四张卡的输出槽当场拼回 [6, 10, 14, 18]，与刚才一步到位的 All-Reduce 分毫不差！若将异步开关设为 True，调用还会立即返回句柄，腾出手重叠执行后续独立计算。",
+    "tts": "Next, watch our algebraic identity come alive in executable PyTorch! Calling reduce scatter tensor leaves the four-element input untouched and writes single-element sums into preallocated output buffers: six on rank zero, ten on rank one, fourteen on rank two, and eighteen on rank three. Feeding that exact one-element output straight into all gather into tensor reconstructs six, ten, fourteen, eighteen across every rank—proof by live code! Flipping async op to true returns a handle immediately so Python can overlap independent work before waiting.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 73070
+  },
+  {
+    "id": "dual_synchronization_order_trap_q",
+    "sub": "摸清语义后，我们要像第二讲测矩阵乘法 MFU 那样，给单机四卡的 1 亿浮点数（约 400 MB）All-Reduce 测出真实的硬件有效带宽。注意此时系统里叠着双层异步：每张 GPU 上的 CUDA 通信核函数相对于 Python 是异步发射的，而四个 Python 进程彼此之间又是异步并行的！在掐表终点处，如果你先调进程路障 dist.barrier()、后调本地显卡同步 cuda.synchronize()，测出来的耗时为什么会彻底失真？",
+    "tts": "Now let's benchmark how fast single-node NVLink actually moves a hundred million float32 elements—four hundred megabytes per rank—across four GPUs. Here we face two nested layers of asynchrony at once: CUDA communication kernels run asynchronously behind Python on each GPU, and our four Python OS processes run asynchronously across CPU cores. Right before stopping the wall-clock timer, suppose a student calls dist dot barrier first and torch dot cuda dot synchronize second. Why does reversing those two lines corrupt your timing measurement?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 73080
+  },
+  {
+    "id": "warmup_cuda_sync_then_barrier_protocol",
+    "sub": "原因一针见血：CUDA 核函数一发射，Python 线程几微秒就往下走了，此时 400 MB 数据还在 NVLink 上轰鸣奔跑！如果先调 dist.barrier()，四个空闲的 Python 进程瞬间撞线放行，根本没等底层 GPU 传完。严密的多卡测速铁律必须分三步：先跑一轮热身建立 NCCL 通道；再按「先 cuda.synchronize() 等本卡核函数收工、后 dist.barrier() 等全员进程对齐」锁死起止时钟！",
+    "tts": "Because CUDA launches are non-blocking on the host, Python races past the collective call in microseconds while four hundred megabytes are still streaming across NVLink! Calling dist dot barrier first merely aligns four CPU processes whose GPUs haven't finished working yet. Accurate distributed benchmarking demands a strict three-step protocol: run an untimed warmup collective to initialize nickel rings, then bracket your timer by calling torch dot cuda dot synchronize first to drain local GPU kernels, followed immediately by dist dot barrier to align all ranks!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 73090
+  },
+  {
+    "id": "all_reduce_effective_bus_bandwidth_formula",
+    "sub": "掐准 1.6 毫秒实测耗时后，怎么换算出单卡有效总线带宽？参照英伟达官方 nccl-tests 口径，单张张量大小为 S 字节（约 400 MiB），四卡全归约既要散播又要收集，共经历 W 减 1 步累加，全系统总传输字节数为 2 倍 (W-1) 乘 S，再除以 W 张卡乘单步耗时 T，化简正是 2·(W-1)/W·(S/T)！代入 W=4 与 1.6 毫秒，单机 NVLink 实测有效带宽稳稳飙上约 400 GB/s，且当卡数增大时该公式天然收敛于 2S/T！",
+    "tts": "With wall-clock time locked around one point six milliseconds, how do we convert milliseconds into effective bus bandwidth? Following NVIDIA's official nccl-tests formula in lecture zero eight dot P Y, a tensor of S bytes—four hundred mebibytes—undergoes both reduction and broadcast across W minus one steps. Dividing two times W minus one times S by world size times duration yields two times W minus one over W, times S over duration! At world size four, one point five times four hundred megabytes over one point six milliseconds clocks roughly four hundred gigabytes per second!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 73100
+  },
+  {
+    "id": "reduce_scatter_half_bytes_half_time_same_bw",
+    "sub": "紧接着对同等输入规模跑一轮 Reduce-Scatter 测速，公式与数字再次完美咬合！因为只做归约散播、省去了后半程的全收集，发送字节公式里没有那个系数 2，总搬运数据量恰好砍半；一看秒表，实测耗时也同步砍半到约 0.8 毫秒！分子少个 2、分母耗时也减半，上下一约分，算出来的物理链路有效带宽照样稳居 400 GB/s 上下——从物理耗时上铁证了 All-Reduce 确实干了两倍的数据搬运活。",
+    "tts": "Run the exact same benchmark on reduce-scatter right below it, and physics confirms our algebra to the millisecond! Because reduce-scatter performs only the first half of all-reduce without the trailing all-gather, its byte-accounting formula drops the factor of two: sent bytes equal S times W minus one over W. Sure enough, wall-clock duration drops in half as well, down near zero point eight milliseconds! Half the bytes divided by half the time cancels cleanly, landing right back in the four-hundred-gigabyte-per-second NVLink regime.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 73110
+  },
+  {
+    "id": "latency_bound_small_messages_vs_bandwidth_roofline",
+    "sub": "收束上半场前，别忘了把这组 400 GB/s 放回第二讲的屋顶线思维里审视：之所以能跑满单机 NVLink 高速公路，是因为我们一次性喂饱了整块 400 MB 的连续大张量。假如你把梯度切碎成成千上万个几千字节的零碎小张量挨个发起集合通信，核函数发射与跨卡握手的固定微秒延迟就会彻底淹没传输时间——这也埋下了下半场将零散梯度拼桶合并发送的关键伏笔。",
+    "tts": "Before leaving Part One, view that four-hundred-gigabyte-per-second figure through Lecture Two's Roofline lens. Nickel saturates NVLink pipes because we fed it one contiguous four-hundred-megabyte tensor in a single shot. Fire thousands of tiny kilobyte-sized collectives one parameter at a time, and fixed kernel-launch and handshake latencies completely dominate transfer time, starving link bandwidth. With hardware, collectives, and bandwidth accounting under our belt, we are ready for Part Two: building distributed training strategies from scratch!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 73120
+  },
+  {
+    "id": "deep_mlp_testbed_and_three_sharding_axes",
+    "sub": "进入第四幕下半场，我们要亲手用几十行裸 PyTorch 写出工业界三大并行训练范式。Percy 没有一上来就堆砌繁琐的多头注意力代码，而是选了一座极简却极具代表性的四层深层多层感知机 MLP：批大小 128、隐藏维度 1,024，层间夹 GELU 激活。别忘了在真实 Transformer 里，前馈网络独占近八成矩阵乘算力！面对数据批次、隐藏层宽度与网络深度这三根正交坐标轴，第一刀我们先顺着批次维度切下去。",
+    "tts": "Welcome to Part Two in Act Four, where we implement distributed model training from scratch in bare-bones PyTorch. Rather than burying communication calls under hundreds of lines of attention boilerplate, Percy chooses a crisp four-layer MLP with batch size one hundred twenty-eight, hidden dimension one thousand twenty-four, and GELU nonlinearities—recalling that feedforward MLPs dominate Transformer compute! Facing three orthogonal axes—data batch, hidden width, and layer depth—our first strategy slices cleanly along the batch axis: data parallelism.",
+    "emotion": "E2",
+    "kind": "number",
+    "N": 1,
+    "seed": 74010
+  },
+  {
+    "id": "ddp_data_parallel_slicing_across_four_ranks",
+    "sub": "打开数据并行主函数，看四张显卡如何瓜分 128 条样本组成的输入矩阵。总批大小 128 除以世界大小 4，算出每张卡的局部批大小等于 32：0 号卡切走第 0 到 31 行，1 号卡领走第 32 到 63 行，2 号卡拿 64 到 95 行，3 号卡拿最后 32 行并搬上各自显卡。课堂上为演示方便先生成总表再切片，在工业实战中每张卡直接从磁盘独立流式读取自己的那一份即可。",
+    "tts": "Step inside data parallelism main in lecture zero eight dot P Y and watch four GPUs divide a batch of one hundred twenty-eight examples by one thousand twenty-four dimensions. Dividing batch size one twenty-eight by world size four gives a local batch size of thirty-two rows per GPU: rank zero slices rows zero through thirty-one, rank one takes thirty-two through sixty-three, rank two takes sixty-four through ninety-five, and rank three claims the rest onto its local CUDA device—whereas production dataloaders stream each slice independently from disk.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 74020
+  },
+  {
+    "id": "ddp_replicated_params_and_local_forward_backward",
+    "sub": "数据切开了，模型参数怎么办？朴素分布式数据并行 DDP 的做法直白得惊人：每一张显卡都在自己显存里完整持有一模一样的四层 1024×1024 权重矩阵（靠相同随机种子或开局广播对齐），并且各自独立维护一份完整的 AdamW 优化器状态！前向传播时，2 号卡只拿自己那 32 条样本一路乘过四层矩阵加 GELU，算出平方均值损失并调用 loss.backward() 求出本地梯度。",
+    "tts": "With data partitioned, what happens to model weights? Standard Distributed Data Parallel, or DDP, keeps things disarmingly simple: every single rank holds a complete, identically initialized replica of all four thousand-twenty-four-by-thousand-twenty-four weight matrices, plus its own full AdamW optimizer state! During the forward pass, rank two feeds only its local thirty-two examples through all four linear-plus-GELU layers, computes mean squared magnitude loss, and calls loss dot backward locally without talking to any neighbor.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 74030
+  },
+  {
+    "id": "ddp_single_line_all_reduce_elegance",
+    "sub": "注意此刻的微妙状态：因为四张卡吃进去的 32 条样本各不相同，实测打印出的本地损失值各不相同，反向求出的原始 param.grad 自然也各不相同！如果直接各自更新，四张卡的权重瞬间就会分道扬镳。DDP 的全部魔法浓缩在 optimizer.step() 前面短短一行代码里：遍历每个参数，对 param.grad 发起求均值 All-Reduce！由于求导满足线性可加性，四份局部梯度的均值严格等于全量 128 样本的真实梯度，四张卡步调一致更新后权重永远分毫不差！",
+    "tts": "Pause right after loss dot backward and notice what differs across the cluster: because each GPU processed different data rows, local losses differ across ranks, and raw parameter gradients differ too! Step the optimizers right now, and your four models would instantly diverge. All the magic of DDP lives in a single loop inserted before optimizer dot step: call dist dot all reduce with ReduceOp dot AVG on every param dot grad! Because differentiation is linear, averaging four thirty-two-sample gradients yields the exact one-twenty-eight-sample gradient everywhere, keeping every weight replica identical!",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 74040
+  },
+  {
+    "id": "ddp_batch_constraints_and_transformer_modularity",
+    "sub": "课堂答疑时同学们敏锐追问了两个边界条件：第一，DDP 要求全局批大小至少不小于显卡总数 W，且最好是 W 的大整数倍，否则每张卡连一条样本都分不到或算术强度暴跌。第二，如果把四层 MLP 换成上百层的完整 Transformer 代码会变复杂吗？答案是几乎零改动！因为 DDP 把前向与反向计算当成纯粹黑盒，只在梯度算完后做一次均值全归约，对任何网络架构都天然正交解耦。",
+    "tts": "Students immediately probed two practical boundaries during classroom Q and A. First, DDP requires global batch size to be at least world size—ideally a clean multiple many times larger so each GPU's local matmuls stay compute-bound. Second, what changes if you swap our toy MLP for a hundred-layer Transformer? Almost nothing! Because DDP treats forward and backward passes as a black box and touches only parameter gradients afterward, its modularity wraps arbitrary architectures cleanly.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 74050
+  },
+  {
+    "id": "ddp_redundant_memory_wall_80gb_oom",
+    "sub": "优雅归优雅，朴素 DDP 却藏着一处致命的显存死穴！回想第二讲算过的静态显存账：在混合精度 AdamW 下，每个参数要占 2 字节权重、2 字节梯度、外加 8 到 12 字节 FP32 一二阶动量与主权重副本，合计每参数 12 到 16 字节。在 DDP 里，每张卡都傻乎乎地全量复制了这整套家当并重复跑着一模一样的优化器更新！训一个 700 亿参数模型光静态状态就要 840 到 1,120 GB，哪怕给你一千张 80 GB 的 H100，照样在初始化第一秒全员显存爆炸！",
+    "tts": "Yet for all its elegance, naive DDP slams straight into a brutal memory wall! Recall Lecture Two's static byte ledger: under mixed-precision AdamW, every parameter demands two bytes for weights, two bytes for gradients, plus eight to twelve bytes for float32 moments and master weights—twelve to sixteen bytes per parameter. Because DDP duplicates that entire state on every single GPU and runs identical optimizer updates everywhere, a seventy-billion-parameter model demands over eight hundred forty gigabytes per card, crashing an eighty-gigabyte H100 whether you rent eight GPUs or a thousand!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 74060
+  },
+  {
+    "id": "sharding_optimizer_via_decomposition_q",
+    "sub": "盯着 DDP 这一幕荒诞的冗余，破局之门其实已经握在你手里了：DDP 之所以用完整的 All-Reduce 把全部平均梯度发给每一张卡，纯粹是为了让每张卡各自更新那份 100% 重复的 AdamW 状态！既然我们在第二幕刚刚证明了「All-Reduce = Reduce-Scatter + All-Gather」，怎样从正中间劈开 All-Reduce 插入优化器更新，才能在不增加哪怕一字节跨卡通信量的前提下，把每张卡的优化器状态与梯度显存直接砍成 W 分之一？",
+    "tts": "Stare closely at that wasteful redundancy inside DDP, and notice the key already sitting in your pocket. DDP executes a full all-reduce so every GPU obtains one hundred percent of the averaged gradients, solely so every GPU can redundantly update one hundred percent of AdamW's states! Given our golden identity—all-reduce equals reduce-scatter plus all-gather—how can you split all-reduce right down the middle and intervene so each GPU stores and updates only one-over-W of the optimizer states without sending a single extra byte over the wire?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 74070
+  },
+  {
+    "id": "zero_stage1_stage2_intervening_inside_all_reduce",
+    "sub": "这正是微软 ZeRO 第一、二阶段惊艳全场的神来之笔！反向传播算完梯度后，别再调笼统的 All-Reduce，改调前半程 Reduce-Scatter：现在 k 号卡手里只留有归它管的那 W 分之一参数的全局平均梯度，其余梯度分片当场释放！紧接着 k 号卡只用维护这 W 分之一的 FP32 动量状态并完成局部 AdamW 更新，最后调后半程 All-Gather 把更新好的薄权重拼回全员！一散一聚总通信量依旧是 2M 字节，梯度与优化器显存却瞬间缩水 W 倍！",
+    "tts": "Welcome to Microsoft's ZeRO Stages One and Two—born directly from prying all-reduce apart! Instead of calling monolithic all-reduce after backpropagation, run only the first half, reduce-scatter, and immediately free the other shards: now rank r holds globally averaged gradients for strictly its one-over-W slice of parameters! Rank r stores float32 AdamW moments and runs optimizer dot step on that one-over-W slice alone, then calls the second half, all-gather, to broadcast updated bfloat16 weights back to everyone. Total wire traffic stays identical to DDP while slashing state memory by W!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 74080
+  },
+  {
+    "id": "zero_stage3_fsdp_sharding_weights_too",
+    "sub": "如果模型大到连单份 2 字节 BF16 权重副本（比如万亿参数光权重就占 2 TB）都塞不进单卡怎么办？那就再往前推一步，迈入 ZeRO 第三阶段，也就是 PyTorch 著名的完全分片数据并行 FSDP！连模型权重本身也按 W 分之一永久分片存放；前向与反向传播算到第 i 层前夕，临时发起一次 All-Gather 拼出该层完整权重算矩阵乘，算完这层当场扔掉非本卡分片，真正做到全静态状态无死角除以 W！",
+    "tts": "What if your model is so gigantic—say one trillion parameters needing two terabytes just for bfloat16 weights—that even a single weight copy overflows HBM? Push the exact same principle one step further into ZeRO Stage Three, known in PyTorch as Fully Sharded Data Parallel, or FSDP! Shard the model parameters themselves across ranks too: right before layer i executes in forward or backward, all-gather just that layer's weights on the fly, compute the matmul, and free the unsharded buffer immediately afterward!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 74090
+  },
+  {
+    "id": "ddp_vs_zero_vs_fsdp_memory_and_comm_ledger",
+    "sub": "把 700 亿参数模型（按 16 字节口径共 1,120 GB 静态状态）摆上 8 卡或 64 卡 H100 账本一比便知高下：朴素 DDP 每卡硬扛 1,120 GB 直接崩盘，每步通信量为 2 倍参数字节；ZeRO-2 保留 140 GB 权重并将梯度与优化器除以卡数，通信量仍锁死 2 倍；而 ZeRO-3 / FSDP 把全部 1,120 GB 统统除以卡数，在 64 张卡上每卡仅占 17.5 GB 静态显存，代价只是反向传播多做一次权重 All-Gather，总通信从 2 倍温和升至 3 倍！",
+    "tts": "Compare the exact ledger for a seventy-billion-parameter model—eleven hundred twenty gigabytes of sixteen-byte static state. Naive DDP demands all eleven hundred twenty gigabytes on every GPU and crashes instantly, moving two P parameter elements of traffic per step. ZeRO-2 keeps one hundred forty gigabytes of weights replicated while dividing gradients and optimizer moments by W at the exact same two P communication cost. ZeRO-3 and FSDP divide all eleven hundred twenty gigabytes by W—just seventeen point five gigabytes per card across sixty-four H100s—paying three P traffic for that extra backward all-gather!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 74100
+  },
+  {
+    "id": "hand_coded_fsdp_mlp_loop_walkthrough",
+    "sub": "如果把课堂那段裸 DDP 循环原地改写成微缩版 FSDP，代码脉络清晰得就像搭积木：初始化时每张卡只申请四分之一大小的权重分片并交给本地 AdamW；前向循环每进一层，先调 All-Gather 拼齐 1024×1024 临时权重完成矩阵乘，出层即毁；反向逐层回传时同样临时拼齐权重求完本层全梯度，立刻调 Reduce-Scatter 把平均梯度收回本地四分之一槽位，最后全员各自独立完成轻量更新。",
+    "tts": "Rewriting Percy's bare-bones DDP loop into minimal FSDP takes zero mystery: at init, each of four ranks allocates only a one-quarter parameter shard and hands that shard to local AdamW. Entering layer i in the forward loop, all gather into tensor materializes the full thousand-twenty-four-by-thousand-twenty-four weight temporarily, runs x matmul weight, and discards the temporary buffer. During backward layer i, you all-gather weights again, compute full gradients, immediately reduce-scatter into your local one-quarter gradient shard, and step local AdamW!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 74110
+  },
+  {
+    "id": "when_data_parallelism_hits_critical_batch_wall",
+    "sub": "既然 FSDP 已经能把静态显存按卡数无限摊薄，为什么训前沿大模型不能一招鲜全靠数据并行跑满一万张卡？Percy 在课末点出了优化理论的硬边界——「临界批大小」Critical Batch Size！每多扩一倍数据并行卡数，全局批大小就得跟着翻倍；一旦批大小越过临界点，继续堆大单步样本量几乎不再加快模型收敛，多出来的算力全在空转浪费。要想在固定批大小下继续动用更多显卡，第五幕我们必须向模型宽度挥刀！",
+    "tts": "If FSDP shrinks static model memory cleanly across hundreds of GPUs, why not scale frontier runs to ten thousand GPUs using data parallelism alone? Percy points to a fundamental optimization ceiling: the critical batch size! Because every data-parallel worker needs a healthy local batch to saturate its Tensor Cores, scaling world size forces global batch size upward until doubling tokens per step stops reducing steps to convergence, wasting compute. To harness more GPUs without inflating batch size, Act Five slices right down each layer's hidden width!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 74120
+  },
+  {
+    "id": "cutting_along_width_tensor_parallelism_idea",
+    "sub": "欢迎来到第五幕！当单步批大小已经撞上临界上限、或者单层矩阵庞大得需要多卡合力吞吐时，我们把手术刀转向第二根正交坐标轴——隐藏层宽度，正式请出「张量并行」Tensor Parallelism！这一回我们不再切割样本行，四张 GPU 面对的是同一批 128 条输入样本；我们直接把每一层内部的巨型权重矩阵劈成四瓣，让四张卡在同一时刻合算同一次矩阵乘法！",
+    "tts": "Welcome to Act Five! Once global batch size hits diminishing returns or single layers grow huge, we rotate our scalpel ninety degrees onto the second orthogonal axis: hidden layer width, known as tensor parallelism! Instead of dealing different training examples to different GPUs as data parallelism did, every rank starts with the exact same batch of one hundred twenty-eight examples, and we slice right down the inside of every layer's weight matrix so four GPUs team up simultaneously on each matrix multiplication!",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 75010
+  },
+  {
+    "id": "column_sharding_params_1024_by_256",
+    "sub": "走进张量并行主函数看具体的矩阵分块尺寸。输入数据形状依然是 128 乘 1,024；我们把总隐藏维度 1,024 除以世界大小 4，定义局部维度等于 256。初始化四层网络时，每张卡每层只申请一块 1,024 行乘 256 列的窄长权重条——相当于拿一把垂直切刀顺着列方向把原本 1024×1024 的方阵劈成四列竖条，业内称之为「按列张量并行」！",
+    "tts": "Step into tensor parallelism main in lecture zero eight dot P Y and check the exact tensor shapes line by line. Input data arrives shaped one twenty-eight by one thousand twenty-four, and dividing hidden dimension one thousand twenty-four by world size four defines local num dim equal to two hundred fifty-six. When initializing all four layers, each rank allocates weight matrices shaped one thousand twenty-four rows by two hundred fifty-six columns—slicing every layer vertically down its columns into four narrow ribbons, each holding one-fourth of the parameters, known as column-wise tensor parallelism!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 75020
+  },
+  {
+    "id": "local_matmul_and_free_elementwise_gelu",
+    "sub": "前向循环一开跑，分块线性代数的美感跃然纸上！第 r 号卡拿 128×1024 的全量激活左乘自己手里那块 1024×256 的列权重分片，直接算出 128×256 的局部激活竖条。紧接着下一行调用非线性激活 F.gelu(x)——妙就妙在 GELU 是纯粹的逐元素独立函数，算第 k 列的值根本不需要偷看隔壁卡的列，因此四张卡各自原地跑完 GELU 全程零通信！",
+    "tts": "Watch how cleanly block matrix multiplication carries the forward pass! Rank r multiplies the full one-twenty-eight-by-thousand-twenty-four activation matrix against its local thousand-twenty-four-by-two-fifty-six column slice, producing a partial activation ribbon shaped one twenty-eight by two fifty-six. Immediately on the next line, rank r applies F dot GELU directly to that local slice! Because GELU acts strictly element by element without mixing columns together across neighboring channels, every GPU computes its own nonlinearity cleanly in place with zero inter-GPU communication!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 75030
+  },
+  {
+    "id": "all_gather_and_cat_for_next_layer",
+    "sub": "可刚过完 GELU，下一层的考验立刻来了：第二层手里的列权重分片高达 1,024 行，必须吃进完整的 128×1024 输入激活才能做内积，而此刻每张卡手里只有 256 列的残片！怎么办？第二幕学的 All-Gather 派上了用场：每张卡预留四个 128×256 空槽，调一次全收集原语收齐四方分片，再沿列维度 dim=1 执行 torch.cat 无缝拼回完整的 128×1024 激活，稳稳送入下一层！",
+    "tts": "Right after GELU, however, the next layer demands a full thousand-twenty-four-wide activation vector to multiply its thousand-twenty-four-row weight shard, whereas each rank currently holds only two hundred fifty-six columns! Enter our collective hero from Act Two, all-gather: each rank preallocates a list of four empty one-twenty-eight-by-two-fifty-six tensors, calls dist dot all gather to collect every peer's ribbon across NVLink, and concatenates them along dimension one via torch dot cat to restore the full one-twenty-eight-by-thousand-twenty-four activation before advancing to layer i plus one!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 75040
+  },
+  {
+    "id": "intrusive_model_surgery_vs_ddp_modularity",
+    "sub": "对比刚才第四幕的 DDP，张量并行的工程侵入性立马显现出来。DDP 把整座神经网络当成密封黑盒，前向代码半个字都不用改；而张量并行逼着我们亲手拆开每一层的线性代数内脏，把大矩阵乘法改写成分布式子块乘法加集合拼接。付出这份代码改造代价换来的回报同样诱人：无需撑大全局批大小，四张卡的显存与算力就能同时倾注在同一批词元上！",
+    "tts": "Notice the stark engineering contrast against DDP right away. Data parallelism treated your model as a sealed module without touching a single line of forward math. Tensor parallelism, by contrast, requires invasive surgery inside every layer—mucking around with the model, as Percy puts it—to rewrite standard matrix multiplications into distributed block matmuls paired with explicit collective calls. In exchange for opening up the hood, four GPUs divide both parameter memory and matrix compute across one shared batch without inflating global batch size at all!",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 75050
+  },
+  {
+    "id": "tp_backward_duality_all_gather_to_reduce_scatter",
+    "sub": "Percy 把张量并行的反向传播留作了课后思考题，并在课堂问答里点破了背后的数学对偶律：如果你只傻调一句原生 loss.backward()，单卡自动微分压根不知道隔壁三张卡的存在！在手动或自定义求导函数里，前向与反向的集合原语严格互为对偶——凡是前向把一份输入广播给四列分片的地方，反向就得跨卡归约梯度；凡是前向做 All-Gather 拼接激活的地方，反向回传就对应着把梯度切散聚合的 Reduce-Scatter！",
+    "tts": "Percy leaves the backward pass as a homework exercise while highlighting a beautiful mathematical duality during classroom Q and A. Calling plain loss dot backward on one rank won't magically synchronize across GPUs because single-device autograd knows nothing about remote shards unless wrapped inside custom autograd functions! Whenever a forward layer fans inputs out or all-gathers partial outputs together across column shards, backpropagation executes the exact dual collective in reverse—reduce-scattering or summing partial activation gradients across ranks so chain-rule calculus stays exact!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 75060
+  },
+  {
+    "id": "row_parallel_linear_inner_contraction",
+    "sub": "除了竖着切列，Percy 还顺带提到了第二种切法——顺着行方向横着切开权重矩阵，即「按行张量并行」！设想每张卡手里的输入激活恰好已经是按列切好的 128×256 分片，而本层权重按行切成 256×1024 横条：两者直接相乘，内维 256 局部缩并，每张卡都会吐出一块完整形状 128×1024 的「部分和矩阵」！根据分块矩阵乘法定义，把四张卡的部分和做一次求和 All-Reduce，结果就严格等于全矩阵乘积！",
+    "tts": "Alongside vertical column slicing, Percy notes you can also slice weight matrices horizontally across rows: row-wise tensor parallelism! Suppose each rank already holds a column-split activation ribbon shaped one twenty-eight by two fifty-six, and shards the next weight matrix horizontally into two fifty-six rows by one thousand twenty-four columns. Multiplying them locally contracts the inner two-fifty-six axis right on each card, producing a full-sized one-twenty-eight-by-thousand-twenty-four partial sum on every rank—which needs just one sum all-reduce across peers to complete the exact full dot product!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 75070
+  },
+  {
+    "id": "megatron_mlp_halving_collectives_q",
+    "sub": "把「按列切」与「按行切」摆在一起，一道经典的工业级优化谜题呼之欲出！在 Percy 的极简演示代码里，每一层矩阵乘后面都硬跟了一次 All-Gather，如果照搬进包含升维 W1 与降维 W2 两层线性变换的标准 Transformer MLP 块，每过一块就得做两次跨卡集合通信！英伟达著名的 Megatron-LM 是怎样巧妙搭配 W1 与 W2 的切分方向，从而彻底省掉中间激活拼接、把通信次数直接砍掉一半的呢？",
+    "tts": "Put column slicing and row slicing side by side, and a famous frontier optimization puzzle jumps right off the board! In Percy's minimal column-only loop, every single linear layer triggers an all-gather, which would cost two full blocking collectives across a standard two-layer Transformer MLP block with up-projection W one and down-projection W two! How did NVIDIA's classic Megatron-LM pair column sharding and row sharding across W one and W two to eliminate intermediate activation gathering altogether and cut MLP communication straight in half?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 75080
+  },
+  {
+    "id": "megatron_column_then_row_zero_middle_sync",
+    "sub": "答案精妙绝伦：「前层按列切、后层按行切」！第一层升维矩阵 W1 竖着按列切成四瓣，各卡算出局部隐藏状态后原地过完逐元素 GELU，此时千万别做 All-Gather——直接把这份 1/4 宽度的激活喂进按行横切成四瓣的第二层降维矩阵 W2！两块分片在本地严丝合缝完成内维相乘，直到整座两层 MLP 出口处才发起唯一一次求和 All-Reduce（多头自注意力的 QKV 分头与输出投影 O 同样照此办理）！",
+    "tts": "Megatron-LM pairs column-parallel W one directly with row-parallel W two! Shard up-projection W one down its columns so each GPU computes one-quarter of the hidden channels and applies elementwise GELU locally with zero communication. Instead of calling all-gather right there in the middle, shard down-projection W two horizontally across its rows so that exact quarter-width activation multiplies W two locally right away—requiring only a single sum all-reduce at the very end of the entire two-layer MLP block, just as multi-head attention shards cleanly across heads!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 75090
+  },
+  {
+    "id": "tp_per_layer_activation_traffic_calculation",
+    "sub": "即便用上 Megatron 砍半奇招，张量并行的通信频率依旧高得惊人！在每层含注意力与 MLP 的 80 层大模型里，每跑一步前向加反向仍要串行穿过 320 次跨卡集合通信！更关键的是，DDP 的梯度同步可以藏在反向算子背后悄悄并行，而张量并行的每一次激活同步都死死横在下一层开算前的串行关键路径上：上一层没拼完，下一层张量核心就只能干瞪眼空等！",
+    "tts": "Even with Megatron's clever column-then-row pairing, look closely at tensor parallelism's relentless communication cadence. Across an eighty-layer Transformer housing both self-attention and MLP sublayers, a single forward-and-backward step still fires three hundred twenty blocking collective operations! Worse still, whereas data-parallel gradient syncs happen off to the side and overlap easily with backward matmuls, tensor-parallel activation collectives sit squarely on the serial critical path of every single layer: until those activation bytes arrive, the next layer's Tensor Cores sit completely stalled!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 75100
+  },
+  {
+    "id": "why_tp_must_stay_inside_nvlink_domain",
+    "sub": "这笔高频通信账直接锁死了张量并行的物理生存半径！正如 Percy 在课上反复叮嘱的，张量并行几乎只能圈定在单机 8 卡 NVLink 交换域（或昂贵的 NVL72 整机柜）内部运行——靠着每秒 900 GB 到 1.8 TB 的恐怖带宽与亚微秒延迟，层间激活才能在眨眼间聚散完毕。一旦贸然把张量并行拉扯到跨机柜的低速 InfiniBand 或以太网上，昂贵的计算集群立刻沦为等网线的昂贵暖气片！",
+    "tts": "That relentless per-layer traffic dictates one of the strictest rules in cluster engineering: tensor parallelism belongs strictly inside a high-bandwidth NVLink domain! Within an eight-GPU NVSwitch node—or inside a seventy-two-GPU NVL72 rack—nine hundred gigabytes to one point eight terabytes per second of direct bandwidth sweeps layer activations across peers in fractions of a millisecond. Stretch tensor parallelism across nodes over narrower InfiniBand or Ethernet links, and per-layer synchronization stalls crush your hardware utilization!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 75110
+  },
+  {
+    "id": "beyond_single_node_need_for_depth_sharding",
+    "sub": "那么问题来了：当你要训的数千亿乃至万亿参数巨兽连整整一台 8 卡节点都装不下，必须跨越几台甚至几十台机器，而跨机网线又承受不起张量并行的层层轰炸时，该往哪里下第三刀？答案就在神经网络尚未触碰的第三根正交维度上——顺着层数深度把整座高塔一截截分给不同机器，在第六幕开启「流水线并行」！",
+    "tts": "So what do you do when a four-hundred-billion or trillion-parameter model overflows an entire eight-GPU NVLink node, forcing your training job across sixteen or sixty-four separate machines connected by slower cross-node cables where per-layer tensor parallelism chokes and global batch size cannot grow any larger? We turn our scalpel ninety degrees once more onto the third orthogonal axis of a deep neural network—slicing horizontally across layer depth—and enter Act Six: pipeline parallelism!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 75120
+  },
+  {
+    "id": "cutting_along_depth_pipeline_parallelism_idea",
+    "sub": "推开第六幕，我们顺着网络深度方向切下极其符合直觉的第三刀——「流水线并行」Pipeline Parallelism！如果网络一共有四层、手里有两台设备（或者八十层配四台节点），我们不再拆散单层矩阵，而是按层号整段承包：0 号卡完整接管第 0 层与第 1 层的全部 1024×1024 方阵，1 号卡完整接管第 2 层与第 3 层，就像工厂车间里上下游衔接的两道装配工位！",
+    "tts": "Act Six slices along our third orthogonal axis, network depth, giving us pipeline parallelism! Instead of splitting data batches or carving up individual weight matrices, we deal contiguous blocks of layers to separate ranks so every rank eventually sees all the data in transformed form. In Percy's four-layer, two-rank walkthrough, rank zero owns layers zero and one with their complete thousand-twenty-four-by-thousand-twenty-four matrices intact, while rank one owns layers two and three—turning our multi-GPU cluster into an assembly line!",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 76010
+  },
+  {
+    "id": "point_to_point_send_and_recv_handoff",
+    "sub": "点开流水线并行主函数，通信方式跟前两幕截然不同：这里压根没有调用全局 All-Reduce 或 All-Gather，登场的反而是最朴素的点对点收发原语 dist.recv 与 dist.send！每张卡算清自己负责的层数后，上游 r 号卡跑完自己的局部网络层，只需调一句 dist.send 把交界处那一层激活张量递给下游 r+1 号卡，下游调 dist.recv 稳稳接棒继续往前算！",
+    "tts": "Open pipeline parallelism main in lecture zero eight dot P Y, and notice that global collectives vanish completely! Instead of all-reduce or all-gather across the entire world, pipeline stages pass the baton using direct point-to-point primitives: dist dot recv and dist dot send. After computing local num layers equal to num layers divided by world size, rank r receives incoming boundary activations from rank r minus one, runs forward math across its local layers, and sends the resulting tensor straight to rank r plus one!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 76020
+  },
+  {
+    "id": "why_pp_tolerates_slow_cross_node_and_wan_links",
+    "sub": "算一笔跨机流量账，你立刻就能明白为什么流水线并行是跨机柜互联的宠儿！张量并行每算一层都要全员广播拼接；而流水线并行哪怕单段放了二十层网络，前向过完二十层也只需在两台机器交界处点对点传一次激活张量！正因为跨节点通信量极省，不仅超算机房拿它跨 InfiniBand 串联节点，甚至连相隔半个地球的去中心化广域网跨洲协同训练，唯一玩得转的也是流水线并行！",
+    "tts": "Count the bytes crossing the network, and you immediately see why multi-node clusters love pipeline parallelism! Whereas tensor parallelism synchronizes activations inside every single layer, a twenty-layer pipeline stage computes twenty full layers locally before sending just one boundary activation tensor point-to-point to the next node! Because cross-stage traffic is so light, pipeline parallelism tolerates much slower InfiniBand or Ethernet interconnects—even powering decentralized training runs where GPU nodes sit halfway around the world!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 76030
+  },
+  {
+    "id": "naive_whole_batch_serial_relay_disaster",
+    "sub": "然而天下没有白吃的午餐：如果你直接把整批 128 条数据一股脑喂进这条四卡流水线，一场灾难性的算力饥荒瞬间上演！第 1 个时间片里，0 号卡埋头苦算整批数据，下游 1、2、3 号三张旗舰显卡两手空空发呆；第 2 个时间片交棒给 1 号卡，这回轮到 0、2、3 号三张卡集体熄火停工；一路串行接力传到终点再原路反向回传，同一时刻永远只有一张卡在干活！",
+    "tts": "Yet naive pipeline parallelism hides a catastrophic utilization trap! Imagine feeding all one hundred twenty-eight examples as one monolithic batch across four pipeline GPUs. During time step one, rank zero crunches layers zero and one while ranks one, two, and three sit completely dark waiting for input. During step two, rank one finally works while ranks zero, two, and three sit idle! All the way forward and all the way back through gradients, only one GPU ever computes at a time!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 76040
+  },
+  {
+    "id": "seventy_five_percent_pipeline_bubble_anatomy",
+    "sub": "时序甘特图上这大片大片惨白的空等死区，就是分布式系统里臭名昭著的「流水线气泡」Pipeline Bubble！在刚才的四段整批接力中，每时每刻都有 W 减 1 张、也就是足足 3 张显卡闲置吃灰，气泡浪费率高达四分之三——整整 75%！要是把流水线拉长到 8 台机器，闲置气泡更是飙升到惊悚的 87.5%，重金租回来的八台超算节点活生生退化成了一张卡的速度！",
+    "tts": "Those giant stretches of dead idle silicon on the timing chart have a famous name: pipeline bubbles! Across four pipeline stages processing a single monolithic batch, three out of four GPUs sit idle at every moment—a brutal seventy-five percent bubble waste! Stretch naive pipelining across eight multi-GPU nodes, and seven out of eight nodes sit dark at once, throwing away eighty-seven point five percent of your cluster and reducing eight machines to the throughput of one!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 76050
+  },
+  {
+    "id": "micro_batch_slicing_and_bubble_formula_q",
+    "sub": "盯着这张 75% 空转的惨淡时间表想想看：下游显卡之所以迟迟开不了工，全怪 0 号卡非得把全部 128 条样本攒齐算完才肯往后传！如果我们在切分深度的同时，把这批数据顺手剁成 M 个小巧的「微批次」Micro-batches，让 0 号卡每算完一小块就火速往下游发车实现错峰重叠，那么在 W 段流水线、M 个微批次下，空转气泡占总耗时的精确比例会收缩成怎样的数学分式呢？",
+    "tts": "Stare at that bleak seventy-five percent idle chart and ask why downstream GPUs are starving: rank zero hoards all one hundred twenty-eight examples until its layers finish the entire batch! Suppose we slice that batch into M smaller micro-batches so rank zero ships chunk zero downstream right away and immediately starts chunk one. Across W pipeline stages and M micro-batches of equal cost, what exact fraction of total stage-steps still remains lost inside the pipeline bubble?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 76060
+  },
+  {
+    "id": "micro_batch_assembly_line_and_exact_bubble_fraction",
+    "sub": "答案清爽得令人拍案叫绝！切成 M 个微批次后，0 号卡仅花 1 个微步就算完第 0 小批推给 1 号卡；第 2 个微步里，1 号卡算第 0 批的同时 0 号卡已开算第 1 批，整条装配线全速咬合运转！每张卡真正干活占 M 个微步，首尾注满与排空流水线各只漏掉合计 W 减 1 个空闲微步，气泡占比精确等于 (W-1) 除以 (M+W-1)！在四卡上，M=1 浪费 75%，切 4 批骤降至 42.9%，切 32 批便压进 8.6%！",
+    "tts": "Slicing into M micro-batches turns a serial relay into a true overlapping assembly line! Rank zero finishes micro-batch zero in one micro-step and ships it to rank one, so during micro-step two rank one processes micro-batch zero while rank zero simultaneously crunches micro-batch one! Each rank performs M active micro-steps while pipeline fill and drain cost exactly W minus one idle slots, shrinking the bubble fraction to W minus one divided by M plus W minus one—dropping from seventy-five percent at M equals one down to eight point six percent at M equals thirty-two!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 76070
+  },
+  {
+    "id": "tracing_lecture08_pipeline_code_line_by_line",
+    "sub": "回看 Percy 课堂脚本第 372 至 394 行，每一句代码都在精准兑现这张装配线蓝图：总批大小 128 除以微批数 4 得出单微批 32 行；0 号入口卡调用 data.chunk(4, dim=0) 将原数据切成四块切片，下游卡则预分配四个 32×1024 空张量槽。进循环后，每轮先调 recv 从上游接过 32 行激活，跑完本地两层矩阵乘与 GELU，立刻调 send 推给下一棒，实测日志清晰印出四次接力脉冲！",
+    "tts": "Trace lines three seventy-two through three ninety-four of lecture zero eight dot P Y, and every line mirrors that assembly-line diagram! Dividing batch size one twenty-eight by four micro-batches sets micro-batch size to thirty-two, so rank zero calls data dot chunk along dimension zero to split the input into four slices, while downstream ranks preallocate four empty thirty-two-by-thousand-twenty-four activation buffers. Inside the loop over micro-batches, each rank calls dist dot recv from rank minus one, runs its local GELU layers, and immediately calls dist dot send to rank plus one!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 76080
+  },
+  {
+    "id": "gpipe_all_forward_activation_memory_spike",
+    "sub": "看到气泡公式分母里的 M，你可能会想：干脆把微批数 M 切到几百份，把气泡彻底挤干不就完事了吗？慢着！在朴素的 GPipe「先跑完全部 M 次前向、再集中跑 M 次反向」调度下，0 号卡算完第 0 小批前向后，必须把它的层内激活一直死死攥在显存里，苦等全部 M 批走完终点再倒推回来才能释放——微批数 M 切得越大，同时驻留显存的飞行激活就按 O(M) 成倍暴涨！",
+    "tts": "Looking at W minus one over M plus W minus one, why not crank M up to hundreds of tiny micro-batches and crush the bubble toward zero? Watch what happens to activation memory under naive GPipe scheduling, where all M forward micro-batches run before any backward pass begins! Rank zero must stash intermediate activations in HBM for all M in-flight micro-batches simultaneously until micro-batch zero's backward gradient finally journeys back from the final stage—inflating peak activation memory linearly with M!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 76090
+  },
+  {
+    "id": "one_f_one_b_schedule_capping_memory_at_w",
+    "sub": "为了既用大 M 压扁气泡、又不被飞行激活撑爆显存，工业界进化出了著名的 1F1B（一前向一反向交替）流水调度——这也是下周 Tatsu 第八讲的重头戏：只要前 W 个微批次把流水线填满进入稳态，每张卡立刻改成「每做完 1 个微批反向释放显存，再接 1 个新微批前向」！气泡占比分毫不差保持在 (W-1)/(M+W-1)，同时在飞激活峰值被死死封顶在流水段数 O(W)，彻底与微批数 M 解耦！",
+    "tts": "To shrink bubbles with large M without blowing up HBM, modern frameworks upgrade from GPipe to One-Forward-One-Backward, or 1F1B scheduling, which Tatsu will unpack further in Lecture Eight! Once the first W micro-batches fill the pipeline into steady state, every stage alternates strictly one backward micro-batch right after one forward micro-batch, freeing cached activations immediately! You keep the exact same W minus one over M plus W minus one bubble reduction while capping in-flight activation memory at O of W regardless of M!",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 76100
+  },
+  {
+    "id": "blocking_send_recv_vs_async_isend_irecv",
+    "sub": "在离开流水线代码前，Percy 特意在第 395 行留下了一条关键工程批注：课堂演示为了逻辑直观，直接调用了阻塞式的 dist.send 与 dist.recv，发包期间显卡算力只能停工干等。到了实战系统里，只要在函数名前面加上代表立即返回的字母 i——换成异步非阻塞的 dist.isend 与 dist.irecv，网卡就能在后台悄悄接收第 m+1 批激活的同时，让张量核心全速并行计算第 m 批矩阵乘！",
+    "tts": "Before closing pipeline parallelism, Percy flags one crucial omission right on line three ninety-five of lecture zero eight dot P Y: synchronous dist dot send and dist dot recv block Python execution while activation bytes cross the wire! Prepend the letter i—turning them into asynchronous dist dot I send and dist dot I recv—and each stage launches non-blocking point-to-point transfers in the background, letting its network card pull micro-batch m plus one over InfiniBand at the exact moment its Tensor Cores crunch micro-batch m!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 76110
+  },
+  {
+    "id": "three_axis_comparison_ddp_tp_pp",
+    "sub": "至此，切分批次的数据并行（DDP 与 FSDP）、切分宽度的张量并行（TP）、切分深度的流水线并行（PP）三大核心手写代码已全部拼齐！放到同一张系统对照表上：DDP/FSDP 不改模型前向、按步归约或按层分片，最怕突破临界批大小；TP 不涨批大小、合力单层大矩阵，但每层硬同步锁死在单机 NVLink 内；PP 跨机通信极轻，却必须靠微批次与异步交织驯服流水气泡。",
+    "tts": "Step back at the end of Act Six, and our three foundational code patterns snap into one clean comparative engineering table. Data parallelism via DDP and FSDP slices the batch axis with minimal model intrusion, limited eventually when global batch size crosses the critical batch size. Tensor parallelism slices layer width without growing batch size at all, yet demands ultra-fast intra-node NVLink for per-layer syncs. Pipeline parallelism slices layer depth across slow multi-node links using light point-to-point handoffs, provided micro-batches and async overlap tame pipeline bubbles!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 76120
+  },
+  {
+    "id": "fourth_axis_sequence_and_context_parallelism",
+    "sub": "迈入终章第七幕，我们在三维并行基座上补齐现代前沿训练的最后两块拼图，凑齐完整的「五维并行宇宙」！第四维叫「序列并行」或「上下文并行」Sequence Parallelism：当训练上下文拉长到十二万八千乃至百万词元时，哪怕批大小压到 1，单条长序列的层归一化激活与二次方自注意力矩阵也会直接撑爆单卡显存！顺着序列长度轴把长句切成多段分给不同显卡并行算注意力与归一化，超长上下文才得以落地。",
+    "tts": "Entering our finale in Act Seven, Percy adds two more sharding dimensions to complete the modern five-D parallelism taxonomy! Dimension four is sequence—or context—parallelism: chopping an input token sequence right along its length axis across multiple GPUs. When context windows stretch to a hundred twenty-eight thousand or a million tokens, quadratic self-attention maps and layer-norm or dropout activations overflow single-GPU HBM even at batch size one, whereas splitting sequence chunks across peers parallelizes both attention compute and activation memory cleanly!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 77010
+  },
+  {
+    "id": "fifth_axis_expert_parallelism_and_all_to_all",
+    "sub": "第五维拼图则是专为稀疏混合专家模型 MoE 打造的「专家并行」Expert Parallelism！回顾第三、四讲的稀疏架构，MoE 每层拥有几十乃至上百个独立的前馈专家子网，每个词元只动态激活其中寥寥几个。与其在每张卡上复制冷门专家，不如让每张 GPU 驻扎一小批专属专家：前向路由时调起第二幕讲过的 All-to-All 原语把各卡词元精准快递给目标专家卡，算完再原路 All-to-All 寄回原位！",
+    "tts": "Dimension five is expert parallelism, purpose-built for sparse Mixture-of-Experts architectures like DeepSeek and Mixtral! Instead of slicing every dense MLP matrix identically across GPUs, MoE layers house dozens or hundreds of distinct feedforward expert subnetworks, and expert parallelism places subsets of whole experts onto separate GPUs. Because learned gating routers inspect each token dynamically at runtime, ranks dispatch token activations out to expert owners and gather results back using the exact all-to-all collective we traced in Act Two!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 77020
+  },
+  {
+    "id": "overlapping_backward_compute_with_async_grad_hooks",
+    "sub": "回望今天手写的三份极简脚本，Percy 坦诚剖析了迈向工业级系统还需补齐的第一块硬骨头——「计算与通信深度重叠」！在刚才的裸 DDP 代码里，我们傻等整张网络全部反向求导彻底收工后，才排队发起梯度 All-Reduce，白白晾着网卡闲置。聪明做法是在反向传播刚算出顶层第 L 层梯度的瞬间，立刻通过钩子触发异步 All-Reduce：让网卡后台传第 L 层梯度的同时，张量核心继续往前倒推第 L-1 层！",
+    "tts": "Looking back over our bare-bones implementations, Percy highlights the single biggest engineering upgrade omitted from minimal code: overlapping communication with computation! In our naive DDP loop, the network card sat completely idle during the entire backward pass until layer zero finished, and then Tensor Cores sat idle waiting on all-reduce! Real systems attach autograd hooks that fire asynchronous all-reduce buckets on layer L's gradients the instant layer L finishes, streaming bytes over nickel while Tensor Cores backpropagate layer L minus one!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 77030
+  },
+  {
+    "id": "full_transformer_bookkeeping_attention_and_norms",
+    "sub": "极简代码省去的第二块工程细节，是把四层方阵 MLP 推广到完整 Transformer 时的繁杂账务。多头自注意力天然契合张量并行——比如把 32 个注意力头均匀分给 8 张卡，每张卡正好独立算 4 个头的 Q、K、V 与因果掩码点积，末尾过输出矩阵 O 时再做一次行并行归约；但词表嵌入层分片、跨卡交叉熵损失归约以及各卡随机失活种子的严格对齐，都需要格外严谨的簿记代码。",
+    "tts": "The second layer of engineering omitted from our MLP testbed is full Transformer bookkeeping. Multi-head self-attention actually maps onto tensor parallelism even more naturally than MLPs: shard thirty-two attention heads across eight GPUs so each rank computes four independent query, key, and value heads locally before one row-parallel all-reduce on the output projection! Around that clean core, however, sharded token embeddings, vocabulary-parallel cross-entropy loss, and synchronized random seeds demand careful, bug-free bookkeeping.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 77040
+  },
+  {
+    "id": "mapping_3d_parallelism_to_cluster_topology_q",
+    "sub": "现在迎来了检验全片功力的终极架构布局题！假设你手握 64 张旗舰 GPU，物理上编组为 8 台标准服务器节点：每台节点内部 8 张卡由每秒 1.8 TB 的超高速 NVSwitch 直连，而 8 台节点之间仅靠带宽低得多、延迟高得多的跨机柜 InfiniBand 互联。当你要组合部署张量并行 TP、流水线并行 PP 与分片数据并行 FSDP 时，究竟该把哪一维锁在节点内、哪两维架在节点间？一旦摆反又会酿成什么后果？",
+    "tts": "Time to put hardware topology and parallel algorithms together in one decisive cluster design question! Suppose you are training a frontier dense model on sixty-four GPUs organized as eight server nodes: inside each node, eight GPUs talk across one-point-eight-terabyte-per-second NVSwitch, whereas across racks the eight nodes connect via much narrower, higher-latency InfiniBand. When composing tensor parallelism, pipeline parallelism, and FSDP together, which strategy must sit on the inner intra-node links versus the outer cross-node links, and why does swapping them wreck MFU?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 77050
+  },
+  {
+    "id": "canonical_3d_4d_hierarchy_tp_inside_pp_fsdp_outside",
+    "sub": "黄金排兵布阵铁律只有八个字：「重通信进柜，轻通信跨柜」！每层都在关键路径上吞吐巨量激活的张量并行（连同序列并行），必须死死锁在节点内部的 8 卡 NVSwitch 高速域内；跨节点的 InfiniBand 链路上，则架设只在段交界处点对点传单次激活的流水线并行 PP，以及能与反向计算完美异步重叠的数据并行 FSDP！一旦把 TP 摆到跨机网线上，每层数百次慢速同步会当场把集群算力利用率砸穿谷底！",
+    "tts": "Match algorithmic communication intensity directly to physical silicon bandwidth! Lock tensor parallelism—alongside sequence parallelism—strictly inside the eight-GPU NVSwitch node where per-layer critical-path collectives ride terabyte-per-second NVLink. Across slower inter-node InfiniBand links, place pipeline parallelism, which sends only rare point-to-point boundary activations, and outer FSDP or DDP replicas whose gradient collectives hide cleanly behind backward matmuls! Flip that hierarchy, and running per-layer tensor collectives over cross-node cables stalls every single layer!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 77060
+  },
+  {
+    "id": "imperative_pytorch_vs_declarative_jax_gspmd_levanter",
+    "sub": "在收官之际，Percy 特意对比了两套截然不同的分布式编程哲学。本门课之所以用 PyTorch 手写每一条 All-Reduce 与点对点收发，正是为了掀开黑箱让你亲眼看见每一颗齿轮如何咬合。而在谷歌 JAX 与 TPU 生态（包括斯坦福 CRFM 基于 JAX 打造的开源训练框架 Levanter）中，你只需写好单卡模型并声明命名张量轴如何映射到设备网格，XLA 编译器就会自动推导并插入最优集合通信——省心高效，却也少了亲手造轮子的通透乐趣！",
+    "tts": "Stepping back from syntax, Percy contrasts two philosophies for writing distributed training code. CS336 deliberately writes imperative PyTorch collectives by hand so you see every mechanical gear turning underneath without compiler magic. In the JAX and Google TPU ecosystem—exemplified by Stanford CRFM's own Levanter framework—you simply write clean single-device model math, annotate how named logical tensor axes shard across a physical device mesh, and let the XLA GSPMD compiler synthesize and overlap optimal collectives automatically! Convenient in production, though as Percy smiles, it hides the joy of building from scratch!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 77070
+  },
+  {
+    "id": "grand_unification_recompute_store_communicate_triad",
+    "sub": "拉通第二讲资源账本、第六讲算子融合与今天第七讲的多卡并行，Percy 提炼出了统摄整个大模型系统工程的「终极三元铁律」：面对训练中任何一份权重、激活或状态张量，你在物理上永远只有三条路可选——第一，花算力当场「重算」它；第二，花容量「存」在本地显存里；第三，把它存在远端别的 GPU 显存里，需要时花带宽「通信」搬过来！世间一切并行与显存绝技，不过是在这三极之间精打细算做交换。",
+    "tts": "Zoom all the way out across Lectures Two, Six, and Seven, and Percy reveals one timeless triad governing all of deep learning systems engineering. Whenever a Tensor Core needs a weight, gradient, or activation tensor, physics offers you exactly three choices: recompute it on the fly using extra arithmetic FLOPs, store it locally using precious SRAM or HBM capacity, or store it inside another GPU's memory across the cluster and communicate it over wires! Every systems breakthrough in frontier AI simply trades among compute, memory, and communication!",
+    "emotion": "E4",
+    "kind": "prose",
+    "N": 1,
+    "seed": 77080
+  },
+  {
+    "id": "reinterpreting_ddp_fsdp_tp_on_the_triad",
+    "sub": "用这把三元标尺重新丈量今天学过的所有方案，瞬间豁然开朗！朴素 DDP 选择让每张卡多花本地显存与重复算力去存全套优化器状态，换取零优化器跨卡通信；FSDP 反过来多付 50% 的权重通信流量，换取全静态显存除以 W；激活检查点拿多算一次前向的算力换回激活显存，而张量与序列并行则拿超高速 NVLink 通信带宽把单层激活与权重硬生生摊薄——没有银弹，唯有紧贴硬件屋顶线的定量权衡！",
+    "tts": "View every strategy from today's lecture through that three-way lens, and every design choice clicks cleanly into focus! Naive DDP spends redundant local HBM storage and duplicate optimizer compute on every card precisely so zero optimizer moments ever have to cross the network. FSDP flips that bargain, paying fifty percent extra weight communication to divide static memory cleanly by W. Activation checkpointing spends extra forward FLOPs to save HBM, while tensor and sequence parallelism spend blazing intra-node NVLink bandwidth to slice single-layer footprints. Nothing is free—everything is a calibrated trade!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 77090
+  },
+  {
+    "id": "assignment_two_systems_preview",
+    "sub": "今天在屏幕上逐行跑通的这些底层积木，马上就要在你的 CS336 第二次大作业中化作真刀真枪的代码实战！在 Assignment 2 里，你将先为注意力核函数做基准测速与编译优化，随后不调任何高层封装，纯靠基础集合原语从零手写出朴素 DDP，再亲自给反向传播挂上异步通信钩子实现梯度分桶重叠，最后拆开 All-Reduce 手写实现分片优化器状态 ZeRO——把课堂直觉彻底锻造成系统肌肉记忆。",
+    "tts": "Everything we traced line by line today moves straight under your fingertips in CS336 Assignment Two! Without relying on PyTorch's high-level DistributedDataParallel or FSDP wrappers, you will benchmark custom kernels, build bare-bones DDP from raw collective calls, engineer asynchronous backward hooks that pack gradients into contiguous multi-megabyte buckets to overlap nickel transfers with backpropagation, and split all-reduce apart yourself to implement sharded optimizer states from scratch—turning classroom diagrams into battle-tested systems muscle memory!",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 77100
+  },
+  {
+    "id": "why_hierarchy_is_permanent_hardware_vs_ambition",
+    "sub": "或许有人会问：既然英伟达连 72 卡超高速机柜都造出来了，再过几年等硬件更快、显存更大，我们是不是就不再需要这么复杂的分层并行了？Percy 在结语里给出了笃定的否定回答：硬件固然每一代都在狂飙突进，但人类渴望训练的模型规模与上下文长度永远膨胀得更快！只要算力野心跑在单颗硅片物理极限前面，这套从寄存器、HBM、NVLink 一路延伸到跨机光纤的层级结构就永远不会退场。",
+    "tts": "You might wonder: as chips pack more HBM and racks like NVL72 stretch fast interconnects wider every generation, will distributed sharding eventually fade into history? Percy closes with a timeless systems reality: silicon gets faster every single year, yet our appetite for larger parameter counts, richer multimodal data, and million-token contexts always grows even faster! So long as human ambition outstrips what fits onto one piece of silicon, this multi-tier hierarchy from SRAM and HBM out to NVLink and optical fabric is permanently here to stay.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 77110
+  },
+  {
+    "id": "handoff_to_lecture_eight_tatsu_deep_dive",
+    "sub": "从单卡流式多处理器外的那片高带宽显存出发，今天我们顺着物理连线跨过 NVSwitch 与 InfiniBand，亲手用集合通信原语搭起了 DDP、FSDP、张量并行与微批次流水线的代码骨架。在下一讲第八课中，Tatsu Hashimoto 将接过这组原语火炬，深入推导 ZeRO 三阶段精确显存公式、1F1B 流水调度图谱，并现场复盘前沿千卡集群如何将多维并行精密咬合成吞吐怪兽。我们下讲见！",
+    "tts": "Starting from a single GPU's high-bandwidth memory, today we followed the physical wires out across NVSwitch and InfiniBand, mastered the algebra of collective primitives over nickel, measured four-hundred-gigabyte-per-second NVLink bandwidth live, and built DDP, FSDP, tensor parallelism, and micro-batched pipelines from scratch in runnable Python. Next in Lecture Eight, Tatsu Hashimoto picks up these exact building blocks to derive sharp analytical equations for ZeRO Stages One through Three, 1F1B pipeline schedules, and frontier 3D parallelism recipes at scale. See you in Lecture Eight!",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 77120
+  }
+]
