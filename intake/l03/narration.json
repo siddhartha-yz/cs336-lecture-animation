@@ -1,362 +1,758 @@
 [
   {
-    "id": "cold_open",
-    "sub": "大模型架构常常让人摸不着头脑。我们都希望只靠几个像 VC 维那样清爽的理论工具就能挑出最佳结构，可现实远没那么优雅。把近十年几十篇前沿发布铺在一起——从 Qwen 3、Gemma 4、OLMo 3 到 Marin 8B——你会发现，每一处设计都在拉扯同一张三角张力网：模型要能泛化、要在 GPU 上跑得快、更绝对不能训到一半炸毁。",
-    "tts": "Model architecture has always felt strangely inscrutable. We all wish clean theory like VC dimension told us what to build, yet reality is messier. Survey dozens of modern releases side by side — from Qwen 3, Gemma 4, and OLMo 3 to Marin 8B — and a clear pattern emerges. Every design lives inside a three-way tug-of-war: learn from data, run fast on GPUs, and never blow up halfway through training.",
+    "id": "inscrutable_architecture_trilemma",
+    "sub": "欢迎回到斯坦福 CS336 第三讲。Tatsunori Hashimoto 教授给这堂课起了一个调侃十足的副标题：关于模型架构与超参数，那些你本不想知道的琐碎细节。做机器学习理论的人多半盼望世界清爽纯粹，最好单靠 VC 维之类的优美定理就能推导出最佳网络结构。可惜真实的大语言模型远没有那么优雅，每一处架构抉择都困在三股力量的拉扯之中：既要从海量数据里高效泛化，又要把现代 GPU 算力喂满，更绝对不能在耗资数百万美元的训练中途突然崩溃。",
+    "tts": "Welcome back to Lecture Three of Stanford CS336. Tatsunori Hashimoto opens today's session with a wry subtitle: everything you didn't want to know about architectures and hyperparameters. Every machine learning theorist secretly wishes clean mathematical tools like VC dimension dictated exactly what neural network to build. Real language models are far messier, because every architectural choice sits trapped inside a three-way tug-of-war: your network must generalize well from data, saturate modern GPUs, and never blow up halfway through a multi-million-dollar training run.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
-    "seed": 30100
+    "seed": 31010
   },
   {
-    "id": "vaswani_vs_modern",
-    "sub": "把 2017 年经典的原始 Transformer 摆在左边：正余弦位置编码、ReLU 激活、后置层归一化。再看看 CS336 作业和 LLaMA 家族采用的现代结构：归一化挪到每个子层前并换成 RMSNorm，位置编码换成旋转位置编码 RoPE，激活换成 SwiGLU。骨架惊人地相似，可每处看似微小的改动，背后都藏着真实的系统或稳定性危机。",
-    "tts": "Put the 2017 Vaswani Transformer on the left: sinusoidal position embeddings, plain ReLU, and post-norm LayerNorm. Line it up next to the modern LLaMA-style block in CS336: LayerNorm moved up front as RMSNorm, Rotary Position Embeddings called RoPE, and SwiGLU instead of ReLU. The skeleton barely changed — yet every tiny tweak was forged by a real hardware bottleneck or training crash.",
+    "id": "vaswani_vs_assignment_one",
+    "sub": "不妨把二零一七年 Vaswani 等人提出的初代 Transformer 摆在画布左边：最底层直接叠加上正弦与余弦位置编码，前馈层采用带线性偏置的朴素 ReLU，层归一化则紧挨残差加法之后，横在残差主干上。再把目光移向右边，看看 CS336 第一次作业要求大家从零手写的现代架构：归一化被挪到了每个子层最前端并换成了 RMSNorm，位置编码升级为旋转位置编码 RoPE，激活函数换成了门控 SwiGLU，连全网偏置项也一扫而空。",
+    "tts": "Place the classic 2017 Vaswani Transformer on the left side of the board: deterministic sines and cosines added right onto bottom token embeddings, plain ReLU feed-forward networks carrying linear biases, and post-norm LayerNorm sitting directly inside the main residual path. Now compare that against the modern LLaMA-style Transformer you implement from scratch in CS336 Assignment One: normalization moves up front as RMSNorm, positions become Rotary Position Embeddings called RoPE, ReLU gives way to gated SwiGLU, and every linear bias vanishes completely. Every single difference reflects hard-won lessons from scaling Transformers across modern GPU clusters.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
-    "seed": 30110
+    "seed": 31020
+  },
+  {
+    "id": "empirical_survey_19_dense_to_2026",
+    "sub": "为什么全行业不约而同改成了这副模样？搞懂架构最理想的办法当然是亲手跑遍所有组合，但哪怕顶尖实验室也没有算力穷举整片设计空间。退而求其次的最佳路径，就是系统横评全行业的真实训练报告，分辨哪些选择铁打不动、哪些可以自由微调。Hashimoto 梳理了二零二四至二零二五年间涌现的十九个稠密大模型——涵盖 Qwen 2、Gemma 3、InternLM2 与 Nemotron 4——并一路追踪到最新的 Qwen 3、刚发布的 Gemma 4、OLMo 3 以及斯坦福自训的 Marin 8B。",
+    "tts": "Why did almost the entire field converge on those exact edits? Ideally you would ablate every possible combination yourself, yet nobody has the compute budget to grid-search the full design space. The next best strategy is surveying collective empirical experience across every major release to separate universal invariants from flexible knobs. Hashimoto cataloged nineteen new dense language models across 2024 and 2025, from Qwen 2, Gemma 3, and InternLM2 to Nemotron 4, plus 2026 releases like Qwen 3, Gemma 4, OLMo 3, and Marin 8B.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 31030
+  },
+  {
+    "id": "historical_arc_gpt3_llama2_eras",
+    "sub": "把近十年的模型演进连成时间线，会浮现出清晰的三个历史阶段。从二零一七年初代 Transformer 到 GPT-3 前后是百花齐放的早期试错期，各家各显神通，尚未形成统一的黄金模板。直到 Meta 的 LLaMA 2 横空出世，惊艳的开源表现让几乎所有团队都开始围绕 LLaMA 标准配方添砖加瓦。随后两年间，演化重心先是集体转向防止中途崩盘的深层稳定性改造，接着在最近一年全面杀入超长上下文与混合专家的新战场。",
+    "tts": "Line those releases up chronologically and three distinct historical eras jump out. Between the 2017 Transformer and GPT-3, teams experimented wildly without any shared blueprint or gold standard. Then Meta released LLaMA 2, and its striking open-weight performance triggered an industry-wide convergence where nearly everyone built close LLaMA 2 relatives. Over the following two years, architectural innovation pivoted sharply toward rock-solid training stability at massive scale, before opening a fresh wave of exploration over the past year aimed at long-context and mixture-of-experts efficiency.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 31040
+  },
+  {
+    "id": "post_norm_residual_block_anatomy",
+    "sub": "尽管研究者在无数细节上争论不休，却唯独在一件事上达成了近乎百分之百的共识：二零一七年原版论文几乎把所有事情都做对了，唯独放错了层归一化的位置。在初代的后置归一化结构中，输入向量 x 流经多头注意力或前馈子层、将增量加回残差流之后，必须穿过一道直接嵌在残差主干上的 LayerNorm 关卡，才能继续传往下一层。这意味着主干信号每走一层，都要被强制重定中心并缩放一次。",
+    "tts": "Researchers still debate plenty of architectural choices, yet practically everyone agrees on one clear verdict: the 2017 Transformer authors got almost everything right, except where they placed LayerNorm. In their original post-norm layout, more accurately called residual norm, your hidden vector x passes through multi-head attention or the feed-forward sublayer, adds its update delta back into the residual path, and immediately hits a LayerNorm gate sitting squarely on the main trunk, forcing the backbone stream itself to recenter and rescale at every layer.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 31050
+  },
+  {
+    "id": "lone_holdout_opt_350m",
+    "sub": "翻遍现代大模型的结构对照表，几乎所有可靠的模型都把归一化请出了残差主干，移到了注意力和前馈支路的入口处，也就是前置归一化 Pre-Norm。有趣的是，整张横评表里竟然还藏着唯一一个孤零零的现代反例：Meta 早年发布的 OPT-350M。熟悉开源大模型史的人都知道，早期 OPT 复现工程本身就状况频出，而不知出于什么阴差阳错，唯独三亿五千万参数这一档把 LayerNorm 留在了残差主干里，成了活化石般的异类。",
+    "tts": "Scan across Hashimoto's entire comparison table of modern language models, and virtually every credible architecture pushes normalization off the residual trunk onto the entrance of each attention and feed-forward branch, the layout known as pre-norm. Amusingly, across dozens of releases there is one lonely holdout: Meta's OPT 350M. Early OPT runs were famously turbulent open replications of GPT-3, and for reasons lost to history, only that three-hundred-fifty-million-parameter checkpoint kept post-norm inside the residual stream, standing out as a solitary cautionary relic.",
+    "emotion": "E2",
+    "kind": "number",
+    "N": 1,
+    "seed": 31060
   },
   {
     "id": "norm_one_step_q",
-    "sub": "研究者对架构细节争论不休，唯独在一件事上几乎达成全员共识：原始 Transformer 把绝大多数设计都做对了，唯独把层归一化放错了地方。仅仅把归一化这个小方块往旁边挪出一步，为什么就能决定深层语言模型是稳步收敛，还是彻底训不动？",
-    "tts": "Researchers argue endlessly over architecture details, yet almost everyone agrees on one thing: the original Transformer authors got nearly everything right, except where they placed LayerNorm. How can sliding one tiny normalization box just a single step off the main path decide whether a deep language model trains smoothly or collapses?",
+    "sub": "不妨在这里停下来细想一步：后置归一化与前置归一化拥有的查询键值权重矩阵、前馈层参数乃至归一化缩放因子全都分毫不差，唯一的改动仅仅是把 LayerNorm 这个小方块从残差主干上往旁边的计算支路挪了一小步。为什么单单挪动这一小步，就能决定几十上百层的深层语言模型是顺滑收敛，还是在反向传播中频频遭遇严重的梯度衰减与剧烈尖峰呢？",
+    "tts": "Pause right here and inspect the block diagram closely. Post-norm and pre-norm contain the exact same attention projection matrices, feed-forward weights, and normalization parameters, with zero extra FLOPs or memory footprint: all you do is slide that tiny LayerNorm box one step off the main residual trunk onto each sublayer branch input. Why does sliding normalization just a single step decide whether a hundred-layer Transformer converges smoothly from step one or suffers severe gradient attenuation and violent loss spikes?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
-    "seed": 30120
+    "seed": 31070
   },
   {
-    "id": "clean_residual_highway",
-    "sub": "秘诀就四个字：残差纯净。在原始后置归一化里，LayerNorm 直接横在残差主干上，反向传播时梯度范数会层层畸变衰减——如今只有颇显凌乱的 OPT-350M 还留着这套做法。前置归一化把 LayerNorm 移出主干、放到注意力和前馈支路的入口，让残差流一路直通顶层，梯度无阻回传，不仅没做预热也能平稳收敛，梯度尖峰也大幅缩小。",
-    "tts": "The secret is keeping your residual stream clean. In original post-norm, LayerNorm sits inside the residual path, distorting gradient norms on every layer of the backward pass — a quirk only the famously messy OPT-350M kept. Pre-norm moves LayerNorm off the highway onto the front of attention and the feed-forward branch. Gradients flow straight through, convergence holds even without warmup, and gradient spikes shrink sharply.",
+    "id": "clean_residual_gradient_highway",
+    "sub": "答案浓缩成深层架构师口中的四字铁律：保持残差纯净！在前置归一化里，底层的词元表征 x 拥有一条毫无阻拦的纯加法高速路，一路笔直贯通到最顶层的词表输出头。求导做反向传播时，这条洁净加法主干的雅可比矩阵就是完美的单位阵，顶层梯度信号可以原封不动直达第一层！反观后置归一化，反向梯度每退回一层都得硬闯一道重缩放关卡，层层累乘之下，深层梯度范数便严重衰减扭曲。",
+    "tts": "The secret boils down to a golden rule of deep network design: keep your residual stream clean! Under pre-norm, the bottom token representation x enjoys an unobstructed additive highway running straight up to the final output head. During backpropagation, differentiating through pure addition yields a clean identity Jacobian, letting error gradients travel all the way back to layer one at uniform scale. Under post-norm, backward gradients must traverse every LayerNorm rescaling Jacobian, progressively attenuating and distorting gradient norms across deep stacks.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
-    "seed": 30130
+    "seed": 31080
   },
   {
-    "id": "double_norm_sprinkle",
-    "sub": "一旦明白真正不能碰的是残差主干，摆放位置就灵活多了。你也可以把归一化放在支路计算之后、并入残差之前，甚至像 Grok、Gemma 2 和 OLMo 2 那样在支路前后各放一枚，组成双归一化。听起来有些荒诞，但实战反复印证了一条怪规律：只要训练不稳定，在残差主干之外多撒几枚归一化，往往真的管用。",
-    "tts": "Once you know the real rule is staying off the residual highway, normalization doesn't have to sit strictly before the sublayer. Models like Grok, Gemma 2, and OLMo 2 put a norm after attention or the feed-forward layer — still off the residual path — or use double norms on both ends. It sounds almost silly, yet practice keeps proving it: whenever training wobbles, sprinkling extra norms outside the residual stream helps.",
+    "id": "tears_warmup_and_gradient_spikes",
+    "sub": "早期研究这项改动的初衷，其实是想甩掉脆弱繁琐的学习率预热。二零一九年 Nguyen 与 Salazar 在名篇《无泪训练 Transformer》中展示了极具冲击力的对比曲线：一旦取消学习率预热，原始后置归一化配 LayerNorm 的训练曲线很快停滞不前甚至直接崩盘；换成前置归一化后，即便零预热也能干净收敛。尽管今天的前沿大模型为了双保险依然保留预热，但前置归一化大幅削减梯度尖峰频率与幅度的优势，让它彻底坐稳了标准配置。",
+    "tts": "Historically, early normalization placement papers set out hoping to remove delicate learning-rate warmup schedules altogether. In their classic 2019 study Transformers without Tears, Toan Nguyen and Julian Salazar showed a striking empirical gap: strip away warmup, and vanilla post-norm stalls high on the loss curve, whereas pre-norm converges cleanly right from step one. Even though modern frontier runs still keep warmup for extra safety, pre-norm dramatically cuts both the magnitude and frequency of dangerous gradient spikes across deep models.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
-    "seed": 30140
+    "seed": 31090
   },
   {
-    "id": "rmsnorm_flops_trap",
-    "sub": "位置定了，再拆开归一化方块看看里面。标准 LayerNorm 要减均值、除标准差、再缩放加偏置；现代模型几乎全换成了 RMSNorm，砍掉减均值和偏置，只按均方根缩放。单看数学表达力，LayerNorm 明明更强，可上机一测就露馅了：统计归一化只占全网零点一七个百分点的浮点计算，在小模型负载下却能吃掉高达百分之二十五的运行时间。",
-    "tts": "Now look inside the normalization block. Classic LayerNorm subtracts the mean, divides by standard deviation, scales, and adds a bias. Modern models switched to RMSNorm, dropping mean subtraction and the bias term to just divide by the root mean square and rescale. LayerNorm is more expressive on paper, yet statistical normalization is just zero point one seven percent of FLOPs while eating up to twenty-five percent of runtime on smaller workloads.",
+    "id": "pre_norm_activation_growth_tradeoff",
+    "sub": "不过顺着“保持残差纯净”的第一性原理往下推敲，你会发现一个很有意思的追问：既然真正的禁忌是把归一化塞进残差主干挡路，那谁规定它非得摆在支路计算的最前头呢？更何况在纯前置归一化里，每个注意力与前馈支路算出的结果未经任何幅度约束就直接累加进主干，层数一深，残差流里的激活方差会一路膨胀。假如把归一化挪到支路计算的出口、并入残差加法之前，岂不是照样不碰主干？",
+    "tts": "Follow that clean-residual principle one step further, though, and an intriguing question pops up. If blocking the residual highway is what damages backward gradient flow, why must normalization sit strictly before each sublayer computation? Under pure pre-norm, raw unnormalized sublayer outputs accumulate directly onto the trunk, causing activation variance to grow steadily layer after layer. Placing normalization right after the sublayer computation, yet still outside the residual addition, keeps the main highway equally clean while bounding every single branch update.",
     "emotion": "E3",
-    "kind": "number",
+    "kind": "prose",
     "N": 1,
-    "seed": 30150
+    "seed": 31100
   },
   {
-    "id": "rmsnorm_and_no_bias",
-    "sub": "罪魁祸首正是算术强度。GPU 天生擅长把大矩阵乘得滚烫，最怕做几乎不算数、却要在快慢显存之间来回搬运激活值的小算子。谷歌 2020 年在两亿参数 Transformer 上的评测显示，换用 RMSNorm 后每秒步数直接提升，质量反而还略微更好；顺着同一条逻辑，现代架构连所有线性层的偏置项也一并清零，稳赚一笔免费的系统红利。",
-    "tts": "The culprit is arithmetic intensity. GPUs thrive on huge matrix multiplications and stall when shuffling activations between fast and slow memory for tiny elementwise ops. Google's 2020 benchmark on a two-hundred-million-parameter Transformer showed RMSNorm boosted steps per second and even nudged quality up. Following the exact same logic, modern LLMs drop linear biases across the entire network too — taking a free systems win while dodging subtle bias instabilities.",
-    "emotion": "E4",
-    "kind": "reveal",
-    "N": 4,
-    "seed": 30160
+    "id": "post_sublayer_and_sandwich_norm",
+    "sub": "近年来的多款顶尖开源与闭源模型恰恰验证了这一思路！像 xAI 的 Grok、谷歌的 Gemma 2 以及艾伦研究所的 OLMo 2，纷纷把归一化放到了注意力或前馈支路计算完成之后、加回残差主干之前，形成一种“残差外后置”结构。更有甚者干脆采用三明治双归一化：在支路入口先做一次前置归一化，算完出口再套一层后置归一化，把每次汇入高速路的增量牢牢锁在安全尺度内，同时丝毫不伤主干上的恒等梯度回传。",
+    "tts": "Several prominent recent models implemented that exact idea! Architectures like xAI's Grok, Google's Gemma 2, and AI2's OLMo 2 place a normalization layer right after the attention or MLP computation, still strictly outside the residual stream. Other frontier designs adopt full double norm, often called sandwich norm, wrapping both the entrance and the exit of every sublayer branch with normalization layers. That brackets every residual delta inside a tightly controlled numerical range while preserving straight-through identity gradients along the central backbone.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 31110
   },
   {
-    "id": "act1_bridge",
-    "sub": "架构设计最让人无奈又着迷的地方就在这儿：你没法在黑板上先验地证明砍掉偏置没问题，我们靠的是几十次真实训练攒下的集体经验。现在，残差主干已经既干净又轻快，接下来把镜头推进块内的前馈网络，看看激活函数和模块排布发生了什么演变。",
-    "tts": "That's the humbling quirk of architecture design: you can't sit at a chalkboard and prove ahead of time that deleting every bias is harmless. You learn it from collective empirical evidence across dozens of runs. With our residual highway now clean and lean, let's zoom into the feed-forward block and examine what changed inside the activations and block wiring.",
+    "id": "sprinkle_norms_heuristic",
+    "sub": "这引出了 Hashimoto 在讲台上忍俊不禁却反复被前沿实践证实的实战定律：在现代大模型里，只要训练出现数值不稳的苗头，往残差主干之外各处多撒几枚层归一化，几乎总能奇效般地按住震荡！稍后第六幕讲到注意力内部失稳时，这招还会再度立下奇功。现在归一化的摆放位置已经水落石出，第二幕让我们拆开这只小黑盒，看看它内部的数学算式与硬件访存之间藏着怎样的巨大反差。",
+    "tts": "That brings us to an empirical lesson Hashimoto admits sounds almost ridiculous to say out loud, yet keeps proving right across modern LLM runs: whenever training turns unstable, sprinkling extra normalizations outside the residual stream reliably tames spikes! We will watch that exact move return inside attention heads in Act Six. Now that we know where normalization belongs on the block diagram, Act Two opens the normalization box itself to uncover a startling clash between floating-point math and GPU memory traffic.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
-    "seed": 30170
+    "seed": 31120
   },
   {
-    "id": "activation_zoo",
-    "sub": "欢迎来到激活函数动物园：ReLU、GELU、Swish、ReGLU、GeGLU、SwiGLU，名字越起越像咒语。其实哪怕只用朴素的 ReLU，甚至像 Nemotron 340B 那样大胆用上平方 ReLU，你照样能训出不错的模型；在零点附近修出一个平滑小凹坑的 GELU，当年也撑起了 GPT-3 和 Chinchilla。可到了今天，几乎所有主流前沿大模型都汇聚到了门控线性单元。",
-    "tts": "Welcome to the activation zoo: ReLU, GELU, Swish, ReGLU, GeGLU, SwiGLU — acronyms many statisticians once vowed never to learn. Honestly, plain ReLU still works, and even a wild choice like Nemotron 340B's squared ReLU trains just fine. Add a tiny smooth dip near zero and you get GELU, which powered GPT-3 and Chinchilla. Yet today, almost every credible modern model has converged on gated linear units.",
+    "id": "layernorm_vs_rmsnorm_math",
+    "sub": "欢迎来到第二幕。拆开二零一七年初代 Transformer 的标准 LayerNorm，它对每个词元的隐藏激活向量 x 连做四步统计与仿射操作：先求全维均值并减去以归零中心，再除以标准差拉平尺度，接着乘上可学习增益向量，最后加上平移偏置。到了二零一九年，张彪与 Rico Sennrich 提出的均方根层归一化 RMSNorm 大刀阔斧砍掉了减均值和加偏置两步：直接除以分量平方均值的平方根，再乘上缩放增益即可收工。",
+    "tts": "Welcome to Act Two. Open up classic 2017 LayerNorm and trace the four operations it runs on every d-dimensional hidden vector x: compute the mean mu across coordinates, subtract that mean to recenter at zero, divide by standard deviation, and apply learned gain gamma plus shift bias beta. In 2019, Biao Zhang and Rico Sennrich proposed Root Mean Square Layer Normalization, or RMSNorm, deleting mean subtraction and bias beta altogether: simply divide x by its root-mean-square magnitude and rescale by gamma.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 32010
+  },
+  {
+    "id": "expressiveness_vs_codesign",
+    "sub": "光从纸面表征能力评判，标准 LayerNorm 既有均值重定中心又有自由平移偏置，数学表达力显然强于只做纯比例缩放的 RMSNorm，纯从函数逼近角度找不到任何自废武功的理由。然而大模型的真实训练揭开了系统与架构协同设计的铁律：在海量语言建模任务中，减均值与加偏置并没有换来哪怕一丝一毫的困惑度改善。既然多出来的代数步骤不提分，我们就必须从现代 GPU 物理执行的视角清算它的真实硬件成本。",
+    "tts": "Judged purely on representational expressiveness, classic LayerNorm strictly subsumes RMSNorm because it can recenter activations and shift feature coordinates arbitrarily. From function approximation theory alone, you have no reason to drop those terms. Yet empirical pretraining across modern language models reveals zero expressive loss when mean centering and additive shifts disappear. That brings us face to face with systems-and-architecture co-design: whenever an operation buys zero modeling accuracy, we have to measure what it actually costs on GPU silicon. Eliminating low-intensity memory round-trips without losing perplexity is the purest win in deep learning systems.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 32020
+  },
+  {
+    "id": "rmsnorm_memory_wall_q",
+    "sub": "这里藏着一组第一次做性能剖析时足以让所有人目瞪口呆的反差数据：把整座 Transformer 前向与反向传播的浮点运算量摊开清点，所有层归一化加在一块儿，仅仅占全网总 FLOPs 的百分之零点一七，跟庞大的稠密矩阵乘法相比简直微如尘埃！既然计算量连千分之二都不到，为什么在小模型或算术强度偏低的训练负载下，统计归一化竟然能一口吞掉高达百分之二十五的实际墙钟运行时间呢？",
+    "tts": "Here is a hardware profiling number from lecture that stuns almost everyone the first time they inspect a real GPU trace. Tally up every floating-point operation across forward and backward passes, and statistical normalizations like LayerNorm account for a tiny zero point one seven percent of total FLOPs, practically a rounding error beside dense matrix multiplications. How can an operator representing less than two-thousandths of your arithmetic consume up to twenty-five percent of actual wall-clock runtime on smaller or low-intensity workloads?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 32030
+  },
+  {
+    "id": "roofline_two_pass_hbm_shock",
+    "sub": "根源在于第二讲刚刚确立的屋顶线铁律：浮点运算次数绝不等于实际运行时间！矩阵乘法属于高算术强度的张量收缩，权重与激活搬进片上高速缓存 SRAM 后能连做成百上千次乘加，把张量核心喂得滚烫。统计归一化恰恰掉在屋顶线最左侧的访存受限泥潭里：算均值再算方差几乎不做几次乘法，却逼着芯片把体积庞大的激活张量在慢速片外显存 HBM 与快速片上缓存之间来回搬运，昂贵核心全堵在带宽墙后空转！",
+    "tts": "Because FLOPs are not wall-clock runtime! Matrix multiplications are dense tensor contractions with massive arithmetic intensity, performing hundreds of multiply-adds in fast on-chip SRAM for every byte fetched from memory. Statistical normalization sits trapped at the far left of the Roofline chart. Computing a mean and variance performs almost zero arithmetic per byte while streaming huge activation tensors back and forth between slow off-chip HBM and fast on-chip memory, leaving your Tensor Cores idling behind a severe memory bottleneck!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 32040
+  },
+  {
+    "id": "rmsnorm_single_reduction_speedup",
+    "sub": "一旦看穿了数据搬运才是真凶，RMSNorm 的工程巧思立刻一目了然。标准 LayerNorm 存在先后串行依赖：必须先扫一遍向量归约出全维均值，才能减掉均值再去算离差平方和，最后还得从显存读取并加上偏置向量。砍掉减均值与加偏置后，RMSNorm 彻底免去了中心化步骤，只需单趟归约累加平方均值再乘上缩放向量，大幅减轻了融合核函数内部的片上缓存与寄存器压力，实打实地省下了显存往返带宽。",
+    "tts": "Once you recognize data movement as the true culprit, RMSNorm's systems advantage clicks right into focus. Standard LayerNorm computes two coupled statistics, reducing across features to find the mean mu before centering entries to compute variance, plus loading and adding an extra parameter vector beta. Deleting mean subtraction and beta collapses normalization into one single sum-of-squares reduction pass and one elementwise scale gamma. That cuts shared-memory traffic, trims register pressure inside fused GPU kernels, and accelerates every Transformer block. On modern accelerators, cutting one HBM pass per sublayer compounds across dozens of stacked blocks.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 32050
+  },
+  {
+    "id": "narang_200m_benchmark_proof",
+    "sub": "二零二零年，谷歌研究团队的 Narang 等人在两亿参数的 Transformer 模型上做了一组极具说服力的受控消融评测，把当时文献里流行的各类归一化与架构变体放在完全一致的软硬件环境下同台竞技。实验表格清晰显示：仅仅把标准 LayerNorm 替换成 RMSNorm，每秒训练步数立刻可观地跳升了一截；更令人惊喜的是，最终收敛损失与下游任务表现不仅毫无折损，甚至还微幅反超，真正兑现了一笔零代价的免费系统红利。",
+    "tts": "In 2020, Sharan Narang and colleagues at Google ran rigorous controlled ablations on a two-hundred-million-parameter T5 Transformer to verify which published architecture modifications genuinely transferred across implementations. Looking straight at their throughput and accuracy table, swapping vanilla LayerNorm for RMSNorm immediately boosted training steps per second, and as an unexpected bonus, validation perplexity and downstream accuracy edged slightly better as well. Nobody turns down a free systems speedup with zero quality downside, driving near-total industry adoption of RMSNorm.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 32060
+  },
+  {
+    "id": "dropping_all_linear_biases",
+    "sub": "顺着同一条“剔除低算术强度访存累赘”的准则往外推，现代架构师干脆把手术刀挥向了整座模型的所有线性投影层。在二零一七年初代论文里，每一次查询、键、值、输出以及前馈矩阵乘法后面都规规矩矩带着一项偏置向量加法加 b。如今从 PaLM 到整个 LLaMA 谱系与作业一，主流代码一律把所有线性层偏置设为 False：既省去了读偏置做逐元素加法的显存流量，又顺手消除了超大规模训练中偏置漂移诱发的潜在不稳定。",
+    "tts": "Pushing that exact same co-design logic across the whole network yields an even broader simplification: dropping bias terms from every linear projection! In the original 2017 Transformer, every query, key, value, output, and feed-forward matrix multiply carried an additive bias vector b. Modern implementations from PaLM and LLaMA to your CS336 codebase disable linear biases entirely. Elementwise bias additions carry poor arithmetic intensity relative to memory traffic, and removing them streamlines GPU kernels while preventing occasional bias-induced training instabilities. Less parameter state, cleaner fused kernels, and steadier high-scale training all arrive together.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 32070
+  },
+  {
+    "id": "chalkboard_vs_collective_empiricism",
+    "sub": "讲到这里，Hashimoto 坦诚点出了现代大模型架构学既让人着迷又令理论家抓狂的特质：没有任何人能在开训之前站在黑板前写一道定理，先验地担保砍掉减均值、砍掉归一化偏置再砍掉全网线性偏置绝对不会伤及语言理解。这份敢于大刀阔斧做减法的底气，纯粹来自全行业几百次真实预训练试错积累下的集体经验知识——只要实证确认某项操作不贡献表达力，系统效率就会毫不留情地将它淘汰。",
+    "tts": "Stepping back for a moment, Hashimoto underscores a humbling truth about deep learning architecture design: you cannot stand at a chalkboard beforehand and prove from mathematical first principles that dropping mean subtraction, norm biases, and every linear bias is completely harmless for natural language modeling. Our confidence comes strictly from collective empirical knowledge forged across hundreds of real training runs worldwide. Once collective experiments confirm an extra algebraic term buys nothing, systems engineering strips it out without mercy.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
-    "seed": 30200
+    "seed": 32080
   },
   {
-    "id": "glu_mechanism",
-    "sub": "门控到底在干什么？标准前馈层只有两步：输入 x 先乘 W1、过 ReLU，再乘 W2 投影回去。门控线性单元多拉出一条平行支路 x 乘 V，和主支路逐元素相乘，像一道动态水阀实时调节每个通道的放行量，再由 W2 降维。主支用 GELU 就是谷歌 T5 和 Gemma 偏爱的 GeGLU，用 Swish 则是 PaLM 和整个 LLaMA 谱系通用的 SwiGLU。",
-    "tts": "How does gating work? A standard feed-forward layer multiplies x by W1, applies ReLU, and projects back with W2. A gated unit adds a parallel linear branch, x times V, that multiplies elementwise against the activated path — acting as a dynamic valve before W2 projects back down. Pair it with GELU for GeGLU, used in T5 and Gemma, or Swish — x times sigmoid — for SwiGLU, the staple of PaLM and every LLaMA descendant.",
+    "id": "serial_vs_parallel_blocks_idea",
+    "sub": "既然硬件协同设计威力这么大，架构师自然盯上了块内另一处明显的串行等待：标准 Transformer 块总是按顺序先算多头自注意力、加回残差，再拿着更新后的状态去算前馈网络 MLP。站在纯系统并发的角度看，后半段计算必须干等前半段收工。于是开源先驱 GPT-J、谷歌五千四百亿参数的 PaLM 以及 Cohere 大胆推出了并行块：让注意力与 MLP 并排读取同一份输入，算完一块儿加回残差主干！",
+    "tts": "Motivated by hardware utilization, systems-minded researchers soon questioned another sequential bottleneck inside the block: why wire every Transformer layer serially, forcing the MLP to sit idle until multi-head attention finishes its output projection? EleutherAI's open-source pioneer GPT-J, Google's five-hundred-forty-billion-parameter PaLM, and Cohere rewired the block in parallel instead. Rather than nesting MLP after attention, both branches read the exact same normalized residual state simultaneously, execute side by side, and sum both outputs back into the residual highway.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
-    "seed": 30210
+    "seed": 32090
   },
   {
-    "id": "glu_two_thirds_math",
-    "sub": "先慢着，算算参数账：多出一块矩阵 V，矩阵数从两块变成三块，如果中间维度不变，参数量会直接多出一半。为了做公平的同参数对比，Noam Shazeer 在原论文里把前馈层隐藏宽度精确缩成原来的三分之二，还跑了多组重复实验并标出误差棒。结果无论在他的实验还是谷歌 T5 大规模对照里，同参数下门控单元都稳定胜出。",
-    "tts": "Hold on — check the parameter count. Adding that third matrix V turns two matrices into three, inflating parameters by fifty percent if width stays fixed. For a fair parameter-matched comparison, Noam Shazeer scaled the inner feed-forward dimension down by two-thirds, and ran replicated trials with error bars. Both his experiments and Google's T5 ablations confirmed the same verdict: at matched parameters, GLUs consistently beat ungated MLPs.",
+    "id": "parallel_fusion_15pct_gain",
+    "sub": "并行块在底层算子融合上确实极其诱人！因为注意力支路与前馈支路共享同一个前置 RMSNorm 的激活输出，工程师可以把注意力的 Q、K、V 投影矩阵和前馈层的输入升维矩阵直接拼接成一整块超大权重矩阵，交给 GPU 单次巨型矩阵乘一气呵成，连尾部的归约通信也能合并。当年 PaLM 论文满怀信心地报告：并行块在大规模集群上直接带来了约百分之十五的系统利用率提升，且未见性能损失。",
+    "tts": "From a pure systems standpoint, parallel Transformer blocks enable a mouthwatering matrix-fusion optimization. Because multi-head attention and the feed-forward network share one single Pre-Norm input tensor, engineers can concatenate the query, key, and value projection matrices directly alongside the MLP input matrices into one massive fused matrix multiplication, cutting kernel launch overhead and tensor-parallel communication steps. In the original PaLM technical report, Google confidently reported roughly a fifteen percent improvement in hardware utilization at scale with zero apparent accuracy drop.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
-    "seed": 30220
+    "seed": 32100
   },
   {
-    "id": "parallel_block_q",
-    "sub": "既然硬件效率这么重要，工程师很快盯上了另一处串行等待：标准块总是先算注意力，再把结果送进前馈层。GPT-J、PaLM 和 Cohere 干脆把两者并排铺开、共享归一化、融合矩阵乘法，PaLM 甚至报告硬件利用率提升了百分之十五且不掉点。这么划算的并行块，为什么这两年却几乎销声匿迹了？",
-    "tts": "If hardware efficiency drives so much of this, engineers soon questioned another serial bottleneck: why wait for attention to finish before running the MLP? GPT-J, PaLM, and Cohere wired them in parallel instead — sharing LayerNorm, fusing matrix multiplies, and adding both outputs back into the residual stream. PaLM reported a fifteen percent utilization gain with no drop. So why did almost everyone abandon parallel blocks?",
-    "emotion": "E1",
-    "kind": "question",
-    "N": 4,
-    "seed": 30230
-  },
-  {
-    "id": "parallel_block_verdict",
-    "sub": "因为把注意力和前馈层并排执行，本质上等于把网络的有效顺序深度砍掉了一半，悄悄伤到了表达力。与此同时，针对串行块的底层内核优化突飞猛进，并行块那点系统红利越缩越小，连谷歌自己的新一代模型也悄然退回了串行。绕了一圈你会惊叹：在稠密注意力的领地里，2017 年的原始骨架竟然扛住了几乎所有挑战。",
-    "tts": "Because running attention and the MLP side by side effectively cuts your sequential depth in half, quietly chipping away at representation power. Meanwhile, kernels for standard serial blocks improved so fast that the systems edge shrank until it wasn't worth the quality hit — and even later Google models quietly went back to serial. Inside dense attention land, the 2017 Transformer backbone survived yet another challenger.",
+    "id": "parallel_half_depth_retreat",
+    "sub": "然而短短两年过去，并行块却在最新一代前沿模型里悄然失宠了！症结出在有效复合深度：在串行块里，当前层的 MLP 能立刻对同一层注意力刚刚聚合来的上下文特征做非线性提炼；一旦改成并排平行计算，MLP 就彻底看不见本层注意力的输出，相当于把整座网络的顺序推理深度生生折损了一半！随着串行块的底层核函数优化突飞猛进，那点缩水的吞吐优势再也抵不过表达力损耗，连谷歌后续模型也退回了串行。",
+    "tts": "Over the past two years, however, parallel blocks quietly fell out of popularity! Running attention and the MLP side by side means the MLP can no longer process the fresh contextual features gathered by attention in that same block, effectively cutting sequential composition depth in half. Meanwhile, low-level kernel optimizations for standard serial blocks improved so much that a shrinking throughput gain no longer justified even a small expressiveness penalty, leading even newer Google models to abandon parallel layers.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
-    "seed": 30240
+    "seed": 32110
   },
   {
-    "id": "position_blindness",
-    "sub": "不过有一个环节至今仍在剧烈演进，那就是怎么告诉注意力每个词排在第几。裸的自注意力只是一堆向量内积——你把整句话打乱顺序，点积算出来的结果纹丝不动。早期模型试过三条路：原始论文叠加正余弦波，早期 GPT 给每个位置学一根绝对向量，T5、Chinchilla 和 ALiBi 则把相对词距偏置直接加进注意力打分矩阵。",
-    "tts": "One component, however, is still actively evolving: telling attention where words sit. Bare self-attention is pure inner products — shuffle a sentence and the math never notices. Early models tried three routes: Vaswani added Fourier-style sines and cosines, early GPTs learned an absolute vector per position, and T5, Chinchilla, and ALiBi added relative offsets straight into the attention score matrix.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30300
-  },
-  {
-    "id": "rope_requirement_q",
-    "sub": "现在提一个更干净的要求：给定位置 i 的词 x 和位置 j 的词 y，我们希望它们的纯嵌入内积只取决于相对距离 i 减 j，绝不掺杂绝对位置的交叉项。正余弦加法会漏出绝对交叉项，注意力偏置又拆不成纯内积——到底什么几何变换，能让两个向量一起挪动位置时，内积依然纹丝不动？",
-    "tts": "Now demand two clean properties at once: you want an embedding for word x at position i and word y at position j whose inner product depends strictly on their relative gap, i minus j. Additive sines leak absolute cross-terms. Learned positions are absolute by definition. Biases like ALiBi don't factorize as an inner product. What geometric trick leaves inner products untouched when both positions shift together?",
-    "emotion": "E1",
-    "kind": "question",
-    "N": 4,
-    "seed": 30310
-  },
-  {
-    "id": "rope_2d_rotation",
-    "sub": "答案美得令人拍案：旋转！只要把两根向量同步旋转相同的角度，它们的夹角和内积就绝对不变。旋转位置编码 RoPE 正凭着这个念头横空出世——它源自中国研究者的一篇博客与论文，经 GPT-J 率先采用，到 2024 年后几乎一统江湖。做法直白极了：拿出不含位置的语义向量，按它所在的下标在二维平面里转上对应倍数的角度。",
-    "tts": "Rotation! Inner products never change when you rotate both vectors by the same angle. That clean geometric idea birthed Rotary Position Embeddings — RoPE — coming out of a relatively obscure Chinese blog post and paper, adopted by GPT-J, and now standard across post-2024 models. You start with position-free word vectors and simply rotate each one in 2D by an angle proportional to its token index.",
-    "emotion": "E4",
-    "kind": "reveal",
-    "N": 4,
-    "seed": 30320
-  },
-  {
-    "id": "rope_we_know_example",
-    "sub": "拿课堂上这两个短语一验就明白。看 we know that：we 在第 0 位，不动；know 在第 1 位，转过一个基准角 theta，夹角正好是一倍 theta。再把整段挪进 of course we know：we 到了第 2 位，转两倍 theta；know 到了第 3 位，转三倍 theta。两根指针同步前转两格，夹角依然精确等于三减二、一倍 theta，内积丝毫不差。",
-    "tts": "Check it on two phrases from class. In 'we know that', 'we' sits at position zero, untouched, while 'know' sits at position one and rotates by one step, theta — gap one theta. Now shift into 'of course we know'. 'we' moves to position two, rotating by two theta, and 'know' moves to position three, rotating by three theta. Both spun forward together, leaving their angle — and dot product — identical.",
-    "emotion": "E3",
-    "kind": "number",
-    "N": 1,
-    "seed": 30330
-  },
-  {
-    "id": "rope_high_dim_pairs",
-    "sub": "二维里只有顺时针和逆时针，可高维词向量里的旋转方式无穷无尽，怎么选？答案是最朴素也最好用的办法：把一根 d 维向量切成 d 除以二组二维坐标对，每一对各自独立做二维旋转。不同对配不同转速——高频对转得飞快，专抓紧挨着的近邻关系；低频对转得极慢，负责记录跨越多段文字的长程依赖。",
-    "tts": "In two dimensions you only have clockwise and counterclockwise, whereas high-dimensional spaces have endless ways to rotate. What do you do? The simplest thing that works: slice a d-dimensional vector into d over two coordinate pairs and rotate each pair in its own 2D plane. Vary the frequencies across pairs — fast-spinning pairs capture immediate neighbors, while slow-spinning pairs track long-range dependencies.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30340
-  },
-  {
-    "id": "rope_multiplicative_prope",
-    "sub": "虽然 RoPE 同样用到正余弦，关键在于它是在每层注意力内部，把旋转矩阵直接乘到查询 Q 和键 K 上，绝不是在最底层和词嵌入相加，因此彻底消除了绝对交叉项。刚发布的 Gemma 4 还进一步提出比例 RoPE，只旋转前面一部分坐标对，把转得慢到几乎不动的低频通道省出来留给语义表达。",
-    "tts": "RoPE still uses sines and cosines, yet multiplying them onto Queries and Keys inside every attention layer — rather than adding them at the bottom embedding — eliminates absolute cross-terms completely. And Gemma 4 just pushed this idea further with proportional RoPE, rotating only a subset of coordinates and dropping ultra-low-frequency pairs that barely rotate anyway.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30350
-  },
-  {
-    "id": "ffn_ratio_landscape",
-    "sub": "积木搭好了，真正动手建模型时，满屏超参数又让人头大：前馈层开多宽？头维和深宽比怎么配？词表定多大？好在把各家模型摊开，行业选择非常集中。先看前馈维度除以模型宽度：传统 MLP 几乎都取四倍；换用门控 GLU 后乘上三分之二，落在二点六七倍左右；LLaMA 2 因为精简了注意力头，又乘了一点三三，抬到大约三点五倍。",
-    "tts": "Once the building blocks are set, instantiating a real model throws a daunting wall of hyperparameters at you. Fortunately, industry choices cluster tightly. Take the feed-forward-to-model-dimension ratio: classic ungated MLPs sit at four times. Switch to a GLU, apply that two-thirds adjustment, and you land near two point six seven. LLaMA 2 then multiplied by one point three three — reaching roughly three point five — to put more capacity into the MLPs.",
-    "emotion": "E3",
-    "kind": "number",
-    "N": 1,
-    "seed": 30400
-  },
-  {
-    "id": "t5_64x_basin",
-    "sub": "当然总有大胆的异类，初代 T5 为了追求超大矩阵乘法的硬件利用率，竟然把这个倍数拉到了六十四倍！最有意思的后续是，等谷歌推出改良版 T5 1.1 时，谁也没多声张，悄悄又把倍数调回了二点五倍。Kaplan 2020 年的缩放扫参图道出了原因：一倍到十倍之间是一片极其宽阔平坦的损失盆地，落进去都差不多，可一旦越过十倍冲向一百倍，损失就会陡峭飙升。",
-    "tts": "Of course, Google loves bold outliers, and original T5 cranked that multiplier all the way up to sixty-four times to chase giant hardware-friendly matrix multiplies. The funny punchline arrived in T5 version one point one, when Google quietly dialed it right back to two point five. Kaplan's 2020 scaling sweep explains why: from roughly one to ten, loss forms a remarkably flat basin. Past ten toward a hundred, loss shoots up sharply.",
-    "emotion": "E2",
-    "kind": "number",
-    "N": 1,
-    "seed": 30410
-  },
-  {
-    "id": "head_dim_and_aspect",
-    "sub": "另外两组关键比例也共享同样宽容的平坦盆地。在多头注意力里，头数乘以单头维度几乎总是等于模型总宽度，比值紧贴着一——只有 T5 和 LaMDA 是少数例外。再看决定模型胖瘦的纵横比，也就是模型宽度除以层数：从 GPT-3 到 LLaMA，绝大多数现代模型都聚在一百左右；缩放实验显示，在这个安全带里，真正主导效果的是总计算量，而不是抠到个位数的深宽比。",
-    "tts": "Two more ratios share that same forgiving flatness. In multi-head attention, the number of heads times the head dimension almost universally equals the model dimension — a ratio of one, with T5 and LaMDA the rare exceptions. Likewise, the aspect ratio — model width divided by layer count — clusters right around one hundred across GPT-3 and LLaMA. Sweeps by Kaplan and Tay show that inside this band, total FLOPs dominate over exact shape.",
-    "emotion": "E3",
-    "kind": "number",
-    "N": 1,
-    "seed": 30420
-  },
-  {
-    "id": "aspect_systems_vocab",
-    "sub": "为什么都爱在一百左右，而不把网络拉成极深极细的高塔？还是硬件说了算。太深的模型必须按层切分做流水线并行，调度极其折磨人；稍微宽一点就能轻松切开矩阵做张量并行，干净利落。至于词表大小则划出清晰的时代线：早期纯英文模型约三万词，而 GPT-4 与 LLaMA 之后的多语言大模型，普遍跃升到了十万到二十万词。",
-    "tts": "Why aim near one hundred instead of an ultra-deep, skinny tower? Hardware again. Very deep models force pipeline parallelism across layers, which engineers hate wrangling, whereas wider layers shard cleanly via tensor parallelism. Meanwhile, vocabulary size split cleanly across eras: early English-only models sat around thirty thousand tokens, while modern multilingual giants like GPT-4, LLaMA descendants, and Google's models jumped to between one hundred thousand and two hundred thousand.",
-    "emotion": "E3",
-    "kind": "number",
-    "N": 1,
-    "seed": 30430
-  },
-  {
-    "id": "regularization_paradox_q",
-    "sub": "接下来是一道反直觉的机器学习入门课谜题。大模型预训练面对海量互联网语料，通常只做单轮遍历，模型几乎不可能见过两遍同一段文本，因此根本不存在过拟合，训练损失和验证损失紧贴着 y 等于 x 对角线。既然没过拟合，Dropout 也基本退出舞台了，为什么现代预训练依然普遍留着权重衰减？",
-    "tts": "Now for a genuine Machine Learning 101 paradox. Frontier pretraining usually makes a single pass over massive internet corpora. A model that rarely sees the same text twice practically never overfits — training and validation loss sit right on the x equals y diagonal. With zero overfitting, dropout has mostly disappeared. So why do modern pretraining runs still keep weight decay?",
-    "emotion": "E1",
-    "kind": "question",
-    "N": 4,
-    "seed": 30440
-  },
-  {
-    "id": "weight_decay_twist",
-    "sub": "反转出人意料：在单轮预训练里，权重衰减扮演的根本不是正则化防过拟合，而是藏在优化器里的提速帮手！画在训练与验证散点图上，不同权重衰减依然全在对角线上，丝毫没缩小泛化差距。可一旦配合学习率衰减看训练曲线，强权重衰减虽然前半程偏慢，等学习率开始下降，却骤然下潜，最终收在明显更低的训练损失上。",
-    "tts": "The twist is wild: in single-pass pretraining, weight decay isn't acting as a regularizer — it's an optimization trick! On a training-versus-validation plot, every weight-decay setting still sits on the diagonal, closing zero generalization gap. Yet pair weight decay with learning-rate decay and watch training loss: stronger weight-decay runs start slower, then plunge once the learning rate decays, converging to a noticeably lower final training loss.",
-    "emotion": "E4",
-    "kind": "reveal",
-    "N": 4,
-    "seed": 30450
-  },
-  {
-    "id": "hyperparam_takeaway",
-    "sub": "这就是深度学习难以单靠纸面推理的根源。前馈倍数、头维、纵横比大多稳坐在宽厚的平坦盆地里，你可以放心地优先照顾硬件利用率；但权重衰减遇上学习率调度这种意想不到的耦合效应，只有亲手训过模型、盯着曲线看过反转，才会真正装进直觉里。",
-    "tts": "That surprise shows why deep learning resists pure armchair reasoning. Structural ratios like feed-forward multipliers, head dimensions, and aspect ratios live inside generous flat basins where GPU utilization calls the shots. Yet optimizer couplings like weight decay and learning-rate schedules spring counterintuitive effects you only uncover by actually running experiments.",
-    "emotion": "E2",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30460
-  },
-  {
-    "id": "million_dollar_spike",
-    "sub": "聊完了表达力和速度，近几年整个行业把越来越重的筹码押在了第三件事上：训练稳定。小实验翻车不过重跑一晚；可当你烧掉几百万美元算力、训到半程，平滑下降的损失曲线突然炸出一连串锯齿尖峰、梯度范数直冲天际，整颗模型可能就此永久坏死、彻底无法挽回。",
-    "tts": "Beyond expressiveness and speed, the industry has shifted huge attention toward a third pillar: training stability. In a small experiment, a crash just costs an afternoon. When you've spent millions of dollars on a frontier run, watching your smooth loss curve erupt into jagged spikes and exploding gradient norms can leave the model permanently unrecoverable.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30500
-  },
-  {
-    "id": "two_softmax_zones",
-    "sub": "每当大模型半路炸毁，工程师首先排查的头号嫌疑犯就是 Softmax。Softmax 偏偏把数值计算里最危险的两件事绑在了一起：一放就上天的指数运算，和分母逼近零就原地爆表的除法。整座 Transformer 里藏着两处这样的雷区：顶端的词表输出 Softmax，以及每一层内部的注意力 Softmax。",
-    "tts": "Whenever a Transformer blows up, experienced engineers look straight at the usual suspect: softmax. Softmax packs together two numerically treacherous operations — an exponential that explodes almost instantly, and a division that blows up near zero. Every language model hides two of these danger zones: the output softmax over the vocabulary, and the attention softmax inside every layer.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30510
-  },
-  {
-    "id": "z_loss_trick",
-    "sub": "先拆输出 Softmax 这颗雷。对数概率等于原始输出 u 减去归一化项对数 log Z。因为给全部 logits 同加一个常数并不会改变最终概率，输出层天然过度参数化，log Z 很容易在训练中越漂越远直到数值溢出。2014 年 Jacob Devlin 提出 Z-Loss，直接在损失里加一小项 log Z 的平方，把 log Z 轻轻按回零、让 Z 锚定在一附近。百川、DCLM 和 OLMo 都靠它稳住了输出头。",
-    "tts": "Start with the output softmax. Log probability equals the raw logit u minus log Z, the log sum of exponentials. Because shifting every logit by a constant leaves probabilities unchanged, log Z can drift wildly until exponentials blow up. Jacob Devlin's 2014 Z-loss adds a small penalty on log Z squared, pinning log Z near zero and Z near one without hurting expressiveness — a trick widely used in Baichuan, DCLM, and OLMo.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30520
-  },
-  {
-    "id": "qk_norm_q",
-    "sub": "输出端稳住了，更难缠的是层层嵌套的注意力 Softmax。随着训练推进，查询向量 Q 和键向量 K 一旦不受控制地变长，它们的点积就会狠狠撞进指数饱和区，引发剧烈的注意力退化与梯度尖峰。怎么才能从源头锁死送进注意力 Softmax 的输入尺度，又不伤及模型表达力？",
-    "tts": "Output softmax tamed — now face the far more volatile attention softmax deep inside every layer. As training progresses, unchecked Query and Key norms slam their dot products straight into exponential saturation, triggering attention collapse and sharp gradient spikes. How do you clamp the scale of inputs entering attention softmax without hobbling what the model can express?",
-    "emotion": "E1",
-    "kind": "question",
-    "N": 4,
-    "seed": 30530
-  },
-  {
-    "id": "qk_norm_solution",
-    "sub": "还记得第一幕那条朴素又管用的法则吗？哪儿不稳定，就往哪儿撒一枚归一化！这就是 QK-Norm：在 Q 和 K 相乘之前各自过一遍 RMSNorm，让进入点积与 Softmax 的向量尺度永远稳稳锚定在一附近。它最早在 IDEFICS 和 Chameleon 等多模态模型里验证成功，如今已成大型语言模型标配——几乎不损效果，还能让你放心推高学习率。",
-    "tts": "Remember that strangely reliable rule from Act One? When something blows up, sprinkle in a norm! QK-Norm applies RMSNorm directly to Queries and Keys right before they multiply, keeping every dot product entering softmax anchored near scale one. First proven in multimodal models like IDEFICS and Chameleon, QK-Norm is now standard in large LLMs — preventing attention degeneracies at zero quality cost and even allowing higher learning rates.",
-    "emotion": "E4",
-    "kind": "reveal",
-    "N": 4,
-    "seed": 30540
-  },
-  {
-    "id": "logit_soft_capping",
-    "sub": "谷歌的 Gemma 2、3、4 采取了更刚性的 Logit 软截断，把注意力打分直接塞进带上限的双曲正切函数里硬性封顶。英伟达团队的系统对比一针见血：QK-Norm 借着更高的学习率反而略微提升了质量，而单独软截断虽然绝对安全，却因为挡死了注意力表达极端尖锐置信度的通道，实打实地付出了一点质量代价。",
-    "tts": "Google's Gemma 2, 3, and 4 add an even harder guardrail called logit soft-capping, passing attention logits through a scaled hyperbolic tangent so scores can never cross a ceiling. Systematic NVIDIA benchmarks clarify the tradeoff: QK-Norm slightly improves quality via higher learning rates, whereas soft-capping alone costs a slice of quality because attention can never express arbitrarily sharp confidence beyond that cap.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30550
-  },
-  {
-    "id": "prefill_vs_decode",
-    "sub": "熬过了训练，现在要把模型部署给真实用户，硬件的物理规则瞬间反转。在训练或刚读入整段提示词的预填充阶段，所有 N 个词元并行冲进大矩阵乘法：计算量按 B N d 平方增长，访存被整批摊薄，算术强度很高，只要批量或序列够长，整张 GPU 的计算核心都能跑得满载滚烫。",
-    "tts": "Surviving training is only half the story — now you have to serve the model to real users, and the hardware physics flips upside down. During training, or prompt prefill when reading the whole input at once, all N tokens flow through big matrix multiplies in parallel. Compute scales as B N d squared while memory traffic amortizes cleanly, keeping arithmetic intensity high and GPUs saturated.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30600
-  },
-  {
-    "id": "kv_cache_bottleneck",
-    "sub": "可一进入逐字回复用户的自回归解码，这份美梦瞬间破灭。模型必须吐完一个词才能算下一个，为了不重算历史，我们把过去所有的键和值存进 KV 缓存。计算量看似没涨，访存却酿成了灾难：每生成一个新词，都得重新读取全部权重和整份 KV 缓存，访存膨胀到 B N 平方 d 加 N d 平方，访存与计算之比飙升到 N 除以 d 加一除以 B，昂贵的算力核只能干等显存搬运。",
-    "tts": "Autoregressive decoding shatters that bliss. You generate one token at a time, caching past Keys and Values in a KV cache to avoid recomputing history. Total FLOPs stay roughly the same, yet memory traffic explodes: every single step reloads weights and streams the entire KV cache, pushing accesses to B N squared d plus N d squared. Your memory-to-compute ratio climbs to N over d plus one over B, leaving GPU cores idling on memory bandwidth.",
-    "emotion": "E3",
-    "kind": "number",
-    "N": 1,
-    "seed": 30610
-  },
-  {
-    "id": "mqa_q",
-    "sub": "盯紧这个顽固的 N 除以 d 项：批量小还能靠攒请求改善，可一旦对话拉长、序列长度 N 远超模型宽度 d，KV 缓存的显存搬运就会把推理彻底堵死。怎么才能在解码时把 KV 缓存的访存流量砍掉一个数量级，同时又不把多头注意力的聪明脑子一起砍傻？",
-    "tts": "Stare at that stubborn N over d term. Batching more users can shrink one over B, yet as conversations stretch longer and N dwarfs d, hauling the KV cache from memory every token turns into a brick wall. How do you slash KV cache memory traffic by an order of magnitude during decoding without crippling multi-head attention's brain?",
-    "emotion": "E1",
-    "kind": "question",
-    "N": 4,
-    "seed": 30620
-  },
-  {
-    "id": "mqa_to_gqa",
-    "sub": "多查询注意力 MQA 走了极端：保留全部 H 个查询头，却只共享唯一一组键头和值头，在 N 除以 d 的分母上乘进因子 H，大幅拉高算术强度，代价是质量明显滑坡。分组查询注意力 GQA 精准踩中甜蜜点：保留全部查询头，分组共享几套键和值，用接近 MQA 的低廉开销保住了几乎等同全多头的质量，成了现代标配——当然，DeepSeek-V2 的多头潜在注意力也开辟了另一条压缩路径。",
-    "tts": "Multi-Query Attention — MQA — went to the extreme: keep all H query heads, yet share one single Key head and one Value head. That puts H into the denominator of N over d, boosting arithmetic intensity at a clear quality cost. Grouped-Query Attention, or GQA, nails the sweet spot: group query heads to share a handful of Key-Value heads, achieving nearly MQA's speed at nearly full Multi-Head quality — alongside newer tricks like DeepSeek-V2's MLA.",
-    "emotion": "E4",
-    "kind": "reveal",
-    "N": 4,
-    "seed": 30630
-  },
-  {
-    "id": "sliding_window_revival",
-    "sub": "即便有了 GQA，面对超长上下文，每层都跑全序列二次注意力依然昂贵。于是近一年，一个早在 GPT-3 就试过的老办法强势翻红：把只看局部近邻的窄带滑动窗口注意力，和纵览全文的全局注意力交替叠放。Cohere Command A 每四层排三层轻快的滑动窗口、配一层全局注意力，让局部层保持轻盈、全局层定期串联全篇。",
-    "tts": "Even with GQA, full quadratic attention in every layer gets brutally expensive over long contexts. So over the past year, an old GPT-3 idea roared back: alternating cheap local sliding-window attention — a narrow banded matrix — with periodic global full attention. Cohere's Command A popularized a three-to-one rhythm: three local sliding-window layers for every one global layer, keeping compute lean while stitching long documents together.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30640
-  },
-  {
-    "id": "nope_and_2026_hybrids",
-    "sub": "围绕这套交替骨架，各家甚至开始混搭位置编码与新模块：有的模型在局部层保留 RoPE，到全局层干脆去掉位置编码做成 NoPE；最新一代的 Llama 4、Gemma 4 和 OLMo 3 全部采用滑动窗口与全局混合，而 Qwen 3.5 保持同样三比一的交替节奏，把便宜局部层换成了名为 Gated DeltaNet 的状态空间层。长上下文混合架构，正是当下演进最快的战场。",
-    "tts": "Around that alternating blueprint, teams are even mixing position schemes and new layer types. Some keep RoPE on local windows while dropping position embeddings into NoPE on global layers. Across 2026 releases, Llama 4, Gemma 4, and OLMo 3 all pair sliding windows with full attention, while Qwen 3.5 keeps that same three-to-one cadence but swaps the cheap local layers for a state-space block called Gated DeltaNet.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 30650
-  },
-  {
-    "id": "architecture_trilemma",
-    "sub": "退后一步，把跨越近十年的现代大模型全景图收进眼底。2017 年的 Transformer 骨架竟然几乎完好无损，而每一项成为共识的精修——残差外置的 RMSNorm、清零的偏置、三分之二对齐的 SwiGLU、成对旋转的 RoPE、协同学习率的权重衰减、守住两处 Softmax 的 Z-Loss 与 QK-Norm，加上 GQA 与三比一混合长上下文——全部严丝合缝地落在表达力、GPU 算术强度和训练稳定这三根支柱上。",
-    "tts": "Step back and look across nearly a decade of models. The 2017 Transformer skeleton barely cracked, yet every single consensus tweak — pre-norm RMSNorm, dropped biases, two-thirds-matched SwiGLU, pairwise RoPE, weight decay paired with learning-rate schedules, Z-loss and QK-Norm guarding both softmaxes, plus GQA and three-to-one hybrid attention — locks squarely onto those same three pillars: expressiveness, GPU arithmetic intensity, and training stability.",
+    "id": "dense_backbone_resilience",
+    "sub": "再次对照明晰的现代模型全景演化表：满屏清一色的蓝色 RMSNorm 标记、压倒性回归的串行层排布、外置的归一化与归零的偏置。你会由衷惊叹二零一七年初代 Transformer 骨架跨越时间的韧性——只要还留在稠密注意力的范畴里，宏观拓扑几乎稳如磐石；唯独块内前馈网络的非线性激活被彻底重塑。第三幕，就让我们走进前馈层内部，拆解门控 SwiGLU 与精巧的三分之二参数守恒算术。",
+    "tts": "Look across Hashimoto's color-coded architecture matrix spanning 2017 to 2026: solid blue rows of RMSNorm, overwhelmingly serial block layouts, outer normalizations, and zeroed linear biases everywhere. As long as we stay inside dense attention architectures, it is remarkable how resilient Vaswani's original serial residual backbone proved to be across a decade of scaling. Only one interior component inside the feed-forward block underwent a universal structural overhaul across nearly all credible modern models, bringing us straight into Act Three and gated linear units.",
     "emotion": "E5",
     "kind": "prose",
     "N": 1,
-    "seed": 30660
+    "seed": 32120
   },
   {
-    "id": "closing_end",
-    "sub": "大模型架构从来不是黑板上凭空写就的优雅定理，而是被显存带宽墙和百万美元级损失尖峰一锤锤锻打出来的工程手艺。一切始于把归一化挪出残差主干的那一步；当你看懂每一块积木为什么摆在那里，满屏令人生畏的缩写就会褪去神秘，化作一张清晰、扎实、随时能亲手搭建的蓝图。",
-    "tts": "Language model architecture was never a pristine theorem handed down from a whiteboard — it is battle-tested craft forged against memory-bandwidth walls and million-dollar loss spikes. Everything began by moving normalization just one step off the residual highway. Once you understand why each piece sits where it does, a mysterious zoo of acronyms turns into a clear blueprint you can build from scratch.",
+    "id": "ffn_activation_zoo_intro",
+    "sub": "欢迎来到第三幕，我们把聚光灯推入占据稠密大模型近三分之二乃至八成参数量的算力核心区：前馈网络 FFN。翻开近十年的深度学习论文，激活函数的命名简直像一座让人眼花缭乱的字母动物园——从早年的 ReLU、GELU、Swish、ELU、SELU，一路衍生出 ReGLU、GeGLU、SwiGLU 与 LiGLU。Hashimoto 教授笑着打趣说，早年受正统统计机器学习训练时，他甚至发誓绝不去搞懂什么叫 SwiGLU；可如今它已成了全行业公认的现代标配。",
+    "tts": "Welcome to Act Three, where we zoom inside the feed-forward network, home to roughly two-thirds to eighty percent of all parameters in a dense Transformer. Open up the literature and you confront an intimidating zoo of activation names: ReLU, GELU, Swish, ELU, SELU, ReGLU, GeGLU, SwiGLU, and LiGLU. Hashimoto jokes that back in his classical statistical machine learning days, he made it a point of pride never to learn what a SwiGLU was, until universal adoption forced everyone to care.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 33010
+  },
+  {
+    "id": "relu_to_gelu_and_swish",
+    "sub": "先顺着历史台阶看清传统双矩阵前馈层的演进脉络。二零一七年初代模型极其简明：输入向量 x 先乘第一块升维矩阵 W1，在零点做逐元素硬截断 ReLU，再乘第二块降维矩阵 W2 投回残差主干。其实单靠朴素 ReLU 也能训出像模像样的语言模型；随后的 GPT-3 与 Chinchilla 换成了高斯误差线性单元 GELU，它只在零点左侧修出一道平滑的微小负凹坑来改善零点附近的梯度流；若改用 x 乘 Sigmoid 自门控，便得到同样光滑连续的 Swish 激活。",
+    "tts": "Trace the classical two-matrix feed-forward layer first: multiply input x by up-projection W 1, apply an elementwise nonlinearity, and project back down with W 2. Vaswani used plain ReLU, thresholding negatives hard at zero, which honestly still trains decent models. GPT-3 and Chinchilla moved to GELU, a Gaussian error unit whose only visual change is a tiny smooth divot just below zero that improves gradients near the origin. Swap the Gaussian curve for x times sigmoid of x, and you get Swish, or SiLU.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 33020
+  },
+  {
+    "id": "dauphin_shazeer_glu_architecture",
+    "sub": "真正拉开代际差距的飞跃，跳出了在单根激活曲线弧度上反复雕花的旧思路，直接为前馈层引入了双分支乘法门控！从 Dauphin 等人率先提出门控线性单元 GLU，到二零二零年 Noam Shazeer 将其成功移植进 Transformer 前馈网络，核心改造干净而深刻：保留原本走非线性激活的第一支路，同时从输入 x 平行引出第二块同维权重矩阵 V 算出线性投影，将两条支路逐元素相乘动态调制后，再经 W2 降维送回主干。",
+    "tts": "The real breakthrough came not from tweaking the bend of a single activation curve, however, but from introducing multiplicative gating! Building on Dauphin's Gated Linear Units, Noam Shazeer brought gated feed-forward networks into Transformers in 2020. Instead of passing x times W 1 through an elementwise nonlinearity alone, you introduce a parallel linear projection x times V of the exact same hidden width, multiply the activated branch and linear branch entrywise, and project the modulated product back down with W 2.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 33030
+  },
+  {
+    "id": "why_multiplicative_gating_works",
+    "sub": "为什么多加一条平行乘法支路就能显著提升语言建模表现？在传统非门控前馈层里，每个隐藏通道只能做刻板的固定阈值过滤；而在门控线性单元中，经过非线性激活的第一支路化身成随当前词元语义实时开合的连续阀门，精细调控平行线性支路 x V 中每一维特征的放行比例。这种双线性般的乘法交互不仅极大丰富了特征路由能力，还为反向传播留出了一条不受激活饱和阻挡的直通线性梯度通道。",
+    "tts": "Why does entrywise multiplicative gating consistently sharpen language modeling? In an ungated MLP, each hidden neuron acts as a single static hyperplane detector. In a gated unit, the nonlinear branch x times W 1 acts like a dynamic, token-dependent valve controlling precisely how much information flows through each coordinate of the parallel linear branch x times V. That multiplicative coupling unlocks richer second-order feature interactions while providing a clean linear pathway through V so backward gradients never stall on flat activations.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 33040
+  },
+  {
+    "id": "reglu_geglu_swiglu_families",
+    "sub": "一旦摸透了这套双路门控的拼装语法，文献里那串拗口的缩写立刻迎刃而解：名字前半截代表门控阀门所选用的非线性激活函数，后半截统一缀上门控线性单元 GLU！门控支路配朴素 ReLU 就叫 ReGLU；配带微凹坑的 GELU 就叫 GeGLU，谷歌的 T5 改良版与整套 Gemma 家族全都钟情于这一配方；若是配上 x 乘 Sigmoid 的 Swish，便诞生了统治 PaLM、全代系 LLaMA、Qwen、OLMo 以及 CS336 作业一的当家标配 SwiGLU，门控家族整体稳压传统前馈网络！",
+    "tts": "Once that wiring template clicks, every intimidating acronym in the zoo decodes effortlessly by combining the gate's activation function with GLU: ReLU gives ReGLU, GELU gives GeGLU, the longtime favorite across Google's T5 v1.1 and Gemma model families, and Swish gives SwiGLU, the dominant industry workhorse inside PaLM, every LLaMA generation, Qwen, OLMo, and CS336 Assignment One. Honestly, picking SwiGLU versus GeGLU barely moves accuracy, whereas upgrading from any plain MLP to a gated unit delivers a consistent win.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 33050
+  },
+  {
+    "id": "swiglu_parameter_trap_q",
+    "sub": "但在为 SwiGLU 欢呼之前，请务必停下来核对一道极其关键的参数守恒算式！传统无偏置前馈层只有升维 W1 和降维 W2 两块矩阵；而门控线性单元额外引入了同尺寸的第三块门控矩阵 V，矩阵数量直接从两块变成了三块！假如隐藏层中间维度 d FF 依然照搬传统的四倍模型宽度 d model，每层前馈网络的参数量与矩阵乘计算量就会凭空暴涨百分之五十！我们该把中间宽度缩放多少倍，才能在绝对相等的参数与算力预算下公平对决呢？",
+    "tts": "Hold on before declaring victory, because we have to check the parameter arithmetic! A classic bias-free feed-forward block contains two matrices, W 1 and W 2, whereas a gated unit adds a third matrix V of identical dimensions, turning two matrices into three! If you keep the intermediate width d F F fixed at four times d model, you inflate feed-forward parameters and matrix-multiply FLOPs by fifty percent! By what exact factor must we rescale d F F to hold total parameters and compute strictly constant?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 33060
+  },
+  {
+    "id": "two_thirds_parameter_conservation",
+    "sub": "推导只需一行清爽的初等代数：传统无偏置双矩阵前馈层每层包含两块形状为模型宽度乘隐藏宽度的矩阵，当隐藏宽度取四倍模型宽度时，每层总计八倍模型宽度平方个参数。换成拥有 W1、V、W2 三块同尺寸矩阵的 SwiGLU 后，每层参数量变为三倍模型宽度乘新隐藏宽度。令两者严格相等以守住预算，新隐藏宽度就必须精准乘上三分之二！四乘三分之二等于三分之八，即约二点六七倍模型宽度，工程落地时再微调对齐张量核心整数倍即可。",
+    "tts": "One line of algebra settles it cleanly. A standard two-matrix MLP holds two times d model times d F F parameters, which equals eight d model squared under the classic four-times rule. A three-matrix SwiGLU layer holds three times d model times its new inner width. Equating the two requires shrinking the inner feed-forward dimension by a factor of two-thirds! Multiplying four by two-thirds yields eight-thirds, or roughly two point six seven times d model, keeping parameter count and FLOPs matched.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 33070
+  },
+  {
+    "id": "shazeer_2020_replicated_error_bars",
+    "sub": "Noam Shazeer 在二零二零年原论文里最令人肃然起敬的科学严谨性，恰恰体现在死守这条三分之二等参数准则：他把隐藏维从三千零七十二精准下调到两千零四十八，保证所有参评变体的总参数量与浮点运算量分毫不差，甚至专门训了多组不同随机种子的重复实验来测算误差棒！图表清晰显示，在完全零新增算力的公平条件下，SwiGLU 与 GeGLU 的对数困惑度稳稳落在非门控基线的误差棒下方。",
+    "tts": "What makes Noam Shazeer's 2020 paper a gold standard of empirical rigor is that he enforced this two-thirds parameter-matching rule across every single comparison, shrinking inner width from 3,072 down to 2,048 so total parameters and FLOPs stayed strictly identical. Better yet, he trained multiple random-seed replicates for every variant to plot honest error bars. Even though raw perplexity deltas look modest numerically, SwiGLU and GeGLU beat ungated ReLU, GELU, and Swish cleanly outside the error bars on every replicated run.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 33080
+  },
+  {
+    "id": "narang_cross_task_transfer",
+    "sub": "如果说单篇论文还可能沾了超参调优的光，那么随后谷歌 Narang 等人发表的大规模跨实现、跨任务复现报告彻底一锤定音。他们把过去数年间几十种声称超越原版 Transformer 的热门改良逐一拉上标准 T5 实验台严苛复核，结果绝大多数花哨改动一旦换了代码库或下游任务便原形毕露，唯独 RMSNorm 与 SwiGLU、GeGLU 这批门控单元展现出极强的普适性，在预训练损失与各类下游任务上全线胜出。",
+    "tts": "Independent large-scale replications quickly confirmed that gating was no fluke. In Google's sweeping benchmark by Narang and colleagues testing dozens of published Transformer variants across diverse codebases and tasks, the vast majority of celebrated architectural novelties failed to transfer reliably outside their original papers. Only a tiny handful of modifications survived strict cross-task scrutiny, led by RMSNorm and gated linear units like SwiGLU and GeGLU, which delivered significant gains across pretraining perplexity, translation, summarization, and question answering. That rare universality is why gated feed-forward layers sit inside nearly every frontier checkpoint today.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 33090
+  },
+  {
+    "id": "nemotron_340b_squared_relu",
+    "sub": "当然，大模型世界从不缺少特立独行的实力派反例！Hashimoto 饶有兴致地点名了英伟达发布的三千四百亿参数巨型稠密模型 Nemotron-4 340B：它没有随大流采用三矩阵门控，反而选用了看似疯狂的平方 ReLU——先把负数截断为零，再直接对正激活值取平方！只保留两块矩阵不仅让跨卡张量并行切分更简洁，平方操作还放大了激活稀疏度，证明非门控方案在超大规模下依然能打出顶级水准。",
+    "tts": "Even so, gated linear units are not an unbreakable law of physics! Hashimoto highlights a fascinating modern frontier exception: NVIDIA's massive three-hundred-forty-billion-parameter Nemotron 4 340B skipped three-matrix GLUs altogether and trained cleanly with Squared ReLU, clamping negatives at zero and squaring positive activations! Sticking to a classic two-matrix MLP simplifies distributed tensor-parallel weight sharding while inducing strong activation sparsity, proving bold non-GLU designs can still thrive at frontier scale even while GLUs dominate ninety-five percent of modern models.",
+    "emotion": "E2",
+    "kind": "number",
+    "N": 1,
+    "seed": 33100
+  },
+  {
+    "id": "assignment_one_swiglu_wiring",
+    "sub": "落回到大家马上要在 CS336 第一次作业中从零手写的现代前馈层代码，每一处张量维度与算子衔接都变得透明笃定：初始化 W1、W2、W3 三块完全不带偏置的线性权重矩阵，将中间隐藏维度设为三分之八倍模型宽度并向上取整到六十四的整数倍，严丝合缝贴合现代 GPU 张量核心；前向传播时先对 x 乘 W1 施加自门控 SiLU 激活，与平行算出的线性支路 x 乘 W3 逐元素相乘，最后右乘 W2 还原回主干维度。",
+    "tts": "When you sit down to code SwiGLU from scratch in CS336 Assignment One, every tensor dimension now has a transparent purpose: allocate three bias-free linear matrices W 1, W 2, and W 3 with inner width set near eight-thirds of d model rounded to a clean multiple of sixty-four for Tensor Core alignment. Your forward pass applies SiLU, meaning z times sigmoid of z, to x times W 1, multiplies entrywise against x times W 3, and projects back through W 2 onto the clean residual stream.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 33110
+  },
+  {
+    "id": "act3_synthesis_to_positions",
+    "sub": "到这里，现代 Transformer 块在单个词元特征维度上的四大核心共识——残差外置归一化、RMSNorm、全网零偏置以及三分之二参数守恒的 SwiGLU——已经严丝合缝地拼装完毕。但请留意一个根本缺陷：到目前为止我们讲过的所有组件，对一句话里词与词的先后顺序完全一无所知！第四幕，我们将迈入仍在高速演变的注意力核心区，看旋转位置编码 RoPE 如何用二维旋转矩阵优雅破解相对距离难题。",
+    "tts": "With outer normalizations, lean RMSNorm kernels, zeroed linear biases, serial composition depth, and two-thirds parameter-matched SwiGLU locked in, every channel-wise component of our modern Transformer block is complete. Notice one glaring blind spot, however: every single operation we have built so far processes token vectors identically regardless of sequence order, completely blind to where words sit! In Act Four, we step into the fiercest evolving arena of Transformer design to see how Rotary Position Embeddings encode pure relative distance through clean two-dimensional rotations.",
     "emotion": "E5",
     "kind": "prose",
     "N": 1,
-    "seed": 30670
+    "seed": 33120
+  },
+  {
+    "id": "attention_permutation_blindness",
+    "sub": "欢迎来到第四幕。为什么位置编码对 Transformer 而言是生死攸关的必选项？不妨把多头自注意力剥离到最底层的线性代数本质：它所做的全部运算，不过是拿每个词的查询向量 Q 去和所有词的键向量 K 求向量内积，经归一化后对值向量 V 做加权平均。集合上的内积与求和天然满足置换等变性——如果不额外注入位置坐标，你把“狗咬人”彻底打乱成“人咬狗”，注意力算出的相关性矩阵竟然分毫不差！",
+    "tts": "Welcome to Act Four. Why is position encoding mandatory inside every Transformer? Strip self-attention down to its bare linear algebra, and all it computes are pairwise inner products between query vectors and key vectors followed by weighted sums over values. Inner products and sums are completely permutation equivariant: if you omit positional information and shuffle dog bites man into man bites dog, every attention score stays numerically identical, reducing your sequence model to an order-blind bag of words.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 34010
+  },
+  {
+    "id": "sinusoidal_and_learned_absolute_flaws",
+    "sub": "为了给词袋装上刻度尺，前两代大模型尝试过两条直观的加法路线。二零一七年初代论文借用傅里叶级数直觉，在最底层的词嵌入上直接相加一簇固定频率的正余弦波；随后的 GPT-2 与 GPT-3 则干脆为第零位、第一位直到最大上下文窗口的每个绝对位置各自训练一根专属嵌入向量。然而绝对位置方案天生水土不服：同一句短语放在开头和放在段尾会拿到迥异的向量，且一旦推理长度超出训练上限便立刻撞墙失效。",
+    "tts": "To break that symmetry, early language models tried two additive strategies at the bottom input layer. Vaswani added deterministic Fourier-style sine and cosine waves onto word embeddings, while GPT-2 and GPT-3 learned a separate lookup vector for each absolute index zero, one, two, up to a fixed context cap. Absolute embeddings carry an obvious flaw: identical phrases appearing at the start versus the end of a document receive unrelated position vectors, and sequences longer than the training window hit a brick wall.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 34020
+  },
+  {
+    "id": "t5_relative_biases_and_alibi",
+    "sub": "既然绝对下标笨重死板，谷歌的 T5、DeepMind 的 Chinchilla 以及后来的 ALiBi 纷纷改走第三条相对偏置路线：干脆不在底层词向量里加任何位置编码，而是算完查询与键的点积后，根据两个词相隔几个身位，直接往 N 乘 N 的注意力打分矩阵里加上一项相对偏移量！这虽然保住了平移不变性，却破坏了优美的向量内积分解结构，位置信息再也不是蕴含在单个词元表征自身里的内生几何属性了。",
+    "tts": "Chasing clean translation invariance, architectures like Google's T5, DeepMind's Chinchilla, and ALiBi took a third route: leave bottom token embeddings completely position-free, and inject a learned lookup offset or linear distance penalty directly into the N by N attention logit matrix based on relative offset i minus j. While relative attention biases work reasonably well empirically, adding scalars straight onto the attention matrix sacrifices pure inner-product factorization, meaning positional geometry no longer lives cleanly inside individual query and key vectors.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 34030
+  },
+  {
+    "id": "rope_inner_product_desideratum_q",
+    "sub": "现在，让我们像苏剑林推演旋转位置编码那样，写下一道把鱼与熊掌同时锁定的黄金方程：给定出现在绝对位置 i 的词向量 x，与出现在绝对位置 j 的词向量 y，我们渴望找到一种单点编码变换 f，使得两根变换后向量的纯内积，严格只取决于词义 x、y 以及它们的相对距离 i 减 j！底层加正余弦会漏出讨厌的绝对交叉项，打分矩阵加偏置又拆不成纯内积——究竟什么几何操作能让两根向量同步平移位置时，内积恒定不变呢？",
+    "tts": "Now state the clean mathematical challenge that birthed modern position encoding: given semantic vector x at absolute index i and vector y at index j, can we design a per-token embedding function f such that the pure inner product of f of x comma i and f of y comma j depends strictly on x, y, and relative distance i minus j? Additive sines leak absolute cross-terms, while matrix biases cannot factorize as a dot product. What geometric operation preserves inner products under shared shifts?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 34040
+  },
+  {
+    "id": "additive_cross_terms_vs_orthogonal_rotation",
+    "sub": "答案美得让人拍案叫绝：二维欧氏平面上的刚体旋转！回想大一线性代数，两根向量的内积只取决于各自长度与它们之间的夹角。加法编码把词向量加位置向量两两求内积时，展开必定冒出四项，交叉项会把绝对位置暴露无遗；一旦改成正交旋转矩阵乘法，把位置 i 的二维词向量逆时针转过 i 倍基准角 theta，求内积时左旋转矩阵转置乘右旋转矩阵，恰好合并成只转 j 减 i 倍 theta 的单一旋转，绝对下标抵消得无影无踪！",
+    "tts": "Two-dimensional orthogonal rotation! Recall from introductory linear algebra that inner products depend solely on vector lengths and the angle between them. Expanding an additive dot product produces four terms whose cross-terms expose absolute indices i and j. Replace addition with rotation in 2D, defining f of x comma i as orthogonal rotation matrix R of i theta multiplying x! When you take the inner product, R of i theta transpose times R of j theta collapses into R of j minus i theta, canceling absolute positions completely!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 34050
+  },
+  {
+    "id": "we_know_classroom_hand_trace",
+    "sub": "跟着 Hashimoto 在课堂黑板上亲手演算两个真实英文短语，这套二维旋转的几何魔力瞬间一目了然！先看三词短语 we know that：单词 we 排在第零号位，旋转零度保持原位不动；紧挨着的 know 排在第一号位，逆时针旋转一倍基准角 theta，两根词向量的相对夹角恰好是一倍 theta。接着在句首添上两个词变成 of course we know：此时 we 平移到了二号位转两倍 theta，know 平移到了三号位转三倍 theta——两根指针同步前转两格，相对夹角依然精确等于三减二即一倍 theta，内积丝毫不差！",
+    "tts": "Walk through Hashimoto's classroom hand-trace on two short phrases and watch the geometry come alive. First take we know that: we sits at position zero, untouched at zero degrees, while know sits at position one and rotates by one step theta, creating an angle of one theta. Now prepend two words to get of course we know: we moves to index two, rotating by two theta, and know moves to index three, rotating by three theta. Both spun forward together, keeping their relative angle at one theta!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 34060
+  },
+  {
+    "id": "block_diagonal_2d_slices_in_d_dim",
+    "sub": "你可能会问：二维平面上旋转只有顺时针和逆时针，可真实注意力头动辄六十四维或一百二十八维，高维空间里的旋转流形无穷无尽且矩阵乘法不可交换，该怎么推广上去？RoPE 给出了极简却无比奏效的工程解法：压根不去碰复杂的高维耦合旋转，直接把一根 d 维向量两两相邻配对，切成 d 除以二组完全独立的二维坐标对！每一对都在各自私有的二维圆盘上旋转，拼成清爽的分块对角矩阵。",
+    "tts": "In two dimensions rotation only has clockwise and counterclockwise, whereas a sixty-four or one-hundred-twenty-eight-dimensional head space admits infinitely many non-commuting rotation matrices. How do you lift RoPE cleanly into d dimensions? You do the simplest possible thing that works and reduce high dimensions straight back to repeated two-dimensional planes! Slice any d-dimensional query or key vector into d over two disjoint adjacent coordinate pairs, and rotate each two-element slice independently inside its own private 2D plane via a block-diagonal rotation matrix.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 34070
+  },
+  {
+    "id": "multi_scale_frequency_spectrum",
+    "sub": "当然，如果这 d 除以二个小圆盘全都按同一个角速度旋转，相隔很远的词一旦刚好转满整圈就会跟近邻混淆。于是 RoPE 像一块精密的多表盘天文钟，给不同坐标对分配了从快到慢按几何级数递减的旋转角频率 theta k：排在最前头的高频坐标对每走一个词就大幅转动，专门分辨紧挨着的词序与局部语法；排在末尾的低频坐标对转得极慢，负责跨越几千上万个词元稳稳锚定长程语义。",
+    "tts": "If all d over two coordinate pairs rotated at the exact same speed, distant tokens would wrap around two pi radians and alias onto nearby positions. Instead, like fast second hands and slow hour hands on a multi-dial clock, RoPE assigns a geometric spectrum of base frequencies across pairs. High-frequency pairs spin briskly on every token step to capture sharp local word order and immediate neighbors, while low-frequency pairs rotate glacially to preserve smooth long-range dependencies across thousands of tokens.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 34080
+  },
+  {
+    "id": "sparse_sin_cos_implementation_qk_only",
+    "sub": "落到代码实现层面，虽然 RoPE 同样要预先生成正弦和余弦表，但它的作用位置与计算方式跟二零一七年初代编码截然不同！我们既不构造稠密大矩阵，也不在最底层修改词嵌入，而是在每一层多头自注意力内部，根据词元位置下标直接对查询 Q 与键 K 执行线性复杂度的逐对正余弦乘法旋转，值向量 V 则保持原样。纯乘法彻底消灭了交叉项，并在网络的每一层都重新刻入精准的相对位置。",
+    "tts": "In actual PyTorch code, RoPE still precomputes sine and cosine lookup tables from integer position IDs, yet two crucial details distinguish it sharply from 2017 sinusoidal embeddings. First, you never materialize a dense rotation matrix, applying rotations in fast linear time through elementwise pairwise cosine and sine multiplies. Second, you apply RoPE multiplicatively onto Queries and Keys right inside every single attention layer while leaving Values and bottom token embeddings unrotated, guaranteeing zero additive cross-terms and fresh relative invariance at every depth.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 34090
+  },
+  {
+    "id": "su_blog_to_gptj_to_universal_standard",
+    "sub": "旋转位置编码 RoPE 席卷全球大模型界的历史本身就像一部草根逆袭传奇。Hashimoto 由衷感叹，这项在二零二四年之后几乎一统所有主流开源与前沿模型的基石发明，最初诞生于中国研究者苏剑林在科学空间个人技术博客与 RoFormer 论文中基于复数几何乘法的独立推演；随后被嗅觉敏锐的开源社区 EleutherAI 发掘并率先装进 GPT-J 跑通实证，紧接着被谷歌 PaLM 与 Meta 的 LLaMA 全盘采纳，最终化作现代大模型通用的几何语言。",
+    "tts": "Hashimoto pauses in lecture to appreciate how improbable RoPE's rise to dominance actually was. Unlike corporate flagship breakthroughs backed by giant compute clusters, Rotary Position Embeddings emerged seemingly out of nowhere in 2021 from Chinese researcher Jianlin Su's research blog post and RoFormer paper, originally derived through complex number algebra. Open-source builders at EleutherAI spotted that blog post and battle-tested RoPE inside GPT-J, Google's PaLM and Meta's LLaMA adopted it next, and past 2024 RoPE became the near-universal standard.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 34100
+  },
+  {
+    "id": "gemma4_proportional_rope_prope",
+    "sub": "即便在 RoPE 一统江湖的今天，前沿团队依然在围绕旋转维度做精巧改良。就在这节斯坦福课堂开讲前一个周四刚刚发布的谷歌 Gemma 4，便端出了比例旋转位置编码 p-RoPE：设计者注意到，那些频率极低的尾部坐标对在常规上下文跨度内几乎纹丝不动，与其白白占着旋转通道，不如只对头向量前一部分坐标对做旋转，把剩余维度原封不动留作纯语义通道，在头维紧凑的小模型上尤为划算。",
+    "tts": "Even inside the dominant RoPE paradigm, frontier teams keep refining which coordinates actually need to spin. Google's Gemma 4, released on the Thursday right before Hashimoto's Spring 2026 lecture, introduced proportional RoPE, or p-RoPE. Observing that ultra-low-frequency coordinate pairs barely rotate across standard context spans anyway, partial rotary schemes spin only a designated subset of coordinate pairs and leave the remaining head dimensions completely unrotated to carry pure semantic features, a particularly handy capacity saver in compact models with tight head dimensions.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 34110
+  },
+  {
+    "id": "preview_nope_and_context_flux",
+    "sub": "更有甚者，在第七幕即将拆解的超长上下文混合架构里，有的前沿模型在局部滑动窗口层保留 RoPE，到了鸟瞰全文的全局注意力层甚至干脆摘掉所有位置编码，走上了无位置编码 NoPE 的大胆路线！至此，现代 Transformer 的全套核心模块已悉数集结完毕。第五幕，让我们打开真实的模型配置文件，探秘超参数平坦盆地、谷歌 T5 六十四倍的滑稽折返，以及单轮预训练里权重衰减的惊人真相！",
+    "tts": "Pushing even further, as we will see in Act Seven, several long-context hybrid models keep RoPE on local sliding-window layers while dropping position embeddings completely on global layers in a scheme called NoPE! With Pre-Norm RMSNorm, zero biases, SwiGLU, and RoPE all in hand, our core Transformer block is complete. Act Five opens up the numerical config file to explore forgiving hyperparameter basins, Google T5's wild sixty-four-times detour, and the surprising optimization secret behind weight decay. Understanding those building blocks sets you up to read any modern model report with confidence.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 34120
+  },
+  {
+    "id": "instantiating_hyperparameter_wall",
+    "sub": "欢迎来到第五幕。只要模型还停留在论文示意图或黑板公式上，你根本不必为具体数字发愁；可一旦新建配置文件准备真正启动一次预训练，一整面令人生畏的超参数高墙立刻横在眼前：前馈隐藏维究竟开多宽？多头注意力拆成几个头？整座网络应该修成深而窄的摩天楼，还是浅而宽的大平层？词表定几万还是几十万？在数万亿词元面前还要不要正则化？好在横看全行业，答案意外地集中。",
+    "tts": "Welcome to Act Five. As long as your understanding of Transformers stays abstract on a whiteboard, you never have to commit to concrete numbers. The instant you instantiate a real model config to launch training, however, a daunting high-dimensional wall of hyperparameters confronts you: how wide should the feed-forward layer be, how many attention heads do you use, should you scale deep or wide, what vocabulary size fits best, and do you need regularization? Fortunately, empirical industry choices cluster tightly.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 35010
+  },
+  {
+    "id": "ffn_multiplier_4x_267x_35x",
+    "sub": "第一项高度统一的共识超参数，是前馈网络中间维度 d FF 与模型主干隐藏宽度 d model 的比值，它直接决定了 MLP 特征变换的丰满程度。传统非门控模型普遍遵循经典的四倍经验法则；换用三矩阵门控线性单元后，乘上第三幕推导的三分之二等参数折算系数，绝大多数模型便落在二点五倍至二点六七倍区间；而 LLaMA 2 因为靠分组查询省出了注意力预算，又乘上一点三三推高到约三点五倍，把更多容量倾斜给 MLP。",
+    "tts": "Our first consensus hyperparameter is the ratio between feed-forward intermediate dimension d F F and hidden model width d model, controlling the capacity of every MLP block. Classic ungated Transformers follow a reliable four-times rule of thumb. Switch to a three-matrix gated linear unit, apply Act Three's two-thirds parameter-conservation factor, and most modern models land right between two point five and two point six seven. LLaMA 2 then multiplied that ratio by roughly one point three three, reaching three point five to invest saved attention budget into richer MLPs.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 35020
+  },
+  {
+    "id": "t5_64x_hubris_and_v11_retreat",
+    "sub": "当绝大多数技术报告都老老实实守着 LLaMA 配方只敢改一两个小地方时，向来敢想敢干的谷歌奉献了架构史上最令人忍俊不禁的一段轶事。初代 T5 彻底抛开四倍惯例，一口气把前馈宽度倍数拉到了惊世骇俗的六十四倍！他们的系统逻辑听着颇有道理：矩阵越庞大，硬件乘法单元利用率就越高。可全剧最幽默的包袱抖在改良版 T5 1.1 里——谷歌团队一声不吭，悄悄又把六十四倍调回了标准乖巧的二点五倍！",
+    "tts": "While most technical reports play it safe and tweak one tiny knob around LLaMA, Google researchers love bold architectural swings, giving us one of Hashimoto's favorite anecdotes. Original T5 tossed out the four-times rule and cranked its feed-forward multiplier all the way to an astonishing sixty-four times, reasoning that giant matrices keep hardware units maximally utilized! Yet the funniest punchline arrived in the improved follow-up release T5 version one point one, where without any fanfare, Google quietly dialed that multiplier straight back down to a standard two point five!",
+    "emotion": "E2",
+    "kind": "number",
+    "N": 1,
+    "seed": 35030
+  },
+  {
+    "id": "kaplan_flat_basin_1_to_10",
+    "sub": "为什么二点五倍、二点六七倍、三点五倍与四倍全都能训出好模型，六十四倍却成了算力弯路？翻开二零二零年 Kaplan 等人经典的神经缩放定律论文，里面藏着一幅控制总参数量不变的前馈比例扫描图：从一倍一直延伸到十倍左右，验证损失躺在一片极其宽阔平坦的盆地底部，落在盆地内任何一点几乎都毫无损失；可一旦越过十倍冲向几十甚至一百倍，损失曲线便呈二次方急剧上扬！",
+    "tts": "Why do multipliers of two point five, two point six seven, three point five, and four all perform almost identically while sixty-four wastes compute? A controlled ablation tucked inside Kaplan and colleagues' classic 2020 neural scaling laws paper reveals the geometry. Sweeping the feed-forward ratio from one up to roughly ten uncovers a remarkably wide, flat loss basin where accuracy barely budges from the exact minimum. Push past ten toward one hundred, however, and validation loss climbs quadratically, making extreme multipliers compute-inefficient even when they technically train.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 35040
+  },
+  {
+    "id": "multi_head_conservation_rule",
+    "sub": "第二条超参数惯例在初学自然语言处理时往往让人觉得不可思议：在多头自注意力里，无论你把注意力拆成多少个头 H，几乎所有人都默契地把单个头的维度 d head 设成模型总宽度 d model 除以 H，使得头数乘头维再除以模型宽度的比值死死钉在一附近！其实数学上完全允许自由放缩投影总维度，谷歌的 T5 与 LaMDA 就曾大胆打破过一比一绑定；但受控消融再次表明，一附近又是一道宽容的平坦盆地。",
+    "tts": "A second consensus hyperparameter looks equally arbitrary when you first study multi-head attention: whenever you split attention across H parallel heads, canonical practice sets each head's dimension to d model divided by H, keeping number of heads times head dimension divided by d model pinned right around one! Mathematically nothing forces multi-head projections to match single-head width, and Google outliers like T5 and LaMDA broke that rule freely, yet ablation sweeps once again reveal a wide, forgiving basin centered near one.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 35050
+  },
+  {
+    "id": "aspect_ratio_100_sweet_spot",
+    "sub": "第三项真正牵一发而动全身的结构参数，是决定模型高矮胖瘦的纵横比——即隐藏层宽度 d model 除以网络总层数 n layers。每当我们沿着缩放定律把模型从小号放大到千亿巨兽时，通常都会先锚定一个纵横比再同步扩充深宽。纵览 GPT-3、全系列 LLaMA 乃至最新开源模型，并对照 Kaplan 跨多个模型尺度的等算力曲线，最优纵横比几乎清一色稳稳聚拢在一百左右，也就是每叠一层大约配一百维宽度。",
+    "tts": "Conceptually even more consequential is the model's aspect ratio, defined as hidden width d model divided by layer count n layers, which governs the entire depth-versus-width silhouette as you scale models up or down across orders of magnitude. Across GPT-3, every generation of LLaMA, and Kaplan's multi-scale hyperparameter sweeps, modern dense language models cluster consistently around an aspect ratio near one hundred, allocating roughly one hundred hidden dimensions of width for every stacked Transformer layer without stretching ultra-deep or ultra-wide.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 35060
+  },
+  {
+    "id": "tay_scale_efficiently_tp_vs_pp",
+    "sub": "为什么大家不把模型修成几百层极细的高塔来追求深层推理，反而一致停在纵横比一百附近？二零二一年 Tay 等人在《高效缩放》论文中做过系统扫描，发现只要不走极端，真正主导预训练效果的其实是总浮点计算量 FLOPs，而非微小的深宽差异。真正拍板定案的是硬件并行：过深的细高模型跨卡训练时被迫按层切分做流水线并行，气泡停顿与调度极其痛苦；而适度加宽则能用清爽的节点内张量并行轻松切分矩阵！",
+    "tts": "Why converge near one hundred rather than building ultra-deep skinny towers for extra sequential reasoning steps? In their landmark 2021 Scale Efficiently study, Yi Tay and colleagues swept depth-to-width ratios and showed that inside a broad forgiving band, total FLOPs drive downstream accuracy far more than exact aspect ratio. Cluster hardware breaks the tie decisively: ultra-deep models force cross-stage pipeline parallelism across GPUs, a notorious scheduling headache, whereas wider matrices slice cleanly across intra-node NVLink via tensor parallelism.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 35070
+  },
+  {
+    "id": "vocab_30k_to_200k_and_bits_per_byte",
+    "sub": "第四项超参数——分词器词表大小，则划出了鲜明的世代分水岭：早期只面向纯英文语料的开源模型，词表普遍停留在三万词元上下；进入后 LLaMA 时代，面向全球多语言、代码与多模态的生产级系统——包括 GPT-4、LLaMA 衍生系与谷歌全系模型——词表集体跃升至十万到二十万区间，缩放定律也印证大模型更撑得起大词表。顺带谨记课堂问答金律：跨不同词表横向对比模型优劣时，唯有除以固定原始 UTF-8 字节数换算成每字节比特数，才是严格公平的标尺！",
+    "tts": "Vocabulary size draws a sharp generational line across models: early monolingual English checkpoints sat down near thirty thousand tokens, whereas post-LLaMA multilingual and production systems like GPT-4, LLaMA 3, Qwen, and Google's Gemma family jumped to between one hundred thousand and two hundred thousand tokens, supported by scaling studies showing bigger models sustain larger vocabularies. And as Hashimoto clarifies during classroom Q and A, comparing models across different tokenizers is mathematically valid when you normalize total log-likelihood by raw UTF-8 byte count into bits per byte!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 35080
+  },
+  {
+    "id": "single_pass_overfitting_paradox_q",
+    "sub": "摸清了四项温和宽容的结构比例后，接下来请迎接一道足以颠覆机器学习入门课直觉的硬核谜题！现代大模型预训练面对的是浩如烟海的互联网语料，网页词元比算力预算还要充裕，因此优化器通常只在语料库上跑单轮遍历，几乎从不看同一段文本第二遍，死记硬背的过拟合根本无从谈起——正因如此，传统的 Dropout 已基本绝迹。可既然单轮预训练完全不存在过拟合，为什么几乎所有现代前沿大模型却依然保留着可观的权重衰减呢？",
+    "tts": "After four forgiving structural ratios, brace yourself for a genuine Machine Learning 101 puzzle! In compute-constrained language model pretraining, clean web corpora contain more tokens than we have FLOPs to process, so stochastic gradient optimizers typically make only a single pass over the dataset without seeing examples twice. Single-pass training practically never memorizes or overfits, which is why dropout largely disappeared. If overfitting is nonexistent, why do nearly all modern frontier language models still train with substantial weight decay?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 35090
+  },
+  {
+    "id": "weight_decay_not_regularizer_on_yx",
+    "sub": "把单轮语言模型预训练的实测结果画在“训练损失对验证损失”的二维坐标系里，谜底的第一层窗户纸当场捅破：不管你把权重衰减系数设成零还是调高好几档，跑出来的所有模型点全都分毫不差地贴在 x 等于 y 这条四十五度对角线上！有些团队甚至干脆只盯训练损失。这铁证如山地说明，这里本来就没有过拟合缺口可补，权重衰减在单轮大模型预训练里压根就不是教科书上那个防过拟合的正则化项！",
+    "tts": "Plot training loss against validation loss across a sweep of weight-decay strengths in single-pass language model training, and the first half of the mystery jumps straight off the graph: every single point lies dead on the x equals y diagonal! Weight decay does not close any generalization gap toward better validation loss, because zero overfitting gap existed in the first place. Some practitioners literally monitor training loss alone. Whatever weight decay accomplishes here, it is definitely not acting as a classical anti-overfitting regularizer.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 35100
+  },
+  {
+    "id": "weight_decay_lr_cooldown_synergy",
+    "sub": "真正的玄机藏在权重衰减与学习率衰减之间的精妙优化耦合里！如果我们只用恒定学习率，强权重衰减其实并不占优；可一旦结合现代预训练标配的学习率余弦衰减或退火冷却来观察训练曲线，惊人的一幕出现了：强权重衰减虽然在前半程收敛稍慢，但它持续约束着参数矩阵的范数，调控着尺度不变网络里的有效更新步长；等进入尾声学习率下调阶段，强权重衰减曲线便如跳水般陡峭下潜，最终落进深得多的训练损失谷底！",
+    "tts": "The real twist emerges when you examine weight decay interacting with learning-rate decay! Under a purely constant learning rate, heavy weight decay offers little magic. Combine weight decay with a cosine or cooldown learning-rate schedule, however, and watch the training loss trajectories: stronger weight-decay runs actually start out slightly slower early on, continually shrinking parameter norms to regulate effective update scales, then plunge dramatically once the learning rate decays, converging to a markedly lower final training loss! Weight decay is secretly an optimization intervention.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 35110
+  },
+  {
+    "id": "act5_basins_vs_couplings",
+    "sub": "这也正是 CS336 坚持让大家亲手做实验的原因：纸上谈兵根本猜不到正则化项竟会摇身变成优化助推器，甚至有人在训练中途随学习率同步调节权重衰减！总结第五幕：前馈倍数、头维比与纵横比一百全都稳坐在宽阔平坦的安全盆地里，尽可优先照顾 GPU 硬件效率；唯独优化耦合暗藏玄机。而当算力预算攀升到百万乃至千万美元量级时，比收敛慢致命百倍的威胁浮出水面——第六幕，我们直面深层训练崩溃与两处指数雷区！",
+    "tts": "That counterintuitive coupling explains why CS336 insists on hands-on training experiments rather than armchair theory, and why some teams even schedule weight decay dynamically alongside learning rate! Putting Act Five together: structural ratios like four-times or two-thirds MLPs, unit head ratios, and aspect ratios near one hundred sit inside wide, forgiving basins where GPU efficiency rules, while optimizer interactions hold subtle surprises. At multi-million-dollar scale, though, an even bigger threat looms: catastrophic training spikes, our subject in Act Six!",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 35120
+  },
+  {
+    "id": "million_dollar_loss_spikes",
+    "sub": "欢迎来到第六幕。过去几年间，前沿大模型架构演进的重心已经从单纯追求更低困惑度，大举转向了一个关乎生死存亡的工程命题：极端规模下的训练稳定性。在宽容的超参盆地里偏离一点顶多慢上几个百分点；可当你烧掉数百万美元算力、训到半途，原本顺滑下行的损失曲线突然炸出狰狞的锯齿尖峰与冲天梯度范数，模型权重往往就此彻底损毁、再也无法恢复继续训练，百万美元预算瞬间化为乌有。",
+    "tts": "Welcome to Act Six. Over the past few years, frontier architecture research has focused just as intensely on training stability as on raw accuracy. Picking a slightly suboptimal structural ratio inside a flat basin barely dents quality, whereas instability at scale can be fatal. When you have already spent millions of dollars on a massive pretraining run and your smooth loss curve suddenly erupts into jagged spikes and exploding gradient norms, the checkpoint can become permanently unrecoverable, turning stability tricks into essential insurance.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 36010
+  },
+  {
+    "id": "anatomy_of_two_softmax_chokepoints",
+    "sub": "一旦大模型训练出现数值尖峰，经验丰富的排障工程师总会直奔头号嫌疑犯——Softmax 算子！仔细审视 Softmax 的数学构造，它偏偏把低精度浮点运算最害怕的两颗数值炸弹绑在了一块儿：第一颗是指数函数 exp，输入稍微蹿高就会瞬间指数级上溢爆表；第二颗是两数相除，分母一旦下溢逼近零同样当场崩溃！检视整座语言模型，全身上下恰好藏着两处 Softmax 雷区：顶层的词表输出端，与每层内部的自注意力机制。",
+    "tts": "Whenever a large neural network suffers sudden numerical spikes, seasoned engineers investigate one prime suspect first: the softmax operator! Inspect what softmax actually computes and you find two numerically dangerous operations wired back to back: an exponential function that blows up toward infinity almost instantly, paired with a division that explodes whenever its denominator drifts near zero. Every Transformer language model contains exactly two of these danger zones: the output softmax over vocabulary tokens, and the attention softmax inside every layer.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 36020
+  },
+  {
+    "id": "output_softmax_shift_overparameterization",
+    "sub": "我们先拆顶层词表输出 Softmax 这颗雷。交叉熵损失要计算目标词元的对数概率 log p，它等于残差主干顶层输出的原始打分 u，减去配分函数对数 log Z，其中 Z 是十几万个词元打分取指数后的总和。即使模型主干输出的相对差异很健康，Softmax 却天生存在平移过度参数化：给所有词打分 u 同加任意常数 c，分子分母正好约掉、输出概率丝毫不变，可 log Z 却能肆无忌惮地向上漂移或趋零，直到引发指数溢出！",
+    "tts": "Start by dissecting the output vocabulary softmax at the top of the network. Cross-entropy evaluates log probability as the raw target logit u minus log Z, the log normalizer summing exponentials across more than one hundred thousand vocabulary words. Notice that softmax is inherently overparameterized with respect to constant shifts: add any constant offset to every logit u, and the output probabilities cancel it out completely while log Z shifts freely! Left unchecked during long runs, Z can drift wildly toward overflow or zero.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 36030
+  },
+  {
+    "id": "devlin_z_loss_derivation",
+    "sub": "既然全体平移压根不影响模型表达任何概率分布，我们完全可以用一根温和的绳索把配分函数拴回安全原点！早在二零一四年，Jacob Devlin 等人就在统计机器翻译的神经联合模型论文里提出了精巧的 Z-Loss 正则项：直接在主损失函数后面加上极小系数 alpha 乘以 log Z 的平方！它专门惩罚偏离零的 log Z，把归一化总和 Z 稳稳锚定在一附近，后来被 PaLM、百川、DCLM 与开源标杆 OLMo 广泛借用来镇守输出层。",
+    "tts": "Because shifting all logits by a constant never changes the output probability distribution, we can eliminate that drift with zero loss of expressiveness! Back in 2014, Jacob Devlin and colleagues introduced a clever auxiliary penalty known as Z loss: simply add a small coefficient alpha times log Z squared onto your cross-entropy loss. Penalizing how far log Z strays from zero keeps the normalizer Z anchored safely near one in floating point, a simple stabilizer adopted by PaLM, Baichuan, DCLM, and AI2's OLMo.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 36040
+  },
+  {
+    "id": "attention_logit_growth_crisis",
+    "sub": "稳住了唯一的顶层输出端之后，我们必须调转枪口，直面凶险百倍的第二处雷区——深埋在几十上百层网络内部的多头自注意力 Softmax！在标准前置归一化注意力中，虽然子层入口做过一次 RMSNorm，但随后乘上查询权重矩阵与键权重矩阵生成的 Q 和 K 却毫无范数约束。随着大步长训练持续推进，一旦权重矩阵范数不断膨胀，Q 与 K 相乘得到的内积打分就会像脱缰野马般飙向极端大数。",
+    "tts": "Once the top vocabulary softmax is stabilized with Z loss, we turn toward the far trickier second danger zone: the attention softmax repeated inside every head of every Transformer block! Even with Pre-Norm guarding the entrance to each attention layer, multiplying normalized activations by unconstrained query and key projection matrices allows the norms of Q and K vectors to drift steadily upward during long, high-learning-rate runs, sending pairwise dot products soaring into extreme magnitudes right before softmax.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 36050
+  },
+  {
+    "id": "attention_entropy_collapse_and_zero_grads_q",
+    "sub": "不妨细想一下：当送进每层注意力 Softmax 的点积打分失控冲向几十甚至上百时，前向激活与反向梯度会发生怎样灾难性的连锁退化？一旦最大打分经指数运算彻底碾压其余位置，注意力权重瞬间坍缩成僵死的单点独热尖刺，Softmax 导数几乎全线归零，稍有风吹草动又会激起剧烈的梯度风暴！究竟怎样才能从源头把进入注意力 Softmax 的输入尺度稳稳锁在一附近，同时又不损害模型的表达能力呢？",
+    "tts": "Pause and trace what goes wrong mechanically when attention dot products balloon far past unit scale into the tens or hundreds in low-precision floating point. Once a single large score dominates the exponential sum, attention probabilities saturate into brittle one-hot spikes, softmax Jacobians collapse toward numerical zero, and tiny parameter shifts trigger violent gradient spikes across the entire stack! How can we clamp the scale of inputs entering every attention softmax right at the source without restricting what attention heads learn?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 36060
+  },
+  {
+    "id": "qk_norm_sprinkle_rmsnorm",
+    "sub": "答案再次完美呼应了第一幕那条朴素到让人发笑却百试百灵的设计哲学：遇到不稳定，往里头撒一枚归一化就对了！这便是如今火遍前沿大模型的 QK-Norm：在计算查询矩阵 Q 与键矩阵 K 的点积之前，先对每个头的 Q 和 K 各自独立施加一道 RMSNorm！经过这道归一化洗礼，无论前方的投影权重长到多大，进入矩阵乘法与注意力 Softmax 的输入尺度永远稳稳锁在一附近，从根源上扑灭了注意力退化！",
+    "tts": "Remember Hashimoto's deceptively simple design philosophy from Act One: whenever you encounter training instability, throw an extra normalization layer in there! Applying that exact instinct right inside self-attention gives us Q K Norm. Immediately before multiplying Queries and Keys together, you pass both Q and K vectors through per-head RMSNorm! Dividing out uncontrolled vector magnitudes guarantees that the inputs to your dot-product matrix multiply and attention softmax always stay anchored near unit scale, preventing attention degeneracies at zero accuracy cost.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 36070
+  },
+  {
+    "id": "vit22b_chameleon_idefics_lineage",
+    "sub": "追根溯源，QK-Norm 最早是在数值环境比纯文本恶劣得多的多模态与巨型视觉模型里闯出名堂的。从两百二十亿参数的视觉大模型 ViT-22B，到早期将图像特征与文本词元混编进同一序列的多模态先驱 IDEFICS 与 Meta 的 Chameleon，不同模态悬殊的特征范数极易引爆注意力，研究者全靠 QK-Norm 力挽狂澜。纯文本开源大模型团队迅速借来这套法宝，发现它零损性能却稳如泰山，如今已成大型模型标配。",
+    "tts": "Historically, Q K Norm was forged inside large vision and native multimodal Transformers where numerical instability strikes far earlier than in text alone. Teams scaling Vision Transformers up to ViT 22B and training early multimodal models like IDEFICS and Meta's Chameleon discovered that mixing visual and text tokens triggered catastrophic attention blowups, which Q K Norm completely cured. Open-source language model builders soon ported that exact guard over to pure text pretraining, making Q K Norm a standard fixture across frontier LLMs.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 36080
+  },
+  {
+    "id": "gemma_logit_soft_capping_tanh",
+    "sub": "除了靠 QK-Norm 在输入端温和控场，谷歌在自家的 Gemma 2、Gemma 3 直至刚刚发布的 Gemma 4 全系列里，还偏爱另一套更为强硬的谷歌独门防线——Logit 软截断！如果说 QK-Norm 是规范查询与键向量的模长并期盼点积自然守规矩，软截断则是直接在进入 Softmax 之前架起一道铁制天花板：先把原始注意力打分除以阈值常数 c，塞进值域严格锁死在负一到正一之间的双曲正切函数 tanh，再乘回 c，让任何极端打分都绝无可能越过正负 c 的边界！",
+    "tts": "Alongside Q K Norm, Google's Gemma 2, Gemma 3, and brand-new Gemma 4 implement a much harder, mostly Google-specific stability intervention known as logit soft-capping. Whereas Q K Norm normalizes input vectors and trusts their inner products to stay well-behaved, soft-capping enforces a strict numerical ceiling directly on the pre-softmax attention logits: divide every score by a cap constant c, pass it through bounded hyperbolic tangent tanh, and multiply back by c so scores can never exceed plus or minus c.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 36090
+  },
+  {
+    "id": "nvidia_ablation_qknorm_vs_softcap",
+    "sub": "把 QK-Norm 与 tanh 软截断拉到同一座擂台上正面比拼，谁才是更优解？英伟达团队开展了一系列严谨的受控稳定性消融实验，结论一针见血：如果单独使用软截断，虽然数值稳如磐石，却会付出实实在在的性能代价——因为硬封顶堵死了最大分差，Softmax 永远无法在需要高度确信时输出极度尖锐的概率信号！相反，QK-Norm 不仅保留了可学习增益的锐度，还因稳健而允许开高学习率，最终得分反而小幅超越基线！",
+    "tts": "How do Q K Norm and logit soft-capping stack up in controlled head-to-head tests? Systematic ablations by NVIDIA researchers revealed a crisp tradeoff: applying tanh soft-capping alone actually degrades model perplexity, because bounding maximum logit differences prevents attention softmax from ever expressing arbitrarily confident, razor-sharp focus when needed! Conversely, Q K Norm slightly beats the unclipped baseline, because learned RMSNorm gains preserve sharp confidence while improved stability lets you crank up the learning rate a notch higher! Preserving dynamic range while normalizing input vectors beats clamping attention scores with a rigid ceiling.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 36100
+  },
+  {
+    "id": "norm_evolution_full_map",
+    "sub": "讲完稳定性护甲，Hashimoto 笑着带大家回望这十年间归一化方块戏剧性的迁徙全景：二零一七年初代论文里，只有两枚横在残差主干上的后置 LayerNorm；而走进二零二六年的前沿模型，残差主干早已清扫得一尘不染，可子层入口立着前置 RMSNorm、子层出口守着后置双归一化、注意力内部 Q 和 K 头上还各顶着一枚 QK-Norm，再配合顶层压住配分函数的 Z-Loss，硬生生靠“到处撒归一化”驯服了百亿巨兽。",
+    "tts": "Looking back over this stability arsenal, Hashimoto laughs at how far the humble normalization layer has traveled: in 2017 we started with two post-norm LayerNorms blocking the residual trunk, whereas a 2026 frontier block keeps its central residual stream completely spotless while placing RMSNorm before sublayers, after sublayer nonlinearities, and directly onto both Queries and Keys inside attention, backed up by Z loss at the top head. Sprinkling norms off the trunk truly tamed modern pretraining. One simple invariant unites every single placement: protect the residual highway while bounding branch scales.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 36110
+  },
+  {
+    "id": "bridge_training_to_deployment",
+    "sub": "至此，你的百亿参数大模型终于稳稳跑完了数百万美元的预训练全程，没有炸出一次致命尖峰。先别急着开香槟——真正的商业与系统大考才刚刚拉开帷幕！当你把这颗训练好的庞然大物搬上推理集群、实时服务全球成千上万名在线用户时，自回归逐词生成的物理瓶颈将逼着我们再次改写注意力结构本身。第七幕，让我们走入键值缓存、分组查询 GQA 与三比一长上下文混合层的终章！",
+    "tts": "With outer RMSNorms, Z loss, and Q K Norm locked into place, your model survives its multi-million-dollar pretraining run from start to finish without a single fatal loss spike. Hold off celebrating just yet, though, because real-world deployment flips hardware bottlenecks completely upside down! Once you serve that giant checkpoint to millions of live users generating tokens interactively, autoregressive memory walls force dramatic changes right inside the attention heads. Act Seven tackles K V caches, Grouped-Query Attention, and long-context hybrid stacks!",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 36120
+  },
+  {
+    "id": "serving_two_bills_flops_and_hbm",
+    "sub": "欢迎来到第七幕。把训练好的语言模型推向线上部署时，每一次用户对话都在同时消耗两项截然不同的物理资源：一是芯片张量核心执行的浮点乘加运算量 FLOPs，二是权重与激活在片外高带宽显存 HBM 与计算单元之间来回搬运的访存字节数。服务的响应延迟与硬件利用率，直接取决于这两者的比值——只有让计算量与显存访问量双双受控，线上推理才算得过经济账。",
+    "tts": "Welcome to Act Seven. Pause pretraining for a moment and step into production deployment, where you must serve your trained language model interactively to millions of concurrent users. Every live generation request bills your cluster across two distinct physical resources: floating-point arithmetic operations, or FLOPs, and memory accesses across High-Bandwidth Memory. Your serving latency, token throughput, and GPU utilization all hinge on keeping both compute and memory traffic small while maintaining healthy arithmetic intensity.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 37010
+  },
+  {
+    "id": "prefill_parallel_compute_bound",
+    "sub": "我们先算清楚训练阶段，或者在线推理刚接手用户整段提示词时的“预填充”阶段这笔账。此时批大小 B 乘以序列长度 N 的全部词元已经一次性摆在眼前，可以并行送入稠密矩阵乘法：总浮点运算量阶数为 B 乘 N 乘隐藏维 d 的平方，而总显存访问量约为 B N d 加注意力矩阵的 B N 平方再加模型权重 d 平方。两者相除得到的访存计算比仅为一除以头维加一除以 B N，只要头维与批词元够大，GPU 就能跑得满载滚烫！",
+    "tts": "First account for training, or prompt prefill when a user hands you an entire N-token prompt all at once. Across batch size B, all B times N tokens flow through dense projections in parallel! Total arithmetic operations scale as B times N times hidden dimension d squared, while total memory accesses sum to B N d plus B N squared plus d squared. Dividing memory traffic by FLOPs leaves roughly one over head dimension plus one over B N, keeping GPUs happily compute-bound and fully saturated.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 37020
+  },
+  {
+    "id": "autoregressive_decode_and_kv_cache",
+    "sub": "可一旦读完提示词、开始向用户逐字吐出回复，并行的红利便在瞬间灰飞烟灭！这就是自回归语言模型逃不掉的串行宿命：你必须先生成当前词元，再以它为条件去预测下一个词元，一步一词绝无捷径。为了免去每生一词都重算全部上文的冤枉功，我们把过去所有位置算好的键向量 K 与值向量 V 统统存进显存里的 KV 缓存，每走一步只需增量计算最新词元对历史缓存的注意力行与列。",
+    "tts": "Now switch from prompt prefill to live token generation, where you cannot parallelize across future words: you must generate one token, condition on it, generate the next token, and repeat sequentially one by one, the inescapable curse of autoregressive language modeling. To avoid recomputing earlier tokens from scratch on every step, serving engines store all past Keys and Values across layers inside a K V cache in GPU memory, reusing historical submatrices and computing only the newest token's query-key dot products.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 37030
+  },
+  {
+    "id": "decode_arithmetic_intensity_collapse",
+    "sub": "KV 缓存确实省下了海量重复算力，让逐词生成 N 个词的总乘加次数与预填充同阶，却把算术强度拖入了冰窟窿！因为把整块矩阵乘拆成了 N 次单步增量执行，每吐一个词都得把 d 平方的模型权重重读一遍，累计变成 N 乘 d 平方；同时每步还要流式扫描不断变长的 KV 缓存，累计访存飙到 B 乘 N 平方乘 d！用总访存除以总算力 B N d 平方，访存计算比骤然恶化为 N 除以 d 加一除以 B！",
+    "tts": "Maintaining a K V cache saves tremendous redundant math, keeping total arithmetic across N generated steps identical to prefill, yet our arithmetic intensity craters! Because we execute incrementally one token at a time, reloading d squared model weights on every step balloons weight traffic to N times d squared, while rereading the growing cache across N steps totals B times N squared times d! Divide total memory accesses by B N d squared FLOPs, and your memory-to-compute ratio worsens to N over d plus one over B!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 37040
+  },
+  {
+    "id": "stubborn_n_over_d_wall_q",
+    "sub": "请紧紧盯住 N 除以 d 加一除以 B 这两项！右边那项一除以 B 还算好对付，只要在线上把成百上千名用户的并发请求动态拼成大批量 B，权重读取开销很快就能摊平；真正棘手到极点的是左边的序列长度 N 除以隐藏宽度 d——批大小 B 在分子分母里彻底约掉了！当长文档对话让 N 冲向几万甚至十几万、远远大过小模型的宽度 d 时，究竟该怎样改造多头注意力，才能把这项顽固的 KV 缓存访存猛砍一个数量级呢？",
+    "tts": "Stare closely at both terms inside N over d plus one over B! Grouping more concurrent users into a large serving batch B shrinks one over B nicely, yet batch size B canceled completely out of N over d because every user sequence carries its own distinct K V cache! When long contexts push N far past hidden width d, especially on compact models, how can we re-architect multi-head attention to slash that stubborn N over d memory-bandwidth wall without crippling model quality?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 37050
+  },
+  {
+    "id": "shazeer_mqa_divide_by_h",
+    "sub": "二零一九年 Noam Shazeer 提出了干脆利落的多查询注意力 MQA！传统多头注意力为全部 H 个头各自维护独立的查询、键与值；MQA 则保留全部 H 个不同的查询头 Q，却大刀阔斧让所有查询头共享唯一一套键头 K 与唯一一套值头 V！这样一来，KV 缓存体积与每步显存搬运量瞬间缩小为原来的 H 分之一，相当于在 N 除以 d 的分母上直接乘进头数 H，推理效率暴涨；只可惜单组键值牺牲了相当可观的表征能力。",
+    "tts": "Noam Shazeer answered that challenge in 2019 with Multi-Query Attention, or MQA! Standard multi-head attention assigns separate queries, keys, and values to every head. MQA keeps all H distinct query heads, yet shares one single key head and one single value head across all H heads! Sharing one K V pair slashes cache traffic by a factor of H, multiplying the denominator of N over d by H and dramatically boosting arithmetic intensity, though collapsing down to a single key-value head inflicts a noticeable hit to expressive power.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 37060
+  },
+  {
+    "id": "ainslie_gqa_pareto_sweet_spot",
+    "sub": "既然全独立太费带宽、全压成一组又伤脑子，折中甜点呼之欲出——这便是统治当今开源与商业模型的分组查询注意力 GQA！保持查询头总数 H 不变，只把键头和值头缩减为 G 组（例如每四个或八个查询头共享一组键值），让我们拥有一枚可平滑调节的旋钮。把下游任务性能对单样本推理耗时画成曲线，GQA 漂亮地拿下了鱼与熊掌兼得的帕累托最优：推理延迟贴近极速的 MQA，模型精度却几乎追平完整的多头注意力！",
+    "tts": "Seeking a painless middle ground between expressiveness and bandwidth, Joshua Ainslie and colleagues introduced Grouped-Query Attention, or GQA! Keep the full count of H query heads unchanged, and partition them into a smaller number of groups sharing G key and value heads, giving you a clean knob trading cache size against capacity. On downstream quality versus time-per-sample benchmarks, GQA captures the best of both worlds: inference latency nearly as low as MQA, with accuracy nearly indistinguishable from full multi-head attention!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 37070
+  },
+  {
+    "id": "mla_and_gemma4_per_layer_embeddings",
+    "sub": "除了几乎全员标配的 GQA，前沿团队还在不断挖掘新的访存压缩维度：例如 DeepSeek-V2 提出的多头潜在注意力 MLA，利用另一套低秩矩阵分解结构压缩键值缓存，Hashimoto 将在下一讲专门展开；而在课堂问答中他还特别提到，敢于创新的谷歌在刚发布的 Gemma 4 里甚至给网络每一层都单独配了词嵌入表，用来在显存容量与浮点计算之间做精巧置换，足见部署约束对架构演化的塑造有多深。",
+    "tts": "Beyond near-universal GQA adoption, frontier teams continue inventing fresh ways to trade compute against memory bandwidth. DeepSeek V2 introduced Multi-Head Latent Attention, or MLA, compressing key-value cache states through low-rank latent matrix factorizations with distinct tradeoffs that Hashimoto previews for Lecture Four. And during classroom Q and A, he highlights that Google's brand-new Gemma 4 even assigns dedicated per-layer token embeddings across blocks to trade cheap memory capacity against FLOPs, proving how deeply serving physics shapes modern architecture.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 37080
+  },
+  {
+    "id": "long_context_sliding_window_revival",
+    "sub": "再往前推一步：当上下文窗口一路扩张到十几万乃至百万词元时，哪怕用了 GQA，每层都算全序列二次注意力依然过于昂贵。于是最近一年间，早在 GPT-3 论文里就曾露面的“滑动窗口注意力”迎来全面复兴！以率先掀起这股开源风潮的 Cohere Command A 为例，它采用每四层一循环的交替结构：中间三层只用窄对角带状的滑动窗口关注局部近邻，每四层才放一层全序列全局注意力，层层递进汇聚全文信息。",
+    "tts": "What happens when context windows stretch to hundreds of thousands of tokens, where dense all-by-all attention in every layer still costs too much? Over the past year, a classic idea dating back to GPT-3 roared back into fashion: alternating banded local sliding-window attention with full global attention! Revived prominently in open models by Cohere's Command A, every four-layer block runs three cheap sliding-window layers attending strictly to a fixed local window, followed by one global full-attention layer stitching long-range context together. Local layers stay fast and compact while periodic global layers preserve full-document reasoning.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 37090
+  },
+  {
+    "id": "nope_and_2026_hybrid_stacks",
+    "sub": "围绕这套三比一局部加全局的混合节拍，二零二五至二零二六年的最新模型更是百花齐放！Cohere 等方案在局部滑动窗口层保留精细位置编码，到了负责远距离聚合的全局层干脆彻底拿掉 RoPE 变成无位置编码 NoPE，近似纯内容词袋检索；最新登场的 Llama 4、Gemma 4 与 OLMo 3 全部采用带完整 RoPE 的滑动窗口配全局注意力；而 Qwen 3.5 保持同样的四层三比一周期，却把三层局部层换成了名为门控 DeltaNet 的线性状态空间模型！",
+    "tts": "Around that three-to-one local-to-global rhythm, 2025 and 2026 frontier architectures are experimenting briskly with both embeddings and cheap sequence mixers! Some hybrid designs retain RoPE inside short-range windows while stripping RoPE completely from global layers into NoPE, treating long-range lookup almost like position-free content retrieval. Meanwhile, Llama 4, Gemma 4, and OLMo 3 all pair sliding-window layers with full-RoPE global attention, and Qwen 3.5 keeps that exact same three-to-one schedule while replacing sliding windows with Gated DeltaNet state-space layers!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 37100
+  },
+  {
+    "id": "grand_synthesis_2017_to_2026",
+    "sub": "现在，让我们回到开场答应大家最后重温的那张大模型全景对比总表。跨越近十年时光，二零一七年初代 Transformer 的核心骨架依然清晰可辨，而每一处沉淀为现代共识的改造都精准咬合着那三根工程支柱：三分之二参数守恒的 SwiGLU、二维成对旋转的 RoPE 与耦合学习率退火的权重衰减撑起表达与收敛；RMSNorm、全网去偏置、分组查询 GQA 与三比一混合上下文凿穿显存带宽墙；外置双归一化、Z-Loss 与 QK-Norm 则守住了百万美元训练不崩盘的底线。",
+    "tts": "Return at last to Hashimoto's master comparison table spanning nearly a decade from Vaswani 2017 to 2026. The core Transformer skeleton stood the test of time, while every modern consensus edit locks onto our three founding pillars: two-thirds parameter-matched SwiGLU, pairwise 2D RoPE rotations, and weight decay paired with cooldown elevate learning and expressiveness, RMSNorm, zero biases, GQA, and three-to-one hybrid attention break through GPU memory walls, and outer norms, Z loss, and Q K Norm safeguard multi-million-dollar stability.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 37110
+  },
+  {
+    "id": "closing_one_step_blueprint",
+    "sub": "大模型架构设计从来不是象牙塔里靠几条公理演绎出的静态艺术，它是无数研究者与系统工程师贴着 GPU 屋顶线、盯着异常梯度尖峰与超长键值缓存，一轮接一轮实战打磨出的精密手艺。整场波澜壮阔的演进，就始于把层归一化挪出残差主干的那小小一步；当你合上这堂课、在 CS336 作业一与算力榜单上亲手搭建属于自己的现代 Transformer 时，每一行代码都将清晰而踏实。",
+    "tts": "Language model architecture was never handed down from pure theoretical axioms like VC dimension: it is living systems craft forged against GPU Roofline limits, low-precision exponential softmax spikes, and autoregressive K V caches. That entire decade-long evolution began by sliding LayerNorm just one step off the residual stream. Now as you head into CS336 Assignment One to build a modern Transformer from scratch and test your own ideas on the leaderboard, every single line of code carries clear, hard-won physical intuition.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 37120
   }
 ]
