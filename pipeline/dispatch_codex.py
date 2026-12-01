@@ -135,6 +135,13 @@ def main():
         out_file = ROOT / "local" / "codex-runs" / f"pr-{a.pr}-last.md"
 
     workdir = prepare_worktree(a.worktree) if (a.worktree and not a.dry_run) else ROOT
+    if a.worktree:
+        prompt += (
+            "\n\n【重要沙箱说明】当前运行在独立 Git worktree 沙箱中（`.git` 元数据只读）。"
+            "若该目录下已有未完成的前序代码，请直接在现有进度上继续完善。"
+            "你只需专注完成代码实现、全部本地门禁自检与本地 1080p60 MP4 渲染，**无需**在沙箱内执行 `git add` / `git commit` / `git push` / `gh pr create`——"
+            "当你校验通过并输出最终总结退出后，外部宿主编排器会自动提交你的代码、推送分支并创建/更新 PR！\n"
+        )
     cmd = build_codex_command(
         prompt,
         model=a.model,
