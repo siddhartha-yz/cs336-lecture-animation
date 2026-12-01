@@ -14,6 +14,7 @@ import ingest_web_tts
 import check_palette
 import review_clips
 import dispatch_codex
+import render_host
 sys.path.insert(0,str(lecture.KIT/"scripts"))
 from prepare_narration import voice_budget
 from locate_feedback import to_frame, locate
@@ -207,3 +208,54 @@ class V2WorkflowTests(unittest.TestCase):
             md, plan = ingest_web_tts.export_web_blocks(intake, root / "out", explicit_counts=[2, 4])
             self.assertTrue(md.is_file())
             self.assertEqual([len(b["cues"]) for b in plan], [2, 4])
+
+    def test_host_gpu_render_and_sandbox_offload_flags(self):
+        import subprocess
+        issue = {"number": 12, "title": "L01 完整正片 · Act 3/7：缩放定律（12 镜）", "url": "https://example/issues/12", "body": "实现 Act 3"}
+        prompt_host = dispatch_codex.build_issue_prompt(issue, host_render=True)
+        self.assertIn("严禁跑全幕/全片母片长渲染", prompt_host)
+        self.assertIn("pipeline/render_host.py", prompt_host)
+        prompt_legacy = dispatch_codex.build_issue_prompt(issue, host_render=False)
+        self.assertNotIn("严禁跑全幕/全片母片长渲染", prompt_legacy)
+
+        self.assertEqual(
+            render_host.infer_render_target("feat/l02-40m-act5", "L02 Act 5/7"),
+            {"lecture": "l02", "kind": "act", "act": 5},
+        )
+        self.assertEqual(
+            render_host.infer_render_target("", "[Episode] L01 - Pilot"),
+            {"lecture": "l01", "kind": "script", "script": "render:pilot"},
+        )
+        self.assertEqual(render_host.default_concurrency({}, cpu_threads=32), 16)
+        self.assertEqual(render_host.default_concurrency({}, cpu_threads=4), 4)
+        gpu_env = render_host.build_gpu_env({"CS336_FORCE_GPU": "1"}, concurrency=14, platform="linux")
+        self.assertEqual(gpu_env["__NV_PRIME_RENDER_OFFLOAD"], "1")
+        self.assertEqual(gpu_env["__GLX_VENDOR_LIBRARY_NAME"], "nvidia")
+        self.assertEqual(gpu_env["REMOTION_CONCURRENCY"], "14")
+        cpu_env = render_host.build_gpu_env({"CS336_DISABLE_GPU": "1"}, concurrency=8, platform="linux")
+        self.assertNotIn("__NV_PRIME_RENDER_OFFLOAD", cpu_env)
+
+        lb = lecture.KIT / "assets/remotion-starter/scripts/local-browser.cjs"
+        js = (
+            f"const t=require({json.dumps(str(lb))});"
+            "const gEnv={CS336_FORCE_GPU:'1',PATH:process.env.PATH,REMOTION_BROWSER:process.env.REMOTION_BROWSER||''};"
+            "const cEnv={CS336_DISABLE_GPU:'1',PATH:process.env.PATH,REMOTION_BROWSER:process.env.REMOTION_BROWSER||''};"
+            "console.log(JSON.stringify({"
+            "gpuCli:t.videoEncodeCliFlags({env:gEnv,platform:'linux'}),"
+            "cpuCli:t.videoEncodeCliFlags({env:cEnv,platform:'linux'}),"
+            "gpuRender:t.ensureFlag(['render','src/index.ts','Lecture','out.mp4'],gEnv,'linux'),"
+            "cpuStill:t.ensureFlag(['still','src/index.ts','shift','out.png'],cEnv,'linux'),"
+            "c32:t.defaultConcurrency({},32)"
+            "}));"
+        )
+        # Only run browser flag check if a local Chrome/Chromium is present on PATH or REMOTION_BROWSER
+        probe = subprocess.run(["node", "-e", js], capture_output=True, text=True)
+        if probe.returncode == 0:
+            res = json.loads(probe.stdout)
+            self.assertEqual(res["gpuCli"], ["--hardware-acceleration=if-possible", "--video-bitrate=8M"])
+            self.assertEqual(res["cpuCli"], ["--hardware-acceleration=disable", "--crf=18", "--x264-preset=veryfast"])
+            self.assertIn("--chrome-mode=chrome-for-testing", res["gpuRender"])
+            self.assertIn("--gl=angle-egl", res["gpuRender"])
+            self.assertIn("--hardware-acceleration=if-possible", res["gpuRender"])
+            self.assertNotIn("--gl=angle-egl", res["cpuStill"])
+            self.assertEqual(res["c32"], 16)

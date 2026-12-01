@@ -4,6 +4,7 @@ import {Audio} from '@remotion/media';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {loadAssets,paint} from './draw';
 import {compositionId} from './composition-id.mjs';
+import {ease} from './stage';
 import {posesFor} from './story';
 import {PALETTE} from './theme/palette';
 import {captionAt,cut,durationInFrames,FPS,H,rows,type Shot,W} from './timeline';
@@ -57,16 +58,36 @@ function ShotCanvas({id,showCaps,clock='english',actNum}:ShotProps){
       const ctx=can.current.getContext('2d');
       if(!ctx)throw Error('Canvas 2D is required for '+id);
       const bilingual=clock==='english'||clock==='fullAct';
-      paint(ctx,posesFor(row,Math.max(0,Math.min(f,row.frames-1)),activeTable,bilingual,actNum),width,height);
+      const maxFrame=clock==='fullAct'?pictureFrames(row)-1:row.frames-1;
+      paint(ctx,posesFor(row,Math.max(0,Math.min(f,maxFrame)),activeTable,bilingual,actNum),width,height);
       if(!done.current){continueRender(handle);done.current=true;}
     }catch(e){cancelRender(e instanceof Error?e:Error(String(e)));}
   },[f,id,row,height,width,handle,loaded,clock,actNum,activeTable]);
-  const sub=showCaps&&captionAt(row,f);
+  let sub:string|false|undefined=false,subOpacity=1;
+  if(showCaps){
+    if(clock==='fullAct'){
+      const isQHold=row.kind==='question'&&(row.holdFrames??0)>0&&row.captions.length>0;
+      const lastCap=isQHold?row.captions[row.captions.length-1]:undefined;
+      const qEnd=row.frames+(row.holdFrames??0)-18;
+      if(lastCap&&f>=lastCap[0]&&f<qEnd){
+        sub=lastCap[2];
+        subOpacity=Math.min(ease((f-lastCap[0]+1)/7),ease((qEnd-f)/14));
+      }else{
+        const hit=row.captions.find(([a,b])=>a<=f&&f<b);
+        if(hit){
+          sub=hit[2];
+          subOpacity=Math.min(ease((f-hit[0]+1)/7),ease((hit[1]-f)/7));
+        }
+      }
+    }else{
+      sub=captionAt(row,f);
+    }
+  }
   const fontSize=(sub&&Array.from(sub).length>28?48:sub&&Array.from(sub).length>23?54:60)*width/W;
   return <AbsoluteFill style={{background:PALETTE.bg}}>
     <canvas width={width} height={height} ref={can}/>
     {loaded&&sub&&<AbsoluteFill style={{
-      color:PALETTE.white,pointerEvents:'none',justifyContent:'end',alignItems:'center',paddingBottom:height*48/H,
+      color:PALETTE.white,opacity:subOpacity,pointerEvents:'none',justifyContent:'end',alignItems:'center',paddingBottom:height*48/H,
     }}>
       <div style={{fontFamily:'Film Chinese, serif',fontSize,fontWeight:600,whiteSpace:'pre-wrap',
         textAlign:'center',maxWidth:'88%',lineHeight:1.24}}>{sub}</div>
