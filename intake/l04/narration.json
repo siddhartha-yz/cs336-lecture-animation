@@ -1,0 +1,353 @@
+[
+  {
+    "id": "cold_open",
+    "sub": "上一讲我们把标准 Transformer 打磨成了现代语言模型。但如今的前沿架构，早已不再满足于小修小补。今天我们要对 Transformer 的两大核心模块动真格的手术：前半场改造注意力，打破超长上下文的算力天花板；后半场改造前馈网络，用稀疏专家模型撬动硬件利用率的量级飞跃。",
+    "tts": "Last time, we polished the basic Transformer into a modern language model. Today, we're moving past tweaks into the two major architectural leaps driving frontier systems. First, we'll redesign the attention block so models can scale to massive contexts without collapsing under quadratic cost. Second, we'll rethink the feed-forward block with Mixture of Experts, packing far more parameters into the exact same compute budget.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40100
+  },
+  {
+    "id": "quadratic_wall",
+    "sub": "如今各家顶级大模型都在疯狂拉长上下文窗口，纵轴取对数看，曲线几乎一路直冲云霄——因为大家想把整座代码库、海量知识和智能体轨迹全塞进提示词。可一旦序列长度飙升，前馈网络的算力只按线性增长，全对全的注意力却是平方级爆炸，很快就把整张算力账单吞得一干二净。",
+    "tts": "Look at context windows across frontier models on a log scale, and you'll see an all-out race upward. Everyone wants agents that can hold entire codebases and vast knowledge right inside the prompt. The catch shows up fast when you compare compute costs. Feed-forward layers start big, yet they grow linearly with sequence length. Attention connects every token to every other token, growing quadratically until it completely dominates the budget.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 40110
+  },
+  {
+    "id": "constant_factors",
+    "sub": "在改写渐近复杂度之前，千万别小看常数因子的威力。你可以每八层只留一层全局注意力，其余换成局部窗口；更经典的则是 FlashAttention：不显式存下庞大的注意力矩阵、大幅减少显存搬运，直接把原生 PyTorch 三四十万亿次浮点每秒的算力翻倍有余，连原本显存爆掉的长度都能照跑。可真要冲到五百万甚至一千万词元，平方复杂度终究还是撞墙。",
+    "tts": "Before abandoning quadratic attention, never underestimate constant factors. You can interleave one global layer for every eight local layers. Even better, FlashAttention rearranges the exact same math to minimize memory transfers and never materializes the giant attention matrix. Base PyTorch sits around thirty to forty teraflops per second, while FlashAttention more than doubles throughput and keeps running past lengths that crash out of memory. Still, push toward five or ten million tokens, and quadratic scaling hits a hard wall.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 40120
+  },
+  {
+    "id": "linear_question",
+    "sub": "那有没有一种办法，能彻底砸穿平方复杂度的天花板，让注意力的开销只随序列长度线性增长，同时还不丢掉 GPU 最爱的并行训练效率呢？",
+    "tts": "So here's our first big question. Is there a way to shatter that quadratic barrier and make attention scale linearly with sequence length, without giving up the parallel GPU training that made Transformers win in the first place?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 40130
+  },
+  {
+    "id": "associativity_flip",
+    "sub": "近两年真正经受住大规模考验的线性注意力方案，全都站在同一个朴素起点上：矩阵乘法的结合律。标准注意力因为夹着一个非线性 Softmax，被迫先算 N 乘 N 的 Q K 转置，复杂度是 N 方乘以键维度。可只要先大胆拿掉 Softmax——注意这一步是有损的——再把括号往右挪一格，先算 K 转置乘 V，计算量就瞬间从百万的平方，降成了数千的平方乘以 N。",
+    "tts": "Every battle-tested linear attention recipe from the past two years starts from one surprisingly simple idea: the associativity of matrix multiplication. Standard attention traps us with a softmax in the middle, forcing us to multiply Q by K transpose first at quadratic N squared times d k cost. Drop that softmax — and yes, that step is lossy — then slide the parentheses over to multiply K transpose by V first. Suddenly you trade millions squared for thousands squared times N.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 40140
+  },
+  {
+    "id": "rnn_duality_minimax",
+    "sub": "更妙的是，括号右移后的线性注意力，在自回归因果设定下和循环神经网络完全等价：从左到右把键值外积累加进定长状态矩阵 S，推理时只带走这一小块固定状态，训练时却能切回并行矩阵乘，鱼和熊掌兼得。当然，纯线性表达力偏弱，但像 MiniMax-M1 这样采用七比一的线性与全量 Softmax 混合架构，就能在强推理基准上直追顶尖模型——目前所有在大规模跑通的方案，清一色都是混合架构。",
+    "tts": "Even better, that reordered product has an exact dual form. Sweeping left to right, you accumulate each key-value outer product into a fixed-size state matrix S, turning linear attention into an RNN: dense parallel matmuls for training, and constant-size state for inference. Pure linear attention is too naive alone, yet MiniMax-M1 pairs seven linear layers with one softmax layer to rival o3 and DeepSeek-R1. Notice the universal pattern: every proven frontier model here is a hybrid.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40150
+  },
+  {
+    "id": "mamba2_gate",
+    "sub": "如果觉得纯线性注意力太死板，毛病出在哪儿？在于它只会一路盲目累加，从来不会遗忘。Mamba-2 从循环视角看非常直观：它像当年的 LSTM 一样，给旧状态乘上一个遗忘门伽马，再补一条当前值向量的门控残差直通。最关键的铁律是，只要遗忘门只看当前输入、不依赖旧状态，并行训练与串行推理的精确对偶就丝毫不破。英伟达的 Nemotron 3 就靠这套混合结构，在长上下文跑出了亮眼的吞吐。",
+    "tts": "Plain linear attention struggles because it blindly accumulates everything forever and never forgets. Through our recurrent lens, Mamba-2 by Albert Gu and Tri Dao adds one clean LSTM-inspired upgrade: multiply the previous state by a forget gate gamma, plus a small gated skip from the current value vector. Here's the golden rule: as long as gamma depends only on the current input and never on the hidden state, parallel-recurrent duality stays intact — driving strong long-context throughput in NVIDIA's Nemotron 3.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40200
+  },
+  {
+    "id": "gated_deltanet",
+    "sub": "顺着这条铁律继续加码，就得到了如今应用最广的状态空间架构之一：Gated DeltaNet。它先加上第二个输入门贝塔，控制当前词元要不要写入；紧接着引入精妙的 Delta 投影项——单位阵减去贝塔乘以当前键的外积。直观来说，在往状态矩阵里写入新键对应的值之前，先把旧记忆里落在同一个键方向上的残留擦干净。神奇的是，快速权重编程和测试时训练从完全不同的路径出发，最后竟殊途同归推导出了一模一样的更新公式。",
+    "tts": "Push that rule one step further and you get Gated DeltaNet, today's most widely adopted state-space variant. It adds a second input-dependent gate beta controlling whether to write the current token, plus the DeltaNet key-erasure projector: identity minus beta times k times k transpose. Before writing new information under a key, it projects out old memories stored along that same key direction. Remarkably, fast weight programmers and test-time training independently derived this exact update from online least squares.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 40210
+  },
+  {
+    "id": "qwen_hybrid_tradeoff",
+    "sub": "通义千问的 Qwen3-Next 和 Qwen 3.5 把 Gated DeltaNet 与全注意力按三比一混排，效果稳居第一梯队，长上下文解码吞吐更是把纯注意力甩开一大截。不过，字节 Seed 与加州大学圣克鲁兹分校的对照实验也泼了一盆清醒剂：非全注意力层占比低时几乎无损，一旦越过临界点，长上下文问答精度就会稳步滑坡，拉到纯循环模型时掉点非常明显。原因无解而朴素：把无限变长的上下文硬塞进一块定长状态矩阵，终究会丢掉精确召回。",
+    "tts": "Qwen3-Next and Qwen 3.5 scale this up with a three-to-one Gated DeltaNet to full-attention hybrid, matching top baselines while boosting decoding throughput as contexts stretch. Still, controlled ratio sweeps by ByteDance Seed and UC Santa Cruz reveal the real price. At low recurrent ratios, quality barely budges. Push the ratio higher, and long-context QA slides steadily downward, dropping sharply for a pure RNN. Duality solved parallel training, leaving one fundamental tension: compressing an unbounded history into a fixed-size state inevitably loses exact recall.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 40220
+  },
+  {
+    "id": "sparse_question",
+    "sub": "既然定长状态压缩终究会忘事，那如果我们拒绝压缩记忆、死守完整的 Softmax 精确注意力，还能不能把长上下文的算力成本硬生生砍下来呢？",
+    "tts": "That leaves an intriguing alternative. What if we refuse to squeeze the entire history into a fixed-size state? Could we keep exact softmax attention intact and still slash the cost of long contexts?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 40230
+  },
+  {
+    "id": "deepseek_dsa",
+    "sub": "DeepSeek-V3.2 给出了另一条截然不同的路线：DeepSeek 稀疏注意力，简称 DSA。它不把注意力改写成循环，而是在前面架起一个极轻量的闪电索引器：先用极低代价的查询键内积过一遍 ReLU 算出各位置相关性，接着做一次 Top-K 筛选，只挑出最关键的一小撮历史词元，最后只在这受控的小子集上，老老实实跑完完整精度的 Softmax 注意力。",
+    "tts": "DeepSeek-V3.2 answers with a completely orthogonal idea: DeepSeek Sparse Attention, or DSA. Instead of rewriting attention as a recurrence, you put a lightweight lightning indexer in front of it. That indexer runs cheap query-key inner products through a ReLU to score every past token, selects only the top K most relevant positions, and hands that tiny, bounded subset to full-precision softmax attention.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 40240
+  },
+  {
+    "id": "dsa_paradox_and_bolt_on",
+    "sub": "有意思的是，因为索引器依然要扫遍全部历史词元，DSA 从理论上讲其实还是平方复杂度！但常数因子再次立功：索引器可以压到极低维度和极低精度，而真正吃精度的 Softmax 值加权只在少量词元上用高精算——顺手避开了超低精度下 Softmax 容易上溢下溢的坑。更妙的是，DeepSeek-V3.2 和 GLM-5 都证明根本不必从零预训练这套索引器，只需在长上下文扩展阶段直接外挂微调，就能以极低开销保住棘手的长文本检索精度。",
+    "tts": "Here's the delightful twist: because the indexer still scans every past token, DSA is technically still quadratic. Yet constant factors win again. You can run the indexer in low dimensions and low precision for coarse selection, then keep full precision for the delicate softmax weighting — avoiding the underflow and overflow traps that plague ultra-low-bit attention. Even better, both DeepSeek-V3.2 and GLM-5 bolt the indexer on during long-context extension rather than pretraining, matching frontier models while keeping tough retrieval tasks sharp.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40250
+  },
+  {
+    "id": "bridge_to_moe",
+    "sub": "退后一步看，DSA 靠一个听起来很吓人、甚至不可微的硬操作跑出了奇效，那就是 Top-K 筛选。请记住这个动作——因为它恰恰是接下来下半场的主角，也就是稀疏专家模型跳动的心脏。",
+    "tts": "Pause for a second and notice what just happened. We bolted a scary-looking, non-differentiable top-K selection right into the middle of attention, and it worked like a charm. Hold onto that primitive — because top-K selection is the exact beating heart of the second half of modern Transformer architecture: Mixture of Experts.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40260
+  },
+  {
+    "id": "moe_mental_model",
+    "sub": "如果说前半场都在动注意力模块，那稀疏专家模型，也就是 MoE，瞄准的就是紧随其后的前馈网络。它的心智模型直白到令人惊讶：把原本那一块笨重的稠密前馈网络，换成四个同样大小的并行前馈专家，再配一个路由器，每次只给每个词元点名其中一家开工。结果呢？你的前馈参数量瞬间翻了四倍，而每一次前向和反向传播真正花的算力，依然只有原来的一倍。",
+    "tts": "Conceptually, Mixture of Experts doesn't reinvent the Transformer — it's just a drop-in, wildly more efficient replacement for the MLP block. Keep the mental model simple. Take one dense feed-forward network and replace it with four full-sized feed-forward experts side by side, plus a router that picks just one for each incoming token. Instantly, you hold four times the parameters in memory, while every forward and backward pass pays only one feed-forward's worth of FLOPs.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40300
+  },
+  {
+    "id": "moe_empirical_wins",
+    "sub": "这正是如今开源社区超过一定体量后几乎清一色全员 MoE 的原因：在总计算量锁死的前提下，单纯堆高稀疏参数量，语言建模损失就会稳步往下掉。谷歌二零二二年的 Switch Transformer 率先画出这条漂亮的曲线，既降损失又提速；AI2 的 OLMoE 对照实测训练速度比稠密模型快大约两倍；千问一代半的 MoE 只激活二十七亿参数，就打赢了同期许多七十亿稠密模型；DeepSeek-V2、Llama 4 与 GPT-OSS 更是一起把这套范式推成了行业标配。",
+    "tts": "That's why nearly every large open model today is an MoE. Hold compute fixed, add more sparse parameters, and test loss keeps dropping. Google's 2022 Switch Transformer showed this cleanly: more experts cut perplexity and accelerate convergence for the same training FLOPs. AI2's OLMoE clocked roughly twice the training speed of dense peers. Qwen 1.5-MoE activated just two point seven billion parameters yet beat many seven-billion dense models, and alongside DeepSeek-V2, Llama 4, and GPT-OSS, it cemented sparse scaling as the default.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 40310
+  },
+  {
+    "id": "expert_parallel_intro",
+    "sub": "除了算力红利，MoE 还白送了一个极好用的系统维度：专家并行。大模型单卡塞不下，而前馈层里一个个独立的专家天然就是切分单元，可以直接铺到不同 GPU 上，只靠跨卡把词元激活路由过去。这相当于用跨卡通信成本，去换取更大的总算力与显存释放。至于为什么不把注意力头也拆成专家？学术界试过，但远不如改造前馈层来得驯服，工业界几乎全押在 MLP 这一侧。",
+    "tts": "MoEs also hand systems engineers a brand-new axis of parallelism. Giant models don't fit on one GPU, and independent experts form natural shards you can place across different devices, routing token activations over the interconnect. You trade communication overhead for memory savings and higher aggregate FLOPs. People have tried turning attention heads into experts too, yet they're far harder to tame — so virtually every production model sparsifies the feed-forward layer alone.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40320
+  },
+  {
+    "id": "why_so_slow_adoption",
+    "sub": "既然谷歌早在二零二二年就把红利摆上了台面，为什么直到二零二四年之后 MoE 才真正席卷全场，而且很多高校实验室至今仍偏爱稠密模型？因为 MoE 实在是太难伺候了。分布式通信基础设施复杂得多，全量参数吃显存极其凶猛，训练过程动不动就数值炸飞——更要命的，还藏在训练稀疏路由本身的逻辑悖论里。",
+    "tts": "Still, if Google showed these wins back in 2022, why did widespread adoption wait until 2024 and beyond, and why do many researchers still reach for dense models? Because MoEs are notoriously hard to tame. The distributed infrastructure is complex, total parameter counts eat huge amounts of VRAM, and training runs love to blow up. Underneath all of that sits an even deeper algorithmic headache.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40330
+  },
+  {
+    "id": "sparse_training_paradox",
+    "sub": "关键在于，MoE 在训练阶段就已经是稀疏激活的。每个词元只唤醒其中 K 个专家，剩下没被选中的专家压根不算，网络根本不知道如果当初选了它们会怎样。面对这样一个既不可微、又看不见反事实结果的硬选择，模型究竟是怎么学会路由的？",
+    "tts": "Here's the catch: sparsity is already turned on during training. If you ran every expert, you'd pay full dense FLOPs and lose the whole point. So each token wakes only K experts, and the network never sees what the unchosen counterfactual experts would have produced. How on earth can a model learn to route through a non-differentiable top-K gate when it can't see the paths it didn't take?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 40340
+  },
+  {
+    "id": "naive_token_router",
+    "sub": "动手破案前，得先戳破一个常见误解。听见专家两个字，很多人会脑补出一个医学专家、一个法律专家，再配一个华尔街日报专家。现实却朴素得多：路由发生在单个词元粒度上，路由器本身不过是一次极轻量的线性矩阵乘。把激活分布可视化出来就会发现，专家们并没有宏大的学科分工，它们聚在一起的往往是标点、特殊符号，或者某种非英语字符集。",
+    "tts": "Before we solve that puzzle, let's clear up a popular myth. Hear the phrase Mixture of Experts, and it's tempting to picture a medical expert, a legal expert, or a Wall Street Journal expert. Reality is much more humble. Routing happens token by token through a single naive linear matrix multiply. When papers visualize what actually triggers each expert, there's no grand semantic taxonomy — instead you see one expert handling punctuation, another grabbing symbols, and another picking up non-English character sets.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40350
+  },
+  {
+    "id": "token_vs_expert_choice",
+    "sub": "看清了朴素路由器，我们就可以沿三条主轴拆解 MoE 的设计空间：谁来做选择、专家切多细，以及怎么稳住训练。先看分配方式：可以让每个词元挑最合拍的 K 个专家，也可以反过来让每个专家挑自己最爱的词元，甚至用全局线性规划求最优匹配。全局规划虽优雅却贵到没法上规模；而 OLMoE 的对照消融显示，词元选专家不仅验证损失更低，下游分数也更胜一筹，成了今天绝对的行业共识。",
+    "tts": "With that mental model set, we can map the MoE design space along three axes: routing, expert sizing, and training. Start with who gets to choose. Tokens can pick their top K experts, experts can pick their favorite tokens, or a global linear assignment solver can optimize every pairing at once. Global assignment is mathematically lovely yet far too expensive at scale. Controlled OLMoE ablations confirm token-choice beats expert-choice on both validation loss and downstream benchmarks — making token-choice top-K the clear industry consensus.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40400
+  },
+  {
+    "id": "routing_zoo",
+    "sub": "确定了词元选专家，路由算法本身还有几条岔路。最主流的当然是内积加 Softmax 取 Top-K，横扫了 Switch、GShard、Grok、Mistral、DBRX 与 DeepSeek。令人称奇的是，哪怕压根不学路由、直接把词元随机哈希塞进不同专家，竟然也能跑赢稠密基线，只是赢不过学出来的 Top-K。而理论上最正统的强化学习多臂老虎机路由，虽早在二零一三年就有人提出，却因为策略梯度方差太大、开销太高，实战里被简单启发式稳稳压制。",
+    "tts": "Within token-choice routing, a few algorithms competed. Linear inner-product top-K rules the field, from GShard and Switch to Mistral, Grok, DBRX, and DeepSeek. Surprisingly, you can skip learning a router altogether and simply hash tokens to experts — and it still beats dense baselines, just not as well as learned top-K. Meanwhile, reinforcement learning treats routing as the bandit problem it theoretically is, going back to Bengio in 2013, yet high gradient variance and overhead leave it losing to simpler heuristics.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40410
+  },
+  {
+    "id": "topk_equation",
+    "sub": "把这套共识写进公式，干净得让人意外：拿到当前词元的隐藏向量 u，跟每个专家的权重向量做一次内积，过 Softmax 算出路由分数 s，只保留排在前 K 位的门控权重，把被点名的 K 个前馈网络输出加权求和，再加回残差流。整个路由门控没有任何花哨的深层网络，全靠一次轻量内积定去留。",
+    "tts": "Write out that consensus top-K router, and it's remarkably clean. Take a token's hidden state u, compute its inner product with a single learned weight vector per expert, and pass those logits through a softmax to get routing scores. Keep only the top K gates, multiply them by those K active feed-forward outputs, and add the weighted sum right back into the residual stream. Nothing fancy, just one lightweight dot product deciding where every token flows.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40420
+  },
+  {
+    "id": "fine_grained_shared",
+    "sub": "但就算在这条极简公式上，DeepSeekMoE 依然玩出了改变行业格局的升级：细粒度切分加上共享专家。早年的 GShard 通常只设十六个笨重的大专家，结果好多专家都在反复学习同一套基础语法和常见知识，白白浪费容量。DeepSeek 的做法是把每个大专家切成更细的小块，再划出一两个永远开启、绕过路由器的共享专家，专门兜底通用处理，从而解放被路由的细粒度专家去放心专精。",
+    "tts": "Even inside that simple equation, DeepSeekMoE unlocked a huge architectural leap: fine-grained splitting plus shared experts. Classic GShard designs used something like sixteen bulky routed experts, forcing many of them to waste capacity duplicating the same common language processing. DeepSeek sliced experts into smaller fine-grained chunks and set aside always-on shared experts that bypass the router completely. Those shared experts absorb common knowledge, freeing the routed specialists to focus sharply.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 40430
+  },
+  {
+    "id": "deepseek_template",
+    "sub": "严谨的消融实验让这笔账一目了然：DeepSeek 发现把专家切细和加入共享专家都能带来显著提升，尤其在 TriviaQA 和 Natural Questions 这类知识问答上，共享专家拉开了肉眼可见的差距。当然科学总有不同声音——OLMoE 同样力挺细粒度多专家，但实测共享专家的增益并不明显。在系统上，共享专家不能靠专家并行切分，通常会直接复制到每张卡上省去通信。就像 Llama 定型了稠密模型一样，DeepSeekMoE 成了 Qwen 3.5 和 GLM-5 等现代 MoE 的共同蓝本。",
+    "tts": "Ablations make the story concrete. DeepSeek showed strong gains from both finer expert granularity and adding a shared expert, with sharp jumps on knowledge benchmarks like TriviaQA and Natural Questions. To be fair, OLMoE's controlled study strongly backed fine-grained experts while finding smaller gains from shared experts. Systems-wise, shared experts don't shard cleanly, so teams simply replicate them across GPUs to skip communication. Just as Llama standardized dense Transformers, DeepSeekMoE became the template powering modern models like Qwen 3.5 and GLM-5.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40440
+  },
+  {
+    "id": "expert_collapse",
+    "sub": "结构画好了，现在直面那个最棘手的训练谜题：如果不管什么反事实、也不管不可微，直接把梯度硬塞进 Top-K 路由器里跑，会发生什么？答案是一场马太效应般的雪崩——专家坍塌。最先被抽中的那几个专家先吃到梯度、变得更好用，路由器就给它们打更高分，于是更多词元涌向它们，很快一两个热门专家吞掉全场，其余专家彻底饿死。",
+    "tts": "Now we face the hardest part: training. Suppose you ignore all the non-differentiability and bandit math and just pump plain gradient descent straight through a top-K router. What goes wrong? You trigger a runaway rich-get-richer avalanche called expert collapse. Whichever experts get picked early receive gradient updates, improve faster, earn higher router weights, and pull in even more tokens — until a tiny handful swallow the entire batch and every other expert starves.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 40500
+  },
+  {
+    "id": "noisy_gating_history",
+    "sub": "早期研究者顺理成章想到了探索机制。Noam Shazeer 等人在最早的 MoE 论文里，给路由内积注入与输入尺度挂钩的高斯噪声，专门用来打破平局、强迫探索；后来的 Switch Transformer 也试过均匀分布的乘性抖动来锻造专家鲁棒性。可有趣的是，谷歌后续论文干脆把这些随机噪声全删掉了，消融结果显示：不加噪声反而训练更稳、最终质量更高。",
+    "tts": "Early papers reached naturally for stochastic exploration. Noam Shazeer's pioneering MoE injected input-scaled Gaussian noise into router logits to break ties and encourage exploration, and Switch Transformer tried uniform multiplicative jitter to harden experts. Yet later Google follow-ups stripped those stochastic tricks right back out — and ablations showed that dropping the noise actually improved both training stability and final model quality.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40510
+  },
+  {
+    "id": "load_balance_loss",
+    "sub": "最终胜出的并不是花哨的探索算法，而是 Switch Transformer 提出的一条看似平平无奇的负载均衡辅助损失：把专家总数 N 乘以每个专家两项指标的内积之和——第一项 fᵢ 是这批词元里真正被派给专家 i 的硬占比，第二项 Pᵢ 则是路由器分给专家 i 的软概率质量平均值。乍一眼看，把一个硬计数和一个软概率乘在一起，实在看不出什么第一性原理。",
+    "tts": "What actually won wasn't fancy exploration at all, but Switch Transformer's deceptively simple load-balancing auxiliary loss. Across all N experts, you sum the product of two quantities: f sub i, the actual fraction of tokens dispatched to expert i, multiplied by P sub i, the average router probability mass assigned to that expert. At first glance, multiplying a hard routing fraction by a soft probability average hardly looks derived from first principles.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40520
+  },
+  {
+    "id": "gradient_magic",
+    "sub": "可只要顺手对软概率 Pᵢ 求一次偏导，谜底立刻大白！因为硬占比 fᵢ 在反向传播里被当成常数，梯度正好正比于 fᵢ 本身——也就是说，某个专家眼下抢走的词元越多，反向传播就越狠地把它的路由概率往下按！正向的语言建模奖励不断提拔好用的专家，负向的均衡梯度又死死压住过热的专家，一推一拉之间，整座稀疏路由系统居然稳稳达成了动态平衡。",
+    "tts": "Until you take its derivative with respect to P sub i. Because the hard token fraction f sub i acts as a constant during backprop, the gradient with respect to an expert's probability mass is simply proportional to f sub i itself. The more tokens an expert is already hogging, the harder gradient descent pushes its router probability back down. Positive reinforcement for helpful experts collides with negative pressure against overcrowding, and those two opposing forces cancel into a clean, stable equilibrium.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 40530
+  },
+  {
+    "id": "olmoe_collapse_proof",
+    "sub": "你可能会问，这套启发式真有那么不可或缺吗？OLMoE 的对照实验给出了触目惊心的答案：一旦彻底拿掉负载均衡损失，验证损失立刻大幅恶化，打开专家利用率图谱一看，整批词元几乎全塌进了区区两个专家里，其余专家全程躺平、白占显存；而只要把辅助损失加回来，损失曲线立刻顺滑，所有专家均匀点亮，每一份参数都派上了用场。",
+    "tts": "You might wonder whether we really need this heuristic at all. OLMoE tested ripping the load-balancing loss out completely, and the result is stark. Training and validation loss jump sharply upward, and the expert utilization chart tells the whole story: without balancing, almost every token collapses onto just two experts while the rest sit completely idle, wasting massive parameter capacity. Flip the balancing loss back on, and every expert lights up evenly across the batch.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 40540
+  },
+  {
+    "id": "device_and_aux_free",
+    "sub": "沿着这条思路，工程界还在不断精雕细琢。DeepSeek-V2 发现不能把单专家均衡权重拧得太死、免得妨碍专业分工，于是专门增设了温和的设备级均衡损失，确保每张 GPU 都不闲着；到了 DeepSeek-V3，更进一步改用每专家在线动态微调的偏置项来做无辅助损失均衡，只在极端失衡时留一道极轻的保险丝，避免均衡损失和主任务打架。而这套 Top-K 搭配均衡的原语，也正在 DSA 和无分词器 H-Net 等新架构里遍地开花。",
+    "tts": "Modern teams have refined this recipe even further. Cranking per-expert balancing too high hurts specialization, so DeepSeek-V2 adds a dedicated per-device balancing loss to keep every GPU busy. DeepSeek-V3 goes another step, shifting to auxiliary-loss-free balancing with an online-adjusted per-expert bias term, keeping only a tiny guard loss against extreme skew so balancing stops fighting the language objective. Better yet, this same top-K plus balancing primitive is spreading across architecture design, from DSA to tokenizer-free H-Nets.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40550
+  },
+  {
+    "id": "ep_and_sparse_matmul",
+    "sub": "最后把镜头切到硬件与系统协同。数据并行撑到最大批大小就到顶了，模型并行切完天然边界也到顶了，专家并行恰好撑开了第三条扩展轴。而在单张 GPU 内部，如果把几十个专家拆成几十次零碎的小矩阵乘，缓存复用率会惨不忍睹；现代框架于是把活跃专家打包成硬件原生加速的结构化块稀疏矩阵乘，让模型架构和 GPU 张量核严丝合缝地双向奔赴。",
+    "tts": "Now let's zoom into the systems reality behind MoEs. Data parallelism hits a ceiling once you max out batch size, and model parallelism hits natural layer cut points. Expert parallelism opens a third axis of scale. Inside a single GPU, launching dozens of tiny separate matmuls wastes cache and compute — so modern implementations pack active experts into structured block-sparse matrix multiplications natively accelerated by hardware. It's genuine architecture-hardware co-design.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40600
+  },
+  {
+    "id": "nemotron_comm_compression",
+    "sub": "不过专家并行也有死穴，那就是全对全跨卡搬运词元激活带来的通信瓶颈。Nemotron 3 最近展示了一招非常漂亮的解法：留在本地不跨卡的共享专家，照旧维持宽大的全隐藏维度；而需要跨设备发往路由专家的激活，在发起集合通信之前先做一次低维投影压缩。这样既大幅砍掉了网卡带宽开销，又不必为了省通信而委屈整条残差流的表征宽度。",
+    "tts": "Expert parallelism still carries one big tax: shipping token activations across devices in heavy all-to-all communication. Nemotron 3 introduced a slick recent workaround. Keep your local shared expert operating at full hidden width since it never leaves the GPU, but down-project routed activations into a smaller, lower-dimensional vector right before collective communication. That slashes interconnect traffic dramatically without shrinking the model's main residual stream.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40610
+  },
+  {
+    "id": "token_dropping_to_dropless",
+    "sub": "顺便讲一个 MoE 发展史上离奇又有趣的插曲：早期固定容量的推理框架，一旦某个热门专家的队列挤爆，竟然会悄无声息地把溢出的词元直接丢掉、塞回一个零向量假装无事发生！更魔幻的是，多用户并发请求时，陌生人的提问如果碰巧挤占了同一个热门专家，就能把你的词元生生挤出队列，导致同一句提示词输出忽好忽坏。好在 MegaBlocks 等现代无丢弃算子已经彻底终结了这段奇观。",
+    "tts": "Here's a wild bit of MoE trivia that used to haunt inference teams. Early fixed-capacity implementations gave each expert a rigid token queue. Whenever a popular expert overflowed, the system silently dropped extra tokens and passed zeros forward as if nothing happened. Worse, in multi-user serving, somebody else's prompt hitting the same expert could literally bump your token out of the queue, causing bizarre batch-dependent randomness. Thankfully, modern dropless frameworks like MegaBlocks eliminated token dropping for good.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40620
+  },
+  {
+    "id": "router_stability",
+    "sub": "另一个反复敲响的警钟是数值稳定性。指数运算和除法向来是深层网络最容易炸雷的禁区，而 MoE 在每一层路由器里又硬生生多添了一个 Softmax。谷歌的 ST-MoE 专门为此写了一整篇稳定性研究，沉淀出两条工程铁律：第一，就算主体跑低精度，也单独把敏感的路由器升回三十二位浮点；第二，在路由器上加挂 Z-loss。OLMoE 的消融曲线清楚地证明，加上它就能把满屏尖刺的训练损失压得平平整整。",
+    "tts": "Stability is the other recurring minefield. Exponentials and divisions are classic numerical danger zones, and MoEs inject a brand-new softmax into every single layer's router. Barrett Zoph and colleagues at Google dedicated an entire ST-MoE study to taming it, leaving two workhorse safeguards. Cast just the sensitive router to float32 precision, and add a router Z-loss to rein in exploding logits. OLMoE ablations make the payoff unmistakable: Z-loss turns spiky, erratic training curves smooth.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40630
+  },
+  {
+    "id": "finetuning_overfit",
+    "sub": "到了下游微调阶段，MoE 还有一个很容易踩中的坑：因为总参数量实在太大，在 GLUE 这类体量偏小的微调数据集上，稠密模型的训练与验证曲线还咬得挺紧，稀疏专家模型却会拉出一道触目惊心的过拟合大剪刀口。工程界有两种实用解药：要么冻住稀疏专家、只微调注意力或非 MoE 层；要么顺应苦涩教训，把微调数据直接堆到一百四十万条量级。",
+    "tts": "Downstream fine-tuning exposes another classic MoE quirk. Because total parameter counts are enormous, sparse models overfit dramatically on small benchmarks like GLUE — while dense models keep training and validation curves close, MoEs open up a huge generalization gap. Teams rely on two fixes: freeze the experts and fine-tune only the attention or non-MoE layers, or embrace the bitter lesson and scale your fine-tuning dataset up to around one point four million examples.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 40640
+  },
+  {
+    "id": "sparse_upcycling",
+    "sub": "另一个在 MoE 历史上立过大功的巧招，叫稀疏升级。手里已经有一座训好的稠密模型，想把它变成 MoE 怎么办？把原本的前馈网络直接复制好多份当专家，配一个随机初始化的路由器继续训，随着词元随机落进不同副本，专家们自然就会彼此分化。MiniCPM 曾靠这招把二十四亿稠密模型扩成一百三十四亿 MoE，千问也曾把十八亿扩成激活二十七亿的强模型——只是如今大厂多半直接从零训起 MoE 了。",
+    "tts": "One more clever technique in the MoE toolkit is sparse upcycling. Suppose you already have a pretrained dense model and want an MoE. Just clone its feed-forward network into multiple expert copies, wire up a randomly initialized router, and keep training — natural routing differences cause those copies to specialize. MiniCPM upcycled two point four billion to thirteen point four billion, and Qwen turned one point eight billion into A two point seven billion, though frontier labs today mostly train MoEs from scratch.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 40645
+  },
+  {
+    "id": "deepseek_evolution",
+    "sub": "如果把 DeepSeek V1、V2、V3 三代演进连起来看，正好串起整堂课的灵魂。V1 确立了现代 MoE 的柏拉图式范本：细粒度切分、共享专家、Top-K 路由加辅助损失；V2 放大体量，并用设备级和通信级均衡写下对硬件系统的敬畏；V3 则进一步迈向无辅助损失偏置均衡，把专家加权换成了 Sigmoid 归一化门控，让算法与系统咬合得更加紧密。",
+    "tts": "Walking through DeepSeek V1, V2, and V3 ties this entire lecture together. DeepSeek V1 set down the Platonic ideal of a modern MoE: fine-grained specialists, always-on shared experts, top-K routing, and auxiliary load balancing. DeepSeek V2 scaled that blueprint while adding device and communication balancing losses — proving that frontier training means respecting your hardware. Then DeepSeek V3 refined it further with auxiliary-loss-free bias balancing and sigmoid-normalized gating.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40650
+  },
+  {
+    "id": "mla_and_mtp",
+    "sub": "不仅如此，DeepSeek-V3 还在注意力和预测头里藏了两颗系统明珠。一是多头潜在注意力 MLA：推理时不再把庞大的键值矩阵全塞进显存缓存，而是先压成极低维的潜在向量 c 来存，再单独留出非潜在维度编码旋转位置，避免与 RoPE 冲突，大幅削减 KV 缓存。二是多词元预测 MTP：一次同时预测未来多个词元，既增强前瞻表征，又白送了一个内置的推测解码器来给推理提速。",
+    "tts": "DeepSeek-V3 also pairs its MoE backbone with two final systems gems. First, Multi-Head Latent Attention — MLA — projects hidden states into a compact low-dimensional latent vector c before generating keys and values, so inference only caches that tiny latent vector instead of bloated KV matrices, using separate non-latent dimensions to keep RoPE rotations clean. Second, Multi-Token Prediction trains the model to forecast several future tokens at once, sharpening foresight while handing you a built-in speculative decoder for faster generation.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 40660
+  },
+  {
+    "id": "closing_synthesis",
+    "sub": "回望整座现代大模型架构，Transformer 的两半都被硬件现实彻底重塑了：在注意力一侧，结合律混合状态空间、稀疏索引与潜在压缩一起啃下了超长上下文的硬骨头；在前馈一侧，看似朴素的 Top-K 路由与负载均衡，把庞大的知识容量和昂贵的计算量优雅拆开。稀疏，早已不是边缘奇技，而是大模型继续向前扩张的真正骨架。",
+    "tts": "Step back, and you can see how hardware reality has reshaped both halves of the modern Transformer. On the attention side, associativity, gated state spaces, sparse indexing, and latent caching team up to conquer million-token contexts. On the feed-forward side, remarkably simple top-K routing and load balancing decouple parameter capacity from FLOPs, letting models hold vastly more knowledge than they pay to compute. Sparsity isn't a side trick anymore — it's the backbone of frontier scale.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 40670
+  }
+]

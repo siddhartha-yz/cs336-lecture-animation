@@ -1,173 +1,362 @@
 [
   {
-    "id": "cold_open",
-    "sub": "在写下第一行训练代码之前，先做两道草稿纸算术：用 1024 张 H100 在 15 万亿词元上训一个 700 亿参数模型，要跑多少天？八张 H100 开着 AdamW，最多能塞下多大的模型？这两道题的答案，全都藏在显存与算力这两本账里。",
-    "tts": "Before you launch a single training run, let's do two quick napkin-math calculations. First: how many days does it take to train a seventy-billion-parameter model on fifteen trillion tokens across one thousand twenty-four H100s? Second: what's the largest model you can naively fit on eight H100s with AdamW? Both answers come down to two ledgers: memory and compute.",
+    "id": "cold_open_marin",
+    "sub": "刚结束的一次 Marin 缩放律实测，用几组小模型的等算力曲线拟合出预测，大模型实跑下来的损失误差落在了 0.05 以内。但预测再准，真正落到现实里，我们永远面对同一道硬约束：在有限的算力和显存预算下，怎么榨出最强的模型？",
+    "tts": "In a recent Marin scaling-law run, fitting a few smaller iso-FLOPs curves predicted a much larger model's final loss within zero point zero five. That predictability feels almost magical. Yet out in the real world, every run hits the same stubborn constraint: finite compute and finite memory. Before you can optimize training efficiency, you have to learn how to read the ledger.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
     "seed": 20100
   },
   {
-    "id": "fp32_cost",
-    "sub": "大模型里的一切——参数、梯度、激活值、优化器状态——本质上都是浮点数张量。默认的单精度 float32 占 4 个字节：1 位符号、8 位指数、23 位尾数。光看数字好像不大，可 GPT-3 前馈层里仅仅一张权重矩阵，就能吃掉整整 2.3 GB 显存。",
-    "tts": "Almost everything inside a language model — parameters, gradients, activations, optimizer states — lives in tensors of floating-point numbers. The scientific default, float32, takes four bytes per value: one sign bit, eight exponent bits, and twenty-three mantissa bits. That sounds tiny, until you allocate a single feedforward weight matrix from GPT-3 — and watch two point three gigabytes vanish in one shot.",
+    "id": "napkin_q1_time",
+    "sub": "先来两道餐巾纸算术热身。第一题：用 1,024 张 H100，在 15 万亿个词元上训练 700 亿参数模型，需要多少天？按总算力 6 倍参数乘词元、单卡稠密峰值 989.5 万亿次每秒、有效利用率 0.5 估算，答案大约是 144 天，将近五个月。",
+    "tts": "Let's start with two pieces of napkin math. First question: how long does it take to train a seventy-billion-parameter model on fifteen trillion tokens using one thousand twenty-four H100s? Multiply six times parameters times tokens for total FLOPs, plug in the H100's dense peak of nine hundred eighty-nine point five teraFLOPs per second at fifty percent utilization, and you land at roughly one hundred forty-four days — nearly five months.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
     "seed": 20110
   },
   {
-    "id": "fp16_underflow",
-    "sub": "最直觉的省显存办法是砍半成 float16，每个数只占 2 个字节。但 float16 把指数位压到了只剩 5 位，动态范围急剧缩水：像十的负八次方这样的小梯度一放进去，会直接下溢归零，训练立刻发散崩盘。",
-    "tts": "The obvious way to cut memory in half is float16, at just two bytes per number. The trouble is that float16 shrinks the exponent down to only five bits, crushing its dynamic range. Drop a small gradient like ten to the minus eight into float16, and it silently underflows straight to zero — and your training run collapses.",
-    "emotion": "E2",
+    "id": "napkin_q2_memory",
+    "sub": "第二题：单节点 8 张 H100，每张 80 GB 共 640 GB 显存，用 AdamW 最多能装下多大的模型？按每参数 2 加 2 加 4 加 4 共 12 字节算，大约是 530 亿参数；若再保留 FP32 主权重，就是每参数 16 字节、400 亿参数——而且这还没算随批大小增长的激活值。",
+    "tts": "Second question: what's the largest model you can train on eight H100s with AdamW? Eight cards at eighty gigabytes give you six hundred forty gigabytes of high-bandwidth memory. Divide by two plus two plus four plus four — twelve bytes per parameter — and you fit about fifty-three billion parameters, or forty billion with a float-thirty-two master weight copy. And notice: that hasn't even counted activations yet.",
+    "emotion": "E3",
     "kind": "number",
     "N": 1,
     "seed": 20120
   },
   {
-    "id": "bf16_tradeoff",
-    "sub": "于是 2018 年 Google Brain 发明了 bfloat16。它同样只占 2 个字节，却完整保留了 float32 的全部 8 位指数，只把尾数砍到 7 位。代价是有效精度略粗糙，但深度学习对微小舍入天然迟钝，换回的是和 float32 一样宽阔的动态范围，十的负八次方稳稳不会归零。",
-    "tts": "That's why Google Brain designed bfloat16 in 2018. It takes the exact same two bytes as float16, yet keeps all eight exponent bits of float32, trimming only the mantissa down to seven bits. You give up fine decimal resolution — which deep learning barely misses — and keep float32's full dynamic range, so ten to the minus eight stays safely non-zero.",
-    "emotion": "E4",
-    "kind": "reveal",
+    "id": "act1_core_question",
+    "sub": "那个神秘的 6 N D 究竟是从哪冒出来的？每个参数 12 到 16 字节分别花在了谁身上？更反直觉的是，为什么上千张顶级 GPU 拼命干活，实际算力利用率往往只有一半？",
+    "tts": "So where does that famous six N D formula actually come from? Where do those twelve or sixteen bytes per parameter go? And maybe most puzzling of all: when you pay for a thousand top-of-the-line GPUs, what invisible wall cuts your realized speed in half?",
+    "emotion": "E1",
+    "kind": "question",
     "N": 4,
     "seed": 20130
   },
   {
-    "id": "fp8_and_nvfp4",
-    "sub": "今天硬件还在继续往更低位宽压榨。H100 支持两种 FP8 格式：E4M3 精度略高、范围正负 448，适合前向权重与激活；E5M2 动态范围宽到正负五万七，专门兜住反传梯度。最新一代甚至把单值压到只有 4 位的 NVFP4，整套可表示数值一行就能写完。",
-    "tts": "Hardware keeps pushing even further down. H100s support two flavors of eight-bit floating point: E4M3, with slightly higher precision across minus four forty-eight to four forty-eight for forward passes, and E5M2, stretching past fifty-seven thousand to handle wider-ranging gradients. Newer chips even push down to four-bit NVFP4 — so few bits you can list every representable value on a single line.",
+    "id": "systems_mindset",
+    "sub": "今天这节课没有模型架构里的玄学——那些留给下周。我们要建立的是三样硬功夫：看透 PyTorch 张量与内存的底层机制、养成每写一行代码都顺手算资源账的系统习惯，以及对算力与显存到底花在哪儿的大局直觉。",
+    "tts": "There's zero machine-learning magic in this lecture — we'll leave Transformer architectures to next time. Instead, we're building three grounded takeaways: the straightforward mechanics of how PyTorch and tensors work, a systems mindset where resource accounting becomes reflex on every line of code, and rough numerical intuition for where every gigabyte and floating-point operation goes.",
     "emotion": "E3",
-    "kind": "number",
+    "kind": "prose",
     "N": 1,
     "seed": 20140
   },
   {
-    "id": "tensor_strides",
-    "sub": "知道了每个数字占几字节，再看张量在内存里怎么排。PyTorch 张量并不是一块二维格子，而是指向一维连续内存的指针，再附带形状与步长元数据。对一个 4×4 矩阵，换行步长是 4、换列步长是 1，找第 1 行第 2 列只需算 1 乘 4 加 2 乘 1，直接落在物理位置 6。",
-    "tts": "Now that we know how many bytes each number takes, how does a tensor actually sit in memory? Under the hood, a PyTorch tensor isn't a two-dimensional box — it's a pointer into a flat one-dimensional buffer, paired with shape and stride metadata. For a four-by-four matrix with strides four and one, finding row one, column two is just one times four plus two times one: flat index six.",
-    "emotion": "E3",
-    "kind": "number",
+    "id": "bottom_up_map",
+    "sub": "我们从最底层一级一级往上搭：先看张量、浮点精度和步幅视图，再换上 einops 的命名维度思维，接着打通 FLOPs、算术强度与 Roofline 天花板，最后推导出 6 N D、完整显存账本和两种降显存武器。",
+    "tts": "We'll climb strictly from the bottom up. First, tensors, floating-point precision, and the memory layout beneath PyTorch views. Next, einops — a cleaner mental model using named dimensions. Then FLOPs, Model FLOPs Utilization, arithmetic intensity, and the roofline plot. Finally, we'll derive six N D from backpropagation, assemble the full optimizer memory ledger, and unveil two lifelines for shrinking memory.",
+    "emotion": "E2",
+    "kind": "prose",
     "N": 1,
     "seed": 20150
   },
   {
-    "id": "views_zero_copy",
-    "sub": "理解了步长，就能看懂为什么切片、变形和转置快得惊人：它们根本没有搬动哪怕一个字节，只是改写了步长视图。所以改了原矩阵的第 0 个元素，转置视图也会跟着变；直到非连续视图不得不调用 contiguous，系统才会真正新开一块内存。",
-    "tts": "Once you see strides, you immediately understand why slicing, reshaping, and transposing are virtually free: they don't copy a single byte, they just rewrite the stride metadata for a new view. Mutate the first entry of the original matrix, and its transpose changes too — right up until a non-contiguous view forces you to call contiguous and allocate fresh memory.",
-    "emotion": "E3",
-    "kind": "prose",
-    "N": 1,
-    "seed": 20160
-  },
-  {
-    "id": "flops_vs_flops",
-    "sub": "盘清内存，再看算力账本。先分清两个读音一模一样、却最容易混淆的词：FLOPs 是总浮点运算量，就像路程，比如训 GPT-3 用了 3.14 乘十的 23 次方，GPT-4 约 2 乘十的 25 次方；而 FLOP/s 是硬件每秒吞吐速率，就像车速，A100 峰值 312 T，H100 去掉稀疏营销水分后是实打实的 989.5 T。",
-    "tts": "With memory clear, let's open the compute ledger. First, untangle two terms that sound identical yet mean completely different things. FLOPs is total floating-point operations — distance traveled: GPT-3 took three point one four times ten to the twenty-three, GPT-4 roughly two times ten to the twenty-five. FLOPs per second is hardware speed: an A100 peaks at three hundred twelve teraflops, while an H100 delivers nine hundred eighty-nine point five dense bfloat16 teraflops — half the nineteen seventy-nine sparsity headline.",
+    "id": "tensor_foundation",
+    "sub": "在最底层，大模型里的一切都是张量：权重、梯度、优化器状态、输入数据、中间激活值，翻开 DeepSeek 3.2 的权重文件，本质上就是一堆带形状和精度的张量。张量显存等于元素数乘单元素字节数：4 乘 8 默认 FP32 占 128 字节，而 GPT-3 前馈层里单单一块权重矩阵，就吃掉 2.3 GB。",
+    "tts": "At the bottom, everything inside a language model is a tensor — parameters, gradients, optimizer states, data, and activations. Open a checkpoint like DeepSeek three point two, and you're looking at a ledger of tensors, each with a shape and precision. Memory is simply element count times element size: a four-by-eight float-thirty-two matrix takes one hundred twenty-eight bytes, while one feedforward weight matrix in GPT-3 eats two point three gigabytes.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
     "seed": 20200
   },
   {
-    "id": "matmul_2bdk",
-    "sub": "大模型里压倒一切的算力大户，只有矩阵乘法。一个 B×D 的输入乘上 D×K 的权重，每个 (i, j, k) 组合都要做一次乘加，正好 2 B D K 次浮点运算，把 O(B·D) 的逐元素运算远远甩在身后。把 B 看成词元数 D、把 D×K 看成参数量 N，前向传播就是简洁的 2 N D。",
-    "tts": "In deep learning, one operation towers over everything else: matrix multiplication. Multiplying a B-by-D input by a D-by-K weight matrix performs one multiply and one add for every i, j, k triple — exactly two B D K FLOPs, completely dwarfing elementwise ops. Read B as the number of tokens and D times K as the number of parameters, and the entire forward pass simplifies to two N D.",
-    "emotion": "E4",
-    "kind": "reveal",
-    "N": 4,
-    "seed": 20210
-  },
-  {
-    "id": "backward_chain",
-    "sub": "那反向传播要花多少算力？看一条两层线性链路：x 乘 W1 得 H1，再乘 W2 得 H2。求损失对 W2 的梯度，要用 H1 转置乘 H2 的梯度，这已经是 2 B D K；为了把误差继续传给前一层，还得再算一次 H2 梯度乘 W2 转置，又是一个 2 B D K。",
-    "tts": "Now what about the backward pass? Follow a two-layer chain: X times W1 gives H1, times W2 gives H2. By the chain rule, updating W2 requires two separate matrix multiplies of the exact same size: H1 transpose times the gradient of H2 to get W2's gradient — that's two B D K — plus the gradient of H2 times W2 transpose to pass error upstream to H1 — another two B D K.",
+    "id": "fp32_to_fp16_trap",
+    "sub": "传统科学计算把 32 位单精度 FP32 当起步线：1 位符号、8 位指数管动态范围、23 位尾数管精细分辨率。深度学习反其道而行之，想把位数往下压。最直接的 FP16 砍掉一半位数，只留 5 位指数和 10 位尾数——显存减半，但动态范围塌了：10 的负 8 次方塞进 FP16 会直接下溢成 0，动辄爆出 NaN。",
+    "tts": "Scientific computing treats float thirty-two as baseline: one sign bit, eight exponent bits for dynamic range, and twenty-three mantissa bits for resolution. Deep learning pushes downward. Naive float sixteen halves storage using five exponent bits and ten mantissa bits. Memory drops by half, yet dynamic range collapses: put ten to the minus eight into float sixteen and it silently underflows to zero, triggering NaNs and unstable training.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
-    "seed": 20220
+    "seed": 20210
   },
   {
-    "id": "rule_6nd",
-    "sub": "每一层权重在反向传播里都要做两遍等大的矩阵乘法，所以反传天然是前向的两倍，也就是 4 N D。前向 2 N D 加上反传 4 N D，就得到了整个大模型时代最核心的估算定律：完整训练一步的总算力，大约等于 6 乘参数量 N 乘词元数 D。",
-    "tts": "Every weight layer pays double on the way back, so the backward pass costs four N D — twice the forward pass. Add two N D forward and four N D backward, and you arrive at the single most famous back-of-the-envelope rule in modern AI: one full training run takes roughly six times the number of parameters times the number of tokens — six N D FLOPs.",
+    "id": "bf16_reveal",
+    "sub": "2018 年 Google Brain 给出了绝妙折中：bfloat16，也就是大脑浮点。它同样只占 16 位、2 字节，却从尾数借了 3 位还给指数——1 位符号、8 位指数、7 位尾数。它保住了和 FP32 一模一样的动态范围，10 的负 8 次方稳稳存活，代价只是小数精度粗糙一点；而深度学习本来就充满随机噪声，这笔交易稳赚不赔。",
+    "tts": "In twenty eighteen, Google Brain cracked this with bfloat16 — brain floating point. It still takes sixteen bits, just two bytes, yet steals three bits from the mantissa to restore all eight exponent bits. Suddenly you get float thirty-two's full dynamic range — ten to the minus eight survives untouched — at the cost of coarser resolution. Because stochastic training is noisy anyway, deep learning happily takes that bargain.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
+    "seed": 20220
+  },
+  {
+    "id": "mixed_precision_amp",
+    "sub": "即便有了 BF16，全程纯低精度也依然有风险，所以工业界标配是混合精度训练。通行分工非常清晰：参数、激活值、梯度以及矩阵乘用 BF16 跑，而优化器状态、指数运算这类容易累积舍入误差的敏感步骤留在 FP32。PyTorch 的自动混合精度库 AMP 能自动帮你完成这套安全分流。",
+    "tts": "Even bfloat16 isn't safe everywhere, which is why modern runs use mixed precision. The split is clean: run parameters, activations, gradients, and matrix multiplications in bfloat16 for speed and compact memory, while keeping optimizer states and sensitive operations like exponentiation in float thirty-two. PyTorch's automatic mixed precision library handles that casting automatically, dropping to bfloat16 where safe and staying in float thirty-two where precision matters.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
     "seed": 20230
   },
   {
-    "id": "mfu_gap",
-    "sub": "算出了总 FLOPs，却不能直接拿它除以芯片标称峰值来算天数。真实训练永远跑不满纸面极限，工程上用模型算力利用率 MFU——实际吞吐除以标称峰值——来衡量效率。在大规模集群上，MFU 能做到百分之五十以上，就已经非常出色。",
-    "tts": "Still, knowing total FLOPs doesn't instantly give you wall-clock days, because real workloads never hit a hundred percent of the spec sheet. Engineers track Model FLOPs Utilization, or MFU: actual FLOPs per second divided by the hardware's promised peak. On a real training cluster, hitting fifty percent MFU or higher is already strong.",
+    "id": "fp8_frontier",
+    "sub": "追求极限的人还会继续往下砍位数。2022 年标准化的 FP8 在 H100 的 Transformer Engine 里已经原生支持，并且干脆分出两个版本：E4M3 用 4 位指数、3 位尾数，范围正负 448，偏向保精度；E5M2 用 5 位指数、2 位尾数，范围扩到正负 57,344，专门伺候动态范围剧烈波动的梯度。",
+    "tts": "Push even lower and you hit FP8, standardized in twenty twenty-two and accelerated by NVIDIA's H100 Transformer Engine. Because eight bits leave zero room to waste, FP8 splits into two flavors. E4M3 spans minus four forty-eight to plus four forty-eight for finer resolution, while E5M2 gives five exponent bits to reach plus or minus fifty-seven thousand three hundred forty-four for wider gradient dynamic range.",
     "emotion": "E3",
     "kind": "number",
+    "N": 1,
+    "seed": 20240
+  },
+  {
+    "id": "nvfp4_block_scaling",
+    "sub": "走到最前沿，甚至出现了每值仅 4 位的 NVFP4——总共只有 16 个离散值，全落在负 6 到正 6 之间，一行就能写完。它能训出 Nemotron-3 Super 这样的真实模型，全靠分块缩放：每小块共用一个缩放因子，局部保 4 位比例、跨块撑起全局动态范围。至于 1 比特，目前仍以训后量化为主，从零训大模型还没人真做成。",
+    "tts": "At the bleeding edge sits NVFP4 — just four bits per number, sixteen values between minus six and six that fit on one line. Models like Nemotron-3 Super train in FP4 thanks to block-wise scaling: each small block shares a scale factor, keeping four-bit local ratios while spanning wide global range. One-bit weights, by contrast, work for post-training quantization, not yet for training frontier models from scratch.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 20250
+  },
+  {
+    "id": "storage_and_strides",
+    "sub": "搞清字节数后，掀开 PyTorch 张量的底盖。表面上看它是二维矩阵，底层其实只是一条指向一维连续内存的指针，配上一组步幅元数据。拿 4 乘 4 矩阵举例，往下走一行跨 4 格，往右走一列跨 1 格，第 1 行第 2 列直接算出偏移量 6。切片、view、transpose 都只是改步幅，不拷贝数据——改原张量，视图跟着一起变。",
+    "tts": "Now peel back the hood of a PyTorch tensor. Underneath its grid shape sits a pointer into a flat one-dimensional buffer plus stride metadata. In a four-by-four matrix, stride zero is four and stride one is one, placing row one, column two at flat index six. Slicing, view, and transpose are zero-copy views: they just tweak metadata over the same storage, so mutating one mutates the other.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 20260
+  },
+  {
+    "id": "contiguity_and_gpu",
+    "sub": "零拷贝视图固然免费，却藏着一个经典暗礁：转置之后，元素在底层不再连续排列，紧接着调 view 会直接抛错；必须先调 contiguous 重新排紧，而这一步就会真实开辟新显存、消耗拷贝算力。另外别忘了，新建张量默认躺在 CPU 内存里，只有搬上 GPU，后面的一切并行加速才算真正开张。",
+    "tts": "Views are free, yet they hide a classic trap. Once you transpose a matrix, its elements are no longer contiguous in memory, so calling view immediately throws a runtime error. You must call contiguous first — allocating a fresh copy that costs both memory and compute. And never forget the simplest rule of all: tensors default to CPU memory, so move them onto the GPU before expecting speed.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 20270
+  },
+  {
+    "id": "transpose_headache",
+    "sub": "聊完张量怎么存，来看怎么算。在算 FLOPs 之前，先治一个写 PyTorch 最容易犯迷糊的毛病：满屏的 x 乘 y 点 transpose 负 2、负 1。负 2 是谁？负 1 又是谁？盯久了谁都会数错维度。用 jaxtyping 可以把维度名写进类型注解当文档，但更彻底的解法是用 einops，把受爱因斯坦求和启发的命名维度写进运算本身。",
+    "tts": "Before we count FLOPs, let's fix one of deep learning's biggest bug magnets: staring at x at y dot transpose minus two, minus one and trying to remember which axis minus two even is. Jaxtyping lets you document named axes in type hints, though Python doesn't enforce them. Einops goes further, borrowing Einstein summation notation so readable dimension names drive the computation directly.",
+    "emotion": "E2",
+    "kind": "prose",
     "N": 1,
     "seed": 20300
   },
   {
-    "id": "memory_vs_compute_wall",
-    "sub": "显卡为什么常常跑不满？看芯片内部结构就明白了：海量计算核心紧挨着高带宽显存 HBM，中间却隔着一条有限宽度的传输总线。像逐元素加减或极小批次，数据搬一趟只算一下，核心全在干等，这叫显存受限；只有把矩阵做大，搬一次字节反复算上千次，才能真正吃满算力核。",
-    "tts": "Why do GPUs so often sit underutilized? Look at a cartoon of the chip: blazing-fast compute cores sit next to high-bandwidth memory across a finite bus. Moving bytes from HBM takes far longer than one arithmetic op. Low-reuse work like elementwise ops or tiny batches leaves the cores starving — memory-bound. Only giant matrix multiplies reuse every loaded byte enough times to become compute-bound.",
-    "emotion": "E2",
+    "id": "einsum_bookkeeping",
+    "sub": "einops 里最常用的武器叫 einsum，你可以把它看作自带记账本的广义矩阵乘法。两个三维张量，形状都是 batch、seq、hidden，只要写明左边叫 batch seq1 hidden，右边叫 batch seq2 hidden，输出要 batch seq1 seq2，结果里没出现的 hidden 会自动相乘求和。最爽的是，你再也不用动脑筋想哪边该转置，命名本身就完成了转置。",
+    "tts": "The flagship primitive is einsum — generalized matrix multiplication with spotless bookkeeping. Given two three-dimensional tensors of shape batch, sequence, hidden, you skip the manual transpose and write: batch seq1 hidden, batch seq2 hidden, arrow batch seq1 seq2. Any axis omitted on the right — here, hidden — gets multiplied and summed out automatically. Naming the axes does the transposing for you.",
+    "emotion": "E3",
     "kind": "prose",
     "N": 1,
     "seed": 20310
   },
   {
-    "id": "bf16_speedup",
-    "sub": "这也是为什么只要把矩阵乘法从 float32 切到 bfloat16，实测速度就会成倍飙升：一方面总线搬运的字节数直接减半，另一方面直接点亮了显卡里专攻低精度的 Tensor Core 矩阵计算单元。",
-    "tts": "That's also why switching matrix multiplies from float32 to bfloat16 delivers such a dramatic real-world speedup: you immediately cut memory traffic across the bus in half, and at the same time unlock the GPU's dedicated low-precision Tensor Cores.",
+    "id": "einsum_ellipsis",
+    "sub": "当张量维数进一步涨起来，比如同时带着批大小、序列长度、多头注意力头数，你甚至不用把前面的批次维度一一列全，直接用三个省略号点点点一笔带过。写成点点点 seq1 hidden 配点点点 seq2 hidden 映射到点点点 seq1 seq2，无论外面套了几层批量维度，这段模块化代码都能原封不动直接通用。",
+    "tts": "It gets even cleaner when tensors gain extra leading axes — batch, sequence, attention heads, and beyond. Instead of listing every outer dimension, replace them all with an ellipsis: dot dot dot seq1 hidden, dot dot dot seq2 hidden, arrow dot dot dot seq1 seq2. That broadcasts cleanly over any number of batching dimensions, letting you write modular layers without hard-coding tensor rank.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
     "seed": 20320
   },
   {
-    "id": "four_memory_buckets",
-    "sub": "最后我们打开一张 80 GB H100 的完整显存账本。很多人以为显存里只装模型权重，其实训练瞬间必须同时容下四大块：参数本身、反向梯度、优化器状态，以及前向留存的激活值。",
-    "tts": "Now let's open the complete memory ledger of an eighty-gigabyte H100. Beginners often count only the model weights, yet during training, GPU memory has to juggle four separate buckets at once: parameters, gradients, optimizer states, and intermediate activations.",
+    "id": "einops_reduce",
+    "sub": "第二个常用原语是 reduce，用来替代容易看花眼的 dim 等于负 1。想沿 hidden 维求和，直接写 reduce 点点点 hidden 箭头 点点点，指定 sum；换成 mean、max 或 min 句式完全一致。顺带回答大家常问的问题：用 einops 会变快吗？不会，它只是语法糖，底层会拆解回同样的原生张量算子，零额外加速，但省下无数调试时间。",
+    "tts": "Second primitive: reduce. Rather than decoding x dot sum along dim minus one, write reduce with dot dot dot hidden arrow dot dot dot, passing sum — or swap in mean, max, or min. Students always ask: does einops actually speed anything up? Honestly, no. It's clean syntactic sugar that compiles down to the exact same fast PyTorch primitives, costing nothing while eliminating shape bugs.",
     "emotion": "E3",
     "kind": "prose",
+    "N": 1,
+    "seed": 20330
+  },
+  {
+    "id": "einops_rearrange",
+    "sub": "第三个原语叫 rearrange，专治多头注意力里最常见的维度拆合。假设最后一维总长 8，其实是 2 个头乘以每头 4 维压平拼在一起的。在括号里写上 heads hidden1 并声明 heads 等于 2，rearrange 立刻把它拆成独立的 2 乘 4；乘完 4 乘 4 权重矩阵后，再反过来把括号套回去合并。至于展平顺序，括号里从左到右就唯一锁死了答案。",
+    "tts": "Third primitive: rearrange, built for packed dimensions like multi-head attention. Suppose a final axis of size eight secretly packs two heads of four hidden units. Writing parentheses around heads and hidden1 with heads equal to two unpacks it cleanly, lets you multiply by a four-by-four weight matrix, and packs it right back. And the left-to-right order inside those parentheses removes all row-major versus column-major guesswork.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 20340
+  },
+  {
+    "id": "flops_vs_flops_per_sec",
+    "sub": "现在带着这套张量工具回到算力账本。先理清一个让人抓狂的缩写陷阱——两个读音一模一样的词。小写 s 的 FLOPs 指总计算量：GPT-3 大约 3.14 乘 10 的 23 次方，GPT-4 估测 2 乘 10 的 25 次方，美国曾把监管红线划在 10 的 26 次方。而每秒浮点运算次数一定要带斜杠写成 FLOP/s，它衡量的是硬件跑得多快。",
+    "tts": "Now let's return to resource accounting and count compute. First, a pet peeve: two acronyms pronounced identically that mean completely different things. FLOPs with a lowercase s measures total work — GPT-3 took about three point one four times ten to the twenty-three FLOPs, GPT-4 near two times ten to the twenty-five, and the former US reporting threshold sat at ten to the twenty-six. Hardware speed is FLOPs per second — always write the slash.",
+    "emotion": "E2",
+    "kind": "number",
     "N": 1,
     "seed": 20400
   },
   {
-    "id": "adamw_16_bytes",
-    "sub": "以最常用的 AdamW 为例，在纯 float32 下，每个参数要存 4 字节权重、4 字节梯度，再加上一阶动量 m 和二阶方差 v 各 4 字节——整整 16 字节。也就是说，连一条训练数据都还没进显存，模型就已经吃掉了纯权重体积的四倍空间。",
-    "tts": "Take AdamW in plain float32. Every single parameter needs four bytes for the weight, four bytes for its gradient, plus four bytes each for the first and second moments — m and v. That adds up to sixteen bytes per parameter: four times the raw model size before a single token enters the batch.",
-    "emotion": "E3",
+    "id": "spec_sheet_trap",
+    "sub": "看硬件参数表还有第二个大坑。翻开光鲜的 H100 宣传页，BF16 峰值写着 1,979 万亿次每秒；真上机一测却死活跑不到一半。放大页脚才发现：那是开启 2 比 4 结构化稀疏的数字，稠密矩阵乘必须直接除以 2，真实上限是 989.5 万亿次每秒，对比 A100 是 312 万亿次。记个直觉刻度：8 张 H100 连跑一周，满载大约吐出 5 乘 10 的 21 次方次运算。",
+    "tts": "GPU spec sheets hide their own fine-print trap. NVIDIA's glossy H100 datasheet headlines one thousand nine hundred seventy-nine teraFLOPs per second in bfloat16, yet your benchmarks mysteriously hit half. Read the footnote: that headline assumes two-to-four sparsity. For dense matrices, always divide by two — nine hundred eighty-nine point five teraFLOPs per second, versus three hundred twelve on an A100. Eight H100s running flat out for one week deliver roughly five times ten to the twenty-one FLOPs.",
+    "emotion": "E4",
     "kind": "number",
     "N": 1,
     "seed": 20410
   },
   {
-    "id": "mixed_precision_twist",
-    "sub": "那改用混合精度训练，静态显存会立刻减半吗？这里有个很微妙的反常识：用 bfloat16 存权重和梯度各 2 字节，为了更新稳定还得保留 4 字节的 float32 主权重副本，加上 8 字节优化器状态，加起来依然是 16 字节。它真正省下的是激活值显存，并换来了成倍的矩阵算力。",
-    "tts": "So does mixed-precision training immediately cut that static memory in half? Here's a subtle twist. Keeping weights and gradients in bfloat16 takes two plus two bytes, but stable updates still keep a four-byte float32 master copy alongside eight bytes of float32 AdamW states — still sixteen bytes per parameter. The real payoff is much faster matmuls and cutting activation memory in half without float16 instability.",
-    "emotion": "E4",
-    "kind": "reveal",
-    "N": 4,
+    "id": "matmul_2bdk",
+    "sub": "接着算线性层的计算量：B 个数据点、每个 D 维，乘上一块 D 乘 K 权重矩阵。每个 i、j、k 三元组都要做一次乘法和一次加法，总共 2 乘 B 乘 D 乘 K 次浮点运算。逐元素运算只占 m 乘 n，在矩阵够大时完全被矩阵乘淹没。把 B 看作词元数、D 乘 K 看作参数量，前向公式已经浮现：2 倍词元数乘参数量。",
+    "tts": "Now count FLOPs for a linear layer: data X of shape B by D times weights W of shape D by K. Every i, j, k triple requires one multiply and one add — hardware prices both identically — yielding two times B times D times K FLOPs. Elementwise operations only cost order m times n, dwarfed by large matmuls. Read B as tokens and D times K as parameters, and forward compute is already two times tokens times parameters.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
     "seed": 20420
   },
   {
-    "id": "activations_and_checkpointing",
-    "sub": "而最容易撑爆显存的隐形杀手，正是激活值。因为反传算梯度需要前向的 H1，批次和上下文一拉长，激活值就会飙升。激活重算技术专门破这个局：前向时故意丢弃中间激活，反向用到再临时重算一遍——多花大约三分之一的算力，换回巨大的显存空间。",
-    "tts": "And the quiet memory killer as batch size and context length grow is activations, saved during forward because backward needs them for gradients. Activation checkpointing breaks that wall: throw away intermediate activations on the way forward, and recompute them on the fly during backward — trading roughly a third more compute for massive memory savings.",
+    "id": "cuda_sync_and_mfu",
+    "sub": "算清理论 FLOPs 后，怎么测它在真 GPU 上跑多快？记住：CUDA 核函数异步发射，不加同步直接计时会测出虚假的惊人速度，必须前后都插 torch.cuda.synchronize 屏障。用逻辑 FLOPs 除以真实耗时得到实测速率，再除以官方稠密峰值，就是 MFU——现代大模型跑到 0.5 以上就不错，纯大矩阵乘可近 0.8，掉到 0.1 就说明出大问题了。",
+    "tts": "To turn FLOPs into real wall-clock speed, watch out for a classic GPU gotcha. CUDA launches kernels asynchronously, so timing without barriers prints absurdly fake speeds. Always call torch cuda synchronize before and after the op. Divide logical FLOPs by true elapsed time, then divide by the chip's promised dense peak to get Model FLOPs Utilization, or MFU. Half or higher is healthy for modern LLMs, pure giant matmuls approach zero point eight, and zero point one screams bug.",
     "emotion": "E3",
-    "kind": "prose",
+    "kind": "number",
     "N": 1,
     "seed": 20430
   },
   {
-    "id": "closing_napkin_loop",
-    "sub": "现在回头填满开场两道草稿纸算术：6 乘 700 亿乘 15 万亿，除以 1024 张 H100 在 50% MFU 下的日算力，大约要跑 144 天；8 张 80 GB 显卡共 640 GB，除以每参数 16 字节，扣除激活前上限只有 400 亿参数。矩阵还没开跑，资源账本就已经决定了整场训练能不能装下、要跑多久、要花多少钱。",
-    "tts": "Now come full circle to our two opening questions. Six times seventy billion times fifteen trillion, divided by one thousand twenty-four H100s at fifty percent MFU, comes out to roughly one hundred forty-four days. And eight eighty-gigabyte GPUs give six hundred forty gigabytes — divided by sixteen bytes per parameter, that caps you at forty billion parameters before activations even enter the room. Before a single matrix starts multiplying, resource accounting tells you whether a run will fit, how long it will take, and what it will cost.",
+    "id": "mfu_why_question",
+    "sub": "可问题依然悬在半空：既然 H100 的稠密峰值已经打了对折，为什么我们拼尽全力也常常只能拿到一半的 MFU？甚至一个极其简单的激活函数，实测耗时竟然能比算术本身慢上一千倍？",
+    "tts": "Yet that nagging mystery still hangs in the air. Even after cutting the H100's headline number in half for dense math, why does real training only capture about fifty percent MFU? And how can a dead-simple activation function run a thousand times slower than its arithmetic says it should?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 20440
+  },
+  {
+    "id": "hbm_wall_and_ridge",
+    "sub": "答案藏在数据搬运瓶颈里。把 GPU 看成上下两层：底下是存张量的高带宽显存 HBM，上面是做乘加的计算核心，数据必须搬上去算完再搬回来。在理想流水线重叠下，总耗时取决于搬运与计算里更大的那个。H100 算力 989.5 万亿次每秒，显存带宽 3.35 TB 每秒，两者一除，得出刻在心里的硬件脊点：每搬运 1 字节，芯片能做 295 次浮点运算，约等于 300 次。",
+    "tts": "The culprit is data movement. Picture a GPU in two layers: high-bandwidth memory below, tensor compute cores above. Inputs ride up, get computed, and ride back down. Even with perfect overlap, total time is the max of communication and compute. Divide an H100's nine hundred eighty-nine point five teraFLOPs per second by its three point three five terabytes per second of bandwidth, and you get its ridge point: two hundred ninety-five FLOPs per byte — roughly three hundred.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 20450
+  },
+  {
+    "id": "relu_gelu_memory_bound",
+    "sub": "拿 295 这把尺子量具体算子，直觉瞬间颠覆。一百万维 BF16 向量做 ReLU：读 2N、写 2N 共搬 4N 字节，只做 N 次比较。搬运花 1 微秒，计算只要 1 纳秒，差了一千倍，算术强度仅 0.25。换复杂得多的 GELU 呢？每元素约 20 次运算，强度涨到 5，仍远低于 295——所以尽管 GELU 算术复杂二十倍，实际跑起来和 ReLU 几乎一样快！",
+    "tts": "Measure real ops against two ninety-five, and intuition flips. ReLU on a one-million-element bfloat16 vector reads two N and writes two N bytes for just N comparisons. Memory takes a microsecond while compute takes a nanosecond — a thousand-fold gap, giving an arithmetic intensity of zero point two five. Swap in GELU at twenty FLOPs per element, and intensity rises to five — still way under two ninety-five. Twenty times more math, virtually the exact same wall-clock time.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 20460
+  },
+  {
+    "id": "matvec_vs_matmul_ai",
+    "sub": "再看线性代数家族。向量点积强度仅 0.5；矩阵乘向量搬运 2 倍 N 方字节、做 2 倍 N 方次运算，强度仍只有 1.0——顺手埋个伏笔：大模型推理逐词元生成，本质就是矩阵乘向量，所以天然访存受限。直到两个 N 乘 N 矩阵相乘才彻底反转：搬运 6 倍 N 方字节，计算暴涨到 2 倍 N 立方，强度等于 N 除以 3。N 到 1,024 时强度冲上 341，终于越过 295 喂饱核心！",
+    "tts": "Climb up linear algebra. A dot product hits intensity zero point five. A matrix-vector product moves two N squared bytes for two N squared FLOPs — intensity one. Remember that for inference: generating one token at a time turns linear layers into matrix-vector products, making decoding memory-bound. Matrix-matrix multiplication flips everything: six N squared bytes moved for two N cubed FLOPs gives intensity N over three. At N equals one thousand twenty-four, intensity hits three hundred forty-one — finally clearing two ninety-five.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 20470
+  },
+  {
+    "id": "roofline_synthesis",
+    "sub": "把所有算子画在同一张图上，就是系统工程师最爱的 Roofline 屋顶线图。横轴是算术强度，纵轴是芯片实际兑现的 FLOP/s。左边是显存带宽决定的斜坡，ReLU、点积、矩阵乘向量、GELU 全困在斜坡上，算力再猛也使不出力；只有靠大矩阵和大批量推过 295 这个拐点，才能爬上右边平坦的算力屋顶。Transformer 正是顺着这张图长出来的。",
+    "tts": "Put every op on one chart and you get the roofline plot: arithmetic intensity on the horizontal axis, realized FLOPs per second on the vertical. On the left rises a memory-bandwidth slope where ReLU, dot products, matrix-vector products, and GELU sit trapped while compute cores idle. Push past two ninety-five with large matrices and large batches, and you climb onto the flat compute roof. Transformers rely on giant matmuls precisely to live up there.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 20480
+  },
+  {
+    "id": "deep_net_and_autograd",
+    "sub": "单次矩阵乘的账算清了，接下来串成真正的深度网络，请出反向传播。设想 L 层网络，每层是 D 乘 D 权重矩阵加 ReLU，总参数量 L 乘 D 方。先用极简例子热身自动微分：输入 1 2 3、权重 1 1 1，点积得 6，平方误差算完后调 loss.backward，PyTorch 自动回填叶子参数 w.grad 等于 1 2 3，中间变量默认不留梯度。",
+    "tts": "Now stack those matmuls into a deep network and bring in backpropagation. Picture L layers of D-by-D weight matrices plus ReLU, totaling L times D squared parameters. Quick autograd refresher: take input one, two, three and weights one, one, one. Their dot product is six, squared error against five gives a loss of zero point five, and calling loss dot backward fills w dot grad as one, two, three, leaving non-leaf gradients empty by default.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 20500
+  },
+  {
+    "id": "backward_2x_question",
+    "sub": "刚才我们已经算出，整张网络的前向传播需要 2 N D 次浮点运算。那当你按下 loss.backward 的那一刻，为什么反向传播的算力开销不是同样 2 N D，而是足足翻了一倍，变成 4 N D 呢？",
+    "tts": "We already saw that the forward pass costs two N D FLOPs. So when you call loss dot backward, why doesn't backpropagation cost the same two N D? Why does the backward pass suddenly double to four N D?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 20510
+  },
+  {
+    "id": "chain_rule_two_matmuls",
+    "sub": "把镜头拉近到第二层，h2 等于 h1 乘 W2，谜底瞬间揭晓。链式法则强迫你同时算出两份完全不同的梯度：一份对输入激活值 h1 求导，作为反向信号继续传给前面所有层；另一份对本层权重 W2 求导，用来更新参数。用 einsum 写清爽极了：传给前层时消掉 out 维，算权重梯度时消掉 batch 维，连一次转置都不用背！",
+    "tts": "Zoom into layer two — h2 equals h1 times W2 — and the answer clicks immediately. The chain rule demands two separate gradients at every layer: one with respect to h1 to pass the error message backward, and one with respect to W2 to update the weights. In einsum, both are effortless with zero transpose confusion: contract out to get h1's gradient, and contract batch to get W2's gradient.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 20520
+  },
+  {
+    "id": "backward_flops_4nd",
+    "sub": "数一数这两次 einsum 各花多少 FLOPs。前向把 batch、in、out 三个维度扫一遍，沿 in 求和，花 2 B D_in D_out；反向算激活梯度扫遍同样三个维度，改成沿 out 求和，再花 2 B D_in D_out；反向算权重梯度依旧扫遍这三个维度，改成沿 batch 求和，又花 2 B D_in D_out。一份前向生出两份等价反向，反向不多不少正好两倍：4 N D。",
+    "tts": "Now count their FLOPs. Forward swept every batch, input, and output triple, summing over input for two B times D-in times D-out FLOPs. The activation gradient sweeps that exact same volume summing over output — another two B times D-in times D-out. The weight gradient sweeps it a third time summing over batch. One forward matmul spawns two identical-cost backward matmuls, making backpropagation exactly double: four N D.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 20530
+  },
+  {
+    "id": "six_nd_law_and_caveat",
+    "sub": "把所有层加总起来，那条大模型训练界人尽皆知的黄金法则彻底透明：前向 2 N D 加反向 4 N D，每步完整训练就是 6 N D 次浮点运算。对 Transformer 来说，只要上下文不算特别夸张，6 N D 就是极好的一阶近似；只有当上下文拉得极长、二次复杂度的注意力项开始抬头时，才需要把额外平方项另计进账本。",
+    "tts": "Sum across all layers and the golden rule of LLM training loses all mystery: two N D forward plus four N D backward equals six N D FLOPs per step. As a first-order approximation, this carries straight over to Transformers — with one caveat. Once context lengths grow very long, quadratic self-attention adds extra FLOPs that live outside six N D.",
+    "emotion": "E4",
+    "kind": "number",
+    "N": 1,
+    "seed": 20540
+  },
+  {
+    "id": "init_data_and_hygiene",
+    "sub": "在把梯度交给优化器之前，训练循环还有三道工程保命符。第一，初始化不能裸用标准正态——16,384 维输入会让输出爆大 128 倍，必须按根号输入维度倒数做 Xavier 缩放并截断到正负 3。第二，LLaMA 级 2.8 TB 语料要用 memmap 惰性读取，配锁页内存与异步拷贝。第三，同时锁死 PyTorch、NumPy、Python 三套随机种子，并把模型与优化器状态一起存盘抗崩溃。",
+    "tts": "Before stepping the optimizer, three engineering habits keep real training alive. First, unscaled weights with sixteen thousand three hundred eighty-four inputs blow up outputs by one hundred twenty-eight times — rescale by one over square root of input dimension and truncate to minus three and three. Second, read multi-terabyte datasets like LLaMA's two point eight terabytes through NumPy memmap with pinned, non-blocking GPU transfers. Third, seed PyTorch, NumPy, and Python together, and checkpoint both model and optimizer state because long runs will crash.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 20600
+  },
+  {
+    "id": "optimizer_lineage_and_fp32",
+    "sub": "现在来看显存账本里最吃空间的大户：优化器状态。顺着演化脉络：SGD 不存额外状态；动量法记一阶平均；2011 年的 AdaGrad 累计梯度平方和；RMSProp 改为平方滑动平均；统治大模型的 AdamW 则同时存一阶和二阶矩。关键在于：优化器状态必须用 FP32，因为对微小梯度取平方跨步累加放在 BF16 里极易失稳。于是 AdaGrad 吃 4 字节，AdamW 稳稳吃掉 8 字节每参数。",
+    "tts": "Now meet the quiet giant eating your HBM: optimizer state. Follow the lineage. Plain SGD stores nothing extra, Momentum tracks a moving average of gradients, AdaGrad accumulates squared gradients, RMSProp smooths those squares, and AdamW tracks both first and second moments. Crucially, optimizer states live in float thirty-two — squaring and averaging tiny steps in bfloat16 quickly turns unstable. So AdaGrad costs four bytes per parameter, and AdamW claims a full eight bytes.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 20610
+  },
+  {
+    "id": "four_part_memory_ledger",
+    "sub": "四笔显存账全摆上台面，地图一览无余：BF16 参数占 2 字节，BF16 梯度占 2 字节，FP32 的 AdamW 状态占 8 字节——合起来正是开场那道 12 字节每参数，再加 FP32 主权重副本就是 16 字节。优化器状态不拖慢计算，却死死卡住最大模型规模。而第四笔——激活值显存——与批大小 B、宽度 D、深度 L 成正比，而且每块往往还同时存着 ReLU 前后两份！",
+    "tts": "Put all four terms on the table and the HBM ledger comes into focus: bfloat16 parameters at two bytes, bfloat16 gradients at two bytes, and float-thirty-two AdamW moments at eight bytes — totaling our opening twelve bytes per parameter, or sixteen with a float-thirty-two master copy. Optimizer state rarely slows compute, yet it hard-caps model size. Meanwhile, the fourth term — activations — scales with batch size, width, and depth, often storing both pre- and post-ReLU tensors.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 20620
+  },
+  {
+    "id": "memory_vise_question",
+    "sub": "于是工程上出现了一把两头夹击的铁钳：一方面，我们想要大批量来稳住梯度、把矩阵乘推上 Roofline 计算屋顶；另一方面，批大小和网络深度一涨，激活值显存就线性暴涨直到把 HBM 撑爆。有没有办法既保住大批量，又不被激活值显存挤垮？",
+    "tts": "That traps you in a classic engineering vise. On one side, large batches stabilize gradients up to the critical batch size and push matrix multiplications onto the roofline's compute ceiling. On the other side, activation memory grows linearly with batch size and layer depth until HBM overflows. How do you keep large effective batches without letting activations blow up your memory?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 20630
+  },
+  {
+    "id": "gradient_accumulation",
+    "sub": "第一件脱困武器非常朴素，叫梯度累积。既然整批塞不进显存，就把它切成若干个小微批 micro-batch，每次只对一个微批跑前向和反向，跑完不清空梯度，让 PyTorch 自动把各微批的梯度累加进同一个 .grad 缓冲区。等凑齐大批量除以微批大小的步数后，再统一调用 optimizer.step 并清零梯度。几行代码就能用极小激活显存，换出完全等价的大批量更新。",
+    "tts": "Weapon number one is remarkably simple: gradient accumulation. Slice your target batch into smaller micro-batches, run forward and backward on one at a time, and skip zeroing gradients so PyTorch sums them automatically. After batch size divided by micro-batch size micro-steps, call optimizer step and finally zero the gradients. Just a few lines of code deliver the exact same large-batch update at a fraction of the activation memory.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 20640
+  },
+  {
+    "id": "activation_checkpointing",
+    "sub": "第二件武器叫激活检查点，也叫重计算。推理只需留当前层，训练却默认把全部 L 层的中间激活留在显存。用 torch.utils.checkpoint 包住网络块后，前向故意丢掉中间激活，反向需要时从最近检查点现场重算。扔掉 ReLU 前激活立省一半显存；全不存虽压到常数显存，重算却飙成 L 平方。黄金平衡点是每隔根号 L 层存一次检查点——显存和重算双双压到根号 L 级别！",
+    "tts": "Weapon number two trades compute for memory: activation checkpointing, or rematerialization. Unlike inference, training normally caches every layer's activations. Wrap blocks in torch utils checkpoint, discard intermediate activations in forward, and recompute them from the last checkpoint during backward. Dropping pre-ReLU tensors halves memory right away. Saving zero layers hits constant memory yet explodes recompute to L squared. Checkpointing every square root of L layers hits the sweet spot: square root of L memory and square root of L recompute.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 20650
+  },
+  {
+    "id": "closing_napkin_revisit",
+    "sub": "现在回头再看开场那两张餐巾纸草稿，每一笔数字都已经毫无秘密：144 天来自 6 N D 除以集群稠密算力再乘 MFU，530 亿参数来自 640 GB 除以 12 字节再留出激活余量。一切皆张量，一行代码背后都是字节、FLOPs 与屋顶线的博弈。带着这份资源账本，下节课，我们就真正走进 Transformer 架构的世界。",
+    "tts": "Look back at those two opening napkin calculations now, and every single factor is transparent. One hundred forty-four days comes straight from six N D divided by dense cluster FLOPs per second times MFU. Fifty-three billion parameters comes from six hundred forty gigabytes divided by twelve bytes per parameter, minus room for activations. Everything is tensors, every operation lives on the roofline, and memory trades against compute. Next lecture, we're ready to build the Transformer itself.",
     "emotion": "E5",
     "kind": "prose",
     "N": 1,
-    "seed": 20440
+    "seed": 20660
   }
 ]

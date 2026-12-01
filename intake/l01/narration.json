@@ -1,8 +1,125 @@
 [
   {
+    "id": "course_cold_open",
+    "sub": "欢迎来到斯坦福 CS336，从零构建大语言模型。今天哪怕编程智能体都能一键写出模型代码，为什么还要亲手从头搭一遍？十年前研究者自己写自己训，八年前下载 BERT 做微调，如今多数人只剩写提示词。抽象越高效率越快，可大模型这层抽象到处在渗漏。想做真正的基础研究，必须拆开整套技术栈，亲手造一遍。",
+    "tts": "Welcome to Stanford CS336, Language Models from Scratch. Even when a coding agent can nearly zero-shot a language model, why build one yourself? Ten years ago, researchers trained their own models. Eight years ago, they fine-tuned BERT. Today, most people just prompt. Higher abstractions boost productivity, yet LLM abstractions are leaky. Fundamental research means tearing up the whole stack — and understanding by building.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 11010
+  },
+  {
+    "id": "industrialization_scale",
+    "sub": "可这门课一上来就面临一个现实难题：大语言模型已经彻底工业化了。三年前，GPT-4 约有一点八万亿参数，传闻训练成本一亿美元；如今前沿模型的单次训练账单甚至逼近十亿美元，背后是二十万张 H100 级别的算力集群。更棘手的是，GPT-4 技术报告明确宣布，出于竞争与安全考量，不再公开架构、算力与数据细节。",
+    "tts": "There is one small problem right away: language models have been industrialized. Three years ago, GPT-4 reportedly reached one point eight trillion parameters and cost one hundred million dollars to train. Today, frontier runs approach a billion dollars across clusters of two hundred thousand H100 GPUs. Worse yet, citing competition and safety, the GPT-4 technical report shared zero details on architecture, hardware, compute, or data.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 11020
+  },
+  {
+    "id": "more_is_different",
+    "sub": "前沿大模型触不可及，我们在课上只能训练十亿参数以下的小模型。但规模变了，规律真的会跟着变。第一，算力分布随规模剧烈漂移：小模型里多层感知机只占约百分之四十四的浮点运算，放大到一千七百五十亿参数却飙升到百分之八十，小尺度的注意力优化到了大模型可能失效；第二，许多零样本能力在小模型上纹丝不动，跨过临界规模才会突然涌现。",
+    "tts": "Frontier runs are out of reach, so in class we train sub-billion models. Yet more really is different. First, FLOPs shift with scale: in small models, MLP layers take roughly forty-four percent of compute, whereas at one hundred and seventy-five billion parameters they jump to eighty percent, so small-scale attention tweaks can mislead you. Second, capabilities stay flat until a critical scale triggers sudden emergence.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 11030
+  },
+  {
+    "id": "what_transfers_q",
+    "sub": "如果十亿美元的前沿训练遥不可及，而十亿参数以下的小模型又会表现出完全不同的算力比例与涌现行为，那我们在大学课堂里亲手搭建的一切，究竟有哪些能真正迁移到前沿大模型的世界里？",
+    "tts": "So if billion-dollar frontier runs are out of reach, and sub-billion models show different compute ratios and miss emergent abilities, here is the honest question: what can we learn in a university course that genuinely transfers to frontier scale?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 11040
+  },
+  {
+    "id": "mechanics_mindset_intuitions",
+    "sub": "答案要把知识分成三种。第一种是机理，比如 Transformer 怎么算、模型并行怎么调动 GPU；第二种是思维，也就是时刻剖析性能、压榨硬件、严肃对待缩放规律。这两者都能完美迁移。唯独第三种——哪些架构或数据改动更好的经验直觉，未必能跨尺度照搬。就像提出 SwiGLU 的论文结尾坦白写的：我们给不出解释，只能把它们的成功归功于上天的仁慈。",
+    "tts": "The answer splits knowledge into three buckets. First is mechanics: how Transformers, kernels, and model parallelism drive GPUs. Second is mindset: profiling relentlessly, squeezing hardware, and taking scaling seriously. Both transfer cleanly to the frontier. Only the third — intuitions about which modeling or data tweaks win — stays scale-dependent. Even Noam Shazeer closed his SwiGLU paper by writing: we offer no explanation, we attribute their success to divine benevolence.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 11050
+  },
+  {
+    "id": "bitter_lesson_efficiency",
+    "sub": "很多人误读了「苦涩的教训」，以为只要狂堆算力，算法就不重要了。恰恰相反，真正重要的是能够随规模放大的算法。模型精度本质上等于效率乘以资源。小实验慢一倍无非多等一会儿，可放到前沿规模，哪怕百分之五的效率提升就是几百万美元。OpenAI 的研究显示，二零一二到二零一九年间 ImageNet 的算法效率就提高了四十四倍——硬件乘上算法，突破才会成倍爆发。",
+    "tts": "People also misread the Bitter Lesson as saying scale is everything and algorithms don't matter. In truth, algorithms that scale are what matter, because model accuracy equals efficiency times resources. In a tiny experiment, running twice as slow just means grabbing coffee. At frontier scale, even a five percent gain saves millions. OpenAI measured a forty-four-fold algorithmic efficiency gain on ImageNet from 2012 to 2019 — multiply hardware by algorithms, and progress explodes.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 11060
+  },
+  {
+    "id": "open_ecosystem_history",
+    "sub": "回望历史：从香农一九五零年测算英语熵、N-gram，到本吉奥两千零三年首个神经语言模型，再到注意力、Transformer、BERT、GPT-3 与 Chinchilla，早期开源复现曾步履维艰。但过去三年彻底改写了格局：Llama、Mistral、DeepSeek 与 Qwen 让开源权重直逼闭源前沿，而 OLMo 与斯坦福 Marin 项目更公开了代码、论文与数据。即便步入智能体时代，GPU、梯度与 Transformer 仍是共同底座。",
+    "tts": "Zoom out across history: from Shannon's 1950 English entropy and n-grams, to Bengio's 2003 neural model, attention, Transformers, BERT, GPT-3, and Chinchilla, early open replications like OPT struggled. Then the last three years changed everything. Open-weight leaders like Llama, Mistral, DeepSeek, and Qwen now rival closed frontiers, while OLMo and Stanford's Marin share weights, code, papers, and data. Even in the agent era, GPUs, gradients, and Transformers remain the bedrock.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 11070
+  },
+  {
+    "id": "pillar_basics",
+    "sub": "整门 CS336 沿着五大支柱展开，对应五次不给脚手架、只给单元测试的作业。第一支柱是基础：从零实现 BPE 分词器、现代 Transformer 与训练循环——涵盖 SwiGLU、RoPE、RMSNorm、分组与潜在注意力、混合专家 MoE，以及 Mamba 与门控 DeltaNet 等混合架构，加上 AdamW 与 Kimi K2 采用的 Muon 优化器。每项抉择都在表达力、黄金稳定区与硬件速度之间走钢丝。",
+    "tts": "CS336 follows five pillars, mirrored by five scratch-built assignments with unit tests instead of scaffolding. Pillar one is Basics: building a BPE tokenizer, modern Transformer, and training loop from nothing. That spans SwiGLU, RoPE, RMSNorm, grouped and latent attention, Mixture of Experts, linear hybrids like Mamba and Gated DeltaNet, plus AdamW and Muon from Kimi K2. Every choice balances expressivity, a Goldilocks stability zone, and hardware speed.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 11080
+  },
+  {
+    "id": "pillar_systems",
+    "sub": "第二支柱是系统：压榨硅片的每一分潜能。先学会算账——用 N 个参数训 D 个词元，大约花掉六倍 N 乘 D 次浮点运算。拿英伟达 B200 来说，BF16 算力达二点二五千万亿次每秒，显存带宽每秒八太字节，但算力远离显存，数据搬运才是瓶颈。于是我们用 Triton 写融合算子减少读写，跨数千张 GPU 集合通信切分状态，并攻克预填充与逐词解码的推理难题。",
+    "tts": "Pillar two is Systems: squeezing every drop from silicon. First comes resource accounting — training N parameters on D tokens costs roughly six times N times D FLOPs. An NVIDIA B200 delivers two point two five petaflops in BF16 and eight terabytes per second of memory bandwidth, yet data movement still dominates. We write fused Triton kernels that read once and compute twice, shard state across thousands of GPUs, and optimize prefill versus memory-bound decode.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 11090
+  },
+  {
+    "id": "pillar_scaling_laws",
+    "sub": "第三支柱是缩放定律。手握十的二十五次方次浮点预算——相当于几千万美元——你只有一次机会，无法在全尺寸试错。思维必须转向设计「缩放配方」实现超参数迁移，此时可预测性与最优性同等重要。在六乘十的十八次方到三乘十的二十一次方上拟合 Chinchilla 曲线，经典法则是数据量约等于参数量的二十倍，比如七百亿模型配一点四万亿词元，而推理向小模型则会刻意多训数据。",
+    "tts": "Pillar three is Scaling Laws. With ten to the twenty-fifth FLOPs — tens of millions of dollars — you get one shot, with no room for brute-force tuning. You design a scaling recipe with hyperparameter transfer, making predictability as vital as optimality. Sweep small budgets from six times ten to the eighteen to three times ten to the twenty-one, fit the Chinchilla rule of twenty tokens per parameter — one point four trillion for seventy billion — and extrapolate before spending.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 11100
+  },
+  {
+    "id": "pillar_data",
+    "sub": "第四支柱是数据：你喂什么，模型就会什么。先立评测标尺——内部看未污染数据上平滑的困惑度，对外看贴近真实的外部基准。干净文本不会从天而降，原始 Common Crawl 网页、PDF、书籍、论文与代码库充满杂讯与版权问题。必须逐步提取正文、用分类器过滤、用 MinHash 去重、混合来源并做合成改写，贯通预训练、长上下文中训练与智能体后训练。",
+    "tts": "Pillar four is Data, because data shapes what your model can do. First build evaluations: smooth internal perplexity on uncontaminated held-out text for development, alongside ecologically valid external benchmarks. Clean text never falls from the sky. Raw Common Crawl HTML, PDFs, books, papers, and code carry noise and licensing questions. You extract text, filter with classifiers, deduplicate with MinHash, mix sources, and rewrite synthetically across pre-training, mid-training, and agentic post-training.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 11110
+  },
+  {
+    "id": "pillar_alignment",
+    "sub": "第五支柱是对齐。全监督的下一词元预测造出满身潜能的基座模型；经过监督微调后，我们转向弱监督——因为挑毛病往往比亲手生成容易得多。让模型生成多份回复，由人类、数学和代码验证器或大模型裁判打分，再用 PPO、DPO 或 GRPO 更新。大规模强化学习下，协调推理采样与训练集群、兼顾吞吐与策略新鲜度，本身就是一场分布式系统大战。",
+    "tts": "Pillar five is Alignment. Full next-token supervision builds a base model packed with potential, not yet a helpful assistant. After supervised fine-tuning, we turn to weak supervision, because critiquing an answer is often easier than generating one. The model rolls out responses, humans, formal math-and-code verifiers, or model judges score them, and PPO, DPO, or GRPO updates weights. At scale, orchestrating rollout and training servers without drifting off-policy becomes a major systems challenge.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 11120
+  },
+  {
+    "id": "efficiency_unifying_lens",
+    "sub": "回望五大支柱，贯穿始终的只有一根红线：效率——在固定的硬件、算法与数据预算下，榨出最强的模型。系统削减访存，数据过滤不把梯度浪费在垃圾上，缩放定律省下调参算力，而分词把原始字节流压短，还赋予模型自适应计算的能力：高频片段一格带过，稀缺信息细细拆开。现在，正式进入第一单元：分词。",
+    "tts": "Step back across all five pillars, and one unifying lens ties them together: efficiency — getting the best model from fixed hardware, algorithms, and data. Systems trims memory traffic. Filtering stops wasting gradients on junk. Scaling laws cut tuning cost. And tokenization compresses raw bytes into shorter sequences while enabling adaptive computation: one token for routine stretches, multiple tokens for rare regions. That brings us straight to Unit One: Tokenization.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 11130
+  },
+  {
     "id": "cold_open",
-    "sub": "大模型里最让人头疼、却又绕不开的一环，就是分词。很多看起来像模型本身犯傻的怪毛病，比如拼不对单词、简单算术翻车、非英语表现差一截，甚至末尾多一个空格就弹警告，追到根上，其实全都出在分词这一步。",
-    "tts": "Tokenization is the gnarliest, most unavoidable part of working with large language models. A lot of the weirdness that looks like the model itself acting strangely — struggling with spelling, botching simple arithmetic, doing worse on non-English text, or even throwing a warning over a single trailing space — actually traces all the way back to tokenization.",
+    "sub": "正如 Percy 在课上力荐的 Andrej Karpathy 分词课所说，分词是大模型里最让人头疼、却又绕不开的一环。很多看似模型犯傻的怪毛病，比如拼不对单词、简单算术翻车、非英语表现差一截，甚至末尾多一个空格就弹警告，追到根上，其实全都出在分词这一步。",
+    "tts": "As Andrej Karpathy noted in the tokenization deep dive Percy recommends in class, tokenization is the gnarliest, most unavoidable part of large language models. A lot of weirdness that looks like the model acting strangely — struggling with spelling, botching simple arithmetic, doing worse on non-English text, or triggering a warning over a single trailing space — actually traces all the way back to tokenization.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -10,35 +127,53 @@
   },
   {
     "id": "token_atom",
-    "sub": "在 Transformer 的世界里，文本不会直接输入神经网络。分词器先把字符串翻译成一串整数，也就是 token，解码时再翻回文字。你可以把 token 看作大模型的原子，上下文窗口按它算，嵌入表按它查，一切都以它为单位。",
-    "tts": "Inside a Transformer, raw text never goes straight into the neural network. A tokenizer first translates strings into sequences of integers, called tokens, and decodes them back into text. Think of tokens as the atoms of a language model: context windows are measured in them, embedding tables are indexed by them — everything runs in units of tokens.",
+    "sub": "在 Transformer 的世界里，文本不会直接输入神经网络。原始文本是 Unicode 字符串，而语言模型定义在整数词元序列的概率分布上。分词器先把字符串编码成整数，再无损解码回原样，必须严格往返还原。你可以把词元看作大模型的原子：上下文窗口按它算，嵌入表按它查，一切都以它为单位。",
+    "tts": "Inside a Transformer, raw text never enters the network directly. Text is a Unicode string, while a language model defines a distribution over integer token sequences. A tokenizer encodes strings into integers and decodes them back — and it must round-trip cleanly. Think of tokens as the atoms of a language model: context windows are measured in them, embedding tables are indexed by them, and everything runs in units of tokens.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
     "seed": 10110
   },
   {
-    "id": "unicode_limit",
-    "sub": "那问题来了：计算机里每个字符本来就有一个整数编号，也就是 Unicode 码点，为什么不直接拿码点当 token？一方面，Unicode 大约有十五万个字符，词表太庞大；更麻烦的是，这个标准还在不断更新，并不稳定。",
-    "tts": "So here's the natural first question: every character on a computer already has an integer ID — its Unicode code point. Why not just feed those code points directly as tokens? For one, Unicode has roughly a hundred and fifty thousand characters, which makes the vocabulary way too huge. Worse yet, the standard keeps evolving, so it isn't even stable.",
+    "id": "compression_ratio_metric",
+    "sub": "怎么衡量一把分词器？看压缩比，也就是原始字节数除以词元数。拿课堂这句包含英文、地球表情和中文「你好」的二十字节字符串来说，现代分词器如 GPT-5 把它压成八个词元，压缩比就是二十除以八，等于二点五。压缩比越高，序列越短，二次注意力越省力。但怪现象立刻露头：单词会吞掉前面的空格，两个 hello 编号毫无关系，数字也被切成几位一小段。",
+    "tts": "How do we score a tokenizer? By its compression ratio: raw UTF-8 bytes divided by tokens. Take Percy's lecture string — Hello, Earth emoji, Ni Hao — which spans twenty bytes. A modern tokenizer like GPT-5 packs it into eight tokens, a compression ratio of two point five bytes per token. Higher ratios shrink sequences and spare quadratic attention. Yet quirks appear immediately: words bind to leading spaces, two hellos get unrelated IDs, and numbers split every few digits.",
     "emotion": "E3",
-    "kind": "prose",
+    "kind": "number",
+    "N": 1,
+    "seed": 11140
+  },
+  {
+    "id": "unicode_limit",
+    "sub": "从零设计分词器，第一个方案是字符级。每个 Unicode 字符本来就有整数码点，在 Python 里用 ord 就能拿到——字母 a 是九十七，地球表情是十二万七千七百五十七，用 chr 还能还原。可那二十字节的字符串要占十三个词元，压缩比只有一点五四。更麻烦的是，Unicode 约有十五万个字符，绝大多数极其生僻，词表庞大又空洞，而且标准还在年年更新。",
+    "tts": "Let's build a tokenizer from scratch. Attempt one is character-based. Every Unicode character already has a code point via Python's ord — A is ninety-seven, the Earth emoji is one hundred twenty-seven thousand seven hundred fifty-seven — and chr decodes it back. Yet our twenty-byte string takes thirteen tokens, a ratio of just one point five four. Worse, Unicode has roughly one hundred fifty thousand characters, most of them rare, wasting vocabulary on an evolving standard.",
+    "emotion": "E3",
+    "kind": "number",
     "N": 1,
     "seed": 10120
   },
   {
     "id": "utf8_tradeoff",
-    "sub": "于是我们退一步，用 UTF-8 把每个字符编成一到四个字节。这样词表立刻小到只剩 256 个取值，任何语言和符号都不会漏。可如果一个字节就算一个 token，原本很短的话也会被拉成极长的序列，有限的上下文窗口和二次增长的注意力根本吃不消。",
-    "tts": "Instead, we step down to UTF-8, encoding every character into one to four raw bytes. Immediately, the vocabulary shrinks to just two hundred and fifty-six values, covering every language and symbol without exception. The catch is that if one byte equals one token, even short sentences stretch into enormous sequences — and both the finite context window and quadratic attention quickly choke.",
+    "sub": "于是试第二个方案：字节级。用 UTF-8 把每个字符编成一到四个字节——字母 a 占一字节，中文每字三字节，地球表情四字节。这样词表立刻小到只剩零到二百五十五这二百五十六个固定取值，任何语言和符号都不会漏。可代价是压缩比跌到最低点一点零：二十字节就是二十个词元，短句也被拉成极长序列，有限的上下文窗口和二次注意力根本吃不消。",
+    "tts": "Attempt two steps down to bytes. UTF-8 encodes every character into one to four raw bytes — A takes one, Chinese characters take three, and our Earth emoji takes four. Immediately, the vocabulary shrinks to a fixed two hundred and fifty-six values covering every script without exception. The catch is a compression ratio stuck at one point zero: twenty bytes become twenty tokens, stretching prose into long sequences that choke finite context windows and quadratic attention.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
     "seed": 10130
   },
   {
+    "id": "word_tokenizer_oov",
+    "sub": "既然字符和字节都太碎，第三个方案就是经典自然语言处理的按词切分。用空格或正则把句子拆成单词，课堂里那句带超长英文词的四十四字节句子，只切成五段，压缩比高达八点八，而且每个词元都有清晰语义。可惜词表不仅庞大而且根本无界，生僻词学不充分，测试时一旦碰到训练没见过的生词，只能粗暴换成未知词标记，直接破坏困惑度。",
+    "tts": "What about attempt three — classic word-based tokenization? Split on spaces or a regex, and Percy's forty-four-byte test sentence with that famously long Mary Poppins word drops to just five chunks, an impressive compression ratio of eight point eight with human-meaningful units. Yet word tokenization breaks down fast: the vocabulary is huge and actually unbounded, rare words barely train, and any unseen word at test time collapses into an ugly unknown token that corrupts perplexity.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 11150
+  },
+  {
     "id": "core_question",
-    "sub": "既要保住 UTF-8 字节流这个万无一失的底座，又想把序列压短、还能自由调节词表大小，模型处理文本的基本单位到底该怎么造出来？",
-    "tts": "So how do we keep this rock-solid foundation of raw UTF-8 bytes, while still compressing sequences down and letting us tune the vocabulary size freely? How do we actually build the basic units of text?",
+    "sub": "字符级词表虚胖，字节级序列太长，词级又无界且动不动冒出未知词。既要保住二百五十六字节 UTF-8 这个万无一失的底座，又想把高频片段压短、消灭未知词、还能自由调节词表大小，模型处理文本的基本单位到底该怎么造出来？",
+    "tts": "Character tokens bloat the vocabulary, byte tokens bloat the sequence, and word tokens break on unknown words. So how do we keep that rock-solid two-hundred-fifty-six-byte UTF-8 foundation, compress common stretches into compact sequences, eliminate unknown tokens completely, and dial our vocabulary size freely? How do we actually build the atoms of text?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
@@ -46,8 +181,8 @@
   },
   {
     "id": "bpe_idea",
-    "sub": "答案就是字节对编码，BPE。它的想法非常朴素：既然序列太长，就反复扫描当前序列，找出出现次数最多的那一对相邻元素，铸造一个全新的 token 放进词表，再把序列里所有这一对都替换成它。",
-    "tts": "The answer is Byte Pair Encoding — BPE. The idea is remarkably simple: since our sequence is too long, we repeatedly scan it, find the pair of adjacent elements that appears most frequently, mint a brand-new token into the vocabulary, and replace every occurrence of that pair with the new token.",
+    "sub": "答案就是字节对编码，BPE。它是一九九四年菲利普·盖奇发明的数据压缩算法，两千一十六年进入神经机器翻译，随后由 GPT-2 确立为大模型标准。想法极其朴素：直接从语料统计里训练词表——反复扫描序列，找出出现次数最多的相邻对，铸造新词元写进词表，再把序列里所有这一对替换成它。高频串自动合为一体，生僻串优雅退化为更小子块，彻底告别未知词。",
+    "tts": "The answer is Byte Pair Encoding — BPE. Invented by Philip Gage in 1994 for compression, adapted to neural machine translation in 2016, and brought to LLMs by GPT-2, the idea is wonderfully simple. Train on raw corpus statistics: scan the sequence, find the most frequent adjacent pair, mint a new token ID, and replace every occurrence. Common stretches fuse into single tokens, while rare strings gracefully split into smaller pieces with zero unknown tokens.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -55,8 +190,8 @@
   },
   {
     "id": "bpe_trace",
-    "sub": "拿一段只有四个字母的十一格序列来看：第一轮把出现最多的相邻对合成 Z，序列立刻从十一格缩成九格，词表从四涨到五；接着把下一对出现最多的合成 Y，缩成七格、词表到六；第三轮再合并成 X，十一格就压成了五格，词表也只涨到七。",
-    "tts": "Take an eleven-token sequence built from just four letters. In round one, we merge the most common adjacent pair into Z: the sequence immediately shrinks from eleven down to nine, while the vocabulary grows from four to five. Next, we merge the most frequent pair into Y — down to seven, vocabulary six. One more merge into X compresses all eleven elements into five, with a vocabulary of only seven.",
+    "sub": "拿一段只有四个字母的十一格序列来看：第一轮把出现最多的相邻对 a 和 a 合成 Z，序列立刻从十一格缩成九格，词表从四涨到五；接着把下一对出现最多的 a 和 b 合成 Y，缩成七格、词表到六；第三轮把 Z 和 Y 合成 X，十一格就压成了五格，词表也只涨到七。",
+    "tts": "Take an eleven-token sequence built from four letters. In round one, we merge the most common adjacent pair — A and A — into Z: the sequence shrinks from eleven down to nine, while the vocabulary grows from four to five. Next, we merge A and B into Y — down to seven, vocabulary six. One more merge of Z and Y into X compresses all eleven elements into five, with a vocabulary of only seven.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -64,17 +199,17 @@
   },
   {
     "id": "bpe_to_bytes",
-    "sub": "把这套办法搬回真实文本，只不过起点换成 256 个原始字节：一遍遍合并最常见的相邻字节对，往词表里添新编号，既压短了训练序列，也顺手学出了一套把任意新文本编成编号、再还原回文字的规则。",
-    "tts": "Bringing this back to real text just means starting from the two hundred and fifty-six raw bytes. Round after round, we merge the most common adjacent byte pairs and append new IDs to the vocabulary. That compresses the training sequence, and at the same time gives us a complete set of rules to encode any new text into IDs — and decode it right back.",
+    "sub": "搬到真实字节上，看课堂短句「the cat in the hat」，共十八个 UTF-8 字节，底座是零到二百五十五。第一轮，字节一百一十六和一百零四也就是 t 与 h 出现两次，合成二百五十六，长度缩到十六；第二轮把二百五十六和 e 合成二百五十七，代表 the；第三轮再拼上空格合成二百五十八，压到十二个词元，压缩比升到一点五。编码新句「the quick brown fox」，开头的 the 加空格立刻合为二百五十八，也能无损还原。",
+    "tts": "Now run byte-level BPE on Percy's example: the cat in the hat, eighteen UTF-8 bytes over base vocabulary zero to two fifty-five. Round one merges bytes one-sixteen and one-oh-four — T and H — into two fifty-six, shrinking to sixteen tokens. Round two merges two fifty-six with E into two fifty-seven for the. Round three adds the space to mint two fifty-eight, reaching twelve tokens and a one point five compression ratio. On the quick brown fox, the-plus-space immediately folds into two fifty-eight and decodes right back.",
     "emotion": "E3",
-    "kind": "prose",
+    "kind": "number",
     "N": 1,
     "seed": 10170
   },
   {
     "id": "encode_order_q",
     "sub": "训练结束以后，我们手里有了一整张从上往下学出来的合并表。可当一段全新文本进来，画面里同时有两对都能合并时，编码器到底该先合哪一对？",
-    "tts": "Once training finishes, we hold an ordered merge table built from top to bottom. Now suppose a brand-new string comes in, and two different pairs are both eligible to merge at the same time. Which pair should the encoder merge first?",
+    "tts": "Once training finishes, we hold an ordered merge table built from top to bottom. Now suppose a brand-new string comes in, and two different adjacent pairs are both eligible to merge at the same time. Which pair should the encoder merge first?",
     "emotion": "E1",
     "kind": "question",
     "N": 4,
@@ -82,8 +217,8 @@
   },
   {
     "id": "encode_min_rank",
-    "sub": "顺序绝不能乱。合并表是自上而下长出来的，后面的新规则往往依赖前面已经合好的编号，比如先有了 256，才能继续往后合。所以编码时每一步都要扫描当前所有相邻对，优先执行合并表里编号最早的那一条，直到再也没有可合并的对为止。",
-    "tts": "The order is strict. Because the merge table grows from the top down, later rules often depend on tokens created earlier — you have to form token two fifty-six before you can build on top of it. So at every step, the encoder scans all adjacent pairs currently in the sequence and applies whichever merge has the lowest index in the table, repeating until nothing left can merge.",
+    "sub": "顺序绝不能乱。合并表是自上而下长出来的，后面的新规则往往依赖前面已经合好的编号，比如必须先有二百五十六的 th，才能继续合出二百五十七的 the。所以编码时每一步都要扫描当前所有相邻对，优先执行合并表里编号最早的那一条，直到再也没有可合并的对为止。",
+    "tts": "The order is strict. Because the merge table grows from the top down, later rules often depend on earlier tokens — you have to form two fifty-six for T-H before two fifty-seven for T-H-E can even exist. So at every step, the encoder scans all adjacent pairs currently in the sequence and applies whichever merge has the lowest index in the table, repeating until nothing left can merge.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -91,8 +226,8 @@
   },
   {
     "id": "decode_bytes",
-    "sub": "解码正好倒过来走。拿到一串整数编号后，先按词表把每个编号查回对应的原始字节，顺次拼成一整条字节流，最后再按 UTF-8 解码成字符串。",
-    "tts": "Decoding runs cleanly in reverse. Given a sequence of integer token IDs, we look up each ID in the vocabulary to recover its raw bytes, concatenate them into a single byte stream, and finally decode that stream as UTF-8 back into a string.",
+    "sub": "解码正好倒过来走。拿到一串整数编号后，先按词表把每个编号查回对应的原始字节片段，顺次拼成一整条字节流，最后再按 UTF-8 解码成字符串。",
+    "tts": "Decoding runs cleanly in reverse. Given a sequence of integer token IDs, we look up each ID in the vocabulary to recover its raw byte slice, concatenate them into a single continuous byte stream, and finally decode that stream as UTF-8 back into a string.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -100,8 +235,8 @@
   },
   {
     "id": "invalid_utf8",
-    "sub": "听起来很简单，但这里藏着一个很容易报错的坑。单独解码 97 会顺顺利利吐出字母 a，可如果只丢一个 128 进去，UTF-8 会直接报错。因为 128 的二进制是 1 后面跟七个 0，按 UTF-8 的格式规定，它只能跟在多字节字符后面，绝不能当开头。",
-    "tts": "It sounds trivial, yet there's a classic trap hiding right here. Decoding ninety-seven on its own happily gives you the letter A. Feed in a lone one hundred and twenty-eight, though, and UTF-8 throws an error immediately. In binary, one twenty-eight is a one followed by seven zeros — under UTF-8's rules, that's a continuation byte that can follow a multi-byte character, never start one.",
+    "sub": "听起来很简单，但这里藏着一个很容易报错的坑。单独解码九十七会顺顺利利吐出字母 a，可如果只丢一个一百二十八进去，UTF-8 会直接抛出异常。因为一百二十八、也就是十六进制 0x80 的二进制是 1 后面跟七个 0，按 UTF-8 规定，它只能跟在多字节字符后面当续字节，绝不能当开头。",
+    "tts": "It sounds trivial, yet a classic trap hides here. Decoding ninety-seven on its own happily gives you the letter A. Feed in a lone one hundred and twenty-eight, though, and UTF-8 throws a decode error immediately. In binary, one twenty-eight — hex zero-x-eight-zero — is a one followed by seven zeros, a continuation byte that can follow a multi-byte character, never start one.",
     "emotion": "E2",
     "kind": "number",
     "N": 1,
@@ -110,7 +245,7 @@
   {
     "id": "errors_replace",
     "sub": "并不是任意一串字节都能拼成合法的 UTF-8。要是语言模型采样时吐出了一组对不上的字节编号，标准做法是在解码时开启替换模式，把无法解析的字节换成那个熟悉的菱形问号占位符，而不是让整条输出直接崩溃。",
-    "tts": "Not every arbitrary sequence of bytes forms valid UTF-8. If a language model samples a stray combination of byte tokens that don't line up, standard decoders run with errors set to replace — substituting any unparseable byte with that familiar diamond question-mark placeholder, instead of crashing the entire output.",
+    "tts": "Not every arbitrary sequence of bytes forms valid UTF-8. If a language model samples stray byte tokens that don't line up, standard decoders run with errors set to replace — substituting any unparseable byte with that familiar diamond question-mark placeholder, instead of crashing the output.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -118,8 +253,8 @@
   },
   {
     "id": "regex_why",
-    "sub": "把纯字节 BPE 搬到真实大模型之前，还有一道绕不开的工序。如果直接对整篇语料做合并，像句尾的标点会和高频词反复粘在一起，同一个词带上句号、感叹号、问号就会被焊出好几个不同编号，白白浪费宝贵的词表名额。",
-    "tts": "Before raw byte-level BPE goes into a production model, there's one more essential step. If you run merges blindly across an entire corpus, punctuation keeps fusing onto common words. One word followed by a period, an exclamation mark, or a question mark ends up welded into separate token IDs, burning precious slots in the vocabulary.",
+    "sub": "把纯字节 BPE 搬到真实大模型之前，还有几道绕不开的工业工序。首先，如果直接对整篇语料做合并，句尾标点会和高频词反复粘在一起，同一个词带上句号、感叹号、问号就会被焊出好几个不同编号，白白浪费宝贵的词表名额。",
+    "tts": "Before raw byte-level BPE enters a production model, a few essential engineering steps remain. First, running merges blindly across an entire corpus fuses punctuation onto common words. One word followed by a period, exclamation mark, or question mark gets welded into separate token IDs, burning precious vocabulary slots.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -127,17 +262,26 @@
   },
   {
     "id": "regex_split",
-    "sub": "GPT-2 的做法是先用一条正则表达式把文本预切分成一串独立片段，把字母、数字、标点和空白隔开，规定合并绝不跨越这些边界。更微妙的是，规则会习惯性地把前面那个空格挂在词头，所以空格加单词经常作为一个整体词元出现。",
-    "tts": "GPT-2 solves this by pre-splitting text with a regular expression into isolated chunks — separating letters, numbers, punctuation, and whitespace — and forbidding merges from ever crossing those boundaries. Subtle detail: the pattern deliberately attaches the preceding space onto the front of a word, which is why space-plus-word so often lives as a single token.",
+    "sub": "GPT-2 的做法是先用一条正则表达式把文本预切分成独立片段，把缩写、字母、数字、标点和空白隔开，规定合并绝不跨越这些边界。更微妙的是，规则会刻意把前面那个空格挂在词头，所以空格加单词经常作为一个整体词元出现。",
+    "tts": "GPT-2 solves this by pre-tokenizing text with a regular expression into isolated chunks — separating contractions, letters, numbers, punctuation, and whitespace — and forbidding merges across those walls. Subtle twist: the pattern deliberately attaches the preceding space onto the front of each word, which is why space-plus-word so often lives as a single token.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
     "seed": 10310
   },
   {
+    "id": "bpe_engineering_speed",
+    "sub": "接下来是 CS336 作业一最真实的工程痛点：速度。课堂示范版编码函数每次都要把整张合并表从头扫一遍——五万词表就要空转五万次，跑在真实语料上极其缓慢。工业实现会只索引文本里真正出现的相邻对，把预切分后的词块并行处理，必要时干脆离开 Python，用 Rust 或 C 写核心循环，像 tiktoken 那样拉满吞吐。",
+    "tts": "Next comes the real engineering hurdle of CS336 Assignment One: speed. The toy encoder in lecture loops through every single rule in the merge table — fifty thousand passes for a fifty-thousand-token vocabulary — which crawls on real text. Fast implementations index only active adjacent pairs, parallelize over pre-tokenized chunks, and when Python itself slows you down, drop into Rust or C just like OpenAI's tiktoken.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 11160
+  },
+  {
     "id": "special_tokens",
-    "sub": "这也能解释为什么 GPT-2 的词表大小是 50257 这个看似奇怪的数字：256 个原始字节，加上正好五万次合并，最后多出来的第 50257 个，就是文档结束标记。这类特殊词元不走 BPE 合并，而是由独立规则直接截获，专门用来分隔不同文档和对话角色。",
-    "tts": "That also explains why GPT-2's vocabulary size is that oddly specific number: fifty thousand two hundred and fifty-seven. You get two hundred and fifty-six raw bytes, plus exactly fifty thousand merges, and one final slot for the end-of-text marker. Special tokens like this bypass BPE altogether — they're intercepted directly to separate documents and conversation roles.",
+    "sub": "这也正好解释了为什么 GPT-2 的词表大小是五万零二百五十七这个奇怪数字：二百五十六个原始字节，加上正好五万次合并，最后多出来的第五万零二百五十七个，就是文档结束标记。这类特殊词元不走 BPE 合并，而是由独立规则直接截获，用来分隔文档、对话角色与工具调用。",
+    "tts": "That also explains GPT-2's oddly specific vocabulary size: fifty thousand two hundred and fifty-seven. You get two hundred and fifty-six raw bytes, plus fifty thousand BPE merges, and one final slot for the end-of-text marker. Special tokens like this bypass BPE altogether — they're intercepted directly to separate documents, chat roles, and tool calls.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -145,8 +289,8 @@
   },
   {
     "id": "vocab_tradeoff",
-    "sub": "那词表是不是越大越好？并不是。词表变大，序列确实变短，注意力能看到更长的前文；但嵌入表和输出层线性矩阵会成倍膨胀，生僻词元在训练里露面太少很难学充分，单个词元里塞进太多字符，也会让模型一步前向计算来不及细细消化。所以现代模型通常把词表折中在几万到十几万之间。",
-    "tts": "So is a larger vocabulary always better? Not quite. Growing the vocabulary shortens sequences so attention sees further back, but the embedding table and output projection swell proportionally. Rare tokens show up too seldom during training to learn well, and cramming too many characters into a single token leaves the model less room to process them in one forward pass. Modern models usually settle somewhere between tens of thousands and a few hundred thousand tokens.",
+    "sub": "那词表是不是越大越好？并不是。词表变大，压缩比提高、注意力能看更远；但嵌入表和输出层矩阵会成倍膨胀，生僻词元在训练里露面太少学不充分，单个词元塞进太多字符也会让一步前向计算来不及消化。所以现代多语言模型通常折中在五万到二十万之间。",
+    "tts": "So is a larger vocabulary always better? Not quite. Growing the vocabulary boosts compression and lets attention see further back, yet the embedding table and output projection swell proportionally. Rare tokens appear too seldom to learn well, and packing too many characters into one token starves each character of forward-pass compute. Modern multilingual models typically settle between fifty thousand and two hundred thousand tokens.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -154,8 +298,8 @@
   },
   {
     "id": "vocab_surgery",
-    "sub": "而且词表并不是焊死不能动的。到了对话微调阶段，如果要给模型新增角色或工具标记，只需要做一次温和的微创扩容：在嵌入表和输出线性层末尾多加几行新参数，随机初始化后配合微调，就能把新词元接进原来的架构里。",
-    "tts": "Better still, a vocabulary isn't welded shut forever. When you move to chat fine-tuning and need new role or tool markers, you only need gentle model surgery: append a few freshly initialized rows to the embedding table and the final output head, keep the existing weights intact, and fine-tune the new tokens right into the architecture.",
+    "sub": "而且词表并不是焊死不能动的。到了对话微调阶段，如果要新增角色或工具标记，只需要做一次温和的微创扩容：在嵌入表和输出线性层末尾多加几行新参数，用小随机值初始化，保留旧权重不动，配合微调就能把新词元接进原来的架构里。",
+    "tts": "Better still, a vocabulary isn't welded shut forever. When you move to chat fine-tuning and need new role or tool markers, you only need gentle model surgery: append a few freshly initialized rows to the embedding table and final output head, keep existing weights intact, and fine-tune those new tokens right into the architecture.",
     "emotion": "E3",
     "kind": "prose",
     "N": 1,
@@ -163,8 +307,8 @@
   },
   {
     "id": "revisit_loop",
-    "sub": "现在回过头看开场那几个怪毛病，每一条其实都一目了然。因为模型眼里从来没有单个字母，只有一个个压缩后的词块，拼写、反转和竖式算术自然吃力；而多字节编码的中文被切得更碎，同样一句话就会白白吃掉更多上下文位置。",
-    "tts": "Now look back at those opening quirks — every single one clicks into place. Because the model never sees individual letters, only compressed chunks, tasks like spelling, reversing strings, and column arithmetic are genuinely awkward. Meanwhile, multi-byte languages like Chinese get sliced into far more pieces, quietly burning through much more of the context window for the exact same sentence.",
+    "sub": "现在回头看开场那几个怪毛病，每一条都一目了然。模型眼里没有单个字母，只有压缩后的词块，拼写 strawberry、反转字符串和竖式算术自然吃力；而多字节编码的中文在旧词表里被切得更碎——同样一句谢谢，英文只要两个词元，中文却要六个，白白消耗三倍上下文。",
+    "tts": "Now look back at those opening quirks — every single one clicks into place. Because the model sees compressed chunks rather than letters, spelling strawberry, reversing strings, and column arithmetic are genuinely awkward. Meanwhile, multi-byte languages like Chinese slice into far more pieces — in GPT-2, Thank you takes two tokens while the Chinese equivalent takes six, burning three times as much context.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
@@ -172,8 +316,8 @@
   },
   {
     "id": "trailing_space_bug",
-    "sub": "至于末尾多敲一个空格为什么会弹警告，原因就藏在刚才说的空格前缀里。训练语料里，空格通常和后面的词绑成同一个编号，比如空格加 shop 是 6128；你在提示词末尾硬塞一个孤立空格，它就成了单独的 220，把原本一体的词元劈成两半，模型立刻掉出了熟悉的训练分布。",
-    "tts": "And why does a single trailing space at the end of your prompt trigger a warning? The culprit is that leading-space habit we just saw. In training data, a space usually binds to the word right after it — space-plus-shop is a single token, sixty-one twenty-eight. Stick an isolated space at the very end of your prompt, and it turns into standalone token two twenty, splitting a familiar unit in two and knocking the model straight out of its training distribution.",
+    "sub": "至于末尾多敲一个空格为什么会弹警告，原因就藏在前导空格里。训练语料里，空格通常和后面的词绑成同一个编号，比如空格加 shop 是六千一百二十八；你在提示词末尾硬塞一个孤立空格，它就成了单独的二百二十，逼得后面的 shop 拆成二万四千六百四十三，模型立刻掉出了熟悉的训练分布。",
+    "tts": "And why does a trailing space trigger a warning? Blame that leading-space habit. In training data, a space binds to the next word — space-plus-shop is single token sixty-one twenty-eight. Stick an isolated space at the end of your prompt, and it becomes standalone token two twenty, forcing shop into token twenty-four thousand six hundred forty-three and knocking the model straight out of its training distribution.",
     "emotion": "E3",
     "kind": "number",
     "N": 1,
@@ -181,8 +325,8 @@
   },
   {
     "id": "glitch_token_mystery",
-    "sub": "最离奇的案子，叫作幽灵词元。研究者把模型的嵌入表做聚类时，发现了一小撮诡异的词元，比如一个名叫 SolidGoldMagikarp 的串。只要你在提示词里让模型复述它，模型就会突然答非所问、胡言乱语，仿佛瞬间坏掉一样。",
-    "tts": "The strangest failure mode of all is what researchers call glitch tokens. When people clustered a model's embedding table, they found a bizarre pocket of outlier tokens — including a string called SolidGoldMagikarp. Simply asking the model to repeat that word caused it to suddenly derail into complete nonsense, as if something inside had snapped.",
+    "sub": "最离奇的案子，叫作幽灵词元。研究者把模型的嵌入表做聚类时，发现了一小撮诡异的离群词元，比如一个名叫 SolidGoldMagikarp 的串。只要你在提示词里让模型复述它，模型就会突然答非所问、胡言乱语，仿佛瞬间坏掉一样。",
+    "tts": "The strangest failure mode of all is what researchers call glitch tokens. When people clustered a model's embedding table, they found a bizarre pocket of outlier tokens — including a string called SolidGoldMagikarp. Simply asking the model to repeat that word caused it to derail into complete nonsense, as if something inside had snapped.",
     "emotion": "E2",
     "kind": "prose",
     "N": 1,
@@ -190,17 +334,26 @@
   },
   {
     "id": "glitch_token_cause",
-    "sub": "真相依然出在分词这一步。这个论坛用户名在训练分词器的语料里频繁出现，被合进词表占了一个专属编号；可到了真正训练大模型的阶段，这份论坛数据并没有出现。于是嵌入表里这一行自随机初始化后从未更新过，像未初始化的内存一样，一旦在推理时被点名，就会直接引发未定义行为。",
-    "tts": "Once again, tokenization is the smoking gun. That Reddit username appeared so often in the tokenizer's training data that it earned its own dedicated token ID. Yet when it came time to train the language model itself, that forum data wasn't in the mix. So its row in the embedding table stayed frozen at random initialization — like uninitialized memory, triggering undefined behavior the moment you invoke it at inference time.",
+    "sub": "真相依然出在分词这一步。这个论坛用户名在训练分词器的语料里频繁出现，被合进词表占了一个专属编号；可到了真正训练大模型的阶段，这份论坛数据并没有出现。于是嵌入表里这一行自随机初始化后从未更新过，像未初始化的内存一样，一旦推理点名就会引发未定义行为。",
+    "tts": "Once again, tokenization is the smoking gun. That Reddit username appeared so often in the tokenizer's training data that it earned its own dedicated token ID. Yet when it came time to train the language model itself, that forum data wasn't in the mix. So its embedding row stayed frozen at random initialization — like uninitialized memory, triggering undefined behavior the moment you invoke it.",
     "emotion": "E4",
     "kind": "reveal",
     "N": 4,
     "seed": 10430
   },
   {
+    "id": "tokenizer_free_horizon",
+    "sub": "课程尾声，Percy 笑着说他每年都盼着明年不用再讲分词了。终极梦想是端到端直接处理原始字节，像 ByT5、MegaByte、BLT 和最新的 H-Net 都在朝这条路推进。虽然它们还没在前沿规模取代 BPE，但即便未来真的消灭了分词器，任何替代方案仍须满足两条深层原则：把低信噪比的原始输入——无论是文本、视频还是 DNA——提炼成高层抽象，并按信息密度做自适应计算。",
+    "tts": "Near the end of lecture, Percy jokes that every year he hopes to stop teaching tokenization. The dream is pure end-to-end modeling on raw bytes, explored by ByT5, MegaByte, BLT, and recent H-Net models. None have replaced BPE at frontier scale yet. Still, even if tokenizers eventually vanish, any successor must satisfy two deeper principles: lifting low signal-to-noise inputs — text, video, or DNA — into sequence abstractions, and allocating adaptive computation across variable chunks.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 11170
+  },
+  {
     "id": "closing_end",
-    "sub": "从同一段数据写成 JSON 要 116 个词元、换成 YAML 只要 99 个，到嵌入表里每一行参数的命运，分词器悄悄决定了模型看见世界的颗粒度，也决定了每一轮计算的上下文与算力账单。理解大语言模型，必须从把字拼成词元这一步开始。",
-    "tts": "From the exact same data taking one hundred and sixteen tokens in JSON versus ninety-nine in YAML, down to the fate of every row in the embedding table, the tokenizer quietly sets the granularity at which a model sees the world — along with its context budget and compute bill. Truly understanding large language models begins right here, with how raw characters are forged into tokens.",
+    "sub": "从同一段数据写成 JSON 要一百一十六个词元、换成 YAML 只要九十九个，到嵌入表里每一行参数的命运，分词器悄悄决定了模型看见世界的颗粒度，也写下了效率链条上的第一笔上下文与算力账单。从零理解大语言模型，必须从把字拼成词元开始；下一讲，我们将掀开 GPU 引擎盖，正式算清每一笔显存与浮点账。",
+    "tts": "From the same data taking one hundred and sixteen tokens in JSON versus ninety-nine in YAML, down to the fate of every embedding row, the tokenizer quietly sets the granularity at which a model sees the world — and writes the opening line on CS336's efficiency bill. Understanding language models from scratch begins right here, with how raw bytes are forged into tokens. Next time, we open the hood on GPU resource accounting and count every FLOP.",
     "emotion": "E5",
     "kind": "prose",
     "N": 1,
