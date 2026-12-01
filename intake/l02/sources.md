@@ -1,90 +1,76 @@
-# 资料来源与事实核对 · L02 全片（矩阵开跑前：PyTorch、einops 与资源账本）
+# 资料来源与事实核对 · L02 完整原课 44 分钟正片版（矩阵开跑前：PyTorch、einops 与资源账本）
 
-## 一手课堂实录与官方代码
-1. **Stanford CS336 · Lecture 2: PyTorch, Resource Accounting（Spring 2026，Percy Liang）**
-   - 官方课程录像：https://www.youtube.com/watch?v=kuYAsz7zspQ
-   - 本地逐字英文字幕：`local/transcripts/l02/cs336-l02-2026.en.txt`（全长 `00:00:05–01:17:18`）
-2. **Stanford CS336 官方讲义代码 `lecture_02.py`**
-   - 本地文件：`local/transcripts/l02/lecture_02.py`
-   - 公开仓库参考：https://github.com/stanford-cs336/lectures
-3. **课程内直接引用的技术文档、论文与博客**
-   - NVIDIA A100 Tensor Core GPU Datasheet：https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf
-   - NVIDIA H100 Tensor Core GPU Datasheet：https://resources.nvidia.com/en-us-tensor-core/nvidia-tensor-core-gpu-datasheet
-   - NVIDIA Transformer Engine FP8 Primer：https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html
-   - FP8 Formats for Deep Learning (Micikevicius et al., 2022)：https://arxiv.org/pdf/2209.05433.pdf
-   - Mixed Precision Training (Micikevicius et al., 2017)：https://arxiv.org/pdf/1710.03740.pdf
-   - PyTorch Tensors / Strides / AMP 文档：https://pytorch.org/docs/stable/tensors.html 、https://pytorch.org/docs/stable/amp.html
-   - Einops Basics Tutorial：https://einops.rocks/1-einops-basics/
-   - Glorot & Bengio (2010), *Understanding the difficulty of training deep feedforward neural networks* (Xavier Init)：https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf
-   - Duchi, Hazan & Singer (2011), *Adaptive Subgradient Methods (AdaGrad)*：https://www.jmlr.org/papers/volume12/duchi11a/duchi11a.pdf
-   - Rajbhandari et al. (2019), *ZeRO: Memory Optimizations Toward Training Trillion Parameter Models*
-   - Dzmitry Bahdanau, *The FLOPs Calculus of Language Model Training*：https://medium.com/@dzmitrybahdanau/the-flops-calculus-of-language-model-training-3b19c1f025e4
-   - Lambda Labs, *Demystifying GPT-3*：https://lambdalabs.com/blog/demystifying-gpt-3
-   - NVIDIA Blog, *How to Optimize Data Transfers in CUDA C/C++*（Pinned Memory）：https://developer.nvidia.com/blog/how-optimize-data-transfers-cuda-cc/
+## 一手视频与官方源码
+- **Stanford CS336 Spring 2026 Lecture 2 (Percy Liang, *PyTorch & Resource Accounting*)**: https://www.youtube.com/watch?v=kuYAsz7zspQ (`local/transcripts/l02/cs336-l02-2026.en.txt`, `00:00:05–01:17:18`)
+- **Stanford CS336 Official Executable Lecture `lecture_02.py`**: https://github.com/stanford-cs336/spring2025-lectures/blob/main/lecture_02.py (`local/transcripts/l02/lecture_02.py`, lines `1–988`)
+- **CS336 Assignment 1 (*Basics* — Transformer Implementation & Resource Accounting)**: https://github.com/stanford-cs336/assignment1-basics
 
 ---
 
-## 全部公式、基准数据与算例逐项核对
+## Act 1 · 餐巾纸算账哲学：Marin 实证与两道封底大题 · Napkin Math: Marin Validation & Two Frontier Riddles
 
-### 1. 开场餐巾纸算账（Act 1）
-- **Marin scaling law 实测**（`[00:00:09]`）：基于多组小模型 isoFLOPs 曲线拟合缩放律，大模型实跑 loss 落在预测值 `0.05` 误差内。
-- **问题 1（70B 模型 × 15T tokens × 1,024 张 H100 训练时长）**：
-  - 总计算量：$\text{FLOPs} = 6 \times 70 \times 10^9 \times 15 \times 10^{12} = 6.30 \times 10^{24}\text{ FLOPs}$。
-  - 单卡 H100 稠密 BF16 峰值：`1979e12 / 2 = 989.5e12 FLOP/s`（`989.5 TFLOP/s`）。
-  - 集群日有效算力（`MFU = 0.5`）：`989.5e12 × 0.5 × 1024 × 86400 = 4.37723e22 FLOPs/day`。
-  - 训练天数：`6.30e24 / 4.37723e22 = 143.93` 天（课堂口播 `[00:02:46]` 为 `143` 天，即约 `144` 天 / 近五个月）。
-- **问题 2（8 张 H100 用 AdamW 可训练的最大参数量）**：
-  - 总 HBM：`8 × 80 GB = 640 GB`。
-  - 2026 课堂口径（`[00:03:13]`）：BF16 参数 `2B` + BF16 梯度 `2B` + FP32 AdamW 一/二阶矩 `4B + 4B` = **`12` 字节/参数** → `640 GB / 12 B ≈ 53.3B`（口播约 `53 billion`）。
-  - `lecture_02.py:80–82` 补充口径：全 FP32（`4+4+4+4`）或含 FP32 主权重副本的混合精度（`2+2+4+4+4`）为 **`16` 字节/参数** → `640 GB / 16 B = 40B`。
-  - 共同前提：均尚未计入随 batch size 和序列长度增长的激活值显存。
+- **Stanford Marin Live Scaling Forecast (`ΔL ≤ 0.05`)**: Verified in `cs336-l02-2026.en.txt` `[00:00:09–00:00:55]`: smaller isoFLOP runs fit a compute-optimal scaling law whose out-of-sample forecast matched the completed Marin run's validation loss within `0.05`, with an extrapolation curve plotted out toward GPT-5 loss levels.
+- **Riddle 1 — `70B × 15T` Training Duration on `1,024 H100s`**: Verified in `lecture_02.py` L71–76 and `cs336-l02-2026.en.txt` `[00:02:04–00:02:49]`:
+  - Total training compute: $C = 6 \times 70\times 10^9 \times 15\times 10^{12} = 6.30 \times 10^{24}\text{ FLOPs}$.
+  - H100 dense BF16 peak: `1979e12 / 2 = 989.5e12 FLOP/s` (`989.5 TFLOP/s`, halving the `1,979 TFLOP/s` 2:4 sparse Tensor Core datasheet figure).
+  - Cluster daily output at `MFU = 0.5`: $1024 \times 989.5\times 10^{12} \times 0.5 \times 86400 = 4.37723 \times 10^{22}\text{ FLOPs/day}$.
+  - Exact elapsed days: $6.30\times 10^{24} / 4.37723\times 10^{22} = 143.9266\text{ days} \approx 144\text{ days}$ (spoken rounded integer `143` days at `[00:02:46]`, ~5 months).
+- **Riddle 2 — Naive `AdamW` Parameter Ceiling on `8 × 80 GB H100s`**: Verified in `cs336-l02-2026.en.txt` `[00:02:50–00:03:49]` and `lecture_02.py` L78–85:
+  - Total node HBM: $8 \times 80\text{ GB} = 640\text{ GB}$ (`6.40e11` bytes).
+  - Spring 2026 classroom mixed-precision ledger (`2B` BF16 params + `2B` BF16 grads + `4B` FP32 `m` + `4B` FP32 `v` = `12 B/param`): $640\text{ GB} / 12 = 53.33\text{B} \approx 53.3\text{B}$ parameters.
+  - `lecture_02.py` L80–82 ledger (naive full FP32 `4+4+4+4` or ZeRO-style mixed precision retaining a `4B` FP32 master weight copy `2+2+4+4+4`, citing Rajbhandari et al., 2019, *ZeRO*): $640\text{ GB} / 16 = 40\text{B}$ parameters; both omit dynamic `O(B · S · D · L)` activations (`Caveat 2`).
+- **Course References & Three-Tier Framework**: Verified in `lecture_02.py` L29–41 and `[00:03:53–00:04:43]`, linking John Thickstun's *Transformer Mathematical Description*, Jay Alammar's *Illustrated Transformer* / *Illustrated GPT-2*, and CS336's Mechanics / Mindset / Intuitions framework.
 
-### 2. 浮点精度与张量内存（Act 2）
-- **FP32（单精度）**：`32 bits` = `1` 符号 + `8` 指数 + `23` 尾数 = `4 bytes`。`torch.zeros(4, 8)` 占 `32 × 4 = 128 bytes`。
-- **GPT-3 单块 FFN 权重矩阵**（`lecture_02.py:123`、`[00:07:53]`）：`(12288 × 4) × 12288 = 603,979,776` 个 FP32 元素 × `4 bytes` = `2,415,919,104 bytes` = `2,304 MiB` ≈ `2.3 GB`。
-- **FP16（半精度）**：`16 bits` = `1` 符号 + `5` 指数 + `10` 尾数 = `2 bytes`。`torch.tensor([1e-8], dtype=torch.float16)` 下溢为 `0`（最小正规数约 `6.1e-5`，最小次正规数约 `5.96e-8`）。
-- **BF16（Brain Floating Point，Google Brain 2018）**：`16 bits` = `1` 符号 + `8` 指数 + `7` 尾数 = `2 bytes`。动态范围与 FP32 相同，`1e-8` 不下溢。
-- **FP8（2022 标准）**：两种变体——`E4M3`（范围 `[-448, 448]`，更高分辨率）与 `E5M2`（范围 `[-57344, 57344]`，更大动态范围）。
-- **NVFP4（2025/2026）**：每值仅 `4 bits`（局部离散值落在 `[-6, 6]`），靠分块缩放因子（block-wise scaling）保住全局动态范围；课堂例举 **Nemotron-3 Super**（`[00:14:38]`）完成 FP4 训练。
-- **PyTorch Strides & Views**（`lecture_02.py:205–274`）：`4×4` 矩阵 `stride(0) = 4`、`stride(1) = 1`，元素 `(1, 2)` 的一维平坦下标 `1×4 + 2×1 = 6`；切片、`view`、`transpose` 均为零拷贝视图（`same_storage == True`），但 `transpose` 后非连续，再次 `view` 报 `RuntimeError`，需 `.contiguous()` 复制新内存。
+## Act 2 · 浮点表示与低精度演化：从 FP32 到 NVFP4 · Floating-Point Physics: FP32 to NVFP4
 
-### 3. `einops` 命名维度原语（Act 3）
-- `jaxtyping` 注解：`Float[torch.Tensor, "batch seq heads hidden"]`（仅文档标注，无运行时强制）。
-- `einsum(x, y, "batch seq1 hidden, batch seq2 hidden -> batch seq1 seq2")` 与省略号广播 `"... seq1 hidden, ... seq2 hidden -> ... seq1 seq2"`。
-- `reduce(x, "... hidden -> ...", "sum")`（支持 `sum`/`mean`/`max`/`min`）。
-- `rearrange(x, "... (heads hidden1) -> ... heads hidden1", heads=2)` 对 `(2, 3, 8)` 拆分为 `(2, 3, 2, 4)`，乘 `W (4, 4)` 后再合并回 `"... (heads hidden2)"`。
-- 性能说明（`[00:23:47]`）：语法糖，底层降级为同样的张量原语，不引入额外神奇加速。
+- **DeepSeek 3.2 Checkpoint & Zero-Waste Allocation**: DeepSeek 3.2 tensor table inspection verified at `[00:05:06–00:05:18]`; `torch.empty(4, 8)` + in-place `nn.init.trunc_normal_(x, mean=0, std=1, a=-2, b=2)` verified at `lecture_02.py` L98–102.
+- **Byte Accounting (`128B` vs GPT-3 `2.3 GB` FFN Weight)**: Verified at `lecture_02.py` L116–124 & L921–922 and `[00:07:15–00:08:00]`: `torch.zeros(4, 8)` defaults to `float32` (`4 bytes`), consuming $32 \times 4 = 128\text{ bytes}$; a single GPT-3 feedforward projection `torch.empty(12288 * 4, 12288)` in `float32` consumes $49152 \times 12288 \times 4 = 2,415,919,104\text{ bytes} = 2,304\text{ MiB} \approx 2.3\text{ GiB}$ (`2.42 GB` decimal).
+- **IEEE-754 `FP32`, `FP16` Underflow, and Google Brain `BF16`**: Verified at `lecture_02.py` L107–150 and `[00:06:08–00:10:52]`:
+  - `float32`: `1` sign + `8` exponent + `23` mantissa (`4B`, max $\approx 3.40 \times 10^{38}$).
+  - `float16`: `1` sign + `5` exponent + `10` mantissa (`2B`, max `65,504`, min positive subnormal $\approx 5.96\times 10^{-8}$); `torch.tensor([1e-8], dtype=torch.float16)` evaluates to exact `0.0` (`assert x == 0`).
+  - `bfloat16` (Google Brain, 2018): `1` sign + `8` exponent + `7` mantissa (`2B`); preserves `float32`'s 8-bit exponent range (`torch.tensor([1e-8], dtype=torch.bfloat16) != 0`).
+- **FP8 (`E4M3` / `E5M2`), `NVFP4` Microscaling (`Nemotron-3 Super`), & 1-Bit Q&A**:
+  - `FP8` (Micikevicius et al., 2022, `arXiv:2209.05433`; Peng et al., 2023, `arXiv:2310.18313`; `lecture_02.py` L151–156, L915–917): `E4M3` spans `[-448, 448]` for forward activations/weights; `E5M2` spans `[-57344, 57344]` for gradients with NVIDIA Transformer Engine scaling factors.
+  - `NVFP4` (`[00:13:45–00:16:08]`): 4-bit E2M1 (`16` signed bit patterns `±0, ±0.5, ±1, ±1.5, ±2, ±3, ±4, ±6` inside `[-6, 6]`) paired with block-wise microscaling factors; Percy cites NVIDIA's **Nemotron-3 Super** (`[00:14:38]`) pretrained in FP4, and contrasts post-training 1-bit quantization against unsolved 1-bit from-scratch frontier pretraining (`[00:16:09–00:16:59]`).
 
-### 4. FLOPs、MFU、算术强度与 Roofline（Act 4）
-- **历史大模型算力标尺**（`lecture_02.py:404–406`）：GPT-3 (2020) `3.14e23 FLOPs`；GPT-4 (2023) 估测 `2e25 FLOPs`；美国行政令上报阈值 `1e26 FLOPs`（2025 年撤销）。
-- **GPU 算力规格**（`lecture_02.py:932–946`）：
-  - A100：FP32 `19.5 TFLOP/s`，BF16/FP16 `312 TFLOP/s`。
-  - H100：FP32 `67.5 TFLOP/s`，BF16/FP16 稀疏标称 `1979 TFLOP/s`，**稠密折半 `989.5 TFLOP/s`**；HBM 显存带宽 **`3.35 TB/s`**（课堂口播 `3.3 TB/s`）。
-  - 8 张 H100 单节点跑 1 周：`8 × 7 × 86400 × 989.5e12 = 4.788e21 ≈ 5e21 FLOPs`。
-- **矩阵乘 FLOPs**：`(B × D) @ (D × K)` = `2 B D K` = `2 × (# tokens) × (# params)`；元素级运算为 `O(m n)`。
-- **CUDA 计时与 MFU**：异步发射需前后 `torch.cuda.synchronize()`；`MFU = actual FLOP/s / promised dense FLOP/s`；现代训练 `>= 0.5` 为佳，纯大矩阵乘可达 `~0.8`，`0.1` 往往意味实现缺陷。
-- **H100 脊点（Accelerator Intensity / Ridge Point）**：`989.5 TFLOP/s ÷ 3.35 TB/s = 295.4 ≈ 295 FLOPs/byte`（经验值记约 `300`）。
-- **五种算子的算术强度实算（BF16 = 2 bytes）**：
-  1. ReLU（`N = 10^6`）：搬运 `2N + 2N = 4N` 字节，算 `N` 次比较；`T_comm ≈ 1.19e-6 s` vs `T_comp ≈ 1.01e-9 s`（差约 1,000 倍）；`AI = 0.25` << `295` → **访存受限**。
-  2. GELU（`N` 维）：搬运 `4N` 字节，算 `~20N` FLOPs；`AI = 5` << `295` → **依然访存受限**（与 ReLU 实际耗时几乎一致）。
-  3. 向量点积（长 `N`）：搬运 `~4N` 字节，算 `2N - 1` FLOPs；`AI ≈ 0.5` → **访存受限**。
-  4. 矩阵-向量乘（`N` × `N×N`）：搬运 `~2N^2` 字节，算 `2N^2` FLOPs；`AI ≈ 1.0` → **访存受限**（解释单 token 自回归推理为何天然访存受限）。
-  5. 矩阵-矩阵乘（`N×N` × `N×N`）：搬运 `6N^2` 字节，算 `2N^3` FLOPs；`AI = N / 3`。当 `N = 1024` 时 `AI = 341.3`（口播 `340`）> `295` → **计算受限**！
+## Act 3 · 张量底层解剖：存储、步长、零拷贝视图与设备拓扑 · Under the Hood of Tensors: Storage, Strides & Devices
 
-### 5. 反向传播与 `6 N D` 推导（Act 5）
-- 极简自动微分算例（`lecture_02.py:488–501`）：`x = [1, 2, 3]`、`w = [1, 1, 1]`、`pred_y = 6`、`loss = 0.5 * (6 - 5)^2 = 0.5` → `w.grad = [1, 2, 3]`。
-- 两层网络 `h2 = h1 @ W2`：
-  - 前向 `h2 = einsum(h1, W2, "batch in, in out -> batch out")`：`2 B D_in D_out` FLOPs。
-  - 反向激活梯度 `h1.grad = einsum(h2.grad, W2, "batch out, in out -> batch in")`：`2 B D_in D_out` FLOPs。
-  - 反向权重梯度 `W2.grad = einsum(h2.grad, h1, "batch out, batch in -> in out")`：`2 B D_in D_out` FLOPs。
-  - 汇总：前向 `2 N D` + 反向 `4 N D` = **`6 N D`**（长上下文时二次注意力项 $O(S^2)$ 另计）。
+- **1D Storage, Stride Formula & Zero-Copy Aliasing**: Verified in `lecture_02.py` L205–259 & L951–953: on `4 × 4` float32 tensor `x`, `x.stride(0) == 4` and `x.stride(1) == 1`, mapping `(r=1, c=2)` to `1 * 4 + 2 * 1 = 6`. On `2 × 3` tensor `x`, `x[0]`, `x[:, 1]`, `x.view(3, 2)`, and `x.transpose(1, 0)` satisfy `x.untyped_storage().data_ptr() == y.untyped_storage().data_ptr()`, and mutating `x[0][0] = 100` mutates `y[0][0] == 100`.
+- **Non-Contiguous `RuntimeError` & `.contiguous()` Allocation**: Verified in `lecture_02.py` L260–274: `y = x.transpose(1, 0)` has strides `(1, 3)` (`not y.is_contiguous()`), causing `y.view(2, 3)` to raise `RuntimeError: view size is not compatible with input tensor's size and stride`; calling `y.contiguous()` allocates a separate storage buffer (`not same_storage(x, y)`).
+- **Elementwise Ops, `triu` Mask & Batched `@`**: Verified in `lecture_02.py` L276–313: `[1, 4, 9].rsqrt() == [1, 1/2, 1/3]`; `torch.ones(3, 3).triu()` zeroes lower-triangular entries for causal masking; `torch.ones(4, 8, 16, 32) @ torch.ones(32, 2)` yields `torch.Size([4, 8, 16, 2])`.
+- **CPU/GPU Allocation & `pin_memory` + `non_blocking` DMA**: Verified in `lecture_02.py` L164–192 & L683–699 (citing NVIDIA CUDA Data Transfer Guide): two `32 × 32` FP32 tensors on `cuda:0` allocate $2 \times 32 \times 32 \times 4 = 8,192\text{ bytes}$; `x.pin_memory()` locks pageable host RAM so `x.to(device, non_blocking=True)` streams asynchronously over PCIe via DMA while CPU and GPU overlap.
 
-### 6. 初始化、数据加载、优化器与降显存双术（Act 6）
-- **初始化方差爆炸**（`lecture_02.py:579–605`）：`input_dim = 16384`，未缩放 `randn` 令输出尺度放大 $\sqrt{16384} = 128$ 倍；按 `1 / sqrt(input_dim)`（Xavier 尺度）并截断至 `[-3, 3]` 可稳定激活尺度。
-- **数据加载与容错**（`lecture_02.py:674–740, 876–894`）：LLaMA 训练语料达 `2.8 TB`，用 `np.memmap` 惰性映射；`pin_memory()` + `non_blocking=True` 异步拷贝；三处随机数种子（`torch`/`numpy`/`random`）；定期保存 `model.state_dict()` + `optimizer.state_dict()`。
-- **完整显存四件套**（`[01:09:25]`）：参数 `2P`（BF16）+ 梯度 `2P`（BF16）+ 优化器状态（FP32：AdaGrad `4P` / AdamW `8P`）+ 激活值 `2 B D L`（或含 pre/post-ReLU 两份）。
-- **梯度累积（Gradient Accumulation）**：拆成 micro-batch 累加 `.grad`，每 `batch_size / micro_batch_size` 步更新并 `zero_grad()`。
-- **激活检查点（Activation Checkpointing / Rematerialization）**（`[01:13:19–01:16:14]`）：
-  - 丢弃块内 pre-ReLU 激活即可省去约一半激活显存；
-  - 全存 `L` 层：`O(L)` 显存、`O(L)` 计算；全不存：`O(1)` 显存、`O(L^2)` 重算；
-  - 每隔 $\sqrt{L}$ 层存一次检查点：**`O(sqrt(L))` 显存 + `O(sqrt(L))` 重算开销**。
+## Act 4 · 告别维度灾难：`jaxtyping` 与 `einops` 张量代数 · Readable Tensor Algebra: jaxtyping & einops
+
+- **`jaxtyping` Shape Signatures**: Verified in `lecture_02.py` L336–345: `x: Float[torch.Tensor, "batch seq heads hidden"] = torch.ones(2, 2, 1, 3)` provides zero-overhead static documentation unless paired with a runtime type-checker.
+- **Einstein Summation & `einops.einsum` / `...` Broadcasting**: Verified in `lecture_02.py` L318–321 & L347–363 (Einstein, 1916; Rogozhnikov, 2022, *Einops*) and `[00:19:17–00:22:48]`: `einsum(x, y, "batch seq1 hidden, batch seq2 hidden -> batch seq1 seq2")` contracts `hidden` on `(2, 3, 4)` inputs without `.transpose(-2, -1)`, and `"... seq1 hidden, ... seq2 hidden -> ... seq1 seq2"` broadcasts over arbitrary leading dimensions.
+- **`einops.reduce` & `einops.rearrange` Multi-Head Pipeline**: Verified in `lecture_02.py` L365–392 and `[00:22:55–00:26:55]`: `reduce(x, "... hidden -> ...", "sum")` generalizes `sum/mean/max/min`; `rearrange(x, "... (heads hidden1) -> ... heads hidden1", heads=2)` splits `(2, 3, 8)` into `(2, 3, 2, 4)`, transforms via `4 × 4` `einsum`, and merges back via `"... heads hidden2 -> ... (heads hidden2)"`. Left-to-right ordering inside parentheses uniquely specifies row-major layout (`[00:26:31]`), and pattern compilation lowers directly to native PyTorch ops with zero GPU kernel slowdown (`[00:23:47]`).
+
+## Act 5 · 算力账本与屋顶线模型：FLOPs、MFU 与算术强度 · Compute Accounting & The Roofline Model
+
+- **Historical Compute Landmarks & GPU Specs**: Verified in `lecture_02.py` L399–416 & L925–949 and `[00:27:38–00:30:35]`: GPT-3 (`3.14e23` FLOPs, Lambda Labs 2020), GPT-4 (`~2e25` FLOPs), former US EO reporting threshold (`1e26` FLOPs, revoked 2025), 8 × H100s for 1 week ($8 \times 604800 \times 989.5\times 10^{12} = 4.788\times 10^{21}\text{ FLOPs}$); A100 (`19.5` FP32 / `312 TFLOP/s` BF16) vs H100 (`67.5` FP32 / `989.5 TFLOP/s` dense BF16, `3.35 TB/s` HBM SXM datasheet).
+- **Matmul `2BDK` Rule, CUDA Synchronization & MFU**: Verified in `lecture_02.py` L417–481 & L955–975 and `[00:30:54–00:39:12]`: `(B × D) @ (D × K)` executes `2 B D K = 2 × tokens × params` FLOPs (`1` mul + `1` add per triple); `time_matmul` places `torch.cuda.synchronize()` both before and after `a @ b` over `5` trials; `MFU = actual / promised` (`>= 0.5` strong for LLM training, `~0.8` pure giant matmul, `0.1` bug).
+- **H100 Roofline Ridge Point & 5-Operator BF16 Arithmetic Intensity Showdown**: Verified in `cs336-l02-2026.en.txt` `[00:40:27–00:57:05]`:
+  - H100 BF16 Ridge Point: $989.5\times 10^{12} / 3.35\times 10^{12} = 295.37 \approx 295\text{ FLOPs/byte}$ (~`300`).
+  - `ReLU` (`N = 10^6`, BF16 `2B`): $4N = 4\text{ MB}$ moved ($T_{\text{comm}} \approx 1.19\,\mu\text{s}$) vs $N = 10^6$ ops ($T_{\text{comp}} \approx 1.01\,\text{ns}$, ~`1,000×` gap), $\text{AI} = 0.25 \ll 295$.
+  - `GELU`: $4N$ bytes moved vs $\sim 20N$ FLOPs, $\text{AI} = 5 \ll 295$ — identical $\sim 1.19\,\mu\text{s}$ wall-clock runtime to `ReLU`.
+  - Vector dot product: $\sim 4N$ bytes vs $2N - 1$ FLOPs, $\text{AI} \approx 0.5$.
+  - Matrix-vector product: $2N^2 + 4N$ bytes vs $2N^2$ FLOPs, $\text{AI} \approx 1.0$ (explaining memory-bound single-token autoregressive decoding).
+  - Matrix-matrix product (`N × N`): $6N^2$ bytes vs $2N^3$ FLOPs, $\text{AI} = N / 3$; crosses `295` at $N = 886$ and hits $\text{AI} = 1024 / 3 = 341.3 > 295$ at $N = 1024$ (compute-bound!).
+
+## Act 6 · 自动微分、`6ND` 严格证明与训练稳定性工程 · Autograd, Exact 6ND Proof & Training Infrastructure
+
+- **Dynamic Autograd & Exact `6ND` Chain-Rule Proof**: Verified in `lecture_02.py` L483–576 (citing Dzmitry Bahdanau, *The FLOPs Calculus of Language Model Training*) and `[00:59:15–01:06:45]`:
+  - Toy regression `x = [1., 2, 3]`, `w = [1., 1, 1]`, `loss = 0.5 * (x @ w - 5)^2 = 0.5` sets leaf `w.grad == [1, 2, 3]` while non-leaf `.grad` stays `None`.
+  - Layer 2 forward `h2 = h1 @ W2` (`2 B D_in D_out` FLOPs) + backward input gradient `h1.grad = einsum(h2.grad, W2, "batch out, in out -> batch in")` (`2 B D_in D_out`) + backward weight gradient `W2.grad = einsum(h2.grad, h1, "batch out, batch in -> in out")` (`2 B D_in D_out`) = exact **`6ND`** (`2ND` forward + `4ND` backward), plus `O(B L S^2 d)` quadratic self-attention correction at long context `S`.
+- **Custom `nn.Module` (`Cruncher`), `128×` Variance Blowup & Xavier Init**: Verified in `lecture_02.py` L578–672: `Cruncher(dim=64, num_layers=2)` totals $64^2 + 64^2 + 64 = 8,256$ parameters; at `input_dim = 16,384`, unscaled `randn` inflates output standard deviation by $\sqrt{16384} = 128\times$ per layer, cured by Xavier scaling `1 / np.sqrt(input_dim)` (Glorot & Bengio, 2010) and `nn.init.trunc_normal_(..., a=-3, b=3)`.
+- **`2.8 TB` `np.memmap`, Triple RNG Seeding & State-Dict Checkpointing**: Verified in `lecture_02.py` L674–740 & L838–895: LLaMA pretraining token array (`2.8 TB`) streamed lazily via `np.memmap("data.npy", dtype=np.int32)`; `torch.manual_seed`, `np.random.seed`, and `random.seed` locked together; `torch.save({"model": model.state_dict(), "optimizer": optimizer.state_dict()})` preserves both weights and optimizer moments across crashes.
+
+## Act 7 · 优化器状态、混合精度与显存瘦身双绝招 · Optimizers, Mixed Precision & Memory Surgery
+
+- **`AdaGrad` Implementation, `AdamW` FP32 Moments & 4-Part HBM Ledger**: Verified in `lecture_02.py` L742–836 & L896–918 (Duchi, Hazan & Singer, 2011; Micikevicius et al., 2017; Loshchilov & Hutter, 2019) and `[01:06:48–01:12:04]`:
+  - `AdaGrad` accumulates `g2 += torch.square(grad)` inside `self.state[p]` (`4B/param`), while `AdamW` maintains FP32 `m` and `v` (`8B/param`) so tiny squared updates ($\sim 10^{-8}$) never vanish under BF16 7-bit mantissa swamping.
+  - Complete 4-part HBM ledger: `2P` (BF16 params) + `2P` (BF16 grads) + `8P` (FP32 `m, v`, `+4P` optional FP32 master weights) + dynamic activations `O(B · S · D · L)` (storing both pre-ReLU and post-ReLU `4 B D L` bytes in the lecture MLP; full Transformer equations referenced via EleutherAI / `erees.dev/transformer-memory` & `adamcasson.com/posts/transformer-flops` at L834–835).
+- **Gradient Accumulation & `√L` Activation Checkpointing (Rematerialization)**: Verified in `cs336-l02-2026.en.txt` `[01:12:09–01:17:18]` (and Chen et al., 2016, *Training Deep Nets with Sublinear Memory Cost*):
+  - Gradient accumulation splits macro-batch `B` into `K = B / b` micro-batches, accumulating `.grad` in place before `optimizer.step()` and `optimizer.zero_grad(set_to_none=True)` to divide peak activation HBM by `K`.
+  - Wrapping blocks in `torch.utils.checkpoint` drops internal pre-activation intermediates (saving `50%+` activation HBM for `1` extra forward pass: $6ND \to 8ND$, `+33%` FLOPs); across full depth `L`, checkpointing every $\sqrt{L}$ layers avoids the save-none $O(L^2)$ recomputation blowup, achieving **`O(√L)` activation memory** with **`+1` forward pass (`O(L)` total extra layer evaluations)** before handing off to Tatsu Hashimoto's Lecture 3 on Architectures.
