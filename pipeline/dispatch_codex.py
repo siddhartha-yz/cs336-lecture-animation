@@ -60,6 +60,22 @@ def build_pr_rework_prompt(pr):
     )
 
 
+def prepare_worktree(branch_name, base_ref="HEAD"):
+    wt_dir = ROOT / "local" / "worktrees" / branch_name.replace("/", "__")
+    if not wt_dir.exists():
+        wt_dir.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "worktree", "add", "-B", branch_name, str(wt_dir), base_ref], cwd=ROOT, check=True)
+    # Share local/ voice & render artifacts and existing lecture node_modules into the isolated worktree
+    wt_local = wt_dir / "local"
+    if not wt_local.exists() and (ROOT / "local").is_dir():
+        wt_local.symlink_to(ROOT / "local")
+    for nm in (ROOT / "lectures").glob("*/node_modules"):
+        target_nm = wt_dir / "lectures" / nm.parent.name / "node_modules"
+        if target_nm.parent.is_dir() and not target_nm.exists():
+            target_nm.symlink_to(nm)
+    return wt_dir
+
+
 def build_codex_command(
     prompt,
     model=DEFAULT_MODEL,
@@ -68,6 +84,7 @@ def build_codex_command(
     allow_network=True,
     output_file=None,
     codex_bin="codex",
+    workdir=ROOT,
 ):
     cmd = [
         codex_bin,
@@ -79,10 +96,14 @@ def build_codex_command(
         "-s",
         sandbox,
         "-C",
-        str(ROOT),
+        str(workdir),
     ]
     if allow_network and sandbox == "workspace-write":
+        # Also grant writable roots to main repo .git/worktrees and shared local/ when running in a git worktree
         cmd += ["-c", "sandbox_workspace_write.network_access=true"]
+        if Path(workdir).resolve() != ROOT.resolve():
+            roots_json = json.dumps([str(ROOT / ".git"), str(ROOT / "local")])
+            cmd += ["-c", f"sandbox_workspace_write.writable_roots={roots_json}"]
     if output_file is not None:
         cmd += ["-o", str(output_file)]
     cmd.append(prompt)
@@ -98,6 +119,7 @@ def main():
     p.add_argument("--effort", default=DEFAULT_EFFORT, help=f"推理档位（默认 {DEFAULT_EFFORT}）")
     p.add_argument("--sandbox", default=DEFAULT_SANDBOX, choices=("read-only", "workspace-write", "danger-full-access"))
     p.add_argument("--no-network", action="store_true", help="禁止 workspace-write 沙箱联网（默认允许以支持 gh/git push）")
+    p.add_argument("--worktree", help="在 local/worktrees/<branch> 下自动创建隔离 Git worktree 并发运行 Codex（如 feat/l01-act1-full）")
     p.add_argument("--dry-run", action="store_true", help="仅打印生成的命令与提示词，不实际执行")
     a = p.parse_args()
 
@@ -114,6 +136,7 @@ def main():
         prompt = build_pr_rework_prompt(data)
         out_file = ROOT / "local" / "codex-runs" / f"pr-{a.pr}-last.md"
 
+    workdir = prepare_worktree(a.worktree) if (a.worktree and not a.dry_run) else ROOT
     cmd = build_codex_command(
         prompt,
         model=a.model,
@@ -122,6 +145,7 @@ def main():
         allow_network=not a.no_network,
         output_file=out_file,
         codex_bin=codex_bin or "codex",
+        workdir=workdir,
     )
     if a.dry_run:
         print("CMD:", " ".join(cmd[:-1]), "<PROMPT>")
