@@ -16,80 +16,142 @@
     {
       "id": "abstraction_ladder",
       "kind": "body",
-      "title": "abstraction_ladder",
-      "apparatus": "act1-abstraction_ladder",
+      "title": "抽象阶梯",
+      "apparatus": "abstraction-stack",
       "frames": 2150,
       "black_head": 0,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
         1075,
+        1356,
         2108
       ],
       "cues": {
         "open": 0,
-        "mid": 1075
+        "ladder": 445,
+        "train": 632,
+        "loop": 845,
+        "tune": 1069,
+        "checkpoint": 1235,
+        "bert": 1311,
+        "agentYear": 1504,
+        "prompt": 1641,
+        "agent": 1775,
+        "zero": 1851,
+        "distance": 1998
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1075,
+          "cue": "ladder",
+          "word": "ladder",
+          "wordFrame": 445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "2016",
+          "wordFrame": 632,
+          "kind": "number"
+        },
+        {
+          "cue": "loop",
+          "word": "training",
+          "wordFrame": 845,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "2018",
+          "wordFrame": 1069,
+          "kind": "number"
+        },
+        {
+          "cue": "checkpoint",
+          "word": "pretrained",
+          "wordFrame": 1235,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bert",
+          "word": "BERT",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agentYear",
+          "word": "2026",
+          "wordFrame": 1504,
+          "kind": "number"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agent",
+          "word": "coding",
+          "wordFrame": 1775,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distance",
+          "word": "disconnected",
+          "wordFrame": 1998,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          12,
-          287,
+          0,
+          249,
           "欢迎来到斯坦福 CS336《从零构建语言模型》。"
         ],
         [
-          287,
-          379,
-          "回想短短十年间，"
+          249,
+          594,
+          "回想短短十年间，整个领域沿着抽象阶梯爬升得有多快："
         ],
         [
-          379,
-          574,
-          "整个领域沿着抽象阶梯爬升得有多快："
-        ],
-        [
-          574,
-          677,
+          594,
+          688,
           "2016 年前后，"
         ],
         [
-          677,
-          987,
-          "几乎每位研究者都会亲手写训练循环、从底层训练神经网络；"
+          688,
+          901,
+          "几乎每位研究者都会亲手写训练循环、"
         ],
         [
-          987,
-          1102,
-          "到了 2018 年，"
+          901,
+          1067,
+          "从底层训练神经网络；"
         ],
         [
-          1102,
-          1377,
-          "主流做法变成下载 BERT 预训练权重再做微调；"
+          1067,
+          1443,
+          "到了 2018 年，主流做法变成下载 BERT 预训练权重再做微调；"
         ],
         [
-          1377,
-          1526,
-          "而在 2026 年的今天，"
+          1443,
+          1743,
+          "而在 2026 年的今天，大多数工作只需向闭源接口发提示词，"
         ],
         [
-          1526,
-          1721,
-          "大多数工作只需向闭源接口发提示词，"
-        ],
-        [
-          1721,
-          1950,
+          1743,
+          1951,
           "编程智能体甚至能零样本生成语言模型代码，"
         ],
         [
-          1950,
-          2134,
+          1951,
+          2150,
           "研究者却因此与底层机理渐行渐远。"
         ]
       ]
@@ -97,160 +159,294 @@
     {
       "id": "leaky_abstractions",
       "kind": "body",
-      "title": "leaky_abstractions",
-      "apparatus": "act1-leaky_abstractions",
+      "title": "有漏抽象",
+      "apparatus": "abstraction-stack",
       "frames": 2100,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
         1050,
+        1216,
         2058
       ],
       "cues": {
-        "open": 12,
-        "mid": 1050
+        "open": 0,
+        "prompt": 298,
+        "contrast": 479,
+        "leak": 751,
+        "wall": 954,
+        "fails": 1022,
+        "closed": 1171,
+        "oracle": 1482,
+        "space": 1566,
+        "tear": 1791,
+        "stack": 1861,
+        "build": 1998
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1050,
+          "cue": "prompt",
+          "word": "prompting",
+          "wordFrame": 298,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contrast",
+          "word": "Unlike",
+          "wordFrame": 479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leak",
+          "word": "leaky",
+          "wordFrame": 751,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wall",
+          "word": "wall",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fails",
+          "word": "fails",
+          "wordFrame": 1022,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closed",
+          "word": "closed",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oracle",
+          "word": "oracle",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "space",
+          "word": "design",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tear",
+          "word": "tearing",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "word": "stack",
+          "wordFrame": 1861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "build",
+          "word": "building",
+          "wordFrame": 1998,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          262,
+          29,
+          269,
           "顺着抽象层级往上走通常能大幅提升效率，"
         ],
         [
-          262,
-          469,
+          269,
+          479,
           "单靠提示词也确实能做出惊艳成果。"
         ],
         [
-          469,
-          650,
+          479,
+          619,
           "然而不同于操作系统或编译器，"
         ],
         [
-          650,
-          831,
+          619,
+          836,
           "语言模型的抽象处处都在漏水。"
         ],
         [
-          831,
-          1051,
+          836,
+          986,
           "深入调过提示词的人都撞见过那堵墙："
         ],
         [
-          1051,
-          1219,
+          986,
+          1114,
           "模型在简单指令上莫名失效，"
         ],
         [
-          1219,
-          1374,
+          1114,
+          1359,
           "隔着文本框你却毫无办法。"
         ],
         [
-          1374,
-          1452,
-          "更致命的是，"
+          1359,
+          1691,
+          "更致命的是，把模型当黑盒会把探索空间锁死在表面措辞。"
         ],
         [
-          1452,
-          1710,
-          "把模型当黑盒会把探索空间锁死在表面措辞。"
-        ],
-        [
-          1710,
-          1930,
+          1691,
+          1881,
           "真正的底层研究必须拆开整套技术栈，"
         ],
         [
-          1930,
-          2084,
+          1881,
+          2072,
           "靠从零构建赢得透彻理解。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "abstraction_ladder"
       }
     },
     {
       "id": "industrialization_blackbox",
       "kind": "body",
-      "title": "industrialization_blackbox",
-      "apparatus": "act1-industrialization_blackbox",
+      "title": "工业化与技术黑箱",
+      "apparatus": "scale-rail",
       "frames": 2260,
       "black_head": 12,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
+        1106,
         1130,
         2218
       ],
       "cues": {
         "open": 12,
-        "mid": 1130
+        "wall": 100,
+        "capital": 445,
+        "gpt": 624,
+        "params": 751,
+        "cost": 902,
+        "frontier": 1061,
+        "billion": 1184,
+        "cluster": 1369,
+        "curtain": 1573,
+        "report": 1769,
+        "withheld": 1831
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1130,
+          "cue": "wall",
+          "word": "industrialization",
+          "wordFrame": 100,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capital",
+          "word": "capital",
+          "wordFrame": 445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt",
+          "word": "GPT",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "one",
+          "wordFrame": 751,
+          "kind": "number"
+        },
+        {
+          "cue": "cost",
+          "word": "one",
+          "wordFrame": 902,
+          "kind": "number"
+        },
+        {
+          "cue": "frontier",
+          "word": "2026",
+          "wordFrame": 1061,
+          "kind": "highlight"
+        },
+        {
+          "cue": "billion",
+          "word": "one",
+          "wordFrame": 1184,
+          "kind": "number"
+        },
+        {
+          "cue": "cluster",
+          "word": "two",
+          "wordFrame": 1369,
+          "kind": "number"
+        },
+        {
+          "cue": "curtain",
+          "word": "curtain",
+          "wordFrame": 1573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "report",
+          "word": "Report",
+          "wordFrame": 1769,
+          "kind": "highlight"
+        },
+        {
+          "cue": "withheld",
+          "word": "refused",
+          "wordFrame": 1831,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          229,
+          34,
+          256,
           "但我们立刻就会撞上语言模型工业化的高墙。"
         ],
         [
-          229,
-          442,
+          256,
+          557,
           "前沿训练已从学术代码演变为巨型资本工程："
         ],
         [
-          442,
-          868,
-          "2023 年 GPT-4 据报道拥有约 1.8T 参数、训练耗资约 1 亿美元；"
+          557,
+          854,
+          "2023 年 GPT-4 据报道拥有约 1.8T 参数、"
         ],
         [
-          868,
-          964,
-          "到 2026 年，"
+          854,
+          1008,
+          "训练耗资约 1 亿美元；"
         ],
         [
-          964,
-          1113,
-          "前沿预算逼近 10 亿美元，"
+          1008,
+          1248,
+          "到 2026 年，前沿预算逼近 10 亿美元，"
         ],
         [
-          1113,
-          1454,
+          1248,
+          1471,
           "运行在 xAI 200,000 张 H100 这样的超级集群上。"
         ],
         [
-          1454,
-          1507,
-          "与此同时，"
+          1471,
+          1679,
+          "与此同时，技术黑箱彻底合拢："
         ],
         [
-          1507,
-          1603,
-          "技术黑箱彻底合拢："
-        ],
-        [
-          1603,
-          1955,
+          1679,
+          1789,
           "OpenAI 在 GPT-4 技术报告中以竞争格局与安全影响为由，"
         ],
         [
-          1955,
-          2244,
+          1789,
+          2231,
           "明确拒绝公开架构、模型规模、硬件、训练算力与训练数据。"
         ]
       ],
@@ -262,470 +458,921 @@
     {
       "id": "scale_flops_shift",
       "kind": "body",
-      "title": "scale_flops_shift",
-      "apparatus": "act1-scale_flops_shift",
+      "title": "算力重心迁移",
+      "apparatus": "scale-rail",
       "frames": 1954,
-      "black_head": 12,
-      "black_tail": 12,
+      "black_head": 0,
+      "black_tail": 0,
       "stableFrames": [
         977,
+        1269,
         1912
       ],
       "cues": {
-        "open": 12,
-        "mid": 977
+        "open": 0,
+        "campus": 68,
+        "small": 192,
+        "different": 516,
+        "roller": 643,
+        "share": 1012,
+        "fortyFour": 1107,
+        "attention": 1224,
+        "grow": 1311,
+        "big": 1374,
+        "mlp": 1528,
+        "eighty": 1611,
+        "speedup": 1788
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 977,
+          "cue": "campus",
+          "word": "university",
+          "wordFrame": 68,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "under",
+          "wordFrame": 192,
+          "kind": "highlight"
+        },
+        {
+          "cue": "different",
+          "word": "more",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roller",
+          "word": "Stephen",
+          "wordFrame": 643,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "MLP",
+          "wordFrame": 1012,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fortyFour",
+          "word": "forty",
+          "wordFrame": 1107,
+          "kind": "number"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grow",
+          "word": "Scale",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "big",
+          "word": "one",
+          "wordFrame": 1374,
+          "kind": "number"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 1528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eighty",
+          "word": "eighty",
+          "wordFrame": 1611,
+          "kind": "number"
+        },
+        {
+          "cue": "speedup",
+          "word": "speedups",
+          "wordFrame": 1788,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          84,
-          "在高校集群上，"
+          34,
+          274,
+          "在高校集群上，我们仍能构建 1B 参数以内的小模型，"
         ],
         [
-          84,
-          269,
-          "我们仍能构建 1B 参数以内的小模型，"
+          274,
+          442,
+          "可小模型并非前沿大模型的微缩版——"
         ],
         [
-          269,
-          513,
-          "可小模型并非前沿大模型的微缩版——正如物理学所言，"
+          442,
+          622,
+          "正如物理学所言，“多即不同”。"
         ],
         [
-          513,
-          581,
-          "“多即不同”。"
-        ],
-        [
-          581,
-          991,
+          622,
+          914,
           "看看 Stephen Roller 对 Transformer 训练算力去向的拆解："
         ],
         [
-          991,
-          1040,
-          "小规模下，"
+          914,
+          1189,
+          "小规模下，前馈 MLP 层仅占约 44% 的 FLOPs，"
         ],
         [
-          1040,
-          1274,
-          "前馈 MLP 层仅占约 44% 的 FLOPs，"
-        ],
-        [
-          1274,
-          1352,
+          1189,
+          1311,
           "注意力占去大头；"
         ],
         [
-          1352,
-          1489,
+          1311,
+          1498,
           "一旦放大到 175B 参数，"
         ],
         [
-          1489,
-          1723,
+          1498,
+          1708,
           "稠密 MLP 矩阵便会吞噬约 80% 的总算力，"
         ],
         [
-          1723,
-          1938,
+          1708,
+          1949,
           "小规模下的注意力加速到大模型上可能瞬间失效。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "industrialization_blackbox"
       }
     },
     {
       "id": "emergent_abilities",
       "kind": "body",
-      "title": "emergent_abilities",
-      "apparatus": "act1-emergent_abilities",
+      "title": "临界规模",
+      "apparatus": "scale-rail",
       "frames": 2056,
-      "black_head": 12,
-      "black_tail": 12,
+      "black_head": 0,
+      "black_tail": 0,
       "stableFrames": [
+        1008,
         1028,
         2014
       ],
       "cues": {
-        "open": 12,
-        "mid": 1028
+        "open": 0,
+        "behavior": 234,
+        "study": 353,
+        "tasks": 496,
+        "arithmetic": 740,
+        "words": 834,
+        "orders": 963,
+        "random": 1215,
+        "critical": 1517,
+        "jump": 1616,
+        "emergent": 1725
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1028,
+          "cue": "behavior",
+          "word": "model",
+          "wordFrame": 234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "word": "2022",
+          "wordFrame": 353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tasks",
+          "word": "tracked",
+          "wordFrame": 496,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arithmetic",
+          "word": "multi",
+          "wordFrame": 740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "words",
+          "word": "word",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "orders",
+          "word": "orders",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "random",
+          "word": "random",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "critical",
+          "word": "critical",
+          "wordFrame": 1517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jump",
+          "word": "abruptly",
+          "wordFrame": 1616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "emergent",
+          "word": "emergent",
+          "wordFrame": 1725,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           16,
-          163,
-          "规模不仅会转移硬件瓶颈，"
+          321,
+          "规模不仅会转移硬件瓶颈，还会从质上改写模型行为。"
         ],
         [
-          163,
-          310,
-          "还会从质上改写模型行为。"
-        ],
-        [
-          310,
-          617,
+          321,
+          496,
           "Jason Wei 等人在 2022 年的研究中，"
         ],
         [
-          617,
-          948,
+          496,
+          929,
           "追踪了多位数算术、词序还原等数十项零样本与少样本任务。"
         ],
         [
-          948,
-          1157,
+          929,
+          1073,
           "在跨越好几个数量级的小模型区间内，"
         ],
         [
-          1157,
-          1329,
+          1073,
+          1258,
           "准确率始终贴着随机基线躺平，"
         ],
         [
-          1329,
-          1476,
+          1258,
+          1394,
           "仿佛一切尝试都毫无起色；"
         ],
         [
-          1476,
-          1660,
+          1394,
+          1561,
           "唯有当参数与算力越过临界阈值，"
         ],
         [
-          1660,
-          1758,
+          1561,
+          1700,
           "性能才骤然跃升，"
         ],
         [
-          1758,
-          2040,
+          1700,
+          2037,
           "展现出纯靠小规模课堂实验根本看不见的涌现能力。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "scale_flops_shift"
       }
     },
     {
       "id": "what_transfers_q",
-      "kind": "body",
-      "title": "what_transfers_q",
-      "apparatus": "act1-what_transfers_q",
+      "kind": "question",
+      "title": "什么能跨尺度迁移？",
+      "apparatus": "scale-bridge",
       "frames": 1765,
-      "black_head": 12,
-      "black_tail": 12,
+      "black_head": 0,
+      "black_tail": 0,
       "stableFrames": [
+        844,
         882,
         1723
       ],
       "cues": {
-        "open": 12,
-        "mid": 882
+        "open": 0,
+        "pause": 25,
+        "question": 152,
+        "campus": 343,
+        "small": 514,
+        "ratios": 676,
+        "few": 799,
+        "why": 954,
+        "chasm": 1184,
+        "transfer": 1468,
+        "frontier": 1537,
+        "break": 1707,
+        "ringEnd": 1764,
+        "ringStart": 1465
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 882,
+          "cue": "pause",
+          "word": "Pause",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "sharp",
+          "wordFrame": 152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "campus",
+          "word": "classroom",
+          "wordFrame": 343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "one",
+          "wordFrame": 514,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratios",
+          "word": "ratios",
+          "wordFrame": 676,
+          "kind": "highlight"
+        },
+        {
+          "cue": "few",
+          "word": "few",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "Why",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chasm",
+          "word": "four",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transfer",
+          "word": "transfer",
+          "wordFrame": 1468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "one",
+          "wordFrame": 1537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "break",
+          "word": "break",
+          "wordFrame": 1707,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          140,
+          25,
+          65,
           "不妨在这里停下来想一想，"
         ],
         [
-          140,
-          346,
+          65,
+          317,
           "这两个事实给大学课程抛出了一个尖锐问题："
         ],
         [
-          346,
-          800,
-          "假如课堂算力预算把训练限制在 1B 参数以内——在那里 MLP 与注意力的算力占比失真，"
+          317,
+          588,
+          "假如课堂算力预算把训练限制在 1B 参数以内——"
         ],
         [
-          800,
-          1140,
-          "少样本涌现行为也尚未苏醒——我们为什么还要费力从零构建小语言模型？"
+          588,
+          761,
+          "在那里 MLP 与注意力的算力占比失真，"
         ],
         [
-          1140,
-          1274,
+          761,
+          954,
+          "少样本涌现行为也尚未苏醒——"
+        ],
+        [
+          954,
+          1118,
+          "我们为什么还要费力从零构建小语言模型？"
+        ],
+        [
+          1118,
+          1302,
           "跨越四个数量级的算力鸿沟，"
         ],
         [
-          1274,
-          1614,
-          "小型高校集群上学到的哪些知识能真正迁移到 100B+ 的前沿训练，"
+          1302,
+          1468,
+          "小型高校集群上学到的哪些知识"
         ],
         [
-          1614,
-          1749,
+          1468,
+          1652,
+          "能真正迁移到 100B+ 的前沿训练，"
+        ],
+        [
+          1652,
+          1747,
           "又有哪些会在放大时失效呢？"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "emergent_abilities"
       }
     },
     {
       "id": "mechanics_mindset_intuitions",
       "kind": "body",
-      "title": "mechanics_mindset_intuitions",
-      "apparatus": "act1-mechanics_mindset_intuitions",
+      "title": "机制、思维与直觉",
+      "apparatus": "scale-bridge",
       "frames": 2091,
-      "black_head": 12,
-      "black_tail": 12,
+      "black_head": 0,
+      "black_tail": 0,
       "stableFrames": [
+        1021,
         1045,
         2049
       ],
       "cues": {
-        "open": 12,
-        "mid": 1045
+        "open": 0,
+        "tiers": 228,
+        "mechanics": 362,
+        "tensor": 467,
+        "kernels": 539,
+        "parallel": 618,
+        "mindset": 781,
+        "profile": 823,
+        "throughput": 976,
+        "scaling": 1093,
+        "transfer": 1249,
+        "all": 1273,
+        "third": 1513,
+        "intuition": 1579,
+        "fork": 1874,
+        "full": 1976
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1045,
+          "cue": "tiers",
+          "word": "three",
+          "wordFrame": 228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mechanics",
+          "word": "mechanics",
+          "wordFrame": 362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "tensor",
+          "wordFrame": 467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernels",
+          "word": "GPU",
+          "wordFrame": 539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "distributed",
+          "wordFrame": 618,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mindset",
+          "word": "mindset",
+          "wordFrame": 781,
+          "kind": "highlight"
+        },
+        {
+          "cue": "profile",
+          "word": "profiling",
+          "wordFrame": 823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 976,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling",
+          "wordFrame": 1093,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transfer",
+          "word": "transfer",
+          "wordFrame": 1249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "one",
+          "wordFrame": 1273,
+          "kind": "number"
+        },
+        {
+          "cue": "third",
+          "word": "third",
+          "wordFrame": 1513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intuition",
+          "word": "intuitions",
+          "wordFrame": 1579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fork",
+          "word": "fracture",
+          "wordFrame": 1874,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 1976,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          307,
-          "Percy Liang 将深度学习知识拆成三个层次，"
+          25,
+          313,
+          "Percy Liang 将深度学习知识拆成三个层次，漂亮地解开了这个心结。"
         ],
         [
-          307,
-          430,
-          "漂亮地解开了这个心结。"
-        ],
-        [
-          430,
-          531,
+          313,
+          402,
           "第一层是底层机制："
         ],
         [
-          531,
-          900,
+          402,
+          706,
           "Transformer 张量数学、GPU 核函数与分布式模型并行；"
         ],
         [
-          900,
-          1001,
+          706,
+          823,
           "第二层是工程思维："
         ],
         [
-          1001,
-          1191,
+          823,
+          1055,
           "剖析每一处瓶颈、压榨硬件极限吞吐，"
         ],
         [
-          1191,
-          1303,
+          1055,
+          1201,
           "并严肃对待缩放定律。"
         ],
         [
-          1303,
-          1549,
+          1201,
+          1450,
           "机制与思维能 100% 迁移到任何前沿集群！"
         ],
         [
-          1549,
-          1963,
-          "唯有第三层——哪种架构微调或数据配比更提分的经验直觉——才容易跨尺度失效，"
+          1450,
+          1846,
+          "唯有第三层——哪种架构微调或数据配比更提分的经验直觉——"
         ],
         [
-          1963,
-          2075,
-          "需要全尺寸实验验证。"
+          1846,
+          2091,
+          "才容易跨尺度失效，需要全尺寸实验验证。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "what_transfers_q"
       }
     },
     {
       "id": "divine_benevolence_swiglu",
       "kind": "body",
-      "title": "divine_benevolence_swiglu",
-      "apparatus": "act1-divine_benevolence_swiglu",
+      "title": "神明的仁慈",
+      "apparatus": "intuition-paper",
       "frames": 1860,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
+        895,
         930,
         1818
       ],
       "cues": {
-        "open": 12,
-        "mid": 930
+        "open": 0,
+        "intuition": 118,
+        "trial": 360,
+        "systems": 451,
+        "fusion": 586,
+        "traffic": 682,
+        "contrast": 743,
+        "shazeer": 850,
+        "gate": 969,
+        "variants": 1350,
+        "quote": 1528,
+        "success": 1678,
+        "divine": 1769
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 930,
+          "cue": "intuition",
+          "word": "intuitions",
+          "wordFrame": 118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trial",
+          "word": "trial",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "systems",
+          "word": "systems",
+          "wordFrame": 451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fusion",
+          "word": "fusing",
+          "wordFrame": 586,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traffic",
+          "word": "memory",
+          "wordFrame": 682,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contrast",
+          "word": "Contrast",
+          "wordFrame": 743,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shazeer",
+          "word": "Shazeer's",
+          "wordFrame": 850,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "SwiGLU",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variants",
+          "word": "variants",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quote",
+          "word": "We",
+          "wordFrame": 1528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "success",
+          "word": "success",
+          "wordFrame": 1678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divine",
+          "word": "divine",
+          "wordFrame": 1769,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          53,
-          "事实上，"
+          27,
+          282,
+          "事实上，许多著名的建模直觉根本无法从第一性原理推导，"
         ],
         [
-          53,
-          255,
-          "许多著名的建模直觉根本无法从第一性原理推导，"
-        ],
-        [
-          255,
-          338,
+          282,
+          411,
           "纯粹源于实验试错。"
         ],
         [
-          338,
-          402,
-          "在系统机制上，"
+          411,
+          586,
+          "在系统机制上，你能在纸面上严格证明"
         ],
         [
-          402,
-          678,
-          "你能在纸面上严格证明融合 GPU 核函数为何能省下显存流量；"
+          586,
+          743,
+          "融合 GPU 核函数为何能省下显存流量；"
         ],
         [
-          678,
-          1413,
-          "不妨对比 Noam Shazeer 在 2020 年提出 SwiGLU 门控激活的经典论文——如今它已是现代 Transformer 的标配——测遍各种变体后，"
+          743,
+          1020,
+          "不妨对比 Noam Shazeer 在 2020 年提出 SwiGLU 门控激活的经典论文——"
         ],
         [
-          1413,
-          1496,
+          1020,
+          1253,
+          "如今它已是现代 Transformer 的标配——"
+        ],
+        [
+          1253,
+          1381,
+          "测遍各种变体后，"
+        ],
+        [
+          1381,
+          1528,
           "他在结尾坦诚写道："
         ],
         [
-          1496,
-          1606,
+          1528,
+          1633,
           "“我们提供不了任何解释；"
         ],
         [
-          1606,
-          1670,
-          "正如万物一样，"
-        ],
-        [
-          1670,
-          1808,
-          "我们将其成功归因于神明的仁慈。"
-        ],
-        [
-          1808,
-          1844,
-          "”"
+          1633,
+          1836,
+          "正如万物一样，我们将其成功归因于神明的仁慈。”"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "mechanics_mindset_intuitions"
+      },
+      "paper": {
+        "source": "Shazeer, 2020",
+        "ref": "https://arxiv.org/pdf/2002.05202#page=3"
       }
     },
     {
       "id": "bitter_lesson_true_meaning",
       "kind": "body",
-      "title": "bitter_lesson_true_meaning",
-      "apparatus": "act1-bitter_lesson_true_meaning",
+      "title": "苦涩的教训",
+      "apparatus": "compute-curve",
       "frames": 1807,
       "black_head": 12,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
         903,
+        1113,
         1765
       ],
       "cues": {
         "open": 12,
-        "mid": 903
+        "sutton": 100,
+        "bitter": 176,
+        "misread": 300,
+        "scale": 506,
+        "buy": 805,
+        "backward": 1068,
+        "algorithm": 1245,
+        "ceiling": 1471,
+        "general": 1563,
+        "win": 1705
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 903,
+          "cue": "sutton",
+          "word": "Sutton's",
+          "wordFrame": 100,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bitter",
+          "word": "Bitter",
+          "wordFrame": 176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "misread",
+          "word": "misconceptions",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scale",
+          "wordFrame": 506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buy",
+          "word": "buy",
+          "wordFrame": 805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "algorithm",
+          "word": "algorithms",
+          "wordFrame": 1245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ceiling",
+          "word": "plateau",
+          "wordFrame": 1471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "general",
+          "word": "general",
+          "wordFrame": 1563,
+          "kind": "highlight"
+        },
+        {
+          "cue": "win",
+          "word": "win",
+          "wordFrame": 1705,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          300,
+          30,
+          220,
           "这就引出了 Rich Sutton 的名篇《苦涩的教训》，"
         ],
         [
-          300,
-          457,
+          220,
+          385,
           "以及 AI 界最常见的一个误读。"
         ],
         [
-          457,
-          614,
+          385,
+          606,
           "悲观者常把它曲解成“唯规模论”："
         ],
         [
-          614,
-          702,
+          606,
+          712,
           "算法已经不重要了，"
         ],
         [
-          702,
-          771,
-          "不必再做创新，"
+          712,
+          883,
+          "不必再做创新，只管买更多 GPU 堆算力就行。"
         ],
         [
-          771,
-          928,
-          "只管买更多 GPU 堆算力就行。"
-        ],
-        [
-          928,
-          1124,
+          883,
+          1117,
           "Percy 强调这种读法完全颠倒了历史："
         ],
         [
-          1124,
-          1418,
+          1117,
+          1377,
           "Sutton 真正揭示的是“能随算力扩展的算法才真正重要”。"
         ],
         [
-          1418,
-          1536,
+          1377,
+          1534,
           "脆弱的手工技巧很快触顶，"
         ],
         [
-          1536,
-          1791,
+          1534,
+          1796,
           "唯有能将算力顺滑转化为能力的通用算法才会指数级胜出。"
         ]
       ],
@@ -737,155 +1384,386 @@
     {
       "id": "algorithmic_efficiency_44x",
       "kind": "body",
-      "title": "algorithmic_efficiency_44x",
-      "apparatus": "act1-algorithmic_efficiency_44x",
+      "title": "同一精度的代价",
+      "apparatus": "compute-curve",
       "frames": 1972,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
+        866,
         986,
         1930
       ],
       "cues": {
-        "open": 12,
-        "mid": 986
+        "open": 0,
+        "equation": 112,
+        "accuracy": 151,
+        "efficiency": 226,
+        "resources": 275,
+        "campus": 388,
+        "half": 457,
+        "twice": 565,
+        "budget": 684,
+        "five": 821,
+        "saved": 910,
+        "paper": 1150,
+        "alex": 1310,
+        "endYear": 1365,
+        "image": 1508,
+        "gain": 1556,
+        "mission": 1741
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 986,
+          "cue": "equation",
+          "word": "equation",
+          "wordFrame": 112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 151,
+          "kind": "highlight"
+        },
+        {
+          "cue": "efficiency",
+          "word": "efficiency",
+          "wordFrame": 226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resources",
+          "word": "resources",
+          "wordFrame": 275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "campus",
+          "word": "campus",
+          "wordFrame": 388,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "half",
+          "wordFrame": 457,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twice",
+          "word": "twice",
+          "wordFrame": 565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "one",
+          "wordFrame": 684,
+          "kind": "number"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 821,
+          "kind": "number"
+        },
+        {
+          "cue": "saved",
+          "word": "five",
+          "wordFrame": 910,
+          "kind": "number"
+        },
+        {
+          "cue": "paper",
+          "word": "Hernandez",
+          "wordFrame": 1150,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alex",
+          "word": "2012",
+          "wordFrame": 1310,
+          "kind": "number"
+        },
+        {
+          "cue": "endYear",
+          "word": "2019",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "image",
+          "word": "ImageNet",
+          "wordFrame": 1508,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gain",
+          "word": "forty",
+          "wordFrame": 1556,
+          "kind": "number"
+        },
+        {
+          "cue": "mission",
+          "word": "CS336's",
+          "wordFrame": 1741,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          178,
+          18,
+          151,
           "我们可以把这条原则写成一道极简公式："
         ],
         [
-          178,
-          304,
+          151,
+          367,
           "准确率 = 效率 × 资源。"
         ],
         [
-          304,
-          385,
+          367,
+          432,
           "在周末校园实验里，"
         ],
         [
-          385,
-          529,
+          432,
+          648,
           "损失一半效率无非是多等一倍时间；"
         ],
         [
-          529,
-          682,
+          648,
+          786,
           "但在耗资 1 亿美元的前沿训练中，"
         ],
         [
-          682,
-          953,
+          786,
+          1044,
           "哪怕 5% 的效率提升都能直接省下 500 万美元真金白银。"
         ],
         [
-          953,
-          1314,
+          1044,
+          1286,
           "2020 年 OpenAI 的 Hernandez 与 Brown 更实测证明，"
         ],
         [
-          1314,
-          1657,
-          "2012 至 2019 年间 ImageNet 上的算法效率提升了 44×，"
+          1286,
+          1412,
+          "2012 至 2019 年间 "
         ],
         [
-          1657,
-          1738,
+          1412,
+          1635,
+          "ImageNet 上的算法效率提升了 44×，"
+        ],
+        [
+          1635,
+          1702,
           "增速超越摩尔定律，"
         ],
         [
-          1738,
-          1956,
+          1702,
+          1960,
           "这也定义了 CS336 追求极致效率的核心使命。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "bitter_lesson_true_meaning"
       }
     },
     {
       "id": "history_shannon_to_chinchilla",
       "kind": "body",
-      "title": "history_shannon_to_chinchilla",
-      "apparatus": "act1-history_shannon_to_chinchilla",
+      "title": "从香农到 Chinchilla",
+      "apparatus": "history-rail",
       "frames": 1998,
       "black_head": 12,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
         999,
+        1064,
         1956
       ],
       "cues": {
         "open": 12,
-        "mid": 999
+        "years": 70,
+        "shannon": 245,
+        "entropy": 392,
+        "ngram": 514,
+        "neural": 596,
+        "bengio": 709,
+        "seq": 888,
+        "adam": 979,
+        "attention": 1019,
+        "transformer": 1093,
+        "pretrain": 1182,
+        "bert": 1235,
+        "t5": 1266,
+        "gpt2": 1369,
+        "gpt3": 1434,
+        "palm": 1668,
+        "chinchilla": 1881
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 999,
+          "cue": "years",
+          "word": "seventy",
+          "wordFrame": 70,
           "kind": "highlight"
+        },
+        {
+          "cue": "shannon",
+          "word": "Shannon",
+          "wordFrame": 245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entropy",
+          "word": "entropy",
+          "wordFrame": 392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ngram",
+          "word": "N",
+          "wordFrame": 514,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neural",
+          "word": "neural",
+          "wordFrame": 596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bengio",
+          "word": "Bengio's",
+          "wordFrame": 709,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seq",
+          "word": "sequence",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adam",
+          "word": "Adam",
+          "wordFrame": 979,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transformer",
+          "word": "Transformer",
+          "wordFrame": 1093,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pretrain",
+          "word": "Pretrained",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bert",
+          "word": "BERT",
+          "wordFrame": 1235,
+          "kind": "highlight"
+        },
+        {
+          "cue": "t5",
+          "word": "T5",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt2",
+          "word": "GPT",
+          "wordFrame": 1369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt3",
+          "word": "one",
+          "wordFrame": 1434,
+          "kind": "number"
+        },
+        {
+          "cue": "palm",
+          "word": "five",
+          "wordFrame": 1668,
+          "kind": "number"
+        },
+        {
+          "cue": "chinchilla",
+          "word": "seventy",
+          "wordFrame": 1881,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          52,
-          "拉远视角，"
+          12,
+          213,
+          "拉远视角，便能看清七十五年的思想如何拼出这台引擎："
         ],
         [
-          52,
-          196,
-          "便能看清七十五年的思想如何拼出这台引擎："
-        ],
-        [
-          196,
-          333,
+          213,
+          444,
           "1950 年香农用语言模型测算英语熵，"
         ],
         [
-          333,
-          542,
+          444,
+          560,
           "随后 N-gram 统计表支撑了数十年语音识别与机器翻译；"
         ],
         [
-          542,
-          967,
-          "接着神经要素逐一就位——Bengio 2003 年前馈神经语言模型、2014 年 Seq2Seq、Adam 与注意力，"
+          560,
+          709,
+          "接着神经要素逐一就位——"
         ],
         [
-          967,
-          1125,
+          709,
+          842,
+          "Bengio 2003 年前馈神经语言模型、"
+        ],
+        [
+          842,
+          1045,
+          "2014 年 Seq2Seq、Adam 与注意力，"
+        ],
+        [
+          1045,
+          1182,
           "直至 2017 年 Transformer。"
         ],
         [
-          1125,
-          1291,
+          1182,
+          1284,
           "ELMo、BERT 与 T5 开启预训练时代，"
         ],
         [
-          1291,
-          1521,
+          1284,
+          1577,
           "OpenAI 从 GPT-2 放大到 175B 的 GPT-3；"
         ],
         [
-          1521,
-          1694,
+          1577,
+          1759,
           "而在谷歌 540B 的 PaLM 暴露欠训练后，"
         ],
         [
-          1694,
-          1982,
+          1759,
+          1994,
           "DeepMind 用 70B 的 Chinchilla 确立了算力最优缩放定律。"
         ]
       ],
@@ -897,85 +1775,239 @@
     {
       "id": "open_weights_vs_open_source",
       "kind": "body",
-      "title": "open_weights_vs_open_source",
-      "apparatus": "act1-open_weights_vs_open_source",
+      "title": "开放到哪一层？",
+      "apparatus": "history-rail",
       "frames": 1905,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
         952,
+        1148,
         1875
       ],
       "cues": {
-        "open": 12,
-        "mid": 952
+        "open": 0,
+        "gpt": 23,
+        "opt": 220,
+        "bloom": 307,
+        "fault": 386,
+        "llama": 634,
+        "mistral": 682,
+        "deep": 725,
+        "qwen": 767,
+        "rival": 828,
+        "data": 932,
+        "full": 1103,
+        "olmo": 1247,
+        "marin": 1308,
+        "weights": 1350,
+        "code": 1382,
+        "corpus": 1415,
+        "agents": 1558,
+        "bedrock": 1598,
+        "gpu": 1659,
+        "gradients": 1710,
+        "transformer": 1767,
+        "wave": 556
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 952,
+          "cue": "gpt",
+          "word": "GPT",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opt",
+          "word": "OPT",
+          "wordFrame": 220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bloom",
+          "word": "BLOOM",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fault",
+          "word": "hardware",
+          "wordFrame": 386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wave",
+          "word": "open",
+          "wordFrame": 556,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 634,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mistral",
+          "word": "Mistral",
+          "wordFrame": 682,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deep",
+          "word": "DeepSeek",
+          "wordFrame": 725,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen",
+          "word": "Qwen",
+          "wordFrame": 767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rival",
+          "word": "rival",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 1103,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olmo",
+          "word": "OLMo",
+          "wordFrame": 1247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "marin",
+          "word": "Marin",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "code",
+          "wordFrame": 1382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corpus",
+          "word": "training",
+          "wordFrame": 1415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agents",
+          "word": "agents",
+          "wordFrame": 1558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bedrock",
+          "word": "bedrock",
+          "wordFrame": 1598,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPUs",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradients",
+          "word": "gradients",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transformer",
+          "word": "Transformers",
+          "wordFrame": 1767,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          113,
+          12,
+          103,
           "GPT-3 敲响警钟后，"
         ],
         [
-          113,
-          510,
-          "Meta 的 OPT 与 BigScience 的 BLOOM 等早期开源复现曾饱受硬件故障困扰。"
+          103,
+          325,
+          "Meta 的 OPT 与 BigScience 的 BLOOM 等早期开源复现"
         ],
         [
-          510,
-          559,
+          325,
+          448,
+          "曾饱受硬件故障困扰。"
+        ],
+        [
+          448,
+          618,
           "但近三年来，"
         ],
         [
-          559,
-          851,
+          618,
+          784,
           "从 Llama 3、Mistral 到 DeepSeek 与 Qwen，"
         ],
         [
-          851,
-          997,
+          784,
+          896,
           "开放权重模型强势崛起并逼近闭源水准，"
         ],
         [
-          997,
-          1086,
+          896,
+          1049,
           "只是数据配比仍未公开。"
         ],
         [
-          1086,
-          1126,
-          "更进一步，"
+          1049,
+          1318,
+          "更进一步，AI2 的 OLMo 与斯坦福 Marin 等全栈开源项目"
         ],
         [
-          1126,
-          1490,
-          "AI2 的 OLMo 与斯坦福 Marin 等全栈开源项目将权重、代码与训练数据一并开放。"
+          1318,
+          1484,
+          "将权重、代码与训练数据一并开放。"
         ],
         [
-          1490,
-          1571,
+          1484,
+          1659,
           "即便步入智能体时代，"
         ],
         [
-          1571,
-          1822,
+          1659,
+          1805,
           "GPU、梯度下降与 Transformer 这套基石依然稳固，"
         ],
         [
-          1822,
-          1895,
+          1805,
+          1872,
           "静待我们亲手构建。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "history_shannon_to_chinchilla"
       }
     }
