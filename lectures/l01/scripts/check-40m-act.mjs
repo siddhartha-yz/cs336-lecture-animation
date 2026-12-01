@@ -93,7 +93,7 @@ try{
       const startPoses=posesFor(row,0,table,true,actNo);
       if(prevEndPoses){
         const jump=Math.abs(sumAlpha(startPoses)-sumAlpha(prevEndPoses));
-        assert.ok(jump<12,`${prevId}->${row.id}: rough 1-frame scene boundary jump (dAlpha=${jump.toFixed(1)})`);
+        assert.ok(jump<12,prevId+'->'+row.id+': rough 1-frame scene boundary jump (dAlpha='+jump.toFixed(1)+')');
       }
       // Sample every 2nd frame plus all stableFrames, holdFrames, and boundary frames for fast exhaustive verification
       for(let f=0;f<picFrames;f++){
