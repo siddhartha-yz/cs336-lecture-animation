@@ -87,7 +87,7 @@ function trailingSpace(g: Stage, age: number, a = 1) {
   const pulse=1-move(age,28);
   g.rect([sx-step*.42,198,step*.84,95],P.orange,3+pulse*2,a,true);
   // The source line is the frozen prompt; the faint letters are its continuation.
-  [...s].forEach((ch,i)=>letter(g,visible(ch),L+(i+.5)*step,246,63,a*(i>boundary?.20:1),i===boundary?P.gold:P.white));
+  [...s].forEach((ch,i)=>letter(g,visible(ch),L+(i+.5)*step,246,63,a*(i>boundary?.22:1),i===boundary?P.gold:P.white));
   ruler(g,s.length,311,a);
   const warn=sx+step*.58;
   g.path([[warn,195],[warn+14,172],[warn+28,195],[warn,195]],P.orange,3,a);

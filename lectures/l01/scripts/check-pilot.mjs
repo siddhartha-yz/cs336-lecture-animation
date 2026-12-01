@@ -2,9 +2,8 @@
 // A voiced export additionally verifies it against the actual signed-off take.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {readCut} from './sidecars.mjs';
 
-const cut = readCut();
+const cut = JSON.parse(readFileSync('src/data/pilot.json','utf8'));
 assert.equal(cut.fps, 60);
 assert.deepEqual(cut.scenes.map(r => [r.id, r.frames]), [['cold_open',1291], ['token_atom',1137]]);
 const ref = process.argv[2] && JSON.parse(readFileSync(process.argv[2], 'utf8'));

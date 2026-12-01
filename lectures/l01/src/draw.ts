@@ -5,6 +5,7 @@ import {H,W} from './timeline';
 import {clamp,type Pose,type Text} from './stage';
 
 const fonts={
+  symbol:'"Film Symbol", sans-serif',
   math:'"Film Latin", "Film Chinese", serif',
   serif:'"Film Chinese", "Film Latin", serif',
   mono:'"Film Mono", "Film Chinese", monospace',
@@ -16,6 +17,7 @@ export function loadAssets(){
     ['Film Chinese','noto-serif-sc.woff'],
     ['Film Latin','latin-modern.otf'],
     ['Film Mono','mono.ttf'],
+    ['Film Symbol','emoji-mono.woff'],
   ];
   return ready??=Promise.all([
     ...fonts.map(async ([family,file])=>{
