@@ -32,14 +32,14 @@ export function industry(g:Stage,b:Clock){
     label(g,'loss.backward()',x+w/2,465,28,P.white,k,'center','sample');
     label(g,'optimizer.step()',x+w/2,519,28,P.white,k,'center','sample');
   }
-  label(g,'≈ $100M',x+w/2,560,41,P.white,a*cost,'center','number');
+  label(g,'≈ $100M',x+w/2,560,41,P.white,a*ease((cost-.62)/.38),'center','number');
   label(g,'≈ 1.8T',x+w/2,366,50,P.lightCyan,a*param,'center','number');
   label(g,'parameters',x+w/2,410,25,P.white,a*param,'center');
   g.line([535,664,535,railY],P.blue,2,a);
   // A cell is a bundle of one thousand H100s. The lattice is a count, not
   // the dollar height of a bar or a claim about the cost of this cluster.
-  const frontLabels=leaving(b,'curtain');
-  const gridY=mix(341,570,shut),gridH=mix(299,88,shut);
+  const frontLabels=leaving(b,'curtain'),compact=1-leaving(b,'curtain',30);
+  const gridY=mix(341,570,compact),gridH=mix(299,88,compact);
   const gx=1004,gw=621;
   label(g,'Frontier',gx,220,54,P.white,a*frontLabels);
   label(g,'≈ $1B',gx+gw,220,53,P.gold,a*bil*frontLabels,'right','number');

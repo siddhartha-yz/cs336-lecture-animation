@@ -129,7 +129,7 @@ function matrix(g:Stage,b:Clock,a:number){
 export function openness(g:Stage,b:Clock){
   const open=phase(b,'wave',56),early=1-ease(open*2.5),bed=phase(b,'bedrock',37);
   const y=mix(ty,785,open);
-  rail(g,y);
+  rail(g,y,1-ease(bed*2.5));
   if(early>0){
     label(g,'开放复现 · Open replications',237,158,40,P.white,early);
     const opt=phase(b,'opt',32),bloom=phase(b,'bloom',32),fault=phase(b,'fault',21);
@@ -149,8 +149,9 @@ export function openness(g:Stage,b:Clock){
   }
   if(open>0)matrix(g,b,ease((open-.25)/.75));
   if(bed>0){
-    g.data([231,y-35,1458*bed,73],P.gold,bed*.9);
-    label(g,'底层基石 · Core bedrock',270,y+2,29,P.bg,bed);
+    g.data([231,y-35,1458*bed,73],P.gold,bed);
+    // The line and arrow are gone before the first black letters appear.
+    label(g,'底层基石 · Core bedrock',270,y+2,29,P.bg,ease((bed-.4)/.6));
     const x=[786,1063,1340],show=['gpu','gradients','transformer'];
     ['GPUs','Gradients','Transformer'].forEach((s,i)=>{
       label(g,(i?'·   ':'')+s,x[i],y+2,38,P.bg,phase(b,show[i],20));

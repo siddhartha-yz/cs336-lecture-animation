@@ -99,8 +99,8 @@ export function knowledge(g:Stage,b:Clock){
 }
 
 function memoryTraffic(g:Stage,b:Clock){
-  const fused=phase(b,'fusion',55),paper=phase(b,'contrast',55),sys=phase(b,'systems',35);
-  const y=mix(415,205,paper),a=.28+.72*sys;
+  const fused=phase(b,'fusion',55),lift=1-leaving(b,'contrast',24),sys=phase(b,'systems',35);
+  const y=mix(415,205,lift),a=.28+.72*sys;
   label(g,'显存流量 · Memory traffic',236,y-102,35,P.white,a);
   const x0=240,x1=588,x2=982;
   for(const [x,t] of [[x0,'HBM'],[x1,'f(x)'],[x2,'g(f(x))']] as const){

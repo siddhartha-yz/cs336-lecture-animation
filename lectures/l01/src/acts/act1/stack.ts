@@ -9,11 +9,11 @@ const w=1045,h=144;
 type StackState = {lights:number[]; ladder:number; loop:number; tuned:number; codeProgress:number; distance:number};
 const topState:StackState={lights:[.16,.16,1],ladder:1,loop:1,tuned:1,codeProgress:1,distance:1};
 const py=['def forward(self, ids):','    x = self.embed(ids)','    return self.head(self.blocks(x))'];
-function stack(g:Stage,s:StackState,a=1,mode:'code'|'prompt'='code',failure=0, reply=0, topText=1) {
+function stack(g:Stage,s:StackState,a=1,mode:'code'|'prompt'='code',failure=0, reply=0, topText=1, lidAlpha=a*s.lights[2]) {
   const yShift=8*(1-s.distance);
   tier.forEach(({x,y:base,ink,year,name,en},i)=>{
     const y=base+yShift, k=a*s.lights[i];
-    glass(g,[x,y,w,h],ink,k);
+    glass(g,[x,y,w,h],ink,i===2?lidAlpha:k);
     label(g,year,x-35,y+56,57,ink,k,'right','number');
     g.line([x+330,y+24,x+330,y+h-24],ink,1.5,k);
     const generated=i===2&&s.codeProgress>.02&&mode==='code';
@@ -66,12 +66,12 @@ function innerStack(g:Stage,b:Clock,a:number){
     {zh:'注意力',en:'Attention',datum:'softmax(QKᵀ / √d)',c:P.green},
     {zh:'词元',en:'Tokens',datum:'st  |  raw  |  berry',c:P.cyan},
   ];
-  const t=phase(b,'tear',78), fan=phase(b,'stack',82);
+  const fan=phase(b,'stack',82);
   layers.forEach(({zh,en,datum,c},i)=>{
-    const z=ease((t*1.8-i*.22)/.85),x=295+26*i,y=645-123*i;
+    const z=ease((a*1.8-i*.22)/.85),x=295+26*i,y=645-123*i;
     glass(g,[x,y,735,89],c,a*(.18+.82*z));
     label(g,zh+' · '+en,x+23,y+44,31,P.white,a*(.28+.72*z));
-    code(g,datum,x+300,y+44,24,a*(.32+.68*z));
+    code(g,datum,x+336,y+44,24,a*(.32+.68*z));
     const px=x+735,py=y+44,ex=1482,ey=645-i*125;
     trace(g,[[px,py],[1153,py],[1226,470],[ex,ey]],fan,c,2.6,a*.85,4);
     label(g,['Tiling','Optimizer','Heads','Vocabulary'][i],ex+15,ey,27,c,a*fan);
@@ -79,11 +79,14 @@ function innerStack(g:Stage,b:Clock,a:number){
   label(g,'设计空间 · Design space',1245,192,34,P.gold,a*fan);
 }
 export function leaks(g:Stage,b:Clock){
-  const change=phase(b,'prompt',26),broken=phase(b,'leak',32),fail=phase(b,'fails',18),tear=phase(b,'tear',76);
-  const before=1-ease(tear*2.8),after=ease((tear-.27)/.6);
+  const change=phase(b,'prompt',26),broken=phase(b,'leak',32),fail=phase(b,'fails',18);
+  const tearFrame=b.frame-b.row.cues.tear;
+  // Clear the lettering ahead of the word "tear"; the intact lid stays in place.
+  const before=leaving(b,'tear',18),splitFrames=36;
+  const after=ease((tearFrame-splitFrames)/40);
   if(before>0){
     const incoming=b.frame>=b.row.cues.prompt;
-    stack(g,topState,before,incoming?'prompt':'code',fail,phase(b,'closed',18),incoming?change:leaving(b,'prompt'));
+    stack(g,topState,before,incoming?'prompt':'code',fail,phase(b,'closed',18),incoming?change:leaving(b,'prompt'),1);
     const crack:Point[]=[[1480,184],[1462,175],[1444,204],[1416,177],[1395,201],[1377,184]];
     trace(g,crack,broken,P.coral,4,before,4);
     const channel:Point[]=[[1680,255],[1710,255],[1710,453],[1598,453],[1598,645],[1496,645]];
@@ -99,10 +102,10 @@ export function leaks(g:Stage,b:Clock){
     g.dot(mix(1515,989,squeeze),798,5,P.gold,narrow);
     label(g,'Prompt phrasing',mix(1535,1010,squeeze),798,24,P.white,narrow);
   }
-  // The lid slides on a clean track; no lettering is squashed with the halves.
-  if(tear>0&&tear<1){
-    const lid=Math.sin(tear*Math.PI);
-    for(const side of [-1,1])glass(g,[side<0?635-145*tear:1158+145*tear,184-38*tear,518,143],P.gold,lid*.76);
+  if(tearFrame>=0&&tearFrame<splitFrames){
+    const {x,y,ink}=tier[2],half=w/2,split=ease(tearFrame/splitFrames);
+    const lid=1-ease((tearFrame-18)/(splitFrames-18));
+    for(const side of [-1,1])glass(g,[x+(side<0?0:half)+side*145*split,y-38*split,half,h],ink,lid);
   }
   if(after>0)innerStack(g,b,after);
   head(g,change<.5?'抽象阶梯 · Abstraction ladder':'有漏抽象 · Leaky abstractions',b.exit(.32));
