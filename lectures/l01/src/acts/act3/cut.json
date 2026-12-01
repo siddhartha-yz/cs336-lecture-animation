@@ -15,142 +15,289 @@
   "scenes": [
     {
       "id": "scaling_one_shot_problem",
-      "kind": "body",
+      "kind": "question",
       "title": "scaling_one_shot_problem",
-      "apparatus": "act3-scaling_one_shot_problem",
+      "apparatus": "Frontier budget / configuration sweep",
       "frames": 1862,
       "black_head": 0,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
         931,
         1820
       ],
       "cues": {
         "open": 0,
-        "mid": 931
+        "scale": 193,
+        "question": 332,
+        "budget": 548,
+        "dollars": 648,
+        "depth": 955,
+        "width": 996,
+        "batch": 1061,
+        "rate": 1130,
+        "small": 1241,
+        "one": 1500,
+        "unstable": 1601
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 931,
-          "kind": "highlight"
+          "cue": "scale",
+          "wordFrame": 193,
+          "kind": "highlight",
+          "word": "Pillar Three"
+        },
+        {
+          "cue": "question",
+          "wordFrame": 332,
+          "kind": "highlight",
+          "word": "how do you scale up"
+        },
+        {
+          "cue": "budget",
+          "wordFrame": 548,
+          "kind": "number",
+          "word": "ten to the twenty-five"
+        },
+        {
+          "cue": "dollars",
+          "wordFrame": 648,
+          "kind": "highlight",
+          "word": "tens of millions"
+        },
+        {
+          "cue": "depth",
+          "wordFrame": 955,
+          "kind": "highlight",
+          "word": "depth"
+        },
+        {
+          "cue": "width",
+          "wordFrame": 996,
+          "kind": "highlight",
+          "word": "hidden width"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 1061,
+          "kind": "highlight",
+          "word": "batch size"
+        },
+        {
+          "cue": "rate",
+          "wordFrame": 1130,
+          "kind": "highlight",
+          "word": "learning rate"
+        },
+        {
+          "cue": "small",
+          "wordFrame": 1241,
+          "kind": "highlight",
+          "word": "small scale"
+        },
+        {
+          "cue": "one",
+          "wordFrame": 1500,
+          "kind": "highlight",
+          "word": "one shot"
+        },
+        {
+          "cue": "unstable",
+          "wordFrame": 1601,
+          "kind": "highlight",
+          "word": "unstable"
         }
       ],
       "captions": [
         [
-          12,
-          312,
+          0,
+          164,
           "你已搭好 Transformer 并融合了 GPU 算子，"
         ],
         [
-          312,
-          457,
+          164,
+          332,
           "第三大支柱随即抛出棘手追问："
         ],
         [
-          457,
-          540,
+          332,
+          474,
           "如何把规模放大？"
         ],
         [
-          540,
-          923,
-          "假设给你 10²⁵ FLOPs、价值数千万美元的集群算力去训一个前沿模型，"
+          474,
+          648,
+          "假设给你 10²⁵ FLOPs、"
         ],
         [
-          923,
-          1151,
+          648,
+          922,
+          "价值数千万美元的集群算力去训一个前沿模型，"
+        ],
+        [
+          922,
+          1240,
           "该选怎样的深度、隐藏维宽度、批大小与学习率？"
         ],
         [
-          1151,
-          1317,
+          1240,
+          1374,
           "小规模时还能靠网格搜索逐一试错，"
         ],
         [
-          1317,
-          1514,
+          1374,
+          1567,
           "可到了前沿规模你只有唯一一次出手机会。"
         ],
         [
-          1514,
-          1701,
+          1567,
+          1734,
           "一个失稳的学习率就会烧光数千万美元，"
         ],
         [
-          1701,
-          1846,
+          1734,
+          1844,
           "启动之前究竟该如何笃定答案？"
         ]
-      ]
+      ],
+      "prompt": "启动之前究竟该如何笃定答案？",
+      "holdFrames": 180
     },
     {
       "id": "scaling_recipe_hp_transfer",
       "kind": "body",
       "title": "scaling_recipe_hp_transfer",
-      "apparatus": "act3-scaling_recipe_hp_transfer",
+      "apparatus": "Transfer bench / budget to configuration",
       "frames": 1833,
-      "black_head": 12,
-      "black_tail": 12,
+      "black_head": 0,
+      "black_tail": 0,
       "stableFrames": [
         916,
         1791
       ],
       "cues": {
-        "open": 12,
-        "mid": 916
+        "open": 0,
+        "recipe": 225,
+        "file": 431,
+        "jump": 847,
+        "minus4": 882,
+        "minus5": 960,
+        "break": 1058,
+        "mu": 1219,
+        "min": 1450,
+        "max": 1561,
+        "predict": 1704
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 916,
-          "kind": "highlight"
+          "cue": "recipe",
+          "wordFrame": 225,
+          "kind": "highlight",
+          "word": "scaling recipe"
+        },
+        {
+          "cue": "file",
+          "wordFrame": 431,
+          "kind": "highlight",
+          "word": "config file"
+        },
+        {
+          "cue": "jump",
+          "wordFrame": 847,
+          "kind": "highlight",
+          "word": "jump"
+        },
+        {
+          "cue": "minus4",
+          "wordFrame": 882,
+          "kind": "number",
+          "word": "ten to the minus four"
+        },
+        {
+          "cue": "minus5",
+          "wordFrame": 960,
+          "kind": "number",
+          "word": "ten to the minus five"
+        },
+        {
+          "cue": "break",
+          "wordFrame": 1058,
+          "kind": "highlight",
+          "word": "extrapolation breaks"
+        },
+        {
+          "cue": "mu",
+          "wordFrame": 1219,
+          "kind": "highlight",
+          "word": "mu P"
+        },
+        {
+          "cue": "min",
+          "wordFrame": 1450,
+          "kind": "number",
+          "word": "six times ten to the eighteen"
+        },
+        {
+          "cue": "max",
+          "wordFrame": 1561,
+          "kind": "number",
+          "word": "three times ten to the twenty-one"
+        },
+        {
+          "cue": "predict",
+          "wordFrame": 1704,
+          "kind": "highlight",
+          "word": "predictability"
         }
       ],
       "captions": [
         [
-          16,
-          337,
+          29,
+          316,
           "Percy Liang 带我们从描述性幂律转向主动的“缩放配方”："
         ],
         [
-          337,
-          551,
+          316,
+          521,
           "把任意 FLOPs 预算直接映射为配置文件。"
         ],
         [
-          551,
-          707,
+          521,
+          643,
           "缩放定律并非天然成立的自然法则，"
         ],
         [
-          707,
-          824,
+          643,
+          767,
           "必须靠精密设计亲手锻造。"
         ],
         [
-          824,
-          1136,
+          767,
+          1058,
           "若最优学习率在不同宽度间忽而跳至 10⁻⁴、忽而跌到 10⁻⁵，"
         ],
         [
-          1136,
-          1224,
+          1058,
+          1172,
           "外推便会彻底崩塌。"
         ],
         [
-          1224,
-          1691,
-          "借助 μP 参数化在 6×10¹⁸ 至 3×10²¹ FLOPs 的微型扫描中保持超参稳定迁移，"
+          1172,
+          1426,
+          "借助 μP 参数化"
         ],
         [
-          1691,
+          1426,
+          1682,
+          "在 6×10¹⁸ 至 3×10²¹ FLOPs 的微型扫描中保持超参稳定迁移，"
+        ],
+        [
+          1682,
           1817,
           "可预测性远比碰运气更重要。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "scaling_one_shot_problem"
       }
     },
@@ -158,84 +305,150 @@
       "id": "chinchilla_20x_and_overtraining",
       "kind": "body",
       "title": "chinchilla_20x_and_overtraining",
-      "apparatus": "act3-chinchilla_20x_and_overtraining",
+      "apparatus": "IsoFLOP valleys / serving cost",
       "frames": 1967,
-      "black_head": 12,
-      "black_tail": 12,
+      "black_head": 0,
+      "black_tail": 0,
       "stableFrames": [
         983,
         1925
       ],
       "cues": {
-        "open": 12,
-        "mid": 983
+        "open": 0,
+        "split": 190,
+        "valleys": 498,
+        "rule": 668,
+        "twenty": 845,
+        "n70": 942,
+        "d14": 1028,
+        "inference": 1230,
+        "over": 1566,
+        "n8": 1608,
+        "d15": 1702,
+        "decode": 1852
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 983,
-          "kind": "highlight"
+          "cue": "split",
+          "wordFrame": 190,
+          "kind": "number",
+          "word": "six times N times D"
+        },
+        {
+          "cue": "valleys",
+          "wordFrame": 498,
+          "kind": "highlight",
+          "word": "Connecting the valleys"
+        },
+        {
+          "cue": "rule",
+          "wordFrame": 668,
+          "kind": "highlight",
+          "word": "Chinchilla rule"
+        },
+        {
+          "cue": "twenty",
+          "wordFrame": 845,
+          "kind": "number",
+          "word": "twenty N star"
+        },
+        {
+          "cue": "n70",
+          "wordFrame": 942,
+          "kind": "number",
+          "word": "seventy billion"
+        },
+        {
+          "cue": "d14",
+          "wordFrame": 1028,
+          "kind": "number",
+          "word": "one point four trillion"
+        },
+        {
+          "cue": "inference",
+          "wordFrame": 1230,
+          "kind": "highlight",
+          "word": "inference"
+        },
+        {
+          "cue": "over",
+          "wordFrame": 1566,
+          "kind": "highlight",
+          "word": "overtrain"
+        },
+        {
+          "cue": "n8",
+          "wordFrame": 1608,
+          "kind": "number",
+          "word": "eight-billion-parameter"
+        },
+        {
+          "cue": "d15",
+          "wordFrame": 1702,
+          "kind": "number",
+          "word": "fifteen trillion"
+        },
+        {
+          "cue": "decode",
+          "wordFrame": 1852,
+          "kind": "highlight",
+          "word": "decode"
         }
       ],
       "captions": [
         [
-          16,
-          129,
+          26,
+          127,
           "当微型实验呈现出规整规律，"
         ],
         [
-          129,
-          415,
+          127,
+          498,
           "约 C ≈ 6ND 的固定算力该如何分给参数量 N 与词元数 D？"
         ],
         [
-          415,
-          536,
+          498,
+          610,
           "连接各条等算力抛物线的谷底，"
         ],
         [
-          536,
-          779,
+          610,
+          733,
           "即得 DeepMind 的 Chinchilla 法则："
         ],
         [
-          779,
-          935,
+          733,
+          912,
           "计算最优解满足 D* ≈ 20N*，"
         ],
         [
-          935,
-          1083,
+          912,
+          1173,
           "70B 模型恰配 1.4T 词元。"
         ],
         [
-          1083,
-          1274,
+          1173,
+          1265,
           "然而 Chinchilla 忽略了推理开销！"
         ],
         [
-          1274,
-          1343,
-          "训练只付一次账，"
+          1265,
+          1478,
+          "训练只付一次账，线上推理却要调用成百上千万次，"
         ],
         [
-          1343,
-          1473,
-          "线上推理却要调用成百上千万次，"
-        ],
-        [
-          1473,
-          1829,
+          1478,
+          1800,
           "因此 Llama 3 与 Qwen 刻意用 15T+ 词元过度训练 8B 小模型，"
         ],
         [
-          1829,
-          1951,
+          1800,
+          1949,
           "让每一次后续解码都极其低廉。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "scaling_recipe_hp_transfer"
       }
     },
@@ -243,79 +456,126 @@
       "id": "marin_preregistered_forecast",
       "kind": "body",
       "title": "marin_preregistered_forecast",
-      "apparatus": "act3-marin_preregistered_forecast",
+      "apparatus": "Marin / sealed forecast",
       "frames": 1678,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
         839,
         1636
       ],
       "cues": {
-        "open": 12,
-        "mid": 839
+        "open": 0,
+        "marin": 340,
+        "fit": 424,
+        "register": 584,
+        "target": 720,
+        "training": 823,
+        "finished": 998,
+        "error": 1031,
+        "api": 1382,
+        "cap": 1481
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 839,
-          "kind": "highlight"
+          "cue": "marin",
+          "wordFrame": 340,
+          "kind": "highlight",
+          "word": "Marin"
+        },
+        {
+          "cue": "fit",
+          "wordFrame": 424,
+          "kind": "highlight",
+          "word": "fit IsoFLOP curves"
+        },
+        {
+          "cue": "register",
+          "wordFrame": 584,
+          "kind": "highlight",
+          "word": "pre-registered"
+        },
+        {
+          "cue": "target",
+          "wordFrame": 720,
+          "kind": "number",
+          "word": "ten to the twenty-two"
+        },
+        {
+          "cue": "training",
+          "wordFrame": 823,
+          "kind": "highlight",
+          "word": "target run"
+        },
+        {
+          "cue": "finished",
+          "wordFrame": 998,
+          "kind": "highlight",
+          "word": "finished"
+        },
+        {
+          "cue": "error",
+          "wordFrame": 1031,
+          "kind": "number",
+          "word": "zero point zero five"
+        },
+        {
+          "cue": "api",
+          "wordFrame": 1382,
+          "kind": "highlight",
+          "word": "cached training API"
+        },
+        {
+          "cue": "cap",
+          "wordFrame": 1481,
+          "kind": "highlight",
+          "word": "strict FLOP cap"
         }
       ],
       "captions": [
         [
-          16,
-          248,
-          "当真实 GPU 集群在没有安全网的情况下全速运转，"
+          29,
+          253,
+          "当真实 GPU 集群在没有安全网的情况下全速运转，幂律外推真能兑现承诺吗？"
         ],
         [
-          248,
-          360,
-          "幂律外推真能兑现承诺吗？"
-        ],
-        [
-          360,
-          630,
+          253,
+          544,
           "斯坦福开源项目 Marin 在小算力预算上拟合等算力曲线，"
         ],
         [
-          630,
-          844,
-          "趁 10²² FLOPs 目标任务仍在训练时，"
+          544,
+          904,
+          "趁 10²² FLOPs 目标任务仍在训练时，提前公开“预注册”了损失预测值。"
         ],
         [
-          844,
-          993,
-          "提前公开“预注册”了损失预测值。"
-        ],
-        [
-          993,
-          1067,
+          904,
+          1015,
           "两天后训练收官，"
         ],
         [
-          1067,
-          1253,
+          1015,
+          1206,
           "实测损失与预测值误差在 0.05 以内！"
         ],
         [
-          1253,
-          1402,
+          1206,
+          1353,
           "作业三正是把你推上同一实战席位："
         ],
         [
-          1402,
-          1579,
+          1353,
+          1543,
           "在严格算力上限内查询缓存训练 API，"
         ],
         [
-          1579,
-          1662,
+          1543,
+          1666,
           "亲手预测前沿配置。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "chinchilla_20x_and_overtraining"
       }
     },
@@ -323,7 +583,7 @@
       "id": "data_perplexity_vs_benchmarks",
       "kind": "body",
       "title": "data_perplexity_vs_benchmarks",
-      "apparatus": "act3-data_perplexity_vs_benchmarks",
+      "apparatus": "Paired checkpoint evaluations",
       "frames": 2169,
       "black_head": 12,
       "black_tail": 12,
@@ -333,74 +593,133 @@
       ],
       "cues": {
         "open": 12,
-        "mid": 1084
+        "garbage": 194,
+        "lenses": 688,
+        "internal": 794,
+        "ppl": 877,
+        "seal": 1117,
+        "external": 1473,
+        "mmlu": 1674,
+        "gsm": 1721,
+        "code": 1812,
+        "utility": 2016
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1084,
-          "kind": "highlight"
+          "cue": "garbage",
+          "wordFrame": 194,
+          "kind": "highlight",
+          "word": "garbage"
+        },
+        {
+          "cue": "lenses",
+          "wordFrame": 688,
+          "kind": "highlight",
+          "word": "two distinct lenses"
+        },
+        {
+          "cue": "internal",
+          "wordFrame": 794,
+          "kind": "highlight",
+          "word": "Internally"
+        },
+        {
+          "cue": "ppl",
+          "wordFrame": 877,
+          "kind": "highlight",
+          "word": "perplexity"
+        },
+        {
+          "cue": "seal",
+          "wordFrame": 1117,
+          "kind": "highlight",
+          "word": "decontamination"
+        },
+        {
+          "cue": "external",
+          "wordFrame": 1473,
+          "kind": "highlight",
+          "word": "Externally"
+        },
+        {
+          "cue": "mmlu",
+          "wordFrame": 1674,
+          "kind": "highlight",
+          "word": "MMLU"
+        },
+        {
+          "cue": "gsm",
+          "wordFrame": 1721,
+          "kind": "highlight",
+          "word": "GSM8K"
+        },
+        {
+          "cue": "code",
+          "wordFrame": 1812,
+          "kind": "highlight",
+          "word": "coding suites"
+        },
+        {
+          "cue": "utility",
+          "wordFrame": 2016,
+          "kind": "highlight",
+          "word": "real-world utility"
         }
       ],
       "captions": [
         [
-          16,
-          137,
+          19,
+          163,
           "就算缩放配方再精密，"
         ],
         [
-          137,
-          282,
+          163,
+          226,
           "喂进垃圾数据也照样徒劳，"
         ],
         [
-          282,
-          403,
-          "这便引出第四大支柱："
+          226,
+          378,
+          "这便引出第四大支柱：数据。"
         ],
         [
-          403,
-          451,
-          "数据。"
-        ],
-        [
-          451,
-          632,
+          378,
+          548,
           "数据决定了模型习得的能力边界，"
         ],
         [
-          632,
-          837,
+          548,
+          794,
           "而评估从内外双重视角指引数据取舍。"
         ],
         [
-          837,
-          982,
+          794,
+          920,
           "对内研发追踪“困惑度”，"
         ],
         [
-          982,
-          1236,
+          920,
+          1177,
           "必须在隔绝公网、严格去污染的留出集上测算，"
         ],
         [
-          1236,
-          1465,
+          1177,
+          1473,
           "它随规模平滑敏感地下降且免受刷榜干扰。"
         ],
         [
-          1465,
-          1900,
+          1473,
+          1859,
           "对外交付则看重 MMLU、GSM8K 与代码测试等具生态效度的下游基准，"
         ],
         [
-          1900,
-          2009,
+          1859,
+          1985,
           "虽随规模跳变嘈杂，"
         ],
         [
-          2009,
-          2153,
+          1985,
+          2157,
           "却真实检验多元实用能力。"
         ]
       ],
@@ -413,7 +732,7 @@
       "id": "data_raw_web_reality",
       "kind": "body",
       "title": "data_raw_web_reality",
-      "apparatus": "act3-data_raw_web_reality",
+      "apparatus": "Common Crawl page / Pile mixture",
       "frames": 2058,
       "black_head": 12,
       "black_tail": 12,
@@ -423,154 +742,309 @@
       ],
       "cues": {
         "open": 12,
-        "mid": 1029
+        "script": 391,
+        "pages": 440,
+        "waste": 647,
+        "menu": 712,
+        "boiler": 794,
+        "mix": 1046,
+        "arxiv": 1114,
+        "books": 1172,
+        "github": 1212,
+        "pile": 1350,
+        "legal": 1540,
+        "reddit": 1705,
+        "unlicensed": 1792
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1029,
-          "kind": "highlight"
+          "cue": "script",
+          "wordFrame": 391,
+          "kind": "highlight",
+          "word": "lecture script"
+        },
+        {
+          "cue": "pages",
+          "wordFrame": 440,
+          "kind": "number",
+          "word": "three hundred"
+        },
+        {
+          "cue": "waste",
+          "wordFrame": 647,
+          "kind": "highlight",
+          "word": "wasteland"
+        },
+        {
+          "cue": "menu",
+          "wordFrame": 712,
+          "kind": "highlight",
+          "word": "navigation menus"
+        },
+        {
+          "cue": "boiler",
+          "wordFrame": 794,
+          "kind": "highlight",
+          "word": "boilerplate banners"
+        },
+        {
+          "cue": "mix",
+          "wordFrame": 1046,
+          "kind": "highlight",
+          "word": "Combining web dumps"
+        },
+        {
+          "cue": "arxiv",
+          "wordFrame": 1114,
+          "kind": "highlight",
+          "word": "arXiv papers"
+        },
+        {
+          "cue": "books",
+          "wordFrame": 1172,
+          "kind": "highlight",
+          "word": "books"
+        },
+        {
+          "cue": "github",
+          "wordFrame": 1212,
+          "kind": "highlight",
+          "word": "GitHub repositories"
+        },
+        {
+          "cue": "pile",
+          "wordFrame": 1350,
+          "kind": "highlight",
+          "word": "Pile"
+        },
+        {
+          "cue": "legal",
+          "wordFrame": 1540,
+          "kind": "highlight",
+          "word": "legal mines"
+        },
+        {
+          "cue": "reddit",
+          "wordFrame": 1705,
+          "kind": "highlight",
+          "word": "Reddit"
+        },
+        {
+          "cue": "unlicensed",
+          "wordFrame": 1792,
+          "kind": "highlight",
+          "word": "unlicensed"
         }
       ],
       "captions": [
         [
-          16,
-          152,
+          12,
+          185,
           "数万亿训练词元究竟从何而来？"
         ],
         [
-          152,
-          269,
-          "正如 Percy 所言，"
+          185,
+          361,
+          "正如 Percy 所言，数据绝不会从天上掉下来。"
         ],
         [
-          269,
-          386,
-          "数据绝不会从天上掉下来。"
-        ],
-        [
-          386,
-          717,
+          361,
+          572,
           "当课堂代码随机拆开 300 份 Common Crawl 原始网页，"
         ],
         [
-          717,
-          814,
+          572,
+          695,
           "眼前赫然是一片荒原："
         ],
         [
-          814,
-          1106,
+          695,
+          1046,
           "导航菜单、套话横幅、垃圾广告与残缺 HTML 标签缠成一团。"
         ],
         [
-          1106,
-          1593,
+          1046,
+          1457,
           "像 2021 年 The Pile 那样把网页同 arXiv 论文、书籍和 GitHub 代码混编，"
         ],
         [
-          1593,
-          1690,
-          "在得到干净纯文本前，"
+          1457,
+          1698,
+          "在得到干净纯文本前，还得先蹚过版权合理使用、"
         ],
         [
-          1690,
+          1698,
           2042,
-          "还得先蹚过版权合理使用、Reddit 付费授权与无许可证代码的法律雷区。"
+          "Reddit 付费授权与无许可证代码的法律雷区。"
         ]
       ],
       "handoff": {
         "kind": "reset",
         "from": "data_perplexity_vs_benchmarks"
+      },
+      "paper": {
+        "source": "Gao et al., 2021",
+        "ref": "https://arxiv.org/pdf/2101.00027#page=3"
       }
     },
     {
       "id": "data_five_stage_pipeline",
       "kind": "body",
       "title": "data_five_stage_pipeline",
-      "apparatus": "act3-data_five_stage_pipeline",
+      "apparatus": "Document refinery / specimen under the tap",
       "frames": 2466,
       "black_head": 12,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
         1233,
         2424
       ],
       "cues": {
         "open": 12,
-        "mid": 1233
+        "refinery": 259,
+        "extract": 676,
+        "strip": 721,
+        "filter": 1036,
+        "spam": 1176,
+        "dedup": 1367,
+        "duplicate": 1477,
+        "mix": 1771,
+        "weights": 1820,
+        "rewrite": 2046,
+        "recast": 2191
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1233,
-          "kind": "highlight"
+          "cue": "refinery",
+          "wordFrame": 259,
+          "kind": "highlight",
+          "word": "five-stage refinery"
+        },
+        {
+          "cue": "extract",
+          "wordFrame": 676,
+          "kind": "highlight",
+          "word": "text extraction"
+        },
+        {
+          "cue": "strip",
+          "wordFrame": 721,
+          "kind": "highlight",
+          "word": "strips HTML"
+        },
+        {
+          "cue": "filter",
+          "wordFrame": 1036,
+          "kind": "highlight",
+          "word": "fast quality classifiers"
+        },
+        {
+          "cue": "spam",
+          "wordFrame": 1176,
+          "kind": "highlight",
+          "word": "spam"
+        },
+        {
+          "cue": "dedup",
+          "wordFrame": 1367,
+          "kind": "highlight",
+          "word": "MinHash deduplication"
+        },
+        {
+          "cue": "duplicate",
+          "wordFrame": 1477,
+          "kind": "highlight",
+          "word": "near-duplicate"
+        },
+        {
+          "cue": "mix",
+          "wordFrame": 1771,
+          "kind": "highlight",
+          "word": "domain mixing"
+        },
+        {
+          "cue": "weights",
+          "wordFrame": 1820,
+          "kind": "highlight",
+          "word": "weights"
+        },
+        {
+          "cue": "rewrite",
+          "wordFrame": 2046,
+          "kind": "highlight",
+          "word": "synthetic rewriting"
+        },
+        {
+          "cue": "recast",
+          "wordFrame": 2191,
+          "kind": "highlight",
+          "word": "recast"
         }
       ],
       "captions": [
         [
-          16,
-          240,
+          26,
+          211,
           "把浑浊的网页泥浆提炼成高纯度词元，"
         ],
         [
-          240,
-          398,
+          211,
+          353,
           "全靠五级数据精炼流水线，"
         ],
         [
-          398,
-          661,
+          353,
+          649,
           "这也是作业四让你从零手搓的“脏活累活”。"
         ],
         [
-          661,
-          766,
+          649,
+          721,
           "第一步文本提取，"
         ],
         [
-          766,
-          1069,
+          721,
+          992,
           "剥离 HTML 标签与 PDF 版式还原正文。"
         ],
         [
-          1069,
-          1214,
+          992,
+          1138,
           "第二步快速分类器过滤，"
         ],
         [
-          1214,
-          1346,
+          1138,
+          1301,
           "筛除垃圾与有害页面。"
         ],
         [
-          1346,
-          1570,
+          1301,
+          1454,
           "第三步 MinHash 模糊去重，"
         ],
         [
-          1570,
-          1820,
+          1454,
+          1684,
           "砍掉白耗算力又诱发死记硬背的近似副本。"
         ],
         [
-          1820,
-          1952,
+          1684,
+          1844,
           "第四步领域混合权重，"
         ],
         [
-          1952,
-          2110,
+          1844,
+          2009,
           "调高稀缺数学与代码占比。"
         ],
         [
-          2110,
-          2242,
+          2009,
+          2191,
           "第五步合成数据改写，"
         ],
         [
-          2242,
-          2450,
+          2191,
+          2461,
           "把杂乱语段重塑为教材级清晰解析。"
         ]
       ],
@@ -583,74 +1057,145 @@
       "id": "data_pre_mid_post_stages",
       "kind": "body",
       "title": "data_pre_mid_post_stages",
-      "apparatus": "act3-data_pre_mid_post_stages",
+      "apparatus": "Token curriculum / annealing and context",
       "frames": 2160,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
         1080,
         2118
       ],
       "cues": {
-        "open": 12,
-        "mid": 1080
+        "open": 0,
+        "schedule": 371,
+        "pre": 557,
+        "trillions": 625,
+        "pass": 719,
+        "mid": 1008,
+        "anneal": 1060,
+        "long": 1292,
+        "files": 1452,
+        "post": 1597,
+        "tool": 1818,
+        "solve": 2107
       },
       "beats": [
         {
+          "cue": "schedule",
+          "wordFrame": 371,
+          "kind": "highlight",
+          "word": "schedule"
+        },
+        {
+          "cue": "pre",
+          "wordFrame": 557,
+          "kind": "highlight",
+          "word": "pre-training"
+        },
+        {
+          "cue": "trillions",
+          "wordFrame": 625,
+          "kind": "highlight",
+          "word": "trillions"
+        },
+        {
+          "cue": "pass",
+          "wordFrame": 719,
+          "kind": "highlight",
+          "word": "single pass"
+        },
+        {
           "cue": "mid",
-          "wordFrame": 1080,
-          "kind": "highlight"
+          "wordFrame": 1008,
+          "kind": "highlight",
+          "word": "mid-training"
+        },
+        {
+          "cue": "anneal",
+          "wordFrame": 1060,
+          "kind": "highlight",
+          "word": "anneals"
+        },
+        {
+          "cue": "long",
+          "wordFrame": 1292,
+          "kind": "highlight",
+          "word": "long-context"
+        },
+        {
+          "cue": "files",
+          "wordFrame": 1452,
+          "kind": "highlight",
+          "word": "multi-file"
+        },
+        {
+          "cue": "post",
+          "wordFrame": 1597,
+          "kind": "highlight",
+          "word": "post-training"
+        },
+        {
+          "cue": "tool",
+          "wordFrame": 1818,
+          "kind": "highlight",
+          "word": "tool-calling"
+        },
+        {
+          "cue": "solve",
+          "wordFrame": 2107,
+          "kind": "highlight",
+          "word": "solving"
         }
       ],
       "captions": [
         [
-          16,
-          80,
-          "关键在于，"
+          15,
+          317,
+          "关键在于，提纯后的词元绝非混成一锅浓汤喂给模型，"
         ],
         [
-          80,
-          322,
-          "提纯后的词元绝非混成一锅浓汤喂给模型，"
-        ],
-        [
-          322,
-          539,
+          317,
+          524,
           "现代实验室会编排三阶段数据课程表。"
         ],
         [
-          539,
-          794,
+          524,
+          752,
           "宽泛的“预训练”单遍吞吐数万亿网页词元，"
         ],
         [
-          794,
-          960,
+          752,
+          912,
           "筑牢世界知识与语言流畅度。"
         ],
         [
-          960,
-          1036,
+          912,
+          1008,
           "临近尾声时，"
         ],
         [
-          1036,
-          1584,
-          "“中期训练”在浓缩的高质量数学、代码以及整本书籍、多文件仓库等长上下文语料上退火收束。"
+          1008,
+          1292,
+          "“中期训练”在浓缩的高质量数学、代码"
         ],
         [
-          1584,
-          1928,
+          1292,
+          1523,
+          "以及整本书籍、多文件仓库等长上下文语料上退火收束。"
+        ],
+        [
+          1523,
+          1890,
           "最后的“后训练”切入精编指令对话与智能体工具调用轨迹，"
         ],
         [
-          1928,
-          2144,
+          1890,
+          2148,
           "把原始续写能力雕琢成专注解题行为。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "data_five_stage_pipeline"
       }
     },
@@ -658,79 +1203,124 @@
       "id": "alignment_sft_to_weak_supervision",
       "kind": "body",
       "title": "alignment_sft_to_weak_supervision",
-      "apparatus": "act3-alignment_sft_to_weak_supervision",
+      "apparatus": "Chat template / proof checker",
       "frames": 2244,
       "black_head": 12,
-      "black_tail": 12,
+      "black_tail": 0,
       "stableFrames": [
         1122,
         2202
       ],
       "cues": {
         "open": 12,
-        "mid": 1122
+        "next": 358,
+        "sft": 556,
+        "loss": 700,
+        "lima": 1092,
+        "weak": 1621,
+        "np": 1720,
+        "generate": 1854,
+        "verify": 2107
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1122,
-          "kind": "highlight"
+          "cue": "next",
+          "wordFrame": 358,
+          "kind": "highlight",
+          "word": "every next token"
+        },
+        {
+          "cue": "sft",
+          "wordFrame": 556,
+          "kind": "highlight",
+          "word": "SFT"
+        },
+        {
+          "cue": "loss",
+          "wordFrame": 700,
+          "kind": "highlight",
+          "word": "loss"
+        },
+        {
+          "cue": "lima",
+          "wordFrame": 1092,
+          "kind": "highlight",
+          "word": "LIMA"
+        },
+        {
+          "cue": "weak",
+          "wordFrame": 1621,
+          "kind": "highlight",
+          "word": "weak supervision"
+        },
+        {
+          "cue": "np",
+          "wordFrame": 1720,
+          "kind": "highlight",
+          "word": "P-versus-NP"
+        },
+        {
+          "cue": "generate",
+          "wordFrame": 1854,
+          "kind": "highlight",
+          "word": "generating"
+        },
+        {
+          "cue": "verify",
+          "wordFrame": 2107,
+          "kind": "highlight",
+          "word": "verifying"
         }
       ],
       "captions": [
         [
-          16,
-          169,
-          "由此我们迈入第五大支柱："
+          23,
+          224,
+          "由此我们迈入第五大支柱：对齐。"
         ],
         [
-          169,
-          220,
-          "对齐。"
-        ],
-        [
-          220,
-          437,
+          224,
+          450,
           "预训练依靠逐词预测的“完全监督”，"
         ],
         [
-          437,
-          795,
+          450,
+          845,
           "监督微调 SFT 则把同一模仿损失施加于结构化对话模板，"
         ],
         [
-          795,
-          1064,
+          845,
+          1060,
           "唤醒指令遵循、文风控制与安全拒绝回答能力。"
         ],
         [
-          1064,
-          1205,
+          1060,
+          1135,
           "正如 LIMA 所示，"
         ],
         [
-          1205,
-          1410,
+          1135,
+          1471,
           "极少量精品示范就能激活基座潜能。"
         ],
         [
-          1410,
-          1525,
+          1471,
+          1591,
           "但要突破模仿上限，"
         ],
         [
-          1525,
-          1857,
+          1591,
+          1854,
           "就必须转向植根于 P vs NP 直觉的“弱监督”："
         ],
         [
-          1857,
-          2062,
+          1854,
+          2032,
           "从零生成完美证明或代码补丁极难，"
         ],
         [
-          2062,
-          2228,
+          2032,
+          2241,
           "评判或验证答案却容易得多。"
         ]
       ],
@@ -743,84 +1333,174 @@
       "id": "alignment_verifiers_ppo_dpo_grpo",
       "kind": "body",
       "title": "alignment_verifiers_ppo_dpo_grpo",
-      "apparatus": "act3-alignment_verifiers_ppo_dpo_grpo",
+      "apparatus": "Preference pairs / verified online rollouts",
       "frames": 2245,
-      "black_head": 12,
+      "black_head": 0,
       "black_tail": 12,
       "stableFrames": [
         1122,
         2203
       ],
       "cues": {
-        "open": 12,
-        "mid": 1122
+        "open": 0,
+        "sample": 230,
+        "score": 328,
+        "shift": 401,
+        "pair": 644,
+        "judge": 730,
+        "verifier": 934,
+        "offline": 1218,
+        "dpo": 1309,
+        "live": 1546,
+        "ppo": 1613,
+        "critic": 1711,
+        "grpo": 1838,
+        "normalize": 2078
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1122,
-          "kind": "highlight"
+          "cue": "sample",
+          "wordFrame": 230,
+          "kind": "highlight",
+          "word": "candidate responses"
+        },
+        {
+          "cue": "score",
+          "wordFrame": 328,
+          "kind": "highlight",
+          "word": "score"
+        },
+        {
+          "cue": "shift",
+          "wordFrame": 401,
+          "kind": "highlight",
+          "word": "shift"
+        },
+        {
+          "cue": "pair",
+          "wordFrame": 644,
+          "kind": "highlight",
+          "word": "pairwise preferences"
+        },
+        {
+          "cue": "judge",
+          "wordFrame": 730,
+          "kind": "highlight",
+          "word": "language-model judges"
+        },
+        {
+          "cue": "verifier",
+          "wordFrame": 934,
+          "kind": "highlight",
+          "word": "verifiers"
+        },
+        {
+          "cue": "offline",
+          "wordFrame": 1218,
+          "kind": "highlight",
+          "word": "offline preference pairs"
+        },
+        {
+          "cue": "dpo",
+          "wordFrame": 1309,
+          "kind": "highlight",
+          "word": "DPO"
+        },
+        {
+          "cue": "live",
+          "wordFrame": 1546,
+          "kind": "highlight",
+          "word": "live rollouts"
+        },
+        {
+          "cue": "ppo",
+          "wordFrame": 1613,
+          "kind": "highlight",
+          "word": "PPO"
+        },
+        {
+          "cue": "critic",
+          "wordFrame": 1711,
+          "kind": "highlight",
+          "word": "critic network"
+        },
+        {
+          "cue": "grpo",
+          "wordFrame": 1838,
+          "kind": "highlight",
+          "word": "GRPO"
+        },
+        {
+          "cue": "normalize",
+          "wordFrame": 2078,
+          "kind": "highlight",
+          "word": "normalizing rewards"
         }
       ],
       "captions": [
         [
-          16,
-          214,
+          13,
+          201,
           "弱监督由此闭合出强劲的反馈回路："
         ],
         [
-          214,
-          387,
+          201,
+          328,
           "从当前策略采样多条候选回答，"
         ],
         [
-          387,
-          449,
+          328,
+          378,
           "逐一评分，"
         ],
         [
-          449,
-          597,
+          378,
+          547,
           "再把概率质量推向优胜者。"
         ],
         [
-          597,
-          820,
+          547,
+          817,
           "反馈可来自人类成对偏好、大模型裁判，"
         ],
         [
-          820,
-          1216,
+          817,
+          1182,
           "或是驱动可验证奖励强化学习 RLVR 的确定性代码与数学验证器。"
         ],
         [
-          1216,
-          1315,
+          1182,
+          1309,
           "面对离线偏好对，"
         ],
         [
-          1315,
-          1550,
+          1309,
+          1541,
           "DPO 无需奖励模型即可直接更新权重。"
         ],
         [
-          1550,
-          1637,
+          1541,
+          1613,
           "面对实时采样，"
         ],
         [
-          1637,
-          1822,
+          1613,
+          1753,
           "PPO 需额外训练评论家网络，"
         ],
         [
-          1822,
-          2229,
-          "而无评论家的 GRPO 通过组内奖励归一化彻底省去了价值模型显存。"
+          1753,
+          1877,
+          "而无评论家的 GRPO "
+        ],
+        [
+          1877,
+          2233,
+          "通过组内奖励归一化彻底省去了价值模型显存。"
         ]
       ],
       "handoff": {
-        "kind": "reset",
+        "kind": "carry",
         "from": "alignment_sft_to_weak_supervision"
       }
     },
@@ -828,7 +1508,7 @@
       "id": "alignment_rl_systems_challenge",
       "kind": "body",
       "title": "alignment_rl_systems_challenge",
-      "apparatus": "act3-alignment_rl_systems_challenge",
+      "apparatus": "Versioned rollout and verification swimlanes",
       "frames": 2410,
       "black_head": 12,
       "black_tail": 12,
@@ -838,64 +1518,128 @@
       ],
       "cues": {
         "open": 12,
-        "mid": 1205
+        "supervised": 176,
+        "distributed": 670,
+        "inference": 791,
+        "verify": 1061,
+        "update": 1306,
+        "straggle": 1434,
+        "advance": 1750,
+        "stale": 1906,
+        "fresh": 2278,
+        "throughput": 2356
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1205,
-          "kind": "highlight"
+          "cue": "supervised",
+          "wordFrame": 176,
+          "kind": "highlight",
+          "word": "supervised learning"
+        },
+        {
+          "cue": "distributed",
+          "wordFrame": 670,
+          "kind": "highlight",
+          "word": "distributed systems"
+        },
+        {
+          "cue": "inference",
+          "wordFrame": 791,
+          "kind": "highlight",
+          "word": "Inference servers"
+        },
+        {
+          "cue": "verify",
+          "wordFrame": 1061,
+          "kind": "highlight",
+          "word": "verifier sandboxes"
+        },
+        {
+          "cue": "update",
+          "wordFrame": 1306,
+          "kind": "highlight",
+          "word": "update policy weights"
+        },
+        {
+          "cue": "straggle",
+          "wordFrame": 1434,
+          "kind": "highlight",
+          "word": "straggler"
+        },
+        {
+          "cue": "advance",
+          "wordFrame": 1750,
+          "kind": "highlight",
+          "word": "advances"
+        },
+        {
+          "cue": "stale",
+          "wordFrame": 1906,
+          "kind": "highlight",
+          "word": "off-policy"
+        },
+        {
+          "cue": "fresh",
+          "wordFrame": 2278,
+          "kind": "highlight",
+          "word": "freshness"
+        },
+        {
+          "cue": "throughput",
+          "wordFrame": 2356,
+          "kind": "highlight",
+          "word": "throughput"
         }
       ],
       "captions": [
         [
-          16,
-          368,
+          18,
+          424,
           "为何 Percy 坦言不到万不得已绝不碰强化学习？"
         ],
         [
-          368,
-          523,
+          424,
+          564,
           "除了出了名的调参不稳，"
         ],
         [
-          523,
-          847,
+          564,
+          791,
           "大规模 RL 后训练其实是一场分布式系统噩梦。"
         ],
         [
-          847,
-          1072,
+          791,
+          1006,
           "推理服务器异步吐出长尾采样轨迹，"
         ],
         [
-          1072,
-          1255,
+          1006,
+          1242,
           "隔离验证沙箱并发执行代码，"
         ],
         [
-          1255,
-          1452,
+          1242,
+          1396,
           "训练服务器同步更新策略权重。"
         ],
         [
-          1452,
-          1733,
+          1396,
+          1705,
           "一旦慢节点在超长推理链或耗时测试上拖尾，"
         ],
         [
-          1733,
-          1860,
+          1705,
+          1817,
           "训练端已向前迭代，"
         ],
         [
-          1860,
-          2099,
+          1817,
+          2030,
           "迟到轨迹瞬间沦为陈旧的异策略样本，"
         ],
         [
-          2099,
-          2394,
+          2030,
+          2398,
           "迫使系统在同策略新鲜度与集群吞吐间走钢丝。"
         ]
       ],
@@ -908,7 +1652,7 @@
       "id": "efficiency_grand_synthesis",
       "kind": "body",
       "title": "efficiency_grand_synthesis",
-      "apparatus": "act3-efficiency_grand_synthesis",
+      "apparatus": "Five instruments / GPT-2 tokenizer gate",
       "frames": 2286,
       "black_head": 12,
       "black_tail": 0,
@@ -918,74 +1662,159 @@
       ],
       "cues": {
         "open": 12,
-        "mid": 1143
+        "hardware": 418,
+        "equation": 579,
+        "fused": 801,
+        "arch": 941,
+        "scale": 1063,
+        "data": 1261,
+        "align": 1448,
+        "every": 1520,
+        "finite": 1754,
+        "dive": 1849,
+        "gate": 2032,
+        "byte": 2066,
+        "tokenizer": 2201
       },
       "beats": [
         {
-          "cue": "mid",
-          "wordFrame": 1143,
-          "kind": "highlight"
+          "cue": "hardware",
+          "wordFrame": 418,
+          "kind": "highlight",
+          "word": "hardware"
+        },
+        {
+          "cue": "equation",
+          "wordFrame": 579,
+          "kind": "highlight",
+          "word": "accuracy equals"
+        },
+        {
+          "cue": "fused",
+          "wordFrame": 801,
+          "kind": "highlight",
+          "word": "Fused kernels"
+        },
+        {
+          "cue": "arch",
+          "wordFrame": 941,
+          "kind": "highlight",
+          "word": "architectures"
+        },
+        {
+          "cue": "scale",
+          "wordFrame": 1063,
+          "kind": "highlight",
+          "word": "scaling recipes"
+        },
+        {
+          "cue": "data",
+          "wordFrame": 1261,
+          "kind": "highlight",
+          "word": "data pipelines"
+        },
+        {
+          "cue": "align",
+          "wordFrame": 1448,
+          "kind": "highlight",
+          "word": "alignment focuses"
+        },
+        {
+          "cue": "every",
+          "wordFrame": 1520,
+          "kind": "highlight",
+          "word": "Every single pillar"
+        },
+        {
+          "cue": "finite",
+          "wordFrame": 1754,
+          "kind": "highlight",
+          "word": "finite FLOPs"
+        },
+        {
+          "cue": "dive",
+          "wordFrame": 1849,
+          "kind": "highlight",
+          "word": "And our deep dive"
+        },
+        {
+          "cue": "gate",
+          "wordFrame": 2032,
+          "kind": "highlight",
+          "word": "gate"
+        },
+        {
+          "cue": "byte",
+          "wordFrame": 2066,
+          "kind": "highlight",
+          "word": "byte of text"
+        },
+        {
+          "cue": "tokenizer",
+          "wordFrame": 2201,
+          "kind": "highlight",
+          "word": "tokenizer"
         }
       ],
       "captions": [
         [
-          16,
-          153,
+          21,
+          94,
           "此刻拉远镜头俯瞰全景，"
         ],
         [
-          153,
-          590,
+          94,
+          579,
           "整座 CS336 大教堂由横跨硬件、算法与数据的“效率”二字彻底贯通："
         ],
         [
-          590,
-          727,
+          579,
+          801,
           "精度等于效率乘以资源。"
         ],
         [
-          727,
-          839,
+          801,
+          908,
           "融合算子喂饱硅片，"
         ],
         [
-          839,
-          1001,
+          908,
+          1063,
           "现代架构压缩 KV 缓存，"
         ],
         [
-          1001,
-          1188,
+          1063,
+          1261,
           "缩放配方低成本换取前沿确定性，"
         ],
         [
-          1188,
-          1350,
+          1261,
+          1428,
           "数据管线免去泥浆梯度消耗，"
         ],
         [
-          1350,
-          1475,
+          1428,
+          1520,
           "对齐则精准聚焦智能。"
         ],
         [
-          1475,
-          1750,
+          1520,
+          1849,
           "五大支柱都在从有限算力与字节中榨取极致能力。"
         ],
         [
-          1750,
-          1862,
+          1849,
+          1957,
           "而我们的深潜之旅，"
         ],
         [
-          1862,
-          2099,
+          1957,
+          2166,
           "就从每个文本字节必经的第一道关口启程："
         ],
         [
-          2099,
-          2276,
+          2166,
+          2253,
           "分词器 Tokenizer。"
         ]
       ],
