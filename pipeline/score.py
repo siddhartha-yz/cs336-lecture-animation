@@ -20,6 +20,14 @@ def read(path):
 def validate(plan):
     if plan.get("mode") == "none":
         return []
+    if plan.get("mode") == "lyria":
+        tracks = plan.get("tracks")
+        if not isinstance(tracks, list) or not tracks:
+            raise ValueError("lyria 模式至少需要一条 tracks 乐段")
+        for i, t in enumerate(tracks, 1):
+            if not isinstance(t.get("prompt"), str) or not t["prompt"].strip():
+                raise ValueError(f"lyria track #{i}: 缺配乐提示词")
+        return tracks
     if plan.get("model") != MODEL or not str(plan.get("global_musical_key", "")).strip():
         raise ValueError("指定 Stable Audio 3 Medium 与全片关系调")
     tracks, sfx = plan.get("tracks"), plan.get("sfx", [])

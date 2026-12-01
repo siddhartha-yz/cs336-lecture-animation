@@ -1,3 +1,23 @@
 {
-  "mode": "none"
+  "mode": "lyria",
+  "tracks": [
+    {
+      "role": "act1-3",
+      "file": "local/music/l01/bgm-act1-3.mp3",
+      "range_s": [0.0, 360.54],
+      "prompt": "Minimalist, restrained instrumental background music in the style of 3Blue1Brown mathematics and computer science explainers. Warm felt piano arpeggios, delicate pizzicato strings, soft muted electric piano chords, and a gentle clockwork marimba pulse at 86 BPM in D minor. Strictly instrumental, no vocals, no drums."
+    },
+    {
+      "role": "act4",
+      "file": "local/music/l01/bgm-act4.mp3",
+      "range_s": [360.54, 476.517],
+      "prompt": "Calm, reflective minimalist instrumental music for a science documentary conclusion. Gentle felt piano motif with warm chords and soft strings swell, 82 BPM. Strictly instrumental, no vocals, no drums."
+    }
+  ],
+  "mix": {
+    "bed_db": -18.5,
+    "voice_eq_cuts": ["250Hz -3.0dB", "2200Hz -2.5dB"],
+    "sidechain_duck": true,
+    "master": "local/renders/l01/l01-full-bgm.mp4"
+  }
 }
