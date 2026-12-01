@@ -58,12 +58,6 @@ export function question(g:Stage,b:Clock){
   suspended(g,a,.42+.58*show);gulf(g,a,span(b,'why','chasm'));
   const ask=phase(b,'why',34);
   label(g,'?',1155,448,98,P.gold,a*ask,'center','question');
-  const start=b.row.cues.ringStart;
-  if(b.frame>=start){
-    // Use the five seconds already containing the final question. Keep the
-    // signed audio continuous and never append a second clock or silent hold.
-    g.countdown(b.frame,{kind:'prediction',start,frames:b.row.frames-start},847);
-  }
 }
 export function knowledge(g:Stage,b:Clock){
   const tiers=phase(b,'tiers',36),m=phase(b,'mechanics',48),n=phase(b,'mindset',50);
