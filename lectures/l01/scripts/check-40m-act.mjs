@@ -56,8 +56,9 @@ for(const [i,s] of cut.scenes.entries()){
     assert.ok(!banned.test(txt),`${s.id}: banned text in caption: ${txt}`);
     prev=b;
   }
-  if(actNo===7&&i===cut.scenes.length-1)assert.equal(s.holdFrames,90,'closing_end must have holdFrames=90');
-  else assert.equal(s.holdFrames,undefined,`${s.id}: holdFrames only allowed on final closing_end`);
+  if(s.kind==='question')assert.equal(s.holdFrames,180,`${s.id}: question scene must have holdFrames=180 post-question ponder pause`);
+  else if(actNo===7&&i===cut.scenes.length-1)assert.equal(s.holdFrames,90,'closing_end must have holdFrames=90');
+  else assert.equal(s.holdFrames,undefined,`${s.id}: holdFrames only allowed on question scenes (180) and final closing_end (90)`);
 }
 
 // 3. Bundle & evaluate every single frame's Canvas 2D marks (palette, bounds <= 890, non-empty art, glyph coverage)
@@ -82,18 +83,33 @@ try{
     const vis=(m:any)=>m.a>=0.13;
     const xf=(x:number,y:number,c?:any)=>c?[c.pivot[0]+c.dx+(x-c.pivot[0])*c.scale,c.pivot[1]+c.dy+(y-c.pivot[1])*c.scale]:[x,y];
     let totalFrames=0;
+    const sumAlpha=(ps:any[])=>ps.reduce((s,p)=>s+p.marks.reduce((a:number,m:any)=>a+(m.a>0.01?m.a:0),0),0);
+    let prevEndPoses:any[]|null=null,prevId='';
     for(const row of cut.scenes){
       for(const [,,t] of row.captions)addGlyph(t);
       const stable=new Set<number>(row.stableFrames??[]);
+      const picFrames=pictureFrames(row);
       let emptyDuringSub=0;
-      // Sample every 2nd frame plus all stableFrames and boundary frames for fast exhaustive verification
-      for(let f=0;f<row.frames;f++){
-        const mustCheck=(f%2===0)||f<30||f>=row.frames-30||stable.has(f);
+      const startPoses=posesFor(row,0,table,true,actNo);
+      if(prevEndPoses){
+        const jump=Math.abs(sumAlpha(startPoses)-sumAlpha(prevEndPoses));
+        assert.ok(jump<12,`${prevId}->${row.id}: rough 1-frame scene boundary jump (dAlpha=${jump.toFixed(1)})`);
+      }
+      // Sample every 2nd frame plus all stableFrames, holdFrames, and boundary frames for fast exhaustive verification
+      for(let f=0;f<picFrames;f++){
+        const mustCheck=(f%2===0)||f<32||f>=row.frames-32||f>=picFrames-32||(row.kind==='question'&&f===row.frames+90)||stable.has(f);
         if(!mustCheck)continue;
         const poses=posesFor(row,f,table,true,actNo),at=row.id+'+'+f;
-        const clearing=f<(row.black_head??0)||f>=row.frames-(row.black_tail??0);
+        if(f<row.frames){
+          assert.ok(!poses.some((p:any)=>p.marks.some((m:any)=>m.kind==='arc'&&m.timer)),
+            at+' countdown ring must NEVER spin before the spoken question finishes');
+        }else if(row.kind==='question'&&f===row.frames+90){
+          assert.ok(poses.some((p:any)=>p.marks.some((m:any)=>m.kind==='arc'&&m.timer&&m.a>0.8)),
+            at+' question scene missing post-question countdown ring during contemplation pause');
+        }
+        const inEdge=(f<28&&!prevEndPoses)||(f>=picFrames-28);
         const hasArt=poses.some((p:any)=>p.marks.some(vis));
-        emptyDuringSub=!clearing&&!hasArt&&captionAt(row,f)?emptyDuringSub+2:0;
+        emptyDuringSub=!inEdge&&!hasArt&&captionAt(row,f)?emptyDuringSub+2:0;
         assert.ok(emptyDuringSub<=26,at+' 画面连续空白超过 0.4s');
         let subj=[Infinity,Infinity,-Infinity,-Infinity];
         const put=(x:number,y:number,w:number,h:number,c?:any)=>{
@@ -140,7 +156,9 @@ try{
             at+' main apparatus bounds out of healthy range: w='+(w*100).toFixed(1)+'% h='+(h*100).toFixed(1)+'%');
         }
       }
-      totalFrames+=pictureFrames(row);
+      prevEndPoses=posesFor(row,picFrames-1,table,true,actNo);
+      prevId=row.id;
+      totalFrames+=picFrames;
     }
     fs.writeFileSync(${JSON.stringify(glyphOut)},JSON.stringify([...glyphs]));
     console.log('Act '+actNo+' verified: '+cut.scenes.length+' scenes, '+totalFrames+' frames, '+glyphs.size+' CJK glyphs.');
