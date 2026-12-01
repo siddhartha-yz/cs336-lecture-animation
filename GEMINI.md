@@ -66,12 +66,13 @@ Gemini Agent 担任 **顶层规划 + 声音全链路（TTS & 配乐）+ 多模�
 2. 打上标签：`stage:ready-for-codex`、`owner:codex`、`type:episode`。
 3. 如用户授权直接由命令行接力触发本地 Codex CLI（默认固定 `gpt-6.2-astra` + `reasoning effort = max`），执行：
    ```bash
-   python3 pipeline/dispatch_codex.py --issue <issue_number>
+   python3 pipeline/dispatch_codex.py --issue <issue_number> [--worktree <branch>]
    ```
    若后续审片退回返工，可执行：
    ```bash
-   python3 pipeline/dispatch_codex.py --pr <pr_number>
+   python3 pipeline/dispatch_codex.py --pr <pr_number> [--worktree <branch>]
    ```
+   - **渲染出沙箱（RTX 独显 + NVENC + 多核高并发）**：`dispatch_codex.py` 默认开启宿主机渲染模式，指示沙箱内的 Codex 只跑静态/帧钟门禁与关键帧 `still` 抽检，退出后自动在沙箱外调用 `pipeline/render_host.py`（启用 NVIDIA PRIME Offload、`chrome-for-testing` + `angle-egl`、`h264_nvenc` 与 16 并发工作线程）极速生成 `local/renders/<id>/` 母片；多工作树自定义编排也可加 `--skip-post-render` 后统一调用 `python3 pipeline/render_host.py <id> --act <k> --worktree <branch>`。
 
 ---
 

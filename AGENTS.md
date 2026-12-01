@@ -15,7 +15,7 @@
 | `intake/<id>/` | Gemini Agent | **只读**。严禁擅自改写定稿的 `transcript.md`、`narration.json`、`storyboard.md`、`sources.md` 或 `brief.json`。若发现事实/时间码冲突，在 Issue/PR 留言反馈给 Gemini。 |
 | `local/voice/<id>/` | Gemini Agent | **只读**。存放已签核的 Gemini TTS 音频与时长清单（不进 Git）。不得自行重新生成或替换配音。 |
 | `lectures/<id>/` | **Codex CLI（你）** | **读写主战场**。由 `pipeline/lecture.py bootstrap <id>` 初始化，在此编写 Remotion 场景、共享视觉组件、数据与时钟配置。 |
-| `local/renders/<id>/` | **Codex CLI（你）** | **读写输出区（不进 Git）**。存放本地渲染的带声审片母片 MP4，直接供本机 Gemini Agent 多模态审片。 |
+| `local/renders/<id>/` | **宿主编排 / Codex CLI** | **读写输出区（不进 Git）**。存放由宿主机独显（`pipeline/render_host.py`）渲染的带声审片母片 MP4，直接供本机 Gemini Agent 多模态审片。 |
 | `editions/`、`film/`、`lectures/l15-upper/` | 历史定版 | **只读封存**。不得重排、覆盖或将新规则倒套到历史成片。 |
 
 ---
@@ -49,10 +49,10 @@ npm run lint:visuals
 npm run check:frames
 ```
 
-### 本地渲染审片母片（供 Gemini 直接多模态审查）
+### 抽检与宿主机独显渲染审片母片（沙箱外 RTX + NVENC 加速）
 
-完成自检后，在本地渲染带声审片母片 MP4 至 `local/renders/<id>/`（不提交到 Git；不再强制压制 `<10 MB` 网页版小切片，如需外传小片可按需选用 `pipeline/review_clips.py`）：
-
+- **在受限沙箱（`codex-linux-sandbox`）内严禁跑整幕/整片全量 MP4 渲染**：沙箱内仅运行上述静态/帧钟门禁，并使用 `npm run still` 或 `--frames=...`（`<=120` 帧短片段）抽检关键帧构图与镜头接点即可退出。
+- **整幕/整片 1080p60 母片统一在沙箱外由宿主机独显渲染**：通过 `python3 pipeline/dispatch_codex.py`（默认结束后自动接力）或直接执行 `python3 pipeline/render_host.py <id> [--act <k> | --script render:full | --shots] [--worktree <branch>]`，自动注入 NVIDIA PRIME Offload、`--chrome-mode=chrome-for-testing --gl=angle-egl`、`--hardware-acceleration=if-possible`（`h264_nvenc`）与高并发工作线程（16 并发）输出至 `local/renders/<id>/`。
 - 在 PR 描述中按 `.github/PULL_REQUEST_TEMPLATE.md` 填全自检结果、渲染版本与本地母片路径（如 `local/renders/<id>/<output>.mp4`），关联 `Closes #<issue>`，并将 PR 标签设为 `stage:in-review` + `owner:gemini`。
 
 ---

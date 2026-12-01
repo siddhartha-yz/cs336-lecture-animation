@@ -4,6 +4,9 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {editFrames} from '../src/edits.mjs';
+import browserTools from './local-browser.cjs';
+
+browserTools.applyGpuEnv();
 
 const actNo=Number(process.argv[2]);
 assert.ok(Number.isInteger(actNo)&&actNo>=1&&actNo<=7,'Usage: node scripts/render-40m-act.mjs <1..7> [output.mp4]');
@@ -36,7 +39,8 @@ try{
     '-ar','48000','-ac','1','-c:a','pcm_s16le',paddedWav]);
 
   run(process.execPath,['scripts/remotion-local.cjs','render','src/index.ts',`FullAct${actNo}`,videoMp4,
-    '--muted','--codec=h264','--crf=18','--x264-preset=veryfast','--color-space=bt709','--concurrency=6','--log=warn']);
+    '--muted','--codec=h264',...browserTools.videoEncodeCliFlags({bitrate:'8M',crf:18}),'--color-space=bt709',
+    `--concurrency=${browserTools.defaultConcurrency()}`,'--log=warn']);
 
   run('ffmpeg',['-v','error','-nostdin','-y','-i',videoMp4,'-i',paddedWav,
     '-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','192k',
