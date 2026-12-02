@@ -146,17 +146,18 @@ export const closing:Painter=(g,b)=>{
   const w=mix(mix(771,1114,open),478,shrink),h=mix(mix(174,272,open),184,shrink);
   term(g,'单卡','Single GPU · B200',960,123,43,P.white,a*(1-shrink),'center');
   formula(g,'B200 / H100',226,242,39,P.lightCyan,a*shrink,'left');
-  // The die shown in detail is the 148-SM B200 from the preceding shot.
-  silicon(g,[x,y,w,h],1,1,1,a,1-shrink);
-  const lower=1-shrink;
+  // The 148-SM B200 from the preceding shot keeps moving after its labels and trace fade.
+  const lower=1-on(b,'limit',30);
+  silicon(g,[x,y,w,h],1,1,1,a,lower);
   code(g,'A @ B',473,752,35,P.white,a*open*lower,'center');
   line(g,576,752,716,752,P.white,a*open*lower,1.7,true);
   code(g,'tl.dot(a, b)',930,752,32,P.gold,a*open*lower,'center');
   line(g,1115,752,1249,752,P.white,a*open*lower,1.7,true);
   code(g,'%f1',1341,752,32,P.lightCyan,a*on(b,'regs')*lower,'center');
-  const memory=a*shrink*(1-beyond);
+  const memory=a*on(b,'hbm',35)*(1-beyond);
   if(memory>0){
-    const bx=948,by=306,wall=1416;
+    // Keep the grid and its lead to the right of the moving HBM stack.
+    const edge=x+w,bx=Math.max(948,edge+96),by=306,wall=bx+468;
     const pressure=on(b,'model',61);
     formula(g,'100B parameters',bx,229,46,P.white,memory*pressure,'left');
     // The model does not shrink to fit. Project its prefix into the
@@ -174,7 +175,8 @@ export const closing:Painter=(g,b)=>{
     bracket(g,bx-4,wall-6,669,12,P.green,memory);
     line(g,wall,by-40,wall,642,P.coral,memory,2.5);
     term(g,'显存容量','HBM capacity',bx,727,35,P.white,memory);
-    wire(g,[[721,456],[809,456],[809,603],[922,603]],P.green,memory*.78);
+    const bend=Math.max(809,edge+52);
+    wire(g,[[edge+21,456],[bend,456],[bend,603],[bx-26,603]],P.green,memory*.78);
   }
   const a8=a*on(b,'eight',15),a64=a*on(b,'sixtyFour',18),a10=a*on(b,'tenK',23);
   term(g,'多卡并行','Parallelism',960,129,44,P.white,a*beyond,'center');
