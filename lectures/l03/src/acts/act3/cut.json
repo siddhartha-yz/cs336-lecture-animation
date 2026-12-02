@@ -1,0 +1,2122 @@
+{
+  "title": "归一化只挪了一步：现代大模型架构演进",
+  "lecture": 3,
+  "act": 3,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "audioTag": "l03-40m-act3",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "ffn_activation_zoo_intro",
+      "kind": "body",
+      "title": "从 ReLU 到 SwiGLU",
+      "apparatus": "activation-atlas",
+      "frames": 1623,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        835,
+        1545
+      ],
+      "cues": {
+        "open": 0,
+        "network": 178,
+        "low": 256,
+        "high": 318,
+        "atlas": 532,
+        "names": 711,
+        "relu": 753,
+        "gelu": 799,
+        "swish": 821,
+        "elu": 866,
+        "selu": 881,
+        "reglu": 926,
+        "geglu": 957,
+        "swiglu": 982,
+        "liglu": 1017,
+        "family": 1081,
+        "champion": 1478
+      },
+      "captions": [
+        [
+          0,
+          69,
+          "欢迎来到第三幕，"
+        ],
+        [
+          69,
+          209,
+          "我们把聚光灯推入"
+        ],
+        [
+          209,
+          405,
+          "占据稠密大模型近三分之二乃至八成参数量的算力核心区："
+        ],
+        [
+          405,
+          510,
+          "前馈网络 FFN。"
+        ],
+        [
+          510,
+          579,
+          "翻开近十年的深度学习论文，"
+        ],
+        [
+          579,
+          753,
+          "激活函数的命名简直像一座让人眼花缭乱的字母动物园——"
+        ],
+        [
+          753,
+          926,
+          "从早年的 ReLU、GELU、Swish、ELU、SELU，"
+        ],
+        [
+          926,
+          1081,
+          "一路衍生出 ReGLU、GeGLU、SwiGLU 与 LiGLU。"
+        ],
+        [
+          1081,
+          1299,
+          "Hashimoto 教授笑着打趣说，早年受正统统计机器学习训练时，"
+        ],
+        [
+          1299,
+          1462,
+          "他甚至发誓绝不去搞懂什么叫 SwiGLU；"
+        ],
+        [
+          1462,
+          1623,
+          "可如今它已成了全行业公认的现代标配。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "network",
+          "word": "network",
+          "wordFrame": 178,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "two",
+          "wordFrame": 256,
+          "kind": "number"
+        },
+        {
+          "cue": "high",
+          "word": "eighty",
+          "wordFrame": 318,
+          "kind": "number"
+        },
+        {
+          "cue": "atlas",
+          "word": "literature",
+          "wordFrame": 532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "names",
+          "word": "names",
+          "wordFrame": 711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relu",
+          "word": "relu",
+          "wordFrame": 753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gelu",
+          "word": "gelu",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swish",
+          "word": "swish",
+          "wordFrame": 821,
+          "kind": "highlight"
+        },
+        {
+          "cue": "elu",
+          "word": "elu",
+          "wordFrame": 866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selu",
+          "word": "selu",
+          "wordFrame": 881,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reglu",
+          "word": "reglu",
+          "wordFrame": 926,
+          "kind": "highlight"
+        },
+        {
+          "cue": "geglu",
+          "word": "geglu",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swiglu",
+          "word": "swiglu",
+          "wordFrame": 982,
+          "kind": "highlight"
+        },
+        {
+          "cue": "liglu",
+          "word": "liglu",
+          "wordFrame": 1017,
+          "kind": "highlight"
+        },
+        {
+          "cue": "family",
+          "word": "hashimoto",
+          "wordFrame": 1081,
+          "kind": "highlight"
+        },
+        {
+          "cue": "champion",
+          "word": "universal",
+          "wordFrame": 1478,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "relu_to_gelu_and_swish",
+      "kind": "body",
+      "title": "零点左侧",
+      "apparatus": "value-and-slope",
+      "frames": 1920,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1548,
+        1898
+      ],
+      "cues": {
+        "open": 0,
+        "classic": 49,
+        "up": 224,
+        "activation": 440,
+        "down": 538,
+        "relu": 749,
+        "zero": 862,
+        "decent": 964,
+        "gpt": 1034,
+        "gelu": 1137,
+        "divot": 1398,
+        "slope": 1521,
+        "sigmoid": 1738,
+        "swish": 1814
+      },
+      "captions": [
+        [
+          29,
+          134,
+          "先顺着历史台阶看清传统双矩阵前馈层的演进脉络。"
+        ],
+        [
+          134,
+          224,
+          "二零一七年初代模型极其简明："
+        ],
+        [
+          224,
+          421,
+          "输入向量 x 先乘第一块升维矩阵 W1，"
+        ],
+        [
+          421,
+          525,
+          "在零点做逐元素硬截断 ReLU，"
+        ],
+        [
+          525,
+          698,
+          "再乘第二块降维矩阵 W2 投回残差主干。"
+        ],
+        [
+          698,
+          1034,
+          "其实单靠朴素 ReLU 也能训出像模像样的语言模型；"
+        ],
+        [
+          1034,
+          1137,
+          "随后的 GPT-3 与 Chinchilla "
+        ],
+        [
+          1137,
+          1259,
+          "换成了高斯误差线性单元 GELU，"
+        ],
+        [
+          1259,
+          1498,
+          "它只在零点左侧修出一道平滑的微小负凹坑"
+        ],
+        [
+          1498,
+          1629,
+          "来改善零点附近的梯度流；"
+        ],
+        [
+          1629,
+          1778,
+          "若改用 x 乘 Sigmoid 自门控，"
+        ],
+        [
+          1778,
+          1920,
+          "便得到同样光滑连续的 Swish 激活。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "classic",
+          "word": "classical",
+          "wordFrame": 49,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "multiply",
+          "wordFrame": 224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activation",
+          "word": "elementwise",
+          "wordFrame": 440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "project",
+          "wordFrame": 538,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relu",
+          "word": "relu",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 862,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decent",
+          "word": "decent",
+          "wordFrame": 964,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt",
+          "word": "gpt",
+          "wordFrame": 1034,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gelu",
+          "word": "gelu",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divot",
+          "word": "divot",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slope",
+          "word": "gradients",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoid",
+          "word": "sigmoid",
+          "wordFrame": 1738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swish",
+          "word": "swish",
+          "wordFrame": 1814,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "dauphin_shazeer_glu_architecture",
+      "kind": "body",
+      "title": "一条路变两条",
+      "apparatus": "forked-projections",
+      "frames": 1686,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1486,
+        1678
+      ],
+      "cues": {
+        "open": 0,
+        "bend": 147,
+        "gate": 320,
+        "dauphin": 455,
+        "shazeer": 563,
+        "classic": 833,
+        "activation": 958,
+        "parallel": 1067,
+        "value": 1184,
+        "width": 1279,
+        "product": 1312,
+        "entry": 1444,
+        "down": 1504
+      },
+      "captions": [
+        [
+          37,
+          107,
+          "真正拉开代际差距的飞跃，"
+        ],
+        [
+          107,
+          275,
+          "跳出了在单根激活曲线弧度上反复雕花的旧思路，"
+        ],
+        [
+          275,
+          433,
+          "直接为前馈层引入了双分支乘法门控！"
+        ],
+        [
+          433,
+          550,
+          "从 Dauphin 等人率先提出门控线性单元 GLU，"
+        ],
+        [
+          550,
+          800,
+          "到二零二零年 Noam Shazeer 将其成功移植进 Transformer 前馈网络，"
+        ],
+        [
+          800,
+          1038,
+          "核心改造干净而深刻：保留原本走非线性激活的第一支路，"
+        ],
+        [
+          1038,
+          1216,
+          "同时从输入 x 平行引出第二块同维权重矩阵 V "
+        ],
+        [
+          1216,
+          1312,
+          "算出线性投影，"
+        ],
+        [
+          1312,
+          1497,
+          "将两条支路逐元素相乘动态调制后，"
+        ],
+        [
+          1497,
+          1686,
+          "再经 W2 降维送回主干。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "bend",
+          "word": "bend",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "multiplicative",
+          "wordFrame": 320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dauphin",
+          "word": "dauphin's",
+          "wordFrame": 455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shazeer",
+          "word": "shazeer",
+          "wordFrame": 563,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classic",
+          "word": "passing",
+          "wordFrame": 833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activation",
+          "word": "nonlinearity",
+          "wordFrame": 958,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 1067,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "v",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "width",
+          "wordFrame": 1279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "multiply",
+          "wordFrame": 1312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entry",
+          "word": "entrywise",
+          "wordFrame": 1444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "project",
+          "wordFrame": 1504,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "why_multiplicative_gating_works",
+      "hardSwitches": [],
+      "kind": "body",
+      "title": "逐通道的阀门",
+      "apparatus": "six-channel-valve",
+      "frames": 2086,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1203,
+        1960
+      ],
+      "cues": {
+        "open": 0,
+        "why": 45,
+        "static": 329,
+        "detector": 520,
+        "gate": 623,
+        "nonlinear": 688,
+        "token": 929,
+        "scale": 1031,
+        "value": 1237,
+        "coupling": 1483,
+        "rich": 1592,
+        "linear": 1792,
+        "backward": 1907,
+        "flat": 2017
+      },
+      "captions": [
+        [
+          45,
+          317,
+          "为什么多加一条平行乘法支路就能显著提升语言建模表现？"
+        ],
+        [
+          317,
+          409,
+          "在传统非门控前馈层里，"
+        ],
+        [
+          409,
+          614,
+          "每个隐藏通道只能做刻板的固定阈值过滤；"
+        ],
+        [
+          614,
+          681,
+          "而在门控线性单元中，"
+        ],
+        [
+          681,
+          830,
+          "经过非线性激活的第一支路"
+        ],
+        [
+          830,
+          1031,
+          "化身成随当前词元语义实时开合的连续阀门，"
+        ],
+        [
+          1031,
+          1423,
+          "精细调控平行线性支路 x V 中每一维特征的放行比例。"
+        ],
+        [
+          1423,
+          1718,
+          "这种双线性般的乘法交互不仅极大丰富了特征路由能力，"
+        ],
+        [
+          1718,
+          1895,
+          "还为反向传播留出了一条"
+        ],
+        [
+          1895,
+          2086,
+          "不受激活饱和阻挡的直通线性梯度通道。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "why",
+          "word": "why",
+          "wordFrame": 45,
+          "kind": "highlight"
+        },
+        {
+          "cue": "static",
+          "word": "ungated",
+          "wordFrame": 329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detector",
+          "word": "hyperplane",
+          "wordFrame": 520,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "gated",
+          "wordFrame": 623,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nonlinear",
+          "word": "nonlinear",
+          "wordFrame": 688,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "controlling",
+          "wordFrame": 1031,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "parallel",
+          "wordFrame": 1237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coupling",
+          "word": "coupling",
+          "wordFrame": 1483,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rich",
+          "word": "second",
+          "wordFrame": 1592,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "pathway",
+          "wordFrame": 1792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 1907,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flat",
+          "word": "flat",
+          "wordFrame": 2017,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "reglu_geglu_swiglu_families",
+      "kind": "body",
+      "title": "门控家族",
+      "apparatus": "activation-socket",
+      "frames": 2136,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1046,
+        1630
+      ],
+      "cues": {
+        "open": 0,
+        "wiring": 81,
+        "naming": 403,
+        "suffix": 528,
+        "relu": 542,
+        "reglu": 641,
+        "gelu": 667,
+        "geglu": 753,
+        "t5": 913,
+        "gemma": 1015,
+        "swish": 1113,
+        "swiglu": 1152,
+        "palm": 1311,
+        "llama": 1379,
+        "qwen": 1441,
+        "olmo": 1474,
+        "a1": 1513,
+        "compare": 1663,
+        "gated": 2010
+      },
+      "captions": [
+        [
+          51,
+          184,
+          "一旦摸透了这套双路门控的拼装语法，"
+        ],
+        [
+          184,
+          340,
+          "文献里那串拗口的缩写立刻迎刃而解："
+        ],
+        [
+          340,
+          461,
+          "名字前半截代表门控阀门所选用的非线性激活函数，"
+        ],
+        [
+          461,
+          571,
+          "后半截统一缀上门控线性单元 GLU！"
+        ],
+        [
+          571,
+          677,
+          "门控支路配朴素 ReLU 就叫 ReGLU；"
+        ],
+        [
+          677,
+          788,
+          "配带微凹坑的 GELU 就叫 GeGLU，"
+        ],
+        [
+          788,
+          1105,
+          "谷歌的 T5 改良版与整套 Gemma 家族全都钟情于这一配方；"
+        ],
+        [
+          1105,
+          1224,
+          "若是配上 x 乘 Sigmoid 的 Swish，"
+        ],
+        [
+          1224,
+          1441,
+          "便诞生了统治 PaLM、全代系 LLaMA、"
+        ],
+        [
+          1441,
+          1663,
+          "Qwen、OLMo 以及 CS336 作业一的当家标配 SwiGLU，"
+        ],
+        [
+          1663,
+          2136,
+          "门控家族整体稳压传统前馈网络！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "wiring",
+          "word": "wiring",
+          "wordFrame": 81,
+          "kind": "highlight"
+        },
+        {
+          "cue": "naming",
+          "word": "combining",
+          "wordFrame": 403,
+          "kind": "highlight"
+        },
+        {
+          "cue": "suffix",
+          "word": "glu",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relu",
+          "word": "relu",
+          "wordFrame": 542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reglu",
+          "word": "reglu",
+          "wordFrame": 641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gelu",
+          "word": "gelu",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "geglu",
+          "word": "geglu",
+          "wordFrame": 753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "t5",
+          "word": "t5",
+          "wordFrame": 913,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemma",
+          "word": "gemma",
+          "wordFrame": 1015,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swish",
+          "word": "swish",
+          "wordFrame": 1113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swiglu",
+          "word": "swiglu",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "palm",
+          "word": "palm",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "llama",
+          "wordFrame": 1379,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen",
+          "word": "qwen",
+          "wordFrame": 1441,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olmo",
+          "word": "olmo",
+          "wordFrame": 1474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "a1",
+          "word": "cs336",
+          "wordFrame": 1513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "honestly",
+          "wordFrame": 1663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gated",
+          "word": "gated",
+          "wordFrame": 2010,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "swiglu_parameter_trap_q",
+      "kind": "question",
+      "title": "多出的一块矩阵",
+      "apparatus": "parameter-ledger",
+      "frames": 1916,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1199,
+        1499,
+        1880
+      ],
+      "cues": {
+        "open": 0,
+        "budget": 210,
+        "classic": 326,
+        "two": 478,
+        "w1": 532,
+        "w2": 565,
+        "gate": 638,
+        "extra": 691,
+        "v": 739,
+        "three": 932,
+        "width": 1031,
+        "four": 1166,
+        "params": 1327,
+        "flops": 1432,
+        "fifty": 1468,
+        "ask": 1594,
+        "constant": 1852
+      },
+      "captions": [
+        [
+          44,
+          134,
+          "但在为 SwiGLU 欢呼之前，"
+        ],
+        [
+          134,
+          322,
+          "请务必停下来核对一道极其关键的参数守恒算式！"
+        ],
+        [
+          322,
+          617,
+          "传统无偏置前馈层只有升维 W1 和降维 W2 两块矩阵；"
+        ],
+        [
+          617,
+          845,
+          "而门控线性单元额外引入了同尺寸的第三块门控矩阵 V，"
+        ],
+        [
+          845,
+          1001,
+          "矩阵数量直接从两块变成了三块！"
+        ],
+        [
+          1001,
+          1129,
+          "假如隐藏层中间维度 d FF "
+        ],
+        [
+          1129,
+          1262,
+          "依然照搬传统的四倍模型宽度 d model，"
+        ],
+        [
+          1262,
+          1457,
+          "每层前馈网络的参数量与矩阵乘计算量"
+        ],
+        [
+          1457,
+          1552,
+          "就会凭空暴涨百分之五十！"
+        ],
+        [
+          1552,
+          1709,
+          "我们该把中间宽度缩放多少倍，"
+        ],
+        [
+          1709,
+          1916,
+          "才能在绝对相等的参数与算力预算下公平对决呢？"
+        ]
+      ],
+      "holdFrames": 180,
+      "beats": [
+        {
+          "cue": "budget",
+          "word": "parameter",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classic",
+          "word": "classic",
+          "wordFrame": 326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 478,
+          "kind": "number"
+        },
+        {
+          "cue": "w1",
+          "word": "w",
+          "wordFrame": 532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "w2",
+          "word": "w",
+          "wordFrame": 565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "gated",
+          "wordFrame": 638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extra",
+          "word": "third",
+          "wordFrame": 691,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v",
+          "word": "v",
+          "wordFrame": 739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 932,
+          "kind": "number"
+        },
+        {
+          "cue": "width",
+          "word": "intermediate",
+          "wordFrame": 1031,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1166,
+          "kind": "number"
+        },
+        {
+          "cue": "params",
+          "word": "parameters",
+          "wordFrame": 1327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "flops",
+          "wordFrame": 1432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fifty",
+          "word": "fifty",
+          "wordFrame": 1468,
+          "kind": "number"
+        },
+        {
+          "cue": "ask",
+          "word": "factor",
+          "wordFrame": 1594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constant",
+          "word": "constant",
+          "wordFrame": 1852,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "two_thirds_parameter_conservation",
+      "hardSwitches": [],
+      "kind": "body",
+      "title": "把三块拼回两块",
+      "apparatus": "parameter-ledger",
+      "frames": 1734,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1242,
+        1718
+      ],
+      "cues": {
+        "open": 0,
+        "algebra": 43,
+        "classic": 140,
+        "params": 397,
+        "eight": 488,
+        "third": 703,
+        "formula": 808,
+        "equal": 980,
+        "shrink": 1042,
+        "ratio": 1191,
+        "times": 1285,
+        "eightThirds": 1390,
+        "approx": 1437,
+        "matched": 1685
+      },
+      "captions": [
+        [
+          17,
+          136,
+          "推导只需一行清爽的初等代数："
+        ],
+        [
+          136,
+          271,
+          "传统无偏置双矩阵前馈层每层包含"
+        ],
+        [
+          271,
+          452,
+          "两块形状为模型宽度乘隐藏宽度的矩阵，"
+        ],
+        [
+          452,
+          550,
+          "当隐藏宽度取四倍模型宽度时，"
+        ],
+        [
+          550,
+          668,
+          "每层总计八倍模型宽度平方个参数。"
+        ],
+        [
+          668,
+          817,
+          "换成拥有 W1、V、W2 三块同尺寸矩阵的 SwiGLU 后，"
+        ],
+        [
+          817,
+          970,
+          "每层参数量变为三倍模型宽度乘新隐藏宽度。"
+        ],
+        [
+          970,
+          1061,
+          "令两者严格相等以守住预算，"
+        ],
+        [
+          1061,
+          1285,
+          "新隐藏宽度就必须精准乘上三分之二！"
+        ],
+        [
+          1285,
+          1429,
+          "四乘三分之二等于三分之八，"
+        ],
+        [
+          1429,
+          1592,
+          "即约二点六七倍模型宽度，"
+        ],
+        [
+          1592,
+          1734,
+          "工程落地时再微调对齐张量核心整数倍即可。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "algebra",
+          "word": "algebra",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classic",
+          "word": "standard",
+          "wordFrame": 140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "parameters",
+          "wordFrame": 397,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 488,
+          "kind": "number"
+        },
+        {
+          "cue": "third",
+          "word": "three",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "three",
+          "wordFrame": 808,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "equating",
+          "wordFrame": 980,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrinking",
+          "wordFrame": 1042,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "two",
+          "wordFrame": 1191,
+          "kind": "number"
+        },
+        {
+          "cue": "times",
+          "word": "multiplying",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eightThirds",
+          "word": "eight",
+          "wordFrame": 1390,
+          "kind": "highlight"
+        },
+        {
+          "cue": "approx",
+          "word": "roughly",
+          "wordFrame": 1437,
+          "kind": "number"
+        },
+        {
+          "cue": "matched",
+          "word": "matched",
+          "wordFrame": 1685,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "shazeer_2020_replicated_error_bars",
+      "kind": "body",
+      "title": "四次重复的误差棒",
+      "apparatus": "replicated-log-perplexity",
+      "frames": 1873,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1272,
+        1810
+      ],
+      "cues": {
+        "open": 0,
+        "paper": 124,
+        "match": 347,
+        "width": 566,
+        "old": 628,
+        "narrow": 715,
+        "same": 928,
+        "runs": 1047,
+        "sigma": 1241,
+        "modest": 1410,
+        "swiglu": 1491,
+        "geglu": 1536,
+        "ungated": 1581,
+        "outside": 1728
+      },
+      "captions": [
+        [
+          28,
+          154,
+          "Noam Shazeer 在二零二零年原论文里"
+        ],
+        [
+          154,
+          286,
+          "最令人肃然起敬的科学严谨性，"
+        ],
+        [
+          286,
+          566,
+          "恰恰体现在死守这条三分之二等参数准则："
+        ],
+        [
+          566,
+          798,
+          "他把隐藏维从三千零七十二精准下调到两千零四十八，"
+        ],
+        [
+          798,
+          998,
+          "保证所有参评变体的总参数量与浮点运算量分毫不差，"
+        ],
+        [
+          998,
+          1309,
+          "甚至专门训了多组不同随机种子的重复实验来测算误差棒！"
+        ],
+        [
+          1309,
+          1491,
+          "图表清晰显示，在完全零新增算力的公平条件下，"
+        ],
+        [
+          1491,
+          1612,
+          "SwiGLU 与 GeGLU 的对数困惑度"
+        ],
+        [
+          1612,
+          1873,
+          "稳稳落在非门控基线的误差棒下方。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "paper",
+          "word": "paper",
+          "wordFrame": 124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "two",
+          "wordFrame": 347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "shrinking",
+          "wordFrame": 566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "old",
+          "word": "3,072",
+          "wordFrame": 628,
+          "kind": "number"
+        },
+        {
+          "cue": "narrow",
+          "word": "2,048",
+          "wordFrame": 715,
+          "kind": "number"
+        },
+        {
+          "cue": "same",
+          "word": "identical",
+          "wordFrame": 928,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runs",
+          "word": "multiple",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigma",
+          "word": "error",
+          "wordFrame": 1241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modest",
+          "word": "modest",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swiglu",
+          "word": "swiglu",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "geglu",
+          "word": "geglu",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ungated",
+          "word": "ungated",
+          "wordFrame": 1581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "word": "outside",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        }
+      ],
+      "paper": {
+        "source": "Shazeer, 2020",
+        "ref": "https://arxiv.org/pdf/2002.05202#page=2"
+      }
+    },
+    {
+      "id": "narang_cross_task_transfer",
+      "kind": "body",
+      "title": "换任务还成立吗",
+      "apparatus": "cross-task-matrix",
+      "frames": 2395,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1030,
+        2040
+      ],
+      "cues": {
+        "open": 0,
+        "audit": 122,
+        "narang": 410,
+        "variants": 491,
+        "cross": 655,
+        "tasks": 703,
+        "fade": 921,
+        "survivors": 1176,
+        "rms": 1419,
+        "swi": 1559,
+        "ge": 1605,
+        "loss": 1747,
+        "bleu": 1829,
+        "rouge": 1886,
+        "qa": 1954,
+        "ubiquity": 2072
+      },
+      "captions": [
+        [
+          61,
+          302,
+          "如果说单篇论文还可能沾了超参调优的光，"
+        ],
+        [
+          302,
+          412,
+          "那么随后谷歌 Narang 等人发表的"
+        ],
+        [
+          412,
+          510,
+          "大规模跨实现、跨任务复现报告彻底一锤定音。"
+        ],
+        [
+          510,
+          652,
+          "他们把过去数年间几十种声称超越原版 Transformer 的热门改良"
+        ],
+        [
+          652,
+          790,
+          "逐一拉上标准 T5 实验台严苛复核，"
+        ],
+        [
+          790,
+          921,
+          "结果绝大多数花哨改动"
+        ],
+        [
+          921,
+          1256,
+          "一旦换了代码库或下游任务便原形毕露，"
+        ],
+        [
+          1256,
+          1628,
+          "唯独 RMSNorm 与 SwiGLU、GeGLU "
+        ],
+        [
+          1628,
+          1747,
+          "这批门控单元展现出极强的普适性，"
+        ],
+        [
+          1747,
+          2036,
+          "在预训练损失与各类下游任务上"
+        ],
+        [
+          2036,
+          2395,
+          "全线胜出。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "audit",
+          "word": "replications",
+          "wordFrame": 122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "narang",
+          "word": "narang",
+          "wordFrame": 410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variants",
+          "word": "dozens",
+          "wordFrame": 491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "word": "codebases",
+          "wordFrame": 655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tasks",
+          "word": "tasks",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fade",
+          "word": "failed",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "survivors",
+          "word": "handful",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rms",
+          "word": "rmsnorm",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swi",
+          "word": "swiglu",
+          "wordFrame": 1559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ge",
+          "word": "geglu",
+          "wordFrame": 1605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "pretraining",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bleu",
+          "word": "translation",
+          "wordFrame": 1829,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rouge",
+          "word": "summarization",
+          "wordFrame": 1886,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qa",
+          "word": "question",
+          "wordFrame": 1954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ubiquity",
+          "word": "universality",
+          "wordFrame": 2072,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "nemotron_340b_squared_relu",
+      "kind": "body",
+      "title": "Nemotron 的另一条路",
+      "apparatus": "squared-relu-shards",
+      "frames": 2256,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1658,
+        2190
+      ],
+      "cues": {
+        "open": 0,
+        "exception": 416,
+        "model": 475,
+        "size": 546,
+        "name": 658,
+        "skip": 810,
+        "square": 1011,
+        "zero": 1144,
+        "positive": 1216,
+        "pair": 1386,
+        "sharding": 1642,
+        "sparse": 1789,
+        "frontier": 2014,
+        "family": 2105
+      },
+      "captions": [
+        [
+          15,
+          247,
+          "当然，大模型世界从不缺少特立独行的实力派反例！"
+        ],
+        [
+          247,
+          546,
+          "Hashimoto 饶有兴致地点名了英伟达发布的"
+        ],
+        [
+          546,
+          810,
+          "三千四百亿参数巨型稠密模型 Nemotron-4 340B："
+        ],
+        [
+          810,
+          946,
+          "它没有随大流采用三矩阵门控，"
+        ],
+        [
+          946,
+          1084,
+          "反而选用了看似疯狂的平方 ReLU——"
+        ],
+        [
+          1084,
+          1325,
+          "先把负数截断为零，再直接对正激活值取平方！"
+        ],
+        [
+          1325,
+          1689,
+          "只保留两块矩阵不仅让跨卡张量并行切分更简洁，"
+        ],
+        [
+          1689,
+          1846,
+          "平方操作还放大了激活稀疏度，"
+        ],
+        [
+          1846,
+          2256,
+          "证明非门控方案在超大规模下依然能打出顶级水准。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "exception",
+          "word": "exception",
+          "wordFrame": 416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "nvidia's",
+          "wordFrame": 475,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "three",
+          "wordFrame": 546,
+          "kind": "number"
+        },
+        {
+          "cue": "name",
+          "word": "nemotron",
+          "wordFrame": 658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skip",
+          "word": "skipped",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "squared",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "word": "positive",
+          "wordFrame": 1216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "two",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharding",
+          "word": "sharding",
+          "wordFrame": 1642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparsity",
+          "wordFrame": 1789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 2014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "family",
+          "word": "glus",
+          "wordFrame": 2105,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "assignment_one_swiglu_wiring",
+      "kind": "body",
+      "title": "装配 SwiGLU",
+      "apparatus": "fused-projection-bench",
+      "frames": 2064,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1220,
+        2020
+      ],
+      "cues": {
+        "open": 0,
+        "lab": 226,
+        "shape": 401,
+        "weights": 557,
+        "noBias": 608,
+        "w1": 728,
+        "w2": 764,
+        "w3": 800,
+        "width": 942,
+        "align": 1112,
+        "core": 1175,
+        "forward": 1265,
+        "silu": 1342,
+        "a": 1582,
+        "multiply": 1660,
+        "v": 1789,
+        "project": 1862,
+        "out": 1918,
+        "residual": 1998
+      },
+      "captions": [
+        [
+          83,
+          184,
+          "落回到大家马上要在 CS336 第一次作业中"
+        ],
+        [
+          184,
+          362,
+          "从零手写的现代前馈层代码，"
+        ],
+        [
+          362,
+          557,
+          "每一处张量维度与算子衔接都变得透明笃定："
+        ],
+        [
+          557,
+          860,
+          "初始化 W1、W2、W3 三块完全不带偏置的线性权重矩阵，"
+        ],
+        [
+          860,
+          1033,
+          "将中间隐藏维度设为三分之八倍模型宽度"
+        ],
+        [
+          1033,
+          1149,
+          "并向上取整到六十四的整数倍，"
+        ],
+        [
+          1149,
+          1259,
+          "严丝合缝贴合现代 GPU 张量核心；"
+        ],
+        [
+          1259,
+          1660,
+          "前向传播时先对 x 乘 W1 施加自门控 SiLU 激活，"
+        ],
+        [
+          1660,
+          1853,
+          "与平行算出的线性支路 x 乘 W3 逐元素相乘，"
+        ],
+        [
+          1853,
+          2064,
+          "最后右乘 W2 还原回主干维度。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "lab",
+          "word": "cs336",
+          "wordFrame": 226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "dimension",
+          "wordFrame": 401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "allocate",
+          "wordFrame": 557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noBias",
+          "word": "bias",
+          "wordFrame": 608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "w1",
+          "word": "w",
+          "wordFrame": 728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "w2",
+          "word": "w",
+          "wordFrame": 764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "w3",
+          "word": "w",
+          "wordFrame": 800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "eight",
+          "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "align",
+          "word": "sixty",
+          "wordFrame": 1112,
+          "kind": "number"
+        },
+        {
+          "cue": "core",
+          "word": "core",
+          "wordFrame": 1175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "silu",
+          "word": "silu",
+          "wordFrame": 1342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "a",
+          "word": "w",
+          "wordFrame": 1582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiplies",
+          "wordFrame": 1660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v",
+          "word": "w",
+          "wordFrame": 1789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "project",
+          "word": "projects",
+          "wordFrame": 1862,
+          "kind": "highlight"
+        },
+        {
+          "cue": "out",
+          "word": "w",
+          "wordFrame": 1918,
+          "kind": "highlight"
+        },
+        {
+          "cue": "residual",
+          "word": "residual",
+          "wordFrame": 1998,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "act3_synthesis_to_positions",
+      "hardSwitches": [56, 152, 513, 945, 1734, 1780],
+      "kind": "body",
+      "title": "换词序，再看一次",
+      "apparatus": "token-permutation",
+      "frames": 2071,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        820,
+        1415,
+        1990
+      ],
+      "cues": {
+        "open": 0,
+        "outer": 46,
+        "rms": 141,
+        "bias": 263,
+        "serial": 318,
+        "swi": 500,
+        "built": 769,
+        "blind": 922,
+        "apply": 1113,
+        "same": 1184,
+        "order": 1287,
+        "warn": 1349,
+        "next": 1497,
+        "rope": 1754,
+        "relative": 1891,
+        "rotate": 2024
+      },
+      "captions": [
+        [
+          24,
+          184,
+          "到这里，现代 Transformer 块在单个词元特征维度上的四大核心共识——"
+        ],
+        [
+          184,
+          302,
+          "残差外置归一化、RMSNorm、"
+        ],
+        [
+          302,
+          560,
+          "全网零偏置以及三分之二参数守恒的 SwiGLU——"
+        ],
+        [
+          560,
+          847,
+          "已经严丝合缝地拼装完毕。"
+        ],
+        [
+          847,
+          997,
+          "但请留意一个根本缺陷："
+        ],
+        [
+          997,
+          1184,
+          "到目前为止我们讲过的所有组件，"
+        ],
+        [
+          1184,
+          1478,
+          "对一句话里词与词的先后顺序完全一无所知！"
+        ],
+        [
+          1478,
+          1754,
+          "第四幕，我们将迈入仍在高速演变的注意力核心区，"
+        ],
+        [
+          1754,
+          1870,
+          "看旋转位置编码 RoPE "
+        ],
+        [
+          1870,
+          2071,
+          "如何用二维旋转矩阵优雅破解相对距离难题。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "outer",
+          "word": "outer",
+          "wordFrame": 46,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rms",
+          "word": "rmsnorm",
+          "wordFrame": 141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "biases",
+          "wordFrame": 263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serial",
+          "word": "serial",
+          "wordFrame": 318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swi",
+          "word": "swiglu",
+          "wordFrame": 500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "built",
+          "word": "complete",
+          "wordFrame": 769,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blind",
+          "word": "blind",
+          "wordFrame": 922,
+          "kind": "highlight"
+        },
+        {
+          "cue": "apply",
+          "word": "processes",
+          "wordFrame": 1113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "identically",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "order",
+          "word": "order",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warn",
+          "word": "blind",
+          "wordFrame": 1349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "four",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "rotary",
+          "wordFrame": 1754,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relative",
+          "word": "relative",
+          "wordFrame": 1891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotate",
+          "word": "rotations",
+          "wordFrame": 2024,
+          "kind": "highlight"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1808 @@
+{
+  "title": "归一化只挪了一步：现代大模型架构演进",
+  "lecture": 3,
+  "act": 4,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "audioTag": "l03-40m-act4",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "attention_permutation_blindness",
+      "kind": "body",
+      "title": "同一组词，换了座次",
+      "apparatus": "permuted-logits-and-values",
+      "frames": 1770,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1100,
+        1560
+      ],
+      "cues": {
+        "open": 0,
+        "matrix": 240,
+        "algebra": 354,
+        "dot": 559,
+        "weights": 796,
+        "equivariant": 1030,
+        "shuffle": 1238,
+        "landing": 1374,
+        "same": 1495,
+        "bag": 1703
+      },
+      "captions": [
+        [
+          0,
+          112,
+          "欢迎来到第四幕。"
+        ],
+        [
+          112,
+          182,
+          "为什么位置编码对 Transformer 而言"
+        ],
+        [
+          182,
+          354,
+          "是生死攸关的必选项？"
+        ],
+        [
+          354,
+          491,
+          "不妨把多头自注意力剥离到最底层的线性代数本质："
+        ],
+        [
+          491,
+          538,
+          "它所做的全部运算，"
+        ],
+        [
+          538,
+          671,
+          "不过是拿每个词的查询向量 Q "
+        ],
+        [
+          671,
+          771,
+          "去和所有词的键向量 K 求向量内积，"
+        ],
+        [
+          771,
+          926,
+          "经归一化后对值向量 V 做加权平均。"
+        ],
+        [
+          926,
+          1139,
+          "集合上的内积与求和天然满足置换等变性——"
+        ],
+        [
+          1139,
+          1238,
+          "如果不额外注入位置坐标，"
+        ],
+        [
+          1238,
+          1423,
+          "你把“狗咬人”彻底打乱成“人咬狗”，"
+        ],
+        [
+          1423,
+          1756,
+          "注意力算出的相关性矩阵竟然分毫不差！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "algebra",
+          "word": "Strip self-attention",
+          "wordFrame": 354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dot",
+          "word": "pairwise inner products",
+          "wordFrame": 559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weighted sums",
+          "wordFrame": 796,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equivariant",
+          "word": "permutation equivariant",
+          "wordFrame": 1030,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shuffle",
+          "word": "shuffle",
+          "wordFrame": 1238,
+          "kind": "highlight"
+        },
+        {
+          "cue": "landing",
+          "word": "dog",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "numerically identical",
+          "wordFrame": 1495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bag",
+          "word": "bag of words",
+          "wordFrame": 1703,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "sinusoidal_and_learned_absolute_flaws",
+      "kind": "body",
+      "title": "把位置加在输入上",
+      "apparatus": "absolute-waves-and-bounded-table",
+      "frames": 1743,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1090,
+        1674
+      ],
+      "cues": {
+        "open": 0,
+        "sum": 199,
+        "fourier": 359,
+        "waves": 491,
+        "learned": 649,
+        "lookup": 794,
+        "slots": 924,
+        "cap": 1054,
+        "phrase": 1272,
+        "shift": 1402,
+        "cliff": 1573
+      },
+      "captions": [
+        [
+          40,
+          104,
+          "为了给词袋装上刻度尺，"
+        ],
+        [
+          104,
+          359,
+          "前两代大模型尝试过两条直观的加法路线。"
+        ],
+        [
+          359,
+          491,
+          "二零一七年初代论文借用傅里叶级数直觉，"
+        ],
+        [
+          491,
+          637,
+          "在最底层的词嵌入上直接相加一簇固定频率的正余弦波；"
+        ],
+        [
+          637,
+          760,
+          "随后的 GPT-2 与 GPT-3 "
+        ],
+        [
+          760,
+          924,
+          "则干脆为第零位、第一位直到最大上下文窗口的"
+        ],
+        [
+          924,
+          1124,
+          "每个绝对位置各自训练一根专属嵌入向量。"
+        ],
+        [
+          1124,
+          1272,
+          "然而绝对位置方案天生水土不服："
+        ],
+        [
+          1272,
+          1567,
+          "同一句短语放在开头和放在段尾会拿到迥异的向量，"
+        ],
+        [
+          1567,
+          1720,
+          "且一旦推理长度超出训练上限便立刻撞墙失效。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "sum",
+          "word": "additive",
+          "wordFrame": 199,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fourier",
+          "word": "Vaswani",
+          "wordFrame": 359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "waves",
+          "word": "sine",
+          "wordFrame": 491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learned",
+          "word": "GPT-2",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lookup",
+          "word": "lookup",
+          "wordFrame": 794,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slots",
+          "word": "zero",
+          "wordFrame": 924,
+          "kind": "number"
+        },
+        {
+          "cue": "cap",
+          "word": "cap",
+          "wordFrame": 1054,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phrase",
+          "word": "identical phrases",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "end",
+          "wordFrame": 1402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cliff",
+          "word": "sequences longer",
+          "wordFrame": 1573,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "t5_relative_biases_and_alibi",
+      "kind": "body",
+      "title": "把距离加在分数上",
+      "apparatus": "relative-bias-diagonal-stamp",
+      "frames": 2001,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        836,
+        1550,
+        1880
+      ],
+      "cues": {
+        "open": 0,
+        "t5": 246,
+        "alibi": 386,
+        "raw": 499,
+        "lookup": 697,
+        "linear": 782,
+        "stamp": 863,
+        "offset": 1041,
+        "translate": 1214,
+        "extra": 1420,
+        "factor": 1580
+      },
+      "captions": [
+        [
+          61,
+          225,
+          "既然绝对下标笨重死板，"
+        ],
+        [
+          225,
+          355,
+          "谷歌的 T5、DeepMind 的 Chinchilla "
+        ],
+        [
+          355,
+          499,
+          "以及后来的 ALiBi 纷纷改走第三条相对偏置路线："
+        ],
+        [
+          499,
+          670,
+          "干脆不在底层词向量里加任何位置编码，"
+        ],
+        [
+          670,
+          782,
+          "而是算完查询与键的点积后，"
+        ],
+        [
+          782,
+          863,
+          "根据两个词相隔几个身位，"
+        ],
+        [
+          863,
+          1041,
+          "直接往 N 乘 N 的注意力打分矩阵里"
+        ],
+        [
+          1041,
+          1214,
+          "加上一项相对偏移量！"
+        ],
+        [
+          1214,
+          1404,
+          "这虽然保住了平移不变性，"
+        ],
+        [
+          1404,
+          1713,
+          "却破坏了优美的向量内积分解结构，"
+        ],
+        [
+          1713,
+          1904,
+          "位置信息再也不是蕴含在单个词元表征自身里的"
+        ],
+        [
+          1904,
+          1980,
+          "内生几何属性了。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "t5",
+          "word": "T5",
+          "wordFrame": 246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alibi",
+          "word": "ALiBi",
+          "wordFrame": 386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "word": "leave bottom",
+          "wordFrame": 499,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lookup",
+          "word": "learned lookup",
+          "wordFrame": 697,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear distance penalty",
+          "wordFrame": 782,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stamp",
+          "word": "directly into",
+          "wordFrame": 863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offset",
+          "word": "relative offset",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "translate",
+          "word": "While relative",
+          "wordFrame": 1214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extra",
+          "word": "scalars",
+          "wordFrame": 1420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "pure inner-product factorization",
+          "wordFrame": 1580,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "rope_inner_product_desideratum_q",
+      "kind": "question",
+      "title": "怎样让内积只记住距离？",
+      "apparatus": "relative-dot-target-and-empty-plane",
+      "frames": 2062,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1405,
+        2045
+      ],
+      "cues": {
+        "open": 0,
+        "target": 144,
+        "x": 397,
+        "y": 545,
+        "map": 773,
+        "inner": 876,
+        "relative": 1291,
+        "cross": 1430,
+        "bias": 1597,
+        "invariant": 1831,
+        "shared": 2000
+      },
+      "captions": [
+        [
+          51,
+          167,
+          "现在，让我们像苏剑林推演旋转位置编码那样，"
+        ],
+        [
+          167,
+          328,
+          "写下一道把鱼与熊掌同时锁定的黄金方程："
+        ],
+        [
+          328,
+          524,
+          "给定出现在绝对位置 i 的词向量 x，"
+        ],
+        [
+          524,
+          667,
+          "与出现在绝对位置 j 的词向量 y，"
+        ],
+        [
+          667,
+          876,
+          "我们渴望找到一种单点编码变换 f，"
+        ],
+        [
+          876,
+          1153,
+          "使得两根变换后向量的纯内积，"
+        ],
+        [
+          1153,
+          1265,
+          "严格只取决于词义 x、y "
+        ],
+        [
+          1265,
+          1430,
+          "以及它们的相对距离 i 减 j！"
+        ],
+        [
+          1430,
+          1582,
+          "底层加正余弦会漏出讨厌的绝对交叉项，"
+        ],
+        [
+          1582,
+          1819,
+          "打分矩阵加偏置又拆不成纯内积——"
+        ],
+        [
+          1819,
+          1985,
+          "究竟什么几何操作能让两根向量同步平移位置时，"
+        ],
+        [
+          1985,
+          2062,
+          "内积恒定不变呢？"
+        ]
+      ],
+      "holdFrames": 180,
+      "beats": [
+        {
+          "cue": "target",
+          "word": "challenge",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x",
+          "word": "x",
+          "wordFrame": 397,
+          "kind": "highlight"
+        },
+        {
+          "cue": "y",
+          "word": "y",
+          "wordFrame": 545,
+          "kind": "highlight"
+        },
+        {
+          "cue": "map",
+          "word": "function f",
+          "wordFrame": 773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inner",
+          "word": "pure inner product",
+          "wordFrame": 876,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relative",
+          "word": "relative distance",
+          "wordFrame": 1291,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "word": "Additive sines",
+          "wordFrame": 1430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "matrix biases",
+          "wordFrame": 1597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invariant",
+          "word": "geometric operation",
+          "wordFrame": 1831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared shifts",
+          "wordFrame": 2000,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "additive_cross_terms_vs_orthogonal_rotation",
+      "kind": "body",
+      "title": "转动两根向量",
+      "apparatus": "cross-terms-and-orthogonal-orbit",
+      "frames": 2034,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        878,
+        1885
+      ],
+      "cues": {
+        "open": 0,
+        "rotate": 118,
+        "lengths": 425,
+        "angle": 461,
+        "addition": 543,
+        "terms": 670,
+        "cross": 739,
+        "replace": 1021,
+        "encode": 1141,
+        "multiply": 1373,
+        "product": 1517,
+        "transpose": 1612,
+        "collapse": 1738,
+        "cancel": 1909
+      },
+      "captions": [
+        [
+          46,
+          118,
+          "答案美得让人拍案叫绝："
+        ],
+        [
+          118,
+          192,
+          "二维欧氏平面上的刚体旋转！"
+        ],
+        [
+          192,
+          313,
+          "回想大一线性代数，"
+        ],
+        [
+          313,
+          543,
+          "两根向量的内积只取决于各自长度与它们之间的夹角。"
+        ],
+        [
+          543,
+          670,
+          "加法编码把词向量加位置向量两两求内积时，"
+        ],
+        [
+          670,
+          739,
+          "展开必定冒出四项，"
+        ],
+        [
+          739,
+          959,
+          "交叉项会把绝对位置暴露无遗；"
+        ],
+        [
+          959,
+          1112,
+          "一旦改成正交旋转矩阵乘法，"
+        ],
+        [
+          1112,
+          1486,
+          "把位置 i 的二维词向量逆时针转过 i 倍基准角 theta，"
+        ],
+        [
+          1486,
+          1738,
+          "求内积时左旋转矩阵转置乘右旋转矩阵，"
+        ],
+        [
+          1738,
+          1909,
+          "恰好合并成只转 j 减 i 倍 theta 的单一旋转，"
+        ],
+        [
+          1909,
+          2034,
+          "绝对下标抵消得无影无踪！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "rotate",
+          "word": "rotation",
+          "wordFrame": 118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lengths",
+          "word": "lengths",
+          "wordFrame": 425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "angle",
+          "word": "angle",
+          "wordFrame": 461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "addition",
+          "word": "Expanding",
+          "wordFrame": 543,
+          "kind": "highlight"
+        },
+        {
+          "cue": "terms",
+          "word": "four terms",
+          "wordFrame": 670,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "word": "cross-terms",
+          "wordFrame": 739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replace",
+          "word": "rotation",
+          "wordFrame": 1021,
+          "kind": "highlight"
+        },
+        {
+          "cue": "encode",
+          "word": "f",
+          "wordFrame": 1141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "theta",
+          "wordFrame": 1373,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "inner product",
+          "wordFrame": 1517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transpose",
+          "word": "transpose",
+          "wordFrame": 1612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapses",
+          "wordFrame": 1738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancel",
+          "word": "canceling",
+          "wordFrame": 1909,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "we_know_classroom_hand_trace",
+      "kind": "body",
+      "title": "we 与 know 的两次落点",
+      "apparatus": "two-phrases-two-phase-discs",
+      "frames": 1798,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1000,
+        1715
+      ],
+      "cues": {
+        "open": 0,
+        "first": 370,
+        "we": 493,
+        "zero": 553,
+        "know": 694,
+        "one": 788,
+        "gap": 912,
+        "prepend": 1042,
+        "prefix": 1127,
+        "two": 1268,
+        "three": 1434,
+        "both": 1550,
+        "equal": 1662
+      },
+      "captions": [
+        [
+          53,
+          242,
+          "跟着 Hashimoto 在课堂黑板上亲手演算两个真实英文短语，"
+        ],
+        [
+          242,
+          370,
+          "这套二维旋转的几何魔力瞬间一目了然！"
+        ],
+        [
+          370,
+          493,
+          "先看三词短语 we know that："
+        ],
+        [
+          493,
+          588,
+          "单词 we 排在第零号位，"
+        ],
+        [
+          588,
+          681,
+          "旋转零度保持原位不动；"
+        ],
+        [
+          681,
+          788,
+          "紧挨着的 know 排在第一号位，"
+        ],
+        [
+          788,
+          884,
+          "逆时针旋转一倍基准角 theta，"
+        ],
+        [
+          884,
+          1028,
+          "两根词向量的相对夹角恰好是一倍 theta。"
+        ],
+        [
+          1028,
+          1218,
+          "接着在句首添上两个词变成 of course we know："
+        ],
+        [
+          1218,
+          1370,
+          "此时 we 平移到了二号位转两倍 theta，"
+        ],
+        [
+          1370,
+          1550,
+          "know 平移到了三号位转三倍 theta——"
+        ],
+        [
+          1550,
+          1629,
+          "两根指针同步前转两格，"
+        ],
+        [
+          1629,
+          1770,
+          "相对夹角依然精确等于三减二即一倍 theta，内积丝毫不差！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "first",
+          "word": "First take",
+          "wordFrame": 370,
+          "kind": "highlight"
+        },
+        {
+          "cue": "we",
+          "word": "we",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 553,
+          "kind": "number"
+        },
+        {
+          "cue": "know",
+          "word": "know",
+          "wordFrame": 694,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "rotates",
+          "wordFrame": 788,
+          "kind": "number"
+        },
+        {
+          "cue": "gap",
+          "word": "angle",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prepend",
+          "word": "prepend",
+          "wordFrame": 1042,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "word": "of course",
+          "wordFrame": 1127,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 1268,
+          "kind": "number"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 1434,
+          "kind": "number"
+        },
+        {
+          "cue": "both",
+          "word": "Both",
+          "wordFrame": 1550,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "relative angle",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "block_diagonal_2d_slices_in_d_dim",
+      "kind": "body",
+      "title": "把头向量拆成独立平面",
+      "apparatus": "eight-coordinates-four-diagonal-blocks",
+      "frames": 2172,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1680,
+        2130
+      ],
+      "cues": {
+        "open": 0,
+        "plane": 74,
+        "width": 305,
+        "dense": 612,
+        "lift": 766,
+        "separate": 1221,
+        "slice": 1350,
+        "pairs": 1530,
+        "private": 1758,
+        "block": 2060
+      },
+      "captions": [
+        [
+          15,
+          269,
+          "你可能会问：二维平面上旋转只有顺时针和逆时针，"
+        ],
+        [
+          269,
+          513,
+          "可真实注意力头动辄六十四维或一百二十八维，"
+        ],
+        [
+          513,
+          740,
+          "高维空间里的旋转流形无穷无尽且矩阵乘法不可交换，"
+        ],
+        [
+          740,
+          952,
+          "该怎么推广上去？"
+        ],
+        [
+          952,
+          1098,
+          "RoPE 给出了极简却无比奏效的工程解法："
+        ],
+        [
+          1098,
+          1350,
+          "压根不去碰复杂的高维耦合旋转，"
+        ],
+        [
+          1350,
+          1506,
+          "直接把一根 d 维向量两两相邻配对，"
+        ],
+        [
+          1506,
+          1747,
+          "切成 d 除以二组完全独立的二维坐标对！"
+        ],
+        [
+          1747,
+          2040,
+          "每一对都在各自私有的二维圆盘上旋转，"
+        ],
+        [
+          2040,
+          2172,
+          "拼成清爽的分块对角矩阵。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "plane",
+          "word": "rotation",
+          "wordFrame": 74,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "sixty-four",
+          "wordFrame": 305,
+          "kind": "number"
+        },
+        {
+          "cue": "dense",
+          "word": "non-commuting",
+          "wordFrame": 612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lift",
+          "word": "lift",
+          "wordFrame": 766,
+          "kind": "highlight"
+        },
+        {
+          "cue": "separate",
+          "word": "repeated two-dimensional planes",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "Slice",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairs",
+          "word": "d over two",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "private",
+          "word": "rotate",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "block-diagonal",
+          "wordFrame": 2060,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "multi_scale_frequency_spectrum",
+      "kind": "body",
+      "title": "一组快慢不同的钟",
+      "apparatus": "six-sampled-frequency-bands",
+      "frames": 1831,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        486,
+        1366,
+        1798
+      ],
+      "cues": {
+        "open": 0,
+        "unison": 148,
+        "wrap": 310,
+        "alias": 430,
+        "clocks": 557,
+        "spectrum": 905,
+        "fast": 1108,
+        "near": 1415,
+        "slow": 1497,
+        "long": 1768
+      },
+      "captions": [
+        [
+          40,
+          264,
+          "当然，如果这 d 除以二个小圆盘全都按同一个角速度旋转，"
+        ],
+        [
+          264,
+          557,
+          "相隔很远的词一旦刚好转满整圈就会跟近邻混淆。"
+        ],
+        [
+          557,
+          866,
+          "于是 RoPE 像一块精密的多表盘天文钟，"
+        ],
+        [
+          866,
+          960,
+          "给不同坐标对分配了从快到慢"
+        ],
+        [
+          960,
+          1108,
+          "按几何级数递减的旋转角频率 theta k："
+        ],
+        [
+          1108,
+          1289,
+          "排在最前头的高频坐标对每走一个词就大幅转动，"
+        ],
+        [
+          1289,
+          1484,
+          "专门分辨紧挨着的词序与局部语法；"
+        ],
+        [
+          1484,
+          1627,
+          "排在末尾的低频坐标对转得极慢，"
+        ],
+        [
+          1627,
+          1831,
+          "负责跨越几千上万个词元稳稳锚定长程语义。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "unison",
+          "word": "rotated",
+          "wordFrame": 148,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrap",
+          "word": "wrap around",
+          "wordFrame": 310,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alias",
+          "word": "alias",
+          "wordFrame": 430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clocks",
+          "word": "Instead",
+          "wordFrame": 557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spectrum",
+          "word": "geometric spectrum",
+          "wordFrame": 905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "High-frequency",
+          "wordFrame": 1108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "near",
+          "word": "immediate neighbors",
+          "wordFrame": 1415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slow",
+          "word": "low-frequency",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "thousands",
+          "wordFrame": 1768,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "sparse_sin_cos_implementation_qk_only",
+      "kind": "body",
+      "title": "旋转器应该接在哪里？",
+      "apparatus": "lookup-to-qk-value-bypass",
+      "frames": 2037,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1210,
+        1770
+      ],
+      "cues": {
+        "open": 0,
+        "cache": 171,
+        "ids": 341,
+        "dense": 811,
+        "linear": 986,
+        "multiply": 1139,
+        "install": 1295,
+        "q": 1400,
+        "k": 1433,
+        "layer": 1510,
+        "value": 1629,
+        "fresh": 1924
+      },
+      "captions": [
+        [
+          41,
+          139,
+          "落到代码实现层面，"
+        ],
+        [
+          139,
+          415,
+          "虽然 RoPE 同样要预先生成正弦和余弦表，"
+        ],
+        [
+          415,
+          710,
+          "但它的作用位置与计算方式跟二零一七年初代编码截然不同！"
+        ],
+        [
+          710,
+          949,
+          "我们既不构造稠密大矩阵，"
+        ],
+        [
+          949,
+          1158,
+          "也不在最底层修改词嵌入，"
+        ],
+        [
+          1158,
+          1304,
+          "而是在每一层多头自注意力内部，"
+        ],
+        [
+          1304,
+          1450,
+          "根据词元位置下标直接对查询 Q 与键 K "
+        ],
+        [
+          1450,
+          1605,
+          "执行线性复杂度的逐对正余弦乘法旋转，"
+        ],
+        [
+          1605,
+          1797,
+          "值向量 V 则保持原样。"
+        ],
+        [
+          1797,
+          1913,
+          "纯乘法彻底消灭了交叉项，"
+        ],
+        [
+          1913,
+          2037,
+          "并在网络的每一层都重新刻入精准的相对位置。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "cache",
+          "word": "precomputes",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ids",
+          "word": "position IDs",
+          "wordFrame": 341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "cosine",
+          "wordFrame": 1139,
+          "kind": "highlight"
+        },
+        {
+          "cue": "install",
+          "word": "apply",
+          "wordFrame": 1295,
+          "kind": "highlight"
+        },
+        {
+          "cue": "q",
+          "word": "Queries",
+          "wordFrame": 1400,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k",
+          "word": "Keys",
+          "wordFrame": 1433,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "every single",
+          "wordFrame": 1510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "Values",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh relative",
+          "wordFrame": 1924,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "su_blog_to_gptj_to_universal_standard",
+      "kind": "body",
+      "title": "从苏剑林的公式到 GPT-J",
+      "apparatus": "roformer-equation-12-and-adoption",
+      "frames": 2163,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1360,
+        2090
+      ],
+      "cues": {
+        "open": 0,
+        "history": 180,
+        "rotary": 641,
+        "year": 848,
+        "blog": 1072,
+        "paper": 1124,
+        "complex": 1282,
+        "community": 1454,
+        "gptj": 1696,
+        "palm": 1795,
+        "llama": 1856,
+        "standard": 1978
+      },
+      "captions": [
+        [
+          44,
+          180,
+          "旋转位置编码 RoPE 席卷全球大模型界的历史"
+        ],
+        [
+          180,
+          384,
+          "本身就像一部草根逆袭传奇。"
+        ],
+        [
+          384,
+          468,
+          "Hashimoto 由衷感叹，"
+        ],
+        [
+          468,
+          641,
+          "这项在二零二四年之后几乎一统"
+        ],
+        [
+          641,
+          841,
+          "所有主流开源与前沿模型的基石发明，"
+        ],
+        [
+          841,
+          1113,
+          "最初诞生于中国研究者苏剑林在科学空间个人技术博客"
+        ],
+        [
+          1113,
+          1394,
+          "与 RoFormer 论文中基于复数几何乘法的独立推演；"
+        ],
+        [
+          1394,
+          1593,
+          "随后被嗅觉敏锐的开源社区 EleutherAI 发掘"
+        ],
+        [
+          1593,
+          1777,
+          "并率先装进 GPT-J 跑通实证，"
+        ],
+        [
+          1777,
+          1952,
+          "紧接着被谷歌 PaLM 与 Meta 的 LLaMA 全盘采纳，"
+        ],
+        [
+          1952,
+          2163,
+          "最终化作现代大模型通用的几何语言。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "history",
+          "word": "improbable",
+          "wordFrame": 180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotary",
+          "word": "Rotary Position Embeddings",
+          "wordFrame": 641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "2021",
+          "wordFrame": 848,
+          "kind": "number"
+        },
+        {
+          "cue": "blog",
+          "word": "blog",
+          "wordFrame": 1072,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "RoFormer",
+          "wordFrame": 1124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "complex",
+          "word": "complex number algebra",
+          "wordFrame": 1282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "community",
+          "word": "EleutherAI",
+          "wordFrame": 1454,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gptj",
+          "word": "GPT-J",
+          "wordFrame": 1696,
+          "kind": "highlight"
+        },
+        {
+          "cue": "palm",
+          "word": "PaLM",
+          "wordFrame": 1795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "LLaMA",
+          "wordFrame": 1856,
+          "kind": "highlight"
+        },
+        {
+          "cue": "standard",
+          "word": "2024",
+          "wordFrame": 1978,
+          "kind": "number"
+        }
+      ],
+      "paper": {
+        "source": "Su et al., 2021",
+        "ref": "https://arxiv.org/html/2104.09864v5#S3.E12"
+      }
+    },
+    {
+      "id": "gemma4_proportional_rope_prope",
+      "kind": "body",
+      "title": "让一部分坐标直通",
+      "apparatus": "partial-frequency-bank-and-identity",
+      "frames": 2054,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1130,
+        1855
+      ],
+      "cues": {
+        "open": 0,
+        "black": 24,
+        "gemma": 453,
+        "partial": 775,
+        "observe": 952,
+        "still": 1054,
+        "cutoff": 1362,
+        "identity": 1516,
+        "raw": 1631,
+        "semantic": 1721,
+        "compact": 1927
+      },
+      "captions": [
+        [
+          42,
+          174,
+          "即便在 RoPE 一统江湖的今天，"
+        ],
+        [
+          174,
+          431,
+          "前沿团队依然在围绕旋转维度做精巧改良。"
+        ],
+        [
+          431,
+          746,
+          "就在这节斯坦福课堂开讲前一个周四刚刚发布的谷歌 Gemma 4，"
+        ],
+        [
+          746,
+          916,
+          "便端出了比例旋转位置编码 p-RoPE："
+        ],
+        [
+          916,
+          1084,
+          "设计者注意到，那些频率极低的尾部坐标对"
+        ],
+        [
+          1084,
+          1243,
+          "在常规上下文跨度内几乎纹丝不动，"
+        ],
+        [
+          1243,
+          1322,
+          "与其白白占着旋转通道，"
+        ],
+        [
+          1322,
+          1506,
+          "不如只对头向量前一部分坐标对做旋转，"
+        ],
+        [
+          1506,
+          1801,
+          "把剩余维度原封不动留作纯语义通道，"
+        ],
+        [
+          1801,
+          2054,
+          "在头维紧凑的小模型上尤为划算。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "gemma",
+          "word": "Gemma",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partial",
+          "word": "proportional",
+          "wordFrame": 775,
+          "kind": "highlight"
+        },
+        {
+          "cue": "observe",
+          "word": "ultra-low-frequency",
+          "wordFrame": 952,
+          "kind": "highlight"
+        },
+        {
+          "cue": "still",
+          "word": "barely rotate",
+          "wordFrame": 1054,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cutoff",
+          "word": "designated subset",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "leave the remaining",
+          "wordFrame": 1516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "word": "unrotated",
+          "wordFrame": 1631,
+          "kind": "highlight"
+        },
+        {
+          "cue": "semantic",
+          "word": "semantic features",
+          "wordFrame": 1721,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compact",
+          "word": "compact",
+          "wordFrame": 1927,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "preview_nope_and_context_flux",
+      "kind": "body",
+      "title": "从积木到配置",
+      "apparatus": "residual-wiring-and-config",
+      "frames": 2155,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1195,
+        1960
+      ],
+      "cues": {
+        "open": 0,
+        "local": 330,
+        "global": 605,
+        "nope": 705,
+        "norm": 789,
+        "bias": 887,
+        "swiglu": 952,
+        "rope": 997,
+        "complete": 1163,
+        "next": 1225,
+        "config": 1315,
+        "basin": 1430,
+        "detour": 1595,
+        "decay": 1810,
+        "report": 2079
+      },
+      "captions": [
+        [
+          46,
+          205,
+          "更有甚者，在第七幕即将拆解的超长上下文混合架构里，"
+        ],
+        [
+          205,
+          467,
+          "有的前沿模型在局部滑动窗口层保留 RoPE，"
+        ],
+        [
+          467,
+          655,
+          "到了鸟瞰全文的全局注意力层甚至干脆摘掉所有位置编码，"
+        ],
+        [
+          655,
+          779,
+          "走上了无位置编码 NoPE 的大胆路线！"
+        ],
+        [
+          779,
+          1086,
+          "至此，现代 Transformer 的全套核心模块"
+        ],
+        [
+          1086,
+          1225,
+          "已悉数集结完毕。"
+        ],
+        [
+          1225,
+          1372,
+          "第五幕，让我们打开真实的模型配置文件，"
+        ],
+        [
+          1372,
+          1521,
+          "探秘超参数平坦盆地、"
+        ],
+        [
+          1521,
+          1688,
+          "谷歌 T5 六十四倍的滑稽折返，"
+        ],
+        [
+          1688,
+          1876,
+          "以及单轮预训练里权重衰减的惊人真相！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "local",
+          "word": "RoPE on local",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "global",
+          "word": "global layers",
+          "wordFrame": 605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nope",
+          "word": "NoPE",
+          "wordFrame": 705,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "Pre-Norm",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "zero biases",
+          "wordFrame": 887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swiglu",
+          "word": "SwiGLU",
+          "wordFrame": 952,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "complete",
+          "word": "complete",
+          "wordFrame": 1163,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Act Five",
+          "wordFrame": 1225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "config",
+          "word": "config",
+          "wordFrame": 1315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "basin",
+          "word": "hyperparameter basins",
+          "wordFrame": 1430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detour",
+          "word": "sixty-four",
+          "wordFrame": 1595,
+          "kind": "number"
+        },
+        {
+          "cue": "decay",
+          "word": "weight decay",
+          "wordFrame": 1810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "report",
+          "word": "report",
+          "wordFrame": 2079,
+          "kind": "highlight"
+        }
+      ]
+    }
+  ]
+}

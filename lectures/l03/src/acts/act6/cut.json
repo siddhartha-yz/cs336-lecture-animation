@@ -1,0 +1,1710 @@
+{
+  "title": "归一化只挪了一步：现代大模型架构演进",
+  "lecture": 3,
+  "act": 6,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "audioTag": "l03-40m-act6",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "million_dollar_loss_spikes",
+      "kind": "body",
+      "title": "驯服指数爆炸",
+      "apparatus": "training-scope",
+      "frames": 1953,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        798,
+        1514,
+        1840
+      ],
+      "cues": {
+        "open": 0,
+        "monitor": 240,
+        "basin": 728,
+        "budget": 1125,
+        "curve": 1357,
+        "eruption": 1379,
+        "gradient": 1530,
+        "dead": 1703,
+        "spent": 1786,
+        "out": 1952
+      },
+      "captions": [
+        [
+          0,
+          107,
+          "欢迎来到第六幕。"
+        ],
+        [
+          107,
+          243,
+          "过去几年间，前沿大模型架构演进的重心"
+        ],
+        [
+          243,
+          324,
+          "已经从单纯追求更低困惑度，"
+        ],
+        [
+          324,
+          432,
+          "大举转向了一个关乎生死存亡的工程命题："
+        ],
+        [
+          432,
+          545,
+          "极端规模下的训练稳定性。"
+        ],
+        [
+          545,
+          782,
+          "在宽容的超参盆地里偏离一点"
+        ],
+        [
+          782,
+          1084,
+          "顶多慢上几个百分点；"
+        ],
+        [
+          1084,
+          1315,
+          "可当你烧掉数百万美元算力、训到半途，"
+        ],
+        [
+          1315,
+          1501,
+          "原本顺滑下行的损失曲线突然炸出狰狞的锯齿尖峰"
+        ],
+        [
+          1501,
+          1610,
+          "与冲天梯度范数，"
+        ],
+        [
+          1610,
+          1786,
+          "模型权重往往就此彻底损毁、再也无法恢复继续训练，"
+        ],
+        [
+          1786,
+          1953,
+          "百万美元预算瞬间化为乌有。"
+        ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "basin",
+          "word": "basin",
+          "wordFrame": 728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curve",
+          "word": "curve",
+          "wordFrame": 1357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eruption",
+          "word": "suddenly",
+          "wordFrame": 1379,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "millions",
+          "wordFrame": 1125,
+          "kind": "number"
+        },
+        {
+          "cue": "gradient",
+          "word": "gradient",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dead",
+          "word": "unrecoverable",
+          "wordFrame": 1703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spent",
+          "word": "turning",
+          "wordFrame": 1786,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "anatomy_of_two_softmax_chokepoints",
+      "kind": "body",
+      "title": "两处 Softmax 雷区",
+      "apparatus": "softmax-section",
+      "frames": 1932,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        641,
+        1250,
+        1860
+      ],
+      "cues": {
+        "open": 0,
+        "clear": 24,
+        "suspect": 444,
+        "inspect": 617,
+        "operations": 817,
+        "exp": 950,
+        "divide": 1162,
+        "zones": 1585,
+        "output": 1643,
+        "attention": 1796,
+        "out": 1931
+      },
+      "captions": [
+        [
+          0,
+          219,
+          "一旦大模型训练出现数值尖峰，"
+        ],
+        [
+          219,
+          433,
+          "经验丰富的排障工程师总会直奔头号嫌疑犯——"
+        ],
+        [
+          433,
+          617,
+          "Softmax 算子！"
+        ],
+        [
+          617,
+          722,
+          "仔细审视 Softmax 的数学构造，"
+        ],
+        [
+          722,
+          817,
+          "它偏偏把低精度浮点运算最害怕的"
+        ],
+        [
+          817,
+          946,
+          "两颗数值炸弹绑在了一块儿："
+        ],
+        [
+          946,
+          1139,
+          "第一颗是指数函数 exp，输入稍微蹿高就会瞬间指数级上溢爆表；"
+        ],
+        [
+          1139,
+          1410,
+          "第二颗是两数相除，分母一旦下溢逼近零同样当场崩溃！"
+        ],
+        [
+          1410,
+          1484,
+          "检视整座语言模型，"
+        ],
+        [
+          1484,
+          1634,
+          "全身上下恰好藏着两处 Softmax 雷区："
+        ],
+        [
+          1634,
+          1783,
+          "顶层的词表输出端，"
+        ],
+        [
+          1783,
+          1932,
+          "与每层内部的自注意力机制。"
+        ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "suspect",
+          "word": "softmax",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspect",
+          "wordFrame": 617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "operations",
+          "word": "operations",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exp",
+          "word": "exponential",
+          "wordFrame": 950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "division",
+          "wordFrame": 1162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zones",
+          "word": "zones",
+          "wordFrame": 1585,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 1643,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1796,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "million_dollar_loss_spikes"
+      }
+    },
+    {
+      "id": "output_softmax_shift_overparameterization",
+      "kind": "body",
+      "title": "全体平移，谁会变？",
+      "apparatus": "partition-bench",
+      "frames": 1881,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        760,
+        1374,
+        1832
+      ],
+      "cues": {
+        "open": 0,
+        "enter": 22,
+        "prob": 344,
+        "target": 422,
+        "partition": 508,
+        "vocabulary": 640,
+        "shift": 1157,
+        "invariant": 1333,
+        "unchecked": 1612,
+        "overflow": 1784,
+        "out": 1880
+      },
+      "captions": [
+        [
+          0,
+          279,
+          "我们先拆顶层词表输出 Softmax 这颗雷。"
+        ],
+        [
+          279,
+          395,
+          "交叉熵损失要计算目标词元的对数概率 log p，"
+        ],
+        [
+          395,
+          508,
+          "它等于残差主干顶层输出的原始打分 u，"
+        ],
+        [
+          508,
+          590,
+          "减去配分函数对数 log Z，"
+        ],
+        [
+          590,
+          841,
+          "其中 Z 是十几万个词元打分取指数后的总和。"
+        ],
+        [
+          841,
+          978,
+          "即使模型主干输出的相对差异很健康，"
+        ],
+        [
+          978,
+          1157,
+          "Softmax 却天生存在平移过度参数化："
+        ],
+        [
+          1157,
+          1305,
+          "给所有词打分 u 同加任意常数 c，"
+        ],
+        [
+          1305,
+          1464,
+          "分子分母正好约掉、输出概率丝毫不变，"
+        ],
+        [
+          1464,
+          1784,
+          "可 log Z 却能肆无忌惮地向上漂移或趋零，"
+        ],
+        [
+          1784,
+          1881,
+          "直到引发指数溢出！"
+        ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "prob",
+          "word": "log",
+          "wordFrame": 344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partition",
+          "word": "minus",
+          "wordFrame": 508,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vocabulary",
+          "word": "summing",
+          "wordFrame": 640,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "add",
+          "wordFrame": 1157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invariant",
+          "word": "probabilities",
+          "wordFrame": 1333,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unchecked",
+          "word": "unchecked",
+          "wordFrame": 1612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overflow",
+          "word": "overflow",
+          "wordFrame": 1784,
+          "kind": "number"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "anatomy_of_two_softmax_chokepoints"
+      }
+    },
+    {
+      "id": "devlin_z_loss_derivation",
+      "kind": "body",
+      "title": "给自由漂移一个原点",
+      "apparatus": "partition-bench",
+      "frames": 1990,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        923,
+        1463,
+        1958
+      ],
+      "cues": {
+        "open": 0,
+        "enter": 24,
+        "devlin": 569,
+        "zloss": 798,
+        "alpha": 957,
+        "squared": 1055,
+        "penalize": 1205,
+        "one": 1536,
+        "palm": 1717,
+        "baichuan": 1766,
+        "dclm": 1819,
+        "olmo": 1937,
+        "out": 1989
+      },
+      "captions": [
+        [
+          0,
+          316,
+          "既然全体平移压根不影响模型表达任何概率分布，"
+        ],
+        [
+          316,
+          488,
+          "我们完全可以用一根温和的绳索把配分函数拴回安全原点！"
+        ],
+        [
+          488,
+          569,
+          "早在二零一四年，"
+        ],
+        [
+          569,
+          721,
+          "Jacob Devlin 等人就在统计机器翻译的"
+        ],
+        [
+          721,
+          864,
+          "神经联合模型论文里提出了精巧的 Z-Loss 正则项："
+        ],
+        [
+          864,
+          985,
+          "直接在主损失函数后面加上极小系数 alpha"
+        ],
+        [
+          985,
+          1205,
+          " 乘以 log Z 的平方！"
+        ],
+        [
+          1205,
+          1378,
+          "它专门惩罚偏离零的 log Z，"
+        ],
+        [
+          1378,
+          1681,
+          "把归一化总和 Z 稳稳锚定在一附近，"
+        ],
+        [
+          1681,
+          1819,
+          "后来被 PaLM、百川、"
+        ],
+        [
+          1819,
+          1990,
+          "DCLM 与开源标杆 OLMo 广泛借用来镇守输出层。"
+        ]
+      ],
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "devlin",
+          "word": "jacob",
+          "wordFrame": 569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zloss",
+          "word": "z",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alpha",
+          "word": "alpha",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squared",
+          "word": "squared",
+          "wordFrame": 1055,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalize",
+          "word": "penalizing",
+          "wordFrame": 1205,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1536,
+          "kind": "number"
+        },
+        {
+          "cue": "palm",
+          "word": "palm",
+          "wordFrame": 1717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baichuan",
+          "word": "baichuan",
+          "wordFrame": 1766,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dclm",
+          "word": "dclm",
+          "wordFrame": 1819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olmo",
+          "word": "olmo",
+          "wordFrame": 1937,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "output_softmax_shift_overparameterization"
+      }
+    },
+    {
+      "id": "attention_logit_growth_crisis",
+      "kind": "body",
+      "title": "投影之后，尺度何去何从",
+      "apparatus": "attention-head",
+      "frames": 1899,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        955,
+        1548,
+        1851
+      ],
+      "cues": {
+        "open": 0,
+        "enter": 22,
+        "top": 52,
+        "second": 359,
+        "attention": 463,
+        "prenorm": 794,
+        "projection": 965,
+        "drift": 1400,
+        "dot": 1674,
+        "extreme": 1759,
+        "out": 1898
+      },
+      "captions": [
+        [
+          0,
+          256,
+          "稳住了唯一的顶层输出端之后，"
+        ],
+        [
+          256,
+          359,
+          "我们必须调转枪口，"
+        ],
+        [
+          359,
+          463,
+          "直面凶险百倍的第二处雷区——"
+        ],
+        [
+          463,
+          770,
+          "深埋在几十上百层网络内部的多头自注意力 Softmax！"
+        ],
+        [
+          770,
+          857,
+          "在标准前置归一化注意力中，"
+        ],
+        [
+          857,
+          965,
+          "虽然子层入口做过一次 RMSNorm，"
+        ],
+        [
+          965,
+          1271,
+          "但随后乘上查询权重矩阵与键权重矩阵"
+        ],
+        [
+          1271,
+          1481,
+          "生成的 Q 和 K 却毫无范数约束。"
+        ],
+        [
+          1481,
+          1571,
+          "随着大步长训练持续推进，"
+        ],
+        [
+          1571,
+          1643,
+          "一旦权重矩阵范数不断膨胀，"
+        ],
+        [
+          1643,
+          1712,
+          "Q 与 K 相乘得到的内积打分"
+        ],
+        [
+          1712,
+          1899,
+          "就会像脱缰野马般飙向极端大数。"
+        ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "top",
+          "word": "top",
+          "wordFrame": 52,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "second",
+          "wordFrame": 359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prenorm",
+          "word": "pre",
+          "wordFrame": 794,
+          "kind": "highlight"
+        },
+        {
+          "cue": "projection",
+          "word": "multiplying",
+          "wordFrame": 965,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "drift",
+          "wordFrame": 1400,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dot",
+          "word": "dot",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extreme",
+          "word": "extreme",
+          "wordFrame": 1759,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "devlin_z_loss_derivation"
+      }
+    },
+    {
+      "id": "attention_entropy_collapse_and_zero_grads_q",
+      "kind": "question",
+      "title": "注意力只剩一个位置",
+      "apparatus": "score-to-jacobian",
+      "frames": 1864,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        473,
+        1118,
+        1362,
+        1815
+      ],
+      "cues": {
+        "open": 0,
+        "enter": 22,
+        "balloon": 272,
+        "dominates": 668,
+        "weights": 805,
+        "jacobian": 1031,
+        "storm": 1298,
+        "source": 1475,
+        "out": 1863
+      },
+      "captions": [
+        [
+          0,
+          187,
+          "不妨细想一下："
+        ],
+        [
+          187,
+          272,
+          "当送进每层注意力 Softmax 的点积打分"
+        ],
+        [
+          272,
+          411,
+          "失控冲向几十甚至上百时，"
+        ],
+        [
+          411,
+          597,
+          "前向激活与反向梯度会发生怎样灾难性的连锁退化？"
+        ],
+        [
+          597,
+          778,
+          "一旦最大打分经指数运算彻底碾压其余位置，"
+        ],
+        [
+          778,
+          999,
+          "注意力权重瞬间坍缩成僵死的单点独热尖刺，"
+        ],
+        [
+          999,
+          1171,
+          "Softmax 导数几乎全线归零，"
+        ],
+        [
+          1171,
+          1454,
+          "稍有风吹草动又会激起剧烈的梯度风暴！"
+        ],
+        [
+          1454,
+          1524,
+          "究竟怎样才能从源头"
+        ],
+        [
+          1524,
+          1724,
+          "把进入注意力 Softmax 的输入尺度稳稳锁在一附近，"
+        ],
+        [
+          1724,
+          1864,
+          "同时又不损害模型的表达能力呢？"
+        ]
+      ],
+      "holdFrames": 180,
+      "narrationKind": "question",
+      "beats": [
+        {
+          "cue": "balloon",
+          "word": "balloon",
+          "wordFrame": 272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dominates",
+          "word": "dominates",
+          "wordFrame": 668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "probabilities",
+          "wordFrame": 805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jacobian",
+          "word": "jacobians",
+          "wordFrame": 1031,
+          "kind": "highlight"
+        },
+        {
+          "cue": "storm",
+          "word": "gradient",
+          "wordFrame": 1298,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
+          "word": "clamp",
+          "wordFrame": 1475,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "attention_logit_growth_crisis"
+      }
+    },
+    {
+      "id": "qk_norm_sprinkle_rmsnorm",
+      "kind": "body",
+      "title": "在点积之前放两道归一化",
+      "apparatus": "attention-head",
+      "frames": 2007,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        550,
+        1266,
+        1844
+      ],
+      "cues": {
+        "open": 0,
+        "insert": 452,
+        "answer": 788,
+        "rms": 1208,
+        "divide": 1295,
+        "unit": 1768,
+        "flow": 1832,
+        "out": 2006
+      },
+      "captions": [
+        [
+          0,
+          149,
+          "答案再次完美呼应了第一幕"
+        ],
+        [
+          149,
+          277,
+          "那条朴素到让人发笑却百试百灵的设计哲学："
+        ],
+        [
+          277,
+          407,
+          "遇到不稳定，"
+        ],
+        [
+          407,
+          570,
+          "往里头撒一枚归一化就对了！"
+        ],
+        [
+          570,
+          879,
+          "这便是如今火遍前沿大模型的 QK-Norm："
+        ],
+        [
+          879,
+          1051,
+          "在计算查询矩阵 Q 与键矩阵 K 的点积之前，"
+        ],
+        [
+          1051,
+          1295,
+          "先对每个头的 Q 和 K 各自独立施加一道 RMSNorm！"
+        ],
+        [
+          1295,
+          1467,
+          "经过这道归一化洗礼，无论前方的投影权重长到多大，"
+        ],
+        [
+          1467,
+          1684,
+          "进入矩阵乘法与注意力 Softmax 的"
+        ],
+        [
+          1684,
+          1832,
+          "输入尺度永远稳稳锁在一附近，"
+        ],
+        [
+          1832,
+          2007,
+          "从根源上扑灭了注意力退化！"
+        ]
+      ],
+      "narrationKind": "reveal",
+      "beats": [
+        {
+          "cue": "insert",
+          "word": "normalization",
+          "wordFrame": 452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "q",
+          "wordFrame": 788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rms",
+          "word": "rmsnorm",
+          "wordFrame": 1208,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "dividing",
+          "wordFrame": 1295,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 1768,
+          "kind": "number"
+        },
+        {
+          "cue": "flow",
+          "word": "preventing",
+          "wordFrame": 1832,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "attention_entropy_collapse_and_zero_grads_q"
+      }
+    },
+    {
+      "id": "vit22b_chameleon_idefics_lineage",
+      "kind": "body",
+      "title": "从图像分块到语言模型",
+      "apparatus": "modal-scale-rack",
+      "frames": 1965,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        789,
+        1298,
+        1852
+      ],
+      "cues": {
+        "open": 0,
+        "enter": 23,
+        "vision": 221,
+        "vit": 724,
+        "mixed": 854,
+        "idefics": 925,
+        "chameleon": 985,
+        "mix": 1069,
+        "cure": 1323,
+        "port": 1577,
+        "text": 1664,
+        "out": 1964
+      },
+      "captions": [
+        [
+          0,
+          97,
+          "追根溯源，"
+        ],
+        [
+          97,
+          259,
+          "QK-Norm 最早是在数值环境比纯文本恶劣得多的"
+        ],
+        [
+          259,
+          617,
+          "多模态与巨型视觉模型里闯出名堂的。"
+        ],
+        [
+          617,
+          802,
+          "从两百二十亿参数的视觉大模型 ViT-22B，"
+        ],
+        [
+          802,
+          925,
+          "到早期将图像特征与文本词元混编进同一序列的多模态先驱 "
+        ],
+        [
+          925,
+          1037,
+          "IDEFICS 与 Meta 的 Chameleon，"
+        ],
+        [
+          1037,
+          1313,
+          "不同模态悬殊的特征范数极易引爆注意力，"
+        ],
+        [
+          1313,
+          1475,
+          "研究者全靠 QK-Norm 力挽狂澜。"
+        ],
+        [
+          1475,
+          1680,
+          "纯文本开源大模型团队迅速借来这套法宝，"
+        ],
+        [
+          1680,
+          1753,
+          "发现它零损性能却稳如泰山，"
+        ],
+        [
+          1753,
+          1965,
+          "如今已成大型模型标配。"
+        ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "vision",
+          "word": "vision",
+          "wordFrame": 221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vit",
+          "word": "vit",
+          "wordFrame": 724,
+          "kind": "number"
+        },
+        {
+          "cue": "mixed",
+          "word": "multimodal",
+          "wordFrame": 854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idefics",
+          "word": "idefics",
+          "wordFrame": 925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chameleon",
+          "word": "chameleon",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mix",
+          "word": "mixing",
+          "wordFrame": 1069,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cure",
+          "word": "q",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "port",
+          "word": "ported",
+          "wordFrame": 1577,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "word": "pure",
+          "wordFrame": 1664,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "qk_norm_sprinkle_rmsnorm"
+      }
+    },
+    {
+      "id": "gemma_logit_soft_capping_tanh",
+      "kind": "body",
+      "title": "控输入，还是直接控打分？",
+      "apparatus": "saturation-curve",
+      "frames": 1817,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        610,
+        1272,
+        1761
+      ],
+      "cues": {
+        "open": 0,
+        "clear": 24,
+        "g2": 142,
+        "g3": 188,
+        "g4": 264,
+        "cap": 535,
+        "input": 706,
+        "ceiling": 1023,
+        "divide": 1272,
+        "tanh": 1538,
+        "bounds": 1720,
+        "out": 1816
+      },
+      "captions": [
+        [
+          0,
+          100,
+          "除了靠 QK-Norm 在输入端温和控场，"
+        ],
+        [
+          100,
+          222,
+          "谷歌在自家的 Gemma 2、Gemma 3"
+        ],
+        [
+          222,
+          304,
+          " 直至刚刚发布的 Gemma 4 全系列里，"
+        ],
+        [
+          304,
+          518,
+          "还偏爱另一套更为强硬的谷歌独门防线——"
+        ],
+        [
+          518,
+          644,
+          "Logit 软截断！"
+        ],
+        [
+          644,
+          790,
+          "如果说 QK-Norm 是规范查询与键向量的模长"
+        ],
+        [
+          790,
+          950,
+          "并期盼点积自然守规矩，"
+        ],
+        [
+          950,
+          1272,
+          "软截断则是直接在进入 Softmax 之前架起一道铁制天花板："
+        ],
+        [
+          1272,
+          1430,
+          "先把原始注意力打分除以阈值常数 c，"
+        ],
+        [
+          1430,
+          1586,
+          "塞进值域严格锁死在负一到正一之间的双曲正切函数 tanh，"
+        ],
+        [
+          1586,
+          1680,
+          "再乘回 c，"
+        ],
+        [
+          1680,
+          1817,
+          "让任何极端打分都绝无可能越过正负 c 的边界！"
+        ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "g2",
+          "word": "2",
+          "wordFrame": 142,
+          "kind": "number"
+        },
+        {
+          "cue": "g3",
+          "word": "3",
+          "wordFrame": 188,
+          "kind": "number"
+        },
+        {
+          "cue": "g4",
+          "word": "4",
+          "wordFrame": 264,
+          "kind": "number"
+        },
+        {
+          "cue": "cap",
+          "word": "logit",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "normalizes",
+          "wordFrame": 706,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ceiling",
+          "word": "strict",
+          "wordFrame": 1023,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tanh",
+          "word": "tanh",
+          "wordFrame": 1538,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bounds",
+          "word": "never",
+          "wordFrame": 1720,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "vit22b_chameleon_idefics_lineage"
+      }
+    },
+    {
+      "id": "nvidia_ablation_qknorm_vs_softcap",
+      "kind": "body",
+      "title": "一张表，两种稳定性",
+      "apparatus": "ablation-tables",
+      "frames": 2284,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        810,
+        1495,
+        1919
+      ],
+      "cues": {
+        "open": 0,
+        "enter": 23,
+        "paper": 542,
+        "comparison": 747,
+        "gap": 812,
+        "qknorm": 1348,
+        "gain": 1537,
+        "lr": 1847,
+        "out": 2283
+      },
+      "captions": [
+        [
+          0,
+          194,
+          "把 QK-Norm 与 tanh 软截断拉到同一座擂台上正面比拼，"
+        ],
+        [
+          194,
+          295,
+          "谁才是更优解？"
+        ],
+        [
+          295,
+          438,
+          "英伟达团队开展了一系列严谨的受控稳定性消融实验，"
+        ],
+        [
+          438,
+          542,
+          "结论一针见血："
+        ],
+        [
+          542,
+          651,
+          "如果单独使用软截断，"
+        ],
+        [
+          651,
+          795,
+          "虽然数值稳如磐石，却会付出实实在在的性能代价——"
+        ],
+        [
+          795,
+          932,
+          "因为硬封顶堵死了最大分差，"
+        ],
+        [
+          932,
+          1092,
+          "Softmax 永远无法在需要高度确信时"
+        ],
+        [
+          1092,
+          1297,
+          "输出极度尖锐的概率信号！"
+        ],
+        [
+          1297,
+          1735,
+          "相反，QK-Norm 不仅保留了可学习增益的锐度，"
+        ],
+        [
+          1735,
+          1949,
+          "还因稳健而允许开高学习率，"
+        ],
+        [
+          1949,
+          2284,
+          "最终得分反而小幅超越基线！"
+        ]
+      ],
+      "narrationKind": "reveal",
+      "beats": [
+        {
+          "cue": "paper",
+          "word": "applying",
+          "wordFrame": 542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comparison",
+          "word": "perplexity",
+          "wordFrame": 747,
+          "kind": "number"
+        },
+        {
+          "cue": "gap",
+          "word": "bounding",
+          "wordFrame": 812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qknorm",
+          "word": "q",
+          "wordFrame": 1348,
+          "kind": "number"
+        },
+        {
+          "cue": "gain",
+          "word": "learned",
+          "wordFrame": 1537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lr",
+          "word": "learning",
+          "wordFrame": 1847,
+          "kind": "number"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "gemma_logit_soft_capping_tanh"
+      },
+      "paper": {
+        "source": "Rybakov et al., NVIDIA, 2024",
+        "ref": "https://arxiv.org/pdf/2410.16682#page=8"
+      }
+    },
+    {
+      "id": "norm_evolution_full_map",
+      "kind": "body",
+      "title": "归一化迁徙，残差路不变",
+      "apparatus": "residual-map",
+      "frames": 2205,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        606,
+        1222,
+        1968
+      ],
+      "cues": {
+        "open": 0,
+        "clear": 24,
+        "original": 411,
+        "locks": 491,
+        "modern": 725,
+        "highway": 878,
+        "pre": 1088,
+        "post": 1154,
+        "query": 1327,
+        "key": 1372,
+        "zloss": 1503,
+        "invariant": 1875,
+        "bounded": 2113,
+        "out": 2204
+      },
+      "captions": [
+        [
+          0,
+          166,
+          "讲完稳定性护甲，"
+        ],
+        [
+          166,
+          267,
+          "Hashimoto 笑着带大家回望这十年间"
+        ],
+        [
+          267,
+          404,
+          "归一化方块戏剧性的迁徙全景："
+        ],
+        [
+          404,
+          491,
+          "二零一七年初代论文里，"
+        ],
+        [
+          491,
+          703,
+          "只有两枚横在残差主干上的后置 LayerNorm；"
+        ],
+        [
+          703,
+          826,
+          "而走进二零二六年的前沿模型，"
+        ],
+        [
+          826,
+          1014,
+          "残差主干早已清扫得一尘不染，"
+        ],
+        [
+          1014,
+          1154,
+          "可子层入口立着前置 RMSNorm、"
+        ],
+        [
+          1154,
+          1264,
+          "子层出口守着后置双归一化、"
+        ],
+        [
+          1264,
+          1472,
+          "注意力内部 Q 和 K 头上还各顶着一枚 QK-Norm，"
+        ],
+        [
+          1472,
+          1600,
+          "再配合顶层压住配分函数的 Z-Loss，"
+        ],
+        [
+          1600,
+          1836,
+          "硬生生靠“到处撒归一化”"
+        ],
+        [
+          1836,
+          2205,
+          "驯服了百亿巨兽。"
+        ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "original",
+          "word": "2017",
+          "wordFrame": 411,
+          "kind": "number"
+        },
+        {
+          "cue": "locks",
+          "word": "two",
+          "wordFrame": 491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modern",
+          "word": "2026",
+          "wordFrame": 725,
+          "kind": "number"
+        },
+        {
+          "cue": "highway",
+          "word": "residual",
+          "wordFrame": 878,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pre",
+          "word": "before",
+          "wordFrame": 1088,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "word": "after",
+          "wordFrame": 1154,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "queries",
+          "wordFrame": 1327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "keys",
+          "wordFrame": 1372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zloss",
+          "word": "z",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invariant",
+          "word": "invariant",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bounded",
+          "word": "bounding",
+          "wordFrame": 2113,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "nvidia_ablation_qknorm_vs_softcap"
+      }
+    },
+    {
+      "id": "bridge_training_to_deployment",
+      "kind": "body",
+      "title": "同一组权重，两种瓶颈",
+      "apparatus": "training-to-serving",
+      "frames": 1814,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        522,
+        1094,
+        1510,
+        1734
+      ],
+      "cues": {
+        "open": 0,
+        "enter": 23,
+        "checkpoint": 447,
+        "celebrate": 628,
+        "deploy": 759,
+        "users": 1111,
+        "tokens": 1160,
+        "bandwidth": 1288,
+        "next": 1588,
+        "out": 1813
+      },
+      "captions": [
+        [
+          0,
+          306,
+          "至此，你的百亿参数大模型终于稳稳跑完了"
+        ],
+        [
+          306,
+          470,
+          "数百万美元的预训练全程，"
+        ],
+        [
+          470,
+          607,
+          "没有炸出一次致命尖峰。"
+        ],
+        [
+          607,
+          709,
+          "先别急着开香槟——"
+        ],
+        [
+          709,
+          958,
+          "真正的商业与系统大考才刚刚拉开帷幕！"
+        ],
+        [
+          958,
+          1064,
+          "当你把这颗训练好的庞然大物搬上推理集群、"
+        ],
+        [
+          1064,
+          1242,
+          "实时服务全球成千上万名在线用户时，"
+        ],
+        [
+          1242,
+          1509,
+          "自回归逐词生成的物理瓶颈将逼着我们再次改写注意力结构本身。"
+        ],
+        [
+          1509,
+          1618,
+          "第七幕，让我们走入键值缓存、"
+        ],
+        [
+          1618,
+          1814,
+          "分组查询 GQA 与三比一长上下文混合层的终章！"
+        ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "checkpoint",
+          "word": "finish",
+          "wordFrame": 447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "celebrate",
+          "word": "celebrating",
+          "wordFrame": 628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deploy",
+          "word": "deployment",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "users",
+          "word": "users",
+          "wordFrame": 1111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 1160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "memory",
+          "wordFrame": 1288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "caches",
+          "wordFrame": 1588,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "norm_evolution_full_map"
+      }
+    }
+  ]
+}
