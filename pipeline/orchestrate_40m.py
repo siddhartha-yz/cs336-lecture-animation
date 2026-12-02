@@ -88,14 +88,38 @@ async def prepare_review_media_fast(
     return str(vid_for_read), pngs
 
 
+def parse_act_targets(
+    acts: list[int],
+    issues: list[int] | None = None,
+    prs: list[int] | None = None,
+    render_only: bool = False,
+) -> dict[int, tuple[str, int] | None]:
+    if issues and prs:
+        raise ValueError("--issues 与 --prs 不能同时指定")
+    if render_only:
+        if issues or prs:
+            raise ValueError("--render-only 不能与 --issues / --prs 同时使用")
+        return {act: None for act in acts}
+    if issues is not None:
+        if len(issues) != len(acts):
+            raise ValueError(f"--issues 数量（{len(issues)}）必须与 --acts 数量（{len(acts)}）一致")
+        return {act: ("issue", int(num)) for act, num in zip(acts, issues)}
+    if prs is not None:
+        if len(prs) != len(acts):
+            raise ValueError(f"--prs 数量（{len(prs)}）必须与 --acts 数量（{len(acts)}）一致")
+        return {act: ("pr", int(num)) for act, num in zip(acts, prs)}
+    raise ValueError("必须显式指定 --issues <编号...>、--prs <编号...> 或 --render-only，避免静默跳过 Codex 派发")
+
+
 def build_decoupled_plan(
     lecture: str,
     acts: list[int],
     codex_workers: int = DEFAULT_CODEX_WORKERS,
     render_workers: int = DEFAULT_RENDER_WORKERS,
     engine: str = "auto",
+    targets: dict[int, tuple[str, int] | None] | None = None,
 ) -> dict:
-    return {
+    plan = {
         "lecture": lecture.lower(),
         "acts": list(acts),
         "codex_workers": max(1, int(codex_workers)),
@@ -103,6 +127,12 @@ def build_decoupled_plan(
         "engine": engine,
         "branches": [f"feat/{lecture.lower()}-40m-act{a}" for a in acts],
     }
+    if targets is not None:
+        plan["targets"] = {
+            str(a): (f"{targets[a][0]}#{targets[a][1]}" if targets.get(a) else "render-only")
+            for a in acts
+        }
+    return plan
 
 
 async def run_act_decoupled(
@@ -158,6 +188,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("lecture", help="讲次 ID（如 l01、l02）")
     p.add_argument("--acts", type=int, nargs="+", default=[1, 2, 3, 4, 5, 6, 7], help="要调度的分幕列表（默认 1..7）")
+    p.add_argument("--issues", type=int, nargs="+", help="与 --acts 一一对应的 GitHub Issue 编号（用于 Codex 首轮编码）")
+    p.add_argument("--prs", type=int, nargs="+", help="与 --acts 一一对应的 GitHub PR 编号（用于 Codex 返工）")
     p.add_argument("--codex-workers", type=int, default=DEFAULT_CODEX_WORKERS, help=f"Codex 编码并发上限（默认 {DEFAULT_CODEX_WORKERS}）")
     p.add_argument("--render-workers", type=int, default=DEFAULT_RENDER_WORKERS, help=f"宿主机渲染并发上限（默认 {DEFAULT_RENDER_WORKERS}）")
     p.add_argument("--engine", choices=("auto", "native", "remotion"), default="auto")
@@ -166,7 +198,15 @@ def main():
     p.add_argument("--dry-run", action="store_true", help="仅打印双信号量调度计划，不执行")
     a = p.parse_args()
 
-    plan = build_decoupled_plan(a.lecture, a.acts, a.codex_workers, a.render_workers, a.engine)
+    if a.dry_run and not a.render_only and a.issues is None and a.prs is None:
+        targets = None
+    else:
+        try:
+            targets = parse_act_targets(a.acts, issues=a.issues, prs=a.prs, render_only=a.render_only)
+        except ValueError as exc:
+            p.error(str(exc))
+
+    plan = build_decoupled_plan(a.lecture, a.acts, a.codex_workers, a.render_workers, a.engine, targets=targets)
     if a.dry_run:
         print(json.dumps(plan, ensure_ascii=False, indent=2))
         return
@@ -176,7 +216,7 @@ def main():
         render_sem = asyncio.Semaphore(plan["render_workers"])
         return await asyncio.gather(*(
             run_act_decoupled(
-                a.lecture, act_no, None, codex_sem, render_sem,
+                a.lecture, act_no, targets[act_no], codex_sem, render_sem,
                 engine=a.engine, concurrency=a.concurrency, skip_codex=a.render_only,
             )
             for act_no in a.acts

@@ -430,3 +430,22 @@ class V2WorkflowTests(unittest.TestCase):
             "[silencedetect @ 0x1] silence_start: 1.200\n[silencedetect @ 0x1] silence_end: 1.800 | silence_duration: 0.600\n"
         )
         self.assertEqual(sil, [{"start": 1.2, "end": 1.8, "mid": 1.5, "dur": 0.6}])
+
+    def test_orchestrate_40m_parse_act_targets_and_guard(self):
+        t_issues = orchestrate_40m.parse_act_targets([1, 2, 3], issues=[24, 25, 26])
+        self.assertEqual(t_issues, {1: ("issue", 24), 2: ("issue", 25), 3: ("issue", 26)})
+        plan = orchestrate_40m.build_decoupled_plan("l02", [1, 2, 3], targets=t_issues)
+        self.assertEqual(plan["targets"], {"1": "issue#24", "2": "issue#25", "3": "issue#26"})
+
+        t_prs = orchestrate_40m.parse_act_targets([2, 4], prs=[31, 32])
+        self.assertEqual(t_prs, {2: ("pr", 31), 4: ("pr", 32)})
+        self.assertEqual(orchestrate_40m.parse_act_targets([1, 2], render_only=True), {1: None, 2: None})
+
+        with self.assertRaisesRegex(ValueError, "必须显式指定"):
+            orchestrate_40m.parse_act_targets([1, 2])
+        with self.assertRaisesRegex(ValueError, "数量"):
+            orchestrate_40m.parse_act_targets([1, 2], issues=[24])
+        with self.assertRaisesRegex(ValueError, "不能同时"):
+            orchestrate_40m.parse_act_targets([1], issues=[24], prs=[31])
+        with self.assertRaisesRegex(ValueError, "--render-only"):
+            orchestrate_40m.parse_act_targets([1], issues=[24], render_only=True)
