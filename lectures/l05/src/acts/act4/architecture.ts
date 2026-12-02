@@ -19,8 +19,9 @@ function at(points: Pt[], t:number): Pt {
 function traced(p:Pt[], t:number) {return [...p.slice(0,1+Math.floor(clamp(t)*(p.length-1))),at(p,t)];}
 
 export const wall: Painter = (g,b) => {
+  const readoutRight = 1760;
   term(g,b,'算存剪刀差 · Compute vs. bandwidth',214,110);
-  label(g,'SXM  ·  dense FP16   /   V100 = 1×',1668,117,29,P.lightCyan,1,'right','formula');
+  label(g,'SXM  ·  dense FP16   /   V100 = 1×',readoutRight,117,29,P.lightCyan,1,'right','formula');
   line(g,270,741,270,190,P.axis,2,1,true);
   line(g,270,741,1454,741,P.axis,2,1,true);
   for (const k of [1,2,4,8]) {
@@ -45,7 +46,7 @@ export const wall: Painter = (g,b) => {
     for(let j=0;j<3;j++) g.dot(...pts[j],5.5,s.c,t>=j/2?1:.18,true);
     const y=pts[2][1];
     label(g,s.name,1440,y-4,34,s.c,.18+.82*t,'left');
-    label(g,(s.v[2]/s.v[0]).toFixed(1)+'×',1720,y-4,31,s.c,t,'right','number');
+    label(g,(s.v[2]/s.v[0]).toFixed(1)+'×',readoutRight,y-4,31,s.c,t,'right','number');
   });
   const conclusion=ramp(b,'memory',26);
   const gain=(series[0].v[2]/series[0].v[0])/(series[1].v[2]/series[1].v[0]);
