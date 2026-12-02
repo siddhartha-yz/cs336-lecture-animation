@@ -7,6 +7,7 @@ const operands:Bounds[]=[
   [260,cy-N/2,dk,N], [545,cy-dk/2,N,dk], [976,cy-N/2,dv,N],
 ];
 const mid=1468;
+const headingY=286;
 const center=(a:Bounds)=>a[0]+a[2]/2;
 
 export function expression(g:Stage, remove:number, turn:number, lock:number, a:number) {
@@ -51,7 +52,7 @@ function bench(g:Stage, aQ:number,aK:number,aV:number,row:number,col:number,sele
   for(let i=0;i<3;i++){
     const box=operands[i], cx=center(box);
     matrix(g,box,rows[i],cols[i],colors[i],alpha[i]);
-    math(g,['Q','Kᵀ','V'][i],cx,273,52,colors[i],alpha[i]);
+    math(g,['Q','Kᵀ','V'][i],cx,headingY,52,colors[i],alpha[i]);
     math(g,['N × dₖ','dₖ × N','N × dᵥ'][i],cx,686,32,P.white,alpha[i]);
   }
   const q=operands[0], k=operands[1];
@@ -72,7 +73,7 @@ export const softmax:Painter=(g,b)=>{
   bench(g,aQ,aK,aV,row,col,.55+.45*at(b,'query'));
   math(g,'·',429,cy,48,P.white,.65);
   brace(g,260,865,.4+.6*at(b,'lock'),P.coral);
-  label(g,'全对全 · All Pairs',mid,273,33,P.coral,.48+.52*at(b,'output'));
+  label(g,'全对全 · All Pairs',mid,headingY,33,P.coral,.48+.52*at(b,'output'));
   score(g,block,row,col,norm,.27+.55*at(b,'output',72)+.18*pair);
   math(g,'N × N',mid,687,39,P.coral,.56+.44*pair);
   label(g,'逐行 · Softmax',954,230,29,P.coral,at(b,'rho',28));
@@ -86,14 +87,14 @@ export const flip:Painter=(g,b)=>{
   const retained=g.items.length;
   const lossy=at(b,'strip',35)*(1-at(b,'shift',55));
   g.text('有损近似 · Lossy Step',622,224,28,'gloss',{font:'math',color:P.gloss,a:lossy,rise:at(b,'strip')});
-  label(g,'乘法结合律 · Associativity',964,236,30,P.gold,at(b,'assoc')*(1-.75*Math.sin(Math.PI*turn)));
+  label(g,'乘法结合律 · Associativity',964,230,30,P.gold,at(b,'assoc')*(1-.75*Math.sin(Math.PI*turn)));
   bench(g,1-.65*turn*(1-done),1,1,row,col,(1-turn)*.83);
   brace(g,mix(260,545,turn),mix(865,1083,turn),1,turn>.5?P.gold:P.coral);
   // The red object is the alternate intermediate, not an equal matrix
   // being reshaped. Retire its values before moving the empty outline.
   const oldA=(1-ease(squeeze/.56))*(1-.56*turn);
   score(g,block,row,col,1-remove,oldA);
-  label(g,'全对全 · All Pairs',mid,273,33,P.coral,oldA);
+  label(g,'全对全 · All Pairs',mid,headingY,33,P.coral,oldA);
   math(g,'N × N',mid,687,39,P.coral,oldA);
   const summary:Bounds=[mid-mix(N,dv,squeeze)/2,cy-mix(N,dk,squeeze)/2,
     mix(N,dv,squeeze),mix(N,dk,squeeze)];

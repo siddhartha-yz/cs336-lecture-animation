@@ -64,7 +64,7 @@ export const context:Painter=(g,b)=>{
   const pts:XY[]=vals.map((n,i)=>[X+42+i*158,y(n)]);
   axes(g,X,Y+22,567,H+68,.7+.3*a);
   label(g,'上下文 · Context',X,147,39,P.lightCyan,1,'left');
-  math(g,'tokens  /  log N',X,198,25,P.white,log,'left');
+  math(g,'tokens  /  log N',X+32,198,25,P.white,log,'left');
   vals.forEach((n,i)=>{
     const yy=y(n),show=(i===0?1:ease((plot*3.5-i+.3)/.55));
     g.line([X-7,yy,X+7,yy],P.axis,2,log);

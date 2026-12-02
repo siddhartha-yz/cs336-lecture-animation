@@ -51,7 +51,7 @@ export const minimax:Painter=(g,b)=>{
     }
   }
   source(g,'MiniMax, 2025',1718,447,P.gloss,bench);
-  const x=1010,y=750,w=557,h=225,scale=at(b,'scale',70),u=.15+.85*during(b,'scale','gentle');
+  const x=1010,y=750,w=557,h=207,scale=at(b,'scale',70),u=.15+.85*during(b,'scale','gentle');
   label(g,'长上下文 · FLOPs',940,490,30,P.white,.42+.58*scale,'left');
   math(g,'L ∝ N     Q ∝ N²',1666,490,24,P.white,scale,'right');
   axes(g,x,y,w+50,h+12,.6+.4*scale);
