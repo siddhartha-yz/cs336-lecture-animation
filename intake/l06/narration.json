@@ -640,7 +640,7 @@
   },
   {
     "id": "single_block_sram_limit_cliff",
-    "sub": "在赞叹单块融合 Softmax 简洁之余，另一位同学问到了最关键的物理边界：写下 BLOCK SIZE = next power of two(N) 的前提，是一整行塞得进单个 SM 的片上空间！当列数 N 为几千时毫无压力；可长上下文大模型的序列长度动辄冲上 64K 乃至 128K，单行单精度就要占 256 到 512 KB，当场撑爆单个 SM 的片上容量！装不下时怎么办？",
+    "sub": "在赞叹单块融合 Softmax 简洁之余，另一位同学问到了最关键的物理边界：写下 BLOCK SIZE = next power of two(N) 的前提，是一整行塞得进单个 SM 的片上空间！当列数 N 为几千时毫无压力；可长上下文大模型的序列长度动辄冲上 64K 乃至 128K，单行单精度就要占 256 到 512 KB，当场撑爆单个 SM 的片上容量！装不下时的破局之道，正是第七幕的主角。",
     "tts": "Right afterward, another student asked the exact question that bridges into our final act: setting BLOCK SIZE equal to next power of two of N relied on fitting an entire matrix row inside one thread block's registers and SRAM. That works smoothly when N is two thousand or eight thousand, yet at sixty-four-thousand or one-hundred-twenty-eight-thousand token context lengths, a single float thirty-two row demands up to half a megabyte, blowing straight past one SM's SRAM limit! How we conquer rows and matrices bigger than SRAM opens Act Seven.",
     "emotion": "E3",
     "kind": "number",
