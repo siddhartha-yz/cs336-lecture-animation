@@ -1,4 +1,4 @@
-import {P, at, clamp, dGelu, dSwish, ease, focus, gelu, mix, relu, ring, samples, swish,
+import {P, at, clamp, dGelu, dSwish, ease, focus, gelu, mix, relu, ring, samples, swap, swish,
   term, text, tween, type Draw, type Pt, type Stage} from './ink';
 
 type Fn = (z:number)=>number;
@@ -119,10 +119,10 @@ export const curves:Draw=(g,b)=>{
   if(div)lens(g,div);
   const names=['ReLU','GELU','Swish'],colors=[P.gloss,P.cyan,P.gold];
   [Math.max(up,r),at(b,'gpt'),sw].forEach((a,i)=>{
-    const Y=253+110*i;
-    g.line([1540,Y,1584,Y],colors[i],3.8,a);
-    text(g,names[i],1600,Y,34,colors[i],a,'left');
-    if(i===1)text(g,'GPT-3 · Chinchilla',1540,Y+38,23,P.white,a,'left');
+    const Y=250+96*i;
+    g.line([1572,Y,1612,Y],colors[i],3.8,a);
+    text(g,names[i],1626,Y,34,colors[i],a,'left');
+    if(i===1)text(g,'GPT-3 · Chinchilla',1572,Y+36,23,P.white,a,'left');
   });
   const z=mix(mix(-2.65,1.9,tween(b,'up',458)),Z_MIN,at(b,'divot',66));
   const zNow=mix(z,1.6,tween(b,'sigmoid',145));
@@ -135,9 +135,9 @@ export const curves:Draw=(g,b)=>{
     const x=xz(zNow);
     g.line([x-43,yz(val)+43*slope*98/219,x+43,yz(val)-43*slope*98/219],ink,2.2,up);
   }
-  const f1=(1-ge)*(1-sw),f2=ge*(1-sw),f3=sw;
-  text(g,'max(0, z)',1283,578,33,P.gloss,f1);
-  text(g,'z Φ(z)',1283,578,35,P.cyan,f2);
-  text(g,'z σ(z)',1283,578,35,P.gold,f3);
+  const [reluOut,geluIn]=swap(ge),[geluOut,swishIn]=swap(sw);
+  text(g,'max(0, z)',1350,578,33,P.gloss,reluOut,'left');
+  text(g,'z Φ(z)',1350,578,35,P.cyan,geluIn*geluOut,'left');
+  text(g,'z σ(z)',1350,578,35,P.gold,swishIn,'left');
   if(r&&!ge)ring(g,xz(0),yz(0),14,P.white,r*.75);
 };

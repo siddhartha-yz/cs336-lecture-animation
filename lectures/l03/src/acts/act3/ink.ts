@@ -19,6 +19,8 @@ export const tween = (b:Clock, cue:string, frames:number, delay=0) =>
   ease((b.frame-b.row.cues[cue]-delay)/frames);
 export const until = (b:Clock, cue:string, next:string) =>
   clamp((b.frame-b.row.cues[cue])/(b.row.cues[next]-b.row.cues[cue]));
+// For labels sharing a slot: clear the old glyphs before revealing their replacement.
+export const swap = (u:number):[number,number] => [1-ease(u/.42),ease((u-.58)/.42)];
 export const focus = (p:number) => mix(.18,1,clamp(p));
 
 // Follow arc length, rather than the indices of the vertices: a pulse takes

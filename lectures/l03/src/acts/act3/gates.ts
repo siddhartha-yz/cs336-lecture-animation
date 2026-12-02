@@ -1,5 +1,5 @@
 import {miniature} from './activations';
-import {P, at, focus, gelu, mix, node, relu, ring, sigmoid, signed, swish, term, text,
+import {P, at, focus, gelu, mix, node, relu, ring, sigmoid, signed, swap, swish, term, text,
   trace, tween, type Draw, type Pt, type Stage} from './ink';
 
 const forkX=426,mergeX=1190,midY=536,hiY=426,loY=649;
@@ -79,7 +79,7 @@ export const valves:Draw=(g,b)=>{
   text(g,'“dog”',1398,126,32,P.cyan,a*focus(1-t),'center','sample','mono');
   text(g,'↔',1498,126,31,P.white,a);
   text(g,'“man”',1590,126,32,P.gold,a*focus(t),'center','sample','mono');
-  const plain=a*(1-gates),dual=a*gates;
+  const [thresholdOut,gateIn]=swap(gates),plain=a*thresholdOut,dual=a*gateIn;
   term(g,'硬阈值','Threshold',206,292,31,plain);text(g,'z > 0',207,344,31,P.cyan,plain,'left');
   term(g,'投影','Projection',206,477,31,plain);text(g,'z = x W₁',207,524,31,P.gold,plain,'left');
   term(g,'输出','ReLU',206,665,31,plain);text(g,'max(0, z)',207,712,32,P.green,plain,'left');
@@ -93,12 +93,13 @@ export const valves:Draw=(g,b)=>{
     const h=139;g.glass([x-h/2,316,h,25],P.cyan,a);
     if(openness>0)g.data([x-h/2,316,h*openness,25],P.cyan,a*.9);
     g.line([x-h/2+h*openness,307,x-h/2+h*openness,349],P.white,2.1,a);
-    text(g,gates?openness.toFixed(2):String(openness),x,278,31,P.white,a);
+    text(g,openness.toFixed(2),x,278,31,P.white,a);
     bar(g,x,508,v,i===3&&ray>.02?P.green:P.gold,a);
     if(plain)bar(g,x,690,relu(v),P.green,plain);
     if(product)bar(g,x,690,v*gate,P.green,a*product);
   }
-  const front=a*(1-back)*at(b,'coupling',30);
+  const [productOut,gradientIn]=swap(back);
+  const front=a*productOut*at(b,'coupling',30);
   text(g,'hᵢ = σ(aᵢ) vᵢ',965,807,40,P.green,front);
   // Adjoint signal from h to v. The derivative is the gate value, not 1:
   // there is no σ′ here, but a closed gate still attenuates this gradient.
@@ -106,7 +107,7 @@ export const valves:Draw=(g,b)=>{
   const path:Pt[]=[[x4+dx,697],[x4-93,697],[x4-93,414],[335,414],[335,449]];
   trace(g,path,back,P.green,2.8,a);
   trace(g,path,ray,P.white,3.4,a*(1-.6*tween(b,'flat',43)),false,6);
-  text(g,'∂h₄ / ∂v₄ = g₄ = 0.96',966,804,38,P.green,a*back);
+  text(g,'∂h₄ / ∂v₄ = g₄ = 0.96',966,804,38,P.green,a*gradientIn);
 };
 
 const familyNames=['ReGLU','GeGLU','SwiGLU'],familyColors=[P.lightCyan,P.purple,P.gold];

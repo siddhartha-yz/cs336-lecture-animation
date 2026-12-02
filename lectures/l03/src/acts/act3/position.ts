@@ -1,4 +1,4 @@
-import {P, at, ease, focus, mix, node, ring, samples, swish, term, text, tween,
+import {P, at, ease, focus, mix, node, ring, samples, swap, swish, term, text, tween,
   type Draw, type Stage} from './ink';
 
 const tokens=['dog','bites','man'];
@@ -39,7 +39,7 @@ function block(g:Stage,a:number,outer:number,rms:number,bias:number,glu:number) 
 }
 export const positions:Draw=(g,b)=>{
   const outer=at(b,'outer',24),rms=at(b,'rms',28),bias=at(b,'bias',28),glu=at(b,'swi',32);
-  const blind=at(b,'blind',48),through=at(b,'apply',60),swap=at(b,'same',117);
+  const blind=at(b,'blind',48),through=at(b,'apply',60),permute=at(b,'same',117);
   const warn=at(b,'warn',24),next=at(b,'next',45),rotation=at(b,'rope',55);
   const on=1-tween(b,'rope',42,-43),left=1-.82*blind;
   term(g,'单层骨架','Transformer block',187,110,36,left);
@@ -82,19 +82,19 @@ export const positions:Draw=(g,b)=>{
     }
   }
   if(blind&&on){
-    const a=blind*on;
+    const a=blind*on,[preF,postF]=swap(through);
     term(g,'逐词元运算','Token-wise F',882,123,34,a);
-    text(g,'X',816,276,41,P.white,a*(1-through));
-    text(g,'F(X)',810,276,35,P.white,a*through);
-    text(g,'P X',816,538,36,P.white,a*focus(swap)*(1-through));
-    text(g,'F(PX)',810,538,35,P.white,a*through);
+    text(g,'X',816,276,41,P.white,a*preF);
+    text(g,'F(X)',810,276,35,P.white,a*postF);
+    text(g,'P X',816,538,36,P.white,a*focus(permute)*preF);
+    text(g,'F(PX)',810,538,35,P.white,a*postF);
     tokens.forEach((_,i)=>{
       token(g,i,columns[i],277,a,through);
-      const to=2-i,travel=Math.sin(Math.PI*swap)*(i-1)*117;
-      const x=mix(columns[i],columns[to],swap);
+      const to=2-i,travel=Math.sin(Math.PI*permute)*(i-1)*117;
+      const x=mix(columns[i],columns[to],permute);
       token(g,i,x,538+travel,a*focus(through),through);
     });
-    if(swap>.99)g.rect([893,473,829,131],P.gold,2.4,warn*a*(1-.65*next),true,true);
+    if(permute>.99)g.rect([893,473,829,131],P.gold,2.4,warn*a*(1-.65*next),true,true);
     text(g,'F(PX) = P F(X)',1306,744,50,P.gold,a*warn);
     text(g,'F(x) = SiLU(x) ⊙ x',1306,823,29,P.white,a*through);
   }
@@ -106,9 +106,11 @@ export const positions:Draw=(g,b)=>{
     g.line([cx-r-52,cy,cx+r+52,cy],P.axis,1.5,rotation,true,true);
     g.line([cx,cy+r+36,cx,cy-r-36],P.axis,1.5,rotation,true,true);
     const drawRay=(theta:number,color:string,name:string)=>{
-      const x=cx+r*Math.cos(theta),y=cy-r*Math.sin(theta);
+      const dx=Math.cos(theta),dy=-Math.sin(theta),x=cx+r*dx,y=cy+r*dy;
+      const labelRadius=r+64; // Clears the vertical axis tip as k crosses it.
       g.line([cx,cy,x,y],color,3.8,rotation,true,true);
-      g.dot(x,y,6,color,rotation,true);text(g,name,x+33,y-17,30,color,rotation);
+      g.dot(x,y,6,color,rotation,true);
+      text(g,name,cx+labelRadius*dx,cy+labelRadius*dy,30,color,rotation);
     };
     drawRay(angle,P.cyan,'qᵢ');drawRay(angle+.77,P.gold,'kⱼ');
     g.path(samples(t=>[cx+82*Math.cos(t),cy-82*Math.sin(t)],angle,angle+.77,25),P.green,4,more,true);

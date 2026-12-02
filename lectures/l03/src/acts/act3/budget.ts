@@ -1,4 +1,4 @@
-import {P, at, dim, ease, mix, term, text, tween, type Draw, type Stage} from './ink';
+import {P, at, dim, ease, mix, swap, term, text, tween, type Draw, type Stage} from './ink';
 
 // One screen unit is d. The down-projection is displayed transposed so
 // that every slab has the same fixed height (including during the proof).
@@ -49,13 +49,14 @@ export const trap:Draw=(g,b)=>{
   labels(g);
   const two=at(b,'two',28),classic=at(b,'classic',30),gate=at(b,'gate',28),third=at(b,'extra',42);
   const four=at(b,'four',33),delta=at(b,'fifty',27),ask=at(b,'ask',24);
+  const [symbolic,numeric]=swap(four);
   const ref=.18+.82*classic;
   reference(g,ref);naive(g,.18+.82*gate,third);
   totalBrace(g,L,two);outline(g,Math.max(.4,two));rulers(g,W,four>.5?'4d':'h',four>.5?'4d':'h',.18+.82*two);
-  text(g,'2 d h',L+W/2,644,43,P.lightCyan,two*(1-four));
-  text(g,'8 d²',L+W/2,644,51,P.lightCyan,four);
-  text(g,'3 d h',R+W/2,733,43,P.coral,third*(1-four));
-  text(g,'12 d²',R+W/2,733,51,P.coral,four);
+  text(g,'2 d h',L+W/2,644,43,P.lightCyan,two*symbolic);
+  text(g,'8 d²',L+W/2,644,51,P.lightCyan,numeric);
+  text(g,'3 d h',R+W/2,733,43,P.coral,third*symbolic);
+  text(g,'12 d²',R+W/2,733,51,P.coral,numeric);
   text(g,'+50%',944,437,70,P.coral,delta);
   text(g,'Params & FLOPs',944,510,24,P.white,delta);
   text(g,'h′ / h = ?',960,747,43,P.gold,ask);
@@ -91,18 +92,19 @@ export const conservation:Draw=(g,b)=>{
   totalBrace(g,L,1);totalBrace(g,R,stitch);outline(g,1);
   rulers(g,w,'4d',exact>.5?'(8/3)d':ratio>.99?'(2/3)h':ratio>0?'h′':'4d',1);
   const param=at(b,'formula',24);
-  text(g,'2 d h',L+W/2,641,42,P.lightCyan,classic*(1-eight));
-  text(g,'8 d²',L+W/2,641,51,P.lightCyan,eight);
+  const [symbolic,numeric]=swap(eight),[termOut,equalIn]=swap(eq),[equalOut,solvedIn]=swap(approx);
+  text(g,'2 d h',L+W/2,641,42,P.lightCyan,classic*symbolic);
+  text(g,'8 d²',L+W/2,641,51,P.lightCyan,numeric);
   text(g,'3 d h′',R+W/2,737,42,P.gold,third*(1-stitch));
   text(g,'8 d²',R+W/2,641,51,P.green,stitch);
   text(g,'≠',960,460,70,P.coral,eq*(1-ratio));
   text(g,'=',960,460,76,P.green,tween(b,'ratio',22,55));
-  text(g,'3 d h′',960,96,41,P.white,param*(1-eq));
-  text(g,'3 d h′ = 8 d²',960,96,41,P.white,eq*(1-approx));
-  text(g,'h′ = (2/3) · 4d = (8/3)d',960,96,45,P.green,approx);
+  text(g,'3 d h′',960,96,41,P.white,param*termOut);
+  text(g,'3 d h′ = 8 d²',960,96,41,P.white,equalIn*equalOut);
+  text(g,'h′ = (2/3) · 4d = (8/3)d',960,96,45,P.green,solvedIn);
   text(g,'h′ / h = ?',960,747,43,P.gold,(1-classic));
-  text(g,'h′ / h = 2/3',800,783,42,P.gold,ratio*(1-stitch),'right');
-  text(g,'V = [ V₁ | V₂ ]',800,783,38,P.green,stitch,'right');
+  text(g,'h′ / h = 2/3',800,783,42,P.gold,ratio*(1-ease(stitch/.25)),'right');
+  text(g,'V = [ V₁ | V₂ ]',800,783,38,P.green,ease((stitch-.65)/.35),'right');
   text(g,'h′ ≈ 2.67 d',1290,783,38,P.white,approx,'right');
   text(g,'model',1291,794,22,P.white,approx,'left');
 };
