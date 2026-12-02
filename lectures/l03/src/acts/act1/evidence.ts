@@ -1,4 +1,4 @@
-import {Stage,Clock,P,beat,travel,ramp,cycle,ease,mix,clamp,light,text,formula,block,plus,sweep,type Pt} from './ink';
+import {Stage,Clock,P,beat,travel,ramp,swapAt,cycle,ease,mix,clamp,light,text,formula,block,plus,sweep,type Pt} from './ink';
 import {postLoss,preLoss,postGrad,preGrad} from './observations';
 
 export function highway(g:Stage,b:Clock){
@@ -63,12 +63,14 @@ export function highway(g:Stage,b:Clock){
   formula(g,'I · I · I = I',1635,555,31,showI,P.white);
 }
 
+const gradientY=(logNorm:number)=>596-95*logNorm;
+
 // Crop the time-domain curves at the same observed iteration. Independent
 // path decimation retained unequal point counts; zipping by index would drift.
 function gradientTrace(g:Stage,series:Pt[],t:number,ink:string,a:number){
   if(a<=0||t<=0)return;
   const stop=t*1244,pts:Pt[]=[];
-  const xy=(step:number,z:number):Pt=>[1104+600*step/1244,619-103*z];
+  const xy=(step:number,z:number):Pt=>[1104+600*step/1244,gradientY(z)];
   for(let i=0;i<series.length;i++){
     const [x,y]=series[i];
     if(x>stop&&i){const [px,py]=series[i-1];pts.push(xy(stop,mix(py,y,(stop-px)/(x-px))));break;}
@@ -77,13 +79,14 @@ function gradientTrace(g:Stage,series:Pt[],t:number,ink:string,a:number){
   g.path(pts,ink,2.8,a,true);
 }
 export function experiments(g:Stage,b:Clock){
-  const f=b.frame,enter=ramp(f,14,36),swap=beat(b,'loss',40),tableA=enter*(1-swap)*beat(b,'paper',32);
-  const lossA=swap,post=beat(b,'post',145),pre=beat(b,'pre',132);
+  const enter=ramp(b.frame,14,36),post=beat(b,'post',145),pre=beat(b,'pre',132);
+  const [scheduleOut,tableIn]=swapAt(b,'paper',14,16);
+  const [tableOut,lossIn]=swapAt(b,'loss',16,18);
+  const sched=enter*scheduleOut,tableA=enter*tableIn*tableOut,lossA=enter*lossIn;
   // The 2019 paper reports the no-warmup comparison by depth as BLEU,
   // not loss. Turn the same leaf to the actual loss checkpoints from Xiong.
   g.paper([174,139,802,643],enter);
   text(g,'无预热 · No warmup',230,209,39,P.bg,enter,'left');
-  const sched=enter*(1-beat(b,'paper',28));
   if(sched>0){
     text(g,'学习率 · Learning rate',235,312,27,P.bg,sched,'left');
     g.line([299,631,868,631],P.axis,1.8,sched,true);
@@ -144,7 +147,7 @@ export function experiments(g:Stage,b:Clock){
   g.line([1104,301,1104,696],P.axis,1.6,enter,false,true);
   g.line([1104,696,1717,696],P.axis,1.6,enter,true,true);
   for(const z of [0,1,2,3]){
-    const y=619-103*z;g.line([1099,y,1108,y],P.axis,1.6,enter);
+    const y=gradientY(z);g.line([1099,y,1108,y],P.axis,1.6,enter);
     text(g,String(z),1087,y,20,P.white,a,'right');
   }
   for(const it of [0,400,800,1200]){

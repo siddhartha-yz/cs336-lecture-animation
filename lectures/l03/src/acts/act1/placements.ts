@@ -1,4 +1,4 @@
-import {Stage,Clock,P,beat,travel,ramp,clamp,ease,mix,cycle,light,tail,fadeExcept,text,formula,block,plus,packet,pointAt,samples,type Pt} from './ink';
+import {Stage,Clock,P,beat,travel,ramp,swapAt,clamp,ease,mix,cycle,light,tail,fadeExcept,text,formula,block,plus,packet,pointAt,samples,type Pt} from './ink';
 import {rig,R,slot,branchOffset,type Gate} from './residual';
 
 const benchX=488,barX=1092,barBottom=655,barStep=19,baseH=22,hStep=8.5;
@@ -57,47 +57,47 @@ export function growth(g:Stage,b:Clock){
   fadeExcept(g,tail(b),m=>m.kind!=='text'||!['纯前置 · Pre-Norm','xₗ₊₁ = xₗ + Δxₗ','Δxₗ'].includes(m.value));
 }
 export function sandwich(g:Stage,b:Clock){
-  const f=b.frame,dbl=beat(b,'entrance',24),newName=beat(b,'sandwich',28);
+  const f=b.frame,dbl=beat(b,'entrance',24);
+  const [oldTitle,newTitle]=swapAt(b,'sandwich',12,14);
+  const [oldAxis,newAxis]=swapAt(b,'outside',16,22);
+  const [oldEq,newEq]=swapAt(b,'entrance',10,12);
   const begin=ramp(f,32,58),change=beat(b,'bounded',94);
   const seated=beat(b,'grok',36);
   const gates:Gate[]=[slot(benchX,'entry',P.green,1-begin,'Norm'),
     slot(benchX,'entry',P.cyan,dbl,'Norm'),slot(benchX,'outlet',P.lightCyan,seated*(1-dbl),'Norm'),
     slot(benchX,'outlet',P.green,dbl,'Norm')];
-  text(g,'支路后置 · Post-sublayer norm',450,90,36,P.white,1-newName);
-  text(g,'双归一化 · Sandwich norm',450,90,38,P.white,newName);
+  text(g,'支路后置 · Post-sublayer norm',450,90,36,P.white,oldTitle);
+  text(g,'双归一化 · Sandwich norm',450,90,38,P.white,newTitle);
   layerIndex(g,31);const firstRig=g.items.length;
   rig(g,benchX,f,gates,{op:'Sublayer',glow:1,flow:1,dashed:'outlet',candidate:1-seated});
   const endRig=g.items.length;
-  const modelsA=1-newName;
   const models=[['Grok','grok',1010],['Gemma 2','gemma',1278],['OLMo 2','olmo',1557]] as const;
-  for(const [name,key,x] of models)text(g,name,x,96,30,P.lightCyan,modelsA*beat(b,key));
+  for(const [name,key,x] of models)text(g,name,x,96,30,P.lightCyan,oldTitle*beat(b,key));
   // When the endpoint first comes into focus, compare the branch increments
   // on their own axis. The residual sum does not inherit a bound.
-  const switchAxis=beat(b,'outside',40);
-  if(switchAxis<1)formula(g,'Var(xₗ)',1394,210,52,1-switchAxis,P.orange);
-  formula(g,'Var(Δxₗ)',1394,210,52,switchAxis,P.green);
+  formula(g,'Var(xₗ)',1394,210,52,oldAxis,P.orange);
+  formula(g,'Var(Δxₗ)',1394,210,52,newAxis,P.green);
   depthAxes(g);
   // Two distinct quantities: the orange accumulator is removed with its label.
   // The green update profile is bounded by the same normalization at every depth.
-  if(switchAxis<1){
+  if(oldAxis>0){
     const old=new Stage();depthBars(old,31,0,31);
-    for(const m of old.items){m.a*=1-switchAxis;g.items.push(m);}
+    for(const m of old.items){m.a*=oldAxis;g.items.push(m);}
   }
-  if(switchAxis>0){
+  if(newAxis>0){
     const h=133;
     for(let i=0;i<32;i++){
-      const on=clamp((switchAxis*39-i)/7);
-      g.data([barX+i*barStep,barBottom-h*on,16,h*on],P.green,.87*switchAxis);
+      const on=clamp((newAxis*39-i)/7);
+      g.data([barX+i*barStep,barBottom-h*on,16,h*on],P.green,.87*newAxis);
     }
-    g.line([barX-14,barBottom-h,barX+32*barStep,barBottom-h],P.green,1.8,switchAxis,false,false,true);
-    text(g,'1',barX-31,barBottom-h,24,P.green,switchAxis,'right');
-    formula(g,'γ = 1',1425,barBottom-h-53,28,switchAxis*(.62+.38*change),P.white);
+    g.line([barX-14,barBottom-h,barX+32*barStep,barBottom-h],P.green,1.8,newAxis,false,false,true);
+    text(g,'1',barX-31,barBottom-h,24,P.green,newAxis,'right');
+    formula(g,'γ = 1',1425,barBottom-h-53,28,newAxis*(.62+.38*change),P.white);
   }
-  formula(g,'Cov(xₗ, Δxₗ) = 0',1375,806,28,(1-switchAxis)*.84);
-  text(g,'支路增量 · Branch update',1375,803,30,P.green,switchAxis);
-  const before=1-dbl;
-  formula(g,'x + Norm(f(x))',564,820,33,before*seated);
-  formula(g,'x + Norm(f(Norm(x)))',564,820,33,dbl);
+  formula(g,'Cov(xₗ, Δxₗ) = 0',1375,806,28,oldAxis*.84);
+  text(g,'支路增量 · Branch update',1375,803,30,P.green,newAxis);
+  formula(g,'x + Norm(f(x))',564,820,33,oldEq*seated);
+  formula(g,'x + Norm(f(Norm(x)))',564,820,33,newEq);
   fadeExcept(g,tail(b,34),(m,i)=>i>=firstRig&&i<endRig&&!(m.kind==='text'&&m.value!=='Norm'));
 }
 

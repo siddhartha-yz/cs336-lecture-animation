@@ -8,6 +8,13 @@ export const beat = (b:Clock,key:string,duration=18) => b.fade(key,duration/60);
 export const travel = (b:Clock,start:string,end:string) =>
   clamp((b.frame-b.row.cues[start])/(b.row.cues[end]-b.row.cues[start]));
 export const ramp = (f:number,start:number,len:number) => ease((f-start)/len);
+// Same-space replacements leave two clear frame intervals between fades.
+// Keep these authored windows out of the scene's hardSwitches: an automatic
+// dissolve would reintroduce outgoing marks after they have cleared.
+export function swapAt(b:Clock,cue:string,outFrames:number,inFrames:number){
+  const start=b.row.cues[cue];
+  return [1-ramp(b.frame,start,outFrames),ramp(b.frame,start+outFrames+2,inFrames)] as const;
+}
 export const cycle = (frame:number,period:number) => ((frame%period)+period)%period/period;
 export const light = (t:number) => Math.sin(Math.PI*clamp(t))**2;
 export function text(g:Stage,s:string,x:number,y:number,size:number,ink:string=P.white,

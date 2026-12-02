@@ -220,7 +220,7 @@ export function history(g:Stage,b:Clock){
   g.line([hub,base+10,reach,base+10],P.green,2.6,stable);
   g.line([hub,base,reach,base],P.gold,6,join,false,true);
   text(g,'稳定性 · Stability',1310,550,29,P.green,stable);
-  const leaves=[[244,fork,'Long context'],[690,moe,'MoE']] as const;
+  const leaves=[[244,fork,'Long context'],[652,moe,'MoE']] as const;
   leaves.forEach(([y,a,name])=>{
     const pts=samples(35,u=>[mix(1404,1674,u),mix(base,y,ease(u))]);
     sweep(g,pts,a,P.lightCyan,4,a,false,5);
