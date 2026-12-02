@@ -298,7 +298,7 @@
   },
   {
     "id": "cpu_dram_vs_gpu_hbm_topology",
-    "sub": "算子齐备后，千万别栽在最朴素的物理位置上：PyTorch 新建张量默认躺在 **CPU 主存 DRAM** 里！想调动 GPU 成千上万个张量核心，不仅要先查 cuda.is_available() 与 memory_allocated()，把张量 .to(\"cuda:0\") 跨总线搬上显存，更聪明的做法是在创建时直接写明 device=\"cuda:0\"——两块 32 × 32 单精度矩阵精准新占 8,192 字节 HBM，彻底省掉先落 CPU 再走 PCIe 搬家的冤枉路。",
+    "sub": "算子齐备后，千万别栽在最朴素的物理位置上：PyTorch 新建张量默认躺在 CPU 主存 DRAM 里！想调动 GPU 成千上万个张量核心，不仅要先查 cuda.is_available() 与 memory_allocated()，把张量 .to(\"cuda:0\") 跨总线搬上显存，更聪明的做法是在创建时直接写明 device=\"cuda:0\"——两块 32 × 32 单精度矩阵精准新占 8,192 字节 HBM，彻底省掉先落 CPU 再走 PCIe 搬家的冤枉路。",
     "tts": "With operations in hand, never forget physical geography: newly created PyTorch tensors sit in CPU RAM by default. Leaving tensors on the CPU forfeits all massive GPU parallelism. You can inspect cuda device properties and move data explicitly via dot to cuda colon zero, yet creating tensors directly on the target device avoids allocating host memory and copying across PCIe at all. Allocating two thirty-two-by-thirty-two float thirty-two matrices directly on cuda zero increments GPU memory allocated by exactly eight thousand one hundred ninety-two bytes.",
     "emotion": "E3",
     "kind": "number",
