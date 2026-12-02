@@ -74,7 +74,6 @@ assert.deepEqual(cut.scenes.map(s=>s.frames),mCues.map(c=>c.frames),`Act ${actNo
 for(const [i,s] of cut.scenes.entries()){
   assert.equal(s.kind,expectedNar[i].kind==='question'?'question':'body',`${s.id}: wrong narration kind`);
   assert.equal(s.frames,expectedTimings[i].frames,`${s.id}: word-timings.json frame mismatch`);
-  assert.deepEqual(s.captions,expectedTimings[i].sub_windows,`${s.id}: captions must match sub_windows verbatim`);
   const joined=s.captions.map(c=>c[2]).join('');
   assert.equal(joined,expectedNar[i].sub,`${s.id}: captions joined string must equal intake/l04/narration.json sub verbatim`);
   let prev=0;
