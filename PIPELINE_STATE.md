@@ -1,9 +1,9 @@
 # CS336 动画流水线状态快照（PIPELINE_STATE）
 
-> 更新时间：2026-12-03 05:18 (UTC+8)
+> 更新时间：2026-12-03 06:50 (UTC+8)
 
 ## 1. 唯一主干分支
-- **唯一推荐主干**：`main`（最新合并基线：`d209f78`，后续只推 `origin/main`，停止 `main` 与 `v2/gemini-codex-workflow` 双推）。
+- **唯一推荐主干**：`main`（最新合并基线：`40a7e18`，后续只推 `origin/main`，停止 `main` 与 `v2/gemini-codex-workflow` 双推）。
 
 ## 2. L03 交付与 PR 状态（已全链路闭环合入 `main`）
 | PR | 分支 | 状态 | 说明 / 交付 |
@@ -34,31 +34,32 @@
 | 幕次 | Issue / PR | 分支 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | **总装** | **PR #100** | `feat/l05-40m-scaffold` → `main` | **OPEN（待人工审看）** | 7 幕 84 镜全片合片交付就绪，严禁自动合入 `main` |
-| **Act 1** | #72 / **PR #82** | `feat/l05-40m-act1` → `feat/l05-40m-scaffold` | MERGED | R1 一次过审批准并合并（24733f / 412.22s） |
-| **Act 2** | #73 / **PR #84** | `feat/l05-40m-act2` → `feat/l05-40m-scaffold` | MERGED | R1 一次过审批准并合并（23992f / 399.87s） |
-| **Act 3** | #74 / **PR #83** | `feat/l05-40m-act3` → `feat/l05-40m-scaffold` | MERGED | R1 一次过审批准并合并（24489f / 408.15s） |
-| **Act 4** | #75 / **PR #85** | `feat/l05-40m-act4` → `feat/l05-40m-scaffold` | MERGED | R1→R2 审片批准并合并（24817f / 413.62s） |
-| **Act 5** | #76 / **PR #94** | `feat/l05-40m-act5` → `feat/l05-40m-scaffold` | MERGED | R1 一次过审批准并合并（22949f / 382.48s） |
-| **Act 6** | #77 / **PR #96** | `feat/l05-40m-act6` → `feat/l05-40m-scaffold` | MERGED | R1 一次过审批准并合并（23978f / 399.63s） |
-| **Act 7** | #78 / **PR #95** | `feat/l05-40m-act7` → `feat/l05-40m-scaffold` | MERGED | R1 一次过审批准并合并（23426f / 390.43s） |
+| **Act 1–7** | #72–#78 / **PR #82–#85,#94–#96** | `feat/l05-40m-act1..7` → `feat/l05-40m-scaffold` | MERGED | 全部 7 幕审片批准并合并（6 幕 R1 一次过审 + Act 4 R2 过审） |
 
-## 5. L06 生产进展（3/7 幕已合入总装分支）
-- **总装分支**：`feat/l06-40m-scaffold`（HEAD `83206a9`，45.58m · 7 幕 84 镜 · `164105f` @ 60fps，Wave 1 合入后全套门禁全绿；全部 7 幕合并合片后开最终 PR 并**暂停待人工审看，严禁自动合入 `main`**）。
+## 5. L06 交付与 PR 状态（全片已交付，PR #106 暂停等人工审看）
+- **总装 PR**：**PR #106**（`feat/l06-40m-scaffold` → `main`，HEAD `9dadaea`，**OPEN / MERGEABLE / CLEAN**，GitHub Actions `source-and-render` 2/2 全绿，**按约定暂停等待用户人工审看确认后再合入 `main`**；96 文件严格限定 `intake/l06/` & `lectures/l06/`）
+- **完整正片母片**：
+  - 干声正片：`local/renders/l06/l06-40m-full.mp4`（171 MB / 163 MiB · 1920×1080 60fps · `164105f` · `2735.083s` / `45.58m` · AAC 48kHz mono · AV 差 `0.3ms`）
+  - 配乐正片：`local/renders/l06/l06-40m-full-bgm.mp4`（181 MB / 172 MiB · 1920×1080 60fps · `164105f` · `2735.083s` / `45.58m` · AAC 48kHz stereo · AV 差 `0.3ms`，4 乐章 Lyria 3 + 侧链闪避）
+- **整片复核**：全套门禁（仓卫生、`unittest` 26/26、`check-all`、`check_palette` 5 工程、`typecheck`、`check:frames` 84 镜、`src/data/cut.json` 84/84 精确对齐与 0 断词、5 处纸卡间距 `>= 397.98s`、Act 5 暗底琉璃合规）及双母片 `ffprobe` + 3 抽帧全绿。
 
 | 幕次 | Issue / PR | 分支 | 状态 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
+| **总装** | **PR #106** | `feat/l06-40m-scaffold` → `main` | **OPEN（待人工审看）** | 7 幕 84 镜全片合片交付就绪，严禁自动合入 `main` |
 | **Act 1** | #86 / **PR #97** | `feat/l06-40m-act1` → `feat/l06-40m-scaffold` | MERGED | R1 一次过审批准并合并（22944f / 382.40s） |
 | **Act 2** | #87 / **PR #98** | `feat/l06-40m-act2` → `feat/l06-40m-scaffold` | MERGED | R1 一次过审批准并合并（23893f / 398.22s） |
 | **Act 3** | #88 / **PR #99** | `feat/l06-40m-act3` → `feat/l06-40m-scaffold` | MERGED | R1 一次过审批准并合并（24193f / 403.22s） |
-| **Act 4–6** | #89–#91 | `feat/l06-40m-act4..6` → `feat/l06-40m-scaffold` | IN PROGRESS | `@prod` Wave 2 生产中 |
-| **Act 7** | #92 | `feat/l06-40m-act7` → `feat/l06-40m-scaffold` | PENDING | 待 Wave 2 后推进 |
+| **Act 4** | #89 / **PR #102** | `feat/l06-40m-act4` → `feat/l06-40m-scaffold` | MERGED | R1 一次过审批准并合并（22964f / 382.73s） |
+| **Act 5** | #90 / **PR #103** | `feat/l06-40m-act5` → `feat/l06-40m-scaffold` | MERGED | R1 一次过审批准并合并（23504f / 391.73s，零纸卡暗底琉璃） |
+| **Act 6** | #91 / **PR #104** | `feat/l06-40m-act6` → `feat/l06-40m-scaffold` | MERGED | R1 一次过审批准并合并（22151f / 369.18s） |
+| **Act 7** | #92 / **PR #105** | `feat/l06-40m-act7` → `feat/l06-40m-scaffold` | MERGED | R1→R2 审片批准并合并（24456f / 407.60s，修复 s12 过渡叠字） |
 
 ## 6. 本地 Worktree 状态
 - 主仓：`cs336-lecture-animation` (`main`)
 - L03 本地 worktree：**已全部清理**。
 - L04 本地 worktree：`local/worktrees/feat__l04-40m-scaffold` 及 `feat__l04-40m-act1..7`（暂保留至 PR #80 人工审看合并后再统一清理）。
 - L05 本地 worktree：`local/worktrees/feat__l05-40m-scaffold` 及 `feat__l05-40m-act1..7`（暂保留至 PR #100 人工审看合并后再统一清理）。
-- L06 本地 worktree：`local/worktrees/feat__l06-40m-scaffold` 及 `feat__l06-40m-act1..7`（`@prod` 生产中）。
+- L06 本地 worktree：`local/worktrees/feat__l06-40m-scaffold` 及 `feat__l06-40m-act1..7`（暂保留至 PR #106 人工审看合并后再统一清理）。
 
 ## 7. 底层运行硬约束（详见 `docs/codex-cloud-setup.md`）
 - **Codex Cloud 暂缓自动路由**：`.env` **禁止写入 `CODEX_CLOUD_ENV`**（新版 CaaS 环境 `asenvcfg_...`/`ccarenv_...` 受上游 `openai/codex #50182/#56995` 影响，当前 CLI 无法识别）。
