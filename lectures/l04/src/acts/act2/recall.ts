@@ -66,7 +66,7 @@ export const retrieval:Scene=(g,b)=>{
       const slotX=rx+(i%4)*61+26;
       trace(g,[[1110,track],[slotX,track],[slotX,641]],ask,P.green,3,a);
     }
-    text(g,String(i+1),x,fy-27,22,P.white,ask);
+    text(g,String(i+1),x,Math.min(fy,dy)-27,22,P.white,ask);
   }
   trace(g,[[1455,589],[1515,589],[1547,589]],ask,P.gold,2,ask,4);
   term(g,'评测盲区','Eval Blind Spot',1595,723,29,fail,'center',P.coral);

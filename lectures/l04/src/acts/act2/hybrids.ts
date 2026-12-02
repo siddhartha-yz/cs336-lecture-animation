@@ -156,7 +156,9 @@ export const sweep:Scene=(g,b)=>{
   const baseY=pos(.423);
   g.line([X[0],baseY,X[5],baseY],P.bg,2,.36+.64*baseline,false,true,true);
   g.dot(X[0],baseY,6,P.bg,baseline,true);
-  text(g,'Full attention · 0.423',386,baseY-27,25,P.bg,baseline,'left');
+  // Key the dashed reference in the legend, outside both curves and the moving guide.
+  g.line([545,252,610,252],P.bg,2,baseline,false,false,true);
+  text(g,'Full attention · 0.423',627,252,25,P.bg,baseline,'left');
   const labels=['Full · 0%','3 : 1','6 : 1','12 : 1','24 : 1','Pure · 100%'];
   for(let j=0;j<X.length;j++){
     g.line([X[j],base,X[j],base+7],P.bg,1.7,1);
