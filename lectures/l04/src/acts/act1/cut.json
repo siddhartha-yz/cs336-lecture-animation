@@ -17,17 +17,30 @@
       "id": "dual_architectural_surgery",
       "kind": "body",
       "title": "注意力与前馈层 · Attention & FFN",
-      "apparatus": "l04-act1-slot-1",
+      "apparatus": "transformer-split",
       "frames": 2159,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1187
+        690,
+        1187,
+        2020
       ],
       "cues": {
         "open": 0,
-        "mid": 972,
-        "end": 2114
+        "baseline": 316,
+        "norm": 463,
+        "gate": 517,
+        "rope": 575,
+        "gqa": 658,
+        "today": 734,
+        "incision": 1074,
+        "attention": 1341,
+        "context": 1461,
+        "linear": 1550,
+        "second": 1604,
+        "experts": 1812,
+        "capacity": 2006
       },
       "captions": [
         [
@@ -95,23 +108,116 @@
           2159,
           "容量与单步计算开销彻底解耦。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "baseline",
+          "word": "Transformer",
+          "wordFrame": 316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "Pre-Norm",
+          "wordFrame": 463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "SwiGLU",
+          "wordFrame": 517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "rotary",
+          "wordFrame": 575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gqa",
+          "word": "grouped-query",
+          "wordFrame": 658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "today",
+          "word": "Today",
+          "wordFrame": 734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "incision",
+          "word": "surgeries",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "self-attention",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "millions",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "near-linear",
+          "wordFrame": 1550,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "Second",
+          "wordFrame": 1604,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "Mixture",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "capacity",
+          "wordFrame": 2006,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "context_race_quadratic_crossover",
       "kind": "body",
       "title": "二次方开销 · Quadratic Cost",
-      "apparatus": "l04-act1-slot-2",
+      "apparatus": "context-and-cost-axes",
       "frames": 1877,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1032
+        880,
+        1032,
+        1800
       ],
       "cues": {
         "open": 0,
-        "mid": 845,
-        "end": 1832
+        "plot": 188,
+        "log": 394,
+        "race": 522,
+        "repo": 616,
+        "tools": 780,
+        "cost": 963,
+        "length": 1051,
+        "cross": 1190,
+        "ffn": 1296,
+        "linear": 1431,
+        "pairs": 1489,
+        "square": 1592,
+        "devour": 1734
       },
       "captions": [
         [
@@ -174,23 +280,112 @@
           1877,
           "按 N 的平方急剧膨胀并迅速吞噬全局预算。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "plot",
+          "word": "Plot",
+          "wordFrame": 188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "word": "logarithmic",
+          "wordFrame": 394,
+          "kind": "highlight"
+        },
+        {
+          "cue": "race",
+          "word": "race",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repo",
+          "word": "code",
+          "wordFrame": 616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tools",
+          "word": "agent",
+          "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "Compare",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "sequence",
+          "wordFrame": 1051,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "word": "crossover",
+          "wordFrame": 1190,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "Feed-forward",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linearly",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairs",
+          "word": "all-to-all",
+          "wordFrame": 1489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "quadratically",
+          "wordFrame": 1592,
+          "kind": "number"
+        },
+        {
+          "cue": "devour",
+          "word": "devours",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "local_global_hybrid_toolkit",
       "kind": "body",
       "title": "局部与全局 · Local & Global",
-      "apparatus": "l04-act1-slot-3",
+      "apparatus": "layer-mask-loupe",
       "frames": 1831,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1007
+        600,
+        1007,
+        1760
       ],
       "cues": {
         "open": 0,
-        "mid": 824,
-        "end": 1786
+        "lever": 448,
+        "local": 521,
+        "seven": 756,
+        "one": 1036,
+        "calls": 1213,
+        "eighth": 1308,
+        "allpairs": 1519,
+        "length": 1611,
+        "wall": 1674
       },
       "captions": [
         [
@@ -243,23 +438,90 @@
           1831,
           "当上下文继续拉长时，二次方项依然潜伏在原地。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "lever",
+          "word": "interleaves",
+          "wordFrame": 448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "sliding-window",
+          "wordFrame": 521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seven",
+          "word": "seven",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1036,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calls",
+          "word": "cut",
+          "wordFrame": 1213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eighth",
+          "word": "eightfold",
+          "wordFrame": 1308,
+          "kind": "number"
+        },
+        {
+          "cue": "allpairs",
+          "word": "all-pairs",
+          "wordFrame": 1519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "N",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wall",
+          "word": "quadratic",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "flashattention_constant_factors",
       "kind": "body",
       "title": "分块计算 · FlashAttention",
-      "apparatus": "l04-act1-slot-4",
+      "apparatus": "on-chip-score-tile",
       "frames": 1966,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1081
+        880,
+        1081,
+        1890
       ],
       "cues": {
         "open": 0,
-        "mid": 885,
-        "end": 1921
+        "constant": 455,
+        "flash": 498,
+        "tiling": 778,
+        "torch": 1141,
+        "rate": 1228,
+        "oom": 1364,
+        "fast": 1436,
+        "double": 1523,
+        "long": 1571,
+        "million": 1754,
+        "wall": 1841
       },
       "captions": [
         [
@@ -332,24 +594,105 @@
           1966,
           "平方复杂度终究还是撞上了硬墙。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "constant",
+          "word": "constant",
+          "wordFrame": 455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "word": "FlashAttention",
+          "wordFrame": 498,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiling",
+          "word": "SRAM",
+          "wordFrame": 778,
+          "kind": "highlight"
+        },
+        {
+          "cue": "torch",
+          "word": "PyTorch",
+          "wordFrame": 1141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "thirty",
+          "wordFrame": 1228,
+          "kind": "number"
+        },
+        {
+          "cue": "oom",
+          "word": "crashing",
+          "wordFrame": 1364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "FlashAttention",
+          "wordFrame": 1436,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "word": "doubles",
+          "wordFrame": 1523,
+          "kind": "number"
+        },
+        {
+          "cue": "long",
+          "word": "extends",
+          "wordFrame": 1571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "five",
+          "wordFrame": 1754,
+          "kind": "number"
+        },
+        {
+          "cue": "wall",
+          "word": "quadratic",
+          "wordFrame": 1841,
+          "kind": "highlight"
+        }
+      ],
+      "paper": {
+        "source": "Dao et al., 2022",
+        "ref": "FlashAttention, Algorithm 1, lines 6–10 (arXiv:2205.14135)"
+      }
     },
     {
       "id": "linear_attention_core_question",
       "kind": "question",
       "title": "并行与递推 · Parallelism & Recurrence",
-      "apparatus": "l04-act1-slot-5",
+      "apparatus": "train-state-balance",
       "frames": 1786,
       "holdFrames": 180,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        982
+        700,
+        982,
+        1720
       ],
       "cues": {
         "open": 0,
-        "mid": 804,
-        "end": 1741
+        "train": 429,
+        "parallel": 587,
+        "serial": 798,
+        "state": 904,
+        "ask": 1027,
+        "quadratic": 1246,
+        "linear": 1366,
+        "both": 1574,
+        "fixed": 1637
       },
       "captions": [
         [
@@ -407,23 +750,90 @@
           1786,
           "阵乘与推理时的定长状态记忆呢？"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serial",
+          "word": "step",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "fixed-size",
+          "wordFrame": 904,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "Is",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 1366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "parallel",
+          "wordFrame": 1574,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "constant-size",
+          "wordFrame": 1637,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "softmax_parenthesis_trap",
       "kind": "body",
       "title": "非线性屏障 · Softmax",
-      "apparatus": "l04-act1-slot-6",
+      "apparatus": "contraction-bench",
       "frames": 2005,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1103
+        945,
+        1103,
+        1955
       ],
       "cues": {
         "open": 0,
-        "mid": 902,
-        "end": 1960
+        "write": 686,
+        "query": 845,
+        "key": 885,
+        "value": 1009,
+        "output": 1172,
+        "rho": 1221,
+        "row": 1424,
+        "softmax": 1534,
+        "lock": 1609,
+        "pairs": 1764,
+        "cost": 1904
       },
       "captions": [
         [
@@ -496,23 +906,102 @@
           2005,
           "付出 O(N² dₖ) 的高昂代价。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "write",
+          "word": "Write",
+          "wordFrame": 686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "queries",
+          "wordFrame": 845,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "keys",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "values",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 1172,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rho",
+          "word": "rho",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row",
+          "word": "row-wise",
+          "wordFrame": 1424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "softmax",
+          "wordFrame": 1534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
+          "word": "wraps",
+          "wordFrame": 1609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairs",
+          "word": "all",
+          "wordFrame": 1764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "O",
+          "wordFrame": 1904,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "associativity_parenthesis_flip",
       "kind": "body",
       "title": "矩阵结合律 · Associativity",
-      "apparatus": "l04-act1-slot-7",
+      "apparatus": "contraction-bench",
       "frames": 2428,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1335
+        690,
+        1335,
+        1990,
+        2370
       ],
       "cues": {
         "open": 0,
-        "mid": 1093,
-        "end": 2383
+        "strip": 313,
+        "identity": 458,
+        "assoc": 1091,
+        "shift": 1189,
+        "after": 1434,
+        "contract": 1584,
+        "collapse": 1756,
+        "summary": 1927,
+        "cost": 2078,
+        "linear": 2298
       },
       "captions": [
         [
@@ -595,23 +1084,95 @@
           2428,
           "增长的 O(N dₖ dᵥ)！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "strip",
+          "word": "strip",
+          "wordFrame": 313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "identity",
+          "wordFrame": 458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assoc",
+          "word": "associativity",
+          "wordFrame": 1091,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "parentheses",
+          "wordFrame": 1189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "after",
+          "word": "to",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contract",
+          "word": "Multiplying",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapses",
+          "wordFrame": 1756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "summary",
+          "word": "compact",
+          "wordFrame": 1927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "dropping",
+          "wordFrame": 2078,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 2298,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "causal_prefix_sum_derivation",
       "kind": "body",
       "title": "因果前缀和 · Causal Prefix Sum",
-      "apparatus": "l04-act1-slot-8",
+      "apparatus": "prefix-and-mask",
       "frames": 2276,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1252
+        600,
+        1252,
+        1985,
+        2220
       ],
       "cues": {
         "open": 0,
-        "mid": 1024,
-        "end": 2231
+        "mask": 380,
+        "token": 511,
+        "upto": 613,
+        "row": 1021,
+        "sum": 1184,
+        "factor": 1695,
+        "outside": 1811,
+        "prefix": 2062,
+        "outer": 2107
       },
       "captions": [
         [
@@ -684,23 +1245,90 @@
           2276,
           "到 t 的键值外积前缀和！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "mask",
+          "word": "causal",
+          "wordFrame": 380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 511,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upto",
+          "word": "positions",
+          "wordFrame": 613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row",
+          "word": "row",
+          "wordFrame": 1021,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "factor",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "word": "outside",
+          "wordFrame": 1811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "word": "prefix",
+          "wordFrame": 2062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outer",
+          "word": "outer",
+          "wordFrame": 2107,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "exact_linear_rnn_duality",
       "kind": "body",
       "title": "键值状态 · Recurrent State",
-      "apparatus": "l04-act1-slot-9",
+      "apparatus": "prefix-and-state",
       "frames": 1937,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1065
+        770,
+        1065,
+        1880
       ],
       "cues": {
         "open": 0,
-        "mid": 872,
-        "end": 1892
+        "state": 211,
+        "recurrence": 323,
+        "scan": 412,
+        "plus": 688,
+        "outer": 700,
+        "out": 853,
+        "read": 939,
+        "softmax": 1199,
+        "equiv": 1471,
+        "rnn": 1680,
+        "exact": 1744
       },
       "captions": [
         [
@@ -768,23 +1396,103 @@
           1937,
           "两者在数学上百分之百严格等价！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "state",
+          "word": "state",
+          "wordFrame": 211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recurrence",
+          "word": "recurrence",
+          "wordFrame": 323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scan",
+          "word": "Sweeping",
+          "wordFrame": 412,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plus",
+          "word": "plus",
+          "wordFrame": 688,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outer",
+          "word": "outer",
+          "wordFrame": 700,
+          "kind": "highlight"
+        },
+        {
+          "cue": "out",
+          "word": "output",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "q",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "dropping",
+          "wordFrame": 1199,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equiv",
+          "word": "equivalence",
+          "wordFrame": 1471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rnn",
+          "word": "matrix-state",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "one",
+          "wordFrame": 1744,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "parallel_train_constant_infer",
       "kind": "body",
       "title": "训练与推理 · Training & Inference",
-      "apparatus": "l04-act1-slot-10",
+      "apparatus": "two-executions",
       "frames": 2081,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1145
+        710,
+        1145,
+        1500,
+        2040
       ],
       "cues": {
         "open": 0,
-        "mid": 936,
-        "end": 2036
+        "rnn": 279,
+        "parallel": 814,
+        "cache": 1003,
+        "scan": 1068,
+        "linear": 1147,
+        "chunk": 1325,
+        "decode": 1562,
+        "fixed": 1723,
+        "state": 1791,
+        "ten": 1940,
+        "million": 1993
       },
       "captions": [
         [
@@ -852,23 +1560,101 @@
           2081,
           "dₖ 乘 dᵥ 状态矩阵 Sₜ！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "rnn",
+          "word": "Classical",
+          "wordFrame": 279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 814,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "KV",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scan",
+          "word": "scanned",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "Linear",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chunk",
+          "word": "parallel",
+          "wordFrame": 1325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decode",
+          "word": "recurrent",
+          "wordFrame": 1562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 1723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "state",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "ten",
+          "wordFrame": 1940,
+          "kind": "number"
+        },
+        {
+          "cue": "million",
+          "word": "five",
+          "wordFrame": 1993,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "minimax_m1_hybrid_validation",
       "kind": "body",
       "title": "混合注意力 · MiniMax-M1",
-      "apparatus": "l04-act1-slot-11",
+      "apparatus": "hybrid-layer-stack",
       "frames": 2153,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1184
+        845,
+        1184,
+        2070
       ],
       "cues": {
         "open": 0,
-        "mid": 969,
-        "end": 2108
+        "ratio": 548,
+        "layers": 718,
+        "full": 883,
+        "bench": 1013,
+        "math": 1114,
+        "code": 1126,
+        "o3": 1361,
+        "r1": 1420,
+        "scale": 1604,
+        "gentle": 2098
       },
       "captions": [
         [
@@ -936,23 +1722,95 @@
           2153,
           "算力曲线变得平缓了太多。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "ratio",
+          "word": "seven-to-one",
+          "wordFrame": 548,
+          "kind": "number"
+        },
+        {
+          "cue": "layers",
+          "word": "seven",
+          "wordFrame": 718,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 883,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bench",
+          "word": "competitive",
+          "wordFrame": 1013,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "math",
+          "wordFrame": 1114,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "coding",
+          "wordFrame": 1126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "o3",
+          "word": "OpenAI",
+          "wordFrame": 1361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r1",
+          "word": "DeepSeek-R1",
+          "wordFrame": 1420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "linearly",
+          "wordFrame": 1604,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gentle",
+          "word": "gentler",
+          "wordFrame": 2098,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "why_pure_linear_falls_short",
       "kind": "body",
       "title": "定长记忆 · Fixed-Size Memory",
-      "apparatus": "l04-act1-slot-12",
+      "apparatus": "hybrid-layer-stack-and-memory",
       "frames": 1983,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1091
+        540,
+        1091,
+        1785,
+        1915
       ],
       "cues": {
         "open": 0,
-        "mid": 892,
-        "end": 1938
+        "layer": 297,
+        "frontier": 767,
+        "plain": 984,
+        "piling": 1336,
+        "first": 1463,
+        "million": 1518,
+        "equal": 1666,
+        "permanent": 1692,
+        "forget": 1842
       },
       "captions": [
         [
@@ -1025,6 +1883,62 @@
           1983,
           "第二幕我们就来给这块记忆动手术。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "layer",
+          "word": "full",
+          "wordFrame": 297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plain",
+          "word": "Plain",
+          "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "piling",
+          "word": "piling",
+          "wordFrame": 1336,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "one",
+          "wordFrame": 1463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "one",
+          "wordFrame": 1518,
+          "kind": "number"
+        },
+        {
+          "cue": "equal",
+          "word": "equal",
+          "wordFrame": 1666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "permanent",
+          "word": "permanent",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forget",
+          "word": "forget",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        }
       ]
     }
   ]
