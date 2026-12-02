@@ -17,66 +17,71 @@
       "id": "spec_sheets_lie_measure_everything",
       "kind": "body",
       "title": "拒绝纸面玄学 · Measure Real Silicon",
-      "apparatus": "l06-act2-slot-1",
+      "apparatus": "specification → measurement loop → MLP",
       "frames": 2086,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1147
+        1150,
+        1950,
+        2040
       ],
       "cues": {
         "open": 0,
-        "mid": 939,
-        "end": 2041
+        "chapterEnd": 240,
+        "specs": 368,
+        "throughput": 522,
+        "version": 638,
+        "hardware": 688,
+        "shape": 782,
+        "loop": 1052,
+        "baseline": 1157,
+        "edit": 1364,
+        "verify": 1396,
+        "model": 1750,
+        "linear": 1848,
+        "gelu": 1878,
+        "forward": 1966,
+        "backward": 1996
       },
       "captions": [
         [
           9,
-          64,
-          "进入第二幕，"
+          282,
+          "进入第二幕，为什么 Percy 把测速与性能剖析放在写核函数之前？"
         ],
         [
-          64,
-          237,
-          "为什么 Percy 把测速与"
-        ],
-        [
-          237,
-          421,
-          "性能剖析放在写核函数之前？"
-        ],
-        [
-          421,
-          593,
+          282,
+          467,
           "因为显卡宣传页只是营销材料，"
         ],
         [
-          593,
-          927,
+          467,
+          853,
           "真实速度高度依赖库版本、硬件代际与张量形状。"
         ],
         [
-          927,
-          1206,
-          "系统优化铁律永远闭环运转：先测速剖析锁定真瓶颈，"
+          853,
+          1156,
+          "系统优化铁律永远闭环运转："
         ],
         [
-          1206,
-          1475,
+          1156,
+          1320,
+          "先测速剖析锁定真瓶颈，"
+        ],
+        [
+          1320,
+          1553,
           "动手改代码，再测速剖析验收益。"
         ],
         [
-          1475,
-          1720,
-          "课堂代码先搭起一个多层 Linear"
+          1553,
+          1937,
+          "课堂代码先搭起一个多层 Linear 加 GELU 的感知机 MLP，"
         ],
         [
-          1720,
-          1891,
-          " 加 GELU 的感知机 MLP，"
-        ],
-        [
-          1891,
+          1937,
           2086,
           "作为贯穿全程的实验基准。"
         ]
@@ -86,72 +91,77 @@
       "id": "async_cuda_trap_q",
       "kind": "question",
       "title": "朴素计时陷阱 · Why time.time() Lies?",
-      "apparatus": "l06-act2-slot-2",
+      "apparatus": "CPU issue / GPU completion / cold call",
       "frames": 1915,
       "holdFrames": 180,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1053
+        1040,
+        1480,
+        1860
       ],
       "cues": {
         "open": 0,
-        "mid": 862,
-        "end": 1870
+        "traps": 228,
+        "matrices": 458,
+        "start": 814,
+        "launch": 971,
+        "stop": 1059,
+        "fast": 1339,
+        "cold": 1577,
+        "slower": 1597,
+        "repeats": 1723,
+        "ask": 1803
       },
       "captions": [
         [
           25,
-          117,
+          137,
           "我们先从零手写测速函数，"
         ],
         [
-          117,
-          300,
+          137,
+          376,
           "顺手揪出新手最易踩中的两颗大雷。"
         ],
         [
-          300,
-          515,
-          "假设你在 GPU 上建好两块 16,3"
+          376,
+          814,
+          "假设你在 GPU 上建好两块 16,384 × 16,384 的随机矩阵，"
         ],
         [
-          515,
-          700,
-          "84 × 16,384 的随机矩阵，"
+          814,
+          926,
+          "直接写下 start = time.time()、"
         ],
         [
-          700,
-          834,
-          "直接写下 start = "
+          926,
+          1036,
+          "执行 a @ b、"
         ],
         [
-          834,
-          1059,
-          "time.time()、执行 a @ b、"
-        ],
-        [
-          1059,
-          1316,
+          1036,
+          1226,
           "再立刻读 end = time.time()。"
         ],
         [
-          1316,
-          1509,
+          1226,
+          1394,
           "怪事发生了：要么测出耗时仅十几微秒，"
         ],
         [
-          1509,
-          1584,
+          1394,
+          1549,
           "快得违背物理定律；"
         ],
         [
-          1584,
-          1745,
+          1549,
+          1803,
           "要么第一次调用比后续慢上几百毫秒。"
         ],
         [
-          1745,
+          1803,
           1915,
           "为什么这两次读表全在撒谎？"
         ]
@@ -161,66 +171,76 @@
       "id": "warmup_synchronize_and_cuda_events",
       "kind": "body",
       "title": "预热剥离编译 · Warmup Iterations",
-      "apparatus": "l06-act2-slot-3",
+      "apparatus": "synchronized CPU / GPU timing window and trial mean",
       "frames": 1920,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1056
+        1090,
+        1680,
+        1900
       ],
       "cues": {
         "open": 0,
-        "mid": 864,
-        "end": 1875
+        "async": 69,
+        "cold": 161,
+        "cpu": 400,
+        "enqueue": 469,
+        "stream": 594,
+        "finish": 708,
+        "barrier": 874,
+        "events": 1046,
+        "record": 1086,
+        "jit": 1347,
+        "alloc": 1402,
+        "warm": 1557,
+        "mean": 1609,
+        "trials": 1690,
+        "sleep": 1823
       },
       "captions": [
         [
           26,
-          180,
+          218,
           "谜底源于「异步发射」与「冷启动编译」。"
         ],
         [
-          180,
-          366,
+          218,
+          392,
           "PyTorch 调用矩阵乘时，"
         ],
         [
-          366,
-          494,
-          "CPU 只把指令塞进 CUD"
+          392,
+          660,
+          "CPU 只把指令塞进 CUDA 异步流队列便立刻返回，"
         ],
         [
-          494,
-          729,
-          "A 异步流队列便立刻返回，根本没等显卡算完！"
+          660,
+          772,
+          "根本没等显卡算完！"
         ],
         [
-          729,
-          950,
-          "停止计时前必须调 torch.cuda.s"
+          772,
+          942,
+          "停止计时前必须调 torch.cuda.synchronize() 筑起同步屏障，"
         ],
         [
-          950,
-          1129,
-          "ynchronize() 筑起同步屏障，"
-        ],
-        [
-          1129,
-          1341,
+          942,
+          1174,
           "或用原生 CUDA 起止事件打点。"
         ],
         [
-          1341,
-          1508,
+          1174,
+          1476,
           "同时首次运行夹杂着惰性编译与缓存预热，"
         ],
         [
-          1508,
-          1702,
+          1476,
+          1745,
           "必须先跑预热轮丢弃，再对多轮稳态取均值，"
         ],
         [
-          1702,
+          1745,
           1920,
           "并用 50 毫秒 sleep 校准。"
         ]
@@ -230,71 +250,80 @@
       "id": "matmul_scaling_cubic_vs_small_shape_floor",
       "kind": "body",
       "title": "大尺寸三次方 · O(N³) Cubic Scaling",
-      "apparatus": "l06-act2-slot-4",
+      "apparatus": "log-log wall time / SM occupancy",
       "frames": 2266,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1246
+        1260,
+        1785,
+        2190
       ],
       "cues": {
         "open": 0,
-        "mid": 1020,
-        "end": 2221
+        "sweep": 153,
+        "n1024": 328,
+        "n2048": 422,
+        "n4096": 510,
+        "n8192": 606,
+        "n16384": 734,
+        "cubic": 1104,
+        "eight": 1215,
+        "large": 1294,
+        "blackwell": 1513,
+        "floor": 1709,
+        "small": 1996,
+        "sm": 2073,
+        "launch": 2186
       },
       "captions": [
         [
           26,
-          226,
+          294,
           "手握可靠测速仪，先拿方阵乘法做维度缩放实验，"
         ],
         [
-          226,
-          511,
+          294,
+          916,
           "边长从 1024 一路翻倍到 16384。"
         ],
         [
-          511,
-          689,
+          916,
+          1183,
           "理论上矩阵乘运算量按三次方增长，"
         ],
         [
-          689,
-          872,
+          1183,
+          1294,
           "边长翻倍耗时应涨 8 倍；"
         ],
         [
-          872,
-          1056,
+          1294,
+          1476,
           "大尺寸区间确实如此攀升。"
         ],
         [
-          1056,
-          1222,
-          "但 Percy 在 B20"
+          1476,
+          1556,
+          "但 Percy 在 B200 上指出了一个平底台阶："
         ],
         [
-          1222,
-          1404,
-          "0 上指出了一个平底台阶："
-        ],
-        [
-          1404,
-          1629,
+          1556,
+          1709,
           "当边长低于约 2000 时，无论怎么缩小矩阵，"
         ],
         [
-          1629,
-          1769,
+          1709,
+          1822,
           "耗时几乎恒定不变！"
         ],
         [
-          1769,
-          2003,
+          1822,
+          1959,
           "因为巨型 GPU 专为大矩阵设计，"
         ],
         [
-          2003,
+          1959,
           2266,
           "小尺寸连启动开销和全芯片 SM 都喂不饱。"
         ]
@@ -304,68 +333,76 @@
       "id": "mlp_four_axis_scaling_experiments",
       "kind": "body",
       "title": "步数层数严格线性 · Linear in Steps & Layers",
-      "apparatus": "l06-act2-slot-5",
+      "apparatus": "four controlled MLP sweeps",
       "frames": 2100,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1155
+        840,
+        1495,
+        2010
       ],
       "cues": {
         "open": 0,
-        "mid": 945,
-        "end": 2055
+        "scale": 217,
+        "steps": 476,
+        "layers": 521,
+        "batch": 549,
+        "dim": 613,
+        "straight": 791,
+        "repeat": 917,
+        "shapes": 1113,
+        "jumps": 1342,
+        "tile": 1559,
+        "wave": 1610,
+        "suite": 1766,
+        "triton": 1867
       },
       "captions": [
         [
           37,
-          240,
-          "再对 MLP 做四维受控扩容，把步数、层数、"
+          217,
+          "再对 MLP 做四维受控扩容，"
         ],
         [
-          240,
-          509,
-          "批大小与隐藏维度依次放大 2 到 5 倍。"
+          217,
+          676,
+          "把步数、层数、批大小与隐藏维度依次放大 2 到 5 倍。"
         ],
         [
-          509,
-          744,
+          676,
+          1096,
           "步数和层数毫无悬念呈干净的线性增长；"
         ],
         [
-          744,
-          855,
+          1096,
+          1256,
           "一旦放大批大小与隐藏维度，"
         ],
         [
-          855,
-          1048,
+          1256,
+          1352,
           "耗时曲线却频频出现折线台阶跳变！"
         ],
         [
-          1048,
-          1255,
-          "背后原因正是底层算子库会随张量尺寸"
+          1352,
+          1487,
+          "背后原因正是底层算子库会随张量尺寸跨越阈值"
         ],
         [
-          1255,
-          1443,
-          "跨越阈值而切换不同分块的核函数。"
+          1487,
+          1689,
+          "而切换不同分块的核函数。"
         ],
         [
-          1443,
-          1620,
-          "工程中也可直接调 PyTorch b"
+          1689,
+          1859,
+          "工程中也可直接调 PyTorch benchmark "
         ],
         [
-          1620,
-          1860,
-          "enchmark 或 Triton "
-        ],
-        [
-          1860,
+          1859,
           2100,
-          "do bench 自动完成稳态测量。"
+          "或 Triton do bench 自动完成稳态测量。"
         ]
       ]
     },
@@ -373,66 +410,68 @@
       "id": "benchmarking_blackbox_vs_profiling_xray",
       "kind": "body",
       "title": "端到端黑盒总表 · End-to-End Wall Time",
-      "apparatus": "l06-act2-slot-6",
+      "apparatus": "one wall-clock interval / ranked CUDA kernels",
       "frames": 1913,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1052
+        720,
+        1230,
+        1892
       ],
       "cues": {
         "open": 0,
-        "mid": 861,
-        "end": 1868
+        "wall": 106,
+        "total": 127,
+        "scan": 485,
+        "inside": 655,
+        "names": 944,
+        "cuda": 1038,
+        "python": 1199,
+        "warm": 1344,
+        "profiler": 1435,
+        "cpu": 1546,
+        "device": 1568,
+        "sort": 1799
       },
       "captions": [
         [
           26,
-          202,
+          391,
           "测速只给出端到端总耗时这一个黑盒数字；"
         ],
         [
-          202,
-          314,
+          391,
+          485,
           "要想透视时间烧在哪里，"
         ],
         [
-          314,
-          548,
+          485,
+          765,
           "就得请出「性能剖析 Profiling」。"
         ],
         [
-          548,
-          782,
+          765,
+          899,
           "一个极实用的视角是：哪怕暂时不关心快慢，"
         ],
         [
-          782,
-          964,
-          "跑一遍剖析器也能看清高层 PyTorch"
+          899,
+          1240,
+          "跑一遍剖析器也能看清高层 PyTorch 到底调用了哪些底层 CUDA 核函数！"
         ],
         [
-          964,
-          1167,
-          " 到底调用了哪些底层 CUDA 核函数！"
-        ],
-        [
-          1167,
-          1242,
+          1240,
+          1369,
           "预热同步后，"
         ],
         [
-          1242,
-          1451,
-          "开启 torch.profiler 同"
+          1369,
+          1715,
+          "开启 torch.profiler 同时监听 CPU 与 CUDA 活动，"
         ],
         [
-          1451,
-          1636,
-          "时监听 CPU 与 CUDA 活动，"
-        ],
-        [
-          1636,
+          1715,
           1913,
           "就能按 GPU 耗时拉出精确的核函数排行榜。"
         ]
@@ -442,117 +481,131 @@
       "id": "profiling_sleep_and_elementwise_add",
       "kind": "body",
       "title": "宿主入队调用 · cudaLaunchKernel",
-      "apparatus": "l06-act2-slot-7",
+      "apparatus": "profiler output: sleep and a single eager add",
       "frames": 1997,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1098
+        570,
+        1380,
+        1800
       ],
       "cues": {
         "open": 0,
-        "mid": 899,
-        "end": 1952
+        "sleep": 289,
+        "cpu": 403,
+        "zero": 547,
+        "add": 759,
+        "split": 1089,
+        "aten": 1271,
+        "host": 1329,
+        "gpu": 1429,
+        "vector": 1581,
+        "functor": 1731,
+        "single": 1879
       },
       "captions": [
         [
           36,
-          134,
+          245,
           "先拿两个基础算例试水剖析表。"
         ],
         [
-          134,
-          332,
+          245,
+          403,
           "剖析 50 毫秒 Python sleep 时，"
         ],
         [
-          332,
-          547,
+          403,
+          725,
           "CPU 占满 100%，CUDA 耗时为零。"
         ],
         [
-          547,
-          764,
+          725,
+          1023,
           "换成两块 2048 维矩阵相加 a + b，"
         ],
         [
-          764,
-          840,
+          1023,
+          1216,
           "表里立刻浮现双层轨迹："
         ],
         [
-          840,
-          1021,
-          "CPU 侧调 cudaLaunch"
+          1216,
+          1397,
+          "CPU 侧调 cudaLaunchKernel 把任务推入流队列，"
         ],
         [
-          1021,
-          1176,
-          "Kernel 把任务推入流队列，"
+          1397,
+          1582,
+          "GPU 侧真正执行的是一串长名字核函数——"
         ],
         [
-          1176,
-          1363,
-          "GPU 侧真正执行的是一串长名字核函数——vec"
+          1582,
+          1811,
+          "vectorized elementwise kernel 挂载着 CUDAFunctor add。"
         ],
         [
-          1363,
-          1549,
-          "torized elementwise kern"
-        ],
-        [
-          1549,
-          1757,
-          "el 挂载着 CUDAFunctor add。"
-        ],
-        [
-          1757,
+          1811,
           1997,
           "原来一行加号底下正是一次完整的核函数发射！"
         ]
-      ]
+      ],
+      "paper": {
+        "source": "PyTorch Profiler Output · lecture_06.py",
+        "ref": "https://github.com/stanford-cs336/spring2025-lectures/blob/main/var/traces/lecture_06.json"
+      }
     },
     {
       "id": "cutlass_kernel_names_decode_the_algorithm",
       "kind": "body",
       "title": "核函数名密码本 · Kernel Name Anatomy",
-      "apparatus": "l06-act2-slot-8",
+      "apparatus": "CUTLASS symbol ranges / selected output tile",
       "frames": 2141,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1178
+        900,
+        1535,
+        2090
       ],
       "cues": {
         "open": 0,
-        "mid": 963,
-        "end": 2096
+        "matmul": 180,
+        "big": 284,
+        "tiny": 392,
+        "column": 528,
+        "select": 687,
+        "decode": 955,
+        "library": 1097,
+        "arch": 1380,
+        "ampere": 1443,
+        "atile": 1471,
+        "barch": 1632,
+        "blackwell": 1700,
+        "tile64": 1867,
+        "tile32": 2010
       },
       "captions": [
         [
           62,
-          194,
+          183,
           "再把加号换成矩阵乘 a @ b，"
         ],
         [
-          194,
-          328,
+          183,
+          284,
           "剖析表揭开了更精彩的秘密！"
         ],
         [
-          328,
+          284,
           513,
           "在 B200 上跑 2048 维矩阵乘，"
         ],
         [
           513,
-          637,
-          "底层跳出以 cutlass "
-        ],
-        [
-          637,
           735,
-          "sm100 开头的核函数，"
+          "底层跳出以 cutlass sm100 开头的核函数，"
         ],
         [
           735,
@@ -571,13 +624,8 @@
         ],
         [
           1202,
-          1403,
-          "（A100 上则显示 cutlass 80"
-        ],
-        [
-          1403,
           1588,
-          " simt sgemm 256×128）。"
+          "（A100 上则显示 cutlass 80 simt sgemm 256×128）。"
         ],
         [
           1588,
@@ -605,66 +653,70 @@
       "id": "profiling_composite_cdist_surprise",
       "kind": "body",
       "title": "欧氏距离展开 · Algebraic Expansion",
-      "apparatus": "l06-act2-slot-9",
+      "apparatus": "pairwise distances / dot products / exclusive CUDA time",
       "frames": 2008,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1104
+        685,
+        1280,
+        1940
       ],
       "cues": {
         "open": 0,
-        "mid": 904,
-        "end": 1963
+        "cdist": 366,
+        "pairs": 401,
+        "vector": 529,
+        "pairLoop": 778,
+        "profile": 890,
+        "gemm": 1077,
+        "norm": 1258,
+        "copy": 1291,
+        "expand": 1439,
+        "normA": 1573,
+        "normB": 1619,
+        "inner": 1661,
+        "transpose": 1715,
+        "tensor": 1917
       },
       "captions": [
         [
           47,
-          305,
+          307,
           "学会破译核函数名，再剖析复合算子处处有惊喜。"
         ],
         [
-          305,
-          496,
-          "看计算两组点两两欧氏距离的 to"
+          307,
+          693,
+          "看计算两组点两两欧氏距离的 torch.cdist(a, b)："
         ],
         [
-          496,
-          716,
-          "rch.cdist(a, b)："
-        ],
-        [
-          716,
-          891,
+          693,
+          879,
           "底层并没有傻傻跑双重循环逐对相减，"
         ],
         [
-          891,
-          1028,
-          "耗时大头竟然是一颗标准矩阵"
+          879,
+          1204,
+          "耗时大头竟然是一颗标准矩阵乘法 GEMM 核函数，"
         ],
         [
-          1028,
-          1189,
-          "乘法 GEMM 核函数，"
-        ],
-        [
-          1189,
-          1331,
+          1204,
+          1350,
           "外加几颗范数与拷贝小核函数！"
         ],
         [
-          1331,
-          1609,
+          1350,
+          1573,
           "因为 PyTorch 巧妙利用完全平方展开式，"
         ],
         [
-          1609,
-          1840,
+          1573,
+          1893,
           "把成对距离化归为高算术强度的矩阵内积，"
         ],
         [
-          1840,
+          1893,
           2008,
           "借张量核高速求解。"
         ]
@@ -674,71 +726,67 @@
       "id": "profiling_gelu_and_softmax_unfused_boundary",
       "kind": "body",
       "title": "两颗独立核函数 · 2 Separate Launches",
-      "apparatus": "l06-act2-slot-10",
+      "apparatus": "two eager launch boundaries and their HBM buffers",
       "frames": 1896,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1043
+        885,
+        1380,
+        1858
       ],
       "cues": {
         "open": 0,
-        "mid": 853,
-        "end": 1851
+        "gelu": 370,
+        "softmax": 472,
+        "single": 758,
+        "argument": 972,
+        "twice": 1117,
+        "add": 1393,
+        "write": 1538,
+        "readGelu": 1611,
+        "readSoftmax": 1696,
+        "read": 1759,
+        "hbm": 1855
       },
       "captions": [
         [
           42,
-          161,
+          359,
           "接着剖析紧贴大模型的两个复合式："
         ],
         [
-          161,
-          314,
-          "gelu(a + b) 与 s"
+          359,
+          647,
+          "gelu(a + b) 与 softmax(a + b)。"
         ],
         [
-          314,
-          458,
-          "oftmax(a + b)。"
+          647,
+          961,
+          "尽管内置的 GELU 和 Softmax 各自都是单颗高效核函数，"
         ],
         [
-          458,
-          614,
-          "尽管内置的 GELU 和 Soft"
-        ],
-        [
-          614,
-          711,
-          "max 各自都是单颗高效核函数，"
-        ],
-        [
-          711,
-          854,
+          961,
+          1085,
           "但只要括号里多写了一个 a + b，"
         ],
         [
-          854,
-          1026,
-          "剖析表就立刻裂变成两道独立核函数——先跑 C"
+          1085,
+          1341,
+          "剖析表就立刻裂变成两道独立核函数——"
         ],
         [
-          1026,
-          1272,
-          "UDAFunctor add 把和写回显存，"
+          1341,
+          1557,
+          "先跑 CUDAFunctor add 把和写回显存，"
         ],
         [
-          1272,
-          1493,
-          "再启动 GeluCUDAKernelImpl "
+          1557,
+          1759,
+          "再启动 GeluCUDAKernelImpl 或 SoftMaxForward 重新读进来！"
         ],
         [
-          1493,
-          1664,
-          "或 SoftMaxForward 重新读进来！"
-        ],
-        [
-          1664,
+          1759,
           1896,
           "算子边界上的这堵显存墙，正是吞噬带宽的元凶。"
         ]
@@ -748,73 +796,61 @@
       "id": "mlp_flame_graph_and_backward_dominance",
       "kind": "body",
       "title": "调用栈火焰图 · Stack Flame Graph",
-      "apparatus": "l06-act2-slot-11",
+      "apparatus": "stack width by GPU time / forward and backward products",
       "frames": 1700,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        935
+        810,
+        1180,
+        1650
       ],
       "cues": {
         "open": 0,
-        "mid": 765,
-        "end": 1655
+        "mlp": 112,
+        "dim": 224,
+        "batch": 325,
+        "stack": 433,
+        "graph": 548,
+        "width": 733,
+        "time": 843,
+        "backward": 979,
+        "twice": 1101,
+        "fwork": 1334,
+        "bwork": 1407,
+        "sliver": 1568,
+        "gelu": 1624
       },
       "captions": [
         [
           32,
-          192,
-          "最后给 64 层深度的 MLP 打开调用"
+          497,
+          "最后给 64 层深度的 MLP 打开调用栈追踪 with stack=True，"
         ],
         [
-          192,
-          358,
-          "栈追踪 with stack=True，"
-        ],
-        [
-          358,
-          521,
+          497,
+          629,
           "导出火焰图检视整网训练分布。"
         ],
         [
-          521,
-          733,
+          629,
+          904,
           "火焰图横条宽度严格对应 GPU 耗时占比："
         ],
         [
-          733,
-          782,
-          "一眼望去，"
+          904,
+          1240,
+          "一眼望去，反向传播 backward 宽度整整是前向 forward 的两倍，"
         ],
         [
-          782,
-          959,
-          "反向传播 backward 宽度整"
+          1240,
+          1528,
+          "现场印证了前向 2ND、反向 4ND 的算力定律；"
         ],
         [
-          959,
-          1100,
-          "整是前向 forward 的两倍，"
-        ],
-        [
-          1100,
-          1241,
-          "现场印证了前向 2ND、"
-        ],
-        [
-          1241,
-          1344,
-          "反向 4ND 的算力定律；"
-        ],
-        [
-          1344,
-          1491,
-          "而在宽阔的矩阵乘色块缝隙间，"
-        ],
-        [
-          1491,
+          1528,
           1700,
-          "夹杂着一串零碎的逐元素激活与求导细条。"
+          "而在宽阔的矩阵乘色块缝隙间，夹杂着一串零碎的逐元素激活与求导细条。"
         ]
       ]
     },
@@ -822,66 +858,69 @@
       "id": "nsight_systems_timeline_bridge",
       "kind": "body",
       "title": "纳秒级双轨时间轴 · Nsight Systems (nsys)",
-      "apparatus": "l06-act2-slot-12",
+      "apparatus": "host / stream chronology with a magnified launch interval",
       "frames": 1771,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        974
+        850,
+        1090,
+        1560
       ],
       "cues": {
         "open": 0,
-        "mid": 797,
-        "end": 1726
+        "assignment": 141,
+        "nsys": 338,
+        "timeline": 434,
+        "cpu": 517,
+        "gpu": 643,
+        "ns": 759,
+        "idle": 944,
+        "copy": 1057,
+        "chain": 1199,
+        "tiny": 1218,
+        "hbm": 1326,
+        "zoom": 1378,
+        "fusion": 1658
       },
       "captions": [
         [
           34,
-          117,
-          "除了内置表格剖析器，"
+          220,
+          "除了内置表格剖析器，第二次大作业还会带大家实操"
         ],
         [
-          117,
-          340,
-          "第二次大作业还会带大家实操工业界标配的英伟达 "
+          220,
+          419,
+          "工业界标配的英伟达 Nsight Systems 时间轴追踪器。"
         ],
         [
-          340,
-          593,
-          "Nsight Systems 时间轴追踪器。"
+          419,
+          874,
+          "它把上方 CPU 发射轨道与下方 GPU 硬件流按纳秒对齐："
         ],
         [
-          593,
-          739,
-          "它把上方 CPU 发射轨道与下"
-        ],
-        [
-          739,
-          924,
-          "方 GPU 硬件流按纳秒对齐："
-        ],
-        [
-          924,
-          1101,
+          874,
+          1142,
           "哪里因误调转 CPU 触发了同步空泡，"
         ],
         [
-          1101,
-          1299,
+          1142,
+          1374,
           "哪里挤满了十几颗琐碎小核函数反复折腾显存，"
         ],
         [
-          1299,
-          1464,
-          "在时间轴上一目了然——这正好"
+          1374,
+          1519,
+          "在时间轴上一目了然——"
         ],
         [
-          1464,
-          1579,
-          "把我们推向第三幕的核心突破："
+          1519,
+          1611,
+          "这正好把我们推向第三幕的核心突破："
         ],
         [
-          1579,
+          1611,
           1771,
           "算子融合与手写 CUDA！"
         ]
