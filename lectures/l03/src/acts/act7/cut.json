@@ -19,6 +19,7 @@
       "title": "双份硬件账单",
       "apparatus": "张量核心与 HBM 两只仪表共用一架访存计算天平",
       "frames": 1762,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -103,6 +104,7 @@
       "title": "并行预填充",
       "apparatus": "同一权重扇出到整批词元；访存/计算与屋顶线互为倒数",
       "frames": 1876,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -192,6 +194,7 @@
       "title": "逐词生成与缓存",
       "apparatus": "同一列新词元将 K、V 追加到历史矩阵，只形成一行新注意力",
       "frames": 1775,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -277,6 +280,7 @@
       "title": "每一步都要重读",
       "apparatus": "同一行表示一次解码，缓存扫描长一列，权重扫描等宽",
       "frames": 1965,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -361,6 +365,7 @@
       "title": "为什么拼批搬不走这堵墙？",
       "apparatus": "批宽与上下文滑块分别驱动两个访存项",
       "frames": 1911,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -440,6 +445,7 @@
       "title": "八个查询，一组键值",
       "apparatus": "查询不动，八组键值汇成一组；等宽缓存标尺只剩一格",
       "frames": 2057,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -530,6 +536,7 @@
       "title": "两组键值与一张实测图",
       "apparatus": "八查询两组的拓扑与论文 T5-XXL 三个实测点",
       "frames": 2019,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -618,6 +625,7 @@
       "title": "缓存窄向量，逐层查词表",
       "apparatus": "联合低秩 KV 投影与逐层词元嵌入查表",
       "frames": 2036,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -696,6 +704,7 @@
       "title": "从三角到窄带",
       "apparatus": "因果掩码逐行收窄，同一词元沿三层局部和一层全局追溯",
       "frames": 2249,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -785,6 +794,7 @@
       "title": "全局层需要位置吗？",
       "apparatus": "沿用四层节拍，对照索引、位置编码与递归状态",
       "frames": 2146,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -868,6 +878,7 @@
       "title": "十年之后，仍是同一条主干",
       "apparatus": "残差纵剖与三顶点；每一条路径只指向对应的一支",
       "frames": 2000,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
@@ -956,6 +967,7 @@
       "title": "归一化只挪了一步",
       "apparatus": "同一条恒等旁路；归一化离开主干，留下完整可读的两条支路",
       "frames": 1832,
+      "hardSwitches": [],
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [

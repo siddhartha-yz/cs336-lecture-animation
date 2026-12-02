@@ -7,6 +7,9 @@ export type Paint = (g: Stage, b: Clock) => void;
 export const on = (b: Clock, cue: string, frames = 28) => b.fade(cue, frames / 60);
 export const between = (b: Clock, from: string, to: string) =>
   ease((b.frame - b.row.cues[from]) / (b.row.cues[to] - b.row.cues[from]));
+// For two labels or panels sharing a footprint: clear the old ink before revealing the new.
+export const swapOut = (t: number) => 1 - ease(t / .42);
+export const swapIn = (t: number) => ease((t - .58) / .42);
 export function txt(g: Stage, s: string, x: number, y: number, size = 32, c: string = P.white,
   a = 1, align: 'left'|'center'|'right' = 'center', role: TextRole = 'anchor') {
   g.text(s, x, y, size, role, {color: c, a, align, font: 'math'});

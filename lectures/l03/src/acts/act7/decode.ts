@@ -1,4 +1,4 @@
-import {Stage, Clock, P, clamp, ease, mix, on, between, txt, anchor, fraction, mesh, bracket, line, dimFrom, tail, type XY} from './ink';
+import {Stage, Clock, P, clamp, ease, mix, on, between, swapOut, swapIn, txt, anchor, fraction, mesh, bracket, line, dimFrom, tail, type XY} from './ink';
 
 const indices=['₁','₂','₃','₄','₅','₆','₇','₈','₉'];
 const start=325, stride=98, cw=85;
@@ -64,10 +64,11 @@ export function decode(g:Stage,b:Clock){
   const lastR=py+8*sz;
   g.rect([px,lastR,9*sz-2,sz-3],P.gold,1.6,.4+.6*store);
   if(q>0)g.data([px,lastR,(9*sz-2)*q,sz-3],P.gold,q);
-  const saving=on(b,'reuse',28)*(1-on(b,'newest',26));
+  const reuse=on(b,'reuse',28), newest=on(b,'newest',26);
+  const saving=swapIn(reuse)*swapOut(newest), queryLabel=swapOut(reuse)+swapIn(newest);
   anchor(g,'免去重算','QK pairs',1514,612,28,saving);
   txt(g,'O(N³) → O(N²)',1514,693,38,P.lightCyan,saving,'center','formula');
-  txt(g,'qₜ Kᵀ',1514,612,46,P.gold,(.35+.65*q)*(1-saving),'center','formula');
+  txt(g,'qₜ Kᵀ',1514,612,46,P.gold,(.35+.65*q)*queryLabel,'center','formula');
   txt(g,'softmax(qₜ Kᵀ/√k) V',1514,702,30,P.white,q,'center','formula');
   dimFrom(g,afterBank,tail(b));
 }

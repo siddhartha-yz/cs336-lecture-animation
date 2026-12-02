@@ -103,8 +103,9 @@ function measurement(g:Stage,b:Clock,a:number){
   g.text('Ainslie et al., 2023',1113,743,22,'source',{font:'serif',align:'right',color:P.bg,a});
 }
 export function gqa(g:Stage,b:Clock){
-  const paper=on(b,'paper',38), split=between(b,'partition','groups'), appear=.18+.82*on(b,'gqa',28);
-  pair(g,1,1,1-paper);
+  const cardIn=ease((b.frame-b.row.cues.paper-20)/18);
+  const split=between(b,'partition','groups'), appear=.18+.82*on(b,'gqa',28);
+  pair(g,1,1,1-on(b,'paper',16));
   const x=centers[2];
   anchor(g,'分组查询','GQA',x,156,40,appear);
   topology(g,x,2,split,appear);
@@ -113,5 +114,5 @@ export function gqa(g:Stage,b:Clock){
   for(let k=0;k<2;k++)bracket(g,x-168+k*174,gy,159,P.green,split);
   txt(g,'G = 2',x,707,48,P.green,split,'center','number');
   txt(g,'4 Q / KV',x,773,33,P.white,on(b,'knob'),'center','formula');
-  measurement(g,b,paper);
+  measurement(g,b,cardIn);
 }

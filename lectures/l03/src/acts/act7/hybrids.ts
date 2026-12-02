@@ -1,11 +1,12 @@
-import {Stage, Clock, P, clamp, ease, mix, on, between, txt, anchor, line, mesh, bracket, flow, dimFrom, tail, type XY} from './ink';
+import {Stage, Clock, P, clamp, ease, mix, on, between, swapOut, swapIn, txt, anchor, line, mesh, bracket, flow, dimFrom, tail, type XY} from './ink';
 
 export function alternatives(g:Stage,b:Clock){
   const mla=.78+.22*on(b,'deepseek',32), pack=between(b,'compress','latent'), ple=on(b,'gemma',39);
   const x=239, y=323, latentX=568;
-  txt(g,'DeepSeek-V2',539,132,47,P.white,on(b,'deepseek',32));
-  anchor(g,'潜在注意力','MLA',539,204,32,on(b,'deepseek',32),'center',P.gold);
-  txt(g,'KV / token',539,158,47,P.lightCyan,1-on(b,'deepseek',32));
+  const titleFrame=b.frame-b.row.cues.deepseek, mlaIn=ease((titleFrame-15)/17);
+  txt(g,'DeepSeek-V2',539,132,47,P.white,mlaIn);
+  anchor(g,'潜在注意力','MLA',539,204,32,mlaIn,'center',P.gold);
+  txt(g,'KV / token',539,158,47,P.lightCyan,1-ease(titleFrame/13));
   txt(g,'hₜ',x+60,y-46,33,P.white,1,'center','formula');
   mesh(g,[x,y,120,272],2,9,P.lightCyan,.7+.3*mla);
   // Down-project the hidden state once; expand the cached joint latent into K and V separately.
@@ -96,21 +97,22 @@ function tower(g:Stage,x:number,w:number,opt:TowerOptions){
       g.data([xx,yy,pitch-3,34],col,ink*(isFull?1:1-delta));
     }
     // Labels and phase arrows have a dedicated column outside the fan of attention edges.
-    const rotor=pos*(isFull?1-strip:1);
+    const rotor=pos*(isFull?swapOut(strip):1);
     if(rotor>0){
       const cx=x+10,cy=yy+41,theta=.70+j*.42;
       g.items.push({kind:'arc',x:cx,y:cy,r:9,t:.88,color:P.cyan,st:1.8,a:rotor*a,timer:false});
       line(g,cx,cy,cx+9*Math.cos(theta),cy-9*Math.sin(theta),P.cyan,1.8,rotor*a);
       txt(g,'RoPE',x+28,yy+40,23,P.cyan,rotor*a,'left');
     }
-    if(isFull)txt(g,'NoPE',x,yy+40,24,P.purple,strip*a,'left');
+    if(isFull)txt(g,'NoPE',x,yy+40,24,P.purple,swapIn(strip)*a,'left');
   }
 }
 export function windowMask(g:Stage,b:Clock){
   const x=302,y=209,s=466,n=16, pitch=s/n,w=3, narrow=between(b,'band','window');
   const co=on(b,'cohere',32), local=between(b,'local','full'), full=on(b,'full',26);
-  anchor(g,'因果掩码','Attention mask',x,123,42,1-narrow,'left');
-  anchor(g,'滑动窗口','Sliding window',x,123,42,narrow,'left');
+  const oldLabel=swapOut(narrow), newLabel=swapIn(narrow);
+  anchor(g,'因果掩码','Attention mask',x,123,42,oldLabel,'left');
+  anchor(g,'滑动窗口','Sliding window',x,123,42,newLabel,'left');
   const scan=5+Math.round(10*between(b,'band','cycle'));
   for(let i=0;i<n;i++){
     const yy=y+i*pitch, min=Math.max(0,i-w+1), edge=min*narrow, right=i+1;
@@ -124,10 +126,10 @@ export function windowMask(g:Stage,b:Clock){
   txt(g,'qₜ',x-61,y+scan*pitch+pitch/2,32,P.gold);
   const span=mix(s,w*pitch,narrow),right=x+s;
   bracket(g,right-span,y+s+32,span,P.white);
-  txt(g,'N keys',right-span/2,y+s+66,31,P.white,1-narrow);
-  txt(g,'w keys',right-span/2,y+s+66,31,P.lightCyan,narrow);
-  txt(g,'N²',x+s/2,814,45,P.coral,1-narrow,'center','formula');
-  txt(g,'t − w < j ≤ t',x+s/2,814,39,P.lightCyan,narrow,'center','formula');
+  txt(g,'N keys',right-span/2,y+s+66,31,P.white,oldLabel);
+  txt(g,'w keys',right-span/2,y+s+66,31,P.lightCyan,newLabel);
+  txt(g,'N²',x+s/2,814,45,P.coral,oldLabel,'center','formula');
+  txt(g,'t − w < j ≤ t',x+s/2,814,39,P.lightCyan,newLabel,'center','formula');
   dimFrom(g,0,tail(b)); // The causal matrix falls away; the layer tower stays on screen.
   const tx=1095,tw=516;
   txt(g,'Cohere Command A',tx+tw/2,127,42,P.white,co);
@@ -145,10 +147,10 @@ function lookup(g:Stage,b:Clock,a:number){
   for(const [q,c,s] of [[.45+spin*.95,P.lightCyan,'q'],[2.28-spin*.42,P.gold,'k']] as const){
     const p=q*(1-remove*.46),xx=x+r*Math.cos(p),yy=y-r*Math.sin(p);
     line(g,x,y,xx,yy,c,3,a,true);
-    txt(g,s,xx+(xx<x?-17:16),yy-9,30,c,a);
+    txt(g,s,xx+(s==='k'?-14:16),yy-(s==='k'?14:9),30,c,a);
   }
-  txt(g,'qᵀR(∆)k',x+285,y,46,P.white,a*(1-remove),'center','formula');
-  txt(g,'qᵀk',x+285,y,48,P.purple,a*remove,'center','formula');
+  txt(g,'qᵀR(∆)k',x+285,y,46,P.white,a*swapOut(remove),'center','formula');
+  txt(g,'qᵀk',x+285,y,48,P.purple,a*swapIn(remove),'center','formula');
   anchor(g,'全局检索','Global lookup',x+120,663,32,a);
 }
 export function hybrids(g:Stage,b:Clock){
@@ -156,16 +158,17 @@ export function hybrids(g:Stage,b:Clock){
   const pos=on(b,'rotate'),nope=between(b,'strip','nope');
   txt(g,'Cohere Command A',x+w/2,127,38,P.white);
   tower(g,x,w,{local:1,full:1,pos,strip:nope});
-  anchor(g,'三局部一全局','3 : 1',x+w/2,785,36,1-move);
-  txt(g,'3 : 1',x+w/2,785,34,P.gold,move);
-  const families=on(b,'llama',26), qwen=on(b,'qwen',29);
-  lookup(g,b,move*(1-families));
+  anchor(g,'三局部一全局','3 : 1',x+w/2,785,36,swapOut(move));
+  txt(g,'3 : 1',x+w/2,785,34,P.gold,swapIn(move));
+  const change=on(b,'llama',26), families=swapIn(change), qwen=on(b,'qwen',29);
+  const lookupIn=ease((b.frame-b.row.cues.move-92)/24);
+  lookup(g,b,lookupIn*swapOut(change));
   // The central column compares layer types, not a fictitious universal 3:1 period.
   // Meta llama4/model.py: chunked RoPE / global NoPE. Gemma 4: global p-RoPE.
   const cx=943;
   txt(g,'2025–2026',cx,127,40,P.white,families);
   const roster=[
-    ['Llama 4','iRoPE','chunk',on(b,'llama')],
+    ['Llama 4','iRoPE','chunk',families],
     ['Gemma 4','p-RoPE','band',on(b,'gemma')],
     ['OLMo 3','RoPE','band',on(b,'olmo')],
   ] as const;
@@ -182,6 +185,6 @@ export function hybrids(g:Stage,b:Clock){
   txt(g,'Qwen 3.5',dx+dw/2,127,40,P.white,qwen);
   const gdnName=on(b,'delta',18);
   tower(g,dx,dw,{local:1,full:1,delta,gdnName,a:qwen});
-  txt(g,'3 : 1',dx+dw/2,785,34,P.green,qwen*(1-gdnName));
-  txt(g,'3 × Gated DeltaNet : 1 × Attn',dx+dw/2,785,28,P.green,gdnName*qwen);
+  txt(g,'3 : 1',dx+dw/2,785,34,P.green,qwen*swapOut(gdnName));
+  txt(g,'3 × Gated DeltaNet : 1 × Attn',dx+dw/2,785,28,P.green,swapIn(gdnName)*qwen);
 }

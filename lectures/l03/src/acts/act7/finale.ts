@@ -1,6 +1,6 @@
-import {Stage, Clock, P, clamp, ease, mix, on, between, txt, anchor, line, flow, curve, dimFrom, tail, type XY} from './ink';
+import {Stage, Clock, P, clamp, ease, mix, on, between, swapOut, swapIn, txt, anchor, line, flow, curve, dimFrom, tail, type XY} from './ink';
 
-interface Node {p:XY; w:number; h:number; label:string; col:string}
+interface Node {p:XY; w:number; h:number; labels:readonly [string,string]; col:string}
 interface Blueprint {
   turn:number; pre:number; modern:number; signal:number; alpha:number;
 }
@@ -30,26 +30,28 @@ function blueprint(g:Stage,o:Blueprint){
   const cx=mix(438,960,turn),cy=mix(460,446,turn),len=mix(540,1400,turn),side=mix(157,162,turn);
   const p=(u:number,v:number):XY=>[cx+(u-.5)*len*dx+v*side*(-dy),cy+(u-.5)*len*dy+v*side*dx];
   const parts:Node[]=[];
-  const branch=(base:number,sgn:number,fn:string,col:string)=>{
+  const branch=(base:number,sgn:number,labels:Node['labels'],col:string)=>{
     const post=base+.402, preU=base+.079;
     // Lift beyond the branch before moving sideways; the travelling norm never passes through the mixer.
     let u:number,v:number;
     if(pre<.31){u=post;v=mix(0,1.57,ease(pre/.31));}
     else if(pre<.77){u=mix(post,preU,ease((pre-.31)/.46));v=1.57;}
     else{u=preU;v=mix(1.57,1,ease((pre-.77)/.23));}
-    parts.push({p:p(u,v*sgn),w:mix(151,172,turn),h:54,label:modern>.50?'RMSNorm':'LayerNorm',col:P.cyan});
-    parts.push({p:p(base+.222,sgn),w:mix(151,172,turn),h:54,label:fn,col});
+    parts.push({p:p(u,v*sgn),w:mix(151,172,turn),h:54,labels:['LayerNorm','RMSNorm'],col:P.cyan});
+    parts.push({p:p(base+.222,sgn),w:mix(151,172,turn),h:54,labels,col});
   };
-  branch(.059,-1,modern>.5?'GQA':'Attention',P.gold);
-  branch(.529,1,modern>.5?'SwiGLU':'FFN',P.green);
+  branch(.059,-1,['Attention','GQA'],P.gold);
+  branch(.529,1,['FFN','SwiGLU'],P.green);
   const branches:[[number,number],number][]=[[[.059,.365],-1],[[.529,.838],1]];
   for(const [[start,end],s] of branches){
     const pts:XY[]=[p(start,0),p(start,s),p(end,s),p(end,0)];
     for(let i=0;i<3;i++)wire(g,pts[i],pts[i+1],parts,P.lightCyan,2.6,a);
     g.dot(...p(start,0),5,P.white,a,true);
   }
-  wire(g,p(0,0),p(1,0),parts,P.white,4.7,a);
-  const tip=p(1,0),l=p(.988,-.038),r=p(.988,.038);
+  // Extend the horizontal outlet, keeping both branch taps clear of the Post-LN boxes.
+  const outlet=1+.034*turn, tip=p(outlet,0);
+  wire(g,p(0,0),tip,parts,P.white,4.7,a);
+  const l=p(outlet-.012,-.038),r=p(outlet-.012,.038);
   g.path([l,tip,r],P.white,3.2,a,true);
   // Addition remains on the trunk whether normalization is post- or pre-residual.
   for(const u of [.365,.838]){
@@ -64,11 +66,12 @@ function blueprint(g:Stage,o:Blueprint){
   }
   for(const n of parts){
     g.glass([n.p[0]-n.w/2,n.p[1]-n.h/2,n.w,n.h],n.col,a);
-    txt(g,n.label,n.p[0],n.p[1],30,P.white,a);
+    txt(g,n.labels[0],...n.p,30,P.white,a*swapOut(modern));
+    txt(g,n.labels[1],...n.p,30,P.white,a*swapIn(modern));
   }
-  const start=p(0,0),out=p(1,0);
+  const start=p(0,0);
   txt(g,'x',start[0]-dx*26,start[1]-dy*28,31,P.white,a,'center','formula');
-  txt(g,'y',out[0]+dx*26,out[1]+dy*28,31,P.white,a,'center','formula');
+  txt(g,'y',tip[0]+dx*26,tip[1]+dy*28,31,P.white,a,'center','formula');
 }
 
 const tips:XY[]=[[1384,220],[1562,460],[1384,703]];
@@ -98,8 +101,8 @@ export function synthesis(g:Stage,b:Clock){
   triad(g,a,.56+.44*yr);
   const extras=g.items.length;
   const compare=1-on(b,'swiglu',28);
-  txt(g,'LN(x + F(x))',935,462,42,P.white,compare*(1-reveal),'center','formula');
-  txt(g,'x + F(N(x))',935,462,42,P.lightCyan,compare*reveal,'center','formula');
+  txt(g,'LN(x + F(x))',935,462,42,P.white,compare*swapOut(reveal),'center','formula');
+  txt(g,'x + F(N(x))',935,462,42,P.lightCyan,compare*swapIn(reveal),'center','formula');
   for(const [cue,s,group,y] of edits){
     const active=on(b,cue,23), col=hues[group],p:XY=[1090,y],v=tips[group];
     const pts=curve(p,v);
@@ -114,7 +117,7 @@ export function synthesis(g:Stage,b:Clock){
 
 // Three operating constraints recalled by the narrator, drawn as mechanisms rather than headline copy.
 function signatures(g:Stage,b:Clock,a:number){
-  const x=[496,960,1424], y=718;
+  const x=[496,960,1424], y=742;
   for(let k=0;k<3;k++){
     const c=[P.gold,P.green,P.lightCyan][k],hot=on(b,['roof','spike','cache'][k],16);
     const u=(.22+.78*hot)*a,xx=x[k];
@@ -127,7 +130,7 @@ function signatures(g:Stage,b:Clock,a:number){
       g.data([xx-85+i*22,y-21,19,15],P.blue,u);
       g.data([xx-85+i*22,y-1,19,15],c,u);
     }
-    txt(g,['Roofline','Gradient spike','KV cache'][k],xx,y+64,28,c,u);
+    txt(g,['Roofline','Gradient spike','KV cache'][k],xx,y+56,28,c,u);
   }
 }
 export function closing(g:Stage,b:Clock){
@@ -140,7 +143,7 @@ export function closing(g:Stage,b:Clock){
   triad(g,[1,1,1],(1-turn)*a);
   blueprint(g,{turn,pre:1-historical+historical*shift,modern:1-historical+historical*settled,
     signal:between(b,'settled','build'),alpha:a});
-  signatures(g,b,turn*(1-on(b,'decade',45))*a);
+  signatures(g,b,on(b,'roof',24)*(1-on(b,'decade',45))*a);
   txt(g,'2017  /  Post-LN',960,128,38,P.white,historical*(1-on(b,'slide'))*a);
   anchor(g,'一步移位','Pre-norm',960,128,42,settled*(1-on(b,'build',45))*a,'center',P.cyan);
   txt(g,'CS336 Assignment 1',960,740,38,P.white,on(b,'assignment',24)*a);
