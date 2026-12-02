@@ -15,11 +15,33 @@
 
 ---
 
-## 第 1 步：在 ChatGPT Codex Cloud 创建仓库环境（一次性操作）
+## 当前实测状态（2026-12-02 更新 · 必读）
 
-1. 打开 **<https://chatgpt.com/codex/settings/environments>**，点击 **Create environment**。
-2. 连接 GitHub 仓库：`siddhartha-yz/cs336-lecture-animation`，默认分支选 `main`。
-3. 在 **Setup script** 中粘贴以下初始化脚本（让云端容器启动时预装 Node 依赖并缓存，无需联网装 Whisper/PyTorch）：
+1. **新版 Codex Cloud（CaaS）环境已建好并发布**：在 **<https://chatgpt.com/settings/codex-cloud>** 已创建并发布 `cs336-lecture-animation` 云环境（绑定 `siddhartha-yz/cs336-lecture-animation` `main` 分支，新版 CaaS Config ID：`asenvcfg_2aa7ec9ec07c81919e311db243249f4a`）。
+2. **旧版 URL 已下线**：旧的 `/codex/settings/environments` 与 `/codex/cloud/settings/environments` 已被 OpenAI 重定向下线，不再签发旧版 `env_xxxxxxxx`。
+3. **上游 CLI 已知缺陷（`openai/codex` #50182 / #56995）**：当前本机 `codex-cli 0.172.0` 的 `codex cloud exec/list --env` 及 GitHub `@codex` 仍请求旧版 `wham` 接口，无法识别新版 CaaS 环境（会报 `no cloud environments are available for this workspace` 或 HTTP 500）。
+4. **当前 `.env` 约定**：在官方 `codex-cli` 修复对新版 CaaS 环境的支持前，**仓库根目录 `.env` 故意不写 `CODEX_CLOUD_ENV`**，避免触发 CLI 自动云端路由报错。
+
+### 当前推荐的双轨低负载工作模式
+
+- **轨道 1 · Codex 网页云端（零本机编码开销）**：直接在 <https://chatgpt.com> 选择云环境 `cs336-lecture-animation` 发起云端编码任务（容器直接读入库的 `intake/<id>/voice-manifest.json` + `word-timings.json`），云端推分支/开 PR 后，本机仅拉取代码做单路原生 Skia + NVENC 渲染。
+- **轨道 2 · 本地低负载受控模式（CLI 自动化派单/返工）**：显式使用 `--local` 并控并发与单路渲染，避免打爆内存：
+  ```bash
+  # 示例：低负载并发编码（codex_workers=2）+ 单路渲染（render_workers=1）+ 原生 Skia
+  python3 pipeline/orchestrate_40m.py l03 \
+    --acts 6 7 --prs 50 49 --local \
+    --codex-workers 2 --render-workers 1 --engine native
+
+  # 单幕低负载原生 Skia 渲染（带全局 flock 单路锁 + --native-workers 3 + nice 19）
+  python3 pipeline/render_host.py l03 --act 6 --worktree feat/l03-40m-act6 --engine native --native-workers 3
+  ```
+
+---
+
+## 第 1 步：维护新版 Codex Cloud 环境（Web 端）
+
+1. 打开 **<https://chatgpt.com/settings/codex-cloud>**，编辑 `cs336-lecture-animation` 云环境（绑定 `siddhartha-yz/cs336-lecture-animation`、`main` 分支）。
+2. 建议 **Install script** 遍历所有已建讲次安装依赖（避免只装 `l01`）：
 
 ```bash
 set -euo pipefail
@@ -31,25 +53,20 @@ done
 python3 -m unittest discover -s pipeline/tests
 ```
 
-4. 保存环境后，复制页面 URL 或环境详情里的 **Environment ID**（格式通常为 `env_xxxxxxxx`）。也可在终端运行 `codex cloud list` 确认 CLI 登录态。
-
 > **为什么云端容器不需要上传 `.wav` 音频？**
 > 仓库已将纯文本的 `intake/<id>/voice-manifest.json`（每镜 60fps 整数帧表）与 `intake/<id>/word-timings.json`（逐词/分句帧点与字幕窗）提交到 Git。Codex Cloud 容器直接读取这两份 JSON 即可 100% 精确编写动画并跑通全部 `typecheck` / `check:frames` 门禁。
 
 ---
 
-## 第 2 步：在仓库根目录 `.env` 写入 1 行配置
+## 第 2 步：待上游 CLI 修复后再启用 `.env` 自动云端路由
 
-`.env` 已在 `.gitignore` 中，绝不会提交到 Git。把刚才复制的 Environment ID 写入仓库根目录 `.env`：
+待未来新版 `codex-cli` 修复 `openai/codex` #50182 / #56995 并支持新版 CaaS 环境 ID 后，再在仓库根目录 `.env` 写入 1 行配置（`.env` 已在 `.gitignore` 中，绝不会提交到 Git）：
 
 ```bash
-echo 'CODEX_CLOUD_ENV=env_你的环境ID' >> .env
+echo 'CODEX_CLOUD_ENV=<新版CLI支持的环境ID>' >> .env
 ```
 
-配置完成后，**`pipeline/dispatch_codex.py` 与 `pipeline/orchestrate_40m.py` 会自动启用 Cloud-First 模式**（无需每次手敲 `--cloud` 与 `--cloud-env`）：
-- 自动将所有 Codex 编码任务派发到 OpenAI Codex Cloud；
-- `orchestrate_40m.py` 自动采用 **云端全幕并发编码（`codex_workers = len(acts)`）+ 本机单路渲染（`render_workers = 1`）**；
-- 若某次临时需要回退到本地 Codex CLI，显式追加 `--local` 即可覆盖。
+配置后，`pipeline/dispatch_codex.py` 与 `pipeline/orchestrate_40m.py` 会自动切换至 Cloud-First 自动路由（需要回退本地时传 `--local`）。
 
 ---
 
