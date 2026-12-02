@@ -17,970 +17,1580 @@
       "id": "coarse_moe_gshard_mixtral",
       "kind": "body",
       "title": "全宽专家 · Full-Width Experts",
-      "apparatus": "l04-act5-slot-1",
+      "apparatus": "full-width-bank",
       "frames": 2241,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1233
+        939,
+        1450,
+        1944
       ],
       "cues": {
         "open": 0,
-        "mid": 1008,
-        "end": 2196
+        "blueprint": 360,
+        "gshard": 414,
+        "mixtral": 622,
+        "grok": 720,
+        "dbrx": 800,
+        "width": 951,
+        "eight": 1229,
+        "router": 1430,
+        "pick": 1568,
+        "waste": 1936,
+        "chapterOut": 240
       },
       "captions": [
         [
           11,
-          131,
+          126,
           "欢迎来到第五幕。"
         ],
         [
-          131,
-          240,
+          126,
+          298,
           "早期工业界在搭建稀疏专家层时，"
         ],
         [
-          240,
-          443,
-          "几乎清一色沿用了谷歌 GShard 与 Swit"
+          298,
+          477,
+          "几乎清一色沿用了谷歌 GShard 与 Switch Transformer 定下的粗粒度模板："
         ],
         [
-          443,
-          683,
-          "ch Transformer 定下的粗粒度模板："
-        ],
-        [
-          683,
-          827,
+          477,
+          622,
           "无论是后来风靡开源社区的欧洲模型"
         ],
         [
-          827,
-          978,
-          " Mixtral 八乘七十亿、"
+          622,
+          762,
+          " Mixtral 八乘七十亿、马斯克旗下 xAI 的 Grok-1，"
         ],
         [
-          978,
-          1145,
-          "马斯克旗下 xAI 的 Grok-1，"
-        ],
-        [
-          1145,
-          1382,
+          762,
+          891,
           "还是 Databricks 推出的 DBRX，"
         ],
         [
-          1382,
-          1544,
-          "每一个专家都是直接从稠密模型原样"
+          891,
+          1172,
+          "每一个专家都是直接从稠密模型原样照搬过来的全尺寸宽体前馈网络，"
         ],
         [
-          1544,
-          1666,
-          "照搬过来的全尺寸宽体前馈网络，"
-        ],
-        [
-          1666,
-          1841,
+          1172,
+          1430,
           "单层总共只摆八个或十六个庞大专家，"
         ],
         [
-          1841,
-          2055,
-          "每个词元每次只挑一到两个出来干活，看似直观稳妥，"
+          1430,
+          1664,
+          "每个词元每次只挑一到两个出来干活，"
         ],
         [
-          2055,
+          1664,
+          1914,
+          "看似直观稳妥，"
+        ],
+        [
+          1914,
           2241,
           "实则暗藏巨大的参数容量浪费。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "blueprint",
+          "word": "coarse-grained",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gshard",
+          "word": "GShard",
+          "wordFrame": 414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixtral",
+          "word": "Mixtral",
+          "wordFrame": 622,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grok",
+          "word": "Grok-1",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dbrx",
+          "word": "DBRX",
+          "wordFrame": 800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "full-width",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1229,
+          "kind": "number"
+        },
+        {
+          "cue": "router",
+          "word": "router",
+          "wordFrame": 1430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pick",
+          "word": "top-two",
+          "wordFrame": 1568,
+          "kind": "number"
+        },
+        {
+          "cue": "waste",
+          "word": "squanders",
+          "wordFrame": 1936,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "number"
     },
     {
       "id": "knowledge_hybridity_and_redundancy",
       "kind": "body",
       "title": "知识冗余 · Knowledge Redundancy",
-      "apparatus": "l04-act5-slot-2",
+      "apparatus": "full-width-bank",
       "frames": 2055,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1130
+        1000,
+        1546,
+        1924
       ],
       "cues": {
         "open": 0,
-        "mid": 925,
-        "end": 2010
+        "paper": 188,
+        "mixed": 567,
+        "syntax": 707,
+        "fact": 787,
+        "code": 841,
+        "crowd": 1115,
+        "repeat": 1344,
+        "grammar": 1523,
+        "duplicate": 1819
       },
       "captions": [
         [
           13,
-          233,
+          188,
           "为什么十六个全宽大专家会白白浪费参数潜力？"
         ],
         [
-          233,
-          377,
-          "戴达迈等人在 DeepSeekMo"
+          188,
+          472,
+          "戴达迈等人在 DeepSeekMoE 论文中揪出了两处结构性病灶。"
         ],
         [
-          377,
-          581,
-          "E 论文中揪出了两处结构性病灶。"
-        ],
-        [
-          581,
-          699,
+          472,
+          602,
           "第一叫「知识混杂」："
         ],
         [
-          699,
-          852,
-          "单个词元往往同时涉及句法衔接、"
+          602,
+          934,
+          "单个词元往往同时涉及句法衔接、领域术语与数值推理，"
         ],
         [
-          852,
-          1074,
-          "领域术语与数值推理，塞进寥寥几个巨型桶里，"
+          934,
+          1029,
+          "塞进寥寥几个巨型桶里，"
         ],
         [
-          1074,
-          1236,
+          1029,
+          1220,
           "专家很难拆解出正交纯粹的专长。"
         ],
         [
-          1236,
-          1380,
+          1220,
+          1377,
           "第二叫「知识冗余」："
         ],
         [
-          1380,
-          1590,
+          1377,
+          1609,
           "所有词元都离不开最基础的语法润色与残差整理，"
         ],
         [
-          1590,
-          1760,
-          "结果十六个彼此独立的路由专家被"
+          1609,
+          1785,
+          "结果十六个彼此独立的路由专家"
         ],
         [
-          1760,
-          1902,
-          "迫各自重复学习同一套通用底座，"
+          1785,
+          1939,
+          "被迫各自重复学习同一套通用底座，"
         ],
         [
-          1902,
+          1939,
           2055,
           "挤占了宝贵的专精容量。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "paper",
+          "word": "Dai",
+          "wordFrame": 188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixed",
+          "word": "hybridity",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "syntax",
+          "word": "syntactic",
+          "wordFrame": 707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fact",
+          "word": "factual",
+          "wordFrame": 787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "code",
+          "wordFrame": 841,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crowd",
+          "word": "crowd",
+          "wordFrame": 1115,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "redundancy",
+          "wordFrame": 1344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grammar",
+          "word": "grammar",
+          "wordFrame": 1523,
+          "kind": "highlight"
+        },
+        {
+          "cue": "duplicate",
+          "word": "duplicate",
+          "wordFrame": 1819,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
     },
     {
       "id": "iso_budget_slicing_question",
       "kind": "question",
       "title": "固定预算 · Fixed Budget",
-      "apparatus": "l04-act5-slot-3",
+      "apparatus": "ffn-calipers",
       "frames": 1753,
       "holdFrames": 180,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        964
+        848,
+        1510,
+        1752
       ],
       "cues": {
         "open": 0,
-        "mid": 789,
-        "end": 1708
+        "total": 319,
+        "active": 467,
+        "sixteen": 622,
+        "two": 735,
+        "knife": 1191
       },
       "captions": [
         [
           47,
-          260,
+          229,
           "不妨站在这两处病灶前做一道严苛的架构设计题："
         ],
         [
-          260,
-          408,
-          "假设集群工程师把你的显存总参数预算和"
+          229,
+          467,
+          "假设集群工程师把你的显存总参数预算"
         ],
         [
-          408,
-          605,
-          "每词元激活 FLOPs 预算全都焊死"
+          467,
+          568,
+          "和每词元激活 FLOPs 预算全都焊死——"
         ],
         [
-          605,
-          775,
-          "——分毫不许超过「十六个全宽专家、"
+          568,
+          777,
+          "分毫不许超过「十六个全宽专家、每次激活两个」的账面成本。"
         ],
         [
-          775,
-          937,
-          "每次激活两个」的账面成本。"
-        ],
-        [
-          937,
-          1040,
+          777,
+          957,
           "在不增加任何一个额外参数、"
         ],
         [
-          1040,
-          1242,
+          957,
+          1148,
           "也不多花哪怕一次浮点乘加运算的前提下，"
         ],
         [
-          1242,
-          1391,
+          1148,
+          1322,
           "怎样重新切分和编排这批前馈矩阵，"
         ],
         [
-          1391,
-          1589,
+          1322,
+          1490,
           "才能既让可拼装的专家组合数呈指数级暴涨，"
         ],
         [
-          1589,
+          1490,
           1753,
           "又彻底根除通用知识的重复学习呢？"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 319,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "active",
+          "wordFrame": 467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixteen",
+          "word": "sixteen",
+          "wordFrame": 622,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "top-two",
+          "wordFrame": 735,
+          "kind": "number"
+        },
+        {
+          "cue": "knife",
+          "word": "slice",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "question"
     },
     {
       "id": "fine_grained_segmentation_reveal",
       "kind": "body",
       "title": "细粒度切分 · Fine-Grained Experts",
-      "apparatus": "l04-act5-slot-4",
+      "apparatus": "ffn-calipers",
       "frames": 2560,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1408
+        420,
+        996,
+        1672,
+        2510
       ],
       "cues": {
         "open": 0,
-        "mid": 1152,
-        "end": 2515
+        "fine": 124,
+        "cut": 304,
+        "quarter": 476,
+        "sixtyFour": 627,
+        "eight": 955,
+        "totalEq": 1289,
+        "activeEq": 1510,
+        "count": 2269,
+        "billion": 2438
       },
       "captions": [
         [
           52,
-          189,
-          "DeepSeekMoE 亮出的第"
+          304,
+          "DeepSeekMoE 亮出的第一记重拳叫「细粒度专家切分」！"
         ],
         [
-          189,
-          395,
-          "一记重拳叫「细粒度专家切分」！"
+          304,
+          408,
+          "把原本每个全宽专家的前馈中间隐藏维度"
         ],
         [
-          395,
-          517,
-          "把原本每个全宽专家的前馈中间隐藏"
+          408,
+          512,
+          "缩小为原来的 m 分之一，比如四分之一，"
         ],
         [
-          517,
-          737,
-          "维度缩小为原来的 m 分之一，比如四分之一，"
-        ],
-        [
-          737,
-          900,
+          512,
+          614,
           "省下来的宽度直接把专家总数翻四倍，"
         ],
         [
-          900,
-          1081,
+          614,
+          735,
           "从十六个扩成六十四个微缩专家，"
         ],
         [
-          1081,
-          1363,
+          735,
+          892,
           "同时把每个词元每次唤醒的专家数也同步翻四倍，"
         ],
         [
-          1363,
-          1520,
+          892,
+          985,
           "从挑两个变成挑八个！"
         ],
         [
-          1520,
-          1740,
-          "核对一下账本：总参数量六十四乘四分之一，"
+          985,
+          1071,
+          "核对一下账本："
         ],
         [
-          1740,
-          1995,
-          "等于十六，分毫不差，激活算力八乘四分之一，"
+          1071,
+          1352,
+          "总参数量六十四乘四分之一，等于十六，分毫不差，"
         ],
         [
-          1995,
-          2107,
-          "等于二，丝毫未涨！"
+          1352,
+          1846,
+          "激活算力八乘四分之一，等于二，丝毫未涨！"
         ],
         [
-          2107,
-          2317,
+          1846,
+          2269,
           "但组合数却从十六选二的一百二十种，"
         ],
         [
-          2317,
+          2269,
           2560,
           "飙升到了六十四选八的逾四十四亿种！"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "fine",
+          "word": "fine-grained",
+          "wordFrame": 124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "word": "Slice",
+          "wordFrame": 304,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quarter",
+          "word": "one-quarter",
+          "wordFrame": 476,
+          "kind": "number"
+        },
+        {
+          "cue": "sixtyFour",
+          "word": "sixty-four",
+          "wordFrame": 627,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "top-eight",
+          "wordFrame": 955,
+          "kind": "number"
+        },
+        {
+          "cue": "totalEq",
+          "word": "sixteen",
+          "wordFrame": 1289,
+          "kind": "number"
+        },
+        {
+          "cue": "activeEq",
+          "word": "two",
+          "wordFrame": 1510,
+          "kind": "number"
+        },
+        {
+          "cue": "count",
+          "word": "sixty-four-choose-eight",
+          "wordFrame": 2269,
+          "kind": "number"
+        },
+        {
+          "cue": "billion",
+          "word": "billion",
+          "wordFrame": 2438,
+          "kind": "number"
+        }
+      ],
+      "narrationKind": "reveal"
     },
     {
       "id": "shared_experts_isolation_reveal",
       "kind": "body",
       "title": "常驻共享专家 · Shared Experts",
-      "apparatus": "l04-act5-slot-5",
+      "apparatus": "shared-bus",
       "frames": 2115,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1163
+        480,
+        960,
+        1660,
+        2070
       ],
       "cues": {
         "open": 0,
-        "mid": 952,
-        "end": 2070
+        "separate": 107,
+        "sharedOn": 194,
+        "seats": 331,
+        "bypass": 562,
+        "all": 729,
+        "top": 1053,
+        "fixed": 1210,
+        "absorb": 1560,
+        "free": 1709
       },
       "captions": [
         [
           38,
-          224,
+          229,
           "紧接着是第二记重拳：「常驻共享专家」！"
         ],
         [
-          224,
-          392,
+          229,
+          441,
           "从每步激活的八个细粒度名额里，"
         ],
         [
-          392,
-          569,
+          441,
+          562,
           "专门拨出一到两个固定席位设为共享专家，"
         ],
         [
-          569,
-          660,
+          562,
+          674,
           "彻底绕开路由器，"
         ],
         [
-          660,
-          858,
+          674,
+          887,
           "让百分之百的输入词元无条件穿过它们，"
         ],
         [
-          858,
-          1078,
+          887,
+          1079,
           "同时把路由池里挑人的名额相应减去一到两个，"
         ],
         [
-          1078,
-          1263,
+          1079,
+          1230,
           "严守总激活算力红线不变。"
         ],
         [
-          1263,
-          1514,
+          1230,
+          1480,
           "既然共享专家每一步都吃满全部词元的稠密梯度，"
         ],
         [
-          1514,
-          1628,
-          "所有高频通用语法和基础表征"
+          1480,
+          1709,
+          "所有高频通用语法和基础表征转换都会自然沉淀到它身上，"
         ],
         [
-          1628,
-          1779,
-          "转换都会自然沉淀到它身上，"
-        ],
-        [
-          1779,
-          1945,
+          1709,
+          1923,
           "彻底解放其余六十多个路由专家"
         ],
         [
-          1945,
+          1923,
           2115,
           "去心无旁骛地锤炼独门绝技！"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "separate",
+          "word": "isolates",
+          "wordFrame": 107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharedOn",
+          "word": "shared",
+          "wordFrame": 194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seats",
+          "word": "two",
+          "wordFrame": 331,
+          "kind": "number"
+        },
+        {
+          "cue": "bypass",
+          "word": "bypass",
+          "wordFrame": 562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "every",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "top",
+          "word": "top-K",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "budge",
+          "wordFrame": 1210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "absorb",
+          "word": "absorb",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "word": "freeing",
+          "wordFrame": 1709,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "reveal"
     },
     {
       "id": "deepseekmoe_ablation_evidence",
       "kind": "body",
       "title": "等算力消融 · DeepSeekMoE",
-      "apparatus": "l04-act5-slot-6",
+      "apparatus": "qa-ablation",
       "frames": 2287,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1258
+        500,
+        1322,
+        2185
       ],
       "cues": {
         "open": 0,
-        "mid": 1029,
-        "end": 2242
+        "base": 421,
+        "shared": 771,
+        "half": 1165,
+        "quarter": 1280,
+        "trivia": 1706,
+        "nq": 1744,
+        "lead": 2182
       },
       "captions": [
         [
           43,
-          240,
-          "DeepSeek 团队用一组严丝合缝的等参数、"
+          300,
+          "DeepSeek 团队用一组严丝合缝的等参数、等算力阶梯消融"
         ],
         [
-          240,
-          442,
-          "等算力阶梯消融验证了这两刀的威力。"
+          300,
+          381,
+          "验证了这两刀的威力。"
         ],
         [
-          442,
-          552,
-          "以十六个粗粒度路由专家、"
+          381,
+          659,
+          "以十六个粗粒度路由专家、零共享专家的 GShard 结构为起点："
         ],
         [
-          552,
-          745,
-          "零共享专家的 GShard 结构为起点："
+          659,
+          807,
+          "先单独划出一个共享专家，"
         ],
         [
-          745,
-          949,
-          "先单独划出一个共享专家，下游得分立刻跳升一截，"
+          807,
+          1011,
+          "下游得分立刻跳升一截，"
         ],
         [
-          949,
-          1128,
+          1011,
+          1264,
           "接着把专家切细为三十二个半宽块、"
         ],
         [
-          1128,
-          1288,
+          1264,
+          1401,
           "再切细到六十四个四分之一宽块，"
         ],
         [
-          1288,
-          1515,
+          1401,
+          1535,
           "每一级切分都带来肉眼可见的稳步增益。"
         ],
         [
-          1515,
-          1717,
-          "尤其在 TriviaQA 与 Nat"
+          1535,
+          1773,
+          "尤其在 TriviaQA 与 Natural Questions"
         ],
         [
-          1717,
-          1887,
-          "ural Questions 这类极"
+          1773,
+          1952,
+          " 这类极其考验长尾事实记忆的知识问答基准上，"
         ],
         [
-          1887,
-          2037,
-          "其考验长尾事实记忆的知识问答基准上，"
-        ],
-        [
-          2037,
+          1952,
           2287,
           "共享加细粒度组合拉开了压倒性的领先身位。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "base",
+          "word": "GShard",
+          "wordFrame": 421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "thirty-two",
+          "wordFrame": 1165,
+          "kind": "number"
+        },
+        {
+          "cue": "quarter",
+          "word": "sixty-four",
+          "wordFrame": 1280,
+          "kind": "number"
+        },
+        {
+          "cue": "trivia",
+          "word": "TriviaQA",
+          "wordFrame": 1706,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nq",
+          "word": "Natural",
+          "wordFrame": 1744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lead",
+          "word": "lead",
+          "wordFrame": 2182,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "number",
+      "paper": {
+        "source": "Dai et al., 2024",
+        "ref": "https://arxiv.org/abs/2401.06066"
+      }
     },
     {
       "id": "olmoe_scientific_crosscheck",
       "kind": "body",
       "title": "共享专家对照 · OLMoE",
-      "apparatus": "l04-act5-slot-7",
+      "apparatus": "c4-validation",
       "frames": 2417,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1329
+        920,
+        1491,
+        2300
       ],
       "cues": {
         "open": 0,
-        "mid": 1088,
-        "end": 2372
+        "compare": 338,
+        "fine": 570,
+        "agree": 781,
+        "loss": 1170,
+        "share": 1340
       },
       "captions": [
         [
           35,
-          197,
+          188,
           "严谨的工程科学从不偏听一家之言。"
         ],
         [
-          197,
-          394,
-          "桥本教授特意把 DeepSeek "
+          188,
+          384,
+          "桥本教授特意把 DeepSeek 的结论"
         ],
         [
-          394,
-          568,
-          "的结论与西方全开源标杆 OLMoE"
+          384,
+          564,
+          "与西方全开源标杆 OLMoE 的受控消融放在一起交叉检验："
         ],
         [
-          568,
-          738,
-          " 的受控消融放在一起交叉检验："
-        ],
-        [
-          738,
-          920,
+          564,
+          697,
           "在「细粒度多专家切分」这一条上，"
         ],
         [
-          920,
-          1133,
+          697,
+          959,
           "OLMoE 给出了完全一致的强烈肯定，"
         ],
         [
-          1133,
-          1295,
+          959,
+          1329,
           "把专家切细大幅压低了验证困惑度，"
         ],
         [
-          1295,
-          1493,
+          1329,
+          1459,
           "但在「共享专家是否有益」这一点上，"
         ],
         [
-          1493,
-          1651,
-          "OLMoE 实测发现加不加共享专家"
+          1459,
+          1671,
+          "OLMoE 实测发现加不加共享专家差异甚微甚至略逊一筹——"
         ],
         [
-          1651,
-          1836,
-          "差异甚微甚至略逊一筹——因为当六十"
+          1671,
+          1867,
+          "因为当六十四个细专家每步已能自由拼装八个时，"
         ],
         [
-          1836,
-          1993,
-          "四个细专家每步已能自由拼装八个时，"
-        ],
-        [
-          1993,
-          2169,
+          1867,
+          2166,
           "路由组合本身已足以覆盖通用表征，"
         ],
         [
-          2169,
+          2166,
           2417,
           "这也展示了跨团队公开消融的宝贵价值。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "compare",
+          "word": "pairs",
+          "wordFrame": 338,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fine",
+          "word": "fine-grained",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agree",
+          "word": "agrees",
+          "wordFrame": 781,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "validation",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "shared",
+          "wordFrame": 1340,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
     },
     {
       "id": "shared_expert_gpu_replication",
       "kind": "body",
       "title": "跨卡复制 · Expert Replication",
-      "apparatus": "l04-act5-slot-8",
+      "apparatus": "expert-parallel",
       "frames": 2013,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1107
+        780,
+        1499,
+        1950
       ],
       "cues": {
         "open": 0,
-        "mid": 906,
-        "end": 1968
+        "shard": 446,
+        "question": 510,
+        "answer": 688,
+        "copy": 1334,
+        "local": 1446,
+        "wire": 1661,
+        "overlap": 1816
       },
       "captions": [
         [
           39,
-          266,
+          258,
           "课堂上有同学立刻追问了一个极内行的系统问题："
         ],
         [
-          266,
-          488,
+          258,
+          419,
           "如果设了常驻共享专家，每个词元都必须经过它，"
         ],
         [
-          488,
-          655,
+          419,
+          589,
           "那跨卡专家并行该怎么切分它？"
         ],
         [
-          655,
-          817,
+          589,
+          753,
           "桥本教授给出了干脆的工程答案："
         ],
         [
-          817,
-          1006,
+          753,
+          934,
           "共享专家没法靠专家并行省显存，"
         ],
         [
-          1006,
-          1205,
+          934,
+          1300,
           "但因为它本身只占一两个细粒度窄块、体积很小，"
         ],
         [
-          1205,
-          1354,
-          "工业界干脆在每张 GPU 本地"
+          1300,
+          1520,
+          "工业界干脆在每张 GPU 本地直接完整复制一份共享专家副本！"
         ],
         [
-          1354,
-          1522,
-          "直接完整复制一份共享专家副本！"
-        ],
-        [
-          1522,
-          1662,
+          1520,
+          1623,
           "用微不足道的一点显存冗余，"
         ],
         [
-          1662,
-          1777,
+          1623,
+          1789,
           "换取本地零跨卡通信开销，"
         ],
         [
-          1777,
+          1789,
           2013,
           "还能与路由专家的跨网传输重叠执行。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "shard",
+          "word": "shard",
+          "wordFrame": 446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "parallelism",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "co-design",
+          "wordFrame": 688,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy",
+          "word": "replicate",
+          "wordFrame": 1334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "locally",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wire",
+          "word": "cross-device",
+          "wordFrame": 1661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlapping",
+          "wordFrame": 1816,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
     },
     {
       "id": "router_normalization_mechanics",
       "kind": "body",
       "title": "归一化顺序 · Router Normalization",
-      "apparatus": "l04-act5-slot-9",
+      "apparatus": "router-gates",
       "frames": 1970,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1084
+        807,
+        1360,
+        1930
       ],
       "cues": {
         "open": 0,
-        "mid": 887,
-        "end": 1925
+        "one": 369,
+        "pick": 505,
+        "constant": 723,
+        "zero": 783,
+        "global": 1040,
+        "fraction": 1323,
+        "gradient": 1436,
+        "many": 1606,
+        "renorm": 1690,
+        "local": 1850
       },
       "captions": [
         [
           34,
-          93,
+          153,
           "再往路由器内部深看一眼，"
         ],
         [
-          93,
-          214,
+          153,
+          362,
           "门控权重的归一化顺序其实暗藏玄机。"
         ],
         [
-          214,
-          393,
-          "在只选 Top-1 专家的 Swit"
+          362,
+          485,
+          "在只选 Top-1 专家的 Switch Transformer 里，"
         ],
         [
-          393,
-          519,
-          "ch Transformer 里，"
-        ],
-        [
-          519,
-          627,
+          485,
+          581,
           "倘若先挑出第一名再做归一化，"
         ],
         [
-          627,
-          778,
+          581,
+          783,
           "单个权重恒等于死板的常数 1，"
         ],
         [
-          778,
-          955,
+          783,
+          888,
           "反向传播到路由器的梯度瞬间归零，根本没法学习！"
         ],
         [
-          955,
-          1065,
-          "因此 Top-1 必须先在全体"
+          888,
+          1177,
+          "因此 Top-1 必须先在全体专家上做完 Softmax，"
         ],
         [
-          1065,
-          1201,
-          "专家上做完 Softmax，"
+          1177,
+          1583,
+          "再把第一名小于 1 的概率值乘到专家输出上传递梯度，"
         ],
         [
-          1201,
-          1300,
-          "再把第一名小于 1 的概率"
-        ],
-        [
-          1300,
-          1416,
-          "值乘到专家输出上传递梯度，"
-        ],
-        [
-          1416,
-          1559,
+          1583,
+          1657,
           "而当 K 大于等于 2 时，"
         ],
         [
-          1559,
-          1703,
+          1657,
+          1799,
           "则可先算全局 Softmax 再截断重归一化，"
         ],
         [
-          1703,
-          1827,
-          "或先取 Top-K 再局部 "
-        ],
-        [
-          1827,
+          1799,
           1970,
-          "Softmax 决出高下。"
+          "或先取 Top-K 再局部 Softmax 决出高下。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "one",
+          "word": "top-one",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pick",
+          "word": "picking",
+          "wordFrame": 505,
+          "kind": "number"
+        },
+        {
+          "cue": "constant",
+          "word": "constant",
+          "wordFrame": 723,
+          "kind": "number"
+        },
+        {
+          "cue": "zero",
+          "word": "zeroing",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "global",
+          "word": "softmax",
+          "wordFrame": 1040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fraction",
+          "word": "fractional",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "word": "gradients",
+          "wordFrame": 1436,
+          "kind": "highlight"
+        },
+        {
+          "cue": "many",
+          "word": "two",
+          "wordFrame": 1606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "renorm",
+          "word": "renormalize",
+          "wordFrame": 1690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "softmax",
+          "wordFrame": 1850,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
     },
     {
       "id": "deepseek_v3_sigmoid_affinity",
       "kind": "body",
       "title": "门控亲和度 · Sigmoid Affinity",
-      "apparatus": "l04-act5-slot-10",
+      "apparatus": "affinity-ruler",
       "frames": 2171,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1194
+        801,
+        1544,
+        2000
       ],
       "cues": {
         "open": 0,
-        "mid": 977,
-        "end": 2126
+        "pool": 96,
+        "picks": 284,
+        "soft": 788,
+        "compete": 1024,
+        "independent": 1377,
+        "sigmoid": 1541,
+        "top": 1647,
+        "norm": 1730,
+        "unit": 1936
       },
       "captions": [
         [
           39,
-          178,
+          234,
           "到了拥有二百五十六个细粒度路由专家、"
         ],
         [
-          178,
-          434,
+          234,
+          411,
           "每步同时唤醒八个专家的 DeepSeek-V3，"
         ],
         [
-          434,
-          627,
+          411,
+          598,
           "门控函数又迎来了一次精妙进化。"
         ],
         [
-          627,
-          770,
+          598,
+          773,
           "在二百五十六选八的高维拼装场景下，"
         ],
         [
-          770,
-          912,
-          "传统全局 Softmax 强迫所"
+          773,
+          967,
+          "传统全局 Softmax 强迫所有专家陷入非此即彼的零和博弈，"
         ],
         [
-          912,
-          1049,
-          "有专家陷入非此即彼的零和博弈，"
+          967,
+          1166,
+          "可一个复杂词元明明可以同时高强度需要八种互不冲突的微技能！"
         ],
         [
-          1049,
-          1178,
-          "可一个复杂词元明明可以同时高强"
+          1166,
+          1377,
+          "为此 DeepSeek-V3 改用逐元素独立的 Sigmoid 函数"
         ],
         [
-          1178,
-          1344,
-          "度需要八种互不冲突的微技能！"
-        ],
-        [
-          1344,
-          1527,
-          "为此 DeepSeek-V3 改用"
-        ],
-        [
-          1527,
-          1702,
-          "逐元素独立的 Sigmoid 函数"
-        ],
-        [
-          1702,
-          1839,
+          1377,
+          1577,
           "为每个专家单独计算亲和度 sᵢ，"
         ],
         [
-          1839,
-          1992,
+          1577,
+          1949,
           "挑出最高的八个后再做局部归一化加权，"
         ],
         [
-          1992,
+          1949,
           2171,
           "让多技能协同评估更加纯粹。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "pool",
+          "word": "fifty-six",
+          "wordFrame": 96,
+          "kind": "highlight"
+        },
+        {
+          "cue": "picks",
+          "word": "top-eight",
+          "wordFrame": 284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "soft",
+          "word": "softmax",
+          "wordFrame": 788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compete",
+          "word": "zero-sum",
+          "wordFrame": 1024,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independently",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoid",
+          "word": "sigmoid",
+          "wordFrame": 1541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "top",
+          "word": "eight",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "renormalizes",
+          "wordFrame": 1730,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "one",
+          "wordFrame": 1936,
+          "kind": "number"
+        }
+      ],
+      "narrationKind": "number"
     },
     {
       "id": "deepseekmoe_industry_blueprint",
       "kind": "body",
       "title": "专家层结构 · DeepSeekMoE",
-      "apparatus": "l04-act5-slot-11",
+      "apparatus": "expert-blueprints",
       "frames": 2211,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1216
+        868,
+        1310,
+        2010
       ],
       "cues": {
         "open": 0,
-        "mid": 995,
-        "end": 2166
+        "llama": 492,
+        "norm": 857,
+        "glu": 869,
+        "rope": 904,
+        "deep": 936,
+        "qwen": 1302,
+        "glm": 1423,
+        "kimi": 1456,
+        "fine": 1471,
+        "shared": 1692,
+        "gate": 1813
       },
       "captions": [
         [
           52,
-          153,
+          218,
           "拉远镜头纵览整个开源大模型生态，"
         ],
         [
-          153,
-          293,
+          218,
+          448,
           "桥本教授给出了一个极高评价的历史坐标："
         ],
         [
-          293,
-          521,
-          "正如当年 Meta 的 Llama 终结了稠密 "
+          448,
+          680,
+          "正如当年 Meta 的 Llama 终结了稠密 Transformer 五花八门的碎片化改法、"
         ],
         [
-          521,
-          696,
-          "Transformer 五花八门的碎片化改法、"
+          680,
+          936,
+          "一举确立了前置 RMSNorm 加 SwiGLU 加旋转位置编码的行业统一标准一样，"
         ],
         [
-          696,
-          852,
-          "一举确立了前置 RMSNorm 加 Swi"
+          936,
+          1039,
+          "DeepSeekMoE 与 DeepSeek-V3 所奠定的"
         ],
         [
-          852,
-          1040,
-          "GLU 加旋转位置编码的行业统一标准一样，"
+          1039,
+          1271,
+          "「细粒度切分加常驻共享专家加轻量线性 Top-K 门控」，"
         ],
         [
-          1040,
-          1211,
-          "DeepSeekMoE 与 DeepSe"
-        ],
-        [
-          1211,
-          1415,
-          "ek-V3 所奠定的「细粒度切分加常驻共"
-        ],
-        [
-          1415,
-          1580,
-          "享专家加轻量线性 Top-K 门控」，"
-        ],
-        [
-          1580,
-          1745,
+          1271,
+          1416,
           "如今已成为现代稀疏大模型的通用母版，"
         ],
         [
-          1745,
-          1939,
+          1416,
+          1784,
           "从通义千问 Qwen 3.5 到智谱 GLM-5"
         ],
         [
-          1939,
+          1784,
           2211,
           " 等顶尖开源旗舰无一例外沿用了这一经典架构设计。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "RMSNorm",
+          "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "glu",
+          "word": "SwiGLU",
+          "wordFrame": 869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 904,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deep",
+          "word": "DeepSeekMoE",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen",
+          "word": "Qwen",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "glm",
+          "word": "GLM-5",
+          "wordFrame": 1423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kimi",
+          "word": "Kimi",
+          "wordFrame": 1456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fine",
+          "word": "fine-grained",
+          "wordFrame": 1471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "top-K",
+          "wordFrame": 1813,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
     },
     {
       "id": "act5_bridge_to_collapse",
       "kind": "body",
       "title": "路由坍塌 · Routing Collapse",
-      "apparatus": "l04-act5-slot-12",
+      "apparatus": "collapse-field",
       "frames": 1817,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        999
+        604,
+        908,
+        1450,
+        1711
       ],
       "cues": {
         "open": 0,
-        "mid": 818,
-        "end": 1772
+        "field": 446,
+        "loss": 662,
+        "start": 722,
+        "sgd": 793,
+        "collapse": 1044,
+        "feedback": 1279,
+        "next": 1481
       },
       "captions": [
         [
           49,
-          68,
-          "至此，"
+          237,
+          "至此，现代稀疏专家模型的静态结构蓝图已经完整立在了黑板上。"
         ],
         [
-          68,
-          176,
-          "现代稀疏专家模型的静态结构"
-        ],
-        [
-          176,
-          325,
-          "蓝图已经完整立在了黑板上。"
-        ],
-        [
-          325,
-          446,
+          237,
+          360,
           "然而千万别高兴得太早："
         ],
         [
-          446,
-          634,
-          "假如你今晚照着这张完美图纸用 PyT"
+          360,
+          625,
+          "假如你今晚照着这张完美图纸用 PyTorch 搭好六十四个细粒度专家，"
         ],
         [
-          634,
-          781,
-          "orch 搭好六十四个细粒度专家，"
-        ],
-        [
-          781,
-          946,
+          625,
+          811,
           "直接挂上标准交叉熵损失按下训练启动键，"
         ],
         [
-          946,
-          1052,
+          811,
+          966,
           "用不了几百个迭代步，"
         ],
         [
-          1052,
-          1298,
+          966,
+          1187,
           "整座精巧的专家大厦就会在正反馈漩涡里轰然坍塌！"
         ],
         [
-          1298,
-          1548,
+          1187,
+          1466,
           "为什么普通梯度下降会亲手毁掉稀疏分工？"
         ],
         [
-          1548,
-          1580,
-          "第六幕，"
-        ],
-        [
-          1580,
+          1466,
           1817,
-          "我们直面路由坍塌与负载均衡背后的梯度数学。"
+          "第六幕，我们直面路由坍塌与负载均衡背后的梯度数学。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "field",
+          "word": "sixty-four",
+          "wordFrame": 446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "cross-entropy",
+          "wordFrame": 662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "start",
+          "word": "launch",
+          "wordFrame": 722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sgd",
+          "word": "descent",
+          "wordFrame": 793,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "self-destruct",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feedback",
+          "word": "backpropagation",
+          "wordFrame": 1279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Six",
+          "wordFrame": 1481,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
     }
   ]
 }
