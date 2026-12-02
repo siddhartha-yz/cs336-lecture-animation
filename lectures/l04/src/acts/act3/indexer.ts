@@ -119,8 +119,9 @@ export const bounded:Draw=(g,b)=>{
   g.glass([gx-slotW/2,701,slotW,80],P.green,focus(ex)*settled);
   math(g,'BF16  ·  Softmax(z[S]) V[S]',gx,741,33,P.white,focus(ex)*settled);
   g.line([gx,655,gx,693],P.green,2.2,ex,true,true);
-  term(g,'按需抽取','Gather',x,599,31,on(b,'gather',30));
-  g.line([x+230,599,gx-slotW/2-14,599],P.lightCyan,1.8,on(b,'gather',30),true);
+  const arrowX=x+292,gatherY=destY+25,gather=on(b,'gather',30);
+  term(g,'按需抽取','Gather',arrowX-30,gatherY,31,gather,'right');
+  g.line([arrowX,gatherY,gx-slotW/2-14,gatherY],P.lightCyan,1.8,gather,true);
   math(g,'O(Kd)',gx+slotW/2+41,726,40,P.green,mixA,'left');
   math(g,'per decode mix',gx+slotW/2+41,773,26,P.white,mixA,'left');
   if(b.frame<130){
