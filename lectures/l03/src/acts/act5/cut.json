@@ -16,915 +16,1622 @@
     {
       "id": "instantiating_hyperparameter_wall",
       "kind": "body",
-      "title": "instantiating_hyperparameter_wall",
-      "apparatus": "l03-act5-slot-1",
+      "title": "超参数盆地与权重衰减之谜",
+      "apparatus": "config-search",
       "frames": 1739,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        956
+        620,
+        1150,
+        1710
       ],
       "cues": {
         "open": 0,
-        "mid": 783,
-        "end": 1694
+        "chapterOut": 211,
+        "config": 240,
+        "ffn": 925,
+        "heads": 1076,
+        "shape": 1197,
+        "vocab": 1303,
+        "decay": 1455,
+        "cluster": 1650
       },
       "captions": [
         [
           0,
-          80,
+          72,
           "欢迎来到第五幕。"
         ],
         [
-          80,
-          281,
+          72,
+          301,
           "只要模型还停留在论文示意图或黑板公式上，"
         ],
         [
-          281,
-          412,
+          301,
+          438,
           "你根本不必为具体数字发愁；"
         ],
         [
-          412,
-          623,
+          438,
+          672,
           "可一旦新建配置文件准备真正启动一次预训练，"
         ],
         [
-          623,
-          824,
+          672,
+          895,
           "一整面令人生畏的超参数高墙立刻横在眼前："
         ],
         [
-          824,
-          1045,
-          "前馈隐藏维究竟开多宽？多头注意力拆成几个头？"
+          895,
+          1037,
+          "前馈隐藏维究竟开多宽？"
         ],
         [
-          1045,
-          1206,
-          "整座网络应该修成深而窄的摩天楼，"
+          1037,
+          1152,
+          "多头注意力拆成几个头？"
         ],
         [
-          1206,
-          1417,
-          "还是浅而宽的大平层？词表定几万还是几十万？"
+          1152,
+          1277,
+          "整座网络应该修成深而窄的摩天楼，还是浅而宽的大平层？"
         ],
         [
-          1417,
-          1578,
+          1277,
+          1412,
+          "词表定几万还是几十万？"
+        ],
+        [
+          1412,
+          1542,
           "在数万亿词元面前还要不要正则化？"
         ],
         [
-          1578,
+          1542,
           1739,
           "好在横看全行业，答案意外地集中。"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "ffn",
+          "word": "wide",
+          "wordFrame": 929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "attention",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "deep",
+          "wordFrame": 1202,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vocab",
+          "word": "vocabulary",
+          "wordFrame": 1307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "regularization?",
+          "wordFrame": 1459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "cluster",
+          "wordFrame": 1654,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "ffn_multiplier_4x_267x_35x",
       "kind": "body",
-      "title": "ffn_multiplier_4x_267x_35x",
-      "apparatus": "l03-act5-slot-2",
+      "title": "两块宽矩阵，三块窄矩阵",
+      "apparatus": "ffn-ruler",
       "frames": 2006,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1103
+        831,
+        1455,
+        1840
       ],
       "cues": {
         "open": 0,
-        "mid": 903,
-        "end": 1961
+        "classic": 774,
+        "gated": 937,
+        "convert": 1113,
+        "band": 1365,
+        "llama": 1509,
+        "tilt": 1653,
+        "result": 1741
       },
       "captions": [
         [
           0,
-          138,
+          130,
           "第一项高度统一的共识超参数，"
         ],
         [
-          138,
-          355,
-          "是前馈网络中间维度 d FF 与模型主干隐藏"
+          130,
+          337,
+          "是前馈网络中间维度 d FF "
         ],
         [
-          355,
-          503,
-          "宽度 d model 的比值，"
+          337,
+          454,
+          "与模型主干隐藏宽度 d model 的比值，"
         ],
         [
-          503,
-          711,
+          454,
+          618,
           "它直接决定了 MLP 特征变换的丰满程度。"
         ],
         [
-          711,
-          919,
+          618,
+          884,
           "传统非门控模型普遍遵循经典的四倍经验法则；"
         ],
         [
-          919,
-          1047,
+          884,
+          1045,
           "换用三矩阵门控线性单元后，"
         ],
         [
-          1047,
-          1245,
+          1045,
+          1243,
           "乘上第三幕推导的三分之二等参数折算系数，"
         ],
         [
-          1245,
-          1462,
+          1243,
+          1513,
           "绝大多数模型便落在二点五倍至二点六七倍区间；"
         ],
         [
-          1462,
-          1719,
+          1513,
+          1654,
           "而 LLaMA 2 因为靠分组查询省出了注意力预算，"
         ],
         [
-          1719,
-          1877,
+          1654,
+          1796,
           "又乘上一点三三推高到约三点五倍，"
         ],
         [
-          1877,
+          1796,
           2006,
           "把更多容量倾斜给 MLP。"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "instantiating_hyperparameter_wall"
+      },
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "classic",
+          "word": "four",
+          "wordFrame": 778,
+          "kind": "number"
+        },
+        {
+          "cue": "gated",
+          "word": "three",
+          "wordFrame": 941,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convert",
+          "word": "two",
+          "wordFrame": 1117,
+          "kind": "number"
+        },
+        {
+          "cue": "band",
+          "word": "2",
+          "wordFrame": 1369,
+          "kind": "number"
+        },
+        {
+          "cue": "llama",
+          "word": "LAMA2",
+          "wordFrame": 1513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tilt",
+          "word": "1",
+          "wordFrame": 1657,
+          "kind": "number"
+        },
+        {
+          "cue": "result",
+          "word": "3",
+          "wordFrame": 1745,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "t5_64x_hubris_and_v11_retreat",
       "kind": "body",
-      "title": "t5_64x_hubris_and_v11_retreat",
-      "apparatus": "l03-act5-slot-3",
+      "title": "六十四倍的折返",
+      "apparatus": "ffn-ruler",
       "frames": 1887,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1038
+        1110,
+        1861
       ],
       "cues": {
         "open": 0,
-        "mid": 849,
-        "end": 1842
+        "scale": 246,
+        "original": 569,
+        "sixtyFour": 901,
+        "matmul": 1033,
+        "release": 1420,
+        "return": 1649,
+        "home": 1808
       },
       "captions": [
         [
           0,
-          217,
-          "当绝大多数技术报告都老老实实守着 LLaMA"
+          128,
+          "当绝大多数技术报告都老老实实守着 LLaMA 配方"
         ],
         [
-          217,
-          355,
-          " 配方只敢改一两个小地方时，"
+          128,
+          246,
+          "只敢改一两个小地方时，"
         ],
         [
-          355,
-          572,
-          "向来敢想敢干的谷歌奉献了架构史上最令人忍俊不"
+          246,
+          426,
+          "向来敢想敢干的谷歌奉献了架构史上"
         ],
         [
-          572,
-          641,
-          "禁的一段轶事。"
+          426,
+          569,
+          "最令人忍俊不禁的一段轶事。"
         ],
         [
-          641,
-          789,
+          569,
+          735,
           "初代 T5 彻底抛开四倍惯例，"
         ],
         [
-          789,
-          1016,
+          735,
+          990,
           "一口气把前馈宽度倍数拉到了惊世骇俗的六十四倍！"
         ],
         [
-          1016,
-          1214,
+          990,
+          1112,
           "他们的系统逻辑听着颇有道理：矩阵越庞大，"
         ],
         [
-          1214,
-          1342,
+          1112,
+          1256,
           "硬件乘法单元利用率就越高。"
         ],
         [
-          1342,
-          1579,
-          "可全剧最幽默的包袱抖在改良版 T5 1.1 里—"
+          1256,
+          1534,
+          "可全剧最幽默的包袱抖在改良版 T5 1.1 里——"
         ],
         [
-          1579,
-          1678,
-          "—谷歌团队一声不吭，"
+          1534,
+          1654,
+          "谷歌团队一声不吭，"
         ],
         [
-          1678,
+          1654,
           1887,
           "悄悄又把六十四倍调回了标准乖巧的二点五倍！"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "ffn_multiplier_4x_267x_35x"
+      },
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "scale",
+          "word": "Google",
+          "wordFrame": 246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "original",
+          "word": "Original",
+          "wordFrame": 569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixtyFour",
+          "word": "64",
+          "wordFrame": 905,
+          "kind": "number"
+        },
+        {
+          "cue": "matmul",
+          "word": "giant",
+          "wordFrame": 1037,
+          "kind": "highlight"
+        },
+        {
+          "cue": "release",
+          "word": "release",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "return",
+          "word": "quietly",
+          "wordFrame": 1654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "home",
+          "word": "2",
+          "wordFrame": 1812,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "kaplan_flat_basin_1_to_10",
       "kind": "body",
-      "title": "kaplan_flat_basin_1_to_10",
-      "apparatus": "l03-act5-slot-4",
+      "title": "固定参数量的前馈扫描",
+      "apparatus": "kaplan-sweep",
       "frames": 2161,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1189
+        950,
+        1380,
+        2020
       ],
       "cues": {
         "open": 0,
-        "mid": 972,
-        "end": 2116
+        "ratioA": 97,
+        "ratioB": 153,
+        "ratioC": 210,
+        "ratioD": 273,
+        "extreme": 409,
+        "paper": 588,
+        "scan": 901,
+        "flat": 1030,
+        "ten": 1108,
+        "bottom": 1282,
+        "wall": 1587,
+        "rise": 1818,
+        "clear": 2149
       },
       "captions": [
         [
           0,
-          173,
+          214,
           "为什么二点五倍、二点六七倍、"
         ],
         [
-          173,
-          371,
+          214,
+          383,
           "三点五倍与四倍全都能训出好模型，"
         ],
         [
-          371,
-          519,
+          383,
+          485,
           "六十四倍却成了算力弯路？"
         ],
         [
-          519,
-          791,
-          "翻开二零二零年 Kaplan 等人经典的神经"
+          485,
+          796,
+          "翻开二零二零年 Kaplan 等人经典的神经缩放定律论文，"
         ],
         [
-          791,
-          877,
-          "缩放定律论文，"
-        ],
-        [
-          877,
-          1161,
+          796,
+          1007,
           "里面藏着一幅控制总参数量不变的前馈比例扫描图："
         ],
         [
-          1161,
-          1322,
+          1007,
+          1140,
           "从一倍一直延伸到十倍左右，"
         ],
         [
-          1322,
-          1569,
+          1140,
+          1386,
           "验证损失躺在一片极其宽阔平坦的盆地底部，"
         ],
         [
-          1569,
-          1779,
+          1386,
+          1542,
           "落在盆地内任何一点几乎都毫无损失；"
         ],
         [
-          1779,
-          1989,
+          1542,
+          1730,
           "可一旦越过十倍冲向几十甚至一百倍，"
         ],
         [
-          1989,
+          1730,
           2161,
           "损失曲线便呈二次方急剧上扬！"
         ]
+      ],
+      "paper": {
+        "source": "Kaplan et al., 2020",
+        "ref": "https://arxiv.org/pdf/2001.08361#page=8"
+      },
+      "handoff": {
+        "kind": "carry",
+        "from": "t5_64x_hubris_and_v11_retreat"
+      },
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "ratioA",
+          "word": "2",
+          "wordFrame": 101,
+          "kind": "number"
+        },
+        {
+          "cue": "ratioB",
+          "word": "2",
+          "wordFrame": 157,
+          "kind": "number"
+        },
+        {
+          "cue": "ratioC",
+          "word": "3",
+          "wordFrame": 214,
+          "kind": "number"
+        },
+        {
+          "cue": "ratioD",
+          "word": "4",
+          "wordFrame": 277,
+          "kind": "number"
+        },
+        {
+          "cue": "extreme",
+          "word": "64",
+          "wordFrame": 412,
+          "kind": "number"
+        },
+        {
+          "cue": "paper",
+          "word": "Kaplan",
+          "wordFrame": 592,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scan",
+          "word": "Sweeping",
+          "wordFrame": 905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flat",
+          "word": "1",
+          "wordFrame": 1034,
+          "kind": "number"
+        },
+        {
+          "cue": "ten",
+          "word": "10",
+          "wordFrame": 1112,
+          "kind": "number"
+        },
+        {
+          "cue": "bottom",
+          "word": "flat",
+          "wordFrame": 1286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wall",
+          "word": "past",
+          "wordFrame": 1591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rise",
+          "word": "quadratically,",
+          "wordFrame": 1822,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "multi_head_conservation_rule",
       "kind": "body",
-      "title": "multi_head_conservation_rule",
-      "apparatus": "l03-act5-slot-5",
+      "title": "分成三十二个头，拼回同一段宽度",
+      "apparatus": "head-ruler",
       "frames": 1926,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1059
+        801,
+        1087,
+        1836
       ],
       "cues": {
         "open": 0,
-        "mid": 867,
-        "end": 1881
+        "enter": 0,
+        "split": 378,
+        "headDim": 638,
+        "multiply": 865,
+        "one": 1058,
+        "free": 1116,
+        "outliers": 1443,
+        "basin": 1754
       },
       "captions": [
         [
           0,
-          216,
-          "第二条超参数惯例在初学自然语言处理时往往让人"
+          136,
+          "第二条超参数惯例"
         ],
         [
-          216,
-          285,
-          "觉得不可思议："
+          136,
+          270,
+          "在初学自然语言处理时往往让人觉得不可思议："
         ],
         [
-          285,
-          373,
+          270,
+          335,
           "在多头自注意力里，"
         ],
         [
-          373,
-          530,
+          335,
+          528,
           "无论你把注意力拆成多少个头 H，"
         ],
         [
-          530,
-          746,
-          "几乎所有人都默契地把单个头的维度 d hea"
+          528,
+          661,
+          "几乎所有人都默契地把单个头的维度 d head "
         ],
         [
-          746,
-          972,
-          "d 设成模型总宽度 d model 除以 H，"
+          661,
+          790,
+          "设成模型总宽度 d model 除以 H，"
         ],
         [
-          972,
-          1218,
-          "使得头数乘头维再除以模型宽度的比值死死钉在一附近！"
+          790,
+          1000,
+          "使得头数乘头维再除以模型宽度的比值"
         ],
         [
-          1218,
-          1405,
+          1000,
+          1117,
+          "死死钉在一附近！"
+        ],
+        [
+          1117,
+          1385,
           "其实数学上完全允许自由放缩投影总维度，"
         ],
         [
-          1405,
-          1621,
-          "谷歌的 T5 与 LaMDA 就曾大胆打破过"
+          1385,
+          1607,
+          "谷歌的 T5 与 LaMDA 就曾大胆打破过一比一绑定；"
         ],
         [
-          1621,
-          1680,
-          "一比一绑定；"
-        ],
-        [
-          1680,
-          1778,
+          1607,
+          1727,
           "但受控消融再次表明，"
         ],
         [
-          1778,
+          1727,
           1926,
           "一附近又是一道宽容的平坦盆地。"
         ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "kaplan_flat_basin_1_to_10"
+      },
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "split",
+          "word": "split",
+          "wordFrame": 382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "headDim",
+          "word": "dimension",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "times",
+          "wordFrame": 869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "1.",
+          "wordFrame": 1062,
+          "kind": "number"
+        },
+        {
+          "cue": "outliers",
+          "word": "T5",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "basin",
+          "word": "wide",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "aspect_ratio_100_sweet_spot",
       "kind": "body",
-      "title": "aspect_ratio_100_sweet_spot",
-      "apparatus": "l03-act5-slot-6",
+      "title": "纵横比一百落在哪里",
+      "apparatus": "model-aspect",
       "frames": 2031,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1117
+        850,
+        1510,
+        1850
       ],
       "cues": {
         "open": 0,
-        "mid": 914,
-        "end": 1986
+        "ratio": 189,
+        "scale": 719,
+        "models": 939,
+        "sweep": 1120,
+        "hundred": 1503,
+        "perLayer": 1634
       },
       "captions": [
         [
           0,
-          184,
+          155,
           "第三项真正牵一发而动全身的结构参数，"
         ],
         [
-          184,
-          337,
+          155,
+          253,
           "是决定模型高矮胖瘦的纵横比——"
         ],
         [
-          337,
-          562,
-          "即隐藏层宽度 d model 除以网络总层数"
+          253,
+          366,
+          "即隐藏层宽度 d model "
         ],
         [
-          562,
-          664,
-          " n layers。"
+          366,
+          511,
+          "除以网络总层数 n layers。"
         ],
         [
-          664,
-          919,
+          511,
+          766,
           "每当我们沿着缩放定律把模型从小号放大到千亿巨兽时，"
         ],
         [
-          919,
-          1123,
+          766,
+          902,
           "通常都会先锚定一个纵横比再同步扩充深宽。"
         ],
         [
-          1123,
-          1215,
-          "纵览 GPT-3、"
+          902,
+          1100,
+          "纵览 GPT-3、全系列 LLaMA 乃至最新开源模型，"
         ],
         [
-          1215,
-          1409,
-          "全系列 LLaMA 乃至最新开源模型，"
-        ],
-        [
-          1409,
-          1664,
+          1100,
+          1260,
           "并对照 Kaplan 跨多个模型尺度的等算力曲线，"
         ],
         [
-          1664,
-          1868,
+          1260,
+          1555,
           "最优纵横比几乎清一色稳稳聚拢在一百左右，"
         ],
         [
-          1868,
+          1555,
           2031,
           "也就是每叠一层大约配一百维宽度。"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "multi_head_conservation_rule"
+      },
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "ratio",
+          "word": "aspect",
+          "wordFrame": 192,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scale",
+          "wordFrame": 722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "models",
+          "word": "GPT",
+          "wordFrame": 943,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "Kaplan's",
+          "wordFrame": 1124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hundred",
+          "word": "100,",
+          "wordFrame": 1507,
+          "kind": "number"
+        },
+        {
+          "cue": "perLayer",
+          "word": "hidden",
+          "wordFrame": 1638,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "tay_scale_efficiently_tp_vs_pp",
       "kind": "body",
-      "title": "tay_scale_efficiently_tp_vs_pp",
-      "apparatus": "l03-act5-slot-7",
+      "title": "同一算力预算，两种并行",
+      "apparatus": "gpu-lanes",
       "frames": 2036,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1120
+        950,
+        1570,
+        1950
       ],
       "cues": {
         "open": 0,
-        "mid": 916,
-        "end": 1991
+        "tay": 398,
+        "flops": 877,
+        "hardware": 1214,
+        "pipeline": 1461,
+        "bubbles": 1589,
+        "tensor": 1754,
+        "link": 1899,
+        "clear": 2024
       },
       "captions": [
         [
           0,
-          236,
-          "为什么大家不把模型修成几百层极细的高塔来追求"
+          187,
+          "为什么大家不把模型修成几百层极细的高塔"
         ],
         [
-          236,
-          290,
-          "深层推理，"
+          187,
+          259,
+          "来追求深层推理，"
         ],
         [
-          290,
-          440,
+          259,
+          340,
           "反而一致停在纵横比一百附近？"
         ],
         [
-          440,
-          676,
+          340,
+          606,
           "二零二一年 Tay 等人在《高效缩放》论文中"
         ],
         [
-          676,
-          751,
+          606,
+          743,
           "做过系统扫描，"
         ],
         [
-          751,
-          847,
+          743,
+          881,
           "发现只要不走极端，"
         ],
         [
-          847,
-          1126,
+          881,
+          1034,
           "真正主导预训练效果的其实是总浮点计算量 FLOPs，"
         ],
         [
-          1126,
-          1372,
-          "而非微小的深宽差异。真正拍板定案的是硬件并行："
+          1034,
+          1180,
+          "而非微小的深宽差异。"
         ],
         [
-          1372,
-          1640,
-          "过深的细高模型跨卡训练时被迫按层切分做流水线并行，"
+          1180,
+          1339,
+          "真正拍板定案的是硬件并行："
         ],
         [
-          1640,
-          1769,
+          1339,
+          1465,
+          "过深的细高模型跨卡训练时被迫按层切分"
+        ],
+        [
+          1465,
+          1594,
+          "做流水线并行，"
+        ],
+        [
+          1594,
+          1698,
           "气泡停顿与调度极其痛苦；"
         ],
         [
-          1769,
+          1698,
+          1865,
+          "而适度加宽则能用清爽的"
+        ],
+        [
+          1865,
           2036,
-          "而适度加宽则能用清爽的节点内张量并行轻松切分矩阵！"
+          "节点内张量并行轻松切分矩阵！"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "aspect_ratio_100_sweet_spot"
+      },
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "tay",
+          "word": "2021",
+          "wordFrame": 400,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "total",
+          "wordFrame": 881,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardware",
+          "word": "hardware",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
+          "word": "pipeline",
+          "wordFrame": 1465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "link",
+          "word": "NVLink",
+          "wordFrame": 1903,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "vocab_30k_to_200k_and_bits_per_byte",
       "kind": "body",
-      "title": "vocab_30k_to_200k_and_bits_per_byte",
-      "apparatus": "l03-act5-slot-8",
+      "title": "两个词表，同一串字节",
+      "apparatus": "vocab-bytes",
       "frames": 2064,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1135
+        1018,
+        1786,
+        2020
       ],
       "cues": {
         "open": 0,
-        "mid": 929,
-        "end": 2019
+        "enter": 0,
+        "early": 226,
+        "thirty": 405,
+        "multi": 565,
+        "large": 922,
+        "larger": 992,
+        "bytes": 1317,
+        "compare": 1552,
+        "raw": 1854,
+        "bpb": 1968,
+        "clear": 2052
       },
       "captions": [
         [
           0,
-          151,
+          102,
           "第四项超参数——分词器词表大小，"
         ],
         [
-          151,
-          274,
+          102,
+          230,
           "则划出了鲜明的世代分水岭："
         ],
         [
-          274,
-          425,
+          230,
+          358,
           "早期只面向纯英文语料的开源模型，"
         ],
         [
-          425,
-          557,
+          358,
+          502,
           "词表普遍停留在三万词元上下；"
         ],
         [
-          557,
-          755,
+          502,
+          598,
           "进入后 LLaMA 时代，面向全球多语言、"
         ],
         [
-          755,
-          972,
-          "代码与多模态的生产级系统——包括 GPT-4、"
+          598,
+          677,
+          "代码与多模态的生产级系统——"
         ],
         [
-          972,
-          1142,
-          "LLaMA 衍生系与谷歌全系模型——"
+          677,
+          887,
+          "包括 GPT-4、LLaMA 衍生系与谷歌全系模型——"
         ],
         [
-          1142,
-          1293,
+          887,
+          1072,
           "词表集体跃升至十万到二十万区间，"
         ],
         [
-          1293,
-          1463,
+          1072,
+          1321,
           "缩放定律也印证大模型更撑得起大词表。"
         ],
         [
-          1463,
-          1567,
+          1321,
+          1501,
           "顺带谨记课堂问答金律："
         ],
         [
-          1567,
-          1708,
+          1501,
+          1728,
           "跨不同词表横向对比模型优劣时，"
         ],
         [
-          1708,
-          1915,
-          "唯有除以固定原始 UTF-8 字节数换算成每"
+          1728,
+          1934,
+          "唯有除以固定原始 UTF-8 字节数"
         ],
         [
-          1915,
-          1972,
-          "字节比特数，"
-        ],
-        [
-          1972,
+          1934,
           2064,
-          "才是严格公平的标尺！"
+          "换算成每字节比特数，才是严格公平的标尺！"
         ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "tay_scale_efficiently_tp_vs_pp"
+      },
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "early",
+          "word": "Early",
+          "wordFrame": 230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thirty",
+          "word": "30",
+          "wordFrame": 409,
+          "kind": "number"
+        },
+        {
+          "cue": "multi",
+          "word": "multilingual",
+          "wordFrame": 569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "100",
+          "wordFrame": 926,
+          "kind": "number"
+        },
+        {
+          "cue": "larger",
+          "word": "200",
+          "wordFrame": 996,
+          "kind": "number"
+        },
+        {
+          "cue": "compare",
+          "word": "across",
+          "wordFrame": 1556,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "word": "raw",
+          "wordFrame": 1858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bpb",
+          "word": "bits",
+          "wordFrame": 1972,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "single_pass_overfitting_paradox_q",
       "kind": "question",
-      "title": "single_pass_overfitting_paradox_q",
-      "apparatus": "l03-act5-slot-9",
+      "title": "只看一次，为什么还要权重衰减？",
+      "apparatus": "single-pass-reader",
       "frames": 1840,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1012
+        660,
+        1130,
+        1824
       ],
       "cues": {
         "open": 0,
-        "mid": 828,
-        "end": 1795
+        "enter": 0,
+        "corpus": 499,
+        "budget": 603,
+        "once": 879,
+        "consumed": 1256,
+        "gap": 1180,
+        "dropout": 1328,
+        "why": 1551,
+        "decay": 1768
       },
       "captions": [
         [
           0,
-          149,
+          133,
           "摸清了四项温和宽容的结构比例后，"
         ],
         [
-          149,
-          353,
-          "接下来请迎接一道足以颠覆机器学习入门课直觉的"
+          133,
+          224,
+          "接下来请迎接一道足以颠覆"
         ],
         [
-          353,
-          399,
-          "硬核谜题！"
+          224,
+          350,
+          "机器学习入门课直觉的硬核谜题！"
         ],
         [
-          399,
-          613,
+          350,
+          572,
           "现代大模型预训练面对的是浩如烟海的互联网语料，"
         ],
         [
-          613,
-          743,
+          572,
+          715,
           "网页词元比算力预算还要充裕，"
         ],
         [
-          743,
-          920,
+          715,
+          965,
           "因此优化器通常只在语料库上跑单轮遍历，"
         ],
         [
-          920,
-          1050,
+          965,
+          1090,
           "几乎从不看同一段文本第二遍，"
         ],
         [
-          1050,
-          1245,
-          "死记硬背的过拟合根本无从谈起——正因如此，"
+          1090,
+          1296,
+          "死记硬背的过拟合根本无从谈起——"
         ],
         [
-          1245,
-          1412,
-          "传统的 Dropout 已基本绝迹。"
+          1296,
+          1436,
+          "正因如此，传统的 Dropout 已基本绝迹。"
         ],
         [
-          1412,
-          1570,
+          1436,
+          1555,
           "可既然单轮预训练完全不存在过拟合，"
         ],
         [
-          1570,
-          1774,
-          "为什么几乎所有现代前沿大模型却依然保留着可观"
-        ],
-        [
-          1774,
+          1555,
           1840,
-          "的权重衰减呢？"
+          "为什么几乎所有现代前沿大模型却依然保留着可观的权重衰减呢？"
         ]
       ],
-      "holdFrames": 180
+      "holdFrames": 180,
+      "handoff": {
+        "kind": "reset",
+        "from": "vocab_30k_to_200k_and_bits_per_byte"
+      },
+      "narrationKind": "question",
+      "beats": [
+        {
+          "cue": "corpus",
+          "word": "clean",
+          "wordFrame": 503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "tokens",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "once",
+          "word": "single",
+          "wordFrame": 883,
+          "kind": "number"
+        },
+        {
+          "cue": "gap",
+          "word": "never",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dropout",
+          "word": "dropout",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "why",
+          "wordFrame": 1555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "weight",
+          "wordFrame": 1772,
+          "kind": "highlight"
+        }
+      ]
     },
     {
       "id": "weight_decay_not_regularizer_on_yx",
       "kind": "body",
-      "title": "weight_decay_not_regularizer_on_yx",
-      "apparatus": "l03-act5-slot-10",
+      "title": "散点与等损失线",
+      "apparatus": "train-val",
       "frames": 1821,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1002
+        670,
+        1210,
+        1730
       ],
       "cues": {
         "open": 0,
-        "mid": 819,
-        "end": 1776
+        "sweep": 157,
+        "points": 500,
+        "diagonal": 633,
+        "gap": 841,
+        "zero": 1024,
+        "monitor": 1280,
+        "regularizer": 1659
       },
       "captions": [
         [
           0,
-          220,
-          "把单轮语言模型预训练的实测结果画在“训练损失"
+          162,
+          "把单轮语言模型预训练的实测结果画在"
         ],
         [
-          220,
-          360,
-          "对验证损失”的二维坐标系里，"
+          162,
+          348,
+          "“训练损失对验证损失”的二维坐标系里，"
         ],
         [
-          360,
-          500,
+          348,
+          479,
           "谜底的第一层窗户纸当场捅破："
         ],
         [
-          500,
-          710,
+          479,
+          607,
           "不管你把权重衰减系数设成零还是调高好几档，"
         ],
         [
-          710,
-          930,
-          "跑出来的所有模型点全都分毫不差地贴在 x 等"
+          607,
+          725,
+          "跑出来的所有模型点"
         ],
         [
-          930,
-          1080,
-          "于 y 这条四十五度对角线上！"
+          725,
+          1186,
+          "全都分毫不差地贴在 x 等于 y 这条四十五度对角线上！"
         ],
         [
-          1080,
-          1230,
+          1186,
+          1362,
           "有些团队甚至干脆只盯训练损失。"
         ],
         [
-          1230,
-          1320,
-          "这铁证如山地说明，"
+          1362,
+          1475,
+          "这铁证如山地说明，这里本来就没有过拟合缺口可补，"
         ],
         [
-          1320,
-          1470,
-          "这里本来就没有过拟合缺口可补，"
+          1475,
+          1618,
+          "权重衰减在单轮大模型预训练里压根就不是"
         ],
         [
-          1470,
-          1690,
-          "权重衰减在单轮大模型预训练里压根就不是教科书"
-        ],
-        [
-          1690,
+          1618,
           1821,
-          "上那个防过拟合的正则化项！"
+          "教科书上那个防过拟合的正则化项！"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "single_pass_overfitting_paradox_q"
+      },
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "sweep",
+          "word": "sweep",
+          "wordFrame": 160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "points",
+          "word": "Every",
+          "wordFrame": 502,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diagonal",
+          "word": "x",
+          "wordFrame": 637,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "generalization",
+          "wordFrame": 842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1028,
+          "kind": "number"
+        },
+        {
+          "cue": "monitor",
+          "word": "monitor",
+          "wordFrame": 1282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regularizer",
+          "word": "anti",
+          "wordFrame": 1666,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "weight_decay_lr_cooldown_synergy",
       "kind": "body",
-      "title": "weight_decay_lr_cooldown_synergy",
-      "apparatus": "l03-act5-slot-11",
+      "title": "把学习率也放进实验",
+      "apparatus": "train-val-and-schedule",
       "frames": 1959,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1077
+        494,
+        1230,
+        1770
       ],
       "cues": {
         "open": 0,
-        "mid": 882,
-        "end": 1914
+        "constant": 325,
+        "cosine": 616,
+        "watch": 795,
+        "early": 1029,
+        "norm": 1216,
+        "plunge": 1406,
+        "lower": 1638
       },
       "captions": [
         [
           0,
-          229,
-          "真正的玄机藏在权重衰减与学习率衰减之间的精妙"
+          139,
+          "真正的玄机藏在权重衰减与学习率衰减"
         ],
         [
-          229,
-          292,
-          "优化耦合里！"
+          139,
+          268,
+          "之间的精妙优化耦合里！"
         ],
         [
-          292,
-          417,
+          268,
+          402,
           "如果我们只用恒定学习率，"
         ],
         [
-          417,
-          542,
+          402,
+          546,
           "强权重衰减其实并不占优；"
         ],
         [
-          542,
-          771,
-          "可一旦结合现代预训练标配的学习率余弦衰减或退"
+          546,
+          664,
+          "可一旦结合现代预训练标配的学习率余弦衰减"
         ],
         [
-          771,
-          886,
-          "火冷却来观察训练曲线，"
+          664,
+          768,
+          "或退火冷却来观察训练曲线，"
         ],
         [
-          886,
-          980,
+          768,
+          928,
           "惊人的一幕出现了："
         ],
         [
-          980,
-          1147,
+          928,
+          1148,
           "强权重衰减虽然在前半程收敛稍慢，"
         ],
         [
-          1147,
-          1303,
+          1148,
+          1270,
           "但它持续约束着参数矩阵的范数，"
         ],
         [
-          1303,
-          1491,
+          1270,
+          1378,
           "调控着尺度不变网络里的有效更新步长；"
         ],
         [
-          1491,
-          1626,
+          1378,
+          1468,
           "等进入尾声学习率下调阶段，"
         ],
         [
-          1626,
-          1803,
+          1468,
+          1548,
           "强权重衰减曲线便如跳水般陡峭下潜，"
         ],
         [
-          1803,
+          1548,
           1959,
           "最终落进深得多的训练损失谷底！"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "weight_decay_not_regularizer_on_yx"
+      },
+      "narrationKind": "reveal",
+      "beats": [
+        {
+          "cue": "constant",
+          "word": "constant",
+          "wordFrame": 329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cosine",
+          "word": "cosine",
+          "wordFrame": 620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "watch",
+          "word": "watch",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "early",
+          "word": "start",
+          "wordFrame": 1033,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "parameter",
+          "wordFrame": 1220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plunge",
+          "word": "plunge",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lower",
+          "word": "lower",
+          "wordFrame": 1642,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "act5_basins_vs_couplings",
       "kind": "body",
-      "title": "act5_basins_vs_couplings",
-      "apparatus": "l03-act5-slot-12",
+      "title": "盆地与耦合",
+      "apparatus": "shape-and-stability",
       "frames": 1992,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1096
+        1310,
+        1542,
+        1910
       ],
       "cues": {
         "open": 0,
-        "mid": 896,
-        "end": 1947
+        "pullBack": 26,
+        "schedule": 492,
+        "together": 685,
+        "ffn": 855,
+        "unit": 978,
+        "aspect": 1125,
+        "basins": 1237,
+        "optimizer": 1411,
+        "millions": 1588,
+        "spikes": 1818,
+        "next": 1960
       },
       "captions": [
         [
           0,
-          255,
+          305,
           "这也正是 CS336 坚持让大家亲手做实验的原因："
         ],
         [
-          255,
-          510,
+          305,
+          407,
           "纸上谈兵根本猜不到正则化项竟会摇身变成优化助推器，"
         ],
         [
-          510,
-          735,
+          407,
+          689,
           "甚至有人在训练中途随学习率同步调节权重衰减！"
         ],
         [
-          735,
-          847,
-          "总结第五幕：前馈倍数、"
+          689,
+          853,
+          "总结第五幕："
         ],
         [
-          847,
-          1102,
-          "头维比与纵横比一百全都稳坐在宽阔平坦的安全盆地里，"
+          853,
+          1150,
+          "前馈倍数、头维比与纵横比一百"
         ],
         [
-          1102,
-          1265,
+          1150,
+          1300,
+          "全都稳坐在宽阔平坦的安全盆地里，"
+        ],
+        [
+          1300,
+          1387,
           "尽可优先照顾 GPU 硬件效率；"
         ],
         [
-          1265,
-          1377,
+          1387,
+          1573,
           "唯独优化耦合暗藏玄机。"
         ],
         [
-          1377,
-          1592,
+          1573,
+          1682,
           "而当算力预算攀升到百万乃至千万美元量级时，"
         ],
         [
-          1592,
-          1807,
-          "比收敛慢致命百倍的威胁浮出水面——第六幕，"
+          1682,
+          1885,
+          "比收敛慢致命百倍的威胁浮出水面——"
         ],
         [
-          1807,
+          1885,
           1992,
-          "我们直面深层训练崩溃与两处指数雷区！"
+          "第六幕，我们直面深层训练崩溃与两处指数雷区！"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "weight_decay_lr_cooldown_synergy"
+      },
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "schedule",
+          "word": "schedule",
+          "wordFrame": 496,
+          "kind": "highlight"
+        },
+        {
+          "cue": "together",
+          "word": "Putting",
+          "wordFrame": 689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "4x",
+          "wordFrame": 859,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 982,
+          "kind": "number"
+        },
+        {
+          "cue": "aspect",
+          "word": "100",
+          "wordFrame": 1129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "basins",
+          "word": "forgiving",
+          "wordFrame": 1241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 1415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "millions",
+          "word": "multi",
+          "wordFrame": 1592,
+          "kind": "number"
+        },
+        {
+          "cue": "spikes",
+          "word": "Catastrophic",
+          "wordFrame": 1822,
+          "kind": "highlight"
+        }
       ]
     }
   ]
