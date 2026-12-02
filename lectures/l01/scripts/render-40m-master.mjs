@@ -8,6 +8,9 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
 import {editFrames} from '../src/edits.mjs';
+import {applyBackgroundPriority} from './render-native-canvas.mjs';
+
+applyBackgroundPriority();
 
 const rawArgs=process.argv.slice(2);
 const posArgs=rawArgs.filter(a=>!a.startsWith('--'));

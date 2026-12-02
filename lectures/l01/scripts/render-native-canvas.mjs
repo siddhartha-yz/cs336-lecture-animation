@@ -14,6 +14,14 @@ import browserTools from './local-browser.cjs';
 const require=createRequire(import.meta.url);
 const __filename=fileURLToPath(import.meta.url);
 
+export function applyBackgroundPriority(env=process.env){
+  if(env.CS336_RENDER_NORMAL_PRIORITY==='1'||env.CS336_RENDER_NORMAL_PRIORITY==='true')return;
+  try{os.setPriority(0,19);}catch{}
+  if(process.platform==='linux'){
+    try{spawnSync('ionice',['-c','3','-p',String(process.pid)],{stdio:'ignore'});}catch{}
+  }
+}
+
 export function isNativeCanvasAvailable(){
   try{require.resolve('@napi-rs/canvas');return true;}catch{return false;}
 }
@@ -288,6 +296,7 @@ export async function renderScenesNative({
   outPaths,workers,bitrate='8M',crf=18,fps=60,width=1920,height=1080,
 }){
   if(!scenes.length)return;
+  applyBackgroundPriority();
   const {ffmpegBin,useMjpegPipe,useNvenc}=selectNativePipeline(projectRoot);
   const cpuThreads=os.availableParallelism?.()??os.cpus().length;
   const defaultW=useNvenc?Math.min(6,Math.max(1,scenes.length)):Math.min(10,Math.max(2,Math.floor(cpuThreads/3)));
@@ -328,6 +337,7 @@ export async function renderRangesRemotionSharded({
   projectRoot,compositionId,ranges,outPaths,shards=4,concurrencyPerShard=4,bitrate='8M',crf=18,fps=60,width=1920,height=1080,
 }){
   if(!ranges.length)return;
+  applyBackgroundPriority();
   browserTools.applyGpuEnv();
   const {bundle}=await import('@remotion/bundler');
   const {openBrowser,renderMedia,selectComposition}=await import('@remotion/renderer');

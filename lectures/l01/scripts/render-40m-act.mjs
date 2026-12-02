@@ -14,6 +14,7 @@ import {createRequire} from 'node:module';
 import {editFrames,pictureFrames} from '../src/edits.mjs';
 import browserTools from './local-browser.cjs';
 import {
+  applyBackgroundPriority,
   bundleStoryRuntime,
   computeSceneHash,
   isNativeCanvasAvailable,
@@ -23,6 +24,7 @@ import {
 } from './render-native-canvas.mjs';
 
 const require=createRequire(import.meta.url);
+applyBackgroundPriority();
 browserTools.applyGpuEnv();
 
 const rawArgs=process.argv.slice(2);
