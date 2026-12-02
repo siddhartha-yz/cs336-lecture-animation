@@ -449,3 +449,79 @@ class V2WorkflowTests(unittest.TestCase):
             orchestrate_40m.parse_act_targets([1], issues=[24], prs=[31])
         with self.assertRaisesRegex(ValueError, "--render-only"):
             orchestrate_40m.parse_act_targets([1], issues=[24], render_only=True)
+
+    def test_codex_cloud_dispatch_orchestration_and_manifest_sync(self):
+        # 1. Manifest sanitizer strips absolute paths and keeps relative paths intact
+        raw_manifest = {
+            "fps": 60,
+            "full_wav": "/home/user/project/local/voice/l09/full.wav",
+            "total_frames": 180,
+            "cues": [
+                {"id": "c1", "act": 1, "frames": 180, "wav": "/home/user/project/local/voice/l09/cues/001.wav"},
+            ],
+        }
+        cleaned = lecture.sanitize_voice_manifest(raw_manifest, voice_dir="/home/user/project/local/voice/l09")
+        self.assertEqual(cleaned["full_wav"], "full.wav")
+        self.assertEqual(cleaned["cues"][0]["wav"], "cues/001.wav")
+
+        # 2. Codex Cloud command builder & validation
+        cmd = dispatch_codex.build_codex_cloud_command(
+            "demo prompt",
+            env_id="env_abc123",
+            branch="feat/l02-40m-act1",
+            attempts=2,
+            model="gpt-6.2-astra",
+            effort="max",
+            codex_bin="codex",
+        )
+        self.assertEqual(
+            cmd,
+            [
+                "codex", "cloud", "exec",
+                "--env", "env_abc123",
+                "--attempts", "2",
+                "--branch", "feat/l02-40m-act1",
+                "-c", 'model="gpt-6.2-astra"',
+                "-c", 'model_reasoning_effort="max"',
+                "demo prompt",
+            ],
+        )
+        with self.assertRaises(ValueError):
+            dispatch_codex.build_codex_cloud_command("p", env_id="env_x", attempts=5)
+
+        # 3. Cloud prompt adapts to intake voice-manifest fallback & skips remote git push
+        issue_prompt = dispatch_codex.build_issue_prompt(
+            {"number": 42, "title": "L02 Act 1", "body": "spec", "url": "https://example.invalid/42"},
+            in_cloud=True,
+        )
+        self.assertIn("Codex Cloud", issue_prompt)
+        self.assertIn("intake/<id>/voice-manifest.json", issue_prompt)
+        self.assertIn("codex cloud apply", issue_prompt)
+
+        # 4. Task ID & status parsers handle URL, bare ID, text, and JSON outputs
+        self.assertEqual(
+            dispatch_codex.parse_cloud_task_id("Submitted: https://chatgpt.com/codex/tasks/task_e_68f123abc"),
+            "task_e_68f123abc",
+        )
+        self.assertEqual(dispatch_codex.parse_cloud_task_id("task_abc123456"), "task_abc123456")
+        self.assertEqual(dispatch_codex.parse_cloud_task_status("[READY] diff available"), "ready")
+        self.assertEqual(dispatch_codex.parse_cloud_task_status("Status: in_progress"), "running")
+        self.assertEqual(dispatch_codex.parse_cloud_task_status('{"status": "failed"}'), "failed")
+
+        # 5. Orchestrator cloud plan defaults to all-acts parallel coding & render_workers=1
+        plan_cloud = orchestrate_40m.build_decoupled_plan(
+            "l02", [1, 2, 3, 4, 5, 6, 7], cloud=True, cloud_env="env_123", attempts=1,
+        )
+        self.assertEqual(plan_cloud["mode"], "cloud")
+        self.assertEqual(plan_cloud["codex_workers"], 7)
+        self.assertEqual(plan_cloud["render_workers"], 1)
+        self.assertTrue(plan_cloud["auto_render"])
+
+        plan_bon = orchestrate_40m.build_decoupled_plan(
+            "l02", [1, 2], cloud=True, cloud_env="env_123", attempts=3,
+        )
+        self.assertFalse(plan_bon["auto_render"])
+        plan_bon_apply = orchestrate_40m.build_decoupled_plan(
+            "l02", [1, 2], cloud=True, cloud_env="env_123", attempts=3, apply_attempt=2,
+        )
+        self.assertTrue(plan_bon_apply["auto_render"])

@@ -48,17 +48,21 @@ for(const f of walkFiles(actDir).filter(n=>/\.[tj]sx?$/.test(n))){
 }
 if(errors.length){console.error(errors.join('\n'));process.exit(1);}
 
-// 2. Verify against intake/l01/narration.json and local/voice/l01/voice-manifest.json
+// 2. Verify against intake/l01/narration.json and voice-manifest.json (local/voice preferred, intake fallback for cloud/CI)
 const narration=JSON.parse(fs.readFileSync('../../intake/l01/narration.json','utf8'));
 const expectedNar=narration.slice((actNo-1)*12,actNo*12);
 assert.equal(cut.scenes.length,expectedNar.length,`Act ${actNo} must have ${expectedNar.length} scenes`);
 assert.deepEqual(cut.scenes.map(s=>s.id),expectedNar.map(s=>s.id),`Act ${actNo} scene IDs must match narration.json`);
 
-const manifestPath=path.resolve('../../local/voice/l01/voice-manifest.json');
-if(fs.existsSync(manifestPath)){
+const manifestCandidates=[
+  path.resolve('../../local/voice/l01/voice-manifest.json'),
+  path.resolve('../../intake/l01/voice-manifest.json'),
+];
+const manifestPath=manifestCandidates.find(p=>fs.existsSync(p));
+if(manifestPath){
   const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
   const mCues=manifest.cues.filter(c=>c.act===actNo);
-  assert.deepEqual(cut.scenes.map(s=>s.frames),mCues.map(c=>c.frames),`Act ${actNo} scene frames must match voice-manifest.json`);
+  assert.deepEqual(cut.scenes.map(s=>s.frames),mCues.map(c=>c.frames),`Act ${actNo} scene frames must match ${path.relative(path.resolve('../..'),manifestPath)}`);
 }
 
 for(const [i,s] of cut.scenes.entries()){

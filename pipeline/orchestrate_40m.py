@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Decoupled multi-Act production orchestrator: independent Codex coding queue + host render queue + parallel review media prep."""
+"""Decoupled multi-Act production orchestrator: independent Codex (local or Cloud) coding queue + host render queue + parallel review media prep."""
 import argparse
 import asyncio
 import json
+import os
 from pathlib import Path
 import sys
 import time
 
+import dispatch_codex
 import render_host
 import review_clips
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CODEX_WORKERS = 4
 DEFAULT_RENDER_WORKERS = 2
+DEFAULT_CLOUD_RENDER_WORKERS = 1
 
 
 async def _run_async(cmd: list[str], cwd: Path = ROOT, env: dict | None = None) -> tuple[int, str, str]:
@@ -114,19 +117,32 @@ def parse_act_targets(
 def build_decoupled_plan(
     lecture: str,
     acts: list[int],
-    codex_workers: int = DEFAULT_CODEX_WORKERS,
-    render_workers: int = DEFAULT_RENDER_WORKERS,
+    codex_workers: int | None = None,
+    render_workers: int | None = None,
     engine: str = "auto",
     targets: dict[int, tuple[str, int] | None] | None = None,
+    cloud: bool = False,
+    cloud_env: str | None = None,
+    attempts: int = 1,
+    cloud_submit_only: bool = False,
+    apply_attempt: int | None = None,
 ) -> dict:
+    eff_codex = codex_workers if codex_workers is not None else (max(1, len(acts)) if cloud else DEFAULT_CODEX_WORKERS)
+    eff_render = render_workers if render_workers is not None else (DEFAULT_CLOUD_RENDER_WORKERS if cloud else DEFAULT_RENDER_WORKERS)
     plan = {
         "lecture": lecture.lower(),
         "acts": list(acts),
-        "codex_workers": max(1, int(codex_workers)),
-        "render_workers": max(1, int(render_workers)),
+        "mode": "cloud" if cloud else "local",
+        "codex_workers": max(1, int(eff_codex)),
+        "render_workers": max(1, int(eff_render)),
         "engine": engine,
         "branches": [f"feat/{lecture.lower()}-40m-act{a}" for a in acts],
     }
+    if cloud:
+        plan["cloud_env"] = (cloud_env or os.environ.get(dispatch_codex.CLOUD_ENV_VAR, "")).strip() or None
+        plan["attempts"] = int(attempts)
+        plan["cloud_submit_only"] = bool(cloud_submit_only)
+        plan["auto_render"] = not cloud_submit_only and (int(attempts) == 1 or apply_attempt is not None)
     if targets is not None:
         plan["targets"] = {
             str(a): (f"{targets[a][0]}#{targets[a][1]}" if targets.get(a) else "render-only")
@@ -144,6 +160,15 @@ async def run_act_decoupled(
     engine: str = "auto",
     concurrency: int | None = None,
     skip_codex: bool = False,
+    cloud: bool = False,
+    cloud_env: str | None = None,
+    cloud_branch: str | None = None,
+    attempts: int = 1,
+    apply_attempt: int | None = None,
+    cloud_submit_only: bool = False,
+    poll_interval: int = dispatch_codex.DEFAULT_CLOUD_POLL_SECONDS,
+    cloud_timeout: int = dispatch_codex.DEFAULT_CLOUD_TIMEOUT_SECONDS,
+    effort: str | None = None,
 ) -> dict:
     branch = f"feat/{lecture.lower()}-40m-act{act_no}"
     t0 = time.time()
@@ -151,35 +176,58 @@ async def run_act_decoupled(
     if not skip_codex and issue_or_pr is not None:
         kind, num = issue_or_pr
         flag = "--issue" if kind == "issue" else "--pr"
+        dispatch_cmd = [
+            sys.executable, "pipeline/dispatch_codex.py",
+            flag, str(num), "--worktree", branch, "--skip-post-render",
+        ]
+        if effort:
+            dispatch_cmd += ["--effort", effort]
+        if cloud:
+            dispatch_cmd += [
+                "--cloud",
+                "--cloud-env", dispatch_codex.resolve_cloud_env(cloud_env),
+                "--attempts", str(int(attempts)),
+                "--poll-interval", str(int(poll_interval)),
+                "--cloud-timeout", str(int(cloud_timeout)),
+            ]
+            if cloud_branch:
+                dispatch_cmd += ["--cloud-branch", cloud_branch]
+            if apply_attempt is not None:
+                dispatch_cmd += ["--apply-attempt", str(int(apply_attempt))]
+            if cloud_submit_only:
+                dispatch_cmd.append("--cloud-submit-only")
         async with codex_sem:
             tc0 = time.time()
-            rc, out, err = await _run_async([
-                sys.executable, "pipeline/dispatch_codex.py",
-                flag, str(num), "--worktree", branch, "--skip-post-render",
-            ])
+            rc, out, err = await _run_async(dispatch_cmd)
             codex_s = time.time() - tc0
             if rc != 0:
                 raise RuntimeError(f"[{lecture} Act {act_no}] Codex failed ({rc}):\n{err[-800:]}\n{out[-800:]}")
-    # Codex semaphore is now released immediately so another Act can code while this Act renders on host!
-    async with render_sem:
-        tr0 = time.time()
-        cmd = [
-            sys.executable, "pipeline/render_host.py",
-            lecture.lower(), "--act", str(act_no), "--worktree", branch,
-            "--engine", engine, "--skip-check",
-        ]
-        if concurrency is not None:
-            cmd += ["--concurrency", str(concurrency)]
-        rc, out, err = await _run_async(cmd)
-        render_s = time.time() - tr0
-        if rc != 0:
-            raise RuntimeError(f"[{lecture} Act {act_no}] Host render failed ({rc}):\n{err[-800:]}\n{out[-800:]}")
+    # Skip local host render if cloud submit-only or Best-of-N awaits manual attempt selection
+    should_render = not (cloud and (cloud_submit_only or (int(attempts) > 1 and apply_attempt is None)))
+    render_s = 0.0
+    if should_render:
+        # Codex semaphore is now released immediately so another Act can code while this Act renders on host!
+        async with render_sem:
+            tr0 = time.time()
+            cmd = [
+                sys.executable, "pipeline/render_host.py",
+                lecture.lower(), "--act", str(act_no), "--worktree", branch,
+                "--engine", engine, "--skip-check",
+            ]
+            if concurrency is not None:
+                cmd += ["--concurrency", str(concurrency)]
+            rc, out, err = await _run_async(cmd)
+            render_s = time.time() - tr0
+            if rc != 0:
+                raise RuntimeError(f"[{lecture} Act {act_no}] Host render failed ({rc}):\n{err[-800:]}\n{out[-800:]}")
     return {
         "lecture": lecture.lower(),
         "act": act_no,
         "branch": branch,
+        "mode": "cloud" if cloud else "local",
         "codex_seconds": round(codex_s, 1),
         "render_seconds": round(render_s, 1),
+        "render_skipped": not should_render,
         "total_seconds": round(time.time() - t0, 1),
     }
 
@@ -190,8 +238,17 @@ def main():
     p.add_argument("--acts", type=int, nargs="+", default=[1, 2, 3, 4, 5, 6, 7], help="要调度的分幕列表（默认 1..7）")
     p.add_argument("--issues", type=int, nargs="+", help="与 --acts 一一对应的 GitHub Issue 编号（用于 Codex 首轮编码）")
     p.add_argument("--prs", type=int, nargs="+", help="与 --acts 一一对应的 GitHub PR 编号（用于 Codex 返工）")
-    p.add_argument("--codex-workers", type=int, default=DEFAULT_CODEX_WORKERS, help=f"Codex 编码并发上限（默认 {DEFAULT_CODEX_WORKERS}）")
-    p.add_argument("--render-workers", type=int, default=DEFAULT_RENDER_WORKERS, help=f"宿主机渲染并发上限（默认 {DEFAULT_RENDER_WORKERS}）")
+    p.add_argument("--codex-workers", type=int, default=None, help=f"Codex 编码并发上限（本地默认 {DEFAULT_CODEX_WORKERS}，--cloud 默认全幕并发）")
+    p.add_argument("--render-workers", type=int, default=None, help=f"宿主机渲染并发上限（本地默认 {DEFAULT_RENDER_WORKERS}，--cloud 默认 {DEFAULT_CLOUD_RENDER_WORKERS} 以减轻本机负载）")
+    p.add_argument("--cloud", action="store_true", help="将全部 Codex 编码任务派发到 OpenAI Codex Cloud 云端容器，本机仅负责拉回 diff 后的低负载渲染")
+    p.add_argument("--cloud-env", default=None, help=f"Codex Cloud 环境 ID（缺省读取环境变量 {dispatch_codex.CLOUD_ENV_VAR}）")
+    p.add_argument("--cloud-branch", default=None, help="Codex Cloud 检出的远端分支（默认 Issue 用 main，PR 用 headRefName）")
+    p.add_argument("--attempts", type=int, default=1, help="Codex Cloud 每幕 Best-of-N 尝试次数（1..4，默认 1）")
+    p.add_argument("--apply-attempt", type=int, default=None, help="云端 Best-of-N 完成后显式指定 apply 第几个 attempt（1-based）")
+    p.add_argument("--cloud-submit-only", action="store_true", help="仅并发提交全部 Codex Cloud 任务后立刻退出，不等待也不渲染")
+    p.add_argument("--poll-interval", type=int, default=dispatch_codex.DEFAULT_CLOUD_POLL_SECONDS)
+    p.add_argument("--cloud-timeout", type=int, default=dispatch_codex.DEFAULT_CLOUD_TIMEOUT_SECONDS)
+    p.add_argument("--effort", choices=dispatch_codex.VALID_EFFORTS, default=None, help="可选覆盖 Codex 推理档位（如 max）")
     p.add_argument("--engine", choices=("auto", "native", "remotion"), default="auto")
     p.add_argument("--concurrency", type=int, help="可选覆盖单幕 Remotion 并发线程数")
     p.add_argument("--render-only", action="store_true", help="跳过 Codex，仅用双队列渲染指定分幕")
@@ -206,7 +263,18 @@ def main():
         except ValueError as exc:
             p.error(str(exc))
 
-    plan = build_decoupled_plan(a.lecture, a.acts, a.codex_workers, a.render_workers, a.engine, targets=targets)
+    if a.cloud and not a.render_only and not a.dry_run:
+        try:
+            dispatch_codex.resolve_cloud_env(a.cloud_env)
+        except ValueError as exc:
+            p.error(str(exc))
+
+    plan = build_decoupled_plan(
+        a.lecture, a.acts, a.codex_workers, a.render_workers, a.engine,
+        targets=targets, cloud=a.cloud, cloud_env=a.cloud_env,
+        attempts=a.attempts, cloud_submit_only=a.cloud_submit_only,
+        apply_attempt=a.apply_attempt,
+    )
     if a.dry_run:
         print(json.dumps(plan, ensure_ascii=False, indent=2))
         return
@@ -218,6 +286,11 @@ def main():
             run_act_decoupled(
                 a.lecture, act_no, targets[act_no], codex_sem, render_sem,
                 engine=a.engine, concurrency=a.concurrency, skip_codex=a.render_only,
+                cloud=a.cloud, cloud_env=a.cloud_env, cloud_branch=a.cloud_branch,
+                attempts=a.attempts, apply_attempt=a.apply_attempt,
+                cloud_submit_only=a.cloud_submit_only,
+                poll_interval=a.poll_interval, cloud_timeout=a.cloud_timeout,
+                effort=a.effort,
             )
             for act_no in a.acts
         ))

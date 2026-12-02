@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Dispatch a GitHub Issue or PR review rework to local Codex CLI (gpt-6.2-astra @ max), then render on host GPU."""
+"""Dispatch a GitHub Issue or PR review rework to local Codex CLI or Codex Cloud, then render on host GPU."""
 import argparse
 import json
+import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
+import time
 
 import render_host
 
@@ -14,6 +17,9 @@ DEFAULT_MODEL = "gpt-6.2-astra"
 DEFAULT_EFFORT = "max"
 DEFAULT_PR_EFFORT = "high"
 DEFAULT_SANDBOX = "workspace-write"
+DEFAULT_CLOUD_POLL_SECONDS = 20
+DEFAULT_CLOUD_TIMEOUT_SECONDS = 3600
+CLOUD_ENV_VAR = "CODEX_CLOUD_ENV"
 
 
 def fetch_gh_json(kind, number):
@@ -27,63 +33,92 @@ def fetch_gh_json(kind, number):
     return json.loads(out)
 
 
-def build_issue_prompt(issue, host_render=True, in_worktree=False):
-    if host_render:
+def build_issue_prompt(issue, host_render=True, in_worktree=False, in_cloud=False):
+    if in_cloud:
         render_step = (
-            "5. **沙箱内只做快速抽检，严禁跑全幕/全片母片长渲染**：用 `npm run still` 或 `<=120` 帧短片段抽检关键帧构图与接点无误即可；"
-            "退出后由外部宿主机 `pipeline/render_host.py` 直接启用原生 Canvas 2D 多核直渲快车道（或 Vulkan + `h264_nvenc` 分片）与镜头哈希缓存生成 `local/renders/<id>/` 审片母片。\n"
+            "5. **当前运行在 Codex Cloud 云端容器（无本地音频与独显）**：严禁跑整幕/全片 MP4 渲染；"
+            "请以 `intake/<id>/voice-manifest.json`（存在 `local/voice/<id>/voice-manifest.json` 时优先）作为 60fps 整数帧表基准，跑通全部静态/帧钟门禁即可。\n"
+        )
+        git_step = (
+            "6. **云端任务产出方式**：直接将最终代码改动留在当前工作树（无需执行 `git push` 或 `gh pr create`），"
+            "由宿主机通过 `codex cloud apply` 拉回本地 worktree 后统一执行高速渲染与分支提交。\n\n"
         )
     else:
-        render_step = (
-            "5. 本地渲染带声审片母片 MP4 到 `local/renders/<id>/`（严禁将音视频提交到 Git；无需切 `<10 MB` 小片）。\n"
-        )
-    if in_worktree:
-        git_step = (
-            "6. **当前运行在受管 Git worktree 沙箱中**：无需在沙箱内执行 `git commit` / `git push` / `gh pr create`，"
-            "完成代码与全部门禁校验后直接输出自检总结退出，由宿主机编排器统一执行高速渲染与分支同步。\n\n"
-        )
-    else:
-        git_step = (
-            f"6. 推送分支并提交 PR（正文关联 `Closes #{issue['number']}`，贴出自检与本地母片路径），给 PR 打上 `stage:in-review` 与 `owner:gemini`。\n\n"
-        )
+        if host_render:
+            render_step = (
+                "5. **沙箱内只做快速抽检，严禁跑全幕/全片母片长渲染**：用 `npm run still` 或 `<=120` 帧短片段抽检关键帧构图与接点无误即可；"
+                "退出后由外部宿主机 `pipeline/render_host.py` 直接启用原生 Canvas 2D 多核直渲快车道（或 Vulkan + `h264_nvenc` 分片）与镜头哈希缓存生成 `local/renders/<id>/` 审片母片。\n"
+            )
+        else:
+            render_step = (
+                "5. 本地渲染带声审片母片 MP4 到 `local/renders/<id>/`（严禁将音视频提交到 Git；无需切 `<10 MB` 小片）。\n"
+            )
+        if in_worktree:
+            git_step = (
+                "6. **当前运行在受管 Git worktree 沙箱中**：无需在沙箱内执行 `git commit` / `git push` / `gh pr create`，"
+                "完成代码与全部门禁校验后直接输出自检总结退出，由宿主机编排器统一执行高速渲染与分支同步。\n\n"
+            )
+        else:
+            git_step = (
+                f"6. 推送分支并提交 PR（正文关联 `Closes #{issue['number']}`，贴出自检与本地母片路径），给 PR 打上 `stage:in-review` 与 `owner:gemini`。\n\n"
+            )
+    step1 = (
+        f"1. 你在 Codex Cloud 容器内执行 Issue #{issue['number']}，无需修改远程 GitHub Issue 标签。\n"
+        if in_cloud
+        else f"1. 开始前先确认 Issue #{issue['number']} 状态（非 worktree 受管模式下切换为 `stage:in-progress`）。\n"
+    )
+    step2 = (
+        "2. 直接在当前检出分支的 `lectures/<id>/`（及本单授权的分片目录）内使用 Remotion 实现。\n"
+        if in_cloud
+        else "2. 从当前默认主干切出特性分支，仅在 `lectures/<id>/`（及本单授权的分片目录）内使用 Remotion 实现。\n"
+    )
     return (
         f"你正在本仓库执行 GitHub Issue #{issue['number']}（{issue['title']}）。\n"
         f"链接：{issue.get('url', '')}\n\n"
         "请严格遵循根目录 `AGENTS.md`：\n"
-        f"1. 开始前先确认 Issue #{issue['number']} 状态（非 worktree 受管模式下切换为 `stage:in-progress`）。\n"
-        "2. 从当前默认主干切出特性分支，仅在 `lectures/<id>/`（及本单授权的分片目录）内使用 Remotion 实现。\n"
-        "3. 严禁修改 `intake/<id>/` 定稿文本或已锁定的 Gemini TTS 音轨；所有镜头帧数严格遵循 `voice-manifest.json` 的 60fps 整数帧表。\n"
-        "4. 完成前必须跑通：`python3 pipeline/lecture.py check <id>`、`python3 pipeline/check_palette.py lectures/<id>`、`python3 -m unittest discover -s pipeline/tests`、`npm run typecheck`、`npm run check:frames`（已内置 `lint:visuals` 与并行分幕帧钟校验，无需重复单跑 `lint:visuals`）。\n"
+        + step1
+        + step2
+        + "3. 严禁修改 `intake/<id>/` 定稿文本或已锁定的 Gemini TTS 音轨；所有镜头帧数严格遵循 `voice-manifest.json`（优先 `local/voice/<id>/`，云端回退 `intake/<id>/`）的 60fps 整数帧表。\n"
+        + "4. 完成前必须跑通：`python3 pipeline/lecture.py check <id>`、`python3 pipeline/check_palette.py lectures/<id>`、`python3 -m unittest discover -s pipeline/tests`、`npm run typecheck`、`npm run check:frames`（已内置 `lint:visuals` 与并行分幕帧钟校验，无需重复单跑 `lint:visuals`）。\n"
         + render_step
         + git_step
         + "--- Issue 正文 ---\n"
-        f"{issue.get('body', '').strip()}\n"
+        + f"{issue.get('body', '').strip()}\n"
     )
 
 
-def build_pr_rework_prompt(pr, host_render=True, in_worktree=False):
+def build_pr_rework_prompt(pr, host_render=True, in_worktree=False, in_cloud=False):
     reviews = pr.get("reviews") or []
     latest_reviews = "\n\n".join(
         f"[{r.get('state', '')}] {r.get('body', '').strip()}"
         for r in reviews[-3:]
         if r.get("body", "").strip()
     )
-    if host_render:
+    if in_cloud:
         render_step = (
-            "3. **沙箱内只抽检受改动的坏镜/接点关键帧（`npm run still` 或 `<=120` 帧短片段），不要在沙箱内全幕/全片软编长渲染**："
-            "当你校验通过退出后，外部宿主机 `pipeline/render_host.py` 会自动调用本机 RTX 独显重新渲染更新 `local/renders/<id>/` 下的审片母片。\n"
+            "3. **当前运行在 Codex Cloud 云端容器**：严禁跑整幕/全片 MP4 渲染；跑通全部静态、配色与帧钟门禁即可。\n"
+        )
+        git_step = (
+            "4. **云端任务产出方式**：直接将修复改动留在当前工作树（无需执行 `git push`），"
+            "由宿主机通过 `codex cloud apply` 拉回本地 worktree 后执行高速重渲与分支推送。\n\n"
         )
     else:
-        render_step = "3. 重新渲染更新 `local/renders/<id>/` 下的本地审片母片。\n"
-    if in_worktree:
-        git_step = (
-            "4. **当前运行在受管 Git worktree 沙箱中**：无需在沙箱内执行 `git commit` / `git push`，"
-            "逐条修复并通过门禁后直接输出修复总结退出，由宿主机编排器执行独显重渲与分支同步。\n\n"
-        )
-    else:
-        git_step = (
-            f"4. 推送更新到 PR #{pr['number']}，在 PR 下评论说明逐条修复结果与最新母片路径，并将标签切回 `stage:in-review`、`owner:gemini`。\n\n"
-        )
+        if host_render:
+            render_step = (
+                "3. **沙箱内只抽检受改动的坏镜/接点关键帧（`npm run still` 或 `<=120` 帧短片段），不要在沙箱内全幕/全片软编长渲染**："
+                "当你校验通过退出后，外部宿主机 `pipeline/render_host.py` 会自动调用本机 RTX 独显重新渲染更新 `local/renders/<id>/` 下的审片母片。\n"
+            )
+        else:
+            render_step = "3. 重新渲染更新 `local/renders/<id>/` 下的本地审片母片。\n"
+        if in_worktree:
+            git_step = (
+                "4. **当前运行在受管 Git worktree 沙箱中**：无需在沙箱内执行 `git commit` / `git push`，"
+                "逐条修复并通过门禁后直接输出修复总结退出，由宿主机编排器执行独显重渲与分支同步。\n\n"
+            )
+        else:
+            git_step = (
+                f"4. 推送更新到 PR #{pr['number']}，在 PR 下评论说明逐条修复结果与最新母片路径，并将标签切回 `stage:in-review`、`owner:gemini`。\n\n"
+            )
     return (
         f"你正在返工 GitHub PR #{pr['number']}（{pr['title']}），分支：`{pr.get('headRefName', '')}`。\n"
         f"链接：{pr.get('url', '')}\n\n"
@@ -93,7 +128,7 @@ def build_pr_rework_prompt(pr, host_render=True, in_worktree=False):
         + render_step
         + git_step
         + "--- 最新 Review 意见 ---\n"
-        f"{latest_reviews or '请执行 gh pr view 查看完整 Review 与评论。'}\n"
+        + f"{latest_reviews or '请执行 gh pr view 查看完整 Review 与评论。'}\n"
     )
 
 
@@ -201,16 +236,160 @@ def resolve_effort(explicit_effort: str | None, is_pr: bool) -> str:
     return DEFAULT_PR_EFFORT if is_pr else DEFAULT_EFFORT
 
 
+def resolve_cloud_env(explicit_env: str | None) -> str:
+    env_id = (explicit_env or os.environ.get(CLOUD_ENV_VAR, "")).strip()
+    if not env_id:
+        raise ValueError(
+            f"Codex Cloud 模式必须通过 --cloud-env 或环境变量 {CLOUD_ENV_VAR} 指定环境 ID（先在 https://chatgpt.com/codex 创建仓库环境，或运行 codex cloud 查看）"
+        )
+    return env_id
+
+
+def build_codex_cloud_command(
+    prompt,
+    env_id,
+    branch=None,
+    attempts=1,
+    model=None,
+    effort=None,
+    codex_bin="codex",
+):
+    resolved_env = resolve_cloud_env(env_id)
+    attempts_int = int(attempts)
+    if attempts_int < 1 or attempts_int > 4:
+        raise ValueError(f"--attempts 必须在 1..4 之间，当前：{attempts!r}")
+    cmd = [codex_bin, "cloud", "exec", "--env", resolved_env, "--attempts", str(attempts_int)]
+    if branch and str(branch).strip():
+        cmd += ["--branch", str(branch).strip()]
+    if model:
+        cmd += ["-c", f'model="{model}"']
+    if effort:
+        if effort not in VALID_EFFORTS:
+            raise ValueError(f"effort 必须属于 {VALID_EFFORTS}，当前：{effort!r}")
+        cmd += ["-c", f'model_reasoning_effort="{effort}"']
+    cmd.append(prompt)
+    return cmd
+
+
+_CLOUD_TASK_PATTERNS = (
+    re.compile(r"/tasks/(task_[A-Za-z0-9_-]{6,})"),
+    re.compile(r"\b(task_[A-Za-z0-9_-]{6,})\b"),
+    re.compile(r"task[_\s-]*id\s*[:=]\s*([A-Za-z0-9_-]{8,})", re.I),
+)
+
+
+def parse_cloud_task_id(output: str) -> str | None:
+    if not output:
+        return None
+    for pat in _CLOUD_TASK_PATTERNS:
+        m = pat.search(output)
+        if m:
+            return m.group(1)
+    return None
+
+
+_READY_TOKENS = ("ready", "completed", "succeeded", "done", "applied")
+_FAILED_TOKENS = ("failed", "error", "errored", "cancelled", "canceled", "aborted")
+_RUNNING_TOKENS = ("pending", "queued", "running", "in_progress", "in-progress", "working", "processing", "starting")
+
+
+def parse_cloud_task_status(output: str) -> str:
+    text = (output or "").strip()
+    if not text:
+        return "unknown"
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            raw_state = str(parsed.get("status") or parsed.get("state") or "").strip().lower()
+            if raw_state in _FAILED_TOKENS:
+                return "failed"
+            if raw_state in _READY_TOKENS:
+                return "ready"
+            if raw_state in _RUNNING_TOKENS:
+                return "running"
+    except json.JSONDecodeError:
+        pass
+    low = text.lower()
+    # Prefer bracketed / labeled status lines first so arbitrary prompt words don't cause false positives.
+    for pat in (
+        re.compile(r"\[([a-z_-]+)\]"),
+        re.compile(r"\b(?:status|state)\s*[:=]\s*([a-z_-]+)"),
+    ):
+        for m in pat.finditer(low):
+            tok = m.group(1)
+            if tok in _FAILED_TOKENS:
+                return "failed"
+            if tok in _READY_TOKENS:
+                return "ready"
+            if tok in _RUNNING_TOKENS:
+                return "running"
+    for tok in _FAILED_TOKENS:
+        if re.search(rf"\b{re.escape(tok)}\b", low):
+            return "failed"
+    for tok in _READY_TOKENS:
+        if re.search(rf"\b{re.escape(tok)}\b", low):
+            return "ready"
+    for tok in _RUNNING_TOKENS:
+        if re.search(rf"\b{re.escape(tok)}\b", low):
+            return "running"
+    return "unknown"
+
+
+def wait_for_cloud_task(
+    task_id: str,
+    codex_bin: str = "codex",
+    poll_seconds: int = DEFAULT_CLOUD_POLL_SECONDS,
+    timeout_seconds: int = DEFAULT_CLOUD_TIMEOUT_SECONDS,
+) -> tuple[str, str]:
+    deadline = time.time() + max(1, int(timeout_seconds))
+    last_out = ""
+    while True:
+        proc = subprocess.run(
+            [codex_bin, "cloud", "status", task_id],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        last_out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
+        state = parse_cloud_task_status(last_out)
+        if state in ("ready", "failed"):
+            return state, last_out
+        if time.time() >= deadline:
+            return "timeout", last_out
+        time.sleep(max(1, int(poll_seconds)))
+
+
+def apply_cloud_task(
+    task_id: str,
+    workdir: Path,
+    attempt: int | None = None,
+    codex_bin: str = "codex",
+) -> None:
+    cmd = [codex_bin, "cloud", "apply"]
+    if attempt is not None:
+        cmd += ["--attempt", str(int(attempt))]
+    cmd.append(task_id)
+    subprocess.run(cmd, cwd=workdir, check=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     target = p.add_mutually_exclusive_group(required=True)
-    target.add_argument("--issue", type=int, help="派发给 Codex CLI 的 GitHub Issue 编号")
+    target.add_argument("--issue", type=int, help="派发给 Codex 的 GitHub Issue 编号")
     target.add_argument("--pr", type=int, help="需要返工的 GitHub PR 编号")
     p.add_argument("--model", default=DEFAULT_MODEL, help=f"Codex 模型（默认 {DEFAULT_MODEL}）")
     p.add_argument("--effort", default=None, choices=VALID_EFFORTS, help=f"推理档位（默认 --issue 用 {DEFAULT_EFFORT}，--pr 局部返工用 {DEFAULT_PR_EFFORT}）")
     p.add_argument("--sandbox", default=DEFAULT_SANDBOX, choices=("read-only", "workspace-write", "danger-full-access"))
     p.add_argument("--no-network", action="store_true", help="禁止 workspace-write 沙箱联网（默认允许以支持 gh/git push）")
-    p.add_argument("--worktree", help="在 local/worktrees/<branch> 下使用隔离 Git worktree 并发运行 Codex（如 feat/l01-40m-act3）")
+    p.add_argument("--worktree", help="在 local/worktrees/<branch> 下使用隔离 Git worktree 并发运行或接收云端 diff（如 feat/l01-40m-act3）")
+    p.add_argument("--cloud", action="store_true", help="提交到 OpenAI Codex Cloud 云端容器执行（零本机编码负载，支持 --attempts Best-of-N）")
+    p.add_argument("--cloud-env", default=None, help=f"Codex Cloud 环境 ID（缺省读取环境变量 {CLOUD_ENV_VAR}）")
+    p.add_argument("--cloud-branch", default=None, help="Codex Cloud 检出的远端分支（默认 PR 用 headRefName，Issue 用 main）")
+    p.add_argument("--attempts", type=int, default=1, help="Codex Cloud 并行 Best-of-N 尝试次数（1..4，默认 1）")
+    p.add_argument("--apply-attempt", type=int, default=None, help="云端完成后显式指定 apply 第几个 attempt（1-based；当 --attempts>1 时需指定才会自动 apply）")
+    p.add_argument("--cloud-submit-only", action="store_true", help="仅提交 Codex Cloud 任务并记录 task_id 后立即返回，不等待也不本地 apply")
+    p.add_argument("--poll-interval", type=int, default=DEFAULT_CLOUD_POLL_SECONDS, help=f"Codex Cloud 状态轮询间隔秒数（默认 {DEFAULT_CLOUD_POLL_SECONDS}s）")
+    p.add_argument("--cloud-timeout", type=int, default=DEFAULT_CLOUD_TIMEOUT_SECONDS, help=f"Codex Cloud 最长等待秒数（默认 {DEFAULT_CLOUD_TIMEOUT_SECONDS}s）")
     p.add_argument("--codex-render", action="store_true", help="回退为在 Codex 沙箱内软渲染母片（默认在沙箱外由宿主机高速渲染）")
     p.add_argument("--skip-post-render", action="store_true", help="Codex 退出后跳过自动触发 render_host.py（供双信号量编排器解耦调度）")
     p.add_argument("--sync-pr", action="store_true", help="--worktree 模式下在宿主机自动提交 lectures/ 改动并推送到远端分支")
@@ -225,24 +404,30 @@ def main():
     if not codex_bin and not a.dry_run:
         p.exit(1, "未找到 codex 命令，请先安装 @openai/codex 并加入 PATH\n")
 
+    if a.apply_attempt is not None and (a.apply_attempt < 1 or a.apply_attempt > a.attempts):
+        p.exit(2, f"--apply-attempt ({a.apply_attempt}) 必须在 1..{a.attempts} 之间\n")
+
     host_render = not a.codex_render
     in_wt = bool(a.worktree)
+    in_cloud = bool(a.cloud)
     resolved_effort = resolve_effort(a.effort, is_pr=(a.pr is not None))
     wt_suffix = f"-{Path(a.worktree).name.replace('/', '__')}" if a.worktree else ""
     if a.issue is not None:
         data = fetch_gh_json("issue", a.issue)
-        prompt = build_issue_prompt(data, host_render=host_render, in_worktree=in_wt)
+        prompt = build_issue_prompt(data, host_render=host_render, in_worktree=in_wt, in_cloud=in_cloud)
         out_file = ROOT / "local" / "codex-runs" / f"issue-{a.issue}{wt_suffix}-last.md"
         branch_hint = a.worktree or ""
+        default_cloud_branch = "main"
     else:
         data = fetch_gh_json("pr", a.pr)
-        prompt = build_pr_rework_prompt(data, host_render=host_render, in_worktree=in_wt)
+        prompt = build_pr_rework_prompt(data, host_render=host_render, in_worktree=in_wt, in_cloud=in_cloud)
         out_file = ROOT / "local" / "codex-runs" / f"pr-{a.pr}{wt_suffix}-last.md"
         branch_hint = a.worktree or data.get("headRefName", "")
+        default_cloud_branch = data.get("headRefName") or "main"
 
     workdir = (
         prepare_worktree(a.worktree)
-        if (a.worktree and not a.dry_run)
+        if (a.worktree and not a.dry_run and not a.cloud_submit_only)
         else (ROOT / "local" / "worktrees" / str(a.worktree).replace("/", "__") if a.worktree else ROOT)
     )
 
@@ -256,16 +441,33 @@ def main():
     else:
         r_target = render_host.infer_render_target(branch_hint, data.get("title", ""))
 
-    cmd = build_codex_command(
-        prompt,
-        model=a.model,
-        effort=resolved_effort,
-        sandbox=a.sandbox,
-        allow_network=not a.no_network,
-        output_file=out_file,
-        codex_bin=codex_bin or "codex",
-        workdir=workdir,
-    )
+    if in_cloud:
+        try:
+            cloud_env = resolve_cloud_env(a.cloud_env)
+            cloud_branch = a.cloud_branch or default_cloud_branch
+            cmd = build_codex_cloud_command(
+                prompt,
+                env_id=cloud_env,
+                branch=cloud_branch,
+                attempts=a.attempts,
+                model=a.model,
+                effort=resolved_effort,
+                codex_bin=codex_bin or "codex",
+            )
+        except ValueError as exc:
+            p.exit(2, f"{exc}\n")
+    else:
+        cmd = build_codex_command(
+            prompt,
+            model=a.model,
+            effort=resolved_effort,
+            sandbox=a.sandbox,
+            allow_network=not a.no_network,
+            output_file=out_file,
+            codex_bin=codex_bin or "codex",
+            workdir=workdir,
+        )
+
     if a.dry_run:
         print("CMD:", " ".join(cmd[:-1]), "<PROMPT>")
         if host_render and r_target:
@@ -274,10 +476,55 @@ def main():
         return
 
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(cmd, check=True)
-    print(f"Codex 执行结束，最终回复已保存至：{out_file}")
+    applied_diff = True
+    if in_cloud:
+        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        combined = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
+        out_file.write_text(combined + "\n", encoding="utf-8")
+        if proc.returncode != 0:
+            p.exit(proc.returncode, f"Codex Cloud 提交失败：\n{combined}\n")
+        task_id = parse_cloud_task_id(combined)
+        meta_file = out_file.with_suffix(".cloud.json")
+        meta = {
+            "task_id": task_id,
+            "env_id": cloud_env,
+            "branch": cloud_branch,
+            "attempts": a.attempts,
+            "worktree": a.worktree,
+            "status": "submitted",
+        }
+        meta_file.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"Codex Cloud 任务已提交：task_id={task_id or '(未解析)'}，记录见 {meta_file}")
+        if a.cloud_submit_only:
+            return
+        if not task_id:
+            p.exit(1, f"无法从 Codex Cloud 输出中解析 task_id，请检查 {out_file}\n")
+        state, status_out = wait_for_cloud_task(
+            task_id,
+            codex_bin=codex_bin or "codex",
+            poll_seconds=a.poll_interval,
+            timeout_seconds=a.cloud_timeout,
+        )
+        meta["status"] = state
+        meta["last_status_output"] = status_out
+        meta_file.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if state != "ready":
+            p.exit(1, f"Codex Cloud 任务 {task_id} 未成功就绪（状态：{state}）：\n{status_out}\n")
+        if a.attempts > 1 and a.apply_attempt is None:
+            applied_diff = False
+            print(
+                f"Codex Cloud 任务 {task_id} 的 {a.attempts} 份 Best-of-N 方案已全部就绪；"
+                f"请先用 `codex cloud diff {task_id} --attempt 1..{a.attempts}` 或在 chatgpt.com/codex 挑选最优版本后，"
+                f"执行 `codex cloud apply {task_id} --attempt <k>` 落地。"
+            )
+        else:
+            apply_cloud_task(task_id, workdir=workdir, attempt=a.apply_attempt, codex_bin=codex_bin or "codex")
+            print(f"已将 Codex Cloud 任务 {task_id} 的 diff 应用至：{workdir}")
+    else:
+        subprocess.run(cmd, check=True)
+        print(f"Codex 执行结束，最终回复已保存至：{out_file}")
 
-    if host_render and not a.skip_post_render and r_target:
+    if applied_diff and host_render and not a.skip_post_render and r_target:
         render_host.render_target(
             r_target,
             worktree=a.worktree,
@@ -286,7 +533,7 @@ def main():
             skip_check=True,
         )
 
-    if a.worktree and a.sync_pr:
+    if applied_diff and a.worktree and a.sync_pr:
         subprocess.run(["git", "add", "lectures"], cwd=workdir, check=True)
         if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=workdir).returncode != 0:
             msg = f"feat: update implementation for {'Issue #' + str(a.issue) if a.issue else 'PR #' + str(a.pr)}"

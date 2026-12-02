@@ -88,6 +88,56 @@ def new(ident, dir, title, format, tts_engine="gemini", voice=None, no_music=Fal
     print(dir)
 
 
+def sanitize_voice_manifest(data, voice_dir=None):
+    """Strip any machine-local absolute paths from voice-manifest.json so pure timing metadata is safe for Git / Codex Cloud."""
+    base = Path(voice_dir).resolve() if voice_dir is not None else None
+
+    def clean_path(val):
+        if not isinstance(val, str) or not val:
+            return val
+        p = Path(val)
+        if not p.is_absolute():
+            return val
+        if base is not None:
+            try:
+                return p.resolve().relative_to(base).as_posix()
+            except ValueError:
+                pass
+        return p.name
+
+    def walk(obj, key=None):
+        if isinstance(obj, dict):
+            return {k: walk(v, k) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [walk(v, key) for v in obj]
+        if isinstance(obj, str) and (key in ("wav", "full_wav", "path", "file") or obj.startswith("/")):
+            return clean_path(obj)
+        return obj
+
+    return walk(data)
+
+
+def sync_manifest(ident, intake_dir, src_manifest=None):
+    """Copy a sanitized timing-only voice-manifest.json from local/voice/<id>/ into intake/<id>/ for Codex Cloud & CI."""
+    lecture_number(ident)
+    check(ident, intake_dir)
+    src = Path(src_manifest) if src_manifest is not None else (ROOT / "local" / "voice" / ident / "voice-manifest.json")
+    if not src.is_file():
+        raise ValueError(f"{ident}: 未找到配音帧表 {src}")
+    raw = read(src)
+    cleaned = sanitize_voice_manifest(raw, voice_dir=src.parent)
+    if cleaned.get("fps") != 60:
+        raise ValueError(f"{ident}: voice-manifest.json fps 必须为 60，当前：{cleaned.get('fps')!r}")
+    nar_ids = [c["id"] for c in read(intake_dir / "narration.json")]
+    man_ids = [c["id"] for c in cleaned.get("cues", [])]
+    if man_ids != nar_ids:
+        raise ValueError(f"{ident}: voice-manifest.json 意群列表（{len(man_ids)} 条）与 narration.json（{len(nar_ids)} 条）不完全一致")
+    dst = intake_dir / "voice-manifest.json"
+    dst.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{ident}: 已同步纯帧表 -> {dst} ({len(man_ids)} 镜, {cleaned.get('total_frames')}f)")
+    return dst
+
+
 def check(ident, dir, draft_ok=False):
     k = lecture_number(ident)
     b = read(dir / "brief.json")
@@ -133,6 +183,22 @@ def check(ident, dir, draft_ok=False):
         raise ValueError(f"{ident}: storyboard.md 第 {mismatch[0]} 镜 ID ({mismatch[2]!r}) 与 narration.json ({mismatch[1]!r}) 不一致")
     elif sb_cues and len(sb_cues) >= max(1, int(len(nar_cues) * 0.9)) and len(sb_cues) != len(nar_cues):
         raise ValueError(f"{ident}: storyboard.md 编号分镜条数 ({len(sb_cues)}) 与 narration.json ({len(nar_cues)}) 不一致")
+    vm_path = dir / "voice-manifest.json"
+    if vm_path.is_file():
+        vm = read(vm_path)
+        if vm.get("fps") != 60:
+            raise ValueError(f"{ident}: intake/voice-manifest.json fps 必须为 60")
+        vm_ids = [c["id"] for c in vm.get("cues", [])]
+        if vm_ids != nar_cues:
+            raise ValueError(f"{ident}: intake/voice-manifest.json 意群与 narration.json 不一致")
+        for key in ("full_wav",):
+            val = vm.get(key)
+            if isinstance(val, str) and val.startswith("/"):
+                raise ValueError(f"{ident}: intake/voice-manifest.json 不得包含本机绝对路径：{val}")
+        for cue in vm.get("cues", []):
+            wav = cue.get("wav")
+            if isinstance(wav, str) and wav.startswith("/"):
+                raise ValueError(f"{ident}: intake/voice-manifest.json cue {cue.get('id')} 不得包含本机绝对路径：{wav}")
     print(f"{ident}: 源稿准备完成")
     return b
 
@@ -155,7 +221,7 @@ def bootstrap(brief, target):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     rs = p.add_subparsers(dest="action", required=True)
-    for act in ("new", "check", "bootstrap", "voice-queue", "check-all"):
+    for act in ("new", "check", "bootstrap", "voice-queue", "sync-manifest", "check-all"):
         c = rs.add_parser(act)
         if act != "check-all":
             c.add_argument("id")
@@ -173,6 +239,8 @@ def main():
             )
         if act == "voice-queue":
             c.add_argument("--out", required=True, type=Path)
+        if act == "sync-manifest":
+            c.add_argument("--src", type=Path, help="源 voice-manifest.json 路径（默认 local/voice/<id>/voice-manifest.json）")
     a = p.parse_args()
     try:
         if a.action == "check-all":
@@ -194,6 +262,9 @@ def main():
                 no_music=a.no_music,
                 source_mode=a.source_mode,
             )
+            return
+        if a.action == "sync-manifest":
+            sync_manifest(a.id, intake, src_manifest=a.src)
             return
         brief = check(a.id, intake)
         if a.action == "bootstrap":
