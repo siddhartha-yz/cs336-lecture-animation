@@ -69,23 +69,23 @@ const paperRows=[
 // GQA-8 is the measured model. The adjacent eight-query, TWO-group mechanism is not its benchmark.
 function measurement(g:Stage,b:Clock,a:number){
   if(a<=0)return;
-  g.paper([189,148,970,633],a);
-  txt(g,'T5-XXL',250,211,43,P.bg,a,'left','source');
-  txt(g,'TPUv4',1092,209,27,P.bg,a,'right','source');
+  g.glass([189,148,970,633],P.cyan,a);
+  txt(g,'T5-XXL',250,211,43,P.white,a,'left','source');
+  txt(g,'TPUv4',1092,209,27,P.lightCyan,a,'right','source');
   const x0=335,x1=1068,y0=608,y1=309;
   const X=(t:number)=>x0+(x1-x0)*t/1.65;
   const Y=(s:number)=>y0-(s-46.4)*(y0-y1)/.95;
-  txt(g,'Downstream score',250,277,25,P.bg,a,'left');
-  line(g,x0,y0,x1+10,y0,P.bg,1.7,a,true);line(g,x0,y0,x0,y1-10,P.bg,1.7,a,true);
+  txt(g,'Downstream score',250,277,25,P.lightCyan,a,'left');
+  line(g,x0,y0,x1+10,y0,P.axis,1.7,a,true);line(g,x0,y0,x0,y1-10,P.axis,1.7,a,true);
   for(const v of [0,.5,1,1.5]){
-    const x=X(v);line(g,x,y0,x,y0+8,P.bg,1.3,a);
-    txt(g,v.toFixed(v%1===0?0:1),x,y0+30,23,P.bg,a,'center','number');
+    const x=X(v);line(g,x,y0,x,y0+8,P.axis,1.3,a);
+    txt(g,v.toFixed(v%1===0?0:1),x,y0+30,23,P.white,a,'center','number');
   }
   for(const v of [46.5,47.0]){
-    const y=Y(v);line(g,x0-9,y,x0,y,P.bg,1.5,a);
-    txt(g,v.toFixed(1),x0-17,y,23,P.bg,a,'right','number');
+    const y=Y(v);line(g,x0-9,y,x0,y,P.axis,1.5,a);
+    txt(g,v.toFixed(1),x0-17,y,23,P.white,a,'right','number');
   }
-  txt(g,'Time / sample (s)',(x0+x1)/2,680,29,P.bg,a);
+  txt(g,'Time / sample (s)',(x0+x1)/2,680,29,P.white,a);
   const show=on(b,'point',28),lat=on(b,'latency',32),qual=on(b,'quality',32);
   const [mq,gq,mh]=paperRows;
   g.line([X(mq.time),Y(mq.score),X(mq.time),y0],P.axis,1.5,lat*a,false,false,true);
@@ -94,13 +94,13 @@ function measurement(g:Stage,b:Clock,a:number){
   g.line([X(mh.time),Y(mh.score),X(mh.time),Y(gq.score)],P.axis,1.6,qual*a,false,false,true);
   for(const p of paperRows){
     const hi=p===gq?show:1, x=X(p.time), y=Y(p.score);
-    g.dot(x,y,p===gq?12:9,P.bg,a*hi,true);
+    g.dot(x,y,p===gq?12:9,P.white,a*hi,true);
     g.dot(x,y,p===gq?8.5:6,p.color,a*hi,true);
     const right=p!==mh;
-    txt(g,p.name,x+(right?24:-17),y-20,29,P.bg,a*hi,right?'left':'right');
-    txt(g,p.time.toFixed(2)+' s  /  '+p.score.toFixed(1),x+(right?24:-17),y+16,24,P.bg,a*hi,right?'left':'right','number');
+    txt(g,p.name,x+(right?24:-17),y-20,29,p.color,a*hi,right?'left':'right');
+    txt(g,p.time.toFixed(2)+' s  /  '+p.score.toFixed(1),x+(right?24:-17),y+16,24,P.white,a*hi,right?'left':'right','number');
   }
-  g.text('Ainslie et al., 2023',1113,743,22,'source',{font:'serif',align:'right',color:P.bg,a});
+  g.text('Ainslie et al., 2023',1113,743,22,'source',{font:'serif',align:'right',color:P.axis,a});
 }
 export function gqa(g:Stage,b:Clock){
   const cardIn=ease((b.frame-b.row.cues.paper-20)/18);
