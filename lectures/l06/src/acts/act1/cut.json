@@ -17,864 +17,1647 @@
       "id": "from_gpu_concepts_to_live_kernels",
       "kind": "body",
       "title": "撕开黑盒 · Tearing Open PyTorch",
-      "apparatus": "l06-act1-slot-1",
+      "apparatus": "roofline / executable source / kernel cross-section",
       "frames": 1609,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        885
+        472,
+        926,
+        1578
       ],
       "cues": {
         "open": 0,
-        "mid": 724,
-        "end": 1564
+        "roof": 161,
+        "intensity": 364,
+        "assignment": 674,
+        "script": 747,
+        "filename": 857,
+        "shell": 1178,
+        "slice": 1219,
+        "profile": 1310,
+        "ptx": 1378,
+        "cuda": 1479,
+        "triton": 1504
       },
       "captions": [
         [
-          5,
-          145,
+          0,
+          119,
           "欢迎回到斯坦福 CS336 第六讲。"
         ],
         [
-          145,
-          301,
-          "上一讲 Tatsu 从宏观视角梳"
+          119,
+          558,
+          "上一讲 Tatsu 从宏观视角梳理了 GPU 架构与屋顶线法则，"
         ],
         [
-          301,
-          454,
-          "理了 GPU 架构与屋顶线法则，"
+          558,
+          740,
+          "今天 Percy Liang 正式发布第二次大作业 Systems，"
         ],
         [
-          454,
-          632,
-          "今天 Percy Liang 正式"
-        ],
-        [
-          632,
-          749,
-          "发布第二次大作业 Systems，"
-        ],
-        [
-          749,
-          962,
+          740,
+          949,
           "并打开可执行代码 lecture 06.py，"
         ],
         [
-          962,
-          1215,
+          949,
+          1257,
           "带我们亲手撕开 PyTorch 的高层抽象黑盒："
         ],
         [
-          1215,
-          1334,
+          1257,
+          1411,
           "先做精准测速与剖析，"
         ],
         [
-          1334,
-          1452,
-          "再从零手写 CUDA 与 "
-        ],
-        [
-          1452,
+          1411,
           1609,
-          "Triton 算子核函数！"
+          "再从零手写 CUDA 与 Triton 算子核函数！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "roof",
+          "wordFrame": 161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intensity",
+          "wordFrame": 364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assignment",
+          "wordFrame": 674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "script",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filename",
+          "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shell",
+          "wordFrame": 1178,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "wordFrame": 1219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "profile",
+          "wordFrame": 1310,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptx",
+          "wordFrame": 1378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuda",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triton",
+          "wordFrame": 1504,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "gpu_generations_a100_h100_b200",
       "kind": "body",
       "title": "流式多处理器 · 108 → 148 SMs",
-      "apparatus": "l06-act1-slot-2",
+      "apparatus": "three dies / SM and HBM scales",
       "frames": 1732,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        953
+        740,
+        1415,
+        1695
       ],
       "cues": {
         "open": 0,
-        "mid": 779,
-        "end": 1687
+        "ampere": 420,
+        "hopper": 471,
+        "blackwell": 522,
+        "probe": 558,
+        "sm": 921,
+        "band": 1107,
+        "a100sm": 1190,
+        "b200sm": 1315,
+        "bandwidth": 1525,
+        "eight": 1589
       },
       "captions": [
         [
-          40,
-          201,
+          0,
+          300,
           "动笔写核函数之前，先把物理芯片坐标对齐。"
         ],
         [
-          201,
-          330,
-          "纵观英伟达从 A100、"
+          300,
+          783,
+          "纵观英伟达从 A100、H100 到最新 Blackwell B200 的三代演进，"
         ],
         [
-          330,
-          440,
-          "H100 到最新 Blackw"
-        ],
-        [
-          440,
-          563,
-          "ell B200 的三代演进，"
-        ],
-        [
-          563,
-          745,
+          783,
+          1066,
           "单颗芯片上的流式多处理器 SM 数量十分稳定，"
         ],
         [
-          745,
-          950,
-          "始终维持在 100 到 200 之间"
+          1066,
+          1190,
+          "始终维持在 100 到 200 之间——"
         ],
         [
-          950,
-          1108,
-          "——A100 有 108 个 SM，"
+          1190,
+          1306,
+          "A100 有 108 个 SM，"
         ],
         [
-          1108,
-          1299,
+          1306,
+          1442,
           "课堂实测的 B200 有 148 个 SM；"
         ],
         [
-          1299,
-          1463,
+          1442,
+          1580,
           "真正跨代猛涨的是片外高带宽显存 HBM，"
         ],
         [
-          1463,
+          1580,
           1732,
           "在 B200 上总带宽已冲上每秒 8 TB。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "ampere",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hopper",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blackwell",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probe",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sm",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "band",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "a100sm",
+          "wordFrame": 1190,
+          "kind": "number"
+        },
+        {
+          "cue": "b200sm",
+          "wordFrame": 1315,
+          "kind": "number"
+        },
+        {
+          "cue": "bandwidth",
+          "wordFrame": 1525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "wordFrame": 1589,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "sm_sram_registers_l1_l2_hierarchy",
       "kind": "body",
       "title": "寄存器堆 · 256 KB Registers/SM",
-      "apparatus": "l06-act1-slot-3",
+      "apparatus": "register file, partitioned SRAM and inverted memory ladders",
       "frames": 1939,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1066
+        874,
+        1500,
+        1890
       ],
       "cues": {
         "open": 0,
-        "mid": 873,
-        "end": 1894
+        "sm": 99,
+        "capacity": 153,
+        "rate": 186,
+        "registers": 439,
+        "count": 497,
+        "bits": 639,
+        "kb": 765,
+        "sram": 1000,
+        "split": 1010,
+        "l1": 1263,
+        "shared": 1362,
+        "range": 1407,
+        "outside": 1681,
+        "l2": 1775,
+        "farthest": 1807,
+        "hbm": 1901
       },
       "captions": [
         [
-          43,
-          118,
+          0,
+          107,
           "推进单个 SM 内部，"
         ],
         [
-          118,
-          284,
+          107,
+          290,
           "存储容量与读写速度呈现严格倒挂。"
         ],
         [
-          284,
-          454,
+          290,
+          497,
           "最贴近算术单元的是寄存器堆："
         ],
         [
-          454,
-          608,
-          "每个 SM 拥有 65,5"
+          497,
+          727,
+          "每个 SM 拥有 65,536 个 32 位寄存器，"
         ],
         [
-          608,
-          841,
-          "36 个 32 位寄存器，合 256 KB；"
+          727,
+          943,
+          "合 256 KB；"
         ],
         [
-          841,
-          1112,
+          943,
+          1209,
           "紧挨着它的是同一块片上高速 SRAM，"
         ],
         [
-          1112,
-          1278,
+          1209,
+          1295,
           "一面划给硬件管理的 L1 缓存，"
         ],
         [
-          1278,
-          1421,
+          1295,
+          1681,
           "一面划给程序员操控的共享内存；"
         ],
         [
-          1421,
-          1680,
+          1681,
+          1800,
           "往外是全芯片共用的数十兆 L2 缓存，"
         ],
         [
-          1680,
+          1800,
           1939,
           "最远端才是容量巨大却相对最慢的 HBM。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "sm",
+          "wordFrame": 99,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "wordFrame": 153,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "wordFrame": 186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "registers",
+          "wordFrame": 439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "wordFrame": 497,
+          "kind": "number"
+        },
+        {
+          "cue": "bits",
+          "wordFrame": 639,
+          "kind": "number"
+        },
+        {
+          "cue": "kb",
+          "wordFrame": 765,
+          "kind": "number"
+        },
+        {
+          "cue": "sram",
+          "wordFrame": 1000,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "wordFrame": 1010,
+          "kind": "highlight"
+        },
+        {
+          "cue": "l1",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "range",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "wordFrame": 1681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "l2",
+          "wordFrame": 1775,
+          "kind": "highlight"
+        },
+        {
+          "cue": "farthest",
+          "wordFrame": 1807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "wordFrame": 1901,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "execution_hierarchy_threads_blocks_grids",
       "kind": "body",
       "title": "单点线程 · Thread f(i)",
-      "apparatus": "l06-act1-slot-4",
+      "apparatus": "kernel grid, CTAs and their SM memory bindings",
       "frames": 1954,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1075
+        778,
+        1309,
+        1780
       ],
       "cues": {
         "open": 0,
-        "mid": 879,
-        "end": 1909
+        "levels": 244,
+        "thread": 492,
+        "private": 758,
+        "cta": 933,
+        "ctaName": 1116,
+        "schedule": 1126,
+        "oneSM": 1272,
+        "grid": 1410,
+        "clusters": 1560,
+        "tensor": 1634
       },
       "captions": [
         [
-          45,
-          117,
+          0,
+          108,
           "面对分层的硅片迷宫，"
         ],
         [
-          117,
-          307,
+          108,
+          408,
           "GPU 编程模型给出了清爽的三级抽象："
         ],
         [
-          307,
-          514,
+          408,
+          505,
           "最底层是「线程 Thread」，"
         ],
         [
-          514,
-          637,
+          505,
+          820,
           "攥着私有寄存器处理单点数据；"
         ],
         [
-          637,
-          911,
-          "中间层把一群线程打包成「线程块 Thread"
+          820,
+          972,
+          "中间层把一群线程打包成「线程块 Thread Block」"
         ],
         [
-          911,
-          1162,
-          " Block」（又称并发线程阵列 CTA），"
+          972,
+          1126,
+          "（又称并发线程阵列 CTA），"
         ],
         [
-          1162,
-          1386,
+          1126,
+          1346,
           "整块调度到同一个 SM 上共享片上内存；"
         ],
         [
-          1386,
-          1557,
+          1346,
+          1435,
           "最顶层把所有线程块汇成「网格 Grid」。"
         ],
         [
-          1557,
-          1709,
-          "H100 与 B200 新增的线程"
-        ],
-        [
-          1709,
+          1435,
           1954,
-          "块簇和张量内存则在底层悄然运转。"
+          "H100 与 B200 新增的线程块簇和张量内存则在底层悄然运转。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "levels",
+          "wordFrame": 244,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thread",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "private",
+          "wordFrame": 758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cta",
+          "wordFrame": 933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ctaName",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "schedule",
+          "wordFrame": 1126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneSM",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grid",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clusters",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "wordFrame": 1634,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "why_thread_blocks_exist",
       "kind": "body",
       "title": "独立逐元素 · Independent f(i)",
-      "apparatus": "l06-act1-slot-5",
+      "apparatus": "independent lanes / HBM and shared-memory round trips",
       "frames": 2094,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1152
+        680,
+        1460,
+        1990
       ],
       "cues": {
         "open": 0,
-        "mid": 942,
-        "end": 2049
+        "element": 485,
+        "gelu": 552,
+        "independent": 698,
+        "softmax": 910,
+        "matmul": 979,
+        "share": 1145,
+        "detour": 1283,
+        "hbm": 1413,
+        "block": 1552,
+        "local": 1742,
+        "exchange": 1772,
+        "shared": 1903
       },
       "captions": [
         [
-          26,
-          243,
+          0,
+          298,
           "为什么非要在网格和线程之间夹一层「线程块」？"
         ],
         [
-          243,
-          495,
+          298,
+          567,
           "如果世上只有逐元素激活函数 GELU，"
         ],
         [
-          495,
-          648,
+          567,
+          752,
           "每个位置独立算 f(i)，"
         ],
         [
-          648,
+          752,
           870,
           "平铺一亿个线程确实够用。"
         ],
         [
           870,
-          1127,
+          1122,
           "可一旦遇上 Softmax 归约或矩阵乘法，"
         ],
         [
-          1127,
-          1268,
+          1122,
+          1283,
           "线程间必须频繁交换中间结果；"
         ],
         [
-          1268,
-          1502,
+          1283,
+          1427,
           "倘若每次都绕道遥远的片外 HBM，"
         ],
         [
-          1502,
-          1675,
+          1427,
+          1533,
           "带宽瞬间就会瘫痪。"
         ],
         [
-          1675,
-          1755,
+          1533,
+          1617,
           "线程块的意义，"
         ],
         [
-          1755,
-          1905,
-          "正是把协作线程锁进同一个 "
-        ],
-        [
-          1905,
+          1617,
           2094,
-          "SM 的高速共享内存里！"
+          "正是把协作线程锁进同一个 SM 的高速共享内存里！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "element",
+          "wordFrame": 485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gelu",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "wordFrame": 698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "wordFrame": 910,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "wordFrame": 979,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "wordFrame": 1145,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detour",
+          "wordFrame": 1283,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "wordFrame": 1413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "wordFrame": 1552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "wordFrame": 1742,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exchange",
+          "wordFrame": 1772,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "wordFrame": 1903,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "warps_divergence_and_zero_cost_switching",
       "kind": "body",
       "title": "三十二线程束 · 32-Thread Warp",
-      "apparatus": "l06-act1-slot-6",
+      "apparatus": "32-lane issue masks / latency-hiding issue trace",
       "frames": 2102,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1156
+        1065,
+        1478,
+        2058
       ],
       "cues": {
         "open": 0,
-        "mid": 946,
-        "end": 2057
+        "warp": 618,
+        "lanes": 749,
+        "lockstep": 1049,
+        "branch": 1186,
+        "split": 1260,
+        "serial": 1431,
+        "hide": 1616,
+        "resident": 1768,
+        "switch": 1807,
+        "zero": 1879,
+        "stall": 1992
       },
       "captions": [
         [
-          34,
-          114,
+          0,
+          273,
           "逻辑模型虽然优雅，"
         ],
         [
-          114,
-          326,
+          273,
+          551,
           "极致性能却取决于背后的硬件脾气。"
         ],
         [
-          326,
-          548,
+          551,
+          628,
           "第一条铁律是「线程束 Warp」："
         ],
         [
-          548,
-          743,
+          628,
+          900,
           "块内每 32 个相邻线程编为一束，"
         ],
         [
-          743,
-          886,
+          900,
+          1160,
           "每拍锁步执行同一条指令；"
         ],
         [
-          886,
-          1158,
+          1160,
+          1431,
           "一旦写了 if-else 分支导致束内分叉，"
         ],
         [
-          1158,
-          1308,
+          1431,
+          1557,
           "两路指令就只能排队串行。"
         ],
         [
-          1308,
-          1599,
-          "但线程束也有一项绝技：SM 同时驻留多束线程，"
+          1557,
+          1704,
+          "但线程束也有一项绝技："
         ],
         [
-          1599,
-          1825,
+          1704,
+          1768,
+          "SM 同时驻留多束线程，"
+        ],
+        [
+          1768,
+          1879,
           "当某一束等 HBM 读数停顿上百拍时，"
         ],
         [
-          1825,
+          1879,
           2102,
           "调度器能零开销瞬间切去另一束猛算张量核！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "warp",
+          "wordFrame": 618,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lanes",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lockstep",
+          "wordFrame": 1049,
+          "kind": "highlight"
+        },
+        {
+          "cue": "branch",
+          "wordFrame": 1186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serial",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hide",
+          "wordFrame": 1616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resident",
+          "wordFrame": 1768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switch",
+          "wordFrame": 1807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "wordFrame": 1879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stall",
+          "wordFrame": 1992,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "register_occupancy_riddle_q",
       "kind": "question",
       "title": "活跃束占用率 · Warp Occupancy?",
-      "apparatus": "l06-act1-slot-7",
+      "apparatus": "one SM: register budget and 64 resident warp slots",
       "frames": 1928,
       "holdFrames": 180,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1060
+        953,
+        1478,
+        1880
       ],
       "cues": {
         "open": 0,
-        "mid": 868,
-        "end": 1883
+        "device": 172,
+        "limit": 437,
+        "registers": 644,
+        "warps": 878,
+        "block": 1097,
+        "threads": 1150,
+        "cost": 1402,
+        "ask": 1497,
+        "low": 1835
       },
       "captions": [
         [
-          27,
-          190,
+          0,
+          237,
           "零开销切换直接受制于寄存器天花板。"
         ],
         [
-          190,
-          421,
+          237,
+          540,
           "硬件规定单线程最多使用 255 个寄存器，"
         ],
         [
-          421,
-          560,
-          "而 B200 单个 SM 总共"
+          540,
+          841,
+          "而 B200 单个 SM 总共拥有 65,536 个寄存器，"
         ],
         [
-          560,
-          709,
-          "拥有 65,536 个寄存器，"
-        ],
-        [
-          709,
-          921,
+          841,
+          997,
           "同时最多驻留 64 个活跃线程束。"
         ],
         [
-          921,
+          997,
           1108,
           "跟着 Percy 现场算一笔账："
         ],
         [
           1108,
-          1262,
+          1233,
           "假设每个线程块含 128 个线程，"
         ],
         [
-          1262,
-          1454,
+          1233,
+          1497,
           "每个线程重度使用了 160 个寄存器，"
         ],
         [
-          1454,
-          1721,
+          1497,
+          1796,
           "这颗 SM 的线程束占用率只剩百分之多少？"
         ],
         [
-          1721,
+          1796,
           1928,
           "低占用率一定代表核函数很慢吗？"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "device",
+          "wordFrame": 172,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "wordFrame": 437,
+          "kind": "number"
+        },
+        {
+          "cue": "registers",
+          "wordFrame": 644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warps",
+          "wordFrame": 878,
+          "kind": "number"
+        },
+        {
+          "cue": "block",
+          "wordFrame": 1097,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threads",
+          "wordFrame": 1150,
+          "kind": "number"
+        },
+        {
+          "cue": "cost",
+          "wordFrame": 1402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "wordFrame": 1835,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "eighteen_percent_occupancy_and_coarsening",
       "kind": "body",
       "title": "三块封顶 · 3 Blocks = 61,440 Regs",
-      "apparatus": "l06-act1-slot-8",
+      "apparatus": "same SM: integral block packing, warp count and coarsening",
       "frames": 1783,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        981
+        535,
+        1007,
+        1365,
+        1750
       ],
       "cues": {
         "open": 0,
-        "mid": 802,
-        "end": 1738
+        "multiply": 275,
+        "bill": 417,
+        "divide": 596,
+        "second": 766,
+        "three": 902,
+        "reject": 971,
+        "perBlock": 1084,
+        "active": 1130,
+        "percent": 1266,
+        "trade": 1430,
+        "coarse": 1571,
+        "eight": 1687
       },
       "captions": [
         [
-          31,
-          93,
+          0,
+          212,
           "答案就在整数除法里："
         ],
         [
-          93,
-          266,
+          212,
+          383,
           "128 个线程乘 160 个寄存器，"
         ],
         [
-          266,
-          455,
+          383,
+          596,
           "单个线程块就要吞掉 20,480 个寄存器；"
         ],
         [
-          455,
-          635,
+          596,
+          872,
           "用 SM 总量 65,536 一除，"
         ],
         [
-          635,
-          775,
+          872,
+          1054,
           "最多同时塞进 3 个线程块！"
         ],
         [
-          775,
-          953,
+          1054,
+          1185,
           "每块含 4 束线程，3 块共 12 束，"
         ],
         [
-          953,
-          1222,
-          "除以 64 束上限，占用率骤降到 18.75%！"
+          1185,
+          1255,
+          "除以 64 束上限，"
         ],
         [
-          1222,
-          1328,
-          "但 Percy 提醒："
+          1255,
+          1430,
+          "占用率骤降到 18.75%！"
         ],
         [
-          1328,
-          1511,
-          "低占用率未必坏事——通过「线程粗"
+          1430,
+          1554,
+          "但 Percy 提醒：低占用率未必坏事——"
         ],
         [
-          1511,
-          1646,
-          "化」让单线程包揽 8 个元素，"
+          1554,
+          1726,
+          "通过「线程粗化」让单线程包揽 8 个元素，"
         ],
         [
-          1646,
+          1726,
           1783,
           "反而能省掉大量调度开销！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "multiply",
+          "wordFrame": 275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bill",
+          "wordFrame": 417,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "wordFrame": 596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "wordFrame": 766,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "wordFrame": 902,
+          "kind": "number"
+        },
+        {
+          "cue": "reject",
+          "wordFrame": 971,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perBlock",
+          "wordFrame": 1084,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "wordFrame": 1130,
+          "kind": "number"
+        },
+        {
+          "cue": "percent",
+          "wordFrame": 1266,
+          "kind": "number"
+        },
+        {
+          "cue": "trade",
+          "wordFrame": 1430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coarse",
+          "wordFrame": 1571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "wordFrame": 1687,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "shared_memory_32_way_bank_conflicts",
       "kind": "body",
       "title": "三十二路存储体 · 32 × 4B Banks",
-      "apparatus": "l06-act1-slot-9",
+      "apparatus": "address crossbar / bank ports / logical-to-physical column permutation",
       "frames": 1779,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        978
+        1020,
+        1512,
+        1763
       ],
       "cues": {
         "open": 0,
-        "mid": 801,
-        "end": 1734
+        "ports": 396,
+        "width": 506,
+        "address": 634,
+        "row": 830,
+        "cycle": 994,
+        "column": 1158,
+        "collide": 1351,
+        "conflict": 1427,
+        "remap": 1671,
+        "swizzle": 1732
       },
       "captions": [
         [
-          29,
-          118,
+          0,
+          192,
           "再看片上共享内存的物理铁闸："
         ],
         [
-          118,
-          371,
+          192,
+          263,
           "「存储体冲突 Bank Conflicts」。"
         ],
         [
-          371,
-          499,
-          "共享内存被切分为 32 个"
+          263,
+          563,
+          "共享内存被切分为 32 个宽 4 字节的独立存储体，"
         ],
         [
-          499,
-          611,
-          "宽 4 字节的独立存储体，"
-        ],
-        [
-          611,
-          793,
+          563,
+          737,
           "每拍每个存储体最多服务一个地址。"
         ],
         [
-          793,
-          1007,
-          "一束 32 个线程按行横扫时，一人摸一个存储体，"
+          737,
+          867,
+          "一束 32 个线程按行横扫时，"
         ],
         [
-          1007,
-          1077,
-          "一拍全通；"
+          867,
+          1056,
+          "一人摸一个存储体，一拍全通；"
         ],
         [
-          1077,
-          1246,
+          1056,
+          1300,
           "可要是 32 个线程齐刷刷顺着第一列往下竖读，"
         ],
         [
-          1246,
-          1401,
+          1300,
+          1427,
           "所有人瞬间撞进同一个存储体排起长龙，"
         ],
         [
-          1401,
-          1543,
+          1427,
+          1534,
           "酿成 32 路存储体冲突，"
         ],
         [
-          1543,
-          1636,
-          "矩阵乘里必须靠地址交错 S"
-        ],
-        [
-          1636,
+          1534,
           1779,
-          "wizzling 化解。"
+          "矩阵乘里必须靠地址交错 Swizzling 化解。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "ports",
+          "wordFrame": 396,
+          "kind": "number"
+        },
+        {
+          "cue": "width",
+          "wordFrame": 506,
+          "kind": "number"
+        },
+        {
+          "cue": "address",
+          "wordFrame": 634,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row",
+          "wordFrame": 830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cycle",
+          "wordFrame": 994,
+          "kind": "number"
+        },
+        {
+          "cue": "column",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collide",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conflict",
+          "wordFrame": 1427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remap",
+          "wordFrame": 1671,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swizzle",
+          "wordFrame": 1732,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "hbm_memory_coalescing_cache_lines",
       "kind": "body",
       "title": "缓存行突发包 · 32–128B Cache Line",
-      "apparatus": "l06-act1-slot-10",
+      "apparatus": "aligned FP32 cache lines / useful bytes per transfer",
       "frames": 1880,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1034
+        944,
+        1447,
+        1849
       ],
       "cues": {
         "open": 0,
-        "mid": 846,
-        "end": 1835
+        "hbm": 138,
+        "coal": 352,
+        "warp": 436,
+        "burst": 701,
+        "bytes": 811,
+        "neighbors": 1139,
+        "entire": 1362,
+        "stride": 1484,
+        "fetch": 1641,
+        "discard": 1748
       },
       "captions": [
         [
-          31,
-          168,
-          "当一束 32 个线程伸手去"
+          0,
+          167,
+          "当一束 32 个线程伸手去片外 HBM 抓数据时，"
         ],
         [
-          168,
-          302,
-          "片外 HBM 抓数据时，"
+          167,
+          531,
+          "考验则变成了「访存合并 Memory Coalescing」。"
         ],
         [
-          302,
-          470,
-          "考验则变成了「访存合并 Memo"
+          531,
+          991,
+          "显存控制器每次按 32 到 128 字节的缓存行整条打包取回。"
         ],
         [
-          470,
-          613,
-          "ry Coalescing」。"
-        ],
-        [
-          613,
-          766,
-          "显存控制器每次按 32 到 12"
-        ],
-        [
-          766,
-          969,
-          "8 字节的缓存行整条打包取回。"
-        ],
-        [
-          969,
-          1205,
+          991,
+          1297,
           "当 0 到 31 号线程顺序读取同行相邻元素时，"
         ],
         [
-          1205,
-          1380,
+          1297,
+          1484,
           "请求自动合并成单次满载缓存行突发传输；"
         ],
         [
-          1380,
-          1493,
+          1484,
+          1595,
           "反之若是跨行竖着跳读，"
         ],
         [
-          1493,
-          1745,
+          1595,
+          1783,
           "抓回来的整条缓存行里绝大部分字节都会被白白丢弃，"
         ],
         [
-          1745,
+          1783,
           1880,
           "平白浪费显存带宽。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "hbm",
+          "wordFrame": 138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coal",
+          "wordFrame": 352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warp",
+          "wordFrame": 436,
+          "kind": "highlight"
+        },
+        {
+          "cue": "burst",
+          "wordFrame": 701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "wordFrame": 811,
+          "kind": "number"
+        },
+        {
+          "cue": "neighbors",
+          "wordFrame": 1139,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entire",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stride",
+          "wordFrame": 1484,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fetch",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "wordFrame": 1748,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "wave_quantization_148_sms_tail_effect",
       "kind": "body",
       "title": "波次尾部空转 · Wave Quantization",
-      "apparatus": "l06-act1-slot-11",
+      "apparatus": "160 heavy blocks issued to a 148-SM die in two waves",
       "frames": 1882,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1035
+        834,
+        1046,
+        1364,
+        1834
       ],
       "cues": {
         "open": 0,
-        "mid": 847,
-        "end": 1837
+        "wave": 220,
+        "blocks": 488,
+        "sms": 669,
+        "launch": 765,
+        "first": 906,
+        "full": 967,
+        "tail": 1128,
+        "idle": 1263,
+        "mod": 1595,
+        "four": 1750
       },
       "captions": [
         [
-          24,
-          153,
-          "最后拉回整颗芯片看「波次量化 Wa"
+          0,
+          316,
+          "最后拉回整颗芯片看「波次量化 Wave Quantization」。"
         ],
         [
-          153,
-          367,
-          "ve Quantization」。"
-        ],
-        [
-          367,
-          476,
+          316,
+          510,
           "逻辑上你能声明任意多个线程块，"
         ],
         [
-          476,
-          657,
+          510,
+          580,
           "物理芯片上的 SM 数却是固定的。"
         ],
         [
-          657,
-          850,
+          580,
+          750,
           "以 B200 的 148 个 SM 为例："
         ],
         [
-          850,
-          951,
+          750,
+          893,
           "若启动 160 个线程块，"
         ],
         [
-          951,
-          1155,
-          "第一波恰好塞满 148 个 SM；等它们算完，"
+          893,
+          1087,
+          "第一波恰好塞满 148 个 SM；"
         ],
         [
-          1155,
-          1267,
-          "第二波只剩孤零零 12 个块，"
+          1087,
+          1207,
+          "等它们算完，第二波只剩孤零零 12 个块，"
         ],
         [
-          1267,
-          1486,
+          1207,
+          1431,
           "其余 136 个 SM 全程空转干等！"
         ],
         [
-          1486,
-          1661,
+          1431,
+          1697,
           "工程经验要求总块数尽量整除 SM 数，"
         ],
         [
-          1661,
+          1697,
           1882,
           "或至少达到 SM 数的 4 倍以上。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "wave",
+          "wordFrame": 220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocks",
+          "wordFrame": 488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sms",
+          "wordFrame": 669,
+          "kind": "number"
+        },
+        {
+          "cue": "launch",
+          "wordFrame": 765,
+          "kind": "number"
+        },
+        {
+          "cue": "first",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "wordFrame": 967,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tail",
+          "wordFrame": 1128,
+          "kind": "number"
+        },
+        {
+          "cue": "idle",
+          "wordFrame": 1263,
+          "kind": "number"
+        },
+        {
+          "cue": "mod",
+          "wordFrame": 1595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "wordFrame": 1750,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "three_workloads_five_implementations_map",
       "kind": "body",
       "title": "三大算子阶梯 · GELU · Softmax · MatMul",
-      "apparatus": "l06-act1-slot-12",
+      "apparatus": "three workloads crossed with five implementations / profiler and PTX",
       "frames": 2082,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1145
+        680,
+        1220,
+        1910,
+        2025
       ],
       "cues": {
         "open": 0,
-        "mid": 937,
-        "end": 2037
+        "route": 417,
+        "bench": 594,
+        "profile": 655,
+        "workloads": 794,
+        "gelu": 964,
+        "softmax": 1052,
+        "matmul": 1141,
+        "five": 1345,
+        "eager": 1450,
+        "builtin": 1530,
+        "compile": 1608,
+        "cuda": 1679,
+        "triton": 1783,
+        "inspect": 1845,
+        "ptx": 1941
       },
       "captions": [
         [
-          31,
-          170,
+          0,
+          348,
           "正因高层代码与底层硅片之间暗礁密布，"
         ],
         [
-          170,
-          332,
+          348,
+          477,
           "今天我们将沿着清晰路线图拾级而上："
         ],
         [
-          332,
-          500,
+          477,
+          736,
           "先掌握科学的测速与剖析器用法；"
         ],
         [
-          500,
-          750,
-          "再依次攻克三大经典算子——逐元素 GELU、"
+          736,
+          964,
+          "再依次攻克三大经典算子——"
         ],
         [
-          750,
-          965,
+          964,
+          1052,
+          "逐元素 GELU、"
+        ],
+        [
+          1052,
+          1129,
           "单行及超长行分块归约 Softmax、"
         ],
         [
-          965,
-          1117,
+          1129,
+          1251,
           "以及二维共享内存分块矩阵乘法；"
         ],
         [
-          1117,
-          1370,
-          "并正面横评五种实现路径：手写 PyTorch、"
+          1251,
+          1450,
+          "并正面横评五种实现路径："
         ],
         [
-          1370,
-          1599,
-          "内置算子、torch.compile 编译、"
+          1450,
+          1608,
+          "手写 PyTorch、内置算子、"
         ],
         [
-          1599,
-          1743,
-          "手写 C++ CUDA 与"
+          1608,
+          1679,
+          "torch.compile 编译、"
         ],
         [
-          1743,
-          1882,
-          "块级语言 Triton，"
+          1679,
+          1845,
+          "手写 C++ CUDA 与块级语言 Triton，"
         ],
         [
-          1882,
+          1845,
           2082,
           "一路追查到底层 PTX 汇编！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "route",
+          "wordFrame": 417,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bench",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "profile",
+          "wordFrame": 655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "workloads",
+          "wordFrame": 794,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gelu",
+          "wordFrame": 964,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "wordFrame": 1052,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "wordFrame": 1141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "five",
+          "wordFrame": 1345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eager",
+          "wordFrame": 1450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "builtin",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compile",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuda",
+          "wordFrame": 1679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triton",
+          "wordFrame": 1783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "wordFrame": 1845,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptx",
+          "wordFrame": 1941,
+          "kind": "highlight"
+        }
       ]
     }
   ]
