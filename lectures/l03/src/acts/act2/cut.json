@@ -16,935 +16,1677 @@
     {
       "id": "layernorm_vs_rmsnorm_math",
       "kind": "body",
-      "title": "layernorm_vs_rmsnorm_math",
-      "apparatus": "l03-act2-slot-1",
+      "title": "四步变两步",
+      "apparatus": "activation-bench",
       "frames": 1955,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1075
+        885,
+        1425,
+        1830
       ],
       "cues": {
-        "open": 0,
-        "mid": 880,
-        "end": 1910
+        "chapter": 0,
+        "bench": 210,
+        "vector": 375,
+        "mean": 562,
+        "center": 677,
+        "divide": 826,
+        "gain": 982,
+        "bias": 1061,
+        "year": 1159,
+        "rms": 1318,
+        "strip": 1528,
+        "rmsDivide": 1727,
+        "rescale": 1882
       },
       "captions": [
         [
           0,
-          75,
+          109,
           "欢迎来到第二幕。"
         ],
         [
-          75,
-          282,
-          "拆开二零一七年初代 Transformer "
+          109,
+          278,
+          "拆开二零一七年初代 Transformer 的标准 LayerNorm，"
         ],
         [
-          282,
-          414,
-          "的标准 LayerNorm，"
+          278,
+          534,
+          "它对每个词元的隐藏激活向量 x 连做四步统计与仿射操作："
         ],
         [
-          414,
-          621,
-          "它对每个词元的隐藏激活向量 x 连做四步统计"
-        ],
-        [
-          621,
-          677,
-          "与仿射操作："
-        ],
-        [
-          677,
-          818,
+          534,
+          824,
           "先求全维均值并减去以归零中心，"
         ],
         [
-          818,
-          1034,
-          "再除以标准差拉平尺度，接着乘上可学习增益向量，"
+          824,
+          943,
+          "再除以标准差拉平尺度，"
         ],
         [
-          1034,
-          1194,
-          "最后加上平移偏置。到了二零一九年，"
+          943,
+          1026,
+          "接着乘上可学习增益向量，"
         ],
         [
-          1194,
-          1401,
-          "张彪与 Rico Sennrich 提出的均"
+          1026,
+          1153,
+          "最后加上平移偏置。"
         ],
         [
-          1401,
-          1608,
-          "方根层归一化 RMSNorm 大刀阔斧砍掉了"
+          1153,
+          1291,
+          "到了二零一九年，张彪与 Rico Sennrich "
         ],
         [
-          1608,
-          1702,
-          "减均值和加偏置两步："
+          1291,
+          1526,
+          "提出的均方根层归一化 RMSNorm "
         ],
         [
-          1702,
-          1843,
+          1526,
+          1707,
+          "大刀阔斧砍掉了减均值和加偏置两步："
+        ],
+        [
+          1707,
+          1866,
           "直接除以分量平方均值的平方根，"
         ],
         [
-          1843,
+          1866,
           1955,
           "再乘上缩放增益即可收工。"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "mean",
+          "word": "mean",
+          "wordFrame": 562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "center",
+          "word": "subtract",
+          "wordFrame": 677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 826,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gain",
+          "word": "gain",
+          "wordFrame": 982,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "bias",
+          "wordFrame": 1061,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "2019",
+          "wordFrame": 1159,
+          "kind": "number"
+        },
+        {
+          "cue": "rms",
+          "word": "root",
+          "wordFrame": 1318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strip",
+          "word": "deleting",
+          "wordFrame": 1528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rmsDivide",
+          "word": "divide",
+          "wordFrame": 1727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rescale",
+          "word": "rescale",
+          "wordFrame": 1882,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "expressiveness_vs_codesign",
       "kind": "body",
-      "title": "expressiveness_vs_codesign",
-      "apparatus": "l03-act2-slot-2",
+      "title": "平移与缩放",
+      "apparatus": "norm-geometry",
       "frames": 2340,
       "black_head": 0,
-      "black_tail": 0,
+      "black_tail": 12,
       "stableFrames": [
-        1287
+        745,
+        1350,
+        2100
       ],
       "cues": {
-        "open": 0,
-        "mid": 1053,
-        "end": 2295
+        "plane": 0,
+        "classic": 239,
+        "center": 410,
+        "shift": 494,
+        "radial": 327,
+        "training": 941,
+        "loss": 1132,
+        "design": 1463,
+        "cost": 1835,
+        "clearPicture": 2328
       },
       "captions": [
         [
-          0,
-          132,
+          32,
+          212,
           "光从纸面表征能力评判，"
         ],
         [
-          132,
-          396,
-          "标准 LayerNorm 既有均值重定中心又"
+          212,
+          490,
+          "标准 LayerNorm 既有均值重定中心又有自由平移偏置，"
         ],
         [
-          396,
-          492,
-          "有自由平移偏置，"
-        ],
-        [
-          492,
-          804,
+          490,
+          630,
           "数学表达力显然强于只做纯比例缩放的 RMSNorm，"
         ],
         [
-          804,
-          1056,
+          630,
+          923,
           "纯从函数逼近角度找不到任何自废武功的理由。"
         ],
         [
-          1056,
-          1368,
-          "然而大模型的真实训练揭开了系统与架构协同设计的铁律："
+          923,
+          1005,
+          "然而大模型的真实训练"
         ],
         [
-          1368,
-          1500,
+          1005,
+          1110,
+          "揭开了系统与架构协同设计的铁律："
+        ],
+        [
+          1110,
+          1200,
           "在海量语言建模任务中，"
         ],
         [
-          1500,
-          1800,
+          1200,
+          1600,
           "减均值与加偏置并没有换来哪怕一丝一毫的困惑度改善。"
         ],
         [
-          1800,
-          1968,
+          1600,
+          1767,
           "既然多出来的代数步骤不提分，"
         ],
         [
+          1767,
           1968,
-          2232,
-          "我们就必须从现代 GPU 物理执行的视角清算"
+          "我们就必须从现代 GPU 物理执行的视角"
         ],
         [
-          2232,
+          1968,
           2340,
-          "它的真实硬件成本。"
+          "清算它的真实硬件成本。"
         ]
+      ],
+      "narrationKind": "prose",
+      "handoff": {
+        "kind": "carry",
+        "from": "layernorm_vs_rmsnorm_math"
+      },
+      "beats": [
+        {
+          "cue": "classic",
+          "word": "layernorm",
+          "wordFrame": 239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "radial",
+          "word": "rmsnorm",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "center",
+          "word": "recenter",
+          "wordFrame": 410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "shift",
+          "wordFrame": 494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "empirical",
+          "wordFrame": 941,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "zero",
+          "wordFrame": 1132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "design",
+          "word": "systems",
+          "wordFrame": 1463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "costs",
+          "wordFrame": 1835,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "rmsnorm_memory_wall_q",
       "kind": "question",
-      "title": "rmsnorm_memory_wall_q",
-      "apparatus": "l03-act2-slot-3",
+      "title": "千分之二不到",
+      "apparatus": "profile-shares",
       "frames": 1777,
-      "black_head": 0,
+      "black_head": 12,
       "black_tail": 0,
       "stableFrames": [
-        977
+        900,
+        1578,
+        1749
       ],
       "cues": {
-        "open": 0,
-        "mid": 800,
-        "end": 1732
+        "profile": 28,
+        "flops": 392,
+        "stat": 635,
+        "tiny": 827,
+        "matmul": 1101,
+        "ask": 1220,
+        "quarter": 1463,
+        "wall": 1557,
+        "resumePicture": 12
       },
       "captions": [
         [
-          0,
-          212,
-          "这里藏着一组第一次做性能剖析时足以让所有人目"
+          26,
+          158,
+          "这里藏着一组第一次做性能剖析时"
         ],
         [
-          212,
-          299,
-          "瞪口呆的反差数据："
+          158,
+          391,
+          "足以让所有人目瞪口呆的反差数据："
         ],
         [
-          299,
-          511,
-          "把整座 Transformer 前向与反向传"
+          391,
+          621,
+          "把整座 Transformer 前向与反向传播的浮点运算量摊开清点，"
         ],
         [
-          511,
-          627,
-          "播的浮点运算量摊开清点，"
-        ],
-        [
-          627,
-          743,
+          621,
+          793,
           "所有层归一化加在一块儿，"
         ],
         [
-          743,
-          955,
+          793,
+          999,
           "仅仅占全网总 FLOPs 的百分之零点一七，"
         ],
         [
-          955,
-          1138,
+          999,
+          1219,
           "跟庞大的稠密矩阵乘法相比简直微如尘埃！"
         ],
         [
-          1138,
-          1273,
+          1219,
+          1321,
           "既然计算量连千分之二都不到，"
         ],
         [
-          1273,
-          1476,
+          1321,
+          1450,
           "为什么在小模型或算术强度偏低的训练负载下，"
         ],
         [
-          1476,
-          1688,
-          "统计归一化竟然能一口吞掉高达百分之二十五的实"
-        ],
-        [
-          1688,
+          1450,
           1777,
-          "际墙钟运行时间呢？"
+          "统计归一化竟然能一口吞掉高达百分之二十五的实际墙钟运行时间呢？"
         ]
       ],
-      "holdFrames": 180
+      "holdFrames": 180,
+      "narrationKind": "question",
+      "handoff": {
+        "kind": "reset",
+        "from": "expressiveness_vs_codesign"
+      },
+      "beats": [
+        {
+          "cue": "profile",
+          "word": "here",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "tally",
+          "wordFrame": 392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "zero point one seven percent",
+          "wordFrame": 827,
+          "kind": "number"
+        },
+        {
+          "cue": "ask",
+          "word": "how",
+          "wordFrame": 1220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quarter",
+          "word": "twenty-five percent",
+          "wordFrame": 1463,
+          "kind": "number"
+        }
+      ]
     },
     {
       "id": "roofline_two_pass_hbm_shock",
       "kind": "body",
-      "title": "roofline_two_pass_hbm_shock",
-      "apparatus": "l03-act2-slot-4",
+      "title": "屋顶线的两端",
+      "apparatus": "memory-roofline",
       "frames": 1962,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1079
+        645,
+        1120,
+        1824
       ],
       "cues": {
-        "open": 0,
-        "mid": 883,
-        "end": 1917
+        "roof": 23,
+        "matmul": 224,
+        "intensity": 424,
+        "reuse": 526,
+        "sram": 657,
+        "norm": 811,
+        "slope": 974,
+        "mean": 1101,
+        "variance": 1133,
+        "stream": 1341,
+        "hbm": 1592,
+        "idle": 1798
       },
       "captions": [
         [
-          0,
-          188,
+          22,
+          125,
           "根源在于第二讲刚刚确立的屋顶线铁律："
         ],
         [
-          188,
-          365,
+          125,
+          222,
           "浮点运算次数绝不等于实际运行时间！"
         ],
         [
-          365,
-          542,
+          222,
+          499,
           "矩阵乘法属于高算术强度的张量收缩，"
         ],
         [
-          542,
-          772,
-          "权重与激活搬进片上高速缓存 SRAM 后能连"
+          499,
+          657,
+          "权重与激活搬进片上高速缓存 SRAM 后"
         ],
         [
-          772,
-          866,
-          "做成百上千次乘加，"
+          657,
+          717,
+          "能连做成百上千次乘加，"
         ],
         [
-          866,
-          970,
+          717,
+          809,
           "把张量核心喂得滚烫。"
         ],
         [
-          970,
-          1220,
+          809,
+          1072,
           "统计归一化恰恰掉在屋顶线最左侧的访存受限泥潭里："
         ],
         [
-          1220,
-          1387,
+          1072,
+          1331,
           "算均值再算方差几乎不做几次乘法，"
         ],
         [
-          1387,
-          1617,
-          "却逼着芯片把体积庞大的激活张量在慢速片外显存"
+          1331,
+          1500,
+          "却逼着芯片把体积庞大的激活张量"
         ],
         [
-          1617,
-          1815,
-          " HBM 与快速片上缓存之间来回搬运，"
+          1500,
+          1739,
+          "在慢速片外显存 HBM 与快速片上缓存之间来回搬运，"
         ],
         [
-          1815,
+          1739,
           1962,
           "昂贵核心全堵在带宽墙后空转！"
         ]
+      ],
+      "narrationKind": "reveal",
+      "handoff": {
+        "kind": "carry",
+        "from": "rmsnorm_memory_wall_q"
+      },
+      "beats": [
+        {
+          "cue": "matmul",
+          "word": "matrix",
+          "wordFrame": 224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intensity",
+          "word": "arithmetic",
+          "wordFrame": 424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "word": "hundreds",
+          "wordFrame": 526,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "statistical",
+          "wordFrame": 811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slope",
+          "word": "left",
+          "wordFrame": 974,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "streaming",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "hbm",
+          "wordFrame": 1592,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idle",
+          "word": "idling",
+          "wordFrame": 1798,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "rmsnorm_single_reduction_speedup",
       "kind": "body",
-      "title": "rmsnorm_single_reduction_speedup",
-      "apparatus": "l03-act2-slot-5",
+      "title": "两趟与一趟",
+      "apparatus": "memory-reductions",
       "frames": 2382,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1310
+        830,
+        1450,
+        2100
       ],
       "cues": {
-        "open": 0,
-        "mid": 1072,
-        "end": 2337
+        "bus": 25,
+        "classic": 378,
+        "two": 458,
+        "mean": 566,
+        "variance": 739,
+        "beta": 882,
+        "drop": 1078,
+        "single": 1287,
+        "squares": 1345,
+        "gamma": 1510,
+        "registers": 1710,
+        "write": 2092
       },
       "captions": [
         [
-          0,
-          174,
+          23,
+          178,
           "一旦看穿了数据搬运才是真凶，"
         ],
         [
-          174,
-          422,
+          178,
+          376,
           "RMSNorm 的工程巧思立刻一目了然。"
         ],
         [
-          422,
-          695,
+          376,
+          564,
           "标准 LayerNorm 存在先后串行依赖："
         ],
         [
-          695,
-          893,
+          564,
+          715,
           "必须先扫一遍向量归约出全维均值，"
         ],
         [
-          893,
-          1079,
+          715,
+          849,
           "才能减掉均值再去算离差平方和，"
         ],
         [
-          1079,
-          1290,
+          849,
+          1076,
           "最后还得从显存读取并加上偏置向量。"
         ],
         [
-          1290,
-          1426,
+          1076,
+          1210,
           "砍掉减均值与加偏置后，"
         ],
         [
-          1426,
-          1662,
+          1210,
+          1312,
           "RMSNorm 彻底免去了中心化步骤，"
         ],
         [
-          1662,
-          1910,
+          1312,
+          1590,
           "只需单趟归约累加平方均值再乘上缩放向量，"
         ],
         [
-          1910,
-          2208,
+          1590,
+          2009,
           "大幅减轻了融合核函数内部的片上缓存与寄存器压力，"
         ],
         [
-          2208,
+          2009,
           2382,
           "实打实地省下了显存往返带宽。"
         ]
+      ],
+      "narrationKind": "prose",
+      "handoff": {
+        "kind": "carry",
+        "from": "roofline_two_pass_hbm_shock"
+      },
+      "beats": [
+        {
+          "cue": "mean",
+          "word": "reducing",
+          "wordFrame": 566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "centering",
+          "wordFrame": 739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beta",
+          "word": "loading",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "deleting",
+          "wordFrame": 1078,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squares",
+          "word": "sum",
+          "wordFrame": 1345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gamma",
+          "word": "scale",
+          "wordFrame": 1510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "registers",
+          "word": "register",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "cutting",
+          "wordFrame": 2092,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "narang_200m_benchmark_proof",
       "kind": "body",
-      "title": "narang_200m_benchmark_proof",
-      "apparatus": "l03-act2-slot-6",
+      "title": "相同的两亿参数",
+      "apparatus": "narang-table",
       "frames": 1974,
       "black_head": 0,
-      "black_tail": 0,
+      "black_tail": 12,
       "stableFrames": [
-        1086
+        720,
+        1220,
+        1680
       ],
       "cues": {
-        "open": 0,
-        "mid": 888,
-        "end": 1929
+        "paper": 23,
+        "control": 241,
+        "params": 315,
+        "table": 805,
+        "swap": 950,
+        "rms": 1042,
+        "speed": 1123,
+        "loss": 1322,
+        "sglue": 1403,
+        "win": 1630,
+        "clearPicture": 1962
       },
       "captions": [
         [
-          0,
-          57,
+          22,
+          84,
           "二零二零年，"
         ],
         [
-          57,
-          267,
-          "谷歌研究团队的 Narang 等人在两亿参数"
+          84,
+          308,
+          "谷歌研究团队的 Narang 等人"
         ],
         [
-          267,
-          477,
-          "的 Transformer 模型上做了一组极"
+          308,
+          428,
+          "在两亿参数的 Transformer 模型上"
         ],
         [
-          477,
-          591,
-          "具说服力的受控消融评测，"
+          428,
+          491,
+          "做了一组极具说服力的受控消融评测，"
         ],
         [
-          591,
-          801,
-          "把当时文献里流行的各类归一化与架构变体放在完"
+          491,
+          667,
+          "把当时文献里流行的各类归一化与架构变体"
         ],
         [
-          801,
-          944,
-          "全一致的软硬件环境下同台竞技。"
+          667,
+          802,
+          "放在完全一致的软硬件环境下同台竞技。"
         ],
         [
-          944,
-          1030,
+          802,
+          948,
           "实验表格清晰显示："
         ],
         [
-          1030,
-          1240,
-          "仅仅把标准 LayerNorm 替换成 RM"
+          948,
+          1120,
+          "仅仅把标准 LayerNorm 替换成 RMSNorm，"
         ],
         [
-          1240,
-          1297,
-          "SNorm，"
-        ],
-        [
-          1297,
-          1459,
+          1120,
+          1226,
           "每秒训练步数立刻可观地跳升了一截；"
         ],
         [
-          1459,
-          1535,
+          1226,
+          1320,
           "更令人惊喜的是，"
         ],
         [
-          1535,
-          1726,
+          1320,
+          1460,
           "最终收敛损失与下游任务表现不仅毫无折损，"
         ],
         [
-          1726,
-          1802,
+          1460,
+          1583,
           "甚至还微幅反超，"
         ],
         [
-          1802,
+          1583,
           1974,
           "真正兑现了一笔零代价的免费系统红利。"
         ]
+      ],
+      "narrationKind": "number",
+      "handoff": {
+        "kind": "carry",
+        "from": "rmsnorm_single_reduction_speedup"
+      },
+      "paper": {
+        "source": "Narang et al., 2021",
+        "ref": "https://arxiv.org/pdf/2102.11972#page=7"
+      },
+      "beats": [
+        {
+          "cue": "params",
+          "word": "two-hundred-million-parameter",
+          "wordFrame": 315,
+          "kind": "number"
+        },
+        {
+          "cue": "swap",
+          "word": "swapping",
+          "wordFrame": 950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rms",
+          "word": "rmsnorm",
+          "wordFrame": 1042,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "boosted",
+          "wordFrame": 1123,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "validation",
+          "wordFrame": 1322,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sglue",
+          "word": "downstream",
+          "wordFrame": 1403,
+          "kind": "highlight"
+        },
+        {
+          "cue": "win",
+          "word": "free",
+          "wordFrame": 1630,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "dropping_all_linear_biases",
       "kind": "body",
-      "title": "dropping_all_linear_biases",
-      "apparatus": "l03-act2-slot-7",
+      "title": "偏置从哪里消失",
+      "apparatus": "projection-bank",
       "frames": 2386,
-      "black_head": 0,
+      "black_head": 12,
       "black_tail": 0,
       "stableFrames": [
-        1312
+        805,
+        1510,
+        2050
       ],
       "cues": {
-        "open": 0,
-        "mid": 1074,
-        "end": 2341
+        "network": 19,
+        "drop": 354,
+        "old": 540,
+        "q": 673,
+        "k": 703,
+        "v": 724,
+        "o": 768,
+        "ffn": 806,
+        "bias": 919,
+        "modern": 1047,
+        "disable": 1313,
+        "traffic": 1469,
+        "drift": 1905,
+        "lean": 2101,
+        "resumePicture": 12
       },
       "captions": [
         [
-          0,
-          300,
+          17,
+          229,
           "顺着同一条“剔除低算术强度访存累赘”的准则往外推，"
         ],
         [
-          300,
-          564,
-          "现代架构师干脆把手术刀挥向了整座模型的所有线"
+          229,
+          538,
+          "现代架构师干脆把手术刀挥向了整座模型的所有线性投影层。"
         ],
         [
-          564,
-          624,
-          "性投影层。"
+          538,
+          651,
+          "在二零一七年初代论文里，"
         ],
         [
-          624,
-          888,
-          "在二零一七年初代论文里，每一次查询、键、值、"
+          651,
+          804,
+          "每一次查询、键、值、输出"
         ],
         [
-          888,
-          1152,
-          "输出以及前馈矩阵乘法后面都规规矩矩带着一项偏"
+          804,
+          877,
+          "以及前馈矩阵乘法后面"
         ],
         [
-          1152,
-          1260,
-          "置向量加法加 b。"
+          877,
+          1045,
+          "都规规矩矩带着一项偏置向量加法加 b。"
         ],
         [
-          1260,
-          1572,
+          1045,
+          1311,
           "如今从 PaLM 到整个 LLaMA 谱系与作业一，"
         ],
         [
-          1572,
-          1848,
+          1311,
+          1466,
           "主流代码一律把所有线性层偏置设为 False："
         ],
         [
-          1848,
-          2076,
+          1466,
+          1891,
           "既省去了读偏置做逐元素加法的显存流量，"
         ],
         [
-          2076,
+          1891,
           2386,
           "又顺手消除了超大规模训练中偏置漂移诱发的潜在不稳定。"
         ]
+      ],
+      "narrationKind": "prose",
+      "handoff": {
+        "kind": "reset",
+        "from": "narang_200m_benchmark_proof"
+      },
+      "beats": [
+        {
+          "cue": "q",
+          "word": "query",
+          "wordFrame": 673,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k",
+          "word": "key",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v",
+          "word": "value",
+          "wordFrame": 724,
+          "kind": "highlight"
+        },
+        {
+          "cue": "o",
+          "word": "output",
+          "wordFrame": 768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "feed",
+          "wordFrame": 806,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modern",
+          "word": "modern",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disable",
+          "word": "disable",
+          "wordFrame": 1313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traffic",
+          "word": "elementwise",
+          "wordFrame": 1469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "preventing",
+          "wordFrame": 1905,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "chalkboard_vs_collective_empiricism",
       "kind": "body",
-      "title": "chalkboard_vs_collective_empiricism",
-      "apparatus": "l03-act2-slot-8",
+      "title": "从黑板到实测",
+      "apparatus": "architecture-observations",
       "frames": 1811,
       "black_head": 0,
-      "black_tail": 0,
+      "black_tail": 12,
       "stableFrames": [
-        996
+        730,
+        1275,
+        1670
       ],
       "cues": {
-        "open": 0,
-        "mid": 815,
-        "end": 1766
+        "board": 58,
+        "prove": 490,
+        "mean": 651,
+        "beta": 733,
+        "bias": 820,
+        "evidence": 1107,
+        "runs": 1223,
+        "confirm": 1466,
+        "strip": 1696,
+        "clearPicture": 1799
       },
       "captions": [
         [
-          0,
-          50,
+          56,
+          114,
           "讲到这里，"
         ],
         [
-          50,
-          270,
-          "Hashimoto 坦诚点出了现代大模型架构"
+          114,
+          212,
+          "Hashimoto 坦诚点出了现代大模型架构学"
         ],
         [
-          270,
-          440,
-          "学既让人着迷又令理论家抓狂的特质："
+          212,
+          357,
+          "既让人着迷又令理论家抓狂的特质："
         ],
         [
-          440,
-          660,
+          357,
+          622,
           "没有任何人能在开训之前站在黑板前写一道定理，"
         ],
         [
-          660,
-          770,
+          622,
+          712,
           "先验地担保砍掉减均值、"
         ],
         [
-          770,
-          990,
-          "砍掉归一化偏置再砍掉全网线性偏置绝对不会伤及"
+          712,
+          850,
+          "砍掉归一化偏置再砍掉全网线性偏置"
         ],
         [
-          990,
-          1040,
-          "语言理解。"
+          850,
+          1018,
+          "绝对不会伤及语言理解。"
         ],
         [
-          1040,
-          1190,
+          1018,
+          1105,
           "这份敢于大刀阔斧做减法的底气，"
         ],
         [
-          1190,
-          1410,
-          "纯粹来自全行业几百次真实预训练试错积累下的集"
+          1105,
+          1270,
+          "纯粹来自全行业几百次真实预训练试错"
         ],
         [
-          1410,
-          1470,
-          "体经验知识—"
+          1270,
+          1400,
+          "积累下的集体经验知识——"
         ],
         [
-          1470,
-          1650,
-          "—只要实证确认某项操作不贡献表达力，"
+          1400,
+          1644,
+          "只要实证确认某项操作不贡献表达力，"
         ],
         [
-          1650,
+          1644,
           1811,
           "系统效率就会毫不留情地将它淘汰。"
         ]
+      ],
+      "narrationKind": "prose",
+      "handoff": {
+        "kind": "carry",
+        "from": "dropping_all_linear_biases"
+      },
+      "beats": [
+        {
+          "cue": "prove",
+          "word": "prove",
+          "wordFrame": 490,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "mean",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beta",
+          "word": "biases",
+          "wordFrame": 733,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "bias",
+          "wordFrame": 820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evidence",
+          "word": "collective",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runs",
+          "word": "hundreds",
+          "wordFrame": 1223,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strip",
+          "word": "strips",
+          "wordFrame": 1696,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "serial_vs_parallel_blocks_idea",
       "kind": "body",
-      "title": "serial_vs_parallel_blocks_idea",
-      "apparatus": "l03-act2-slot-9",
+      "title": "两种残差接法",
+      "apparatus": "residual-wiring",
       "frames": 1970,
-      "black_head": 0,
+      "black_head": 12,
       "black_tail": 0,
       "stableFrames": [
-        1084
+        760,
+        1390,
+        1880
       ],
       "cues": {
-        "open": 0,
-        "mid": 886,
-        "end": 1925
+        "serial": 37,
+        "wait": 276,
+        "wire": 420,
+        "attention": 520,
+        "mlp": 599,
+        "add": 737,
+        "pioneers": 879,
+        "parallel": 1292,
+        "same": 1556,
+        "branch": 1690,
+        "sum": 1840,
+        "resumePicture": 12
       },
       "captions": [
         [
-          0,
-          140,
+          35,
+          138,
           "既然硬件协同设计威力这么大，"
         ],
         [
-          140,
-          350,
+          138,
+          418,
           "架构师自然盯上了块内另一处明显的串行等待："
         ],
         [
-          350,
-          570,
-          "标准 Transformer 块总是按顺序先"
+          418,
+          568,
+          "标准 Transformer 块总是按顺序先算多头自注意力、加回残差，"
         ],
         [
-          570,
-          650,
-          "算多头自注意力、"
-        ],
-        [
-          650,
-          700,
-          "加回残差，"
-        ],
-        [
-          700,
-          900,
+          568,
+          677,
           "再拿着更新后的状态去算前馈网络 MLP。"
         ],
         [
-          900,
-          1020,
-          "站在纯系统并发的角度看，"
+          677,
+          878,
+          "站在纯系统并发的角度看，后半段计算必须干等前半段收工。"
         ],
         [
-          1020,
-          1170,
-          "后半段计算必须干等前半段收工。"
-        ],
-        [
-          1170,
-          1300,
+          878,
+          1044,
           "于是开源先驱 GPT-J、"
         ],
         [
-          1300,
-          1520,
-          "谷歌五千四百亿参数的 PaLM 以及 Coh"
+          1044,
+          1184,
+          "谷歌五千四百亿参数的 PaLM "
         ],
         [
-          1520,
-          1650,
-          "ere 大胆推出了并行块："
+          1184,
+          1517,
+          "以及 Cohere 大胆推出了并行块："
         ],
         [
-          1650,
-          1850,
+          1517,
+          1826,
           "让注意力与 MLP 并排读取同一份输入，"
         ],
         [
-          1850,
+          1826,
           1970,
           "算完一块儿加回残差主干！"
         ]
+      ],
+      "narrationKind": "prose",
+      "handoff": {
+        "kind": "reset",
+        "from": "chalkboard_vs_collective_empiricism"
+      },
+      "beats": [
+        {
+          "cue": "wait",
+          "word": "sequential",
+          "wordFrame": 276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wire",
+          "word": "why",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "serially",
+          "wordFrame": 520,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "mlp",
+          "wordFrame": 599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pioneers",
+          "word": "eleutherai's",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 1292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "read",
+          "wordFrame": 1556,
+          "kind": "highlight"
+        },
+        {
+          "cue": "branch",
+          "word": "simultaneously",
+          "wordFrame": 1690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 1840,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "parallel_fusion_15pct_gain",
       "kind": "body",
-      "title": "parallel_fusion_15pct_gain",
-      "apparatus": "l03-act2-slot-10",
+      "title": "两路输入焊成一乘",
+      "apparatus": "fused-projections",
       "frames": 2273,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1250
+        1010,
+        1450,
+        2070
       ],
       "cues": {
-        "open": 0,
-        "mid": 1023,
-        "end": 2228
+        "projection": 67,
+        "share": 595,
+        "qkv": 889,
+        "mlp": 1159,
+        "fuse": 1268,
+        "gemm": 1330,
+        "launch": 1465,
+        "reduce": 1591,
+        "palm": 1738,
+        "gain": 1937,
+        "quality": 2166
       },
       "captions": [
         [
-          0,
-          219,
+          65,
+          423,
           "并行块在底层算子融合上确实极其诱人！"
         ],
         [
-          219,
-          486,
-          "因为注意力支路与前馈支路共享同一个前置 RM"
+          423,
+          594,
+          "因为注意力支路与前馈支路"
         ],
         [
-          486,
-          632,
-          "SNorm 的激活输出，"
+          594,
+          794,
+          "共享同一个前置 RMSNorm 的激活输出，"
         ],
         [
-          632,
-          814,
-          "工程师可以把注意力的 Q、K、"
+          794,
+          1157,
+          "工程师可以把注意力的 Q、K、V 投影矩阵"
         ],
         [
-          814,
-          1081,
-          "V 投影矩阵和前馈层的输入升维矩阵直接拼接成"
+          1157,
+          1266,
+          "和前馈层的输入升维矩阵"
         ],
         [
-          1081,
-          1203,
-          "一整块超大权重矩阵，"
+          1266,
+          1328,
+          "直接拼接成一整块超大权重矩阵，"
         ],
         [
-          1203,
-          1434,
+          1328,
+          1545,
           "交给 GPU 单次巨型矩阵乘一气呵成，"
         ],
         [
-          1434,
-          1592,
+          1545,
+          1702,
           "连尾部的归约通信也能合并。"
         ],
         [
-          1592,
-          1811,
+          1702,
+          1826,
           "当年 PaLM 论文满怀信心地报告："
         ],
         [
-          1811,
-          2078,
-          "并行块在大规模集群上直接带来了约百分之十五的"
+          1826,
+          1934,
+          "并行块在大规模集群上"
         ],
         [
-          2078,
-          2175,
-          "系统利用率提升，"
+          1934,
+          2155,
+          "直接带来了约百分之十五的系统利用率提升，"
         ],
         [
-          2175,
+          2155,
           2273,
           "且未见性能损失。"
         ]
+      ],
+      "narrationKind": "number",
+      "handoff": {
+        "kind": "carry",
+        "from": "serial_vs_parallel_blocks_idea"
+      },
+      "beats": [
+        {
+          "cue": "share",
+          "word": "share",
+          "wordFrame": 595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qkv",
+          "word": "query",
+          "wordFrame": 889,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "mlp",
+          "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fuse",
+          "word": "into",
+          "wordFrame": 1268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "word": "kernel",
+          "wordFrame": 1465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "word": "communication",
+          "wordFrame": 1591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "palm",
+          "word": "palm",
+          "wordFrame": 1738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gain",
+          "word": "fifteen percent",
+          "wordFrame": 1937,
+          "kind": "number"
+        },
+        {
+          "cue": "quality",
+          "word": "zero",
+          "wordFrame": 2166,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "parallel_half_depth_retreat",
       "kind": "body",
-      "title": "parallel_half_depth_retreat",
-      "apparatus": "l03-act2-slot-11",
+      "title": "被折半的顺序深度",
+      "apparatus": "dependency-depth",
       "frames": 1797,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        988
+        640,
+        1000,
+        1520
       ],
       "cues": {
-        "open": 0,
-        "mid": 809,
-        "end": 1752
+        "depth": 34,
+        "retreat": 209,
+        "serial": 304,
+        "fresh": 572,
+        "unseen": 695,
+        "half": 949,
+        "kernels": 1091,
+        "gap": 1324,
+        "google": 1649
       },
       "captions": [
         [
-          0,
-          86,
+          31,
+          134,
           "然而短短两年过去，"
         ],
         [
-          86,
-          277,
+          134,
+          289,
           "并行块却在最新一代前沿模型里悄然失宠了！"
         ],
         [
-          277,
-          439,
+          289,
+          405,
           "症结出在有效复合深度：在串行块里，"
         ],
         [
-          439,
-          649,
-          "当前层的 MLP 能立刻对同一层注意力刚刚聚"
+          405,
+          567,
+          "当前层的 MLP 能立刻对同一层注意力刚刚聚合来的"
         ],
         [
-          649,
-          792,
-          "合来的上下文特征做非线性提炼；"
+          567,
+          681,
+          "上下文特征做非线性提炼；"
         ],
         [
-          792,
-          897,
+          681,
+          752,
           "一旦改成并排平行计算，"
         ],
         [
-          897,
-          1079,
+          752,
+          871,
           "MLP 就彻底看不见本层注意力的输出，"
         ],
         [
-          1079,
-          1299,
+          871,
+          1026,
           "相当于把整座网络的顺序推理深度生生折损了一半！"
         ],
         [
-          1299,
-          1471,
+          1026,
+          1311,
           "随着串行块的底层核函数优化突飞猛进，"
         ],
         [
-          1471,
-          1662,
+          1311,
+          1600,
           "那点缩水的吞吐优势再也抵不过表达力损耗，"
         ],
         [
-          1662,
+          1600,
           1797,
           "连谷歌后续模型也退回了串行。"
         ]
+      ],
+      "narrationKind": "reveal",
+      "handoff": {
+        "kind": "carry",
+        "from": "parallel_fusion_15pct_gain"
+      },
+      "beats": [
+        {
+          "cue": "serial",
+          "word": "running",
+          "wordFrame": 304,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unseen",
+          "word": "attention",
+          "wordFrame": 695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "half",
+          "wordFrame": 949,
+          "kind": "number"
+        },
+        {
+          "cue": "kernels",
+          "word": "kernel",
+          "wordFrame": 1091,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "shrinking",
+          "wordFrame": 1324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "google",
+          "word": "google",
+          "wordFrame": 1649,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "dense_backbone_resilience",
       "kind": "body",
-      "title": "dense_backbone_resilience",
-      "apparatus": "l03-act2-slot-12",
+      "title": "骨架与门控",
+      "apparatus": "backbone-matrix",
       "frames": 2159,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1187
+        780,
+        1350,
+        1990
       ],
       "cues": {
-        "open": 0,
-        "mid": 972,
-        "end": 2114
+        "matrix": 38,
+        "years": 219,
+        "norm": 433,
+        "serial": 551,
+        "bias": 722,
+        "backbone": 1105,
+        "ffn": 1469,
+        "gate": 1708,
+        "next": 1960,
+        "glu": 2078
       },
       "captions": [
         [
-          0,
-          195,
+          36,
+          349,
           "再次对照明晰的现代模型全景演化表："
         ],
         [
-          195,
-          425,
+          349,
+          503,
           "满屏清一色的蓝色 RMSNorm 标记、"
         ],
         [
-          425,
-          563,
+          503,
+          642,
           "压倒性回归的串行层排布、"
         ],
         [
-          563,
-          712,
+          642,
+          880,
           "外置的归一化与归零的偏置。"
         ],
         [
-          712,
-          965,
-          "你会由衷惊叹二零一七年初代 Transfor"
+          880,
+          1043,
+          "你会由衷惊叹二零一七年初代 Transformer 骨架"
         ],
         [
-          965,
-          1126,
-          "mer 骨架跨越时间的韧性—"
+          1043,
+          1202,
+          "跨越时间的韧性——"
         ],
         [
-          1126,
-          1310,
-          "—只要还留在稠密注意力的范畴里，"
+          1202,
+          1334,
+          "只要还留在稠密注意力的范畴里，"
         ],
         [
-          1310,
-          1436,
+          1334,
+          1467,
           "宏观拓扑几乎稳如磐石；"
         ],
         [
-          1436,
-          1666,
+          1467,
+          1849,
           "唯独块内前馈网络的非线性激活被彻底重塑。"
         ],
         [
-          1666,
-          1850,
+          1849,
+          2010,
           "第三幕，就让我们走进前馈层内部，"
         ],
         [
-          1850,
-          2103,
-          "拆解门控 SwiGLU 与精巧的三分之二参数"
-        ],
-        [
-          2103,
+          2010,
           2159,
-          "守恒算术。"
+          "拆解门控 SwiGLU 与精巧的三分之二参数守恒算术。"
         ]
+      ],
+      "narrationKind": "prose",
+      "handoff": {
+        "kind": "carry",
+        "from": "parallel_half_depth_retreat"
+      },
+      "beats": [
+        {
+          "cue": "years",
+          "word": "2017",
+          "wordFrame": 219,
+          "kind": "number"
+        },
+        {
+          "cue": "norm",
+          "word": "rmsnorm",
+          "wordFrame": 433,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serial",
+          "word": "serial",
+          "wordFrame": 551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "zeroed",
+          "wordFrame": 722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backbone",
+          "word": "resilient",
+          "wordFrame": 1105,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "only",
+          "wordFrame": 1469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "universal",
+          "wordFrame": 1708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "bringing",
+          "wordFrame": 1960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "glu",
+          "word": "gated",
+          "wordFrame": 2078,
+          "kind": "highlight"
+        }
       ]
     }
   ]
