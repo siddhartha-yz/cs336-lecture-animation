@@ -16,950 +16,1198 @@
     {
       "id": "logical_grid_vs_flat_storage",
       "kind": "body",
-      "title": "logical_grid_vs_flat_storage",
-      "apparatus": "l02-act3-slot-1",
+      "title": "张量的两面 · Tensor anatomy",
+      "apparatus": "storage-bench",
       "frames": 1948,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1071
+        349,
+        1071,
+        1532,
+        1886
       ],
       "cues": {
         "open": 0,
-        "mid": 877,
-        "end": 1903
+        "chapterExit": 216,
+        "threeD": 605,
+        "fourD": 712,
+        "flat": 1092,
+        "bytes": 1225,
+        "header": 1487,
+        "pointer": 1543,
+        "storage": 1700,
+        "metadata": 1789
       },
       "captions": [
         [
           0,
-          126,
+          156,
           "算清单个元素的比特账后，"
         ],
         [
-          126,
-          400,
+          156,
+          404,
           "第三幕我们要亲手撬开 PyTorch 张量的引擎盖。"
         ],
         [
-          400,
-          558,
+          404,
+          605,
           "在数学家眼里，张量是二维矩阵、"
         ],
         [
-          558,
-          695,
+          605,
+          836,
           "三维序列或四维多头立方体；"
         ],
         [
-          695,
-          906,
+          836,
+          1051,
           "但在物理内存条与 GPU 显存芯片眼里，"
         ],
         [
-          906,
-          1022,
+          1051,
+          1132,
           "世上根本没有高维网格，"
         ],
         [
-          1022,
-          1222,
+          1132,
+          1301,
           "只有一排从头编号到尾的一维平坦字节槽。"
         ],
         [
-          1222,
-          1369,
+          1301,
+          1452,
           "所谓 PyTorch 张量，"
         ],
         [
-          1369,
-          1601,
-          "本质上只是一枚指向一维连续内存区 untyp"
+          1452,
+          1762,
+          "本质上只是一枚指向一维连续内存区 untyped_storage 的首地址指针，"
         ],
         [
-          1601,
-          1791,
-          "ed_storage 的首地址指针，"
-        ],
-        [
-          1791,
+          1762,
           1948,
           "外加几行描述如何寻址的元数据。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "flat",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pointer",
+          "wordFrame": 1543,
+          "kind": "highlight"
+        },
+        {
+          "cue": "metadata",
+          "wordFrame": 1789,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "exact_stride_arithmetic_4x4",
       "kind": "body",
-      "title": "exact_stride_arithmetic_4x4",
-      "apparatus": "l02-act3-slot-2",
+      "title": "一次寻址 · Strides (4, 1)",
+      "apparatus": "storage-bench",
       "frames": 1698,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        934
+        934,
+        1049,
+        1653
       ],
       "cues": {
         "open": 0,
-        "mid": 764,
-        "end": 1653
+        "flatOrder": 563,
+        "down": 805,
+        "fourElements": 902,
+        "rowStride": 986,
+        "right": 1102,
+        "oneElement": 1182,
+        "colStride": 1240,
+        "target": 1363,
+        "targetColumn": 1415,
+        "sum": 1501,
+        "plusTwo": 1565,
+        "indexSix": 1639
       },
       "captions": [
         [
           0,
-          173,
+          262,
           "那份寻址规则的核心就叫「步长」stride。"
         ],
         [
-          173,
-          346,
-          "跟着课堂代码看一块填满 0 到 15 的 4"
+          262,
+          563,
+          "跟着课堂代码看一块填满 0 到 15 的 4 × 4 矩阵："
         ],
         [
-          346,
-          409,
-          " × 4 矩阵："
+          563,
+          805,
+          "在底层一维数组里，四行元素首尾相接排成 0 到 15。"
         ],
         [
-          409,
-          480,
-          "在底层一维数组里，"
-        ],
-        [
-          480,
-          622,
-          "四行元素首尾相接排成 0 到 15。"
-        ],
-        [
-          622,
-          787,
+          805,
+          878,
           "想往下跨一行，即沿第 0 维前进 1 步，"
         ],
         [
-          787,
-          921,
+          878,
+          971,
           "一维指针必须跳过整行 4 个元素，"
         ],
         [
-          921,
-          1055,
+          971,
+          1069,
           "所以 stride(0) = 4；"
         ],
         [
-          1055,
-          1181,
+          1069,
+          1228,
           "想往右跨一列，只需挪动 1 格，"
         ],
         [
-          1181,
-          1315,
+          1228,
+          1316,
           "所以 stride(1) = 1。"
         ],
         [
-          1315,
-          1425,
+          1316,
+          1444,
           "查找第 1 行第 2 列时，"
         ],
         [
-          1425,
-          1614,
+          1444,
+          1613,
           "硬件直接算 1 × 4 + 2 × 1 = 6，"
         ],
         [
-          1614,
+          1613,
           1698,
           "瞬间命中平坦下标 6！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "fourElements",
+          "wordFrame": 902,
+          "kind": "number"
+        },
+        {
+          "cue": "oneElement",
+          "wordFrame": 1182,
+          "kind": "number"
+        },
+        {
+          "cue": "indexSix",
+          "wordFrame": 1639,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "zero_copy_views_slicing_transpose",
       "kind": "body",
-      "title": "zero_copy_views_slicing_transpose",
-      "apparatus": "l02-act3-slot-3",
+      "title": "同一块存储 · Zero-copy views",
+      "apparatus": "alias-fan",
       "frames": 1939,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1066
+        1066,
+        1224,
+        1889
       ],
       "cues": {
         "open": 0,
-        "mid": 873,
-        "end": 1894
+        "row": 622,
+        "column": 703,
+        "reshape": 827,
+        "transpose": 1021,
+        "zeroCopied": 1213,
+        "swap": 1392,
+        "swapped": 1556,
+        "verify": 1625,
+        "share": 1848
       },
       "captions": [
         [
           0,
-          85,
+          120,
           "一旦看懂步长算术，"
         ],
         [
-          85,
-          293,
-          "PyTorch 里一整族「零拷贝视图」算子的"
+          120,
+          420,
+          "PyTorch 里一整族「零拷贝视图」算子的奥秘便迎刃而解。"
         ],
         [
-          293,
-          369,
-          "奥秘便迎刃而解。"
-        ],
-        [
-          369,
-          539,
+          420,
+          622,
           "拿一块 2 × 3 矩阵 x 来说："
         ],
         [
-          539,
-          653,
+          622,
+          703,
           "取第 0 行 x[0]、"
         ],
         [
-          653,
-          795,
+          703,
+          827,
           "抽第 1 列 x[:, 1]、"
         ],
         [
-          795,
-          965,
+          827,
+          991,
           "重塑形状 x.view(3, 2)，"
         ],
         [
-          965,
-          1201,
+          991,
+          1183,
           "乃至矩阵转置 x.transpose(1, 0)，"
         ],
         [
-          1201,
-          1324,
+          1183,
+          1342,
           "统统不搬运哪怕半个浮点数！"
         ],
         [
-          1324,
-          1532,
-          "转置无非是把原本 (3, 1) 的步长对调改"
+          1342,
+          1580,
+          "转置无非是把原本 (3, 1) 的步长对调改写成 (1, 3)。"
         ],
         [
-          1532,
-          1627,
-          "写成 (1, 3)。"
-        ],
-        [
-          1627,
-          1778,
+          1580,
+          1730,
           "用 data_ptr() 一验，"
         ],
         [
-          1778,
+          1730,
           1939,
           "所有新张量全都指向同一块物理存储。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "row",
+          "wordFrame": 622,
+          "kind": "highlight"
+        },
+        {
+          "cue": "column",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reshape",
+          "wordFrame": 827,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transpose",
+          "wordFrame": 1021,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeroCopied",
+          "wordFrame": 1213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "wordFrame": 1848,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "shared_storage_mutation_side_effect",
       "kind": "body",
-      "title": "shared_storage_mutation_side_effect",
-      "apparatus": "l02-act3-slot-4",
+      "title": "一次写入 · Storage aliasing",
+      "apparatus": "alias-fan",
       "frames": 1847,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1016
+        775,
+        785,
+        1016,
+        1468
       ],
       "cues": {
         "open": 0,
-        "mid": 831,
-        "end": 1802
+        "setY": 422,
+        "assign": 637,
+        "writePrep": 749,
+        "write": 776,
+        "inspect": 818,
+        "readHundred": 1078,
+        "alias": 1418,
+        "inplace": 1547
       },
       "captions": [
         [
           0,
-          216,
+          378,
           "免费的速度背后自然连着共享内存的副作用。"
         ],
         [
-          216,
-          389,
-          "课堂代码紧接着做了一个现场实验："
+          378,
+          588,
+          "课堂代码紧接着做了一个现场实验：令 y = x.transpose(1, 0)，"
         ],
         [
-          389,
-          648,
-          "令 y = x.transpose(1, 0)，"
+          588,
+          818,
+          "随后直接修改原矩阵左上角 x[0][0] = 100。"
         ],
         [
-          648,
-          886,
-          "随后直接修改原矩阵左上角 x[0][0] ="
-        ],
-        [
-          886,
-          940,
-          " 100。"
-        ],
-        [
-          940,
-          1059,
+          818,
+          925,
           "再去打印转置视图 y，"
         ],
         [
-          1059,
-          1286,
+          925,
+          1134,
           "它的左上角也毫无征兆地跟着变成了 100！"
         ],
         [
-          1286,
-          1524,
-          "因为视图和原张量只是架在同一排物理电线上的两"
+          1134,
+          1482,
+          "因为视图和原张量只是架在同一排物理电线上的两副不同眼镜，"
         ],
         [
-          1524,
-          1589,
-          "副不同眼镜，"
-        ],
-        [
-          1589,
+          1482,
           1847,
           "任何原地赋值操作都会瞬间穿透到所有关联视图身上。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "write",
+          "wordFrame": 776,
+          "kind": "number"
+        },
+        {
+          "cue": "readHundred",
+          "wordFrame": 1078,
+          "kind": "number"
+        },
+        {
+          "cue": "alias",
+          "wordFrame": 1418,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "transpose_view_runtime_error_q",
       "kind": "question",
-      "title": "transpose_view_runtime_error_q",
-      "apparatus": "l02-act3-slot-5",
+      "title": "六个数，为何报错？ · Incompatible stride",
+      "apparatus": "view-junction",
       "frames": 1860,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1023
+        1023,
+        1294,
+        1779
       ],
       "cues": {
         "open": 0,
-        "mid": 837,
-        "end": 1815
+        "view": 350,
+        "transpose": 622,
+        "chain": 866,
+        "error": 1265,
+        "strideError": 1402,
+        "six": 1574,
+        "why": 1720
       },
       "captions": [
         [
           0,
-          54,
-          "可就在这里，"
+          300,
+          "可就在这里，几乎每位写多头注意力的同学都会一头撞上那道著名的报错墙："
         ],
         [
-          54,
-          253,
-          "几乎每位写多头注意力的同学都会一头撞上那道著"
-        ],
-        [
-          253,
-          307,
-          "名的报错墙："
-        ],
-        [
-          307,
-          515,
+          300,
+          512,
           "单独调 x.view(3, 2) 零开销秒过，"
         ],
         [
-          515,
-          714,
-          "单独调 y = x.transpose(1,"
+          512,
+          794,
+          "单独调 y = x.transpose(1, 0) 也零开销秒过；"
         ],
         [
-          714,
-          813,
-          " 0) 也零开销秒过；"
+          794,
+          936,
+          "可一旦把两步串起来写成 "
         ],
         [
-          813,
-          1012,
-          "可一旦把两步串起来写成 x.transpos"
+          936,
+          1212,
+          "x.transpose(1, 0).view(2, 3)，"
         ],
         [
-          1012,
-          1184,
-          "e(1, 0).view(2, 3)，"
+          1212,
+          1309,
+          "PyTorch 却当场抛出 RuntimeError，"
         ],
         [
-          1184,
-          1383,
-          "PyTorch 却当场抛出 RuntimeE"
-        ],
-        [
-          1383,
-          1428,
-          "rror，"
-        ],
-        [
-          1428,
-          1563,
+          1309,
+          1542,
           "抱怨视图尺寸与输入步长不兼容！"
         ],
         [
-          1563,
-          1680,
+          1542,
+          1688,
           "既然元素总数明明都是 6，"
         ],
         [
-          1680,
+          1688,
           1860,
           "为什么转置完就不准再取 view 了呢？"
         ]
       ],
-      "holdFrames": 180
+      "holdFrames": 180,
+      "beats": [
+        {
+          "cue": "view",
+          "wordFrame": 350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transpose",
+          "wordFrame": 622,
+          "kind": "highlight"
+        },
+        {
+          "cue": "error",
+          "wordFrame": 1265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strideError",
+          "wordFrame": 1402,
+          "kind": "highlight"
+        }
+      ]
     },
     {
       "id": "non_contiguous_memory_and_contiguous_copy",
       "kind": "body",
-      "title": "non_contiguous_memory_and_contiguous_copy",
-      "apparatus": "l02-act3-slot-6",
+      "title": "折返的地址 · Contiguity",
+      "apparatus": "address-walk",
       "frames": 2141,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1178
+        905,
+        1178,
+        1494,
+        2099
       ],
       "cues": {
         "open": 0,
-        "mid": 963,
-        "end": 2096
+        "transpose": 380,
+        "traverse": 468,
+        "addr0": 730,
+        "addr3": 767,
+        "addr1": 800,
+        "addr4": 842,
+        "addr2": 872,
+        "addr5": 900,
+        "false": 1040,
+        "noStrides": 1147,
+        "contiguous": 1577,
+        "copy": 1799,
+        "copied": 1910,
+        "cost": 2045
       },
       "captions": [
         [
           0,
-          139,
+          178,
           "症结就出在「连续性」被打破了！"
         ],
         [
-          139,
-          343,
-          "原矩阵 [[1, 2, 3], [4, 5,"
+          178,
+          380,
+          "原矩阵 [[1, 2, 3], [4, 5, 6]] "
         ],
         [
-          343,
-          547,
-          " 6]] 转置后逻辑上变成三行两列 [[1,"
+          380,
+          468,
+          "转置后逻辑上变成三行两列 [[1, 4], [2, 5], [3, 6]]，"
         ],
         [
-          547,
-          742,
-          " 4], [2, 5], [3, 6]]，"
+          468,
+          703,
+          "按行遍历时底层物理下标依次跳着走 "
         ],
         [
-          742,
-          946,
-          "按行遍历时底层物理下标依次跳着走 0, 3,"
+          703,
+          932,
+          "0, 3, 1, 4, 2, 5，"
         ],
         [
-          946,
-          1057,
-          " 1, 4, 2, 5，"
-        ],
-        [
-          1057,
-          1242,
+          932,
+          1100,
           "is_contiguous() 变为假。"
         ],
         [
-          1242,
-          1372,
+          1100,
+          1262,
           "世上根本不存在一对线性步长，"
         ],
         [
-          1372,
-          1576,
-          "能在不搬动数据的情况下把这段来回折返的序列重"
+          1262,
+          1541,
+          "能在不搬动数据的情况下把这段来回折返的序列重切回两行三列！"
         ],
         [
-          1576,
-          1641,
-          "切回两行三列！"
+          1541,
+          1759,
+          "唯有先调 .contiguous() 新辟一块显存"
         ],
         [
-          1641,
-          1845,
-          "唯有先调 .contiguous() 新辟一"
+          1759,
+          1926,
+          "并按新顺序老老实实拷贝一遍，"
         ],
         [
-          1845,
-          2003,
-          "块显存并按新顺序老老实实拷贝一遍，"
-        ],
-        [
-          2003,
+          1926,
           2141,
           "代价是实打实的新增显存与带宽。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "addr0",
+          "wordFrame": 730,
+          "kind": "number"
+        },
+        {
+          "cue": "addr3",
+          "wordFrame": 767,
+          "kind": "number"
+        },
+        {
+          "cue": "addr1",
+          "wordFrame": 800,
+          "kind": "number"
+        },
+        {
+          "cue": "addr4",
+          "wordFrame": 842,
+          "kind": "number"
+        },
+        {
+          "cue": "addr2",
+          "wordFrame": 872,
+          "kind": "number"
+        },
+        {
+          "cue": "addr5",
+          "wordFrame": 900,
+          "kind": "number"
+        },
+        {
+          "cue": "false",
+          "wordFrame": 1040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contiguous",
+          "wordFrame": 1577,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy",
+          "wordFrame": 1799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "wordFrame": 2045,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "elementwise_ops_rsqrt_and_allocations",
       "kind": "body",
-      "title": "elementwise_ops_rsqrt_and_allocations",
-      "apparatus": "l02-act3-slot-7",
+      "title": "三条独立输出 · Elementwise operations",
+      "apparatus": "operator-lenses",
       "frames": 1986,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1092
+        745,
+        1092,
+        1438,
+        1868
       ],
       "cues": {
         "open": 0,
-        "mid": 894,
-        "end": 1941
+        "allocator": 281,
+        "vec1": 415,
+        "vec4": 442,
+        "vec9": 457,
+        "square": 593,
+        "p1": 685,
+        "p16": 713,
+        "p81": 736,
+        "root": 778,
+        "s1": 850,
+        "s2": 872,
+        "s3": 887,
+        "reciprocal": 941,
+        "r1": 1081,
+        "rHalf": 1106,
+        "rThird": 1150,
+        "rms": 1338,
+        "newTensor": 1699
       },
       "captions": [
         [
           0,
-          186,
+          228,
           "告别零拷贝视图，只要算子真正改写了数值，"
         ],
         [
-          186,
-          298,
+          228,
+          368,
           "显存分配器就得立刻干活。"
         ],
         [
-          298,
-          438,
-          "看课堂代码里的逐元素运算家族："
+          368,
+          593,
+          "看课堂代码里的逐元素运算家族：对向量 [1, 4, 9] "
         ],
         [
-          438,
-          643,
-          "对向量 [1, 4, 9] 求平方 pow("
+          593,
+          778,
+          "求平方 pow(2) 得 [1, 16, 81]，"
         ],
         [
-          643,
-          802,
-          "2) 得 [1, 16, 81]，"
-        ],
-        [
-          802,
-          1007,
+          778,
+          906,
           "开方 sqrt() 得 [1, 2, 3]，"
         ],
         [
-          1007,
-          1212,
-          "而倒数平方根 rsqrt() 直接算出 [1"
+          906,
+          1304,
+          "而倒数平方根 rsqrt() 直接算出 [1, 1/2, 1/3]——"
         ],
         [
-          1212,
-          1324,
-          ", 1/2, 1/3]—"
+          1304,
+          1457,
+          "这正是现代 Transformer 里 RMSNorm 除以均方根的核心指令。"
         ],
         [
-          1324,
-          1333,
-          "—"
-        ],
-        [
-          1333,
-          1538,
-          "这正是现代 Transformer 里 RM"
-        ],
-        [
-          1538,
-          1697,
-          "SNorm 除以均方根的核心指令。"
-        ],
-        [
-          1697,
-          1837,
+          1457,
+          1699,
           "记住，每一次非原地逐元素调用，"
         ],
         [
-          1837,
-          1986,
+          1699,
+          1923,
           "都会在显存里新开一块同尺寸张量。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "p1",
+          "wordFrame": 685,
+          "kind": "number"
+        },
+        {
+          "cue": "p16",
+          "wordFrame": 713,
+          "kind": "number"
+        },
+        {
+          "cue": "p81",
+          "wordFrame": 736,
+          "kind": "number"
+        },
+        {
+          "cue": "s1",
+          "wordFrame": 850,
+          "kind": "number"
+        },
+        {
+          "cue": "s2",
+          "wordFrame": 872,
+          "kind": "number"
+        },
+        {
+          "cue": "s3",
+          "wordFrame": 887,
+          "kind": "number"
+        },
+        {
+          "cue": "r1",
+          "wordFrame": 1081,
+          "kind": "number"
+        },
+        {
+          "cue": "rHalf",
+          "wordFrame": 1106,
+          "kind": "number"
+        },
+        {
+          "cue": "rThird",
+          "wordFrame": 1150,
+          "kind": "number"
+        },
+        {
+          "cue": "rms",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "triu_causal_attention_mask",
       "kind": "body",
-      "title": "triu_causal_attention_mask",
-      "apparatus": "l02-act3-slot-8",
+      "title": "未来不能流向过去 · Causal masking",
+      "apparatus": "causal-crossbar",
       "frames": 1775,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        976
+        801,
+        976,
+        1530
       ],
       "cues": {
         "open": 0,
-        "mid": 799,
-        "end": 1730
+        "triu": 281,
+        "zeroBelow": 753,
+        "keep": 869,
+        "causal": 967,
+        "contributes": 1278,
+        "blocks": 1459,
+        "backward": 1566
       },
       "captions": [
         [
           0,
-          231,
-          "紧接着是自回归语言模型离不开的矩阵掩码原语 "
+          450,
+          "紧接着是自回归语言模型离不开的矩阵掩码原语 triu。"
         ],
         [
-          231,
-          284,
-          "triu。"
+          450,
+          647,
+          "对一块 3 × 3 全 1 矩阵调用 .triu()，"
         ],
         [
-          284,
-          515,
-          "对一块 3 × 3 全 1 矩阵调用 .tr"
-        ],
-        [
-          515,
-          568,
-          "iu()，"
-        ],
-        [
-          568,
-          715,
+          647,
+          853,
           "主对角线以下的元素瞬间清零，"
         ],
         [
-          715,
-          925,
-          "只保留右上三角的 1。在因果自注意力里，"
+          853,
+          967,
+          "只保留右上三角的 1。"
         ],
         [
-          925,
-          1156,
-          "若矩阵第 i 行第 j 列代表词元 i 对后"
+          967,
+          1082,
+          "在因果自注意力里，"
         ],
         [
-          1156,
-          1282,
-          "续位置 j 的信息贡献，"
+          1082,
+          1382,
+          "若矩阵第 i 行第 j 列代表词元 i 对后续位置 j 的信息贡献，"
         ],
         [
-          1282,
-          1513,
-          "这块干净的上三角掩码就能一次性拦住所有「偷看"
+          1382,
+          1591,
+          "这块干净的上三角掩码就能一次性拦住所有「偷看未来词元」的非法路径，"
         ],
         [
-          1513,
-          1629,
-          "未来词元」的非法路径，"
-        ],
-        [
-          1629,
+          1591,
           1775,
           "让整条序列并行训练而不泄密。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "zeroBelow",
+          "wordFrame": 753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "wordFrame": 869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocks",
+          "wordFrame": 1459,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "batched_matmul_bread_and_butter",
       "kind": "body",
-      "title": "batched_matmul_bread_and_butter",
-      "apparatus": "l02-act3-slot-9",
+      "title": "一个权重，32 个切片 · Batched matmul",
+      "apparatus": "contraction-field",
       "frames": 1844,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1014
+        826,
+        1014,
+        1701
       ],
       "cues": {
         "open": 0,
-        "mid": 830,
-        "end": 1799
+        "operator": 298,
+        "contract": 636,
+        "out2d": 792,
+        "batch": 966,
+        "fourD": 1176,
+        "broadcast": 1444,
+        "out4d": 1615
       },
       "captions": [
         [
           0,
-          183,
+          191,
           "然后登场的是深度学习真正的绝对主力："
         ],
         [
-          183,
-          336,
-          "矩阵乘法算子 @。二维情形下，"
+          191,
+          359,
+          "矩阵乘法算子 @。"
         ],
         [
-          336,
-          591,
-          "16 × 32 的输入乘上 32 × 2 的权重，"
+          359,
+          636,
+          "二维情形下，16 × 32 的输入乘上 32 × 2 的权重，"
         ],
         [
-          591,
-          805,
+          636,
+          878,
           "内维 32 收缩消去，吐出 16 × 2。"
         ],
         [
-          805,
-          999,
-          "而在真实语言模型里，数据总是带着批次、"
+          878,
+          1151,
+          "而在真实语言模型里，数据总是带着批次、分块或多头前缀，"
         ],
         [
-          999,
-          1081,
-          "分块或多头前缀，"
+          1151,
+          1410,
+          "例如四维张量 (4, 8, 16, 32) 乘 (32, 2)，"
         ],
         [
-          1081,
-          1305,
-          "例如四维张量 (4, 8, 16, 32) "
-        ],
-        [
-          1305,
-          1407,
-          "乘 (32, 2)，"
-        ],
-        [
-          1407,
-          1652,
+          1410,
+          1601,
           "@ 会自动遍历前两个前导维度批量并行执行矩阵乘，"
         ],
         [
-          1652,
+          1601,
           1844,
           "稳稳输出 (4, 8, 16, 2)。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "contract",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "out2d",
+          "wordFrame": 792,
+          "kind": "number"
+        },
+        {
+          "cue": "broadcast",
+          "wordFrame": 1444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "out4d",
+          "wordFrame": 1615,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "cpu_dram_vs_gpu_hbm_topology",
       "kind": "body",
-      "title": "cpu_dram_vs_gpu_hbm_topology",
-      "apparatus": "l02-act3-slot-10",
+      "title": "两块显存分配 · CPU and GPU",
+      "apparatus": "two-memory-domains",
       "frames": 2041,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1123
+        999,
+        1123,
+        1960
       ],
       "cues": {
         "open": 0,
-        "mid": 918,
-        "end": 1996
+        "cpu": 337,
+        "gpu": 596,
+        "inspect": 709,
+        "to": 936,
+        "landed": 1000,
+        "direct": 1134,
+        "two": 1472,
+        "bytes": 1884
       },
       "captions": [
         [
           0,
-          179,
+          208,
           "算子齐备后，千万别栽在最朴素的物理位置上："
         ],
         [
-          179,
-          366,
-          "PyTorch 新建张量默认躺在 **CPU"
+          208,
+          425,
+          "PyTorch 新建张量默认躺在 **CPU 主存 DRAM** 里！"
         ],
         [
-          366,
-          477,
-          " 主存 DRAM** 里！"
-        ],
-        [
-          477,
-          630,
+          425,
+          684,
           "想调动 GPU 成千上万个张量核心，"
         ],
         [
-          630,
+          684,
           817,
-          "不仅要先查 cuda.is_availabl"
+          "不仅要先查 cuda.is_available() 与 memory_allocated()，"
         ],
         [
           817,
-          1030,
-          "e() 与 memory_allocated()，"
-        ],
-        [
-          1030,
-          1251,
+          1009,
           "把张量 .to(\"cuda:0\") 跨总线搬上显存，"
         ],
         [
-          1251,
-          1438,
-          "更聪明的做法是在创建时直接写明 device"
+          1009,
+          1412,
+          "更聪明的做法是在创建时直接写明 device=\"cuda:0\"——"
         ],
         [
-          1438,
-          1523,
-          "=\"cuda:0\"—"
+          1412,
+          1706,
+          "两块 32 × 32 单精度矩阵"
         ],
         [
-          1523,
-          1532,
-          "—"
-        ],
-        [
-          1532,
-          1719,
-          "两块 32 × 32 单精度矩阵精准新占 8"
-        ],
-        [
-          1719,
-          1821,
-          ",192 字节 HBM，"
-        ],
-        [
-          1821,
+          1706,
           2041,
-          "彻底省掉先落 CPU 再走 PCIe 搬家的冤枉路。"
+          "精准新占 8,192 字节 HBM，彻底省掉先落 CPU 再走 PCIe 搬家的冤枉路。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "landed",
+          "wordFrame": 1000,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "wordFrame": 1472,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "wordFrame": 1884,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "pageable_vs_pinned_host_memory",
       "kind": "body",
-      "title": "pageable_vs_pinned_host_memory",
-      "apparatus": "l02-act3-slot-11",
+      "title": "绕行的字节 · Pageable RAM",
+      "apparatus": "host-transfer-path",
       "frames": 1921,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1057
+        1057,
+        1199,
+        1846
       ],
       "cues": {
         "open": 0,
-        "mid": 864,
-        "end": 1876
+        "sourceDisk": 168,
+        "ingest": 211,
+        "pageable": 743,
+        "swap": 895,
+        "dma": 1098,
+        "unsafe": 1174,
+        "stage": 1415,
+        "pinned": 1549,
+        "bandwidth": 1770
       },
       "captions": [
         [
           0,
-          230,
-          "但训练数据的原始词元流终归要从磁盘经 CPU"
+          380,
+          "但训练数据的原始词元流终归要从磁盘经 CPU 喂给 GPU，"
         ],
         [
-          230,
-          314,
-          " 喂给 GPU，"
-        ],
-        [
-          314,
-          491,
+          380,
+          545,
           "这里藏着一道极关键的硬件传输机制。"
         ],
         [
-          491,
-          752,
+          545,
+          832,
           "操作系统默认把 CPU 张量放在「可分页内存」里，"
         ],
         [
-          752,
-          888,
+          832,
+          1031,
           "随时可能把冷页换出到硬盘；"
         ],
         [
-          888,
-          1118,
-          "而显卡上的直接内存访问引擎 DMA 只能按锁"
+          1031,
+          1322,
+          "而显卡上的直接内存访问引擎 DMA 只能按锁死的物理地址高速抓取数据。"
         ],
         [
-          1118,
-          1254,
-          "死的物理地址高速抓取数据。"
+          1322,
+          1657,
+          "如果不做处理，每次拷贝前驱动都得在后台悄悄申请一块临时「锁页缓冲区」，"
         ],
         [
-          1254,
-          1327,
-          "如果不做处理，"
-        ],
-        [
-          1327,
-          1557,
-          "每次拷贝前驱动都得在后台悄悄申请一块临时「锁"
-        ],
-        [
-          1557,
-          1620,
-          "页缓冲区」，"
-        ],
-        [
-          1620,
-          1787,
+          1657,
+          1798,
           "先把数据在 CPU 里倒腾一遍，"
         ],
         [
-          1787,
+          1798,
           1921,
           "才能送上 PCIe 总线！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "swap",
+          "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unsafe",
+          "wordFrame": 1174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stage",
+          "wordFrame": 1415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "pin_memory_async_dma_overlap",
       "kind": "body",
-      "title": "pin_memory_async_dma_overlap",
-      "apparatus": "l02-act3-slot-12",
+      "title": "谁在同时工作？ · Asynchronous transfer",
+      "apparatus": "host-transfer-path",
       "frames": 1831,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1007
+        1007,
+        1452,
+        1794
       ],
       "cues": {
         "open": 0,
-        "mid": 824,
-        "end": 1786
+        "pin": 374,
+        "nonblocking": 652,
+        "reads": 1024,
+        "control": 1292,
+        "fetch": 1470,
+        "parallel": 1582,
+        "computed": 1789
       },
       "captions": [
         [
           0,
-          191,
-          "课堂代码在 get_batch 里给出了工业"
+          325,
+          "课堂代码在 get_batch 里给出了工业级标准解法："
         ],
         [
-          191,
-          243,
-          "级标准解法："
+          325,
+          512,
+          "先对采好样的 CPU 批次调 .pin_memory() 将物理内存页直接钉死，"
         ],
         [
-          243,
-          434,
-          "先对采好样的 CPU 批次调 .pin_me"
+          512,
+          775,
+          "紧接着调 .to(device, non_blocking=True) 发起非阻塞传输！"
         ],
         [
-          434,
-          590,
-          "mory() 将物理内存页直接钉死，"
-        ],
-        [
-          590,
-          781,
-          "紧接着调 .to(device, non_b"
-        ],
-        [
-          781,
-          972,
-          "locking=True) 发起非阻塞传输！"
-        ],
-        [
-          972,
-          1041,
+          775,
+          906,
           "这两行配合起来，"
         ],
         [
-          1041,
-          1232,
-          "DMA 引擎就能顺着 PCIe 通道在后台静"
+          906,
+          1394,
+          "DMA 引擎就能顺着 PCIe 通道在后台静默搬运第 t+1 批词元，"
         ],
         [
-          1232,
-          1345,
-          "默搬运第 t+1 批词元，"
-        ],
-        [
-          1345,
-          1536,
+          1394,
+          1603,
           "而同一时刻 CPU 正从磁盘准备下一批索引，"
         ],
         [
-          1536,
-          1736,
-          "GPU 张量核心则火力全开计算第 t 批梯度，"
-        ],
-        [
-          1736,
+          1603,
           1831,
-          "实现完美双端流水重叠。"
+          "GPU 张量核心则火力全开计算第 t 批梯度，实现完美双端流水重叠。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "pin",
+          "wordFrame": 374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nonblocking",
+          "wordFrame": 652,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reads",
+          "wordFrame": 1024,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "wordFrame": 1582,
+          "kind": "highlight"
+        }
       ]
     }
   ]
