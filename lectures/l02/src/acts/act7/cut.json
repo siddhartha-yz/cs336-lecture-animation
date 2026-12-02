@@ -16,977 +16,2166 @@
     {
       "id": "optimizer_lineage_sgd_to_adamw",
       "kind": "body",
-      "title": "optimizer_lineage_sgd_to_adamw",
-      "apparatus": "l02-act7-slot-1",
+      "title": "优化器的家谱",
+      "apparatus": "moment-family",
       "frames": 2103,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1157
+        1468,
+        2078
       ],
       "cues": {
         "open": 0,
-        "mid": 946,
-        "end": 2058
+        "state": 292,
+        "surgery": 395,
+        "trace": 608,
+        "sgd": 754,
+        "zero": 913,
+        "momentum": 1006,
+        "first": 1195,
+        "year": 1349,
+        "adagrad": 1379,
+        "square": 1454,
+        "rms": 1574,
+        "ema": 1679,
+        "adam": 1774,
+        "m": 1907,
+        "v": 1976,
+        "decay": 2017,
+        "chapterOut": 216,
+        "chapterEnd": 240
       },
       "captions": [
         [
           0,
-          84,
+          58,
           "来到终幕第七幕，"
         ],
         [
-          84,
-          293,
+          58,
+          292,
           "我们要揭开显存账本里真正的幕后巨无霸——"
         ],
         [
-          293,
-          513,
-          "优化器状态，并施展两记精妙的显存瘦身手术。"
+          292,
+          358,
+          "优化器状态，"
         ],
         [
-          513,
-          659,
+          358,
+          608,
+          "并施展两记精妙的显存瘦身手术。"
+        ],
+        [
+          608,
+          737,
           "顺着优化器的演化家谱往下看："
         ],
         [
-          659,
-          847,
+          737,
+          893,
           "最朴素的 SGD 直接沿负梯度迈步，"
         ],
         [
-          847,
-          1088,
-          "零额外状态；动量法引入梯度的一阶指数滑动平均；"
+          893,
+          1006,
+          "零额外状态；"
         ],
         [
-          1088,
-          1318,
-          "2011 年的 AdaGrad 累加历史梯度"
+          1006,
+          1273,
+          "动量法引入梯度的一阶指数滑动平均；"
         ],
         [
-          1318,
-          1475,
-          "平方和以自适应缩放各坐标步长；"
+          1273,
+          1502,
+          "2011 年的 AdaGrad 累加历史梯度平方和"
         ],
         [
-          1475,
-          1695,
+          1502,
+          1574,
+          "以自适应缩放各坐标步长；"
+        ],
+        [
+          1574,
+          1739,
           "RMSProp 将平方和改成指数滑动平均；"
         ],
         [
-          1695,
-          1957,
+          1739,
+          1926,
           "而统治大模型的 AdamW 则同时维护一阶矩 m、"
         ],
         [
-          1957,
+          1926,
           2103,
           "二阶矩 v 与解耦权重衰减。"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "state",
+          "word": "optimizer",
+          "wordFrame": 292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "surgery",
+          "word": "two",
+          "wordFrame": 395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trace",
+          "word": "trace",
+          "wordFrame": 608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sgd",
+          "word": "ess",
+          "wordFrame": 754,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 913,
+          "kind": "number"
+        },
+        {
+          "cue": "momentum",
+          "word": "momentum",
+          "wordFrame": 1006,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "first",
+          "wordFrame": 1195,
+          "kind": "number"
+        },
+        {
+          "cue": "year",
+          "word": "twenty",
+          "wordFrame": 1349,
+          "kind": "number"
+        },
+        {
+          "cue": "adagrad",
+          "word": "adagrad",
+          "wordFrame": 1379,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "squared",
+          "wordFrame": 1454,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rms",
+          "word": "are",
+          "wordFrame": 1574,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ema",
+          "word": "exponentially",
+          "wordFrame": 1679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adam",
+          "word": "adam",
+          "wordFrame": 1774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "m",
+          "word": "m",
+          "wordFrame": 1907,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v",
+          "word": "v",
+          "wordFrame": 1976,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "decoupled",
+          "wordFrame": 2017,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "subclassing_optimizer_adagrad_live",
       "kind": "body",
-      "title": "subclassing_optimizer_adagrad_live",
-      "apparatus": "l02-act7-slot-2",
+      "title": "走进 AdaGrad.step()",
+      "apparatus": "adagrad-source",
       "frames": 1797,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        988
+        1170,
+        1690
       ],
       "cues": {
         "open": 0,
-        "mid": 809,
-        "end": 1752
+        "class": 327,
+        "base": 482,
+        "groups": 805,
+        "state": 888,
+        "squares": 1067,
+        "g2": 1178,
+        "divide": 1233,
+        "root": 1282,
+        "epsilon": 1359,
+        "zero": 1491,
+        "none": 1565,
+        "free": 1631
       },
       "captions": [
         [
-          0,
-          156,
-          "为了不直接剧透你将在第一次作业亲手编写的 A"
+          23,
+          269,
+          "为了不直接剧透你将在第一次作业亲手编写的 AdamW，"
         ],
         [
-          156,
-          192,
-          "damW，"
+          269,
+          475,
+          "Percy 在课堂代码里现场继承 "
         ],
         [
-          192,
-          348,
-          "Percy 在课堂代码里现场继承 torch"
+          475,
+          681,
+          "torch.optim.Optimizer 手写了完整的 AdaGrad。"
         ],
         [
-          348,
-          504,
-          ".optim.Optimizer 手写了完整"
-        ],
-        [
-          504,
-          575,
-          "的 AdaGrad。"
-        ],
-        [
-          575,
-          646,
+          681,
+          805,
           "结构清晰得令人愉悦："
         ],
         [
-          646,
-          802,
-          "遍历 param_groups 取出学习率与"
+          805,
+          888,
+          "遍历 param_groups 取出学习率与参数 p，"
         ],
         [
-          802,
-          838,
-          "参数 p，"
+          888,
+          1067,
+          "从状态字典 self.state[p] 查出累计平方和缓冲区 g2，"
         ],
         [
-          838,
-          994,
-          "从状态字典 self.state[p] 查出"
-        ],
-        [
-          994,
-          1079,
-          "累计平方和缓冲区 g2，"
-        ],
-        [
-          1079,
-          1200,
+          1067,
+          1220,
           "原地加上当前梯度平方 grad²，"
         ],
         [
-          1200,
-          1356,
-          "再按 lr * grad / sqrt(g2"
+          1220,
+          1448,
+          "再按 lr * grad / sqrt(g2 + 1e-5) 更新权重；"
         ],
         [
-          1356,
-          1455,
-          " + 1e-5) 更新权重；"
+          1448,
+          1631,
+          "步末调 zero_grad(set_to_none=True) "
         ],
         [
-          1455,
-          1611,
-          "步末调 zero_grad(set_to_n"
-        ],
-        [
-          1611,
+          1631,
           1797,
-          "one=True) 直接释放梯度张量以省下写零流量。"
+          "直接释放梯度张量以省下写零流量。"
         ]
-      ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "class",
+          "word": "adagrad",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "subclassing",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "groups",
+          "word": "loop",
+          "wordFrame": 805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "look",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squares",
+          "word": "accumulate",
+          "wordFrame": 1067,
+          "kind": "highlight"
+        },
+        {
+          "cue": "g2",
+          "word": "g",
+          "wordFrame": 1178,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "root",
+          "word": "square",
+          "wordFrame": 1282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "epsilon",
+          "word": "ten",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1491,
+          "kind": "number"
+        },
+        {
+          "cue": "none",
+          "word": "none",
+          "wordFrame": 1565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "word": "freeing",
+          "wordFrame": 1631,
+          "kind": "highlight"
+        }
+      ],
+      "paper": {
+        "source": "lecture_02.py · AdaGrad.step(); Duchi, Hazan & Singer, 2011",
+        "ref": "https://github.com/stanford-cs336/spring2025-lectures/blob/main/lecture_02.py#L754-L810"
+      }
     },
     {
       "id": "why_optimizer_states_require_fp32",
       "kind": "body",
-      "title": "why_optimizer_states_require_fp32",
-      "apparatus": "l02-act7-slot-3",
+      "title": "累加器的精度",
+      "apparatus": "rounded-addition",
       "frames": 1855,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1020
+        1360,
+        1800
       ],
       "cues": {
         "open": 0,
-        "mid": 835,
-        "end": 1810
+        "precision": 237,
+        "square": 422,
+        "gradient": 571,
+        "squared": 680,
+        "blend": 803,
+        "add": 892,
+        "bf": 1009,
+        "tiny": 1138,
+        "vanish": 1279,
+        "fp": 1441,
+        "m": 1576,
+        "v": 1608,
+        "four": 1636,
+        "eight": 1744
       },
       "captions": [
         [
-          0,
-          149,
+          16,
+          190,
           "为什么优化器状态会吞掉那么多显存？"
         ],
         [
-          149,
-          246,
+          190,
+          306,
           "算一笔精度账就明白了："
         ],
         [
-          246,
-          422,
+          306,
+          415,
           "在 AdaGrad 和 AdamW 里，"
         ],
         [
-          422,
-          563,
+          415,
+          522,
           "我们要对本就微小的梯度做平方——"
         ],
         [
-          563,
-          704,
+          522,
+          637,
           "假如某层梯度在 10⁻⁴ 量级，"
         ],
         [
-          704,
-          809,
+          637,
+          751,
           "平方后就跌到 10⁻⁸，"
         ],
         [
-          809,
-          1038,
+          751,
+          1003,
           "还要乘上 0.001 的平滑系数去累加进二阶矩 v。"
         ],
         [
-          1038,
-          1231,
-          "要是把 m 和 v 存在仅有 7 位尾数的 "
+          1003,
+          1138,
+          "要是把 m 和 v 存在仅有 7 位尾数的 BF16 里，"
         ],
         [
-          1231,
-          1293,
-          "BF16 里，"
-        ],
-        [
-          1293,
-          1486,
+          1138,
+          1433,
           "小更新加到大基数上会瞬间因尾数截断彻底蒸发！"
         ],
         [
-          1486,
-          1679,
-          "因此工业界铁律是将 m 与 v 双双存为 4"
+          1433,
+          1720,
+          "因此工业界铁律是将 m 与 v 双双存为 4 字节 FP32，"
         ],
         [
-          1679,
-          1758,
-          " 字节 FP32，"
-        ],
-        [
-          1758,
+          1720,
           1855,
           "每参数硬吃 8 字节。"
         ]
+      ],
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "precision",
+          "word": "precision",
+          "wordFrame": 237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "square",
+          "wordFrame": 422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "word": "ten",
+          "wordFrame": 571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squared",
+          "word": "ten",
+          "wordFrame": 680,
+          "kind": "number"
+        },
+        {
+          "cue": "blend",
+          "word": "one",
+          "wordFrame": 803,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "added",
+          "wordFrame": 892,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bf",
+          "word": "seven",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 1138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vanish",
+          "word": "vanish",
+          "wordFrame": 1279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp",
+          "word": "stability",
+          "wordFrame": 1441,
+          "kind": "highlight"
+        },
+        {
+          "cue": "m",
+          "word": "m",
+          "wordFrame": 1576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v",
+          "word": "v",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1636,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1744,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "complete_four_part_hbm_ledger",
       "kind": "body",
-      "title": "complete_four_part_hbm_ledger",
-      "apparatus": "l02-act7-slot-4",
+      "title": "显存的四个去处",
+      "apparatus": "hbm-stack",
       "frames": 1843,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1014
+        920,
+        1812
       ],
       "cues": {
         "open": 0,
-        "mid": 829,
-        "end": 1798
+        "params": 254,
+        "p2": 294,
+        "grads": 398,
+        "g2": 434,
+        "moments": 575,
+        "m8": 608,
+        "sum": 689,
+        "copy": 772,
+        "master": 884,
+        "step": 1082,
+        "order": 1180,
+        "cap": 1358,
+        "act": 1558,
+        "batch": 1682,
+        "seq": 1719,
+        "width": 1754,
+        "depth": 1789
       },
       "captions": [
         [
-          0,
-          152,
+          17,
+          215,
           "至此，训练显存的四大家族彻底聚齐："
         ],
         [
-          152,
-          286,
+          215,
+          351,
           "BF16 参数占 2P 字节，"
         ],
         [
-          286,
-          420,
+          351,
+          490,
           "BF16 梯度占 2P 字节，"
         ],
         [
-          420,
-          644,
+          490,
+          668,
           "FP32 的 AdamW 一二阶矩占 8P 字节，"
         ],
         [
-          644,
-          814,
+          668,
+          761,
           "合起来正是开场那道 12P 静态账单，"
         ],
         [
-          814,
-          1038,
+          761,
+          958,
           "外加 4P 的 FP32 主权重副本就是 16P！"
         ],
         [
-          1038,
-          1190,
+          958,
+          1082,
           "注意 Percy 点出的精妙反差："
         ],
         [
-          1190,
-          1324,
+          1082,
+          1246,
           "优化器每步只做一次逐元素更新，"
         ],
         [
-          1324,
-          1503,
-          "几乎不拖慢计算速度，却独占静态显存大头、"
+          1246,
+          1346,
+          "几乎不拖慢计算速度，"
         ],
         [
-          1503,
-          1584,
-          "封死最大模型规模；"
+          1346,
+          1510,
+          "却独占静态显存大头、封死最大模型规模；"
         ],
         [
-          1584,
-          1781,
-          "而第四项激活值则随 B · S · D · "
-        ],
-        [
-          1781,
+          1510,
           1843,
-          "L 动态暴涨！"
+          "而第四项激活值则随 B · S · D · L 动态暴涨！"
         ]
+      ],
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "params",
+          "word": "parameters",
+          "wordFrame": 254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p2",
+          "word": "two",
+          "wordFrame": 294,
+          "kind": "number"
+        },
+        {
+          "cue": "grads",
+          "word": "gradients",
+          "wordFrame": 398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "g2",
+          "word": "two",
+          "wordFrame": 434,
+          "kind": "number"
+        },
+        {
+          "cue": "moments",
+          "word": "moments",
+          "wordFrame": 575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "m8",
+          "word": "eight",
+          "wordFrame": 608,
+          "kind": "number"
+        },
+        {
+          "cue": "sum",
+          "word": "twelve",
+          "wordFrame": 689,
+          "kind": "number"
+        },
+        {
+          "cue": "copy",
+          "word": "sixteen",
+          "wordFrame": 772,
+          "kind": "number"
+        },
+        {
+          "cue": "master",
+          "word": "master",
+          "wordFrame": 884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "optimizer",
+          "wordFrame": 1082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "order",
+          "word": "order",
+          "wordFrame": 1180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cap",
+          "word": "dominate",
+          "wordFrame": 1358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act",
+          "word": "activations",
+          "wordFrame": 1558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 1682,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seq",
+          "word": "sequence",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "width",
+          "wordFrame": 1754,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depth",
+          "word": "depth",
+          "wordFrame": 1789,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "mixed_precision_bf16_vs_fp16_gradscaler",
       "kind": "body",
-      "title": "mixed_precision_bf16_vs_fp16_gradscaler",
-      "apparatus": "l02-act7-slot-5",
+      "title": "两种精度，一个循环",
+      "apparatus": "precision-circuit",
       "frames": 1947,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1071
+        1260,
+        1888
       ],
       "cues": {
         "open": 0,
-        "mid": 876,
-        "end": 1902
+        "loop": 158,
+        "master": 485,
+        "moments": 567,
+        "fp": 638,
+        "cast": 737,
+        "bf": 790,
+        "fp8": 892,
+        "forward": 1043,
+        "backward": 1075,
+        "tensor": 1160,
+        "norm": 1228,
+        "loss": 1305,
+        "reduce": 1345,
+        "exponent": 1547,
+        "eliminate": 1603,
+        "scaler": 1692,
+        "old": 1821
       },
       "captions": [
         [
-          0,
-          184,
+          10,
+          305,
           "把这四块拼进第 896 行的混合精度全景图，"
         ],
         [
-          184,
-          318,
+          305,
+          485,
           "就能看懂现代训练引擎的精巧分工："
         ],
         [
-          318,
-          502,
-          "主权重与 AdamW 一二阶矩稳坐 FP32"
+          485,
+          711,
+          "主权重与 AdamW 一二阶矩稳坐 FP32 大本营；"
         ],
         [
-          502,
-          544,
-          " 大本营；"
+          711,
+          860,
+          "前向开始时权重即时下转为 BF16"
         ],
         [
-          544,
-          728,
-          "前向开始时权重即时下转为 BF16（或在 H"
+          860,
+          1035,
+          "（或在 H100 Transformer Engine 里转为带缩放因子的 FP8）"
         ],
         [
-          728,
-          912,
-          "100 Transformer Engine"
+          1035,
+          1217,
+          "喂给张量核心跑高速矩阵乘，"
         ],
         [
-          912,
-          1096,
-          " 里转为带缩放因子的 FP8）喂给张量核心跑"
+          1217,
+          1433,
+          "遇上 Softmax、层归一化与交叉熵损失再自动切回 FP32。"
         ],
         [
-          1096,
-          1146,
-          "高速矩阵乘，"
-        ],
-        [
-          1146,
-          1238,
-          "遇上 Softmax、"
-        ],
-        [
-          1238,
-          1413,
-          "层归一化与交叉熵损失再自动切回 FP32。"
-        ],
-        [
-          1413,
-          1605,
+          1433,
+          1603,
           "更爽的是，得益于 BF16 的 8 位宽指数，"
         ],
         [
-          1605,
-          1789,
+          1603,
+          1737,
           "我们彻底告别了早年 FP16 时代繁琐脆弱的"
         ],
         [
-          1789,
+          1737,
           1947,
           "动态损失放大器 GradScaler！"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "loop",
+          "word": "loop",
+          "wordFrame": 158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "master",
+          "word": "master",
+          "wordFrame": 485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moments",
+          "word": "moments",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp",
+          "word": "float",
+          "wordFrame": 638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cast",
+          "word": "casts",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bf",
+          "word": "bee",
+          "wordFrame": 790,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp8",
+          "word": "eff",
+          "wordFrame": 892,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1043,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "tensor",
+          "wordFrame": 1160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "norms",
+          "wordFrame": 1228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "loss",
+          "wordFrame": 1305,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "word": "float",
+          "wordFrame": 1345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exponent",
+          "word": "eight",
+          "wordFrame": 1547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eliminate",
+          "word": "eliminates",
+          "wordFrame": 1603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaler",
+          "word": "gradscaler",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "old",
+          "word": "old",
+          "wordFrame": 1821,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "the_batch_vs_memory_vise_q",
       "kind": "question",
-      "title": "the_batch_vs_memory_vise_q",
-      "apparatus": "l02-act7-slot-6",
+      "title": "批大小的两难",
+      "apparatus": "batch-vise",
       "frames": 1906,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1048
+        820,
+        1810
       ],
       "cues": {
         "open": 0,
-        "mid": 858,
-        "end": 1861
+        "jaws": 214,
+        "stability": 388,
+        "critical": 436,
+        "large": 518,
+        "ridge": 616,
+        "fed": 849,
+        "memory": 907,
+        "batch": 986,
+        "seq": 1046,
+        "layers": 1111,
+        "activate": 1249,
+        "limit": 1351,
+        "burst": 1427,
+        "ask": 1666
       },
       "captions": [
         [
-          0,
-          104,
+          27,
+          133,
           "可一跑起真实大模型，"
         ],
         [
-          104,
-          333,
+          133,
+          352,
           "你马上就会被一把残酷的「系统铁钳」两头夹击："
         ],
         [
-          333,
-          437,
-          "从优化与硬件效率看，"
+          352,
+          436,
+          "从优化与硬件效率看，你迫切需要足够大的总批大小——"
         ],
         [
-          437,
-          593,
-          "你迫切需要足够大的总批大小——"
-        ],
-        [
-          593,
-          791,
+          436,
+          607,
           "既能把梯度噪声压进临界批大小稳定收敛，"
         ],
         [
-          791,
-          1020,
+          607,
+          907,
           "又能把矩阵乘推过 295 脊点吃满算力屋顶；"
         ],
         [
-          1020,
-          1166,
+          907,
+          1046,
           "可从显存容量看，批大小 B、"
         ],
         [
-          1166,
-          1343,
+          1046,
+          1180,
           "序列长 S 与层数 L 稍微放大，"
         ],
         [
-          1343,
-          1572,
-          "第四项中间激活值就会一飞冲天撞碎 80 GB"
+          1180,
+          1333,
+          "第四项中间激活值就会一飞冲天"
         ],
         [
-          1572,
-          1634,
-          " 显存红线！"
+          1333,
+          1563,
+          "撞碎 80 GB 显存红线！"
         ],
         [
-          1634,
-          1769,
+          1563,
+          1666,
           "怎样在不买新显卡的前提下，"
         ],
         [
-          1769,
+          1666,
           1906,
           "同时保住大批量与深网络呢？"
         ]
       ],
-      "holdFrames": 180
+      "holdFrames": 180,
+      "narrationKind": "question",
+      "beats": [
+        {
+          "cue": "jaws",
+          "word": "vise",
+          "wordFrame": 214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stability",
+          "word": "stability",
+          "wordFrame": 388,
+          "kind": "highlight"
+        },
+        {
+          "cue": "critical",
+          "word": "critical",
+          "wordFrame": 436,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "large",
+          "wordFrame": 518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ridge",
+          "word": "two",
+          "wordFrame": 616,
+          "kind": "number"
+        },
+        {
+          "cue": "fed",
+          "word": "fed",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "meanwhile",
+          "wordFrame": 907,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seq",
+          "word": "sequence",
+          "wordFrame": 1046,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "layer",
+          "wordFrame": 1111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activate",
+          "word": "activations",
+          "wordFrame": 1249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "eighty",
+          "wordFrame": 1351,
+          "kind": "number"
+        },
+        {
+          "cue": "burst",
+          "word": "bursts",
+          "wordFrame": 1427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "how",
+          "wordFrame": 1666,
+          "kind": "highlight"
+        }
+      ]
     },
     {
       "id": "lifeline_one_gradient_accumulation",
       "kind": "body",
-      "title": "lifeline_one_gradient_accumulation",
-      "apparatus": "l02-act7-slot-7",
+      "title": "让四个微批共用一份梯度",
+      "apparatus": "microbatch-bench",
       "frames": 2019,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1110
+        1560,
+        1977
       ],
       "cues": {
         "open": 0,
-        "mid": 909,
-        "end": 1974
+        "name": 182,
+        "slice": 286,
+        "k": 428,
+        "size": 550,
+        "forward": 685,
+        "backward": 719,
+        "scale": 848,
+        "skip": 997,
+        "finish": 1196,
+        "freed": 1318,
+        "sum": 1433,
+        "fixed": 1506,
+        "step": 1633,
+        "zero": 1699,
+        "peak": 1840,
+        "exact": 1960
       },
       "captions": [
         [
-          0,
-          206,
-          "第一记绝招叫「梯度累积」Gradient A"
+          17,
+          286,
+          "第一记绝招叫「梯度累积」Gradient Accumulation，代码改动不到五行！"
         ],
         [
-          206,
-          318,
-          "ccumulation，"
-        ],
-        [
-          318,
-          402,
-          "代码改动不到五行！"
-        ],
-        [
-          402,
-          552,
+          286,
+          417,
           "既然整批 B 个样本塞不进显存，"
         ],
         [
-          552,
-          795,
+          417,
+          677,
           "就拆成 K 个大小为 b = B / K 的微批次。"
         ],
         [
-          795,
-          1001,
-          "每次只喂一个微批跑前向和反向——反向一结束，"
+          677,
+          1101,
+          "每次只喂一个微批跑前向和反向——"
         ],
         [
-          1001,
-          1141,
-          "该微批庞大的中间激活当场释放，"
+          1101,
+          1380,
+          "反向一结束，该微批庞大的中间激活当场释放，"
         ],
         [
-          1141,
-          1347,
-          "而权重梯度直接原地累加进固定 2P 大小的 "
+          1380,
+          1445,
+          "而权重梯度直接原地累加进"
         ],
         [
-          1347,
-          1440,
-          ".grad 缓冲区，"
+          1445,
+          1633,
+          "固定 2P 大小的 .grad 缓冲区，故意跳过清零！"
         ],
         [
-          1440,
-          1505,
-          "故意跳过清零！"
+          1633,
+          1840,
+          "攒够 K 步后再调一次 optimizer.step() 并清零梯度，"
         ],
         [
-          1505,
-          1711,
-          "攒够 K 步后再调一次 optimizer."
-        ],
-        [
-          1711,
-          1833,
-          "step() 并清零梯度，"
-        ],
-        [
-          1833,
+          1840,
           2019,
           "激活显存立降 K 倍，更新结果分毫不差！"
         ]
+      ],
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "name",
+          "word": "gradient",
+          "wordFrame": 182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "slice",
+          "wordFrame": 286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k",
+          "word": "k",
+          "wordFrame": 428,
+          "kind": "number"
+        },
+        {
+          "cue": "size",
+          "word": "b",
+          "wordFrame": 550,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling",
+          "wordFrame": 848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skip",
+          "word": "skip",
+          "wordFrame": 997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finish",
+          "word": "finishes",
+          "wordFrame": 1196,
+          "kind": "highlight"
+        },
+        {
+          "cue": "freed",
+          "word": "freed",
+          "wordFrame": 1318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 1433,
+          "kind": "number"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "step",
+          "wordFrame": 1633,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1699,
+          "kind": "number"
+        },
+        {
+          "cue": "peak",
+          "word": "cutting",
+          "wordFrame": 1840,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "identically",
+          "wordFrame": 1960,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "inference_o1_vs_training_ol_activations",
       "kind": "body",
-      "title": "inference_o1_vs_training_ol_activations",
-      "apparatus": "l02-act7-slot-8",
+      "title": "留下哪一层的激活",
+      "apparatus": "depth-tape",
       "frames": 2076,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1142
+        1173,
+        2040
       ],
       "cues": {
         "open": 0,
-        "mid": 934,
-        "end": 2031
+        "micro": 62,
+        "deep": 266,
+        "why": 494,
+        "infer": 734,
+        "two": 870,
+        "free": 996,
+        "constant": 1100,
+        "train": 1289,
+        "weight": 1375,
+        "transpose": 1622,
+        "hoard": 1880,
+        "layers": 1957
       },
       "captions": [
         [
-          0,
-          189,
+          48,
+          254,
           "可如果微批已缩到屋顶线允许的下限，"
         ],
         [
-          189,
-          389,
+          254,
+          472,
           "极深的层数 L 依然撑爆显存怎么办？"
         ],
         [
-          389,
-          611,
+          472,
+          734,
           "先想透为什么训练比推理费那么多激活显存："
         ],
         [
-          611,
-          689,
+          734,
+          834,
           "纯前向推理时，"
         ],
         [
-          689,
-          944,
+          834,
+          1080,
           "算完第 2 层就能立刻覆盖丢弃第 1 层激活，"
         ],
         [
-          944,
-          1144,
+          1080,
+          1276,
           "深度方向显存开销只是常数 O(1)；"
         ],
         [
-          1144,
-          1211,
+          1276,
+          1346,
           "唯独训练时，"
         ],
         [
-          1211,
-          1455,
-          "第六幕推过的权重梯度公式要求拿本层输入激活转"
+          1346,
+          1535,
+          "第六幕推过的权重梯度公式要求"
         ],
         [
-          1455,
-          1544,
-          "置去乘上游误差，"
-        ],
-        [
-          1544,
+          1535,
           1788,
-          "逼着自动微分把全部 L 层的线性输出与非线性"
+          "拿本层输入激活转置去乘上游误差，"
         ],
         [
           1788,
-          1932,
-          "后激活通通留到反向波抵达，"
+          1939,
+          "逼着自动微分把全部 L 层的线性输出与非线性后激活"
         ],
         [
-          1932,
+          1939,
           2076,
-          "吃掉整整 O(L) 空间！"
+          "通通留到反向波抵达，吃掉整整 O(L) 空间！"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "micro",
+          "word": "micro",
+          "wordFrame": 62,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deep",
+          "word": "deep",
+          "wordFrame": 266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "why",
+          "wordFrame": 494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infer",
+          "word": "during",
+          "wordFrame": 734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "word": "discarded",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constant",
+          "word": "constant",
+          "wordFrame": 1100,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 1289,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "weight",
+          "wordFrame": 1375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transpose",
+          "word": "forward",
+          "wordFrame": 1622,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hoard",
+          "word": "hoard",
+          "wordFrame": 1880,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "all",
+          "wordFrame": 1957,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "block_activation_checkpointing_mechanics",
       "kind": "body",
-      "title": "block_activation_checkpointing_mechanics",
-      "apparatus": "l02-act7-slot-9",
+      "title": "从边界补回中间态",
+      "apparatus": "checkpoint-tape",
       "frames": 2016,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1109
+        1180,
+        1872
       ],
       "cues": {
         "open": 0,
-        "mid": 907,
-        "end": 1971
+        "checkpoint": 120,
+        "trade": 322,
+        "wrap": 509,
+        "fwd": 735,
+        "save": 801,
+        "edge": 872,
+        "drop": 996,
+        "relu": 1082,
+        "attention": 1158,
+        "half": 1306,
+        "back": 1401,
+        "replay": 1511,
+        "local": 1568,
+        "snapshot": 1642,
+        "six": 1786,
+        "eight": 1840,
+        "third": 1911
       },
       "captions": [
         [
-          0,
-          96,
+          40,
+          120,
           "于是第二记绝招登场："
         ],
         [
-          96,
-          308,
-          "「激活检查点」Activation Chec"
+          120,
+          221,
+          "「激活检查点」Activation Checkpointing，"
         ],
         [
-          308,
-          404,
-          "kpointing，"
+          221,
+          322,
+          "又名「重计算」，"
         ],
         [
-          404,
-          616,
-          "又名「重计算」，核心是用富余算力换紧缺显存！"
+          322,
+          509,
+          "核心是用富余算力换紧缺显存！"
         ],
         [
-          616,
-          828,
-          "用 torch.utils.checkpoi"
+          509,
+          721,
+          "用 torch.utils.checkpoint 包住网络块后，"
         ],
         [
-          828,
-          924,
-          "nt 包住网络块后，"
-        ],
-        [
-          924,
-          1088,
+          721,
+          996,
           "前向传播只存块入口的轻量边界激活，"
         ],
         [
-          1088,
-          1281,
+          996,
+          1394,
           "果断扔掉块内庞大的预激活与注意力中间态。"
         ],
         [
-          1281,
-          1368,
+          1394,
+          1483,
           "等反向退到该块时，"
         ],
         [
-          1368,
-          1590,
-          "再从入口快照现场重跑一遍局部前向补齐缺失张量—"
+          1483,
+          1621,
+          "再从入口快照现场重跑一遍局部前向补齐缺失张量——"
         ],
         [
-          1590,
-          1725,
-          "—激活显存立砍一半乃至数倍，"
+          1621,
+          1693,
+          "激活显存立砍一半乃至数倍，"
         ],
         [
-          1725,
-          1831,
+          1693,
+          1777,
           "总算力仅多加一次前向，"
         ],
         [
-          1831,
+          1777,
           2016,
           "即从 6ND 微增三分之一至 8ND！"
         ]
+      ],
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "checkpoint",
+          "word": "activation",
+          "wordFrame": 120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trade",
+          "word": "trading",
+          "wordFrame": 322,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrap",
+          "word": "wrap",
+          "wordFrame": 509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fwd",
+          "word": "forward",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "save",
+          "word": "saves",
+          "wordFrame": 801,
+          "kind": "highlight"
+        },
+        {
+          "cue": "edge",
+          "word": "boundary",
+          "wordFrame": 872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "discarding",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relu",
+          "word": "relu",
+          "wordFrame": 1082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "half",
+          "wordFrame": 1306,
+          "kind": "number"
+        },
+        {
+          "cue": "back",
+          "word": "backward",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replay",
+          "word": "replays",
+          "wordFrame": 1511,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "forward",
+          "wordFrame": 1568,
+          "kind": "highlight"
+        },
+        {
+          "cue": "snapshot",
+          "word": "snapshot",
+          "wordFrame": 1642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "six",
+          "word": "six",
+          "wordFrame": 1786,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1840,
+          "kind": "number"
+        },
+        {
+          "cue": "third",
+          "word": "thirty",
+          "wordFrame": 1911,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "sqrt_l_rematerialization_sweet_spot",
       "kind": "body",
-      "title": "sqrt_l_rematerialization_sweet_spot",
-      "apparatus": "l02-act7-slot-10",
+      "title": "六十四层，八层一段",
+      "apparatus": "checkpoint-spacing",
       "frames": 1947,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1071
+        961,
+        1634,
+        1918
       ],
       "cues": {
         "open": 0,
-        "mid": 876,
-        "end": 1902
+        "all": 319,
+        "linear": 407,
+        "none": 587,
+        "constant": 684,
+        "replay": 751,
+        "quadratic": 930,
+        "sweet": 1055,
+        "root": 1171,
+        "eight": 1300,
+        "sixtyfour": 1350,
+        "saved": 1507,
+        "segment": 1577,
+        "cost": 1734,
+        "once": 1901
       },
       "captions": [
         [
-          0,
-          122,
+          39,
+          186,
           "把重计算推向全局深度 L，"
         ],
         [
-          122,
-          253,
+          186,
+          319,
           "更有一条经典的渐近权衡曲线："
         ],
         [
-          253,
-          403,
-          "全存 L 层占 O(L) 显存、"
+          319,
+          565,
+          "全存 L 层占 O(L) 显存、花 O(L) 前向时间；"
         ],
         [
-          403,
-          515,
-          "花 O(L) 前向时间；"
+          565,
+          742,
+          "极端情况一层中间都不存，显存虽压到常数 O(1)，"
         ],
         [
-          515,
-          627,
-          "极端情况一层中间都不存，"
-        ],
-        [
-          627,
-          749,
-          "显存虽压到常数 O(1)，"
-        ],
-        [
-          749,
-          861,
+          742,
+          884,
           "但每退一层都得从头重算，"
         ],
         [
-          861,
-          1039,
+          884,
+          1042,
           "计算开销会恶化成灾难性的 O(L²)！"
         ],
         [
-          1039,
-          1245,
+          1042,
+          1261,
           "黄金分割点是每隔根号 L 层设一枚检查点——"
         ],
         [
-          1245,
-          1432,
+          1261,
+          1448,
           "例如 64 层网络每 8 层存一处快照："
         ],
         [
-          1432,
-          1638,
-          "场上最多驻留根号 L 个检查点加一段长根号 "
+          1448,
+          1642,
+          "场上最多驻留根号 L 个检查点加一段长根号 L 的局部激活，"
         ],
         [
-          1638,
-          1713,
-          "L 的局部激活，"
-        ],
-        [
-          1713,
-          1844,
+          1642,
+          1830,
           "显存骤降为 O(根号 L)，"
         ],
         [
-          1844,
+          1830,
           1947,
           "而每层依然只重算一次！"
         ]
+      ],
+      "narrationKind": "reveal",
+      "beats": [
+        {
+          "cue": "all",
+          "word": "saving",
+          "wordFrame": 319,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "order",
+          "wordFrame": 407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "none",
+          "word": "zero",
+          "wordFrame": 587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constant",
+          "word": "one",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replay",
+          "word": "recomputing",
+          "wordFrame": 751,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratically",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweet",
+          "word": "sweet",
+          "wordFrame": 1055,
+          "kind": "highlight"
+        },
+        {
+          "cue": "root",
+          "word": "square",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1300,
+          "kind": "number"
+        },
+        {
+          "cue": "sixtyfour",
+          "word": "sixty",
+          "wordFrame": 1350,
+          "kind": "number"
+        },
+        {
+          "cue": "saved",
+          "word": "checkpoints",
+          "wordFrame": 1507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "segment",
+          "word": "active",
+          "wordFrame": 1577,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "order",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "once",
+          "word": "once",
+          "wordFrame": 1901,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "assignment_one_transformer_ledger_bridge",
       "kind": "body",
-      "title": "assignment_one_transformer_ledger_bridge",
-      "apparatus": "l02-act7-slot-11",
+      "title": "把账本带进作业一",
+      "apparatus": "assignment-worksheet",
       "frames": 2002,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1101
+        1280,
+        1955
       ],
       "cues": {
         "open": 0,
-        "mid": 901,
-        "end": 1957
+        "tools": 271,
+        "assignment": 388,
+        "arch": 779,
+        "count": 974,
+        "embed": 1036,
+        "norm": 1075,
+        "rope": 1139,
+        "mha": 1168,
+        "ffn": 1241,
+        "six": 1340,
+        "attn": 1395,
+        "moments": 1571,
+        "solve": 1665,
+        "batch": 1767,
+        "capacity": 1892
       },
       "captions": [
         [
-          0,
-          32,
-          "现在，"
+          44,
+          188,
+          "现在，你已经集齐了"
         ],
         [
-          32,
-          268,
-          "你已经集齐了完成 CS336 第一次作业系统"
+          188,
+          550,
+          "完成 CS336 第一次作业系统核算大题的全部武器！"
         ],
         [
-          268,
-          375,
-          "核算大题的全部武器！"
+          550,
+          667,
+          "在作业里，你将把今天练熟的每一条算式"
         ],
         [
-          375,
-          429,
-          "在作业里，"
+          667,
+          919,
+          "原封不动搬进完整的现代 Transformer——"
         ],
         [
-          429,
-          665,
-          "你将把今天练熟的每一条算式原封不动搬进完整的"
+          919,
+          1168,
+          "逐项列出词嵌入、RMSNorm、RoPE、"
         ],
         [
-          665,
-          826,
-          "现代 Transformer—"
-        ],
-        [
-          826,
-          1062,
-          "—逐项列出词嵌入、RMSNorm、RoPE、"
-        ],
-        [
-          1062,
-          1330,
+          1168,
+          1324,
           "多头自注意力与 SwiGLU 前馈层的精确参数量、"
         ],
         [
-          1330,
-          1533,
+          1324,
+          1498,
           "前反向矩阵乘加二次注意力 FLOPs、"
         ],
         [
-          1533,
-          1736,
+          1498,
+          1665,
           "AdamW 静态显存以及激活峰值公式，"
         ],
         [
-          1736,
+          1665,
           2002,
           "在单张 80 GB 显卡上亲手算出最大可训批大小。"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "tools",
+          "word": "tool",
+          "wordFrame": 271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assignment",
+          "word": "assignment",
+          "wordFrame": 388,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arch",
+          "word": "pre",
+          "wordFrame": 779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "parameter",
+          "wordFrame": 974,
+          "kind": "highlight"
+        },
+        {
+          "cue": "embed",
+          "word": "embeddings",
+          "wordFrame": 1036,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "are",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "rope",
+          "wordFrame": 1139,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mha",
+          "word": "multi",
+          "wordFrame": 1168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "swiglu",
+          "wordFrame": 1241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "six",
+          "word": "six",
+          "wordFrame": 1340,
+          "kind": "number"
+        },
+        {
+          "cue": "attn",
+          "word": "quadratic",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moments",
+          "word": "adam",
+          "wordFrame": 1571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solve",
+          "word": "solving",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "maximum",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "eighty",
+          "wordFrame": 1892,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "closing_napkin_demystified_handoff",
       "kind": "body",
-      "title": "closing_napkin_demystified_handoff",
-      "apparatus": "l02-act7-slot-12",
+      "title": "餐巾纸上的两个答案",
+      "apparatus": "napkin-spread",
       "frames": 2000,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1100
+        1238,
+        1674
       ],
       "cues": {
         "open": 0,
-        "mid": 900,
-        "end": 1955
+        "napkin": 122,
+        "known": 277,
+        "days": 367,
+        "forward": 493,
+        "backward": 568,
+        "dense": 695,
+        "mfu": 803,
+        "big": 936,
+        "small": 991,
+        "twelve": 1092,
+        "sixteen": 1138,
+        "micro": 1273,
+        "root": 1366,
+        "recap": 1565,
+        "bytes": 1684,
+        "next": 1805,
+        "architecture": 1897,
+        "voiceEnd": 1987
       },
       "captions": [
         [
-          0,
-          236,
+          32,
+          233,
           "让我们最后回望一眼开场餐巾纸上的那两行神秘数字："
         ],
         [
-          236,
-          423,
+          233,
+          367,
           "如今，每一个系数都在阳光下清澈见底——"
         ],
         [
-          423,
-          640,
-          "144 天源自前二后四的 6ND 除以稠密减"
+          367,
+          643,
+          "144 天源自前二后四的 6ND"
         ],
         [
-          640,
-          837,
-          "半峰值与屋顶线约束下的 0.5 MFU；"
+          643,
+          936,
+          " 除以稠密减半峰值与屋顶线约束下的 0.5 MFU；"
         ],
         [
-          837,
-          1054,
-          "533 亿与 400 亿参数源自 12 至 "
+          936,
+          1253,
+          "533 亿与 400 亿参数源自 12 至 16 字节静态账单，"
         ],
         [
-          1054,
-          1153,
-          "16 字节静态账单，"
-        ],
-        [
-          1153,
-          1409,
+          1253,
+          1565,
           "再辅以梯度累积和 根号 L 激活重计算腾出批量空间。"
         ],
         [
-          1409,
-          1626,
+          1565,
+          1805,
           "万物皆张量，一行代码即一笔字节与算力的博弈。"
         ],
         [
-          1626,
-          1754,
+          1805,
+          1876,
           "合上这本资源账本，下一讲，"
         ],
         [
-          1754,
+          1876,
           2000,
           "我们正式推开 Transformer 架构的大门。"
         ]
       ],
-      "holdFrames": 90
+      "holdFrames": 90,
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "napkin",
+          "word": "napkin",
+          "wordFrame": 122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "known",
+          "word": "magic",
+          "wordFrame": 277,
+          "kind": "highlight"
+        },
+        {
+          "cue": "days",
+          "word": "one",
+          "wordFrame": 367,
+          "kind": "number"
+        },
+        {
+          "cue": "forward",
+          "word": "two",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "four",
+          "wordFrame": 568,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mfu",
+          "word": "roofline",
+          "wordFrame": 803,
+          "kind": "highlight"
+        },
+        {
+          "cue": "big",
+          "word": "fifty",
+          "wordFrame": 936,
+          "kind": "number"
+        },
+        {
+          "cue": "small",
+          "word": "forty",
+          "wordFrame": 991,
+          "kind": "number"
+        },
+        {
+          "cue": "twelve",
+          "word": "twelve",
+          "wordFrame": 1092,
+          "kind": "number"
+        },
+        {
+          "cue": "sixteen",
+          "word": "sixteen",
+          "wordFrame": 1138,
+          "kind": "number"
+        },
+        {
+          "cue": "micro",
+          "word": "gradient",
+          "wordFrame": 1273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "root",
+          "word": "square",
+          "wordFrame": 1366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recap",
+          "word": "everything",
+          "wordFrame": 1565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "bytes",
+          "wordFrame": 1684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 1805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "architecture",
+          "word": "transformer",
+          "wordFrame": 1897,
+          "kind": "highlight"
+        }
+      ]
     }
   ]
 }
