@@ -1,25 +1,34 @@
-import {type ActPainter} from '../../stage';
-import {PALETTE as P} from '../../theme/palette';
-import {captionStrip} from '../../scaffold';
+import type {ActPainter} from '../../stage';
+import {type Painter, retire} from './ink';
+import {wall, disaggregate, roofline, pyramid} from './architecture';
+import {dram, coalesced, columnQuestion, scattered} from './bursts';
+import {corner, banks, padding} from './sram';
+import {synthesis} from './synthesis';
 
-// A100 SXM, 80 GB model. L1 capacity here includes configurable shared memory.
-const tiers = [
-  ['Registers', '256 KB / SM', 680, P.gold],
-  ['L1 / Shared SRAM', '192 KB / SM', 880, P.purple],
-  ['L2 Cache', '40 MB', 1080, P.cyan],
-  ['HBM2e', '80 GB', 1280, P.blue],
-] as const;
+const painters:Record<string,Painter>={
+  widening_compute_vs_bandwidth_wall:wall,
+  prefill_decode_and_layer_disaggregation:disaggregate,
+  roofline_target_flat_compute_ceiling:roofline,
+  four_tier_gpu_memory_pyramid:pyramid,
+  dram_capacitor_grid_and_128b_bursts:dram,
+  memory_coalescing_definition:coalesced,
+  row_major_vs_column_traversal_q:columnQuestion,
+  uncoalesced_32x_bandwidth_disaster:scattered,
+  transposing_or_cooperative_sram_turn:corner,
+  shared_memory_32_interleaved_banks:banks,
+  sram_bank_conflicts_and_plus_one_padding:padding,
+  act4_memory_rules_synthesis:synthesis,
+};
 
-export const paintAct4: ActPainter = (g, b, row) => {
-  if (row.id !== 'four_tier_gpu_memory_pyramid') return captionStrip(g, b, P.blue);
-
-  g.text('四级存储金字塔', 960, 137, 59, 'anchor');
-  g.text('A100 SXM  ·  Memory hierarchy', 960, 214, 36, 'anchor', {font: 'math', color: P.lightCyan});
-  tiers.forEach(([name, capacity, width, color], i) => {
-    const x = 960 - width / 2, y = 282 + i * 112;
-    g.glass([x, y, width, 90], color);
-    g.text(name, x + 35, y + 45, 36, 'anchor', {align: 'left', font: 'math'});
-    g.text(capacity, x + width - 35, y + 45, 36, 'number', {align: 'right', font: 'math'});
-  });
+export const paintAct4: ActPainter = (g,b,row) => {
+  const paint=painters[row.id];
+  if(!paint)throw Error('Missing Act 4 painter: '+row.id);
+  paint(g,b);
+  // A readout carries into the coalesced load, and lane i carries across the
+  // question/reveal. Other devices clear before the shared incoming dissolve.
+  if(paint!==dram && paint!==columnQuestion && paint!==synthesis){
+    const out=retire(b);
+    if(out<1)for(const m of g.items)m.a*=out;
+  }
   return [g.pose];
 };
