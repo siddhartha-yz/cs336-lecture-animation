@@ -95,7 +95,7 @@ export const seeds:Painter=(g,b)=>{
   line(g,gx,gy,gx+gw+27,gy,P.axis,1,2,true);
   math(g,'step',gx+gw+18,gy+49,27,P.white,1,'right');
   const visible=beat(b,'spike',25), xs=gx+spikeU*gw;
-  line(g,xs,gy,xs,300,P.gold,visible*.75,1.5,false,true);
+  line(g,xs,gy,xs,375,P.gold,visible*.75,1.5,false,true);
   tick(g,xs,gy,'2,000',beat(b,'step'),P.gold);
   const inks=[P.lightCyan,P.coral,P.purple];
   // A rerun redraws the same sequence from step zero; it cannot fix past randomness in place.

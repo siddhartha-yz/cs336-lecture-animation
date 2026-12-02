@@ -31,5 +31,10 @@ export function paintAct6(g: Stage, b: Clock, row: Shot, _table: Record<string, 
       m.a *= m.kind === 'text' ? ease((b.frame-17)/18) : ease((b.frame-10)/17);
     }
   }
+  // The director reuses the outgoing last pose. Clear it before either change of paper polarity.
+  if (row.id === 'long_context_attention_s2_correction' || row.id === 'nn_parameter_and_cruncher_module') {
+    const exit = ease((row.frames - 1 - b.frame) / 18);
+    if (exit < 1) for (const m of g.items) m.a *= exit;
+  }
   return [g.pose];
 }

@@ -146,7 +146,7 @@ export const context:Painter=(g,b)=>{
   const dense=(q:number)=>y0-205*q, extra=(q:number)=>232*q*q;
   const X=(q:number)=>x0+dx*q;
   line(g,x0,y0,X(1),dense(1),P.gold,1,4.5);
-  math(g,'6ND',1666,dense(1)+52,39,P.gold,beat(b,'base',15));
+  math(g,'6ND',X(1)+18,dense(1)+38,39,P.gold,beat(b,'base',15),'left');
   const att:Pt[]=Array.from({length:73},(_,i)=>{const q=i/72;return [X(q),dense(q)-extra(q)*quadratic];});
   g.path(att,P.orange,5,quadratic,true);
   const xp=X(z),yd=dense(z),yt=yd-extra(z)*quadratic;
@@ -171,5 +171,5 @@ export const context:Painter=(g,b)=>{
   math(g,'Attn @ V',186,687,32,P.orange,quadratic,'left');
   math(g,'S ≪ d',188,751,42,P.gold,short*(1-move32),'left');
   math(g,'S = '+Math.round(S)+'K',188,751,41,P.lightCyan,move32,'left');
-  code(g,'QKV / MLP',1290,604,24,P.gold,beat(b,'projections')*(1-quadratic),'left');
+  code(g,'QKV / MLP',1070,565,24,P.gold,beat(b,'projections')*(1-quadratic),'left');
 };
