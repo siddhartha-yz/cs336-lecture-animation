@@ -63,12 +63,15 @@ export function signature(g:Stage,b:Clock){
   const full='x: Float[torch.Tensor, "batch seq heads hidden"]',base=360,fs=40,fy=356;
   g.glass([281,305,1358,104],P.cyan,sign);
   const prefix='x: Float[torch.Tensor, "';
-  mono(g,prefix,base,fy,fs,P.white,sign,'left');
-  mono(g,'"]',base+(full.length-2)*charWidth(fs),fy,fs,P.white,sign,'left');
+  // mono centers each ink box. At 40 px, bracketed runs and "seq" need
+  // +2.34 and +8 px respectively to share the baseline of "batch".
+  const bracketY=fy+2.34;
+  mono(g,prefix,base,bracketY,fs,P.white,sign,'left');
+  mono(g,'"]',base+(full.length-2)*charWidth(fs),bracketY,fs,P.white,sign,'left');
   dims.forEach((d,i)=>{
     const c=dimColors[i],pos=full.indexOf(d)*charWidth(fs)+base,m=pos+d.length*charWidth(fs)/2;
     const on=u(b,d,24),a=sign*(.52+.48*on),end=dimX[i],vy=600;
-    mono(g,d,pos,fy,fs,c,a,'left');
+    mono(g,d,pos,d==='seq'?fy+8:fy,fs,c,a,'left');
     const src:Pt=[m,410],dst:Pt=[end,552];
     const pts=Array.from({length:21},(_,k)=>bezier(src,[m,476],[end,488],dst,k/20));
     g.path(pts,c,2.5,sign*(.25+.75*on),true);

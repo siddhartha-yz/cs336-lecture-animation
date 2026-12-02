@@ -92,7 +92,7 @@ export function batched(g:Stage,b:Clock){
     const top=397+215*h,active=h===1?second:1-second;
     const batchA=1-pairs*.78*(1-active);
     const row=1,col=2;
-    mono(g,'b = '+h,294,top+63,28,P.purple,dim(batchA));
+    mono(g,'b = '+h,312,top+63,28,P.purple,dim(batchA),'right');
     g.path([[339,top-6],[327,top-6],[327,top+3*ch+3],[339,top+3*ch+3]],P.purple,3,batchA,true);
     for(let side=0;side<3;side++){
       const count=side===2?3:4,xx=cx[side]-cw*count/2;
