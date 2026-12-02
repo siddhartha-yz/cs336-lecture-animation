@@ -1,10 +1,10 @@
-# CS336 动画制作 · ChatGPT / 本地 Codex CLI 执行规范（v2）
+# CS336 动画制作 · ChatGPT / Codex Cloud 执行规范（Cloud-First v3）
 
-本仓库采用 **GitHub 驱动的双 Agent 协作流**：
-- **Gemini Agent**（见 [GEMINI.md](GEMINI.md)）负责顶层规划（真实课堂原录采集与精编）、声音全链路（Gemini 原生 TTS 与配乐）、开具 GitHub Issue 派单，以及 PR 审查（艺术设计、动画 Bug、是否人类化）。
-- **ChatGPT / 本地 Codex CLI（`gpt-6.2-astra` @ `max`，你）** 专注负责 **动画实现与帧钟门禁**：认领已派发的 Issue，使用 **Remotion** 完成工程实现、绑定 Gemini 交付的 60fps 帧表、运行 3B1B 配色合规校验与关键帧 `still` 抽检，退出沙箱后由宿主机独显渲染审片母片，提交 PR 并按审查意见定点返工。
+本仓库采用 **Cloud-First GitHub 双 Agent 协作流**（详见 [Codex Cloud 配置指南](docs/codex-cloud-setup.md)）：
+- **Gemini Agent**（见 [GEMINI.md](GEMINI.md)）负责顶层规划（真实课堂原录采集与精编）、声音全链路（Gemini 原生 TTS、Lyria 3 配乐与云端/轻量词级对齐 `intake/<id>/word-timings.json`）、开具 GitHub Issue 派单，以及 PR 审查（艺术设计、动画 Bug、是否人类化）。
+- **ChatGPT / Codex Cloud（默认云端容器；本地 CLI 仅作 `--local` 兜底，你）** 专注负责 **动画实现与帧钟门禁**：认领已派发的 Issue，使用 **Remotion** 完成工程实现、绑定 Gemini 交付的纯文本 60fps 帧表与逐词节拍表、运行 3B1B 配色合规校验与帧钟校验；完成后由宿主机通过 `codex cloud apply` 拉回并执行单路原生 Skia + RTX NVENC 轻载渲染。
 
-动手前必读：[制作流程 v2](docs/production-flow.md)、[视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) 与 [cs336-lecture-animation Skill](production/cs336-lecture-animation/SKILL.md)。不要另起炉灶重写渲染器。
+动手前必读：[制作流程 v3](docs/production-flow.md)、[Codex Cloud 配置指南](docs/codex-cloud-setup.md)、[视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) 与 [cs336-lecture-animation Skill](production/cs336-lecture-animation/SKILL.md)。不要另起炉灶重写渲染器。
 
 ---
 
@@ -24,8 +24,9 @@
 
 1. **只处理已放行任务**：只认领带有 `stage:ready-for-codex`（新建实现）或 `stage:changes-requested`（审查返工）标签的 GitHub Issue / PR。开工前把标签切到 `stage:in-progress`。
 2. **创建特性分支**：从最新默认主干 `main` 切出特性分支（如 `feat/l01-40m-act1`），PR 统一向 `main` 提交，绝不直接向 `main` 强推。
-3. **严格遵守声画帧钟契约**：
-   - 画面动作、转场、数值演化与字幕全部绑定到同一张 **60 fps 整数帧表**（单集 `src/data/cut.json` 或 7 幕分片 `src/acts/act<k>/cut.json`），以 Gemini TTS 实录音频的实际时长为准，禁止写死拍脑袋的估算秒数。
+3. **严格遵守声画帧钟契约与零本地 ASR 红线**：
+   - 画面动作、转场、数值演化与字幕全部绑定到同一张 **60 fps 整数帧表**（单集 `src/data/cut.json` 或 7 幕分片 `src/acts/act<k>/cut.json`），以 `voice-manifest.json`（优先 `local/voice/<id>/`，云端自动回退 `intake/<id>/voice-manifest.json`）的实际时长为准，禁止写死拍脑袋的估算秒数。
+   - **逐词/分句节拍与字幕切分直接读取纯文本 `intake/<id>/word-timings.json`**；**严禁运行、下载或加载任何本地 Whisper / PyTorch ASR 模型**（如 `whisper`、`faster-whisper`、`whisper-model`、`openai-whisper`），防止本机或容器内存爆炸。
    - `kind: "question"` 提问镜在口播结束前严禁提前旋转倒计时圆弧，口播结束后必须留出 `holdFrames: 180`（3.0 秒）静默思考窗并挂载金色倒计时圆弧；正文必须用真实物件与真实数值驱动，不拿标题卡或大段文字贴片糊弄画面。
    - 不得杜撰原讲以外的段子、数据或结论；所有数值须能在 `intake/<id>/sources.md` 核对。
 4. **返工原则**：收到 Gemini 的 `REQUEST_CHANGES` 后，只修复被点名的坏镜与相邻接点（可用 `production/cs336-lecture-animation/scripts/locate_feedback.py` 将时间码反查到精确镜号和帧号），不无故重做已验收的镜头，也不改动已锁定的音轨。
@@ -48,10 +49,10 @@ npm run typecheck
 npm run check:frames
 ```
 
-### 抽检与宿主机高速渲染审片母片（原生 Skia 快车道 / Vulkan 分片 + 镜头哈希缓存）
+### 云端编码 + 宿主机单路轻载渲染（原生 Skia + RTX NVENC）
 
-- **在受限沙箱（`codex-linux-sandbox`）或 Codex Cloud 容器内严禁跑整幕/整片全量 MP4 渲染**：沙箱内仅运行上述静态/帧钟门禁（云端无 `local/voice/` 时自动回退校验 `intake/<id>/voice-manifest.json`），本地沙箱可用 `npm run still` 或 `--frames=...`（`<=120` 帧短片段）抽检关键帧构图与镜头接点即可退出。
-- **整幕/整片 1080p60 母片统一在沙箱外由宿主机渲染**：通过 `python3 pipeline/dispatch_codex.py`（支持 `--cloud --cloud-env <ENV_ID> [--attempts 1..4]` 云端编码 + 自动 `codex cloud apply` 接力宿主机渲染；本地默认 `--issue` 用 `max` 推理、`--pr` 局部返工用 `high` 推理）、`python3 pipeline/orchestrate_40m.py`（本地 `codex_sem=4` + `render_sem=2`，`--cloud` 模式默认全幕云端并发 + 本机 `render_sem=1` 轻载出片）或直接执行 `python3 pipeline/render_host.py <id> [--act <k> | --script render:full | --shots] [--worktree <branch>]`。默认优先走原生 Skia（`@napi-rs/canvas`）多核直渲快车道，无原生依赖时自动回退单次打包 + Vulkan (`--gl=vulkan`) + `h264_nvenc` 多进程分片，并按镜头内容哈希缓存复用未改镜头，输出至 `local/renders/<id>/`。
+- **在 Codex Cloud 容器或受限沙箱（`codex-linux-sandbox`）内严禁跑整幕/整片 MP4 长渲染，严禁启动本地 Whisper**：云端容器仅运行上述静态、配色与帧钟门禁（自动回退读取 `intake/<id>/voice-manifest.json` 与 `intake/<id>/word-timings.json`），本地沙箱最多用 `npm run still` 或 `--frames=...`（`<=120` 帧短片段）抽检构图与接点即可退出。
+- **自动云端路由 + 宿主机单路原生 Skia 直渲**：只要仓库根目录 `.env`（或环境变量）配置了 `CODEX_CLOUD_ENV=env_xxx`，`pipeline/dispatch_codex.py` 与 `pipeline/orchestrate_40m.py` 会**默认自动派发至 OpenAI Codex Cloud**（`orchestrate_40m.py` 默认全幕云端并发 + 本机 `render_workers=1` 单路轻载出片，且带 `nice 19` + `ionice -c 3` 后台防卡顿；如需临时切回本地 Codex CLI 加 `--local`）。宿主机渲染通过 `pipeline/render_host.py <id> [--act <k> | --script render:full | --shots] [--worktree <branch>] --engine native` 走原生 Skia（`@napi-rs/canvas`）直送 `h264_nvenc`（约 `400 MB` 内存、~2 分钟/幕，避免 Headless Chrome 吃爆内存与 `/tmp`），输出至 `local/renders/<id>/`。
 - 在 PR 描述中按 `.github/PULL_REQUEST_TEMPLATE.md` 填全自检结果、渲染版本与本地母片路径（如 `local/renders/<id>/<output>.mp4`），关联 `Closes #<issue>`，并将 PR 标签设为 `stage:in-review` + `owner:gemini`。
 
 ---

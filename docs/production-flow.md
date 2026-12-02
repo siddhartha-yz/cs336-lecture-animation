@@ -1,28 +1,26 @@
-# 制作流程 v2：真实原录 + Gemini TTS + GitHub 双 Agent 协作
+# 制作流程 v3（Cloud-First）：真实原录 + Gemini Cloud + Codex Cloud + 单路本地 NVENC
 
-本流程将顶层策划、声音导演和成片审查交给 **Gemini Agent**，将 Remotion 工程实现与本地渲染交给 **ChatGPT（本地 Codex CLI）**，双方通过 **GitHub Issue / PR 与标签状态机** 异步对齐，避免互相覆盖文件。
+本流程将顶层策划、声音导演、逐词对齐与成片审查交给 **Gemini Cloud / Gemini Agent**，将 7 幕 Remotion 并发编码与静态/帧钟校验全量交给 **OpenAI Codex Cloud**（详见 [Codex Cloud 配置指南](codex-cloud-setup.md)），本地宿主机仅在最终出片时跑 **单路原生 Skia (`@napi-rs/canvas`) + RTX NVENC（`nice 19` + `ionice -c 3`）**，彻底杜绝本地 Whisper 与多路 Headless Chrome 吃爆内存。
 
 ```text
-[Gemini Agent] 真实课堂原录采集与精编 (intake/<id>/)
+[Gemini Cloud]  真实课堂原录采集与精编 (intake/<id>/)
         │  stage:plan
         ▼
-[Gemini Agent] Gemini 原生 TTS 生成试听与帧表 (local/voice/<id>/) ──▶ 用户拍板音色/节奏
-        │  pipeline/lecture.py check <id> & 开 GitHub Issue (stage:ready-for-codex)
+[Gemini Cloud]  Gemini 原生 TTS 定轨 + Lyria 3 配乐 (local/voice/<id>/, local/music/<id>/)
+        │  lecture.py sync-manifest <id> + cloud_align.py <id>（零本地 Whisper）
+        │  提交 intake/<id>/voice-manifest.json + word-timings.json → 开 GitHub Issue
         ▼
-[Codex CLI]    认领 Issue → bootstrap Remotion 工程 → 编写场景 (lectures/<id>/)
-        │  stage:in-progress
+[Codex Cloud]   7 幕云端容器并行编码 (lectures/<id>/) + typecheck / check:frames 门禁
+        │  stage:in-progress（本机 0 内存 / 0 CPU 占用）
         ▼
-[Codex CLI]    3B1B 配色扫描 / typecheck / check:frames（并行 7 幕）+ 单帧 still 抽检
-        │  退出沙箱（立即释放 Codex 并发槽）
-        ▼
-[宿主机加速]    pipeline/render_host.py（原生 Skia 多核直渲 / Vulkan+NVENC 分片 + 镜头哈希缓存）渲染审片母片
+[宿主机单路]    codex cloud apply → render_host.py --engine native（单路 Skia + RTX NVENC，~400 MB）
         │  开 PR (stage:in-review)
         ▼
-[Gemini Agent] 代码 diff + 本地母片多模态审查（艺术设计 / 动画 Bug / 是否人类化）
-        │  (有阻塞项)──▶ stage:changes-requested ──▶ Codex 返工
+[Gemini Agent]  代码 diff + 本地母片多模态审查（艺术设计 / 动画 Bug / 是否人类化）
+        │  (有阻塞项)──▶ stage:changes-requested ──▶ Codex Cloud 返工
         │  (0 阻塞项)
         ▼
-[Gemini Agent] PR Approve (stage:approved) ──▶ 用户最终确认合并与发布
+[Gemini Agent]  PR Approve (stage:approved) ──▶ 用户最终确认合并与发布
 ```
 
 ---
@@ -45,7 +43,7 @@
 ### 阶段 1：立项与真实原录定源（Gemini Agent）
 
 ```bash
-python3 pipeline/lecture.py new l01 --title '把字拼成词元' --format master --no-music
+python3 pipeline/lecture.py new l01 --title '为什么 AI 数不清 strawberry 的 r？' --format master --no-music
 ```
 
 新立项默认使用 `tts_engine: "gemini"`、`voice: "gemini:Orus"`、`audio_language: "en"`、`subtitle_language: "zh"`、`on_screen_terms: "bilingual"`、`source_mode: "transcript"`，并在 `intake/<id>/` 生成：
@@ -70,24 +68,31 @@ python3 pipeline/gemini_tts.py \
 ```
 
 - 脚本输出 WAV 与 `local/voice/<id>/voice-manifest.json`（含每条意群的精确时长秒数与 60 fps 帧数；`--only` 局部补录会自动合并保留既有其他意群记录）。
-- 用户确认音色与节奏后补跑全量意群，将 `brief.json` 的 `status` 改为 `ready`，执行 `python3 pipeline/lecture.py check <id>` 并提交 `intake/<id>/` 后开 Issue 派单。
+- 用户确认音色与节奏后补跑全量意群，将 `brief.json` 的 `status` 改为 `ready`，依次运行：
+  1. `python3 pipeline/lecture.py check <id>`
+  2. `python3 pipeline/lecture.py sync-manifest <id>`（导出不含绝对路径的纯帧表 `intake/<id>/voice-manifest.json`）
+  3. `python3 pipeline/cloud_align.py <id> --mode energy`（或 `--mode gemini`，零本地 Whisper 输出 `intake/<id>/word-timings.json`）
+  随后提交并推送 `intake/<id>/` 后开 Issue 派单。
 
-### 阶段 3：Remotion 实现与自检（本地 Codex CLI）
+### 阶段 3：Remotion 实现与自检（OpenAI Codex Cloud 默认）
 
-Codex CLI 认领 `stage:ready-for-codex` Issue 后：
+在仓库根目录 `.env` 配置 `CODEX_CLOUD_ENV=env_xxx` 后（见 [docs/codex-cloud-setup.md](codex-cloud-setup.md)），`dispatch_codex.py` 与 `orchestrate_40m.py` 会**自动将编码任务派发到 OpenAI Codex Cloud**（本机零编码、零 Whisper）：
 
 ```bash
-python3 pipeline/lecture.py bootstrap l01
-cd lectures/l01
-npm ci
+# 7 幕全并发云端编码 + 自动拉回 diff + 本机单路原生 Skia NVENC 渲染
+python3 pipeline/orchestrate_40m.py <id> --acts 1 2 3 4 5 6 7 --issues <n1..n7> --engine native
+```
+
+云端容器内执行门禁：
+```bash
+cd lectures/<id>
 npm run typecheck
-npm run lint:visuals
 npm run check:frames
 ```
 
-- 严格按 `local/voice/<id>/voice-manifest.json` 写入 `src/data/cut.json` 帧数，先做试点首幕样片过审再铺整片。
+- 严格按 `intake/<id>/voice-manifest.json` 与 `intake/<id>/word-timings.json` 写入 `src/acts/act<k>/cut.json` 帧数与节拍，**严禁加载任何本地 Whisper 模型**。
 - 提交 PR 前必须通过 `python3 pipeline/check_palette.py lectures/<id>`（CI 也会自动扫描全仓 3B1B 色板合规性）。
-- **沙箱外高速渲染母片**：Codex 沙箱内仅执行静态门禁与关键帧 `still` 抽检，禁止在受限沙箱内跑整幕/整片 CPU 软编；退出后由 `dispatch_codex.py` 自动接力（或由 `pipeline/orchestrate_40m.py` 双信号量解耦调度 `pipeline/render_host.py`）在宿主机通过原生 Skia 多核直渲快车道（或单次打包 + `--gl=vulkan` + `h264_nvenc` 多进程分片）与镜头级内容哈希缓存输出带声审片母片至 `local/renders/<id>/`，在 PR 中贴出自检结果与本地母片路径，切为 `stage:in-review`。
+- **宿主机单路轻载出片**：云端任务完成后由编排器自动 `codex cloud apply` 到受管 worktree，再由 `pipeline/render_host.py --engine native` 以单路（`render_workers=1`）+ 后台低优先级（`nice 19` + `ionice -c 3`）调用 `@napi-rs/canvas` 原生 Skia 直送 RTX `h264_nvenc` 输出审片母片至 `local/renders/<id>/`（仅 ~400 MB 内存，避免多路 Headless Chrome）。
 
 ### 阶段 4：多模态审查与返工闭环（Gemini Agent）
 

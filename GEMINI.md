@@ -1,6 +1,6 @@
-# CS336 动画制作 · Gemini Agent 顶层规划与审查规范（v2）
+# CS336 动画制作 · Gemini Agent 顶层规划与审查规范（Cloud-First v3）
 
-本文件定义 **Gemini Agent** 在 GitHub 双 Agent 协作流中的职责、质量标准与派单/审片协议。Remotion 具体编码实现由本地 **ChatGPT / Codex CLI** 按 [AGENTS.md](AGENTS.md) 承接。
+本文件定义 **Gemini Agent** 在 Cloud-First GitHub 双 Agent 协作流中的职责、质量标准与派单/审片协议。Remotion 具体编码实现默认由 **OpenAI Codex Cloud**（本地 Codex CLI 仅作 `--local` 兜底）按 [AGENTS.md](AGENTS.md) 与 [Codex Cloud 配置指南](docs/codex-cloud-setup.md) 承接。
 
 ---
 
@@ -52,13 +52,15 @@ Gemini Agent 担任 **顶层规划 + 声音全链路（TTS & 配乐）+ 多模�
    python3 pipeline/ingest_web_tts.py ingest --intake intake/<id> --out local/voice/<id> --voice Orus
    ```
    - 产出 `local/voice/<id>/voice-manifest.json`（含每条意群的精确 WAV 路径、秒数与 60fps 帧数；`--single-shot` 仅限单条短样试听，严禁用于整讲锁轨）。
-3. **锁稿校验与纯帧表同步**：将 `intake/<id>/brief.json` 的 `status` 改为 `ready`，运行：
+3. **锁稿校验、纯帧表同步与零 Whisper 词级节拍生成**：将 `intake/<id>/brief.json` 的 `status` 改为 `ready`，运行：
    ```bash
    python3 pipeline/lecture.py check <id>
-   # 阶段 B 定轨完成后，同步不含本机绝对路径与音频的纯帧表到 intake/<id>/voice-manifest.json（供 Codex Cloud 与 CI 直接校帧）
+   # 1) 同步不含本机绝对路径与音频的纯帧表到 intake/<id>/voice-manifest.json（供 Codex Cloud 与 CI 直接校帧）
    python3 pipeline/lecture.py sync-manifest <id>
+   # 2) 生成纯文本逐词/分句帧点表 intake/<id>/word-timings.json（零本地 Whisper；支持 --mode energy 或 --mode gemini）
+   python3 pipeline/cloud_align.py <id> --mode energy
    ```
-   确认意群对齐、预算与文本规则全部通过后，将 `intake/<id>/`（仅纯文本/JSON，不含音频）提交并推送到 GitHub 主干 `main`。
+   确认意群对齐、预算与文本规则全部通过后，将 `intake/<id>/`（仅纯文本/JSON，含 `voice-manifest.json` 与 `word-timings.json`，不含音频）提交并推送到 GitHub 主干 `main`。
 
 ---
 
@@ -70,15 +72,16 @@ Gemini Agent 担任 **顶层规划 + 声音全链路（TTS & 配乐）+ 多模�
    - 本机已生成的配音与帧钟清单路径（`local/voice/<id>/voice-manifest.json`）；
    - 关键视觉装置、禁止事项（依据 `VISUAL_CONSTITUTION_v2.md`）与验收清单。
 2. 打上标签：`stage:ready-for-codex`、`owner:codex`、`type:episode`。
-3. 如用户授权直接由命令行接力触发本地 Codex CLI（默认 `--issue` 新建整幕用 `gpt-6.2-astra` + `max`，`--pr` 局部返工默认用 `high`），执行：
+3. **Cloud-First 自动云端派单 + 宿主机单路轻载渲染**（只要仓库 `.env` 配置了 `CODEX_CLOUD_ENV=env_xxx`，以下脚本自动将编码路由至 OpenAI Codex Cloud，本机零编码、零 Whisper，拉回 diff 后仅跑单路原生 Skia + RTX NVENC 低优先级直渲；临时回退本地 CLI 加 `--local`）：
    ```bash
-   python3 pipeline/dispatch_codex.py --issue <issue_number> [--worktree <branch>]
+   # 单幕新建 / PR 返工（自动走 Codex Cloud → codex cloud apply → 本机单路原生 Skia 渲染）
+   python3 pipeline/dispatch_codex.py --issue <issue_number> --worktree <branch> --engine native
+   python3 pipeline/dispatch_codex.py --pr <pr_number> --worktree <branch> --engine native
+
+   # 7 幕云端全并发编码 + 本机单路（render_workers=1）轻载渲染
+   python3 pipeline/orchestrate_40m.py <id> --acts 1 2 3 4 5 6 7 --issues <n1..n7> --engine native
    ```
-   若后续审片退回返工，可执行：
-   ```bash
-   python3 pipeline/dispatch_codex.py --pr <pr_number> [--worktree <branch>]
-   ```
-   - **渲染出沙箱 + 原生直渲 / Vulkan 分片 + 双队列解耦 + Codex Cloud 云端编码**：`dispatch_codex.py` 默认开启宿主机渲染模式，指示沙箱内的 Codex 只跑门禁与关键帧 `still` 抽检，退出后自动调用 `pipeline/render_host.py`（优先走 `@napi-rs/canvas` 原生多核直渲快车道，回退单次打包 + `--gl=vulkan` + `h264_nvenc` 多进程分片，并带镜头内容哈希缓存）；多幕并行编排使用 `pipeline/orchestrate_40m.py`（本地模式 `codex_sem=4` 与 `render_sem=2` 解耦，外加 8 关键帧并行抽取）。若本机负载吃紧或希望高并发利用 ChatGPT 额度，可加 `--cloud --cloud-env <ENV_ID>`（或配置环境变量 `CODEX_CLOUD_ENV`）把编码与 Best-of-N（`--attempts 2..4`）全量交由 OpenAI Codex Cloud 执行（默认全幕并发、本机 `render_workers=1` 低负载接力渲染）。
+   - 详见 [docs/codex-cloud-setup.md](docs/codex-cloud-setup.md)。**严禁**在本机并发运行多个本地 Whisper 模型或 Headless Chrome 长渲染进程。
 
 ---
 

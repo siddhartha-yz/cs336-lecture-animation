@@ -78,7 +78,7 @@ def build_issue_prompt(issue, host_render=True, in_worktree=False, in_cloud=Fals
         "请严格遵循根目录 `AGENTS.md`：\n"
         + step1
         + step2
-        + "3. 严禁修改 `intake/<id>/` 定稿文本或已锁定的 Gemini TTS 音轨；所有镜头帧数严格遵循 `voice-manifest.json`（优先 `local/voice/<id>/`，云端回退 `intake/<id>/`）的 60fps 整数帧表。\n"
+        + "3. 严禁修改 `intake/<id>/` 定稿文本或已锁定的 Gemini TTS 音轨；所有镜头帧数严格遵循 `voice-manifest.json`（优先 `local/voice/<id>/`，云端回退 `intake/<id>/`）的 60fps 整数帧表，逐词/分句节拍优先直接读取纯文本 `intake/<id>/word-timings.json`；**严禁运行或加载任何本地 Whisper / PyTorch ASR 模型**（如 `whisper`、`faster-whisper`、`whisper-model`）。\n"
         + "4. 完成前必须跑通：`python3 pipeline/lecture.py check <id>`、`python3 pipeline/check_palette.py lectures/<id>`、`python3 -m unittest discover -s pipeline/tests`、`npm run typecheck`、`npm run check:frames`（已内置 `lint:visuals` 与并行分幕帧钟校验，无需重复单跑 `lint:visuals`）。\n"
         + render_step
         + git_step
@@ -123,7 +123,7 @@ def build_pr_rework_prompt(pr, host_render=True, in_worktree=False, in_cloud=Fal
         f"你正在返工 GitHub PR #{pr['number']}（{pr['title']}），分支：`{pr.get('headRefName', '')}`。\n"
         f"链接：{pr.get('url', '')}\n\n"
         "请严格遵循根目录 `AGENTS.md`：\n"
-        f"1. 在分支 `{pr.get('headRefName', '')}` 上逐条修复下方最新 Review 中的所有 Blocking 问题；只修坏镜和相邻接点，不破坏已验收镜头，不改动 `intake/` 或锁定音轨。\n"
+        f"1. 在分支 `{pr.get('headRefName', '')}` 上逐条修复下方最新 Review 中的所有 Blocking 问题；只修坏镜和相邻接点，不破坏已验收镜头，不改动 `intake/` 或锁定音轨；逐词节拍直接读 `intake/<id>/word-timings.json`，**严禁加载本地 Whisper / PyTorch ASR 模型**。\n"
         "2. 重新跑通本地门禁（`lecture.py check`、`check_palette.py`、`unittest`、`typecheck`、`npm run check:frames`，已内置 `lint:visuals` 无需重复单跑）。\n"
         + render_step
         + git_step
@@ -236,11 +236,45 @@ def resolve_effort(explicit_effort: str | None, is_pr: bool) -> str:
     return DEFAULT_PR_EFFORT if is_pr else DEFAULT_EFFORT
 
 
-def resolve_cloud_env(explicit_env: str | None) -> str:
-    env_id = (explicit_env or os.environ.get(CLOUD_ENV_VAR, "")).strip()
+def _read_dotenv_var(name: str, root: Path = ROOT) -> str:
+    env_file = root / ".env"
+    if not env_file.is_file():
+        return ""
+    for raw in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        if k.strip() == name:
+            return v.strip().strip('"').strip("'")
+    return ""
+
+
+def lookup_cloud_env(explicit_env: str | None = None, root: Path = ROOT) -> str:
+    return (explicit_env or os.environ.get(CLOUD_ENV_VAR, "") or _read_dotenv_var(CLOUD_ENV_VAR, root=root)).strip()
+
+
+def resolve_cloud_mode(
+    cloud_flag: bool = False,
+    local_flag: bool = False,
+    explicit_env: str | None = None,
+    root: Path = ROOT,
+) -> bool:
+    if cloud_flag and local_flag:
+        raise ValueError("--cloud 与 --local 不能同时指定")
+    if local_flag:
+        return False
+    if cloud_flag:
+        return True
+    return bool(lookup_cloud_env(explicit_env, root=root))
+
+
+def resolve_cloud_env(explicit_env: str | None, root: Path = ROOT) -> str:
+    env_id = lookup_cloud_env(explicit_env, root=root)
     if not env_id:
         raise ValueError(
-            f"Codex Cloud 模式必须通过 --cloud-env 或环境变量 {CLOUD_ENV_VAR} 指定环境 ID（先在 https://chatgpt.com/codex 创建仓库环境，或运行 codex cloud 查看）"
+            f"Codex Cloud 模式必须通过 --cloud-env、环境变量 {CLOUD_ENV_VAR} 或仓库根目录 .env 中的 {CLOUD_ENV_VAR}=... 指定环境 ID"
+            "（先在 https://chatgpt.com/codex 创建仓库环境，或运行 codex cloud 查看）"
         )
     return env_id
 
@@ -382,8 +416,9 @@ def main():
     p.add_argument("--sandbox", default=DEFAULT_SANDBOX, choices=("read-only", "workspace-write", "danger-full-access"))
     p.add_argument("--no-network", action="store_true", help="禁止 workspace-write 沙箱联网（默认允许以支持 gh/git push）")
     p.add_argument("--worktree", help="在 local/worktrees/<branch> 下使用隔离 Git worktree 并发运行或接收云端 diff（如 feat/l01-40m-act3）")
-    p.add_argument("--cloud", action="store_true", help="提交到 OpenAI Codex Cloud 云端容器执行（零本机编码负载，支持 --attempts Best-of-N）")
-    p.add_argument("--cloud-env", default=None, help=f"Codex Cloud 环境 ID（缺省读取环境变量 {CLOUD_ENV_VAR}）")
+    p.add_argument("--cloud", action="store_true", help="强制提交到 OpenAI Codex Cloud 云端容器执行（当 .env 或环境已设 CODEX_CLOUD_ENV 时默认自动走云端）")
+    p.add_argument("--local", action="store_true", help="强制在本地 Codex CLI 执行（覆盖 .env/环境变量中的 CODEX_CLOUD_ENV 自动云端路由）")
+    p.add_argument("--cloud-env", default=None, help=f"Codex Cloud 环境 ID（缺省自动读取环境变量或 .env 中的 {CLOUD_ENV_VAR}）")
     p.add_argument("--cloud-branch", default=None, help="Codex Cloud 检出的远端分支（默认 PR 用 headRefName，Issue 用 main）")
     p.add_argument("--attempts", type=int, default=1, help="Codex Cloud 并行 Best-of-N 尝试次数（1..4，默认 1）")
     p.add_argument("--apply-attempt", type=int, default=None, help="云端完成后显式指定 apply 第几个 attempt（1-based；当 --attempts>1 时需指定才会自动 apply）")
@@ -409,7 +444,10 @@ def main():
 
     host_render = not a.codex_render
     in_wt = bool(a.worktree)
-    in_cloud = bool(a.cloud)
+    try:
+        in_cloud = resolve_cloud_mode(cloud_flag=a.cloud, local_flag=a.local, explicit_env=a.cloud_env)
+    except ValueError as exc:
+        p.exit(2, f"{exc}\n")
     resolved_effort = resolve_effort(a.effort, is_pr=(a.pr is not None))
     wt_suffix = f"-{Path(a.worktree).name.replace('/', '__')}" if a.worktree else ""
     if a.issue is not None:

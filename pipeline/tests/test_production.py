@@ -16,6 +16,7 @@ import review_clips
 import dispatch_codex
 import render_host
 import orchestrate_40m
+import cloud_align
 sys.path.insert(0,str(lecture.KIT/"scripts"))
 from prepare_narration import voice_budget
 from locate_feedback import to_frame, locate
@@ -525,3 +526,69 @@ class V2WorkflowTests(unittest.TestCase):
             "l02", [1, 2], cloud=True, cloud_env="env_123", attempts=3, apply_attempt=2,
         )
         self.assertTrue(plan_bon_apply["auto_render"])
+
+    def test_cloud_first_v3_dotenv_auto_routing_and_word_timings(self):
+        import os
+        import struct
+        import wave
+        from unittest import mock
+
+        # 1. .env auto-routing + --local override + mutual exclusion
+        with tempfile.TemporaryDirectory() as temp:
+            tmp_root = Path(temp)
+            with mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop(dispatch_codex.CLOUD_ENV_VAR, None)
+                self.assertFalse(dispatch_codex.resolve_cloud_mode(root=tmp_root))
+                (tmp_root / ".env").write_text('CODEX_CLOUD_ENV="env_dotenv_999"\n', encoding="utf-8")
+                self.assertEqual(dispatch_codex.lookup_cloud_env(root=tmp_root), "env_dotenv_999")
+                self.assertTrue(dispatch_codex.resolve_cloud_mode(root=tmp_root))
+                self.assertFalse(dispatch_codex.resolve_cloud_mode(local_flag=True, root=tmp_root))
+                with self.assertRaises(ValueError):
+                    dispatch_codex.resolve_cloud_mode(cloud_flag=True, local_flag=True, root=tmp_root)
+
+        # 2. Anti-Whisper & word-timings.json guardrails in both Issue and PR prompts
+        issue_p = dispatch_codex.build_issue_prompt(
+            {"number": 77, "title": "L03 Act 1", "body": "spec", "url": "https://example.invalid/77"},
+            in_cloud=True,
+        )
+        pr_p = dispatch_codex.build_pr_rework_prompt(
+            {"number": 88, "title": "L03 Act 1 PR", "headRefName": "feat/l03-40m-act1", "reviews": []},
+            in_cloud=True,
+        )
+        for p_txt in (issue_p, pr_p):
+            self.assertIn("word-timings.json", p_txt)
+            self.assertIn("严禁", p_txt)
+            self.assertIn("Whisper", p_txt)
+
+        # 3. Zero-RAM energy word-timings alignment preserves verbatim Chinese subtitle & monotonic frames
+        with tempfile.TemporaryDirectory() as temp:
+            wav_p = Path(temp) / "sample.wav"
+            sr = 24000
+            # 0.5s silence + 1.5s tone + 0.5s silence + 1.5s tone = 4.0s (240 frames @ 60fps)
+            samples = (
+                [0] * (sr // 2)
+                + [12000 if (i % 20) < 10 else -12000 for i in range(int(sr * 1.5))]
+                + [0] * (sr // 2)
+                + [14000 if (i % 16) < 8 else -14000 for i in range(int(sr * 1.5))]
+            )
+            with wave.open(str(wav_p), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(sr)
+                wf.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+
+            sub = "模型先看到词元，再把它们映射到高维向量空间。接着注意力层负责汇聚上下文！"
+            tts = "The model first sees tokens, then maps them into vectors. Next attention gathers context."
+            res = cloud_align.align_cue_energy("c_demo", tts, sub, frames=240, wav_path=wav_p, fps=60)
+            self.assertEqual(res["frames"], 240)
+            self.assertGreaterEqual(len(res["words"]), 10)
+            word_frames = [w["frame"] for w in res["words"]]
+            self.assertEqual(word_frames, sorted(word_frames))
+            self.assertTrue(all(0 <= f < 240 for f in word_frames))
+            # Verbatim Chinese subtitle reconstruction & monotonic frame windows
+            self.assertEqual("".join(w[2] for w in res["sub_windows"]), sub)
+            self.assertEqual(res["sub_windows"][-1][1], 240)
+            for idx, (f0, f1, _) in enumerate(res["sub_windows"]):
+                self.assertLess(f0, f1)
+                if idx > 0:
+                    self.assertGreaterEqual(f0, res["sub_windows"][idx - 1][1])

@@ -139,7 +139,7 @@ def build_decoupled_plan(
         "branches": [f"feat/{lecture.lower()}-40m-act{a}" for a in acts],
     }
     if cloud:
-        plan["cloud_env"] = (cloud_env or os.environ.get(dispatch_codex.CLOUD_ENV_VAR, "")).strip() or None
+        plan["cloud_env"] = dispatch_codex.lookup_cloud_env(cloud_env) or None
         plan["attempts"] = int(attempts)
         plan["cloud_submit_only"] = bool(cloud_submit_only)
         plan["auto_render"] = not cloud_submit_only and (int(attempts) == 1 or apply_attempt is not None)
@@ -196,6 +196,8 @@ async def run_act_decoupled(
                 dispatch_cmd += ["--apply-attempt", str(int(apply_attempt))]
             if cloud_submit_only:
                 dispatch_cmd.append("--cloud-submit-only")
+        else:
+            dispatch_cmd.append("--local")
         async with codex_sem:
             tc0 = time.time()
             rc, out, err = await _run_async(dispatch_cmd)
@@ -240,8 +242,9 @@ def main():
     p.add_argument("--prs", type=int, nargs="+", help="与 --acts 一一对应的 GitHub PR 编号（用于 Codex 返工）")
     p.add_argument("--codex-workers", type=int, default=None, help=f"Codex 编码并发上限（本地默认 {DEFAULT_CODEX_WORKERS}，--cloud 默认全幕并发）")
     p.add_argument("--render-workers", type=int, default=None, help=f"宿主机渲染并发上限（本地默认 {DEFAULT_RENDER_WORKERS}，--cloud 默认 {DEFAULT_CLOUD_RENDER_WORKERS} 以减轻本机负载）")
-    p.add_argument("--cloud", action="store_true", help="将全部 Codex 编码任务派发到 OpenAI Codex Cloud 云端容器，本机仅负责拉回 diff 后的低负载渲染")
-    p.add_argument("--cloud-env", default=None, help=f"Codex Cloud 环境 ID（缺省读取环境变量 {dispatch_codex.CLOUD_ENV_VAR}）")
+    p.add_argument("--cloud", action="store_true", help="显式将全部 Codex 编码任务派发到 OpenAI Codex Cloud 云端容器（若 .env 或环境变量已配 CODEX_CLOUD_ENV 则默认自动启用）")
+    p.add_argument("--local", action="store_true", help="强制使用本地 Codex CLI（覆盖 .env 中的 CODEX_CLOUD_ENV 自动云端路由）")
+    p.add_argument("--cloud-env", default=None, help=f"Codex Cloud 环境 ID（缺省读取环境变量或 .env 中的 {dispatch_codex.CLOUD_ENV_VAR}）")
     p.add_argument("--cloud-branch", default=None, help="Codex Cloud 检出的远端分支（默认 Issue 用 main，PR 用 headRefName）")
     p.add_argument("--attempts", type=int, default=1, help="Codex Cloud 每幕 Best-of-N 尝试次数（1..4，默认 1）")
     p.add_argument("--apply-attempt", type=int, default=None, help="云端 Best-of-N 完成后显式指定 apply 第几个 attempt（1-based）")
@@ -263,7 +266,16 @@ def main():
         except ValueError as exc:
             p.error(str(exc))
 
-    if a.cloud and not a.render_only and not a.dry_run:
+    try:
+        in_cloud = dispatch_codex.resolve_cloud_mode(
+            cloud_flag=a.cloud,
+            local_flag=a.local,
+            explicit_env=a.cloud_env,
+        )
+    except ValueError as exc:
+        p.error(str(exc))
+
+    if in_cloud and not a.render_only and not a.dry_run:
         try:
             dispatch_codex.resolve_cloud_env(a.cloud_env)
         except ValueError as exc:
@@ -271,7 +283,7 @@ def main():
 
     plan = build_decoupled_plan(
         a.lecture, a.acts, a.codex_workers, a.render_workers, a.engine,
-        targets=targets, cloud=a.cloud, cloud_env=a.cloud_env,
+        targets=targets, cloud=in_cloud, cloud_env=a.cloud_env,
         attempts=a.attempts, cloud_submit_only=a.cloud_submit_only,
         apply_attempt=a.apply_attempt,
     )
@@ -286,7 +298,7 @@ def main():
             run_act_decoupled(
                 a.lecture, act_no, targets[act_no], codex_sem, render_sem,
                 engine=a.engine, concurrency=a.concurrency, skip_codex=a.render_only,
-                cloud=a.cloud, cloud_env=a.cloud_env, cloud_branch=a.cloud_branch,
+                cloud=in_cloud, cloud_env=a.cloud_env, cloud_branch=a.cloud_branch,
                 attempts=a.attempts, apply_attempt=a.apply_attempt,
                 cloud_submit_only=a.cloud_submit_only,
                 poll_interval=a.poll_interval, cloud_timeout=a.cloud_timeout,
