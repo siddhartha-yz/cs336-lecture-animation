@@ -16,906 +16,1838 @@
     {
       "id": "inscrutable_architecture_trilemma",
       "kind": "body",
-      "title": "inscrutable_architecture_trilemma",
-      "apparatus": "l03-act1-slot-1",
+      "title": "三股力，牵住一个选择",
+      "apparatus": "tension-triangle",
       "frames": 1971,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1084
+        1030,
+        1660,
+        1915
       ],
       "cues": {
         "open": 0,
-        "mid": 887,
-        "end": 1926
+        "theory": 733,
+        "vc": 942,
+        "real": 1183,
+        "tension": 1449,
+        "generalize": 1592,
+        "gpu": 1691,
+        "blowup": 1813
       },
       "captions": [
         [
           0,
-          162,
+          239,
           "欢迎回到斯坦福 CS336 第三讲。"
         ],
         [
-          162,
-          360,
+          239,
+          352,
           "Tatsunori Hashimoto 教授"
         ],
         [
-          360,
-          513,
+          352,
+          455,
           "给这堂课起了一个调侃十足的副标题："
         ],
         [
-          513,
-          612,
-          "关于模型架构与超参数，"
+          455,
+          733,
+          "关于模型架构与超参数，那些你本不想知道的琐碎细节。"
         ],
         [
-          612,
-          738,
-          "那些你本不想知道的琐碎细节。"
-        ],
-        [
-          738,
-          918,
+          733,
+          853,
           "做机器学习理论的人多半盼望世界清爽纯粹，"
         ],
         [
-          918,
-          1116,
-          "最好单靠 VC 维之类的优美定理就能推导出最"
+          853,
+          992,
+          "最好单靠 VC 维之类的优美定理"
         ],
         [
-          1116,
-          1170,
-          "佳网络结构。"
+          992,
+          1183,
+          "就能推导出最佳网络结构。"
         ],
         [
-          1170,
-          1332,
+          1183,
+          1297,
           "可惜真实的大语言模型远没有那么优雅，"
         ],
         [
-          1332,
-          1512,
+          1297,
+          1553,
           "每一处架构抉择都困在三股力量的拉扯之中："
         ],
         [
-          1512,
-          1629,
+          1553,
+          1691,
           "既要从海量数据里高效泛化，"
         ],
         [
-          1629,
-          1764,
+          1691,
+          1773,
           "又要把现代 GPU 算力喂满，"
         ],
         [
-          1764,
+          1773,
           1971,
           "更绝对不能在耗资数百万美元的训练中途突然崩溃。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "theory",
+          "word": "every",
+          "wordFrame": 733,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vc",
+          "word": "vc",
+          "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "real",
+          "word": "real",
+          "wordFrame": 1183,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tension",
+          "word": "three",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generalize",
+          "word": "generalize",
+          "wordFrame": 1592,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "saturate",
+          "wordFrame": 1691,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blowup",
+          "word": "blow",
+          "wordFrame": 1813,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "vaswani_vs_assignment_one",
       "kind": "body",
-      "title": "vaswani_vs_assignment_one",
-      "apparatus": "l03-act1-slot-2",
+      "title": "把两代 Transformer 并排",
+      "apparatus": "paired-transformer-stacks",
       "frames": 2318,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1275
+        824,
+        1648,
+        2070
       ],
       "cues": {
         "open": 0,
-        "mid": 1043,
-        "end": 2273
+        "original": 94,
+        "sines": 347,
+        "relu": 560,
+        "oldbias": 674,
+        "post": 748,
+        "modern": 1036,
+        "pre": 1343,
+        "rms": 1429,
+        "rope": 1538,
+        "swiglu": 1733,
+        "bias": 1867,
+        "compare": 2041
       },
       "captions": [
         [
-          0,
-          237,
+          56,
+          166,
           "不妨把二零一七年 Vaswani 等人提出的"
         ],
         [
-          237,
-          474,
+          166,
+          316,
           "初代 Transformer 摆在画布左边："
         ],
         [
-          474,
-          668,
+          316,
+          539,
           "最底层直接叠加上正弦与余弦位置编码，"
         ],
         [
-          668,
-          873,
+          539,
+          735,
           "前馈层采用带线性偏置的朴素 ReLU，"
         ],
         [
-          873,
-          1110,
+          735,
+          978,
           "层归一化则紧挨残差加法之后，横在残差主干上。"
         ],
         [
-          1110,
-          1207,
+          978,
+          1134,
           "再把目光移向右边，"
         ],
         [
-          1207,
-          1444,
-          "看看 CS336 第一次作业要求大家从零手写"
+          1134,
+          1343,
+          "看看 CS336 第一次作业要求大家从零手写的现代架构："
         ],
         [
-          1444,
-          1509,
-          "的现代架构："
+          1343,
+          1417,
+          "归一化被挪到了每个子层最前端"
         ],
         [
-          1509,
-          1746,
-          "归一化被挪到了每个子层最前端并换成了 RMS"
+          1417,
+          1492,
+          "并换成了 RMSNorm，"
         ],
         [
-          1746,
-          1800,
-          "Norm，"
-        ],
-        [
-          1800,
-          2005,
+          1492,
+          1683,
           "位置编码升级为旋转位置编码 RoPE，"
         ],
         [
-          2005,
-          2188,
+          1683,
+          1813,
           "激活函数换成了门控 SwiGLU，"
         ],
         [
-          2188,
-          2318,
+          1813,
+          1962,
           "连全网偏置项也一扫而空。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "original",
+          "word": "2017",
+          "wordFrame": 94,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sines",
+          "word": "sines",
+          "wordFrame": 347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relu",
+          "word": "relu",
+          "wordFrame": 560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oldbias",
+          "word": "biases",
+          "wordFrame": 674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "word": "post",
+          "wordFrame": 748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modern",
+          "word": "modern",
+          "wordFrame": 1036,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pre",
+          "word": "normalization",
+          "wordFrame": 1343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rms",
+          "word": "rmsnorm",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "rotary",
+          "wordFrame": 1538,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swiglu",
+          "word": "gated",
+          "wordFrame": 1733,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "bias",
+          "wordFrame": 1867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "difference",
+          "wordFrame": 2041,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "inscrutable_architecture_trilemma"
+      }
     },
     {
       "id": "empirical_survey_19_dense_to_2026",
       "kind": "body",
-      "title": "empirical_survey_19_dense_to_2026",
-      "apparatus": "l03-act1-slot-3",
+      "title": "在真实模型上逐列核对",
+      "apparatus": "survey-matrix",
       "frames": 1961,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1079
+        1080,
+        1550,
+        1936
       ],
       "cues": {
         "open": 0,
-        "mid": 882,
-        "end": 1916
+        "grid": 277,
+        "cost": 496,
+        "survey": 713,
+        "fixed": 954,
+        "free": 1036,
+        "nineteen": 1189,
+        "qwen2": 1426,
+        "gemma3": 1487,
+        "intern": 1539,
+        "nemo": 1600,
+        "recent": 1693,
+        "qwen3": 1768,
+        "gemma4": 1820,
+        "olmo": 1868,
+        "marin": 1906
       },
       "captions": [
         [
-          0,
-          145,
+          35,
+          244,
           "为什么全行业不约而同改成了这副模样？"
         ],
         [
-          145,
-          322,
+          244,
+          384,
           "搞懂架构最理想的办法当然是亲手跑遍所有组合，"
         ],
         [
-          322,
-          499,
+          384,
+          640,
           "但哪怕顶尖实验室也没有算力穷举整片设计空间。"
         ],
         [
-          499,
-          587,
+          640,
+          713,
           "退而求其次的最佳路径，"
         ],
         [
-          587,
-          724,
+          713,
+          927,
           "就是系统横评全行业的真实训练报告，"
         ],
         [
-          724,
-          885,
+          927,
+          1137,
           "分辨哪些选择铁打不动、哪些可以自由微调。"
         ],
         [
-          885,
-          1062,
-          "Hashimoto 梳理了二零二四至二零二五"
+          1137,
+          1412,
+          "Hashimoto 梳理了二零二四至二零二五年间涌现的十九个稠密大模型——"
         ],
         [
-          1062,
-          1175,
-          "年间涌现的十九个稠密大模型—"
+          1412,
+          1539,
+          "涵盖 Qwen 2、Gemma 3、"
         ],
         [
-          1175,
-          1328,
-          "—涵盖 Qwen 2、Gemma 3、"
+          1539,
+          1677,
+          "InternLM2 与 Nemotron 4——"
         ],
         [
-          1328,
-          1513,
-          "InternLM2 与 Nemotron 4—"
+          1677,
+          1820,
+          "并一路追踪到最新的 Qwen 3、"
         ],
         [
-          1513,
-          1658,
-          "—并一路追踪到最新的 Qwen 3、"
-        ],
-        [
-          1658,
-          1762,
-          "刚发布的 Gemma 4、"
-        ],
-        [
-          1762,
+          1820,
           1961,
-          "OLMo 3 以及斯坦福自训的 Marin 8B。"
+          "刚发布的 Gemma 4、OLMo 3 以及斯坦福自训的 Marin 8B。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "grid",
+          "word": "ablate",
+          "wordFrame": 277,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "grid",
+          "wordFrame": 496,
+          "kind": "highlight"
+        },
+        {
+          "cue": "survey",
+          "word": "surveying",
+          "wordFrame": 713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "universal",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "word": "flexible",
+          "wordFrame": 1036,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nineteen",
+          "word": "nineteen",
+          "wordFrame": 1189,
+          "kind": "number"
+        },
+        {
+          "cue": "qwen2",
+          "word": "qwen",
+          "wordFrame": 1426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemma3",
+          "word": "gemma",
+          "wordFrame": 1487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intern",
+          "word": "internlm2",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nemo",
+          "word": "nemotron",
+          "wordFrame": 1600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recent",
+          "word": "2026",
+          "wordFrame": 1693,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen3",
+          "word": "qwen",
+          "wordFrame": 1768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemma4",
+          "word": "gemma",
+          "wordFrame": 1820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olmo",
+          "word": "olmo",
+          "wordFrame": 1868,
+          "kind": "highlight"
+        },
+        {
+          "cue": "marin",
+          "word": "marin",
+          "wordFrame": 1906,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "vaswani_vs_assignment_one"
+      }
     },
     {
       "id": "historical_arc_gpt3_llama2_eras",
       "kind": "body",
-      "title": "historical_arc_gpt3_llama2_eras",
-      "apparatus": "l03-act1-slot-4",
+      "title": "从试错到分流",
+      "apparatus": "architecture-streamlines",
       "frames": 2119,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1165
+        1100,
+        1630,
+        2094
       ],
       "cues": {
         "open": 0,
-        "mid": 954,
-        "end": 2074
+        "early": 337,
+        "gpt": 412,
+        "explore": 496,
+        "llama": 764,
+        "converge": 1026,
+        "later": 1295,
+        "stable": 1577,
+        "new": 1765,
+        "context": 1937,
+        "moe": 2009
       },
       "captions": [
         [
-          0,
-          154,
+          45,
+          143,
           "把近十年的模型演进连成时间线，"
         ],
         [
-          154,
-          298,
+          143,
+          318,
           "会浮现出清晰的三个历史阶段。"
         ],
         [
-          298,
-          524,
-          "从二零一七年初代 Transformer 到"
+          318,
+          406,
+          "从二零一七年初代 Transformer "
         ],
         [
-          524,
-          740,
-          " GPT-3 前后是百花齐放的早期试错期，"
+          406,
+          557,
+          "到 GPT-3 前后是百花齐放的早期试错期，"
         ],
         [
-          740,
-          935,
+          557,
+          704,
           "各家各显神通，尚未形成统一的黄金模板。"
         ],
         [
-          935,
-          1172,
+          704,
+          816,
           "直到 Meta 的 LLaMA 2 横空出世，"
         ],
         [
-          1172,
-          1398,
-          "惊艳的开源表现让几乎所有团队都开始围绕 LL"
+          816,
+          1085,
+          "惊艳的开源表现让几乎所有团队"
         ],
         [
-          1398,
-          1532,
-          "aMA 标准配方添砖加瓦。"
+          1085,
+          1295,
+          "都开始围绕 LLaMA 标准配方添砖加瓦。"
         ],
         [
-          1532,
-          1594,
-          "随后两年间，"
+          1295,
+          1450,
+          "随后两年间，演化重心先是"
         ],
         [
-          1594,
-          1851,
-          "演化重心先是集体转向防止中途崩盘的深层稳定性改造，"
+          1450,
+          1723,
+          "集体转向防止中途崩盘的深层稳定性改造，"
         ],
         [
-          1851,
+          1723,
+          1937,
+          "接着在最近一年全面杀入"
+        ],
+        [
+          1937,
           2119,
-          "接着在最近一年全面杀入超长上下文与混合专家的新战场。"
+          "超长上下文与混合专家的新战场。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "early",
+          "word": "2017",
+          "wordFrame": 337,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt",
+          "word": "gpt",
+          "wordFrame": 412,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explore",
+          "word": "experimented",
+          "wordFrame": 496,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "llama",
+          "wordFrame": 764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "converge",
+          "word": "convergence",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "later",
+          "word": "over",
+          "wordFrame": 1295,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stable",
+          "word": "stability",
+          "wordFrame": 1577,
+          "kind": "highlight"
+        },
+        {
+          "cue": "new",
+          "word": "fresh",
+          "wordFrame": 1765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "long",
+          "wordFrame": 1937,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "mixture",
+          "wordFrame": 2009,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "empirical_survey_19_dense_to_2026"
+      }
     },
     {
       "id": "post_norm_residual_block_anatomy",
       "kind": "body",
-      "title": "post_norm_residual_block_anatomy",
-      "apparatus": "l03-act1-slot-5",
+      "title": "主干上有一道闸",
+      "apparatus": "residual-bench",
       "frames": 2023,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1113
+        1200,
+        1620,
+        1980
       ],
       "cues": {
         "open": 0,
-        "mid": 910,
-        "end": 1978
+        "verdict": 361,
+        "norm": 715,
+        "post": 833,
+        "x": 1102,
+        "attn": 1189,
+        "add": 1333,
+        "gate": 1570,
+        "recenter": 1876,
+        "rescale": 1921
       },
       "captions": [
         [
-          0,
-          177,
+          29,
+          209,
           "尽管研究者在无数细节上争论不休，"
         ],
         [
-          177,
-          409,
+          209,
+          421,
           "却唯独在一件事上达成了近乎百分之百的共识："
         ],
         [
-          409,
+          421,
           641,
           "二零一七年原版论文几乎把所有事情都做对了，"
         ],
         [
           641,
-          785,
+          790,
           "唯独放错了层归一化的位置。"
         ],
         [
-          785,
-          929,
+          790,
+          1054,
           "在初代的后置归一化结构中，"
         ],
         [
-          929,
-          1150,
+          1054,
+          1333,
           "输入向量 x 流经多头注意力或前馈子层、"
         ],
         [
-          1150,
-          1272,
+          1333,
+          1516,
           "将增量加回残差流之后，"
         ],
         [
-          1272,
-          1515,
-          "必须穿过一道直接嵌在残差主干上的 Layer"
+          1516,
+          1623,
+          "必须穿过一道直接嵌在残差主干上的 LayerNorm 关卡，"
         ],
         [
-          1515,
-          1603,
-          "Norm 关卡，"
+          1623,
+          1736,
+          "才能继续传往下一层。"
         ],
         [
-          1603,
-          1857,
-          "才能继续传往下一层。这意味着主干信号每走一层，"
+          1736,
+          1869,
+          "这意味着主干信号每走一层，"
         ],
         [
-          1857,
+          1869,
           2023,
           "都要被强制重定中心并缩放一次。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "verdict",
+          "word": "verdict",
+          "wordFrame": 361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "layernorm",
+          "wordFrame": 715,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "word": "post",
+          "wordFrame": 833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x",
+          "word": "x",
+          "wordFrame": 1102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attn",
+          "word": "attention",
+          "wordFrame": 1189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "adds",
+          "wordFrame": 1333,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "layernorm",
+          "wordFrame": 1570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recenter",
+          "word": "recenter",
+          "wordFrame": 1876,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rescale",
+          "word": "rescale",
+          "wordFrame": 1921,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "historical_arc_gpt3_llama2_eras"
+      }
     },
     {
       "id": "lone_holdout_opt_350m",
       "kind": "body",
-      "title": "lone_holdout_opt_350m",
-      "apparatus": "l03-act1-slot-6",
+      "title": "表里孤零零的 OPT-350M",
+      "apparatus": "residual-census",
       "frames": 2153,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1184
+        813,
+        1220,
+        1985
       ],
       "cues": {
         "open": 0,
-        "mid": 969,
-        "end": 2108
+        "scan": 44,
+        "outside": 473,
+        "entry": 589,
+        "pre": 788,
+        "lone": 1035,
+        "opt": 1139,
+        "size": 1170,
+        "turbulent": 1364,
+        "relic": 1823
       },
       "captions": [
         [
-          0,
-          146,
+          44,
+          284,
           "翻遍现代大模型的结构对照表，"
         ],
         [
-          146,
-          375,
+          284,
+          564,
           "几乎所有可靠的模型都把归一化请出了残差主干，"
         ],
         [
-          375,
-          541,
+          564,
+          747,
           "移到了注意力和前馈支路的入口处，"
         ],
         [
-          541,
-          780,
-          "也就是前置归一化 Pre-Norm。有趣的是，"
+          747,
+          871,
+          "也就是前置归一化 Pre-Norm。"
         ],
         [
-          780,
-          1030,
-          "整张横评表里竟然还藏着唯一一个孤零零的现代反例："
+          871,
+          989,
+          "有趣的是，整张横评表里竟然还藏着"
         ],
         [
-          1030,
-          1238,
+          989,
+          1116,
+          "唯一一个孤零零的现代反例："
+        ],
+        [
+          1116,
+          1268,
           "Meta 早年发布的 OPT-350M。"
         ],
         [
-          1238,
-          1384,
+          1268,
+          1393,
           "熟悉开源大模型史的人都知道，"
         ],
         [
-          1384,
-          1582,
+          1393,
+          1527,
           "早期 OPT 复现工程本身就状况频出，"
         ],
         [
-          1582,
-          1707,
+          1527,
+          1658,
           "而不知出于什么阴差阳错，"
         ],
         [
-          1707,
-          1936,
-          "唯独三亿五千万参数这一档把 LayerNor"
+          1658,
+          1807,
+          "唯独三亿五千万参数这一档"
         ],
         [
-          1936,
-          2050,
-          "m 留在了残差主干里，"
+          1807,
+          1976,
+          "把 LayerNorm 留在了残差主干里，"
         ],
         [
-          2050,
+          1976,
           2153,
           "成了活化石般的异类。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "scan",
+          "word": "scan",
+          "wordFrame": 44,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "word": "off",
+          "wordFrame": 473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entry",
+          "word": "entrance",
+          "wordFrame": 589,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pre",
+          "word": "pre",
+          "wordFrame": 788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lone",
+          "word": "lonely",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opt",
+          "word": "opt",
+          "wordFrame": 1139,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "350m",
+          "wordFrame": 1170,
+          "kind": "number"
+        },
+        {
+          "cue": "turbulent",
+          "word": "turbulent",
+          "wordFrame": 1364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relic",
+          "word": "post",
+          "wordFrame": 1823,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "post_norm_residual_block_anatomy"
+      }
     },
     {
       "id": "norm_one_step_q",
       "kind": "question",
-      "title": "norm_one_step_q",
-      "apparatus": "l03-act1-slot-7",
+      "title": "只挪一步，会改变什么？",
+      "apparatus": "paired-residual-bench",
       "frames": 1901,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1046
+        754,
+        1260,
+        1850
       ],
       "cues": {
         "open": 0,
-        "mid": 855,
-        "end": 1856
+        "post": 210,
+        "pre": 257,
+        "params": 327,
+        "flops": 719,
+        "slide": 862,
+        "land": 1195,
+        "why": 1261,
+        "smooth": 1582,
+        "spikes": 1861
       },
       "captions": [
         [
-          0,
-          153,
+          14,
+          210,
           "不妨在这里停下来细想一步："
         ],
         [
-          153,
-          423,
+          210,
+          483,
           "后置归一化与前置归一化拥有的查询键值权重矩阵、"
         ],
         [
-          423,
-          669,
+          483,
+          824,
           "前馈层参数乃至归一化缩放因子全都分毫不差，"
         ],
         [
-          669,
-          927,
-          "唯一的改动仅仅是把 LayerNorm 这个"
+          824,
+          1021,
+          "唯一的改动仅仅是把 LayerNorm 这个小方块"
         ],
         [
-          927,
-          1197,
-          "小方块从残差主干上往旁边的计算支路挪了一小步。"
+          1021,
+          1261,
+          "从残差主干上往旁边的计算支路挪了一小步。"
         ],
         [
-          1197,
-          1338,
+          1261,
+          1436,
           "为什么单单挪动这一小步，"
         ],
         [
-          1338,
-          1596,
+          1436,
+          1680,
           "就能决定几十上百层的深层语言模型是顺滑收敛，"
         ],
         [
-          1596,
+          1680,
           1901,
           "还是在反向传播中频频遭遇严重的梯度衰减与剧烈尖峰呢？"
         ]
       ],
-      "holdFrames": 180
+      "holdFrames": 180,
+      "beats": [
+        {
+          "cue": "post",
+          "word": "post",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pre",
+          "word": "pre",
+          "wordFrame": 257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "exact",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "flops",
+          "wordFrame": 719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slide",
+          "word": "slide",
+          "wordFrame": 862,
+          "kind": "highlight"
+        },
+        {
+          "cue": "land",
+          "word": "input",
+          "wordFrame": 1195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "why",
+          "wordFrame": 1261,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "smoothly",
+          "wordFrame": 1582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spikes",
+          "word": "spikes",
+          "wordFrame": 1861,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "lone_holdout_opt_350m"
+      }
     },
     {
       "id": "clean_residual_gradient_highway",
       "kind": "body",
-      "title": "clean_residual_gradient_highway",
-      "apparatus": "l03-act1-slot-8",
+      "title": "沿直通项返回第一层",
+      "apparatus": "gradient-lanes",
       "frames": 1976,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1087
+        815,
+        1200,
+        1930
       ],
       "cues": {
         "open": 0,
-        "mid": 889,
-        "end": 1931
+        "clean": 253,
+        "pre": 413,
+        "x": 547,
+        "add": 662,
+        "head": 803,
+        "back": 881,
+        "identity": 1091,
+        "first": 1280,
+        "post": 1428,
+        "jacobian": 1606,
+        "attenuate": 1763
       },
       "captions": [
         [
-          0,
-          202,
+          45,
+          253,
           "答案浓缩成深层架构师口中的四字铁律："
         ],
         [
-          202,
-          370,
-          "保持残差纯净！在前置归一化里，"
+          253,
+          401,
+          "保持残差纯净！"
         ],
         [
-          370,
-          662,
-          "底层的词元表征 x 拥有一条毫无阻拦的纯加法高速路，"
+          401,
+          587,
+          "在前置归一化里，底层的词元表征 x "
         ],
         [
-          662,
-          853,
+          587,
+          716,
+          "拥有一条毫无阻拦的纯加法高速路，"
+        ],
+        [
+          716,
+          869,
           "一路笔直贯通到最顶层的词表输出头。"
         ],
         [
-          853,
-          954,
+          869,
+          998,
           "求导做反向传播时，"
         ],
         [
-          954,
-          1212,
+          998,
+          1165,
           "这条洁净加法主干的雅可比矩阵就是完美的单位阵，"
         ],
         [
-          1212,
-          1414,
+          1165,
+          1417,
           "顶层梯度信号可以原封不动直达第一层！"
         ],
         [
-          1414,
-          1504,
+          1417,
+          1490,
           "反观后置归一化，"
         ],
         [
-          1504,
-          1740,
+          1490,
+          1723,
           "反向梯度每退回一层都得硬闯一道重缩放关卡，"
         ],
         [
-          1740,
+          1723,
           1976,
           "层层累乘之下，深层梯度范数便严重衰减扭曲。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "clean",
+          "word": "keep",
+          "wordFrame": 253,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pre",
+          "word": "pre",
+          "wordFrame": 413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x",
+          "word": "x",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "additive",
+          "wordFrame": 662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "head",
+          "word": "output",
+          "wordFrame": 803,
+          "kind": "highlight"
+        },
+        {
+          "cue": "back",
+          "word": "backpropagation",
+          "wordFrame": 881,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "identity",
+          "wordFrame": 1091,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "layer",
+          "wordFrame": 1280,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "word": "post",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jacobian",
+          "word": "layernorm",
+          "wordFrame": 1606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attenuate",
+          "word": "attenuating",
+          "wordFrame": 1763,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "norm_one_step_q"
+      }
     },
     {
       "id": "tears_warmup_and_gradient_spikes",
       "kind": "body",
-      "title": "tears_warmup_and_gradient_spikes",
-      "apparatus": "l03-act1-slot-9",
+      "title": "一组无预热实验",
+      "apparatus": "normalization-evidence",
       "frames": 1835,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1009
+        690,
+        1250,
+        1786
       ],
       "cues": {
         "open": 0,
-        "mid": 826,
-        "end": 1790
+        "warmup": 323,
+        "paper": 469,
+        "table": 532,
+        "loss": 860,
+        "post": 953,
+        "pre": 1119,
+        "safety": 1404,
+        "gradients": 1501,
+        "amplitude": 1603,
+        "spikes": 1747
       },
       "captions": [
         [
-          0,
-          103,
+          39,
+          217,
           "早期研究这项改动的初衷，"
         ],
         [
-          103,
-          249,
+          217,
+          433,
           "其实是想甩掉脆弱繁琐的学习率预热。"
         ],
         [
-          249,
-          439,
-          "二零一九年 Nguyen 与 Salazar"
+          433,
+          532,
+          "二零一九年 Nguyen 与 Salazar "
         ],
         [
-          439,
-          629,
-          " 在名篇《无泪训练 Transformer》"
+          532,
+          731,
+          "在名篇《无泪训练 Transformer》中"
         ],
         [
-          629,
-          758,
-          "中展示了极具冲击力的对比曲线："
+          731,
+          860,
+          "展示了极具冲击力的对比曲线："
         ],
         [
-          758,
-          844,
+          860,
+          929,
           "一旦取消学习率预热，"
         ],
         [
-          844,
-          1034,
-          "原始后置归一化配 LayerNorm 的训练"
+          929,
+          1043,
+          "原始后置归一化配 LayerNorm 的训练曲线"
         ],
         [
-          1034,
-          1163,
-          "曲线很快停滞不前甚至直接崩盘；"
+          1043,
+          1100,
+          "很快停滞不前甚至直接崩盘；"
         ],
         [
-          1163,
-          1344,
+          1100,
+          1314,
           "换成前置归一化后，即便零预热也能干净收敛。"
         ],
         [
-          1344,
-          1534,
+          1314,
+          1501,
           "尽管今天的前沿大模型为了双保险依然保留预热，"
         ],
         [
-          1534,
-          1732,
-          "但前置归一化大幅削减梯度尖峰频率与幅度的优势，"
+          1501,
+          1657,
+          "但前置归一化大幅削减梯度尖峰"
         ],
         [
-          1732,
+          1657,
           1835,
-          "让它彻底坐稳了标准配置。"
+          "频率与幅度的优势，让它彻底坐稳了标准配置。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "warmup",
+          "word": "warmup",
+          "wordFrame": 323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "2019",
+          "wordFrame": 469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "table",
+          "word": "transformers",
+          "wordFrame": 532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "strip",
+          "wordFrame": 860,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "word": "post",
+          "wordFrame": 953,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pre",
+          "word": "pre",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "safety",
+          "word": "keep",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradients",
+          "word": "pre",
+          "wordFrame": 1501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "amplitude",
+          "word": "magnitude",
+          "wordFrame": 1603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spikes",
+          "word": "spikes",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "clean_residual_gradient_highway"
+      },
+      "paper": {
+        "source": "Nguyen & Salazar, 2019; Xiong et al., 2020",
+        "ref": "IWSLT 2019, Table 5 and Fig. 2; ICML 2020, Figs. 2a and 4a"
+      }
     },
     {
       "id": "pre_norm_activation_growth_tradeoff",
       "kind": "body",
-      "title": "pre_norm_activation_growth_tradeoff",
-      "apparatus": "l03-act1-slot-10",
+      "title": "未约束的支路增量",
+      "apparatus": "depth-and-bench",
       "frames": 1928,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1060
+        900,
+        1382,
+        1850
       ],
       "cues": {
         "open": 0,
-        "mid": 868,
-        "end": 1883
+        "clear": 89,
+        "entrance": 682,
+        "raw": 931,
+        "accumulate": 1034,
+        "variance": 1232,
+        "depth": 1310,
+        "candidate": 1463,
+        "beforeAdd": 1598,
+        "bound": 1824
       },
       "captions": [
         [
-          0,
-          252,
+          45,
+          190,
           "不过顺着“保持残差纯净”的第一性原理往下推敲，"
         ],
         [
-          252,
-          405,
+          190,
+          347,
           "你会发现一个很有意思的追问："
         ],
         [
-          405,
-          635,
+          347,
+          575,
           "既然真正的禁忌是把归一化塞进残差主干挡路，"
         ],
         [
-          635,
-          843,
+          575,
+          824,
           "那谁规定它非得摆在支路计算的最前头呢？"
         ],
         [
-          843,
-          974,
+          824,
+          910,
           "更何况在纯前置归一化里，"
         ],
         [
-          974,
-          1215,
-          "每个注意力与前馈支路算出的结果未经任何幅度约"
+          910,
+          1034,
+          "每个注意力与前馈支路算出的结果"
         ],
         [
-          1215,
-          1325,
-          "束就直接累加进主干，"
+          1034,
+          1177,
+          "未经任何幅度约束就直接累加进主干，"
         ],
         [
-          1325,
-          1544,
+          1177,
+          1401,
           "层数一深，残差流里的激活方差会一路膨胀。"
         ],
         [
-          1544,
-          1719,
+          1401,
+          1559,
           "假如把归一化挪到支路计算的出口、"
         ],
         [
-          1719,
+          1559,
+          1705,
+          "并入残差加法之前，"
+        ],
+        [
+          1705,
           1928,
-          "并入残差加法之前，岂不是照样不碰主干？"
+          "岂不是照样不碰主干？"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "clear",
+          "word": "residual",
+          "wordFrame": 89,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entrance",
+          "word": "before",
+          "wordFrame": 682,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "word": "unnormalized",
+          "wordFrame": 931,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accumulate",
+          "word": "accumulate",
+          "wordFrame": 1034,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "variance",
+          "wordFrame": 1232,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depth",
+          "word": "layer",
+          "wordFrame": 1310,
+          "kind": "highlight"
+        },
+        {
+          "cue": "candidate",
+          "word": "right",
+          "wordFrame": 1463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beforeAdd",
+          "word": "outside",
+          "wordFrame": 1598,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "bounding",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "tears_warmup_and_gradient_spikes"
+      }
     },
     {
       "id": "post_sublayer_and_sandwich_norm",
       "kind": "body",
-      "title": "post_sublayer_and_sandwich_norm",
-      "apparatus": "l03-act1-slot-11",
+      "title": "同一支路，两道归一化",
+      "apparatus": "depth-and-bench",
       "frames": 1879,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1033
+        710,
+        1310,
+        1770
       ],
       "cues": {
         "open": 0,
-        "mid": 846,
-        "end": 1834
+        "grok": 315,
+        "gemma": 376,
+        "olmo": 460,
+        "outlet": 616,
+        "outside": 811,
+        "double": 1019,
+        "sandwich": 1092,
+        "entrance": 1194,
+        "exit": 1243,
+        "bounded": 1437,
+        "identity": 1759
       },
       "captions": [
         [
-          0,
-          240,
+          36,
+          236,
           "近年来的多款顶尖开源与闭源模型恰恰验证了这一思路！"
         ],
         [
-          240,
-          365,
-          "像 xAI 的 Grok、"
+          236,
+          412,
+          "像 xAI 的 Grok、谷歌的 Gemma 2 "
         ],
         [
-          365,
-          576,
-          "谷歌的 Gemma 2 以及艾伦研究所的 O"
+          412,
+          519,
+          "以及艾伦研究所的 OLMo 2，"
         ],
         [
-          576,
-          634,
-          "LMo 2，"
+          519,
+          616,
+          "纷纷把归一化放到了"
         ],
         [
-          634,
-          864,
-          "纷纷把归一化放到了注意力或前馈支路计算完成之后、"
+          616,
+          764,
+          "注意力或前馈支路计算完成之后、"
         ],
         [
-          864,
-          1084,
+          764,
+          929,
           "加回残差主干之前，形成一种“残差外后置”结构。"
         ],
         [
-          1084,
-          1237,
+          929,
+          1155,
           "更有甚者干脆采用三明治双归一化："
         ],
         [
-          1237,
-          1381,
+          1155,
+          1243,
           "在支路入口先做一次前置归一化，"
         ],
         [
-          1381,
-          1515,
+          1243,
+          1428,
           "算完出口再套一层后置归一化，"
         ],
         [
-          1515,
-          1716,
+          1428,
+          1693,
           "把每次汇入高速路的增量牢牢锁在安全尺度内，"
         ],
         [
-          1716,
+          1693,
           1879,
           "同时丝毫不伤主干上的恒等梯度回传。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "grok",
+          "word": "grok",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemma",
+          "word": "gemma",
+          "wordFrame": 376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olmo",
+          "word": "olmo",
+          "wordFrame": 460,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outlet",
+          "word": "after",
+          "wordFrame": 616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "word": "outside",
+          "wordFrame": 811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "word": "double",
+          "wordFrame": 1019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sandwich",
+          "word": "sandwich",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entrance",
+          "word": "entrance",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exit",
+          "word": "exit",
+          "wordFrame": 1243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bounded",
+          "word": "brackets",
+          "wordFrame": 1437,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "identity",
+          "wordFrame": 1759,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "pre_norm_activation_growth_tradeoff"
+      }
     },
     {
       "id": "sprinkle_norms_heuristic",
       "kind": "body",
-      "title": "sprinkle_norms_heuristic",
-      "apparatus": "l03-act1-slot-12",
+      "title": "打开归一化方块",
+      "apparatus": "whole-block-topology",
       "frames": 1771,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        974
+        655,
+        1100,
+        1280
       ],
       "cues": {
-        "open": 0,
-        "mid": 797,
-        "end": 1726
+        "open": 1380,
+        "lesson": 110,
+        "unstable": 575,
+        "sprinkle": 620,
+        "outside": 737,
+        "calm": 855,
+        "attention": 1066,
+        "six": 1118,
+        "where": 1202,
+        "math": 1650,
+        "memory": 1707
       },
       "captions": [
         [
-          0,
-          220,
-          "这引出了 Hashimoto 在讲台上忍俊不"
+          34,
+          332,
+          "这引出了 Hashimoto 在讲台上忍俊不禁"
         ],
         [
-          220,
-          390,
-          "禁却反复被前沿实践证实的实战定律："
+          332,
+          518,
+          "却反复被前沿实践证实的实战定律：在现代大模型里，"
         ],
         [
-          390,
-          610,
-          "在现代大模型里，只要训练出现数值不稳的苗头，"
+          518,
+          620,
+          "只要训练出现数值不稳的苗头，"
         ],
         [
-          610,
-          790,
+          620,
+          820,
           "往残差主干之外各处多撒几枚层归一化，"
         ],
         [
-          790,
-          920,
+          820,
+          933,
           "几乎总能奇效般地按住震荡！"
         ],
         [
-          920,
-          1080,
+          933,
+          1034,
           "稍后第六幕讲到注意力内部失稳时，"
         ],
         [
-          1080,
-          1190,
+          1034,
+          1180,
           "这招还会再度立下奇功。"
         ],
         [
-          1190,
-          1360,
+          1180,
+          1353,
           "现在归一化的摆放位置已经水落石出，"
         ],
         [
-          1360,
-          1500,
+          1353,
+          1513,
           "第二幕让我们拆开这只小黑盒，"
         ],
         [
-          1500,
-          1720,
-          "看看它内部的数学算式与硬件访存之间藏着怎样的"
+          1513,
+          1674,
+          "看看它内部的数学算式"
         ],
         [
-          1720,
+          1674,
           1771,
-          "巨大反差。"
+          "与硬件访存之间藏着怎样的巨大反差。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "lesson",
+          "word": "lesson",
+          "wordFrame": 110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unstable",
+          "word": "unstable",
+          "wordFrame": 575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sprinkle",
+          "word": "sprinkling",
+          "wordFrame": 620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "word": "outside",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calm",
+          "word": "tames",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1066,
+          "kind": "highlight"
+        },
+        {
+          "cue": "six",
+          "word": "six",
+          "wordFrame": 1118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "where",
+          "word": "know",
+          "wordFrame": 1202,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "opens",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "math",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "post_sublayer_and_sandwich_norm"
+      }
     }
   ]
 }
