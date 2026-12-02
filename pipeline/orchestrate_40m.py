@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Decoupled multi-Act production orchestrator: independent Codex coding queue + host render queue + parallel review media prep."""
+import argparse
+import asyncio
+import json
+from pathlib import Path
+import sys
+import time
+
+import render_host
+import review_clips
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CODEX_WORKERS = 4
+DEFAULT_RENDER_WORKERS = 2
+
+
+async def _run_async(cmd: list[str], cwd: Path = ROOT, env: dict | None = None) -> tuple[int, str, str]:
+    proc = await asyncio.create_subprocess_exec(
+        *cmd,
+        cwd=str(cwd),
+        env=env,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    out, err = await proc.communicate()
+    return proc.returncode, out.decode("utf-8", errors="replace"), err.decode("utf-8", errors="replace")
+
+
+async def extract_review_keyframes_parallel(
+    mp4_path: Path,
+    cues: list[dict],
+    out_dir: Path,
+    sample_indices: tuple[int, ...] = (0, 1, 3, 5, 6, 8, 10, 11),
+    ffmpeg: str = "ffmpeg",
+) -> list[str]:
+    """Extract 1080p PNG keyframes in parallel via asyncio.gather (<0.5s for 8 frames)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if not cues:
+        return []
+    act_start_s = float(cues[0].get("start_s", 0.0))
+
+    async def grab_one(idx: int) -> str | None:
+        if idx < 0 or idx >= len(cues):
+            return None
+        c = cues[idx]
+        local_mid = max(0.5, (float(c.get("start_s", act_start_s)) - act_start_s) + float(c.get("seconds", 10.0)) * 0.55)
+        out_png = out_dir / f"cue{idx + 1:02d}_{c['id']}.png"
+        rc, _, _ = await _run_async([
+            ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+            "-ss", f"{local_mid:.2f}", "-i", str(mp4_path), "-frames:v", "1", str(out_png),
+        ])
+        return str(out_png) if rc == 0 and out_png.is_file() else None
+
+    results = await asyncio.gather(*(grab_one(i) for i in sample_indices))
+    return [p for p in results if p]
+
+
+async def prepare_review_media_fast(
+    mp4_path: Path,
+    cues: list[dict],
+    out_dir: Path,
+    max_mb: float = 38.0,
+) -> tuple[str, list[str]]:
+    """Extract 8 keyframes in parallel and (only if >max_mb) transcode 720p30 preview via NVENC p4 / x264 veryfast."""
+    pngs = await extract_review_keyframes_parallel(mp4_path, cues, out_dir)
+    vid_for_read = mp4_path
+    if mp4_path.is_file() and mp4_path.stat().st_size > int(max_mb * 1024 * 1024):
+        compact = out_dir / f"{mp4_path.stem}_review_720p.mp4"
+        ff_bin, enc = review_clips.resolve_ffmpeg_and_encoder("ffmpeg", "auto", root=ROOT)
+        if enc == "nvenc":
+            cmd = [
+                ff_bin, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+                "-i", str(mp4_path), "-vf", "scale=1280:720", "-r", "30",
+                "-c:v", "h264_nvenc", "-preset", "p4", "-b:v", "1200k",
+                "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(compact),
+            ]
+        else:
+            cmd = [
+                ff_bin, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+                "-i", str(mp4_path), "-vf", "scale=1280:720", "-r", "30",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
+                "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(compact),
+            ]
+        rc, _, _ = await _run_async(cmd)
+        if rc == 0 and compact.is_file():
+            vid_for_read = compact
+    return str(vid_for_read), pngs
+
+
+def build_decoupled_plan(
+    lecture: str,
+    acts: list[int],
+    codex_workers: int = DEFAULT_CODEX_WORKERS,
+    render_workers: int = DEFAULT_RENDER_WORKERS,
+    engine: str = "auto",
+) -> dict:
+    return {
+        "lecture": lecture.lower(),
+        "acts": list(acts),
+        "codex_workers": max(1, int(codex_workers)),
+        "render_workers": max(1, int(render_workers)),
+        "engine": engine,
+        "branches": [f"feat/{lecture.lower()}-40m-act{a}" for a in acts],
+    }
+
+
+async def run_act_decoupled(
+    lecture: str,
+    act_no: int,
+    issue_or_pr: tuple[str, int] | None,
+    codex_sem: asyncio.Semaphore,
+    render_sem: asyncio.Semaphore,
+    engine: str = "auto",
+    concurrency: int | None = None,
+    skip_codex: bool = False,
+) -> dict:
+    branch = f"feat/{lecture.lower()}-40m-act{act_no}"
+    t0 = time.time()
+    codex_s = 0.0
+    if not skip_codex and issue_or_pr is not None:
+        kind, num = issue_or_pr
+        flag = "--issue" if kind == "issue" else "--pr"
+        async with codex_sem:
+            tc0 = time.time()
+            rc, out, err = await _run_async([
+                sys.executable, "pipeline/dispatch_codex.py",
+                flag, str(num), "--worktree", branch, "--skip-post-render",
+            ])
+            codex_s = time.time() - tc0
+            if rc != 0:
+                raise RuntimeError(f"[{lecture} Act {act_no}] Codex failed ({rc}):\n{err[-800:]}\n{out[-800:]}")
+    # Codex semaphore is now released immediately so another Act can code while this Act renders on host!
+    async with render_sem:
+        tr0 = time.time()
+        cmd = [
+            sys.executable, "pipeline/render_host.py",
+            lecture.lower(), "--act", str(act_no), "--worktree", branch,
+            "--engine", engine, "--skip-check",
+        ]
+        if concurrency is not None:
+            cmd += ["--concurrency", str(concurrency)]
+        rc, out, err = await _run_async(cmd)
+        render_s = time.time() - tr0
+        if rc != 0:
+            raise RuntimeError(f"[{lecture} Act {act_no}] Host render failed ({rc}):\n{err[-800:]}\n{out[-800:]}")
+    return {
+        "lecture": lecture.lower(),
+        "act": act_no,
+        "branch": branch,
+        "codex_seconds": round(codex_s, 1),
+        "render_seconds": round(render_s, 1),
+        "total_seconds": round(time.time() - t0, 1),
+    }
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("lecture", help="讲次 ID（如 l01、l02）")
+    p.add_argument("--acts", type=int, nargs="+", default=[1, 2, 3, 4, 5, 6, 7], help="要调度的分幕列表（默认 1..7）")
+    p.add_argument("--codex-workers", type=int, default=DEFAULT_CODEX_WORKERS, help=f"Codex 编码并发上限（默认 {DEFAULT_CODEX_WORKERS}）")
+    p.add_argument("--render-workers", type=int, default=DEFAULT_RENDER_WORKERS, help=f"宿主机渲染并发上限（默认 {DEFAULT_RENDER_WORKERS}）")
+    p.add_argument("--engine", choices=("auto", "native", "remotion"), default="auto")
+    p.add_argument("--concurrency", type=int, help="可选覆盖单幕 Remotion 并发线程数")
+    p.add_argument("--render-only", action="store_true", help="跳过 Codex，仅用双队列渲染指定分幕")
+    p.add_argument("--dry-run", action="store_true", help="仅打印双信号量调度计划，不执行")
+    a = p.parse_args()
+
+    plan = build_decoupled_plan(a.lecture, a.acts, a.codex_workers, a.render_workers, a.engine)
+    if a.dry_run:
+        print(json.dumps(plan, ensure_ascii=False, indent=2))
+        return
+
+    async def _run():
+        codex_sem = asyncio.Semaphore(plan["codex_workers"])
+        render_sem = asyncio.Semaphore(plan["render_workers"])
+        return await asyncio.gather(*(
+            run_act_decoupled(
+                a.lecture, act_no, None, codex_sem, render_sem,
+                engine=a.engine, concurrency=a.concurrency, skip_codex=a.render_only,
+            )
+            for act_no in a.acts
+        ))
+
+    outcomes = asyncio.run(_run())
+    print(json.dumps(outcomes, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

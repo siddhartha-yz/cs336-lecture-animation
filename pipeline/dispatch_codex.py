@@ -12,6 +12,7 @@ import render_host
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL = "gpt-6.2-astra"
 DEFAULT_EFFORT = "max"
+DEFAULT_PR_EFFORT = "high"
 DEFAULT_SANDBOX = "workspace-write"
 
 
@@ -30,7 +31,7 @@ def build_issue_prompt(issue, host_render=True, in_worktree=False):
     if host_render:
         render_step = (
             "5. **沙箱内只做快速抽检，严禁跑全幕/全片母片长渲染**：用 `npm run still` 或 `<=120` 帧短片段抽检关键帧构图与接点无误即可；"
-            "退出后由外部宿主机 `pipeline/render_host.py` 直接调用 RTX 独显（PRIME Offload + `angle-egl` + `h264_nvenc`）高并发生成 `local/renders/<id>/` 审片母片。\n"
+            "退出后由外部宿主机 `pipeline/render_host.py` 直接启用原生 Canvas 2D 多核直渲快车道（或 Vulkan + `h264_nvenc` 分片）与镜头哈希缓存生成 `local/renders/<id>/` 审片母片。\n"
         )
     else:
         render_step = (
@@ -39,7 +40,7 @@ def build_issue_prompt(issue, host_render=True, in_worktree=False):
     if in_worktree:
         git_step = (
             "6. **当前运行在受管 Git worktree 沙箱中**：无需在沙箱内执行 `git commit` / `git push` / `gh pr create`，"
-            "完成代码与全部门禁校验后直接输出自检总结退出，由宿主机编排器统一执行独显渲染与分支同步。\n\n"
+            "完成代码与全部门禁校验后直接输出自检总结退出，由宿主机编排器统一执行高速渲染与分支同步。\n\n"
         )
     else:
         git_step = (
@@ -52,7 +53,7 @@ def build_issue_prompt(issue, host_render=True, in_worktree=False):
         f"1. 开始前先确认 Issue #{issue['number']} 状态（非 worktree 受管模式下切换为 `stage:in-progress`）。\n"
         "2. 从当前默认主干切出特性分支，仅在 `lectures/<id>/`（及本单授权的分片目录）内使用 Remotion 实现。\n"
         "3. 严禁修改 `intake/<id>/` 定稿文本或已锁定的 Gemini TTS 音轨；所有镜头帧数严格遵循 `voice-manifest.json` 的 60fps 整数帧表。\n"
-        "4. 完成前必须依次跑通：`python3 pipeline/lecture.py check <id>`、`python3 pipeline/check_palette.py lectures/<id>`、`python3 -m unittest discover -s pipeline/tests`、`npm run typecheck`、`npm run lint:visuals`、`npm run check:frames`。\n"
+        "4. 完成前必须跑通：`python3 pipeline/lecture.py check <id>`、`python3 pipeline/check_palette.py lectures/<id>`、`python3 -m unittest discover -s pipeline/tests`、`npm run typecheck`、`npm run check:frames`（已内置 `lint:visuals` 与并行分幕帧钟校验，无需重复单跑 `lint:visuals`）。\n"
         + render_step
         + git_step
         + "--- Issue 正文 ---\n"
@@ -88,7 +89,7 @@ def build_pr_rework_prompt(pr, host_render=True, in_worktree=False):
         f"链接：{pr.get('url', '')}\n\n"
         "请严格遵循根目录 `AGENTS.md`：\n"
         f"1. 在分支 `{pr.get('headRefName', '')}` 上逐条修复下方最新 Review 中的所有 Blocking 问题；只修坏镜和相邻接点，不破坏已验收镜头，不改动 `intake/` 或锁定音轨。\n"
-        "2. 重新跑通全部本地门禁（`lecture.py check`、`check_palette.py`、`unittest`、`typecheck`、`lint:visuals`、`npm run check:frames`）。\n"
+        "2. 重新跑通本地门禁（`lecture.py check`、`check_palette.py`、`unittest`、`typecheck`、`npm run check:frames`，已内置 `lint:visuals` 无需重复单跑）。\n"
         + render_step
         + git_step
         + "--- 最新 Review 意见 ---\n"
@@ -192,21 +193,30 @@ def build_codex_command(
     return cmd
 
 
+def resolve_effort(explicit_effort: str | None, is_pr: bool) -> str:
+    if explicit_effort is not None:
+        if explicit_effort not in VALID_EFFORTS:
+            raise ValueError(f"effort 必须属于 {VALID_EFFORTS}，当前：{explicit_effort!r}")
+        return explicit_effort
+    return DEFAULT_PR_EFFORT if is_pr else DEFAULT_EFFORT
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     target = p.add_mutually_exclusive_group(required=True)
     target.add_argument("--issue", type=int, help="派发给 Codex CLI 的 GitHub Issue 编号")
     target.add_argument("--pr", type=int, help="需要返工的 GitHub PR 编号")
     p.add_argument("--model", default=DEFAULT_MODEL, help=f"Codex 模型（默认 {DEFAULT_MODEL}）")
-    p.add_argument("--effort", default=DEFAULT_EFFORT, choices=VALID_EFFORTS, help=f"推理档位（默认 {DEFAULT_EFFORT}）")
+    p.add_argument("--effort", default=None, choices=VALID_EFFORTS, help=f"推理档位（默认 --issue 用 {DEFAULT_EFFORT}，--pr 局部返工用 {DEFAULT_PR_EFFORT}）")
     p.add_argument("--sandbox", default=DEFAULT_SANDBOX, choices=("read-only", "workspace-write", "danger-full-access"))
     p.add_argument("--no-network", action="store_true", help="禁止 workspace-write 沙箱联网（默认允许以支持 gh/git push）")
     p.add_argument("--worktree", help="在 local/worktrees/<branch> 下使用隔离 Git worktree 并发运行 Codex（如 feat/l01-40m-act3）")
-    p.add_argument("--codex-render", action="store_true", help="回退为在 Codex 沙箱内软渲染母片（默认在沙箱外由宿主机独显渲染）")
-    p.add_argument("--skip-post-render", action="store_true", help="Codex 退出后跳过自动触发 render_host.py（供外部编排脚本自行统一调度）")
+    p.add_argument("--codex-render", action="store_true", help="回退为在 Codex 沙箱内软渲染母片（默认在沙箱外由宿主机高速渲染）")
+    p.add_argument("--skip-post-render", action="store_true", help="Codex 退出后跳过自动触发 render_host.py（供双信号量编排器解耦调度）")
     p.add_argument("--sync-pr", action="store_true", help="--worktree 模式下在宿主机自动提交 lectures/ 改动并推送到远端分支")
     p.add_argument("--lecture", help="显式指定宿主机渲染讲次 ID（默认从分支名或标题自动推断）")
     p.add_argument("--act", type=int, help="显式指定宿主机渲染 40m 分幕编号（如 1..7）")
+    p.add_argument("--engine", choices=("auto", "native", "remotion"), default="auto", help="宿主机渲染引擎（默认 auto：优先原生 Skia 直渲，回退 Vulkan 分片）")
     p.add_argument("--concurrency", type=int, help="宿主机 Remotion 并发线程数（默认取 CPU 线程数一半，上限 16）")
     p.add_argument("--dry-run", action="store_true", help="仅打印生成的命令与提示词，不实际执行")
     a = p.parse_args()
@@ -217,6 +227,7 @@ def main():
 
     host_render = not a.codex_render
     in_wt = bool(a.worktree)
+    resolved_effort = resolve_effort(a.effort, is_pr=(a.pr is not None))
     wt_suffix = f"-{Path(a.worktree).name.replace('/', '__')}" if a.worktree else ""
     if a.issue is not None:
         data = fetch_gh_json("issue", a.issue)
@@ -248,7 +259,7 @@ def main():
     cmd = build_codex_command(
         prompt,
         model=a.model,
-        effort=a.effort,
+        effort=resolved_effort,
         sandbox=a.sandbox,
         allow_network=not a.no_network,
         output_file=out_file,
@@ -271,6 +282,8 @@ def main():
             r_target,
             worktree=a.worktree,
             concurrency=a.concurrency,
+            engine=a.engine,
+            skip_check=True,
         )
 
     if a.worktree and a.sync_pr:

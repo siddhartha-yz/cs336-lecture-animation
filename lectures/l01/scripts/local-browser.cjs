@@ -47,9 +47,12 @@ function localBrowser(){
 function hasFlag(args,name){
   return args.some(a=>a===name||a.startsWith(name+'='));
 }
+function gpuGlBackend(env=process.env){
+  return env.REMOTION_GL||'vulkan';
+}
 function browserRenderOptions(env=process.env,platform=process.platform){
   if(!hasNvidiaGpu(env,platform))return {};
-  return {chromeMode:'chrome-for-testing',chromiumOptions:{gl:'angle-egl'}};
+  return {chromeMode:'chrome-for-testing',chromiumOptions:{gl:gpuGlBackend(env)}};
 }
 function videoEncodeCliFlags({bitrate='8M',crf=18,x264Preset='veryfast',env=process.env,platform=process.platform}={}){
   if(hasNvidiaGpu(env,platform)){
@@ -63,7 +66,7 @@ function videoEncodeApiOptions({bitrate='8M',crf=17,x264Preset='veryfast',env=pr
       hardwareAcceleration:'if-possible',
       videoBitrate:bitrate,
       chromeMode:'chrome-for-testing',
-      chromiumOptions:{gl:'angle-egl'},
+      chromiumOptions:{gl:gpuGlBackend(env)},
     };
   }
   return {hardwareAcceleration:'disable',crf,x264Preset};
@@ -76,7 +79,7 @@ function ensureFlag(args,env=process.env,platform=process.platform){
   const gpu=hasNvidiaGpu(env,platform);
   if(gpu&&(sub==='render'||sub==='still')){
     if(!hasFlag(out,'--chrome-mode'))out.push('--chrome-mode=chrome-for-testing');
-    if(!hasFlag(out,'--gl'))out.push('--gl=angle-egl');
+    if(!hasFlag(out,'--gl'))out.push('--gl='+gpuGlBackend(env));
   }
   if(sub==='render'){
     if(!hasFlag(out,'--concurrency'))out.push('--concurrency='+defaultConcurrency(env));

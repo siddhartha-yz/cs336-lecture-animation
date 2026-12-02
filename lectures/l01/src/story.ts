@@ -36,13 +36,15 @@ const INTRA_DISSOLVE=18;
 const SCENE_DISSOLVE=26;
 const ACT_EDGE_FADE=28;
 
-const cleanTables=new WeakMap<Record<string,Shot>,Record<string,Shot>>();
-function getCleanTable(table:Record<string,Shot>):Record<string,Shot>{
+const cleanTables=new WeakMap<Record<string,Shot>,{table:Record<string,Shot>;list:Shot[];index:Map<string,number>}>();
+function getCleanTableInfo(table:Record<string,Shot>){
   let cached=cleanTables.get(table);
   if(!cached){
-    cached=Object.fromEntries(
-      Object.entries(table).map(([k,s])=>[k,(s.black_head||s.black_tail)?{...s,black_head:0,black_tail:0}:s])
-    );
+    const entries=Object.entries(table).map(([k,s]):[string,Shot]=>[k,(s.black_head||s.black_tail)?{...s,black_head:0,black_tail:0}:s]);
+    const cleanTable=Object.fromEntries(entries);
+    const list=entries.map(([,s])=>s);
+    const index=new Map<string,number>(list.map((s,i)=>[s.id,i]));
+    cached={table:cleanTable,list,index};
     cleanTables.set(table,cached);
   }
   return cached;
@@ -174,26 +176,49 @@ function scalePoses(poses:Pose[],factor:number,settleScale?:number):Pose[]{
   return out;
 }
 
+const rawActCache=new Map<string,Pose[]>();
 function evalRawAct(
   cleanRow:Shot,
   sceneFrame:number,
   cleanTable:Record<string,Shot>,
   bilingual:boolean,
   actNum:number,
+  cacheResult=false,
 ):Pose[]{
   const f=Math.max(0,Math.min(sceneFrame,cleanRow.frames-1));
+  const key=cacheResult?`${actNum}:${bilingual?1:0}:${cleanRow.id}:${f}`:'';
+  if(cacheResult){
+    const hit=rawActCache.get(key);
+    if(hit)return hit;
+  }
   const g=new Stage(bilingual),b=new Clock(cleanRow,f);
   const custom=actPainters[actNum](g,b,cleanRow,cleanTable);
   const poses=custom??[g.pose];
   // Strip any premature countdown timer arcs while the narrator is still speaking.
-  return poses.map(p=>({
+  const cleaned:Pose[]=poses.map(p=>({
     iris:p.iris?{...p.iris}:undefined,
-    camera:p.camera?{...p.camera,pivot:[...p.camera.pivot]}:undefined,
+    camera:p.camera?{...p.camera,pivot:[p.camera.pivot[0],p.camera.pivot[1]]}:undefined,
     marks:p.marks.filter(m=>!(m.kind==='arc'&&m.timer)).map(m=>({...m}) as Mark),
   }));
+  if(cacheResult){
+    if(rawActCache.size>=512)rawActCache.clear();
+    rawActCache.set(key,cleaned);
+  }
+  return cleaned;
 }
 
 const switchCache=new Map<string,number[]>();
+export function setPrecomputedSwitches(actNum:number,bilingual:boolean,sceneId:string,frames:number,switches:number[]){
+  switchCache.set(`${actNum}:${bilingual?1:0}:${sceneId}:${frames}`,switches);
+}
+export function getHardSwitchesForScene(
+  cleanRow:Shot,
+  cleanTable:Record<string,Shot>,
+  bilingual:boolean,
+  actNum:number,
+):number[]{
+  return getHardSwitches(cleanRow,cleanTable,bilingual,actNum);
+}
 function poseStats(poses:Pose[]){
   let sumA=0;
   const texts=new Set<string>();
@@ -222,6 +247,8 @@ function getHardSwitches(
   bilingual:boolean,
   actNum:number,
 ):number[]{
+  const pre=(cleanRow as Shot&{hardSwitches?:number[]}).hardSwitches;
+  if(Array.isArray(pre))return pre;
   const cacheKey=`${actNum}:${bilingual?1:0}:${cleanRow.id}:${cleanRow.frames}`;
   const hit=switchCache.get(cacheKey);
   if(hit)return hit;
@@ -257,6 +284,7 @@ function evalSmoothScene(
   cleanTable:Record<string,Shot>,
   bilingual:boolean,
   actNum:number,
+  cacheLeaf=false,
 ):Pose[]{
   const f=Math.max(0,Math.min(sceneFrame,cleanRow.frames-1));
   const switches=getHardSwitches(cleanRow,cleanTable,bilingual,actNum);
@@ -264,12 +292,12 @@ function evalSmoothScene(
     const k=switches[i];
     if(f>=k&&f<k+INTRA_DISSOLVE){
       const u=ease((f-k+1)/INTRA_DISSOLVE);
-      const before=evalRawAct(cleanRow,k-1,cleanTable,bilingual,actNum);
+      const before=evalRawAct(cleanRow,k-1,cleanTable,bilingual,actNum,true);
       const after=evalRawAct(cleanRow,f,cleanTable,bilingual,actNum);
       return crossDissolvePoses(before,after,u,false);
     }
   }
-  return evalRawAct(cleanRow,f,cleanTable,bilingual,actNum);
+  return evalRawAct(cleanRow,f,cleanTable,bilingual,actNum,cacheLeaf);
 }
 
 function posesForFullAct(
@@ -279,10 +307,9 @@ function posesForFullAct(
   bilingual:boolean,
   actNum:number,
 ):Pose[]{
-  const cleanTable=getCleanTable(table);
+  const {table:cleanTable,list:sceneList,index:sceneIndex}=getCleanTableInfo(table);
   const cleanRow=cleanTable[row.id]??row;
-  const sceneList=Object.values(cleanTable);
-  const idx=sceneList.findIndex(s=>s.id===row.id);
+  const idx=sceneIndex.get(row.id)??-1;
   const total=pictureFrames(row);
   const hold=row.holdFrames??0;
 
@@ -290,7 +317,7 @@ function posesForFullAct(
   if(row.kind==='question'&&hold>0&&rawFrame>=row.frames){
     // Post-question silent contemplation window: hold completed diagram steady
     // and draw the 3B1B golden pause-and-ponder countdown ring AFTER the question.
-    poses=evalSmoothScene(cleanRow,cleanRow.frames-1,cleanTable,bilingual,actNum);
+    poses=evalSmoothScene(cleanRow,cleanRow.frames-1,cleanTable,bilingual,actNum,true);
     const hf=rawFrame-row.frames;
     const ringIn=ease((hf-4)/12);
     const ringOut=1-ease((hf-(hold-20))/14);
@@ -309,7 +336,7 @@ function posesForFullAct(
     const sceneF=Math.min(rawFrame,cleanRow.frames-1);
     if(idx>0&&rawFrame<SCENE_DISSOLVE){
       const prev=sceneList[idx-1];
-      const prevEnd=evalSmoothScene(prev,prev.frames-1,cleanTable,bilingual,actNum);
+      const prevEnd=evalSmoothScene(prev,prev.frames-1,cleanTable,bilingual,actNum,true);
       const currNow=evalSmoothScene(cleanRow,sceneF,cleanTable,bilingual,actNum);
       const u=ease((rawFrame+1)/SCENE_DISSOLVE);
       poses=crossDissolvePoses(prevEnd,currNow,u,true);

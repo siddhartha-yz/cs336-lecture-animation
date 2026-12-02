@@ -42,17 +42,16 @@ python3 pipeline/lecture.py check <id>
 python3 pipeline/check_palette.py lectures/<id>
 python3 -m unittest discover -s pipeline/tests
 
-# 2. Remotion 工程类型、视觉与帧钟校验
+# 2. Remotion 工程类型、视觉与帧钟校验（check:frames 已内置 lint:visuals 与并行 7 幕校验）
 cd lectures/<id>
 npm run typecheck
-npm run lint:visuals
 npm run check:frames
 ```
 
-### 抽检与宿主机独显渲染审片母片（沙箱外 RTX + NVENC 加速）
+### 抽检与宿主机高速渲染审片母片（原生 Skia 快车道 / Vulkan 分片 + 镜头哈希缓存）
 
 - **在受限沙箱（`codex-linux-sandbox`）内严禁跑整幕/整片全量 MP4 渲染**：沙箱内仅运行上述静态/帧钟门禁，并使用 `npm run still` 或 `--frames=...`（`<=120` 帧短片段）抽检关键帧构图与镜头接点即可退出。
-- **整幕/整片 1080p60 母片统一在沙箱外由宿主机独显渲染**：通过 `python3 pipeline/dispatch_codex.py`（默认结束后自动接力）或直接执行 `python3 pipeline/render_host.py <id> [--act <k> | --script render:full | --shots] [--worktree <branch>]`，自动注入 NVIDIA PRIME Offload、`--chrome-mode=chrome-for-testing --gl=angle-egl`、`--hardware-acceleration=if-possible`（`h264_nvenc`）与高并发工作线程（16 并发）输出至 `local/renders/<id>/`。
+- **整幕/整片 1080p60 母片统一在沙箱外由宿主机渲染**：通过 `python3 pipeline/dispatch_codex.py`（默认 `--issue` 用 `max` 推理、`--pr` 局部返工用 `high` 推理，退出后自动接力）、`python3 pipeline/orchestrate_40m.py`（Codex 4 并发 + 宿主机渲染 2 并发双队列解耦）或直接执行 `python3 pipeline/render_host.py <id> [--act <k> | --script render:full | --shots] [--worktree <branch>]`。默认优先走原生 Skia（`@napi-rs/canvas`）多核直渲快车道，无原生依赖时自动回退单次打包 + Vulkan (`--gl=vulkan`) + `h264_nvenc` 多进程分片，并按镜头内容哈希缓存复用未改镜头，输出至 `local/renders/<id>/`。
 - 在 PR 描述中按 `.github/PULL_REQUEST_TEMPLATE.md` 填全自检结果、渲染版本与本地母片路径（如 `local/renders/<id>/<output>.mp4`），关联 `Closes #<issue>`，并将 PR 标签设为 `stage:in-review` + `owner:gemini`。
 
 ---

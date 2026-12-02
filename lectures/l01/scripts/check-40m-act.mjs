@@ -1,4 +1,5 @@
 // Strict per-Act verifier for L01 46-minute 7-Act edition (src/acts/act<k>/).
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -80,7 +81,8 @@ try{
   const runnerSrc=path.join(tmp,'runner.ts'),bundleOut=path.join(tmp,'runner.cjs'),glyphOut=path.join(tmp,'glyphs.json');
   fs.writeFileSync(runnerSrc,`
     import assert from 'node:assert/strict';
-    import fs from 'node:fs';
+    import crypto from 'node:crypto';
+import fs from 'node:fs';
     import {posesFor} from ${JSON.stringify(path.resolve('src/story.ts'))};
     import {ART_BOTTOM,captionAt,H,W} from ${JSON.stringify(path.resolve('src/timeline.ts'))};
     import {PALETTE as P,PAPER_EDGE} from ${JSON.stringify(path.resolve('src/theme/palette.ts'))};
@@ -187,9 +189,23 @@ try{
   if(p.status!==0)process.exit(p.status??1);
 
   // Verify CJK against noto-serif-sc.woff AND all non-ASCII glyphs against the bundled font stack
+  // Cache fc-scan charset ranges in os.tmpdir() keyed by (resolved path, size, mtimeMs)
   const parseRanges=fontFile=>{
+    const abs=path.resolve(fontFile);
+    const st=fs.statSync(abs);
+    const key=crypto.createHash('sha256').update(`${abs}:${st.size}:${Math.trunc(st.mtimeMs)}`).digest('hex').slice(0,20);
+    const cacheFile=path.join(os.tmpdir(),`cs336-fcscan-${key}.json`);
+    if(fs.existsSync(cacheFile)){
+      try{return JSON.parse(fs.readFileSync(cacheFile,'utf8'));}catch{}
+    }
     const scan=spawnSync('fc-scan',['--format=%{charset}',fontFile],{encoding:'utf8'});
-    return scan.stdout.trim().split(/\s+/).filter(Boolean).map(r=>r.split('-').map(x=>parseInt(x,16)));
+    const ranges=scan.stdout.trim().split(/\s+/).filter(Boolean).map(r=>r.split('-').map(x=>parseInt(x,16)));
+    try{
+      const tmpC=`${cacheFile}.${process.pid}.tmp`;
+      fs.writeFileSync(tmpC,JSON.stringify(ranges));
+      fs.renameSync(tmpC,cacheFile);
+    }catch{}
+    return ranges;
   };
   const hasCp=(ranges,cp)=>ranges.some(([a,b=a])=>a<=cp&&cp<=b);
   const {cjk:cjkList,nonAscii:nonAsciiList}=JSON.parse(fs.readFileSync(glyphOut,'utf8'));

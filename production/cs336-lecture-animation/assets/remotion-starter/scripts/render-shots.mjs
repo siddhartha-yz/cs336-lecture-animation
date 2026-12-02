@@ -1,9 +1,11 @@
 import {bundle} from '@remotion/bundler';
 import {openBrowser, renderMedia, selectComposition} from '@remotion/renderer';
 import {spawnSync} from 'node:child_process';
-import {renameSync, mkdirSync, existsSync, readFileSync} from 'node:fs';
-import {resolve} from 'node:path';
+import {renameSync, mkdirSync, existsSync, readFileSync, mkdtempSync, rmSync} from 'node:fs';
+import os from 'node:os';
+import {resolve, join} from 'node:path';
 import browserTools from './local-browser.cjs';
+import {bundleStoryRuntime, isNativeCanvasAvailable, renderScenesNative} from './render-native-canvas.mjs';
 
 const lint=spawnSync(process.execPath,['scripts/lint-visuals.mjs'],{stdio:'inherit'});
 if(lint.status!==0)process.exit(lint.status??1);
@@ -35,8 +37,8 @@ const rank=id=>{const i=priority.indexOf(id);return i<0?priority.length:i;};
 jobs.sort((a,b)=>rank(a.id)-rank(b.id));
 
 const browserExecutable=browserTools.localBrowser();
-const serveUrl=await bundle({entryPoint:resolve('src/index.ts'),enableCaching:browserTools.writableDir(resolve('node_modules')),onProgress:()=>{}});
-const browser=await openBrowser('chrome',{browserExecutable,logLevel:'warn',...browserTools.browserRenderOptions()});
+const engineReq=flag('engine')??process.env.CS336_RENDER_ENGINE??'auto';
+const useNative=engineReq==='native'||(engineReq==='auto'&&isNativeCanvasAvailable());
 function inspect(file){
   const p=spawnSync('ffprobe',['-v','error','-select_streams','v:0','-show_streams','-of','json',file],{encoding:'utf8'});
   if(p.status!==0)throw Error(p.stderr);
@@ -49,6 +51,33 @@ function check(file,row){
   }
   return s;
 }
+if(useNative){
+  const todoScenes=[],todoOuts=[];
+  for(const row of jobs){
+    const out=resolve(root,`${row.id}.mp4`);
+    if(!replace&&existsSync(out)){
+      check(out,row);console.log(new Date().toISOString(),'REUSE',row.id);continue;
+    }
+    todoScenes.push(row);todoOuts.push(out);
+  }
+  if(todoScenes.length){
+    const tmpDir=mkdtempSync(join(os.tmpdir(),'cs336-shots-'));
+    try{
+      const bundlePath=await bundleStoryRuntime(process.cwd(),tmpDir);
+      const table=Object.fromEntries(cut.scenes.map(r=>[r.id,r]));
+      const start=Date.now();
+      await renderScenesNative({
+        projectRoot:process.cwd(),bundlePath,scenes:todoScenes,table,clock:'english',showCaps:false,
+        outPaths:todoOuts,bitrate:'8M',crf:17,fps:cut.fps,width:1920,height:1080,
+      });
+      for(let i=0;i<todoScenes.length;i++)check(todoOuts[i],todoScenes[i]);
+      console.log(new Date().toISOString(),'NATIVE DONE',todoScenes.length,'shot(s)',((Date.now()-start)/1000).toFixed(1)+'s');
+    }finally{rmSync(tmpDir,{recursive:true,force:true});}
+  }
+  process.exit(0);
+}
+const serveUrl=await bundle({entryPoint:resolve('src/index.ts'),enableCaching:browserTools.writableDir(resolve('node_modules')),onProgress:()=>{}});
+const browser=await openBrowser('chrome',{browserExecutable,logLevel:'warn',...browserTools.browserRenderOptions()});
 try{
   for(const row of jobs){
     const out=resolve(root,`${row.id}.mp4`);

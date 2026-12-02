@@ -68,7 +68,7 @@ Gemini Agent 担任 **顶层规划 + 声音全链路（TTS & 配乐）+ 多模�
    - 本机已生成的配音与帧钟清单路径（`local/voice/<id>/voice-manifest.json`）；
    - 关键视觉装置、禁止事项（依据 `VISUAL_CONSTITUTION_v2.md`）与验收清单。
 2. 打上标签：`stage:ready-for-codex`、`owner:codex`、`type:episode`。
-3. 如用户授权直接由命令行接力触发本地 Codex CLI（默认固定 `gpt-6.2-astra` + `reasoning effort = max`），执行：
+3. 如用户授权直接由命令行接力触发本地 Codex CLI（默认 `--issue` 新建整幕用 `gpt-6.2-astra` + `max`，`--pr` 局部返工默认用 `high`），执行：
    ```bash
    python3 pipeline/dispatch_codex.py --issue <issue_number> [--worktree <branch>]
    ```
@@ -76,7 +76,7 @@ Gemini Agent 担任 **顶层规划 + 声音全链路（TTS & 配乐）+ 多模�
    ```bash
    python3 pipeline/dispatch_codex.py --pr <pr_number> [--worktree <branch>]
    ```
-   - **渲染出沙箱（RTX 独显 + NVENC + 多核高并发）**：`dispatch_codex.py` 默认开启宿主机渲染模式，指示沙箱内的 Codex 只跑静态/帧钟门禁与关键帧 `still` 抽检，退出后自动在沙箱外调用 `pipeline/render_host.py`（启用 NVIDIA PRIME Offload、`chrome-for-testing` + `angle-egl`、`h264_nvenc` 与 16 并发工作线程）极速生成 `local/renders/<id>/` 母片；多工作树自定义编排也可加 `--skip-post-render` 后统一调用 `python3 pipeline/render_host.py <id> --act <k> --worktree <branch>`。
+   - **渲染出沙箱 + 原生直渲 / Vulkan 分片 + 双队列解耦**：`dispatch_codex.py` 默认开启宿主机渲染模式，指示沙箱内的 Codex 只跑门禁与关键帧 `still` 抽检，退出后自动调用 `pipeline/render_host.py`（优先走 `@napi-rs/canvas` 原生多核直渲快车道，回退单次打包 + `--gl=vulkan` + `h264_nvenc` 多进程分片，并带镜头内容哈希缓存）；多幕并行编排使用 `pipeline/orchestrate_40m.py`（`codex_sem=4` 与 `render_sem=2` 解耦，外加 8 关键帧并行抽取）。
 
 ---
 

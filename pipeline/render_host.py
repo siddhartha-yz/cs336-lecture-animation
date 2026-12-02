@@ -134,6 +134,10 @@ def render_target(
     out_mp4: Path | None = None,
     concurrency: int | None = None,
     replace: bool = True,
+    engine: str = "auto",
+    shards: int | None = None,
+    no_cache: bool = False,
+    skip_check: bool = False,
     dry_run: bool = False,
     root: Path = ROOT,
 ) -> list[str]:
@@ -141,6 +145,9 @@ def render_target(
     lec_dir = resolve_lecture_workdir(lec, worktree=worktree, root=root)
     workers = concurrency or default_concurrency()
     env = build_gpu_env(concurrency=workers)
+    env["CS336_RENDER_ENGINE"] = engine
+    if skip_check:
+        env["CS336_SKIP_CHECK"] = "1"
     kind = target["kind"]
 
     if kind == "act":
@@ -151,6 +158,14 @@ def render_target(
         cmd = ["node", "scripts/render-40m-act.mjs", str(act_no)]
         if out_mp4 is not None:
             cmd.append(str(Path(out_mp4).resolve()))
+        if engine != "auto":
+            cmd.append(f"--engine={engine}")
+        if shards is not None:
+            cmd.append(f"--shards={shards}")
+        if no_cache:
+            cmd.append("--no-cache")
+        if skip_check:
+            cmd.append("--skip-check")
     elif kind == "script":
         npm_script = target["script"]
         cmd = ["npm", "run", npm_script]
@@ -166,7 +181,7 @@ def render_target(
             else:
                 cmd += ["--", resolved_out]
     elif kind == "shots":
-        cmd = ["node", "scripts/render-shots.mjs", f"--workers={workers}"]
+        cmd = ["node", "scripts/render-shots.mjs", f"--workers={workers}", f"--engine={engine}"]
         if replace:
             cmd.append("--replace")
         if out_mp4 is not None:
@@ -176,8 +191,8 @@ def render_target(
 
     if dry_run:
         return cmd
-    gpu_tag = "NVIDIA RTX + NVENC" if has_nvidia_gpu(env) else "CPU fallback"
-    print(f"[render_host] ({gpu_tag}, concurrency={workers}) cwd={lec_dir} -> {' '.join(cmd)}", flush=True)
+    gpu_tag = "NVIDIA RTX + Vulkan/NVENC" if has_nvidia_gpu(env) else "CPU fallback"
+    print(f"[render_host] (engine={engine}, {gpu_tag}, concurrency={workers}) cwd={lec_dir} -> {' '.join(cmd)}", flush=True)
     subprocess.run(cmd, cwd=lec_dir, env=env, check=True)
     return cmd
 
@@ -192,6 +207,10 @@ def main():
     mode.add_argument("--shots", action="store_true", help="按镜头并发渲染 native-shots（调用 scripts/render-shots.mjs）")
     p.add_argument("--worktree", help="在指定 Git worktree 分支或路径下执行宿主机渲染（如 feat/l01-40m-act3）")
     p.add_argument("--out", type=Path, help="可选输出 MP4 路径")
+    p.add_argument("--engine", choices=("auto", "native", "remotion"), default="auto", help="渲染引擎：auto（优先原生 Skia 直渲）/ native / remotion（Vulkan 分片）")
+    p.add_argument("--shards", type=int, help="Remotion 分片进程数（仅 --engine=remotion 时生效，默认 4）")
+    p.add_argument("--no-cache", action="store_true", help="跳过镜头级内容哈希缓存，强制全量重渲")
+    p.add_argument("--skip-check", action="store_true", help="跳过前置重复门禁校验（当上一环节刚通过门禁时使用）")
     p.add_argument("--concurrency", type=int, help="覆盖 Remotion 并发渲染线程数（默认自动取 CPU 线程数一半，上限 16）")
     p.add_argument("--no-replace", action="store_true", help="--shots 模式下复用已存在的镜头 MP4")
     p.add_argument("--dry-run", action="store_true", help="仅打印解析后的命令与环境，不实际执行")
@@ -202,6 +221,7 @@ def main():
         info = {
             "nvidia_gpu_available": has_nvidia_gpu(env),
             "default_concurrency": int(env["REMOTION_CONCURRENCY"]),
+            "default_gl_backend": env.get("REMOTION_GL", "vulkan"),
             "prime_offload": env.get("__NV_PRIME_RENDER_OFFLOAD"),
             "glx_vendor": env.get("__GLX_VENDOR_LIBRARY_NAME"),
             "vk_optimus": env.get("__VK_LAYER_NV_optimus"),
@@ -228,6 +248,10 @@ def main():
         out_mp4=a.out,
         concurrency=a.concurrency,
         replace=not a.no_replace,
+        engine=a.engine,
+        shards=a.shards,
+        no_cache=a.no_cache,
+        skip_check=a.skip_check,
         dry_run=a.dry_run,
     )
     if a.dry_run:

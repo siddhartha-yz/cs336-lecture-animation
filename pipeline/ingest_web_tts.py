@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Export copy-paste blocks for AI Studio ULTRA Web TTS and ingest downloaded audio into a 60fps manifest."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
@@ -121,6 +122,13 @@ def wav_duration(path):
         return wf.getnframes() / wf.getframerate()
 
 
+def parse_silences_log(stderr_text):
+    starts = [float(x) for x in re.findall(r"silence_start:\s*([0-9.]+)", stderr_text)]
+    ends = [float(x) for x in re.findall(r"silence_end:\s*([0-9.]+)", stderr_text)]
+    return [{"start": round(s, 4), "end": round(e, 4), "mid": round((s + e) / 2, 4), "dur": round(e - s, 4)}
+            for s, e in zip(starts, ends)]
+
+
 def detect_silences(wav_path, noise_db=-35, min_dur=0.25, ffmpeg="ffmpeg"):
     proc = subprocess.run(
         [ffmpeg, "-hide_banner", "-i", str(wav_path), "-af", f"silencedetect=noise={noise_db}dB:d={min_dur}", "-f", "null", "-"],
@@ -128,10 +136,7 @@ def detect_silences(wav_path, noise_db=-35, min_dur=0.25, ffmpeg="ffmpeg"):
         text=True,
         check=True,
     )
-    starts = [float(x) for x in re.findall(r"silence_start:\s*([0-9.]+)", proc.stderr)]
-    ends = [float(x) for x in re.findall(r"silence_end:\s*([0-9.]+)", proc.stderr)]
-    return [{"start": round(s, 4), "end": round(e, 4), "mid": round((s + e) / 2, 4), "dur": round(e - s, 4)}
-            for s, e in zip(starts, ends)]
+    return parse_silences_log(proc.stderr)
 
 
 def find_raw_file(raw_dir, block_name, allow_full_fallback=False):
@@ -153,28 +158,41 @@ def ingest_web_blocks(intake_dir, out_dir, tempo=1.0, fps=DEFAULT_FPS, gap_secon
     blocks_dir = out_dir / "blocks"
     blocks_dir.mkdir(parents=True, exist_ok=True)
 
-    block_records = []
-    wavs = []
-    cum_sec = 0.0
     total_blocks = len(plan["blocks"])
-    for idx, item in enumerate(plan["blocks"]):
+
+    def process_block(item):
         bname = item["block"]
         src = find_raw_file(raw_dir, bname, allow_full_fallback=(total_blocks == 1))
         dst = blocks_dir / f"{bname}.wav"
-        af = [f"atempo={tempo:.4f}"] if abs(tempo - 1.0) > 1e-4 else []
-        cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(src)]
-        if af:
-            cmd += ["-af", ",".join(af)]
-        cmd += ["-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(dst)]
-        subprocess.run(cmd, check=True)
+        # Single-pass resample + silencedetect avoids reading every block twice
+        af = ([f"atempo={tempo:.4f}"] if abs(tempo - 1.0) > 1e-4 else []) + ["silencedetect=noise=-35dB:d=0.25"]
+        cmd = [
+            ffmpeg, "-hide_banner", "-y", "-i", str(src),
+            "-af", ",".join(af),
+            "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(dst),
+        ]
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
         sec = wav_duration(dst)
+        silences = parse_silences_log(proc.stderr)
+        return bname, item["cues"], dst, sec, silences
+
+    workers = max(1, min(8, total_blocks))
+    if workers == 1:
+        processed = [process_block(it) for it in plan["blocks"]]
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            processed = list(pool.map(process_block, plan["blocks"]))
+
+    block_records = []
+    wavs = []
+    cum_sec = 0.0
+    for idx, (bname, cue_ids, dst, sec, silences) in enumerate(processed):
         start_frame = round(cum_sec * fps)
         end_frame = round((cum_sec + sec) * fps)
         frames = end_frame - start_frame
-        silences = detect_silences(dst, ffmpeg=ffmpeg)
         block_records.append({
             "id": bname,
-            "cues": item["cues"],
+            "cues": cue_ids,
             "wav": str(dst.relative_to(out_dir).as_posix()),
             "seconds": round(sec, 4),
             "frames": frames,

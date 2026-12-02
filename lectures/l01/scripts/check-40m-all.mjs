@@ -1,14 +1,31 @@
-// Verify all 7 Acts of the 46-minute L01 master plus cross-act total clock & paper spacing (>= 5 min).
+// Verify all 7 Acts of the 46-minute L01 master in parallel plus cross-act total clock & paper spacing (>= 5 min).
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {spawn} from 'node:child_process';
 import {pictureFrames} from '../src/edits.mjs';
+
+function runActCheck(actNo){
+  return new Promise((resolve,reject)=>{
+    const p=spawn(process.execPath,['scripts/check-40m-act.mjs',String(actNo)],{stdio:['ignore','pipe','pipe']});
+    let out='',err='';
+    p.stdout.on('data',d=>{out+=d.toString();});
+    p.stderr.on('data',d=>{err+=d.toString();});
+    p.on('error',reject);
+    p.on('close',code=>resolve({actNo,code:code??1,out,err}));
+  });
+}
+
+const results=await Promise.all([1,2,3,4,5,6,7].map(runActCheck));
+for(const r of results){
+  if(r.out)process.stdout.write(r.out);
+  if(r.err)process.stderr.write(r.err);
+}
+const failed=results.find(r=>r.code!==0);
+if(failed)process.exit(failed.code);
 
 let globalFrames=0,lastPaperFrame=-Infinity,totalScenes=0;
 for(let actNo=1;actNo<=7;actNo++){
-  const res=spawnSync(process.execPath,['scripts/check-40m-act.mjs',String(actNo)],{stdio:'inherit'});
-  if(res.status!==0)process.exit(res.status??1);
   const cut=JSON.parse(fs.readFileSync(path.join('src','acts',`act${actNo}`,'cut.json'),'utf8'));
   for(const row of cut.scenes){
     if(row.paper){

@@ -1,5 +1,6 @@
 // Run from the generated project root. Source gates before rendering, and
 // optionally the actual dry voice / mix clock before a production release.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -169,9 +170,26 @@ try{
  const out=path.join(tmp,'frames.cjs'),letters=path.join(tmp,'han.json');
  await build({entryPoints:['scripts/check-frames.ts'],bundle:true,platform:'node',format:'cjs',outfile:out,logLevel:'silent'});
  const exec=run(process.execPath,[out,letters]);process.stdout.write(exec.stdout);
- const fonts=run('fc-scan',['--format=%{charset}','public/fonts/noto-serif-sc.woff']).stdout.trim();
- if(!fonts)throw Error('缺可用的宋体字符表；检查公用字体包');
- const ranges=fonts.split(/\s+/).map(r=>r.split('-').map(x=>parseInt(x,16)));
+ const fcScanRanges=fontFile=>{
+  const abs=path.resolve(fontFile);
+  const st=fs.statSync(abs);
+  const key=crypto.createHash('sha256').update(`${abs}:${st.size}:${Math.trunc(st.mtimeMs)}`).digest('hex').slice(0,20);
+  const cacheFile=path.join(os.tmpdir(),`cs336-fcscan-${key}.json`);
+  if(fs.existsSync(cacheFile)){
+   try{return JSON.parse(fs.readFileSync(cacheFile,'utf8'));}catch{}
+  }
+  const raw=run('fc-scan',['--format=%{charset}',fontFile]).stdout.trim();
+  if(!raw)return [];
+  const parsed=raw.split(/\s+/).map(r=>r.split('-').map(x=>parseInt(x,16)));
+  try{
+   const tmpC=`${cacheFile}.${process.pid}.tmp`;
+   fs.writeFileSync(tmpC,JSON.stringify(parsed));
+   fs.renameSync(tmpC,cacheFile);
+  }catch{}
+  return parsed;
+ };
+ const ranges=fcScanRanges('public/fonts/noto-serif-sc.woff');
+ if(!ranges.length)throw Error('缺可用的宋体字符表；检查公用字体包');
  assert.ok(ranges.every(r=>r.every(Number.isFinite)),'字体字符表错误');
  const missing=JSON.parse(fs.readFileSync(letters,'utf8')).filter(c=>!ranges.some(([a,b=a])=>a<=c.codePointAt(0)&&c.codePointAt(0)<=b));
  if(missing.length)throw Error('字体缺字：'+missing.map(c=>c+' U+'+c.codePointAt(0).toString(16)).join(' '));

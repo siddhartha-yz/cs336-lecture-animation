@@ -82,22 +82,53 @@ def plan_cuts(duration, chapters=(), gaps=(), limit=MAX_SECONDS):
     return list(zip(positions, positions[1:]))
 
 
+def _probe_nvenc(ffmpeg_bin):
+    try:
+        out = subprocess.check_output([ffmpeg_bin, "-hide_banner", "-encoders"], text=True, stderr=subprocess.DEVNULL)
+        if "h264_nvenc" not in out:
+            return False
+        # NVENC requires frame width >= 145px; use 256x144 (128x72 fails on GeForce drivers).
+        test = subprocess.run(
+            [ffmpeg_bin, "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=256x144:d=0.1",
+             "-c:v", "h264_nvenc", "-f", "null", "-"],
+            capture_output=True,
+        )
+        if test.returncode == 0:
+            return True
+        # Minimal Remotion bundled ffmpeg omits lavfi:color; verify via encoder listing + GPU device access
+        if "compositor-linux-x64-gnu" in str(ffmpeg_bin):
+            return Path("/dev/nvidiactl").exists()
+    except Exception:
+        pass
+    return False
+
+
+def _has_scale_cuda(ffmpeg_bin):
+    try:
+        out = subprocess.check_output([ffmpeg_bin, "-hide_banner", "-filters"], text=True, stderr=subprocess.DEVNULL)
+        return "scale_cuda" in out
+    except Exception:
+        return False
+
+
+def resolve_ffmpeg_and_encoder(ffmpeg, requested, root=None):
+    if requested == "x264":
+        return ffmpeg, "x264"
+    candidates = [ffmpeg]
+    repo_root = Path(root) if root else Path(__file__).resolve().parents[1]
+    for bundled in sorted((repo_root / "lectures").glob("*/node_modules/@remotion/compositor-linux-x64-gnu/ffmpeg")):
+        candidates.append(str(bundled))
+    for cand in candidates:
+        if _probe_nvenc(cand):
+            return cand, "nvenc"
+    return ffmpeg, ("nvenc" if requested == "nvenc" else "x264")
+
+
 def detect_encoder(ffmpeg, requested):
     if requested != "auto":
         return requested
-    try:
-        out = subprocess.check_output([ffmpeg, "-hide_banner", "-encoders"], text=True, stderr=subprocess.DEVNULL)
-        if "h264_nvenc" in out:
-            test = subprocess.run(
-                [ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=128x72:d=0.1",
-                 "-c:v", "h264_nvenc", "-f", "null", "-"],
-                capture_output=True,
-            )
-            if test.returncode == 0:
-                return "nvenc"
-    except Exception:
-        pass
-    return "x264"
+    _, enc = resolve_ffmpeg_and_encoder(ffmpeg, requested)
+    return enc
 
 
 def measure(path, window):
@@ -130,7 +161,8 @@ def encode_clip(job, ffmpeg, encoder, has_audio):
     with tempfile.TemporaryDirectory(prefix=".clip-", dir=target.parent) as tmp:
         tmp = Path(tmp)
         cmd = ["nice", "-n", "10", ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y"]
-        if encoder == "nvenc":
+        use_cuda_scale = encoder == "nvenc" and _has_scale_cuda(ffmpeg)
+        if use_cuda_scale:
             cmd += ["-hwaccel", "cuda", "-hwaccel_output_format", "cuda", "-threads", "3"]
         else:
             cmd += ["-filter_threads", "2", "-threads", "4"]
@@ -147,10 +179,15 @@ def encode_clip(job, ffmpeg, encoder, has_audio):
             "-movflags", "+faststart", str(out)
         ]
         if encoder == "nvenc":
+            vf = (
+                "fps=24:start_time=0,scale_cuda=1280:720:interp_algo=lanczos:format=yuv420p"
+                if use_cuda_scale
+                else "fps=24:start_time=0,scale=1280:720:flags=lanczos,format=yuv420p,setsar=1"
+            )
             cmd += [
-                "-vf", "fps=24:start_time=0,scale_cuda=1280:720:interp_algo=lanczos:format=yuv420p",
-                "-c:v", "h264_nvenc", "-preset", "p7", "-tune", "hq", "-rc", "cbr",
-                "-b:v", "155k", "-maxrate", "155k", "-bufsize", "620k", "-multipass", "fullres",
+                "-vf", vf,
+                "-c:v", "h264_nvenc", "-preset", "p4", "-rc", "cbr",
+                "-b:v", "155k", "-maxrate", "155k", "-bufsize", "620k",
                 "-g", "120", "-bf", "3",
             ]
             subprocess.run(cmd + tail, check=True)
@@ -183,7 +220,7 @@ def main():
     p.add_argument("--srt", type=Path, help="可选字幕文件，优先在口播停顿处切分")
     p.add_argument("--ffmpeg", default="ffmpeg")
     p.add_argument("--encoder", choices=("auto", "x264", "nvenc"), default="auto")
-    p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--workers", type=int, default=4)
     p.add_argument("--max-seconds", type=int, default=MAX_SECONDS)
     p.add_argument("--plan", action="store_true", help="只输出切分计划，不执行转码")
     a = p.parse_args()
@@ -203,14 +240,14 @@ def main():
     if a.plan:
         return
 
-    encoder = detect_encoder(a.ffmpeg, a.encoder)
+    ff_bin, encoder = resolve_ffmpeg_and_encoder(a.ffmpeg, a.encoder)
     stem = src.stem
     jobs = [
         (idx, src, a.out / f"{stem}-p{idx:02}_{clock(t)}-{clock(s)}.mp4", t, s)
         for idx, (t, s) in enumerate(windows, 1)
     ]
     with ThreadPoolExecutor(max_workers=a.workers) as pool:
-        results = list(pool.map(lambda j: encode_clip(j, a.ffmpeg, encoder, has_audio), jobs))
+        results = list(pool.map(lambda j: encode_clip(j, ff_bin, encoder, has_audio), jobs))
     index_path = a.out / "review-index.json"
     index_path.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"完成 {len(results)} 段（encoder={encoder}，最大 {max(r['bytes'] for r in results):,} B）-> {index_path}")

@@ -15,6 +15,7 @@ import check_palette
 import review_clips
 import dispatch_codex
 import render_host
+import orchestrate_40m
 sys.path.insert(0,str(lecture.KIT/"scripts"))
 from prepare_narration import voice_budget
 from locate_feedback import to_frame, locate
@@ -255,9 +256,9 @@ class V2WorkflowTests(unittest.TestCase):
             self.assertEqual(res["gpuCli"], ["--hardware-acceleration=if-possible", "--video-bitrate=8M"])
             self.assertEqual(res["cpuCli"], ["--hardware-acceleration=disable", "--crf=18", "--x264-preset=veryfast"])
             self.assertIn("--chrome-mode=chrome-for-testing", res["gpuRender"])
-            self.assertIn("--gl=angle-egl", res["gpuRender"])
+            self.assertIn("--gl=vulkan", res["gpuRender"])
             self.assertIn("--hardware-acceleration=if-possible", res["gpuRender"])
-            self.assertNotIn("--gl=angle-egl", res["cpuStill"])
+            self.assertNotIn("--gl=vulkan", res["cpuStill"])
             self.assertEqual(res["c32"], 16)
 
     def test_gemini_tts_partial_only_preserves_existing_cues_and_en_director(self):
@@ -384,3 +385,48 @@ class V2WorkflowTests(unittest.TestCase):
         cut = {"fps": 60, "scenes": [{"id": "q1", "frames": 100, "holdFrames": 180, "captions": [[0, 100, "问？"]]}]}
         self.assertEqual(locate(cut, 250)[0], "q1")
         self.assertEqual(to_frame("01m02.500s", 60), 3750)
+
+    def test_perf_optimizations_effort_tier_orchestrator_parallel_tts_and_ingest(self):
+        # 1. Effort tiering: Issue defaults to max, PR rework defaults to high
+        self.assertEqual(dispatch_codex.resolve_effort(None, is_pr=False), "max")
+        self.assertEqual(dispatch_codex.resolve_effort(None, is_pr=True), "high")
+        self.assertEqual(dispatch_codex.resolve_effort("max", is_pr=True), "max")
+
+        # 2. render_host passes through engine/shards/no-cache/skip-check
+        cmd_act = render_host.render_target(
+            {"lecture": "l01", "kind": "act", "act": 2},
+            engine="remotion",
+            shards=4,
+            no_cache=True,
+            skip_check=True,
+            dry_run=True,
+        )
+        self.assertEqual(
+            cmd_act,
+            ["node", "scripts/render-40m-act.mjs", "2", "--engine=remotion", "--shards=4", "--no-cache", "--skip-check"],
+        )
+
+        # 3. Decoupled dual-semaphore plan
+        plan = orchestrate_40m.build_decoupled_plan("L02", [1, 2, 3], codex_workers=4, render_workers=2, engine="native")
+        self.assertEqual(plan["codex_workers"], 4)
+        self.assertEqual(plan["render_workers"], 2)
+        self.assertEqual(plan["branches"], ["feat/l02-40m-act1", "feat/l02-40m-act2", "feat/l02-40m-act3"])
+
+        # 4. Parallel Gemini TTS preserves deterministic cue ordering
+        def fake_call(api_key, model, voice, prompt):
+            return b"\x00\x00" * 12000, 24000
+
+        cues = [{"id": f"k{i}", "sub": f"句{i}", "tts": f"Line {i}.", "emotion": "E3"} for i in range(6)]
+        with tempfile.TemporaryDirectory() as temp:
+            m = gemini_tts.synthesize_cues(
+                cues, Path(temp) / "v", gemini_tts.DEFAULT_MODEL, "Orus", 60, None, "fake",
+                call_fn=fake_call, workers=4,
+            )
+            self.assertEqual([c["id"] for c in m["cues"]], [f"k{i}" for i in range(6)])
+            self.assertEqual(m["total_frames"], 180)
+
+        # 5. Single-pass silencedetect log parser
+        sil = ingest_web_tts.parse_silences_log(
+            "[silencedetect @ 0x1] silence_start: 1.200\n[silencedetect @ 0x1] silence_end: 1.800 | silence_duration: 0.600\n"
+        )
+        self.assertEqual(sil, [{"start": 1.2, "end": 1.8, "mid": 1.5, "dur": 0.6}])

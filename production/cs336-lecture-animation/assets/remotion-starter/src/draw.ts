@@ -10,7 +10,10 @@ const fonts={
   serif:'"Film Chinese", "Film Latin", "Film Mono", "Film Symbol", "Film Globe", serif',
   mono:'"Film Mono", "Film Symbol", "Film Globe", "Film Chinese", monospace',
 };
-const images=new Map<string,HTMLImageElement>();
+const images=new Map<string,CanvasImageSource>();
+export function setPlateImage(id:string,image:CanvasImageSource){images.set(id,image);}
+export function clearPlateImages(){images.clear();}
+const metricsCache=new Map<string,{width:number;y0:number;offsets?:number[]}>();
 let ready:Promise<unknown>|undefined;
 export function loadAssets(){
   const fonts=[
@@ -39,23 +42,42 @@ export function loadAssets(){
 function text(g:CanvasRenderingContext2D,m:Text){
   const {value,x,y,size,align,font,a,rise,color}=m;
   g.save();g.translate(x,y);g.scale(size/128,size/128);
-  g.font=`${m.weight} 128px ${fonts[font]}`;
+  const fontSpec=`${m.weight} 128px ${fonts[font]}`;
+  g.font=fontSpec;
   g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=color;
-  const line=g.measureText(value);
-  const l=-line.width*({left:0,center:.5,right:1}[align]);
-  const y0=(line.actualBoundingBoxAscent-line.actualBoundingBoxDescent)*.5;
+  const cacheKey=`${fontSpec}\0${value}`;
+  let cached=metricsCache.get(cacheKey);
+  if(!cached){
+    const line=g.measureText(value);
+    cached={
+      width:line.width,
+      y0:(line.actualBoundingBoxAscent-line.actualBoundingBoxDescent)*.5,
+    };
+    if(metricsCache.size>=4096)metricsCache.clear();
+    metricsCache.set(cacheKey,cached);
+  }
+  const l=-cached.width*({left:0,center:.5,right:1}[align]);
+  const y0=cached.y0;
   const alpha=g.globalAlpha*clamp(a);
   if(rise>=1){
     g.globalAlpha=alpha;
     g.fillText(value,l,y0);
   }else{
     const glyphs=Array.from(value),delay=Math.min(.47,.04*(glyphs.length-1));
-    let prefix='';
-    for(const [i,char] of glyphs.entries()){
+    if(!cached.offsets){
+      const offs:number[]=new Array(glyphs.length);
+      let prefix='';
+      for(let i=0;i<glyphs.length;i++){
+        offs[i]=i===0?0:g.measureText(prefix).width;
+        prefix+=glyphs[i];
+      }
+      cached.offsets=offs;
+    }
+    const offs=cached.offsets;
+    for(let i=0;i<glyphs.length;i++){
       const on=1-(1-clamp((rise-delay*i/Math.max(1,glyphs.length-1))/(1-delay)))**3;
       g.globalAlpha=alpha*on;
-      if(on)g.fillText(char,l+g.measureText(prefix).width,y0+128*.15*(1-on));
-      prefix+=char;
+      if(on)g.fillText(glyphs[i],l+offs[i],y0+128*.15*(1-on));
     }
   }
   g.restore();

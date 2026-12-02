@@ -2,6 +2,7 @@
 """Generate narration audio and a 60fps frame manifest via Gemini native TTS REST API (stdlib only)."""
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 import os
@@ -10,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -283,6 +285,7 @@ def synthesize_cues(
     call_fn=call_gemini_tts,
     all_cue_ids=None,
     manifest_name="voice-manifest.json",
+    workers=4,
 ):
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / manifest_name
@@ -294,6 +297,13 @@ def synthesize_cues(
             cid = item["id"]
             existing[cid] = item
             existing_order.append(cid)
+
+    for cue in cues:
+        cid = cue["id"]
+        if cid not in existing_order:
+            existing_order.append(cid)
+
+    lock = threading.Lock()
 
     def ordered_items():
         if all_cue_ids:
@@ -324,14 +334,15 @@ def synthesize_cues(
         tmp.replace(manifest_path)
         return manifest
 
-    for cue in cues:
+    def process_one(cue):
         cid = cue["id"]
         tts_text = cue["tts"]
         emotion = cue.get("emotion", "E3")
         prompt = build_director_prompt(tts_text, emotion=emotion, base_style=style)
         digest = cache_key(model, voice_name, prompt)
         wav_path = out_dir / "cues" / f"{cid}.wav"
-        prev = existing.get(cid)
+        with lock:
+            prev = existing.get(cid)
         if prev and prev.get("cache_key") == digest and wav_path.is_file():
             seconds = wav_duration(wav_path)
             reused = True
@@ -352,13 +363,24 @@ def synthesize_cues(
             "cache_key": digest,
             "reused": reused,
         })
-        existing[cid] = rec
-        if cid not in existing_order:
-            existing_order.append(cid)
-        # Checkpoint manifest incrementally while preserving all previously synthesized cues.
-        write_manifest(ordered_items())
-        tag = "reuse" if reused else "synth"
-        print(f"[{tag}] {cid}: {seconds:.2f}s ({frames}f @ {fps}fps)", flush=True)
+        with lock:
+            existing[cid] = rec
+            if cid not in existing_order:
+                existing_order.append(cid)
+            # Checkpoint manifest incrementally while preserving deterministic cue order.
+            write_manifest(ordered_items())
+            tag = "reuse" if reused else "synth"
+            print(f"[{tag}] {cid}: {seconds:.2f}s ({frames}f @ {fps}fps)", flush=True)
+
+    pool_size = max(1, min(int(workers or 1), len(cues) or 1))
+    if pool_size == 1:
+        for cue in cues:
+            process_one(cue)
+    else:
+        with ThreadPoolExecutor(max_workers=pool_size) as pool:
+            futs = [pool.submit(process_one, cue) for cue in cues]
+            for fut in as_completed(futs):
+                fut.result()
 
     return write_manifest(ordered_items())
 
@@ -377,6 +399,7 @@ def main():
     p.add_argument("--concat-preview", action="store_true", help="使用 ffmpeg 拼合为单个 preview.mp3 试听")
     p.add_argument("--single-shot", action="store_true", help="仅用于短样试听：把选中意群合并为单次请求输出至 single-shot-manifest.json")
     p.add_argument("--gap-seconds", type=float, default=0.35, help="拼合试听时的句间停顿秒数")
+    p.add_argument("--workers", type=int, default=4, help="并发调用 Gemini TTS API 的线程数（默认 4，设 1 退回串行）")
     p.add_argument("--plan", action="store_true", help="仅打印计划与导演指令，不发起网络请求")
     a = p.parse_args()
 
@@ -421,6 +444,7 @@ def main():
         api_key,
         all_cue_ids=all_cue_ids,
         manifest_name=manifest_name,
+        workers=a.workers,
     )
     print(
         f"完成 {len(manifest['cues'])} 条意群，共 {manifest['total_seconds']:.2f}s "
