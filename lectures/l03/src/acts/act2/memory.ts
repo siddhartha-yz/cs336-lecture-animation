@@ -141,8 +141,8 @@ export function reductions(g:Stage,b:Clock) {
   const y=yRMS;
   job(360,y,373,'r² = Σxᵢ² / d',P.green,F(b,'squares',90),.45+.55*one);
   job(863,y,219,'⊙ γ',P.green,gamma,.45+.55*one);
-  g.line([787,y+24,787,y+9],P.green,1.4,one);
-  txt(g,'x / √(r² + ε)',794,y-22,25,P.green,one);
+  g.line([798,y+24,798,y-20],P.green,1.4,one);
+  txt(g,'x / √(r² + ε)',798,y-40,24,P.green,one);
   packets(g,743,852,y+43,b,b.row.cues.squares,P.green,one,112);
   packets(g,1093,right-13,y+43,b,b.row.cues.gamma,P.green,gamma,112);
   g.line([1428,215,1428,711],P.axis,1.3,.75,false,true);

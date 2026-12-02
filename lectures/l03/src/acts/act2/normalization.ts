@@ -52,7 +52,7 @@ export function operators(g:Stage,b:Clock) {
     if(orig)g.rect([Math.min(axis,axis+orig*sx),y-13,Math.abs(orig)*sx,26],P.white,1,.38*bench,true,true);
     if(size>.6)bar(g,Math.min(axis,axis+val*sx),y-11,size,22,rms>.5?P.green:P.cyan,a);
     else g.dot(axis,y,3.2,P.lightCyan,a,true);
-    txt(g,(Object.is(val,-0)?0:val).toFixed(2).replace(/\.00$/,''),694,y,23,P.white,a*(1-changing),'right','number');
+    txt(g,(Object.is(val,-0)?0:val).toFixed(2).replace(/\.00$/,''),728,y,23,P.white,a*(1-changing),'right','number');
   }
   if(chapter>0){
     term(g,'第二幕','Act II',806,287,33,chapter,'left',P.gold);
@@ -111,7 +111,7 @@ export function geometry(g:Stage,b:Clock) {
   const c:Point=[raw[0]-cm,raw[1]-cm];
   const classic=F(b,'classic'),center=F(b,'center',70),shift=F(b,'shift',110),rad=F(b,'radial',163);
   term(g,'特征平面','Feature plane',213,146,36);
-  g.line([220,cy,811,cy],P.axis,2,1,true,true);g.line([cx,714,cx,199],P.axis,2,1,true,true);
+  g.line([220,cy,811,cy],P.axis,2,1,true,true);g.line([cx,696,cx,199],P.axis,2,1,true,true);
   txt(g,'x₁ / √d',796,cy+36,22);txt(g,'x₂ / √d',cx-19,198,22,P.white,1,'right');
   ring(g,cx,cy,R,P.cyan,.64,2,true);
   const cost=F(b,'cost',52);
@@ -121,7 +121,7 @@ export function geometry(g:Stage,b:Clock) {
   g.dot(...p0,8,P.white,1,true);txt(g,'x',p0[0]+17,p0[1]-22,34);
   const currentR:Point=[mix(p0[0],endR[0],rad),mix(p0[1],endR[1],rad)];
   g.line([cx,cy,...currentR],P.cyan,4,.85);g.dot(...currentR,9,P.cyan,rad,true);
-  txt(g,'RMSNorm',endR[0]+20,endR[1]+31,26,P.lightCyan,rad,'left');
+  txt(g,'RMSNorm',endR[0]+46,endR[1]+33,26,P.lightCyan,rad,'left');
   // In the displayed x/√d coordinates the RMS=1 locus is the unit circle.
   const [cX,cY]=asPoint(...c),std=asPoint(unit,-unit),endL=asPoint(unit+.30,-unit+.40);
   trace(g,[p0,[cX,cY]],center,P.purple,3,classic,6);
@@ -133,9 +133,10 @@ export function geometry(g:Stage,b:Clock) {
     const x0=341,x1=645,yy=735;
     txt(g,'HBM',x0-16,yy,23,P.lightCyan,cost,'right');
     txt(g,'SRAM',x1+16,yy,23,P.gold,cost,'left');
-    g.line([x0,yy,x1,yy],P.white,2,cost,true,true);
     const t=clamp((b.frame-b.row.cues.cost)/180);
-    const x=mix(x0+23,x1-23,ease(t));
+    const x=mix(x0+38,x1-44,ease(t));
+    g.line([x0,yy,x-26,yy],P.white,2,cost,false,true);
+    g.line([x+26,yy,x1,yy],P.white,2,cost,true,true);
     block(g,[x-20,yy-21,40,42],'β',P.orange,cost,24);
   }
   const emp=F(b,'training',52);

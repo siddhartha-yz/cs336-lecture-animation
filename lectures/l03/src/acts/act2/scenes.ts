@@ -22,19 +22,23 @@ const closeups:Record<string,'bus'|'fork'>={
 const xOf=(m:Mark)=>m.kind==='line'?m.dots[0]:m.kind==='path'?m.points[0][0]:
   m.kind==='rect'||m.kind==='plate'?m.box[0]:m.x;
 export function paintAct2(g:Stage,b:Clock,row:Shot,table:Record<string,Shot>):Pose[] {
-  // Three changes of instrument share their 24 black frames across the cut.
-  // Other joins use the film's mark-aware dissolve; the question hold is also owned there.
-  let enter=row.cues.resumePicture!==undefined?ease((b.frame-row.cues.resumePicture+1)/21):
-    row.handoff?ease((b.frame-7)/22):1;
   const move=closeups[row.id];
+  // The paper plate builds from empty space. For two dense instruments,
+  // let story.ts finish dissolving the old pose (frames 0..25) first.
+  const denseCarry=row.handoff?.kind==='carry'&&!move&&row.cues.paper===undefined;
+  const enter=move?ease((b.frame-150)/26):
+    row.cues.resumePicture!==undefined?ease((b.frame-row.cues.resumePicture+1)/21):
+    row.handoff?ease((b.frame-(denseCarry?25:7))/22):1;
   let carried:Pose|undefined;
-  if(move && b.frame<177 && row.handoff){
+  if(move && b.frame<143 && row.handoff){
     const prev=table[row.handoff.from],old=new Stage(g.bilingual);
     scenes[prev.id](old,new Clock(prev,prev.frames-1));
     // Hold the identical, untransformed pose through story.ts's 26-frame
     // join. Dim one half *before* the camera travels: otherwise its automatic
     // label-change dissolve superimposes two camera positions.
-    const dim=ease((b.frame-25)/32),u=ease((b.frame-79)/49),out=1-ease((b.frame-137)/30);
+    // Grouped labels crossing half opacity can trigger an 18-frame smoothing
+    // tail in story.ts. Leave it room to finish before the new ink at f151.
+    const dim=ease((b.frame-25)/32),u=ease((b.frame-79)/49),out=1-ease((b.frame-119)/24);
     const cx=move==='bus'?566:1362;
     if(u>0)old.camera(1+.11*u,(move==='bus'?40:-65)*u,-8*u,[cx,454]);
     for(const m of old.items){
@@ -43,7 +47,6 @@ export function paintAct2(g:Stage,b:Clock,row:Shot,table:Record<string,Shot>):Po
       if(m.kind==='text')m.a*=1-ease((b.frame-129)/25);
     }
     carried=old.pose;
-    enter=ease((b.frame-148)/29);
   }
   const leave=row.cues.clearPicture===undefined?1:ease((row.cues.clearPicture-b.frame)/23);
   if(enter*leave>0){
@@ -53,7 +56,8 @@ export function paintAct2(g:Stage,b:Clock,row:Shot,table:Record<string,Shot>):Po
       if(m.kind==='text'){
         // Lettering enters after the old apparatus; a dim legend remains
         // fully typeset. Opacity must not double as character reveal progress.
-        const textIn=move?ease((b.frame-154)/25):row.handoff?ease((b.frame-17)/24):ease((b.frame+1)/27);
+        const textIn=move?ease((b.frame-156)/24):denseCarry?ease((b.frame-29)/22):
+          row.handoff?ease((b.frame-17)/24):ease((b.frame+1)/27);
         if(/[\u3400-\u9fff]/u.test(m.value))m.rise=Math.min(m.rise,textIn);
         else if(row.handoff)m.a*=textIn;
       }
