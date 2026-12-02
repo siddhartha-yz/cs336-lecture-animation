@@ -17,17 +17,27 @@
       "id": "unweighted_memory_crosstalk",
       "kind": "body",
       "title": "记忆串扰 · Memory Crosstalk",
-      "apparatus": "l04-act2-slot-1",
+      "apparatus": "key-rows",
       "frames": 2092,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1151
+        710,
+        1151,
+        1760
       ],
       "cues": {
         "open": 0,
-        "mid": 941,
-        "end": 2047
+        "matrix": 343,
+        "slots": 496,
+        "stream": 931,
+        "sum": 1057,
+        "stale": 1327,
+        "unit": 1549,
+        "overlap": 1588,
+        "noise": 1714,
+        "forget": 1923,
+        "chapterOut": 240
       },
       "captions": [
         [
@@ -95,23 +105,91 @@
           2092,
           "好记忆的前提是学会适时遗忘。"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "matrix",
+          "word": "State",
+          "wordFrame": 343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slots",
+          "word": "dimensions",
+          "wordFrame": 496,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "hundreds",
+          "wordFrame": 931,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "under",
+          "wordFrame": 1057,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stale",
+          "word": "stale",
+          "wordFrame": 1327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 1549,
+          "kind": "number"
+        },
+        {
+          "cue": "overlap",
+          "word": "colliding",
+          "wordFrame": 1588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noise",
+          "word": "noisy",
+          "wordFrame": 1714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forget",
+          "word": "finite",
+          "wordFrame": 1923,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "mamba2_recurrent_mechanics",
       "kind": "body",
       "title": "遗忘门 · Mamba-2",
-      "apparatus": "l04-act2-slot-2",
+      "apparatus": "decaying-accumulator",
       "frames": 1977,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1087
+        608,
+        1087,
+        1818
       ],
       "cues": {
         "open": 0,
-        "mid": 890,
-        "end": 1932
+        "mamba": 122,
+        "ssm": 334,
+        "state": 569,
+        "scale": 790,
+        "gate": 900,
+        "gamma": 985,
+        "update": 1112,
+        "outer": 1313,
+        "skip": 1505,
+        "output": 1612,
+        "through": 1774
       },
       "captions": [
         [
@@ -184,23 +262,106 @@
           1977,
           "如同残差连接般让当前词元信息顺畅透传。"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "unweighted_memory_crosstalk"
+      },
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "mamba",
+          "word": "Mamba-2",
+          "wordFrame": 122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ssm",
+          "word": "continuous",
+          "wordFrame": 334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "recurrence",
+          "wordFrame": 569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "multiplies",
+          "wordFrame": 790,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "scalar",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gamma",
+          "word": "gamma",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "giving",
+          "wordFrame": 1112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outer",
+          "word": "plus",
+          "wordFrame": 1313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skip",
+          "word": "skip",
+          "wordFrame": 1505,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 1612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "through",
+          "word": "pass-through",
+          "wordFrame": 1774,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "ssd_input_only_golden_rule",
       "kind": "body",
       "title": "输入门控 · Input-Only Gates",
-      "apparatus": "l04-act2-slot-3",
+      "apparatus": "causal-wiring",
       "frames": 2089,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1149
+        1000,
+        1149,
+        2000
       ],
       "cues": {
         "open": 0,
-        "mid": 940,
-        "end": 2044
+        "lstm": 88,
+        "serial": 260,
+        "ssd": 640,
+        "feedback": 806,
+        "chain": 939,
+        "mamba": 1076,
+        "input": 1303,
+        "linear": 1663,
+        "chunks": 1774,
+        "parallel": 2035
       },
       "captions": [
         [
@@ -266,30 +427,105 @@
         [
           1830,
           1941,
-          "展开后依然能化成结构化分块矩"
+          "展开后依然能化成结构化分块矩阵乘"
         ],
         [
           1941,
           2089,
-          "阵乘在张量核心上并行飞驰！"
+          "在张量核心上并行飞驰！"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "mamba2_recurrent_mechanics"
+      },
+      "narrationKind": "reveal",
+      "beats": [
+        {
+          "cue": "lstm",
+          "word": "LSTM",
+          "wordFrame": 88,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serial",
+          "word": "crawl",
+          "wordFrame": 260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ssd",
+          "word": "State",
+          "wordFrame": 640,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feedback",
+          "word": "depend",
+          "wordFrame": 806,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chain",
+          "word": "chaining",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mamba",
+          "word": "In",
+          "wordFrame": 1076,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "current",
+          "wordFrame": 1303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 1663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chunks",
+          "word": "chunks",
+          "wordFrame": 1774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 2035,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "nemotron3_production_mamba2",
       "kind": "body",
       "title": "混合状态层 · Nemotron 3",
-      "apparatus": "l04-act2-slot-4",
+      "apparatus": "nano-mixers",
       "frames": 2083,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1146
+        808,
+        1146,
+        1980
       ],
       "cues": {
         "open": 0,
-        "mid": 937,
-        "end": 2038
+        "state": 200,
+        "core": 299,
+        "layers": 612,
+        "attn": 810,
+        "bench": 1163,
+        "qwen": 1475,
+        "oss": 1555,
+        "rate": 1926
       },
       "captions": [
         [
@@ -352,24 +588,89 @@
           2083,
           "生成时展现出了极为可观的吞吐优势。"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "ssd_input_only_golden_rule"
+      },
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "state",
+          "word": "constant-state",
+          "wordFrame": 200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "core",
+          "word": "Mamba-2",
+          "wordFrame": 299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "alternates",
+          "wordFrame": 612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attn",
+          "word": "periodic",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bench",
+          "word": "reasoning",
+          "wordFrame": 1163,
+          "kind": "number"
+        },
+        {
+          "cue": "qwen",
+          "word": "Qwen",
+          "wordFrame": 1475,
+          "kind": "number"
+        },
+        {
+          "cue": "oss",
+          "word": "GPT-OSS",
+          "wordFrame": 1555,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "decoding",
+          "wordFrame": 1926,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "scalar_decay_dilemma_question",
       "kind": "question",
       "title": "标量衰减 · Scalar Decay",
-      "apparatus": "l04-act2-slot-5",
+      "apparatus": "two-scalar-limits",
       "frames": 2266,
       "holdFrames": 180,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1246
+        1246,
+        1530,
+        2140
       ],
       "cues": {
         "open": 0,
-        "mid": 1020,
-        "end": 2221
+        "scalar": 57,
+        "uniform": 526,
+        "old": 885,
+        "later": 1026,
+        "new": 1143,
+        "wipe": 1307,
+        "loss": 1438,
+        "keep": 1668,
+        "clash": 1760,
+        "target": 1866
       },
       "captions": [
         [
@@ -442,34 +743,111 @@
           2266,
           "毫发无损地保留正交记忆，还不破坏并行对偶呢？"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "nemotron3_production_mamba2"
+      },
+      "narrationKind": "question",
+      "beats": [
+        {
+          "cue": "scalar",
+          "word": "scalar",
+          "wordFrame": 57,
+          "kind": "highlight"
+        },
+        {
+          "cue": "uniform",
+          "word": "damps",
+          "wordFrame": 526,
+          "kind": "highlight"
+        },
+        {
+          "cue": "old",
+          "word": "x",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "later",
+          "word": "fifty",
+          "wordFrame": 1026,
+          "kind": "number"
+        },
+        {
+          "cue": "new",
+          "word": "reassigns",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wipe",
+          "word": "near",
+          "wordFrame": 1307,
+          "kind": "number"
+        },
+        {
+          "cue": "loss",
+          "word": "nuke",
+          "wordFrame": 1438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "word": "near",
+          "wordFrame": 1668,
+          "kind": "number"
+        },
+        {
+          "cue": "clash",
+          "word": "collide",
+          "wordFrame": 1760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "surgically",
+          "wordFrame": 1866,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "gated_deltanet_rank1_projector",
       "kind": "body",
       "title": "秩一擦除 · Gated DeltaNet",
-      "apparatus": "l04-act2-slot-6",
+      "apparatus": "one-key-operator",
       "frames": 2162,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1189
+        736,
+        1189,
+        1950,
+        2122
       ],
       "cues": {
         "open": 0,
-        "mid": 973,
-        "end": 2117
+        "delta": 242,
+        "writeGate": 513,
+        "noop": 736,
+        "eraseOp": 1033,
+        "identity": 1148,
+        "geometry": 1406,
+        "intact": 1542,
+        "erase": 1856,
+        "write": 1968
       },
       "captions": [
         [
           36,
           180,
-          "杨松林等人在二零二四年提出的 Gated D"
+          "杨松林等人在二零二四年提出的 "
         ],
         [
           180,
           401,
-          "eltaNet 给出了极其优雅的外科手术刀！"
+          "Gated DeltaNet 给出了极其优雅的外科手术刀！"
         ],
         [
           401,
@@ -521,23 +899,95 @@
           2162,
           "腾出干净槽位再填入新的 βₜ kₜ vₜᵀ！"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "scalar_decay_dilemma_question"
+      },
+      "narrationKind": "reveal",
+      "beats": [
+        {
+          "cue": "delta",
+          "word": "Gated",
+          "wordFrame": 242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "writeGate",
+          "word": "write",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noop",
+          "word": "no-ops",
+          "wordFrame": 736,
+          "kind": "number"
+        },
+        {
+          "cue": "eraseOp",
+          "word": "rank-one",
+          "wordFrame": 1033,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "identity",
+          "wordFrame": 1148,
+          "kind": "highlight"
+        },
+        {
+          "cue": "geometry",
+          "word": "Geometrically",
+          "wordFrame": 1406,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intact",
+          "word": "orthogonal",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "erase",
+          "word": "projected",
+          "wordFrame": 1856,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "fresh",
+          "wordFrame": 1968,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "delta_rule_fast_weights_ttt",
       "kind": "body",
       "title": "在线更新 · Delta Rule",
-      "apparatus": "l04-act2-slot-7",
+      "apparatus": "one-gradient-step",
       "frames": 2330,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1282
+        629,
+        1282,
+        1610,
+        2280
       ],
       "cues": {
         "open": 0,
-        "mid": 1049,
-        "end": 2285
+        "projector": 374,
+        "sum": 661,
+        "equals": 799,
+        "error": 1053,
+        "step": 1482,
+        "fast": 1767,
+        "ttt": 1852,
+        "same": 2003,
+        "chunks": 2254,
+        "clear": 2307
       },
       "captions": [
         [
@@ -583,12 +1033,12 @@
         [
           1169,
           1303,
-          "经典的 Widrow-Ho"
+          "经典的 Widrow-Hoff "
         ],
         [
           1303,
           1442,
-          "ff Delta 法则、"
+          "Delta 法则、"
         ],
         [
           1442,
@@ -620,34 +1070,106 @@
           2330,
           "前输入而完美保住分块并行训练。"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "gated_deltanet_rank1_projector"
+      },
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "projector",
+          "word": "Multiplying",
+          "wordFrame": 374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "plus",
+          "wordFrame": 661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equals",
+          "word": "equals",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "error",
+          "word": "prediction",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "gradient",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "Fast",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ttt",
+          "word": "Test-Time",
+          "wordFrame": 1852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "exact",
+          "wordFrame": 2003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chunks",
+          "word": "parallel",
+          "wordFrame": 2254,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "qwen3_next_3_to_1_hybrid",
       "kind": "body",
       "title": "混合层配比 · Qwen3-Next",
-      "apparatus": "l04-act2-slot-8",
+      "apparatus": "three-plus-one",
       "frames": 1731,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        952
+        952,
+        1278,
+        1670
       ],
       "cues": {
         "open": 0,
-        "mid": 779,
-        "end": 1686
+        "model": 265,
+        "family": 358,
+        "ratio": 536,
+        "three": 640,
+        "one": 777,
+        "bench": 951,
+        "quality": 1121,
+        "closed": 1265,
+        "speed": 1445,
+        "length": 1643,
+        "resume": 24
       },
       "captions": [
         [
           40,
           140,
-          "这套精准擦写的 Gated Delt"
+          "这套精准擦写的 Gated DeltaNet "
         ],
         [
           140,
           306,
-          "aNet 在超大规模实战中表现如何？"
+          "在超大规模实战中表现如何？"
         ],
         [
           306,
@@ -704,23 +1226,101 @@
           1731,
           "注意力的 Qwen 3 远远甩在了身后。"
         ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "delta_rule_fast_weights_ttt"
+      },
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "model",
+          "word": "Qwen3-Next",
+          "wordFrame": 265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "family",
+          "word": "Qwen",
+          "wordFrame": 358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "three-to-one",
+          "wordFrame": 536,
+          "kind": "number"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 640,
+          "kind": "number"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 777,
+          "kind": "number"
+        },
+        {
+          "cue": "bench",
+          "word": "reasoning",
+          "wordFrame": 951,
+          "kind": "number"
+        },
+        {
+          "cue": "quality",
+          "word": "matches",
+          "wordFrame": 1121,
+          "kind": "number"
+        },
+        {
+          "cue": "closed",
+          "word": "closed",
+          "wordFrame": 1265,
+          "kind": "number"
+        },
+        {
+          "cue": "speed",
+          "word": "long-context",
+          "wordFrame": 1445,
+          "kind": "number"
+        },
+        {
+          "cue": "length",
+          "word": "sequence",
+          "wordFrame": 1643,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "bytedance_ucsc_hybrid_sweep",
       "kind": "body",
       "title": "循环层占比 · Hybrid Layer Ratio",
-      "apparatus": "l04-act2-slot-9",
+      "apparatus": "ruler-ratio-series",
       "frames": 1748,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        961
+        820,
+        961,
+        1260,
+        1660
       ],
       "cues": {
         "open": 0,
-        "mid": 787,
-        "end": 1703
+        "sweep": 403,
+        "baseline": 518,
+        "pure": 690,
+        "models": 887,
+        "low": 1029,
+        "near": 1123,
+        "turn": 1380,
+        "down": 1545,
+        "edge": 1608,
+        "clear": 1725
       },
       "captions": [
         [
@@ -783,23 +1383,96 @@
           1748,
           "走到百分之百纯循环端点时出现显著断崖。"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "qwen3_next_3_to_1_hybrid"
+      },
+      "paper": {
+        "source": "ByteDance Seed & UCSC",
+        "ref": "https://arxiv.org/pdf/2507.06457#page=15"
+      },
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "sweep",
+          "word": "swept",
+          "wordFrame": 403,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "zero",
+          "wordFrame": 518,
+          "kind": "number"
+        },
+        {
+          "cue": "pure",
+          "word": "one",
+          "wordFrame": 690,
+          "kind": "number"
+        },
+        {
+          "cue": "models",
+          "word": "Gated",
+          "wordFrame": 887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "modest",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "near",
+          "word": "hug",
+          "wordFrame": 1123,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turn",
+          "word": "critical",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "declines",
+          "wordFrame": 1545,
+          "kind": "highlight"
+        },
+        {
+          "cue": "edge",
+          "word": "dropping",
+          "wordFrame": 1608,
+          "kind": "number"
+        }
       ]
     },
     {
       "id": "single_needle_vs_document_qa",
       "kind": "body",
       "title": "单键与多跳 · Needle vs. Multi-Hop",
-      "apparatus": "l04-act2-slot-10",
+      "apparatus": "fixed-register-retrieval",
       "frames": 1965,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1081
+        569,
+        1081,
+        1788
       ],
       "cues": {
         "open": 0,
-        "mid": 884,
-        "end": 1920
+        "needle": 286,
+        "hit": 522,
+        "document": 924,
+        "facts": 1219,
+        "ask": 1319,
+        "capacity": 1538,
+        "fail": 1726,
+        "resume": 24
       },
       "captions": [
         [
@@ -852,23 +1525,82 @@
           1965,
           "这时循环层占比越高，问答准确率就滑落得越诚实。"
         ]
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "bytedance_ucsc_hybrid_sweep"
+      },
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "needle",
+          "word": "single-key",
+          "wordFrame": 286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hit",
+          "word": "score",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "document",
+          "word": "long-document",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "facts",
+          "word": "twenty",
+          "wordFrame": 1219,
+          "kind": "number"
+        },
+        {
+          "cue": "ask",
+          "word": "question",
+          "wordFrame": 1319,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "hundreds",
+          "wordFrame": 1538,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fail",
+          "word": "accuracy",
+          "wordFrame": 1726,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "compression_vs_recall_pareto_wall",
       "kind": "body",
       "title": "压缩与召回 · Compression vs. Recall",
-      "apparatus": "l04-act2-slot-11",
+      "apparatus": "finite-bits",
       "frames": 2100,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1155
+        893,
+        1155,
+        1693,
+        2027
       ],
       "cues": {
         "open": 0,
-        "mid": 945,
-        "end": 2055
+        "rnn": 365,
+        "finite": 548,
+        "parallel": 868,
+        "limit": 1073,
+        "stream": 1285,
+        "loss": 1518,
+        "bound": 1619,
+        "trade": 1886,
+        "recall": 2017
       },
       "captions": [
         [
@@ -931,23 +1663,92 @@
           2100,
           "否则压缩与精确召回之间永远横亘着帕累托高墙。"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "single_needle_vs_document_qa"
+      },
+      "narrationKind": "reveal",
+      "beats": [
+        {
+          "cue": "rnn",
+          "word": "Classical",
+          "wordFrame": 365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finite",
+          "word": "finite",
+          "wordFrame": 548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "solved",
+          "wordFrame": 868,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "information-theoretic",
+          "wordFrame": 1073,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "N-token",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "discards",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "pigeonhole",
+          "wordFrame": 1619,
+          "kind": "number"
+        },
+        {
+          "cue": "trade",
+          "word": "trade",
+          "wordFrame": 1886,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recall",
+          "word": "exact",
+          "wordFrame": 2017,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "convergent_lstm_reflection",
       "kind": "body",
       "title": "从门控回看 LSTM · Gated Recurrence",
-      "apparatus": "l04-act2-slot-12",
+      "apparatus": "two-routes",
       "frames": 1970,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1084
+        1025,
+        1084,
+        1830
       ],
       "cues": {
         "open": 0,
-        "mid": 887,
-        "end": 1925
+        "assoc": 339,
+        "ssm": 438,
+        "ttt": 582,
+        "converge": 844,
+        "input": 1086,
+        "door": 1534,
+        "cache": 1642,
+        "index": 1875
       },
       "captions": [
         [
@@ -973,12 +1774,12 @@
         [
           804,
           959,
-          "竟然全都收敛回了酷似当年 LST"
+          "竟然全都收敛回了酷似当年 "
         ],
         [
           959,
           1119,
-          "M 的遗忘门与输入门递推结构，"
+          "LSTM 的遗忘门与输入门递推结构，"
         ],
         [
           1119,
@@ -1005,6 +1806,61 @@
           1970,
           "用稀疏索引器直取精确注意力！"
         ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "compression_vs_recall_pareto_wall"
+      },
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "assoc",
+          "word": "matrix",
+          "wordFrame": 339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ssm",
+          "word": "continuous-time",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ttt",
+          "word": "meta-learning",
+          "wordFrame": 582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "converge",
+          "word": "converged",
+          "wordFrame": 844,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "input-only",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "door",
+          "word": "opens",
+          "wordFrame": 1534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "keep",
+          "wordFrame": 1642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "sparse",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        }
       ]
     }
   ]
