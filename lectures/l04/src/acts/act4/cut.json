@@ -17,17 +17,28 @@
       "id": "dense_ffn_compute_bottleneck",
       "kind": "body",
       "title": "稠密前馈层 · Dense FFN",
-      "apparatus": "l04-act4-slot-1",
+      "apparatus": "dense-weight-die",
       "frames": 1880,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1034
+        963,
+        1538,
+        1811
       ],
       "cues": {
         "open": 0,
-        "mid": 846,
-        "end": 1835
+        "ffn": 172,
+        "scale": 500,
+        "dense": 716,
+        "share": 862,
+        "token": 1189,
+        "comma": 1278,
+        "integral": 1357,
+        "active": 1447,
+        "lock": 1565,
+        "coupled": 1740,
+        "chapterEnd": 240
       },
       "captions": [
         [
@@ -63,12 +74,12 @@
         [
           719,
           922,
-          "稠密前馈层的巨型矩阵乘法要吞掉整座 Tran"
+          "稠密前馈层的巨型矩阵乘法要吞掉"
         ],
         [
           922,
           1178,
-          "sformer 大约百分之八十的浮点运算量！"
+          "整座 Transformer 大约百分之八十的浮点运算量！"
         ],
         [
           1178,
@@ -90,23 +101,97 @@
           1880,
           "导致知识容量与单步算力被死死捆绑在一起。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "ffn",
+          "word": "feed-forward",
+          "wordFrame": 172,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scales",
+          "wordFrame": 500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "eighty",
+          "wordFrame": 862,
+          "kind": "number"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 1189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comma",
+          "word": "comma",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "integral",
+          "word": "deduction",
+          "wordFrame": 1357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "one",
+          "wordFrame": 1447,
+          "kind": "number"
+        },
+        {
+          "cue": "lock",
+          "word": "locking",
+          "wordFrame": 1565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coupled",
+          "word": "together",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "moe_4x_params_1x_flops_reveal",
       "kind": "body",
       "title": "总参数与激活参数 · Total vs. Active",
-      "apparatus": "l04-act4-slot-2",
+      "apparatus": "switched-weight-die",
       "frames": 1891,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1040
+        335,
+        1087,
+        1570,
+        1810
       ],
       "cues": {
         "open": 0,
-        "mid": 851,
-        "end": 1846
+        "unlock": 81,
+        "drop": 144,
+        "swap": 463,
+        "four": 596,
+        "parallel": 762,
+        "router": 888,
+        "token": 966,
+        "one": 1010,
+        "params": 1239,
+        "flops": 1538,
+        "decouple": 1830
       },
       "captions": [
         [
@@ -122,12 +207,12 @@
         [
           214,
           344,
-          "它压根不改动 Transf"
+          "它压根不改动 "
         ],
         [
           344,
           519,
-          "ormer 的宏观骨架，只做一次原位替换！"
+          "Transformer 的宏观骨架，只做一次原位替换！"
         ],
         [
           519,
@@ -179,23 +264,104 @@
           1891,
           "参数容量与计算开销就此彻底解耦！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "unlock",
+          "word": "breaks",
+          "wordFrame": 81,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "drop-in",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "swap",
+          "wordFrame": 463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 596,
+          "kind": "number"
+        },
+        {
+          "cue": "parallel",
+          "word": "side",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "router",
+          "word": "router",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1010,
+          "kind": "number"
+        },
+        {
+          "cue": "params",
+          "word": "four",
+          "wordFrame": 1239,
+          "kind": "number"
+        },
+        {
+          "cue": "flops",
+          "word": "one",
+          "wordFrame": 1538,
+          "kind": "number"
+        },
+        {
+          "cue": "decouple",
+          "word": "decoupled",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "shazeer_to_switch_scaling_laws",
       "kind": "body",
       "title": "稀疏扩展 · Switch Transformer",
-      "apparatus": "l04-act4-slot-3",
+      "apparatus": "switch-iso-flop-traces",
       "frames": 2135,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1174
+        805,
+        1715,
+        2075
       ],
       "cues": {
         "open": 0,
-        "mid": 961,
-        "end": 2090
+        "fixed": 132,
+        "history": 421,
+        "shazeer": 690,
+        "gshard": 887,
+        "switch": 1044,
+        "one": 1412,
+        "eight": 1494,
+        "thirtytwo": 1505,
+        "onetwentyeight": 1535,
+        "twofiftysix": 1642,
+        "test": 1737,
+        "convergence": 1897,
+        "speed": 2015
       },
       "captions": [
         [
@@ -231,12 +397,12 @@
         [
           827,
           997,
-          "再到二零二二年 Fedus 等人的 S"
+          "再到二零二二年 Fedus 等人的 "
         ],
         [
           997,
           1169,
-          "witch Transformer。"
+          "Switch Transformer。"
         ],
         [
           1169,
@@ -268,23 +434,113 @@
           2135,
           "收敛速度更是大幅跃升。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "fixed",
+          "word": "constant",
+          "wordFrame": 132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "Google",
+          "wordFrame": 421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shazeer",
+          "word": "Shazeer",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gshard",
+          "word": "GShard",
+          "wordFrame": 887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switch",
+          "word": "Switch",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1412,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1494,
+          "kind": "number"
+        },
+        {
+          "cue": "thirtytwo",
+          "word": "thirty-two",
+          "wordFrame": 1505,
+          "kind": "number"
+        },
+        {
+          "cue": "onetwentyeight",
+          "word": "one",
+          "wordFrame": 1535,
+          "kind": "number"
+        },
+        {
+          "cue": "twofiftysix",
+          "word": "two",
+          "wordFrame": 1642,
+          "kind": "number"
+        },
+        {
+          "cue": "test",
+          "word": "perplexity",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convergence",
+          "word": "equal-compute",
+          "wordFrame": 1897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "accelerates",
+          "wordFrame": 2015,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "olmoe_2x_and_qwen_industry_wave",
       "kind": "body",
       "title": "等算力对照 · OLMoE",
-      "apparatus": "l04-act4-slot-4",
+      "apparatus": "olmoe-time-to-quality",
       "frames": 2328,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1280
+        970,
+        1590,
+        2030
       ],
       "cues": {
         "open": 0,
-        "mid": 1048,
-        "end": 2283
+        "study": 384,
+        "control": 443,
+        "match": 672,
+        "twice": 887,
+        "qwen": 1106,
+        "active": 1258,
+        "peers": 1504,
+        "deepseek": 1758,
+        "llama": 1818,
+        "gpt": 1899
       },
       "captions": [
         [
@@ -310,12 +566,12 @@
         [
           681,
           880,
-          "证实 MoE 达到同等验证集损失和 MML"
+          "证实 MoE 达到同等验证集损失和 MMLU "
         ],
         [
           880,
           1125,
-          "U 下游精度的训练速度比稠密模型快约两倍！"
+          "下游精度的训练速度比稠密模型快约两倍！"
         ],
         [
           1125,
@@ -352,23 +608,97 @@
           2328,
           "型几乎已是全员 MoE。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "study",
+          "word": "OLMoE",
+          "wordFrame": 384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "control",
+          "word": "controlled",
+          "wordFrame": 443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "matching",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twice",
+          "word": "twice",
+          "wordFrame": 887,
+          "kind": "number"
+        },
+        {
+          "cue": "qwen",
+          "word": "Qwen",
+          "wordFrame": 1106,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "two",
+          "wordFrame": 1258,
+          "kind": "number"
+        },
+        {
+          "cue": "peers",
+          "word": "contemporaneous",
+          "wordFrame": 1504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek-V2",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 1818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt",
+          "word": "GPT-OSS",
+          "wordFrame": 1899,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "why_moe_adoption_lagged",
       "kind": "body",
       "title": "专家通信 · Expert Communication",
-      "apparatus": "l04-act4-slot-5",
+      "apparatus": "hardware-fault-section",
       "frames": 2183,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1201
+        680,
+        1432,
+        1681,
+        2125
       ],
       "cues": {
         "open": 0,
-        "mid": 982,
-        "end": 2138
+        "switch": 300,
+        "boom": 490,
+        "vram": 996,
+        "overflow": 1136,
+        "shard": 1226,
+        "traffic": 1383,
+        "training": 1468,
+        "spike": 1614,
+        "heads": 1793,
+        "reject": 1949,
+        "ffn": 2076
       },
       "captions": [
         [
@@ -431,24 +761,104 @@
           2183,
           "因此生产界几乎只对前馈层动手。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "switch",
+          "word": "2022",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boom",
+          "word": "2024",
+          "wordFrame": 490,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vram",
+          "word": "Total",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overflow",
+          "word": "overflow",
+          "wordFrame": 1136,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shard",
+          "word": "sharding",
+          "wordFrame": 1226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traffic",
+          "word": "cross-network",
+          "wordFrame": 1383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 1468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spike",
+          "word": "numerical",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "attention",
+          "wordFrame": 1793,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reject",
+          "word": "unruly",
+          "wordFrame": 1949,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "feed-forward",
+          "wordFrame": 2076,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "sparse_training_bandit_question",
       "kind": "question",
       "title": "未选中的专家 · Unselected Experts",
-      "apparatus": "l04-act4-slot-6",
+      "apparatus": "counterfactual-expert-bank",
       "frames": 2027,
       "holdFrames": 180,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1115
+        578,
+        1159,
+        1724,
+        1978
       ],
       "cues": {
         "open": 0,
-        "mid": 912,
-        "end": 1982
+        "train": 374,
+        "all": 482,
+        "sixtyfour": 510,
+        "price": 872,
+        "instead": 1050,
+        "choose": 1137,
+        "rest": 1247,
+        "blind": 1415,
+        "who": 1714,
+        "gradient": 1903,
+        "route": 1974
       },
       "captions": [
         [
@@ -511,23 +921,102 @@
           2027,
           "我们该怎样设计路由器的分配规则并教会它选人呢？"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "all",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixtyfour",
+          "word": "sixty-four",
+          "wordFrame": 510,
+          "kind": "number"
+        },
+        {
+          "cue": "price",
+          "word": "sixty-four-fold",
+          "wordFrame": 872,
+          "kind": "number"
+        },
+        {
+          "cue": "instead",
+          "word": "Instead",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "K",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rest",
+          "word": "sixty-four",
+          "wordFrame": 1247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blind",
+          "word": "unobserved",
+          "wordFrame": 1415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "who",
+          "word": "who",
+          "wordFrame": 1714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "word": "gradient",
+          "wordFrame": 1903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "route",
+          "word": "learn",
+          "wordFrame": 1974,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "routing_assignment_paradigms",
       "kind": "body",
       "title": "路由分配 · Routing Assignment",
-      "apparatus": "l04-act4-slot-7",
+      "apparatus": "token-expert-bipartite",
       "frames": 2143,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1179
+        943,
+        1528,
+        2090
       ],
       "cues": {
         "open": 0,
-        "mid": 964,
-        "end": 2098
+        "axes": 135,
+        "sizing": 247,
+        "dynamics": 360,
+        "first": 435,
+        "token": 747,
+        "picks": 902,
+        "expert": 1057,
+        "quota": 1290,
+        "global": 1624,
+        "match": 1836,
+        "optimum": 2030
       },
       "captions": [
         [
@@ -585,23 +1074,101 @@
           2143,
           "把整批词元与专家列成二分图求全局最优匹配。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "axes",
+          "word": "three",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sizing",
+          "word": "sizing",
+          "wordFrame": 247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dynamics",
+          "word": "dynamics",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "one",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "Token-Choice",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "picks",
+          "word": "picks",
+          "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert-Choice",
+          "wordFrame": 1057,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quota",
+          "word": "fixed",
+          "wordFrame": 1290,
+          "kind": "number"
+        },
+        {
+          "cue": "global",
+          "word": "Global",
+          "wordFrame": 1624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "matching",
+          "wordFrame": 1836,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimum",
+          "word": "pairwise",
+          "wordFrame": 2030,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "olmoe_token_choice_consensus",
       "kind": "body",
       "title": "词元选专家 · Token Choice",
-      "apparatus": "l04-act4-slot-8",
+      "apparatus": "token-expert-bipartite",
       "frames": 2046,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1125
+        414,
+        1104,
+        1817,
+        1980
       ],
       "cues": {
         "open": 0,
-        "mid": 921,
-        "end": 2001
+        "solve": 363,
+        "cost": 537,
+        "causal": 892,
+        "future": 1078,
+        "compare": 1293,
+        "token": 1391,
+        "loss": 1658,
+        "scores": 1760,
+        "top": 1928
       },
       "captions": [
         [
@@ -669,23 +1236,88 @@
           2046,
           "几乎所有前沿 MoE 的绝对共识。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "solve",
+          "word": "solving",
+          "wordFrame": 363,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "expensive",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "causal",
+          "word": "causal",
+          "wordFrame": 892,
+          "kind": "highlight"
+        },
+        {
+          "cue": "future",
+          "word": "future",
+          "wordFrame": 1078,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "OLMoE's",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "Token-Choice",
+          "wordFrame": 1391,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "lower",
+          "wordFrame": 1658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scores",
+          "word": "downstream",
+          "wordFrame": 1760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "top",
+          "word": "top-K",
+          "wordFrame": 1928,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "hash_and_rl_bandit_alternatives",
       "kind": "body",
       "title": "哈希路由 · Hash Routing",
-      "apparatus": "l04-act4-slot-9",
+      "apparatus": "router-training-traces",
       "frames": 1908,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1049
+        850,
+        1098,
+        1763
       ],
       "cues": {
         "open": 0,
-        "mid": 859,
-        "end": 1863
+        "baselines": 140,
+        "hash": 346,
+        "map": 538,
+        "win": 784,
+        "learned": 1047,
+        "rl": 1227,
+        "bandit": 1465,
+        "variance": 1655,
+        "gate": 1874
       },
       "captions": [
         [
@@ -758,23 +1390,92 @@
           1908,
           "实战中反被简单启发式轻松击败。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "baselines",
+          "word": "baselines",
+          "wordFrame": 140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hash",
+          "word": "Hash",
+          "wordFrame": 346,
+          "kind": "highlight"
+        },
+        {
+          "cue": "map",
+          "word": "hash",
+          "wordFrame": 538,
+          "kind": "highlight"
+        },
+        {
+          "cue": "win",
+          "word": "beats",
+          "wordFrame": 784,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learned",
+          "word": "learned",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rl",
+          "word": "Reinforcement",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandit",
+          "word": "bandit",
+          "wordFrame": 1465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "policy-gradient",
+          "wordFrame": 1655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "gating",
+          "wordFrame": 1874,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "linear_router_equation_walkthrough",
       "kind": "body",
       "title": "线性路由器 · Linear Router",
-      "apparatus": "l04-act4-slot-10",
+      "apparatus": "top-k-residual-circuit",
       "frames": 2359,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1297
+        1040,
+        1512,
+        1740,
+        2250
       ],
       "cues": {
         "open": 0,
-        "mid": 1062,
-        "end": 2314
+        "multiply": 628,
+        "token": 825,
+        "dot": 989,
+        "experts": 1332,
+        "norm": 1360,
+        "zero": 1517,
+        "top": 1665,
+        "apply": 1743,
+        "ffn": 1913,
+        "gates": 2048,
+        "sum": 2099,
+        "residual": 2191
       },
       "captions": [
         [
@@ -820,12 +1521,12 @@
         [
           1549,
           1726,
-          "把这 K 个被唤醒专家的 Sw"
+          "把这 K 个被唤醒专家的 "
         ],
         [
           1726,
           1871,
-          "iGLU 前馈输出加权求和，"
+          "SwiGLU 前馈输出加权求和，"
         ],
         [
           1871,
@@ -842,23 +1543,109 @@
           2359,
           "路由器自身的计算量几乎可以忽略不计。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "multiply",
+          "word": "linear",
+          "wordFrame": 628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "post-attention",
+          "wordFrame": 825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dot",
+          "word": "dot",
+          "wordFrame": 989,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "experts",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "normalize",
+          "wordFrame": 1360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "top",
+          "word": "top",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "apply",
+          "word": "Multiply",
+          "wordFrame": 1743,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "feed-forward",
+          "wordFrame": 1913,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gates",
+          "word": "gates",
+          "wordFrame": 2048,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 2099,
+          "kind": "highlight"
+        },
+        {
+          "cue": "residual",
+          "word": "residual",
+          "wordFrame": 2191,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "debunking_semantic_expert_myth",
       "kind": "body",
       "title": "专家分工 · Expert Specialization",
-      "apparatus": "l04-act4-slot-11",
+      "apparatus": "token-sorter",
       "frames": 2292,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1261
+        875,
+        1493,
+        2022
       ],
       "cues": {
         "open": 0,
-        "mid": 1031,
-        "end": 2247
+        "medical": 609,
+        "law": 730,
+        "journal": 802,
+        "refute": 1022,
+        "token": 1095,
+        "matrix": 1126,
+        "assign": 1429,
+        "punct": 1634,
+        "syntax": 1741,
+        "numbers": 1811,
+        "script": 1917,
+        "micro": 2033
       },
       "captions": [
         [
@@ -931,23 +1718,109 @@
           2292,
           "——它们是纯粹的词法与句法微工匠！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "medical",
+          "word": "medical",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "law",
+          "word": "law",
+          "wordFrame": 730,
+          "kind": "highlight"
+        },
+        {
+          "cue": "journal",
+          "word": "Wall",
+          "wordFrame": 802,
+          "kind": "highlight"
+        },
+        {
+          "cue": "refute",
+          "word": "Hashimoto",
+          "wordFrame": 1022,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token-level",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "single-matmul",
+          "wordFrame": 1126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assign",
+          "word": "assignments",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "punct",
+          "word": "punctuation",
+          "wordFrame": 1634,
+          "kind": "highlight"
+        },
+        {
+          "cue": "syntax",
+          "word": "code",
+          "wordFrame": 1741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numbers",
+          "word": "numbers",
+          "wordFrame": 1811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "script",
+          "word": "Japanese",
+          "wordFrame": 1917,
+          "kind": "highlight"
+        },
+        {
+          "cue": "micro",
+          "word": "micro-specialists",
+          "wordFrame": 2033,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "handoff_to_expert_sizing",
       "kind": "body",
       "title": "专家粒度 · Expert Granularity",
-      "apparatus": "l04-act4-slot-12",
+      "apparatus": "fixed-area-expert-bank",
       "frames": 1832,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1008
+        688,
+        1132,
+        1512,
+        1754
       ],
       "cues": {
         "open": 0,
-        "mid": 824,
-        "end": 1787
+        "router": 91,
+        "axis": 266,
+        "memory": 601,
+        "work": 703,
+        "sixteen": 989,
+        "gshard": 1173,
+        "mixtral": 1193,
+        "cut": 1246,
+        "fine": 1458,
+        "next": 1559,
+        "deepseek": 1667
       },
       "captions": [
         [
@@ -1008,13 +1881,81 @@
         [
           1481,
           1652,
-          "我们将拆解重塑当代开源格局的 D"
+          "我们将拆解重塑当代开源格局的 "
         ],
         [
           1652,
           1832,
-          "eepSeekMoE 架构革命。"
+          "DeepSeekMoE 架构革命。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "router",
+          "word": "router",
+          "wordFrame": 91,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axis",
+          "word": "axis",
+          "wordFrame": 266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 601,
+          "kind": "highlight"
+        },
+        {
+          "cue": "work",
+          "word": "FLOPs",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixteen",
+          "word": "sixteen",
+          "wordFrame": 989,
+          "kind": "number"
+        },
+        {
+          "cue": "gshard",
+          "word": "GShard",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixtral",
+          "word": "Mixtral",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "word": "carve",
+          "wordFrame": 1246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fine",
+          "word": "fine-grained",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Act",
+          "wordFrame": 1559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeekMoE",
+          "wordFrame": 1667,
+          "kind": "highlight"
+        }
       ]
     }
   ]
