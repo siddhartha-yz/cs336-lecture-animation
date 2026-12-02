@@ -1,0 +1,758 @@
+[
+  {
+    "id": "datacenter_as_compute_unit",
+    "sub": "欢迎回到斯坦福 CS336 第八讲。上一讲里，梁佩诗教授带我们拆解了分布式训练的底层通信原语与单步机制。今天，桥本龙典教授将视角直接拉升到真实的万卡超算中心：在前沿大模型时代，真正的计算基本单元早已超越单张显卡，变成了整座数据中心。想要在成千上万张芯片上满负荷训练百亿乃至万亿参数模型，我们必须把四维甚至五维并行策略精密咬合在一起。",
+    "tts": "Welcome back to Lecture Eight of Stanford CS336. Last time, Percy Liang walked through the foundational mechanics and code primitives of parallel training. Today, Tatsunori Hashimoto scales our lens up to real-world superclusters, where the fundamental unit of compute is no longer a single GPU, it is the entire datacenter. Training frontier language models across thousands of accelerators demands orchestrating four or even five distinct parallelism dimensions simultaneously, matching each sharding axis directly to your physical network topology so every chip runs near peak efficiency.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 81010
+  },
+  {
+    "id": "dual_walls_compute_and_memory",
+    "sub": "为什么非得把成千上万台机器捆绑在一起不可？驱动超大规模并行的推手只有两道硬墙：第一道是算力墙，全球顶尖超算集群拥有百亿亿次浮点算力，单张 GPU 连它的零头都够不着，唯有海量芯片协同才能在合理工期内吞吐十万亿词元。第二道是显存墙，庞大模型的权重、梯度、优化器状态与激活值远远撑爆单卡八十吉字节高带宽显存，逼着我们把模型切碎存放。",
+    "tts": "Why go through the operational headache of linking thousands of machines together in the first place? Two unforgiving physical bottlenecks leave us no choice. First is raw compute: frontier pretraining runs demand exaflops of sustained floating-point math over multi-trillion-token corpora, dwarfing what any single GPU could finish in decades. Second is memory capacity: hundred-billion-parameter weights, gradients, optimizer states, and live activations vastly exceed eighty gigabytes of single-chip HBM, forcing us to partition model state cleanly across many accelerators.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 81020
+  },
+  {
+    "id": "intranode_vs_internode_cliff",
+    "sub": "一旦跨出单张显卡，贯穿今天整场推演的第一性原理立刻浮出水面：节点内高速互连与跨节点慢速网络之间横亘着一道近十倍的带宽断崖！以经典的英伟达 H100 八卡服务器为例，机箱内部通过 NVSwitch 全互连，每张显卡独享高达每秒九百吉字节的双向 NVLink 带宽，可一旦跨出机箱走 InfiniBand 或以太网网卡，单卡带宽骤降到每秒五十至一百吉字节，任何无视这道断崖的切分都会当场撞墙。",
+    "tts": "Once we step beyond one accelerator, a single physical divide governs every algorithm we design today: ultra-fast intra-node interconnects versus much slower inter-node networking. Inside a standard eight-GPU NVIDIA H100 server box, NVSwitch links all eight chips at nine hundred gigabytes per second bidirectional NVLink bandwidth per GPU. Step outside that chassis onto four-hundred-gigabit InfiniBand or RoCE Ethernet, however, and per-GPU bandwidth plunges to roughly fifty to one hundred gigabytes per second, creating a brutal tenfold bandwidth cliff right at the server boundary.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 81030
+  },
+  {
+    "id": "collective_equivalence_refresher",
+    "sub": "为了在这座带宽阶梯上精确算账，我们不再逐个追踪底层网络数据包，统一在集合通信原语的抽象层推演通信体积。请牢牢记住上一讲留下的那把黄金代数钥匙：一次把全网梯度求和并广播给所有人的 All-Reduce，在通信总量上严格等价于先做一次归约散播 Reduce-Scatter、再紧接一次全收集 All-Gather！两边都传输两倍参数量的张量，而这道恒等式马上要在第二幕创造免费的显存奇迹！",
+    "tts": "Rather than reasoning about low-level TCP or RDMA packets, we analyze every parallel algorithm cleanly through collective communication primitives like all-reduce, reduce-scatter, all-gather, and all-to-all. Keep one crucial algebraic equivalence from Lecture Seven front and center on the blackboard: executing one all-reduce across N ranks moves two times psi parameter elements, costing the exact same network volume as running one reduce-scatter of size psi followed by one all-gather of size psi! As Hashimoto emphasizes, that exact decomposition will soon buy huge memory savings for free!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 81040
+  },
+  {
+    "id": "gpu_fat_tree_all_to_all_fabric",
+    "sub": "在进入并行算法之前，桥本教授特意对比了两大阵营截然不同的硬件组网哲学。英伟达 GPU 集群信奉「任意点对任意点」的胖树交换哲学：最底层用极速 NVLink 把八张卡锁成紧密计算岛，再通过机柜顶部的叶交换机与跨机柜的脊交换机层层向上汇聚成树。胖树赋予了集群极强的路由灵活性，任意两张显卡都能随时高速对话，代价则是随着规模破万，顶层核心光电交换机的造价与复杂度急剧攀升。",
+    "tts": "Before diving into hardware-agnostic sharding math, Hashimoto contrasts how silicon networking philosophies shape different parallel training playbooks across companies. NVIDIA GPU superclusters embrace a flexible all-to-all switched fat-tree architecture. Eight GPUs wire tightly together at the lowest layer inside each server node, groups of nodes connect into rack pods via leaf switches, and high-radix spine switches bridge pods across the entire datacenter floor. Switched trees route unpredictable traffic flexibly between any pair of GPUs, though multi-tier optical switch fabrics grow increasingly complex and power-hungry as cluster scale climbs.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 81050
+  },
+  {
+    "id": "tpu_3d_torus_neighbor_mesh",
+    "sub": "谷歌 TPU 则走了另一条极简而强悍的路线：三维环面直连网格，简称 3D Torus。TPU 集群在超算切片内部省去了昂贵的中心大交叉开关，让每颗芯片直接伸出高速专线牵手上下左右前后的相邻芯片，并把网格首尾两端环绕回连。无论整个集群扩展到几百还是几千颗芯片，每颗芯片的邻居数量恒定不变，不仅功耗与制造成本极具优势，还能把同等功耗预算全部砸进更宽的邻居链路里。",
+    "tts": "Google TPUs pioneered a strikingly different networking substrate called a three-dimensional toroidal mesh, or 3D torus. Picture accelerators arranged on a regular 3D lattice where every chip wires directly only to its six immediate grid neighbors and boundary edges wrap cleanly around to the opposite face of the cube. Because each chip maintains a constant number of direct neighbor links regardless of pod size, Google eliminates giant central crossbar switches inside a pod and channels that saved power budget into beefier, highly cost-effective direct neighbor links.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 81060
+  },
+  {
+    "id": "topology_workload_convergence_question",
+    "sub": "英伟达首席科学家比尔·达利与谷歌杰夫·迪恩曾就这两种架构展开过经典交锋：TPU 环网极擅长规律可预测的邻居接力通信，GPU 胖树则擅长处理不可预测的随机跨卡流量。那么，为什么就在桥本教授备课当天清晨，谷歌最新发布的下一代 TPU 推理与训练网络竟突然转向了酷似 GPU 的树状全互连交换架构？如果反过来干脆用光纤把几百颗慢芯片暴力全互连，又会付出什么代价呢？",
+    "tts": "NVIDIA's Bill Dally and Google's Jeff Dean famously highlighted how each topology excels at different workloads: TPU torus meshes thrive on predictable neighbor-to-neighbor dense partitions, whereas GPU switched fat-trees thrive on irregular stochastic routing. Why, then, on the very morning Hashimoto prepared this lecture, did Google's newly announced next-generation TPU inference and training fabrics suddenly pivot toward GPU-style switched tree topologies, and what steep physical penalty hits if you instead wire hundreds of slower chips together using brute-force all-to-all fiber optics?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 81070
+  },
+  {
+    "id": "moe_traffic_and_virgo_convergence",
+    "sub": "答案就藏在现代模型架构的剧变里：如今的前沿主力早已全面转向稀疏混合专家模型 MoE！无论训练还是低延迟推理，每个词元都要根据动态门控飞往不同机柜上的专家，全网充斥着狂暴且不可预测的随机全对全通信。正因如此，谷歌在最新推理芯片 TPU 8I 与训练芯片 TPU 8T 的跨机柜 Virgo 网络中果断引入树状全互连交换——上层算法工作负载，正在倒逼两大硬件阵营走向趋同演化！",
+    "tts": "Model architectures forced hardware convergence! Today's frontier models are overwhelmingly sparse Mixture of Experts, hurling tokens unpredictably to scattered experts across racks during both pretraining and latency-sensitive serving. Reading Google's morning announcement right before walking into class, Hashimoto spotted switched tree-style all-to-all connectivity on the new inference TPU and the GPU-like cross-rack Virgo switched network on training chip TPU eight T! Across both hardware ecosystems, dynamic MoE communication patterns are actively driving convergent evolution in supercomputer networking.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 81080
+  },
+  {
+    "id": "huawei_cloudmatrix_384_optical_rack",
+    "sub": "那么如果把全互连哲学推向极致，用高速光模块把几百颗芯片硬连成一张巨网会怎样？这正是华为昇腾 910 超节点 CloudMatrix 384 给出的激进方案！受限于制程，单颗昇腾芯片的矩阵乘算力明显弱于英伟达 H200，但华为专门拿出整柜光纤交换矩阵，把足足三百八十四颗芯片塞进同一个超高带宽全互连域里，靠庞大的芯片规模与暴力光互连硬生生弥补单卡算力短板。",
+    "tts": "What happens if an engineer pushes all-to-all optical switching to its absolute physical extreme? Look at Huawei's Ascend nine ten supernode, CloudMatrix three eighty-four. Because fabrication limits leave each individual Ascend chip noticeably slower at dense matrix multiplications than an NVIDIA H200, Huawei dedicates entire racks of high-speed fiber-optic transceivers and switches to connect three hundred eighty-four chips into one giant unified high-bandwidth domain! By scaling intra-domain connectivity out to nearly four hundred chips at once, optical network brute force offsets weaker single-chip compute.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 81090
+  },
+  {
+    "id": "brute_force_optics_4x_power_tax",
+    "sub": "然而物理定律从不提供免费午餐。仔细核算这套三百八十四卡全光互连机柜的能耗账单，你会发现它的整机功耗高达同等算力英伟达系统的整整四倍！就像当年 Groq 用纯片上静态内存换取极致解码速度却牺牲容量与成本一样，只要愿意支付四倍电费与散热代价，你确实能靠暴力光电互连绕开跨节点通信瓶颈，而在严苛的能效与制造约束下，工程界就必须回归精巧的分层网络。",
+    "tts": "Audit the electrical bill of that three-hundred-eighty-four-chip optical rack, however, and thermodynamics collects an unmistakable toll: total system power consumption runs roughly four times higher than an equivalent NVIDIA cluster! Just like Groq building pure on-chip SRAM processors to eliminate HBM latency at steep wafer and capacity cost, optical brute force solves communication bottlenecks cleanly if you willingly pay a fourfold power penalty, whereas optimizing jointly for power efficiency and manufacturability forces hierarchical network design.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 81100
+  },
+  {
+    "id": "gb200_nvl72_sweet_spot_evolution",
+    "sub": "也正是在能效与互连规模的权衡甜点上，英伟达也在稳步扩大单座高速孤岛的版图：新一代 Blackwell GB200 NVL72 通过液冷机柜铜缆背板，将统一 NVLink 高速域从传统的八张 GPU 一举扩张到七十二张 GPU，机柜之间再衔接 InfiniBand 胖树。无论超算底座是八卡节点、七十二卡机柜还是 TPU 环网，「快链路在里、慢链路在外」的分层铁律始终如一。",
+    "tts": "Seeking a power-efficient middle ground on the GPU side, NVIDIA's Blackwell GB200 NVL72 uses dense liquid-cooled copper backplanes to expand one coherent NVLink island from eight GPUs in a single server chassis up to seventy-two GPUs across a full rack, then links racks outward via InfiniBand fat-trees. Whether your fast local domain spans eight chips, seventy-two chips, or a TPU torus slice, every supercomputer exhibits fast inner wires and slower outer wires across the cluster.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 81110
+  },
+  {
+    "id": "data_vs_model_parallel_roadmap",
+    "sub": "摸清了底层的硅片与光纤地图，接下来我们正式推开大模型并行算法工具箱。整套战法分为两大流派：第一派是「数据并行家族」，切分训练批次、同步梯度与参数；第二派是「模型并行家族」，把网络层、矩阵宽度、上下文序列乃至稀疏专家切碎分驻各卡、彼此传递激活值。有趣的是两派边界在最深处还会奇妙交汇——让我们先迈入第二幕，从最优雅的 ZeRO 显存算术算起。",
+    "tts": "With that physical hardware map firmly in mind, our overarching goal across the datacenter is lossless scaling of both compute throughput and memory capacity. Algorithmic techniques divide broadly into two camps: data parallelism, which partitions training batches across accelerators while synchronizing weights and gradients, and model parallelism, which slices layers, matrices, token sequences, or sparse experts across chips while passing activations across links. Intriguingly, the boundary between those two camps blurs almost immediately as Act Two opens the ZeRO memory trilogy.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 81120
+  },
+  {
+    "id": "naive_ddp_zero_memory_scaling",
+    "sub": "进入第二幕，我们先审视最朴素的数据并行基线 DDP。假设全局批大小为 B，集群共有 N d 张显卡，每张卡分到 B 除以 N d 条样本独立跑完前向与反向传播，随后调用一次 All-Reduce 把全网梯度加总同步，通信开销等于两倍参数元素量。算力扩展性堪称完美，但显存扩展性却是彻头彻尾的零：每张显卡都原封不动地克隆了整套模型状态，哪怕堆上一千张卡，单卡装不下的模型照样装不下！",
+    "tts": "Stepping into Act Two, start with the simplest baseline: naive Distributed Data Parallel, or DDP. Given global batch size B across N d machines, each GPU takes a local mini-batch of B over N d examples, computes local gradients independently, and synchronizes gradients via one all-reduce moving two times psi parameter elements, or four psi bytes in sixteen-bit precision. Compute throughput scales linearly, yet memory scaling is literally zero because every single GPU replicates the entire model state.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 82010
+  },
+  {
+    "id": "adamw_16_psi_byte_audit",
+    "sub": "单卡要存的模型状态究竟有多大？初看以为只是存一份参数，细算混合精度 AdamW 的字节账本才会倒吸一口凉气！设模型参数总数为 Ψ：前向与反向采用十六比特 BF16，模型参数占 2Ψ 字节，梯度缓冲占 2Ψ 字节；真正的显存吞金兽藏在优化器状态里——为了数值稳定，AdamW 必须用三十二比特 FP32 维护一份主权重副本占 4Ψ、一阶动量 m 占 4Ψ、二阶方差 v 占 4Ψ，优化器独占 12Ψ，总计整整 16Ψ 字节！",
+    "tts": "At first glance you might think storing a model just means storing its weights, yet exact byte accounting for mixed-precision AdamW reveals a far worse picture. For a model with psi parameters, sixteen-bit BF16 weights consume two psi bytes and BF16 gradients consume another two psi bytes. Stability during small parameter updates requires thirty-two-bit FP32 optimizer state: four psi bytes for FP32 master weights, four psi for first moment m, and four psi for second moment v, totaling twelve psi in the optimizer and sixteen psi bytes overall!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 82020
+  },
+  {
+    "id": "ddp_120gb_redundancy_waste",
+    "sub": "把 16Ψ 代入具体模型算一笔实账：哪怕只是一个七十五亿参数的稠密模型，仅静态模型状态就需要 16 乘 7.5 等于 120 吉字节显存！这意味着在八十吉字节显存的 A100 显卡上，连七十亿参数级别的模型都塞不进朴素 DDP，而在六十四卡集群里，我们竟然把同一份 120 吉字节的优化器与权重足足重复抄写了六十四遍，四分之三的宝贵显存全浪费在静态冗余副本上！",
+    "tts": "Plug concrete numbers from Rajbhandari and colleagues' ZeRO paper into sixteen psi and watch HBM vanish. Even a modest seven-point-five-billion-parameter model demands sixteen times seven point five, or one hundred twenty gigabytes of static state before processing a single token! On eighty-gigabyte A100 GPUs, naive DDP cannot even fit a seven-billion-parameter model, while a sixty-four-GPU DDP cluster wastefully stores sixty-four identical copies of that exact same one-hundred-twenty-gigabyte state across the room!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 82030
+  },
+  {
+    "id": "zero_stage1_optimizer_sharding",
+    "sub": "微软 DeepSpeed 团队提出的零冗余优化器 ZeRO，决定向这份惊人的重复宣战。ZeRO 第一阶段先拿占大头的 12Ψ 优化器状态开刀：每张 GPU 依然保留完整的 2Ψ 参数与 2Ψ 梯度，但把 12Ψ 的 FP32 主权重与一二阶动量均匀切分成 N d 份，0 号卡只负责维护和更新第 0 段参数，其余卡各管一段。单卡静态显存当场降为 4Ψ 加 12Ψ 除以 N d，六十四卡上从 120 吉字节骤降到 31.4 吉字节！",
+    "tts": "Zero Redundancy Optimizer, or ZeRO, attacks that wasteful replication across three clean stages. Because optimizer states swallow three-quarters of static memory, ZeRO Stage One shards only the twelve-psi FP32 master weights and Adam moments across all N d accelerators while keeping full two-psi parameters and two-psi gradients everywhere. Each rank owns and updates just one-over-N-d of the parameters, dropping per-GPU memory to four psi plus twelve psi over N d, or from one hundred twenty gigabytes down to thirty-one point four across sixty-four GPUs!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 82040
+  },
+  {
+    "id": "zero_stage1_comm_cost_question",
+    "sub": "慢着，天下真有白捡近四倍显存压缩的好事吗？我们来跟踪 ZeRO 第一阶段的完整更新闭环：每张卡用各自的数据算出全套梯度后，必须先把梯度发给对应参数分片的「责任卡」，等每张卡用本地动量更新完自己那一段权重后，还得把更新好的最新参数重新广播回全网每一张卡。把朴素 DDP 的单步同步拆成一收一发两轮跨卡通信，网络总开销会不会翻倍暴涨呢？",
+    "tts": "Hold on: intuition insists there is no free lunch in distributed systems, so what communication price do we pay for sharding the optimizer? Trace one ZeRO Stage One step carefully. After every GPU computes full local gradients on its own data slice, workers must first send summed gradient shards to whichever rank owns each parameter slice, run local AdamW updates, and then broadcast freshly updated weights back to everyone. Doesn't replacing DDP's single collective with two separate network phases increase total communication volume?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 82050
+  },
+  {
+    "id": "zero_stage1_free_lunch_reveal",
+    "sub": "一分钱额外带宽都不用多花！回想第一幕铺垫的那道集合通信恒等式：第一轮分发梯度时，0 号卡根本不需要全量梯度，只需接收第 0 段梯度的累加和，这恰恰是一次传输量为 1Ψ 的归约散播 Reduce-Scatter；本地 AdamW 更新完第 0 段参数后，第二轮广播最新 BF16 权重恰恰是一次传输量为 1Ψ 的全收集 All-Gather。1Ψ 加 1Ψ 等于 2Ψ，与朴素 DDP 的单次 All-Reduce 分毫不差，四倍显存收益纯属免费午餐！",
+    "tts": "It costs literally zero extra bytes of communication! Recall our golden collective equivalence from Act One. First, because Rank k only updates its own one-over-N-d slice of weights, nobody needs full summed gradients anymore, so ranks run one reduce-scatter moving exactly one psi parameter elements. After local AdamW updates finish, ranks run one all-gather moving one psi elements to broadcast updated BF16 weights back to all peers. One psi plus one psi equals two psi, matching naive DDP's all-reduce identically for a true free lunch!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 82060
+  },
+  {
+    "id": "zero_stage2_incremental_grad_sharding",
+    "sub": "既然第一阶段完全免费，ZeRO 第二阶段顺势把 2Ψ 的梯度缓冲也一并切分！你可能会问：反向传播不先把整张梯度算出来，怎么切分？答案是一招干净利落的系统流式技巧：反向传播本就是从最后一层往第一层逐层倒推的，每算完一层梯度，当场立刻发起 Reduce-Scatter 把归属各卡的分片发走，紧接着原地释放非本卡负责的梯度显存！通信总量依旧锁死在 2Ψ，单卡显存进一步降至 2Ψ 加 14Ψ 除以 N d，六十四卡仅需 16.6 吉字节！",
+    "tts": "Having saved twelve psi for free, ZeRO Stage Two shards the two-psi gradient buffer too! That sounds tricky at first because Stage One materialized the full gradient vector before scattering. The fix is an incremental backward sweep: as backpropagation walks backward layer by layer, the moment one layer's gradients finish computing, immediately reduce-scatter them to their owning workers and free the non-owned gradient memory right away! Incremental scattering moves the exact same two psi total volume as DDP while cutting memory to two psi plus fourteen psi over N d, or sixteen point six gigabytes!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 82070
+  },
+  {
+    "id": "zero_stage3_fsdp_full_sharding",
+    "sub": "把这套「用完即焚、按需拉取」的流式思想推向终极形态，就诞生了 ZeRO 第三阶段——也就是 PyTorch 生态中大名鼎鼎的全分片数据并行 FSDP！连最后那 2Ψ 的模型参数本身也彻底切碎平摊到 N d 张显卡上，平时每张卡只静静持有全网 16Ψ 状态的 N d 分之一！六十四张显卡并肩作战时，原本高达 120 吉字节的静态显存直接雪崩式缩减到每卡区区 1.9 吉字节，八卡 A100 也能轻松装下五百亿参数大模型！",
+    "tts": "Push that exact incremental on-demand streaming idea all the way to the two-psi model parameters themselves, and you unlock ZeRO Stage Three, implemented natively in PyTorch as Fully Sharded Data Parallel, or FSDP! Now weights, gradients, and optimizer states are all partitioned across N d ranks, driving static memory all the way down to sixteen psi divided by N d! Across sixty-four GPUs, our one-hundred-twenty-gigabyte model collapses to just one point nine gigabytes per chip, letting eight eighty-gigabyte A100s fit fifty-billion-parameter models and scaling linearly onto larger H200s!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 82080
+  },
+  {
+    "id": "fsdp_3psi_communication_ledger",
+    "sub": "FSDP 在底层究竟怎样跑通整张计算图？前向传播走到第 l 层时，临时调用一次 All-Gather 拼齐该层完整权重，算完前向激活立刻把别人的权重分片释放清零；反向传播倒退回第 l 层时，再次按需 All-Gather 拼齐该层权重，算出梯度后当场执行 Reduce-Scatter 发走梯度并再次释放权重！桥本教授在答疑中特别点明：虽然每层都通信，但每层只传 Ψ 除以 L 的小切片，全网累加恰好是两次 All-Gather 加一次 Reduce-Scatter，总通信量 3Ψ，仅比 DDP 多花五成带宽！",
+    "tts": "As Hashimoto clarified during classroom questions, unlike pipelining, every FSDP GPU still executes every layer of the network from start to finish, streaming weights transiently on demand. Before layer l's forward pass, ranks all-gather layer l's weights, compute forward activations, and immediately free unowned shards. During backpropagation, ranks all-gather layer l's weights a second time, compute gradients, reduce-scatter gradients to owners, and free weights again! Summing L per-layer ops of size psi over L yields two all-gathers plus one reduce-scatter, or three psi total communication, just one point five times DDP!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 82090
+  },
+  {
+    "id": "fsdp_dual_stream_prefetch_overlap",
+    "sub": "多出来的五成通信会不会让张量核心干等网络？PyTorch FSDP 用「计算流与通信流双轨重叠」给出了漂亮解法：当 GPU 计算流正在满负荷执行第 0 层前向矩阵乘法时，独立的 GPU 通信流已经在后台异步预取第 1 层的参数 All-Gather；第 0 层刚算完，第 1 层完整权重恰好提前落地！只要单层计算耗时盖过单层传输耗时，整整 3Ψ 的网络搬运就能完美隐身在矩阵乘阴影之下，跑出逼近单卡的极高算力利用率。",
+    "tts": "Why doesn't paying three psi communication across dozens of layers crush GPU utilization? PyTorch FSDP hides nearly the entire communication cost using separate CPU dispatch, GPU compute, and GPU communication streams! While the compute stream executes forward matrix multiplications for layer zero, the communication stream asynchronously prefetches the all-gather for layer one in parallel, then prefetches layer two during layer one! Whenever matmul compute runs longer than network transfer, that extra all-gather hides seamlessly underneath math, delivering per-GPU utilization remarkably close to single-chip speed.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 82100
+  },
+  {
+    "id": "critical_batch_size_scaling_wall",
+    "sub": "既然 FSDP 既极简优雅又能把静态显存除以 N d，桥本教授笑着感叹「真希望第八讲到此圆满下课」——可惜两道硬墙逼着我们继续往深水区进发！第一道墙叫「临界批大小」：数据并行每多加一张显卡，至少要消耗一条训练样本，一万张卡就意味着每步全局批大小至少破万。一旦批大小跨过临界拐点，继续堆大单步样本带来的损失下降收益急剧衰减，远不如把算力拆成更多步串行梯度更新划算！",
+    "tts": "Hashimoto jokes that he wishes Lecture Eight could wrap up right here with clean, modular FSDP, which you will even code as a lightweight module wrapper in your assignment. Unfortunately, two hard walls force us beyond pure data parallelism. First, every data-parallel rank consumes at least one batch example, capping N d at global batch size B. Push B past the critical batch size, and extra parallel examples yield sharply diminishing loss reduction compared to taking sequential SGD steps, stalling pure data-parallel scaling.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 82110
+  },
+  {
+    "id": "unsharded_activation_wall_bridge",
+    "sub": "第二道硬墙来自「动态激活显存」：无论是 ZeRO 一二阶段还是 FSDP，本质上都只是给单卡计算套了一层参数收发外壳，每张卡在算每一层时依然要独立吞吐完整的微批次样本，并把全套前向激活值原封不动地留在本地显存里等待反向传播！面对既不消耗全局批大小、或者能直接切碎激活显存的迫切需求，我们必须在第三幕迈入真正的模型并行世界——先从沿深度切层的流水线并行开始。",
+    "tts": "Second, ZeRO Stages One, Two, and Three only shard parameters, gradients, and optimizer states, leaving dynamic activation memory completely untouched! Because each FSDP rank still executes full forward layers on its local batch slice, full intermediate activations pile up in HBM across every layer for backpropagation. Scaling giant models without blowing out activation HBM or exhausting our global batch-size budget forces us into genuine model parallelism, starting in Act Three with Pipeline Parallelism.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 82120
+  },
+  {
+    "id": "weights_vs_activations_paradigm_shift",
+    "sub": "欢迎来到第三幕。请先抓准模型并行与 FSDP 最核心的范式分野：在 FSDP 里，飞来飞去的是庞大的参数与梯度切片；而在模型并行里，参数稳稳扎根在各自的显卡上，跨卡飞驰的变成了层间「激活值」与反向「偏导数」。最符合直觉的模型切法莫过于沿网络深度横着切刀——这就是流水线并行 PP：把三十二层网络四等分，0 号卡驻留第 1 到 8 层，1 号卡驻留第 9 到 16 层，依此类推。",
+    "tts": "Welcome to Act Three. Mark the sharp conceptual boundary as we cross from FSDP into genuine model parallelism: under FSDP, weight shards flew across the network before and after every layer while computations stayed local, whereas under model parallelism, weights stay permanently stationed on distinct GPUs and intermediate activations fly across the wires! Cutting a deep Transformer layer by layer along its depth axis gives Pipeline Parallelism, or PP, assigning consecutive blocks of layers across P sequential accelerator stages.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 83010
+  },
+  {
+    "id": "pp_point_to_point_slow_link_advantage",
+    "sub": "工程圈有句名言：「分布式代码原本清晰易懂，直到有人写进了流水线并行。」既然流水线代码如此拧巴，为什么万卡集群偏偏离不开它？课堂提问一语道破天机：流水线并行拥有全场最省带宽的极致通信体质！相邻阶段之间无需全网广播参数，只做一对一的点对点传输，每次仅发送尺寸为微批大小 b 乘序列长 S 乘隐藏维 H 的边界激活张量，因此天生适合架设在跨机柜、跨机房最慢的网络链路上！",
+    "tts": "Systems folklore warns that parallel training code looks clean and understandable right up until somebody implements pipeline parallelism. Why put up with that notorious engineering complexity? As Hashimoto explained in classroom Q and A, pipeline parallelism enjoys unmatched communication frugalness compared to weight collectives! Stage p communicates strictly point to point with adjacent Stage p plus one, sending only a single compact boundary activation tensor of size micro-batch b times sequence length S times hidden dimension H, making PP ideal for your slowest cross-rack, cross-pod, or cross-datacenter links!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 83020
+  },
+  {
+    "id": "naive_pipeline_stop_and_wait_bubble",
+    "sub": "然而，如果你天真地把一整批数据直接塞进四级流水线，画出的时间轴会让人欲哭无泪：当 0 号卡吭哧计算第一阶段前向时，1、2、3 号卡全部黑屏空转；等激活传给 1 号卡，其余三张卡又接着干等，反向传播再倒着空等一轮。任何时刻四张昂贵的旗舰显卡里永远有三张在彻底摸鱼，整片空白闲置区就是臭名昭著的「流水线气泡」，算力利用率惨跌到四分之一！",
+    "tts": "Run one monolithic batch sequentially through a four-stage pipeline, however, and the resulting GPU timeline is truly dismal. Sweep time from left to right across four accelerators each holding a quarter of the layers: GPU zero runs forward then sits completely idle while GPUs one, two, and three take turns one by one, before backpropagation trickles backward one chip at a time! Three out of four expensive GPUs sit dark at every instant inside a massive idle void called the pipeline bubble, dropping cluster utilization to twenty-five percent.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 83030
+  },
+  {
+    "id": "gpipe_microbatching_bubble_formula",
+    "sub": "怎么把闲置气泡挤出去？谷歌 GPipe 给出了经典流水线解法：把一个大批次切碎成 M 个微批次，像工厂传送带一样紧挨着鱼贯送入！0 号卡刚算完第 1 个微批次推给 1 号卡，立刻马不停蹄接手第 2 个微批次。算一下几何面积就知道：P 个阶段首尾启动与排空总共闲置 P 减 1 个时间格，有效计算占 M 个时间格，气泡与有效计算之比精确等于 (P − 1) 除以 M——想把气泡压近零，就必须拿大微批数 M 去换，再次消耗宝贵的全局批大小预算！",
+    "tts": "GPipe shrinks that idle void by slicing each mini-batch into M smaller micro-batches fed back to back like an assembly line! Right after GPU zero passes micro-batch one upward to GPU one, GPU zero immediately starts computing micro-batch two. Across P stages and M micro-batches, warm-up and drain leave P minus one idle step equivalents against M active steps, so the bubble-to-compute ratio scales as P minus one divided by M. Crushing that bubble requires large M, once again consuming our finite global batch-size resource!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 83040
+  },
+  {
+    "id": "gpipe_vs_1f1b_activation_cap",
+    "sub": "可一旦为了压小气泡把微批数 M 开到六十四甚至一百二十八，GPipe 又撞上了显存爆炸陷阱：它必须一口气跑完全部 M 个微批次的前向，才开始跑第一个反向，逼着 0 号卡在显存里同时囤积 M 份前向激活！一前一后调度法 1F1B 漂亮地解开了死结：只要首个微批次抵达末级跑完前向，立刻原地掉头启动反向传播，让各级进入「算一拍前向、紧接一拍反向、当场释放一份旧激活」的稳态循环——气泡比例丝毫不增，在途激活峰值却从 M 份骤然封顶在阶段数 P 份！",
+    "tts": "Making M huge to shrink that bubble triggers GPipe's memory trap: executing all M forwards before starting backpropagation forces Stage zero to stash M simultaneous sets of live micro-batch activations in HBM! One-Forward-One-Backward scheduling, or one F one B, rescues HBM without widening the bubble. As soon as micro-batch one finishes forward on the final stage, it turns around into backward immediately, locking every stage into alternating one forward and one backward so old activations free right away, capping peak stored activations strictly at P instead of M!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 83050
+  },
+  {
+    "id": "megatron_batch_sweep_empirical_curve",
+    "sub": "翻开英伟达 Megatron 团队发布的吞吐实测曲线，1F1B 流水线的脾性一目了然：当全局批大小充裕、微批次数量 M 远大于流水线级数 P 时，多级流水线的单卡每秒浮点吞吐几乎紧贴无流水线理想上限；可一旦批大小受限、M 不够大，(P − 1) 除以 M 的首尾气泡就会迅速啃食有效算力，级数切得越细，吞吐滑坡就越陡峭。",
+    "tts": "Plot achieved teraflops per GPU across batch sizes and pipeline depths from NVIDIA's Megatron benchmarks, and that exact P-minus-one-over-M equation governs every curve on the chart. When global batch sizes are generous enough to stream dozens of micro-batches M through the pipe, utilization approaches single-stage efficiency even on deep pipelines. Restrict the global batch size, however, and idle warm-up and flush bubbles rapidly degrade throughput, opening a steep performance penalty gap as stage count P increases.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 83060
+  },
+  {
+    "id": "interleaved_1f1b_virtual_stages",
+    "sub": "在不增大批大小 M 的前提下，能不能把气泡再砍一刀？Megatron 提出了交错式虚拟流水线 Interleaved 1F1B：不再让每张显卡死守一段连续层，而是循环分摊 v 段不相邻的薄层切片——比如四卡切十六层时，0 号卡兼管第 1 至 2 层与第 9 至 10 层。由于每段切片耗时缩为原来的 v 分之一，微批次流转更快，流水线气泡当场缩小为原来的 v 分之一，代价则是跨节点点对点通信频次同步增加 v 倍。",
+    "tts": "Can clever scheduling shrink that bubble further without demanding a larger global batch size? Megatron's interleaved one F one B assigns v smaller non-contiguous virtual stages to each GPU in a round-robin cycle: across four GPUs and sixteen layers with v equals two, GPU zero hosts layers one to two plus layers nine to ten. Because each micro-batch traverses each virtual stage in one-over-v the time, pipeline warm-up and drain shrink by one over v, trading v times more point-to-point activation hops across nodes for substantially higher compute utilization.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 83070
+  },
+  {
+    "id": "backward_critical_path_question",
+    "sub": "即便用上交错调度，只要把反向传播看作一块耗时约为前向两倍的实心铁板，首尾两端似乎注定残留气泡——因为上游阶段必须拿到下游阶段传回的激活偏导数才能动工。但桥本教授请大家拿放大镜剖开线性层 Y = X W 的反向计算图：反向传播内部其实包含哪两桩截然不同的矩阵乘法？它们俩真的都卡在上游显卡苦苦等待的关键路径上吗？",
+    "tts": "Even under interleaved virtual schedules, pipeline warm-up and drain bubbles appear mathematically unavoidable so long as we treat each backward pass as one monolithic block taking roughly twice the compute time of forward. Look closer inside the backpropagation graph of any linear layer Y equals X times W, however: what two distinct matrix multiplications actually occur inside that backward pass, and do both of those operations truly sit on the critical path blocking the upstream pipeline stage from starting work?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 83080
+  },
+  {
+    "id": "zero_bubble_b_and_w_split_reveal",
+    "sub": "Sea AI Lab 提出的「零气泡流水线并行」揪出了这个惊艳全场的盲点！线性层反向传播干了两件各自耗时约一倍前向的事：第一件记作 B，用输出梯度右乘权重转置算出输入激活偏导 dX，它死死卡在关键路径上，上游显卡不拿到 dX 一步都动不了；第二件记作 W，用输入转置右乘输出梯度算出本地权重梯度 dW——它在计算图上纯属一枚「叶子节点」，直到全步结束做优化器更新前，没有任何人急着等它！",
+    "tts": "Zero-Bubble Pipeline Parallelism from Sea AI Lab unlocks a remarkable computation-graph insight! At every layer, backpropagation performs two separate matrix multiplications of roughly equal cost: operation B multiplies output gradients by transposed weights to propagate input activation derivatives dX backward, while operation W multiplies transposed inputs by output gradients to compute local weight derivatives dW! Upstream Stage p minus one stalls until B finishes, whereas W is a pure leaf node on the graph that nothing depends on until the final optimizer step!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 83090
+  },
+  {
+    "id": "zero_bubble_gap_filling_schedule",
+    "sub": "看清 B 与 W 的依赖差异后，魔术就发生了：每当反向信号抵达本卡，先火速只算耗时减半的 B 并立刻把偏导传给上游阶段，让整条反向链路的周转延迟当场腰斩；至于被拆出来的本地权重梯度计算 W，统统暂存进待办池，像流沙一样精准填入原本空置的首尾气泡缝隙！无需改动一毫数学精度，整张流水线甘特图几乎被严丝合缝地填满，真正逼近零气泡极限！",
+    "tts": "Decouple critical-path B from leaf-node W, and those stubborn pipeline bubbles melt away! Every stage executes B as urgently as possible so partial derivatives race upstream twice as fast, while holding local W weight-gradient matmuls in reserve and slotting them cleanly into idle warm-up and drain gaps across the timeline! Although scheduler code grows substantially more intricate than standard one F one B, splitting B and W fills almost the entire pipeline schedule with exact synchronous gradients!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 83100
+  },
+  {
+    "id": "deepseek_dualpipe_schedule_preview",
+    "sub": "DeepSeek 团队在 DeepSeek-V3 中还将这套拆解艺术推向了双向极致，设计出著名的 DualPipe 双向流水线：同时从流水线首尾两端相向注入微批次流，精密编排前向、反向输入导数 B 与权重导数 W 的交错节拍，甚至把跨节点的全对全通信彻底掩埋进计算块内部。这份令人拍案叫绝的工业级图纸，我们将在第七幕终极复盘时完整拆开。",
+    "tts": "DeepSeek elevated that exact scheduling craft even further inside DeepSeek V3 with bidirectional DualPipe, launching two symmetric micro-batch streams simultaneously from opposite ends of a sixteen-stage pipeline while splitting backward chunks into critical-path B and deferred W so cross-node communication hides completely behind local Tensor Core matmuls! Looking at those tightly packed schedules made Hashimoto remark on how extraordinarily creative modern systems engineering has become, previewing our full DeepSeek V3 case study in Act Seven.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 83110
+  },
+  {
+    "id": "depth_to_width_tp_handoff",
+    "sub": "小结第三幕：流水线并行沿「深度轴」切分网络，靠小巧的点对点激活传输征服了慢速跨节点网络，但它依然要消耗微批预算 M，且无法把单层超大矩阵或单微批激活拆小。模型既有深度也有宽度——如果我们转过九十度，直接挥刀切开每一层内部的矩阵「宽度轴」会怎样？第四幕，我们进入英伟达 Megatron 张量并行与序列并行的精妙代数配对。",
+    "tts": "Stepping back from Act Three, Pipeline Parallelism slices Transformers cleanly along the depth dimension over slow cross-node wires and composes seamlessly with Data Parallelism, yet it still consumes global batch budget on micro-batches and leaves individual wide matrices unsplit. Since neural networks scale along both depth and width, what happens when we turn our knife ninety degrees and slice weight matrices along width inside every layer? Act Four unpacks Megatron Tensor Parallelism and Sequence Parallelism.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 83120
+  },
+  {
+    "id": "naive_width_sharding_sync_trap",
+    "sub": "步入第四幕，我们先看沿宽度切分矩阵的张量并行 TP。原理其实和单卡分块矩阵乘一脉相承：把大矩阵切成子块分给多张显卡并行相乘，再把部分和加起来。但前馈网络 MLP 夹着两层矩阵乘与中间一道非线性激活 Z = GeLU(X A) B：如果笨拙地把 A 和 B 按同样方向切分，算完第一层 X A 就必须做一次全网通信拼齐向量，才能过非线性函数 GeLU，每层通信次数直接翻倍！",
+    "tts": "Entering Act Four, Tensor Parallelism, or TP, slices wide weight matrices across accelerators using the same block-matrix identities behind single-GPU SRAM tiling. Consider a Transformer MLP computing Z equals GeLU of X times A, multiplied by down-projection B. If you naively split A row-wise so GPUs hold partial sums of X times A, nonlinear GeLU cannot distribute over addition, forcing a blocking collective synchronization right in the middle of the MLP before B can even start!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 84010
+  },
+  {
+    "id": "megatron_mlp_column_row_pairing",
+    "sub": "Shoeybi 等人在 Megatron-LM 中亮出了教科书级的「列切加行切」绝配！第一层升维矩阵 A 竖着按列切成 [A₁ | A₂]，输入 X 乘完后两张卡各自手握左半列与右半列特征；由于 GeLU 或 SwiGLU 是逐元素独立运算，根本不需要跨列交互，两张卡零通信原地算完非线性激活得到 [Y₁ | Y₂]！紧接着第二层降维矩阵 B 横着按行切成上下两半 [B₁ ; B₂]，恰好对位算出局部外积和 Y₁B₁ + Y₂B₂，整座 MLP 前向只需在出口做唯一一次 All-Reduce！",
+    "tts": "Shoeybi and colleagues eliminated that mid-layer stall in Megatron-LM by pairing a column-parallel cut with a row-parallel cut! Split up-projection A column-wise into A one beside A two. Because elementwise GeLU or SwiGLU acts independently on each hidden coordinate without mixing columns, each GPU applies the nonlinearity locally on X times A i with zero network communication! Then split down-projection B row-wise into B one stacked above B two, so partial products Y one B one plus Y two B two sum via just one single all-reduce at the MLP exit!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 84020
+  },
+  {
+    "id": "conjugate_f_and_g_autograd_duality",
+    "sub": "亲手实现张量并行时，必须留意前向与反向算子之间那对工整的「共轭对偶律」：在 MLP 入口处记算子 f、出口处记算子 g。前向传播时，入口 f 是零开销恒等复制，把同一份输入 X 喂给两路列切矩阵，出口 g 则是汇总局部和的 All-Reduce；一旦进入反向传播求导，这对算子刚好首尾翻转——出口处反向偏导经 g 原样直通各路，而入口处两路对输入 X 的偏导分支则必须经 f 执行一次 All-Reduce 累加汇合！",
+    "tts": "Implementing Megatron TP cleanly in autograd hinges on the exact conjugate duality between entry operator f and exit operator g. During the forward pass, entry operator f is a zero-communication identity feeding replicated X into every column shard, while exit operator g executes an all-reduce summing partial outputs. During backpropagation, those two operators flip roles completely: upstream gradients pass straight through g as an identity, while entry operator f runs an all-reduce summing partial input derivatives from all shards!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 84030
+  },
+  {
+    "id": "multi_head_attention_tp_sharding",
+    "sub": "多头自注意力模块竟也能严丝合缝地套用同一套「列切加行切」模板！多头注意力天生由 a 个彼此独立的注意力头并排组成：把查询、键、值投影矩阵按列沿「注意力头维度」均匀分给 T 张显卡，每张卡独自承包 a 除以 T 个完整的头，从点积打分、Softmax 归一化到值向量加权全程在本地闭环、零跨卡通信；最后把输出投影矩阵 Wₒ 横着按行切分，出口再配一次 All-Reduce。整层 Transformer 前向加反向总共只需四次 All-Reduce！",
+    "tts": "Multi-head self-attention maps onto that exact same column-then-row template! Partition the query, key, and value projection matrices column-wise across attention heads so each of T GPUs owns a over T complete heads, running scaled dot products, softmax, and value aggregation completely locally with zero cross-GPU communication. Slice output projection W O row-wise across those head shards and sum at the exit with one all-reduce, leaving lightweight ops like LayerNorm and MoE routers replicated and totaling just two forward and two backward all-reduces per Transformer block!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 84040
+  },
+  {
+    "id": "tp_nvlink_8gpu_cliff_vs_tpu_torus",
+    "sub": "既然张量并行既没流水线气泡、又不占用全局批大小，为什么不在 GPU 集群上开到六十四路甚至一百二十八路？算一笔带宽账就清醒了：流水线每段只点对点发一次 b S H，而张量并行每一层前反向都要在计算关键路径上阻塞式跑四次集合通信，搬运量高达约 8 倍 b S H！在单机八卡每秒九百吉字节的 NVLink 内部，TP 开到 8 如鱼得水，一旦跨出单机走慢十倍的网卡，吞吐当场断崖跳水；反观无单机边界的谷歌 TPU 环网，则能把 TP 推向大得多的并行度！",
+    "tts": "Since Tensor Parallelism introduces zero pipeline bubbles and consumes zero global batch budget, why not push TP across sixty-four GPUs? Check the blocking communication bill: whereas Pipeline Parallelism sends just b times S times H point to point at stage boundaries, every single TP Transformer layer executes four blocking all-reduces moving roughly eight times b S H volume directly on the critical path! Inside one eight-GPU NVLink box, TP up to eight flies, yet crossing nodes onto tenfold slower InfiniBand craters throughput immediately, whereas uniform TPU torus meshes sustain far wider TP!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 84050
+  },
+  {
+    "id": "dynamic_activation_hump_profile",
+    "sub": "解决了权重的横竖切分，现在桥本教授带我们直面最容易被初学者忽略的隐形显存杀手——动态激活值！打开 PyTorch 显存分析器的真实时间轴剖面图，你会看到绿色的模型参数与黄色的优化器状态只是底下平平的一层底座；随着前向传播逐层推进，为了反向求导不得不保留的红色「激活显存」一路堆成高耸入云的驼峰，在刚跨入反向传播那一刻冲上整场训练的显存最高峰，在长序列大模型上甚至把参数显存远远甩在脚下！",
+    "tts": "Having split parameters across depth and width, Hashimoto zooms in on the dynamic memory culprit beginners routinely overlook: intermediate activations! Inspect an actual PyTorch memory profiler trace across one training step, and static parameters plus optimizer states sit as a flat floor at the bottom, while forward activations climb layer after layer into a towering red mountain peaking right after backpropagation begins! At modern model widths and context lengths, live activations completely dwarf parameter memory, making exact activation accounting mandatory.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 84060
+  },
+  {
+    "id": "exact_34sbh_activation_byte_formula",
+    "sub": "Korthikanti 等人在序列并行论文里将单层激活显存算到了字节级：无并行时精确等于 s b h 乘 (34 + 5 a s / h) 字节！其中 s 为序列长、b 为微批大小、h 为隐藏维、a 为头数：24 s b h 来自 MLP 与注意力投影中间态，10 s b h 来自两次 LayerNorm、Dropout 掩码与残差输入备份，第二项 5 a s² b 则来自二次方膨胀的 Softmax 概率与丢弃图！",
+    "tts": "Korthikanti and colleagues derived the exact per-layer mixed-precision activation byte formula for a standard Transformer block. Without parallelism, storing every activation needed for backprop consumes s times b times h multiplied by thirty-four plus five a s over h bytes per layer, where s is sequence length, b is micro-batch, h is hidden dimension, and a is attention heads: twenty-four s b h sits inside MLP and QKV projections, ten s b h sits in LayerNorms, dropouts, and residual inputs, plus five a s over h from quadratic softmax maps!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 84070
+  },
+  {
+    "id": "tp_10sbh_unsharded_floor_question",
+    "sub": "现在开启 T 路张量并行，再核对一遍这道显存公式：MLP 与投影的 24 s b h 以及注意力的二次项全都顺理成章地除以了并行度 T，偏偏剩下那团高达 10 s b h 的归一化层 LayerNorm、Dropout 与主干残差输入，在每张显卡上依旧原样复制、分毫无减！哪怕你有谷歌上千颗芯片开大 TP，这 10 s b h 的铁底依然纹丝不动。怎样才能不增加一字节额外通信量，把这最后 10 s b h 也干净利落地除以 T 呢？",
+    "tts": "Now turn on T-way Tensor Parallelism and check which terms shrink inside that per-layer byte equation. Splitting MLPs and attention heads divides the twenty-four s b h projection tensors and the five a s over h attention maps cleanly by T, yet ten s b h from LayerNorms, dropouts, and shared attention-and-MLP input residuals remains completely unsharded on every chip! Even across massive TPU tensor-parallel pods, that ten s b h penalty persists. How can we divide that stubborn ten s b h floor by T at zero extra communication cost?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 84080
+  },
+  {
+    "id": "sequence_parallelism_zero_cost_reveal",
+    "sub": "答案就是与张量并行天生一对的「序列并行 SP」！那 10 s b h 所在的 LayerNorm 与 Dropout 仅在单词元内部运算，词元之间完全独立！我们再次祭出通信恒等式：把 TP 出口 2 s b h 的 All-Reduce，拆成出口耗时 1 s b h 的 Reduce-Scatter 沿序列轴切成 s 除以 T 段，各卡仅在 T 分之一序列上跑归一化与残差存储，进下一层 TP 前再做 1 s b h 的 All-Gather 拼回全序列——通信零增长，10 s b h 瞬间除以 T！",
+    "tts": "Sequence Parallelism, or SP, demolishes that ten s b h floor for free using our favorite collective identity once again! Because LayerNorm, dropout, and residual stream additions act independently on each token without mixing across positions, we split them along sequence axis s instead of hidden axis h! Replace TP's exit all-reduce with a reduce-scatter into one-over-T sequence chunks through LayerNorm and dropout, followed by an all-gather right before the next column-parallel matmul, paying identical network volume while dividing all thirty-four s b h cleanly by T!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 84090
+  },
+  {
+    "id": "sp_f_and_g_bar_conjugate_flip",
+    "sub": "桥本教授点出一个极通透的类比：序列并行 SP 本质上就是「针对激活值的 FSDP」！平时在主干残差流与 LayerNorm 区域，激活始终以按序列切分的 1/T 碎片形态静静省显存，只在踏入需要全序列的张量并行矩阵乘瞬间，通过共轭算子对 g 与 ḡ 按需拼齐与散播——前向进 TP 用 All-Gather、出 TP 用 Reduce-Scatter，反向传播则镜像翻转为出 TP 用 All-Gather、进 TP 用 Reduce-Scatter。",
+    "tts": "Conceptually, Hashimoto notes that Sequence Parallelism is literally the FSDP trick applied to residual activations! Rather than holding full s-length residual tensors in HBM while waiting for backpropagation, every GPU stores only a compact one-over-T sequence slice and materializes full sequences transiently on demand around TP matmuls. Conjugate operators g and g bar swap cleanly between passes: forward runs all-gather entering TP and reduce-scatter exiting TP, while backward flips g into reduce-scatter and g bar into all-gather.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 84100
+  },
+  {
+    "id": "selective_recompute_34sbh_over_t_bound",
+    "sub": "现在给激活瘦身画上最完美的一笔！开启 TP 加 SP 后，单层激活已降为 s b h (34 + 5 a s / h) 除以 T。紧接着只针对圆括号里第二项那团二次方膨胀但重算极便宜的 Softmax 注意力图开启「选择性激活重计算」或者直接换上分块重算的 FlashAttention——注意绝不去重算算力昂贵的 MLP 矩阵乘！二次项当场清零，单层激活显存精准收敛到极为简洁的手算黄金下界：34 s b h 除以 T 字节！",
+    "tts": "Combine TP plus SP with selective activation recomputation, and the per-layer memory ledger reaches its cleanest form! As Hashimoto emphasized in Q and A, recomputing full MLP projections during backprop wastes way too many FLOPs, whereas recomputing tile-wise softmax attention inside FlashAttention is remarkably cheap and eliminates the entire quadratic five a s over h storage term! Dropping that second term leaves an exact, memorable lower bound for normal training: thirty-four times s b h divided by T bytes per Transformer layer!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 84110
+  },
+  {
+    "id": "act4_bridge_to_million_tokens_and_moe",
+    "sub": "请记住 34 s b h 除以 T 这把标尺：只要算清它，再叠加上第二幕的静态参数与优化器显存，你就能在餐巾纸上手算任何稠密模型能不能塞进八十吉字节显卡！不过在单机八卡限制下 T 最多开到 8：一旦上下文长度 s 飙向十二万八千乃至一百万词元，或者模型切换成拥有几百个稀疏专家的超大 MoE，光靠单机 TP 加 SP 就不够看了。第五幕我们将解锁「长上下文环状并行 CP」与「专家并行 EP」！",
+    "tts": "Keep thirty-four s b h over T in your back pocket: combine that activation bound with Act Two's parameter and optimizer byte math, and you can verify by hand whether a dense Transformer fits in GPU HBM! Still, capping T at eight inside one NVLink box leaves two frontier challenges unsolved: ultra-long contexts of hundreds of thousands of tokens where s explodes even at micro-batch one, and sparse Mixture-of-Experts models with hundreds of FFNs. Act Five introduces Context Parallelism and Expert Parallelism.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 84120
+  },
+  {
+    "id": "sp_vs_cp_naming_clarification",
+    "sub": "进入第五幕，先厘清工业界最容易混淆的一对术语：「序列并行 SP」与「上下文并行 CP」。正如桥本教授吐槽的那样，SP 其实名不副实——它只切分了 LayerNorm 和残差区的序列，一进注意力和 MLP 还得做 All-Gather 恢复全长序列，且并行度死绑在单机八卡 TP 上。而在十二万八千乃至百万词元长文本扩展阶段，全长序列根本塞不进单机，这就需要真正的全链路序列切分——上下文并行 CP！",
+    "tts": "Stepping into Act Five, let us clear up the most confusing naming collision in distributed training: Sequence Parallelism versus Context Parallelism. As Hashimoto warns, Sequence Parallelism is a slightly misleading historical name because it only shards lightweight LayerNorm and dropout activations across your intra-node TP group while still materializing full sequence lengths inside attention and MLPs. When context length s stretches to one hundred twenty-eight thousand or one million tokens during long-context extension, Context Parallelism, or CP, splits activations along sequence length across every single module across C accelerators!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 85010
+  },
+  {
+    "id": "ring_attention_kv_circulation",
+    "sub": "把百万词元序列切成 C 段分驻 C 张显卡后，逐词元独立的线性投影、MLP 与归一化层全都天然零通信并行，唯独全序列耦合的自注意力需要跨卡看全历史。伯克利提出的环状注意力 Ring Attention 给出了极优雅的流式接力：各卡把自己的查询块 Qᵢ 锁在片上不动，一边用分块 FlashAttention 在线更新局部键值块的精确 Softmax 统计量，一边顺着逻辑圆环异步把当前键值块 Kⱼ、Vⱼ 传给下一位邻居，转满一圈刚好零误差算完全局注意力！",
+    "tts": "Once CP partitions a massive token sequence across C accelerators, MLPs, LayerNorms, and QKV linear projections run completely independently per token chunk with zero communication, leaving only self-attention coupled across positions. Ring Attention solves that coupling cleanly: arrange all C chips in a logical ring matching TPU torus loops or GPU network rings, hold each device's query block Q i stationary in fast memory, run exact blockwise FlashAttention online softmax rescaling running maxima and sums on the current key-value block, and asynchronously pass K j and V j to the next neighbor completely hidden behind Tensor Core math!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 85020
+  },
+  {
+    "id": "striped_zigzag_causal_load_balance",
+    "sub": "在自回归语言模型里跑环状注意力，还会踩中一个隐蔽的负载均衡坑：如果按顺序把前四分之一词元分给 0 号卡、最后四分之一词元分给 3 号卡，因果下三角掩码会让 0 号卡只算左上角一小块三角就早早闲置，而排在句尾的 3 号卡却要苦苦回看全部前文，算力负载相差数倍！工程上只需改用「条纹交错切分」或首尾对称的之字形配对，让每张卡同时持有一段句首词元与一段句尾词元，圆环每一拍的计算量立刻实现完美拉平！",
+    "tts": "Autoregressive causal masking creates one subtle straggler trap inside naive Ring Attention: if Rank zero holds the earliest contiguous quarter of tokens while the final rank holds the latest quarter, Rank zero finishes its tiny lower-triangular causal block immediately and sits idle while the final rank crunches full sequence history across every step! Pairing symmetric early-and-late token sub-blocks or interleaved stripes onto every GPU equalizes valid causal key-value pairs identically on every single ring hop, making Context Parallelism a staple of modern long-context extension and low-latency serving.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 85030
+  },
+  {
+    "id": "expert_parallelism_moe_foundation",
+    "sub": "现在转向现代开源与闭源旗舰普遍采用的稀疏混合专家架构 MoE，请出并行工具箱里的最后一位主角——专家并行 EP！既然第四讲我们把单座宽大稠密的前馈网络拆成了几十乃至几百个独立路由的专家模块，最自然的分布式切法就是不再切碎单个矩阵，而是直接把整座整座不同的专家分驻到不同 GPU 上：0 号卡住第 1 至 4 号专家，1 号卡住第 5 至 8 号专家，既平摊海量专家参数，又分摊激活显存。",
+    "tts": "Next, turn to the final major ingredient in the modern parallelism toolbox: Expert Parallelism, or EP, tailored specifically for sparse Mixture-of-Experts models. Because nearly every giant frontier model today replaces dense MLPs with dozens or hundreds of routed FFN experts, EP distributes distinct whole experts onto different GPUs instead of slicing individual weight matrices down the middle! Systems-wise, EP behaves like a high-bandwidth sibling of Tensor Parallelism that shards both massive expert parameter pools and dynamic expert activations cleanly across accelerators.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 85040
+  },
+  {
+    "id": "why_megatron_prefers_ep_over_tp",
+    "sub": "既然专家层本质也是一堆矩阵乘法，为什么英伟达 Megatron 官方并行指南明确立下铁律：「在 MoE 层上，永远优先选专家并行 EP，而非张量并行 TP」？原因直指 GPU 张量核心的算术强度命门：现代细粒度 MoE 的单个专家隐藏维本就已经切得很窄了，要是再叠上八路 TP 把窄矩阵进一步大卸八块，碎成渣的迷你矩阵乘根本喂不饱张量核心；而 EP 完整保住了每个专家肥厚的矩阵尺寸，还只需在网络上发送被选中的稀疏词元激活！",
+    "tts": "Given a choice between slicing MoE layers with Tensor Parallelism or Expert Parallelism, NVIDIA Megatron's official documentation states an emphatic rule: always prefer EP over TP for experts! Why? Think back to GPU arithmetic intensity from Lecture Five. Modern fine-grained MoE experts already use narrow intermediate hidden dimensions, so cutting each expert matrix eight ways with TP creates tiny, skinny matmuls that starve Tensor Cores, whereas EP preserves full-sized fat expert matrices and routes only sparse active token activations directly to target GPUs without redundant dense collectives!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 85050
+  },
+  {
+    "id": "ep_all_to_all_latency_bottleneck",
+    "sub": "听起来 EP 简直完美无缺，但桥本教授直言：跨过 FSDP 之后，所有并行策略在系统实现上都很棘手，而 EP 更是硬骨头中的硬骨头！症结在于每一层 MoE 前后都必须执行两轮动态数据依赖的「全对全通信 All-to-All」——前向根据路由器打分把各卡词元发往目标专家所在显卡，算完再按原路发回。由于专家矩阵乘必须干等跨卡词元落地才能开工，哪怕出现几微秒的排队拥塞或热门专家负载偏斜，全网都会被拖进延迟泥潭！",
+    "tts": "While EP looks clean on paper, Hashimoto warns that everything past FSDP requires serious systems engineering, and Expert Parallelism is arguably the messiest primitive of all! Every single MoE block executes two latency-critical, data-dependent all-to-all collectives: dispatching variable numbers of tokens across GPUs to whichever devices host their selected top-K experts, then combining expert outputs back to their home sequence positions. Because Tensor Cores wait stalled until remote tokens arrive over the network, routing skew and microsecond all-to-all tail latencies hit utilization hard.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 85060
+  },
+  {
+    "id": "deepep_undocumented_ptx_and_hybridep",
+    "sub": "为了把 All-to-All 派发延迟榨干到物理极限，顶尖团队直接杀进了硬件最底层：英伟达专门打造了底层加速库 HybridEP，而 DeepSeek 开源的王牌通信库 DeepEP 更是拼到了令人咋舌的程度——工程师们不仅专门划出少量流多处理器专门负责机内 NVLink 与跨机网卡 RDMA 流水转发，甚至翻遍底层指令集，挖出英伟达官方未公开文档的底层 GPU 机器码 PTX 指令来绕过缓存瓶颈，硬是在慢网卡上跑出了如丝般顺滑的跨机专家路由！",
+    "tts": "Taming MoE dispatch inspired heroic low-level communication libraries like NVIDIA's HybridEP and DeepSeek's open-source DeepEP, one of Hashimoto's favorite engineering feats from the DeepSeek V3 era. Rather than calling generic collective libraries, DeepEP dedicates a small subset of GPU streaming multiprocessors to overlap intra-node NVLink forwarding directly with cross-node RDMA transfers, and DeepSeek engineers were so intense they even uncovered undocumented PTX GPU machine-level instructions to bypass L2 cache bottlenecks and shave precious microseconds off every all-to-all hop!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 85070
+  },
+  {
+    "id": "asymmetric_moe_attention_conflict_question",
+    "sub": "在收尾专家并行之前，桥本教授抛出了一个极容易踩坑的架构组合悖论：前面讲的并行维度几乎都能像乐高积木一样整齐拼装，偏偏 EP 是个「偏科生」——因为混合专家只改造了前馈网络 MLP，自注意力层依然是原封不动的稠密结构！假设为了切开庞大的自注意力层，你把全局张量并行度 TP 开得很高，同时又给专家层开了很高的专家并行度 EP，这两套并行一旦绑在整层模型上硬跑，会发生什么冲突呢？",
+    "tts": "Before closing Act Five, examine one thorny systems conflict where naive LEGO-block composition breaks down completely. Remember from Lecture Four that Mixture-of-Experts architectures replace only the MLP blocks while leaving self-attention completely dense and unchanged! Suppose you want high Tensor Parallelism to shard heavy attention projections and KV caches across chips, while simultaneously running high Expert Parallelism across dozens of MoE experts. What goes wrong inside your cluster if your training framework enforces one uniform TP degree across both attention and MoE sublayers?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 85080
+  },
+  {
+    "id": "decoupled_parallel_folding_reveal",
+    "sub": "注意力与专家对 TP 的需求截然相反！自注意力没有任何 EP 加持，渴望高 TP 来切分头与激活；可如果同一份高 TP 强加到已经被高 EP 切分过的细粒度专家上，每个专家的权重矩阵就会被「EP 乘 TP」双重切碎成微不足道的薄片，张量核心利用率当场崩盘！此外老框架还把 EP 死绑成数据并行 DP 的子集。现代框架通过「解耦并行折叠」彻底破局：让注意力层走独立的高 TP 加 DP 网格，到专家层则原地重组为高 EP 配低 TP 甚至 TP 等于 1！",
+    "tts": "Attention and MoE sublayers pull Tensor Parallelism in completely opposite directions! Dense self-attention craves high TP because EP does nothing at all for attention weights or KV activations, whereas applying high TP on top of high EP slices each routed expert's FFN weights into microscopic slivers that ruin Tensor Core efficiency, while older libraries also locked EP rigidly inside DP replicas! Modern frameworks like Megatron-Core solve both via decoupled parallel folding: attention layers run their own TP, CP, and DP grid, while MoE layers independently fold those exact same GPUs into wide EP with minimal or unit TP!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 85090
+  },
+  {
+    "id": "shared_expert_local_overlap_trick",
+    "sub": "再补上一枚与第四讲遥相呼应的系统彩蛋：在 DeepSeekMoE 这类带常驻共享专家的架构里，微小的共享专家在每张显卡上各自保留本地副本无需跨卡路由；于是当跨卡路由词元正在网卡上飞驰执行 All-to-All 派发时，本地张量核心恰好能同步计算共享专家前馈支路，进一步把宝贵的跨卡通信延迟藏进本地矩阵乘里。",
+    "tts": "That decoupled design also unlocks a clean hardware overlap trick connecting straight back to Lecture Four's shared experts: because compact always-on shared experts stay replicated locally on every GPU without needing cross-device token routing, local Tensor Cores can execute shared-expert matmuls and attention projections right while DeepEP or HybridEP streams routed tokens across NVLink and RDMA wires via all-to-all!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 85100
+  },
+  {
+    "id": "complete_five_axis_toolbox_recap",
+    "sub": "至此，现代大模型分布式训练的五大核心武器已经全员集结完毕：切分样本与静态状态的「数据并行与 ZeRO/FSDP」、沿网络深度切层的「流水线并行 PP」、沿矩阵宽度与归一化序列配对切分的「张量加序列并行 TP+SP」、沿超长文本环状接力的「上下文并行 CP」，以及沿稀疏前馈路由切分的「专家并行 EP」。",
+    "tts": "Step back and survey the complete five-axis distributed arsenal now assembled on our blackboard: Data Parallelism and ZeRO-3 FSDP sharding batches and static model state, Pipeline Parallelism slicing layer depth across slow cross-rack links, Tensor plus Sequence Parallelism slicing matrix width and LayerNorms inside fast NVLink islands, Context Parallelism circulating long-sequence KV rings across chips, and Expert Parallelism dispatching sparse tokens across routed MoE experts.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 85110
+  },
+  {
+    "id": "act5_bridge_to_4d_playbook",
+    "sub": "手握五把手术刀，真把一座一万六千张 H100 的超算中心交到你手里——也是斯坦福 CS336 课后作业的核心实战题——给定具体的网络拓扑与模型尺寸，到底该怎么拍板定下每一维的切分数字？第六幕，我们将把全部并行维度拉上同一张总账表，推导计算与通信重叠的屋脊线不等式，提炼出极简实用的混合并行黄金法则。",
+    "tts": "With all five sharding axes on the board, we arrive at the exact systems design challenge posed in your CS336 assignment: given a concrete cluster network topology, link bandwidths, and a target dense Transformer or sparse MoE architecture, how do you systematically choose the optimal 3D or 4D parallelism numbers without expensive trial-and-error guessing? Act Six unites every axis in one comparison matrix, derives the compute-to-communication roofline, and distills Hashimoto's three-step practitioner playbook.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 85120
+  },
+  {
+    "id": "no_strictly_dominant_strategy_matrix",
+    "sub": "欢迎来到第六幕。桥本教授把 DDP、FSDP、PP、TP+SP、CP 与 EP 列成一张全景对照大表，并特意用醒目的红色标出每一行的先天软肋：你会震撼地发现，没有任何一行是没有红字的「全能冠军」！FSDP 不省激活显存且消耗批大小；TP+SP 既省权重又省激活还不占批大小，却极其贪婪地吞噬单机高速带宽；PP 通信最轻巧，却背负流水线气泡与微批开销——唯有取长补短多维混编，才能驯服万卡超算。",
+    "tts": "Welcome to Act Six. Line up DDP, FSDP, Pipeline Parallel, Tensor plus Sequence Parallel, Context Parallel, and Expert Parallel in one master comparison table across parameter savings, activation savings, batch-size consumption, and network bandwidth demand, coloring every drawback bright red. One fundamental truth jumps off the board immediately: no single parallelization strategy strictly dominates! FSDP leaves activations unsharded and burns global batch size, TP slashes activations without touching batch size yet demands massive NVLink bandwidth, and PP tolerates slow cross-pod wires yet suffers micro-batch bubbles.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 86010
+  },
+  {
+    "id": "batch_size_budget_resource_accounting",
+    "sub": "在这张总表里，有一项极容易被忽视的隐性预算叫「全局批大小消耗」。请算清这笔账：全局批大小 B 等于数据并行度 N d 乘流水线微批数 M 再乘单卡微批 b。这意味着无论是扩大数据并行 FSDP，还是为了压平 (P − 1)/M 气泡而拉大流水线微批数 M，都在大口瓜分有限的临界批大小额度！一旦 B 触及优化收益上限，唯有 TP+SP、CP 与 EP 能在绝不放大全局批大小的前提下继续往里塞显卡！",
+    "tts": "Audit global batch size B across that table as a strictly conserved, finite optimization budget. Because global batch B equals data-parallel degree N d multiplied by pipeline micro-batch count M and per-GPU micro-batch b, both scaling out FSDP replicas and feeding large micro-batch counts M to suppress P-minus-one-over-M pipeline bubbles directly spend your critical batch-size allowance! Once B reaches diminishing SGD returns per token, only Tensor plus Sequence Parallelism, Context Parallelism, and Expert Parallelism can add GPUs to one model replica without inflating B!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 86020
+  },
+  {
+    "id": "bandwidth_hierarchy_to_axis_mapping",
+    "sub": "再看第二条硬约束——物理网络层级映射：把最饥渴的通信锁在最粗的管道里！TP+SP 与机内 EP 每算一层都要阻塞同步激活，必须优先关进单机八卡每秒九百吉字节的 NVLink 笼子里；上下文并行 CP 居中接力；流水线并行 PP 每次只发轻巧的点对点边界激活，最适合跨机柜、跨叶脊交换机乃至跨数据中心铺设；而每步只同步一次或流式预取的数据并行 FSDP/ZeRO，则稳坐最外圈横扫整座集群！",
+    "tts": "Next, map each strategy's communication granularity directly onto your physical silicon hierarchy from innermost fastest wires to outermost slowest wires. Because TP plus SP and dense intra-node EP fire blocking activation collectives on every single Transformer layer, confine them inside nine-hundred-gigabyte-per-second intra-node NVLink boxes. Place Context Parallelism across fast adjacent nodes when sequences stretch long, map Pipeline Parallelism's tiny point-to-point activation hops across slower inter-rack or cross-pod links, and wrap FSDP or ZeRO-1 Data Parallelism around the outermost cluster ring!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 86030
+  },
+  {
+    "id": "compute_to_comm_roofline_derivation",
+    "sub": "怎样用数学公式定量判断一套并行方案会不会卡网络？方法和第五讲单卡算子屋脊线如出一辙：分别写出特定切分下每层的浮点计算耗时与跨卡通信耗时，考察比值「计算耗时除以通信耗时」。只要计算耗时大于等于通信耗时（比值越过顶部虚线阈值 1），异步通信流就能把网络传输严严实实地藏进矩阵乘底下；一旦跌破阈值 1，昂贵的张量核心就只能停工干等网线！",
+    "tts": "What makes distributed training deeply satisfying is that you can calculate efficiency boundaries beforehand on paper using clean roofline algebra. For any candidate sharding configuration, write down per-layer matmul FLOP time on Tensor Cores and divide by per-layer collective transfer time over its assigned physical link. As long as compute time exceeds communication time above the dashed unit roofline threshold, async CUDA streams hide network traffic completely behind computation, whereas dropping below one leaves expensive Tensor Cores stalled waiting on wires!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 86040
+  },
+  {
+    "id": "fsdp_batch_shrink_crossover_curve",
+    "sub": "看一眼桥本教授展示的三曲线屋脊对照图，3D/4D 混合并行的数学必然性瞬间豁然开朗！当单卡分到的批词元数高达两千时，纯 FSDP 算力饱满、稳居高效线之上；可随着集群显卡越堆越多、单卡分摊的批大小不断缩水，每层计算时间按比例变短，而 FSDP 拉取整层 3Ψ 参数的通信时间却一分不减，纯 FSDP 曲线立刻一头跌破屋脊线沦为通信受限！此时果断掺入机内 TP 与跨机 PP 分摊每次搬运的权重体积，高效边界立刻向小批量区大幅左移推进！",
+    "tts": "Plot GPU utilization across per-chip token batch sizes for pure FSDP versus hybrid 3D strategies, and the math clicks into place instantly! At two thousand tokens per chip, pure FSDP crunches six b S psi FLOPs against six psi BF16 bytes transferred, staying safely compute-bound near peak utilization. Shrink per-chip batch size as you scale out to thousands of GPUs at fixed global batch B, however, and matmul compute shrinks linearly while FSDP weight traffic stays constant, plunging pure FSDP below the roofline until adding intra-node TP and cross-node PP restores compute-bound speed!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 86050
+  },
+  {
+    "id": "three_step_decision_tree_step1_fit_memory",
+    "sub": "把复杂的权衡浓缩成实战口诀，桥本教授给出了人人都能上手的「三步决策树」！第一步只盯一件事——先不惜一切代价让单个模型副本连同激活值塞进显存：如果在单机八卡里塞不下，优先开满机内高速 NVLink 上的张量并行 TP（稠密模型开到 8）或专家并行 EP（MoE 模型）；要是八张卡合起来的六百四十吉字节显存还装不下百亿、四百亿巨无霸，就接着往跨节点方向叠加流水线并行 PP 或 ZeRO-3，直到刚好装下为止！",
+    "tts": "Hashimoto condenses all those trade-offs into a dead-simple three-step decision tree for practitioners. Step One: fit one model replica plus its live activations cleanly into HBM using the minimum necessary model parallelism! On GPUs, spend your fast intra-node NVLink links first by scaling Tensor Parallelism or Expert Parallelism up to eight inside one server box, and if the model still exceeds single-node memory across eight chips, add multi-node Pipeline Parallelism or ZeRO-3 sharding across racks just until the model fits.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 86060
+  },
+  {
+    "id": "three_step_decision_tree_step2_scale_dp",
+    "sub": "第二步，一旦模型稳稳塞进了显存，立刻刹住模型并行，把集群里剩下的所有显卡百分之百全砸向「数据并行」！比如单副本用掉了八张 TP 乘十六级 PP 共一百二十八张卡，手头有一万六千三百八十四张卡，那就直接开一百二十八路数据并行（配合 ZeRO-1 或 FSDP），要是单步微批偏小喂不饱算力或流水线气泡偏大，再开启梯度累加多攒几个微批次同步一次！",
+    "tts": "Step Two: the instant one model replica fits comfortably into HBM, stop adding model parallelism and dedicate every remaining GPU in your datacenter to Data Parallelism via ZeRO-1, ZeRO-2, or FSDP! For instance, if TP equals eight times PP equals sixteen uses one hundred twenty-eight GPUs per model replica across a sixteen-thousand-three-hundred-eighty-four-GPU cluster, scale DP across all one hundred twenty-eight replica groups, and apply Step Three, gradient accumulation over M micro-batches, whenever per-step batch sizes need padding to keep utilization high!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 86070
+  },
+  {
+    "id": "megatron_five_golden_rules_checklist",
+    "sub": "这套极简处方与英伟达 Megatron 官方工业实战手册总结的五条黄金军规严丝合缝，只是倒过来写而已：第一，最小化模型并行、最大化数据并行；第二，把张量并行与专家并行尽量锁在单机 NVLink 高速域内；第三，跨多节点拆模型优先上流水线并行 PP；第四，遇到混合专家模型 MoE 优先上专家并行 EP 而非 TP；第五，遇到超长上下文序列直接挂载环状上下文并行 CP！",
+    "tts": "Open NVIDIA Megatron's official parallelism handbook for dense and MoE models, and you find that exact decision tree stated in reverse order as five golden practitioner rules: Rule One, minimize model parallelism and maximize data parallelism across your cluster. Rule Two, keep TP and EP strictly inside intra-node NVLink domains whenever possible. Rule Three, use Pipeline Parallelism to scale model capacity across multiple nodes. Rule Four, on Mixture-of-Experts models, always prefer Expert Parallelism over TP. Rule Five, turn on Context Parallelism via Ring Attention for long sequences!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 86080
+  },
+  {
+    "id": "recomputation_utilization_paradox_question",
+    "sub": "进入第七幕实战检验前，先来破解一道反直觉的系统算力谜题：假设你的三维并行集群已经把八十吉字节显存塞到了百分之九十九满，但因为单卡只能塞下极小的微批次，矩阵乘算术强度偏低、流水线气泡也偏大，实测算力利用率卡在低迷的百分之三十。此时如果开启「激活重计算」——故意丢掉前向存好的激活值，在反向传播时白白多烧三成浮点算力重算一遍前向，总训练耗时为什么反而会大幅缩短呢？",
+    "tts": "Before inspecting real frontier training runs in Act Seven, test your systems intuition on one counterintuitive paradox highlighted by Hashimoto. Suppose your 3D-parallel cluster already fills ninety-nine percent of eighty-gigabyte HBM capacity, forcing tiny micro-batch sizes where Tensor Cores sit underfed and pipeline bubbles loom wide. Why does turning on activation recomputation, intentionally discarding saved forward activations and burning roughly thirty percent extra forward FLOPs during backpropagation, actually make end-to-end wall-clock training finish significantly faster?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 86090
+  },
+  {
+    "id": "recomputation_to_batch_size_reveal",
+    "sub": "因为省下来的显存能直接兑换成更大的批大小与更高的硬件利用率！桥本教授精辟地指出：跟第五讲 FlashAttention 用片上重算换显存带宽一个道理，激活重计算虽然多付了约三成廉价算力，却一举把动态激活显存砍掉大半；把腾出来的几十吉字节显存立刻换成数倍大的微批尺寸与微批数量 M，不仅让矩阵乘彻底跑满张量核心，还把 (P − 1)/M 流水线气泡压到极扁，算总账每秒有效吞吐词元数反而逆势飙升！",
+    "tts": "Saved HBM converts directly into larger batch sizes and dramatically higher hardware utilization! Just as FlashAttention spends extra on-chip compute to slash HBM memory traffic, selective activation recomputation pays roughly one-third extra forward math to free tens of gigabytes of activation memory per GPU. Reinvesting that freed HBM immediately into larger micro-batches b and M simultaneously boosts Tensor Core matmul arithmetic intensity and crushes the P-minus-one-over-M pipeline bubble, producing a substantial net speedup in useful tokens trained per second!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 86100
+  },
+  {
+    "id": "looped_transformer_fsdp_qa_insight",
+    "sub": "课堂上还有同学追问了一个脑洞大开的前沿架构问题：如果未来流行起把同一组层权重反复循环调用十几次的「循环权重共享 Transformer」，我们这套并行体系会怎样演变？桥本教授现场推演道：循环复用同一份权重会打破 FSDP「拉取一层、用完即弃」的前提，但反过来它的总参数量 Ψ 变得极度紧凑，原本沉重的参数切分需求大幅减轻，整套并行重心将全面转向动态激活切分！",
+    "tts": "During classroom Q and A, a student asked how rumored weight-tied Looped Transformers, which pass activations repeatedly through the exact same block of weights across many recurrent depth steps, would change this systems picture. Hashimoto reasoned right from first principles: looping over shared weights clashes with FSDP's gather-then-discard assumption because weights stay needed on every loop iteration, yet weight sharing shrinks total parameter count psi dramatically, reducing the need for heavy weight sharding while keeping activation memory management front and center!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 86110
+  },
+  {
+    "id": "act6_bridge_to_frontier_case_studies",
+    "sub": "纸上兵法已经推演透彻：最小化模型并行、TP 锁死八卡以内、PP 跨机架桥、DP 铺满全局、重算换批大小。那么在真实耗资数千万乃至数亿美元的前沿训练现场，顶尖实验室究竟是乖乖照方抓药，还是在严苛硬件限制下祭出了更惊人的奇招？第七幕终章，我们逐一拆解 Megatron 万亿实验、OLMo、Gemma 2、Llama 3 405B 与 DeepSeek-V3 的真实并行底牌！",
+    "tts": "With our quantitative roofline math and three-step decision tree complete, we are ready for the ultimate engineering reality check. When frontier labs wire up ten thousand or more accelerators and spend tens of millions of dollars on hero pretraining runs, do their published configurations actually follow our playbook, and where do real-world hardware constraints inspire bold departures? Act Seven dissects Megatron's one-trillion-parameter sweep, OLMo, Gemma 2, Meta's Llama 3 405B, and DeepSeek V3!",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 86120
+  },
+  {
+    "id": "narayanan_megatron_1b_to_1t_sweep",
+    "sub": "步入第七幕，先看奠定现代三维并行标准的经典里程碑——Narayanan、Matei Zaharia 等人在三千零七十二张 A100 上从十亿参数一路推到一万亿参数的实测扩展表！看着最优配置随模型长大逐行演变，简直就是第六幕口诀的现场录像：小模型全力跑数据并行；模型变大后 TP 逐步升到 8 便戛然而止（实测一旦跨机开到 16 吞吐立刻暴跌），随后全靠流水线 PP 从 2 一路拉升到 64，剩余算力交由 DP 收尾（万亿规模下 DP 等于 6），全尺度算力利用率稳如水平直线！",
+    "tts": "Entering Act Seven, start with the classic Megatron-LM scaling study by Deepak Narayanan, Matei Zaharia, and NVIDIA across three thousand seventy-two A100 GPUs spanning models from one billion all the way up to one trillion parameters. Their empirical table reads like a live recording of our playbook: small models max out Data Parallelism, Tensor Parallelism climbs to eight and stops dead because TP equals sixteen drops sharply off the cross-node cliff, Pipeline Parallelism scales from two up to sixty-four across nodes, and DP absorbs the remaining six-way split while holding GPU utilization remarkably flat!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 87010
+  },
+  {
+    "id": "olmo_7b_pure_fsdp_and_yi_classic_3d",
+    "sub": "再看近年开源界干净利落的真实战例：艾伦人工智能研究所在 Dolma 数据集上训练七十亿参数模型 OLMo 7B 时，压根没碰复杂的张量并行或流水线并行，直接用百分百纯 FSDP 横跨大批显卡一路跑通——印证了在七十亿级中小规模上，单靠流式重叠的 FSDP 就足够高效！而一旦迈入三百亿至七百亿稠密区间，如零一万物 Yi 与初代 DeepSeek-V1，各家便默契收敛到了「ZeRO-1 数据并行 + TP + SP + PP」的经典三维黄金配方。",
+    "tts": "Next, compare published open-weight dense pretraining runs across model sizes. When AI2 trained the seven-billion-parameter OLMo model on the Dolma corpus, they needed zero Tensor or Pipeline Parallelism: pure FSDP alone scaled cleanly across massive GPU pools because seven-billion-scale weights fit comfortably under compute-overlapped prefetching! Step up to thirty-four-billion and sixty-seven-billion dense models like Zero-One AI's Yi and DeepSeek V1, and both teams immediately adopt the classic 3D recipe of ZeRO Stage One Data Parallelism plus TP, SP, and PP.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 87020
+  },
+  {
+    "id": "google_gemma2_tpu_zero_pipeline_proof",
+    "sub": "紧接着看谷歌开源模型 Gemma 2，它为第一幕的硬件哲学交出了最鲜活的实证：Gemma 2 全程只用了「FSDP + 张量并行 TP + 序列并行 SP」，流水线并行度严格等于 1，也就是彻底砍掉了恼人的流水线！底气从哪来？正是谷歌 TPU 那张没有八卡机箱围墙的三维环面直连网格 3D Torus——在均匀高速的邻居环网上直接拉大 TP 就能跨越多颗芯片平摊显存，省去了跨机流水线气泡的全部烦恼！",
+    "tts": "Google's open-weight Gemma 2 provides a vivid hardware contrast straight out of Act One: Gemma 2 trained using exclusively FSDP plus Tensor and Sequence Parallelism, with Pipeline Parallelism equal to one! That zero-pipeline configuration realizes Google's TPU networking claim in production: because a three-dimensional toroidal mesh lacks a sharp eight-GPU server chassis cliff, engineers stretch deterministic Tensor Parallelism wide across direct wraparound neighbor links and skip pipeline scheduling bubbles altogether at Gemma scales.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 87030
+  },
+  {
+    "id": "llama3_405b_16384_h100_4d_anatomy",
+    "sub": "如果要在稠密巨无霸阵营选一份最坦诚、最标准的四维并行教科书，非 Meta 的 Llama 3 405B 莫属！面对整整一万六千三百八十四张 H100 显卡，Meta 在八千词元主预训练阶段摆出了严丝合缝的四维阵列：最内层锁死单机八卡 NVSwitch 开 TP 等于 8，上下文并行 CP 设为 1，跨十六台节点纵向切开十六级流水线 PP 等于 16，最外层再铺开一百二十八路 FSDP 数据并行——8 乘 1 乘 16 乘 128 恰好等于 16,384 张卡，由快到慢层层嵌套！",
+    "tts": "At the apex of giant dense models stands Meta's Llama 3 405B report, Hashimoto's favorite case study for laying out its complete four-dimensional schedule across sixteen thousand three hundred eighty-four H100 GPUs! During main eight-thousand-token pretraining, Meta nests axes strictly from fastest to slowest wire: TP equals eight inside each NVSwitch box, Context Parallel equals one, Pipeline Parallel equals sixteen across nodes, and FSDP Data Parallel equals one hundred twenty-eight outermost, multiplying eight by one by sixteen by one hundred twenty-eight to match all sixteen thousand three hundred eighty-four GPUs!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 87040
+  },
+  {
+    "id": "llama3_405b_128k_context_phase_pivot",
+    "sub": "更妙的是看 Llama 3 405B 进入收官阶段、将上下文窗口从八千一路拉长到十二万八千词元时的动态变阵：显卡总数依旧是一万六千三百八十四张不动，但面对暴涨十六倍的注意力激活显存，Meta 果断把原本休眠的上下文并行 CP 从 1 拧到 8，同时把最外层数据并行 DP 从 128 等比例缩减到 16！用八路跨卡序列切分稳稳托住超长文本激活，完美演绎了四维并行随训练阶段弹性切换的工业美学。",
+    "tts": "Even better, watch how Meta dynamically reconfigures that exact same sixteen-thousand-three-hundred-eighty-four-GPU grid during Llama 3 405B's final long-context extension phase stretching sequences from eight thousand up to one hundred twenty-eight thousand tokens! To prevent sixteenfold longer sequence activations from blowing out eighty-gigabyte HBM, Meta dials Context Parallelism up from one to eight while trading Data Parallelism down from one hundred twenty-eight to sixteen, keeping eight times eight times sixteen times sixteen locked cleanly on the exact same cluster!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 87050
+  },
+  {
+    "id": "llama3_148_gpu_failures_fault_tolerance",
+    "sub": "在赞叹一万六千卡精妙编排之余，桥本教授还提醒有志于底层基建的同学看见冰山下的残酷真相：在 Llama 3 405B 长达五十四天的训练征途中，集群单是 GPU 硬件直接故障就发生了整整一百四十八次，平均每天都要坏好几张卡！在万卡同步训练里，任何一张卡掉线都会卡住整座数据中心，因此超大规模并行除了追求通信效率，还必须配备秒级容错快照、备用节点热替换与静默算错巡检。",
+    "tts": "Before leaving Llama 3 405B, Hashimoto highlights an unglamorous distributed-systems reality every frontier infrastructure engineer learns fast: at sixteen-thousand-GPU scale, hardware dies constantly! Across fifty-four days of Llama 3 405B pretraining, unexpected GPU hardware failures alone halted runs one hundred forty-eight times, averaging nearly three chip crashes every single day alongside network switch and HBM errors! Sustaining over ninety percent effective uptime across synchronous collectives demands rapid async checkpointing, silent-corruption diagnostics, and hot-spare node replacement.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 87060
+  },
+  {
+    "id": "deepseek_v3_throttled_h800_question",
+    "sub": "看完了手握一万六千张满血 H100 的豪门打法，现在把镜头切向硬件受限却轰动全球的异端杰作——DeepSeek-V3！他们只用了两千零四十八张特供版 H800 显卡训练六千七百一十亿总参数的混合专家模型，且 H800 的机内 NVLink 带宽被腰斩限制在每秒四百吉字节。令人震惊的是，DeepSeek 居然把张量并行设为 TP 等于 1（完全不用 TP！），反而把专家并行拉大到跨八台机器的 EP 等于 64！在慢速跨机网络上跑六十四路全对全路由，他们凭什么没被通信拖垮呢？",
+    "tts": "Now contrast Meta's sixteen-thousand-H100 dense run against DeepSeek V3, a six-hundred-seventy-one-billion-parameter MoE activating thirty-seven billion parameters per token, trained on just two thousand forty-eight export-restricted H800 GPUs whose intra-node NVLink bandwidth was throttled down to four hundred gigabytes per second! Defying textbook rules, DeepSeek set Tensor Parallelism to one, skipping TP entirely, while stretching Expert Parallelism to sixty-four across eight separate machines! How did DeepSeek pull off eight-node all-to-all expert routing without choking on cross-node communication stalls?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 87070
+  },
+  {
+    "id": "deepseek_v3_dualpipe_ep64_reveal",
+    "sub": "DeepSeek 用极致的软硬协同把每一寸带宽都算到了骨子里！首先，潜在注意力 MLA 大幅压瘦了注意力层，干脆设 TP 等于 1 彻底省掉被阉割的机内 NVLink 阻塞同步，同时保住细粒度专家矩阵的饱满算力；接着祭出十六级双向流水线 DualPipe 搭配底层 DeepEP 与 FP8 低精度传输——让从两端对向涌入的两个微批次流错位咬合，当一束流正在跨八台机器跑 EP=64 的 All-to-All 通信时，另一束流恰好在同一张卡上满载执行注意力与 MLP 矩阵乘，把跨机路由通信几乎百分之百完美掩埋！",
+    "tts": "DeepSeek turned hardware constraints into a co-design masterpiece! Setting TP to one avoids costly blocking all-reduces over throttled four-hundred-gigabyte-per-second H800 NVLink while Multi-Head Latent Attention keeps attention compact and fine-grained expert matmuls stay fat. Crucially, sixteen-stage bidirectional DualPipe pairs ZeRO Stage One Data Parallelism and custom FP8 kernels with sixty-four-way DeepEP routing across eight nodes, overlapping two opposing micro-batch streams so one stream's cross-node all-to-all dispatch and combine hides completely behind the other stream's local attention and MLP Tensor Core math!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 87080
+  },
+  {
+    "id": "megatron_bridge_moe_wild_recipes",
+    "sub": "DeepSeek-V3 开创的大跨度专家并行路线，正在迅速重塑整个开源工业界的配置版图！桥本教授翻阅了英伟达开源配置仓库 Megatron-Bridge 中各家最新模型的实战推荐方案：早期 Mixtral 8x22B 还老老实实遵循单机规范，采用 EP=8、PP=4 配注意力层 TP=4；英伟达自家的混合架构 Nemotron 3 Super 采用 EP 叠加上下文并行 CP；而阿里最新旗舰 Qwen 3 则直接追随 DeepSeek 路线，开出了 EP=32、PP=8 配轻量 TP=2 的跨机大专家阵列！",
+    "tts": "Browsing NVIDIA's open Megatron-Bridge repository of benchmarked production recipes shows how rapidly DeepSeek's wide-EP design reshaped the entire field! Earlier Mixtral eight-by-twenty-two-B sticks closely to single-node rules with EP equals eight, PP equals four, and decoupled attention TP equals four. NVIDIA's hybrid Nemotron 3 Super pairs wide EP with Context Parallelism for long-context stages, while Alibaba's flagship Qwen 3 embraces DeepSeek's multi-node MoE blueprint with thirty-two-way Expert Parallelism, PP equals eight, and lightweight TP equals two for attention projections!",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 87090
+  },
+  {
+    "id": "universal_frontier_convergence_laws",
+    "sub": "把从七十亿到六千七百亿的所有前沿配置排成一行纵览，纷繁复杂的参数背后浮现出三条雷打不动的底层共识：第一，所有团队都在显存允许范围内拼尽全力拉大数据并行度；第二，在 GPU 体系上，张量并行几乎无一例外被严格按在单机八卡红线及以下；第三，混合专家模型已全面倒向专家并行 EP，并借由底层软硬协同突破了单机八卡围城。",
+    "tts": "Step back across every frontier run on our summary board, from seven-billion OLMo on pure FSDP to TPU-native Gemma 2, Meta's Llama 3 405B, Alibaba's Qwen 3, and DeepSeek V3, and three universal laws stand tall across the industry. First, every single team maximizes Data Parallelism across all remaining chips up to the critical batch size. Second, on GPU clusters, Tensor Parallelism virtually never exceeds eight inside fast NVLink islands. Third, modern MoEs swap heavy TP for Expert Parallelism, using bidirectional pipeline overlap to push EP cleanly across multiple nodes.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 87100
+  },
+  {
+    "id": "unit2_systems_bandwidth_continuum",
+    "sub": "至此，斯坦福 CS336 第二大支柱「硬件与分布式系统篇」（第五至第八讲）正式画上圆满句号！回望这四讲走过的壮阔阶梯：从第五、六讲单颗 GPU 内部每秒二十太字节的寄存器与片上 SRAM 分块、FlashAttention 算子融合，到第七、八讲机内每秒九百吉字节 NVLink 上的张量序列并行，再到跨机柜每秒五十吉字节光纤上的流水线、FSDP 与 DualPipe——所谓大模型系统工程，从头到尾都是在跨越四百倍落差的存储与通信金字塔上，精密调度数据搬运以喂饱每一颗张量核心！",
+    "tts": "Stepping back across Lectures Five through Eight brings Pillar Two of Stanford CS336 on Systems to a close! Notice how every technique across these four lectures forms one continuous physical bandwidth pyramid: from twenty-terabyte-per-second on-chip SRAM tiling, Triton fusion, and FlashAttention inside a single GPU, out to nine-hundred-gigabyte-per-second intra-node Tensor and Sequence Parallelism, down to fifty-gigabyte-per-second cross-rack Pipeline, FSDP, and DualPipe overlap across pods. Across four orders of magnitude in scale, systems engineering is one unified craft of hiding data movement behind Tensor Core math!",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 87110
+  },
+  {
+    "id": "closing_handoff_to_l09_scaling_laws",
+    "sub": "现在，我们已经掌握了把一万张显卡熔铸成一台近乎无损的超算巨兽、将硬件算力利用率推向物理极限的全套兵法。但当这台每秒百亿亿次浮点运算的钢铁巨兽轰鸣待发时，一个更根本的战略灵魂拷问摆在了所有架构师面前：给定一笔固定的算力与美元预算，究竟该训一个参数更大但喂词更少的模型，还是参数更精悍却博览更多词元的模型？下一讲，我们将正式踏入第三大支柱——缩放定律 Scaling Laws，不见不散。",
+    "tts": "Now that we know how to wire ten thousand GPUs into a single cohesive, lossless supercomputer running near peak hardware utilization, one foundational strategic question remains before launching a hundred-million-dollar pretraining run. Given a fixed compute budget measured in exaflops and dollars, should you train a larger model on fewer tokens or a smaller model on vastly more tokens to achieve the lowest validation loss? Next week, in Lecture Nine, we open Pillar Three of CS336: Scaling Laws. See you then.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 87120
+  }
+]
