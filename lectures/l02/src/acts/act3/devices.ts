@@ -62,17 +62,20 @@ export function pageable(g:Stage,b:Clock){
   term(g,'主存 · CPU DRAM',157,132,41,P.lightCyan);
   term(g,'显存 · GPU HBM',1157,132,41,P.cyan);
   term(g,'可分页 · Pageable',158,pageY-51,34,P.white,virtual);
-  const disk=(1-staging)*fader(b,'sourceDisk',20);
+  const disk=(1-arrive(b,'stage',24))*fader(b,'sourceDisk',20);
   const exchange:Pt[]=[[350,pageY+32],[350,433],[277,510],[277,663]];
   // A virtual page keeps its number when the OS evicts it. Bring it back before staging.
   const displaced=swap*(1-arrive(b,'stage',44));
   pageRow(g,158,pageY,77,65,P.lightCyan,1,2);
-  g.path(exchange.slice(1),P.lightCyan,2,disk,false,true);
+  g.path([[350,pageY+72],exchange[1],exchange[2],[277,622]],P.lightCyan,2,disk,false,true);
   g.rect([227,628,100,70],P.lightCyan,1.6,disk,true,true);
-  term(g,'磁盘 · Swap',157,577,27,P.white,disk);
+  term(g,'磁盘 · Swap',277,752,27,P.white,disk,'center');
   const loc=walk(exchange,displaced).at(-1)!;
   g.rect([312,pageY,73,65],P.lightCyan,1.5,displaced,true,true);
-  slot(g,[loc[0]-36.5,loc[1]-32,73,65],pages[2],P.lightCyan);
+  const tile:[number,number,number,number]=[loc[0]-36.5,loc[1]-32,73,65];
+  // Occlude the guide and slot outlines under the page while it crosses them.
+  if(displaced>0&&displaced<1)g.items.push({kind:'rect',box:tile,fill:P.bg,st:0,a:1});
+  slot(g,tile,pages[2],P.lightCyan);
   const stagePath:Pt[]=[[472,315],[508,315],[508,448],[557,499]];
   trace(g,stagePath,staging,P.coral,staging,3,5);
   pageRow(g,562,stageY,66,57,P.coral,staging);
@@ -111,7 +114,7 @@ export function pipeline(g:Stage,b:Clock){
   const sched=fader(b,'control',26),over=fader(b,'parallel',22);
   term(g,'主存 · CPU DRAM',157,132,41,P.lightCyan);
   term(g,'显存 · GPU HBM',1157,132,41,P.cyan);
-  code(g,'x = x.pin_memory()',158,221,32,P.gold,locked);
+  code(g,'x = x.pin_memory()',158,208,32,P.gold,locked);
   const py=283,h=65;
   pageRow(g,158,py,77,h,P.lightCyan,1-locked);
   pageRow(g,158,py,77,h,P.gold,locked);
