@@ -39,10 +39,11 @@ export function heads(g:Stage,b:Clock) {
   const exc=free*(.22+.78*out*(1-basin));
   txt(g,'T5',424,650,33,P.white,exc);txt(g,'LaMDA',1449,650,33,P.white,exc);
   dot(g,424,Y,7,P.orange,exc); dot(g,1449,Y,7,P.purple,exc);
-  txt(g,'H × d',1276,790,30,P.white,one,'left','formula');
-  txt(g,'head',1350,804,20,P.white,one,'left','formula');
-  txt(g,'/ d',1413,790,30,P.white,one,'left','formula');
-  txt(g,'model',1464,804,20,P.white,one,'left','formula');
+  // Anchor each subscript to the right edge of its base on both renderers.
+  for(const [base,sub,x] of [['H × d','head',1358],['/ d','model',1460]] as const) {
+    txt(g,base,x,790,30,P.white,one,'right','formula');
+    txt(g,sub,x+3,804,20,P.white,one,'left','formula');
+  }
   if(basin>0)span(g,c-155,c+155,Y+24,P.green,basin,7);
 }
 
@@ -101,7 +102,7 @@ export function aspect(g:Stage,b:Clock) {
     txt(g,name,1027+i*186,214,23,P.white,sweep,'left');
   });
   const hundred=x(100);
-  line(g,hundred,255,hundred,619,P.gold,middle,2,true);
+  line(g,hundred,300,hundred,619,P.gold,middle,2,true);
   txt(g,'≈ 100',hundred,271,41,P.gold,middle);
   // Architecture ratios: GPT-3 Table 2.1, LLaMA Tables 2/1, Qwen2.5-72B config.
   const ratios=[2048/24,4096/32,8192/80,12288/96];

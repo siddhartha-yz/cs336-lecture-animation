@@ -87,7 +87,7 @@ export function cooldown(g:Stage,b:Clock) {
     early=at(b,'early',70), norm=at(b,'norm',34), cool=at(b,'plunge',130), finish=at(b,'lower',44);
   validation(g,mix(1,.65,constant),1,1,0);
   txt(g,'训练损失 · Training loss',984,114,34,P.white,a,'left','anchor',a);
-  ref(g,"D’Angelo et al., 2024",1705,118,a);
+  ref(g,"D'Angelo et al., 2024",1705,118,a);
   line(g,1006,514,1006,187,P.axis,a,2,false,true);
   line(g,996,515,1697,515,P.axis,a,2,false,true);
   for(const n of [3.3,3.5,3.7])txt(g,n.toFixed(1),987,Y(n),22,P.white,a,'right');
@@ -110,7 +110,8 @@ export function cooldown(g:Stage,b:Clock) {
   trace(g,cosineLoss[1],front,P.green,change,turn);
   if(front>0) {
     const x=X(front);
-    line(g,x,Y(sample(cosineLoss[1],front)),x,yLR(lr(front)),P.white,.46,1.5,true);
+    line(g,x,Y(sample(cosineLoss[1],front)),x,515,P.white,.46,1.5,true);
+    line(g,x,638,x,yLR(lr(front)),P.white,.46,1.5,true);
     dot(g,x,yLR(lr(front)),5.5,P.gold);
     dot(g,x,Y(sample(cosineLoss[0],front)),5,P.orange);
     dot(g,x,Y(sample(cosineLoss[1],front)),6,front<=turn?P.cyan:P.green);

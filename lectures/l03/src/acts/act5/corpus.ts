@@ -75,9 +75,9 @@ export function singlePass(g:Stage,b:Clock) {
   mono(g,'SGD',reader,373,52,a,'center');
   txt(g,'Web corpus',243,280,29,P.white,corpus,'left');
   txt(g,'1 epoch',reader,222,52,P.gold,once);
-  txt(g,'语料 · Available tokens',1365,245,25,P.white,limited,'left');
-  line(g,1365,283,1680,283,P.cyan,limited,6);
-  line(g,1365,306,1549,306,P.gold,limited,6);
+  txt(g,'语料 · Available tokens',1365,238,25,P.white,limited,'left');
+  line(g,1365,274,1680,274,P.cyan,limited,6);
+  line(g,1365,296,1549,296,P.gold,limited,6);
   txt(g,'预算 · Token budget',1365,324,22,P.white,limited,'left');
   line(g,reader,467,reader,498,P.cyan,once,3);
   txt(g,'Dropout',410,634,37,P.white,a*(.72-.56*off));

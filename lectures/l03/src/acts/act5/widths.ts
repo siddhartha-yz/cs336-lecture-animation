@@ -150,12 +150,12 @@ export function t5(g:Stage,b:Clock) {
 }
 
 export function basin(g:Stage,b:Clock) {
-  const a=at(b,'open',27), paper=at(b,'paper',40), scan=at(b,'scan',64),
+  const a=at(b,'open',27), chart=at(b,'paper',40), scan=at(b,'scan',64),
     flat=ease(during(b,'flat','ten')), still=at(b,'bottom',45), wall=at(b,'wall',80),
     beyond=at(b,'rise',55);
-  const beforePrint=1-at(b,'paper',18,-18);
-  if(beforePrint>0) {
-    const scale=beforePrint;
+  const beforeChart=1-at(b,'paper',18,-18);
+  if(beforeChart>0) {
+    const scale=beforeChart;
     metric(g,scale); ratioRail(g,scale);
     [1,10,100].forEach(v=>tick(g,log(v),railY,v+'×',scale));
     const band=log(4)-log(2.5);
@@ -171,40 +171,40 @@ export function basin(g:Stage,b:Clock) {
     const f=at(b,'extreme',21);
     post(g,log(64),310,96,P.orange,1,scale*(.18+.82*f));
     txt(g,'64×',log(64),301,65,P.orange,scale*(.25+.75*f));
-    txt(g,'ΔLoss?',960,306,60,P.white,a*scale,'center','formula');
+    txt(g,'ΔLoss?',960,306,60,P.white,at(b,'open',27,20)*scale,'center','formula');
   }
-  if(!paper)return;
-  // The print is a redrawing of the original 50M panel, including its two
+  if(!chart)return;
+  // Redraw the original 50M panel on glass, including its two
   // separate head controls. The lecture's 64–100× extension belongs outside it.
-  if(paper>0) {
-    g.paper([158,173,699,570],paper);
-    txt(g,'Feed-forward ratio',204,228,37,P.bg,paper,'left');
-    txt(g,'50M parameters',204,283,24,P.bg,paper,'left');
+  {
+    g.glass([158,173,699,570],P.cyan,chart);
+    txt(g,'Feed-forward ratio',204,228,37,P.white,chart,'left');
+    txt(g,'50M parameters',204,283,24,P.white,chart,'left');
     const x=(r:number)=>logX(r,.45,45,277,516), y=(pct:number)=>611-pct*29;
     [0,4,8].forEach(n=>{
-      line(g,262,y(n),801,y(n),P.axis,paper*.5,1);
-      txt(g,n+'%',245,y(n),21,P.bg,paper,'right');
+      line(g,262,y(n),801,y(n),P.axis,chart,1);
+      txt(g,n+'%',245,y(n),21,P.white,chart,'right');
     });
-    line(g,262,337,262,611,P.bg,paper,1.5);
-    line(g,262,611,801,611,P.bg,paper,1.5);
+    line(g,262,337,262,611,P.axis,chart,1.5);
+    line(g,262,611,801,611,P.axis,chart,1.5);
     [1,4,10,40].forEach(n=>{
-      line(g,x(n),611,x(n),619,P.bg,paper,1);txt(g,String(n),x(n),642,22,P.bg,paper);
+      line(g,x(n),611,x(n),619,P.axis,chart,1);txt(g,String(n),x(n),642,22,P.white,chart);
     });
-    txt(g,'Loss increase',285,343,22,P.bg,paper,'left');
-    const colors=[P.bg,P.blue] as const;
+    txt(g,'Loss increase',285,343,22,P.white,chart,'left');
+    const colors=[P.lightCyan,P.gold] as const;
     ffnSweep.forEach((s,i)=>{
       const pts=s.map(([r,p]):Pt=>[x(r),y(p)]);
-      g.path(pts,colors[i],2.5,paper,true);
+      g.path(pts,colors[i],2.5,chart,true);
       pts.forEach(([cx,cy])=>{
-        if(i===0)dot(g,cx,cy,4.5,colors[i],paper);
-        else {line(g,cx-5,cy-5,cx+5,cy+5,colors[i],paper);line(g,cx-5,cy+5,cx+5,cy-5,colors[i],paper);}
+        if(i===0)dot(g,cx,cy,4.5,colors[i],chart);
+        else {line(g,cx-5,cy-5,cx+5,cy+5,colors[i],chart);line(g,cx-5,cy+5,cx+5,cy-5,colors[i],chart);}
       });
     });
-    txt(g,'d / H = 64',301,395,22,P.bg,paper,'left','formula');
-    txt(g,'H = 8',301,434,22,P.blue,paper,'left','formula');
-    ref(g,'Kaplan et al., 2020',821,707,paper,P.bg);
+    txt(g,'d / H = 64',301,395,22,colors[0],chart,'left','formula');
+    txt(g,'H = 8',301,434,22,colors[1],chart,'left','formula');
+    ref(g,'Kaplan et al., 2020',821,707,chart);
   }
-  const blackStart=g.items.length;
+  const basinStart=g.items.length;
   const x=(r:number)=>logX(r,1,100,985,749);
   const Y=649, base=(r:number)=>Y-5-4*(Math.log(r/2.8)**2);
   txt(g,'验证损失 · Validation loss',978,168,34,P.white,a,'left','anchor',a);
@@ -230,5 +230,5 @@ export function basin(g:Stage,b:Clock) {
   txt(g,'1× – 10×',1164,461,46,P.green,at(b,'ten',27));
   txt(g,'64×',x(64),774,27,P.coral,beyond);
   txt(g,'平坦盆地 · Flat basin',978,214,25,P.lightCyan,scan,'left','anchor',scan);
-  for(let i=blackStart;i<g.items.length;i++)g.items[i].a*=paper;
+  for(let i=basinStart;i<g.items.length;i++)g.items[i].a*=chart;
 }

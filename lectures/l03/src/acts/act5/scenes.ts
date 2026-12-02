@@ -25,7 +25,7 @@ export function paintAct5(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
   const draw=painters[row.id];
   if(!draw)return null;
   draw(g,b);
-  // Only the three changes of apparatus marked in the edit breathe through
+  // Only the changes of apparatus marked in the edit breathe through
   // black. The other cuts (notably the two loss plots) retain shared marks.
   const clear=row.cues.clear, enter=row.cues.enter;
   const a=(clear===undefined?1:1-ease((b.frame-clear)/12))*
