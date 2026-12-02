@@ -20,70 +20,130 @@
       "title": "显存郊区大仓库 · HBM Warehouse",
       "frames": 1765,
       "stableFrames": [
-        784
+        890,
+        1468,
+        1690
       ],
       "cues": {
         "open": 0,
         "chapterOut": 339,
-        "mid": 927,
-        "end": 1559
+        "warehouse": 382,
+        "workshops": 571,
+        "bus": 778,
+        "speed": 946,
+        "outbound": 1072,
+        "return": 1250,
+        "repeat": 1421,
+        "jam": 1660
       },
       "captions": [
         [
-          6,
-          48,
+          0,
+          70,
           "开启第五幕，"
         ],
         [
-          48,
-          173,
-          "桥本教授用了一个极其传神的比"
+          70,
+          200,
+          "桥本教授用了一个极其传神的比喻"
         ],
         [
-          173,
-          345,
-          "喻点破「算子融合」的本质："
+          200,
+          339,
+          "点破「算子融合」的本质："
         ],
         [
-          345,
-          570,
+          339,
+          544,
           "把片外 HBM 想象成一座远在郊区的大仓库，"
         ],
         [
-          570,
-          784,
+          544,
+          701,
           "把片上 SM 想象成机器飞转的现代化加工厂，"
         ],
         [
-          784,
-          928,
+          701,
+          927,
           "两者之间只连着一条窄窄的双向传送带。"
         ],
         [
-          928,
-          1119,
+          927,
+          1072,
           "如果你把计算拆成五道独立工序，"
         ],
         [
-          1119,
-          1265,
+          1072,
+          1371,
           "每干完一小步就把半成品运回郊区大仓库，"
         ],
         [
-          1265,
-          1384,
+          1371,
+          1458,
           "下一道工序再重新运出来，"
         ],
         [
-          1384,
-          1518,
+          1458,
+          1560,
           "那么哪怕工厂里的机床升级得再快，"
         ],
         [
-          1518,
+          1560,
           1765,
           "整条生产线也会彻底堵死在来回倒腾的传送带上！"
         ]
+      ],
+      "narrationKind": "prose",
+      "apparatus": "warehouse",
+      "beats": [
+        {
+          "cue": "warehouse",
+          "word": "HBM",
+          "wordFrame": 382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "workshops",
+          "word": "SM",
+          "wordFrame": 571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bus",
+          "word": "bus",
+          "wordFrame": 778,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "double",
+          "wordFrame": 946,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outbound",
+          "word": "ship",
+          "wordFrame": 1072,
+          "kind": "highlight"
+        },
+        {
+          "cue": "return",
+          "word": "ship",
+          "wordFrame": 1250,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "repeat",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jam",
+          "word": "chokes",
+          "wordFrame": 1660,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -92,79 +152,214 @@
       "title": "即时模式五核拆解 · 5 Eager CUDA Kernels",
       "frames": 2100,
       "stableFrames": [
-        982
+        903,
+        1215,
+        1895
       ],
       "cues": {
         "open": 0,
-        "mid": 1051,
-        "end": 1860
+        "roundTrip": 65,
+        "spread": 87,
+        "automatic": 111,
+        "daily": 174,
+        "example": 321,
+        "formula": 499,
+        "cosTerm": 574,
+        "dispatch": 752,
+        "five": 788,
+        "sin": 1020,
+        "cos": 1101,
+        "squareS": 1142,
+        "squareC": 1198,
+        "add": 1297,
+        "six": 1651,
+        "writes": 1744,
+        "eleven": 1856,
+        "launches": 1959
       },
       "captions": [
         [
-          32,
-          174,
-          "别觉得这种荒唐事离你很远——默认的动态"
+          0,
+          111,
+          "别觉得这种荒唐事离你很远——"
         ],
         [
-          174,
-          376,
-          "图 PyTorch 每一秒都在这么干！"
+          111,
+          312,
+          "默认的动态图 PyTorch 每一秒都在这么干！"
         ],
         [
-          376,
-          538,
+          312,
+          464,
           "跟着课堂实录拆解一行高中三角恒等式："
         ],
         [
-          538,
-          734,
+          464,
+          682,
           "求 x 的正弦平方加余弦平方。"
         ],
         [
-          734,
-          815,
+          682,
+          724,
           "在即时执行模式下，"
         ],
         [
-          815,
-          982,
-          "PyTorch 会老老实实依次发射"
+          724,
+          974,
+          "PyTorch 会老老实实依次发射 5 个独立的 CUDA 核函数："
         ],
         [
-          982,
-          1124,
-          " 5 个独立的 CUDA 核函数："
+          974,
+          1051,
+          "先算正弦写回 HBM，"
         ],
         [
-          1124,
-          1293,
-          "先算正弦写回 HBM，再算余弦写回 HBM，"
+          1051,
+          1142,
+          "再算余弦写回 HBM，"
         ],
         [
-          1293,
-          1451,
+          1142,
+          1272,
           "各自读出来平方再写回 HBM，"
         ],
         [
-          1451,
-          1617,
+          1272,
+          1433,
           "最后把两份平方读出来相加写回！"
         ],
         [
-          1617,
-          1849,
-          "算算总账：6 次整张量读取加 5 次整张量写出，"
+          1433,
+          1636,
+          "算算总账："
         ],
         [
-          1849,
-          1922,
+          1636,
+          1856,
+          "6 次整张量读取加 5 次整张量写出，"
+        ],
+        [
+          1856,
+          1940,
           "足足往返 11 趟显存，"
         ],
         [
-          1922,
+          1940,
           2100,
           "外加 5 次核函数启动延迟！"
         ]
+      ],
+      "narrationKind": "number",
+      "apparatus": "tensor-trips",
+      "beats": [
+        {
+          "cue": "roundTrip",
+          "word": "round-trip",
+          "wordFrame": 65,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spread",
+          "word": "happens",
+          "wordFrame": 87,
+          "kind": "highlight"
+        },
+        {
+          "cue": "automatic",
+          "word": "automatically",
+          "wordFrame": 111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "daily",
+          "word": "every",
+          "wordFrame": 174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "word": "Trace",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "sine",
+          "wordFrame": 499,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cosTerm",
+          "word": "cosine",
+          "wordFrame": 574,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatches",
+          "wordFrame": 752,
+          "kind": "highlight"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 788,
+          "kind": "number"
+        },
+        {
+          "cue": "sin",
+          "word": "sine",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cos",
+          "word": "cosine",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squareS",
+          "word": "squaring",
+          "wordFrame": 1142,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squareC",
+          "word": "squaring",
+          "wordFrame": 1198,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "adding",
+          "wordFrame": 1297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "six",
+          "word": "six",
+          "wordFrame": 1651,
+          "kind": "number"
+        },
+        {
+          "cue": "writes",
+          "word": "five",
+          "wordFrame": 1744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eleven",
+          "word": "eleven",
+          "wordFrame": 1856,
+          "kind": "number"
+        },
+        {
+          "cue": "launches",
+          "word": "five",
+          "wordFrame": 1959,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -173,69 +368,160 @@
       "title": "单核寄存器闭环 · Single Fused Kernel",
       "frames": 1797,
       "stableFrames": [
-        853
+        150,
+        846,
+        1132,
+        1705
       ],
       "cues": {
         "open": 0,
-        "mid": 901,
-        "end": 1566
+        "replace": 244,
+        "unite": 343,
+        "fused": 523,
+        "kernel": 592,
+        "read": 624,
+        "registers": 811,
+        "sin": 896,
+        "cos": 918,
+        "square": 955,
+        "add": 1002,
+        "write": 1159,
+        "twice": 1458,
+        "ratio": 1646
       },
       "captions": [
         [
-          32,
-          162,
+          0,
+          241,
           "怎样一劳永逸消灭这 9 趟冤枉路？"
         ],
         [
-          162,
-          386,
-          "答案就是把五间小作坊合并成一座一步到位的超级总"
+          241,
+          430,
+          "答案就是把五间小作坊合并成一座一步到位的超级总厂——"
         ],
         [
-          386,
-          616,
-          "厂——算子融合 Kernel Fusion！"
+          430,
+          532,
+          "算子融合 Kernel Fusion！"
         ],
         [
+          532,
           616,
-          685,
           "写一个融合核函数："
         ],
         [
-          685,
-          853,
-          "每个线程从全局 HBM 只读一"
+          616,
+          851,
+          "每个线程从全局 HBM 只读一次 x 送进片上单周期寄存器，"
         ],
         [
-          853,
-          967,
-          "次 x 送进片上单周期寄存器，"
-        ],
-        [
-          967,
-          1151,
+          851,
+          939,
           "紧接着在 SM 肚子里面一气呵成算完正弦、余弦、"
         ],
         [
-          1151,
-          1260,
+          939,
+          1153,
           "两次平方与最终求和，"
         ],
         [
-          1260,
-          1451,
+          1153,
+          1314,
           "最后把成品结果一次性写回 HBM！"
         ],
         [
-          1451,
-          1664,
+          1314,
+          1566,
           "全局显存通行次数瞬间从 11 趟暴降至 2 趟，"
         ],
         [
-          1664,
+          1566,
           1797,
           "带宽压力立砍五倍半！"
         ]
+      ],
+      "narrationKind": "number",
+      "apparatus": "tensor-trips",
+      "beats": [
+        {
+          "cue": "replace",
+          "word": "Replace",
+          "wordFrame": 244,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unite",
+          "word": "one",
+          "wordFrame": 343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fused",
+          "word": "fusion",
+          "wordFrame": 523,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernel",
+          "word": "kernel",
+          "wordFrame": 592,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "loads",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "registers",
+          "word": "registers",
+          "wordFrame": 811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sin",
+          "word": "sine",
+          "wordFrame": 896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cos",
+          "word": "cosine",
+          "wordFrame": 918,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "squares",
+          "wordFrame": 955,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "sum",
+          "wordFrame": 1002,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "writes",
+          "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twice",
+          "word": "twice",
+          "wordFrame": 1458,
+          "kind": "number"
+        },
+        {
+          "cue": "ratio",
+          "word": "five",
+          "wordFrame": 1646,
+          "kind": "number"
+        }
       ]
     },
     {
@@ -244,74 +530,181 @@
       "title": "细碎算子千刀万剐 · Ephemeral Buffer Flood",
       "frames": 2032,
       "stableFrames": [
-        1034
+        487,
+        1120,
+        1810,
+        1981
       ],
       "cues": {
         "open": 0,
-        "mid": 975,
-        "end": 1535
+        "unfused": 95,
+        "cuts": 311,
+        "blocks": 385,
+        "swiglu": 588,
+        "sigmoid": 727,
+        "gate": 830,
+        "rope": 874,
+        "rms": 986,
+        "mean": 1064,
+        "rsqrt": 1193,
+        "weight": 1340,
+        "flops": 1515,
+        "eager": 1567,
+        "flood": 1670,
+        "buffers": 1865,
+        "mfu": 1951
       },
       "captions": [
         [
-          29,
-          128,
+          0,
+          99,
           "放进真实的大语言模型训练里，"
         ],
         [
-          128,
-          318,
+          99,
+          324,
           "未融合的碎算子简直是吞噬利用率的隐形黑洞！"
         ],
         [
-          318,
-          514,
-          "想想每一层 Transformer 反"
+          324,
+          587,
+          "想想每一层 Transformer 反复调用的 "
         ],
         [
-          514,
-          716,
-          "复调用的 SwiGLU 门控激活（x "
+          587,
+          867,
+          "SwiGLU 门控激活（x 乘 sigmoid 再做逐元素乘积）、"
         ],
         [
-          716,
-          913,
-          "乘 sigmoid 再做逐元素乘积）、"
+          867,
+          975,
+          "旋转位置编码 RoPE "
         ],
         [
-          913,
-          1034,
-          "旋转位置编码 RoPE 以及均"
+          975,
+          1367,
+          "以及均方根归一化 RMSNorm："
         ],
         [
-          1034,
-          1179,
-          "方根归一化 RMSNorm："
-        ],
-        [
-          1179,
-          1310,
+          1367,
+          1535,
           "它们算力占比微乎其微，"
         ],
         [
-          1310,
-          1497,
+          1535,
+          1670,
           "一旦在默认 PyTorch 下逐算子拆开跑，"
         ],
         [
-          1497,
-          1612,
-          "每一步都在 HBM 里疯狂开"
+          1670,
+          1901,
+          "每一步都在 HBM 里疯狂开辟并读写数吉字节的临时张量，"
         ],
         [
-          1612,
-          1764,
-          "辟并读写数吉字节的临时张量，"
-        ],
-        [
-          1764,
+          1901,
           2032,
           "把原本 80% 的矩阵乘效率活活拖垮到五成以下。"
         ]
+      ],
+      "narrationKind": "prose",
+      "apparatus": "ephemeral",
+      "beats": [
+        {
+          "cue": "unfused",
+          "word": "unfused",
+          "wordFrame": 95,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuts",
+          "word": "cuts",
+          "wordFrame": 311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocks",
+          "word": "blocks",
+          "wordFrame": 385,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swiglu",
+          "word": "SwiGLU",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoid",
+          "word": "sigmoid",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "gate",
+          "wordFrame": 830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "rotary",
+          "wordFrame": 874,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rms",
+          "word": "RMSNorm",
+          "wordFrame": 986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "averaging",
+          "wordFrame": 1064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rsqrt",
+          "word": "reciprocal",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "weights",
+          "wordFrame": 1340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "FLOPs",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eager",
+          "word": "unfused",
+          "wordFrame": 1567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flood",
+          "word": "floods",
+          "wordFrame": 1670,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buffers",
+          "word": "buffers",
+          "wordFrame": 1865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mfu",
+          "word": "MFU",
+          "wordFrame": 1951,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -320,64 +713,188 @@
       "title": "纵向串联消落盘 · Vertical Producer–Consumer",
       "frames": 2094,
       "stableFrames": [
-        1033
+        512,
+        875,
+        1592,
+        1994
       ],
       "cues": {
         "open": 0,
-        "mid": 965,
-        "end": 1586
+        "chain": 380,
+        "sin": 482,
+        "square": 512,
+        "add": 550,
+        "vertical": 649,
+        "discard": 792,
+        "parallel": 970,
+        "same": 1131,
+        "horizontal": 1191,
+        "load": 1379,
+        "project": 1457,
+        "query": 1548,
+        "key": 1567,
+        "value": 1586,
+        "wide": 1698,
+        "once": 1874,
+        "cores": 2011
       },
       "captions": [
         [
-          35,
-          292,
+          0,
+          348,
           "从计算图拓扑来看，算子融合分为两路经典招式。"
         ],
         [
-          292,
-          495,
-          "刚才把上下游紧挨着的「正弦、平方、"
+          348,
+          636,
+          "刚才把上下游紧挨着的「正弦、平方、相加」串进同一组寄存器，"
         ],
         [
-          495,
-          714,
-          "相加」串进同一组寄存器，叫做「纵向融合」，"
+          636,
+          710,
+          "叫做「纵向融合」，"
         ],
         [
-          714,
-          826,
+          710,
+          965,
           "专治中间结果落盘；"
         ],
         [
-          826,
-          1033,
-          "另一路则叫「横向融合」——当多个"
+          965,
+          1063,
+          "另一路则叫「横向融合」——"
         ],
         [
-          1033,
-          1197,
-          "并列分支同时读取同一份输入时，"
+          1063,
+          1275,
+          "当多个并列分支同时读取同一份输入时，"
         ],
         [
-          1197,
-          1397,
+          1275,
+          1440,
           "把它们打包进单次扫描或单次大矩阵乘，"
         ],
         [
-          1397,
-          1590,
-          "比如把注意力层原本分开的 Q、K、"
+          1440,
+          1669,
+          "比如把注意力层原本分开的 Q、K、V 三次投影"
         ],
         [
-          1590,
-          1836,
-          "V 三次投影拼成一块三倍宽的联合权重矩阵，"
+          1669,
+          1765,
+          "拼成一块三倍宽的联合权重矩阵，"
         ],
         [
-          1836,
+          1765,
           2094,
           "只读一次隐状态就能满载喂饱张量核心！"
         ]
+      ],
+      "narrationKind": "prose",
+      "apparatus": "fusion-axes",
+      "beats": [
+        {
+          "cue": "chain",
+          "word": "producer-consumer",
+          "wordFrame": 380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sin",
+          "word": "sine",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "square",
+          "wordFrame": 512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "add",
+          "wordFrame": 550,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vertical",
+          "word": "vertical",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "word": "intermediate",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "Merging",
+          "wordFrame": 970,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "horizontal",
+          "word": "horizontal",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "load",
+          "word": "one",
+          "wordFrame": 1379,
+          "kind": "highlight"
+        },
+        {
+          "cue": "project",
+          "word": "concatenating",
+          "wordFrame": 1457,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "Query",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "Key",
+          "wordFrame": 1567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "Value",
+          "wordFrame": 1586,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wide",
+          "word": "wide",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "once",
+          "word": "once",
+          "wordFrame": 1874,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cores",
+          "word": "Tensor",
+          "wordFrame": 2011,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -386,84 +903,146 @@
       "title": "一行装饰器自动融合 · @torch.compile",
       "frames": 1847,
       "stableFrames": [
-        872
+        245,
+        972,
+        1326,
+        1783
       ],
       "cues": {
         "open": 0,
-        "mid": 768,
-        "end": 1648
+        "local": 185,
+        "wrap": 466,
+        "decorator": 562,
+        "capture": 763,
+        "dynamo": 895,
+        "inductor": 1014,
+        "codegen": 1195,
+        "triton": 1342,
+        "bound": 1540,
+        "two": 1732,
+        "four": 1751
       },
       "captions": [
         [
-          32,
-          75,
-          "好消息是，"
+          0,
+          256,
+          "好消息是，面对这类直来直去的逐元素与简单归约子图，"
         ],
         [
-          75,
-          202,
-          "面对这类直来直去的逐元素与简单归约子图，"
-        ],
-        [
-          202,
-          392,
+          256,
+          469,
           "今天你完全不必亲手去抠 C++ CUDA 代码！"
         ],
         [
-          392,
-          563,
-          "只要在模型外层轻轻套上一行装饰器 t"
+          469,
+          640,
+          "只要在模型外层轻轻套上一行装饰器 torch.compile"
         ],
         [
-          563,
-          730,
-          "orch.compile（正如 JA"
+          640,
+          768,
+          "（正如 JAX 生态里的 jax.jit），"
         ],
         [
-          730,
-          872,
-          "X 生态里的 jax.jit），"
+          768,
+          947,
+          "底层编译器 TorchDynamo 就会自动捕获计算图"
         ],
         [
-          872,
-          1089,
-          "底层编译器 TorchDynamo 就会自动捕获"
+          947,
+          1105,
+          "并交给后端 TorchInductor，"
         ],
         [
-          1089,
-          1275,
-          "计算图并交给后端 TorchInductor，"
+          1105,
+          1379,
+          "直接为你自动生成高度融合的 OpenAI Triton 核函数！"
         ],
         [
-          1275,
-          1417,
-          "直接为你自动生成高度融合的 Op"
-        ],
-        [
-          1417,
-          1543,
-          "enAI Triton 核函数！"
-        ],
-        [
-          1543,
-          1608,
+          1379,
+          1528,
           "不改一行数学逻辑，"
         ],
         [
-          1608,
-          1691,
-          "非矩阵乘模块常常能凭空白捡 "
-        ],
-        [
-          1691,
+          1528,
           1847,
-          "2 到 4 倍的实测提速！"
+          "非矩阵乘模块常常能凭空白捡 2 到 4 倍的实测提速！"
         ]
       ],
       "paper": {
         "source": "Ansel et al., 2024",
         "ref": "PyTorch 2 · ASPLOS 2024"
-      }
+      },
+      "narrationKind": "prose",
+      "apparatus": "compiler-page",
+      "beats": [
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrap",
+          "word": "Wrapping",
+          "wordFrame": 466,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decorator",
+          "word": "torch",
+          "wordFrame": 562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capture",
+          "word": "traces",
+          "wordFrame": 763,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dynamo",
+          "word": "TorchDynamo",
+          "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inductor",
+          "word": "TorchInductor",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "codegen",
+          "word": "synthesizes",
+          "wordFrame": 1195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triton",
+          "word": "Triton",
+          "wordFrame": 1342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "memory-bound",
+          "wordFrame": 1540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 1732,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1751,
+          "kind": "number"
+        }
+      ]
     },
     {
       "id": "max_autotune_15_minute_benchmark_hunt",
@@ -471,74 +1050,148 @@
       "title": "极限自动调优 · mode='max-autotune'",
       "frames": 1766,
       "stableFrames": [
-        916
+        455,
+        1157,
+        1514,
+        1700
       ],
       "cues": {
         "open": 0,
-        "mid": 887,
-        "end": 1551
+        "mode": 163,
+        "freeze": 294,
+        "fifteen": 320,
+        "minutes": 356,
+        "bench": 797,
+        "candidates": 1005,
+        "schedules": 1106,
+        "tiles": 1170,
+        "shape": 1309,
+        "time": 1397,
+        "cache": 1566,
+        "win": 1654
       },
       "captions": [
         [
-          29,
-          197,
-          "如果你曾好奇打开过 torch.compil"
+          0,
+          215,
+          "如果你曾好奇打开过 torch.compile 里的终极档位 max-autotune，"
         ],
         [
-          197,
-          372,
-          "e 里的终极档位 max-autotune，"
-        ],
-        [
-          372,
-          577,
+          215,
+          294,
           "一定见过桥本教授在课上调侃的那幕奇景："
         ],
         [
-          577,
-          712,
+          294,
+          356,
           "敲下回车后，终端仿佛卡住了一样，"
         ],
         [
-          712,
-          807,
-          "足足狂跑 15 分钟枯燥的"
+          356,
+          483,
+          "足足狂跑 15 分钟枯燥的微基准测试才肯正式开训！"
         ],
         [
-          807,
-          916,
-          "微基准测试才肯正式开训！"
-        ],
-        [
-          916,
-          1033,
+          483,
+          610,
           "它到底在忙活什么？"
         ],
         [
-          1033,
-          1196,
+          610,
+          1005,
           "原来编译器正在你的真实显卡上穷举试用几十种"
         ],
         [
-          1196,
-          1375,
+          1005,
+          1391,
           "不同的分块尺寸与 Triton 调度参数，"
         ],
         [
-          1375,
-          1491,
+          1391,
+          1519,
           "通过真刀真枪掐表赛跑，"
         ],
         [
-          1491,
-          1620,
-          "为你手头这组特定矩阵形状挑出"
-        ],
-        [
-          1620,
+          1519,
           1766,
-          "速度最快的那颗定制核函数！"
+          "为你手头这组特定矩阵形状挑出速度最快的那颗定制核函数！"
         ]
+      ],
+      "narrationKind": "number",
+      "apparatus": "tile-race",
+      "beats": [
+        {
+          "cue": "mode",
+          "word": "max-autotune",
+          "wordFrame": 163,
+          "kind": "highlight"
+        },
+        {
+          "cue": "freeze",
+          "word": "freezes",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fifteen",
+          "word": "fifteen",
+          "wordFrame": 320,
+          "kind": "number"
+        },
+        {
+          "cue": "minutes",
+          "word": "minutes",
+          "wordFrame": 356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bench",
+          "word": "microbenchmarks",
+          "wordFrame": 797,
+          "kind": "highlight"
+        },
+        {
+          "cue": "candidates",
+          "word": "dozens",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "schedules",
+          "word": "schedules",
+          "wordFrame": 1106,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiles",
+          "word": "tile",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "dimensions",
+          "wordFrame": 1309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "time",
+          "word": "times",
+          "wordFrame": 1397,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "caches",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "win",
+          "word": "winner",
+          "wordFrame": 1654,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -548,79 +1201,168 @@
       "frames": 2107,
       "holdFrames": 180,
       "stableFrames": [
-        889
+        877,
+        1442,
+        1900
       ],
       "cues": {
         "open": 0,
-        "mid": 964,
-        "end": 1972
+        "recompute": 219,
+        "chain": 701,
+        "input": 737,
+        "sigmoid": 829,
+        "output": 946,
+        "standard": 958,
+        "save": 1070,
+        "s2": 1147,
+        "s1": 1176,
+        "backward": 1290,
+        "eight": 1403,
+        "fuse": 1572,
+        "discard": 1633,
+        "rerun": 1732,
+        "ask": 1884
       },
       "captions": [
         [
-          31,
-          74,
-          "讲完融合，"
+          0,
+          122,
+          "讲完融合，桥本教授紧接着亮出第三件法宝——"
         ],
         [
-          74,
-          254,
-          "桥本教授紧接着亮出第三件法宝——从「"
+          122,
+          620,
+          "从「省带宽提速」的视角重看激活重计算！"
         ],
         [
-          254,
-          413,
-          "省带宽提速」的视角重看激活重计算！"
-        ],
-        [
-          413,
-          536,
+          620,
+          744,
           "看课上这条三层串联图："
         ],
         [
-          536,
-          713,
-          "输入 x 连续穿过三次 sig"
+          744,
+          964,
+          "输入 x 连续穿过三次 sigmoid 得到输出 out。"
         ],
         [
-          713,
-          889,
-          "moid 得到输出 out。"
+          964,
+          1342,
+          "标准反向传播会在前向时把中间两层激活 S2 和 S1 写进 HBM 存好，"
         ],
         [
-          889,
-          1068,
-          "标准反向传播会在前向时把中间两层激活 "
-        ],
-        [
-          1068,
-          1220,
-          "S2 和 S1 写进 HBM 存好，"
-        ],
-        [
-          1220,
-          1394,
+          1342,
+          1498,
           "前反向合计要付 8 次全局显存读写。"
         ],
         [
-          1394,
-          1591,
+          1498,
+          1703,
           "如果我们融合前向算子并扔掉中间激活，"
         ],
         [
-          1591,
-          1774,
+          1703,
+          1880,
           "等反向传播时在片上寄存器里当场重算一遍，"
         ],
         [
-          1774,
-          1932,
-          "全局显存读写会从 8 次降到几次，"
-        ],
-        [
-          1932,
+          1880,
           2107,
-          "为什么多做浮点计算反而跑得更快？"
+          "全局显存读写会从 8 次降到几次，为什么多做浮点计算反而跑得更快？"
         ]
+      ],
+      "narrationKind": "question",
+      "apparatus": "activation-ledger",
+      "beats": [
+        {
+          "cue": "recompute",
+          "word": "recomputation",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chain",
+          "word": "three-step",
+          "wordFrame": 701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "x",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoid",
+          "word": "sigmoid",
+          "wordFrame": 829,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "out",
+          "wordFrame": 946,
+          "kind": "highlight"
+        },
+        {
+          "cue": "standard",
+          "word": "Standard",
+          "wordFrame": 958,
+          "kind": "highlight"
+        },
+        {
+          "cue": "save",
+          "word": "saves",
+          "wordFrame": 1070,
+          "kind": "highlight"
+        },
+        {
+          "cue": "s2",
+          "word": "S",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "s1",
+          "word": "S",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "reloads",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1403,
+          "kind": "number"
+        },
+        {
+          "cue": "fuse",
+          "word": "fuse",
+          "wordFrame": 1572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "word": "away",
+          "wordFrame": 1633,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rerun",
+          "word": "recompute",
+          "wordFrame": 1732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "how",
+          "wordFrame": 1884,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -629,69 +1371,198 @@
       "title": "前二后三共五次 · 2 Fwd + 3 Bwd = 5 Ops",
       "frames": 2132,
       "stableFrames": [
-        961
+        368,
+        1086,
+        1500,
+        1750
       ],
       "cues": {
         "open": 0,
-        "mid": 1218,
-        "end": 1944
+        "forward": 195,
+        "read": 275,
+        "write": 359,
+        "discard": 420,
+        "backward": 674,
+        "dout": 749,
+        "x": 817,
+        "reads": 879,
+        "rerun": 898,
+        "registers": 1089,
+        "derivative": 1155,
+        "dx": 1251,
+        "two": 1318,
+        "three": 1400,
+        "five": 1466,
+        "fraction": 1687,
+        "alu": 1766
       },
       "captions": [
         [
-          29,
-          265,
-          "算盘一拨便见分晓：融合前向只需读 1 次 x、"
+          0,
+          196,
+          "算盘一拨便见分晓："
         ],
         [
-          265,
-          385,
-          "写 1 次输出 out，"
+          196,
+          420,
+          "融合前向只需读 1 次 x、写 1 次输出 out，"
         ],
         [
-          385,
-          646,
-          "中间两份激活直接随寄存器消散；到了反向传播，"
+          420,
+          649,
+          "中间两份激活直接随寄存器消散；"
         ],
         [
-          646,
-          807,
-          "核函数只需读入上游梯度 dout "
+          649,
+          827,
+          "到了反向传播，核函数只需读入上游梯度 dout 和原始输入 x "
         ],
         [
-          807,
-          961,
-          "和原始输入 x 共 2 次读取，"
+          827,
+          902,
+          "共 2 次读取，"
         ],
         [
-          961,
-          1165,
+          902,
+          1218,
           "在空闲的片上算术单元里闪电重算出中间激活并求导，"
         ],
         [
-          1165,
-          1381,
+          1218,
+          1316,
           "最后写回 1 次输入梯度 dx！"
         ],
         [
-          1381,
-          1622,
-          "前二后三，全局显存访问从 8 次骤降到 5 次，"
+          1316,
+          1438,
+          "前二后三，"
         ],
         [
-          1622,
-          1780,
+          1438,
+          1579,
+          "全局显存访问从 8 次骤降到 5 次，"
+        ],
+        [
+          1579,
+          1751,
           "砍掉八分之三的慢速搬运！"
         ],
         [
-          1780,
-          1927,
+          1751,
+          1944,
           "在算力充裕而显存受限的硬件上，"
         ],
         [
-          1927,
+          1944,
           2132,
           "拿廉价算力换昂贵带宽稳赚不赔！"
         ]
+      ],
+      "narrationKind": "reveal",
+      "apparatus": "activation-ledger",
+      "beats": [
+        {
+          "cue": "forward",
+          "word": "Fused",
+          "wordFrame": 195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "read",
+          "wordFrame": 275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "write",
+          "wordFrame": 359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "word": "discarding",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dout",
+          "word": "d",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x",
+          "word": "x",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reads",
+          "word": "two",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rerun",
+          "word": "re-runs",
+          "wordFrame": 898,
+          "kind": "highlight"
+        },
+        {
+          "cue": "registers",
+          "word": "registers",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derivative",
+          "word": "derivatives",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dx",
+          "word": "writes",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "Two",
+          "wordFrame": 1318,
+          "kind": "number"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 1400,
+          "kind": "number"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 1466,
+          "kind": "number"
+        },
+        {
+          "cue": "fraction",
+          "word": "five-eighths",
+          "wordFrame": 1687,
+          "kind": "number"
+        },
+        {
+          "cue": "alu",
+          "word": "ALU",
+          "wordFrame": 1766,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -700,64 +1571,146 @@
       "title": "同步求值劈碎计算图 · .item() Graph Break",
       "frames": 1874,
       "stableFrames": [
-        980
+        297,
+        873,
+        1266,
+        1789
       ],
       "cues": {
         "open": 0,
-        "mid": 994,
-        "end": 1341
+        "avoid": 389,
+        "item": 605,
+        "branch": 657,
+        "sync": 741,
+        "break": 813,
+        "lengths": 1068,
+        "guards": 1201,
+        "recompile": 1257,
+        "bucket": 1337,
+        "pure": 1532,
+        "fused": 1774
       },
       "captions": [
         [
-          30,
-          192,
+          0,
+          193,
           "要想让自动编译器顺畅施展融合与重计算魔法，"
         ],
         [
-          192,
-          412,
+          193,
+          389,
           "写 Python 代码时还得守住一条工程纪律："
         ],
         [
-          412,
-          624,
+          389,
+          565,
           "严防「计算图断裂」Graph Breaks！"
         ],
         [
-          624,
-          797,
-          "假如你在前向传播中途突然调一句 .item("
+          565,
+          650,
+          "假如你在前向传播中途突然调一句 .item() "
         ],
         [
-          797,
-          980,
-          ") 把GPU标量拉回 CPU 做条件判断，"
+          650,
+          994,
+          "把GPU标量拉回 CPU 做条件判断，"
         ],
         [
-          980,
-          1174,
+          994,
+          1164,
           "或者每个批次喂进忽长忽短的任意序列尺寸，"
         ],
         [
-          1174,
-          1319,
+          1164,
+          1226,
           "静态图瞬间就会被切得七零八落，"
         ],
         [
-          1319,
-          1486,
+          1226,
+          1341,
           "迫使编译器反复回退重编。"
         ],
         [
-          1486,
-          1700,
+          1341,
+          1627,
           "把序列规整填充到固定档位并保持纯张量控制流，"
         ],
         [
-          1700,
+          1627,
           1874,
           "才能让融合流水线一路绿灯。"
         ]
+      ],
+      "narrationKind": "prose",
+      "apparatus": "graph-shapes",
+      "beats": [
+        {
+          "cue": "avoid",
+          "word": "avoid",
+          "wordFrame": 389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "item",
+          "word": "item",
+          "wordFrame": 605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "branch",
+          "word": "branch",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "word": "synchronous",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "break",
+          "word": "slices",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lengths",
+          "word": "varying",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guards",
+          "word": "triggers",
+          "wordFrame": 1201,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recompile",
+          "word": "recompilation",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bucket",
+          "word": "Bucketing",
+          "wordFrame": 1337,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pure",
+          "word": "pure",
+          "wordFrame": 1532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fused",
+          "word": "fused",
+          "wordFrame": 1774,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -766,64 +1719,127 @@
       "title": "局部逐元素易融合 · Easy Pointwise Fusion",
       "frames": 1809,
       "stableFrames": [
-        882
+        580,
+        1028,
+        1379,
+        1691
       ],
       "cues": {
         "open": 0,
-        "mid": 1148,
-        "end": 1425
+        "local": 568,
+        "pointwise": 587,
+        "dense": 762,
+        "row": 892,
+        "softmax": 1062,
+        "scores": 1160,
+        "capacity": 1306,
+        "fallback": 1473,
+        "hbm": 1655
       },
       "captions": [
         [
-          43,
-          139,
+          0,
+          233,
           "既然编译器已经这么聪明，"
         ],
         [
-          139,
-          288,
-          "为什么顶尖实验室还要高薪聘请"
+          233,
+          409,
+          "为什么顶尖实验室还要高薪聘请手写底层核函数的系统专家？"
         ],
         [
-          288,
-          489,
-          "手写底层核函数的系统专家？"
-        ],
-        [
-          489,
-          665,
+          409,
+          728,
           "因为自动编译器只擅长「局部逐元素拍扁」——"
         ],
         [
-          665,
-          882,
-          "一旦遇上两座庞大的矩阵乘法中间夹着一道横跨"
+          728,
+          883,
+          "一旦遇上两座庞大的矩阵乘法"
         ],
         [
-          882,
-          1076,
-          "整行全局耦合的 Softmax 归约，"
+          883,
+          1122,
+          "中间夹着一道横跨整行全局耦合的 Softmax 归约，"
         ],
         [
-          1076,
-          1301,
-          "而且中间矩阵尺寸大到根本塞不进单颗 SM"
+          1122,
+          1282,
+          "而且中间矩阵尺寸大到根本塞不进"
         ],
         [
-          1301,
-          1486,
-          " 区区两百千字节的片上 SRAM 时，"
+          1282,
+          1425,
+          "单颗 SM 区区两百千字节的片上 SRAM 时，"
         ],
         [
-          1486,
-          1619,
+          1425,
+          1655,
           "常规图编译器当场就会束手无策、"
         ],
         [
-          1619,
+          1655,
           1809,
           "乖乖退回慢速 HBM 落盘！"
         ]
+      ],
+      "narrationKind": "prose",
+      "apparatus": "sram-fit",
+      "beats": [
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 568,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pointwise",
+          "word": "elementwise",
+          "wordFrame": 587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "matrix",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row",
+          "word": "global",
+          "wordFrame": 892,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "Softmax",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scores",
+          "word": "N-by-N",
+          "wordFrame": 1160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "two-hundred-kilobyte",
+          "wordFrame": 1306,
+          "kind": "number"
+        },
+        {
+          "cue": "fallback",
+          "word": "pattern-matching",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "without",
+          "wordFrame": 1655,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -832,49 +1848,112 @@
       "title": "突破自动编译极限 · Beyond Auto-Compilers",
       "frames": 1446,
       "stableFrames": [
-        703
+        342,
+        746,
+        1093,
+        1355
       ],
       "cues": {
         "open": 0,
-        "mid": 694,
-        "end": 1056
+        "wall": 110,
+        "technique": 263,
+        "tile": 623,
+        "matmul": 741,
+        "sram": 883,
+        "reads": 952,
+        "reuse": 1015,
+        "waves": 1180,
+        "plot": 1381
       },
       "captions": [
         [
-          42,
-          206,
+          0,
+          118,
           "要想翻越这道连自动编译器都望而却步的高墙，"
         ],
         [
-          206,
-          440,
-          "我们必须亲手掌握桥本教授留到压轴登场的头"
+          118,
+          567,
+          "我们必须亲手掌握桥本教授留到压轴登场的头号核心思想——"
         ],
         [
-          440,
-          703,
-          "号核心思想——「分块计算」Tiling！"
+          567,
+          646,
+          "「分块计算」Tiling！"
         ],
         [
-          703,
-          923,
+          646,
+          907,
           "第六幕，让我们先撬开矩阵乘法的底层片上分块引擎，"
         ],
         [
-          923,
-          1039,
-          "看看如何靠切分小方格把全局"
+          907,
+          1056,
+          "看看如何靠切分小方格把全局显存读取次数狂砍上百倍，"
         ],
         [
-          1039,
-          1185,
-          "显存读取次数狂砍上百倍，"
-        ],
-        [
-          1185,
+          1056,
           1446,
           "并顺手揭开开场那张锯齿吞吐曲线背后的全部悬念！"
         ]
+      ],
+      "narrationKind": "prose",
+      "apparatus": "sram-fit",
+      "beats": [
+        {
+          "cue": "wall",
+          "word": "wall",
+          "wordFrame": 110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "technique",
+          "word": "technique",
+          "wordFrame": 263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tile",
+          "word": "Tiling",
+          "wordFrame": 623,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "word": "matrix",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sram",
+          "word": "SRAM",
+          "wordFrame": 883,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reads",
+          "word": "reads",
+          "wordFrame": 952,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "word": "magnitude",
+          "wordFrame": 1015,
+          "kind": "highlight"
+        },
+        {
+          "cue": "waves",
+          "word": "wave",
+          "wordFrame": 1180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plot",
+          "word": "throughput",
+          "wordFrame": 1381,
+          "kind": "highlight"
+        }
       ]
     }
   ]
