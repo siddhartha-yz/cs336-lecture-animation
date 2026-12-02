@@ -113,14 +113,14 @@ export const lifetimes: Painter=(g,b)=>{
   formula(g,'O(L)',211,606,62,P.orange,at(b,'layers'));
   brace(g,left,left+pitch*7+wid,656,P.orange,train);
   const w=at(b,'weight'),x=at(b,'transpose');
-  formula(g,'∇W',505,767,55,P.white,w);
-  formula(g,'l',606,787,27,P.white,w);
+  formula(g,'∇W',595,767,55,P.white,w,'right');
+  formula(g,'l',597,787,27,P.white,w);
   formula(g,'=',646,767,47,P.white,w);
   formula(g,'h',722,766,61,P.orange,x);
   formula(g,'l−1',760,788,27,P.orange,x);
   formula(g,'T',759,741,27,P.orange,x);
-  formula(g,'·  ∇z',853,767,54,P.lightCyan,w);
-  formula(g,'l',961,787,27,P.lightCyan,w);
+  formula(g,'·  ∇z',987,767,54,P.lightCyan,w,'right');
+  formula(g,'l',988,787,27,P.lightCyan,w);
   line(g,781,686,781,715,P.orange,x,2.4,true);
   label(g,'前向输入 · Saved input',1170,766,30,P.white,Math.max(x,keep));
 };
@@ -165,7 +165,7 @@ export const checkpoint: Painter=(g,b)=>{
   label(g,'只存边界 · Boundaries',1169,701,31,P.gold,edge,'right');
   // A common scale makes the +2ND forward replay visibly 1/3 of 6ND.
   const xx=1326,bottom=676,unit=50;
-  label(g,'算力 · FLOPs',xx,215,32,P.white);
+  label(g,'算力 · FLOPs',xx,172,32,P.white);
   line(g,1292,bottom,1697,bottom,P.axis,1,1.7);
   g.data([xx,bottom-2*unit,118,2*unit],P.cyan,.88);
   g.data([xx,bottom-6*unit,118,4*unit],P.purple,.88);

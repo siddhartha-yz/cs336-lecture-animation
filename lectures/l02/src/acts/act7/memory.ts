@@ -112,7 +112,7 @@ export const mixed: Painter=(g,b)=>{
   g.glass([1245,97,432,92],P.coral,historical);
   code(g,'FP16 · GradScaler',1461,143,29,P.white,historical,'center');
   line(g,1258,177,1662,110,P.coral,obsolete*.75,2.8);
-  label(g,'8-bit exponent',434,793,28,P.lightCyan,ex,'center');
+  label(g,'8-bit exponent',216,793,28,P.lightCyan,ex);
 };
 
 const slope:Pt[]=[[243,468],[545,230],[688,230]];
