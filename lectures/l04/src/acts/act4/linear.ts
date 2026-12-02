@@ -1,5 +1,5 @@
 import {P,type Painter,type Stage,type Pt,on,travel,clamp,mix,ease,focus,
-  text,term,trace,packet,wordPacket,designAxes,brace} from './ink';
+  text,term,trace,packet,pointAt,designAxes,brace} from './ink';
 
 // One fully specified dot product behind the eight bars. Only the first two
 // coordinates of u are nonzero; Norm is softmax, followed by a sparse mask
@@ -149,9 +149,18 @@ export const lexicon:Painter=(g,b)=>{
     text(g,hit,from,yy,sz,c,a,'left','sample',wide?'serif':'mono');
     text(g,post,from+w,yy,sz,P.white,a,'left','sample','mono');
     if(focusRow>0)g.line([from,yy+26,from+w,yy+26],c,3.3,focusRow);
-    const path:Pt[]=[[1011,yy],[1060,yy],[1130,435],[1203,435],[1260,binY(group)],[1312,binY(group)]];
+    const bendX=1060,mergeX=1130;
+    const path:Pt[]=[[1011,yy],[bendX,yy],[mergeX,435],[1203,435],[1260,binY(group)],[1312,binY(group)]];
     trace(g,path,1,c,show*mix(.17,.89,focusRow),1.95);
-    wordPacket(g,hit,path,ease(p),c);
+    const t=ease(p);
+    if(t>0&&t<1){
+      const [px,py]=pointAt(path,t),a=ease(Math.min(t,1-t)/.10);
+      g.dot(px,py,5,c,a,true);
+      // The label trails above its own input row. As the wires converge,
+      // hand off to the dot instead of carrying glyphs through E and the bin.
+      const labelA=a*ease((mergeX-px)/(mergeX-bendX));
+      text(g,hit,Math.min(px,bendX)-12,yy-24,26,P.white,labelA,'right','sample',wide?'serif':'mono');
+    }
   });
   const ex=1126,ey=293,ew=66,eh=323;
   g.glass([ex,ey,ew,eh],P.gold,focus(matrix,.35));

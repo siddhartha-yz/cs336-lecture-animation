@@ -49,6 +49,7 @@ function splitAt(points:Pt[],fraction:number):Pt[]{
   }
   return part;
 }
+export const pointAt=(points:Pt[],fraction:number):Pt=>splitAt(points,fraction).at(-1)!;
 export function trace(g:Stage,points:Pt[],fraction:number,c:string,a=1,st=4,tip=0,dashed=false){
   if(fraction<=0||a<=0)return;
   const part=fraction>=1?points:splitAt(points,fraction);
@@ -57,16 +58,9 @@ export function trace(g:Stage,points:Pt[],fraction:number,c:string,a=1,st=4,tip=
 }
 export function packet(g:Stage,points:Pt[],fraction:number,c:string,a=1,r=7){
   if(fraction<=0||fraction>=1||a<=0)return;
-  const p=splitAt(points,fraction).at(-1)!;
+  const p=pointAt(points,fraction);
   const f=clamp(Math.min(fraction,1-fraction)*13);
   g.dot(...p,r+6,c,.15*a*f);g.dot(...p,r,c,a*f,true);
-}
-export function wordPacket(g:Stage,s:string,points:Pt[],t:number,c:string){
-  if(t<=0||t>=1)return;
-  const [x,y]=splitAt(points,t).at(-1)!;
-  const a=ease(Math.min(t,1-t)/.10);
-  g.dot(x,y,5,c,a,true);
-  text(g,s,x,y-24,26,P.white,a,'center','sample','mono');
 }
 export function axis(g:Stage,x:number,top:number,right:number,bottom:number,a=1){
   g.line([x,bottom,right,bottom],P.axis,2,a,true,true);
