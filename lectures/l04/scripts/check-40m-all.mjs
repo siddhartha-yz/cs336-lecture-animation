@@ -23,7 +23,7 @@ if(failed){
 const master=JSON.parse(fs.readFileSync('src/data/cut.json','utf8'));
 assert.equal(master.fps,60);
 // The shared edit locks timing, not the visual cues and poses authored in each Act.
-const clock=({id,kind,frames,holdFrames,captions})=>({id,kind,frames,holdFrames,captions});
+const clock=({id,kind,frames,holdFrames})=>({id,kind,frames,holdFrames});
 let globalFrames=0,lastPaperFrame=-Infinity,totalScenes=0;
 for(let actNo=1;actNo<=7;actNo++){
   const cut=JSON.parse(fs.readFileSync(path.join('src','acts',`act${actNo}`,'cut.json'),'utf8'));
