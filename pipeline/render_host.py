@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """Host-side Remotion renderer running outside Codex sandbox with RTX GPU + NVENC + multi-core concurrency."""
 import argparse
+import contextlib
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+try:
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
 
 ROOT = Path(__file__).resolve().parents[1]
+RENDER_LOCK_PATH = Path("/tmp/cs336-host-render.lock")
 ACT_BRANCH_RE = re.compile(r"(?:^|/|\b)(l\d{2}(?:-(?:upper|lower))?)[-_](?:\d+m[-_])?act(\d+)\b", re.I)
 ACT_TITLE_RE = re.compile(r"\b(L\d{2}(?:-(?:upper|lower))?)\b.*?\bAct\s*(\d+)\s*(?:/\s*\d+|\b)", re.I)
 LEC_RE = re.compile(r"\b(l\d{2}(?:-(?:upper|lower))?)\b", re.I)
@@ -128,6 +134,21 @@ def infer_render_target(*hints: str, root: Path = ROOT, worktree: str | None = N
     return {"lecture": lec, "kind": "shots"}
 
 
+@contextlib.contextmanager
+def host_render_lock(lock_path: Path = RENDER_LOCK_PATH):
+    """Serialize host renders across all pipelines/agents so multiple ffmpeg/Skia pools never collide."""
+    if fcntl is None or os.environ.get("CS336_DISABLE_RENDER_LOCK") in ("1", "true"):
+        yield
+        return
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(lock_path, "a+", encoding="utf-8") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
 def render_target(
     target: dict,
     worktree: str | None = None,
@@ -140,12 +161,17 @@ def render_target(
     skip_check: bool = False,
     dry_run: bool = False,
     root: Path = ROOT,
+    native_workers: int | None = None,
 ) -> list[str]:
     lec = target["lecture"].lower()
     lec_dir = resolve_lecture_workdir(lec, worktree=worktree, root=root)
     workers = concurrency or default_concurrency()
     env = build_gpu_env(concurrency=workers)
     env["CS336_RENDER_ENGINE"] = engine
+    if native_workers is not None and native_workers >= 1:
+        env["CS336_NATIVE_WORKERS"] = str(native_workers)
+    elif env.get("CS336_LOW_LOAD") in ("1", "true"):
+        env.setdefault("CS336_NATIVE_WORKERS", "3")
     if skip_check:
         env["CS336_SKIP_CHECK"] = "1"
     kind = target["kind"]
@@ -192,8 +218,10 @@ def render_target(
     if dry_run:
         return cmd
     gpu_tag = "NVIDIA RTX + Vulkan/NVENC" if has_nvidia_gpu(env) else "CPU fallback"
-    print(f"[render_host] (engine={engine}, {gpu_tag}, concurrency={workers}) cwd={lec_dir} -> {' '.join(cmd)}", flush=True)
-    subprocess.run(cmd, cwd=lec_dir, env=env, check=True)
+    nw_tag = env.get("CS336_NATIVE_WORKERS", "auto")
+    with host_render_lock():
+        print(f"[render_host] (engine={engine}, {gpu_tag}, concurrency={workers}, native_workers={nw_tag}) cwd={lec_dir} -> {' '.join(cmd)}", flush=True)
+        subprocess.run(cmd, cwd=lec_dir, env=env, check=True)
     return cmd
 
 
@@ -212,6 +240,7 @@ def main():
     p.add_argument("--no-cache", action="store_true", help="跳过镜头级内容哈希缓存，强制全量重渲")
     p.add_argument("--skip-check", action="store_true", help="跳过前置重复门禁校验（当上一环节刚通过门禁时使用）")
     p.add_argument("--concurrency", type=int, help="覆盖 Remotion 并发渲染线程数（默认自动取 CPU 线程数一半，上限 16）")
+    p.add_argument("--native-workers", type=int, help="限制原生 Skia 渲染并发 worker 数（如 3，降低本机 CPU/内存占用）")
     p.add_argument("--no-replace", action="store_true", help="--shots 模式下复用已存在的镜头 MP4")
     p.add_argument("--dry-run", action="store_true", help="仅打印解析后的命令与环境，不实际执行")
     a = p.parse_args()
@@ -253,6 +282,7 @@ def main():
         no_cache=a.no_cache,
         skip_check=a.skip_check,
         dry_run=a.dry_run,
+        native_workers=a.native_workers,
     )
     if a.dry_run:
         print("CMD:", " ".join(cmd))
