@@ -80,21 +80,22 @@ export function micro(g:Stage,b:Clock){
   label(g,'Nemotron-3 Super',1689,122,38,P.gold,model,'right');
   label(g,'FP4 pretraining',1689,174,28,P.white,at(b,'train',16),'right');
   const y=mix(415,300,compact);fp4NumberLine(g,b,y,compact);
-  const detail=(1-compact)*at(b,'patterns',22);
+  // Clear the zero encodings first; admit the block chart only once the axis is above y=350.
+  const detail=(1-ease(compact/.35))*at(b,'patterns',22),blocksIn=ease((compact-.60)/.40);
   label(g,'1000',782,617,38,P.lightCyan,detail,'center','formula');
   label(g,'−0',782,676,38,P.white,detail,'center','number');
   label(g,'0000',1138,617,38,P.gold,detail,'center','formula');
   label(g,'+0',1138,676,38,P.white,detail,'center','number');
   g.path([[954,y+73],[954,529],[782,572]],P.lightCyan,1.5,detail,true);
   g.path([[966,y+73],[966,529],[1138,572]],P.gold,1.5,detail,true);
-  label(g,'分块微缩放 · Block microscaling',234,436,34,P.white,compact);
+  label(g,'分块微缩放 · Block microscaling',234,436,34,P.white,blocksIn);
   label(g,'w ≈ S × s × q    (S = 1)',1687,436,35,P.purple,scales,'right','formula');
   for(let j=0;j<4;j++){
     // Transformer Engine NVFP4: E4M3 block scale, FP32 tensor scale S (fixed at one here).
     // The slider snaps to genuine E4M3 levels, not arbitrary hundredths between them.
     const x=234+j*371,w=333,y0=661,d=w/16,requested=mix(1,scaleTargets[j],spread);
     const step=2**(Math.floor(Math.log2(requested))-3),s=Math.round(requested/step)*step;
-    const a=compact;
+    const a=blocksIn;
     // Every group keeps its local 16-value pattern while ONE shared slider changes its amplitude.
     g.line([x,y0,x+w,y0],P.axis,1.8,a,false,true);
     for(let i=0;i<16;i++){

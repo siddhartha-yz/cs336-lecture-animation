@@ -153,8 +153,9 @@ export function bargain(g:Stage,b:Clock){
   label(g,'16-bit budget',X,SLOT-44,32,P.gold,1-budget);
   label(g,'?',1380,SLOT+22,76,P.gold,1-name,'center','question');
   label(g,'2 B',1008,SLOT+26,45,P.gold,1,'left','number');
-  label(g,'FP16',X,LOW-39,35,P.white,1-budget);
-  strip(g,F16,LOW,'0000000000000000',1-budget);
+  const fp16Out=1-ease(budget/.45),rangeIn=ease((budget-.55)/.45);
+  label(g,'FP16',X,LOW-39,35,P.white,fp16Out);
+  strip(g,F16,LOW,'0000000000000000',fp16Out);
   label(g,'BF16',X-24,SLOT+27,32,P.white,budget,'right');
   // Positions 6,7,8 are the first three FP16 fraction bits, and the last three BF16
   // exponent bits. They lift out, change field, and seat in those SAME positions.
@@ -181,9 +182,9 @@ export function bargain(g:Stage,b:Clock){
   label(g,'1 + 8 + 7',1334,SLOT+27,41,P.gold,match,'left','formula');
   for(const x of [X+D,X+9*D])g.line([x,TOP+93,x,SLOT-11],P.gold,1.7,at(b,'same',24),false,true,true);
   const axisY=679,ax=X,aw=638;
-  label(g,'动态范围 · Normal range',ax,axisY-76,32,P.gold,budget);
+  label(g,'动态范围 · Normal range',ax,axisY-76,32,P.gold,rangeIn);
   const range=at(b,'range',42);
-  rangeTrack(g,ax,axisY,aw,1-range,budget);
+  rangeTrack(g,ax,axisY,aw,1-range,rangeIn);
   const nx=ax+aw*logUnit(probe);
   pulse(g,nx,axisY,9,P.green,ok);label(g,'10⁻⁸',nx,axisY+44,30,P.green,ok,'center','number');
   code(g,'torch.tensor(1e-8).bfloat16() != 0',ax,802,26,at(b,'nonzero',12),'left',P.green);

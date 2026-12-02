@@ -17,7 +17,7 @@ const families=[
 
 export function ledger(g:Stage,b:Clock) {
   // The four-second chapter inscription rides over the first spoken sentence, never over added silence.
-  const chapter=until(b,'chapterOut',30), head=1-chapter;
+  const chapter=until(b,'chapterOut',22), head=at(b,'chapterOut',22,4);
   if(chapter>0){
     label(g,'浮点表示 · Floating-Point Physics',234,170,57,P.white,chapter);
     // Two words at the same physical bit pitch: the chapter names its endpoints with data.
@@ -41,7 +41,7 @@ export function ledger(g:Stage,b:Clock) {
   label(g,'Dtype',1132,232,28,dtype?P.gold:P.white,head*(.7+.3*dtype));
   for(let i=0;i<tensors.length;i++){
     const [name,dims,dt]=tensors[i], y=273+64*i;
-    const on=ease((b.frame-b.row.cues.chapterOut+22-i*5)/33), focus=i===0||i===3;
+    const on=at(b,'chapterOut',33,4+i*5), focus=i===0||i===3;
     const a=on*(focus?1:mix(.76,.18,manifest));
     glass(g,[194,y,1082,53],i===3?P.blue:P.cyan,a);
     code(g,name,213,y+27,26,a);
@@ -75,11 +75,13 @@ function writeGrid(g:Stage,x:number,y:number,zero:number,random:number,allocated
     const z=clamp(zero*32-i),r=clamp(random*32-i);
     g.rect([lx,ly,w,h],P.axis,1.1,.66*allocated,true);
     const za=z*(1-r);
-    if(za>0){block(g,[lx,ly,w,h],P.cyan,za);code(g,'0',lx+w/2,ly+h/2,22,za,'center');}
+    if(za>0)block(g,[lx,ly,w,h],P.cyan,za);
     if(r>0){
       block(g,[lx,ly,w,h],P.green,r);
-      code(g,samples[i].toFixed(2),lx+w/2,ly+h/2,20,r,'center');
     }
+    // Commit the numeric label on the same completed write counted by the byte meter.
+    if(r===1)code(g,samples[i].toFixed(2),lx+w/2,ly+h/2,20,1,'center');
+    else if(za>0)code(g,'0',lx+w/2,ly+h/2,22,za,'center');
   }
 }
 function meter(g:Stage,y:number,z:number,r:number,top:boolean) {
