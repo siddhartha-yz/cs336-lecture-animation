@@ -19,6 +19,12 @@ export function credit(g:Stage,s:string,x:number,y:number,a=1,col:string=P.white
 export const on=(b:Clock,key:string,frames=26)=>b.fade(key,frames/60);
 export const between=(b:Clock,from:string,to:string)=>ease((b.frame-b.row.cues[from])/(b.row.cues[to]-b.row.cues[from]));
 export const ramp=(b:Clock,key:string,frames:number,delay=0)=>ease((b.frame-b.row.cues[key]-delay)/frames);
+// Dense outgoing poses can linger in the automatic 18-frame dissolve.
+// Lead their exit without moving the incoming cue window.
+export function handoff(b:Clock,key:string,frames:number,exitLead=0){
+  const split=Math.floor(frames/2);
+  return {out:1-ramp(b,key,split,-exitLead),into:ramp(b,key,frames-split,split)};
+}
 export function wire(g:Stage,pts:Pt[],color:string=P.white,width=3,a=1,arrow=false,main=true) {
   g.path(pts,color,width,a,main);
   if(arrow&&pts.length>1){

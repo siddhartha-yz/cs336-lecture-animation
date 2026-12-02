@@ -1,5 +1,5 @@
 import {tower} from './partition';
-import {Clock, Stage, P, clamp, ease, mix, on, between, plot, ring, text, term, wire, block, bracket, signed, probabilities} from './ink';
+import {Clock, Stage, P, clamp, mix, on, between, handoff, plot, ring, text, term, wire, block, bracket, signed, probabilities} from './ink';
 
 const qa=[2.36,.76,-.46],ka=[2.25,.15,-.46,-2.10];
 const raw=Math.sqrt(80/(Math.SQRT2*Math.cos(qa[1]-ka[1])));
@@ -38,7 +38,7 @@ function scopeVectors(g:Stage,r:number,n:number,a:number){
   g.dot(x,y,4,P.white,a,true);
   text(g,'RMS(qᵢ) = '+end.toFixed(2),x,671,31,P.lightCyan,a,'center');
 }
-type RigState={r:number; norm:number; projection:number; sockets:number; insert:number; named:number; digits:number; flow?:number};
+type RigState={r:number; norm:number; projection:number; sockets:number; insert:number; named:{out:number;into:number}; flow?:number};
 function rig(g:Stage,z:RigState,a=1){
   const {r,norm,projection,sockets,insert,named}=z;
   const src=.22+.78*projection;
@@ -59,15 +59,14 @@ function rig(g:Stage,z:RigState,a=1){
     if(insert>0){
       const y0=y-34+dy*62*(1-insert);
       g.glass([gx,y0,157,68],P.green,a*insert);
-      text(g,i?'N(k)':'N(q)',gx+78,y0+34,30,P.white,a*insert*(1-named),'center');
-      text(g,'RMSNorm',gx+78,y0+34,27,P.white,a*insert*named,'center','anchor');
+      text(g,i?'N(k)':'N(q)',gx+78,y0+34,30,P.white,a*insert*named.out,'center');
+      text(g,'RMSNorm',gx+78,y0+34,27,P.white,a*insert*named.into,'center','anchor');
     }
     g.line([sockets||insert?800:635,y,833,y],ink,2.5,a,true);
     const v=z.flow??0;
-    if(v)g.dot(gx+157*v,y,4,P.green,a*insert);
+    if(v)g.dot(gx+157*v,y-34,4,P.green,a*insert);
   }
   scopeVectors(g,r,norm,a);
-  rightField(g,r,norm,a,z.digits);
 }
 function rightField(g:Stage,r:number,norm:number,a:number,digits:number){
   const mat=scores(r,norm),x=1243,y=330,w=418,h=271;
@@ -79,9 +78,9 @@ function rightField(g:Stage,r:number,norm:number,a:number,digits:number){
 }
 
 export function growth(g:Stage,b:Clock){
-  const a=on(b,'enter',32),travel=between(b,'top','second'),dive=on(b,'attention',48),proj=on(b,'projection',42);
-  if(dive<1){
-    const cutaway=new Stage(g.bilingual),v=a*(1-ease(dive*1.5));
+  const a=on(b,'enter',32),travel=between(b,'top','second'),dive=handoff(b,'attention',48),proj=on(b,'projection',42);
+  if(dive.out>0){
+    const cutaway=new Stage(g.bilingual),v=a*dive.out;
     tower(cutaway,v,1-.82*travel,.18+.82*travel);
     cutaway.camera(1+.09*travel,0,0,[515,537]);
     const y=mix(190,537,travel);
@@ -89,22 +88,21 @@ export function growth(g:Stage,b:Clock){
     cutaway.dot(707,y,8,P.gold,v,true);
     text(cutaway,'log Z ≈ 0',754,190,43,P.green,v*(1-travel));
     text(cutaway,'Attention',740,537,41,P.coral,v*travel);
-    rightField(g,1,0,a*(.24+.76*travel)*(1-dive),0);
-    if(!dive)return [cutaway.pose,g.pose];
-    // On entry to the head, the enlarged score matrix remains in the same place.
-    return [cutaway.pose,g.pose,...insideHead(g.bilingual,b,ease((dive-.22)/.78),proj)];
+    rightField(g,1,0,a*(.24+.76*travel),0);
+    return [cutaway.pose,g.pose];
   }
-  return insideHead(g.bilingual,b,1,proj);
+  const r=1+(raw-1)*between(b,'drift','extreme');
+  rightField(g,r,0,a,on(b,'extreme',23));
+  insideHead(g,b,dive.into,proj,r);
+  return [g.pose];
 }
-function insideHead(bilingual:boolean,b:Clock,a:number,proj:number){
-  const g=new Stage(bilingual),r=1+(raw-1)*between(b,'drift','extreme');
+function insideHead(g:Stage,b:Clock,a:number,proj:number,r:number){
   term(g,'层内注意力','Attention softmax',211,120,44,P.white,a);
-  rig(g,{r,norm:0,projection:proj,sockets:0,insert:0,named:0,digits:on(b,'extreme',23)},a);
+  rig(g,{r,norm:0,projection:proj,sockets:0,insert:0,named:{out:1,into:0}},a);
   const f=a*on(b,'prenorm');
   text(g,'q = x W',225,766,41,P.white,f);text(g,'Q',379,781,23,P.white,f);
   text(g,'k = x W',457,766,41,P.white,f);text(g,'K',609,781,23,P.white,f);
   text(g,'sᵢⱼ ∝ ‖qᵢ‖ ‖kⱼ‖',1670,767,41,P.orange,a*on(b,'dot'),'right');
-  return [g.pose];
 }
 function reaction(g:Stage,b:Clock,a:number){
   const sat=between(b,'balloon','dominates'),r=Math.sqrt(mix(1,raw*raw,sat)),m=scores(r,0);
@@ -128,7 +126,7 @@ function reaction(g:Stage,b:Clock,a:number){
     const xx=801+i*90;
     g.rect([xx,base-255*cold[i],50,255*cold[i]],P.lightCyan,1.6,a*.6);
     if(v>.0001)g.data([xx,base-255*v,50,255*v],i===1?P.gold:P.lightCyan,a*pOn);
-    text(g,v.toFixed(3),xx+25,base-255*v-22,25,P.white,a*pOn,'center','number');
+    text(g,v.toFixed(3),xx+25,base-255*Math.max(v,cold[i])-22,25,P.white,a*pOn,'center','number');
   });
   text(g,'H(p) = '+h.toFixed(3),971,634,34,P.gold,a*pOn,'center');
   text(g,'∂p / ∂s',1467,229,45,P.white,a*(.25+.75*jOn),'center');
@@ -152,22 +150,24 @@ function reaction(g:Stage,b:Clock,a:number){
   g.path(trace,P.coral,3.5,a*spike,true);
 }
 function openQuestion(g:Stage,a:number){
-  rig(g,{r:raw,norm:0,projection:1,sockets:1,insert:0,named:0,digits:1},a);
+  rig(g,{r:raw,norm:0,projection:1,sockets:1,insert:0,named:{out:1,into:0}},a);
+  rightField(g,raw,0,a,1);
   term(g,'源头控尺度？','Clamp at the source?',216,144,48,P.gold,a);
 }
 export function collapse(g:Stage,b:Clock){
-  const start=on(b,'enter',29),back=on(b,'source',45);
-  if(back<1)reaction(g,b,start*(1-ease(back*1.7)));
-  if(back>0)openQuestion(g,ease((back-.32)/.68));
+  const start=on(b,'enter',29),back=handoff(b,'source',45,9);
+  if(back.out>0)reaction(g,b,start*back.out);
+  if(back.into>0)openQuestion(g,back.into);
 }
 export function cure(g:Stage,b:Clock){
-  const insert=on(b,'insert',45),named=on(b,'rms',22),norm=between(b,'divide','unit'),title=on(b,'answer',21);
+  const insert=on(b,'insert',45),named=handoff(b,'rms',22),norm=between(b,'divide','unit'),title=handoff(b,'answer',21);
   const r=raw,n=norm;
-  rig(g,{r,norm:n,projection:1,sockets:1,insert,named,digits:1-.8*norm*(1-norm)*4,
+  rig(g,{r,norm:n,projection:1,sockets:1,insert,named,
     flow:(b.frame%69)/69*on(b,'flow',30)},1);
-  term(g,'源头控尺度？','Clamp at the source?',216,144,48,P.gold,1-title);
-  term(g,'查询键归一化','QK-Norm',216,143,55,P.green,title);
-  text(g,'Per-head RMSNorm',217,743,36,P.white,named,'left','anchor');
+  rightField(g,r,n,1,1-.8*norm*(1-norm)*4);
+  term(g,'源头控尺度？','Clamp at the source?',216,144,48,P.gold,title.out);
+  term(g,'查询键归一化','QK-Norm',216,143,55,P.green,title.into);
+  text(g,'Per-head RMSNorm',217,743,36,P.white,named.into,'left','anchor');
   text(g,'RMS(q̂) = RMS(k̂) = 1',1127,757,38,P.green,on(b,'unit',19),'right');
   text(g,'(γ = 1)',1162,757,31,P.white,on(b,'unit',19));
   const regained=on(b,'flow',28),p=probabilities(scores(r,n)[1]);

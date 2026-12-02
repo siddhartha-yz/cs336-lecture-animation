@@ -23,9 +23,9 @@ export function chokepoints(g:Stage,b:Clock){
   tower(g,a,.18+.57*suspect+.25*top,.18+.42*suspect+.40*attn);
   g.line([648,394,785,394],P.coral,2.3,a*zones,true);
   const fx=1341,fy=388;
-  text(g,'softmax(u)ᵢ  =',834,fy,55,P.white,a*(.30+.70*inspect));
+  text(g,'softmax(u)ᵢ  =',1184,fy,52,P.white,a*(.30+.70*inspect),'right');
   text(g,'exp(uᵢ)',fx+71,fy-83,70,P.white,a*(.32+.68*inspect),'center');
-  g.line([1205,fy,1630,fy],P.white,3,a*(.4+.60*inspect),false,true);
+  g.line([1212,fy,1630,fy],P.white,3,a*(.4+.60*inspect),false,true);
   text(g,'Σⱼ exp(uⱼ)',fx+71,fy+77,67,P.white,a*(.32+.68*inspect),'center');
   g.rect([1252,fy-141,321,112],P.orange,3,a*ex*(1-.76*div),true);
   g.rect([1204,fy+19,421,115],P.coral,3,a*div,true);
@@ -90,7 +90,7 @@ export function shift(g:Stage,b:Clock){
   g.line([gx,base,gx,372],P.axis,2,a,true,true);
   g.data([gx+18,gy(z),76,base-gy(z)],P.gold,a);
   g.line([gx-26,gy(lim),gx+168,gy(lim)],P.coral,2.6,a*sum,false,true,true);
-  text(g,'log(max BF16)',gx+68,355,27,P.coral,a*sum,'center');
+  text(g,'log(max BF16)',gx+68,344,27,P.coral,a*sum,'center');
   text(g,z.toFixed(2),gx+116,gy(z)+42,31,P.gold,a,'left','number');
   text(g,'BF16(Z) = ∞',gx+70,802,36,P.coral,a*hot,'center');
   probabilityRack(g,a,on(b,'invariant',18));
@@ -114,7 +114,7 @@ export function zloss(g:Stage,b:Clock){
   g.path(plot(83,t=>{const s=-q+2*q*t;return [x0+span*s,y0-hh*s*s]}),P.green,4.5,a*(.4+.60*sq),true);
   g.line([xx,yy,xx,y0],P.gold,2,a,false,false,true);
   g.dot(xx,yy,12,P.gold,a,true);
-  text(g,z.toFixed(1),xx,yy-37,32,P.gold,a,'center','number');
+  text(g,z.toFixed(1),Math.max(xx,x0+48),yy-37,32,P.gold,a,'center','number');
   text(g,'0',x0,y0+43,27,P.white,a,'center');
   text(g,'Z ≈ 1.00',x0+25,y0-108,43,P.green,a*on(b,'one',26));
   const models=[['PaLM','palm'],['Baichuan','baichuan'],['DCLM','dclm'],['OLMo','olmo']];

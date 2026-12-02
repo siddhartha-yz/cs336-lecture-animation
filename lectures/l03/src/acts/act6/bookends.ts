@@ -1,4 +1,4 @@
-import {Clock, Stage, P, clamp, ease, mix, on, between, plot, text, term, wire, bracket, block} from './ink';
+import {Clock, Stage, P, clamp, ease, mix, on, between, handoff, plot, text, term, wire, bracket, block} from './ink';
 
 const loss=(t:number)=>.10+.78*Math.exp(-4.3*t)+.012*Math.sin(69*t)+.006*Math.sin(153*t);
 const peaks=[.517,.555,.602];
@@ -36,7 +36,7 @@ function scope(g:Stage, step:number,broken:boolean,a:number,grad:number){
   g.dot(x(step),y(step),6,broken&&step>.5?P.coral:broken?P.lightCyan:P.green,a,true);
 }
 export function spikes(g:Stage,b:Clock){
-  const chart=on(b,'monitor',32),card=1-chart,letters=on(b,'open',26);
+  const {out:card,into:chart}=handoff(b,'monitor',32,12),letters=on(b,'open',26);
   if(card>0){
     term(g,'第六幕','Act VI',232,243,35,P.gold,card);
     g.text('驯服指数爆炸',225,368,94,'format',{a:card,align:'left',font:'serif',rise:letters});

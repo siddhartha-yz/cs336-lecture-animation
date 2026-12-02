@@ -1,4 +1,4 @@
-import {Clock, Stage, P, mix, on, between, ramp, plot, text, term, credit, wire, ring, block, signed} from './ink';
+import {Clock, Stage, P, mix, on, between, handoff, ramp, plot, text, term, credit, wire, ring, block, signed} from './ink';
 
 function patch(g:Stage,x:number,y:number,a:number,split:number){
   // A deliberately coarsely sampled landscape. Splitting it exposes the actual image tokens.
@@ -105,9 +105,9 @@ const methods=[
   {name:'Soft cap',ppl:11.24,lr:'0.040',ink:P.orange},
 ] as const;
 export function ablation(g:Stage,b:Clock){
-  const a=on(b,'enter',29),paper=on(b,'paper',34),cap=on(b,'comparison',22),qk=on(b,'qknorm',24);
-  const ceiling=on(b,'gap',20)*(1-on(b,'gain',28)),gain=on(b,'gain',24),lr=on(b,'lr',27);
-  const pre=a*(1-paper);
+  const a=on(b,'enter',29),plate=handoff(b,'paper',34,12),cap=on(b,'comparison',22),qk=on(b,'qknorm',24);
+  const swap=handoff(b,'gain',28),ceiling=on(b,'gap',20)*swap.out,lr=on(b,'lr',27);
+  const pre=a*plate.out,paper=plate.into;
   term(g,'对照实验','Ablation',225,305,52,P.white,pre);
   text(g,'QK-Norm',229,415,53,P.green,pre);
   text(g,'c · tanh(x/c)',229,511,53,P.purple,pre);
@@ -146,5 +146,5 @@ export function ablation(g:Stage,b:Clock){
   });
   term(g,'最高收敛学习率','Max tested LR',898,809,28,P.white,a*lr,'right');
   text(g,'|sᵢ − sⱼ| < 2c',548,784,42,P.purple,paper*ceiling,'center');
-  text(g,'γq , γk',550,784,43,P.green,paper*gain*(1-lr),'center');
+  text(g,'γq , γk',550,784,43,P.green,paper*swap.into*(1-lr),'center');
 }
