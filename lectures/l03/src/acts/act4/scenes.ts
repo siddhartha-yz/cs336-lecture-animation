@@ -1,6 +1,6 @@
 import type {Shot} from '../../timeline';
 import type {Pose} from '../../stage';
-import {Clock, Stage, type Painter} from './ink';
+import {Clock, Stage, ease, type Painter} from './ink';
 import {absolute, biases, permutation} from './attention';
 import {handTrace, rotation, target} from './rotation';
 import {blocks, partial, spectrum} from './spectrum';
@@ -24,5 +24,12 @@ const painters:Record<string,Painter>={
 export function paintAct4(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):Pose[]|null{
   const paint=painters[row.id];
   if(!paint)return null;
-  return paint(g,b)??[g.pose];
+  const poses=paint(g,b)??[g.pose];
+  // Clear non-question scenes cleanly to black before the shared dissolve so
+  // unrelated diagrams (especially into/out of Scene 10's paper plate) never ghost.
+  if(row.kind!=='question'){
+    const retire=ease((b.frame-row.frames+24)/23);
+    if(retire>0)for(const pose of poses)for(const m of pose.marks)m.a*=1-retire;
+  }
+  return poses;
 }
