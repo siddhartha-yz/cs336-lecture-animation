@@ -23,6 +23,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             lectures/l01/package-lock.json
+            lectures/l02/package-lock.json
             lectures/l15-upper/package-lock.json
             production/cs336-lecture-animation/assets/remotion-starter/package-lock.json
       - name: Install system media and font tools
@@ -37,6 +38,18 @@ jobs:
           python3 -m unittest discover -s pipeline/tests
       - name: Lecture 01 full 7-Act 46m source, font, and frame gates
         working-directory: lectures/l01
+        run: |
+          export REMOTION_BROWSER="$(command -v google-chrome)"
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run lint:visuals
+          npm run check:frames
+          npm run still -- FullAct1 build/act1-probe.png --frame=120
+          npm run still -- FullAct7 build/act7-probe.png --frame=540
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 build/act1-probe.png)" = "1920,1080"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 build/act7-probe.png)" = "1920,1080"
+      - name: Lecture 02 full 7-Act 45m source, font, and frame gates
+        working-directory: lectures/l02
         run: |
           export REMOTION_BROWSER="$(command -v google-chrome)"
           npm ci --no-audit --no-fund
