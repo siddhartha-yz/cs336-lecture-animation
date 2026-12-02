@@ -14,6 +14,14 @@ import browserTools from './local-browser.cjs';
 const require=createRequire(import.meta.url);
 const __filename=fileURLToPath(import.meta.url);
 
+export function applyBackgroundPriority(env=process.env){
+  if(env.CS336_RENDER_NORMAL_PRIORITY==='1'||env.CS336_RENDER_NORMAL_PRIORITY==='true')return;
+  try{os.setPriority(0,19);}catch{}
+  if(process.platform==='linux'){
+    try{spawnSync('ionice',['-c','3','-p',String(process.pid)],{stdio:'ignore'});}catch{}
+  }
+}
+
 export function isNativeCanvasAvailable(){
   try{require.resolve('@napi-rs/canvas');return true;}catch{return false;}
 }
@@ -288,10 +296,13 @@ export async function renderScenesNative({
   outPaths,workers,bitrate='8M',crf=18,fps=60,width=1920,height=1080,
 }){
   if(!scenes.length)return;
+  applyBackgroundPriority();
   const {ffmpegBin,useMjpegPipe,useNvenc}=selectNativePipeline(projectRoot);
   const cpuThreads=os.availableParallelism?.()??os.cpus().length;
+  const envCapRaw=Number(process.env.CS336_NATIVE_WORKERS||'');
+  const envCap=Number.isInteger(envCapRaw)&&envCapRaw>=1?envCapRaw:null;
   const defaultW=useNvenc?Math.min(6,Math.max(1,scenes.length)):Math.min(10,Math.max(2,Math.floor(cpuThreads/3)));
-  const poolSize=Math.min(scenes.length,Math.max(1,workers??defaultW));
+  const poolSize=Math.min(scenes.length,Math.max(1,workers??envCap??defaultW));
 
   // Distribute jobs round-robin by descending frame count (LPT scheduling) to minimize tail latency
   const indexed=scenes.map((row,i)=>({row,outPath:outPaths[i],frames:row.frames+(row.holdFrames??0)}))
