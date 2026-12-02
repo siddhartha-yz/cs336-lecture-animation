@@ -17,17 +17,26 @@
       "id": "preserve_kv_cache_route",
       "kind": "body",
       "title": "键值缓存 · KV Cache",
-      "apparatus": "l04-act3-slot-1",
+      "apparatus": "KV cache and exact softmax mass",
       "frames": 1988,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1093
+        1093,
+        1830,
+        1960
       ],
       "cues": {
         "open": 0,
-        "mid": 895,
-        "end": 1943
+        "fixed": 239,
+        "lookup": 393,
+        "keep": 601,
+        "needle": 854,
+        "dense": 1116,
+        "query": 1351,
+        "softmax": 1610,
+        "mass": 1793,
+        "handful": 1856
       },
       "captions": [
         [
@@ -90,24 +99,81 @@
           1988,
           "往往只高度聚焦在寥寥一小撮关键位置上。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "fixed",
+          "wordFrame": 239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lookup",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "wordFrame": 601,
+          "kind": "highlight"
+        },
+        {
+          "cue": "needle",
+          "wordFrame": 854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "wordFrame": 1610,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mass",
+          "wordFrame": 1793,
+          "kind": "highlight"
+        },
+        {
+          "cue": "handful",
+          "wordFrame": 1856,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "naive_fp4_attention_question",
       "kind": "question",
       "title": "低精度注意力 · FP4 Attention",
-      "apparatus": "l04-act3-slot-2",
+      "apparatus": "FP4 over dense attention",
       "frames": 1926,
       "holdFrames": 180,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1059
+        950,
+        1510,
+        1910
       ],
       "cues": {
         "open": 0,
-        "mid": 867,
-        "end": 1881
+        "hardware": 242,
+        "gpu": 359,
+        "tensor": 504,
+        "fourBit": 587,
+        "dense": 749,
+        "memory": 888,
+        "quantize": 1057,
+        "softmax": 1137,
+        "endToEnd": 1268,
+        "failure": 1688
       },
       "captions": [
         [
@@ -175,23 +241,86 @@
           1926,
           "数值上究竟会撞上什么灾难呢？"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "hardware",
+          "wordFrame": 242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "wordFrame": 359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "wordFrame": 504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fourBit",
+          "wordFrame": 587,
+          "kind": "number"
+        },
+        {
+          "cue": "dense",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quantize",
+          "wordFrame": 1057,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "endToEnd",
+          "wordFrame": 1268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "failure",
+          "wordFrame": 1688,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "fp4_overflow_vs_two_stage_precision",
       "kind": "body",
       "title": "两级精度 · Two-Stage Precision",
-      "apparatus": "l04-act3-slot-3",
+      "apparatus": "FP4 exponential staircase and split precision",
       "frames": 2244,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1234
+        880,
+        1234,
+        2195
       ],
       "cues": {
         "open": 0,
-        "mid": 1010,
-        "end": 2199
+        "exp": 242,
+        "levels": 600,
+        "under": 897,
+        "over": 934,
+        "quant": 1037,
+        "sum": 1196,
+        "split": 1443,
+        "rank": 1575,
+        "low": 1642,
+        "high": 1872,
+        "winning": 2175
       },
       "captions": [
         [
@@ -254,23 +383,90 @@
           2244,
           "只在胜出的极少数词元上用高精度细算！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "exp",
+          "wordFrame": 242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "levels",
+          "wordFrame": 600,
+          "kind": "number"
+        },
+        {
+          "cue": "under",
+          "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "over",
+          "wordFrame": 934,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quant",
+          "wordFrame": 1037,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 1196,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "wordFrame": 1642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "wordFrame": 1872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "winning",
+          "wordFrame": 2175,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "deepseek_dsa_architecture",
       "kind": "body",
       "title": "稀疏注意力 · DeepSeek DSA",
-      "apparatus": "l04-act3-slot-4",
+      "apparatus": "Lightning index and gather circuit",
       "frames": 1978,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1088
+        740,
+        1410,
+        1935
       ],
       "cues": {
         "open": 0,
-        "mid": 890,
-        "end": 1933
+        "dsa": 116,
+        "name": 377,
+        "keep": 662,
+        "index": 872,
+        "query": 1104,
+        "sweep": 1193,
+        "gate": 1564,
+        "winners": 1646,
+        "exact": 1704,
+        "selected": 1907
       },
       "captions": [
         [
@@ -338,23 +534,85 @@
           1978,
           "只把这 K 个词元送进底层全精度注意力核！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "dsa",
+          "wordFrame": 116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "name",
+          "wordFrame": 377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "wordFrame": 662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "wordFrame": 872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "wordFrame": 1564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "winners",
+          "wordFrame": 1646,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "wordFrame": 1704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selected",
+          "wordFrame": 1907,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "lightning_indexer_inner_mechanics",
       "kind": "body",
       "title": "闪电索引器 · Lightning Indexer",
-      "apparatus": "l04-act3-slot-5",
+      "apparatus": "Projection and weighted rectified dot products",
       "frames": 1831,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1007
+        728,
+        1100,
+        1815
       ],
       "cues": {
         "open": 0,
-        "mid": 824,
-        "end": 1786
+        "project": 546,
+        "narrow": 653,
+        "fp8": 867,
+        "dot": 1011,
+        "relu": 1270,
+        "zero": 1342,
+        "weights": 1433,
+        "learned": 1535,
+        "sum": 1691,
+        "scores": 1782
       },
       "captions": [
         [
@@ -412,23 +670,86 @@
           1831,
           "瞬间得到整条序列的激活打分表。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "project",
+          "wordFrame": 546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "narrow",
+          "wordFrame": 653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp8",
+          "wordFrame": 867,
+          "kind": "number"
+        },
+        {
+          "cue": "dot",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relu",
+          "wordFrame": 1270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "wordFrame": 1342,
+          "kind": "number"
+        },
+        {
+          "cue": "weights",
+          "wordFrame": 1433,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learned",
+          "wordFrame": 1535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 1691,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scores",
+          "wordFrame": 1782,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "bounded_topk_exact_softmax",
       "kind": "body",
       "title": "候选集 · Top-K Softmax",
-      "apparatus": "l04-act3-slot-6",
+      "apparatus": "Growing context and a fixed gather width",
       "frames": 1804,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        992
+        640,
+        1020,
+        1730
       ],
       "cues": {
         "open": 0,
-        "mid": 812,
-        "end": 1759
+        "score": 129,
+        "topk": 332,
+        "bound": 583,
+        "window": 674,
+        "fixed": 833,
+        "length": 954,
+        "stretch": 1009,
+        "gather": 1143,
+        "cached": 1196,
+        "exact": 1362,
+        "mix": 1451
       },
       "captions": [
         [
@@ -486,23 +807,88 @@
           1804,
           "让昂贵的值聚合开销稳稳锁死在有界子集之内。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "score",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "wordFrame": 332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "wordFrame": 583,
+          "kind": "highlight"
+        },
+        {
+          "cue": "window",
+          "wordFrame": 674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "wordFrame": 833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stretch",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cached",
+          "wordFrame": 1196,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mix",
+          "wordFrame": 1451,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "dsa_quadratic_asymptotic_paradox",
       "kind": "body",
       "title": "全序列扫描 · Quadratic Scan",
-      "apparatus": "l04-act3-slot-7",
+      "apparatus": "Causal pairs and attention MAC areas",
       "frames": 2159,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1187
+        670,
+        1187,
+        2136
       ],
       "cues": {
         "open": 0,
-        "mid": 972,
-        "end": 2114
+        "quad": 661,
+        "order": 998,
+        "product": 1301,
+        "constant": 1392,
+        "dim": 1565,
+        "tiny": 1759,
+        "drop": 1974,
+        "nk": 2108
       },
       "captions": [
         [
@@ -575,23 +961,76 @@
           2159,
           "N² d) 骤降为 O(N K d)！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "quad",
+          "wordFrame": 661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "order",
+          "wordFrame": 998,
+          "kind": "number"
+        },
+        {
+          "cue": "product",
+          "wordFrame": 1301,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constant",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dim",
+          "wordFrame": 1565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "wordFrame": 1759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "wordFrame": 1974,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nk",
+          "wordFrame": 2108,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "bolt_on_extension_curriculum",
       "kind": "body",
       "title": "长上下文续训 · Context Extension",
-      "apparatus": "l04-act3-slot-8",
+      "apparatus": "Dense pretraining with a late indexer attachment",
       "frames": 1981,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1090
+        710,
+        1090,
+        1900
       ],
       "cues": {
         "open": 0,
-        "mid": 891,
-        "end": 1936
+        "phases": 504,
+        "short": 620,
+        "extension": 792,
+        "post": 893,
+        "both": 985,
+        "dense": 1271,
+        "bolt": 1368,
+        "index": 1400,
+        "dock": 1544,
+        "warm": 1629,
+        "joint": 1760
       },
       "captions": [
         [
@@ -649,23 +1088,89 @@
           1981,
           "改造算力成本极低。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "phases",
+          "wordFrame": 504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "short",
+          "wordFrame": 620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extension",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "wordFrame": 893,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "wordFrame": 1271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bolt",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "wordFrame": 1400,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dock",
+          "wordFrame": 1544,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warm",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "wordFrame": 1760,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "deepseek_v3_2_cost_and_parity",
       "kind": "body",
       "title": "推理成本 · DeepSeek-V3.2",
-      "apparatus": "l04-act3-slot-9",
+      "apparatus": "Measured benchmark scores and H800 token costs",
       "frames": 1882,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1035
+        816,
+        1390,
+        1864
       ],
       "cues": {
         "open": 0,
-        "mid": 847,
-        "end": 1837
+        "bench": 63,
+        "deepseek": 312,
+        "claude": 562,
+        "gemini": 685,
+        "serve": 974,
+        "prefill": 1165,
+        "decode": 1274,
+        "long": 1432,
+        "flat": 1819
       },
       "captions": [
         [
@@ -728,23 +1233,75 @@
           1882,
           "计算成本都随序列拉长拉开了成倍的下探优势。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "bench",
+          "wordFrame": 63,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "claude",
+          "wordFrame": 562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemini",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serve",
+          "wordFrame": 974,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefill",
+          "wordFrame": 1165,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decode",
+          "wordFrame": 1274,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "wordFrame": 1432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flat",
+          "wordFrame": 1819,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "glm5_independent_ablations",
       "kind": "body",
       "title": "索引器预热 · GLM-5",
-      "apparatus": "l04-act3-slot-10",
+      "apparatus": "RULER retrieval on GLM-4.7-Flash",
       "frames": 1971,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1084
+        565,
+        1084,
+        1710
       ],
       "cues": {
         "open": 0,
-        "mid": 887,
-        "end": 1926
+        "dense": 787,
+        "warm": 944,
+        "full": 1065,
+        "preserved": 1186,
+        "retrieve": 1589
       },
       "captions": [
         [
@@ -807,23 +1364,64 @@
           1971,
           "DSA 相比全量稠密注意力也几乎毫发无损。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "dense",
+          "wordFrame": 787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warm",
+          "wordFrame": 944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "preserved",
+          "wordFrame": 1186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retrieve",
+          "wordFrame": 1589,
+          "kind": "highlight"
+        }
+      ],
+      "paper": {
+        "source": "GLM-5 Team, 2026",
+        "ref": "https://arxiv.org/html/2602.15763v1#S2.T6"
+      }
     },
     {
       "id": "future_long_context_stack",
       "kind": "body",
       "title": "混合注意力栈 · Hybrid Attention",
-      "apparatus": "l04-act3-slot-11",
+      "apparatus": "Long-context layers and the carried selection gate",
       "frames": 1989,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1094
+        920,
+        1300,
+        1950
       ],
       "cues": {
         "open": 0,
-        "mid": 895,
-        "end": 1944
+        "forecast": 401,
+        "stack": 505,
+        "flash": 789,
+        "latent": 842,
+        "hybrid": 1003,
+        "mamba": 1084,
+        "dsa": 1257,
+        "rl": 1520,
+        "compact": 1746,
+        "retrieve": 1847
       },
       "captions": [
         [
@@ -881,23 +1479,85 @@
           1989,
           "检索与管理自己的上下文。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "forecast",
+          "wordFrame": 401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "wordFrame": 505,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latent",
+          "wordFrame": 842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hybrid",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mamba",
+          "wordFrame": 1084,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dsa",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rl",
+          "wordFrame": 1520,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compact",
+          "wordFrame": 1746,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retrieve",
+          "wordFrame": 1847,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "topk_bridge_to_moe",
       "kind": "body",
       "title": "离散选通 · Top-K Routing",
-      "apparatus": "l04-act3-slot-12",
+      "apparatus": "One gate from token positions to FFN experts",
       "frames": 1624,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        893
+        470,
+        893,
+        1596
       ],
       "cues": {
         "open": 0,
-        "mid": 731,
-        "end": 1579
+        "zoom": 162,
+        "topk": 351,
+        "discrete": 563,
+        "network": 779,
+        "adapt": 917,
+        "hold": 1005,
+        "pivot": 1179,
+        "ffn": 1344,
+        "route": 1409,
+        "experts": 1577
       },
       "captions": [
         [
@@ -960,6 +1620,58 @@
           1624,
           "去揭开稀疏混合专家模型 MoE 的奥秘！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "zoom",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discrete",
+          "wordFrame": 563,
+          "kind": "highlight"
+        },
+        {
+          "cue": "network",
+          "wordFrame": 779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adapt",
+          "wordFrame": 917,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hold",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pivot",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "wordFrame": 1344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "route",
+          "wordFrame": 1409,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "wordFrame": 1577,
+          "kind": "highlight"
+        }
       ]
     }
   ]
