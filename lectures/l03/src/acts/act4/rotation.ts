@@ -33,7 +33,7 @@ export function target(g:Stage,b:Clock){
   });
   disc(g,cx,cy,r,.8);
   arc(g,cx,cy,r,0,2*Math.PI,P.lightCyan,dim(ask),2.4);
-  text(g,'?',cx,cy-32,91,P.lightCyan,.4+.6*ask);
+  text(g,'?',cx+72,cy-72,72,P.lightCyan,.4+.6*ask);
   term(g,'几何不变量','Geometric invariant?',cx,735,32,P.lightCyan,dim(ask),'center');
   // y=836 is exclusively the shared post-speech timer.
 }

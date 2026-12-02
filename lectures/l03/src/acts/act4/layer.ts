@@ -119,7 +119,7 @@ export function blueprint(g:Stage,b:Clock){
     text(g,'TransformerConfig(',x,y+13,39,P.white,plan,'left','sample','mono');
     const names=['d_ff','n_heads','n_layers','vocab','wd'];
     names.forEach((s,i)=>{
-      const yy=y+112+i*dy+(i===4?55:0);
+      const yy=y+112+i*dy+(i===4?108:0);
       const a=plan*ease((b.frame-b.row.cues.config-i*7)/27);
       const focus=i===0?on(b,'detour')*(1-on(b,'decay')):i===4?on(b,'decay'):0;
       text(g,s,x+48,yy,32,i===4?P.purple:P.cyan,a,'left','sample','mono');
@@ -129,7 +129,7 @@ export function blueprint(g:Stage,b:Clock){
     });
     // Weight decay belongs to the optimizer rather than to model geometry.
     text(g,')',x,y+386,37,P.white,plan,'left','sample','mono');
-    text(g,'Optimizer',x,y+421,27,P.purple,plan,'left','sample','mono');
+    text(g,'Optimizer',x,y+456,27,P.purple,plan,'left','sample','mono');
     g.path([[x+515,y-8],[x+537,y-8],[x+537,y+387],[x+515,y+387]],P.gold,2,plan*dim(on(b,'basin')),true);
   }
   return [g.pose,diagram.pose];
