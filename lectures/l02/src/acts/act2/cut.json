@@ -15,63 +15,73 @@
   "scenes": [
     {
       "id": "everything_is_a_tensor",
+      "hardSwitches": [],
       "kind": "body",
-      "title": "everything_is_a_tensor",
-      "apparatus": "l02-act2-slot-1",
+      "title": "万物皆张量",
+      "apparatus": "weight-ledger",
       "frames": 1574,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        866
+        480,
+        1050,
+        1513
       ],
       "cues": {
-        "open": 0,
-        "mid": 708,
-        "end": 1529
+        "chapterOut": 240,
+        "tensor": 275,
+        "params": 310,
+        "grads": 374,
+        "moments": 433,
+        "batches": 510,
+        "hidden": 593,
+        "manifest": 898,
+        "shape": 1474,
+        "dtype": 1506
       },
       "captions": [
         [
           0,
-          152,
+          145,
           "站在整座技术栈的最底层往下看，"
         ],
         [
-          152,
-          325,
+          145,
+          310,
           "语言模型里的一切本质上全都是张量："
         ],
         [
-          325,
-          487,
+          310,
+          433,
           "模型权重是张量，反向梯度是张量，"
         ],
         [
-          487,
-          578,
+          433,
+          510,
           "优化器动量是张量，"
         ],
         [
-          578,
-          730,
+          510,
+          773,
           "词元批次与层间激活同样是张量。"
         ],
         [
-          730,
-          953,
-          "Percy 在课上点开了开源前沿模型 Dee"
+          773,
+          950,
+          "Percy 在课上点开了开源前沿模型 "
         ],
         [
-          953,
-          1115,
-          "pSeek 3.2 的权重清单—"
+          950,
+          1049,
+          "DeepSeek 3.2 的权重清单——"
         ],
         [
-          1115,
-          1288,
-          "—褪去神秘光环后，所谓千亿大模型，"
+          1049,
+          1187,
+          "褪去神秘光环后，所谓千亿大模型，"
         ],
         [
-          1288,
+          1187,
           1410,
           "不过是一张列满张量名称、"
         ],
@@ -80,72 +90,133 @@
           1574,
           "多维形状与数值精度的工程登记表。"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "tensor",
+          "word": "tensor",
+          "wordFrame": 275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "Model weights",
+          "wordFrame": 310,
+          "kind": "number"
+        },
+        {
+          "cue": "grads",
+          "word": "gradients",
+          "wordFrame": 374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moments",
+          "word": "optimizer",
+          "wordFrame": 433,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batches",
+          "word": "input token batches",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden activations",
+          "wordFrame": 593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "manifest",
+          "word": "weight manifest",
+          "wordFrame": 898,
+          "kind": "number"
+        },
+        {
+          "cue": "shape",
+          "word": "shape",
+          "wordFrame": 1474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dtype",
+          "word": "numerical precision",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "creating_and_initializing_tensors",
+      "hardSwitches": [],
       "kind": "body",
-      "title": "creating_and_initializing_tensors",
-      "apparatus": "l02-act2-slot-2",
+      "title": "两条初始化路径",
+      "apparatus": "memory-write-traces",
       "frames": 1727,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        950
+        392,
+        1150,
+        1570
       ],
       "cues": {
-        "open": 0,
-        "mid": 777,
-        "end": 1682
+        "methods": 37,
+        "list": 190,
+        "zeros": 281,
+        "ones": 332,
+        "randn": 466,
+        "idiom": 617,
+        "empty": 934,
+        "normal": 1406,
+        "saved": 1530
       },
       "captions": [
         [
-          0,
-          224,
+          37,
+          190,
           "在 PyTorch 中创建张量有好几种惯用手法："
         ],
         [
-          224,
-          420,
-          "你可以用嵌套列表直赋初值，用 zeros、"
+          190,
+          281,
+          "你可以用嵌套列表直赋初值，"
         ],
         [
-          420,
-          513,
-          "ones 铺满常数，"
+          281,
+          359,
+          "用 zeros、ones 铺满常数，"
         ],
         [
-          513,
-          681,
+          359,
+          508,
           "或用 randn 采样标准正态分布。"
         ],
         [
-          681,
-          868,
+          508,
+          770,
           "但课堂代码特意强调了一个老练的系统细节："
         ],
         [
-          868,
-          971,
+          770,
+          911,
           "初始化大型权重矩阵时，"
         ],
         [
-          971,
-          1176,
-          "先调 torch.empty 仅划拨未初始化"
+          911,
+          1273,
+          "先调 torch.empty 仅划拨未初始化的裸内存块，"
         ],
         [
-          1176,
-          1232,
-          "的裸内存块，"
-        ],
-        [
-          1232,
-          1437,
+          1273,
+          1444,
           "紧接着原地执行 trunc_normal_ "
         ],
         [
-          1437,
+          1444,
           1530,
           "填入截断正态随机数，"
         ],
@@ -154,767 +225,1450 @@
           1727,
           "从而省掉一次白白写零再覆盖的显存带宽浪费。"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "methods",
+          "word": "PyTorch",
+          "wordFrame": 37,
+          "kind": "highlight"
+        },
+        {
+          "cue": "list",
+          "word": "explicit nested lists",
+          "wordFrame": 190,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeros",
+          "word": "zeros",
+          "wordFrame": 281,
+          "kind": "number"
+        },
+        {
+          "cue": "ones",
+          "word": "ones",
+          "wordFrame": 332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "randn",
+          "word": "randn",
+          "wordFrame": 466,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idiom",
+          "word": "highlights",
+          "wordFrame": 617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empty",
+          "word": "torch.empty",
+          "wordFrame": 934,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normal",
+          "word": "trunc normal",
+          "wordFrame": 1406,
+          "kind": "highlight"
+        },
+        {
+          "cue": "saved",
+          "word": "saving",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "byte_calculus_128b_to_gpt3_ffn",
       "kind": "body",
-      "title": "byte_calculus_128b_to_gpt3_ffn",
-      "apparatus": "l02-act2-slot-3",
+      "title": "从 128 B 到一块 GPT-3 前馈矩阵",
+      "apparatus": "area-microscope",
       "frames": 1823,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1003
+        1233,
+        1719
       ],
       "cues": {
-        "open": 0,
-        "mid": 820,
-        "end": 1778
+        "count": 210,
+        "unit": 275,
+        "zeros": 361,
+        "four": 625,
+        "total": 829,
+        "gpt": 1102,
+        "dims": 1181,
+        "dimsDone": 1301,
+        "bill": 1577,
+        "units": 1688
       },
       "captions": [
         [
           0,
-          158,
+          210,
           "张量的显存账单遵循一条极其朴素的乘法："
         ],
         [
-          158,
-          341,
-          "元素总数 numel 乘以单元素字节数 el"
+          210,
+          346,
+          "元素总数 numel 乘以单元素字节数 element_size。"
         ],
         [
-          341,
-          433,
-          "ement_size。"
+          346,
+          550,
+          "在 PyTorch 里不加声明地调 torch.zeros(4, 8)，"
         ],
         [
-          433,
-          616,
-          "在 PyTorch 里不加声明地调 torc"
-        ],
-        [
-          616,
-          733,
-          "h.zeros(4, 8)，"
-        ],
-        [
-          733,
-          899,
+          550,
+          713,
           "默认类型是 4 字节的 float32，"
         ],
         [
-          899,
-          1032,
+          713,
+          920,
           "32 个元素共占 128 字节。"
         ],
         [
-          1032,
-          1182,
+          920,
+          1006,
           "可一旦放进真实大模型，尺度瞬间惊人："
         ],
         [
-          1182,
-          1398,
+          1006,
+          1158,
           "单看初代 GPT-3 前馈网络里的其中一块权重矩阵，"
         ],
         [
-          1398,
-          1581,
-          "49,152 × 12,288 个单精度浮点"
+          1158,
+          1482,
+          "49,152 × 12,288 个单精度浮点数"
         ],
         [
-          1581,
-          1706,
-          "数就高达 24.16 亿字节，"
+          1482,
+          1688,
+          "就高达 24.16 亿字节，"
         ],
         [
-          1706,
+          1688,
           1823,
           "独占约 2.3 GB 显存！"
         ]
+      ],
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "count",
+          "word": "element count",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "bytes per element",
+          "wordFrame": 275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeros",
+          "word": "torch.zeros",
+          "wordFrame": 361,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "four-byte",
+          "wordFrame": 625,
+          "kind": "number"
+        },
+        {
+          "cue": "total",
+          "word": "128",
+          "wordFrame": 829,
+          "kind": "number"
+        },
+        {
+          "cue": "gpt",
+          "word": "GPT-3",
+          "wordFrame": 1102,
+          "kind": "number"
+        },
+        {
+          "cue": "dims",
+          "word": "49152",
+          "wordFrame": 1181,
+          "kind": "number"
+        },
+        {
+          "cue": "dimsDone",
+          "word": "12288",
+          "wordFrame": 1301,
+          "kind": "number"
+        },
+        {
+          "cue": "bill",
+          "word": "2.42 billion bytes",
+          "wordFrame": 1577,
+          "kind": "number"
+        },
+        {
+          "cue": "units",
+          "word": "roughly",
+          "wordFrame": 1688,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "scientific_computing_vs_dl_sloppiness",
       "kind": "body",
-      "title": "scientific_computing_vs_dl_sloppiness",
-      "apparatus": "l02-act2-slot-4",
+      "title": "同一把位宽尺，两条路",
+      "apparatus": "bit-width-fork",
       "frames": 1997,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1098
+        855,
+        1560,
+        1880
       ],
       "cues": {
-        "open": 0,
-        "mid": 899,
-        "end": 1952
+        "science": 308,
+        "double": 762,
+        "noise": 1057,
+        "narrow": 1307,
+        "hbm": 1501,
+        "cores": 1823
       },
       "captions": [
         [
           0,
-          188,
+          139,
           "面对单块矩阵动辄数吉字节的开销，"
         ],
         [
-          188,
-          470,
+          139,
+          390,
           "深度学习走上了一条与传统科学计算截然相反的道路。"
         ],
         [
-          470,
-          728,
-          "气象模拟与天体力学把 32 位「单精度」当成"
+          390,
+          703,
+          "气象模拟与天体力学把 32 位「单精度」当成起步底线，"
         ],
         [
-          728,
-          787,
-          "起步底线，"
+          703,
+          922,
+          "追求精度时还要往上升级到 64 位双精度 float64。"
         ],
         [
-          787,
-          1045,
-          "追求精度时还要往上升级到 64 位双精度 f"
-        ],
-        [
-          1045,
-          1127,
-          "loat64。"
-        ],
-        [
-          1127,
-          1315,
+          922,
+          1152,
           "神经网络却天生带着随机批次噪声，"
         ],
         [
-          1315,
-          1491,
+          1152,
+          1272,
           "根本不需要那么苛刻的小数位数；"
         ],
         [
-          1491,
-          1597,
+          1272,
+          1456,
           "大胆往低位数压缩，"
         ],
         [
-          1597,
-          1773,
+          1456,
+          1602,
           "不仅能让显存占用立竿见影减半，"
         ],
         [
-          1773,
+          1602,
           1997,
           "还能同步换来成倍的计算提速与访存减负。"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "science",
+          "word": "scientific computing",
+          "wordFrame": 308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "word": "64-bit",
+          "wordFrame": 762,
+          "kind": "number"
+        },
+        {
+          "cue": "noise",
+          "word": "noisy",
+          "wordFrame": 1057,
+          "kind": "highlight"
+        },
+        {
+          "cue": "narrow",
+          "word": "bit widths",
+          "wordFrame": 1307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 1501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cores",
+          "word": "Tensor Cores",
+          "wordFrame": 1823,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "ieee754_fp32_anatomy",
+      "hardSwitches": [],
       "kind": "body",
-      "title": "ieee754_fp32_anatomy",
-      "apparatus": "l02-act2-slot-5",
+      "title": "指数决定跨度，尾数决定间距",
+      "apparatus": "bit-ribbon-and-ulp-lens",
       "frames": 1804,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        992
+        958,
+        1327,
+        1690
       ],
       "cues": {
-        "open": 0,
-        "mid": 812,
-        "end": 1759
+        "width": 487,
+        "sign": 628,
+        "exponent": 823,
+        "powers": 904,
+        "smallEnd": 1141,
+        "largeEnd": 1325,
+        "mantissa": 1427,
+        "ticks": 1534,
+        "resolution": 1732
       },
       "captions": [
         [
           0,
-          94,
+          74,
           "要想安全砍掉比特，"
         ],
         [
-          94,
-          283,
+          74,
+          362,
           "先得看清浮点数在硬件里是怎么编码的。"
         ],
         [
-          283,
-          514,
-          "标准 IEEE-754 单精度 float3"
+          362,
+          628,
+          "标准 IEEE-754 单精度 float32 共占 32 位："
         ],
         [
-          514,
-          619,
-          "2 共占 32 位："
+          628,
+          782,
+          "最左边 1 位管正负号；"
         ],
         [
-          619,
-          860,
-          "最左边 1 位管正负号；中间 8 位是指数位，"
+          782,
+          884,
+          "中间 8 位是指数位，"
         ],
         [
-          860,
-          996,
+          884,
+          970,
           "负责决定 2 的幂次跨度，"
         ],
         [
-          996,
-          1195,
+          970,
+          1055,
           "也就是能表达多大或多小的「动态范围」，"
         ],
         [
-          1195,
-          1394,
+          1055,
+          1379,
           "上下横跨约 10 的正负 38 次方；"
         ],
         [
-          1394,
-          1541,
+          1379,
+          1510,
           "右边整整 23 位是尾数位，"
         ],
         [
-          1541,
+          1510,
           1804,
           "决定相邻两个可表示实数之间刻度有多密的「分辨率」。"
         ]
+      ],
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "width",
+          "word": "32 bits",
+          "wordFrame": 487,
+          "kind": "number"
+        },
+        {
+          "cue": "sign",
+          "word": "one leading bit",
+          "wordFrame": 628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exponent",
+          "word": "eight exponent bits",
+          "wordFrame": 823,
+          "kind": "number"
+        },
+        {
+          "cue": "powers",
+          "word": "powers of two",
+          "wordFrame": 904,
+          "kind": "number"
+        },
+        {
+          "cue": "smallEnd",
+          "word": "minus 38",
+          "wordFrame": 1141,
+          "kind": "number"
+        },
+        {
+          "cue": "largeEnd",
+          "word": "38",
+          "wordFrame": 1325,
+          "kind": "number"
+        },
+        {
+          "cue": "mantissa",
+          "word": "23 mantissa bits",
+          "wordFrame": 1427,
+          "kind": "number"
+        },
+        {
+          "cue": "ticks",
+          "word": "fine fractional ticks",
+          "wordFrame": 1534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resolution",
+          "word": "resolution",
+          "wordFrame": 1732,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "fp16_dynamic_range_cliff",
+      "hardSwitches": [],
       "kind": "body",
-      "title": "fp16_dynamic_range_cliff",
-      "apparatus": "l02-act2-slot-6",
+      "title": "半精度的下溢边界",
+      "apparatus": "half-range-and-rounding",
       "frames": 1826,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1004
+        694,
+        1074,
+        1702
       ],
       "cues": {
-        "open": 0,
-        "mid": 822,
-        "end": 1781
+        "half": 167,
+        "five": 340,
+        "ten": 422,
+        "bytes": 499,
+        "shrink": 697,
+        "max": 988,
+        "cliff": 1230,
+        "input": 1428,
+        "underflows": 1573,
+        "zero": 1633,
+        "unstable": 1674,
+        "nan": 1766
       },
       "captions": [
         [
           0,
-          200,
-          "最天真的瘦身方案是直接对折成 IEEE 半精"
+          268,
+          "最天真的瘦身方案是直接对折成 IEEE 半精度 float16："
         ],
         [
-          200,
-          291,
-          "度 float16："
-        ],
-        [
-          291,
-          464,
+          268,
+          479,
           "1 位符号、5 位指数、10 位尾数，"
         ],
         [
-          464,
-          618,
-          "刚好 2 字节。显存确实瞬间减半，"
+          479,
+          559,
+          "刚好 2 字节。"
         ],
         [
-          618,
-          845,
-          "但把指数位从 8 位削成 5 位却酿成了惨烈事故—"
+          559,
+          656,
+          "显存确实瞬间减半，"
         ],
         [
-          845,
-          990,
-          "—最大正数封顶在 65,504，"
+          656,
+          941,
+          "但把指数位从 8 位削成 5 位却酿成了惨烈事故——"
         ],
         [
-          990,
-          1090,
+          941,
+          1159,
+          "最大正数封顶在 65,504，"
+        ],
+        [
+          1159,
+          1307,
           "微小数值更是直接坠崖！"
         ],
         [
-          1090,
-          1290,
-          "在 PyTorch 里把 1e-8 塞进 f"
+          1307,
+          1524,
+          "在 PyTorch 里把 1e-8 塞进 float16 张量，"
         ],
         [
-          1290,
-          1381,
-          "loat16 张量，"
-        ],
-        [
-          1381,
-          1535,
+          1524,
+          1674,
           "它会一声不吭地精确下溢成 0.0，"
         ],
         [
-          1535,
-          1735,
-          "早年用纯 FP16 训大模型时满屏皆是梯度归"
-        ],
-        [
-          1735,
+          1674,
           1826,
-          "零与 NaN 爆炸。"
+          "早年用纯 FP16 训大模型时满屏皆是梯度归零与 NaN 爆炸。"
         ]
+      ],
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "half",
+          "word": "half precision",
+          "wordFrame": 167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "five",
+          "word": "five exponent bits",
+          "wordFrame": 340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "ten mantissa bits",
+          "wordFrame": 422,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "word": "two bytes",
+          "wordFrame": 499,
+          "kind": "number"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrinking",
+          "wordFrame": 697,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "65504",
+          "wordFrame": 988,
+          "kind": "number"
+        },
+        {
+          "cue": "cliff",
+          "word": "fall off a cliff",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "ten to the minus eight",
+          "wordFrame": 1428,
+          "kind": "number"
+        },
+        {
+          "cue": "underflows",
+          "word": "underflows",
+          "wordFrame": 1573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1633,
+          "kind": "number"
+        },
+        {
+          "cue": "unstable",
+          "word": "breeding",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nan",
+          "word": "NaNs",
+          "wordFrame": 1766,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "precision_dilemma_q",
       "kind": "question",
-      "title": "precision_dilemma_q",
-      "apparatus": "l02-act2-slot-7",
+      "title": "固定两字节，如何重排？",
+      "apparatus": "empty-bit-budget",
       "frames": 2006,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1103
+        692,
+        1282,
+        1870
       ],
       "cues": {
-        "open": 0,
-        "mid": 903,
-        "end": 1961
+        "fp32": 338,
+        "price": 517,
+        "fp16": 822,
+        "tiny": 1093,
+        "zeros": 1213,
+        "overflow": 1273,
+        "budget": 1520,
+        "reallocate": 1718
       },
       "captions": [
         [
           0,
-          170,
+          284,
           "这下我们似乎陷入了两难绝境："
         ],
         [
-          170,
-          389,
+          284,
+          492,
           "守着 float32 固然稳如泰山，"
         ],
         [
-          389,
-          632,
+          492,
+          745,
           "却要付出翻倍的显存代价和迟缓的硬件吞吐；"
         ],
         [
-          632,
-          875,
+          745,
+          937,
           "可一旦切成 2 字节的 float16，"
         ],
         [
-          875,
-          1142,
-          "狭窄的 5 位指数又会让 10^-8 量级的"
+          937,
+          1236,
+          "狭窄的 5 位指数又会让 10^-8 量级的微小梯度无声归零、"
         ],
         [
-          1142,
-          1251,
-          "微小梯度无声归零、"
-        ],
-        [
-          1251,
-          1458,
+          1236,
+          1462,
           "让偏大的激活值瞬间溢出成 NaN。"
         ],
         [
-          1458,
-          1689,
+          1462,
+          1662,
           "在死守 16 比特两字节预算的前提下，"
         ],
         [
-          1689,
-          1811,
+          1662,
+          1793,
           "究竟怎样重排比特位，"
         ],
         [
-          1811,
+          1793,
           2006,
           "才能彻底拔掉下溢与溢出的引信呢？"
         ]
       ],
-      "holdFrames": 180
+      "holdFrames": 180,
+      "narrationKind": "question",
+      "beats": [
+        {
+          "cue": "fp32",
+          "word": "float32",
+          "wordFrame": 338,
+          "kind": "number"
+        },
+        {
+          "cue": "price",
+          "word": "doubles",
+          "wordFrame": 517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp16",
+          "word": "float16",
+          "wordFrame": 822,
+          "kind": "number"
+        },
+        {
+          "cue": "tiny",
+          "word": "ten to the minus eight",
+          "wordFrame": 1093,
+          "kind": "number"
+        },
+        {
+          "cue": "zeros",
+          "word": "zeros",
+          "wordFrame": 1213,
+          "kind": "number"
+        },
+        {
+          "cue": "overflow",
+          "word": "overflows",
+          "wordFrame": 1273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "sixteen-bit",
+          "wordFrame": 1520,
+          "kind": "number"
+        },
+        {
+          "cue": "reallocate",
+          "word": "reallocate",
+          "wordFrame": 1718,
+          "kind": "highlight"
+        }
+      ]
     },
     {
       "id": "google_brain_bf16_bargain",
+      "hardSwitches": [],
       "kind": "body",
-      "title": "google_brain_bf16_bargain",
-      "apparatus": "l02-act2-slot-8",
+      "title": "从尾数借三位",
+      "apparatus": "bfloat-bit-transfer",
       "frames": 2213,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1217
+        637,
+        1035,
+        1730,
+        2030
       ],
       "cues": {
-        "open": 0,
-        "mid": 996,
-        "end": 2168
+        "year": 32,
+        "name": 346,
+        "budget": 605,
+        "steal": 766,
+        "restore": 910,
+        "eight": 965,
+        "same": 1310,
+        "range": 1572,
+        "probe": 1688,
+        "nonzero": 1795,
+        "trade": 1880
       },
       "captions": [
         [
           0,
-          79,
+          78,
           "2018 年，"
         ],
         [
-          79,
-          327,
-          "Google Brain 给出了重塑整个大模"
+          78,
+          346,
+          "Google Brain 给出了重塑整个大模型时代的优雅解法："
         ],
         [
-          327,
-          429,
-          "型时代的优雅解法："
-        ],
-        [
-          429,
-          621,
+          346,
+          534,
           "bfloat16，即「大脑浮点」。"
         ],
         [
-          621,
-          813,
+          534,
+          726,
           "总长依旧锁死 16 位、2 字节，"
         ],
         [
-          813,
-          1028,
+          726,
+          1036,
           "但它果断从尾数里抽走 3 位还给指数，"
         ],
         [
-          1028,
-          1265,
+          1036,
+          1237,
           "拼成 1 位符号、8 位指数、7 位尾数！"
         ],
         [
-          1265,
-          1491,
+          1237,
+          1423,
           "因为指数位与 float32 完全同宽，"
         ],
         [
-          1491,
-          1706,
+          1423,
+          1651,
           "它原封不动继承了单精度的完整动态范围，"
         ],
         [
-          1706,
-          1853,
+          1651,
+          1861,
           "1e-8 放进去稳稳非零；"
         ],
         [
-          1853,
-          1977,
+          1861,
+          1993,
           "代价只是尾数刻度变粗，"
         ],
         [
-          1977,
+          1993,
           2213,
           "而随机梯度下降恰恰毫不在乎这点舍入粗糙度。"
         ]
+      ],
+      "narrationKind": "reveal",
+      "beats": [
+        {
+          "cue": "year",
+          "word": "2018",
+          "wordFrame": 32,
+          "kind": "number"
+        },
+        {
+          "cue": "name",
+          "word": "bfloat16",
+          "wordFrame": 346,
+          "kind": "number"
+        },
+        {
+          "cue": "budget",
+          "word": "sixteen-bit",
+          "wordFrame": 605,
+          "kind": "number"
+        },
+        {
+          "cue": "steal",
+          "word": "steals",
+          "wordFrame": 766,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restore",
+          "word": "restores",
+          "wordFrame": 910,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight exponent bits",
+          "wordFrame": 965,
+          "kind": "number"
+        },
+        {
+          "cue": "same",
+          "word": "matches",
+          "wordFrame": 1310,
+          "kind": "highlight"
+        },
+        {
+          "cue": "range",
+          "word": "entire dynamic range",
+          "wordFrame": 1572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probe",
+          "word": "ten to the minus eight",
+          "wordFrame": 1688,
+          "kind": "number"
+        },
+        {
+          "cue": "nonzero",
+          "word": "nonzero",
+          "wordFrame": 1795,
+          "kind": "number"
+        },
+        {
+          "cue": "trade",
+          "word": "trade",
+          "wordFrame": 1880,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "fp8_dual_formats_e4m3_e5m2",
       "kind": "body",
-      "title": "fp8_dual_formats_e4m3_e5m2",
-      "apparatus": "l02-act2-slot-9",
+      "title": "FP8：一个字节，两种格式",
+      "apparatus": "fp8-specification",
       "frames": 2241,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1233
+        705,
+        1619,
+        2154
       ],
       "cues": {
         "open": 0,
-        "mid": 1008,
-        "end": 2196
+        "spec": 211,
+        "h100": 404,
+        "byte": 641,
+        "split": 1070,
+        "forward": 1215,
+        "e4": 1316,
+        "r4": 1584,
+        "backward": 1754,
+        "e5": 1835,
+        "r5": 1974,
+        "scale": 2137,
+        "end": 2241
       },
       "captions": [
         [
           0,
-          207,
+          211,
           "尝到甜头的硬件架构师并未停在 16 位。"
         ],
         [
-          207,
-          434,
-          "2022 年标准化的 FP8 将单值压到仅 "
+          211,
+          323,
+          "2022 年标准化的 FP8 "
         ],
         [
-          434,
-          486,
-          "1 字节，"
+          323,
+          700,
+          "将单值压到仅 1 字节，并在 H100 的 Transformer Engine 中获得原生加速。"
         ],
         [
-          486,
-          713,
-          "并在 H100 的 Transformer "
-        ],
-        [
-          713,
-          868,
-          "Engine 中获得原生加速。"
-        ],
-        [
-          868,
-          1064,
+          700,
+          1006,
           "由于 8 个比特再无半分余量兼顾两端，"
         ],
         [
-          1064,
-          1178,
+          1006,
+          1215,
           "FP8 干脆一分为二："
         ],
         [
-          1178,
-          1405,
-          "前向权重与激活采用 4 位指数加 3 位尾数"
+          1215,
+          1519,
+          "前向权重与激活采用 4 位指数加 3 位尾数的 E4M3，"
         ],
         [
-          1405,
-          1477,
-          "的 E4M3，"
-        ],
-        [
-          1477,
-          1642,
+          1519,
+          1700,
           "在正负 448 区间内保分辨率；"
         ],
         [
-          1642,
-          1735,
+          1700,
+          1810,
           "反向梯度波动剧烈，"
         ],
         [
-          1735,
-          1973,
+          1810,
+          1900,
           "则改用 5 位指数加 2 位尾数的 E5M2，"
         ],
         [
-          1973,
-          2138,
+          1900,
+          2102,
           "把范围撑开到正负 57,344，"
         ],
         [
-          2138,
+          2102,
           2241,
           "再配张量级缩放因子。"
         ]
-      ]
+      ],
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "spec",
+          "word": "standardized",
+          "wordFrame": 211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h100",
+          "word": "H100",
+          "wordFrame": 404,
+          "kind": "number"
+        },
+        {
+          "cue": "byte",
+          "word": "single byte",
+          "wordFrame": 641,
+          "kind": "number"
+        },
+        {
+          "cue": "split",
+          "word": "splits",
+          "wordFrame": 1070,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "e4",
+          "word": "E4M3",
+          "wordFrame": 1316,
+          "kind": "number"
+        },
+        {
+          "cue": "r4",
+          "word": "448",
+          "wordFrame": 1584,
+          "kind": "number"
+        },
+        {
+          "cue": "backward",
+          "word": "backward gradients",
+          "wordFrame": 1754,
+          "kind": "highlight"
+        },
+        {
+          "cue": "e5",
+          "word": "E5M2",
+          "wordFrame": 1835,
+          "kind": "number"
+        },
+        {
+          "cue": "r5",
+          "word": "57344",
+          "wordFrame": 1974,
+          "kind": "number"
+        },
+        {
+          "cue": "scale",
+          "word": "per-tensor scaling",
+          "wordFrame": 2137,
+          "kind": "highlight"
+        }
+      ],
+      "paper": {
+        "source": "Micikevicius et al., 2022",
+        "ref": "https://arxiv.org/pdf/2209.05433#page=3"
+      }
     },
     {
       "id": "nvfp4_microscaling_nemotron",
+      "hardSwitches": [],
       "kind": "body",
-      "title": "nvfp4_microscaling_nemotron",
-      "apparatus": "l02-act2-slot-10",
+      "title": "同一本码表，四个局部尺度",
+      "apparatus": "e2m1-codebook-microscales",
       "frames": 2102,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1156
+        804,
+        1511,
+        1970
       ],
       "cues": {
         "open": 0,
-        "mid": 946,
-        "end": 2057
+        "format": 251,
+        "four": 378,
+        "patterns": 552,
+        "six": 709,
+        "model": 1076,
+        "train": 1183,
+        "blocks": 1357,
+        "shared": 1546,
+        "ratios": 1728,
+        "wide": 1958
       },
       "captions": [
         [
           0,
-          228,
-          "再到 2025 至 2026 年的 Blac"
+          179,
+          "再到 2025 至 2026 年的 Blackwell 世代，"
         ],
         [
-          228,
-          321,
-          "kwell 世代，"
-        ],
-        [
-          321,
-          580,
+          179,
+          479,
           "英伟达甚至端出了每元素仅 4 比特的 NVFP4！"
         ],
         [
-          580,
-          766,
+          479,
+          654,
           "4 比特总共只有 16 种离散取值，"
         ],
         [
-          766,
-          921,
+          654,
+          809,
           "全挤在负 6 到正 6 之间，"
         ],
         [
-          921,
-          1014,
+          809,
+          942,
           "一行黑板就能抄完。"
         ],
         [
-          1014,
-          1242,
-          "靠这么寒酸的刻度怎么可能训出今年的 Nemo"
+          942,
+          1292,
+          "靠这么寒酸的刻度怎么可能训出今年的 Nemotron-3 Super 大模型？"
         ],
         [
-          1242,
-          1418,
-          "tron-3 Super 大模型？"
-        ],
-        [
-          1418,
-          1532,
+          1292,
+          1451,
           "秘诀叫「分块微缩放」："
         ],
         [
-          1532,
-          1729,
+          1451,
+          1670,
           "相邻一小块元素共享一个高精度缩放因子，"
         ],
         [
-          1729,
-          1864,
+          1670,
+          1822,
           "块内维持 4 位精细比例，"
         ],
         [
-          1864,
+          1822,
           2102,
           "跨块随缩放因子上下浮动，由底层软件栈自动调度。"
         ]
+      ],
+      "narrationKind": "number",
+      "beats": [
+        {
+          "cue": "format",
+          "word": "NVFP4",
+          "wordFrame": 251,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "four bits",
+          "wordFrame": 378,
+          "kind": "number"
+        },
+        {
+          "cue": "patterns",
+          "word": "sixteen signed numbers",
+          "wordFrame": 552,
+          "kind": "number"
+        },
+        {
+          "cue": "six",
+          "word": "minus six",
+          "wordFrame": 709,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "Nemotron-3 Super",
+          "wordFrame": 1076,
+          "kind": "number"
+        },
+        {
+          "cue": "train",
+          "word": "pretrain",
+          "wordFrame": 1183,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocks",
+          "word": "blockwise",
+          "wordFrame": 1357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shares",
+          "wordFrame": 1546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratios",
+          "word": "ratios",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wide",
+          "word": "ranges",
+          "wordFrame": 1958,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "one_bit_quantization_vs_pretraining",
       "kind": "body",
-      "title": "one_bit_quantization_vs_pretraining",
-      "apparatus": "l02-act2-slot-11",
+      "title": "量化一个解，还是从头找解？",
+      "apparatus": "sign-quantizer",
       "frames": 1798,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        989
+        681,
+        1219,
+        1727
       ],
       "cues": {
-        "open": 0,
-        "mid": 809,
-        "end": 1753
+        "one": 289,
+        "distinction": 529,
+        "checkpoint": 932,
+        "quantize": 986,
+        "serve": 1171,
+        "training": 1328,
+        "random": 1513,
+        "openProblem": 1691
       },
       "captions": [
         [
           0,
-          110,
+          192,
           "课堂上有同学当场追问："
         ],
         [
-          110,
-          240,
+          192,
+          269,
           "既然都能压到 4 比特了，"
         ],
         [
-          240,
-          450,
+          269,
+          439,
           "干脆一步到位压成极限的 1 比特岂不更快？"
         ],
         [
-          450,
-          680,
+          439,
+          578,
           "Percy 借此划清了一条极易混淆的分界线——"
         ],
         [
-          680,
-          940,
+          578,
+          797,
           "「训后推理量化」与「从零低精度预训练」完全是两码事！"
         ],
         [
-          940,
-          1160,
+          797,
+          986,
           "把一个已经在 BF16 下收敛好的成熟大模型"
         ],
         [
-          1160,
-          1390,
+          986,
+          1328,
           "压缩成 1 到 2 比特去做推理部署相当可行；"
         ],
         [
-          1390,
-          1610,
-          "但想在随机初始化的荒原上全程靠 1 比特从零"
+          1328,
+          1691,
+          "但想在随机初始化的荒原上全程靠 1 比特从零训出前沿语言模型，"
         ],
         [
-          1610,
-          1700,
-          "训出前沿语言模型，"
-        ],
-        [
-          1700,
+          1691,
           1798,
           "至今仍无人真正跑通。"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "one",
+          "word": "one bit",
+          "wordFrame": 289,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distinction",
+          "word": "distinction",
+          "wordFrame": 529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "checkpoint",
+          "word": "checkpoint",
+          "wordFrame": 932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quantize",
+          "word": "quantizing",
+          "wordFrame": 986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serve",
+          "word": "serving",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 1328,
+          "kind": "highlight"
+        },
+        {
+          "cue": "random",
+          "word": "random initialization",
+          "wordFrame": 1513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "openProblem",
+          "word": "nobody",
+          "wordFrame": 1691,
+          "kind": "highlight"
+        }
       ]
     },
     {
       "id": "dtype_partition_rule_preview",
       "kind": "body",
-      "title": "dtype_partition_rule_preview",
-      "apparatus": "l02-act2-slot-12",
+      "title": "让精度跟着运算走",
+      "apparatus": "mixed-precision-circuit",
       "frames": 2010,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1106
+        530,
+        1139,
+        1905
       ],
       "cues": {
-        "open": 0,
-        "mid": 904,
-        "end": 1965
+        "formats": 412,
+        "amp": 877,
+        "matmul": 956,
+        "activations": 1030,
+        "gradients": 1092,
+        "sensitive": 1360,
+        "softmax": 1445,
+        "variance": 1559,
+        "optimizer": 1700,
+        "float": 1848
       },
       "captions": [
         [
           0,
-          79,
+          106,
           "收束第二幕时，"
         ],
         [
-          79,
-          326,
+          106,
+          296,
           "我们可以立下现代混合精度训练的黄金分流铁律："
         ],
         [
-          326,
-          539,
+          296,
+          517,
           "哪怕是甜点位宽 BF16 或 FP8，"
         ],
         [
-          539,
-          674,
+          517,
+          716,
           "也绝不能一刀切包打天下。"
         ],
         [
-          674,
-          921,
-          "借助 PyTorch 的自动混合精度库 to"
+          716,
+          926,
+          "借助 PyTorch 的自动混合精度库 torch.amp，"
         ],
         [
-          921,
-          1011,
-          "rch.amp，"
+          926,
+          1030,
+          "占算力大头的稠密矩阵乘法"
         ],
         [
-          1011,
-          1258,
-          "占算力大头的稠密矩阵乘法与前向激活大胆降入低"
+          1030,
+          1360,
+          "与前向激活大胆降入低精度狂飙；"
         ],
         [
-          1258,
-          1314,
-          "精度狂飙；"
-        ],
-        [
-          1314,
-          1505,
+          1360,
+          1559,
           "而指数运算、Softmax 归约、"
         ],
         [
-          1505,
-          1763,
-          "归一化方差以及累加千万步微小更新的优化器状态，"
+          1559,
+          1682,
+          "归一化方差"
         ],
         [
-          1763,
+          1682,
+          1783,
+          "以及累加千万步微小更新的优化器状态，"
+        ],
+        [
+          1783,
           2010,
           "必须牢牢锁在 32 位 FP32 安全区里。"
         ]
+      ],
+      "narrationKind": "prose",
+      "beats": [
+        {
+          "cue": "formats",
+          "word": "bfloat16",
+          "wordFrame": 412,
+          "kind": "number"
+        },
+        {
+          "cue": "amp",
+          "word": "torch.amp",
+          "wordFrame": 877,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "word": "matrix multiplications",
+          "wordFrame": 956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activations",
+          "word": "activations",
+          "wordFrame": 1030,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradients",
+          "word": "gradient buffers",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sensitive",
+          "word": "sensitive",
+          "wordFrame": 1360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "exponentiation",
+          "wordFrame": 1445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "variance",
+          "wordFrame": 1559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 1700,
+          "kind": "highlight"
+        },
+        {
+          "cue": "float",
+          "word": "float32",
+          "wordFrame": 1848,
+          "kind": "number"
+        }
       ]
     }
   ]
