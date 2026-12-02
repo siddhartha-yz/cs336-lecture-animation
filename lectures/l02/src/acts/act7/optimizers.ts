@@ -93,8 +93,8 @@ const srcLine=[754,758,759,760,761,763,764,767,770,771,774];
 export const adagrad: Painter=(g,b)=>{
   const show=ease((b.frame-11)/18)*(1-ease((b.frame-(b.row.frames-31))/19));
   const py=111,px=155,pw=1068,ph=695;
-  g.paper([px,py,pw,ph],show);
-  code(g,'lecture_02.py',px+45,py+52,32,P.bg,show);
+  g.glass([px,py,pw,ph],P.cyan,show);
+  code(g,'lecture_02.py',px+45,py+52,32,P.lightCyan,show);
   line(g,px+45,py+90,px+pw-40,py+90,P.axis,show,1);
   const fy=(i:number)=>py+137+i*38;
   const d=[at(b,'class'),at(b,'base'),at(b,'groups'),at(b,'state'),at(b,'squares'),at(b,'divide'),at(b,'zero')];
@@ -107,12 +107,12 @@ export const adagrad: Painter=(g,b)=>{
   listings.forEach((s,i)=>{
     code(g,String(srcLine[i]),px+84,fy(i),20,P.axis,show,'right');
     // The indentation and line breaks are Python's, not a screenshot.
-    code(g,s,px+108,fy(i),25,P.bg,show);
+    code(g,s,px+108,fy(i),25,P.white,show);
   });
   line(g,px+45,py+552,px+pw-40,py+552,P.axis,show,1);
-  code(g,'optimizer.zero_grad(set_to_none=True)',px+110,py+593,28,P.bg,show);
+  code(g,'optimizer.zero_grad(set_to_none=True)',px+110,py+593,28,P.gold,show);
   g.rect([px+28,py+566,pw-56,52],P.cyan,2.5,d[6]*show,true);
-  g.text('Duchi, Hazan & Singer, 2011',px+pw-43,py+654,20,'source',{font:'serif',align:'right',color:P.bg,a:show});
+  g.text('Duchi, Hazan & Singer, 2011',px+pw-43,py+654,20,'source',{font:'serif',align:'right',color:P.axis,a:show});
 
   const x=1290,w=440,group=at(b,'groups'),sum=at(b,'squares',38),mem=at(b,'state'),div=at(b,'divide'),empty=at(b,'free',26);
   label(g,'状态字典 · State',x,159,36,P.lightCyan,show);
