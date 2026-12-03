@@ -21,6 +21,9 @@ export type Pose={marks:Mark[];iris?:{x:number;y:number;radius:number};camera?:C
 export const clamp=(x:number)=>Math.min(1,Math.max(0,x));
 export const ease=(x:number)=>{const u=clamp(x);return u*u*(3-2*u);};
 export const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+export const glyphStagger=(count:number)=>Math.min(.47,.04*(count-1));
+export const glyphOpacity=(rise:number,stagger:number,offset=0)=>
+  1-(1-clamp((rise-offset)/(1-stagger)))**3;
 
 export class Clock {
   constructor(readonly row:Shot,readonly frame:number){}

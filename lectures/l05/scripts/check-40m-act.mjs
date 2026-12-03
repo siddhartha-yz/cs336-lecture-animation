@@ -74,6 +74,8 @@ try{
     import assert from 'node:assert/strict';
     import fs from 'node:fs';
     import {posesFor} from ${JSON.stringify(path.resolve('src/story.ts'))};
+    import {checkActHardCuts,checkHardCutDetector} from ${JSON.stringify(path.resolve('scripts/check-hard-cuts.ts'))};
+    import {checkSweeps} from ${JSON.stringify(path.resolve('scripts/check-sweeps.ts'))};
     import {captionState} from ${JSON.stringify(path.resolve('src/captions.ts'))};
     import {ART_BOTTOM,captionAt,H,W} from ${JSON.stringify(path.resolve('src/timeline.ts'))};
     import {PALETTE as P,PAPER_EDGE} from ${JSON.stringify(path.resolve('src/theme/palette.ts'))};
@@ -81,6 +83,9 @@ try{
     const actNo=${actNo};
     const cut=JSON.parse(fs.readFileSync(${JSON.stringify(path.resolve(cutPath))},'utf8'));
     const table=Object.fromEntries(cut.scenes.map((s:any)=>[s.id,s]));
+    if(actNo===1)checkHardCutDetector();
+    checkActHardCuts(actNo,table);
+    checkSweeps(actNo,table);
     const swatches=new Set<string>(Object.values(P));
     const banned=${banned.toString()};
     const cjk=/[\\p{Script=Han}\\u3000-\\u303F\\uFF01-\\uFF60]/gu;

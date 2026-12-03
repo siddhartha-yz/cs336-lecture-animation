@@ -29,16 +29,17 @@ function markCell(g:Stage,box:Bounds,r:number,c:number,col:string,a:number) {
 export const naive:Painter=(g,b)=>{
   board(g,0,'N × N');
   const row=1, chosen=on(b,'thread'), ra=on(b,'row'), ca=on(b,'column'),
-    sweep=between(b,'sweep','nReads')*7, j=Math.floor(sweep+1e-7);
-  const cx=C[0]+(j+.5)*cell, cy=M[1]+(row+.5)*cell;
+    sweep=between(b,'sweep','nReads')*7, j=Math.floor(sweep), next=sweep-j;
+  const cx=C[0]+(sweep+.5)*cell, cy=M[1]+(row+.5)*cell;
   // Same M[i,k] (gold inset) for every new j. Only the column and output cell move.
   for(let i=0;i<8;i++){
     markCell(g,M,row,i,mColor,ra*.88);
-    markCell(g,N,i,j,nColor,ca*.88);
+    markCell(g,N,i,j,nColor,ca*.88*(1-next));
+    if(next>0)markCell(g,N,i,j+1,nColor,ca*.88*next);
     if(i<=j)markCell(g,C,row,i,cColor,chosen*(i===j?1:.38));
   }
   g.rect([M[0]+2*cell+4,M[1]+row*cell+4,cell-8,cell-8],P.gold,3,ra,true);
-  g.rect([C[0]+j*cell-1,C[1]+row*cell-1,cell+2,cell+2],P.white,2.5,chosen,true);
+  g.rect([cx-cell/2-1,C[1]+row*cell-1,cell+2,cell+2],P.white,2.5,chosen,true);
   const slow=on(b,'hbm');
   g.line([M[0]+side+23,cy,C[0]-23,cy],P.coral,3,ra,true);
   g.line([cx,N[1]+side+23,cx,C[1]-23],P.coral,3,ca,true);

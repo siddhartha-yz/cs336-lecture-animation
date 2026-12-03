@@ -2,7 +2,7 @@ import {staticFile} from 'remotion';
 import {PALETTE as P} from './theme/palette';
 import {plates} from './plates';
 import {H,W} from './timeline';
-import {clamp,type Pose,type Text} from './stage';
+import {clamp,glyphOpacity,glyphStagger,type Pose,type Text} from './stage';
 
 const fonts={
   symbol:'"Film Symbol", "Film Globe", "Film Mono", sans-serif',
@@ -63,7 +63,7 @@ function text(g:CanvasRenderingContext2D,m:Text){
     g.globalAlpha=alpha;
     g.fillText(value,l,y0);
   }else{
-    const glyphs=Array.from(value),delay=Math.min(.47,.04*(glyphs.length-1));
+    const glyphs=Array.from(value),delay=glyphStagger(glyphs.length);
     if(!cached.offsets){
       const offs:number[]=new Array(glyphs.length);
       let prefix='';
@@ -75,7 +75,7 @@ function text(g:CanvasRenderingContext2D,m:Text){
     }
     const offs=cached.offsets;
     for(let i=0;i<glyphs.length;i++){
-      const on=1-(1-clamp((rise-delay*i/Math.max(1,glyphs.length-1))/(1-delay)))**3;
+      const on=glyphOpacity(rise,delay,delay*i/Math.max(1,glyphs.length-1));
       g.globalAlpha=alpha*on;
       if(on)g.fillText(glyphs[i],l+offs[i],y0+128*.15*(1-on));
     }

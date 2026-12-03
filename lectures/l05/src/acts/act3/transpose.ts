@@ -2,7 +2,8 @@ import {P, arrow, between, clamp, ease, focus, label, mix, on, packet, span, swa
   type Clock, type Draw, type Point, type Stage} from './ink';
 
 const hues=[P.cyan,P.green,P.purple,P.gold,P.blue,P.orange,P.magenta,P.lightCyan];
-const rowInk=(r:number)=>hues[r%hues.length];
+// Hue identifies a discrete source row; guide positions keep the fractional index.
+const rowInk=(r:number)=>hues[Math.round(r)%hues.length];
 const side=384, y=256, lx=282, rx=1254, left=lx+side/2, right=rx+side/2, pick=10;
 
 // Project the permutation (i,j) -> (j,i) about the main diagonal.
@@ -16,7 +17,7 @@ function tile(g:Stage,x:number,Y:number,w:number,turn:number,a:number,which:numb
   const strip=Math.max(.85,pitch*Math.abs(1-2*turn)/Math.hypot(1-turn,turn)-1.1);
   for(let r=0;r<n;r++){
     const v=(r+.5)/n,p=map(0,v),q=map(1,v);
-    const strength=1-selection*(r===which?0:.70);
+    const strength=1-selection*.70*clamp(Math.abs(r-which));
     const hue=ink?ink(r):rowInk(r),alpha=.90*a*strength;
     if(turn===0)g.data([x,Y+r*pitch,w,pitch-1.1],hue,alpha);
     else if(turn===1)g.data([x+r*pitch,Y,pitch-1.1,w],hue,alpha);
@@ -164,7 +165,7 @@ export const dualCopies:Draw=(g,b)=>{
   const move=on(b,'requant',60),[old,fresh]=swap(move);
   if(old>0){
     const ans=on(b,'orthogonal',32);
-    const r=pick+Math.floor(8*between(b,'axis','single'));
+    const r=pick+8*between(b,'axis','single');
     const strides=on(b,'strides',26)*(1-on(b,'axis',26));
     pair(g,1,1,1,1,1,1,r,1,ans,strides,old);
     // Follow one original row to its actual column; the gold horizontal
