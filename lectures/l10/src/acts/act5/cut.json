@@ -17,67 +17,193 @@
       "id": "many_queries_fewer_memories",
       "kind": "body",
       "title": "many queries fewer memories",
-      "apparatus": "lanes",
+      "apparatus": "Cache by request and KV head",
       "frames": 1911,
       "stableFrames": [
-        906,
-        1624
+        90,
+        150,
+        210,
+        270,
+        330,
+        390,
+        450,
+        510,
+        570,
+        630,
+        690,
+        750,
+        810,
+        870,
+        930,
+        991,
+        1051,
+        1111,
+        1171,
+        1231,
+        1291,
+        1351,
+        1411,
+        1471,
+        1531,
+        1591,
+        1651,
+        1711,
+        1771,
+        1831
       ],
       "cues": {
-        "focus": 866,
+        "memory": 68,
+        "grow": 144,
+        "batch": 337,
+        "overtake": 419,
+        "weights": 492,
+        "change": 613,
+        "token": 747,
+        "ordinary": 824,
+        "query": 981,
+        "own": 1069,
+        "grouped": 1184,
+        "several": 1450,
+        "shared": 1568,
+        "count": 1734,
+        "stored": 1788,
         "speechEnd": 1911
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "multihead",
-          "wordFrame": 866,
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 68,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grow",
+          "word": "grows",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 337,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overtake",
+          "word": "overtake",
+          "wordFrame": 419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "change",
+          "word": "changing",
+          "wordFrame": 613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ordinary",
+          "word": "ordinary",
+          "wordFrame": 824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "query",
+          "wordFrame": 981,
+          "kind": "highlight"
+        },
+        {
+          "cue": "own",
+          "word": "own",
+          "wordFrame": 1069,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grouped",
+          "word": "Grouped",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "several",
+          "word": "several",
+          "wordFrame": 1450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 1568,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "Count",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stored",
+          "word": "stored",
+          "wordFrame": 1788,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          295,
+          0,
+          233,
           "回到每增加一条请求就会上涨的那项显存开销。"
         ],
         [
-          295,
-          495,
+          233,
+          530,
           "批次足够大时，它甚至会超过权重本身，"
         ],
         [
-          495,
-          749,
+          530,
+          810,
           "所以值得重新考虑模型究竟为每个词元保存什么。"
         ],
         [
-          749,
-          884,
+          810,
+          969,
           "在普通多头注意力里，"
         ],
         [
-          884,
-          1105,
+          969,
+          1184,
           "每个查询头都配有自己的一份键和值。"
         ],
         [
-          1105,
-          1318,
+          1184,
+          1423,
           "分组查询注意力保留所有查询头，"
         ],
         [
-          1318,
-          1497,
+          1423,
+          1704,
           "却让其中几个头共用一组键和值。"
         ],
         [
-          1497,
-          1730,
+          1704,
+          1824,
           "要盘点缓存大小，请数实际要存的有几份，"
         ],
         [
-          1730,
+          1824,
           1911,
           "不要只数发出查询的有几个。"
         ]
@@ -87,72 +213,191 @@
       "id": "endpoints_of_grouping",
       "kind": "body",
       "title": "endpoints of grouping",
-      "apparatus": "lanes",
+      "apparatus": "KV group selector and measured decoding time",
       "frames": 1957,
       "stableFrames": [
-        919,
-        1663
+        90,
+        152,
+        213,
+        275,
+        336,
+        398,
+        460,
+        521,
+        583,
+        645,
+        706,
+        768,
+        829,
+        891,
+        953,
+        1014,
+        1076,
+        1138,
+        1199,
+        1261,
+        1322,
+        1384,
+        1446,
+        1507,
+        1569,
+        1631,
+        1692,
+        1754,
+        1815,
+        1877
       ],
       "cues": {
-        "focus": 879,
+        "extreme": 45,
+        "heads": 226,
+        "other": 369,
+        "same": 546,
+        "multiquery": 657,
+        "middle": 784,
+        "time": 917,
+        "paper": 1231,
+        "sample": 1302,
+        "one": 1374,
+        "remains": 1434,
+        "eight": 1532,
+        "moreGroups": 1641,
+        "costly": 1830,
         "speechEnd": 1957
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "because",
-          "wordFrame": 879,
+          "cue": "extreme",
+          "word": "extreme",
+          "wordFrame": 45,
           "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "heads",
+          "wordFrame": 226,
+          "kind": "number"
+        },
+        {
+          "cue": "other",
+          "word": "other",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiquery",
+          "word": "multiquery",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "middle",
+          "word": "middle",
+          "wordFrame": 784,
+          "kind": "highlight"
+        },
+        {
+          "cue": "time",
+          "word": "time",
+          "wordFrame": 917,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "paper",
+          "wordFrame": 1231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1374,
+          "kind": "number"
+        },
+        {
+          "cue": "remains",
+          "word": "remains",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1532,
+          "kind": "number"
+        },
+        {
+          "cue": "moreGroups",
+          "word": "increasing",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "costly",
+          "word": "considerably",
+          "wordFrame": 1830,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          25,
-          196,
+          0,
+          249,
           "在一个极端，组数正好等于查询头数，"
         ],
         [
-          196,
-          350,
+          249,
+          346,
           "各头之间没有共享。"
         ],
         [
-          350,
-          559,
+          346,
+          634,
           "另一个极端是所有查询头都查同一份键和值，"
         ],
         [
-          559,
-          694,
+          634,
+          775,
           "这就叫多查询注意力。"
         ],
         [
-          694,
-          887,
+          775,
+          879,
           "夹在两端之间的情况值得研究，"
         ],
         [
-          887,
-          1139,
+          879,
+          1138,
           "因为耗时与准确性并不一定以同样的速度变化。"
         ],
         [
-          1139,
-          1321,
+          1138,
+          1256,
           "在分组查询论文展示的那组比较中，"
         ],
         [
-          1321,
-          1480,
+          1256,
+          1425,
           "只设一组时每个样本的耗时很低，"
         ],
         [
-          1480,
-          1623,
+          1425,
+          1628,
           "组数增至八左右时仍然不高。"
         ],
         [
-          1623,
+          1628,
           1741,
           "再继续增加组数，"
         ],
@@ -167,77 +412,191 @@
       "id": "forty_heads_eight_groups",
       "kind": "body",
       "title": "forty heads eight groups",
-      "apparatus": "lanes",
+      "apparatus": "Forty queries, per-sequence cache and weights",
       "frames": 2026,
       "stableFrames": [
-        943,
-        1722
+        90,
+        154,
+        218,
+        282,
+        346,
+        410,
+        474,
+        538,
+        602,
+        666,
+        730,
+        794,
+        858,
+        922,
+        986,
+        1050,
+        1114,
+        1178,
+        1242,
+        1306,
+        1370,
+        1434,
+        1498,
+        1562,
+        1626,
+        1690,
+        1754,
+        1818,
+        1882,
+        1946
       ],
       "cues": {
-        "focus": 903,
+        "forty": 164,
+        "eight": 302,
+        "five": 346,
+        "sequence": 487,
+        "fifth": 600,
+        "key": 961,
+        "projection": 1050,
+        "shrink": 1109,
+        "batch": 1172,
+        "total": 1298,
+        "to": 1553,
+        "thirtyThree": 1593,
+        "step": 1782,
+        "rate": 1951,
         "speechEnd": 2026
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "same",
-          "wordFrame": 903,
+          "cue": "forty",
+          "word": "forty",
+          "wordFrame": 164,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 302,
+          "kind": "number"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 346,
+          "kind": "number"
+        },
+        {
+          "cue": "sequence",
+          "word": "sequence",
+          "wordFrame": 487,
           "kind": "highlight"
+        },
+        {
+          "cue": "fifth",
+          "word": "fifth",
+          "wordFrame": 600,
+          "kind": "number"
+        },
+        {
+          "cue": "key",
+          "word": "key",
+          "wordFrame": 961,
+          "kind": "highlight"
+        },
+        {
+          "cue": "projection",
+          "word": "projection",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrink",
+          "wordFrame": 1109,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 1172,
+          "kind": "number"
+        },
+        {
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 1298,
+          "kind": "number"
+        },
+        {
+          "cue": "to",
+          "word": "to",
+          "wordFrame": 1553,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thirtyThree",
+          "word": "thirty",
+          "wordFrame": 1593,
+          "kind": "number"
+        },
+        {
+          "cue": "step",
+          "word": "step",
+          "wordFrame": 1782,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "rate",
+          "wordFrame": 1951,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          21,
-          283,
-          "回到羊驼模型的计算，保留四十个查询头，分成八组，"
+          0,
+          239,
+          "回到羊驼模型的计算，保留四十个查询头，"
         ],
         [
-          283,
-          501,
-          "每五个查询头共用一组键值。"
+          239,
+          450,
+          "分成八组，每五个查询头共用一组键值。"
         ],
         [
-          501,
-          568,
-          "序列长度不变，"
+          450,
+          700,
+          "序列长度不变，每条序列现在只需要原来五分之一的缓存，"
         ],
         [
-          568,
-          774,
-          "每条序列现在只需要原来五分之一的缓存，"
-        ],
-        [
-          774,
-          910,
+          700,
+          948,
           "约为一亿六千八百万字节。"
         ],
         [
-          910,
-          1112,
+          948,
+          1148,
           "生成键和值的投影矩阵也变小了。"
         ],
         [
-          1112,
-          1259,
+          1148,
+          1286,
           "把批大小固定为六十四，"
         ],
         [
-          1259,
-          1429,
-          "按带宽模型算出的总字节数从将近八"
+          1286,
+          1422,
+          "按带宽模型算出的总字节数"
         ],
         [
-          1429,
-          1598,
-          "十吉字节降到了约三十三吉字节。"
+          1422,
+          1645,
+          "从将近八十吉字节降到了约三十三吉字节。"
         ],
         [
-          1598,
-          1754,
+          1645,
+          1747,
           "在批大小不变的前提下，"
         ],
         [
-          1754,
+          1747,
           2026,
           "单步耗时和整批词元的产出速率可以同时改善。"
         ]
@@ -247,72 +606,156 @@
       "id": "spend_the_recovered_bytes",
       "kind": "body",
       "title": "spend the recovered bytes",
-      "apparatus": "lanes",
+      "apparatus": "Capacity ruler and evaluation axes",
       "frames": 1868,
       "stableFrames": [
-        878,
-        1588
+        90,
+        149,
+        207,
+        266,
+        324,
+        383,
+        441,
+        500,
+        558,
+        617,
+        676,
+        734,
+        793,
+        851,
+        910,
+        968,
+        1027,
+        1085,
+        1144,
+        1202,
+        1261,
+        1320,
+        1378,
+        1437,
+        1495,
+        1554,
+        1612,
+        1671,
+        1729,
+        1788
       ],
       "cues": {
-        "focus": 838,
+        "raise": 116,
+        "expand": 197,
+        "old": 282,
+        "overflow": 404,
+        "sixtySix": 607,
+        "longer": 886,
+        "second": 1059,
+        "whether": 1260,
+        "results": 1562,
         "speechEnd": 1868
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "it",
-          "wordFrame": 838,
+          "cue": "raise",
+          "word": "Raise",
+          "wordFrame": 116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
+          "word": "two",
+          "wordFrame": 197,
+          "kind": "number"
+        },
+        {
+          "cue": "old",
+          "word": "the",
+          "wordFrame": 282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overflow",
+          "word": "fit",
+          "wordFrame": 404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixtySix",
+          "word": "sixty",
+          "wordFrame": 607,
+          "kind": "number"
+        },
+        {
+          "cue": "longer",
+          "word": "longer",
+          "wordFrame": 886,
+          "kind": "number"
+        },
+        {
+          "cue": "second",
+          "word": "second",
+          "wordFrame": 1059,
+          "kind": "number"
+        },
+        {
+          "cue": "whether",
+          "word": "Whether",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "results",
+          "word": "results",
+          "wordFrame": 1562,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          20,
-          185,
+          0,
+          116,
           "换一种办法用这笔省下来的显存。"
         ],
         [
-          185,
-          376,
+          116,
+          460,
           "把批大小升到先前装不下的二百五十六，"
         ],
         [
-          376,
-          619,
+          460,
+          739,
           "换成分组版本以后，大约六十六吉字节就能装下。"
         ],
         [
-          619,
-          866,
+          739,
+          937,
           "相对它自己的小批次版本，每做一步要等更久，"
         ],
         [
-          866,
-          1031,
+          937,
+          1109,
           "但每秒产出的词元总数更多了。"
         ],
         [
-          1031,
-          1230,
+          1109,
+          1260,
           "这个问题，用算术就能判定。"
         ],
         [
-          1230,
-          1376,
+          1260,
+          1363,
           "至于改过的模型还能不能答得一样好，"
         ],
         [
-          1376,
-          1495,
+          1363,
+          1446,
           "那是另一个问题："
         ],
         [
-          1495,
-          1691,
+          1446,
+          1686,
           "分组查询论文在自己的多项评测中表现不错，"
         ],
         [
-          1691,
+          1686,
           1868,
           "换一组比较却不一定还能得到相同的结果。"
         ]
@@ -322,79 +765,174 @@
       "id": "a_latent_instead_of_full_heads",
       "kind": "body",
       "title": "a latent instead of full heads",
-      "apparatus": "lanes",
+      "apparatus": "Content latent and decoupled position key",
       "frames": 2295,
       "stableFrames": [
-        1072,
-        1951
+        90,
+        163,
+        237,
+        310,
+        383,
+        456,
+        530,
+        603,
+        676,
+        749,
+        823,
+        896,
+        969,
+        1043,
+        1116,
+        1189,
+        1262,
+        1336,
+        1409,
+        1482,
+        1556,
+        1629,
+        1702,
+        1775,
+        1849,
+        1922,
+        1995,
+        2068,
+        2142,
+        2215
       ],
       "cues": {
-        "focus": 1032,
+        "project": 378,
+        "latent": 541,
+        "keys": 665,
+        "values": 705,
+        "needed": 790,
+        "fullWidth": 935,
+        "compressed": 1258,
+        "rotary": 1436,
+        "positionWidth": 1799,
+        "sum": 1992,
+        "stored": 2088,
+        "layer": 2228,
         "speechEnd": 2295
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "eighty",
-          "wordFrame": 1032,
+          "cue": "project",
+          "word": "project",
+          "wordFrame": 378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latent",
+          "word": "latent",
+          "wordFrame": 541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "keys",
+          "wordFrame": 665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "values",
+          "wordFrame": 705,
+          "kind": "highlight"
+        },
+        {
+          "cue": "needed",
+          "word": "needed",
+          "wordFrame": 790,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fullWidth",
+          "word": "sixteen",
+          "wordFrame": 935,
+          "kind": "number"
+        },
+        {
+          "cue": "compressed",
+          "word": "five",
+          "wordFrame": 1258,
+          "kind": "number"
+        },
+        {
+          "cue": "rotary",
+          "word": "Rotary",
+          "wordFrame": 1436,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positionWidth",
+          "word": "sixty",
+          "wordFrame": 1799,
+          "kind": "number"
+        },
+        {
+          "cue": "sum",
+          "word": "five",
+          "wordFrame": 1992,
+          "kind": "number"
+        },
+        {
+          "cue": "stored",
+          "word": "stored",
+          "wordFrame": 2088,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "layer",
+          "wordFrame": 2228,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          27,
-          271,
+          0,
+          219,
           "深度求索第二代模型走的是另一条路。"
         ],
         [
-          271,
-          368,
+          219,
+          378,
           "它保留各个键值头，"
         ],
         [
-          368,
-          602,
+          378,
+          623,
           "把激活值先投影成一个小得多的潜在表示，"
         ],
         [
-          602,
-          841,
+          623,
+          815,
           "需要的时候再从这个表示构造出键和值。"
         ],
         [
-          841,
-          1017,
-          "这里比较的是各头铺开后一万"
+          815,
+          1233,
+          "这里比较的是各头铺开后一万六千三百八十四维的宽度，"
         ],
         [
-          1017,
-          1163,
-          "六千三百八十四维的宽度，"
-        ],
-        [
-          1163,
-          1426,
+          1233,
+          1436,
           "与压缩后只有五百一十二维的潜在表示。"
         ],
         [
-          1426,
-          1679,
+          1436,
+          1706,
           "旋转位置编码给这种压缩添了一道约束，"
         ],
         [
-          1679,
-          1890,
+          1706,
+          1953,
           "所以还要额外保留六十四个坐标。"
         ],
         [
-          1890,
-          1985,
-          "合在一起，"
-        ],
-        [
-          1985,
+          1953,
           2295,
-          "这个方案在每一层为每个词元存下五百七十六个坐标。"
+          "合在一起，这个方案在每一层为每个词元存下五百七十六个坐标。"
         ]
       ]
     },
@@ -402,79 +940,179 @@
       "id": "where_to_squeeze",
       "kind": "body",
       "title": "where to squeeze",
-      "apparatus": "lanes",
+      "apparatus": "Within-study MMLU and model width",
       "frames": 2199,
       "stableFrames": [
-        1035,
-        1869
+        65,
+        139,
+        212,
+        286,
+        360,
+        505,
+        588,
+        670,
+        752,
+        835,
+        1000,
+        1078,
+        1155,
+        1232,
+        1310,
+        1410,
+        1448,
+        1485,
+        1522,
+        1560,
+        1710,
+        1760,
+        1810,
+        1860,
+        1910,
+        1970,
+        2012,
+        2055,
+        2098,
+        2140
       ],
       "cues": {
-        "focus": 995,
+        "study": 78,
+        "grouped": 135,
+        "ordinary": 272,
+        "whereas": 400,
+        "latent": 444,
+        "better": 760,
+        "student": 894,
+        "reduce": 1059,
+        "width": 1112,
+        "untested": 1243,
+        "squeeze": 1631,
+        "representation": 1725,
         "speechEnd": 2199
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "simply",
-          "wordFrame": 995,
+          "cue": "study",
+          "word": "comparisons",
+          "wordFrame": 78,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grouped",
+          "word": "grouped",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ordinary",
+          "word": "ordinary",
+          "wordFrame": 272,
+          "kind": "number"
+        },
+        {
+          "cue": "whereas",
+          "word": "whereas",
+          "wordFrame": 400,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latent",
+          "word": "latent",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "better",
+          "word": "better",
+          "wordFrame": 760,
+          "kind": "number"
+        },
+        {
+          "cue": "student",
+          "word": "student",
+          "wordFrame": 894,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "word": "the",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "Those",
+          "wordFrame": 1112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "untested",
+          "word": "that",
+          "wordFrame": 1243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squeeze",
+          "word": "one",
+          "wordFrame": 1631,
+          "kind": "highlight"
+        },
+        {
+          "cue": "representation",
+          "word": "that",
+          "wordFrame": 1725,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          35,
-          185,
+          0,
+          135,
           "在深度求索报告的比较中，"
         ],
         [
-          185,
-          355,
+          135,
+          400,
           "分组查询落后于普通多头注意力，"
         ],
         [
-          355,
-          592,
+          400,
+          669,
           "而潜在注意力与普通多头注意力大致相当，"
         ],
         [
-          592,
-          786,
+          669,
+          882,
           "在展示的那组结果里甚至略好一些。"
         ],
         [
-          786,
-          1049,
-          "有位同学追问，假如干脆把整个模型的宽度减小，"
+          882,
+          1133,
+          "有位同学追问，假如干脆把整个模型的宽度减小，结果又会怎样。"
         ],
         [
-          1049,
-          1143,
-          "结果又会怎样。"
-        ],
-        [
-          1143,
-          1384,
+          1133,
+          1359,
           "刚才那几组实验没有检验这个替代办法。"
         ],
         [
-          1384,
-          1537,
+          1359,
+          1589,
           "把网络各部分一概缩窄，"
         ],
         [
-          1537,
-          1720,
-          "和只压缩那份必须长驻显存的表示，"
+          1589,
+          1841,
+          "和只压缩那份必须长驻显存的表示，赌的其实是很不一样的事情。"
         ],
         [
-          1720,
-          1907,
-          "赌的其实是很不一样的事情。"
+          1841,
+          2068,
+          "究竟哪个位置经得起压缩，"
         ],
         [
-          1907,
+          2068,
           2199,
-          "究竟哪个位置经得起压缩，还得靠评测来分辨。"
+          "还得靠评测来分辨。"
         ]
       ]
     },
@@ -482,72 +1120,191 @@
       "id": "borrow_a_previous_layer",
       "kind": "body",
       "title": "borrow a previous layer",
-      "apparatus": "lanes",
+      "apparatus": "Layer-indexed cache and fixed-budget frontier",
       "frames": 2141,
       "stableFrames": [
-        1009,
-        1820
+        90,
+        142,
+        195,
+        248,
+        300,
+        480,
+        556,
+        632,
+        709,
+        785,
+        1000,
+        1038,
+        1075,
+        1112,
+        1150,
+        1250,
+        1325,
+        1400,
+        1475,
+        1550,
+        1710,
+        1742,
+        1775,
+        1808,
+        1840,
+        1970,
+        2002,
+        2035,
+        2068,
+        2100
       ],
       "cues": {
-        "focus": 969,
+        "cross": 0,
+        "index": 187,
+        "normally": 308,
+        "same": 739,
+        "instead": 821,
+        "subset": 905,
+        "later": 1089,
+        "consult": 1135,
+        "cache": 1240,
+        "heads": 1431,
+        "depth": 1567,
+        "paper": 1607,
+        "given": 1812,
+        "better": 1938,
         "speechEnd": 2141
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "construct",
-          "wordFrame": 969,
+          "cue": "cross",
+          "word": "Cross",
+          "wordFrame": 0,
           "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "index",
+          "wordFrame": 187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normally",
+          "word": "Normally",
+          "wordFrame": 308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instead",
+          "word": "Instead",
+          "wordFrame": 821,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subset",
+          "word": "subset",
+          "wordFrame": 905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "later",
+          "word": "later",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "consult",
+          "word": "consult",
+          "wordFrame": 1135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "cache",
+          "wordFrame": 1240,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "while",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depth",
+          "word": "depth",
+          "wordFrame": 1567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "paper's",
+          "wordFrame": 1607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "given",
+          "word": "given",
+          "wordFrame": 1812,
+          "kind": "number"
+        },
+        {
+          "cue": "better",
+          "word": "better",
+          "wordFrame": 1938,
+          "kind": "number"
         }
       ],
       "captions": [
         [
-          30,
-          266,
+          0,
+          308,
           "跨层注意力改动的是缓存地址中的另一个下标。"
         ],
         [
-          266,
-          451,
+          308,
+          546,
           "通常每一层都要生成自己的键和值，"
         ],
         [
-          451,
-          726,
+          546,
+          821,
           "即便几层的注意力头形状一模一样，也要各算各的。"
         ],
         [
-          726,
-          929,
+          821,
+          1015,
           "现在只让其中一部分层生成键和值，"
         ],
         [
-          929,
-          1189,
+          1015,
+          1263,
           "后面的一层可以直接查前面某一层已经存好的缓存。"
         ],
         [
-          1189,
-          1388,
+          1263,
+          1456,
           "分组查询是在不同的头之间共享，"
         ],
         [
-          1388,
-          1582,
+          1456,
+          1580,
           "这个办法则是沿着网络深度跨层共享。"
         ],
         [
-          1582,
-          1776,
+          1580,
+          1686,
           "在论文扫描的一系列配置中，"
         ],
         [
-          1776,
-          1900,
+          1686,
+          1894,
           "给定缓存大小再比较质量，"
         ],
         [
-          1900,
+          1894,
           2141,
           "加上跨层共享得到的质量与容量取舍曲线更好。"
         ]
@@ -557,74 +1314,162 @@
       "id": "a_window_moves_with_the_token",
       "kind": "body",
       "title": "a window moves with the token",
-      "apparatus": "lanes",
+      "apparatus": "Causal window and layer-by-layer receptive field",
       "frames": 2161,
       "stableFrames": [
-        1031,
-        1837
+        90,
+        159,
+        227,
+        296,
+        365,
+        433,
+        502,
+        571,
+        639,
+        708,
+        777,
+        845,
+        914,
+        983,
+        1051,
+        1120,
+        1188,
+        1257,
+        1326,
+        1394,
+        1463,
+        1532,
+        1600,
+        1669,
+        1738,
+        1806,
+        1875,
+        1944,
+        2012,
+        2081
       ],
       "cues": {
-        "focus": 991,
+        "query": 340,
+        "window": 402,
+        "current": 478,
+        "full": 881,
+        "newToken": 916,
+        "cache": 1164,
+        "effective": 1226,
+        "wider": 1407,
+        "travel": 1683,
+        "layer": 1832,
+        "direct": 1957,
         "speechEnd": 2161
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "the",
-          "wordFrame": 991,
+          "cue": "query",
+          "word": "query",
+          "wordFrame": 340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "window",
+          "word": "window",
+          "wordFrame": 402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "current",
+          "word": "current",
+          "wordFrame": 478,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 881,
+          "kind": "number"
+        },
+        {
+          "cue": "newToken",
+          "word": "token",
+          "wordFrame": 916,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "cache",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "effective",
+          "word": "effective",
+          "wordFrame": 1226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wider",
+          "word": "wider",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "travel",
+          "word": "travel",
+          "wordFrame": 1683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "layer",
+          "wordFrame": 1832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "direct",
+          "wordFrame": 1957,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          23,
-          282,
+          0,
+          292,
           "也可以改一改每个头究竟能看见哪些位置。"
         ],
         [
-          282,
-          510,
+          292,
+          582,
           "给每个查询一个以当前位置为右端的滑动窗口，"
         ],
         [
-          510,
-          769,
+          582,
+          775,
           "只留下它还有可能读取的那些近期键和值。"
         ],
         [
-          769,
-          1052,
+          775,
+          1072,
           "窗口一旦装满，再来一个新词元只会把边界往前推，"
         ],
         [
-          1052,
-          1207,
+          1072,
+          1216,
           "不会再增大这一层的缓存。"
         ],
         [
-          1207,
-          1324,
-          "到了网络深处，"
+          1216,
+          1533,
+          "到了网络深处，信息实际能影响的范围比单层窗口要宽，"
         ],
         [
-          1324,
-          1516,
-          "信息实际能影响的范围比单层窗口要宽，"
-        ],
-        [
-          1516,
-          1802,
+          1533,
+          1849,
           "因为每多经过一层，它就能再向前传播一段窗口距离。"
         ],
         [
-          1802,
-          1845,
-          "不过，"
-        ],
-        [
-          1845,
+          1849,
           2161,
-          "这仍不能让当前位置直接查到每一个久远的词元。"
+          "不过，这仍不能让当前位置直接查到每一个久远的词元。"
         ]
       ]
     },
@@ -632,77 +1477,189 @@
       "id": "holes_windows_and_global_layers",
       "kind": "body",
       "title": "holes windows and global layers",
-      "apparatus": "lanes",
+      "apparatus": "Sparse masks and local/global residency",
       "frames": 2091,
       "stableFrames": [
-        974,
-        1777
+        90,
+        156,
+        222,
+        289,
+        355,
+        421,
+        487,
+        554,
+        620,
+        686,
+        752,
+        819,
+        885,
+        951,
+        1017,
+        1084,
+        1150,
+        1216,
+        1282,
+        1349,
+        1415,
+        1481,
+        1547,
+        1614,
+        1680,
+        1746,
+        1812,
+        1879,
+        1945,
+        2011
       ],
       "cues": {
-        "focus": 934,
+        "space": 292,
+        "apart": 450,
+        "local": 529,
+        "farPoint": 586,
+        "remove": 759,
+        "matters": 1058,
+        "compromise": 1151,
+        "interleave": 1303,
+        "localLayer": 1396,
+        "globalLayer": 1458,
+        "history": 1576,
+        "cache": 1707,
+        "memory": 1951,
         "speechEnd": 2091
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "may",
-          "wordFrame": 934,
+          "cue": "space",
+          "word": "space",
+          "wordFrame": 292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "apart",
+          "word": "apart",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "farPoint",
+          "word": "add",
+          "wordFrame": 586,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remove",
+          "word": "Removing",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matters",
+          "word": "that",
+          "wordFrame": 1058,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compromise",
+          "word": "A",
+          "wordFrame": 1151,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interleave",
+          "word": "is",
+          "wordFrame": 1303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "localLayer",
+          "word": "that",
+          "wordFrame": 1396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "globalLayer",
+          "word": "attention",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "the",
+          "wordFrame": 1576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "layers",
+          "wordFrame": 1707,
+          "kind": "number"
+        },
+        {
+          "cue": "memory",
+          "word": "and",
+          "wordFrame": 1951,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          24,
-          304,
+          0,
+          230,
           "滑动窗口只是能在注意力矩阵上画出的一种连接方式。"
         ],
         [
-          304,
-          493,
+          230,
+          491,
           "也可以让选中的位置间隔得更远，"
         ],
         [
-          493,
-          635,
+          491,
+          565,
           "或者保留一条局部带状区域，"
         ],
         [
-          635,
-          850,
+          565,
+          759,
           "再加上一些从远处也能看见的位置。"
         ],
         [
-          850,
-          983,
+          759,
+          920,
           "删去连接可以节省空间，"
         ],
         [
-          983,
-          1263,
+          920,
+          1111,
           "却也可能恰好删掉回答问题时用得上的那条连接。"
         ],
         [
-          1263,
-          1444,
-          "一种实际的折中是把只看局部的层与"
+          1111,
+          1433,
+          "一种实际的折中是把只看局部的层"
         ],
         [
-          1444,
-          1618,
-          "仍能看到全部历史的层交替安排。"
+          1433,
+          1587,
+          "与仍能看到全部历史的层交替安排。"
         ],
         [
-          1618,
-          1744,
+          1587,
+          1722,
           "局部层省下了缓存，"
         ],
         [
-          1744,
-          1929,
+          1722,
+          1928,
           "全局层则既保住了长距离访问能力，"
         ],
         [
-          1929,
+          1928,
           2091,
           "也仍要承担相应的显存开销。"
         ]
@@ -712,89 +1669,210 @@
       "id": "window_or_summary",
       "kind": "question",
       "title": "window or summary",
-      "apparatus": "lanes",
+      "apparatus": "Local window and fixed-size history state",
       "frames": 2247,
       "stableFrames": [
-        1045,
-        1910
+        90,
+        162,
+        233,
+        305,
+        376,
+        448,
+        520,
+        591,
+        663,
+        735,
+        806,
+        878,
+        949,
+        1021,
+        1093,
+        1164,
+        1236,
+        1308,
+        1379,
+        1451,
+        1522,
+        1594,
+        1666,
+        1737,
+        1809,
+        1881,
+        1952,
+        2024,
+        2095,
+        2167
       ],
       "cues": {
-        "focus": 1005,
+        "window": 126,
+        "linear": 218,
+        "older": 701,
+        "outside": 815,
+        "adds": 989,
+        "running": 1158,
+        "distant": 1296,
+        "growing": 1405,
+        "context": 1485,
+        "suppose": 1535,
+        "long": 1686,
+        "needle": 1840,
+        "question": 1939,
+        "length": 2003,
+        "retrieve": 2189,
         "speechEnd": 2247
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "key",
-          "wordFrame": 1005,
+          "cue": "window",
+          "word": "window",
+          "wordFrame": 126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "older",
+          "word": "older",
+          "wordFrame": 701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "word": "outside",
+          "wordFrame": 815,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adds",
+          "word": "adds",
+          "wordFrame": 989,
+          "kind": "highlight"
+        },
+        {
+          "cue": "running",
+          "word": "running",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distant",
+          "word": "distant",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "growing",
+          "word": "growing",
+          "wordFrame": 1405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "context",
+          "wordFrame": 1485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "suppose",
+          "word": "Suppose",
+          "wordFrame": 1535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "long",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "needle",
+          "word": "needle",
+          "wordFrame": 1840,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "Does",
+          "wordFrame": 1939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "length",
+          "wordFrame": 2003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retrieve",
+          "word": "retrieve",
+          "wordFrame": 2189,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          25,
-          157,
+          0,
+          177,
           "有位同学问，只保留滑动窗口，"
         ],
         [
-          157,
-          340,
+          177,
+          438,
           "和用线性注意力层把历史压进一个状态，"
         ],
         [
-          340,
-          471,
+          438,
+          478,
           "这两者怎么比。"
         ],
         [
-          471,
-          643,
+          478,
+          687,
           "窗口能细致地保留最近的内容，"
         ],
         [
-          643,
-          833,
+          687,
+          858,
           "可更早的位置会掉到窗口之外。"
         ],
         [
-          833,
-          996,
-          "最简单的线性注意力把键和值的"
+          858,
+          1075,
+          "最简单的线性注意力把键和值的贡献"
         ],
         [
-          996,
-          1156,
-          "贡献不断累加进同一个状态，"
+          1075,
+          1212,
+          "不断累加进同一个状态，"
         ],
         [
-          1156,
-          1299,
+          1212,
+          1369,
           "从而纳入更久以前的信息，"
         ],
         [
-          1299,
-          1494,
+          1369,
+          1535,
           "却不必随上下文变长而扩大状态本身。"
         ],
         [
-          1494,
-          1635,
+          1535,
+          1697,
           "假设提示特别长，"
         ],
         [
-          1635,
-          1859,
+          1697,
+          1939,
           "而你偏偏需要找出埋在历史深处的某一根针。"
         ],
         [
-          1859,
-          2007,
-          "只看提示长度这一个条件，"
-        ],
-        [
-          2007,
+          1939,
           2247,
-          "就能断定这两种机制里哪一种能把那根针找回来吗？"
+          "只看提示长度这一个条件，就能断定这两种机制里哪一种能把那根针找回来吗？"
         ]
       ],
       "holdFrames": 180
@@ -803,77 +1881,224 @@
       "id": "the_needle_and_the_state",
       "kind": "body",
       "title": "the needle and the state",
-      "apparatus": "lanes",
+      "apparatus": "Needle retrieval and recurrent state choices",
       "frames": 2269,
       "stableFrames": [
-        1043,
-        1929
+        90,
+        162,
+        235,
+        307,
+        380,
+        452,
+        524,
+        597,
+        669,
+        741,
+        814,
+        886,
+        959,
+        1031,
+        1103,
+        1176,
+        1248,
+        1320,
+        1393,
+        1465,
+        1538,
+        1610,
+        1682,
+        1755,
+        1827,
+        1899,
+        1972,
+        2044,
+        2117,
+        2189
       ],
       "cues": {
-        "focus": 1003,
+        "summary": 38,
+        "lose": 171,
+        "item": 224,
+        "window": 321,
+        "cannot": 583,
+        "recurrent": 813,
+        "mamba": 972,
+        "delta": 1003,
+        "learn": 1107,
+        "retain": 1146,
+        "cutoff": 1350,
+        "better": 1466,
+        "needle": 1699,
+        "local": 1788,
+        "global": 1824,
+        "compressed": 1864,
+        "coexist": 1974,
+        "access": 2181,
         "speechEnd": 2269
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "summary",
+          "word": "summary",
+          "wordFrame": 38,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lose",
+          "word": "lose",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "item",
+          "word": "item",
+          "wordFrame": 224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "window",
+          "word": "window",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cannot",
+          "word": "cannot",
+          "wordFrame": 583,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recurrent",
+          "word": "Recurrent",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mamba",
+          "word": "Mamba",
+          "wordFrame": 972,
+          "kind": "highlight"
+        },
+        {
+          "cue": "delta",
           "word": "DeltaNet",
           "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learn",
+          "word": "learn",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retain",
+          "word": "retain",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cutoff",
+          "word": "cutoff",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "better",
+          "word": "better",
+          "wordFrame": 1466,
+          "kind": "highlight"
+        },
+        {
+          "cue": "needle",
+          "word": "needle",
+          "wordFrame": 1699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "Local",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "global",
+          "word": "global",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compressed",
+          "word": "compressed",
+          "wordFrame": 1864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coexist",
+          "word": "coexist",
+          "wordFrame": 1974,
+          "kind": "highlight"
+        },
+        {
+          "cue": "access",
+          "word": "access",
+          "wordFrame": 2181,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          24,
-          185,
+          0,
+          130,
           "一份概括全局的摘要可能相当有用，"
         ],
         [
-          185,
-          402,
+          130,
+          312,
           "却仍会丢掉查询恰好需要的那一项。"
         ],
         [
-          402,
-          552,
+          312,
+          570,
           "窗口能保留当前位置附近的细节，"
         ],
         [
-          552,
-          799,
+          570,
+          813,
           "可对已经舍弃的部分便无法直接查阅。"
         ],
         [
-          799,
-          1020,
+          813,
+          1046,
           "曼巴模型和德尔塔网络这类递推机制，"
         ],
         [
-          1020,
-          1153,
+          1046,
+          1180,
           "允许模型学习该保留什么，"
         ],
         [
-          1153,
-          1359,
+          1180,
+          1405,
           "不必只按一道固定的边界来截断。"
         ],
         [
-          1359,
-          1569,
+          1405,
+          1536,
           "这样的自由使更好的解法成为可能，"
         ],
         [
-          1569,
-          1812,
+          1536,
+          1788,
           "却不能保证所找的那根针一定会留下。"
         ],
         [
-          1812,
-          2006,
+          1788,
+          2014,
           "局部、全局和压缩注意力可以并用，"
         ],
         [
-          2006,
+          2014,
           2269,
           "因为它们为访问历史保留了不同的方式。"
         ]
@@ -883,82 +2108,220 @@
       "id": "compress_then_select",
       "kind": "body",
       "title": "compress then select",
-      "apparatus": "lanes",
+      "apparatus": "Position compression, sparse index and diffusion",
       "frames": 2372,
       "stableFrames": [
-        1099,
-        2016
+        90,
+        166,
+        242,
+        318,
+        394,
+        470,
+        546,
+        622,
+        697,
+        773,
+        849,
+        925,
+        1001,
+        1077,
+        1153,
+        1229,
+        1305,
+        1381,
+        1457,
+        1533,
+        1609,
+        1685,
+        1760,
+        1836,
+        1912,
+        1988,
+        2064,
+        2140,
+        2216,
+        2292
       ],
       "cues": {
-        "focus": 1059,
+        "positions": 211,
+        "group": 303,
+        "entry": 485,
+        "cheap": 561,
+        "score": 653,
+        "select": 721,
+        "attention": 881,
+        "sparse": 1059,
+        "branch": 1233,
+        "heavy": 1376,
+        "less": 1563,
+        "matters": 1676,
+        "diffusion": 1745,
+        "change": 2014,
+        "generated": 2093,
+        "strictly": 2231,
         "speechEnd": 2372
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "positions",
+          "word": "positions",
+          "wordFrame": 211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "word": "group",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entry",
+          "word": "entry",
+          "wordFrame": 485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cheap",
+          "word": "cheaper",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "select",
+          "word": "select",
+          "wordFrame": 721,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 881,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
           "word": "sparse",
           "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "branch",
+          "word": "branch",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heavy",
+          "word": "heavily",
+          "wordFrame": 1376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "less",
+          "word": "less",
+          "wordFrame": 1563,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matters",
+          "word": "matters",
+          "wordFrame": 1676,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diffusion",
+          "word": "Diffusion",
+          "wordFrame": 1745,
+          "kind": "highlight"
+        },
+        {
+          "cue": "change",
+          "word": "change",
+          "wordFrame": 2014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generated",
+          "word": "generated",
+          "wordFrame": 2093,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strictly",
+          "word": "strictly",
+          "wordFrame": 2231,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          23,
-          168,
+          0,
+          95,
           "在深度求索第四代模型里，"
         ],
         [
-          168,
-          388,
+          95,
+          253,
           "压缩也可以沿着位置这个维度进行。"
         ],
         [
-          388,
-          580,
+          253,
+          507,
           "先把一组相邻词元合成一个条目，"
         ],
         [
-          580,
-          837,
-          "再用较轻量的查询和键给各条目评分，筛出一部分，"
+          507,
+          721,
+          "再用较轻量的查询和键给各条目评分，"
         ],
         [
-          837,
-          1033,
-          "才交给昂贵的注意力运算。"
+          721,
+          968,
+          "筛出一部分，才交给昂贵的注意力运算。"
         ],
         [
-          1033,
-          1324,
-          "这条路线叫压缩稀疏注意力，与它并列的另一条分支，"
+          968,
+          1125,
+          "这条路线叫压缩稀疏注意力，"
         ],
         [
-          1324,
-          1492,
+          1125,
+          1259,
+          "与它并列的另一条分支，"
+        ],
+        [
+          1259,
+          1423,
           "则把历史压缩得更厉害。"
         ],
         [
-          1492,
-          1652,
+          1423,
+          1612,
           "这些做法仍在尝试少读些历史，"
         ],
         [
-          1652,
-          1852,
+          1612,
+          1745,
           "同时留下真正关系到答案的信息。"
         ],
         [
-          1852,
-          2040,
+          1745,
+          2014,
           "扩散模型指向了截然不同的可能："
         ],
         [
-          2040,
-          2169,
+          2014,
+          2141,
           "改变文本生成方式本身，"
         ],
         [
-          2169,
+          2141,
           2372,
           "使词元不必严格地一个接一个产生。"
         ]
