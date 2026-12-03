@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {posesFor} from '../src/story';
+import {checkHardCuts} from './check-hard-cuts';
 import {ART_BOTTOM,captionAt,cut,FPS,FORMAT_EXEMPT,H,rows,W} from '../src/timeline';
 import {PALETTE as P,PAPER_EDGE} from '../src/theme/palette';
 import {plates} from '../src/plates';
@@ -153,5 +154,6 @@ for(const row of cut.scenes){
   clock+=row.frames;
 }
 assert.equal(geometryErrors.length,0,geometryErrors.join('\n'));
+checkHardCuts();
 writeFileSync(process.argv[2],JSON.stringify([...glyphs]));
 console.log(`Frame contract: ${clock} frames, ${glyphs.size} distinct CJK/full-width glyphs.`);

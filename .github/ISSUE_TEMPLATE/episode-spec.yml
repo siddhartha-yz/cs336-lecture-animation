@@ -62,7 +62,9 @@ body:
           required: true
         - label: "所有镜头帧数、提问后 180f 思考窗与切点严格由 voice-manifest.json / 60fps 整数帧表驱动"
           required: true
-        - label: "已通过 python3 pipeline/lecture.py check <id>、python3 pipeline/check_palette.py lectures/<id>、python3 -m unittest discover -s pipeline/tests 与 npm run typecheck / lint:visuals / check:frames"
+        - label: "已通过 python3 pipeline/lecture.py check <id>、python3 pipeline/check_palette.py lectures/<id>、python3 pipeline/check_guardrails.py lectures/<id>、python3 -m unittest discover -s pipeline/tests 与 npm run typecheck / lint:visuals / check:frames"
+          required: true
+        - label: "确认遵循防复发红线：使用 hard-cuts.ts 相邻帧真硬切检测（无 24px 网格桶 / 0.45 阈值误判）、平滑位移/扫描未用 Math.round/Math.floor 跳格、末条字幕无早退尾空窗（<= 60f）"
           required: true
         - label: "沙箱内已完成关键帧 still 抽检，退出沙箱后由宿主机 pipeline/render_host.py 产出 local/renders/<id>/ 审片母片"
           required: true

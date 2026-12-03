@@ -36,6 +36,7 @@ jobs:
           ! git ls-files | grep -Ei '\.(mp4|mp3|wav|flac|m4a|aac|ogg|mov|mkv|zip|safetensors|pth|pt|ckpt|pem|key)$|(^|/)\.env($|\.)'
           python3 pipeline/lecture.py check-all
           python3 pipeline/check_palette.py
+          python3 pipeline/check_guardrails.py
           python3 -m unittest discover -s pipeline/tests
       - name: Lecture 01 full 7-Act 46m source, font, and frame gates
         working-directory: lectures/l01

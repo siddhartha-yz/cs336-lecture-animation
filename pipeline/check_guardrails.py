@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""Static anti-regression scanner for hard-cut detection, native renderer throttling, and subtitle coverage."""
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+STARTER_DIR = ROOT / "production/cs336-lecture-animation/assets/remotion-starter"
+
+# Frozen historical lectures predating the L02/L03 polish guardrails.
+LEGACY_STORY_EXEMPT = frozenset({"l01", "l15-upper"})
+LEGACY_RENDERER_EXEMPT = frozenset({"l01", "l15-upper"})
+LEGACY_CAPTION_EXEMPT = frozenset({"l15-upper"})
+
+DEFAULT_MAX_TAIL_FRAMES = 60   # >1.0s @ 60fps trailing empty subtitle window is a blocking regression
+DEFAULT_WARN_TAIL_FRAMES = 36  # >0.6s @ 60fps emits a non-blocking warning
+
+LEGACY_TEXT_GRID_BUCKET_RE = re.compile(r"m\.value[^;\n]*Math\.round\(\s*[^)]*\bm\.[xy]\s*/\s*24\b")
+LEGACY_ANY_GRID_BUCKET_RE = re.compile(r"Math\.round\(\s*[^)]*\bm\.[xy]\s*/\s*24\b")
+LEGACY_HARD_FUNC_START_RE = re.compile(r"\bfunction\s+(?:poseStats|isHardStep|getHardSwitches)\b")
+LEGACY_ALPHA_CUTOFF_RE = re.compile(r"\bm\.a\s*>=\s*0?\.45\b")
+LEGACY_SUMA_JUMP_RE = re.compile(r"Math\.abs\(\s*[^)]*sumA[^)]*\)\s*>=\s*9(?:\.0)?\b")
+
+EN_SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+ZH_SENT_SPLIT_RE = re.compile(r"[。！？!?]+")
+
+
+def strip_comments_preserve_lines(text: str) -> str:
+    text = re.sub(
+        r"/\*.*?\*/",
+        lambda m: "".join("\n" if ch == "\n" else " " for ch in m.group(0)),
+        text,
+        flags=re.S,
+    )
+    text = re.sub(r"(?<!:)//[^\n]*", "", text)
+    return text
+
+
+def check_story_hard_cut_guard(lecture_dir: Path, *, legacy: bool | None = None) -> list[str]:
+    is_legacy = lecture_dir.name in LEGACY_STORY_EXEMPT if legacy is None else legacy
+    if is_legacy:
+        return []
+    story_path = lecture_dir / "src" / "story.ts"
+    if not story_path.is_file():
+        return []
+    text = strip_comments_preserve_lines(story_path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    in_hard_fn = False
+    brace_depth = 0
+    for lineno, line in enumerate(text.splitlines(), 1):
+        if LEGACY_HARD_FUNC_START_RE.search(line):
+            in_hard_fn = True
+            brace_depth = 0
+        if in_hard_fn:
+            brace_depth += line.count("{") - line.count("}")
+        if LEGACY_TEXT_GRID_BUCKET_RE.search(line) or (in_hard_fn and LEGACY_ANY_GRID_BUCKET_RE.search(line)):
+            errors.append(
+                f"{story_path}:{lineno}: 禁止使用旧版 Math.round(m.x|y / 24) 网格分桶硬切检测"
+                "（会导致平滑位移误触 18 帧冻帧重影；请改用 src/hard-cuts.ts 的 detectHardSwitches）"
+            )
+        if LEGACY_ALPHA_CUTOFF_RE.search(line):
+            errors.append(
+                f"{story_path}:{lineno}: 禁止使用旧版 m.a >= 0.45 透明度硬阈值检测硬切"
+                "（会导致平滑淡入淡出误触重影；请改用 src/hard-cuts.ts 的相邻帧 Δa 检测）"
+            )
+        if LEGACY_SUMA_JUMP_RE.search(line):
+            errors.append(
+                f"{story_path}:{lineno}: 禁止使用旧版 |ΔsumA| >= 9.0 全局透明度跳变阈值"
+                "（请改用 src/hard-cuts.ts 的逐图元连续配对检测）"
+            )
+        if in_hard_fn and brace_depth <= 0 and "}" in line:
+            in_hard_fn = False
+    return errors
+
+
+def check_native_renderer_guard(lecture_dir: Path, *, legacy: bool | None = None) -> list[str]:
+    is_legacy = lecture_dir.name in LEGACY_RENDERER_EXEMPT if legacy is None else legacy
+    if is_legacy:
+        return []
+    renderer_path = lecture_dir / "scripts" / "render-native-canvas.mjs"
+    if not renderer_path.is_file():
+        return []
+    text = strip_comments_preserve_lines(renderer_path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    if "CS336_NATIVE_WORKERS" not in text:
+        errors.append(
+            f"{renderer_path}: 缺少 CS336_NATIVE_WORKERS 环境变量限流支持（对齐 remotion-starter/scripts/render-native-canvas.mjs）"
+        )
+    if "applyBackgroundPriority" not in text and "setPriority(0,19)" not in text.replace(" ", ""):
+        errors.append(
+            f"{renderer_path}: 缺少 nice 19 / ionice -c 3 后台低优先级设置（applyBackgroundPriority）"
+        )
+    return errors
+
+
+def _effective_speech_end(scene: dict, last_cap_end: int) -> int:
+    frames = int(scene.get("frames") or 0)
+    black_tail = int(scene.get("black_tail") or 0)
+    speech_end = frames - black_tail
+    hold = scene.get("hold")
+    if isinstance(hold, dict) and hold.get("start") is not None and hold.get("frames"):
+        hold_start = int(hold["start"])
+        if last_cap_end <= hold_start + 12:
+            speech_end = min(speech_end, hold_start)
+    return speech_end
+
+
+def check_cut_caption_coverage(
+    lecture_dir: Path,
+    intake_dir: Path | None = None,
+    *,
+    legacy: bool | None = None,
+    max_tail_frames: int = DEFAULT_MAX_TAIL_FRAMES,
+    warn_tail_frames: int = DEFAULT_WARN_TAIL_FRAMES,
+) -> tuple[list[str], list[str]]:
+    is_legacy = lecture_dir.name in LEGACY_CAPTION_EXEMPT if legacy is None else legacy
+    if is_legacy:
+        return [], []
+
+    act_cuts = sorted((lecture_dir / "src" / "acts").glob("act*/cut.json")) if (lecture_dir / "src" / "acts").is_dir() else []
+    cut_files = act_cuts if act_cuts else ([lecture_dir / "src" / "data" / "cut.json"] if (lecture_dir / "src" / "data" / "cut.json").is_file() else [])
+    if not cut_files:
+        return [], []
+
+    nar_map: dict[str, dict] = {}
+    if intake_dir is not None and (intake_dir / "narration.json").is_file():
+        nar_rows = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
+        nar_map = {row["id"]: row for row in nar_rows if isinstance(row, dict) and "id" in row}
+
+    errors: list[str] = []
+    warnings: list[str] = []
+    exempt_kinds = {"op", "chapter", "end"}
+
+    for cut_path in cut_files:
+        data = json.loads(cut_path.read_text(encoding="utf-8"))
+        fps = int(data.get("fps") or 60)
+        max_tail = round(max_tail_frames * fps / 60)
+        warn_tail = round(warn_tail_frames * fps / 60)
+        for scene in data.get("scenes", []):
+            kind = scene.get("kind")
+            if kind in exempt_kinds:
+                continue
+            sid = scene.get("id", "<unknown>")
+            caps = scene.get("captions") or []
+            nar_row = nar_map.get(sid)
+            if nar_row and str(nar_row.get("sub", "")).strip():
+                if not caps:
+                    errors.append(f"{cut_path} ({sid}): 字幕为空，但 narration.json 存在非空 sub")
+                    continue
+                joined = "".join(str(c[2]) for c in caps)
+                if joined != nar_row["sub"]:
+                    errors.append(f"{cut_path} ({sid}): 字幕拼接文本与 narration.json 的 sub 不完全一致")
+            if not caps:
+                continue
+            last_end = int(caps[-1][1])
+            speech_end = _effective_speech_end(scene, last_end)
+            tail_gap = speech_end - last_end
+            if tail_gap > max_tail:
+                errors.append(
+                    f"{cut_path} ({sid}): 尾句字幕提前消失 {tail_gap}f ({tail_gap / fps:.2f}s > {max_tail / fps:.2f}s，"
+                    f"end={last_end}, speech_end={speech_end}；请检查是否漏翻尾句或字幕早退)"
+                )
+            elif tail_gap > warn_tail:
+                warnings.append(
+                    f"{cut_path} ({sid}): 尾句字幕尾空窗 {tail_gap}f ({tail_gap / fps:.2f}s，建议复核是否接近语音尾音)"
+                )
+    return errors, warnings
+
+
+def check_narration_completeness(intake_dir: Path) -> tuple[list[str], list[str]]:
+    brief_path = intake_dir / "brief.json"
+    nar_path = intake_dir / "narration.json"
+    if not brief_path.is_file() or not nar_path.is_file():
+        return [], []
+    brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    if brief.get("status") != "ready":
+        return [], []
+    if brief.get("audio_language") != "en" or brief.get("subtitle_language") != "zh":
+        return [], []
+
+    nar = json.loads(nar_path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    warnings: list[str] = []
+    for cue in nar:
+        sid = cue.get("id", "<unknown>")
+        tts = str(cue.get("tts", "")).strip()
+        sub = str(cue.get("sub", "")).strip()
+        if not tts or not sub:
+            errors.append(f"{nar_path} ({sid}): tts 或 sub 不能为空")
+            continue
+        en_sents = [s for s in EN_SENT_SPLIT_RE.split(tts) if s.strip()]
+        zh_sents = [s for s in ZH_SENT_SPLIT_RE.split(sub) if s.strip()]
+        ratio = len(sub) / max(1, len(tts))
+        if len(en_sents) >= 2 and ratio < 0.14:
+            errors.append(
+                f"{nar_path} ({sid}): 中文字幕相对英文口播过短（ratio={ratio:.2f}，英文 {len(en_sents)} 句 / 中文 {len(zh_sents)} 句），疑似漏翻尾句"
+            )
+        elif len(en_sents) >= 3 and len(zh_sents) <= len(en_sents) - 2 and ratio < 0.22:
+            warnings.append(
+                f"{nar_path} ({sid}): 中英文句数差较大（英文 {len(en_sents)} 句 / 中文 {len(zh_sents)} 句，ratio={ratio:.2f}），建议核对尾句翻译"
+            )
+    return errors, warnings
+
+
+def check_lecture_dir(
+    lecture_dir: Path,
+    intake_dir: Path | None = None,
+    *,
+    max_tail_frames: int = DEFAULT_MAX_TAIL_FRAMES,
+    warn_tail_frames: int = DEFAULT_WARN_TAIL_FRAMES,
+) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    errors.extend(check_story_hard_cut_guard(lecture_dir))
+    errors.extend(check_native_renderer_guard(lecture_dir))
+    cut_errs, cut_warns = check_cut_caption_coverage(
+        lecture_dir,
+        intake_dir=intake_dir,
+        max_tail_frames=max_tail_frames,
+        warn_tail_frames=warn_tail_frames,
+    )
+    errors.extend(cut_errs)
+    warnings.extend(cut_warns)
+    return errors, warnings
+
+
+def check_all(root: Path = ROOT) -> tuple[list[str], list[str], int]:
+    all_errors: list[str] = []
+    all_warnings: list[str] = []
+    scanned = 0
+
+    lectures_root = root / "lectures"
+    if lectures_root.is_dir():
+        for lec_dir in sorted(d for d in lectures_root.iterdir() if d.is_dir()):
+            if not (lec_dir / "src").is_dir():
+                continue
+            scanned += 1
+            intake_cand = root / "intake" / lec_dir.name
+            errs, warns = check_lecture_dir(lec_dir, intake_dir=intake_cand if intake_cand.is_dir() else None)
+            all_errors.extend(errs)
+            all_warnings.extend(warns)
+
+    starter = root / "production/cs336-lecture-animation/assets/remotion-starter"
+    if (starter / "src").is_dir():
+        scanned += 1
+        errs, warns = check_lecture_dir(starter, intake_dir=None)
+        all_errors.extend(errs)
+        all_warnings.extend(warns)
+
+    intake_root = root / "intake"
+    if intake_root.is_dir():
+        for intake_dir in sorted(d for d in intake_root.iterdir() if d.is_dir()):
+            errs, warns = check_narration_completeness(intake_dir)
+            all_errors.extend(errs)
+            all_warnings.extend(warns)
+
+    return all_errors, all_warnings, scanned
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("dirs", nargs="*", type=Path, help="指定要扫描的 lecture 或 intake 目录（默认扫描全仓 lectures/*、remotion-starter 与 intake/*）")
+    p.add_argument("--max-tail-frames", type=int, default=DEFAULT_MAX_TAIL_FRAMES, help=f"尾句字幕空窗报错阈值（60fps 基准帧数，默认 {DEFAULT_MAX_TAIL_FRAMES}）")
+    p.add_argument("--warn-tail-frames", type=int, default=DEFAULT_WARN_TAIL_FRAMES, help=f"尾句字幕空窗告警阈值（60fps 基准帧数，默认 {DEFAULT_WARN_TAIL_FRAMES}）")
+    a = p.parse_args()
+
+    all_errors: list[str] = []
+    all_warnings: list[str] = []
+    scanned = 0
+    if not a.dirs:
+        all_errors, all_warnings, scanned = check_all(ROOT)
+    else:
+        for d in a.dirs:
+            if (d / "src").is_dir():
+                scanned += 1
+                intake_cand = ROOT / "intake" / d.name
+                errs, warns = check_lecture_dir(
+                    d,
+                    intake_dir=intake_cand if intake_cand.is_dir() else None,
+                    max_tail_frames=a.max_tail_frames,
+                    warn_tail_frames=a.warn_tail_frames,
+                )
+                all_errors.extend(errs)
+                all_warnings.extend(warns)
+            elif (d / "brief.json").is_file() and (d / "narration.json").is_file():
+                scanned += 1
+                errs, warns = check_narration_completeness(d)
+                all_errors.extend(errs)
+                all_warnings.extend(warns)
+            else:
+                all_errors.append(f"{d}: 未找到有效的讲次工程目录（缺少 src/）或 intake 目录（缺少 brief.json）")
+
+    for w in all_warnings:
+        print(f"[guardrails WARN] {w}", file=sys.stderr)
+    if all_errors:
+        print("防回归门禁扫描未通过：", file=sys.stderr)
+        for err in all_errors:
+            print(f"  - {err}", file=sys.stderr)
+        sys.exit(1)
+    print(f"防回归门禁扫描通过（已扫描 {scanned} 个工程/模板，0 errors，{len(all_warnings)} warnings）")
+
+
+if __name__ == "__main__":
+    main()

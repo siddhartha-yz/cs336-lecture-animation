@@ -79,7 +79,8 @@ def build_issue_prompt(issue, host_render=True, in_worktree=False, in_cloud=Fals
         + step1
         + step2
         + "3. 严禁修改 `intake/<id>/` 定稿文本或已锁定的 Gemini TTS 音轨；所有镜头帧数严格遵循 `voice-manifest.json`（优先 `local/voice/<id>/`，云端回退 `intake/<id>/`）的 60fps 整数帧表，逐词/分句节拍优先直接读取纯文本 `intake/<id>/word-timings.json`；**严禁运行或加载任何本地 Whisper / PyTorch ASR 模型**（如 `whisper`、`faster-whisper`、`whisper-model`）。\n"
-        + "4. 完成前必须跑通：`python3 pipeline/lecture.py check <id>`、`python3 pipeline/check_palette.py lectures/<id>`、`python3 -m unittest discover -s pipeline/tests`、`npm run typecheck`、`npm run check:frames`（已内置 `lint:visuals` 与并行分幕帧钟校验，无需重复单跑 `lint:visuals`）。\n"
+        + "   - **防复发红线**：严禁在 `src/story.ts` 写入旧版 `Math.round(m.x/24)` / `m.a >= 0.45` / `|ΔsumA| >= 9.0` 硬切误判逻辑（必须复用 `src/hard-cuts.ts` 相邻帧真硬切检测）；严禁对平滑移动/扫描元素使用 `Math.round`/`Math.floor` 导致离散跳格；末条字幕须覆盖至有效尾音（`tail_gap <= 60f`，严禁漏翻或早退尾空窗）。\n"
+        + "4. 完成前必须跑通：`python3 pipeline/lecture.py check <id>`、`python3 pipeline/check_palette.py lectures/<id>`、`python3 pipeline/check_guardrails.py lectures/<id>`、`python3 -m unittest discover -s pipeline/tests`、`npm run typecheck`、`npm run check:frames`（已内置 `lint:visuals` 与并行分幕帧钟校验，无需重复单跑 `lint:visuals`）。\n"
         + render_step
         + git_step
         + "--- Issue 正文 ---\n"
@@ -124,7 +125,8 @@ def build_pr_rework_prompt(pr, host_render=True, in_worktree=False, in_cloud=Fal
         f"链接：{pr.get('url', '')}\n\n"
         "请严格遵循根目录 `AGENTS.md`：\n"
         f"1. 在分支 `{pr.get('headRefName', '')}` 上逐条修复下方最新 Review 中的所有 Blocking 问题；只修坏镜和相邻接点，不破坏已验收镜头，不改动 `intake/` 或锁定音轨；逐词节拍直接读 `intake/<id>/word-timings.json`，**严禁加载本地 Whisper / PyTorch ASR 模型**。\n"
-        "2. 重新跑通本地门禁（`lecture.py check`、`check_palette.py`、`unittest`、`typecheck`、`npm run check:frames`，已内置 `lint:visuals` 无需重复单跑）。\n"
+        "   - **防复发红线**：保留 `src/hard-cuts.ts` 相邻帧真硬切检测（严禁回退 24px 网格桶 / `m.a >= 0.45` 误判）；平滑移动/扫描元素禁用 `Math.round`/`Math.floor` 导致跳格；末条字幕须覆盖至有效尾音（`tail_gap <= 60f`，无早退尾空窗）。\n"
+        "2. 重新跑通本地门禁（`lecture.py check`、`check_palette.py`、`check_guardrails.py`、`unittest`、`typecheck`、`npm run check:frames`，已内置 `lint:visuals` 无需重复单跑）。\n"
         + render_step
         + git_step
         + "--- 最新 Review 意见 ---\n"
