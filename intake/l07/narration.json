@@ -64,7 +64,7 @@
   },
   {
     "id": "nvl72_rack_domain_and_roce_ethernet",
-    "sub": "Percy 在 2026 课堂上特意补充了两项改变游戏规则的硬件演进。其一是英伟达在 Blackwell 世代推出的 NVL72 整机柜：把 9 层计算托盘（每盘 2 颗 Grace CPU 配 8 张 GPU）叠进同一机柜并接入统一 NVSwitch 背板，硬生生把超高速 NVLink 域从 8 卡撑大到 72 卡！其二是基于融合以太网的 RoCE 协议，让低成本以太网也跑通绕开 CPU 的 RDMA，连 Meta 都在大模型集群中重度试水。",
+    "sub": "Percy 在 2026 课堂上特意补充了两项改变游戏规则的硬件演进。其一是英伟达在 Blackwell 世代推出的 NVL72 整机柜：把 9 层计算托盘（每盘 2 颗 Grace CPU 配 8 张 GPU）叠进同一机柜并接入统一 NVSwitch 背板，硬生生把超高速 NVLink 域从 8 卡撑大到 72 卡！其二是基于融合以太网的 RoCE 协议，让低成本以太网也跑通绕开 CPU 的 RDMA，成为 InfiniBand 的高性价比替代方案，连 Meta 都在大模型集群中重度试水。",
     "tts": "Percy highlighted two frontier hardware shifts reshaping cluster design in 2026. First, NVIDIA's Blackwell NVL72 rack stacks nine compute trays—each holding two Grace CPUs and eight GPUs—into one unified NVSwitch backplane, stretching that ultra-fast NVLink domain from eight cards all the way to seventy-two GPUs! Second, RDMA over Converged Ethernet, or RoCE, brings CPU-bypass direct memory transfers onto commodity Ethernet switches, offering a cost-effective alternative to InfiniBand explored heavily by Meta at Llama scale.",
     "emotion": "E4",
     "kind": "number",
@@ -154,7 +154,7 @@
   },
   {
     "id": "reduce_associative_aggregation",
-    "sub": "第四招热身原语是函数式编程老朋友——「归约」Reduce。它的起点与 Gather 分毫不差，每张卡各自拿着数值 0、1、2、3；区别在于收回 0 号卡时不再做水平拼接，而是跨卡执行满足结合律与交换律的二元算子，比如求和、取最大或取最小。以求和为例，0 加 1 加 2 加 3 算出标量 6 落入 0 号卡。用 Percy 的俏皮话说，Gather 其实就像把归约算子换成了「拼接」！",
+    "sub": "第四招热身原语是函数式编程老朋友——「归约」Reduce。它的起点与 Gather 分毫不差，每张卡各自拿着数值 0、1、2、3；区别在于收回 0 号卡时不再做水平拼接，而是跨卡执行满足结合律与交换律的二元算子，比如求和、取最大或取最小，再把归约结果写回 0 号主卡。以求和为例，0 加 1 加 2 加 3 算出标量 6 落入 0 号卡。用 Percy 的俏皮话说，Gather 其实就像把归约算子换成了「拼接」！",
     "tts": "Fourth in our warm-up quartet is reduce, familiar from functional programming. Starting from the exact same distributed layout as gather—zero, one, two, and three sitting on ranks zero through three—reduce applies an associative, commutative operator such as sum, min, or max across ranks and writes the collapsed result onto root rank zero. Under sum, zero plus one plus two plus three lands six on rank zero. As Percy quips, gather is really just reduce where the operator happens to be concatenation!",
     "emotion": "E3",
     "kind": "number",
@@ -172,7 +172,7 @@
   },
   {
     "id": "reduce_scatter_sum_and_shard_simultaneously",
-    "sub": "第二巨头叫「归约散播」Reduce-Scatter，它把跨卡求和与结果分片巧妙拧成了一步！照课堂算例，让 0 号卡拿向量 [0, 1, 2, 3]、1 号卡拿 [1, 2, 3, 4]、2 号卡拿 [2, 3, 4, 5]、3 号卡拿 [3, 4, 5, 6]。竖着把四列分别相加得到 6、10、14、18 后，它并不把整条结果堆在同一张卡上，而是顺手散播出去：0 号卡只拿 [6]，1 号卡拿 [10]，2 号卡拿 [14]，3 号卡拿 [18]！",
+    "sub": "第二巨头叫「归约散播」Reduce-Scatter，它把跨卡求和与结果分片巧妙拧成了一步！照课堂算例，让 0 号卡拿向量 [0, 1, 2, 3]、1 号卡拿 [1, 2, 3, 4]、2 号卡拿 [2, 3, 4, 5]、3 号卡拿 [3, 4, 5, 6]。竖着把四列分别相加得到 6、10、14、18 后，它并不把整条结果堆在同一张卡上，而是顺手散播出去：0 号卡只拿 [6]，1 号卡拿 [10]，2 号卡拿 [14]，3 号卡拿 [18]，正好对应反向梯度的跨卡分片！",
     "tts": "Workhorse number two is reduce-scatter, fusing reduction and sharding into one sleek operation. Follow Percy's exact matrix trace: rank zero holds zero, one, two, three, rank one holds one, two, three, four, rank two holds two, three, four, five, and rank three holds three, four, five, six. Summing down each of the four columns yields six, ten, fourteen, and eighteen, and reduce-scatter immediately deals column zero's six to rank zero, ten to rank one, fourteen to rank two, and eighteen to rank three, matching backward gradient sharding across workers!",
     "emotion": "E3",
     "kind": "number",
@@ -523,7 +523,7 @@
   },
   {
     "id": "why_tp_must_stay_inside_nvlink_domain",
-    "sub": "这笔高频通信账直接锁死了张量并行的物理生存半径！正如 Percy 在课上反复叮嘱的，张量并行几乎只能圈定在单机 8 卡 NVLink 交换域（或昂贵的 NVL72 整机柜）内部运行——靠着每秒 900 GB 到 1.8 TB 的恐怖带宽与亚微秒延迟，层间激活才能在眨眼间聚散完毕。一旦贸然把张量并行拉扯到跨机柜的低速 InfiniBand 或以太网上，昂贵的计算集群立刻沦为等网线的昂贵暖气片！",
+    "sub": "这笔高频通信账直接锁死了张量并行的物理生存半径！正如 Percy 在课上反复叮嘱的，张量并行几乎只能圈定在单机 8 卡 NVLink 交换域（或昂贵的 NVL72 整机柜）内部运行——靠着每秒 900 GB 到 1.8 TB 的恐怖带宽与不足一毫秒的延迟，层间激活才能在眨眼间聚散完毕。一旦贸然把张量并行拉扯到跨机柜的低速 InfiniBand 或以太网上，昂贵的计算集群立刻沦为等网线的昂贵暖气片！",
     "tts": "That relentless per-layer traffic dictates one of the strictest rules in cluster engineering: tensor parallelism belongs strictly inside a high-bandwidth NVLink domain! Within an eight-GPU NVSwitch node—or inside a seventy-two-GPU NVL72 rack—nine hundred gigabytes to one point eight terabytes per second of direct bandwidth sweeps layer activations across peers in fractions of a millisecond. Stretch tensor parallelism across nodes over narrower InfiniBand or Ethernet links, and per-layer synchronization stalls crush your hardware utilization!",
     "emotion": "E3",
     "kind": "number",
