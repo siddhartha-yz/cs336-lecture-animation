@@ -1,0 +1,758 @@
+[
+  {
+    "id": "one_lecture_left",
+    "sub": "梁老师还剩一堂课，本来准备接着讲强化学习。可看看大家实际使用的那些大模型已经能接收什么样的输入，他觉得这门课要是就此结束，会漏掉一件要紧的事。语言模型能写诗、生成代码，或者把一种语言翻译成另一种语言，这些本事都用不着它离开文字的世界。可要是把一张照片和问题一起递给它，在它说出答案的第一个字之前，就得先做点别的事。这堂课从这里讲起。",
+    "tts": "Percy Liang had one lecture left and had planned to spend it on reinforcement learning. Then he looked at what the major models could actually take as input and decided the course would be missing something. A language model can write a poem, produce code, or translate between languages, without ever leaving the world of text. Hand it a photograph along with your question and something has to happen before the first word of the answer. That is where this lecture begins.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 171010
+  },
+  {
+    "id": "both_directions_of_omni",
+    "sub": "全模态模型这个目标，对一次交流的输入端和输出端都有要求。你可以同时给它一张图和一段视频，问一个必须把两者联系起来才能回答的问题。你也可以换个方向，放一段声音给它听，请它用一张图来回应。输入不必限于一种形式，输出同样可以把几种形式组合起来。眼下先把这两个方向分开看，因为一个已经能够回答看图问题的系统，可能压根就没有把图画出来的办法。",
+    "tts": "An omni model is an ambition about both ends of that exchange. You could give it an image and a video together and ask a question that depends on both. You might go the other way and ask for an image in response to a sound. The input need not be a single kind of thing, and neither need the output. Keep those two directions separate for now, because a system that can answer questions about pictures may still have no way to draw one.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 171020
+  },
+  {
+    "id": "a_pixel_alone",
+    "sub": "现实中有个绕不开的条件：Transformer 用起来效果很好，而它接收的是一串词元。在语言模型里，一个词元起初是从有限的词表里选出来的，经常只是一个词的一部分。等送进 Transformer 时，它已经变成了一个向量。我们也能把一个连续向量直接放进同一个位置。难的是决定让它代表什么，因为单独一个像素能告诉你那一点是什么颜色，却几乎说不出眼前画的究竟是什么东西。",
+    "tts": "The practical constraint is that transformers work very well, and the interface they offer is a sequence of tokens. In a language model a token starts as a discrete choice, often a piece of a word. By the time it reaches the transformer it has become a vector. We can put a continuous vector in that position too. The hard part is deciding what it should stand for, since a single pixel tells you about a color but very little about what you are looking at.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 171030
+  },
+  {
+    "id": "what_replaces_bpe",
+    "sub": "回想第一份作业里用字节对合并来处理文本的做法。你不必先教会 Transformer 什么叫一个词，但你交给它的片段比一串互不相干的字节更有用。换成一张图片，就不容易说清相当于那条合并规则的东西是什么了。对一段声音，同样不能指望自然就有这样一条规则。要做的事有两件：找到 Transformer 能读进去的单位，再找到它能用来生成输出的单位，今天的大部分时间会花在头一件事上。",
+    "tts": "Remember what the byte pair tokenizer did for text in the first assignment. You did not have to tell the transformer what a word was, but you gave it more useful pieces than isolated bytes. For a picture there is no obvious counterpart to that merge rule. For audio there is no such guarantee either. We have two jobs, finding units the transformer can read and finding units from which it can produce an output, and today we concentrate on the first.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 171040
+  },
+  {
+    "id": "web_pairs_instead_of_labels",
+    "sub": "把时间拨回到二〇二一年，看看当时的计算机视觉。一条很成功的路是请人给图像标类别，用这些标签训练残差网络，再充分利用数据增强。与此同时，语言模型已经从人们原本就放在网上、还夹着许多噪声的文字中学到了大量东西。做 CLIP 的研究者于是问，视觉领域有没有一种资源，能起到这些网页文本的作用。它其实就在眼前：网页上的照片旁边，本来就常常写着几句话。",
+    "tts": "Go back to vision in twenty twenty one. A very successful recipe was to have people label images, train a network such as a ResNet on those labels, and make good use of augmentation. Meanwhile language models had learned a remarkable amount from noisy text that people had already put on the web. The CLIP researchers asked what the equivalent resource would be for vision. It was sitting in plain sight: photographs on web pages often already have some words next to them.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 171050
+  },
+  {
+    "id": "a_batch_with_correspondence",
+    "sub": "从这些图文对里取一批，大约三万两千对。让每张图片经过图像编码器，每条配文经过文本编码器。现在手里有了两列向量，同时还保留着原始记录，知道两列中哪些条目原本就是一对。没有理由断言，第一条配文是对第一张图唯一正确的描述。训练记录实际提供的信息窄得多，获得它的成本也低得多：有人在网页上把这一串文字放到了这一张具体的照片旁边。",
+    "tts": "Take a batch of roughly thirty two thousand of those pairs. Run every image through an image encoder and every caption through a text encoder. There are now two lists of vectors, and we still know which entries came in together. Nothing says that the first caption is the only true description of the first image. What the training record gives us is much narrower and much cheaper to obtain: somebody put this particular string next to this particular picture on a page.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 171060
+  },
+  {
+    "id": "read_rows_then_columns",
+    "sub": "想象一张正方形的配对表，把所有图片沿左边一张张往下排，让所有配文沿顶边一条条往右排。先看第一行，要让第一张图在一排候选文字中，更偏向和自己配对的那条配文。接着把手指按在同一个格子上不动，改成顺着这一列往下看。这一回，轮到第一条配文从候选图片里选出原来和自己相配的那张。一个好的匹配得分别胜过两组不同的对手，而两次比较用的都是眼前这同一张表。",
+    "tts": "Put the images down the side of a square and the captions across the top. In the first row we want the first image to prefer its own caption to all the alternatives. Now put your finger on the very same cell but read down the column. This time we want the first caption to prefer its own image to the alternatives. A good match has to win against two different sets of competitors, and both competitions can be read from this one table.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 171070
+  },
+  {
+    "id": "symmetric_contrastive_loss",
+    "sub": "这张比较表还要变成可以用来训练的损失。先把图、文两边的嵌入向量分别归一化，再求点积，用温度参数缩放得到的分数。这样每一行就是一道分类题，正确答案的位置都在对角线上。按列读，又会得到一组分类题，而且目标仍是穿过各列的那条对角线。批里若有 n 对样本，合起来就有两倍于 n 的分类题；把两个方向的损失取平均就能训练两边的编码器，全程不要求任何一边开口生成配文。",
+    "tts": "Here is how to turn the table into a loss. Normalize the two sets of embeddings, take their dot products, and scale the scores with a temperature. Each row is now a classification problem with the diagonal entry as its target. Each column gives another problem with that same diagonal target. For a batch of size n that makes twice n classification problems, and averaging the losses from the two directions trains both encoders without asking either of them to produce a caption.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 171080
+  },
+  {
+    "id": "where_did_the_pairs_come_from",
+    "sub": "真正用来训练时，对角线上这一条条配对记录又是从哪儿来的？CLIP 团队拿一大批查询词去网上找，最后收集到了四亿对图片和文字。他们当时并没有公开这批数据。后来，OpenCLIP 用包括 LAION-5B 在内的公开数据重做这类训练，才让其他人更容易把过程拆开来研究。这里有个挺有意思的循环：先用一个已有的 CLIP 模型帮忙筛选图文对，筛出来的数据又拿去训练另一个同类模型。",
+    "tts": "Where did all these diagonal entries come from in practice? The CLIP team searched the web using a large collection of queries and ended up with four hundred million image and text pairs. They did not release that collection. Later, OpenCLIP made this line of work easier to study using public data including LAION five B. There is a nice loop here: an existing CLIP model helped filter the pairs that would go into the data for training another model of the same kind.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 171090
+  },
+  {
+    "id": "the_cost_of_a_square",
+    "sub": "网页上的照片什么形状都有，当然不会全是正方形。一种常见处理是先把短边缩放到编码器的目标长度，比如三百三十六像素，再从正中裁出那么大的方块。目标换成二百二十四像素，道理也一样。做 ImageNet 的照片分类时，动物往往就在画面中间，裁掉的那部分多半是背景。先留心这里用到的这个假设，因为等任务换成读图时，真正非读不可的东西完全可能恰好就在边上。",
+    "tts": "Web photographs come in all shapes. A common preprocessing choice is to resize the shorter side to the encoder's target, say three hundred and thirty six pixels, and then take the square crop in the middle. A target of two hundred and twenty four works the same way. For classifying an ImageNet photograph, the animal is often in the middle and what falls off the edge is background. Pay attention to that assumption, because later the thing we have to read may be at the edge.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 171100
+  },
+  {
+    "id": "can_the_image_supervise_itself",
+    "sub": "有同学问，为什么非要保留图文对里的文字那一半。假定我们收集到的就是一张照片，上面什么字都没有。我们完全可以自己裁剪或者旋转这张照片，做出另一种视图，再让编码器学着把两种视图的表示拉近。照这个说法，哪怕一张图旁边一个字都没写，拿它来训练也有信号。那么，两张图之间的哪一种联系，可以借助文字建立起来，单靠把同一张照片变成两个不同的视图却学不到？",
+    "tts": "A student asks why we need the text half at all. Suppose the only thing we collected was the photograph. We could make another view of it ourselves by cropping it or rotating it, and teach an encoder to bring the two views together. That would give us a training signal even for a photograph with nothing written alongside it. What kind of relationship between two images can words give us that making two different views of the same photograph cannot?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 171110
+  },
+  {
+    "id": "two_different_dogs",
+    "sub": "把一只狗的照片裁一裁，或者把它旋转一个角度，看到的仍然是同一只狗。你没法靠不断增强这张照片，就把它变成另一个品种的狗的照片。可是这两张不同的照片旁边，都完全可能写着同一个词：狗。梁老师用这个区别来解释，在 SimCLR 这样用图像视图来训练的方法之外，文字还能提供什么。它让图像编码器有机会按照人们觉得值得说出来的事情来组织图片，即使这些图片的像素看上去相当不同。",
+    "tts": "A crop of a dog and a rotation of that dog are still views of the same individual. You cannot keep augmenting that photograph until it turns into a photograph of a different breed. Yet the word dog can quite reasonably occur beside both pictures. Liang uses that distinction to explain what text contributes beyond a method such as SimCLR. It gives the image encoder a chance to organize pictures around something a person finds worth saying, even when their pixels look quite different.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 171120
+  },
+  {
+    "id": "open_the_image_encoder",
+    "sub": "到这里，图像编码器还只是一个接收图片、交还向量的盒子。CLIP 其实试过往里面放不同的东西，包括残差网络，也包括当时刚问世不久的视觉 Transformer。先看用视觉 Transformer 的那个版本。它不会把图片逐像素排成一条长队，而是先把相邻像素切成一个个小方块。改变的是序列中一个位置所代表的东西：现在每个位置都能看到一小片图像，而且那片图像的各个颜色通道都保留下来了。",
+    "tts": "So far the image encoder has been a box that hands us a vector. Inside that box CLIP tried residual networks and the vision transformer, which had only recently appeared. Start with the transformer version. Instead of visiting the picture one pixel at a time, cut it into neighboring square patches. The useful change is in what counts as one position: a position in the sequence now has access to a little piece of the picture, with all its color channels.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 172010
+  },
+  {
+    "id": "turn_a_patch_into_a_position",
+    "sub": "最早那篇视觉 Transformer 论文把十六乘十六直接写进了标题。梁老师这里说的是 CLIP 的大型视觉模型，其中每个图块的边长是十四个像素。把红、绿、蓝三个通道都算进去，一个图块就有五百八十八个输入数值。一个学出来的投影把这组数值变成向量，宽度正好与 Transformer 的输入相符。再加上位置嵌入，Transformer 就又可以处理序列了，尽管这些原始观测值本来是铺在二维平面上的。",
+    "tts": "The original vision transformer paper put sixteen by sixteen in its title. In the large CLIP model Liang is describing, the patch is fourteen pixels on a side. With red, green, and blue channels that gives five hundred and eighty eight input numbers for one patch. A learned projection turns those numbers into a vector of the width the transformer expects. Add a positional embedding and the transformer can work on a sequence again, even though the original measurements arrived laid out on a surface.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 172020
+  },
+  {
+    "id": "pooling_needs_a_reader",
+    "sub": "出口处还有一个地方对不上。视觉编码器交出的是一整片位置上的特征，而 CLIP 的配对表需要用一个向量来代表一张图。梁老师讲了一种注意力汇聚法：先把特征的平均值当查询，再拿它去读各个位置上的键和值。在 CLIP 原论文里，使用这一读出方式的是改造过的残差网络。视觉 Transformer 分支则从分类词元读出结果，这是另一种让整幅图在同一张比较表里只占一个位置的办法。",
+    "tts": "There is still a mismatch at the other end. A vision encoder has a whole grid of features, but one entry in the CLIP comparison table wants a single vector. Liang describes attention pooling: take the average feature as a query, then use it to read the keys and values at the individual positions. That readout belongs to the modified ResNet in the CLIP paper. Its transformer branch uses a class token, another way to give the whole picture one address in the comparison table.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 172030
+  },
+  {
+    "id": "where_does_a_patch_live",
+    "sub": "在三百三十六像素的分辨率下，每十四个像素分成一块，一条边上便有二十四个位置。有位同学注意到，就算把这些位置顺次排成一列，它们原本也各有两个坐标。位置编码该不该知道这两条轴的区别？梁老师记得在图像分类这个设定里差别不大，但他马上给这个回答加了一个条件。辨认一张照片中间是什么，跟找出一件东西在什么地方、或者它在视频里何时移动，检验的并不是同一种本领。",
+    "tts": "At a resolution of three hundred and thirty six pixels, fourteen pixel patches make twenty four positions along each side. A student notices that these positions have two coordinates, even if we list them in just one sequence. Should the position encoding know about the two axes? Liang recalls little difference for the classification setting and immediately qualifies the answer. Finding out what is in the middle of a photograph is a different test from finding where something is, or when it moved in a video.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 172040
+  },
+  {
+    "id": "let_the_last_word_read",
+    "sub": "现在看文字这一侧。CLIP 用的是 GPT-2 风格的 Transformer，在配文前面放一个起始标记，在配文后面放一个结束标记。到了顶层，结束标记所在位置已经能看到前面的一整句配文，因此文本编码器从这个位置取出表示。一边从图像的二维网格出发，另一边从按顺序排开的句子出发，原来的结构虽然不同，最后得到的两个向量却能直接用同一种点积来比较。",
+    "tts": "Now look at the text side. CLIP uses a transformer in the style of GPT two, and puts a start marker before the caption and an end marker after it. At the top layer, the activation at the end marker can see the entire caption, so the encoder reads that activation. We have come from different structures, a spatial grid on one side and a sentence on the other, to two vectors that we can compare with exactly the same dot product.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 172050
+  },
+  {
+    "id": "build_a_classifier_with_words",
+    "sub": "到了二〇二一年，这种比较催生了一个引人注意的结果。取一张 ImageNet 的照片，只把它编码一次，再分别给每个候选类别写个简短描述并编码。哪一个文字向量和照片最匹配，就选哪一个类别。这样已经构成了一个分类器，完全用不着拿 ImageNet 带标签的训练图像去拟合它。CLIP 从网上现成的配文中获得监督，零样本表现就能达到用大约一百二十万张这类标注图像训练的 ResNet-50 的水平。",
+    "tts": "Here is what made that comparison interesting in twenty twenty one. Take an ImageNet photograph, encode it once, and encode a short description for each candidate class. The winning label is the one whose text vector best matches the photograph. You have built a classifier without fitting it to any of the labeled ImageNet training images. CLIP could reach the level of a supervised ResNet fifty trained on roughly one point two million such images, using the supervision already present in web captions instead.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 172060
+  },
+  {
+    "id": "when_a_negative_also_fits",
+    "sub": "有同学发现，把配对表里其余的格子都算作错误，会碰到一个问题。假设第一行的照片里有一只狗，原本跟它配对的文字对这只狗的描述也完全说得通。同一批里另一张照片拍的可能也是狗，它配的那句话同样完全合理。可是照这条训练规则，第二条配文和第一张图的组合得被算成负例。如果一个被归为负例的配对，拿给人看反而很容易被认作匹配，模型会怎样对待这样的训练信号？",
+    "tts": "A student spots a problem with calling the other entries wrong. Suppose the image in the first row is a dog and the caption paired with it is a perfectly reasonable description of a dog. A different picture in the same batch might also be a dog, with another perfectly reasonable description. According to the training rule the second caption has to count against the first image. What does the model do with a negative example that a person might quite happily accept as a match?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 172070
+  },
+  {
+    "id": "noise_on_both_sides",
+    "sub": "这样的图文配对的确可能是一个假负例。梁老师的回答是，每换一批，其他位置上的内容也换了，不会次次碰到的都是狗。有时来的是苹果，有时是猫，积累很多样本以后仍然能得到有用的信号。正例同样有噪声，只是缘由不同。一个人在狗的照片旁边写字，可能恰好不觉得有必要指出这是一只狗，因为读者自己一眼就能看见。无论看负例还是看正例，采来的网页图文对都值得先筛一遍。",
+    "tts": "It really can be a false negative. Liang's answer is that the other entries change from batch to batch, and they are not always dogs. Sometimes you get an apple or a cat, and over many examples there is still a useful signal. The positive entries are noisy for a different reason. Someone writing next to a photograph of a dog may see no reason to say that it is a dog, precisely because the reader can already see it. Filtering the web pairs matters on both counts.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 172080
+  },
+  {
+    "id": "why_not_predict_the_caption",
+    "sub": "CLIP 的作者也试过给图像出道更难的题：把配文里的词预测出来。一种办法只预测有哪些词出现，另一种像语言模型那样预测这些词出现的顺序。直觉上，要把每个词都放在对的位置，似乎就得把图像理解得更透。可如果跟踪已处理的训练图像越来越多时 ImageNet 零样本分类准确率的变化，让图文匹配排序反倒更高效。把一句配文逐词写全需要的那些细节，不一定能帮助模型认出照片的主体。",
+    "tts": "The CLIP authors also tried giving the image a harder job: predict the words of the caption. One version predicts a bag of words, another predicts the sequence as a language model would. You might expect that getting every word in the right order would demand a better understanding of the image. But measure progress by zero shot ImageNet accuracy as more training images are processed, and the ranking objective gets there more efficiently. The details that help spell out a caption need not help identify its subject.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 172090
+  },
+  {
+    "id": "one_pair_is_not_a_contest",
+    "sub": "用这种排序规则训练，要付出系统上的代价。想象把批量一直缩小，缩到只剩一张图和它的配文。这时表里唯一的格子就是正确目标，无论两个编码器算出什么，归一化之后分给它的概率都已经是一。批量稍大一点便有了竞争者，但批里到底来了谁，仍然会改变眼前这道分类题。普通的语言建模不一样：往同一批里加上一句不相关的话，不会改掉预测第一句的下一个词时所面对的词表。",
+    "tts": "There is a systems price for using that ranking rule. Imagine shrinking the batch until it contains exactly one image and its caption. The only cell is the target, and its softmax probability is already one regardless of what the encoders do. A slightly larger batch gives you competitors, but which ones appear still changes the classification problem. In ordinary language modeling, adding an unrelated sentence to the batch does not change the vocabulary against which you predict the next word of the first sentence.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 172100
+  },
+  {
+    "id": "a_denominator_across_devices",
+    "sub": "把数据分到硬件上以后，这层依赖关系也跟着过去了。每台设备只持有整批的一部分，可在另一台设备上的配文，仍然是这台设备上某张图的候选项。求那张图的 softmax 分母时，远处那些候选的分数也得算进去。相比之下，各条独立的语言模型序列可以先在本地算损失，之后再汇总梯度。说到这里，梁老师没有换照片和配文，连黑板上的方形比较表都留着，只换了训练时要求图像编码器回答的问题。",
+    "tts": "That same dependency follows the data onto the hardware. If each device holds part of the batch, the captions on another device are still alternatives for an image sitting here. Its softmax denominator needs their scores too. By contrast, independent language model sequences can do their local loss computations and combine gradients afterward. This is the point where Liang changes the question that the image encoder is trained to answer, while keeping the photographs, the captions, and even the square table on the board.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 172110
+  },
+  {
+    "id": "a_yes_or_no_in_each_cell",
+    "sub": "SigLIP 问的是，这一张具体的图和这一段具体的文字究竟配不配。我们还可以照旧归一化嵌入并求点积，只是现在每一个格子都各自有了二分类目标。给对角线上的配对标正号，其余位置标负号。把带有可学习缩放和偏置的分数乘上这个符号，再由对数 sigmoid 计算相应的损失。这样，一个格子只看自己的得分就知道这一次预测得好不好，不必为了计算自己的损失再去借整行其他格子的分数。",
+    "tts": "SigLIP asks whether this particular image and this particular text are aligned. We can still normalize the embeddings and take a dot product, but now every cell has its own binary target. Give the diagonal a positive sign and the rest a negative sign. Multiply the score, including its learned scale and bias, by that sign before applying the log sigmoid loss. A cell no longer has to borrow the scores from the rest of its row just to tell us how well its own prediction did.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 172120
+  },
+  {
+    "id": "do_we_need_hard_negatives",
+    "sub": "有同学问，既然变成了二分类，是不是就得专门设计一种抽样策略。一行之中只有一个正例，其余全是负例，数量显然不均衡。做别的对比学习方法时，确实可以有意去找那些与正例难以区分的负例。可对于 SigLIP 的基本做法，梁老师给的回答更简单。还是从先前那一批已配对的图文出发，直接用现成的非对角项，不用预先替每张照片另外准备一套特别难区分的负例。",
+    "tts": "A student asks whether the binary problem calls for a clever sampling strategy. With one positive on a row and everything else negative, the balance is certainly not even. In other contrastive methods you might deliberately seek out negatives that are hard to distinguish from the positive. Liang's answer about the basic SigLIP construction is simpler. Start with the same paired batch as before and use its ordinary off diagonal entries, without first building a separate collection of hard negatives for each photograph.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 173010
+  },
+  {
+    "id": "words_inside_the_image",
+    "sub": "还可以从另一个地方找跟图片有关的文字。这系列工作用到的 WebLI 是多语种网页数据集，其中还收录了靠光学字符识别从图片内部读出的文字。它的来源和别人打在照片旁边的那句话不一样。这批数据覆盖了一百多种语言，即使只留下原始图文对中得分最高的一成，也仍然有大约十亿对。正因为备选的数据有这么多，研究者才有余地挑一挑，决定真正让模型看到什么。",
+    "tts": "There is also another way to obtain text associated with a picture. WebLI, the multilingual web collection used in this line of work, includes text extracted by optical character recognition from inside images. That is a different source from the sentence someone typed next to a photograph. The collection covers over a hundred languages, and filtering to the highest scoring tenth of the original image and text pairs still leaves roughly a billion pairs. A large supply lets the researchers be selective about what the model sees.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 173020
+  },
+  {
+    "id": "count_the_hardware_carefully",
+    "sub": "这个效率对比听起来很醒目。SigLIP 论文引用的一个 CLIP 对照训练，大约用了二百五十六个第三代 TPU 核心，跑了十天。较小的 SigLIP 训练则用了三十二颗第四代 TPU 芯片，跑了五天。这些数字对应的硬件不同，连数的是核心还是芯片都不一样，直接把两边的数量乘天数再相除，分离不出损失函数本身的效果。要看清确实改变了哪部分系统工作，可以逐台设备追踪它要计算哪几块损失。",
+    "tts": "The efficiency comparison sounds striking. In the SigLIP paper the quoted comparison for a CLIP run is about ten days on two hundred and fifty six TPU version three cores. The smaller SigLIP run took five days on thirty two version four chips. Those counts describe different hardware and even different counting units, so dividing one product by the other would not isolate the effect of the loss. We can see a genuine systems difference by tracing which pieces of the loss each device has to compute.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 173030
+  },
+  {
+    "id": "who_brings_the_missing_text",
+    "sub": "把图文对分开，每台设备只放整批的一部分。各台都可以马上计算自己的本地矩阵块，其中有正例，也有一些负例。等这部分算完，单看第一台设备上还剩什么没做。它存的图片压根没有遇到其他设备上的配文，那些配对的损失还一项都没算。如果计算一个配对的得分用不着全局 softmax 分母，有没有办法让所有没见过面的图文都配一遍，却始终不把整个得分矩阵放到任何一台设备上？",
+    "tts": "Put only a portion of the image and caption pairs on each device. Every device can immediately score its local block, including the positives and a few negatives. Look at the first device when that work is done. Its images have never met the captions on the other devices, so their contributions are still missing. If the score for a pair needs no global softmax denominator, how could we visit all those missing pairs without ever putting the entire score matrix on any one device?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 173040
+  },
+  {
+    "id": "pass_the_text_block",
+    "sub": "让图片留在原地，只把文本嵌入在设备之间轮流传递。第一台设备本来放的是第一到第四条配文，现在接收第五到第八条，算出对应的负例矩阵块，再把它加到自己的损失里。接着送来的就是第九到第十二条配文。各台设备从各自的本地块出发，走的其实是同一套传递次序。等到这一轮结束，对角块和非对角块都已经贡献了损失，而每台设备在任何一个时刻都只需要存放一块得分。",
+    "tts": "Keep the images where they are and pass the text embeddings around. The first device that held captions one through four now receives five through eight, computes the corresponding negative block, and adds it to its loss. Next come captions nine through twelve. Each device follows the same schedule with a different starting block. At the end the diagonal and off diagonal blocks have all contributed, although each device has only needed room for a block of scores at any one time.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 173050
+  },
+  {
+    "id": "what_batch_size_still_changes",
+    "sub": "批量变了，同一对图文仍按原先那条二分类规则计分。批量小一点，负例的数量和参数更新的噪声当然会变，但已经不用重新定义一场 softmax 的多选比赛。在论文报告的实验里，批量低于大约一万六千时，sigmoid 目标和 softmax 目标相比尤其占优。研究者有办法把批量一直推到一百万。更值得记住的是，对他们的这个设定而言，三万两千左右就已经够用了。",
+    "tts": "The same pair keeps its binary scoring rule when the batch changes. A smaller batch still changes how many negatives you get and how noisy an update can be, but it no longer redefines a softmax contest. Below about sixteen thousand examples the sigmoid objective compared especially well with the softmax alternative in the reported experiments. The researchers could push the batch all the way to a million. Their more useful observation was that around thirty two thousand was already enough for this setting.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 173060
+  },
+  {
+    "id": "a_match_is_not_a_reply",
+    "sub": "到这里，我们知道怎样让编码器判断图片和一段话是否相配。可用户拿一张图来提问，通常不会一并递上一列可能的答复，请你替他排个名。他希望系统自己开口说话。梁老师从两样已经有的东西出发：一个对图像已经有所认识的编码器，以及一个已经会用语言回答问题的模型。二〇二三年的 LLaVA 让人看到，把这两样接起来，一个开放模型在看图作答这件事上就已经能走出多远。",
+    "tts": "We now know how to ask an encoder whether a picture goes with a piece of text. But a user asking about a picture does not usually supply a list of possible replies to rank. They expect the system to say something. Liang starts with two things we already have, an encoder that understands something about images and a language model that can answer questions. In twenty twenty three LLaVA showed how far an open model could get by stitching those two pieces together.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 173070
+  },
+  {
+    "id": "a_teacher_that_cannot_see",
+    "sub": "LLaVA 在图像一侧用 CLIP，在语言一侧用 Vicuna。Vicuna 是在 LLaMA 的基础上，用人们从 ChatGPT 分享出来的对话做微调得到的。团队接下来缺的是围绕图片展开的对话，这时 COCO 图像已有的人工标注就派上用场了。其中一张拍的是几个人往一辆黑色汽车里装行李，人工标注还分别给出了一个人和一个背包在这张图里的位置。哪怕给教师模型的提示里完全没有图片，语言模型也读得懂这些描述以及框所附的坐标。",
+    "tts": "LLaVA uses CLIP on the image side and Vicuna on the language side. Vicuna is a LLaMA model tuned on conversations people shared from ChatGPT. What the team needs next is a conversation about an image, and this is where the COCO annotations become useful. In one scene, people are packing a black vehicle, and the annotations locate a person and a backpack. A language model can read those descriptions and coordinates even when the image itself is never included in the prompt to that teacher.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 173080
+  },
+  {
+    "id": "make_visual_instruction_data",
+    "sub": "请 GPT-4 根据那些标注写一段对话，就会得到一个问题和相应的回答。改为让它写详细描述，或者出一道推理题，同样的标注又能产生很不一样的训练记录。把生成的每条指令和回答配回原来的图片，交给要训练的学生模型。这一流程一共做出十五万八千条指令样本。留心师生两边的输入在什么地方换了：教师根据别人对场景的文字描述出题作答，学生却得看着场景本身答题。",
+    "tts": "Ask GPT four for a conversation grounded in those annotations and you get a question with an answer. Ask for a detailed description or a reasoning problem and the same annotations support rather different training records. Pair each generated instruction and response with the original picture for the student. The result was a hundred and fifty eight thousand instruction examples. Notice the change of input between the two jobs: the teacher wrote from a description of the scene, but the student must answer from the scene itself.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 173090
+  },
+  {
+    "id": "project_the_grid",
+    "sub": "要把这些图片送进 Vicuna，只需要做一次变换。从 CLIP 的大型视觉 Transformer 里取出图块网格的特征，把每个特征都乘上同一个学出来的矩阵。结果的宽度与 Vicuna 的词嵌入一致，于是这些向量能和用户问题里的词嵌入并排，占据输入序列中的位置。它们并不需要恰好等于词典中某个真实单词的嵌入。语言模型接收的就是这样一串向量，并根据它们来预测回答。",
+    "tts": "Getting pictures into Vicuna takes one transformation. Read the grid features from the large CLIP vision transformer and multiply each feature by a learned matrix. The result has the same width as a word embedding in Vicuna, so it can occupy an input position alongside the embeddings of the user's words. There is no requirement that it be the embedding of an actual word in the dictionary. The language model receives a sequence of vectors and uses it to predict the answer.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 173100
+  },
+  {
+    "id": "what_moves_during_alignment",
+    "sub": "如果投影矩阵还是随机的，单凭视觉向量已经和词嵌入一样宽，还没有多大用处。LLaVA 先固定语言模型与视觉编码器，只让投影层学习怎样把视觉信息送给一个原本就懂语言的读者。到了第二阶段，视觉编码器仍旧固定，但投影层和语言模型开始在指令数据上一起学习。顺着监督信号一直看到序列末尾：输入里既有图像也有文字，要求模型学着生成的回答则始终是文字。",
+    "tts": "If we start that matrix at random, matching widths buys us very little. LLaVA first freezes the language model and the vision encoder, letting only the projection learn how to present visual information to a reader that already knows language. In the second stage the vision encoder stays frozen, but the projection and the language model learn together on instruction data. Follow the supervision to the end of the sequence: the input contains an image and words, and the answer being learned is text.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 173110
+  },
+  {
+    "id": "ironing_on_a_minivan",
+    "sub": "有一个演示特别容易记住。一个男子在一辆车的后部熨衣服，用户拿着图问，这张照片有什么不寻常的地方。只认出熨斗和车这两样东西，还不能算答到了问题上。回答得把人的活动和地点联系起来，因为人们平时并不在这种地方熨衣服。梁老师指出，即使把问题换成普通的描述请求，LLaVA 也会主动提到这件怪事，不需要用户事先告诉它究竟该留心照片里的哪一点。",
+    "tts": "Here is the example people remember. A man is ironing clothes on the back of a vehicle, and the user asks what is unusual about the image. Naming an iron and a vehicle would not quite answer that question. The answer has to connect the activity to a place where people do not ordinarily do it. Liang points out that LLaVA remarks on the oddity even under a more neutral request for a description, rather than needing the user to tell it exactly what to notice.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 173120
+  },
+  {
+    "id": "one_picture_is_not_a_video",
+    "sub": "往后走一年，经过 LLaVA 1.5 和 LLaVA-NeXT，来到 OneVision。早先的系统只要围绕一张图回答问题。现在用户也许会拿两张图来问发生了什么变化，也许会给一段视频，答案要从前后几帧连起来发生的事情里找。视频当然可以抽样成一叠静止的图片。凭这一点，我们就知道已有的视觉编码器还用得上，但还没解决一个问题：每张图究竟值得占用多少处理空间。",
+    "tts": "Move forward a year, past LLaVA one point five and LLaVA Next, to OneVision. The original system answered questions about one image. Now the user might hand it two images and ask what changed, or supply a video in which the answer depends on something that happens across frames. A video can certainly be sampled into still pictures. That observation tells us how to get started with an existing vision encoder, but it leaves open how much attention each picture should get.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 174010
+  },
+  {
+    "id": "upgrade_the_parts",
+    "sub": "把新旧两套系统放在一起看，一眼就能认出它们是一家。新模型的图像编码器用的是 SigLIP，语言一侧则可以用拥有七百二十亿参数的 Qwen2。两者之间原来的单层线性投影也换成了两层神经网络。虽然组件都更强了，你仍能沿着同一块图像，从视觉编码器经过投影层，一直追到语言模型。许多真正值得看的变化，却发生在这个图块到达投影层之前。",
+    "tts": "Lay the old system next to the new one and the family resemblance is clear. The image encoder is now SigLIP, and the language side can use a Qwen two model with seventy two billion parameters. Between them a two layer neural network replaces the single linear projection. The pieces are stronger, but you can still follow a patch from the image encoder through the projector into a language model. Much of the interesting change happens before that patch ever reaches the projector.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 174020
+  },
+  {
+    "id": "what_happens_to_the_hook",
+    "sub": "梁老师换了一道比辨认照片中央那只狗更能说明问题的测试。拿出一整页文档，只请模型读出其中一个字母。大写 J 底端的那一点弯钩，可能就是它和大写 I 唯一可见的区别。要是把整张文档缩得足够小，原本不同的两个字母送进模型以后，就只剩下同一组像素。如果视觉编码器只接收固定大小的方形输入，怎么把这一页交给它，同时保住那个决定答案的细小笔画？",
+    "tts": "Liang gives us a better test than recognizing a dog in the middle of a photograph. Take a whole document and ask the model to read one letter. The little hook at the bottom of a J may be the only thing that separates it from an I. Shrink the page far enough and those two letters become the same input. If the vision encoder expects a fixed size square, how can we show it the page without losing the stroke that the answer depends on?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 174030
+  },
+  {
+    "id": "read_the_page_in_pieces",
+    "sub": "保留原先的编码器，换一种给它看图的方式。把这一页切成几块，每块都能占满编码器惯用的输入窗口，再分别送进去处理。刚才在整页缩略图里几乎看不见的弯钩，现在到了自己的那块局部视图里，就能占到好几个清晰的像素。把各块得到的特征依次拼起来，便构成一条更长的序列。对于原本就能读长短不同的句子的语言模型来说，输入序列变长并不是什么特别陌生的事。",
+    "tts": "Keep the encoder and change what you feed it. Divide the page into pieces, each large enough to fill the encoder's usual input, and run those pieces through separately. The hook now occupies several visible pixels in its own piece even though it was almost invisible in the view of the whole page. Concatenate the features from the pieces into a longer sequence. There is nothing particularly exotic about a longer sequence to a language model that already handles sentences of different lengths.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 174040
+  },
+  {
+    "id": "whole_page_and_local_detail",
+    "sub": "不过，缩小的整页图也值得留下。只看一个裁出来的局部窗口，你能辨认里面的字母，却未必知道这个窗口在原来那一整页文档上究竟处在什么位置。OneVision 让缩小的整幅图走一路，各个局部分块的特征走另一路。如果合在一起的序列太长，就通过双线性插值缩小特征网格。这样，系统既可以多留一些位置给大图，也能为一张图所占的预算设下上限。",
+    "tts": "There is a reason to keep the small whole page as well. A crop can tell you what letter you saw without telling you which part of the document it came from. OneVision sends a downsampled view of the entire image along one path and features from its tiles along another. If the resulting sequence gets too long, bilinear interpolation reduces the grid of features. The system can spend more positions on a large image while putting a ceiling on what one image costs.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 174050
+  },
+  {
+    "id": "different_budgets_for_images",
+    "sub": "如果只有一张图，模型有条件看得仔细一些。OneVision 的预算除了整图的基础视图，还允许局部特征最多占到九个足分辨率分块的量。若一次交给它几张独立的图，它就改成每张图各用一个基础分辨率视图。第二张图带来的是裁第一张图得不到的东西，也就是另一个可以拿来比较的场景。这样在每个视图上少花一些词元，就给跨图比较腾出了地方，也不至于让序列增长得太快。",
+    "tts": "For a single image the model can afford to look closely. The OneVision budget allows a base view plus the equivalent of up to nine crops at full feature resolution. Give it several separate images and it instead uses a base resolution view of each. The second image has added something a crop cannot supply, namely another scene to compare with the first one. Spending fewer tokens on each view leaves room for that comparison without letting the sequence grow quite so quickly.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 174060
+  },
+  {
+    "id": "thirty_two_sampled_frames",
+    "sub": "换成视频，还得再让一步。相邻两帧可能看上去几乎一样，但送进语言模型的每一个视觉词元，仍然要实实在在占一个位置。OneVision 每段视频最多采三十二帧，并进一步减少每帧保留的特征数。这样就能顺着时间看变化，用不着在每个时刻都付出精读一整页文档那么大的代价。即便用户的问题短到一句话就能说完，长上下文到这里也已经成了多模态模型绕不开的实际约束。",
+    "tts": "For video the compromise goes further. Neighboring frames may show nearly the same thing, but the language model still has to make room for every visual token it receives. OneVision samples up to thirty two frames and reduces the number of features per frame. It can now follow change over time without paying the price of a detailed document scan at every instant. This is where long context first becomes a practical multimodal issue, even if the user's entire question fits in one short sentence.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 174070
+  },
+  {
+    "id": "teach_the_tasks_you_want",
+    "sub": "看看训练集里究竟放了什么，这套模型想做的事就具体得多了。里面有针对图片的问题，有针对表格的问题，还有两张图一组、请你找出差异的任务。OneVision 大量使用为特定任务准备的数据，其中也包括用 GPT-4 等更强的模型合成的数据。没有充足的人工标注预算时，这样做确实能覆盖更多任务。可它同样引出一个有道理的疑虑：这个系统会不会只是针对每种任务分别学了一招？",
+    "tts": "Look at what goes into the training set and the ambition becomes quite concrete. There are questions about images, questions about tables, and pairs of pictures in which someone asks you to spot the difference. OneVision relies heavily on task specific data, including data synthesized with stronger models such as GPT four. That is an attractive way to get coverage without a large human annotation budget. It also raises a fair concern about whether the system is simply learning a separate trick for each task.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 174080
+  },
+  {
+    "id": "knowledge_before_instructions",
+    "sub": "这一次的训练大致分成三个阶段。先只训练投影层，让语言模型读得懂刚接进来的特征。接着换上为补充视觉知识而挑选的数据训练整个模型，最后再用更接近目标任务的指令样本训练它。梁老师并不觉得这里有什么原则，硬性规定阶段数必须恰好是三。真正值得区分的是，当前由什么样的样本来教模型，以及这一批样本进来时，究竟允许哪些权重跟着它们改变。",
+    "tts": "The training sequence now has three broad stages. First train just the projector, so the language model can make sense of the incoming features. Then train the full model with data chosen to build visual knowledge, and finally train it on instructions closer to the intended tasks. Liang does not see a magic principle that says there must be exactly three stages. The useful distinction is what examples are doing the teaching, and which weights are allowed to change when they arrive.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 174090
+  },
+  {
+    "id": "one_chart_becomes_two_images",
+    "sub": "一种有用的检验，是去看看训练数据里原本就没有出现过的某种任务组合。模型已经看过以单张图片出现的图表，也学过怎样把多张图片联系起来。测试时把表格放在一张图里，把图形放在另一张图里，再提一个要把两者结合起来才能回答的问题。梁老师指给大家看了一个实例，其中模型确实能够把两张图放在一起来讨论。单凭一种已经学会的技能还不足以给出那个回答，但那两种技能可以在一个新的场合同时派上用场。",
+    "tts": "A useful test is a combination missing from the training set. The model has seen diagrams and charts as single images, and it has also learned to work across multiple pictures. At test time give it a table in one picture and a chart in another, and ask a question that involves both. Liang points to an example where it can discuss them together. Neither skill by itself specifies that answer, yet the pair of skills can turn up together in a new setting.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 174100
+  },
+  {
+    "id": "screenshots_as_a_sequence",
+    "sub": "再看另一种原先缺少的组合。训练数据教过模型读单张图中的文字，也教过它推断多张图片之间的关系。一串屏幕截图却要求它把这两件事一起做。它得先读清屏幕上写了什么，还要说出前一屏和后一屏有什么联系。梁老师因此在这里提到操作图形界面的智能体。能看到的证据是模型给出了一段对截图的描述，这正是智能体要实际操作界面时需要具备的一部分能力。",
+    "tts": "Consider a different missing combination. The training mix teaches the model to read text in individual images and to reason about relationships across multiple images. A sequence of screenshots asks it to do both at once. It has to read what is on a screen and describe how one screen relates to the next. That is why Liang brings up graphical interface agents here. The evidence is the model's description of the screenshots, a piece of what an agent would need to operate an interface.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 174110
+  },
+  {
+    "id": "follow_the_circled_player",
+    "sub": "还有一个迁移例子，一眼就能看出它的意思。训练时，静态图上画的一个圈可以表示用户想问的是圈住的物体。换到视频里，用户要模型描述被标出来的球员，同样的提示就能把注意力引向前后各帧里的那个人。也正是这样的例子，让梁老师对堆叠许多有监督任务的最初疑虑有所缓和。OneVision 还公开了权重和数据，其他人因而能具体检查模型在训练时到底见过哪些组合。",
+    "tts": "One more transfer makes the idea easy to see. During training, a circle drawn on a still image can mean that the user wants to know about the object inside it. In the video example the user asks about a highlighted player, and the same cue directs attention to that player across frames. This is what softened Liang's initial suspicion about a collection of supervised tasks. OneVision also released weights and data, so other people can examine which combinations the model actually encountered.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 174120
+  },
+  {
+    "id": "qwen_fixes_the_sequence_length",
+    "sub": "第一代 Qwen-VL 和 LLaVA 是同一年问世的。它的图像编码器从 OpenCLIP 的视觉 Transformer 起步，但把结果交给语言模型的接法不同。一层交叉注意力用学出来的查询去读视觉特征，同时把特征原先所在的二维位置考虑进去。无论图里有多少东西可看，适配器交给语言模型的总是固定长度的一排，里面有二百五十六个视觉特征。到了下一代，首先会改变的就是这个固定长度。",
+    "tts": "The first Qwen vision language model came out in the same year as LLaVA. Its image encoder starts from an OpenCLIP vision transformer, but the connection to the language model works differently. A single layer of cross attention uses learned queries to read the visual features, taking their two dimensional positions into account. However much there was to look at, the adapter hands the language model a fixed sequence of two hundred and fifty six visual features. That fixed length will change in the next generation.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 175010
+  },
+  {
+    "id": "tags_that_survived_the_html",
+    "sub": "课堂用的网页是用 HTML 写的，有几处标记长得太像网页标签，显示的时候竟然消失了。恰恰是消失的这几个标记很要紧。图像标签标出图像内容，框标签标出边界框的坐标，指代标签说明坐标指向的是哪个对象。这些都是语言模型能接收的序列条目，只是标明图像、写出坐标和指认对象这三种条目各有自己的职责。要在原图的物体周围圈出一个方框，用不着让模型亲自把物体的像素再画一遍。",
+    "tts": "Some of the notation disappears during the lecture because the page is written in HTML and the tags look a little too much like actual markup. The missing pieces matter. An image tag marks image content, a box tag marks the coordinates of a bounding box, and a reference tag names what those coordinates refer to. Those are different kinds of entries in a sequence the language model can use. Putting a box around an object does not require the model to paint its pixels.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 175020
+  },
+  {
+    "id": "freeze_language_first",
+    "sub": "第一阶段用大规模网页图文对来训练，清理以后约有十四亿对样本。团队把它称为预训练，但进到这个阶段时，语言模型和视觉编码器都已经带着先前学好的权重。语言模型保持不变，学习的是视觉编码器和适配器。和最初的 LLaVA 对照一下，它在第一阶段只允许投影层更新。单看「对齐」这两个字，其实判断不出一套模型在做这件事时，究竟是哪几部分正在调整自己去适应对方。",
+    "tts": "The first training stage uses web image and text pairs at large scale, roughly one point four billion examples after cleaning. The team calls it pretraining, but the language model and vision encoder already bring learned weights to the job. The language model stays fixed while the vision encoder and adapter learn. Compare that with the first stage of the original LLaVA, where only the projection moved. The word alignment alone does not tell you which parts of a model are being aligned.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 175030
+  },
+  {
+    "id": "change_data_and_trainable_parts",
+    "sub": "到了第二阶段，训练数据变得更有针对性，包含了针对图表回答问题之类的任务。输入分辨率提高了，整个模型也都参与学习。第三阶段的数据更接近用户实际会提出的指令，这时视觉编码器又固定下来，继续调整的是适配器和语言模型。要把这两件事分开看：送进去的图片可以变得更清楚，而允许从这些图片中学习的那一组参数，也可以随着阶段发生变化。",
+    "tts": "In the second stage the training data become more specific, with tasks such as answering questions about charts. The input resolution increases and the whole model is allowed to learn. In the third stage the data look like instructions a user might actually give, and now the vision encoder is held fixed while the adapter and language model change. Watch the two choices separately: the pictures can get sharper, and the set of parameters that learns from those pictures can change as well.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 175040
+  },
+  {
+    "id": "point_to_the_superhero",
+    "sub": "在梁老师展示的一个例子里，用户可以问图片中的蜘蛛侠或绿巨人在哪里。模型返回的是用输出序列表达的边界框，显示程序可以把它画回原图。一旦看见屏幕上多了一个矩形，人就很容易忽略这两步的区别。模型实际做了两件可以分开看的事：先在图里找到用户指的对象，然后把那个位置写成坐标来作答。它还可以用中文作答、读出图片上的字或者生成代码，但所有这些任务用的输出通道仍然都是语言。",
+    "tts": "In one of the examples Liang puts up, you can ask where Spider Man or the Hulk is in a picture. What comes back is a bounding box expressed in the model's output, which a viewer can draw over the original image. The distinction is easy to miss once that rectangle appears on the screen. The model has located something and answered with coordinates. It can also answer in Chinese, read text, or produce code, while the output channel in all these cases remains language.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 175050
+  },
+  {
+    "id": "small_equation_large_picture",
+    "sub": "现在把一张很小的公式图片和一张大得多的图片放到一起。梁老师在课上说，那个公式可能只占八个词元，而大图可能要用到大约一万一千个。硬让它们两者都挤进数目相同的一排固定槽位，就显得很奇怪。Qwen2-VL 使用约六亿七千五百万参数的视觉 Transformer，让视觉序列的长度随分辨率变化。位置数目可以跟着变，并不用为每一种图像尺寸都另外准备一个编码器。",
+    "tts": "Now put a tiny image of an equation beside a much larger picture. In Liang's example the equation might take only eight tokens while the large picture takes roughly eleven thousand. It would be odd to insist they both squeeze through the same fixed number of slots. Qwen two VL uses a vision transformer with about six hundred and seventy five million parameters and lets the length of its visual sequence depend on resolution. The number of positions varies without requiring a different encoder for each size.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 175060
+  },
+  {
+    "id": "count_the_slots_at_the_boundary",
+    "sub": "拿一张边长二百二十四像素的正方形图片，把它切成边长十四像素的图块。先在脑中留住切好以后、还没送到语言模型的那个方格阵列。接头会把每个由两行两列相邻图块组成的小组，分别压成一个特征。在整个图像区段的开头和末尾，还要各放一个边界标记。那么，属于图像内容本身的位置有多少个，把两头的标记也算上，这一段在语言模型的输入序列里一共又占多少个位置？",
+    "tts": "Take an image two hundred and twenty four pixels on each side, and break it into patches fourteen pixels wide. Picture the resulting square grid before it is passed to the language model. The connector will group every two by two neighborhood into a single feature. There will also be a marker at the beginning and another at the end of the image span. How many positions belong to the image content, and how many positions does the whole span occupy in the language model?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 175070
+  },
+  {
+    "id": "sixty_four_plus_two",
+    "sub": "每条边能排下十六个图块，所以在合并之前，整张图有二百五十六个图块特征。每四个相邻格并成一个，沿每条边就剩八组，也就是六十四个表示内容的词元。再算上首尾两个边界标记，总数正好是六十六。这是刚才那张图片算出来的结果，并非千问处理每张图都固定要付这么多位置。图像网格大一点，同一个合并器就会收到更多组，语言模型那边则会得到一个更长的视觉区段。",
+    "tts": "Sixteen patches fit along each side, so before merging there are two hundred and fifty six patch features. Combining each square of four leaves eight groups along each side, or sixty four content tokens. The two boundary markers bring the total to sixty six. That is the count for this particular image, not a fixed charge for every image Qwen sees. A larger grid supplies more groups to the same merger, and the language model simply receives a longer visual span.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 175080
+  },
+  {
+    "id": "two_frames_per_second",
+    "sub": "把这笔账算到视频上，就更能看出它的重要性。Qwen2-VL 每秒采两帧，并调整各帧的空间分辨率，把训练时每段视频使用的词元数限制在一万六千三百八十四以内。采样率决定模型隔多久看一次，空间分辨率则决定每次停下来看这一帧时，究竟能看清多少细节。两者中任意一项调低都能缩短序列，但错过一瞬间丢掉的信息，和把其中一帧弄模糊时丢掉的信息，性质并不相同。",
+    "tts": "The arithmetic becomes more consequential with video. Qwen two VL samples two frames per second and adjusts the spatial resolution so that a training video uses at most sixteen thousand three hundred and eighty four tokens. The sampling rate tells us how often the model looks, while the resolution tells us how much it can see on each look. Reducing either can shorten the sequence, but the information you lose by missing an instant is different from what you lose by blurring a frame.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 175090
+  },
+  {
+    "id": "distance_is_not_just_order",
+    "sub": "这又回到了前面那位同学对于位置的疑问。普通的旋转位置嵌入按照各自的位置旋转查询和键，结果点积中由位置引起的那一部分只取决于两者的相对位移。对文本来说，沿序列前进一个词元就是很自然的位移。对视频来说，往右一个图块、往下一个图块，以及往后一个视频帧，却是三种不同的变化。只在展平的那条序列上数一数两个条目隔了几格，会把这些区别混在一起。",
+    "tts": "This brings us back to the earlier student question about positions. In ordinary rotary position embeddings, rotating the query and key by their respective positions makes the positional part of their dot product depend on relative displacement. For text, moving forward by one token is a sensible displacement. For video, moving right by a patch, down by a patch, and ahead by a frame are three different changes. Counting how far apart two entries sit in a flattened list blurs that distinction.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 175100
+  },
+  {
+    "id": "three_coordinates_one_position",
+    "sub": "给图像或视频里的每个视觉位置分别标上三个坐标：时间、高度和宽度。多模态旋转位置嵌入让每个坐标去旋转特征表示中专属于自己的那一段，然后再把三段结果合在一起。在同一张静止图片里，所有位置的时间坐标始终不动，变化的是空间坐标。换到同一视频的后续帧，相同的图块位置可以保留原来的空间坐标，只让时间坐标向前推进。普通文本则可以让三个坐标同步递增，从而在这段文字内部恢复我们熟悉的一维位置行为。",
+    "tts": "Give each visual position three coordinates, time, height, and width. Multimodal rotary position embedding applies a rotation for each coordinate to its own part of the representation, then puts those parts together. Across a still image the time coordinate stays fixed while the spatial coordinates change. Across video frames that same patch location can keep its spatial coordinates while its time coordinate advances. Ordinary text can advance all three coordinates together and recover the familiar one dimensional behavior within that stretch of text.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 175110
+  },
+  {
+    "id": "which_backbone_is_pretrained",
+    "sub": "这一代的语言模型从 Qwen2 起步，技术报告记载的视觉 Transformer 则从数据过滤网络工作训练好的模型起步。训练又分开进行：先训练视觉端，再训练整个模型，最后对语言端做指令微调。这样得到的系统能回答关于视频的问题，也能做数学、写代码和调用函数。下一代仍然保留了这个大框架。要理解接下来几处修改的用意，可以盯着一个问题看：上下文变长以后，时间信息和视觉细节究竟去了哪里。",
+    "tts": "The language model starts from Qwen two, and the vision transformer in the report starts from a pretrained Data Filtering Networks model. The training schedule again separates learning the visual side, training the full model, and instruction tuning the language side. The resulting system can answer about video, do mathematics, write code, and make function calls. The next version keeps that broad arrangement. Its changes make more sense if you ask what happens to time and visual detail as the context grows longer.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 175120
+  },
+  {
+    "id": "a_longer_reader",
+    "sub": "Qwen3-VL 从更强的一代语言模型起步，既有稠密模型，也有混合专家模型。最大的混合专家版本共有二千三百五十亿个参数，其中每个词元实际激活二百二十亿个。视觉一侧则从与前代兼容的 SigLIP 2 架构起步。谈到处理长视频，梁老师单独拎出了另一个数字：上下文窗口能达到二十六万二千一百四十四个位置。不过，窗口能容纳一段很长的视频是一回事，模型能不能把其中的事件按时间认清又是另一回事。",
+    "tts": "Qwen three VL begins with a stronger family of language models, including dense models and mixtures of experts. The largest mixture has two hundred and thirty five billion parameters, of which twenty two billion are active for a token. The visual side starts from the compatible SigLIP two architecture. For video, Liang singles out another number: the context can reach two hundred and sixty two thousand one hundred and forty four positions. Fitting a long video is one thing, though, and keeping its events in order is another.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 176010
+  },
+  {
+    "id": "share_rotary_frequencies",
+    "sub": "再看一次旋转位置嵌入里分别给三个轴的那几段。沿着特征维度排开的不同位置，采用的旋转频率本就不相同。如果把连续的一段维度都分给时间，后面的连续区段再分别分给空间轴，每个轴就只能拿到不同的一截频谱。Qwen3 改成了交错分配。所有频率仍留在原处，只让时间、高度和宽度轮流来领这些维度，这样每条轴都能同时用到转得慢和转得快的频率。",
+    "tts": "Look again at the three parts of the rotary embedding. Positions at different places along the feature dimension rotate at different frequencies. If time gets one contiguous block of dimensions and the spatial axes get the next blocks, each axis inherits a different slice of the frequency spectrum. Qwen three interleaves the assignments instead. Keep the frequencies where they are and pass their ownership around among time, height, and width, so each axis gets to use both slow and fast rotations.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 176020
+  },
+  {
+    "id": "write_seconds_into_the_sequence",
+    "sub": "要让模型认得时间，还有个更直截了当的办法。在早先的设计中，一组视频帧处在什么时候，暗含在它的位置编码里面。Qwen3 把时间戳写成文字，直接放到这组帧对应的视觉特征前面。这样，用户问两秒以后发生了什么，视频本身也可以用与问题相通的方式指明时间。时间戳会占一点序列空间，但语言模型读到的是看得懂的时间文字，不必仅靠旋转位置的变化来辨认时刻。",
+    "tts": "There is a more literal way to help with time. In an earlier design the time of a frame group was implicit in its positional encoding. Qwen three puts the timestamp into the sequence as text before the corresponding visual features. Now a question about what happened after two seconds and the video itself can refer to time in a common form. The timestamp takes a little space, but it gives the language model something it can read rather than only a change in a rotation.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 176030
+  },
+  {
+    "id": "how_much_should_a_video_count",
+    "sub": "长度还会影响训练目标。如果把每个词元的损失都按相同的权重加起来，一条长样本仅仅因为项数多，贡献就可能远大于一条短样本。千问的报告说，他们用平方根归一化的损失来平衡文本和多模态数据。梁老师的理解是，用长度的平方根做归一化，可以减弱过长样本在训练中所占的分量。这里要分清两项选择：一条序列能装下多少东西，和这个样本应当对训练起多大作用，并不是同一件事。",
+    "tts": "Length also enters the training objective. If you add up token losses with equal weight, a long example can contribute much more than a short one simply because it contains more terms. The Qwen report describes a square root normalized loss to balance text and multimodal data. Liang's reading is that normalizing by a square root of length tempers the influence of long examples. The distinction matters: deciding what fits in a sequence and deciding how much that example teaches are separate choices.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 176040
+  },
+  {
+    "id": "enter_the_residual_stream",
+    "sub": "接头的这项变化，可以沿着网络一层层追出来。视觉 Transformer 给出最终输出之前，早已在许多不同深度算过特征。千问采用的 DeepStack 从三个不同层级取出特征，分别做投影，再加进语言模型最初三层所对应的隐藏状态里。这样，语言模型已经开始处理序列时，视觉信息仍然可以半途加入。有关这幅图的全部信息，不再非得都挤进最开始交给语言端的那一组特征中。",
+    "tts": "We can trace the new connector through the network. A vision transformer has already computed features at many depths by the time it produces its final output. The Qwen version of DeepStack takes features from three of those levels, projects them, and adds them to the hidden states of the first three language model layers. Visual information can enter while the reader is already working. It does not have to fit everything into the one set of features handed over at the input.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 176050
+  },
+  {
+    "id": "grow_the_window_in_stages",
+    "sub": "训练配方本身也变长了。后训练之前先有四个阶段，头一个只让合并器学习。接下来让全模型逐渐增加训练用的序列长度，从 8K 提到 32K，最后达到 256K。绝大多数训练词元花在中间两个阶段，而不是花在窗口最长的那个阶段。黑板上最好一直分开留着两列：一列记单条样本可以有多长，另一列记这个阶段全部样本合计要用多少训练词元。",
+    "tts": "The training recipe has grown too. Four stages come before post training, beginning with one in which only the merger learns. Then the whole model trains on longer sequences, from eight K to thirty two K and finally two hundred and fifty six K. Most of the tokens are spent in the middle two stages, not at the maximum length. It helps to keep two columns on the board, one for the length of an example and one for the total training budget.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 176060
+  },
+  {
+    "id": "after_the_long_context_run",
+    "sub": "再往后是用长推理过程做有监督微调、知识蒸馏，以及强化学习。讲到这里，梁老师说这已经是一篇讲整个系统的论文了：最终表现除了取决于结构图上的改动，还来自对数据和训练方法的一连串选择。他带大家读评测表，把千问同 Gemini、GPT-5 和 Claude Opus 等闭源模型放在一起比较。一项数值加粗，表示它在这一行所比较的推理模型当中排第一。这个比较回答的是单项任务上谁做得更好，并没有一次给所有任务排出统一的胜者。",
+    "tts": "After that come supervised fine tuning on long reasoning traces, knowledge distillation, and reinforcement learning. By this point Liang calls the report a systems paper: the performance reflects a collection of choices about data and training as well as the changes in the diagram. In the benchmark table he compares Qwen with closed models including Gemini, GPT five, and Claude Opus. A bold entry identifies the best reasoning result in its row. It is the individual task, rather than every task at once, that the comparison settles.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 176070
+  },
+  {
+    "id": "who_selects_the_output_medium",
+    "sub": "一位同学提出了一个问题：这套模型是怎么知道自己接下来该给用户一段视频，还是该回一段文字的。刚才我们看着一段长视频被送进来，看着各帧的时间戳进入上下文，还顺着来自好几个视觉层的特征一路追进了语言模型。显然，模型在读入信息的时候，能用来作判断的远不只是文字这一种东西。可是，请你沿着刚才那些结构图一直追到最末端的那根输出箭头：训练的时候，究竟要求这个模型在下一个输出位置生成哪一种东西？",
+    "tts": "A student asks how the model knows whether it should produce a video or a piece of text. We have just seen a long video go in, watched its timestamps enter the context, and followed features from several visual layers into the language model. The system clearly has access to something more than words when it reads. But trace the arrow at the far end of all those diagrams: what kind of thing has the model actually been trained to produce as its next output?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 176080
+  },
+  {
+    "id": "what_the_target_actually_is",
+    "sub": "这些千问视觉语言模型要生成的答案是文字。视频可以为回答提供依据，但我们刚才一路追踪的这个输出头既不绘制图片，也不生成一段新视频。在上面讨论的大多数阶段，强化学习除外，模型应当生成的回答词元由训练数据直接给定。模型学习的就是预测这些词元。在这些阶段，并没有另一个评判器来决定这段描述够不够好，或者该不该把它换成另一种媒介呈现。",
+    "tts": "Text is the answer for these Qwen vision language models. A video may supply evidence for the answer, but the output head we have followed does not draw a picture or generate a new video. In most of the stages under discussion, apart from reinforcement learning, the target answer tokens are supplied by the training data. The model learns to predict them. There is no separate judge in those stages deciding whether the description was good enough to turn into a different medium.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 176090
+  },
+  {
+    "id": "loading_video_is_work",
+    "sub": "另一位同学问的是系统成本。先前讲语言模型时，加载文本数据这件事几乎没怎么提，因为相对来说很便宜。视频却不一样，光是从存储中把它取出来、准备好交给下一步训练，就可能是相当大的工作量，因此设备在计算时，加载器便得提前开始准备。第二个问题是，每个样本会向训练贡献多少词元。如果视频占得太多，可以调整混合权重，而且本来就已经有海量的文本可供一起平衡。",
+    "tts": "Another student asks about the systems cost. Text data loading had scarcely come up when talking about language models, because it was relatively cheap. Just getting videos off storage and ready for a training step can be substantial work, so the loader needs to run ahead while the device is computing. A second issue is how many tokens each example supplies. You can change mixture weights if videos contribute too much, and there is already an enormous supply of text to balance them against.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 176100
+  },
+  {
+    "id": "align_to_a_reader_that_exists",
+    "sub": "又有同学问，对齐阶段怎么知道要对齐的是怎样一种语言，又怎么知道什么时候可以停下来。接头另一端早就放着一个预训练好的语言模型。假如固定下来的是一堆随机参数，适配器就几乎找不到什么有用的结构可以对准。Qwen3 的头一个阶段把两端的预训练模型都固定住，在合并器上用掉六百七十亿词元的预算。停训依据是事先定下的这个预算，不是因为某个检测器宣告两种模态已经对齐得毫无误差。",
+    "tts": "Someone asks how the alignment phase knows what language it is aiming at, or when to stop. There is already a pretrained language model on the other side of the connector. If it started out random, holding it fixed would give the adapter very little useful structure to aim for. Qwen's first stage fixes both pretrained sides and spends a budget of sixty seven billion tokens on the merger. Training stops according to that budget, not because a detector declares the modalities perfectly aligned.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 176110
+  },
+  {
+    "id": "million_is_not_billion",
+    "sub": "最后又有一个问题，让梁老师翻回 OneVision 的表格。大模型的语言骨干约有七百二十亿个参数，但他正费力辨认的那个投影层单元格，写的其实是七千二百万。视觉 Transformer 同样比语言一侧小得多。梁老师的解释是，这套模型的大量知识和推理能力仍在语言模型里。若想进一步研究数据在其中起了多大作用，他推荐看材料更开放的 LLaVA 系列，以及艾伦人工智能研究所的 Molmo。",
+    "tts": "One last question sends Liang back to the OneVision table. The language backbone in the large model has about seventy two billion parameters, but the projector entry he is trying to read says seventy two million. The vision transformer is also much smaller than the language side. Liang's explanation is that much of the knowledge and reasoning still lives in the language model. To study how the data contribute, he points to the more open LLaVA work and to Molmo from AI Two.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 176120
+  },
+  {
+    "id": "change_what_can_come_out",
+    "sub": "到目前为止，这些模型都是在输入端接收图像，在输出端生成文字。如果希望系统也能生成图片，一种办法是再接上一个扩散生成头。Meta 在二〇二四年推出的 Chameleon 试了另一种解法，研究语言的梁老师觉得它尤其有吸引力。既然文本可以表示成离散词元，那就也给图像一套离散词元。这样，请模型画一张图，从它接收的任务来看，就可以像平常请它把一条序列往下写一样。",
+    "tts": "Everything up to this point had images on the input side and text on the output side. You could attach a diffusion head if you wanted a system that could generate pictures too. Chameleon, a Meta project from twenty twenty four, tries a different answer that Liang finds particularly appealing as a language researcher. Give images discrete tokens just as text has discrete tokens. Then asking the model for a picture can look like an ordinary request to continue a sequence.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 177010
+  },
+  {
+    "id": "birds_between_the_words",
+    "sub": "在这个例子里，一位觉得无聊的用户说想看几只鸟。回答可以先说几句话，展示一只鸟，再接着说，然后又放出一张图。两种内容都成了离散符号序列以后，模型就可以学习怎样安排它们的次序，用不着由接口硬性规定末尾只能返回一张图片。同样的图像码也可以放到问题之前，作为输入。这种读写上的对称性就是这条路线的吸引力，而它能不能成立，取决于有没有既值得读、又值得生成的图像码。",
+    "tts": "In the example a bored user asks to see some birds. The reply can begin with text, show a bird, return to text, and then show another picture. Once both kinds of content are sequences of discrete symbols, their order can be learned rather than fixed by an interface that only returns one image at the end. The same image codes can also appear before a question. That symmetry is the attraction here, and it rests on having image codes worth reading and generating.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 177020
+  },
+  {
+    "id": "nearest_entry_in_the_codebook",
+    "sub": "这个办法可以追溯到向量量化变分自编码器。先让编码器在网格的每一个位置各算出一个连续向量。再把向量拿到一组学出来的原型向量旁边做比较，这些原型组成的集合就叫码本。找出离它最近的那一项，只留下该项在码本中的编号。另一个不同的连续向量也有可能被归到完全相同的编号上。原来可以是连续空间里的任意一个点，现在变成了语言模型确实能预测的一个离散选项。",
+    "tts": "The trick goes back to vector quantized variational autoencoders. First let an encoder produce a continuous vector at each position in a grid. Next put that vector beside a learned collection of prototype vectors, called a codebook. Find the entry nearest to it and keep the index of that entry. A different continuous vector can land on the very same index. We have traded an arbitrary point in a continuous space for a choice the language model can actually predict.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 177030
+  },
+  {
+    "id": "learn_by_reconstructing",
+    "sub": "编号选好以后，再从码本中查回对应的向量，让解码器重建图像。把重建出来的结果和原图放在一起比较。训练就是通过重建误差来判断图像码需要保留下哪些差别。选择最近条目这一步本身不可微，所以训练量化器还涉及怎样传递梯度，以及额外的损失项。梁老师讲到这里没有进一步推导它们。对眼前这个问题，重要的分界在于：交给语言模型的是选了哪一项，不是做选择以前那个连续空间里的向量。",
+    "tts": "Having chosen the index, look its vector up again and ask a decoder to reconstruct the image. Compare what comes back with the original. Reconstruction error is how the training process discovers which distinctions the codes need to preserve. The nearest entry decision itself is not differentiable, so training a quantizer also involves handling gradients and additional loss terms. Liang stops short of deriving them. The important boundary for us is that the language model will receive the choices, not the continuous vectors that preceded those choices.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 177040
+  },
+  {
+    "id": "how_many_codes_per_picture",
+    "sub": "把这道分界具体换算成数字。Chameleon 把一张边长五百一十二像素的方图转换为一千零二十四个图像词元。每个位置都要从八千一百九十二个码本条目中选择一个。一千零二十四说的是表示这幅图需要占多少个位置，而码本的大小说的是每个位置分别有多少个候选项。Chameleon 重新训练字节对分词器，在词表中给这些图像码留出位置，这样普通文字和离散的视觉选项就可以出现在同一条序列里。",
+    "tts": "Put some numbers on that boundary. In Chameleon a five hundred and twelve pixel square becomes a sequence of one thousand and twenty four image tokens. Each position selects one of eight thousand one hundred and ninety two codebook entries. One thousand and twenty four counts positions in the picture, while the codebook size counts alternatives at each position. Chameleon trains a new byte pair tokenizer with room for the image codes, so ordinary text and those visual choices can occupy the same sequence.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 177050
+  },
+  {
+    "id": "ordinary_training_unusual_mixture",
+    "sub": "一旦完成词元化，接下来训练 Transformer 的方式看上去就很熟悉了。不论是纯文本、成对的文字与图片，还是两者交错的文档，它做的都是预测下一个符号。第一个阶段占整个训练过程的百分之八十，使用的是这三类大规模无监督数据。余下百分之二十的阶段里，混合数据的一半来自先前那些数据，另一半换成了质量更高的来源。两个阶段之间并不需要另外加一步，把某个投影矩阵和冻结的语言模型对齐。",
+    "tts": "Once tokenization is done, training the transformer looks remarkably familiar. It predicts the next symbol in text, in a text and image pair, or in a document that interleaves both. The first stage occupies eighty percent of training and uses large unsupervised collections of all three kinds. In the last twenty percent, half of the mixture comes from the earlier data and half from higher quality sources. There is no projection matrix to align with a frozen language model in between those stages.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 177060
+  },
+  {
+    "id": "does_one_alphabet_mean_one_problem",
+    "sub": "到这里，很容易觉得最难的部分已经结束了。无论数据原先是哪一种模态，Transformer 在每个位置看到的都是整数，训练规则也都是让它预测下一个整数。先想想根据上下文补全一个熟悉的词，再想想给下一个图像位置选出那一块蓝色的精确色调。从外面看，模型的输入输出接口确实完全一样。可是，让同一个模型学着做这两种预测，就该指望它们在模型内部也表现得一模一样吗？",
+    "tts": "It is tempting to think the difficult part is over. The transformer now sees an integer in every position, whichever kind of data produced it, and the training rule asks for the next integer in both cases. Think about filling in a familiar word from its context, then about choosing the precise shade of blue at the next image position. The interface looks exactly the same from the outside. Should we expect these two prediction problems to behave the same way inside a shared model?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 177070
+  },
+  {
+    "id": "when_the_norms_start_to_grow",
+    "sub": "在这套数据混合里，续写文本的熵往往比续写图像码的熵低。即便你已经认出画的是什么，那个地方依然可能有好几种说得通的色调。Chameleon 团队看到，两种预测任务共享参数后，训练中出现了范数增长和不稳定。一个线索是，把所有未归一化得分都加上同一个偏移量，softmax 得到的概率并不会变。因此，只看预测概率还不错，并不能保证背后那些原始分数始终落在数值表现良好的范围里。",
+    "tts": "For this mixture, the text continuation often has lower entropy than the image continuation. There can be several plausible shades even when the picture already makes sense to you. The Chameleon team saw norms grow and training become unstable as the two kinds of prediction shared parameters. One clue is that adding a common offset to all logits leaves their softmax probabilities unchanged. Good probabilities do not by themselves guarantee that the underlying scores will stay in a well behaved numerical range.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 177080
+  },
+  {
+    "id": "two_places_to_control_scale",
+    "sub": "有两项稳定训练的措施，作用的位置不同。查询与键的归一化控制的是进入注意力点积的那两组向量的尺度。另一项叫作 z 损失，它约束输出端对数归一化因子的增长，正是在那里，原始得分会被变成词元的概率分布。梁老师之所以提到这两项，是因为把所有输入都叫作词元，并没有让困难消失。用这条路确实换来了简单的生成规则，但要让同一个模型能跨模态稳定地训练，还得另外控制它内部的数值尺度。",
+    "tts": "Two stabilizers act at different places. Query and key normalization controls the scale of the vectors whose dot products go into attention. A z loss penalizes growth in the log normalizer at the output, where those scores are turned into a distribution over tokens. Liang mentions both because the difficulty did not disappear just by naming everything a token. The method bought a simple generation rule, but keeping that one model trainable across modalities took additional work on the scales inside it.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 177090
+  },
+  {
+    "id": "what_the_decoder_cannot_restore",
+    "sub": "还有一项代价，在语言模型开始训练之前就已经付出了。如果分词器把两块不同的小字映到了同一个码，解码器只看到这个码，就无从判断原来是哪一个字母。Chameleon 的分词器不擅长重建印满文字的图像，这也给后面能读清多少字设下了上限。以前要让一个只会采样符号的 Transformer 输出图片，离散图像模型是一条很诱人的路。扩散模型给生成提供了另一条可行路线，也就不必那么执着于把每一处细节都塞进离散词表。",
+    "tts": "There is also a cost before training the language model even begins. If the tokenizer gives two patches of small print the same code, a decoder seeing that code cannot tell which letter was there. Chameleon's tokenizer struggles to reconstruct text heavy images, which puts a ceiling on reading them afterward. Discrete image models were an attractive way to get pictures out of a transformer that could sample symbols. Diffusion offered another viable route to generation, and with it less reason to force every detail through a discrete vocabulary.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 177100
+  },
+  {
+    "id": "different_jobs_need_different_details",
+    "sub": "人们常用「原生多模态」形容前沿系统，但从公开演示看不出这些系统内部到底怎样连接。梁老师的猜想是，可以用连续编码器保留有用的视觉信息，让 Transformer 借此推理，再由生成端的扩散模型处理精细之处。回想前面的 CLIP 对比，就能明白为什么两项任务不一定适合共用一个针对相同目标优化的编码器。认出一张图画了什么，容许许多细节悬而未决；可要亲手把这张图画出来，那些细节就必须一一做出选择。",
+    "tts": "People describe frontier systems as natively multimodal, but the public demonstrations do not tell us how their internals are wired. Liang's guess is a continuous encoder to preserve useful visual information, a transformer to reason with it, and diffusion for fine detail on the generation side. The earlier CLIP comparison explains why the jobs need not share an encoder optimized for the same thing. Recognizing what a picture shows can leave many details unspecified that somebody drawing that picture has to settle.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 177110
+  },
+  {
+    "id": "closing_end",
+    "sub": "这幅图里还藏着一项选择：训练时给每一种媒介多大的权重。一段长视频可能在许多连续帧里重复着同样的信息，不能只凭它的词元多，就任由它淹没文本。先想清楚希望模型注意到什么，再问它所用的表示到底可以舍去哪些细节。梁老师在结尾没有给大家布置多模态作业，只留下一个邀请：感兴趣的话，不妨自己训练一个这样的模型，亲眼看看这些选择会带来什么区别。",
+    "tts": "There is one more choice hiding in that picture: how much training weight each medium receives. A long video can repeat the same information across many frames, so its token count alone is a poor reason to let it overwhelm the text. Start with what you want the model to notice, and ask which details its representation can afford to lose. Liang ends without assigning multimodal homework, but with an invitation to try training one of these models and see those choices for yourself.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 177120
+  }
+]
