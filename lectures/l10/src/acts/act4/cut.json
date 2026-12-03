@@ -17,72 +17,166 @@
       "id": "llama_on_one_h100",
       "kind": "body",
       "title": "llama on one h100",
-      "apparatus": "lanes",
+      "apparatus": "H100 and overlapped time tracks",
       "frames": 1928,
       "stableFrames": [
-        917,
-        1639
+        80,
+        146,
+        212,
+        278,
+        343,
+        409,
+        475,
+        541,
+        607,
+        673,
+        739,
+        804,
+        870,
+        936,
+        1002,
+        1068,
+        1134,
+        1199,
+        1265,
+        1331,
+        1397,
+        1463,
+        1529,
+        1595,
+        1660,
+        1726,
+        1792,
+        1858
       ],
       "cues": {
-        "focus": 877,
+        "parameters": 171,
+        "single": 320,
+        "history": 465,
+        "length": 523,
+        "requests": 745,
+        "fixed": 894,
+        "estimate": 1020,
+        "arithmetic": 1254,
+        "aside": 1503,
+        "board": 1742,
         "speechEnd": 1928
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "their",
-          "wordFrame": 877,
+          "cue": "parameters",
+          "word": "thirteen",
+          "wordFrame": 171,
+          "kind": "number"
+        },
+        {
+          "cue": "single",
+          "word": "single",
+          "wordFrame": 320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "one",
+          "wordFrame": 523,
+          "kind": "number"
+        },
+        {
+          "cue": "requests",
+          "word": "requests",
+          "wordFrame": 745,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "lengths",
+          "wordFrame": 894,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimate",
+          "word": "estimate",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arithmetic",
+          "word": "arithmetic",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aside",
+          "word": "aside",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "board",
+          "word": "board",
+          "wordFrame": 1742,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          21,
-          173,
+          0,
+          155,
           "来看一套具体的解码配置："
         ],
         [
-          173,
-          315,
+          155,
+          294,
           "把一百三十亿参数的羊驼二代模型"
         ],
         [
-          315,
-          530,
+          294,
+          398,
           "放在一张 H100 加速卡上。"
         ],
         [
-          530,
-          702,
+          398,
+          645,
           "历史固定在一千零二十四个词元，"
         ],
         [
-          702,
-          814,
+          645,
+          775,
           "这样改变请求数量的时候，"
         ],
         [
-          814,
-          1025,
+          775,
+          936,
           "就不会连各条历史的长度也悄悄改变。"
         ],
         [
-          1025,
-          1275,
+          936,
+          1225,
           "我们估算的是一次解码在理想情况下可以有多快，"
         ],
         [
-          1275,
-          1516,
-          "假定计算能与数据搬运重叠，其余开销先放在一边。"
+          1225,
+          1425,
+          "假定计算能与数据搬运重叠，"
         ],
         [
-          1516,
-          1729,
+          1425,
+          1564,
+          "其余开销先放在一边。"
+        ],
+        [
+          1564,
+          1772,
           "这样一来，整笔计算简单到可以用黑板来推，"
         ],
         [
-          1729,
+          1772,
           1928,
           "而且算出的时间究竟代表什么也很清楚。"
         ]
@@ -92,72 +186,208 @@
       "id": "fixed_weight_intercept",
       "kind": "body",
       "title": "fixed weight intercept",
-      "apparatus": "lanes",
+      "apparatus": "parameter areas and weight intercept",
       "frames": 2312,
       "stableFrames": [
-        1094,
-        1965
+        80,
+        160,
+        240,
+        320,
+        400,
+        480,
+        560,
+        641,
+        721,
+        801,
+        881,
+        961,
+        1041,
+        1121,
+        1201,
+        1281,
+        1361,
+        1441,
+        1521,
+        1601,
+        1681,
+        1762,
+        1842,
+        1922,
+        2002,
+        2082,
+        2162,
+        2242
       ],
       "cues": {
-        "focus": 1054,
+        "input": 400,
+        "output": 443,
+        "feedforward": 622,
+        "query": 797,
+        "key": 825,
+        "value": 837,
+        "projection": 887,
+        "layers": 1073,
+        "width": 1190,
+        "heads": 1339,
+        "count": 1504,
+        "parameters": 1623,
+        "bytes": 1752,
+        "weights": 1853,
+        "weightSize": 1948,
+        "inference": 2251,
         "speechEnd": 2312
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "has",
-          "wordFrame": 1054,
+          "cue": "input",
+          "word": "input",
+          "wordFrame": 400,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feedforward",
+          "word": "three",
+          "wordFrame": 622,
+          "kind": "number"
+        },
+        {
+          "cue": "query",
+          "word": "query",
+          "wordFrame": 797,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "key",
+          "wordFrame": 825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "value",
+          "wordFrame": 837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "projection",
+          "word": "output",
+          "wordFrame": 887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "forty",
+          "wordFrame": 1073,
+          "kind": "number"
+        },
+        {
+          "cue": "width",
+          "word": "five",
+          "wordFrame": 1190,
+          "kind": "number"
+        },
+        {
+          "cue": "heads",
+          "word": "forty",
+          "wordFrame": 1339,
+          "kind": "number"
+        },
+        {
+          "cue": "count",
+          "word": "count",
+          "wordFrame": 1504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parameters",
+          "word": "thirteen",
+          "wordFrame": 1623,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "word": "two",
+          "wordFrame": 1752,
+          "kind": "number"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weightSize",
+          "word": "twenty",
+          "wordFrame": 1948,
+          "kind": "number"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 2251,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          28,
-          201,
-          "先数一数哪部分显存在一个用户都"
+          0,
+          333,
+          "先数一数哪部分显存在一个用户都还没来的时候就已经被占用了。"
         ],
         [
-          201,
-          400,
-          "还没来的时候就已经被占用了。"
+          333,
+          609,
+          "输入和输出两张词表矩阵、"
         ],
         [
-          400,
-          700,
-          "输入和输出两张词表矩阵、每一层的三个前馈矩阵，"
+          609,
+          772,
+          "每一层的三个前馈矩阵，"
         ],
         [
-          700,
+          772,
           965,
           "以及查询、键、值和输出投影，都要算上。"
         ],
         [
           965,
-          1261,
-          "这个解码器有四十层，模型宽度为五千一百二十，"
+          1127,
+          "这个解码器有四十层，"
         ],
         [
-          1261,
-          1431,
+          1127,
+          1329,
+          "模型宽度为五千一百二十，"
+        ],
+        [
+          1329,
+          1481,
           "使用四十个普通注意力头。"
         ],
         [
-          1431,
-          1692,
+          1481,
+          1737,
           "数下来，参数总量略多于一百三十亿个。"
         ],
         [
-          1692,
-          1836,
+          1737,
+          1839,
           "每个参数占两个字节，"
         ],
         [
-          1836,
-          2044,
+          1839,
+          2046,
           "单是权重就要用去约二百六十亿字节，"
         ],
         [
-          2044,
+          2046,
           2312,
           "推理时则不必再为梯度或优化器状态留位置。"
         ]
@@ -167,77 +397,182 @@
       "id": "two_different_twos",
       "kind": "body",
       "title": "two different twos",
-      "apparatus": "lanes",
+      "apparatus": "history, head pair and scalar width",
       "frames": 2137,
       "stableFrames": [
-        1002,
-        1816
+        80,
+        154,
+        227,
+        301,
+        374,
+        448,
+        522,
+        595,
+        669,
+        742,
+        816,
+        890,
+        963,
+        1037,
+        1110,
+        1184,
+        1257,
+        1331,
+        1405,
+        1478,
+        1552,
+        1625,
+        1699,
+        1773,
+        1846,
+        1920,
+        1993,
+        2067
       ],
       "cues": {
-        "focus": 962,
+        "positions": 285,
+        "heads": 477,
+        "width": 609,
+        "layers": 771,
+        "pair": 889,
+        "value": 1005,
+        "bytes": 1167,
+        "scalar": 1263,
+        "byteWidth": 1335,
+        "result": 1454,
+        "sequence": 1781,
+        "objects": 1924,
+        "convert": 2030,
         "speechEnd": 2137
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "key",
-          "wordFrame": 962,
+          "cue": "positions",
+          "word": "one",
+          "wordFrame": 285,
+          "kind": "number"
+        },
+        {
+          "cue": "heads",
+          "word": "forty",
+          "wordFrame": 477,
+          "kind": "number"
+        },
+        {
+          "cue": "width",
+          "word": "one",
+          "wordFrame": 609,
+          "kind": "number"
+        },
+        {
+          "cue": "layers",
+          "word": "forty",
+          "wordFrame": 771,
+          "kind": "number"
+        },
+        {
+          "cue": "pair",
+          "word": "two",
+          "wordFrame": 889,
+          "kind": "number"
+        },
+        {
+          "cue": "value",
+          "word": "value",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "two",
+          "wordFrame": 1167,
+          "kind": "number"
+        },
+        {
+          "cue": "scalar",
+          "word": "scalar",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byteWidth",
+          "word": "two",
+          "wordFrame": 1335,
+          "kind": "number"
+        },
+        {
+          "cue": "result",
+          "word": "eight",
+          "wordFrame": 1454,
+          "kind": "number"
+        },
+        {
+          "cue": "sequence",
+          "word": "sequence",
+          "wordFrame": 1781,
+          "kind": "highlight"
+        },
+        {
+          "cue": "objects",
+          "word": "objects",
+          "wordFrame": 1924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convert",
+          "word": "converts",
+          "wordFrame": 2030,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          20,
-          270,
+          0,
+          188,
           "现在选一条请求，单独盘点它的缓存。"
         ],
         [
-          270,
-          538,
-          "一千零二十四个位置上的每一个位置，都有四十层，"
+          188,
+          446,
+          "一千零二十四个位置上的每一个位置，"
         ],
         [
-          538,
-          673,
-          "每一层又有四十个键值头，"
+          446,
+          811,
+          "都有四十层，每一层又有四十个键值头，每个头的宽度是一百二十八。"
         ],
         [
-          673,
-          864,
-          "每个头的宽度是一百二十八。"
+          811,
+          906,
+          "先乘以二，"
         ],
         [
-          864,
-          1135,
-          "先乘以二，因为一个键和一个值是两个不同的向量，"
+          906,
+          1129,
+          "因为一个键和一个值是两个不同的向量，"
         ],
         [
-          1135,
-          1346,
+          1129,
+          1375,
           "再乘一次二，因为每个标量占两个字节。"
         ],
         [
-          1346,
-          1443,
+          1375,
+          1454,
           "这样算下来，"
         ],
         [
-          1443,
-          1575,
-          "每条序列的缓存需要八亿三千"
+          1454,
+          1852,
+          "每条序列的缓存需要八亿三千八百八十六万零八百字节。"
         ],
         [
-          1575,
-          1733,
-          "八百八十六万零八百字节。"
-        ],
-        [
-          1733,
-          1918,
+          1852,
+          1951,
           "前一个二数的是有几份对象，"
         ],
         [
-          1918,
+          1951,
           2137,
           "后一个二才是把元素个数换算成字节数。"
         ]
@@ -247,67 +582,130 @@
       "id": "private_cache_slope",
       "kind": "body",
       "title": "private cache slope",
-      "apparatus": "lanes",
+      "apparatus": "weight intercept and private cache staircase",
       "frames": 1726,
       "stableFrames": [
-        828,
-        1467
+        80,
+        138,
+        197,
+        255,
+        313,
+        372,
+        430,
+        489,
+        547,
+        605,
+        664,
+        722,
+        780,
+        839,
+        897,
+        956,
+        1014,
+        1072,
+        1131,
+        1189,
+        1247,
+        1306,
+        1364,
+        1423,
+        1481,
+        1539,
+        1598,
+        1656
       ],
       "cues": {
-        "focus": 788,
+        "copy": 205,
+        "intercept": 614,
+        "slope": 799,
+        "multiply": 849,
+        "two": 1116,
+        "prompts": 1244,
+        "keys": 1447,
         "speechEnd": 1726
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "the",
-          "wordFrame": 788,
+          "cue": "copy",
+          "word": "copy",
+          "wordFrame": 205,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intercept",
+          "word": "intercept",
+          "wordFrame": 614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slope",
+          "word": "slope",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiply",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 1116,
+          "kind": "number"
+        },
+        {
+          "cue": "prompts",
+          "word": "prompts",
+          "wordFrame": 1244,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "keys",
+          "wordFrame": 1447,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          21,
-          225,
+          0,
+          152,
           "总占用可以拆成两部分：权重占一个固定数额，"
         ],
         [
-          225,
-          418,
+          152,
+          395,
           "此外批内每条序列各要一份刚算出的缓存。"
         ],
         [
-          418,
-          690,
+          395,
+          656,
           "以批大小为横轴画图时，权重的字节数给出纵轴截距，"
         ],
         [
-          690,
-          928,
+          656,
+          826,
           "每条序列的缓存字节数给出直线斜率。"
         ],
         [
-          928,
-          1060,
-          "不要因为同时使用服务的人变多，"
+          826,
+          1107,
+          "不要因为同时使用服务的人变多，就把截距也乘以人数。"
         ],
         [
-          1060,
-          1209,
-          "就把截距也乘以人数。"
-        ],
-        [
-          1209,
-          1361,
+          1107,
+          1267,
           "即便两个人输入的提示完全不同，"
         ],
         [
-          1361,
-          1453,
+          1267,
+          1422,
           "模型参数还是同一套，"
         ],
         [
-          1453,
+          1422,
           1726,
           "只是为了他们各自的提示算出的键和值通常会不一样。"
         ]
@@ -317,74 +715,170 @@
       "id": "bandwidth_sets_step_time",
       "kind": "body",
       "title": "bandwidth sets step time",
-      "apparatus": "lanes",
+      "apparatus": "byte scale and shared step boundary",
       "frames": 2103,
       "stableFrames": [
-        995,
-        1788
+        80,
+        152,
+        225,
+        297,
+        369,
+        442,
+        514,
+        586,
+        659,
+        731,
+        803,
+        876,
+        948,
+        1020,
+        1093,
+        1165,
+        1237,
+        1310,
+        1382,
+        1454,
+        1527,
+        1599,
+        1671,
+        1744,
+        1816,
+        1888,
+        1961,
+        2033
       ],
       "cues": {
-        "focus": 955,
+        "read": 219,
+        "weights": 268,
+        "caches": 325,
+        "divide": 424,
+        "bandwidth": 585,
+        "seconds": 763,
+        "each": 880,
+        "token": 993,
+        "another": 1246,
+        "linear": 1747,
+        "frequency": 1933,
         "speechEnd": 2103
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "forward",
-          "wordFrame": 955,
+          "cue": "read",
+          "word": "reads",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caches",
+          "word": "caches",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "Divide",
+          "wordFrame": 424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "bandwidth",
+          "wordFrame": 585,
+          "kind": "number"
+        },
+        {
+          "cue": "seconds",
+          "word": "seconds",
+          "wordFrame": 763,
+          "kind": "highlight"
+        },
+        {
+          "cue": "each",
+          "word": "Each",
+          "wordFrame": 880,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "one",
+          "wordFrame": 993,
+          "kind": "number"
+        },
+        {
+          "cue": "another",
+          "word": "adding",
+          "wordFrame": 1246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linearly",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frequency",
+          "word": "frequency",
+          "wordFrame": 1933,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          19,
-          252,
+          0,
+          296,
           "在这个带宽估算里，一步解码要读过整套权重，"
         ],
         [
-          252,
-          442,
+          296,
+          424,
           "也要读过这一批请求所需的缓存。"
         ],
         [
-          442,
-          677,
+          424,
+          724,
           "用相应的字节数除以按每秒字节数计算的带宽，"
         ],
         [
-          677,
-          921,
+          724,
+          880,
           "得到的就是走完这一步需要多少秒。"
         ],
         [
-          921,
-          1156,
+          880,
+          1090,
           "在这段时间内，每条请求都往前走一个词元。"
         ],
         [
-          1156,
-          1412,
-          "历史长度保持不变，每添一条请求就得多读一份缓存，"
+          1090,
+          1246,
+          "历史长度保持不变，"
         ],
         [
-          1412,
-          1613,
+          1246,
+          1484,
+          "每添一条请求就得多读一份缓存，"
+        ],
+        [
+          1484,
+          1709,
           "因此一个用户等待相邻两个词元的时间，"
         ],
         [
-          1613,
-          1776,
+          1709,
+          1870,
           "按这个估算会随批大小线性增长。"
         ],
         [
-          1776,
-          1955,
-          "即使芯片的时钟频率一点也没变，"
-        ],
-        [
-          1955,
+          1870,
           2103,
-          "这个延迟增加的原因也说得通。"
+          "即使芯片的时钟频率一点也没变，这个延迟增加的原因也说得通。"
         ]
       ]
     },
@@ -392,62 +886,151 @@
       "id": "batch_over_step_time",
       "kind": "body",
       "title": "batch over step time",
-      "apparatus": "lanes",
+      "apparatus": "aligned outputs and two batch curves",
       "frames": 1913,
       "stableFrames": [
-        907,
-        1626
+        80,
+        145,
+        211,
+        276,
+        341,
+        406,
+        472,
+        537,
+        602,
+        668,
+        733,
+        798,
+        864,
+        929,
+        994,
+        1059,
+        1125,
+        1190,
+        1255,
+        1321,
+        1386,
+        1451,
+        1517,
+        1582,
+        1647,
+        1712,
+        1778,
+        1843
       ],
       "cues": {
-        "focus": 867,
+        "step": 300,
+        "one": 392,
+        "members": 512,
+        "divide": 545,
+        "small": 908,
+        "weights": 1052,
+        "share": 1141,
+        "larger": 1443,
+        "double": 1695,
+        "gain": 1813,
         "speechEnd": 1913
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "step",
           "word": "step",
-          "wordFrame": 867,
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 392,
+          "kind": "number"
+        },
+        {
+          "cue": "members",
+          "word": "member",
+          "wordFrame": 512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 545,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small",
+          "wordFrame": 908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1052,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "dividing",
+          "wordFrame": 1141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "larger",
+          "word": "larger",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "word": "doubling",
+          "wordFrame": 1695,
+          "kind": "number"
+        },
+        {
+          "cue": "gain",
+          "word": "doubling",
+          "wordFrame": 1813,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          247,
+          0,
+          278,
           "要算吞吐量，分子也必须跟着改变。"
         ],
         [
-          247,
-          525,
+          278,
+          534,
           "一次批量解码会给批内每个成员各生成一个词元，"
         ],
         [
-          525,
-          683,
+          534,
+          742,
           "所以该用成员数除以单步时间，"
         ],
         [
-          683,
-          951,
+          742,
+          896,
           "不能只拿单步时间的倒数当总吞吐量。"
         ],
         [
-          951,
-          1164,
+          896,
+          1127,
           "批次小时，共同承担的权重读取开销很显眼，"
         ],
         [
-          1164,
-          1410,
+          1127,
+          1429,
           "把这笔开销分摊给更多输出就很划算。"
         ],
         [
-          1410,
-          1650,
+          1429,
+          1678,
           "批次大了，缓存这一项也会随分子一起增长，"
         ],
         [
-          1650,
+          1678,
           1913,
           "因此请求数翻倍，换来的总吞吐量未必也能翻倍。"
         ]
@@ -457,69 +1040,139 @@
       "id": "one_request_on_the_curve",
       "kind": "body",
       "title": "one request on the curve",
-      "apparatus": "lanes",
+      "apparatus": "one request and two computed points",
       "frames": 1841,
       "stableFrames": [
-        878,
-        1565
+        80,
+        143,
+        205,
+        268,
+        331,
+        393,
+        456,
+        518,
+        581,
+        644,
+        706,
+        769,
+        832,
+        894,
+        957,
+        1019,
+        1082,
+        1145,
+        1207,
+        1270,
+        1333,
+        1395,
+        1458,
+        1520,
+        1583,
+        1646,
+        1708,
+        1771
       ],
       "cues": {
-        "focus": 838,
+        "with": 0,
+        "one": 65,
+        "cache": 132,
+        "bytes": 236,
+        "millis": 614,
+        "rate": 746,
+        "same": 1364,
+        "move": 1689,
         "speechEnd": 1841
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "four",
-          "wordFrame": 838,
+          "cue": "with",
+          "word": "With",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 65,
+          "kind": "number"
+        },
+        {
+          "cue": "cache",
+          "word": "cache",
+          "wordFrame": 132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "twenty",
+          "wordFrame": 236,
+          "kind": "number"
+        },
+        {
+          "cue": "millis",
+          "word": "eight",
+          "wordFrame": 614,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "one",
+          "wordFrame": 746,
+          "kind": "number"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 1364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "move",
+          "word": "move",
+          "wordFrame": 1689,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          20,
-          211,
+          0,
+          158,
           "当批大小为一时，把权重和缓存相加，"
         ],
         [
-          211,
-          443,
+          158,
+          437,
           "按十进制单位计算，合计约二十六点九吉字节。"
         ],
         [
-          443,
-          635,
+          437,
+          700,
           "按给定带宽折算，每步约八毫秒，"
         ],
         [
-          635,
-          874,
+          700,
+          1043,
           "也就是课上报出的每秒约一百二十四个词元。"
         ],
         [
-          874,
-          969,
-          "在这个特殊位置，"
+          1043,
+          1170,
+          "在这个特殊位置，某一用户的出词速度"
         ],
         [
-          969,
-          1273,
-          "某一用户的出词速度与服务器的总出词速度恰好相同，"
+          1170,
+          1400,
+          "与服务器的总出词速度恰好相同，"
         ],
         [
-          1273,
-          1470,
+          1400,
+          1567,
           "因为服务器现在只为一个用户工作。"
         ],
         [
-          1470,
-          1656,
-          "接下来把批大小从一往上调时，"
-        ],
-        [
-          1656,
+          1567,
           1841,
-          "在两张图上都留下这个点作参照。"
+          "接下来把批大小从一往上调时，在两张图上都留下这个点作参照。"
         ]
       ]
     },
@@ -527,62 +1180,144 @@
       "id": "which_clock_gets_better",
       "kind": "question",
       "title": "which clock gets better",
-      "apparatus": "lanes",
+      "apparatus": "one passenger and sixty-four histories",
       "frames": 1877,
       "stableFrames": [
-        884,
-        1595
+        80,
+        144,
+        208,
+        272,
+        336,
+        400,
+        464,
+        528,
+        592,
+        656,
+        720,
+        784,
+        848,
+        912,
+        975,
+        1039,
+        1103,
+        1167,
+        1231,
+        1295,
+        1359,
+        1423,
+        1487,
+        1551,
+        1615,
+        1679,
+        1743,
+        1807
       ],
       "cues": {
-        "focus": 844,
+        "fill": 62,
+        "batch": 144,
+        "history": 315,
+        "share": 494,
+        "weights": 561,
+        "wait": 777,
+        "caches": 879,
+        "clock": 1071,
+        "counter": 1167,
         "speechEnd": 1877
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "reads",
-          "wordFrame": 844,
+          "cue": "fill",
+          "word": "fill",
+          "wordFrame": 62,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "sixty",
+          "wordFrame": 144,
+          "kind": "number"
+        },
+        {
+          "cue": "history",
+          "word": "history",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "share",
+          "wordFrame": 494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "wait",
+          "wordFrame": 777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caches",
+          "word": "sixty",
+          "wordFrame": 879,
+          "kind": "number"
+        },
+        {
+          "cue": "clock",
+          "word": "clock",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counter",
+          "word": "counter",
+          "wordFrame": 1167,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          185,
+          0,
+          221,
           "假设给这台机器装进六十四条请求，"
         ],
         [
-          185,
-          386,
+          221,
+          442,
           "每条请求的历史都和刚才那条一样长。"
         ],
         [
-          386,
-          572,
+          442,
+          661,
           "整批请求可以共用一次权重读取，"
         ],
         [
-          572,
-          850,
+          661,
+          951,
           "可每个人都得等到读完六十四份缓存的这一步结束。"
         ],
         [
-          850,
-          1103,
+          951,
+          1131,
           "桌上仍放着第一位用户计时用的那只钟，"
         ],
         [
-          1103,
-          1342,
+          1131,
+          1334,
           "再在旁边放一个统计整台服务器产出的计数器。"
         ],
         [
-          1342,
-          1629,
+          1334,
+          1637,
           "如果调服务器的人说，改完批大小以后速度就会变快，"
         ],
         [
-          1629,
+          1637,
           1877,
           "那么这两个量究竟应该是哪一个得到改善？"
         ]
@@ -593,69 +1328,172 @@
       "id": "sixty_four_riders",
       "kind": "body",
       "title": "sixty four riders",
-      "apparatus": "lanes",
+      "apparatus": "sixty-four arrivals at one stop",
       "frames": 1894,
       "stableFrames": [
-        889,
-        1610
+        80,
+        145,
+        209,
+        274,
+        338,
+        403,
+        468,
+        532,
+        597,
+        661,
+        726,
+        791,
+        855,
+        920,
+        984,
+        1049,
+        1113,
+        1178,
+        1243,
+        1307,
+        1372,
+        1436,
+        1501,
+        1566,
+        1630,
+        1695,
+        1759,
+        1824
       ],
       "cues": {
-        "focus": 849,
+        "total": 61,
+        "improves": 248,
+        "bytes": 391,
+        "millis": 569,
+        "rate": 725,
+        "nobody": 937,
+        "single": 1187,
+        "bus": 1292,
+        "carrying": 1396,
+        "efficient": 1536,
+        "passenger": 1733,
+        "leave": 1814,
         "speechEnd": 1894
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "second",
-          "wordFrame": 849,
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 61,
+          "kind": "highlight"
+        },
+        {
+          "cue": "improves",
+          "word": "improves",
+          "wordFrame": 248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "seventy",
+          "wordFrame": 391,
+          "kind": "number"
+        },
+        {
+          "cue": "millis",
+          "word": "twenty",
+          "wordFrame": 569,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "twenty",
+          "wordFrame": 725,
+          "kind": "number"
+        },
+        {
+          "cue": "nobody",
+          "word": "Nobody",
+          "wordFrame": 937,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single",
+          "wordFrame": 1187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bus",
+          "word": "bus",
+          "wordFrame": 1292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "carrying",
+          "word": "carrying",
+          "wordFrame": 1396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "efficient",
+          "word": "efficient",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passenger",
+          "word": "passenger",
+          "wordFrame": 1733,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leave",
+          "word": "leave",
+          "wordFrame": 1814,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          24,
-          249,
+          0,
+          286,
           "改善的是每秒总共能送出多少个词元。"
         ],
         [
-          249,
-          492,
+          286,
+          544,
           "代入公式，这一步要读约七十九点七吉字节，"
         ],
         [
-          492,
-          628,
+          544,
+          680,
           "耗时接近二十四毫秒，"
         ],
         [
-          628,
-          882,
+          680,
+          937,
           "整批请求合计每秒能产出约两千七百个词元。"
         ],
         [
-          882,
-          1085,
-          "没有哪位用户能在自己的那一条对"
+          937,
+          1043,
+          "没有哪位用户能在自己的那一条对话里"
         ],
         [
-          1085,
-          1263,
-          "话里每秒收到两千七百个词元。"
+          1043,
+          1258,
+          "每秒收到两千七百个词元。"
         ],
         [
-          1263,
-          1498,
-          "想想那辆公共汽车：一趟捎上许多人，"
+          1258,
+          1396,
+          "想想那辆公共汽车："
         ],
         [
-          1498,
-          1779,
-          "运力确实可以很高，可对想立即出发的那个乘客来说，"
+          1396,
+          1573,
+          "一趟捎上许多人，运力确实可以很高，"
         ],
         [
-          1779,
+          1573,
           1894,
-          "这趟车未必方便。"
+          "可对想立即出发的那个乘客来说，这趟车未必方便。"
         ]
       ]
     },
@@ -663,79 +1501,144 @@
       "id": "capacity_stops_the_curve",
       "kind": "body",
       "title": "capacity stops the curve",
-      "apparatus": "lanes",
+      "apparatus": "capacity ruler and dashed extrapolation",
       "frames": 2055,
       "stableFrames": [
-        962,
-        1747
+        80,
+        151,
+        221,
+        292,
+        362,
+        433,
+        503,
+        574,
+        644,
+        715,
+        786,
+        856,
+        927,
+        997,
+        1068,
+        1138,
+        1209,
+        1279,
+        1350,
+        1421,
+        1491,
+        1562,
+        1632,
+        1703,
+        1773,
+        1844,
+        1914,
+        1985
       ],
       "cues": {
-        "focus": 922,
+        "batch": 24,
+        "throughput": 409,
+        "smaller": 552,
+        "predicted": 630,
+        "longer": 812,
+        "bytes": 1041,
+        "b200": 1719,
+        "boundary": 1865,
         "speechEnd": 2055
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "required",
-          "wordFrame": 922,
+          "cue": "batch",
+          "word": "two",
+          "wordFrame": 24,
+          "kind": "number"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 409,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smaller",
+          "word": "smaller",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predicted",
+          "word": "predicted",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "longer",
+          "word": "longer",
+          "wordFrame": 812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "two",
+          "wordFrame": 1041,
+          "kind": "number"
+        },
+        {
+          "cue": "b200",
+          "word": "B",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "boundary",
+          "wordFrame": 1865,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          226,
-          "在同一个公式里把请求数提高到二百五十六，"
+          0,
+          247,
+          "在同一个公式里把请求数提高到二百五十六，看看结果怎样。"
         ],
         [
-          226,
-          355,
-          "看看结果怎样。"
+          247,
+          461,
+          "按公式吞吐量还会上升，"
         ],
         [
-          355,
-          557,
-          "按公式吞吐量还会上升，不过增益正在缩小；"
+          461,
+          599,
+          "不过增益正在缩小；"
         ],
         [
-          557,
-          764,
+          599,
+          902,
           "预测的相邻词元间隔则又会拉长。"
         ],
         [
-          764,
-          1016,
+          902,
+          1212,
           "可这时所需显存已经达到约二百四十一吉字节。"
         ],
         [
-          1016,
-          1252,
+          1212,
+          1422,
           "权重和缓存合在一起装不进这张 H100，"
         ],
         [
-          1252,
-          1406,
-          "因此曲线上虽然算得出那个点，"
+          1422,
+          1712,
+          "因此曲线上虽然算得出那个点，这台机器却交不出对应的结果。"
         ],
         [
-          1406,
-          1557,
-          "这台机器却交不出对应的结果。"
+          1712,
+          1930,
+          "换一张显存更大的 B200，可以把容量边界往外推，"
         ],
         [
-          1557,
-          1735,
-          "换一张显存更大的 B200，"
-        ],
-        [
-          1735,
-          1928,
-          "可以把容量边界往外推，可批次扩大以后，"
-        ],
-        [
-          1928,
+          1930,
           2055,
-          "开销依然会随之增加。"
+          "可批次扩大以后，开销依然会随之增加。"
         ]
       ]
     },
@@ -743,147 +1646,348 @@
       "id": "replicas_and_the_asymptote",
       "kind": "body",
       "title": "replicas and the asymptote",
-      "apparatus": "lanes",
+      "apparatus": "per-output traffic and independent replicas",
       "frames": 2225,
       "stableFrames": [
-        1043,
-        1891
+        80,
+        157,
+        234,
+        311,
+        387,
+        464,
+        541,
+        618,
+        695,
+        772,
+        849,
+        925,
+        1002,
+        1079,
+        1156,
+        1233,
+        1310,
+        1386,
+        1463,
+        1540,
+        1617,
+        1694,
+        1771,
+        1848,
+        1924,
+        2001,
+        2078,
+        2155
       ],
       "cues": {
-        "focus": 1003,
+        "large": 484,
+        "share": 531,
+        "tiny": 766,
+        "cache": 954,
+        "switch": 1014,
+        "independent": 1191,
+        "whole": 1296,
+        "devices": 1364,
+        "enough": 1427,
+        "latency": 1695,
+        "aggregate": 1759,
+        "sharding": 1963,
         "speechEnd": 2225
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "A",
-          "wordFrame": 1003,
+          "cue": "large",
+          "word": "large",
+          "wordFrame": 484,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "share",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 766,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "cache",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switch",
+          "word": "different",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independent",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whole",
+          "word": "whole",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "devices",
+          "word": "devices",
+          "wordFrame": 1364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "enough",
+          "word": "enough",
+          "wordFrame": 1427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aggregate",
+          "word": "aggregate",
+          "wordFrame": 1759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharding",
+          "word": "Sharding",
+          "wordFrame": 1963,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          227,
+          0,
+          297,
           "哪怕假想一台容量无限、带宽却保持不变的机器，"
         ],
         [
-          227,
-          457,
+          297,
+          422,
           "在这里也会遇到吞吐量的上限。"
         ],
         [
-          457,
-          755,
-          "批次很大时，每个输出分摊到的权重读取量趋于微小，"
+          422,
+          521,
+          "批次很大时，"
         ],
         [
-          755,
-          995,
+          521,
+          790,
+          "每个输出分摊到的权重读取量趋于微小，"
+        ],
+        [
+          790,
+          1003,
           "但它仍得承担自己的那份缓存流量。"
         ],
         [
-          995,
-          1330,
+          1003,
+          1396,
           "另一种做法是在更多设备上各自运行完整的模型副本。"
         ],
         [
-          1330,
-          1436,
+          1396,
+          1495,
           "只要请求足够多，"
         ],
         [
-          1436,
-          1692,
+          1495,
+          1723,
           "每个副本都可以按原来的延迟服务自己的批次，"
         ],
         [
-          1692,
-          1883,
+          1723,
+          1963,
           "总吞吐量则随副本数增长。"
         ],
         [
-          1883,
-          2076,
-          "至于把同一个模型切分到多台设备上，"
-        ],
-        [
-          2076,
+          1963,
           2225,
-          "那又是另一个问题。"
+          "至于把同一个模型切分到多台设备上，那又是另一个问题。"
         ]
-      ]
+      ],
+      "paper": {
+        "source": "Austin et al., 2025",
+        "ref": "https://jax-ml.github.io/scaling-book/inference/#theoretical-estimates-for-llm-latency-and-throughput"
+      }
     },
     {
       "id": "first_token_rejoins_the_picture",
       "kind": "body",
       "title": "first token rejoins the picture",
-      "apparatus": "lanes",
+      "apparatus": "prefill boundary on the original request axis",
       "frames": 1928,
       "stableFrames": [
-        918,
-        1639
+        80,
+        146,
+        212,
+        278,
+        343,
+        409,
+        475,
+        541,
+        607,
+        673,
+        739,
+        804,
+        870,
+        936,
+        1002,
+        1068,
+        1134,
+        1199,
+        1265,
+        1331,
+        1397,
+        1463,
+        1529,
+        1595,
+        1660,
+        1726,
+        1792,
+        1858
       ],
       "cues": {
-        "focus": 878,
+        "first": 283,
+        "prompt": 400,
+        "prefill": 485,
+        "wait": 600,
+        "quick": 833,
+        "others": 1220,
+        "generation": 1322,
+        "larger": 1366,
+        "throughput": 1549,
+        "measure": 1805,
         "speechEnd": 1928
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "token",
-          "wordFrame": 878,
+          "cue": "first",
+          "word": "first",
+          "wordFrame": 283,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 400,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefill",
+          "word": "prefill",
+          "wordFrame": 485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "wait",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quick",
+          "word": "quick",
+          "wordFrame": 833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "others",
+          "word": "other",
+          "wordFrame": 1220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generation",
+          "word": "generation",
+          "wordFrame": 1322,
+          "kind": "highlight"
+        },
+        {
+          "cue": "larger",
+          "word": "larger",
+          "wordFrame": 1366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 1549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measure",
+          "word": "measure",
+          "wordFrame": 1805,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          23,
-          225,
+          0,
+          197,
           "刚才两张解码曲线里，还有一只钟没有出现。"
         ],
         [
-          225,
-          499,
-          "在第一个词元出来以前，整段提示得先做完预填充，"
+          197,
+          375,
+          "在第一个词元出来以前，"
         ],
         [
-          499,
-          702,
+          375,
+          532,
+          "整段提示得先做完预填充，"
+        ],
+        [
+          532,
+          779,
           "所以开头的等待主要取决于另一项工作。"
         ],
         [
-          702,
-          847,
+          779,
+          908,
           "想让首个词元早点出现，"
         ],
         [
-          847,
-          1033,
+          908,
+          1085,
           "就有理由把预填充批次维持得小一些，"
         ],
         [
-          1033,
-          1238,
+          1085,
+          1288,
           "不让一条已经到达的提示等别的提示凑齐。"
         ],
         [
-          1238,
-          1409,
-          "进入生成阶段，若在乎总吞吐量，"
+          1288,
+          1366,
+          "进入生成阶段，"
         ],
         [
-          1409,
-          1598,
-          "较大的批次反而可能更有吸引力。"
+          1366,
+          1610,
+          "若在乎总吞吐量，较大的批次反而可能更有吸引力。"
         ],
         [
-          1598,
-          1690,
+          1610,
+          1751,
           "选择调节哪个阶段，"
         ],
         [
-          1690,
+          1751,
           1928,
           "与选择用哪一种速度指标来衡量效果，同样重要。"
         ]
