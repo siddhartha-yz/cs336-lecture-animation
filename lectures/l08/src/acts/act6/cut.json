@@ -17,21 +17,100 @@
       "id": "no_strictly_dominant_strategy_matrix",
       "kind": "body",
       "title": "全景权衡总表",
-      "apparatus": "parallel-budget",
+      "apparatus": "strategy-matrix",
       "frames": 2306,
       "stableFrames": [
+        562,
         927,
+        1515,
         2242
       ],
       "cues": {
-        "focus": 867,
+        "table": 562,
+        "weights": 596,
+        "activations": 677,
+        "batch": 747,
+        "bandwidth": 867,
+        "drawback": 1013,
+        "dominates": 1447,
+        "fsdp": 1515,
+        "tp": 1706,
+        "nvlink": 1974,
+        "pipe": 2056,
+        "bubbles": 2250,
         "speechEnd": 2306
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "table",
+          "word": "table",
+          "wordFrame": 562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "parameter",
+          "wordFrame": 596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activations",
+          "word": "activation",
+          "wordFrame": 677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch-size",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
           "word": "bandwidth",
           "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drawback",
+          "word": "drawback",
+          "wordFrame": 1013,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dominates",
+          "word": "dominates",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fsdp",
+          "word": "FSDP",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tp",
+          "word": "TP",
+          "wordFrame": 1706,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
+          "word": "NVLink",
+          "wordFrame": 1974,
+          "kind": "number"
+        },
+        {
+          "cue": "pipe",
+          "word": "PP",
+          "wordFrame": 2056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubbles",
+          "word": "bubbles",
+          "wordFrame": 2250,
           "kind": "highlight"
         }
       ],
@@ -43,8 +122,13 @@
         ],
         [
           125,
+          412,
+          "桥本教授把 DDP、FSDP、PP、TP+SP、CP 与 EP "
+        ],
+        [
+          412,
           576,
-          "桥本教授把 DDP、FSDP、PP、TP+SP、CP 与 EP 列成一张全景对照大表，"
+          "列成一张全景对照大表，"
         ],
         [
           576,
@@ -87,21 +171,99 @@
       "id": "batch_size_budget_resource_accounting",
       "kind": "body",
       "title": "全局批预算守恒",
-      "apparatus": "parallel-budget",
+      "apparatus": "batch-budget",
       "frames": 1951,
       "stableFrames": [
         676,
+        1342,
         1887
       ],
       "cues": {
-        "focus": 616,
+        "budget": 288,
+        "data": 439,
+        "count": 667,
+        "micro": 748,
+        "replicas": 822,
+        "pipeline": 923,
+        "bubbles": 1102,
+        "cap": 1342,
+        "tensor": 1502,
+        "context": 1600,
+        "expert": 1679,
+        "chips": 1770,
         "speechEnd": 1951
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data-parallel",
+          "wordFrame": 439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "M",
+          "wordFrame": 667,
+          "kind": "number"
+        },
+        {
+          "cue": "micro",
+          "word": "b",
+          "wordFrame": 748,
+          "kind": "number"
+        },
+        {
+          "cue": "replicas",
+          "word": "FSDP",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
           "word": "micro-batch",
-          "wordFrame": 616,
+          "wordFrame": 923,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubbles",
+          "word": "bubbles",
+          "wordFrame": 1102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cap",
+          "word": "B",
+          "wordFrame": 1342,
+          "kind": "number"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 1502,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert",
+          "wordFrame": 1679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chips",
+          "word": "GPUs",
+          "wordFrame": 1770,
           "kind": "highlight"
         }
       ],
@@ -148,8 +310,13 @@
         ],
         [
           1562,
+          1752,
+          "唯有 TP+SP、CP 与 EP "
+        ],
+        [
+          1752,
           1951,
-          "唯有 TP+SP、CP 与 EP 能在绝不放大全局批大小的前提下继续往里塞显卡！"
+          "能在绝不放大全局批大小的前提下继续往里塞显卡！"
         ]
       ]
     },
@@ -157,21 +324,100 @@
       "id": "bandwidth_hierarchy_to_axis_mapping",
       "kind": "body",
       "title": "由内向外嵌套映射",
-      "apparatus": "parallel-budget",
+      "apparatus": "hardware-domains",
       "frames": 1957,
       "stableFrames": [
+        944,
         1188,
+        1656,
         1893
       ],
       "cues": {
-        "focus": 1128,
+        "inner": 327,
+        "outer": 411,
+        "tensor": 542,
+        "layers": 791,
+        "nvlink": 944,
+        "context": 1174,
+        "adjacent": 1264,
+        "pipe": 1420,
+        "peer": 1522,
+        "rack": 1656,
+        "fsdp": 1768,
+        "fabric": 1890,
         "speechEnd": 1957
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "NVLink",
-          "wordFrame": 1128,
+          "cue": "inner",
+          "word": "innermost",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outer",
+          "word": "outermost",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "TP",
+          "wordFrame": 542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "every",
+          "wordFrame": 791,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
+          "word": "nine-hundred-gigabyte-per-second",
+          "wordFrame": 944,
+          "kind": "number"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adjacent",
+          "word": "adjacent",
+          "wordFrame": 1264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipe",
+          "word": "Pipeline",
+          "wordFrame": 1420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peer",
+          "word": "point-to-point",
+          "wordFrame": 1522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rack",
+          "word": "inter-rack",
+          "wordFrame": 1656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fsdp",
+          "word": "FSDP",
+          "wordFrame": 1768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fabric",
+          "word": "cluster",
+          "wordFrame": 1890,
           "kind": "highlight"
         }
       ],
@@ -227,21 +473,92 @@
       "id": "compute_to_comm_roofline_derivation",
       "kind": "body",
       "title": "计算通信时间比",
-      "apparatus": "parallel-budget",
+      "apparatus": "overlap-roofline",
       "frames": 1993,
       "stableFrames": [
         1200,
+        1659,
         1929
       ],
       "cues": {
-        "focus": 1140,
+        "roof": 451,
+        "math": 677,
+        "divide": 828,
+        "comm": 887,
+        "link": 1089,
+        "exceeds": 1194,
+        "unit": 1359,
+        "streams": 1501,
+        "hidden": 1659,
+        "below": 1750,
+        "stall": 1909,
         "speechEnd": 1993
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "compute",
-          "wordFrame": 1140,
+          "cue": "roof",
+          "word": "roofline",
+          "wordFrame": 451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "matmul",
+          "wordFrame": 677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comm",
+          "word": "collective",
+          "wordFrame": 887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "link",
+          "word": "link",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exceeds",
+          "word": "exceeds",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 1359,
+          "kind": "number"
+        },
+        {
+          "cue": "streams",
+          "word": "streams",
+          "wordFrame": 1501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "computation",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "below",
+          "word": "dropping",
+          "wordFrame": 1750,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stall",
+          "word": "stalled",
+          "wordFrame": 1909,
           "kind": "highlight"
         }
       ],
@@ -287,21 +604,107 @@
       "id": "fsdp_batch_shrink_crossover_curve",
       "kind": "body",
       "title": "两千词元纯 FSDP 满载",
-      "apparatus": "parallel-budget",
+      "apparatus": "fsdp-crossover",
       "frames": 2447,
       "stableFrames": [
         276,
+        1142,
+        2041,
         2383
       ],
       "cues": {
-        "focus": 216,
+        "pure": 294,
+        "tokens": 674,
+        "flops": 853,
+        "bytes": 939,
+        "bound": 1142,
+        "shrink": 1289,
+        "fixed": 1573,
+        "linear": 1779,
+        "weight": 1866,
+        "cliff": 2041,
+        "tensor": 2212,
+        "pipe": 2271,
+        "restored": 2333,
         "speechEnd": 2447
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "batch",
-          "wordFrame": 216,
+          "cue": "pure",
+          "word": "pure",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "two",
+          "wordFrame": 674,
+          "kind": "number"
+        },
+        {
+          "cue": "flops",
+          "word": "six",
+          "wordFrame": 853,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "word": "six",
+          "wordFrame": 939,
+          "kind": "number"
+        },
+        {
+          "cue": "bound",
+          "word": "compute-bound",
+          "wordFrame": 1142,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "Shrink",
+          "wordFrame": 1289,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 1573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linearly",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "weight",
+          "wordFrame": 1866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cliff",
+          "word": "below",
+          "wordFrame": 2041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "TP",
+          "wordFrame": 2212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipe",
+          "word": "PP",
+          "wordFrame": 2271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restored",
+          "word": "compute-bound",
+          "wordFrame": 2333,
           "kind": "highlight"
         }
       ],
@@ -362,21 +765,92 @@
       "id": "three_step_decision_tree_step1_fit_memory",
       "kind": "body",
       "title": "第一步先塞进显存",
-      "apparatus": "parallel-budget",
+      "apparatus": "replica-fit",
       "frames": 1882,
       "stableFrames": [
         1067,
+        1387,
         1818
       ],
       "cues": {
-        "focus": 1007,
+        "fit": 430,
+        "activations": 548,
+        "hbm": 637,
+        "local": 938,
+        "tensor": 1007,
+        "expert": 1093,
+        "eight": 1185,
+        "exceeds": 1387,
+        "pipe": 1590,
+        "zero": 1685,
+        "fits": 1839,
         "speechEnd": 1882
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "fit",
+          "word": "fit",
+          "wordFrame": 430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activations",
+          "word": "activations",
+          "wordFrame": 548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 637,
+          "kind": "number"
+        },
+        {
+          "cue": "local",
+          "word": "NVLink",
+          "wordFrame": 938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
           "word": "Tensor",
           "wordFrame": 1007,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert",
+          "wordFrame": 1093,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1185,
+          "kind": "number"
+        },
+        {
+          "cue": "exceeds",
+          "word": "exceeds",
+          "wordFrame": 1387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipe",
+          "word": "Pipeline",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "ZeRO-3",
+          "wordFrame": 1685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fits",
+          "word": "fits",
+          "wordFrame": 1839,
           "kind": "highlight"
         }
       ],
@@ -437,21 +911,114 @@
       "id": "three_step_decision_tree_step2_scale_dp",
       "kind": "body",
       "title": "第二步全砸数据并行",
-      "apparatus": "parallel-budget",
+      "apparatus": "replica-scale",
       "frames": 2045,
       "stableFrames": [
         191,
+        1047,
+        1510,
         1981
       ],
       "cues": {
-        "focus": 131,
+        "fits": 152,
+        "stop": 243,
+        "data": 530,
+        "tensor": 745,
+        "eight": 823,
+        "pipe": 872,
+        "sixteen": 914,
+        "replica": 1047,
+        "cluster": 1148,
+        "scale": 1325,
+        "groups": 1510,
+        "accumulate": 1611,
+        "micro": 1714,
+        "utilization": 1939,
         "speechEnd": 2045
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "replica",
-          "wordFrame": 131,
+          "cue": "fits",
+          "word": "fits",
+          "wordFrame": 152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "word": "stop",
+          "wordFrame": 243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "Data",
+          "wordFrame": 530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "TP",
+          "wordFrame": 745,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 823,
+          "kind": "number"
+        },
+        {
+          "cue": "pipe",
+          "word": "PP",
+          "wordFrame": 872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixteen",
+          "word": "sixteen",
+          "wordFrame": 914,
+          "kind": "number"
+        },
+        {
+          "cue": "replica",
+          "word": "GPUs",
+          "wordFrame": 1047,
+          "kind": "number"
+        },
+        {
+          "cue": "cluster",
+          "word": "sixteen-thousand-three-hundred-eighty-four-GPU",
+          "wordFrame": 1148,
+          "kind": "number"
+        },
+        {
+          "cue": "scale",
+          "word": "scale",
+          "wordFrame": 1325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "groups",
+          "word": "groups",
+          "wordFrame": 1510,
+          "kind": "number"
+        },
+        {
+          "cue": "accumulate",
+          "word": "gradient",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "micro",
+          "word": "M",
+          "wordFrame": 1714,
+          "kind": "number"
+        },
+        {
+          "cue": "utilization",
+          "word": "utilization",
+          "wordFrame": 1939,
           "kind": "highlight"
         }
       ],
@@ -497,29 +1064,112 @@
       "id": "megatron_five_golden_rules_checklist",
       "kind": "body",
       "title": "最小模型并行最大数据并行",
-      "apparatus": "parallel-budget",
+      "apparatus": "megatron-rules",
       "frames": 2078,
       "stableFrames": [
         1145,
+        1699,
         2014
       ],
       "cues": {
-        "focus": 1085,
+        "handbook": 151,
+        "rules": 524,
+        "min": 608,
+        "max": 710,
+        "local": 963,
+        "nvlink": 1085,
+        "pipe": 1263,
+        "nodes": 1472,
+        "moe": 1584,
+        "expert": 1699,
+        "context": 1897,
+        "ring": 1961,
         "speechEnd": 2078
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "handbook",
+          "word": "handbook",
+          "wordFrame": 151,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rules",
+          "word": "rules",
+          "wordFrame": 524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "min",
+          "word": "minimize",
+          "wordFrame": 608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "maximize",
+          "wordFrame": 710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "TP",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
           "word": "NVLink",
           "wordFrame": 1085,
+          "kind": "number"
+        },
+        {
+          "cue": "pipe",
+          "word": "Pipeline",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nodes",
+          "word": "nodes",
+          "wordFrame": 1472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "Mixture-of-Experts",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert",
+          "wordFrame": 1699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ring",
+          "word": "Ring",
+          "wordFrame": 1961,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           35,
+          235,
+          "这套极简处方与英伟达 Megatron 官方工业实战手册"
+        ],
+        [
+          235,
           411,
-          "这套极简处方与英伟达 Megatron 官方工业实战手册总结的五条黄金军规严丝合缝，"
+          "总结的五条黄金军规严丝合缝，"
         ],
         [
           411,
@@ -557,22 +1207,100 @@
       "id": "recomputation_utilization_paradox_question",
       "kind": "question",
       "title": "显存塞满算力挨饿",
-      "apparatus": "parallel-budget",
+      "apparatus": "recompute-balance",
       "frames": 1873,
       "holdFrames": 180,
       "stableFrames": [
         1097,
+        1117,
         1809
       ],
       "cues": {
-        "focus": 1037,
+        "paradox": 333,
+        "fills": 572,
+        "full": 581,
+        "hbm": 657,
+        "micro": 835,
+        "underfed": 954,
+        "bubbles": 1037,
+        "why": 1117,
+        "replay": 1205,
+        "drop": 1319,
+        "extra": 1472,
+        "wall": 1720,
         "speechEnd": 1873
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "paradox",
+          "word": "paradox",
+          "wordFrame": 333,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fills",
+          "word": "fills",
+          "wordFrame": 572,
+          "kind": "number"
+        },
+        {
+          "cue": "full",
+          "word": "ninety-nine",
+          "wordFrame": 581,
+          "kind": "number"
+        },
+        {
+          "cue": "hbm",
+          "word": "eighty-gigabyte",
+          "wordFrame": 657,
+          "kind": "number"
+        },
+        {
+          "cue": "micro",
+          "word": "micro-batch",
+          "wordFrame": 835,
+          "kind": "number"
+        },
+        {
+          "cue": "underfed",
+          "word": "underfed",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubbles",
           "word": "bubbles",
           "wordFrame": 1037,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "Why",
+          "wordFrame": 1117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replay",
+          "word": "recomputation",
+          "wordFrame": 1205,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "discarding",
+          "wordFrame": 1319,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extra",
+          "word": "thirty",
+          "wordFrame": 1472,
+          "kind": "number"
+        },
+        {
+          "cue": "wall",
+          "word": "wall-clock",
+          "wordFrame": 1720,
           "kind": "highlight"
         }
       ],
@@ -609,8 +1337,13 @@
         ],
         [
           1448,
+          1657,
+          "在反向传播时白白多烧三成浮点算力重算一遍前向，"
+        ],
+        [
+          1657,
           1873,
-          "在反向传播时白白多烧三成浮点算力重算一遍前向，总训练耗时为什么反而会大幅缩短呢？"
+          "总训练耗时为什么反而会大幅缩短呢？"
         ]
       ]
     },
@@ -618,22 +1351,115 @@
       "id": "recomputation_to_batch_size_reveal",
       "kind": "body",
       "title": "重算腾出海量显存",
-      "apparatus": "parallel-budget",
+      "apparatus": "recompute-balance",
       "frames": 2193,
       "stableFrames": [
         99,
+        1101,
+        1846,
         2129
       ],
       "cues": {
-        "focus": 39,
+        "saved": 39,
+        "flash": 405,
+        "onchip": 500,
+        "replay": 738,
+        "cost": 847,
+        "free": 944,
+        "memory": 1101,
+        "reinvest": 1189,
+        "batch": 1332,
+        "accumulate": 1414,
+        "tensor": 1522,
+        "bubble": 1846,
+        "speed": 1973,
+        "tokens": 2056,
         "speechEnd": 2193
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "saved",
           "word": "HBM",
           "wordFrame": 39,
           "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "word": "FlashAttention",
+          "wordFrame": 405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "onchip",
+          "word": "on-chip",
+          "wordFrame": 500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replay",
+          "word": "recomputation",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "one-third",
+          "wordFrame": 847,
+          "kind": "number"
+        },
+        {
+          "cue": "free",
+          "word": "free",
+          "wordFrame": 944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reinvest",
+          "word": "Reinvesting",
+          "wordFrame": 1189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "larger",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accumulate",
+          "word": "M",
+          "wordFrame": 1414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 1522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubble",
+          "word": "bubble",
+          "wordFrame": 1846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "net",
+          "wordFrame": 1973,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 2056,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -688,21 +1514,99 @@
       "id": "looped_transformer_fsdp_qa_insight",
       "kind": "body",
       "title": "循环权重共享架构",
-      "apparatus": "parallel-budget",
+      "apparatus": "weight-reuse",
       "frames": 1815,
       "stableFrames": [
         500,
+        1209,
         1751
       ],
       "cues": {
-        "focus": 440,
+        "looped": 158,
+        "activation": 250,
+        "repeat": 305,
+        "weights": 440,
+        "depth": 527,
+        "shared": 902,
+        "gather": 976,
+        "needed": 1136,
+        "iteration": 1209,
+        "shrinks": 1326,
+        "psi": 1398,
+        "live": 1617,
         "speechEnd": 1815
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "looped",
+          "word": "Looped",
+          "wordFrame": 158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activation",
+          "word": "activations",
+          "wordFrame": 250,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "repeatedly",
+          "wordFrame": 305,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
           "word": "weights",
           "wordFrame": 440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depth",
+          "word": "depth",
+          "wordFrame": 527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "gather-then-discard",
+          "wordFrame": 976,
+          "kind": "highlight"
+        },
+        {
+          "cue": "needed",
+          "word": "needed",
+          "wordFrame": 1136,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iteration",
+          "word": "iteration",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrinks",
+          "word": "shrinks",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "psi",
+          "word": "psi",
+          "wordFrame": 1398,
+          "kind": "number"
+        },
+        {
+          "cue": "live",
+          "word": "activation",
+          "wordFrame": 1617,
           "kind": "highlight"
         }
       ],
@@ -714,8 +1618,13 @@
         ],
         [
           194,
+          440,
+          "如果未来流行起把同一组层权重反复循环调用十几次的"
+        ],
+        [
+          440,
           649,
-          "如果未来流行起把同一组层权重反复循环调用十几次的「循环权重共享 Transformer」，"
+          "「循环权重共享 Transformer」，"
         ],
         [
           649,
@@ -753,21 +1662,113 @@
       "id": "act6_bridge_to_frontier_case_studies",
       "kind": "body",
       "title": "理论罗盘就绪",
-      "apparatus": "parallel-budget",
+      "apparatus": "case-compass",
       "frames": 1676,
       "stableFrames": [
         973,
+        1276,
         1612
       ],
       "cues": {
-        "focus": 913,
+        "roof": 77,
+        "tree": 167,
+        "fold": 233,
+        "frontier": 499,
+        "cluster": 627,
+        "config": 913,
+        "playbook": 1025,
+        "constraints": 1138,
+        "final": 1276,
+        "megatron": 1330,
+        "olmo": 1485,
+        "gemma": 1499,
+        "llama": 1546,
+        "deepseek": 1614,
         "speechEnd": 1676
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "roof",
+          "word": "roofline",
+          "wordFrame": 77,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tree",
+          "word": "decision",
+          "wordFrame": 167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fold",
+          "word": "complete",
+          "wordFrame": 233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 499,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "accelerators",
+          "wordFrame": 627,
+          "kind": "number"
+        },
+        {
+          "cue": "config",
           "word": "configurations",
           "wordFrame": 913,
+          "kind": "highlight"
+        },
+        {
+          "cue": "playbook",
+          "word": "playbook",
+          "wordFrame": 1025,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constraints",
+          "word": "constraints",
+          "wordFrame": 1138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "final",
+          "word": "Act",
+          "wordFrame": 1276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "megatron",
+          "word": "Megatron's",
+          "wordFrame": 1330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olmo",
+          "word": "OLMo",
+          "wordFrame": 1485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemma",
+          "word": "Gemma",
+          "wordFrame": 1499,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 1546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek",
+          "wordFrame": 1614,
           "kind": "highlight"
         }
       ],
@@ -779,8 +1780,13 @@
         ],
         [
           91,
+          291,
+          "最小化模型并行、TP 锁死八卡以内、"
+        ],
+        [
+          291,
           497,
-          "最小化模型并行、TP 锁死八卡以内、PP 跨机架桥、DP 铺满全局、重算换批大小。"
+          "PP 跨机架桥、DP 铺满全局、重算换批大小。"
         ],
         [
           497,
