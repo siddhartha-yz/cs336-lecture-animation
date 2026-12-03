@@ -32,8 +32,9 @@
 4. **动效平滑度、硬切检测与字幕完整度防复发红线（L02/L03 经验沉淀）**：
    - **严禁旧版 `story.ts` 误判硬切逻辑**：严禁使用 `Math.round(m.x / 24)` / `Math.round(m.y / 24)` 24px 网格分桶、`m.a >= 0.45` 硬阈值或 `|ΔsumA| >= 9.0` + 精确数字文本比对触发 `INTRA_DISSOLVE`（会导致平滑位移、渐变或动态数字误触 18 帧冻帧重影）。必须复用 `src/hard-cuts.ts`（模板见 `production/cs336-lecture-animation/assets/remotion-starter/src/hard-cuts.ts`）的相邻帧 `f-1 → f` 真硬切检测，并接入 `scripts/check-hard-cuts.ts` 自检。
    - **严禁对平滑移动/扫描元素使用 `Math.round` / `Math.floor` 导致离散跳格**：连续位移、扫描指针、焦点亮点与位置插值一律走连续浮点插值（`mix` / `ease`），仅在整数计数读数或离散数组下标处允许取整；同时避免淡入豁免区间与位移起点错位造成的单帧透明度闪烁。
-   - **严禁字幕漏翻或尾空窗（`narration.json` 与 `cut.json` 覆盖红线）**：`narration.json` 中每条 `tts` 的全部句子（尤其是尾句）须完整译入 `sub`；`cut.json` 末条字幕须覆盖至有效口播尾音（扣除 `black_tail` 与经典 `hold` 窗后 `tail_gap <= 60f / 1.0s`），严禁语音未完字幕先消失。7 幕并行开发期 `scripts/check-40m-all.mjs` 的 `clock` 仅比对 `{id, kind, frames, holdFrames}`（不锁 `captions`），但总装合片前须将 `src/data/cut.json` 与 `src/acts/act1..7/cut.json` 100% 同步。
-   - **低负载原生渲染器约定**：`scripts/render-native-canvas.mjs` 须支持 `CS336_NATIVE_WORKERS` 环境变量限流与 `nice 19 / ionice -c 3` 后台低优先级。
+   - **严禁字幕漏翻、拉伸冻结或尾空窗（`narration.json` 与 `cut.json` 覆盖红线）**：`narration.json` 中每条 `tts` 的全部句子（**严禁意译省略英文中段转折从句或独立尾句**，每镜须保持完整 1:1 逐句覆盖）须完整译入 `sub`；`cut.json` 末条字幕须覆盖至有效口播尾音（扣除 `black_tail` 与经典 `hold` 窗后 `tail_gap <= 60f / 1.0s`），且严禁靠把上一条短字幕拉长到 `5–10s` 掩盖漏翻（新讲与审片须通过 `python3 pipeline/check_guardrails.py --strict-sub-coverage lectures/<id>`）。7 幕并行开发期 `scripts/check-40m-all.mjs` 的 `clock` 仅比对 `{id, kind, frames, holdFrames}`（不锁 `captions`），但总装合片前须将 `src/data/cut.json` 与 `src/acts/act1..7/cut.json` 100% 同步。
+   - **低负载原生渲染器约定**：`scripts/render-native-canvas.mjs` 须支持 `CS336_NATIVE_WORKERS` 环境变量限流与 `nice 19 / ionice -c 3` 后台低优先级；`pipeline/render_host.py` 默认使用 `--native-workers 2` 降低白班峰值占用（可显式 `--native-workers N` 覆盖）。
+   - **`/tmp` 内存盘红线（防顶爆 RAM/Swap）**：本机 `/tmp` 为内存盘（tmpfs），**严禁在 `/tmp` 创建大体积抽帧/渲染临时目录**；必须使用 NVMe 磁盘 `local/tmp/`（`dispatch_codex.py`、`render_host.py`、`orchestrate_40m.py` 已默认将子进程 `TMPDIR` 导向 `local/tmp/`），并在脚本结束时及时清理。
 5. **返工原则**：收到 Gemini 的 `REQUEST_CHANGES` 后，只修复被点名的坏镜与相邻接点（可用 `production/cs336-lecture-animation/scripts/locate_feedback.py` 将时间码反查到精确镜号和帧号），不无故重做已验收的镜头，也不改动已锁定的音轨。
 
 ---

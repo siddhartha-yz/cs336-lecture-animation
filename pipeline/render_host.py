@@ -15,6 +15,7 @@ except ImportError:  # pragma: no cover
 
 ROOT = Path(__file__).resolve().parents[1]
 RENDER_LOCK_PATH = Path("/tmp/cs336-host-render.lock")
+DEFAULT_NATIVE_WORKERS = 2
 ACT_BRANCH_RE = re.compile(r"(?:^|/|\b)(l\d{2}(?:-(?:upper|lower))?)[-_](?:\d+m[-_])?act(\d+)\b", re.I)
 ACT_TITLE_RE = re.compile(r"\b(L\d{2}(?:-(?:upper|lower))?)\b.*?\bAct\s*(\d+)\s*(?:/\s*\d+|\b)", re.I)
 LEC_RE = re.compile(r"\b(l\d{2}(?:-(?:upper|lower))?)\b", re.I)
@@ -50,8 +51,31 @@ def default_concurrency(env: dict | None = None, cpu_threads: int | None = None)
     return max(4, min(16, threads // 2))
 
 
-def build_gpu_env(base_env: dict | None = None, concurrency: int | None = None, platform: str = sys.platform) -> dict:
+def ensure_disk_tmpdir(
+    base_env: dict | None = None,
+    root: Path = ROOT,
+    create: bool = True,
+) -> dict:
+    """Route TMPDIR/TMP/TEMP to NVMe disk (<repo>/local/tmp) so /tmp tmpfs never fills RAM/Swap."""
     env = dict(base_env if base_env is not None else os.environ)
+    tmp_dir = (Path(root) / "local" / "tmp").resolve()
+    if create:
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+    tmp_str = str(tmp_dir)
+    env["TMPDIR"] = tmp_str
+    env["TMP"] = tmp_str
+    env["TEMP"] = tmp_str
+    return env
+
+
+def build_gpu_env(
+    base_env: dict | None = None,
+    concurrency: int | None = None,
+    platform: str = sys.platform,
+    root: Path = ROOT,
+    create_tmp: bool = False,
+) -> dict:
+    env = ensure_disk_tmpdir(base_env, root=root, create=create_tmp)
     if has_nvidia_gpu(env, platform):
         env.setdefault("__NV_PRIME_RENDER_OFFLOAD", "1")
         env.setdefault("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
@@ -75,7 +99,8 @@ def resolve_lecture_workdir(lecture_id: str, worktree: str | None = None, root: 
         root_local = root / "local"
         if root_local.is_dir() and not wt_local.exists() and not wt_local.is_symlink():
             wt_local.mkdir(parents=True, exist_ok=True)
-            for sub in ("voice", "music", "renders", "transcripts", "review-frames"):
+            (root_local / "tmp").mkdir(parents=True, exist_ok=True)
+            for sub in ("voice", "music", "renders", "transcripts", "review-frames", "tmp"):
                 src = root_local / sub
                 dst = wt_local / sub
                 if src.exists() and not dst.exists() and not dst.is_symlink():
@@ -149,6 +174,28 @@ def host_render_lock(lock_path: Path = RENDER_LOCK_PATH):
             fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 
+def build_render_env(
+    base_env: dict | None = None,
+    *,
+    concurrency: int | None = None,
+    engine: str = "auto",
+    native_workers: int | None = None,
+    skip_check: bool = False,
+    root: Path = ROOT,
+    create_tmp: bool = True,
+) -> dict:
+    workers = concurrency or default_concurrency(base_env)
+    env = build_gpu_env(base_env=base_env, concurrency=workers, root=root, create_tmp=create_tmp)
+    env["CS336_RENDER_ENGINE"] = engine
+    if native_workers is not None and native_workers >= 1:
+        env["CS336_NATIVE_WORKERS"] = str(native_workers)
+    else:
+        env.setdefault("CS336_NATIVE_WORKERS", str(DEFAULT_NATIVE_WORKERS))
+    if skip_check:
+        env["CS336_SKIP_CHECK"] = "1"
+    return env
+
+
 def render_target(
     target: dict,
     worktree: str | None = None,
@@ -166,14 +213,14 @@ def render_target(
     lec = target["lecture"].lower()
     lec_dir = resolve_lecture_workdir(lec, worktree=worktree, root=root)
     workers = concurrency or default_concurrency()
-    env = build_gpu_env(concurrency=workers)
-    env["CS336_RENDER_ENGINE"] = engine
-    if native_workers is not None and native_workers >= 1:
-        env["CS336_NATIVE_WORKERS"] = str(native_workers)
-    elif env.get("CS336_LOW_LOAD") in ("1", "true"):
-        env.setdefault("CS336_NATIVE_WORKERS", "3")
-    if skip_check:
-        env["CS336_SKIP_CHECK"] = "1"
+    env = build_render_env(
+        concurrency=workers,
+        engine=engine,
+        native_workers=native_workers,
+        skip_check=skip_check,
+        root=root,
+        create_tmp=not dry_run,
+    )
     kind = target["kind"]
 
     if kind == "act":
@@ -240,7 +287,7 @@ def main():
     p.add_argument("--no-cache", action="store_true", help="跳过镜头级内容哈希缓存，强制全量重渲")
     p.add_argument("--skip-check", action="store_true", help="跳过前置重复门禁校验（当上一环节刚通过门禁时使用）")
     p.add_argument("--concurrency", type=int, help="覆盖 Remotion 并发渲染线程数（默认自动取 CPU 线程数一半，上限 16）")
-    p.add_argument("--native-workers", type=int, help="限制原生 Skia 渲染并发 worker 数（如 3，降低本机 CPU/内存占用）")
+    p.add_argument("--native-workers", type=int, help=f"限制原生 Skia 渲染并发 worker 数（默认 {DEFAULT_NATIVE_WORKERS}，降低本机 CPU/内存峰值，可显式覆盖）")
     p.add_argument("--no-replace", action="store_true", help="--shots 模式下复用已存在的镜头 MP4")
     p.add_argument("--dry-run", action="store_true", help="仅打印解析后的命令与环境，不实际执行")
     a = p.parse_args()
@@ -250,6 +297,8 @@ def main():
         info = {
             "nvidia_gpu_available": has_nvidia_gpu(env),
             "default_concurrency": int(env["REMOTION_CONCURRENCY"]),
+            "default_native_workers": int(env.get("CS336_NATIVE_WORKERS", DEFAULT_NATIVE_WORKERS)),
+            "tmpdir": env["TMPDIR"],
             "default_gl_backend": env.get("REMOTION_GL", "vulkan"),
             "prime_offload": env.get("__NV_PRIME_RENDER_OFFLOAD"),
             "glx_vendor": env.get("__GLX_VENDOR_LIBRARY_NAME"),
