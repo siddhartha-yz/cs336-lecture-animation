@@ -1,0 +1,758 @@
+[
+  {
+    "id": "carry_the_rate",
+    "sub": "假设你已经找到一个学习率，用它训练小语言模型，效果很好。现在把网络加宽，照原来的做法再跑一次。还没开始比较模型大小，你原本关心的那条损失曲线可能就已经挪了位置。这正是两讲之前谈到的缩放定律在实践中遇到的一个难题。我们希望小实验能指引大得多的模型怎么训，可做这个实验本身，就得先选定优化器、初始化方式和每次更新的批量。",
+    "tts": "Suppose you have found a learning rate that trains a small language model beautifully. You widen the network and run the same experiment again. The loss curve you cared about may have moved before you even start comparing model sizes. That is a practical problem with the scaling laws we discussed two lectures ago. We want a small experiment to tell us what to train at a much larger scale, but the experiment itself needs an optimizer, an initialization, and a batch size.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 111010
+  },
+  {
+    "id": "after_chinchilla",
+    "sub": "这条熟悉的研究线，从赫斯特尼斯、卡普兰一直延续到 Chinchilla。这条线大致讲到二〇二二年，还没告诉我们今天该怎样把一个开放模型真正训练出来。在这之后，有些很有说服力的证据来自中国团队，他们既发布模型，也公开了模型是怎样训成的。面壁小钢炮 MiniCPM 和深度求索的语言模型面对的调参难题非常相似，却把宝贵的实验次数花在了很不一样的地方。",
+    "tts": "The familiar sequence runs from Hestness to Kaplan to Chinchilla. It takes us roughly to twenty twenty two, not all the way to a recipe for training an open model today. Some of the most informative evidence since then comes from teams in China that have released both models and accounts of how they trained them. Mini C P M and DeepSeek faced much the same tuning problem and decided to spend their experiments quite differently.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 111020
+  },
+  {
+    "id": "small_is_not_free",
+    "sub": "先看小钢炮系列，它在二〇二四年问世时，在十亿到二十亿参数这个量级相当有竞争力。把这些模型称作小模型，在这里容易让人低估训练的代价。你大概还是不愿意把一个十亿参数模型完整训练几百遍，只为事后发现本来应该用哪个设置。这个办法吸引人之处，在于把最费钱的搜索留给远小于目标的网络，让真正的大训练第一次就用上合适的设置。",
+    "tts": "Start with Mini C P M, a family of small models that was competitive in the one to two billion parameter range when it appeared in twenty twenty four. Calling the models small can be a little misleading here. You still would not want to train hundreds of copies of a billion parameter model to discover which setting you should have used. The attraction is to do the expensive part of the search on much smaller networks and get the final run right the first time.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 111030
+  },
+  {
+    "id": "fivefold_gap",
+    "sub": "把这些用来摸规律的模型按参数量从小到大排开。这把梯子从大约九百万参数起步，一直排到约五亿，模型各部分的尺寸也按既定关系一起变化。即便到了最高一级，跟团队真正打算发布的那款较大模型相比，参数量仍相差约五倍。每一级的实验都应该透露下一级会发生什么，而不能只给自己挑出一个特别好的设置。",
+    "tts": "Line up the proxy models in order of size. The ladder starts at about nine million parameters and reaches about half a billion, with the model dimensions scaled in fixed proportions. There is still roughly a factor of five between the top rung and the larger model the team actually wants to release. Each rung should tell us something about the next one, not just identify an excellent setting for itself.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 111040
+  },
+  {
+    "id": "what_mup_changes",
+    "sub": "跨过这段距离有一种办法：先调整模型，使你想沿用的那个量几乎不再挪动。这就是最大更新参数化的想法，通常简称 μP。在这个模型里，它会调整嵌入层的输出大小、每一层加进去的残差增量，以及权重矩阵的初始化尺度。这几项操作分布在变换器的不同部位。之所以要把它们放进同一份训练配方，是因为每一项都会改变同一个学习率在网络内部究竟能推动多大的变化。",
+    "tts": "One way to cross the gap is to arrange things so the quantity you want to transfer hardly moves. That is the idea behind maximal update parametrization, usually called mu P. Here it changes what comes out of the embedding, how large a residual contribution is added at each layer, and how the weight matrices are initialized. These operations live in different places in a transformer. They belong in the same recipe because all of them can change what a given learning rate does inside the network.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 111050
+  },
+  {
+    "id": "one_base_many_steps",
+    "sub": "这套配方还有一个不太熟悉的部分。一个矩阵可以有自己的学习率，用基础学习率的某个倍数来表示，语言模型的输出头也有单独的输出缩放因子。所以，说希望把学习率固定住，指的是在实验中搜索的那个基础学习率。它的意思并不是说，到了更宽的模型，对应的那个矩阵每一步都必须照搬窄模型里完全相同的数值步长。",
+    "tts": "There is a less familiar part of the recipe. A matrix can have a learning rate of its own, expressed as a multiple of the base learning rate, and the language model head has an output scaling of its own as well. So when we say we hope to keep the learning rate fixed, we mean the base rate you search over. We do not mean that a matrix in a wider model must take exactly the same numerical step as its counterpart in the narrower model.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 111060
+  },
+  {
+    "id": "where_is_the_minimum",
+    "sub": "这些改动究竟值不值，可以做一个非常直接的检验。对每种模型大小都扫一遍基础学习率，把最后得到的损失画出来。大模型几乎在图上每处都可能达到更低的损失，所以只比曲线的高低回答不了这个问题。不妨在每条曲线的最低处按住一根手指，只读每根手指在横轴上的位置。沿着规模梯子往上走，如果小模型的设置确实能迁移，这些手指该落在什么地方？",
+    "tts": "There is a direct way to see whether those changes bought us anything. For each model size, sweep the base learning rate and plot the loss you end up with. A larger model might reach a lower loss almost everywhere on the plot, so comparing the heights alone will not answer the question. Imagine putting a finger on the bottom of each curve and reading just its horizontal position. As you move up the ladder, where would those fingers have to land for the transfer to work?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 111070
+  },
+  {
+    "id": "minicpm_aligned_minima",
+    "sub": "在小钢炮的实验中，这些谷底都落在很接近十的负二次方的位置。最小的模型略有偏移，不过即使是它，那个共用的学习率也离曲线上表现最好的区间很近。你可以在便宜到足以反复搜索的模型上选好基础学习率，再把它用到承受不起同样一轮搜索的大模型上。能迁移的是这个选择，各个模型的损失值本身用不着相同。",
+    "tts": "In the Mini C P M experiments the bottoms lie remarkably close to ten to the minus two. The smallest model is a little off, but even there the shared choice lies close to the best part of the curve. You can pick a base rate on a model that is cheap enough to sweep and use it on a model where running the same sweep would be painful. The loss itself need not be the same for that to work.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 111080
+  },
+  {
+    "id": "batch_is_a_new_axis",
+    "sub": "轮到批量，就没有这么省心了。即使已经选好了学习率，我们还得决定每次更新放进去多少个词元。模型大小变了，或者它能读到的文本总量变了，这个问题的答案都可能跟着移动。要看清这个团队怎样挑批量，不妨只取其中一张图，先固定一种模型大小。图上横坐标给出每次更新的批量，纵坐标给出截至这一刻模型已经处理过的词元总数。",
+    "tts": "The batch size does not oblige us in quite the same way. Even after choosing the learning rate, we have to decide how many tokens go into each update. The answer can move as we change the size of the model or the amount of text it gets to read. To see how the team picked a batch, look first at just one of their plots, for one model size. The horizontal coordinate is the batch and the vertical coordinate is how many tokens have been processed.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 111090
+  },
+  {
+    "id": "read_the_columns",
+    "sub": "一列竖排的点，来自一次连续的训练。沿这一列向上走，每次更新的批量始终不变，靠后的点是多训了一段时间之后取的测量值。现在改为横跨这些列来看。在数据量相同的地方，可以比较不同批量达到的损失，再拟合一条曲线来定位最低点。横着读一行，是在比较不同次训练，而竖着读一列，是沿时间追踪同一次训练。因此，要做一次横向比较，手里就必须有多次训练的记录。",
+    "tts": "A vertical column of dots is a single training run. Its batch size stays fixed as we go up the column, and the later dots are measurements taken after more training. Now look across columns instead. At a given amount of data we can compare the losses obtained with different batches and fit a curve to locate the minimum. Reading a row means comparing different runs, whereas reading a column means following one run through time. A horizontal comparison therefore needs several runs.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 111100
+  },
+  {
+    "id": "batch_by_loss",
+    "sub": "在几个不同的词元预算下重复这种读法，模型分别选约九百万、三千万和一亿七千万参数。把这些实验选出的批量重新排一下，就能看出它跟卡普兰论文里临界批量的关系。横轴改为要达到的目标损失，纵轴给出与之相配的批量。在这张图上，更低的损失在左边。沿轴向左移，合适的批量反而增大，在这批实验实际覆盖的范围内，两者呈现出颇为清晰的幂律关系。",
+    "tts": "Repeat that reading at several token budgets and for models of about nine, thirty, and one hundred seventy million parameters. There is another way to organize the resulting choices that recalls the critical batch size in the Kaplan paper. Put the target loss on the horizontal axis and the preferred batch on the vertical axis. The lower losses sit on the left of this plot. As you go left, the preferred batch grows, with a fairly clean power law dependence over the range they tested.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 111110
+  },
+  {
+    "id": "two_knobs_one_budget",
+    "sub": "如果事先就能相当可靠地预估这次训练能达到的损失，这张图就让你能在支付整次训练的代价之前选好批量。可见，即使在同一份报告里，这两个敏感设置的处理方法也不同。一个通过改变参数化变得近乎不动，另一个则是顺着测出的趋势来估计。训练预算究竟该分给参数多少、分给词元多少，仍是一个单独的决定，而要调查这件事，还得付出上述两种办法都没有省掉的一笔开销。",
+    "tts": "If you have a reasonable prediction of the loss your run can reach, that plot gives you a way of choosing the batch before paying for the run. The two sensitive settings have therefore been handled differently even within this one report. One was made nearly invariant and the other was estimated from a trend. There is still a separate decision about how to spend the training budget on parameters versus tokens, and investigating that decision introduces a cost that neither of these tricks has removed.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 111120
+  },
+  {
+    "id": "cosine_has_an_endpoint",
+    "sub": "考虑两次训练，一次计划读四百万条序列，另一次计划读八百万条。采用余弦调度时，眼下该用多大的学习率，取决于你走到了从起点到预定终点的什么位置。第一次训练结束时，它的学习率已经降了下来。而在读完同样多条序列的那一刻，较长的训练本该还在余弦曲线的中途。仅仅接着第一次的终点往下训，得不到第二次本该走的那条轨迹。",
+    "tts": "Consider a run that is going to read four million sequences and another that is going to read eight million. On a cosine schedule the learning rate depends on where you are between the start and the planned end of training. By the time the first run is finished, its rate has already come down. After exactly the same number of sequences the longer run would still be partway along its cosine. You cannot obtain the second trajectory merely by continuing the first one.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 112010
+  },
+  {
+    "id": "restarts_add_up",
+    "sub": "如果这些训练本来就是为了测缩放定律，这就很麻烦。模型大小固定时，你希望取得几个不同数据量的终点，多选一个终点，实际上就换了一整套学习率安排。当所选训练长度等间隔增长时，每次从头开跑，累计开销就随长度档数大致按平方增长。真正费钱的并不是多测一次终点损失。为了让测到的数确实属于那个终点，你不得不把通往那里的训练过程再走一遍。",
+    "tts": "This is awkward if the purpose of the runs is to measure a scaling law. At one model size you would like endpoints at several amounts of data, and at each new endpoint you have effectively changed the whole schedule. With equally spaced training lengths, repeatedly starting at the beginning makes the cumulative bill grow roughly quadratically in the number of lengths. The expensive part is not taking one more loss measurement. It is having to reproduce the history that makes it the right measurement.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 112020
+  },
+  {
+    "id": "trapezoid_three_phases",
+    "sub": "小钢炮采用了预热、恒定、衰减三段式调度，简称 WSD，学习率曲线的形状大致像个梯形。预热用固定的步数，不按最终训练长度的某个固定比例来算。训练的大部分时间保持学习率恒定，到了尾段再比较迅速地把它降下来。典型的衰减阶段约占整次训练的百分之十到二十。至于学习率往零衰减，还是收在峰值的一成左右，则要看采用的具体调度方案。",
+    "tts": "Mini C P M uses what is called warmup stable decay, or W S D, a schedule shaped roughly like a trapezoid. Warm up for a fixed number of steps, rather than a fixed fraction of the eventual run. Hold the learning rate constant through most of training, then decay it quite rapidly at the end. A typical decay takes about ten to twenty percent of the run. One can decay toward zero or finish around a tenth of the peak rate, depending on the schedule in use.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 112030
+  },
+  {
+    "id": "restart_from_the_plateau",
+    "sub": "在学习率还停在平台上时，先把模型的训练状态存为检查点。从这里分出一条支路，把学习率衰减下去，就得到一次完整训练。想再多训一些，就回到那个仍处于恒定阶段的检查点，沿原来的恒定学习率继续走，到更晚的位置再开始一次衰减。分叉之前的每一步，恰好都是这两种训练需要的同一步。两条尾段还是得各付一次钱，可抵达岔口之前那一大段预训练就不必付两次钱了。",
+    "tts": "Now save a checkpoint while the rate is still on the plateau. Branch from it and decay to obtain one finished run. To go farther, return to that same stable checkpoint, continue at the old constant rate, and start another decay later. Everything before the fork is exactly the training you needed in both cases. You do pay for two tails, but you no longer pay twice for the long stretch of pretraining that led to the fork.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 112040
+  },
+  {
+    "id": "the_late_drop",
+    "sub": "将训练中的损失和一条调得很好的余弦基线放在一起看。恒定阶段的表现可能颇让人失望，仿佛这个模型在训练的大部分时间都落在后面。等学习率开始衰减，损失会迅速下降，最终损失能追平余弦调度，有时甚至更低。桥本说，按一些实际训练者的经验，余弦调度有时仍稍占优势。另一种做法值得用，是因为它既能给出相近的终点，又保留了往后延长训练的选择。",
+    "tts": "Compare the loss during training with that of a well tuned cosine run. The stable phase can look distinctly disappointing, as if the model is falling behind for most of its life. Then the decline in learning rate produces a sharp drop in loss and the endpoint can match or occasionally beat the cosine endpoint. Hashimoto notes that practitioners sometimes still prefer cosine by a little. What makes the alternative valuable is getting comparable endpoints and the option to extend the run.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 112050
+  },
+  {
+    "id": "envelope_and_joint_fit",
+    "sub": "给不同尺寸的模型各做一遍分支训练，就有数据量和模型大小两个维度可以研究了。小钢炮既取多条训练曲线的下包络，也联合拟合损失关于模型和数据量的函数，对应 Chinchilla 研究的第一种和第三种方法。联合拟合给出的建议是，每个参数应该配比原来 Chinchilla 估计多得多的文本。桥本觉得曲线的形状说得通，但对这个推论并不那么信服。只要联合拟合的两个指数有所不同，往外推出来的结果就可能相差很远。",
+    "tts": "Repeat the branching procedure for different model sizes and there are now two dimensions to explore. Mini C P M uses the lower envelope across training curves and also fits a joint function of model size and data, the first and third Chinchilla methods. The joint fit suggests using substantially more text per parameter than the original Chinchilla estimate. Hashimoto finds the curves plausible but is less persuaded by that inference. A different pair of fitted exponents can change the extrapolation considerably.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 112060
+  },
+  {
+    "id": "deepseek_lets_rates_move",
+    "sub": "深度求索最早那份语言模型报告，在学习率上走了相反的路。这里说的是稠密模型的报告，时间还在他们后来的混合专家研究之前。他们不通过更换参数化来定住合适的学习率，而是允许它移动，然后设法预测它会移到哪里。团队还想同时预测合适的批量。在每一个较小的算力预算下，为给定的模型定好词元数，实际跑不同的学习率与批量组合，再读出训练结束时的损失。",
+    "tts": "The original DeepSeek language model report takes the opposite route on learning rates. This is the dense model report, before the later work on mixtures of experts. Rather than change the parametrization to hold a preferred learning rate still, let that rate move and try to predict where it goes. The team also wants to predict the batch. At each small compute budget they try combinations of both settings, with a specified token count for a given model, and read out the terminal loss.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 112070
+  },
+  {
+    "id": "fit_near_optima",
+    "sub": "在每张网格上圈出低损失区域，再把选中的配置投到不含嵌入计算的训练算力轴上。报告保留误差相对最低值高出不超过百分之零点二五的配置，所以同一档预算可能贡献多个点。拟合出的批量随算力增长而增大，拟合出的学习率却随算力增长而下降。图上的星号代表真正的大规模训练。星号标的是团队实际采用的设置，并不是为确定直线斜率又补进去的几个小实验。",
+    "tts": "Mark the low loss region in each grid and carry those choices onto an axis of nonembedding training compute. The report keeps settings whose error is within a quarter of one percent of the minimum, so a single budget can contribute several points. The fitted batch increases with compute, while the fitted learning rate decreases. The large runs are the stars on this plot. Those are settings the team actually used, not additional small runs placed there to determine the slope.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 112080
+  },
+  {
+    "id": "a_column_of_rates",
+    "sub": "在双对数坐标上，批量的点排得颇像一条直线。学习率的点就没有这么整齐了，尤其是在纵轴上本来只试过少数几个离散取值的地方。一名学生注意到这张图上一个更基本的问题。竖着取一条很窄的切片，让比较的各次训练所用计算量大致相同，再看其中各个点散得有多开。如果算力本来可以决定学习率，为什么同一档算力下面却出现了这么多不同的学习率？",
+    "tts": "The batch points look reasonably straight on logarithmic axes. The learning rate points are much less obliging, especially where the search has only a few distinct choices along the vertical axis. A student notices something more basic about that picture. Take a narrow vertical slice, so that we are comparing roughly the same number of training operations, and look at the spread of the dots. If compute is supposed to set the learning rate, why do so many different rates appear at the same budget?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 112090
+  },
+  {
+    "id": "budgets_hide_model_size",
+    "sub": "桥本给学生的回答是，这些点对应的模型大小可能不同。即使浮点运算总数相同，也不能由此确定模型参数用了多大规模、又处理了多少词元来凑成这笔预算。此外，近优区域本来就有宽度，较粗的网格能报告的也只有实际试过的学习率档位。有了这些理由，就不宜把拟合直线上的每个位置都读成一个精确的最优值。这与另一个更朴素的观察并不矛盾：用团队选定的那些学习率，确实能把大模型正常训出来。",
+    "tts": "Hashimoto's answer is that the model sizes can differ. Holding the total number of operations fixed does not specify how many of them were spent on parameters and how many on processing more tokens. The near optimal region also has width, and a coarse grid can only report rates it actually tried. These are good reasons not to read a sharp optimum into that straight line. They are compatible with the more modest observation that the chosen rates produced perfectly workable large runs.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 112100
+  },
+  {
+    "id": "two_decays_one_isoflop",
+    "sub": "深度求索也复用了训练中的恒定部分，不过它的学习率分两次下调。在报告公布的配方里，读完百分之八十的词元后第一次下调，读完百分之九十后第二次下调。桥本并没有给出什么非选两次而不选一次的理由。对接下来的实验要紧的是，取得多个终点已经不必那么昂贵。现在固定计算总量，改变模型大小和训练数据之间的分配，这就是 Chinchilla 研究的第二种方法，再去找每条曲线的最低点。",
+    "tts": "DeepSeek also reuses a stable part of training, but its schedule steps down twice. In the reported recipe the first drop comes after eighty percent of the tokens and the second after ninety percent. Hashimoto offers no particular reason to prefer two drops to one. What matters for the next experiment is that endpoints are economical to obtain. Now fix the compute and vary the allocation between model size and data, the second Chinchilla method, and look for the bottom of each curve.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 112110
+  },
+  {
+    "id": "stars_outside_the_fit",
+    "sub": "最后还有一个很让人信服的检验。先在算力较小的区间拟合性能曲线，把它延伸出去，然后才拿七十亿和六百七十亿参数模型的验证损失来对照。两颗星都落在离预测相当近的位置，不过并不与预测完全重合。这项分配实验在相当大的规模上大体复现了 Chinchilla 研究所说的模型与数据权衡。把它和小钢炮放在一起，我们就看到了对付漂移的两条不同路线：让一个设置稳定下来，或者量出它究竟怎样移动。",
+    "tts": "There is a satisfying check at the end. Fit the performance curve at small compute, extend it, and only then compare with the validation losses of the seven billion and sixty seven billion parameter models. The two stars land fairly close to the forecast, though not exactly on it. The allocation experiment broadly reproduces the Chinchilla tradeoff at substantial scale. Alongside Mini C P M we now have two distinct ways of dealing with drift, making a setting stable or measuring how it moves.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 112120
+  },
+  {
+    "id": "qwen_reuses_a_search",
+    "sub": "通义千问的报告有意思，部分原因恰恰是现在交代这套做法只需要很短的篇幅。千问二点五说，先做较小的实验，找出合适的批量和学习率如何变化，再用拟合关系为目标模型定下这两个值。报告还把这套做法推广到了混合专家模型。到了千问三，作者已经可以直接援引先前那套大体相同的策略。深度求索当年要用几张完整图表来交代的决定，如今成了训练配方里简短的一项。",
+    "tts": "The Qwen reports are interesting partly for how little space this procedure now takes. Qwen two point five describes doing smaller experiments to find how the preferred batch and learning rate change, then using the fitted relationship to set them for the intended model. The report extends the procedure to mixtures of experts. In Qwen three the authors can refer back to essentially the same strategy. A decision that was the subject of whole plots in DeepSeek has become a short item in a training recipe.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 113010
+  },
+  {
+    "id": "count_the_active_experts",
+    "sub": "架构一旦变成稀疏的，就有另一个值得花实验资源的选择了。模型一共拥有多少权重，与处理一个词元实际动用多少权重，已不再是同一个数。你可以往候选池里添专家，却并不让任何一个词元比以前多走几个专家。于是，月之暗面团队考察了在不同稀疏度下，损失怎样随算力变化。只知道稠密模型大小和数据量之间的权衡，还回答不了究竟该造多大的专家池。",
+    "tts": "Once the architecture is sparse, there is a different choice worth spending experiments on. The set of weights you own and the set you use for one token are no longer the same size. You might add experts to the pool without sending any one token to more experts than before. The Kimi team therefore studies how loss changes with compute at different levels of sparsity. A dense model versus data tradeoff by itself cannot tell you how large a pool to build.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 113020
+  },
+  {
+    "id": "read_sparsity_at_fixed_compute",
+    "sub": "读月之暗面的曲线时，把训练算力固定住，再竖着比较损失。在测过的范围内，运算次数相同，更稀疏的模型能达到更低的验证损失。这个比较也可以反过来读。在关心的损失值上画一条水平线，看每种模型能在横轴上多靠左的地方到达它。此时横向距离反映的是达到给定质量可以省下多少计算，团队就能把这份节约和增加专家带来的代价放在一起权衡。",
+    "tts": "To read the Kimi curves, hold the training compute still and compare the losses vertically. In the range tested, the sparser models achieve a lower validation loss for the same number of operations. You can also read the comparison the other way round. Draw a horizontal line at the loss you care about and ask how far left each model reaches it. Now the distance measures a saving in compute at a given quality, which is something a team can weigh against the cost of more experts.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 113030
+  },
+  {
+    "id": "forty_eight_is_a_ratio",
+    "sub": "他们为 Kimi K2 选的稀疏度是四十八。这个数是一个比值，并不是说每个词元会交给四十八个专家处理。在三百八十四个路由专家里，每次选中八个，另有一个共享专家单独计算。增大稀疏度在这些实验中确实有帮助，但新增的收益逐渐变小，而越来越大的专家池也会让系统更复杂。团队是在这组权衡中选了一个位置，并没有断定任何时候都是越稀疏越好。",
+    "tts": "Their choice for Kimi K two is a sparsity of forty eight. That number is a ratio, not the count of experts that handle one token. Eight out of three hundred eighty four routed experts are active, with the shared expert accounted for separately. Increasing sparsity had helped in the experiments, but the extra return was diminishing and a growing expert pool complicates the system. The team chose a point on that tradeoff rather than declaring that the sparsest network must always win.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 113040
+  },
+  {
+    "id": "hunyuan_holds_sparsity",
+    "sub": "腾讯混元问的是一个相近的问题，但固定住的变量换了。它先选定稀疏度，再在算力相同的条件下，改变前向计算中实际激活的参数量来作比较。从这些比较中读出较优的激活规模，以及与之配套的训练词元数。桥本报出的比值，约是每个激活参数配九十六个训练词元。「激活」这两个字在这里要认清两次：设计搜索时要认清，读取比值时还要再认清。若拿全部存储的权重数作分母，回答的就是另一个问题了。",
+    "tts": "Hunyuan asks a related question with a different variable held fixed. Choose a sparsity first, then run comparisons at equal compute while changing how many parameters are actually activated. Read off a preferred active size and a corresponding number of training tokens. The ratio quoted in the lecture is about ninety six tokens per active parameter. The word active matters twice here, first in constructing the sweep and again in reading the ratio. Dividing by all the stored weights would answer a different question.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 113050
+  },
+  {
+    "id": "llama_changes_the_target",
+    "sub": "在 Llama 3 的报告里，也能看到那些熟悉的等算力曲线，它们描出损失怎样随词元数变化；较不寻常的一张图却关乎一道道评测题。如果只能预测语言模型的损失，我们还不知道模型在这些题上有多大把握能答对。两种结果用的并不是同一把尺。即使模型在几个候选答案之间的最终选择丝毫没有改变，只要分给正确答案的概率增加，相应的损失就可能改善。",
+    "tts": "Llama three gives us the familiar curves of loss against tokens at equal compute, but the more unusual plot concerns a benchmark. If the only prediction we make is about language model loss, we still do not know how often the model will answer a question correctly. The two outcomes are measured differently. A loss can improve as the model assigns more probability to a correct answer, even if its choice between the available answers has not changed at all.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 113060
+  },
+  {
+    "id": "compute_to_answer_loss",
+    "sub": "美洲驼预测链的第一环，仍然保留了一个连续量。它在评测题的正确答案上按字符计算归一化的负对数似然，再拟合这个数随预训练算力怎样变化。数值越低，表明按这把尺子衡量，模型给标准答案的评分越好。注意，这里测量的对象已不是通常那条预训练曲线所测的对象。正因为量的是下游题目答案的得分，我们接下来才可以尝试把它和这些题的正确率连起来。",
+    "tts": "The first link in the Llama prediction keeps a continuous quantity. For the correct answers on the benchmark, measure normalized negative log likelihood per character, and fit how it changes with pretraining compute. A lower value means the model assigned the reference answer a better score on this scale. Notice the change of object from the usual pretraining curve. This is a measurement on the answers to the downstream questions, which is why we can try to connect it to their accuracy.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 113070
+  },
+  {
+    "id": "loss_to_accuracy",
+    "sub": "在第二张图上，每个模型同时给出一个答案评分，以及实际答对题目的比例。拟合出的 S 形曲线把前者映射到后者，因此原则上可以从拟议的算力预算出发，一直推到评测正确率的预测值。不过，测量点在一些区间内成片地偏离了曲线。桥本的判断是，这个关系很有用，形状也与这种曲线相容，但还不能据此断定正确率只能服从这一条特定的函数曲线。",
+    "tts": "In the second plot each model supplies both that answer score and an observed fraction of questions answered correctly. The fitted sigmoid maps the former into the latter, so in principle you can go from a proposed compute budget all the way to a forecast for the benchmark. The points show some systematic departures from the curve. Hashimoto's reading is that the relationship is useful and consistent with a sigmoid, not that a particular sigmoid has been established as the unique law of accuracy.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 113080
+  },
+  {
+    "id": "minimax_compares_attention",
+    "sub": "稀宇科技为 MiniMax-01 做缩放实验来选架构，所选的既不是学习率，也不是评测正确率的预测方式。候选方案有用归一化指数函数计算权重的全注意力、一种称为闪电注意力的线性机制，以及兼用两者的混合架构。在某一个训练预算上表现良好，并不能排除另一个方案会随算力增长而进步得更快。于是团队比较了每种方案的一整族训练。对于每种架构，他们既能考察损失下降得怎样，也能查看在给定预算下，多大的模型才比较合适。",
+    "tts": "MiniMax zero one uses scaling for an architectural choice rather than a learning rate or an accuracy forecast. Its candidates are full softmax attention, a linear mechanism called lightning attention, and a hybrid that uses both. A good result at one training budget would leave open the possibility that another design improves more quickly as compute grows. So the team compares entire families of runs. For each architecture they can look both at how loss falls and at the model size that makes sense for a given budget.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 113090
+  },
+  {
+    "id": "comparable_is_enough",
+    "sub": "在图中覆盖的范围里，这三种架构的损失变化趋势大致相当，适合各自的模型规模也相当接近。这给最终上线的系统采用混合架构提供了有用的依据。并不是非得测出三个截然不同的指数，这项比较才有信息量。此处真正值得排查的可能性是，一个在小规模上很有希望的架构，到了投入多得多算力的训练中，会不会反而成了明显很差的选择。",
+    "tts": "Across the range shown, the three architectures are broadly comparable in their loss trends and in the sizes of model they call for. That is useful evidence for going ahead with the hybrid in the deployed system. One does not have to find three radically different exponents for the experiment to be informative. Here the important possibility to check was that a promising architecture at small scale might become a distinctly poor choice when trained with a much larger budget.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 113100
+  },
+  {
+    "id": "what_about_posttraining",
+    "sub": "一名学生问，后训练在这一整套分析里应该放在哪里。刚才读过的报告，大多是在比较预训练，而且花了相当大的力气把这些比较做扎实。但真正交到使用者手里的模型还要经过另一个阶段，这个阶段可能改变它所擅长的事情。假设无论前面怎么选，后面这个阶段都是整套训练配方的组成部分。那么，当我们最终关心的是后训练之后的质量，刚才为预训练做的哪些选择仍然应该保持不变？",
+    "tts": "A student asks where posttraining fits into all of this. The reports we just read mostly compare pretraining runs, and they spend considerable effort getting that comparison right. But the model a person uses will go through another stage, which can change what it is good at. Suppose that later stage is going to be part of the recipe whatever we do. Which of the choices we have just made for pretraining should stay the same once we care about quality after posttraining?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 113110
+  },
+  {
+    "id": "coverage_is_an_open_question",
+    "sub": "桥本说，这件事还没有定论。后训练打算做什么，反过来可能改变当初选哪种预训练才有用。已经有早期研究在问，预训练数据的覆盖范围或多样性能否帮助预测后续结果，但还没有令人满意的办法把两个阶段放进同一个拟合配方。这也划出了前面那些结果所能回答的问题范围。怎样选择预训练设置，我们已经有相当具体的做法；要专为后训练的效果去选这套设置，我们的理解就远没有那么完整了。",
+    "tts": "Hashimoto calls that an open question. What you plan to do after pretraining can change which pretraining would have been useful in the first place. There is early work on whether the coverage or diversity of pretraining data can help predict what happens later, but no satisfactory recipe here for fitting the two stages together. This puts a boundary around the preceding results. We have rather concrete ways of choosing a pretraining configuration and a much less complete account of how to choose it for posttraining.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 113120
+  },
+  {
+    "id": "choose_the_inputs",
+    "sub": "要像深度求索那样拟合学习率和批量的漂移，首先就得决定用什么量当横坐标。卡普兰把临界批量和模型最终达到的损失联系起来。深度求索给这两个设置用的都是训练算力。阶跃星辰的研究则把模型大小和数据量拆开来变。在任何人开始估计指数之前，分歧就已经存在了，因为这些研究连送进公式的自变量都不相同。",
+    "tts": "To fit the drift as DeepSeek did, we must decide what to put on the horizontal axis. Kaplan related a critical batch to the loss the model ultimately reaches. DeepSeek used training compute for both settings. The StepFun study instead varies the size of the model and the amount of data separately. The disagreement starts before anyone estimates an exponent, because these groups are not even giving their formulas the same inputs.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 114010
+  },
+  {
+    "id": "grid_is_made_of_runs",
+    "sub": "阶跃星辰在一个刻意设计得很简单的实验上花了大量算力。先选定模型大小和词元预算，联合搜索批量和学习率，再换其他模型规模和词元预算重复搜索。网格里的一个点，就对应着一次真要把模型训出来的实验。平滑的曲面是有了这些观测之后才拟合的。它的用处是把实测结果整理清楚，好让人分辨搜索区间里究竟哪一片有理由被称为最优区。",
+    "tts": "StepFun spends a great deal of compute on a deliberately simple design. Pick a model size and a token budget, sweep batch and learning rate together, then repeat at other sizes and budgets. A dot in that grid represents a model that somebody actually had to train. The smooth surface comes afterwards. Its job is to summarize the measurements well enough that we can tell which part of the search deserves to be called optimal.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 114020
+  },
+  {
+    "id": "slice_one_billion",
+    "sub": "看这一张切片，模型约有十亿个参数，训练预算是一千亿个词元。这两个量在整张图中都保持不动。沿一个方向移动，改变的是每次更新放入多少个词元。沿另一个方向移动，改变的则是所采用的学习率大小。曲面的高度表示一次训练到终点时的损失。这里画的是不同训练配置组成的损失地形，和在一个模型内部移动各个权重所得到的损失地形是两件不同的事。",
+    "tts": "Look at the slice for a model with about one billion parameters trained on one hundred billion tokens. Those two quantities stay fixed for the entire picture. Move in one direction and you change how many tokens go into an update. Move in the other and you change the size of the learning rate. The height is the loss at the end of training. This is a landscape over training configurations, quite different from the loss landscape over the individual weights of a single model.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 114030
+  },
+  {
+    "id": "two_cross_sections",
+    "sub": "先把批量定住，沿学习率的轴移动，再把学习率定住，沿另一个方向走。这两种切片在最低处附近都相当平滑，看上去像碗底。这是从这批训练里观察到的一个颇为幸运的事实。如果在任一方向稍微挪一点，损失就毫无规律地上下跳动，那么即使跑过相当密的一张网格，人也未必知道最优设置落在哪里。可在这里，即使网格没能正好踩中最低点，也足以让人判断该往哪里找。",
+    "tts": "Hold the batch fixed and sweep along the learning rate axis, then hold the rate fixed and sweep in the other direction. Both slices look fairly smooth and bowl shaped near their minima. This is a fortunate empirical fact about these runs. If a small move in either direction produced jagged jumps between unrelated losses, one could train a substantial grid and still have little idea where the best settings lay. Here even a grid that misses the exact bottom tells us where to look.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 114040
+  },
+  {
+    "id": "batch_follows_the_tokens",
+    "sub": "从各张切片中取出表现最好的批量，把它和训练词元总数放进一张双对数图里。用不同颜色区分模型的大小。最醒目的现象是，不同颜色的点大多排在同一条趋势线上，并没有各自分出去形成一族相互错开的曲线。在这组实验里，关于该选多大批量，光知道训练数据总量就已经掌握了最主要的信息。这是一种幂律关系，粗略地说，批量近似随词元数的平方根增长，前面还要乘上一个系数。",
+    "tts": "Take the best batch from each slice and put it against the number of training tokens on logarithmic axes. Color the points by model size. The striking thing is that the colors mostly lie along the same trend instead of peeling away into separate curves. In these experiments the amount of data tells you most of what you need to know about the preferred batch. The dependence is a power law, roughly like the square root of the number of tokens, up to a multiplier.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 114050
+  },
+  {
+    "id": "two_signs_for_the_rate",
+    "sub": "学习率的图就不一样了。固定数据量，更大的模型倾向于用更小的学习率。固定模型大小，并让批量跟着最优配置走，拟合得到的学习率反而会随着可用数据增多而升高。在报告的拟合式中，模型大小的指数约为负零点七一，数据量的指数约为正零点三一。在这里必须留意每次究竟固定了什么，因为这两种改变把学习率推向的是相反的方向。",
+    "tts": "The learning rate plot looks different. At a fixed amount of data, a larger model wants a smaller rate. At a fixed model size, the fitted rate actually rises as more data is available, with the batch chosen along the optimal settings. In the reported fit the model exponent is about minus point seven one and the data exponent is about plus point three one. Keeping track of what was held fixed is essential here, because the two changes point in opposite directions.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 114060
+  },
+  {
+    "id": "do_not_promote_a_sign",
+    "sub": "数据指数为正这一点让桥本有些意外。其他实验提示，连这种依赖关系的方向都可能改变，而不同训练配方之间的差别之一就是学习率调度。在阶跃星辰的图上，这个趋势已经足够清楚，却还不能把它当成每换一份数据或一种调度都得服从的规律。想想实际做训练的人通常怎么选搜索的起点。十的负三次方、十的负四次方附近，都是大家熟悉的初始猜测，并不保证那就是最佳学习率。",
+    "tts": "The positive data exponent surprised Hashimoto. Other experiments suggest that even the direction of that dependence can change, and the learning rate schedule is one place where training recipes differ. The trend is clear enough on the StepFun plot without being a rule one should impose on every new dataset or schedule. Think also of how people choose a starting point in practice. Rates around ten to the minus three or ten to the minus four are familiar guesses, not a guarantee of the optimum.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 114070
+  },
+  {
+    "id": "check_transfer_to_experts",
+    "sub": "有些证据表明，用稠密模型拟合的设置可以带到别的模型上。在混合专家实验里，把激活参数量考虑进去之后，预测的设置离实际测出的最优区相当近。等高线上的一个标记是预测，另一个标记则是实实在在搜索所得的结果。它们靠得近，说明在测过的这些情形中迁移是有效的。这却不意味着比较时可以改用全部存储的参数量，拿它代替每次计算中真正激活的参数量。",
+    "tts": "There is some evidence for carrying the fitted settings beyond the dense models used to obtain them. In the mixture of experts experiments the predicted settings sit reasonably near the measured optima when active parameters are accounted for. One symbol on the contour is a prediction, the other the result of actually searching. Their proximity is evidence for transfer in the cases tested. It is not a reason to replace the number of active parameters by the total number of stored parameters when making the comparison.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 114080
+  },
+  {
+    "id": "change_the_corpus",
+    "sub": "换掉训练数据，这个检验就没有那么稳当了。星号还在原地，等高线却可能挪动，于是合适的学习率和批量都不再恰好落在原公式给出的位置。换句话说，公式选用的自变量仍可能有用，具体系数却值得用新数据再看一遍。对于打算借用公开训练配方的人，这个区别很实际。把模型规模和词元总数配得一模一样，不等于喂给模型的文本就来自同一个分布。",
+    "tts": "Changing the training data is a less comfortable test. The contour can shift under the star, so that the preferred learning rate and batch are no longer quite where the original formula put them. In other words the variables in a formula can remain useful even when its numerical coefficients need another look. This distinction matters for someone borrowing a published recipe. Matching the model size and token count is not the same as giving the model text from the same distribution.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 114090
+  },
+  {
+    "id": "walk_the_joint_path",
+    "sub": "固定模型时增加数据会把学习率往上推，这与算力增长时合适的学习率往下降并不矛盾。沿着 Chinchilla 式的扩展路线走，更大的训练既使用更大的模型，也读更多的数据。两者一同增长时，模型那一项的负指数可以压过数据那一项的正指数。这样一来，方向就与深度求索的拟合相同，学习率下降而批量上升，尽管两边拟合出的幂指数不同，支撑它们的实验也不同。",
+    "tts": "There is no contradiction between an upward data effect at fixed size and a learning rate that goes down as compute goes up. On a Chinchilla style path the bigger run has both a larger model and more data. The negative model exponent can outweigh the positive data exponent as the two grow together. The result points in the same direction as the DeepSeek fit, a falling rate and a rising batch, even though the fitted powers and the underlying experiments are different.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 114100
+  },
+  {
+    "id": "use_the_law_or_search",
+    "sub": "一名学生很直接地问到了实际做决定的关口。既然已经有团队花这么多算力，把网格搜得这么细，自己再扫一遍也许只是在重复他们的劳动。可一次大型预训练恰恰是选错设置会付出高昂代价的地方，而且即便架构很熟悉，也可能换了一种正则化设置。眼下预算有限，又确实有一个模型等着要训，是直接套用别人发表的定律，还是应该自己再做一轮搜索？",
+    "tts": "A student puts the practical question rather neatly. If a team has already spent all that compute searching a well resolved grid, perhaps running your own grid just repeats their work. Yet a large pretraining run is precisely where choosing the wrong setting would be costly, and even a familiar architecture may come with a different choice of regularization. With a finite budget and a model you actually intend to train, should you just use the published law, or should you run a search of your own?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 114110
+  },
+  {
+    "id": "check_your_regime",
+    "sub": "如果新训练接近原先做测量的范围，桥本宁可用拟合出的定律，也不愿意凭空猜一个数。自己需要验证到什么程度，要看手头的预算以及设错一次的代价。一个已经决定投入大规模训练的团队，很可能会重做搜索，尤其是在采用了异常强的权重衰减时。这也有助于理解为什么那么多公开报告都重新做过 Chinchilla 式的实验。把一条线延长并不难，难的是判断两次实验是否足够相似，以至于真的可以共用这条线。",
+    "tts": "Hashimoto would take the fitted law over a guess pulled out of thin air if the new run is close to the regime where it was measured. How much to check depends on the budget and how much an error matters. A team committed to a large run might well repeat the search, especially if it uses unusually strong weight decay. That helps explain why so many reports repeated Chinchilla. Extrapolating a line is easy compared with deciding whether two experiments are similar enough to share it.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 114120
+  },
+  {
+    "id": "the_speedrun_advantage",
+    "sub": "启发了第一次作业的 nanoGPT 小模型速训挑战，给训练者出了一道格外明确的题。目标是在尽可能短的时间内，把一个很小的模型训到指定损失。在这项测试上，Muon 优化器比 Adam 优化器进步明显，每一步额外付出的计算也没有抹掉它在实测用时上的优势。这当然是值得进一步仔细研究 Muon 优化器的好理由。同时，这条观察也有很明确的适用位置，它来自模型规模范围里非常小的那一端。",
+    "tts": "The nano G P T speedrun, which helped inspire the first assignment, poses an unusually clear challenge. Train a very small model to a target loss in as little time as possible. On that benchmark Muon made substantial progress over Adam, and its extra work per step did not wipe out the gain on the clock. That is an excellent reason to look at Muon more closely. It is also a very specific observation about one end of the range of model sizes.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 115010
+  },
+  {
+    "id": "tune_the_baseline",
+    "sub": "Kaiyue Wen 等人展示了，即使模型规模根本没有变，比较结果也能发生多大的变化。在其中一组对照中，AdamW 优化器看起来比其他几种优化器慢得多。把它的学习率从万分之六调到千分之八，到达图中指定损失所需的训练步数就大幅减少。如果只凭第一条曲线宣布取胜，那么看似来自算法进步的一部分收益，其实不过是对照方法没有调好而多付出的代价。",
+    "tts": "Kaiyue Wen and colleagues show how much can change before model scale even enters the picture. In one comparison an AdamW run seems much slower than competing optimizers. Change its learning rate from six times ten to the minus four to eight times ten to the minus three and the number of steps to the indicated loss drops dramatically. If one declared a victory over the first line alone, part of the apparent algorithmic advance would simply be the cost of a poorly tuned baseline.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 115020
+  },
+  {
+    "id": "decay_is_not_interchangeable",
+    "sub": "即使调好了学习率，两种方法的优劣也未必就此分明。在权重衰减实验中，适合 AdamW 优化器和适合 Lion 优化器的取值，落在很不一样的位置。如果仅仅因为较小的衰减对前者合适就给后者也用这个值，后者就会显得比实际能做到的差得多。为后者选到合适的衰减后，两条线的差距就变了。若两种算法对同一个参数的反应不同，那么「两边用完全一样的超参数」这条听起来最公平的规定，实际可能造成很不对等的检验。",
+    "tts": "Tuning the learning rate need not settle the comparison either. In the weight decay experiment the settings that favor AdamW and Lion sit in quite different places. Pick a small decay because it served AdamW well and you can make Lion look unnecessarily bad. Pick a suitable decay for Lion and the gap changes. The fairest sounding instruction, to use exactly the same hyperparameters on both sides, can turn into a very uneven test if the two algorithms respond differently to that parameter.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 115030
+  },
+  {
+    "id": "follow_compute_up",
+    "sub": "现在固定每个参数分到的词元数，把整个训练实验逐步做大。这样一来，数据量就和模型规模绑定在一起，这组比较沿着算力逐渐增加的路线前进。按照定义，把 AdamW 基线加速比设为一，再以它为基准量其他方法。在规模较小的一端，Muon 优化器看上去尤其出色。在 Wen 等人报告的这组对照中，越接近较大规模，它对调好基线的优势就越小，这和只看速训挑战得出的印象确实不同。",
+    "tts": "Now fix the number of tokens per parameter and scale the whole training experiment up. This couples data to model size, so the comparison follows a path of increasing compute. Set the AdamW speedup to one by definition and measure the alternatives against it. Muon looks particularly good at the small end. In the comparison Wen and colleagues report, its advantage over the tuned baseline gets smaller toward the large end, which is a different message from the speedrun result taken on its own.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 115040
+  },
+  {
+    "id": "another_axis_of_scale",
+    "sub": "另有一条同样值得追问的轴。如果每个参数只配很少词元，那么相对于现有数据，模型就很大。某种算法要是恰好带来有用的隐式正则化，在这里可能显得格外出色。如果每个参数要配许多词元，考验的则是模型能多有效地使用有限的参数容量。一种方法在这两种情形里得到的好处，可能一大一小。要是始终保持同一个配比，只顾着训练更大的模型，这种可能性就会完全藏在观测之外。",
+    "tts": "There is a second axis one should be just as curious about. With few tokens per parameter you have a large model relative to the data. An algorithm that supplies some helpful implicit regularization might look especially good there. With many tokens per parameter you are instead asking how efficiently the model can use its limited parameter capacity. A method might benefit one regime more than the other. Running bigger models at just one ratio would leave that possibility entirely out of view.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 115050
+  },
+  {
+    "id": "ratio_check_did_not_reverse",
+    "sub": "在这项具体研究中，改变词元与参数的配比并没有推翻几种方法大致的比较结果。固定模型大小时，随着数据量增加，各优化器的损失曲线仍然维持着相当接近原来的相对位置。之所以能从这个没有反转的结果里学到东西，正是因为有人真的改变了配比并加以检验。单看另一张把模型和数据捆在一起的图，推不出这一点。判断算法收益能否经得起规模变化，训练算力和每参数词元数是两件要分别改变的事。",
+    "tts": "In this particular study changing the token to parameter ratio did not overturn the broad comparison. At fixed model size the loss curves for different optimizers kept fairly similar relative positions as the amount of data grew. That negative result is useful precisely because someone varied the ratio and looked. It would not follow from the other plot, where model and data were tied together. Compute and tokens per parameter are two different things to vary when judging whether an algorithmic gain will survive scale.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 115060
+  },
+  {
+    "id": "marin_publishes_the_miss",
+    "sub": "威尔·赫尔德举了 Marin 项目的一个例子，特别值得看，因为他们把失败的训练也公开了。采用谨慎型 AdamC 更新，并让学习率按批量的平方根缩放，这套配方在较小预算上给出了非常漂亮的拟合。跨出拟合区间后，有一次实际结果差了一点，另一次差得更多，最终有一次训练直接发散。后来改动参数化和优化器，情况有所改善。前面那段笔直的趋势确实是观测证据，却不能替下一个还没跑的点作保。",
+    "tts": "Will Held gives an example from the Marin project that is particularly instructive because the failed runs are visible. A recipe using cautious Adam C and a square root rule for scaling the learning rate with batch size produced a beautiful fit at smaller budgets. Beyond the fitted range one run was a little worse, another considerably worse, and eventually a run diverged. Changes to the parametrization and optimizer helped. The earlier straight stretch had been real evidence, but it did not certify the next point.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 115070
+  },
+  {
+    "id": "momentum_is_a_matrix",
+    "sub": "Muon 优化器特别之处，要从一段常规的动量计算之后看起。先算出梯度，再把它加到经过衰减的上一步动量上。对普通动量法来说，这样就得到了更新权重所需的方向。但变换器里各处参数的形状很不相同。归一化的增益是一条向量，注意力投影或前馈层里的权重却构成一整个矩阵。Muon 优化器的出发点，正是这个矩阵形状本身包含了值得利用的信息。",
+    "tts": "What is unusual about Muon itself begins after a familiar momentum calculation. Compute the gradient and add it to a decayed copy of the previous momentum. For an ordinary momentum method this gives the direction in which to update the weights. But the parameters in a transformer come in quite different shapes. A normalization gain is a vector, whereas the weights in an attention projection or a feedforward layer form a matrix. Muon treats that last piece of information as something worth using.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 115080
+  },
+  {
+    "id": "which_directions_to_normalize",
+    "sub": "取出这个动量矩阵，想想它会怎样作用于输入空间中的不同方向。有些方向会被大幅放大，有些却几乎没有变化，尽管整个更新乘的是同一个基础学习率。Adam 优化器利用以往的梯度，对各个坐标的更新大小分别作调整。矩阵另外提供了一组可供比较的方向。如果希望沿矩阵各个奇异方向的更新都达到相近的强度，究竟应该改变其中的什么，又保留其中的什么？",
+    "tts": "Take the momentum matrix and think about what it does to directions in its input space. Some directions come out greatly amplified and others barely move, even though the same base learning rate multiplies the whole update. Adam adjusts the sizes of individual coordinates using a history of gradients. A matrix gives us a different set of directions to work with. If we wanted an update of comparable strength along its singular directions, what would we change and what would we keep?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 115090
+  },
+  {
+    "id": "flatten_the_spectrum",
+    "sub": "把动量矩阵写成奇异值分解。理想操作保留左右两组奇异向量，把非零的奇异值都换成一。原来大的奇异值缩小，小的变大，两组方向矩阵相乘，就得到乘学习率之前的更新。Muon 优化器用少量只需矩阵乘法的牛顿－舒尔茨迭代来近似这个操作。最后这点很重要：数学上用奇异向量说明它在做什么，并不表示训练者应该在每一步都付出显式分解的代价。",
+    "tts": "Write the momentum in its singular value decomposition. Keep the left and right singular vectors and replace the nonzero singular values by one in the ideal operation. Large singular values shrink, small ones grow, and the product of the two sets of directions becomes the update before learning rate scaling. Muon approximates this operation with a short Newton Schulz iteration using matrix multiplications. That last detail matters because the mathematical description in terms of singular vectors is not the computation you want to pay for at each step.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 115100
+  },
+  {
+    "id": "kimi_trains_with_muon",
+    "sub": "采用矩阵优化器，并不迫使你把同一种方法也用到向量上。矩阵权重可以交给 Muon 优化器，归一化参数仍可以交给 AdamW 优化器之类的算法。真正改变这个想法在实践中地位的，是月之暗面的 Kimi K2。在小模型速训和那些显示收益逐渐缩小的研究之后，确实有一个大模型采用改进版 Muon 优化器完成了训练。开发者碰到了不稳定问题，也为控制这些问题改过方法，因此在大规模上获得验证的是这一套训练配方。",
+    "tts": "A matrix optimizer does not force you to use it for vectors. You can update matrix weights with Muon and still give normalization parameters to an optimizer such as AdamW. What changed the practical status of the idea was Kimi K two. After the speedrun and the studies showing a shrinking gain, an actual large model was trained with a version of Muon. Its developers encountered instabilities and modified the method to control them, so it is this training recipe that was demonstrated at scale.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 115110
+  },
+  {
+    "id": "feasibility_is_not_a_race",
+    "sub": "训出来的模型表现很好，它的训练曲线也值得信赖。不过，那份报告没有在最终训练规模上用相同条件做一遍 AdamW 基线对照，所以训练成功本身并不能量出相对于另一种方法的加速比。这个故事的两面都值得保留。小测试给了大家一个值得追下去的想法，大训练则回答了小规模研究无法敲定的可行性问题。要在那个规模上判定两种方法谁胜谁负，仍然是另外一场实验。",
+    "tts": "The model is good and its training curve is credible. There is nevertheless no matched AdamW ablation at the scale of the final Kimi run in that report, so a successful run does not measure a speedup over the alternative. Both parts of the story deserve to survive. A small benchmark gave people an idea worth pursuing, and the big run answered a question about feasibility that smaller studies could not settle. The head to head comparison at that scale remains a different experiment.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 115120
+  },
+  {
+    "id": "must_the_gpu_factorize",
+    "sub": "一名学生抓住了刚才介绍 Muon 优化器时一个看起来不太对劲的地方。我们写下了两整组奇异向量，还有一列排在对角线上的奇异值，才把更新过程解释清楚。如果模型每走一步，每个权重矩阵都要这样算一遍，听起来工作量可不小。速训成绩是在真实硬件上计时的，所以算出更新这件事本身也要计入成本。在图形处理器上做一次奇异值分解，真的很快吗？",
+    "tts": "A student picks up on an apparent catch in the description of Muon. We have just explained the update by writing down two entire sets of singular vectors and a diagonal list of singular values. That sounds like quite a lot of work to do on every weight matrix, every time the model takes a step. The speedrun was timed on real hardware, so the cost of producing the update matters. Is singular value decomposition actually fast on a graphics processor?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 116010
+  },
+  {
+    "id": "multiply_instead",
+    "sub": "桥本的回答是，不快，但实际实现也没有去做那次分解。它执行有限次数的牛顿－舒尔茨迭代，靠矩阵乘法近似得到动量矩阵正交化的效果。里面其实有三个彼此独立的想法：保留矩阵结构，要求更新具有不同的奇异值分布，再找出能实际执行的计算方法。即使中间那层数学描述十分漂亮，单靠它也造不出一个高效的优化器。",
+    "tts": "No, says Hashimoto, but the implementation is not doing that decomposition. It applies a finite number of Newton Schulz iterations, built from matrix products, to approximate the effect of orthogonalizing the momentum. There are three separate ideas here: preserve the matrix structure, ask for an update with a different spectrum, and find a practical way to produce it. An elegant description of the middle idea would not by itself make an efficient optimizer.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 116020
+  },
+  {
+    "id": "different_optimizers_different_knobs",
+    "sub": "另一名学生问，使用 Muon 优化器的部分和使用 AdamW 优化器的部分，是不是共用一套超参数。答案是，两边的设置并不相同。桥本提到杰里米·伯恩斯坦的一个想法：甚至可以给每一层配自己的优化器，而不只是配自己的学习率。沿这个念头推下去，变换器里的每一类参数都可以有不同的更新规则。学生随即点出了代价：那也得有人去调每一套规则，而桥本坦言自己并不想接这份差事。",
+    "tts": "Another student asks whether the hyperparameters are shared between the Muon part and the AdamW part. They are different. Hashimoto mentions Jeremy Bernstein's suggestion that one might even give each layer its own optimizer, not merely its own learning rate. Push that thought far enough and every distinct kind of transformer parameter could get a different update rule. A student points out the price: somebody would have to tune those rules as well, a job that Hashimoto is not eager to take on.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 116030
+  },
+  {
+    "id": "the_grid_grows",
+    "sub": "接下来的问题问的是各项设置之间的相互影响。把学习率和批量放在一起搜索就已经很贵了，而且这两项都不是和其他所有设置完全独立的。每多一个旋钮就有好几个可选值，完整联合网格的规模也就随旋钮个数呈指数增长。实际做法是先搜最担心、最敏感的设置，尤其是学习率，之后也许再把权重衰减单独扫一遍。这样找到的只是相对于衰减这一项的局部选择，并不是整张多维网格的最优解。",
+    "tts": "The next question concerns interactions. Searching over learning rate and batch together is already expensive, and neither of them is independent of everything else one might set. If each new knob has several possible values, a full joint grid grows exponentially with the number of knobs. The practical response is to search the settings one is most worried about, especially the learning rate, and perhaps follow with a one dimensional sweep of weight decay. That finds a local choice with respect to decay, not the optimum of the entire grid.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 116040
+  },
+  {
+    "id": "width_is_the_experiment",
+    "sub": "现在回到小钢炮所走的那条路。为研究理论问题，暂且只让网络的宽度增加。在标准参数化下，最佳学习率通常会随宽度移动，而最大更新参数化的目标是让最佳基础学习率留在原处。我们可以为不同的参数组改变初始化尺度和学习率，在实际应用中，有时还会调整残差分支的尺度。因此，为了让表面的基础学习率能够迁移，底下相当多的具体设置反而可能必须随宽度改变。",
+    "tts": "Return to the route Mini C P M took. For the theoretical question let only the width of the network increase. In a standard parametrization the best learning rate generally moves with width, whereas the goal of mu P is for the best base rate to stay put. We are allowed to change initialization scales and rates for individual parameter groups, and in applications sometimes the scaling of residual branches. Keeping the base rate transferable may therefore require changing quite a lot underneath it.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 116050
+  },
+  {
+    "id": "cerebras_tests_the_prediction",
+    "sub": "Cerebras 团队在一族模型上检验了这个想法，其中按标准配方训练的模型，参数量从约一亿一直到一百三十亿。并行的最大更新参数化系列训到了二十七亿参数，使用的是在四千万参数代理模型上选好的超参数。值得比较的是两组实测损失各自偏离预测趋势多少，而不只是看哪一个大模型的损失最低。最大更新参数化那一组沿着自己的预测走得更稳。这说明参数化带来的好处除了较易调参，还可能是让人更有理由相信那次缩放预测。",
+    "tts": "Cerebras tested this idea in a family whose standard training runs range from roughly a tenth of a billion to thirteen billion parameters. The mu P runs went up to two point seven billion, using settings from a forty million parameter proxy. Compare the departures from the respective predicted loss trends, rather than just looking at which large model has the lowest loss. The mu P runs track their prediction more steadily. That is evidence that a parametrization can make a scaling exercise easier to trust as well as easier to tune.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 116060
+  },
+  {
+    "id": "two_width_invariants",
+    "sub": "为理解它为什么可能奏效，桥本采用了格雷格·杨、詹姆斯·西蒙和杰里米·伯恩斯坦从矩阵谱出发的解释。先对初始化提出一项要求。把一个输入送进网络，在任何学习发生之前，看一眼某个典型隐藏单元的激活。层变得越来越宽时，这个坐标的典型尺度既不该暴涨，也不该逐渐缩到消失。这说的是激活的量级怎样依赖宽度。它并没有规定面对每一个样本，每一个神经元都得恰好输出数字一。",
+    "tts": "To understand why this could work, Hashimoto uses the spectral account by Greg Yang, James Simon, and Jeremy Bernstein. Start with a demand about initialization. Feed a network an input and inspect a typical hidden activation before any learning takes place. As the layer gets wider, the scale of that coordinate should neither explode nor shrink away. This is a statement about how the magnitude depends on width. There is no requirement for each neuron to produce exactly the number one on each example.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 116070
+  },
+  {
+    "id": "learn_features_after_one_step",
+    "sub": "第二项要求关注走完一步梯度更新之后的变化。一个典型隐藏特征应该发生不可忽略的变化，而且随着宽度增加，这段移动还得维持在同一个量级。这正是这套推理中「特征学习」的含义。在神经切线核所对应的情形里，网络越宽，单个特征的改变量反而可以在极限中消失。即使网络起初的激活尺度完全合适，只要训练开始后这些激活几乎不动，它仍然可能通不过第二项检验。",
+    "tts": "A second demand concerns the change after a gradient step. A typical hidden feature should move an appreciable amount, and that amount should remain of the same order as width grows. This is what feature learning means in this argument. In the neural tangent kernel regime the changes of individual features can vanish in the wide network limit. A network can start out with perfectly respectable activation sizes and still fail this second test if those activations scarcely move when training begins.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 116080
+  },
+  {
+    "id": "from_coordinates_to_length",
+    "sub": "一层有若干个坐标，如果每个坐标的典型大小保持在一的量级，它们的平方和就是层宽的量级。再开平方，就得到整个激活向量的长度，因此向量长度是层宽平方根的量级。用同样的方法也可以核算整条改变量向量的长度。接下来我们会在单个坐标的陈述与整条向量的陈述之间来回切换，所以要留意这个平方根一直跟着哪一个量。",
+    "tts": "If a layer has a certain number of coordinates and their typical size stays of order one, the sum of their squares is of order the width. Its square root, the length of the whole activation vector, is therefore of order the square root of the width. The same bookkeeping applies to the change vector. We will switch between a statement about a coordinate and a statement about a vector, so keep that square root in view.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 116090
+  },
+  {
+    "id": "gaussian_operator_scale",
+    "sub": "取一个深层线性网络，每一层都只是把权重矩阵乘到输入上。把输入宽度称为扇入，把输出宽度称为扇出。如果矩阵各元素是相互独立、均值为零的高斯随机数，标准差为西格玛，那么矩阵谱范数的尺度就是西格玛乘上两个宽度的平方根之和。谱范数告诉我们，单位长度的输入最多会被放大多少倍。无论实际输入指向哪个方向，用这个最大放大倍数乘输入长度，给出的都是输出长度的一个上界。",
+    "tts": "Take a deep linear network, so that a layer simply multiplies its input by a weight matrix. Call the input width fan in and the output width fan out. For independent centered Gaussian entries with standard deviation sigma, the spectral norm is on the scale of sigma times the sum of the square roots of those two widths. The spectral norm tells us the largest amplification of a unit input. Multiplying it by the input length gives an upper bound on the output length, whichever direction the input points.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 116100
+  },
+  {
+    "id": "choose_the_gain",
+    "sub": "假设前一层的向量长度已经处在那一层宽度平方根的量级。所需的输出向量长度，应该随新一层宽度的平方根增长。用后一个目标长度除以前一个输入长度，就得到应该设法实现的放大倍数，也就是扇出除以扇入后再开平方。可以据此挑选高斯标准差，使刚才估计的谱范数正好具有所需的量级。在这段推理里，我们拿上界来估计尺度，可不能把它当成对每个输入都成立的等式。",
+    "tts": "Suppose the preceding layer already has length on the scale of the square root of its width. The desired output length scales as the square root of the new width. Dividing the second length by the first suggests the gain we should arrange, the square root of fan out over fan in. Choose sigma so that the spectral norm just estimated has that scale. In the argument we use the upper bound as a scale estimate, not an equality for every input.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 116110
+  },
+  {
+    "id": "width_in_the_initialization",
+    "sub": "写得具体一些，把所需的增益除以两层宽度各自开平方后的和，就得到这套推理所选的高斯标准差。把它代回去，与宽度有关的因子就会在相应的位置约掉。在刚才采用的近似之下，一层收到长度符合预期的输入向量后，就能把一个长度符合下一层要求的向量继续传下去。到这里，处理的是训练起始时刻激活有多大。至于第一次更新会让这些激活改变多少，上面的计算还没有回答。",
+    "tts": "More explicitly, divide the desired gain by the sum of the square roots of the two widths to get the Gaussian standard deviation in this argument. Plug it back in and the width factors cancel in the right places. A layer receiving a vector of the expected length can now pass one of the appropriate new length onward under the approximation we made. That deals with the size of activations at the start. It says nothing yet about the size of the first change in those activations.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 116120
+  },
+  {
+    "id": "one_example_one_outer_product",
+    "sub": "为了计算一次更新，先在深层线性网络里只取一个训练样本，采用普通的随机梯度下降。在给定的这一层，损失对权重的梯度可以写成一个外积。一边是反向传到层输出处的梯度，另一边是前向计算时从这里通过的输入激活。这种有特殊结构的矩阵，秩最多为一。把它乘以负的学习率，得到的就是这一步中该层权重的改变量。",
+    "tts": "For the update calculation, take one training example and use ordinary stochastic gradient descent in the deep linear network. At a given layer the loss gradient with respect to the weights is an outer product. On one side is the gradient arriving at the layer output, and on the other is the input activation that passed through in the forward pass. This special matrix has rank at most one. Multiplying it by the negative learning rate gives the change in the weights of that layer.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 117010
+  },
+  {
+    "id": "expand_the_new_activation",
+    "sub": "更新之后，新输出是新权重矩阵乘以新的输入激活。减去原输出，再把乘积展开。留下三项：旧矩阵作用于前一层的改变量，矩阵改变量作用于旧输入，以及矩阵改变量作用于输入中发生变化的那一部分。如果顺手写成一阶微分，最后这项很容易就被丢掉。这里比较的是更新前后两个实际输出，所以这第三项要留在乘积展开式里。",
+    "tts": "After learning, the new output is the new weight matrix times the new input activation. Subtract the old output and expand the product. There is the old matrix acting on the change from the preceding layer, the change in the matrix acting on the old input, and the change in the matrix acting on the changed part of the input. The last piece is easy to lose when writing a quick differential. Here we are comparing the two actual outputs, so it stays in the expansion.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 117020
+  },
+  {
+    "id": "how_big_must_the_update_be",
+    "sub": "按归纳假设，前一层的改变量向量，长度已经达到那一层宽度平方根的量级。刚做过的初始化推理也告诉了我们，怎样经由旧矩阵把这个尺度传下去。现在单看其中一项，让新产生的权重增量直接作用于原来的输入。输入向量的长度已知，而输出处的目标改变量也有它所需的长度。为了把这两个长度连接起来，权重增量的谱范数应该处于什么量级？",
+    "tts": "The previous layer is assumed to have a change vector with length on the scale of the square root of its width. The initialization argument already tells us how to pass that scale through the old matrix. Now look at the term where the new weight increment acts directly on the old input. The input length is known, and the target change has the length required at the output. How large should the spectral norm of the weight increment be to connect those two lengths?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 117030
+  },
+  {
+    "id": "match_the_update_norm",
+    "sub": "它需要和原权重矩阵同量级的谱范数，也就是先取输出宽度与输入宽度之比，再对整个比值开平方。对这里的单个样本来说，秩一更新的右奇异方向正好沿着输入本身，所以让更新作用于这个输入就能取到范数的上界。那个混合项的上界也可以控制在同一量级。要由此判断三项之和的大小，还得假设起主导作用的几项没有相互抵消。",
+    "tts": "It needs the same order of spectral norm as the weight matrix itself, the square root of the ratio of output width to input width. For this single example the right direction of the rank one update is the input itself, so applying the update to that input attains the norm bound. The mixed term can be bounded on the same scale. To infer the size of the sum we also assume the leading contributions do not cancel each other.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 117040
+  },
+  {
+    "id": "ask_for_loss_progress",
+    "sub": "还有一个假设，桥本对它尤其存疑。假设在一步训练里损失真能取得不可忽略的进展，而且这份进展相对于宽度保持一的量级。取一阶近似，某一层对损失变化的贡献，是权重梯度和权重更新的内积。在梯度下降中，这两者方向相反；对于秩一矩阵，弗罗贝尼乌斯范数又和谱范数相等。因此，这一层造成的损失变化幅度，可以用这两个矩阵各自谱范数的乘积来估计。",
+    "tts": "There is one more assumption and Hashimoto is particularly uneasy about it. Suppose the loss makes appreciable progress in a step, of order one with respect to width. To first order the change contributed by a layer is the inner product of the weight gradient and the update. Under gradient descent these point in opposite directions, and for a rank one matrix the Frobenius norm and spectral norm agree. The magnitude of the loss contribution is therefore estimated by the product of two spectral norms.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 117050
+  },
+  {
+    "id": "solve_for_the_layer_rate",
+    "sub": "要让这个乘积保持一的量级，梯度范数就得按更新范数的倒数来缩放。用所需的更新范数除以梯度范数，就得到普通梯度下降的学习率尺度。两个平方根约去之后，留下的是扇出与扇入的比值。Adam 优化器采用了不同的更新归一化方式，逐层学习率改为按扇入的倒数来缩放。桥本在这里直接给出了 Adam 优化器的结果，并没有把刚才关于秩一更新的推导说成这个结果的证明。",
+    "tts": "If that product is to stay of order one, the gradient norm should scale like the reciprocal of the update norm. Divide the desired update norm by the gradient norm to get the learning rate for ordinary gradient descent. The square roots disappear, leaving fan out divided by fan in. For Adam the update is normalized differently and the layer rate scales instead as one over fan in. Hashimoto states the Adam result here without pretending that the rank one argument just derived it.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 117060
+  },
+  {
+    "id": "what_moves_under_the_base_rate",
+    "sub": "和熟悉的初始化方法对照一下，后者的标准差正比于扇入平方根的倒数。按谱条件得到的配方还多一个因子：在一和扇出扇入比的平方根之间取较小值。对于把向量维度收窄的一层，这个差别就很要紧。学习率也会变，用 Adam 优化器时，输入越宽，那一层需要的学习率就越小。这样，嵌入层、注意力投影、前馈层矩阵和输出头就可以共用一个基础学习率，再分别乘上各自所需的系数。",
+    "tts": "Compare this with the familiar initialization using a standard deviation proportional to one over the square root of fan in. The spectral prescription has an extra factor, the smaller of one and the square root of fan out over fan in. The difference matters for a layer that narrows. Learning rates change too, with a large input width calling for a smaller layer rate under Adam. The embedding, attention projections, feedforward matrices, and output head can then share a base rate through different multipliers.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 117070
+  },
+  {
+    "id": "test_the_transfer",
+    "sub": "这样做推导，是先规定哪些量应该不变，再倒过来求出满足要求的设置。也可以直接用实验检验这个结果。在卢卡斯·林格尔控制网络宽度的实验里，三个基线模型的宽度分别是一百二十八、五百一十二和二千零四十八。在实际试过的基础学习率中，三者表现最好的位置相同，加上投影偏置的变体也保持了这种一致。应该在各行之间比较最低值落在哪一列，并不是要求不同宽度的模型达到同一个损失。",
+    "tts": "A derivation like this starts from invariants and works backwards to the settings they require. It is also possible to test the result directly. In Lucas Lingle's controlled width experiment the baseline models have widths of one hundred twenty eight, five hundred twelve, and two thousand forty eight. Their best measured base rates line up, and they still line up in a variant with projection biases. Look across the rows for the position of the minimum, not for equal losses at different widths.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 117080
+  },
+  {
+    "id": "when_the_gain_is_trainable",
+    "sub": "现代语言模型的许多细节，都不完全符合刚才的简单理论。采用 SwiGLU 这样的门控激活函数、初始化方式的变化以及采用归一化，都是值得检验的原因，却不意味着迁移一定失效。一个很有说明力的失败情形，是让均方根归一化中的增益参与学习。这时从最窄模型挑出的最优设置，就不再能可靠地预测其他宽度的最优点。在被研究的这些网络里，拿掉可学习增益往往对表现影响很小，所以导致这项检验失败的是相当具体的一个部件。",
+    "tts": "Many details of a modern language model do not coincide with the simple theory. Gated activations such as SwiGLU, changes to initialization, and the use of normalization are all reasons to check, not automatic reasons for transfer to fail. One instructive failure is learning the gain in root mean square normalization. The smallest width no longer gives a reliable optimum for the others. In the networks studied one can often remove the learnable gains with little performance cost, so the failing component is quite specific.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 117090
+  },
+  {
+    "id": "signs_and_weight_decay",
+    "sub": "Lion 优化器依据带动量的梯度估计取符号来更新，在这项测试里也破坏了迁移。桥本指出，它与 Muon 优化器在改变更新幅度的思路上有些相通，但没有据此断定两种优化器一定会表现得一样。另一项明显的失败出现在较强的解耦权重衰减下。当衰减系数为零点一时，最小模型选出的学习率错过了较宽模型的最佳选择。这项实验检验的是完整的训练配方，而不是脱离其他设置、孤立存在的一种参数化。",
+    "tts": "Lion, an optimizer that uses the sign of a momentum based gradient estimate, also spoils the transfer in this test. Hashimoto notes a family resemblance to Muon in the idea of changing update magnitudes, without concluding that the two optimizers must behave alike. Another marked failure comes with strong decoupled weight decay. At a decay of one tenth the best rate on the smallest model misses the choice on the larger widths. The experiment tests the whole recipe, not a parametrization in isolation.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 117100
+  },
+  {
+    "id": "keep_both_tools",
+    "sub": "即便看过这些失败，也仍然有充分理由把最大更新参数化保留为一项可用的工具。在标准参数化下，随着网络加宽，最佳基础学习率的位置可能移动很远。在多项控制变量的比较中，采用最大更新参数化后这个位置移动得小得多，而这正是它一开始想解决的问题。弄清它能用到什么程度，仍然是一个没有解决的研究问题。像深度求索那样直接拟合合适学习率的漂移规律，也仍是一条有希望的替代路线。",
+    "tts": "Even with those failures, there is a good reason to keep mu P in the toolkit. Under a standard parametrization the best base rate can move a long way as width increases. In a number of the controlled comparisons it moves much less with mu P, which is exactly the problem the method set out to solve. It remains an active research problem to understand its limits. Directly fitting the drift of the preferred learning rate, as DeepSeek did, remains a promising alternative.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 117110
+  },
+  {
+    "id": "closing_end",
+    "sub": "在实践中，人们确实用缩放定律来选架构、优化器和超参数。把那条线画出来，是这件事看起来最像一门科学的部分。判断这条线究竟能合理地延伸多远，则仍然是一门靠经验掌握的手艺。更合适的参数化、或者仔细做过的一轮搜索，都能提高大规模训练成功的机会，但眼下还没有一招制胜的办法。也许明年的课会有一节能说这个问题已经解决，不过现在还没到那一步。非常感谢大家。我可以在课后接着回答问题。",
+    "tts": "In practice people use scaling laws to choose architectures, optimizers, and hyperparameters. Drawing the line is the part that looks like a science. Deciding how far it is reasonable to extend that line is where much of the art still lies. A better parametrization or a careful search can improve the odds of a large run succeeding, but there is no silver bullet yet. Maybe next year there will be a module saying the problem is solved, but not quite yet. Thanks a lot. I can take questions afterwards.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 117120
+  }
+]
