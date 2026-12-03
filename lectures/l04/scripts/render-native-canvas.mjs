@@ -291,6 +291,13 @@ async function runWorkerJob(){
   }
 }
 
+export function nativeWorkerCount(sceneCount,workers,defaultCount,env=process.env){
+  const n=Number(env.CS336_NATIVE_WORKERS);
+  const cap=Number.isInteger(n)&&n>=1?n:undefined;
+  // An explicit pool request can use fewer workers, never more than the host cap.
+  return Math.min(sceneCount,cap??Infinity,Math.max(1,workers??cap??defaultCount));
+}
+
 export async function renderScenesNative({
   projectRoot,bundlePath,scenes,table,actNo,clock='fullAct',showCaps=true,
   outPaths,workers,bitrate='8M',crf=18,fps=60,width=1920,height=1080,
@@ -299,10 +306,8 @@ export async function renderScenesNative({
   applyBackgroundPriority();
   const {ffmpegBin,useMjpegPipe,useNvenc}=selectNativePipeline(projectRoot);
   const cpuThreads=os.availableParallelism?.()??os.cpus().length;
-  const envCapRaw=Number(process.env.CS336_NATIVE_WORKERS||'');
-  const envCap=Number.isInteger(envCapRaw)&&envCapRaw>=1?envCapRaw:null;
   const defaultW=useNvenc?Math.min(6,Math.max(1,scenes.length)):Math.min(10,Math.max(2,Math.floor(cpuThreads/3)));
-  const poolSize=Math.min(scenes.length,Math.max(1,workers??envCap??defaultW));
+  const poolSize=nativeWorkerCount(scenes.length,workers,defaultW);
 
   // Distribute jobs round-robin by descending frame count (LPT scheduling) to minimize tail latency
   const indexed=scenes.map((row,i)=>({row,outPath:outPaths[i],frames:row.frames+(row.holdFrames??0)}))

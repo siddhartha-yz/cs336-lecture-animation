@@ -76,12 +76,16 @@ for(const [i,s] of cut.scenes.entries()){
   assert.equal(s.frames,expectedTimings[i].frames,`${s.id}: word-timings.json frame mismatch`);
   const joined=s.captions.map(c=>c[2]).join('');
   assert.equal(joined,expectedNar[i].sub,`${s.id}: captions joined string must equal intake/l04/narration.json sub verbatim`);
-  let prev=0;
+  let prev=0,prevText='';
   for(const [a,b,txt] of s.captions){
     assert.ok(Number.isInteger(a)&&Number.isInteger(b)&&prev<=a&&a<b&&b<=s.frames&&txt.trim(),`${s.id}: invalid caption window [${a},${b}]`);
     assert.ok(!banned.test(txt),`${s.id}: banned text in caption: ${txt}`);
-    prev=b;
+    assert.ok(!(prevText.endsWith('—')&&txt.startsWith('—')),`${s.id}+${a}: split —— across captions`);
+    assert.ok(!txt.endsWith('「'),`${s.id}+${b}: 「 must stay with the quoted text`);
+    prev=b;prevText=txt;
   }
+  if(s.id==='bolt_on_extension_curriculum')
+    assert.ok(s.captions.some(([,,txt])=>txt.includes('闪电索引器')),`${s.id}: split 闪电索引器 across captions`);
   if(s.kind==='question')assert.equal(s.holdFrames,180,`${s.id}: question scene must have holdFrames=180 post-question ponder pause`);
   else if(actNo===7&&i===11){
     assert.equal(s.id,'unit1_finale_handoff_to_l05');
@@ -98,6 +102,7 @@ try{
     import assert from 'node:assert/strict';
     import fs from 'node:fs';
     import {posesFor} from ${JSON.stringify(path.resolve('src/story.ts'))};
+    import {checkHardCuts} from ${JSON.stringify(path.resolve('scripts/check-hard-cuts.ts'))};
     import {ART_BOTTOM,captionAt,H,W} from ${JSON.stringify(path.resolve('src/timeline.ts'))};
     import {PALETTE as P,PAPER_EDGE} from ${JSON.stringify(path.resolve('src/theme/palette.ts'))};
     import {pictureFrames} from ${JSON.stringify(path.resolve('src/edits.mjs'))};
@@ -195,6 +200,7 @@ try{
       prevId=row.id;
       totalFrames+=picFrames;
     }
+    checkHardCuts(actNo,table);
     fs.writeFileSync(${JSON.stringify(glyphOut)},JSON.stringify({cjk:[...glyphs],nonAscii:[...nonAscii]}));
     console.log('Act '+actNo+' verified: '+cut.scenes.length+' scenes, '+totalFrames+' frames, '+glyphs.size+' CJK / '+nonAscii.size+' non-ASCII glyphs.');
   `);

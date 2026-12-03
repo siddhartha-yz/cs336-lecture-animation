@@ -22,15 +22,13 @@ if(failed){
 
 const master=JSON.parse(fs.readFileSync('src/data/cut.json','utf8'));
 assert.equal(master.fps,60);
-// The shared edit locks timing, not the visual cues and poses authored in each Act.
-const clock=({id,kind,frames,holdFrames})=>({id,kind,frames,holdFrames});
 let globalFrames=0,lastPaperFrame=-Infinity,totalScenes=0;
 for(let actNo=1;actNo<=7;actNo++){
   const cut=JSON.parse(fs.readFileSync(path.join('src','acts',`act${actNo}`,'cut.json'),'utf8'));
   for(const row of cut.scenes){
     const fullRow=master.scenes[totalScenes];
     assert.ok(fullRow,`src/data/cut.json is missing ${row.id}`);
-    assert.deepEqual(clock(fullRow),clock(row),`${row.id}: master and Act clocks differ`);
+    assert.deepEqual(fullRow,row,`${row.id}: master and Act ${actNo} scene entries differ`);
     if(row.paper){
       assert.ok(globalFrames-lastPaperFrame>=300*cut.fps,
         `${row.id} (Act ${actNo}): paper plates must be spaced at least 5 minutes apart`);

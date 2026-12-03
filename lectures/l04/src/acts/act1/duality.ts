@@ -14,7 +14,11 @@ export const causal:Painter=(g,b)=>{
   const sharedExpression=g.items.length;
   const causal=during(b,'mask','upto'), factor=during(b,'factor','outside');
   const field:Bounds=[251,207,432,432], p=48;
-  const t=3+Math.floor(3.99*during(b,'token','row')), r=t-1;
+  const scan=3.99*during(b,'token','row'), t=3+Math.floor(scan), r=t-1;
+  // The mask still selects an integer row. The pointer crosses the cell edge
+  // exactly when t changes, easing through the centres of rows 3, 4, 5 and 6.
+  const travel=Math.max(0,Math.min(3,scan-.5));
+  const pointerY=field[1]+(2.5+Math.floor(travel)+ease(frac(travel)))*p;
   const write=during(b,'row','outer'), j=Math.min(t-1,Math.floor(t*write));
   const rowOn=at(b,'token',50);
   // For row t, the forbidden cells never re-light when we take q outside.
@@ -24,8 +28,8 @@ export const causal:Painter=(g,b)=>{
     cell(g,field,9,9,y,x,y===r&&x<=y?P.lightCyan:P.cyan,a);
   }
   label(g,'因果掩码 · Causal Mask',field[0],764,37,P.lightCyan,1,'left');
-  g.line([field[0]-62,field[1]+(r+.5)*p,field[0]-10,field[1]+(r+.5)*p],P.gold,2.4,rowOn,true,true);
-  math(g,'t',field[0]-79,field[1]+(r+.5)*p,32,P.gold,rowOn);
+  g.line([field[0]-62,pointerY,field[0]-10,pointerY],P.gold,2.4,rowOn,true,true);
+  math(g,'t',field[0]-79,pointerY,32,P.gold,rowOn);
   g.rect([field[0],field[1]+r*p,t*p,p],P.gold,2.9,rowOn);
   focus(g,[field[0]+j*p,field[1]+r*p,p,p],P.gold,at(b,'row'));
   dimension(g,field[0],672,t*p,'1 ≤ j ≤ t',rowOn);
