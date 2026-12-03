@@ -16,63 +16,176 @@
     {
       "id": "believers_objective",
       "kind": "body",
-      "title": "believers objective",
-      "apparatus": "lanes",
+      "title": "True and model distributions",
+      "apparatus": "sampled text and conserved token masses",
       "frames": 1993,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
+        934,
         940,
-        1694
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1654,
+        1694,
+        1714,
+        1774,
+        1834,
+        1894
       ],
       "cues": {
-        "focus": 900,
-        "speechEnd": 1993
+        "take": 27,
+        "perplexity": 184,
+        "source": 448,
+        "text": 572,
+        "drawn": 673,
+        "choose": 789,
+        "model": 823,
+        "measure": 1033,
+        "probability": 1098,
+        "sampled": 1243,
+        "unseen": 1422,
+        "experiment": 1566,
+        "recover": 1938
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "to",
-          "wordFrame": 900,
+          "cue": "take",
+          "word": "take",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perplexity",
+          "word": "perplexity",
+          "wordFrame": 184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
+          "word": "true",
+          "wordFrame": 448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "word": "text",
+          "wordFrame": 572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drawn",
+          "word": "drawn",
+          "wordFrame": 673,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "choose",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measure",
+          "word": "measure",
+          "wordFrame": 1033,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probability",
+          "word": "probability",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sampled",
+          "word": "sampled",
+          "wordFrame": 1243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unseen",
+          "word": "never",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experiment",
+          "word": "experiment",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recover",
+          "word": "recover",
+          "wordFrame": 1938,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          133,
+          143,
           "先认真考虑一种看法："
         ],
         [
-          133,
-          394,
+          143,
+          320,
           "也许有困惑度这一个指标就够了。"
         ],
         [
-          394,
-          644,
+          320,
+          689,
           "假设我们关心的文本都来自某个真实分布，"
         ],
         [
-          644,
-          950,
+          689,
+          996,
           "而我们可以自由选择一个模型分布来刻画它。"
         ],
         [
-          950,
-          1242,
-          "从这个来源采样，哪怕是模型从未见过的文本，"
+          996,
+          1154,
+          "从这个来源采样，"
         ],
         [
-          1242,
-          1518,
-          "我们也能测出模型给了它多大的概率。"
+          1154,
+          1456,
+          "哪怕是模型从未见过的文本，我们也能测出模型给了它多大的概率。"
         ],
         [
-          1518,
-          1656,
+          1456,
+          1611,
           "在这样的理想实验里，"
         ],
         [
-          1656,
+          1611,
           1993,
           "究竟最希望模型还原哪一种分布，答案其实相当明确。"
         ]
@@ -81,133 +194,381 @@
     {
       "id": "entropy_floor",
       "kind": "body",
-      "title": "entropy floor",
-      "apparatus": "lanes",
+      "title": "Entropy floor",
+      "apparatus": "fixed source outline and two loss scales",
       "frames": 2021,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
+        934,
         971,
-        1718
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1654,
+        1714,
+        1718,
+        1774,
+        1834,
+        1894,
+        1954
       ],
       "cues": {
-        "focus": 931,
-        "speechEnd": 2021
+        "match": 58,
+        "expected": 288,
+        "shift": 377,
+        "other": 576,
+        "gain": 653,
+        "cost": 769,
+        "log": 1018,
+        "entropy": 1117,
+        "perplexity": 1272,
+        "exponential": 1415,
+        "natural": 1582,
+        "same": 1876
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "else",
-          "wordFrame": 931,
+          "cue": "match",
+          "word": "matches",
+          "wordFrame": 58,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expected",
+          "word": "expected",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "shifting",
+          "wordFrame": 377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "another",
+          "wordFrame": 576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gain",
+          "word": "gain",
+          "wordFrame": 653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "cost",
+          "wordFrame": 769,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "word": "log",
+          "wordFrame": 1018,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entropy",
+          "word": "entropy",
+          "wordFrame": 1117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perplexity",
+          "word": "perplexity",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exponential",
+          "word": "exponential",
+          "wordFrame": 1415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "natural",
+          "word": "natural",
+          "wordFrame": 1582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 1876,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          153,
+          172,
           "模型一旦吻合真实分布，"
         ],
         [
-          153,
-          366,
-          "把概率从一种结果挪给另一种，"
+          172,
+          627,
+          "把概率从一种结果挪给另一种，便无法再降低预期的对数损失。"
         ],
         [
-          366,
-          583,
-          "便无法再降低预期的对数损失。"
-        ],
-        [
-          583,
-          824,
+          627,
+          736,
           "偏离之后，某类文本上占到的便宜，"
         ],
         [
-          824,
-          1108,
+          736,
+          1000,
           "平均起来会在别处付出更大的代价。"
         ],
         [
-          1108,
-          1451,
-          "在对数尺度上，下限是真实来源的熵；用自然对数时，"
+          1000,
+          1212,
+          "在对数尺度上，下限是真实来源的熵；"
         ],
         [
-          1451,
-          1699,
-          "困惑度的下限就是这个熵的指数。"
+          1212,
+          1664,
+          "用自然对数时，困惑度的下限就是这个熵的指数。"
         ],
         [
-          1699,
+          1664,
+          1836,
+          "两把尺的读数不同，"
+        ],
+        [
+          1836,
           2021,
-          "两把尺的读数不同，却会选出同一个最优模型。"
+          "却会选出同一个最优模型。"
         ]
       ]
     },
     {
       "id": "condition_on_problem",
       "kind": "body",
-      "title": "condition on problem",
-      "apparatus": "lanes",
+      "title": "Condition on a problem",
+      "apparatus": "joint distribution and conditional solution ribbon",
       "frames": 2093,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
+        934,
+        994,
         995,
-        1779
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1654,
+        1714,
+        1774,
+        1779,
+        1834,
+        1894,
+        1954,
+        2014
       ],
       "cues": {
-        "focus": 955,
-        "speechEnd": 2093
+        "scaling": 86,
+        "joint": 426,
+        "solutions": 537,
+        "condition": 618,
+        "draw": 720,
+        "solution": 745,
+        "question": 867,
+        "generate": 914,
+        "answer": 970,
+        "perplexity": 1135,
+        "down": 1191,
+        "gains": 1499,
+        "work": 1790,
+        "parts": 1858,
+        "tasks": 2014,
+        "use": 2065
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "the",
-          "wordFrame": 955,
+          "cue": "scaling",
+          "word": "scaling",
+          "wordFrame": 86,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "distribution",
+          "wordFrame": 426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solutions",
+          "word": "solutions",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "condition",
+          "word": "condition",
+          "wordFrame": 618,
+          "kind": "highlight"
+        },
+        {
+          "cue": "draw",
+          "word": "draw",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solution",
+          "word": "solution",
+          "wordFrame": 745,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "question",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generate",
+          "word": "generate",
+          "wordFrame": 914,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "answer",
+          "wordFrame": 970,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perplexity",
+          "word": "perplexity",
+          "wordFrame": 1135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "down",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gains",
+          "word": "gains",
+          "wordFrame": 1499,
+          "kind": "highlight"
+        },
+        {
+          "cue": "work",
+          "word": "work",
+          "wordFrame": 1790,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parts",
+          "word": "parts",
+          "wordFrame": 1858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tasks",
+          "word": "tasks",
+          "wordFrame": 2014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "use",
+          "word": "use",
+          "wordFrame": 2065,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           25,
-          252,
+          191,
           "GPT-3 问世前，不断扩大模型规模，"
         ],
         [
-          252,
-          446,
+          191,
+          327,
           "很像是在为这个想法下注。"
         ],
         [
-          446,
-          715,
-          "如果掌握了问题和解法的真实分布，给定一道题，"
+          327,
+          573,
+          "如果掌握了问题和解法的真实分布，"
         ],
         [
-          715,
-          1001,
-          "就能抽取解法；给定一个问题，也就能生成答案。"
+          573,
+          777,
+          "给定一道题，就能抽取解法；"
         ],
         [
-          1001,
-          1146,
+          777,
+          1006,
+          "给定一个问题，也就能生成答案。"
+        ],
+        [
+          1006,
+          1096,
           "照这个想法推到最远，"
         ],
         [
-          1146,
-          1319,
+          1096,
+          1401,
           "持续压低困惑度终将带来通用智能，"
         ],
         [
-          1319,
-          1514,
+          1401,
+          1630,
           "尽管当时还很难看见实际成效。"
         ],
         [
-          1514,
-          1800,
+          1630,
+          1858,
           "可我们关心的任务根本用不上分布中的某些部分，"
         ],
         [
-          1800,
+          1858,
           2093,
           "学会那些部分要费多大力气，这番推理没有告诉我们。"
         ]
@@ -216,63 +577,196 @@
     {
       "id": "stanford_year",
       "kind": "body",
-      "title": "stanford year",
-      "apparatus": "lanes",
+      "title": "Stanford was founded in 1885",
+      "apparatus": "sentence, loss sum and token count",
       "frames": 1930,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
         906,
-        1640
+        934,
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1640,
+        1654,
+        1714,
+        1774,
+        1834
       ],
       "cues": {
-        "focus": 866,
-        "speechEnd": 1930
+        "sentence": 56,
+        "stanford": 104,
+        "was": 133,
+        "founded": 146,
+        "in": 179,
+        "yearStart": 187,
+        "yearEnd": 212,
+        "predict": 274,
+        "given": 369,
+        "fact": 628,
+        "charged": 866,
+        "first": 918,
+        "verb": 1325,
+        "perplexity": 1444,
+        "reader": 1584,
+        "year": 1882
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "sentence",
+          "word": "sentence",
+          "wordFrame": 56,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stanford",
+          "word": "Stanford",
+          "wordFrame": 104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "was",
+          "word": "was",
+          "wordFrame": 133,
+          "kind": "highlight"
+        },
+        {
+          "cue": "founded",
+          "word": "founded",
+          "wordFrame": 146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "in",
+          "word": "in",
+          "wordFrame": 179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yearStart",
+          "word": "eighteen",
+          "wordFrame": 187,
+          "kind": "number"
+        },
+        {
+          "cue": "yearEnd",
+          "word": "eighty-five",
+          "wordFrame": 212,
+          "kind": "number"
+        },
+        {
+          "cue": "predict",
+          "word": "Predicting",
+          "wordFrame": 274,
+          "kind": "highlight"
+        },
+        {
+          "cue": "given",
+          "word": "given",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fact",
+          "word": "factual",
+          "wordFrame": 628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "charged",
           "word": "charged",
           "wordFrame": 866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "first",
+          "wordFrame": 918,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verb",
+          "word": "founded",
+          "wordFrame": 1325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perplexity",
+          "word": "perplexity",
+          "wordFrame": 1444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reader",
+          "word": "way",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "year",
+          "wordFrame": 1882,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          282,
-          "来看这句话：斯坦福大学创办于一八八五年。"
+          104,
+          "来看这句话："
         ],
         [
-          282,
-          457,
+          104,
+          274,
+          "斯坦福大学创办于一八八五年。"
+        ],
+        [
+          274,
+          484,
           "读完前半句再预测年份，"
         ],
         [
-          457,
-          738,
+          484,
+          744,
           "很像在回答一个关于真实世界的事实问题。"
         ],
         [
-          738,
-          957,
-          "但还不知道这句话要说斯坦福时，"
+          744,
+          1213,
+          "但还不知道这句话要说斯坦福时，模型就得为第一个词的预测付出代价，"
         ],
         [
-          957,
-          1182,
-          "模型就得为第一个词的预测付出代价，"
-        ],
-        [
-          1182,
-          1443,
+          1213,
+          1356,
           "后面表示创办的那个词也要计分。"
         ],
         [
-          1443,
-          1681,
+          1356,
+          1611,
           "按通常的方法算困惑度，公式无从知道，"
         ],
         [
-          1681,
+          1611,
           1930,
           "读这句话的人唯独特别关心年份对不对。"
         ]
@@ -281,68 +775,163 @@
     {
       "id": "score_only_answer",
       "kind": "body",
-      "title": "score only answer",
-      "apparatus": "lanes",
+      "title": "Score only the response",
+      "apparatus": "paired masks on the same sentence",
       "frames": 2053,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
+        934,
         979,
-        1745
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1654,
+        1714,
+        1745,
+        1774,
+        1834,
+        1894,
+        1954
       ],
       "cues": {
-        "focus": 939,
-        "speechEnd": 2053
+        "change": 37,
+        "beginning": 370,
+        "prompt": 522,
+        "score": 550,
+        "response": 693,
+        "conditional": 764,
+        "university": 1145,
+        "fact": 1235,
+        "stops": 1417,
+        "average": 1607,
+        "tokens": 1755
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "still",
-          "wordFrame": 939,
+          "cue": "change",
+          "word": "change",
+          "wordFrame": 37,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beginning",
+          "word": "beginning",
+          "wordFrame": 370,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 550,
+          "kind": "highlight"
+        },
+        {
+          "cue": "response",
+          "word": "response",
+          "wordFrame": 693,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conditional",
+          "word": "conditional",
+          "wordFrame": 764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "university",
+          "word": "university",
+          "wordFrame": 1145,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fact",
+          "word": "fact",
+          "wordFrame": 1235,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stops",
+          "word": "stops",
+          "wordFrame": 1417,
+          "kind": "highlight"
+        },
+        {
+          "cue": "average",
+          "word": "average",
+          "wordFrame": 1607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 1755,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           21,
-          192,
-          "还是同一个模型、同一段文本，"
+          331,
+          "还是同一个模型、同一段文本，我们只改评分办法就行。"
         ],
         [
-          192,
-          399,
-          "我们只改评分办法就行。"
-        ],
-        [
-          399,
-          561,
+          331,
+          537,
           "把句子开头当提示给定，"
         ],
         [
-          561,
-          813,
+          537,
+          890,
           "只算在这个前提下后面回答的概率。"
         ],
         [
-          813,
-          1132,
-          "开头仍然非常重要，哪所大学、要问它的哪件事，"
+          890,
+          1017,
+          "开头仍然非常重要，"
         ],
         [
-          1132,
-          1286,
-          "全靠前半句告诉我们。"
+          1017,
+          1361,
+          "哪所大学、要问它的哪件事，全靠前半句告诉我们。"
         ],
         [
-          1286,
-          1585,
+          1361,
+          1668,
           "只是预测开头各词的代价不再计入平均值。"
         ],
         [
-          1585,
-          1835,
+          1668,
+          1825,
           "这样一来，究竟让哪些词元参与打分，"
         ],
         [
-          1835,
+          1825,
           2053,
           "就能体现我们本来要测的任务。"
         ]
@@ -351,73 +940,205 @@
     {
       "id": "lambada_missing_word",
       "kind": "body",
-      "title": "lambada missing word",
-      "apparatus": "lanes",
+      "title": "The missing final word",
+      "apparatus": "passage, open word and exact match",
       "frames": 1945,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
         922,
-        1653
+        934,
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1653,
+        1654,
+        1714,
+        1774,
+        1834,
+        1894
       ],
       "cues": {
-        "focus": 882,
-        "speechEnd": 1945
+        "choice": 136,
+        "lambada": 355,
+        "passage": 428,
+        "missing": 524,
+        "final": 552,
+        "words": 664,
+        "quotedI": 757,
+        "have": 826,
+        "blank": 863,
+        "alone": 1134,
+        "mark": 1345,
+        "right": 1450,
+        "wrong": 1482,
+        "predict": 1744,
+        "selected": 1862
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "We",
-          "wordFrame": 882,
+          "cue": "choice",
+          "word": "choice",
+          "wordFrame": 136,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lambada",
+          "word": "LAMBADA",
+          "wordFrame": 355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passage",
+          "word": "passage",
+          "wordFrame": 428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "missing",
+          "word": "missing",
+          "wordFrame": 524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "final",
+          "word": "final",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "words",
+          "word": "words",
+          "wordFrame": 664,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quotedI",
+          "word": "I",
+          "wordFrame": 757,
+          "kind": "highlight"
+        },
+        {
+          "cue": "have",
+          "word": "have",
+          "wordFrame": 826,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blank",
+          "word": "blank",
+          "wordFrame": 863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alone",
+          "word": "alone",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mark",
+          "word": "mark",
+          "wordFrame": 1345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "word": "right",
+          "wordFrame": 1450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "word": "wrong",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predict",
+          "word": "predict",
+          "wordFrame": 1744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selected",
+          "word": "selected",
+          "wordFrame": 1862,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           20,
-          227,
-          "有些基准做了相近的选择，却压根不报困惑度。"
+          160,
+          "有些基准做了相近的选择，"
         ],
         [
-          227,
-          390,
-          "LAMBADA 这套长语境完"
+          160,
+          346,
+          "却压根不报困惑度。"
         ],
         [
-          390,
-          681,
-          "形填词数据集让你读一段文字，补上最后缺的那个词。"
+          346,
+          511,
+          "LAMBADA 这套长语境完形填词数据集让你读一段文字，"
         ],
         [
-          681,
-          831,
+          511,
+          610,
+          "补上最后缺的那个词。"
+        ],
+        [
+          610,
+          757,
           "有一题的最后几个词连起来就是："
         ],
         [
-          831,
-          992,
+          757,
+          882,
           "我会想让你有一个什么。"
         ],
         [
-          992,
-          1207,
-          "我们知道句子是怎么接起来的，可光凭这几个词，"
+          882,
+          1067,
+          "我们知道句子是怎么接起来的，"
         ],
         [
-          1207,
-          1439,
-          "还是说不出说话人心里指的是哪样东西。"
+          1067,
+          1320,
+          "可光凭这几个词，还是说不出说话人心里指的是哪样东西。"
         ],
         [
-          1439,
-          1598,
+          1320,
+          1501,
           "填的词可以直接判对错。"
         ],
         [
-          1598,
-          1713,
+          1501,
+          1744,
           "可是模型实际接到的任务，"
         ],
         [
-          1713,
+          1744,
           1945,
           "仍是在一个特意挑选的位置预测下一个词。"
         ]
@@ -426,68 +1147,159 @@
     {
       "id": "distant_context",
       "kind": "body",
-      "title": "distant context",
-      "apparatus": "lanes",
+      "title": "Distant context",
+      "apparatus": "fixed cloze target and moving reading window",
       "frames": 1899,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
         904,
-        1614
+        934,
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1614,
+        1654,
+        1714,
+        1774,
+        1834
       ],
       "cues": {
-        "focus": 864,
-        "speechEnd": 1899
+        "positions": 78,
+        "left": 336,
+        "identify": 403,
+        "passage": 694,
+        "lambada": 838,
+        "broader": 948,
+        "long": 1166,
+        "dependency": 1210,
+        "gpt": 1412,
+        "evidence": 1838
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "selected",
-          "wordFrame": 864,
+          "cue": "positions",
+          "word": "positions",
+          "wordFrame": 78,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "word": "left",
+          "wordFrame": 336,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identify",
+          "word": "identify",
+          "wordFrame": 403,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passage",
+          "word": "passage",
+          "wordFrame": 694,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lambada",
+          "word": "LAMBADA",
+          "wordFrame": 838,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broader",
+          "word": "broader",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "long",
+          "wordFrame": 1166,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dependency",
+          "word": "dependency",
+          "wordFrame": 1210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt",
+          "word": "GPT",
+          "wordFrame": 1412,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evidence",
+          "word": "evidence",
+          "wordFrame": 1838,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          247,
+          191,
           "这些空位是怎么挑出来的，很要紧。"
         ],
         [
-          247,
-          444,
+          191,
+          493,
           "如果只看左边紧挨着的几个词就足以填对，"
         ],
         [
-          444,
-          709,
+          493,
+          838,
           "我们便无从判断模型是否用过刚读完的整段文字。"
         ],
         [
-          709,
-          980,
+          838,
+          998,
           "LAMBADA 专挑需要更广上下文的结尾，"
         ],
         [
-          980,
-          1161,
+          998,
+          1134,
           "于是同样的下一个词预测任务，"
         ],
         [
-          1161,
-          1363,
+          1134,
+          1252,
           "现在可以用来考察长距离依赖。"
         ],
         [
-          1363,
-          1555,
+          1252,
+          1488,
           "早期研究 GPT 的人看重它，"
         ],
         [
-          1555,
-          1716,
+          1488,
+          1708,
           "就是因为对长语境感兴趣的人"
         ],
         [
-          1716,
+          1708,
           1899,
           "终于知道该去哪里找证据。"
         ]
@@ -496,68 +1308,180 @@
     {
       "id": "hellaswag_continuation",
       "kind": "body",
-      "title": "hellaswag continuation",
-      "apparatus": "lanes",
+      "title": "HellaSwag continuations",
+      "apparatus": "spoken prefix branching to four candidate endings",
       "frames": 1937,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
         903,
-        1646
+        934,
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1646,
+        1654,
+        1714,
+        1774,
+        1834
       ],
       "cues": {
-        "focus": 863,
-        "speechEnd": 1937
+        "hellaswag": 0,
+        "several": 241,
+        "endings": 317,
+        "woman": 533,
+        "dog": 623,
+        "decide": 764,
+        "next": 886,
+        "accuracy": 1033,
+        "choose": 1426,
+        "fits": 1503,
+        "information": 1684,
+        "probability": 1759,
+        "continuation": 1886
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "belongs",
-          "wordFrame": 863,
+          "cue": "hellaswag",
+          "word": "HellaSwag",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "several",
+          "word": "several",
+          "wordFrame": 241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "endings",
+          "word": "endings",
+          "wordFrame": 317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "woman",
+          "word": "woman",
+          "wordFrame": 533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dog",
+          "word": "dog",
+          "wordFrame": 623,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decide",
+          "word": "decide",
+          "wordFrame": 764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 886,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 1033,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "choose",
+          "wordFrame": 1426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fits",
+          "word": "fits",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "information",
+          "word": "that",
+          "wordFrame": 1684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probability",
+          "word": "probability",
+          "wordFrame": 1759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "continuation",
+          "word": "continuation",
+          "wordFrame": 1886,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          223,
+          160,
           "HellaSwag 也是续写测验，"
         ],
         [
-          223,
-          490,
+          160,
+          351,
           "但题面看起来不一样：它给出几个可能的结尾，"
         ],
         [
-          490,
-          566,
+          351,
+          422,
           "不只留一个空。"
         ],
         [
-          566,
-          843,
-          "在那个女人带着巴哥犬待在户外的例子里，狗正在跑，"
+          422,
+          616,
+          "在那个女人带着巴哥犬待在户外的例子里，"
         ],
         [
-          843,
-          1049,
-          "我们要选接下来哪种发展最合适。"
+          616,
+          898,
+          "狗正在跑，我们要选接下来哪种发展最合适。"
         ],
         [
-          1049,
-          1203,
+          898,
+          1077,
           "最后报的是选择题正确率，"
         ],
         [
-          1203,
-          1465,
+          1077,
+          1376,
           "所以确实没有计算整段文字的困惑度。"
         ],
         [
-          1465,
-          1654,
+          1376,
+          1696,
           "不过，选出合适结尾所用的许多信息，"
         ],
         [
-          1654,
+          1696,
           1937,
           "也正是模型给合理续文分配概率时用得上的信息。"
         ]
@@ -566,65 +1490,170 @@
     {
       "id": "blackbox_scores_question",
       "kind": "question",
-      "title": "blackbox scores question",
-      "apparatus": "lanes",
+      "title": "Can you verify a reported score?",
+      "apparatus": "test text, return channel and unreported fields",
       "frames": 1925,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
         881,
-        1636
+        934,
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1636,
+        1654,
+        1714,
+        1774,
+        1834
       ],
       "cues": {
-        "focus": 841,
-        "speechEnd": 1925
+        "public": 184,
+        "team": 360,
+        "send": 556,
+        "return": 678,
+        "log": 705,
+        "observed": 841,
+        "combine": 995,
+        "direction": 1116,
+        "rest": 1357,
+        "ask": 1534,
+        "best": 1689,
+        "word": 1830
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "public",
+          "word": "public",
+          "wordFrame": 184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "team",
+          "word": "team",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "word": "send",
+          "wordFrame": 556,
+          "kind": "highlight"
+        },
+        {
+          "cue": "return",
+          "word": "sends",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "word": "log",
+          "wordFrame": 705,
+          "kind": "highlight"
+        },
+        {
+          "cue": "observed",
           "word": "occurred",
           "wordFrame": 841,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "combine",
+          "wordFrame": 995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direction",
+          "word": "direction",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rest",
+          "word": "rest",
+          "wordFrame": 1357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "What",
+          "wordFrame": 1534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "best",
+          "word": "best",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "word",
+          "word": "word",
+          "wordFrame": 1830,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          241,
+          333,
           "现在设想公开困惑度排行榜由你来办。"
         ],
         [
-          241,
-          549,
-          "一个团队把模型接口交给你，你发去测试文本，"
+          333,
+          546,
+          "一个团队把模型接口交给你，"
         ],
         [
-          549,
-          797,
+          546,
+          652,
+          "你发去测试文本，"
+        ],
+        [
+          652,
+          905,
           "它返回每个实际出现的词的对数概率。"
         ],
         [
-          797,
-          974,
+          905,
+          1085,
           "你很清楚这些数怎么汇总，"
         ],
         [
-          974,
-          1182,
+          1085,
+          1274,
           "也知道成绩往哪个方向走才算好。"
         ],
         [
-          1182,
-          1467,
+          1274,
+          1534,
           "可是其余候选词分到的概率，你一个也看不见。"
         ],
         [
-          1467,
-          1698,
-          "那有什么能阻止这个服务对你发来的"
-        ],
-        [
-          1698,
+          1534,
           1925,
-          "每一个词都报出最漂亮的数字呢？"
+          "那有什么能阻止这个服务对你发来的每一个词都报出最漂亮的数字呢？"
         ]
       ],
       "holdFrames": 180
@@ -632,68 +1661,155 @@
     {
       "id": "always_one",
       "kind": "body",
-      "title": "always one",
-      "apparatus": "lanes",
+      "title": "Always reporting one",
+      "apparatus": "two unit masses, normalization line and reported scores",
       "frames": 2108,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
+        934,
         976,
-        1792
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1654,
+        1714,
+        1774,
+        1792,
+        1834,
+        1894,
+        1954,
+        2014
       ],
       "cues": {
-        "focus": 936,
-        "speechEnd": 2108
+        "exchange": 108,
+        "one": 381,
+        "zero": 483,
+        "pplOne": 685,
+        "alternatives": 1059,
+        "sum": 1383,
+        "unit": 1403,
+        "trust": 1851,
+        "inspect": 2048
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "cannot",
-          "wordFrame": 936,
+          "cue": "exchange",
+          "word": "exchange",
+          "wordFrame": 108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 381,
+          "kind": "number"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 483,
+          "kind": "number"
+        },
+        {
+          "cue": "pplOne",
+          "word": "one",
+          "wordFrame": 685,
+          "kind": "number"
+        },
+        {
+          "cue": "alternatives",
+          "word": "alternative",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 1383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "one",
+          "wordFrame": 1403,
+          "kind": "number"
+        },
+        {
+          "cue": "trust",
+          "word": "trust",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspecting",
+          "wordFrame": 2048,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          261,
+          179,
           "光凭刚才那一来一回，确实没法阻止。"
         ],
         [
-          261,
-          522,
-          "一个服务若总是返回概率一，也就是对数概率零，"
+          179,
+          399,
+          "一个服务若总是返回概率一，"
         ],
         [
-          522,
-          851,
+          399,
+          510,
+          "也就是对数概率零，"
+        ],
+        [
+          510,
+          835,
           "不管发去什么文本，算出来的困惑度都是一。"
         ],
         [
-          851,
-          1030,
-          "货真价实的分布不可能给同一前缀"
+          835,
+          1264,
+          "货真价实的分布不可能给同一前缀之后的每个候选都分配全部概率。"
         ],
         [
-          1030,
-          1263,
-          "之后的每个候选都分配全部概率。"
-        ],
-        [
-          1263,
-          1477,
+          1264,
+          1458,
           "这些概率加在一起只能等于一。"
         ],
         [
-          1477,
-          1727,
+          1458,
+          1736,
           "光把返回的分数验算一遍永远查不出这一点，"
         ],
         [
-          1727,
-          1946,
+          1736,
+          2000,
           "所以主办方得有办法信任这些数背后的实现，"
         ],
         [
-          1946,
+          2000,
           2108,
           "例如直接检查实现本身。"
         ]
@@ -702,148 +1818,369 @@
     {
       "id": "outputs_vs_bounds",
       "kind": "body",
-      "title": "outputs vs bounds",
-      "apparatus": "lanes",
+      "title": "Outputs and likelihood bounds",
+      "apparatus": "answer comparator and one-sided likelihood range",
       "frames": 1714,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
         809,
-        1457
+        814,
+        874,
+        934,
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1457,
+        1474,
+        1534,
+        1594,
+        1654
       ],
       "cues": {
-        "focus": 769,
-        "speechEnd": 1714
+        "compare": 0,
+        "task": 105,
+        "key": 226,
+        "text": 413,
+        "generated": 477,
+        "check": 559,
+        "probabilities": 786,
+        "mark": 913,
+        "likelihood": 1064,
+        "compute": 1297,
+        "bound": 1357,
+        "math": 1546,
+        "valid": 1686
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "the",
-          "wordFrame": 769,
+          "cue": "compare",
+          "word": "Compare",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "task",
+          "word": "task",
+          "wordFrame": 105,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "reference",
+          "wordFrame": 226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "word": "text",
+          "wordFrame": 413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generated",
+          "word": "generated",
+          "wordFrame": 477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "check",
+          "word": "check",
+          "wordFrame": 559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probabilities",
+          "word": "probabilities",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mark",
+          "word": "mark",
+          "wordFrame": 913,
+          "kind": "highlight"
+        },
+        {
+          "cue": "likelihood",
+          "word": "likelihood",
+          "wordFrame": 1064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "bound",
+          "wordFrame": 1357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "mathematics",
+          "wordFrame": 1546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "valid",
+          "word": "valid",
+          "wordFrame": 1686,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           20,
-          171,
+          165,
           "对照看另一类评测：在下游任务上，"
         ],
         [
-          171,
-          348,
+          165,
+          294,
           "评测者手头已经有了参考答案。"
         ],
         [
-          348,
-          509,
+          294,
+          518,
           "你只把系统实际生成的文本交给我，"
         ],
         [
-          509,
-          657,
+          518,
+          663,
           "我自己就能拿它和答案核对。"
         ],
         [
-          657,
-          780,
+          663,
+          739,
           "要判断这份回答对不对，"
         ],
         [
-          780,
-          1037,
+          739,
+          979,
           "我用不着听你解释模型内部给了哪些词多大的概率。"
         ],
         [
-          1037,
-          1177,
+          979,
+          1250,
           "有些模型甚至无法直接算出似然，"
         ],
         [
-          1177,
-          1312,
+          1250,
+          1400,
           "只能算出它的一个界。"
         ],
         [
-          1312,
-          1428,
+          1400,
+          1478,
           "这时评测是否可信，"
         ],
         [
-          1428,
-          1553,
-          "还取决于所用的数学方法能否保"
-        ],
-        [
-          1553,
+          1478,
           1714,
-          "证算出来的确实是个有效的界。"
+          "还取决于所用的数学方法能否保证算出来的确实是个有效的界。"
         ]
       ]
     },
     {
       "id": "smooth_signal",
       "kind": "body",
-      "title": "smooth signal",
-      "apparatus": "lanes",
+      "title": "A smooth training signal",
+      "apparatus": "continuous loss trace and discrete answer check",
       "frames": 2038,
       "stableFrames": [
+        154,
+        214,
+        274,
+        334,
+        394,
+        454,
+        514,
+        574,
+        634,
+        694,
+        754,
+        814,
+        874,
+        934,
         938,
-        1732
+        994,
+        1054,
+        1114,
+        1174,
+        1234,
+        1294,
+        1354,
+        1414,
+        1474,
+        1534,
+        1594,
+        1654,
+        1714,
+        1732,
+        1774,
+        1834,
+        1894,
+        1954
       ],
       "cues": {
-        "focus": 898,
-        "speechEnd": 2038
+        "measure": 193,
+        "perplexity": 237,
+        "quality": 558,
+        "training": 649,
+        "scale": 694,
+        "fitting": 952,
+        "right": 1090,
+        "predict": 1336,
+        "information": 1514,
+        "asking": 1636,
+        "particular": 1806,
+        "task": 2007
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "useful",
-          "wordFrame": 898,
+          "cue": "measure",
+          "word": "measuring",
+          "wordFrame": 193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perplexity",
+          "word": "perplexity",
+          "wordFrame": 237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "quality",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scale",
+          "wordFrame": 694,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fitting",
+          "word": "fitting",
+          "wordFrame": 952,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "word": "right",
+          "wordFrame": 1090,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predict",
+          "word": "predict",
+          "wordFrame": 1336,
+          "kind": "highlight"
+        },
+        {
+          "cue": "information",
+          "word": "information",
+          "wordFrame": 1514,
+          "kind": "highlight"
+        },
+        {
+          "cue": "asking",
+          "word": "asking",
+          "wordFrame": 1636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "particular",
+          "word": "particular",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        },
+        {
+          "cue": "task",
+          "word": "task",
+          "wordFrame": 2007,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          306,
+          407,
           "即使困惑度平息不了关于模型好坏的所有争论，"
         ],
         [
-          306,
-          480,
+          407,
+          597,
           "继续测它也有很实际的理由。"
         ],
         [
-          480,
-          736,
-          "改变训练规模时，损失往往平滑变化，"
+          597,
+          713,
+          "改变训练规模时，"
         ],
         [
-          736,
-          862,
+          713,
+          844,
+          "损失往往平滑变化，"
+        ],
+        [
+          844,
+          1029,
           "适合拟合缩放规律；"
         ],
         [
-          862,
-          1073,
+          1029,
+          1150,
           "同样的变化若只用一连串对错来表示，"
         ],
         [
-          1073,
-          1228,
+          1150,
+          1232,
           "显露的信息可能少得多。"
         ],
         [
-          1228,
-          1535,
-          "对想预测训练走势的人来说，这些信息很有用。"
+          1232,
+          1445,
+          "对想预测训练走势的人来说，"
         ],
         [
-          1535,
-          1817,
+          1445,
+          1559,
+          "这些信息很有用。"
+        ],
+        [
+          1559,
+          1914,
           "对关心模型在特定情形下究竟能做什么的人来说，"
         ],
         [
-          1817,
+          1914,
           2038,
           "最好还是拿一项任务给它做。"
         ]
