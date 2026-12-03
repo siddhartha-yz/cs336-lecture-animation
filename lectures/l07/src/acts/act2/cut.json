@@ -15,63 +15,125 @@
       "title": "告别点对点乱麻 · No Point-to-Point Spaghetti",
       "cues": {
         "open": 0,
-        "focus": 262,
-        "settle": 1670
+        "collective": 262,
+        "history": 635,
+        "manual": 963,
+        "wire": 1171,
+        "send": 1328,
+        "wait": 1445,
+        "fault": 1570,
+        "template": 1670,
+        "align": 1787,
+        "optimize": 2003
       },
       "stableFrames": [
-        966
+        840,
+        1530,
+        2035
       ],
       "captions": [
         [
           8,
-          61,
+          68,
           "进入第二幕，"
         ],
         [
-          61,
-          384,
+          68,
+          379,
           "我们先学习分布式编程的通用语言——集合通信原语。"
         ],
         [
-          384,
-          587,
+          379,
+          654,
           "早在语言模型诞生三十多年前的上世纪八十年代，"
         ],
         [
-          587,
-          803,
+          654,
+          963,
           "超算界就已经锤炼出这套经典抽象。"
         ],
         [
-          803,
-          994,
+          963,
+          1125,
           "试想手握 256 张甚至上千张显卡，"
         ],
         [
-          994,
-          1236,
+          1125,
+          1353,
           "如果靠程序员手写「3 号卡发给 17 号卡、"
         ],
         [
-          1236,
-          1404,
-          "17 号卡再转给 92 号"
+          1353,
+          1570,
+          "17 号卡再转给 92 号卡」的点对点收发面条代码，"
         ],
         [
-          1404,
-          1679,
-          "卡」的点对点收发面条代码，不仅极易死锁出错，"
+          1570,
+          1738,
+          "不仅极易死锁出错，还会白白错失底层拓扑捷径；"
         ],
         [
-          1679,
-          1920,
-          "还会白白错失底层拓扑捷径；直接声明全局通信模板，"
+          1738,
+          1938,
+          "直接声明全局通信模板，"
         ],
         [
-          1920,
+          1938,
           2086,
           "系统才能替你榨干硬件极限。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "collective",
+          "wordFrame": 262,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "wordFrame": 635,
+          "kind": "highlight"
+        },
+        {
+          "cue": "manual",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wire",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "wordFrame": 1328,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "wordFrame": 1445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fault",
+          "wordFrame": 1570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "template",
+          "wordFrame": 1670,
+          "kind": "highlight"
+        },
+        {
+          "cue": "align",
+          "wordFrame": 1787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimize",
+          "wordFrame": 2003,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -81,73 +143,136 @@
       "title": "世界大小 · World Size W = 4",
       "cues": {
         "open": 0,
-        "focus": 146,
-        "settle": 1604
+        "terms": 146,
+        "world": 485,
+        "count": 541,
+        "four": 833,
+        "rank": 926,
+        "r0": 1224,
+        "r1": 1289,
+        "r2": 1307,
+        "r3": 1337,
+        "rule": 1604,
+        "slice": 1762
       },
       "stableFrames": [
-        875
+        831,
+        1450,
+        1780
       ],
       "captions": [
         [
           47,
-          135,
+          146,
           "在动手画张量流动图前，"
         ],
         [
-          135,
-          276,
+          146,
+          466,
           "先锁死两个伴随全课的标准术语。"
         ],
         [
-          276,
-          502,
+          466,
+          589,
           "第一个叫「世界大小」World Size，"
         ],
         [
-          502,
-          703,
+          589,
+          710,
           "记作 W，代表参与本组协同通信的设备总数，"
         ],
         [
-          703,
-          951,
+          710,
+          865,
           "比如我们接下来的四卡实验台中 W 等于 4。"
         ],
         [
-          951,
-          1057,
+          865,
+          986,
           "第二个叫「秩号」Rank，"
         ],
         [
-          1057,
-          1184,
-          "是从 0 一直排到 W 减 1"
+          986,
+          1212,
+          "是从 0 一直排到 W 减 1 的设备身份证号——"
         ],
         [
-          1184,
-          1354,
-          " 的设备身份证号——0 号卡、1 号卡、"
+          1212,
+          1346,
+          "0 号卡、1 号卡、2 号卡与 3 号卡。"
         ],
         [
-          1354,
-          1514,
-          "2 号卡与 3 号卡。"
-        ],
-        [
-          1514,
-          1595,
+          1346,
+          1534,
           "每一条集合通信原语，"
         ],
         [
-          1595,
-          1711,
-          "本质上都在精确定义张量块如何"
+          1534,
+          1687,
+          "本质上都在精确定义张量块"
         ],
         [
-          1711,
+          1687,
           1883,
-          "在这张设备网格间搬运与归并。"
+          "如何在这张设备网格间搬运与归并。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "terms",
+          "wordFrame": 146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "world",
+          "wordFrame": 485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "wordFrame": 541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "wordFrame": 833,
+          "kind": "number"
+        },
+        {
+          "cue": "rank",
+          "wordFrame": 926,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r0",
+          "wordFrame": 1224,
+          "kind": "number"
+        },
+        {
+          "cue": "r1",
+          "wordFrame": 1289,
+          "kind": "number"
+        },
+        {
+          "cue": "r2",
+          "wordFrame": 1307,
+          "kind": "number"
+        },
+        {
+          "cue": "r3",
+          "wordFrame": 1337,
+          "kind": "number"
+        },
+        {
+          "cue": "rule",
+          "wordFrame": 1604,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "wordFrame": 1762,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -157,73 +282,127 @@
       "title": "一对多全量复制 · Broadcast (1-to-All)",
       "cues": {
         "open": 0,
-        "focus": 174,
-        "settle": 1570
+        "root": 397,
+        "any": 556,
+        "tensor": 737,
+        "zero": 785,
+        "one": 809,
+        "two": 820,
+        "three": 829,
+        "execute": 929,
+        "every": 1034,
+        "copies": 1144,
+        "startup": 1582
       },
       "stableFrames": [
-        872
+        775,
+        1080,
+        1240,
+        1750
       ],
       "captions": [
         [
           41,
-          128,
+          174,
           "先拿四个基础原语热身。"
         ],
         [
-          128,
-          370,
+          174,
+          289,
           "最直观的第一招叫「广播」Broadcast："
         ],
         [
-          370,
-          527,
-          "假设指定源节点 0 号卡手里握着一份"
+          289,
+          525,
+          "假设指定源节点 0 号卡手里握着一份长度为 4 的向量 "
         ],
         [
-          527,
-          720,
-          "长度为 4 的向量 [0, 1, 2, "
+          525,
+          837,
+          "[0, 1, 2, 3]（源节点可在调用时任意指定），"
         ],
         [
-          720,
-          929,
-          "3]（源节点可在调用时任意指定），执行广播后，"
+          837,
+          1144,
+          "执行广播后，0、1、2、3 号四张卡上"
         ],
         [
-          929,
-          970,
-          "0、1、2、"
+          1144,
+          1321,
+          "全都拥有了一模一样的 [0, 1, 2, 3] 完整副本。"
         ],
         [
-          970,
-          1156,
-          "3 号四张卡上全都拥有了一模一样的 "
+          1321,
+          1543,
+          "它在概念上很像 NumPy 把标量扩成数组的一对多映射，"
         ],
         [
-          1156,
-          1284,
-          "[0, 1, 2, 3] 完整副本。"
+          1543,
+          1690,
+          "在训练中通常只在开局加载初始权重存档"
         ],
         [
-          1284,
-          1436,
-          "它在概念上很像 NumPy "
-        ],
-        [
-          1436,
-          1567,
-          "把标量扩成数组的一对多映射，"
-        ],
-        [
-          1567,
-          1674,
-          "在训练中通常只在开局加载初始权"
-        ],
-        [
-          1674,
+          1690,
           1843,
-          "重存档并分发给全员时调用一次。"
+          "并分发给全员时调用一次。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "root",
+          "wordFrame": 397,
+          "kind": "highlight"
+        },
+        {
+          "cue": "any",
+          "wordFrame": 556,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "wordFrame": 785,
+          "kind": "number"
+        },
+        {
+          "cue": "one",
+          "wordFrame": 809,
+          "kind": "number"
+        },
+        {
+          "cue": "two",
+          "wordFrame": 820,
+          "kind": "number"
+        },
+        {
+          "cue": "three",
+          "wordFrame": 829,
+          "kind": "number"
+        },
+        {
+          "cue": "execute",
+          "wordFrame": 929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "every",
+          "wordFrame": 1034,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copies",
+          "wordFrame": 1144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "startup",
+          "wordFrame": 1582,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -233,68 +412,112 @@
       "title": "单源切片下发 · Scatter (1-to-All Slice)",
       "cues": {
         "open": 0,
-        "focus": 193,
-        "settle": 1515
+        "partition": 463,
+        "deal": 788,
+        "keep": 970,
+        "one": 1096,
+        "two": 1190,
+        "three": 1277,
+        "local": 1609
       },
       "stableFrames": [
-        854
+        470,
+        1050,
+        1410
       ],
       "captions": [
         [
           49,
-          247,
+          193,
           "第二招热身原语叫「散播」Scatter。"
         ],
         [
-          247,
-          388,
-          "同样从 0 号卡手握完整四元张量 "
+          193,
+          463,
+          "同样从 0 号卡手握完整四元张量 [0, 1, 2, 3] 出发，"
         ],
         [
-          388,
-          583,
-          "[0, 1, 2, 3] 出发，"
-        ],
-        [
-          583,
-          670,
+          463,
+          602,
           "这次我们不再整份复制，"
         ],
         [
-          670,
-          832,
+          602,
+          772,
           "而是按世界大小 W 将它均匀切成四块切片，"
         ],
         [
-          832,
-          1040,
-          "挨个发牌给各张显卡：0 号卡留第零片 [0]，"
+          772,
+          914,
+          "挨个发牌给各张显卡："
         ],
         [
-          1040,
-          1186,
+          914,
+          1020,
+          "0 号卡留第零片 [0]，"
+        ],
+        [
+          1020,
+          1111,
           "1 号卡拿第一片 [1]，"
         ],
         [
-          1186,
-          1306,
+          1111,
+          1213,
           "2 号卡拿第二片 [2]，"
         ],
         [
-          1306,
-          1445,
+          1213,
+          1291,
           "3 号卡拿第三片 [3]。"
         ],
         [
-          1445,
-          1569,
+          1291,
+          1515,
           "虽然单训循环很少裸调它，"
         ],
         [
-          1569,
+          1515,
           1795,
           "但它却是理解稍后分片通信不可或缺的垫脚石。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "partition",
+          "wordFrame": 463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deal",
+          "wordFrame": 788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "wordFrame": 970,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "wordFrame": 1096,
+          "kind": "number"
+        },
+        {
+          "cue": "two",
+          "wordFrame": 1190,
+          "kind": "number"
+        },
+        {
+          "cue": "three",
+          "wordFrame": 1277,
+          "kind": "number"
+        },
+        {
+          "cue": "local",
+          "wordFrame": 1609,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -304,68 +527,121 @@
       "title": "散播精确逆运算 · Inverse of Scatter",
       "cues": {
         "open": 0,
-        "focus": 128,
-        "settle": 1378
+        "inverse": 256,
+        "v0": 532,
+        "v1": 613,
+        "v2": 687,
+        "v3": 761,
+        "call": 863,
+        "pull": 962,
+        "concat": 1125,
+        "order": 1222,
+        "full": 1280,
+        "alone": 1414
       },
       "stableFrames": [
-        753
+        670,
+        1080,
+        1455
       ],
       "captions": [
         [
           40,
-          167,
+          128,
           "有了把大张量拆散下发的 Scatter，"
         ],
         [
-          167,
-          330,
-          "它的精确逆运算自然就是第三招"
+          128,
+          350,
+          "它的精确逆运算自然就是第三招——「收集」Gather。"
         ],
         [
-          330,
-          460,
-          "——「收集」Gather。"
-        ],
-        [
-          460,
-          515,
+          350,
+          463,
           "这回起点反过来："
         ],
         [
-          515,
-          726,
-          "0 号到 3 号卡各自手握一块局部切片 [0]、"
+          463,
+          779,
+          "0 号到 3 号卡各自手握一块局部切片 [0]、[1]、[2]、[3]；"
         ],
         [
-          726,
-          871,
-          "[1]、[2]、[3]；"
-        ],
-        [
-          871,
-          1059,
+          779,
+          962,
           "当我们以 0 号卡为目标发起 Gather 时，"
         ],
         [
-          1059,
-          1220,
+          962,
+          1125,
           "系统把四张卡上的碎片悉数拉回 0 号卡，"
         ],
         [
-          1220,
-          1336,
-          "按秩号顺序首尾拼接还原成完整的"
+          1125,
+          1393,
+          "按秩号顺序首尾拼接还原成完整的 [0, 1, 2, 3]，"
         ],
         [
-          1336,
-          1441,
-          " [0, 1, 2, 3]，"
-        ],
-        [
-          1441,
+          1393,
           1631,
           "而其余三张卡并不保留拼好的全量结果。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "inverse",
+          "wordFrame": 256,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v0",
+          "wordFrame": 532,
+          "kind": "number"
+        },
+        {
+          "cue": "v1",
+          "wordFrame": 613,
+          "kind": "number"
+        },
+        {
+          "cue": "v2",
+          "wordFrame": 687,
+          "kind": "number"
+        },
+        {
+          "cue": "v3",
+          "wordFrame": 761,
+          "kind": "number"
+        },
+        {
+          "cue": "call",
+          "wordFrame": 863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pull",
+          "wordFrame": 962,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concat",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "order",
+          "wordFrame": 1222,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "wordFrame": 1280,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alone",
+          "wordFrame": 1414,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -375,73 +651,145 @@
       "title": "结合交换归约 · Associative Reduce (⊕)",
       "cues": {
         "open": 0,
-        "focus": 148,
-        "settle": 1551
+        "same": 315,
+        "op": 745,
+        "sum": 917,
+        "min": 929,
+        "max": 954,
+        "root": 1135,
+        "fold": 1245,
+        "v0": 1252,
+        "v1": 1291,
+        "v2": 1322,
+        "v3": 1350,
+        "six": 1383,
+        "compare": 1503,
+        "concat": 1739
       },
       "stableFrames": [
-        849
+        528,
+        1040,
+        1418,
+        1770
       ],
       "captions": [
         [
           47,
-          158,
-          "第四招热身原语是函数式编程老朋友"
+          315,
+          "第四招热身原语是函数式编程老朋友——「归约」Reduce。"
         ],
         [
-          158,
-          320,
-          "——「归约」Reduce。"
-        ],
-        [
-          320,
-          453,
+          315,
+          494,
           "它的起点与 Gather 分毫不差，"
         ],
         [
-          453,
-          611,
+          494,
+          609,
           "每张卡各自拿着数值 0、1、2、3；"
         ],
         [
-          611,
-          775,
+          609,
+          745,
           "区别在于收回 0 号卡时不再做水平拼接，"
         ],
         [
-          775,
-          954,
+          745,
+          884,
           "而是跨卡执行满足结合律与交换律的二元算子，"
         ],
         [
-          954,
-          1081,
+          884,
+          1227,
           "比如求和、取最大或取最小。"
         ],
         [
-          1081,
-          1135,
-          "以求和为例，"
-        ],
-        [
-          1135,
-          1286,
-          "0 加 1 加 2 加 3 "
-        ],
-        [
-          1286,
+          1227,
           1432,
-          "算出标量 6 落入 0 号卡。"
+          "以求和为例，0 加 1 加 2 加 3 算出标量 6 落入 0 号卡。"
         ],
         [
           1432,
-          1607,
+          1503,
           "用 Percy 的俏皮话说，"
         ],
         [
-          1607,
+          1503,
           1815,
           "Gather 其实就像把归约算子换成了「拼接」！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "same",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "op",
+          "wordFrame": 745,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 917,
+          "kind": "highlight"
+        },
+        {
+          "cue": "min",
+          "wordFrame": 929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "root",
+          "wordFrame": 1135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fold",
+          "wordFrame": 1245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v0",
+          "wordFrame": 1252,
+          "kind": "number"
+        },
+        {
+          "cue": "v1",
+          "wordFrame": 1291,
+          "kind": "number"
+        },
+        {
+          "cue": "v2",
+          "wordFrame": 1322,
+          "kind": "number"
+        },
+        {
+          "cue": "v3",
+          "wordFrame": 1350,
+          "kind": "number"
+        },
+        {
+          "cue": "six",
+          "wordFrame": 1383,
+          "kind": "number"
+        },
+        {
+          "cue": "compare",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concat",
+          "wordFrame": 1739,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -451,83 +799,150 @@
       "title": "全员收集拼接 · All-Gather (All-to-All Concat)",
       "cues": {
         "open": 0,
-        "focus": 69,
-        "settle": 1934
+        "name": 414,
+        "prefix": 592,
+        "root": 939,
+        "shards": 1095,
+        "six": 1125,
+        "ten": 1138,
+        "fourteen": 1149,
+        "eighteen": 1192,
+        "h0": 1287,
+        "h1": 1396,
+        "h2": 1476,
+        "h3": 1558,
+        "weights": 1711,
+        "reconstruct": 2072
       },
       "stableFrames": [
-        1001
+        1160,
+        1450,
+        1630,
+        2170
       ],
       "captions": [
         [
           33,
-          61,
-          "热身完毕，"
+          364,
+          "热身完毕，真正驱动现代大模型训练的三巨头正式登场！"
         ],
         [
-          61,
-          270,
-          "真正驱动现代大模型训练的三巨头正式登场！"
-        ],
-        [
-          270,
-          517,
+          364,
+          487,
           "第一巨头叫「全收集」All-Gather。"
         ],
         [
-          517,
-          652,
+          487,
+          606,
           "前缀 All 的含义极其纯粹："
         ],
         [
-          652,
+          606,
           823,
           "让所有设备都成为终点。"
         ],
         [
           823,
-          912,
-          "刚才普通 Gather "
+          985,
+          "刚才普通 Gather 只在 0 号卡拼出完整张量，"
         ],
         [
-          912,
-          1048,
-          "只在 0 号卡拼出完整张量，"
+          985,
+          1235,
+          "现在假设四张卡分别握着分片 [6]、[10]、[14]、[18]，"
         ],
         [
-          1048,
-          1274,
-          "现在假设四张卡分别握着分片 [6]、[10]、"
-        ],
-        [
-          1274,
-          1387,
-          "[14]、[18]，"
-        ],
-        [
-          1387,
-          1555,
+          1235,
+          1341,
           "一旦调用 All-Gather，"
         ],
         [
-          1555,
-          1801,
-          "每一张 GPU 都会集齐并拼出完整的"
+          1341,
+          1642,
+          "每一张 GPU 都会集齐并拼出完整的 [6, 10, 14, 18]！"
         ],
         [
-          1801,
-          1946,
-          " [6, 10, 14, 18]！"
-        ],
-        [
-          1946,
-          2093,
+          1642,
+          1913,
           "凡是权重或激活被分片存放时，"
         ],
         [
-          2093,
+          1913,
           2309,
           "前向传播全靠它现场拼回完整矩阵。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "name",
+          "wordFrame": 414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "wordFrame": 592,
+          "kind": "highlight"
+        },
+        {
+          "cue": "root",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shards",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "six",
+          "wordFrame": 1125,
+          "kind": "number"
+        },
+        {
+          "cue": "ten",
+          "wordFrame": 1138,
+          "kind": "number"
+        },
+        {
+          "cue": "fourteen",
+          "wordFrame": 1149,
+          "kind": "number"
+        },
+        {
+          "cue": "eighteen",
+          "wordFrame": 1192,
+          "kind": "number"
+        },
+        {
+          "cue": "h0",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h1",
+          "wordFrame": 1396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h2",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h3",
+          "wordFrame": 1558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "wordFrame": 1711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reconstruct",
+          "wordFrame": 2072,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -537,78 +952,188 @@
       "title": "归约散播一体 · Reduce-Scatter",
       "cues": {
         "open": 0,
-        "focus": 177,
-        "settle": 1955
+        "fuse": 219,
+        "trace": 519,
+        "r0": 657,
+        "r1": 787,
+        "r2": 903,
+        "r3": 1037,
+        "scan": 1108,
+        "s0": 1290,
+        "s1": 1304,
+        "s2": 1317,
+        "s3": 1374,
+        "deal": 1537,
+        "d0": 1631,
+        "d1": 1707,
+        "d2": 1793,
+        "d3": 1897,
+        "gradient": 1980
       },
       "stableFrames": [
-        1066
+        1098,
+        1390,
+        1780,
+        2015
       ],
       "captions": [
         [
           51,
-          122,
-          "第二巨头叫「归约散播」"
+          177,
+          "第二巨头叫「归约散播」Reduce-Scatter，"
         ],
         [
-          122,
-          248,
-          "Reduce-Scatter，"
-        ],
-        [
-          248,
-          409,
+          177,
+          395,
           "它把跨卡求和与结果分片巧妙拧成了一步！"
         ],
         [
-          409,
-          504,
+          395,
+          587,
           "照课堂算例，"
         ],
         [
-          504,
-          712,
+          587,
+          724,
           "让 0 号卡拿向量 [0, 1, 2, 3]、"
         ],
         [
-          712,
-          870,
+          724,
+          840,
           "1 号卡拿 [1, 2, 3, 4]、"
         ],
         [
-          870,
-          1044,
+          840,
+          979,
           "2 号卡拿 [2, 3, 4, 5]、"
         ],
         [
-          1044,
-          1260,
+          979,
+          1108,
           "3 号卡拿 [3, 4, 5, 6]。"
         ],
         [
-          1260,
-          1462,
-          "竖着把四列分别相加得到 6、10、14、"
+          1108,
+          1403,
+          "竖着把四列分别相加得到 6、10、14、18 后，"
         ],
         [
-          1462,
-          1592,
-          "18 后，它并不把整条结果堆在同一张卡上，"
+          1403,
+          1491,
+          "它并不把整条结果堆在同一张卡上，"
         ],
         [
-          1592,
-          1783,
-          "而是顺手散播出去：0 号卡只拿 [6]，"
+          1491,
+          1569,
+          "而是顺手散播出去："
         ],
         [
-          1783,
-          1986,
-          "1 号卡拿 [10]，2 号卡拿 [14]，"
+          1569,
+          1653,
+          "0 号卡只拿 [6]，"
         ],
         [
-          1986,
+          1653,
+          1729,
+          "1 号卡拿 [10]，"
+        ],
+        [
+          1729,
+          1821,
+          "2 号卡拿 [14]，"
+        ],
+        [
+          1821,
           2127,
           "3 号卡拿 [18]！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "fuse",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trace",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r0",
+          "wordFrame": 657,
+          "kind": "number"
+        },
+        {
+          "cue": "r1",
+          "wordFrame": 787,
+          "kind": "number"
+        },
+        {
+          "cue": "r2",
+          "wordFrame": 903,
+          "kind": "number"
+        },
+        {
+          "cue": "r3",
+          "wordFrame": 1037,
+          "kind": "number"
+        },
+        {
+          "cue": "scan",
+          "wordFrame": 1108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "s0",
+          "wordFrame": 1290,
+          "kind": "number"
+        },
+        {
+          "cue": "s1",
+          "wordFrame": 1304,
+          "kind": "number"
+        },
+        {
+          "cue": "s2",
+          "wordFrame": 1317,
+          "kind": "number"
+        },
+        {
+          "cue": "s3",
+          "wordFrame": 1374,
+          "kind": "number"
+        },
+        {
+          "cue": "deal",
+          "wordFrame": 1537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d0",
+          "wordFrame": 1631,
+          "kind": "number"
+        },
+        {
+          "cue": "d1",
+          "wordFrame": 1707,
+          "kind": "number"
+        },
+        {
+          "cue": "d2",
+          "wordFrame": 1793,
+          "kind": "number"
+        },
+        {
+          "cue": "d3",
+          "wordFrame": 1897,
+          "kind": "number"
+        },
+        {
+          "cue": "gradient",
+          "wordFrame": 1980,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -619,78 +1144,143 @@
       "title": "全归约构造之谜 · How to Build All-Reduce?",
       "cues": {
         "open": 0,
-        "focus": 174,
-        "settle": 1685
+        "target": 174,
+        "all": 375,
+        "v0": 653,
+        "v1": 680,
+        "v2": 690,
+        "v3": 729,
+        "bytes": 948,
+        "naive": 981,
+        "linear": 1179,
+        "choke": 1262,
+        "chain": 1430,
+        "two": 1444,
+        "bound": 1817
       },
       "stableFrames": [
-        929
+        770,
+        1275,
+        1870
       ],
       "captions": [
         [
           63,
-          182,
-          "现在轮到最著名的第三巨头「全"
+          375,
+          "现在轮到最著名的第三巨头「全归约」All-Reduce："
         ],
         [
-          182,
-          319,
-          "归约」All-Reduce："
+          375,
+          653,
+          "要求结束时全部 W 张卡都拿到完整的逐列总和 "
         ],
         [
-          319,
-          480,
-          "要求结束时全部 W 张卡都拿到完整的逐列"
+          653,
+          810,
+          "[6, 10, 14, 18]。"
         ],
         [
-          480,
-          655,
-          "总和 [6, 10, 14, 18]。"
-        ],
-        [
-          655,
-          882,
+          810,
+          981,
           "假设每张卡上的梯度张量高达 M 字节，"
         ],
         [
-          882,
-          1029,
-          "如果天真地让每张卡向其余 W"
+          981,
+          1120,
+          "如果天真地让每张卡向其余 W 减 1 张卡群发全量数据，"
         ],
         [
-          1029,
-          1127,
-          " 减 1 张卡群发全量数据，"
-        ],
-        [
-          1127,
-          1265,
+          1120,
+          1228,
           "单卡通信量就会随卡数 W 线性爆炸，"
         ],
         [
-          1265,
-          1374,
+          1228,
+          1341,
           "千卡集群瞬间瘫痪！"
         ],
         [
-          1374,
-          1555,
-          "你能否用刚学的两个原语首尾相接"
+          1341,
+          1668,
+          "你能否用刚学的两个原语首尾相接拼出 All-Reduce，"
         ],
         [
-          1555,
-          1674,
-          "拼出 All-Reduce，"
-        ],
-        [
-          1674,
-          1796,
+          1668,
+          1770,
           "并证明无论集群扩到多少张卡，"
         ],
         [
-          1796,
+          1770,
           1974,
           "单卡总收发流量永远不超过 2M 字节？"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "target",
+          "wordFrame": 174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "wordFrame": 375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v0",
+          "wordFrame": 653,
+          "kind": "number"
+        },
+        {
+          "cue": "v1",
+          "wordFrame": 680,
+          "kind": "number"
+        },
+        {
+          "cue": "v2",
+          "wordFrame": 690,
+          "kind": "number"
+        },
+        {
+          "cue": "v3",
+          "wordFrame": 729,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
+          "cue": "naive",
+          "wordFrame": 981,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choke",
+          "wordFrame": 1262,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chain",
+          "wordFrame": 1430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "wordFrame": 1444,
+          "kind": "number"
+        },
+        {
+          "cue": "bound",
+          "wordFrame": 1817,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -700,88 +1290,168 @@
       "title": "黄金分解恒等式 · Reduce-Scatter + All-Gather",
       "cues": {
         "open": 0,
-        "focus": 242,
-        "settle": 2146
+        "identity": 242,
+        "rs": 309,
+        "ag": 518,
+        "rs0": 587,
+        "rs1": 703,
+        "rs2": 807,
+        "rs3": 914,
+        "ag0": 1163,
+        "ag1": 1279,
+        "ag2": 1385,
+        "ag3": 1526,
+        "total": 1630,
+        "sent": 1710,
+        "twice": 1771,
+        "bound": 1960,
+        "hook": 2210
       },
       "stableFrames": [
-        1194
+        800,
+        1080,
+        1430,
+        2040,
+        2245
       ],
       "captions": [
         [
           41,
-          161,
+          242,
           "揭晓整门课最核心的通信代数恒等式："
         ],
         [
-          161,
-          341,
-          "All-Reduce 严格等价于先执行"
+          242,
+          401,
+          "All-Reduce 严格等价于先执行一次 Reduce-Scatter，"
         ],
         [
-          341,
-          521,
-          "一次 Reduce-Scatter，"
-        ],
-        [
-          521,
-          697,
+          401,
+          551,
           "紧接着执行一次 All-Gather！"
         ],
         [
-          697,
-          862,
-          "第一步 Reduce-Scatter"
+          551,
+          737,
+          "第一步 Reduce-Scatter 在环形链路上走 W 减 1 跳，"
         ],
         [
-          862,
-          1057,
-          " 在环形链路上走 W 减 1 跳，"
-        ],
-        [
-          1057,
-          1195,
+          737,
+          858,
           "每跳只传 M 除以 W 字节的分片，"
         ],
         [
-          1195,
-          1338,
+          858,
+          1131,
           "让四张卡各握住 6、10、14、18；"
         ],
         [
-          1338,
-          1467,
-          "第二步 All-Gather "
+          1131,
+          1630,
+          "第二步 All-Gather 再走 W 减 1 跳传回全员。"
         ],
         [
-          1467,
-          1616,
-          "再走 W 减 1 跳传回全员。"
-        ],
-        [
-          1616,
-          1700,
+          1630,
+          1710,
           "两步相加，"
         ],
         [
-          1700,
-          1825,
-          "单卡总发送量精确等于 2 倍"
+          1710,
+          1932,
+          "单卡总发送量精确等于 2 倍 (W-1)/W 乘 M，"
         ],
         [
-          1825,
-          1925,
-          " (W-1)/W 乘 M，"
-        ],
-        [
-          1925,
-          2070,
+          1932,
+          2146,
           "恒小于 2M 且与卡数无关！"
         ],
         [
-          2070,
+          2146,
           2294,
           "更妙的是，拆开这两半就能在中间动手术。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "identity",
+          "wordFrame": 242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rs",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ag",
+          "wordFrame": 518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rs0",
+          "wordFrame": 587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rs1",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rs2",
+          "wordFrame": 807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rs3",
+          "wordFrame": 914,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ag0",
+          "wordFrame": 1163,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ag1",
+          "wordFrame": 1279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ag2",
+          "wordFrame": 1385,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ag3",
+          "wordFrame": 1526,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "wordFrame": 1630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sent",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twice",
+          "wordFrame": 1771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "wordFrame": 1960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hook",
+          "wordFrame": 2210,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -791,88 +1461,160 @@
       "title": "全对全重排 · All-to-All Routing",
       "cues": {
         "open": 0,
-        "focus": 228,
-        "settle": 1827
+        "r0": 462,
+        "r1": 564,
+        "r2": 652,
+        "r3": 762,
+        "slot": 884,
+        "dest": 944,
+        "transpose": 1060,
+        "row0": 1141,
+        "row1": 1198,
+        "balanced": 1419,
+        "moe": 1451,
+        "route": 1669,
+        "experts": 1801,
+        "load": 1899
       },
       "stableFrames": [
-        1027
+        831,
+        1110,
+        1430,
+        1980
       ],
       "captions": [
         [
           38,
-          70,
+          108,
           "除了三大主力，"
         ],
         [
-          70,
-          207,
-          "课堂还点出了最通用的王牌原语"
+          108,
+          398,
+          "课堂还点出了最通用的王牌原语「全对全」All-to-All。"
         ],
         [
-          207,
-          328,
-          "「全对全」All-to-All。"
+          398,
+          627,
+          "设 0 至 3 号卡分别持有 [0..3]、[4..7]、"
         ],
         [
-          328,
-          502,
-          "设 0 至 3 号卡分别持有 [0..3]、"
-        ],
-        [
-          502,
-          567,
-          "[4..7]、"
-        ],
-        [
-          567,
-          732,
+          627,
+          859,
           "[8..11] 与 [12..15]，"
         ],
         [
-          732,
-          905,
+          859,
+          1060,
           "每张卡把第 j 个槽位精准寄给 j 号卡："
         ],
         [
-          905,
-          1058,
-          "结果 0 号卡收齐第零列 ["
+          1060,
+          1198,
+          "结果 0 号卡收齐第零列 [0, 4, 8, 12]，"
         ],
         [
-          1058,
-          1147,
-          "0, 4, 8, 12]，"
-        ],
-        [
-          1147,
-          1329,
+          1198,
+          1296,
           "1 号卡收齐第一列 [1, 5, 9, 13]，"
         ],
         [
-          1329,
-          1462,
+          1296,
+          1451,
           "恰如一次完美的分布式矩阵转置！"
         ],
         [
-          1462,
-          1604,
+          1451,
+          1577,
           "在混合专家模型 MoE 中，"
         ],
         [
-          1604,
-          1701,
+          1577,
+          1669,
           "各卡既管一部分词元又驻扎不同专家，"
         ],
         [
-          1701,
-          1891,
+          1669,
+          1878,
           "动态路由全靠非均匀 All-to-All 调度，"
         ],
         [
-          1891,
+          1878,
           2068,
           "这也印证了为何专家负载均衡如此关键。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "r0",
+          "wordFrame": 462,
+          "kind": "number"
+        },
+        {
+          "cue": "r1",
+          "wordFrame": 564,
+          "kind": "number"
+        },
+        {
+          "cue": "r2",
+          "wordFrame": 652,
+          "kind": "number"
+        },
+        {
+          "cue": "r3",
+          "wordFrame": 762,
+          "kind": "number"
+        },
+        {
+          "cue": "slot",
+          "wordFrame": 884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dest",
+          "wordFrame": 944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transpose",
+          "wordFrame": 1060,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row0",
+          "wordFrame": 1141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row1",
+          "wordFrame": 1198,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balanced",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "wordFrame": 1451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "route",
+          "wordFrame": 1669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "wordFrame": 1801,
+          "kind": "highlight"
+        },
+        {
+          "cue": "load",
+          "wordFrame": 1899,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -882,73 +1624,133 @@
       "title": "归约即聚合 · Reduce = Aggregate",
       "cues": {
         "open": 0,
-        "focus": 381,
-        "settle": 1709
+        "reduce": 428,
+        "sum": 657,
+        "scatter": 762,
+        "broadcast": 806,
+        "out": 891,
+        "gather": 960,
+        "inward": 1027,
+        "all": 1234,
+        "every": 1306,
+        "example": 1504,
+        "next": 1709,
+        "nccl": 1747
       },
       "stableFrames": [
-        1045
+        680,
+        1070,
+        1430,
+        1810
       ],
       "captions": [
         [
           39,
-          161,
+          243,
           "一口气看完八种集合原语不必死记硬背，"
         ],
         [
-          161,
-          380,
+          243,
+          419,
           "Percy 给出了三条极简词根拆解法："
         ],
         [
-          380,
-          472,
-          "凡带 Reduce，"
+          419,
+          718,
+          "凡带 Reduce，必做满足结合律与交换律的跨卡聚合；"
         ],
         [
-          472,
-          594,
-          "必做满足结合律与交换律的跨卡聚合；"
+          718,
+          913,
+          "Scatter 与 Broadcast 负责把一份数据向外分发，"
         ],
         [
-          594,
-          810,
-          "Scatter 与 Broadcast"
-        ],
-        [
-          810,
-          910,
-          " 负责把一份数据向外分发，"
-        ],
-        [
-          910,
-          1060,
+          913,
+          1169,
           "Gather 则是逆向收拢集中；"
         ],
         [
-          1060,
-          1321,
+          1169,
+          1504,
           "凡挂上前缀 All，就代表终点覆盖全体参与设备。"
         ],
         [
-          1321,
-          1442,
+          1504,
+          1630,
           "记牢这套清爽的代数积木，"
         ],
         [
-          1442,
-          1538,
-          "第三幕我们就钻进 NCCL "
+          1630,
+          1766,
+          "第三幕我们就钻进 NCCL 与 PyTorch 代码，"
         ],
         [
-          1538,
-          1675,
-          "与 PyTorch 代码，"
-        ],
-        [
-          1675,
+          1766,
           1868,
           "亲眼看它们在真实显卡上怎样轰鸣运转！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "reduce",
+          "wordFrame": 428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scatter",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
+          "wordFrame": 806,
+          "kind": "highlight"
+        },
+        {
+          "cue": "out",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inward",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "wordFrame": 1234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "every",
+          "wordFrame": 1306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "wordFrame": 1504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "wordFrame": 1709,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nccl",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        }
       ]
     }
   ]
