@@ -17,69 +17,199 @@
       "id": "behavior_before_data",
       "kind": "body",
       "title": "behavior before data",
-      "apparatus": "lanes",
+      "apparatus": "training loop",
       "frames": 2026,
       "stableFrames": [
-        948,
-        1722
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1828,
+        1885,
+        1942,
+        1994
       ],
       "cues": {
-        "focus": 908,
+        "train": 141,
+        "missing": 225,
+        "architecture": 451,
+        "optimizer": 547,
+        "loop": 678,
+        "kernels": 764,
+        "parallel": 809,
+        "scale": 1011,
+        "inference": 1089,
+        "code": 1269,
+        "codeOut": 1416,
+        "dna": 1533,
+        "english": 1686,
+        "choosing": 1784,
+        "behavior": 1954,
         "speechEnd": 2026
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "it",
-          "wordFrame": 908,
+          "cue": "train",
+          "word": "train",
+          "wordFrame": 141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "missing",
+          "word": "except",
+          "wordFrame": 225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "architecture",
+          "word": "architecture",
+          "wordFrame": 451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loop",
+          "word": "loop",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernels",
+          "word": "kernels",
+          "wordFrame": 764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallelism",
+          "wordFrame": 809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "code",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "codeOut",
+          "word": "code",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dna",
+          "word": "DNA",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "english",
+          "word": "English",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choosing",
+          "word": "choosing",
+          "wordFrame": 1784,
+          "kind": "highlight"
+        },
+        {
+          "cue": "behavior",
+          "word": "behavior",
+          "wordFrame": 1954,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          259,
+          225,
           "架构和工具都齐了，我们已经可以训练语言模型，"
         ],
         [
-          259,
-          461,
+          225,
+          373,
           "只差决定喂给它什么文本。"
         ],
         [
-          461,
-          675,
+          373,
+          690,
           "我们有架构、优化器和训练循环，"
         ],
         [
-          675,
-          910,
+          690,
+          941,
           "也见过算子和并行计算怎样加快训练。"
         ],
         [
-          910,
-          1150,
+          941,
+          1194,
           "我们还研究过缩放规律和怎样加快推理。"
         ],
         [
-          1150,
-          1346,
+          1194,
+          1435,
           "用代码训练的模型大概擅长写代码，"
         ],
         [
-          1346,
-          1608,
+          1435,
+          1746,
           "只读过 DNA 序列的模型恐怕不会说英语。"
         ],
         [
-          1608,
-          1852,
-          "在挑选训练数据之前，我们得先想清楚，"
+          1746,
+          1858,
+          "在挑选训练数据之前，"
         ],
         [
-          1852,
+          1858,
           2026,
-          "希望训练出的模型会做什么。"
+          "我们得先想清楚，希望训练出的模型会做什么。"
         ]
       ]
     },
@@ -87,67 +217,208 @@
       "id": "score_shapes_training",
       "kind": "body",
       "title": "score shapes training",
-      "apparatus": "lanes",
+      "apparatus": "answer sheet and feedback",
       "frames": 1971,
       "stableFrames": [
-        920,
-        1675
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1828,
+        1885,
+        1939
       ],
       "cues": {
-        "focus": 880,
+        "fixed": 40,
+        "test": 112,
+        "prompts": 381,
+        "responses": 448,
+        "compare": 492,
+        "answers": 567,
+        "fraction": 660,
+        "correct": 689,
+        "decision": 824,
+        "count": 1186,
+        "progress": 1215,
+        "open": 1293,
+        "closed": 1491,
+        "same": 1599,
+        "build": 1710,
+        "shape": 1871,
         "speechEnd": 1971
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "before",
-          "wordFrame": 880,
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 40,
+          "kind": "highlight"
+        },
+        {
+          "cue": "test",
+          "word": "testing",
+          "wordFrame": 112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompts",
+          "word": "prompts",
+          "wordFrame": 381,
+          "kind": "highlight"
+        },
+        {
+          "cue": "responses",
+          "word": "responses",
+          "wordFrame": 448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "compare",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answers",
+          "word": "answers",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fraction",
+          "word": "fraction",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correct",
+          "word": "correct",
+          "wordFrame": 689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decision",
+          "word": "decision",
+          "wordFrame": 824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "count",
+          "wordFrame": 1186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "progress",
+          "word": "progress",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "open",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closed",
+          "word": "closed",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "build",
+          "word": "build",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "shape",
+          "wordFrame": 1871,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          131,
+          112,
           "固定住模型以后，"
         ],
         [
-          131,
-          387,
+          112,
+          312,
           "考试的步骤看起来简单得几乎不值得专门讲。"
         ],
         [
-          387,
-          715,
-          "给出一批提示，收回答，对答案，再报出答对的比例。"
+          312,
+          595,
+          "给出一批提示，收回答，对答案，"
         ],
         [
-          715,
-          976,
+          595,
+          718,
+          "再报出答对的比例。"
+        ],
+        [
+          718,
+          1026,
           "真正值得推敲的决定早在计算之前就由人做了："
         ],
         [
-          976,
-          1141,
+          1026,
+          1278,
           "答好哪些问题才算进步。"
         ],
         [
-          1141,
-          1336,
-          "开发开放模型的人和开发闭源模"
+          1278,
+          1553,
+          "开发开放模型的人和开发闭源模型的公司"
         ],
         [
-          1336,
-          1535,
-          "型的公司都看得到同一项基准。"
+          1553,
+          1680,
+          "都看得到同一项基准。"
         ],
         [
-          1535,
-          1722,
+          1680,
+          1779,
           "只要双方都朝这个目标改模型，"
         ],
         [
-          1722,
+          1779,
           1971,
           "选什么题就会影响我们最后得到什么模型。"
         ]
@@ -157,62 +428,180 @@
       "id": "what_would_count",
       "kind": "question",
       "title": "what would count",
-      "apparatus": "lanes",
+      "apparatus": "construct and unselected ruler",
       "frames": 2113,
       "stableFrames": [
-        989,
-        1796
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1828,
+        1885,
+        1942,
+        1999,
+        2056,
+        2081
       ],
       "cues": {
-        "focus": 949,
+        "take": 0,
+        "conversation": 46,
+        "reasoning": 113,
+        "input": 555,
+        "answer": 748,
+        "evaluate": 873,
+        "turn": 972,
+        "prompts": 1171,
+        "environment": 1222,
+        "observable": 1375,
+        "agree": 1548,
+        "disagree": 1761,
+        "observation": 1952,
         "speechEnd": 2113
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "has",
-          "wordFrame": 949,
+          "cue": "take",
+          "word": "Take",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conversation",
+          "word": "conversation",
+          "wordFrame": 46,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reasoning",
+          "word": "reasoning",
+          "wordFrame": 113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "an",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "answer",
+          "wordFrame": 748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evaluate",
+          "word": "evaluation",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turn",
+          "word": "turn",
+          "wordFrame": 972,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompts",
+          "word": "prompts",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "environment",
+          "word": "environment",
+          "wordFrame": 1222,
+          "kind": "highlight"
+        },
+        {
+          "cue": "observable",
+          "word": "observable",
+          "wordFrame": 1375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agree",
+          "word": "agree",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disagree",
+          "word": "disagree",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        },
+        {
+          "cue": "observation",
+          "word": "observation",
+          "wordFrame": 1952,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          300,
+          436,
           "我们大概都希望模型善于对话，也会推理。"
         ],
         [
-          300,
-          584,
+          436,
+          680,
           "光说出这两个词，连该给模型什么输入都没定，"
         ],
         [
-          584,
-          783,
+          680,
+          861,
           "更别说拿什么答案判对错了。"
         ],
         [
-          783,
-          1122,
+          861,
+          1271,
           "做评测，就得把这样的想法落到具体的提示或环境里，"
         ],
         [
-          1122,
-          1393,
+          1271,
+          1427,
           "再找出实际能够观察、拿来度量的结果。"
         ],
         [
-          1393,
-          1625,
+          1427,
+          1735,
           "假设两个人都想要一个好模型，"
         ],
         [
-          1625,
-          1807,
+          1735,
+          1906,
           "却对什么叫好意见不一。"
         ],
         [
-          1807,
+          1906,
           2113,
           "他们各自会拿出哪一种观察结果作依据？"
         ]
@@ -223,69 +612,192 @@
       "id": "index_aggregates",
       "kind": "body",
       "title": "index aggregates",
-      "apparatus": "lanes",
+      "apparatus": "index and contributing tasks",
       "frames": 1906,
       "stableFrames": [
-        894,
-        1620
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1828,
+        1874
       ],
       "cues": {
-        "focus": 854,
+        "point": 133,
+        "index": 178,
+        "publisher": 300,
+        "results": 420,
+        "datasets": 493,
+        "together": 527,
+        "models": 644,
+        "order": 707,
+        "follow": 1023,
+        "back": 1108,
+        "tasks": 1143,
+        "compare": 1432,
+        "choice": 1516,
+        "determines": 1637,
+        "difference": 1796,
         "speechEnd": 1906
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "that",
-          "wordFrame": 854,
+          "cue": "point",
+          "word": "point",
+          "wordFrame": 133,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "intelligence",
+          "wordFrame": 178,
+          "kind": "highlight"
+        },
+        {
+          "cue": "publisher",
+          "word": "Artificial",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "results",
+          "word": "results",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "datasets",
+          "word": "datasets",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "together",
+          "word": "together",
+          "wordFrame": 527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "models",
+          "word": "models",
+          "wordFrame": 644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "order",
+          "word": "order",
+          "wordFrame": 707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "follow",
+          "word": "follow",
+          "wordFrame": 1023,
+          "kind": "highlight"
+        },
+        {
+          "cue": "back",
+          "word": "back",
+          "wordFrame": 1108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tasks",
+          "word": "tasks",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "The",
+          "wordFrame": 1432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choice",
+          "word": "datasets",
+          "wordFrame": 1516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "determines",
+          "word": "sort",
+          "wordFrame": 1637,
+          "kind": "highlight"
+        },
+        {
+          "cue": "difference",
+          "word": "difference",
+          "wordFrame": 1796,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          174,
+          300,
           "一种回答是看智能指数。"
         ],
         [
-          174,
-          406,
-          "Artificial Analys"
+          300,
+          572,
+          "Artificial Analysis 把多套数据上的成绩合起来，"
         ],
         [
-          406,
-          685,
-          "is 把多套数据上的成绩合起来，给模型排个次序，"
+          572,
+          729,
+          "给模型排个次序，"
         ],
         [
-          685,
-          889,
+          729,
+          906,
           "让人一眼看出谁在这组任务上表现好。"
         ],
         [
-          889,
-          1162,
+          906,
+          1119,
           "看到某个模型名列前茅，不妨沿着分数往回走，"
         ],
         [
-          1162,
-          1350,
+          1119,
+          1231,
           "看看究竟考了哪些任务。"
         ],
         [
-          1350,
-          1536,
+          1231,
+          1502,
           "排名确实让比较方便得多。"
         ],
         [
-          1536,
-          1709,
-          "可哪些本领有机会影响这个分数，"
-        ],
-        [
-          1709,
+          1502,
           1906,
-          "依然取决于当初选了哪些数据集。"
+          "可哪些本领有机会影响这个分数，依然取决于当初选了哪些数据集。"
         ]
       ]
     },
@@ -293,64 +805,152 @@
       "id": "price_second_axis",
       "kind": "body",
       "title": "price second axis",
-      "apparatus": "lanes",
+      "apparatus": "two-axis projection",
       "frames": 1601,
       "stableFrames": [
-        763,
-        1361
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1569
       ],
       "cues": {
-        "focus": 723,
+        "cost": 214,
+        "axis": 347,
+        "points": 439,
+        "rise": 513,
+        "spread": 564,
+        "ordering": 825,
+        "paying": 1094,
+        "difference": 1272,
+        "inference": 1335,
+        "closeIndex": 1455,
         "speechEnd": 1601
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "all",
-          "wordFrame": 723,
+          "cue": "cost",
+          "word": "cost",
+          "wordFrame": 214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axis",
+          "word": "axis",
+          "wordFrame": 347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "points",
+          "word": "points",
+          "wordFrame": 439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rise",
+          "word": "rise",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spread",
+          "word": "but",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ordering",
+          "word": "ordering",
+          "wordFrame": 825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paying",
+          "word": "paying",
+          "wordFrame": 1094,
+          "kind": "highlight"
+        },
+        {
+          "cue": "difference",
+          "word": "difference",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closeIndex",
+          "word": "difference",
+          "wordFrame": 1455,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           19,
-          114,
+          163,
           "保留刚才的智能指数，"
         ],
         [
-          114,
-          336,
+          163,
+          367,
           "再把运行模型的费用放到另一条轴上。"
         ],
         [
-          336,
-          559,
+          367,
+          564,
           "在这张图里，花费越高，得分通常也越高，"
         ],
         [
-          559,
-          761,
+          564,
+          713,
           "但各个点远没有排成一条整齐的直线。"
         ],
         [
-          761,
-          951,
+          713,
+          929,
           "如果只留下按智力高低排的名次，"
         ],
         [
-          951,
-          1170,
+          929,
+          1054,
           "这些点之间的差别就看不见了。"
         ],
         [
-          1170,
-          1442,
-          "对实际付钱使用模型的人来说，哪怕指数相差不大，"
+          1054,
+          1258,
+          "对实际付钱使用模型的人来说，"
         ],
         [
-          1442,
+          1258,
           1601,
-          "推理费用的差异也值得考虑。"
+          "哪怕指数相差不大，推理费用的差异也值得考虑。"
         ]
       ]
     },
@@ -358,74 +958,196 @@
       "id": "choice_and_usage",
       "kind": "body",
       "title": "choice and usage",
-      "apparatus": "lanes",
+      "apparatus": "ballot and request routes",
       "frames": 1863,
       "stableFrames": [
-        903,
-        1584
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1831
       ],
       "cues": {
-        "focus": 863,
+        "people": 256,
+        "prefer": 283,
+        "answers": 351,
+        "arena": 589,
+        "ranking": 697,
+        "choices": 775,
+        "different": 873,
+        "exam": 1137,
+        "right": 1190,
+        "economic": 1308,
+        "without": 1428,
+        "preference": 1555,
+        "send": 1706,
+        "requests": 1737,
+        "theirs": 1839,
         "speechEnd": 1863
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "how",
-          "wordFrame": 863,
+          "cue": "people",
+          "word": "people",
+          "wordFrame": 256,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefer",
+          "word": "prefer",
+          "wordFrame": 283,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answers",
+          "word": "answers",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arena",
+          "word": "Chatbot",
+          "wordFrame": 589,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ranking",
+          "word": "ranking",
+          "wordFrame": 697,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choices",
+          "word": "choices",
+          "wordFrame": 775,
+          "kind": "highlight"
+        },
+        {
+          "cue": "different",
+          "word": "different",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exam",
+          "word": "exam",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "word": "right",
+          "wordFrame": 1190,
+          "kind": "highlight"
+        },
+        {
+          "cue": "economic",
+          "word": "economic",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "without",
+          "word": "without",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "preference",
+          "word": "preference",
+          "wordFrame": 1555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "word": "people",
+          "wordFrame": 1706,
+          "kind": "highlight"
+        },
+        {
+          "cue": "requests",
+          "word": "their",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "theirs",
+          "word": "theirs",
+          "wordFrame": 1839,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          238,
+          283,
           "换一种看法，用户看过回答后更喜欢的模型，"
         ],
         [
-          238,
-          338,
+          283,
+          399,
           "也许就是好模型。"
         ],
         [
-          338,
-          510,
-          "这正是原名 Chatbot "
+          399,
+          639,
+          "这正是原名 Chatbot Arena 的平台所做的事："
         ],
         [
-          510,
-          646,
-          "Arena 的平台所做的事："
-        ],
-        [
-          646,
-          856,
+          639,
+          801,
           "用人们的一次次选择排出名次。"
         ],
         [
-          856,
-          1081,
+          801,
+          1061,
           "问用户喜欢哪个回答，跟问模型答对了哪些考题，"
         ],
         [
-          1081,
-          1271,
+          1061,
+          1208,
           "考察的是两件很不一样的事。"
         ],
         [
-          1271,
-          1518,
-          "还有个相关的经济问题，连用户口头表态都不需要。"
+          1208,
+          1428,
+          "还有个相关的经济问题，"
         ],
         [
-          1518,
-          1660,
-          "当选择权在用户手里时，"
+          1428,
+          1646,
+          "连用户口头表态都不需要。"
         ],
         [
-          1660,
+          1646,
           1863,
-          "我们可以观察他们究竟把请求交给了谁。"
+          "当选择权在用户手里时，我们可以观察他们究竟把请求交给了谁。"
         ]
       ]
     },
@@ -433,67 +1155,199 @@
       "id": "router_sample",
       "kind": "body",
       "title": "router sample",
-      "apparatus": "lanes",
+      "apparatus": "router and sample boundary",
       "frames": 2110,
       "stableFrames": [
-        990,
-        1794
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1828,
+        1885,
+        1942,
+        1999,
+        2056,
+        2078
       ],
       "cues": {
-        "focus": 950,
+        "router": 0,
+        "common": 223,
+        "endpoint": 245,
+        "models": 364,
+        "requests": 415,
+        "through": 477,
+        "using": 755,
+        "statistics": 850,
+        "measure": 1104,
+        "choosing": 1218,
+        "money": 1376,
+        "boundary": 1483,
+        "evidence": 1659,
+        "service": 1915,
+        "everyone": 1990,
         "speechEnd": 2110
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "is",
-          "wordFrame": 950,
+          "cue": "router",
+          "word": "OpenRouter",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "common",
+          "word": "common",
+          "wordFrame": 223,
+          "kind": "highlight"
+        },
+        {
+          "cue": "endpoint",
+          "word": "endpoint",
+          "wordFrame": 245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "models",
+          "word": "models",
+          "wordFrame": 364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "requests",
+          "word": "Requests",
+          "wordFrame": 415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "through",
+          "word": "through",
+          "wordFrame": 477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "using",
+          "word": "using",
+          "wordFrame": 755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "statistics",
+          "word": "statistics",
+          "wordFrame": 850,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measure",
+          "word": "measure",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choosing",
+          "word": "choosing",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "money",
+          "word": "money",
+          "wordFrame": 1376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "boundary",
+          "wordFrame": 1483,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evidence",
+          "word": "evidence",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "service",
+          "word": "service",
+          "wordFrame": 1915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "everyone",
+          "word": "everyone",
+          "wordFrame": 1990,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          259,
+          285,
           "OpenRouter 提供一个共同入口，"
         ],
         [
-          259,
-          539,
+          285,
+          415,
           "能接到许多不同的模型，观察起来很方便。"
         ],
         [
-          539,
-          702,
+          415,
+          609,
           "平台从经过入口的请求看得见"
         ],
         [
-          702,
-          1020,
-          "自己的客户在用哪些模型，还会公布这些统计。"
+          609,
+          775,
+          "自己的客户在用哪些模型，"
         ],
         [
-          1020,
-          1222,
-          "用户亲自决定把请求和钱花在哪里，"
+          775,
+          926,
+          "还会公布这些统计。"
         ],
         [
-          1222,
-          1381,
-          "这个指标自然有吸引力。"
+          926,
+          1394,
+          "用户亲自决定把请求和钱花在哪里，这个指标自然有吸引力。"
         ],
         [
-          1381,
-          1640,
+          1394,
+          1697,
           "这些证据究竟涵盖谁，边界也划得很清楚。"
         ],
         [
-          1640,
-          1888,
+          1697,
+          1963,
           "它告诉我们的是这个平台的用户怎样选择，"
         ],
         [
-          1888,
+          1963,
           2110,
           "不能把结果推给所有使用语言模型的人。"
         ]
@@ -503,62 +1357,189 @@
       "id": "probability_of_corpus",
       "kind": "body",
       "title": "probability of corpus",
-      "apparatus": "lanes",
+      "apparatus": "conditional mass and product",
       "frames": 1954,
       "stableFrames": [
-        923,
-        1661
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1828,
+        1885,
+        1922
       ],
       "cues": {
-        "focus": 883,
+        "start": 81,
+        "model": 231,
+        "distribution": 443,
+        "held": 716,
+        "feed": 753,
+        "one": 836,
+        "time": 890,
+        "ask": 940,
+        "assigned": 1026,
+        "next": 1162,
+        "product": 1177,
+        "conditional": 1264,
+        "sequence": 1481,
+        "measurement": 1616,
         "speechEnd": 1954
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "a",
-          "wordFrame": 883,
+          "cue": "start",
+          "word": "starting",
+          "wordFrame": 81,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distribution",
+          "word": "distribution",
+          "wordFrame": 443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "held",
+          "word": "held",
+          "wordFrame": 716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feed",
+          "word": "feed",
+          "wordFrame": 753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 836,
+          "kind": "highlight"
+        },
+        {
+          "cue": "time",
+          "word": "time",
+          "wordFrame": 890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "ask",
+          "wordFrame": 940,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assigned",
+          "word": "assigned",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 1162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "Multiplying",
+          "wordFrame": 1177,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conditional",
+          "word": "conditional",
+          "wordFrame": 1264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "sequence",
+          "wordFrame": 1481,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measurement",
+          "word": "measurement",
+          "wordFrame": 1616,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           21,
-          268,
+          335,
           "换一个起点，可以回到语言模型本身的定义。"
         ],
         [
-          268,
-          500,
+          335,
+          586,
           "它给出的是词元序列上的概率分布。"
         ],
         [
-          500,
-          713,
+          586,
+          753,
           "取一段训练时特意留出的文本，"
         ],
         [
-          713,
-          858,
+          753,
+          914,
           "把它逐个词元送进模型，"
         ],
         [
-          858,
-          1155,
+          914,
+          1177,
           "看模型给每个真正出现的下一个词元分了多少概率。"
         ],
         [
-          1155,
-          1446,
-          "把这些条件概率相乘，就得到这段序列的概率。"
+          1177,
+          1355,
+          "把这些条件概率相乘，"
         ],
         [
-          1446,
-          1652,
+          1355,
+          1536,
+          "就得到这段序列的概率。"
+        ],
+        [
+          1536,
+          1710,
           "这样就有了一项具体可测的东西，"
         ],
         [
-          1652,
+          1710,
           1954,
           "不必先约定一段好的对话回答听起来应该是什么样。"
         ]
@@ -568,67 +1549,240 @@
       "id": "normalize_per_token",
       "kind": "body",
       "title": "normalize per token",
-      "apparatus": "lanes",
+      "apparatus": "per-token log loss",
       "frames": 2084,
       "stableFrames": [
-        946,
-        1771
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1828,
+        1885,
+        1942,
+        1999,
+        2052
       ],
       "cues": {
-        "focus": 906,
+        "long": 22,
+        "small": 159,
+        "short": 264,
+        "multiply": 417,
+        "more": 448,
+        "negative": 598,
+        "log": 643,
+        "divide": 751,
+        "number": 811,
+        "tokens": 841,
+        "scored": 885,
+        "exp": 906,
+        "average": 1005,
+        "ppl": 1095,
+        "lower": 1188,
+        "higher": 1385,
+        "optimize": 1521,
+        "train": 1661,
+        "experiment": 1781,
+        "same": 1932,
+        "held": 2054,
         "speechEnd": 2084
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "long",
+          "word": "long",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "smaller",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "short",
+          "word": "short",
+          "wordFrame": 264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiplied",
+          "wordFrame": 417,
+          "kind": "highlight"
+        },
+        {
+          "cue": "more",
+          "word": "more",
+          "wordFrame": 448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "negative",
+          "wordFrame": 598,
+          "kind": "number"
+        },
+        {
+          "cue": "log",
+          "word": "log",
+          "wordFrame": 643,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 751,
+          "kind": "number"
+        },
+        {
+          "cue": "number",
+          "word": "number",
+          "wordFrame": 811,
+          "kind": "number"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 841,
+          "kind": "number"
+        },
+        {
+          "cue": "scored",
+          "word": "scored",
+          "wordFrame": 885,
+          "kind": "number"
+        },
+        {
+          "cue": "exp",
           "word": "Exponentiating",
           "wordFrame": 906,
+          "kind": "number"
+        },
+        {
+          "cue": "average",
+          "word": "average",
+          "wordFrame": 1005,
+          "kind": "number"
+        },
+        {
+          "cue": "ppl",
+          "word": "perplexity",
+          "wordFrame": 1095,
+          "kind": "number"
+        },
+        {
+          "cue": "lower",
+          "word": "lower",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "higher",
+          "word": "higher",
+          "wordFrame": 1385,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimize",
+          "word": "optimize",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 1661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experiment",
+          "word": "experiment",
+          "wordFrame": 1781,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "held",
+          "word": "held",
+          "wordFrame": 2054,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          193,
+          307,
           "长段落的概率通常比短段落小得多，"
         ],
         [
-          193,
-          475,
+          307,
+          523,
           "光是多乘了几个小于一的数就会有这个结果。"
         ],
         [
-          475,
-          652,
+          523,
+          729,
           "因此先取序列概率的负对数，"
         ],
         [
-          652,
-          836,
+          729,
+          906,
           "再除以参与评分的词元个数。"
         ],
         [
-          836,
-          1061,
+          906,
+          1170,
           "把这个平均值取指数就是困惑度，"
         ],
         [
-          1061,
-          1347,
+          1170,
+          1488,
           "模型给实际文本的概率越高，困惑度就越低。"
         ],
         [
-          1347,
-          1660,
+          1488,
+          1705,
           "模型训练时，我们已经在训练集上优化相应的损失。"
         ],
         [
-          1660,
-          1808,
+          1705,
+          1896,
           "最自然的第一项实验，"
         ],
         [
-          1808,
+          1896,
           2084,
           "就是在留出的文本上也算一遍同一个量。"
         ]
@@ -638,74 +1792,224 @@
       "id": "one_billion_words",
       "kind": "body",
       "title": "one billion words",
-      "apparatus": "lanes",
+      "apparatus": "aligned corpus splits and PPL",
       "frames": 2089,
       "stableFrames": [
-        971,
-        1776
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1828,
+        1885,
+        1942,
+        1999,
+        2057
       ],
       "cues": {
-        "focus": 931,
+        "decade": 57,
+        "ptb": 359,
+        "news": 451,
+        "wiki": 505,
+        "wikipedia": 682,
+        "billion": 755,
+        "translation": 931,
+        "train": 1077,
+        "split": 1140,
+        "report": 1211,
+        "test": 1336,
+        "same": 1398,
+        "focus": 1508,
+        "cnn": 1670,
+        "lstm": 1739,
+        "old": 1909,
+        "recent": 2014,
         "speechEnd": 2089
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "decade",
+          "word": "twenty",
+          "wordFrame": 57,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptb",
+          "word": "Penn",
+          "wordFrame": 359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "news",
+          "word": "newspaper",
+          "wordFrame": 451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wiki",
+          "word": "WikiText",
+          "wordFrame": 505,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wikipedia",
+          "word": "Wikipedia",
+          "wordFrame": 682,
+          "kind": "highlight"
+        },
+        {
+          "cue": "billion",
+          "word": "One",
+          "wordFrame": 755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "translation",
           "word": "translation",
           "wordFrame": 931,
           "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "train",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "of",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "report",
+          "word": "report",
+          "wordFrame": 1211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "test",
+          "word": "test",
+          "wordFrame": 1336,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "billion",
+          "wordFrame": 1508,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cnn",
+          "word": "convolutional",
+          "wordFrame": 1670,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lstm",
+          "word": "recurrent",
+          "wordFrame": 1739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "old",
+          "word": "fifty-one",
+          "wordFrame": 1909,
+          "kind": "number"
+        },
+        {
+          "cue": "recent",
+          "word": "thirty",
+          "wordFrame": 2014,
+          "kind": "number"
         }
       ],
       "captions": [
         [
           23,
-          185,
+          102,
           "在二〇一〇年代的大部分时间里，"
         ],
         [
-          185,
-          422,
+          102,
+          359,
           "研究语言模型的人就用这个实验比成绩。"
         ],
         [
-          422,
-          637,
+          359,
+          505,
           "宾州树库（PTB）提供报刊文本，"
         ],
         [
-          637,
-          859,
+          505,
+          722,
           "WikiText-103 取自维基百科，"
         ],
         [
-          859,
-          1085,
+          722,
+          994,
           "十亿词基准则源自机器翻译语料。"
         ],
         [
-          1085,
-          1300,
+          994,
+          1195,
           "研究者用选定数据集的训练部分训练，"
         ],
         [
-          1300,
-          1543,
+          1195,
+          1470,
           "再到同一数据集的测试部分报告困惑度。"
         ],
         [
-          1543,
-          1642,
+          1470,
+          1584,
           "在十亿词基准上，"
         ],
         [
-          1642,
-          1846,
-          "使用卷积网络和循环网络的神经方法把"
+          1584,
+          1801,
+          "使用卷积网络和循环网络的神经方法"
         ],
         [
-          1846,
+          1801,
+          1981,
+          "把困惑度从五十一点三"
+        ],
+        [
+          1981,
           2089,
-          "困惑度从五十一点三降到了三十点零。"
+          "降到了三十点零。"
         ]
       ]
     },
@@ -713,82 +2017,207 @@
       "id": "webtext_changes_split",
       "kind": "body",
       "title": "webtext changes split",
-      "apparatus": "lanes",
+      "apparatus": "shared test splits and WebText",
       "frames": 2036,
       "stableFrames": [
-        944,
-        1731
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1828,
+        1885,
+        1942,
+        2004
       ],
       "cues": {
-        "focus": 904,
+        "debate": 137,
+        "neural": 241,
+        "count": 446,
+        "hybrid": 600,
+        "year": 694,
+        "gpt": 767,
+        "change": 800,
+        "web": 1035,
+        "forty": 1065,
+        "reddit": 1308,
+        "standard": 1343,
+        "previous": 1569,
+        "straight": 1761,
+        "without": 1831,
+        "splits": 2004,
         "speechEnd": 2036
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "itself",
-          "wordFrame": 904,
+          "cue": "debate",
+          "word": "debating",
+          "wordFrame": 137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neural",
+          "word": "neural",
+          "wordFrame": 241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "counted",
+          "wordFrame": 446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hybrid",
+          "word": "of",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "twenty",
+          "wordFrame": 694,
+          "kind": "number"
+        },
+        {
+          "cue": "gpt",
+          "word": "GPT",
+          "wordFrame": 767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "change",
+          "word": "changed",
+          "wordFrame": 800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "web",
+          "word": "WebText",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forty",
+          "word": "forty",
+          "wordFrame": 1065,
+          "kind": "number"
+        },
+        {
+          "cue": "reddit",
+          "word": "Reddit",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "standard",
+          "word": "standard",
+          "wordFrame": 1343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "previous",
+          "word": "results",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "straight",
+          "word": "straight",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        },
+        {
+          "cue": "without",
+          "word": "without",
+          "wordFrame": 1831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "splits",
+          "word": "splits",
+          "wordFrame": 2004,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          111,
+          205,
           "那时人们还在争论，"
         ],
         [
-          111,
-          257,
-          "纯神经网络跟按短词串计数的模型或"
+          205,
+          546,
+          "纯神经网络跟按短词串计数的模型"
         ],
         [
-          257,
-          510,
-          "两者混用的模型相比究竟行不行，这个结果相当醒目。"
+          546,
+          673,
+          "或两者混用的模型相比究竟行不行，这个结果相当醒目。"
         ],
         [
-          510,
-          798,
+          673,
+          930,
           "到了二〇一九年，GPT-2 连实验做法也换了。"
         ],
         [
-          798,
-          941,
+          930,
+          1065,
           "它的训练集叫 WebText，"
         ],
         [
-          941,
-          1084,
+          1065,
+          1176,
           "包含四十吉字节的文本，"
         ],
         [
-          1084,
-          1240,
-          "来源是 Reddit 用户"
+          1176,
+          1334,
+          "来源是 Reddit 用户分享的链接所指向的网站。"
         ],
         [
-          1240,
-          1401,
-          "分享的链接所指向的网站。"
-        ],
-        [
-          1401,
-          1524,
+          1334,
+          1464,
           "那些标准测试集仍然保留，"
         ],
         [
-          1524,
-          1654,
+          1464,
+          1662,
           "前人的成绩也还能拿来比较。"
         ],
         [
-          1654,
-          1829,
+          1662,
+          1831,
           "只是这次模型直接参加各项测试，"
         ],
         [
-          1829,
+          1831,
           2036,
           "没有先用各数据集自己的训练部分练习。"
         ]
@@ -798,69 +2227,219 @@
       "id": "small_corpus_reversal",
       "kind": "body",
       "title": "small corpus reversal",
-      "apparatus": "lanes",
+      "apparatus": "transfer comparison and possible overlap",
       "frames": 2041,
       "stableFrames": [
-        963,
-        1735
+        118,
+        175,
+        232,
+        289,
+        346,
+        403,
+        460,
+        517,
+        574,
+        631,
+        688,
+        745,
+        802,
+        859,
+        916,
+        973,
+        1030,
+        1087,
+        1144,
+        1201,
+        1258,
+        1315,
+        1372,
+        1429,
+        1486,
+        1543,
+        1600,
+        1657,
+        1714,
+        1771,
+        1828,
+        1885,
+        1942,
+        1999,
+        2009
       ],
       "cues": {
-        "focus": 923,
+        "ptb": 97,
+        "gpt": 278,
+        "params": 350,
+        "ppl": 510,
+        "new": 632,
+        "previous": 732,
+        "old": 828,
+        "transfer": 897,
+        "helped": 1028,
+        "billion": 1110,
+        "beat": 1212,
+        "best": 1244,
+        "open": 1503,
+        "overlap": 1654,
+        "broadly": 1886,
+        "testing": 1936,
+        "benchmarks": 1999,
         "speechEnd": 2041
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "from",
-          "wordFrame": 923,
+          "cue": "ptb",
+          "word": "Penn",
+          "wordFrame": 97,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt",
+          "word": "GPT",
+          "wordFrame": 278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "one",
+          "wordFrame": 350,
+          "kind": "number"
+        },
+        {
+          "cue": "ppl",
+          "word": "perplexity",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "new",
+          "word": "thirty-five",
+          "wordFrame": 632,
+          "kind": "number"
+        },
+        {
+          "cue": "previous",
+          "word": "previous",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "old",
+          "word": "forty-six",
+          "wordFrame": 828,
+          "kind": "number"
+        },
+        {
+          "cue": "transfer",
+          "word": "Transfer",
+          "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "helped",
+          "word": "helped",
+          "wordFrame": 1028,
+          "kind": "highlight"
+        },
+        {
+          "cue": "billion",
+          "word": "billion",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beat",
+          "word": "beat",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "best",
+          "word": "best",
+          "wordFrame": 1244,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "open",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlapped",
+          "wordFrame": 1654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadly",
+          "word": "broadly",
+          "wordFrame": 1886,
+          "kind": "highlight"
+        },
+        {
+          "cue": "testing",
+          "word": "testing",
+          "wordFrame": 1936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "benchmarks",
+          "word": "benchmarks",
+          "wordFrame": 1999,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          179,
+          218,
           "先看规模很小的宾州树库。"
         ],
         [
-          179,
-          443,
+          218,
+          473,
           "规模最大的 GPT-2 约有十五亿个参数，"
         ],
         [
-          443,
-          763,
-          "在这里的困惑度约为三十五，此前的成绩约为四十六。"
+          473,
+          690,
+          "在这里的困惑度约为三十五，"
         ],
         [
-          763,
-          981,
+          690,
+          897,
+          "此前的成绩约为四十六。"
+        ],
+        [
+          897,
+          1076,
           "从更大语料中迁移过来的经验帮了忙，"
         ],
         [
-          981,
-          1110,
+          1076,
+          1175,
           "但在十亿词基准上，"
         ],
         [
-          1110,
-          1344,
+          1175,
+          1392,
           "它没能超过用同分布语料训练的最佳模型。"
         ],
         [
-          1344,
-          1589,
+          1392,
+          1734,
           "这次比较也没有排除个别段落重合的可能。"
         ],
         [
-          1589,
-          1885,
-          "真正变了的是做实验的办法：可以广泛取材来训练，"
+          1734,
+          1811,
+          "真正变了的是做实验的办法："
         ],
         [
-          1885,
+          1811,
           2041,
-          "再到熟悉的基准上应考。"
+          "可以广泛取材来训练，再到熟悉的基准上应考。"
         ]
       ]
     }
