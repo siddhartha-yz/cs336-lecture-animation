@@ -12,6 +12,7 @@
 
 - [ ] `python3 pipeline/lecture.py check <id>` 通过
 - [ ] `python3 pipeline/check_palette.py lectures/<id>` 通过（3B1B 色板严格合规）
+- [ ] `python3 pipeline/check_guardrails.py lectures/<id>` 通过（无旧版硬切误判、无字幕尾空窗、原生渲染器限流合规）
 - [ ] `python3 -m unittest discover -s pipeline/tests` 通过
 - [ ] `cd lectures/<id> && npm run typecheck` 通过
 - [ ] `cd lectures/<id> && npm run lint:visuals` 通过

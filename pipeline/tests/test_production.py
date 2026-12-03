@@ -12,6 +12,7 @@ import gemini_tts
 import gemini_music
 import ingest_web_tts
 import check_palette
+import check_guardrails
 import review_clips
 import dispatch_codex
 import render_host
@@ -53,6 +54,9 @@ class IntakeTests(unittest.TestCase):
             self.assertEqual((state["lecture"],state["fps"],state["title"],state["demo"],state["format"]),
                              (17,60,"实际新讲",True,"derivation"))
             self.assertTrue((dest/"VISUAL_CONSTITUTION_v2.md").is_file())
+            self.assertTrue((dest/"src/hard-cuts.ts").is_file())
+            self.assertTrue((dest/"scripts/check-hard-cuts.ts").is_file())
+            self.assertIn("CS336_NATIVE_WORKERS",(dest/"scripts/render-native-canvas.mjs").read_text(encoding="utf-8"))
 
     def test_draft_cannot_begin_production(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -592,3 +596,123 @@ class V2WorkflowTests(unittest.TestCase):
                 self.assertLess(f0, f1)
                 if idx > 0:
                     self.assertGreaterEqual(f0, res["sub_windows"][idx - 1][1])
+
+    def test_guardrails_blocks_legacy_hard_cut_renderer_and_caption_tail_gaps(self):
+        # 1. Repository-wide scan must pass cleanly on main (L01-L03, l15-upper, remotion-starter, intake/l01..l08)
+        repo_errs, _, scanned = check_guardrails.check_all(lecture.ROOT)
+        self.assertEqual(repo_errs, [])
+        self.assertGreaterEqual(scanned, 4)
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            lec = root / "l07"
+            (lec / "src").mkdir(parents=True)
+            (lec / "scripts").mkdir(parents=True)
+
+            # 2. Legacy story.ts hard-cut bug signatures must be blocked
+            (lec / "src/story.ts").write_text(
+                "function poseStats(poses){\n"
+                "  if (m.kind==='text' && m.a>=0.45) texts.add(`${m.value}@${Math.round(m.x/24)},${Math.round(m.y/24)}`);\n"
+                "  if (Math.abs(b.sumA - a.sumA) >= 9.0) return true;\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            story_errs = check_guardrails.check_story_hard_cut_guard(lec)
+            self.assertEqual(len(story_errs), 3)
+
+            # Clean story.ts delegating to hard-cuts.ts (even with baseMarkKey using m.x/18 & dot m.x/24) must pass
+            (lec / "src/story.ts").write_text(
+                "import {detectHardSwitches} from './hard-cuts';\n"
+                "function baseMarkKey(m){\n"
+                "  if(m.kind==='text') return `T:${Math.round(m.x/18)}`;\n"
+                "  if(m.kind==='dot') return `D:${Math.round(m.x/24)},${Math.round(m.y/24)}`;\n"
+                "  return `R:${Math.round(m.box[0]/24)}`;\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(check_guardrails.check_story_hard_cut_guard(lec), [])
+
+            # 3. render-native-canvas.mjs must enforce CS336_NATIVE_WORKERS and background priority
+            (lec / "scripts/render-native-canvas.mjs").write_text("export async function renderScenesNative(){}\n", encoding="utf-8")
+            ren_errs = check_guardrails.check_native_renderer_guard(lec)
+            self.assertEqual(len(ren_errs), 2)
+            (lec / "scripts/render-native-canvas.mjs").write_text(
+                "export function applyBackgroundPriority(){ os.setPriority(0,19); }\n"
+                "const cap = process.env.CS336_NATIVE_WORKERS;\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(check_guardrails.check_native_renderer_guard(lec), [])
+
+            # 4. Subtitle tail-gap and narration verbatim checks
+            intake = root / "intake_l07"
+            intake.mkdir()
+            (intake / "brief.json").write_text(
+                json.dumps({"status": "ready", "audio_language": "en", "subtitle_language": "zh"}),
+                encoding="utf-8",
+            )
+            (intake / "narration.json").write_text(
+                json.dumps([
+                    {"id": "s01", "sub": "第一句。第二句。", "tts": "First sentence here. Second sentence here."},
+                    {"id": "s02", "sub": "预测开始。", "tts": "Make your prediction now."},
+                ], ensure_ascii=False),
+                encoding="utf-8",
+            )
+            (lec / "src/acts/act1").mkdir(parents=True)
+            # Tail gap 63f (>60f) must fail (reproducing L02 Act 3 s07 / L03 Act 1 s02 bugs)
+            (lec / "src/acts/act1/cut.json").write_text(
+                json.dumps({
+                    "fps": 60,
+                    "scenes": [
+                        {"id": "s01", "kind": "body", "frames": 300, "captions": [[0, 120, "第一句。"], [120, 237, "第二句。"]]},
+                        {"id": "s02", "kind": "body", "frames": 400, "hold": {"kind": "prediction", "start": 120, "frames": 270},
+                         "captions": [[0, 120, "预测开始。"]]},
+                    ],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            cut_errs, _ = check_guardrails.check_cut_caption_coverage(lec, intake_dir=intake)
+            self.assertEqual(len(cut_errs), 1)
+            self.assertIn("63f", cut_errs[0])
+
+            # Fixing s01 tail gap to 45f passes with 0 errors and 1 warning (>36f); s02 hold window has 0f gap
+            (lec / "src/acts/act1/cut.json").write_text(
+                json.dumps({
+                    "fps": 60,
+                    "scenes": [
+                        {"id": "s01", "kind": "body", "frames": 300, "captions": [[0, 120, "第一句。"], [120, 255, "第二句。"]]},
+                        {"id": "s02", "kind": "body", "frames": 400, "hold": {"kind": "prediction", "start": 120, "frames": 270},
+                         "captions": [[0, 120, "预测开始。"]]},
+                    ],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            cut_errs2, cut_warns2 = check_guardrails.check_cut_caption_coverage(lec, intake_dir=intake)
+            self.assertEqual(cut_errs2, [])
+            self.assertEqual(len(cut_warns2), 1)
+
+            # 5. Severe bilingual narration truncation must be caught
+            (intake / "narration.json").write_text(
+                json.dumps([
+                    {
+                        "id": "trunc",
+                        "sub": "短句。",
+                        "tts": "This is a long English explanation with multiple sentences. Every single difference reflects hard-won lessons from scaling Transformers across modern GPU clusters.",
+                    }
+                ], ensure_ascii=False),
+                encoding="utf-8",
+            )
+            nar_errs, _ = check_guardrails.check_narration_completeness(intake)
+            self.assertEqual(len(nar_errs), 1)
+            self.assertIn("漏翻尾句", nar_errs[0])
+
+        # 6. Dispatch prompts include anti-regression guardrails
+        issue_p = dispatch_codex.build_issue_prompt(
+            {"number": 99, "title": "L07 Act 1", "body": "spec", "url": "https://example.invalid/99"}
+        )
+        pr_p = dispatch_codex.build_pr_rework_prompt(
+            {"number": 100, "title": "L07 Act 1 PR", "headRefName": "feat/l07-40m-act1", "reviews": []}
+        )
+        for txt in (issue_p, pr_p):
+            self.assertIn("hard-cuts.ts", txt)
+            self.assertIn("Math.round", txt)
+            self.assertIn("check_guardrails.py", txt)

@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 from score import read, validate as check_score, MODEL
+import check_guardrails
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "production/cs336-lecture-animation"
@@ -199,6 +200,9 @@ def check(ident, dir, draft_ok=False):
             wav = cue.get("wav")
             if isinstance(wav, str) and wav.startswith("/"):
                 raise ValueError(f"{ident}: intake/voice-manifest.json cue {cue.get('id')} 不得包含本机绝对路径：{wav}")
+    nar_errs, _ = check_guardrails.check_narration_completeness(dir)
+    if nar_errs:
+        raise ValueError("; ".join(nar_errs))
     print(f"{ident}: 源稿准备完成")
     return b
 

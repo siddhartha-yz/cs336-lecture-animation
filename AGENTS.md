@@ -29,7 +29,12 @@
    - **逐词/分句节拍与字幕切分直接读取纯文本 `intake/<id>/word-timings.json`**；**严禁运行、下载或加载任何本地 Whisper / PyTorch ASR 模型**（如 `whisper`、`faster-whisper`、`whisper-model`、`openai-whisper`），防止本机或容器内存爆炸。
    - `kind: "question"` 提问镜在口播结束前严禁提前旋转倒计时圆弧，口播结束后必须留出 `holdFrames: 180`（3.0 秒）静默思考窗并挂载金色倒计时圆弧；正文必须用真实物件与真实数值驱动，不拿标题卡或大段文字贴片糊弄画面。
    - 不得杜撰原讲以外的段子、数据或结论；所有数值须能在 `intake/<id>/sources.md` 核对。
-4. **返工原则**：收到 Gemini 的 `REQUEST_CHANGES` 后，只修复被点名的坏镜与相邻接点（可用 `production/cs336-lecture-animation/scripts/locate_feedback.py` 将时间码反查到精确镜号和帧号），不无故重做已验收的镜头，也不改动已锁定的音轨。
+4. **动效平滑度、硬切检测与字幕完整度防复发红线（L02/L03 经验沉淀）**：
+   - **严禁旧版 `story.ts` 误判硬切逻辑**：严禁使用 `Math.round(m.x / 24)` / `Math.round(m.y / 24)` 24px 网格分桶、`m.a >= 0.45` 硬阈值或 `|ΔsumA| >= 9.0` + 精确数字文本比对触发 `INTRA_DISSOLVE`（会导致平滑位移、渐变或动态数字误触 18 帧冻帧重影）。必须复用 `src/hard-cuts.ts`（模板见 `production/cs336-lecture-animation/assets/remotion-starter/src/hard-cuts.ts`）的相邻帧 `f-1 → f` 真硬切检测，并接入 `scripts/check-hard-cuts.ts` 自检。
+   - **严禁对平滑移动/扫描元素使用 `Math.round` / `Math.floor` 导致离散跳格**：连续位移、扫描指针、焦点亮点与位置插值一律走连续浮点插值（`mix` / `ease`），仅在整数计数读数或离散数组下标处允许取整；同时避免淡入豁免区间与位移起点错位造成的单帧透明度闪烁。
+   - **严禁字幕漏翻或尾空窗（`narration.json` 与 `cut.json` 覆盖红线）**：`narration.json` 中每条 `tts` 的全部句子（尤其是尾句）须完整译入 `sub`；`cut.json` 末条字幕须覆盖至有效口播尾音（扣除 `black_tail` 与经典 `hold` 窗后 `tail_gap <= 60f / 1.0s`），严禁语音未完字幕先消失。7 幕并行开发期 `scripts/check-40m-all.mjs` 的 `clock` 仅比对 `{id, kind, frames, holdFrames}`（不锁 `captions`），但总装合片前须将 `src/data/cut.json` 与 `src/acts/act1..7/cut.json` 100% 同步。
+   - **低负载原生渲染器约定**：`scripts/render-native-canvas.mjs` 须支持 `CS336_NATIVE_WORKERS` 环境变量限流与 `nice 19 / ionice -c 3` 后台低优先级。
+5. **返工原则**：收到 Gemini 的 `REQUEST_CHANGES` 后，只修复被点名的坏镜与相邻接点（可用 `production/cs336-lecture-animation/scripts/locate_feedback.py` 将时间码反查到精确镜号和帧号），不无故重做已验收的镜头，也不改动已锁定的音轨。
 
 ---
 
@@ -38,9 +43,10 @@
 提交或更新 PR 前，必须在本地依次跑通以下门禁：
 
 ```bash
-# 1. 源稿、3B1B 配色宪法与工程基础校验
+# 1. 源稿、3B1B 配色宪法、防回归红线与工程基础校验
 python3 pipeline/lecture.py check <id>
 python3 pipeline/check_palette.py lectures/<id>
+python3 pipeline/check_guardrails.py lectures/<id>
 python3 -m unittest discover -s pipeline/tests
 
 # 2. Remotion 工程类型、视觉与帧钟校验（check:frames 已内置 lint:visuals 与并行 7 幕校验）

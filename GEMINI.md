@@ -28,6 +28,7 @@ Gemini Agent 担任 **顶层规划 + 声音全链路（TTS & 配乐）+ 多模�
    - 讲义代码（如 `lecture_01.py`）、Colab 笔记、论文原文只用于**核对公式、精确数值、定义与边界条件**，**绝不能直接把碎片化的讲义条目拼成旁白稿**。
 2. **双语声画契约（英文原声 + 纯中文字幕 + 画面双语术语）**：
    - 默认采用 **`audio_language: "en"` + `subtitle_language: "zh"` + `on_screen_terms: "bilingual"`**：`narration.json` 的 `tts` 保留忠实精编的自然英文课堂讲授口吻（约 `145–170 wpm`，无分号、无括注、无公式源码），`sub` 编写地道流畅的纯中文字幕，画面关键结构锚点采用 `中文 · English` 双语对照。
+   - **尾句完整度红线（防漏翻/尾空窗）**：每条意群的 `tts` 全部句子（尤其是最后一句）必须 100% 忠实译入 `sub`，严禁在精编或修订过程中遗漏尾句导致成片出现语音继续播报但中文字幕提前消失的尾空窗。
    - 所有数字、算例与引用须在 `intake/<id>/sources.md` 标明一手锚点；`storyboard.md` 的意群 ID 列表须与 `narration.json` 100% 一一对齐。
 3. **先跑试点或首幕再铺全集**：
    - 新讲可先选试点样音确认音色与语速，或按 7 幕无冲突分片（`src/acts/act1..7`）并行派单。
@@ -90,7 +91,11 @@ Gemini Agent 担任 **顶层规划 + 声音全链路（TTS & 配乐）+ 多模�
 当 Codex CLI 提交 PR 并标为 `stage:in-review` 后，Gemini Agent 按以下顺序执行双层审查：
 
 1. **代码与时钟审查**：
-   - 检查 `git diff` / `gh pr diff`：确认未擅动 `intake/`、没有硬编码时长、`cut.json` 与 `voice-manifest.json` 的帧数严丝合缝、符合 `VISUAL_CONSTITUTION_v2.md`、CI 门禁全绿。
+   - 检查 `git diff` / `gh pr diff`：确认未擅动 `intake/`、没有硬编码时长、`cut.json` 与 `voice-manifest.json` 的帧数严丝合缝、符合 `VISUAL_CONSTITUTION_v2.md`、CI 门禁全绿（含 `python3 pipeline/check_guardrails.py`）。
+   - **防复发专项核查（L02/L03 经验沉淀）**：
+     - 确认 `src/story.ts` 走相邻帧真硬切检测（`src/hard-cuts.ts` + `check-hard-cuts.ts`），无旧版 24px 网格分桶 / `m.a >= 0.45` / `|ΔsumA| >= 9.0` 误判导致的 18 帧冻帧重影；
+     - 确认 `src/acts/` 中平滑位移/扫描元素未误用 `Math.round`/`Math.floor` 造成离散跳格，且无淡入与位移交界 1 帧透明度闪烁；
+     - 确认 `narration.json` 无 `tts` 尾句漏翻入 `sub`、`cut.json` 末条字幕无提前消失尾空窗（`tail_gap <= 60f`），且总装 PR 前 `src/data/cut.json` 与 `src/acts/act1..7/cut.json` 已 100% 同步。
 2. **多模态音画实审**：
    - 直接读取 PR 描述中指向的本机渲染母片（`local/renders/<id>/*.mp4`）及必要的高清关键帧，**亲眼看画面、亲耳听音画与配乐混音**（不再要求 Codex 额外压制 `<10 MB` 切片）。
    - 按三条维度逐项把关：

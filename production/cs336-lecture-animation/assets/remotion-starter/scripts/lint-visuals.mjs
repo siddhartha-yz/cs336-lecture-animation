@@ -117,6 +117,11 @@ for(const [i,r] of scenes.entries()){
   if(r.hold)guard(b<=r.hold.start||a>=r.hold.start+r.hold.frames,id+': 思考静默不是延长字幕');
   prev=b;
  }
+ if(!exempt.has(r.kind)&&r.captions.length){
+  let speechEnd=r.frames-tail;
+  if(r.hold&&prev<=r.hold.start+12)speechEnd=Math.min(speechEnd,r.hold.start);
+  guard(speechEnd-prev<=fps,id+`: 尾句字幕提前消失 ${speechEnd-prev} 帧（>1.0s，检查是否漏翻或早退）`);
+ }
  if(r.hold){
   const h=r.hold;
   guard(r.kind==='body'&&fpsFrame(h.start)&&fpsFrame(h.frames)&&h.start+h.frames<=r.frames&&

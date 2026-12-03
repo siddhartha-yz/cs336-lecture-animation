@@ -50,4 +50,10 @@ npm run export -- share
 
 母版两轨加软字幕，分享版一轨加实压中文字幕。需要更新镜表、章节和算例索引时跑 `npm run sidecars`。 `python3 scripts/pack-edit.py build/edit.zip` 打源码包；另加 `--shots build/native-shots` 才装已核对的清片。用 `review-frames.mjs` 从实际合成 MP4 量画面清场、验章门末帧确实接上正文首帧，并抽思考的前中后帧；`--ids=镜号,镜号` 限定检查。实际看片，手机宽度核正文、角标和字幕。复剪交付带工程、素材和必要清片；默认排除 `local/`、`public/audio/`、TTS 参考声音和声纹码。用交付的包另解一份，不拿原工作区代验。
 
-`lint-visuals` 的 0 errors 只说明机器能判的项通过：色板、素材/段类、逐帧字数和字形覆盖、稳定帧占幅、思考弧、时钟及正式干声中的长静默。镜头动机、语音表演、术语读法、几何碰撞和真实来源仍以看成片、听成片和原材料为准。
+`lint-visuals` 的 0 errors 只说明机器能判的项通过：色板、素材/段类、逐帧字数和字形覆盖、稳定帧占幅、思考弧、时钟、字幕尾空窗（`<= 60f`）、相邻帧真硬切自检（`src/hard-cuts.ts` + `scripts/check-hard-cuts.ts`）及正式干声中的长静默。镜头动机、语音表演、术语读法、几何碰撞和真实来源仍以看成片、听成片和原材料为准。
+
+### 7 幕全集脚手架（`FullAct1..7`）补充约定
+
+1. **镜内硬切叠化**：`src/story.ts` 必须调用 `src/hard-cuts.ts` 的 `detectHardSwitches`（禁止旧版 `Math.round(m.x/24)` 网格分桶 / `m.a >= 0.45` 阈值 / `|ΔsumA| >= 9.0` 误判逻辑），并接入 `scripts/check-hard-cuts.ts` 自检。
+2. **并行分幕帧钟门禁**：分幕并行开发期 `scripts/check-40m-all.mjs` 的 `clock` 仅比对 `{id, kind, frames, holdFrames}`（不锁 `captions`，避免单幕微调字幕切点撞坏其他分支）；7 幕全部合并总装前须将 `src/data/cut.json` 与 `src/acts/act1..7/cut.json` 100% 同步。
+3. **低负载单路原生渲染**：`scripts/render-native-canvas.mjs` 已内置 `CS336_NATIVE_WORKERS` 环境变量限流与 `nice 19 / ionice -c 3` 后台低优先级，正式出片统一经宿主机 `pipeline/render_host.py` 调用。
