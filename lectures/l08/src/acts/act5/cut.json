@@ -17,7 +17,7 @@
       "id": "sp_vs_cp_naming_clarification",
       "kind": "body",
       "title": "厘清命名混淆",
-      "apparatus": "routing",
+      "apparatus": "sequence partitions",
       "frames": 2497,
       "stableFrames": [
         453,
@@ -25,6 +25,18 @@
       ],
       "cues": {
         "focus": 393,
+        "contrast": 503,
+        "shard": 970,
+        "norm": 1003,
+        "group": 1252,
+        "gather": 1307,
+        "attention": 1475,
+        "long": 1689,
+        "million": 1812,
+        "context": 1999,
+        "split": 2128,
+        "every": 2292,
+        "devices": 2409,
         "speechEnd": 2497
       },
       "beats": [
@@ -32,6 +44,78 @@
           "cue": "focus",
           "word": "Sequence",
           "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contrast",
+          "word": "Context",
+          "wordFrame": 503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shard",
+          "word": "shards",
+          "wordFrame": 970,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "LayerNorm",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "word": "TP",
+          "wordFrame": 1252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "materializing",
+          "wordFrame": 1307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1475,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "one",
+          "wordFrame": 1689,
+          "kind": "number"
+        },
+        {
+          "cue": "million",
+          "word": "million",
+          "wordFrame": 1812,
+          "kind": "number"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splits",
+          "wordFrame": 2128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "every",
+          "word": "every",
+          "wordFrame": 2292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "devices",
+          "word": "C",
+          "wordFrame": 2409,
           "kind": "highlight"
         }
       ],
@@ -87,21 +171,98 @@
       "id": "ring_attention_kv_circulation",
       "kind": "body",
       "title": "环状注意力",
-      "apparatus": "routing",
+      "apparatus": "query blocks and KV ring",
       "frames": 2554,
       "stableFrames": [
         1569,
         2490
       ],
       "cues": {
+        "partition": 47,
+        "local": 300,
+        "coupled": 777,
+        "ring": 969,
+        "arrange": 1128,
         "focus": 1509,
+        "flash": 1770,
+        "maxima": 1946,
+        "sums": 2000,
+        "send": 2119,
+        "neighbor": 2308,
+        "hidden": 2390,
         "speechEnd": 2554
       },
       "beats": [
         {
+          "cue": "partition",
+          "word": "partitions",
+          "wordFrame": 47,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "MLPs",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coupled",
+          "word": "self-attention",
+          "wordFrame": 777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ring",
+          "word": "Ring",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arrange",
+          "word": "arrange",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "query",
           "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "word": "FlashAttention",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maxima",
+          "word": "maxima",
+          "wordFrame": 1946,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sums",
+          "word": "sums",
+          "wordFrame": 2000,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "word": "asynchronously",
+          "wordFrame": 2119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neighbor",
+          "word": "neighbor",
+          "wordFrame": 2308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden",
+          "wordFrame": 2390,
           "kind": "highlight"
         }
       ],
@@ -152,21 +313,91 @@
       "id": "striped_zigzag_causal_load_balance",
       "kind": "body",
       "title": "因果掩码偏斜",
-      "apparatus": "routing",
+      "apparatus": "causal mask",
       "frames": 2193,
       "stableFrames": [
         1151,
         2129
       ],
       "cues": {
+        "causal": 82,
+        "contiguous": 430,
+        "first": 754,
+        "idle": 921,
+        "full": 1035,
         "focus": 1091,
+        "pair": 1202,
+        "stripes": 1456,
+        "equal": 1534,
+        "hop": 1806,
+        "serving": 2092,
         "speechEnd": 2193
       },
       "beats": [
         {
+          "cue": "causal",
+          "word": "causal",
+          "wordFrame": 82,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contiguous",
+          "word": "contiguous",
+          "wordFrame": 430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "tiny",
+          "wordFrame": 754,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idle",
+          "word": "idle",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "history",
           "wordFrame": 1091,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "Pairing",
+          "wordFrame": 1202,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stripes",
+          "word": "stripes",
+          "wordFrame": 1456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "equalizes",
+          "wordFrame": 1534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hop",
+          "word": "hop",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serving",
+          "word": "low-latency",
+          "wordFrame": 2092,
           "kind": "highlight"
         }
       ],
@@ -222,21 +453,91 @@
       "id": "expert_parallelism_moe_foundation",
       "kind": "body",
       "title": "专家并行",
-      "apparatus": "routing",
+      "apparatus": "expert placement",
       "frames": 1783,
       "stableFrames": [
         845,
         1719
       ],
       "cues": {
+        "router": 193,
+        "sparse": 382,
+        "dense": 629,
+        "routed": 759,
         "focus": 785,
+        "whole": 888,
+        "device": 997,
+        "weights": 1085,
+        "bandwidth": 1281,
+        "params": 1505,
+        "activations": 1612,
         "speechEnd": 1783
       },
       "beats": [
         {
+          "cue": "router",
+          "word": "Expert",
+          "wordFrame": 193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "routed",
+          "word": "routed",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "experts",
           "wordFrame": 785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whole",
+          "word": "whole",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "device",
+          "word": "GPUs",
+          "wordFrame": 997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weight",
+          "wordFrame": 1085,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "high-bandwidth",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "parameter",
+          "wordFrame": 1505,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activations",
+          "word": "activations",
+          "wordFrame": 1612,
           "kind": "highlight"
         }
       ],
@@ -287,21 +588,105 @@
       "id": "why_megatron_prefers_ep_over_tp",
       "kind": "body",
       "title": "优先 EP 而非 TP",
-      "apparatus": "routing",
+      "apparatus": "expert matrix",
       "frames": 2259,
       "stableFrames": [
         1136,
         2195
       ],
       "cues": {
+        "tensor": 124,
+        "expert": 193,
+        "prefer": 495,
+        "intensity": 682,
         "focus": 1076,
+        "cut": 1209,
+        "eight": 1318,
+        "skinny": 1421,
+        "starve": 1506,
+        "whole": 1591,
+        "sparse": 1840,
+        "token": 1912,
+        "target": 2027,
         "speechEnd": 2259
       },
       "beats": [
         {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert",
+          "wordFrame": 193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefer",
+          "word": "prefer",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intensity",
+          "word": "arithmetic",
+          "wordFrame": 682,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "narrow",
           "wordFrame": 1076,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "word": "cutting",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1318,
+          "kind": "number"
+        },
+        {
+          "cue": "skinny",
+          "word": "skinny",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "starve",
+          "word": "starve",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whole",
+          "word": "EP",
+          "wordFrame": 1591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 1840,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 1912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 2027,
           "kind": "highlight"
         }
       ],
@@ -357,21 +742,98 @@
       "id": "ep_all_to_all_latency_bottleneck",
       "kind": "body",
       "title": "动态全对全派发合并",
-      "apparatus": "routing",
+      "apparatus": "dispatch and combine",
       "frames": 2013,
       "stableFrames": [
         1828,
         1949
       ],
       "cues": {
+        "warn": 142,
+        "messy": 473,
+        "layer": 643,
+        "collective": 813,
+        "dispatch": 890,
+        "chosen": 1184,
+        "combine": 1252,
+        "home": 1381,
+        "wait": 1592,
         "focus": 1768,
+        "skew": 1789,
+        "tail": 1867,
         "speechEnd": 2013
       },
       "beats": [
         {
+          "cue": "warn",
+          "word": "warns",
+          "wordFrame": 142,
+          "kind": "highlight"
+        },
+        {
+          "cue": "messy",
+          "word": "the",
+          "wordFrame": 473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "MoE",
+          "wordFrame": 643,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collective",
+          "word": "all-to-all",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatching",
+          "wordFrame": 890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chosen",
+          "word": "top-K",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "combining",
+          "wordFrame": 1252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "home",
+          "word": "home",
+          "wordFrame": 1381,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "wait",
+          "wordFrame": 1592,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "routing",
           "wordFrame": 1768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skew",
+          "word": "skew",
+          "wordFrame": 1789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tail",
+          "word": "tail",
+          "wordFrame": 1867,
           "kind": "highlight"
         }
       ],
@@ -427,21 +889,105 @@
       "id": "deepep_undocumented_ptx_and_hybridep",
       "kind": "body",
       "title": "底层通信库",
-      "apparatus": "routing",
+      "apparatus": "SM forwarding",
       "frames": 2393,
       "stableFrames": [
         1219,
         2329
       ],
       "cues": {
+        "libraries": 226,
+        "hybrid": 304,
+        "deep": 443,
+        "generic": 884,
+        "dedicate": 1054,
         "focus": 1159,
+        "overlap": 1282,
+        "nvlink": 1347,
+        "rdma": 1492,
+        "ptx": 1823,
+        "bypass": 2011,
+        "cache": 2060,
+        "tail": 2221,
         "speechEnd": 2393
       },
       "beats": [
         {
+          "cue": "libraries",
+          "word": "libraries",
+          "wordFrame": 226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hybrid",
+          "word": "HybridEP",
+          "wordFrame": 304,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deep",
+          "word": "DeepEP",
+          "wordFrame": 443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generic",
+          "word": "generic",
+          "wordFrame": 884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dedicate",
+          "word": "dedicates",
+          "wordFrame": 1054,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "streaming",
           "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 1282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
+          "word": "NVLink",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rdma",
+          "word": "RDMA",
+          "wordFrame": 1492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptx",
+          "word": "undocumented",
+          "wordFrame": 1823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bypass",
+          "word": "bypass",
+          "wordFrame": 2011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "L2",
+          "wordFrame": 2060,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tail",
+          "word": "microseconds",
+          "wordFrame": 2221,
           "kind": "highlight"
         }
       ],
@@ -497,7 +1043,7 @@
       "id": "asymmetric_moe_attention_conflict_question",
       "kind": "question",
       "title": "稠密注意力 vs 稀疏专家",
-      "apparatus": "routing",
+      "apparatus": "attention and expert matrices",
       "frames": 2144,
       "holdFrames": 180,
       "stableFrames": [
@@ -505,14 +1051,77 @@
         2080
       ],
       "cues": {
+        "conflict": 214,
+        "moe": 581,
+        "replace": 710,
+        "dense": 930,
+        "high": 1094,
         "focus": 1214,
+        "projection": 1257,
+        "experts": 1508,
+        "ask": 1710,
+        "uniform": 1931,
         "speechEnd": 2144
       },
       "beats": [
         {
+          "cue": "conflict",
+          "word": "conflict",
+          "wordFrame": 214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "Mixture-of-Experts",
+          "wordFrame": 581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replace",
+          "word": "replace",
+          "wordFrame": 710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "high",
+          "wordFrame": 1094,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "attention",
           "wordFrame": 1214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "projection",
+          "word": "projections",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "Expert",
+          "wordFrame": 1508,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "What",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "uniform",
+          "word": "uniform",
+          "wordFrame": 1931,
           "kind": "highlight"
         }
       ],
@@ -573,7 +1182,7 @@
       "id": "decoupled_parallel_folding_reveal",
       "kind": "body",
       "title": "解耦并行折叠",
-      "apparatus": "routing",
+      "apparatus": "physical GPU mesh",
       "frames": 2478,
       "stableFrames": [
         60,
@@ -581,6 +1190,19 @@
       ],
       "cues": {
         "focus": 0,
+        "dense": 407,
+        "high": 489,
+        "experts": 958,
+        "slivers": 1164,
+        "older": 1362,
+        "lock": 1443,
+        "modern": 1643,
+        "fold": 1833,
+        "attention": 1953,
+        "replica": 2118,
+        "independent": 2174,
+        "wide": 2345,
+        "unit": 2421,
         "speechEnd": 2478
       },
       "beats": [
@@ -589,6 +1211,84 @@
           "word": "Attention",
           "wordFrame": 0,
           "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "self-attention",
+          "wordFrame": 407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "TP",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "EP",
+          "wordFrame": 958,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slivers",
+          "word": "slivers",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "older",
+          "word": "older",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
+          "word": "locked",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modern",
+          "word": "Modern",
+          "wordFrame": 1643,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fold",
+          "word": "decoupled",
+          "wordFrame": 1833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1953,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replica",
+          "word": "DP",
+          "wordFrame": 2118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independently",
+          "wordFrame": 2174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wide",
+          "word": "wide",
+          "wordFrame": 2345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 2421,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -648,21 +1348,77 @@
       "id": "shared_expert_local_overlap_trick",
       "kind": "body",
       "title": "本地复制共享专家",
-      "apparatus": "routing",
+      "apparatus": "local and network streams",
       "frames": 1506,
       "stableFrames": [
         431,
         1442
       ],
       "cues": {
+        "overlap": 175,
         "focus": 371,
+        "local": 614,
+        "gpu": 736,
+        "routing": 902,
+        "core": 955,
+        "matmul": 1053,
+        "parallel": 1223,
+        "wire": 1409,
         "speechEnd": 1506
       },
       "beats": [
         {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 175,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "shared",
           "wordFrame": 371,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "replicated",
+          "wordFrame": 614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPU",
+          "wordFrame": 736,
+          "kind": "highlight"
+        },
+        {
+          "cue": "routing",
+          "word": "routing",
+          "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "core",
+          "word": "Tensor",
+          "wordFrame": 955,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "word": "shared-expert",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "right",
+          "wordFrame": 1223,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wire",
+          "word": "NVLink",
+          "wordFrame": 1409,
           "kind": "highlight"
         }
       ],
@@ -703,21 +1459,98 @@
       "id": "complete_five_axis_toolbox_recap",
       "kind": "body",
       "title": "五大并行维度齐聚",
-      "apparatus": "routing",
+      "apparatus": "parallel dimensions",
       "frames": 1792,
       "stableFrames": [
         847,
         1728
       ],
       "cues": {
+        "axes": 167,
+        "data": 408,
+        "state": 620,
+        "pipeline": 678,
         "focus": 787,
+        "tensor": 885,
+        "width": 1077,
+        "context": 1224,
+        "ring": 1424,
+        "expert": 1496,
+        "sparse": 1636,
+        "complete": 1744,
         "speechEnd": 1792
       },
       "beats": [
         {
+          "cue": "axes",
+          "word": "five-axis",
+          "wordFrame": 167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "Data",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "state",
+          "wordFrame": 620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
+          "word": "Pipeline",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "depth",
           "wordFrame": 787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "width",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ring",
+          "word": "rings",
+          "wordFrame": 1424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert",
+          "wordFrame": 1496,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 1636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "complete",
+          "word": "experts",
+          "wordFrame": 1744,
           "kind": "highlight"
         }
       ],
@@ -763,21 +1596,98 @@
       "id": "act5_bridge_to_4d_playbook",
       "kind": "body",
       "title": "万卡参数寻优",
-      "apparatus": "routing",
+      "apparatus": "cluster and parallel degrees",
       "frames": 1699,
       "stableFrames": [
         955,
         1635
       ],
       "cues": {
+        "axes": 77,
+        "cluster": 449,
+        "topology": 490,
+        "bandwidth": 558,
+        "model": 629,
+        "choose": 862,
         "focus": 895,
+        "degrees": 993,
+        "next": 1125,
+        "table": 1274,
+        "roof": 1472,
+        "playbook": 1651,
         "speechEnd": 1699
       },
       "beats": [
         {
+          "cue": "axes",
+          "word": "axes",
+          "wordFrame": 77,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "cluster",
+          "wordFrame": 449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topology",
+          "word": "topology",
+          "wordFrame": 490,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "bandwidths",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "dense",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "choose",
+          "wordFrame": 862,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "optimal",
           "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "degrees",
+          "word": "numbers",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Act",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "table",
+          "word": "comparison",
+          "wordFrame": 1274,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roof",
+          "word": "roofline",
+          "wordFrame": 1472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "playbook",
+          "word": "playbook",
+          "wordFrame": 1651,
           "kind": "highlight"
         }
       ],
