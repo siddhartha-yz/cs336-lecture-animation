@@ -1,28 +1,40 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {clinicalTasks, nineSectors, privacyPatterns} from './sampling';
+import {originalOrder, orderQuestion, splitSources} from './overlap';
+import {freshAfterCutoff, privateWriting} from './provenance';
+import {emptyOutput, unanswerableItems} from './audit';
+import {closing, purposeMethod} from './decisions';
+import {ease, type Scene} from './ink';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "nine_sectors":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S01","60 fps"),
-  "clinical_tasks":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S02","60 fps"),
-  "privacy_and_patterns":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S03","60 fps"),
-  "where_split_went":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S04","60 fps"),
-  "order_question":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S05","Question ?"),
-  "original_order_and_disclosure":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S06","60 fps"),
-  "fresh_after_cutoff":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S07","60 fps"),
-  "private_writing":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S08","60 fps"),
-  "unanswerable_items":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S09","60 fps"),
-  "empty_agent_output":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S10","60 fps"),
-  "purpose_and_method":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S11","60 fps"),
-  "closing_end":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S12","60 fps"),
+const scenes: Record<string, Scene> = {
+  nine_sectors: nineSectors,
+  clinical_tasks: clinicalTasks,
+  privacy_and_patterns: privacyPatterns,
+  where_split_went: splitSources,
+  order_question: orderQuestion,
+  original_order_and_disclosure: originalOrder,
+  fresh_after_cutoff: freshAfterCutoff,
+  private_writing: privateWriting,
+  unanswerable_items: unanswerableItems,
+  empty_agent_output: emptyOutput,
+  purpose_and_method: purposeMethod,
+  closing_end: closing,
 };
-export const paintAct7 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export const paintAct7: Scene = (g, b) => {
+  const {id, frames} = b.row;
+  scenes[id](g, b);
+  // The compositor carries the geometry across the splice. Clear unrelated
+  // labels before the splice so the new type never prints over the old type.
+  const incoming = ease((b.frame - 16) / 19);
+  const outgoing = ease((frames - 1 - b.frame) / 19);
+  for (const m of g.items) {
+    if (m.kind !== 'text') continue;
+    const strip = /^(?:Q|facts|answer)[₁₂₃]$/.test(m.value);
+    const nurse = m.value === 'Nurse' || m.value === '护士';
+    const carry = (id === 'original_order_and_disclosure' && strip) ||
+      (id === 'clinical_tasks' && nurse);
+    if (!carry && id !== 'nine_sectors') m.a *= incoming;
+    if (id !== 'order_question' && id !== 'closing_end' &&
+        !(id === 'nine_sectors' && nurse)) m.a *= outgoing;
+  }
+};
