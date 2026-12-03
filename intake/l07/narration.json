@@ -1,7 +1,7 @@
 [
   {
     "id": "single_to_multi_gpu_unifying_thesis",
-    "sub": "欢迎来到斯坦福 CS336 第七讲。上一周我们钻进单张 GPU 内部，在流式多处理器、寄存器、一级缓存与高带宽显存之间手写融合算子压榨极限速度；今天我们要把镜头猛然拉远，把四张乃至上千张 GPU 连成一张算力巨网。Percy Liang 一开场就点破了贯穿两周的底层物理母题：无论单卡核函数还是千卡分布式训练，算术逻辑单元与张量核心永远离它急需的数据太远太远。",
+    "sub": "欢迎来到斯坦福 CS336 第七讲。上一周我们钻进单张 GPU 内部，在流式多处理器、寄存器、一级缓存与高带宽显存之间手写融合算子压榨极限速度；今天我们要把镜头猛然拉远，把四张乃至上千张 GPU 连成一张算力巨网。Percy Liang 一开场就点破了贯穿两周的底层物理母题：无论单卡核函数还是千卡分布式训练，算术逻辑单元与张量核心永远离它急需的数据太远太远。租显卡很容易，但真正用好显卡却难得多。",
     "tts": "Welcome back to Lecture Seven of Stanford CS336. Last week we zoomed deep inside a single GPU, writing custom kernels across streaming multiprocessors, registers, L1 cache, and high-bandwidth memory to make one chip fly. Today we zoom all the way out, wiring four, sixty-four, or a thousand GPUs together to train frontier models. Percy Liang opens with one unifying physical truth: whether inside one chip or across a giant cluster, your arithmetic units sit painfully far away from your data, and renting GPUs is easy whereas using them effectively is hard.",
     "emotion": "E2",
     "kind": "prose",
@@ -226,7 +226,7 @@
   },
   {
     "id": "torch_distributed_backends_nccl_vs_gloo",
-    "sub": "好在我们不必手写繁琐的 C 语言 NCCL 接口，PyTorch 内置的 torch.distributed 库在顶层封装了一套干净统一的 Python 原语。它的一大妙处是多后端可插拔：到了真刀真枪的 NVIDIA GPU 集群上，一行配置切入 nccl 后端飙满硬件带宽；平时在没有独显的个人笔记本上调试分布式逻辑（就像 Percy 现场演示那样），无缝切到 CPU 专属的 gloo 后端就能原样跑通全部集合通信代码。",
+    "sub": "好在我们不必手写繁琐的 C 语言 NCCL 接口，PyTorch 内置的 torch.distributed 库在顶层封装了一套干净统一的 Python 原语。它的一大妙处是多后端可插拔：到了真刀真枪的 NVIDIA GPU 集群上，一行配置切入 nccl 后端飙满硬件带宽；平时在没有独显的个人笔记本上调试分布式逻辑（就像 Percy 现场演示那样），无缝切到 CPU 专属的 gloo 后端就能原样跑通全部集合通信代码。虽然 PyTorch 也自带现成的 FSDP 封装，但 CS336 坚持从裸原语亲手搭起。",
     "tts": "Thankfully, we never have to call C-level nickel APIs by hand. PyTorch wraps them cleanly inside torch dot distributed, exposing Pythonic collective calls across interchangeable hardware backends. Run on an NVIDIA GPU node, and you select the nickel backend for full NVLink and RDMA acceleration, whereas debugging on a laptop without CUDA GPUs—just as Percy does live in class—lets you swap in the gloo CPU backend with identical parallel semantics. While PyTorch also ships black-box FSDP wrappers, CS336 builds straight from raw primitives.",
     "emotion": "E3",
     "kind": "prose",
@@ -316,7 +316,7 @@
   },
   {
     "id": "latency_bound_small_messages_vs_bandwidth_roofline",
-    "sub": "收束上半场前，别忘了把这组 400 GB/s 放回第二讲的屋顶线思维里审视：之所以能跑满单机 NVLink 高速公路，是因为我们一次性喂饱了整块 400 MB 的连续大张量。假如你把梯度切碎成成千上万个几千字节的零碎小张量挨个发起集合通信，核函数发射与跨卡握手的固定微秒延迟就会彻底淹没传输时间——这也埋下了下半场将零散梯度拼桶合并发送的关键伏笔。",
+    "sub": "收束上半场前，别忘了把这组 400 GB/s 放回第二讲的屋顶线思维里审视：之所以能跑满单机 NVLink 高速公路，是因为我们一次性喂饱了整块 400 MB 的连续大张量。假如你把梯度切碎成成千上万个几千字节的零碎小张量挨个发起集合通信，核函数发射与跨卡握手的固定微秒延迟就会彻底淹没传输时间——这也埋下了下半场将零散梯度拼桶合并发送的关键伏笔。硬件拓扑、集合原语与带宽账本就位，现在我们正式迈入下半场：从零手写分布式训练策略！",
     "tts": "Before leaving Part One, view that four-hundred-gigabyte-per-second figure through Lecture Two's Roofline lens. Nickel saturates NVLink pipes because we fed it one contiguous four-hundred-megabyte tensor in a single shot. Fire thousands of tiny kilobyte-sized collectives one parameter at a time, and fixed kernel-launch and handshake latencies completely dominate transfer time, starving link bandwidth. With hardware, collectives, and bandwidth accounting under our belt, we are ready for Part Two: building distributed training strategies from scratch!",
     "emotion": "E3",
     "kind": "prose",
