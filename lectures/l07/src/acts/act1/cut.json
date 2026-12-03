@@ -15,78 +15,182 @@
       "title": "算力远离数据 · Compute Far From Data",
       "cues": {
         "open": 0,
-        "focus": 143,
-        "settle": 1840
+        "die": 143,
+        "sm": 432,
+        "registers": 512,
+        "sram": 547,
+        "hbm": 604,
+        "kernel": 705,
+        "zoom": 820,
+        "four": 932,
+        "sixtyFour": 943,
+        "thousand": 1012,
+        "thesis": 1292,
+        "local": 1443,
+        "remote": 1552,
+        "compute": 1615,
+        "distance": 1753,
+        "data": 1825,
+        "avoid": 2031
       },
       "stableFrames": [
-        991
+        1975,
+        468,
+        1500
       ],
       "captions": [
         [
-          7,
-          158,
+          0,
+          143,
           "欢迎来到斯坦福 CS336 第七讲。"
         ],
         [
-          158,
-          327,
+          143,
+          319,
           "上一周我们钻进单张 GPU 内部，"
         ],
         [
-          327,
-          453,
+          319,
+          547,
           "在流式多处理器、寄存器、"
         ],
         [
-          453,
-          567,
+          547,
+          705,
           "一级缓存与高带宽显存之间"
         ],
         [
-          567,
-          714,
+          705,
+          779,
           "手写融合算子压榨极限速度；"
         ],
         [
-          714,
-          876,
+          779,
+          915,
           "今天我们要把镜头猛然拉远，"
         ],
         [
-          876,
-          1089,
+          915,
+          1167,
           "把四张乃至上千张 GPU 连成一张算力巨网。"
         ],
         [
-          1089,
-          1243,
-          "Percy Liang 一开场就"
+          1167,
+          1292,
+          "Percy Liang 一开场就点破了"
         ],
         [
-          1243,
-          1412,
-          "点破了贯穿两周的底层物理母题："
+          1292,
+          1393,
+          "贯穿两周的底层物理母题："
         ],
         [
-          1412,
-          1606,
+          1393,
+          1603,
           "无论单卡核函数还是千卡分布式训练，"
         ],
         [
-          1606,
-          1749,
+          1603,
+          1715,
           "算术逻辑单元与张量核心永远"
         ],
         [
-          1749,
-          1912,
+          1715,
+          1840,
           "离它急需的数据太远太远。"
         ],
         [
-          1912,
+          1840,
           2132,
           "租显卡很容易，但真正用好显卡却难得多。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "die",
+          "wordFrame": 143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sm",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "registers",
+          "wordFrame": 512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sram",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "wordFrame": 604,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernel",
+          "wordFrame": 705,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zoom",
+          "wordFrame": 820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "wordFrame": 932,
+          "kind": "number"
+        },
+        {
+          "cue": "sixtyFour",
+          "wordFrame": 943,
+          "kind": "number"
+        },
+        {
+          "cue": "thousand",
+          "wordFrame": 1012,
+          "kind": "number"
+        },
+        {
+          "cue": "thesis",
+          "wordFrame": 1292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remote",
+          "wordFrame": 1552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "wordFrame": 1615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distance",
+          "wordFrame": 1753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "wordFrame": 1825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "avoid",
+          "wordFrame": 2031,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -96,74 +200,178 @@
       "title": "显存容量墙 · 192 GB B200 vs 1T Model",
       "cues": {
         "open": 0,
-        "focus": 202,
-        "settle": 1584
+        "cluster": 65,
+        "fork": 292,
+        "capacity": 524,
+        "b200": 659,
+        "gb192": 698,
+        "h100": 869,
+        "gb80": 903,
+        "trillion": 979,
+        "gradients": 1112,
+        "optimizer": 1151,
+        "activations": 1216,
+        "oom": 1305,
+        "time": 1386,
+        "parallel": 1584,
+        "exchange": 1695,
+        "bandwidth": 1754
       },
       "stableFrames": [
-        893
+        1784,
+        851,
+        1328
       ],
       "captions": [
         [
-          44,
-          164,
+          0,
+          202,
           "为什么一定要动用多卡集群？"
         ],
         [
-          164,
-          275,
+          202,
+          292,
           "表面答案是为了扩容提速，"
         ],
         [
-          275,
-          412,
+          292,
+          453,
           "拆开细算其实源于两堵硬墙。"
         ],
         [
-          412,
-          522,
+          453,
+          606,
           "第一堵是显存容量墙："
         ],
         [
-          522,
-          657,
-          "哪怕英伟达最新旗舰 B200"
+          606,
+          832,
+          "哪怕英伟达最新旗舰 B200 坐拥 192 GB 显存、"
         ],
         [
-          657,
-          768,
-          " 坐拥 192 GB 显存、"
-        ],
-        [
-          768,
-          930,
+          832,
+          954,
           "H100 配备 80 GB 显存，"
         ],
         [
-          930,
-          1104,
-          "一旦你要训万亿参数大模型，权重、梯度、"
+          954,
+          1095,
+          "一旦你要训万亿参数大模型，"
         ],
         [
-          1104,
-          1312,
-          "优化器状态与激活值加起来根本塞不进单卡。"
+          1095,
+          1271,
+          "权重、梯度、优化器状态与激活值"
         ],
         [
-          1312,
-          1564,
-          "第二堵是吞吐时间墙：即便模型勉强塞得下单卡，"
+          1271,
+          1386,
+          "加起来根本塞不进单卡。"
         ],
         [
-          1564,
-          1648,
+          1386,
+          1497,
+          "第二堵是吞吐时间墙："
+        ],
+        [
+          1497,
+          1584,
+          "即便模型勉强塞得下单卡，"
+        ],
+        [
+          1584,
+          1656,
           "想借更多核心缩短工期，"
         ],
         [
-          1648,
+          1656,
           1837,
           "就必须拿跨卡通信带宽去换取并行算力。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "cluster",
+          "wordFrame": 65,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fork",
+          "wordFrame": 292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "wordFrame": 524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b200",
+          "wordFrame": 659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gb192",
+          "wordFrame": 698,
+          "kind": "number"
+        },
+        {
+          "cue": "h100",
+          "wordFrame": 869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gb80",
+          "wordFrame": 903,
+          "kind": "number"
+        },
+        {
+          "cue": "trillion",
+          "wordFrame": 979,
+          "kind": "number"
+        },
+        {
+          "cue": "gradients",
+          "wordFrame": 1112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "wordFrame": 1151,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activations",
+          "wordFrame": 1216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oom",
+          "wordFrame": 1305,
+          "kind": "highlight"
+        },
+        {
+          "cue": "time",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exchange",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "wordFrame": 1754,
+          "kind": "highlight"
+        }
+      ],
+      "black_tail": 12
     },
     {
       "id": "four_tier_generalized_hierarchy",
@@ -172,74 +380,186 @@
       "title": "广义存储金字塔 · Generalized Hierarchy",
       "cues": {
         "open": 0,
-        "focus": 80,
-        "settle": 1751
+        "distance": 53,
+        "chip": 98,
+        "cluster": 213,
+        "tiers": 337,
+        "one": 656,
+        "l1": 743,
+        "fusion": 869,
+        "two": 1008,
+        "hbm": 1057,
+        "slow": 1184,
+        "fast": 1296,
+        "off": 1340,
+        "three": 1451,
+        "nvlink": 1565,
+        "switch": 1596,
+        "four": 1726,
+        "ib": 1796,
+        "ethernet": 1852,
+        "shard": 1915
       },
       "stableFrames": [
-        915
+        2018,
+        454,
+        1314
       ],
       "captions": [
         [
-          42,
-          142,
+          0,
+          98,
           "只要拉通距离与带宽标尺，"
         ],
         [
-          142,
-          364,
+          98,
+          483,
           "单卡与集群立刻统一成一座四级广义存储金字塔。"
         ],
         [
-          364,
-          506,
-          "塔尖是紧贴计算核心的单卡"
+          483,
+          743,
+          "塔尖是紧贴计算核心的单卡寄存器"
         ],
         [
-          506,
-          665,
-          "寄存器与共享内存 SRAM；"
+          743,
+          1008,
+          "与共享内存 SRAM；"
         ],
         [
-          665,
-          826,
-          "第二级是单卡高带宽显存 HBM"
+          1008,
+          1103,
+          "第二级是单卡高带宽显存 HBM——"
         ],
         [
-          826,
-          946,
-          "——上周我们还嫌它太慢，"
+          1103,
+          1240,
+          "上周我们还嫌它太慢，"
         ],
         [
-          946,
-          1241,
+          1240,
+          1340,
           "到了跨卡视角下它却成了快如闪电的本地黄金内存！"
         ],
         [
-          1241,
-          1293,
+          1340,
+          1451,
           "再往下走，"
         ],
         [
-          1293,
-          1500,
-          "第三级是单机多卡间的 NVLink"
+          1451,
+          1726,
+          "第三级是单机多卡间的 NVLink 与 NVSwitch 高速互联；"
         ],
         [
-          1500,
-          1665,
-          " 与 NVSwitch 高速互联；"
-        ],
-        [
-          1665,
-          1859,
+          1726,
+          1796,
           "最底层的第四级则是跨节点机柜间的 "
         ],
         [
-          1859,
+          1796,
           2056,
           "InfiniBand 与以太网。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "distance",
+          "wordFrame": 53,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chip",
+          "wordFrame": 98,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "wordFrame": 213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiers",
+          "wordFrame": 337,
+          "kind": "number"
+        },
+        {
+          "cue": "one",
+          "wordFrame": 656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "l1",
+          "wordFrame": 743,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fusion",
+          "wordFrame": 869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "wordFrame": 1057,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slow",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "off",
+          "wordFrame": 1340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "wordFrame": 1451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
+          "wordFrame": 1565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switch",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "wordFrame": 1726,
+          "kind": "number"
+        },
+        {
+          "cue": "ib",
+          "wordFrame": 1796,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ethernet",
+          "wordFrame": 1852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shard",
+          "wordFrame": 1915,
+          "kind": "highlight"
+        }
+      ],
+      "black_head": 12
     },
     {
       "id": "classic_pcie_and_home_ethernet_bottleneck",
@@ -248,68 +568,137 @@
       "title": "共享总线树 · Shared PCIe Bus",
       "cues": {
         "open": 0,
-        "focus": 154,
-        "settle": 1747
+        "gpus": 431,
+        "bus": 478,
+        "cpu": 603,
+        "dram": 632,
+        "io": 696,
+        "gen7": 898,
+        "gb242": 970,
+        "gen5": 1123,
+        "gb64": 1250,
+        "outside": 1432,
+        "ethernet": 1596,
+        "mb200": 1633
       },
       "stableFrames": [
-        950
+        1786,
+        790,
+        1285
       ],
       "captions": [
         [
-          31,
-          125,
+          0,
+          154,
           "想看懂现代超算为何昂贵，"
         ],
         [
-          125,
-          389,
+          154,
+          371,
           "先看一眼传统服务器或家用双卡主板的拓扑结构。"
         ],
         [
-          389,
-          632,
+          371,
+          559,
           "几张消费级显卡挂在同一根 PCIe 总线树上，"
         ],
         [
-          632,
-          693,
-          "跟 CPU、"
+          559,
+          755,
+          "跟 CPU、内存条甚至键鼠外设争抢通道——"
         ],
         [
-          693,
-          874,
-          "内存条甚至键鼠外设争抢通道——哪怕"
+          755,
+          930,
+          "哪怕排满 16 条通道的第七代 PCIe "
         ],
         [
-          874,
-          1043,
-          "排满 16 条通道的第七代 PCIe "
-        ],
-        [
-          1043,
-          1214,
+          930,
+          1103,
           "理论峰值也才 242 GB/s，"
         ],
         [
-          1214,
-          1395,
+          1103,
+          1432,
           "主流第五代单向更只有 64 GB/s；"
         ],
         [
-          1395,
-          1560,
+          1432,
+          1558,
           "一旦跨出机箱连向朋友的电脑，"
         ],
         [
-          1560,
-          1744,
+          1558,
+          1747,
           "普通家用以太网瞬间跌到每秒两百兆字节量级，"
         ],
         [
-          1744,
+          1747,
           1908,
           "海量梯度当场堵死在半路。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "gpus",
+          "wordFrame": 431,
+          "kind": "number"
+        },
+        {
+          "cue": "bus",
+          "wordFrame": 478,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cpu",
+          "wordFrame": 603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dram",
+          "wordFrame": 632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "io",
+          "wordFrame": 696,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gen7",
+          "wordFrame": 898,
+          "kind": "number"
+        },
+        {
+          "cue": "gb242",
+          "wordFrame": 970,
+          "kind": "number"
+        },
+        {
+          "cue": "gen5",
+          "wordFrame": 1123,
+          "kind": "number"
+        },
+        {
+          "cue": "gb64",
+          "wordFrame": 1250,
+          "kind": "number"
+        },
+        {
+          "cue": "outside",
+          "wordFrame": 1432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ethernet",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mb200",
+          "wordFrame": 1633,
+          "kind": "number"
+        }
       ]
     },
     {
@@ -319,84 +708,165 @@
       "title": "绕开处理器直连 · Bypass CPU via NVSwitch",
       "cues": {
         "open": 0,
-        "focus": 320,
-        "settle": 1688
+        "rewire": 115,
+        "eight": 426,
+        "link": 555,
+        "switch": 646,
+        "bypass": 775,
+        "peer": 937,
+        "h100": 1085,
+        "lanes": 1146,
+        "nv18": 1237,
+        "gb900": 1332,
+        "tb39": 1496,
+        "b200": 1670,
+        "tb18": 1777,
+        "tb8": 1942
       },
       "stableFrames": [
-        1004
+        2050,
+        817,
+        1554
       ],
       "captions": [
         [
-          30,
-          117,
-          "严肃的大模型数据中心彻底抛弃"
+          0,
+          320,
+          "严肃的大模型数据中心彻底抛弃了慢吞吞的 CPU 中转。"
         ],
         [
-          117,
-          231,
-          "了慢吞吞的 CPU 中转。"
-        ],
-        [
-          231,
-          405,
+          320,
+          451,
           "标准单机节点内置 8 张 GPU，"
         ],
         [
-          405,
-          525,
+          451,
+          646,
           "每张卡伸出专属高速通道直连板载 "
         ],
         [
-          525,
-          676,
+          646,
+          732,
           "NVSwitch 全交叉交换芯片，"
         ],
         [
-          676,
-          833,
-          "任意两张 GPU 都能绕开 CPU"
+          732,
+          904,
+          "任意两张 GPU 都能绕开 CPU 与 PCIe "
         ],
         [
-          833,
-          984,
-          " 与 PCIe 点对点全速直通！"
+          904,
+          1064,
+          "点对点全速直通！"
         ],
         [
-          984,
-          1075,
-          "在 H100 上，"
+          1064,
+          1318,
+          "在 H100 上，18 根第四代 NVLink "
         ],
         [
-          1075,
-          1222,
-          "18 根第四代 NVLink "
-        ],
-        [
-          1222,
-          1377,
+          1318,
+          1478,
           "凑出 900 GB/s 双向带宽，"
         ],
         [
-          1377,
-          1539,
+          1478,
+          1655,
           "对比 3.9 TB/s 本地 HBM；"
         ],
         [
-          1539,
-          1708,
+          1655,
+          1765,
           "到了 B200 第五代 NVLink，"
         ],
         [
-          1708,
-          1869,
+          1765,
+          1913,
           "单卡互联飙至 1.8 TB/s，"
         ],
         [
-          1869,
+          1913,
           2108,
           "仅比 8 TB/s 的 HBM 慢约四倍。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "rewire",
+          "wordFrame": 115,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "wordFrame": 426,
+          "kind": "number"
+        },
+        {
+          "cue": "link",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switch",
+          "wordFrame": 646,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bypass",
+          "wordFrame": 775,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peer",
+          "wordFrame": 937,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h100",
+          "wordFrame": 1085,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lanes",
+          "wordFrame": 1146,
+          "kind": "number"
+        },
+        {
+          "cue": "nv18",
+          "wordFrame": 1237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gb900",
+          "wordFrame": 1332,
+          "kind": "number"
+        },
+        {
+          "cue": "tb39",
+          "wordFrame": 1496,
+          "kind": "number"
+        },
+        {
+          "cue": "b200",
+          "wordFrame": 1670,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tb18",
+          "wordFrame": 1777,
+          "kind": "number"
+        },
+        {
+          "cue": "tb8",
+          "wordFrame": 1942,
+          "kind": "number"
+        }
+      ],
+      "black_tail": 12,
+      "paper": {
+        "source": "NVIDIA H100 & Blackwell NVLink Architecture",
+        "ref": "intake/l07/sources.md#act-1; Stanford lecture_08.py lines 101–107; var/traces/lecture_08_stdout.txt"
+      }
     },
     {
       "id": "scaling_beyond_a_node_infiniband_pods",
@@ -405,69 +875,145 @@
       "title": "交换机端口极限 · Switch Radix Limit",
       "cues": {
         "open": 0,
-        "focus": 89,
-        "settle": 1641
+        "thought": 154,
+        "radix": 309,
+        "copper": 340,
+        "limit": 570,
+        "zoom": 665,
+        "nic": 861,
+        "optical": 969,
+        "ib": 997,
+        "leaves": 1087,
+        "pod": 1267,
+        "slower": 1344,
+        "outside": 1390,
+        "ethernet": 1736
       },
       "stableFrames": [
-        865
+        1798,
+        396,
+        1180
       ],
       "captions": [
         [
-          37,
-          171,
+          0,
+          89,
           "既然 NVSwitch 这么快，"
         ],
         [
-          171,
-          280,
-          "为什么不干脆造一台挂满十万张 "
+          89,
+          274,
+          "为什么不干脆造一台挂满十万张 GPU 的超级 NVSwitch？"
         ],
         [
-          280,
-          464,
-          "GPU 的超级 NVSwitch？"
+          274,
+          439,
+          "物理布线密度与信号衰减决定了"
         ],
         [
-          464,
-          618,
-          "物理布线密度与信号衰减决定了高速"
+          439,
+          617,
+          "高速铜缆交叉开关存在严格的规模半径。"
         ],
         [
-          618,
-          799,
-          "铜缆交叉开关存在严格的规模半径。"
-        ],
-        [
-          799,
-          919,
+          617,
+          789,
           "一旦集群规模跨出单台节点，"
         ],
         [
-          919,
-          1076,
+          789,
+          951,
           "就必须给每张卡配上 PCIe 网卡，"
         ],
         [
-          1076,
-          1276,
-          "通过专用 InfiniBand 光纤与叶脊"
+          951,
+          1150,
+          "通过专用 InfiniBand 光纤与叶脊交换机"
         ],
         [
-          1276,
-          1506,
-          "交换机把几十台机器编织成计算集群 Pod；"
+          1150,
+          1390,
+          "把几十台机器编织成计算集群 Pod；"
         ],
         [
-          1506,
-          1685,
+          1390,
+          1652,
           "当规模继续扩张到跨越多个超级 Pod 时，"
         ],
         [
-          1685,
+          1652,
           1857,
           "最外层甚至还得退回汇聚以太网。"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "thought",
+          "wordFrame": 154,
+          "kind": "number"
+        },
+        {
+          "cue": "radix",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copper",
+          "wordFrame": 340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zoom",
+          "wordFrame": 665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nic",
+          "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optical",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ib",
+          "wordFrame": 997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leaves",
+          "wordFrame": 1087,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pod",
+          "wordFrame": 1267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slower",
+          "wordFrame": 1344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "wordFrame": 1390,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ethernet",
+          "wordFrame": 1736,
+          "kind": "highlight"
+        }
+      ],
+      "black_head": 12
     },
     {
       "id": "traditional_tcp_kernel_copy_vs_rdma",
@@ -476,68 +1022,160 @@
       "title": "内核套接字拷贝 · OS Kernel Buffer Copy",
       "cues": {
         "open": 0,
-        "focus": 77,
-        "settle": 1524
+        "latency": 198,
+        "tcp": 455,
+        "copy": 570,
+        "pci": 653,
+        "kernel": 810,
+        "buffer": 863,
+        "header": 966,
+        "nic": 1140,
+        "direct": 1225,
+        "rdma": 1332,
+        "hardware": 1524,
+        "read": 1595,
+        "write": 1614,
+        "remote": 1677,
+        "fabric": 1752
       },
       "stableFrames": [
-        800
+        1826,
+        900,
+        1420
       ],
       "captions": [
         [
-          37,
-          127,
+          0,
+          198,
           "跨机通信除了拼带宽，"
         ],
         [
-          127,
-          326,
+          198,
+          399,
           "更要命的隐形杀手是软件栈延迟。"
         ],
         [
-          326,
-          455,
+          399,
+          545,
           "传统以太网发包时，"
         ],
         [
-          455,
-          644,
-          "GPU 必须先把张量经 PCIe 拷"
+          545,
+          666,
+          "GPU 必须先把张量经 PCIe "
         ],
         [
-          644,
-          837,
-          "给主存里的操作系统内核套接字缓冲区，"
+          666,
+          903,
+          "拷给主存里的操作系统内核套接字缓冲区，"
         ],
         [
-          837,
-          1034,
+          903,
+          1106,
           "等 CPU 打包协议头再推向网卡，"
         ],
         [
-          1034,
-          1142,
+          1106,
+          1225,
           "来回折腾耗尽微秒。"
         ],
         [
-          1142,
-          1397,
+          1225,
+          1524,
           "现代超算靠「远程直接内存访问」RDMA 破局："
         ],
         [
-          1397,
-          1558,
+          1524,
+          1634,
           "网卡与交换机在硬件层直接读写"
         ],
         [
-          1558,
-          1683,
+          1634,
+          1809,
           "远端另一张 GPU 的显存，"
         ],
         [
-          1683,
+          1809,
           1922,
           "全程彻底绕开两端 CPU 与操作系统内核！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "latency",
+          "wordFrame": 198,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tcp",
+          "wordFrame": 455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pci",
+          "wordFrame": 653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernel",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buffer",
+          "wordFrame": 863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "header",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nic",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "wordFrame": 1225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rdma",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardware",
+          "wordFrame": 1524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "wordFrame": 1595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remote",
+          "wordFrame": 1677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fabric",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -547,73 +1185,144 @@
       "title": "整机柜七十二卡 · Blackwell NVL72 Domain",
       "cues": {
         "open": 0,
-        "focus": 344,
-        "settle": 1544
+        "rack": 407,
+        "trays": 440,
+        "grace": 571,
+        "gpus": 633,
+        "switch": 743,
+        "domain": 921,
+        "eight": 956,
+        "full": 1022,
+        "rdma": 1105,
+        "ethernet": 1185,
+        "roce": 1272,
+        "bypass": 1297,
+        "network": 1484,
+        "meta": 1875
       },
       "stableFrames": [
-        944
+        1840,
+        710,
+        1061
       ],
       "captions": [
         [
-          40,
-          154,
+          0,
+          92,
           "Percy 在 2026 课堂上特意"
         ],
         [
-          154,
-          356,
+          92,
+          344,
           "补充了两项改变游戏规则的硬件演进。"
         ],
         [
-          356,
-          466,
-          "其一是英伟达在 Blackwell"
+          344,
+          430,
+          "其一是英伟达在 Blackwell 世代推出的 NVL72 整机柜："
         ],
         [
-          466,
-          625,
-          " 世代推出的 NVL72 整机柜："
+          430,
+          658,
+          "把 9 层计算托盘（每盘 2 颗 Grace CPU 配 8 张 GPU）"
         ],
         [
-          625,
-          807,
-          "把 9 层计算托盘（每盘 2 颗 Grace"
+          658,
+          804,
+          "叠进同一机柜并接入统一 NVSwitch 背板，"
         ],
         [
-          807,
-          979,
-          " CPU 配 8 张 GPU）叠进同一机"
+          804,
+          1087,
+          "硬生生把超高速 NVLink 域从 8 卡撑大到 72 卡！"
         ],
         [
-          979,
-          1117,
-          "柜并接入统一 NVSwitch 背板，"
-        ],
-        [
-          1117,
-          1283,
-          "硬生生把超高速 NVLink "
-        ],
-        [
-          1283,
-          1405,
-          "域从 8 卡撑大到 72 卡！"
-        ],
-        [
-          1405,
-          1561,
+          1087,
+          1297,
           "其二是基于融合以太网的 RoCE 协议，"
         ],
         [
-          1561,
-          1780,
+          1297,
+          1792,
           "让低成本以太网也跑通绕开 CPU 的 RDMA，"
         ],
         [
-          1780,
+          1792,
           1963,
           "连 Meta 都在大模型集群中重度试水。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "rack",
+          "wordFrame": 407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trays",
+          "wordFrame": 440,
+          "kind": "number"
+        },
+        {
+          "cue": "grace",
+          "wordFrame": 571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpus",
+          "wordFrame": 633,
+          "kind": "number"
+        },
+        {
+          "cue": "switch",
+          "wordFrame": 743,
+          "kind": "highlight"
+        },
+        {
+          "cue": "domain",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "wordFrame": 956,
+          "kind": "number"
+        },
+        {
+          "cue": "full",
+          "wordFrame": 1022,
+          "kind": "number"
+        },
+        {
+          "cue": "rdma",
+          "wordFrame": 1105,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ethernet",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roce",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bypass",
+          "wordFrame": 1297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "network",
+          "wordFrame": 1484,
+          "kind": "highlight"
+        },
+        {
+          "cue": "meta",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -624,58 +1333,126 @@
       "title": "八加一不对称拓扑 · 8 Intra-Node + 1 Remote",
       "cues": {
         "open": 0,
-        "focus": 107,
-        "settle": 1654
+        "asked": 127,
+        "local": 431,
+        "link": 602,
+        "remote": 771,
+        "nine": 957,
+        "eight": 1039,
+        "stranded": 1186,
+        "sync": 1381,
+        "even": 1447,
+        "why": 1654,
+        "slow": 1749
       },
       "stableFrames": [
-        880
+        1760,
+        522,
+        1260
       ],
       "captions": [
         [
-          48,
-          224,
+          0,
+          329,
           "课堂上有同学抛出了一道极富洞察力的真问题："
         ],
         [
-          224,
-          421,
-          "假设你的数据中心按标准每节点 8 张"
+          329,
+          484,
+          "假设你的数据中心按标准每节点 8 张 GPU "
         ],
         [
-          421,
-          565,
-          " GPU 铺设高速 NVLink，"
+          484,
+          626,
+          "铺设高速 NVLink，"
         ],
         [
-          565,
-          746,
+          626,
+          866,
           "而节点之间只连着慢得多的跨机网络。"
         ],
         [
-          746,
-          974,
-          "现在管理员刚好拨给你 9 张 GPU——前 8 "
+          866,
+          1039,
+          "现在管理员刚好拨给你 9 张 GPU——"
         ],
         [
-          974,
-          1194,
-          "张挤在一号节点内享受 1.8 TB/s 互联，"
+          1039,
+          1177,
+          "前 8 张挤在一号节点内享受 1.8 TB/s 互联，"
         ],
         [
-          1194,
-          1399,
+          1177,
+          1316,
           "唯独第 9 张孤零零落在二号节点上。"
         ],
         [
-          1399,
-          1578,
+          1316,
+          1654,
           "如果把同步训练任务均匀切给这 9 张卡，"
         ],
         [
-          1578,
+          1654,
           1815,
           "为什么多加一张卡反而可能让整体训练变得更慢？"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "asked",
+          "wordFrame": 127,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "wordFrame": 431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "link",
+          "wordFrame": 602,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remote",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nine",
+          "wordFrame": 957,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "wordFrame": 1039,
+          "kind": "number"
+        },
+        {
+          "cue": "stranded",
+          "wordFrame": 1186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "wordFrame": 1381,
+          "kind": "highlight"
+        },
+        {
+          "cue": "even",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "wordFrame": 1654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slow",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -685,68 +1462,142 @@
       "title": "最慢链路木桶效应 · Bottleneck Straggler Link",
       "cues": {
         "open": 0,
-        "focus": 302,
-        "settle": 1499
+        "step": 60,
+        "slow": 197,
+        "gain": 436,
+        "collective": 635,
+        "cross": 777,
+        "wait": 971,
+        "tpu": 1067,
+        "direct": 1560,
+        "neighbor": 1620,
+        "ici": 1724,
+        "twoD": 1820,
+        "threeD": 1844
       },
       "stableFrames": [
-        900
+        1882,
+        562,
+        1010
       ],
       "captions": [
         [
-          40,
-          125,
+          0,
+          110,
           "答案就藏在木桶效应里："
         ],
         [
-          125,
-          373,
+          110,
+          302,
           "同步训练每一步都必须等最慢的那条链路收工！"
         ],
         [
-          373,
-          594,
+          302,
+          570,
           "第 9 张卡只带来八分之一的额外算力，"
         ],
         [
-          594,
-          809,
-          "却逼着整组集合通信跨出 NVLink"
+          570,
+          777,
+          "却逼着整组集合通信跨出 NVLink 域"
         ],
         [
-          809,
-          976,
-          " 域去等那根狭窄的跨机网线，"
+          777,
+          882,
+          "去等那根狭窄的跨机网线，"
         ],
         [
-          976,
-          1092,
+          882,
+          1067,
           "拖垮前面 8 张快卡。"
         ],
         [
-          1092,
-          1320,
+          1067,
+          1323,
           "对比之下，谷歌 TPU 走了另一条极简拓扑路线："
         ],
         [
-          1320,
-          1452,
+          1323,
+          1499,
           "省掉庞大的外部交换机阵列，"
         ],
         [
-          1452,
-          1567,
-          "让每颗脉动阵列芯片直接伸出"
+          1499,
+          1597,
+          "让每颗脉动阵列芯片直接伸出专有链路"
         ],
         [
-          1567,
-          1724,
-          "专有链路与相邻芯片首尾相连，"
+          1597,
+          1757,
+          "与相邻芯片首尾相连，"
         ],
         [
-          1724,
+          1757,
           1903,
           "编织成规整的二维或三维环面网格。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "step",
+          "wordFrame": 60,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slow",
+          "wordFrame": 197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gain",
+          "wordFrame": 436,
+          "kind": "number"
+        },
+        {
+          "cue": "collective",
+          "wordFrame": 635,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "wordFrame": 777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "wordFrame": 971,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tpu",
+          "wordFrame": 1067,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neighbor",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ici",
+          "wordFrame": 1724,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twoD",
+          "wordFrame": 1820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threeD",
+          "wordFrame": 1844,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -756,68 +1607,138 @@
       "title": "可执行并行脚本 · Executable lecture_08.py",
       "cues": {
         "open": 0,
-        "focus": 160,
-        "settle": 1674
+        "script": 68,
+        "eight": 533,
+        "oldYear": 585,
+        "moved": 638,
+        "year": 738,
+        "seven": 853,
+        "step": 1031,
+        "trace": 1283,
+        "single": 1411,
+        "stdout": 1597,
+        "log": 1641,
+        "blueprint": 1764,
+        "assignment": 1897
       },
       "stableFrames": [
-        917
+        1922,
+        630,
+        1392
       ],
       "captions": [
         [
-          47,
-          239,
+          0,
+          160,
           "延续 CS336「代码即课程」的硬核传统，"
         ],
         [
-          239,
-          368,
-          "今天整堂课全部浓缩在一份可直接"
+          160,
+          258,
+          "今天整堂课全部浓缩在"
         ],
         [
-          368,
-          543,
-          "运行的 Python 脚本里。"
+          258,
+          376,
+          "一份可直接运行的 Python 脚本里。"
         ],
         [
-          543,
-          595,
-          "有趣的是，"
+          376,
+          620,
+          "有趣的是，2025 春季这节手写并行代码课排在第八讲，"
         ],
         [
-          595,
-          809,
-          "2025 春季这节手写并行代码课排在第八讲，"
+          620,
+          896,
+          "而 2026 春季 Percy 特意将它提上第七讲打头阵，"
         ],
         [
-          809,
-          1024,
-          "而 2026 春季 Percy"
-        ],
-        [
-          1024,
-          1149,
-          " 特意将它提上第七讲打头阵，"
-        ],
-        [
-          1149,
-          1364,
+          896,
+          1124,
           "让你先亲手跑通每一行底层通信与分片代码，"
         ],
         [
-          1364,
-          1496,
+          1124,
+          1250,
           "再去听下周的理论纵深。"
         ],
         [
-          1496,
-          1706,
+          1250,
+          1544,
           "单步演示时脚本以单进程追踪模式逐行解剖，"
         ],
         [
-          1706,
+          1544,
           1980,
           "真实多进程并发输出则完整保存在实测日志中。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "script",
+          "wordFrame": 68,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "wordFrame": 533,
+          "kind": "number"
+        },
+        {
+          "cue": "oldYear",
+          "wordFrame": 585,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moved",
+          "wordFrame": 638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seven",
+          "wordFrame": 853,
+          "kind": "number"
+        },
+        {
+          "cue": "step",
+          "wordFrame": 1031,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trace",
+          "wordFrame": 1283,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "wordFrame": 1411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stdout",
+          "wordFrame": 1597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blueprint",
+          "wordFrame": 1764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assignment",
+          "wordFrame": 1897,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -827,68 +1748,143 @@
       "title": "上半场通信原语 · Part 1: Collectives & NCCL",
       "cues": {
         "open": 0,
-        "focus": 310,
-        "settle": 1876
+        "split": 94,
+        "blocks": 310,
+        "algebra": 519,
+        "equality": 703,
+        "nccl": 923,
+        "group": 1040,
+        "bw": 1122,
+        "training": 1246,
+        "batch": 1443,
+        "tensor": 1559,
+        "micro": 1680,
+        "pipe": 1739,
+        "triad": 1892
       },
       "stableFrames": [
-        1093
+        1942,
+        1050,
+        1520
       ],
       "captions": [
         [
-          50,
-          260,
+          0,
+          310,
           "接下来我们将分上下半场打穿整座分布式训练大厦。"
         ],
         [
-          260,
-          461,
+          310,
+          484,
           "上半场（第二、三幕）专攻通信积木："
         ],
         [
-          461,
-          574,
-          "先掌握源自上世纪八十年代的集合"
+          484,
+          669,
+          "先掌握源自上世纪八十年代的集合通信代数"
         ],
         [
-          574,
-          712,
-          "通信代数并证明黄金分解恒等式，"
+          669,
+          827,
+          "并证明黄金分解恒等式，"
         ],
         [
-          712,
-          858,
-          "再下探英伟达 NCCL 与 "
+          827,
+          1082,
+          "再下探英伟达 NCCL 与 PyTorch 多进程组，"
         ],
         [
-          858,
-          991,
-          "PyTorch 多进程组，"
-        ],
-        [
-          991,
-          1262,
+          1082,
+          1246,
           "现场实测单机 NVLink 真实有效带宽。"
         ],
         [
-          1262,
-          1451,
+          1246,
+          1443,
           "下半场（第四至七幕）在深层多层感知机上"
         ],
         [
-          1451,
-          1639,
+          1443,
+          1559,
           "亲手写出数据并行 DDP 与 FSDP、"
         ],
         [
-          1639,
-          1839,
-          "张量并行及微批次流水线并行，最终收束于计算、"
+          1559,
+          1876,
+          "张量并行及微批次流水线并行，"
         ],
         [
-          1839,
+          1876,
           1997,
-          "存储与通信大一统法则。"
+          "最终收束于计算、存储与通信大一统法则。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "split",
+          "wordFrame": 94,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocks",
+          "wordFrame": 310,
+          "kind": "highlight"
+        },
+        {
+          "cue": "algebra",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equality",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nccl",
+          "wordFrame": 923,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "wordFrame": 1040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bw",
+          "wordFrame": 1122,
+          "kind": "number"
+        },
+        {
+          "cue": "training",
+          "wordFrame": 1246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "wordFrame": 1559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "micro",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipe",
+          "wordFrame": 1739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triad",
+          "wordFrame": 1892,
+          "kind": "number"
+        }
       ]
     }
   ]
