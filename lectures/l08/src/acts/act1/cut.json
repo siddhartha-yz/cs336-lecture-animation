@@ -17,21 +17,63 @@
       "id": "datacenter_as_compute_unit",
       "kind": "body",
       "title": "数据中心即计算机",
-      "apparatus": "fabric",
+      "apparatus": "nested-cluster",
       "frames": 2030,
       "stableFrames": [
         1084,
         1966
       ],
       "cues": {
-        "focus": 1024,
+        "node": 270,
+        "rack": 495,
+        "field": 688,
+        "center": 1024,
+        "four": 1353,
+        "sharding": 1613,
+        "topology": 1782,
         "speechEnd": 2030
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "node",
+          "word": "foundational",
+          "wordFrame": 270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rack",
+          "word": "Today",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "field",
+          "word": "superclusters",
+          "wordFrame": 688,
+          "kind": "highlight"
+        },
+        {
+          "cue": "center",
           "word": "datacenter",
           "wordFrame": 1024,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1353,
+          "kind": "number"
+        },
+        {
+          "cue": "sharding",
+          "word": "sharding",
+          "wordFrame": 1613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topology",
+          "word": "topology",
+          "wordFrame": 1782,
           "kind": "highlight"
         }
       ],
@@ -82,21 +124,91 @@
       "id": "dual_walls_compute_and_memory",
       "kind": "body",
       "title": "百亿亿次算力墙",
-      "apparatus": "fabric",
+      "apparatus": "compute-hbm",
       "frames": 2034,
       "stableFrames": [
         1352,
         1970
       ],
       "cues": {
-        "focus": 1292,
+        "twin": 357,
+        "compute": 651,
+        "exa": 768,
+        "tokens": 890,
+        "memory": 1292,
+        "weights": 1415,
+        "gradients": 1427,
+        "optimizer": 1453,
+        "live": 1531,
+        "limit": 1624,
+        "partition": 1833,
         "speechEnd": 2034
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "twin",
+          "word": "Two",
+          "wordFrame": 357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exa",
+          "word": "exaflops",
+          "wordFrame": 768,
+          "kind": "number"
+        },
+        {
+          "cue": "tokens",
+          "word": "multi-trillion-token",
+          "wordFrame": 890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
           "word": "memory",
           "wordFrame": 1292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradients",
+          "word": "gradients",
+          "wordFrame": 1427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 1453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "live",
+          "word": "activations",
+          "wordFrame": 1531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "eighty",
+          "wordFrame": 1624,
+          "kind": "number"
+        },
+        {
+          "cue": "partition",
+          "word": "partition",
+          "wordFrame": 1833,
           "kind": "highlight"
         }
       ],
@@ -147,21 +259,84 @@
       "id": "intranode_vs_internode_cliff",
       "kind": "body",
       "title": "机内高速孤岛",
-      "apparatus": "fabric",
+      "apparatus": "chassis-bandwidth",
       "frames": 2062,
       "stableFrames": [
         951,
         1998
       ],
       "cues": {
-        "focus": 891,
+        "divide": 235,
+        "inner": 459,
+        "switch": 891,
+        "nv": 959,
+        "out": 1204,
+        "ib": 1406,
+        "drop": 1587,
+        "singleDir": 1633,
+        "bothDir": 1688,
+        "cliff": 1877,
         "speechEnd": 2062
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 235,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inner",
+          "word": "intra-node",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switch",
           "word": "NVSwitch",
           "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nv",
+          "word": "nine",
+          "wordFrame": 959,
+          "kind": "number"
+        },
+        {
+          "cue": "out",
+          "word": "Step",
+          "wordFrame": 1204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ib",
+          "word": "InfiniBand",
+          "wordFrame": 1406,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "plunges",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "singleDir",
+          "word": "fifty",
+          "wordFrame": 1633,
+          "kind": "number"
+        },
+        {
+          "cue": "bothDir",
+          "word": "hundred",
+          "wordFrame": 1688,
+          "kind": "number"
+        },
+        {
+          "cue": "cliff",
+          "word": "tenfold",
+          "wordFrame": 1877,
           "kind": "highlight"
         }
       ],
@@ -217,22 +392,78 @@
       "id": "collective_equivalence_refresher",
       "kind": "body",
       "title": "集合通信原语",
-      "apparatus": "fabric",
+      "apparatus": "gradient-slices",
       "frames": 2254,
       "stableFrames": [
         664,
         2190
       ],
       "cues": {
-        "focus": 604,
+        "firstRS": 604,
+        "firstAG": 658,
+        "compare": 843,
+        "sum": 1149,
+        "double": 1254,
+        "scatter": 1599,
+        "fragment": 1680,
+        "gather": 1765,
+        "identity": 1836,
         "speechEnd": 2254
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "firstRS",
           "word": "reduce-scatter",
           "wordFrame": 604,
           "kind": "highlight"
+        },
+        {
+          "cue": "firstAG",
+          "word": "all-gather",
+          "wordFrame": 658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "equivalence",
+          "wordFrame": 843,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "all-reduce",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "word": "two",
+          "wordFrame": 1254,
+          "kind": "number"
+        },
+        {
+          "cue": "scatter",
+          "word": "reduce-scatter",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fragment",
+          "word": "psi",
+          "wordFrame": 1680,
+          "kind": "number"
+        },
+        {
+          "cue": "gather",
+          "word": "all-gather",
+          "wordFrame": 1765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "psi",
+          "wordFrame": 1836,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -287,21 +518,63 @@
       "id": "gpu_fat_tree_all_to_all_fabric",
       "kind": "body",
       "title": "胖树交换架构",
-      "apparatus": "fabric",
+      "apparatus": "leaf-spine",
       "frames": 2368,
       "stableFrames": [
         1318,
         2304
       ],
       "cues": {
-        "focus": 1258,
+        "tree": 857,
+        "eight": 943,
+        "leaf": 1361,
+        "spine": 1467,
+        "route": 1766,
+        "scale": 2123,
+        "power": 2226,
         "speechEnd": 2368
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "nodes",
-          "wordFrame": 1258,
+          "cue": "tree",
+          "word": "fat-tree",
+          "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "Eight",
+          "wordFrame": 943,
+          "kind": "number"
+        },
+        {
+          "cue": "leaf",
+          "word": "leaf",
+          "wordFrame": 1361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spine",
+          "word": "spine",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "route",
+          "word": "route",
+          "wordFrame": 1766,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "grow",
+          "wordFrame": 2123,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "power-hungry",
+          "wordFrame": 2226,
           "kind": "highlight"
         }
       ],
@@ -352,21 +625,63 @@
       "id": "tpu_3d_torus_neighbor_mesh",
       "kind": "body",
       "title": "环面直连网格",
-      "apparatus": "fabric",
+      "apparatus": "torus-planes",
       "frames": 1943,
       "stableFrames": [
         896,
         1879
       ],
       "cues": {
-        "focus": 836,
+        "planes": 510,
+        "direct": 709,
+        "six": 772,
+        "wrap": 935,
+        "degree": 1235,
+        "noSwitch": 1440,
+        "bandwidth": 1755,
         "speechEnd": 1943
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "neighbors",
-          "wordFrame": 836,
+          "cue": "planes",
+          "word": "arranged",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "directly",
+          "wordFrame": 709,
+          "kind": "highlight"
+        },
+        {
+          "cue": "six",
+          "word": "six",
+          "wordFrame": 772,
+          "kind": "number"
+        },
+        {
+          "cue": "wrap",
+          "word": "wrap",
+          "wordFrame": 935,
+          "kind": "highlight"
+        },
+        {
+          "cue": "degree",
+          "word": "constant",
+          "wordFrame": 1235,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noSwitch",
+          "word": "eliminates",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "beefier",
+          "wordFrame": 1755,
           "kind": "highlight"
         }
       ],
@@ -417,7 +732,7 @@
       "id": "topology_workload_convergence_question",
       "kind": "question",
       "title": "达利与迪恩之争",
-      "apparatus": "fabric",
+      "apparatus": "topology-traffic",
       "frames": 2007,
       "holdFrames": 180,
       "stableFrames": [
@@ -425,14 +740,42 @@
         1943
       ],
       "cues": {
-        "focus": 803,
+        "predict": 444,
+        "irregular": 734,
+        "routing": 803,
+        "tpu": 1157,
+        "optical": 1538,
         "speechEnd": 2007
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "predict",
+          "word": "predictable",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "irregular",
+          "word": "irregular",
+          "wordFrame": 734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "routing",
           "word": "routing",
           "wordFrame": 803,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tpu",
+          "word": "next-generation",
+          "wordFrame": 1157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optical",
+          "word": "what",
+          "wordFrame": 1538,
           "kind": "highlight"
         }
       ],
@@ -473,21 +816,56 @@
       "id": "moe_traffic_and_virgo_convergence",
       "kind": "body",
       "title": "稀疏专家随机流",
-      "apparatus": "fabric",
+      "apparatus": "expert-dispatch",
       "frames": 2079,
       "stableFrames": [
         472,
         2015
       ],
       "cues": {
-        "focus": 412,
+        "router": 412,
+        "tokens": 483,
+        "switched": 1109,
+        "inference": 1271,
+        "virgo": 1407,
+        "converge": 1890,
         "speechEnd": 2079
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "router",
           "word": "Experts",
           "wordFrame": 412,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 483,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switched",
+          "word": "switched",
+          "wordFrame": 1109,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 1271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "virgo",
+          "word": "Virgo",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "converge",
+          "word": "convergent",
+          "wordFrame": 1890,
           "kind": "highlight"
         }
       ],
@@ -543,21 +921,63 @@
       "id": "huawei_cloudmatrix_384_optical_rack",
       "kind": "body",
       "title": "昇腾 384 卡超节点",
-      "apparatus": "fabric",
+      "apparatus": "optical-supernode",
       "frames": 2019,
       "stableFrames": [
         213,
         1955
       ],
       "cues": {
-        "focus": 153,
+        "optical": 153,
+        "matrix": 464,
+        "ascend": 731,
+        "h200": 963,
+        "fiber": 1126,
+        "count": 1278,
+        "domain": 1408,
         "speechEnd": 2019
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "optical",
           "word": "optical",
           "wordFrame": 153,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "CloudMatrix",
+          "wordFrame": 464,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ascend",
+          "word": "Ascend",
+          "wordFrame": 731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h200",
+          "word": "H200",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fiber",
+          "word": "fiber-optic",
+          "wordFrame": 1126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "three",
+          "wordFrame": 1278,
+          "kind": "number"
+        },
+        {
+          "cue": "domain",
+          "word": "unified",
+          "wordFrame": 1408,
           "kind": "highlight"
         }
       ],
@@ -608,21 +1028,63 @@
       "id": "brute_force_optics_4x_power_tax",
       "kind": "body",
       "title": "四倍整机功耗",
-      "apparatus": "fabric",
+      "apparatus": "optical-power",
       "frames": 2055,
       "stableFrames": [
         600,
         1991
       ],
       "cues": {
-        "focus": 540,
+        "audit": 51,
+        "power": 540,
+        "four": 632,
+        "equivalent": 706,
+        "groq": 868,
+        "penalty": 1548,
+        "efficiency": 1779,
         "speechEnd": 2055
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "audit",
+          "word": "electrical",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
           "word": "power",
           "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 632,
+          "kind": "number"
+        },
+        {
+          "cue": "equivalent",
+          "word": "equivalent",
+          "wordFrame": 706,
+          "kind": "highlight"
+        },
+        {
+          "cue": "groq",
+          "word": "Groq",
+          "wordFrame": 868,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalty",
+          "word": "fourfold",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "efficiency",
+          "word": "efficiency",
+          "wordFrame": 1779,
           "kind": "highlight"
         }
       ],
@@ -673,21 +1135,56 @@
       "id": "gb200_nvl72_sweet_spot_evolution",
       "kind": "body",
       "title": "液冷铜缆背板",
-      "apparatus": "fabric",
+      "apparatus": "copper-island",
       "frames": 1873,
       "stableFrames": [
         873,
         1809
       ],
       "cues": {
-        "focus": 813,
+        "nvl": 276,
+        "copper": 397,
+        "eight": 645,
+        "fullRack": 813,
+        "outer": 1064,
+        "rule": 1628,
         "speechEnd": 1873
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "nvl",
+          "word": "GB200",
+          "wordFrame": 276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copper",
+          "word": "copper",
+          "wordFrame": 397,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 645,
+          "kind": "number"
+        },
+        {
+          "cue": "fullRack",
           "word": "seventy-two",
           "wordFrame": 813,
+          "kind": "number"
+        },
+        {
+          "cue": "outer",
+          "word": "InfiniBand",
+          "wordFrame": 1064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rule",
+          "word": "fast",
+          "wordFrame": 1628,
           "kind": "highlight"
         }
       ],
@@ -733,21 +1230,98 @@
       "id": "data_vs_model_parallel_roadmap",
       "kind": "body",
       "title": "数据并行家族",
-      "apparatus": "fabric",
+      "apparatus": "batch-and-layers",
       "frames": 2009,
       "stableFrames": [
         949,
         1945
       ],
       "cues": {
-        "focus": 889,
+        "lossless": 305,
+        "throughput": 403,
+        "capacity": 465,
+        "split": 631,
+        "data": 749,
+        "batches": 889,
+        "sync": 1003,
+        "model": 1128,
+        "layers": 1234,
+        "activation": 1503,
+        "overlap": 1766,
+        "zero": 1918,
         "speechEnd": 2009
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "lossless",
+          "word": "lossless",
+          "wordFrame": 305,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 403,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "capacity",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "divide",
+          "wordFrame": 631,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batches",
           "word": "batches",
           "wordFrame": 889,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "word": "synchronizing",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "layers",
+          "wordFrame": 1234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activation",
+          "word": "activations",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "blurs",
+          "wordFrame": 1766,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "ZeRO",
+          "wordFrame": 1918,
           "kind": "highlight"
         }
       ],
