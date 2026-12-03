@@ -1,28 +1,58 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Clock, Stage} from '../../stage';
+import {metricForMetric, wildBench} from './agreement';
+import {alpacaReference, lengthReward} from './alpaca';
+import {ratings, visitors} from './arena';
+import {sparseGraph} from './graph';
+import {direction} from './judges';
+import {ease, type Scene} from './marks';
+import {pleasantOrCorrect, preferenceQuestion} from './preference';
+import {beetSalad, twoAnswers} from './prompt';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "beet_salad":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S01","60 fps"),
-  "two_anonymous_answers":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S02","60 fps"),
-  "ratings_from_votes":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S03","60 fps"),
-  "visitors_are_a_sample":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S04","60 fps"),
-  "preference_question":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S05","Question ?"),
-  "pleasant_or_correct":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S06","60 fps"),
-  "sparse_match_graph":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S07","60 fps"),
-  "alpaca_reference":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S08","60 fps"),
-  "length_reward":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S09","60 fps"),
-  "metric_for_a_metric":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S10","60 fps"),
-  "wildbench_checklist":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S11","60 fps"),
-  "direction_not_absolute":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S12","60 fps"),
+const scenes: Record<string,Scene> = {
+  beet_salad: beetSalad,
+  two_anonymous_answers: twoAnswers,
+  ratings_from_votes: ratings,
+  visitors_are_a_sample: visitors,
+  preference_question: preferenceQuestion,
+  pleasant_or_correct: pleasantOrCorrect,
+  sparse_match_graph: sparseGraph,
+  alpaca_reference: alpacaReference,
+  length_reward: lengthReward,
+  metric_for_a_metric: metricForMetric,
+  wildbench_checklist: wildBench,
+  direction_not_absolute: direction,
 };
-export const paintAct4 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+// Keep the identification on the physical object that survives the shared 26-frame dissolve.
+// Retire other lettering before the next layout occupies the same space.
+const fragments = ['beet salad','herbs','work well','won’t'];
+const criteria = ['c₁(q)','c₂(q)','cₖ(q)','⋮'];
+const incoming: Record<string,string[]> = {
+  two_anonymous_answers: fragments,
+  pleasant_or_correct: ['A','B'],
+  wildbench_checklist: ['0.98'],
+  direction_not_absolute: criteria,
+};
+const outgoing: Record<string,string[]> = {
+  beet_salad: fragments,
+  metric_for_a_metric: ['0.98'],
+  wildbench_checklist: criteria,
+};
+const changesApparatus = new Set(['visitors_are_a_sample','sparse_match_graph','alpaca_reference']);
+
+export function paintAct4(g: Stage, b: Clock) {
+  const {id,kind,frames} = b.row;
+  scenes[id](g,b);
+  const enter = ease((b.frame-24)/17);
+  const leave = kind==='question' || id==='direction_not_absolute' ? 1 : ease((frames-1-b.frame)/23);
+  const structure = changesApparatus.has(id) ? .18+.82*ease((frames-1-b.frame)/32) : 1;
+  if (enter===1 && leave===1 && structure===1) return;
+  for (const m of g.items) {
+    if (m.kind==='text') {
+      if (!incoming[id]?.includes(m.value)) m.a *= enter;
+      if (!outgoing[id]?.includes(m.value)) m.a *= leave;
+    } else {
+      m.a *= structure;
+    }
+  }
+}
