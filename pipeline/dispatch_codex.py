@@ -79,7 +79,7 @@ def build_issue_prompt(issue, host_render=True, in_worktree=False, in_cloud=Fals
         + step1
         + step2
         + "3. 严禁修改 `intake/<id>/` 定稿文本或已锁定的 Gemini TTS 音轨；所有镜头帧数严格遵循 `voice-manifest.json`（优先 `local/voice/<id>/`，云端回退 `intake/<id>/`）的 60fps 整数帧表，逐词/分句节拍优先直接读取纯文本 `intake/<id>/word-timings.json`；**严禁运行或加载任何本地 Whisper / PyTorch ASR 模型**（如 `whisper`、`faster-whisper`、`whisper-model`）。\n"
-        + "   - **防复发红线**：严禁在 `src/story.ts` 写入旧版 `Math.round(m.x/24)` / `m.a >= 0.45` / `|ΔsumA| >= 9.0` 硬切误判逻辑（必须复用 `src/hard-cuts.ts` 相邻帧真硬切检测）；严禁对平滑移动/扫描元素使用 `Math.round`/`Math.floor` 导致离散跳格；末条字幕须覆盖至有效尾音（`tail_gap <= 60f`，严禁漏翻或早退尾空窗）。\n"
+        + "   - **防复发红线**：严禁在 `src/story.ts` 写入旧版 `Math.round(m.x/24)` / `m.a >= 0.45` / `|ΔsumA| >= 9.0` 硬切误判逻辑（必须复用 `src/hard-cuts.ts` 相邻帧真硬切检测）；严禁对平滑移动/扫描元素使用 `Math.round`/`Math.floor` 导致离散跳格；**严禁意译省略英文中段转折从句或尾句**，每镜须保持完整 1:1 逐句覆盖、无单条字幕 5–10s 拉伸冻结、末条字幕无早退尾空窗（`tail_gap <= 60f`）；**严禁在 `/tmp` 创建大体积抽帧/渲染临时目录**，必须使用 `local/tmp/` 并在脚本结束时清理。\n"
         + "4. 完成前必须跑通：`python3 pipeline/lecture.py check <id>`、`python3 pipeline/check_palette.py lectures/<id>`、`python3 pipeline/check_guardrails.py lectures/<id>`、`python3 -m unittest discover -s pipeline/tests`、`npm run typecheck`、`npm run check:frames`（已内置 `lint:visuals` 与并行分幕帧钟校验，无需重复单跑 `lint:visuals`）。\n"
         + render_step
         + git_step
@@ -125,7 +125,7 @@ def build_pr_rework_prompt(pr, host_render=True, in_worktree=False, in_cloud=Fal
         f"链接：{pr.get('url', '')}\n\n"
         "请严格遵循根目录 `AGENTS.md`：\n"
         f"1. 在分支 `{pr.get('headRefName', '')}` 上逐条修复下方最新 Review 中的所有 Blocking 问题；只修坏镜和相邻接点，不破坏已验收镜头，不改动 `intake/` 或锁定音轨；逐词节拍直接读 `intake/<id>/word-timings.json`，**严禁加载本地 Whisper / PyTorch ASR 模型**。\n"
-        "   - **防复发红线**：保留 `src/hard-cuts.ts` 相邻帧真硬切检测（严禁回退 24px 网格桶 / `m.a >= 0.45` 误判）；平滑移动/扫描元素禁用 `Math.round`/`Math.floor` 导致跳格；末条字幕须覆盖至有效尾音（`tail_gap <= 60f`，无早退尾空窗）。\n"
+        "   - **防复发红线**：保留 `src/hard-cuts.ts` 相邻帧真硬切检测（严禁回退 24px 网格桶 / `m.a >= 0.45` 误判）；平滑移动/扫描元素禁用 `Math.round`/`Math.floor` 导致跳格；**严禁意译省略英文中段转折从句或尾句**，每镜须保持 1:1 逐句覆盖、无单条字幕 5–10s 拉伸冻结、末条字幕覆盖至有效尾音（`tail_gap <= 60f`）；**严禁在 `/tmp` 创建大体积抽帧/渲染临时目录**，必须使用 `local/tmp/` 并在脚本结束时清理。\n"
         "2. 重新跑通本地门禁（`lecture.py check`、`check_palette.py`、`check_guardrails.py`、`unittest`、`typecheck`、`npm run check:frames`，已内置 `lint:visuals` 无需重复单跑）。\n"
         + render_step
         + git_step
@@ -141,13 +141,19 @@ def _git_ref_exists(ref_name: str, root: Path = ROOT) -> bool:
     ).returncode == 0
 
 
+def build_subprocess_env(base_env: dict | None = None, root: Path = ROOT, create_tmp: bool = True) -> dict:
+    """Ensure Codex and child processes write temp files to NVMe local/tmp instead of /tmp tmpfs."""
+    return render_host.ensure_disk_tmpdir(base_env, root=root, create=create_tmp)
+
+
 def link_worktree_shared_dirs(wt_dir: Path, root: Path = ROOT):
     wt_local = wt_dir / "local"
     root_local = root / "local"
     if root_local.is_dir() and not wt_local.exists() and not wt_local.is_symlink():
         # Avoid ELOOP self-cycle (local/worktrees/<slug>/local -> local) by linking shared asset subdirs only.
         wt_local.mkdir(parents=True, exist_ok=True)
-        for sub in ("voice", "music", "renders", "transcripts", "review-frames"):
+        (root_local / "tmp").mkdir(parents=True, exist_ok=True)
+        for sub in ("voice", "music", "renders", "transcripts", "review-frames", "tmp"):
             src = root_local / sub
             dst = wt_local / sub
             if src.exists() and not dst.exists() and not dst.is_symlink():
@@ -516,9 +522,10 @@ def main():
         return
 
     out_file.parent.mkdir(parents=True, exist_ok=True)
+    run_env = build_subprocess_env(root=ROOT, create_tmp=True)
     applied_diff = True
     if in_cloud:
-        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        proc = subprocess.run(cmd, cwd=ROOT, env=run_env, capture_output=True, text=True)
         combined = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
         out_file.write_text(combined + "\n", encoding="utf-8")
         if proc.returncode != 0:
@@ -561,7 +568,7 @@ def main():
             apply_cloud_task(task_id, workdir=workdir, attempt=a.apply_attempt, codex_bin=codex_bin or "codex")
             print(f"已将 Codex Cloud 任务 {task_id} 的 diff 应用至：{workdir}")
     else:
-        subprocess.run(cmd, check=True)
+        subprocess.run(cmd, env=run_env, check=True)
         print(f"Codex 执行结束，最终回复已保存至：{out_file}")
 
     if applied_diff and host_render and not a.skip_post_render and r_target:

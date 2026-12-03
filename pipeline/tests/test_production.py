@@ -716,3 +716,101 @@ class V2WorkflowTests(unittest.TestCase):
             self.assertIn("hard-cuts.ts", txt)
             self.assertIn("Math.round", txt)
             self.assertIn("check_guardrails.py", txt)
+
+    def test_tmpfs_hygiene_nvme_tmpdir_and_low_load_native_workers(self):
+        # 1. Global host render lock path MUST stay /tmp/cs336-host-render.lock for running pipeline compatibility
+        self.assertEqual(render_host.RENDER_LOCK_PATH, Path("/tmp/cs336-host-render.lock"))
+        self.assertEqual(render_host.DEFAULT_NATIVE_WORKERS, 2)
+
+        with tempfile.TemporaryDirectory() as temp:
+            fake_root = Path(temp)
+            expected_tmp = str((fake_root / "local" / "tmp").resolve())
+
+            # 2. ensure_disk_tmpdir routes TMPDIR/TMP/TEMP to <root>/local/tmp and creates it
+            env_disk = render_host.ensure_disk_tmpdir({"TMPDIR": "/tmp"}, root=fake_root, create=True)
+            self.assertEqual(env_disk["TMPDIR"], expected_tmp)
+            self.assertEqual(env_disk["TMP"], expected_tmp)
+            self.assertEqual(env_disk["TEMP"], expected_tmp)
+            self.assertTrue((fake_root / "local" / "tmp").is_dir())
+
+            # 3. build_render_env defaults CS336_NATIVE_WORKERS to 2, honors explicit override & caller env
+            env_default = render_host.build_render_env({}, root=fake_root, create_tmp=False)
+            self.assertEqual(env_default["CS336_NATIVE_WORKERS"], "2")
+            self.assertEqual(env_default["TMPDIR"], expected_tmp)
+
+            env_override = render_host.build_render_env(
+                {"CS336_NATIVE_WORKERS": "4"}, native_workers=3, root=fake_root, create_tmp=False
+            )
+            self.assertEqual(env_override["CS336_NATIVE_WORKERS"], "3")
+
+            env_caller = render_host.build_render_env(
+                {"CS336_NATIVE_WORKERS": "4"}, root=fake_root, create_tmp=False
+            )
+            self.assertEqual(env_caller["CS336_NATIVE_WORKERS"], "4")
+
+            # 4. dispatch_codex & orchestrate_40m child envs redirect TMPDIR to <root>/local/tmp
+            codex_env = dispatch_codex.build_subprocess_env({"TMPDIR": "/tmp"}, root=fake_root, create_tmp=False)
+            self.assertEqual(codex_env["TMPDIR"], expected_tmp)
+            orch_env = orchestrate_40m._build_child_env({"TMPDIR": "/tmp"}, root=fake_root, create_tmp=False)
+            self.assertEqual(orch_env["TMPDIR"], expected_tmp)
+
+        # 5. Codex Issue & PR prompts enforce local/tmp/, forbid large /tmp dirs, and enforce 1:1 sentence coverage
+        issue_p = dispatch_codex.build_issue_prompt(
+            {"number": 110, "title": "L07 Act 1", "body": "spec", "url": "https://example.invalid/110"}
+        )
+        pr_p = dispatch_codex.build_pr_rework_prompt(
+            {"number": 111, "title": "L07 Act 1 PR", "headRefName": "feat/l07-40m-act1", "reviews": []}
+        )
+        for txt in (issue_p, pr_p):
+            self.assertIn("local/tmp/", txt)
+            self.assertIn("/tmp", txt)
+            self.assertIn("1:1", txt)
+
+        # 6. Subtitle freeze/stretch detection warns by default and blocks under --strict-sub-coverage
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            lec = root / "l09"
+            intake = root / "intake_l09"
+            (lec / "src/acts/act1").mkdir(parents=True)
+            intake.mkdir()
+            (intake / "narration.json").write_text(
+                json.dumps([
+                    {"id": "freeze_shot", "sub": "全线胜出。", "tts": "It wins across the board. Every single placement follows one unifying lesson."},
+                    {"id": "stretch_shot", "sub": "顶多慢上几个百分点；", "tts": "It costs at most a few percent while instability at large scale can be completely fatal in practice."},
+                ], ensure_ascii=False),
+                encoding="utf-8",
+            )
+            # 16 English words inside [0, 302) (~5.03s) paired with only 9 Chinese chars -> zh/en = 0.56 < 0.72
+            (intake / "word-timings.json").write_text(
+                json.dumps({
+                    "fps": 60,
+                    "cues": [
+                        {"id": "freeze_shot", "frames": 360, "words": [{"word": f"w{i}", "frame": i * 20} for i in range(12)]},
+                        {"id": "stretch_shot", "frames": 302, "words": [{"word": f"w{i}", "frame": i * 18} for i in range(16)]},
+                    ],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            (lec / "src/acts/act1/cut.json").write_text(
+                json.dumps({
+                    "fps": 60,
+                    "scenes": [
+                        {"id": "freeze_shot", "kind": "body", "frames": 360, "captions": [[0, 360, "全线胜出。"]]},
+                        {"id": "stretch_shot", "kind": "body", "frames": 302, "captions": [[0, 302, "顶多慢上几个百分点；"]]},
+                    ],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            errs_default, warns_default = check_guardrails.check_cut_caption_coverage(
+                lec, intake_dir=intake, strict_sub_coverage=False
+            )
+            self.assertEqual(errs_default, [])
+            self.assertEqual(len(warns_default), 2)
+
+            errs_strict, warns_strict = check_guardrails.check_cut_caption_coverage(
+                lec, intake_dir=intake, strict_sub_coverage=True
+            )
+            self.assertEqual(len(errs_strict), 2)
+            self.assertEqual(warns_strict, [])
+            self.assertTrue(any("freeze_shot" in e for e in errs_strict))
+            self.assertTrue(any("stretch_shot" in e for e in errs_strict))

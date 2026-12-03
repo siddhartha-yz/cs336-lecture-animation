@@ -18,11 +18,16 @@ DEFAULT_RENDER_WORKERS = 2
 DEFAULT_CLOUD_RENDER_WORKERS = 1
 
 
+def _build_child_env(env: dict | None = None, root: Path = ROOT, create_tmp: bool = True) -> dict:
+    return render_host.ensure_disk_tmpdir(env, root=root, create=create_tmp)
+
+
 async def _run_async(cmd: list[str], cwd: Path = ROOT, env: dict | None = None) -> tuple[int, str, str]:
+    child_env = _build_child_env(env, root=ROOT, create_tmp=True)
     proc = await asyncio.create_subprocess_exec(
         *cmd,
         cwd=str(cwd),
-        env=env,
+        env=child_env,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
@@ -169,6 +174,7 @@ async def run_act_decoupled(
     poll_interval: int = dispatch_codex.DEFAULT_CLOUD_POLL_SECONDS,
     cloud_timeout: int = dispatch_codex.DEFAULT_CLOUD_TIMEOUT_SECONDS,
     effort: str | None = None,
+    native_workers: int | None = None,
 ) -> dict:
     branch = f"feat/{lecture.lower()}-40m-act{act_no}"
     t0 = time.time()
@@ -218,6 +224,8 @@ async def run_act_decoupled(
             ]
             if concurrency is not None:
                 cmd += ["--concurrency", str(concurrency)]
+            if native_workers is not None:
+                cmd += ["--native-workers", str(native_workers)]
             rc, out, err = await _run_async(cmd)
             render_s = time.time() - tr0
             if rc != 0:
@@ -254,6 +262,7 @@ def main():
     p.add_argument("--effort", choices=dispatch_codex.VALID_EFFORTS, default=None, help="可选覆盖 Codex 推理档位（如 max）")
     p.add_argument("--engine", choices=("auto", "native", "remotion"), default="auto")
     p.add_argument("--concurrency", type=int, help="可选覆盖单幕 Remotion 并发线程数")
+    p.add_argument("--native-workers", type=int, default=None, help=f"可选覆盖原生 Skia 渲染并发 worker 数（默认由 render_host.py 设为 {render_host.DEFAULT_NATIVE_WORKERS}）")
     p.add_argument("--render-only", action="store_true", help="跳过 Codex，仅用双队列渲染指定分幕")
     p.add_argument("--dry-run", action="store_true", help="仅打印双信号量调度计划，不执行")
     a = p.parse_args()
@@ -302,7 +311,7 @@ def main():
                 attempts=a.attempts, apply_attempt=a.apply_attempt,
                 cloud_submit_only=a.cloud_submit_only,
                 poll_interval=a.poll_interval, cloud_timeout=a.cloud_timeout,
-                effort=a.effort,
+                effort=a.effort, native_workers=a.native_workers,
             )
             for act_no in a.acts
         ))

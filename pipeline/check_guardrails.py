@@ -16,6 +16,13 @@ LEGACY_CAPTION_EXEMPT = frozenset({"l15-upper"})
 
 DEFAULT_MAX_TAIL_FRAMES = 60   # >1.0s @ 60fps trailing empty subtitle window is a blocking regression
 DEFAULT_WARN_TAIL_FRAMES = 36  # >0.6s @ 60fps emits a non-blocking warning
+DEFAULT_FREEZE_DUR_S = 5.5     # >=5.5s single caption with cps < 2.2 signals omitted-sentence stretch
+DEFAULT_FREEZE_CPS = 2.2
+DEFAULT_SEVERE_FREEZE_DUR_S = 5.0  # >=5.0s with cps < 1.9 catches severe 5s mid-clause freezes (e.g. L03 33:44)
+DEFAULT_SEVERE_FREEZE_CPS = 1.9
+DEFAULT_STRETCH_DUR_S = 5.0    # >=5.0s with >=15 English words & zh/en < 0.72 signals omitted clause
+DEFAULT_STRETCH_EN_WORDS = 15
+DEFAULT_STRETCH_ZH_EN_RATIO = 0.72
 
 LEGACY_TEXT_GRID_BUCKET_RE = re.compile(r"m\.value[^;\n]*Math\.round\(\s*[^)]*\bm\.[xy]\s*/\s*24\b")
 LEGACY_ANY_GRID_BUCKET_RE = re.compile(r"Math\.round\(\s*[^)]*\bm\.[xy]\s*/\s*24\b")
@@ -25,6 +32,7 @@ LEGACY_SUMA_JUMP_RE = re.compile(r"Math\.abs\(\s*[^)]*sumA[^)]*\)\s*>=\s*9(?:\.0
 
 EN_SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 ZH_SENT_SPLIT_RE = re.compile(r"[。！？!?]+")
+CONTENT_CHAR_RE = re.compile(r"[\u4e00-\u9fffA-Za-z0-9]")
 
 
 def strip_comments_preserve_lines(text: str) -> str:
@@ -114,6 +122,7 @@ def check_cut_caption_coverage(
     legacy: bool | None = None,
     max_tail_frames: int = DEFAULT_MAX_TAIL_FRAMES,
     warn_tail_frames: int = DEFAULT_WARN_TAIL_FRAMES,
+    strict_sub_coverage: bool = False,
 ) -> tuple[list[str], list[str]]:
     is_legacy = lecture_dir.name in LEGACY_CAPTION_EXEMPT if legacy is None else legacy
     if is_legacy:
@@ -125,9 +134,16 @@ def check_cut_caption_coverage(
         return [], []
 
     nar_map: dict[str, dict] = {}
+    wt_map: dict[str, list[dict]] = {}
     if intake_dir is not None and (intake_dir / "narration.json").is_file():
         nar_rows = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
         nar_map = {row["id"]: row for row in nar_rows if isinstance(row, dict) and "id" in row}
+    if intake_dir is not None and (intake_dir / "word-timings.json").is_file():
+        wt_raw = json.loads((intake_dir / "word-timings.json").read_text(encoding="utf-8"))
+        wt_cues = wt_raw.get("cues", []) if isinstance(wt_raw, dict) else wt_raw
+        for cue in wt_cues:
+            if isinstance(cue, dict) and "id" in cue and isinstance(cue.get("words"), list):
+                wt_map[cue["id"]] = cue["words"]
 
     errors: list[str] = []
     warnings: list[str] = []
@@ -166,6 +182,44 @@ def check_cut_caption_coverage(
                 warnings.append(
                     f"{cut_path} ({sid}): 尾句字幕尾空窗 {tail_gap}f ({tail_gap / fps:.2f}s，建议复核是否接近语音尾音)"
                 )
+
+            # Detect single-caption freeze / omitted-sentence stretch (bypasses tail_gap=0 when a prior short caption is stretched).
+            words = wt_map.get(sid)
+            for idx, cap in enumerate(caps):
+                c_start, c_end, c_text = int(cap[0]), int(cap[1]), str(cap[2])
+                dur_s = (c_end - c_start) / fps
+                if dur_s < DEFAULT_STRETCH_DUR_S:
+                    continue
+                content_chars = len(CONTENT_CHAR_RE.findall(c_text))
+                cps = content_chars / dur_s if dur_s > 0 else 999.0
+                en_words = (
+                    sum(1 for w in words if c_start <= int(w.get("frame", -1)) < c_end)
+                    if words is not None
+                    else 0
+                )
+                hit_freeze = (
+                    (dur_s >= DEFAULT_FREEZE_DUR_S and cps < DEFAULT_FREEZE_CPS)
+                    or (dur_s >= DEFAULT_SEVERE_FREEZE_DUR_S and cps < DEFAULT_SEVERE_FREEZE_CPS)
+                )
+                hit_stretch = (
+                    words is not None
+                    and dur_s >= DEFAULT_STRETCH_DUR_S
+                    and en_words >= DEFAULT_STRETCH_EN_WORDS
+                    and (content_chars / max(1, en_words)) < DEFAULT_STRETCH_ZH_EN_RATIO
+                )
+                if hit_freeze or hit_stretch:
+                    detail = f"dur={dur_s:.2f}s, {content_chars}字, {cps:.2f}cps"
+                    if words is not None:
+                        detail += f", en={en_words}w, zh/en={content_chars / max(1, en_words):.2f}"
+                    snippet = c_text.strip()[:24]
+                    msg = (
+                        f"{cut_path} ({sid} cap[{idx}] [{c_start},{c_end})): 单条字幕超长冻结/疑似漏翻拉伸 "
+                        f"({detail}, 文本「{snippet}」；请核对是否漏翻英文中段从句或尾句)"
+                    )
+                    if strict_sub_coverage:
+                        errors.append(msg)
+                    else:
+                        warnings.append(msg)
     return errors, warnings
 
 
@@ -210,6 +264,7 @@ def check_lecture_dir(
     *,
     max_tail_frames: int = DEFAULT_MAX_TAIL_FRAMES,
     warn_tail_frames: int = DEFAULT_WARN_TAIL_FRAMES,
+    strict_sub_coverage: bool = False,
 ) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -220,13 +275,14 @@ def check_lecture_dir(
         intake_dir=intake_dir,
         max_tail_frames=max_tail_frames,
         warn_tail_frames=warn_tail_frames,
+        strict_sub_coverage=strict_sub_coverage,
     )
     errors.extend(cut_errs)
     warnings.extend(cut_warns)
     return errors, warnings
 
 
-def check_all(root: Path = ROOT) -> tuple[list[str], list[str], int]:
+def check_all(root: Path = ROOT, *, strict_sub_coverage: bool = False) -> tuple[list[str], list[str], int]:
     all_errors: list[str] = []
     all_warnings: list[str] = []
     scanned = 0
@@ -238,14 +294,18 @@ def check_all(root: Path = ROOT) -> tuple[list[str], list[str], int]:
                 continue
             scanned += 1
             intake_cand = root / "intake" / lec_dir.name
-            errs, warns = check_lecture_dir(lec_dir, intake_dir=intake_cand if intake_cand.is_dir() else None)
+            errs, warns = check_lecture_dir(
+                lec_dir,
+                intake_dir=intake_cand if intake_cand.is_dir() else None,
+                strict_sub_coverage=strict_sub_coverage,
+            )
             all_errors.extend(errs)
             all_warnings.extend(warns)
 
     starter = root / "production/cs336-lecture-animation/assets/remotion-starter"
     if (starter / "src").is_dir():
         scanned += 1
-        errs, warns = check_lecture_dir(starter, intake_dir=None)
+        errs, warns = check_lecture_dir(starter, intake_dir=None, strict_sub_coverage=strict_sub_coverage)
         all_errors.extend(errs)
         all_warnings.extend(warns)
 
@@ -264,23 +324,31 @@ def main():
     p.add_argument("dirs", nargs="*", type=Path, help="指定要扫描的 lecture 或 intake 目录（默认扫描全仓 lectures/*、remotion-starter 与 intake/*）")
     p.add_argument("--max-tail-frames", type=int, default=DEFAULT_MAX_TAIL_FRAMES, help=f"尾句字幕空窗报错阈值（60fps 基准帧数，默认 {DEFAULT_MAX_TAIL_FRAMES}）")
     p.add_argument("--warn-tail-frames", type=int, default=DEFAULT_WARN_TAIL_FRAMES, help=f"尾句字幕空窗告警阈值（60fps 基准帧数，默认 {DEFAULT_WARN_TAIL_FRAMES}）")
+    p.add_argument(
+        "--strict-sub-coverage",
+        action="store_true",
+        help="将单条字幕超长冻结/漏翻拉伸（dur>=5.5s & cps<2.2 或 dur>=5.0s & en>=15 & zh/en<0.72）升级为硬报错（供新讲与审片拦截）",
+    )
     a = p.parse_args()
 
     all_errors: list[str] = []
     all_warnings: list[str] = []
     scanned = 0
     if not a.dirs:
-        all_errors, all_warnings, scanned = check_all(ROOT)
+        all_errors, all_warnings, scanned = check_all(ROOT, strict_sub_coverage=a.strict_sub_coverage)
     else:
         for d in a.dirs:
             if (d / "src").is_dir():
                 scanned += 1
-                intake_cand = ROOT / "intake" / d.name
+                resolved_d = d.resolve()
+                local_intake = resolved_d.parents[1] / "intake" / resolved_d.name if len(resolved_d.parents) >= 2 else None
+                intake_cand = local_intake if (local_intake is not None and local_intake.is_dir()) else (ROOT / "intake" / d.name)
                 errs, warns = check_lecture_dir(
                     d,
                     intake_dir=intake_cand if intake_cand.is_dir() else None,
                     max_tail_frames=a.max_tail_frames,
                     warn_tail_frames=a.warn_tail_frames,
+                    strict_sub_coverage=a.strict_sub_coverage,
                 )
                 all_errors.extend(errs)
                 all_warnings.extend(warns)
