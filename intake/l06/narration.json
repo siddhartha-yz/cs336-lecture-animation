@@ -217,7 +217,7 @@
   },
   {
     "id": "warehouse_dram_vs_factory_sram_analogy",
-    "sub": "开启第三幕，我们借 Horace He 经典长文里的绝妙比喻把算子融合焊进直觉：片外显存 HBM 就像远在郊区的巨型「仓库 Warehouse」，容量上百吉字节但车程漫长；SM 片上寄存器与 SRAM 则是市中心的「工厂操作台 Factory」，手起刀落极快，桌面却仅两百多千字节。不融合算子，就等于每拧一颗螺丝都把整车货在郊区仓库和工厂间拉个来回！",
+    "sub": "开启第三幕，我们借 Horace He 经典长文里的绝妙比喻把算子融合焊进直觉：片外显存 HBM 就像远在郊区的巨型「仓库 Warehouse」，容量上百吉字节但车程漫长；SM 片上寄存器与 SRAM 则是市中心的「工厂操作台 Factory」，手起刀落极快，桌面却仅两百多千字节。不融合算子，就等于每拧一颗螺丝都把整车货在郊区仓库和工厂间拉个来回！算子融合后，所有步骤都能在操作台上一次做完。",
     "tts": "Act Three opens with Horace He's unforgettable warehouse-and-factory analogy from Making Deep Learning Go Brrrr. Think of off-chip HBM DRAM as a sprawling remote warehouse holding eighty-plus gigabytes of inventory behind narrow loading docks, and think of on-chip SM SRAM and registers as a compact, blazingly fast factory workbench. Unfused eager operators haul an entire tensor from warehouse to factory for one tiny operation, then ship it right back to the warehouse before the next operator starts. Kernel fusion performs every step on the workbench in one pass.",
     "emotion": "E2",
     "kind": "prose",

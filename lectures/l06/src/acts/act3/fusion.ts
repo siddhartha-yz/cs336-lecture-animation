@@ -69,7 +69,7 @@ export const approximation: Draw = (g,b) => {
     math(g,String(n).replace('-','−'),X(n),zero+37,25,P.white,a);
   }
   g.path(pts,P.green,5,a,true);
-  const u=span(b,'half','versions'), x=Math.round(100*mix(-2.6,1,ease(u)))/100;
+  const u=span(b,'half','versions'), x=mix(-2.6,1,ease(u));
   if(b.frame>=b.row.cues.half){
     const yv=Y(tanhGelu(x)), xv=X(x);
     g.line([xv,zero,xv,yv],P.gold,1.7,on(b,'half')*.8,false,false,true);
