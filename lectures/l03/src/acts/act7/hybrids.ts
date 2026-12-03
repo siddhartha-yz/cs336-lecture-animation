@@ -113,7 +113,8 @@ export function windowMask(g:Stage,b:Clock){
   const oldLabel=swapOut(narrow), newLabel=swapIn(narrow);
   anchor(g,'因果掩码','Attention mask',x,123,42,oldLabel,'left');
   anchor(g,'滑动窗口','Sliding window',x,123,42,newLabel,'left');
-  const scan=5+Math.round(10*between(b,'band','cycle'));
+  const scan=5+10*between(b,'band','cycle');
+  const queryY=y+(scan+.5)*pitch;
   for(let i=0;i<n;i++){
     const yy=y+i*pitch, min=Math.max(0,i-w+1), edge=min*narrow, right=i+1;
     if(min>edge+.015)g.data([x+pitch*edge,yy,pitch*(min-edge),pitch-1.6],P.coral,1-.72*narrow);
@@ -122,8 +123,8 @@ export function windowMask(g:Stage,b:Clock){
     for(let j=Math.ceil(edge+.01);j<=i;j++)line(g,x+j*pitch,yy+1,x+j*pitch,yy+pitch-2,P.white,1.05,1);
   }
   g.rect([x,y,s,s],P.axis,1.5,1,true);
-  line(g,x-17,y+scan*pitch+pitch/2,x-3,y+scan*pitch+pitch/2,P.gold,2,1,true);
-  txt(g,'qₜ',x-61,y+scan*pitch+pitch/2,32,P.gold);
+  line(g,x-17,queryY,x-3,queryY,P.gold,2,1,true);
+  txt(g,'qₜ',x-61,queryY,32,P.gold);
   const span=mix(s,w*pitch,narrow),right=x+s;
   bracket(g,right-span,y+s+32,span,P.white);
   txt(g,'N keys',right-span/2,y+s+66,31,P.white,oldLabel);

@@ -2,6 +2,7 @@ import {Clock,Stage,clamp,ease,mix,type Camera,type Mark,type Pose} from './stag
 import {PALETTE as P} from './theme/palette';
 import {rows,type Shot} from './timeline';
 import {pictureFrames} from './edits.mjs';
+import {detectHardSwitches} from './hard-cuts';
 import {paintAct1} from './acts/act1/scenes';
 import {paintAct2} from './acts/act2/scenes';
 import {paintAct3} from './acts/act3/scenes';
@@ -201,28 +202,6 @@ export function getHardSwitchesForScene(
 ):number[]{
   return getHardSwitches(cleanRow,cleanTable,bilingual,actNum);
 }
-function poseStats(poses:Pose[]){
-  let sumA=0;
-  const texts=new Set<string>();
-  for(const p of poses){
-    for(const m of p.marks){
-      if(m.a<=0.02)continue;
-      sumA+=m.a;
-      if(m.kind==='text'&&m.a>=0.45)texts.add(`${m.value}@${Math.round(m.x/24)},${Math.round(m.y/24)}`);
-    }
-  }
-  return {sumA,texts};
-}
-
-function isHardStep(aPoses:Pose[],bPoses:Pose[]):boolean{
-  const a=poseStats(aPoses),b=poseStats(bPoses);
-  if(Math.abs(b.sumA-a.sumA)>=9.0)return true;
-  let lost=0,gained=0;
-  for(const t of a.texts)if(!b.texts.has(t))lost++;
-  for(const t of b.texts)if(!a.texts.has(t))gained++;
-  return lost>=3||gained>=3;
-}
-
 function getHardSwitches(
   cleanRow:Shot,
   cleanTable:Record<string,Shot>,
@@ -235,27 +214,8 @@ function getHardSwitches(
   const hit=switchCache.get(cacheKey);
   if(hit)return hit;
 
-  const switches:number[]=[];
-  const lo=14,hi=cleanRow.frames-14;
-  if(hi>lo){
-    let prevCoarse=evalRawAct(cleanRow,lo-1,cleanTable,bilingual,actNum);
-    for(let f=lo+3;f<=hi;f+=4){
-      const curCoarse=evalRawAct(cleanRow,f,cleanTable,bilingual,actNum);
-      if(isHardStep(prevCoarse,curCoarse)){
-        let subPrev=prevCoarse;
-        for(let k=f-3;k<=f;k++){
-          const subCur=k===f?curCoarse:evalRawAct(cleanRow,k,cleanTable,bilingual,actNum);
-          if(isHardStep(subPrev,subCur)){
-            if(!switches.length||k-switches[switches.length-1]>=INTRA_DISSOLVE+4){
-              switches.push(k);
-            }
-          }
-          subPrev=subCur;
-        }
-      }
-      prevCoarse=curCoarse;
-    }
-  }
+  const switches=detectHardSwitches(cleanRow.frames,
+    f=>evalRawAct(cleanRow,f,cleanTable,bilingual,actNum),INTRA_DISSOLVE+4);
   switchCache.set(cacheKey,switches);
   return switches;
 }

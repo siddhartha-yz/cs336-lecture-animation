@@ -63,7 +63,7 @@ function architecture(g:Stage,x:number,modern:boolean,s:StackState,f:number){
   for(const [lo,hi] of cuts.filter(c=>c[0]<705).sort((p,q)=>q[1]-p[1])){
     g.line([x,bot,x,hi],P.white,3.6,rail*a,false,true);bot=lo;
   }
-  g.line([x,bot,x,131],P.white,3.6,rail*a,true,true);
+  g.line([x,bot,x,144],P.white,3.6,rail*a,true,true);
   for(const [j,y] of [504,267].entries()){
     const bottom=j&&!modern?y+135:y+177,mid=y+67;
     const signal=j?s.ffn:s.pe;
