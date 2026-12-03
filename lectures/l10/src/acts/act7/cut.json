@@ -17,69 +17,186 @@
       "id": "arrivals_do_not_make_rectangles",
       "kind": "body",
       "title": "arrivals do not make rectangles",
-      "apparatus": "lanes",
+      "apparatus": "live request histories",
       "frames": 1925,
       "stableFrames": [
-        917,
-        1636
+        569,
+        904,
+        1260,
+        1840
       ],
       "cues": {
-        "focus": 877,
+        "live": 103,
+        "visitor": 201,
+        "typing": 246,
+        "halfway": 429,
+        "prompts": 534,
+        "length": 629,
+        "finish": 655,
+        "shared": 851,
+        "same": 903,
+        "training": 959,
+        "tensor": 1140,
+        "shape": 1306,
+        "here": 1377,
+        "changing": 1557,
+        "conversations": 1711,
+        "history": 1819,
         "speechEnd": 1925
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "with",
-          "wordFrame": 877,
+          "cue": "live",
+          "word": "live",
+          "wordFrame": 103,
+          "kind": "highlight"
+        },
+        {
+          "cue": "visitor",
+          "word": "visitor",
+          "wordFrame": 201,
+          "kind": "highlight"
+        },
+        {
+          "cue": "typing",
+          "word": "typing",
+          "wordFrame": 246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "halfway",
+          "word": "halfway",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompts",
+          "word": "prompts",
+          "wordFrame": 534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "length",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finish",
+          "word": "finish",
+          "wordFrame": 655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "begin",
+          "wordFrame": 851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 959,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "dense",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "shape",
+          "wordFrame": 1306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "here",
+          "word": "Here",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "changing",
+          "word": "changing",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conversations",
+          "word": "conversations",
+          "wordFrame": 1711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history",
+          "wordFrame": 1819,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          19,
-          208,
+          0,
+          151,
           "现在把模型接到一个在线网站后面。"
         ],
         [
-          208,
-          334,
+          151,
+          273,
           "一个访客刚开始输入时，"
         ],
         [
-          334,
-          505,
+          273,
+          467,
           "另一人的回答可能已经生成了一半，"
         ],
         [
-          505,
-          761,
-          "两条提示不一定等长，两份回答也不一定同时结束。"
+          467,
+          644,
+          "两条提示不一定等长，"
         ],
         [
-          761,
-          967,
+          644,
+          748,
+          "两份回答也不一定同时结束。"
+        ],
+        [
+          748,
+          937,
           "有些请求甚至以同一段文字开头。"
         ],
         [
-          967,
-          1240,
+          937,
+          1259,
           "训练时可以把排得整整齐齐的一整块词元交给加速器，"
         ],
         [
-          1240,
-          1407,
+          1259,
+          1377,
           "事先就知道它是多大的矩形。"
         ],
         [
-          1407,
-          1634,
-          "此刻真正送到手上的，却是一批随时在变、"
+          1377,
+          1535,
+          "此刻真正送到手上的，"
         ],
         [
-          1634,
+          1535,
+          1761,
+          "却是一批随时在变、还没说完的对话，"
+        ],
+        [
+          1761,
           1925,
-          "还没说完的对话，而且每条对话都有属于它的历史。"
+          "而且每条对话都有属于它的历史。"
         ]
       ]
     },
@@ -87,77 +204,159 @@
       "id": "who_waits_for_whom",
       "kind": "body",
       "title": "who waits for whom",
-      "apparatus": "lanes",
+      "apparatus": "fixed batch boundary and waiting time",
       "frames": 2067,
       "stableFrames": [
-        953,
-        1757
+        365,
+        825,
+        1110,
+        1686,
+        2020
       ],
       "cues": {
-        "focus": 913,
+        "fixed": 170,
+        "early": 524,
+        "decode": 601,
+        "newArrival": 727,
+        "wait": 783,
+        "longer": 882,
+        "start": 1185,
+        "orca": 1200,
+        "move": 1343,
+        "generation": 1507,
+        "choose": 1755,
+        "active": 1802,
+        "decodeStep": 2004,
         "speechEnd": 2067
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "response",
-          "wordFrame": 913,
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "early",
+          "word": "early",
+          "wordFrame": 524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decode",
+          "word": "decode",
+          "wordFrame": 601,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newArrival",
+          "word": "arrival",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "wait",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "longer",
+          "word": "longer",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "start",
+          "word": "start",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "orca",
+          "word": "Orca",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "move",
+          "word": "move",
+          "wordFrame": 1343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generation",
+          "word": "generation",
+          "wordFrame": 1507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "choose",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "active",
+          "wordFrame": 1802,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decodeStep",
+          "word": "decode",
+          "wordFrame": 2004,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          24,
-          149,
+          0,
+          170,
           "不妨设想，凑好一个批次以后，"
         ],
         [
-          149,
-          427,
+          170,
+          410,
           "就让成员一直固定到最后一份回答结束为止。"
         ],
         [
-          427,
-          617,
+          410,
+          655,
           "早早答完的请求已经不需要下一步解码了，"
         ],
         [
-          617,
-          860,
+          655,
+          871,
           "新到达的请求却还得等下一批才能进场。"
         ],
         [
-          860,
-          1009,
+          871,
+          985,
           "结果，一条特别长的回答，"
         ],
         [
-          1009,
-          1158,
-          "实际上决定了另一个毫不相干的"
+          985,
+          1200,
+          "实际上决定了另一个毫不相干的人要等到什么时候才能开始。"
         ],
         [
-          1158,
-          1342,
-          "人要等到什么时候才能开始。"
+          1200,
+          1335,
+          "名为 Orca 的服务系统"
         ],
         [
-          1342,
-          1506,
-          "名为 Orca 的服务系统把这"
+          1335,
+          1562,
+          "把这项调度决定移到了生成过程内部。"
         ],
         [
-          1506,
-          1701,
-          "项调度决定移到了生成过程内部。"
-        ],
-        [
-          1701,
-          1803,
+          1562,
+          1685,
           "服务每走一步解码，"
         ],
         [
-          1803,
+          1685,
           2067,
           "都有机会重新决定哪些请求现在该参与计算。"
         ]
@@ -167,74 +366,140 @@
       "id": "iteration_is_the_boundary",
       "kind": "body",
       "title": "iteration is the boundary",
-      "apparatus": "lanes",
+      "apparatus": "iteration membership and persistent histories",
       "frames": 2182,
       "stableFrames": [
-        1034,
-        1855
+        266,
+        586,
+        755,
+        1294,
+        1880
       ],
       "cues": {
-        "focus": 994,
+        "token": 56,
+        "inspect": 317,
+        "ended": 571,
+        "admit": 628,
+        "others": 799,
+        "another": 1200,
+        "again": 1394,
+        "continuous": 1599,
+        "each": 1672,
+        "participants": 1844,
         "speechEnd": 2182
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "next",
-          "wordFrame": 994,
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 56,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspect",
+          "wordFrame": 317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ended",
+          "word": "ended",
+          "wordFrame": 571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "admit",
+          "word": "admit",
+          "wordFrame": 628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "others",
+          "word": "others",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "another",
+          "word": "another",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "again",
+          "word": "again",
+          "wordFrame": 1394,
+          "kind": "highlight"
+        },
+        {
+          "cue": "continuous",
+          "word": "continuous",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "each",
+          "word": "Each",
+          "wordFrame": 1672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "participants",
+          "word": "participants",
+          "wordFrame": 1844,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          23,
-          219,
+          0,
+          290,
           "本轮先给各条活跃序列各生成一个词元，"
         ],
         [
-          219,
-          383,
+          290,
+          428,
           "然后重新查看批次成员。"
         ],
         [
-          383,
-          672,
-          "已经结束的序列可以退出，等待中的请求可以进入，"
+          428,
+          596,
+          "已经结束的序列可以退出，"
         ],
         [
-          672,
-          926,
+          596,
+          723,
+          "等待中的请求可以进入，"
+        ],
+        [
+          723,
+          929,
           "不必让还在生成的其他序列先把整篇回答写完。"
         ],
         [
-          926,
-          1258,
+          929,
+          1284,
           "等到下一轮，继续留在批内的序列又能得到一个词元，"
         ],
         [
-          1258,
-          1432,
+          1284,
+          1450,
           "成员也可以再次更换。"
         ],
         [
-          1432,
-          1706,
+          1450,
+          1672,
           "这就是所谓连续批处理当中“连续”的含义。"
         ],
         [
-          1706,
-          1842,
+          1672,
+          1916,
           "每一轮都有明确的参与者，"
         ],
         [
-          1842,
-          2005,
-          "只是再也没有一组固定成员会在整"
-        ],
-        [
-          2005,
+          1916,
           2182,
-          "份回答生成期间一直占着机器。"
+          "只是再也没有一组固定成员会在整份回答生成期间一直占着机器。"
         ]
       ]
     },
@@ -242,74 +507,172 @@
       "id": "ragged_sequences_keep_boundaries",
       "kind": "body",
       "title": "ragged sequences keep boundaries",
-      "apparatus": "lanes",
+      "apparatus": "ragged rows and causal attention blocks",
       "frames": 1935,
       "stableFrames": [
-        914,
-        1645
+        572,
+        1128,
+        1474,
+        1820
       ],
       "cues": {
-        "focus": 874,
+        "shapes": 210,
+        "example": 315,
+        "lengths": 437,
+        "three": 459,
+        "nine": 482,
+        "five": 525,
+        "vector": 660,
+        "stack": 748,
+        "longest": 1101,
+        "concat": 1227,
+        "attention": 1372,
+        "query": 1631,
+        "read": 1720,
+        "other": 1858,
         "speechEnd": 1935
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "an",
-          "wordFrame": 874,
+          "cue": "shapes",
+          "word": "shapes",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "word": "example",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lengths",
+          "word": "lengths",
+          "wordFrame": 437,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 459,
+          "kind": "number"
+        },
+        {
+          "cue": "nine",
+          "word": "nine",
+          "wordFrame": 482,
+          "kind": "number"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 525,
+          "kind": "number"
+        },
+        {
+          "cue": "vector",
+          "word": "vector",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "word": "Stacking",
+          "wordFrame": 748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "longest",
+          "word": "longest",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concat",
+          "word": "concatenation",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "query",
+          "wordFrame": 1631,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "read",
+          "wordFrame": 1720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "different",
+          "wordFrame": 1858,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          20,
-          196,
+          0,
+          103,
           "这样处理了请求到达时间不齐的问题，"
         ],
         [
-          196,
-          359,
+          103,
+          239,
           "张量形状的问题却还在。"
         ],
         [
-          359,
-          635,
-          "以三条序列为例，它们分别长三、九、五个位置，"
+          239,
+          413,
+          "以三条序列为例，"
         ],
         [
-          635,
-          837,
+          413,
+          542,
+          "它们分别长三、九、五个位置，"
+        ],
+        [
+          542,
+          748,
           "每个位置携带的向量宽度相同。"
         ],
         [
-          837,
-          1011,
+          748,
+          969,
           "若把它们硬叠成普通稠密张量中的三行，"
         ],
         [
-          1011,
-          1225,
+          969,
+          1190,
           "每一行都得给最长的那条序列腾出足够空间。"
         ],
         [
-          1225,
-          1495,
+          1190,
+          1442,
           "要是把三条直接接起来，当成同一条序列算注意力，"
         ],
         [
-          1495,
-          1629,
+          1442,
+          1548,
           "问题还会更严重。"
         ],
         [
-          1629,
-          1752,
-          "这样会让一条请求的查询读到"
+          1548,
+          1712,
+          "这样会让一条请求的查询"
         ],
         [
-          1752,
+          1712,
           1935,
-          "完全属于另一条请求的位置。"
+          "读到完全属于另一条请求的位置。"
         ]
       ]
     },
@@ -317,79 +680,190 @@
       "id": "seventeen_rows_one_projection",
       "kind": "body",
       "title": "seventeen rows one projection",
-      "apparatus": "lanes",
+      "apparatus": "packed row projection with separate attention",
       "frames": 2425,
       "stableFrames": [
-        1129,
-        2061
+        516,
+        891,
+        1453,
+        1671,
+        2050,
+        2310
       ],
       "cues": {
-        "focus": 1089,
+        "selective": 43,
+        "operations": 218,
+        "attention": 581,
+        "boundary": 764,
+        "histories": 919,
+        "feedforward": 1089,
+        "pack": 1180,
+        "three": 1268,
+        "nine": 1285,
+        "five": 1324,
+        "seventeen": 1388,
+        "width": 1491,
+        "apply": 1513,
+        "all": 1640,
+        "projection": 1798,
+        "independent": 2144,
+        "intensity": 2371,
         "speechEnd": 2425
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "selective",
+          "word": "selective",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "operations",
+          "word": "operations",
+          "wordFrame": 218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "boundary",
+          "wordFrame": 764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "histories",
+          "word": "histories",
+          "wordFrame": 919,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feedforward",
           "word": "feedforward",
           "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pack",
+          "word": "concatenate",
+          "wordFrame": 1180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 1268,
+          "kind": "number"
+        },
+        {
+          "cue": "nine",
+          "word": "nine",
+          "wordFrame": 1285,
+          "kind": "number"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 1324,
+          "kind": "number"
+        },
+        {
+          "cue": "seventeen",
+          "word": "seventeen",
+          "wordFrame": 1388,
+          "kind": "number"
+        },
+        {
+          "cue": "width",
+          "word": "width",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "apply",
+          "word": "apply",
+          "wordFrame": 1513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "all",
+          "wordFrame": 1640,
+          "kind": "highlight"
+        },
+        {
+          "cue": "projection",
+          "word": "projection",
+          "wordFrame": 1798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independence",
+          "wordFrame": 2144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intensity",
+          "word": "intensity",
+          "wordFrame": 2371,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          28,
-          306,
+          0,
+          274,
           "Orca 的选择性批处理按运算类型分别对待，"
         ],
         [
-          306,
-          531,
+          274,
+          572,
           "不要求所有运算都使用同一套矩形布局。"
         ],
         [
-          531,
-          768,
+          572,
+          805,
           "算注意力时要守住各条序列的边界，"
         ],
         [
-          768,
-          953,
+          805,
+          1063,
           "分别处理长短不同的历史。"
         ],
         [
-          953,
-          1148,
-          "算前馈网络时，则把三行、"
+          1063,
+          1180,
+          "算前馈网络时，"
         ],
         [
-          1148,
-          1419,
-          "九行和五行数据接成十七行，仍保留相同的宽度，"
+          1180,
+          1436,
+          "则把三行、九行和五行数据接成十七行，"
         ],
         [
-          1419,
-          1631,
+          1436,
+          1503,
+          "仍保留相同的宽度，"
+        ],
+        [
+          1503,
+          1675,
           "再让所有行一起使用共用的权重矩阵。"
         ],
         [
-          1631,
-          1822,
-          "前馈投影并不需要知道眼前这个"
+          1675,
+          2029,
+          "前馈投影并不需要知道眼前这个词元的前面紧挨着哪个词元。"
         ],
         [
-          1822,
-          2010,
-          "词元的前面紧挨着哪个词元。"
-        ],
-        [
-          2010,
-          2195,
-          "先前解释前馈网络算术强度时，"
-        ],
-        [
-          2195,
+          2029,
           2425,
-          "用到的恰好也是各位置之间这种独立性。"
+          "先前解释前馈网络算术强度时，用到的恰好也是各位置之间这种独立性。"
         ]
       ]
     },
@@ -397,69 +871,154 @@
       "id": "reserve_the_maximum",
       "kind": "body",
       "title": "reserve the maximum",
-      "apparatus": "lanes",
+      "apparatus": "contiguous reservation and unused interior",
       "frames": 2021,
       "stableFrames": [
-        953,
-        1718
+        533,
+        936,
+        1190,
+        1449,
+        1958
       ],
       "cues": {
-        "focus": 913,
+        "where": 344,
+        "growing": 418,
+        "maximum": 565,
+        "limit": 608,
+        "positions": 736,
+        "reserve": 815,
+        "early": 1285,
+        "unused": 1339,
+        "other": 1549,
+        "held": 1661,
+        "inside": 1777,
+        "internal": 1920,
         "speechEnd": 2021
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "region",
-          "wordFrame": 913,
+          "cue": "where",
+          "word": "where",
+          "wordFrame": 344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "growing",
+          "word": "growing",
+          "wordFrame": 418,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maximum",
+          "word": "maximum",
+          "wordFrame": 565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "one",
+          "wordFrame": 608,
+          "kind": "number"
+        },
+        {
+          "cue": "positions",
+          "word": "positions",
+          "wordFrame": 736,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reserve",
+          "word": "reserve",
+          "wordFrame": 815,
+          "kind": "highlight"
+        },
+        {
+          "cue": "early",
+          "word": "early",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unused",
+          "word": "unused",
+          "wordFrame": 1339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "other",
+          "wordFrame": 1549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "held",
+          "word": "reserved",
+          "wordFrame": 1661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inside",
+          "word": "inside",
+          "wordFrame": 1777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "internal",
+          "word": "internal",
+          "wordFrame": 1920,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          26,
-          250,
+          0,
+          344,
           "收到一条新请求时，在线服务器还得作出另一个决定："
         ],
         [
-          250,
+          344,
           520,
           "这条请求不断增长的缓存该放在哪里。"
         ],
         [
           520,
-          684,
+          793,
           "假设上限是一千零二十四个词元位置，"
         ],
         [
-          684,
-          972,
+          793,
+          1081,
           "你就预留一整片连续空间，足以把这些位置全部装下。"
         ],
         [
-          972,
-          1179,
-          "可在这个时候，模型究竟会在哪里停下来，"
+          1081,
+          1210,
+          "可在这个时候，模型究竟会在哪里停下来，你还不知道。"
         ],
         [
-          1179,
-          1301,
-          "你还不知道。"
+          1210,
+          1313,
+          "倘若它提前结束，"
         ],
         [
-          1301,
-          1535,
-          "倘若它提前结束，那部分预留后没有用到的空间，"
+          1313,
+          1466,
+          "那部分预留后没有用到的空间，"
         ],
         [
-          1535,
-          1762,
+          1466,
+          1731,
           "在被占用的期间也无法分给其他请求。"
         ],
         [
-          1762,
+          1731,
+          1903,
+          "浪费出现在已分配区域的内部，"
+        ],
+        [
+          1903,
           2021,
-          "浪费出现在已分配区域的内部，这就是内部碎片。"
+          "这就是内部碎片。"
         ]
       ]
     },
@@ -467,72 +1026,155 @@
       "id": "between_reservations",
       "kind": "body",
       "title": "between reservations",
-      "apparatus": "lanes",
+      "apparatus": "contiguous fit on a fragmented address axis",
       "frames": 2153,
       "stableFrames": [
-        978,
-        1830
+        377,
+        634,
+        873,
+        1208,
+        1640
       ],
       "cues": {
-        "focus": 938,
+        "release": 398,
+        "gaps": 470,
+        "large": 558,
+        "spread": 818,
+        "device": 871,
+        "external": 938,
+        "guess": 1298,
+        "next": 1495,
+        "region": 1605,
+        "systems": 1857,
+        "paging": 2119,
         "speechEnd": 2153
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "release",
+          "word": "go",
+          "wordFrame": 398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gaps",
+          "word": "gaps",
+          "wordFrame": 470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "large",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spread",
+          "word": "spread",
+          "wordFrame": 818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "device",
+          "word": "device",
+          "wordFrame": 871,
+          "kind": "highlight"
+        },
+        {
+          "cue": "external",
           "word": "external",
           "wordFrame": 938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guess",
+          "word": "guessing",
+          "wordFrame": 1298,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 1495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "region",
+          "word": "region",
+          "wordFrame": 1605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "systems",
+          "word": "systems",
+          "wordFrame": 1857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paging",
+          "word": "paging",
+          "wordFrame": 2119,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          20,
-          311,
+          0,
+          228,
           "现在把目光从预留区的内部移到各个预留区之间。"
         ],
         [
-          311,
-          557,
-          "不同请求陆续到达又离开，可能留下许多小空隙，"
+          228,
+          411,
+          "不同请求陆续到达又离开，"
         ],
         [
-          557,
-          731,
+          411,
+          546,
+          "可能留下许多小空隙，"
+        ],
+        [
+          546,
+          712,
           "即使设备各处加起来还有可用空间，"
         ],
         [
-          731,
-          991,
+          712,
+          909,
           "也找不出下一笔大额连续分配所需的一整段。"
         ],
         [
-          991,
-          1095,
+          909,
+          1061,
           "这叫外部碎片。"
         ],
         [
-          1095,
-          1380,
-          "两个概念值得分清，因为就算猜准一条回答的长度，"
+          1061,
+          1197,
+          "两个概念值得分清，"
         ],
         [
-          1380,
-          1549,
+          1197,
+          1403,
+          "因为就算猜准一条回答的长度，"
+        ],
+        [
+          1403,
+          1562,
           "也不能保证下一条请求就能在别处"
         ],
         [
-          1549,
-          1755,
+          1562,
+          1667,
           "找到一整片属于自己的空闲区域。"
         ],
         [
-          1755,
-          1982,
+          1667,
+          1979,
           "这个难题与操作系统从前处理过的问题很像，"
         ],
         [
-          1982,
+          1979,
           2153,
           "自然让人想到借用分页的办法。"
         ]
@@ -542,152 +1184,361 @@
       "id": "four_words_per_block",
       "kind": "body",
       "title": "four words per block",
-      "apparatus": "lanes",
+      "apparatus": "four-position KV blocks and physical lookup",
       "frames": 2173,
       "stableFrames": [
-        1012,
-        1847
+        290,
+        908,
+        1195,
+        1608,
+        2019
       ],
       "cues": {
-        "focus": 972,
+        "paper": 109,
+        "grows": 546,
+        "first": 714,
+        "four": 824,
+        "score": 842,
+        "and": 864,
+        "seven": 880,
+        "next": 957,
+        "neighbors": 1272,
+        "physical": 1347,
+        "keys": 1470,
+        "index": 1742,
+        "addressOf": 1867,
+        "attention": 1906,
+        "visit": 1998,
+        "history": 2039,
+        "order": 2135,
         "speechEnd": 2173
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "block",
-          "wordFrame": 972,
+          "cue": "paper",
+          "word": "paper",
+          "wordFrame": 109,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grows",
+          "word": "grows",
+          "wordFrame": 546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "first",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "Four",
+          "wordFrame": 824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "and",
+          "word": "and",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seven",
+          "word": "seven",
+          "wordFrame": 880,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neighbors",
+          "word": "neighbors",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "physical",
+          "word": "physical",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "keys",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "index",
+          "wordFrame": 1742,
+          "kind": "highlight"
+        },
+        {
+          "cue": "addressOf",
+          "word": "lives",
+          "wordFrame": 1867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "visit",
+          "word": "visit",
+          "wordFrame": 1998,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history",
+          "wordFrame": 2039,
+          "kind": "highlight"
+        },
+        {
+          "cue": "order",
+          "word": "order",
+          "wordFrame": 2135,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          27,
-          173,
-          "在最早介绍 vLLM 服务引"
+          0,
+          382,
+          "在最早介绍 vLLM 服务引擎的那篇论文所举的例子里，"
         ],
         [
-          173,
-          315,
-          "擎的那篇论文所举的例子里，"
-        ],
-        [
-          315,
-          584,
+          382,
+          694,
           "《葛底斯堡演说》的开头以块为单位逐步增长。"
         ],
         [
-          584,
-          793,
-          "最前面的四个位置放的是表示“四"
+          694,
+          794,
+          "最前面的四个位置放的是"
         ],
         [
-          793,
-          973,
-          "个二十再加七”的四个英语词，"
+          794,
+          917,
+          "表示“四个二十再加七”的四个英语词，"
         ],
         [
-          973,
-          1199,
+          917,
+          1169,
           "下一块接着存同一句话后面的词。"
         ],
         [
-          1199,
-          1394,
+          1169,
+          1304,
           "它们是逻辑上彼此相邻的两块。"
         ],
         [
-          1394,
-          1567,
+          1304,
+          1527,
           "实际存放其键和值的物理槽位，"
         ],
         [
-          1567,
-          1744,
+          1527,
+          1725,
           "却可以在显存的不同地方。"
         ],
         [
-          1744,
-          1891,
+          1725,
+          1893,
           "只要索引记下了每块的地址，"
         ],
         [
-          1891,
+          1893,
           2173,
           "注意力计算仍能按正确的顺序逐块访问整段历史。"
         ]
-      ]
+      ],
+      "paper": {
+        "source": "Kwon et al., 2023",
+        "ref": "PagedAttention, §4.1, Fig. 5"
+      }
     },
     {
       "id": "share_the_system_prefix",
       "kind": "body",
       "title": "share the system prefix",
-      "apparatus": "lanes",
+      "apparatus": "two block tables and one physical prefix",
       "frames": 1945,
       "stableFrames": [
-        912,
-        1653
+        326,
+        661,
+        967,
+        1095,
+        1568,
+        1860
       ],
       "cues": {
-        "focus": 872,
+        "second": 46,
+        "same": 276,
+        "system": 300,
+        "keys": 420,
+        "again": 668,
+        "tables": 784,
+        "point": 819,
+        "prefix": 950,
+        "separate": 1067,
+        "sample": 1250,
+        "single": 1362,
+        "shared": 1533,
+        "storage": 1663,
+        "own": 1879,
         "speechEnd": 1945
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "very",
-          "wordFrame": 872,
+          "cue": "second",
+          "word": "second",
+          "wordFrame": 46,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "system",
+          "word": "system",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "keys",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "again",
+          "word": "again",
+          "wordFrame": 668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tables",
+          "word": "tables",
+          "wordFrame": 784,
+          "kind": "highlight"
+        },
+        {
+          "cue": "point",
+          "word": "point",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "word": "prefix",
+          "wordFrame": 950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "separate",
+          "word": "separate",
+          "wordFrame": 1067,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 1250,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "storage",
+          "word": "storage",
+          "wordFrame": 1663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "own",
+          "word": "own",
+          "wordFrame": 1879,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          26,
-          257,
+          0,
+          164,
           "现在沿着这张映射表跟踪第二条请求。"
         ],
         [
-          257,
-          423,
+          164,
+          344,
           "如果它以相同的系统提示开头，"
         ],
         [
-          423,
-          572,
+          344,
+          507,
           "重新计算这段提示的键和值，"
         ],
         [
-          572,
-          775,
+          507,
+          694,
           "得到的仍然是同一份前缀缓存。"
         ],
         [
-          775,
-          1017,
+          694,
+          997,
           "两张逻辑块表可以先指向完全相同的物理前缀块，"
         ],
         [
-          1017,
-          1208,
+          997,
+          1115,
           "再从各自开始续写的位置分开。"
         ],
         [
-          1208,
-          1306,
+          1115,
+          1235,
           "另一个常见情形，"
         ],
         [
-          1306,
-          1552,
+          1235,
+          1401,
           "是针对同一条提示抽取好几个不同的回答。"
         ],
         [
-          1552,
-          1689,
+          1401,
+          1553,
           "处理提示的计算可以共享，"
         ],
         [
-          1689,
+          1553,
           1945,
           "各个回答则为自己独有的后续历史分配存储空间。"
         ]
@@ -697,69 +1548,144 @@
       "id": "two_writers_one_partial_block",
       "kind": "question",
       "title": "two writers one partial block",
-      "apparatus": "lanes",
+      "apparatus": "two pending writes into one partial block",
       "frames": 2101,
       "stableFrames": [
-        975,
-        1786
+        424,
+        805,
+        1168,
+        1539,
+        2026
       ],
       "cues": {
-        "focus": 935,
+        "share": 351,
+        "firstBlock": 421,
+        "agree": 639,
+        "words": 683,
+        "next": 795,
+        "copies": 935,
+        "benefit": 1138,
+        "both": 1311,
+        "modify": 1370,
+        "continuation": 1649,
+        "different": 1792,
+        "token": 1849,
         "speechEnd": 2101
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "share",
+          "word": "share",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "firstBlock",
+          "word": "block",
+          "wordFrame": 421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agree",
+          "word": "agree",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "words",
+          "word": "words",
+          "wordFrame": 683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copies",
           "word": "copies",
           "wordFrame": 935,
+          "kind": "highlight"
+        },
+        {
+          "cue": "benefit",
+          "word": "benefit",
+          "wordFrame": 1138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "both",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modify",
+          "word": "modify",
+          "wordFrame": 1370,
+          "kind": "highlight"
+        },
+        {
+          "cue": "continuation",
+          "word": "continuation",
+          "wordFrame": 1649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "different",
+          "word": "different",
+          "wordFrame": 1792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 1849,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          300,
+          0,
+          330,
           "回到那篇演说的两种续文，停在它们即将分岔的时刻。"
         ],
         [
-          300,
-          526,
+          330,
+          587,
           "两条续文共用存有句子开头的那一块，"
         ],
         [
-          526,
-          732,
+          587,
+          869,
           "就连下一块开头的几个词也仍然相同。"
         ],
         [
-          732,
-          975,
+          869,
+          1067,
           "如果把迄今为止的内容全部复制两遍，"
         ],
         [
-          975,
-          1179,
+          1067,
+          1275,
           "这段一致的前缀带来的好处就浪费了。"
         ],
         [
-          1179,
-          1411,
+          1275,
+          1473,
           "可要是两条请求都去修改同一块的末尾，"
         ],
         [
-          1411,
-          1639,
+          1473,
+          1697,
           "又会让其中一条读到属于另一条的续文。"
         ],
         [
-          1639,
-          1836,
-          "当第一个不同的词元出现时，"
-        ],
-        [
-          1836,
+          1697,
           2101,
-          "究竟是哪一部分缓存真的需要再做一份副本？"
+          "当第一个不同的词元出现时，究竟是哪一部分缓存真的需要再做一份副本？"
         ]
       ],
       "holdFrames": 180
@@ -768,84 +1694,212 @@
       "id": "split_only_on_write",
       "kind": "body",
       "title": "split only on write",
-      "apparatus": "lanes",
+      "apparatus": "copy on write and two distinct cursors",
       "frames": 2393,
       "stableFrames": [
-        1115,
-        2034
+        165,
+        454,
+        816,
+        1198,
+        1671,
+        2000,
+        2270
       ],
       "cues": {
-        "focus": 1075,
+        "full": 51,
+        "keep": 136,
+        "split": 188,
+        "partial": 248,
+        "write": 327,
+        "different": 476,
+        "tables": 599,
+        "point": 657,
+        "endings": 730,
+        "identical": 895,
+        "prefix": 978,
+        "copy": 1075,
+        "paging": 1224,
+        "memory": 1343,
+        "speculative": 1468,
+        "checking": 1850,
+        "reader": 1997,
+        "words": 2040,
+        "order": 2105,
+        "places": 2356,
         "speechEnd": 2393
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "full",
+          "word": "complete",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "word": "shared",
+          "wordFrame": 136,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "split",
+          "wordFrame": 188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partial",
+          "word": "partial",
+          "wordFrame": 248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "write",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "different",
+          "word": "different",
+          "wordFrame": 476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tables",
+          "word": "tables",
+          "wordFrame": 599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "point",
+          "word": "point",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "endings",
+          "word": "endings",
+          "wordFrame": 730,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "word": "identical",
+          "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "word": "prefixes",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy",
           "word": "copy",
           "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paging",
+          "word": "Paging",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 1343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speculative",
+          "word": "speculative",
+          "wordFrame": 1468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "checking",
+          "word": "checking",
+          "wordFrame": 1850,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reader",
+          "word": "reader",
+          "wordFrame": 1997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "words",
+          "word": "words",
+          "wordFrame": 2040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "order",
+          "word": "order",
+          "wordFrame": 2105,
+          "kind": "highlight"
+        },
+        {
+          "cue": "places",
+          "word": "places",
+          "wordFrame": 2356,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          25,
-          172,
+          0,
+          164,
           "已经写满的前一块继续共用，"
         ],
         [
-          172,
-          380,
-          "只在一次写入将要使两份续文分开时，"
+          164,
+          553,
+          "只在一次写入将要使两份续文分开时，把仍由双方共用的那块未满缓存拆开。"
         ],
         [
-          380,
-          629,
-          "把仍由双方共用的那块未满缓存拆开。"
-        ],
-        [
-          629,
-          827,
+          553,
+          765,
           "现在两张块表可以分别指向不同的结尾，"
         ],
         [
-          827,
-          1086,
+          765,
+          1045,
           "原先前缀中完全相同的部分丝毫不用挪动。"
         ],
         [
-          1086,
-          1293,
+          1045,
+          1224,
           "这就叫作以块为单位的写时复制。"
         ],
         [
-          1293,
-          1447,
+          1224,
+          1442,
           "分页让我们用好已经拥有的显存，"
         ],
         [
-          1447,
-          1656,
+          1442,
+          1689,
           "而推测采样借用的是另一种系统设计思想，"
         ],
         [
-          1656,
-          1883,
+          1689,
+          1966,
           "利用的是核查与生成之间的计算差异。"
         ],
         [
-          1883,
-          1980,
+          1966,
+          2018,
           "对读者来说，"
         ],
         [
-          1980,
-          2192,
-          "即便相应的向量缓存在显存中相隔很远的地方，"
-        ],
-        [
-          2192,
+          2018,
           2393,
-          "词元依然是按正确次序出现的。"
+          "即便相应的向量缓存在显存中相隔很远的地方，词元依然是按正确次序出现的。"
         ]
       ]
     },
@@ -853,82 +1907,212 @@
       "id": "closing_end",
       "kind": "body",
       "title": "closing end",
-      "apparatus": "lanes",
+      "apparatus": "request to first token and inference architectures",
       "frames": 2254,
       "stableFrames": [
-        1056,
-        1916
+        305,
+        818,
+        1022,
+        1258,
+        1555,
+        1828
       ],
       "cues": {
-        "focus": 1016,
+        "transformer": 115,
+        "token": 276,
+        "history": 598,
+        "move": 655,
+        "repeat": 773,
+        "live": 832,
+        "people": 993,
+        "arrive": 1016,
+        "store": 1136,
+        "precision": 1187,
+        "check": 1323,
+        "state": 1429,
+        "linear": 1512,
+        "diffusion": 1596,
+        "inference": 1852,
+        "lecture": 1980,
+        "name": 2055,
+        "scaling": 2179,
+        "part": 2219,
         "speechEnd": 2254
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "transformer",
+          "word": "transformer",
+          "wordFrame": 115,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history",
+          "wordFrame": 598,
+          "kind": "highlight"
+        },
+        {
+          "cue": "move",
+          "word": "move",
+          "wordFrame": 655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "again",
+          "wordFrame": 773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "live",
+          "word": "live",
+          "wordFrame": 832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "people",
+          "word": "people",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arrive",
           "word": "arrive",
           "wordFrame": 1016,
+          "kind": "highlight"
+        },
+        {
+          "cue": "store",
+          "word": "store",
+          "wordFrame": 1136,
+          "kind": "highlight"
+        },
+        {
+          "cue": "precision",
+          "word": "precisely",
+          "wordFrame": 1187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "check",
+          "word": "check",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "State",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diffusion",
+          "word": "diffusion",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 1852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lecture",
+          "word": "lecture",
+          "wordFrame": 1980,
+          "kind": "highlight"
+        },
+        {
+          "cue": "name",
+          "word": "Tatsunori",
+          "wordFrame": 2055,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling",
+          "wordFrame": 2179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "part",
+          "word": "part",
+          "wordFrame": 2219,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          23,
-          197,
+          0,
+          166,
           "开头我们面对的是一个训好的模型，"
         ],
         [
-          197,
-          379,
+          166,
+          335,
           "向它要的不过是下一个词元。"
         ],
         [
-          379,
-          658,
+          335,
+          598,
           "这一个小请求，却揭示了与训练截然不同的工作负载："
         ],
         [
-          658,
-          820,
+          598,
+          815,
           "历史数据要一遍遍从显存搬来，"
         ],
         [
-          820,
-          999,
+          815,
+          1086,
           "在线服务也不能挑选用户何时到达。"
         ],
         [
-          999,
-          1183,
+          1086,
+          1290,
           "改变存什么、用多高的精度存，"
         ],
         [
-          1183,
-          1464,
+          1290,
+          1429,
           "或者在什么时候核查一次猜测，都有机会改善推理。"
         ],
         [
-          1464,
-          1540,
-          "状态空间模型、"
+          1429,
+          1634,
+          "状态空间模型、线性注意力和扩散模型"
         ],
         [
-          1540,
-          1767,
-          "线性注意力和扩散模型还留下了一个更大的可能："
+          1634,
+          1804,
+          "还留下了一个更大的可能："
         ],
         [
-          1767,
-          1976,
+          1804,
+          1967,
           "从设计之初就把推理的需要放在心上。"
         ],
         [
-          1976,
-          2102,
+          1967,
+          2170,
           "第十一讲，桥本教授将回来，"
         ],
         [
-          2102,
+          2170,
           2254,
           "接着讲缩放定律的第二部分。"
         ]
