@@ -15,73 +15,176 @@
       "title": "英伟达集合通信库 · NVIDIA NCCL (\"nickel\")",
       "cues": {
         "open": 0,
-        "focus": 161,
-        "settle": 2028
+        "packets": 133,
+        "library": 283,
+        "nickel": 608,
+        "call": 758,
+        "probe": 898,
+        "nv18": 1035,
+        "nic": 1118,
+        "command": 1228,
+        "ring": 1339,
+        "tree": 1369,
+        "launch": 1451,
+        "cuda": 1518,
+        "send": 1580,
+        "receive": 1621,
+        "gpu": 1922,
+        "kernel": 2092
       },
       "stableFrames": [
-        1094
+        1067,
+        1401,
+        1653
       ],
       "captions": [
         [
           7,
-          80,
+          64,
           "推开第三幕大门，"
         ],
         [
-          80,
-          254,
+          64,
+          161,
           "抽象的几何箭头要落地成飞驰的数据包了。"
         ],
         [
-          254,
-          441,
-          "站在硬件之上的第一层基石是英伟达集合通信库"
+          161,
+          283,
+          "站在硬件之上的第一层基石是"
         ],
         [
-          441,
-          703,
-          " NCCL（业内常读作 nickel）。"
+          283,
+          513,
+          "英伟达集合通信库 NCCL"
         ],
         [
-          703,
-          875,
+          513,
+          636,
+          "（业内常读作 nickel）。"
+        ],
+        [
+          636,
+          812,
           "当你喊出一句 All-Reduce 时，"
         ],
         [
-          875,
-          1064,
-          "NCCL 会自动调用底层探针摸清整机拓"
+          812,
+          1011,
+          "NCCL 会自动调用底层探针摸清整机拓扑"
         ],
         [
-          1064,
-          1207,
-          "扑——比如查出八张卡由 18 路 "
+          1011,
+          1118,
+          "——比如查出八张卡由 18 路 NVLink 互连"
         ],
         [
-          1207,
-          1440,
-          "NVLink 互连且外挂 PCIe 网卡，"
+          1118,
+          1291,
+          "且外挂 PCIe 网卡，"
         ],
         [
-          1440,
-          1575,
+          1291,
+          1439,
           "随即规划出最优环形或树形路径，"
         ],
         [
-          1575,
-          1730,
-          "并直接在 GPU 上启动专门的 "
+          1439,
+          1678,
+          "并直接在 GPU 上启动专门的 CUDA 通信核函数收发分片："
         ],
         [
-          1730,
-          1923,
-          "CUDA 通信核函数收发分片：没错，"
+          1678,
+          1933,
+          "没错，在 GPU 上"
         ],
         [
-          1923,
+          1933,
           2133,
-          "在 GPU 上连跨卡通信本身都是核函数！"
+          "连跨卡通信本身都是核函数！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "packets",
+          "wordFrame": 133,
+          "kind": "highlight"
+        },
+        {
+          "cue": "library",
+          "wordFrame": 283,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nickel",
+          "wordFrame": 608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "call",
+          "wordFrame": 758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probe",
+          "wordFrame": 898,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nv18",
+          "wordFrame": 1035,
+          "kind": "number"
+        },
+        {
+          "cue": "nic",
+          "wordFrame": 1118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "command",
+          "wordFrame": 1228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ring",
+          "wordFrame": 1339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tree",
+          "wordFrame": 1369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "wordFrame": 1451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuda",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "wordFrame": 1580,
+          "kind": "highlight"
+        },
+        {
+          "cue": "receive",
+          "wordFrame": 1621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "wordFrame": 1922,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernel",
+          "wordFrame": 2092,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -91,88 +194,153 @@
       "title": "统一分布式接口 · torch.distributed",
       "cues": {
         "open": 0,
-        "focus": 61,
-        "settle": 1828
+        "native": 119,
+        "api": 340,
+        "call": 516,
+        "fork": 604,
+        "gpu": 820,
+        "nccl": 910,
+        "nvlink": 969,
+        "rdma": 1000,
+        "laptop": 1168,
+        "gloo": 1442,
+        "same": 1506,
+        "fsdp": 1774,
+        "primitive": 1899
       },
       "stableFrames": [
-        944
+        852,
+        1474,
+        1931
       ],
       "captions": [
         [
           33,
-          99,
-          "好在我们不必手写繁琐的 C"
+          236,
+          "好在我们不必手写繁琐的 C 语言 NCCL 接口，"
         ],
         [
-          99,
-          165,
-          " 语言 NCCL 接口，"
+          236,
+          437,
+          "PyTorch 内置的 torch.distributed 库"
         ],
         [
-          165,
-          260,
-          "PyTorch 内置的 "
+          437,
+          604,
+          "在顶层封装了一套干净统一的 Python 原语。"
         ],
         [
-          260,
-          464,
-          "torch.distributed 库在顶层封装了"
-        ],
-        [
-          464,
-          612,
-          "一套干净统一的 Python 原语。"
-        ],
-        [
-          612,
-          742,
+          604,
+          763,
           "它的一大妙处是多后端可插拔："
         ],
         [
-          742,
-          897,
+          763,
+          873,
           "到了真刀真枪的 NVIDIA GPU 集群上，"
         ],
         [
-          897,
-          1035,
+          873,
+          1089,
           "一行配置切入 nccl 后端飙满硬件带宽；"
         ],
         [
-          1035,
-          1171,
-          "平时在没有独显的个人笔记本上调试分布式"
+          1089,
+          1272,
+          "平时在没有独显的个人笔记本上调试分布式逻辑"
         ],
         [
-          1171,
-          1338,
-          "逻辑（就像 Percy 现场演示那样），"
+          1272,
+          1389,
+          "（就像 Percy 现场演示那样），"
         ],
         [
-          1338,
-          1448,
-          "无缝切到 CPU 专属的 gloo "
+          1389,
+          1494,
+          "无缝切到 CPU 专属的 gloo 后端"
         ],
         [
-          1448,
-          1619,
-          "后端就能原样跑通全部集合通信代码。"
+          1494,
+          1661,
+          "就能原样跑通全部集合通信代码。"
         ],
         [
-          1619,
-          1707,
-          "虽然 PyTorch 也自"
+          1661,
+          1828,
+          "虽然 PyTorch 也自带现成的 FSDP 封装，"
         ],
         [
-          1707,
-          1807,
-          "带现成的 FSDP 封装，"
-        ],
-        [
-          1807,
+          1828,
           1977,
           "但 CS336 坚持从裸原语亲手搭起。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "native",
+          "wordFrame": 119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "api",
+          "wordFrame": 340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "call",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fork",
+          "wordFrame": 604,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "wordFrame": 820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nccl",
+          "wordFrame": 910,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rdma",
+          "wordFrame": 1000,
+          "kind": "highlight"
+        },
+        {
+          "cue": "laptop",
+          "wordFrame": 1168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gloo",
+          "wordFrame": 1442,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fsdp",
+          "wordFrame": 1774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "primitive",
+          "wordFrame": 1899,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -182,78 +350,171 @@
       "title": "多进程并发派生 · mp.spawn (world_size=4)",
       "cues": {
         "open": 0,
-        "focus": 177,
-        "settle": 1545
+        "script": 82,
+        "spawn": 428,
+        "world": 484,
+        "fork": 493,
+        "workers": 642,
+        "async": 697,
+        "same": 960,
+        "function": 1003,
+        "spmd": 1173,
+        "rank": 1400,
+        "r0": 1439,
+        "r1": 1455,
+        "r2": 1472,
+        "r3": 1491,
+        "bind": 1574,
+        "gpu": 1700
       },
       "stableFrames": [
-        861
+        729,
+        1432,
+        1726
       ],
       "captions": [
         [
           33,
-          119,
-          "一段 Python 脚本是"
+          177,
+          "一段 Python 脚本是怎样同时驾驭四张显卡的？"
         ],
         [
-          119,
-          264,
-          "怎样同时驾驭四张显卡的？"
-        ],
-        [
-          264,
-          435,
+          177,
+          439,
           "课堂代码调用了多进程派生器 mp.spawn，"
         ],
         [
-          435,
-          556,
+          439,
+          493,
           "传入目标函数与世界大小 4。"
         ],
         [
-          556,
-          711,
-          "操作系统当场派生出 4 个彼此独立的"
+          493,
+          674,
+          "操作系统当场派生出 4 个彼此独立的 Python 进程"
         ],
         [
-          711,
-          838,
-          " Python 进程并发异步奔跑，"
+          674,
+          804,
+          "并发异步奔跑，"
         ],
         [
-          838,
-          985,
-          "每个进程都在跑同一份函数代码，"
+          804,
+          940,
+          "每个进程都在跑"
         ],
         [
-          985,
-          1134,
-          "唯一的区别是各自领到了不同的"
+          940,
+          1125,
+          "同一份函数代码，"
         ],
         [
-          1134,
-          1295,
-          "秩号参数 rank = 0、1、2、3，"
+          1125,
+          1333,
+          "唯一的区别是"
         ],
         [
-          1295,
-          1388,
-          "并据此把张量绑定到专属显卡 "
+          1333,
+          1439,
+          "各自领到了不同的秩号参数 "
         ],
         [
-          1388,
-          1519,
-          "cuda:0 直至 cuda:3。"
+          1439,
+          1533,
+          "rank = 0、1、2、3，"
         ],
         [
-          1519,
-          1630,
-          "这种「单程序多数据」正是"
+          1533,
+          1621,
+          "并据此把张量绑定到专属显卡 cuda:0 直至 cuda:3。"
         ],
         [
-          1630,
+          1621,
           1759,
-          "现代分布式训练的标准范式。"
+          "这种「单程序多数据」正是现代分布式训练的标准范式。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "script",
+          "wordFrame": 82,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spawn",
+          "wordFrame": 428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "world",
+          "wordFrame": 484,
+          "kind": "number"
+        },
+        {
+          "cue": "fork",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "workers",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "wordFrame": 697,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "function",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spmd",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "wordFrame": 1400,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r0",
+          "wordFrame": 1439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r1",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r2",
+          "wordFrame": 1472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r3",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bind",
+          "wordFrame": 1574,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "wordFrame": 1700,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -263,63 +524,169 @@
       "title": "控制面开局握手 · MASTER_ADDR:15623",
       "cues": {
         "open": 0,
-        "focus": 151,
-        "settle": 1363
+        "setup": 172,
+        "addr": 293,
+        "port": 411,
+        "init": 589,
+        "cleanup": 707,
+        "distinguish": 906,
+        "tcp": 1084,
+        "rendezvous": 1188,
+        "meta": 1271,
+        "tensor": 1445,
+        "socket": 1612,
+        "stream": 1640,
+        "link": 1758,
+        "rdma": 1788
       },
       "stableFrames": [
-        757
+        621,
+        1303,
+        1790
       ],
       "captions": [
         [
           33,
-          251,
-          "进到子进程第一行，初始化函数写下了两句环境变量："
+          151,
+          "进到子进程第一行，"
         ],
         [
-          251,
-          448,
+          151,
+          242,
+          "初始化函数写下了两句环境变量："
+        ],
+        [
+          242,
+          333,
           "主节点地址设为 localhost，"
         ],
         [
-          448,
-          694,
-          "端口设为 15623，随后初始化分布式进程组，"
+          333,
+          508,
+          "端口设为 15623，"
         ],
         [
-          694,
-          866,
+          508,
+          650,
+          "随后初始化分布式进程组，"
+        ],
+        [
+          650,
+          823,
           "并在剧终配对销毁进程组优雅收尾。"
         ],
         [
-          866,
-          1027,
-          "这里 Percy 特意敲黑板"
+          823,
+          906,
+          "这里 Percy 特意敲黑板澄清了"
         ],
         [
-          1027,
-          1157,
-          "澄清了一个极易误解的工程细节："
+          906,
+          1039,
+          "一个极易误解的工程细节："
         ],
         [
-          1157,
-          1280,
-          "localhost:15623 "
+          1039,
+          1104,
+          "localhost:15623 仅仅用于"
         ],
         [
-          1280,
-          1446,
-          "仅仅用于开局握手对表与元数据协调，"
+          1104,
+          1223,
+          "开局握手对表"
         ],
         [
-          1446,
-          1640,
-          "真正的海量张量数据绝不会走这个本地端口，"
+          1223,
+          1363,
+          "与元数据协调，"
         ],
         [
-          1640,
+          1363,
+          1529,
+          "真正的海量张量数据"
+        ],
+        [
+          1529,
+          1631,
+          "绝不会走这个本地端口，"
+        ],
+        [
+          1631,
           1852,
           "而是全程贴着底层 NCCL 高速通道狂飙！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "setup",
+          "wordFrame": 172,
+          "kind": "highlight"
+        },
+        {
+          "cue": "addr",
+          "wordFrame": 293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "port",
+          "wordFrame": 411,
+          "kind": "number"
+        },
+        {
+          "cue": "init",
+          "wordFrame": 589,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cleanup",
+          "wordFrame": 707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distinguish",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tcp",
+          "wordFrame": 1084,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rendezvous",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "meta",
+          "wordFrame": 1271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "wordFrame": 1445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "socket",
+          "wordFrame": 1612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "wordFrame": 1640,
+          "kind": "highlight"
+        },
+        {
+          "cue": "link",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rdma",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -329,68 +696,154 @@
       "title": "异步乱序交错 · Async Process Interleaving",
       "cues": {
         "open": 0,
-        "focus": 250,
-        "settle": 1436
+        "async": 181,
+        "race": 297,
+        "lag": 380,
+        "print": 422,
+        "log0": 691,
+        "log2": 739,
+        "log1": 762,
+        "log3": 795,
+        "barrier": 890,
+        "early": 1068,
+        "all": 1132,
+        "release": 1218,
+        "loops": 1535,
+        "idle": 1675
       },
       "stableFrames": [
-        843
+        827,
+        1100,
+        1707
       ],
       "captions": [
         [
           32,
-          193,
+          250,
           "由于四个操作系统进程各跑各的异步调度，"
         ],
         [
-          193,
-          266,
+          250,
+          404,
           "哪张卡先算完、"
         ],
         [
-          266,
-          419,
-          "哪行 print 先刷上终端完全看硬件"
+          404,
+          682,
+          "哪行 print 先刷上终端完全看硬件心情"
         ],
         [
-          419,
-          589,
-          "心情——实测日志里经常看到 0 号、2 号、"
+          682,
+          754,
+          "——实测日志里经常看到 0 号、2 号、"
         ],
         [
-          589,
-          753,
+          754,
+          843,
           "1 号、3 号乱序交错弹出。"
         ],
         [
-          753,
-          905,
+          843,
+          918,
           "为了让课堂阶段输出整整齐齐，"
         ],
         [
-          905,
-          987,
-          "代码插入了同步路障 "
+          918,
+          1035,
+          "代码插入了同步路障 dist.barrier()："
         ],
         [
-          987,
-          1126,
-          "dist.barrier()："
+          1035,
+          1132,
+          "先到的进程必须原地立正"
         ],
         [
-          1126,
-          1382,
-          "先到的进程必须原地立正等齐所有同伴才能放行。"
+          1132,
+          1341,
+          "等齐所有同伴才能放行。"
         ],
         [
-          1382,
-          1575,
+          1341,
+          1590,
           "不过在真实训练内循环里千万克制使用路障，"
         ],
         [
-          1575,
+          1590,
           1767,
           "否则快卡白等慢卡会平白烧掉宝贵吞吐。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "async",
+          "wordFrame": 181,
+          "kind": "highlight"
+        },
+        {
+          "cue": "race",
+          "wordFrame": 297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lag",
+          "wordFrame": 380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "print",
+          "wordFrame": 422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log0",
+          "wordFrame": 691,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log2",
+          "wordFrame": 739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log1",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log3",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barrier",
+          "wordFrame": 890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "early",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "wordFrame": 1132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "release",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loops",
+          "wordFrame": 1535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idle",
+          "wordFrame": 1675,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -400,73 +853,171 @@
       "title": "原地覆写全归约 · In-Place dist.all_reduce",
       "cues": {
         "open": 0,
-        "focus": 201,
-        "settle": 1821
+        "vector": 282,
+        "rank": 529,
+        "row0": 593,
+        "row1": 700,
+        "row2": 827,
+        "row3": 964,
+        "call": 1192,
+        "sum": 1298,
+        "sync": 1374,
+        "kernels": 1500,
+        "write": 1535,
+        "result0": 1716,
+        "result1": 1728,
+        "result2": 1756,
+        "result3": 1796,
+        "every": 1821
       },
       "stableFrames": [
-        1011
+        996,
+        1330,
+        1853
       ],
       "captions": [
         [
           36,
-          124,
+          215,
           "现在跑起第一个真实例程！"
         ],
         [
-          124,
-          324,
-          "我们在每张卡上构造四维浮点张量 [0, 1,"
+          215,
+          466,
+          "我们在每张卡上构造四维浮点张量 [0, 1, 2, 3] "
         ],
         [
-          324,
-          511,
-          " 2, 3] 并加上各自的 rank 编号："
+          466,
+          593,
+          "并加上各自的 rank 编号："
         ],
         [
-          511,
-          693,
+          593,
+          700,
           "于是 0 号卡持 [0, 1, 2, 3]，"
         ],
         [
-          693,
-          869,
+          700,
+          827,
           "1 号卡持 [1, 2, 3, 4]，"
         ],
         [
-          869,
-          1037,
+          827,
+          964,
           "2 号卡持 [2, 3, 4, 5]，"
         ],
         [
-          1037,
-          1238,
+          964,
+          1096,
           "3 号卡持 [3, 4, 5, 6]。"
         ],
         [
-          1238,
-          1344,
-          "紧接着一行同步调用全归约原"
+          1096,
+          1245,
+          "紧接着一行同步调用全归约原语"
         ],
         [
-          1344,
-          1478,
-          "语传入求和算子 SUM。"
+          1245,
+          1329,
+          "传入求和算子 SUM。"
         ],
         [
-          1478,
-          1633,
-          "注意它是直接「原地覆写」的：函数返回瞬间，"
+          1329,
+          1535,
+          "注意它是直接「原地覆写」的："
         ],
         [
-          1633,
-          1817,
-          "四张卡的原张量全部齐刷刷变成了 "
+          1535,
+          1716,
+          "函数返回瞬间，四张卡的原张量"
         ],
         [
-          1817,
+          1716,
           1990,
-          "[6, 10, 14, 18]！"
+          "全部齐刷刷变成了 [6, 10, 14, 18]！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "vector",
+          "wordFrame": 282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "wordFrame": 529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row0",
+          "wordFrame": 593,
+          "kind": "number"
+        },
+        {
+          "cue": "row1",
+          "wordFrame": 700,
+          "kind": "number"
+        },
+        {
+          "cue": "row2",
+          "wordFrame": 827,
+          "kind": "number"
+        },
+        {
+          "cue": "row3",
+          "wordFrame": 964,
+          "kind": "number"
+        },
+        {
+          "cue": "call",
+          "wordFrame": 1192,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 1298,
+          "kind": "number"
+        },
+        {
+          "cue": "sync",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernels",
+          "wordFrame": 1500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "wordFrame": 1535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result0",
+          "wordFrame": 1716,
+          "kind": "number"
+        },
+        {
+          "cue": "result1",
+          "wordFrame": 1728,
+          "kind": "number"
+        },
+        {
+          "cue": "result2",
+          "wordFrame": 1756,
+          "kind": "number"
+        },
+        {
+          "cue": "result3",
+          "wordFrame": 1796,
+          "kind": "number"
+        },
+        {
+          "cue": "every",
+          "wordFrame": 1821,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -476,78 +1027,210 @@
       "title": "异地归约散播 · reduce_scatter_tensor",
       "cues": {
         "open": 0,
-        "focus": 38,
-        "settle": 1791
+        "identity": 112,
+        "scatter": 358,
+        "keep": 566,
+        "allocate": 719,
+        "sum0": 857,
+        "sum1": 927,
+        "sum2": 994,
+        "sum3": 1066,
+        "feed": 1156,
+        "gather": 1380,
+        "rebuild": 1457,
+        "copy0": 1504,
+        "copy1": 1515,
+        "copy2": 1531,
+        "copy3": 1568,
+        "proof": 1680,
+        "async": 1791,
+        "handle": 1927,
+        "overlap": 2051,
+        "wait": 2179
       },
       "stableFrames": [
-        914
+        1098,
+        1712,
+        2083
       ],
       "captions": [
         [
           36,
-          192,
-          "紧接着用代码现场验证黄金分解！"
+          112,
+          "紧接着用代码"
         ],
         [
-          192,
-          381,
-          "先调归约散播接口：它不动原输入张量，"
+          112,
+          338,
+          "现场验证黄金分解！"
         ],
         [
-          381,
-          588,
-          "将逐列求和结果分别写进各卡预分配的单元素"
+          338,
+          444,
+          "先调归约散播接口："
         ],
         [
-          588,
-          794,
-          "输出槽——0 至 3 号卡精准拿到 [6]、"
+          444,
+          620,
+          "它不动原输入张量，"
         ],
         [
-          794,
-          961,
-          "[10]、[14]、[18]；"
+          620,
+          719,
+          "将逐列求和结果分别写进各卡预分配的单元素输出槽"
         ],
         [
-          961,
-          1238,
-          "再把这份单元素输出直接喂进全收集张量接口，"
+          719,
+          994,
+          "——0 至 3 号卡精准拿到 [6]、[10]、"
         ],
         [
-          1238,
-          1368,
-          "四张卡的输出槽当场拼回 [6"
+          994,
+          1156,
+          "[14]、[18]；"
         ],
         [
-          1368,
-          1497,
-          ", 10, 14, 18]，"
+          1156,
+          1380,
+          "再把这份单元素输出直接"
         ],
         [
-          1497,
-          1600,
-          "与刚才一步到位的 "
+          1380,
+          1457,
+          "喂进全收集张量接口，"
         ],
         [
-          1600,
-          1788,
-          "All-Reduce 分毫不差！"
+          1457,
+          1599,
+          "四张卡的输出槽当场拼回 [6, 10, 14, 18]，"
         ],
         [
-          1788,
-          1958,
+          1599,
+          1691,
+          "与刚才一步到位的 All-Reduce "
+        ],
+        [
+          1691,
+          1765,
+          "分毫不差！"
+        ],
+        [
+          1765,
+          1891,
           "若将异步开关设为 True，"
         ],
         [
-          1958,
-          2063,
+          1891,
+          2051,
           "调用还会立即返回句柄，"
         ],
         [
-          2063,
+          2051,
           2227,
           "腾出手重叠执行后续独立计算。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "identity",
+          "wordFrame": 112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scatter",
+          "wordFrame": 358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "wordFrame": 566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allocate",
+          "wordFrame": 719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum0",
+          "wordFrame": 857,
+          "kind": "number"
+        },
+        {
+          "cue": "sum1",
+          "wordFrame": 927,
+          "kind": "number"
+        },
+        {
+          "cue": "sum2",
+          "wordFrame": 994,
+          "kind": "number"
+        },
+        {
+          "cue": "sum3",
+          "wordFrame": 1066,
+          "kind": "number"
+        },
+        {
+          "cue": "feed",
+          "wordFrame": 1156,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rebuild",
+          "wordFrame": 1457,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy0",
+          "wordFrame": 1504,
+          "kind": "number"
+        },
+        {
+          "cue": "copy1",
+          "wordFrame": 1515,
+          "kind": "number"
+        },
+        {
+          "cue": "copy2",
+          "wordFrame": 1531,
+          "kind": "number"
+        },
+        {
+          "cue": "copy3",
+          "wordFrame": 1568,
+          "kind": "number"
+        },
+        {
+          "cue": "proof",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        },
+        {
+          "cue": "handle",
+          "wordFrame": 1927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "wordFrame": 2051,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "wordFrame": 2179,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -558,88 +1241,159 @@
       "title": "双层嵌套异步 · CUDA Async + Process Async",
       "cues": {
         "open": 0,
-        "focus": 439,
-        "settle": 1666
+        "bench": 54,
+        "size": 245,
+        "mib": 313,
+        "ranks": 439,
+        "nested": 527,
+        "cuda": 691,
+        "launch": 828,
+        "python": 902,
+        "processes": 1026,
+        "async": 1090,
+        "timer": 1343,
+        "barrier": 1473,
+        "sync": 1578,
+        "question": 1666
       },
       "stableFrames": [
-        1052
+        1058,
+        1610,
+        1698
       ],
       "captions": [
         [
           44,
-          80,
-          "摸清语义后，"
+          176,
+          "摸清语义后，我们要像第二讲测矩阵乘法 MFU 那样，"
         ],
         [
-          80,
-          203,
-          "我们要像第二讲测矩阵乘法 MFU 那样，"
+          176,
+          362,
+          "给单机四卡的 1 亿浮点数（约 400 MB）All-Reduce "
         ],
         [
-          203,
-          355,
-          "给单机四卡的 1 亿浮点数（约 400 MB）"
+          362,
+          450,
+          "测出真实的硬件有效带宽。"
         ],
         [
-          355,
-          620,
-          "All-Reduce 测出真实的硬件有效带宽。"
-        ],
-        [
-          620,
-          714,
+          450,
+          691,
           "注意此时系统里叠着双层异步："
         ],
         [
-          714,
-          873,
-          "每张 GPU 上的 CUDA 通信核"
+          691,
+          828,
+          "每张 GPU 上的 CUDA 通信核函数"
         ],
         [
-          873,
-          1022,
-          "函数相对于 Python 是异步发射的，"
+          828,
+          952,
+          "相对于 Python 是异步发射的，"
         ],
         [
-          1022,
-          1132,
+          952,
+          1026,
           "而四个 Python 进程"
         ],
         [
-          1132,
-          1226,
+          1026,
+          1189,
           "彼此之间又是异步并行的！"
         ],
         [
-          1226,
-          1323,
+          1189,
+          1425,
           "在掐表终点处，"
         ],
         [
-          1323,
-          1401,
-          "如果你先调进程路障 "
+          1425,
+          1521,
+          "如果你先调进程路障 dist.barrier()、"
         ],
         [
-          1401,
-          1528,
-          "dist.barrier()、"
+          1521,
+          1666,
+          "后调本地显卡同步 cuda.synchronize()，"
         ],
         [
-          1528,
-          1606,
-          "后调本地显卡同步 "
-        ],
-        [
-          1606,
-          1790,
-          "cuda.synchronize()，"
-        ],
-        [
-          1790,
+          1666,
           1936,
           "测出来的耗时为什么会彻底失真？"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "bench",
+          "wordFrame": 54,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "wordFrame": 245,
+          "kind": "number"
+        },
+        {
+          "cue": "mib",
+          "wordFrame": 313,
+          "kind": "number"
+        },
+        {
+          "cue": "ranks",
+          "wordFrame": 439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nested",
+          "wordFrame": 527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuda",
+          "wordFrame": 691,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "python",
+          "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "processes",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "wordFrame": 1090,
+          "kind": "highlight"
+        },
+        {
+          "cue": "timer",
+          "wordFrame": 1343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barrier",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "wordFrame": 1666,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -649,78 +1403,164 @@
       "title": "预热建环 · Untimed Warmup",
       "cues": {
         "open": 0,
-        "focus": 197,
-        "settle": 1709
+        "launch": 80,
+        "host": 197,
+        "micro": 315,
+        "streaming": 482,
+        "wrong": 623,
+        "unfinished": 818,
+        "accurate": 936,
+        "warmup": 1238,
+        "ring": 1397,
+        "bracket": 1420,
+        "sync": 1560,
+        "drain": 1644,
+        "barrier": 1800,
+        "align": 1827
       },
       "stableFrames": [
-        953
+        850,
+        1429,
+        1856
       ],
       "captions": [
         [
           45,
-          162,
+          197,
           "原因一针见血：CUDA 核函数一发射，"
         ],
         [
-          162,
-          314,
+          197,
+          359,
           "Python 线程几微秒就往下走了，"
         ],
         [
-          314,
-          419,
-          "此时 400 MB 数据还在"
-        ],
-        [
-          419,
+          359,
           583,
-          " NVLink 上轰鸣奔跑！"
+          "此时 400 MB 数据还在 NVLink 上轰鸣奔跑！"
         ],
         [
           583,
-          716,
+          655,
           "如果先调 dist.barrier()，"
         ],
         [
-          716,
-          950,
+          655,
+          754,
           "四个空闲的 Python 进程瞬间撞线放行，"
         ],
         [
-          950,
-          1079,
+          754,
+          936,
           "根本没等底层 GPU 传完。"
         ],
         [
-          1079,
-          1227,
-          "严密的多卡测速铁律必须分三步："
+          936,
+          1089,
+          "严密的多卡测速铁律"
         ],
         [
-          1227,
-          1349,
-          "先跑一轮热身建立 NCCL 通道；"
+          1089,
+          1195,
+          "必须分三步："
         ],
         [
-          1349,
-          1548,
-          "再按「先 cuda.synchronize()"
+          1195,
+          1309,
+          "先跑一轮热身"
         ],
         [
-          1548,
-          1625,
-          " 等本卡核函数收工、"
+          1309,
+          1420,
+          "建立 NCCL 通道；"
         ],
         [
-          1625,
-          1746,
-          "后 dist.barrier()"
+          1420,
+          1609,
+          "再按「先 cuda.synchronize() "
         ],
         [
-          1746,
+          1609,
+          1709,
+          "等本卡核函数收工、"
+        ],
+        [
+          1709,
           1889,
-          " 等全员进程对齐」锁死起止时钟！"
+          "后 dist.barrier() 等全员进程对齐」锁死起止时钟！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "launch",
+          "wordFrame": 80,
+          "kind": "highlight"
+        },
+        {
+          "cue": "host",
+          "wordFrame": 197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "micro",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "streaming",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "wordFrame": 623,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unfinished",
+          "wordFrame": 818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accurate",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warmup",
+          "wordFrame": 1238,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ring",
+          "wordFrame": 1397,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bracket",
+          "wordFrame": 1420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drain",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barrier",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "align",
+          "wordFrame": 1827,
+          "kind": "highlight"
+        }
       ]
     },
     {
@@ -730,84 +1570,203 @@
       "title": "有效总线带宽 · Effective Bus Bandwidth",
       "cues": {
         "open": 0,
-        "focus": 229,
-        "settle": 1687
+        "time": 171,
+        "bus": 454,
+        "source": 578,
+        "size": 812,
+        "mib": 893,
+        "reduce": 982,
+        "gather": 1026,
+        "steps": 1144,
+        "total": 1185,
+        "divide": 1299,
+        "simplify": 1377,
+        "rate": 1524,
+        "world": 1678,
+        "factor": 1719,
+        "payload": 1813,
+        "measured": 1919,
+        "result": 2028,
+        "limit": 2110
       },
       "stableFrames": [
-        958
+        1058,
+        1751,
+        2142
       ],
       "captions": [
         [
           36,
-          143,
+          229,
           "掐准 1.6 毫秒实测耗时后，"
         ],
         [
-          143,
-          277,
+          229,
+          483,
           "怎么换算出单卡有效总线带宽？"
         ],
         [
-          277,
-          512,
+          483,
+          755,
           "参照英伟达官方 nccl-tests 口径，"
         ],
         [
-          512,
-          731,
-          "单张张量大小为 S 字节（约 400 MiB），"
+          755,
+          856,
+          "单张张量大小为 S 字节"
         ],
         [
-          731,
-          874,
+          856,
+          970,
+          "（约 400 MiB），"
+        ],
+        [
+          970,
+          1045,
           "四卡全归约既要散播又要收集，"
         ],
         [
-          874,
-          989,
+          1045,
+          1153,
           "共经历 W 减 1 步累加，"
         ],
         [
-          989,
-          1093,
-          "全系统总传输字节数为 2 "
+          1153,
+          1210,
+          "全系统总传输字节数为 "
         ],
         [
-          1093,
-          1201,
-          "倍 (W-1) 乘 S，"
+          1210,
+          1299,
+          "2 倍 (W-1) 乘 S，"
         ],
         [
-          1201,
-          1321,
+          1299,
+          1377,
           "再除以 W 张卡乘单步耗时 T，"
         ],
         [
-          1321,
-          1495,
+          1377,
+          1595,
           "化简正是 2·(W-1)/W·(S/T)！"
         ],
         [
-          1495,
-          1674,
+          1595,
+          1813,
           "代入 W=4 与 1.6 毫秒，"
         ],
         [
-          1674,
           1813,
-          "单机 NVLink 实测有效带宽"
+          1966,
+          "单机 NVLink 实测有效带宽稳稳飙上"
         ],
         [
-          1813,
-          1936,
-          "稳稳飙上约 400 GB/s，"
+          1966,
+          2070,
+          "约 400 GB/s，"
         ],
         [
-          1936,
+          2070,
           2176,
           "且当卡数增大时该公式天然收敛于 2S/T！"
         ]
-      ]
+      ],
+      "beats": [
+        {
+          "cue": "time",
+          "wordFrame": 171,
+          "kind": "number"
+        },
+        {
+          "cue": "bus",
+          "wordFrame": 454,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
+          "wordFrame": 578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "wordFrame": 812,
+          "kind": "number"
+        },
+        {
+          "cue": "mib",
+          "wordFrame": 893,
+          "kind": "number"
+        },
+        {
+          "cue": "reduce",
+          "wordFrame": 982,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steps",
+          "wordFrame": 1144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "simplify",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "wordFrame": 1524,
+          "kind": "number"
+        },
+        {
+          "cue": "world",
+          "wordFrame": 1678,
+          "kind": "number"
+        },
+        {
+          "cue": "factor",
+          "wordFrame": 1719,
+          "kind": "number"
+        },
+        {
+          "cue": "payload",
+          "wordFrame": 1813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measured",
+          "wordFrame": 1919,
+          "kind": "number"
+        },
+        {
+          "cue": "result",
+          "wordFrame": 2028,
+          "kind": "number"
+        },
+        {
+          "cue": "limit",
+          "wordFrame": 2110,
+          "kind": "number"
+        }
+      ],
+      "paper": {
+        "source": "NVIDIA nccl-tests · Bus Bandwidth",
+        "ref": "doc/PERFORMANCE.md · lecture_08.py L203–207"
+      }
     },
     {
       "id": "reduce_scatter_half_bytes_half_time_same_bw",
@@ -816,68 +1775,147 @@
       "title": "无二倍系数 · Drop 2× Factor",
       "cues": {
         "open": 0,
-        "focus": 191,
-        "settle": 1527
+        "scatter": 110,
+        "half": 530,
+        "gather": 642,
+        "factor": 794,
+        "bytes": 871,
+        "size": 918,
+        "duration": 1112,
+        "halfTime": 1156,
+        "ms": 1243,
+        "ratio": 1363,
+        "cancel": 1443,
+        "bandwidth": 1567
       },
       "stableFrames": [
-        859
+        903,
+        1275,
+        1599
       ],
       "captions": [
         [
           31,
-          122,
-          "紧接着对同等输入规模跑一轮 "
+          154,
+          "紧接着对同等输入规模跑一轮 Reduce-Scatter 测速，"
         ],
         [
-          122,
-          270,
-          "Reduce-Scatter 测速，"
-        ],
-        [
-          270,
-          387,
+          154,
+          353,
           "公式与数字再次完美咬合！"
         ],
         [
-          387,
-          544,
-          "因为只做归约散播、省去了后半程的全收集，"
+          353,
+          590,
+          "因为只做归约散播、"
         ],
         [
-          544,
-          678,
+          590,
+          682,
+          "省去了后半程的全收集，"
+        ],
+        [
+          682,
+          861,
           "发送字节公式里没有那个系数 2，"
         ],
         [
-          678,
-          810,
-          "总搬运数据量恰好砍半；一看秒表，"
+          861,
+          1017,
+          "总搬运数据量恰好砍半；"
         ],
         [
-          810,
-          987,
-          "实测耗时也同步砍半到约 0.8 毫秒！"
+          1017,
+          1150,
+          "一看秒表，实测耗时也同步砍半到"
         ],
         [
-          987,
-          1174,
-          "分子少个 2、分母耗时也减半，上下一约分，"
+          1150,
+          1253,
+          "约 0.8 毫秒！"
         ],
         [
-          1174,
-          1355,
-          "算出来的物理链路有效带宽照样稳居 400 "
+          1253,
+          1363,
+          "分子少个 2、分母耗时也减半，"
         ],
         [
-          1355,
-          1515,
-          "GB/s 上下——从物理耗时上铁证了 "
+          1363,
+          1427,
+          "上下一约分，"
         ],
         [
-          1515,
+          1427,
+          1567,
+          "算出来的物理链路有效带宽照样稳居 400 GB/s 上下"
+        ],
+        [
+          1567,
           1736,
-          "All-Reduce 确实干了两倍的数据搬运活。"
+          "——从物理耗时上铁证了 All-Reduce 确实干了两倍的数据搬运活。"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "scatter",
+          "wordFrame": 110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "wordFrame": 530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "wordFrame": 794,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "wordFrame": 871,
+          "kind": "number"
+        },
+        {
+          "cue": "size",
+          "wordFrame": 918,
+          "kind": "number"
+        },
+        {
+          "cue": "duration",
+          "wordFrame": 1112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "halfTime",
+          "wordFrame": 1156,
+          "kind": "number"
+        },
+        {
+          "cue": "ms",
+          "wordFrame": 1243,
+          "kind": "number"
+        },
+        {
+          "cue": "ratio",
+          "wordFrame": 1363,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancel",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "wordFrame": 1567,
+          "kind": "number"
+        }
       ]
     },
     {
@@ -887,78 +1925,169 @@
       "title": "通信屋顶线曲线 · Communication Roofline",
       "cues": {
         "open": 0,
-        "focus": 94,
-        "settle": 1655
+        "rate": 133,
+        "roof": 305,
+        "saturate": 406,
+        "contiguous": 550,
+        "large": 579,
+        "split": 723,
+        "tiny": 810,
+        "launch": 1037,
+        "handshake": 1082,
+        "latency": 1110,
+        "starve": 1324,
+        "group": 1426,
+        "bucket": 1570,
+        "next": 1655
       },
       "stableFrames": [
-        874
+        611,
+        1356,
+        1687
       ],
       "captions": [
         [
           33,
-          72,
-          "收束上半场前，"
+          268,
+          "收束上半场前，别忘了把这组 400 GB/s "
         ],
         [
-          72,
-          193,
-          "别忘了把这组 400 GB/s "
-        ],
-        [
-          193,
-          308,
+          268,
+          351,
           "放回第二讲的屋顶线思维里审视："
         ],
         [
-          308,
-          490,
+          351,
+          492,
           "之所以能跑满单机 NVLink 高速公路，"
         ],
         [
-          490,
-          608,
-          "是因为我们一次性喂饱了整块 "
+          492,
+          550,
+          "是因为我们一次性喂饱了"
         ],
         [
-          608,
-          725,
-          "400 MB 的连续大张量。"
+          550,
+          723,
+          "整块 400 MB 的连续大张量。"
         ],
         [
-          725,
-          879,
-          "假如你把梯度切碎成成千上万个几千字"
+          723,
+          810,
+          "假如你把梯度切碎成成千上万个"
         ],
         [
-          879,
-          988,
-          "节的零碎小张量挨个发起集合通信，"
+          810,
+          995,
+          "几千字节的零碎小张量挨个发起集合通信，"
         ],
         [
-          988,
-          1134,
-          "核函数发射与跨卡握手的固定微秒延迟就"
+          995,
+          1110,
+          "核函数发射与跨卡握手的"
         ],
         [
-          1134,
-          1287,
-          "会彻底淹没传输时间——这也埋下了下"
+          1110,
+          1293,
+          "固定微秒延迟就会彻底淹没传输时间"
         ],
         [
-          1287,
-          1476,
-          "半场将零散梯度拼桶合并发送的关键伏笔。"
+          1293,
+          1393,
+          "——这也埋下了下半场"
         ],
         [
-          1476,
-          1592,
+          1393,
+          1462,
+          "将零散梯度拼桶合并发送的关键伏笔。"
+        ],
+        [
+          1462,
+          1570,
           "硬件拓扑、集合原语与带宽账本就位，"
         ],
         [
-          1592,
+          1570,
+          1655,
+          "现在我们正式迈入下半场："
+        ],
+        [
+          1655,
           1796,
-          "现在我们正式迈入下半场：从零手写分布式训练策略！"
+          "从零手写分布式训练策略！"
         ]
+      ],
+      "beats": [
+        {
+          "cue": "rate",
+          "wordFrame": 133,
+          "kind": "number"
+        },
+        {
+          "cue": "roof",
+          "wordFrame": 305,
+          "kind": "highlight"
+        },
+        {
+          "cue": "saturate",
+          "wordFrame": 406,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contiguous",
+          "wordFrame": 550,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "wordFrame": 579,
+          "kind": "number"
+        },
+        {
+          "cue": "split",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "wordFrame": 1037,
+          "kind": "highlight"
+        },
+        {
+          "cue": "handshake",
+          "wordFrame": 1082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "starve",
+          "wordFrame": 1324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "wordFrame": 1426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bucket",
+          "wordFrame": 1570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "wordFrame": 1655,
+          "kind": "highlight"
+        }
       ]
     }
   ]
