@@ -88,12 +88,14 @@ try{
     import crypto from 'node:crypto';
 import fs from 'node:fs';
     import {posesFor} from ${JSON.stringify(path.resolve('src/story.ts'))};
+    import {checkHardCuts} from ${JSON.stringify(path.resolve('scripts/check-hard-cuts.ts'))};
     import {ART_BOTTOM,captionAt,H,W} from ${JSON.stringify(path.resolve('src/timeline.ts'))};
     import {PALETTE as P,PAPER_EDGE} from ${JSON.stringify(path.resolve('src/theme/palette.ts'))};
     import {pictureFrames} from ${JSON.stringify(path.resolve('src/edits.mjs'))};
     const actNo=${actNo};
     const cut=JSON.parse(fs.readFileSync(${JSON.stringify(path.resolve(cutPath))},'utf8'));
     const table=Object.fromEntries(cut.scenes.map((s:any)=>[s.id,s]));
+    if(actNo===6)checkHardCuts(table);
     const swatches=new Set<string>(Object.values(P));
     const banned=${banned.toString()};
     const cjk=/[\\p{Script=Han}\\u3000-\\u303F\\uFF01-\\uFF60]/gu;

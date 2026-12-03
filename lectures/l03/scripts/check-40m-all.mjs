@@ -24,10 +24,12 @@ for(const r of results){
 const failed=results.find(r=>r.code!==0);
 if(failed)process.exit(failed.code);
 
+const master=JSON.parse(fs.readFileSync('src/data/cut.json','utf8'));
 let globalFrames=0,lastPaperFrame=-Infinity,totalScenes=0;
 for(let actNo=1;actNo<=7;actNo++){
   const cut=JSON.parse(fs.readFileSync(path.join('src','acts',`act${actNo}`,'cut.json'),'utf8'));
   for(const row of cut.scenes){
+    assert.deepEqual(master.scenes[totalScenes],row,`${row.id}: master index differs from Act ${actNo}`);
     if(row.paper){
       assert.ok(globalFrames-lastPaperFrame>=300*cut.fps,
         `${row.id} (Act ${actNo}): paper plates must be spaced at least 5 minutes apart`);
@@ -37,6 +39,7 @@ for(let actNo=1;actNo<=7;actNo++){
     totalScenes++;
   }
 }
+assert.equal(master.scenes.length,totalScenes,'Master index scene count differs from the act cuts');
 const minutes=(globalFrames/3600).toFixed(2);
 assert.ok(globalFrames>=40*3600&&globalFrames<=50*3600,`7-Act master duration out of 40–50m range: ${minutes}m`);
 console.log(`All 7 Acts verified: ${totalScenes} scenes, ${globalFrames} frames (${minutes} min @ 60fps).`);

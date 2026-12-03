@@ -10,7 +10,7 @@
   },
   {
     "id": "vaswani_vs_assignment_one",
-    "sub": "不妨把二零一七年 Vaswani 等人提出的初代 Transformer 摆在画布左边：最底层直接叠加上正弦与余弦位置编码，前馈层采用带线性偏置的朴素 ReLU，层归一化则紧挨残差加法之后，横在残差主干上。再把目光移向右边，看看 CS336 第一次作业要求大家从零手写的现代架构：归一化被挪到了每个子层最前端并换成了 RMSNorm，位置编码升级为旋转位置编码 RoPE，激活函数换成了门控 SwiGLU，连全网偏置项也一扫而空。",
+    "sub": "不妨把二零一七年 Vaswani 等人提出的初代 Transformer 摆在画布左边：最底层直接叠加上正弦与余弦位置编码，前馈层采用带线性偏置的朴素 ReLU，层归一化则紧挨残差加法之后，横在残差主干上。再把目光移向右边，看看 CS336 第一次作业要求大家从零手写的现代架构：归一化被挪到了每个子层最前端并换成了 RMSNorm，位置编码升级为旋转位置编码 RoPE，激活函数换成了门控 SwiGLU，连全网偏置项也一扫而空。每一处改动都来之不易，都是在现代 GPU 集群上扩大 Transformer 训练规模时摸索出来的。",
     "tts": "Place the classic 2017 Vaswani Transformer on the left side of the board: deterministic sines and cosines added right onto bottom token embeddings, plain ReLU feed-forward networks carrying linear biases, and post-norm LayerNorm sitting directly inside the main residual path. Now compare that against the modern LLaMA-style Transformer you implement from scratch in CS336 Assignment One: normalization moves up front as RMSNorm, positions become Rotary Position Embeddings called RoPE, ReLU gives way to gated SwiGLU, and every linear bias vanishes completely. Every single difference reflects hard-won lessons from scaling Transformers across modern GPU clusters.",
     "emotion": "E3",
     "kind": "prose",
@@ -424,7 +424,7 @@
   },
   {
     "id": "preview_nope_and_context_flux",
-    "sub": "更有甚者，在第七幕即将拆解的超长上下文混合架构里，有的前沿模型在局部滑动窗口层保留 RoPE，到了鸟瞰全文的全局注意力层甚至干脆摘掉所有位置编码，走上了无位置编码 NoPE 的大胆路线！至此，现代 Transformer 的全套核心模块已悉数集结完毕。第五幕，让我们打开真实的模型配置文件，探秘超参数平坦盆地、谷歌 T5 六十四倍的滑稽折返，以及单轮预训练里权重衰减的惊人真相！",
+    "sub": "更有甚者，在第七幕即将拆解的超长上下文混合架构里，有的前沿模型在局部滑动窗口层保留 RoPE，到了鸟瞰全文的全局注意力层甚至干脆摘掉所有位置编码，走上了无位置编码 NoPE 的大胆路线！至此，现代 Transformer 的全套核心模块已悉数集结完毕。第五幕，让我们打开真实的模型配置文件，探秘超参数平坦盆地、谷歌 T5 六十四倍的滑稽折返，以及单轮预训练里权重衰减的惊人真相！弄懂这些基本模块，再读任何现代模型的技术报告，你心里就有底了。",
     "tts": "Pushing even further, as we will see in Act Seven, several long-context hybrid models keep RoPE on local sliding-window layers while dropping position embeddings completely on global layers in a scheme called NoPE! With Pre-Norm RMSNorm, zero biases, SwiGLU, and RoPE all in hand, our core Transformer block is complete. Act Five opens up the numerical config file to explore forgiving hyperparameter basins, Google T5's wild sixty-four-times detour, and the surprising optimization secret behind weight decay. Understanding those building blocks sets you up to read any modern model report with confidence.",
     "emotion": "E5",
     "kind": "prose",
