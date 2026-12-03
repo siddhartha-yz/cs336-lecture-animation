@@ -2,7 +2,7 @@ import {ease, type Clock, type Stage, type Pose, type Mark} from '../../stage';
 import type {Shot} from '../../timeline';
 import type {Painter} from './ink';
 import {ledger, initialize, bytes, directions} from './ledger';
-import {anatomy, cliff, dilemma, bargain} from './formats';
+import {anatomy, cliff, dilemma, dilemmaLowY, bargain} from './formats';
 import {twins, micro, oneBit, partition} from './narrow';
 
 const paint: Record<string,Painter> = {
@@ -38,7 +38,7 @@ export function paintAct2(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
   if(id!==first && id!==answer && f<38){
     const textIn=ease((f-10)/27),bodyIn=ease((f-4)/24);
     for(const m of g.items){
-      if((id===half||id===question)&&onRibbon(m,211) || id===question&&onRibbon(m,378))continue;
+      if((id===half||id===question)&&onRibbon(m,211) || id===question&&onRibbon(m,dilemmaLowY(f)))continue;
       if(m.kind==='text'){
         m.a*=textIn;
         if(/\p{Script=Han}/u.test(m.value))m.rise=Math.min(m.rise,textIn);

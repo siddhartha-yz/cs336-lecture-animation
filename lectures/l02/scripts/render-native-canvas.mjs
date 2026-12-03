@@ -299,8 +299,10 @@ export async function renderScenesNative({
   applyBackgroundPriority();
   const {ffmpegBin,useMjpegPipe,useNvenc}=selectNativePipeline(projectRoot);
   const cpuThreads=os.availableParallelism?.()??os.cpus().length;
+  const envWorkers=Number(process.env.CS336_NATIVE_WORKERS);
+  const cap=Number.isInteger(envWorkers)&&envWorkers>=1?envWorkers:undefined;
   const defaultW=useNvenc?Math.min(6,Math.max(1,scenes.length)):Math.min(10,Math.max(2,Math.floor(cpuThreads/3)));
-  const poolSize=Math.min(scenes.length,Math.max(1,workers??defaultW));
+  const poolSize=Math.min(scenes.length,cap??Infinity,Math.max(1,workers??cap??defaultW));
 
   // Distribute jobs round-robin by descending frame count (LPT scheduling) to minimize tail latency
   const indexed=scenes.map((row,i)=>({row,outPath:outPaths[i],frames:row.frames+(row.holdFrames??0)}))

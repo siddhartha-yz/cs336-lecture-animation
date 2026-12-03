@@ -77,6 +77,7 @@ for(const [i,s] of cut.scenes.entries()){
   if(s.kind==='question')assert.equal(s.holdFrames,180,`${s.id}: question scene must have holdFrames=180 post-question ponder pause`);
   else if(actNo===7&&i===cut.scenes.length-1)assert.equal(s.holdFrames,90,'final Act 7 scene must have holdFrames=90');
   else assert.equal(s.holdFrames,undefined,`${s.id}: holdFrames only allowed on question scenes (180) and final closing_end (90)`);
+  if(s.id==='elementwise_ops_rsqrt_and_allocations')assert.equal(s.captions.at(-1)[1],s.frames,'keep the final subtitle through "in HBM"');
 }
 
 // 3. Bundle & evaluate every single frame's Canvas 2D marks (palette, bounds <= 890, non-empty art, glyph coverage)
@@ -88,12 +89,14 @@ try{
     import crypto from 'node:crypto';
 import fs from 'node:fs';
     import {posesFor} from ${JSON.stringify(path.resolve('src/story.ts'))};
+    import {checkMotion} from ${JSON.stringify(path.resolve('scripts/check-motion.ts'))};
     import {ART_BOTTOM,captionAt,H,W} from ${JSON.stringify(path.resolve('src/timeline.ts'))};
     import {PALETTE as P,PAPER_EDGE} from ${JSON.stringify(path.resolve('src/theme/palette.ts'))};
     import {pictureFrames} from ${JSON.stringify(path.resolve('src/edits.mjs'))};
     const actNo=${actNo};
     const cut=JSON.parse(fs.readFileSync(${JSON.stringify(path.resolve(cutPath))},'utf8'));
     const table=Object.fromEntries(cut.scenes.map((s:any)=>[s.id,s]));
+    if(actNo===2)checkMotion(table);
     const swatches=new Set<string>(Object.values(P));
     const banned=${banned.toString()};
     const cjk=/[\\p{Script=Han}\\u3000-\\u303F\\uFF01-\\uFF60]/gu;
