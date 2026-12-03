@@ -1,28 +1,40 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {ease} from '../../stage';
+import {cybenchEvidence, solvedBenchmark} from './competitions';
+import {kaggleSubmission, planAndDelegate} from './experiment';
+import type {Painter} from './geometry';
+import {memoryAndSystem} from './memory';
+import {fromTextToAction, repairWithoutRegression, repositoryAndIssue, verifiedTimeSeries} from './repository';
+import {sameModelQuestion, scaffoldChangesResult, terminalEnvironment} from './terminal';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "from_text_to_action":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S01","60 fps"),
-  "repository_and_issue":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S02","60 fps"),
-  "repair_without_regression":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S03","60 fps"),
-  "verified_time_series":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S04","60 fps"),
-  "terminal_environment":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S05","60 fps"),
-  "same_model_question":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S06","Question ?"),
-  "scaffold_changes_result":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S07","60 fps"),
-  "cybench_evidence":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S08","60 fps"),
-  "solved_benchmark":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S09","60 fps"),
-  "kaggle_submission":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S10","60 fps"),
-  "plan_and_delegate":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S11","60 fps"),
-  "memory_and_system":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S12","60 fps"),
+const scenes: Record<string, Painter> = {
+  from_text_to_action: fromTextToAction,
+  repository_and_issue: repositoryAndIssue,
+  repair_without_regression: repairWithoutRegression,
+  verified_time_series: verifiedTimeSeries,
+  terminal_environment: terminalEnvironment,
+  same_model_question: sameModelQuestion,
+  scaffold_changes_result: scaffoldChangesResult,
+  cybench_evidence: cybenchEvidence,
+  solved_benchmark: solvedBenchmark,
+  kaggle_submission: kaggleSubmission,
+  plan_and_delegate: planAndDelegate,
+  memory_and_system: memoryAndSystem,
 };
-export const paintAct5 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export const paintAct5: Painter = (g, b) => {
+  const scene = scenes[b.row.id];
+  scene(g, b);
+  const enter = scene === scaffoldChangesResult ? 1 :
+    scene === fromTextToAction ? ease(b.frame / 24) : ease((b.frame - 24) / 24);
+  const leave = scene === sameModelQuestion ? 1 : ease((b.remaining - 1) / 22);
+  if (enter * leave === 1) return;
+  for (const mark of g.items) {
+    if (mark.kind !== 'text') continue;
+    const setLabel = mark.value.includes('CyBench') || mark.value === '夺旗竞赛' || mark.value === '40';
+    const benchLabel = ['Read data', 'Train', 'Submit', 'Kaggle'].includes(mark.value);
+    const carryIn = (scene === solvedBenchmark && setLabel) || (scene === planAndDelegate && benchLabel);
+    const carryOut = (scene === cybenchEvidence && setLabel) || (scene === kaggleSubmission && benchLabel);
+    mark.a *= (carryIn ? 1 : enter) * (carryOut ? 1 : leave);
+    if (!carryIn) mark.rise *= enter;
+  }
+};
