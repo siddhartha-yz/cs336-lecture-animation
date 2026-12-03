@@ -1,28 +1,35 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {ease, type Painter} from './ink';
+import {workloadAxes, promptRows, requestBatch} from './workloads';
+import {threeProducts, byteLedger, reuseRows} from './feedforward';
+import {dotProducts} from './attention';
+import {tiledAttention} from './flash';
+import {cancelLengths} from './intensity';
+import {moreUsers, privateHistories, slowest} from './decode';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "four_workloads_one_notation":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S01","60 fps"),
-  "three_projections_same_rows":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S02","60 fps"),
-  "feedforward_byte_ledger":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S03","60 fps"),
-  "reuse_across_tokens_and_users":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S04","60 fps"),
-  "prefill_has_two_axes":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S05","60 fps"),
-  "who_supplies_the_batch":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S06","60 fps"),
-  "queries_meet_their_histories":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S07","60 fps"),
-  "attention_without_score_spill":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S08","60 fps"),
-  "cancel_to_two_lengths":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S09","60 fps"),
-  "can_more_users_help_attention":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S10","Question ?"),
-  "weights_shared_histories_private":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S11","60 fps"),
-  "the_slowest_quadrant":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S12","60 fps"),
+const scenes: Record<string, Painter> = {
+  four_workloads_one_notation: workloadAxes,
+  three_projections_same_rows: threeProducts,
+  feedforward_byte_ledger: byteLedger,
+  reuse_across_tokens_and_users: reuseRows,
+  prefill_has_two_axes: promptRows,
+  who_supplies_the_batch: requestBatch,
+  queries_meet_their_histories: dotProducts,
+  attention_without_score_spill: tiledAttention,
+  cancel_to_two_lengths: cancelLengths,
+  can_more_users_help_attention: moreUsers,
+  weights_shared_histories_private: privateHistories,
+  the_slowest_quadrant: slowest,
 };
-export const paintAct3 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export const paintAct3: Painter = (g,b) => {
+  scenes[b.row.id](g,b);
+  // Let the shared compositor carry the geometry across the cut. Lettering clears its
+  // baseline first. The question keeps its last pose throughout the full silent interval.
+  const enter=ease((b.frame-12)/22);
+  const leave=b.row.kind==='question' ? 1 : ease((b.remaining-1)/21);
+  if(enter*leave===1) return;
+  for(const m of g.items) if(m.kind==='text') {
+    m.a*=enter*leave;
+    if(m.role==='anchor') m.rise*=enter;
+  }
+};
