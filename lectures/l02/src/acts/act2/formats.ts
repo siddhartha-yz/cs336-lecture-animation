@@ -39,8 +39,9 @@ export function anatomy(g:Stage,b:Clock){
   const neg=sg*(1-at(b,'exponent',14)),s=neg>.55?-1:1;
   // Visit the smallest and largest normal numbers, then magnify four actual ULPs at one.
   const lo=between(b,'powers','smallEnd'),hi=between(b,'smallEnd','largeEnd'),back=at(b,'mantissa',35);
-  const e=Math.round(mix(mix(-126*lo,127,hi),0,back)), idx=Math.round(4*between(b,'ticks','resolution'));
-  const frac=1+mix((1-2**-23)*hi,idx*2**-23,back);
+  const e=Math.round(mix(mix(-126*lo,127,hi),0,back)), sweep=between(b,'ticks','resolution');
+  // The lens moves continuously; only the stored FP32 word rounds to a representable ULP.
+  const frac=1+mix((1-2**-23)*hi,4*sweep*2**-23,back);
   const n=Math.fround(s*(2**e)*frac),pattern=ieee(n).toString(2).padStart(32,'0');
   const lit=[.44+.56*sg,.44+.56*ex,.44+.56*ma];
   label(g,'单精度 · IEEE-754 FP32',X,99,45);
@@ -65,7 +66,7 @@ export function anatomy(g:Stage,b:Clock){
   label(g,'1 + k · 2⁻²³',X,763,37,P.white,ma,'left','formula');
   g.line([mx,my,mr,my],P.lightCyan,2.6,faint,false,true);
   for(let j=0;j<=4;j++){const x=mix(mx,mr,j/4);g.line([x,my-15,x,my+15],P.lightCyan,2.1,faint);label(g,'k = '+j,x,my+47,25,P.white,ma,'center','formula');}
-  pulse(g,mix(mx,mr,idx/4),my,9,P.lightCyan,ma);
+  pulse(g,mix(mx,mr,sweep),my,9,P.lightCyan,ma);
 }
 
 function rangeTrack(g:Stage,x:number,y:number,w:number,shrink:number,a=1){
@@ -122,11 +123,11 @@ function dilemmaRack(g:Stage,fp:number,hp:number,a:number,question:number,price:
   label(g,'2 B',1008,SLOT+26,45,P.gold,a,'left','number');
   label(g,'?',1380,SLOT+22,76,P.gold,question,'center','question');
 }
+export const dilemmaLowY=(frame:number)=>mix(378,LOW,ease((frame-26)/64));
 export function dilemma(g:Stage,b:Clock){
   const fp=at(b,'fp32',20),hp=at(b,'fp16',23),budget=at(b,'budget',22),question=at(b,'reallocate',19);
   label(g,'两字节 · Two bytes',X,99,43);
-  const low=mix(378,LOW,ease((b.frame-26)/64));
-  dilemmaRack(g,.90+.10*fp,1-.55*ease((b.frame-90)/70)*(1-hp),budget,question,at(b,'price',16),low);
+  dilemmaRack(g,.90+.10*fp,1-.55*ease((b.frame-90)/70)*(1-hp),budget,question,at(b,'price',16),dilemmaLowY(b.frame));
   label(g,'10⁻⁸',1085,LOW+16,40,P.coral,at(b,'tiny',15),'left','formula');
   label(g,'→  0.0',1202,LOW+16,40,P.coral,at(b,'zeros',12),'left','formula');
   label(g,'Max finite: 65,504',1085,LOW+73,31,P.coral,at(b,'overflow',17),'left','formula');

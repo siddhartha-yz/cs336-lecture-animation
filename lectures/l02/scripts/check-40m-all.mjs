@@ -25,8 +25,10 @@ const failed=results.find(r=>r.code!==0);
 if(failed)process.exit(failed.code);
 
 let globalFrames=0,lastPaperFrame=-Infinity,totalScenes=0;
+const master=JSON.parse(fs.readFileSync('src/data/cut.json','utf8'));
 for(let actNo=1;actNo<=7;actNo++){
   const cut=JSON.parse(fs.readFileSync(path.join('src','acts',`act${actNo}`,'cut.json'),'utf8'));
+  assert.deepEqual(master.scenes.slice(totalScenes,totalScenes+cut.scenes.length),cut.scenes,`Stale master index for Act ${actNo}`);
   for(const row of cut.scenes){
     if(row.paper){
       assert.ok(globalFrames-lastPaperFrame>=300*cut.fps,
@@ -37,6 +39,7 @@ for(let actNo=1;actNo<=7;actNo++){
     totalScenes++;
   }
 }
+assert.equal(master.scenes.length,totalScenes,'Unexpected extra scenes in the master index');
 const minutes=(globalFrames/3600).toFixed(2);
 assert.ok(globalFrames>=40*3600&&globalFrames<=50*3600,`7-Act master duration out of 40–50m range: ${minutes}m`);
 console.log(`All 7 Acts verified: ${totalScenes} scenes, ${globalFrames} frames (${minutes} min @ 60fps).`);
