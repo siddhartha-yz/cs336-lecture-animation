@@ -17,22 +17,78 @@
       "id": "naive_width_sharding_sync_trap",
       "kind": "body",
       "title": "非线性不可分配",
-      "apparatus": "tensor-plane",
+      "apparatus": "mlp-shards",
       "frames": 1952,
       "stableFrames": [
         1224,
         1888
       ],
       "cues": {
+        "slice": 180,
+        "block": 434,
+        "mlp": 749,
+        "equation": 799,
         "focus": 1164,
+        "partial": 1237,
+        "gelu": 1375,
+        "stall": 1571,
+        "second": 1820,
         "speechEnd": 1952
       },
       "beats": [
+        {
+          "cue": "slice",
+          "word": "slices",
+          "wordFrame": 180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "block-matrix",
+          "wordFrame": 434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equation",
+          "word": "Z",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "row-wise",
           "wordFrame": 1164,
           "kind": "highlight"
+        },
+        {
+          "cue": "partial",
+          "word": "partial",
+          "wordFrame": 1237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gelu",
+          "word": "GeLU",
+          "wordFrame": 1375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stall",
+          "word": "blocking",
+          "wordFrame": 1571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "before",
+          "wordFrame": 1820,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -77,22 +133,78 @@
       "id": "megatron_mlp_column_row_pairing",
       "kind": "body",
       "title": "首层按列竖切",
-      "apparatus": "tensor-plane",
+      "apparatus": "mlp-shards",
       "frames": 2211,
       "stableFrames": [
         1304,
         2147
       ],
       "cues": {
+        "pair": 234,
+        "columns": 566,
+        "copies": 732,
+        "gelu": 852,
         "focus": 1244,
+        "zero": 1409,
+        "rows": 1637,
+        "products": 1866,
+        "sum": 2082,
         "speechEnd": 2211
       },
       "beats": [
+        {
+          "cue": "pair",
+          "word": "pairing",
+          "wordFrame": 234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "columns",
+          "word": "column-wise",
+          "wordFrame": 566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copies",
+          "word": "Because",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gelu",
+          "word": "GeLU",
+          "wordFrame": 852,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "nonlinearity",
           "wordFrame": 1244,
           "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1409,
+          "kind": "number"
+        },
+        {
+          "cue": "rows",
+          "word": "row-wise",
+          "wordFrame": 1637,
+          "kind": "highlight"
+        },
+        {
+          "cue": "products",
+          "word": "products",
+          "wordFrame": 1866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "all-reduce",
+          "wordFrame": 2082,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -147,21 +259,84 @@
       "id": "conjugate_f_and_g_autograd_duality",
       "kind": "body",
       "title": "共轭算子对 f 与 g",
-      "apparatus": "tensor-plane",
+      "apparatus": "mlp-adjoints",
       "frames": 1993,
       "stableFrames": [
         1142,
         1929
       ],
       "cues": {
+        "operators": 214,
+        "entry": 307,
+        "forward": 506,
+        "copy": 733,
+        "input": 788,
         "focus": 1082,
+        "back": 1260,
+        "pass": 1497,
+        "identity": 1611,
+        "reduce": 1774,
         "speechEnd": 1993
       },
       "beats": [
         {
+          "cue": "operators",
+          "word": "conjugate",
+          "wordFrame": 214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entry",
+          "word": "entry",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy",
+          "word": "identity",
+          "wordFrame": 733,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "replicated",
+          "wordFrame": 788,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "all-reduce",
           "wordFrame": 1082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "back",
+          "word": "backpropagation",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pass",
+          "word": "upstream",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "identity",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "word": "all-reduce",
+          "wordFrame": 1774,
           "kind": "highlight"
         }
       ],
@@ -217,22 +392,106 @@
       "id": "multi_head_attention_tp_sharding",
       "kind": "body",
       "title": "按注意力头列切",
-      "apparatus": "tensor-plane",
+      "apparatus": "attention-heads",
       "frames": 2157,
       "stableFrames": [
         716,
         2093
       ],
       "cues": {
+        "qkv": 369,
+        "column": 517,
         "focus": 656,
+        "local": 812,
+        "score": 908,
+        "softmax": 944,
+        "value": 976,
+        "zero": 1157,
+        "output": 1391,
+        "reduce": 1605,
+        "replicas": 1749,
+        "count": 1939,
+        "total": 2021,
         "speechEnd": 2157
       },
       "beats": [
+        {
+          "cue": "qkv",
+          "word": "query",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "column",
+          "word": "column-wise",
+          "wordFrame": 517,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "heads",
           "wordFrame": 656,
           "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "complete",
+          "wordFrame": 812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "dot",
+          "wordFrame": 908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "softmax",
+          "wordFrame": 944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "value",
+          "wordFrame": 976,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "row-wise",
+          "wordFrame": 1391,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "word": "all-reduce",
+          "wordFrame": 1605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replicas",
+          "word": "LayerNorm",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "two",
+          "wordFrame": 1939,
+          "kind": "number"
+        },
+        {
+          "cue": "total",
+          "word": "all-reduces",
+          "wordFrame": 2021,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -282,21 +541,98 @@
       "id": "tp_nvlink_8gpu_cliff_vs_tpu_torus",
       "kind": "body",
       "title": "每层约 8bSH 阻塞通信",
-      "apparatus": "tensor-plane",
+      "apparatus": "collective-volume",
       "frames": 2357,
       "stableFrames": [
         1774,
         2293
       ],
       "cues": {
+        "budget": 161,
+        "wide": 480,
+        "point": 739,
+        "block": 1233,
+        "volume": 1379,
+        "box": 1673,
         "focus": 1714,
+        "eight": 1776,
+        "cross": 1842,
+        "slow": 1945,
+        "cliff": 1995,
+        "torus": 2205,
         "speechEnd": 2357
       },
       "beats": [
         {
+          "cue": "budget",
+          "word": "zero",
+          "wordFrame": 161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wide",
+          "word": "sixty-four",
+          "wordFrame": 480,
+          "kind": "number"
+        },
+        {
+          "cue": "point",
+          "word": "Pipeline",
+          "wordFrame": 739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "four",
+          "wordFrame": 1233,
+          "kind": "number"
+        },
+        {
+          "cue": "volume",
+          "word": "eight",
+          "wordFrame": 1379,
+          "kind": "number"
+        },
+        {
+          "cue": "box",
+          "word": "eight-GPU",
+          "wordFrame": 1673,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "NVLink",
           "wordFrame": 1714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1776,
+          "kind": "number"
+        },
+        {
+          "cue": "cross",
+          "word": "crossing",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slow",
+          "word": "InfiniBand",
+          "wordFrame": 1945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cliff",
+          "word": "craters",
+          "wordFrame": 1995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "torus",
+          "word": "torus",
+          "wordFrame": 2205,
           "kind": "highlight"
         }
       ],
@@ -357,21 +693,98 @@
       "id": "dynamic_activation_hump_profile",
       "kind": "body",
       "title": "静态底座 vs 动态高山",
-      "apparatus": "tensor-plane",
+      "apparatus": "activation-profile",
       "frames": 1997,
       "stableFrames": [
         1057,
         1933
       ],
       "cues": {
+        "dynamic": 232,
+        "activation": 470,
+        "profiler": 611,
+        "params": 833,
+        "optimizer": 883,
         "focus": 997,
+        "forward": 1095,
+        "climb": 1149,
+        "peak": 1281,
+        "back": 1351,
+        "release": 1564,
+        "dwarf": 1702,
         "speechEnd": 1997
       },
       "beats": [
         {
+          "cue": "dynamic",
+          "word": "dynamic",
+          "wordFrame": 232,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activation",
+          "word": "activations",
+          "wordFrame": 470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "profiler",
+          "word": "PyTorch",
+          "wordFrame": 611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "parameters",
+          "wordFrame": 833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 883,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "floor",
           "wordFrame": 997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "climb",
+          "word": "climb",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
+          "word": "peaking",
+          "wordFrame": 1281,
+          "kind": "number"
+        },
+        {
+          "cue": "back",
+          "word": "backpropagation",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "release",
+          "word": "lengths",
+          "wordFrame": 1564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dwarf",
+          "word": "dwarf",
+          "wordFrame": 1702,
           "kind": "highlight"
         }
       ],
@@ -427,22 +840,99 @@
       "id": "exact_34sbh_activation_byte_formula",
       "kind": "body",
       "title": "单层精确激活公式",
-      "apparatus": "tensor-plane",
+      "apparatus": "activation-bytes",
       "frames": 2173,
       "stableFrames": [
         971,
         2109
       ],
       "cues": {
+        "bytes": 289,
+        "baseline": 500,
+        "units": 771,
         "focus": 911,
+        "quadratic": 971,
+        "sequence": 1155,
+        "batch": 1241,
+        "hidden": 1318,
+        "heads": 1503,
+        "projections": 1516,
+        "norm": 1747,
+        "maps": 1965,
         "speechEnd": 2173
       },
       "beats": [
         {
+          "cue": "bytes",
+          "word": "byte",
+          "wordFrame": 289,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "Without",
+          "wordFrame": 500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "units",
+          "word": "s",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "thirty-four",
           "wordFrame": 911,
+          "kind": "number"
+        },
+        {
+          "cue": "quadratic",
+          "word": "five",
+          "wordFrame": 971,
+          "kind": "number"
+        },
+        {
+          "cue": "sequence",
+          "word": "sequence",
+          "wordFrame": 1155,
           "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "micro-batch",
+          "wordFrame": 1241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden",
+          "wordFrame": 1318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "heads",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "projections",
+          "word": "twenty-four",
+          "wordFrame": 1516,
+          "kind": "number"
+        },
+        {
+          "cue": "norm",
+          "word": "ten",
+          "wordFrame": 1747,
+          "kind": "number"
+        },
+        {
+          "cue": "maps",
+          "word": "five",
+          "wordFrame": 1965,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -482,7 +972,7 @@
       "id": "tp_10sbh_unsharded_floor_question",
       "kind": "question",
       "title": "张量并行盲区",
-      "apparatus": "tensor-plane",
+      "apparatus": "activation-bytes",
       "frames": 2023,
       "holdFrames": 180,
       "stableFrames": [
@@ -490,15 +980,85 @@
         1959
       ],
       "cues": {
+        "tp": 55,
+        "projection": 545,
+        "attention": 712,
+        "divisor": 890,
+        "floor": 913,
         "focus": 967,
+        "replica": 1247,
+        "pods": 1509,
+        "persist": 1634,
+        "question": 1699,
+        "free": 1876,
         "speechEnd": 2023
       },
       "beats": [
+        {
+          "cue": "tp",
+          "word": "T-way",
+          "wordFrame": 55,
+          "kind": "highlight"
+        },
+        {
+          "cue": "projection",
+          "word": "twenty-four",
+          "wordFrame": 545,
+          "kind": "number"
+        },
+        {
+          "cue": "attention",
+          "word": "five",
+          "wordFrame": 712,
+          "kind": "number"
+        },
+        {
+          "cue": "divisor",
+          "word": "T",
+          "wordFrame": 890,
+          "kind": "number"
+        },
+        {
+          "cue": "floor",
+          "word": "ten",
+          "wordFrame": 913,
+          "kind": "number"
+        },
         {
           "cue": "focus",
           "word": "LayerNorms",
           "wordFrame": 967,
           "kind": "highlight"
+        },
+        {
+          "cue": "replica",
+          "word": "unsharded",
+          "wordFrame": 1247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pods",
+          "word": "pods",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "persist",
+          "word": "persists",
+          "wordFrame": 1634,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "How",
+          "wordFrame": 1699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "word": "zero",
+          "wordFrame": 1876,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -535,15 +1095,20 @@
         [
           1401,
           1602,
-          "这 10 s b h 的铁底依然纹丝不动。"
+          "这 10 s b h 的铁底"
         ],
         [
           1602,
           1759,
-          "怎样才能不增加一字节额外通信量，"
+          "依然纹丝不动。"
         ],
         [
           1759,
+          1865,
+          "怎样才能不增加一字节额外通信量，"
+        ],
+        [
+          1865,
           2023,
           "把这最后 10 s b h 也干净利落地除以 T 呢？"
         ]
@@ -553,7 +1118,7 @@
       "id": "sequence_parallelism_zero_cost_reveal",
       "kind": "body",
       "title": "序列并行配对",
-      "apparatus": "tensor-plane",
+      "apparatus": "sequence-shards",
       "frames": 2015,
       "stableFrames": [
         60,
@@ -561,6 +1126,17 @@
       ],
       "cues": {
         "focus": 0,
+        "identity": 393,
+        "norm": 527,
+        "token": 737,
+        "cut": 933,
+        "out": 1222,
+        "scatter": 1284,
+        "local": 1448,
+        "gather": 1552,
+        "volume": 1744,
+        "saving": 1850,
+        "linear": 1887,
         "speechEnd": 2015
       },
       "beats": [
@@ -569,6 +1145,72 @@
           "word": "Sequence",
           "wordFrame": 0,
           "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "identity",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "LayerNorm",
+          "wordFrame": 527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "word": "sequence",
+          "wordFrame": 933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "out",
+          "word": "all-reduce",
+          "wordFrame": 1222,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scatter",
+          "word": "reduce-scatter",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "LayerNorm",
+          "wordFrame": 1448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "all-gather",
+          "wordFrame": 1552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "volume",
+          "word": "identical",
+          "wordFrame": 1744,
+          "kind": "number"
+        },
+        {
+          "cue": "saving",
+          "word": "dividing",
+          "wordFrame": 1850,
+          "kind": "number"
+        },
+        {
+          "cue": "linear",
+          "word": "thirty-four",
+          "wordFrame": 1887,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -623,21 +1265,105 @@
       "id": "sp_f_and_g_bar_conjugate_flip",
       "kind": "body",
       "title": "激活版 FSDP",
-      "apparatus": "tensor-plane",
+      "apparatus": "sequence-adjoints",
       "frames": 2053,
       "stableFrames": [
         1113,
         1989
       ],
       "cues": {
+        "analogy": 287,
+        "residual": 352,
+        "slice": 868,
+        "materialize": 976,
         "focus": 1053,
+        "tp": 1201,
+        "gates": 1233,
+        "forward": 1483,
+        "gather": 1556,
+        "scatter": 1631,
+        "back": 1773,
+        "adjointLeft": 1883,
+        "adjointRight": 1984,
         "speechEnd": 2053
       },
       "beats": [
         {
+          "cue": "analogy",
+          "word": "FSDP",
+          "wordFrame": 287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "residual",
+          "word": "residual",
+          "wordFrame": 352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "one-over-T",
+          "wordFrame": 868,
+          "kind": "highlight"
+        },
+        {
+          "cue": "materialize",
+          "word": "materializes",
+          "wordFrame": 976,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "sequences",
           "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tp",
+          "word": "matmuls",
+          "wordFrame": 1201,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gates",
+          "word": "Conjugate",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1483,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "all-gather",
+          "wordFrame": 1556,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scatter",
+          "word": "reduce-scatter",
+          "wordFrame": 1631,
+          "kind": "highlight"
+        },
+        {
+          "cue": "back",
+          "word": "backward",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adjointLeft",
+          "word": "reduce-scatter",
+          "wordFrame": 1883,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adjointRight",
+          "word": "all-gather",
+          "wordFrame": 1984,
           "kind": "highlight"
         }
       ],
@@ -693,22 +1419,92 @@
       "id": "selective_recompute_34sbh_over_t_bound",
       "kind": "body",
       "title": "选择性重算注意力",
-      "apparatus": "tensor-plane",
+      "apparatus": "activation-bytes",
       "frames": 1911,
       "stableFrames": [
         1065,
         1847
       ],
       "cues": {
+        "tp": 49,
+        "sp": 72,
+        "mlp": 629,
+        "redo": 890,
+        "softmax": 921,
         "focus": 1005,
+        "drop": 1155,
+        "quadratic": 1234,
+        "gone": 1421,
+        "bound": 1577,
+        "exact": 1673,
         "speechEnd": 1911
       },
       "beats": [
+        {
+          "cue": "tp",
+          "word": "TP",
+          "wordFrame": 49,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sp",
+          "word": "SP",
+          "wordFrame": 72,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "redo",
+          "word": "tile-wise",
+          "wordFrame": 890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "softmax",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
         {
           "cue": "focus",
           "word": "FlashAttention",
           "wordFrame": 1005,
           "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "eliminates",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gone",
+          "word": "Dropping",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "bound",
+          "wordFrame": 1577,
+          "kind": "number"
+        },
+        {
+          "cue": "exact",
+          "word": "thirty-four",
+          "wordFrame": 1673,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -729,8 +1525,13 @@
         ],
         [
           609,
+          714,
+          "紧接着只针对圆括号里第二项"
+        ],
+        [
+          714,
           933,
-          "紧接着只针对圆括号里第二项那团二次方膨胀但重算极便宜的 Softmax 注意力图"
+          "那团二次方膨胀但重算极便宜的 Softmax 注意力图"
         ],
         [
           933,
@@ -763,21 +1564,112 @@
       "id": "act4_bridge_to_million_tokens_and_moe",
       "kind": "body",
       "title": "单机八卡上限",
-      "apparatus": "tensor-plane",
+      "apparatus": "frontier-limits",
       "frames": 1782,
       "stableFrames": [
         801,
         1718
       ],
       "cues": {
+        "bound": 56,
+        "states": 331,
+        "optimizer": 376,
+        "hbm": 625,
         "focus": 741,
+        "box": 816,
+        "context": 964,
+        "long": 1087,
+        "microbatch": 1280,
+        "experts": 1360,
+        "bank": 1452,
+        "next": 1516,
+        "cp": 1610,
+        "ep": 1680,
         "speechEnd": 1782
       },
       "beats": [
         {
+          "cue": "bound",
+          "word": "thirty-four",
+          "wordFrame": 56,
+          "kind": "number"
+        },
+        {
+          "cue": "states",
+          "word": "parameter",
+          "wordFrame": 331,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 625,
+          "kind": "highlight"
+        },
+        {
           "cue": "focus",
           "word": "eight",
           "wordFrame": 741,
+          "kind": "number"
+        },
+        {
+          "cue": "box",
+          "word": "NVLink",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "ultra-long",
+          "wordFrame": 964,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "thousands",
+          "wordFrame": 1087,
+          "kind": "highlight"
+        },
+        {
+          "cue": "microbatch",
+          "word": "one",
+          "wordFrame": 1280,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "Mixture-of-Experts",
+          "wordFrame": 1360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bank",
+          "word": "hundreds",
+          "wordFrame": 1452,
+          "kind": "number"
+        },
+        {
+          "cue": "next",
+          "word": "Five",
+          "wordFrame": 1516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cp",
+          "word": "Context",
+          "wordFrame": 1610,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep",
+          "word": "Expert",
+          "wordFrame": 1680,
           "kind": "highlight"
         }
       ],
