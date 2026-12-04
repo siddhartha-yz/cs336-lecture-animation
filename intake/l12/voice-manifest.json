@@ -1,934 +1,687 @@
 {
-  "engine": "gemini-native-tts",
-  "model": "gemini-2.5-flash-preview-tts",
-  "voice": "Orus",
+  "lecture": "l12",
   "fps": 60,
-  "total_seconds": 2812.084,
-  "total_frames": 168719,
+  "engine": "gemini-tts",
+  "backend": "vertex",
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Orus",
+  "recording_mode": "whole-act-continuous-single-take",
+  "sample_rate": 48000,
+  "total_cues": 84,
+  "total_seconds": 2759.4333,
+  "total_frames": 165566,
   "cues": [
     {
       "id": "behavior_before_data",
-      "sub": "架构和工具都齐了，我们已经可以训练语言模型，只差决定喂给它什么文本。我们有架构、优化器和训练循环，也见过算子和并行计算怎样加快训练。我们还研究过缩放规律和怎样加快推理。用代码训练的模型大概擅长写代码，只读过 DNA 序列的模型恐怕不会说英语。在挑选训练数据之前，我们得先想清楚，希望训练出的模型会做什么。",
-      "tts": "We have everything we need to train a language model except the text we want to feed it. We have an architecture, an optimizer and a training loop, and we have seen how kernels and parallelism speed it up. We have looked at scaling laws and fast inference as well. A model trained on code will probably be good at code, while one trained only on DNA sequences is unlikely to speak English. Before choosing the data, we need to decide what behavior we want.",
-      "emotion": "E2",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/behavior_before_data.wav",
-      "seconds": 33.771,
-      "frames": 2026,
-      "cache_key": "417f3ebe81aa1590",
-      "reused": false
+      "seconds": 39.6333,
+      "frames": 2378
     },
     {
       "id": "score_shapes_training",
-      "sub": "固定住模型以后，考试的步骤看起来简单得几乎不值得专门讲。给出一批提示，收回答，对答案，再报出答对的比例。真正值得推敲的决定早在计算之前就由人做了：答好哪些问题才算进步。开发开放模型的人和开发闭源模型的公司都看得到同一项基准。只要双方都朝这个目标改模型，选什么题就会影响我们最后得到什么模型。",
-      "tts": "With a fixed model, testing looks almost too simple to deserve a lecture. Send in some prompts, collect the responses, compare them to answers and report the fraction correct. The interesting decision came before any of that arithmetic, when someone decided which responses would count as progress. An open model developer and a company behind a closed model can both see the same benchmark. If they build toward it, the choice of test helps shape the models we will get.",
-      "emotion": "E3",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/score_shapes_training.wav",
-      "seconds": 32.851,
-      "frames": 1971,
-      "cache_key": "da972f739baaa903",
-      "reused": false
+      "seconds": 36.1167,
+      "frames": 2167
     },
     {
       "id": "what_would_count",
-      "sub": "我们大概都希望模型善于对话，也会推理。光说出这两个词，连该给模型什么输入都没定，更别说拿什么答案判对错了。做评测，就得把这样的想法落到具体的提示或环境里，再找出实际能够观察、拿来度量的结果。假设两个人都想要一个好模型，却对什么叫好意见不一。他们各自会拿出哪一种观察结果作依据？",
-      "tts": "Take conversation and reasoning, two things we might quite reasonably want a model to be good at. Neither of those words specifies an input we could actually send, let alone an answer we could mark right or wrong. An evaluation has to turn an idea like that into particular prompts or an environment, and then into something observable. Suppose two people agree completely that they want a good model but disagree about what good looks like. What observation could each of them point to?",
-      "emotion": "E1",
+      "act": 1,
+      "kind": "question",
       "wav": "cues/what_would_count.wav",
-      "seconds": 35.211,
-      "frames": 2113,
-      "cache_key": "70265143addb9f37",
-      "reused": false
+      "seconds": 32.6833,
+      "frames": 1961
     },
     {
       "id": "index_aggregates",
-      "sub": "一种回答是看智能指数。Artificial Analysis 把多套数据上的成绩合起来，给模型排个次序，让人一眼看出谁在这组任务上表现好。看到某个模型名列前茅，不妨沿着分数往回走，看看究竟考了哪些任务。排名确实让比较方便得多。可哪些本领有机会影响这个分数，依然取决于当初选了哪些数据集。",
-      "tts": "One possible answer is to point to an intelligence index. Artificial Analysis puts results from several datasets together, so you can put models in a single order and see which ones score well on that collection. When a model ranks highly, follow its score back to the tasks that went into it. The ranking makes the comparison convenient. The choice of datasets still determines what sort of intelligence could have made a difference to that number.",
-      "emotion": "E4",
+      "act": 1,
+      "kind": "reveal",
       "wav": "cues/index_aggregates.wav",
-      "seconds": 31.771,
-      "frames": 1906,
-      "cache_key": "081624502b71b8b0",
-      "reused": false
+      "seconds": 33.4667,
+      "frames": 2008
     },
     {
       "id": "price_second_axis",
-      "sub": "保留刚才的智能指数，再把运行模型的费用放到另一条轴上。在这张图里，花费越高，得分通常也越高，但各个点远没有排成一条整齐的直线。如果只留下按智力高低排的名次，这些点之间的差别就看不见了。对实际付钱使用模型的人来说，哪怕指数相差不大，推理费用的差异也值得考虑。",
-      "tts": "Now leave the intelligence index alone and put the cost of running the model on the other axis. On this chart the points generally rise with spending, but they do not fall on a single neat line. If all you had kept was the ordering by intelligence, that spread would have disappeared. Someone paying to use the model can care about a difference in inference cost even when the difference in the index is rather small.",
-      "emotion": "E3",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/price_second_axis.wav",
-      "seconds": 26.691,
-      "frames": 1601,
-      "cache_key": "210c033f6f5f041b",
-      "reused": false
+      "seconds": 29.0333,
+      "frames": 1742
     },
     {
       "id": "choice_and_usage",
-      "sub": "换一种看法，用户看过回答后更喜欢的模型，也许就是好模型。这正是原名 Chatbot Arena 的平台所做的事：用人们的一次次选择排出名次。问用户喜欢哪个回答，跟问模型答对了哪些考题，考察的是两件很不一样的事。还有个相关的经济问题，连用户口头表态都不需要。当选择权在用户手里时，我们可以观察他们究竟把请求交给了谁。",
-      "tts": "There is also the possibility that a good model is one people prefer when they see its answers. That is the idea behind the service formerly called Chatbot Arena, which builds a ranking out of people's choices. Notice how different that question is from whether a model got a particular set of exam questions right. There is a related economic question we can ask without asking anyone to state a preference at all. We can see where people send their requests when the choice is theirs.",
-      "emotion": "E3",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/choice_and_usage.wav",
-      "seconds": 31.051,
-      "frames": 1863,
-      "cache_key": "6eca86464c051466",
-      "reused": false
+      "seconds": 29.6333,
+      "frames": 1778
     },
     {
       "id": "router_sample",
-      "sub": "OpenRouter 提供一个共同入口，能接到许多不同的模型，观察起来很方便。平台从经过入口的请求看得见自己的客户在用哪些模型，还会公布这些统计。用户亲自决定把请求和钱花在哪里，这个指标自然有吸引力。这些证据究竟涵盖谁，边界也划得很清楚。它告诉我们的是这个平台的用户怎样选择，不能把结果推给所有使用语言模型的人。",
-      "tts": "OpenRouter is useful here because it provides a common endpoint for a number of different models. Requests that pass through that endpoint tell the service which models its customers are actually using, and it publishes statistics about them. There is something appealing about that measure since people are choosing where to direct their requests and their money. There is also a boundary we can draw quite precisely around the evidence. We have learned something about the people using this service, not about everyone using a language model.",
-      "emotion": "E3",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/router_sample.wav",
-      "seconds": 35.171,
-      "frames": 2110,
-      "cache_key": "151604b053a16fff",
-      "reused": false
+      "seconds": 33.0667,
+      "frames": 1984
     },
     {
       "id": "probability_of_corpus",
-      "sub": "换一个起点，可以回到语言模型本身的定义。它给出的是词元序列上的概率分布。取一段训练时特意留出的文本，把它逐个词元送进模型，看模型给每个真正出现的下一个词元分了多少概率。把这些条件概率相乘，就得到这段序列的概率。这样就有了一项具体可测的东西，不必先约定一段好的对话回答听起来应该是什么样。",
-      "tts": "For a very different starting point, go back to what a language model gives us by definition. It is a probability distribution over sequences of tokens. We can take a piece of held out text, feed it to the model one token at a time and ask what probability it assigned to the token that really came next. Multiplying those conditional probabilities gives the probability of the sequence. That is a concrete measurement we can make without first deciding what a good conversational answer would sound like.",
-      "emotion": "E3",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/probability_of_corpus.wav",
-      "seconds": 32.571,
-      "frames": 1954,
-      "cache_key": "3855066459e4bb13",
-      "reused": false
+      "seconds": 32.5,
+      "frames": 1950
     },
     {
       "id": "normalize_per_token",
-      "sub": "长段落的概率通常比短段落小得多，光是多乘了几个小于一的数就会有这个结果。因此先取序列概率的负对数，再除以参与评分的词元个数。把这个平均值取指数就是困惑度，模型给实际文本的概率越高，困惑度就越低。模型训练时，我们已经在训练集上优化相应的损失。最自然的第一项实验，就是在留出的文本上也算一遍同一个量。",
-      "tts": "A long passage will ordinarily get a much smaller probability than a short one simply because we have multiplied more numbers together. So take the negative log of the probability and divide by the number of tokens being scored. Exponentiating that average gives perplexity, with a lower number for a model that assigns the observed text higher probability. We already optimize the corresponding loss on the training set. The natural first experiment is to report the very same quantity on text that was held out.",
-      "emotion": "E3",
+      "act": 1,
+      "kind": "number",
       "wav": "cues/normalize_per_token.wav",
-      "seconds": 34.731,
-      "frames": 2084,
-      "cache_key": "f5f0da854178e2c8",
-      "reused": false
+      "seconds": 34.35,
+      "frames": 2061
     },
     {
       "id": "one_billion_words",
-      "sub": "在二〇一〇年代的大部分时间里，研究语言模型的人就用这个实验比成绩。宾州树库（PTB）提供报刊文本，WikiText-103 取自维基百科，十亿词基准则源自机器翻译语料。研究者用选定数据集的训练部分训练，再到同一数据集的测试部分报告困惑度。在十亿词基准上，使用卷积网络和循环网络的神经方法把困惑度从五十一点三降到了三十点零。",
-      "tts": "For much of the twenty tens that experiment was how language modeling papers compared results. Penn Treebank supplied newspaper text, WikiText one hundred and three drew on Wikipedia, and the One Billion Word Benchmark came from machine translation data. Researchers would train on one split of a dataset and report perplexity on the test split of that same dataset. On the billion word benchmark, a neural approach using convolutional and recurrent networks took perplexity from fifty-one point three down to thirty point zero.",
-      "emotion": "E3",
+      "act": 1,
+      "kind": "number",
       "wav": "cues/one_billion_words.wav",
-      "seconds": 34.811,
-      "frames": 2089,
-      "cache_key": "313e58feb6467b22",
-      "reused": false
+      "seconds": 33.45,
+      "frames": 2007
     },
     {
       "id": "webtext_changes_split",
-      "sub": "那时人们还在争论，纯神经网络跟按短词串计数的模型或两者混用的模型相比究竟行不行，这个结果相当醒目。到了二〇一九年，GPT-2 连实验做法也换了。它的训练集叫 WebText，包含四十吉字节的文本，来源是 Reddit 用户分享的链接所指向的网站。那些标准测试集仍然保留，前人的成绩也还能拿来比较。只是这次模型直接参加各项测试，没有先用各数据集自己的训练部分练习。",
-      "tts": "That was striking in a field still debating how a purely neural system compared with word based models that counted short sequences, or with hybrids of the two. In twenty nineteen, GPT two changed the experiment itself. Its training set was WebText, forty gigabytes of text from websites linked to on Reddit. The standard tests remained, along with other people's results for comparison. But this model went straight to their tests without being trained on each of their training splits.",
-      "emotion": "E2",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/webtext_changes_split.wav",
-      "seconds": 33.931,
-      "frames": 2036,
-      "cache_key": "18364c06fa585b90",
-      "reused": false
+      "seconds": 34.6667,
+      "frames": 2080
     },
     {
       "id": "small_corpus_reversal",
-      "sub": "先看规模很小的宾州树库。规模最大的 GPT-2 约有十五亿个参数，在这里的困惑度约为三十五，此前的成绩约为四十六。从更大语料中迁移过来的经验帮了忙，但在十亿词基准上，它没能超过用同分布语料训练的最佳模型。这次比较也没有排除个别段落重合的可能。真正变了的是做实验的办法：可以广泛取材来训练，再到熟悉的基准上应考。",
-      "tts": "Look at what happened on Penn Treebank, a small dataset. The largest GPT two had about one and a half billion parameters, and its perplexity there was about thirty-five against a previous result of about forty-six. Transfer from a much larger body of text helped, but on the billion word benchmark it did not beat the best model trained in distribution. This comparison also leaves open whether any individual passages overlapped. What changed was the practice of training broadly and testing on familiar benchmarks.",
-      "emotion": "E4",
+      "act": 1,
+      "kind": "reveal",
       "wav": "cues/small_corpus_reversal.wav",
-      "seconds": 34.011,
-      "frames": 2041,
-      "cache_key": "37971536c1a0ae8f",
-      "reused": false
+      "seconds": 32.9667,
+      "frames": 1978
     },
     {
       "id": "believers_objective",
-      "sub": "先认真考虑一种看法：也许有困惑度这一个指标就够了。假设我们关心的文本都来自某个真实分布，而我们可以自由选择一个模型分布来刻画它。从这个来源采样，哪怕是模型从未见过的文本，我们也能测出模型给了它多大的概率。在这样的理想实验里，究竟最希望模型还原哪一种分布，答案其实相当明确。",
-      "tts": "Let's take seriously for a moment the idea that perplexity might be all we need. Imagine that there is a true distribution from which the text we care about is drawn, and we are free to choose a model distribution to describe it. We get to measure how much probability the model puts on text sampled from that source, including text it has never seen. In that idealized experiment there is a very definite answer about which distribution we would most like to recover.",
-      "emotion": "E2",
+      "act": 2,
+      "kind": "prose",
       "wav": "cues/believers_objective.wav",
-      "seconds": 33.211,
-      "frames": 1993,
-      "cache_key": "e50ba543a8382016",
-      "reused": false
+      "seconds": 31.3,
+      "frames": 1878
     },
     {
       "id": "entropy_floor",
-      "sub": "模型一旦吻合真实分布，把概率从一种结果挪给另一种，便无法再降低预期的对数损失。偏离之后，某类文本上占到的便宜，平均起来会在别处付出更大的代价。在对数尺度上，下限是真实来源的熵；用自然对数时，困惑度的下限就是这个熵的指数。两把尺的读数不同，却会选出同一个最优模型。",
-      "tts": "If the model matches the true distribution, it cannot improve its expected log loss by shifting probability from one outcome to another. A gain on one kind of text would cost more, on average, somewhere else. On the log scale the floor is the entropy of the source, and on the perplexity scale it is the exponential of that entropy when we use natural logs. The important thing about those two scales is that the same model wins on both of them.",
-      "emotion": "E4",
+      "act": 2,
+      "kind": "reveal",
       "wav": "cues/entropy_floor.wav",
-      "seconds": 33.691,
-      "frames": 2021,
-      "cache_key": "7baf78a59bc8077d",
-      "reused": false
+      "seconds": 29.15,
+      "frames": 1749
     },
     {
       "id": "condition_on_problem",
-      "sub": "GPT-3 问世前，不断扩大模型规模，很像是在为这个想法下注。如果掌握了问题和解法的真实分布，给定一道题，就能抽取解法；给定一个问题，也就能生成答案。照这个想法推到最远，持续压低困惑度终将带来通用智能，尽管当时还很难看见实际成效。可我们关心的任务根本用不上分布中的某些部分，学会那些部分要费多大力气，这番推理没有告诉我们。",
-      "tts": "Before GPT three, scaling language models looked like a bet on this argument. If you had the true distribution of problems and solutions, you could condition on a problem and draw a solution, or condition on a question and generate the answer. On the strongest reading, pushing perplexity down would eventually give us general intelligence, even though the practical gains were hardly obvious then. What the argument doesn't tell us is how much work goes into learning parts of the distribution that our chosen tasks will never use.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "prose",
       "wav": "cues/condition_on_problem.wav",
-      "seconds": 34.891,
-      "frames": 2093,
-      "cache_key": "0a579800ae8114a5",
-      "reused": false
+      "seconds": 29.8333,
+      "frames": 1790
     },
     {
       "id": "stanford_year",
-      "sub": "来看这句话：斯坦福大学创办于一八八五年。读完前半句再预测年份，很像在回答一个关于真实世界的事实问题。但还不知道这句话要说斯坦福时，模型就得为第一个词的预测付出代价，后面表示创办的那个词也要计分。按通常的方法算困惑度，公式无从知道，读这句话的人唯独特别关心年份对不对。",
-      "tts": "Consider the sentence that Stanford was founded in eighteen eighty-five. Predicting the year given what comes before it looks quite a bit like answering a factual question about the world. But a language model is charged for the first word too, before it even knows that the sentence will be about Stanford, and it is charged for the word founded. The ordinary perplexity calculation has no way to tell that the person reading the sentence cared especially about whether the year was right.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "number",
       "wav": "cues/stanford_year.wav",
-      "seconds": 32.171,
-      "frames": 1930,
-      "cache_key": "b6a7ca0d3ac8dc6d",
-      "reused": false
+      "seconds": 34.8667,
+      "frames": 2092
     },
     {
       "id": "score_only_answer",
-      "sub": "还是同一个模型、同一段文本，我们只改评分办法就行。把句子开头当提示给定，只算在这个前提下后面回答的概率。开头仍然非常重要，哪所大学、要问它的哪件事，全靠前半句告诉我们。只是预测开头各词的代价不再计入平均值。这样一来，究竟让哪些词元参与打分，就能体现我们本来要测的任务。",
-      "tts": "We can change the measurement while keeping the model and the text fixed. Supply the beginning of the sentence as a prompt and score the probability of just the response, conditional on that prompt. The beginning still matters enormously since it is what tells us which university and which fact we are talking about. It simply stops contributing its own prediction costs to the average. Now the choice of which tokens to score expresses something about the task we meant to measure.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "prose",
       "wav": "cues/score_only_answer.wav",
-      "seconds": 34.211,
-      "frames": 2053,
-      "cache_key": "7edf9881b895ebf0",
-      "reused": false
+      "seconds": 28.0167,
+      "frames": 1681
     },
     {
       "id": "lambada_missing_word",
-      "sub": "有些基准做了相近的选择，却压根不报困惑度。LAMBADA 这套长语境完形填词数据集让你读一段文字，补上最后缺的那个词。有一题的最后几个词连起来就是：我会想让你有一个什么。我们知道句子是怎么接起来的，可光凭这几个词，还是说不出说话人心里指的是哪样东西。填的词可以直接判对错。可是模型实际接到的任务，仍是在一个特意挑选的位置预测下一个词。",
-      "tts": "Some benchmarks make much the same choice without reporting perplexity at all. In LAMBADA you read a passage and supply its missing final word. The last few words of one prompt are, I will want you to have a blank. We know how the sentence is put together, but those words alone do not name the thing the speaker has in mind. You can mark the prediction right or wrong. Yet the thing you asked the language model to do was to predict the next word at one selected position.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "prose",
       "wav": "cues/lambada_missing_word.wav",
-      "seconds": 32.411,
-      "frames": 1945,
-      "cache_key": "1f5951ce6432f364",
-      "reused": false
+      "seconds": 29.2,
+      "frames": 1752
     },
     {
       "id": "distant_context",
-      "sub": "这些空位是怎么挑出来的，很要紧。如果只看左边紧挨着的几个词就足以填对，我们便无从判断模型是否用过刚读完的整段文字。LAMBADA 专挑需要更广上下文的结尾，于是同样的下一个词预测任务，现在可以用来考察长距离依赖。早期研究 GPT 的人看重它，就是因为对长语境感兴趣的人终于知道该去哪里找证据。",
-      "tts": "It matters how those positions were selected. If the words immediately to the left were enough to identify the missing word, success would tell us little about the model's use of the passage it had just read. LAMBADA selected endings that need broader context, so predicting the next word now probes a long distance dependency. That was attractive to the early GPT work because it gave people interested in long context modeling somewhere specific to look for evidence.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "prose",
       "wav": "cues/distant_context.wav",
-      "seconds": 31.651,
-      "frames": 1899,
-      "cache_key": "e9514b61ece16e84",
-      "reused": false
+      "seconds": 31.5667,
+      "frames": 1894
     },
     {
       "id": "hellaswag_continuation",
-      "sub": "HellaSwag 也是续写测验，但题面看起来不一样：它给出几个可能的结尾，不只留一个空。在那个女人带着巴哥犬待在户外的例子里，狗正在跑，我们要选接下来哪种发展最合适。最后报的是选择题正确率，所以确实没有计算整段文字的困惑度。不过，选出合适结尾所用的许多信息，也正是模型给合理续文分配概率时用得上的信息。",
-      "tts": "HellaSwag looks different on the page because it presents several possible endings rather than a single blank. In the example about a woman outside with a pug, the dog is running around and we have to decide which continuation belongs next. The score is multiple choice accuracy, so we have not literally calculated the perplexity of the passage. Still, to choose an ending that fits, the model can use much the same information that would help it put probability on a plausible continuation.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "prose",
       "wav": "cues/hellaswag_continuation.wav",
-      "seconds": 32.291,
-      "frames": 1937,
-      "cache_key": "72567f77c425ae26",
-      "reused": false
+      "seconds": 32.9667,
+      "frames": 1978
     },
     {
       "id": "blackbox_scores_question",
-      "sub": "现在设想公开困惑度排行榜由你来办。一个团队把模型接口交给你，你发去测试文本，它返回每个实际出现的词的对数概率。你很清楚这些数怎么汇总，也知道成绩往哪个方向走才算好。可是其余候选词分到的概率，你一个也看不见。那有什么能阻止这个服务对你发来的每一个词都报出最漂亮的数字呢？",
-      "tts": "Now imagine being the person who has to run a public perplexity leaderboard. A team offers you access to its language model, you send it the test text, and it sends back log probabilities for the words that occurred. You know exactly how to combine those numbers and which direction a good score should move. But you do not have the rest of the distribution in front of you. What would stop a service from reporting the best possible number on every single word you send it?",
-      "emotion": "E1",
+      "act": 2,
+      "kind": "question",
       "wav": "cues/blackbox_scores_question.wav",
-      "seconds": 32.091,
-      "frames": 1925,
-      "cache_key": "9e131b922b2f817c",
-      "reused": false
+      "seconds": 28.4333,
+      "frames": 1706
     },
     {
       "id": "always_one",
-      "sub": "光凭刚才那一来一回，确实没法阻止。一个服务若总是返回概率一，也就是对数概率零，不管发去什么文本，算出来的困惑度都是一。货真价实的分布不可能给同一前缀之后的每个候选都分配全部概率。这些概率加在一起只能等于一。光把返回的分数验算一遍永远查不出这一点，所以主办方得有办法信任这些数背后的实现，例如直接检查实现本身。",
-      "tts": "Nothing in that particular exchange stops it. A service that always returns probability one, or log probability zero, would appear to achieve a perplexity of one, whatever text you tried. A genuine distribution cannot put all its mass on every alternative that could follow the same prefix. Those probabilities have to sum to one. Checking the arithmetic on the returned scores will never establish that, so the organizer needs some way to trust the implementation behind the numbers, perhaps by inspecting it.",
-      "emotion": "E4",
+      "act": 2,
+      "kind": "reveal",
       "wav": "cues/always_one.wav",
-      "seconds": 35.131,
-      "frames": 2108,
-      "cache_key": "fd8bd002123a9b84",
-      "reused": false
+      "seconds": 32.2833,
+      "frames": 1937
     },
     {
       "id": "outputs_vs_bounds",
-      "sub": "对照看另一类评测：在下游任务上，评测者手头已经有了参考答案。你只把系统实际生成的文本交给我，我自己就能拿它和答案核对。要判断这份回答对不对，我用不着听你解释模型内部给了哪些词多大的概率。有些模型甚至无法直接算出似然，只能算出它的一个界。这时评测是否可信，还取决于所用的数学方法能否保证算出来的确实是个有效的界。",
-      "tts": "Compare that with a downstream task for which the evaluator has a reference answer. You can hand me nothing but the text your system generated and I can check it against that answer myself. I do not need your account of the probabilities inside the model to mark the response. With some models the likelihood is not even directly available, and what you can compute is a bound. Then the evaluation also depends on whether the mathematics used to obtain the bound is valid.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "prose",
       "wav": "cues/outputs_vs_bounds.wav",
-      "seconds": 28.571,
-      "frames": 1714,
-      "cache_key": "6182b6d309c025a4",
-      "reused": false
+      "seconds": 29.9167,
+      "frames": 1795
     },
     {
       "id": "smooth_signal",
-      "sub": "即使困惑度平息不了关于模型好坏的所有争论，继续测它也有很实际的理由。改变训练规模时，损失往往平滑变化，适合拟合缩放规律；同样的变化若只用一连串对错来表示，显露的信息可能少得多。对想预测训练走势的人来说，这些信息很有用。对关心模型在特定情形下究竟能做什么的人来说，最好还是拿一项任务给它做。",
-      "tts": "There is a good practical reason to keep measuring perplexity even if it does not settle every argument about model quality. As we change training scale, the loss tends to vary smoothly, which makes it useful for fitting scaling laws where a string of right or wrong answers might tell us much less. For someone trying to predict how training will go, that is valuable information. For someone asking what the model can actually do in a particular situation, it helps to give it a task.",
-      "emotion": "E2",
+      "act": 2,
+      "kind": "prose",
       "wav": "cues/smooth_signal.wav",
-      "seconds": 33.971,
-      "frames": 2038,
-      "cache_key": "66700aab785ce7bb",
-      "reused": false
+      "seconds": 31.3,
+      "frames": 1878
     },
     {
       "id": "exam_sets_subject",
-      "sub": "在日常对话里很难预先定下来的事情，出考卷的人却能一一安排。可以先定科目，决定答题需要怎样的准备，还可以把题目写到只有一个明确的正确答案。最后这一点让考卷出好之后特别容易批改。人们借用考试来评语言模型，部分原因就在这里。等模型看到第一道题时，出题人早已做了许多工作，阅卷这才显得轻松。",
-      "tts": "An exam setter has choices you rarely get in ordinary conversation. You can decide the subject in advance, choose how much preparation the questions should require and write them so there is an unambiguous correct answer. That makes the finished exam remarkably easy to grade. These are some of the reasons people borrowed exams for language models. The convenience comes from doing quite a bit of the work before the first model ever sees a question.",
-      "emotion": "E2",
+      "act": 3,
+      "kind": "prose",
       "wav": "cues/exam_sets_subject.wav",
-      "seconds": 29.331,
-      "frames": 1760,
-      "cache_key": "f43c56dc8310291e",
-      "reused": false
+      "seconds": 31.6,
+      "frames": 1896
     },
     {
       "id": "mmlu_few_shot",
-      "sub": "二〇二〇年，MMLU 的作者想验证一个大胆的猜想：语言模型也许不只会写流畅的英语。研究生和本科生从公开来源收集了五十七门学科的试题，从数学、历史一直到法律和道德。测试 GPT-3 时，他们先报科目，给几组有答案的例题展示格式，最后再给一道新题。测验名字里写的是语言理解，答起来却很需要学科知识和推理。",
-      "tts": "In twenty twenty the authors of MMLU made a bet that a language model might do more than generate fluent English. Graduate and undergraduate students gathered publicly available questions across fifty-seven subjects, ranging from mathematics and history to law and morality. To test GPT three they named the subject, gave it several questions with their answers as examples, and then supplied a new question. A benchmark called language understanding was asking for quite a lot of subject knowledge and reasoning.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "number",
       "wav": "cues/mmlu_few_shot.wav",
-      "seconds": 33.491,
-      "frames": 2009,
-      "cache_key": "980b40cdf886d60a",
-      "reused": false
+      "seconds": 35.9833,
+      "frames": 2159
     },
     {
       "id": "mmlu_ceiling",
-      "sub": "在那个时候，光是模型能读完这整个提示并给出像样的回答，就已经是值得注意的结果。小模型只比猜略好，大规模的 GPT-3 则明显更强。后来系统逐渐进步，课上展示的图里，原卷成绩已经进了百分之九十多的区间。点开具体作答，看看它到底错了什么，依然能学到东西。不过榜首附近，还能用来拉开差距的余地确实越来越窄了。",
-      "tts": "At the time, even getting a language model to do something sensible with that whole prompt was an interesting result. Small models barely cleared the level you could get by guessing, while the large GPT three model did noticeably better. As later systems improved, scores on the original exam reached the nineties on the chart shown in class. You can still learn something by opening individual predictions and looking at the mistakes. But the remaining space near the top of that chart is getting rather narrow.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "prose",
       "wav": "cues/mmlu_ceiling.wav",
-      "seconds": 33.091,
-      "frames": 1985,
-      "cache_key": "3a62f3ddb51f265f",
-      "reused": false
+      "seconds": 34.3333,
+      "frames": 2060
     },
     {
       "id": "pro_changes_test",
-      "sub": "MMLU-Pro 既改了题，也改了作答条件。作者剔除有毛病或过分简单的题，把每题四个选项扩到最多十个，靠运气蒙对的机会就小得多。他们还让模型先推理再选字母，这在早年的测评里并非常规做法。尽管多了推理机会，报告中的模型正确率仍下降了百分之十六到三十三。同一项测验完全可以一边提高题目难度，一边给答题者更好的作答条件。",
-      "tts": "MMLU Pro changed both the questions and the conditions for answering them. Its authors removed noisy or trivial items and expanded the alternatives from four to as many as ten, which makes a lucky guess much less rewarding. They also let the model reason through a question before committing to a letter, an unusual procedure in the original evaluations. Reported accuracies fell by sixteen to thirty-three percent despite that opportunity to reason. Harder questions can coexist with a more helpful answering procedure.",
-      "emotion": "E4",
+      "act": 3,
+      "kind": "reveal",
       "wav": "cues/pro_changes_test.wav",
-      "seconds": 35.851,
-      "frames": 2151,
-      "cache_key": "3b578dd5d2c6a6ee",
-      "reused": false
+      "seconds": 37.5667,
+      "frames": 2254
     },
     {
       "id": "moving_exam_target",
-      "sub": "可换新卷拉开分差的效果并没持续多久。课上展示的 MMLU-Pro 成绩曲线里，早期成绩约为百分之三十三，后来约为百分之八十八，已经接近九成。面对这样的走势，可以换个角度定义难度。如果一个外行上网几分钟就能查到答案，读过大量网页的模型可能也不必做多少推理。这就是设计 GPQA（防搜索博士级问答）的初衷。",
-      "tts": "The respite was temporary. On the Pro chart an early score is around thirty-three percent and a later one is around eighty-eight, already close to ninety. One response to that pattern is to ask a different question about difficulty. If somebody outside a field can look up the answer in a few minutes, a model trained on much of the web may not have to do very much reasoning either. That is the motivation behind a graduate level test called GPQA.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "prose",
       "wav": "cues/moving_exam_target.wav",
-      "seconds": 28.971,
-      "frames": 1738,
-      "cache_key": "7beb5185150d302d",
-      "reused": false
+      "seconds": 31.1667,
+      "frames": 1870
     },
     {
       "id": "google_proof_question",
-      "sub": "给题目贴上研究生难度的标签很容易。要证实本领域专家答得出，别人用搜索引擎却不能从网页上直接抄出答案，就费事得多。GPQA 团队通过 Upwork 平台聘请了六十一位博士级专家，由他们编写试题、审核题目。出题人当然知道自己预设的答案，但也可能默认了某个条件，换个人读就看不出来。要把一道题收入筛选最严的子集，你会先比较哪些人的作答？",
-      "tts": "Calling a question graduate level is easy. Establishing that a specialist can answer it, while somebody with a search engine cannot simply pick the answer off a page, takes considerably more work. The GPQA team recruited sixty-one doctoral specialists through Upwork to write and check questions. A writer knows the intended answer, of course, but may also have silently assumed something that a second reader would miss. Whose answers would you want to compare before putting a question in the most selective part of the test?",
-      "emotion": "E1",
+      "act": 3,
+      "kind": "question",
       "wav": "cues/google_proof_question.wav",
-      "seconds": 36.931,
-      "frames": 2216,
-      "cache_key": "720f25a00e9c24e4",
-      "reused": false
+      "seconds": 31.1,
+      "frames": 1866
     },
     {
       "id": "diamond_review",
-      "sub": "先请一位专家拟题，交给同行提意见，让出题人修改，再做一次专家复核。然后请本专业以外的人用谷歌搜索，试着回答同一道题。要入选 GPQA 的 Diamond 子集，两位专家的核验结果必须一致，非专家当中最多只能有一人答对。接连请不同的人独立读题，做到了光贴一个难字做不到的事。一道题能否入选，取决于这些读者实际能不能解出来。",
-      "tts": "Start with a specialist's draft, get an expert's feedback, let the writer revise, and have it reviewed again. Then let people outside the specialty try the question with access to Google. For the Diamond subset, the two expert validators must agree and at most one of the nonexperts may get the answer right. That sequence of independent readings is doing something the label hard could never do. It ties admission to the subset to what particular readers actually managed to solve.",
-      "emotion": "E4",
+      "act": 3,
+      "kind": "reveal",
       "wav": "cues/diamond_review.wav",
-      "seconds": 33.331,
-      "frames": 2000,
-      "cache_key": "5fa1929ed7a37733",
-      "reused": false
+      "seconds": 34.0,
+      "frames": 2040
     },
     {
       "id": "gpqa_baselines",
-      "sub": "在 GPQA 最初公布的比较结果里，博士级专家答对了百分之六十五。外行即便有大约半小时，还能用谷歌搜索，也只答对百分之三十四，而同场参加测试的 GPT-4 答对了百分之三十九。别忘了，四选一随便猜也有四分之一的机会答对。课上接着展示了很久以后的榜单，读数约为百分之九十四。即使一套题已难以区分最强的模型，开发小模型或研究成绩怎样随规模变化时，它仍然有用。",
-      "tts": "On the original GPQA comparison, doctoral experts answered sixty-five percent correctly. Nonexperts, even with about half an hour and access to Google, reached thirty-four percent, and GPT four reached thirty-nine percent. Keep in mind that a random guess on a four choice question succeeds a quarter of the time. The lecture then shows a much later leaderboard reading of about ninety-four percent. A test that no longer separates the very strongest models can still be useful for developing smaller ones or for studying how performance scales.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "number",
       "wav": "cues/gpqa_baselines.wav",
-      "seconds": 36.011,
-      "frames": 2161,
-      "cache_key": "1ccf3df08af79a00",
-      "reused": false
+      "seconds": 32.3833,
+      "frames": 1943
     },
     {
       "id": "question_in_training",
-      "sub": "面对这些不断上涨的分数，教室里有位同学提出了一个更根本的疑问。如果不清楚模型用什么训练，怎样知道它答对是因为掌握了知识，还是以前见过原题？只看分数，我们通常无从知道。就算没人特意把题库文件放进去，题目也可能改自模型读过的另一份材料。只查测试题有没有被原样复制，就会漏掉这种可能。",
-      "tts": "A student raises a more basic objection to those climbing scores. If we do not know what went into a model's training set, how do we know that answering the questions reflects knowledge rather than prior exposure to the questions themselves? We usually do not know from the score alone. And even if nobody deliberately added the benchmark file, a question may have been derived from another source that the model did read. Searching for a literal copy of the test would miss that possibility.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "prose",
       "wav": "cues/question_in_training.wav",
-      "seconds": 32.331,
-      "frames": 1940,
-      "cache_key": "51028c82468526b2",
-      "reused": false
+      "seconds": 29.05,
+      "frames": 1743
     },
     {
       "id": "last_exam_incentives",
-      "sub": "人类最后一场考试（HLE）把征题的规模又扩大了。它收录两千五百道题，横跨许多学科，既有图像也有文字，除选择题之外还可以用简短文字作答。总额五十万美元的奖金，加上在论文上共同署名的机会，给了出题人贡献真正难题的不同动力。投稿要经过多轮审阅，还会拿去测前沿模型，借此筛选。最后考卷有多难，部分取决于哪些题目经得住这样的筛选，解读最初的分数时得记住这一点。",
-      "tts": "Humanity's Last Exam recruited question writers on a different scale. It contains twenty-five hundred questions across many subjects, includes images as well as text, and allows short answers alongside multiple choice. A prize pool of half a million dollars and the offer of coauthorship gave people different reasons to submit something genuinely challenging. Submissions went through several reviews and were screened against frontier models. Difficulty here is partly a result of which questions survived that process, something to remember when reading the first scores.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "number",
       "wav": "cues/last_exam_incentives.wav",
-      "seconds": 37.411,
-      "frames": 2245,
-      "cache_key": "a71e6e204dc490b2",
-      "reused": false
+      "seconds": 33.2,
+      "frames": 1992
     },
     {
       "id": "private_exam_snapshot",
-      "sub": "主办方还私下留了一套题，公布基准时不至于把每道题都公开。如果必须通过某家服务测模型，私题也总得发过去，所以服务怎样处理这些请求仍然重要。课上展示的早期成绩只有个位数，后来的图表上是百分之六十四点七。先前几套考题逐渐接近满分时，在这一成绩之上，这套考卷依然留有不小的空间。",
-      "tts": "The organizers also kept a private set so that publishing the benchmark would not immediately expose every question. Even a private question has to be sent somewhere if you want to evaluate a model through its service, so what happens to those requests still matters. The early results were in the single digits, and the later chart shows sixty-four point seven percent. This exam still had room above that score, even as several earlier exams were approaching their ceilings.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "prose",
       "wav": "cues/private_exam_snapshot.wav",
-      "seconds": 33.691,
-      "frames": 2021,
-      "cache_key": "1307d462030a96a8",
-      "reused": false
+      "seconds": 30.1833,
+      "frames": 1811
     },
     {
       "id": "grade_a_letter",
-      "sub": "选择题当然可以很难。这种形式限制的是能问什么，而用户找助手帮忙时，常常提出没有唯一正确答案的开放问题。有位同学问，正确率具体怎么计算？模型可以直接给一个字母，也可以先推理很久再给字母，评测者从回答里提取选项，然后核对答案。连提取方式都会影响成绩，而这一招还解决不了日常对话要怎样评分的问题。",
-      "tts": "Multiple choice can plainly be difficult. What the format restricts is the sort of question you can ask, whereas people using an assistant often have an open ended request without a single correct answer. A student asks how accuracy is computed. The model might simply produce a letter, or it might reason at length before giving one, but the evaluator extracts a choice and compares it with the key. Even that extraction can change a score, and it will not solve the problem of grading an ordinary conversation.",
-      "emotion": "E2",
+      "act": 3,
+      "kind": "prose",
       "wav": "cues/grade_a_letter.wav",
-      "seconds": 34.291,
-      "frames": 2057,
-      "cache_key": "4eeea21bc2b6d13c",
-      "reused": false
+      "seconds": 31.9167,
+      "frames": 1915
     },
     {
       "id": "beet_salad",
-      "sub": "假设我打算做一份甜菜沙拉，想请你推荐一下：哪些香草放进去会好吃，哪些跟甜菜的味道不太搭。这道题有很多说得通的答法，而我手上并没有一段可以逐字核对的标准答案。实际上，我就是拿不准沙拉里该放什么才来求助的。我们需要一种办法来判断建议好不好，而不是看回答的人能不能一字不差地猜中我心里那句话。",
-      "tts": "Suppose I want to make a beet salad and ask which herbs would work well in it and which ones would not. There are plenty of sensible ways to answer that question, and I have not written down a correct paragraph against which to compare them. In fact, I am asking for help precisely because I am unsure what to put in the salad. We need a way to judge an answer that does not require guessing the exact string of words I had in mind.",
-      "emotion": "E2",
+      "act": 4,
+      "kind": "prose",
       "wav": "cues/beet_salad.wav",
-      "seconds": 27.171,
-      "frames": 1630,
-      "cache_key": "48ac635c01aa80e2",
-      "reused": false
+      "seconds": 31.5167,
+      "frames": 1891
     },
     {
       "id": "two_anonymous_answers",
-      "sub": "Chatbot Arena 想了个办法，直接请最初发问的人来评。访问者输入平常想问的问题，会收到两个随机选出的模型的回答，模型名字暂不显示。他可以选第一份、选第二份，也可以表示两份一样好或两份都不好。这样每次比较都对应一个人自己想问的具体问题，不用让他凭空给回答定个等级。",
-      "tts": "Chatbot Arena found a way to ask the person who supplied the prompt in the first place. Someone visiting the site can type an ordinary request and receive two responses from randomly selected models without seeing their names. The visitor can prefer the first answer, prefer the second, or indicate that the answers are equally good or both bad. Each visit now supplies a comparison tied to something a person chose to ask, rather than a grade assigned in the abstract.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "prose",
       "wav": "cues/two_anonymous_answers.wav",
-      "seconds": 32.491,
-      "frames": 1949,
-      "cache_key": "12a92c2e6dac960d",
-      "reused": false
+      "seconds": 34.1667,
+      "frames": 2050
     },
     {
       "id": "ratings_from_votes",
-      "sub": "把这些票合在一起，就能给模型估出 Elo 等级分，跟用对局的胜负估计棋手的等级分类似。给每个模型一个等级分，两者的分差决定前者回答获选的概率。前者相对后者的分数越高，这个概率就应当平滑上升。用实际投票来拟合各个评分，让已经观察到的比较结果在这个模型下更可能发生。于是模型名字旁边的那个数，就是从许多次这样的交锋里推出来的。",
-      "tts": "The votes can be turned into Elo ratings, much as chess players are rated from the results of their games. Give each model a rating and let the difference between two ratings determine the probability that one answer will be preferred. Increasing the first rating relative to the second should raise that probability smoothly. Fit the ratings so that the comparisons people actually made are likely under the model. The number by a model's name is then a summary inferred from many such encounters.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/ratings_from_votes.wav",
-      "seconds": 33.811,
-      "frames": 2029,
-      "cache_key": "4564a8b300905771",
-      "reused": false
+      "seconds": 31.2667,
+      "frames": 1876
     },
     {
       "id": "visitors_are_a_sample",
-      "sub": "竞技场有一个吸引人的地方：访问者带着自己的问题来，就能免费用模型。他们有理由真心求助，因此问题不必都出自专门设计测验的人。不过，究竟是哪些人来到这个特定网站，我们其实知道得很有限。就算有些人口统计资料也说不全，还可能有人发垃圾信息，或是有意让某个参评模型看起来更好。",
-      "tts": "One attraction of the Arena is that people get free access to a model by bringing a prompt of their own. They have a reason to ask for something useful, so the questions need not all come from someone trying to design a test. But the people who find their way to this particular site are a population we know rather little about. Demographics help only so far, and there can be spam or people with an interest in making one entrant look good.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "prose",
       "wav": "cues/visitors_are_a_sample.wav",
-      "seconds": 28.811,
-      "frames": 1729,
-      "cache_key": "72672fde6d1697ee",
-      "reused": false
+      "seconds": 34.6667,
+      "frames": 2080
     },
     {
       "id": "preference_question",
-      "sub": "给棋手评等级分，结果很清楚：要么一方获胜，要么下成和棋。不管两人的棋风有多不同，每盘棋给评分系统提供的都是同一类证据。在竞技场里，哪份回答好由提问者说了算，他比外面的裁判更清楚自己原本想解决什么问题。但如果他正因为不知道答案才来求助，这一票究竟能说明什么？",
-      "tts": "For a chess rating, the outcome is clear: one player wins, or the game is drawn. However differently two people play, the rating system gets the same kind of evidence from each game. In the Arena it is the person with a question who tells us which response is better, and that person knows something no outside judge knows quite as well, namely what they wanted. But if they came because they did not know the answer, what exactly can their vote establish?",
-      "emotion": "E1",
+      "act": 4,
+      "kind": "question",
       "wav": "cues/preference_question.wav",
-      "seconds": 31.931,
-      "frames": 1916,
-      "cache_key": "71859a3bebe87bd5",
-      "reused": false
+      "seconds": 28.9,
+      "frames": 1734
     },
     {
       "id": "pleasant_or_correct",
-      "sub": "它确实能说明提问的人更喜欢哪一份回答，这一点是我们实际观察到的。它却没有说清，获选靠的是事实准确、文风合意，还是顺着用户原有的想法说。用户能看出回答有没有切中所问，却未必能核实其中一条要紧的事实。一个迎合用户的模型因此可能赢过更坦率的回答。偏好和正确性就这样折进了同一张选票。",
-      "tts": "It establishes which response the person preferred, and that is a real observation. It does not tell us whether they preferred it for its accuracy, for the way it was written, or because it agreed with something they already believed. A user can recognize an answer that addresses the intended question while being unable to check a crucial fact in it. A model that flatters the user can therefore win a comparison against a more candid answer. Preference and correctness have been folded into a single vote.",
-      "emotion": "E4",
+      "act": 4,
+      "kind": "reveal",
       "wav": "cues/pleasant_or_correct.wav",
-      "seconds": 32.091,
-      "frames": 1925,
-      "cache_key": "df07d4d1d5099426",
-      "reused": false
+      "seconds": 29.9833,
+      "frames": 1799
     },
     {
       "id": "sparse_match_graph",
-      "sub": "用两两比较还有一个实际好处。没有哪位访问者必须读遍所有模型的回答，也不必把每一道题都发给全体模型。把模型看成点，两者有过交锋，就在这两个点之间连一条线。只要比较关系构成的图连通，对局稀疏也可以估出等级分。新模型可以通过和已有模型交手加入，新问题也可以随用户到来而进入比较。",
-      "tts": "There is an important practical payoff to using comparisons. No visitor has to read answers from every model, and no single prompt has to be sent to every entrant. Think of models as points and a set of matches as a line connecting the two models involved. As long as the comparison graph is connected, ratings can be estimated from a sparse collection of matches. A new model can join through comparisons with existing ones, and new prompts can enter as people bring them.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "prose",
       "wav": "cues/sparse_match_graph.wav",
-      "seconds": 32.291,
-      "frames": 1937,
-      "cache_key": "deca7b014d5096f5",
-      "reused": false
+      "seconds": 30.1167,
+      "frames": 1807
     },
     {
       "id": "alpaca_reference",
-      "sub": "AlpacaEval 采用了另一种比较办法。它从多个来源收了固定的八百零五条指令，拿待测模型的回答和基准模型的回答作比较。在这里，先让 GPT-4 Preview 生成一份参照回答，再让同一个模型当裁判，判断两份回答中哪一份更好。这样就可以不等访问者投票，直接得到胜率。与此同时，裁判自己喜欢什么，也会直接反映到分数上。",
-      "tts": "AlpacaEval makes a different trade. It has a fixed collection of eight hundred and five instructions drawn from various sources and compares a candidate response with the response from a baseline model. In the setup described here, GPT four Preview produces the baseline response and GPT four Preview is also asked to decide which response wins. That makes it possible to get a win rate without waiting for visitors to vote. It also gives the judge's particular tastes a direct route into the score.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/alpaca_reference.wav",
-      "seconds": 33.771,
-      "frames": 2026,
-      "cache_key": "eb5cf9f1884424ee",
-      "reused": false
+      "seconds": 34.95,
+      "frames": 2097
     },
     {
       "id": "length_reward",
-      "sub": "裁判的一个偏好是喜欢长回答。微调过的模型多写些文字就能在榜上往前走，尽管写得更长未必更好地完成了指令。后来的版本用回归估计，两份回答的长度差对偏好贡献了多少。这样就能估计，假如两份回答一样长，裁判会更偏向哪一份。要从指标里剥离这份优势，并不必把原本写好的回答截短。",
-      "tts": "One of those tastes turned out to be a preference for long answers. Fine tuned models could climb the leaderboard by producing more text, even though a longer answer was not necessarily a better answer to the instruction. A later version used regression to estimate how much the difference in length contributed to the preference. You can then estimate the preference at equal lengths. Statistically controlling for that advantage doesn't require cutting either original answer short.",
-      "emotion": "E4",
+      "act": 4,
+      "kind": "reveal",
       "wav": "cues/length_reward.wav",
-      "seconds": 33.251,
-      "frames": 1995,
-      "cache_key": "e68e09e4cc95b96d",
-      "reused": false
+      "seconds": 31.6,
+      "frames": 1896
     },
     {
       "id": "metric_for_a_metric",
-      "sub": "这又带出了一个更难的问题：指标本身好不好？一种检验办法是和竞技场的人类偏好排名对照，课上这次比较里，控制回答长度后，AlpacaEval 的排名与人类偏好排名之间的相关系数达到了零点九八。如果想低成本地近似这些人类投票，这个结果颇为鼓舞。不过，相关系数是在一组特定模型上测出来的。换一批模型就未必如此，特别是当参评者已经强过裁判的时候。",
-      "tts": "That raises a harder question about the metric itself. One check is to compare its rankings with human preferences from the Arena, and the length controlled AlpacaEval ranking had a correlation of zero point nine eight in the comparison discussed here. That is encouraging if you want an inexpensive substitute for human votes. The correlation was measured on a particular collection of models, however. It need not carry over to a different collection, especially if the candidates have become stronger than the judge.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/metric_for_a_metric.wav",
-      "seconds": 34.171,
-      "frames": 2050,
-      "cache_key": "7b521d72628b11ec",
-      "reused": false
+      "seconds": 32.7,
+      "frames": 1962
     },
     {
       "id": "wildbench_checklist",
-      "sub": "WildBench 把另一批真实请求交给模型裁判。作者从一百万段人机对话中选了一千零二十四例，针对每项任务单独列出一张检查清单，让担任裁判的 GPT-4 Turbo 照着清单核对回答。裁判现在有具体要求可核对，不必在毫无约定的情况下笼统判断回答好不好。它报告的排名与竞技场的相关系数是零点九五。跟现有指标一致，确实值得参考，但竞技场本身也不能为每道题给出标准答案。",
-      "tts": "WildBench joined another source of real requests to a model judge. Its authors selected one thousand and twenty-four examples from a million human and chatbot conversations and guided the GPT four Turbo judge with a checklist tailored to each task. Instead of asking whether the response was good in some unspecified sense, the judge has particular requirements to inspect. The reported correlation with the Arena was zero point nine five. Agreement with an existing measure is a useful check, but the Arena itself is not an answer key.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/wildbench_checklist.wav",
-      "seconds": 40.691,
-      "frames": 2441,
-      "cache_key": "4374b3b1756e9cae",
-      "reused": false
+      "seconds": 37.6,
+      "frames": 2256
     },
     {
       "id": "direction_not_absolute",
-      "sub": "两份回答很接近时，读者也许仍能指出哪一份稍微更切合请求。可要是换个问法，让同一位读者按十分制给这份回答打分，他该给七分还是八分，其实取决于一套双方未必约定过的评分标准。比较两份回答、给裁判评分细则、核对不同裁判的判断是否一致，各有不同的用处。不管裁判是人还是模型，我们还是得告诉他们究竟该留意什么。",
-      "tts": "When two answers are close, a reader may still be able to say that one serves the request a little better. Asking the same reader to decide whether that answer deserves a seven or an eight out of ten imports a scale they may never have agreed to use. Comparing answers, giving judges a rubric and checking across judges can each help for a different reason. Whether the judges are people or models, we still have to tell them what we want them to attend to.",
-      "emotion": "E2",
+      "act": 4,
+      "kind": "prose",
       "wav": "cues/direction_not_absolute.wav",
-      "seconds": 30.771,
-      "frames": 1846,
-      "cache_key": "6aad3751ac40c718",
-      "reused": false
+      "seconds": 34.5833,
+      "frames": 2075
     },
     {
       "id": "from_text_to_action",
-      "sub": "到这里为止，接受评判的往往是模型说的一段话。可有些任务要的是外部世界发生改变，比如把一段软件改好。此时语言模型是智能体的一部分，旁边的运行框架决定什么时候调用模型、给它看什么信息、让它用哪些工具。你关心的输出可能跟最后一条消息完全是两回事。你要看的很可能是任务结束时，软件究竟变成了什么样。",
-      "tts": "So far the object being judged has usually been something the model said. Consider a task where the requested result is a change in the world, like a change to a piece of software. The language model is now part of an agent, together with a scaffold that decides when to call it, what information it sees and which tools are available. The output you care about might not be the last message at all. It might be the state the software is left in.",
-      "emotion": "E2",
+      "act": 5,
+      "kind": "prose",
       "wav": "cues/from_text_to_action.wav",
-      "seconds": 31.011,
-      "frames": 1861,
-      "cache_key": "5011b0338f54e461",
-      "reused": false
+      "seconds": 35.4333,
+      "frames": 2126
     },
     {
       "id": "repository_and_issue",
-      "sub": "SWE-bench 把这种改变说得很具体。最初的基准从十二个 Python 代码仓库收集了两千二百九十四项任务，每一项都把一个版本的代码同该项目在 GitHub 上的一份问题描述配在一起。要交的是一份建议采用的补丁，就像平常提交合并请求那样。只把问题的来龙去脉解释得再漂亮也交不了卷。必须有一份可以应用到仓库、在仓库里核查的修改。",
-      "tts": "SWE-bench makes that change quite concrete. The original benchmark collected two thousand two hundred and ninety-four tasks across twelve Python repositories, pairing a codebase with the description of a GitHub issue from that project. The requested deliverable is a proposed patch of the sort one might submit in a pull request. An eloquent diagnosis of the issue by itself does not complete the task. There has to be an edit that can be applied to the repository and checked there.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "number",
       "wav": "cues/repository_and_issue.wav",
-      "seconds": 32.611,
-      "frames": 1957,
-      "cache_key": "1867ffe342fad4ca",
-      "reused": false
+      "seconds": 31.35,
+      "frames": 1881
     },
     {
       "id": "repair_without_regression",
-      "sub": "这份补丁做得怎样，可以用测试套件来判断。修改之前，针对所报问题的某些测试过不了。应用修改之后，这些测试应当通过，原来就通过的也应该继续通过。两部分都重要，要是修好报错的地方却弄坏本来能用的功能，很难让人满意。这样一来，文字截然不同的两份补丁也可以得到同样的分数。它们相同的是测试实际检查到的行为。",
-      "tts": "The test suite gives that patch a fairly clear interpretation. Before the change, certain tests for the reported problem fail. After applying the proposed change, those tests should pass and tests that already passed should still pass. Both parts matter, since it is little consolation to remove the reported failure by breaking something that used to work. Now two different patches can receive the same credit even if their text is quite different. What they have in common is the behavior the tests checked.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "prose",
       "wav": "cues/repair_without_regression.wav",
-      "seconds": 34.531,
-      "frames": 2072,
-      "cache_key": "5ce39f433fd30983",
-      "reused": false
+      "seconds": 28.7167,
+      "frames": 1723
     },
     {
       "id": "verified_time_series",
-      "sub": "仔细看屏幕上究竟是哪一张榜。这里用的是 SWE-bench Verified，里面的任务都经过了复核，为什么要做这一版，我们稍后再看。梁老师从图中读到，二〇二四年大约是百分之十六，后来约为百分之九十三。这些数字指在这套测试的判定下解决了多少比例的任务。它们告诉我们的，与请模型写一段像模像样的修复建议相当不同。",
-      "tts": "Look closely at which leaderboard is on the screen. It is SWE-bench Verified, a reviewed collection of tasks, and we will come back to why people wanted that version. Liang reads a result around sixteen percent in twenty twenty-four and a later result around ninety-three percent on the displayed chart. Those numbers refer to tasks resolved under the benchmark's tests. They tell a rather different story from asking a model to write a convincing paragraph about how it would fix an issue.",
-      "emotion": "E4",
+      "act": 5,
+      "kind": "reveal",
       "wav": "cues/verified_time_series.wav",
-      "seconds": 32.971,
-      "frames": 1978,
-      "cache_key": "ff25c13d49bd01fc",
-      "reused": false
+      "seconds": 35.1167,
+      "frames": 2107
     },
     {
       "id": "terminal_environment",
-      "sub": "Terminal-Bench 把环境扩展到修复仓库问题之外。许多计算机工作都能在终端里完成，因此差别很大的任务也能通过同一种界面操作机器。课上说到有九十三位贡献者，Terminal-Bench 第二版收录了八十九项任务。据估计，人来做这些工作，短则约一小时，长则超过一周，要看是什么任务、做的人有多少经验。跟回复一条聊天消息相比，这里的时间尺度很不一样。",
-      "tts": "Terminal Bench broadens the environment beyond an issue in a software repository. A terminal is a common interface for many kinds of computer work, so different tasks can use the same means of interacting with a machine. The lecture describes ninety-three contributors and eighty-nine tasks in Terminal Bench version two. Estimated human completion times range from about an hour to over a week, depending on the work and the person's experience. That is a rather different timescale from replying to a chat prompt.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "number",
       "wav": "cues/terminal_environment.wav",
-      "seconds": 36.571,
-      "frames": 2194,
-      "cache_key": "5f96b6caa1e46eb5",
-      "reused": false
+      "seconds": 33.9833,
+      "frames": 2039
     },
     {
       "id": "same_model_question",
-      "sub": "假设你想用终端榜来挑最会做计算机工作的语言模型。你在两行中看到了相同的模型名，两行的正确率却不同。终端可以完全一样，那组模型权重也可以相同，但产生两次提交的配置中总有哪里不一样。要把功劳算给模型，或者把失误怪到模型头上，你会先去核对这两行里的另一个什么名字？",
-      "tts": "Suppose you are reading that terminal leaderboard to decide which language model handles computer work best. You find the same model name on two rows, but the rows do not report the same accuracy. The terminals can be the same and the weights behind the name can be the same, yet something in the arrangement that produced the submissions must be different. Before crediting or blaming the language model, which other name on those rows would you check?",
-      "emotion": "E1",
+      "act": 5,
+      "kind": "question",
       "wav": "cues/same_model_question.wav",
-      "seconds": 30.011,
-      "frames": 1801,
-      "cache_key": "ee337b7d85dfa9fc",
-      "reused": false
+      "seconds": 26.3167,
+      "frames": 1579
     },
     {
       "id": "scaffold_changes_result",
-      "sub": "要看的是智能体的名字，更具体地说，是模型外面的运行框架。同一个底层模型装进两个系统，实际完成的有效工作可以不同。下一次调用能看到哪些信息由框架决定，两个系统接下来作出的决定也就未必一样。这层区别光是仔细阅读榜单上每一行的系统名字，就已经看得出来。不必改动权重，得分也可能改变。",
-      "tts": "It is the name of the agent, or more specifically the scaffold built around the model. The leaderboard can have two systems with the same underlying model that do different amounts of useful work. Decisions about which information reaches the next call belong to the scaffold, and that call need not lead to the same next decision in the two systems. This distinction is already visible from reading the rows. You do not have to change the weights to change the score.",
-      "emotion": "E4",
+      "act": 5,
+      "kind": "reveal",
       "wav": "cues/scaffold_changes_result.wav",
-      "seconds": 31.531,
-      "frames": 1892,
-      "cache_key": "76f4f48e01dd3e8b",
-      "reused": false
+      "seconds": 27.7,
+      "frames": 1662
     },
     {
       "id": "cybench_evidence",
-      "sub": "CyBench 的题目来自原本就有人参加的网络安全竞赛。四十道夺旗挑战各有特定的标记字符串，可以在竞赛环境里作为任务完成的可核查凭据。这样就能按结果给分，不必评一份书面报告写得流不流畅。难度还有一个人类参照：从开赛到第一位参赛者解出题花了多久。是否成功完成，和人类首次解出花了多长时间，是两种不同的测量。",
-      "tts": "CyBench takes its tasks from cybersecurity competitions that people were already entering. It contains forty capture the flag challenges, each with a distinctive string that provides checkable evidence of completion in the competition environment. You can score the outcome without judging the fluency of a written account. There is a human reference for difficulty, the time until the first competitor solved it. A correct completion and a fast first human solution are two different measurements.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "number",
       "wav": "cues/cybench_evidence.wav",
-      "seconds": 31.891,
-      "frames": 1913,
-      "cache_key": "d236479b26dfd428",
-      "reused": false
+      "seconds": 31.3833,
+      "frames": 1883
     },
     {
       "id": "solved_benchmark",
-      "sub": "在 CyBench 早期公布的评测结果里，表现最好的系统大约只完成百分之十。到录课时，梁老师说这套挑战已经被全部解出。有意思的地方在于，试题还是认得出来的那套，受测的系统却已大不相同。即便在早期的运行框架里，一道题做下去，任务的过程记录也可能比最初的问题长得多。因此，要说明榜上的一行代表什么，只说它用的是哪个文本生成模型还不够。",
-      "tts": "The early CyBench results were around ten percent for the best systems shown. By the time of the lecture, Liang describes that set of challenges as completely solved. The interesting contrast is that the test stayed recognizable while the systems being measured changed substantially. Even in an early scaffold, the history of a task could grow much longer than the question that started it. A good description of a leaderboard entry therefore has to say more than which model produced its text.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "prose",
       "wav": "cues/solved_benchmark.wav",
-      "seconds": 34.571,
-      "frames": 2074,
-      "cache_key": "ad95826420737180",
-      "reused": false
+      "seconds": 31.8667,
+      "frames": 1912
     },
     {
       "id": "kaggle_submission",
-      "sub": "MLE-bench 从 Kaggle 平台选了七十五项竞赛来考实际的机器学习工作。系统先读任务描述、查看数据、编写代码和训练模型，最后交出竞赛能够评分的结果。这里的提交物是一段实验工作的产出，光是口头建议做什么实验还不够。顺着榜单往下看，一些熟悉的语言模型会反复出现。哪怕同属这一类任务，围绕它们构建的智能体仍然表现各异。",
-      "tts": "MLE-bench asks for machine learning work using seventy-five Kaggle competitions. A system can read the task description, inspect the data, write code and train a model before it submits something that the competition can grade. Here the submission is the end of a piece of experimental work, rather than a verbal suggestion for an experiment. Looking down the leaderboard, familiar language models appear several times. There is still substantial variation among the agents built around them, even within this one family of tasks.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "number",
       "wav": "cues/kaggle_submission.wav",
-      "seconds": 35.531,
-      "frames": 2132,
-      "cache_key": "38908d8054bc5deb",
-      "reused": false
+      "seconds": 32.4167,
+      "frames": 1945
     },
     {
       "id": "plan_and_delegate",
-      "sub": "工作一旦拉长，运行框架就要解决一个非常实际的问题。要是所有信息都堆进一条不断增长的历史，下一次调用就得从所有已经发生的事情里找出还有什么没做。列出明确计划，系统便能逐项勾掉已经完成的工作。把一小块工作交给上下文干净的另一个智能体，主流程就能只收结果，不必接收每一处中间细节。这两种做法都会改变继续工作时手头有哪些信息。",
-      "tts": "On a long task the scaffold solves a very practical problem. If everything goes into one growing history, the next call has to find out what is left to do among all the things that have already happened. An explicit plan lets the system check off finished work. Giving a smaller piece to a separate agent with a clean context also lets the main process receive a result without receiving every intermediate detail. Both choices change what information is available when work resumes.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "prose",
       "wav": "cues/plan_and_delegate.wav",
-      "seconds": 33.891,
-      "frames": 2033,
-      "cache_key": "c17e757e2ccbab6b",
-      "reused": false
+      "seconds": 35.2333,
+      "frames": 2114
     },
     {
       "id": "memory_and_system",
-      "sub": "保存哪些记忆也要作类似的决定。系统可以把信息写入文件，需要时再读回来，不必指望一个上下文窗口装下整场实验。何时分工、何时换做法、哪些信息留下，人们常会针对具体语言模型调整这些选择。因此智能体成绩衡量的是一个组合。模型让某些工作成为可能，框架影响整套系统最终能把哪些可能变成现实。",
-      "tts": "There is a similar decision about what to keep in memory. A system can write information to a file and read it back when needed instead of expecting a single context window to carry the entire experiment. When to delegate, when to change strategy and what to preserve are choices people often tune for a particular language model. An agent’s score therefore measures a combination. The model makes possible some of the work, and the scaffold shapes which of those possibilities the system realizes.",
-      "emotion": "E2",
+      "act": 5,
+      "kind": "prose",
       "wav": "cues/memory_and_system.wav",
-      "seconds": 34.931,
-      "frames": 2096,
-      "cache_key": "b6f67b1467980b50",
-      "reused": false
+      "seconds": 29.7333,
+      "frames": 1784
     },
     {
       "id": "reasoning_without_facts",
-      "sub": "前面这些任务都用到了语言知识或关于现实世界的知识。要是我们只想知道系统能不能摸清一条陌生的规则，不想让它凭记住相关事实占便宜呢？这正是二〇一九年推出抽象与推理语料库（ARC）的动机。设计者想找的是这样一些谜题：人能在合理的时间里想明白，但记得以前某道题的答案，对解眼前这道题没有多少直接帮助。",
-      "tts": "All the tasks so far have drawn on knowledge of language or of the world. What if we would like to know how well a system can work out an unfamiliar rule without rewarding it for recalling facts about the subject? That was the motivation for the Abstraction and Reasoning Corpus, introduced in twenty nineteen. The designers wanted puzzles a person could solve in a reasonable time but for which remembering the answer to a previous puzzle would be of little direct use.",
-      "emotion": "E2",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/reasoning_without_facts.wav",
-      "seconds": 31.491,
-      "frames": 1889,
-      "cache_key": "77fe00156e1339e8",
-      "reused": false
+      "seconds": 35.7,
+      "frames": 2142
     },
     {
       "id": "grid_prediction_question",
-      "sub": "第一道例题先给若干对图，再给一幅缺少配对输出的输入图。没有文字告诉你哪些物体重要，甚至连该做什么操作也不点明。这些都得从已给出的例子里读出来。横着比较每一对图，既留意保持原样的格子，也留意变了颜色的格子。如果最后一幅输入也遵循同一条规则，那张缺失的输出图应该长什么样？",
-      "tts": "In the first example, you get pictures in pairs and then an input picture with its partner missing. There is no written description telling you which objects matter, or even naming the operation you are meant to perform. The examples themselves have to tell you that. Look across the given pairs and keep track of the cells that stay put as well as the ones whose color changes. If the same operation is applied to the last input, what should its missing output look like?",
-      "emotion": "E1",
+      "act": 6,
+      "kind": "question",
       "wav": "cues/grid_prediction_question.wav",
-      "seconds": 31.291,
-      "frames": 1877,
-      "cache_key": "baf0eb81274454fc",
-      "reused": false
+      "seconds": 32.0833,
+      "frames": 1925
     },
     {
       "id": "yellow_rectangle",
-      "sub": "在这道题里，要填入黄色，使那些格子组成一个矩形。一旦看出规律，你可以逐一检查答案中改动的每个格子，看看是否与已给的图例吻合。规则的证据就藏在几幅图之间的关系里。即便掌握了大量用英语表达的事实，光凭它们也无法确定该填哪些格子。这正是这道小小的视觉测验引人注意的地方。",
-      "tts": "In this example the change is to fill in yellow to form the rectangle. Once you see it, you can inspect every altered cell in the proposed answer and compare it with the examples you were given. The evidence for the rule was right there in the relationships among the pictures. Knowing a great many facts expressed in English would not by itself tell you which cells to fill. That is part of the attraction of this little visual test.",
-      "emotion": "E4",
+      "act": 6,
+      "kind": "reveal",
       "wav": "cues/yellow_rectangle.wav",
-      "seconds": 28.531,
-      "frames": 1712,
-      "cache_key": "a0686a90b6846a0a",
-      "reused": false
+      "seconds": 32.0667,
+      "frames": 1924
     },
     {
       "id": "reasoning_models_arrive",
-      "sub": "早期预训练语言模型在第一版 ARC-AGI 测验上几乎没有进展。梁老师展示的曲线从二〇二四年起明显变化，正逢 o1 和 o3 这两个推理模型陆续问世。到录课时，他说第一版基本已被解出，难度更高的第二版上成绩也在进步。这段历史符合推理能力发挥了作用的解释。可这些推理模型也是从预训练起步，不能就此把预训练的贡献扣掉。",
-      "tts": "Early pretrained language models made very little progress on the first ARC test. The curve Liang shows changes sharply with the arrival of the reasoning models called oh one and oh three, starting in twenty twenty-four. By the time of the lecture he describes the first version as essentially solved, with the harder second version also improving. That history is consistent with reasoning making a difference. It does not let us subtract the contribution of the pretraining on which those reasoning models were built.",
-      "emotion": "E3",
+      "act": 6,
+      "kind": "number",
       "wav": "cues/reasoning_models_arrive.wav",
-      "seconds": 34.931,
-      "frames": 2096,
-      "cache_key": "c9b806b745333570",
-      "reused": false
+      "seconds": 37.8,
+      "frames": 2268
     },
     {
       "id": "interactive_puzzles",
-      "sub": "录这堂课时，ARC-AGI 的第三版刚刚问世，连向参赛者呈现谜题的方式都改了。现在给你的是一个可以交互的环境，允许你试着采取行动、观察结果，但游戏规则依旧不会用自然语言告诉你。当时大家在这一版上的得分都很低。又一次，系统刚在先前的几版题上有了进展，基准本身就跟着变了。解读这些成绩时，不能把三个版本当成同一张从未改变的考卷上的三个得分点。",
-      "tts": "The third version, which had just appeared when this lecture was recorded, changes what it means to present a puzzle. There is now an interactive environment in which you can try things and observe the result, still without being told the rules in natural language. Scores on this version were very low at the time. That is another instance of the benchmark changing just when systems have made progress on its predecessors. The three versions should not be read as three points on a single unchanged exam.",
-      "emotion": "E3",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/interactive_puzzles.wav",
-      "seconds": 35.931,
-      "frames": 2156,
-      "cache_key": "c5f866c7e1a84f01",
-      "reused": false
+      "seconds": 33.5833,
+      "frames": 2015
     },
     {
       "id": "human_prior",
-      "sub": "即使谜题里一个字也没有，出题人心中仍有一套判断：人容易注意到哪些规律。要求每题都能由人在限定时间内解出，就会漏掉一些可能超出这个范围的有用本领，比如解决一个尚未攻克的数学问题。有位同学问，输入非得是图像吗？也可以用文本字符来表示方格。需要发现的那层空间关系，并不会随表示方式一起改变。",
-      "tts": "Even a puzzle with no words was designed by someone with ideas about which patterns a human will notice. Requiring that every puzzle be human solvable leaves out useful abilities that might exceed what a person can do in the time allowed, such as solving an open mathematical problem. A student asks whether the input itself has to be an image. You can also represent a grid with text characters. The underlying spatial relationship the solver must discover survives the change in notation.",
-      "emotion": "E3",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/human_prior.wav",
-      "seconds": 32.851,
-      "frames": 1971,
-      "cache_key": "e5845d33a7c21e19",
-      "reused": false
+      "seconds": 34.9167,
+      "frames": 2095
     },
     {
       "id": "crash_test_and_refusal",
-      "sub": "安全听起来像一项单独的属性，直到你要为它设计测试。汽车安全评级有具体的碰撞条件和乘员受影响的测量办法，花了几十年才逐步成形。对语言模型，一种考法是提出有害请求，看系统是否拒绝。HarmBench 从五百一十种违背法律或规范的行为出发。若担心有人怀着恶意滥用模型，这确实测到了安全的一个具体方面。",
-      "tts": "Safety sounds like a single property until you have to design a test for it. Car safety ratings rely on concrete crash conditions and measurements of what happens to the occupants, developed over decades. For a language model one possible test is to ask for harmful behavior and check whether the system refuses. HarmBench starts from five hundred and ten harmful behaviors that violate laws or norms. That is an identifiable part of safety, especially if the concern is misuse by a person with harmful intent.",
-      "emotion": "E3",
+      "act": 6,
+      "kind": "number",
       "wav": "cues/crash_test_and_refusal.wav",
-      "seconds": 35.291,
-      "frames": 2117,
-      "cache_key": "c6b66b2d4f804c4e",
-      "reused": false
+      "seconds": 34.0333,
+      "frames": 2042
     },
     {
       "id": "policy_taxonomy",
-      "sub": "AIR-Bench 从一批原始文件入手，而非先列出一串打算测试的请求。作者查阅欧盟、中国和美国的监管框架，也查阅企业的政策，把从中发现的种种风险整理成一套分类体系。这样共得到三百一十四类风险、五千六百九十四条测试提示。读这两个数字时要分清各自在数什么。风险类别说的是这项评测打算覆盖哪一种担忧；具体的一条提示，则提供了一次观察系统实际行为的机会。",
-      "tts": "AIR Bench starts from documents rather than a list of individual requests. Its authors looked across regulatory frameworks in the European Union, China and the United States, along with company policies, and organized the risks they found into a taxonomy. This gives us three hundred and fourteen risk categories and five thousand six hundred and ninety-four prompts. The distinction between those counts matters. A category tells you what concern the evaluation represents, while a prompt is a particular occasion to check the system's behavior.",
-      "emotion": "E3",
+      "act": 6,
+      "kind": "number",
       "wav": "cues/policy_taxonomy.wav",
-      "seconds": 35.291,
-      "frames": 2117,
-      "cache_key": "96ab30452a7381a6",
-      "reused": false
+      "seconds": 34.8333,
+      "frames": 2090
     },
     {
       "id": "refusal_robustness",
-      "sub": "还有一个问题：模型的拒绝行为到底有多可靠？早期关于贪心坐标梯度的研究发现，能让开放模型改变回应方式的提示，有时也能在封闭服务上引起相似变化。这项观察针对当时受测的系统，直接看到的失误是评测者预期它应当拒绝，它却照做了。回答能不能真让人造成危害，则要另作判断。数出多少次意外服从，和衡量服从造成的后果，回答的是不同问题。",
-      "tts": "There is a further question about how reliably a model refuses. Early work on greedy coordinate gradient found that a prompt that changed an open model’s behavior could sometimes have a similar effect on a closed service. The observation was about the systems tested then, and the immediate failure was a change from the refusal the evaluator expected to compliance. Whether the response would actually let someone cause harm is a different judgment. Counting unexpected compliance and measuring the consequences of that compliance answer different questions.",
-      "emotion": "E3",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/refusal_robustness.wav",
-      "seconds": 37.771,
-      "frames": 2266,
-      "cache_key": "3c281b136634f59b",
-      "reused": false
+      "seconds": 36.0833,
+      "frames": 2165
     },
     {
       "id": "situated_risk",
-      "sub": "有害这个词也得放在具体情境里理解。各国的法律、社会期待和政治环境不同，划定哪些行为要计入时，也就带入了关于受影响人群的假设。把用途说清以后，有些失误才容易辨认。医疗、法律、金融回答里编造的事实，造成的后果可能比闲聊中出现同样毛病严重得多。说明模型用在什么地方，有助于认出哪里出了错，也能解释为什么值得在意。",
-      "tts": "The word harmful also has to be interpreted in context. Laws, social expectations and political settings differ across countries, so a decision about what to count carries assumptions about the people affected. Some failures are easier to recognize when the use is specified. An invented fact in a medical, legal or financial answer can be much more consequential than the same habit in a casual exchange. Specifying the use helps identify the failure and explain why it matters.",
-      "emotion": "E3",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/situated_risk.wav",
-      "seconds": 36.491,
-      "frames": 2189,
-      "cache_key": "7da5511675190bae",
-      "reused": false
+      "seconds": 32.85,
+      "frames": 1971
     },
     {
       "id": "risk_direction",
-      "sub": "留意一下：减少编造事实，可以同时提高模型的能力和使用安全性。换个场合，让系统更有效地满足用户要求，也可能使它更善于协助犯罪。迎合用户、受益机会不均，以及人可能变得不善于独立思考，又分别提出了不同的问题：什么变化才真的让人的生活变好？能力分数上升时，没有理由指望所有这些风险都朝着同一个方向走。",
-      "tts": "Notice that reducing hallucinations can make a model more capable and safer at the same time. In another setting, making a system more effective at what a user asks could make it more effective at helping with a crime. Sycophancy, unequal access to benefits and the possible loss of critical thinking raise still other questions about what improves life for people. There is no reason to expect all of these risks to move in the same direction when a capability score goes up.",
-      "emotion": "E4",
+      "act": 6,
+      "kind": "reveal",
       "wav": "cues/risk_direction.wav",
-      "seconds": 33.331,
-      "frames": 2000,
-      "cache_key": "ad92d36b1ba77fab",
-      "reused": false
+      "seconds": 34.25,
+      "frames": 2055
     },
     {
       "id": "two_uses",
-      "sub": "网络安全最能说明这种困难。竞赛考到的本领也能帮防守者检查系统是否安全，目的不同的人却可能借相关能力造成伤害。因此安全机构和研究模型能力的人，都可能关心同一项成绩，理由却很不一样。单看成绩，无法得知谁会怎样使用这份能力、想达到什么目的。要回答这些问题，就得开始留意模型在现实中用在哪里。",
-      "tts": "Cybersecurity makes that difficulty especially clear. The ability assessed in a competition can also help a defender test whether a system is secure, while somebody with a different purpose could use related abilities to cause harm. A safety institute and a capabilities researcher might read the same result for quite different reasons. The result by itself does not tell you who will use the capability or to what end. For that, we have to start paying attention to the setting of actual use.",
-      "emotion": "E2",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/two_uses.wav",
-      "seconds": 34.651,
-      "frames": 2079,
-      "cache_key": "4b1dde7d56d00f93",
-      "reused": false
+      "seconds": 32.05,
+      "frames": 1923
     },
     {
       "id": "nine_sectors",
-      "sub": "一项基准离人们真正想完成的工作有多近？考试可以离实际工作很远，哪怕是竞技场访客自己提的问题，用户构成也未必合适。GDPval 想让评测更贴近现实，因此从人们实际要完成的工作入手。它先按对美国经济产出的贡献选出最大的九个行业，请平均从业约十四年的专业人士设计任务，其中有护士、房地产经纪人和影视剪辑师做的工作。",
-      "tts": "How close is a benchmark to the work someone actually wants done? An exam can be far from that work, and even real prompts from Arena visitors may come from the wrong mix of users. GDPval approaches realism at the level of the use case. It starts with the nine largest sectors by contribution to United States economic output and asks professionals with about fourteen years of experience on average to design tasks, including work done by nurses, real estate agents and film editors.",
-      "emotion": "E2",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/nine_sectors.wav",
-      "seconds": 34.731,
-      "frames": 2084,
-      "cache_key": "170b0591580ba880",
-      "reused": false
+      "seconds": 42.6667,
+      "frames": 2560
     },
     {
       "id": "clinical_tasks",
-      "sub": "再来看看医疗场景。通过标准化医学考试能说明一些事，但就算对人来说，从考过到能够照护患者，也还有很长一段路。MedHELM 请二十九位临床人员参与，找出一百二十一项他们真有可能请语言模型帮忙的临床任务。这里改变的是从什么工作里取样。再难的医学选择题，终究还是考试题。",
-      "tts": "Consider medicine. Passing a standardized medical exam tells you something, but even for a person there is quite a distance between passing the exam and being ready to look after patients. MedHELM worked with twenty-nine clinicians to identify one hundred and twenty-one clinical tasks of the kinds they might actually ask a language model to help with. The change is in the sampling of work. A harder medical multiple choice question would still be another exam question.",
-      "emotion": "E3",
+      "act": 7,
+      "kind": "number",
       "wav": "cues/clinical_tasks.wav",
-      "seconds": 32.331,
-      "frames": 1940,
-      "cache_key": "649081b9d4a71c1c",
-      "reused": false
+      "seconds": 31.85,
+      "frames": 1911
     },
     {
       "id": "privacy_and_patterns",
-      "sub": "还有一种来源离用户的真实问题更近：模型服务商掌握的对话。Anthropic 的 Clio 项目让语言模型分析请求、归纳使用规律，不公开每个人的对话。汇总结果能告诉你哪些工作常出现，同时不暴露某个人具体问了什么。但要弄明白一次失误，所需的细节可能恰恰就在那段私下的对话里。在这里，真实性和隐私把评测拉向不同的方向。",
-      "tts": "There is a source closer still to what people ask: conversations held by the providers of the models. Anthropic's Clio project uses language models to analyze requests and report broad patterns of use rather than publishing people's individual conversations. An aggregate can tell you what kinds of work appear often without revealing a particular person's question. But the private conversation might contain exactly the detail you would need to understand a failure. Realism and privacy pull in different directions here.",
-      "emotion": "E3",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/privacy_and_patterns.wav",
-      "seconds": 36.331,
-      "frames": 2180,
-      "cache_key": "b5158f265c1a620b",
-      "reused": false
+      "seconds": 35.0667,
+      "frames": 2104
     },
     {
       "id": "where_split_went",
-      "sub": "有效性还有另一层含义，跟任务像不像真实工作是两回事。用 ImageNet 或斯坦福问答数据集（SQuAD）时，研究者约定好了哪些样本训练用，哪些测试用。如今，公开试题可能恰好就在模型读过的互联网上，评测者甚至不知道训练时收了哪些来源。一次正确作答既可能来自泛化，也可能来自以前见过题。光凭答对这件事，分不清这两种来历。",
-      "tts": "There is another sense of validity quite apart from whether a task resembles real work. On datasets such as ImageNet or the Stanford Question Answering Dataset, researchers agreed which split was for training and which was for testing. Now a published test may sit somewhere on the same internet from which a model learned, and an evaluator may not even know which sources were collected. A correct answer can come from generalization or from exposure. Its correctness alone does not distinguish the two.",
-      "emotion": "E3",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/where_split_went.wav",
-      "seconds": 35.491,
-      "frames": 2129,
-      "cache_key": "319a5c4dc9eeb42c",
-      "reused": false
+      "seconds": 35.2333,
+      "frames": 2114
     },
     {
       "id": "order_question",
-      "sub": "假定我们拿不到训练语料，手上只有一个能给序列算概率的模型。考虑一套题目顺序本应任意的测试集。把整道题换个次序，每题的内容、包括作答所需的事实，都原封不动。这样就有了一组对照：光是懂这门学科，不该让模型偏爱其中某一种题序。如果模型总给某个顺序更高的概率，哪一个顺序会格外值得注意？",
-      "tts": "Suppose the training corpus is unavailable and what you have instead is a model that can score sequences. Look at a test consisting of questions whose order should be arbitrary. The content of each question, including any facts required to answer it, stays exactly the same if we shuffle whole questions around. That gives us a comparison in which being knowledgeable about the subject should not favor one order. Which order would be especially interesting if the model consistently gave it higher probability?",
-      "emotion": "E1",
+      "act": 7,
+      "kind": "question",
       "wav": "cues/order_question.wav",
-      "seconds": 35.371,
-      "frames": 2122,
-      "cache_key": "62922ac61605b6d2",
-      "reused": false
+      "seconds": 31.3333,
+      "frames": 1880
     },
     {
       "id": "original_order_and_disclosure",
-      "sub": "就是基准公布时的原始顺序。如果这些题可以交换次序，而模型系统性地偏爱原序、胜过打乱的版本，就有了模型可能见过这套基准的证据。倘若原先自有合理顺序，这个比较的说服力就弱了。知道训练数据的人也有办法帮忙。就像估计值附上置信区间才更有用，报告测试成绩时也应说明怎样查过训练与测试的重叠。",
-      "tts": "It is the order in the published benchmark. If the questions are exchangeable, a systematic preference for that particular sequence over shuffled versions is evidence that the model may have encountered the benchmark. The comparison loses force if there was a natural order to begin with. People who know the training data have another option. Just as an estimate is more useful with a confidence interval, a reported test score is more useful with an account of how overlap was checked.",
-      "emotion": "E4",
+      "act": 7,
+      "kind": "reveal",
       "wav": "cues/original_order_and_disclosure.wav",
-      "seconds": 33.811,
-      "frames": 2029,
-      "cache_key": "d06a5e71ffc094ec",
-      "reused": false
+      "seconds": 33.3167,
+      "frames": 1999
     },
     {
       "id": "fresh_after_cutoff",
-      "sub": "另一条路是承认公开试题可能进入训练，不断另出新题。模型训练截止后发表的网页、研究论文和编程题，都可以为新评测提供材料。时间戳要能标出受测内容本身的年代，才是有用的证据。今天新上传的仓库，可能复制了一个早得多的仓库里的代码。这时上传是最近的事，模型要处理的问题却完全可能是旧的。",
-      "tts": "Another option is to accept that public tests can enter training and to keep making fresh ones. Web pages, research papers and programming problems published after a model's training cutoff offer material for a new evaluation. The timestamp is useful evidence only if it dates the content we are testing. A repository posted today may have copied code from a much older repository. Then the upload is recent, but the problem it presents to the model need not be new at all.",
-      "emotion": "E3",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/fresh_after_cutoff.wav",
-      "seconds": 35.371,
-      "frames": 2122,
-      "cache_key": "916d6c8c0839c3f2",
-      "reused": false
+      "seconds": 34.9167,
+      "frames": 2095
     },
     {
       "id": "private_writing",
-      "sub": "私有评测从另一头来解决同一个问题。公司可以留出一批没有发布、也没有参与模型训练的内部代码。个人也有这样的私有材料：梁老师就留着读研究生时被退稿、从未放上网的论文。这类私人写作特别适合测困惑度。如果要量的是这些文字的概率，就不用专门请人出题，也不用编标准答案。",
-      "tts": "Private evaluations approach the same problem from the other side. A company can set aside internal code that was neither published nor used to train its model. Individuals also have private material: Liang mentions rejected papers from graduate school that he never put online. This sort of private writing is especially convenient for perplexity. There is no need to commission questions or write an answer key if what you want to measure is the probability of the text.",
-      "emotion": "E3",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/private_writing.wav",
-      "seconds": 31.131,
-      "frames": 1868,
-      "cache_key": "ebc4e18ba3ba4baf",
-      "reused": false
+      "seconds": 30.95,
+      "frames": 1857
     },
     {
       "id": "unanswerable_items",
-      "sub": "哪怕测试集完全没进过训练，它也照样可能有坏题。SWE-bench 之所以要推出复核版 SWE-bench Verified，是因为原版的某些任务或测试不够严密，其他题集经核查也发现了题目本身的问题。有一题要人判断一条曲线，题面却根本没有给出曲线。另一题问婴儿穿没穿袜子，可图上压根看不出来。把这些错算到模型头上，就把材料不全误当成了推理失败。",
-      "tts": "A perfectly clean test can still contain a bad question. SWE-bench Verified arose because some tasks or tests in the original benchmark were not adequate, and audits of other datasets have exposed problems in the questions themselves. An item asks about a curve that the text never supplies. Another asks whether a baby has socks on when the image does not let you tell. Counting either mistake against a model would confuse an omission in the evidence with a failure to reason from it.",
-      "emotion": "E3",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/unanswerable_items.wav",
-      "seconds": 34.411,
-      "frames": 2065,
-      "cache_key": "3a6436b3e81e7e0f",
-      "reused": false
+      "seconds": 33.2667,
+      "frames": 1996
     },
     {
       "id": "empty_agent_output",
-      "sub": "环境比纸面题更容易把评分毛病藏起来。课上转述的一次评测里，智能体交了空回答，竟然仍拿到约百分之三十八。这就值得去看一次被判为成功的任务里到底发生了什么，光看总百分比，甚至光列失败的测试，都不够。Docent 这款工具就用语言模型来帮助检查智能体的过程记录。不论是出题还是跑评测，都要读一读实际输出，弄清分数究竟是凭什么拿到的。",
-      "tts": "An environment can conceal a grading error even more effectively than a question on paper. In one reported evaluation an agent that returned an empty response still scored about thirty-eight percent. That is a good reason to inspect what happened on a task the grader called a success, not just the aggregate percentage or even the list of failed tests. Docent uses language models to help inspect agent traces. Whether you build a benchmark or run one, read some outputs and check what actually earned the credit.",
-      "emotion": "E4",
+      "act": 7,
+      "kind": "reveal",
       "wav": "cues/empty_agent_output.wav",
-      "seconds": 35.211,
-      "frames": 2113,
-      "cache_key": "2dbaf83b08229b83",
-      "reused": false
+      "seconds": 32.95,
+      "frames": 1977
     },
     {
       "id": "purpose_and_method",
-      "sub": "到这里，最好先说清楚是谁要用这项评测。公司要选服务，研究者想研究智能，政策制定者要权衡利弊，开发者要找出下一个该修的问题，他们需要的证据各不相同。还得分清比较的对象。共享训练集和测试集时，研究者可以在控制条件下改变方法。如今的排行榜通常比较成品模型或整套系统，各自的构成并不一定一样。",
-      "tts": "At this point it helps to name the person who needs the evaluation. A company choosing a service, a researcher studying intelligence, a policymaker weighing benefits and harms, and a developer looking for the next thing to fix do not need the same evidence. There is a related distinction about the object being compared. With common training and test splits, researchers could vary a method under controlled conditions. Modern scoreboards usually compare finished models or entire systems whose ingredients need not match.",
-      "emotion": "E3",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/purpose_and_method.wav",
-      "seconds": 36.731,
-      "frames": 2204,
-      "cache_key": "a5ececb3975be07f",
-      "reused": false
+      "seconds": 39.3,
+      "frames": 2358
     },
     {
       "id": "closing_end",
-      "sub": "NanoGPT 的速训竞赛是个有用的例外：大家用同一份数据，把验证损失的目标也定在同一个值，再看不同训练方法各要花多久才能达标。要选择系统投入使用的人，比较最终产品当然也有道理。先说清目标，再决定要在试题难度、贴近现实、确信模型没见过考题这几项之间怎样取舍。这就回到了开头暂且放下的那个选择。第十三讲，我们转向训练数据。",
-      "tts": "The nano GPT speedrun is a useful exception: fix the data and a target validation loss and ask how quickly a training method can get there. A user choosing a system to deploy has good reason to compare the finished products instead. Declare the goal, then decide where you can afford to compromise among difficulty, realism and confidence that the test is genuinely new. That brings us back to the choice we put off at the beginning. In Lecture Thirteen we turn to training data.",
-      "emotion": "E5",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/closing_end.wav",
-      "seconds": 36.411,
-      "frames": 2185,
-      "cache_key": "b309ddcb1c15716c",
-      "reused": false
+      "seconds": 34.15,
+      "frames": 2049
     }
   ]
 }

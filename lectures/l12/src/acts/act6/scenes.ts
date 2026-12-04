@@ -1,41 +1,28 @@
-import {ease} from '../../stage';
-import {type Scene} from './ink';
-import {gridPrediction, reasoningWithoutFacts, yellowRectangle} from './rectangle';
-import {humanPrior, interactivePuzzles, reasoningModels} from './reasoning';
-import {crashTestAndRefusal, policyTaxonomy} from './safety';
-import {refusalRobustness, riskDirection, situatedRisk, twoUses} from './risk';
+import {Clock, Stage} from '../../stage';
+import {label, lanes} from '../../instruments';
+import {PALETTE as P} from '../../theme/palette';
 
-const scenes: Record<string, Scene> = {
-  reasoning_without_facts: reasoningWithoutFacts,
-  grid_prediction_question: gridPrediction,
-  yellow_rectangle: yellowRectangle,
-  reasoning_models_arrive: reasoningModels,
-  interactive_puzzles: interactivePuzzles,
-  human_prior: humanPrior,
-  crash_test_and_refusal: crashTestAndRefusal,
-  policy_taxonomy: policyTaxonomy,
-  refusal_robustness: refusalRobustness,
-  situated_risk: situatedRisk,
-  risk_direction: riskDirection,
-  two_uses: twoUses,
+type Draw = (g: Stage, b: Clock) => void;
+function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
+  label(g, anchor, qty);
+  lanes(g, b, [
+    ['Input', ['A', 'B', 'C'], P.cyan],
+    ['State', ['X', 'Y', 'Z'], P.gold],
+    ['Output', ['P', 'Q', 'R'], P.green],
+  ], 1);
+}
+const scenes: Record<string, Draw> = {
+  "reasoning_without_facts":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S01","60 fps"),
+  "grid_prediction_question":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S02","Question ?"),
+  "yellow_rectangle":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S03","60 fps"),
+  "reasoning_models_arrive":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S04","60 fps"),
+  "interactive_puzzles":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S05","60 fps"),
+  "human_prior":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S06","60 fps"),
+  "crash_test_and_refusal":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S07","60 fps"),
+  "policy_taxonomy":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S08","60 fps"),
+  "refusal_robustness":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S09","60 fps"),
+  "situated_risk":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S10","60 fps"),
+  "risk_direction":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S11","60 fps"),
+  "two_uses":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S12","60 fps"),
 };
-
-const rowLabels = new Set(['Pair A','Pair B','Input A','Output A']);
-const questionLabels = new Set(['Pair A','Pair B','Test','待补图格','Missing output']);
-
-export const paintAct6: Scene = (g, b) => {
-  const {id, frames, cues} = b.row;
-  scenes[id](g, b);
-  // The compositor dissolves geometry for 26 frames. Unrelated type clears its
-  // old axes first; the identical pair indices and the held question keep their ink.
-  const entry = ease((b.frame-cues.opening-25)/18);
-  const exit = ease((frames-1-b.frame)/Math.max(1,frames-1-cues.lastWord));
-  const first = id === 'reasoning_without_facts', question = id === 'grid_prediction_question';
-  const reveal = id === 'yellow_rectangle';
-  for (const mark of g.items) {
-    if (mark.kind !== 'text') continue;
-    const carryIn = first || (question && rowLabels.has(mark.value)) || (reveal && questionLabels.has(mark.value));
-    const carryOut = question || (first && rowLabels.has(mark.value)) || id === 'two_uses';
-    mark.a *= (carryIn ? 1 : entry) * (carryOut ? 1 : exit);
-  }
-};
+export const paintAct6 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
