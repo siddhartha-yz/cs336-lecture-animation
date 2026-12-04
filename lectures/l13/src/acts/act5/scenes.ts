@@ -1,28 +1,25 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Clock, Stage} from '../../stage';
+import type {Shot} from '../../timeline';
+import {pileVolunteers, availableMail, splitBooks, stackExchange} from './pile';
+import {massiveWeb, textOnDisk, whichWikipedia} from './gopher';
+import {citedPages, recipeTravels} from './llama';
+import {refinedWeb, fineWeb, dolma} from './web';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "pile_volunteers":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S01","60 fps"),
-  "what_is_available":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S02","60 fps"),
-  "books_split":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S03","60 fps"),
-  "questions_on_the_web":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S04","60 fps"),
-  "massiveweb_rules":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S05","60 fps"),
-  "text_on_disk":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S06","60 fps"),
-  "which_wikipedia":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S07","Question ?"),
-  "cited_pages":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S08","60 fps"),
-  "recipe_travels":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S09","60 fps"),
-  "web_alone":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S10","60 fps"),
-  "fineweb_passes":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S11","60 fps"),
-  "dolma_mixed_sources":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S12","60 fps"),
+const painters: Record<string, (g: Stage, b: Clock) => void> = {
+  pile_volunteers: pileVolunteers,
+  what_is_available: availableMail,
+  books_split: splitBooks,
+  questions_on_the_web: stackExchange,
+  massiveweb_rules: massiveWeb,
+  text_on_disk: textOnDisk,
+  which_wikipedia: whichWikipedia,
+  cited_pages: citedPages,
+  recipe_travels: recipeTravels,
+  web_alone: refinedWeb,
+  fineweb_passes: fineWeb,
+  dolma_mixed_sources: dolma,
 };
-export const paintAct5 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct5(g: Stage, b: Clock, row: Shot) {
+  painters[row.id](g, b);
+}
