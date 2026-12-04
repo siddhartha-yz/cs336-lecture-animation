@@ -17,72 +17,119 @@
       "id": "one_prompt_one_action",
       "kind": "body",
       "title": "one prompt one action",
-      "apparatus": "lanes",
+      "apparatus": "bandit",
       "frames": 2072,
       "stableFrames": [
         979,
         1761
       ],
       "cues": {
-        "focus": 939,
+        "open": 17,
+        "policy": 195,
+        "bandit": 872,
+        "prompt": 1005,
+        "answer": 1184,
+        "reward": 1395,
+        "end": 1599,
+        "states": 1665,
+        "clean": 1911,
         "speechEnd": 2072
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "bandit",
-          "wordFrame": 939,
+          "cue": "open",
+          "wordFrame": 17,
+          "kind": "highlight"
+        },
+        {
+          "cue": "policy",
+          "wordFrame": 195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandit",
+          "wordFrame": 872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "end",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "states",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "wordFrame": 1911,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           17,
-          255,
+          195,
           "现在我们从偏好数据转向算法本身，"
         ],
         [
-          255,
-          448,
+          195,
+          475,
           "看看怎样把人类偏好真正炼成更强的策略模型。"
         ],
         [
-          448,
-          656,
+          475,
+          669,
           "很多人一听强化学习就发怵，"
         ],
         [
-          656,
-          863,
+          669,
+          872,
           "其实标准 RLHF 本质上只是入门级的轻量强化学习，"
         ],
         [
-          863,
-          989,
+          872,
+          1005,
           "也就是经典的上下文赌博机。"
         ],
         [
-          989,
-          1171,
+          1005,
+          1184,
           "模型拿到一条提示 x 当作上下文，"
         ],
         [
-          1171,
-          1381,
+          1184,
+          1395,
           "一口气输出整段回答 y 当作唯一动作，"
         ],
         [
-          1381,
-          1643,
+          1395,
+          1665,
           "最后在句尾领回一个标量奖励分数 r。"
         ],
         [
-          1643,
-          1860,
+          1665,
+          1911,
           "正因为这里没有错综复杂的多步环境状态转移，"
         ],
         [
-          1860,
+          1911,
           2072,
           "我们才能推导出格外干净利落的优化算法。"
         ]
@@ -92,87 +139,141 @@
       "id": "a_score_difference_predicts_choice",
       "kind": "body",
       "title": "a score difference predicts choice",
-      "apparatus": "lanes",
+      "apparatus": "preference",
       "frames": 2087,
       "stableFrames": [
         991,
         1774
       ],
       "cues": {
-        "focus": 951,
+        "open": 25,
+        "train": 354,
+        "pair": 559,
+        "win": 669,
+        "lose": 777,
+        "curve": 889,
+        "probability": 1009,
+        "gap": 1297,
+        "loss": 1391,
+        "judge": 1777,
+        "climb": 1989,
         "speechEnd": 2087
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "model",
-          "wordFrame": 951,
+          "cue": "open",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "wordFrame": 354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "wordFrame": 559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "win",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lose",
+          "wordFrame": 777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curve",
+          "wordFrame": 889,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probability",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "wordFrame": 1297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "wordFrame": 1391,
+          "kind": "highlight"
+        },
+        {
+          "cue": "judge",
+          "wordFrame": 1777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "climb",
+          "wordFrame": 1989,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           25,
-          164,
+          171,
           "经典 RLHF 的第一步，"
         ],
         [
-          164,
-          341,
+          171,
+          354,
           "可以追溯到 Stiennon 等人 2020 年的工作，"
         ],
         [
-          341,
-          540,
+          354,
+          559,
           "那就是从成对比较里训出一个奖励模型。"
         ],
         [
-          540,
-          651,
+          559,
+          669,
           "给定一条提示 x，"
         ],
         [
-          651,
-          874,
+          669,
+          889,
           "以及胜出回答 y win 和落败回答 y lose，"
         ],
         [
-          874,
-          990,
+          889,
+          1009,
           "我们套用 Bradley-Terry 概率模型，"
         ],
         [
-          990,
-          1181,
-          "假设胜出回答击败落败回答的"
+          1009,
+          1192,
+          "假设胜出回答击败落败回答的概率等于两者得分差"
         ],
         [
-          1181,
-          1230,
-          "概率等于两者得分差经过逻辑斯蒂 "
+          1192,
+          1391,
+          "经过逻辑斯蒂 sigmoid 函数映射后的值。"
         ],
         [
-          1230,
-          1367,
-          "sigmoid 函数映射后的值。"
-        ],
-        [
-          1367,
-          1564,
+          1391,
+          1577,
           "训练过程直接最小化二元交叉熵损失，"
         ],
         [
-          1564,
-          1757,
+          1577,
+          1777,
           "也就是该分差经过 sigmoid 再取对数后的负期望。"
         ],
         [
-          1757,
-          1883,
+          1777,
+          1895,
           "只要这位标量裁判训练完毕，"
         ],
         [
-          1883,
+          1895,
           2087,
           "后续的策略优化就能顺着它给出的分数一路爬坡。"
         ]
@@ -182,77 +283,135 @@
       "id": "the_fixed_reference",
       "kind": "body",
       "title": "the fixed reference",
-      "apparatus": "lanes",
+      "apparatus": "tether",
       "frames": 2080,
       "stableFrames": [
         993,
         1768
       ],
       "cues": {
-        "focus": 953,
+        "open": 21,
+        "climb": 41,
+        "exploit": 239,
+        "noise": 368,
+        "objective": 460,
+        "penalty": 737,
+        "frozen": 1112,
+        "return": 1361,
+        "mix": 1666,
+        "plain": 2033,
         "speechEnd": 2080
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "between",
-          "wordFrame": 953,
+          "cue": "open",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "climb",
+          "wordFrame": 41,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exploit",
+          "wordFrame": 239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noise",
+          "wordFrame": 368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "objective",
+          "wordFrame": 460,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalty",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frozen",
+          "wordFrame": 1112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "return",
+          "wordFrame": 1361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mix",
+          "wordFrame": 1666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plain",
+          "wordFrame": 2033,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           21,
-          208,
+          156,
           "如果你不加约束地一味最大化这个学出来的奖励，"
         ],
         [
-          208,
+          156,
+          346,
+          "语言模型很快就会钻奖励模型的空子，"
+        ],
+        [
+          346,
           460,
-          "语言模型很快就会钻奖励模型的空子，吐出一堆怪异乱码。"
+          "吐出一堆怪异乱码。"
         ],
         [
           460,
-          743,
+          575,
           "因此 InstructGPT 的公式 2 设定了带惩罚的目标："
         ],
         [
-          743,
-          817,
+          575,
+          735,
           "最大化期望奖励，"
         ],
         [
-          817,
-          1027,
-          "同时减去系数 beta 乘以当前策略 pi 相"
+          735,
+          1000,
+          "同时减去系数 beta 乘以"
         ],
         [
-          1027,
+          1000,
           1282,
-          "对冻结参考策略 pi SFT 的 KL 散度。"
+          "当前策略 pi 相对冻结参考策略 pi SFT 的 KL 散度。"
         ],
         [
           1282,
-          1396,
+          1379,
           "你可以把这项 KL 惩罚想象成一根缰绳，"
         ],
         [
-          1396,
+          1379,
           1567,
           "死死拽住生成的每句话，不让它偏离正常人类语言。"
         ],
         [
           1567,
-          1753,
+          1780,
           "InstructGPT 还保留了一个可选的预训练混合项，"
         ],
         [
-          1753,
-          1885,
+          1780,
+          1944,
           "也就是 gamma 乘以预训练对数似然，"
         ],
         [
-          1885,
+          1944,
           2080,
           "而在标准 PPO 里通常直接把 gamma 设为零。"
         ]
@@ -262,77 +421,136 @@
       "id": "log_probability_trick",
       "kind": "body",
       "title": "log probability trick",
-      "apparatus": "lanes",
+      "apparatus": "gradient",
       "frames": 2015,
       "stableFrames": [
         935,
         1713
       ],
       "cues": {
-        "focus": 895,
+        "open": 21,
+        "dist": 217,
+        "gap": 495,
+        "tokens": 579,
+        "bridge": 729,
+        "sum": 927,
+        "expectation": 1149,
+        "score": 1359,
+        "sft": 1749,
+        "sample": 1851,
+        "weight": 1953,
         "speechEnd": 2015
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "The",
-          "wordFrame": 895,
+          "cue": "open",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dist",
+          "wordFrame": 217,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bridge",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expectation",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "wordFrame": 1953,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           21,
-          207,
+          217,
           "计算期望奖励的梯度并不直接，"
         ],
         [
-          207,
-          333,
-          "因为采样分布 pi theta 本身"
+          217,
+          472,
+          "因为采样分布 pi theta 本身就依赖于待优化的参数 theta。"
         ],
         [
-          333,
-          456,
-          "就依赖于待优化的参数 theta。"
-        ],
-        [
-          456,
-          659,
+          472,
+          729,
           "我们没法直接穿过离散的 token 采样步骤去求导，"
         ],
         [
-          659,
-          877,
+          729,
+          895,
           "于是请出经典的 REINFORCE 对数概率技巧。"
         ],
         [
-          877,
-          1111,
+          895,
+          1149,
           "对所有回答 y 求和的奖励乘以 pi theta 再取梯度，"
         ],
         [
-          1111,
-          1275,
+          1149,
+          1311,
           "恰好等于在 pi theta 采样分布下，"
         ],
         [
-          1275,
-          1526,
+          1311,
+          1551,
           "奖励乘以对数概率 log pi theta 梯度的数学期望。"
         ],
         [
-          1526,
-          1825,
-          "仔细端详这条公式，它长得简直和带权重 SFT 一模一样，"
+          1551,
+          1671,
+          "仔细端详这条公式，"
         ],
         [
-          1825,
-          1947,
+          1671,
+          1851,
+          "它长得简直和带权重 SFT 一模一样，"
+        ],
+        [
+          1851,
+          1953,
           "区别只在于样本改由当前策略自己生成，"
         ],
         [
-          1947,
+          1953,
           2015,
           "再拿奖励值当权重。"
         ]
@@ -342,74 +560,126 @@
       "id": "why_reuse_rollouts",
       "kind": "body",
       "title": "why reuse rollouts",
-      "apparatus": "lanes",
+      "apparatus": "rollouts",
       "frames": 1774,
       "stableFrames": [
         811,
         1508
       ],
       "cues": {
-        "focus": 771,
+        "open": 21,
+        "batch": 332,
+        "generate": 493,
+        "bandwidth": 951,
+        "update": 1095,
+        "reuse": 1347,
+        "cached": 1484,
+        "steps": 1629,
+        "next": 1719,
         "speechEnd": 1774
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "inference",
-          "wordFrame": 771,
+          "cue": "open",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generate",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cached",
+          "wordFrame": 1484,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steps",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "wordFrame": 1719,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           21,
-          129,
+          171,
           "纯同策略的 REINFORCE 算法一旦放大规模，"
         ],
         [
-          129,
-          320,
+          171,
+          332,
           "马上就会撞上一堵残酷的系统性能高墙。"
         ],
         [
-          320,
-          429,
+          332,
+          493,
           "每走一步梯度更新，"
         ],
         [
-          429,
-          703,
+          493,
+          721,
           "你都得用最新权重重新自回归采样出一整批全新回答。"
         ],
         [
-          703,
-          819,
+          721,
+          859,
           "回想一下前面推理课讲过的规律："
         ],
         [
-          819,
-          1033,
+          859,
+          1043,
           "自回归采样既慢又卡在显存带宽上，"
         ],
         [
-          1033,
-          1225,
+          1043,
+          1242,
           "而训练的反向传播反而算力密集、吞吐极高。"
         ],
         [
-          1225,
-          1474,
-          "为了让 GPU 高效运转起来，我们需要离策略的采样复用，"
+          1242,
+          1347,
+          "为了让 GPU 高效运转起来，"
         ],
         [
-          1474,
-          1701,
-          "也就是采样生成一批回答之后，连续走上好几步梯度更新，"
+          1347,
+          1484,
+          "我们需要离策略的采样复用，"
         ],
         [
-          1701,
+          1484,
+          1629,
+          "也就是采样生成一批回答之后，"
+        ],
+        [
+          1629,
           1774,
-          "再去重新采样。"
+          "连续走上好几步梯度更新，再去重新采样。"
         ]
       ]
     },
@@ -417,79 +687,127 @@
       "id": "correct_for_the_sampling_policy",
       "kind": "body",
       "title": "correct for the sampling policy",
-      "apparatus": "lanes",
+      "apparatus": "snapshots",
       "frames": 1815,
       "stableFrames": [
         851,
         1543
       ],
       "cues": {
-        "focus": 811,
+        "open": 21,
+        "old": 273,
+        "current": 393,
+        "ratio": 729,
+        "quotient": 838,
+        "separate": 1069,
+        "moving": 1251,
+        "refresh": 1341,
+        "frozen": 1539,
+        "kl": 1749,
         "speechEnd": 1815
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "t",
-          "wordFrame": 811,
+          "cue": "open",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "old",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "current",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quotient",
+          "wordFrame": 838,
+          "kind": "highlight"
+        },
+        {
+          "cue": "separate",
+          "wordFrame": 1069,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moving",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "refresh",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frozen",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "wordFrame": 1749,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           21,
-          246,
-          "复用旧采样意味着手里的数据来自稍早一刻的"
+          189,
+          "复用旧采样意味着手里的数据来自"
         ],
         [
-          246,
-          344,
-          "策略快照 pi old，"
+          189,
+          353,
+          "稍早一刻的策略快照 pi old，"
         ],
         [
-          344,
-          471,
+          353,
+          488,
           "而不是正在更新的当前策略 pi theta。"
         ],
         [
-          471,
-          606,
+          488,
+          615,
           "为了保持数学上的无偏估计，"
         ],
         [
-          606,
-          825,
+          615,
+          838,
           "我们在每个 token 的更新里乘上重要性采样比值 rho t，"
         ],
         [
-          825,
-          912,
-          "也就是当前策略 pi theta "
+          838,
+          1069,
+          "也就是当前策略 pi theta 除以旧快照 pi old 的概率比。"
         ],
         [
-          912,
-          1047,
-          "除以旧快照 pi old 的概率比。"
-        ],
-        [
-          1047,
-          1212,
+          1069,
+          1229,
           "这里千万别把两个锚点策略混为一谈。"
         ],
         [
-          1212,
-          1387,
+          1229,
+          1490,
           "这里的 pi old 是每隔几步就跟着往前挪的采样快照，"
         ],
         [
-          1387,
-          1674,
-          "而放在 KL 惩罚项里的 pi ref "
+          1490,
+          1689,
+          "而放在 KL 惩罚项里的 pi ref 则是自始至终纹丝不动的"
         ],
         [
-          1674,
+          1689,
           1815,
-          "则是自始至终纹丝不动的冻结 SFT 参考模型。"
+          "冻结 SFT 参考模型。"
         ]
       ]
     },
@@ -497,87 +815,135 @@
       "id": "local_trust_region",
       "kind": "body",
       "title": "local trust region",
-      "apparatus": "lanes",
+      "apparatus": "region",
       "frames": 2196,
       "stableFrames": [
         1000,
         1867
       ],
       "cues": {
-        "focus": 960,
+        "open": 22,
+        "drift": 396,
+        "explode": 660,
+        "collapse": 720,
+        "region": 883,
+        "bound": 1392,
+        "kl": 1507,
+        "solve": 1758,
+        "cost": 1860,
+        "iterate": 1980,
         "speechEnd": 2196
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Optimization",
-          "wordFrame": 960,
+          "cue": "open",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explode",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "region",
+          "wordFrame": 883,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "wordFrame": 1507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solve",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "wordFrame": 1860,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iterate",
+          "wordFrame": 1980,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          210,
+          252,
           "如果只靠重要性采样而在同一批旧样本上连走太多步，"
         ],
         [
-          210,
-          325,
+          252,
+          340,
           "更新照样会迅速失控。"
         ],
         [
-          325,
-          484,
+          340,
+          552,
           "一旦 pi theta 飘离 pi old 太远，"
         ],
         [
-          484,
-          693,
+          552,
+          750,
           "概率比值 rho t 就会剧烈飙升或坍缩，"
         ],
         [
-          693,
-          867,
+          750,
+          883,
           "导致局部奖励估计彻底失真。"
         ],
         [
-          867,
-          990,
-          "Schulman 等人"
+          883,
+          1089,
+          "Schulman 等人在 2015 年"
         ],
         [
-          990,
-          1234,
-          "在 2015 年提出的置信域策略优化 "
-        ],
-        [
-          1234,
+          1089,
           1350,
-          "TRPO 直面了这个问题，"
+          "提出的置信域策略优化 TRPO 直面了这个问题，"
         ],
         [
           1350,
-          1496,
-          "直接给 pi theta 和 pi old "
+          1507,
+          "直接给 pi theta 和 pi old 之间的"
         ],
         [
-          1496,
-          1644,
-          "之间的平均 KL 散度加上一道显式硬约束。"
+          1507,
+          1667,
+          "平均 KL 散度加上一道显式硬约束。"
         ],
         [
-          1644,
-          1750,
+          1667,
+          1758,
           "这套数学推导非常严谨，"
         ],
         [
-          1750,
-          2031,
+          1758,
+          2040,
           "可每次迭代都要解一个带约束的二阶优化问题，"
         ],
         [
-          2031,
+          2040,
           2196,
           "放进大型神经网络里跑起来实在太笨重了。"
         ]
@@ -587,87 +953,146 @@
       "id": "clip_the_incentive",
       "kind": "body",
       "title": "clip the incentive",
-      "apparatus": "lanes",
+      "apparatus": "clip",
       "frames": 2149,
       "stableFrames": [
         1012,
         1827
       ],
       "cues": {
-        "focus": 972,
+        "open": 27,
+        "heuristic": 399,
+        "ppo": 495,
+        "minimum": 771,
+        "band": 1059,
+        "positive": 1349,
+        "right": 1429,
+        "flat": 1611,
+        "negative": 1683,
+        "left": 1762,
+        "stop": 1929,
         "speechEnd": 2149
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "clamps",
-          "wordFrame": 972,
+          "cue": "open",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heuristic",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ppo",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minimum",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "band",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "wordFrame": 1349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flat",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "wordFrame": 1683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "wordFrame": 1762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "wordFrame": 1929,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           27,
-          132,
+          139,
           "两年后的 2017 年，"
         ],
         [
-          132,
-          216,
-          "Schulman 等人"
+          139,
+          303,
+          "Schulman 等人用一招极其巧妙的一阶启发式方法"
         ],
         [
-          216,
-          468,
-          "用一招极其巧妙的一阶启发式方法替代了 "
+          303,
+          495,
+          "替代了 TRPO 笨重的硬约束，"
         ],
         [
-          468,
-          562,
-          "TRPO 笨重的硬约束，这就是大名鼎鼎的 PPO-Clip。"
+          495,
+          586,
+          "这就是大名鼎鼎的 PPO-Clip。"
         ],
         [
-          562,
-          724,
+          586,
+          733,
           "它不再去算繁琐的二阶置信域，"
         ],
         [
-          724,
-          912,
+          733,
+          927,
           "而是把比值 rho t 乘以优势 A t，"
         ],
         [
-          912,
-          1188,
-          "和把 rho t 截断在 1 减 epsilon 到 "
+          927,
+          1257,
+          "和把 rho t 截断在 1 减 epsilon 到 1 加 epsilon 区间"
         ],
         [
-          1188,
-          1319,
-          "1 加 epsilon 区间后的乘积放在一起取最小值。"
+          1257,
+          1349,
+          "后的乘积放在一起取最小值。"
         ],
         [
-          1319,
-          1421,
+          1349,
+          1429,
           "当优势为正时，"
         ],
         [
-          1421,
-          1661,
+          1429,
+          1683,
           "把 rho t 推过 1 加 epsilon 不会再换来任何额外收益。"
         ],
         [
-          1661,
-          1754,
+          1683,
+          1762,
           "当优势为负时，"
         ],
         [
-          1754,
-          1956,
+          1762,
+          1964,
           "把 rho t 压到 1 减 epsilon 以下同样会立刻打平，"
         ],
         [
-          1956,
+          1964,
           2149,
           "从而把每一步更新稳稳锁在安全置信窗之内。"
         ]
@@ -677,74 +1102,149 @@
       "id": "can_a_good_tag_replace_ppo",
       "kind": "question",
       "title": "can a good tag replace ppo",
-      "apparatus": "lanes",
+      "apparatus": "question",
       "frames": 1961,
       "stableFrames": [
         918,
         1667
       ],
       "cues": {
-        "focus": 878,
+        "open": 39,
+        "reward": 189,
+        "sampler": 281,
+        "advantage": 369,
+        "clip": 465,
+        "shortcut": 679,
+        "tags": 975,
+        "good": 1124,
+        "bad": 1238,
+        "infer": 1456,
+        "ask": 1623,
+        "verdict": 1851,
         "speechEnd": 1961
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "tempting",
-          "wordFrame": 878,
+          "cue": "open",
+          "wordFrame": 39,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "wordFrame": 189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sampler",
+          "wordFrame": 281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "advantage",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shortcut",
+          "wordFrame": 679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tags",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "good",
+          "wordFrame": 1124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bad",
+          "wordFrame": 1238,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infer",
+          "wordFrame": 1456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "wordFrame": 1623,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verdict",
+          "wordFrame": 1851,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           39,
-          271,
-          "看看 PPO 在工程落地时摆出来的阵仗：独立奖励模型、"
+          189,
+          "看看 PPO 在工程落地时摆出来的阵仗："
         ],
         [
-          271,
-          537,
-          "在线自回归采样、优势估计再加上截断更新。"
+          189,
+          369,
+          "独立奖励模型、在线自回归采样、"
         ],
         [
-          537,
-          747,
+          369,
+          557,
+          "优势估计再加上截断更新。"
+        ],
+        [
+          557,
+          801,
           "好些年来，研究者们一直在苦苦寻找更简单的 SFT 捷径，"
         ],
         [
-          747,
-          853,
+          801,
+          878,
           "恨不得直接把 PPO 扔进历史。"
         ],
         [
-          853,
-          1057,
+          878,
+          1071,
           "其中一个特别诱人的点子叫质量标签条件化："
         ],
         [
-          1057,
-          1229,
+          1071,
+          1238,
           "普通监督微调时在好回答前贴上 GOOD 标签、"
         ],
         [
-          1229,
-          1444,
+          1238,
+          1456,
           "在差回答前贴上 BAD 标签，"
         ],
         [
-          1444,
-          1594,
+          1456,
+          1623,
           "推理时只要喂一个 GOOD 开头就行了。"
         ],
         [
-          1594,
-          1749,
+          1623,
+          1767,
           "这种简单的 GOOD 与 BAD 控制标签，"
         ],
         [
-          1749,
+          1767,
+          1851,
+          "或者只挑胜出回答来做 SFT，"
+        ],
+        [
+          1851,
           1961,
-          "或者只挑胜出回答来做 SFT，真能取代完整的 RLHF 吗？"
+          "真能取代完整的 RLHF 吗？"
         ]
       ],
       "holdFrames": 180
@@ -753,69 +1253,132 @@
       "id": "both_sides_of_a_pair",
       "kind": "body",
       "title": "both sides of a pair",
-      "apparatus": "lanes",
+      "apparatus": "pairs",
       "frames": 1875,
       "stableFrames": [
         901,
         1594
       ],
       "cues": {
-        "focus": 861,
+        "open": 25,
+        "fail": 143,
+        "condition": 245,
+        "winner": 489,
+        "filtered": 655,
+        "dpo": 1029,
+        "remove": 1270,
+        "paired": 1491,
+        "push": 1646,
+        "pull": 1766,
         "speechEnd": 1875
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "stage",
-          "wordFrame": 861,
+          "cue": "open",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fail",
+          "wordFrame": 143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "condition",
+          "wordFrame": 245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "winner",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filtered",
+          "wordFrame": 655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dpo",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remove",
+          "wordFrame": 1270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paired",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "push",
+          "wordFrame": 1646,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pull",
+          "wordFrame": 1766,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           25,
-          226,
-          "实验给出的短评干脆利落：根本行不通。"
+          143,
+          "实验给出的短评干脆利落："
         ],
         [
-          226,
-          425,
+          143,
+          245,
+          "根本行不通。"
+        ],
+        [
+          245,
+          437,
           "靠 GOOD 和 BAD 标签做条件控制远远追不上 RLHF，"
         ],
         [
-          425,
-          642,
+          437,
+          655,
           "光拿胜出回答做微调同样会白白丢掉一大截性能，"
         ],
         [
-          642,
-          830,
+          655,
+          861,
           "哪怕加上奖励过滤模仿也只够走到半路。"
         ],
         [
-          830,
-          1098,
-          "这正好为 2023 年 Rafailov "
+          861,
+          1029,
+          "这正好为 2023 年 Rafailov 等人提出的"
         ],
         [
-          1098,
-          1247,
-          "等人提出的直接偏好优化 DPO 拉开了大幕。"
+          1029,
+          1265,
+          "直接偏好优化 DPO 拉开了大幕。"
         ],
         [
-          1247,
-          1481,
+          1265,
+          1491,
           "DPO 一口气砍掉了独立奖励模型和在线采样，"
         ],
         [
-          1481,
-          1636,
+          1491,
+          1646,
           "同时把每对偏好样本的正反两面都充分利用起来，"
         ],
         [
-          1636,
+          1646,
+          1766,
+          "精准拉高胜出回答的对数概率、"
+        ],
+        [
+          1766,
           1875,
-          "精准拉高胜出回答的对数概率、压低落败回答的对数概率。"
+          "压低落败回答的对数概率。"
         ]
       ]
     },
@@ -823,172 +1386,289 @@
       "id": "tilt_the_reference",
       "kind": "body",
       "title": "tilt the reference",
-      "apparatus": "lanes",
+      "apparatus": "tilt",
       "frames": 2284,
       "stableFrames": [
         1061,
         1941
       ],
       "cues": {
-        "focus": 1021,
+        "open": 14,
+        "paper": 131,
+        "source": 297,
+        "support": 579,
+        "free": 746,
+        "rewrite": 1097,
+        "bound": 1286,
+        "divergence": 1429,
+        "optimum": 1738,
+        "closed": 1898,
+        "tilt": 1966,
+        "normalize": 2182,
         "speechEnd": 2284
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "ref",
-          "wordFrame": 1021,
+          "cue": "open",
+          "wordFrame": 14,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "wordFrame": 131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
+          "wordFrame": 297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "support",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "wordFrame": 746,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewrite",
+          "wordFrame": 1097,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "wordFrame": 1286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divergence",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimum",
+          "wordFrame": 1738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closed",
+          "wordFrame": 1898,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tilt",
+          "wordFrame": 1966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "wordFrame": 2182,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           14,
-          181,
+          131,
           "要想看清 DPO 究竟是怎么变出这个戏法的，"
         ],
         [
-          181,
-          309,
-          "直接拆开 Rafailov 等人 "
+          131,
+          297,
+          "直接拆开 Rafailov 等人 2023 年"
         ],
         [
-          309,
+          297,
           496,
-          "2023 年论文里的两步核心推导。"
+          "论文里的两步核心推导。"
         ],
         [
           496,
-          658,
+          664,
           "第一步做了一个很强的非参数假设："
         ],
         [
-          658,
-          830,
-          "允许策略 pi 成为冻结参考分布 "
+          664,
+          930,
+          "允许策略 pi 成为冻结参考分布 pi ref 支集上的"
         ],
         [
-          830,
+          930,
           1097,
-          "pi ref 支集上的任意合法概率分布。"
+          "任意合法概率分布。"
         ],
         [
           1097,
-          1245,
+          1286,
           "把奖励减去 KL 惩罚的原目标稍作代数改写，"
         ],
         [
-          1245,
-          1372,
+          1286,
+          1349,
           "就会变成 beta 倍的 log Z，"
         ],
         [
-          1372,
-          1513,
-          "再减去 beta 乘以 pi 与最优策略 "
+          1349,
+          1510,
+          "再减去 beta 乘以 pi 与"
         ],
         [
-          1513,
+          1510,
           1694,
-          "pi star 之间的 KL 散度。"
+          "最优策略 pi star 之间的 KL 散度。"
         ],
         [
           1694,
-          1908,
+          1865,
           "由于 KL 散度只在 pi 恰好等于 pi star 时唯一取零，"
         ],
         [
-          1908,
-          2025,
+          1865,
+          2097,
           "闭式最优解就是对参考分布做指数倾斜，"
         ],
         [
-          2025,
-          2181,
-          "把 pi ref 乘以奖励除以 beta 的指数"
-        ],
-        [
-          2181,
+          2097,
           2284,
-          "再除以归一化常数 Z。"
+          "把 pi ref 乘以奖励除以 beta 的指数再除以归一化常数 Z。"
         ]
-      ]
+      ],
+      "paper": {
+        "source": "Rafailov et al., 2023",
+        "ref": "Eqs. 3–5"
+      }
     },
     {
       "id": "invert_for_implied_reward",
       "kind": "body",
       "title": "invert for implied reward",
-      "apparatus": "lanes",
+      "apparatus": "inverse",
       "frames": 1901,
       "stableFrames": [
         889,
         1616
       ],
       "cues": {
-        "focus": 849,
+        "open": 31,
+        "equation": 461,
+        "log": 621,
+        "isolate": 747,
+        "reward": 929,
+        "ratio": 1035,
+        "offset": 1191,
+        "implied": 1569,
+        "latent": 1689,
+        "cancel": 1779,
         "speechEnd": 1901
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "r of x and y",
-          "wordFrame": 849,
+          "cue": "open",
+          "wordFrame": 31,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equation",
+          "wordFrame": 461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "wordFrame": 621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "isolate",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "wordFrame": 929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offset",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "implied",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latent",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancel",
+          "wordFrame": 1779,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           31,
-          271,
+          291,
           "DPO 推导的第二步不过是一行初等代数变形，"
         ],
         [
-          271,
-          430,
+          291,
+          461,
           "却直接打通了整套算法的任督二脉。"
         ],
         [
-          430,
-          709,
-          "拿起刚才那条闭式指数倾斜方程，两边同时取对数，"
+          461,
+          621,
+          "拿起刚才那条闭式指数倾斜方程，"
         ],
         [
-          709,
-          904,
+          621,
+          747,
+          "两边同时取对数，"
+        ],
+        [
+          747,
+          929,
           "反过来把奖励函数 r 单独解出来。"
         ],
         [
-          904,
-          1011,
-          "你会得到奖励 r 等于 beta 乘以 "
+          929,
+          1191,
+          "你会得到奖励 r 等于 beta 乘以 pi star 比上 pi ref 的对数，"
         ],
         [
-          1011,
-          1170,
-          "pi star 比上 pi ref 的对数，"
-        ],
-        [
-          1170,
-          1359,
+          1191,
+          1387,
           "再加上只跟提示有关的偏移项 beta log Z。"
         ],
         [
-          1359,
-          1466,
+          1387,
+          1491,
           "把这条恒等式再细看一遍："
         ],
         [
-          1466,
-          1600,
+          1491,
+          1617,
           "任意一个语言模型策略 pi theta，"
         ],
         [
-          1600,
-          1759,
+          1617,
+          1779,
           "暗地里其实都定义了一个隐含奖励函数，"
         ],
         [
-          1759,
+          1779,
           1901,
           "这就为下一幕的神奇消元埋好了伏笔。"
         ]
