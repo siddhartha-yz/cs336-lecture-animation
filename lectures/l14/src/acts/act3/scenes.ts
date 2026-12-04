@@ -1,28 +1,20 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Stage,Clock,ease} from './ink';
+import {mirrors,passages,audit} from './copies';
+import {shields,decisions,fingerprints} from './decisions';
+import {groups,question,bloomDemo} from './membership';
+import {rate,sweetSpot} from './probability';
+import {seam} from './spans';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "two_addresses":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S01","60 fps"),
-  "shared_passage":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S02","60 fps"),
-  "sixty_one_thousand":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S03","60 fps"),
-  "reuse_and_leakage":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S04","60 fps"),
-  "unit_match_action":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S05","60 fps"),
-  "small_fingerprint":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S06","60 fps"),
-  "hello_groups":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S07","60 fps"),
-  "seen_before":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S08","Question ?"),
-  "bloom_asymmetry":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S09","60 fps"),
-  "bloom_rate":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S10","60 fps"),
-  "bloom_optimum":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S11","60 fps"),
-  "missing_sentences":(g,b)=>placeholder(g,b,"L14 \u00b7 A3S12","60 fps"),
+const shots: Record<string,(g:Stage,b:Clock)=>void>={
+  two_addresses:mirrors, shared_passage:passages, sixty_one_thousand:audit,
+  reuse_and_leakage:shields, unit_match_action:decisions, small_fingerprint:fingerprints,
+  hello_groups:groups, seen_before:question, bloom_asymmetry:bloomDemo,
+  bloom_rate:rate, bloom_optimum:sweetSpot, missing_sentences:seam,
 };
-export const paintAct3 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct3(g:Stage,b:Clock) {
+  shots[b.row.id](g,b);
+  const enter=ease(b.frame/36);
+  const exit=b.row.kind==='question'?1:ease((b.remaining-1)/36);
+  if(enter*exit<1) for(const mark of g.items) mark.a*=enter*exit;
+}
