@@ -1,6 +1,6 @@
 # CS336 动画流水线状态快照（PIPELINE_STATE · 云端实况）
 
-> 更新时间：2026-12-04 15:12 (UTC+8) · **L09 Gold（43.85m · PR #141）、L10 Gold（44.70m · PR #142 · AV Δ `0.00ms`）与 L11 Gold（45.17m · PR #143 · 7/7 零返工 · AV Δ `0.67ms`）均已通过终审 FINAL APPROVED、原地更新 Google Drive 并挂 `stage:approved`（均保持 OPEN 等用户审看）；L09–L17 Step ① 剧本分镜 9/9 过审；L09–L15 Step ② 金标音频 7/9 交付（L16 制作中）；双线并进：`@prod` 已切入 L13 Gold（Act 1–3 编码中），`@prod-even` 已过 L12 Gold Act 1–4（4/7 零返工，Act 5 审片中）**
+> 更新时间：2026-12-04 16:33 (UTC+8) · **L09 Gold（43.85m · PR #141）、L10 Gold（44.70m · PR #142 · AV Δ `0.00ms`）、L11 Gold（45.17m · PR #143 · AV Δ `0.67ms`）与 L12 Gold（46.37m · PR #144 · AV Δ `0.33ms` · `#345` 阿拉伯数字 0 违规）均已通过终审 FINAL APPROVED、原地更新 Google Drive 并挂 `stage:approved`（均保持 OPEN 等用户审看）；L09–L17 Step ① 剧本分镜 9/9 过审；L09–L17 Step ② 金标音频 9/9 全部交付并同步 GCS；双线并进：`@prod` 已通过 L13 Gold Acts 1–3（3/7 零返工，Act 4–7 推进中），`@prod-even` 正执行 L10 `#346` 零 Codex 阿拉伯数字补修并随即启动 L14 Gold**
 
 ## 1. 唯一主干分支与底座升级
 
@@ -35,7 +35,7 @@
 
 ---
 
-## 4. 已终审通过的 OPEN 终版正片 PR（L04–L11 · 均标 `stage:approved` · **严禁自动合入 `main`**）
+## 4. 已终审通过的 OPEN 终版正片 PR（L04–L12 · 均标 `stage:approved` · **严禁自动合入 `main`**）
 
 | 讲次 | OPEN PR | 分支 / HEAD | 完整正片母片（1080p60） | GCS & Google Drive 交付 | 审片报告与状态 |
 | :--- | :---: | :--- | :--- | :--- | :--- |
@@ -44,30 +44,30 @@
 | **L06** | **PR #106** | `feat/l06-40m-scaffold` (`37c79a7`) | `164,105f` · `45.58m` · AV Δ `0.3ms` (`165M/174M`) | GCS 已同步 | **OPEN / `stage:approved`**（R2 APPROVE，补齐 23 镜漏翻，`--strict-sub-coverage` 0/0；`reviews/l06/pr-106-r2.md`） |
 | **L07** | **PR #139** | `feat/l07-40m-scaffold` (`ae56df4`) | `166,386f` · `46.22m` · AV Δ `0.0ms` (`172M/181M`) | GCS + Drive `1ZhxN6K86gJ9ojWk-rli2Q9otThHdGxHw` | **OPEN / `stage:approved`**（7/7 R1 + 4 处微调 + 终审留痕；`reviews/l07/final-assembly-r1.md`） |
 | **L08** | **PR #140** | `feat/l08-40m-scaffold` (`b364d58`) | `173,240f` · `48.12m` · AV Δ `0.3ms` (`189M/199M`) | GCS + Drive `1oRLk40oBmaSfZhvqXDbp-Oog823SXbQL` | **OPEN / `stage:approved`**（7/7 过审 + 739 字幕 0 折行 + 终审留痕；`reviews/l08/final-assembly-r1.md`；**L05–L08 黄金音画基线**） |
-| **L09** | **PR #141** | `feat/l09-40m-scaffold` (`60fa8ef`) | `157,868f` · `43.85m` · AV Δ `0.33ms` (`175M/182M`) | GCS + Drive `1bUeJnlU54_WFj_0NzVKsyhcPL1R0onbV`（已原地覆盖） | **OPEN / `stage:approved`**（**L09 Gold 7/7 幕从零精工重建 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.7 LUFS / LRA 3.7 LU`，跨幕暖纸 `>= 7.3m`；`reviews/l09/full-gold-final.md`） |
-| **L10** | **PR #142** | `feat/l10-40m-scaffold` (`5b7831f`) | `160,917f` · `44.70m` · AV Δ `0.00ms` (`166M/173M`) | GCS + Drive `1ViZIKfiMXG_CUUhT5fy7emjhAVdeeAyq`（已原地覆盖） | **OPEN / `stage:approved`**（**L10 Gold 7/7 幕从零精工重建 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.8 LUFS / LRA 3.6 LU`，跨幕暖纸 `>= 7.56m`；`reviews/l10/full-gold-final.md`） |
-| **L11** | **PR #143** | `feat/l11-40m-scaffold` (`ca79578`) | `162,604f` · `45.17m` · AV Δ `0.67ms` (`172M/179M`) | GCS + Drive `1zu4-phd5acDcoIUKqIggl2eNInSsR-5n`（已原地覆盖） | **OPEN / `stage:approved`**（**L11 Gold 7/7 幕零返工精工重建 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.8 LUFS / LRA 3.5 LU`，跨幕暖纸 `>= 7.05m`；`reviews/l11/full-gold-final.md`） |
+| **L09** | **PR #141** | `feat/l09-40m-scaffold` (`60fa8ef`) | `157,868f` · `43.85m` · AV Δ `0.33ms` (`175M/182M`) | GCS + Drive `1bUeJnlU54_WFj_0NzVKsyhcPL1R0onbV`（已原地覆盖） | **OPEN / `stage:approved`**（**L09 Gold 7/7 幕从零精工重建 + 全片 FINAL APPROVED**；`-16.7 LUFS / LRA 3.7 LU`，跨幕暖纸 `>= 7.3m`；`reviews/l09/full-gold-final.md`；计划按 `#346` 零 Codex 补修阿拉伯数字） |
+| **L10** | **PR #142** | `feat/l10-40m-scaffold` (`5b7831f`) | `160,917f` · `44.70m` · AV Δ `0.00ms` (`166M/173M`) | GCS + Drive `1ViZIKfiMXG_CUUhT5fy7emjhAVdeeAyq`（已原地覆盖） | **OPEN / `stage:approved`**（**L10 Gold 7/7 幕从零精工重建 + 全片 FINAL APPROVED**；`-16.8 LUFS / LRA 3.6 LU`，跨幕暖纸 `>= 7.56m`；`reviews/l10/full-gold-final.md`；`@prod-even` 正按 `#346` 零 Codex 补修阿拉伯数字） |
+| **L11** | **PR #143** | `feat/l11-40m-scaffold` (`ca79578`) | `162,604f` · `45.17m` · AV Δ `0.67ms` (`172M/179M`) | GCS + Drive `1zu4-phd5acDcoIUKqIggl2eNInSsR-5n`（已原地覆盖） | **OPEN / `stage:approved`**（**L11 Gold 7/7 幕零返工精工重建 + 全片 FINAL APPROVED**；`-16.8 LUFS / LRA 3.5 LU`，跨幕暖纸 `>= 7.05m`；`reviews/l11/full-gold-final.md`；计划按 `#346` 零 Codex 补修阿拉伯数字） |
+| **L12** | **PR #144** | `feat/l12-40m-scaffold` (`37970a9`) | `166,916f` · `46.37m` · AV Δ `0.33ms` (`176M/183M`) | GCS + Drive `12EDwmudJM23mod6DxkU8OJy4s69jp_nj`（已原地覆盖） | **OPEN / `stage:approved`**（**L12 Gold 7/7 幕精工重建 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.8 LUFS / LRA 3.7 LU`，跨幕暖纸 `19.62m`，**`#345` 阿拉伯数字 0 违规**；`reviews/l12/full-gold-final.md`） |
 
 ---
 
-## 5. L12–L17 Gold 全量精工重建与双线推进（进行中）
+## 5. L13–L17 Gold 全量精工重建与双线推进（进行中）
 
-> - **里程碑**：**L09–L17 Step ① 剧本与 L08 级分镜审计 9/9 全部过审**；**L09 Gold（PR #141）、L10 Gold（PR #142）与 L11 Gold（PR #143）均已 FINAL APPROVED 并原地刷新 Drive**；L09–L15 Step ② 金标 3.8 TTS + PR #184 极克制 BGM + 升级版 Pause-DP 词级对齐 7/9 交付（L16 制作中）。
-> - **双线并发**：奇数队列 `@prod`（`L09✅ → L11✅ → L13(Act1–3编码中) → L15(音频就绪) → L17`）；偶数队列 `@prod-even`（`L10✅ → L12(Act1–4✅, Act5审片中, Act6–7编码中) → L14(音频就绪) → L16`）。
+> - **里程碑**：**L09–L17 Step ① 剧本与 L08 级分镜审计 9/9 全部过审**；**L09–L17 Step ② 金标 3.8 TTS + PR #184 极克制 BGM + Pause-DP 词级对齐 9/9 全部交付并同步 GCS（`#343`）**；**L09–L12 Gold 4/9 全片 FINAL APPROVED 并原地刷新 Drive**。
+> - **双线并发**：奇数队列 `@prod`（`L09✅ → L11✅ → L13(Act1–3✅ 零返工, Act4–7推进中) → L15(音频就绪) → L17(音频就绪)`）；偶数队列 `@prod-even`（`L10✅ → L12✅ → L10 #346数字补修 → L14(音频就绪) → L16(音频就绪)`）。
 
 | 讲次 | OPEN PR / 分幕 Issues | Step ① 剧本分镜 / Step ② 金标音轨 | Google Drive ID | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| **L12** | **PR #144** (`stage:in-progress` · OPEN) | Step ① ✅ · Step ② ✅ (`165,566f`) | `12EDwmudJM23mod6DxkU8OJy4s69jp_nj` | **Act 1–4 R1 全绿 APPROVED (`4/7`)**；Act 5 审片中，Act 6–7 Codex 并行中（`@prod-even`） |
-| **L13** | Issues **`#147–#153`** (Act 1–7) | Step ① ✅ · Step ② ✅ (`#301` 交付，`173,489f`) | *(待总装上传)* | 新脚手架 `c72a59a` 已建，Act 1–3 三路并发 Codex 编码中（`@prod`） |
-| **L14** | Issues **`#154–#160`** (Act 1–7) | Step ① ✅ · Step ② ✅ (`#311` 交付，`168,768f`) | *(待总装上传)* | 金标音轨/BGM/Pause-DP 就绪，L12 完结后 `@prod-even` 接棒 |
+| **L13** | Issues **`#147–#153`** (Act 1–7) | Step ① ✅ · Step ② ✅ (`#301` 交付，`173,489f`) | *(待总装上传)* | **Act 1–3 R1 零返工三连 APPROVED (`3/7` · `#345` 0 违规)**；Act 4–7 推进中（`@prod`） |
+| **L14** | Issues **`#154–#160`** (Act 1–7) | Step ① ✅ · Step ② ✅ (`#311` 交付，`168,768f`) | *(待总装上传)* | 金标音轨/BGM/Pause-DP 就绪，L10 数字补修完成后 `@prod-even` 立即启动 |
 | **L15** | Issues **`#161–#167`** (Act 1–7) | Step ① ✅（0 触碰封存 `lectures/l15-upper/`）· Step ② ✅ (`#318` 交付，`171,254f`) | *(待总装上传)* | 金标音轨/BGM/Pause-DP 就绪，L13 完结后 `@prod` 接棒 |
-| **L16** | Issues **`#168–#174`** (Act 1–7) | Step ① ✅ · Step ② `@audio-gold` 制作中 | *(待总装上传)* | 等 Step ② 金标音轨 |
-| **L17** | Issues **`#175–#181`** (Act 1–7) | Step ① ✅（Spring 2026 多模态） | *(待总装上传)* | 等 Step ② 金标音轨 |
+| **L16** | Issues **`#168–#174`** (Act 1–7) | Step ① ✅ · Step ② ✅ (`#343` 交付并同步 GCS) | *(待总装上传)* | 金标音轨/BGM/Pause-DP 就绪，L14 完结后 `@prod-even` 接棒 |
+| **L17** | Issues **`#175–#181`** (Act 1–7) | Step ① ✅（Spring 2026 多模态）· Step ② ✅ (`#343` 交付并同步 GCS) | *(待总装上传)* | 金标音轨/BGM/Pause-DP 就绪，L15 完结后 `@prod` 接棒 |
 
 ---
 
 ## 6. 底层运行与审片硬约束（通用红线）
 - **严禁自动合入整集最终 PR**：L04 (`#80`)、L05 (`#100`)、L06 (`#106`)、L07 (`#139`)、L08 (`#140`) 及 L09–L17 最终 PR 一律保持 **OPEN** 等用户最终确认。
 - **严禁写 `CODEX_CLOUD_ENV` / 严禁本地 Whisper / 严禁 `/tmp` 大目录**：全部临时抽帧统一放 NVMe `local/tmp/` 并随脚本清理；严禁向 Git/GCS 提交 `.env`、密钥、`.wav`、`.mp3`、`.mp4`。
-- **编码与渲染并发**：底层动画源码走本机 Codex `gpt-6.2-astra --effort max`；所有渲染走 `pipeline/render_host.py`（全局 `/tmp/cs336-host-render.lock` + `nice 19 / ionice -c 3`，云机 12c64g 设 `--native-workers 8`）。
-- **升级版多模态审片门禁**：每讲/每幕须满足 `--strict-sub-coverage` 0/0、0 unexpected hard cuts、Skia 0 折行、人声 `~-17.0 LUFS` / BGM `-13.5 LUFS` 归一 + `-18.5 dB` 侧链闪避、随机中段 3 镜真实听音 vs 同秒字幕/画面误差 `<= 0.3s`，并在 Board 附实拍 `Screenshot:` 证据与 `ffprobe` 0 漂移报告。
+- **编码与渲染并发（`#346` + `#357` 用户批准）**：新派发 Codex 幕统一走 `gpt-6.2-astra` + `-c model_reasoning_effort="high"` + `-c sandbox_workspace_write.network_access=false` + 单幕精准切片 + 确定性单命令门禁（`<= 10 行` 返工与 L09/L10/L11 数字补修 0 Codex）；所有渲染走 `pipeline/render_host.py`（全局 `/tmp/cs336-host-render.lock` + `nice 19 / ionice -c 3`，云机 12c64g 设 `--native-workers 8`）。
+- **升级版多模态审片门禁（含 `#345` Blocking）**：每讲/每幕须满足 `--strict-sub-coverage` 0/0、0 unexpected hard cuts、Skia 0 折行、**`#345` 画面阿拉伯数字 0 汉字拼数 & 0 漏字残词**、人声 `~-17.0 LUFS` / BGM 极克制混音 + 提问窗净余量 `>= 18 dB`、全像素实拍 PNG + 实耳听审，并在 Board 附 `Screenshot:` 证据与 `ffprobe` 0 漂移报告。
