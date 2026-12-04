@@ -1,28 +1,40 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, Stage, ease, type Painter} from './ink';
+import {carryRate, afterChinchilla, smallNotFree, fivefoldGap} from './opening';
+import {whatMuPChanges, oneBaseManySteps} from './parameterization';
+import {whereIsMinimum, alignedMinima} from './sweeps';
+import {newAxis, readColumns, batchByLoss} from './batch';
+import {twoKnobs} from './budget';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "carry_the_rate":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S01","60 fps"),
-  "after_chinchilla":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S02","60 fps"),
-  "small_is_not_free":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S03","60 fps"),
-  "fivefold_gap":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S04","60 fps"),
-  "what_mup_changes":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S05","60 fps"),
-  "one_base_many_steps":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S06","60 fps"),
-  "where_is_the_minimum":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S07","Question ?"),
-  "minicpm_aligned_minima":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S08","60 fps"),
-  "batch_is_a_new_axis":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S09","60 fps"),
-  "read_the_columns":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S10","60 fps"),
-  "batch_by_loss":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S11","60 fps"),
-  "two_knobs_one_budget":(g,b)=>placeholder(g,b,"L11 \u00b7 A1S12","60 fps"),
+const scenes:Record<string,Painter>={
+  carry_the_rate:carryRate,
+  after_chinchilla:afterChinchilla,
+  small_is_not_free:smallNotFree,
+  fivefold_gap:fivefoldGap,
+  what_mup_changes:whatMuPChanges,
+  one_base_many_steps:oneBaseManySteps,
+  where_is_the_minimum:whereIsMinimum,
+  minicpm_aligned_minima:alignedMinima,
+  batch_is_a_new_axis:newAxis,
+  read_the_columns:readColumns,
+  batch_by_loss:batchByLoss,
+  two_knobs_one_budget:twoKnobs,
 };
-export const paintAct1 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct1(g:Stage,b:Clock,row:Shot,table:Record<string,Shot>) {
+  // Let the last physical apparatus bridge the breath before the next recorded word.
+  // Text and the prediction timer obey the shared compositor's own cut windows.
+  const first=b.row.beats?.[0];
+  if(row.handoff?.kind==='carry' && first){
+    const until=b.row.cues[first.cue];
+    const keep=1-ease((b.frame-until+5)/16);
+    if(keep>0){
+      const previous=table[row.handoff.from],outgoing=new Stage(g.bilingual);
+      scenes[previous.id](outgoing,new Clock(previous,previous.frames-1));
+      for(const mark of outgoing.items){
+        if('main' in mark && mark.main)g.items.push({...mark,a:mark.a*keep});
+      }
+    }
+  }
+  scenes[row.id](g,b);
+}
