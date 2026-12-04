@@ -61,7 +61,7 @@ export function planAndDelegate(g: Stage, b: Clock) {
 
 export function persistentMemory(g: Stage, b: Clock) {
   const files=on(b,'files'), specific=on(b,'specific'), joint=on(b,'joint');
-  anchor(g,'磁盘文件充当外部持久记','Persistent File Memory',219,148,32,
+  anchor(g,'磁盘文件充当外部持久记忆','Persistent File Memory',219,148,32,
     on(b,'memory')*until(b,'specific'));
   glass(g,[218,213,433,382],P.green);
   ink(g,'Scratch files',249,265,41,1,'left');
@@ -115,5 +115,5 @@ export function persistentMemory(g: Stage, b: Clock) {
   const group=.42+.34*on(b,'agents')+.24*travel(b,'joint','together');
   g.path([[219,644],[219,685],[917,685],[959,714],[1001,685],[1698,685],[1698,644]],P.gold,2.8,group,true);
   ink(g,'Agentic eval = ( Language model + Scaffold )',959,764,44,joint);
-  anchor(g,'智能体评测评的是整套系统','Always Evaluating Joint System',959,832,31,joint,'center');
+  anchor(g,'智能体评测考的是整套系统','Always Evaluating Joint System',959,832,31,joint,'center');
 }
