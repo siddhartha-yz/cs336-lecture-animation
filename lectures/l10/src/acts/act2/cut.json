@@ -16,22 +16,107 @@
     {
       "id": "one_weight_matrix",
       "kind": "body",
-      "title": "one weight matrix",
-      "apparatus": "lanes",
+      "title": "矩阵的一次点积",
+      "apparatus": "contracting matrix edges and dot-product register",
       "frames": 1827,
       "stableFrames": [
-        867,
-        1553
+        1135,
+        1729,
+        1794
       ],
       "cues": {
-        "focus": 827,
+        "warm": 171,
+        "product": 399,
+        "activation": 519,
+        "weight": 729,
+        "output": 884,
+        "batch": 1113,
+        "model": 1207,
+        "feed": 1281,
+        "shared": 1519,
+        "sweep": 1641,
+        "dot": 1687,
+        "write": 1747,
+        "entry": 1801,
         "speechEnd": 1827
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "D",
-          "wordFrame": 827,
+          "cue": "warm",
+          "word": "let's",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "matrix",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activation",
+          "word": "activation",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "weight",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 1113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 1207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feed",
+          "word": "MLP",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "share",
+          "wordFrame": 1519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "row-column",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dot",
+          "word": "dot",
+          "wordFrame": 1687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "writes",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entry",
+          "word": "entry",
+          "wordFrame": 1801,
           "kind": "highlight"
         }
       ],
@@ -91,22 +176,107 @@
     {
       "id": "multiply_add_and_write",
       "kind": "body",
-      "title": "multiply add and write",
-      "apparatus": "lanes",
+      "title": "一次乘加，三次搬运",
+      "apparatus": "three matrix ports on the HBM bus",
       "frames": 1699,
       "stableFrames": [
-        801,
-        1444
+        795,
+        1334,
+        1688
       ],
       "cues": {
-        "focus": 761,
+        "count": 39,
+        "traffic": 101,
+        "precision": 313,
+        "unit": 351,
+        "readX": 495,
+        "readW": 671,
+        "dots": 855,
+        "work": 993,
+        "multiply": 1129,
+        "add": 1187,
+        "write": 1293,
+        "quadratic": 1581,
+        "cubic": 1673,
         "speechEnd": 1699
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "F",
-          "wordFrame": 761,
+          "cue": "count",
+          "word": "count",
+          "wordFrame": 39,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traffic",
+          "word": "bytes",
+          "wordFrame": 101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "precision",
+          "word": "BF16",
+          "wordFrame": 313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "two",
+          "wordFrame": 351,
+          "kind": "number"
+        },
+        {
+          "cue": "readX",
+          "word": "read",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "readW",
+          "word": "read",
+          "wordFrame": 671,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dots",
+          "word": "dot",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "work",
+          "word": "two",
+          "wordFrame": 993,
+          "kind": "number"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiply",
+          "wordFrame": 1129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "add",
+          "wordFrame": 1187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "write",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cubic",
+          "word": "cubic",
+          "wordFrame": 1673,
           "kind": "highlight"
         }
       ],
@@ -166,22 +336,100 @@
     {
       "id": "three_rectangles_one_ratio",
       "kind": "body",
-      "title": "three rectangles one ratio",
-      "apparatus": "lanes",
+      "title": "三块面积，一个比值",
+      "apparatus": "area fraction and square-matrix proof",
       "frames": 1560,
       "stableFrames": [
-        739,
-        1326
+        804,
+        1052,
+        1468
       ],
       "cues": {
-        "focus": 699,
+        "divide": 26,
+        "intensity": 176,
+        "unit": 327,
+        "symbols": 507,
+        "numerator": 633,
+        "denominator": 765,
+        "cancel": 924,
+        "reduced": 988,
+        "square": 1233,
+        "side": 1317,
+        "third": 1389,
+        "size": 1515,
         "speechEnd": 1560
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "F",
-          "wordFrame": 699,
+          "cue": "divide",
+          "word": "Divide",
+          "wordFrame": 26,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intensity",
+          "word": "arithmetic",
+          "wordFrame": 176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "FLOPs",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "symbols",
+          "word": "symbolically",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numerator",
+          "word": "two",
+          "wordFrame": 633,
+          "kind": "number"
+        },
+        {
+          "cue": "denominator",
+          "word": "two",
+          "wordFrame": 765,
+          "kind": "number"
+        },
+        {
+          "cue": "cancel",
+          "word": "cancel",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduced",
+          "word": "leaving",
+          "wordFrame": 988,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "square",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "side",
+          "word": "n",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "third",
+          "word": "n",
+          "wordFrame": 1389,
+          "kind": "number"
+        },
+        {
+          "cue": "size",
+          "word": "matrix",
+          "wordFrame": 1515,
           "kind": "highlight"
         }
       ],
@@ -231,22 +479,100 @@
     {
       "id": "thin_batch_limit",
       "kind": "body",
-      "title": "thin batch limit",
-      "apparatus": "lanes",
+      "title": "薄批量的极限",
+      "apparatus": "normalized operand areas and intensity curve",
       "frames": 1942,
       "stableFrames": [
-        931,
-        1651
+        802,
+        1230,
+        1850
       ],
       "cues": {
-        "focus": 891,
+        "square": 141,
+        "widthD": 285,
+        "widthF": 369,
+        "thin": 561,
+        "shape": 663,
+        "grow": 891,
+        "denominator": 1005,
+        "dominates": 1185,
+        "divide": 1354,
+        "divisor": 1473,
+        "limit": 1659,
+        "reuse": 1809,
         "speechEnd": 1942
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "square",
+          "word": "square",
+          "wordFrame": 141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "widthD",
+          "word": "width D",
+          "wordFrame": 285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "widthF",
+          "word": "width F",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thin",
+          "word": "thinner",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "c times B",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grow",
           "word": "grow large",
           "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "denominator",
+          "word": "denominator",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dominates",
+          "word": "dominates",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "Divide",
+          "wordFrame": 1354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divisor",
+          "word": "DF",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "B",
+          "wordFrame": 1659,
+          "kind": "number"
+        },
+        {
+          "cue": "reuse",
+          "word": "reused",
+          "wordFrame": 1809,
           "kind": "highlight"
         }
       ],
@@ -306,22 +632,101 @@
     {
       "id": "hardware_balance",
       "kind": "body",
-      "title": "hardware balance",
-      "apparatus": "lanes",
+      "title": "H100 的硬件平衡点",
+      "apparatus": "H100 specification excerpt, quotient and balance ruler",
       "frames": 1858,
       "stableFrames": [
-        889,
-        1579
+        937,
+        1186,
+        1487,
+        1790
       ],
       "cues": {
-        "focus": 849,
+        "compare": 229,
+        "balance": 309,
+        "spec": 579,
+        "dense": 704,
+        "peak": 849,
+        "bandwidth": 1029,
+        "rate": 1119,
+        "divide": 1254,
+        "result": 1407,
+        "perByte": 1467,
+        "bound": 1629,
+        "exceeds": 1761,
         "speechEnd": 1858
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "compare",
+          "word": "compare",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "hardware balance",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spec",
+          "word": "H100 SXM",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "peak dense",
+          "wordFrame": 704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
           "word": "989",
           "wordFrame": 849,
+          "kind": "number"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "HBM bandwidth",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "3.35",
+          "wordFrame": 1119,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "word": "Divide compute",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "295",
+          "wordFrame": 1407,
+          "kind": "number"
+        },
+        {
+          "cue": "perByte",
+          "word": "FLOPs per byte",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "compute-bound",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exceeds",
+          "word": "exceeds",
+          "wordFrame": 1761,
           "kind": "highlight"
         }
       ],
@@ -381,22 +786,121 @@
     {
       "id": "one_row_against_hbm",
       "kind": "body",
-      "title": "one row against hbm",
-      "apparatus": "lanes",
+      "title": "一行向量与整张权重",
+      "apparatus": "HBM-to-SRAM weight transfer and log intensity ruler",
       "frames": 1935,
       "stableFrames": [
-        898,
-        1645
+        878,
+        1303,
+        1670
       ],
       "cues": {
-        "focus": 858,
+        "single": 144,
+        "batch": 285,
+        "haul": 327,
+        "matrix": 606,
+        "hbm": 732,
+        "sram": 813,
+        "vector": 906,
+        "work": 1014,
+        "fall": 1122,
+        "byte": 1179,
+        "gap": 1224,
+        "memory": 1482,
+        "cores": 1521,
+        "idle": 1614,
+        "stream": 1821,
         "speechEnd": 1935
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "multiply",
-          "wordFrame": 858,
+          "cue": "single",
+          "word": "case",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "one",
+          "wordFrame": 285,
+          "kind": "number"
+        },
+        {
+          "cue": "haul",
+          "word": "haul",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "weight",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sram",
+          "word": "SRAM",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vector",
+          "word": "skinny",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "work",
+          "word": "two",
+          "wordFrame": 1014,
+          "kind": "number"
+        },
+        {
+          "cue": "fall",
+          "word": "plummets",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byte",
+          "word": "byte",
+          "wordFrame": 1179,
+          "kind": "number"
+        },
+        {
+          "cue": "gap",
+          "word": "three",
+          "wordFrame": 1224,
+          "kind": "number"
+        },
+        {
+          "cue": "memory",
+          "word": "memory-bound",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cores",
+          "word": "tensor",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idle",
+          "word": "idle",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "reality",
+          "wordFrame": 1821,
           "kind": "highlight"
         }
       ],
@@ -451,22 +955,128 @@
     {
       "id": "heads_per_group",
       "kind": "body",
-      "title": "heads per group",
-      "apparatus": "lanes",
+      "title": "每组有几个查询头",
+      "apparatus": "query fan-in and paired KV terminals",
       "frames": 1715,
       "stableFrames": [
-        800,
-        1458
+        832,
+        1435,
+        1698
       ],
       "cues": {
-        "focus": 760,
+        "fix": 159,
+        "grouped": 375,
+        "swapped": 557,
+        "groups": 651,
+        "heads": 685,
+        "thanks": 760,
+        "clean": 1071,
+        "k": 1200,
+        "kv": 1267,
+        "g": 1367,
+        "query": 1413,
+        "total": 1532,
+        "n": 1599,
+        "equals": 1627,
+        "factorK": 1659,
+        "factorG": 1691,
         "speechEnd": 1715
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "fix",
+          "word": "fix",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grouped",
+          "word": "grouped-query",
+          "wordFrame": 375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swapped",
+          "word": "swapped",
+          "wordFrame": 557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "groups",
+          "word": "groups",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "heads",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thanks",
           "word": "Thanks",
           "wordFrame": 760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "clean",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k",
+          "word": "K",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "key-value",
+          "wordFrame": 1267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "g",
+          "word": "G",
+          "wordFrame": 1367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "query",
+          "wordFrame": 1413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 1532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n",
+          "word": "N",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equals",
+          "word": "equals",
+          "wordFrame": 1627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factorK",
+          "word": "K",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factorG",
+          "word": "G",
+          "wordFrame": 1691,
           "kind": "highlight"
         }
       ],
@@ -526,23 +1136,136 @@
     {
       "id": "rerunning_the_prefix",
       "kind": "body",
-      "title": "rerunning the prefix",
-      "apparatus": "lanes",
+      "title": "把整个前缀再算一次",
+      "apparatus": "two causal attention triangles and cumulative work",
       "frames": 1926,
       "stableFrames": [
-        920,
-        1637
+        846,
+        1447,
+        1834
       ],
       "cues": {
-        "focus": 880,
+        "trace": 43,
+        "naive": 217,
+        "model": 303,
+        "feed": 419,
+        "prompt": 481,
+        "compute": 568,
+        "logits": 693,
+        "sample": 740,
+        "up": 795,
+        "append": 880,
+        "full": 999,
+        "again": 1131,
+        "scratch": 1257,
+        "quadratic": 1419,
+        "redo": 1511,
+        "generated": 1647,
+        "cubed": 1791,
         "speechEnd": 1926
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "trace",
+          "word": "trace",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "naive",
+          "word": "naively",
+          "wordFrame": 217,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "Transformer",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feed",
+          "word": "Feed",
+          "wordFrame": 419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "Never",
+          "wordFrame": 481,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 568,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logits",
+          "word": "logits",
+          "wordFrame": 693,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "up",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "append",
           "word": "concatenate",
           "wordFrame": 880,
           "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "entire",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "again",
+          "word": "Transformer",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scratch",
+          "word": "scratch",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratically",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "redo",
+          "word": "redoing",
+          "wordFrame": 1511,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generated",
+          "word": "generating",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cubed",
+          "word": "cubed",
+          "wordFrame": 1791,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -601,22 +1324,128 @@
     {
       "id": "which_prefix_entries_change",
       "kind": "question",
-      "title": "which prefix entries change",
-      "apparatus": "lanes",
+      "title": "旧前缀的键值会变吗？",
+      "apparatus": "aligned prefix passes and bidirectional attention inset",
       "frames": 2088,
       "stableFrames": [
-        990,
-        1775
+        905,
+        1480,
+        2083
       ],
       "cues": {
-        "focus": 823,
+        "passes": 155,
+        "first": 242,
+        "up": 288,
+        "append": 396,
+        "prefix": 466,
+        "duplicate": 643,
+        "encoder": 874,
+        "newWord": 961,
+        "forward": 1194,
+        "shifts": 1238,
+        "causal": 1657,
+        "newToken": 1808,
+        "old": 1913,
+        "keys": 1939,
+        "values": 1966,
+        "ask": 2029,
         "speechEnd": 2088
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "In",
-          "wordFrame": 823,
+          "cue": "passes",
+          "word": "naive",
+          "wordFrame": 155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "generated",
+          "wordFrame": 242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "up",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "append",
+          "word": "appending",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "word": "Never",
+          "wordFrame": 466,
+          "kind": "highlight"
+        },
+        {
+          "cue": "duplicate",
+          "word": "duplicated",
+          "wordFrame": 643,
+          "kind": "highlight"
+        },
+        {
+          "cue": "encoder",
+          "word": "bidirectional",
+          "wordFrame": 874,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newWord",
+          "word": "appending",
+          "wordFrame": 961,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shifts",
+          "word": "shifting",
+          "wordFrame": 1238,
+          "kind": "highlight"
+        },
+        {
+          "cue": "causal",
+          "word": "causal",
+          "wordFrame": 1657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newToken",
+          "word": "token",
+          "wordFrame": 1808,
+          "kind": "highlight"
+        },
+        {
+          "cue": "old",
+          "word": "prefix",
+          "wordFrame": 1913,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "keys",
+          "wordFrame": 1939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "values",
+          "wordFrame": 1966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "change",
+          "wordFrame": 2029,
           "kind": "highlight"
         }
       ],
@@ -633,13 +1462,8 @@
         ],
         [
           233,
-          509,
-          "另一次是把 up 拼到 Never going to give you 末"
-        ],
-        [
-          509,
           590,
-          "尾后的下一步。"
+          "另一次是把 up 拼到 Never going to give you 末尾后的下一步。"
         ],
         [
           590,
@@ -682,22 +1506,128 @@
     {
       "id": "causal_prefix_is_immutable",
       "kind": "body",
-      "title": "causal prefix is immutable",
-      "apparatus": "lanes",
+      "title": "因果前缀的键值不变",
+      "apparatus": "causal mask and reusable HBM vector pairs",
       "frames": 1904,
       "stableFrames": [
-        904,
-        1618
+        842,
+        1489,
+        1851
       ],
       "cues": {
-        "focus": 864,
+        "none": 34,
+        "causal": 171,
+        "forbids": 243,
+        "future": 381,
+        "keys": 438,
+        "values": 471,
+        "hidden": 531,
+        "identical": 807,
+        "append": 921,
+        "unlock": 1089,
+        "cache": 1285,
+        "recompute": 1407,
+        "save": 1581,
+        "vectors": 1713,
+        "hbm": 1779,
+        "reuse": 1819,
         "speechEnd": 1904
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "matter",
-          "wordFrame": 864,
+          "cue": "none",
+          "word": "None",
+          "wordFrame": 34,
+          "kind": "highlight"
+        },
+        {
+          "cue": "causal",
+          "word": "causal",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forbids",
+          "word": "forbids",
+          "wordFrame": 243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "future",
+          "word": "future",
+          "wordFrame": 381,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "keys",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "values",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "word": "identical",
+          "wordFrame": 807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "append",
+          "word": "append",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unlock",
+          "word": "unlocks",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "KV",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recompute",
+          "word": "recomputing",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "save",
+          "word": "save",
+          "wordFrame": 1581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vectors",
+          "word": "vectors",
+          "wordFrame": 1713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "word": "reuse",
+          "wordFrame": 1819,
           "kind": "highlight"
         }
       ],
@@ -744,13 +1674,13 @@
         ],
         [
           1570,
-          1704,
-          "只需把这些永不改变的键向量与值"
+          1720,
+          "只需把这些永不改变的键向量与值向量"
         ],
         [
-          1704,
+          1720,
           1811,
-          "向量稳稳存进 GPU 的 HBM 显存里，"
+          "稳稳存进 GPU 的 HBM 显存里，"
         ],
         [
           1811,
@@ -762,22 +1692,171 @@
     {
       "id": "prefill_then_append",
       "kind": "body",
-      "title": "prefill then append",
-      "apparatus": "lanes",
+      "title": "预填充与单步追加",
+      "apparatus": "parallel prefill, serial decode and shared cache rail",
       "frames": 1763,
       "stableFrames": [
-        823,
-        1499
+        839,
+        1550,
+        1716,
+        1749
       ],
       "cues": {
-        "focus": 783,
+        "cache": 51,
+        "split": 117,
+        "prefill": 271,
+        "generation": 316,
+        "prompt": 474,
+        "process": 564,
+        "parallel": 657,
+        "populate": 742,
+        "initial": 783,
+        "first": 885,
+        "up": 945,
+        "decode": 1050,
+        "single": 1125,
+        "input": 1191,
+        "transformer": 1239,
+        "read": 1295,
+        "append": 1399,
+        "slice": 1521,
+        "sample": 1582,
+        "next": 1611,
+        "sequential": 1647,
+        "step": 1731,
         "speechEnd": 1763
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "cache",
+          "word": "KV cache",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splits",
+          "wordFrame": 117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefill",
+          "word": "prefill",
+          "wordFrame": 271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generation",
+          "word": "generation",
+          "wordFrame": 316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "entire",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "process",
+          "word": "process",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "populate",
+          "word": "populate",
+          "wordFrame": 742,
+          "kind": "highlight"
+        },
+        {
+          "cue": "initial",
           "word": "initial",
           "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "first",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "up",
+          "wordFrame": 945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decode",
+          "word": "generation",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "up",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transformer",
+          "word": "Transformer",
+          "wordFrame": 1239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "read",
+          "wordFrame": 1295,
+          "kind": "highlight"
+        },
+        {
+          "cue": "append",
+          "word": "append",
+          "wordFrame": 1399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "slice",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 1582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequential",
+          "word": "sequentially",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "step",
+          "wordFrame": 1731,
           "kind": "highlight"
         }
       ],
@@ -842,22 +1921,150 @@
     {
       "id": "what_one_cache_slot_holds",
       "kind": "body",
-      "title": "what one cache slot holds",
-      "apparatus": "lanes",
+      "title": "一个缓存位置存了什么",
+      "apparatus": "five tensor dimensions and cache read sweep",
       "frames": 1883,
       "stableFrames": [
-        895,
-        1601
+        897,
+        1221,
+        1708,
+        1858
       ],
       "cues": {
-        "focus": 855,
+        "cache": 171,
+        "hbm": 217,
+        "bytes": 308,
+        "sequence": 438,
+        "batch": 519,
+        "position": 597,
+        "history": 685,
+        "layer": 774,
+        "head": 855,
+        "pair": 999,
+        "key": 1132,
+        "value": 1174,
+        "eliminated": 1299,
+        "cubic": 1389,
+        "catch": 1527,
+        "read": 1596,
+        "entire": 1671,
+        "memory": 1767,
+        "step": 1839,
         "speechEnd": 1883
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "cache",
+          "word": "KV cache",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 217,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "every byte",
+          "wordFrame": 308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "every sequence",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch size B",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "position",
+          "word": "token position",
+          "wordFrame": 597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history length S",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "every layer L",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "head",
           "word": "key-value head K",
           "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "two H-dimensional",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "one key",
+          "wordFrame": 1132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "one value",
+          "wordFrame": 1174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eliminated",
+          "word": "eliminates",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cubic",
+          "word": "T-cubed",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "catch",
+          "word": "hidden catch",
+          "wordFrame": 1527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "read",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entire",
+          "word": "entire growing",
+          "wordFrame": 1671,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "HBM",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "decoding step",
+          "wordFrame": 1839,
           "kind": "highlight"
         }
       ],
