@@ -1,0 +1,1696 @@
+{
+  "title": "注意力变体与稀疏专家：Attention Alternatives & MoE",
+  "lecture": 4,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "l04-40m-act6",
+  "scenes": [
+    {
+      "id": "rich_get_richer_avalanche",
+      "kind": "body",
+      "title": "正反馈雪崩 · Routing Collapse",
+      "apparatus": "router-disc-and-loads",
+      "frames": 2020,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        575,
+        1280,
+        1890
+      ],
+      "cues": {
+        "open": 0,
+        "one": 300,
+        "expert": 471,
+        "advantage": 637,
+        "chosen": 821,
+        "update": 1071,
+        "pull": 1211,
+        "reinforce": 1377,
+        "batch": 1523,
+        "runaway": 1785,
+        "collapse": 1936,
+        "chapterOut": 240
+      },
+      "captions": [
+        [
+          9,
+          64,
+          "步入第六幕，"
+        ],
+        [
+          64,
+          224,
+          "让我们慢放观察普通梯度下降"
+        ],
+        [
+          224,
+          277,
+          "穿过 Top-K 路由器时引发的雪崩。"
+        ],
+        [
+          277,
+          471,
+          "训练第 1 步，所有专家都处于随机初始化，"
+        ],
+        [
+          471,
+          615,
+          "3 号专家纯粹凭运气"
+        ],
+        [
+          615,
+          770,
+          "在几个词元上内积略高一点点而入选。"
+        ],
+        [
+          770,
+          942,
+          "要命的连锁反应随即启动："
+        ],
+        [
+          942,
+          1103,
+          "唯有入选的 3 号专家拿到了前向激活与反向梯度，"
+        ],
+        [
+          1103,
+          1196,
+          "它的前馈权重率先变强、预测更准，"
+        ],
+        [
+          1196,
+          1377,
+          "反向传播紧接着奖励路由器说「3 号真好用，"
+        ],
+        [
+          1377,
+          1503,
+          "下次多给它涨权重」！"
+        ],
+        [
+          1503,
+          1732,
+          "下一批词元到来时 3 号抢走更多流量，"
+        ],
+        [
+          1732,
+          2020,
+          "马太效应一路狂奔，瞬间演变成赢家通吃的路由坍塌！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "one",
+          "wordFrame": 300,
+          "kind": "number"
+        },
+        {
+          "cue": "expert",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "advantage",
+          "wordFrame": 637,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chosen",
+          "wordFrame": 821,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pull",
+          "wordFrame": 1211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reinforce",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 1523,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runaway",
+          "wordFrame": 1785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "wordFrame": 1936,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "gate",
+        "from": "act5_bridge_to_collapse"
+      }
+    },
+    {
+      "id": "olmoe_two_expert_collapse_proof",
+      "kind": "body",
+      "title": "专家消融 · OLMoE Ablation",
+      "apparatus": "utilization-and-c4",
+      "frames": 1881,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        480,
+        1090,
+        1430,
+        1720
+      ],
+      "cues": {
+        "open": 0,
+        "unchosen": 72,
+        "zero": 300,
+        "frozen": 452,
+        "study": 591,
+        "ablate": 708,
+        "loss": 886,
+        "loads": 1023,
+        "both": 1346,
+        "projection": 1546,
+        "stall": 1756,
+        "clear": 1851
+      },
+      "captions": [
+        [
+          29,
+          200,
+          "那些一开始没挤进前 K 名的倒霉专家又会怎样？"
+        ],
+        [
+          200,
+          326,
+          "因为它们的门控权重被硬截断为精确的 0，"
+        ],
+        [
+          326,
+          433,
+          "乘积求导后传给它们的梯度恒等于 0，"
+        ],
+        [
+          433,
+          591,
+          "参数永远冰封在随机初值上彻底饿死！"
+        ],
+        [
+          591,
+          700,
+          "OLMoE 论文专门做了一次"
+        ],
+        [
+          700,
+          824,
+          "拿掉负载均衡机制的破坏性消融，画面触目惊心："
+        ],
+        [
+          824,
+          1001,
+          "验证集损失当场大幅恶化，"
+        ],
+        [
+          1001,
+          1149,
+          "打开底部专家利用率色带一看，"
+        ],
+        [
+          1149,
+          1279,
+          "几乎百分之百的词元"
+        ],
+        [
+          1279,
+          1518,
+          "全都疯抢着挤进了黄、粉区区两个专家里，"
+        ],
+        [
+          1518,
+          1748,
+          "其余六十多个专家全程躺平吃灰，"
+        ],
+        [
+          1748,
+          1881,
+          "连带多卡集群陷入一卡累死、众卡空转的灾难。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "unchosen",
+          "wordFrame": 72,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "wordFrame": 300,
+          "kind": "number"
+        },
+        {
+          "cue": "frozen",
+          "wordFrame": 452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ablate",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "wordFrame": 886,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loads",
+          "wordFrame": 1023,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "wordFrame": 1346,
+          "kind": "number"
+        },
+        {
+          "cue": "projection",
+          "wordFrame": 1546,
+          "kind": "number"
+        },
+        {
+          "cue": "stall",
+          "wordFrame": 1756,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "rich_get_richer_avalanche"
+      }
+    },
+    {
+      "id": "noisy_topk_stochastic_history",
+      "kind": "body",
+      "title": "路由噪声 · Noisy Top-K",
+      "apparatus": "score-laboratory",
+      "frames": 1977,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        680,
+        1140,
+        1800
+      ],
+      "cues": {
+        "open": 0,
+        "explore": 120,
+        "shazeer": 359,
+        "gaussian": 540,
+        "runner": 756,
+        "switch": 1000,
+        "jitter": 1148,
+        "sweep": 1374,
+        "clean": 1636,
+        "quality": 1876,
+        "resume": 12
+      },
+      "captions": [
+        [
+          32,
+          359,
+          "为了打破这种死锁，早期先驱很自然向随机探索求助。"
+        ],
+        [
+          359,
+          492,
+          "二零一七年 Shazeer 等人在初代稀疏门控论文里提出了噪声 Top-K："
+        ],
+        [
+          492,
+          745,
+          "给路由内积加上幅度受输入调控的高斯白噪声，"
+        ],
+        [
+          745,
+          975,
+          "靠随机抖动帮排名前列的近似平局翻牌探路，"
+        ],
+        [
+          975,
+          1068,
+          "二零二二年 Switch Transformer"
+        ],
+        [
+          1068,
+          1226,
+          " 也曾给路由输入乘上均匀分布随机扰动来锤炼鲁棒性。"
+        ],
+        [
+          1226,
+          1327,
+          "然而耐人寻味的是，"
+        ],
+        [
+          1327,
+          1589,
+          "谷歌后续研究把这些随机噪声统统删掉做对照，"
+        ],
+        [
+          1589,
+          1865,
+          "发现完全确定性的路由反而训练更平稳、"
+        ],
+        [
+          1865,
+          1977,
+          "最终模型质量也更高。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "explore",
+          "wordFrame": 120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shazeer",
+          "wordFrame": 359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gaussian",
+          "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runner",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switch",
+          "wordFrame": 1000,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jitter",
+          "wordFrame": 1148,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "wordFrame": 1636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "wordFrame": 1876,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "olmoe_two_expert_collapse_proof"
+      }
+    },
+    {
+      "id": "discrete_balance_gradient_question",
+      "kind": "question",
+      "title": "离散计数 · Hard Dispatch",
+      "apparatus": "threshold-probe",
+      "frames": 2083,
+      "holdFrames": 180,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        730,
+        1510,
+        1900
+      ],
+      "cues": {
+        "open": 0,
+        "balance": 325,
+        "batch": 645,
+        "fraction": 820,
+        "target": 1069,
+        "steps": 1243,
+        "derivative": 1392,
+        "zero": 1524,
+        "ask": 1653,
+        "penalty": 1770
+      },
+      "captions": [
+        [
+          26,
+          116,
+          "既然随机加噪并非良方，"
+        ],
+        [
+          116,
+          280,
+          "真正拯救了现代 MoE 的，"
+        ],
+        [
+          280,
+          422,
+          "是一套直接在梯度空间施压的负载均衡机制。"
+        ],
+        [
+          422,
+          618,
+          "可这里横着一道棘手的微积分障碍："
+        ],
+        [
+          618,
+          766,
+          "假设一批词元共有 T 个，"
+        ],
+        [
+          766,
+          1038,
+          "我们希望 N 个专家各自接手实际词元比例 fᵢ"
+        ],
+        [
+          1038,
+          1148,
+          " 都均匀贴近 N 分之一，"
+        ],
+        [
+          1148,
+          1351,
+          "但实际派发占比 fᵢ 是靠离散阶跃计数算出来的，"
+        ],
+        [
+          1351,
+          1653,
+          "对路由器参数求导几乎处处为零！"
+        ],
+        [
+          1653,
+          1722,
+          "在 fᵢ 根本不可微的绝境下，"
+        ],
+        [
+          1722,
+          2083,
+          "究竟怎样写出一条辅助损失函数，用普通反向传播把拥挤的专家精准压下去呢？"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "balance",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 645,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fraction",
+          "wordFrame": 820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "wordFrame": 1069,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steps",
+          "wordFrame": 1243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derivative",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "wordFrame": 1524,
+          "kind": "number"
+        },
+        {
+          "cue": "ask",
+          "wordFrame": 1653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalty",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "noisy_topk_stochastic_history"
+      },
+      "prompt": "究竟怎样写出一条辅助损失函数，用普通反向传播把拥挤的专家精准压下去呢？"
+    },
+    {
+      "id": "switch_auxiliary_loss_construction",
+      "kind": "body",
+      "title": "辅助损失 · Switch Loss",
+      "apparatus": "paired-expert-columns",
+      "frames": 1894,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        730,
+        1240,
+        1810
+      ],
+      "cues": {
+        "open": 0,
+        "loss": 229,
+        "alpha": 367,
+        "sum": 471,
+        "hardTerm": 570,
+        "softTerm": 631,
+        "pair": 644,
+        "hard": 887,
+        "stop": 1166,
+        "soft": 1349,
+        "uniform": 1700,
+        "one": 1856
+      },
+      "captions": [
+        [
+          42,
+          336,
+          "Switch Transformer 给出了那条改写历史的辅助损失公式："
+        ],
+        [
+          336,
+          459,
+          "用平衡系数 α 乘上专家总数 N，"
+        ],
+        [
+          459,
+          644,
+          "再对所有专家 i 从 1 到 N 求和 fᵢ 乘 Pᵢ！"
+        ],
+        [
+          644,
+          822,
+          "看清这两个量的分工："
+        ],
+        [
+          822,
+          1116,
+          "fᵢ 是这批词元里真正落入专家 i 的「硬派发占比」，"
+        ],
+        [
+          1116,
+          1333,
+          "不可微，在计算图里直接截断梯度当常数看，"
+        ],
+        [
+          1333,
+          1457,
+          "而 Pᵢ 则是路由器在这批词元上"
+        ],
+        [
+          1457,
+          1642,
+          "分给专家 i 的「软概率平均值」，光滑连续、完全可微！"
+        ],
+        [
+          1642,
+          1795,
+          "当负载与概率全都均匀等于 N 分之一时，"
+        ],
+        [
+          1795,
+          1894,
+          "求和乘 N 恰好取得极小基准值 1。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "loss",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alpha",
+          "wordFrame": 367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardTerm",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softTerm",
+          "wordFrame": 631,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "wordFrame": 644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hard",
+          "wordFrame": 887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "wordFrame": 1166,
+          "kind": "highlight"
+        },
+        {
+          "cue": "soft",
+          "wordFrame": 1349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "uniform",
+          "wordFrame": 1700,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "wordFrame": 1856,
+          "kind": "number"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "discrete_balance_gradient_question"
+      }
+    },
+    {
+      "id": "exact_gradient_equilibrium_reveal",
+      "kind": "body",
+      "title": "拥挤的代价 · Crowding Pressure",
+      "apparatus": "expert-force-balance",
+      "frames": 2045,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        480,
+        1250,
+        1990
+      ],
+      "cues": {
+        "open": 0,
+        "derive": 399,
+        "constant": 604,
+        "partial": 797,
+        "answer": 1002,
+        "descent": 1147,
+        "pressure": 1250,
+        "proportion": 1435,
+        "lm": 1553,
+        "oppose": 1722,
+        "settle": 1832,
+        "equilibrium": 1967
+      },
+      "captions": [
+        [
+          37,
+          143,
+          "光盯着 fᵢ 乘 Pᵢ 的原式看，"
+        ],
+        [
+          143,
+          359,
+          "连桥本教授都坦言它像极了凑出来的工程偏方，"
+        ],
+        [
+          359,
+          505,
+          "可只要顺手对可微的软概率 Pᵢ 求一次偏导，"
+        ],
+        [
+          505,
+          575,
+          "整座大厦的力学美感瞬间豁然开朗！"
+        ],
+        [
+          575,
+          780,
+          "因为硬占比 fᵢ 在反向传播时是不带梯度的常数，"
+        ],
+        [
+          780,
+          1082,
+          "L 对 Pᵢ 的偏导数分毫不差就等于 α N fᵢ！"
+        ],
+        [
+          1082,
+          1182,
+          "这意味着在负梯度更新中，"
+        ],
+        [
+          1182,
+          1406,
+          "哪个专家当前霸占的实际词元比例 fᵢ 越高，"
+        ],
+        [
+          1406,
+          1553,
+          "反向传播砸向它路由概率的下压力度就成正比地越猛！"
+        ],
+        [
+          1553,
+          1832,
+          "语言建模的正向提拔与负载均衡的负向打压迎头相撞，"
+        ],
+        [
+          1832,
+          2045,
+          "稳稳锁定在均匀动态平衡点上！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "derive",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constant",
+          "wordFrame": 604,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partial",
+          "wordFrame": 797,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "wordFrame": 1002,
+          "kind": "number"
+        },
+        {
+          "cue": "descent",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pressure",
+          "wordFrame": 1250,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proportion",
+          "wordFrame": 1435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lm",
+          "wordFrame": 1553,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oppose",
+          "wordFrame": 1722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "settle",
+          "wordFrame": 1832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equilibrium",
+          "wordFrame": 1967,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "switch_auxiliary_loss_construction"
+      }
+    },
+    {
+      "id": "interference_dilemma_alpha",
+      "kind": "body",
+      "title": "均衡系数 · Loss Weight",
+      "apparatus": "alpha-and-barrier",
+      "frames": 1886,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        365,
+        990,
+        1440,
+        1780
+      ],
+      "cues": {
+        "open": 0,
+        "dial": 227,
+        "back": 500,
+        "router": 640,
+        "hidden": 714,
+        "high": 867,
+        "conflict": 934,
+        "divert": 1086,
+        "ppl": 1417,
+        "low": 1526,
+        "straggler": 1672
+      },
+      "captions": [
+        [
+          33,
+          149,
+          "不过，辅助损失虽然救活了全部专家，"
+        ],
+        [
+          149,
+          273,
+          "却也埋下了一桩令训练团队左右为难的拉锯战："
+        ],
+        [
+          273,
+          390,
+          "权重超参数 α 到底该拧多大？"
+        ],
+        [
+          390,
+          608,
+          "因为辅助损失的梯度会一路倒灌"
+        ],
+        [
+          608,
+          808,
+          "进路由器乃至主干隐藏表征里，"
+        ],
+        [
+          808,
+          897,
+          "一旦把 α 拧得太高，"
+        ],
+        [
+          897,
+          1086,
+          "强制均摊的惩罚就会跟语言建模主目标正面打架，"
+        ],
+        [
+          1086,
+          1364,
+          "硬逼着词元放弃最对口的专家去填冷门槽位，"
+        ],
+        [
+          1364,
+          1491,
+          "拖累模型困惑度，"
+        ],
+        [
+          1491,
+          1591,
+          "可要是把 α 拧得太小，"
+        ],
+        [
+          1591,
+          1886,
+          "专家冷热不均又会让部分 GPU 沦为木桶短板。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "dial",
+          "wordFrame": 227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "back",
+          "wordFrame": 500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "router",
+          "wordFrame": 640,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conflict",
+          "wordFrame": 934,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divert",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ppl",
+          "wordFrame": 1417,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "wordFrame": 1526,
+          "kind": "highlight"
+        },
+        {
+          "cue": "straggler",
+          "wordFrame": 1672,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "exact_gradient_equilibrium_reveal"
+      }
+    },
+    {
+      "id": "deepseek_v2_device_comm_balance",
+      "kind": "body",
+      "title": "设备级均衡 · Device Balance",
+      "apparatus": "device-load-and-network",
+      "frames": 2017,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        520,
+        1030,
+        1800
+      ],
+      "cues": {
+        "open": 0,
+        "devices": 247,
+        "split": 433,
+        "local": 553,
+        "unequal": 749,
+        "compute": 1014,
+        "network": 1079,
+        "gentle": 1337,
+        "deviceLoss": 1553,
+        "commLoss": 1609,
+        "system": 1870,
+        "clear": 1987
+      },
+      "captions": [
+        [
+          37,
+          247,
+          "DeepSeek-V2 率先从系统拓扑视角给出了一套聪明折中。"
+        ],
+        [
+          247,
+          479,
+          "设想一百六十个细粒度专家分布在八台设备上，"
+        ],
+        [
+          479,
+          553,
+          "每台设备托管二十个专家："
+        ],
+        [
+          553,
+          724,
+          "其实硬件工程师根本不在乎"
+        ],
+        [
+          724,
+          866,
+          "单张卡内部是 1 号专家忙一点还是 2 号专家忙一点，"
+        ],
+        [
+          866,
+          1014,
+          "真正决定集群木桶上限的，"
+        ],
+        [
+          1014,
+          1079,
+          "是八台设备各自承接的「总词元负载」"
+        ],
+        [
+          1079,
+          1188,
+          "与「跨节点网卡收发流量」均不均衡！"
+        ],
+        [
+          1188,
+          1379,
+          "于是 DeepSeek-V2 把单专家均衡系数调得很温和"
+        ],
+        [
+          1379,
+          1470,
+          "以保护专精分工，"
+        ],
+        [
+          1470,
+          1746,
+          "转而专门加上设备级均衡损失与通信均衡损失——"
+        ],
+        [
+          1746,
+          2017,
+          "桥本教授盛赞这正是「敬畏底层系统」的典范。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "devices",
+          "wordFrame": 247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "wordFrame": 433,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "wordFrame": 553,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unequal",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "network",
+          "wordFrame": 1079,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gentle",
+          "wordFrame": 1337,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deviceLoss",
+          "wordFrame": 1553,
+          "kind": "highlight"
+        },
+        {
+          "cue": "commLoss",
+          "wordFrame": 1609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "system",
+          "wordFrame": 1870,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "interference_dilemma_alpha"
+      }
+    },
+    {
+      "id": "deepseek_v3_aux_loss_free_reveal",
+      "kind": "body",
+      "title": "路由偏置 · Selection Bias",
+      "apparatus": "bias-bypass",
+      "frames": 1951,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        430,
+        1080,
+        1590
+      ],
+      "cues": {
+        "open": 0,
+        "free": 145,
+        "split": 352,
+        "weight": 482,
+        "bias": 699,
+        "select": 820,
+        "rank": 924,
+        "plus": 1061,
+        "mask": 1165,
+        "apply": 1258,
+        "clean": 1438,
+        "cut": 1586,
+        "resume": 12
+      },
+      "captions": [
+        [
+          38,
+          134,
+          "到了 DeepSeek-V3，团队更进一步，"
+        ],
+        [
+          134,
+          253,
+          "交出了震撼业界的「无辅助损失负载均衡」！"
+        ],
+        [
+          253,
+          515,
+          "它的巧思在于把「挑谁入选」和「乘多大权重」一刀拆开："
+        ],
+        [
+          515,
+          760,
+          "给每个专家增设一枚完全不参与反向传播的动态标量偏置 bᵢ。"
+        ],
+        [
+          760,
+          924,
+          "在执行 Top-K 选拔排名时，"
+        ],
+        [
+          924,
+          1095,
+          "按加上偏置后的 sᵢ + bᵢ 挑出前 K 名，"
+        ],
+        [
+          1095,
+          1258,
+          "可一旦选定名单，"
+        ],
+        [
+          1258,
+          1431,
+          "真正乘在专家前馈输出上的门控权重，"
+        ],
+        [
+          1431,
+          1540,
+          "却只用干净纯粹的原始亲和度 sᵢ！"
+        ],
+        [
+          1540,
+          1794,
+          "如此一来，负载均衡彻底不再往主干网络里注入"
+        ],
+        [
+          1794,
+          1951,
+          "哪怕一丝一毫的干扰梯度！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "free",
+          "wordFrame": 145,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "wordFrame": 352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "select",
+          "wordFrame": 820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plus",
+          "wordFrame": 1061,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mask",
+          "wordFrame": 1165,
+          "kind": "highlight"
+        },
+        {
+          "cue": "apply",
+          "wordFrame": 1258,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "wordFrame": 1438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "wordFrame": 1586,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "reset",
+        "from": "deepseek_v2_device_comm_balance"
+      }
+    },
+    {
+      "id": "online_bias_thermostat_and_guard",
+      "kind": "body",
+      "title": "在线均衡 · Bias Thermostat",
+      "apparatus": "batch-bias-servo",
+      "frames": 1890,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        510,
+        1050,
+        1675
+      ],
+      "cues": {
+        "open": 0,
+        "bias": 150,
+        "servo": 346,
+        "batch": 559,
+        "subtract": 706,
+        "gamma": 766,
+        "next": 996,
+        "add": 1050,
+        "guard": 1421,
+        "document": 1588,
+        "lower": 1798
+      },
+      "captions": [
+        [
+          35,
+          289,
+          "那这枚不求导的偏置 bᵢ 靠什么自动调平负载呢？"
+        ],
+        [
+          289,
+          423,
+          "靠一套极简的在线恒温器控制律："
+        ],
+        [
+          423,
+          532,
+          "每跑完一个训练步，"
+        ],
+        [
+          532,
+          706,
+          "统计全局批次里各专家的实际接单量，"
+        ],
+        [
+          706,
+          913,
+          "谁超载了就把它的偏置 bᵢ 往下调小步长 γ，"
+        ],
+        [
+          913,
+          1030,
+          "下次排名自然难进前 K，"
+        ],
+        [
+          1030,
+          1272,
+          "谁冷清饿肚子了就把 bᵢ 往上加 γ 保送一把！"
+        ],
+        [
+          1272,
+          1364,
+          "桥本教授也严谨补充了一个细节："
+        ],
+        [
+          1364,
+          1448,
+          "为防单条长序列内部出现极端偏斜，"
+        ],
+        [
+          1448,
+          1648,
+          "DeepSeek-V3 仅保留了一项系数极微弱的序列级兜底保护项，"
+        ],
+        [
+          1648,
+          1890,
+          "在实现零干扰均衡的同时刷出了更优的语言建模精度。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "bias",
+          "wordFrame": 150,
+          "kind": "highlight"
+        },
+        {
+          "cue": "servo",
+          "wordFrame": 346,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subtract",
+          "wordFrame": 706,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gamma",
+          "wordFrame": 766,
+          "kind": "number"
+        },
+        {
+          "cue": "next",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guard",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "document",
+          "wordFrame": 1588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lower",
+          "wordFrame": 1798,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "deepseek_v3_aux_loss_free_reveal"
+      }
+    },
+    {
+      "id": "universal_topk_balance_pattern",
+      "kind": "body",
+      "title": "离散选通 · Sparse Gating",
+      "apparatus": "three-sampling-domains",
+      "frames": 1913,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        555,
+        1000,
+        1680
+      ],
+      "cues": {
+        "open": 0,
+        "primitive": 154,
+        "topk": 402,
+        "gate": 549,
+        "balance": 608,
+        "dsa": 749,
+        "moe": 956,
+        "hnet": 1193,
+        "bytes": 1428,
+        "unify": 1638
+      },
+      "captions": [
+        [
+          45,
+          132,
+          "站在第六幕末尾回望，"
+        ],
+        [
+          132,
+          366,
+          "你会发现我们已经提炼出了一枚横跨现代深度学习架构的通用原语："
+        ],
+        [
+          366,
+          716,
+          "「Top-K 离散选通 + 乘性门控直传梯度 + 均衡正则约束」。"
+        ],
+        [
+          716,
+          956,
+          "上半场的 DeepSeek 稀疏注意力 DSA 靠它在百万词元里挑关键上下文，"
+        ],
+        [
+          956,
+          1122,
+          "下半场的 MoE 靠它在数百专家里挑微缩前馈块，"
+        ],
+        [
+          1122,
+          1381,
+          "甚至第一讲提到的无分词器字节架构 H-Net"
+        ],
+        [
+          1381,
+          1487,
+          " 也靠同一套机制动态切分原始字节边界！"
+        ],
+        [
+          1487,
+          1720,
+          "看似不可微的离散选择，"
+        ],
+        [
+          1720,
+          1913,
+          "正在成为下一代神经网络的核心积木。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "primitive",
+          "wordFrame": 154,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "wordFrame": 402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "wordFrame": 608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dsa",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "wordFrame": 956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hnet",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unify",
+          "wordFrame": 1638,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "online_bias_thermostat_and_guard"
+      }
+    },
+    {
+      "id": "act6_bridge_to_systems_finale",
+      "kind": "body",
+      "title": "跨节点通信 · All-to-All",
+      "apparatus": "lattice-to-cluster",
+      "frames": 2012,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        610,
+        1090,
+        1570,
+        1950
+      ],
+      "cues": {
+        "open": 0,
+        "model": 501,
+        "land": 708,
+        "gpus": 816,
+        "links": 1044,
+        "queues": 1171,
+        "precision": 1388,
+        "tuning": 1577,
+        "finale": 1714,
+        "v3": 1958
+      },
+      "captions": [
+        [
+          40,
+          419,
+          "数学上我们已经驯服了路由坍塌，"
+        ],
+        [
+          419,
+          708,
+          "但要把六千七百一十亿参数的庞然大物"
+        ],
+        [
+          708,
+          865,
+          "真正搬上数千张 GPU 昼夜运转，"
+        ],
+        [
+          865,
+          1013,
+          "算法只是故事的一半。"
+        ],
+        [
+          1013,
+          1146,
+          "当跨节点全对全通信撞上带宽瓶颈、"
+        ],
+        [
+          1146,
+          1388,
+          "当热门专家排队溢出引发诡异的多用户串扰、"
+        ],
+        [
+          1388,
+          1512,
+          "当半精度指数在每一层路由器里埋下数值炸弹时，"
+        ],
+        [
+          1512,
+          1714,
+          "前沿工程团队是如何一一拆弹的？"
+        ],
+        [
+          1714,
+          1856,
+          "进入最终幕第七幕，我们将打通系统、稳定性与微调，"
+        ],
+        [
+          1856,
+          2012,
+          "并在 DeepSeek-V3 上完成第一单元的终极合流！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "model",
+          "wordFrame": 501,
+          "kind": "number"
+        },
+        {
+          "cue": "land",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpus",
+          "wordFrame": 816,
+          "kind": "number"
+        },
+        {
+          "cue": "links",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "queues",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "precision",
+          "wordFrame": 1388,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tuning",
+          "wordFrame": 1577,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finale",
+          "wordFrame": 1714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v3",
+          "wordFrame": 1958,
+          "kind": "highlight"
+        }
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "universal_topk_balance_pattern"
+      }
+    }
+  ]
+}

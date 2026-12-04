@@ -1,0 +1,1962 @@
+{
+  "title": "注意力变体与稀疏专家：Attention Alternatives & MoE",
+  "lecture": 4,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "l04-40m-act4",
+  "scenes": [
+    {
+      "id": "dense_ffn_compute_bottleneck",
+      "kind": "body",
+      "title": "稠密前馈层 · Dense FFN",
+      "apparatus": "dense-weight-die",
+      "frames": 1880,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        963,
+        1538,
+        1811
+      ],
+      "cues": {
+        "open": 0,
+        "ffn": 172,
+        "scale": 500,
+        "dense": 716,
+        "share": 862,
+        "token": 1189,
+        "comma": 1278,
+        "integral": 1357,
+        "active": 1447,
+        "lock": 1565,
+        "coupled": 1740,
+        "chapterEnd": 240
+      },
+      "captions": [
+        [
+          11,
+          62,
+          "进入第四幕，"
+        ],
+        [
+          62,
+          189,
+          "我们把聚光灯打向紧跟在注意"
+        ],
+        [
+          189,
+          304,
+          "力身后的前馈网络 FFN。"
+        ],
+        [
+          304,
+          449,
+          "正如第一讲算力拆解所揭示的，"
+        ],
+        [
+          449,
+          587,
+          "当模型参数跨入百亿乃至千亿级规模、"
+        ],
+        [
+          587,
+          719,
+          "运行在常规预训练序列长度上时，"
+        ],
+        [
+          719,
+          922,
+          "稠密前馈层的巨型矩阵乘法要吞掉"
+        ],
+        [
+          922,
+          1178,
+          "整座 Transformer 大约百分之八十的浮点运算量！"
+        ],
+        [
+          1178,
+          1273,
+          "在传统稠密架构里，"
+        ],
+        [
+          1273,
+          1477,
+          "每来一个词元——哪怕只是句尾一个平平无奇的句号——"
+        ],
+        [
+          1477,
+          1682,
+          "都必须把全部数百亿前馈参数一字不落地乘上一遍，"
+        ],
+        [
+          1682,
+          1880,
+          "导致知识容量与单步算力被死死捆绑在一起。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "ffn",
+          "word": "feed-forward",
+          "wordFrame": 172,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scales",
+          "wordFrame": 500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "eighty",
+          "wordFrame": 862,
+          "kind": "number"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 1189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comma",
+          "word": "comma",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "integral",
+          "word": "deduction",
+          "wordFrame": 1357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "one",
+          "wordFrame": 1447,
+          "kind": "number"
+        },
+        {
+          "cue": "lock",
+          "word": "locking",
+          "wordFrame": 1565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coupled",
+          "word": "together",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "moe_4x_params_1x_flops_reveal",
+      "kind": "body",
+      "title": "总参数与激活参数 · Total vs. Active",
+      "apparatus": "switched-weight-die",
+      "frames": 1891,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        335,
+        1087,
+        1570,
+        1810
+      ],
+      "cues": {
+        "open": 0,
+        "unlock": 81,
+        "drop": 144,
+        "swap": 463,
+        "four": 596,
+        "parallel": 762,
+        "router": 888,
+        "token": 966,
+        "one": 1010,
+        "params": 1239,
+        "flops": 1538,
+        "decouple": 1830
+      },
+      "captions": [
+        [
+          22,
+          119,
+          "稀疏混合专家模型 MoE "
+        ],
+        [
+          119,
+          214,
+          "的破局构想直白得令人拍案："
+        ],
+        [
+          214,
+          344,
+          "它压根不改动 "
+        ],
+        [
+          344,
+          519,
+          "Transformer 的宏观骨架，只做一次原位替换！"
+        ],
+        [
+          519,
+          626,
+          "把原本那 1 块前馈网络，"
+        ],
+        [
+          626,
+          730,
+          "换成 4 块尺寸完全相同、"
+        ],
+        [
+          730,
+          856,
+          "并排站立的独立前馈专家网络，"
+        ],
+        [
+          856,
+          965,
+          "再在入口处配一个微型路由器，"
+        ],
+        [
+          965,
+          1216,
+          "规定每个词元到来时只挑其中 1 位专家开工。"
+        ],
+        [
+          1216,
+          1286,
+          "算一下这笔神仙账："
+        ],
+        [
+          1286,
+          1462,
+          "模型装进显存的前馈总参数量瞬间暴涨到 4 倍，"
+        ],
+        [
+          1462,
+          1599,
+          "而每次前向与反向传播实际支付的矩阵算力，"
+        ],
+        [
+          1599,
+          1721,
+          "依然死死停在 1 倍！"
+        ],
+        [
+          1721,
+          1891,
+          "参数容量与计算开销就此彻底解耦！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "unlock",
+          "word": "breaks",
+          "wordFrame": 81,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "drop-in",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "swap",
+          "wordFrame": 463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 596,
+          "kind": "number"
+        },
+        {
+          "cue": "parallel",
+          "word": "side",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "router",
+          "word": "router",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1010,
+          "kind": "number"
+        },
+        {
+          "cue": "params",
+          "word": "four",
+          "wordFrame": 1239,
+          "kind": "number"
+        },
+        {
+          "cue": "flops",
+          "word": "one",
+          "wordFrame": 1538,
+          "kind": "number"
+        },
+        {
+          "cue": "decouple",
+          "word": "decoupled",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "shazeer_to_switch_scaling_laws",
+      "kind": "body",
+      "title": "稀疏扩展 · Switch Transformer",
+      "apparatus": "switch-iso-flop-traces",
+      "frames": 2135,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        805,
+        1715,
+        2075
+      ],
+      "cues": {
+        "open": 0,
+        "fixed": 132,
+        "history": 421,
+        "shazeer": 690,
+        "gshard": 887,
+        "switch": 1044,
+        "one": 1412,
+        "eight": 1494,
+        "thirtytwo": 1505,
+        "onetwentyeight": 1535,
+        "twofiftysix": 1642,
+        "test": 1737,
+        "convergence": 1897,
+        "speed": 2015
+      },
+      "captions": [
+        [
+          34,
+          131,
+          "为什么单步算力一分不加，"
+        ],
+        [
+          131,
+          300,
+          "光堆高未激活的稀疏参数就能让模型变聪明？"
+        ],
+        [
+          300,
+          444,
+          "谷歌团队用扎实的数据画出了铁证："
+        ],
+        [
+          444,
+          570,
+          "从 Shazeer 等人二零一七年"
+        ],
+        [
+          570,
+          720,
+          "在循环网络上首创稀疏门控 MoE，"
+        ],
+        [
+          720,
+          827,
+          "到二零二零年 GShard，"
+        ],
+        [
+          827,
+          997,
+          "再到二零二二年 Fedus 等人的 "
+        ],
+        [
+          997,
+          1169,
+          "Switch Transformer。"
+        ],
+        [
+          1169,
+          1338,
+          "在严格锁死每词元激活参数量与前"
+        ],
+        [
+          1338,
+          1480,
+          "向计算 FLOPs 的前提下，"
+        ],
+        [
+          1480,
+          1673,
+          "把专家数量从稠密单块一路扩充到八、三十二、"
+        ],
+        [
+          1673,
+          1823,
+          "一百二十八乃至二百五十六个，"
+        ],
+        [
+          1823,
+          2008,
+          "语言建模测试损失随专家数单调稳步下探，"
+        ],
+        [
+          2008,
+          2135,
+          "收敛速度更是大幅跃升。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "fixed",
+          "word": "constant",
+          "wordFrame": 132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "Google",
+          "wordFrame": 421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shazeer",
+          "word": "Shazeer",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gshard",
+          "word": "GShard",
+          "wordFrame": 887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switch",
+          "word": "Switch",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1412,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1494,
+          "kind": "number"
+        },
+        {
+          "cue": "thirtytwo",
+          "word": "thirty-two",
+          "wordFrame": 1505,
+          "kind": "number"
+        },
+        {
+          "cue": "onetwentyeight",
+          "word": "one",
+          "wordFrame": 1535,
+          "kind": "number"
+        },
+        {
+          "cue": "twofiftysix",
+          "word": "two",
+          "wordFrame": 1642,
+          "kind": "number"
+        },
+        {
+          "cue": "test",
+          "word": "perplexity",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convergence",
+          "word": "equal-compute",
+          "wordFrame": 1897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "accelerates",
+          "wordFrame": 2015,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "olmoe_2x_and_qwen_industry_wave",
+      "kind": "body",
+      "title": "等算力对照 · OLMoE",
+      "apparatus": "olmoe-time-to-quality",
+      "frames": 2328,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        970,
+        1590,
+        2030
+      ],
+      "cues": {
+        "open": 0,
+        "study": 384,
+        "control": 443,
+        "match": 672,
+        "twice": 887,
+        "qwen": 1106,
+        "active": 1258,
+        "peers": 1504,
+        "deepseek": 1758,
+        "llama": 1818,
+        "gpt": 1899
+      },
+      "captions": [
+        [
+          24,
+          144,
+          "近年全栈开源社区的严谨复现更"
+        ],
+        [
+          144,
+          310,
+          "把这股浪潮推成了绝对主流。"
+        ],
+        [
+          310,
+          492,
+          "艾伦人工智能研究所在 OLMoE 论文中，"
+        ],
+        [
+          492,
+          681,
+          "用完全对齐的数据与算力做头对头消融，"
+        ],
+        [
+          681,
+          880,
+          "证实 MoE 达到同等验证集损失和 MMLU "
+        ],
+        [
+          880,
+          1125,
+          "下游精度的训练速度比稠密模型快约两倍！"
+        ],
+        [
+          1125,
+          1305,
+          "通义千问早期的 Qwen 1.5-"
+        ],
+        [
+          1305,
+          1472,
+          "MoE 每步仅激活二十七亿参数，"
+        ],
+        [
+          1472,
+          1674,
+          "综合表现就击败了同期一众七十亿稠密模型，"
+        ],
+        [
+          1674,
+          1831,
+          "再加上 DeepSeek-V2、"
+        ],
+        [
+          1831,
+          2034,
+          "Llama 4 与 GPT-OSS，"
+        ],
+        [
+          2034,
+          2153,
+          "如今跨过一定体量的开放大模"
+        ],
+        [
+          2153,
+          2328,
+          "型几乎已是全员 MoE。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "study",
+          "word": "OLMoE",
+          "wordFrame": 384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "control",
+          "word": "controlled",
+          "wordFrame": 443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "matching",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twice",
+          "word": "twice",
+          "wordFrame": 887,
+          "kind": "number"
+        },
+        {
+          "cue": "qwen",
+          "word": "Qwen",
+          "wordFrame": 1106,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "two",
+          "wordFrame": 1258,
+          "kind": "number"
+        },
+        {
+          "cue": "peers",
+          "word": "contemporaneous",
+          "wordFrame": 1504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek-V2",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 1818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt",
+          "word": "GPT-OSS",
+          "wordFrame": 1899,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "why_moe_adoption_lagged",
+      "kind": "body",
+      "title": "专家通信 · Expert Communication",
+      "apparatus": "hardware-fault-section",
+      "frames": 2183,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        680,
+        1432,
+        1681,
+        2125
+      ],
+      "cues": {
+        "open": 0,
+        "switch": 300,
+        "boom": 490,
+        "vram": 996,
+        "overflow": 1136,
+        "shard": 1226,
+        "traffic": 1383,
+        "training": 1468,
+        "spike": 1614,
+        "heads": 1793,
+        "reject": 1949,
+        "ffn": 2076
+      },
+      "captions": [
+        [
+          47,
+          169,
+          "这就引出一个有趣的历史疑问："
+        ],
+        [
+          169,
+          302,
+          "既然谷歌早在二零二二年就把"
+        ],
+        [
+          302,
+          457,
+          "白捡的性能红利摆上了桌面，"
+        ],
+        [
+          457,
+          680,
+          "为什么工业界直到二零二四年后才全面转向 MoE，"
+        ],
+        [
+          680,
+          971,
+          "而且许多高校研究者至今仍习惯拿稠密模型做实验？"
+        ],
+        [
+          971,
+          1215,
+          "桥本教授坦言，因为 MoE 浑身都是工程暗礁："
+        ],
+        [
+          1215,
+          1365,
+          "全量参数动辄吃光单卡显存，"
+        ],
+        [
+          1365,
+          1578,
+          "跨设备切分专家会招来沉重的网络通信，"
+        ],
+        [
+          1578,
+          1688,
+          "训练途中还极易数值爆炸，"
+        ],
+        [
+          1688,
+          1854,
+          "至于把注意力头也做成稀疏专家，"
+        ],
+        [
+          1854,
+          1989,
+          "学界虽有尝试却极难驯服，"
+        ],
+        [
+          1989,
+          2183,
+          "因此生产界几乎只对前馈层动手。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "switch",
+          "word": "2022",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boom",
+          "word": "2024",
+          "wordFrame": 490,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vram",
+          "word": "Total",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overflow",
+          "word": "overflow",
+          "wordFrame": 1136,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shard",
+          "word": "sharding",
+          "wordFrame": 1226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traffic",
+          "word": "cross-network",
+          "wordFrame": 1383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 1468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spike",
+          "word": "numerical",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "attention",
+          "wordFrame": 1793,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reject",
+          "word": "unruly",
+          "wordFrame": 1949,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "feed-forward",
+          "wordFrame": 2076,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "sparse_training_bandit_question",
+      "kind": "question",
+      "title": "未选中的专家 · Unselected Experts",
+      "apparatus": "counterfactual-expert-bank",
+      "frames": 2027,
+      "holdFrames": 180,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        578,
+        1159,
+        1724,
+        1978
+      ],
+      "cues": {
+        "open": 0,
+        "train": 374,
+        "all": 482,
+        "sixtyfour": 510,
+        "price": 872,
+        "instead": 1050,
+        "choose": 1137,
+        "rest": 1247,
+        "blind": 1415,
+        "who": 1714,
+        "gradient": 1903,
+        "route": 1974
+      },
+      "captions": [
+        [
+          34,
+          131,
+          "比系统复杂度更棘手的，"
+        ],
+        [
+          131,
+          312,
+          "是一道横亘在算法心脏处的逻辑悖论："
+        ],
+        [
+          312,
+          483,
+          "MoE 在训练阶段也必须是稀疏激活的！"
+        ],
+        [
+          483,
+          666,
+          "假使训练时把六十四个专家全算一遍再去挑优胜者，"
+        ],
+        [
+          666,
+          909,
+          "训练算力瞬间暴涨六十四倍，省算力的初衷当场破产，"
+        ],
+        [
+          909,
+          1111,
+          "可如果每个词元只唤醒区区 K 个专家，"
+        ],
+        [
+          1111,
+          1244,
+          "剩下六十四个减 K 个没被点"
+        ],
+        [
+          1244,
+          1361,
+          "名的专家连前向传播都没跑过，"
+        ],
+        [
+          1361,
+          1526,
+          "网络压根看不见「假如当初选了它"
+        ],
+        [
+          1526,
+          1671,
+          "们结果会怎样」的反事实信号。"
+        ],
+        [
+          1671,
+          1800,
+          "面对离散截断与反事实盲区，"
+        ],
+        [
+          1800,
+          2027,
+          "我们该怎样设计路由器的分配规则并教会它选人呢？"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "all",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixtyfour",
+          "word": "sixty-four",
+          "wordFrame": 510,
+          "kind": "number"
+        },
+        {
+          "cue": "price",
+          "word": "sixty-four-fold",
+          "wordFrame": 872,
+          "kind": "number"
+        },
+        {
+          "cue": "instead",
+          "word": "Instead",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "K",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rest",
+          "word": "sixty-four",
+          "wordFrame": 1247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blind",
+          "word": "unobserved",
+          "wordFrame": 1415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "who",
+          "word": "who",
+          "wordFrame": 1714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "word": "gradient",
+          "wordFrame": 1903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "route",
+          "word": "learn",
+          "wordFrame": 1974,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "routing_assignment_paradigms",
+      "kind": "body",
+      "title": "路由分配 · Routing Assignment",
+      "apparatus": "token-expert-bipartite",
+      "frames": 2143,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        943,
+        1528,
+        2090
+      ],
+      "cues": {
+        "open": 0,
+        "axes": 135,
+        "sizing": 247,
+        "dynamics": 360,
+        "first": 435,
+        "token": 747,
+        "picks": 902,
+        "expert": 1057,
+        "quota": 1290,
+        "global": 1624,
+        "match": 1836,
+        "optimum": 2030
+      },
+      "captions": [
+        [
+          39,
+          89,
+          "为了拆解这道难题，"
+        ],
+        [
+          89,
+          291,
+          "桥本教授把 MoE 设计空间梳理为三条主轴："
+        ],
+        [
+          291,
+          547,
+          "路由分配方式、专家颗粒度尺寸与稀疏训练动力学。"
+        ],
+        [
+          547,
+          768,
+          "先看第一条主轴——到底由谁拍板做选择？"
+        ],
+        [
+          768,
+          1001,
+          "学界提出了三种范式：第一种是「词元选专家」，"
+        ],
+        [
+          1001,
+          1262,
+          "每个词元各自挑最心仪的 Top-K 个专家，"
+        ],
+        [
+          1262,
+          1391,
+          "第二种是「专家选词元」，"
+        ],
+        [
+          1391,
+          1635,
+          "反过来让每个专家在批次里挑自己最擅长的定额词元，"
+        ],
+        [
+          1635,
+          1773,
+          "天然保证负载绝对均匀，"
+        ],
+        [
+          1773,
+          1896,
+          "第三种则是「全局线性指派」，"
+        ],
+        [
+          1896,
+          2143,
+          "把整批词元与专家列成二分图求全局最优匹配。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "axes",
+          "word": "three",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sizing",
+          "word": "sizing",
+          "wordFrame": 247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dynamics",
+          "word": "dynamics",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "one",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "Token-Choice",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "picks",
+          "word": "picks",
+          "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert-Choice",
+          "wordFrame": 1057,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quota",
+          "word": "fixed",
+          "wordFrame": 1290,
+          "kind": "number"
+        },
+        {
+          "cue": "global",
+          "word": "Global",
+          "wordFrame": 1624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "matching",
+          "wordFrame": 1836,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimum",
+          "word": "pairwise",
+          "wordFrame": 2030,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "olmoe_token_choice_consensus",
+      "kind": "body",
+      "title": "词元选专家 · Token Choice",
+      "apparatus": "token-expert-bipartite",
+      "frames": 2046,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        414,
+        1104,
+        1817,
+        1980
+      ],
+      "cues": {
+        "open": 0,
+        "solve": 363,
+        "cost": 537,
+        "causal": 892,
+        "future": 1078,
+        "compare": 1293,
+        "token": 1391,
+        "loss": 1658,
+        "scores": 1760,
+        "top": 1928
+      },
+      "captions": [
+        [
+          36,
+          149,
+          "这三种分配方案谁笑到了最后？"
+        ],
+        [
+          149,
+          317,
+          "全局线性指派虽然在数学上最优雅，"
+        ],
+        [
+          317,
+          504,
+          "但在万卡集群上每层求解全局匹配实在贵得离谱，"
+        ],
+        [
+          504,
+          707,
+          "而「专家选词元」在自回归逐词生成时"
+        ],
+        [
+          707,
+          888,
+          "会遇到未来词元尚不存在的因果尴尬。"
+        ],
+        [
+          888,
+          942,
+          "更重要的是，"
+        ],
+        [
+          942,
+          1100,
+          "OLMoE 在完全同等的条件下"
+        ],
+        [
+          1100,
+          1330,
+          "对比了词元选专家与专家选词元：实测曲线表明，"
+        ],
+        [
+          1330,
+          1502,
+          "词元选专家不仅验证集交叉熵损失更低，"
+        ],
+        [
+          1502,
+          1643,
+          "下游基准得分也全面占优！"
+        ],
+        [
+          1643,
+          1680,
+          "正因如此，"
+        ],
+        [
+          1680,
+          1867,
+          "词元选专家 Top-K 成为了当今"
+        ],
+        [
+          1867,
+          2046,
+          "几乎所有前沿 MoE 的绝对共识。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "solve",
+          "word": "solving",
+          "wordFrame": 363,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "expensive",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "causal",
+          "word": "causal",
+          "wordFrame": 892,
+          "kind": "highlight"
+        },
+        {
+          "cue": "future",
+          "word": "future",
+          "wordFrame": 1078,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "OLMoE's",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "Token-Choice",
+          "wordFrame": 1391,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "lower",
+          "wordFrame": 1658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scores",
+          "word": "downstream",
+          "wordFrame": 1760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "top",
+          "word": "top-K",
+          "wordFrame": 1928,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "hash_and_rl_bandit_alternatives",
+      "kind": "body",
+      "title": "哈希路由 · Hash Routing",
+      "apparatus": "router-training-traces",
+      "frames": 1908,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        850,
+        1098,
+        1763
+      ],
+      "cues": {
+        "open": 0,
+        "baselines": 140,
+        "hash": 346,
+        "map": 538,
+        "win": 784,
+        "learned": 1047,
+        "rl": 1227,
+        "bandit": 1465,
+        "variance": 1655,
+        "gate": 1874
+      },
+      "captions": [
+        [
+          35,
+          82,
+          "定下词元选专家后，"
+        ],
+        [
+          82,
+          247,
+          "路由策略本身还有两条颇具启发性的支线对照。"
+        ],
+        [
+          247,
+          389,
+          "一条是彻底放弃学习的「哈希路由」："
+        ],
+        [
+          389,
+          578,
+          "直接拿词元特征做固定哈希散列分进不同前馈网络。"
+        ],
+        [
+          578,
+          616,
+          "神奇的是，"
+        ],
+        [
+          616,
+          804,
+          "连随机哈希都能显著跑赢同算力的稠密基线——说"
+        ],
+        [
+          804,
+          968,
+          "明光靠增加条件参数容量本身就有红利——当然它"
+        ],
+        [
+          968,
+          1125,
+          "还是明显输给可学习的 Top-K 路由。"
+        ],
+        [
+          1125,
+          1238,
+          "另一条则是理论家最偏爱的"
+        ],
+        [
+          1238,
+          1383,
+          "「强化学习多臂赌博机路由」，"
+        ],
+        [
+          1383,
+          1516,
+          "早在二零一三年 Bengio 团队"
+        ],
+        [
+          1516,
+          1623,
+          "与后续 Clark 等人都试过，"
+        ],
+        [
+          1623,
+          1755,
+          "无奈策略梯度方差与额外开销太大，"
+        ],
+        [
+          1755,
+          1908,
+          "实战中反被简单启发式轻松击败。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "baselines",
+          "word": "baselines",
+          "wordFrame": 140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hash",
+          "word": "Hash",
+          "wordFrame": 346,
+          "kind": "highlight"
+        },
+        {
+          "cue": "map",
+          "word": "hash",
+          "wordFrame": 538,
+          "kind": "highlight"
+        },
+        {
+          "cue": "win",
+          "word": "beats",
+          "wordFrame": 784,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learned",
+          "word": "learned",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rl",
+          "word": "Reinforcement",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandit",
+          "word": "bandit",
+          "wordFrame": 1465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "policy-gradient",
+          "wordFrame": 1655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "gating",
+          "wordFrame": 1874,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "linear_router_equation_walkthrough",
+      "kind": "body",
+      "title": "线性路由器 · Linear Router",
+      "apparatus": "top-k-residual-circuit",
+      "frames": 2359,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1040,
+        1512,
+        1740,
+        2250
+      ],
+      "cues": {
+        "open": 0,
+        "multiply": 628,
+        "token": 825,
+        "dot": 989,
+        "experts": 1332,
+        "norm": 1360,
+        "zero": 1517,
+        "top": 1665,
+        "apply": 1743,
+        "ffn": 1913,
+        "gates": 2048,
+        "sum": 2099,
+        "residual": 2191
+      },
+      "captions": [
+        [
+          23,
+          232,
+          "那么击败了强化学习和全局规划的行业标准路由器，"
+        ],
+        [
+          232,
+          401,
+          "内部到底有多精密？"
+        ],
+        [
+          401,
+          525,
+          "答案简单得近乎朴素："
+        ],
+        [
+          525,
+          692,
+          "仅仅是一次超轻量的单层线性内积！"
+        ],
+        [
+          692,
+          926,
+          "取出注意力之后的词元隐藏向量 u，"
+        ],
+        [
+          926,
+          1177,
+          "跟每个专家专属的一条代表向量 eᵢ 做内积打分，"
+        ],
+        [
+          1177,
+          1342,
+          "经归一化得到门控分数 s，"
+        ],
+        [
+          1342,
+          1549,
+          "只保留排名前 K 的激活门控权重 gᵢ，"
+        ],
+        [
+          1549,
+          1726,
+          "把这 K 个被唤醒专家的 "
+        ],
+        [
+          1726,
+          1871,
+          "SwiGLU 前馈输出加权求和，"
+        ],
+        [
+          1871,
+          2029,
+          "最后叠回残差主干 u。"
+        ],
+        [
+          2029,
+          2141,
+          "相比庞大的专家矩阵，"
+        ],
+        [
+          2141,
+          2359,
+          "路由器自身的计算量几乎可以忽略不计。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "multiply",
+          "word": "linear",
+          "wordFrame": 628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "post-attention",
+          "wordFrame": 825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dot",
+          "word": "dot",
+          "wordFrame": 989,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "experts",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "normalize",
+          "wordFrame": 1360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "top",
+          "word": "top",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "apply",
+          "word": "Multiply",
+          "wordFrame": 1743,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "feed-forward",
+          "wordFrame": 1913,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gates",
+          "word": "gates",
+          "wordFrame": 2048,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 2099,
+          "kind": "highlight"
+        },
+        {
+          "cue": "residual",
+          "word": "residual",
+          "wordFrame": 2191,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "debunking_semantic_expert_myth",
+      "kind": "body",
+      "title": "专家分工 · Expert Specialization",
+      "apparatus": "token-sorter",
+      "frames": 2292,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        875,
+        1493,
+        2022
+      ],
+      "cues": {
+        "open": 0,
+        "medical": 609,
+        "law": 730,
+        "journal": 802,
+        "refute": 1022,
+        "token": 1095,
+        "matrix": 1126,
+        "assign": 1429,
+        "punct": 1634,
+        "syntax": 1741,
+        "numbers": 1811,
+        "script": 1917,
+        "micro": 2033
+      },
+      "captions": [
+        [
+          34,
+          118,
+          "看懂这层极简线性内积，"
+        ],
+        [
+          118,
+          241,
+          "就能顺手戳破外界对 MoE"
+        ],
+        [
+          241,
+          383,
+          " 最根深蒂固的拟人化幻想。"
+        ],
+        [
+          383,
+          519,
+          "一听到「混合专家」，"
+        ],
+        [
+          519,
+          722,
+          "大众总会脑补出模型里坐着一位医学专家、"
+        ],
+        [
+          722,
+          939,
+          "一位法律专家、一位金融《华尔街日报》专家。"
+        ],
+        [
+          939,
+          1054,
+          "桥本教授笑着辟谣："
+        ],
+        [
+          1054,
+          1252,
+          "路由是在单个词元粒度上靠一层浅内积瞬间完成的，"
+        ],
+        [
+          1252,
+          1362,
+          "它哪来宏观语义视野？"
+        ],
+        [
+          1362,
+          1582,
+          "把各专家捕获的真实词元可视化出来就会发现，"
+        ],
+        [
+          1582,
+          1694,
+          "1 号专家专收英文标点，"
+        ],
+        [
+          1694,
+          1855,
+          "2 号专家专捡数学符号与缩进，"
+        ],
+        [
+          1855,
+          2013,
+          "7 号专家专门承接日文或中文字符集"
+        ],
+        [
+          2013,
+          2292,
+          "——它们是纯粹的词法与句法微工匠！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "medical",
+          "word": "medical",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "law",
+          "word": "law",
+          "wordFrame": 730,
+          "kind": "highlight"
+        },
+        {
+          "cue": "journal",
+          "word": "Wall",
+          "wordFrame": 802,
+          "kind": "highlight"
+        },
+        {
+          "cue": "refute",
+          "word": "Hashimoto",
+          "wordFrame": 1022,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token-level",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "single-matmul",
+          "wordFrame": 1126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assign",
+          "word": "assignments",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "punct",
+          "word": "punctuation",
+          "wordFrame": 1634,
+          "kind": "highlight"
+        },
+        {
+          "cue": "syntax",
+          "word": "code",
+          "wordFrame": 1741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numbers",
+          "word": "numbers",
+          "wordFrame": 1811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "script",
+          "word": "Japanese",
+          "wordFrame": 1917,
+          "kind": "highlight"
+        },
+        {
+          "cue": "micro",
+          "word": "micro-specialists",
+          "wordFrame": 2033,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "handoff_to_expert_sizing",
+      "kind": "body",
+      "title": "专家粒度 · Expert Granularity",
+      "apparatus": "fixed-area-expert-bank",
+      "frames": 1832,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        688,
+        1132,
+        1512,
+        1754
+      ],
+      "cues": {
+        "open": 0,
+        "router": 91,
+        "axis": 266,
+        "memory": 601,
+        "work": 703,
+        "sixteen": 989,
+        "gshard": 1173,
+        "mixtral": 1193,
+        "cut": 1246,
+        "fine": 1458,
+        "next": 1559,
+        "deepseek": 1667
+      },
+      "captions": [
+        [
+          31,
+          219,
+          "既然路由器只是一道按词元特征快速分流的浅层闸门，"
+        ],
+        [
+          219,
+          348,
+          "那么 MoE 设计空间的第"
+        ],
+        [
+          348,
+          484,
+          "二条核心主轴就浮出了水面："
+        ],
+        [
+          484,
+          590,
+          "在总显存参数预算和每步激活"
+        ],
+        [
+          590,
+          750,
+          "算力预算全都钉死的前提下，"
+        ],
+        [
+          750,
+          890,
+          "门后的专家究竟该做成什么形状？"
+        ],
+        [
+          890,
+          1034,
+          "是像早期谷歌 GShard 和欧洲"
+        ],
+        [
+          1034,
+          1181,
+          " Mixtral 那样摆上八个或十"
+        ],
+        [
+          1181,
+          1318,
+          "六个全尺寸巨型专家每次挑两个，"
+        ],
+        [
+          1318,
+          1449,
+          "还是把专家切得粉碎再精细拼装？"
+        ],
+        [
+          1449,
+          1481,
+          "第五幕，"
+        ],
+        [
+          1481,
+          1652,
+          "我们将拆解重塑当代开源格局的 "
+        ],
+        [
+          1652,
+          1832,
+          "DeepSeekMoE 架构革命。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "router",
+          "word": "router",
+          "wordFrame": 91,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axis",
+          "word": "axis",
+          "wordFrame": 266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 601,
+          "kind": "highlight"
+        },
+        {
+          "cue": "work",
+          "word": "FLOPs",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixteen",
+          "word": "sixteen",
+          "wordFrame": 989,
+          "kind": "number"
+        },
+        {
+          "cue": "gshard",
+          "word": "GShard",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixtral",
+          "word": "Mixtral",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "word": "carve",
+          "wordFrame": 1246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fine",
+          "word": "fine-grained",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Act",
+          "wordFrame": 1559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeekMoE",
+          "wordFrame": 1667,
+          "kind": "highlight"
+        }
+      ]
+    }
+  ]
+}
