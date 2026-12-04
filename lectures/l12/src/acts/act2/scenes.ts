@@ -1,28 +1,37 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease} from './geometry';
+import {believersObjective, conditionOnProblem, entropyFloor} from './distributions';
+import {scoreOnlyAnswer, stanfordYear} from './tokens';
+import {distantContext, lambadaMissingWord} from './cloze';
+import {hellaSwagContinuation} from './continuations';
+import {alwaysOne, blackboxQuestion} from './blackbox';
+import {outputsVsBounds, smoothSignal} from './contracts';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "believers_objective":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S01","60 fps"),
-  "entropy_floor":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S02","60 fps"),
-  "condition_on_problem":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S03","60 fps"),
-  "stanford_year":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S04","60 fps"),
-  "score_only_answer":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S05","60 fps"),
-  "lambada_missing_word":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S06","60 fps"),
-  "distant_context":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S07","60 fps"),
-  "hellaswag_continuation":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S08","60 fps"),
-  "blackbox_scores_question":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S09","Question ?"),
-  "always_one":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S10","60 fps"),
-  "outputs_vs_bounds":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S11","60 fps"),
-  "smooth_signal":(g,b)=>placeholder(g,b,"L12 \u00b7 A2S12","60 fps"),
+const scenes: Record<string, (g: Stage, b: Clock) => void> = {
+  believers_objective: believersObjective,
+  entropy_floor: entropyFloor,
+  condition_on_problem: conditionOnProblem,
+  stanford_year: stanfordYear,
+  score_only_answer: scoreOnlyAnswer,
+  lambada_missing_word: lambadaMissingWord,
+  distant_context: distantContext,
+  hellaswag_continuation: hellaSwagContinuation,
+  blackbox_scores_question: blackboxQuestion,
+  always_one: alwaysOne,
+  outputs_vs_bounds: outputsVsBounds,
+  smooth_signal: smoothSignal,
 };
-export const paintAct2 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct2(g: Stage, b: Clock) {
+  scenes[b.row.id](g, b);
+  // Clear outgoing lettering before the common geometry dissolve. Keep the measured word
+  // strip registered across shots 4–5 and the entire question legible throughout the hold.
+  const enter = ease((b.frame - 12) / 22);
+  const exit = b.row.kind === 'question' ? 1 : ease((b.remaining - 1) / 20);
+  for (const mark of g.items) {
+    if (mark.kind !== 'text') continue;
+    const word = mark.role === 'sample' && mark.y === 430;
+    const entering = word && b.row.id === 'score_only_answer' ? 1 : enter;
+    const leaving = word && b.row.id === 'stanford_year' ? 1 : exit;
+    mark.a *= entering * leaving;
+  }
+}
