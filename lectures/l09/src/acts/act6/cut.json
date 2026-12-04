@@ -17,171 +17,531 @@
       "id": "the_budget_is_a_product",
       "kind": "body",
       "title": "the budget is a product",
-      "apparatus": "lanes",
+      "apparatus": "constant-area",
       "frames": 1998,
       "stableFrames": [
-        916,
-        1698
+        390,
+        650,
+        1170,
+        1470,
+        1789,
+        1935
       ],
       "cues": {
-        "focus": 876,
+        "opening": 15,
+        "scale": 189,
+        "cluster": 318,
+        "currency": 565,
+        "parameters": 852,
+        "tokens": 933,
+        "dense": 1097,
+        "costs": 1271,
+        "six": 1331,
+        "n": 1384,
+        "d": 1459,
+        "locked": 1501,
+        "double": 1630,
+        "size": 1716,
+        "half": 1788,
+        "reverse": 1817,
+        "data": 1896,
+        "trade": 1962,
         "speechEnd": 1998
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Percy's",
-          "wordFrame": 876,
+          "cue": "opening",
+          "word": "Now",
+          "wordFrame": 15,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling",
+          "wordFrame": 189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "Back",
+          "wordFrame": 318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "currency",
+          "word": "currency",
+          "wordFrame": 565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parameters",
+          "word": "parameters",
+          "wordFrame": 852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "training",
+          "wordFrame": 1097,
+          "kind": "highlight"
+        },
+        {
+          "cue": "costs",
+          "word": "costs",
+          "wordFrame": 1271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "six",
+          "word": "six",
+          "wordFrame": 1331,
+          "kind": "number"
+        },
+        {
+          "cue": "n",
+          "word": "N",
+          "wordFrame": 1384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d",
+          "word": "D",
+          "wordFrame": 1459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "locked",
+          "word": "With",
+          "wordFrame": 1501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "word": "doubling",
+          "wordFrame": 1630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "size",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "half",
+          "wordFrame": 1788,
+          "kind": "number"
+        },
+        {
+          "cue": "reverse",
+          "word": "making",
+          "wordFrame": 1817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trade",
+          "word": "tradeoff",
+          "wordFrame": 1962,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           15,
-          204,
+          213,
           "现在我们攻克缩放定律最家喻户晓的应用，算力最优缩放，"
         ],
         [
-          204,
-          300,
+          213,
+          318,
           "你肯定早听过它的经典经验法则。"
         ],
         [
-          300,
-          468,
+          318,
+          515,
           "回到那位朋友借给我们的集群，"
         ],
         [
-          468,
-          584,
+          515,
+          735,
           "你真正能支配的唯一货币是总算力 FLOPs，"
         ],
         [
-          584,
-          784,
+          735,
+          962,
           "而不是买参数与买词元的两份独立钱包。"
         ],
         [
-          784,
-          947,
+          962,
+          1135,
           "回想 Percy 第一讲推过的公式，"
         ],
         [
-          947,
-          1189,
-          "训练稠密 Transformer "
+          1135,
+          1320,
+          "训练稠密 Transformer 约耗费"
         ],
         [
-          1189,
-          1475,
-          "约耗费六乘参数量 N 再乘训练词元数 D。"
+          1320,
+          1501,
+          "六乘参数量 N 再乘训练词元数 D。"
         ],
         [
-          1475,
-          1804,
-          "只要总算力 C 锁死，模型翻倍就必然把训练词元砍半，"
+          1501,
+          1630,
+          "只要总算力 C 锁死，"
         ],
         [
-          1804,
+          1630,
+          1817,
+          "模型翻倍就必然把训练词元砍半，"
+        ],
+        [
+          1817,
           1998,
           "做大模型与喂多数据构成直接权衡。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "tiny_model_flat_line",
       "kind": "body",
       "title": "tiny model flat line",
-      "apparatus": "lanes",
+      "apparatus": "loss-by-token",
       "frames": 1846,
       "stableFrames": [
-        859,
-        1569
+        320,
+        560,
+        940,
+        1240,
+        1510,
+        1780
       ],
       "cues": {
-        "focus": 819,
+        "curves": 63,
+        "models": 111,
+        "data": 195,
+        "tiny": 260,
+        "large": 393,
+        "pour": 542,
+        "purple": 639,
+        "flat": 789,
+        "waste": 854,
+        "yellow": 957,
+        "compare": 1102,
+        "equal": 1191,
+        "budget": 1304,
+        "unequal": 1473,
+        "joint": 1701,
         "speechEnd": 1846
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "ages",
-          "wordFrame": 819,
+          "cue": "curves",
+          "word": "loss curves",
+          "wordFrame": 63,
+          "kind": "highlight"
+        },
+        {
+          "cue": "models",
+          "word": "model sizes",
+          "wordFrame": 111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "tokens",
+          "wordFrame": 195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "393,000",
+          "wordFrame": 260,
+          "kind": "number"
+        },
+        {
+          "cue": "large",
+          "word": "708 million",
+          "wordFrame": 393,
+          "kind": "number"
+        },
+        {
+          "cue": "pour",
+          "word": "Dump",
+          "wordFrame": 542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "purple",
+          "word": "purple model",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flat",
+          "word": "flat",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "waste",
+          "word": "wasting",
+          "wordFrame": 854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yellow",
+          "word": "larger yellow",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "Comparing",
+          "wordFrame": 1102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "equal token",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "fair budget",
+          "wordFrame": 1304,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unequal",
+          "word": "different FLOPs",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "joint law",
+          "wordFrame": 1701,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           41,
-          247,
+          239,
           "看一眼不同规模模型随训练词元数变化的损失曲线，"
         ],
         [
-          247,
-          515,
-          "从三十九万三千参数一路排到七亿零八百万参数。"
+          239,
+          370,
+          "从三十九万三千参数"
         ],
         [
-          515,
-          721,
+          370,
+          542,
+          "一路排到七亿零八百万参数。"
+        ],
+        [
+          542,
+          719,
           "往顶部那条紫色微型模型里猛灌海量数据，"
         ],
         [
-          721,
-          843,
+          719,
+          850,
           "它的曲线早就横成了一条死直线，"
         ],
         [
-          843,
-          1070,
+          850,
+          1102,
           "白白浪费了本可交给下方大型黄色模型高效利用的算力。"
         ],
         [
-          1070,
-          1288,
+          1102,
+          1286,
           "按相同词元数对比两个模型固然有信息量，"
         ],
         [
-          1288,
-          1431,
+          1286,
+          1420,
           "却不是公平的等预算比较，"
         ],
         [
-          1431,
-          1549,
+          1420,
+          1579,
           "因为两者烧掉的 FLOPs 截然不同。"
         ],
         [
-          1549,
-          1671,
+          1579,
+          1685,
           "要想精准优化，"
         ],
         [
-          1671,
+          1685,
           1846,
           "必须建立同时刻画 N 与 D 的联合缩放定律。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "two_limits_of_a_surface",
       "kind": "body",
       "title": "two limits of a surface",
-      "apparatus": "lanes",
+      "apparatus": "limits-of-loss",
       "frames": 1952,
       "stableFrames": [
-        905,
-        1659
+        320,
+        710,
+        1180,
+        1480,
+        1680,
+        1915
       ],
       "cues": {
-        "focus": 865,
+        "authors": 129,
+        "kaplan": 197,
+        "joint": 279,
+        "map": 375,
+        "n": 449,
+        "d": 513,
+        "equation": 597,
+        "floor": 787,
+        "modelTerm": 865,
+        "dataTerm": 983,
+        "other": 1079,
+        "inspect": 1283,
+        "dataLimit": 1522,
+        "infinityD": 1589,
+        "pureN": 1669,
+        "modelLimit": 1761,
+        "infinityN": 1803,
+        "pureD": 1881,
         "speechEnd": 1952
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "authors",
+          "word": "Rosenfeld",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kaplan",
+          "word": "Kaplan",
+          "wordFrame": 197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "joint",
+          "wordFrame": 279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "map",
+          "word": "mapping",
+          "wordFrame": 375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n",
+          "word": "N",
+          "wordFrame": 449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d",
+          "word": "D",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equation",
+          "word": "Rosenfeld's",
+          "wordFrame": 597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "floor",
+          "word": "irreducible",
+          "wordFrame": 787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modelTerm",
           "word": "inverse",
           "wordFrame": 865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataTerm",
+          "word": "inverse",
+          "wordFrame": 983,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "Kaplan",
+          "wordFrame": 1079,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "Always",
+          "wordFrame": 1283,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataLimit",
+          "word": "Send",
+          "wordFrame": 1522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infinityD",
+          "word": "infinity",
+          "wordFrame": 1589,
+          "kind": "number"
+        },
+        {
+          "cue": "pureN",
+          "word": "pure",
+          "wordFrame": 1669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modelLimit",
+          "word": "Send",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infinityN",
+          "word": "infinity",
+          "wordFrame": 1803,
+          "kind": "number"
+        },
+        {
+          "cue": "pureD",
+          "word": "pure",
+          "wordFrame": 1881,
           "kind": "highlight"
         }
       ],
@@ -198,70 +558,168 @@
         ],
         [
           375,
-          566,
+          597,
           "把参数量 N 与数据量 D 直接映射到测试误差。"
         ],
         [
-          566,
-          769,
+          597,
+          773,
           "Rosenfeld 的中段近似式极其直观，"
         ],
         [
-          769,
-          974,
+          773,
+          975,
           "就是一个不可约底线加上关于 N 的反幂项"
         ],
         [
-          974,
-          1065,
+          975,
+          1079,
           "和关于 D 的反幂项，"
         ],
         [
-          1065,
-          1249,
+          1079,
+          1283,
           "而 Kaplan 的写法略微复杂但精神一致。"
         ],
         [
-          1249,
-          1395,
-          "只要有人递给你一条缩放定律，"
+          1283,
+          1522,
+          "只要有人递给你一条缩放定律，务必先对各变量取极限做体检。"
         ],
         [
-          1395,
-          1493,
-          "务必先对各变量取极限做体检。"
-        ],
-        [
-          1493,
-          1742,
+          1522,
+          1761,
           "让数据量 D 趋于无穷，就剩下纯模型规模定律。"
         ],
         [
-          1742,
+          1761,
           1952,
           "让参数量 N 趋于无穷，就还原成纯数据缩放定律。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "predict_the_unseen_corner",
       "kind": "body",
       "title": "predict the unseen corner",
-      "apparatus": "lanes",
+      "apparatus": "held-out-corner",
       "frames": 2039,
       "stableFrames": [
-        961,
-        1733
+        265,
+        510,
+        825,
+        1315,
+        1570,
+        1850
       ],
       "cues": {
-        "focus": 921,
+        "opening": 18,
+        "smooth": 279,
+        "paper": 424,
+        "fit": 555,
+        "green": 687,
+        "corner": 807,
+        "untouched": 993,
+        "project": 1142,
+        "outside": 1287,
+        "high": 1365,
+        "held": 1527,
+        "match": 1683,
+        "actual": 1707,
+        "losses": 1761,
+        "trust": 1965,
         "speechEnd": 2039
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "models",
-          "wordFrame": 921,
+          "cue": "opening",
+          "word": "What",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "smooth",
+          "wordFrame": 279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "Look",
+          "wordFrame": 424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "fit",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "green",
+          "word": "green",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corner",
+          "word": "bottom-left",
+          "wordFrame": 807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "untouched",
+          "word": "never",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "project",
+          "word": "Then",
+          "wordFrame": 1142,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "word": "outside",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "high-data",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "held",
+          "word": "held-out",
+          "wordFrame": 1527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "match",
+          "wordFrame": 1683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "actual",
+          "word": "actual",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "losses",
+          "word": "losses",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trust",
+          "word": "genuinely",
+          "wordFrame": 1965,
           "kind": "highlight"
         }
       ],
@@ -273,661 +731,1513 @@
         ],
         [
           189,
-          409,
+          424,
           "绝不只是把一张光滑曲面贴在观测点上。"
         ],
         [
-          409,
-          526,
+          424,
+          539,
           "看他们的留出外推测试，"
         ],
         [
-          526,
-          741,
+          539,
+          777,
           "拟合时只动用了左下角那一小撮绿色实测点，"
         ],
         [
-          741,
-          981,
+          777,
+          993,
           "也就是小模型加小数据的低成本角落，"
         ],
         [
-          981,
-          1123,
+          993,
+          1142,
           "全程绝不触碰任何大实验。"
         ],
         [
-          1123,
-          1407,
-          "随后他们把拟合曲面一路外推到角落之外的高数据、"
+          1142,
+          1365,
+          "随后他们把拟合曲面一路外推到角落之外的"
         ],
         [
-          1407,
-          1588,
-          "大模型深水区，再拿真实留出实验对账。"
+          1365,
+          1502,
+          "高数据、大模型深水区，"
         ],
         [
-          1588,
-          1821,
+          1502,
+          1605,
+          "再拿真实留出实验对账。"
+        ],
+        [
+          1605,
+          1833,
           "结果预测误差与实际测试损失高度吻合，"
         ],
         [
-          1821,
+          1833,
           2039,
           "证明这张曲面足够扎实，完全担得起后续优化。"
         ]
-      ]
+      ],
+      "black_tail": 0,
+      "paper": {
+        "source": "Rosenfeld et al., 2020",
+        "ref": "Figure 6a,c"
+      }
     },
     {
       "id": "minimize_along_one_budget",
       "kind": "body",
       "title": "minimize along one budget",
-      "apparatus": "lanes",
+      "apparatus": "budget-tangency",
       "frames": 1887,
       "stableFrames": [
-        907,
-        1604
+        290,
+        720,
+        900,
+        1190,
+        1510,
+        1820
       ],
       "cues": {
-        "focus": 867,
+        "surface": 108,
+        "fix": 615,
+        "overlay": 771,
+        "contours": 1010,
+        "slide": 1059,
+        "kiss": 1126,
+        "lowest": 1150,
+        "touch": 1251,
+        "read": 1313,
+        "n": 1391,
+        "d": 1430,
+        "repeat": 1469,
+        "rise": 1533,
+        "trace": 1601,
+        "trajectory": 1648,
+        "frontier": 1836,
         "speechEnd": 1887
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "C equals",
-          "wordFrame": 867,
+          "cue": "surface",
+          "word": "surface",
+          "wordFrame": 108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fix",
+          "word": "Fix",
+          "wordFrame": 615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlay",
+          "word": "overlay",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contours",
+          "word": "loss contours",
+          "wordFrame": 1010,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slide",
+          "word": "slide",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kiss",
+          "word": "kiss",
+          "wordFrame": 1126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowest",
+          "word": "lowest",
+          "wordFrame": 1150,
+          "kind": "highlight"
+        },
+        {
+          "cue": "touch",
+          "word": "contour",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "read off",
+          "wordFrame": 1313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n",
+          "word": "N opt",
+          "wordFrame": 1391,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d",
+          "word": "D opt",
+          "wordFrame": 1430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "Repeating",
+          "wordFrame": 1469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rise",
+          "word": "rising budgets",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trace",
+          "word": "traces",
+          "wordFrame": 1601,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trajectory",
+          "word": "trajectory",
+          "wordFrame": 1648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier scale",
+          "wordFrame": 1836,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           34,
-          147,
+          150,
           "一旦手握可靠的联合损失曲面，"
         ],
         [
-          147,
-          363,
+          150,
+          385,
           "能给出每组参数量 N 与词元数 D 对应的损失，"
         ],
         [
-          363,
-          619,
+          385,
+          615,
           "预算分配立刻变成一道清澈的几何优化题。"
         ],
         [
-          619,
-          746,
+          615,
+          758,
           "固定总算力预算 C，"
         ],
         [
-          746,
-          974,
+          758,
+          1020,
           "把满足 C 等于 6ND 的约束直线叠在损失等高线上，"
         ],
         [
-          974,
-          1167,
+          1020,
+          1265,
           "沿线滑动直到与最低可达等高线相切，"
         ],
         [
-          1167,
-          1291,
+          1265,
+          1469,
           "读出切点坐标 N opt 与 D opt。"
         ],
         [
-          1291,
-          1468,
+          1469,
+          1598,
           "不断提升预算 C 重复寻切，"
         ],
         [
-          1468,
-          1599,
+          1598,
+          1730,
           "你就能描出一条精准的最优轨迹，"
         ],
         [
-          1599,
+          1730,
           1887,
           "把小规模试点一路导向前沿大模型。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "kaplan_flips_the_letters",
       "kind": "body",
       "title": "kaplan flips the letters",
-      "apparatus": "lanes",
+      "apparatus": "kaplan-allocation",
       "frames": 1852,
       "stableFrames": [
-        871,
-        1574
+        260,
+        625,
+        1000,
+        1228,
+        1515,
+        1790
       ],
       "cues": {
-        "focus": 831,
+        "flip": 195,
+        "correct": 291,
+        "swap": 363,
+        "n": 531,
+        "d": 615,
+        "solve": 749,
+        "nPower": 975,
+        "slow": 1059,
+        "dPower": 1209,
+        "divide": 1293,
+        "shrink": 1455,
+        "difference": 1569,
+        "era": 1665,
         "speechEnd": 1852
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "optimal",
-          "wordFrame": 831,
+          "cue": "flip",
+          "word": "flipped",
+          "wordFrame": 195,
           "kind": "highlight"
+        },
+        {
+          "cue": "correct",
+          "word": "correcting",
+          "wordFrame": 291,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "swapping",
+          "wordFrame": 363,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n",
+          "word": "N",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d",
+          "word": "D",
+          "wordFrame": 615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solve",
+          "word": "Solving",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nPower",
+          "word": "0.73",
+          "wordFrame": 975,
+          "kind": "number"
+        },
+        {
+          "cue": "slow",
+          "word": "optimal",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dPower",
+          "word": "0.27",
+          "wordFrame": 1209,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "word": "Divide",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrink",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "difference",
+          "word": "0.46",
+          "wordFrame": 1569,
+          "kind": "number"
+        },
+        {
+          "cue": "era",
+          "word": "GPT-3",
+          "wordFrame": 1665,
+          "kind": "number"
         }
       ],
       "captions": [
         [
           28,
-          171,
+          160,
           "这里千万别把两个字母搞反，"
         ],
         [
-          171,
-          344,
+          160,
+          352,
           "连我在课上都差点一时口误说反又赶紧纠正，"
         ],
         [
-          344,
-          504,
+          352,
+          531,
           "一颠倒整套建议就会彻底反转。"
         ],
         [
-          504,
-          722,
+          531,
+          749,
           "N 数模型参数，D 数训练词元。"
         ],
         [
-          722,
-          825,
+          749,
+          831,
           "解出 Kaplan 方程后，"
         ],
         [
-          825,
-          1042,
+          831,
+          1050,
           "最优参数量 N 按算力的零点七三次方增长，"
         ],
         [
-          1042,
-          1267,
+          1050,
+          1293,
           "最优词元数 D 只按算力的零点二七次方增长。"
         ],
         [
-          1267,
-          1365,
+          1293,
+          1371,
           "拿后者除以前者，"
         ],
         [
-          1365,
-          1611,
+          1371,
+          1629,
           "每参数分到的词元按算力的负零点四六次方一路缩水，"
         ],
         [
-          1611,
+          1629,
           1852,
           "直接推动了 GPT-3 时代对巨型稠密模型的狂热追捧。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "same_compute_different_star",
       "kind": "question",
       "title": "same compute different star",
-      "apparatus": "lanes",
+      "apparatus": "same-budget-stars",
       "frames": 1909,
       "stableFrames": [
-        899,
-        1623
+        270,
+        645,
+        890,
+        1170,
+        1490,
+        1830
       ],
       "cues": {
-        "focus": 859,
+        "stars": 207,
+        "vertical": 459,
+        "gopher": 607,
+        "record": 704,
+        "proof": 840,
+        "down": 976,
+        "smaller": 1100,
+        "tokens": 1187,
+        "kaplan": 1261,
+        "question": 1495,
+        "evidence": 1542,
         "speechEnd": 1909
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "stars",
+          "word": "stars",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vertical",
+          "word": "fixed-compute",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gopher",
+          "word": "Gopher",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "record",
+          "word": "records",
+          "wordFrame": 704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proof",
           "word": "proves",
-          "wordFrame": 859,
+          "wordFrame": 840,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "down",
+          "wordFrame": 976,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smaller",
+          "word": "smaller",
+          "wordFrame": 1100,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 1187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kaplan",
+          "word": "Kaplan's",
+          "wordFrame": 1261,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "What",
+          "wordFrame": 1495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evidence",
+          "word": "evidence",
+          "wordFrame": 1542,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           29,
-          237,
-          "想象把 GPT-3 时代那些巨型模型作为亮星标"
+          231,
+          "想象把 GPT-3 时代那些巨型模型作为亮星"
         ],
         [
-          237,
-          393,
-          "在参数量对算力的平面上，"
+          231,
+          404,
+          "标在参数量对算力的平面上，"
         ],
         [
-          393,
-          653,
+          404,
+          673,
           "再画一条穿过 Gopher 的固定等算力线。"
         ],
         [
-          653,
-          814,
+          673,
+          823,
           "那颗星只记录了当年真实训练的方案，"
         ],
         [
-          814,
-          946,
+          823,
+          948,
           "本身绝不证明这就是最优解。"
         ],
         [
-          946,
-          1179,
-          "沿着同一条等算力线往小处走，躺着许多体量小得多、"
+          948,
+          1085,
+          "沿着同一条等算力线往小处走，"
         ],
         [
-          1179,
+          1085,
+          1165,
+          "躺着许多体量小得多、"
+        ],
+        [
+          1165,
           1261,
           "却喂进海量词元的候选模型。"
         ],
         [
           1261,
-          1489,
+          1495,
           "Kaplan 定律鼓动我们把新增算力的大头全砸给放大模型。"
         ],
         [
-          1489,
-          1581,
+          1495,
+          1593,
           "究竟拿出什么实打实的证据，"
         ],
         [
-          1581,
-          1730,
-          "才能证明哪怕在完全相同的算力预算下，"
-        ],
-        [
-          1730,
+          1593,
           1909,
-          "你也本该选一颗小得多的星？"
+          "才能证明哪怕在完全相同的算力预算下，你也本该选一颗小得多的星？"
         ]
       ],
-      "holdFrames": 180
+      "holdFrames": 180,
+      "black_tail": 0
     },
     {
       "id": "chinchilla_matched_budget",
       "kind": "body",
       "title": "chinchilla matched budget",
-      "apparatus": "lanes",
+      "apparatus": "matched-budget",
       "frames": 1832,
       "stableFrames": [
-        827,
-        1557
+        260,
+        700,
+        1050,
+        1280,
+        1475,
+        1789
       ],
       "cues": {
-        "focus": 787,
+        "opening": 25,
+        "year": 33,
+        "authors": 99,
+        "giants": 367,
+        "showdown": 537,
+        "budget": 627,
+        "mantissa": 699,
+        "exponent": 787,
+        "flops": 873,
+        "name": 939,
+        "size": 1009,
+        "dataset": 1113,
+        "ratio": 1237,
+        "victory": 1389,
+        "methods": 1574,
+        "three": 1647,
+        "check": 1737,
+        "law": 1791,
         "speechEnd": 1832
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "opening",
+          "word": "In",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "twenty twenty-two",
+          "wordFrame": 33,
+          "kind": "number"
+        },
+        {
+          "cue": "authors",
+          "word": "Hoffmann",
+          "wordFrame": 99,
+          "kind": "highlight"
+        },
+        {
+          "cue": "giants",
+          "word": "giant stars",
+          "wordFrame": 367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "showdown",
+          "word": "showdown",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "compute budget",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mantissa",
+          "word": "five point seven six",
+          "wordFrame": 699,
+          "kind": "number"
+        },
+        {
+          "cue": "exponent",
           "word": "ten to the twenty-three",
           "wordFrame": 787,
+          "kind": "number"
+        },
+        {
+          "cue": "flops",
+          "word": "FLOPs",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "name",
+          "word": "Chinchilla",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "seventy billion",
+          "wordFrame": 1009,
+          "kind": "number"
+        },
+        {
+          "cue": "dataset",
+          "word": "one point four trillion",
+          "wordFrame": 1113,
+          "kind": "number"
+        },
+        {
+          "cue": "ratio",
+          "word": "twenty tokens",
+          "wordFrame": 1237,
+          "kind": "number"
+        },
+        {
+          "cue": "victory",
+          "word": "beat",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "methods",
+          "word": "Let's",
+          "wordFrame": 1574,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three fitting",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "check",
+          "word": "cross-check",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "law",
+          "word": "scaling law",
+          "wordFrame": 1791,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           25,
-          89,
+          99,
           "2022 年，"
         ],
         [
-          89,
-          312,
+          99,
+          335,
           "DeepMind 的 Hoffmann 等人正面回应了这场挑战。"
         ],
         [
-          312,
-          500,
+          335,
+          499,
           "他们指出这些巨星严重训练不足，"
         ],
         [
-          500,
-          750,
-          "并在完全对齐 Gopher 约 5.76 "
+          499,
+          866,
+          "并在完全对齐 Gopher 约 5.76 乘十的二十三次方 FLOPs 预算的条件下"
         ],
         [
-          750,
-          916,
-          "乘十的二十三次方 FLOPs 预算的条件下展开正面交锋。"
+          866,
+          937,
+          "展开正面交锋。"
         ],
         [
-          916,
-          1092,
+          937,
+          1100,
           "他们训出的 Chinchilla 模型仅七百亿参数，"
         ],
         [
-          1092,
-          1339,
-          "吃下约一点四万亿训练词元，合每参数约二十词元，"
+          1100,
+          1237,
+          "吃下约一点四万亿训练词元，"
         ],
         [
-          1339,
-          1550,
+          1237,
+          1353,
+          "合每参数约二十词元，"
+        ],
+        [
+          1353,
+          1574,
           "最终干脆利落地击败了二千八百亿参数的 Gopher。"
         ],
         [
-          1550,
-          1728,
-          "接下来我们逐一拆解 DeepMind "
+          1574,
+          1737,
+          "接下来我们逐一拆解 DeepMind 用来"
         ],
         [
-          1728,
+          1737,
           1832,
-          "用来交叉验证这条定律的三种拟合方法。"
+          "交叉验证这条定律的三种拟合方法。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "envelope_predicts_sixty_seven",
       "kind": "body",
       "title": "envelope predicts sixty seven",
-      "apparatus": "lanes",
+      "apparatus": "envelope-and-projection",
       "frames": 1961,
       "stableFrames": [
-        937,
-        1667
+        245,
+        530,
+        820,
+        1190,
+        1540,
+        1835
       ],
       "cues": {
-        "focus": 897,
+        "opening": 22,
+        "envelope": 111,
+        "plot": 376,
+        "axes": 489,
+        "sweep": 601,
+        "lowest": 738,
+        "flops": 897,
+        "identity": 984,
+        "parameters": 1077,
+        "winner": 1149,
+        "fit": 1262,
+        "symmetric": 1388,
+        "halves": 1522,
+        "estimate": 1625,
+        "gopher": 1731,
+        "tricky": 1811,
         "speechEnd": 1961
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "opening",
+          "word": "Method",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "envelope",
+          "word": "lower-envelope",
+          "wordFrame": 111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plot",
+          "word": "Plot",
+          "wordFrame": 376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axes",
+          "word": "compute-versus-loss",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "sweep",
+          "wordFrame": 601,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowest",
+          "word": "lowest",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
           "word": "FLOP",
           "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "Every",
+          "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parameters",
+          "word": "parameter",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "winner",
+          "word": "winning",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "Fitting",
+          "wordFrame": 1262,
+          "kind": "highlight"
+        },
+        {
+          "cue": "symmetric",
+          "word": "symmetric",
+          "wordFrame": 1388,
+          "kind": "highlight"
+        },
+        {
+          "cue": "halves",
+          "word": "zero",
+          "wordFrame": 1522,
+          "kind": "number"
+        },
+        {
+          "cue": "estimate",
+          "word": "sixty-seven",
+          "wordFrame": 1625,
+          "kind": "number"
+        },
+        {
+          "cue": "gopher",
+          "word": "Gopher's",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tricky",
+          "word": "locating",
+          "wordFrame": 1811,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          215,
+          205,
           "Chinchilla 的第一种估计叫下包络法，"
         ],
         [
-          215,
-          356,
+          205,
+          376,
           "与 Kaplan 的分析颇有渊源。"
         ],
         [
-          356,
-          588,
+          376,
+          601,
           "把所有训练曲线铺在算力对损失的坐标轴上，"
         ],
         [
-          588,
-          727,
+          601,
+          734,
           "拿一根竖直算力线从左向右横扫，"
         ],
         [
-          727,
-          967,
+          734,
+          984,
           "在每个 FLOPs 处只保留所有曲线达到的最低损失。"
         ],
         [
-          967,
-          1238,
-          "下包络上每个点都记录着贡献该点的胜出模型大小。"
+          984,
+          1138,
+          "下包络上每个点都记录着"
         ],
         [
-          1238,
-          1376,
+          1138,
+          1262,
+          "贡献该点的胜出模型大小。"
+        ],
+        [
+          1262,
+          1388,
           "把这些胜出规模对着算力拟合，"
         ],
         [
-          1376,
-          1612,
+          1388,
+          1611,
           "得出各占零点五零的对称指数，"
         ],
         [
-          1612,
-          1799,
+          1611,
+          1797,
           "外推到 Gopher 预算给出约六百七十亿参数，"
         ],
         [
-          1799,
+          1797,
           1961,
           "不过精确抓取下包络在实操中依然颇为棘手。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "equal_flop_sweeps",
       "kind": "body",
       "title": "equal flop sweeps",
-      "apparatus": "lanes",
+      "apparatus": "terminal-loss-sweeps",
       "frames": 1979,
       "stableFrames": [
-        931,
-        1682
+        260,
+        690,
+        930,
+        1280,
+        1600,
+        1935
       ],
       "cues": {
-        "focus": 891,
+        "method": 69,
+        "popular": 159,
+        "pick": 644,
+        "ladder": 693,
+        "nine": 807,
+        "low": 867,
+        "high": 987,
+        "within": 1113,
+        "sweep": 1191,
+        "same": 1437,
+        "record": 1508,
+        "terminal": 1557,
+        "tiny": 1654,
+        "starved": 1785,
+        "valley": 1842,
+        "complete": 1952,
         "speechEnd": 1979
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "ten",
-          "wordFrame": 891,
+          "cue": "method",
+          "word": "IsoFLOPs",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "popular",
+          "word": "popular",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pick",
+          "word": "pick",
+          "wordFrame": 644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ladder",
+          "word": "ladder",
+          "wordFrame": 693,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nine",
+          "word": "nine",
+          "wordFrame": 807,
+          "kind": "number"
+        },
+        {
+          "cue": "low",
+          "word": "six",
+          "wordFrame": 867,
+          "kind": "number"
+        },
+        {
+          "cue": "high",
+          "word": "three",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "within",
+          "word": "Within",
+          "wordFrame": 1113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "sweep",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "identical",
+          "wordFrame": 1437,
+          "kind": "highlight"
+        },
+        {
+          "cue": "record",
+          "word": "recording",
+          "wordFrame": 1508,
+          "kind": "highlight"
+        },
+        {
+          "cue": "terminal",
+          "word": "terminal",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "Tiny",
+          "wordFrame": 1654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "starved",
+          "word": "starve",
+          "wordFrame": 1785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "valley",
+          "word": "carving",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "complete",
+          "word": "time",
+          "wordFrame": 1952,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          209,
+          206,
           "第二种方法叫等算力剖面 IsoFLOPs，如今广受欢迎，"
         ],
         [
-          209,
-          403,
+          206,
+          428,
           "极易执行，老实说也是我个人最偏爱的方法。"
         ],
         [
-          403,
-          632,
+          428,
+          633,
           "它不再从交织的训练曲线里截取中途检查点，"
         ],
         [
-          632,
-          796,
+          633,
+          861,
           "而是选定九档离散的固定算力预算，"
         ],
         [
-          796,
-          1091,
-          "从 6 乘十的十八次方排到 3 乘十的二十一次方 FLOPs。"
+          861,
+          985,
+          "从 6 乘十的十八次方"
         ],
         [
-          1091,
-          1360,
+          985,
+          1113,
+          "排到 3 乘十的二十一次方 FLOPs。"
+        ],
+        [
+          1113,
+          1367,
           "在每一档内一边扫参数量、一边反调词元数，"
         ],
         [
-          1360,
-          1631,
-          "让每次训练烧掉相同 FLOPs，只记录最终终点损失。"
+          1367,
+          1508,
+          "让每次训练烧掉相同 FLOPs，"
         ],
         [
-          1631,
-          1831,
+          1508,
+          1654,
+          "只记录最终终点损失。"
+        ],
+        [
+          1654,
+          1842,
           "一端小模型早早饱和，另一端大模型严重缺粮，"
         ],
         [
-          1831,
+          1842,
           1979,
           "中间自然弯出利落的 U 形谷底。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "valleys_predict_sixty_three",
       "kind": "body",
       "title": "valleys predict sixty three",
-      "apparatus": "lanes",
+      "apparatus": "valley-projection",
       "frames": 2037,
       "stableFrames": [
-        952,
-        1731
+        180,
+        425,
+        630,
+        1040,
+        1470,
+        1890
       ],
       "cues": {
-        "focus": 912,
+        "tested": 168,
+        "quadratic": 348,
+        "project": 490,
+        "counts": 600,
+        "flops": 690,
+        "extrapolate": 750,
+        "budget": 828,
+        "estimate": 990,
+        "match": 1140,
+        "first": 1212,
+        "n": 1410,
+        "d": 1590,
+        "confirm": 1710,
         "speechEnd": 2037
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "two",
-          "wordFrame": 912,
+          "cue": "tested",
+          "word": "tested",
+          "wordFrame": 168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "parabola",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "project",
+          "word": "Plot",
+          "wordFrame": 490,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counts",
+          "word": "counts",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "FLOPs",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extrapolate",
+          "word": "extrapolate",
+          "wordFrame": 750,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimate",
+          "word": "sixty-three",
+          "wordFrame": 990,
+          "kind": "number"
+        },
+        {
+          "cue": "match",
+          "word": "matching",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "sixty-seven",
+          "wordFrame": 1212,
+          "kind": "number"
+        },
+        {
+          "cue": "n",
+          "word": "zero",
+          "wordFrame": 1410,
+          "kind": "number"
+        },
+        {
+          "cue": "d",
+          "word": "zero",
+          "wordFrame": 1590,
+          "kind": "number"
+        },
+        {
+          "cue": "confirm",
+          "word": "confirming",
+          "wordFrame": 1710,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           26,
-          113,
+          121,
           "面对每一档等算力勾勒出的谷底，"
         ],
         [
-          113,
-          253,
+          121,
+          252,
           "你可以直接取实测最低点，"
         ],
         [
-          253,
-          360,
+          252,
+          372,
           "也可以在谷底附近拟合一条简单抛物线，"
         ],
         [
-          360,
-          473,
+          372,
+          490,
           "精准定位它的极小值顶点。"
         ],
         [
-          473,
-          727,
+          490,
+          747,
           "把这些谷底对应的参数量对着总算力作图，"
         ],
         [
-          727,
-          852,
+          747,
+          885,
           "再外推到 Gopher 目标预算，"
         ],
         [
-          852,
-          1110,
+          885,
+          1140,
           "方法二预测约六百三十亿参数，"
         ],
         [
-          1110,
-          1283,
+          1140,
+          1300,
           "与方法一的六百七十亿高度吻合。"
         ],
         [
-          1283,
-          1691,
-          "它估出的分配指数分别是参数零点四九、词元零点五一，"
+          1300,
+          1570,
+          "它估出的分配指数分别是参数零点四九、"
         ],
         [
-          1691,
-          1921,
-          "通过独立实验设计再次印证了参数"
+          1570,
+          1830,
+          "词元零点五一，通过独立实验设计"
         ],
         [
-          1921,
+          1830,
           2037,
-          "与词元应当近乎等比例同步增长。"
+          "再次印证了参数与词元应当近乎等比例同步增长。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "fit_all_the_endpoints",
       "kind": "body",
       "title": "fit all the endpoints",
-      "apparatus": "lanes",
+      "apparatus": "joint-endpoint-regression",
       "frames": 2192,
       "stableFrames": [
-        1039,
-        1863
+        250,
+        530,
+        840,
+        1220,
+        1640,
+        2030
       ],
       "cues": {
-        "focus": 999,
+        "opening": 21,
+        "method": 117,
+        "echo": 219,
+        "pool": 357,
+        "runs": 507,
+        "joint": 555,
+        "loss": 657,
+        "alpha": 789,
+        "beta": 915,
+        "minimize": 999,
+        "exponents": 1311,
+        "model": 1449,
+        "data": 1719,
+        "forty": 1761,
+        "gap": 1851,
+        "fit": 2007,
         "speechEnd": 2192
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "opening",
+          "word": "Method",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "method",
+          "word": "parametric",
+          "wordFrame": 117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "echo",
+          "word": "echoing",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pool",
+          "word": "pool",
+          "wordFrame": 357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runs",
+          "word": "run",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "joint",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "L",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alpha",
+          "word": "alpha",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beta",
+          "word": "beta",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minimize",
           "word": "Minimizing",
           "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exponents",
+          "word": "exponents",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "zero",
+          "wordFrame": 1449,
+          "kind": "number"
+        },
+        {
+          "cue": "data",
+          "word": "tokens",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forty",
+          "word": "forty",
+          "wordFrame": 1761,
+          "kind": "number"
+        },
+        {
+          "cue": "gap",
+          "word": "gap",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "curve-fitting",
+          "wordFrame": 2007,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           21,
-          209,
+          219,
           "第三种方法是最直接的暴力参数拟合，"
         ],
         [
-          209,
-          334,
+          219,
+          357,
           "一脉相承自 Rosenfeld 与 Kaplan，"
         ],
         [
-          334,
-          528,
+          357,
+          531,
           "把所有模型规模与数据量组合的最终损失全部汇总，"
         ],
         [
-          528,
-          648,
+          531,
+          657,
           "一次性拟合出联合损失曲面，"
         ],
         [
-          648,
+          657,
           817,
           "即 L 等于渐近底线加上 A 除以 N 的阿尔法次方，"
         ],
         [
           817,
-          976,
+          999,
           "再加上 B 除以 D 的贝塔次方。"
         ],
         [
-          976,
-          1343,
-          "沿着 6ND 等算力约束求极小值即可换算出算力分配指数，"
+          999,
+          1149,
+          "沿着 6ND 等算力约束求极小值"
         ],
         [
-          1343,
-          1655,
+          1149,
+          1354,
+          "即可换算出算力分配指数，"
+        ],
+        [
+          1354,
+          1623,
           "然而 Hoffmann 原论文却报出参数零点四六、"
         ],
         [
-          1655,
-          1813,
+          1623,
+          1827,
           "词元零点五四，仅预测约四百亿参数。"
         ],
         [
-          1813,
-          1983,
+          1827,
+          1990,
           "这点偏离乍看无伤大雅，"
         ],
         [
-          1983,
+          1990,
           2192,
           "可曲线拟合的工程细节很快就会显出惊人威力。"
         ]
-      ]
+      ],
+      "black_tail": 0
     }
   ]
 }

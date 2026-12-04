@@ -1,28 +1,33 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, Stage, ease} from '../../stage';
+import {budgetProduct,tinyPlateau} from './budget';
+import {twoLimits,unseenCorner,minimizeBudget} from './surface';
+import {kaplanAllocation,differentStar,matchedBudget} from './models';
+import {lowerEnvelope,equalSweeps,valleyOptima} from './experiments';
+import {endpointFit} from './regression';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "the_budget_is_a_product":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S01","60 fps"),
-  "tiny_model_flat_line":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S02","60 fps"),
-  "two_limits_of_a_surface":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S03","60 fps"),
-  "predict_the_unseen_corner":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S04","60 fps"),
-  "minimize_along_one_budget":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S05","60 fps"),
-  "kaplan_flips_the_letters":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S06","60 fps"),
-  "same_compute_different_star":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S07","Question ?"),
-  "chinchilla_matched_budget":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S08","60 fps"),
-  "envelope_predicts_sixty_seven":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S09","60 fps"),
-  "equal_flop_sweeps":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S10","60 fps"),
-  "valleys_predict_sixty_three":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S11","60 fps"),
-  "fit_all_the_endpoints":(g,b)=>placeholder(g,b,"L09 \u00b7 A6S12","60 fps"),
+const scenes:Record<string,(g:Stage,b:Clock)=>void>={
+  the_budget_is_a_product:budgetProduct,
+  tiny_model_flat_line:tinyPlateau,
+  two_limits_of_a_surface:twoLimits,
+  predict_the_unseen_corner:unseenCorner,
+  minimize_along_one_budget:minimizeBudget,
+  kaplan_flips_the_letters:kaplanAllocation,
+  same_compute_different_star:differentStar,
+  chinchilla_matched_budget:matchedBudget,
+  envelope_predicts_sixty_seven:lowerEnvelope,
+  equal_flop_sweeps:equalSweeps,
+  valleys_predict_sixty_three:valleyOptima,
+  fit_all_the_endpoints:endpointFit,
 };
-export const paintAct6 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct6(g:Stage,b:Clock,row:Shot) {
+  scenes[row.id](g,b);
+  // Clear type before the shared join borrows the last pose. Preserve the question
+  // and the positions of the contour map, stars, budget slices and terminal samples.
+  const leave=row.kind==='question'?1:ease((b.remaining-1)/22);
+  const enter=row.id==='chinchilla_matched_budget'?ease((b.frame-15)/21):ease(b.frame/23);
+  for(const mark of g.items){
+    if(mark.kind==='text')mark.a*=enter*leave;
+  }
+}
