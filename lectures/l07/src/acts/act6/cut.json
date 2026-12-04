@@ -1,0 +1,1844 @@
+{
+  "lecture": 7,
+  "title": "跨卡通信与并行原语：从 NCCL 到 DDP、FSDP 与流水线",
+  "act": 6,
+  "fps": 60,
+  "format": "master",
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "audioTag": "l07-40m-act6",
+  "scenes": [
+    {
+      "id": "cutting_along_depth_pipeline_parallelism_idea",
+      "kind": "prose",
+      "frames": 2030,
+      "title": "顺深度轴切分 · Cut Network Depth",
+      "cues": {
+        "depth": 160,
+        "pp": 218,
+        "whole": 535,
+        "blocks": 685,
+        "allData": 954,
+        "four": 1141,
+        "rank0": 1222,
+        "matrix": 1383,
+        "rank1": 1690,
+        "line": 1776,
+        "assembly": 1935
+      },
+      "stableFrames": [
+        685,
+        1308,
+        1758
+      ],
+      "captions": [
+        [
+          0,
+          48,
+          "推开第六幕，"
+        ],
+        [
+          48,
+          218,
+          "我们顺着网络深度方向切下极其符合直觉的第三刀——"
+        ],
+        [
+          218,
+          451,
+          "「流水线并行」Pipeline Parallelism！"
+        ],
+        [
+          451,
+          595,
+          "如果网络一共有四层、"
+        ],
+        [
+          595,
+          742,
+          "手里有两台设备（或者八十层配四台节点），"
+        ],
+        [
+          742,
+          902,
+          "我们不再拆散单层矩阵，"
+        ],
+        [
+          902,
+          1062,
+          "而是按层号整段承包："
+        ],
+        [
+          1062,
+          1323,
+          "0 号卡完整接管第 0 层"
+        ],
+        [
+          1323,
+          1612,
+          "与第 1 层的全部 1024×1024 方阵，"
+        ],
+        [
+          1612,
+          1776,
+          "1 号卡完整接管第 2 层与第 3 层，"
+        ],
+        [
+          1776,
+          2030,
+          "就像工厂车间里上下游衔接的两道装配工位！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "depth",
+          "wordFrame": 160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pp",
+          "wordFrame": 218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whole",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocks",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allData",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "wordFrame": 1141,
+          "kind": "number"
+        },
+        {
+          "cue": "rank0",
+          "wordFrame": 1222,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "wordFrame": 1383,
+          "kind": "number"
+        },
+        {
+          "cue": "rank1",
+          "wordFrame": 1690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "line",
+          "wordFrame": 1776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assembly",
+          "wordFrame": 1935,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "point_to_point_send_and_recv_handoff",
+      "kind": "number",
+      "frames": 1924,
+      "title": "告别全局集合通信 · No Global Collectives",
+      "cues": {
+        "vanish": 392,
+        "reduce": 523,
+        "gather": 570,
+        "p2p": 879,
+        "recv": 1028,
+        "send": 1114,
+        "layers": 1185,
+        "incoming": 1384,
+        "compute": 1622,
+        "handoff": 1752,
+        "next": 1851
+      },
+      "stableFrames": [
+        342,
+        1185,
+        1800
+      ],
+      "captions": [
+        [
+          0,
+          141,
+          "点开流水线并行主函数，"
+        ],
+        [
+          141,
+          315,
+          "通信方式跟前两幕截然不同："
+        ],
+        [
+          315,
+          517,
+          "这里压根没有调用"
+        ],
+        [
+          517,
+          700,
+          "全局 All-Reduce 或 All-Gather，"
+        ],
+        [
+          700,
+          845,
+          "登场的反而是"
+        ],
+        [
+          845,
+          997,
+          "最朴素的点对点收发原语 "
+        ],
+        [
+          997,
+          1125,
+          "dist.recv 与 dist.send！"
+        ],
+        [
+          1125,
+          1256,
+          "每张卡算清自己负责的层数后，"
+        ],
+        [
+          1256,
+          1416,
+          "上游 r 号卡跑完自己的局部网络层，"
+        ],
+        [
+          1416,
+          1595,
+          "只需调一句 dist.send "
+        ],
+        [
+          1595,
+          1744,
+          "把交界处那一层激活张量递给下游 r+1 号卡，"
+        ],
+        [
+          1744,
+          1924,
+          "下游调 dist.recv 稳稳接棒继续往前算！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "vanish",
+          "wordFrame": 392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "wordFrame": 523,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p2p",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recv",
+          "wordFrame": 1028,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "wordFrame": 1114,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "incoming",
+          "wordFrame": 1384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "wordFrame": 1622,
+          "kind": "highlight"
+        },
+        {
+          "cue": "handoff",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "why_pp_tolerates_slow_cross_node_and_wan_links",
+      "kind": "number",
+      "frames": 1829,
+      "title": "二十层仅传一次 · 1 Handoff per Stage Block",
+      "cues": {
+        "network": 102,
+        "tp": 421,
+        "sync": 471,
+        "twenty": 640,
+        "local": 832,
+        "one": 920,
+        "boundary": 996,
+        "light": 1264,
+        "fabric": 1424,
+        "ethernet": 1467,
+        "wan": 1611,
+        "world": 1801
+      },
+      "stableFrames": [
+        602,
+        939,
+        1721
+      ],
+      "captions": [
+        [
+          0,
+          134,
+          "算一笔跨机流量账，"
+        ],
+        [
+          134,
+          285,
+          "你立刻就能明白"
+        ],
+        [
+          285,
+          421,
+          "为什么流水线并行是跨机柜互联的宠儿！"
+        ],
+        [
+          421,
+          632,
+          "张量并行每算一层都要全员广播拼接；"
+        ],
+        [
+          632,
+          750,
+          "而流水线并行哪怕单段放了二十层网络，"
+        ],
+        [
+          750,
+          912,
+          "前向过完二十层"
+        ],
+        [
+          912,
+          1146,
+          "也只需在两台机器交界处点对点传一次激活张量！"
+        ],
+        [
+          1146,
+          1400,
+          "正因为跨节点通信量极省，"
+        ],
+        [
+          1400,
+          1568,
+          "不仅超算机房拿它跨 InfiniBand 串联节点，"
+        ],
+        [
+          1568,
+          1733,
+          "甚至连相隔半个地球的去中心化广域网跨洲协同训练，"
+        ],
+        [
+          1733,
+          1829,
+          "唯一玩得转的也是流水线并行！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "network",
+          "wordFrame": 102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tp",
+          "wordFrame": 421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twenty",
+          "wordFrame": 640,
+          "kind": "number"
+        },
+        {
+          "cue": "local",
+          "wordFrame": 832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "wordFrame": 920,
+          "kind": "number"
+        },
+        {
+          "cue": "boundary",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "light",
+          "wordFrame": 1264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fabric",
+          "wordFrame": 1424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ethernet",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wan",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "world",
+          "wordFrame": 1801,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "naive_whole_batch_serial_relay_disaster",
+      "kind": "number",
+      "frames": 1803,
+      "title": "整批串行接力 · Naive Whole-Batch Relay",
+      "cues": {
+        "trap": 214,
+        "batch": 438,
+        "stages": 714,
+        "first": 841,
+        "idle": 1089,
+        "second": 1276,
+        "forward": 1529,
+        "back": 1590,
+        "one": 1663,
+        "end": 1760
+      },
+      "stableFrames": [
+        726,
+        1167,
+        1679
+      ],
+      "captions": [
+        [
+          0,
+          207,
+          "然而天下没有白吃的午餐："
+        ],
+        [
+          207,
+          403,
+          "如果你直接把整批 128 条数据"
+        ],
+        [
+          403,
+          585,
+          "一股脑喂进这条四卡流水线，"
+        ],
+        [
+          585,
+          790,
+          "一场灾难性的算力饥荒瞬间上演！"
+        ],
+        [
+          790,
+          860,
+          "第 1 个时间片里，"
+        ],
+        [
+          860,
+          989,
+          "0 号卡埋头苦算整批数据，"
+        ],
+        [
+          989,
+          1243,
+          "下游 1、2、3 号三张旗舰显卡两手空空发呆；"
+        ],
+        [
+          1243,
+          1347,
+          "第 2 个时间片交棒给 1 号卡，"
+        ],
+        [
+          1347,
+          1464,
+          "这回轮到 0、2、3 号三张卡集体熄火停工；"
+        ],
+        [
+          1464,
+          1642,
+          "一路串行接力传到终点再原路反向回传，"
+        ],
+        [
+          1642,
+          1803,
+          "同一时刻永远只有一张卡在干活！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "trap",
+          "wordFrame": 214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stages",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "wordFrame": 841,
+          "kind": "number"
+        },
+        {
+          "cue": "idle",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "wordFrame": 1276,
+          "kind": "number"
+        },
+        {
+          "cue": "forward",
+          "wordFrame": 1529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "back",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "wordFrame": 1663,
+          "kind": "number"
+        },
+        {
+          "cue": "end",
+          "wordFrame": 1760,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "seventy_five_percent_pipeline_bubble_anatomy",
+      "kind": "number",
+      "frames": 1704,
+      "title": "流水线气泡死区 · Pipeline Bubble Waste",
+      "cues": {
+        "idle": 103,
+        "bubble": 317,
+        "four": 434,
+        "three": 649,
+        "waste": 833,
+        "eight": 1082,
+        "seven": 1170,
+        "percent": 1338
+      },
+      "stableFrames": [
+        415,
+        871,
+        1462
+      ],
+      "captions": [
+        [
+          0,
+          169,
+          "时序甘特图上这大片大片惨白的空等死区，"
+        ],
+        [
+          169,
+          317,
+          "就是分布式系统里臭名昭著的"
+        ],
+        [
+          317,
+          415,
+          "「流水线气泡」Pipeline Bubble！"
+        ],
+        [
+          415,
+          552,
+          "在刚才的四段整批接力中，"
+        ],
+        [
+          552,
+          649,
+          "每时每刻都有 W 减 1 张、"
+        ],
+        [
+          649,
+          786,
+          "也就是足足 3 张显卡闲置吃灰，"
+        ],
+        [
+          786,
+          934,
+          "气泡浪费率高达四分之三——整整 75%！"
+        ],
+        [
+          934,
+          1170,
+          "要是把流水线拉长到 8 台机器，"
+        ],
+        [
+          1170,
+          1293,
+          "闲置气泡更是飙升到"
+        ],
+        [
+          1293,
+          1496,
+          "惊悚的 87.5%，"
+        ],
+        [
+          1496,
+          1597,
+          "重金租回来的八台超算节点"
+        ],
+        [
+          1597,
+          1704,
+          "活生生退化成了一张卡的速度！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "idle",
+          "wordFrame": 103,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubble",
+          "wordFrame": 317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "wordFrame": 434,
+          "kind": "number"
+        },
+        {
+          "cue": "three",
+          "wordFrame": 649,
+          "kind": "number"
+        },
+        {
+          "cue": "waste",
+          "wordFrame": 833,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "wordFrame": 1082,
+          "kind": "number"
+        },
+        {
+          "cue": "seven",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "percent",
+          "wordFrame": 1338,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "micro_batch_slicing_and_bubble_formula_q",
+      "kind": "question",
+      "frames": 1768,
+      "holdFrames": 180,
+      "title": "切分微批次 · Slice into M Micro-Batches",
+      "cues": {
+        "waste": 87,
+        "starve": 299,
+        "whole": 412,
+        "cut": 731,
+        "micro": 828,
+        "ship": 935,
+        "next": 1101,
+        "stages": 1229,
+        "batches": 1306,
+        "question": 1436
+      },
+      "stableFrames": [
+        478,
+        1039,
+        1515
+      ],
+      "captions": [
+        [
+          0,
+          218,
+          "盯着这张 75% 空转的惨淡时间表想想看："
+        ],
+        [
+          218,
+          363,
+          "下游显卡之所以迟迟开不了工，"
+        ],
+        [
+          363,
+          478,
+          "全怪 0 号卡非得把全部 128 条样本"
+        ],
+        [
+          478,
+          598,
+          "攒齐算完才肯往后传！"
+        ],
+        [
+          598,
+          731,
+          "如果我们在切分深度的同时，"
+        ],
+        [
+          731,
+          910,
+          "把这批数据顺手剁成 M 个小巧的「微批次」Micro-batches，"
+        ],
+        [
+          910,
+          1024,
+          "让 0 号卡每算完一小块"
+        ],
+        [
+          1024,
+          1158,
+          "就火速往下游发车实现错峰重叠，"
+        ],
+        [
+          1158,
+          1306,
+          "那么在 W 段流水线、"
+        ],
+        [
+          1306,
+          1486,
+          "M 个微批次下，"
+        ],
+        [
+          1486,
+          1768,
+          "空转气泡占总耗时的精确比例会收缩成怎样的数学分式呢？"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "waste",
+          "wordFrame": 87,
+          "kind": "number"
+        },
+        {
+          "cue": "starve",
+          "wordFrame": 299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whole",
+          "wordFrame": 412,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "wordFrame": 731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "micro",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ship",
+          "wordFrame": 935,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stages",
+          "wordFrame": 1229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batches",
+          "wordFrame": 1306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "wordFrame": 1436,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "micro_batch_assembly_line_and_exact_bubble_fraction",
+      "kind": "reveal",
+      "frames": 2208,
+      "title": "装配线满载重叠 · Overlapping Micro-Batches",
+      "cues": {
+        "split": 63,
+        "first": 328,
+        "done": 406,
+        "send": 528,
+        "step2": 710,
+        "both": 854,
+        "second": 923,
+        "work": 1149,
+        "fill": 1315,
+        "idle": 1442,
+        "fraction": 1562,
+        "denom": 1679,
+        "one": 1802,
+        "four": 1896,
+        "small": 2007
+      },
+      "stableFrames": [
+        489,
+        1195,
+        2097
+      ],
+      "captions": [
+        [
+          0,
+          120,
+          "答案清爽得令人拍案叫绝！"
+        ],
+        [
+          120,
+          317,
+          "切成 M 个微批次后，"
+        ],
+        [
+          317,
+          461,
+          "0 号卡仅花 1 个微步"
+        ],
+        [
+          461,
+          629,
+          "就算完第 0 小批推给 1 号卡；"
+        ],
+        [
+          629,
+          723,
+          "第 2 个微步里，"
+        ],
+        [
+          723,
+          854,
+          "1 号卡算第 0 批的同时"
+        ],
+        [
+          854,
+          967,
+          " 0 号卡已开算第 1 批，"
+        ],
+        [
+          967,
+          1055,
+          "整条装配线全速咬合运转！"
+        ],
+        [
+          1055,
+          1233,
+          "每张卡真正干活占 M 个微步，"
+        ],
+        [
+          1233,
+          1351,
+          "首尾注满与排空流水线"
+        ],
+        [
+          1351,
+          1469,
+          "各只漏掉合计 W 减 1 个空闲微步，"
+        ],
+        [
+          1469,
+          1591,
+          "气泡占比精确等于 "
+        ],
+        [
+          1591,
+          1757,
+          "(W-1) 除以 (M+W-1)！"
+        ],
+        [
+          1757,
+          1896,
+          "在四卡上，M=1 浪费 75%，"
+        ],
+        [
+          1896,
+          2007,
+          "切 4 批骤降至 42.9%，"
+        ],
+        [
+          2007,
+          2208,
+          "切 32 批便压进 8.6%！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "split",
+          "wordFrame": 63,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "wordFrame": 328,
+          "kind": "number"
+        },
+        {
+          "cue": "done",
+          "wordFrame": 406,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step2",
+          "wordFrame": 710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "wordFrame": 854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "wordFrame": 923,
+          "kind": "number"
+        },
+        {
+          "cue": "work",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fill",
+          "wordFrame": 1315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idle",
+          "wordFrame": 1442,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fraction",
+          "wordFrame": 1562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "denom",
+          "wordFrame": 1679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "wordFrame": 1802,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "wordFrame": 1896,
+          "kind": "number"
+        },
+        {
+          "cue": "small",
+          "wordFrame": 2007,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "tracing_lecture08_pipeline_code_line_by_line",
+      "kind": "number",
+      "frames": 2165,
+      "title": "分块切四片 · data.chunk(chunks=4)",
+      "cues": {
+        "lines": 94,
+        "batch": 584,
+        "four": 651,
+        "size": 802,
+        "chunk": 958,
+        "slices": 1145,
+        "empty": 1257,
+        "shape": 1335,
+        "loop": 1591,
+        "recv": 1759,
+        "matmul": 1856,
+        "gelu": 1928,
+        "send": 2066
+      },
+      "stableFrames": [
+        771,
+        1335,
+        1967
+      ],
+      "captions": [
+        [
+          0,
+          138,
+          "回看 Percy 课堂脚本"
+        ],
+        [
+          138,
+          294,
+          "第 372 至 394 行，"
+        ],
+        [
+          294,
+          526,
+          "每一句代码都在精准兑现这张装配线蓝图："
+        ],
+        [
+          526,
+          771,
+          "总批大小 128 除以微批数 4 "
+        ],
+        [
+          771,
+          876,
+          "得出单微批 32 行；"
+        ],
+        [
+          876,
+          1052,
+          "0 号入口卡调用 data.chunk(4, dim=0) "
+        ],
+        [
+          1052,
+          1185,
+          "将原数据切成四块切片，"
+        ],
+        [
+          1185,
+          1306,
+          "下游卡则预分配四个 "
+        ],
+        [
+          1306,
+          1521,
+          "32×1024 空张量槽。"
+        ],
+        [
+          1521,
+          1602,
+          "进循环后，"
+        ],
+        [
+          1602,
+          1777,
+          "每轮先调 recv "
+        ],
+        [
+          1777,
+          1856,
+          "从上游接过 32 行激活，"
+        ],
+        [
+          1856,
+          1959,
+          "跑完本地两层矩阵乘与 GELU，"
+        ],
+        [
+          1959,
+          2051,
+          "立刻调 send 推给下一棒，"
+        ],
+        [
+          2051,
+          2165,
+          "实测日志清晰印出四次接力脉冲！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "lines",
+          "wordFrame": 94,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "wordFrame": 651,
+          "kind": "number"
+        },
+        {
+          "cue": "size",
+          "wordFrame": 802,
+          "kind": "number"
+        },
+        {
+          "cue": "chunk",
+          "wordFrame": 958,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slices",
+          "wordFrame": 1145,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empty",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "wordFrame": 1335,
+          "kind": "number"
+        },
+        {
+          "cue": "loop",
+          "wordFrame": 1591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recv",
+          "wordFrame": 1759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "wordFrame": 1856,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gelu",
+          "wordFrame": 1928,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "wordFrame": 2066,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "gpipe_all_forward_activation_memory_spike",
+      "kind": "number",
+      "frames": 1884,
+      "title": "全前向后全反向 · GPipe All-Forward Schedule",
+      "cues": {
+        "denom": 121,
+        "hundreds": 260,
+        "memory": 579,
+        "forward": 828,
+        "backward": 953,
+        "rank": 1073,
+        "stash": 1097,
+        "buffers": 1249,
+        "all": 1344,
+        "gradient": 1512,
+        "return": 1595,
+        "peak": 1727,
+        "linear": 1815,
+        "end": 1855
+      },
+      "stableFrames": [
+        678,
+        1249,
+        1727
+      ],
+      "captions": [
+        [
+          0,
+          151,
+          "看到气泡公式分母里的 M，"
+        ],
+        [
+          151,
+          216,
+          "你可能会想："
+        ],
+        [
+          216,
+          378,
+          "干脆把微批数 M 切到几百份，"
+        ],
+        [
+          378,
+          485,
+          "把气泡彻底挤干不就完事了吗？"
+        ],
+        [
+          485,
+          647,
+          "慢着！"
+        ],
+        [
+          647,
+          759,
+          "在朴素的 GPipe"
+        ],
+        [
+          759,
+          899,
+          "「先跑完全部 M 次前向、"
+        ],
+        [
+          899,
+          972,
+          "再集中跑 M 次反向」调度下，"
+        ],
+        [
+          972,
+          1097,
+          "0 号卡算完第 0 小批前向后，"
+        ],
+        [
+          1097,
+          1232,
+          "必须把它的层内激活"
+        ],
+        [
+          1232,
+          1401,
+          "一直死死攥在显存里，"
+        ],
+        [
+          1401,
+          1565,
+          "苦等全部 M 批走完终点"
+        ],
+        [
+          1565,
+          1647,
+          "再倒推回来才能释放——"
+        ],
+        [
+          1647,
+          1727,
+          "微批数 M 切得越大，"
+        ],
+        [
+          1727,
+          1884,
+          "同时驻留显存的飞行激活就按 O(M) 成倍暴涨！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "denom",
+          "wordFrame": 121,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hundreds",
+          "wordFrame": 260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "wordFrame": 953,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "wordFrame": 1073,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stash",
+          "wordFrame": 1097,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buffers",
+          "wordFrame": 1249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "wordFrame": 1344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "return",
+          "wordFrame": 1595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
+          "wordFrame": 1727,
+          "kind": "number"
+        },
+        {
+          "cue": "linear",
+          "wordFrame": 1815,
+          "kind": "highlight"
+        },
+        {
+          "cue": "end",
+          "wordFrame": 1855,
+          "kind": "highlight"
+        }
+      ],
+      "paper": {
+        "source": "Huang et al., 2019 (GPipe); Narayanan et al., 2021 (Megatron-LM)",
+        "ref": "https://arxiv.org/abs/1811.06965; https://arxiv.org/abs/2104.04473, Fig. 3 and §2.2.1"
+      }
+    },
+    {
+      "id": "one_f_one_b_schedule_capping_memory_at_w",
+      "kind": "prose",
+      "frames": 1893,
+      "title": "一前向一反向交替 · 1F1B Steady-State",
+      "cues": {
+        "large": 97,
+        "alternate": 310,
+        "tatsu": 483,
+        "warm": 708,
+        "full": 825,
+        "steady": 936,
+        "backward": 1020,
+        "forward": 1126,
+        "free": 1183,
+        "same": 1428,
+        "cap": 1675,
+        "bound": 1806,
+        "end": 1866
+      },
+      "stableFrames": [
+        825,
+        1390,
+        1792
+      ],
+      "captions": [
+        [
+          0,
+          97,
+          "为了既用大 M 压扁气泡、"
+        ],
+        [
+          97,
+          169,
+          "又不被飞行激活撑爆显存，"
+        ],
+        [
+          169,
+          310,
+          "工业界进化出了著名的 "
+        ],
+        [
+          310,
+          470,
+          "1F1B（一前向一反向交替）流水调度——"
+        ],
+        [
+          470,
+          672,
+          "这也是下周 Tatsu 第八讲的重头戏："
+        ],
+        [
+          672,
+          751,
+          "只要前 W 个微批次"
+        ],
+        [
+          751,
+          870,
+          "把流水线填满进入稳态，"
+        ],
+        [
+          870,
+          996,
+          "每张卡立刻改成"
+        ],
+        [
+          996,
+          1126,
+          "「每做完 1 个微批反向释放显存，"
+        ],
+        [
+          1126,
+          1381,
+          "再接 1 个新微批前向」！"
+        ],
+        [
+          1381,
+          1449,
+          "气泡占比分毫不差保持在 "
+        ],
+        [
+          1449,
+          1633,
+          "(W-1)/(M+W-1)，"
+        ],
+        [
+          1633,
+          1797,
+          "同时在飞激活峰值被死死封顶在流水段数 O(W)，"
+        ],
+        [
+          1797,
+          1893,
+          "彻底与微批数 M 解耦！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "large",
+          "wordFrame": 97,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alternate",
+          "wordFrame": 310,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tatsu",
+          "wordFrame": 483,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warm",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "wordFrame": 825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steady",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "wordFrame": 1126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "wordFrame": 1183,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cap",
+          "wordFrame": 1675,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "wordFrame": 1806,
+          "kind": "number"
+        },
+        {
+          "cue": "end",
+          "wordFrame": 1866,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "blocking_send_recv_vs_async_isend_irecv",
+      "kind": "prose",
+      "frames": 1802,
+      "title": "阻塞收发停顿 · Blocking send / recv Stall",
+      "cues": {
+        "source": 285,
+        "sync": 476,
+        "send": 535,
+        "recv": 592,
+        "block": 624,
+        "wire": 832,
+        "prefix": 910,
+        "async": 970,
+        "launch": 1193,
+        "nic": 1403,
+        "next": 1506,
+        "overlap": 1619,
+        "tensor": 1679,
+        "end": 1772
+      },
+      "stableFrames": [
+        632,
+        1193,
+        1701
+      ],
+      "captions": [
+        [
+          0,
+          171,
+          "在离开流水线代码前，"
+        ],
+        [
+          171,
+          366,
+          "Percy 特意在第 395 行留下了一条关键工程批注："
+        ],
+        [
+          366,
+          518,
+          "课堂演示为了逻辑直观，"
+        ],
+        [
+          518,
+          698,
+          "直接调用了阻塞式的 dist.send 与 dist.recv，"
+        ],
+        [
+          698,
+          784,
+          "发包期间显卡算力只能停工干等。"
+        ],
+        [
+          784,
+          916,
+          "到了实战系统里，只要在函数名前面加上"
+        ],
+        [
+          916,
+          1012,
+          "代表立即返回的字母 i——"
+        ],
+        [
+          1012,
+          1215,
+          "换成异步非阻塞的 dist.isend 与 dist.irecv，"
+        ],
+        [
+          1215,
+          1451,
+          "网卡就能在后台悄悄接收"
+        ],
+        [
+          1451,
+          1619,
+          "第 m+1 批激活的同时，"
+        ],
+        [
+          1619,
+          1802,
+          "让张量核心全速并行计算第 m 批矩阵乘！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "source",
+          "wordFrame": 285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "wordFrame": 476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recv",
+          "wordFrame": 592,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wire",
+          "wordFrame": 832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "wordFrame": 910,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "wordFrame": 970,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nic",
+          "wordFrame": 1403,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "wordFrame": 1619,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "wordFrame": 1679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "end",
+          "wordFrame": 1772,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "three_axis_comparison_ddp_tp_pp",
+      "kind": "prose",
+      "frames": 2040,
+      "title": "三大轴向全景对照 · Batch vs Width vs Depth",
+      "cues": {
+        "data": 427,
+        "model": 647,
+        "critical": 901,
+        "tp": 1010,
+        "width": 1120,
+        "link": 1349,
+        "pp": 1409,
+        "depth": 1571,
+        "nodes": 1619,
+        "p2p": 1695,
+        "async": 1878,
+        "bubble": 1992
+      },
+      "stableFrames": [
+        332,
+        955,
+        1878
+      ],
+      "captions": [
+        [
+          0,
+          148,
+          "至此，切分批次的数据并行（DDP 与 FSDP）、"
+        ],
+        [
+          148,
+          271,
+          "切分宽度的张量并行（TP）、"
+        ],
+        [
+          271,
+          427,
+          "切分深度的流水线并行（PP）"
+        ],
+        [
+          427,
+          530,
+          "三大核心手写代码已全部拼齐！"
+        ],
+        [
+          530,
+          647,
+          "放到同一张系统对照表上："
+        ],
+        [
+          647,
+          770,
+          "DDP/FSDP 不改模型前向、"
+        ],
+        [
+          770,
+          870,
+          "按步归约或按层分片，"
+        ],
+        [
+          870,
+          1010,
+          "最怕突破临界批大小；"
+        ],
+        [
+          1010,
+          1179,
+          "TP 不涨批大小、"
+        ],
+        [
+          1179,
+          1256,
+          "合力单层大矩阵，"
+        ],
+        [
+          1256,
+          1409,
+          "但每层硬同步锁死在单机 NVLink 内；"
+        ],
+        [
+          1409,
+          1619,
+          "PP 跨机通信极轻，"
+        ],
+        [
+          1619,
+          1803,
+          "却必须靠微批次"
+        ],
+        [
+          1803,
+          2040,
+          "与异步交织驯服流水气泡。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "data",
+          "wordFrame": 427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "wordFrame": 647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "critical",
+          "wordFrame": 901,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tp",
+          "wordFrame": 1010,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "wordFrame": 1120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "link",
+          "wordFrame": 1349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pp",
+          "wordFrame": 1409,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depth",
+          "wordFrame": 1571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nodes",
+          "wordFrame": 1619,
+          "kind": "highlight"
+        },
+        {
+          "cue": "p2p",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "wordFrame": 1878,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubble",
+          "wordFrame": 1992,
+          "kind": "highlight"
+        }
+      ]
+    }
+  ]
+}
