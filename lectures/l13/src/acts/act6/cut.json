@@ -16,78 +16,180 @@
     {
       "id": "hold_training_fixed",
       "kind": "body",
-      "title": "hold training fixed",
-      "apparatus": "lanes",
+      "title": "Controlled training rig",
+      "apparatus": "exchangeable pipelines and fixed training controls",
       "frames": 2244,
       "stableFrames": [
-        1051,
-        1907
+        910,
+        1760,
+        2190
       ],
       "cues": {
-        "focus": 1011,
+        "refined": 43,
+        "fine": 99,
+        "dolma": 149,
+        "doubt": 349,
+        "turn": 633,
+        "learned": 793,
+        "dclm": 1011,
+        "bench": 1209,
+        "architecture": 1407,
+        "budget": 1489,
+        "compare": 1629,
+        "swap": 1673,
+        "baseline": 1953,
+        "adopt": 2097,
         "speechEnd": 2244
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "refined",
+          "word": "RefinedWeb",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fine",
+          "word": "FineWeb",
+          "wordFrame": 99,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dolma",
+          "word": "Dolma",
+          "wordFrame": 149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "doubt",
+          "word": "model-based",
+          "wordFrame": 349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turn",
+          "word": "Act",
+          "wordFrame": 633,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learned",
+          "word": "learned",
+          "wordFrame": 793,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dclm",
           "word": "DataComp-LM",
           "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bench",
+          "word": "Originally",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "architecture",
+          "word": "model",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "training",
+          "wordFrame": 1489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "benchmark",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "competing",
+          "wordFrame": 1673,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "released",
+          "wordFrame": 1953,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adopt",
+          "word": "teams",
+          "wordFrame": 2097,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           10,
-          180,
+          189,
           "一路走到 RefinedWeb、FineWeb 与 Dolma，"
         ],
         [
-          180,
-          487,
-          "你会发现开源社区对模型式质量筛选一直心存戒备，"
+          189,
+          349,
+          "你会发现开源社区"
         ],
         [
-          487,
-          600,
+          349,
+          507,
+          "对模型式质量筛选一直心存戒备，"
+        ],
+        [
+          507,
+          618,
           "生怕把语料筛得过于狭隘偏科。"
         ],
         [
-          600,
-          780,
+          618,
+          793,
           "而第六幕迎来了决定性转折点，"
         ],
         [
-          780,
-          985,
+          793,
+          1011,
           "机器学习质量分类器终于坐稳主流宝座，"
         ],
         [
-          985,
-          1171,
+          1011,
+          1194,
           "主角正是 DataComp-LM 简称 DCLM。"
         ],
         [
-          1171,
-          1387,
+          1194,
+          1407,
           "它最初的雄心是搭起一座受控科学擂台，"
         ],
         [
-          1387,
-          1546,
+          1407,
+          1569,
           "死死固定模型架构与训练流程，"
         ],
         [
-          1546,
-          1769,
+          1569,
+          1797,
           "让不同数据清洗方案能公平一决高下，"
         ],
         [
-          1769,
-          2077,
-          "但很快它公开发布的基线语料本身更是火遍全网，"
+          1797,
+          1993,
+          "但很快它公开发布的基线语料"
         ],
         [
-          2077,
+          1993,
+          2097,
+          "本身更是火遍全网，"
+        ],
+        [
+          2097,
           2244,
           "成了无数团队直接拿来开训的黄金标准。"
         ]
@@ -96,158 +198,307 @@
     {
       "id": "pool_not_budget",
       "kind": "body",
-      "title": "pool not budget",
-      "apparatus": "lanes",
+      "title": "DCLM-pool",
+      "apparatus": "stratified raw-token reservoir",
       "frames": 2070,
       "stableFrames": [
-        973,
-        1760
+        710,
+        1500,
+        2040
       ],
       "cues": {
-        "focus": 933,
+        "assemble": 75,
+        "reservoir": 129,
+        "raw": 469,
+        "model": 731,
+        "bottleneck": 1137,
+        "noise": 1489,
+        "spam": 1583,
+        "carve": 1797,
+        "gpu": 2017,
         "speechEnd": 2070
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "pool",
-          "wordFrame": 933,
+          "cue": "assemble",
+          "word": "assembling",
+          "wordFrame": 75,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reservoir",
+          "word": "DCLM-pool",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "word": "two",
+          "wordFrame": 469,
+          "kind": "number"
+        },
+        {
+          "cue": "model",
+          "word": "frontier",
+          "wordFrame": 731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bottleneck",
+          "word": "raw",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noise",
+          "word": "noisy",
+          "wordFrame": 1489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spam",
+          "word": "spam",
+          "wordFrame": 1583,
+          "kind": "highlight"
+        },
+        {
+          "cue": "carve",
+          "word": "carving",
+          "wordFrame": 1797,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPU",
+          "wordFrame": 2017,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           21,
-          120,
-          "DCLM 先从原始 Common Crawl "
+          252,
+          "DCLM 先从原始 Common Crawl 汇聚出"
         ],
         [
-          120,
-          241,
-          "汇聚出一座未经筛洗的超级大池 DCLM-pool，"
+          252,
+          441,
+          "一座未经筛洗的超级大池 DCLM-pool，"
         ],
         [
-          241,
-          617,
+          441,
+          628,
           "总库存高达惊人的两百四十万亿词元，"
         ],
         [
-          617,
-          829,
+          628,
+          844,
           "远远超过当今任何一台前沿模型的实际训练读入量。"
         ],
         [
-          829,
-          1118,
-          "这口深不见底的起始大池瞬间点破了现代网页数据的真相，"
+          844,
+          955,
+          "这口深不见底的起始大池"
         ],
         [
-          1118,
-          1267,
+          955,
+          1137,
+          "瞬间点破了现代网页数据的真相，"
+        ],
+        [
+          1137,
+          1278,
           "原始文本数量早已不再是瓶颈，"
         ],
         [
-          1267,
-          1574,
-          "因为那两百四十万亿词元里绝大多数都是垃圾广告、"
+          1278,
+          1489,
+          "因为那两百四十万亿词元里"
         ],
         [
-          1574,
-          1714,
-          "残缺模板与低质废话。"
+          1489,
+          1731,
+          "绝大多数都是垃圾广告、残缺模板与低质废话。"
         ],
         [
-          1714,
-          1783,
+          1731,
+          1800,
           "真正的决胜战场，"
         ],
         [
-          1783,
-          2007,
-          "是如何把其中真正配得上昂贵 "
-        ],
-        [
-          2007,
+          1800,
           2070,
-          "GPU 算力的极小精华精准雕刻出来。"
+          "是如何把其中真正配得上昂贵 GPU 算力的极小精华精准雕刻出来。"
         ]
       ]
     },
     {
       "id": "before_the_score",
       "kind": "body",
-      "title": "before the score",
-      "apparatus": "lanes",
+      "title": "Before the score",
+      "apparatus": "five-stage text filtration manifold",
       "frames": 2182,
       "stableFrames": [
-        1021,
-        1855
+        830,
+        1520,
+        2150
       ],
       "cues": {
-        "focus": 981,
+        "funnel": 297,
+        "pool": 411,
+        "extract": 579,
+        "warc": 759,
+        "wet": 873,
+        "language": 981,
+        "english": 1125,
+        "rules": 1215,
+        "trash": 1383,
+        "dedup": 1467,
+        "collapse": 1551,
+        "clean": 1711,
+        "classifier": 1971,
+        "cut": 2121,
         "speechEnd": 2182
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "funnel",
+          "word": "multi-stage",
+          "wordFrame": 297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pool",
+          "word": "two-hundred-forty-trillion",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "word": "First",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warc",
+          "word": "WARC",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wet",
+          "word": "WET",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
           "word": "language",
           "wordFrame": 981,
+          "kind": "highlight"
+        },
+        {
+          "cue": "english",
+          "word": "English",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rules",
+          "word": "heuristic",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trash",
+          "word": "trash",
+          "wordFrame": 1383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dedup",
+          "word": "near-deduplication",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapse",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "Only",
+          "wordFrame": 1711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classifier",
+          "word": "learned",
+          "wordFrame": 1971,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "word": "final",
+          "wordFrame": 2121,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           28,
-          191,
+          203,
           "在质量分类器真正看到任何一页文档之前，"
         ],
         [
-          191,
-          471,
-          "DCLM 先让那两百四十万亿原始词元穿过"
+          203,
+          411,
+          "DCLM 先让那两百四十万亿原始词元"
         ],
         [
-          471,
-          555,
-          "一套纪律严明的多级前置漏斗。"
+          411,
+          579,
+          "穿过一套纪律严明的多级前置漏斗。"
         ],
         [
-          555,
-          789,
+          579,
+          795,
           "第一步是直接从原始 WARC 高质量抽取正文，"
         ],
         [
-          789,
-          907,
+          795,
+          925,
           "弃用粗糙的 WET。"
         ],
         [
-          907,
-          1160,
+          925,
+          1176,
           "第二步用高速语种识别锁死英语，"
         ],
         [
-          1160,
-          1408,
+          1176,
+          1416,
           "紧接着套用启发式清洗规则清扫显眼的格式垃圾，"
         ],
         [
-          1408,
-          1545,
+          1416,
+          1551,
           "再做重度近似去重，"
         ],
         [
-          1545,
-          1692,
+          1551,
+          1711,
           "把跨快照反复出现的套话模板彻底折叠压扁。"
         ],
         [
-          1692,
-          1919,
+          1711,
+          1930,
           "直到这些结构化前置关卡把刺眼噪声清扫一空，"
         ],
         [
-          1919,
+          1930,
           2182,
           "压轴的机器学习质量分类器才正式登场执行终极精选。"
         ]
@@ -256,164 +507,318 @@
     {
       "id": "choose_positive",
       "kind": "question",
-      "title": "choose positive",
-      "apparatus": "lanes",
+      "title": "Choosing the positive class",
+      "apparatus": "fastText training sockets",
       "frames": 1966,
+      "holdFrames": 180,
       "stableFrames": [
-        895,
-        1671
+        1030,
+        1530,
+        1944
       ],
       "cues": {
-        "focus": 855,
+        "train": 349,
+        "fast": 429,
+        "positive": 817,
+        "negative": 991,
+        "prior": 1081,
+        "article": 1159,
+        "citations": 1263,
+        "challenge": 1348,
+        "heuristic": 1513,
+        "question": 1680,
+        "pair": 1793,
         "speechEnd": 1966
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "examples",
-          "wordFrame": 855,
+          "cue": "train",
+          "word": "train",
+          "wordFrame": 349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "fastText",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "word": "positive",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "generic",
+          "wordFrame": 991,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prior",
+          "word": "Earlier",
+          "wordFrame": 1081,
+          "kind": "highlight"
+        },
+        {
+          "cue": "article",
+          "word": "Wikipedia",
+          "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "citations",
+          "word": "reference",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "challenge",
+          "word": "When",
+          "wordFrame": 1348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heuristic",
+          "word": "heuristic",
+          "wordFrame": 1513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "what",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "pair",
+          "wordFrame": 1793,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           27,
-          319,
-          "现在停在所有学习式质量分类器最要害的设计岔路口。"
+          207,
+          "现在停在所有学习式质量分类器"
         ],
         [
-          319,
-          390,
-          "要想训练一个能飞速"
+          207,
+          340,
+          "最要害的设计岔路口。"
         ],
         [
-          390,
-          661,
-          "给千亿级网页打分的轻量 fastText 线性分类器，"
+          340,
+          543,
+          "要想训练一个能飞速给千亿级网页打分的"
         ],
         [
-          661,
-          916,
-          "你必须先亲手给它示范，什么样的文本算高质量正例、"
+          543,
+          673,
+          "轻量 fastText 线性分类器，"
         ],
         [
-          916,
-          1061,
+          673,
+          771,
+          "你必须先亲手给它示范，"
+        ],
+        [
+          771,
+          926,
+          "什么样的文本算高质量正例、"
+        ],
+        [
+          926,
+          1081,
           "什么样的算普通网页负例。"
         ],
         [
-          1061,
-          1209,
+          1081,
+          1191,
           "前辈团队挑过维基百科词条，"
         ],
         [
-          1209,
-          1327,
+          1191,
+          1348,
           "也挑过维基百科的外链参考页。"
         ],
         [
-          1327,
-          1440,
-          "当 DCLM 作者立志"
+          1348,
+          1513,
+          "当 DCLM 作者立志在全榜单上"
         ],
         [
-          1440,
-          1673,
-          "在全榜单上碾压所有手工规则与百科滤网时，"
+          1513,
+          1680,
+          "碾压所有手工规则与百科滤网时，"
         ],
         [
-          1673,
-          1844,
-          "他们究竟挑中了哪一对乍看颇为出人意料、"
-        ],
-        [
-          1844,
+          1680,
           1966,
-          "实测却奇效惊人的正例来源？"
+          "他们究竟挑中了哪一对乍看颇为出人意料、实测却奇效惊人的正例来源？"
         ]
-      ],
-      "holdFrames": 180
+      ]
     },
     {
       "id": "positive_pair",
       "kind": "body",
-      "title": "positive pair",
-      "apparatus": "lanes",
+      "title": "The positive pair",
+      "apparatus": "paired source dies and ordinal benchmark",
       "frames": 2228,
       "stableFrames": [
-        1033,
-        1894
+        960,
+        1810,
+        2190
       ],
       "cues": {
-        "focus": 993,
+        "pair": 33,
+        "total": 51,
+        "hermes": 249,
+        "instruction": 405,
+        "gpt": 561,
+        "reddit": 625,
+        "explain": 849,
+        "mixture": 1209,
+        "eval": 1685,
+        "student": 1875,
+        "wins": 1947,
+        "standard": 2175,
         "speechEnd": 2228
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "complex",
-          "wordFrame": 993,
+          "cue": "pair",
+          "word": "paired",
+          "wordFrame": 33,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "two",
+          "wordFrame": 51,
+          "kind": "number"
+        },
+        {
+          "cue": "hermes",
+          "word": "OpenHermes",
+          "wordFrame": 249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instruction",
+          "word": "instruction",
+          "wordFrame": 405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt",
+          "word": "GPT-4",
+          "wordFrame": 561,
+          "kind": "number"
+        },
+        {
+          "cue": "reddit",
+          "word": "Reddit",
+          "wordFrame": 625,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explain",
+          "word": "lucid",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixture",
+          "word": "mixing",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eval",
+          "word": "Yet",
+          "wordFrame": 1685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "fastText",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wins",
+          "word": "crushed",
+          "wordFrame": 1947,
+          "kind": "highlight"
+        },
+        {
+          "cue": "standard",
+          "word": "gold",
+          "wordFrame": 2175,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          179,
+          189,
           "他们凑出了合计二十万条正例，"
         ],
         [
-          179,
-          353,
-          "一半取自主要由 GPT-4 "
+          189,
+          405,
+          "一半取自主要由 GPT-4 合成的"
         ],
         [
-          353,
-          608,
-          "合成的高质量指令集 OpenHermes 2.5，"
+          405,
+          631,
+          "高质量指令集 OpenHermes 2.5，"
         ],
         [
-          608,
-          698,
-          "另一半取自 Reddit 上专门"
+          631,
+          900,
+          "另一半取自 Reddit 上专门把复杂问题"
         ],
         [
-          698,
-          1124,
-          "把复杂问题讲得通俗透彻的 ELI5 科普问答板块。"
+          900,
+          1151,
+          "讲得通俗透彻的 ELI5 科普问答板块。"
         ],
         [
-          1124,
-          1200,
-          "乍一听，"
+          1151,
+          1336,
+          "乍一听，把 GPT-4 指令回复"
         ],
         [
-          1200,
-          1327,
-          "把 GPT-4 指令回复跟论坛通俗问答混"
+          1336,
+          1521,
+          "跟论坛通俗问答混在一起充当预训练质量靶心，"
         ],
         [
-          1327,
-          1664,
-          "在一起充当预训练质量靶心，听着颇有点古怪离奇。"
+          1521,
+          1685,
+          "听着颇有点古怪离奇。"
         ],
         [
-          1664,
-          1822,
+          1685,
+          1834,
           "可在受控的下游全套评测里，"
         ],
         [
-          1822,
-          1902,
-          "靠这对正例训出来的轻量级 fastText "
+          1834,
+          1947,
+          "靠这对正例训出来的轻量级 fastText 线性分类器"
         ],
         [
-          1902,
-          2068,
-          "线性分类器横扫了此前几乎所有手工管线，"
+          1947,
+          2078,
+          "横扫了此前几乎所有手工管线，"
         ],
         [
-          2068,
+          2078,
           2228,
           "一举晋升为开源社区公认的新黄金标杆。"
         ]
@@ -422,78 +827,142 @@
     {
       "id": "negative_is_relative",
       "kind": "body",
-      "title": "negative is relative",
-      "apparatus": "lanes",
+      "title": "A relative boundary",
+      "apparatus": "two sample clouds and a separating line",
       "frames": 1886,
       "stableFrames": [
-        901,
-        1603
+        640,
+        1325,
+        1830
       ],
       "cues": {
-        "focus": 861,
+        "sample": 147,
+        "web": 331,
+        "refined": 447,
+        "baseline": 687,
+        "cleaned": 999,
+        "binary": 1149,
+        "boundary": 1251,
+        "steer": 1399,
+        "instruction": 1641,
+        "average": 1795,
         "speechEnd": 1886
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "garbage",
-          "wordFrame": 861,
+          "cue": "sample",
+          "word": "two",
+          "wordFrame": 147,
+          "kind": "number"
+        },
+        {
+          "cue": "web",
+          "word": "random",
+          "wordFrame": 331,
+          "kind": "highlight"
+        },
+        {
+          "cue": "refined",
+          "word": "RefinedWeb",
+          "wordFrame": 447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "Nobody",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cleaned",
+          "word": "strong",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "binary",
+          "word": "binary",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "relative",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steer",
+          "word": "steering",
+          "wordFrame": 1399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instruction",
+          "word": "instruction",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "average",
+          "word": "average",
+          "wordFrame": 1795,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           20,
-          82,
-          "同样发人深省的，"
+          147,
+          "同样发人深省的，是 DCLM 挑出来"
         ],
         [
-          82,
-          317,
-          "是 DCLM 挑出来充当二十万条负例的参照池，"
+          147,
+          331,
+          "充当二十万条负例的参照池，"
         ],
         [
-          317,
-          514,
+          331,
+          539,
           "竟是从 RefinedWeb 里随机抽出的普通网页。"
         ],
         [
-          514,
-          671,
+          539,
+          687,
           "用统计学眼光细想这意味着什么。"
         ],
         [
-          671,
-          893,
+          687,
+          903,
           "可没人说 RefinedWeb 里的网页是垃圾，"
         ],
         [
-          893,
-          1088,
+          903,
+          1108,
           "别忘了它本身就是一套口碑极佳的精洗语料！"
         ],
         [
-          1088,
-          1143,
+          1108,
+          1149,
           "真正的奥妙在于，"
         ],
         [
-          1143,
-          1391,
+          1149,
+          1399,
           "二元分类器学的永远是正例与负例之间的相对边界，"
         ],
         [
-          1391,
-          1600,
+          1399,
+          1608,
           "把整张过滤网精准掰向那些在表达上"
         ],
         [
-          1600,
-          1786,
+          1608,
+          1795,
           "更接近清晰指令与透彻解说的优质网页，"
         ],
         [
-          1786,
+          1795,
           1886,
           "而非平淡无奇的泛泛网文。"
         ]
@@ -502,138 +971,278 @@
     {
       "id": "what_survives",
       "kind": "body",
-      "title": "what survives",
-      "apparatus": "lanes",
+      "title": "What survives",
+      "apparatus": "calibrated funnel and separate retention measures",
       "frames": 2019,
       "stableFrames": [
-        949,
-        1716
+        730,
+        1225,
+        1970
       ],
       "cues": {
-        "focus": 909,
+        "funnel": 91,
+        "raw": 327,
+        "baseline": 530,
+        "retained": 639,
+        "chart": 766,
+        "ratio": 985,
+        "divide": 1101,
+        "discard": 1335,
+        "efficiency": 1461,
+        "worry": 1755,
+        "horizons": 1935,
         "speechEnd": 2019
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "pipeline",
-          "wordFrame": 909,
+          "cue": "funnel",
+          "word": "compression",
+          "wordFrame": 91,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "word": "two",
+          "wordFrame": 327,
+          "kind": "number"
+        },
+        {
+          "cue": "baseline",
+          "word": "DCLM-Baseline",
+          "wordFrame": 530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retained",
+          "word": "three",
+          "wordFrame": 639,
+          "kind": "number"
+        },
+        {
+          "cue": "chart",
+          "word": "roughly",
+          "wordFrame": 766,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "one",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "dividing",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "word": "ninety-eight",
+          "wordFrame": 1335,
+          "kind": "number"
+        },
+        {
+          "cue": "efficiency",
+          "word": "yielded",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "worry",
+          "word": "worry",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "horizons",
+          "word": "longer",
+          "wordFrame": 1935,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           18,
-          288,
-          "看一眼 DCLM 漏斗底端令人倒吸凉气的压缩比，"
+          159,
+          "看一眼 DCLM 漏斗底端"
         ],
         [
-          288,
-          516,
+          159,
+          304,
+          "令人倒吸凉气的压缩比，"
+        ],
+        [
+          304,
+          530,
           "从两百四十万亿原始词元大池一路筛到最后，"
         ],
         [
-          516,
-          752,
+          530,
+          766,
           "DCLM-Baseline 只留下了三点八万亿词元，"
         ],
         [
-          752,
-          973,
+          766,
+          985,
           "按流程图表读数大约仅存百分之一点四，"
         ],
         [
-          973,
-          1229,
+          985,
+          1254,
           "拿两组取整总数直接相除也不过约百分之一点五八。"
         ],
         [
-          1229,
-          1455,
+          1254,
+          1461,
           "狠心扔掉超过百分之九十八的公网文本，"
         ],
         [
-          1455,
-          1634,
+          1461,
+          1646,
           "确实换来了单词元效率飙升的聪明模型，"
         ],
         [
-          1634,
-          1884,
-          "可同时也立刻给追求超长训练预算的"
+          1646,
+          1809,
+          "可同时也立刻给追求超长训练预算的旗舰实验室"
         ],
         [
-          1884,
+          1809,
           2019,
-          "旗舰实验室抛出了一个迫在眉睫的隐忧。"
+          "抛出了一个迫在眉睫的隐忧。"
         ]
       ]
     },
     {
       "id": "more_than_a_cutoff",
       "kind": "body",
-      "title": "more than a cutoff",
-      "apparatus": "lanes",
+      "title": "Scaling the supply",
+      "apparatus": "discard chute and training-read columns",
       "frames": 1786,
       "stableFrames": [
-        841,
-        1518
+        825,
+        1240,
+        1740
       ],
       "cues": {
-        "focus": 801,
+        "origin": 135,
+        "study": 429,
+        "discard": 693,
+        "scale": 915,
+        "waste": 993,
+        "left": 1155,
+        "unique": 1359,
+        "llama": 1455,
+        "qwen": 1527,
+        "preserve": 1671,
         "speechEnd": 1786
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "text",
-          "wordFrame": 801,
+          "cue": "origin",
+          "word": "NVIDIA's",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "word": "ultra-aggressive",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "word": "90%",
+          "wordFrame": 693,
+          "kind": "number"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "waste",
+          "word": "throwing",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "word": "three",
+          "wordFrame": 1155,
+          "kind": "number"
+        },
+        {
+          "cue": "unique",
+          "word": "unique",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "15-trillion",
+          "wordFrame": 1455,
+          "kind": "number"
+        },
+        {
+          "cue": "qwen",
+          "word": "36-trillion",
+          "wordFrame": 1527,
+          "kind": "number"
+        },
+        {
+          "cue": "preserve",
+          "word": "repeating",
+          "wordFrame": 1671,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           36,
-          99,
+          135,
           "正是这份数据枯竭隐忧，"
         ],
         [
-          99,
-          325,
+          135,
+          343,
           "催生了 2024 年底英伟达推出的 Nemotron-CC。"
         ],
         [
-          325,
-          619,
-          "英伟达团队审视了 FineWeb-Edu 和 DCLM "
+          343,
+          585,
+          "英伟达团队审视了 FineWeb-Edu 和 DCLM 这类"
         ],
         [
-          619,
-          850,
-          "这类一口气扔掉大约九成乃至更多网页数据的激进筛法，"
+          585,
+          855,
+          "一口气扔掉大约九成乃至更多网页数据的激进筛法，"
         ],
         [
-          850,
-          976,
+          855,
+          993,
           "直击一个紧迫的缩放瓶颈，"
         ],
         [
-          976,
+          993,
           1119,
           "如果为了追求极高纯度而把绝大部分网页全倒进垃圾桶，"
         ],
         [
           1119,
-          1503,
-          "最后手里只剩三四万亿词元，面对动辄十五万亿、"
+          1359,
+          "最后手里只剩三四万亿词元，"
         ],
         [
-          1503,
-          1633,
-          "三十六万亿词元的旗舰超长训练，"
+          1359,
+          1587,
+          "面对动辄十五万亿、三十六万亿词元的旗舰超长训练，"
         ],
         [
-          1633,
+          1587,
           1786,
           "根本凑不出足够多的不重复语料。"
         ]
@@ -642,68 +1251,142 @@
     {
       "id": "two_classifiers",
       "kind": "body",
-      "title": "two classifiers",
-      "apparatus": "lanes",
+      "title": "Two classifiers",
+      "apparatus": "extraction bed, distillation and ensemble",
       "frames": 1895,
       "stableFrames": [
-        921,
-        1611
+        660,
+        1510,
+        1870
       ],
       "cues": {
-        "focus": 881,
+        "extract": 145,
+        "justext": 387,
+        "keep": 454,
+        "ensemble": 881,
+        "teacher": 1123,
+        "rating": 1395,
+        "distill": 1486,
+        "student": 1611,
+        "combine": 1686,
+        "dclm": 1821,
         "speechEnd": 1895
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "extract",
+          "word": "extraction",
+          "wordFrame": 145,
+          "kind": "highlight"
+        },
+        {
+          "cue": "justext",
+          "word": "jusText",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "word": "preserve",
+          "wordFrame": 454,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ensemble",
           "word": "ensemble",
           "wordFrame": 881,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "word": "teacher model",
+          "wordFrame": 1123,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rating",
+          "word": "educational",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distilled",
+          "wordFrame": 1486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "student",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "combined",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dclm",
+          "word": "DCLM",
+          "wordFrame": 1821,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           31,
-          289,
-          "英伟达的破局之道是从抽取与打分两头同步革新。"
+          145,
+          "英伟达的破局之道"
         ],
         [
-          289,
-          443,
+          145,
+          310,
+          "是从抽取与打分两头同步革新。"
+        ],
+        [
+          310,
+          454,
           "首先，他们改用 jusText 抽取器，"
         ],
         [
-          443,
-          701,
-          "优先保住更多有效正文体量，不在第一关就过早误杀。"
+          454,
+          591,
+          "优先保住更多有效正文体量，"
         ],
         [
-          701,
-          871,
+          591,
+          719,
+          "不在第一关就过早误杀。"
+        ],
+        [
+          719,
+          881,
           "其次，他们不再把筹码单押在一把狭隘滤网上，"
         ],
         [
-          871,
-          1063,
+          881,
+          1077,
           "而是祭出双分类器组合拳，"
         ],
         [
-          1063,
-          1334,
-          "先用庞大的教师模型 Nemotron-340B-Instruct "
+          1077,
+          1344,
+          "先用庞大的教师模型 Nemotron-340B-Instruct 给网页的"
         ],
         [
-          1334,
-          1474,
-          "给网页的教育价值打分，"
+          1344,
+          1555,
+          "教育价值打分，把这套判断"
         ],
         [
-          1474,
-          1676,
-          "把这套判断蒸馏进一个极速轻量分类器，"
+          1555,
+          1686,
+          "蒸馏进一个极速轻量分类器，"
         ],
         [
-          1676,
+          1686,
           1895,
           "再将它与久经验证的 DCLM 分类器强强联手。"
         ]
@@ -712,148 +1395,295 @@
     {
       "id": "rewrite_not_drop",
       "kind": "body",
-      "title": "rewrite not drop",
-      "apparatus": "lanes",
+      "title": "Rewriting pages",
+      "apparatus": "parallel rephrasing and exercise generation",
       "frames": 1957,
       "stableFrames": [
-        928,
-        1663
+        915,
+        1535,
+        1910
       ],
       "cues": {
-        "focus": 888,
+        "synthetic": 168,
+        "pretrain": 288,
+        "low": 489,
+        "fact": 648,
+        "rephrase": 768,
+        "clean": 888,
+        "high": 1110,
+        "synthesize": 1348,
+        "qa": 1422,
+        "summary": 1488,
+        "info": 1572,
+        "multiple": 1740,
         "speechEnd": 1957
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "synthetic",
+          "word": "synthetic",
+          "wordFrame": 168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pretrain",
+          "word": "pretraining",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "For",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fact",
+          "word": "facts",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rephrase",
+          "word": "rephrase",
+          "wordFrame": 768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
           "word": "crisp",
           "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "high-scoring",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "synthesize",
+          "word": "synthesize",
+          "wordFrame": 1348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qa",
+          "word": "pairs",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "summary",
+          "word": "summaries",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "info",
+          "word": "extraction",
+          "wordFrame": 1572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiple",
+          "word": "multiple",
+          "wordFrame": 1740,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          72,
+          82,
           "更魄力十足的是，"
         ],
         [
-          72,
-          338,
+          82,
+          288,
           "Nemotron-CC 率先在网页预训练阶段大举引入合成数据，"
         ],
         [
-          338,
-          473,
+          288,
+          489,
           "不再动辄把有瑕疵的页面一丢了之。"
         ],
         [
-          473,
-          680,
+          489,
+          690,
           "对于分类器打低分、文字杂乱却仍藏着有用事实的网页，"
         ],
         [
-          680,
-          900,
-          "团队直接调用语言模型将其改述润色成清晰规整的"
+          690,
+          888,
+          "团队直接调用语言模型将其改述润色成"
         ],
         [
-          900,
-          980,
-          "类维基百科文本。"
+          888,
+          993,
+          "清晰规整的类维基百科文本。"
         ],
         [
-          980,
-          1339,
+          993,
+          1152,
           "而对于原本就打高分的精品网页，"
         ],
         [
-          1339,
-          1436,
-          "则让模型围绕原文批量生成多样练习，包括问答对、"
+          1152,
+          1422,
+          "则让模型围绕原文批量生成多样练习，"
         ],
         [
-          1436,
-          1644,
-          "文档摘要与关键信息抽取，"
+          1422,
+          1653,
+          "包括问答对、文档摘要与关键信息抽取，"
         ],
         [
-          1644,
+          1653,
+          1740,
+          "把同一张网页榨出"
+        ],
+        [
+          1740,
           1957,
-          "把同一张网页榨出多份高价值训练信号，彻底变废为宝。"
+          "多份高价值训练信号，彻底变废为宝。"
         ]
       ]
     },
     {
       "id": "subset_not_sum",
       "kind": "body",
-      "title": "subset not sum",
-      "apparatus": "lanes",
+      "title": "A subset inside the total",
+      "apparatus": "nested equal-token-area inventories",
       "frames": 1743,
       "stableFrames": [
-        847,
-        1482
+        725,
+        1100,
+        1700
       ],
       "cues": {
-        "focus": 807,
+        "inventory": 147,
+        "total": 387,
+        "compare": 512,
+        "baseline": 663,
+        "within": 756,
+        "subset": 927,
+        "win": 1077,
+        "check": 1358,
+        "pool": 1515,
+        "slice": 1701,
         "speechEnd": 1743
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "inventory",
+          "word": "inventory",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
           "word": "6.3",
-          "wordFrame": 807,
+          "wordFrame": 387,
+          "kind": "number"
+        },
+        {
+          "cue": "compare",
+          "word": "substantially",
+          "wordFrame": 512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "3.8",
+          "wordFrame": 663,
+          "kind": "number"
+        },
+        {
+          "cue": "within",
+          "word": "within",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subset",
+          "word": "1.1",
+          "wordFrame": 927,
+          "kind": "number"
+        },
+        {
+          "cue": "win",
+          "word": "beat",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "check",
+          "word": "Always",
+          "wordFrame": 1358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pool",
+          "word": "full",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "slice",
+          "wordFrame": 1701,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           32,
-          189,
+          219,
           "看清 Nemotron-CC 最终的账目结构，"
         ],
         [
-          189,
-          308,
+          219,
+          322,
           "千万别把子集和总集加错成两份，"
         ],
         [
-          308,
-          503,
+          322,
+          512,
           "整套语料总规模达到六点三万亿词元，"
         ],
         [
-          503,
-          737,
+          512,
+          756,
           "体量显著超越了 DCLM-Baseline 的三点八万亿，"
         ],
         [
-          737,
-          885,
+          756,
+          897,
           "而就在这六点三万亿总量内部，"
         ],
         [
-          885,
-          1071,
+          897,
+          1086,
           "还包含着一份一点一万亿词元的顶尖高质量子集，"
         ],
         [
-          1071,
-          1336,
+          1086,
+          1356,
           "在下游评测里一举击败了此前各大开源语料。"
         ],
         [
-          1336,
-          1407,
+          1356,
+          1449,
           "读论文时务必查清，"
         ],
         [
-          1407,
-          1569,
+          1449,
+          1581,
           "对方亮出的跑分胜果究竟是在完整大池上跑出来的，"
         ],
         [
-          1569,
+          1581,
           1743,
           "还是专门在精挑细选的高质量切片上跑出来的。"
         ]
@@ -862,75 +1692,184 @@
     {
       "id": "epochs_count_twice",
       "kind": "body",
-      "title": "epochs count twice",
-      "apparatus": "lanes",
+      "title": "Two reads of the same corpus",
+      "apparatus": "token rulers, replay counter and adjustable balance",
       "frames": 1964,
       "stableFrames": [
-        949,
-        1669
+        686,
+        1270,
+        1900
       ],
       "cues": {
-        "focus": 909,
+        "corpus": 63,
+        "llama": 289,
+        "qwen": 427,
+        "compare": 532,
+        "read": 787,
+        "unique": 909,
+        "replay": 1019,
+        "epochs": 1047,
+        "same": 1135,
+        "count": 1191,
+        "twice": 1251,
+        "balance": 1359,
+        "cutoff": 1535,
+        "seek": 1725,
+        "quality": 1911,
         "speechEnd": 1964
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "corpus",
+          "word": "6.3 trillion",
+          "wordFrame": 63,
+          "kind": "number"
+        },
+        {
+          "cue": "llama",
+          "word": "15 trillion",
+          "wordFrame": 289,
+          "kind": "number"
+        },
+        {
+          "cue": "qwen",
+          "word": "36 trillion",
+          "wordFrame": 427,
+          "kind": "number"
+        },
+        {
+          "cue": "compare",
+          "word": "highlights",
+          "wordFrame": 532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "tokens read",
+          "wordFrame": 787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unique",
           "word": "unique documents",
           "wordFrame": 909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replay",
+          "word": "Running",
+          "wordFrame": 1019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "epochs",
+          "word": "two full epochs",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same corpus",
+          "wordFrame": 1135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "literally counts",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twice",
+          "word": "twice",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "manual heuristics",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cutoff",
+          "word": "no universal",
+          "wordFrame": 1535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seek",
+          "word": "navigate",
+          "wordFrame": 1725,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "pristine quality",
+          "wordFrame": 1911,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           26,
-          351,
-          "把六点三万亿词元拿来跟 Llama 3 公布的十五万亿"
+          109,
+          "把六点三万亿词元"
         ],
         [
-          351,
-          519,
+          109,
+          375,
+          "拿来跟 Llama 3 公布的十五万亿"
+        ],
+        [
+          375,
+          532,
           "或 Qwen 3 公布的三十六万亿词元一比，"
         ],
         [
-          519,
-          658,
+          532,
+          683,
           "立刻浮现出另一条极其微妙的口径陷阱，"
         ],
         [
-          658,
-          841,
+          683,
+          852,
           "论文报出的训练词元数往往是模型累计读入量，"
         ],
         [
-          841,
-          1000,
+          852,
+          1019,
           "绝不等同于磁盘上的独立不重复文档量。"
         ],
         [
-          1000,
-          1289,
-          "同一套语料反复读上两轮，账面训练词元数就直接翻倍。"
+          1019,
+          1191,
+          "同一套语料反复读上两轮，"
         ],
         [
-          1289,
-          1522,
+          1191,
+          1315,
+          "账面训练词元数就直接翻倍。"
+        ],
+        [
+          1315,
+          1535,
           "归根结底，无论你偏爱透明手工规则还是学习式分类器，"
         ],
         [
-          1522,
-          1670,
+          1535,
+          1687,
           "世上并不存在放之四海皆准的最佳保留阈值，"
         ],
         [
-          1670,
-          1875,
-          "每支团队都必须在海量规模"
+          1687,
+          1837,
+          "每支团队都必须在海量规模与极致纯度之间"
         ],
         [
-          1875,
+          1837,
           1964,
-          "与极致纯度之间权衡出自己的甜蜜点。"
+          "权衡出自己的甜蜜点。"
         ]
       ]
     }
