@@ -1,28 +1,30 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, Stage, ease} from './geometry';
+import {inputs, grid, slice, sections} from './experiments';
+import {batch, rates, signs} from './laws';
+import {transfer, corpus} from './transfer';
+import {joint, fork, regime} from './decisions';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "choose_the_inputs":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S01","60 fps"),
-  "grid_is_made_of_runs":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S02","60 fps"),
-  "slice_one_billion":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S03","60 fps"),
-  "two_cross_sections":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S04","60 fps"),
-  "batch_follows_the_tokens":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S05","60 fps"),
-  "two_signs_for_the_rate":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S06","60 fps"),
-  "do_not_promote_a_sign":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S07","60 fps"),
-  "check_transfer_to_experts":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S08","60 fps"),
-  "change_the_corpus":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S09","60 fps"),
-  "walk_the_joint_path":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S10","60 fps"),
-  "use_the_law_or_search":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S11","Question ?"),
-  "check_your_regime":(g,b)=>placeholder(g,b,"L11 \u00b7 A4S12","60 fps"),
+const painters:Record<string,(g:Stage,b:Clock)=>void> = {
+  choose_the_inputs:inputs,
+  grid_is_made_of_runs:grid,
+  slice_one_billion:slice,
+  two_cross_sections:sections,
+  batch_follows_the_tokens:batch,
+  two_signs_for_the_rate:rates,
+  do_not_promote_a_sign:signs,
+  check_transfer_to_experts:transfer,
+  change_the_corpus:corpus,
+  walk_the_joint_path:joint,
+  use_the_law_or_search:fork,
+  check_your_regime:regime,
 };
-export const paintAct4 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct4(g:Stage,b:Clock,row:Shot) {
+  painters[row.id](g,b);
+  // The compositor borrows the final speaking pose at the next join. Typeset
+  // annotations retire before that dissolve. The question holds every mark.
+  if(row.kind==='question'||b.remaining>20)return;
+  const ink=ease((b.remaining-1)/19);
+  for(const mark of g.items)if(mark.kind==='text')mark.a*=ink;
+}
