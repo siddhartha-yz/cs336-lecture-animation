@@ -1,28 +1,28 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease} from './ink';
+import {assemble, teachers, sources} from './supply';
+import {question, verdict, responseTree} from './distillation';
+import {factory, dependencies, execution} from './repositories';
+import {stages, rebench} from './trajectories';
+import {closing} from './landscape';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "a_task_to_do":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S01","60 fps"),
-  "who_answers":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S02","60 fps"),
-  "thoughts_sources":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S03","60 fps"),
-  "teacher_question":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S04","Question ?"),
-  "student_decides":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S05","60 fps"),
-  "questions_not_answers":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S06","60 fps"),
-  "repo_tasks":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S07","60 fps"),
-  "old_dependencies":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S08","60 fps"),
-  "without_execution":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S09","60 fps"),
-  "two_stage_trajectories":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S10","60 fps"),
-  "twelve_million":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S11","60 fps"),
-  "closing_end":(g,b)=>placeholder(g,b,"L14 \u00b7 A7S12","60 fps"),
+const scenes: Record<string, (g: Stage, b: Clock) => void> = {
+  a_task_to_do: assemble,
+  who_answers: teachers,
+  thoughts_sources: sources,
+  teacher_question: question,
+  student_decides: verdict,
+  questions_not_answers: responseTree,
+  repo_tasks: factory,
+  old_dependencies: dependencies,
+  without_execution: execution,
+  two_stage_trajectories: stages,
+  twelve_million: rebench,
+  closing_end: closing,
 };
-export const paintAct7 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct7(g: Stage, b: Clock) {
+  scenes[b.row.id](g,b);
+  const enter=ease((b.frame+1)/35);
+  const exit=b.row.kind==='question'?1:ease((b.remaining-1)/(b.row.id==='closing_end'?75:27));
+  for(const mark of g.items) mark.a*=enter*exit;
+}
