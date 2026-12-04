@@ -1,28 +1,29 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, Stage, ease} from './ink';
+import {manySources, weightNotSize, equalSources} from './sources';
+import {byInventory, incomparableText, finiteShelves} from './inventory';
+import {halfEach, fiftyPasses, implicitEpochs} from './epochs';
+import {insideBatch, flatteningWeights, capAndRedistribute} from './sampling';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "many_sources":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S01","60 fps"),
-  "weight_not_size":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S02","60 fps"),
-  "equal_sources":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S03","60 fps"),
-  "by_inventory":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S04","60 fps"),
-  "incomparable_text":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S05","60 fps"),
-  "finite_shelves":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S06","60 fps"),
-  "half_each":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S07","Question ?"),
-  "fifty_passes":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S08","60 fps"),
-  "implicit_epochs":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S09","60 fps"),
-  "inside_the_batch":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S10","60 fps"),
-  "flattening_weights":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S11","60 fps"),
-  "cap_and_redistribute":(g,b)=>placeholder(g,b,"L14 \u00b7 A5S12","60 fps"),
+const shots: Record<string, (g: Stage, b: Clock) => void> = {
+  many_sources: manySources,
+  weight_not_size: weightNotSize,
+  equal_sources: equalSources,
+  by_inventory: byInventory,
+  incomparable_text: incomparableText,
+  finite_shelves: finiteShelves,
+  half_each: halfEach,
+  fifty_passes: fiftyPasses,
+  implicit_epochs: implicitEpochs,
+  inside_the_batch: insideBatch,
+  flattening_weights: flatteningWeights,
+  cap_and_redistribute: capAndRedistribute,
 };
-export const paintAct5 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct5(g: Stage, b: Clock, row: Shot, _table?: Record<string,Shot>) {
+  shots[row.id](g,b);
+  const enter=ease(b.frame/30);
+  const leave=row.kind==='question' ? 1 : ease((b.remaining-1)/30);
+  for(const mark of g.items) mark.a*=enter*leave;
+}
+
