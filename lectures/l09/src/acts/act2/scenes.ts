@@ -1,28 +1,32 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, Stage, ease, type Scene} from './canvas';
+import {resources, distribution} from './resources';
+import {regimes, subtractFloor} from './floor';
+import {gaussian, variance} from './normal';
+import {slopes, dimensions} from './slopes';
+import {partition, neighborhood} from './neighborhood';
+import {question, recognize} from './capacity';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "resources_on_log_axes":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S01","60 fps"),
-  "one_distribution":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S02","60 fps"),
-  "between_guess_and_floor":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S03","60 fps"),
-  "subtract_the_floor":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S04","60 fps"),
-  "one_gaussian_mean":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S05","60 fps"),
-  "variance_divided_by_n":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S06","60 fps"),
-  "shallow_neural_slopes":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S07","60 fps"),
-  "cut_a_unit_square":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S08","60 fps"),
-  "samples_per_neighborhood":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S09","60 fps"),
-  "ten_dimensions_as_analogy":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S10","60 fps"),
-  "larger_than_data_question":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S11","Question ?"),
-  "recognize_the_regime":(g,b)=>placeholder(g,b,"L09 \u00b7 A2S12","60 fps"),
+const scenes:Record<string,Scene> = {
+  resources_on_log_axes: resources,
+  one_distribution: distribution,
+  between_guess_and_floor: regimes,
+  subtract_the_floor: subtractFloor,
+  one_gaussian_mean: gaussian,
+  variance_divided_by_n: variance,
+  shallow_neural_slopes: slopes,
+  cut_a_unit_square: partition,
+  samples_per_neighborhood: neighborhood,
+  ten_dimensions_as_analogy: dimensions,
+  larger_than_data_question: question,
+  recognize_the_regime: recognize,
 };
-export const paintAct2 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct2(g:Stage,b:Clock,row:Shot) {
+  scenes[row.id](g,b);
+  // Leave the held question intact. Elsewhere the retiring type clears the
+  // incoming lettering while the compositor dissolves or carries the geometry.
+  if (row.kind==='question'||b.remaining>=22) return;
+  const opacity=ease((b.remaining-1)/21);
+  for(const mark of g.items)if(mark.kind==='text'||row.id==='resources_on_log_axes')mark.a*=opacity;
+}
