@@ -1,28 +1,30 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {nestedCorpus, epochs} from './accounting';
+import {choosePositive, positiveSources, relativeClass} from './examples';
+import {clearForJoin, type Painter} from './geometry';
+import {derivedTasks, twoReaders} from './models';
+import {extractMore, retainedTokens} from './retention';
+import {controlledTrial, filterGates, poolAndBudget} from './selection';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "hold_training_fixed":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S01","60 fps"),
-  "pool_not_budget":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S02","60 fps"),
-  "before_the_score":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S03","60 fps"),
-  "choose_positive":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S04","Question ?"),
-  "positive_pair":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S05","60 fps"),
-  "negative_is_relative":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S06","60 fps"),
-  "what_survives":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S07","60 fps"),
-  "more_than_a_cutoff":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S08","60 fps"),
-  "two_classifiers":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S09","60 fps"),
-  "rewrite_not_drop":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S10","60 fps"),
-  "subset_not_sum":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S11","60 fps"),
-  "epochs_count_twice":(g,b)=>placeholder(g,b,"L13 \u00b7 A6S12","60 fps"),
+const scenes: Record<string, Painter> = {
+  hold_training_fixed: controlledTrial,
+  pool_not_budget: poolAndBudget,
+  before_the_score: filterGates,
+  choose_positive: choosePositive,
+  positive_pair: positiveSources,
+  negative_is_relative: relativeClass,
+  what_survives: retainedTokens,
+  more_than_a_cutoff: extractMore,
+  two_classifiers: twoReaders,
+  rewrite_not_drop: derivedTasks,
+  subset_not_sum: nestedCorpus,
+  epochs_count_twice: epochs,
 };
-export const paintAct6 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+const changesOfApparatus = new Set([
+  'hold_training_fixed', 'negative_is_relative', 'more_than_a_cutoff', 'rewrite_not_drop', 'subset_not_sum',
+]);
+
+export const paintAct6: Painter = (g,b) => {
+  scenes[b.row.id](g,b);
+  if (changesOfApparatus.has(b.row.id)) clearForJoin(g,b);
+};

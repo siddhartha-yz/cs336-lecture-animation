@@ -17,72 +17,160 @@
       "id": "hold_training_fixed",
       "kind": "body",
       "title": "hold training fixed",
-      "apparatus": "lanes",
+      "apparatus": "controlled-selection",
       "frames": 2017,
       "stableFrames": [
-        961,
-        1714
+        1035,
+        1310,
+        1920
       ],
       "cues": {
-        "focus": 921,
+        "experiment": 191,
+        "architecture": 392,
+        "budget": 501,
+        "dataset": 555,
+        "score": 686,
+        "common": 936,
+        "training": 1035,
+        "evaluation": 1077,
+        "select": 1233,
+        "baseline": 1440,
+        "use": 1752,
+        "product": 1809,
         "speechEnd": 2017
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "a",
-          "wordFrame": 921,
+          "cue": "experiment",
+          "word": "experimental",
+          "wordFrame": 191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "architecture",
+          "word": "architecture",
+          "wordFrame": 392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataset",
+          "word": "dataset",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "common",
+          "word": "common",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evaluation",
+          "word": "evaluation",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "select",
+          "word": "competing",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "baseline",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "use",
+          "word": "use",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "product",
+          "wordFrame": 1809,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          27,
-          194,
+          0,
+          141,
           "DataComp 的语言模型项目"
         ],
         [
-          194,
-          406,
+          141,
+          273,
           "起初要解决的是实验怎么做的问题。"
         ],
         [
-          406,
-          639,
-          "如果一组人同时换了架构、训练预算和数据集，"
+          273,
+          470,
+          "如果一组人同时换了架构、"
         ],
         [
-          639,
-          914,
+          470,
+          619,
+          "训练预算和数据集，"
+        ],
+        [
+          619,
+          833,
           "分数变好也很难说明究竟是数据起了多大作用。"
         ],
         [
-          914,
-          1130,
-          "给大家相同的候选池，共用训练和评测设置，"
+          833,
+          997,
+          "给大家相同的候选池，"
         ],
         [
-          1130,
-          1328,
+          997,
+          1162,
+          "共用训练和评测设置，"
+        ],
+        [
+          1162,
+          1346,
           "就能试着比较几种不同的选文方法。"
         ],
         [
-          1328,
-          1438,
-          "在实际使用中，"
+          1346,
+          1533,
+          "在实际使用中，作为基线的那套语料"
         ],
         [
-          1438,
-          1693,
-          "作为基线的那套语料本身也成了大家想要的成果。"
+          1533,
+          1728,
+          "本身也成了大家想要的成果。"
         ],
         [
-          1693,
-          1871,
+          1728,
+          1863,
           "不参加产生这套数据的比较实验，"
         ],
         [
-          1871,
+          1863,
           2017,
           "也能直接用它来训练模型。"
         ]
@@ -92,74 +180,143 @@
       "id": "pool_not_budget",
       "kind": "body",
       "title": "pool not budget",
-      "apparatus": "lanes",
+      "apparatus": "pool-ruler",
       "frames": 1873,
       "stableFrames": [
-        872,
-        1592
+        865,
+        1290,
+        1770
       ],
       "cues": {
-        "focus": 832,
+        "pool": 60,
+        "trillion": 195,
+        "shortage": 434,
+        "languages": 726,
+        "repeats": 832,
+        "relevance": 938,
+        "retrieve": 1092,
+        "spend": 1255,
+        "decisions": 1386,
+        "remaining": 1725,
         "speechEnd": 1873
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "pool",
+          "word": "pool",
+          "wordFrame": 60,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trillion",
+          "word": "two",
+          "wordFrame": 195,
+          "kind": "number"
+        },
+        {
+          "cue": "shortage",
+          "word": "shortage",
+          "wordFrame": 434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "languages",
+          "word": "languages",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeats",
           "word": "repeated",
           "wordFrame": 832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relevance",
+          "word": "text",
+          "wordFrame": 938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retrieve",
+          "word": "Retrieving",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spend",
+          "word": "spend",
+          "wordFrame": 1255,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decisions",
+          "word": "separate",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remaining",
+          "word": "collection",
+          "wordFrame": 1725,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          24,
-          136,
-          "DCLM 从 Common "
+          0,
+          171,
+          "DCLM 从 Common Crawl 得到的候选池，"
         ],
         [
-          136,
-          274,
-          "Crawl 得到的候选池，"
-        ],
-        [
-          274,
-          446,
+          171,
+          316,
           "约有 240 万亿个词元。"
         ],
         [
-          446,
-          712,
+          316,
+          581,
           "面对这样的起点，很难想象训练词元会不够用。"
         ],
         [
-          712,
-          948,
-          "然而池中既有目标语言以外的页面，也有重复材料，"
+          581,
+          832,
+          "然而池中既有目标语言以外的页面，"
         ],
         [
-          948,
-          1119,
+          832,
+          922,
+          "也有重复材料，"
+        ],
+        [
+          922,
+          1092,
           "还有对预定任务用处不大的文字。"
         ],
         [
-          1119,
-          1363,
-          "能取到一个词元，和决定为它花费训练算力，"
+          1092,
+          1179,
+          "能取到一个词元，"
         ],
         [
-          1363,
-          1486,
+          1179,
+          1365,
+          "和决定为它花费训练算力，"
+        ],
+        [
+          1365,
+          1485,
           "是两次不同的选择。"
         ],
         [
-          1486,
-          1723,
-          "开发者真正要关心的规模，是做完这些选择以后，"
+          1485,
+          1651,
+          "开发者真正要关心的规模，"
         ],
         [
-          1723,
+          1651,
           1873,
-          "还剩下多大的可用语料。"
+          "是做完这些选择以后，还剩下多大的可用语料。"
         ]
       ]
     },
@@ -167,72 +324,150 @@
       "id": "before_the_score",
       "kind": "body",
       "title": "before the score",
-      "apparatus": "lanes",
+      "apparatus": "document-gates",
       "frames": 2144,
       "stableFrames": [
-        1013,
-        1822
+        545,
+        932,
+        1850
       ],
       "cues": {
-        "focus": 973,
+        "document": 45,
+        "language": 194,
+        "rules": 342,
+        "dedup": 444,
+        "remove": 525,
+        "model": 744,
+        "quality": 807,
+        "operation": 999,
+        "choice": 1399,
+        "examples": 1528,
+        "unread": 1771,
+        "label": 2006,
         "speechEnd": 2144
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "The",
-          "wordFrame": 973,
+          "cue": "document",
+          "word": "document",
+          "wordFrame": 45,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
+          "word": "Language",
+          "wordFrame": 194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rules",
+          "word": "rules",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dedup",
+          "word": "deduplication",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remove",
+          "word": "removes",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "quality",
+          "wordFrame": 807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "operation",
+          "word": "operation",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choice",
+          "word": "choice",
+          "wordFrame": 1399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "examples",
+          "word": "examples",
+          "wordFrame": 1528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unread",
+          "word": "two",
+          "wordFrame": 1771,
+          "kind": "number"
+        },
+        {
+          "cue": "label",
+          "word": "label",
+          "wordFrame": 2006,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          25,
-          205,
+          0,
+          194,
           "跟着一份文档走一遍筛选。"
         ],
         [
-          205,
-          388,
+          194,
+          444,
           "先做语种识别、用规则缩小范围，"
         ],
         [
-          388,
-          574,
+          444,
+          670,
           "再去掉本会重复计入的材料，"
         ],
         [
-          574,
-          785,
+          670,
+          912,
           "最后才对剩余文本用模型来判质量。"
         ],
         [
-          785,
-          1007,
+          912,
+          1168,
           "把最后一步说成留下好文本很容易，"
         ],
         [
-          1007,
-          1285,
+          1168,
+          1399,
           "可这样恰好跳过了一项最有意思的选择。"
         ],
         [
-          1285,
-          1483,
+          1399,
+          1566,
           "分类器需要人先拿出一些例子，"
         ],
         [
-          1483,
-          1682,
+          1566,
+          1690,
           "说明设计者所说的好到底指什么。"
         ],
         [
-          1682,
-          1903,
+          1690,
+          1899,
           "没有人通读了 240 万亿个词元，"
         ],
         [
-          1903,
+          1899,
           2144,
           "再在每份文档旁边逐一标出它的质量。"
         ]
@@ -242,64 +477,119 @@
       "id": "choose_positive",
       "kind": "question",
       "title": "choose positive",
-      "apparatus": "lanes",
+      "apparatus": "contrast-and-empty-sources",
       "frames": 1829,
       "stableFrames": [
-        853,
-        1555
+        822,
+        1600,
+        1828
       ],
       "cues": {
-        "focus": 813,
+        "encyclopedia": 58,
+        "question": 469,
+        "instruction": 676,
+        "ordinary": 1003,
+        "compare": 1093,
+        "definition": 1264,
+        "positive": 1470,
+        "where": 1697,
         "speechEnd": 1829
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "like",
-          "wordFrame": 813,
+          "cue": "encyclopedia",
+          "word": "encyclopedia",
+          "wordFrame": 58,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "answer",
+          "wordFrame": 469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instruction",
+          "word": "instruction",
+          "wordFrame": 676,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ordinary",
+          "word": "ordinary",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "compare",
+          "wordFrame": 1093,
+          "kind": "highlight"
+        },
+        {
+          "cue": "definition",
+          "word": "definition",
+          "wordFrame": 1264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "word": "positive",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "where",
+          "word": "where",
+          "wordFrame": 1697,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          23,
-          181,
+          0,
+          168,
           "假定你心目中值得模型模仿的写作，"
         ],
         [
-          181,
-          330,
+          168,
+          362,
           "已经不只百科全书这一种了。"
         ],
         [
-          330,
-          576,
+          362,
+          626,
           "你希望模型能回答人们出于好奇而提的问题，"
         ],
         [
-          576,
-          875,
+          626,
+          890,
           "也能照着一条措辞可能完全不像网页文章的指令做事。"
         ],
         [
-          875,
-          1097,
-          "普通网页文本有的是，可以拿来作比较，"
+          890,
+          1046,
+          "普通网页文本有的是，"
         ],
         [
-          1097,
-          1350,
+          1046,
+          1179,
+          "可以拿来作比较，"
+        ],
+        [
+          1179,
+          1368,
           "可是怎样才算有用，并没有一个现成的数值定义。"
         ],
         [
-          1350,
-          1645,
-          "如果需要替一个低成本分类器准备训练集里的正样本，"
+          1368,
+          1565,
+          "如果需要替一个低成本分类器"
         ],
         [
-          1645,
+          1565,
           1829,
-          "你会到哪里去找这样的实例？"
+          "准备训练集里的正样本，你会到哪里去找这样的实例？"
         ]
       ],
       "holdFrames": 180
@@ -308,69 +598,176 @@
       "id": "positive_pair",
       "kind": "body",
       "title": "positive pair",
-      "apparatus": "lanes",
+      "apparatus": "joined-positive-sources",
       "frames": 2391,
       "stableFrames": [
-        1116,
-        2032
+        1080,
+        1550,
+        2200
       ],
       "cues": {
-        "focus": 1076,
+        "positive": 34,
+        "hermes": 312,
+        "instruction": 463,
+        "gpt": 632,
+        "reddit": 740,
+        "eli": 817,
+        "questions": 987,
+        "answers": 1044,
+        "collect": 1215,
+        "total": 1279,
+        "classifier": 1563,
+        "features": 2038,
+        "shared": 2079,
+        "answer": 2281,
         "speechEnd": 2391
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "written",
-          "wordFrame": 1076,
+          "cue": "positive",
+          "word": "positive",
+          "wordFrame": 34,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hermes",
+          "word": "OpenHermes",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instruction",
+          "word": "instruction",
+          "wordFrame": 463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt",
+          "word": "GPT",
+          "wordFrame": 632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reddit",
+          "word": "Reddit",
+          "wordFrame": 740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eli",
+          "word": "Explain",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "questions",
+          "word": "questions",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answers",
+          "word": "answers",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collect",
+          "word": "team",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "two",
+          "wordFrame": 1279,
+          "kind": "number"
+        },
+        {
+          "cue": "classifier",
+          "word": "classifier",
+          "wordFrame": 1563,
+          "kind": "highlight"
+        },
+        {
+          "cue": "features",
+          "word": "features",
+          "wordFrame": 2038,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 2079,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "answer",
+          "wordFrame": 2281,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          29,
-          217,
+          0,
+          250,
           "正样本取自两个很不一样的地方。"
         ],
         [
-          217,
-          468,
-          "OpenHermes 2.5 的指"
+          250,
+          512,
+          "OpenHermes 2.5 的指令数据"
         ],
         [
-          468,
-          658,
-          "令数据主要由 GPT-4 生成，"
+          512,
+          668,
+          "主要由 GPT-4 生成，"
         ],
         [
-          658,
-          962,
-          "Reddit 的 ELI5 社区则有人提问，"
+          668,
+          908,
+          "Reddit 的 ELI5 社区"
         ],
         [
-          962,
-          1208,
+          908,
+          987,
+          "则有人提问，"
+        ],
+        [
+          987,
+          1202,
           "有人尽量用浅显的话把事情解释清楚。"
         ],
         [
-          1208,
-          1518,
-          "团队从这两类来源合计取了 20 万条正样本。"
+          1202,
+          1320,
+          "团队从这两类来源"
         ],
         [
-          1518,
-          1849,
-          "这样训练出来的分类器，用不着专门去辨认百科条目。"
+          1320,
+          1524,
+          "合计取了 20 万条正样本。"
         ],
         [
-          1849,
-          2142,
-          "合成指令和认真解答别人疑问的文字如果有共同特征，"
+          1524,
+          1693,
+          "这样训练出来的分类器，"
         ],
         [
-          2142,
+          1693,
+          1918,
+          "用不着专门去辨认百科条目。"
+        ],
+        [
+          1918,
+          2168,
+          "合成指令和认真解答别人疑问的文字"
+        ],
+        [
+          2168,
           2391,
-          "带有这些特征的文档就可能更受它青睐。"
+          "如果有共同特征，带有这些特征的文档就可能更受它青睐。"
         ]
       ]
     },
@@ -378,84 +775,150 @@
       "id": "negative_is_relative",
       "kind": "body",
       "title": "negative is relative",
-      "apparatus": "lanes",
+      "apparatus": "balanced-training-examples",
       "frames": 2007,
       "stableFrames": [
-        925,
-        1706
+        640,
+        1230,
+        1915
       ],
       "cues": {
-        "focus": 885,
+        "other": 32,
+        "negativeCount": 114,
+        "refined": 221,
+        "relative": 514,
+        "comparison": 629,
+        "fast": 885,
+        "run": 1187,
+        "test": 1359,
+        "train": 1461,
+        "better": 1590,
+        "alternative": 1807,
         "speechEnd": 2007
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "other",
+          "word": "other",
+          "wordFrame": 32,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negativeCount",
+          "word": "two",
+          "wordFrame": 114,
+          "kind": "number"
+        },
+        {
+          "cue": "refined",
+          "word": "RefinedWeb",
+          "wordFrame": 221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relative",
+          "word": "Negative",
+          "wordFrame": 514,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comparison",
+          "word": "comparison",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
           "word": "fastText",
           "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "run",
+          "word": "run",
+          "wordFrame": 1187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "test",
+          "word": "test",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "trained",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "better",
+          "word": "better",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alternative",
+          "word": "alternative",
+          "wordFrame": 1807,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          19,
-          86,
+          0,
+          93,
           "作为另一类样本，"
         ],
         [
-          86,
-          302,
+          93,
+          268,
           "团队从 RefinedWeb 取了 20 万条，"
         ],
         [
-          302,
-          569,
+          268,
+          514,
           "而这套语料刚刚还被用来说明只靠网页也能训练模型。"
         ],
         [
-          569,
-          774,
+          514,
+          698,
           "在这里归为负类，只表示它是分类时的对照，"
         ],
         [
-          774,
-          954,
+          698,
+          877,
           "并非断言这些页面毫无价值。"
         ],
         [
-          954,
-          1081,
-          "fastText 分类器学"
+          877,
+          1147,
+          "fastText 分类器学到一个相对简单的区分方法，"
         ],
         [
-          1081,
-          1210,
-          "到一个相对简单的区分方法，"
-        ],
-        [
-          1210,
-          1394,
+          1147,
+          1273,
           "就能在巨大的候选池上批量运行。"
         ],
         [
-          1394,
-          1602,
+          1273,
+          1439,
           "真正重要的检验在后面：在报告的对照实验里，"
         ],
         [
-          1602,
-          1732,
+          1439,
+          1578,
           "用它选出的文本训练模型，"
         ],
         [
-          1732,
-          1854,
-          "结果好过用另外几种方法选文"
+          1578,
+          1807,
+          "结果好过用另外几种方法选文后"
         ],
         [
-          1854,
+          1807,
           2007,
-          "后在相同设定下训练的模型。"
+          "在相同设定下训练的模型。"
         ]
       ]
     },
@@ -463,72 +926,134 @@
       "id": "what_survives",
       "kind": "body",
       "title": "what survives",
-      "apparatus": "lanes",
+      "apparatus": "retained-ruler-and-detail",
       "frames": 1885,
       "stableFrames": [
-        879,
-        1602
+        545,
+        1138,
+        1790
       ],
       "cues": {
-        "focus": 839,
+        "retained": 278,
+        "figure": 471,
+        "divide": 717,
+        "numerator": 862,
+        "divisor": 941,
+        "ratio": 1079,
+        "distinct": 1268,
+        "decision": 1542,
+        "survives": 1718,
         "speechEnd": 1885
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "totals",
-          "wordFrame": 839,
+          "cue": "retained",
+          "word": "three",
+          "wordFrame": 278,
+          "kind": "number"
+        },
+        {
+          "cue": "figure",
+          "word": "one",
+          "wordFrame": 471,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numerator",
+          "word": "three",
+          "wordFrame": 862,
+          "kind": "number"
+        },
+        {
+          "cue": "divisor",
+          "word": "two",
+          "wordFrame": 941,
+          "kind": "number"
+        },
+        {
+          "cue": "ratio",
+          "word": "one",
+          "wordFrame": 1079,
+          "kind": "number"
+        },
+        {
+          "cue": "distinct",
+          "word": "distinct",
+          "wordFrame": 1268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decision",
+          "word": "decision",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "survives",
+          "word": "survives",
+          "wordFrame": 1718,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          18,
-          75,
+          0,
+          81,
           "流程的另一端，"
         ],
         [
-          75,
-          305,
+          81,
+          338,
           "是约 3.8 万亿个词元的基线语料。"
         ],
         [
-          305,
-          578,
+          338,
+          593,
           "梁教授从筛选图上读到的保留比例约为 1.4%。"
         ],
         [
-          578,
-          783,
+          593,
+          862,
           "如果直接拿两个取整后的词元总量相除，"
         ],
         [
-          783,
-          1048,
-          "3.8 除以 240，算出来约是 1.6%。"
+          862,
+          993,
+          "3.8 除以 240，"
         ],
         [
-          1048,
-          1263,
+          993,
+          1132,
+          "算出来约是 1.6%。"
+        ],
+        [
+          1132,
+          1297,
           "应该分别保留现场读数和这次除法的结果，"
         ],
         [
-          1263,
-          1457,
+          1297,
+          1414,
           "不必硬把它们凑成同一个精确比例。"
         ],
         [
-          1457,
-          1532,
+          1414,
+          1513,
           "对于训练决策，"
         ],
         [
-          1532,
-          1703,
+          1513,
+          1718,
           "更值得注意的是整个筛选过程走完以后，"
         ],
         [
-          1703,
+          1718,
           1885,
           "留下的只是原始候选池里很小的一部分。"
         ]
@@ -538,87 +1063,156 @@
       "id": "more_than_a_cutoff",
       "kind": "body",
       "title": "more than a cutoff",
-      "apparatus": "lanes",
+      "apparatus": "warc-extraction",
       "frames": 2103,
       "stableFrames": [
-        984,
-        1788
+        590,
+        1110,
+        1675,
+        2050
       ],
       "cues": {
-        "focus": 944,
+        "objection": 125,
+        "discard": 277,
+        "shortage": 507,
+        "aggressive": 954,
+        "fineweb": 1087,
+        "dclm": 1162,
+        "upstream": 1204,
+        "extraction": 1358,
+        "justext": 1447,
+        "more": 1611,
+        "scored": 1912,
+        "afterwards": 1995,
         "speechEnd": 2103
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "to",
-          "wordFrame": 944,
+          "cue": "objection",
+          "word": "objection",
+          "wordFrame": 125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "word": "discards",
+          "wordFrame": 277,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shortage",
+          "word": "little",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aggressive",
+          "word": "aggressive",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fineweb",
+          "word": "FineWeb",
+          "wordFrame": 1087,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dclm",
+          "word": "D",
+          "wordFrame": 1162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upstream",
+          "word": "Their",
+          "wordFrame": 1204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extraction",
+          "word": "extraction",
+          "wordFrame": 1358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "justext",
+          "word": "jusText",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "more",
+          "word": "more",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scored",
+          "word": "scored",
+          "wordFrame": 1912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "afterwards",
+          "word": "happen",
+          "wordFrame": 1995,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          26,
-          137,
-          "英伟达的 Nemotron-C"
+          0,
+          229,
+          "英伟达的 Nemotron-CC 对这个结果提出了一个异议。"
         ],
         [
-          137,
-          339,
-          "C 对这个结果提出了一个异议。"
-        ],
-        [
-          339,
-          482,
+          229,
+          425,
           "如果筛选器扔掉了绝大部分材料，"
         ],
         [
-          482,
-          596,
+          425,
+          618,
           "哪怕幸存的页面都很好，"
         ],
         [
-          596,
-          808,
+          618,
+          862,
           "也可能凑不够打算训练的那个模型所需的文本。"
         ],
         [
-          808,
-          901,
+          862,
+          921,
           "作者指出，"
         ],
         [
-          901,
-          1047,
-          "FineWeb-Edu 和 D"
+          921,
+          1186,
+          "FineWeb-Edu 和 DCLM 对材料的筛选都很严。"
         ],
         [
-          1047,
-          1203,
-          "CLM 对材料的筛选都很严。"
-        ],
-        [
-          1203,
-          1381,
+          1186,
+          1402,
           "他们从正文提取这一步就换了做法："
         ],
         [
-          1381,
-          1652,
+          1402,
+          1661,
           "在自己的比较中 jusText 能取回更多词元，"
         ],
         [
-          1652,
-          1727,
+          1661,
+          1743,
           "因此选用它。"
         ],
         [
-          1727,
-          1897,
+          1743,
+          1940,
           "他们还改变了如何给页面打分，"
         ],
         [
-          1897,
+          1940,
           2103,
           "以及一页材料打完分以后还有哪些去处。"
         ]
@@ -628,67 +1222,170 @@
       "id": "two_classifiers",
       "kind": "body",
       "title": "two classifiers",
-      "apparatus": "lanes",
+      "apparatus": "distilled-page-readers",
       "frames": 1959,
       "stableFrames": [
-        930,
-        1665
+        738,
+        1030,
+        1520,
+        1830
       ],
       "cues": {
-        "focus": 890,
+        "ensemble": 90,
+        "teacher": 202,
+        "score": 296,
+        "sample": 329,
+        "education": 417,
+        "judgments": 609,
+        "distill": 655,
+        "faster": 687,
+        "crawl": 906,
+        "other": 1075,
+        "dclm": 1171,
+        "both": 1338,
+        "teacherOrigin": 1609,
+        "contrast": 1735,
         "speechEnd": 1959
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "to",
-          "wordFrame": 890,
+          "cue": "ensemble",
+          "word": "ensemble",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "word": "large",
+          "wordFrame": 202,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "FineWeb",
+          "wordFrame": 329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "education",
+          "word": "educational",
+          "wordFrame": 417,
+          "kind": "highlight"
+        },
+        {
+          "cue": "judgments",
+          "word": "judgments",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "train",
+          "wordFrame": 655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "faster",
+          "word": "faster",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crawl",
+          "word": "read",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "other",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dclm",
+          "word": "D",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "two",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacherOrigin",
+          "word": "teacher's",
+          "wordFrame": 1609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contrast",
+          "word": "contrast",
+          "wordFrame": 1735,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          204,
+          0,
+          192,
           "组合中的一个分类器，来自一项打分任务："
         ],
         [
-          204,
-          365,
-          "先让一个大型指令模型评价 Fi"
+          192,
+          296,
+          "先让一个大型指令模型"
         ],
         [
-          365,
-          570,
-          "neWeb 文档的教育价值。"
+          296,
+          506,
+          "评价 FineWeb 文档的教育价值。"
         ],
         [
-          570,
-          772,
-          "团队拿这些判断训练出更快的分类器，"
+          506,
+          640,
+          "团队拿这些判断"
         ],
         [
-          772,
-          1041,
-          "大模型就不必亲自读完整个抓取库中的每份文档。"
+          640,
+          803,
+          "训练出更快的分类器，"
         ],
         [
-          1041,
-          1351,
+          803,
+          919,
+          "大模型就不必亲自读完"
+        ],
+        [
+          919,
+          1059,
+          "整个抓取库中的每份文档。"
+        ],
+        [
+          1059,
+          1328,
           "另一个分类器就是我们刚看过的 DCLM 分类器。"
         ],
         [
-          1351,
-          1551,
+          1328,
+          1552,
           "两种分数承袭的是两套对理想文本的理解，"
         ],
         [
-          1551,
-          1705,
+          1552,
+          1695,
           "一套来自教师模型的判断，"
         ],
         [
-          1705,
+          1695,
           1959,
           "另一套来自精心选定的两类样本之间的对照。"
         ]
@@ -698,69 +1395,175 @@
       "id": "rewrite_not_drop",
       "kind": "body",
       "title": "rewrite not drop",
-      "apparatus": "lanes",
+      "apparatus": "page-and-derived-tasks",
       "frames": 2290,
       "stableFrames": [
-        1061,
-        1946
+        830,
+        1260,
+        1510,
+        1970
       ],
       "cues": {
-        "focus": 1021,
+        "third": 60,
+        "keep": 181,
+        "discard": 312,
+        "low": 452,
+        "rephrase": 624,
+        "clear": 823,
+        "high": 1021,
+        "questions": 1132,
+        "summary": 1240,
+        "extract": 1296,
+        "original": 1434,
+        "synthetic": 1736,
+        "pretrain": 1887,
         "speechEnd": 2290
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "third",
+          "word": "third",
+          "wordFrame": 60,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "word": "keeping",
+          "wordFrame": 181,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "word": "throwing",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "lower",
+          "wordFrame": 452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rephrase",
+          "word": "rephrase",
+          "wordFrame": 624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clear",
+          "word": "clear",
+          "wordFrame": 823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
           "word": "higher",
           "wordFrame": 1021,
+          "kind": "highlight"
+        },
+        {
+          "cue": "questions",
+          "word": "questions",
+          "wordFrame": 1132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "summary",
+          "word": "summary",
+          "wordFrame": 1240,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "word": "extract",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "original",
+          "word": "original",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "synthetic",
+          "word": "Synthetic",
+          "wordFrame": 1736,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pretrain",
+          "word": "pretraining",
+          "wordFrame": 1887,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          24,
-          308,
-          "原样留下和整页丢弃之外，还有第三种做法。"
+          0,
+          217,
+          "原样留下和整页丢弃之外，"
         ],
         [
-          308,
-          447,
+          217,
+          339,
+          "还有第三种做法。"
+        ],
+        [
+          339,
+          471,
           "对于得分较低的页面，"
         ],
         [
-          447,
-          732,
+          471,
+          716,
           "Nemotron-CC 让语言模型重新组织表述，"
         ],
         [
-          732,
-          943,
+          716,
+          923,
           "把它改成较为清楚的说明性文字。"
         ],
         [
-          943,
-          1294,
-          "对于得分较高的页面，可以生成问答、提出摘要任务，"
+          923,
+          1079,
+          "对于得分较高的页面，"
         ],
         [
-          1294,
-          1418,
-          "或者提取要点。"
+          1079,
+          1197,
+          "可以生成问答、"
         ],
         [
-          1418,
-          1796,
-          "原来的网页于是为另一种形式的训练样本提供了内容。"
+          1197,
+          1425,
+          "提出摘要任务，或者提取要点。"
         ],
         [
-          1796,
-          2012,
+          1425,
+          1603,
+          "原来的网页于是为另一种形式的"
+        ],
+        [
+          1603,
+          1736,
+          "训练样本提供了内容。"
+        ],
+        [
+          1736,
+          1955,
           "可见合成数据已经进入预训练本身，"
         ],
         [
-          2012,
+          1955,
+          2117,
+          "这远早于把最终系统"
+        ],
+        [
+          2117,
           2290,
-          "这远早于把最终系统微调成对话助手的阶段。"
+          "微调成对话助手的阶段。"
         ]
       ]
     },
@@ -768,79 +1571,156 @@
       "id": "subset_not_sum",
       "kind": "body",
       "title": "subset not sum",
-      "apparatus": "lanes",
+      "apparatus": "nested-corpus-ruler",
       "frames": 2029,
       "stableFrames": [
-        964,
-        1725
+        445,
+        1010,
+        1395,
+        1960
       ],
       "cues": {
-        "focus": 924,
+        "full": 30,
+        "corpus": 186,
+        "subset": 331,
+        "inside": 649,
+        "model": 817,
+        "trained": 835,
+        "outcome": 963,
+        "earlier": 1050,
+        "selection": 1323,
+        "size": 1817,
+        "performance": 1863,
         "speechEnd": 2029
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 30,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corpus",
+          "word": "six",
+          "wordFrame": 186,
+          "kind": "number"
+        },
+        {
+          "cue": "subset",
+          "word": "one",
+          "wordFrame": 331,
+          "kind": "number"
+        },
+        {
+          "cue": "inside",
+          "word": "inside",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "models",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trained",
+          "word": "trained",
+          "wordFrame": 835,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outcome",
+          "word": "performed",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "earlier",
+          "word": "earlier",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selection",
           "word": "selection",
-          "wordFrame": 924,
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "size",
+          "wordFrame": 1817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "performance",
+          "word": "performance",
+          "wordFrame": 1863,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          24,
-          168,
-          "整套 Nemotron-CC"
+          0,
+          124,
+          "整套 Nemotron-CC "
         ],
         [
-          168,
-          318,
-          " 约有 6.3 万亿个词元，"
+          124,
+          296,
+          "约有 6.3 万亿个词元，"
         ],
         [
-          318,
-          521,
+          296,
+          532,
           "其中高质量子集约 1.1 万亿。"
         ],
         [
-          521,
-          739,
+          532,
+          731,
           "较小的这个数已经包含在较大的那个数里。"
         ],
         [
-          739,
-          904,
+          731,
+          817,
           "梁教授指出，在展示的比较中，"
         ],
         [
-          904,
-          1049,
-          "用高质量部分训练的模型与使用"
+          817,
+          963,
+          "用高质量部分训练的模型"
         ],
         [
-          1049,
-          1201,
-          "较早语料的模型相比表现较好。"
+          963,
+          1194,
+          "与使用较早语料的模型相比表现较好。"
         ],
         [
-          1201,
-          1379,
+          1194,
+          1411,
           "尽管这个项目最初想要更多词元，"
         ],
         [
-          1379,
-          1606,
+          1411,
+          1660,
           "这个结果仍让规模较小的选集本身值得关注。"
         ],
         [
-          1606,
-          1768,
-          "有用的比较需要同时交代参与"
+          1660,
+          1788,
+          "有用的比较需要同时交代"
         ],
         [
-          1768,
+          1788,
+          1914,
+          "参与比较的那部分语料有多大、"
+        ],
+        [
+          1914,
           2029,
-          "比较的那部分语料有多大、用它训练后的表现又如何。"
+          "用它训练后的表现又如何。"
         ]
       ]
     },
@@ -848,82 +1728,189 @@
       "id": "epochs_count_twice",
       "kind": "body",
       "title": "epochs count twice",
-      "apparatus": "lanes",
+      "apparatus": "recirculating-token-strip",
       "frames": 2026,
       "stableFrames": [
-        956,
-        1722
+        481,
+        792,
+        1010,
+        1938
       ],
       "cues": {
-        "focus": 916,
+        "llama": 46,
+        "llamaTokens": 153,
+        "qwen": 259,
+        "qwenTokens": 337,
+        "training": 463,
+        "repeats": 588,
+        "sequence": 757,
+        "twice": 816,
+        "doubled": 889,
+        "optimizer": 1053,
+        "samePage": 1188,
+        "quality": 1453,
+        "rewrite": 1595,
+        "next": 1681,
+        "code": 1905,
+        "permission": 1981,
         "speechEnd": 2026
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "the",
-          "wordFrame": 916,
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 46,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llamaTokens",
+          "word": "fifteen",
+          "wordFrame": 153,
+          "kind": "number"
+        },
+        {
+          "cue": "qwen",
+          "word": "Qwen",
+          "wordFrame": 259,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwenTokens",
+          "word": "thirty",
+          "wordFrame": 337,
+          "kind": "number"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeats",
+          "word": "repeated",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "same",
+          "wordFrame": 757,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twice",
+          "word": "twice",
+          "wordFrame": 816,
+          "kind": "number"
+        },
+        {
+          "cue": "doubled",
+          "word": "doubled",
+          "wordFrame": 889,
+          "kind": "number"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "samePage",
+          "word": "new",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "quality",
+          "wordFrame": 1453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewrite",
+          "word": "rewriting",
+          "wordFrame": 1595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "examples",
+          "wordFrame": 1681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "code",
+          "wordFrame": 1905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "permission",
+          "word": "permission",
+          "wordFrame": 1981,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          74,
-          "作个对照，"
+          0,
+          244,
+          "作个对照，Llama 3 训练约用了 15 万亿词元，"
         ],
         [
-          74,
-          303,
-          "Llama 3 训练约用了 15 万亿词元，"
-        ],
-        [
-          303,
-          502,
+          244,
+          402,
           "Qwen 3 约用了 36 万亿。"
         ],
         [
-          502,
-          628,
+          402,
+          518,
           "这里统计的是训练读入量，"
         ],
         [
-          628,
-          814,
+          518,
+          716,
           "同一份材料反复读入也可以计数。"
         ],
         [
-          814,
-          1040,
-          "把同一段序列读两遍，交给优化器的词元数就翻了倍，"
+          716,
+          865,
+          "把同一段序列读两遍，"
         ],
         [
-          1040,
-          1172,
+          865,
+          1112,
+          "交给优化器的词元数就翻了倍，"
+        ],
+        [
+          1112,
+          1256,
           "哪怕一个新页面都没找到。"
         ],
         [
-          1172,
-          1274,
+          1256,
+          1313,
           "我们已经看到，"
         ],
         [
-          1274,
-          1459,
+          1313,
+          1500,
           "开发者为什么可能舍弃一部分数量以求质量，"
         ],
         [
-          1459,
-          1637,
+          1500,
+          1655,
           "也可能通过改写设法兼顾两者。"
         ],
         [
-          1637,
-          1829,
+          1655,
+          1905,
           "接下来的例子再加两项会改变选择的约束："
         ],
         [
-          1829,
+          1905,
           2026,
           "代码的结构，以及材料的使用许可。"
         ]
