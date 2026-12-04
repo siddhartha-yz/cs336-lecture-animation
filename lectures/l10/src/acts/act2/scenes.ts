@@ -1,28 +1,49 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease, mix} from './geometry';
+import {oneWeightMatrix, multiplyAddAndWrite, operands} from './matrices';
+import {threeRectangles, thinBatch} from './intensity';
+import {hardwareBalance, oneRow} from './hardware';
+import {headsPerGroup} from './heads';
+import {rerunPrefix, prefixQuestion} from './prefix';
+import {immutablePrefix, prefillAndAppend, cacheSlot} from './cache';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "one_weight_matrix":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S01","60 fps"),
-  "multiply_add_and_write":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S02","60 fps"),
-  "three_rectangles_one_ratio":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S03","60 fps"),
-  "thin_batch_limit":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S04","60 fps"),
-  "hardware_balance":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S05","60 fps"),
-  "one_row_against_hbm":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S06","60 fps"),
-  "heads_per_group":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S07","60 fps"),
-  "rerunning_the_prefix":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S08","60 fps"),
-  "which_prefix_entries_change":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S09","Question ?"),
-  "causal_prefix_is_immutable":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S10","60 fps"),
-  "prefill_then_append":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S11","60 fps"),
-  "what_one_cache_slot_holds":(g,b)=>placeholder(g,b,"L10 \u00b7 A2S12","60 fps"),
+const scenes: Record<string, (g: Stage, b: Clock) => void> = {
+  one_weight_matrix: oneWeightMatrix,
+  multiply_add_and_write: multiplyAddAndWrite,
+  three_rectangles_one_ratio: threeRectangles,
+  thin_batch_limit: thinBatch,
+  hardware_balance: hardwareBalance,
+  one_row_against_hbm: oneRow,
+  heads_per_group: headsPerGroup,
+  rerunning_the_prefix: rerunPrefix,
+  which_prefix_entries_change: prefixQuestion,
+  causal_prefix_is_immutable: immutablePrefix,
+  prefill_then_append: prefillAndAppend,
+  what_one_cache_slot_holds: cacheSlot,
 };
-export const paintAct2 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+const benchLabels = new Set([...operands.map(m => m.symbol), '×', '=']);
+export function paintAct2(g: Stage, b: Clock) {
+  const {id, kind} = b.row;
+  scenes[id](g, b);
+  // Give unrelated lettering separate exposure at the 26-frame compositor
+  // joins. The operand bench and the two aligned prefix rows stay registered.
+  const enter = ease((b.frame - 13) / 18);
+  const exit = kind === 'question' ? 1 : ease((b.remaining - 1) / 11);
+  if (enter === 1 && exit === 1) return;
+  for (const m of g.items) {
+    if (m.kind === 'text') {
+      if (benchLabels.has(m.value) && m.x < 1266) {
+        if (id === 'one_weight_matrix') continue;
+        if (id === 'multiply_add_and_write') {
+          m.a *= exit;
+          continue;
+        }
+      }
+      if (id === 'causal_prefix_is_immutable' && (m.role === 'sample' || ['t','t + 1'].includes(m.value))) {
+        m.a *= exit;
+      } else m.a *= enter * exit;
+    } else if (!['one_weight_matrix', 'multiply_add_and_write', 'hardware_balance'].includes(id)) {
+      m.a *= mix(.24, 1, exit);
+    }
+  }
+}
