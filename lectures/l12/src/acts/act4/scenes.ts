@@ -1,28 +1,34 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {ease, type Clock, type Scene, type Stage} from './geometry';
+import {salad, anonymous} from './arena';
+import {ratings, sparse} from './ratings';
+import {visitors, preferenceQuestion, styleBalance} from './preference';
+import {referenceJudge, lengthBias} from './alpaca';
+import {metric, wildBench, direction} from './validation';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "beet_salad":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S01","60 fps"),
-  "two_anonymous_answers":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S02","60 fps"),
-  "ratings_from_votes":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S03","60 fps"),
-  "visitors_are_a_sample":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S04","60 fps"),
-  "preference_question":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S05","Question ?"),
-  "pleasant_or_correct":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S06","60 fps"),
-  "sparse_match_graph":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S07","60 fps"),
-  "alpaca_reference":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S08","60 fps"),
-  "length_reward":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S09","60 fps"),
-  "metric_for_a_metric":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S10","60 fps"),
-  "wildbench_checklist":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S11","60 fps"),
-  "direction_not_absolute":(g,b)=>placeholder(g,b,"L12 \u00b7 A4S12","60 fps"),
+const scenes: Record<string, Scene> = {
+  beet_salad: salad,
+  two_anonymous_answers: anonymous,
+  ratings_from_votes: ratings,
+  visitors_are_a_sample: visitors,
+  preference_question: preferenceQuestion,
+  pleasant_or_correct: styleBalance,
+  sparse_match_graph: sparse,
+  alpaca_reference: referenceJudge,
+  length_reward: lengthBias,
+  metric_for_a_metric: metric,
+  wildbench_checklist: wildBench,
+  direction_not_absolute: direction,
 };
-export const paintAct4 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct4(g: Stage, b: Clock) {
+  scenes[b.row.id](g,b);
+  // Let old lettering clear before the 26-frame shared dissolve. The question
+  // keeps its final text, board position and answer slips throughout the hold.
+  const enter=ease((b.frame-14)/21);
+  const textEnter=b.row.id==='pleasant_or_correct'?ease((b.frame-25)/21):enter;
+  const exit=b.row.kind==='question'?1:ease((b.remaining-1)/21);
+  for (const mark of g.items) {
+    if (mark.kind==='text') mark.a*=textEnter*exit;
+    else mark.a*=(.18+.82*enter)*(.24+.76*exit);
+  }
+}

@@ -16,22 +16,94 @@
     {
       "id": "beet_salad",
       "kind": "body",
-      "title": "beet salad",
-      "apparatus": "lanes",
+      "title": "甜菜沙拉没有答案键",
+      "apparatus": "Herb prompt, two possible wordings and a string comparator",
       "frames": 1891,
       "stableFrames": [
-        871,
-        1607
+        690,
+        1420,
+        1668,
+        1850
       ],
       "cues": {
-        "focus": 831,
+        "chat": 263,
+        "exam": 486,
+        "instead": 949,
+        "prompt": 1077,
+        "beet": 1161,
+        "herbs": 1287,
+        "reply": 1467,
+        "paragraph": 1551,
+        "unique": 1605,
+        "match": 1717,
+        "breaks": 1803,
         "speechEnd": 1891
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "nobody",
-          "wordFrame": 831,
+          "cue": "chat",
+          "word": "open-ended",
+          "wordFrame": 263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exam",
+          "word": "multiple-choice",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instead",
+          "word": "Instead",
+          "wordFrame": 949,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beet",
+          "word": "beet",
+          "wordFrame": 1161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "herbs",
+          "word": "herbs",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reply",
+          "word": "rich",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paragraph",
+          "word": "paragraph",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unique",
+          "word": "unique",
+          "wordFrame": 1605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "exact-match",
+          "wordFrame": 1717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "breaks",
+          "word": "breaks",
+          "wordFrame": 1803,
           "kind": "highlight"
         }
       ],
@@ -91,22 +163,115 @@
     {
       "id": "two_anonymous_answers",
       "kind": "body",
-      "title": "two anonymous answers",
-      "apparatus": "lanes",
+      "title": "同一道提示的双盲投票",
+      "apparatus": "Split prompt, two anonymous response windows and four vote contacts",
       "frames": 2050,
       "stableFrames": [
-        987,
-        1742
+        658,
+        1280,
+        1536,
+        2008
       ],
       "cues": {
-        "focus": 947,
+        "arena": 302,
+        "humans": 693,
+        "blind": 825,
+        "prompt": 1113,
+        "responses": 1197,
+        "paired": 1335,
+        "hidden": 1365,
+        "assistant": 1446,
+        "votes": 1647,
+        "aBetter": 1719,
+        "bBetter": 1755,
+        "bothGood": 1827,
+        "bothBad": 1875,
+        "pairwise": 1959,
         "speechEnd": 2050
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Anyone",
-          "wordFrame": 947,
+          "cue": "arena",
+          "word": "Chatbot",
+          "wordFrame": 302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "humans",
+          "word": "humans",
+          "wordFrame": 693,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blind",
+          "word": "blind",
+          "wordFrame": 825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 1113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "responses",
+          "word": "responses",
+          "wordFrame": 1197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paired",
+          "word": "paired",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "anonymized",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assistant",
+          "word": "Assistant",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "votes",
+          "word": "votes",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aBetter",
+          "word": "better",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bBetter",
+          "word": "better",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bothGood",
+          "word": "good",
+          "wordFrame": 1827,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bothBad",
+          "word": "bad",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairwise",
+          "word": "pairwise",
+          "wordFrame": 1959,
           "kind": "highlight"
         }
       ],
@@ -148,13 +313,8 @@
         ],
         [
           1133,
-          1353,
-          "屏幕上立刻并排吐出两台随机配"
-        ],
-        [
-          1353,
           1437,
-          "对且隐去身份的匿名模型回答，"
+          "屏幕上立刻并排吐出两台随机配对且隐去身份的匿名模型回答，"
         ],
         [
           1437,
@@ -176,35 +336,102 @@
     {
       "id": "ratings_from_votes",
       "kind": "body",
-      "title": "ratings from votes",
-      "apparatus": "lanes",
+      "title": "从选票到相对等级分",
+      "apparatus": "Bradley–Terry sigmoid, pairwise win matrix and likelihood fit",
       "frames": 1876,
       "stableFrames": [
-        871,
-        1595
+        630,
+        1130,
+        1406,
+        1820
       ],
       "cues": {
-        "focus": 831,
+        "votes": 157,
+        "elo": 397,
+        "bradley": 577,
+        "scalar": 757,
+        "gap": 831,
+        "maps": 999,
+        "probability": 1107,
+        "half": 1281,
+        "fit": 1447,
+        "likelihood": 1551,
+        "ranks": 1779,
         "speechEnd": 1876
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "votes",
+          "word": "votes",
+          "wordFrame": 157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "elo",
+          "word": "Elo",
+          "wordFrame": 397,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bradley",
+          "word": "Bradley-Terry",
+          "wordFrame": 577,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalar",
+          "word": "scalar",
+          "wordFrame": 757,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
           "word": "difference",
           "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maps",
+          "word": "maps",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probability",
+          "word": "probability",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "one-half",
+          "wordFrame": 1281,
+          "kind": "number"
+        },
+        {
+          "cue": "fit",
+          "word": "Fitting",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "likelihood",
+          "word": "likelihood",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ranks",
+          "word": "ranking",
+          "wordFrame": 1779,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           31,
-          203,
-          "为了把成百上千万条零散的"
-        ],
-        [
-          203,
           335,
-          "两两投票熬成一张井然有序的全局榜单，"
+          "为了把成百上千万条零散的两两投票熬成一张井然有序的全局榜单，"
         ],
         [
           335,
@@ -251,22 +478,94 @@
     {
       "id": "visitors_are_a_sample",
       "kind": "body",
-      "title": "visitors are a sample",
-      "apparatus": "lanes",
+      "title": "谁走进了投票亭",
+      "apparatus": "Visitor funnel, sample lens and open-voting branches",
       "frames": 2080,
       "stableFrames": [
-        965,
-        1768
+        668,
+        1260,
+        1690,
+        2020
       ],
       "cues": {
-        "focus": 925,
+        "visitors": 251,
+        "free": 324,
+        "real": 532,
+        "statistician": 834,
+        "unknown": 925,
+        "sample": 1038,
+        "demographics": 1419,
+        "spam": 1579,
+        "game": 1859,
+        "openVote": 1983,
+        "west": 2037,
         "speechEnd": 2080
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "visitors",
+          "word": "visitors",
+          "wordFrame": 251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "word": "free",
+          "wordFrame": 324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "real",
+          "word": "real-world",
+          "wordFrame": 532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "statistician",
+          "word": "statistician",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unknown",
           "word": "Nobody",
           "wordFrame": 925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "population",
+          "wordFrame": 1038,
+          "kind": "highlight"
+        },
+        {
+          "cue": "demographics",
+          "word": "demographics",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spam",
+          "word": "spammers",
+          "wordFrame": 1579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "game",
+          "word": "game",
+          "wordFrame": 1859,
+          "kind": "highlight"
+        },
+        {
+          "cue": "openVote",
+          "word": "It's",
+          "wordFrame": 1983,
+          "kind": "highlight"
+        },
+        {
+          "cue": "west",
+          "word": "wild",
+          "wordFrame": 2037,
           "kind": "highlight"
         }
       ],
@@ -303,11 +602,16 @@
         ],
         [
           925,
-          1357,
-          "没人真正清楚逛 Arena 的随机网友群体到底长什么分布。"
+          1203,
+          "没人真正清楚逛 Arena 的随机网友群体"
         ],
         [
-          1357,
+          1203,
+          1344,
+          "到底长什么分布。"
+        ],
+        [
+          1344,
           1585,
           "即便论文附了部分人群画像，你依然无从看清全貌，"
         ],
@@ -331,22 +635,80 @@
     {
       "id": "preference_question",
       "kind": "question",
-      "title": "preference question",
-      "apparatus": "lanes",
+      "title": "谁能核实开放回答",
+      "apparatus": "Terminal chess position, anonymous answers and a held question",
       "frames": 1734,
       "stableFrames": [
-        829,
-        1474
+        670,
+        1215,
+        1475,
+        1729
       ],
       "cues": {
-        "focus": 789,
+        "booth": 363,
+        "chess": 417,
+        "win": 651,
+        "arena": 759,
+        "asker": 945,
+        "truth": 1167,
+        "plausible": 1359,
+        "hidden": 1521,
+        "binary": 1659,
         "speechEnd": 1734
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "prompt",
-          "wordFrame": 789,
+          "cue": "booth",
+          "word": "booth",
+          "wordFrame": 363,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chess",
+          "word": "chess",
+          "wordFrame": 417,
+          "kind": "highlight"
+        },
+        {
+          "cue": "win",
+          "word": "win",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arena",
+          "word": "Arena",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "asker",
+          "word": "user",
+          "wordFrame": 945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "truth",
+          "word": "true",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plausible",
+          "word": "plausible-looking",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "binary",
+          "word": "binary",
+          "wordFrame": 1659,
           "kind": "highlight"
         }
       ],
@@ -388,16 +750,11 @@
         ],
         [
           1242,
-          1404,
-          "当普通用户面对两段看似头头是道的"
+          1525,
+          "当普通用户面对两段看似头头是道的匿名回复准备点下投票时，"
         ],
         [
-          1404,
-          1489,
-          "匿名回复准备点下投票时，"
-        ],
-        [
-          1489,
+          1525,
           1734,
           "究竟有哪些隐蔽偏差会悄悄扭曲这一记二元偏好选择？"
         ]
@@ -407,22 +764,108 @@
     {
       "id": "pleasant_or_correct",
       "kind": "body",
-      "title": "pleasant or correct",
-      "apparatus": "lanes",
+      "title": "文风如何改变选票",
+      "apparatus": "Suspended balance with two answer pans and moving ballots",
       "frames": 1799,
       "stableFrames": [
-        856,
-        1529
+        502,
+        832,
+        1050,
+        1638
       ],
       "cues": {
-        "focus": 816,
+        "conflate": 147,
+        "truth": 273,
+        "verify": 453,
+        "fluent": 603,
+        "confident": 645,
+        "format": 723,
+        "flatter": 765,
+        "beats": 855,
+        "facts": 1011,
+        "pressure": 1155,
+        "sycophancy": 1191,
+        "intent": 1566,
+        "fiction": 1777,
         "speechEnd": 1799
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "routinely",
-          "wordFrame": 816,
+          "cue": "conflate",
+          "word": "conflates",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "truth",
+          "word": "correctness",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verify",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fluent",
+          "word": "fluent",
+          "wordFrame": 603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "confident",
+          "word": "confident",
+          "wordFrame": 645,
+          "kind": "highlight"
+        },
+        {
+          "cue": "format",
+          "word": "formatted",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flatter",
+          "word": "flattering",
+          "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beats",
+          "word": "beats",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "facts",
+          "word": "facts",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pressure",
+          "word": "pressure",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sycophancy",
+          "word": "sycophancy",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intent",
+          "word": "intent",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fiction",
+          "word": "fiction",
+          "wordFrame": 1777,
           "kind": "highlight"
         }
       ],
@@ -449,13 +892,8 @@
         ],
         [
           806,
-          947,
-          "动不动就能击败另一份言简意赅"
-        ],
-        [
-          947,
           1049,
-          "却老老实实讲真话的正确答案。"
+          "动不动就能击败另一份言简意赅却老老实实讲真话的正确答案。"
         ],
         [
           1049,
@@ -482,22 +920,87 @@
     {
       "id": "sparse_match_graph",
       "kind": "body",
-      "title": "sparse match graph",
-      "apparatus": "lanes",
+      "title": "稀疏比较图如何更新",
+      "apparatus": "Symmetric adjacency matrix, connected match graph and relative-rating rail",
       "frames": 1807,
       "stableFrames": [
-        826,
-        1536
+        645,
+        1250,
+        1535,
+        1760
       ],
       "cues": {
-        "focus": 786,
+        "network": 171,
+        "all": 519,
+        "prompt": 873,
+        "sparse": 927,
+        "connected": 1122,
+        "elo": 1157,
+        "newModel": 1419,
+        "fresh": 1497,
+        "connect": 1629,
+        "update": 1731,
         "speechEnd": 1807
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "model",
-          "wordFrame": 786,
+          "cue": "network",
+          "word": "property",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "every",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "connected",
+          "word": "connected",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "elo",
+          "word": "Elo",
+          "wordFrame": 1157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newModel",
+          "word": "frontier",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "prompts",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "connect",
+          "word": "connected",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "naturally",
+          "wordFrame": 1731,
           "kind": "highlight"
         }
       ],
@@ -519,13 +1022,8 @@
         ],
         [
           392,
-          507,
-          "就跟全球国际象棋联赛绝不要求每位"
-        ],
-        [
-          507,
           694,
-          "棋手跟全世界所有人逐一交手一样，"
+          "就跟全球国际象棋联赛绝不要求每位棋手跟全世界所有人逐一交手一样，"
         ],
         [
           694,
@@ -557,22 +1055,109 @@
     {
       "id": "alpaca_reference",
       "kind": "body",
-      "title": "alpaca reference",
-      "apparatus": "lanes",
+      "title": "谁给参照模型判分",
+      "apparatus": "805-instruction bank, paired answer channels and a reversible judge plate",
       "frames": 2097,
       "stableFrames": [
-        982,
-        1782
+        610,
+        1004,
+        1376,
+        1598,
+        2050
       ],
       "cues": {
-        "focus": 942,
+        "waiting": 36,
+        "alpaca": 432,
+        "year": 492,
+        "judgeModel": 648,
+        "fixed": 798,
+        "count": 852,
+        "candidate": 1068,
+        "baseline": 1236,
+        "referenceName": 1326,
+        "judgeName": 1440,
+        "same": 1662,
+        "bias": 1896,
+        "ensemble": 1932,
         "speechEnd": 2097
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "from",
-          "wordFrame": 942,
+          "cue": "waiting",
+          "word": "waiting",
+          "wordFrame": 36,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alpaca",
+          "word": "AlpacaEval",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "2023",
+          "wordFrame": 492,
+          "kind": "number"
+        },
+        {
+          "cue": "judgeModel",
+          "word": "LLM-as-a-judge",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "805",
+          "wordFrame": 852,
+          "kind": "number"
+        },
+        {
+          "cue": "candidate",
+          "word": "generates",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "reference",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "referenceName",
+          "word": "GPT-4",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "judgeName",
+          "word": "GPT-4",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "bias",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ensemble",
+          "word": "multi-judge",
+          "wordFrame": 1932,
           "kind": "highlight"
         }
       ],
@@ -637,35 +1222,109 @@
     {
       "id": "length_reward",
       "kind": "body",
-      "title": "length reward",
-      "apparatus": "lanes",
+      "title": "去掉回答长度红利",
+      "apparatus": "Response-length strips, raw rank rail and equal-length regression intercept",
       "frames": 1896,
       "stableFrames": [
-        913,
-        1612
+        525,
+        1074,
+        1518,
+        1862
       ],
       "cues": {
-        "focus": 873,
+        "raw": 45,
+        "judges": 291,
+        "length": 459,
+        "gaming": 657,
+        "ramble": 819,
+        "rise": 915,
+        "padding": 1035,
+        "substance": 1167,
+        "control": 1449,
+        "regression": 1599,
+        "separate": 1665,
+        "equal": 1839,
         "speechEnd": 1896
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "expansively",
-          "wordFrame": 873,
+          "cue": "raw",
+          "word": "AlpacaEval",
+          "wordFrame": 45,
+          "kind": "highlight"
+        },
+        {
+          "cue": "judges",
+          "word": "judges",
+          "wordFrame": 291,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "longer",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gaming",
+          "word": "gaming",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ramble",
+          "word": "ramble",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rise",
+          "word": "rocketing",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "padding",
+          "word": "padding",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "substance",
+          "word": "substance",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "control",
+          "word": "Length-Controlled",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regression",
+          "word": "regression",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "separate",
+          "word": "separate",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "restore",
+          "wordFrame": 1839,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           25,
-          111,
-          "初代 AlpacaEval 很快就"
-        ],
-        [
-          111,
           332,
-          "给整个行业上了一堂刻骨铭心的自动裁判课，"
+          "初代 AlpacaEval 很快就给整个行业上了一堂刻骨铭心的自动裁判课，"
         ],
         [
           332,
@@ -712,22 +1371,87 @@
     {
       "id": "metric_for_a_metric",
       "kind": "body",
-      "title": "metric for a metric",
-      "apparatus": "lanes",
+      "title": "排名相关能外推多远",
+      "apparatus": "Paired published ranks, Spearman readout and an open extrapolation boundary",
       "frames": 1962,
       "stableFrames": [
-        955,
-        1668
+        545,
+        1036,
+        1440,
+        1850
       ],
       "cues": {
-        "focus": 915,
+        "metric": 187,
+        "evaluate": 469,
+        "rank": 821,
+        "reference": 957,
+        "controlled": 1079,
+        "correlation": 1227,
+        "proxy": 1419,
+        "tested": 1707,
+        "fray": 1809,
+        "outgrow": 1887,
         "speechEnd": 1962
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "existing",
-          "wordFrame": 915,
+          "cue": "metric",
+          "word": "meta-question",
+          "wordFrame": 187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evaluate",
+          "word": "immediately",
+          "wordFrame": 469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "word": "rank",
+          "wordFrame": 821,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "benchmark",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "controlled",
+          "word": "Length-controlled",
+          "wordFrame": 1079,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correlation",
+          "word": "zero",
+          "wordFrame": 1227,
+          "kind": "number"
+        },
+        {
+          "cue": "proxy",
+          "word": "proxy",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tested",
+          "word": "tested",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fray",
+          "word": "fray",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outgrow",
+          "word": "outgrow",
+          "wordFrame": 1887,
           "kind": "highlight"
         }
       ],
@@ -759,13 +1483,13 @@
         ],
         [
           1056,
-          1276,
-          "长度控制版 AlpacaEval 与 Chatbot Arena 的"
+          1191,
+          "长度控制版 AlpacaEval 与 Chatbot Arena 的排名相关系数"
         ],
         [
-          1276,
+          1191,
           1379,
-          "排名相关系数高达惊人的零点九八，"
+          "高达惊人的零点九八，"
         ],
         [
           1379,
@@ -787,22 +1511,122 @@
     {
       "id": "wildbench_checklist",
       "kind": "body",
-      "title": "wildbench checklist",
-      "apparatus": "lanes",
+      "title": "逐题核查的裁判",
+      "apparatus": "Chat sampling funnel, routing task checklist and a returning Arena comparison",
       "frames": 2256,
       "stableFrames": [
-        1061,
-        1918
+        808,
+        1200,
+        1774,
+        2226
       ],
       "cues": {
-        "focus": 1021,
+        "bench": 21,
+        "chats": 413,
+        "tasks": 502,
+        "million": 682,
+        "vague": 1054,
+        "instead": 1252,
+        "checklist": 1417,
+        "verify": 1613,
+        "criterion": 1688,
+        "item": 1725,
+        "lastItem": 1759,
+        "correlation": 1811,
+        "arena": 1960,
+        "why": 2036,
+        "circular": 2198,
         "speechEnd": 2256
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "judge",
-          "wordFrame": 1021,
+          "cue": "bench",
+          "word": "WildBench",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chats",
+          "word": "chat",
+          "wordFrame": 413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tasks",
+          "word": "one",
+          "wordFrame": 502,
+          "kind": "number"
+        },
+        {
+          "cue": "million",
+          "word": "million",
+          "wordFrame": 682,
+          "kind": "number"
+        },
+        {
+          "cue": "vague",
+          "word": "vague",
+          "wordFrame": 1054,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instead",
+          "word": "Instead",
+          "wordFrame": 1252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "checklist",
+          "word": "checklist",
+          "wordFrame": 1417,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verifies",
+          "wordFrame": 1613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "criterion",
+          "word": "criteria",
+          "wordFrame": 1688,
+          "kind": "highlight"
+        },
+        {
+          "cue": "item",
+          "word": "item",
+          "wordFrame": 1725,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lastItem",
+          "word": "item",
+          "wordFrame": 1759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correlation",
+          "word": "zero",
+          "wordFrame": 1811,
+          "kind": "number"
+        },
+        {
+          "cue": "arena",
+          "word": "Arena",
+          "wordFrame": 1960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "why",
+          "wordFrame": 2036,
+          "kind": "highlight"
+        },
+        {
+          "cue": "circular",
+          "word": "circular",
+          "wordFrame": 2198,
           "kind": "highlight"
         }
       ],
@@ -814,51 +1638,46 @@
         ],
         [
           268,
-          513,
+          475,
           "跟 Arena 一样，作者先搭起免费聊天服务，"
         ],
         [
-          513,
-          609,
-          "从一百万段真实人机"
+          475,
+          821,
+          "从一百万段真实人机对话里精心抽出一千零二十四道硬核任务。"
         ],
         [
-          609,
-          849,
-          "对话里精心抽出一千零二十四道硬核任务。"
-        ],
-        [
-          849,
-          891,
+          821,
+          937,
           "它最亮眼的创新，"
         ],
         [
-          891,
-          1003,
+          937,
+          1252,
           "在于绝不笼统地问大模型裁判这份回答好不好，"
         ],
         [
-          1003,
-          1130,
+          1252,
+          1564,
           "而是为每一道具体提示词量身生成一份逐项核查清单，"
         ],
         [
-          1130,
-          1252,
+          1564,
+          1803,
           "逼着裁判对照具体细则逐条打勾把关。"
         ],
         [
-          1252,
-          1625,
+          1803,
+          1994,
           "它与 Arena 的排名相关性达到零点九五，"
         ],
         [
-          1625,
-          1998,
+          1994,
+          2154,
           "尽管反过来追问 Arena 凭什么充当真值，"
         ],
         [
-          1998,
+          2154,
           2256,
           "确实带着几分循环论证的意味。"
         ]
@@ -867,22 +1686,108 @@
     {
       "id": "direction_not_absolute",
       "kind": "body",
-      "title": "direction not absolute",
-      "apparatus": "lanes",
+      "title": "从一记方向票到共同细则",
+      "apparatus": "Directional vote, ambiguous score ruler and triangulated rubric",
       "frames": 2075,
       "stableFrames": [
-        991,
-        1764
+        686,
+        860,
+        1308,
+        1832
       ],
       "cues": {
-        "focus": 951,
+        "habits": 249,
+        "pair": 351,
+        "direction": 549,
+        "seven": 747,
+        "eight": 807,
+        "humans": 951,
+        "models": 999,
+        "triangulate": 1155,
+        "confidence": 1335,
+        "rubric": 1647,
+        "checklist": 1707,
+        "crowd": 1869,
+        "grading": 1935,
         "speechEnd": 2075
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "habits",
+          "word": "habits",
+          "wordFrame": 249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "pairwise",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direction",
+          "word": "directional",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seven",
+          "word": "seven",
+          "wordFrame": 747,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 807,
+          "kind": "number"
+        },
+        {
+          "cue": "humans",
           "word": "humans",
           "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "models",
+          "word": "LLM judges",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triangulate",
+          "word": "triangulating",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "confidence",
+          "word": "confidence",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rubric",
+          "word": "rubrics",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "checklist",
+          "word": "checklists",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crowd",
+          "word": "crowdsourcing",
+          "wordFrame": 1869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grading",
+          "word": "grading",
+          "wordFrame": 1935,
           "kind": "highlight"
         }
       ],
