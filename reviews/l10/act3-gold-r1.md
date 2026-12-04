@@ -1,0 +1,21 @@
+# L10 Gold Act 3 Review (R1 — APPROVED)
+
+- **Branch / Commit**: `feat/l10-gold-act3` @ `2229dcb`
+- **Render**: `local/renders/l10/l10-40m-act3-bgm.mp4` (`1920x1080 @ 60fps`, `22,280 frames` / `371.333s`, exact match to `voice-manifest.json`, `start_time=0.000000`)
+- **AV Sync & Audio**:
+  - `AV Δ = 27.33ms` (clean AAC end-padding, zero drift)
+  - Loudness: `-17.0 LUFS`, `LRA = 3.8 LU`
+  - Question Hold (`s10`, `can_more_users_help_attention`): headroom **`23.6 dB`** (`-18.9 dB` speech vs `-42.5 dB` hold window)
+  - Real-ear audit (`4/4` act MP3s + `3/3` cue MP3s for flagged scenes `s03`, `s07`, `s08`): crisp `Orus` TTS + whisper-quiet PR #184 plucked piano, zero cello/pumping; all flagged sentence breaks (`s03`, `s07`, `s08 cap[1] @ 5.92s` right after brisk breath) ear-verified 100% spot-on.
+- **Static & Caption Gates**:
+  - `check_palette.py`: PASS
+  - `Math.round`: 4 occurrences in `batch.ts`, all strictly integer counter display strings (`'B = ' + Math.round(...)`) — zero motion/position quantization
+  - `frame_mismatches = 0`, `space_bugs = 0`, `q_bugs = 0`, `断词 = 0` (all 6 non-punctuation wraps break cleanly at natural Chinese phrase boundaries)
+- **Multimodal Pixel Inspection (`28/28` PNGs across all `12/12` scenes + `08p` FlashAttention warm paper + `10_PREHOLD` + `10_HOLD` + `99_end`)**:
+  - Museum-grade 3B1B clarity across all 12 scenes — zero collision, zero clipping, zero hard-cut ghosting:
+    - `s01–s04`: `2×2 Workload Matrix`, `Up/Gate/Down` `2BTDF`, `BF16 HBM transfer ledger`, `6DF Swamps Activations → I ≈ B·T`
+    - `s05–s06`: `Prefill B·S` vs `Decode B` vs `295 H100 balance`, `Offline B = 320 > 295` vs `Online Live chatbot` (`Act 7 · Continuous Batching`)
+    - `s07–s08`: `Q Meets Cached K, V` + **`Dao et al., 2022 · FlashAttention` warm paper card (`On-Chip SRAM Tiling`, `No S×T HBM Spill`)**
+    - `s09–s10`: `I = S·T/(S+T)` cancelling `4, B, D` + `s10` question (`B=512` MLP vs Attention, `PREHOLD` 0 ring / `HOLD` centered gold ring + bilingual question box)
+    - `s11–s12`: `Shared MLP Weights (Reuse = B×)` vs `Private Per-User KV (1:1 Private Traffic)` + full `2×2` Intensity Map (`Decode Attn: Memory Wall`)
+- **Verdict**: **APPROVED (R1)** — zero blocking defects. 3/7 Acts of L10 Gold approved; ready for `@prod-even` to merge `feat/l10-gold-act3` into `feat/l10-40m-scaffold` and remove `feat__l10-gold-act3`.

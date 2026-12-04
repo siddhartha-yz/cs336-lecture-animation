@@ -1,0 +1,23 @@
+# L09 Gold Act 7 Review (R1 — APPROVED, 7/7 Finale!)
+
+- **Branch / Commit**: `feat/l09-gold-act7` @ `9863ef5`
+- **Render**: `local/renders/l09/l09-40m-act7-bgm.mp4` (`1920x1080 @ 60fps`, `23,978 frames` / `399.633s`, exact match to `voice-manifest.json` + 180f hold + 90f ending hold, `start_time=0.000000`)
+- **AV Sync & Audio**:
+  - `AV Δ = 0.33ms` (video `399.633333s` vs audio `399.633000s`)
+  - Loudness: `-16.7 LUFS`, `LRA = 3.9 LU`
+  - Question Hold (`s06`, `test_the_fit_without_new_runs`): headroom **`24.3 dB`** (`-19.5 dB` speech vs `-43.8 dB` hold window)
+  - Real-ear audit (`4/4` act MP3s + `s05` cue MP3): crisp `Orus` TTS + whisper-quiet PR #184 plucked piano with clean closing fade-out; `pause_flags (>0.20s) = 0`; `s05` borderline `prop_flag` ear-verified 100% spot-on.
+- **Static & Caption Gates**:
+  - `check_palette.py`: PASS
+  - `Math.floor`: 2 occurrences in `replication.ts`, strictly discrete array indexing & quantile linear interpolation (`mix`)
+  - `frame_mismatches = 0`, `space_bugs = 0`, `q_bugs = 0`, `断词 = 0` (all 13 non-punctuation wraps break cleanly at natural Chinese phrase boundaries)
+- **Multimodal Pixel Inspection (`28/28` PNGs across all `12/12` scenes + `07p` Epoch AI warm paper + `06_PREHOLD` + `06_HOLD` + `99_end`)**:
+  - Museum-grade 3B1B clarity across all 12 scenes — zero collision, zero clipping, zero hard-cut ghosting:
+    - `s01–s04`: Porian/Carmon 3 ablation switches (`Last-Layer Cost`, `Warmup Length`, `Optimizer & Batch`) rotating Kaplan 0.73 onto Chinchilla 0.50
+    - `s05`: Pearce & Song 2024 `0 New GPU Runs · Pure Simulation` coordinate shift (`a ≈ 0.78`)
+    - `s06`: `+0.08 Drift in D/N`, `Wrong Surface Shape?` vs `Underfitted Regression?`, `PREHOLD` 0 ring / `HOLD` centered gold ring + complete question subtitle
+    - `s07`: **`Besiroglu et al., 2024 · Epoch AI` warm paper card (`Digitized From Paper Ink` + 3D wireframe loss surface)**
+    - `s08`: `Published Coefficients` vs `Epoch AI Refit` residuals (`Early stop`, `β: 0.2849 → 0.28`, `Method 3 Rejoins ~20:1`)
+    - `s09–s11`: `T + R × I` (`R*` crossover), `Tokens per Parameter` (`GPT-3 ~1.71` vs `Chinchilla 20`), `Enduring IsoFLOPs Tool` (`Diffusion LMs` & `MoE Sparsity`)
+    - `s12`: Full Act-1 bookend callback (`10,000 B200 · 30-Day Calendar`, 3 Pillars, `L09 → L10 → L11` nav bar) + peaceful 90f closing hold
+- **Verdict**: **APPROVED (R1)** — **ALL 7/7 ACTS OF L09 GOLD APPROVED!** Ready for `@prod` to merge Act 7, sync `src/data/cut.json` (84/84), assemble & render full `l09-40m-full-bgm.mp4` (`157,868f`), and submit for final full-lecture sign-off + PR #141 refresh.
