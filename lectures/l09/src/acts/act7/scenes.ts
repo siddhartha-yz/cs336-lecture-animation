@@ -1,28 +1,31 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, Stage, ease, type Painter} from './canvas';
+import {rebuild, projection, warmup, batches} from './ablation';
+import {simulation, mystery, recover, refitted} from './replication';
+import {serving, history, isoflops, closing} from './deployment';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "rebuild_the_kaplan_result":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S01","60 fps"),
-  "count_the_output_projection":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S02","60 fps"),
-  "warmup_spends_the_run":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S03","60 fps"),
-  "one_batch_does_not_fit_all":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S04","60 fps"),
-  "simulate_without_training":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S05","60 fps"),
-  "test_the_fit_without_new_runs":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S06","Question ?"),
-  "recover_points_from_ink":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S07","60 fps"),
-  "a_fit_that_stopped_early":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S08","60 fps"),
-  "who_pays_for_inference":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S09","60 fps"),
-  "three_spoken_two_counted":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S10","60 fps"),
-  "isoflops_beyond_chinchilla":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S11","60 fps"),
-  "closing_end":(g,b)=>placeholder(g,b,"L09 \u00b7 A7S12","60 fps"),
+const painters: Record<string, Painter> = {
+  rebuild_the_kaplan_result: rebuild,
+  count_the_output_projection: projection,
+  warmup_spends_the_run: warmup,
+  one_batch_does_not_fit_all: batches,
+  simulate_without_training: simulation,
+  test_the_fit_without_new_runs: mystery,
+  recover_points_from_ink: recover,
+  a_fit_that_stopped_early: refitted,
+  who_pays_for_inference: serving,
+  three_spoken_two_counted: history,
+  isoflops_beyond_chinchilla: isoflops,
+  closing_end: closing,
 };
-export const paintAct7 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct7(g: Stage, b: Clock, row: Shot) {
+  painters[row.id](g,b);
+  // The compositor carries geometry across the join. Bring the incoming lettering
+  // up on the first spoken word, after the outgoing instruments recede.
+  const enter = ease((b.frame-row.cues.open)/12);
+  const exit = row.holdFrames ? 1 : ease((b.remaining-1)/22);
+  const ink = enter*exit;
+  if (ink===1) return;
+  for (const mark of g.items) if (mark.kind === 'text') mark.a *= ink;
+}
