@@ -512,16 +512,38 @@ def _normalize_realigned_captions(sub_text: str, sub_windows: list, frames: int,
     return expanded
 
 
-def _rebind_word_frame(word: str, approx_frame: int, words: list[dict], frames: int) -> int:
+def _rebind_word_frame(
+    word: str,
+    approx_frame: int,
+    words: list[dict],
+    frames: int,
+    *,
+    min_frame: int = 0,
+    max_frame: int | None = None,
+    window_ratio: float = 0.22,
+) -> tuple[int, str]:
+    """Bind a beat to a real heard word frame within a ±22% local window while preserving monotonic order."""
+    hi = frames - 1 if max_frame is None else min(frames - 1, max_frame)
     valid = [w for w in (words or []) if isinstance(w.get("frame"), int) and 0 <= w["frame"] < frames]
     if not valid:
-        return max(0, min(frames - 1, approx_frame))
+        clamped = max(min_frame, min(hi, approx_frame))
+        return clamped, str(word or "")
+    pool = [w for w in valid if min_frame <= int(w["frame"]) <= hi]
+    if not pool:
+        pool = [w for w in valid if int(w["frame"]) >= min_frame] or valid
+    win = max(90, int(round(frames * window_ratio)))
     target_w = re.sub(r"[^a-z0-9]+", "", (word or "").lower())
     if target_w:
-        exact = [w for w in valid if re.sub(r"[^a-z0-9]+", "", str(w.get("word", "")).lower()) == target_w]
-        if exact:
-            return int(min(exact, key=lambda w: abs(int(w["frame"]) - approx_frame))["frame"])
-    return int(min(valid, key=lambda w: abs(int(w["frame"]) - approx_frame))["frame"])
+        exact_local = [
+            w for w in pool
+            if re.sub(r"[^a-z0-9]+", "", str(w.get("word", "")).lower()) == target_w
+            and abs(int(w["frame"]) - approx_frame) <= win
+        ]
+        if exact_local:
+            pick = min(exact_local, key=lambda w: abs(int(w["frame"]) - approx_frame))
+            return int(pick["frame"]), str(pick.get("word") or word or "")
+    pick = min(pool, key=lambda w: abs(int(w["frame"]) - approx_frame))
+    return int(pick["frame"]), str(pick.get("word") or word or "")
 
 
 def realign_cuts(
@@ -580,24 +602,61 @@ def realign_cuts(
                 else:
                     new_cues[cname] = max(0, min(new_frames - 1, int(round(int(cf) * scale))))
 
-            # Rebind beats to real words in new Vertex word-timings and snap matching cue within <= 9f
+            # Rebind beats monotonically in original chronological order (±22% local exact-word window, else nearest word)
             wt_cue = wt_by_id[sid]
             wt_words = wt_cue.get("words") or []
-            new_beats = []
-            for beat in row.get("beats") or []:
-                approx = int(round(int(beat.get("wordFrame", 0)) * scale))
-                bound_f = _rebind_word_frame(beat.get("word", ""), approx, wt_words, new_frames)
-                matched_word = next((w["word"] for w in wt_words if int(w["frame"]) == bound_f), beat.get("word", ""))
+            old_beats = list(row.get("beats") or [])
+            new_beats: list[dict | None] = [None] * len(old_beats)
+            beat_cues: set[str] = set()
+            prev_bound_f = 0
+            for orig_idx, beat in sorted(
+                enumerate(old_beats),
+                key=lambda pair: (int(pair[1].get("wordFrame", 0)), pair[0]),
+            ):
+                old_bf = int(beat.get("wordFrame", 0))
+                approx = max(prev_bound_f, min(new_frames - 1, int(round(old_bf * scale))))
+                bound_f, matched_word = _rebind_word_frame(
+                    beat.get("word", ""),
+                    approx,
+                    wt_words,
+                    new_frames,
+                    min_frame=prev_bound_f,
+                    window_ratio=0.22,
+                )
+                prev_bound_f = bound_f
                 nb = dict(beat)
                 nb["word"] = matched_word
                 nb["wordFrame"] = bound_f
                 cue_name = nb.get("cue")
                 if cue_name and cue_name in new_cues and cue_name != "speechEnd":
                     new_cues[cue_name] = bound_f
-                new_beats.append(nb)
+                    beat_cues.add(cue_name)
+                new_beats[orig_idx] = nb
+
+            # Enforce original chronological monotonicity across all non-speechEnd cues without breaking beat bindings
+            ordered_cues = sorted(
+                [(int(cf), cname) for cname, cf in old_cues.items() if cname != "speechEnd"],
+                key=lambda item: (item[0], item[1]),
+            )
+            floor_f = 0
+            for idx_c, (_, cname) in enumerate(ordered_cues):
+                if cname in beat_cues:
+                    floor_f = max(floor_f, int(new_cues[cname]))
+                    continue
+                # Find nearest upcoming beat-anchored cue ceiling if any
+                ceil_f = new_frames - 1
+                for _, next_name in ordered_cues[idx_c + 1 :]:
+                    if next_name in beat_cues:
+                        ceil_f = min(ceil_f, int(new_cues[next_name]))
+                        break
+                val = int(new_cues[cname])
+                val = max(floor_f, min(ceil_f, val)) if floor_f <= ceil_f else floor_f
+                new_cues[cname] = val
+                floor_f = val
+
             row["cues"] = new_cues
             if "beats" in row:
-                row["beats"] = new_beats
+                row["beats"] = [b for b in new_beats if b is not None]
 
             # Rebuild verbatim single-line captions from heard Vertex sub_windows
             sub_text = nar_by_id[sid]["sub"]
