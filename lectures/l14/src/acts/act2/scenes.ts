@@ -1,28 +1,36 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {type Scene, ease} from './ink';
+import {languageGate, oneLabel, mathGate, mathThresholds} from './filters';
+import {positiveExamples, educationalCode, humanevalSteps, talkPageLabels} from './examples';
+import {oneCutoff} from './budget';
+import {epochTurn, broaderPool, confidenceAndCost} from './runs';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "language_gate":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S01","60 fps"),
-  "one_label":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S02","60 fps"),
-  "math_gate":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S03","60 fps"),
-  "math_thresholds":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S04","60 fps"),
-  "positive_examples":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S05","60 fps"),
-  "educational_code":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S06","60 fps"),
-  "humaneval_steps":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S07","60 fps"),
-  "talk_page_labels":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S08","60 fps"),
-  "one_cutoff":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S09","Question ?"),
-  "epoch_turn":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S10","60 fps"),
-  "broader_pool":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S11","60 fps"),
-  "confidence_and_cost":(g,b)=>placeholder(g,b,"L14 \u00b7 A2S12","60 fps"),
+const scenes: Record<string, Scene> = {
+  language_gate: languageGate,
+  one_label: oneLabel,
+  math_gate: mathGate,
+  math_thresholds: mathThresholds,
+  positive_examples: positiveExamples,
+  educational_code: educationalCode,
+  humaneval_steps: humanevalSteps,
+  talk_page_labels: talkPageLabels,
+  one_cutoff: oneCutoff,
+  epoch_turn: epochTurn,
+  broader_pool: broaderPool,
+  confidence_and_cost: confidenceAndCost,
 };
-export const paintAct2 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export const paintAct2: Scene = (g, b) => {
+  scenes[b.row.id](g, b);
+  if (b.frame < 46 && !['language_gate', 'epoch_turn', 'broader_pool', 'confidence_and_cost'].includes(b.row.id)) {
+    for (const mark of g.items) {
+      if (mark.kind === 'text') mark.a *= ease((b.frame - 26) / 20);
+    }
+  }
+  // Give the incoming words a clear surface at a change of apparatus.
+  // The held question carries intact, as do the axes across all three experiment shots.
+  if (b.remaining > 20 || b.row.kind === 'question' || b.row.id === 'confidence_and_cost') return;
+  const sameGraph = b.row.id === 'epoch_turn' || b.row.id === 'broader_pool';
+  for (const mark of g.items) {
+    if (mark.kind === 'text' && (!sameGraph || mark.y === 104)) mark.a *= ease((b.remaining - 1) / 19);
+  }
+};
