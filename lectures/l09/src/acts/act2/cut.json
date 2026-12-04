@@ -1,0 +1,2047 @@
+{
+  "title": "一万张卡，该训多大的模型？从学习曲线到 Chinchilla",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "l09-40m-act2",
+  "scenes": [
+    {
+      "id": "resources_on_log_axes",
+      "kind": "body",
+      "title": "resources on log axes",
+      "apparatus": "log-resource axes",
+      "frames": 2011,
+      "stableFrames": [
+        325,
+        744,
+        792,
+        845,
+        946,
+        1064,
+        1435,
+        1915
+      ],
+      "cues": {
+        "open": 13,
+        "modern": 51,
+        "scaling": 150,
+        "startData": 237,
+        "data": 261,
+        "simple": 351,
+        "compute": 900,
+        "dataset": 952,
+        "params": 1030,
+        "downstream": 1082,
+        "sigmoid": 1162,
+        "computeEnd": 1208,
+        "forecast": 1266,
+        "calendar": 1341,
+        "frontier": 1519,
+        "envelope": 1611,
+        "regularity": 1747,
+        "resources": 1987,
+        "speechEnd": 2011
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 13,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modern",
+          "word": "modern",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling",
+          "wordFrame": 150,
+          "kind": "highlight"
+        },
+        {
+          "cue": "startData",
+          "word": "starting",
+          "wordFrame": 237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 261,
+          "kind": "highlight"
+        },
+        {
+          "cue": "simple",
+          "word": "simplest",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataset",
+          "word": "dataset",
+          "wordFrame": 952,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "parameters",
+          "wordFrame": 1030,
+          "kind": "highlight"
+        },
+        {
+          "cue": "downstream",
+          "word": "Downstream",
+          "wordFrame": 1082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoid",
+          "word": "sigmoid",
+          "wordFrame": 1162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "computeEnd",
+          "word": "compute",
+          "wordFrame": 1208,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forecast",
+          "word": "forecasting",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calendar",
+          "word": "calendar",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "linear",
+          "wordFrame": 1519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "envelope",
+          "word": "frontiers",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regularity",
+          "word": "yet",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resources",
+          "word": "resources",
+          "wordFrame": 1987,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          237,
+          "现在我们切入现代神经语言模型缩放，"
+        ],
+        [
+          237,
+          477,
+          "并从最简洁直观的数据缩放定律起步。"
+        ],
+        [
+          477,
+          675,
+          "令人惊叹的是，Kaplan 等人展示出"
+        ],
+        [
+          675,
+          865,
+          "只要纵轴取测试损失对数，"
+        ],
+        [
+          865,
+          1082,
+          "无论横轴放算力、数据集规模还是参数量的对数，都能拉出清晰的幂律直线。"
+        ],
+        [
+          1082,
+          1275,
+          "下游基准随算力变化通常更像 Sigmoid 曲线，"
+        ],
+        [
+          1275,
+          1465,
+          "近期预测图甚至把日历日期放在横轴"
+        ],
+        [
+          1465,
+          1633,
+          "追踪能力上缘的线性趋势。"
+        ],
+        [
+          1633,
+          1775,
+          "这些图表衡量的主张各不相同，"
+        ],
+        [
+          1775,
+          1905,
+          "但语言模型的性能规律依然"
+        ],
+        [
+          1905,
+          2011,
+          "整齐得令人惊讶。"
+        ]
+      ]
+    },
+    {
+      "id": "one_distribution",
+      "kind": "body",
+      "title": "one distribution",
+      "apparatus": "fixed-capacity sampling experiment",
+      "frames": 1770,
+      "stableFrames": [
+        234,
+        544,
+        851,
+        1180,
+        1525,
+        1758
+      ],
+      "cues": {
+        "open": 29,
+        "fix": 330,
+        "draw": 489,
+        "single": 603,
+        "model": 789,
+        "larger": 822,
+        "capacity": 939,
+        "feed": 1449,
+        "same": 1551,
+        "steady": 1629,
+        "down": 1743,
+        "speechEnd": 1770
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Data",
+          "wordFrame": 29,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fix",
+          "word": "Fix",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "draw",
+          "word": "successively",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single",
+          "wordFrame": 603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "larger",
+          "word": "larger",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "capacity",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feed",
+          "word": "feeding",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steady",
+          "word": "steadily",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "downward",
+          "wordFrame": 1743,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          240,
+          "数据缩放定律为我们提供了一个极其干净的单变量实验，"
+        ],
+        [
+          240,
+          330,
+          "作为后续所有分析的锚点。"
+        ],
+        [
+          330,
+          462,
+          "先固定模型训练流程，"
+        ],
+        [
+          462,
+          670,
+          "再从同一个数据分布里依次抽取越来越大的数据集。"
+        ],
+        [
+          670,
+          912,
+          "除非我特别说明，否则默认模型远大于数据集，"
+        ],
+        [
+          912,
+          1110,
+          "确保研究区间内容量不会成为瓶颈。"
+        ],
+        [
+          1110,
+          1308,
+          "此时只有一个可明确命名的资源在变化。"
+        ],
+        [
+          1308,
+          1449,
+          "只要超参数调得足够合理，"
+        ],
+        [
+          1449,
+          1629,
+          "从同一分布不断喂入更多样本，"
+        ],
+        [
+          1629,
+          1770,
+          "测试误差就会稳定且单调地持续下降。"
+        ]
+      ]
+    },
+    {
+      "id": "between_guess_and_floor",
+      "kind": "body",
+      "title": "between guess and floor",
+      "apparatus": "bounded error curve",
+      "frames": 1653,
+      "stableFrames": [
+        246,
+        570,
+        860,
+        1147,
+        1400,
+        1597
+      ],
+      "cues": {
+        "open": 25,
+        "curve": 57,
+        "span": 111,
+        "left": 358,
+        "guess": 547,
+        "right": 639,
+        "floor": 837,
+        "fixed": 1027,
+        "between": 1242,
+        "straight": 1448,
+        "middle": 1587,
+        "speechEnd": 1653
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Picture",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curve",
+          "word": "error curve",
+          "wordFrame": 57,
+          "kind": "highlight"
+        },
+        {
+          "cue": "span",
+          "word": "full span",
+          "wordFrame": 111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "word": "On",
+          "wordFrame": 358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guess",
+          "word": "random guessing",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "word": "On",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "floor",
+          "word": "noise floor",
+          "wordFrame": 837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed model",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "between",
+          "word": "Between",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "straight",
+          "word": "straight",
+          "wordFrame": 1448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "middle",
+          "word": "middle segment",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          169,
+          "不妨想象这条误差曲线的全貌，"
+        ],
+        [
+          169,
+          358,
+          "无论任务是分类还是预测下一个词元。"
+        ],
+        [
+          358,
+          465,
+          "在最左端几乎没有数据时，"
+        ],
+        [
+          465,
+          639,
+          "模型的表现比随机猜测好不了多少。"
+        ],
+        [
+          639,
+          888,
+          "在最右端，即便最强的预测器也会撞上任务自带的熵噪声底线，"
+        ],
+        [
+          888,
+          1013,
+          "也就是无法消除的不可约误差，"
+        ],
+        [
+          1013,
+          1242,
+          "而固定模型类甚至可能更早触及容量天花板。"
+        ],
+        [
+          1242,
+          1448,
+          "夹在上下两段平台之间的是一条长长的 S 形下降过渡带，"
+        ],
+        [
+          1448,
+          1653,
+          "那段笔直的幂律直线正落在中间这一截。"
+        ]
+      ]
+    },
+    {
+      "id": "subtract_the_floor",
+      "kind": "body",
+      "title": "subtract the floor",
+      "apparatus": "published loss panel and excess-loss caliper",
+      "frames": 1840,
+      "paper": {
+        "source": "Kaplan et al., 2020",
+        "ref": "Figure 1, dataset-size panel"
+      },
+      "stableFrames": [
+        84,
+        335,
+        795,
+        949,
+        1210,
+        1509,
+        1800
+      ],
+      "cues": {
+        "kaplan": 111,
+        "take": 359,
+        "points": 765,
+        "free": 909,
+        "formal": 1029,
+        "floor": 1119,
+        "alpha": 1293,
+        "double": 1347,
+        "excess": 1431,
+        "factor": 1491,
+        "raw": 1611,
+        "speechEnd": 1840
+      },
+      "beats": [
+        {
+          "cue": "kaplan",
+          "word": "Kaplan",
+          "wordFrame": 111,
+          "kind": "number"
+        },
+        {
+          "cue": "take",
+          "word": "Take",
+          "wordFrame": 359,
+          "kind": "number"
+        },
+        {
+          "cue": "points",
+          "word": "points",
+          "wordFrame": 765,
+          "kind": "number"
+        },
+        {
+          "cue": "free",
+          "word": "scale-free",
+          "wordFrame": 909,
+          "kind": "number"
+        },
+        {
+          "cue": "formal",
+          "word": "Formally",
+          "wordFrame": 1029,
+          "kind": "number"
+        },
+        {
+          "cue": "floor",
+          "word": "floor",
+          "wordFrame": 1119,
+          "kind": "number"
+        },
+        {
+          "cue": "alpha",
+          "word": "alpha",
+          "wordFrame": 1293,
+          "kind": "number"
+        },
+        {
+          "cue": "double",
+          "word": "doubling",
+          "wordFrame": 1347,
+          "kind": "number"
+        },
+        {
+          "cue": "excess",
+          "word": "excess",
+          "wordFrame": 1431,
+          "kind": "number"
+        },
+        {
+          "cue": "factor",
+          "word": "two",
+          "wordFrame": 1491,
+          "kind": "number"
+        },
+        {
+          "cue": "raw",
+          "word": "Raw",
+          "wordFrame": 1611,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          186,
+          "这就是 Kaplan 2020 年论文里的经典实测发现，"
+        ],
+        [
+          186,
+          359,
+          "你在第三次作业里也会亲手做出类似曲线。"
+        ],
+        [
+          359,
+          607,
+          "拿一个超大模型，横轴取数据量对数、"
+        ],
+        [
+          607,
+          754,
+          "纵轴取测试损失对数，"
+        ],
+        [
+          754,
+          909,
+          "实测点会精准落成一条锐利直线，"
+        ],
+        [
+          909,
+          1016,
+          "也就是无标度的幂律关系。"
+        ],
+        [
+          1016,
+          1083,
+          "精确来说，"
+        ],
+        [
+          1083,
+          1343,
+          "损失等于渐近底线加上常数乘数据量的负阿尔法次方，"
+        ],
+        [
+          1343,
+          1599,
+          "数据每翻倍，超额损失就按二的负阿尔法次方收缩。"
+        ],
+        [
+          1599,
+          1840,
+          "未经扣减的原始双对数损失只有在远离底线时才保持笔直。"
+        ]
+      ]
+    },
+    {
+      "id": "one_gaussian_mean",
+      "kind": "body",
+      "title": "one gaussian mean",
+      "apparatus": "Gaussian sampling distributions",
+      "frames": 1672,
+      "stableFrames": [
+        158,
+        529,
+        854,
+        1119,
+        1354,
+        1599
+      ],
+      "cues": {
+        "open": 29,
+        "problem": 157,
+        "estimate": 208,
+        "forget": 387,
+        "interlude": 531,
+        "draw": 688,
+        "observations": 747,
+        "gaussian": 819,
+        "mean": 1095,
+        "repeat": 1201,
+        "experiment": 1257,
+        "again": 1299,
+        "same": 1371,
+        "track": 1437,
+        "square": 1497,
+        "estimates": 1569,
+        "speechEnd": 1672
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Let's",
+          "wordFrame": 29,
+          "kind": "highlight"
+        },
+        {
+          "cue": "problem",
+          "word": "simple",
+          "wordFrame": 157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimate",
+          "word": "estimation",
+          "wordFrame": 208,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forget",
+          "word": "Forget",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interlude",
+          "word": "statistics",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "draw",
+          "word": "Draw",
+          "wordFrame": 688,
+          "kind": "highlight"
+        },
+        {
+          "cue": "observations",
+          "word": "observations",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gaussian",
+          "word": "Gaussian",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "empirical",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "Repeat",
+          "wordFrame": 1201,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experiment",
+          "word": "experiment",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "again",
+          "word": "many",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "sample",
+          "wordFrame": 1371,
+          "kind": "highlight"
+        },
+        {
+          "cue": "track",
+          "word": "track",
+          "wordFrame": 1437,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "squared",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimates",
+          "word": "estimates",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          225,
+          "接下来我们一步步走完一道极简估计题，"
+        ],
+        [
+          225,
+          387,
+          "看看幂律为何会如此自然地涌现。"
+        ],
+        [
+          387,
+          492,
+          "先暂时忘掉语言建模，"
+        ],
+        [
+          492,
+          588,
+          "接下来三页课件"
+        ],
+        [
+          588,
+          688,
+          "咱们先切回统计学课堂。"
+        ],
+        [
+          688,
+          875,
+          "从均值未知、方差为西格玛平方的"
+        ],
+        [
+          875,
+          1061,
+          "同一个高斯分布里抽取独立观测值，"
+        ],
+        [
+          1061,
+          1201,
+          "并用普通的经验样本均值去估计它。"
+        ],
+        [
+          1201,
+          1437,
+          "在相同样本量下把整套抽样实验反复重做多次，"
+        ],
+        [
+          1437,
+          1672,
+          "我们要追踪的正是这些估计值到真实均值的平均平方距离。"
+        ]
+      ]
+    },
+    {
+      "id": "variance_divided_by_n",
+      "kind": "body",
+      "title": "variance divided by n",
+      "apparatus": "variance and log-slope rulers",
+      "frames": 1745,
+      "stableFrames": [
+        103,
+        497,
+        824,
+        1216,
+        1479,
+        1700
+      ],
+      "cues": {
+        "open": 19,
+        "sum": 249,
+        "divide": 600,
+        "mean": 675,
+        "cancel": 891,
+        "result": 1161,
+        "logs": 1266,
+        "slope": 1320,
+        "double": 1401,
+        "half": 1443,
+        "regression": 1569,
+        "speechEnd": 1745
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Computing",
+          "wordFrame": 19,
+          "kind": "number"
+        },
+        {
+          "cue": "sum",
+          "word": "Summing",
+          "wordFrame": 249,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "word": "dividing",
+          "wordFrame": 600,
+          "kind": "number"
+        },
+        {
+          "cue": "mean",
+          "word": "mean",
+          "wordFrame": 675,
+          "kind": "number"
+        },
+        {
+          "cue": "cancel",
+          "word": "cancels",
+          "wordFrame": 891,
+          "kind": "number"
+        },
+        {
+          "cue": "result",
+          "word": "sigma",
+          "wordFrame": 1161,
+          "kind": "number"
+        },
+        {
+          "cue": "logs",
+          "word": "logs",
+          "wordFrame": 1266,
+          "kind": "number"
+        },
+        {
+          "cue": "slope",
+          "word": "slope",
+          "wordFrame": 1320,
+          "kind": "number"
+        },
+        {
+          "cue": "double",
+          "word": "doubling",
+          "wordFrame": 1401,
+          "kind": "number"
+        },
+        {
+          "cue": "half",
+          "word": "halves",
+          "wordFrame": 1443,
+          "kind": "number"
+        },
+        {
+          "cue": "regression",
+          "word": "regression",
+          "wordFrame": 1569,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          249,
+          "计算这个期望平方误差只需要两行代数推导。"
+        ],
+        [
+          249,
+          397,
+          "把 n 个独立观测值相加，"
+        ],
+        [
+          397,
+          591,
+          "方差随之累加为 n 乘西格玛平方，"
+        ],
+        [
+          591,
+          837,
+          "求均值时除以 n，方差就得除以 n 的平方。"
+        ],
+        [
+          837,
+          1059,
+          "约掉一个 n 因子后，加上样本均值无偏，"
+        ],
+        [
+          1059,
+          1250,
+          "期望平方误差恰好等于西格玛平方除以 n。"
+        ],
+        [
+          1250,
+          1390,
+          "两边取对数立刻得到斜率负一，"
+        ],
+        [
+          1390,
+          1514,
+          "样本量翻倍误差减半，"
+        ],
+        [
+          1514,
+          1675,
+          "这与经典参数回归给出维数除以样本量"
+        ],
+        [
+          1675,
+          1745,
+          "并保持同样负一斜率如出一辙。"
+        ]
+      ]
+    },
+    {
+      "id": "shallow_neural_slopes",
+      "kind": "body",
+      "title": "shallow neural slopes",
+      "apparatus": "normalized doubling triangles",
+      "frames": 1771,
+      "stableFrames": [
+        220,
+        611,
+        993,
+        1228,
+        1381,
+        1687
+      ],
+      "cues": {
+        "open": 28,
+        "param": 61,
+        "ruler": 175,
+        "instead": 660,
+        "empirical": 727,
+        "hestness": 795,
+        "translation": 835,
+        "speech": 879,
+        "language": 975,
+        "mtRate": 1147,
+        "speechRate": 1214,
+        "lmRate": 1301,
+        "slow": 1545,
+        "speechEnd": 1771
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "That",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "param",
+          "word": "minus-one",
+          "wordFrame": 61,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ruler",
+          "word": "ruler",
+          "wordFrame": 175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instead",
+          "word": "Instead",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empirical",
+          "word": "empirical",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hestness",
+          "word": "Hestness",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "translation",
+          "word": "translation",
+          "wordFrame": 835,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speech",
+          "word": "speech",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
+          "word": "language",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mtRate",
+          "word": "minus",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speechRate",
+          "word": "minus",
+          "wordFrame": 1214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lmRate",
+          "word": "minus",
+          "wordFrame": 1301,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slow",
+          "word": "converging",
+          "wordFrame": 1545,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          126,
+          "这把干净的负一收敛标尺，"
+        ],
+        [
+          126,
+          339,
+          "让我们终于能准确读懂真实的神经网络学习曲线。"
+        ],
+        [
+          339,
+          491,
+          "如果经典参数统计就能概括全貌，"
+        ],
+        [
+          491,
+          660,
+          "神经网络的误差本该也以负一斜率骤降。"
+        ],
+        [
+          660,
+          907,
+          "然而看看 Hestness 的翻译与语音曲线，"
+        ],
+        [
+          907,
+          1053,
+          "再对照 Kaplan 的语言建模曲线，"
+        ],
+        [
+          1053,
+          1214,
+          "实测指数大约分别只有负零点一、"
+        ],
+        [
+          1214,
+          1392,
+          "负零点三和负零点一。"
+        ],
+        [
+          1392,
+          1525,
+          "它们同样是干净的多项式幂律衰减，"
+        ],
+        [
+          1525,
+          1771,
+          "只是收敛速度比估计均值或拟合线性回归慢了一大截。"
+        ]
+      ]
+    },
+    {
+      "id": "cut_a_unit_square",
+      "kind": "body",
+      "title": "cut a unit square",
+      "apparatus": "unit-square partition",
+      "frames": 2087,
+      "stableFrames": [
+        290,
+        648,
+        982,
+        1199,
+        1507,
+        1818,
+        2050
+      ],
+      "cues": {
+        "open": 15,
+        "turn": 423,
+        "final": 583,
+        "instead": 713,
+        "estimate": 792,
+        "function": 849,
+        "unit": 975,
+        "inputs": 1071,
+        "noise": 1172,
+        "estimator": 1280,
+        "partition": 1347,
+        "side": 1567,
+        "area": 1735,
+        "count": 1921,
+        "choose": 1989,
+        "speechEnd": 2087
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "To",
+          "wordFrame": 15,
+          "kind": "number"
+        },
+        {
+          "cue": "turn",
+          "word": "turn to",
+          "wordFrame": 423,
+          "kind": "number"
+        },
+        {
+          "cue": "final",
+          "word": "final statistics slide",
+          "wordFrame": 583,
+          "kind": "number"
+        },
+        {
+          "cue": "instead",
+          "word": "Instead",
+          "wordFrame": 713,
+          "kind": "number"
+        },
+        {
+          "cue": "estimate",
+          "word": "estimate",
+          "wordFrame": 792,
+          "kind": "number"
+        },
+        {
+          "cue": "function",
+          "word": "arbitrary smooth function",
+          "wordFrame": 849,
+          "kind": "number"
+        },
+        {
+          "cue": "unit",
+          "word": "unit square",
+          "wordFrame": 975,
+          "kind": "number"
+        },
+        {
+          "cue": "inputs",
+          "word": "inputs x one",
+          "wordFrame": 1071,
+          "kind": "number"
+        },
+        {
+          "cue": "noise",
+          "word": "Gaussian noise",
+          "wordFrame": 1172,
+          "kind": "number"
+        },
+        {
+          "cue": "estimator",
+          "word": "A",
+          "wordFrame": 1280,
+          "kind": "number"
+        },
+        {
+          "cue": "partition",
+          "word": "partitions",
+          "wordFrame": 1347,
+          "kind": "number"
+        },
+        {
+          "cue": "side",
+          "word": "side length",
+          "wordFrame": 1567,
+          "kind": "number"
+        },
+        {
+          "cue": "area",
+          "word": "giving each box",
+          "wordFrame": 1735,
+          "kind": "number"
+        },
+        {
+          "cue": "count",
+          "word": "creating roughly",
+          "wordFrame": 1921,
+          "kind": "number"
+        },
+        {
+          "cue": "choose",
+          "word": "square root",
+          "wordFrame": 1989,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          15,
+          205,
+          "既然参数模型给出负一斜率，"
+        ],
+        [
+          205,
+          423,
+          "想看清负零点一这么平缓的指数从何而来，"
+        ],
+        [
+          423,
+          573,
+          "就得转向非参数估计，"
+        ],
+        [
+          573,
+          713,
+          "我保证这是最后一页统计推导。"
+        ],
+        [
+          713,
+          816,
+          "这次不再估单个均值，"
+        ],
+        [
+          816,
+          1012,
+          "而是要在单位正方形上，"
+        ],
+        [
+          1012,
+          1280,
+          "从带高斯噪声的样本里还原任意未知光滑函数。"
+        ],
+        [
+          1280,
+          1442,
+          "最朴素的估计器把单位正方形"
+        ],
+        [
+          1442,
+          1567,
+          "切成二维小方格，"
+        ],
+        [
+          1567,
+          1735,
+          "令边长为样本量的负四分之一次方，"
+        ],
+        [
+          1735,
+          1921,
+          "于是每格面积为根号 n 分之一，"
+        ],
+        [
+          1921,
+          2087,
+          "整个正方形恰好切出约根号 n 个小方格。"
+        ]
+      ]
+    },
+    {
+      "id": "samples_per_neighborhood",
+      "kind": "body",
+      "title": "samples per neighborhood",
+      "apparatus": "local mean and bias–variance balance",
+      "frames": 1911,
+      "stableFrames": [
+        149,
+        334,
+        535,
+        957,
+        1273,
+        1517,
+        1855
+      ],
+      "cues": {
+        "open": 17,
+        "distribute": 45,
+        "neighborhood": 442,
+        "averaging": 619,
+        "variance": 747,
+        "std": 789,
+        "meanwhile": 1049,
+        "curved": 1174,
+        "constant": 1253,
+        "bias": 1383,
+        "shrink": 1435,
+        "sparse": 1577,
+        "rate": 1632,
+        "root": 1732,
+        "end": 1901,
+        "speechEnd": 1911
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 17,
+          "kind": "number"
+        },
+        {
+          "cue": "distribute",
+          "word": "distribute",
+          "wordFrame": 45,
+          "kind": "number"
+        },
+        {
+          "cue": "neighborhood",
+          "word": "neighborhood",
+          "wordFrame": 442,
+          "kind": "number"
+        },
+        {
+          "cue": "averaging",
+          "word": "Averaging",
+          "wordFrame": 619,
+          "kind": "number"
+        },
+        {
+          "cue": "variance",
+          "word": "variance",
+          "wordFrame": 747,
+          "kind": "number"
+        },
+        {
+          "cue": "std",
+          "word": "sigma",
+          "wordFrame": 789,
+          "kind": "number"
+        },
+        {
+          "cue": "meanwhile",
+          "word": "Meanwhile",
+          "wordFrame": 1049,
+          "kind": "number"
+        },
+        {
+          "cue": "curved",
+          "word": "curved",
+          "wordFrame": 1174,
+          "kind": "number"
+        },
+        {
+          "cue": "constant",
+          "word": "constant",
+          "wordFrame": 1253,
+          "kind": "number"
+        },
+        {
+          "cue": "bias",
+          "word": "bias",
+          "wordFrame": 1383,
+          "kind": "number"
+        },
+        {
+          "cue": "shrink",
+          "word": "Shrinking",
+          "wordFrame": 1435,
+          "kind": "number"
+        },
+        {
+          "cue": "sparse",
+          "word": "samples",
+          "wordFrame": 1577,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "rate",
+          "wordFrame": 1632,
+          "kind": "number"
+        },
+        {
+          "cue": "root",
+          "word": "root",
+          "wordFrame": 1732,
+          "kind": "number"
+        },
+        {
+          "cue": "end",
+          "word": "n",
+          "wordFrame": 1901,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          210,
+          "现在把总共 n 个均匀观测值"
+        ],
+        [
+          210,
+          405,
+          "分摊进这约根号 n 个小格子里，"
+        ],
+        [
+          405,
+          619,
+          "每个局部邻域平均只能分到大约根号 n 个样本。"
+        ],
+        [
+          619,
+          735,
+          "在格内求平均时，"
+        ],
+        [
+          735,
+          920,
+          "噪声方差只能压到西格玛平方除以根号 n，"
+        ],
+        [
+          920,
+          1049,
+          "再也达不到 n 分之一。"
+        ],
+        [
+          1049,
+          1235,
+          "与此同时，把弯曲的光滑函数"
+        ],
+        [
+          1235,
+          1435,
+          "在整格里近似当成常数还会引入平滑偏差。"
+        ],
+        [
+          1435,
+          1565,
+          "把方格缩窄固然能压低偏差，"
+        ],
+        [
+          1565,
+          1690,
+          "却会让每格样本进一步枯竭，"
+        ],
+        [
+          1690,
+          1795,
+          "最终把整体误差衰减"
+        ],
+        [
+          1795,
+          1911,
+          "拖慢到了根号 n 分之一量级。"
+        ]
+      ]
+    },
+    {
+      "id": "ten_dimensions_as_analogy",
+      "kind": "body",
+      "title": "ten dimensions as analogy",
+      "apparatus": "dimension and empirical slope rulers",
+      "frames": 1751,
+      "stableFrames": [
+        167,
+        435,
+        729,
+        910,
+        1121,
+        1608
+      ],
+      "cues": {
+        "open": 19,
+        "dim": 237,
+        "rate": 345,
+        "slope": 541,
+        "plug": 740,
+        "ten": 795,
+        "picture": 945,
+        "tenD": 1071,
+        "bahri": 1234,
+        "caution": 1491,
+        "tricky": 1725,
+        "speechEnd": 1751
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Generalize",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dim",
+          "word": "d",
+          "wordFrame": 237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "scales",
+          "wordFrame": 345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slope",
+          "word": "slope",
+          "wordFrame": 541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plug",
+          "word": "Plug",
+          "wordFrame": 740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "ten",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "picture",
+          "word": "picturing",
+          "wordFrame": 945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tenD",
+          "word": "ten-dimensional",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bahri",
+          "word": "Bahri",
+          "wordFrame": 1234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caution",
+          "word": "cautious",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tricky",
+          "word": "tricky",
+          "wordFrame": 1725,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          288,
+          "把这套切方格直觉推广到 d 维空间里的任意光滑函数，"
+        ],
+        [
+          288,
+          534,
+          "非参数误差就大致按样本量的负 d 分之一次方衰减，"
+        ],
+        [
+          534,
+          740,
+          "双对数斜率正好是负 d 分之一。"
+        ],
+        [
+          740,
+          945,
+          "把维数 d 代入十，立刻跳出负零点一，"
+        ],
+        [
+          945,
+          1090,
+          "把这些神经网络直观类比成"
+        ],
+        [
+          1090,
+          1234,
+          "十维空间里的非参数平滑器。"
+        ],
+        [
+          1234,
+          1451,
+          "Bahri 等人更进一步主张指数直接对应内在维数，"
+        ],
+        [
+          1451,
+          1539,
+          "不过我对此相当谨慎，"
+        ],
+        [
+          1539,
+          1751,
+          "因为可靠地估计内在维数本身其实非常棘手。"
+        ]
+      ]
+    },
+    {
+      "id": "larger_than_data_question",
+      "kind": "question",
+      "title": "larger than data question",
+      "apparatus": "independent parameter and token rulers",
+      "frames": 1710,
+      "holdFrames": 180,
+      "stableFrames": [
+        198,
+        448,
+        804,
+        1021,
+        1258,
+        1507,
+        1708
+      ],
+      "cues": {
+        "open": 22,
+        "scaling": 153,
+        "student": 231,
+        "phrase": 277,
+        "setup": 327,
+        "larger": 471,
+        "units": 667,
+        "capacity": 1167,
+        "ask": 1331,
+        "strict": 1347,
+        "token": 1551,
+        "speechEnd": 1710
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Right",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "data scaling",
+          "wordFrame": 153,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "student",
+          "wordFrame": 231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phrase",
+          "word": "loose phrase",
+          "wordFrame": 277,
+          "kind": "highlight"
+        },
+        {
+          "cue": "setup",
+          "word": "setup",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "larger",
+          "word": "larger",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "units",
+          "word": "share units",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "model capacity",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "Do",
+          "wordFrame": 1331,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strict",
+          "word": "strict",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token count",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          221,
+          "刚讲完单分布数据缩放准备稍作停顿，"
+        ],
+        [
+          221,
+          380,
+          "台下有位同学立刻抓住了实验前提里一句含糊的措辞。"
+        ],
+        [
+          380,
+          565,
+          "我们反复强调模型必须始终大于数据集，"
+        ],
+        [
+          565,
+          713,
+          "可这两个量连单位都不同，"
+        ],
+        [
+          713,
+          838,
+          "一边数可调参数量，"
+        ],
+        [
+          838,
+          971,
+          "另一边数训练词元数。"
+        ],
+        [
+          971,
+          1086,
+          "如果你想亲手重做这项实验，"
+        ],
+        [
+          1086,
+          1331,
+          "就得有明确办法确认模型容量没有干扰测出的斜率。"
+        ],
+        [
+          1331,
+          1387,
+          "我说的模型大于数据，"
+        ],
+        [
+          1387,
+          1490,
+          "难道是指参数量与词元数"
+        ],
+        [
+          1490,
+          1710,
+          "必须跨过某种严格的一比一门槛，这条数据缩放定律才能生效吗？"
+        ]
+      ]
+    },
+    {
+      "id": "recognize_the_regime",
+      "kind": "body",
+      "title": "recognize the regime",
+      "apparatus": "capacity and data regimes",
+      "frames": 1696,
+      "stableFrames": [
+        153,
+        354,
+        595,
+        931,
+        1244,
+        1500,
+        1653
+      ],
+      "cues": {
+        "open": 13,
+        "release": 27,
+        "curve": 207,
+        "model": 279,
+        "small": 325,
+        "capacity": 432,
+        "plateau": 519,
+        "fit": 593,
+        "extra": 721,
+        "loss": 827,
+        "either": 879,
+        "slope": 939,
+        "bend": 1071,
+        "explicit": 1114,
+        "asymptote": 1191,
+        "saying": 1316,
+        "ten": 1341,
+        "limited": 1551,
+        "conversion": 1676,
+        "speechEnd": 1696
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "That's",
+          "wordFrame": 13,
+          "kind": "highlight"
+        },
+        {
+          "cue": "release",
+          "word": "great",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curve",
+          "word": "curve",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "capacity-limited",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plateau",
+          "word": "plateau",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "everything",
+          "wordFrame": 593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extra",
+          "word": "extra",
+          "wordFrame": 721,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "loss",
+          "wordFrame": 827,
+          "kind": "highlight"
+        },
+        {
+          "cue": "either",
+          "word": "You",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slope",
+          "word": "sloping",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bend",
+          "word": "bend",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explicit",
+          "word": "explicitly",
+          "wordFrame": 1114,
+          "kind": "highlight"
+        },
+        {
+          "cue": "asymptote",
+          "word": "asymptote",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "saying",
+          "word": "Saying",
+          "wordFrame": 1316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "ten",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limited",
+          "word": "data-limited",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conversion",
+          "word": "conversion",
+          "wordFrame": 1676,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          253,
+          "这个问题问得非常到位，而真正的答案就写在曲线本身上。"
+        ],
+        [
+          253,
+          432,
+          "一旦模型相对数据变得太小，"
+        ],
+        [
+          432,
+          555,
+          "你就会撞上容量受限的误差平台，"
+        ],
+        [
+          555,
+          715,
+          "模型类能表达的规律已经拟合殆尽，"
+        ],
+        [
+          715,
+          879,
+          "再灌入更多词元损失也纹丝不动。"
+        ],
+        [
+          879,
+          1103,
+          "实践里要么稳稳停在拐平前的幂律斜坡区，"
+        ],
+        [
+          1103,
+          1316,
+          "要么显式拟合出渐近平台再把它扣除。"
+        ],
+        [
+          1316,
+          1424,
+          "我随口说大概大十倍，"
+        ],
+        [
+          1424,
+          1584,
+          "只是留在数据受限区的实用经验口诀，"
+        ],
+        [
+          1584,
+          1696,
+          "绝不是参数与词元的字面换算公式。"
+        ]
+      ]
+    }
+  ]
+}

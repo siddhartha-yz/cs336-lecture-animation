@@ -1,0 +1,2112 @@
+{
+  "title": "一万张卡，该训多大的模型？从学习曲线到 Chinchilla",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 7,
+  "audioTag": "l09-40m-act7",
+  "scenes": [
+    {
+      "id": "rebuild_the_kaplan_result",
+      "kind": "body",
+      "frames": 2285,
+      "black_tail": 0,
+      "apparatus": "Log compute and optimal parameter frontier with three recipe switches",
+      "cues": {
+        "open": 12,
+        "kaplan": 105,
+        "chinchilla": 147,
+        "opposites": 471,
+        "practice": 561,
+        "why": 709,
+        "authors": 1218,
+        "control": 1515,
+        "first": 1592,
+        "replica": 1630,
+        "trend": 1731,
+        "settings": 1809,
+        "change": 1851,
+        "march": 2109,
+        "destination": 2241,
+        "speechEnd": 2285
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Stepping",
+          "wordFrame": 12,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kaplan",
+          "word": "Kaplan",
+          "wordFrame": 105,
+          "kind": "number"
+        },
+        {
+          "cue": "chinchilla",
+          "word": "Chinchilla",
+          "wordFrame": 147,
+          "kind": "number"
+        },
+        {
+          "cue": "opposites",
+          "word": "opposite",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "practice",
+          "word": "modern",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "Understanding",
+          "wordFrame": 709,
+          "kind": "highlight"
+        },
+        {
+          "cue": "authors",
+          "word": "Porian",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "control",
+          "word": "controlled",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "First",
+          "wordFrame": 1592,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replica",
+          "word": "replicated",
+          "wordFrame": 1630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trend",
+          "word": "trend",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "settings",
+          "word": "settings",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "change",
+          "word": "Then",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "march",
+          "word": "march",
+          "wordFrame": 2109,
+          "kind": "highlight"
+        },
+        {
+          "cue": "destination",
+          "word": "Chinchilla",
+          "wordFrame": 2241,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        216,
+        773,
+        1478,
+        1762,
+        2145
+      ],
+      "captions": [
+        [
+          12,
+          79,
+          "退一步看，"
+        ],
+        [
+          79,
+          319,
+          "Kaplan 与 Chinchilla 的做法都没什么离谱之处，"
+        ],
+        [
+          319,
+          561,
+          "可给出的放大建议却截然相反，"
+        ],
+        [
+          561,
+          709,
+          "如今的工程实践明显站在 Chinchilla 一边。"
+        ],
+        [
+          709,
+          959,
+          "想弄清两大严谨实验室为何分歧如此剧烈，"
+        ],
+        [
+          959,
+          1218,
+          "就得直面制作缩放定律背后的残酷工程现实。"
+        ],
+        [
+          1218,
+          1459,
+          "Porian 与斯坦福往届校友 Yair Carmon 等人"
+        ],
+        [
+          1459,
+          1592,
+          "做了一组漂亮的逐项消融。"
+        ],
+        [
+          1592,
+          1851,
+          "他们先照着 Kaplan 的配置复现出类 Kaplan 趋势，"
+        ],
+        [
+          1851,
+          2008,
+          "接着每次只改配方里的一个细节，"
+        ],
+        [
+          2008,
+          2109,
+          "眼看着拟合出的算力分配直线"
+        ],
+        [
+          2109,
+          2285,
+          "一步步精准走到 Chinchilla 身上。"
+        ]
+      ]
+    },
+    {
+      "id": "count_the_output_projection",
+      "kind": "body",
+      "frames": 1938,
+      "black_tail": 0,
+      "apparatus": "One embedding row and a transposed all-vocabulary projection",
+      "cues": {
+        "open": 24,
+        "layer": 327,
+        "lookup": 468,
+        "token": 507,
+        "cheap": 663,
+        "multiply": 732,
+        "output": 882,
+        "all": 945,
+        "heavy": 1044,
+        "tied": 1251,
+        "weights": 1323,
+        "omit": 1398,
+        "small": 1653,
+        "add": 1732,
+        "shift": 1809,
+        "allocation": 1869,
+        "speechEnd": 1938
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "The",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "last-layer",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lookup",
+          "word": "Looking",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cheap",
+          "word": "cheap",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiplying",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "score",
+          "wordFrame": 945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heavy",
+          "word": "heavy",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tied",
+          "word": "transposed",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "tie",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "omit",
+          "word": "excluded",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small",
+          "wordFrame": 1653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "adding",
+          "wordFrame": 1732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "shifts",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allocation",
+          "word": "allocation",
+          "wordFrame": 1869,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        392,
+        608,
+        990,
+        1325,
+        1847
+      ],
+      "captions": [
+        [
+          24,
+          156,
+          "拉动 Kaplan 曲线的第一步，"
+        ],
+        [
+          156,
+          298,
+          "正好回扣第四幕埋下的伏笔，"
+        ],
+        [
+          298,
+          468,
+          "最后一层的参数与算力记账。"
+        ],
+        [
+          468,
+          699,
+          "在词表乘隐藏维度的输入嵌入表里查词开销极小，"
+        ],
+        [
+          699,
+          945,
+          "可把隐藏状态乘上隐藏维度乘词表的输出矩阵"
+        ],
+        [
+          945,
+          1121,
+          "来给全词表打分，却是实打实的重型矩阵乘法。"
+        ],
+        [
+          1121,
+          1365,
+          "只因两块矩阵转置后形状一致且可共享权重，"
+        ],
+        [
+          1365,
+          1516,
+          "Kaplan 干脆把两者一并剔除。"
+        ],
+        [
+          1516,
+          1732,
+          "漏掉输出层计算对小模型冲击极大，"
+        ],
+        [
+          1732,
+          1809,
+          "只要把这笔工作量加回账本，"
+        ],
+        [
+          1809,
+          1938,
+          "最优分配线立刻明显偏移。"
+        ]
+      ]
+    },
+    {
+      "id": "warmup_spends_the_run",
+      "kind": "body",
+      "frames": 1839,
+      "black_tail": 0,
+      "apparatus": "Two learning-rate schedules on normalized run budgets",
+      "cues": {
+        "open": 25,
+        "fixed": 459,
+        "warm": 521,
+        "long": 617,
+        "short": 672,
+        "budget": 843,
+        "spent": 981,
+        "stalled": 1193,
+        "scale": 1357,
+        "proportional": 1431,
+        "comparable": 1611,
+        "slope": 1689,
+        "target": 1817,
+        "speechEnd": 1839
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "The second gap",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed learning-rate",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warm",
+          "word": "warmup schedule",
+          "wordFrame": 521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "long runs",
+          "wordFrame": 617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "short",
+          "word": "yet many models",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "short token budgets",
+          "wordFrame": 843,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spent",
+          "word": "spent much",
+          "wordFrame": 981,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stalled",
+          "word": "never converged",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "Scaling warmup length",
+          "wordFrame": 1357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proportional",
+          "word": "proportionally",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comparable",
+          "word": "comparable",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slope",
+          "word": "fitted slope",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "Chinchilla",
+          "wordFrame": 1817,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        319,
+        668,
+        1066,
+        1466,
+        1740
+      ],
+      "captions": [
+        [
+          25,
+          164,
+          "Porian 等人揪出的第二处差异，"
+        ],
+        [
+          164,
+          392,
+          "与其说是学术分歧，不如说更像一次微妙的实验疏漏。"
+        ],
+        [
+          392,
+          579,
+          "Kaplan 在全套扫描里沿用了固定长度的学习率预热日程，"
+        ],
+        [
+          579,
+          672,
+          "对超长训练只占一小段，"
+        ],
+        [
+          672,
+          938,
+          "可他们扫描里的许多小模型训练预算极短。"
+        ],
+        [
+          938,
+          1193,
+          "这些短程运行大半算力都花在缓慢爬坡预热上，"
+        ],
+        [
+          1193,
+          1357,
+          "压根没来得及在目标学习率下充分收敛。"
+        ],
+        [
+          1357,
+          1515,
+          "把预热时长按训练规模同比例缩放，"
+        ],
+        [
+          1515,
+          1656,
+          "大小实验立刻回归可比，"
+        ],
+        [
+          1656,
+          1839,
+          "拟合斜率随即再向 Chinchilla 迈出一大步。"
+        ]
+      ]
+    },
+    {
+      "id": "one_batch_does_not_fit_all",
+      "kind": "body",
+      "frames": 1845,
+      "black_tail": 0,
+      "apparatus": "Equal token strips partitioned into updates and a staged frontier",
+      "cues": {
+        "open": 21,
+        "large": 315,
+        "scarce": 591,
+        "tune": 855,
+        "perScale": 1011,
+        "layer": 1047,
+        "warm": 1143,
+        "reproduced": 1203,
+        "chinchilla": 1263,
+        "law": 1544,
+        "flaws": 1788,
+        "speechEnd": 1845
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "The final tweak",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "one large",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scarce",
+          "word": "update-starved",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "tuned batch size",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perScale",
+          "word": "per scale",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "last-layer accounting",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warm",
+          "word": "proper warmup",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reproduced",
+          "word": "reproduced trend",
+          "wordFrame": 1203,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chinchilla",
+          "word": "Chinchilla",
+          "wordFrame": 1263,
+          "kind": "number"
+        },
+        {
+          "cue": "law",
+          "word": "scaling law",
+          "wordFrame": 1544,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flaws",
+          "word": "flaws included",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        246,
+        627,
+        1007,
+        1295,
+        1737
+      ],
+      "captions": [
+        [
+          21,
+          270,
+          "最后一项改动是跨尺度的批量大小与优化器调优。"
+        ],
+        [
+          270,
+          435,
+          "Kaplan 在不同规模上死守同一个大批量，"
+        ],
+        [
+          435,
+          538,
+          "用在最大模型上合情合理，"
+        ],
+        [
+          538,
+          747,
+          "放到小词元预算里却既浪费又让参数几乎没更新几步。"
+        ],
+        [
+          747,
+          1009,
+          "当 Porian 等人在修正输出层记账和预热之后，"
+        ],
+        [
+          1009,
+          1198,
+          "再按规模调好批量与优化器，"
+        ],
+        [
+          1198,
+          1296,
+          "复现曲线瞬间与 Chinchilla 严丝合缝。"
+        ],
+        [
+          1296,
+          1412,
+          "每步单看都很微小，"
+        ],
+        [
+          1412,
+          1544,
+          "合起来却揭示了一条铁律，"
+        ],
+        [
+          1544,
+          1788,
+          "缩放定律预测的是沿用你整套配方放大后的结果，"
+        ],
+        [
+          1788,
+          1845,
+          "连配方缺陷也会一并放大。"
+        ]
+      ]
+    },
+    {
+      "id": "simulate_without_training",
+      "kind": "body",
+      "frames": 1862,
+      "black_tail": 0,
+      "apparatus": "Synthetic training curves and low-compute coordinate window",
+      "cues": {
+        "open": 17,
+        "author": 107,
+        "zero": 282,
+        "world": 409,
+        "formula": 493,
+        "simulate": 603,
+        "zoom": 725,
+        "switch": 941,
+        "nonemb": 1059,
+        "refit": 1125,
+        "low": 1170,
+        "bend": 1317,
+        "recover": 1431,
+        "kaplan": 1465,
+        "speechEnd": 1862
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Another",
+          "wordFrame": 17,
+          "kind": "highlight"
+        },
+        {
+          "cue": "author",
+          "word": "Pearce",
+          "wordFrame": 107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "without",
+          "wordFrame": 282,
+          "kind": "number"
+        },
+        {
+          "cue": "world",
+          "word": "synthetic",
+          "wordFrame": 409,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "Chinchilla's",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "simulate",
+          "word": "simulated",
+          "wordFrame": 603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zoom",
+          "word": "zoomed",
+          "wordFrame": 725,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switch",
+          "word": "switched",
+          "wordFrame": 941,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nonemb",
+          "word": "non-embedding",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "refit",
+          "word": "refit",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "low",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bend",
+          "word": "nonlinearity",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recover",
+          "word": "recover",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kaplan",
+          "word": "Kaplan-like",
+          "wordFrame": 1465,
+          "kind": "number"
+        }
+      ],
+      "stableFrames": [
+        295,
+        640,
+        896,
+        1148,
+        1508,
+        1792
+      ],
+      "captions": [
+        [
+          17,
+          163,
+          "Pearce 与 Song 的另一篇奇思妙想论文，"
+        ],
+        [
+          163,
+          387,
+          "甚至一个新模型都没训，就从不同角度拆解了这场分歧。"
+        ],
+        [
+          387,
+          603,
+          "他们先按定义构造出一个严格服从 Chinchilla 公式的理想世界，"
+        ],
+        [
+          603,
+          725,
+          "生成它蕴含的全部曲线，"
+        ],
+        [
+          725,
+          915,
+          "再把视窗缩进 Kaplan 当年所处的小算力区间。"
+        ],
+        [
+          915,
+          1171,
+          "接着他们只需把横坐标从总参数切换成非嵌入参数重新拟合。"
+        ],
+        [
+          1171,
+          1431,
+          "在小算力区里，这个温和的坐标变换非线性被急剧放大，"
+        ],
+        [
+          1431,
+          1627,
+          "纯靠数学模拟就复原出了类 Kaplan 指数，"
+        ],
+        [
+          1627,
+          1862,
+          "与 Porian 的实训消融形成绝妙互补。"
+        ]
+      ]
+    },
+    {
+      "id": "test_the_fit_without_new_runs",
+      "kind": "question",
+      "frames": 1751,
+      "black_tail": 0,
+      "holdFrames": 180,
+      "apparatus": "Exponent difference, missing records and the printed measurement plane",
+      "cues": {
+        "open": 20,
+        "pair": 459,
+        "modelExp": 524,
+        "dataExp": 594,
+        "drift": 693,
+        "tokens": 760,
+        "near": 1067,
+        "shape": 1119,
+        "wrong": 1214,
+        "underfit": 1284,
+        "paper": 1425,
+        "logs": 1503,
+        "code": 1553,
+        "speechEnd": 1751
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 20,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "methods",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modelExp",
+          "word": "zero",
+          "wordFrame": 524,
+          "kind": "number"
+        },
+        {
+          "cue": "dataExp",
+          "word": "zero",
+          "wordFrame": 594,
+          "kind": "number"
+        },
+        {
+          "cue": "drift",
+          "word": "eight",
+          "wordFrame": 693,
+          "kind": "number"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 760,
+          "kind": "number"
+        },
+        {
+          "cue": "near",
+          "word": "twenty",
+          "wordFrame": 1067,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "Maybe",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "word": "wrong",
+          "wordFrame": 1214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "underfit",
+          "word": "underfit",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "published",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logs",
+          "word": "zero",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "zero",
+          "wordFrame": 1553,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        300,
+        675,
+        996,
+        1329,
+        1609,
+        1736
+      ],
+      "captions": [
+        [
+          20,
+          246,
+          "接下来是 Chinchilla 论文自身藏着的一桩令人忍俊不禁的悬案。"
+        ],
+        [
+          246,
+          354,
+          "DeepMind 推翻了 Kaplan 的结论，"
+        ],
+        [
+          354,
+          524,
+          "可自家方法三却始终跟方法一对不上账，"
+        ],
+        [
+          524,
+          735,
+          "零点四六与零点五四相差零点零八，"
+        ],
+        [
+          735,
+          1005,
+          "意味着每参数词元数会按算力的零点零八次方不断攀升，"
+        ],
+        [
+          1005,
+          1119,
+          "而非稳定在二十左右。"
+        ],
+        [
+          1119,
+          1226,
+          "也许是假设的曲面形状不对，"
+        ],
+        [
+          1226,
+          1386,
+          "也许只是作者把回归欠拟合了。"
+        ],
+        [
+          1386,
+          1503,
+          "假如你手里只有公开发表的论文插图，"
+        ],
+        [
+          1503,
+          1610,
+          "既没有原始日志也没有拟合代码，"
+        ],
+        [
+          1610,
+          1751,
+          "该怎么把这两种解释分出真伪？"
+        ]
+      ]
+    },
+    {
+      "id": "recover_points_from_ink",
+      "kind": "body",
+      "frames": 1950,
+      "black_tail": 0,
+      "paper": {
+        "source": "Besiroglu et al., 2024 · Epoch AI",
+        "ref": "arXiv:2404.10102, Figs. 1–2"
+      },
+      "apparatus": "Digitized Hoffmann scatter, loss key and fixed-form refit",
+      "cues": {
+        "open": 17,
+        "epoch": 243,
+        "extract": 675,
+        "vectors": 807,
+        "compute": 981,
+        "params": 1047,
+        "position": 1107,
+        "loss": 1176,
+        "color": 1251,
+        "lock": 1351,
+        "form": 1401,
+        "coeff": 1509,
+        "regression": 1623,
+        "noRuns": 1749,
+        "speechEnd": 1950
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "I certainly",
+          "wordFrame": 17,
+          "kind": "highlight"
+        },
+        {
+          "cue": "epoch",
+          "word": "Epoch AI",
+          "wordFrame": 243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "word": "extracted",
+          "wordFrame": 675,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vectors",
+          "word": "vector plots",
+          "wordFrame": 807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "reading compute",
+          "wordFrame": 981,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "model size",
+          "wordFrame": 1047,
+          "kind": "number"
+        },
+        {
+          "cue": "position",
+          "word": "dot positions",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "validation loss",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "color",
+          "word": "dot colors",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
+          "word": "Holding",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "form",
+          "word": "functional form",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coeff",
+          "word": "coefficients",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regression",
+          "word": "surface regression",
+          "wordFrame": 1623,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noRuns",
+          "word": "training",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        267,
+        616,
+        844,
+        1086,
+        1285,
+        1705
+      ],
+      "captions": [
+        [
+          17,
+          178,
+          "显然不只我一个人对这个破绽耿耿于怀，"
+        ],
+        [
+          178,
+          369,
+          "Epoch AI 的 Besiroglu 等人"
+        ],
+        [
+          369,
+          501,
+          "采取了堪称神来之笔的行动。"
+        ],
+        [
+          501,
+          675,
+          "既然拿不到原始训练日志和拟合代码，"
+        ],
+        [
+          675,
+          892,
+          "他们干脆直接从 Hoffmann 论文的矢量散点图里"
+        ],
+        [
+          892,
+          981,
+          "反向抠出数据，"
+        ],
+        [
+          981,
+          1176,
+          "靠点位坐标读出算力与参数规模，"
+        ],
+        [
+          1176,
+          1351,
+          "靠点色还原验证损失。"
+        ],
+        [
+          1351,
+          1479,
+          "他们把 DeepMind 提出的联合曲面函数形式原封不动锁死，"
+        ],
+        [
+          1479,
+          1587,
+          "只允许重新求解拟合系数，"
+        ],
+        [
+          1587,
+          1950,
+          "没训一个新大模型，就把整套曲面回归重跑了一遍。"
+        ]
+      ]
+    },
+    {
+      "id": "a_fit_that_stopped_early",
+      "kind": "body",
+      "frames": 1930,
+      "black_tail": 0,
+      "apparatus": "Paired residuals and the optimal ratio at Chinchilla scale",
+      "cues": {
+        "open": 21,
+        "verdict": 65,
+        "recovered": 529,
+        "regression": 627,
+        "residuals": 739,
+        "published": 787,
+        "optimizer": 907,
+        "early": 969,
+        "round": 1125,
+        "optimize": 1213,
+        "scale": 1347,
+        "back": 1479,
+        "twenty": 1539,
+        "constant": 1839,
+        "speechEnd": 1930
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "The",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verdict",
+          "word": "Epoch",
+          "wordFrame": 65,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recovered",
+          "word": "recovered",
+          "wordFrame": 529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regression",
+          "word": "regression",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "residuals",
+          "word": "residuals",
+          "wordFrame": 739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "published",
+          "word": "published",
+          "wordFrame": 787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 907,
+          "kind": "highlight"
+        },
+        {
+          "cue": "early",
+          "word": "stopped",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "round",
+          "word": "rounded",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimize",
+          "word": "Optimize",
+          "wordFrame": 1213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "Chinchilla",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "back",
+          "word": "snaps",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twenty",
+          "word": "twenty",
+          "wordFrame": 1539,
+          "kind": "number"
+        },
+        {
+          "cue": "constant",
+          "word": "sacred",
+          "wordFrame": 1839,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        332,
+        635,
+        875,
+        1159,
+        1559,
+        1866
+      ],
+      "captions": [
+        [
+          21,
+          259,
+          "Epoch AI 重拟合给出的结论极具喜剧色彩，"
+        ],
+        [
+          259,
+          486,
+          "Chinchilla 原作者原来比他们自己以为的还要正确。"
+        ],
+        [
+          486,
+          612,
+          "在同一批抠出的实测点上，"
+        ],
+        [
+          612,
+          865,
+          "新回归的拟合残差远小于已发表的旧系数，"
+        ],
+        [
+          865,
+          1052,
+          "直接暴露出当年数值优化器提前停机"
+        ],
+        [
+          1052,
+          1213,
+          "以及系数舍入过粗的问题。"
+        ],
+        [
+          1213,
+          1430,
+          "把修好的曲面放回 Chinchilla 规模做等算力优化，"
+        ],
+        [
+          1430,
+          1662,
+          "方法三瞬间回归每参数约二十词元，"
+        ],
+        [
+          1662,
+          1778,
+          "三大方法终于大团圆，"
+        ],
+        [
+          1778,
+          1930,
+          "当然这也不意味着二十在所有预算下都是铁板一块的常数。"
+        ]
+      ]
+    },
+    {
+      "id": "who_pays_for_inference",
+      "kind": "body",
+      "frames": 2185,
+      "black_tail": 0,
+      "apparatus": "Training intercepts, serving slopes and break-even requests",
+      "cues": {
+        "open": 17,
+        "twist": 165,
+        "production": 379,
+        "twenty": 549,
+        "train": 642,
+        "surveys": 843,
+        "repeat": 1431,
+        "launch": 1521,
+        "small": 1689,
+        "economy": 2065,
+        "speechEnd": 2185
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "That",
+          "wordFrame": 17,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twist",
+          "word": "yet",
+          "wordFrame": 165,
+          "kind": "highlight"
+        },
+        {
+          "cue": "production",
+          "word": "production",
+          "wordFrame": 379,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twenty",
+          "word": "twenty-to-one",
+          "wordFrame": 549,
+          "kind": "number"
+        },
+        {
+          "cue": "train",
+          "word": "Chinchilla",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "surveys",
+          "word": "industry",
+          "wordFrame": 843,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "repeat",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "word": "launch",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "overtrain",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "economy",
+          "word": "economical",
+          "wordFrame": 2065,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        310,
+        782,
+        1238,
+        1476,
+        1840,
+        2125
+      ],
+      "captions": [
+        [
+          17,
+          165,
+          "Chinchilla 的探案故事到此告一段落，"
+        ],
+        [
+          165,
+          375,
+          "但必须补上一个极其关键的现实反转，"
+        ],
+        [
+          375,
+          642,
+          "今天要训生产级模型，你大概率根本不该用二十比一。"
+        ],
+        [
+          642,
+          806,
+          "Chinchilla 只最小化单次训练算力，"
+        ],
+        [
+          806,
+          925,
+          "可行业调研早已表明，"
+        ],
+        [
+          925,
+          1149,
+          "前沿实验室花在研发与线上推理服务的"
+        ],
+        [
+          1149,
+          1299,
+          "总算力远超训练本身。"
+        ],
+        [
+          1299,
+          1383,
+          "训练只花一次钱，"
+        ],
+        [
+          1383,
+          1572,
+          "推理账单却会在上线后永无止境地重复结算。"
+        ],
+        [
+          1572,
+          1790,
+          "因此实战团队会刻意把更小巧精悍的模型"
+        ],
+        [
+          1790,
+          1945,
+          "超训到越过训练最优点，"
+        ],
+        [
+          1945,
+          2185,
+          "这里的超训绝非缺陷，而是最划算的经济甜点。"
+        ]
+      ]
+    },
+    {
+      "id": "three_spoken_two_counted",
+      "kind": "body",
+      "frames": 2009,
+      "black_tail": 0,
+      "apparatus": "Historical configurations on one logarithmic D/N ruler",
+      "cues": {
+        "open": 24,
+        "early": 324,
+        "gpt": 372,
+        "spoken": 570,
+        "divide": 732,
+        "tokens": 792,
+        "params": 918,
+        "measured": 1038,
+        "written": 1104,
+        "chinchilla": 1206,
+        "twenty": 1278,
+        "modern": 1410,
+        "overtrain": 1494,
+        "sparse": 1698,
+        "direction": 1836,
+        "speechEnd": 2009
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Trace",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "early",
+          "word": "Early",
+          "wordFrame": 324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpt",
+          "word": "GPT-3",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spoken",
+          "word": "three",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "dividing",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "three",
+          "wordFrame": 792,
+          "kind": "number"
+        },
+        {
+          "cue": "params",
+          "word": "seventy-five",
+          "wordFrame": 918,
+          "kind": "number"
+        },
+        {
+          "cue": "measured",
+          "word": "one",
+          "wordFrame": 1038,
+          "kind": "number"
+        },
+        {
+          "cue": "written",
+          "word": "rounded",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chinchilla",
+          "word": "Chinchilla",
+          "wordFrame": 1206,
+          "kind": "number"
+        },
+        {
+          "cue": "twenty",
+          "word": "twenty",
+          "wordFrame": 1278,
+          "kind": "number"
+        },
+        {
+          "cue": "modern",
+          "word": "Since",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overtrain",
+          "word": "overtrained",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "MoEs",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direction",
+          "word": "making",
+          "wordFrame": 1836,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        309,
+        665,
+        1134,
+        1358,
+        1589,
+        1924
+      ],
+      "captions": [
+        [
+          24,
+          190,
+          "回头看历史轨迹，一旦大规模推理服务成为现实，"
+        ],
+        [
+          190,
+          324,
+          "每参数词元数的重心偏移得多么剧烈。"
+        ],
+        [
+          324,
+          505,
+          "早年 GPT-3 明显训练不足，"
+        ],
+        [
+          505,
+          726,
+          "我在课上随口回忆大约是每参数三词元，"
+        ],
+        [
+          726,
+          865,
+          "而拿公开的三千亿词元"
+        ],
+        [
+          865,
+          1014,
+          "除以一千七百五十亿参数，"
+        ],
+        [
+          1014,
+          1206,
+          "算出来其实仅约一点七，课件粗记为二。"
+        ],
+        [
+          1206,
+          1410,
+          "Chinchilla 在大规模服务到来前把行业带到二十比一。"
+        ],
+        [
+          1410,
+          1633,
+          "此后各家纷纷大幅超训小模型"
+        ],
+        [
+          1633,
+          1826,
+          "并转向稀疏 MoE 压低服务开销，"
+        ],
+        [
+          1826,
+          2009,
+          "看懂这股演进方向远比死记魔数重要。"
+        ]
+      ]
+    },
+    {
+      "id": "isoflops_beyond_chinchilla",
+      "kind": "body",
+      "frames": 1942,
+      "black_tail": 0,
+      "apparatus": "Independent diffusion and sparsity slices at fixed training budgets",
+      "cues": {
+        "open": 25,
+        "tool": 171,
+        "iso": 441,
+        "budget": 681,
+        "sweep": 723,
+        "tradeoff": 1047,
+        "student": 1196,
+        "diffusion": 1311,
+        "apple": 1407,
+        "moe": 1479,
+        "sparsity": 1503,
+        "select": 1689,
+        "default": 1908,
+        "speechEnd": 1942
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "If",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tool",
+          "word": "endured",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iso",
+          "word": "IsoFLOPs",
+          "wordFrame": 441,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "sweeping",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tradeoff",
+          "word": "tradeoffs",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "One",
+          "wordFrame": 1196,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diffusion",
+          "word": "diffusion",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "apple",
+          "word": "Apple",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "MoE",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparsity",
+          "word": "sparsity",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "select",
+          "word": "Whenever",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "default",
+          "word": "default",
+          "wordFrame": 1908,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        299,
+        686,
+        982,
+        1340,
+        1560,
+        1880
+      ],
+      "captions": [
+        [
+          25,
+          171,
+          "如果说 Chinchilla 留给研究者"
+        ],
+        [
+          171,
+          430,
+          "最经得起时间考验的宝藏不是二十比一的比例，"
+        ],
+        [
+          430,
+          596,
+          "那一定是 IsoFLOPs 这套实验设计。"
+        ],
+        [
+          596,
+          847,
+          "先把总算力预算牢牢锁死，再去扫描其余自由度，"
+        ],
+        [
+          847,
+          1015,
+          "就能杜绝更烧钱的方案单靠堆算力胜出，"
+        ],
+        [
+          1015,
+          1196,
+          "在千差万别的问题上都能给出稳健可靠的权衡读数。"
+        ],
+        [
+          1196,
+          1395,
+          "我自己的一位学生用 IsoFLOPs 研究了扩散语言模型，"
+        ],
+        [
+          1395,
+          1553,
+          "前面讲过的苹果与麻省理工 MoE 稀疏度缩放"
+        ],
+        [
+          1553,
+          1689,
+          "同样遵循这套蓝图。"
+        ],
+        [
+          1689,
+          1800,
+          "今后面对全新的设计权衡，"
+        ],
+        [
+          1800,
+          1942,
+          "先跑等算力扫描永远是最稳妥的默认起点。"
+        ]
+      ]
+    },
+    {
+      "id": "closing_end",
+      "kind": "body",
+      "frames": 2172,
+      "black_tail": 0,
+      "holdFrames": 90,
+      "apparatus": "Thirty-day calendar, pilot evidence and an unfilled target",
+      "cues": {
+        "open": 32,
+        "month": 132,
+        "chips": 192,
+        "data": 480,
+        "models": 500,
+        "compute": 563,
+        "evidence": 753,
+        "measure": 929,
+        "forecast": 1103,
+        "target": 1149,
+        "dataLaw": 1351,
+        "modelSweep": 1453,
+        "isoFit": 1539,
+        "next": 1619,
+        "inference": 1735,
+        "after": 1797,
+        "eleven": 1928,
+        "mu": 2065,
+        "optimizers": 2101,
+        "speechEnd": 2172
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 32,
+          "kind": "highlight"
+        },
+        {
+          "cue": "month",
+          "word": "month",
+          "wordFrame": 132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chips",
+          "word": "B200",
+          "wordFrame": 192,
+          "kind": "number"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "models",
+          "word": "model",
+          "wordFrame": 500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 563,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evidence",
+          "word": "evidence-driven",
+          "wordFrame": 753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measure",
+          "word": "measure",
+          "wordFrame": 929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forecast",
+          "word": "forecast",
+          "wordFrame": 1103,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "giant",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataLaw",
+          "word": "natural",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modelSweep",
+          "word": "model",
+          "wordFrame": 1453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "isoFit",
+          "word": "compute-optimal",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Next",
+          "wordFrame": 1619,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 1735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "after",
+          "word": "after",
+          "wordFrame": 1797,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eleven",
+          "word": "Eleven",
+          "wordFrame": 1928,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mu",
+          "word": "mu",
+          "wordFrame": 2065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizers",
+          "word": "optimizers",
+          "wordFrame": 2101,
+          "kind": "highlight"
+        }
+      ],
+      "stableFrames": [
+        245,
+        601,
+        958,
+        1219,
+        1556,
+        2127
+      ],
+      "captions": [
+        [
+          32,
+          132,
+          "最后让我们回到开场第一分钟，"
+        ],
+        [
+          132,
+          355,
+          "那批借来一个月的上万张 B200 集群。"
+        ],
+        [
+          355,
+          506,
+          "横跨数据、模型容量、"
+        ],
+        [
+          506,
+          651,
+          "算力与 MoE 稀疏度的干净对数线性规律，"
+        ],
+        [
+          651,
+          893,
+          "把拍脑袋的冒险转化成了有据可循的大规模证据驱动工程，"
+        ],
+        [
+          893,
+          1030,
+          "让你在按下启动键之前就能低成本测清学习速度、"
+        ],
+        [
+          1030,
+          1290,
+          "选定架构并精准预判最终表现。"
+        ],
+        [
+          1290,
+          1351,
+          "记住今天的三根支柱，"
+        ],
+        [
+          1351,
+          1453,
+          "平缓指数的数据定律、"
+        ],
+        [
+          1453,
+          1619,
+          "模型缩放扫描，以及严谨的等算力优化。"
+        ],
+        [
+          1619,
+          1784,
+          "下一讲 Percy 将带来推理专题，"
+        ],
+        [
+          1784,
+          1910,
+          "再之后第十一讲"
+        ],
+        [
+          1910,
+          2172,
+          "我们回归 μP 与优化器等进阶缩放定律。"
+        ]
+      ]
+    }
+  ]
+}
