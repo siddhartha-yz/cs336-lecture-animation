@@ -113,7 +113,7 @@ export function emptyOutput(g: Stage, b: Clock) {
   tile(g,x,486,w*.38*score,34,P.coral,score);
   for (let i=0;i<=10;i++) g.line([x+w*i/10,530,x+w*i/10,537],P.axis,1.3,.9);
   ink(g,'Empty response',913,601,29,empty);
-  ink(g,'空回答竟骗得约三成八 · Empty Output Scores ~38%',216,744,31,score,P.white,'left');
+  ink(g,'空回答竟骗得约 38% · Empty Output Scores ~38%',216,744,31,score,P.white,'left');
 
   const cx=mix(1426,1461,between(b,'trajectory','anomaly')), cy=461;
   // The lens has its own rim and handle. Its enlarged contents are a trace

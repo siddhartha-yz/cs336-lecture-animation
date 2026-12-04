@@ -144,7 +144,7 @@ export function nineSectors(g: Stage, b: Clock) {
     flow(g, route, (b.frame-b.row.cues[job.cue])/135, s.color, label*on(b,'author'));
   }
   ink(g, '美国 GDP 九大支柱行业 · 9 Top US GDP Sectors', 215, 754, 30, nine, P.white, 'left');
-  ink(g, '十四年老兵命制实战任务 · ~14-Yr Veterans Author Tasks', 1705, 754, 29,
+  ink(g, '14 年老兵命制实战任务 · ~14-Yr Veterans Author Tasks', 1705, 754, 29,
     years, P.gold, 'right');
   source(g, 'OpenAI · GDPval', field);
 }
@@ -194,9 +194,9 @@ export function clinicalTasks(g: Stage, b: Clock) {
   bracket(g, 1280, 1676, 699, P.lightCyan, mix(.25,1,count));
   ink(g, 'On-shift workflows', 1478, 748, 29, on(b,'shift'));
   ink(g, 'Practicing clinicians',934,680,29,count);
-  ink(g, '二十九位一线医生共建 · 29 Practicing Clinicians', 914, 763, 28, practice*until(b,'count'),
+  ink(g, '29 位一线医生共建 · 29 Practicing Clinicians', 914, 763, 28, practice*until(b,'count'),
     P.white);
-  ink(g, '一百二十一项真实临床活 · 121 Clinical Workflow Tasks', 1704, 110, 30, count,
+  ink(g, '121 项真实临床活 · 121 Clinical Workflow Tasks', 1704, 110, 30, count,
     P.white, 'right');
   source(g, 'Stanford CRFM · MedHELM', on(b,'medhelm'));
 }
