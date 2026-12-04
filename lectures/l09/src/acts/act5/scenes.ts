@@ -1,28 +1,31 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock,Stage,ease} from '../../stage';
+import {coupled,direction,question} from './batches';
+import {hitting,hyperbola,noiseScale} from './tradeoff';
+import {trackRate,alignRate} from './rates';
+import {ranking,handoff,variance} from './transfer';
+import {streams} from './streams';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "parallelism_wants_a_big_batch":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S01","60 fps"),
-  "noise_then_local_direction":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S02","60 fps"),
-  "batch_knee_question":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S03","Question ?"),
-  "measure_first_hitting_time":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S04","60 fps"),
-  "balance_the_hyperbola":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S05","60 fps"),
-  "lower_loss_larger_batch":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S06","60 fps"),
-  "track_the_learning_rate":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S07","60 fps"),
-  "align_the_minima":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S08","60 fps"),
-  "ranking_reverses_downstream":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S09","60 fps"),
-  "whose_problem_is_transfer":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S10","60 fps"),
-  "variance_and_the_proxy":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S11","60 fps"),
-  "train_or_test_loss":(g,b)=>placeholder(g,b,"L09 \u00b7 A5S12","60 fps"),
+const painters:Record<string,(g:Stage,b:Clock)=>void>={
+  parallelism_wants_a_big_batch:coupled,
+  noise_then_local_direction:direction,
+  batch_knee_question:question,
+  measure_first_hitting_time:hitting,
+  balance_the_hyperbola:hyperbola,
+  lower_loss_larger_batch:noiseScale,
+  track_the_learning_rate:trackRate,
+  align_the_minima:alignRate,
+  ranking_reverses_downstream:ranking,
+  whose_problem_is_transfer:handoff,
+  variance_and_the_proxy:variance,
+  train_or_test_loss:streams,
 };
-export const paintAct5 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct5(g:Stage,b:Clock,row:Shot){
+  painters[row.id](g,b);
+  // The shared compositor holds the last question pose and adds its single timed
+  // arc. Reserve its centreline, and never fade the question under that hold.
+  if(row.kind==='question'||row.id==='train_or_test_loss')return;
+  const textExit=ease((b.remaining-1)/22);
+  if(textExit<1)for(const mark of g.items)if(mark.kind==='text')mark.a*=textExit;
+}
