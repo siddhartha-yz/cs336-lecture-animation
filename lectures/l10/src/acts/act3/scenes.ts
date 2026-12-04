@@ -1,28 +1,35 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, Stage, ease} from './geometry';
+import {notation, slowest} from './quadrants';
+import {byteLedger, projections, weightLimit} from './feedforward';
+import {batchQuestion, batchSupply, prefillAxes} from './batch';
+import {cancelFactors, contractions} from './attention';
+import {flashAttention} from './flash';
+import {privateHistories} from './histories';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "four_workloads_one_notation":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S01","60 fps"),
-  "three_projections_same_rows":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S02","60 fps"),
-  "feedforward_byte_ledger":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S03","60 fps"),
-  "reuse_across_tokens_and_users":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S04","60 fps"),
-  "prefill_has_two_axes":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S05","60 fps"),
-  "who_supplies_the_batch":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S06","60 fps"),
-  "queries_meet_their_histories":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S07","60 fps"),
-  "attention_without_score_spill":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S08","60 fps"),
-  "cancel_to_two_lengths":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S09","60 fps"),
-  "can_more_users_help_attention":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S10","Question ?"),
-  "weights_shared_histories_private":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S11","60 fps"),
-  "the_slowest_quadrant":(g,b)=>placeholder(g,b,"L10 \u00b7 A3S12","60 fps"),
+const scenes: Record<string, (g: Stage, b: Clock) => void> = {
+  four_workloads_one_notation: notation,
+  three_projections_same_rows: projections,
+  feedforward_byte_ledger: byteLedger,
+  reuse_across_tokens_and_users: weightLimit,
+  prefill_has_two_axes: prefillAxes,
+  who_supplies_the_batch: batchSupply,
+  queries_meet_their_histories: contractions,
+  attention_without_score_spill: flashAttention,
+  cancel_to_two_lengths: cancelFactors,
+  can_more_users_help_attention: batchQuestion,
+  weights_shared_histories_private: privateHistories,
+  the_slowest_quadrant: slowest,
 };
-export const paintAct3 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct3(g: Stage, b: Clock, row: Shot) {
+  scenes[row.id](g, b);
+  // Retire type before the shared 26-frame geometry dissolve. The question
+  // stays intact through its hold; wait for its ink to clear before the reveal.
+  const enter = ease((b.frame - 19) / 18);
+  const exit = row.kind === 'question' ? 1 : ease((b.remaining - 1) / 19);
+  const answer = row.id === 'weights_shared_histories_private' ? enter : 1;
+  if (enter * exit * answer < 1) {
+    for (const m of g.items) m.a *= m.kind === 'text' ? enter * exit : answer;
+  }
+}
