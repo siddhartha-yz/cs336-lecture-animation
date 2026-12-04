@@ -19,7 +19,7 @@
   },
   {
     "id": "sm_sram_registers_l1_l2_hierarchy",
-    "sub": "推进单个 SM 内部，存储容量与读写速度呈现严格倒挂。最贴近算术单元的是寄存器堆：每个 SM 拥有 65,536 个 32 位寄存器，合 256 KB；紧挨着它的是同一块片上高速 SRAM，一面划给硬件管理的 L1 缓存，一面划给程序员操控的共享内存；往外是全芯片共用的数十兆 L2 缓存，最远端才是容量巨大却相对最慢的 HBM。",
+    "sub": "推进单个 SM 内部，存储容量与读写速度呈现严格倒挂。最贴近算术单元的是寄存器堆：每个 SM 拥有 65,536 个 32 位寄存器，这些寄存器合计占用 256 KB。紧挨着它的是同一块片上高速 SRAM，一面划给硬件管理的 L1 缓存，另一面划给程序员控制的共享内存。这块片上内存的容量约为 164 到 256 KB。往外是全芯片共用的数十兆 L2 缓存，最远端才是容量巨大却相对最慢的 HBM。",
     "tts": "Zoom inside an individual SM, and memory capacity and bandwidth sit in inverse correlation. Right beside the compute units sits the register file: sixty-five thousand five hundred thirty-six thirty-two-bit registers, totaling two hundred fifty-six kilobytes per SM. Next sits fast local SRAM, split into two faces of the same physical memory bank: hardware-managed L1 cache and programmer-controlled shared memory, around one hundred sixty-four to two hundred fifty-six kilobytes. Outside sits a chip-wide L2 cache, and farthest away sits vast, slower HBM.",
     "emotion": "E3",
     "kind": "number",
@@ -28,7 +28,7 @@
   },
   {
     "id": "execution_hierarchy_threads_blocks_grids",
-    "sub": "面对分层的硅片迷宫，GPU 编程模型给出了清爽的三级抽象：最底层是「线程 Thread」，攥着私有寄存器处理单点数据；中间层把一群线程打包成「线程块 Thread Block」（又称并发线程阵列 CTA），整块调度到同一个 SM 上共享片上内存；最顶层把所有线程块汇成「网格 Grid」。H100 与 B200 新增的线程块簇和张量内存则在底层悄然运转。",
+    "sub": "GPU 的执行模型对应这套存储层级，并行计算分成三个层级。最底层是「线程 Thread」，执行标量指令，只处理私有寄存器里的一小份数据。中间层把一群线程打包成「线程块 Thread Block」（又称并发线程阵列 CTA），整块调度到同一个 SM 上共享片上内存；最顶层把所有线程块汇成「网格 Grid」。H100 与 B200 又引入了线程块簇，B200 还配了专用张量内存。这三个核心层级仍是每个核函数的基础。",
     "tts": "The GPU execution model maps onto that memory hierarchy through three clean levels of parallel abstraction. At the bottom sits a thread, executing scalar instructions on one small piece of data in its private registers. Threads group together into a thread block, also called a concurrent thread array, or CTA, scheduled as a single unit onto one SM. All thread blocks together form a launch grid. While H100 and B200 quietly introduce thread block clusters and dedicated tensor memory in silicon, those three core levels anchor every kernel.",
     "emotion": "E3",
     "kind": "prose",
@@ -37,7 +37,7 @@
   },
   {
     "id": "why_thread_blocks_exist",
-    "sub": "为什么非要在网格和线程之间夹一层「线程块」？如果世上只有逐元素激活函数 GELU，每个位置独立算 f(i)，平铺一亿个线程确实够用。可一旦遇上 Softmax 归约或矩阵乘法，线程间必须频繁交换中间结果；倘若每次都绕道遥远的片外 HBM，带宽瞬间就会瘫痪。线程块的意义，正是把协作线程锁进同一个 SM 的高速共享内存里！",
+    "sub": "为什么要引入线程块？直接把独立线程排成一个大数组，不行吗？如果世上只有逐元素激活函数 GELU，每个位置都能独立计算 f(i)，平铺一亿个线程确实够用。可一旦遇上 Softmax 归约或矩阵乘法，线程间必须频繁交换中间结果；倘若每次都绕道遥远的片外 HBM，带宽瞬间就会瘫痪。线程块的意义，就在于把协作线程调度到同一个 SM 上。它们通过本地共享内存快速交换数据，还能在同一个线程块内同步。",
     "tts": "Why introduce thread blocks at all instead of launching one giant flat array of independent threads? If every neural network layer were purely elementwise like GELU, where each index computes F of i alone, flat threads would work fine. The moment you run Softmax reductions or matrix multiplication, however, threads must share loaded inputs and combine partial sums. Communicating across off-chip HBM would cripple performance. Thread blocks co-locate cooperating threads onto one SM so they exchange data rapidly through local shared memory and intra-block synchronization.",
     "emotion": "E3",
     "kind": "prose",
@@ -136,7 +136,7 @@
   },
   {
     "id": "matmul_scaling_cubic_vs_small_shape_floor",
-    "sub": "手握可靠测速仪，先拿方阵乘法做维度缩放实验，边长从 1024 一路翻倍到 16384。理论上矩阵乘运算量按三次方增长，边长翻倍耗时应涨 8 倍；大尺寸区间确实如此攀升。但 Percy 在 B200 上指出了一个平底台阶：当边长低于约 2000 时，无论怎么缩小矩阵，耗时几乎恒定不变！因为巨型 GPU 专为大矩阵设计，小尺寸连启动开销和全芯片 SM 都喂不饱。",
+    "sub": "手握可靠的测速工具，我们来测不同边长的方阵乘法。边长从 1024 翻倍到 2048，接着测 4096 和 8192，最后一档是 16384。理论上矩阵乘运算量按三次方增长，边长翻倍，运算量就变成原来的 8 倍。大尺寸区间确实如此攀升。但 Percy 在 B200 上指出了一个平底台阶：当边长低于约 2000 时，无论怎么缩小矩阵，耗时几乎恒定不变！因为巨型 GPU 专为大矩阵设计，小矩阵用不上足够多的 SM，耗时主要花在核函数启动上。",
     "tts": "With a reliable benchmark helper ready, let's sweep square matrix multiplication across dimensions one thousand twenty-four, two thousand forty-eight, four thousand ninety-six, eight thousand one hundred ninety-two, and sixteen thousand three hundred eighty-four. Asymptotically, matrix multiply FLOPs grow cubically, multiplying work eightfold each doubling, and large dimensions follow that steep curve. Yet on Percy's B200, matrices below roughly two thousand by two thousand hit a flat constant-time floor! Flagship GPUs crave massive matrices, leaving tiny shapes starved of SM occupancy and dominated by launch latency.",
     "emotion": "E3",
     "kind": "number",
@@ -172,7 +172,7 @@
   },
   {
     "id": "cutlass_kernel_names_decode_the_algorithm",
-    "sub": "再把加号换成矩阵乘 a @ b，剖析表揭开了更精彩的秘密！在 B200 上跑 2048 维矩阵乘，底层跳出以 cutlass sm100 开头的核函数，末尾标着 f32 与 64×64×16；缩成 128 × 128 后，竟自动换成了 32×32×16 核函数！（A100 上则显示 cutlass 80 simt sgemm 256×128）。核函数名本身就是密码本：CUTLASS 是线性代数库，sm80/sm100 标明架构，末尾数字直接点破片上分块尺寸！",
+    "sub": "再来看如何剖析矩阵乘法 a @ b。先测边长 2048，再把矩阵边长缩到 128。留意剖析表里的 CUDA 核函数这一列。张量尺寸一变，PyTorch 就会换用不同的 GPU 核函数。光看核函数名就能读出实现方式。前缀 CUTLASS 指的是英伟达的 CUDA 线性代数模板库。在 Ampere A100 上，架构标记是 80，后接 simt sgemm，分块尺寸是 256×128。Percy 的 B200 属于 Blackwell，架构标记为 sm100。边长 2048 时，f32 分块是 64×64×16，边长 128 时就缩到了 32×32×16。",
     "tts": "Now profile matrix multiplication, A at B, first at dimension two thousand forty-eight and then shrunk down to one hundred twenty-eight. Watch the CUDA kernel column carefully: PyTorch dynamically selects different GPU kernels for different tensor sizes, and the kernel name itself decodes the implementation! Prefix cutlass identifies NVIDIA's CUDA linear algebra template library. Architecture tag eighty marks Ampere A100 with a two-fifty-six by one-twenty-eight tile, while sm one hundred on Percy's B200 marks Blackwell, stepping its tile shape down from sixty-four by sixty-four by sixteen to thirty-two by thirty-two by sixteen!",
     "emotion": "E3",
     "kind": "number",
@@ -217,7 +217,7 @@
   },
   {
     "id": "warehouse_dram_vs_factory_sram_analogy",
-    "sub": "开启第三幕，我们借 Horace He 经典长文里的绝妙比喻把算子融合焊进直觉：片外显存 HBM 就像远在郊区的巨型「仓库 Warehouse」，容量上百吉字节但车程漫长；SM 片上寄存器与 SRAM 则是市中心的「工厂操作台 Factory」，手起刀落极快，桌面却仅两百多千字节。不融合算子，就等于每拧一颗螺丝都把整车货在郊区仓库和工厂间拉个来回！",
+    "sub": "开启第三幕，我们借 Horace He 经典长文里的绝妙比喻把算子融合焊进直觉：片外显存 HBM 就像远在郊区的巨型「仓库 Warehouse」，能装下 80 多 GB 的货，装卸口却很窄。SM 片上寄存器与 SRAM 则是市中心的「工厂操作台 Factory」，手起刀落极快，桌面却仅两百多千字节。即时执行时，每个没融合的算子都得搬动整块张量，从仓库运到工厂，只做一小步运算，再运回仓库，下一个算子才能开工。算子融合后，所有步骤都能在操作台上一次做完。",
     "tts": "Act Three opens with Horace He's unforgettable warehouse-and-factory analogy from Making Deep Learning Go Brrrr. Think of off-chip HBM DRAM as a sprawling remote warehouse holding eighty-plus gigabytes of inventory behind narrow loading docks, and think of on-chip SM SRAM and registers as a compact, blazingly fast factory workbench. Unfused eager operators haul an entire tensor from warehouse to factory for one tiny operation, then ship it right back to the warehouse before the next operator starts. Kernel fusion performs every step on the workbench in one pass.",
     "emotion": "E2",
     "kind": "prose",
@@ -244,7 +244,7 @@
   },
   {
     "id": "profiling_manual_vs_fused_gelu_reveal",
-    "sub": "拉出剖析表真相大白！即时执行的 PyTorch 看不见公式全貌，顺着表达式每遇到一个乘号、加号或 tanh 就发射一颗核函数——足足启动了 8 颗逐元素核函数（5 次乘法、2 次加法、1 次 tanh）！每颗都要把 1 GiB 矩阵从 HBM 读进片上再写回 HBM，往返搬运约 16 GiB；而官方内置版只调了一颗 GeluCUDAKernelImpl，一读一写 2 GiB 当场收工！",
+    "sub": "用 PyTorch 剖析器检查手写的 manual_gelu，耗时究竟花在哪里，一下就看清了。即时执行的 PyTorch 看不见公式全貌，顺着表达式每遇到一个乘号、加号或 tanh 就发射一颗核函数——足足启动了 8 颗逐元素核函数（5 次乘法、2 次加法、1 次 tanh）！每颗核函数都要从 HBM 读入 1 GiB 数据，再把 1 GiB 中间结果写回 HBM，往返搬运约 16 GiB；把内置的 F.gelu 放在旁边一起剖析，只看到一颗融合核函数 GeluCUDAKernelImpl。只读一次，在寄存器里算八步，再写回一次，总共 2 GiB。",
     "tts": "Pull up the PyTorch profiler on manual gelu, and the mystery vanishes immediately. Eager PyTorch dispatches your expression one primitive AST node at a time, launching eight separate CUDA kernels: five multiplications, two additions, and one hyperbolic tangent! Every single kernel reads a gigabyte input from HBM and writes a gigabyte intermediate back to HBM, moving roughly sixteen gigabytes across memory. Profile built-in F dot gelu right beside it, and you see one solitary fused kernel, GeluCUDAKernelImpl: one read in, eight register ops, one write out!",
     "emotion": "E4",
     "kind": "reveal",
@@ -262,7 +262,7 @@
   },
   {
     "id": "global_thread_index_and_bounds_guard",
-    "sub": "打开源码 gelu.cu，用 global 修饰符声明设备核函数 gelu kernel，传入输入浮点指针 in、输出指针 out 和总元素数 num elements。线程醒来第一行黄金公式，就是用块号 blockIdx.x 乘块宽 blockDim.x 再加块内线程号 threadIdx.x，算出全局平坦下标 i！紧接着第二行必须加上越界护栏 if (i < num elements)，防止尾块多余线程乱踩相邻显存！",
+    "sub": "打开源码 gelu.cu，用 __global__ void 声明设备核函数 gelu_kernel，参数是浮点指针 in 和 out，以及整数 num_elements。网格里任意一条线程醒来后，都要算出自己唯一的全局平坦下标，用的是 CUDA 的基础坐标公式。i 等于块号 blockIdx.x 乘块宽 blockDim.x，再加上块内线程号 threadIdx.x。算完下标，马上检查是否越界。只有满足 i < num_elements 才执行运算，这样，最后一块里多出来的线程就不会写坏相邻的 HBM 数据。",
     "tts": "Inside source file gelu dot C U, mark the GPU entry point with double-underscore global void gelu kernel, accepting raw float pointers in and out alongside integer num elements. When any thread wakes up inside the grid, it computes its unique flat index through CUDA's foundational coordinate equation: integer i equals blockIdx dot x times blockDim dot x plus threadIdx dot x. Immediately guard the body with if i is strictly less than num elements, preventing leftover threads in the final block from corrupting neighboring HBM.",
     "emotion": "E3",
     "kind": "number",
@@ -271,7 +271,7 @@
   },
   {
     "id": "register_fusion_inside_gelu_cu",
-    "sub": "越界检查之内，算子融合浓缩在短短一行 C++ 赋值语句里：in[i] 从 HBM 抓入一个浮点数放进私有寄存器，随后三次方、乘系数、加本身、乘 0.79788456、求双曲正切、加 1 再乘 0.5 倍原值，整串八步算术全在纳秒级寄存器内一气呵成，最后由 out[i] 把答案写回 HBM！八趟仓库苦差事，瞬间压成了一读一写。",
+    "sub": "通过边界检查后，所有算子就融合在一起，只要写一行 C++ 赋值语句。in[i] 从全局 HBM 读出一个浮点数，直接存进这个线程的私有寄存器。此后的运算都不用再访问 HBM。SM 先在寄存器里算出 x 的三次方，乘以 0.044715，再加上 x，再把结果乘以 0.79788456。求双曲正切、加 1，再乘以 0.5 倍的 x，最后由 out[i] 把结果一次写回 HBM。八趟仓库苦差事，瞬间压成了一读一写。",
     "tts": "Inside that boundary check, complete operator fusion happens in one concise C assignment. Indexing in of i fetches one float from global HBM straight into a fast thread-local register. Without ever touching HBM again, the SM cubes that register value, multiplies by zero point zero four four seven one five, adds X, scales by zero point seven nine seven eight eight four five six, evaluates tanh, multiplies by half X, and writes out of i back to HBM once. Eight warehouse trips shrink to one.",
     "emotion": "E3",
     "kind": "prose",
@@ -298,7 +298,7 @@
   },
   {
     "id": "load_inline_jit_compilation_pipeline",
-    "sub": "怎样在 Python 脚本里免去繁琐工程配置，当场调用 gelu.cu？用 PyTorch 内置的 load inline 就行！只需传入 CUDA 源码字符串、一句 C++ 函数声明与 -O2 优化标志，后台便自动唤起 nvcc 编译出动态库并绑定为 Python 函数。跑一遍 check equal 核对随机张量，手写裸 CUDA 核函数与原版结果严丝合缝！",
+    "sub": "怎样才能直接编译并导入 gelu.cu，在 Python 脚本里调用它，还省去单独编写 CMake 文件？PyTorch 提供了 torch.utils.cpp_extension.load_inline。传入 CUDA 源码字符串、一行 C++ 函数前向声明，再指定编译标志 -O2 和构建目录 var/cuda_gelu。PyTorch 在后台调用英伟达的 nvcc 编译器，当场把编译结果链接成 Python 扩展模块，并返回可以直接调用的 cuda_gelu 函数。随即用 check_equal 核对两版在随机张量上的结果。",
     "tts": "How do you compile and import gelu dot C U straight inside a Python script without writing external CMake files? PyTorch provides torch utils cpp extension load inline. Pass your CUDA source string, a one-line C plus plus forward declaration, compiler flag dash O two, and build folder var slash cuda gelu. Behind the scenes, PyTorch invokes NVIDIA's nvcc compiler, links a Python extension module on the fly, and hands back a callable cuda gelu function verified immediately with check equal.",
     "emotion": "E2",
     "kind": "prose",
@@ -361,7 +361,7 @@
   },
   {
     "id": "masked_block_load_and_exponential_tanh",
-    "sub": "若总长度不能被 1024 整除怎么办？不用写分支，直接用 mask = offsets < num elements 造出布尔掩码向量：界内为真、越界为假！随后执行指针向量加法 tl.load(x ptr + offsets, mask=mask) 整块拉进片上；用指数恒等式 (exp(2a)-1)/(exp(2a)+1) 搭配 tl.exp 算出近似 GELU，最后调 tl.store 带掩码一次性写回 HBM！",
+    "sub": "张量长度没有固定值，很难恰好被 1024 整除。用 mask = offsets < num_elements 计算布尔掩码向量。有效元素标为真，尾部越界的位置标为假。指针加上偏移量，也就是 x_ptr + offsets，就得到一整块元素的全局地址。tl.load 按掩码把有效的浮点数读到片上。双曲正切可以用指数来算，用 tl.exp 求出 (exp(2a)-1)/(exp(2a)+1)。在寄存器里算出 GELU 的结果 y，最后调 tl.store 带掩码一次性写回 HBM！",
     "tts": "Because arbitrary tensor lengths rarely divide one thousand twenty-four evenly, compute boolean vector mask equals offsets less than num elements, marking valid entries true and out-of-bounds tail lanes false. Pointer arithmetic x ptr plus offsets builds an entire block of global addresses, and tl dot load pulls those floats onto the chip under that mask. Expressing tanh of A via tl dot exp of two A minus one divided by exp of two A plus one, we compute Y in registers and call masked tl dot store once.",
     "emotion": "E3",
     "kind": "prose",
@@ -370,7 +370,7 @@
   },
   {
     "id": "triton_interpret_debugging_vs_speed_trap",
-    "sub": "跑分前牢记两条实战贴士：第一，打开环境变量 TRITON INTERPRET=1，就能用普通 Python 调试器在 CPU 上逐行单步跟踪核函数，亲眼检查 offsets 和 mask；第二，正式测速前务必把 TRITON INTERPRET 关回 0！否则代码只会用慢速解释模式模拟，根本不会生成真正的 GPU 机器码。",
+    "sub": "Percy 分享了两条 Triton 使用经验，跑分前就用得上。第一，把环境变量 TRITON_INTERPRET 设为 1，就能用普通 Python 调试器在 CPU 上逐行单步跟踪核函数，像看 NumPy 数组一样检查 pid、offsets 和 mask。第二，把 TRITON_INTERPRET 改回 0，再开始测速。解释模式在主机 CPU 上逐块模拟，速度慢，也不会生成 PTX。而 JIT 模式会编译出原生 GPU 代码，速度几乎和 PyTorch 内置实现一样快。",
     "tts": "Percy shares two practical Triton habits before running benchmarks. First, setting environment variable Triton interpret equal to one lets you step line by line through your kernel with a normal Python debugger on CPU, inspecting pid, offsets, and masks directly like NumPy arrays. Second, always flip Triton interpret back to zero before timing! Interpret mode emulates blocks slowly on the host CPU and generates zero PTX, whereas JIT mode compiles native GPU code that runs nearly as fast as built-in PyTorch.",
     "emotion": "E2",
     "kind": "prose",
@@ -379,7 +379,7 @@
   },
   {
     "id": "python_on_gpu_illusion_q",
-    "sub": "看到这里，台下同学立刻举手发问：显卡上显然没有装 Python 解释器！当我们在 @triton.jit 里写下一行看似把 1024 个元素同时装进变量 x 的 tl.load 时，硅片底层到底发生了什么？这 1024 个数是进了共享内存还是寄存器？每条硬件线程实际分担几个元素？等待 HBM 读取时 SM 难道在干等吗？",
+    "sub": "讲到这里，一位同学举手发问。这个问题直指 Triton 的工作原理。显卡上显然没有装 Python 解释器！当我们在 @triton.jit 里写下 x = tl.load(x_ptr + offsets)，一次加载 1024 个元素时，硅片底层到底发生了什么？这些数据会先经过共享内存，还是直接进入线程的寄存器？每条硬件线程实际分担几个元素？等待 HBM 读取时 SM 难道在干等吗？",
     "tts": "Right at that moment in class, a student asked the exact question that unlocks how Triton really works. NVIDIA SMs obviously do not run a Python interpreter! When our Python function writes X equals tl dot load of x ptr plus offsets across one thousand twenty-four elements, what physically happens on silicon? Does X stage through shared memory or go straight into registers, how many elements does one hardware thread process, and does the SM stall waiting on HBM?",
     "emotion": "E1",
     "kind": "question",
@@ -388,7 +388,7 @@
   },
   {
     "id": "ptx_virtual_isa_and_register_anatomy",
-    "sub": "Percy 当场从编译缓存调出了 Triton 生成的 PTX 汇编！PTX 即「并行线程执行指令集」，是英伟达 GPU 的虚拟汇编。打开文件真相大白：「线程块」抽象已被编译器彻底拆解还原为单线程指令流！每条线程靠特殊寄存器 %ctaid.x 认领块号、%tid.x 认领线程号；而 ld.global 根本没绕道共享内存，直接把 HBM 数据装进了 %f 浮点寄存器！",
+    "sub": "Percy 打开了 Triton 的编译缓存，从里面调出生成的 PTX。PTX 即「并行线程执行指令集」，是英伟达 GPU 的虚拟汇编。看一眼 PTX 就能明白，Python 代码其实是写给编译器的规格说明。「线程块」抽象已被编译器彻底拆解还原为单线程指令流！每条线程靠特殊寄存器 %ctaid.x 认领块号、%tid.x 认领线程号；ld.global 从 HBM 读出浮点数，直接放进每条线程的 %f 寄存器，整个过程都不经过共享内存。",
     "tts": "Instead of guessing, Percy opened Triton's compiler cache and printed the generated PTX, NVIDIA's Parallel Thread Execution virtual assembly language! Looking at the PTX reveals that our Python code was a specification for the compiler: the thread-block view has been compiled completely down into single-thread assembly reading special registers percent ctaid dot x for block index and percent tid dot x for thread index. Instruction ld dot global streams floats directly from HBM into per-thread percent F registers, touching zero shared memory!",
     "emotion": "E4",
     "kind": "reveal",
@@ -487,7 +487,7 @@
   },
   {
     "id": "why_subtle_gaps_remain_among_fused_four",
-    "sub": "课堂上有同学追问：既然都是一次读写融合，为什么内置版、编译版、手写 Triton 和手写 CUDA 之间还会差零点几毫秒？原因在于三个微观细节：一是手写 Triton 用指数加减除法拼出 tanh，比底层近似指令多几拍算术；二是初版 CUDA 少了四路向量化宽加载；三是跨 A100 与 B200 代际时编译器启发式策略各有侧重。",
+    "sub": "课堂上有同学追问：既然都是一次读写融合，为什么这四种实现还会差零点几毫秒？前两种是内置的 F.gelu 和经 torch.compile 编译的版本，另两种是手写的 Triton 和 CUDA。原因在于三个微观细节：一是手写的 Triton 核函数要自己算 tanh，用到 tl.exp 和除法，比直接调用硬件 tanh 指令多几步。二是初版 CUDA 少了四路向量化宽加载；三是跨 A100 与 B200 代际时编译器启发式策略各有侧重。但四种实现有一点相同：它们都拿到了算子融合带来的绝大部分加速收益。",
     "tts": "During classroom Q and A, a sharp student asked why small tenths-of-a-millisecond gaps still separated built-in F dot gelu, torch dot compile, hand-written Triton, and hand-written CUDA. Three low-level factors explain those nuances: our hand-written Triton kernel synthesized tanh from tl dot exp and division rather than calling hardware tanh directly, our minimal CUDA kernel lacked float-four vectorized loads, and compiler tuning varies across A100 versus B200 hardware. Yet all four captured the overwhelming majority of the fusion speedup.",
     "emotion": "E3",
     "kind": "prose",
@@ -550,7 +550,7 @@
   },
   {
     "id": "numerical_stability_subtracting_row_max",
-    "sub": "先看课堂代码里的朴素实现 manual softmax，重温数值稳定铁律：拿第二行 [0, 0, 100] 试算，若直接求 e 的 100 次方，数值高达 2.69 × 10⁴³，当场冲破单精度上限 3.4 × 10³⁸ 变成无穷大，无穷除以无穷炸出 NaN！因此标准写法必须分五步：先求每行最大值 x max，全行减去最大值把峰值锚定在 0，再求指数、按行求和并逐项相除。",
+    "sub": "先看课堂代码里的朴素实现 manual softmax，重温数值稳定铁律：拿 2×3 矩阵的第二行 [0, 0, 100] 试算。为什么不能直接用 exp(x) 除以 sum(exp(x))？因为光是 e 的 100 次方，结果就高达 2.69 × 10⁴³，当场冲破单精度上限 3.4 × 10³⁸ 变成无穷大，无穷除以无穷炸出 NaN！因此标准写法必须分五步：先求每行最大值 x max，全行减去最大值把峰值锚定在 0，再求指数、按行求和并逐项相除。",
     "tts": "Inspect manual softmax in lecture zero six dot P Y on Percy's two-by-three matrix whose second row holds zero, zero, one hundred. Why not compute exp of X over sum of exp of X directly? Because E to the one hundred hits two point six nine times ten to the forty-third, overflowing float thirty-two into infinity over infinity, or NaN! Safe Softmax requires five steps: compute row max, subtract that max so peaks sit at zero, exponentiate, sum each row, and divide.",
     "emotion": "E3",
     "kind": "number",
@@ -577,7 +577,7 @@
   },
   {
     "id": "row_stride_pointer_arithmetic_2d",
-    "sub": "再看二维矩阵在平坦显存里的指针寻址。启动器除了传首地址 x ptr、y ptr，还传入了行步长 x.stride(0) 与 y.stride(0)，记录往下跨一行需跳过多少元素（连续矩阵里等于列数 N）。核函数醒来后由 row idx = tl.program id(0) 领到行号，用 x ptr + row idx * x row stride 跳到本行开头，再加上 0 到 BLOCK SIZE-1 的列偏移向量锁定全行！",
+    "sub": "我们来看看如何用指针对二维矩阵寻址。这里看的是 Triton 的 Softmax 核函数，可以对照 Triton 官方的融合 Softmax 教程来读。启动器除了传入首地址 x_ptr、y_ptr，还传入了行步长 x.stride(0) 与 y.stride(0)，记录往下跨一行需跳过多少元素（连续矩阵里等于列数 N）。核函数通过 row_idx = tl.program_id(0) 领到行号。x_ptr 加上 row_idx * x_row_stride，就指向本行的第 0 列。再加上 tl.arange(0, BLOCK_SIZE) 给出的偏移量，就覆盖了所有列。",
     "tts": "Trace the two-dimensional pointer arithmetic inside triton softmax kernel, following Triton's fused-softmax tutorial. Alongside base pointers x ptr and y ptr, our host wrapper passes x dot stride zero and y dot stride zero, telling us how many memory slots advance down one row. When block row idx equals tl dot program id zero wakes up, x start ptr equals x ptr plus row idx times x row stride lands on column zero, and adding tl dot arange zero to BLOCK SIZE spans every column.",
     "emotion": "E3",
     "kind": "number",
@@ -586,7 +586,7 @@
   },
   {
     "id": "softmax_mask_padding_trap_q",
-    "sub": "加载整行数据时，藏着第六幕最精妙的数值陷阱！假设每行有 num cols = 3000 列，向上取 2 的幂次后 BLOCK SIZE = 4096，行尾多出 1096 个被掩码拦住的空槽位。倘若调 tl.load 时按惯例把掩码外的默认填充值设为 0.0，而这一行真实的 3000 个注意力分数偏偏全是负数 -5.0——这 1096 个混进来的 0.0 会把求最大值和求指数和搅乱成什么样？",
+    "sub": "用带掩码的 tl.load 加载一整行时，藏着一个数值陷阱。初次编写归约核函数的人，几乎都会在这里出错。假设每行有 num cols = 3000 列，向上取 2 的幂次后 BLOCK SIZE = 4096，每行因此多出 1096 个位置，这些行尾的填充位置都被掩码挡住了。假如这一行的 3000 个真实分数恰好全是 -5.0，掩码外的 1096 个位置却都填成 0.0，那么 tl.max 求最大值、tl.sum 求指数和时，各会出什么问题？",
     "tts": "Right at the masked tl dot load call sits a deceptively subtle bug that catches almost everyone the first time they write a reduction kernel. Suppose your matrix has three thousand columns, so next power of two rounds BLOCK SIZE up to four thousand ninety-six, leaving one thousand ninety-six masked padding slots at the end of every row. If all three thousand real logits in that row happen to equal minus five point zero, and masked lanes default to zero point zero, what goes wrong inside both tl dot max and tl dot sum?",
     "emotion": "E1",
     "kind": "question",
@@ -649,7 +649,7 @@
   },
   {
     "id": "baby_tiling_iterative_row_sum_kernel",
-    "sub": "进入第七幕，Percy 先用名为「迷你分块 Baby Tiling」的行求和核函数现场搭桥！假设一行有 4096 列，而块宽 BLOCK SIZE 固定为 1024：依然让一个线程块负责一整行，但在核函数内放进一个 for 循环，让起点按 0、1024、2048、3072 依次横扫四个瓦片！比如 4 条线程先读入 [3,1,4,1]，下一轮加上 [5,9,2,6] 累加成 [8,10,6,7]，扫完全行后再调一次 tl.sum 写出标量！",
+    "sub": "进入第七幕，Percy 先用名为「迷你分块 Baby Tiling」的行求和核函数现场搭桥！假设一行有 4096 列，而块宽 BLOCK SIZE 固定为 1024：依然让一个线程块负责一整行，依次扫过起点为 0、1024、2048、3072 的四块数据，用核函数里的一个 for 循环就够了。想象 4 条线程先把片上累加器初始化为零。第 0 块读入 [3,1,4,1]，下一轮加上 [5,9,2,6] 累加成 [8,10,6,7]，扫完全行后再调一次 tl.sum 写出标量！",
     "tts": "Act Seven opens with Percy's baby tiling example: computing a row sum when a row has four thousand ninety-six columns while BLOCK SIZE is capped at one thousand twenty-four. One Triton block still owns one full row, stepping across four sequential tiles inside a for loop! Picture four threads initializing an on-chip accumulator to zero: tile zero loads three, one, four, one, tile one adds five, nine, two, six to reach eight, ten, six, seven, and one final tl dot sum reduces the vector.",
     "emotion": "E3",
     "kind": "number",
@@ -685,7 +685,7 @@
   },
   {
     "id": "triton_matmul_2d_pointers_and_epilogue_fusion",
-    "sub": "裸 CUDA 写高性能分块矩阵乘动辄几百行，而在 Triton 里核心骨架仅十几行！每个块领到二维块坐标 (m, n)，在片上建一块全零 FP32 累加阵 acc；for 循环沿 K 轴步进，两次 tl.load 抓进小块 a、b，一句 tl.dot(a, b) 直接唤醒硬件张量核累加进 acc！更妙的是，趁写出 HBM 前结果还在寄存器里，顺手挂上 ReLU 或 GELU，当场白送零带宽开销的尾声融合！",
+    "sub": "用裸 CUDA 写高性能分块矩阵乘，往往要写上几百行代码。而在 Triton 里核心骨架仅十几行！每个块负责输出矩阵里位置为 (m, n) 的一块。它把 FP32 累加块 acc 初始化为零，放在片上，再沿 K 轴以 BLOCK_K 为步长循环。两次 tl.load 抓进小块 a、b，累加时，调用 tl.dot(a, b)，让硬件张量核把乘积加进 acc，再把 A、B 两个指针各沿自己的步长向前移动。更妙的是，趁写出 HBM 前结果还在寄存器里，顺手挂上 ReLU 或 GELU，当场白送零带宽开销的尾声融合！",
     "tts": "Competitive tiled GEMM in raw CUDA takes hundreds of lines, whereas Triton captures the loop cleanly. A block wakes up owning output tile M, N, zeroes a float thirty-two accumulator tile on chip, and loops across K by BLOCK K: load tile A, load tile B, accumulate tl dot dot of A and B on hardware Tensor Cores, and advance both stride pointers! Right before tl dot store writes C out, applying ReLU or GELU in registers gives epilogue fusion for free!",
     "emotion": "E3",
     "kind": "prose",
@@ -703,7 +703,7 @@
   },
   {
     "id": "ninety_vs_fifty_four_blocks_l2_swizzling_reveal",
-    "sub": "算清共享边长高下立判！方案一横扫 1 × 9 长条时，9 个输出块共用 A 的同一行（读 9 块 A），却要拉取 B 里互不重叠的 9 整列（读 81 块 B），总计加载 9 + 81 = 90 块！方案二排成 3 × 3 方格时，只需读 A 的 3 行（27 块）加 B 的 3 列（27 块），合计仅 54 块！一行算术都没改，光靠把块号重排成二维超组，就凭空砍掉 40% 的显存读取！",
+    "sub": "数一数进入 L2 缓存的不同数据条带，两种排法的差距就很清楚了。方案一横扫 1 × 9 长条时，9 个输出块共用 A 的同一行（读 9 块 A），却要拉取 B 里互不重叠的 9 整列（读 81 块 B），算上 A 的 9 块，再加上 B 的 81 块，一共要从 HBM 加载 90 块。方案二还是用同样的 9 个输出块，这回把它们排成 3 × 3 的方格。只需读矩阵 A 的 3 行，合计 27 个分块，再读 B 的 3 列，也是 27 块。两边合计只从 HBM 加载 54 块。把程序编号重排成这样的方格，用 GROUP_SIZE_M 控制分组大小，就凭空砍掉 40% 的显存读取！",
     "tts": "Tally up the unique strips entering L2 cache, and the difference is dramatic! Sweeping a one-by-nine row strip reuses one row of nine A tiles, yet touches nine separate columns of nine B tiles, costing nine plus eighty-one equals ninety HBM tile loads! Grouping those exact same nine blocks into a three-by-three square touches three rows of A, twenty-seven tiles, plus three columns of B, twenty-seven tiles, for only fifty-four HBM loads! Simply swizzling program IDs into grouped squares with group size M cuts off-chip HBM reads by forty percent.",
     "emotion": "E4",
     "kind": "reveal",
@@ -712,7 +712,7 @@
   },
   {
     "id": "assembling_flashattention2_for_assignment2",
-    "sub": "回头看今天攒齐的三块拼图：逐元素融合、单遍在线 Softmax 归约、二维张量核分块 tl.dot——三者严丝合缝扣在一起，正是第二次大作业要亲手实现的皇冠明珠：FlashAttention-2！外层每个 Triton 块驻守一块查询分片 Q，内层循环流式扫过键值分片 K、V：片上算 QK 转置点积、在线修正最大值与分母、当场乘 V 累加输出——全程绝不把 N×N 注意力矩阵写回 HBM！",
+    "sub": "现在把今天这节课合起来看，一步步走到这里，三块拼图就凑齐了。逐元素算子的融合、在线 Softmax 的逐行归约、二维张量核分块 tl.dot——三者严丝合缝扣在一起，正是第二次大作业要亲手实现的皇冠明珠：用 Triton 实现的 FlashAttention-2！每个 Triton 程序负责一块查询数据，把这块 Q 一直留在片上。再在 SRAM 里循环扫过键和值的分块 K、V。用 tl.dot 计算 Q 乘 K 的转置，在线更新每一行的最大值，再按新的最大值重标定分母的累加和。随后在寄存器里累加 P 与 V 的乘积。这样就省去了一次平方规模的写入，整张 N×N 注意力矩阵都不必存进 HBM。",
     "tts": "Step back now, and notice that our entire progression today, elementwise fusion, Online Softmax row reduction, and tiled Tensor Core tl dot dot, snaps directly together to build the centerpiece of Assignment Two: FlashAttention-2 in Triton! Each Triton program pins a query tile Q on chip, loops across key and value tiles K and V in SRAM, computes Q K transpose via tl dot dot, rescales running row maxima and denominators online, and accumulates P dot V in registers without ever writing the quadratic N-by-N attention matrix to HBM!",
     "emotion": "E3",
     "kind": "prose",
@@ -739,7 +739,7 @@
   },
   {
     "id": "percy_grand_synthesis_single_gpu_mastery",
-    "sub": "回望第六讲全程，万千细节最终收束为一条通透的第一性原理：高层编程模型干净整齐，底层物理硅片却受限于固定 SM 数、32 路存储体、缓存行与陡峭的存储层级。我们用测速与剖析照亮黑盒，再紧扣「最小化显存搬运」祭出双剑合璧：靠「算子融合」砍断郊区仓库无效往返，靠「片上分块」在方寸操作台上喂饱张量核！",
+    "sub": "回头看第六讲一路走过的七幕，万千细节最终收束为一条通透的第一性原理：在 PyTorch 和 Triton 里，编程抽象既简洁又像是没有边界，芯片上的 SM 数量却是有限的。每个线程束有 32 条线程，共享内存还分成多个存储体。片上 SRAM 容量小，访问远处的 HBM 时带宽又会骤降。测速能画出性能随规模变化的曲线，剖析能看出启动了哪些核函数，PTX 则能看清每条指令怎样操作寄存器。最重要的是把计算安排好，尽量减少 HBM 的读写。靠「算子融合」砍断郊区仓库无效往返，再把矩阵分块，让共享内存和 L2 缓存里的数据得到复用。",
     "tts": "Step back across all seven acts of Lecture Six, and every lesson distills into one enduring systems principle. Programming abstractions like PyTorch and Triton feel clean and boundless, whereas real silicon enforces finite SMs, thirty-two-thread warps, shared-memory banks, and a steep bandwidth cliff between tiny on-chip SRAM and distant HBM. Benchmarking charts scaling, profiling exposes kernel launches, and PTX reveals exact register execution. Above all, organize computation to minimize HBM traffic: fuse operators onto the workbench, and tile matrices across shared memory and L2.",
     "emotion": "E3",
     "kind": "prose",

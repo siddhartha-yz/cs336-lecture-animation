@@ -1,0 +1,964 @@
+{
+  "title": "手写算子核函数：性能剖析、CUDA 与 Triton 实战",
+  "lecture": 6,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "l06-40m-act6",
+  "scenes": [
+    {
+      "id": "beyond_elementwise_why_softmax_couples_columns",
+      "kind": "body",
+      "title": "告别逐元素孤岛 · Beyond Elementwise",
+      "apparatus": "elementwise-to-row-reduction",
+      "frames": 1674,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        919,
+        1596
+      ],
+      "cues": {
+        "open": 0,
+        "gelu": 156,
+        "isolated": 299,
+        "couple": 669,
+        "row": 912,
+        "matrix": 945,
+        "attention": 1026,
+        "probability": 1138,
+        "output": 1310,
+        "max": 1453,
+        "sum": 1509,
+        "broadcast": 1584
+      },
+      "captions": [
+        [
+          5,
+          71,
+          "欢迎来到第六幕！"
+        ],
+        [
+          71,
+          201,
+          "如果说 GELU 只是核函数的新手村——"
+        ],
+        [
+          201,
+          549,
+          "因为元素间各自为政、互不通信——"
+        ],
+        [
+          549,
+          806,
+          "那么 Softmax 才真正拉开了并行归约的大幕。"
+        ],
+        [
+          806,
+          1244,
+          "在自注意力分数与词表概率层，我们要对 M × N 矩阵的每一行做指数归一化："
+        ],
+        [
+          1244,
+          1397,
+          "同行里每一个输出值，"
+        ],
+        [
+          1397,
+          1565,
+          "都紧紧绑着整行全部 N 个元素的最大值与指数总和，"
+        ],
+        [
+          1565,
+          1674,
+          "再也没法各扫门前雪了！"
+        ]
+      ]
+    },
+    {
+      "id": "numerical_stability_subtracting_row_max",
+      "kind": "body",
+      "title": "指数上溢崩盘 · exp(100) → inf / NaN",
+      "apparatus": "two-rows-two-exponential-paths",
+      "frames": 1802,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1060,
+        1724
+      ],
+      "cues": {
+        "open": 0,
+        "matrix": 246,
+        "second": 346,
+        "direct": 457,
+        "exp": 558,
+        "value": 835,
+        "limit": 986,
+        "infinity": 1114,
+        "nan": 1288,
+        "safe": 1296,
+        "max": 1491,
+        "shift": 1515,
+        "expSafe": 1646,
+        "sum": 1710,
+        "divide": 1742
+      },
+      "captions": [
+        [
+          0,
+          246,
+          "先看课堂代码里的朴素实现 manual softmax，重温数值稳定铁律："
+        ],
+        [
+          246,
+          457,
+          "拿 2×3 矩阵的第二行 [0, 0, 100] 试算。"
+        ],
+        [
+          457,
+          702,
+          "为什么不能直接用 exp(x) 除以 sum(exp(x))？"
+        ],
+        [
+          702,
+          827,
+          "因为光是 e 的 100 次方，"
+        ],
+        [
+          827,
+          986,
+          "结果就高达 2.69 × 10⁴³，"
+        ],
+        [
+          986,
+          1114,
+          "当场冲破单精度上限 3.4 × 10³⁸ 变成无穷大，"
+        ],
+        [
+          1114,
+          1296,
+          "无穷除以无穷炸出 NaN！"
+        ],
+        [
+          1296,
+          1447,
+          "因此标准写法必须分五步："
+        ],
+        [
+          1447,
+          1515,
+          "先求每行最大值 x max，"
+        ],
+        [
+          1515,
+          1646,
+          "全行减去最大值把峰值锚定在 0，"
+        ],
+        [
+          1646,
+          1802,
+          "再求指数、按行求和并逐项相除。"
+        ]
+      ]
+    },
+    {
+      "id": "counting_hbm_bytes_in_manual_softmax",
+      "kind": "body",
+      "title": "朴素八倍搬运 · 5MN Reads + 3MN Writes",
+      "apparatus": "five-pass-transfer-ledger",
+      "frames": 1648,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        998,
+        1542,
+        1620
+      ],
+      "cues": {
+        "open": 0,
+        "max": 447,
+        "sub": 566,
+        "exp": 761,
+        "sum": 917,
+        "div": 1083,
+        "account": 1246,
+        "total": 1383,
+        "ideal": 1499,
+        "gain": 1578
+      },
+      "captions": [
+        [
+          38,
+          234,
+          "这五步拆开写在原生 PyTorch 里有多伤带宽？"
+        ],
+        [
+          234,
+          447,
+          "跟着 Percy 逐行清点 M × N 矩阵的 HBM 读写账："
+        ],
+        [
+          447,
+          566,
+          "求行最大读 MN 写 M；"
+        ],
+        [
+          566,
+          761,
+          "广播减最大读 MN+M 写 MN；"
+        ],
+        [
+          761,
+          917,
+          "求指数读 MN 写 MN；"
+        ],
+        [
+          917,
+          1083,
+          "行求和读 MN 写 M；"
+        ],
+        [
+          1083,
+          1246,
+          "广播相除读 MN+M 写 MN！"
+        ],
+        [
+          1246,
+          1383,
+          "五步合计高达 5MN+M 次读加 3MN+2M 次写，"
+        ],
+        [
+          1383,
+          1459,
+          "约 8MN 次显存搬运！"
+        ],
+        [
+          1459,
+          1550,
+          "而理想极限只需一读一写共 2MN——"
+        ],
+        [
+          1550,
+          1648,
+          "整整 4 倍带宽加速空间！"
+        ]
+      ]
+    },
+    {
+      "id": "one_row_per_block_mapping_insight",
+      "kind": "body",
+      "title": "一行映射一线程块 · 1 Row = 1 Triton Block",
+      "apparatus": "independent-row-to-program-placement",
+      "frames": 1515,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        880,
+        1464
+      ],
+      "cues": {
+        "open": 0,
+        "boundaries": 421,
+        "separate": 469,
+        "within": 730,
+        "couple": 850,
+        "split": 1081,
+        "place": 1155,
+        "grid": 1243,
+        "width": 1324,
+        "pad": 1408
+      },
+      "captions": [
+        [
+          37,
+          280,
+          "怎样在 Triton 里拿下这 4 倍提速？"
+        ],
+        [
+          280,
+          469,
+          "秘诀在于把数学独立性与硬件边界对齐！"
+        ],
+        [
+          469,
+          625,
+          "记住不同线程块之间无法共享片上内存；"
+        ],
+        [
+          625,
+          980,
+          "恰巧 Softmax 同行内部紧密耦合，"
+        ],
+        [
+          980,
+          1081,
+          "不同行之间却完全独立！"
+        ],
+        [
+          1081,
+          1148,
+          "于是最佳映射呼之欲出："
+        ],
+        [
+          1148,
+          1243,
+          "让每个 Triton 线程块独自包干矩阵的一整行！"
+        ],
+        [
+          1243,
+          1306,
+          "网格设为行数 M，"
+        ],
+        [
+          1306,
+          1397,
+          "再用 next power of two(N) 把块宽对齐到 2 的幂次，"
+        ],
+        [
+          1397,
+          1515,
+          "将整行一次钉在单个 SM 片上！"
+        ]
+      ]
+    },
+    {
+      "id": "row_stride_pointer_arithmetic_2d",
+      "kind": "body",
+      "title": "行步长跨跃寻址 · row_idx * x_row_stride",
+      "apparatus": "strided-row-to-flat-memory",
+      "frames": 1951,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1050,
+        1810
+      ],
+      "cues": {
+        "open": 0,
+        "matrix": 77,
+        "flat": 139,
+        "base": 588,
+        "stride": 792,
+        "step": 1105,
+        "pid": 1305,
+        "jump": 1399,
+        "land": 1610,
+        "fan": 1752,
+        "spans": 1840
+      },
+      "captions": [
+        [
+          0,
+          236,
+          "我们来看看如何用指针对二维矩阵寻址。"
+        ],
+        [
+          236,
+          426,
+          "这里看的是 Triton 的 Softmax 核函数，"
+        ],
+        [
+          426,
+          547,
+          "可以对照 Triton 官方的融合 Softmax 教程来读。"
+        ],
+        [
+          547,
+          709,
+          "启动器除了传入首地址 x_ptr、y_ptr，"
+        ],
+        [
+          709,
+          946,
+          "还传入了行步长 x.stride(0) 与 y.stride(0)，"
+        ],
+        [
+          946,
+          1105,
+          "记录往下跨一行需跳过多少元素"
+        ],
+        [
+          1105,
+          1185,
+          "（连续矩阵里等于列数 N）。"
+        ],
+        [
+          1185,
+          1399,
+          "核函数通过 row_idx = tl.program_id(0) 领到行号。"
+        ],
+        [
+          1399,
+          1610,
+          "x_ptr 加上 row_idx * x_row_stride，"
+        ],
+        [
+          1610,
+          1729,
+          "就指向本行的第 0 列。"
+        ],
+        [
+          1729,
+          1951,
+          "再加上 tl.arange(0, BLOCK_SIZE) 给出的偏移量，就覆盖了所有列。"
+        ]
+      ]
+    },
+    {
+      "id": "softmax_mask_padding_trap_q",
+      "kind": "question",
+      "title": "填零如何双重污染 · Why other=0.0 Breaks?",
+      "apparatus": "masked-row-with-unresolved-reductions",
+      "frames": 1764,
+      "holdFrames": 180,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1090,
+        1714
+      ],
+      "cues": {
+        "open": 0,
+        "load": 67,
+        "cols": 600,
+        "block": 795,
+        "padding": 922,
+        "valid": 1232,
+        "minus": 1348,
+        "zero": 1522,
+        "ask": 1590,
+        "max": 1684,
+        "sum": 1731
+      },
+      "captions": [
+        [
+          0,
+          248,
+          "用带掩码的 tl.load 加载一整行时，藏着一个数值陷阱。"
+        ],
+        [
+          248,
+          510,
+          "初次编写归约核函数的人，几乎都会在这里出错。"
+        ],
+        [
+          510,
+          673,
+          "假设每行有 num cols = 3000 列，"
+        ],
+        [
+          673,
+          902,
+          "向上取 2 的幂次后 BLOCK SIZE = 4096，"
+        ],
+        [
+          902,
+          1011,
+          "每行因此多出 1096 个位置，"
+        ],
+        [
+          1011,
+          1189,
+          "这些行尾的填充位置都被掩码挡住了。"
+        ],
+        [
+          1189,
+          1440,
+          "假如这一行的 3000 个真实分数恰好全是 -5.0，"
+        ],
+        [
+          1440,
+          1590,
+          "掩码外的 1096 个位置却都填成 0.0，"
+        ],
+        [
+          1590,
+          1764,
+          "那么 tl.max 求最大值、tl.sum 求指数和时，各会出什么问题？"
+        ]
+      ]
+    },
+    {
+      "id": "minus_infinity_neutral_element_reveal",
+      "kind": "body",
+      "title": "填零劫持峰值与分母 · exp(0) = 1 Pollution",
+      "apparatus": "neutral-element-dual-reduction",
+      "frames": 1940,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        946,
+        1867
+      ],
+      "cues": {
+        "open": 0,
+        "pollute": 113,
+        "first": 237,
+        "badMax": 378,
+        "expOne": 710,
+        "ghost": 818,
+        "den": 1000,
+        "other": 1157,
+        "answer": 1226,
+        "neutral": 1556,
+        "goodMax": 1635,
+        "goodExp": 1700,
+        "zero": 1830
+      },
+      "captions": [
+        [
+          36,
+          237,
+          "后果是双重污染！"
+        ],
+        [
+          237,
+          378,
+          "首先 0 大于 -5，"
+        ],
+        [
+          378,
+          535,
+          "tl.max 会误把填充位 0 当成全行最大值；"
+        ],
+        [
+          535,
+          801,
+          "更糟的是 e 的 0 次方等于 1.0，"
+        ],
+        [
+          801,
+          1075,
+          "求和分母里会白白混进 1096 个幽灵般的 1！"
+        ],
+        [
+          1075,
+          1157,
+          "怎样让越界槽位在两次归约中同时隐形？"
+        ],
+        [
+          1157,
+          1313,
+          "Percy 写出了标准答案：other=float('-inf')，"
+        ],
+        [
+          1313,
+          1437,
+          "填入负无穷！"
+        ],
+        [
+          1437,
+          1665,
+          "任何实数与负无穷取最大都保持原值，"
+        ],
+        [
+          1665,
+          1859,
+          "且 e 的负无穷次方精确等于 0.0，"
+        ],
+        [
+          1859,
+          1940,
+          "对分母贡献为零！"
+        ]
+      ]
+    },
+    {
+      "id": "on_chip_sram_reduction_four_lines",
+      "kind": "body",
+      "title": "片上四行闭环 · 4-Line On-Chip Core",
+      "apparatus": "annotated-kernel-source-and-on-chip-route",
+      "frames": 1874,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        680,
+        1550
+      ],
+      "cues": {
+        "open": 0,
+        "load": 99,
+        "core": 266,
+        "max": 412,
+        "exp": 588,
+        "sum": 729,
+        "div": 974,
+        "store": 1243,
+        "fit": 1434,
+        "hbm": 1745
+      },
+      "captions": [
+        [
+          36,
+          242,
+          "带负无穷护栏的整行向量 x row 装进片上后，"
+        ],
+        [
+          242,
+          412,
+          "核心四行代码清爽得跟普通 PyTorch 如出一辙："
+        ],
+        [
+          412,
+          588,
+          "x row 减 tl.max(x row, axis=0)，"
+        ],
+        [
+          588,
+          729,
+          "求 tl.exp 得分子，"
+        ],
+        [
+          729,
+          955,
+          "调 tl.sum 求和得分母，"
+        ],
+        [
+          955,
+          1286,
+          "相除得到 y row 后单次 tl.store 写回 HBM！"
+        ],
+        [
+          1286,
+          1386,
+          "正如 Percy 感叹："
+        ],
+        [
+          1386,
+          1530,
+          "只要数据塞得进单个线程块，"
+        ],
+        [
+          1530,
+          1653,
+          "Triton 就能让你用高层张量般的简洁写法，"
+        ],
+        [
+          1653,
+          1874,
+          "拿满全程驻留片上的融合极速！"
+        ]
+      ],
+      "paper": {
+        "source": "Triton Fused Softmax · lecture_06.py",
+        "ref": "lecture_06.py:L740-L762"
+      }
+    },
+    {
+      "id": "four_way_softmax_benchmark_and_profiler",
+      "kind": "body",
+      "title": "四路归约实测 · 4-Way Softmax Showdown",
+      "apparatus": "kernel-count-versus-measured-wall-time",
+      "frames": 1998,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1120,
+        1860
+      ],
+      "cues": {
+        "open": 0,
+        "bench": 39,
+        "matrix": 231,
+        "manual": 530,
+        "compiled": 583,
+        "pytorch": 660,
+        "triton": 757,
+        "profiler": 888,
+        "five": 1130,
+        "max": 1249,
+        "sub": 1266,
+        "exp": 1308,
+        "sum": 1340,
+        "div": 1357,
+        "fused": 1645,
+        "gain": 1820
+      },
+      "captions": [
+        [
+          37,
+          193,
+          "拉上 16,384 × 16,384 巨型方阵，"
+        ],
+        [
+          193,
+          530,
+          "对四版 Softmax 展开实测与剖析对决："
+        ],
+        [
+          530,
+          660,
+          "手动版 PyTorch、torch.compile 编译版、"
+        ],
+        [
+          660,
+          888,
+          "内置 F.softmax 与手写 Triton 核函数！"
+        ],
+        [
+          888,
+          1047,
+          "剖析表一目了然："
+        ],
+        [
+          1047,
+          1340,
+          "手动版依次发射了求最大、减法、指数、求和、除法五颗独立核函数，"
+        ],
+        [
+          1340,
+          1445,
+          "被 HBM 往返拖垮；"
+        ],
+        [
+          1445,
+          1820,
+          "而手写 Triton、编译版与内置版全都压成单颗融合核函数，"
+        ],
+        [
+          1820,
+          1998,
+          "速度齐刷刷猛翻数倍！"
+        ]
+      ]
+    },
+    {
+      "id": "ptx_warp_shuffle_butterfly_reductions",
+      "kind": "body",
+      "title": "蝴蝶寄存器洗牌 · shfl.sync.bfly.b32",
+      "apparatus": "five-xor-hops-and-interwarp-exchange",
+      "frames": 2064,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1135,
+        1680,
+        1950
+      ],
+      "cues": {
+        "open": 0,
+        "ptx": 59,
+        "regs": 401,
+        "warp": 641,
+        "bfly": 823,
+        "shfl": 976,
+        "exchange": 1056,
+        "direct": 1154,
+        "across": 1227,
+        "hops": 1282,
+        "gather": 1425,
+        "shared": 1607,
+        "axis": 1774
+      },
+      "captions": [
+        [
+          38,
+          175,
+          "再翻开 triton softmax 的底层 PTX 汇编，"
+        ],
+        [
+          175,
+          359,
+          "能看到比逐元素算子更精妙的硬件协作："
+        ],
+        [
+          359,
+          454,
+          "一行数据分散在多条线程寄存器里时，"
+        ],
+        [
+          454,
+          748,
+          "tl.max 与 tl.sum 靠什么跨线程汇总？"
+        ],
+        [
+          748,
+          1056,
+          "编译器自动生成了 shfl.sync.bfly 硬件蝴蝶洗牌指令——"
+        ],
+        [
+          1056,
+          1269,
+          "先在 32 线程束内经五步对折寄存器直连交换"
+        ],
+        [
+          1269,
+          1411,
+          "求出束内极值与部分和，"
+        ],
+        [
+          1411,
+          1688,
+          "再借一小片共享内存跨束汇总！"
+        ],
+        [
+          1688,
+          2064,
+          "一句 axis=0 抵得上几十行裸 CUDA 模板。"
+        ]
+      ]
+    },
+    {
+      "id": "column_softmax_and_arbitrary_stride_qna",
+      "kind": "body",
+      "title": "步长翻转即按列 · Swap Pointer Strides",
+      "apparatus": "column-addresses-to-coalesced-tile",
+      "frames": 1799,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        995,
+        1690
+      ],
+      "cues": {
+        "open": 0,
+        "column": 261,
+        "works": 535,
+        "block": 656,
+        "stride": 855,
+        "vertical": 924,
+        "penalty": 1140,
+        "cache": 1300,
+        "tile": 1512,
+        "shared": 1610,
+        "reduce": 1727
+      },
+      "captions": [
+        [
+          0,
+          123,
+          "课堂上有同学追问："
+        ],
+        [
+          123,
+          300,
+          "如果想按「列」而非按「行」做 Softmax，"
+        ],
+        [
+          300,
+          367,
+          "这套指针写法还管用吗？"
+        ],
+        [
+          367,
+          442,
+          "Percy 回答："
+        ],
+        [
+          442,
+          656,
+          "指针算术给了你完全自由——"
+        ],
+        [
+          656,
+          771,
+          "把外层块号乘列步长、"
+        ],
+        [
+          771,
+          1016,
+          "块内偏移向量乘行步长就能按列抓取！"
+        ],
+        [
+          1016,
+          1140,
+          "但别忘了硬件脾气："
+        ],
+        [
+          1140,
+          1380,
+          "行优先矩阵按列跨步读会破坏 HBM 缓存行合并，"
+        ],
+        [
+          1380,
+          1799,
+          "工程上常改用二维小块读进共享内存再纵向归约。"
+        ]
+      ]
+    },
+    {
+      "id": "single_block_sram_limit_cliff",
+      "kind": "body",
+      "title": "超长序列悬崖 · 64K–128K Row Width",
+      "apparatus": "fp32-footprint-against-sm-capacity",
+      "frames": 1942,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        906,
+        1525,
+        1880
+      ],
+      "cues": {
+        "open": 0,
+        "width": 377,
+        "fit": 574,
+        "sram": 753,
+        "small": 932,
+        "eight": 989,
+        "large": 1073,
+        "huge": 1146,
+        "bytes": 1361,
+        "half": 1472,
+        "cliff": 1556,
+        "tile": 1744,
+        "next": 1882
+      },
+      "captions": [
+        [
+          41,
+          145,
+          "在赞叹单块融合 Softmax 简洁之余，"
+        ],
+        [
+          145,
+          357,
+          "另一位同学问到了最关键的物理边界："
+        ],
+        [
+          357,
+          549,
+          "写下 BLOCK SIZE = next power of two(N) 的前提，"
+        ],
+        [
+          549,
+          855,
+          "是一整行塞得进单个 SM 的片上空间！"
+        ],
+        [
+          855,
+          1036,
+          "当列数 N 为几千时毫无压力；"
+        ],
+        [
+          1036,
+          1315,
+          "可长上下文大模型的序列长度动辄冲上 64K 乃至 128K，"
+        ],
+        [
+          1315,
+          1556,
+          "单行单精度就要占 256 到 512 KB，"
+        ],
+        [
+          1556,
+          1727,
+          "当场撑爆单个 SM 的片上容量！"
+        ],
+        [
+          1727,
+          1942,
+          "装不下时的破局之道，正是第七幕的主角。"
+        ]
+      ]
+    }
+  ]
+}

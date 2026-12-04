@@ -1,0 +1,1835 @@
+{
+  "title": "手写算子核函数：性能剖析、CUDA 与 Triton 实战",
+  "lecture": 6,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "l06-40m-act5",
+  "scenes": [
+    {
+      "id": "dont_write_kernels_at_all_provocation",
+      "kind": "body",
+      "title": "零手写核函数 · Zero Custom Kernel Code",
+      "apparatus": "gelu-function-wrapper",
+      "frames": 1762,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        810,
+        1680
+      ],
+      "cues": {
+        "open": 0,
+        "question": 320,
+        "library": 674,
+        "manual": 772,
+        "cuda": 882,
+        "triton": 955,
+        "fifth": 1043,
+        "oneLine": 1162,
+        "assignment": 1267,
+        "wrapper": 1364,
+        "optimize": 1589
+      },
+      "captions": [
+        [
+          7,
+          320,
+          "步入第五幕，Percy 抛出了一个让人心痒的灵魂反问："
+        ],
+        [
+          320,
+          522,
+          "既然我们已经写出了干净的原生 PyTorch 公式，"
+        ],
+        [
+          522,
+          902,
+          "为什么非得自己手写 C++ CUDA 或 Triton 核函数呢？"
+        ],
+        [
+          902,
+          1162,
+          "能不能一行核函数都不写，让编译器全自动完成融合？"
+        ],
+        [
+          1162,
+          1364,
+          "答案就在 PyTorch 2.0 的神仙包装——"
+        ],
+        [
+          1364,
+          1589,
+          "直接调 torch.compile(manual gelu)，"
+        ],
+        [
+          1589,
+          1762,
+          "瞬间变出第五位参赛选手！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "question",
+          "word": "what",
+          "wordFrame": 320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "library",
+          "word": "built-in",
+          "wordFrame": 674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "manual",
+          "word": "manual",
+          "wordFrame": 772,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuda",
+          "word": "CUDA",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triton",
+          "word": "Triton",
+          "wordFrame": 955,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fifth",
+          "word": "fifth",
+          "wordFrame": 1043,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneLine",
+          "word": "single",
+          "wordFrame": 1162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assignment",
+          "word": "compiled",
+          "wordFrame": 1267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrapper",
+          "word": "torch",
+          "wordFrame": 1364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimize",
+          "word": "optimize",
+          "wordFrame": 1589,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
+    },
+    {
+      "id": "eager_vs_graph_capture_dynamo_aot_inductor",
+      "kind": "body",
+      "title": "即时模式短视 · Myopic Eager Dispatch",
+      "apparatus": "eager-and-compiled-dispatch",
+      "frames": 1884,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        970,
+        1838
+      ],
+      "cues": {
+        "open": 0,
+        "eager": 271,
+        "python": 414,
+        "times": 538,
+        "materialize": 813,
+        "hbm": 975,
+        "compile": 1145,
+        "dynamo": 1308,
+        "bytecode": 1436,
+        "autograd": 1546,
+        "backward": 1639,
+        "inductor": 1690,
+        "fuse": 1751
+      },
+      "captions": [
+        [
+          38,
+          181,
+          "为什么一行 torch.compile 就能化腐朽为神奇？"
+        ],
+        [
+          181,
+          400,
+          "回想即时执行模式的痛点："
+        ],
+        [
+          400,
+          538,
+          "Python 解释器读一步算一步，"
+        ],
+        [
+          538,
+          813,
+          "算第一个乘号时根本不知道后面还跟着加号和 tanh，"
+        ],
+        [
+          813,
+          1013,
+          "只能被迫把中间结果写回 HBM。"
+        ],
+        [
+          1013,
+          1546,
+          "而 torch.compile 先由 TorchDynamo 拦截字节码抓出完整计算图，"
+        ],
+        [
+          1546,
+          1678,
+          "再经 AOTAutograd 追踪前反向图，"
+        ],
+        [
+          1678,
+          1884,
+          "最后交由后端 TorchInductor 捏合成单次显存遍历！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "eager",
+          "word": "eager",
+          "wordFrame": 271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "python",
+          "word": "Python",
+          "wordFrame": 414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "times",
+          "word": "times",
+          "wordFrame": 538,
+          "kind": "highlight"
+        },
+        {
+          "cue": "materialize",
+          "word": "forcing",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compile",
+          "word": "compile",
+          "wordFrame": 1145,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dynamo",
+          "word": "TorchDynamo",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytecode",
+          "word": "bytecode",
+          "wordFrame": 1436,
+          "kind": "highlight"
+        },
+        {
+          "cue": "autograd",
+          "word": "AOTAutograd",
+          "wordFrame": 1546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 1639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inductor",
+          "word": "TorchInductor",
+          "wordFrame": 1690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fuse",
+          "word": "fuses",
+          "wordFrame": 1751,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
+    },
+    {
+      "id": "torchinductor_writes_triton_for_you",
+      "kind": "body",
+      "title": "八核坍缩为一 · 8 Kernels → 1 Fused Kernel",
+      "apparatus": "profiler-launch-fold",
+      "frames": 1784,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        646,
+        1230,
+        1719
+      ],
+      "cues": {
+        "open": 0,
+        "check": 140,
+        "profiler": 265,
+        "eight": 508,
+        "disappear": 736,
+        "single": 942,
+        "name": 1051,
+        "poi": 1076,
+        "operations": 1083,
+        "pointwise": 1213,
+        "inductor": 1451,
+        "writes": 1634
+      },
+      "captions": [
+        [
+          28,
+          203,
+          "用 check equal 验明数值无误后，"
+        ],
+        [
+          203,
+          477,
+          "把剖析器对准 compiled gelu 一照——奇迹出现了！"
+        ],
+        [
+          477,
+          809,
+          "手动版里碎成八截的原生小核函数消失得无影无踪，"
+        ],
+        [
+          809,
+          1026,
+          "剖析表里只剩唯一一行"
+        ],
+        [
+          1026,
+          1262,
+          "以 triton poi fused add mul tanh 开头的核函数！"
+        ],
+        [
+          1262,
+          1451,
+          "你一行核函数代码都没敲，"
+        ],
+        [
+          1451,
+          1622,
+          "PyTorch 编译器读完计算图后，"
+        ],
+        [
+          1622,
+          1784,
+          "自己当场用 Triton 语言写出了一颗点对点融合核函数！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "check",
+          "word": "check",
+          "wordFrame": 140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "profiler",
+          "word": "profiler",
+          "wordFrame": 265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 508,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disappear",
+          "word": "disappeared",
+          "wordFrame": 736,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "one",
+          "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "name",
+          "word": "triton",
+          "wordFrame": 1051,
+          "kind": "highlight"
+        },
+        {
+          "cue": "poi",
+          "word": "poi",
+          "wordFrame": 1076,
+          "kind": "highlight"
+        },
+        {
+          "cue": "operations",
+          "word": "fused",
+          "wordFrame": 1083,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pointwise",
+          "word": "pointwise",
+          "wordFrame": 1213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inductor",
+          "word": "TorchInductor",
+          "wordFrame": 1451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "writes",
+          "word": "wrote",
+          "wordFrame": 1634,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
+    },
+    {
+      "id": "inspecting_inductor_generated_triton_code",
+      "kind": "body",
+      "title": "导出编译源码 · TORCH_LOGS=\"output_code\"",
+      "apparatus": "triton-kernel-sections",
+      "frames": 1837,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        880,
+        1600,
+        1812
+      ],
+      "cues": {
+        "open": 0,
+        "logs": 99,
+        "generated": 309,
+        "compare": 432,
+        "handwritten": 683,
+        "jit": 907,
+        "index": 974,
+        "mask": 1194,
+        "load": 1321,
+        "compute": 1425,
+        "tanh": 1485,
+        "store": 1781
+      },
+      "captions": [
+        [
+          29,
+          223,
+          "打开环境变量 TORCH LOGS 输出生成源码，"
+        ],
+        [
+          223,
+          432,
+          "甚至能在临时目录翻出 TorchInductor 亲手写下的 Python 文件！"
+        ],
+        [
+          432,
+          761,
+          "把它跟第四幕手写的 triton gelu kernel 并排对比，"
+        ],
+        [
+          761,
+          948,
+          "简直如出一辙：同样挂着 @triton.jit，"
+        ],
+        [
+          948,
+          1204,
+          "同样由 program id 算偏移向量与越界掩码，"
+        ],
+        [
+          1204,
+          1425,
+          "单次 tl.load 读入寄存器后"
+        ],
+        [
+          1425,
+          1657,
+          "调底层 libdevice.tanh 完成乘加，"
+        ],
+        [
+          1657,
+          1837,
+          "最后单次 tl.store 落盘。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "logs",
+          "word": "TORCH",
+          "wordFrame": 99,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generated",
+          "word": "generated",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "compare",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "handwritten",
+          "word": "Triton",
+          "wordFrame": 683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jit",
+          "word": "jit",
+          "wordFrame": 907,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "xindex",
+          "wordFrame": 974,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mask",
+          "word": "mask",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "load",
+          "word": "load",
+          "wordFrame": 1321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "multiply",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tanh",
+          "word": "libdevice",
+          "wordFrame": 1485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "store",
+          "word": "store",
+          "wordFrame": 1781,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
+    },
+    {
+      "id": "five_way_gelu_benchmark_showdown",
+      "kind": "body",
+      "title": "五路大横评 · 5-Way GELU Showdown",
+      "apparatus": "gelu-latency-ruler",
+      "frames": 2022,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1140,
+        1870,
+        1990
+      ],
+      "cues": {
+        "open": 0,
+        "lineup": 69,
+        "shape": 184,
+        "unfused": 562,
+        "manual": 781,
+        "b200": 908,
+        "fused": 1230,
+        "cudaName": 1353,
+        "cuda": 1384,
+        "tritonName": 1515,
+        "triton": 1562,
+        "compiled": 1619,
+        "nativeName": 1676,
+        "native": 1741,
+        "gains": 1897
+      },
+      "captions": [
+        [
+          40,
+          443,
+          "现在，五匹赛马在 16,384 × 16,384 大矩阵起跑线上全员集结！"
+        ],
+        [
+          443,
+          562,
+          "看实测成绩单："
+        ],
+        [
+          562,
+          730,
+          "未融合的手动版毫无悬念垫底"
+        ],
+        [
+          730,
+          900,
+          "（A100 上约 8.1 毫秒，"
+        ],
+        [
+          900,
+          1099,
+          "B200 现场实测 3.75 毫秒）；"
+        ],
+        [
+          1099,
+          1323,
+          "而其余四条融合路径——"
+        ],
+        [
+          1323,
+          1478,
+          "手写裸 CUDA（约 1.8 毫秒）、"
+        ],
+        [
+          1478,
+          1619,
+          "手写 Triton（约 1.4 毫秒）、"
+        ],
+        [
+          1619,
+          1846,
+          "torch.compile 编译版与内置 F.gelu（逼近 1.1 毫秒）——"
+        ],
+        [
+          1846,
+          2022,
+          "全部斩获 5 到 7 倍以上提速，紧贴同一第一梯队！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "lineup",
+          "word": "five",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "sixteen",
+          "wordFrame": 184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unfused",
+          "word": "Unfused",
+          "wordFrame": 562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "manual",
+          "word": "eight",
+          "wordFrame": 781,
+          "kind": "number"
+        },
+        {
+          "cue": "b200",
+          "word": "three",
+          "wordFrame": 908,
+          "kind": "number"
+        },
+        {
+          "cue": "fused",
+          "word": "fused",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cudaName",
+          "word": "CUDA",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuda",
+          "word": "one",
+          "wordFrame": 1384,
+          "kind": "number"
+        },
+        {
+          "cue": "tritonName",
+          "word": "Triton",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triton",
+          "word": "one",
+          "wordFrame": 1562,
+          "kind": "number"
+        },
+        {
+          "cue": "compiled",
+          "word": "torch",
+          "wordFrame": 1619,
+          "kind": "number"
+        },
+        {
+          "cue": "nativeName",
+          "word": "built-in",
+          "wordFrame": 1676,
+          "kind": "highlight"
+        },
+        {
+          "cue": "native",
+          "word": "one",
+          "wordFrame": 1741,
+          "kind": "number"
+        },
+        {
+          "cue": "gains",
+          "word": "five-to-seven-fold",
+          "wordFrame": 1897,
+          "kind": "number"
+        }
+      ],
+      "narrationKind": "number"
+    },
+    {
+      "id": "hbm_bandwidth_roofline_speed_of_light",
+      "kind": "body",
+      "title": "最低必搬流量 · 2.15 GB Min Read+Write",
+      "apparatus": "traffic-over-bandwidth",
+      "frames": 1901,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1090,
+        1730,
+        1880
+      ],
+      "cues": {
+        "open": 0,
+        "cluster": 80,
+        "floor": 226,
+        "roof": 496,
+        "tensor": 699,
+        "bytes": 948,
+        "read": 1218,
+        "write": 1259,
+        "traffic": 1365,
+        "divide": 1538,
+        "bandwidth": 1620,
+        "limit": 1654,
+        "ceiling": 1808
+      },
+      "captions": [
+        [
+          43,
+          314,
+          "为什么四路融合选手全都收敛在同一个毫秒数附近，"
+        ],
+        [
+          314,
+          477,
+          "谁也没法再快十倍？"
+        ],
+        [
+          477,
+          699,
+          "用第二讲的物理带宽账一验便知："
+        ],
+        [
+          699,
+          1114,
+          "16,384² 乘 4 字节等于 1.074 GB；"
+        ],
+        [
+          1114,
+          1308,
+          "哪怕神仙下凡，至少也得完整读一遍输入、写一遍输出，"
+        ],
+        [
+          1308,
+          1538,
+          "最低流量锁死在 2.15 GB！"
+        ],
+        [
+          1538,
+          1654,
+          "除以 A100 约 1.9 TB/s 有效带宽，"
+        ],
+        [
+          1654,
+          1753,
+          "物理光速极限恰恰就是 1.1 毫秒左右——"
+        ],
+        [
+          1753,
+          1901,
+          "逐元素融合算子已稳稳顶住显存带宽屋顶！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "cluster",
+          "word": "fused",
+          "wordFrame": 80,
+          "kind": "highlight"
+        },
+        {
+          "cue": "floor",
+          "word": "one-point-one-millisecond",
+          "wordFrame": 226,
+          "kind": "number"
+        },
+        {
+          "cue": "roof",
+          "word": "Roofline",
+          "wordFrame": 496,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Sixteen",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "one",
+          "wordFrame": 948,
+          "kind": "number"
+        },
+        {
+          "cue": "read",
+          "word": "read",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "write",
+          "wordFrame": 1259,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traffic",
+          "word": "two",
+          "wordFrame": 1365,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "word": "Divided",
+          "wordFrame": 1538,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "HBM",
+          "wordFrame": 1620,
+          "kind": "number"
+        },
+        {
+          "cue": "limit",
+          "word": "one",
+          "wordFrame": 1654,
+          "kind": "number"
+        },
+        {
+          "cue": "ceiling",
+          "word": "physical",
+          "wordFrame": 1808,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "number"
+    },
+    {
+      "id": "why_subtle_gaps_remain_among_fused_four",
+      "kind": "body",
+      "title": "超越函数指令差 · exp Ratio vs tanh.approx",
+      "apparatus": "latency-magnifier",
+      "frames": 2051,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        439,
+        1475,
+        2011
+      ],
+      "cues": {
+        "open": 0,
+        "gap": 177,
+        "native": 328,
+        "compiled": 399,
+        "triton": 516,
+        "cuda": 615,
+        "factors": 639,
+        "arithmetic": 817,
+        "exp": 1059,
+        "approx": 1197,
+        "vector": 1438,
+        "architecture": 1559,
+        "a100": 1644,
+        "b200": 1683,
+        "context": 1732,
+        "fusion": 1965
+      },
+      "captions": [
+        [
+          0,
+          154,
+          "课堂上有同学追问：既然都是一次读写融合，"
+        ],
+        [
+          154,
+          328,
+          "为什么这四种实现还会差零点几毫秒？"
+        ],
+        [
+          328,
+          479,
+          "前两种是内置的 F.gelu 和经 torch.compile 编译的版本，"
+        ],
+        [
+          479,
+          639,
+          "另两种是手写的 Triton 和 CUDA。"
+        ],
+        [
+          639,
+          817,
+          "原因在于三个微观细节："
+        ],
+        [
+          817,
+          1010,
+          "一是手写的 Triton 核函数要自己算 tanh，"
+        ],
+        [
+          1010,
+          1124,
+          "用到 tl.exp 和除法，"
+        ],
+        [
+          1124,
+          1332,
+          "比直接调用硬件 tanh 指令多几步。"
+        ],
+        [
+          1332,
+          1518,
+          "二是初版 CUDA 少了四路向量化宽加载；"
+        ],
+        [
+          1518,
+          1732,
+          "三是跨 A100 与 B200 代际时编译器启发式策略各有侧重。"
+        ],
+        [
+          1732,
+          1856,
+          "但四种实现有一点相同："
+        ],
+        [
+          1856,
+          2051,
+          "它们都拿到了算子融合带来的绝大部分加速收益。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "gap",
+          "word": "tenths-of-a-millisecond",
+          "wordFrame": 177,
+          "kind": "highlight"
+        },
+        {
+          "cue": "native",
+          "word": "built-in",
+          "wordFrame": 328,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compiled",
+          "word": "torch",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triton",
+          "word": "Triton",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuda",
+          "word": "CUDA",
+          "wordFrame": 615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factors",
+          "word": "Three",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arithmetic",
+          "word": "our",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exp",
+          "word": "exp",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "approx",
+          "word": "hardware",
+          "wordFrame": 1197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vector",
+          "word": "float-four",
+          "wordFrame": 1438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "architecture",
+          "word": "compiler",
+          "wordFrame": 1559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "a100",
+          "word": "A100",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b200",
+          "word": "B200",
+          "wordFrame": 1683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "Yet",
+          "wordFrame": 1732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fusion",
+          "word": "fusion",
+          "wordFrame": 1965,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
+    },
+    {
+      "id": "when_torch_compile_fails_q",
+      "kind": "question",
+      "title": "能否自动变出分块 · Auto FlashAttention?",
+      "apparatus": "attention-score-allocation",
+      "frames": 1855,
+      "holdFrames": 180,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        610,
+        1420,
+        1815
+      ],
+      "cues": {
+        "open": 0,
+        "compile": 299,
+        "fused": 484,
+        "bandwidth": 639,
+        "why": 716,
+        "naive": 1006,
+        "scores": 1163,
+        "softmax": 1316,
+        "output": 1359,
+        "length": 1451,
+        "wrapper": 1608,
+        "ask": 1664,
+        "flash": 1737
+      },
+      "captions": [
+        [
+          45,
+          258,
+          "这便引出了第五幕最关键的工程拷问："
+        ],
+        [
+          258,
+          397,
+          "既然 torch.compile 仅凭一行包装"
+        ],
+        [
+          397,
+          716,
+          "就能把零碎 Python 算式自动熔铸成逼近带宽极限的 Triton 核函数，"
+        ],
+        [
+          716,
+          940,
+          "今天何苦还要学写 Triton？"
+        ],
+        [
+          940,
+          1163,
+          "干脆把朴素自注意力公式 "
+        ],
+        [
+          1163,
+          1359,
+          "S = Q @ K.T、P = softmax(S)、"
+        ],
+        [
+          1359,
+          1519,
+          "O = P @ V 原封不动丢进 torch.compile，"
+        ],
+        [
+          1519,
+          1855,
+          "在 64K 超长上下文下它能自动变出 FlashAttention 吗？"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "compile",
+          "word": "compile",
+          "wordFrame": 299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fused",
+          "word": "fused",
+          "wordFrame": 484,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "HBM",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "why",
+          "wordFrame": 716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "naive",
+          "word": "textbook",
+          "wordFrame": 1006,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scores",
+          "word": "S",
+          "wordFrame": 1163,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "softmax",
+          "wordFrame": 1316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "O",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "sixty-four-thousand",
+          "wordFrame": 1451,
+          "kind": "number"
+        },
+        {
+          "cue": "wrapper",
+          "word": "torch",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "will",
+          "wordFrame": 1664,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "word": "FlashAttention",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "question"
+    },
+    {
+      "id": "graph_breaks_and_algorithmic_blindness_reveal",
+      "kind": "body",
+      "title": "控制流图断裂 · Dynamic Graph Breaks",
+      "apparatus": "graph-break-and-online-tiles",
+      "frames": 2503,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        970,
+        1830,
+        2440
+      ],
+      "cues": {
+        "open": 0,
+        "control": 372,
+        "branch": 471,
+        "break": 748,
+        "split": 779,
+        "launches": 939,
+        "algorithm": 1106,
+        "local": 1275,
+        "invent": 1468,
+        "quadratic": 1736,
+        "hbm": 2004,
+        "softmax": 2120,
+        "online": 2218,
+        "sram": 2275,
+        "matmuls": 2339
+      },
+      "captions": [
+        [
+          41,
+          359,
+          "答案揭晓了自动编译器的两道硬边界！"
+        ],
+        [
+          359,
+          506,
+          "第一道叫「图断裂 Graph Breaks」——"
+        ],
+        [
+          506,
+          779,
+          "代码一旦混入依赖张量数值的 Python 分支或异形动态控制流，"
+        ],
+        [
+          779,
+          1029,
+          "计算图就会被迫切碎。"
+        ],
+        [
+          1029,
+          1251,
+          "第二道更本质："
+        ],
+        [
+          1251,
+          1607,
+          "局部模式编译器不会凭空「重新发明分块算法」！"
+        ],
+        [
+          1607,
+          2015,
+          "想在 64K 长度下消灭 N×N 注意力大矩阵的显存落盘，"
+        ],
+        [
+          2015,
+          2382,
+          "必须重排矩阵乘与在线 Softmax 的代数嵌套顺序，"
+        ],
+        [
+          2382,
+          2503,
+          "这仍需手写核函数突围！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "control",
+          "word": "data-dependent",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "branch",
+          "word": "control",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "break",
+          "word": "breaks",
+          "wordFrame": 748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "split",
+          "wordFrame": 779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launches",
+          "word": "separate",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "algorithm",
+          "word": "general-purpose",
+          "wordFrame": 1106,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invent",
+          "word": "invent",
+          "wordFrame": 1468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1736,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 2004,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "Softmax",
+          "wordFrame": 2120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "online",
+          "word": "online",
+          "wordFrame": 2218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sram",
+          "word": "SRAM",
+          "wordFrame": 2275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmuls",
+          "word": "matmuls",
+          "wordFrame": 2339,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "reveal"
+    },
+    {
+      "id": "compile_warmup_cost_and_dynamic_shape_recompiles",
+      "kind": "body",
+      "title": "首步编译重开销 · Cold-Start Compile Cost",
+      "apparatus": "cold-call-and-shape-cache",
+      "frames": 1736,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        892,
+        1207,
+        1625
+      ],
+      "cues": {
+        "open": 0,
+        "trace": 353,
+        "tune": 451,
+        "seconds": 547,
+        "warmup": 668,
+        "measure": 849,
+        "shapes": 967,
+        "recompile": 1161,
+        "pad": 1263,
+        "buckets": 1334,
+        "profile": 1575,
+        "fusion": 1614
+      },
+      "captions": [
+        [
+          32,
+          178,
+          "即便在 torch.compile 大显身手的常规场景，"
+        ],
+        [
+          178,
+          316,
+          "大作业二里也要守牢两条铁律："
+        ],
+        [
+          316,
+          651,
+          "第一，首次运行会经历数秒乃至数十秒的图捕获与 Triton 自动调优，"
+        ],
+        [
+          651,
+          926,
+          "测速时必须在预热轮彻底剔除；"
+        ],
+        [
+          926,
+          1087,
+          "第二，若每批序列长度忽长忽短，"
+        ],
+        [
+          1087,
+          1224,
+          "极易诱发灾难性的反复重编译，"
+        ],
+        [
+          1224,
+          1476,
+          "通常需按固定桶长度对齐填充，"
+        ],
+        [
+          1476,
+          1736,
+          "并随时用剖析器确认融合真正生效。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "trace",
+          "word": "bytecode",
+          "wordFrame": 353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "autotuning",
+          "wordFrame": 451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seconds",
+          "word": "seconds",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warmup",
+          "word": "warmup",
+          "wordFrame": 668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measure",
+          "word": "measuring",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shapes",
+          "word": "variable",
+          "wordFrame": 967,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recompile",
+          "word": "recompilation",
+          "wordFrame": 1161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pad",
+          "word": "pad",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buckets",
+          "word": "buckets",
+          "wordFrame": 1334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "profile",
+          "word": "profiler",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fusion",
+          "word": "fusion",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
+    },
+    {
+      "id": "compiled_backward_pass_bonus",
+      "kind": "body",
+      "title": "手写前向需配反向 · Manual Backward Required",
+      "apparatus": "gelu-forward-and-adjoint",
+      "frames": 1926,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1050,
+        1395,
+        1882
+      ],
+      "cues": {
+        "open": 0,
+        "compile": 314,
+        "bonus": 452,
+        "custom": 616,
+        "forward": 636,
+        "opaque": 947,
+        "chain": 1180,
+        "second": 1277,
+        "aot": 1529,
+        "fwd": 1613,
+        "bwd": 1641,
+        "generate": 1757
+      },
+      "captions": [
+        [
+          39,
+          431,
+          "当然，torch.compile 手里还握着一张诱人王牌——"
+        ],
+        [
+          431,
+          555,
+          "免费附赠反向传播核函数！"
+        ],
+        [
+          555,
+          770,
+          "一旦你用裸 CUDA 或 Triton 手写前向核函数，"
+        ],
+        [
+          770,
+          1099,
+          "PyTorch 自动求导引擎看不懂里面的裸指针；"
+        ],
+        [
+          1099,
+          1238,
+          "要用于训练，你必须自己推导梯度公式"
+        ],
+        [
+          1238,
+          1451,
+          "并手写第二颗反向核函数！"
+        ],
+        [
+          1451,
+          1529,
+          "而交给 torch.compile 时，"
+        ],
+        [
+          1529,
+          1748,
+          "AOTAutograd 会把前向图和反向图一并抓出，"
+        ],
+        [
+          1748,
+          1926,
+          "双双自动生成融合 Triton 代码。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "compile",
+          "word": "compile",
+          "wordFrame": 314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bonus",
+          "word": "fused",
+          "wordFrame": 452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "custom",
+          "word": "custom",
+          "wordFrame": 616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opaque",
+          "word": "opaque",
+          "wordFrame": 947,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chain",
+          "word": "chain",
+          "wordFrame": 1180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "second",
+          "wordFrame": 1277,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aot",
+          "word": "AOTAutograd",
+          "wordFrame": 1529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fwd",
+          "word": "forward",
+          "wordFrame": 1613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bwd",
+          "word": "backward",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generate",
+          "word": "generates",
+          "wordFrame": 1757,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
+    },
+    {
+      "id": "decision_hierarchy_for_systems_engineers",
+      "kind": "body",
+      "title": "内置算子优先 · Native Library First",
+      "apparatus": "operator-choice-stair",
+      "frames": 2063,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        570,
+        1110,
+        1690,
+        1980
+      ],
+      "cues": {
+        "open": 0,
+        "native": 399,
+        "fits": 549,
+        "compile": 707,
+        "chain": 810,
+        "rotary": 933,
+        "norm": 1039,
+        "triton": 1230,
+        "reduce": 1351,
+        "sram": 1448,
+        "tiling": 1461,
+        "savings": 1586,
+        "next": 1725,
+        "row": 1989,
+        "softmax": 2014
+      },
+      "captions": [
+        [
+          42,
+          316,
+          "收束第五幕，系统工程师的实战优先级一目了然："
+        ],
+        [
+          316,
+          501,
+          "第一顺位，调官方现成的高性能融合算子"
+        ],
+        [
+          501,
+          625,
+          "（如 F.gelu 或 cuBLAS 矩阵乘）；"
+        ],
+        [
+          625,
+          829,
+          "第二顺位，遇到自定义逐元素复合算式"
+        ],
+        [
+          829,
+          1056,
+          "（如 SwiGLU、RoPE 或轻度归一化），"
+        ],
+        [
+          1056,
+          1153,
+          "挂上 torch.compile 低成本拿满融合；"
+        ],
+        [
+          1153,
+          1494,
+          "第三顺位，面对跨维耦合归约与片上分块重排时，"
+        ],
+        [
+          1494,
+          1725,
+          "果断亮出 Triton 操刀——"
+        ],
+        [
+          1725,
+          2063,
+          "第六幕我们就进军耦合归约 Softmax！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "native",
+          "word": "native",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fits",
+          "word": "fits",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compile",
+          "word": "compile",
+          "wordFrame": 707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chain",
+          "word": "chains",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotary",
+          "word": "rotary",
+          "wordFrame": 933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "norms",
+          "wordFrame": 1039,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triton",
+          "word": "Triton",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "word": "reductions",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sram",
+          "word": "SRAM",
+          "wordFrame": 1448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiling",
+          "word": "tiling",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "savings",
+          "word": "savings",
+          "wordFrame": 1586,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Ready",
+          "wordFrame": 1725,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row",
+          "word": "row-wise",
+          "wordFrame": 1989,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "Softmax",
+          "wordFrame": 2014,
+          "kind": "highlight"
+        }
+      ],
+      "narrationKind": "prose"
+    }
+  ]
+}
