@@ -1,0 +1,1604 @@
+{
+  "title": "千卡集群实战兵法：ZeRO 算术、3D 并行与前沿大模型拆解",
+  "lecture": 8,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "l08-40m-act2",
+  "scenes": [
+    {
+      "id": "naive_ddp_zero_memory_scaling",
+      "kind": "body",
+      "title": "朴素数据并行",
+      "apparatus": "ddp-ranks",
+      "frames": 2011,
+      "stableFrames": [
+        914,
+        1947
+      ],
+      "cues": {
+        "batch": 428,
+        "divide": 638,
+        "local": 854,
+        "sync": 977,
+        "reduce": 1085,
+        "elements": 1137,
+        "bytes": 1268,
+        "throughput": 1412,
+        "memory": 1607,
+        "zero": 1726,
+        "replicas": 1849,
+        "speechEnd": 2011
+      },
+      "beats": [
+        {
+          "cue": "batch",
+          "word": "global",
+          "wordFrame": 428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "local",
+          "wordFrame": 638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "gradients",
+          "wordFrame": 854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "word": "synchronizes",
+          "wordFrame": 977,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "word": "all-reduce",
+          "wordFrame": 1085,
+          "kind": "highlight"
+        },
+        {
+          "cue": "elements",
+          "word": "two",
+          "wordFrame": 1137,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "word": "four",
+          "wordFrame": 1268,
+          "kind": "number"
+        },
+        {
+          "cue": "throughput",
+          "word": "Compute",
+          "wordFrame": 1412,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 1607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1726,
+          "kind": "number"
+        },
+        {
+          "cue": "replicas",
+          "word": "replicates",
+          "wordFrame": 1849,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          296,
+          "进入第二幕，我们先审视最朴素的数据并行基线 DDP。"
+        ],
+        [
+          296,
+          543,
+          "假设全局批大小为 B，集群共有 N d 张显卡，"
+        ],
+        [
+          543,
+          839,
+          "每张卡分到 B 除以 N d 条样本独立跑完前向与反向传播，"
+        ],
+        [
+          839,
+          1117,
+          "随后调用一次 All-Reduce 把全网梯度加总同步，"
+        ],
+        [
+          1117,
+          1258,
+          "通信开销等于两倍参数元素量。"
+        ],
+        [
+          1258,
+          1561,
+          "算力扩展性堪称完美，但显存扩展性却是彻头彻尾的零："
+        ],
+        [
+          1561,
+          1748,
+          "每张显卡都原封不动地克隆了整套模型状态，"
+        ],
+        [
+          1748,
+          2011,
+          "哪怕堆上一千张卡，单卡装不下的模型照样装不下！"
+        ]
+      ]
+    },
+    {
+      "id": "adamw_16_psi_byte_audit",
+      "kind": "body",
+      "title": "2Ψ 权重 + 2Ψ 梯度",
+      "apparatus": "byte-audit",
+      "frames": 2028,
+      "stableFrames": [
+        797,
+        1964
+      ],
+      "cues": {
+        "weights": 219,
+        "ledger": 321,
+        "count": 625,
+        "params": 801,
+        "grads": 878,
+        "fp32": 1309,
+        "master": 1427,
+        "momentum": 1571,
+        "variance": 1683,
+        "optimizer": 1818,
+        "total": 1930,
+        "speechEnd": 2028
+      },
+      "beats": [
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ledger",
+          "word": "accounting",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "psi",
+          "wordFrame": 625,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "two",
+          "wordFrame": 801,
+          "kind": "number"
+        },
+        {
+          "cue": "grads",
+          "word": "gradients",
+          "wordFrame": 878,
+          "kind": "number"
+        },
+        {
+          "cue": "fp32",
+          "word": "FP32",
+          "wordFrame": 1309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "master",
+          "word": "four",
+          "wordFrame": 1427,
+          "kind": "number"
+        },
+        {
+          "cue": "momentum",
+          "word": "four",
+          "wordFrame": 1571,
+          "kind": "number"
+        },
+        {
+          "cue": "variance",
+          "word": "four",
+          "wordFrame": 1683,
+          "kind": "number"
+        },
+        {
+          "cue": "optimizer",
+          "word": "twelve",
+          "wordFrame": 1818,
+          "kind": "number"
+        },
+        {
+          "cue": "total",
+          "word": "sixteen",
+          "wordFrame": 1930,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          42,
+          158,
+          "单卡要存的模型状态究竟有多大？"
+        ],
+        [
+          158,
+          281,
+          "初看以为只是存一份参数，"
+        ],
+        [
+          281,
+          505,
+          "细算混合精度 AdamW 的字节账本才会倒吸一口凉气！"
+        ],
+        [
+          505,
+          786,
+          "设模型参数总数为 Ψ：前向与反向采用十六比特 BF16，"
+        ],
+        [
+          786,
+          997,
+          "模型参数占 2Ψ 字节，梯度缓冲占 2Ψ 字节；"
+        ],
+        [
+          997,
+          1248,
+          "真正的显存吞金兽藏在优化器状态里——为了数值稳定，"
+        ],
+        [
+          1248,
+          1605,
+          "AdamW 必须用三十二比特 FP32 维护一份主权重副本占 4Ψ、"
+        ],
+        [
+          1605,
+          1827,
+          "一阶动量 m 占 4Ψ、二阶方差 v 占 4Ψ，"
+        ],
+        [
+          1827,
+          2028,
+          "优化器独占 12Ψ，总计整整 16Ψ 字节！"
+        ]
+      ]
+    },
+    {
+      "id": "ddp_120gb_redundancy_waste",
+      "kind": "body",
+      "title": "7.5B 模型 = 120 GB",
+      "apparatus": "replica-array",
+      "frames": 1890,
+      "stableFrames": [
+        822,
+        1826
+      ],
+      "cues": {
+        "source": 100,
+        "model": 448,
+        "multiply": 608,
+        "total": 730,
+        "limit": 1053,
+        "oom": 1175,
+        "cluster": 1375,
+        "identical": 1555,
+        "state": 1692,
+        "speechEnd": 1890
+      },
+      "beats": [
+        {
+          "cue": "source",
+          "word": "Rajbhandari",
+          "wordFrame": 100,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "seven-point-five-billion-parameter",
+          "wordFrame": 448,
+          "kind": "number"
+        },
+        {
+          "cue": "multiply",
+          "word": "sixteen",
+          "wordFrame": 608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "one",
+          "wordFrame": 730,
+          "kind": "number"
+        },
+        {
+          "cue": "limit",
+          "word": "eighty-gigabyte",
+          "wordFrame": 1053,
+          "kind": "number"
+        },
+        {
+          "cue": "oom",
+          "word": "cannot",
+          "wordFrame": 1175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "sixty-four-GPU",
+          "wordFrame": 1375,
+          "kind": "number"
+        },
+        {
+          "cue": "identical",
+          "word": "identical",
+          "wordFrame": 1555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "one-hundred-twenty-gigabyte",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          30,
+          186,
+          "把 16Ψ 代入具体模型算一笔实账："
+        ],
+        [
+          186,
+          429,
+          "哪怕只是一个七十五亿参数的稠密模型，"
+        ],
+        [
+          429,
+          745,
+          "仅静态模型状态就需要 16 乘 7.5 等于 120 吉字节显存！"
+        ],
+        [
+          745,
+          1013,
+          "这意味着在八十吉字节显存的 A100 显卡上，"
+        ],
+        [
+          1013,
+          1219,
+          "连七十亿参数级别的模型都塞不进朴素 DDP，"
+        ],
+        [
+          1219,
+          1302,
+          "而在六十四卡集群里，"
+        ],
+        [
+          1302,
+          1640,
+          "我们竟然把同一份 120 吉字节的优化器与权重足足重复抄写了六十四遍，"
+        ],
+        [
+          1640,
+          1890,
+          "四分之三的宝贵显存全浪费在静态冗余副本上！"
+        ]
+      ]
+    },
+    {
+      "id": "zero_stage1_optimizer_sharding",
+      "kind": "body",
+      "title": "ZeRO 第一阶段",
+      "apparatus": "shard-ownership",
+      "frames": 2015,
+      "stableFrames": [
+        935,
+        1951
+      ],
+      "cues": {
+        "optimizer": 434,
+        "shard": 700,
+        "across": 905,
+        "full": 1085,
+        "owner": 1326,
+        "formula": 1584,
+        "result": 1853,
+        "speechEnd": 2015
+      },
+      "beats": [
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 434,
+          "kind": "number"
+        },
+        {
+          "cue": "shard",
+          "word": "shards",
+          "wordFrame": 700,
+          "kind": "highlight"
+        },
+        {
+          "cue": "across",
+          "word": "across",
+          "wordFrame": 905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 1085,
+          "kind": "highlight"
+        },
+        {
+          "cue": "owner",
+          "word": "owns",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "four",
+          "wordFrame": 1584,
+          "kind": "number"
+        },
+        {
+          "cue": "result",
+          "word": "thirty-one",
+          "wordFrame": 1853,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          278,
+          "微软 DeepSpeed 团队提出的零冗余优化器 ZeRO，"
+        ],
+        [
+          278,
+          448,
+          "决定向这份惊人的重复宣战。"
+        ],
+        [
+          448,
+          682,
+          "ZeRO 第一阶段先拿占大头的 12Ψ 优化器状态开刀："
+        ],
+        [
+          682,
+          932,
+          "每张 GPU 依然保留完整的 2Ψ 参数与 2Ψ 梯度，"
+        ],
+        [
+          932,
+          1274,
+          "但把 12Ψ 的 FP32 主权重与一二阶动量均匀切分成 N d 份，"
+        ],
+        [
+          1274,
+          1524,
+          "0 号卡只负责维护和更新第 0 段参数，其余卡各管一段。"
+        ],
+        [
+          1524,
+          1755,
+          "单卡静态显存当场降为 4Ψ 加 12Ψ 除以 N d，"
+        ],
+        [
+          1755,
+          2015,
+          "六十四卡上从 120 吉字节骤降到 31.4 吉字节！"
+        ]
+      ]
+    },
+    {
+      "id": "zero_stage1_comm_cost_question",
+      "kind": "question",
+      "title": "两轮跨卡同步",
+      "apparatus": "owner-collectives",
+      "frames": 1898,
+      "holdFrames": 180,
+      "stableFrames": [
+        883,
+        1834
+      ],
+      "cues": {
+        "price": 299,
+        "step": 480,
+        "local": 823,
+        "route": 982,
+        "update": 1247,
+        "broadcast": 1301,
+        "phases": 1641,
+        "speechEnd": 1898
+      },
+      "beats": [
+        {
+          "cue": "price",
+          "word": "communication",
+          "wordFrame": 299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "Trace",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "gradients",
+          "wordFrame": 823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "route",
+          "word": "send",
+          "wordFrame": 982,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "AdamW",
+          "wordFrame": 1247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
+          "word": "broadcast",
+          "wordFrame": 1301,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phases",
+          "word": "two",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          255,
+          "慢着，天下真有白捡近四倍显存压缩的好事吗？"
+        ],
+        [
+          255,
+          554,
+          "我们来跟踪 ZeRO 第一阶段的完整更新闭环："
+        ],
+        [
+          554,
+          744,
+          "每张卡用各自的数据算出全套梯度后，"
+        ],
+        [
+          744,
+          959,
+          "必须先把梯度发给对应参数分片的「责任卡」，"
+        ],
+        [
+          959,
+          1156,
+          "等每张卡用本地动量更新完自己那一段权重后，"
+        ],
+        [
+          1156,
+          1426,
+          "还得把更新好的最新参数重新广播回全网每一张卡。"
+        ],
+        [
+          1426,
+          1690,
+          "把朴素 DDP 的单步同步拆成一收一发两轮跨卡通信，"
+        ],
+        [
+          1690,
+          1898,
+          "网络总开销会不会翻倍暴涨呢？"
+        ]
+      ]
+    },
+    {
+      "id": "zero_stage1_free_lunch_reveal",
+      "kind": "body",
+      "title": "归约散播 1Ψ + 全收集 1Ψ",
+      "apparatus": "owner-collectives",
+      "frames": 1953,
+      "stableFrames": [
+        952,
+        1889
+      ],
+      "cues": {
+        "free": 86,
+        "identity": 341,
+        "owner": 525,
+        "local": 601,
+        "reduce": 892,
+        "incoming": 995,
+        "update": 1173,
+        "gather": 1302,
+        "outgoing": 1345,
+        "sum": 1591,
+        "equal": 1653,
+        "ddp": 1770,
+        "savings": 1902,
+        "speechEnd": 1953
+      },
+      "beats": [
+        {
+          "cue": "free",
+          "word": "zero",
+          "wordFrame": 86,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "equivalence",
+          "wordFrame": 341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "owner",
+          "word": "Rank",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "one-over-N-d",
+          "wordFrame": 601,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "word": "reduce-scatter",
+          "wordFrame": 892,
+          "kind": "highlight"
+        },
+        {
+          "cue": "incoming",
+          "word": "one",
+          "wordFrame": 995,
+          "kind": "number"
+        },
+        {
+          "cue": "update",
+          "word": "AdamW",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "all-gather",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outgoing",
+          "word": "one",
+          "wordFrame": 1345,
+          "kind": "number"
+        },
+        {
+          "cue": "sum",
+          "word": "One",
+          "wordFrame": 1591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "equals",
+          "wordFrame": 1653,
+          "kind": "number"
+        },
+        {
+          "cue": "ddp",
+          "word": "all-reduce",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "savings",
+          "word": "free",
+          "wordFrame": 1902,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          30,
+          122,
+          "一分钱额外带宽都不用多花！"
+        ],
+        [
+          122,
+          417,
+          "回想第一幕铺垫的那道集合通信恒等式：第一轮分发梯度时，"
+        ],
+        [
+          417,
+          527,
+          "0 号卡根本不需要全量梯度，"
+        ],
+        [
+          527,
+          632,
+          "只需接收第 0 段梯度的累加和，"
+        ],
+        [
+          632,
+          916,
+          "这恰恰是一次传输量为 1Ψ 的归约散播 Reduce-Scatter；"
+        ],
+        [
+          916,
+          1105,
+          "本地 AdamW 更新完第 0 段参数后，"
+        ],
+        [
+          1105,
+          1441,
+          "第二轮广播最新 BF16 权重恰恰是一次传输量为 1Ψ 的全收集 All-Gather。"
+        ],
+        [
+          1441,
+          1591,
+          "1Ψ 加 1Ψ 等于 2Ψ，"
+        ],
+        [
+          1591,
+          1807,
+          "与朴素 DDP 的单次 All-Reduce 分毫不差，"
+        ],
+        [
+          1807,
+          1953,
+          "四倍显存收益纯属免费午餐！"
+        ]
+      ]
+    },
+    {
+      "id": "zero_stage2_incremental_grad_sharding",
+      "kind": "body",
+      "title": "ZeRO 第二阶段",
+      "apparatus": "streamed-gradients",
+      "frames": 2196,
+      "stableFrames": [
+        888,
+        2132
+      ],
+      "cues": {
+        "stage": 113,
+        "buffer": 464,
+        "backward": 828,
+        "computed": 1097,
+        "scatter": 1226,
+        "release": 1382,
+        "traffic": 1697,
+        "formula": 1904,
+        "result": 2039,
+        "speechEnd": 2196
+      },
+      "beats": [
+        {
+          "cue": "stage",
+          "word": "ZeRO",
+          "wordFrame": 113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buffer",
+          "word": "materialized",
+          "wordFrame": 464,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "computed",
+          "word": "finish",
+          "wordFrame": 1097,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scatter",
+          "word": "reduce-scatter",
+          "wordFrame": 1226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "release",
+          "word": "free",
+          "wordFrame": 1382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traffic",
+          "word": "two",
+          "wordFrame": 1697,
+          "kind": "number"
+        },
+        {
+          "cue": "formula",
+          "word": "two",
+          "wordFrame": 1904,
+          "kind": "number"
+        },
+        {
+          "cue": "result",
+          "word": "sixteen",
+          "wordFrame": 2039,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          108,
+          "既然第一阶段完全免费，"
+        ],
+        [
+          108,
+          386,
+          "ZeRO 第二阶段顺势把 2Ψ 的梯度缓冲也一并切分！"
+        ],
+        [
+          386,
+          649,
+          "你可能会问：反向传播不先把整张梯度算出来，怎么切分？"
+        ],
+        [
+          649,
+          865,
+          "答案是一招干净利落的系统流式技巧："
+        ],
+        [
+          865,
+          1047,
+          "反向传播本就是从最后一层往第一层逐层倒推的，"
+        ],
+        [
+          1047,
+          1121,
+          "每算完一层梯度，"
+        ],
+        [
+          1121,
+          1411,
+          "当场立刻发起 Reduce-Scatter 把归属各卡的分片发走，"
+        ],
+        [
+          1411,
+          1597,
+          "紧接着原地释放非本卡负责的梯度显存！"
+        ],
+        [
+          1597,
+          1717,
+          "通信总量依旧锁死在 2Ψ，"
+        ],
+        [
+          1717,
+          1980,
+          "单卡显存进一步降至 2Ψ 加 14Ψ 除以 N d，"
+        ],
+        [
+          1980,
+          2196,
+          "六十四卡仅需 16.6 吉字节！"
+        ]
+      ]
+    },
+    {
+      "id": "zero_stage3_fsdp_full_sharding",
+      "kind": "body",
+      "title": "全分片数据并行",
+      "apparatus": "shard-ownership",
+      "frames": 2265,
+      "stableFrames": [
+        1108,
+        2201
+      ],
+      "cues": {
+        "params": 257,
+        "zero": 438,
+        "partition": 1048,
+        "pack": 1173,
+        "formula": 1297,
+        "ranks": 1445,
+        "reference": 1505,
+        "collapse": 1638,
+        "result": 1706,
+        "eight": 1894,
+        "speechEnd": 2265
+      },
+      "beats": [
+        {
+          "cue": "params",
+          "word": "two-psi",
+          "wordFrame": 257,
+          "kind": "number"
+        },
+        {
+          "cue": "zero",
+          "word": "ZeRO",
+          "wordFrame": 438,
+          "kind": "number"
+        },
+        {
+          "cue": "partition",
+          "word": "partitioned",
+          "wordFrame": 1048,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pack",
+          "word": "driving",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "sixteen",
+          "wordFrame": 1297,
+          "kind": "number"
+        },
+        {
+          "cue": "ranks",
+          "word": "sixty-four",
+          "wordFrame": 1445,
+          "kind": "number"
+        },
+        {
+          "cue": "reference",
+          "word": "one-hundred-twenty-gigabyte",
+          "wordFrame": 1505,
+          "kind": "number"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapses",
+          "wordFrame": 1638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "one",
+          "wordFrame": 1706,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1894,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          263,
+          "把这套「用完即焚、按需拉取」的流式思想推向终极形态，"
+        ],
+        [
+          263,
+          413,
+          "就诞生了 ZeRO 第三阶段"
+        ],
+        [
+          413,
+          830,
+          "——也就是 PyTorch 生态中大名鼎鼎的全分片数据并行 FSDP！"
+        ],
+        [
+          830,
+          1197,
+          "连最后那 2Ψ 的模型参数本身也彻底切碎平摊到 N d 张显卡上，"
+        ],
+        [
+          1197,
+          1497,
+          "平时每张卡只静静持有全网 16Ψ 状态的 N d 分之一！"
+        ],
+        [
+          1497,
+          1613,
+          "六十四张显卡并肩作战时，"
+        ],
+        [
+          1613,
+          2030,
+          "原本高达 120 吉字节的静态显存直接雪崩式缩减到每卡区区 1.9 吉字节，"
+        ],
+        [
+          2030,
+          2265,
+          "八卡 A100 也能轻松装下五百亿参数大模型！"
+        ]
+      ]
+    },
+    {
+      "id": "fsdp_3psi_communication_ledger",
+      "kind": "body",
+      "title": "按需拉取用完即弃",
+      "apparatus": "layer-lifetime",
+      "frames": 2336,
+      "stableFrames": [
+        910,
+        2272
+      ],
+      "cues": {
+        "executes": 366,
+        "stream": 595,
+        "layer": 767,
+        "gatherF": 850,
+        "forward": 942,
+        "freeF": 1121,
+        "gatherB": 1308,
+        "grad": 1503,
+        "scatter": 1527,
+        "freeB": 1648,
+        "sum": 1740,
+        "twice": 1887,
+        "third": 2041,
+        "ratio": 2199,
+        "speechEnd": 2336
+      },
+      "beats": [
+        {
+          "cue": "executes",
+          "word": "executes",
+          "wordFrame": 366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "streaming",
+          "wordFrame": 595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "layer",
+          "wordFrame": 767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gatherF",
+          "word": "all-gather",
+          "wordFrame": 850,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "compute",
+          "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "freeF",
+          "word": "free",
+          "wordFrame": 1121,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gatherB",
+          "word": "all-gather",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grad",
+          "word": "gradients",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scatter",
+          "word": "reduce-scatter",
+          "wordFrame": 1527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "freeB",
+          "word": "free",
+          "wordFrame": 1648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "Summing",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twice",
+          "word": "two",
+          "wordFrame": 1887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "third",
+          "word": "three",
+          "wordFrame": 2041,
+          "kind": "number"
+        },
+        {
+          "cue": "ratio",
+          "word": "one",
+          "wordFrame": 2199,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          185,
+          "FSDP 在底层究竟怎样跑通整张计算图？"
+        ],
+        [
+          185,
+          322,
+          "前向传播走到第 l 层时，"
+        ],
+        [
+          322,
+          565,
+          "临时调用一次 All-Gather 拼齐该层完整权重，"
+        ],
+        [
+          565,
+          757,
+          "算完前向激活立刻把别人的权重分片释放清零；"
+        ],
+        [
+          757,
+          868,
+          "反向传播倒退回第 l 层时，"
+        ],
+        [
+          868,
+          1080,
+          "再次按需 All-Gather 拼齐该层权重，"
+        ],
+        [
+          1080,
+          1406,
+          "算出梯度后当场执行 Reduce-Scatter 发走梯度并再次释放权重！"
+        ],
+        [
+          1406,
+          1584,
+          "桥本教授在答疑中特别点明：虽然每层都通信，"
+        ],
+        [
+          1584,
+          1766,
+          "但每层只传 Ψ 除以 L 的小切片，"
+        ],
+        [
+          1766,
+          2093,
+          "全网累加恰好是两次 All-Gather 加一次 Reduce-Scatter，"
+        ],
+        [
+          2093,
+          2336,
+          "总通信量 3Ψ，仅比 DDP 多花五成带宽！"
+        ]
+      ]
+    },
+    {
+      "id": "fsdp_dual_stream_prefetch_overlap",
+      "kind": "body",
+      "title": "双流异步重叠",
+      "apparatus": "overlapped-streams",
+      "frames": 2180,
+      "stableFrames": [
+        1220,
+        2116
+      ],
+      "cues": {
+        "traffic": 57,
+        "fsdp": 284,
+        "dispatch": 541,
+        "compute": 595,
+        "network": 657,
+        "matmul": 917,
+        "prefetch": 1160,
+        "first": 1323,
+        "second": 1392,
+        "compare": 1519,
+        "hide": 1805,
+        "mfu": 1979,
+        "speechEnd": 2180
+      },
+      "beats": [
+        {
+          "cue": "traffic",
+          "word": "three",
+          "wordFrame": 57,
+          "kind": "number"
+        },
+        {
+          "cue": "fsdp",
+          "word": "PyTorch",
+          "wordFrame": 284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "CPU",
+          "wordFrame": 541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "network",
+          "word": "communication",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "word": "forward",
+          "wordFrame": 917,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefetch",
+          "word": "asynchronously",
+          "wordFrame": 1160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "one",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "prefetches",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "Whenever",
+          "wordFrame": 1519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hide",
+          "word": "hides",
+          "wordFrame": 1805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mfu",
+          "word": "utilization",
+          "wordFrame": 1979,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          221,
+          "多出来的五成通信会不会让张量核心干等网络？"
+        ],
+        [
+          221,
+          569,
+          "PyTorch FSDP 用「计算流与通信流双轨重叠」给出了漂亮解法："
+        ],
+        [
+          569,
+          914,
+          "当 GPU 计算流正在满负荷执行第 0 层前向矩阵乘法时，"
+        ],
+        [
+          914,
+          1300,
+          "独立的 GPU 通信流已经在后台异步预取第 1 层的参数 All-Gather；"
+        ],
+        [
+          1300,
+          1591,
+          "第 0 层刚算完，第 1 层完整权重恰好提前落地！"
+        ],
+        [
+          1591,
+          1760,
+          "只要单层计算耗时盖过单层传输耗时，"
+        ],
+        [
+          1760,
+          1993,
+          "整整 3Ψ 的网络搬运就能完美隐身在矩阵乘阴影之下，"
+        ],
+        [
+          1993,
+          2180,
+          "跑出逼近单卡的极高算力利用率。"
+        ]
+      ]
+    },
+    {
+      "id": "critical_batch_size_scaling_wall",
+      "kind": "body",
+      "title": "消耗全局批预算",
+      "apparatus": "batch-response",
+      "frames": 1818,
+      "stableFrames": [
+        1297,
+        1754
+      ],
+      "cues": {
+        "fsdp": 296,
+        "ranks": 830,
+        "sample": 966,
+        "budget": 1023,
+        "push": 1159,
+        "critical": 1237,
+        "diminishing": 1438,
+        "sequential": 1624,
+        "stop": 1654,
+        "speechEnd": 1818
+      },
+      "beats": [
+        {
+          "cue": "fsdp",
+          "word": "FSDP",
+          "wordFrame": 296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ranks",
+          "word": "every",
+          "wordFrame": 830,
+          "kind": "number"
+        },
+        {
+          "cue": "sample",
+          "word": "one",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "capping",
+          "wordFrame": 1023,
+          "kind": "number"
+        },
+        {
+          "cue": "push",
+          "word": "Push",
+          "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "critical",
+          "word": "critical",
+          "wordFrame": 1237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diminishing",
+          "word": "diminishing",
+          "wordFrame": 1438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequential",
+          "word": "SGD",
+          "wordFrame": 1624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "word": "stalling",
+          "wordFrame": 1654,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          41,
+          263,
+          "既然 FSDP 既极简优雅又能把静态显存除以 N d，"
+        ],
+        [
+          263,
+          457,
+          "桥本教授笑着感叹「真希望第八讲到此圆满下课」"
+        ],
+        [
+          457,
+          671,
+          "——可惜两道硬墙逼着我们继续往深水区进发！"
+        ],
+        [
+          671,
+          920,
+          "第一道墙叫「临界批大小」：数据并行每多加一张显卡，"
+        ],
+        [
+          920,
+          1019,
+          "至少要消耗一条训练样本，"
+        ],
+        [
+          1019,
+          1267,
+          "一万张卡就意味着每步全局批大小至少破万。"
+        ],
+        [
+          1267,
+          1389,
+          "一旦批大小跨过临界拐点，"
+        ],
+        [
+          1389,
+          1568,
+          "继续堆大单步样本带来的损失下降收益急剧衰减，"
+        ],
+        [
+          1568,
+          1818,
+          "远不如把算力拆成更多步串行梯度更新划算！"
+        ]
+      ]
+    },
+    {
+      "id": "unsharded_activation_wall_bridge",
+      "kind": "body",
+      "title": "激活显存未切分",
+      "apparatus": "activation-residency",
+      "frames": 1707,
+      "stableFrames": [
+        913,
+        1643
+      ],
+      "cues": {
+        "shard": 148,
+        "activation": 368,
+        "forward": 677,
+        "saved": 853,
+        "backward": 1005,
+        "capacity": 1184,
+        "model": 1461,
+        "pipeline": 1588,
+        "speechEnd": 1707
+      },
+      "beats": [
+        {
+          "cue": "shard",
+          "word": "shard",
+          "wordFrame": 148,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activation",
+          "word": "activation",
+          "wordFrame": 368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "saved",
+          "word": "activations",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backpropagation",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "activation",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 1461,
+          "kind": "number"
+        },
+        {
+          "cue": "pipeline",
+          "word": "Pipeline",
+          "wordFrame": 1588,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          33,
+          159,
+          "第二道硬墙来自「动态激活显存」："
+        ],
+        [
+          159,
+          359,
+          "无论是 ZeRO 一二阶段还是 FSDP，"
+        ],
+        [
+          359,
+          579,
+          "本质上都只是给单卡计算套了一层参数收发外壳，"
+        ],
+        [
+          579,
+          821,
+          "每张卡在算每一层时依然要独立吞吐完整的微批次样本，"
+        ],
+        [
+          821,
+          1044,
+          "并把全套前向激活值原封不动地留在本地显存里等待反向传播！"
+        ],
+        [
+          1044,
+          1317,
+          "面对既不消耗全局批大小、或者能直接切碎激活显存的迫切需求，"
+        ],
+        [
+          1317,
+          1490,
+          "我们必须在第三幕迈入真正的模型并行世界"
+        ],
+        [
+          1490,
+          1707,
+          "——先从沿深度切层的流水线并行开始。"
+        ]
+      ]
+    }
+  ]
+}

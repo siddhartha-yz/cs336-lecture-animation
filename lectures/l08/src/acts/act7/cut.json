@@ -1,0 +1,1929 @@
+{
+  "title": "千卡集群实战兵法：ZeRO 算术、3D 并行与前沿大模型拆解",
+  "lecture": 8,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 7,
+  "audioTag": "l08-40m-act7",
+  "scenes": [
+    {
+      "id": "narayanan_megatron_1b_to_1t_sweep",
+      "kind": "body",
+      "title": "十亿至万亿实测表",
+      "apparatus": "Megatron weak scaling",
+      "frames": 2305,
+      "stableFrames": [
+        1411,
+        2241
+      ],
+      "cues": {
+        "study": 220,
+        "cards": 526,
+        "small": 611,
+        "trillion": 750,
+        "table": 868,
+        "data": 1175,
+        "tensor": 1236,
+        "focus": 1351,
+        "sixteen": 1509,
+        "pipeline": 1659,
+        "two": 1826,
+        "sixtyFour": 1864,
+        "sixWay": 2055,
+        "utilization": 2153,
+        "flat": 2263,
+        "speechEnd": 2305
+      },
+      "beats": [
+        {
+          "cue": "study",
+          "word": "study",
+          "wordFrame": 220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cards",
+          "word": "A100",
+          "wordFrame": 526,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "one",
+          "wordFrame": 611,
+          "kind": "number"
+        },
+        {
+          "cue": "trillion",
+          "word": "trillion",
+          "wordFrame": 750,
+          "kind": "highlight"
+        },
+        {
+          "cue": "table",
+          "word": "table",
+          "wordFrame": 868,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "Data",
+          "wordFrame": 1175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "eight",
+          "wordFrame": 1351,
+          "kind": "number"
+        },
+        {
+          "cue": "sixteen",
+          "word": "sixteen",
+          "wordFrame": 1509,
+          "kind": "number"
+        },
+        {
+          "cue": "pipeline",
+          "word": "Pipeline",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 1826,
+          "kind": "number"
+        },
+        {
+          "cue": "sixtyFour",
+          "word": "sixty-four",
+          "wordFrame": 1864,
+          "kind": "number"
+        },
+        {
+          "cue": "sixWay",
+          "word": "six-way",
+          "wordFrame": 2055,
+          "kind": "number"
+        },
+        {
+          "cue": "utilization",
+          "word": "utilization",
+          "wordFrame": 2153,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flat",
+          "word": "flat",
+          "wordFrame": 2263,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          7,
+          228,
+          "步入第七幕，先看奠定现代三维并行标准的经典里程碑"
+        ],
+        [
+          228,
+          588,
+          "——Narayanan、Matei Zaharia 等人在三千零七十二张 A100 上"
+        ],
+        [
+          588,
+          792,
+          "从十亿参数一路推到一万亿参数的实测扩展表！"
+        ],
+        [
+          792,
+          971,
+          "看着最优配置随模型长大逐行演变，"
+        ],
+        [
+          971,
+          1209,
+          "简直就是第六幕口诀的现场录像：小模型全力跑数据并行；"
+        ],
+        [
+          1209,
+          1416,
+          "模型变大后 TP 逐步升到 8 便戛然而止"
+        ],
+        [
+          1416,
+          1624,
+          "（实测一旦跨机开到 16 吞吐立刻暴跌），"
+        ],
+        [
+          1624,
+          1877,
+          "随后全靠流水线 PP 从 2 一路拉升到 64，"
+        ],
+        [
+          1877,
+          2126,
+          "剩余算力交由 DP 收尾（万亿规模下 DP 等于 6），"
+        ],
+        [
+          2126,
+          2305,
+          "全尺度算力利用率稳如水平直线！"
+        ]
+      ]
+    },
+    {
+      "id": "olmo_7b_pure_fsdp_and_yi_classic_3d",
+      "kind": "body",
+      "title": "OLMo 7B 纯 FSDP 跑通",
+      "apparatus": "FSDP shards and dense pipeline",
+      "frames": 2144,
+      "stableFrames": [
+        883,
+        2080
+      ],
+      "cues": {
+        "olmo": 479,
+        "dolma": 537,
+        "single": 629,
+        "focus": 823,
+        "fits": 1096,
+        "prefetch": 1190,
+        "gathered": 1321,
+        "dense": 1380,
+        "yi": 1612,
+        "deepseek": 1637,
+        "threeD": 1848,
+        "zero": 1900,
+        "tensor": 2054,
+        "sequence": 2064,
+        "pipeline": 2096,
+        "speechEnd": 2144
+      },
+      "beats": [
+        {
+          "cue": "olmo",
+          "word": "OLMo",
+          "wordFrame": 479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dolma",
+          "word": "Dolma",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "zero",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "FSDP",
+          "wordFrame": 823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fits",
+          "word": "fit",
+          "wordFrame": 1096,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefetch",
+          "word": "compute-overlapped",
+          "wordFrame": 1190,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gathered",
+          "word": "prefetching",
+          "wordFrame": 1321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "thirty-four-billion",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yi",
+          "word": "Yi",
+          "wordFrame": 1612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek",
+          "wordFrame": 1637,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threeD",
+          "word": "3D",
+          "wordFrame": 1848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "ZeRO",
+          "wordFrame": 1900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "TP",
+          "wordFrame": 2054,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "SP",
+          "wordFrame": 2064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
+          "word": "PP",
+          "wordFrame": 2096,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          56,
+          203,
+          "再看近年开源界干净利落的真实战例："
+        ],
+        [
+          203,
+          374,
+          "艾伦人工智能研究所在 Dolma 数据集上"
+        ],
+        [
+          374,
+          557,
+          "训练七十亿参数模型 OLMo 7B 时，"
+        ],
+        [
+          557,
+          722,
+          "压根没碰复杂的张量并行或流水线并行，"
+        ],
+        [
+          722,
+          937,
+          "直接用百分百纯 FSDP 横跨大批显卡一路跑通"
+        ],
+        [
+          937,
+          1074,
+          "——印证了在七十亿级中小规模上，"
+        ],
+        [
+          1074,
+          1322,
+          "单靠流式重叠的 FSDP 就足够高效！"
+        ],
+        [
+          1322,
+          1446,
+          "而一旦迈入三百亿至七百亿稠密区间，"
+        ],
+        [
+          1446,
+          1657,
+          "如零一万物 Yi 与初代 DeepSeek-V1，"
+        ],
+        [
+          1657,
+          2037,
+          "各家便默契收敛到了「ZeRO-1 数据并行 + TP + SP + PP」"
+        ],
+        [
+          2037,
+          2144,
+          "的经典三维黄金配方。"
+        ]
+      ]
+    },
+    {
+      "id": "google_gemma2_tpu_zero_pipeline_proof",
+      "kind": "body",
+      "title": "谷歌 Gemma 2 实证",
+      "apparatus": "TPU torus slices",
+      "frames": 1906,
+      "stableFrames": [
+        1211,
+        1842
+      ],
+      "cues": {
+        "gemma": 94,
+        "fsdp": 450,
+        "tensor": 472,
+        "sequence": 507,
+        "one": 726,
+        "focus": 1151,
+        "chassis": 1279,
+        "wide": 1438,
+        "wrap": 1562,
+        "bubbles": 1758,
+        "speechEnd": 1906
+      },
+      "beats": [
+        {
+          "cue": "gemma",
+          "word": "Gemma",
+          "wordFrame": 94,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fsdp",
+          "word": "FSDP",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "Sequence",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 726,
+          "kind": "number"
+        },
+        {
+          "cue": "focus",
+          "word": "toroidal",
+          "wordFrame": 1151,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chassis",
+          "word": "chassis",
+          "wordFrame": 1279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wide",
+          "word": "Tensor",
+          "wordFrame": 1438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrap",
+          "word": "wraparound",
+          "wordFrame": 1562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubbles",
+          "word": "bubbles",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          51,
+          188,
+          "紧接着看谷歌开源模型 Gemma 2，"
+        ],
+        [
+          188,
+          388,
+          "它为第一幕的硬件哲学交出了最鲜活的实证："
+        ],
+        [
+          388,
+          735,
+          "Gemma 2 全程只用了「FSDP + 张量并行 TP + 序列并行 SP」，"
+        ],
+        [
+          735,
+          988,
+          "流水线并行度严格等于 1，也就是彻底砍掉了恼人的流水线！"
+        ],
+        [
+          988,
+          1100,
+          "底气从哪来？"
+        ],
+        [
+          1100,
+          1414,
+          "正是谷歌 TPU 那张没有八卡机箱围墙的三维环面直连网格 3D Torus"
+        ],
+        [
+          1414,
+          1729,
+          "——在均匀高速的邻居环网上直接拉大 TP 就能跨越多颗芯片平摊显存，"
+        ],
+        [
+          1729,
+          1906,
+          "省去了跨机流水线气泡的全部烦恼！"
+        ]
+      ]
+    },
+    {
+      "id": "llama3_405b_16384_h100_4d_anatomy",
+      "kind": "body",
+      "title": "Llama 3 405B (16,384 H100)",
+      "apparatus": "Four-dimensional H100 group",
+      "frames": 2279,
+      "stableFrames": [
+        1224,
+        2215
+      ],
+      "cues": {
+        "llama": 215,
+        "dimensions": 534,
+        "cluster": 660,
+        "h100": 791,
+        "short": 870,
+        "axes": 993,
+        "focus": 1164,
+        "switch": 1260,
+        "context": 1410,
+        "pipeline": 1561,
+        "data": 1787,
+        "multiply": 1845,
+        "total": 2202,
+        "speechEnd": 2279
+      },
+      "beats": [
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dimensions",
+          "word": "four-dimensional",
+          "wordFrame": 534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "sixteen",
+          "wordFrame": 660,
+          "kind": "number"
+        },
+        {
+          "cue": "h100",
+          "word": "H100",
+          "wordFrame": 791,
+          "kind": "highlight"
+        },
+        {
+          "cue": "short",
+          "word": "eight-thousand-token",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axes",
+          "word": "nests",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "eight",
+          "wordFrame": 1164,
+          "kind": "number"
+        },
+        {
+          "cue": "switch",
+          "word": "NVSwitch",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "one",
+          "wordFrame": 1410,
+          "kind": "number"
+        },
+        {
+          "cue": "pipeline",
+          "word": "sixteen",
+          "wordFrame": 1561,
+          "kind": "number"
+        },
+        {
+          "cue": "data",
+          "word": "twenty-eight",
+          "wordFrame": 1787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiplying",
+          "wordFrame": 1845,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "eighty-four",
+          "wordFrame": 2202,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          59,
+          305,
+          "如果要在稠密巨无霸阵营选一份最坦诚、最标准的四维并行教科书，"
+        ],
+        [
+          305,
+          552,
+          "非 Meta 的 Llama 3 405B 莫属！"
+        ],
+        [
+          552,
+          759,
+          "面对整整一万六千三百八十四张 H100 显卡，"
+        ],
+        [
+          759,
+          1008,
+          "Meta 在八千词元主预训练阶段摆出了严丝合缝的四维阵列："
+        ],
+        [
+          1008,
+          1276,
+          "最内层锁死单机八卡 NVSwitch 开 TP 等于 8，"
+        ],
+        [
+          1276,
+          1424,
+          "上下文并行 CP 设为 1，"
+        ],
+        [
+          1424,
+          1674,
+          "跨十六台节点纵向切开十六级流水线 PP 等于 16，"
+        ],
+        [
+          1674,
+          1853,
+          "最外层再铺开一百二十八路 FSDP 数据并行"
+        ],
+        [
+          1853,
+          2164,
+          "——8 乘 1 乘 16 乘 128 恰好等于 16,384 张卡，"
+        ],
+        [
+          2164,
+          2279,
+          "由快到慢层层嵌套！"
+        ]
+      ]
+    },
+    {
+      "id": "llama3_405b_128k_context_phase_pivot",
+      "kind": "body",
+      "title": "128K 长文本扩展变阵",
+      "apparatus": "Fixed H100 group, two context lengths",
+      "frames": 1778,
+      "stableFrames": [
+        620,
+        1714
+      ],
+      "cues": {
+        "same": 217,
+        "phase": 417,
+        "focus": 560,
+        "long": 679,
+        "activations": 780,
+        "hbm": 1039,
+        "context": 1080,
+        "eightWay": 1193,
+        "data": 1247,
+        "sixteen": 1395,
+        "product": 1439,
+        "speechEnd": 1778
+      },
+      "beats": [
+        {
+          "cue": "same",
+          "word": "sixteen-thousand-three-hundred-eighty-four-GPU",
+          "wordFrame": 217,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phase",
+          "word": "long-context",
+          "wordFrame": 417,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "eight",
+          "wordFrame": 560,
+          "kind": "number"
+        },
+        {
+          "cue": "long",
+          "word": "twenty-eight",
+          "wordFrame": 679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activations",
+          "word": "sixteenfold",
+          "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 1039,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eightWay",
+          "word": "eight",
+          "wordFrame": 1193,
+          "kind": "number"
+        },
+        {
+          "cue": "data",
+          "word": "Data",
+          "wordFrame": 1247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixteen",
+          "word": "sixteen",
+          "wordFrame": 1395,
+          "kind": "number"
+        },
+        {
+          "cue": "product",
+          "word": "eight",
+          "wordFrame": 1439,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          206,
+          "更妙的是看 Llama 3 405B 进入收官阶段、"
+        ],
+        [
+          206,
+          426,
+          "将上下文窗口从八千一路拉长到十二万八千词元时的动态变阵："
+        ],
+        [
+          426,
+          607,
+          "显卡总数依旧是一万六千三百八十四张不动，"
+        ],
+        [
+          607,
+          752,
+          "但面对暴涨十六倍的注意力激活显存，"
+        ],
+        [
+          752,
+          1046,
+          "Meta 果断把原本休眠的上下文并行 CP 从 1 拧到 8，"
+        ],
+        [
+          1046,
+          1322,
+          "同时把最外层数据并行 DP 从 128 等比例缩减到 16！"
+        ],
+        [
+          1322,
+          1504,
+          "用八路跨卡序列切分稳稳托住超长文本激活，"
+        ],
+        [
+          1504,
+          1778,
+          "完美演绎了四维并行随训练阶段弹性切换的工业美学。"
+        ]
+      ]
+    },
+    {
+      "id": "llama3_148_gpu_failures_fault_tolerance",
+      "kind": "body",
+      "title": "五十四天 148 次坏卡",
+      "apparatus": "H100 failure field and recovery",
+      "frames": 1989,
+      "stableFrames": [
+        944,
+        1925
+      ],
+      "cues": {
+        "scale": 456,
+        "failure": 587,
+        "days": 655,
+        "focus": 884,
+        "count": 1016,
+        "rate": 1113,
+        "network": 1268,
+        "uptime": 1436,
+        "checkpoint": 1717,
+        "diagnose": 1755,
+        "spare": 1854,
+        "replace": 1922,
+        "speechEnd": 1989
+      },
+      "beats": [
+        {
+          "cue": "scale",
+          "word": "sixteen-thousand-GPU",
+          "wordFrame": 456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "failure",
+          "word": "dies",
+          "wordFrame": 587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "days",
+          "word": "fifty-four",
+          "wordFrame": 655,
+          "kind": "number"
+        },
+        {
+          "cue": "focus",
+          "word": "failures",
+          "wordFrame": 884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "forty-eight",
+          "wordFrame": 1016,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "three",
+          "wordFrame": 1113,
+          "kind": "number"
+        },
+        {
+          "cue": "network",
+          "word": "network",
+          "wordFrame": 1268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "uptime",
+          "word": "percent",
+          "wordFrame": 1436,
+          "kind": "highlight"
+        },
+        {
+          "cue": "checkpoint",
+          "word": "checkpointing",
+          "wordFrame": 1717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diagnose",
+          "word": "silent-corruption",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spare",
+          "word": "hot-spare",
+          "wordFrame": 1854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replace",
+          "word": "replacement",
+          "wordFrame": 1922,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          159,
+          "在赞叹一万六千卡精妙编排之余，"
+        ],
+        [
+          159,
+          422,
+          "桥本教授还提醒有志于底层基建的同学看见冰山下的残酷真相："
+        ],
+        [
+          422,
+          768,
+          "在 Llama 3 405B 长达五十四天的训练征途中，"
+        ],
+        [
+          768,
+          1024,
+          "集群单是 GPU 硬件直接故障就发生了整整一百四十八次，"
+        ],
+        [
+          1024,
+          1179,
+          "平均每天都要坏好几张卡！"
+        ],
+        [
+          1179,
+          1479,
+          "在万卡同步训练里，任何一张卡掉线都会卡住整座数据中心，"
+        ],
+        [
+          1479,
+          1641,
+          "因此超大规模并行除了追求通信效率，"
+        ],
+        [
+          1641,
+          1989,
+          "还必须配备秒级容错快照、备用节点热替换与静默算错巡检。"
+        ]
+      ]
+    },
+    {
+      "id": "deepseek_v3_throttled_h800_question",
+      "kind": "question",
+      "title": "2,048 张受限 H800",
+      "apparatus": "H800 bandwidth and expert routing",
+      "frames": 2430,
+      "holdFrames": 180,
+      "stableFrames": [
+        897,
+        2366
+      ],
+      "cues": {
+        "moe": 261,
+        "active": 480,
+        "cluster": 675,
+        "focus": 837,
+        "throttle": 1019,
+        "bandwidth": 1096,
+        "noTensor": 1469,
+        "experts": 1679,
+        "ep64": 1773,
+        "nodes": 1839,
+        "ask": 1943,
+        "route": 2129,
+        "stall": 2384,
+        "speechEnd": 2430
+      },
+      "beats": [
+        {
+          "cue": "moe",
+          "word": "six-hundred-seventy-one-billion-parameter",
+          "wordFrame": 261,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "thirty-seven",
+          "wordFrame": 480,
+          "kind": "number"
+        },
+        {
+          "cue": "cluster",
+          "word": "two",
+          "wordFrame": 675,
+          "kind": "number"
+        },
+        {
+          "cue": "focus",
+          "word": "H800",
+          "wordFrame": 837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throttle",
+          "word": "throttled",
+          "wordFrame": 1019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "four",
+          "wordFrame": 1096,
+          "kind": "number"
+        },
+        {
+          "cue": "noTensor",
+          "word": "one",
+          "wordFrame": 1469,
+          "kind": "number"
+        },
+        {
+          "cue": "experts",
+          "word": "Expert",
+          "wordFrame": 1679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep64",
+          "word": "sixty-four",
+          "wordFrame": 1773,
+          "kind": "number"
+        },
+        {
+          "cue": "nodes",
+          "word": "eight",
+          "wordFrame": 1839,
+          "kind": "number"
+        },
+        {
+          "cue": "ask",
+          "word": "How",
+          "wordFrame": 1943,
+          "kind": "highlight"
+        },
+        {
+          "cue": "route",
+          "word": "all-to-all",
+          "wordFrame": 2129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stall",
+          "word": "stalls",
+          "wordFrame": 2384,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          211,
+          "看完了手握一万六千张满血 H100 的豪门打法，"
+        ],
+        [
+          211,
+          431,
+          "现在把镜头切向硬件受限却轰动全球的异端杰作"
+        ],
+        [
+          431,
+          556,
+          "——DeepSeek-V3！"
+        ],
+        [
+          556,
+          768,
+          "他们只用了两千零四十八张特供版 H800 显卡"
+        ],
+        [
+          768,
+          955,
+          "训练六千七百一十亿总参数的混合专家模型，"
+        ],
+        [
+          955,
+          1281,
+          "且 H800 的机内 NVLink 带宽被腰斩限制在每秒四百吉字节。"
+        ],
+        [
+          1281,
+          1403,
+          "令人震惊的是，"
+        ],
+        [
+          1403,
+          1771,
+          "DeepSeek 居然把张量并行设为 TP 等于 1（完全不用 TP！），"
+        ],
+        [
+          1771,
+          2089,
+          "反而把专家并行拉大到跨八台机器的 EP 等于 64！"
+        ],
+        [
+          2089,
+          2430,
+          "在慢速跨机网络上跑六十四路全对全路由，他们凭什么没被通信拖垮呢？"
+        ]
+      ]
+    },
+    {
+      "id": "deepseek_v3_dualpipe_ep64_reveal",
+      "kind": "body",
+      "title": "TP=1 免除机内阻塞",
+      "apparatus": "DualPipe opposite microbatches",
+      "frames": 2393,
+      "stableFrames": [
+        1288,
+        2329
+      ],
+      "cues": {
+        "tp": 325,
+        "reduce": 408,
+        "mla": 670,
+        "expert": 950,
+        "stages": 1119,
+        "focus": 1228,
+        "zero": 1278,
+        "fp8": 1429,
+        "deepEP": 1564,
+        "opposing": 1759,
+        "dispatch": 1974,
+        "combine": 2007,
+        "hide": 2040,
+        "attention": 2223,
+        "mlp": 2269,
+        "speechEnd": 2393
+      },
+      "beats": [
+        {
+          "cue": "tp",
+          "word": "one",
+          "wordFrame": 325,
+          "kind": "number"
+        },
+        {
+          "cue": "reduce",
+          "word": "all-reduces",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mla",
+          "word": "Multi-Head",
+          "wordFrame": 670,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "expert",
+          "wordFrame": 950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stages",
+          "word": "sixteen-stage",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "DualPipe",
+          "wordFrame": 1228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "ZeRO",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepEP",
+          "word": "DeepEP",
+          "wordFrame": 1564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opposing",
+          "word": "opposing",
+          "wordFrame": 1759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatch",
+          "wordFrame": 1974,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "combine",
+          "wordFrame": 2007,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hide",
+          "word": "hides",
+          "wordFrame": 2040,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 2223,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 2269,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          52,
+          318,
+          "DeepSeek 用极致的软硬协同把每一寸带宽都算到了骨子里！"
+        ],
+        [
+          318,
+          482,
+          "首先，潜在注意力 MLA 大幅压瘦了注意力层，"
+        ],
+        [
+          482,
+          796,
+          "干脆设 TP 等于 1 彻底省掉被阉割的机内 NVLink 阻塞同步，"
+        ],
+        [
+          796,
+          972,
+          "同时保住细粒度专家矩阵的饱满算力；"
+        ],
+        [
+          972,
+          1178,
+          "接着祭出十六级双向流水线 DualPipe "
+        ],
+        [
+          1178,
+          1391,
+          "搭配底层 DeepEP 与 FP8 低精度传输"
+        ],
+        [
+          1391,
+          1596,
+          "——让从两端对向涌入的两个微批次流错位咬合，"
+        ],
+        [
+          1596,
+          1934,
+          "当一束流正在跨八台机器跑 EP=64 的 All-to-All 通信时，"
+        ],
+        [
+          1934,
+          2184,
+          "另一束流恰好在同一张卡上满载执行注意力与 MLP 矩阵乘，"
+        ],
+        [
+          2184,
+          2393,
+          "把跨机路由通信几乎百分之百完美掩埋！"
+        ]
+      ]
+    },
+    {
+      "id": "megatron_bridge_moe_wild_recipes",
+      "kind": "body",
+      "title": "Megatron-Bridge 实战库",
+      "apparatus": "Megatron-Bridge expert placement",
+      "frames": 2187,
+      "stableFrames": [
+        695,
+        2123
+      ],
+      "cues": {
+        "bridge": 102,
+        "ep": 420,
+        "focus": 635,
+        "mixEP": 894,
+        "mixPP": 959,
+        "mixTP": 1106,
+        "nemotron": 1207,
+        "cp": 1325,
+        "context": 1416,
+        "qwen": 1593,
+        "wide": 1775,
+        "qPP": 1954,
+        "qTP": 2044,
+        "speechEnd": 2187
+      },
+      "beats": [
+        {
+          "cue": "bridge",
+          "word": "Megatron-Bridge",
+          "wordFrame": 102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep",
+          "word": "wide-EP",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "Mixtral",
+          "wordFrame": 635,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixEP",
+          "word": "eight",
+          "wordFrame": 894,
+          "kind": "number"
+        },
+        {
+          "cue": "mixPP",
+          "word": "four",
+          "wordFrame": 959,
+          "kind": "number"
+        },
+        {
+          "cue": "mixTP",
+          "word": "four",
+          "wordFrame": 1106,
+          "kind": "number"
+        },
+        {
+          "cue": "nemotron",
+          "word": "Nemotron",
+          "wordFrame": 1207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cp",
+          "word": "Context",
+          "wordFrame": 1325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "long-context",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen",
+          "word": "Qwen",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wide",
+          "word": "thirty-two-way",
+          "wordFrame": 1775,
+          "kind": "number"
+        },
+        {
+          "cue": "qPP",
+          "word": "eight",
+          "wordFrame": 1954,
+          "kind": "number"
+        },
+        {
+          "cue": "qTP",
+          "word": "two",
+          "wordFrame": 2044,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          57,
+          205,
+          "DeepSeek-V3 开创的大跨度专家并行路线，"
+        ],
+        [
+          205,
+          380,
+          "正在迅速重塑整个开源工业界的配置版图！"
+        ],
+        [
+          380,
+          518,
+          "桥本教授翻阅了英伟达开源配置仓库"
+        ],
+        [
+          518,
+          789,
+          " Megatron-Bridge 中各家最新模型的实战推荐方案："
+        ],
+        [
+          789,
+          1025,
+          "早期 Mixtral 8x22B 还老老实实遵循单机规范，"
+        ],
+        [
+          1025,
+          1244,
+          "采用 EP=8、PP=4 配注意力层 TP=4；"
+        ],
+        [
+          1244,
+          1616,
+          "英伟达自家的混合架构 Nemotron 3 Super 采用 EP 叠加上下文并行 CP；"
+        ],
+        [
+          1616,
+          1873,
+          "而阿里最新旗舰 Qwen 3 则直接追随 DeepSeek 路线，"
+        ],
+        [
+          1873,
+          2187,
+          "开出了 EP=32、PP=8 配轻量 TP=2 的跨机大专家阵列！"
+        ]
+      ]
+    },
+    {
+      "id": "universal_frontier_convergence_laws",
+      "kind": "body",
+      "title": "全行业三大铁律",
+      "apparatus": "Run-by-run parallelism comparison",
+      "frames": 2249,
+      "stableFrames": [
+        1195,
+        2185
+      ],
+      "cues": {
+        "olmo": 257,
+        "gemma": 395,
+        "llama": 449,
+        "qwen": 542,
+        "v3": 579,
+        "laws": 695,
+        "data": 905,
+        "focus": 1135,
+        "batch": 1194,
+        "gpu": 1302,
+        "tensor": 1546,
+        "expert": 1709,
+        "overlap": 1912,
+        "multi": 2153,
+        "speechEnd": 2249
+      },
+      "beats": [
+        {
+          "cue": "olmo",
+          "word": "OLMo",
+          "wordFrame": 257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemma",
+          "word": "Gemma",
+          "wordFrame": 395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen",
+          "word": "Qwen",
+          "wordFrame": 542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v3",
+          "word": "DeepSeek",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "laws",
+          "word": "laws",
+          "wordFrame": 695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "maximizes",
+          "wordFrame": 905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "chips",
+          "wordFrame": 1135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "critical",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPU",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "eight",
+          "wordFrame": 1546,
+          "kind": "number"
+        },
+        {
+          "cue": "expert",
+          "word": "MoEs",
+          "wordFrame": 1709,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "bidirectional",
+          "wordFrame": 1912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multi",
+          "word": "multiple",
+          "wordFrame": 2153,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          310,
+          "把从七十亿到六千七百亿的所有前沿配置排成一行纵览，"
+        ],
+        [
+          310,
+          672,
+          "纷繁复杂的参数背后浮现出三条雷打不动的底层共识：第一，"
+        ],
+        [
+          672,
+          1086,
+          "所有团队都在显存允许范围内拼尽全力拉大数据并行度；第二，"
+        ],
+        [
+          1086,
+          1216,
+          "在 GPU 体系上，"
+        ],
+        [
+          1216,
+          1634,
+          "张量并行几乎无一例外被严格按在单机八卡红线及以下；第三，"
+        ],
+        [
+          1634,
+          1928,
+          "混合专家模型已全面倒向专家并行 EP，"
+        ],
+        [
+          1928,
+          2249,
+          "并借由底层软硬协同突破了单机八卡围城。"
+        ]
+      ]
+    },
+    {
+      "id": "unit2_systems_bandwidth_continuum",
+      "kind": "body",
+      "title": "第二单元系统篇收官",
+      "apparatus": "Storage and network bandwidth pyramid",
+      "frames": 2150,
+      "stableFrames": [
+        709,
+        2086
+      ],
+      "cues": {
+        "systems": 265,
+        "focus": 649,
+        "sram": 751,
+        "tiling": 871,
+        "triton": 900,
+        "flash": 951,
+        "hbm": 1055,
+        "nvlink": 1105,
+        "node": 1244,
+        "fabric": 1398,
+        "pipe": 1514,
+        "dual": 1584,
+        "spread": 1751,
+        "hide": 1975,
+        "math": 2110,
+        "speechEnd": 2150
+      },
+      "beats": [
+        {
+          "cue": "systems",
+          "word": "Systems",
+          "wordFrame": 265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "bandwidth",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sram",
+          "word": "twenty-terabyte-per-second",
+          "wordFrame": 751,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiling",
+          "word": "tiling",
+          "wordFrame": 871,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triton",
+          "word": "Triton",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "word": "FlashAttention",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "GPU",
+          "wordFrame": 1055,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
+          "word": "nine-hundred-gigabyte-per-second",
+          "wordFrame": 1105,
+          "kind": "highlight"
+        },
+        {
+          "cue": "node",
+          "word": "Tensor",
+          "wordFrame": 1244,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fabric",
+          "word": "fifty-gigabyte-per-second",
+          "wordFrame": 1398,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipe",
+          "word": "Pipeline",
+          "wordFrame": 1514,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dual",
+          "word": "DualPipe",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spread",
+          "word": "four",
+          "wordFrame": 1751,
+          "kind": "number"
+        },
+        {
+          "cue": "hide",
+          "word": "hiding",
+          "wordFrame": 1975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "math",
+          "wordFrame": 2110,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          47,
+          "至此，"
+        ],
+        [
+          47,
+          253,
+          "斯坦福 CS336 第二大支柱「硬件与分布式系统篇」"
+        ],
+        [
+          253,
+          452,
+          "（第五至第八讲）正式画上圆满句号！"
+        ],
+        [
+          452,
+          589,
+          "回望这四讲走过的壮阔阶梯：从第五、"
+        ],
+        [
+          589,
+          901,
+          "六讲单颗 GPU 内部每秒二十太字节的寄存器与片上 SRAM 分块、"
+        ],
+        [
+          901,
+          1062,
+          "FlashAttention 算子融合，"
+        ],
+        [
+          1062,
+          1330,
+          "到第七、八讲机内每秒九百吉字节 NVLink 上的张量序列并行，"
+        ],
+        [
+          1330,
+          1638,
+          "再到跨机柜每秒五十吉字节光纤上的流水线、FSDP 与 DualPipe"
+        ],
+        [
+          1638,
+          1773,
+          "——所谓大模型系统工程，"
+        ],
+        [
+          1773,
+          1955,
+          "从头到尾都是在跨越四百倍落差的存储与通信金字塔上，"
+        ],
+        [
+          1955,
+          2150,
+          "精密调度数据搬运以喂饱每一颗张量核心！"
+        ]
+      ]
+    },
+    {
+      "id": "closing_handoff_to_l09_scaling_laws",
+      "kind": "body",
+      "title": "万卡满载就绪",
+      "apparatus": "Systems pillar and iso-compute balance",
+      "frames": 1667,
+      "holdFrames": 90,
+      "stableFrames": [
+        1006,
+        1603
+      ],
+      "cues": {
+        "wire": 61,
+        "core": 225,
+        "full": 334,
+        "question": 479,
+        "budget": 756,
+        "focus": 946,
+        "large": 997,
+        "fewer": 1055,
+        "small": 1097,
+        "more": 1153,
+        "loss": 1314,
+        "next": 1352,
+        "lecture": 1412,
+        "pillar": 1467,
+        "scaling": 1532,
+        "leave": 1639,
+        "speechEnd": 1667
+      },
+      "beats": [
+        {
+          "cue": "wire",
+          "word": "wire",
+          "wordFrame": 61,
+          "kind": "highlight"
+        },
+        {
+          "cue": "core",
+          "word": "supercomputer",
+          "wordFrame": 225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "utilization",
+          "wordFrame": 334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "question",
+          "wordFrame": 479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "fixed",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "dollars",
+          "wordFrame": 946,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "larger",
+          "wordFrame": 997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fewer",
+          "word": "tokens",
+          "wordFrame": 1055,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "smaller",
+          "wordFrame": 1097,
+          "kind": "highlight"
+        },
+        {
+          "cue": "more",
+          "word": "more",
+          "wordFrame": 1153,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "loss",
+          "wordFrame": 1314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Next",
+          "wordFrame": 1352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lecture",
+          "word": "Nine",
+          "wordFrame": 1412,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pillar",
+          "word": "Pillar",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "Scaling",
+          "wordFrame": 1532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leave",
+          "word": "then",
+          "wordFrame": 1639,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          42,
+          "现在，"
+        ],
+        [
+          42,
+          233,
+          "我们已经掌握了把一万张显卡熔铸成一台近乎无损的超算巨兽、"
+        ],
+        [
+          233,
+          384,
+          "将硬件算力利用率推向物理极限的全套兵法。"
+        ],
+        [
+          384,
+          589,
+          "但当这台每秒百亿亿次浮点运算的钢铁巨兽轰鸣待发时，"
+        ],
+        [
+          589,
+          802,
+          "一个更根本的战略灵魂拷问摆在了所有架构师面前："
+        ],
+        [
+          802,
+          953,
+          "给定一笔固定的算力与美元预算，"
+        ],
+        [
+          953,
+          1081,
+          "究竟该训一个参数更大但喂词更少的模型，"
+        ],
+        [
+          1081,
+          1214,
+          "还是参数更精悍却博览更多词元的模型？"
+        ],
+        [
+          1214,
+          1382,
+          "下一讲，我们将正式踏入第三大支柱"
+        ],
+        [
+          1382,
+          1667,
+          "——缩放定律 Scaling Laws，不见不散。"
+        ]
+      ]
+    }
+  ]
+}

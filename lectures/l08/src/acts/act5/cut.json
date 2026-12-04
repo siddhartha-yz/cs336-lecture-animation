@@ -1,0 +1,1753 @@
+{
+  "title": "千卡集群实战兵法：ZeRO 算术、3D 并行与前沿大模型拆解",
+  "lecture": 8,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "l08-40m-act5",
+  "scenes": [
+    {
+      "id": "sp_vs_cp_naming_clarification",
+      "kind": "body",
+      "title": "厘清命名混淆",
+      "apparatus": "sequence partitions",
+      "frames": 2497,
+      "stableFrames": [
+        453,
+        2433
+      ],
+      "cues": {
+        "focus": 393,
+        "contrast": 503,
+        "shard": 970,
+        "norm": 1003,
+        "group": 1252,
+        "gather": 1307,
+        "attention": 1475,
+        "long": 1689,
+        "million": 1812,
+        "context": 1999,
+        "split": 2128,
+        "every": 2292,
+        "devices": 2409,
+        "speechEnd": 2497
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Sequence",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contrast",
+          "word": "Context",
+          "wordFrame": 503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shard",
+          "word": "shards",
+          "wordFrame": 970,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "LayerNorm",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "word": "TP",
+          "wordFrame": 1252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "materializing",
+          "wordFrame": 1307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1475,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "one",
+          "wordFrame": 1689,
+          "kind": "number"
+        },
+        {
+          "cue": "million",
+          "word": "million",
+          "wordFrame": 1812,
+          "kind": "number"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splits",
+          "wordFrame": 2128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "every",
+          "word": "every",
+          "wordFrame": 2292,
+          "kind": "highlight"
+        },
+        {
+          "cue": "devices",
+          "word": "C",
+          "wordFrame": 2409,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          261,
+          "进入第五幕，先厘清工业界最容易混淆的一对术语："
+        ],
+        [
+          261,
+          595,
+          "「序列并行 SP」与「上下文并行 CP」。"
+        ],
+        [
+          595,
+          821,
+          "正如桥本教授吐槽的那样，SP 其实名不副实"
+        ],
+        [
+          821,
+          1101,
+          "——它只切分了 LayerNorm 和残差区的序列，"
+        ],
+        [
+          1101,
+          1542,
+          "一进注意力和 MLP 还得做 All-Gather 恢复全长序列，"
+        ],
+        [
+          1542,
+          1746,
+          "且并行度死绑在单机八卡 TP 上。"
+        ],
+        [
+          1746,
+          2010,
+          "而在十二万八千乃至百万词元长文本扩展阶段，"
+        ],
+        [
+          2010,
+          2331,
+          "全长序列根本塞不进单机，这就需要真正的全链路序列切分"
+        ],
+        [
+          2331,
+          2497,
+          "——上下文并行 CP！"
+        ]
+      ]
+    },
+    {
+      "id": "ring_attention_kv_circulation",
+      "kind": "body",
+      "title": "环状注意力",
+      "apparatus": "query blocks and KV ring",
+      "frames": 2554,
+      "stableFrames": [
+        1569,
+        2490
+      ],
+      "cues": {
+        "partition": 47,
+        "local": 300,
+        "coupled": 777,
+        "ring": 969,
+        "arrange": 1128,
+        "focus": 1509,
+        "flash": 1770,
+        "maxima": 1946,
+        "sums": 2000,
+        "send": 2119,
+        "neighbor": 2308,
+        "hidden": 2390,
+        "speechEnd": 2554
+      },
+      "beats": [
+        {
+          "cue": "partition",
+          "word": "partitions",
+          "wordFrame": 47,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "MLPs",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coupled",
+          "word": "self-attention",
+          "wordFrame": 777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ring",
+          "word": "Ring",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arrange",
+          "word": "arrange",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "query",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "word": "FlashAttention",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maxima",
+          "word": "maxima",
+          "wordFrame": 1946,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sums",
+          "word": "sums",
+          "wordFrame": 2000,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "word": "asynchronously",
+          "wordFrame": 2119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neighbor",
+          "word": "neighbor",
+          "wordFrame": 2308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden",
+          "wordFrame": 2390,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          242,
+          "把百万词元序列切成 C 段分驻 C 张显卡后，"
+        ],
+        [
+          242,
+          556,
+          "逐词元独立的线性投影、MLP 与归一化层全都天然零通信并行，"
+        ],
+        [
+          556,
+          806,
+          "唯独全序列耦合的自注意力需要跨卡看全历史。"
+        ],
+        [
+          806,
+          1269,
+          "伯克利提出的环状注意力 Ring Attention 给出了极优雅的流式接力："
+        ],
+        [
+          1269,
+          1499,
+          "各卡把自己的查询块 Qᵢ 锁在片上不动，"
+        ],
+        [
+          1499,
+          1732,
+          "一边用分块 FlashAttention 在线更新"
+        ],
+        [
+          1732,
+          1986,
+          "局部键值块的精确 Softmax 统计量，"
+        ],
+        [
+          1986,
+          2307,
+          "一边顺着逻辑圆环异步把当前键值块 Kⱼ、Vⱼ 传给下一位邻居，"
+        ],
+        [
+          2307,
+          2554,
+          "转满一圈刚好零误差算完全局注意力！"
+        ]
+      ]
+    },
+    {
+      "id": "striped_zigzag_causal_load_balance",
+      "kind": "body",
+      "title": "因果掩码偏斜",
+      "apparatus": "causal mask",
+      "frames": 2193,
+      "stableFrames": [
+        1151,
+        2129
+      ],
+      "cues": {
+        "causal": 82,
+        "contiguous": 430,
+        "first": 754,
+        "idle": 921,
+        "full": 1035,
+        "focus": 1091,
+        "pair": 1202,
+        "stripes": 1456,
+        "equal": 1534,
+        "hop": 1806,
+        "serving": 2092,
+        "speechEnd": 2193
+      },
+      "beats": [
+        {
+          "cue": "causal",
+          "word": "causal",
+          "wordFrame": 82,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contiguous",
+          "word": "contiguous",
+          "wordFrame": 430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "tiny",
+          "wordFrame": 754,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idle",
+          "word": "idle",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "history",
+          "wordFrame": 1091,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "Pairing",
+          "wordFrame": 1202,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stripes",
+          "word": "stripes",
+          "wordFrame": 1456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "equalizes",
+          "wordFrame": 1534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hop",
+          "word": "hop",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serving",
+          "word": "low-latency",
+          "wordFrame": 2092,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          35,
+          171,
+          "在自回归语言模型里跑环状注意力，"
+        ],
+        [
+          171,
+          357,
+          "还会踩中一个隐蔽的负载均衡坑："
+        ],
+        [
+          357,
+          729,
+          "如果按顺序把前四分之一词元分给 0 号卡、最后四分之一词元分给 3 号卡，"
+        ],
+        [
+          729,
+          1015,
+          "因果下三角掩码会让 0 号卡只算左上角一小块三角就早早闲置，"
+        ],
+        [
+          1015,
+          1299,
+          "而排在句尾的 3 号卡却要苦苦回看全部前文，"
+        ],
+        [
+          1299,
+          1405,
+          "算力负载相差数倍！"
+        ],
+        [
+          1405,
+          1689,
+          "工程上只需改用「条纹交错切分」或首尾对称的之字形配对，"
+        ],
+        [
+          1689,
+          1941,
+          "让每张卡同时持有一段句首词元与一段句尾词元，"
+        ],
+        [
+          1941,
+          2193,
+          "圆环每一拍的计算量立刻实现完美拉平！"
+        ]
+      ]
+    },
+    {
+      "id": "expert_parallelism_moe_foundation",
+      "kind": "body",
+      "title": "专家并行",
+      "apparatus": "expert placement",
+      "frames": 1783,
+      "stableFrames": [
+        845,
+        1719
+      ],
+      "cues": {
+        "router": 193,
+        "sparse": 382,
+        "dense": 629,
+        "routed": 759,
+        "focus": 785,
+        "whole": 888,
+        "device": 997,
+        "weights": 1085,
+        "bandwidth": 1281,
+        "params": 1505,
+        "activations": 1612,
+        "speechEnd": 1783
+      },
+      "beats": [
+        {
+          "cue": "router",
+          "word": "Expert",
+          "wordFrame": 193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "routed",
+          "word": "routed",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "experts",
+          "wordFrame": 785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whole",
+          "word": "whole",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "device",
+          "word": "GPUs",
+          "wordFrame": 997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weight",
+          "wordFrame": 1085,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "high-bandwidth",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "parameter",
+          "wordFrame": 1505,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activations",
+          "word": "activations",
+          "wordFrame": 1612,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          264,
+          "现在转向现代开源与闭源旗舰普遍采用的稀疏混合专家架构 MoE，"
+        ],
+        [
+          264,
+          491,
+          "请出并行工具箱里的最后一位主角——专家并行 EP！"
+        ],
+        [
+          491,
+          668,
+          "既然第四讲我们把单座宽大稠密的前馈网络"
+        ],
+        [
+          668,
+          844,
+          "拆成了几十乃至几百个独立路由的专家模块，"
+        ],
+        [
+          844,
+          1027,
+          "最自然的分布式切法就是不再切碎单个矩阵，"
+        ],
+        [
+          1027,
+          1261,
+          "而是直接把整座整座不同的专家分驻到不同 GPU 上："
+        ],
+        [
+          1261,
+          1419,
+          "0 号卡住第 1 至 4 号专家，"
+        ],
+        [
+          1419,
+          1653,
+          "1 号卡住第 5 至 8 号专家，既平摊海量专家参数，"
+        ],
+        [
+          1653,
+          1783,
+          "又分摊激活显存。"
+        ]
+      ]
+    },
+    {
+      "id": "why_megatron_prefers_ep_over_tp",
+      "kind": "body",
+      "title": "优先 EP 而非 TP",
+      "apparatus": "expert matrix",
+      "frames": 2259,
+      "stableFrames": [
+        1136,
+        2195
+      ],
+      "cues": {
+        "tensor": 124,
+        "expert": 193,
+        "prefer": 495,
+        "intensity": 682,
+        "focus": 1076,
+        "cut": 1209,
+        "eight": 1318,
+        "skinny": 1421,
+        "starve": 1506,
+        "whole": 1591,
+        "sparse": 1840,
+        "token": 1912,
+        "target": 2027,
+        "speechEnd": 2259
+      },
+      "beats": [
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 124,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert",
+          "wordFrame": 193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefer",
+          "word": "prefer",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intensity",
+          "word": "arithmetic",
+          "wordFrame": 682,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "narrow",
+          "wordFrame": 1076,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "word": "cutting",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1318,
+          "kind": "number"
+        },
+        {
+          "cue": "skinny",
+          "word": "skinny",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "starve",
+          "word": "starve",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whole",
+          "word": "EP",
+          "wordFrame": 1591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 1840,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 1912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 2027,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          130,
+          "既然专家层本质也是一堆矩阵乘法，"
+        ],
+        [
+          130,
+          367,
+          "为什么英伟达 Megatron 官方并行指南明确立下铁律："
+        ],
+        [
+          367,
+          766,
+          "「在 MoE 层上，永远优先选专家并行 EP，而非张量并行 TP」？"
+        ],
+        [
+          766,
+          1033,
+          "原因直指 GPU 张量核心的算术强度命门："
+        ],
+        [
+          1033,
+          1286,
+          "现代细粒度 MoE 的单个专家隐藏维本就已经切得很窄了，"
+        ],
+        [
+          1286,
+          1533,
+          "要是再叠上八路 TP 把窄矩阵进一步大卸八块，"
+        ],
+        [
+          1533,
+          1748,
+          "碎成渣的迷你矩阵乘根本喂不饱张量核心；"
+        ],
+        [
+          1748,
+          1988,
+          "而 EP 完整保住了每个专家肥厚的矩阵尺寸，"
+        ],
+        [
+          1988,
+          2259,
+          "还只需在网络上发送被选中的稀疏词元激活！"
+        ]
+      ]
+    },
+    {
+      "id": "ep_all_to_all_latency_bottleneck",
+      "kind": "body",
+      "title": "动态全对全派发合并",
+      "apparatus": "dispatch and combine",
+      "frames": 2013,
+      "stableFrames": [
+        1828,
+        1949
+      ],
+      "cues": {
+        "warn": 142,
+        "messy": 473,
+        "layer": 643,
+        "collective": 813,
+        "dispatch": 890,
+        "chosen": 1184,
+        "combine": 1252,
+        "home": 1381,
+        "wait": 1592,
+        "focus": 1768,
+        "skew": 1789,
+        "tail": 1867,
+        "speechEnd": 2013
+      },
+      "beats": [
+        {
+          "cue": "warn",
+          "word": "warns",
+          "wordFrame": 142,
+          "kind": "highlight"
+        },
+        {
+          "cue": "messy",
+          "word": "the",
+          "wordFrame": 473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "MoE",
+          "wordFrame": 643,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collective",
+          "word": "all-to-all",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatching",
+          "wordFrame": 890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chosen",
+          "word": "top-K",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "combining",
+          "wordFrame": 1252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "home",
+          "word": "home",
+          "wordFrame": 1381,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "wait",
+          "wordFrame": 1592,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "routing",
+          "wordFrame": 1768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skew",
+          "word": "skew",
+          "wordFrame": 1789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tail",
+          "word": "tail",
+          "wordFrame": 1867,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          202,
+          "听起来 EP 简直完美无缺，但桥本教授直言："
+        ],
+        [
+          202,
+          469,
+          "跨过 FSDP 之后，所有并行策略在系统实现上都很棘手，"
+        ],
+        [
+          469,
+          648,
+          "而 EP 更是硬骨头中的硬骨头！"
+        ],
+        [
+          648,
+          848,
+          "症结在于每一层 MoE 前后都必须执行两轮"
+        ],
+        [
+          848,
+          1054,
+          "动态数据依赖的「全对全通信 All-to-All」"
+        ],
+        [
+          1054,
+          1339,
+          "——前向根据路由器打分把各卡词元发往目标专家所在显卡，"
+        ],
+        [
+          1339,
+          1445,
+          "算完再按原路发回。"
+        ],
+        [
+          1445,
+          1669,
+          "由于专家矩阵乘必须干等跨卡词元落地才能开工，"
+        ],
+        [
+          1669,
+          1861,
+          "哪怕出现几微秒的排队拥塞或热门专家负载偏斜，"
+        ],
+        [
+          1861,
+          2013,
+          "全网都会被拖进延迟泥潭！"
+        ]
+      ]
+    },
+    {
+      "id": "deepep_undocumented_ptx_and_hybridep",
+      "kind": "body",
+      "title": "底层通信库",
+      "apparatus": "SM forwarding",
+      "frames": 2393,
+      "stableFrames": [
+        1219,
+        2329
+      ],
+      "cues": {
+        "libraries": 226,
+        "hybrid": 304,
+        "deep": 443,
+        "generic": 884,
+        "dedicate": 1054,
+        "focus": 1159,
+        "overlap": 1282,
+        "nvlink": 1347,
+        "rdma": 1492,
+        "ptx": 1823,
+        "bypass": 2011,
+        "cache": 2060,
+        "tail": 2221,
+        "speechEnd": 2393
+      },
+      "beats": [
+        {
+          "cue": "libraries",
+          "word": "libraries",
+          "wordFrame": 226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hybrid",
+          "word": "HybridEP",
+          "wordFrame": 304,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deep",
+          "word": "DeepEP",
+          "wordFrame": 443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generic",
+          "word": "generic",
+          "wordFrame": 884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dedicate",
+          "word": "dedicates",
+          "wordFrame": 1054,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "streaming",
+          "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 1282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
+          "word": "NVLink",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rdma",
+          "word": "RDMA",
+          "wordFrame": 1492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptx",
+          "word": "undocumented",
+          "wordFrame": 1823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bypass",
+          "word": "bypass",
+          "wordFrame": 2011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "L2",
+          "wordFrame": 2060,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tail",
+          "word": "microseconds",
+          "wordFrame": 2221,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          33,
+          256,
+          "为了把 All-to-All 派发延迟榨干到物理极限，"
+        ],
+        [
+          256,
+          404,
+          "顶尖团队直接杀进了硬件最底层："
+        ],
+        [
+          404,
+          660,
+          "英伟达专门打造了底层加速库 HybridEP，"
+        ],
+        [
+          660,
+          1097,
+          "而 DeepSeek 开源的王牌通信库 DeepEP 更是拼到了令人咋舌的程度"
+        ],
+        [
+          1097,
+          1288,
+          "——工程师们不仅专门划出少量流多处理器"
+        ],
+        [
+          1288,
+          1548,
+          "专门负责机内 NVLink 与跨机网卡 RDMA 流水转发，"
+        ],
+        [
+          1548,
+          1694,
+          "甚至翻遍底层指令集，"
+        ],
+        [
+          1694,
+          2100,
+          "挖出英伟达官方未公开文档的底层 GPU 机器码 PTX 指令来绕过缓存瓶颈，"
+        ],
+        [
+          2100,
+          2393,
+          "硬是在慢网卡上跑出了如丝般顺滑的跨机专家路由！"
+        ]
+      ]
+    },
+    {
+      "id": "asymmetric_moe_attention_conflict_question",
+      "kind": "question",
+      "title": "稠密注意力 vs 稀疏专家",
+      "apparatus": "attention and expert matrices",
+      "frames": 2144,
+      "holdFrames": 180,
+      "stableFrames": [
+        1274,
+        2080
+      ],
+      "cues": {
+        "conflict": 214,
+        "moe": 581,
+        "replace": 710,
+        "dense": 930,
+        "high": 1094,
+        "focus": 1214,
+        "projection": 1257,
+        "experts": 1508,
+        "ask": 1710,
+        "uniform": 1931,
+        "speechEnd": 2144
+      },
+      "beats": [
+        {
+          "cue": "conflict",
+          "word": "conflict",
+          "wordFrame": 214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "Mixture-of-Experts",
+          "wordFrame": 581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replace",
+          "word": "replace",
+          "wordFrame": 710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "high",
+          "wordFrame": 1094,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "attention",
+          "wordFrame": 1214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "projection",
+          "word": "projections",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "Expert",
+          "wordFrame": 1508,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "What",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "uniform",
+          "word": "uniform",
+          "wordFrame": 1931,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          37,
+          138,
+          "在收尾专家并行之前，"
+        ],
+        [
+          138,
+          354,
+          "桥本教授抛出了一个极容易踩坑的架构组合悖论："
+        ],
+        [
+          354,
+          640,
+          "前面讲的并行维度几乎都能像乐高积木一样整齐拼装，"
+        ],
+        [
+          640,
+          780,
+          "偏偏 EP 是个「偏科生」"
+        ],
+        [
+          780,
+          1042,
+          "——因为混合专家只改造了前馈网络 MLP，"
+        ],
+        [
+          1042,
+          1235,
+          "自注意力层依然是原封不动的稠密结构！"
+        ],
+        [
+          1235,
+          1427,
+          "假设为了切开庞大的自注意力层，"
+        ],
+        [
+          1427,
+          1597,
+          "你把全局张量并行度 TP 开得很高，"
+        ],
+        [
+          1597,
+          1853,
+          "同时又给专家层开了很高的专家并行度 EP，"
+        ],
+        [
+          1853,
+          2144,
+          "这两套并行一旦绑在整层模型上硬跑，会发生什么冲突呢？"
+        ]
+      ]
+    },
+    {
+      "id": "decoupled_parallel_folding_reveal",
+      "kind": "body",
+      "title": "解耦并行折叠",
+      "apparatus": "physical GPU mesh",
+      "frames": 2478,
+      "stableFrames": [
+        60,
+        2414
+      ],
+      "cues": {
+        "focus": 0,
+        "dense": 407,
+        "high": 489,
+        "experts": 958,
+        "slivers": 1164,
+        "older": 1362,
+        "lock": 1443,
+        "modern": 1643,
+        "fold": 1833,
+        "attention": 1953,
+        "replica": 2118,
+        "independent": 2174,
+        "wide": 2345,
+        "unit": 2421,
+        "speechEnd": 2478
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Attention",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "self-attention",
+          "wordFrame": 407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "TP",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "EP",
+          "wordFrame": 958,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slivers",
+          "word": "slivers",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "older",
+          "word": "older",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
+          "word": "locked",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modern",
+          "word": "Modern",
+          "wordFrame": 1643,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fold",
+          "word": "decoupled",
+          "wordFrame": 1833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1953,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replica",
+          "word": "DP",
+          "wordFrame": 2118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independently",
+          "wordFrame": 2174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wide",
+          "word": "wide",
+          "wordFrame": 2345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 2421,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          56,
+          222,
+          "注意力与专家对 TP 的需求截然相反！"
+        ],
+        [
+          222,
+          407,
+          "自注意力没有任何 EP 加持，"
+        ],
+        [
+          407,
+          569,
+          "渴望高 TP 来切分头与激活；"
+        ],
+        [
+          569,
+          936,
+          "可如果同一份高 TP 强加到已经被高 EP 切分过的细粒度专家上，"
+        ],
+        [
+          936,
+          1311,
+          "每个专家的权重矩阵就会被「EP 乘 TP」双重切碎成微不足道的薄片，"
+        ],
+        [
+          1311,
+          1428,
+          "张量核心利用率当场崩盘！"
+        ],
+        [
+          1428,
+          1723,
+          "此外老框架还把 EP 死绑成数据并行 DP 的子集。"
+        ],
+        [
+          1723,
+          1941,
+          "现代框架通过「解耦并行折叠」彻底破局："
+        ],
+        [
+          1941,
+          2160,
+          "让注意力层走独立的高 TP 加 DP 网格，"
+        ],
+        [
+          2160,
+          2478,
+          "到专家层则原地重组为高 EP 配低 TP 甚至 TP 等于 1！"
+        ]
+      ]
+    },
+    {
+      "id": "shared_expert_local_overlap_trick",
+      "kind": "body",
+      "title": "本地复制共享专家",
+      "apparatus": "local and network streams",
+      "frames": 1506,
+      "stableFrames": [
+        431,
+        1442
+      ],
+      "cues": {
+        "overlap": 175,
+        "focus": 371,
+        "local": 614,
+        "gpu": 736,
+        "routing": 902,
+        "core": 955,
+        "matmul": 1053,
+        "parallel": 1223,
+        "wire": 1409,
+        "speechEnd": 1506
+      },
+      "beats": [
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "shared",
+          "wordFrame": 371,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "replicated",
+          "wordFrame": 614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPU",
+          "wordFrame": 736,
+          "kind": "highlight"
+        },
+        {
+          "cue": "routing",
+          "word": "routing",
+          "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "core",
+          "word": "Tensor",
+          "wordFrame": 955,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "word": "shared-expert",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "right",
+          "wordFrame": 1223,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wire",
+          "word": "NVLink",
+          "wordFrame": 1409,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          173,
+          "再补上一枚与第四讲遥相呼应的系统彩蛋："
+        ],
+        [
+          173,
+          500,
+          "在 DeepSeekMoE 这类带常驻共享专家的架构里，"
+        ],
+        [
+          500,
+          742,
+          "微小的共享专家在每张显卡上各自保留本地副本无需跨卡路由；"
+        ],
+        [
+          742,
+          1102,
+          "于是当跨卡路由词元正在网卡上飞驰执行 All-to-All 派发时，"
+        ],
+        [
+          1102,
+          1298,
+          "本地张量核心恰好能同步计算共享专家前馈支路，"
+        ],
+        [
+          1298,
+          1506,
+          "进一步把宝贵的跨卡通信延迟藏进本地矩阵乘里。"
+        ]
+      ]
+    },
+    {
+      "id": "complete_five_axis_toolbox_recap",
+      "kind": "body",
+      "title": "五大并行维度齐聚",
+      "apparatus": "parallel dimensions",
+      "frames": 1792,
+      "stableFrames": [
+        847,
+        1728
+      ],
+      "cues": {
+        "axes": 167,
+        "data": 408,
+        "state": 620,
+        "pipeline": 678,
+        "focus": 787,
+        "tensor": 885,
+        "width": 1077,
+        "context": 1224,
+        "ring": 1424,
+        "expert": 1496,
+        "sparse": 1636,
+        "complete": 1744,
+        "speechEnd": 1792
+      },
+      "beats": [
+        {
+          "cue": "axes",
+          "word": "five-axis",
+          "wordFrame": 167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "Data",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "state",
+          "wordFrame": 620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
+          "word": "Pipeline",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "depth",
+          "wordFrame": 787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "width",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ring",
+          "word": "rings",
+          "wordFrame": 1424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert",
+          "wordFrame": 1496,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 1636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "complete",
+          "word": "experts",
+          "wordFrame": 1744,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          39,
+          84,
+          "至此，"
+        ],
+        [
+          84,
+          397,
+          "现代大模型分布式训练的五大核心武器已经全员集结完毕："
+        ],
+        [
+          397,
+          701,
+          "切分样本与静态状态的「数据并行与 ZeRO/FSDP」、"
+        ],
+        [
+          701,
+          884,
+          "沿网络深度切层的「流水线并行 PP」、"
+        ],
+        [
+          884,
+          1274,
+          "沿矩阵宽度与归一化序列配对切分的「张量加序列并行 TP+SP」、"
+        ],
+        [
+          1274,
+          1494,
+          "沿超长文本环状接力的「上下文并行 CP」，"
+        ],
+        [
+          1494,
+          1792,
+          "以及沿稀疏前馈路由切分的「专家并行 EP」。"
+        ]
+      ]
+    },
+    {
+      "id": "act5_bridge_to_4d_playbook",
+      "kind": "body",
+      "title": "万卡参数寻优",
+      "apparatus": "cluster and parallel degrees",
+      "frames": 1699,
+      "stableFrames": [
+        955,
+        1635
+      ],
+      "cues": {
+        "axes": 77,
+        "cluster": 449,
+        "topology": 490,
+        "bandwidth": 558,
+        "model": 629,
+        "choose": 862,
+        "focus": 895,
+        "degrees": 993,
+        "next": 1125,
+        "table": 1274,
+        "roof": 1472,
+        "playbook": 1651,
+        "speechEnd": 1699
+      },
+      "beats": [
+        {
+          "cue": "axes",
+          "word": "axes",
+          "wordFrame": 77,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "cluster",
+          "wordFrame": 449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topology",
+          "word": "topology",
+          "wordFrame": 490,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "bandwidths",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "dense",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "choose",
+          "wordFrame": 862,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "optimal",
+          "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "degrees",
+          "word": "numbers",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Act",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "table",
+          "word": "comparison",
+          "wordFrame": 1274,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roof",
+          "word": "roofline",
+          "wordFrame": 1472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "playbook",
+          "word": "playbook",
+          "wordFrame": 1651,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          97,
+          "手握五把手术刀，"
+        ],
+        [
+          97,
+          360,
+          "真把一座一万六千张 H100 的超算中心交到你手里"
+        ],
+        [
+          360,
+          651,
+          "——也是斯坦福 CS336 课后作业的核心实战题"
+        ],
+        [
+          651,
+          833,
+          "——给定具体的网络拓扑与模型尺寸，"
+        ],
+        [
+          833,
+          1028,
+          "到底该怎么拍板定下每一维的切分数字？"
+        ],
+        [
+          1028,
+          1280,
+          "第六幕，我们将把全部并行维度拉上同一张总账表，"
+        ],
+        [
+          1280,
+          1471,
+          "推导计算与通信重叠的屋脊线不等式，"
+        ],
+        [
+          1471,
+          1699,
+          "提炼出极简实用的混合并行黄金法则。"
+        ]
+      ]
+    }
+  ]
+}

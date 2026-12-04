@@ -1,0 +1,1335 @@
+{
+  "title": "千卡集群实战兵法：ZeRO 算术、3D 并行与前沿大模型拆解",
+  "lecture": 8,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "l08-40m-act3",
+  "scenes": [
+    {
+      "id": "weights_vs_activations_paradigm_shift",
+      "kind": "body",
+      "title": "沿深度切分网络",
+      "apparatus": "pipeline",
+      "frames": 2119,
+      "stableFrames": [
+        1292,
+        2055
+      ],
+      "cues": {
+        "shards": 504,
+        "gathered": 716,
+        "model": 918,
+        "resident": 1071,
+        "focus": 1232,
+        "pipeline": 1600,
+        "stages": 2058,
+        "speechEnd": 2119
+      },
+      "beats": [
+        {
+          "cue": "shards",
+          "word": "weight",
+          "wordFrame": 504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gathered",
+          "word": "layer",
+          "wordFrame": 716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 918,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resident",
+          "word": "stationed",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "activations",
+          "wordFrame": 1232,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
+          "word": "Pipeline",
+          "wordFrame": 1600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stages",
+          "word": "stages",
+          "wordFrame": 2058,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          7,
+          140,
+          "欢迎来到第三幕。"
+        ],
+        [
+          140,
+          370,
+          "请先抓准模型并行与 FSDP 最核心的范式分野："
+        ],
+        [
+          370,
+          671,
+          "在 FSDP 里，飞来飞去的是庞大的参数与梯度切片；"
+        ],
+        [
+          671,
+          869,
+          "而在模型并行里，参数稳稳扎根在各自的显卡上，"
+        ],
+        [
+          869,
+          1140,
+          "跨卡飞驰的变成了层间「激活值」与反向「偏导数」。"
+        ],
+        [
+          1140,
+          1359,
+          "最符合直觉的模型切法莫过于沿网络深度横着切刀"
+        ],
+        [
+          1359,
+          1627,
+          "——这就是流水线并行 PP：把三十二层网络四等分，"
+        ],
+        [
+          1627,
+          1848,
+          "0 号卡驻留第 1 到 8 层，"
+        ],
+        [
+          1848,
+          2119,
+          "1 号卡驻留第 9 到 16 层，依此类推。"
+        ]
+      ]
+    },
+    {
+      "id": "pp_point_to_point_slow_link_advantage",
+      "kind": "body",
+      "title": "点对点单向传输",
+      "apparatus": "pipeline",
+      "frames": 2248,
+      "stableFrames": [
+        1280,
+        2184
+      ],
+      "cues": {
+        "weight": 1084,
+        "focus": 1220,
+        "send": 1476,
+        "b": 1767,
+        "S": 1842,
+        "H": 1960,
+        "slow": 2047,
+        "speechEnd": 2248
+      },
+      "beats": [
+        {
+          "cue": "weight",
+          "word": "weight",
+          "wordFrame": 1084,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "communicates",
+          "wordFrame": 1220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "word": "sending",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b",
+          "word": "b",
+          "wordFrame": 1767,
+          "kind": "number"
+        },
+        {
+          "cue": "S",
+          "word": "S",
+          "wordFrame": 1842,
+          "kind": "number"
+        },
+        {
+          "cue": "H",
+          "word": "H",
+          "wordFrame": 1960,
+          "kind": "number"
+        },
+        {
+          "cue": "slow",
+          "word": "slowest",
+          "wordFrame": 2047,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          88,
+          "工程圈有句名言："
+        ],
+        [
+          88,
+          371,
+          "「分布式代码原本清晰易懂，直到有人写进了流水线并行。」"
+        ],
+        [
+          371,
+          736,
+          "既然流水线代码如此拧巴，为什么万卡集群偏偏离不开它？"
+        ],
+        [
+          736,
+          854,
+          "课堂提问一语道破天机："
+        ],
+        [
+          854,
+          1082,
+          "流水线并行拥有全场最省带宽的极致通信体质！"
+        ],
+        [
+          1082,
+          1459,
+          "相邻阶段之间无需全网广播参数，只做一对一的点对点传输，"
+        ],
+        [
+          1459,
+          1912,
+          "每次仅发送尺寸为微批大小 b 乘序列长 S 乘隐藏维 H 的边界激活张量，"
+        ],
+        [
+          1912,
+          2248,
+          "因此天生适合架设在跨机柜、跨机房最慢的网络链路上！"
+        ]
+      ]
+    },
+    {
+      "id": "naive_pipeline_stop_and_wait_bubble",
+      "kind": "body",
+      "title": "串行停等灾难",
+      "apparatus": "pipeline",
+      "frames": 1930,
+      "stableFrames": [
+        951,
+        1866
+      ],
+      "cues": {
+        "whole": 90,
+        "sweep": 482,
+        "forward": 798,
+        "focus": 891,
+        "handover": 916,
+        "reverse": 1094,
+        "three": 1283,
+        "speechEnd": 1930
+      },
+      "beats": [
+        {
+          "cue": "whole",
+          "word": "batch",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "Sweep",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "idle",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "handover",
+          "word": "while",
+          "wordFrame": 916,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reverse",
+          "word": "backpropagation",
+          "wordFrame": 1094,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "Three",
+          "wordFrame": 1283,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          48,
+          297,
+          "然而，如果你天真地把一整批数据直接塞进四级流水线，"
+        ],
+        [
+          297,
+          463,
+          "画出的时间轴会让人欲哭无泪："
+        ],
+        [
+          463,
+          653,
+          "当 0 号卡吭哧计算第一阶段前向时，"
+        ],
+        [
+          653,
+          936,
+          "1、2、3 号卡全部黑屏空转；等激活传给 1 号卡，"
+        ],
+        [
+          936,
+          1190,
+          "其余三张卡又接着干等，反向传播再倒着空等一轮。"
+        ],
+        [
+          1190,
+          1492,
+          "任何时刻四张昂贵的旗舰显卡里永远有三张在彻底摸鱼，"
+        ],
+        [
+          1492,
+          1725,
+          "整片空白闲置区就是臭名昭著的「流水线气泡」，"
+        ],
+        [
+          1725,
+          1930,
+          "算力利用率惨跌到四分之一！"
+        ]
+      ]
+    },
+    {
+      "id": "gpipe_microbatching_bubble_formula",
+      "kind": "body",
+      "title": "微批次流水线",
+      "apparatus": "pipeline",
+      "frames": 1975,
+      "stableFrames": [
+        306,
+        1911
+      ],
+      "cues": {
+        "divide": 122,
+        "focus": 246,
+        "belt": 328,
+        "one": 605,
+        "second": 780,
+        "warm": 1010,
+        "active": 1215,
+        "ratio": 1289,
+        "budget": 1837,
+        "speechEnd": 1975
+      },
+      "beats": [
+        {
+          "cue": "divide",
+          "word": "slicing",
+          "wordFrame": 122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "micro-batches",
+          "wordFrame": 246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "belt",
+          "word": "back",
+          "wordFrame": 328,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "starts",
+          "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warm",
+          "word": "warm-up",
+          "wordFrame": 1010,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "M",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "bubble-to-compute",
+          "wordFrame": 1289,
+          "kind": "number"
+        },
+        {
+          "cue": "budget",
+          "word": "global",
+          "wordFrame": 1837,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          37,
+          134,
+          "怎么把闲置气泡挤出去？"
+        ],
+        [
+          134,
+          274,
+          "谷歌 GPipe 给出了经典流水线解法："
+        ],
+        [
+          274,
+          433,
+          "把一个大批次切碎成 M 个微批次，"
+        ],
+        [
+          433,
+          606,
+          "像工厂传送带一样紧挨着鱼贯送入！"
+        ],
+        [
+          606,
+          790,
+          "0 号卡刚算完第 1 个微批次推给 1 号卡，"
+        ],
+        [
+          790,
+          961,
+          "立刻马不停蹄接手第 2 个微批次。"
+        ],
+        [
+          961,
+          1033,
+          "算一下几何面积就知道："
+        ],
+        [
+          1033,
+          1235,
+          "P 个阶段首尾启动与排空总共闲置 P 减 1 个时间格，"
+        ],
+        [
+          1235,
+          1334,
+          "有效计算占 M 个时间格，"
+        ],
+        [
+          1334,
+          1554,
+          "气泡与有效计算之比精确等于 (P − 1) 除以 M"
+        ],
+        [
+          1554,
+          1804,
+          "——想把气泡压近零，就必须拿大微批数 M 去换，"
+        ],
+        [
+          1804,
+          1975,
+          "再次消耗宝贵的全局批大小预算！"
+        ]
+      ]
+    },
+    {
+      "id": "gpipe_vs_1f1b_activation_cap",
+      "kind": "body",
+      "title": "一前一后稳态",
+      "apparatus": "pipeline",
+      "frames": 1945,
+      "stableFrames": [
+        878,
+        1881
+      ],
+      "cues": {
+        "allF": 203,
+        "stash": 504,
+        "oneFoneB": 685,
+        "focus": 818,
+        "turn": 1271,
+        "alternate": 1488,
+        "cap": 1751,
+        "P": 1868,
+        "speechEnd": 1945
+      },
+      "beats": [
+        {
+          "cue": "allF",
+          "word": "executing",
+          "wordFrame": 203,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stash",
+          "word": "stash",
+          "wordFrame": 504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneFoneB",
+          "word": "One-Forward-One-Backward",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "scheduling",
+          "wordFrame": 818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turn",
+          "word": "turns",
+          "wordFrame": 1271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alternate",
+          "word": "alternating",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cap",
+          "word": "peak",
+          "wordFrame": 1751,
+          "kind": "highlight"
+        },
+        {
+          "cue": "P",
+          "word": "P",
+          "wordFrame": 1868,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          282,
+          "可一旦为了压小气泡把微批数 M 开到六十四甚至一百二十八，"
+        ],
+        [
+          282,
+          412,
+          "GPipe 又撞上了显存爆炸陷阱："
+        ],
+        [
+          412,
+          569,
+          "它必须一口气跑完全部 M 个微批次的前向，"
+        ],
+        [
+          569,
+          642,
+          "才开始跑第一个反向，"
+        ],
+        [
+          642,
+          888,
+          "逼着 0 号卡在显存里同时囤积 M 份前向激活！"
+        ],
+        [
+          888,
+          1102,
+          "一前一后调度法 1F1B 漂亮地解开了死结："
+        ],
+        [
+          1102,
+          1239,
+          "只要首个微批次抵达末级跑完前向，"
+        ],
+        [
+          1239,
+          1343,
+          "立刻原地掉头启动反向传播，"
+        ],
+        [
+          1343,
+          1590,
+          "让各级进入「算一拍前向、紧接一拍反向、当场释放一份旧激活」的稳态循环"
+        ],
+        [
+          1590,
+          1682,
+          "——气泡比例丝毫不增，"
+        ],
+        [
+          1682,
+          1945,
+          "在途激活峰值却从 M 份骤然封顶在阶段数 P 份！"
+        ]
+      ]
+    },
+    {
+      "id": "megatron_batch_sweep_empirical_curve",
+      "kind": "body",
+      "title": "大批次逼近满载",
+      "apparatus": "pipeline",
+      "frames": 1668,
+      "stableFrames": [
+        919,
+        1604
+      ],
+      "cues": {
+        "measure": 70,
+        "source": 273,
+        "large": 545,
+        "focus": 859,
+        "small": 1103,
+        "loss": 1301,
+        "gap": 1543,
+        "speechEnd": 1668
+      },
+      "beats": [
+        {
+          "cue": "measure",
+          "word": "teraflops",
+          "wordFrame": 70,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
+          "word": "Megatron",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "When",
+          "wordFrame": 545,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "utilization",
+          "wordFrame": 859,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "Restrict",
+          "wordFrame": 1103,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "bubbles",
+          "wordFrame": 1301,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "gap",
+          "wordFrame": 1543,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          37,
+          288,
+          "翻开英伟达 Megatron 团队发布的吞吐实测曲线，"
+        ],
+        [
+          288,
+          453,
+          "1F1B 流水线的脾性一目了然："
+        ],
+        [
+          453,
+          744,
+          "当全局批大小充裕、微批次数量 M 远大于流水线级数 P 时，"
+        ],
+        [
+          744,
+          1020,
+          "多级流水线的单卡每秒浮点吞吐几乎紧贴无流水线理想上限；"
+        ],
+        [
+          1020,
+          1205,
+          "可一旦批大小受限、M 不够大，"
+        ],
+        [
+          1205,
+          1465,
+          "(P − 1) 除以 M 的首尾气泡就会迅速啃食有效算力，"
+        ],
+        [
+          1465,
+          1668,
+          "级数切得越细，吞吐滑坡就越陡峭。"
+        ]
+      ]
+    },
+    {
+      "id": "interleaved_1f1b_virtual_stages",
+      "kind": "body",
+      "title": "交错虚拟流水线",
+      "apparatus": "pipeline",
+      "frames": 2161,
+      "stableFrames": [
+        754,
+        2097
+      ],
+      "cues": {
+        "interleave": 392,
+        "focus": 694,
+        "half": 1397,
+        "bubble": 1577,
+        "traffic": 1758,
+        "speechEnd": 2161
+      },
+      "beats": [
+        {
+          "cue": "interleave",
+          "word": "interleaved",
+          "wordFrame": 392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "round-robin",
+          "wordFrame": 694,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "one-over-v",
+          "wordFrame": 1397,
+          "kind": "number"
+        },
+        {
+          "cue": "bubble",
+          "word": "shrink",
+          "wordFrame": 1577,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traffic",
+          "word": "point-to-point",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          252,
+          "在不增大批大小 M 的前提下，能不能把气泡再砍一刀？"
+        ],
+        [
+          252,
+          609,
+          "Megatron 提出了交错式虚拟流水线 Interleaved 1F1B："
+        ],
+        [
+          609,
+          761,
+          "不再让每张显卡死守一段连续层，"
+        ],
+        [
+          761,
+          960,
+          "而是循环分摊 v 段不相邻的薄层切片"
+        ],
+        [
+          960,
+          1097,
+          "——比如四卡切十六层时，"
+        ],
+        [
+          1097,
+          1385,
+          "0 号卡兼管第 1 至 2 层与第 9 至 10 层。"
+        ],
+        [
+          1385,
+          1665,
+          "由于每段切片耗时缩为原来的 v 分之一，微批次流转更快，"
+        ],
+        [
+          1665,
+          1852,
+          "流水线气泡当场缩小为原来的 v 分之一，"
+        ],
+        [
+          1852,
+          2161,
+          "代价则是跨节点点对点通信频次同步增加 v 倍。"
+        ]
+      ]
+    },
+    {
+      "id": "backward_critical_path_question",
+      "kind": "question",
+      "title": "反向双倍耗时砖",
+      "apparatus": "pipeline",
+      "frames": 1791,
+      "holdFrames": 180,
+      "stableFrames": [
+        1046,
+        1727
+      ],
+      "cues": {
+        "backward": 460,
+        "twice": 632,
+        "inspect": 831,
+        "focus": 986,
+        "two": 1178,
+        "critical": 1568,
+        "speechEnd": 1791
+      },
+      "beats": [
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 460,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twice",
+          "word": "twice",
+          "wordFrame": 632,
+          "kind": "number"
+        },
+        {
+          "cue": "inspect",
+          "word": "Look",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "linear",
+          "wordFrame": 986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 1178,
+          "kind": "highlight"
+        },
+        {
+          "cue": "critical",
+          "word": "critical",
+          "wordFrame": 1568,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          102,
+          "即便用上交错调度，"
+        ],
+        [
+          102,
+          366,
+          "只要把反向传播看作一块耗时约为前向两倍的实心铁板，"
+        ],
+        [
+          366,
+          500,
+          "首尾两端似乎注定残留气泡"
+        ],
+        [
+          500,
+          889,
+          "——因为上游阶段必须拿到下游阶段传回的激活偏导数才能动工。"
+        ],
+        [
+          889,
+          1265,
+          "但桥本教授请大家拿放大镜剖开线性层 Y = X W 的反向计算图："
+        ],
+        [
+          1265,
+          1516,
+          "反向传播内部其实包含哪两桩截然不同的矩阵乘法？"
+        ],
+        [
+          1516,
+          1791,
+          "它们俩真的都卡在上游显卡苦苦等待的关键路径上吗？"
+        ]
+      ]
+    },
+    {
+      "id": "zero_bubble_b_and_w_split_reveal",
+      "kind": "body",
+      "title": "零气泡核心拆解",
+      "apparatus": "pipeline",
+      "frames": 1990,
+      "stableFrames": [
+        1126,
+        1926
+      ],
+      "cues": {
+        "insight": 275,
+        "split": 472,
+        "B": 744,
+        "focus": 1066,
+        "W": 1168,
+        "weight": 1470,
+        "leaf": 1759,
+        "update": 1919,
+        "speechEnd": 1990
+      },
+      "beats": [
+        {
+          "cue": "insight",
+          "word": "insight",
+          "wordFrame": 275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "two",
+          "wordFrame": 472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "B",
+          "word": "B",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "dX",
+          "wordFrame": 1066,
+          "kind": "highlight"
+        },
+        {
+          "cue": "W",
+          "word": "W",
+          "wordFrame": 1168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "dW",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leaf",
+          "word": "leaf",
+          "wordFrame": 1759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "optimizer",
+          "wordFrame": 1919,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          45,
+          342,
+          "Sea AI Lab 提出的「零气泡流水线并行」揪出了这个惊艳全场的盲点！"
+        ],
+        [
+          342,
+          600,
+          "线性层反向传播干了两件各自耗时约一倍前向的事："
+        ],
+        [
+          600,
+          689,
+          "第一件记作 B，"
+        ],
+        [
+          689,
+          932,
+          "用输出梯度右乘权重转置算出输入激活偏导 dX，"
+        ],
+        [
+          932,
+          1053,
+          "它死死卡在关键路径上，"
+        ],
+        [
+          1053,
+          1320,
+          "上游显卡不拿到 dX 一步都动不了；第二件记作 W，"
+        ],
+        [
+          1320,
+          1568,
+          "用输入转置右乘输出梯度算出本地权重梯度 dW"
+        ],
+        [
+          1568,
+          1751,
+          "——它在计算图上纯属一枚「叶子节点」，"
+        ],
+        [
+          1751,
+          1990,
+          "直到全步结束做优化器更新前，没有任何人急着等它！"
+        ]
+      ]
+    },
+    {
+      "id": "zero_bubble_gap_filling_schedule",
+      "kind": "body",
+      "title": "优先急算 B 解锁上游",
+      "apparatus": "pipeline",
+      "frames": 1825,
+      "stableFrames": [
+        1153,
+        1761
+      ],
+      "cues": {
+        "urgent": 472,
+        "returns": 667,
+        "defer": 834,
+        "place": 964,
+        "focus": 1093,
+        "filled": 1543,
+        "speechEnd": 1825
+      },
+      "beats": [
+        {
+          "cue": "urgent",
+          "word": "B",
+          "wordFrame": 472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "returns",
+          "word": "race",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "defer",
+          "word": "W",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "place",
+          "word": "slotting",
+          "wordFrame": 964,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "gaps",
+          "wordFrame": 1093,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filled",
+          "word": "fills",
+          "wordFrame": 1543,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          44,
+          277,
+          "看清 B 与 W 的依赖差异后，魔术就发生了："
+        ],
+        [
+          277,
+          422,
+          "每当反向信号抵达本卡，"
+        ],
+        [
+          422,
+          697,
+          "先火速只算耗时减半的 B 并立刻把偏导传给上游阶段，"
+        ],
+        [
+          697,
+          882,
+          "让整条反向链路的周转延迟当场腰斩；"
+        ],
+        [
+          882,
+          1144,
+          "至于被拆出来的本地权重梯度计算 W，统统暂存进待办池，"
+        ],
+        [
+          1144,
+          1355,
+          "像流沙一样精准填入原本空置的首尾气泡缝隙！"
+        ],
+        [
+          1355,
+          1478,
+          "无需改动一毫数学精度，"
+        ],
+        [
+          1478,
+          1665,
+          "整张流水线甘特图几乎被严丝合缝地填满，"
+        ],
+        [
+          1665,
+          1825,
+          "真正逼近零气泡极限！"
+        ]
+      ]
+    },
+    {
+      "id": "deepseek_dualpipe_schedule_preview",
+      "kind": "body",
+      "title": "双向对流流水线",
+      "apparatus": "pipeline",
+      "frames": 1833,
+      "stableFrames": [
+        326,
+        1769
+      ],
+      "cues": {
+        "focus": 266,
+        "split": 677,
+        "B": 820,
+        "comm": 933,
+        "cover": 1066,
+        "case": 1612,
+        "speechEnd": 1833
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "bidirectional",
+          "wordFrame": 266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splitting",
+          "wordFrame": 677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "B",
+          "word": "B",
+          "wordFrame": 820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comm",
+          "word": "communication",
+          "wordFrame": 933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cover",
+          "word": "behind",
+          "wordFrame": 1066,
+          "kind": "highlight"
+        },
+        {
+          "cue": "case",
+          "word": "previewing",
+          "wordFrame": 1612,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          37,
+          438,
+          "DeepSeek 团队在 DeepSeek-V3 中还将这套拆解艺术推向了双向极致，"
+        ],
+        [
+          438,
+          636,
+          "设计出著名的 DualPipe 双向流水线："
+        ],
+        [
+          636,
+          850,
+          "同时从流水线首尾两端相向注入微批次流，"
+        ],
+        [
+          850,
+          1186,
+          "精密编排前向、反向输入导数 B 与权重导数 W 的交错节拍，"
+        ],
+        [
+          1186,
+          1436,
+          "甚至把跨节点的全对全通信彻底掩埋进计算块内部。"
+        ],
+        [
+          1436,
+          1579,
+          "这份令人拍案叫绝的工业级图纸，"
+        ],
+        [
+          1579,
+          1833,
+          "我们将在第七幕终极复盘时完整拆开。"
+        ]
+      ]
+    },
+    {
+      "id": "depth_to_width_tp_handoff",
+      "kind": "body",
+      "title": "告别深度横切",
+      "apparatus": "pipeline",
+      "frames": 1747,
+      "stableFrames": [
+        897,
+        1683
+      ],
+      "cues": {
+        "depth": 268,
+        "batch": 657,
+        "wide": 820,
+        "focus": 837,
+        "rotate": 1169,
+        "blade": 1272,
+        "four": 1467,
+        "speechEnd": 1747
+      },
+      "beats": [
+        {
+          "cue": "depth",
+          "word": "depth",
+          "wordFrame": 268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 657,
+          "kind": "number"
+        },
+        {
+          "cue": "wide",
+          "word": "wide",
+          "wordFrame": 820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "matrices",
+          "wordFrame": 837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotate",
+          "word": "turn",
+          "wordFrame": 1169,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blade",
+          "word": "slice",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "Four",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          36,
+          219,
+          "小结第三幕：流水线并行沿「深度轴」切分网络，"
+        ],
+        [
+          219,
+          428,
+          "靠小巧的点对点激活传输征服了慢速跨节点网络，"
+        ],
+        [
+          428,
+          548,
+          "但它依然要消耗微批预算 M，"
+        ],
+        [
+          548,
+          783,
+          "且无法把单层超大矩阵或单微批激活拆小。"
+        ],
+        [
+          783,
+          1026,
+          "模型既有深度也有宽度——如果我们转过九十度，"
+        ],
+        [
+          1026,
+          1284,
+          "直接挥刀切开每一层内部的矩阵「宽度轴」会怎样？"
+        ],
+        [
+          1284,
+          1334,
+          "第四幕，"
+        ],
+        [
+          1334,
+          1747,
+          "我们进入英伟达 Megatron 张量并行与序列并行的精妙代数配对。"
+        ]
+      ]
+    }
+  ]
+}
