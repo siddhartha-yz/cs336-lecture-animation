@@ -10,58 +10,58 @@
 
 ---
 
-## Act 1 · 一万张卡，先做哪次小实验 · The First Small Run
+## Act 1 · 一万张卡，先做哪次小实验 · 10,000 B200s & The Roots of Scaling Laws
 
-> 原录 `[00:00:05–00:11:22]` · 第 1–12 镜。本幕从头到尾为纯黑 `#000000` 暗色琉璃舞台，不切暖纸。
+> 原录 `[00:00:05–00:11:22]` · 第 1–12 镜。本幕全程为纯黑 `#000000` 暗色琉璃舞台，不切暖纸；严格对标 L08 视觉密度与高对比度（核心装置占安全区宽 62%–86%、高 52%–78%，零暗灰低对比字色，每镜配 3 组 `中文 · English` 双语锚点）。
 
 1. **`borrowed_month`**（Act 1.1 · `number`）
-   - **视觉装置**：黑玻璃月历横向铺开，A 类青点按百乘百阵列显出 10,000；用一个月的金色括弧锁住横轴。游标停在第一天，把预算起点原位交给下一镜，不画已完成的训练。
-   - **双语锚点**：一个月 · One month | 算力预算 · Compute budget
+   - **视觉装置**：纯黑 `#000000` 画布顶部先滑出三联课程脉络条（`L09 Scaling Laws I` `#FFD43B` 亮金点亮 → `L10 Inference` `#19B5FE` → `L11 Scaling Laws II: μP & Optimizers` `#B87BFF`，B 类通透琉璃框 `fillOpacity: 0.36` + `2px` 高饱和描边 + `#FFFFFF` 纯白字），0.4s 平滑下推展开占据安全区 78% 宽高的主舞台：左侧铺满 `100 × 100 = 10,000` 枚高饱和 A 类实心 `#19B5FE` 青蓝 `NVIDIA B200` 发光晶格阵列（`fillOpacity: 0.86`，`1px #FFFFFF` 锐边）与底部金色 `30-Day` 月历标尺（`Day 1 → Day 30`，游标稳停 `Day 1`）；右侧两条 `#2EC492` 翠绿就绪轨（`Distributed Infra · Ready` 与 `Pretraining Corpus · Ready`）并排汇入中央待配置的 `#FFD43B` 亮金 `Open-Source LLM` 巨型扁平蓝图框，奠定全集开篇算力场景。
+   - **双语锚点**：万卡月度预算 · 10,000 B200 · 1 Month | 课程三讲脉络 · Scaling → Inference → μP | 基础设施就位 · Infra & Corpus Ready
 
 2. **`which_run_to_start`**（Act 1.2 · `prose`）
-   - **视觉装置**：承接月历起点，拉近一段直角二维层叠，层深增长时层宽收窄；基线轮廓锁定，叠上同预算的另一个外轮廓。只留深、宽两根尺，尾帧留住模型截面。
-   - **双语锚点**：基线 · Baseline | 深与宽 · Depth and width
+   - **视觉装置**：承接 `Open-Source LLM` 蓝图框横向展开左右双区决策台（占安全区 82% 宽）：左区构建现代扁平多层 `Transformer` 架构截面（零 3D 立方体），旁挂五条高对比实时参数拨杆（`Depth L`、`Width d`、`LR η`、`Batch B`、`Optimizer`，A 类实心滑块配 `#FFFFFF` 纯白读数），拨动深宽比时模型截面平滑等面积变形，下方同步攀升 `#E84C5C` 珊瑚红单次试错成本警戒条 `Multi-Million-$ Risk`；右区画出一座 `#29ABCA` 海蓝 `Literature Baseline` 性能横线与高悬其上的 `#FFD43B` 亮金 `Frontier SOTA Target` 目标区，多组照搬文献的青色虚线轮廓悉数停在基线下方，唯有启动缩放优化的金色探针开始向上逼近前沿。
+   - **双语锚点**：百万美元单次押注 · Multi-Million-$ Run | 文献基线天花板 · Literature Baseline | 突破前沿靠缩放 · Beat SOTA via Scaling
 
 3. **`price_of_a_sweep`**（Act 1.3 · `prose`）
-   - **视觉装置**：基线下方伸出两条算量带；上轨每次试学习率都复制整段，下轨先密排短程再伸出一段长程。保持同一预算刻度，超过预算的方案只显虚线；尾部短程变为横轴上的点。
-   - **双语锚点**：试跑成本 · Cost per run | 全规模 · Full scale
+   - **视觉装置**：0.4s 叠化为上下双轨等尺度算力账本（共享同一条横跨画布 84% 宽的 `#666666` 细轴与右侧 `#FFD43B` 竖直 `1-Month Budget Wall` 边界线）：上轨 `Naive Full-Scale Sweep` 依次砸下四块庞大粗重的 `#E84C5C` 珊瑚红 A 类实心全规模训练块（`Run 1: η₁`、`Run 2: η₂`、`Run 3: η₃`、`Run 4: η₄`，`fillOpacity: 0.85` + `1.5px #FFFFFF` 锐边），仅第二块便猛然撞穿金色预算墙，后两块退为溢出红虚线；下轨 `Scaling-Law Workflow` 在最左侧不足 8% 宽度内紧凑排开六枚 `#19B5FE` / `#2EC492` 微缩实心小模型实验条，精准锁定最优翠绿配方后向右射出金色外推光束，稳稳在预算墙内落地唯一一条 `#FFD43B` 全规模主训练块。
+   - **双语锚点**：全规模盲扫浪费 · Naive Full-Scale Sweep | 小规模廉价调优 · Small-Scale Optimization | 跨尺度外推规则 · Predictive Extrapolation
 
 4. **`what_extrapolates`**（Act 1.4 · `prose`）
-   - **视觉装置**：沿用短程点的横轴，左区实点配可移动的两条拟合线；右区仅伸出虚线，目标预算处留空心交点。交点的实虚属性固定，收束到小样本区域的放大框。
-   - **双语锚点**：观测 · Measured | 外推 · Extrapolated
+   - **视觉装置**：下轨六枚小实验条平滑抬升为双区跨尺度外推桥（占安全区 80% 宽、66% 高）：一道清晰的 `#FFD43B` 竖直虚线 `Extrapolation Horizon` 将纯黑舞台分为左区 `Small-Scale Lab (Cheap)` 与右区 `Target Frontier Scale`；左区密集铺开两组高饱和 A 类实心观测点（`Recipe A` `#2EC492` 翠绿与 `Recipe B` `#F25C3B` 亮橙，`1.5px #FFFFFF` 描边）及平滑拟合轨迹，跨过分隔线后化作两条高对比虚线平滑延伸至右区 `10,000 B200` 处的空心金色目标环，清晰演示持续保持的损失优势与可预测的最优点迁移；背景一缕压暗至 `opacity: 0.20` 的 `#B87BFF` 紫虚线在右区突然发散交叉，反衬缺乏规律时外推失效的隐患，随后镜头聚焦左下角切入理论渊源。
+   - **双语锚点**：跨尺度稳健规律 · Robust Regularity | 实测区与外推区 · Measured vs Extrapolated | 经验样本复杂度 · Empirical Sample Complexity
 
 5. **`empirical_sample_complexity`**（Act 1.5 · `prose`）
-   - **视觉装置**：放大框转成样本量轴；固定候选集合大小和置信水平，推移样本数游标。训练误差标记上方的金色界宽随之收窄，观测点不得吸附到上界；接下一镜仍保留两者间距。
-   - **双语锚点**：训练误差 · Training error | 泛化界 · Generalization bound
+   - **视觉装置**：平滑展开左右双区联动学习理论推导台（占安全区 84% 宽，纯黑底 + `#FFFFFF` 纯白清晰公式）：左区用 B 类通透琉璃格（`fillOpacity: 0.36`，`2px #19B5FE` 描边）排开有限假设类 `H = {h₁, h₂, …, hₖ}` 的五枚候选项，上方实时对比有限训练样本 `m` 与未见测试流，亮金框选中训练误差最低的经验最优假设 `ĥ`；右区主坐标轴以样本量 `m` 为横轴、误差 `ε` 为纵轴，顶栏同步高亮公式 `ε(ĥ) ≤ ε̂(ĥ) + 2√(log(2k/δ) / m)`，当游标 `m` 连续右滑，底部 `#19B5FE` 青蓝 `Training Error` 实线保持平稳，上方 `#FFD43B` 亮金 `Generalization Bound` 上界曲线随之连续收窄下降，中间透视带宽（`fillOpacity: 0.30`）直观展现样本量驱动理论保证收紧的机制。
+   - **双语锚点**：有限假设类 · Finite Hypothesis Class | 理论泛化上界 · Generalization Bound | 样本量收紧保证 · Sample-Size Guarantee
 
 6. **`a_ceiling_and_a_forecast`**（Act 1.6 · `reveal`）
-   - **视觉装置**：锁住同一根纵向游标，界保留在上，沿下方实点描出学习曲线；用两枚直角游标交替读上限和落点。将下方点列带入老分类器实验，界线淡走。
-   - **双语锚点**：上限 · Upper bound | 实测误差 · Observed error
+   - **视觉装置**：锁定上一镜同一 `(m, ε)` 坐标系与悬浮在顶部的 `#FFD43B` 亮金 `Theoretical Upper Bound` 曲线，迎来本幕首轮视觉反转：在远低于理论天花板的下方空域，一连串高饱和 `#2EC492` 翠绿 A 类实心观测点依次点亮并连成陡峭下降的 `Empirical Learning Curve`；同一固定样本量 `m₀` 处立起一把醒目的双向 `#FFFFFF` 亮白竖直卡尺，将上方的 `Worst-Case Ceiling` 与下方的 `Actual Classifier Error` 之间的巨大落差标为高对比 `#DF5296` 透视空档区（`fillOpacity: 0.32`），两枚锐利游标交替在天花板与实测落点间读数，点明理论给上限而学习曲线给真实预测；尾帧理论上限柔和淡出，保留误差与样本量主轴驶入 1993 历史长廊。
+   - **双语锚点**：最坏情况天花板 · Worst-Case Ceiling | 真实实测落点 · Actual Forecast | 理论与实测鸿沟 · Theory-Practice Gap
 
 7. **`bell_labs_subsamples`**（Act 1.7 · `prose`）
-   - **视觉装置**：在纯黑内保留同一误差轴，左侧小样本端逐个取样，右端全量样本位置用空心框封住；曲线向渐近线贴近时保留左右两端身份。角标 Cortes et al., 1993，退场只留数据量尺。
-   - **双语锚点**：子样本 · Subsample | 渐近误差 · Asymptotic error
+   - **视觉装置**：纯黑 `#000000` 主舞台延续样本量与误差率坐标系（右下角 `18px` 宋体标 `Cortes, Vapnik et al., 1993 · Bell Labs`）：右侧全量数据集位置立着一座被 `#E84C5C` 珊瑚红高成本警示框锁住的 `Full Dataset (Expensive)` 空心目标区；左侧底部并排展开四组递增子样本池 `n₁ < n₂ < n₃ < n₄`（A 类高饱和 `#29ABCA` / `#19B5FE` 实心数据块），逐个送入中央 `Classic Classifier (Pre-Transformer)` B 类琉璃器，在坐标系左半区依次落下四枚耀眼实心青点；随即一条 `#FFD43B` 亮金衰减曲线 `e(n) = e∞ + a · n⁻ᵅ` 精准穿过四枚早期实测点并平滑外推直抵右侧全量空心金环，同时点亮底部水平虚线 `Asymptotic Floor e∞`。
+   - **双语锚点**：贝尔实验室 1993 · Cortes & Vapnik 1993 | 子样本曲线外推 · Subsample Extrapolation | 渐近误差底线 · Asymptotic Floor e∞
 
 8. **`banko_brill_text`**（Act 1.8 · `prose`）
-   - **视觉装置**：用原论文混淆词 then / than 作 B 类直角词槽；同一任务下，游标沿论文词数横轴穿过四条算法曲线，竖切与沿线读数交替。终帧清去词槽，保留增长的横轴。
-   - **双语锚点**：混淆词 · Confusion set | 语料规模 · Corpus size
+   - **视觉装置**：高密度双区联动重现 `Banko & Brill (2001)` 自然语言混淆词辨析实验（占安全区 86% 宽、76% 高，右下角 `18px` 宋体标 `Banko & Brill, 2001`）：左区（宽 30%）展示真实英语语境句式槽——三行微缩 B 类琉璃词元条（高亮当前句 `"I would rather go [ ___ ] stay"`，其余两行真实语境句压暗至 `opacity: 0.20`），下方两根高饱和 A 类实心概率判别柱实时对比 `#19B5FE` `then` 与 `#FFD43B` `than`，亮金勾选框精准落位 `than`；右区主坐标舞台（宽 64%）以对数横轴铺开 `1M → 10M → 100M → 1B Words`、纵轴铺开 `Disambiguation Accuracy (75% → 97%)`，四条高对比实心曲线齐头并进平滑攀升——`#2EC492` `Memory-Based`、`#19B5FE` `Winnow`、`#FFD43B` `Perceptron`、`#B87BFF` `Naive Bayes`！一道亮白竖直切片先定格在 `1M` 展示算法排位差距，随后连续右扫至 `1B` 词，直击简单算法配上百倍语料一举反超小语料冠军的震撼交错瞬间。
+   - **双语锚点**：真实混淆词语境 · Real Context (then vs than) | 四种学习器齐升 · 4 Learners (1M → 1B Words) | 数据规模胜算法 · More Data Beats Tweaks
 
 9. **`translation_curve_families`**（Act 1.9 · `number`）
-   - **视觉装置**：横轴换成平行句对、纵轴换成 BLEU；依原论文表 1 让 Pow3 的三个系数逐项着色，再只放开 Pow4 的横向偏移，保持原样本坐标不变。曲线图元淡出后原点不动。
-   - **双语锚点**：平行语料 · Parallel corpus | 可调参数 · Free parameters
+   - **视觉装置**：0.4s 清晰退去旧纵轴单位并重建 `Kolachina et al. (2012)` 机器翻译缩放实验台（右下角 `18px` 宋体标 `Kolachina et al., 2012`）：左上角 B 类琉璃平行句对条真实呈现英法双语对照样本（`EN: "Scaling laws predict..." ↔ FR: "Les lois d'échelle..."`）旁挂 `#F25C3B` 人工翻译成本标尺，随样本累加向横轴 `Parallel Corpus Size` 注入数据；纵轴明确翻转为向上递增的 `BLEU Score ↑`（与损失方向相反，带亮金上升箭头）。右区主曲线上，青色实心 BLEU 观测点先由 `#FFD43B` `Pow3: y = c − a · x⁻ᵅ` 精准贴合，公式中三个参数 `c`（`#2EC492`）、`a`（`#19B5FE`）、`α`（`#FFD43B`）依次着色计数 `3 Params`；随即平滑切换至 `#B87BFF` `Pow4: y = c − (−ax + b)⁻ᵅ` 仅解锁第四个横向偏移参数 `b` 标出 `4 Params`，右上角亮出 `#E84C5C` 划叉提示 `≠ x³, x⁴` 彻底杜绝三次或四次多项式误读。
+   - **双语锚点**：机器翻译平行语料 · Parallel Corpus & BLEU ↑ | 三参与四参幂律 · Pow3 (3) & Pow4 (4 Params) | 参数数非高次幂 · Parameter Count ≠ x³, x⁴
 
 10. **`hestness_speed_accuracy`**（Act 1.10 · `prose`）
-   - **视觉装置**：以 Hestness 三类任务的实测轨迹逐条上场，不混用纵轴单位。定时窗内的数据量标记右移；将连续分数指针越过判决界的瞬间连到离散对错灯，保持界线静止，带到下一镜。
-   - **双语锚点**：等时预算 · Fixed time | 离散判决 · Decision threshold
+    - **视觉装置**：构建 `Hestness et al. (2017)` 跨域神经缩放与「速度变精度」联动双层舞台（占安全区 86% 宽，右下角 `18px` 宋体标 `Hestness et al., 2017`）：上半区横排三座独立归一化斜率面板（严禁混用三项任务原始纵轴单位）——`Speech Recognition`（`#2EC492`）、`Machine Translation`（`#19B5FE`）、`Language Modeling`（`#FFD43B`），三条干净幂律直段同步下滑，上方清晰标出 `2017 · 3 Years Before 2020`；下半区左右双机制实时耦合：左下 `Fixed Time Budget` 等时时钟条里，系统提速使 `#2EC492` `2× Faster Systems` 训练游标沿数据-损失幂律冲向更右侧，直接把工程速度换算成更低损失；右下 `Smooth Loss → Discrete Accuracy` 演示窗中，平滑下滑的青色损失曲线一旦跨过水平 `#FFD43B` `Decision Threshold` 判决界，顶部一排离散 `0 / 1` 对错指示灯瞬间从 `#E84C5C` 翻绿为 `#2EC492`，直观揭示所谓涌现跳变的数学来源。
+    - **双语锚点**：2017 跨域神经缩放 · Hestness 2017 (3 Domains) | 平滑损失与离散涌现 · Smooth Loss vs Emergence | 速度即精度 · Systems Speed → Accuracy
 
 11. **`why_a_power_law`**（Act 1.11 · `question`）
-   - **视觉装置**：把误差轴与同组实测点锁住，幂律与另一条候选曲线叠在观测区，右侧外推岔开却不揭晓。问句落音后才显示金弧；停毕，两线同姿接回答。
-   - **双语锚点**：经验拟合 · Curve fit | 理论依据 · Justification
-   - **思考窗**：口播期间不挂载、不转动圆弧。尾音结束后才起 `180f`（`3.0s`）`#FFD43B` 金色倒计时圆弧；保留末句问号字幕与最后姿态，满 180f 再揭晓。
+    - **视觉装置**：三十年历史长河收束至纯黑中央悬念对峙舞台（占安全区 82% 宽）：左半 `Observed Data Regime (1993 → 2017)` 锁住跨越经典分类器与神经网络的高饱和 `#19B5FE` 青蓝实测点列；两条形态迥异的候选曲线——`#FFD43B` 亮金 `Power Law (n⁻ᵅ)` 与 `#B87BFF` 亮紫竞品曲线（指数或对数族）——在左侧观测区内几乎严丝合缝重合并驾齐驱，可一旦跨过虚线边界闯入右半 `Extrapolation Zone`，两条曲线猛然分叉拉出巨大剪刀口，分别指向两枚悬停的 `#FFFFFF` 空心 `?` 目标环！顶部并列亮起两座 B 类琉璃悬念牌：`Pure Empirical Curve Fitting?` 对比 `Principled Underlying Law?`。口播完全落音后定格画面，在安全区清晰挂载并旋转 `180f`（`3.0s`）金色倒计时圆弧。
+    - **双语锚点**：观测区重合外推岔开 · Fit Overlap, Fork Ahead | 经验拟合还是定律 · Curve Fit vs Principle? | 幂律从何而来 · Why Power Laws?
+    - **思考窗**：口播期间不挂载、不转动圆弧。尾音结束后才起 `180f`（`3.0s`）`#FFD43B` 金色倒计时圆弧；保留末句问号字幕与最后姿态，满 180f 再揭晓。
 
 12. **`candidate_not_commandment`**（Act 1.12 · `reveal`）
-   - **视觉装置**：冻结观测点，先在右端抬起可见的渐近线，再从轴外移入可解的均值估计尺；只有与极限相容的候选线留亮。横轴 n 和误差纵轴同姿递入下一幕。
-   - **双语锚点**：极限 · Limit | 候选函数 · Candidate form
+    - **视觉装置**：金色倒计时圆弧收束瞬间展开三层明晰揭晓舞台：左侧观测点率先亮起 `#19B5FE` 青蓝通透牌 `Empirical Fit Confirmed`（直面历史工作确属经验拟合），同时右上划亮 `#F25C3B` 醒目提示 `No Unique Golden Rule`；紧接着右侧滑入两枚发亮的理性筛镜——上镜 `#2EC492` 翠绿 `Statistical Learning Theory (Error Decay Rates)` 与下镜 `#FFD43B` 亮金 `Physics Boundary Limits (n → 0, n → ∞)`——在右端抬起不可越过的渐近底线与零样本上界，当场将违反边界极限的紫线压暗退场（`opacity: 0.16`），唯留与渐近极限相容的亮金幂律族作为自然候选；尾帧平滑清空旧标牌，把干净锐利的 `(log n, log Error)` 纯黑坐标系原位交接给第二幕开启现代数据缩放定量推导。
+    - **双语锚点**：实为经验拟合 · Pure Empirical Fit | 理论速率与极限筛镜 · Theory Rates & Physics Limits | 自然候选非金律 · Natural Candidate, Not Law
 
 ---
 
