@@ -1,28 +1,37 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Stage, Clock, P, ease, type Painter} from './geometry';
+import {sharedCrawl, overlappingMonths, frontierQueue, addressCollisions} from './crawl';
+import {whichArchive, warcWet} from './extraction';
+import {encyclopediaSelection, snapshotCanLag} from './encyclopedia';
+import {repoAndEvents, archiveOfEvents} from './software';
+import {paperIsNotText, permissionsPerItem} from './records';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "shared_crawl":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S01","60 fps"),
-  "overlapping_months":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S02","60 fps"),
-  "frontier_queue":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S03","60 fps"),
-  "address_collisions":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S04","60 fps"),
-  "which_archive":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S05","Question ?"),
-  "warc_wet":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S06","60 fps"),
-  "encyclopedia_selection":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S07","60 fps"),
-  "snapshot_can_lag":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S08","60 fps"),
-  "repo_and_events":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S09","60 fps"),
-  "archive_of_events":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S10","60 fps"),
-  "paper_is_not_text":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S11","60 fps"),
-  "permissions_per_item":(g,b)=>placeholder(g,b,"L13 \u00b7 A3S12","60 fps"),
+const scenes:Record<string,Painter>={
+  shared_crawl:sharedCrawl,
+  overlapping_months:overlappingMonths,
+  frontier_queue:frontierQueue,
+  address_collisions:addressCollisions,
+  which_archive:whichArchive,
+  warc_wet:warcWet,
+  encyclopedia_selection:encyclopediaSelection,
+  snapshot_can_lag:snapshotCanLag,
+  repo_and_events:repoAndEvents,
+  archive_of_events:archiveOfEvents,
+  paper_is_not_text:paperIsNotText,
+  permissions_per_item:permissionsPerItem,
 };
-export const paintAct3 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct3(g:Stage,b:Clock,row:Shot) {
+  scenes[row.id](g,b);
+  // Pass the gold measurement bracket through the join. Retire each old
+  // record face before the incoming instrument can put ink in the same space.
+  if(row.kind==='question')return;
+  const exit=ease((b.remaining-1)/19);
+  // After the full-strength held question, open the new cross-section as
+  // the shared compositor finishes releasing the two archive records.
+  const enter=row.id==='warc_wet'?ease((b.frame-b.row.cues.return)/21):1;
+  if(exit*enter<1)for(const m of g.items){
+    const carry=m.kind==='path'&&m.color===P.gold?.58:0;
+    m.a*=enter*(carry+(1-carry)*exit);
+  }
+}
