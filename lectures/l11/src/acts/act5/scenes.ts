@@ -1,28 +1,32 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, ease, Stage} from './chalk';
+import {speedrun, baseline, decay} from './benchmarks';
+import {compute, ratioPlane, ratiosHeld} from './scale';
+import {delphi} from './delphi';
+import {momentum, normalizeQuestion, polar} from './matrix';
+import {kimi, feasibility} from './frontier';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "the_speedrun_advantage":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S01","60 fps"),
-  "tune_the_baseline":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S02","60 fps"),
-  "decay_is_not_interchangeable":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S03","60 fps"),
-  "follow_compute_up":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S04","60 fps"),
-  "another_axis_of_scale":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S05","60 fps"),
-  "ratio_check_did_not_reverse":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S06","60 fps"),
-  "marin_publishes_the_miss":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S07","60 fps"),
-  "momentum_is_a_matrix":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S08","60 fps"),
-  "which_directions_to_normalize":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S09","Question ?"),
-  "flatten_the_spectrum":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S10","60 fps"),
-  "kimi_trains_with_muon":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S11","60 fps"),
-  "feasibility_is_not_a_race":(g,b)=>placeholder(g,b,"L11 \u00b7 A5S12","60 fps"),
+const painters: Record<string, (g: Stage, b: Clock) => void> = {
+  the_speedrun_advantage: speedrun,
+  tune_the_baseline: baseline,
+  decay_is_not_interchangeable: decay,
+  follow_compute_up: compute,
+  another_axis_of_scale: ratioPlane,
+  ratio_check_did_not_reverse: ratiosHeld,
+  marin_publishes_the_miss: delphi,
+  momentum_is_a_matrix: momentum,
+  which_directions_to_normalize: normalizeQuestion,
+  flatten_the_spectrum: polar,
+  kimi_trains_with_muon: kimi,
+  feasibility_is_not_a_race: feasibility,
 };
-export const paintAct5 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct5(g: Stage, b: Clock, row: Shot) {
+  painters[row.id](g,b);
+  // Withdraw outgoing lettering before the shared 26-frame object dissolve. The held
+  // question retains its whole pose; the next shot picks up the same spectrum in place.
+  if (row.kind !== 'question' && b.remaining < 21) {
+    const alpha = ease((b.remaining-1)/20);
+    for (const mark of g.items) if (mark.kind === 'text') mark.a *= alpha;
+  }
+}
