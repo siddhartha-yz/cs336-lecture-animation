@@ -1,0 +1,1786 @@
+{
+  "title": "下一个词元要等多久？从显存带宽到推测解码",
+  "lecture": 10,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "l10-40m-act4",
+  "scenes": [
+    {
+      "id": "llama_on_one_h100",
+      "kind": "body",
+      "title": "一张 H100 上的 Llama 2 13B",
+      "apparatus": "H100、HBM 总线与模型形状铭牌",
+      "frames": 2004,
+      "stableFrames": [
+        634,
+        1566,
+        1987
+      ],
+      "cues": {
+        "memory": 111,
+        "overlap": 385,
+        "compute": 429,
+        "step": 487,
+        "bytes": 595,
+        "hbm": 663,
+        "llama": 873,
+        "chip": 1065,
+        "bandwidth": 1123,
+        "shape": 1347,
+        "sequence": 1407,
+        "width": 1539,
+        "feed": 1701,
+        "layers": 1797,
+        "heads": 1893,
+        "zero": 1976,
+        "speechEnd": 2004
+      },
+      "beats": [
+        {
+          "cue": "memory",
+          "word": "memory-bound",
+          "wordFrame": 111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlaps",
+          "wordFrame": 385,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "computation",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "step",
+          "wordFrame": 487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "bytes",
+          "wordFrame": 595,
+          "kind": "number"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chip",
+          "word": "H100",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "three",
+          "wordFrame": 1123,
+          "kind": "number"
+        },
+        {
+          "cue": "shape",
+          "word": "sequence",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "1024",
+          "wordFrame": 1407,
+          "kind": "number"
+        },
+        {
+          "cue": "width",
+          "word": "5120",
+          "wordFrame": 1539,
+          "kind": "number"
+        },
+        {
+          "cue": "feed",
+          "word": "13824",
+          "wordFrame": 1701,
+          "kind": "number"
+        },
+        {
+          "cue": "layers",
+          "word": "forty",
+          "wordFrame": 1797,
+          "kind": "number"
+        },
+        {
+          "cue": "heads",
+          "word": "heads",
+          "wordFrame": 1893,
+          "kind": "number"
+        },
+        {
+          "cue": "zero",
+          "word": "yet",
+          "wordFrame": 1976,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          7,
+          179,
+          "正因为生成阶段惨遭显存带宽死死卡住，"
+        ],
+        [
+          179,
+          317,
+          "性能估算反倒变得出奇简洁，"
+        ],
+        [
+          317,
+          473,
+          "只要假设计算与搬运完全重叠，"
+        ],
+        [
+          473,
+          710,
+          "单步耗时就纯粹由 HBM 搬运的总字节数决定。"
+        ],
+        [
+          710,
+          861,
+          "现在我们代入真刀真枪的数字，"
+        ],
+        [
+          861,
+          1039,
+          "把 Llama 2 13B 放到一张拥有"
+        ],
+        [
+          1039,
+          1316,
+          "每秒 3.35 TB 带宽的 NVIDIA H100 上实算。"
+        ],
+        [
+          1316,
+          1495,
+          "具体配置为序列长 1024、"
+        ],
+        [
+          1495,
+          1767,
+          "模型宽 5120、前馈宽 13824、"
+        ],
+        [
+          1767,
+          1976,
+          "40 层以及 40 个标准多头，暂不开启分组共享，"
+        ],
+        [
+          1976,
+          2004,
+          "也没有训练期的梯度与优化器状态。"
+        ]
+      ]
+    },
+    {
+      "id": "fixed_weight_intercept",
+      "kind": "body",
+      "title": "一份常驻权重",
+      "apparatus": "三组参数矩阵、80 GB 显存槽与固定截距",
+      "frames": 1801,
+      "stableFrames": [
+        970,
+        1712
+      ],
+      "cues": {
+        "count": 43,
+        "gradients": 325,
+        "optimizer": 375,
+        "embedding": 487,
+        "mlp": 607,
+        "attention": 717,
+        "layers": 819,
+        "params": 907,
+        "bf16": 1269,
+        "weight": 1447,
+        "fixed": 1611,
+        "intercept": 1683,
+        "users": 1779,
+        "speechEnd": 1801
+      },
+      "beats": [
+        {
+          "cue": "count",
+          "word": "count",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradients",
+          "word": "gradients",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "embedding",
+          "word": "embedding",
+          "wordFrame": 487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "forty",
+          "wordFrame": 819,
+          "kind": "number"
+        },
+        {
+          "cue": "params",
+          "word": "thirteen",
+          "wordFrame": 907,
+          "kind": "number"
+        },
+        {
+          "cue": "bf16",
+          "word": "two-byte",
+          "wordFrame": 1269,
+          "kind": "number"
+        },
+        {
+          "cue": "weight",
+          "word": "twenty-six",
+          "wordFrame": 1447,
+          "kind": "number"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intercept",
+          "word": "intercept",
+          "wordFrame": 1683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "users",
+          "word": "users",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          217,
+          "先算清常驻高带宽显存的静态模型参数，"
+        ],
+        [
+          217,
+          435,
+          "别忘了推理阶段既不存梯度也不存优化器状态。"
+        ],
+        [
+          435,
+          549,
+          "把输入输出两张词表嵌入矩阵、"
+        ],
+        [
+          549,
+          665,
+          "每层三张门控 MLP 矩阵"
+        ],
+        [
+          665,
+          870,
+          "以及四张注意力投影矩阵横跨全部四十层累加起来，"
+        ],
+        [
+          870,
+          1010,
+          "恰好得到约一百三十亿个参数，"
+        ],
+        [
+          1010,
+          1214,
+          "漂亮地验证了 Llama 2 13B 这个名字。"
+        ],
+        [
+          1214,
+          1357,
+          "按每参数两字节的 BF16 精度存放，"
+        ],
+        [
+          1357,
+          1564,
+          "静态权重总计占据约二十六点零三 GB，"
+        ],
+        [
+          1564,
+          1801,
+          "构成了一条无论涌进多少用户都纹丝不动的固定截距基线。"
+        ]
+      ]
+    },
+    {
+      "id": "two_different_twos",
+      "kind": "body",
+      "title": "两个二各数什么",
+      "apparatus": "六因子乘法尺、键值向量与双字节标量",
+      "frames": 1507,
+      "stableFrames": [
+        913,
+        1452
+      ],
+      "cues": {
+        "cache": 73,
+        "length": 195,
+        "sequence": 341,
+        "heads": 418,
+        "width": 561,
+        "layers": 639,
+        "firstTwo": 711,
+        "nextTwo": 787,
+        "separate": 863,
+        "first": 1001,
+        "key": 1087,
+        "value": 1155,
+        "second": 1258,
+        "scalar": 1329,
+        "bytes": 1397,
+        "speechEnd": 1507
+      },
+      "beats": [
+        {
+          "cue": "cache",
+          "word": "KV cache",
+          "wordFrame": 73,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "one thousand twenty-four",
+          "wordFrame": 195,
+          "kind": "number"
+        },
+        {
+          "cue": "sequence",
+          "word": "sequence length S",
+          "wordFrame": 341,
+          "kind": "number"
+        },
+        {
+          "cue": "heads",
+          "word": "forty KV heads K",
+          "wordFrame": 418,
+          "kind": "number"
+        },
+        {
+          "cue": "width",
+          "word": "one hundred twenty-eight",
+          "wordFrame": 561,
+          "kind": "number"
+        },
+        {
+          "cue": "layers",
+          "word": "forty layers L",
+          "wordFrame": 639,
+          "kind": "number"
+        },
+        {
+          "cue": "firstTwo",
+          "word": "multiply by two",
+          "wordFrame": 711,
+          "kind": "number"
+        },
+        {
+          "cue": "nextTwo",
+          "word": "by two again",
+          "wordFrame": 787,
+          "kind": "number"
+        },
+        {
+          "cue": "separate",
+          "word": "Never blur",
+          "wordFrame": 863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "first factor",
+          "wordFrame": 1001,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "key vector",
+          "wordFrame": 1087,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "value vector",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "second factor",
+          "wordFrame": 1258,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalar",
+          "word": "scalar entry",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "two-byte",
+          "wordFrame": 1397,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          162,
+          "接下来计算单条长度为 1024 的序列"
+        ],
+        [
+          162,
+          290,
+          "需要占用多少 KV Cache 显存字节。"
+        ],
+        [
+          290,
+          512,
+          "把序列长度、四十个键值头、"
+        ],
+        [
+          512,
+          699,
+          "一百二十八维头宽与四十层网络依次相乘，"
+        ],
+        [
+          699,
+          843,
+          "再连续乘上两个二。"
+        ],
+        [
+          843,
+          989,
+          "千万别把这两个因子二混为一谈，"
+        ],
+        [
+          989,
+          1098,
+          "第一个二是因为每层每个词元"
+        ],
+        [
+          1098,
+          1247,
+          "既要存一份键向量又要存一份值向量，"
+        ],
+        [
+          1247,
+          1371,
+          "第二个二则是因为每个标量数值都必须"
+        ],
+        [
+          1371,
+          1507,
+          "按两字节 BF16 精度存储。"
+        ]
+      ]
+    },
+    {
+      "id": "private_cache_slope",
+      "kind": "body",
+      "title": "每个请求的斜率",
+      "apparatus": "逐请求缓存堆栈与显存斜率卡尺",
+      "frames": 1788,
+      "stableFrames": [
+        913,
+        1698
+      ],
+      "cues": {
+        "factors": 68,
+        "private": 226,
+        "mb": 332,
+        "mib": 473,
+        "batch": 767,
+        "fixed": 865,
+        "total": 1064,
+        "line": 1232,
+        "once": 1452,
+        "extra": 1558,
+        "another": 1696,
+        "speechEnd": 1788
+      },
+      "beats": [
+        {
+          "cue": "factors",
+          "word": "factors",
+          "wordFrame": 68,
+          "kind": "number"
+        },
+        {
+          "cue": "private",
+          "word": "private",
+          "wordFrame": 226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mb",
+          "word": "eight",
+          "wordFrame": 332,
+          "kind": "number"
+        },
+        {
+          "cue": "mib",
+          "word": "eight",
+          "wordFrame": 473,
+          "kind": "number"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 767,
+          "kind": "number"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 1064,
+          "kind": "number"
+        },
+        {
+          "cue": "line",
+          "word": "line",
+          "wordFrame": 1232,
+          "kind": "highlight"
+        },
+        {
+          "cue": "once",
+          "word": "once",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extra",
+          "word": "extra",
+          "wordFrame": 1558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "another",
+          "word": "megabytes",
+          "wordFrame": 1696,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          230,
+          "把 Llama 2 13B 的这几个精确因子全部乘开，"
+        ],
+        [
+          230,
+          475,
+          "单条序列的私有 KV Cache 就重达约八百三十九兆字节，"
+        ],
+        [
+          475,
+          603,
+          "也就是八百 MiB。"
+        ],
+        [
+          603,
+          728,
+          "把单序列缓存乘上批量大小，"
+        ],
+        [
+          728,
+          921,
+          "再加上固定不变的二十六 GB 静态权重，"
+        ],
+        [
+          921,
+          1057,
+          "每一步解码需要搬运的总字节数"
+        ],
+        [
+          1057,
+          1182,
+          "就服从一条干净的线性方程，"
+        ],
+        [
+          1182,
+          1428,
+          "总字节等于固定权重加上批量乘单序列缓存。"
+        ],
+        [
+          1428,
+          1607,
+          "整套权重只为全批次加载一次，而每多塞进一位活跃用户，"
+        ],
+        [
+          1607,
+          1788,
+          "显存总线上就得硬生生多扛八百三十九兆私有缓存。"
+        ]
+      ]
+    },
+    {
+      "id": "bandwidth_sets_step_time",
+      "kind": "body",
+      "title": "从字节换算为步时",
+      "apparatus": "同坐标换单位与同步词元轨道",
+      "frames": 1827,
+      "stableFrames": [
+        796,
+        1750
+      ],
+      "cues": {
+        "divide": 22,
+        "bandwidth": 171,
+        "latency": 445,
+        "linear": 663,
+        "equation": 954,
+        "token": 1221,
+        "private": 1431,
+        "longer": 1725,
+        "speechEnd": 1827
+      },
+      "beats": [
+        {
+          "cue": "divide",
+          "word": "Divide",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "three",
+          "wordFrame": 171,
+          "kind": "number"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 445,
+          "kind": "number"
+        },
+        {
+          "cue": "linear",
+          "word": "linearly",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equation",
+          "word": "W",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "one",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "private",
+          "word": "private",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "longer",
+          "word": "longer",
+          "wordFrame": 1725,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          345,
+          "用每步总搬运字节数 M 除以 H100 每秒 3.35 TB 的显存带宽，"
+        ],
+        [
+          345,
+          501,
+          "立刻得出单步解码延迟，"
+        ],
+        [
+          501,
+          577,
+          "单位是每词元耗费多少秒。"
+        ],
+        [
+          577,
+          751,
+          "由于总字节数 M 随批量大小 B 线性攀升，"
+        ],
+        [
+          751,
+          934,
+          "单用户延迟也继承了完全相同的上升直线，"
+        ],
+        [
+          934,
+          1111,
+          "即 W 加 B 乘 C 再除以带宽。"
+        ],
+        [
+          1111,
+          1348,
+          "每走完一步每位用户只能拿到一个新词元，"
+        ],
+        [
+          1348,
+          1546,
+          "因此每多替其他用户搬运一份私有 KV Cache，"
+        ],
+        [
+          1546,
+          1827,
+          "单个用户在相邻词元之间就必然要多等一阵子。"
+        ]
+      ]
+    },
+    {
+      "id": "batch_over_step_time",
+      "kind": "body",
+      "title": "摊薄分母里的权重",
+      "apparatus": "分式、单位词元字节条与吞吐渐近线",
+      "frames": 1767,
+      "stableFrames": [
+        1153,
+        1733
+      ],
+      "cues": {
+        "throughput": 39,
+        "tokens": 315,
+        "simultaneous": 411,
+        "ratio": 531,
+        "bandwidth": 711,
+        "denominator": 759,
+        "grows": 945,
+        "amortize": 1107,
+        "asymptote": 1551,
+        "roughly": 1654,
+        "thousand": 1701,
+        "speechEnd": 1767
+      },
+      "beats": [
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 39,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "simultaneous",
+          "word": "simultaneously",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "B",
+          "wordFrame": 531,
+          "kind": "number"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "bandwidth",
+          "wordFrame": 711,
+          "kind": "number"
+        },
+        {
+          "cue": "denominator",
+          "word": "W",
+          "wordFrame": 759,
+          "kind": "number"
+        },
+        {
+          "cue": "grows",
+          "word": "grows",
+          "wordFrame": 945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "amortize",
+          "word": "amortizes",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "asymptote",
+          "word": "asymptote",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roughly",
+          "word": "roughly",
+          "wordFrame": 1654,
+          "kind": "number"
+        },
+        {
+          "cue": "thousand",
+          "word": "thousand",
+          "wordFrame": 1701,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          178,
+          "整机吞吐量讲述的则是另一段更耐人寻味的故事。"
+        ],
+        [
+          178,
+          261,
+          "因为每一步解码会同时"
+        ],
+        [
+          261,
+          457,
+          "向全部 B 条序列各吐出一个新词元，"
+        ],
+        [
+          457,
+          631,
+          "总吞吐量就等于批量 B 除以单步延迟，"
+        ],
+        [
+          631,
+          865,
+          "化简后正好是带宽除以 W 比 B 再加 C。"
+        ],
+        [
+          865,
+          968,
+          "随着批量 B 增大，"
+        ],
+        [
+          968,
+          1199,
+          "固定权重开销 W 除以 B 被越来越多用户分摊稀释，"
+        ],
+        [
+          1199,
+          1345,
+          "总产出速率大幅起飞。"
+        ],
+        [
+          1345,
+          1478,
+          "但它绝不可能冲向无穷大，"
+        ],
+        [
+          1478,
+          1639,
+          "而是渐近趋平于带宽除以单序列缓存 C 的天花板，"
+        ],
+        [
+          1639,
+          1767,
+          "约每秒四千个词元。"
+        ]
+      ]
+    },
+    {
+      "id": "one_request_on_the_curve",
+      "kind": "body",
+      "title": "一个请求的两只钟",
+      "apparatus": "同一批量轴上的步时与吞吐基准点",
+      "frames": 1524,
+      "stableFrames": [
+        803,
+        1485
+      ],
+      "cues": {
+        "curves": 144,
+        "one": 222,
+        "weight": 474,
+        "cache": 600,
+        "total": 768,
+        "eight": 1140,
+        "speed": 1230,
+        "equal": 1446,
+        "speechEnd": 1524
+      },
+      "beats": [
+        {
+          "cue": "curves",
+          "word": "curves,",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one.",
+          "wordFrame": 222,
+          "kind": "number"
+        },
+        {
+          "cue": "weight",
+          "word": "twenty-six",
+          "wordFrame": 474,
+          "kind": "number"
+        },
+        {
+          "cue": "cache",
+          "word": "point",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "twenty-six",
+          "wordFrame": 768,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1140,
+          "kind": "number"
+        },
+        {
+          "cue": "speed",
+          "word": "one",
+          "wordFrame": 1230,
+          "kind": "number"
+        },
+        {
+          "cue": "equal",
+          "word": "equals",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          156,
+          "现在把具体批量值代入两条曲线算笔明白账，"
+        ],
+        [
+          156,
+          250,
+          "先从批量等于一起步。"
+        ],
+        [
+          250,
+          377,
+          "整张 H100 只服务一位用户时，"
+        ],
+        [
+          377,
+          658,
+          "每步需要搬运二十六 GB 静态权重加上零点八四 GB 私有缓存，"
+        ],
+        [
+          658,
+          814,
+          "总计约二十六点八七 GB。"
+        ],
+        [
+          814,
+          977,
+          "除以每秒三点三五太字节的显存带宽，"
+        ],
+        [
+          977,
+          1124,
+          "生成一个词元只需大约八毫秒，"
+        ],
+        [
+          1124,
+          1288,
+          "折合每秒约一百二十五个词元。"
+        ],
+        [
+          1288,
+          1364,
+          "在批量为一的起点上，"
+        ],
+        [
+          1364,
+          1524,
+          "单个用户的阅读速度恰好就等于整台服务器的总吞吐量。"
+        ]
+      ]
+    },
+    {
+      "id": "which_clock_gets_better",
+      "kind": "question",
+      "title": "批量推到六十四，两只钟怎么走？",
+      "apparatus": "共享批量游标、HBM 条与双悬念截面",
+      "frames": 1889,
+      "stableFrames": [
+        745,
+        1884
+      ],
+      "cues": {
+        "crank": 48,
+        "sixtyFour": 180,
+        "traffic": 468,
+        "twentySeven": 612,
+        "eighty": 696,
+        "fast": 906,
+        "latency": 1176,
+        "throughput": 1326,
+        "question": 1572,
+        "speechEnd": 1889
+      },
+      "beats": [
+        {
+          "cue": "crank",
+          "word": "cranking",
+          "wordFrame": 48,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixtyFour",
+          "word": "sixty-four",
+          "wordFrame": 180,
+          "kind": "number"
+        },
+        {
+          "cue": "traffic",
+          "word": "pushing",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twentySeven",
+          "word": "twenty-seven",
+          "wordFrame": 612,
+          "kind": "number"
+        },
+        {
+          "cue": "eighty",
+          "word": "eighty",
+          "wordFrame": 696,
+          "kind": "number"
+        },
+        {
+          "cue": "fast",
+          "word": "fast",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 1176,
+          "kind": "number"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "how",
+          "wordFrame": 1572,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          190,
+          "现在想象在同一张 H100 上，"
+        ],
+        [
+          190,
+          468,
+          "把并发批量从 1 位用户一口气拉升到 64 位用户，"
+        ],
+        [
+          468,
+          737,
+          "每步 HBM 总搬运量从 27 GB 猛涨到逼近 80 GB。"
+        ],
+        [
+          737,
+          952,
+          "别忘了我们嘴上总笼统地说希望推理更快，"
+        ],
+        [
+          952,
+          1091,
+          "可快字背后藏着两只互相较劲的钟，"
+        ],
+        [
+          1091,
+          1290,
+          "一边是单用户每词元耗时毫秒数，"
+        ],
+        [
+          1290,
+          1406,
+          "另一边是整机每秒总吞吐词元数。"
+        ],
+        [
+          1406,
+          1686,
+          "当你把批量从 1 猛推到 64 时，这两只钟究竟怎么走，"
+        ],
+        [
+          1686,
+          1889,
+          "是一起变好、一起变坏，还是朝相反方向撕裂？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "sixty_four_riders",
+      "kind": "body",
+      "title": "六十四位乘客",
+      "apparatus": "双曲线揭晓与六十四座公交平面",
+      "frames": 1723,
+      "stableFrames": [
+        742,
+        1650
+      ],
+      "cues": {
+        "opposite": 62,
+        "memory": 425,
+        "latency": 539,
+        "twentyFour": 604,
+        "slower": 680,
+        "throughput": 816,
+        "fold": 923,
+        "rate": 1225,
+        "bus": 1449,
+        "passenger": 1488,
+        "board": 1566,
+        "moves": 1612,
+        "speechEnd": 1723
+      },
+      "beats": [
+        {
+          "cue": "opposite",
+          "word": "opposite",
+          "wordFrame": 62,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "seventy-nine",
+          "wordFrame": 425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 539,
+          "kind": "number"
+        },
+        {
+          "cue": "twentyFour",
+          "word": "twenty-four",
+          "wordFrame": 604,
+          "kind": "number"
+        },
+        {
+          "cue": "slower",
+          "word": "three",
+          "wordFrame": 680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fold",
+          "word": "twenty-one-fold",
+          "wordFrame": 923,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "eighty-nine",
+          "wordFrame": 1225,
+          "kind": "number"
+        },
+        {
+          "cue": "bus",
+          "word": "bus",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passenger",
+          "word": "passenger",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "board",
+          "word": "board",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moves",
+          "word": "moves",
+          "wordFrame": 1612,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          131,
+          "它们径直朝相反方向拉扯，"
+        ],
+        [
+          131,
+          328,
+          "彻底暴露了延迟与吞吐量的经典权衡。"
+        ],
+        [
+          328,
+          560,
+          "批量推到六十四时，总显存占用涨到七十九点七 GB，"
+        ],
+        [
+          560,
+          740,
+          "单步延迟从八毫秒拉长到近二十四毫秒，"
+        ],
+        [
+          740,
+          899,
+          "对每位读者来说慢了差不多三倍。"
+        ],
+        [
+          899,
+          1120,
+          "然而整机吞吐量却暴涨二十一倍有余，"
+        ],
+        [
+          1120,
+          1375,
+          "从每秒一百二十五词元一路冲到两千六百八十九词元。"
+        ],
+        [
+          1375,
+          1428,
+          "这就像坐公交车，"
+        ],
+        [
+          1428,
+          1569,
+          "每位乘客都得多等大家一起上车所以个人更慢，"
+        ],
+        [
+          1569,
+          1723,
+          "可整辆公交每小时运送的总客流却远超私家车。"
+        ]
+      ]
+    },
+    {
+      "id": "capacity_stops_the_curve",
+      "kind": "body",
+      "title": "公式能算，显存装不下",
+      "apparatus": "容量截断、超额字节柱与虚线外推",
+      "frames": 1680,
+      "stableFrames": [
+        719,
+        1574
+      ],
+      "cues": {
+        "crank": 273,
+        "batch": 345,
+        "formula": 400,
+        "latency": 489,
+        "rate": 588,
+        "brakes": 819,
+        "demand": 1107,
+        "overflow": 1209,
+        "b200": 1407,
+        "wall": 1467,
+        "capacity": 1539,
+        "speechEnd": 1680
+      },
+      "beats": [
+        {
+          "cue": "crank",
+          "word": "cranking",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "256",
+          "wordFrame": 345,
+          "kind": "number"
+        },
+        {
+          "cue": "formula",
+          "word": "formula",
+          "wordFrame": 400,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "72",
+          "wordFrame": 489,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "3562",
+          "wordFrame": 588,
+          "kind": "number"
+        },
+        {
+          "cue": "brakes",
+          "word": "slams",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "demand",
+          "word": "241",
+          "wordFrame": 1107,
+          "kind": "number"
+        },
+        {
+          "cue": "overflow",
+          "word": "overflowing",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b200",
+          "word": "B200",
+          "wordFrame": 1407,
+          "kind": "number"
+        },
+        {
+          "cue": "wall",
+          "word": "wall",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "capacity",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          264,
+          "假设你在跑离线文档批处理，贪心地想榨出更高吞吐，"
+        ],
+        [
+          264,
+          389,
+          "把批量一口气推到二百五十六。"
+        ],
+        [
+          389,
+          580,
+          "公式照样乖乖算出每步七十二毫秒、"
+        ],
+        [
+          580,
+          749,
+          "总吞吐每秒三千五百六十二词元，"
+        ],
+        [
+          749,
+          880,
+          "可物理现实立刻踩死刹车。"
+        ],
+        [
+          880,
+          1156,
+          "二百五十六批量下，权重加缓存狂吞二百四十一 GB 显存，"
+        ],
+        [
+          1156,
+          1335,
+          "瞬间把八十 GB 的 H100 彻底撑爆。"
+        ],
+        [
+          1335,
+          1504,
+          "换成显存更大的 B200 固然能把这道内存墙往右推远，"
+        ],
+        [
+          1504,
+          1611,
+          "但显存容量终究会让你"
+        ],
+        [
+          1611,
+          1680,
+          "在触及理论吞吐天花板之前被迫止步。"
+        ]
+      ]
+    },
+    {
+      "id": "replicas_and_the_asymptote",
+      "kind": "body",
+      "title": "同样的等待，更多的副本",
+      "apparatus": "教材原句与独立 H100 副本的输出汇流",
+      "frames": 1916,
+      "stableFrames": [
+        351,
+        1185,
+        1408
+      ],
+      "cues": {
+        "horizontal": 159,
+        "resume": 429,
+        "throughput": 549,
+        "latency": 681,
+        "deploy": 719,
+        "copies": 765,
+        "same": 1101,
+        "multiply": 1299,
+        "factor": 1383,
+        "sharding": 1421,
+        "book": 1815,
+        "speechEnd": 1916
+      },
+      "beats": [
+        {
+          "cue": "horizontal",
+          "word": "horizontal",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resume",
+          "word": "chapter",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deploy",
+          "word": "deploy",
+          "wordFrame": 719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copies",
+          "word": "independent",
+          "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "small-batch",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiplies",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "M",
+          "wordFrame": 1383,
+          "kind": "number"
+        },
+        {
+          "cue": "sharding",
+          "word": "Sharding",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "book",
+          "word": "Book",
+          "wordFrame": 1815,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          104,
+          "在切入算法优化前，"
+        ],
+        [
+          104,
+          410,
+          "顺带提一条与 Scaling Book 分布式推理章相呼应的水平扩展出路。"
+        ],
+        [
+          410,
+          709,
+          "如果你想拉高总吞吐又绝不牺牲单用户延迟，"
+        ],
+        [
+          709,
+          1000,
+          "最干脆的做法是在 M 张加速卡上部署 M 份完全独立的模型副本，"
+        ],
+        [
+          1000,
+          1195,
+          "每份副本牢牢守住小批量的低延迟，"
+        ],
+        [
+          1195,
+          1406,
+          "而系统总吞吐干净利落地翻了 M 倍。"
+        ],
+        [
+          1406,
+          1569,
+          "把单个超大模型跨卡切分并行"
+        ],
+        [
+          1569,
+          1774,
+          "则会打开另一套全新设计空间，今天台上不展开推导，"
+        ],
+        [
+          1774,
+          1916,
+          "推荐去读 Scaling Book 推理专章。"
+        ]
+      ]
+    },
+    {
+      "id": "first_token_rejoins_the_picture",
+      "kind": "body",
+      "title": "首词元回到图中",
+      "apparatus": "预填充词元轨、三指标批量尺与缓存截面",
+      "frames": 1826,
+      "stableFrames": [
+        885,
+        1479,
+        1794
+      ],
+      "cues": {
+        "ttft": 129,
+        "triangle": 271,
+        "prefill": 517,
+        "token": 667,
+        "prompt": 735,
+        "cache": 855,
+        "small": 934,
+        "latency": 1107,
+        "larger": 1359,
+        "throughput": 1431,
+        "actFive": 1613,
+        "shrink": 1707,
+        "speechEnd": 1826
+      },
+      "beats": [
+        {
+          "cue": "ttft",
+          "word": "time to first token",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triangle",
+          "word": "serving triangle",
+          "wordFrame": 271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefill",
+          "word": "prefill",
+          "wordFrame": 517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "first response token",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "entire prompt",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "KV cache",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "Keeping batches",
+          "wordFrame": 934,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "per-token latency",
+          "wordFrame": 1107,
+          "kind": "number"
+        },
+        {
+          "cue": "larger",
+          "word": "batch size",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "total throughput",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "actFive",
+          "word": "Act Five",
+          "wordFrame": 1613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrinking",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          249,
+          "最后把第三个指标首词元延迟 TTFT 请回舞台，"
+        ],
+        [
+          249,
+          350,
+          "拼齐推理指标三角。"
+        ],
+        [
+          350,
+          568,
+          "别忘了 TTFT 主要由预填充阶段决定，"
+        ],
+        [
+          568,
+          788,
+          "因为必须先把整段提示词并行编码进 KV Cache，"
+        ],
+        [
+          788,
+          919,
+          "模型才能吐出第一个回答词元。"
+        ],
+        [
+          919,
+          1295,
+          "保持小批量能给交互用户换来飞快的首字响应与流畅延迟，"
+        ],
+        [
+          1295,
+          1558,
+          "而拉大批量则会以牺牲这两项等待为代价换取更高总吞吐。"
+        ],
+        [
+          1558,
+          1689,
+          "接下来第五幕，我们直接动手压缩 KV Cache，"
+        ],
+        [
+          1689,
+          1826,
+          "正面打破这道死结。"
+        ]
+      ]
+    }
+  ]
+}
