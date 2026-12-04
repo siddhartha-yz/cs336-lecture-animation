@@ -1,28 +1,31 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, Stage, ease, type Painter} from './ink';
+import {qwen, expertBank, sparsityCurves} from './experts';
+import {quotient, hunyuan, llamaBridge} from './allocation';
+import {answerLoss, arcAccuracy} from './forecast';
+import {attentionSweep, comparable} from './attention';
+import {posttraining, coverage} from './frontier';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "qwen_reuses_a_search":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S01","60 fps"),
-  "count_the_active_experts":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S02","60 fps"),
-  "read_sparsity_at_fixed_compute":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S03","60 fps"),
-  "forty_eight_is_a_ratio":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S04","60 fps"),
-  "hunyuan_holds_sparsity":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S05","60 fps"),
-  "llama_changes_the_target":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S06","60 fps"),
-  "compute_to_answer_loss":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S07","60 fps"),
-  "loss_to_accuracy":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S08","60 fps"),
-  "minimax_compares_attention":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S09","60 fps"),
-  "comparable_is_enough":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S10","60 fps"),
-  "what_about_posttraining":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S11","Question ?"),
-  "coverage_is_an_open_question":(g,b)=>placeholder(g,b,"L11 \u00b7 A3S12","60 fps"),
+const painters: Record<string, Painter> = {
+  qwen_reuses_a_search: qwen,
+  count_the_active_experts: expertBank,
+  read_sparsity_at_fixed_compute: sparsityCurves,
+  forty_eight_is_a_ratio: quotient,
+  hunyuan_holds_sparsity: hunyuan,
+  llama_changes_the_target: llamaBridge,
+  compute_to_answer_loss: answerLoss,
+  loss_to_accuracy: arcAccuracy,
+  minimax_compares_attention: attentionSweep,
+  comparable_is_enough: comparable,
+  what_about_posttraining: posttraining,
+  coverage_is_an_open_question: coverage,
 };
-export const paintAct3 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct3(g: Stage, b: Clock, shot: Shot) {
+  painters[shot.id](g, b);
+  // Retire type before the join compositor borrows its outgoing geometry.
+  // The question is a held editorial frame, including its final inscription.
+  if (shot.kind === 'question' || b.remaining > 21) return;
+  const a = ease((b.remaining - 1) / 20);
+  for (const mark of g.items) if (mark.kind === 'text') mark.a *= a;
+}
