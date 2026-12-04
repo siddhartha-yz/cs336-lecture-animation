@@ -1,28 +1,33 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {type Scene, ease} from './marks';
+import {pile, available, books} from './sources';
+import {community, massiveWeb, disk} from './rules';
+import {wikipedia, cited, recipe} from './citations';
+import {refined, fineweb} from './web';
+import {dolma} from './dolma';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "pile_volunteers":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S01","60 fps"),
-  "what_is_available":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S02","60 fps"),
-  "books_split":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S03","60 fps"),
-  "questions_on_the_web":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S04","60 fps"),
-  "massiveweb_rules":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S05","60 fps"),
-  "text_on_disk":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S06","60 fps"),
-  "which_wikipedia":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S07","Question ?"),
-  "cited_pages":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S08","60 fps"),
-  "recipe_travels":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S09","60 fps"),
-  "web_alone":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S10","60 fps"),
-  "fineweb_passes":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S11","60 fps"),
-  "dolma_mixed_sources":(g,b)=>placeholder(g,b,"L13 \u00b7 A5S12","60 fps"),
+const scenes: Record<string, Scene> = {
+  pile_volunteers: pile,
+  what_is_available: available,
+  books_split: books,
+  questions_on_the_web: community,
+  massiveweb_rules: massiveWeb,
+  text_on_disk: disk,
+  which_wikipedia: wikipedia,
+  cited_pages: cited,
+  recipe_travels: recipe,
+  web_alone: refined,
+  fineweb_passes: fineweb,
+  dolma_mixed_sources: dolma,
 };
-export const paintAct5 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export const paintAct5: Scene = (g,b) => {
+  const scene=scenes[b.row.id];
+  scene(g,b);
+  // Keep shared source shelves and citation endpoints typeset across their join.
+  // Other apparatuses clear their lettering before the shared mark dissolve.
+  const enter=(scene===pile || scene===available || scene===cited) ? 1 : ease((b.frame-25)/18);
+  const exit=(scene===pile || scene===wikipedia || scene===dolma) ? 1 : ease((b.remaining-1)/23);
+  if(enter*exit<1)for(const mark of g.items){
+    if(mark.kind==='text')mark.a*=enter*exit;
+  }
+};
