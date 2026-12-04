@@ -23,13 +23,13 @@ export function mathGate(g:Stage,b:Clock){
   label(g,'\\frac{a}{b}',579,460,34,P.lightCyan);
   const scan=459+237*rule;
   g.line([scan,392,scan,507],P.gold,3);
-  label(g,'规则扫描 · Rule Check for LaTeX',576,751,28,P.lightCyan);
+  label(g,'规则扫描 · Rule Check for LaTeX',520,751,26,P.lightCyan);
   // PPL is a ceiling: the accepted segment extends to the left of the stop.
   g.rect([880,420,259,30],P.axis,2,1,true);
   g.data([881,421,mix(27,174,ppl),28],P.purple);
   g.line([1058,401,1058,469],P.gold,3);
   label(g,'PPL < 15,000',1011,533,34,P.white);
-  label(g,'困惑度上限 · Perplexity Ceiling',1010,751,30,P.purple);
+  label(g,'困惑度上限 · Perplexity Ceiling',1045,751,26,P.purple);
   const paths=[{yy:412,c:P.green},{yy:511,c:P.axis}];
   for(const {yy,c} of paths){
     route(g,[[1316,458],[1383,458],[1438,yy],[1557,yy]],c,b.frame,119,mix(.43,1,math));

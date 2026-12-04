@@ -21,8 +21,8 @@ export function humanEvalSteps(g:Stage,b:Clock){
     label(g,name,x,bottom+42,29);
   }
   // Same step ruler, a separate dimension from the accuracy axis.
-  label(g,'Training steps',1150,245,31,P.gloss,1,'sample','left');
-  const rows=[{y:314,steps:96,p:on(b,'rawSteps',78),c:P.blue,
+  label(g,'Training steps',1127,218,31,P.gloss,1,'sample','left');
+  const rows=[{y:350,steps:96,p:on(b,'rawSteps',78),c:P.blue,
       title:'原始代码 · Raw: 96K Steps'},
     {y:559,steps:36,p:on(b,'filteredSteps',78),c:P.gold,
       title:'精选子集 · Filtered: 36K Steps'}];
@@ -31,7 +31,7 @@ export function humanEvalSteps(g:Stage,b:Clock){
     g.rect([1128,y,517,40],P.axis,2,1,true);
     g.data([1132,y+5,mix(2,509*steps/96,p),30],c);
   }
-  g.path([[1658,314],[1681,314],[1681,722],[1430,722]],P.green,2,gain,true);
+  g.path([[1658,350],[1681,350],[1681,722],[1430,722]],P.green,2,gain,true);
   const hi=bottom-scale*17.68,lo=bottom-scale*12.19;
   g.path([[916,hi],[935,hi],[935,lo],[916,lo]],P.green,3,gain);
   label(g,'正确率提升 · +5.49 Pts in <40% of the Steps',960,764,39,P.green,gain);
