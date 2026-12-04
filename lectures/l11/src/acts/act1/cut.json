@@ -16,33 +16,149 @@
     {
       "id": "carry_the_rate",
       "kind": "body",
-      "title": "carry the rate",
-      "apparatus": "lanes",
+      "title": "宽模型的谷底去了哪里",
+      "apparatus": "standard-width-sweep",
       "frames": 1955,
+      "black_tail": 0,
       "stableFrames": [
-        947,
-        1662
+        218,
+        589,
+        1010,
+        1500,
+        1937
       ],
       "cues": {
-        "focus": 907,
+        "welcome": 10,
+        "lecture": 69,
+        "stanford": 135,
+        "inference": 367,
+        "journey": 471,
+        "frontier": 555,
+        "engineering": 789,
+        "budget": 907,
+        "optimizer": 1019,
+        "sensitive": 1095,
+        "init": 1217,
+        "rate": 1287,
+        "drift": 1407,
+        "wide": 1491,
+        "routes": 1564,
+        "pin": 1719,
+        "predict": 1840,
         "speechEnd": 1955
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "welcome",
+          "word": "Welcome",
+          "wordFrame": 10,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lecture",
+          "word": "Lecture Eleven",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stanford",
+          "word": "Stanford CS336",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "journey",
+          "word": "scaling journey",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier open",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engineering",
+          "word": "advanced engineering",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
           "word": "budgets",
           "wordFrame": 907,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "Optimizers",
+          "wordFrame": 1019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sensitive",
+          "word": "scale-sensitive",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "init",
+          "word": "initializations",
+          "wordFrame": 1217,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "learning rates",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "stubbornly",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wide",
+          "word": "networks widen",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "routes",
+          "word": "explore",
+          "wordFrame": 1564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pin",
+          "word": "stationary",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predict",
+          "word": "predict",
+          "wordFrame": 1840,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           10,
-          225,
+          242,
           "欢迎回到斯坦福 CS336 第十一讲。"
         ],
         [
-          225,
+          242,
           411,
           "在 Percy 带大家穿插了一堂推理课之后，"
         ],
@@ -53,31 +169,46 @@
         ],
         [
           531,
-          718,
+          739,
           "深挖前沿开源大模型在实战里究竟如何放大。"
         ],
         [
-          718,
-          997,
-          "本讲聚焦预算飙升时最要命的工程细节。"
+          739,
+          789,
+          "本讲聚焦"
         ],
         [
-          997,
-          1275,
-          "优化器对规模高度敏感，网络一变宽，权重初始化、"
+          789,
+          1019,
+          "预算飙升时最要命的工程细节。"
         ],
         [
-          1275,
-          1542,
-          "学习率与批量大小就会顽固漂移。"
+          1019,
+          1217,
+          "优化器对规模高度敏感，"
         ],
         [
-          1542,
-          1828,
-          "我们将拆解顶尖团队如何要么把最优学习率钉在原位不动，"
+          1217,
+          1341,
+          "网络一变宽，权重初始化、学习率"
         ],
         [
-          1828,
+          1341,
+          1564,
+          "与批量大小就会顽固漂移。"
+        ],
+        [
+          1564,
+          1647,
+          "我们将拆解顶尖团队如何"
+        ],
+        [
+          1647,
+          1840,
+          "要么把最优学习率钉在原位不动，"
+        ],
+        [
+          1840,
           1955,
           "要么精准预测它的漂移轨迹。"
         ]
@@ -86,200 +217,550 @@
     {
       "id": "after_chinchilla",
       "kind": "body",
-      "title": "after chinchilla",
-      "apparatus": "lanes",
+      "title": "越过 Chinchilla 的两条路线",
+      "apparatus": "scaling-report-timeline",
       "frames": 1891,
+      "black_tail": 0,
       "stableFrames": [
+        224,
+        507,
         887,
-        1607
+        1320,
+        1704,
+        1855
       ],
       "cues": {
-        "focus": 847,
+        "start": 22,
+        "canon": 87,
+        "hestness": 259,
+        "kaplan": 298,
+        "chinchilla": 333,
+        "boundary": 461,
+        "since": 544,
+        "open": 760,
+        "community": 847,
+        "today": 1009,
+        "destination": 1215,
+        "compare": 1278,
+        "mini": 1478,
+        "deep": 1551,
+        "philosophy": 1719,
+        "hyper": 1827,
         "speechEnd": 1891
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "start",
+          "word": "So far",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "canon",
+          "word": "classical",
+          "wordFrame": 87,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hestness",
+          "word": "Hestness",
+          "wordFrame": 259,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kaplan",
+          "word": "Kaplan",
+          "wordFrame": 298,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chinchilla",
+          "word": "Chinchilla",
+          "wordFrame": 333,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "2022",
+          "wordFrame": 461,
+          "kind": "number"
+        },
+        {
+          "cue": "since",
+          "word": "Since then",
+          "wordFrame": 544,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "rich open",
+          "wordFrame": 760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "community",
           "word": "Chinese",
           "wordFrame": 847,
+          "kind": "highlight"
+        },
+        {
+          "cue": "today",
+          "word": "Today",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        },
+        {
+          "cue": "destination",
+          "word": "Kimi K2",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "starting",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mini",
+          "word": "MiniCPM",
+          "wordFrame": 1478,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deep",
+          "word": "DeepSeek",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "philosophy",
+          "word": "contrasting",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hyper",
+          "word": "hyperparameters",
+          "wordFrame": 1827,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          245,
+          259,
           "截至目前我们梳理的都是所谓经典缩放定律正典，"
         ],
         [
-          245,
-          383,
+          259,
+          399,
           "涵盖 Hestness、Kaplan 与 Chinchilla，"
         ],
         [
-          383,
-          522,
+          399,
+          544,
           "时间线大致停在 2022 年。"
         ],
         [
-          522,
-          746,
+          544,
+          760,
           "自那以后公开详述缩放细节的前沿报告愈发稀缺，"
         ],
         [
-          746,
-          983,
+          760,
+          1009,
           "最扎实的实战记录大多来自中国开源社区。"
         ],
         [
-          983,
-          1131,
-          "今天我们将一路从 Chinchilla "
+          1009,
+          1278,
+          "今天我们将一路从 Chinchilla 疾驰到 Kimi K2 等近期模型，"
         ],
         [
-          1131,
-          1265,
-          "疾驰到 Kimi K2 等近期模型，"
+          1278,
+          1530,
+          "先精读 MiniCPM 与"
         ],
         [
-          1265,
-          1575,
-          "先精读 MiniCPM 与早期 DeepSeek "
+          1530,
+          1652,
+          "早期 DeepSeek LLM 两份 2024 年经典蓝图，"
         ],
         [
-          1575,
-          1639,
-          "LLM 两份 2024 年经典蓝图，"
-        ],
-        [
-          1639,
+          1652,
           1891,
           "因为它们代表了应对超参数缩放的两种截然不同哲学。"
         ]
-      ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "carry_the_rate"
+      }
     },
     {
       "id": "small_is_not_free",
       "kind": "body",
-      "title": "small is not free",
-      "apparatus": "lanes",
+      "title": "只付一次大模型训练的账",
+      "apparatus": "proxy-run-ledger",
       "frames": 1823,
+      "black_tail": 0,
       "stableFrames": [
-        880,
-        1550
+        200,
+        545,
+        950,
+        1320,
+        1590,
+        1804
       ],
       "cues": {
-        "focus": 840,
+        "start": 20,
+        "small": 156,
+        "target": 312,
+        "gemma": 489,
+        "recipe": 906,
+        "expensive": 1020,
+        "reject": 1167,
+        "hundreds": 1233,
+        "instead": 1423,
+        "cheap": 1542,
+        "tune": 1584,
+        "batch": 1620,
+        "rate": 1668,
+        "data": 1728,
+        "once": 1800,
         "speechEnd": 1823
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "lays",
-          "wordFrame": 840,
+          "cue": "start",
+          "word": "Start",
+          "wordFrame": 20,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small",
+          "wordFrame": 156,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "one-to-two-billion",
+          "wordFrame": 312,
+          "kind": "number"
+        },
+        {
+          "cue": "gemma",
+          "word": "Gemma",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recipe",
+          "word": "scaling",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expensive",
+          "word": "Even",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reject",
+          "word": "brute-force",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hundreds",
+          "word": "hundreds",
+          "wordFrame": 1233,
+          "kind": "number"
+        },
+        {
+          "cue": "instead",
+          "word": "Instead",
+          "wordFrame": 1423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cheap",
+          "word": "cheaply",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "nail",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "learning",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 1728,
+          "kind": "highlight"
+        },
+        {
+          "cue": "once",
+          "word": "shot",
+          "wordFrame": 1800,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           20,
-          104,
-          "先看 MiniCPM，"
+          252,
+          "先看 MiniCPM，它是 2024 年"
         ],
         [
-          104,
-          297,
-          "它是 2024 年针"
+          252,
+          435,
+          "针对十亿到二十亿参数档位打造的强力小语言模型。"
         ],
         [
-          297,
-          413,
-          "对十亿到二十亿参数档位打造的强力小语言模型。"
-        ],
-        [
-          413,
-          683,
+          435,
+          698,
           "如今两三 B 档位的 Gemma 等新秀性能更胜一筹，"
         ],
         [
-          683,
-          810,
+          698,
+          818,
           "但 MiniCPM 报告至今仍是宝藏，"
         ],
         [
-          810,
-          997,
+          818,
+          1020,
           "因为它毫无保留地公开了全部缩放实验。"
         ],
         [
-          997,
-          1123,
+          1020,
+          1134,
           "哪怕目标只是十几二十亿参数，"
         ],
         [
-          1123,
-          1406,
-          "你也绝不愿为了调参硬着头皮重训几百遍大模型。"
+          1134,
+          1233,
+          "你也绝不愿为了调参"
         ],
         [
-          1406,
-          1572,
+          1233,
+          1423,
+          "硬着头皮重训几百遍大模型。"
+        ],
+        [
+          1423,
+          1584,
           "相反，团队选择在极小的代理模型上低成本探路，"
         ],
         [
-          1572,
+          1584,
           1823,
           "力争一次性把批量大小、学习率和数据配比全部定准。"
         ]
-      ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "after_chinchilla"
+      }
     },
     {
       "id": "fivefold_gap",
       "kind": "body",
-      "title": "fivefold gap",
-      "apparatus": "lanes",
+      "title": "从最后一个代理到正式目标",
+      "apparatus": "non-embedding-log-caliper",
       "frames": 1986,
+      "black_tail": 0,
       "stableFrames": [
-        934,
-        1688
+        229,
+        517,
+        852,
+        1110,
+        1490,
+        1930
       ],
       "cues": {
-        "focus": 894,
+        "look": 21,
+        "ladder": 155,
+        "nonEmbedding": 207,
+        "nine": 309,
+        "thirty": 360,
+        "seventy": 414,
+        "tenth": 478,
+        "seventeen": 567,
+        "fifth": 681,
+        "half": 774,
+        "target": 1018,
+        "leave": 1146,
+        "fivefold": 1216,
+        "largest": 1304,
+        "gap": 1465,
+        "affordable": 1713,
+        "sweeps": 1781,
+        "settings": 1853,
         "speechEnd": 1986
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "final",
-          "wordFrame": 894,
+          "cue": "look",
+          "word": "Look",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ladder",
+          "word": "ladder",
+          "wordFrame": 155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nonEmbedding",
+          "word": "non-embedding",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nine",
+          "word": "nine",
+          "wordFrame": 309,
+          "kind": "number"
+        },
+        {
+          "cue": "thirty",
+          "word": "thirty",
+          "wordFrame": 360,
+          "kind": "number"
+        },
+        {
+          "cue": "seventy",
+          "word": "seventy",
+          "wordFrame": 414,
+          "kind": "number"
+        },
+        {
+          "cue": "tenth",
+          "word": "zero",
+          "wordFrame": 478,
+          "kind": "number"
+        },
+        {
+          "cue": "seventeen",
+          "word": "zero",
+          "wordFrame": 567,
+          "kind": "number"
+        },
+        {
+          "cue": "fifth",
+          "word": "zero",
+          "wordFrame": 681,
+          "kind": "number"
+        },
+        {
+          "cue": "half",
+          "word": "zero",
+          "wordFrame": 774,
+          "kind": "number"
+        },
+        {
+          "cue": "target",
+          "word": "two",
+          "wordFrame": 1018,
+          "kind": "number"
+        },
+        {
+          "cue": "leave",
+          "word": "leaving",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fivefold",
+          "word": "fivefold",
+          "wordFrame": 1216,
+          "kind": "number"
+        },
+        {
+          "cue": "largest",
+          "word": "largest",
+          "wordFrame": 1304,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "five-times",
+          "wordFrame": 1465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "affordable",
+          "word": "affordable",
+          "wordFrame": 1713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweeps",
+          "word": "sweeps",
+          "wordFrame": 1781,
+          "kind": "highlight"
+        },
+        {
+          "cue": "settings",
+          "word": "settings",
+          "wordFrame": 1853,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           21,
-          332,
+          181,
           "看一眼 MiniCPM 搭建的真实代理规模阶梯，"
         ],
         [
-          332,
-          669,
-          "按非嵌入参数量从小到大依次为九百万、三千万、七千万、"
+          181,
+          417,
+          "按非嵌入参数量从小到大依次为九百万、"
         ],
         [
-          669,
-          877,
-          "一亿、一亿七千万、两亿和五亿。"
+          417,
+          637,
+          "三千万、七千万、一亿、"
         ],
         [
-          877,
-          1151,
+          637,
+          948,
+          "一亿七千万、两亿和五亿。"
+        ],
+        [
+          948,
+          1146,
           "而他们最终要发布的正式目标模型约为二十四亿参数，"
         ],
         [
-          1151,
+          1146,
+          1304,
+          "距离阶梯上最大的代理模型"
+        ],
+        [
+          1304,
           1452,
-          "距离阶梯上最大的代理模型仍有差不多五倍的跨度。"
+          "仍有差不多五倍的跨度。"
         ],
         [
           1452,
@@ -288,146 +769,429 @@
         ],
         [
           1666,
+          1818,
+          "把廉价小代理上的扫描结果"
+        ],
+        [
+          1818,
           1986,
-          "把廉价小代理上的扫描结果稳稳转化为大模型的实战配置。"
+          "稳稳转化为大模型的实战配置。"
         ]
-      ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "small_is_not_free"
+      }
     },
     {
       "id": "what_mup_changes",
       "kind": "body",
-      "title": "what mup changes",
-      "apparatus": "lanes",
+      "title": "五处宽度与深度缩放",
+      "apparatus": "transformer-residual-section",
       "frames": 2248,
+      "black_tail": 0,
       "stableFrames": [
-        1075,
-        1911
+        252,
+        746,
+        1275,
+        1548,
+        1809,
+        2239
       ],
       "cues": {
-        "focus": 1035,
+        "start": 25,
+        "parameterize": 372,
+        "maximal": 492,
+        "init": 651,
+        "smart": 786,
+        "width": 925,
+        "specific": 971,
+        "five": 1074,
+        "base": 1194,
+        "ratio": 1248,
+        "depth": 1317,
+        "embedding": 1446,
+        "twelve": 1529,
+        "residual": 1556,
+        "strength": 1683,
+        "root": 1737,
+        "std": 1884,
+        "tenth": 1989,
+        "rates": 2139,
+        "logits": 2224,
         "speechEnd": 2248
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "modifies",
-          "wordFrame": 1035,
+          "cue": "start",
+          "word": "MiniCPM's",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parameterize",
+          "word": "non-standard",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maximal",
+          "word": "maximal",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "init",
+          "word": "Initializations",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smart",
+          "word": "smart",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "width",
+          "wordFrame": 925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "specific",
+          "word": "Specifically",
+          "wordFrame": 971,
+          "kind": "highlight"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 1074,
+          "kind": "number"
+        },
+        {
+          "cue": "base",
+          "word": "base",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio r",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depth",
+          "word": "depth L",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "embedding",
+          "word": "embedding",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twelve",
+          "word": "twelve",
+          "wordFrame": 1529,
+          "kind": "number"
+        },
+        {
+          "cue": "residual",
+          "word": "residual",
+          "wordFrame": 1556,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strength",
+          "word": "one point four",
+          "wordFrame": 1683,
+          "kind": "number"
+        },
+        {
+          "cue": "root",
+          "word": "square root",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "std",
+          "word": "standard",
+          "wordFrame": 1884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tenth",
+          "word": "zero point one",
+          "wordFrame": 1989,
+          "kind": "number"
+        },
+        {
+          "cue": "rates",
+          "word": "layer",
+          "wordFrame": 2139,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logits",
+          "word": "logits",
+          "wordFrame": 2224,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           25,
-          363,
-          "MiniCPM 用来制服学习率漂移的核心杀手锏，"
+          195,
+          "MiniCPM 用来制服"
         ],
         [
-          363,
-          575,
+          195,
+          348,
+          "学习率漂移的核心杀手锏，"
+        ],
+        [
+          348,
+          600,
           "是一套名为最大更新参数化 μP 的非标准参数化方案。"
         ],
         [
-          575,
-          771,
+          600,
+          786,
           "权重初始化之所以极其关键，"
         ],
         [
-          771,
-          948,
+          786,
+          971,
           "是因为精巧的缩放设计能让超参数大幅摆脱宽度依赖。"
         ],
         [
-          948,
-          1023,
-          "具体而言，"
+          971,
+          1194,
+          "具体而言，MiniCPM 相对"
         ],
         [
-          1023,
-          1395,
-          "MiniCPM 相对基准宽度比 r 与层数 L 改动了五处，"
+          1194,
+          1415,
+          "基准宽度比 r 与层数 L 改动了五处，"
         ],
         [
-          1395,
-          1543,
+          1415,
+          1556,
           "包括将词嵌入输出放大十二倍、"
         ],
         [
-          1543,
-          1804,
+          1556,
+          1824,
           "把残差支路增量乘以一点四除以根号 L、"
         ],
         [
-          1804,
-          2084,
-          "把二维矩阵初始化标准差设为零点一除以根号 r，"
+          1824,
+          1989,
+          "把二维矩阵初始化标准差"
         ],
         [
-          2084,
+          1989,
+          2096,
+          "设为零点一除以根号 r，"
+        ],
+        [
+          2096,
           2248,
           "并同步重设层学习率与输出 logits。"
         ]
-      ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "fivefold_gap"
+      }
     },
     {
       "id": "one_base_many_steps",
       "kind": "body",
-      "title": "one base many steps",
-      "apparatus": "lanes",
+      "title": "一个基础率，两种内部尺度",
+      "apparatus": "shared-base-and-readout",
       "frames": 1841,
+      "black_tail": 0,
       "stableFrames": [
-        873,
-        1565
+        231,
+        691,
+        1012,
+        1234,
+        1460,
+        1819
       ],
       "cues": {
-        "focus": 833,
+        "pay": 23,
+        "mu": 99,
+        "global": 447,
+        "pick": 569,
+        "eta": 687,
+        "hidden": 789,
+        "width": 951,
+        "ratio": 979,
+        "output": 1107,
+        "divide": 1173,
+        "byR": 1201,
+        "derive": 1355,
+        "principles": 1451,
+        "notice": 1539,
+        "rescale": 1583,
+        "base": 1747,
+        "still": 1811,
         "speechEnd": 1841
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "matrices",
-          "wordFrame": 833,
+          "cue": "pay",
+          "word": "Pay",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mu",
+          "word": "mu P",
+          "wordFrame": 99,
+          "kind": "highlight"
+        },
+        {
+          "cue": "global",
+          "word": "global",
+          "wordFrame": 447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pick",
+          "word": "pick",
+          "wordFrame": 569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eta",
+          "word": "eta zero",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "width",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio r",
+          "wordFrame": 979,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divided",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byR",
+          "word": "by r",
+          "wordFrame": 1201,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derive",
+          "word": "derive",
+          "wordFrame": 1355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "principles",
+          "word": "principles",
+          "wordFrame": 1451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "notice",
+          "word": "notice",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rescale",
+          "word": "rescaling",
+          "wordFrame": 1583,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "base",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "still",
+          "word": "stationary",
+          "wordFrame": 1811,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          205,
+          215,
           "请格外留心 μP 处理学习率的方式，"
         ],
         [
-          205,
-          381,
+          215,
+          367,
           "如果你习惯全网共用一个全局步长，"
         ],
         [
-          381,
-          521,
+          367,
+          545,
           "这种分参数学习率乍看会相当奇特。"
         ],
         [
-          521,
-          754,
+          545,
+          770,
           "你依然只需设定一个共享的基础学习率，"
         ],
         [
-          754,
-          1072,
-          "但隐藏层矩阵权重实际走的是基础学习率除以宽度比 r，"
+          770,
+          945,
+          "但隐藏层矩阵权重实际走的是"
         ],
         [
-          1072,
-          1248,
+          945,
+          1085,
+          "基础学习率除以宽度比 r，"
+        ],
+        [
+          1085,
+          1273,
           "输出层 logits 也同样除以 r。"
         ],
         [
-          1248,
-          1489,
+          1273,
+          1504,
           "第六幕我们会从第一性原理推导出这些因子。"
         ],
         [
-          1489,
+          1504,
           1731,
           "此刻只需明白，正是通过精确重设内部各层尺度，"
         ],
@@ -436,144 +1200,340 @@
           1841,
           "才换来外部唯一基础旋钮的纹丝不动。"
         ]
-      ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "what_mup_changes"
+      }
     },
     {
       "id": "where_is_the_minimum",
       "kind": "question",
-      "title": "where is the minimum",
-      "apparatus": "lanes",
+      "title": "谷底会落在哪一列",
+      "apparatus": "occluded-learning-rate-sweep",
       "frames": 1917,
+      "black_tail": 0,
+      "holdFrames": 180,
       "stableFrames": [
-        904,
-        1629
+        270,
+        668,
+        982,
+        1340,
+        1682,
+        1906
       ],
       "cues": {
-        "focus": 864,
+        "test": 28,
+        "five": 90,
+        "init": 144,
+        "layer": 192,
+        "picture": 476,
+        "sweep": 498,
+        "tiny": 792,
+        "wider": 906,
+        "plot": 984,
+        "heights": 1119,
+        "lower": 1278,
+        "horizontal": 1389,
+        "look": 1520,
+        "where": 1662,
+        "column": 1897,
         "speechEnd": 1917
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "up",
-          "wordFrame": 864,
+          "cue": "test",
+          "word": "Now",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "init",
+          "word": "initialization",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "per-layer",
+          "wordFrame": 192,
+          "kind": "highlight"
+        },
+        {
+          "cue": "picture",
+          "word": "Picture",
+          "wordFrame": 476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "sweeping",
+          "wordFrame": 498,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "nine-million",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wider",
+          "word": "wider",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plot",
+          "word": "plotting",
+          "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heights",
+          "word": "Naturally,",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lower",
+          "word": "lower",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "horizontal",
+          "word": "Looking",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "look",
+          "word": "Looking",
+          "wordFrame": 1520,
+          "kind": "highlight"
+        },
+        {
+          "cue": "where",
+          "word": "where",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "column",
+          "word": "column",
+          "wordFrame": 1897,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           28,
-          231,
+          192,
           "现在来检验那五条看似古怪的初始化"
         ],
         [
-          231,
-          450,
-          "与分层缩放规则究竟有没有兑现承诺。"
+          192,
+          312,
+          "与分层缩放规则"
         ],
         [
-          450,
+          312,
+          476,
+          "究竟有没有兑现承诺。"
+        ],
+        [
+          476,
           740,
           "想象在 MiniCPM 的代理阶梯上，"
         ],
         [
           740,
-          932,
+          936,
           "从区区九百万参数的迷你模型一路扫到宽得多的网络，"
         ],
         [
-          932,
-          1091,
+          936,
+          1119,
           "画出最终损失随基础学习率变化的曲线。"
         ],
         [
-          1091,
-          1370,
+          1119,
+          1389,
           "大模型在纵轴上的绝对损失自然远低于小模型。"
         ],
         [
-          1370,
-          1511,
+          1389,
+          1520,
           "但沿着横轴扫视这些曲线的最低谷底，"
         ],
         [
-          1511,
-          1714,
-          "随着模型规模节节攀升，"
+          1520,
+          1723,
+          "随着模型规模节节攀升，最优基础学习率"
         ],
         [
-          1714,
-          1830,
-          "最优基础学习率究竟还是像常规训练那样一路向左漂移，"
-        ],
-        [
-          1830,
+          1723,
           1917,
-          "还是会稳稳对齐在同一列上？"
+          "究竟还是像常规训练那样一路向左漂移，还是会稳稳对齐在同一列上？"
         ]
       ],
-      "holdFrames": 180
+      "handoff": {
+        "kind": "carry",
+        "from": "one_base_many_steps"
+      }
     },
     {
       "id": "minicpm_aligned_minima",
       "kind": "body",
-      "title": "minicpm aligned minima",
-      "apparatus": "lanes",
+      "title": "一列谷底与一个小例外",
+      "apparatus": "measured-learning-rate-sweep",
       "frames": 1687,
+      "black_tail": 0,
       "stableFrames": [
-        799,
-        1434
+        221,
+        505,
+        835,
+        1050,
+        1280,
+        1648
       ],
       "cues": {
-        "focus": 759,
+        "real": 20,
+        "sweep": 73,
+        "answer": 135,
+        "valley": 801,
+        "stack": 825,
+        "base": 897,
+        "rate": 969,
+        "smallest": 1119,
+        "once": 1377,
+        "vertical": 1449,
+        "transfer": 1545,
         "speechEnd": 1687
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "every",
-          "wordFrame": 759,
+          "cue": "real",
+          "word": "In",
+          "wordFrame": 20,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "sweep",
+          "wordFrame": 73,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "answer",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "valley",
+          "word": "valley",
+          "wordFrame": 801,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "word": "lines",
+          "wordFrame": 825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "base",
+          "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "ten",
+          "wordFrame": 969,
+          "kind": "number"
+        },
+        {
+          "cue": "smallest",
+          "word": "smallest",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "once",
+          "word": "Once",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vertical",
+          "word": "vertically",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transfer",
+          "word": "eliminated",
+          "wordFrame": 1545,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           20,
-          236,
-          "在 MiniCPM 的真实扫描结果里，答案干脆利落，"
+          135,
+          "在 MiniCPM 的真实扫描结果里，"
         ],
         [
-          236,
-          442,
+          135,
+          246,
+          "答案干脆利落，"
+        ],
+        [
+          246,
+          471,
           "堪称 μP 最漂亮的一则实证捷报。"
         ],
         [
-          442,
-          540,
+          471,
+          555,
           "横跨多档不同规模的模型，"
         ],
         [
-          540,
-          720,
+          555,
+          741,
           "尽管每条曲线的纵轴损失高度各不相同，"
         ],
         [
-          720,
-          885,
-          "几乎每一条曲线的最低谷底都齐刷刷压"
+          741,
+          897,
+          "几乎每一条曲线的最低谷底都齐刷刷压在"
         ],
         [
-          885,
-          1056,
-          "在基础学习率十的负二次方这条垂线上。"
+          897,
+          1083,
+          "基础学习率十的负二次方这条垂线上。"
         ],
         [
-          1056,
-          1349,
-          "唯有最迷你的小模型微微偏离中心，而且差距也极小。"
+          1083,
+          1258,
+          "唯有最迷你的小模型微微偏离中心，"
         ],
         [
-          1349,
+          1258,
+          1377,
+          "而且差距也极小。"
+        ],
+        [
+          1377,
           1491,
           "只要各档谷底像这样竖直对齐，"
         ],
@@ -587,138 +1547,331 @@
     {
       "id": "batch_is_a_new_axis",
       "kind": "body",
-      "title": "batch is a new axis",
-      "apparatus": "lanes",
+      "title": "批量是另一根轴",
+      "apparatus": "three-batch-experiments",
       "frames": 1782,
+      "black_tail": 0,
       "stableFrames": [
-        837,
-        1515
+        211,
+        482,
+        854,
+        1124,
+        1410,
+        1704
       ],
       "cues": {
-        "focus": 797,
+        "locked": 29,
+        "yet": 213,
+        "batch": 373,
+        "fixed": 444,
+        "dataset": 573,
+        "expand": 704,
+        "shifts": 797,
+        "axes": 971,
+        "horizontal": 1084,
+        "vertical": 1228,
+        "color": 1330,
+        "nine": 1487,
+        "thirty": 1532,
+        "large": 1591,
         "speechEnd": 1782
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "locked",
+          "word": "Stabilizing",
+          "wordFrame": 29,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yet",
+          "word": "yet",
+          "wordFrame": 213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 373,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataset",
+          "word": "dataset",
+          "wordFrame": 573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
+          "word": "expand",
+          "wordFrame": 704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shifts",
           "word": "shifts",
           "wordFrame": 797,
           "kind": "highlight"
+        },
+        {
+          "cue": "axes",
+          "word": "switches",
+          "wordFrame": 971,
+          "kind": "highlight"
+        },
+        {
+          "cue": "horizontal",
+          "word": "batch",
+          "wordFrame": 1084,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vertical",
+          "word": "tokens",
+          "wordFrame": 1228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "color",
+          "word": "color",
+          "wordFrame": 1330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nine",
+          "word": "nine-million",
+          "wordFrame": 1487,
+          "kind": "number"
+        },
+        {
+          "cue": "thirty",
+          "word": "thirty-million",
+          "wordFrame": 1532,
+          "kind": "number"
+        },
+        {
+          "cue": "large",
+          "word": "one-hundred-seventy-million",
+          "wordFrame": 1591,
+          "kind": "number"
         }
       ],
       "captions": [
         [
           29,
-          189,
+          213,
           "用 μP 稳住学习率固然令人振奋，"
         ],
         [
-          189,
-          331,
+          213,
+          328,
           "但请看清它并没有解决一切问题，"
         ],
         [
-          331,
+          328,
           549,
           "最优批量大小并不会随规模扩大保持不变。"
         ],
         [
           549,
-          732,
+          739,
           "随着训练数据量与模型容量不断扩张，"
         ],
         [
-          732,
+          739,
           900,
           "最佳批量依然会显著迁移。"
         ],
         [
           900,
-          1140,
+          1058,
           "为了摸清规律，MiniCPM 彻底切换坐标轴，"
         ],
         [
-          1140,
-          1360,
-          "横轴标出批量大小，纵轴标出累计已读词元数，"
+          1058,
+          1206,
+          "横轴标出批量大小，"
         ],
         [
-          1360,
-          1506,
-          "用色彩编码损失，针对九百万、"
+          1206,
+          1317,
+          "纵轴标出累计已读词元数，"
         ],
         [
-          1506,
+          1317,
+          1475,
+          "用色彩编码损失，"
+        ],
+        [
+          1475,
+          1691,
+          "针对九百万、三千万与一亿七千万参数"
+        ],
+        [
+          1691,
           1782,
-          "三千万与一亿七千万参数三档模型分别铺开大量实验。"
+          "三档模型分别铺开大量实验。"
         ]
       ]
     },
     {
       "id": "read_the_columns",
       "kind": "body",
-      "title": "read the columns",
-      "apparatus": "lanes",
+      "title": "一列训练，一道等词元切片",
+      "apparatus": "batch-column-and-section",
       "frames": 1580,
+      "black_tail": 0,
       "stableFrames": [
-        737,
-        1343
+        251,
+        475,
+        800,
+        1083,
+        1355,
+        1547
       ],
       "cues": {
-        "focus": 697,
+        "read": 24,
+        "column": 303,
+        "march": 581,
+        "tokens": 757,
+        "choose": 853,
+        "slice": 1011,
+        "across": 1083,
+        "count": 1207,
+        "fit": 1240,
+        "quadratic": 1285,
+        "losses": 1365,
+        "pinpoint": 1401,
         "speechEnd": 1580
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "consumes",
-          "wordFrame": 697,
+          "cue": "read",
+          "word": "Make",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "column",
+          "word": "vertical",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "march",
+          "word": "marching",
+          "wordFrame": 581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 757,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "To",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "slice",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "across",
+          "word": "across",
+          "wordFrame": 1083,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "D",
+          "wordFrame": 1207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "fit",
+          "wordFrame": 1240,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "losses",
+          "word": "losses",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pinpoint",
+          "word": "pinpoint",
+          "wordFrame": 1401,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          189,
+          193,
           "读这组批量大小热力图时务必看清行列含义，"
         ],
         [
-          189,
-          266,
+          193,
+          283,
           "千万别读反坐标。"
         ],
         [
-          266,
-          387,
-          "图上每一竖列测点代表的"
+          283,
+          439,
+          "图上每一竖列测点代表的都是"
         ],
         [
-          387,
-          568,
-          "都是固定批量大小下的同一次训练，"
+          439,
+          581,
+          "固定批量大小下的同一次训练，"
         ],
         [
-          568,
-          829,
-          "随着训练吃进越来越多词元，测点从下往上攀升。"
+          581,
+          697,
+          "随着训练吃进越来越多词元，"
         ],
         [
-          829,
-          1000,
+          697,
+          853,
+          "测点从下往上攀升。"
+        ],
+        [
+          853,
+          1011,
           "要想为给定词元预算挑出最佳批量，"
         ],
         [
-          1000,
-          1228,
+          1011,
+          1240,
           "你必须在固定的已读词元高度上横向切开各列，"
         ],
         [
-          1228,
-          1391,
+          1240,
+          1401,
           "对着等数据截面上的损失拟合一条平滑二次曲线，"
         ],
         [
-          1391,
+          1401,
           1580,
           "从而精准锁定落在谷底的最优批量。"
         ]
@@ -727,147 +1880,343 @@
     {
       "id": "batch_by_loss",
       "kind": "body",
-      "title": "batch by loss",
-      "apparatus": "lanes",
+      "title": "从目标损失查最优批量",
+      "apparatus": "batch-loss-power-law",
       "frames": 1800,
+      "black_tail": 0,
       "stableFrames": [
-        843,
-        1530
+        218,
+        518,
+        861,
+        1121,
+        1401,
+        1765
       ],
       "cues": {
-        "focus": 803,
+        "collect": 26,
+        "extract": 129,
+        "replot": 369,
+        "target": 427,
+        "critical": 759,
+        "power": 925,
+        "negative": 1107,
+        "lower": 1221,
+        "bigger": 1365,
+        "read": 1627,
         "speechEnd": 1800
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "size",
-          "wordFrame": 803,
+          "cue": "collect",
+          "word": "Now",
+          "wordFrame": 26,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "word": "extracted",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replot",
+          "word": "replot",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "critical",
+          "word": "critical",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "power",
+          "wordFrame": 925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "negative",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lower",
+          "word": "lower",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bigger",
+          "word": "larger",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "line",
+          "wordFrame": 1627,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           26,
-          245,
+          201,
           "现在把三档模型所有水平切片里"
         ],
         [
-          245,
-          349,
+          201,
+          369,
           "提取出的最优批量全部汇总，"
         ],
         [
-          349,
-          536,
+          369,
+          557,
           "改以每道切片达到的目标损失为横轴重新作图。"
         ],
         [
-          536,
-          621,
+          557,
+          625,
           "不出所料，"
         ],
         [
-          621,
-          705,
-          "完美呼应第九讲 Kaplan 与 "
+          625,
+          885,
+          "完美呼应第九讲 Kaplan 与 McCandlish 的临界批量定律，"
         ],
         [
-          705,
-          859,
-          "McCandlish 的临界批量定律，"
+          885,
+          1029,
+          "双对数坐标上瞬间浮现"
         ],
         [
-          859,
-          1195,
-          "双对数坐标上瞬间浮现一条负斜率的干净幂律直线，"
+          1029,
+          1221,
+          "一条负斜率的干净幂律直线，"
         ],
         [
-          1195,
-          1426,
+          1221,
+          1443,
           "越往左目标损失越低，所需批量就越大。"
         ],
         [
-          1426,
-          1587,
+          1443,
+          1627,
           "先从缩放定律反推出目标损失，"
         ],
         [
-          1587,
+          1627,
           1800,
           "这条直线就能把精确的最优批量直接交到你手里。"
         ]
-      ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "read_the_columns"
+      }
     },
     {
       "id": "two_knobs_one_budget",
       "kind": "body",
-      "title": "two knobs one budget",
-      "apparatus": "lanes",
+      "title": "学习率、批量与下一道预算题",
+      "apparatus": "twin-readouts-and-data-horizon",
       "frames": 1834,
+      "black_tail": 0,
       "stableFrames": [
-        871,
-        1559
+        234,
+        532,
+        755,
+        991,
+        1405,
+        1785
       ],
       "cues": {
-        "focus": 831,
+        "notice": 19,
+        "sensitivities": 129,
+        "mu": 352,
+        "eta": 457,
+        "pin": 489,
+        "loss": 596,
+        "optimum": 667,
+        "batch": 699,
+        "both": 801,
+        "trick": 1106,
+        "cost": 1251,
+        "sweep": 1425,
+        "data": 1479,
+        "schedule": 1552,
+        "decay": 1629,
+        "restart": 1707,
         "speechEnd": 1834
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "recur",
-          "wordFrame": 831,
+          "cue": "notice",
+          "word": "Notice",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sensitivities",
+          "word": "sensitive",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mu",
+          "word": "mu P",
+          "wordFrame": 352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eta",
+          "word": "eta zero",
+          "wordFrame": 457,
+          "kind": "number"
+        },
+        {
+          "cue": "pin",
+          "word": "vertically",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "target loss",
+          "wordFrame": 596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimum",
+          "word": "optimal",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch size B",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "knobs",
+          "wordFrame": 801,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trick",
+          "word": "practical trick",
+          "wordFrame": 1106,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "massive",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "sweeps",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data size",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "schedule",
+          "word": "schedule",
+          "wordFrame": 1552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "decay",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restart",
+          "word": "restarting",
+          "wordFrame": 1707,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           19,
-          69,
-          "至此 MiniCPM "
+          129,
+          "至此 MiniCPM 已经稳稳锁死了"
         ],
         [
-          69,
-          337,
-          "已经稳稳锁死了预训练里最敏感的两枚核心旋钮，"
+          129,
+          352,
+          "预训练里最敏感的两枚核心旋钮，"
         ],
         [
-          337,
-          586,
+          352,
+          596,
           "靠 μP 把基础学习率竖直钉死在原位，"
         ],
         [
-          586,
-          781,
+          596,
+          801,
           "再靠目标损失直接查出最优批量大小。"
         ],
         [
-          781,
-          974,
+          801,
+          1000,
           "这两枚旋钮会贯穿今天整堂课。"
         ],
         [
-          974,
-          1096,
+          1000,
+          1106,
           "不过在离开 MiniCPM 之前，"
         ],
         [
-          1096,
-          1233,
+          1106,
+          1251,
           "他们还推广了另一项极其精妙的实用技巧，"
         ],
         [
-          1233,
-          1537,
-          "彻底化解了跑 Chinchilla 式数据量扫描时的一大痛点，"
+          1251,
+          1346,
+          "彻底化解了"
         ],
         [
-          1537,
+          1346,
+          1548,
+          "跑 Chinchilla 式数据量扫描时的一大痛点，"
+        ],
+        [
+          1548,
+          1601,
+          "也就是如何"
+        ],
+        [
+          1601,
           1834,
-          "也就是如何在不反复从头重训的前提下安排学习率衰减。"
+          "在不反复从头重训的前提下安排学习率衰减。"
         ]
-      ]
+      ],
+      "handoff": {
+        "kind": "carry",
+        "from": "batch_by_loss"
+      }
     }
   ]
 }
