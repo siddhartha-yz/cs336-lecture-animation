@@ -1,28 +1,33 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease} from './apparatus';
+import {payload, trainingRoutes, errorPush} from './quantization';
+import {activationChannels} from './awq';
+import {pruneAndHeal, constantQuestion, foldBias} from './pruning';
+import {checkVsGenerate, draftPipeline} from './verification';
+import {acceptRatio, positiveResidual} from './sampling';
+import {draftLength} from './policy';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "fewer_bits_per_entry":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S01","60 fps"),
-  "learn_with_rounding_or_after":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S02","60 fps"),
-  "where_rounding_error_goes":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S03","60 fps"),
-  "which_channels_deserve_precision":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S04","60 fps"),
-  "cut_first_then_heal":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S05","60 fps"),
-  "always_one_hundred":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S06","Question ?"),
-  "constant_can_be_a_bias":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S07","60 fps"),
-  "checking_beats_generating":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S08","60 fps"),
-  "score_together_accept_in_order":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S09","60 fps"),
-  "proposal_target_ratio":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S10","60 fps"),
-  "replace_from_the_shortfall":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S11","60 fps"),
-  "how_far_to_draft":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S12","60 fps"),
+const scenes: Record<string, (g: Stage, b: Clock) => void> = {
+  fewer_bits_per_entry: payload,
+  learn_with_rounding_or_after: trainingRoutes,
+  where_rounding_error_goes: errorPush,
+  which_channels_deserve_precision: activationChannels,
+  cut_first_then_heal: pruneAndHeal,
+  always_one_hundred: constantQuestion,
+  constant_can_be_a_bias: foldBias,
+  checking_beats_generating: checkVsGenerate,
+  score_together_accept_in_order: draftPipeline,
+  proposal_target_ratio: acceptRatio,
+  replace_from_the_shortfall: positiveResidual,
+  how_far_to_draft: draftLength,
 };
-export const paintAct6 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct6(g: Stage, b: Clock) {
+  scenes[b.row.id](g, b);
+  // The compositor borrows the outgoing last pose for its 26-frame join. Give
+  // unrelated labels separate exits and entrances; keep the question intact.
+  const entering = ease((b.frame - 25) / 20);
+  const leaving = b.row.kind === 'question' ? 1 : ease((b.remaining - 1) / 20);
+  for (const m of g.items) {
+    if (m.kind === 'text') m.a *= entering * leaving;
+  }
+}
