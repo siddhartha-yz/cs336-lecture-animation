@@ -1,28 +1,34 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease, type Painter} from './geometry';
+import {gridQuestion, yellowRectangle} from './arc-grids';
+import {humanPrior, reasoningModels, reasoningWithoutFacts} from './reasoning';
+import {interactivePuzzles} from './interactive';
+import {crashTest, policyTaxonomy} from './benchmarks';
+import {refusalRobustness, twoUses} from './dual-use';
+import {riskDirection, situatedRisk} from './context';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "reasoning_without_facts":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S01","60 fps"),
-  "grid_prediction_question":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S02","Question ?"),
-  "yellow_rectangle":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S03","60 fps"),
-  "reasoning_models_arrive":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S04","60 fps"),
-  "interactive_puzzles":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S05","60 fps"),
-  "human_prior":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S06","60 fps"),
-  "crash_test_and_refusal":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S07","60 fps"),
-  "policy_taxonomy":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S08","60 fps"),
-  "refusal_robustness":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S09","60 fps"),
-  "situated_risk":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S10","60 fps"),
-  "risk_direction":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S11","60 fps"),
-  "two_uses":(g,b)=>placeholder(g,b,"L12 \u00b7 A6S12","60 fps"),
+const scenes: Record<string, Painter> = {
+  reasoning_without_facts: reasoningWithoutFacts,
+  grid_prediction_question: gridQuestion,
+  yellow_rectangle: yellowRectangle,
+  reasoning_models_arrive: reasoningModels,
+  interactive_puzzles: interactivePuzzles,
+  human_prior: humanPrior,
+  crash_test_and_refusal: crashTest,
+  policy_taxonomy: policyTaxonomy,
+  refusal_robustness: refusalRobustness,
+  situated_risk: situatedRisk,
+  risk_direction: riskDirection,
+  two_uses: twoUses,
 };
-export const paintAct6 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct6(g: Stage, b: Clock) {
+  scenes[b.row.id](g, b);
+  // The old geometry clears before new lettering appears. The two grid shots
+  // keep their aligned labels through the hold and directly into the reveal.
+  const carry = b.row.id === 'yellow_rectangle' || b.row.id === 'reasoning_without_facts';
+  const enter = carry ? 1 : ease((b.frame - 19) / 22);
+  const exit = b.row.kind === 'question' ? 1 : ease((b.remaining - 1) / 22);
+  const a = enter * exit;
+  if (a === 1) return;
+  for (const mark of g.items) if (mark.kind === 'text') mark.a *= a;
+}
