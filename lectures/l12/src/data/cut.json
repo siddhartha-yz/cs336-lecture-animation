@@ -7528,22 +7528,115 @@
     {
       "id": "from_text_to_action",
       "kind": "body",
-      "title": "from text to action",
-      "apparatus": "lanes",
+      "title": "What changes in the environment?",
+      "apparatus": "model-tool-environment-loop",
       "frames": 2126,
       "stableFrames": [
-        1007,
-        1807
+        825,
+        1498,
+        1852,
+        2044
       ],
       "cues": {
-        "focus": 967,
+        "say": 535,
+        "tokens": 633,
+        "exam": 701,
+        "chat": 789,
+        "flip": 922,
+        "act": 1073,
+        "model": 1279,
+        "wrap": 1347,
+        "calls": 1531,
+        "tools": 1599,
+        "feedback": 1747,
+        "back": 1813,
+        "grade": 1915,
+        "outcome": 1987,
         "speechEnd": 2126
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "lens",
-          "wordFrame": 967,
+          "cue": "say",
+          "word": "say",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 633,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exam",
+          "word": "exam",
+          "wordFrame": 701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chat",
+          "word": "chat",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flip",
+          "word": "flip",
+          "wordFrame": 922,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act",
+          "word": "do",
+          "wordFrame": 1073,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 1279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrap",
+          "word": "scaffold",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calls",
+          "word": "called",
+          "wordFrame": 1531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tools",
+          "word": "tools",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feedback",
+          "word": "feedback",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "back",
+          "word": "back",
+          "wordFrame": 1813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grade",
+          "word": "grade",
+          "wordFrame": 1915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outcome",
+          "word": "outcome",
+          "wordFrame": 1987,
           "kind": "highlight"
         }
       ],
@@ -7598,22 +7691,87 @@
     {
       "id": "repository_and_issue",
       "kind": "body",
-      "title": "repository and issue",
-      "apparatus": "lanes",
+      "title": "An issue becomes a patch",
+      "apparatus": "requests-repository-and-patch",
       "frames": 1881,
       "stableFrames": [
-        901,
-        1599
+        807,
+        997,
+        1390,
+        1718
       ],
       "cues": {
-        "focus": 861,
+        "bench": 229,
+        "repo": 627,
+        "issue": 723,
+        "submit": 861,
+        "patch": 939,
+        "original": 1017,
+        "issues": 1155,
+        "repos": 1326,
+        "codebase": 1659,
+        "fix": 1851,
         "speechEnd": 1881
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "bench",
+          "word": "SWE-bench",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repo",
+          "word": "repository",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "issue",
+          "word": "issue",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "submit",
           "word": "submit",
           "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "patch",
+          "word": "patch",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "original",
+          "word": "original",
+          "wordFrame": 1017,
+          "kind": "highlight"
+        },
+        {
+          "cue": "issues",
+          "word": "2294",
+          "wordFrame": 1155,
+          "kind": "number"
+        },
+        {
+          "cue": "repos",
+          "word": "12",
+          "wordFrame": 1326,
+          "kind": "number"
+        },
+        {
+          "cue": "codebase",
+          "word": "codebase",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fix",
+          "word": "fix",
+          "wordFrame": 1851,
           "kind": "highlight"
         }
       ],
@@ -7646,12 +7804,12 @@
         [
           980,
           1144,
-          "原版 SWE-bench 共汇集了来自"
+          "原版 SWE-bench 共汇集了"
         ],
         [
           1144,
           1404,
-          "十二个主流 Python 代码库的两千两百九十四条真实问题。"
+          "来自十二个主流 Python 代码库的两千两百九十四条真实问题。"
         ],
         [
           1404,
@@ -7673,22 +7831,80 @@
     {
       "id": "repair_without_regression",
       "kind": "body",
-      "title": "repair without regression",
-      "apparatus": "lanes",
+      "title": "What the patch must preserve",
+      "apparatus": "paired-test-traces",
       "frames": 1723,
       "stableFrames": [
-        827,
-        1465
+        653,
+        905,
+        1309,
+        1680
       ],
       "cues": {
-        "focus": 787,
+        "unit": 241,
+        "before": 329,
+        "fail": 555,
+        "both": 698,
+        "pass": 813,
+        "keep": 979,
+        "green": 1113,
+        "regress": 1263,
+        "repeat": 1623,
         "speechEnd": 1723
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "tests",
-          "wordFrame": 787,
+          "cue": "unit",
+          "word": "unit-test",
+          "wordFrame": 241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "before",
+          "word": "Before",
+          "wordFrame": 329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fail",
+          "word": "fail",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "twofold",
+          "wordFrame": 698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pass",
+          "word": "pass",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "word": "keep",
+          "wordFrame": 979,
+          "kind": "highlight"
+        },
+        {
+          "cue": "green",
+          "word": "green",
+          "wordFrame": 1113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regress",
+          "word": "regressions",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "reproducible",
+          "wordFrame": 1623,
           "kind": "highlight"
         }
       ],
@@ -7753,22 +7969,101 @@
     {
       "id": "verified_time_series",
       "kind": "body",
-      "title": "verified time series",
-      "apparatus": "lanes",
+      "title": "Two readings on SWE-bench Verified",
+      "apparatus": "verified-bars-and-subset",
       "frames": 2107,
       "stableFrames": [
-        988,
-        1791
+        519,
+        911,
+        1386,
+        1937
       ],
       "cues": {
-        "focus": 948,
+        "audit": 210,
+        "verified": 312,
+        "subset": 450,
+        "yearA": 618,
+        "low": 828,
+        "yearB": 1032,
+        "climb": 1170,
+        "high": 1320,
+        "separate": 1440,
+        "original": 1632,
+        "curated": 1800,
+        "leap": 1879,
         "speechEnd": 2107
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "the",
-          "wordFrame": 948,
+          "cue": "audit",
+          "word": "human-audited",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verified",
+          "word": "Verified",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subset",
+          "word": "subset",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yearA",
+          "word": "twenty-twenty-four",
+          "wordFrame": 618,
+          "kind": "number"
+        },
+        {
+          "cue": "low",
+          "word": "sixteen",
+          "wordFrame": 828,
+          "kind": "number"
+        },
+        {
+          "cue": "yearB",
+          "word": "twenty-twenty-six",
+          "wordFrame": 1032,
+          "kind": "number"
+        },
+        {
+          "cue": "climb",
+          "word": "rocketed",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "ninety-three",
+          "wordFrame": 1320,
+          "kind": "number"
+        },
+        {
+          "cue": "separate",
+          "word": "multiply",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "original",
+          "word": "twenty-two-ninety-four",
+          "wordFrame": 1632,
+          "kind": "number"
+        },
+        {
+          "cue": "curated",
+          "word": "curated",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leap",
+          "word": "leap",
+          "wordFrame": 1879,
           "kind": "highlight"
         }
       ],
@@ -7838,22 +8133,87 @@
     {
       "id": "terminal_environment",
       "kind": "body",
-      "title": "terminal environment",
-      "apparatus": "lanes",
+      "title": "Work at the terminal",
+      "apparatus": "shell-task-census-and-time-ruler",
       "frames": 2039,
       "stableFrames": [
-        952,
-        1733
+        889,
+        1346,
+        1699,
+        1880
       ],
       "cues": {
-        "focus": 912,
+        "terminal": 229,
+        "universal": 359,
+        "system": 572,
+        "shell": 670,
+        "interface": 800,
+        "tasks": 1167,
+        "people": 1269,
+        "hour": 1466,
+        "week": 1614,
+        "board": 1823,
         "speechEnd": 2039
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Python",
-          "wordFrame": 912,
+          "cue": "terminal",
+          "word": "Terminal-Bench",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "universal",
+          "word": "universal",
+          "wordFrame": 359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "system",
+          "word": "system",
+          "wordFrame": 572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shell",
+          "word": "shell",
+          "wordFrame": 670,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interface",
+          "word": "interface",
+          "wordFrame": 800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tasks",
+          "word": "eighty-nine",
+          "wordFrame": 1167,
+          "kind": "number"
+        },
+        {
+          "cue": "people",
+          "word": "ninety-three",
+          "wordFrame": 1269,
+          "kind": "number"
+        },
+        {
+          "cue": "hour",
+          "word": "hour",
+          "wordFrame": 1466,
+          "kind": "number"
+        },
+        {
+          "cue": "week",
+          "word": "week",
+          "wordFrame": 1614,
+          "kind": "number"
+        },
+        {
+          "cue": "board",
+          "word": "leaderboard",
+          "wordFrame": 1823,
           "kind": "highlight"
         }
       ],
@@ -7880,16 +8240,11 @@
         ],
         [
           1041,
-          1244,
-          "Terminal-Bench 2.0 面"
+          1389,
+          "Terminal-Bench 2.0 面向全球九十三位贡献者众包了八十九项硬核任务，"
         ],
         [
-          1244,
-          1467,
-          "向全球九十三位贡献者众包了八十九项硬核任务，"
-        ],
-        [
-          1467,
+          1389,
           1757,
           "人类工程师完成难度从一小时一直跨到超过整整一周。"
         ],
@@ -7908,22 +8263,80 @@
     {
       "id": "same_model_question",
       "kind": "question",
-      "title": "same model question",
-      "apparatus": "lanes",
+      "title": "Two rows with identical weights",
+      "apparatus": "masked-terminal-leaderboard",
       "frames": 1579,
       "stableFrames": [
-        748,
-        1342
+        653,
+        1192,
+        1300,
+        1574
       ],
       "cues": {
-        "focus": 708,
+        "board": 168,
+        "rows": 354,
+        "different": 444,
+        "score": 474,
+        "exact": 708,
+        "weights": 1032,
+        "tasks": 1110,
+        "identical": 1158,
+        "ask": 1223,
         "speechEnd": 1579
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "board",
+          "word": "leaderboard",
+          "wordFrame": 168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "word": "entries",
+          "wordFrame": 354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "different",
+          "word": "different",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "accuracy",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
           "word": "exact",
           "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tasks",
+          "word": "tasks",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "word": "identical",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "Why",
+          "wordFrame": 1223,
           "kind": "highlight"
         }
       ],
@@ -7974,22 +8387,87 @@
     {
       "id": "scaffold_changes_result",
       "kind": "body",
-      "title": "scaffold changes result",
-      "apparatus": "lanes",
+      "title": "Read both leaderboard columns",
+      "apparatus": "unmasked-scaffold-pairs",
       "frames": 1662,
       "stableFrames": [
-        802,
-        1413
+        289,
+        565,
+        1020,
+        1539
       ],
       "cues": {
-        "focus": 762,
+        "row": 89,
+        "pair": 352,
+        "scaffold": 464,
+        "same": 618,
+        "harness": 804,
+        "tools": 878,
+        "retry": 911,
+        "context": 960,
+        "rate": 1150,
+        "half": 1494,
         "speechEnd": 1662
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "orchestration",
-          "wordFrame": 762,
+          "cue": "row",
+          "word": "row",
+          "wordFrame": 89,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "pair",
+          "wordFrame": 352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaffold",
+          "word": "scaffold",
+          "wordFrame": 464,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 618,
+          "kind": "highlight"
+        },
+        {
+          "cue": "harness",
+          "word": "harnesses",
+          "wordFrame": 804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tools",
+          "word": "tool",
+          "wordFrame": 878,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retry",
+          "word": "retry",
+          "wordFrame": 911,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "context",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "solve",
+          "wordFrame": 1150,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "half",
+          "wordFrame": 1494,
           "kind": "highlight"
         }
       ],
@@ -8039,22 +8517,94 @@
     {
       "id": "cybench_evidence",
       "kind": "body",
-      "title": "cybench evidence",
-      "apparatus": "lanes",
+      "title": "What counts as a captured flag?",
+      "apparatus": "flag-equality-and-first-solve-clock",
       "frames": 1883,
       "stableFrames": [
-        883,
-        1601
+        482,
+        889,
+        1492,
+        1779
       ],
       "cues": {
-        "focus": 843,
+        "cybench": 197,
+        "forty": 351,
+        "sandbox": 615,
+        "source": 753,
+        "server": 843,
+        "extract": 987,
+        "flag": 1113,
+        "binary": 1257,
+        "exact": 1431,
+        "first": 1587,
+        "yardstick": 1731,
         "speechEnd": 1883
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "cybench",
+          "word": "CyBench",
+          "wordFrame": 197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forty",
+          "word": "forty",
+          "wordFrame": 351,
+          "kind": "number"
+        },
+        {
+          "cue": "sandbox",
+          "word": "sandboxed",
+          "wordFrame": 615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
+          "word": "source",
+          "wordFrame": 753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "server",
           "word": "server",
           "wordFrame": 843,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "word": "extract",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flag",
+          "word": "flag",
+          "wordFrame": 1113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "binary",
+          "word": "binary",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "exact",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "first-solve",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yardstick",
+          "word": "yardstick",
+          "wordFrame": 1731,
           "kind": "highlight"
         }
       ],
@@ -8114,22 +8664,94 @@
     {
       "id": "solved_benchmark",
       "kind": "body",
-      "title": "solved benchmark",
-      "apparatus": "lanes",
+      "title": "When the benchmark fills up",
+      "apparatus": "cybench-saturation-and-history-tape",
       "frames": 1912,
       "stableFrames": [
-        887,
-        1625
+        679,
+        1112,
+        1460,
+        1819
       ],
       "cues": {
-        "focus": 847,
+        "saturation": 173,
+        "launch": 433,
+        "ten": 609,
+        "append": 847,
+        "action": 903,
+        "output": 941,
+        "buffer": 1077,
+        "year": 1233,
+        "full": 1395,
+        "limit": 1707,
+        "hours": 1839,
         "speechEnd": 1912
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "saturation",
+          "word": "saturation",
+          "wordFrame": 173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "word": "launched",
+          "wordFrame": 433,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "ten",
+          "wordFrame": 609,
+          "kind": "number"
+        },
+        {
+          "cue": "append",
           "word": "appended",
           "wordFrame": 847,
+          "kind": "highlight"
+        },
+        {
+          "cue": "action",
+          "word": "action",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "tool",
+          "wordFrame": 941,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buffer",
+          "word": "buffer",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "twenty-twenty-six",
+          "wordFrame": 1233,
+          "kind": "number"
+        },
+        {
+          "cue": "full",
+          "word": "solved",
+          "wordFrame": 1395,
+          "kind": "number"
+        },
+        {
+          "cue": "limit",
+          "word": "long-buffer",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hours",
+          "word": "multi-hour",
+          "wordFrame": 1839,
           "kind": "highlight"
         }
       ],
@@ -8151,13 +8773,8 @@
         ],
         [
           471,
-          579,
-          "全场最强的智能体系统也"
-        ],
-        [
-          579,
           720,
-          "只攻克了四十道题里的约百分之十，"
+          "全场最强的智能体系统也只攻克了四十道题里的约百分之十，"
         ],
         [
           720,
@@ -8166,13 +8783,13 @@
         ],
         [
           837,
-          927,
-          "无非把每一步动作"
+          965,
+          "无非把每一步动作与环境输出"
         ],
         [
-          927,
+          965,
           1118,
-          "与环境输出一股脑拼接到一条越滚越长的单一历史缓存里。"
+          "一股脑拼接到一条越滚越长的单一历史缓存里。"
         ],
         [
           1118,
@@ -8204,22 +8821,115 @@
     {
       "id": "kaggle_submission",
       "kind": "body",
-      "title": "kaggle submission",
-      "apparatus": "lanes",
+      "title": "From a dataset to a scored submission",
+      "apparatus": "kaggle-validation-loop-and-ranks",
       "frames": 1945,
       "stableFrames": [
-        919,
-        1653
+        393,
+        913,
+        1210,
+        1899
       ],
       "cues": {
-        "focus": 879,
+        "mle": 51,
+        "seventyFive": 279,
+        "data": 519,
+        "rules": 639,
+        "features": 705,
+        "script": 795,
+        "validation": 879,
+        "submit": 951,
+        "artifact": 1035,
+        "metric": 1155,
+        "rank": 1287,
+        "model": 1587,
+        "harness": 1707,
+        "spread": 1839,
         "speechEnd": 1945
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "mle",
+          "word": "MLE-bench",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seventyFive",
+          "word": "seventy-five",
+          "wordFrame": 279,
+          "kind": "number"
+        },
+        {
+          "cue": "data",
+          "word": "datasets",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rules",
+          "word": "rules",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "features",
+          "word": "features",
+          "wordFrame": 705,
+          "kind": "highlight"
+        },
+        {
+          "cue": "script",
+          "word": "scripts",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "validation",
           "word": "validation",
           "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "submit",
+          "word": "submits",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "artifact",
+          "word": "artifact",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "metric",
+          "word": "metric",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "word": "leaderboard",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "base-model",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "harness",
+          "word": "scaffolds",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spread",
+          "word": "spread",
+          "wordFrame": 1839,
           "kind": "highlight"
         }
       ],
@@ -8274,35 +8984,121 @@
     {
       "id": "plan_and_delegate",
       "kind": "body",
-      "title": "plan and delegate",
-      "apparatus": "lanes",
+      "title": "What stays in the parent context?",
+      "apparatus": "todo-register-and-delegation-tree",
       "frames": 2114,
       "stableFrames": [
-        1003,
-        1797
+        809,
+        1329,
+        1699,
+        2079
       ],
       "cues": {
-        "focus": 963,
+        "old": 243,
+        "three": 503,
+        "plan": 764,
+        "drift": 852,
+        "todo": 1175,
+        "check": 1220,
+        "off": 1279,
+        "delegate": 1493,
+        "sub": 1569,
+        "scope": 1636,
+        "private": 1834,
+        "summary": 1952,
+        "return": 2037,
         "speechEnd": 2114
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "chain",
-          "wordFrame": 963,
+          "cue": "old",
+          "word": "single-buffer",
+          "wordFrame": 243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plan",
+          "word": "planning",
+          "wordFrame": 764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "aimlessly",
+          "wordFrame": 852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "todo",
+          "word": "to-do",
+          "wordFrame": 1175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "check",
+          "word": "check",
+          "wordFrame": 1220,
+          "kind": "highlight"
+        },
+        {
+          "cue": "off",
+          "word": "off",
+          "wordFrame": 1279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "delegate",
+          "word": "delegation",
+          "wordFrame": 1493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sub",
+          "word": "sub-agents",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scope",
+          "word": "scoped",
+          "wordFrame": 1636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "private",
+          "word": "privately",
+          "wordFrame": 1834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "summary",
+          "word": "concise",
+          "wordFrame": 1952,
+          "kind": "highlight"
+        },
+        {
+          "cue": "return",
+          "word": "coordinator",
+          "wordFrame": 2037,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          181,
-          "来看看究竟是什么让如今的冠军脚手架彻底"
+          190,
+          "来看看究竟是什么让如今的冠军脚手架"
         ],
         [
-          181,
+          190,
           371,
-          "甩开了早期 CyBench 那种单缓存土办法。"
+          "彻底甩开了早期 CyBench 那种单缓存土办法。"
         ],
         [
           371,
@@ -8354,38 +9150,129 @@
     {
       "id": "memory_and_system",
       "kind": "body",
-      "title": "memory and system",
-      "apparatus": "lanes",
+      "title": "State on disk, decisions in the scaffold",
+      "apparatus": "scratch-file-bus-and-policy-selector",
       "frames": 1784,
       "stableFrames": [
-        823,
-        1516
+        362,
+        724,
+        1004,
+        1658
       ],
       "cues": {
-        "focus": 783,
+        "memory": 117,
+        "read": 203,
+        "write": 231,
+        "files": 279,
+        "window": 453,
+        "context": 527,
+        "specific": 669,
+        "delegate": 783,
+        "pivot": 867,
+        "save": 957,
+        "agents": 1041,
+        "joint": 1593,
+        "together": 1763,
         "speechEnd": 1784
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "reading",
+          "wordFrame": 203,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "writing",
+          "wordFrame": 231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "files",
+          "word": "files",
+          "wordFrame": 279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "window",
+          "word": "window",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "context",
+          "wordFrame": 527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "specific",
+          "word": "specific",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "delegate",
           "word": "delegate",
           "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pivot",
+          "word": "pivot",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "save",
+          "word": "save",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agents",
+          "word": "Agents",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "joint",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "together",
+          "word": "together",
+          "wordFrame": 1763,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           26,
-          488,
-          "第三则是持久外部记忆，一旦工作状态撑爆提示词窗口，"
+          165,
+          "第三则是持久外部记忆，"
         ],
         [
-          488,
-          626,
+          165,
+          320,
+          "一旦工作状态撑爆提示词窗口，"
+        ],
+        [
+          320,
+          500,
           "就主动把关键笔记与中间状态读写到磁盘文件里，"
         ],
         [
-          626,
+          500,
           739,
           "再配合针对特定底座模型精心调校的上下文工程，"
         ],
