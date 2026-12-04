@@ -1,0 +1,21 @@
+# L10 Gold Act 6 Review (R1 — APPROVED)
+
+- **Branch / Commit**: `feat/l10-gold-act6` @ `9394f9c`
+- **Render**: `local/renders/l10/l10-40m-act6-bgm.mp4` (`1920x1080 @ 60fps`, `24,545 frames` / `409.083s`, exact match to `voice-manifest.json` + 180f hold, `start_time=0.000000`)
+- **AV Sync & Audio**:
+  - `AV Δ = 17.33ms` (clean AAC end-padding, zero drift)
+  - Loudness: `-17.2 LUFS`, `LRA = 4.2 LU`
+  - Question Hold (`s06`, `always_one_hundred`): headroom **`22.0 dB`** (`-18.3 dB` speech vs `-40.3 dB` hold window)
+  - Real-ear audit (`4/4` act MP3s): crisp `Orus` TTS + whisper-quiet PR #184 plucked piano, zero cello/pumping; **`pause_flags (>0.20s) = 0` AND `prop_flags (>2.0s) = 0`** (literally zero sync flags across all 12 scenes!).
+- **Static & Caption Gates**:
+  - `check_palette.py`: PASS; `.paper()` = `1` (`s04` `Lin et al., 2023 · AWQ`)
+  - `Math.round`: 2 hits in `quantization.ts`, strictly GPTQ mathematical roundoff calculation (`pending[j] - Math.round(pending[j])`)
+  - `frame_mismatches = 0`, `space_bugs = 0`, `q_bugs = 0`, `断词 = 0` (all 4 non-punctuation wraps break cleanly at natural Chinese phrase boundaries)
+- **Multimodal Pixel Inspection (`29/29` PNGs across all `12/12` scenes + `04p1/04p2` AWQ warm paper + `06_PREHOLD` + `06_HOLD` + `99_end`)**:
+  - Museum-grade 3B1B clarity across all 12 scenes — zero collision, zero clipping, zero hard-cut ghosting:
+    - `s01–s03`: `BF16/FP8/INT4` (`2.0 B → 0.5 B`), `QAT` vs `PTQ` staircase, `GPTQ Hessian Error Push`
+    - `s04`: **`Lin et al., 2023 · AWQ` warm paper card** (`99% INT3 / 1% FP16`, `Q(w·s)·(x/s)`) → `Outlier Activation Channels`
+    - `s05–s07`: `Structured Prune 15B → 8B` (`Broken Frankenstein → Teacher/Student 8B`), `s06` `Output ≡ 100.0` Question (`PREHOLD` 0 ring / `HOLD` centered gold ring), `s07` `Fold Constant Into Bias` (`b + 100 W_out`)
+    - `s08–s11`: Speculative Decoding (`Serial 4× HBM` vs `Parallel Check 1× HBM`, `α(x) = min(1, q(x)/p(x))`, residual `r(y) = max(q-p,0)/Σ`, `+1 Bonus from q`)
+    - `s12`: `Sweet Spot K ≈ 3–4` + `Lossy Feeds Lossless` decision tree (`Serve` vs `Distill to q → Draft p → Verify with q`)
+- **Verdict**: **APPROVED (R1)** — zero blocking defects. 6/7 Acts of L10 Gold approved; ready for `@prod-even` to merge `feat/l10-gold-act6` into `feat/l10-40m-scaffold` and finish Act 7 + full L10 assembly!

@@ -1,0 +1,21 @@
+# L10 Gold Act 5 Review (R1 — APPROVED)
+
+- **Branch / Commit**: `feat/l10-gold-act5` @ `1d810cf`
+- **Render**: `local/renders/l10/l10-40m-act5-bgm.mp4` (`1920x1080 @ 60fps`, `24,238 frames` / `403.967s`, exact match to `voice-manifest.json` + 180f hold, `start_time=0.000000`)
+- **AV Sync & Audio**:
+  - `AV Δ = 20.67ms` (clean AAC end-padding, zero drift)
+  - Loudness: `-16.9 LUFS`, `LRA = 3.0 LU`
+  - Question Hold (`s10`, `window_or_summary`): headroom **`23.5 dB`** (`-20.1 dB` speech vs `-43.6 dB` hold window)
+  - Real-ear audit (`4/4` act MP3s + `4/4` cue MP3s for `s06`, `s10`, `s11`, `s12`): crisp `Orus` TTS + whisper-quiet PR #184 plucked piano, zero cello/pumping; **`pause_flags (>0.20s) = 0`**, all flagged breaks ear-verified 100% spot-on.
+- **Static & Caption Gates**:
+  - `check_palette.py`: PASS; `.paper()` calls = `0` (pure dark canvas)
+  - `Math.(round|floor)`: 4 hits, strictly fractional interpolation splits (`part = x - Math.floor(x)`) and integer counter formatting
+  - `frame_mismatches = 0`, `space_bugs = 0`, `q_bugs = 0`, `断词 = 0` (all 9 non-punctuation wraps break cleanly at natural Chinese phrase boundaries)
+- **Multimodal Pixel Inspection (`27/27` PNGs across all `12/12` scenes + `10_PREHOLD` + `10_HOLD` + `99_end`)**:
+  - Museum-grade 3B1B clarity across all 12 scenes — zero collision, zero clipping, zero hard-cut ghosting:
+    - `s01–s04`: MHA→GQA→MQA spectrum + dual analog gauges (`79.7→33.4→65.6 GB`, `23.8→9.97→19.6 ms`, `2,689→6,417→13,068 tok/s`, `B=256 Now Fits`)
+    - `s05–s07`: `DeepSeek-V2 / MLA` (`16,384 → 512 Latent c`, `Up K / Up V`), `Global D` vs `MLA/GQA`, `CLA` Cross-Layer Sharing
+    - `s08–s09`: `Sliding Window Width w`, `Strided / dilated`, `Pinned + window`, `Interleaved Local + Global`
+    - `s10–s11`: Needle-in-a-haystack (`"An H100 has [80] GB..."`) `Last w tokens` vs `Fixed-Size SSM State` (`Mamba / Gated DeltaNet`), `PREHOLD` 0 ring / `HOLD` centered gold ring, `No Free Lunch Tradeoff`
+    - `s12`: `DeepSeek CSA / DSA / HCA` + `Diffusion LM` parallel path
+- **Verdict**: **APPROVED (R1)** — zero blocking defects. 5/7 Acts of L10 Gold approved; ready for `@prod-even` to merge `feat/l10-gold-act5` into `feat/l10-40m-scaffold` and remove `feat__l10-gold-act5`.

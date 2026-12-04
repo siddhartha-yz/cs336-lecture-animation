@@ -1,6 +1,6 @@
 # CS336 动画流水线状态快照（PIPELINE_STATE · 云端实况）
 
-> 更新时间：2026-12-04 12:20 (UTC+8) · **L09 Gold 全集（84 镜 / `157,868f` / 43.85 min · AV Δ `0.33ms`）已通过终审 FINAL APPROVED、原地更新 Google Drive（`1bUeJnlU54_WFj_0NzVKsyhcPL1R0onbV`）并刷新 OPEN PR #141（`stage:approved` · 保持 OPEN 等用户审看）；L09–L17 全 9 集 Step ① 剧本分镜 9/9 过审；L09–L12 Step ② 金标音频 4/9 交付；双线并进：L10 Gold Act 1–4 过审（4/7），L11 Gold Act 1–3 编码中**
+> 更新时间：2026-12-04 13:28 (UTC+8) · **L09 Gold（43.85m · PR #141）与 L10 Gold（44.70m · PR #142 · AV Δ `0.00ms`）均已通过终审 FINAL APPROVED、原地更新 Google Drive 并挂 `stage:approved`（均保持 OPEN 等用户审看）；L09–L17 Step ① 剧本分镜 9/9 过审；L09–L14 Step ② 金标音频 6/9 交付（L15 制作中）；双线并进：L11 Gold Act 1–3 全绿一次过（3/7，Act 4 启动编码），`@prod-even` 已无缝切入 L12 Gold**
 
 ## 1. 唯一主干分支与底座升级
 
@@ -35,7 +35,7 @@
 
 ---
 
-## 4. 已终审通过的 OPEN 终版正片 PR（L04–L08 · 均标 `stage:approved` · **严禁自动合入 `main`**）
+## 4. 已终审通过的 OPEN 终版正片 PR（L04–L10 · 均标 `stage:approved` · **严禁自动合入 `main`**）
 
 | 讲次 | OPEN PR | 分支 / HEAD | 完整正片母片（1080p60） | GCS & Google Drive 交付 | 审片报告与状态 |
 | :--- | :---: | :--- | :--- | :--- | :--- |
@@ -45,22 +45,22 @@
 | **L07** | **PR #139** | `feat/l07-40m-scaffold` (`ae56df4`) | `166,386f` · `46.22m` · AV Δ `0.0ms` (`172M/181M`) | GCS + Drive `1ZhxN6K86gJ9ojWk-rli2Q9otThHdGxHw` | **OPEN / `stage:approved`**（7/7 R1 + 4 处微调 + 终审留痕；`reviews/l07/final-assembly-r1.md`） |
 | **L08** | **PR #140** | `feat/l08-40m-scaffold` (`b364d58`) | `173,240f` · `48.12m` · AV Δ `0.3ms` (`189M/199M`) | GCS + Drive `1oRLk40oBmaSfZhvqXDbp-Oog823SXbQL` | **OPEN / `stage:approved`**（7/7 过审 + 739 字幕 0 折行 + 终审留痕；`reviews/l08/final-assembly-r1.md`；**L05–L08 黄金音画基线**） |
 | **L09** | **PR #141** | `feat/l09-40m-scaffold` (`60fa8ef`) | `157,868f` · `43.85m` · AV Δ `0.33ms` (`175M/182M`) | GCS + Drive `1bUeJnlU54_WFj_0NzVKsyhcPL1R0onbV`（已原地覆盖） | **OPEN / `stage:approved`**（**L09 Gold 7/7 幕从零精工重建 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.7 LUFS / LRA 3.7 LU`，跨幕暖纸 `>= 7.3m`；`reviews/l09/full-gold-final.md`） |
+| **L10** | **PR #142** | `feat/l10-40m-scaffold` (`5b7831f`) | `160,917f` · `44.70m` · AV Δ `0.00ms` (`166M/173M`) | GCS + Drive `1ViZIKfiMXG_CUUhT5fy7emjhAVdeeAyq`（已原地覆盖） | **OPEN / `stage:approved`**（**L10 Gold 7/7 幕从零精工重建 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.8 LUFS / LRA 3.6 LU`，跨幕暖纸 `>= 7.56m`；`reviews/l10/full-gold-final.md`） |
 
 ---
 
-## 5. L10–L17 Gold 全量精工重建与双线推进（进行中）
+## 5. L11–L17 Gold 全量精工重建与双线推进（进行中）
 
-> - **里程碑**：**L09–L17 Step ① 剧本与 L08 级分镜审计 9/9 全部过审**；**L09 Gold 全集 FINAL APPROVED 并刷新 OPEN PR #141 + Drive**；L09–L12 Step ② 金标 3.8 TTS + PR #184 极克制 BGM + 升级版 Pause-DP 词级对齐全部交付（L13 制作中）。
-> - **双线并发**：奇数队列 `@prod`（`L09✅ → L11(Act1–3编码中) → L13 → L15 → L17`）；偶数队列 `@prod-even`（`L10(Act1–4✅, Act5–6编码中) → L12(音频就绪) → L14 → L16`）。
+> - **里程碑**：**L09–L17 Step ① 剧本与 L08 级分镜审计 9/9 全部过审**；**L09 Gold（PR #141）与 L10 Gold（PR #142）均已 FINAL APPROVED 并原地刷新 Drive**；L09–L14 Step ② 金标 3.8 TTS + PR #184 极克制 BGM + 升级版 Pause-DP 词级对齐全部交付（L15 制作中）。
+> - **双线并发**：奇数队列 `@prod`（`L09✅ → L11(Act1–3✅, Act4编码中) → L13(音频就绪) → L15 → L17`）；偶数队列 `@prod-even`（`L10✅ → L12(启动中) → L14(音频就绪) → L16`）。
 
 | 讲次 | OPEN PR / 分幕 Issues | Step ① 剧本分镜 / Step ② 金标音轨 | Google Drive ID | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| **L10** | **PR #142** (`stage:in-progress` · OPEN) | Step ① ✅ · Step ② ✅ (`158,317f`) | `1ViZIKfiMXG_CUUhT5fy7emjhAVdeeAyq` | **Act 1–4 APPROVED (`4/7`)**；Act 5–6 并发编码中（`@prod-even`） |
-| **L11** | **PR #143** (`stage:in-progress` · OPEN) | Step ① ✅ · Step ② ✅ (`162,604f`) | `1zu4-phd5acDcoIUKqIggl2eNInSsR-5n` | **脚手架 `25fa314` 就绪，Act 1–3 并发编码中**（`@prod`） |
-| **L12** | **PR #144** (`stage:in-progress` · OPEN) | Step ① ✅ · Step ② ✅ (`165,566f`) | `12EDwmudJM23mod6DxkU8OJy4s69jp_nj` | 音轨/BGM/Pause-DP 就绪，L10 完结后 `@prod-even` 接棒 |
-| **L13** | Issues **`#147–#153`** (Act 1–7) | Step ① ✅ · Step ② `@audio-gold` 制作中 | *(待总装上传)* | 等 Step ② 金标音轨就绪后 `@prod` 接棒 |
-| **L14** | Issues **`#154–#160`** (Act 1–7) | Step ① ✅ · Step ② 排队中 | *(待总装上传)* | 等 Step ② 金标音轨 |
-| **L15** | Issues **`#161–#167`** (Act 1–7) | Step ① ✅（0 触碰封存 `lectures/l15-upper/`） | *(待总装上传)* | 等 Step ② 金标音轨 |
+| **L11** | **PR #143** (`stage:in-progress` · OPEN) | Step ① ✅ · Step ② ✅ (`162,604f`) | `1zu4-phd5acDcoIUKqIggl2eNInSsR-5n` | **Act 1–3 R1 全绿 APPROVED (`3/7`)**；Act 4 启动 Codex 编码中（`@prod`） |
+| **L12** | **PR #144** (`stage:in-progress` · OPEN) | Step ① ✅ · Step ② ✅ (`165,566f`) | `12EDwmudJM23mod6DxkU8OJy4s69jp_nj` | L10 完结后 `@prod-even` 已无缝接棒启动 L12 Gold |
+| **L13** | Issues **`#147–#153`** (Act 1–7) | Step ① ✅ · Step ② ✅ (`#301` 交付) | *(待总装上传)* | 金标音轨/BGM/Pause-DP 就绪，L11 完结后 `@prod` 接棒 |
+| **L14** | Issues **`#154–#160`** (Act 1–7) | Step ① ✅ · Step ② ✅ (`#311` 交付，`168,768f`) | *(待总装上传)* | 金标音轨/BGM/Pause-DP 就绪，L12 完结后 `@prod-even` 接棒 |
+| **L15** | Issues **`#161–#167`** (Act 1–7) | Step ① ✅（0 触碰封存 `lectures/l15-upper/`）· Step ② `@audio-gold` 制作中 | *(待总装上传)* | 等 Step ② 金标音轨 |
 | **L16** | Issues **`#168–#174`** (Act 1–7) | Step ① ✅ · Step ② 排队中 | *(待总装上传)* | 等 Step ② 金标音轨 |
 | **L17** | Issues **`#175–#181`** (Act 1–7) | Step ① ✅（Spring 2026 多模态） | *(待总装上传)* | 等 Step ② 金标音轨 |
 
