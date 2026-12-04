@@ -7,7 +7,7 @@ export function kaggle(g: Stage, b: Clock) {
   const data=on(b,'data'), validate=on(b,'validation'), artifact=on(b,'artifact');
   const metric=on(b,'metric'), ranks=on(b,'rank'), spread=on(b,'spread',41);
   ink(g,'MLE-bench',217,144,49,1,'left');
-  anchor(g,'七十五场真实 Kaggle 竞赛','75 Kaggle Competitions',1700,148,32,
+  anchor(g,'75 场真实 Kaggle 竞赛','75 Kaggle Competitions',1700,148,32,
     on(b,'seventyFive')*until(b,'validation'),'right');
 
   glass(g,[218,217,394,410],P.blue);

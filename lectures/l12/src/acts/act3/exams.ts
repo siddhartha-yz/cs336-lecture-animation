@@ -131,7 +131,7 @@ export function mmluPrompt(g: Stage, b: Clock) {
   bracket(g, left, right, 718, 12, .7 + .3 * prompt);
   const generator = on(b, 'fluent') * until(b, 'prompt');
   ink(g, 'English text completion', cx, 766, 27, generator, P.lightCyan);
-  anchor(g, b, '五十七门学科广博知识 · 57 Academic Subjects', 220, 800, 'subjects', 'prompt');
+  anchor(g, b, '57 门学科广博知识 · 57 Academic Subjects', 220, 800, 'subjects', 'prompt');
   anchor(g, b, '少样本上下文提示作答 · GPT-3 Few-Shot Prompting', right, 784, 'prompt', 'knowledge', 'right', 31);
   anchor(g, b, '实测世界知识与推理 · Tests Knowledge & Reasoning', 225, 795, 'knowledge');
   source(g, 'Hendrycks et al., 2020 · MMLU', on(b, 'year'));

@@ -146,7 +146,7 @@ export function diamondReview(g: Stage, b: Clock) {
   g.path([[284, 687], [291, 703], [298, 732], [307, 703], [311, 687]], inkBlack, 1.3, cut);
   print('GPQA Diamond', 349, 710, 30, entry);
   source(g, 'Rein et al., 2023', 1, 1654, 727, inkBlack);
-  anchor(g, b, '六十一位博士重人力出题 · 61 PhD Contractors', 228, 95, 'authors', 'second', 'left', 31);
+  anchor(g, b, '61 位博士重人力出题 · 61 PhD Contractors', 228, 95, 'authors', 'second', 'left', 31);
   anchor(g, b, '双专家复核认可答案键 · 2 Experts Agree on Key', 1688, 96, 'both', 'one', 'right', 31);
   anchor(g, b, '谷歌外行至多一人答对 · ≤ 1 Google Non-Expert Correct', 1688, 823, 'one', undefined, 'right', 32);
   // The outgoing frozen question occupies the future table rulings. Let its
@@ -189,7 +189,7 @@ export function gpqaBaselines(g: Stage, b: Clock) {
   ink(g, 'Classroom snapshot', 1694, 635, 22, on(b, 'today'), P.lightCyan, 'right');
   bracket(g, L, R, 742, 10, on(b, 'scaling'));
   ink(g, 'Scaling curves', 230, 810, 29, on(b,'scaling'), P.green, 'left');
-  anchor(g, b, '博士六十五外行三十四 · PhDs 65% vs Google 34%', 229, 808, 'outsideScore', 'top', 'left', 32);
-  anchor(g, b, 'GPT-4 三十九今飙九十四 · GPT-4 39% → Live ~94%', 1697, 808, 'top', 'small', 'right', 32);
+  anchor(g, b, '博士 65% 外行 34% · PhDs 65% vs Google 34%', 229, 808, 'outsideScore', 'top', 'left', 32);
+  anchor(g, b, 'GPT-4 39% 今飙 ~94% · GPT-4 39% → Live ~94%', 1697, 808, 'top', 'small', 'right', 32);
   anchor(g, b, '饱和卷仍助小模型迭代 · Still Useful for Small Models', 1697, 808, 'small', undefined, 'right', 32);
 }

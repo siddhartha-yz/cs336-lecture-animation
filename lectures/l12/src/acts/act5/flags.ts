@@ -5,7 +5,7 @@ export function flagEvidence(g: Stage, b: Clock) {
   const forty=on(b,'forty'), sandbox=on(b,'sandbox'), flag=on(b,'flag');
   const exact=on(b,'exact'), human=on(b,'first');
   ink(g,'CyBench',216,146,52,1,'left');
-  anchor(g,'四十项真实夺旗攻防','40 Capture-the-Flag Tasks',1698,149,32,forty*until(b,'binary'),'right');
+  anchor(g,'40 项真实夺旗攻防','40 Capture-the-Flag Tasks',1698,149,32,forty*until(b,'binary'),'right');
   ink(g,'40',229,251,70,forty,'left',P.lightCyan,'number');
   ink(g,'CTF challenges',351,260,35,1,'left');
   // Five rows of eight are the forty distinct tasks, independent of success rate.
@@ -54,7 +54,7 @@ export function flagEvidence(g: Stage, b: Clock) {
 export function saturation(g: Stage, b: Clock) {
   const early=on(b,'ten'), full=on(b,'full'), late=travel(b,'year','full');
   ink(g,'CyBench',217,134,49,1,'left');
-  anchor(g,'早期最强仅解约一成','Early Best ~10% Solved',1696,146,31,
+  anchor(g,'早期最强仅解约 10%','Early Best ~10% Solved',1696,146,31,
     on(b,'launch')*until(b,'year'),'right');
   ink(g,'Challenges solved',218,196,35,1,'left');
   bracket(g,219,1692,237,15,mix(.43,1,on(b,'saturation')),P.blue);
@@ -71,7 +71,7 @@ export function saturation(g: Stage, b: Clock) {
   }
   bracket(g,start,start+3*pitch+w,416,-13,early*(1-full),P.cyan);
   bracket(g,start,start+39*pitch+w,416,-13,full,P.green);
-  anchor(g,'如今四十题已全线通关','Fully Solved by 2026',1698,147,31,full*until(b,'limit'),'right');
+  anchor(g,'如今 40 题已全线通关','Fully Solved by 2026',1698,147,31,full*until(b,'limit'),'right');
 
   ink(g,'Action',231,533,33,1,'left');
   ink(g,'Environment',231,649,31,1,'left');

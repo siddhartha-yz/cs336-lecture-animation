@@ -4,7 +4,7 @@ import {Stage, Clock, P, between, caliper, cell, glass, ink, mix, on, packet,
 export function billionWord(g: Stage, b: Clock) {
   const dataset = on(b, 'billion'), old = on(b, 'old', 16), result = on(b, 'thirty', 24);
   ink(g, '1BW · News text', 215, 109, 39, until(b, 'billion'), 'left');
-  ink(g, '十亿词新闻语料基准 · One Billion Word Benchmark', 215, 109, 35,
+  ink(g, '10 亿词新闻语料基准 · One Billion Word Benchmark', 215, 109, 35,
     dataset * until(b, 'thirty'), 'left');
   ink(g, 'One Billion Word Benchmark', 215, 109, 34, result, 'left');
   ink(g, 'Test PPL', 220, 197, 33, 1, 'left');
@@ -30,7 +30,7 @@ export function billionWord(g: Stage, b: Clock) {
   const arrowX = 979;
   g.line([arrowX, oldY + 10, arrowX, mix(oldY + 10, newY, result)], P.gold, 3.2, result, true, true);
   g.line([arrowX + 21, newY, right - 17, newY], P.gold, 1.6, result, false, true, true);
-  ink(g, '困惑度从五十一降到三十 · PPL Drops 51.3 → 30.0', 1698, 135, 30,
+  ink(g, '困惑度从 51.3 降到 30.0 · PPL Drops 51.3 → 30.0', 1698, 135, 30,
     result * until(b, 'proof'), 'right', P.gold);
 
   ink(g, 'n-gram / Hybrid', left + w / 2, 661, 32, mix(.65, 1, on(b, 'ngram')));
@@ -68,7 +68,7 @@ export function webText(g: Stage, b: Clock) {
   caliper(g, 218, 683, 660, -18, old);
   ink(g, 'Dedicated training splits', 451, 718, 29, old);
 
-  ink(g, '四十 GB 网页语料训练 · 40 GB WebText (Reddit)', 1700, 113, 34,
+  ink(g, '40 GB 网页语料训练 · 40 GB WebText (Reddit)', 1700, 113, 34,
     on(b, 'forty') * until(b, 'ood'), 'right');
   const webAlpha = mix(.44, 1, web);
   glass(g, [832, 187, 868, 113], P.blue, webAlpha);
@@ -82,7 +82,7 @@ export function webText(g: Stage, b: Clock) {
   glass(g, [1055, 391, 464, 108], P.gold, mix(.50, 1, on(b, 'model')));
   ink(g, 'GPT-2', 1091, 445, 44, mix(.65, 1, on(b, 'model')), 'left');
   ink(g, '≈1.5B', 1485, 445, 39, on(b, 'billion', 18), 'right', P.gold, 'number');
-  ink(g, '十五亿参 GPT-2 零样本 · GPT-2 1.5B Zero-Shot', 1700, 344, 29,
+  ink(g, '1.5B GPT-2 零样本 · GPT-2 1.5B Zero-Shot', 1700, 344, 29,
     zero * until(b, 'ood'), 'right');
   const xs = [921, 1287, 1610];
   testSets.forEach((name, i) => {
@@ -131,7 +131,7 @@ export function reversal(g: Stage, b: Clock) {
     ink(g, i ? 'Zero-shot GPT-2' : 'In-dist. SOTA', x, 624, 25, mix(.60, 1, large));
   }
   g.line([1157, base, 1699, base], P.axis, 1.7, 1, false, true);
-  ink(g, '十亿词仍落后同分布冠 · 1BW Trails In-Dist SOTA', 1700, 678, 29, specialist, 'right');
+  ink(g, '10 亿词仍落后同分布冠 · 1BW Trails In-Dist SOTA', 1700, 678, 29, specialist, 'right');
 
   // The join is unresolved. Neither membership nor an overlap fraction is known.
   const web = on(b, 'web');

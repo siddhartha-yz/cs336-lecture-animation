@@ -56,9 +56,9 @@ export function repository(g: Stage, b: Clock) {
   bracket(g,782,1697,735,-15,original);
   anchor(g,'交付可运行代码补丁','Submit Working Code Patch',1698,772,31,
     on(b,'submit')*until(b,'original'),'right');
-  anchor(g,'两千两百九十四条问题单','2,294 Original Issues',1698,775,31,
+  anchor(g,'2,294 条问题单','2,294 Original Issues',1698,775,31,
     issues*until(b,'repos'),'right');
-  anchor(g,'十二个 Python 真实仓库','12 Python Repositories',216,782,31,repos);
+  anchor(g,'12 个 Python 真实仓库','12 Python Repositories',216,782,31,repos);
   credit(g,'Jimenez et al., 2023 · SWE-bench',on(b,'bench'));
 }
 
@@ -147,7 +147,7 @@ export function verified(g: Stage, b: Clock) {
   bracket(g,1204,1609,568,-16,mix(.35,1,on(b,'curated')),P.green);
   glass(g,[1117,647,580,87],P.coral,mix(.36,1,separate));
   ink(g,'≠  2,294 original issues',1407,691,37,on(b,'original'));
-  anchor(g,'两年从一成六冲到九成三','~16% (2024) → ~93% (2026)',218,783,30,
+  anchor(g,'两年从 16% 冲到 93%','~16% (2024) → ~93% (2026)',218,783,30,
     high*until(b,'curated'));
   anchor(g,'复核子集独立计算分母','Separate Curated Subset',1697,783,32,
     on(b,'curated'),'right');

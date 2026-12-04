@@ -15,7 +15,7 @@ export const referenceJudge: Scene = (g,b) => {
   const count=on(b,'count'), corpus=on(b,'fixed'), paired=on(b,'baseline');
   type(g,'AlpacaEval',220,126,45,mix(.68,1,on(b,'alpaca')),P.white,'left');
   type(g,'2023',480,127,33,on(b,'year'),P.gold,'left','number');
-  type(g,'八百零五条固定指令集 · 805 Fixed Instructions',218,746,29,
+  type(g,'805 条固定指令集 · 805 Fixed Instructions',218,746,29,
     count*until(b,'referenceName'),P.white,'left');
   glass(g,[218,220,387,455],P.blue);
   type(g,'Instruction bank',251,271,35,1,P.white,'left');

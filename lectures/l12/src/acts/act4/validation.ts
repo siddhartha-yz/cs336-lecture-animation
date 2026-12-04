@@ -56,14 +56,14 @@ export const metric: Scene = (g,b) => {
   glass(g,[1158,591,544,123],P.blue);
   type(g,'Model-set rank correlation',1430,628,29,mix(.68,1,corr));
   type(g,'≠  Per-item agreement',1430,676,29,corr);
-  type(g,'长度控制版相关零点九八 · r = 0.98 With Arena',1702,777,30,
+  type(g,'长度控制版相关 0.98 · r = 0.98 With Arena',1702,777,30,
     corr*until(b,'outgrow'),P.white,'right');
   source(g,'Dubois et al., 2024',corr);
 };
 
 export const wildBench: Scene = (g,b) => {
   const tasks=on(b,'tasks'), million=on(b,'million'), list=on(b,'checklist');
-  type(g,'百万对话抽一千零二十四 · 1,024 From 1M Real Chats',216,132,30,
+  type(g,'百万对话抽 1,024 条 · 1,024 From 1M Real Chats',216,132,30,
     tasks*until(b,'checklist'),P.white,'left');
   type(g,'WildBench',218,221,45,1,P.white,'left');
   type(g,'1,000,000',218,307,49,million,P.white,'left','number');
@@ -116,7 +116,7 @@ export const wildBench: Scene = (g,b) => {
   contact(g,back,loop,P.gold);
   type(g,'r = 0.95',1482,445,63,corr,P.gold,'center','number');
   type(g,'Is Arena ground truth?',1486,695,29,on(b,'why'));
-  type(g,'相关零点九五隐含循环 · r = 0.95 & Circularity',1700,785,28,on(b,'arena'),P.white,'right');
+  type(g,'相关 0.95 隐含循环 · r = 0.95 & Circularity',1700,785,28,on(b,'arena'),P.white,'right');
   source(g,'Lin et al., 2024 · WildBench',on(b,'bench'));
 };
 

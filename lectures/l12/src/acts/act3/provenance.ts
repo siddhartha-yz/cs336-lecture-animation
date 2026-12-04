@@ -112,8 +112,8 @@ export function lastExam(g: Stage, b: Clock) {
   route(g,keep,P.green,on(b,'frontier',65),filter);
   g.line([685,636,654,636],P.green,2.4,filter,true);
   ink(g,'Retained',839,681,27,review,P.green);
-  anchor(g,b,'两千五百道多模态难题 · 2,500 Multimodal Items',229,799,'count','experts','left',31);
-  anchor(g,b,'五十万奖金加论文署名 · $500K Pool + Co-Authorship',1697,151,'credit','review','right',31);
+  anchor(g,b,'2,500 道多模态难题 · 2,500 Multimodal Items',229,799,'count','experts','left',31);
+  anchor(g,b,'$500K 奖金加论文署名 · $500K Pool + Co-Authorship',1697,151,'credit','review','right',31);
   anchor(g,b,'前沿模型筛除易解题 · Filtered by Frontier Models',1697,783,'filter',undefined,'right',31);
   source(g,'Phan et al., 2025 · HLE',on(b,'hle'));
 }
@@ -195,5 +195,5 @@ export function privateExam(g: Stage, b: Clock) {
   bracket(g,1216,1696,735,12,queries);
   anchor(g,b,'保留永不公开私有题库 · Private Held-Out Split',1695,144,'private','trust','right',31);
   anchor(g,b,'接口测试仍须信任厂商 · API Query Privacy Trust',1695,793,'trust','digits','right',32);
-  anchor(g,b,'从个位数攀升至六四点七 · Single Digits → 64.7%',234,831,'score',undefined,'left',32);
+  anchor(g,b,'从个位数攀升至 64.7% · Single Digits → 64.7%',234,831,'score',undefined,'left',32);
 }

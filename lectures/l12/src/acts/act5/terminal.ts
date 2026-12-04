@@ -39,7 +39,7 @@ export function shell(g: Stage, b: Clock) {
     ink(g,label,1190,y-7,32,1,'left');
     tally(g,1191,y+37,n,color,a);
   }
-  anchor(g,'九十三人众包八十九任务','93 Contributors, 89 Tasks',1697,572,29,people*until(b,'week'),'right');
+  anchor(g,'93 人众包 89 项任务','93 Contributors, 89 Tasks',1697,572,29,people*until(b,'week'),'right');
 
   ink(g,'Human time',217,636,36,1,'left');
   const x0=529, week=1654, y=661;
@@ -56,7 +56,7 @@ export function shell(g: Stage, b: Clock) {
   ink(g,'1 day',x(24),716,26,on(b,'hour'));
   ink(g,'> 1 week',1697,716,32,on(b,'week'),'right');
   bracket(g,217,1699,767,-13,on(b,'interface'),P.blue);
-  anchor(g,'人类耗时一小时至超一周','1 Hour to Over 1 Week',1698,805,30,on(b,'week'),'right');
+  anchor(g,'人类耗时 1 小时至超 1 周','1 Hour to Over 1 Week',1698,805,30,on(b,'week'),'right');
 }
 
 type BoardState = {separation: number; weight: number; tasks: number; mask: number; scaffold: number};

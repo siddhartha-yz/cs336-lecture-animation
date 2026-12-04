@@ -120,7 +120,7 @@ export function alwaysOne(g: Stage, b: Clock) {
   ink(g, 'p = 1.0', 1088, 274, 26, on(b, 'always'), P.white, 'left', 'sample', 'mono');
   ink(g, 'return p', 1088, 324, 26, on(b, 'pOne'), P.white, 'left', 'sample', 'mono');
   ink(g, 'ln(1) = 0', 1472, 295, 30, on(b, 'logZero'), P.gold);
-  anchor(g, '恒报概率一', 'Dummy Returns p = 1', 1670, 111, 29, on(b, 'always'), 'right');
+  anchor(g, '恒报概率 1', 'Dummy Returns p = 1', 1670, 111, 29, on(b, 'always'), 'right');
   ink(g, 'Σ P = |V| > 1', 1240, 754, 30, on(b, 'fake'), P.coral);
   ink(g, 'PPL =', 1549, 754, 35, on(b, 'ppl'), P.gold, 'right');
   ink(g, '1', 1597, 754, 35, on(b, 'fake'), P.gold);

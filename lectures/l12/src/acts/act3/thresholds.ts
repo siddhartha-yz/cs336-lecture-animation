@@ -47,8 +47,8 @@ export function mmluCeiling(g: Stage, b: Clock) {
   bracket(g, cx - 56, cx - 8, 510, 8, look);
   ink(g, 'Key  B', cx, 549, 26, look);
   ink(g, 'Prediction ≠ key', cx, 722, 31, on(b, 'helm'), P.coral, 'center', 'formula');
-  anchor(g, b, '四选一蒙题线百分之二十五 · 25% Chance Baseline', 237, 821, 'chance', 'nineties', 'left', 31);
-  anchor(g, b, '原版 MMLU 冲进九十分见顶 · Saturated Into the 90s', 605, 112, 'nineties', 'inspect', 'left', 30);
+  anchor(g, b, '四选一蒙题线 25% · 25% Chance Baseline', 237, 821, 'chance', 'nineties', 'left', 31);
+  anchor(g, b, '原版 MMLU 冲进 90+ 见顶 · Saturated Into the 90s', 605, 112, 'nineties', 'inspect', 'left', 30);
   anchor(g, b, '逐题翻看预测仍具启发 · Inspect Per-Question Errors', 1695, 814, 'inspect', undefined, 'right', 31);
 }
 
@@ -120,9 +120,9 @@ export function proBench(g: Stage, b: Clock) {
   g.path([[axisX + 13, y1], [axisX + 32, y1], [axisX + 32, y2], [axisX + 13, y2]], P.gold, 3.2, low, true);
   ink(g, '−16 pp', 1554, y1, 43, low, P.gold);
   ink(g, '−33 pp', 1554, zero + 33 * unit, 43, high, P.gold);
-  anchor(g, b, '四选一猛扩成十选一 · 4 Choices → Up to 10 (10% Chance)', 982, 762, 'chance', 'chain', 'center', 30);
+  anchor(g, b, '4 选 1 猛扩成 10 选 1 · 4 Choices → Up to 10 (10% Chance)', 982, 762, 'chance', 'chain', 'center', 30);
   anchor(g, b, '允许思维链分步推理 · Chain-of-Thought Enabled', 660, 760, 'chain', 'drop', 'left', 30);
-  anchor(g, b, '跨卷正确率降十六至三十三 · 16%–33% Drop vs MMLU', 1694, 763, 'high', undefined, 'right', 31);
+  anchor(g, b, '跨卷正确率降 16%–33% · 16%–33% Drop vs MMLU', 1694, 763, 'high', undefined, 'right', 31);
   source(g, 'Wang et al., 2024 · MMLU-Pro', on(b, 'pro'));
 }
 
@@ -172,7 +172,7 @@ export function movingTarget(g: Stage, b: Clock) {
   glass(g,[sx-41,sy-95,82,66],P.blue,sheet);
   for(let i=0;i<4;i++) tile(g,[sx-22+i%2*27,sy-82+(i<2?0:23),17,14],P.cyan,sheet);
   g.line([sx,sy-27,sx,sy-6],P.lightCyan,1.7,sheet,false,true);
-  anchor(g, b, '初版难度打回约三成三 · MMLU-Pro Launch: ~33%', 228, 838, 'start', 'live', 'left', 30);
-  anchor(g, b, '两年狂奔逼近约八成八 · Climbed Back to ~88%', 233, 837, 'live', 'stairs', 'left', 30);
+  anchor(g, b, '初版难度打回约 33% · MMLU-Pro Launch: ~33%', 228, 838, 'start', 'live', 'left', 30);
+  anchor(g, b, '两年狂奔逼近约 88% · Climbed Back to ~88%', 233, 837, 'live', 'stairs', 'left', 30);
   anchor(g, b, '迫使考卷直奔博士深水区 · Escalating to PhD Territory', 1694, 836, 'stairs', undefined, 'right', 30);
 }
