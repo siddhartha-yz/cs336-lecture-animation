@@ -89,7 +89,10 @@ function errorAxes(g:Stage,a:number) {
 }
 function boundFormula(g:Stage,x:number,y:number,a:number) {
   // Typeset a fraction *inside* the radical: m divides the logarithm before the square root.
-  text(g,'ε(ĥ)  ≤  ε̂(ĥ)  +  2',x,y,37,a,'left',P.white,'formula');
+  // Draw an explicit centered circumflex over the empirical-error ε so Skia never shifts U+0302 into "(".
+  text(g,'ε(ĥ)  ≤  ε(ĥ)  +  2',x,y,37,a,'left',P.white,'formula');
+  const hatX=x+154.3;
+  g.path([[hatX-6.5,y-12.5],[hatX,y-19.5],[hatX+6.5,y-12.5]],P.white,2.1,a);
   const root=x+354;
   g.path([[root,y+6],[root+10,y+3],[root+19,y+25],[root+30,y-60],[root+232,y-60]],P.white,2.6,a);
   text(g,'log(2k/δ)',root+132,y-21,31,a,'center',P.white,'formula');
@@ -185,9 +188,9 @@ export function ceiling(g:Stage,b:Clock) {
   // An enlarged reading of the same two jaws. The m₀ caliper stays fixed even
   // when a separate green cursor follows the forecast for a bigger training set.
   const rulerX=272,top=231,bot=623;
-  g.data([rulerX-15,top-10,533,20],P.gold,.87*a*leave);
-  g.data([rulerX-15,bot-9,533,18],P.green,.86*measured);
-  g.items.push({kind:'rect',box:[rulerX+32,top+13,470,bot-top-25],fill:P.magenta,st:0,a:.32*gap*leave,main:true});
+  g.data([rulerX-15,top-10,549,20],P.gold,.87*a*leave);
+  g.data([rulerX-15,bot-9,549,18],P.green,.86*measured);
+  g.items.push({kind:'rect',box:[rulerX+32,top+13,486,bot-top-25],fill:P.magenta,st:0,a:.32*gap*leave,main:true});
   g.line([rulerX,top,rulerX,bot],P.white,2.6,a,false,true);
   for(let i=0;i<=16;i++){
     const y=mix(top,bot,i/16);
@@ -195,7 +198,7 @@ export function ceiling(g:Stage,b:Clock) {
   }
   ring(g,mix(552,735,travel(b,'ceiling','error')),top,12,P.gold,appear(b,'ceiling')*leave);
   sample(g,735,bot,P.green,measured,9);
-  text(g,'最坏情况天花板 · Worst-Case Ceiling',330,314,29,appear(b,'ceiling'),'left');
+  text(g,'最坏情况天花板 · Worst-Case Ceiling',330,314,25,appear(b,'ceiling'),'left');
   text(g,'ε(bound) − ε(test)',330,425,38,gap,'left',P.white,'formula');
   const readGap=travel(b,'inside','curve');
   g.line([885,top+24,885,bot-24],P.magenta,1.8,gap);

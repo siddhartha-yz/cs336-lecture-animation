@@ -73,7 +73,7 @@ export function bankoBrill(g:Stage,b:Clock) {
 export function translation(g:Stage,b:Clock) {
   const a=appear(b,'other'), parallel=appear(b,'corpus'),bleu=appear(b,'bleu');
   const score=travel(b,'bleu','fit'), power=appear(b,'power'),three=appear(b,'three',20);
-  const four=appear(b,'four',24), bTerm=appear(b,'shift',24);
+  const four=ease((b.frame-(b.row.cues.four-18))/24), bTerm=appear(b,'shift',24);
   text(g,'机器翻译平行语料 · Parallel Corpus & BLEU ↑',219,151,30,parallel*retire(b,'cubic'),'left');
   glass(g,[218,221,607,145],P.cyan,a);
   text(g,'EN   Scaling laws predict loss.',247,262,28,a,'left',P.white,'sample');
@@ -122,7 +122,7 @@ export function translation(g:Stage,b:Clock) {
   trace(g,t=>[x(t),B-47-244*(1-(1+6*t)**(-.88))],P.gold,shapes,0,mix(.35,1,explore),4);
   trace(g,t=>[x(t),B-47-250*(1-Math.exp(-2.7*t))],P.cyan,shapes,0,mix(.35,1,explore),3,true);
   text(g,'BLEU Score ↑',L,180,39,bleu,'left');
-  text(g,'EN → DE',R+9,183,26,bleu,'right');
+  text(g,'EN → FR',R+9,183,26,bleu,'right');
   text(g,'Parallel Corpus Size',R+10,755,29,parallel,'right');
   for(const tick of [15,18,21]){
     const yy=y(tick/100);g.line([L-8,yy,L,yy],P.axis,1.5,bleu);
