@@ -4120,22 +4120,85 @@
     {
       "id": "three_of_five",
       "kind": "body",
-      "title": "three of five",
-      "apparatus": "lanes",
+      "title": "交集与并集",
+      "apparatus": "venn",
       "frames": 2441,
       "stableFrames": [
         1133,
-        2075
+        2381
       ],
       "cues": {
-        "focus": 1093,
+        "metric": 783,
+        "intersection": 1047,
+        "union": 1173,
+        "setA": 1309,
+        "setB": 1477,
+        "shared": 1711,
+        "total": 1857,
+        "ratio": 1995,
+        "scale": 2151,
+        "identical": 2347,
         "speechEnd": 2441
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "divided",
-          "wordFrame": 1093,
+          "cue": "metric",
+          "word": "Jaccard",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intersection",
+          "word": "intersection",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "union",
+          "word": "union",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "setA",
+          "word": "A",
+          "wordFrame": 1309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "setB",
+          "word": "B",
+          "wordFrame": 1477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "three",
+          "wordFrame": 1711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "five",
+          "wordFrame": 1857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "three-fifths",
+          "wordFrame": 1995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "ranging",
+          "wordFrame": 2151,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "word": "identical",
+          "wordFrame": 2347,
           "kind": "highlight"
         }
       ],
@@ -4195,22 +4258,78 @@
     {
       "id": "wanted_collisions",
       "kind": "body",
-      "title": "wanted collisions",
-      "apparatus": "lanes",
+      "title": "为碰撞而设计",
+      "apparatus": "hash-buckets",
       "frames": 2135,
       "stableFrames": [
         1015,
-        1815
+        2075
       ],
       "cues": {
-        "focus": 975,
+        "threshold": 255,
+        "pairs": 471,
+        "minimum": 864,
+        "reverse": 1089,
+        "ordinary": 1191,
+        "avoid": 1395,
+        "random": 1599,
+        "collide": 1731,
+        "identity": 1911,
         "speechEnd": 2135
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Notice",
-          "wordFrame": 975,
+          "cue": "threshold",
+          "word": "exceeds",
+          "wordFrame": 255,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairs",
+          "word": "every pair",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minimum",
+          "word": "MinHash",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reverse",
+          "word": "inversion",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ordinary",
+          "word": "hash tables",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "avoid",
+          "word": "avoid",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "random",
+          "word": "random",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collide",
+          "word": "collisions",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "probability",
+          "wordFrame": 1911,
           "kind": "highlight"
         }
       ],
@@ -4275,22 +4394,71 @@
     {
       "id": "first_row_question",
       "kind": "question",
-      "title": "first row question",
-      "apparatus": "lanes",
+      "title": "首行之问",
+      "apparatus": "permutation",
       "frames": 1986,
       "stableFrames": [
         907,
-        1688
+        1926
       ],
       "cues": {
-        "focus": 867,
+        "hash": 255,
+        "minA": 471,
+        "minB": 603,
+        "shuffle": 789,
+        "permutation": 1041,
+        "scan": 1195,
+        "stop": 1341,
+        "ask": 1587,
         "speechEnd": 1986
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "distinct elements",
-          "wordFrame": 867,
+          "cue": "hash",
+          "word": "hash function",
+          "wordFrame": 255,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minA",
+          "word": "minimum hash",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minB",
+          "word": "for set B",
+          "wordFrame": 603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shuffle",
+          "word": "shuffling",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "permutation",
+          "word": "permutation",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scan",
+          "word": "where each set",
+          "wordFrame": 1195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "word": "lands highest",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "why does",
+          "wordFrame": 1587,
           "kind": "highlight"
         }
       ],
@@ -4356,22 +4524,78 @@
     {
       "id": "uniform_minimum",
       "kind": "body",
-      "title": "uniform minimum",
-      "apparatus": "lanes",
+      "title": "等可能的最小行",
+      "apparatus": "outcomes",
       "frames": 1993,
       "stableFrames": [
         925,
-        1694
+        1933
       ],
       "cues": {
-        "focus": 885,
+        "equal": 309,
+        "cases": 601,
+        "intersection": 749,
+        "both": 919,
+        "match": 1165,
+        "unique": 1249,
+        "split": 1527,
+        "ratio": 1659,
+        "jaccard": 1917,
         "speechEnd": 1993
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "three",
-          "wordFrame": 885,
+          "cue": "equal",
+          "word": "exact",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cases",
+          "word": "cases",
+          "wordFrame": 601,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intersection",
+          "word": "intersection",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "both",
+          "wordFrame": 919,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "match",
+          "wordFrame": 1165,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unique",
+          "word": "four",
+          "wordFrame": 1249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "disagree",
+          "wordFrame": 1527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "probability",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jaccard",
+          "word": "Jaccard",
+          "wordFrame": 1917,
           "kind": "highlight"
         }
       ],
@@ -4431,22 +4655,92 @@
     {
       "id": "hundred_seeds",
       "kind": "body",
-      "title": "hundred seeds",
-      "apparatus": "lanes",
+      "title": "100 个种子的实测",
+      "apparatus": "seed-grid",
       "frames": 1936,
       "stableFrames": [
         900,
-        1646
+        1876
       ],
       "cues": {
-        "focus": 860,
+        "run": 161,
+        "count": 364,
+        "trace": 561,
+        "estimate": 771,
+        "sample": 903,
+        "doc": 1128,
+        "signature": 1269,
+        "linear": 1383,
+        "noise": 1509,
+        "low": 1779,
+        "chance": 1869,
         "speechEnd": 1936
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "remembering",
-          "wordFrame": 860,
+          "cue": "run",
+          "word": "one hundred",
+          "wordFrame": 161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "count",
+          "wordFrame": 364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trace",
+          "word": "lecture trace",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimate",
+          "word": "zero point six",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "finite samples",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "doc",
+          "word": "every document",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "signature",
+          "word": "MinHash signature",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear time",
+          "wordFrame": 1383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noise",
+          "word": "collision",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "zero point three",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chance",
+          "word": "thirty percent",
+          "wordFrame": 1869,
           "kind": "highlight"
         }
       ],
@@ -4516,22 +4810,99 @@
     {
       "id": "three_bands",
       "kind": "body",
-      "title": "three bands",
-      "apparatus": "lanes",
+      "title": "将签名切成 3 带",
+      "apparatus": "band-partition",
       "frames": 1839,
       "stableFrames": [
         880,
-        1563
+        1779
       ],
       "cues": {
-        "focus": 840,
+        "diagonal": 90,
+        "threshold": 168,
+        "lsh": 516,
+        "hash": 811,
+        "independent": 858,
+        "partition": 1020,
+        "rows": 1188,
+        "twelve": 1285,
+        "slice": 1386,
+        "first": 1602,
+        "second": 1698,
+        "third": 1794,
         "speechEnd": 1839
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "n",
-          "wordFrame": 840,
+          "cue": "diagonal",
+          "word": "diagonal",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threshold",
+          "word": "threshold",
+          "wordFrame": 168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lsh",
+          "word": "Locality-Sensitive",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hash",
+          "word": "compute",
+          "wordFrame": 811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independent",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partition",
+          "word": "partition",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "word": "r",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twelve",
+          "word": "twelve",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "slice",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "one",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "five",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "third",
+          "word": "nine",
+          "wordFrame": 1794,
           "kind": "highlight"
         }
       ],
@@ -4586,22 +4957,85 @@
     {
       "id": "band_logic",
       "kind": "body",
-      "title": "band logic",
-      "apparatus": "lanes",
+      "title": "带内与、带间或",
+      "apparatus": "logic-circuit",
       "frames": 2145,
       "stableFrames": [
         992,
-        1823
+        2085
       ],
       "cues": {
-        "focus": 952,
+        "inside": 307,
+        "and": 408,
+        "every": 720,
+        "equal": 912,
+        "across": 1210,
+        "or": 1404,
+        "complete": 1530,
+        "candidate": 1668,
+        "tuple": 1950,
+        "bucket": 2117,
         "speechEnd": 2145
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "making",
-          "wordFrame": 952,
+          "cue": "inside",
+          "word": "Inside",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "and",
+          "word": "AND",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "every",
+          "word": "every",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "identically",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "across",
+          "word": "Across",
+          "wordFrame": 1210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "or",
+          "word": "OR",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "complete",
+          "word": "completely",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "candidate",
+          "word": "candidate",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tuple",
+          "word": "hashing",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bucket",
+          "word": "bucket",
+          "wordFrame": 2117,
           "kind": "highlight"
         }
       ],
@@ -4661,22 +5095,92 @@
     {
       "id": "one_band",
       "kind": "body",
-      "title": "one band",
-      "apparatus": "lanes",
+      "title": "单带命中率",
+      "apparatus": "product-bars",
       "frames": 2057,
       "stableFrames": [
         973,
-        1748
+        1997
       ],
       "cues": {
-        "focus": 933,
+        "similarity": 393,
+        "bands": 465,
+        "rows": 570,
+        "independent": 879,
+        "probability": 975,
+        "product": 1119,
+        "power": 1401,
+        "result": 1497,
+        "harsh": 1665,
+        "eighty": 1869,
+        "eleven": 1989,
         "speechEnd": 2057
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "matches",
-          "wordFrame": 933,
+          "cue": "similarity",
+          "word": "zero point eight",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bands",
+          "word": "five bands",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "word": "ten",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independent",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probability",
+          "word": "probability",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "band",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "tenth",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "zero point one",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "harsh",
+          "word": "exponentially",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eighty",
+          "word": "eighty-percent",
+          "wordFrame": 1869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eleven",
+          "word": "eleven",
+          "wordFrame": 1989,
           "kind": "highlight"
         }
       ],
@@ -4731,22 +5235,78 @@
     {
       "id": "at_least_one",
       "kind": "body",
-      "title": "at least one",
-      "apparatus": "lanes",
+      "title": "至少命中 1 带",
+      "apparatus": "complement-curve",
       "frames": 1858,
       "stableFrames": [
         889,
-        1579
+        1798
       ],
       "cues": {
-        "focus": 849,
+        "bands": 135,
+        "miss": 309,
+        "all": 531,
+        "subtract": 783,
+        "candidate": 921,
+        "example": 1251,
+        "jump": 1491,
+        "result": 1599,
+        "curve": 1767,
         "speechEnd": 1858
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "one",
-          "wordFrame": 849,
+          "cue": "bands",
+          "word": "five",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "miss",
+          "word": "misses",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "miss",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subtract",
+          "word": "Subtracting",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "candidate",
+          "word": "candidate",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "word": "zero",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jump",
+          "word": "jumps",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "zero",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curve",
+          "word": "S-shaped",
+          "wordFrame": 1767,
           "kind": "highlight"
         }
       ],
@@ -4806,22 +5366,85 @@
     {
       "id": "move_the_curve",
       "kind": "body",
-      "title": "move the curve",
-      "apparatus": "lanes",
+      "title": "移动候选率曲线",
+      "apparatus": "parameter-sweep",
       "frames": 2452,
       "stableFrames": [
         1153,
-        2084
+        2392
       ],
       "cues": {
-        "focus": 1113,
+        "baseline": 453,
+        "probeLow": 607,
+        "rows": 788,
+        "right": 1061,
+        "lowResult": 1465,
+        "bands": 1539,
+        "left": 1773,
+        "probeHigh": 1911,
+        "highResult": 2139,
+        "verify": 2319,
         "speechEnd": 2452
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "rightward",
-          "wordFrame": 1113,
+          "cue": "baseline",
+          "word": "ten bands",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probeLow",
+          "word": "0.7",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "word": "Doubling r",
+          "wordFrame": 788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "word": "shifting",
+          "wordFrame": 1061,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowResult",
+          "word": "0.008",
+          "wordFrame": 1465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bands",
+          "word": "Doubling b",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "word": "nudging",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probeHigh",
+          "word": "0.9",
+          "wordFrame": 1911,
+          "kind": "highlight"
+        },
+        {
+          "cue": "highResult",
+          "word": "0.925",
+          "wordFrame": 2139,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verified",
+          "wordFrame": 2319,
           "kind": "highlight"
         }
       ],
@@ -4896,22 +5519,85 @@
     {
       "id": "knee_location",
       "kind": "body",
-      "title": "knee location",
-      "apparatus": "lanes",
+      "title": "生产参数的拐点",
+      "apparatus": "knee",
       "frames": 2190,
       "stableFrames": [
         1033,
-        1862
+        2130
       ],
       "cues": {
-        "focus": 993,
+        "bands": 254,
+        "rows": 307,
+        "hashes": 435,
+        "zoom": 727,
+        "expect": 867,
+        "solve": 1149,
+        "threshold": 1407,
+        "single": 1749,
+        "chance": 1929,
+        "limit": 2049,
         "speechEnd": 2190
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "r",
-          "wordFrame": 993,
+          "cue": "bands",
+          "word": "twenty",
+          "wordFrame": 254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "word": "four",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hashes",
+          "word": "nine",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zoom",
+          "word": "knee",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expect",
+          "word": "expected",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solve",
+          "word": "t",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threshold",
+          "word": "zero",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "twentieth",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chance",
+          "word": "zero",
+          "wordFrame": 1929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "one",
+          "wordFrame": 2049,
           "kind": "highlight"
         }
       ],
@@ -4971,22 +5657,85 @@
     {
       "id": "across_corpora",
       "kind": "body",
-      "title": "across corpora",
-      "apparatus": "lanes",
+      "title": "跨库去重的边界",
+      "apparatus": "corpus-union",
       "frames": 2128,
       "stableFrames": [
         1069,
-        1809
+        2068
       ],
       "cues": {
-        "focus": 1029,
+        "first": 531,
+        "clean": 669,
+        "second": 765,
+        "third": 847,
+        "join": 1135,
+        "global": 1395,
+        "shared": 1541,
+        "leak": 1719,
+        "boundary": 1947,
+        "source": 2053,
         "speechEnd": 2128
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "silo",
-          "wordFrame": 1029,
+          "cue": "first",
+          "word": "FineWeb",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "internally",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "Nemotron-CC",
+          "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "third",
+          "word": "DCLM",
+          "wordFrame": 847,
+          "kind": "highlight"
+        },
+        {
+          "cue": "join",
+          "word": "concatenate",
+          "wordFrame": 1135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "global",
+          "word": "globally",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "overlapping",
+          "wordFrame": 1541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leak",
+          "word": "sneak",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "boundary",
+          "wordFrame": 1947,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
+          "word": "source",
+          "wordFrame": 2053,
           "kind": "highlight"
         }
       ],
