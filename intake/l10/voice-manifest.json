@@ -1,934 +1,687 @@
 {
-  "engine": "gemini-native-tts",
-  "model": "gemini-2.5-flash-preview-tts",
-  "voice": "Orus",
+  "lecture": "l10",
   "fps": 60,
-  "total_seconds": 2858.564,
-  "total_frames": 171506,
+  "engine": "gemini-tts",
+  "backend": "vertex",
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Orus",
+  "recording_mode": "whole-act-continuous-single-take",
+  "sample_rate": 48000,
+  "total_cues": 84,
+  "total_seconds": 2659.4496,
+  "total_frames": 159567,
   "cues": [
     {
       "id": "prompt_waits_for_an_answer",
-      "sub": "语言模型已经训练好了，现在有人递给它一段提示。权重已经固定，等在另一头的人既希望答得准确，也不想久等。听上去，这件事比当初把模型训练出来简单多了。可是训练的开销付过一次就算了，往后每有人问一个问题，你都得再付一次回答的开销。哪怕每次只省下一点，也会改变你用手上这个模型做哪些事才负担得起。",
-      "tts": "You have trained a language model and somebody hands it a prompt. The weights are fixed now, and the person at the other end wants an accurate response without a long wait. That sounds like a much simpler job than training the model in the first place. But you paid for training once, and you pay for this operation every time somebody asks a question. Even a modest saving changes what you can afford to do with a model you already have.",
-      "emotion": "E2",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/prompt_waits_for_an_answer.wav",
-      "seconds": 27.251,
-      "frames": 1635,
-      "cache_key": "49433b90e18b6edc",
-      "reused": false
+      "seconds": 30.6,
+      "frames": 1836
     },
     {
       "id": "generation_inside_training",
-      "sub": "想想哪些地方会用到这个操作。聊天助手要回答问题，代码补全系统要接着写完一行，批处理任务则可能要处理一批谁也不会逐篇去读的文档。要评测模型能不能听从指令，就得让它真的交出一份可以评判的回答。即使在强化学习里，也是先生成可能的下文，再给这些结果打分，最后才根据得分更新权重。训练这种模型的开销里，本来就有一部分是跑推理花掉的。",
-      "tts": "Think about where that operation turns up. A chat assistant has to answer, a code completion system has to finish a line, and a batch job may have to process documents that nobody will ever read individually. An evaluation of instruction following needs the model to produce something you can actually judge. Even inside reinforcement learning, you first generate possible continuations, then score them, and only then update the weights. Part of the cost of training that model is the cost of running inference.",
-      "emotion": "E2",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/generation_inside_training.wav",
-      "seconds": 35.651,
-      "frames": 2139,
-      "cache_key": "20bc848a63b5d180",
-      "reused": false
+      "seconds": 32.3333,
+      "frames": 1940
     },
     {
       "id": "four_days_of_tokens",
-      "sub": "可以用两个数感受一下规模：当时对开放人工智能公司每天处理量的估算是八万六千亿个词元，而深度求索第四代模型训练所用的词元约有三十二万亿个。按这个日处理量算，不到四天就能赶上那次训练的词元总数。这里比较的是词元个数，用不着假定训练一个词元和生成一个词元的计算成本相等。真正要紧的是，到了明天，这项服务还得把这么多活再做一遍。",
-      "tts": "For a sense of scale, take the estimate of eight point six trillion tokens a day for OpenAI and compare it with the roughly thirty two trillion training tokens for DeepSeek version four. At that daily rate you reach the training token count in less than four days. The comparison is in tokens, so it does not require a training token and a generated token to cost the same. What matters here is that tomorrow the service has to do the work again.",
-      "emotion": "E3",
+      "act": 1,
+      "kind": "number",
       "wav": "cues/four_days_of_tokens.wav",
-      "seconds": 31.651,
-      "frames": 1899,
-      "cache_key": "60b757f0a0e220f7",
-      "reused": false
+      "seconds": 28.9167,
+      "frames": 1735
     },
     {
       "id": "reader_and_agent",
-      "sub": "如果产品是聊天机器人，很容易觉得，只要输出的文字能跟上人阅读的速度就够了。换成智能体，情况就不一样了。在给用户看任何结果之前，它可以先推理一阵，调用工具，检查返回的结果，然后接着做下去。它生成的许多内容，其实是为了得到答案而做的中间工作。遇上一项棘手的请求，究竟需要多少这样的工作，并不会同样受到人类阅读速度的限制。",
-      "tts": "When the product is a chatbot, it is tempting to say that the stream only has to keep up with the person reading it. An agent changes that picture. It can reason for a while, call a tool, examine what came back, and carry on before it shows the user anything. Much of what it generates is work on the way to an answer. Human reading speed puts no comparable ceiling on how much of that work a difficult request might need.",
-      "emotion": "E2",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/reader_and_agent.wav",
-      "seconds": 29.571,
-      "frames": 1774,
-      "cache_key": "f0ecdc3199a62525",
-      "reused": false
+      "seconds": 30.3833,
+      "frames": 1823
     },
     {
       "id": "where_inference_runs",
-      "sub": "有人为自家的闭源模型提供推理服务，也有人专门为开放权重的模型提供服务，以此为业。同样一项计算，用途相差很大，做出来的软件也各有侧重。伯克利的 vLLM 是通用服务引擎，SGLang 适合智能体负载，英伟达则有面向自家硬件的专用推理工具 TensorRT。如果打算在本机的中央处理器上跑推理，llama.cpp 是常见的选择。要比较这些系统，最好先说清楚，我们究竟在看谁手上的那只钟。",
-      "tts": "There are people serving their own closed models and people building a business out of serving models with open weights. The software reflects some quite different uses of the same computation. Berkeley has v L L M for general serving, S G Lang suits agent workloads, and Nvidia has its more specialized Tensor R T stack. For inference on a local processor, llama dot C P P is a popular choice. Before comparing any of them, it helps to say whose clock we are looking at.",
-      "emotion": "E2",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/where_inference_runs.wav",
-      "seconds": 35.131,
-      "frames": 2108,
-      "cache_key": "60b0ecf1ca62403c",
-      "reused": false
+      "seconds": 32.3167,
+      "frames": 1939
     },
     {
       "id": "first_visible_token",
-      "sub": "发出请求的那一刻开始计时，第一个词元出现在眼前就停表。这段时间叫作首词元延迟，它量到的是用户体验中很特别的一段。在此之前，你面对的是一片空白，连一个可读的字也没有。等回答开始出现，你就可以一边读前一段，一边让模型在后台接着生成下一段。即便最终收到的字字相同，等第一段出现和等下文接上，感受还是不同。",
-      "tts": "Start the clock when you send a query and stop it when the first token appears. This is time to first token, and it captures a rather particular part of the experience. Up to that point you are looking at a blank space with nothing to read. Once the answer starts coming in, you can be reading one part while the model produces the next. Those two waits feel different, even if you eventually receive exactly the same words.",
-      "emotion": "E2",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/first_visible_token.wav",
-      "seconds": 28.171,
-      "frames": 1690,
-      "cache_key": "f0819483310178d3",
-      "reused": false
+      "seconds": 24.95,
+      "frames": 1497
     },
     {
       "id": "two_rates_one_stream",
-      "sub": "现在盯住一个已经开始输出的请求，量一量相邻两个词元之间隔了多少秒。换个量法，数一数服务器在一秒内给所有用户总共送出了多少个词元。前一个量叫延迟，后一个量叫吞吐量。假如任务是处理完一千万亿字节的文档，恰巧哪篇先处理完，其实无关紧要。可要是你正守着一条回答等下一个词，你在意的事情很可能正好反过来。",
-      "tts": "Now follow one request after it has started and measure the seconds between successive tokens. Compare that with counting all the tokens the server delivers to all its users in a second. The first measurement is a latency and the second is a throughput. If the job is to finish processing a petabyte of documents, it matters little which document happens to finish first. As a reader waiting for the next word in one answer, you might have the opposite preference.",
-      "emotion": "E3",
+      "act": 1,
+      "kind": "number",
       "wav": "cues/two_rates_one_stream.wav",
-      "seconds": 31.691,
-      "frames": 1901,
-      "cache_key": "4a72b2199a25475b",
-      "reused": false
+      "seconds": 29.6,
+      "frames": 1776
     },
     {
       "id": "missing_sequence_axis",
-      "sub": "这几只钟背后有个值得琢磨的问题。在监督训练中，我们明明已经能把一整条长序列送进同一个模型，让一次大矩阵乘法同时处理许多位置。到了推理时，矩阵的形状依然配得上，权重也分毫未变。假设现在需要的是给一条提示写一份长回答，而不是给许多提示各写一份短回答。究竟是什么，让我们没法再把所有待生成的位置合在同一个维度上一起并行计算？",
-      "tts": "Here is something puzzling about those clocks. During supervised training we already knew how to put a long sequence through this very same transformer, and a large matrix multiplication could handle many positions together. At inference the matrices still fit together and the weights have not changed. Suppose we want a long answer to one prompt, rather than short answers to many prompts. What prevents us from using all those positions as one big parallel dimension again?",
-      "emotion": "E1",
+      "act": 1,
+      "kind": "question",
       "wav": "cues/missing_sequence_axis.wav",
-      "seconds": 35.131,
-      "frames": 2108,
-      "cache_key": "0dade189f5568ade",
-      "reused": false
+      "seconds": 31.8833,
+      "frames": 1913
     },
     {
       "id": "known_text_unknown_text",
-      "sub": "监督训练时，某个位置要预测哪个词、前面有哪些词，所需的整段文本已经摊在桌上。因果掩码限制了每个位置可以读取的内容，但所有位置的输入确实都在，可以放进同一次前向计算。生成时，这里刚选出的词元，转眼就会成为下一次预测的输入之一。只要这个词元还没选出来，下一步要用的输入就还不存在。即使机器完全有能力乘更大的矩阵，推理中这部分计算也得受前后依赖的约束，按顺序执行。",
-      "tts": "In supervised training, the text on both sides of a prediction is already on your desk. A causal mask restricts what a position may read, but the inputs at all those positions are available for the same forward pass. In generation, the token you pick here becomes part of the input to the next prediction. Until you pick it, that input does not exist. The serial part of inference comes from this dependency, even on a machine perfectly capable of multiplying much bigger matrices.",
-      "emotion": "E4",
+      "act": 1,
+      "kind": "reveal",
       "wav": "cues/known_text_unknown_text.wav",
-      "seconds": 32.251,
-      "frames": 1935,
-      "cache_key": "8402ba4340bba66a",
-      "reused": false
+      "seconds": 29.85,
+      "frames": 1791
     },
     {
       "id": "red_dimension_disappears",
-      "sub": "可以把模型结构图当作一组关于张量形状的陈述来读。给每条序列里的每个词元一个与模型等宽的向量，再让各个向量都乘上同一张从模型宽度映到头宽度的矩阵。模型宽度出现在两个输入中，却从结果里消失了，因为乘积要沿这个维度求和。序列和词元的位置标记都留下来，最后一个维度则变成了头宽度。一项权重的具体数值都不必看，光凭形状就能读出哪些计算共用一张矩阵。",
-      "tts": "It helps to read a transformer diagram as a set of statements about shapes. Give every token in every sequence a vector of model width and multiply each vector by a matrix from model width to head width. The model width occurs in both inputs and disappears from the result, because we sum over it. The sequence and token labels survive, and the head width becomes the last dimension. You can tell which computations share a matrix without looking inside any of its entries.",
-      "emotion": "E2",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/red_dimension_disappears.wav",
-      "seconds": 36.851,
-      "frames": 2211,
-      "cache_key": "0929480055a03786",
-      "reused": false
+      "seconds": 32.1833,
+      "frames": 1931
     },
     {
       "id": "blue_dimension_survives",
-      "sub": "一个维度同时出现在两个运算数中，还有另一种可能。假如两个张量都带有批次下标，而我们在每个批次条目内单独求点积，那么批次下标仍会出现在结果里。这里配对的是同一条目中的数据，并没有跨越不同序列求和。接下来把输入投影成查询、键和值的时候，不妨记住这种区别。在注意力计算中，一条序列的查询要配的，是它自己的键，不能拿另一条请求的键来替代。",
-      "tts": "There is another way for a dimension to occur in both operands. If both tensors have a batch index and we take a separate dot product inside each batch entry, the batch index survives in the answer. We have paired corresponding entries without summing over different sequences. Keep that distinction in mind when we project the input into queries, keys, and values. In attention the query for a sequence is paired with the keys belonging to that sequence, not the keys of some other request.",
-      "emotion": "E2",
+      "act": 1,
+      "kind": "prose",
       "wav": "cues/blue_dimension_survives.wav",
-      "seconds": 37.891,
-      "frames": 2273,
-      "cache_key": "2845f90f085d729b",
-      "reused": false
+      "seconds": 28.6333,
+      "frames": 1718
     },
     {
       "id": "block_shapes_set_the_stage",
-      "sub": "注意力算完，再沿着激活值走过前馈模块：先看升维投影和门控分支，再看降维投影把结果送回模型原来的宽度。为了弄清形状，可以先按内层宽度是模型宽度的四倍来想，再把模型宽度分摊到各个查询头。还要把两种序列长度区分开来。一种数的是可以回看的历史位置有多少，另一种数的是这次要为多少个位置作出预测。逐步生成时，一次只轮到一个待预测的位置，所以后一种长度恰好等于一。",
-      "tts": "After attention, follow the activations through the feedforward block, with an up projection, a gate, and a down projection back to model width. For reasoning about shapes, think of the inner width as four times the model width, and split the model width across the query heads. Keep two sequence lengths separate as well. One counts positions we can look back at, and the other counts positions for which we want predictions now. In a single generation step the latter is just one.",
-      "emotion": "E3",
+      "act": 1,
+      "kind": "number",
       "wav": "cues/block_shapes_set_the_stage.wav",
-      "seconds": 32.851,
-      "frames": 1971,
-      "cache_key": "674b2607acfe8c2d",
-      "reused": false
+      "seconds": 33.0333,
+      "frames": 1982
     },
     {
       "id": "one_weight_matrix",
-      "sub": "先单挑一张投影矩阵来看，暂时把序列这个维度放到一边。输入矩阵的每一行对应批内一个样本，每一列对应一个隐藏坐标。权重矩阵则以隐藏坐标为行，以输出特征为列。两张矩阵相乘，每个样本就得到一个输出特征向量。接下来分开算两笔：一笔是填出这些结果要做多少次算术运算，另一笔是有多少字节要跨过芯片高带宽显存的边界。",
-      "tts": "Take just one of those projections and leave the sequence dimension out for a moment. The input has one row per example in the batch and one column per hidden coordinate. The weight matrix has one row per hidden coordinate and one column per output feature. Multiplying them produces one output feature vector per example. Now count two things separately: the arithmetic needed to fill that result and the number of bytes that have to cross the boundary of high bandwidth memory.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "number",
       "wav": "cues/one_weight_matrix.wav",
-      "seconds": 32.691,
-      "frames": 1961,
-      "cache_key": "502e582ae0bd5f3f",
-      "reused": false
+      "seconds": 30.45,
+      "frames": 1827
     },
     {
       "id": "multiply_add_and_write",
-      "sub": "结果中的每一个元素，都要沿着隐藏维度求一次点积。把一次乘法和一次加法算作两次运算，浮点运算次数便是批大小、隐藏宽度、输出宽度三者乘积的两倍。计算显存流量时，我们用的是十六位格式，所以每个元素占两个字节。读入输入矩形，读入权重矩形，最后还要把输出矩形写回去。即使写回答案不会增添任何矩阵乘法，最后这块矩形也必须算进搬运量里。",
-      "tts": "Each entry of the result is a dot product along the hidden dimension. Counting a multiply and an add as two operations gives twice the batch size times the hidden width times the output width in floating point operations. For traffic we are using a sixteen bit format, so each entry costs two bytes. Read the input rectangle, read the weight rectangle, and write the output rectangle. The last rectangle matters even though writing the answer adds no matrix multiplications to the count.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "number",
       "wav": "cues/multiply_add_and_write.wav",
-      "seconds": 35.931,
-      "frames": 2156,
-      "cache_key": "bef1e7bfe4632764",
-      "reused": false
+      "seconds": 28.3167,
+      "frames": 1699
     },
     {
       "id": "three_rectangles_one_ratio",
-      "sub": "把运算次数除以字节数，分子和分母里的因子二正好抵消。分子是三个维度长度的乘积。分母是三块面积之和：批大小乘隐藏宽度，隐藏宽度乘输出宽度，再加上批大小乘输出宽度。如果三个维度一样长，这个比值就等于那一长度的三分之一。到了生成阶段，更值得看的是一块很薄的输入遇上一张很宽的权重矩阵，这时三块面积的大小可能相差悬殊。",
-      "tts": "Divide the operations by the bytes and the factor of two cancels. Upstairs is the product of three dimensions. Downstairs are three areas added together: batch times hidden width, hidden width times output width, and batch times output width. If all three dimensions had the same length, the ratio would be that length divided by three. In generation the interesting case is a thin input meeting a wide weight matrix, so the three areas can be very different sizes.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "number",
       "wav": "cues/three_rectangles_one_ratio.wav",
-      "seconds": 33.651,
-      "frames": 2019,
-      "cache_key": "48487fc8bc361ea3",
-      "reused": false
+      "seconds": 26.0,
+      "frames": 1560
     },
     {
       "id": "thin_batch_limit",
-      "sub": "固定批大小，把隐藏宽度和输出宽度同时拉大，让它们都远远超过批大小。三块矩形之中，显存流量现在几乎全花在权重这一块上。用两倍批大小乘权重面积，再除以两倍权重面积，剩下来的恰好就是批大小。这是一个极限关系，并非对任意形状都成立的恒等式。它也解释了增加行数为何有用：每从显存取来一次权重，机器就能用同一份权重多处理几个样本。",
-      "tts": "Hold the batch size fixed and let both widths become large compared with it. Of the three rectangles, the weights now account for almost all the traffic. Divide twice the batch size times the weight area by twice the weight area, and what remains is the batch size. This is a limit, not an exact identity for every shape. It tells us why adding rows helps: the machine can apply the same weights to more examples on each trip from memory.",
-      "emotion": "E4",
+      "act": 2,
+      "kind": "reveal",
       "wav": "cues/thin_batch_limit.wav",
-      "seconds": 31.091,
-      "frames": 1865,
-      "cache_key": "1ca98d9128be9b1d",
-      "reused": false
+      "seconds": 32.3667,
+      "frames": 1942
     },
     {
       "id": "hardware_balance",
-      "sub": "芯片本身也有一个可供比较的比值。取英伟达 H100 每秒九百八十九万亿次浮点运算的算力，除以每秒三万三千五百亿字节的显存带宽。分子分母的秒相消，结果是每传一个字节，大约能做二百九十五次浮点运算。操作本身的强度超过这个平衡点，较慢的一环就是算术运算。低于这个点，芯片已经把手里的数算完了，显存却还没来得及送到下一份工作所需的数据。",
-      "tts": "The chip has a ratio of its own. Take the H one hundred at nine hundred eighty nine trillion floating point operations per second and divide by three point three five trillion bytes per second of memory bandwidth. The seconds disappear and the result is about two hundred ninety five operations per byte. Above that balance point the arithmetic is the slower part. Below it the chip can finish the arithmetic before memory has delivered what it needs for the next piece of work.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "number",
       "wav": "cues/hardware_balance.wav",
-      "seconds": 31.771,
-      "frames": 1906,
-      "cache_key": "6487d8b7e437db8c",
-      "reused": false
+      "seconds": 30.9667,
+      "frames": 1858
     },
     {
       "id": "one_row_against_hbm",
-      "sub": "回到那张薄矩阵，这次只给它留下一行。为了把权重作用在这一个向量上，整张权重矩阵都得读一遍，平均每搬一个字节只做大约一次运算。把一与硬件平衡点的近三百相比，就能看出算术单元有多少本领没有用上。在矩阵足够宽的极限下，批大小提高到约二百九十五以上，就可能改变这一项矩阵乘法的瓶颈。只有一条请求时，可凑不出这样一批输入。",
-      "tts": "Return to the thin matrix and give it just one row. You read the entire weight matrix in order to apply it to a single vector, performing about one operation per byte moved. Compare one with the hardware balance of roughly three hundred and you can see how lightly the arithmetic units are being used. Raising the batch size above about two hundred ninety five can change the bottleneck for this particular multiplication in the wide matrix limit. A lone request offers no such batch.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "number",
       "wav": "cues/one_row_against_hbm.wav",
-      "seconds": 38.051,
-      "frames": 2283,
-      "cache_key": "c6e6c8c8a279d3aa",
-      "reused": false
+      "seconds": 32.25,
+      "frames": 1935
     },
     {
       "id": "heads_per_group",
-      "sub": "往下算之前，有位同学发现头的标记写反了。要分清这里究竟有几个组，可以逐个数一数彼此独立的键值头。在同一个组里，可以有好几个查询共用同一对键和值。因此，查询头的总数等于组数乘以每组所含的查询头数。稍后盘点要存下多少个向量，这一区别就会派上用场：负责发出查询的头有多少，不一定就要保留多少份键和值。",
-      "tts": "A question from the room catches a slip in the head labels before we go on. Count the groups by counting the distinct key and value heads. Within each group there can be several queries looking at that same key and value pair. Thus the total number of query heads is the number of groups times the number of queries per group. That distinction will matter when we count stored vectors: the number of things asking questions need not equal the number of things we keep.",
-      "emotion": "E2",
+      "act": 2,
+      "kind": "prose",
       "wav": "cues/heads_per_group.wav",
-      "seconds": 30.291,
-      "frames": 1817,
-      "cache_key": "0731277a39ae8647",
-      "reused": false
+      "seconds": 28.5833,
+      "frames": 1715
     },
     {
       "id": "rerunning_the_prefix",
-      "sub": "设想把模型当成一个黑箱，送进去一串词，它便返回下一个词元的概率分布。先喂进去副歌的开头几个词，抽出一个续词，接在末尾，再把整串从头送进去一遍。这套做法确实能生成所要的回答，可是对一段前缀做完整注意力计算，其代价随前缀长度按平方增长。起始提示固定，前缀每长一截就重算一遍，累积的注意力运算量就会随生成词元数按立方增长。",
-      "tts": "Imagine using the transformer as a black box that takes a string and returns a distribution over the next token. Feed it the opening words of the refrain, sample the continuation, append it, and put the whole string through again. That procedure gives the right kind of answer, but attention over a prefix has a cost quadratic in its length. Repeating it at every growing length makes the attention work cubic in the number of tokens generated for a fixed starting prompt.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "number",
       "wav": "cues/rerunning_the_prefix.wav",
-      "seconds": 32.091,
-      "frames": 1925,
-      "cache_key": "72165b13f9d72371",
-      "reused": false
+      "seconds": 32.1,
+      "frames": 1926
     },
     {
       "id": "which_prefix_entries_change",
-      "sub": "比较黑箱连续运行的两遍。第一遍的副歌还缺最后一个词，第二遍添上刚抽到的续词，才把“永远不会放弃你”这句歌词补完整。原有的每个位置又要走一遍同样的层，用的权重也完全相同。现在盯住一个旧位置，看看它在网络内部经过好几层之后算出来的那个键。在一个遵守因果约束的模型中，后来才添上的词，究竟能通过哪条路径改变先前位置的键？",
-      "tts": "Look at two consecutive passes of that black box. On the first pass the refrain is missing its last word, and on the next pass the sampled word completes the phrase about never giving someone up. All the old positions go through the same layers with the same weights a second time. Focus on a key computed for one of those old positions, several layers into the network. What in a causal transformer would let the new word change that earlier key?",
-      "emotion": "E1",
+      "act": 2,
+      "kind": "question",
       "wav": "cues/which_prefix_entries_change.wav",
-      "seconds": 32.971,
-      "frames": 1978,
-      "cache_key": "3c1db2ae42898f06",
-      "reused": false
+      "seconds": 34.8,
+      "frames": 2088
     },
     {
       "id": "causal_prefix_is_immutable",
-      "sub": "答案是没有，从新接上的那个词回不到先前的位置。前面各个位置能关注的都只有各自的前缀，而这些前缀与上一遍计算时逐词相同。那时算出来的键和值，就是这一遍仍然需要的键和值。如果模型能够双向看词，就不能作这样的保证。正因为这里的模型遵守因果顺序，我们才可以把那些向量留在高带宽显存里，下次直接取用，不必再从整段输入的开头重新计算。",
-      "tts": "There is no path from the appended word back to that position. Every earlier position could only attend to its own prefix, and that prefix is exactly the same as it was on the preceding pass. The keys and values you computed there are still the keys and values you need. A bidirectional model would not give you this guarantee. For the causal model you can leave those vectors in high bandwidth memory and use them again, rather than reconstructing them from the beginning.",
-      "emotion": "E4",
+      "act": 2,
+      "kind": "reveal",
       "wav": "cues/causal_prefix_is_immutable.wav",
-      "seconds": 31.971,
-      "frames": 1918,
-      "cache_key": "dff7d11ceb5a2855",
-      "reused": false
+      "seconds": 31.7333,
+      "frames": 1904
     },
     {
       "id": "prefill_then_append",
-      "sub": "这样一来，黑箱要干的活就分成了很不一样的两类。第一遍它看到整段提示，填好缓存，并给出一组分数，让我们据此抽取第一个续词。下一遍只送入刚抽到的词元，让它关注已经存好的历史，既产生新一轮预测分数，也为这个词元产生新的键和值。只把新增的条目接在末尾，就可以继续下一轮了。这样省去了反复构造历史的工作，却没有消除相邻两次选词之间原本的依赖。",
-      "tts": "This gives our black box two quite different jobs. On the first pass it sees the whole prompt, fills the cache, and returns the scores from which we sample the first continuation. On the next pass it takes the sampled token, attends to the stored history, and produces both fresh scores and new keys and values for that token. Append just the new entries and repeat. We have removed the repeated construction of the history without removing the dependency between successive choices.",
-      "emotion": "E2",
+      "act": 2,
+      "kind": "prose",
       "wav": "cues/prefill_then_append.wav",
-      "seconds": 35.851,
-      "frames": 2151,
-      "cache_key": "bb00bd1f469924cf",
-      "reused": false
+      "seconds": 29.3833,
+      "frames": 1763
     },
     {
       "id": "what_one_cache_slot_holds",
-      "sub": "选定一条序列、它历史中的一个位置、一层网络，再选定这一层的一个键值头。在这个地址，我们要同时保留一个键向量和一个值向量，每个向量的宽度都等于一个头的宽度。预填充时，提示里的输入词元都已给定，所以有许多位置可以一次填好。生成时，历史却只能一次增长一个位置。把历史留下来确实省了计算，可是每发出一个新查询，仍得访问已经存好的向量，访问本身也有代价。",
-      "tts": "Pick a sequence, a position in its history, a layer, and a key and value head. At that address we keep a key vector and a value vector, each as wide as one head. The prompt lets us fill many positions together during prefill because the corresponding input tokens are all known. During generation the history grows one position at a time. Keeping it saves computation, but every new query still needs access to the stored vectors, and that access will have a cost.",
-      "emotion": "E3",
+      "act": 2,
+      "kind": "number",
       "wav": "cues/what_one_cache_slot_holds.wav",
-      "seconds": 34.011,
-      "frames": 2041,
-      "cache_key": "4a1ee9279d53d2e9",
-      "reused": false
+      "seconds": 31.3833,
+      "frames": 1883
     },
     {
       "id": "four_workloads_one_notation",
-      "sub": "现在，模型能不能充分用上加速器这个问题，可以问得更具体一些。层内要分清注意力和前馈网络两部分，而运行这两部分计算又有两个截然不同的场合。用一个长度表示查询可用的历史有多长，用另一个长度表示本次要为多少个位置计算分数。推导时我们先把两种长度分开，到了预填充再令二者相等，到了逐词生成则把第二个长度设为一。",
-      "tts": "We can now ask a more precise question than whether a transformer uses its accelerator well. There are two parts of a layer to consider, attention and the feedforward network, and two very different occasions for running them. Use one length for the history available to a query and another for the positions for which we want scores. We will keep those lengths separate during the calculation, then set them equal for prefill and set the second length to one for generation.",
-      "emotion": "E2",
+      "act": 3,
+      "kind": "prose",
       "wav": "cues/four_workloads_one_notation.wav",
-      "seconds": 31.771,
-      "frames": 1906,
-      "cache_key": "efc871519abeb22c",
-      "reused": false
+      "seconds": 33.85,
+      "frames": 2031
     },
     {
       "id": "three_projections_same_rows",
-      "sub": "先从前馈网络入手，沿着里面几次大的矩阵乘法走一遍。每条序列的每个查询位置先读入一个向量，再把升维投影和门控投影分别作用到这同一批行上。合并两条分支后，再把结果投影回原来的模型宽度。三次矩阵乘法中的每一次，运算次数都是行数、模型宽度和内层宽度三者乘积的两倍。这里的系数六来自前向的三次乘法，并没有把训练时反向传播的开销算进来。",
-      "tts": "Start with the feedforward network and follow the large matrix products. Read one input vector per sequence and query position, then apply the up projection and the gate projection to those same rows. Combine the two branches and project the result down to model width again. Each of the three products costs twice the number of rows times the model width times the inner width. The factor of six here comes from three forward multiplications, not from paying for a backward pass.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "number",
       "wav": "cues/three_projections_same_rows.wav",
-      "seconds": 33.811,
-      "frames": 2029,
-      "cache_key": "ea4615f5b74d3e85",
-      "reused": false
+      "seconds": 32.3167,
+      "frames": 1939
     },
     {
       "id": "feedforward_byte_ledger",
-      "sub": "现在来算显存流量，先把三个权重矩阵归到一起。按十六位格式计算，这一项的字节数就是模型宽度乘内层宽度，再乘六。读入输入并写回输出，折合每一行的每个模型坐标要搬四个字节。按这里的数法，将两条中间分支分别写回，还要为每一行的每个内层坐标再算四个字节。留意增加行数时的变化：两项与激活值有关的流量都变大了，权重那一项却丝毫不动。",
-      "tts": "For memory traffic, put the three weight matrices in one pile. They contribute six bytes times model width times inner width in the sixteen bit accounting. Reading the input and writing the output accounts for four bytes per row per model coordinate. Writing the two intermediate branches accounts for another four bytes per row per inner coordinate in this tally. Notice that increasing the number of rows changes both activation piles while leaving the weight pile exactly as it was.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "number",
       "wav": "cues/feedforward_byte_ledger.wav",
-      "seconds": 35.771,
-      "frames": 2146,
-      "cache_key": "c7e5fc7d52be71a7",
-      "reused": false
+      "seconds": 31.2,
+      "frames": 1872
     },
     {
       "id": "reuse_across_tokens_and_users",
-      "sub": "总行数等于序列条数乘以每条序列的查询位置数。当这个乘积比网络的两种宽度都小得多时，搬运的字节主要来自权重。在运算量和字节数的主项之间，系数六以及两种宽度都可以约掉，得到的近似算术强度就是行数。这与先前把多个样本合在一起做一次投影能够提高强度，是同一个道理。前馈网络对每个位置施加的都是同一种变换，并不关心这个位置属于哪一条序列。",
-      "tts": "There are as many rows as sequences times query positions. When this product is small compared with either network width, it is the weight pile that dominates the bytes. The factor of six and both widths cancel against the leading term in the operations, leaving the number of rows as the approximate intensity. This is the same reason that a batch helped our single projection. The feedforward network applies the same transformation at every position, regardless of which sequence that position belongs to.",
-      "emotion": "E4",
+      "act": 3,
+      "kind": "reveal",
       "wav": "cues/reuse_across_tokens_and_users.wav",
-      "seconds": 35.171,
-      "frames": 2110,
-      "cache_key": "fcfe19ad17d0528d",
-      "reused": false
+      "seconds": 29.7,
+      "frames": 1782
     },
     {
       "id": "prefill_has_two_axes",
-      "sub": "预填充时，提示里的每一个位置都提供一行数据，可以用上同一份权重。一条提示很长也好，一批提示很多也好，都能给前馈矩阵乘法提供彼此独立的工作。因此每搬来一个字节，要凑足够多的运算使加速器忙于计算，在这个阶段相对容易。等生成一开始，即使保留原来那么长的历史，再看看这次送进矩阵乘法的输入就会发现变化。无论此前已经积累了多少文字，每条请求都只多出一个新位置。",
-      "tts": "For prefill, every position in the prompt is a row on which to use those weights. A long prompt and a batch of prompts both supply independent work to a feedforward multiplication. That makes it relatively easy to give the accelerator enough work per byte to keep it busy computing. When generation starts, keep the same long history and look at the input to that multiplication again. There is only one new position per request, no matter how much text came before it.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "number",
       "wav": "cues/prefill_has_two_axes.wav",
-      "seconds": 31.251,
-      "frames": 1875,
-      "cache_key": "ab5a61ed4ebf1f0a",
-      "reused": false
+      "seconds": 28.8833,
+      "frames": 1733
     },
     {
       "id": "who_supplies_the_batch",
-      "sub": "生成时，要把前馈乘法的输入铺宽，还有一个办法：把不同请求放到一起处理。做离线批处理，你通常能决定一次给机器送进去多少份文档。如果经营的是一个在线聊天服务，批次中的请求却来自恰巧在同一时间使用它的那些人。服务运行的过程中，这个人数既可能增加，也可能减少。怎样在这样的条件下凑批，我们后面再回来谈，先看看即使有充足请求可供合批，另一部分计算又会怎样。",
-      "tts": "One way remains to make the feedforward multiplication wide during generation: process different requests together. In a batch job you can often choose how many documents to give the machine at once. If you are serving a live chatbot, the batch comes from people actually using it at the same time. That number can rise or fall while the service is running. We will come back to how to form a batch under those conditions, but first see what happens even if the batch is plentiful.",
-      "emotion": "E2",
+      "act": 3,
+      "kind": "prose",
       "wav": "cues/who_supplies_the_batch.wav",
-      "seconds": 33.051,
-      "frames": 1983,
-      "cache_key": "be769479d02f2521",
-      "reused": false
+      "seconds": 30.2333,
+      "frames": 1814
     },
     {
       "id": "queries_meet_their_histories",
-      "sub": "到了注意力，两种序列长度会在矩阵乘法内部相遇。对于每条序列，本次要评分的每个位置都读入一份查询，同时读入它能关注的那些位置的键和值。查询与键沿着头内坐标做点积，得到各对位置之间的分数。分数归一化以后，用它们给值向量加权，就得到输出向量。这里先按普通多头注意力来数，查询一侧与键值一侧各头的宽度加起来，都等于模型宽度。",
-      "tts": "In attention the two sequence lengths meet inside the multiplication. For each sequence, read a query for every position we are scoring, along with keys and values for the positions it can attend to. Pair queries with keys along the head coordinates to form scores for pairs of positions. After normalization those scores weight the values to form the output vectors. For this count take ordinary multihead attention, with the combined head width equal to the model width on both sides.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "number",
       "wav": "cues/queries_meet_their_histories.wav",
-      "seconds": 32.771,
-      "frames": 1966,
-      "cache_key": "115f980549642a71",
-      "reused": false
+      "seconds": 26.1167,
+      "frames": 1567
     },
     {
       "id": "attention_without_score_spill",
-      "sub": "我们仍把高带宽显存的边界作为计数的位置。注意力计算可以在芯片上就地使用分数，不必把整张中间分数矩阵写回显存再重新读入。因此这里数的是读入的查询与写出的结果，两者都按本次选定的查询长度计算，查询可以很短，也可以很长。此外，键和值都要各自按历史长度读入一次。这已经采用了对注意力有利的流量算法，即便如此，它在生成阶段能达到的算术强度依然很低。",
-      "tts": "Keep the accounting at the boundary of high bandwidth memory. The attention calculation can use scores on chip without writing the whole matrix of intermediate scores out and reading it back. We therefore count the queries coming in and the outputs going out, each at the shorter or longer query length we have chosen. Keys and values each contribute one read at the history length. This is the favorable accounting for attention, and even with that advantage its generation intensity is going to be small.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "number",
       "wav": "cues/attention_without_score_spill.wav",
-      "seconds": 34.411,
-      "frames": 2065,
-      "cache_key": "dfe38bc42b300e76",
-      "reused": false
+      "seconds": 32.6833,
+      "frames": 1961
     },
     {
       "id": "cancel_to_two_lengths",
-      "sub": "把两次矩阵乘法合起来，运算次数等于四乘批大小、历史长度、查询长度和模型宽度这四项的乘积。搬运的字节数则等于四乘批大小、乘模型宽度，再乘两种长度之和。用第一个式子除以第二个，批大小和模型宽度就都约掉了。剩下的只有历史长度乘查询长度，再除以这两个长度的和。对整段提示做预填充时令两种长度相等，每个字节对应的运算次数便等于提示长度的一半。",
-      "tts": "The two matrix products together cost four times batch size times history length times query length times model width. The bytes are four times batch size times model width times the sum of the two lengths. Divide the first expression by the second and both batch size and model width disappear. We are left with history length times query length divided by their sum. Set the lengths equal for a prompt, and the intensity becomes half the prompt length in operations per byte.",
-      "emotion": "E3",
+      "act": 3,
+      "kind": "number",
       "wav": "cues/cancel_to_two_lengths.wav",
-      "seconds": 33.291,
-      "frames": 1997,
-      "cache_key": "02b74ee843f91ec2",
-      "reused": false
+      "seconds": 29.35,
+      "frames": 1761
     },
     {
       "id": "can_more_users_help_attention",
-      "sub": "生成时，同一个式子看起来就完全不同了。把查询长度设为一，得到的是历史长度除以历史长度加一的和。即使历史很长，这个比值也只能从一的下方向一逼近。假设这时一下子来了许多用户，他们问的问题各不相同，我们把所有人要生成的下一个词元都放在同一步处理。为什么这群用户能帮前馈网络提高算术强度，到了普通注意力这里，强度却还停留在原处？",
-      "tts": "During generation the expression looks quite different. Put one in for the query length, and you get the history length divided by one more than the history length. Even a very long history only brings that ratio up toward one from below. Suppose a crowd of users arrives, each asking a different question, and we pack all their next tokens into the same step. Why did that crowd help the feedforward network, yet leave the intensity of ordinary attention right where it was?",
-      "emotion": "E1",
+      "act": 3,
+      "kind": "question",
       "wav": "cues/can_more_users_help_attention.wav",
-      "seconds": 34.891,
-      "frames": 2093,
-      "cache_key": "d99b417df270cd53",
-      "reused": false
+      "seconds": 30.1333,
+      "frames": 1808
     },
     {
       "id": "weights_shared_histories_private",
-      "sub": "在前馈网络里，这些用户访问的都是同一份权重。权重一旦就位，每多添一行数据，就能用已经到手的权重多做一行运算。在注意力里，每往批次中加入一条序列，就必须把它自己的整段历史键值也一同搬进来。这条序列的查询需要它自己的历史，不能拿一个陌生用户的历史来顶替。计算量和搬运量会一起增长，这正是先前批大小从比值里消失所表达的意思。",
-      "tts": "In the feedforward network every one of those users hits the same weights. Once the weights are available, an extra row does extra arithmetic with them. In attention, bringing another sequence into the batch brings another history of keys and values that has to come in with it. Its query needs its own history and cannot use a stranger's in its place. Both the work and the traffic grow together, which is what the disappearing batch dimension was telling us.",
-      "emotion": "E4",
+      "act": 3,
+      "kind": "reveal",
       "wav": "cues/weights_shared_histories_private.wav",
-      "seconds": 31.211,
-      "frames": 1873,
-      "cache_key": "22031acb49b96a37",
-      "reused": false
+      "seconds": 29.9667,
+      "frames": 1798
     },
     {
       "id": "the_slowest_quadrant",
-      "sub": "把四种情形并排看，所谓“受显存带宽限制”就有了明确的含义。只要提示足够长，前馈网络和注意力都能从中得到可并行执行的计算。逐词生成时，并发请求仍能让前馈权重得到充分使用，但每一个新查询都要扫描属于自己的那份历史缓存。棘手之处在于：哪怕花钱买来更高的峰值算力，单凭这一点也不能让那些字节早些到达。要估计两个输出词元之间相隔多久，不妨先问清楚必须搬动多少字节。",
-      "tts": "Put the four cases side by side and the phrase memory bound has a definite meaning. A sufficiently long prompt supplies useful parallel work to both the feedforward network and attention. In generation, concurrent requests can still keep the feedforward weights busy, while a single new query has to scan its own cached history. Here is the uncomfortable part: buying more peak arithmetic alone does not make those bytes arrive sooner. To estimate the time between tokens, start by asking how many bytes must move.",
-      "emotion": "E5",
+      "act": 3,
+      "kind": "prose",
       "wav": "cues/the_slowest_quadrant.wav",
-      "seconds": 35.491,
-      "frames": 2129,
-      "cache_key": "8739dbd5f761c3ad",
-      "reused": false
+      "seconds": 33.9,
+      "frames": 2034
     },
     {
       "id": "llama_on_one_h100",
-      "sub": "来看一套具体的解码配置：把一百三十亿参数的羊驼二代模型放在一张 H100 加速卡上。历史固定在一千零二十四个词元，这样改变请求数量的时候，就不会连各条历史的长度也悄悄改变。我们估算的是一次解码在理想情况下可以有多快，假定计算能与数据搬运重叠，其余开销先放在一边。这样一来，整笔计算简单到可以用黑板来推，而且算出的时间究竟代表什么也很清楚。",
-      "tts": "Take a concrete decoder, the thirteen billion parameter Llama two on a single H one hundred. Fix the history at one thousand twenty four tokens so that changing the number of requests does not secretly change their lengths as well. We are going to estimate the best case for a decode step by letting arithmetic overlap memory traffic and leaving other overheads aside. This makes the calculation simple enough to do on the board, and gives the resulting time a clear meaning.",
-      "emotion": "E2",
+      "act": 4,
+      "kind": "prose",
       "wav": "cues/llama_on_one_h100.wav",
-      "seconds": 32.131,
-      "frames": 1928,
-      "cache_key": "2cbdc10057b232b4",
-      "reused": false
+      "seconds": 33.4,
+      "frames": 2004
     },
     {
       "id": "fixed_weight_intercept",
-      "sub": "先数一数哪部分显存在一个用户都还没来的时候就已经被占用了。输入和输出两张词表矩阵、每一层的三个前馈矩阵，以及查询、键、值和输出投影，都要算上。这个解码器有四十层，模型宽度为五千一百二十，使用四十个普通注意力头。数下来，参数总量略多于一百三十亿个。每个参数占两个字节，单是权重就要用去约二百六十亿字节，推理时则不必再为梯度或优化器状态留位置。",
-      "tts": "First account for the part of memory that is there before a single user shows up. Count the input and output vocabulary matrices, the three feedforward matrices per layer, and the query, key, value and output projections. This decoder has forty layers, a model width of five thousand one hundred twenty, and forty ordinary attention heads. The count comes out just over thirteen billion parameters. At two bytes each the weights occupy about twenty six billion bytes, with no gradients or optimizer states needed for inference.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/fixed_weight_intercept.wav",
-      "seconds": 38.531,
-      "frames": 2312,
-      "cache_key": "7683f1c8b572ff2c",
-      "reused": false
+      "seconds": 30.0167,
+      "frames": 1801
     },
     {
       "id": "two_different_twos",
-      "sub": "现在选一条请求，单独盘点它的缓存。一千零二十四个位置上的每一个位置，都有四十层，每一层又有四十个键值头，每个头的宽度是一百二十八。先乘以二，因为一个键和一个值是两个不同的向量，再乘一次二，因为每个标量占两个字节。这样算下来，每条序列的缓存需要八亿三千八百八十六万零八百字节。前一个二数的是有几份对象，后一个二才是把元素个数换算成字节数。",
-      "tts": "Now pick one request and count its cache. For each of the one thousand twenty four positions, take forty key and value heads of width one hundred twenty eight at each of forty layers. Multiply by two because a key and a value are distinct vectors, then by two again because each scalar occupies two bytes. The result is eight hundred thirty eight million eight hundred sixty thousand eight hundred bytes per sequence. The first two counts objects, while the second converts entries to bytes.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/two_different_twos.wav",
-      "seconds": 35.611,
-      "frames": 2137,
-      "cache_key": "9c7e3213f4f7181f",
-      "reused": false
+      "seconds": 25.1167,
+      "frames": 1507
     },
     {
       "id": "private_cache_slope",
-      "sub": "总占用可以拆成两部分：权重占一个固定数额，此外批内每条序列各要一份刚算出的缓存。以批大小为横轴画图时，权重的字节数给出纵轴截距，每条序列的缓存字节数给出直线斜率。不要因为同时使用服务的人变多，就把截距也乘以人数。即便两个人输入的提示完全不同，模型参数还是同一套，只是为了他们各自的提示算出的键和值通常会不一样。",
-      "tts": "The total is a fixed amount for the weights plus one copy of that cache for every sequence in the batch. On a graph against batch size, the weight bytes give the intercept and the bytes per cache give the slope. Do not multiply the intercept by the number of people using the service. If two people have different prompts, the model parameters are still identical, but the keys and values it computed for their prompts are generally different.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/private_cache_slope.wav",
-      "seconds": 28.771,
-      "frames": 1726,
-      "cache_key": "bb180a77d3758d14",
-      "reused": false
+      "seconds": 29.8,
+      "frames": 1788
     },
     {
       "id": "bandwidth_sets_step_time",
-      "sub": "在这个带宽估算里，一步解码要读过整套权重，也要读过这一批请求所需的缓存。用相应的字节数除以按每秒字节数计算的带宽，得到的就是走完这一步需要多少秒。在这段时间内，每条请求都往前走一个词元。历史长度保持不变，每添一条请求就得多读一份缓存，因此一个用户等待相邻两个词元的时间，按这个估算会随批大小线性增长。即使芯片的时钟频率一点也没变，这个延迟增加的原因也说得通。",
-      "tts": "In the bandwidth estimate, a decoding step reads through the weights and the caches needed by its batch. Divide that many bytes by the bandwidth in bytes per second and you get seconds for the step. Each request moves forward by one token in that time. With history length held fixed, adding another request adds another cache to read, so the estimated time between tokens for one user increases linearly with batch size. No change in clock frequency is needed to explain the increase.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/bandwidth_sets_step_time.wav",
-      "seconds": 35.051,
-      "frames": 2103,
-      "cache_key": "0c5357c46e5b8845",
-      "reused": false
+      "seconds": 30.45,
+      "frames": 1827
     },
     {
       "id": "batch_over_step_time",
-      "sub": "要算吞吐量，分子也必须跟着改变。一次批量解码会给批内每个成员各生成一个词元，所以该用成员数除以单步时间，不能只拿单步时间的倒数当总吞吐量。批次小时，共同承担的权重读取开销很显眼，把这笔开销分摊给更多输出就很划算。批次大了，缓存这一项也会随分子一起增长，因此请求数翻倍，换来的总吞吐量未必也能翻倍。",
-      "tts": "To get throughput we have to change the numerator as well. One step of a batch produces one token for each member, so divide the number of members by the step time, not just one by the step time. At small batch sizes the shared read of the weights looms large, and dividing that cost among more outputs makes quite a difference. At larger batch sizes the cache term grows with the numerator, so a doubling of requests need not buy a doubling of throughput.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/batch_over_step_time.wav",
-      "seconds": 31.891,
-      "frames": 1913,
-      "cache_key": "d59b77d8461bd66c",
-      "reused": false
+      "seconds": 29.45,
+      "frames": 1767
     },
     {
       "id": "one_request_on_the_curve",
-      "sub": "当批大小为一时，把权重和缓存相加，按十进制单位计算，合计约二十六点九吉字节。按给定带宽折算，每步约八毫秒，也就是课上报出的每秒约一百二十四个词元。在这个特殊位置，某一用户的出词速度与服务器的总出词速度恰好相同，因为服务器现在只为一个用户工作。接下来把批大小从一往上调时，在两张图上都留下这个点作参照。",
-      "tts": "With a batch of one, weights and cache come to about twenty six point nine gigabytes in decimal units. At the stated bandwidth that is about eight milliseconds per step, or roughly one hundred twenty four tokens per second in the lecture example. Here a per user rate and the server's total rate happen to be the same because there is only one user. Keep that point on both plots as we move the batch size away from one.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/one_request_on_the_curve.wav",
-      "seconds": 30.691,
-      "frames": 1841,
-      "cache_key": "c12b1152b97fda0e",
-      "reused": false
+      "seconds": 25.4,
+      "frames": 1524
     },
     {
       "id": "which_clock_gets_better",
-      "sub": "假设给这台机器装进六十四条请求，每条请求的历史都和刚才那条一样长。整批请求可以共用一次权重读取，可每个人都得等到读完六十四份缓存的这一步结束。桌上仍放着第一位用户计时用的那只钟，再在旁边放一个统计整台服务器产出的计数器。如果调服务器的人说，改完批大小以后速度就会变快，那么这两个量究竟应该是哪一个得到改善？",
-      "tts": "Suppose we fill the machine with sixty four requests of exactly the same history length as before. We get to share a read of the weights across the whole batch, but every person must wait for a step that reads all sixty four caches. Keep the first user's clock on the desk and put a counter for the whole server beside it. If the person tuning the server says that this change will make it faster, which of the two measurements should actually improve?",
-      "emotion": "E1",
+      "act": 4,
+      "kind": "question",
       "wav": "cues/which_clock_gets_better.wav",
-      "seconds": 31.291,
-      "frames": 1877,
-      "cache_key": "43e00360ceaeea46",
-      "reused": false
+      "seconds": 31.4833,
+      "frames": 1889
     },
     {
       "id": "sixty_four_riders",
-      "sub": "改善的是每秒总共能送出多少个词元。代入公式，这一步要读约七十九点七吉字节，耗时接近二十四毫秒，整批请求合计每秒能产出约两千七百个词元。没有哪位用户能在自己的那一条对话里每秒收到两千七百个词元。想想那辆公共汽车：一趟捎上许多人，运力确实可以很高，可对想立即出发的那个乘客来说，这趟车未必方便。",
-      "tts": "It is the total number of tokens delivered per second that improves. The model gives about seventy nine point seven gigabytes to read, nearly twenty four milliseconds per step, and roughly twenty seven hundred tokens per second across the batch. Nobody is receiving twenty seven hundred tokens a second in a single conversation. Think of the bus in the lecture: carrying many people together can be efficient even though the trip is less convenient for the passenger who wanted to leave immediately.",
-      "emotion": "E4",
+      "act": 4,
+      "kind": "reveal",
       "wav": "cues/sixty_four_riders.wav",
-      "seconds": 31.571,
-      "frames": 1894,
-      "cache_key": "1453174adb4cb10a",
-      "reused": false
+      "seconds": 28.7167,
+      "frames": 1723
     },
     {
       "id": "capacity_stops_the_curve",
-      "sub": "在同一个公式里把请求数提高到二百五十六，看看结果怎样。按公式吞吐量还会上升，不过增益正在缩小；预测的相邻词元间隔则又会拉长。可这时所需显存已经达到约二百四十一吉字节。权重和缓存合在一起装不进这张 H100，因此曲线上虽然算得出那个点，这台机器却交不出对应的结果。换一张显存更大的 B200，可以把容量边界往外推，可批次扩大以后，开销依然会随之增加。",
-      "tts": "Try two hundred fifty six requests in the same calculation. The formula would keep increasing the throughput, although the gains are getting smaller, and the predicted time between successive tokens gets longer again. But the required memory is now about two hundred forty one gigabytes. The weights and caches no longer fit on this H one hundred, so that point on a formula is not a result the machine can deliver. A B two hundred with more memory moves the boundary out, but a larger batch still costs more.",
-      "emotion": "E3",
+      "act": 4,
+      "kind": "number",
       "wav": "cues/capacity_stops_the_curve.wav",
-      "seconds": 34.251,
-      "frames": 2055,
-      "cache_key": "cab21b1b3609a0e1",
-      "reused": false
+      "seconds": 28.0,
+      "frames": 1680
     },
     {
       "id": "replicas_and_the_asymptote",
-      "sub": "哪怕假想一台容量无限、带宽却保持不变的机器，在这里也会遇到吞吐量的上限。批次很大时，每个输出分摊到的权重读取量趋于微小，但它仍得承担自己的那份缓存流量。另一种做法是在更多设备上各自运行完整的模型副本。只要请求足够多，每个副本都可以按原来的延迟服务自己的批次，总吞吐量则随副本数增长。至于把同一个模型切分到多台设备上，那又是另一个问题。",
-      "tts": "Even an imaginary machine with unlimited capacity but the same bandwidth would face a ceiling here. In a very large batch, the share of weight traffic charged to each output becomes tiny, but that output still carries its own cache traffic. A different intervention is to run independent copies of the whole model on more devices. With enough requests, each copy can serve its own batch at the original latency, while aggregate throughput grows with the number of copies. Sharding one model across devices is a different problem.",
-      "emotion": "E2",
+      "act": 4,
+      "kind": "prose",
       "wav": "cues/replicas_and_the_asymptote.wav",
-      "seconds": 37.091,
-      "frames": 2225,
-      "cache_key": "2c0057a6be103e99",
-      "reused": false
+      "seconds": 31.9333,
+      "frames": 1916
     },
     {
       "id": "first_token_rejoins_the_picture",
-      "sub": "刚才两张解码曲线里，还有一只钟没有出现。在第一个词元出来以前，整段提示得先做完预填充，所以开头的等待主要取决于另一项工作。想让首个词元早点出现，就有理由把预填充批次维持得小一些，不让一条已经到达的提示等别的提示凑齐。进入生成阶段，若在乎总吞吐量，较大的批次反而可能更有吸引力。选择调节哪个阶段，与选择用哪一种速度指标来衡量效果，同样重要。",
-      "tts": "One clock is still missing from those decode plots. Before the first token can appear, the prompt has to go through prefill, so this initial wait is tied mainly to a different piece of work. For a quick first token there is reason to keep the prefill batch small rather than making a prompt wait for other prompts. During generation, larger batches can instead be attractive for throughput. It matters which phase you are tuning as much as which measure of speed you choose.",
-      "emotion": "E5",
+      "act": 4,
+      "kind": "prose",
       "wav": "cues/first_token_rejoins_the_picture.wav",
-      "seconds": 32.131,
-      "frames": 1928,
-      "cache_key": "6b655b0a623cdee0",
-      "reused": false
+      "seconds": 30.4333,
+      "frames": 1826
     },
     {
       "id": "many_queries_fewer_memories",
-      "sub": "回到每增加一条请求就会上涨的那项显存开销。批次足够大时，它甚至会超过权重本身，所以值得重新考虑模型究竟为每个词元保存什么。在普通多头注意力里，每个查询头都配有自己的一份键和值。分组查询注意力保留所有查询头，却让其中几个头共用一组键和值。要盘点缓存大小，请数实际要存的有几份，不要只数发出查询的有几个。",
-      "tts": "Return to the memory cost that grows with each request. At a large enough batch size it can overtake the weights, which is why it is worth changing what a model stores for a token. In ordinary multihead attention each query head has its own key and value head. Grouped query attention leaves the queries in place but has several of them consult one shared pair of key and value heads. Count what gets stored, not what gets asked.",
-      "emotion": "E2",
+      "act": 5,
+      "kind": "prose",
       "wav": "cues/many_queries_fewer_memories.wav",
-      "seconds": 31.851,
-      "frames": 1911,
-      "cache_key": "8ab95fd5bf5dad31",
-      "reused": false
+      "seconds": 36.85,
+      "frames": 2211
     },
     {
       "id": "endpoints_of_grouping",
-      "sub": "在一个极端，组数正好等于查询头数，各头之间没有共享。另一个极端是所有查询头都查同一份键和值，这就叫多查询注意力。夹在两端之间的情况值得研究，因为耗时与准确性并不一定以同样的速度变化。在分组查询论文展示的那组比较中，只设一组时每个样本的耗时很低，组数增至八左右时仍然不高。再继续增加组数，最终每个样本的时间开销就会显著升上去。",
-      "tts": "At one extreme there are as many groups as query heads, so nothing is shared. At the other extreme every query head consults the same keys and values, which is multiquery attention. The middle is interesting because time and accuracy need not change at the same rate. In the grouped query paper the time per sample is low with just one group, and remains fairly low out to about eight in the comparison shown. Keep increasing the count and it eventually gets considerably more expensive.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "number",
       "wav": "cues/endpoints_of_grouping.wav",
-      "seconds": 32.611,
-      "frames": 1957,
-      "cache_key": "c57a09abb03a0d37",
-      "reused": false
+      "seconds": 30.1333,
+      "frames": 1808
     },
     {
       "id": "forty_heads_eight_groups",
-      "sub": "回到羊驼模型的计算，保留四十个查询头，分成八组，每五个查询头共用一组键值。序列长度不变，每条序列现在只需要原来五分之一的缓存，约为一亿六千八百万字节。生成键和值的投影矩阵也变小了。把批大小固定为六十四，按带宽模型算出的总字节数从将近八十吉字节降到了约三十三吉字节。在批大小不变的前提下，单步耗时和整批词元的产出速率可以同时改善。",
-      "tts": "In our Llama calculation keep the forty query heads and give them eight groups, five queries per group. A sequence now needs only one fifth of its former cache, about one hundred sixty eight million bytes at the same length. The key and value projection weights shrink too. At a batch size of sixty four, the total in the bandwidth model falls from nearly eighty gigabytes to about thirty three. With the batch fixed, both the step time and the aggregate token rate improve.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "number",
       "wav": "cues/forty_heads_eight_groups.wav",
-      "seconds": 33.771,
-      "frames": 2026,
-      "cache_key": "668786ee7fae29e1",
-      "reused": false
+      "seconds": 31.8,
+      "frames": 1908
     },
     {
       "id": "spend_the_recovered_bytes",
-      "sub": "换一种办法用这笔省下来的显存。把批大小升到先前装不下的二百五十六，换成分组版本以后，大约六十六吉字节就能装下。相对它自己的小批次版本，每做一步要等更久，但每秒产出的词元总数更多了。这个问题，用算术就能判定。至于改过的模型还能不能答得一样好，那是另一个问题：分组查询论文在自己的多项评测中表现不错，换一组比较却不一定还能得到相同的结果。",
-      "tts": "Spend those savings differently. Raise the batch to two hundred fifty six, the configuration that did not fit before, and the grouped version now fits at about sixty six gigabytes. Relative to its smaller batch it takes longer per step but produces more tokens per second. Arithmetic settles that question. Whether the new model answers as well is different: the grouped query paper finds good results across its evaluations, but another comparison need not come out the same way.",
-      "emotion": "E4",
+      "act": 5,
+      "kind": "reveal",
       "wav": "cues/spend_the_recovered_bytes.wav",
-      "seconds": 31.131,
-      "frames": 1868,
-      "cache_key": "2508318dbdbcc131",
-      "reused": false
+      "seconds": 34.1333,
+      "frames": 2048
     },
     {
       "id": "a_latent_instead_of_full_heads",
-      "sub": "深度求索第二代模型走的是另一条路。它保留各个键值头，把激活值先投影成一个小得多的潜在表示，需要的时候再从这个表示构造出键和值。这里比较的是各头铺开后一万六千三百八十四维的宽度，与压缩后只有五百一十二维的潜在表示。旋转位置编码给这种压缩添了一道约束，所以还要额外保留六十四个坐标。合在一起，这个方案在每一层为每个词元存下五百七十六个坐标。",
-      "tts": "DeepSeek version two takes a different route. Instead of throwing away some key and value heads, project the activation into a small latent representation from which the keys and values can be formed when needed. The comparison here is sixteen thousand three hundred eighty four coordinates across the uncompressed heads against five hundred twelve latent coordinates. Rotary position information complicates the compression, so there are another sixty four coordinates to keep. That makes five hundred seventy six stored coordinates per token per layer in this scheme.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "number",
       "wav": "cues/a_latent_instead_of_full_heads.wav",
-      "seconds": 38.251,
-      "frames": 2295,
-      "cache_key": "c058c8316de16543",
-      "reused": false
+      "seconds": 33.5833,
+      "frames": 2015
     },
     {
       "id": "where_to_squeeze",
-      "sub": "在深度求索报告的比较中，分组查询落后于普通多头注意力，而潜在注意力与普通多头注意力大致相当，在展示的那组结果里甚至略好一些。有位同学追问，假如干脆把整个模型的宽度减小，结果又会怎样。刚才那几组实验没有检验这个替代办法。把网络各部分一概缩窄，和只压缩那份必须长驻显存的表示，赌的其实是很不一样的事情。究竟哪个位置经得起压缩，还得靠评测来分辨。",
-      "tts": "In the DeepSeek comparisons, grouped queries lose ground to ordinary multihead attention, whereas latent attention does about as well as ordinary attention and even a little better on the reported comparison. A student asks about simply reducing the model width. Those comparisons did not test that alternative. Shrinking every part of the network is a rather different bet from squeezing one representation that has to live in memory. Which place tolerates the squeeze is something the evaluation has to tell us.",
-      "emotion": "E2",
+      "act": 5,
+      "kind": "prose",
       "wav": "cues/where_to_squeeze.wav",
-      "seconds": 36.651,
-      "frames": 2199,
-      "cache_key": "88c8f3ab0aa46bde",
-      "reused": false
+      "seconds": 30.4833,
+      "frames": 1829
     },
     {
       "id": "borrow_a_previous_layer",
-      "sub": "跨层注意力改动的是缓存地址中的另一个下标。通常每一层都要生成自己的键和值，即便几层的注意力头形状一模一样，也要各算各的。现在只让其中一部分层生成键和值，后面的一层可以直接查前面某一层已经存好的缓存。分组查询是在不同的头之间共享，这个办法则是沿着网络深度跨层共享。在论文扫描的一系列配置中，给定缓存大小再比较质量，加上跨层共享得到的质量与容量取舍曲线更好。",
-      "tts": "Cross layer attention changes a different index in the cache address. Normally every layer constructs its own keys and values, even if several layers have exactly the same head dimensions. Instead, let a subset of layers construct them and allow a later layer to consult a previous layer's cache. Grouped queries shared across heads, while this scheme shares across depth. In the paper's sweep, comparing quality at a given cache size gives a better frontier with this additional way of sharing.",
-      "emotion": "E2",
+      "act": 5,
+      "kind": "prose",
       "wav": "cues/borrow_a_previous_layer.wav",
-      "seconds": 35.691,
-      "frames": 2141,
-      "cache_key": "a810cd5f0ae60d19",
-      "reused": false
+      "seconds": 32.6167,
+      "frames": 1957
     },
     {
       "id": "a_window_moves_with_the_token",
-      "sub": "也可以改一改每个头究竟能看见哪些位置。给每个查询一个以当前位置为右端的滑动窗口，只留下它还有可能读取的那些近期键和值。窗口一旦装满，再来一个新词元只会把边界往前推，不会再增大这一层的缓存。到了网络深处，信息实际能影响的范围比单层窗口要宽，因为每多经过一层，它就能再向前传播一段窗口距离。不过，这仍不能让当前位置直接查到每一个久远的词元。",
-      "tts": "We can also change which positions a head is allowed to see. Give each query a sliding window ending at its current position and keep only the recent keys and values it may read. Once the window is full, a new token advances the boundary instead of increasing that layer's cache size. The effective range of influence is wider than one window deep in the network, because information can travel another window through another layer. That does not restore a direct lookup of every distant token.",
-      "emotion": "E3",
+      "act": 5,
+      "kind": "number",
       "wav": "cues/a_window_moves_with_the_token.wav",
-      "seconds": 36.011,
-      "frames": 2161,
-      "cache_key": "2e0012e6834b40e0",
-      "reused": false
+      "seconds": 34.4833,
+      "frames": 2069
     },
     {
       "id": "holes_windows_and_global_layers",
-      "sub": "滑动窗口只是能在注意力矩阵上画出的一种连接方式。也可以让选中的位置间隔得更远，或者保留一条局部带状区域，再加上一些从远处也能看见的位置。删去连接可以节省空间，却也可能恰好删掉回答问题时用得上的那条连接。一种实际的折中是把只看局部的层与仍能看到全部历史的层交替安排。局部层省下了缓存，全局层则既保住了长距离访问能力，也仍要承担相应的显存开销。",
-      "tts": "A window is one pattern you can draw on an attention matrix. You can space the selected positions farther apart, or keep a local band and add a set of positions visible from far away. Removing connections saves space but may also remove a connection that matters to the answer. A practical compromise is to interleave layers that use local attention with layers that still see the whole history. The local layers save cache, while the global layers keep their longer range and their corresponding memory cost.",
-      "emotion": "E2",
+      "act": 5,
+      "kind": "prose",
       "wav": "cues/holes_windows_and_global_layers.wav",
-      "seconds": 34.851,
-      "frames": 2091,
-      "cache_key": "c74cf1ae2b191d34",
-      "reused": false
+      "seconds": 33.4167,
+      "frames": 2005
     },
     {
       "id": "window_or_summary",
-      "sub": "有位同学问，只保留滑动窗口，和用线性注意力层把历史压进一个状态，这两者怎么比。窗口能细致地保留最近的内容，可更早的位置会掉到窗口之外。最简单的线性注意力把键和值的贡献不断累加进同一个状态，从而纳入更久以前的信息，却不必随上下文变长而扩大状态本身。假设提示特别长，而你偏偏需要找出埋在历史深处的某一根针。只看提示长度这一个条件，就能断定这两种机制里哪一种能把那根针找回来吗？",
-      "tts": "A student asks how a sliding window compares with a linear attention layer that keeps a compressed state of the past. The window preserves recent material in detail, but older positions fall outside it. The simplest linear attention adds key and value contributions to a running state, incorporating distant history without growing in size as the context grows. Suppose the prompt is very long and what you want is a particular needle buried in that history. Does the length alone tell you which of those two mechanisms will retrieve it?",
-      "emotion": "E1",
+      "act": 5,
+      "kind": "question",
       "wav": "cues/window_or_summary.wav",
-      "seconds": 37.451,
-      "frames": 2247,
-      "cache_key": "8ebaf79ddf1149c4",
-      "reused": false
+      "seconds": 35.6833,
+      "frames": 2141
     },
     {
       "id": "the_needle_and_the_state",
-      "sub": "一份概括全局的摘要可能相当有用，却仍会丢掉查询恰好需要的那一项。窗口能保留当前位置附近的细节，可对已经舍弃的部分便无法直接查阅。曼巴模型和德尔塔网络这类递推机制，允许模型学习该保留什么，不必只按一道固定的边界来截断。这样的自由使更好的解法成为可能，却不能保证所找的那根针一定会留下。局部、全局和压缩注意力可以并用，因为它们为访问历史保留了不同的方式。",
-      "tts": "A broad summary may be useful and still lose the one item the query asks for. A window gives high resolution near the current position but cannot directly consult the part it has discarded. Recurrent mechanisms such as Mamba and DeltaNet have room to learn what to retain rather than simply enforcing a fixed cutoff. That is room for a better solution, not a guarantee that a particular needle survives. Local, global, and compressed attention can coexist because they keep different kinds of access to the past.",
-      "emotion": "E4",
+      "act": 5,
+      "kind": "reveal",
       "wav": "cues/the_needle_and_the_state.wav",
-      "seconds": 37.811,
-      "frames": 2269,
-      "cache_key": "6bd4f1c90940f1ff",
-      "reused": false
+      "seconds": 34.0167,
+      "frames": 2041
     },
     {
       "id": "compress_then_select",
-      "sub": "在深度求索第四代模型里，压缩也可以沿着位置这个维度进行。先把一组相邻词元合成一个条目，再用较轻量的查询和键给各条目评分，筛出一部分，才交给昂贵的注意力运算。这条路线叫压缩稀疏注意力，与它并列的另一条分支，则把历史压缩得更厉害。这些做法仍在尝试少读些历史，同时留下真正关系到答案的信息。扩散模型指向了截然不同的可能：改变文本生成方式本身，使词元不必严格地一个接一个产生。",
-      "tts": "In DeepSeek version four, compression also works across positions. Combine a group of consecutive tokens into one entry, then use cheaper queries and keys to score entries and select a subset before the expensive attention operation. That is compressed sparse attention, in contrast to another branch that compresses the history more heavily. These are further attempts to read less history without losing what matters for the answer. Diffusion suggests a different possibility altogether: change the way text is generated so it need not be produced strictly one token after another.",
-      "emotion": "E5",
+      "act": 5,
+      "kind": "prose",
       "wav": "cues/compress_then_select.wav",
-      "seconds": 39.531,
-      "frames": 2372,
-      "cache_key": "8028fee896435ebd",
-      "reused": false
+      "seconds": 33.7667,
+      "frames": 2026
     },
     {
       "id": "fewer_bits_per_entry",
-      "sub": "到这里为止，我们主要是在改变模型需要保留多少个条目。量化问的是，即使矩阵的形状不变，存其中一个条目究竟需要多少空间。一个十六位权重占两个字节，不计额外存储开销，四位整数权重则只占半个字节。如果搬运权重本来就很昂贵，这个差距就足以让人想试一试。可是原来许多彼此不同的数值，现在共用同一种表示，算出来的结果也就可能跟着改变。",
-      "tts": "So far we have mostly changed how many entries the model needs to keep. Quantization asks how much storage each entry needs, even if the shape of a matrix stays the same. A sixteen bit weight takes two bytes, while a four bit integer weight takes half a byte before other storage costs. If moving the weights is expensive, that difference provides a reason to try it. Now many distinct original values share a representation, which can change the output of the calculation.",
-      "emotion": "E3",
+      "act": 6,
+      "kind": "number",
       "wav": "cues/fewer_bits_per_entry.wav",
-      "seconds": 33.931,
-      "frames": 2036,
-      "cache_key": "afd3afd395f3aebc",
-      "reused": false
+      "seconds": 37.3,
+      "frames": 2238
     },
     {
       "id": "learn_with_rounding_or_after",
-      "sub": "一种应对办法，是让权重在还没训练完时就接触这种误差。在前向计算时先量化再反量化，让训练时所见的数值近似于部署计算真正要用的数值。量化感知训练有这个好处，代价是你得付出昂贵的训练开销。训练后量化则从已经训好的模型出发。让一些样本数据通过模型，为张量或层选定尺度和零点，再根据这次校准把原值映射到更小的取值集合中。",
-      "tts": "Let the weights encounter that error while they are still being trained. Quantize and dequantize on the forward pass, so training sees approximately what the deployed computation will see. Quantization aware training buys that benefit at the price of expensive training. Post training quantization starts from the finished model instead. Pass some sample data through it, choose a scale and a zero point for a tensor or layer, and use that calibration to map values onto the smaller set.",
-      "emotion": "E2",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/learn_with_rounding_or_after.wav",
-      "seconds": 33.931,
-      "frames": 2036,
-      "cache_key": "77d27d5b43075278",
-      "reused": false
+      "seconds": 35.8833,
+      "frames": 2153
     },
     {
       "id": "where_rounding_error_goes",
-      "sub": "给每个张量各自选一个尺度，代价很低，却没有告诉剩下的权重该怎么补偿已经造成的误差。GPTQ 这种方法在逐层量化时，会用到描述曲率的二阶信息。一部分权重的取值一旦落在量化格点上，就根据由此造成的误差，调整还没有量化的权重。由此可以看清两个目标之间的区别：一个只是把某个数取整，另一个是尽量保住整层计算出来的结果。",
-      "tts": "Choosing a scale independently for each tensor is cheap, but it does not tell the remaining weights how to compensate for an error you have already made. The method called G P T Q uses information about curvature as it quantizes a layer. As some weights are committed to the grid, it updates weights that have not yet been quantized to account for the resulting errors. There is a useful distinction here between simply rounding a number and trying to preserve what the layer computes.",
-      "emotion": "E2",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/where_rounding_error_goes.wav",
-      "seconds": 31.771,
-      "frames": 1906,
-      "cache_key": "659b57933d789ef2",
-      "reused": false
+      "seconds": 31.3833,
+      "frames": 1883
     },
     {
       "id": "which_channels_deserve_precision",
-      "sub": "激活感知量化问的是，哪些权重一旦舍入得不好，代价会格外大。查看校准输入产生的激活值，有的通道明显比别的通道大，它们所乘权重中的误差，也就会在输出中表现得更明显。可以看看那组对照：大部分权重降到三位，少数重要通道则用更高的精度保护起来。用来挑选这些通道的关键信息，来自参与乘法的输入，光盯着权重本身并不能得到同样的判断。",
-      "tts": "Activation aware quantization asks which weights are especially costly to round badly. Look at the activations on a calibration input: some channels are much larger than others, and errors in the weights they multiply will show up more strongly in the output. Consider the comparison with most weights at three bits and a few important channels protected at higher precision. The useful information for choosing those channels came from the inputs to the multiplication, not just from looking at the weights themselves.",
-      "emotion": "E3",
+      "act": 6,
+      "kind": "number",
       "wav": "cues/which_channels_deserve_precision.wav",
-      "seconds": 34.211,
-      "frames": 2053,
-      "cache_key": "9c0d10672470ecbb",
-      "reused": false
+      "seconds": 41.8833,
+      "frames": 2513
     },
     {
       "id": "cut_first_then_heal",
-      "sub": "剪枝动的刀子更容易看见。从训练好的网络出发，在一小批校准样本上估计隐藏单元、注意力头乃至整层的重要程度，再把判断为可以舍弃的部分裁掉。裁完留在桌上的小网络，通常还需要修复。接着针对关心的数据或任务继续训练，用蒸馏的方式让原模型担任教师。继承下来的那些权重给了学生模型一个起点，这和从头训练一个小模型很不一样。",
-      "tts": "Pruning makes a more visible cut. Start with a trained network, estimate the importance of parts such as hidden units, heads, or whole layers on a small calibration set, and remove the parts you decide can go. The smaller network left on the table will generally need repair. Continue training it on the data or task of interest, using the original model as a teacher in distillation. The surviving weights give this student a different starting point from training a small model from scratch.",
-      "emotion": "E2",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/cut_first_then_heal.wav",
-      "seconds": 34.331,
-      "frames": 2060,
-      "cache_key": "02099cc80dc814a2",
-      "reused": false
+      "seconds": 34.7833,
+      "frames": 2087
     },
     {
       "id": "always_one_hundred",
-      "sub": "在英伟达的例子里，一个一百五十亿参数的模型被剪到八十亿，再用少得多的训练来修复，展示的评测结果只损失了一小部分。在讨论怎样判断重要性时，有人提到激活值的大小：一个几乎从不激活的单元，确实值得考虑剪掉。有位同学追问这个判断反过来还成不成立。假设某个神经元在校准集的每一个样本上都输出一百，完全不随提示内容改变。仅凭数值大，就足以证明它传递了不同输入之间有用的差异吗？",
-      "tts": "In the Nvidia example, a model with fifteen billion parameters was pruned to eight billion and repaired with much less training, with relatively little loss on the evaluations shown. In discussion, activation magnitude comes up as a clue to importance: a unit that is almost always dead is a plausible candidate to cut. A student pushes on the converse. Suppose a neuron returns one hundred on every calibration example, whatever the prompt. Does magnitude alone show it conveys useful differences between inputs?",
-      "emotion": "E1",
+      "act": 6,
+      "kind": "question",
       "wav": "cues/always_one_hundred.wav",
-      "seconds": 34.051,
-      "frames": 2043,
-      "cache_key": "f9e4810878473899",
-      "reused": false
+      "seconds": 31.9833,
+      "frames": 1919
     },
     {
       "id": "constant_can_be_a_bias",
-      "sub": "均值很大、方差却很小，和一个通道会随输入而剧烈变化，是两回事。不能把恒为一百的那项贡献直接抹掉，还指望后续计算丝毫不受影响。可如果这项贡献真的恒定，就有可能换一种方式，把它吸收到偏置里去。因此，除了看激活值有多大，观察它在不同样本之间变化多少也很有用。有些通道比其他通道更重要，这是经验观察，而校准正是我们考察这个现象的办法。",
-      "tts": "A high mean and a low variance tell a different story from a channel that varies a great deal with the input. You cannot just erase a constant contribution of one hundred and expect the downstream computation to remain intact. But if it really is constant, its contribution might instead be incorporated as a bias. That is why looking at variation can be useful as well as looking at magnitude. The observation that some channels matter more is empirical, and calibration is how we examine it.",
-      "emotion": "E4",
+      "act": 6,
+      "kind": "reveal",
       "wav": "cues/constant_can_be_a_bias.wav",
-      "seconds": 33.411,
-      "frames": 2005,
-      "cache_key": "9e453f1fa615173e",
-      "reused": false
+      "seconds": 31.6167,
+      "frames": 1897
     },
     {
       "id": "checking_beats_generating",
-      "sub": "一个出词很快、答案却还不能让人完全放心的小模型，还有另一种用法。回想一下，生成一段序列与核查已经写下来的序列，在计算上有多不对称。生成时，必须先在当前位置作出决定，才能知道下一步的输入；检查已知文本时，一次前向计算却能同时为许多位置评分。让便宜的草稿模型先提几个词元，比如四个，再请昂贵的目标模型一次性评估这段候选续文。",
-      "tts": "There is another use for a fast model whose answers you do not quite trust. Remember the asymmetry between generating a sequence and checking one that is already written down. Generation calls for a decision at each position before the next input is known, whereas a forward pass over known text can score many positions in parallel. Have a cheap draft model propose a few tokens, say four, and ask the expensive target model to evaluate the proposed continuation in one pass.",
-      "emotion": "E2",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/checking_beats_generating.wav",
-      "seconds": 36.531,
-      "frames": 2192,
-      "cache_key": "95e00f87414e1a9d",
-      "reused": false
+      "seconds": 30.5,
+      "frames": 1830
     },
     {
       "id": "score_together_accept_in_order",
-      "sub": "草稿模型仍得一个一个地猜这些词元，只不过它的每一步都很便宜。目标模型拿到的是一串已知输入，因此可以同时给出各个候选位置的条件概率。每个概率成立的条件，都是该位置左边那段草稿前缀。某个候选词元一旦没能通过核查，后面的猜测就失去了原本所依据的前缀，只好一并舍弃。这就是为什么用户看见的回答可能是一小串一小串地出现，而且每一串还不一定等长。",
-      "tts": "The draft still has to generate those guesses one at a time, but its steps are cheap. The target gets a run of known inputs and can return the conditional probabilities for all the proposed positions together. Each probability is conditional on the draft prefix to its left. Once a proposed token fails its check, later guesses in that run no longer have the right prefix and must be set aside. This is why the visible response can arrive in bursts of different lengths.",
-      "emotion": "E2",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/score_together_accept_in_order.wav",
-      "seconds": 32.491,
-      "frames": 1949,
-      "cache_key": "a2a3480a48584603",
-      "reused": false
+      "seconds": 31.6333,
+      "frames": 1898
     },
     {
       "id": "proposal_target_ratio",
-      "sub": "把草稿模型的分布称为提议分布，对同一个抽到的词元，比较它在提议分布和目标模型同一位置下各有多大概率。接受它的概率，取一与目标概率除以提议概率所得比值中的较小者。对于草稿模型给少了概率的词元，一旦真的抽到了，总可以接受。对于草稿模型提得过于频繁的词元，则只保留其中一部分。用这个比值是为了调节抽样概率，并不是为了挑出得分最高的那个词元。",
-      "tts": "Call the draft distribution the proposal and compare its probability for the sampled token with the probability under the target at the same position. Accept with probability equal to the smaller of one and the target probability divided by the proposal probability. A token given too little mass by the draft is always safe to accept when it happens to appear. A token proposed too often is only sometimes kept. The point of that ratio is to control probabilities, not to choose whichever token has the highest score.",
-      "emotion": "E3",
+      "act": 6,
+      "kind": "number",
       "wav": "cues/proposal_target_ratio.wav",
-      "seconds": 36.891,
-      "frames": 2213,
-      "cache_key": "9052af0ab78e40d8",
-      "reused": false
+      "seconds": 28.6667,
+      "frames": 1720
     },
     {
       "id": "replace_from_the_shortfall",
-      "sub": "遇到拒绝，就回到目标分布中那些被提议分布给少了的部分，从那里另抽一个词元。逐个词元用目标概率减去提议概率，保留正的差额，再把这些差额归一化成一个分布。与普通拒绝抽样不同，这里即使原本的猜测落空，我们也能得到一个词元。它与前面的接受规则合起来，给出的样本就严格服从目标分布。证明这里就不展开了，但正是这种精确性，使它与直接上线那个便宜模型有了本质区别。",
-      "tts": "On rejection, draw a replacement from the part of the target distribution that the proposal left short. For each token keep the positive part of target probability minus proposal probability, then normalize those amounts to make a distribution. Unlike ordinary rejection, we get a token even when the guess fails. With the acceptance rule it yields an exact sample from the target distribution. We can skip the proof, but that exactness distinguishes this method from simply serving the cheaper model.",
-      "emotion": "E4",
+      "act": 6,
+      "kind": "reveal",
       "wav": "cues/replace_from_the_shortfall.wav",
-      "seconds": 33.171,
-      "frames": 1990,
-      "cache_key": "4060a08791e5b293",
-      "reused": false
+      "seconds": 36.0167,
+      "frames": 2161
     },
     {
       "id": "how_far_to_draft",
-      "sub": "草稿太短，目标模型一次能并行评分的位置就太少；草稿太长，又容易白做第一次被拒绝的位置之后的运算。展示的实验中，比较合适的折中点约是三四个草稿词元，并没有一个设置能通用于所有模型组合。草稿模型越接近目标模型，提出的续文就越有机会被保留，这也给蒸馏找到了另一种用途。压缩后的小模型若能独当一面，就可以直接提供服务；即使表现还差一点，它照样有机会帮上自己的教师模型。",
-      "tts": "A very short draft gives the target few positions to score together, while a very long one invites wasted work beyond the first rejection. In the results shown, the useful compromise was around three or four draft tokens, not a universal setting for every pair of models. A draft that better matches its target can keep more of the work it proposes, which gives distillation another use. A compressed model good enough on its own can be served directly, and one that falls short can still help its teacher.",
-      "emotion": "E5",
+      "act": 6,
+      "kind": "prose",
       "wav": "cues/how_far_to_draft.wav",
-      "seconds": 35.611,
-      "frames": 2137,
-      "cache_key": "46fd17d30bde79f6",
-      "reused": false
+      "seconds": 34.4333,
+      "frames": 2066
     },
     {
       "id": "arrivals_do_not_make_rectangles",
-      "sub": "现在把模型接到一个在线网站后面。一个访客刚开始输入时，另一人的回答可能已经生成了一半，两条提示不一定等长，两份回答也不一定同时结束。有些请求甚至以同一段文字开头。训练时可以把排得整整齐齐的一整块词元交给加速器，事先就知道它是多大的矩形。此刻真正送到手上的，却是一批随时在变、还没说完的对话，而且每条对话都有属于它的历史。",
-      "tts": "Now put the model behind a live website. One visitor starts typing while somebody else's answer is already halfway out, and the two prompts need not have the same length or finish at the same time. Some requests even begin with the same text. During training you could hand the accelerator a dense rectangular block of tokens and know its shape in advance. Here the input you actually have is a changing collection of partly finished conversations, each with a history that belongs to it.",
-      "emotion": "E2",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/arrivals_do_not_make_rectangles.wav",
-      "seconds": 32.091,
-      "frames": 1925,
-      "cache_key": "0906c32f9005ea6d",
-      "reused": false
+      "seconds": 32.4167,
+      "frames": 1945
     },
     {
       "id": "who_waits_for_whom",
-      "sub": "不妨设想，凑好一个批次以后，就让成员一直固定到最后一份回答结束为止。早早答完的请求已经不需要下一步解码了，新到达的请求却还得等下一批才能进场。结果，一条特别长的回答，实际上决定了另一个毫不相干的人要等到什么时候才能开始。名为 Orca 的服务系统把这项调度决定移到了生成过程内部。服务每走一步解码，都有机会重新决定哪些请求现在该参与计算。",
-      "tts": "Imagine keeping the membership of a batch fixed until the last response in it is complete. A request that finishes early no longer needs a decode step, yet a new arrival has to wait to join the next batch. The longer response is in effect deciding when an unrelated person may start. Orca introduced a way to move that scheduling decision inside generation. The service gets another opportunity to choose the active requests every time it takes a decode step.",
-      "emotion": "E2",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/who_waits_for_whom.wav",
-      "seconds": 34.451,
-      "frames": 2067,
-      "cache_key": "1884669a2c462bcb",
-      "reused": false
+      "seconds": 28.35,
+      "frames": 1701
     },
     {
       "id": "iteration_is_the_boundary",
-      "sub": "本轮先给各条活跃序列各生成一个词元，然后重新查看批次成员。已经结束的序列可以退出，等待中的请求可以进入，不必让还在生成的其他序列先把整篇回答写完。等到下一轮，继续留在批内的序列又能得到一个词元，成员也可以再次更换。这就是所谓连续批处理当中“连续”的含义。每一轮都有明确的参与者，只是再也没有一组固定成员会在整份回答生成期间一直占着机器。",
-      "tts": "Give one token to each active sequence on this iteration, then inspect the membership again. Remove a sequence that has ended and admit a waiting request without asking the others to finish their answers first. On the next iteration the continuing sequences get another token and the membership can change again. This is the sense in which batching is continuous. Each iteration has a well defined set of participants even though no single set owns the machine for an entire generation.",
-      "emotion": "E4",
+      "act": 7,
+      "kind": "reveal",
       "wav": "cues/iteration_is_the_boundary.wav",
-      "seconds": 36.371,
-      "frames": 2182,
-      "cache_key": "58d5b02eee3d6bf5",
-      "reused": false
+      "seconds": 29.2333,
+      "frames": 1754
     },
     {
       "id": "ragged_sequences_keep_boundaries",
-      "sub": "这样处理了请求到达时间不齐的问题，张量形状的问题却还在。以三条序列为例，它们分别长三、九、五个位置，每个位置携带的向量宽度相同。若把它们硬叠成普通稠密张量中的三行，每一行都得给最长的那条序列腾出足够空间。要是把三条直接接起来，当成同一条序列算注意力，问题还会更严重。这样会让一条请求的查询读到完全属于另一条请求的位置。",
-      "tts": "That deals with arrival times but leaves a problem of shapes. Take the example of three sequences with lengths three, nine, and five, each position carrying a vector of the same width. Stacking them as the rows of an ordinary dense tensor would require making room for the longest row in every slot. Treating their concatenation as a single attention sequence would do something worse. It would allow a query from one request to read positions from an entirely different one.",
-      "emotion": "E3",
+      "act": 7,
+      "kind": "number",
       "wav": "cues/ragged_sequences_keep_boundaries.wav",
-      "seconds": 32.251,
-      "frames": 1935,
-      "cache_key": "dbfe284092513451",
-      "reused": false
+      "seconds": 34.0333,
+      "frames": 2042
     },
     {
       "id": "seventeen_rows_one_projection",
-      "sub": "Orca 的选择性批处理按运算类型分别对待，不要求所有运算都使用同一套矩形布局。算注意力时要守住各条序列的边界，分别处理长短不同的历史。算前馈网络时，则把三行、九行和五行数据接成十七行，仍保留相同的宽度，再让所有行一起使用共用的权重矩阵。前馈投影并不需要知道眼前这个词元的前面紧挨着哪个词元。先前解释前馈网络算术强度时，用到的恰好也是各位置之间这种独立性。",
-      "tts": "Orca's selective batching distinguishes the operations rather than asking every operation to accept the same rectangular layout. For attention, respect each sequence boundary and process the different histories separately. For the feedforward network, concatenate the three, nine, and five rows into seventeen rows of the common width and apply the shared matrices to all of them. Nothing in a feedforward projection asks which token came just before this one. That is precisely the independence we used earlier to explain its arithmetic intensity.",
-      "emotion": "E3",
+      "act": 7,
+      "kind": "number",
       "wav": "cues/seventeen_rows_one_projection.wav",
-      "seconds": 40.411,
-      "frames": 2425,
-      "cache_key": "4c2719f8237c2217",
-      "reused": false
+      "seconds": 31.15,
+      "frames": 1869
     },
     {
       "id": "reserve_the_maximum",
-      "sub": "收到一条新请求时，在线服务器还得作出另一个决定：这条请求不断增长的缓存该放在哪里。假设上限是一千零二十四个词元位置，你就预留一整片连续空间，足以把这些位置全部装下。可在这个时候，模型究竟会在哪里停下来，你还不知道。倘若它提前结束，那部分预留后没有用到的空间，在被占用的期间也无法分给其他请求。浪费出现在已分配区域的内部，这就是内部碎片。",
-      "tts": "There is a second decision a live server has to make when a request arrives: where to put its growing cache. Suppose the maximum is one thousand twenty four token positions and you reserve a contiguous region large enough to hold them all. You do not yet know when the model will stop. If it stops early, the unused part of that reservation could not be given to other requests while it was reserved. That waste inside the allocated region is internal fragmentation.",
-      "emotion": "E3",
+      "act": 7,
+      "kind": "number",
       "wav": "cues/reserve_the_maximum.wav",
-      "seconds": 33.691,
-      "frames": 2021,
-      "cache_key": "741571ca6a49f6d9",
-      "reused": false
+      "seconds": 31.8667,
+      "frames": 1912
     },
     {
       "id": "between_reservations",
-      "sub": "现在把目光从预留区的内部移到各个预留区之间。不同请求陆续到达又离开，可能留下许多小空隙，即使设备各处加起来还有可用空间，也找不出下一笔大额连续分配所需的一整段。这叫外部碎片。两个概念值得分清，因为就算猜准一条回答的长度，也不能保证下一条请求就能在别处找到一整片属于自己的空闲区域。这个难题与操作系统从前处理过的问题很像，自然让人想到借用分页的办法。",
-      "tts": "Now look between the reservations instead of inside them. As different requests come and go, they can leave gaps too small for the next large contiguous allocation, even when there is useful space spread across the device. That is external fragmentation. The distinction matters because accurately guessing one response length would not ensure that the next request finds a single free region of its own. This looks much like a problem operating systems have seen before, and it suggests borrowing their idea of paging.",
-      "emotion": "E2",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/between_reservations.wav",
-      "seconds": 35.891,
-      "frames": 2153,
-      "cache_key": "b68d4c8becbba5f6",
-      "reused": false
+      "seconds": 29.5667,
+      "frames": 1774
     },
     {
       "id": "four_words_per_block",
-      "sub": "在最早介绍 vLLM 服务引擎的那篇论文所举的例子里，《葛底斯堡演说》的开头以块为单位逐步增长。最前面的四个位置放的是表示“四个二十再加七”的四个英语词，下一块接着存同一句话后面的词。它们是逻辑上彼此相邻的两块。实际存放其键和值的物理槽位，却可以在显存的不同地方。只要索引记下了每块的地址，注意力计算仍能按正确的顺序逐块访问整段历史。",
-      "tts": "In the example from the paper that introduced the serving engine v L L M, the opening of the Gettysburg Address grows one block at a time. The first four positions hold Four score and seven, and the next block continues the same sentence. Think of these as logical neighbors. The physical slots holding their keys and values can be in different parts of memory. An index records where each block lives, so attention can still visit the history in the right order.",
-      "emotion": "E2",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/four_words_per_block.wav",
-      "seconds": 36.211,
-      "frames": 2173,
-      "cache_key": "4da583eb9abe1cea",
-      "reused": false
+      "seconds": 38.0667,
+      "frames": 2284
     },
     {
       "id": "share_the_system_prefix",
-      "sub": "现在沿着这张映射表跟踪第二条请求。如果它以相同的系统提示开头，重新计算这段提示的键和值，得到的仍然是同一份前缀缓存。两张逻辑块表可以先指向完全相同的物理前缀块，再从各自开始续写的位置分开。另一个常见情形，是针对同一条提示抽取好几个不同的回答。处理提示的计算可以共享，各个回答则为自己独有的后续历史分配存储空间。",
-      "tts": "Follow a second request through this mapping. If it starts with the same system prompt, recomputing the keys and values for that prompt would produce the same prefix cache again. Two logical block tables can point to the very same physical prefix blocks and then go their separate ways. Another common case is to sample several answers to a single prompt. The prompt computation is shared, while each answer acquires storage for the new history that is particular to its own continuation.",
-      "emotion": "E2",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/share_the_system_prefix.wav",
-      "seconds": 32.411,
-      "frames": 1945,
-      "cache_key": "9d24f70c9172d2e6",
-      "reused": false
+      "seconds": 31.4333,
+      "frames": 1886
     },
     {
       "id": "two_writers_one_partial_block",
-      "sub": "回到那篇演说的两种续文，停在它们即将分岔的时刻。两条续文共用存有句子开头的那一块，就连下一块开头的几个词也仍然相同。如果把迄今为止的内容全部复制两遍，这段一致的前缀带来的好处就浪费了。可要是两条请求都去修改同一块的末尾，又会让其中一条读到属于另一条的续文。当第一个不同的词元出现时，究竟是哪一部分缓存真的需要再做一份副本？",
-      "tts": "Return to the two continuations of the address, just before their words diverge. They share the block containing the start of the sentence and they still agree on the words at the beginning of the next block. Keeping two full copies of everything so far would throw away the benefit of that agreement. But letting both requests modify the same last block would give each of them somebody else's continuation. At the first different token, which part of memory actually needs another copy?",
-      "emotion": "E1",
+      "act": 7,
+      "kind": "question",
       "wav": "cues/two_writers_one_partial_block.wav",
-      "seconds": 35.011,
-      "frames": 2101,
-      "cache_key": "d5126b63b7ee8398",
-      "reused": false
+      "seconds": 30.15,
+      "frames": 1809
     },
     {
       "id": "split_only_on_write",
-      "sub": "已经写满的前一块继续共用，只在一次写入将要使两份续文分开时，把仍由双方共用的那块未满缓存拆开。现在两张块表可以分别指向不同的结尾，原先前缀中完全相同的部分丝毫不用挪动。这就叫作以块为单位的写时复制。分页让我们用好已经拥有的显存，而推测采样借用的是另一种系统设计思想，利用的是核查与生成之间的计算差异。对读者来说，即便相应的向量缓存在显存中相隔很远的地方，词元依然是按正确次序出现的。",
-      "tts": "Keep the complete earlier block shared, and split the shared partial block for the write that makes the continuations different. The two block tables can now point to different endings without disturbing anything that was identical in their prefixes. This is copy on write at block granularity. Paging helps use the memory you already have, while speculative sampling borrowed another systems idea to exploit the difference between checking and generating. For the reader, the words still come in order even when their cached vectors live in quite different places.",
-      "emotion": "E4",
+      "act": 7,
+      "kind": "reveal",
       "wav": "cues/split_only_on_write.wav",
-      "seconds": 39.891,
-      "frames": 2393,
-      "cache_key": "61506052df8643f9",
-      "reused": false
+      "seconds": 37.0,
+      "frames": 2220
     },
     {
       "id": "closing_end",
-      "sub": "开头我们面对的是一个训好的模型，向它要的不过是下一个词元。这一个小请求，却揭示了与训练截然不同的工作负载：历史数据要一遍遍从显存搬来，在线服务也不能挑选用户何时到达。改变存什么、用多高的精度存，或者在什么时候核查一次猜测，都有机会改善推理。状态空间模型、线性注意力和扩散模型还留下了一个更大的可能：从设计之初就把推理的需要放在心上。第十一讲，桥本教授将回来，接着讲缩放定律的第二部分。",
-      "tts": "We started with a trained transformer and asked only for its next token. That small request exposed a workload quite unlike training: history has to move through memory again and again, and a live service does not get to choose when people arrive. Changing what we store, how precisely we store it, or when we check a guess can all help. State space models, linear attention, and diffusion leave open the larger possibility of designing for inference from the start. In lecture eleven, Tatsunori Hashimoto returns for scaling laws part two.",
-      "emotion": "E5",
+      "act": 7,
+      "kind": "prose",
       "wav": "cues/closing_end.wav",
-      "seconds": 37.571,
-      "frames": 2254,
-      "cache_key": "8061d07eecfe44da",
-      "reused": false
+      "seconds": 43.5833,
+      "frames": 2615
     }
   ]
 }

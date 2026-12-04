@@ -17,172 +17,74 @@
       "id": "fewer_bits_per_entry",
       "kind": "body",
       "title": "fewer bits per entry",
-      "apparatus": "weight, bit slots and byte ruler",
-      "frames": 2036,
+      "apparatus": "lanes",
+      "frames": 2238,
       "stableFrames": [
-        84,
-        143,
-        201,
-        260,
-        318,
-        377,
-        436,
-        494,
-        553,
-        612,
-        670,
-        729,
-        788,
-        846,
-        905,
-        963,
-        1022,
-        1081,
-        1139,
-        1198,
-        1256,
-        1315,
-        1374,
-        1432,
-        1491,
-        1550,
-        1608,
-        1667,
-        1726,
-        1784,
-        1843,
-        1901,
-        1960
+        1075,
+        1902
       ],
       "cues": {
-        "entries": 159,
-        "quantize": 272,
-        "entry": 461,
-        "sixteen": 722,
-        "twoBytes": 845,
-        "four": 930,
-        "half": 1053,
-        "moving": 1290,
-        "difference": 1432,
-        "distinct": 1654,
-        "share": 1749,
-        "output": 1930,
-        "speechEnd": 2036
+        "focus": 1035,
+        "speechEnd": 2238
       },
       "beats": [
         {
-          "cue": "entries",
-          "word": "entries",
-          "wordFrame": 159,
-          "kind": "highlight"
-        },
-        {
-          "cue": "quantize",
-          "word": "Quantization",
-          "wordFrame": 272,
-          "kind": "highlight"
-        },
-        {
-          "cue": "entry",
-          "word": "entry",
-          "wordFrame": 461,
-          "kind": "highlight"
-        },
-        {
-          "cue": "sixteen",
-          "word": "sixteen",
-          "wordFrame": 722,
-          "kind": "number"
-        },
-        {
-          "cue": "twoBytes",
-          "word": "two",
-          "wordFrame": 845,
-          "kind": "number"
-        },
-        {
-          "cue": "four",
-          "word": "four",
-          "wordFrame": 930,
-          "kind": "number"
-        },
-        {
-          "cue": "half",
-          "word": "half",
-          "wordFrame": 1053,
-          "kind": "number"
-        },
-        {
-          "cue": "moving",
-          "word": "moving",
-          "wordFrame": 1290,
-          "kind": "highlight"
-        },
-        {
-          "cue": "difference",
-          "word": "difference",
-          "wordFrame": 1432,
-          "kind": "highlight"
-        },
-        {
-          "cue": "distinct",
-          "word": "distinct",
-          "wordFrame": 1654,
-          "kind": "highlight"
-        },
-        {
-          "cue": "share",
-          "word": "share",
-          "wordFrame": 1749,
-          "kind": "highlight"
-        },
-        {
-          "cue": "output",
-          "word": "output",
-          "wordFrame": 1930,
+          "cue": "focus",
+          "word": "INT8",
+          "wordFrame": 1035,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          21,
-          272,
-          "到这里为止，我们主要是在改变模型需要保留多少个条目。"
+          14,
+          386,
+          "现在我们从架构改动切换到纯粹的系统级降字节杠杆，"
         ],
         [
-          272,
-          710,
-          "量化问的是，即使矩阵的形状不变，存其中一个条目究竟需要多少空间。"
+          386,
+          475,
+          "模型量化。"
         ],
         [
-          710,
-          883,
-          "一个十六位权重占两个字节，"
+          475,
+          742,
+          "不再用每项占两字节的 BF16 存放权重或缓存，"
         ],
         [
-          883,
-          1248,
-          "不计额外存储开销，四位整数权重则只占半个字节。"
+          742,
+          1027,
+          "而是把每个数值的位宽一路压缩到 FP8、"
         ],
         [
-          1248,
-          1400,
-          "如果搬运权重本来就很昂贵，"
+          1027,
+          1208,
+          "INT8 甚至仅占半字节的 INT4。"
         ],
         [
-          1400,
-          1622,
-          "这个差距就足以让人想试一试。"
+          1208,
+          1383,
+          "由于推理受显存带宽卡脖子，"
         ],
         [
-          1622,
-          1849,
-          "可是原来许多彼此不同的数值，现在共用同一种表示，"
+          1383,
+          1563,
+          "削减位宽能立竿见影砍掉 HBM 搬运量，"
         ],
         [
-          1849,
-          2036,
-          "算出来的结果也就可能跟着改变。"
+          1563,
+          1769,
+          "一举同时拉快延迟与吞吐。"
+        ],
+        [
+          1769,
+          2049,
+          "老规矩，量化的全部艺术都在于省下这些字节的同时，"
+        ],
+        [
+          2049,
+          2238,
+          "绝不让舍入误差毁掉模型精度。"
         ]
       ]
     },
@@ -190,212 +92,69 @@
       "id": "learn_with_rounding_or_after",
       "kind": "body",
       "title": "learn with rounding or after",
-      "apparatus": "training and calibration on one timeline",
-      "frames": 2036,
+      "apparatus": "lanes",
+      "frames": 2153,
       "stableFrames": [
-        84,
-        143,
-        201,
-        260,
-        318,
-        377,
-        436,
-        494,
-        553,
-        612,
-        670,
-        729,
-        788,
-        846,
-        905,
-        963,
-        1022,
-        1081,
-        1139,
-        1198,
-        1256,
-        1315,
-        1374,
-        1432,
-        1491,
-        1550,
-        1608,
-        1667,
-        1726,
-        1784,
-        1843,
-        1901,
-        1960
+        1019,
+        1830
       ],
       "cues": {
-        "weights": 46,
-        "error": 124,
-        "quantize": 261,
-        "dequantize": 351,
-        "forward": 429,
-        "seen": 519,
-        "aware": 768,
-        "cost": 1021,
-        "post": 1190,
-        "finished": 1348,
-        "samples": 1504,
-        "through": 1583,
-        "scale": 1638,
-        "zero": 1681,
-        "calibrate": 1853,
-        "map": 1916,
-        "smaller": 1994,
-        "speechEnd": 2036
+        "focus": 979,
+        "speechEnd": 2153
       },
       "beats": [
         {
-          "cue": "weights",
-          "word": "weights",
-          "wordFrame": 46,
-          "kind": "highlight"
-        },
-        {
-          "cue": "error",
-          "word": "error",
-          "wordFrame": 124,
-          "kind": "highlight"
-        },
-        {
-          "cue": "quantize",
-          "word": "Quantize",
-          "wordFrame": 261,
-          "kind": "highlight"
-        },
-        {
-          "cue": "dequantize",
-          "word": "dequantize",
-          "wordFrame": 351,
-          "kind": "highlight"
-        },
-        {
-          "cue": "forward",
-          "word": "forward",
-          "wordFrame": 429,
-          "kind": "highlight"
-        },
-        {
-          "cue": "seen",
-          "word": "sees",
-          "wordFrame": 519,
-          "kind": "highlight"
-        },
-        {
-          "cue": "aware",
-          "word": "Quantization",
-          "wordFrame": 768,
-          "kind": "highlight"
-        },
-        {
-          "cue": "cost",
-          "word": "price",
-          "wordFrame": 1021,
-          "kind": "highlight"
-        },
-        {
-          "cue": "post",
-          "word": "Post",
-          "wordFrame": 1190,
-          "kind": "highlight"
-        },
-        {
-          "cue": "finished",
-          "word": "finished",
-          "wordFrame": 1348,
-          "kind": "highlight"
-        },
-        {
-          "cue": "samples",
-          "word": "sample",
-          "wordFrame": 1504,
-          "kind": "highlight"
-        },
-        {
-          "cue": "through",
-          "word": "through",
-          "wordFrame": 1583,
-          "kind": "highlight"
-        },
-        {
-          "cue": "scale",
-          "word": "scale",
-          "wordFrame": 1638,
-          "kind": "highlight"
-        },
-        {
-          "cue": "zero",
-          "word": "zero",
-          "wordFrame": 1681,
-          "kind": "highlight"
-        },
-        {
-          "cue": "calibrate",
-          "word": "calibration",
-          "wordFrame": 1853,
-          "kind": "highlight"
-        },
-        {
-          "cue": "map",
-          "word": "map",
-          "wordFrame": 1916,
-          "kind": "highlight"
-        },
-        {
-          "cue": "smaller",
-          "word": "smaller",
-          "wordFrame": 1994,
+          "cue": "focus",
+          "word": "noise",
+          "wordFrame": 979,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          28,
-          261,
-          "一种应对办法，是让权重在还没训练完时就接触这种误差。"
+          26,
+          197,
+          "如果你担心量化舍入会毁掉模型质量，"
         ],
         [
-          261,
-          475,
-          "在前向计算时先量化再反量化，"
+          197,
+          443,
+          "第一条路线叫量化感知训练 QAT。"
         ],
         [
-          475,
-          768,
-          "让训练时所见的数值近似于部署计算真正要用的数值。"
+          443,
+          769,
+          "在训练前向传播时就主动模拟量化再反量化，"
         ],
         [
-          768,
-          987,
-          "量化感知训练有这个好处，"
+          769,
+          1024,
+          "让梯度更新倒逼权重提前适应低精度噪声。"
         ],
         [
-          987,
-          1190,
-          "代价是你得付出昂贵的训练开销。"
+          1024,
+          1337,
+          "QAT 保真度很高，代价却是极其昂贵的大规模训练。"
         ],
         [
-          1190,
-          1471,
-          "训练后量化则从已经训好的模型出发。"
+          1337,
+          1629,
+          "因此工程实践里大家压倒性地首选训练后量化 PTQ，"
         ],
         [
-          1471,
-          1609,
-          "让一些样本数据通过模型，"
+          1629,
+          1713,
+          "直接拿已经训好的权重，"
         ],
         [
-          1609,
-          1804,
-          "为张量或层选定尺度和零点，"
+          1713,
+          2131,
+          "仅靠一小批校准样本低成本定出缩放因子与零点，"
         ],
         [
-          1804,
-          2036,
-          "再根据这次校准把原值映射到更小的取值集合中。"
+          2131,
+          2153,
+          "事后快速完成压缩。"
         ]
       ]
     },
@@ -403,191 +162,74 @@
       "id": "where_rounding_error_goes",
       "kind": "body",
       "title": "where rounding error goes",
-      "apparatus": "rounding error and curvature correction",
-      "frames": 1906,
+      "apparatus": "lanes",
+      "frames": 1883,
       "stableFrames": [
-        84,
-        139,
-        193,
-        248,
-        302,
-        357,
-        411,
-        466,
-        520,
-        575,
-        630,
-        684,
-        739,
-        793,
-        848,
-        902,
-        957,
-        1012,
-        1066,
-        1121,
-        1175,
-        1230,
-        1284,
-        1339,
-        1394,
-        1448,
-        1503,
-        1557,
-        1612,
-        1666,
-        1721,
-        1775,
-        1830
+        895,
+        1601
       ],
       "cues": {
-        "scale": 43,
-        "cheap": 198,
-        "remaining": 311,
-        "error": 455,
-        "gptq": 663,
-        "curvature": 813,
-        "commit": 1050,
-        "grid": 1104,
-        "update": 1134,
-        "quantized": 1285,
-        "errors": 1435,
-        "distinction": 1559,
-        "rounding": 1669,
-        "preserve": 1771,
-        "speechEnd": 1906
+        "focus": 855,
+        "speechEnd": 1883
       },
       "beats": [
         {
-          "cue": "scale",
-          "word": "scale",
-          "wordFrame": 43,
-          "kind": "highlight"
-        },
-        {
-          "cue": "cheap",
-          "word": "cheap",
-          "wordFrame": 198,
-          "kind": "highlight"
-        },
-        {
-          "cue": "remaining",
-          "word": "remaining",
-          "wordFrame": 311,
-          "kind": "highlight"
-        },
-        {
-          "cue": "error",
-          "word": "error",
-          "wordFrame": 455,
-          "kind": "highlight"
-        },
-        {
-          "cue": "gptq",
-          "word": "G",
-          "wordFrame": 663,
-          "kind": "highlight"
-        },
-        {
-          "cue": "curvature",
-          "word": "curvature",
-          "wordFrame": 813,
-          "kind": "highlight"
-        },
-        {
-          "cue": "commit",
-          "word": "committed",
-          "wordFrame": 1050,
-          "kind": "highlight"
-        },
-        {
-          "cue": "grid",
-          "word": "grid",
-          "wordFrame": 1104,
-          "kind": "highlight"
-        },
-        {
-          "cue": "update",
-          "word": "updates",
-          "wordFrame": 1134,
-          "kind": "highlight"
-        },
-        {
-          "cue": "quantized",
-          "word": "quantized",
-          "wordFrame": 1285,
-          "kind": "highlight"
-        },
-        {
-          "cue": "errors",
-          "word": "errors",
-          "wordFrame": 1435,
-          "kind": "highlight"
-        },
-        {
-          "cue": "distinction",
-          "word": "distinction",
-          "wordFrame": 1559,
-          "kind": "highlight"
-        },
-        {
-          "cue": "rounding",
-          "word": "rounding",
-          "wordFrame": 1669,
-          "kind": "highlight"
-        },
-        {
-          "cue": "preserve",
-          "word": "preserve",
-          "wordFrame": 1771,
+          "cue": "focus",
+          "word": "Frantar",
+          "wordFrame": 855,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          223,
-          "给每个张量各自选一个尺度，代价很低，"
+          21,
+          174,
+          "最朴素的训练后量化只是"
         ],
         [
-          223,
-          566,
-          "却没有告诉剩下的权重该怎么补偿已经造成的误差。"
+          174,
+          357,
+          "按每个张量粗暴定出一组缩放与零点，"
         ],
         [
-          566,
-          711,
-          "GPTQ 这种方法在逐层量化时，"
+          357,
+          475,
+          "然后把每个权重各自独立四舍五入，"
         ],
         [
-          711,
-          950,
-          "会用到描述曲率的二阶信息。"
+          475,
+          716,
+          "压到四比特以下时往往掉点严重。"
         ],
         [
-          950,
-          1114,
-          "一部分权重的取值一旦落在量化格点上，"
+          716,
+          941,
+          "更聪明的方案如 Frantar 等人提出的 GPTQ，"
         ],
         [
-          1114,
-          1460,
-          "就根据由此造成的误差，调整还没有量化的权重。"
+          941,
+          1274,
+          "利用近似二阶海森曲率信息逐层推进量化。"
         ],
         [
-          1460,
-          1646,
-          "由此可以看清两个目标之间的区别："
+          1274,
+          1492,
+          "每当 GPTQ 把一个权重舍入到离散网格上时，"
         ],
         [
-          1646,
-          1734,
-          "一个只是把某个数取整，"
+          1492,
+          1607,
+          "都会实时记录它引发的输出误差，"
         ],
         [
-          1734,
-          1906,
-          "另一个是尽量保住整层计算出来的结果。"
+          1607,
+          1845,
+          "并顺手把补偿修正推给尚未量化的剩余权重，"
+        ],
+        [
+          1845,
+          1883,
+          "让误差在层内彼此抵消。"
         ]
       ]
     },
@@ -595,413 +237,149 @@
       "id": "which_channels_deserve_precision",
       "kind": "body",
       "title": "which channels deserve precision",
-      "apparatus": "AWQ input columns and weight rows",
-      "frames": 2053,
+      "apparatus": "lanes",
+      "frames": 2513,
       "stableFrames": [
-        84,
-        143,
-        202,
-        261,
-        321,
-        380,
-        439,
-        498,
-        557,
-        616,
-        676,
-        735,
-        794,
-        853,
-        912,
-        971,
-        1030,
-        1090,
-        1149,
-        1208,
-        1267,
-        1326,
-        1385,
-        1445,
-        1504,
-        1563,
-        1622,
-        1681,
-        1740,
-        1800,
-        1859,
-        1918,
-        1977
+        1192,
+        2136
       ],
       "cues": {
-        "round": 313,
-        "look": 349,
-        "activation": 414,
-        "channels": 620,
-        "peak": 678,
-        "error": 744,
-        "multiply": 835,
-        "compare": 1053,
-        "int3": 1195,
-        "protect": 1350,
-        "precision": 1440,
-        "choosing": 1615,
-        "inputs": 1754,
-        "leave": 1986,
-        "speechEnd": 2053
+        "focus": 1152,
+        "speechEnd": 2513
       },
       "beats": [
         {
-          "cue": "round",
-          "word": "round",
-          "wordFrame": 313,
-          "kind": "highlight"
-        },
-        {
-          "cue": "look",
-          "word": "Look",
-          "wordFrame": 349,
-          "kind": "highlight"
-        },
-        {
-          "cue": "activation",
-          "word": "activations",
-          "wordFrame": 414,
-          "kind": "highlight"
-        },
-        {
-          "cue": "channels",
-          "word": "channels",
-          "wordFrame": 620,
-          "kind": "highlight"
-        },
-        {
-          "cue": "peak",
-          "word": "larger",
-          "wordFrame": 678,
-          "kind": "highlight"
-        },
-        {
-          "cue": "error",
-          "word": "errors",
-          "wordFrame": 744,
-          "kind": "highlight"
-        },
-        {
-          "cue": "multiply",
-          "word": "multiply",
-          "wordFrame": 835,
-          "kind": "highlight"
-        },
-        {
-          "cue": "compare",
-          "word": "comparison",
-          "wordFrame": 1053,
-          "kind": "highlight"
-        },
-        {
-          "cue": "int3",
-          "word": "three",
-          "wordFrame": 1195,
-          "kind": "number"
-        },
-        {
-          "cue": "protect",
-          "word": "protected",
-          "wordFrame": 1350,
-          "kind": "highlight"
-        },
-        {
-          "cue": "precision",
-          "word": "precision",
-          "wordFrame": 1440,
-          "kind": "number"
-        },
-        {
-          "cue": "choosing",
-          "word": "choosing",
-          "wordFrame": 1615,
-          "kind": "highlight"
-        },
-        {
-          "cue": "inputs",
-          "word": "inputs",
-          "wordFrame": 1754,
-          "kind": "highlight"
-        },
-        {
-          "cue": "leave",
-          "word": "weights",
-          "wordFrame": 1986,
+          "cue": "focus",
+          "word": "multiplies",
+          "wordFrame": 1152,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          25,
-          349,
-          "激活感知量化问的是，哪些权重一旦舍入得不好，代价会格外大。"
+          8,
+          170,
+          "Lin 等人提出的激活感知权重量"
         ],
         [
-          349,
-          561,
-          "查看校准输入产生的激活值，"
+          170,
+          395,
+          "化 AWQ 则抓住了另一条更敏锐的实测规律，"
         ],
         [
-          561,
-          734,
-          "有的通道明显比别的通道大，"
+          395,
+          584,
+          "并非所有权重同等重要，"
         ],
         [
-          734,
-          871,
-          "它们所乘权重中的误差，"
+          584,
+          1052,
+          "因为部分激活通道在真实提示下始终带着极大的数值幅度。"
         ],
         [
-          871,
-          1006,
-          "也就会在输出中表现得更明显。"
+          1052,
+          1339,
+          "舍入一个乘在微小激活上的权重几乎毫无波澜，"
         ],
         [
-          1006,
-          1221,
-          "可以看看那组对照：大部分权重降到三位，"
+          1339,
+          1516,
+          "可一旦舍入乘在超大异常激活上的权重，"
         ],
         [
-          1221,
-          1478,
-          "少数重要通道则用更高的精度保护起来。"
+          1516,
+          1622,
+          "输出误差就会瞬间引爆。"
         ],
         [
-          1478,
-          1694,
-          "用来挑选这些通道的关键信息，"
+          1622,
+          1843,
+          "想象把 FP16 压到 INT3，"
         ],
         [
-          1694,
-          1895,
-          "来自参与乘法的输入，"
+          1843,
+          2250,
+          "只要靠高精度或通道缩放护住极少数关键通道，"
         ],
         [
-          1895,
-          2053,
-          "光盯着权重本身并不能得到同样的判断。"
+          2250,
+          2513,
+          "就能把绝大部分矩阵压扁的同时保住几乎全部精度。"
         ]
-      ],
-      "paper": {
-        "source": "Lin et al., 2023",
-        "ref": "https://arxiv.org/html/2306.00978v6#S1.F2"
-      }
+      ]
     },
     {
       "id": "cut_first_then_heal",
       "kind": "body",
       "title": "cut first then heal",
-      "apparatus": "pruning and teacher-student outputs",
-      "frames": 2060,
+      "apparatus": "lanes",
+      "frames": 2087,
       "stableFrames": [
-        84,
-        143,
-        203,
-        262,
-        322,
-        381,
-        440,
-        500,
-        559,
-        618,
-        678,
-        737,
-        796,
-        856,
-        915,
-        975,
-        1034,
-        1093,
-        1153,
-        1212,
-        1272,
-        1331,
-        1390,
-        1450,
-        1509,
-        1568,
-        1628,
-        1687,
-        1746,
-        1806,
-        1865,
-        1925,
-        1984
+        1018,
+        1774
       ],
       "cues": {
-        "network": 258,
-        "importance": 374,
-        "units": 530,
-        "heads": 564,
-        "layers": 620,
-        "calibration": 679,
-        "remove": 754,
-        "smaller": 930,
-        "repair": 1163,
-        "train": 1235,
-        "data": 1313,
-        "original": 1467,
-        "teacher": 1548,
-        "distill": 1598,
-        "surviving": 1692,
-        "student": 1783,
-        "scratch": 2011,
-        "speechEnd": 2060
+        "focus": 978,
+        "speechEnd": 2087
       },
       "beats": [
         {
-          "cue": "network",
-          "word": "network",
-          "wordFrame": 258,
-          "kind": "highlight"
-        },
-        {
-          "cue": "importance",
-          "word": "importance",
-          "wordFrame": 374,
-          "kind": "highlight"
-        },
-        {
-          "cue": "units",
-          "word": "units",
-          "wordFrame": 530,
-          "kind": "highlight"
-        },
-        {
-          "cue": "heads",
-          "word": "heads",
-          "wordFrame": 564,
-          "kind": "highlight"
-        },
-        {
-          "cue": "layers",
-          "word": "layers",
-          "wordFrame": 620,
-          "kind": "highlight"
-        },
-        {
-          "cue": "calibration",
-          "word": "calibration",
-          "wordFrame": 679,
-          "kind": "highlight"
-        },
-        {
-          "cue": "remove",
-          "word": "remove",
-          "wordFrame": 754,
-          "kind": "highlight"
-        },
-        {
-          "cue": "smaller",
-          "word": "smaller",
-          "wordFrame": 930,
-          "kind": "highlight"
-        },
-        {
-          "cue": "repair",
-          "word": "repair",
-          "wordFrame": 1163,
-          "kind": "highlight"
-        },
-        {
-          "cue": "train",
-          "word": "training",
-          "wordFrame": 1235,
-          "kind": "highlight"
-        },
-        {
-          "cue": "data",
-          "word": "data",
-          "wordFrame": 1313,
-          "kind": "highlight"
-        },
-        {
-          "cue": "original",
-          "word": "original",
-          "wordFrame": 1467,
-          "kind": "highlight"
-        },
-        {
-          "cue": "teacher",
-          "word": "teacher",
-          "wordFrame": 1548,
-          "kind": "highlight"
-        },
-        {
-          "cue": "distill",
-          "word": "distillation",
-          "wordFrame": 1598,
-          "kind": "highlight"
-        },
-        {
-          "cue": "surviving",
-          "word": "surviving",
-          "wordFrame": 1692,
-          "kind": "highlight"
-        },
-        {
-          "cue": "student",
-          "word": "student",
-          "wordFrame": 1783,
-          "kind": "highlight"
-        },
-        {
-          "cue": "scratch",
-          "word": "from",
-          "wordFrame": 2011,
+          "cue": "focus",
+          "word": "bluntly",
+          "wordFrame": 978,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          27,
-          159,
-          "剪枝动的刀子更容易看见。"
+          28,
+          336,
+          "还有一种更生猛的有损压缩招数是结构化剪枝配合蒸馏，"
         ],
         [
-          159,
-          290,
-          "从训练好的网络出发，"
+          336,
+          549,
+          "NVIDIA 的 Muralidharan 等人交出了亮眼答卷。"
         ],
         [
-          290,
-          740,
-          "在一小批校准样本上估计隐藏单元、注意力头乃至整层的重要程度，"
+          549,
+          711,
+          "先拿校准集评估各个隐藏单元、"
         ],
         [
-          740,
-          920,
-          "再把判断为可以舍弃的部分裁掉。"
+          711,
+          964,
+          "注意力头乃至整层的相对重要性，"
         ],
         [
-          920,
-          1184,
-          "裁完留在桌上的小网络，通常还需要修复。"
+          964,
+          1129,
+          "再干脆把最不重要的部件直接撕掉，"
         ],
         [
-          1184,
-          1413,
-          "接着针对关心的数据或任务继续训练，"
+          1129,
+          1328,
+          "硬生生把 150 亿参数模型瘦身到 80 亿。"
         ],
         [
-          1413,
-          1650,
-          "用蒸馏的方式让原模型担任教师。"
+          1328,
+          1541,
+          "刚动完手术的缝合模型表现很差，"
         ],
         [
-          1650,
-          1923,
-          "继承下来的那些权重给了学生模型一个起点，"
+          1541,
+          1744,
+          "但接着用定向后训练与知识蒸馏给它疗伤，"
         ],
         [
-          1923,
-          2060,
-          "这和从头训练一个小模型很不一样。"
+          1744,
+          2031,
+          "只需远低于从零预训练 8B 模型的算力，"
+        ],
+        [
+          2031,
+          2087,
+          "就能几乎完整恢复原有精度。"
         ]
       ]
     },
@@ -1009,196 +387,79 @@
       "id": "always_one_hundred",
       "kind": "question",
       "title": "always one hundred",
-      "apparatus": "parameter ruler and calibration responses",
-      "frames": 2043,
+      "apparatus": "lanes",
+      "frames": 1919,
       "stableFrames": [
-        84,
-        143,
-        202,
-        261,
-        319,
-        378,
-        437,
-        496,
-        555,
-        614,
-        672,
-        731,
-        790,
-        849,
-        908,
-        967,
-        1026,
-        1084,
-        1143,
-        1202,
-        1261,
-        1320,
-        1379,
-        1437,
-        1496,
-        1555,
-        1614,
-        1673,
-        1732,
-        1790,
-        1849,
-        1908,
-        1967
+        901,
+        1631
       ],
       "cues": {
-        "nvidia": 32,
-        "fifteen": 139,
-        "prune": 243,
-        "eight": 284,
-        "repair": 351,
-        "evaluate": 605,
-        "discussion": 673,
-        "magnitude": 787,
-        "unit": 979,
-        "nearZero": 1095,
-        "converse": 1357,
-        "hundred": 1501,
-        "prompt": 1724,
-        "question": 1737,
-        "speechEnd": 2043
+        "focus": 861,
+        "speechEnd": 1919
       },
       "beats": [
         {
-          "cue": "nvidia",
-          "word": "Nvidia",
-          "wordFrame": 32,
-          "kind": "highlight"
-        },
-        {
-          "cue": "fifteen",
-          "word": "fifteen",
-          "wordFrame": 139,
-          "kind": "number"
-        },
-        {
-          "cue": "prune",
-          "word": "pruned",
-          "wordFrame": 243,
-          "kind": "highlight"
-        },
-        {
-          "cue": "eight",
-          "word": "eight",
-          "wordFrame": 284,
-          "kind": "number"
-        },
-        {
-          "cue": "repair",
-          "word": "repaired",
-          "wordFrame": 351,
-          "kind": "highlight"
-        },
-        {
-          "cue": "evaluate",
-          "word": "evaluations",
-          "wordFrame": 605,
-          "kind": "highlight"
-        },
-        {
-          "cue": "discussion",
-          "word": "discussion",
-          "wordFrame": 673,
-          "kind": "highlight"
-        },
-        {
-          "cue": "magnitude",
-          "word": "magnitude",
-          "wordFrame": 787,
-          "kind": "highlight"
-        },
-        {
-          "cue": "unit",
-          "word": "unit",
-          "wordFrame": 979,
-          "kind": "highlight"
-        },
-        {
-          "cue": "nearZero",
-          "word": "dead",
-          "wordFrame": 1095,
-          "kind": "highlight"
-        },
-        {
-          "cue": "converse",
-          "word": "converse",
-          "wordFrame": 1357,
-          "kind": "highlight"
-        },
-        {
-          "cue": "hundred",
-          "word": "one",
-          "wordFrame": 1501,
-          "kind": "number"
-        },
-        {
-          "cue": "prompt",
-          "word": "prompt",
-          "wordFrame": 1724,
-          "kind": "highlight"
-        },
-        {
-          "cue": "question",
-          "word": "Does",
-          "wordFrame": 1737,
+          "cue": "focus",
+          "word": "counterexample",
+          "wordFrame": 861,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          80,
-          "在英伟达的例子里，"
+          31,
+          93,
+          "刚讲完剪枝，"
         ],
         [
-          80,
-          335,
-          "一个一百五十亿参数的模型被剪到八十亿，"
+          93,
+          307,
+          "台下有位同学先问怎么分辨重要与不重要的层，"
         ],
         [
-          335,
-          468,
-          "再用少得多的训练来修复，"
+          307,
+          547,
+          "我提到可以跑校准集保留激活幅度大、"
         ],
         [
-          468,
-          661,
-          "展示的评测结果只损失了一小部分。"
+          547,
+          688,
+          "剔除近零死掉的单元。"
         ],
         [
-          661,
-          970,
-          "在讨论怎样判断重要性时，有人提到激活值的大小："
+          688,
+          917,
+          "同学立刻追击出一个一针见血的反例。"
         ],
         [
-          970,
-          1234,
-          "一个几乎从不激活的单元，确实值得考虑剪掉。"
+          917,
+          1101,
+          "想象有某个神经元，无论喂进校准集里的哪一条提示，"
         ],
         [
-          1234,
-          1389,
-          "有位同学追问这个判断反过来还成不成立。"
+          1101,
+          1340,
+          "它永远死板地输出常数一百。"
         ],
         [
-          1389,
-          1664,
-          "假设某个神经元在校准集的每一个样本上都输出一百，"
+          1340,
+          1543,
+          "按朴素的幅度门槛来看，它仿佛极其重要。"
         ],
         [
-          1664,
-          1737,
-          "完全不随提示内容改变。"
+          1543,
+          1683,
+          "可永远恒定输出一百，"
         ],
         [
-          1737,
-          2043,
-          "仅凭数值大，就足以证明它传递了不同输入之间有用的差异吗？"
+          1683,
+          1839,
+          "真的说明这个神经元携带了"
+        ],
+        [
+          1839,
+          1919,
+          "必须保留整条计算通道的有用信息吗？"
         ]
       ],
       "holdFrames": 180
@@ -1207,191 +468,64 @@
       "id": "constant_can_be_a_bias",
       "kind": "body",
       "title": "constant can be a bias",
-      "apparatus": "sample responses and constant bias",
-      "frames": 2005,
+      "apparatus": "lanes",
+      "frames": 1897,
       "stableFrames": [
-        84,
-        142,
-        199,
-        257,
-        315,
-        372,
-        430,
-        488,
-        545,
-        603,
-        661,
-        718,
-        776,
-        834,
-        891,
-        949,
-        1006,
-        1064,
-        1122,
-        1179,
-        1237,
-        1295,
-        1352,
-        1410,
-        1468,
-        1525,
-        1583,
-        1641,
-        1698,
-        1756,
-        1814,
-        1871,
-        1929
+        892,
+        1612
       ],
       "cues": {
-        "mean": 33,
-        "variance": 75,
-        "varies": 280,
-        "erase": 475,
-        "downstream": 737,
-        "intact": 858,
-        "constant": 1002,
-        "fold": 1161,
-        "bias": 1252,
-        "variation": 1365,
-        "magnitude": 1531,
-        "empirical": 1781,
-        "calibration": 1849,
-        "examine": 1950,
-        "speechEnd": 2005
+        "focus": 852,
+        "speechEnd": 1897
       },
       "beats": [
         {
-          "cue": "mean",
-          "word": "mean",
-          "wordFrame": 33,
-          "kind": "highlight"
-        },
-        {
-          "cue": "variance",
-          "word": "variance",
-          "wordFrame": 75,
-          "kind": "highlight"
-        },
-        {
-          "cue": "varies",
-          "word": "varies",
-          "wordFrame": 280,
-          "kind": "highlight"
-        },
-        {
-          "cue": "erase",
-          "word": "erase",
-          "wordFrame": 475,
-          "kind": "highlight"
-        },
-        {
-          "cue": "downstream",
-          "word": "downstream",
-          "wordFrame": 737,
-          "kind": "highlight"
-        },
-        {
-          "cue": "intact",
-          "word": "intact",
-          "wordFrame": 858,
-          "kind": "highlight"
-        },
-        {
-          "cue": "constant",
-          "word": "constant",
-          "wordFrame": 1002,
-          "kind": "highlight"
-        },
-        {
-          "cue": "fold",
-          "word": "incorporated",
-          "wordFrame": 1161,
-          "kind": "highlight"
-        },
-        {
-          "cue": "bias",
-          "word": "bias",
-          "wordFrame": 1252,
-          "kind": "highlight"
-        },
-        {
-          "cue": "variation",
-          "word": "variation",
-          "wordFrame": 1365,
-          "kind": "highlight"
-        },
-        {
-          "cue": "magnitude",
-          "word": "magnitude",
-          "wordFrame": 1531,
-          "kind": "highlight"
-        },
-        {
-          "cue": "empirical",
-          "word": "empirical",
-          "wordFrame": 1781,
-          "kind": "highlight"
-        },
-        {
-          "cue": "calibration",
-          "word": "calibration",
-          "wordFrame": 1849,
-          "kind": "highlight"
-        },
-        {
-          "cue": "examine",
-          "word": "examine",
-          "wordFrame": 1950,
+          "cue": "focus",
+          "word": "zero",
+          "wordFrame": 852,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          19,
-          134,
-          "均值很大、方差却很小，"
+          25,
+          103,
+          "这个反例抓得太精彩了，"
         ],
         [
-          134,
-          393,
-          "和一个通道会随输入而剧烈变化，是两回事。"
+          103,
+          283,
+          "因为对所有提示永远输出一百的神经元虽然均值很高，"
         ],
         [
-          393,
-          670,
-          "不能把恒为一百的那项贡献直接抹掉，"
+          283,
+          589,
+          "方差却严格为零，说明它压根没有区分任何输入信息。"
         ],
         [
-          670,
-          881,
-          "还指望后续计算丝毫不受影响。"
+          589,
+          888,
+          "但动手时必须当心，你绝不能粗暴删掉把它归零，"
         ],
         [
-          881,
-          1035,
-          "可如果这项贡献真的恒定，"
+          888,
+          1177,
+          "否则下游所有依赖这一百的矩阵运算瞬间崩溃。"
         ],
         [
-          1035,
-          1264,
-          "就有可能换一种方式，把它吸收到偏置里去。"
+          1177,
+          1420,
+          "正确做法是结合均值与方差共同评判，把高均值、"
         ],
         [
-          1264,
-          1581,
-          "因此，除了看激活值有多大，观察它在不同样本之间变化多少也很有用。"
+          1420,
+          1738,
+          "零方差的恒定通道干脆折叠吸收进下游层的偏置项里，"
         ],
         [
-          1581,
-          1832,
-          "有些通道比其他通道更重要，这是经验观察，"
-        ],
-        [
-          1832,
-          2005,
-          "而校准正是我们考察这个现象的办法。"
+          1738,
+          1897,
+          "既彻底省掉这个神经元又分毫不伤数学等价性。"
         ]
       ]
     },
@@ -1399,200 +533,69 @@
       "id": "checking_beats_generating",
       "kind": "body",
       "title": "checking beats generating",
-      "apparatus": "shared prefix and two decoding tracks",
-      "frames": 2192,
+      "apparatus": "lanes",
+      "frames": 1830,
       "stableFrames": [
-        84,
-        148,
-        211,
-        274,
-        338,
-        402,
-        465,
-        528,
-        592,
-        656,
-        719,
-        782,
-        846,
-        910,
-        973,
-        1036,
-        1100,
-        1164,
-        1227,
-        1290,
-        1354,
-        1418,
-        1481,
-        1544,
-        1608,
-        1672,
-        1735,
-        1798,
-        1862,
-        1926,
-        1989,
-        2052,
-        2116
+        892,
+        1556
       ],
       "cues": {
-        "fast": 137,
-        "trust": 314,
-        "generating": 502,
-        "checking": 638,
-        "decision": 928,
-        "position": 1021,
-        "next": 1123,
-        "known": 1194,
-        "parallel": 1476,
-        "draft": 1607,
-        "propose": 1646,
-        "tokens": 1721,
-        "four": 1779,
-        "target": 1900,
-        "evaluate": 1972,
-        "onePass": 2146,
-        "speechEnd": 2192
+        "focus": 852,
+        "speechEnd": 1830
       },
       "beats": [
         {
-          "cue": "fast",
-          "word": "fast",
-          "wordFrame": 137,
-          "kind": "highlight"
-        },
-        {
-          "cue": "trust",
-          "word": "trust",
-          "wordFrame": 314,
-          "kind": "highlight"
-        },
-        {
-          "cue": "generating",
-          "word": "generating",
-          "wordFrame": 502,
-          "kind": "highlight"
-        },
-        {
-          "cue": "checking",
-          "word": "checking",
-          "wordFrame": 638,
-          "kind": "highlight"
-        },
-        {
-          "cue": "decision",
-          "word": "decision",
-          "wordFrame": 928,
-          "kind": "highlight"
-        },
-        {
-          "cue": "position",
-          "word": "position",
-          "wordFrame": 1021,
-          "kind": "highlight"
-        },
-        {
-          "cue": "next",
-          "word": "next",
-          "wordFrame": 1123,
-          "kind": "highlight"
-        },
-        {
-          "cue": "known",
-          "word": "known",
-          "wordFrame": 1194,
-          "kind": "highlight"
-        },
-        {
-          "cue": "parallel",
-          "word": "parallel",
-          "wordFrame": 1476,
-          "kind": "highlight"
-        },
-        {
-          "cue": "draft",
-          "word": "draft",
-          "wordFrame": 1607,
-          "kind": "highlight"
-        },
-        {
-          "cue": "propose",
-          "word": "propose",
-          "wordFrame": 1646,
-          "kind": "highlight"
-        },
-        {
-          "cue": "tokens",
-          "word": "tokens",
-          "wordFrame": 1721,
-          "kind": "highlight"
-        },
-        {
-          "cue": "four",
-          "word": "four",
-          "wordFrame": 1779,
-          "kind": "number"
-        },
-        {
-          "cue": "target",
-          "word": "target",
-          "wordFrame": 1900,
-          "kind": "highlight"
-        },
-        {
-          "cue": "evaluate",
-          "word": "evaluate",
-          "wordFrame": 1972,
-          "kind": "highlight"
-        },
-        {
-          "cue": "onePass",
-          "word": "one",
-          "wordFrame": 2146,
+          "cue": "focus",
+          "word": "Remember",
+          "wordFrame": 852,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          338,
-          "一个出词很快、答案却还不能让人完全放心的小模型，还有另一种用法。"
+          13,
+          337,
+          "截至目前，GQA、MLA、量化与剪枝全是有损压缩，"
         ],
         [
-          338,
-          414,
-          "回想一下，"
+          337,
+          504,
+          "都带着或多或少的精度近似风险。"
         ],
         [
-          414,
-          831,
-          "生成一段序列与核查已经写下来的序列，在计算上有多不对称。"
+          504,
+          723,
+          "现在登场的则是整个推理领域最优雅的无损加速魔法，"
         ],
         [
-          831,
-          1061,
-          "生成时，必须先在当前位置作出决定，"
+          723,
+          824,
+          "推测解码。"
         ],
         [
-          1061,
-          1207,
-          "才能知道下一步的输入；"
+          824,
+          958,
+          "回想第三幕的巨大不对称性，"
         ],
         [
-          1207,
-          1546,
-          "检查已知文本时，一次前向计算却能同时为许多位置评分。"
+          958,
+          1231,
+          "像预填充那样并行给一串词元打分既快又是计算受限，"
         ],
         [
-          1546,
-          1790,
-          "让便宜的草稿模型先提几个词元，比如四个，"
+          1231,
+          1444,
+          "而逐词生成却又慢又是显存受限。"
         ],
         [
-          1790,
-          2192,
-          "再请昂贵的目标模型一次性评估这段候选续文。"
+          1444,
+          1625,
+          "一句话点破天机，并行核查远比逐词生成快得多，"
+        ],
+        [
+          1625,
+          1830,
+          "我们可以直接把这道不对称性变现成纯粹的无损提速。"
         ]
       ]
     },
@@ -1600,205 +603,69 @@
       "id": "score_together_accept_in_order",
       "kind": "body",
       "title": "score together accept in order",
-      "apparatus": "conditional scores and prefix acceptance",
-      "frames": 1949,
+      "apparatus": "lanes",
+      "frames": 1898,
       "stableFrames": [
-        84,
-        140,
-        196,
-        252,
-        308,
-        364,
-        419,
-        475,
-        531,
-        587,
-        643,
-        699,
-        755,
-        811,
-        867,
-        923,
-        978,
-        1034,
-        1090,
-        1146,
-        1202,
-        1258,
-        1314,
-        1370,
-        1426,
-        1482,
-        1538,
-        1593,
-        1649,
-        1705,
-        1761,
-        1817,
-        1873
+        871,
+        1613
       ],
       "cues": {
-        "draft": 27,
-        "guesses": 153,
-        "cheap": 335,
-        "target": 400,
-        "scores": 595,
-        "together": 828,
-        "each": 911,
-        "prefix": 1093,
-        "left": 1183,
-        "token": 1275,
-        "reject": 1297,
-        "later": 1361,
-        "aside": 1615,
-        "response": 1757,
-        "bursts": 1848,
-        "lengths": 1923,
-        "speechEnd": 1949
+        "focus": 831,
+        "speechEnd": 1898
       },
       "beats": [
         {
-          "cue": "draft",
-          "word": "draft",
-          "wordFrame": 27,
-          "kind": "highlight"
-        },
-        {
-          "cue": "guesses",
-          "word": "guesses",
-          "wordFrame": 153,
-          "kind": "highlight"
-        },
-        {
-          "cue": "cheap",
-          "word": "cheap",
-          "wordFrame": 335,
-          "kind": "highlight"
-        },
-        {
-          "cue": "target",
-          "word": "target",
-          "wordFrame": 400,
-          "kind": "highlight"
-        },
-        {
-          "cue": "scores",
-          "word": "conditional",
-          "wordFrame": 595,
-          "kind": "highlight"
-        },
-        {
-          "cue": "together",
-          "word": "together",
-          "wordFrame": 828,
-          "kind": "highlight"
-        },
-        {
-          "cue": "each",
-          "word": "Each",
-          "wordFrame": 911,
-          "kind": "highlight"
-        },
-        {
-          "cue": "prefix",
-          "word": "prefix",
-          "wordFrame": 1093,
-          "kind": "highlight"
-        },
-        {
-          "cue": "left",
-          "word": "left",
-          "wordFrame": 1183,
-          "kind": "highlight"
-        },
-        {
-          "cue": "token",
-          "word": "token",
-          "wordFrame": 1275,
-          "kind": "highlight"
-        },
-        {
-          "cue": "reject",
-          "word": "fails",
-          "wordFrame": 1297,
-          "kind": "highlight"
-        },
-        {
-          "cue": "later",
-          "word": "later",
-          "wordFrame": 1361,
-          "kind": "highlight"
-        },
-        {
-          "cue": "aside",
-          "word": "aside",
-          "wordFrame": 1615,
-          "kind": "highlight"
-        },
-        {
-          "cue": "response",
-          "word": "response",
-          "wordFrame": 1757,
-          "kind": "highlight"
-        },
-        {
-          "cue": "bursts",
-          "word": "bursts",
-          "wordFrame": 1848,
-          "kind": "highlight"
-        },
-        {
-          "cue": "lengths",
-          "word": "lengths",
-          "wordFrame": 1923,
+          "cue": "focus",
+          "word": "sequentially",
+          "wordFrame": 831,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          272,
-          "草稿模型仍得一个一个地猜这些词元，"
+          27,
+          230,
+          "推测解码把两个优势互补的模型配成搭档，"
         ],
         [
-          272,
-          353,
-          "只不过它的每一步都很便宜。"
+          230,
+          359,
+          "一个是小巧廉价的草稿模型 p，"
         ],
         [
-          353,
-          513,
-          "目标模型拿到的是一串已知输入，"
+          359,
+          562,
+          "另一个是你真正想服务的庞大目标模型 q。"
         ],
         [
-          513,
-          911,
-          "因此可以同时给出各个候选位置的条件概率。"
+          562,
+          873,
+          "由于 p 体积很小，哪怕逐词串行猜出四枚草稿词元，"
         ],
         [
-          911,
-          1194,
-          "每个概率成立的条件，都是该位置左边那段草稿前缀。"
+          873,
+          973,
+          "消耗的显存带宽也微乎其微。"
         ],
         [
-          1194,
-          1361,
-          "某个候选词元一旦没能通过核查，"
+          973,
+          1228,
+          "紧接着把这四枚草稿词元打包一次性送进庞大目标模型 q，"
         ],
         [
-          1361,
-          1642,
-          "后面的猜测就失去了原本所依据的前缀，只好一并舍弃。"
+          1228,
+          1346,
+          "仅用大约一步解码的时间就"
         ],
         [
-          1642,
-          1848,
-          "这就是为什么用户看见的回答可能是一小串一小串地出现，"
+          1346,
+          1647,
+          "在单次并行前向里同时算出全部目标概率。"
         ],
         [
-          1848,
-          1949,
-          "而且每一串还不一定等长。"
+          1647,
+          1898,
+          "只要 q 认可草稿，屏幕上就会一阵阵成串蹦出多个词元。"
         ]
       ]
     },
@@ -1806,208 +673,84 @@
       "id": "proposal_target_ratio",
       "kind": "body",
       "title": "proposal target ratio",
-      "apparatus": "proposal, target and acceptance bands",
-      "frames": 2213,
+      "apparatus": "lanes",
+      "frames": 1720,
       "stableFrames": [
-        84,
-        148,
-        212,
-        276,
-        341,
-        405,
-        469,
-        533,
-        597,
-        661,
-        726,
-        790,
-        854,
-        918,
-        982,
-        1046,
-        1110,
-        1175,
-        1239,
-        1303,
-        1367,
-        1431,
-        1495,
-        1560,
-        1624,
-        1688,
-        1752,
-        1816,
-        1880,
-        1945,
-        2009,
-        2073,
-        2137
+        826,
+        1462
       ],
       "cues": {
-        "proposal": 119,
-        "sample": 332,
-        "target": 515,
-        "same": 569,
-        "accept": 666,
-        "smaller": 810,
-        "one": 859,
-        "divide": 1000,
-        "denominator": 1059,
-        "little": 1253,
-        "always": 1350,
-        "often": 1645,
-        "sometimes": 1712,
-        "ratio": 1860,
-        "probabilities": 1947,
-        "speechEnd": 2213
+        "focus": 786,
+        "speechEnd": 1720
       },
       "beats": [
         {
-          "cue": "proposal",
-          "word": "proposal",
-          "wordFrame": 119,
-          "kind": "highlight"
-        },
-        {
-          "cue": "sample",
-          "word": "sampled",
-          "wordFrame": 332,
-          "kind": "highlight"
-        },
-        {
-          "cue": "target",
-          "word": "target",
-          "wordFrame": 515,
-          "kind": "highlight"
-        },
-        {
-          "cue": "same",
-          "word": "same",
-          "wordFrame": 569,
-          "kind": "highlight"
-        },
-        {
-          "cue": "accept",
-          "word": "Accept",
-          "wordFrame": 666,
-          "kind": "highlight"
-        },
-        {
-          "cue": "smaller",
-          "word": "smaller",
-          "wordFrame": 810,
-          "kind": "highlight"
-        },
-        {
-          "cue": "one",
-          "word": "one",
-          "wordFrame": 859,
-          "kind": "number"
-        },
-        {
-          "cue": "divide",
-          "word": "divided",
-          "wordFrame": 1000,
-          "kind": "highlight"
-        },
-        {
-          "cue": "denominator",
-          "word": "proposal",
-          "wordFrame": 1059,
-          "kind": "highlight"
-        },
-        {
-          "cue": "little",
-          "word": "little",
-          "wordFrame": 1253,
-          "kind": "highlight"
-        },
-        {
-          "cue": "always",
-          "word": "always",
-          "wordFrame": 1350,
-          "kind": "highlight"
-        },
-        {
-          "cue": "often",
-          "word": "often",
-          "wordFrame": 1645,
-          "kind": "highlight"
-        },
-        {
-          "cue": "sometimes",
-          "word": "sometimes",
-          "wordFrame": 1712,
-          "kind": "highlight"
-        },
-        {
-          "cue": "ratio",
-          "word": "ratio",
-          "wordFrame": 1860,
-          "kind": "highlight"
-        },
-        {
-          "cue": "probabilities",
-          "word": "probabilities",
-          "wordFrame": 1947,
+          "cue": "focus",
+          "word": "compute",
+          "wordFrame": 786,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          27,
-          176,
-          "把草稿模型的分布称为提议分布，"
+          28,
+          143,
+          "想决定留下哪些草稿词元，"
         ],
         [
-          176,
-          385,
-          "对同一个抽到的词元，"
+          143,
+          189,
+          "保证最终输出严格服"
         ],
         [
-          385,
-          666,
-          "比较它在提议分布和目标模型同一位置下各有多大概率。"
+          189,
+          337,
+          "从目标模型 q 的精确分布而毫无偏差，"
         ],
         [
-          666,
-          810,
-          "接受它的概率，"
+          337,
+          440,
+          "只需要一条极其清澈的法则。"
         ],
         [
-          810,
-          1192,
-          "取一与目标概率除以提议概率所得比值中的较小者。"
+          440,
+          615,
+          "从左到右顺次核查这批草稿词元。"
         ],
         [
-          1192,
-          1343,
-          "对于草稿模型给少了概率的词元，"
+          615,
+          778,
+          "对草稿模型采出的每个候选词元，"
         ],
         [
-          1343,
-          1559,
-          "一旦真的抽到了，总可以接受。"
+          778,
+          939,
+          "计算目标概率除以草稿概率的比值，"
         ],
         [
-          1559,
-          1693,
-          "对于草稿模型提得过于频繁的词元，"
+          939,
+          1160,
+          "并以数字一与该概率比值中的较小者作为接受概率。"
         ],
         [
-          1693,
-          1779,
-          "则只保留其中一部分。"
+          1160,
+          1361,
+          "只要目标模型给它的概率不低于草稿模型，"
         ],
         [
-          1779,
-          2002,
-          "用这个比值是为了调节抽样概率，"
+          1361,
+          1488,
+          "就百分之百直接放行。"
         ],
         [
-          2002,
-          2213,
-          "并不是为了挑出得分最高的那个词元。"
+          1488,
+          1601,
+          "如果目标模型没那么看好这个词元，"
+        ],
+        [
+          1601,
+          1720,
+          "就按该比值同比例缩小接受概率。"
         ]
       ]
     },
@@ -2015,208 +758,79 @@
       "id": "replace_from_the_shortfall",
       "kind": "body",
       "title": "replace from the shortfall",
-      "apparatus": "overlap and normalized positive residual",
-      "frames": 1990,
+      "apparatus": "lanes",
+      "frames": 2161,
       "stableFrames": [
-        84,
-        141,
-        198,
-        256,
-        313,
-        370,
-        427,
-        484,
-        542,
-        599,
-        656,
-        713,
-        770,
-        827,
-        885,
-        942,
-        999,
-        1056,
-        1113,
-        1171,
-        1228,
-        1285,
-        1342,
-        1399,
-        1456,
-        1514,
-        1571,
-        1628,
-        1685,
-        1742,
-        1800,
-        1857,
-        1914
+        1015,
+        1837
       ],
       "cues": {
-        "reject": 27,
-        "replacement": 101,
-        "short": 377,
-        "each": 437,
-        "positive": 526,
-        "minus": 700,
-        "normalize": 850,
-        "distribution": 971,
-        "token": 1197,
-        "fails": 1274,
-        "acceptance": 1342,
-        "exact": 1449,
-        "targetLaw": 1521,
-        "exactness": 1734,
-        "serving": 1905,
-        "speechEnd": 1990
+        "focus": 975,
+        "speechEnd": 2161
       },
       "beats": [
         {
-          "cue": "reject",
-          "word": "rejection",
-          "wordFrame": 27,
-          "kind": "highlight"
-        },
-        {
-          "cue": "replacement",
-          "word": "replacement",
-          "wordFrame": 101,
-          "kind": "highlight"
-        },
-        {
-          "cue": "short",
-          "word": "short",
-          "wordFrame": 377,
-          "kind": "highlight"
-        },
-        {
-          "cue": "each",
-          "word": "each",
-          "wordFrame": 437,
-          "kind": "highlight"
-        },
-        {
-          "cue": "positive",
-          "word": "positive",
-          "wordFrame": 526,
-          "kind": "highlight"
-        },
-        {
-          "cue": "minus",
-          "word": "minus",
-          "wordFrame": 700,
-          "kind": "highlight"
-        },
-        {
-          "cue": "normalize",
-          "word": "normalize",
-          "wordFrame": 850,
-          "kind": "highlight"
-        },
-        {
-          "cue": "distribution",
-          "word": "distribution",
-          "wordFrame": 971,
-          "kind": "highlight"
-        },
-        {
-          "cue": "token",
-          "word": "token",
-          "wordFrame": 1197,
-          "kind": "highlight"
-        },
-        {
-          "cue": "fails",
-          "word": "fails",
-          "wordFrame": 1274,
-          "kind": "highlight"
-        },
-        {
-          "cue": "acceptance",
-          "word": "acceptance",
-          "wordFrame": 1342,
-          "kind": "highlight"
-        },
-        {
-          "cue": "exact",
-          "word": "exact",
-          "wordFrame": 1449,
-          "kind": "highlight"
-        },
-        {
-          "cue": "targetLaw",
-          "word": "target",
-          "wordFrame": 1521,
-          "kind": "highlight"
-        },
-        {
-          "cue": "exactness",
-          "word": "exactness",
-          "wordFrame": 1734,
-          "kind": "highlight"
-        },
-        {
-          "cue": "serving",
-          "word": "serving",
-          "wordFrame": 1905,
+          "cue": "focus",
+          "word": "proportional to",
+          "wordFrame": 975,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          25,
-          71,
-          "遇到拒绝，"
+          14,
+          170,
+          "一旦某枚草稿词元惨遭拒绝，"
         ],
         [
-          71,
-          389,
-          "就回到目标分布中那些被提议分布给少了的部分，从那里另抽一个词元。"
+          170,
+          351,
+          "推测采样的处理比那种拒了"
         ],
         [
-          389,
-          837,
-          "逐个词元用目标概率减去提议概率，保留正的差额，"
+          351,
+          602,
+          "就颗粒无收的普通拒绝采样聪明得多。"
         ],
         [
-          837,
-          1046,
-          "再把这些差额归一化成一个分布。"
+          602,
+          718,
+          "就在被拒的那个位置，"
         ],
         [
-          1046,
-          1165,
-          "与普通拒绝抽样不同，"
+          718,
+          951,
+          "系统立刻从归一化正残差分布里补抽一枚精确替代词元，"
         ],
         [
-          1165,
-          1291,
-          "这里即使原本的猜测落空，我们也能得到一个词元。"
+          951,
+          1261,
+          "该分布正比于目标概率减草稿概率与零的较大值，"
         ],
         [
-          1291,
-          1418,
-          "它与前面的接受规则合起来，"
+          1261,
+          1441,
+          "随后丢弃该位置之后的其余草稿。"
         ],
         [
-          1418,
-          1624,
-          "给出的样本就严格服从目标分布。"
+          1441,
+          1551,
+          "如果全部草稿悉数过关，"
         ],
         [
-          1624,
-          1706,
-          "证明这里就不展开了，"
+          1551,
+          1798,
+          "你还能顺手从目标模型的末位分布白赚一枚额外词元。"
         ],
         [
-          1706,
-          1827,
-          "但正是这种精确性，"
+          1798,
+          1901,
+          "课上我略过两行证明，"
         ],
         [
-          1827,
-          1990,
-          "使它与直接上线那个便宜模型有了本质区别。"
+          1901,
+          2161,
+          "但数学严格保证最终结果百分之百无损服从目标分布。"
         ]
       ]
     },
@@ -2224,210 +838,74 @@
       "id": "how_far_to_draft",
       "kind": "body",
       "title": "how far to draft",
-      "apparatus": "draft length and first rejection",
-      "frames": 2137,
+      "apparatus": "lanes",
+      "frames": 2066,
       "stableFrames": [
-        84,
-        146,
-        208,
-        269,
-        331,
-        393,
-        455,
-        516,
-        578,
-        640,
-        702,
-        764,
-        825,
-        887,
-        949,
-        1011,
-        1072,
-        1134,
-        1196,
-        1258,
-        1320,
-        1381,
-        1443,
-        1505,
-        1567,
-        1629,
-        1690,
-        1752,
-        1814,
-        1876,
-        1937,
-        1999,
-        2061
+        967,
+        1756
       ],
       "cues": {
-        "short": 44,
-        "score": 235,
-        "long": 388,
-        "waste": 480,
-        "reject": 536,
-        "compromise": 750,
-        "three": 834,
-        "four": 866,
-        "matches": 1252,
-        "distill": 1532,
-        "compressed": 1649,
-        "own": 1816,
-        "served": 1856,
-        "falls": 1998,
-        "help": 2064,
-        "teacher": 2092,
-        "speechEnd": 2137
+        "focus": 927,
+        "speechEnd": 2066
       },
       "beats": [
         {
-          "cue": "short",
-          "word": "short",
-          "wordFrame": 44,
-          "kind": "highlight"
-        },
-        {
-          "cue": "score",
-          "word": "score",
-          "wordFrame": 235,
-          "kind": "highlight"
-        },
-        {
-          "cue": "long",
-          "word": "one",
-          "wordFrame": 388,
-          "kind": "highlight"
-        },
-        {
-          "cue": "waste",
-          "word": "work",
-          "wordFrame": 480,
-          "kind": "highlight"
-        },
-        {
-          "cue": "reject",
-          "word": "rejection",
-          "wordFrame": 536,
-          "kind": "highlight"
-        },
-        {
-          "cue": "compromise",
-          "word": "compromise",
-          "wordFrame": 750,
-          "kind": "highlight"
-        },
-        {
-          "cue": "three",
-          "word": "three",
-          "wordFrame": 834,
-          "kind": "number"
-        },
-        {
-          "cue": "four",
-          "word": "four",
-          "wordFrame": 866,
-          "kind": "number"
-        },
-        {
-          "cue": "matches",
-          "word": "matches",
-          "wordFrame": 1252,
-          "kind": "highlight"
-        },
-        {
-          "cue": "distill",
-          "word": "distillation",
-          "wordFrame": 1532,
-          "kind": "highlight"
-        },
-        {
-          "cue": "compressed",
-          "word": "compressed",
-          "wordFrame": 1649,
-          "kind": "highlight"
-        },
-        {
-          "cue": "own",
-          "word": "own",
-          "wordFrame": 1816,
-          "kind": "highlight"
-        },
-        {
-          "cue": "served",
-          "word": "served",
-          "wordFrame": 1856,
-          "kind": "highlight"
-        },
-        {
-          "cue": "falls",
-          "word": "falls",
-          "wordFrame": 1998,
-          "kind": "highlight"
-        },
-        {
-          "cue": "help",
-          "word": "help",
-          "wordFrame": 2064,
-          "kind": "highlight"
-        },
-        {
-          "cue": "teacher",
-          "word": "teacher",
-          "wordFrame": 2092,
+          "cue": "focus",
+          "word": "draft",
+          "wordFrame": 927,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          20,
-          302,
-          "草稿太短，目标模型一次能并行评分的位置就太少；"
+          26,
+          138,
+          "决定草稿模型一次往前猜多少个词元 K，"
         ],
         [
-          302,
-          582,
-          "草稿太长，又容易白做第一次被拒绝的位置之后的运算。"
+          138,
+          265,
+          "同样存在清晰的实战甜点。"
         ],
         [
-          582,
-          691,
-          "展示的实验中，"
+          265,
+          683,
+          "猜得太少，无法充分榨干目标模型 q 的并行核查带宽。"
         ],
         [
-          691,
-          923,
-          "比较合适的折中点约是三四个草稿词元，"
+          683,
+          1012,
+          "猜得太多，一旦中途被拒就会把后面白猜的草稿统统作废。"
         ],
         [
-          923,
-          1141,
-          "并没有一个设置能通用于所有模型组合。"
+          1012,
+          1109,
+          "早期实测里，"
         ],
         [
-          1141,
-          1322,
-          "草稿模型越接近目标模型，"
+          1109,
+          1265,
+          "三到四个草稿词元往往正好踩在最佳平衡点上。"
         ],
         [
-          1322,
-          1475,
-          "提出的续文就越有机会被保留，"
+          1265,
+          1441,
+          "更妙的是，这把前面所有技术串成了一体，"
         ],
         [
-          1475,
-          1634,
-          "这也给蒸馏找到了另一种用途。"
+          1441,
+          1749,
+          "如果你剪枝量化出的小模型本身就够准，直接上线服务它。"
         ],
         [
-          1634,
-          1948,
-          "压缩后的小模型若能独当一面，就可以直接提供服务；"
+          1749,
+          1920,
+          "要是还差一口气，就把它蒸馏贴近目标 q，"
         ],
         [
-          1948,
-          2137,
-          "即使表现还差一点，它照样有机会帮上自己的教师模型。"
+          1920,
+          2066,
+          "化身飞快的草稿引擎。"
         ]
       ]
     }

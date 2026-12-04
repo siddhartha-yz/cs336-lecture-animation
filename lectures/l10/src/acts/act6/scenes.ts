@@ -1,41 +1,28 @@
-import {pruning, salientChannels} from './channels';
-import {draftAndVerify, orderedChecks} from './drafting';
-import {ease, type Painter} from './ink';
-import {draftLength} from './length';
-import {ratio, shortfall} from './probabilities';
-import {bitWidth, roundingError, training} from './quantization';
-import {bias, constantQuestion} from './responses';
+import {Clock, Stage} from '../../stage';
+import {label, lanes} from '../../instruments';
+import {PALETTE as P} from '../../theme/palette';
 
-const scenes: Record<string, Painter> = {
-  fewer_bits_per_entry: bitWidth,
-  learn_with_rounding_or_after: training,
-  where_rounding_error_goes: roundingError,
-  which_channels_deserve_precision: salientChannels,
-  cut_first_then_heal: pruning,
-  always_one_hundred: constantQuestion,
-  constant_can_be_a_bias: bias,
-  checking_beats_generating: draftAndVerify,
-  score_together_accept_in_order: orderedChecks,
-  proposal_target_ratio: ratio,
-  replace_from_the_shortfall: shortfall,
-  how_far_to_draft: draftLength,
+type Draw = (g: Stage, b: Clock) => void;
+function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
+  label(g, anchor, qty);
+  lanes(g, b, [
+    ['Input', ['A', 'B', 'C'], P.cyan],
+    ['State', ['X', 'Y', 'Z'], P.gold],
+    ['Output', ['P', 'Q', 'R'], P.green],
+  ], 1);
+}
+const scenes: Record<string, Draw> = {
+  "fewer_bits_per_entry":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S01","60 fps"),
+  "learn_with_rounding_or_after":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S02","60 fps"),
+  "where_rounding_error_goes":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S03","60 fps"),
+  "which_channels_deserve_precision":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S04","60 fps"),
+  "cut_first_then_heal":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S05","60 fps"),
+  "always_one_hundred":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S06","Question ?"),
+  "constant_can_be_a_bias":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S07","60 fps"),
+  "checking_beats_generating":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S08","60 fps"),
+  "score_together_accept_in_order":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S09","60 fps"),
+  "proposal_target_ratio":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S10","60 fps"),
+  "replace_from_the_shortfall":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S11","60 fps"),
+  "how_far_to_draft":(g,b)=>placeholder(g,b,"L10 \u00b7 A6S12","60 fps"),
 };
-
-export const paintAct6: Painter = (g,b) => {
-  const draw = scenes[b.row.id];
-  draw(g,b);
-  // The compositor carries geometry across a 26-frame join. Change the units
-  // in the gap between inscriptions so a new axis cannot cut through old type.
-  const enter = ease((b.frame-23)/18), leave = ease((b.row.frames-1-b.frame)/22);
-  if(enter===1 && leave===1) return;
-  for(const m of g.items) {
-    if(m.kind!=='text') continue;
-    const track = m.role!=='anchor';
-    const tick = m.value==='0' || m.value==='1';
-    const carryIn = draw===bitWidth || draw===bias || draw===pruning ||
-      (draw===orderedChecks && track) || (draw===shortfall && tick);
-    const carryOut = draw===constantQuestion || draw===draftLength ||
-      (draw===draftAndVerify && track) || (draw===ratio && tick);
-    m.a *= (carryIn ? 1 : enter) * (carryOut ? 1 : leave);
-  }
-};
+export const paintAct6 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);

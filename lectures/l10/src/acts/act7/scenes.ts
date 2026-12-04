@@ -1,35 +1,28 @@
-import {ease, type Painter} from './drawing';
-import {arrivals, staticBatch, iterations} from './scheduling';
-import {ragged, projection} from './sequences';
-import {reserve, fragmentation} from './memory';
-import {fourWords, sharePrefix} from './paging';
-import {twoWriters, splitOnWrite} from './copy-on-write';
-import {closing} from './closing';
+import {Clock, Stage} from '../../stage';
+import {label, lanes} from '../../instruments';
+import {PALETTE as P} from '../../theme/palette';
 
-// The shared join borrows the preceding final pose. Clear a completed
-// diagram before switching coordinate systems so its labels cannot ghost.
-function clearForJoin(paint: Painter): Painter {
-  return (g,b) => {
-    paint(g,b);
-    if(b.remaining>26) return;
-    const a=ease((b.remaining-1)/25);
-    for(const mark of g.items) mark.a*=a;
-  };
+type Draw = (g: Stage, b: Clock) => void;
+function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
+  label(g, anchor, qty);
+  lanes(g, b, [
+    ['Input', ['A', 'B', 'C'], P.cyan],
+    ['State', ['X', 'Y', 'Z'], P.gold],
+    ['Output', ['P', 'Q', 'R'], P.green],
+  ], 1);
 }
-
-const scenes: Record<string, Painter> = {
-  arrivals_do_not_make_rectangles: arrivals,
-  who_waits_for_whom: staticBatch,
-  iteration_is_the_boundary: clearForJoin(iterations),
-  ragged_sequences_keep_boundaries: ragged,
-  seventeen_rows_one_projection: clearForJoin(projection),
-  reserve_the_maximum: reserve,
-  between_reservations: fragmentation,
-  four_words_per_block: fourWords,
-  share_the_system_prefix: clearForJoin(sharePrefix),
-  two_writers_one_partial_block: twoWriters,
-  split_only_on_write: clearForJoin(splitOnWrite),
-  closing_end: closing,
+const scenes: Record<string, Draw> = {
+  "arrivals_do_not_make_rectangles":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S01","60 fps"),
+  "who_waits_for_whom":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S02","60 fps"),
+  "iteration_is_the_boundary":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S03","60 fps"),
+  "ragged_sequences_keep_boundaries":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S04","60 fps"),
+  "seventeen_rows_one_projection":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S05","60 fps"),
+  "reserve_the_maximum":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S06","60 fps"),
+  "between_reservations":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S07","60 fps"),
+  "four_words_per_block":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S08","60 fps"),
+  "share_the_system_prefix":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S09","60 fps"),
+  "two_writers_one_partial_block":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S10","Question ?"),
+  "split_only_on_write":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S11","60 fps"),
+  "closing_end":(g,b)=>placeholder(g,b,"L10 \u00b7 A7S12","60 fps"),
 };
-
-export const paintAct7: Painter = (g,b) => scenes[b.row.id](g,b);
+export const paintAct7 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);

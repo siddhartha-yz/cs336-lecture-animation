@@ -1,33 +1,28 @@
-import {type Clock, type Stage, ease} from '../../stage';
-import {promptWaits, generationInsideTraining} from './requests';
-import {fourDays, readerAndAgent, inferenceEngines} from './workloads';
-import {firstToken, twoRates} from './clocks';
-import {missingPositions, knownAndUnknown} from './positions';
-import {contractingDimension, batchDimension} from './tensors';
-import {blockShapes} from './block';
+import {Clock, Stage} from '../../stage';
+import {label, lanes} from '../../instruments';
+import {PALETTE as P} from '../../theme/palette';
 
-const scenes: Record<string, (g: Stage, b: Clock) => void> = {
-  prompt_waits_for_an_answer: promptWaits,
-  generation_inside_training: generationInsideTraining,
-  four_days_of_tokens: fourDays,
-  reader_and_agent: readerAndAgent,
-  where_inference_runs: inferenceEngines,
-  first_visible_token: firstToken,
-  two_rates_one_stream: twoRates,
-  missing_sequence_axis: missingPositions,
-  known_text_unknown_text: knownAndUnknown,
-  red_dimension_disappears: contractingDimension,
-  blue_dimension_survives: batchDimension,
-  block_shapes_set_the_stage: blockShapes,
-};
-
-export function paintAct1(g: Stage, b: Clock) {
-  scenes[b.row.id](g, b);
-  // The compositor mixes geometry for 26 frames. Retire the old lettering before the
-  // join. The question keeps its text, and the reveal inherits its registered token rows.
-  const entry = b.row.id === 'known_text_unknown_text' ? 1 : ease((b.frame - 16) / 19);
-  const keep = b.row.kind === 'question' || b.row.id === 'block_shapes_set_the_stage';
-  const exit = keep ? 1 : ease((b.remaining - 1) / 19);
-  const ink = entry * exit;
-  if (ink < 1) for (const mark of g.items) if (mark.kind === 'text') mark.a *= ink;
+type Draw = (g: Stage, b: Clock) => void;
+function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
+  label(g, anchor, qty);
+  lanes(g, b, [
+    ['Input', ['A', 'B', 'C'], P.cyan],
+    ['State', ['X', 'Y', 'Z'], P.gold],
+    ['Output', ['P', 'Q', 'R'], P.green],
+  ], 1);
 }
+const scenes: Record<string, Draw> = {
+  "prompt_waits_for_an_answer":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S01","60 fps"),
+  "generation_inside_training":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S02","60 fps"),
+  "four_days_of_tokens":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S03","60 fps"),
+  "reader_and_agent":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S04","60 fps"),
+  "where_inference_runs":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S05","60 fps"),
+  "first_visible_token":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S06","60 fps"),
+  "two_rates_one_stream":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S07","60 fps"),
+  "missing_sequence_axis":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S08","Question ?"),
+  "known_text_unknown_text":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S09","60 fps"),
+  "red_dimension_disappears":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S10","60 fps"),
+  "blue_dimension_survives":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S11","60 fps"),
+  "block_shapes_set_the_stage":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S12","60 fps"),
+};
+export const paintAct1 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);

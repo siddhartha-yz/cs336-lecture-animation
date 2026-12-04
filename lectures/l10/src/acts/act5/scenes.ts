@@ -1,37 +1,28 @@
-import {type Painter, ease} from './ink';
-import {manyQueries, endpoints} from './heads';
-import {fortyHeads, recoveredBytes} from './capacity';
-import {latentHeads, whereToSqueeze} from './latent';
-import {previousLayer} from './layers';
-import {slidingWindow, masksAndLayers} from './windows';
-import {windowQuestion, needleAndState} from './history';
-import {compressSelect} from './selection';
+import {Clock, Stage} from '../../stage';
+import {label, lanes} from '../../instruments';
+import {PALETTE as P} from '../../theme/palette';
 
-const scenes: Record<string, Painter> = {
-  many_queries_fewer_memories: manyQueries,
-  endpoints_of_grouping: endpoints,
-  forty_heads_eight_groups: fortyHeads,
-  spend_the_recovered_bytes: recoveredBytes,
-  a_latent_instead_of_full_heads: latentHeads,
-  where_to_squeeze: whereToSqueeze,
-  borrow_a_previous_layer: previousLayer,
-  a_window_moves_with_the_token: slidingWindow,
-  holes_windows_and_global_layers: masksAndLayers,
-  window_or_summary: windowQuestion,
-  the_needle_and_the_state: needleAndState,
-  compress_then_select: compressSelect,
+type Draw = (g: Stage, b: Clock) => void;
+function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
+  label(g, anchor, qty);
+  lanes(g, b, [
+    ['Input', ['A', 'B', 'C'], P.cyan],
+    ['State', ['X', 'Y', 'Z'], P.gold],
+    ['Output', ['P', 'Q', 'R'], P.green],
+  ], 1);
+}
+const scenes: Record<string, Draw> = {
+  "many_queries_fewer_memories":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S01","60 fps"),
+  "endpoints_of_grouping":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S02","60 fps"),
+  "forty_heads_eight_groups":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S03","60 fps"),
+  "spend_the_recovered_bytes":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S04","60 fps"),
+  "a_latent_instead_of_full_heads":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S05","60 fps"),
+  "where_to_squeeze":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S06","60 fps"),
+  "borrow_a_previous_layer":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S07","60 fps"),
+  "a_window_moves_with_the_token":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S08","60 fps"),
+  "holes_windows_and_global_layers":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S09","60 fps"),
+  "window_or_summary":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S10","Question ?"),
+  "the_needle_and_the_state":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S11","60 fps"),
+  "compress_then_select":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S12","60 fps"),
 };
-
-export const paintAct5: Painter = (g, b) => {
-  scenes[b.row.id](g, b);
-  // Let the apparatus carry across shared joins; retire type before the next
-  // labels enter. The held question and its answer open on the same two tracks.
-  const incoming = b.row.id === 'the_needle_and_the_state' ? 1 : ease((b.frame - 19) / 24);
-  const outgoing = b.row.kind === 'question' ? 1 : ease((b.remaining - 1) / 26);
-  for (const mark of g.items) {
-    if (mark.kind === 'text') {
-      mark.a *= incoming * outgoing;
-      if (mark.role === 'anchor') mark.rise *= incoming;
-    }
-  }
-};
+export const paintAct5 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
