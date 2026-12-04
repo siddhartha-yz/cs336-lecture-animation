@@ -1,0 +1,1844 @@
+{
+  "title": "训练数据从哪来：一个网页怎样走进语言模型",
+  "lecture": 13,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 7,
+  "audioTag": "l13-40m-act7",
+  "scenes": [
+    {
+      "id": "stack_inventory",
+      "kind": "body",
+      "title": "stack inventory",
+      "apparatus": "repository-funnel",
+      "frames": 2016,
+      "stableFrames": [
+        938,
+        1714
+      ],
+      "cues": {
+        "opening": 12,
+        "representation": 231,
+        "provenance": 365,
+        "stack": 574,
+        "index": 1003,
+        "clone": 1333,
+        "raw": 1553,
+        "collapse": 1647,
+        "distinct": 1708,
+        "filter": 1834,
+        "speechEnd": 2016
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 12,
+          "kind": "highlight"
+        },
+        {
+          "cue": "representation",
+          "wordFrame": 231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "provenance",
+          "wordFrame": 365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "wordFrame": 574,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clone",
+          "wordFrame": 1333,
+          "kind": "number"
+        },
+        {
+          "cue": "raw",
+          "wordFrame": 1553,
+          "kind": "number"
+        },
+        {
+          "cue": "collapse",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distinct",
+          "wordFrame": 1708,
+          "kind": "number"
+        },
+        {
+          "cue": "filter",
+          "wordFrame": 1834,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          71,
+          "来到压轴第七幕，"
+        ],
+        [
+          71,
+          231,
+          "我们深入剖析两项极具代表性的工程壮举，"
+        ],
+        [
+          231,
+          313,
+          "一项专攻代码数据的深度表征，"
+        ],
+        [
+          313,
+          574,
+          "另一项则把严格合法溯源追到最后一份文档。"
+        ],
+        [
+          574,
+          718,
+          "先看 2022 年诞生的 The Stack，"
+        ],
+        [
+          718,
+          837,
+          "那会儿全行业已经认清"
+        ],
+        [
+          837,
+          1003,
+          "代码数据对大模型何等关键。"
+        ],
+        [
+          1003,
+          1295,
+          "从 2015 至 2022 年的公开 GitHub 仓库索引出发，"
+        ],
+        [
+          1295,
+          1529,
+          "项目组克隆了足足一亿三千七百万个代码仓库，"
+        ],
+        [
+          1529,
+          1647,
+          "里面塞着五百一十亿份原始文件，"
+        ],
+        [
+          1647,
+          1803,
+          "仅仅去掉完全相同的拷贝就骤降为五十亿份独立文件，"
+        ],
+        [
+          1803,
+          2016,
+          "随后才进入许可与近重过滤关卡。"
+        ]
+      ]
+    },
+    {
+      "id": "permissive_code",
+      "kind": "body",
+      "title": "permissive code",
+      "apparatus": "license-and-similarity-gates",
+      "frames": 2027,
+      "stableFrames": [
+        925,
+        1723
+      ],
+      "cues": {
+        "opening": 16,
+        "files": 171,
+        "license": 324,
+        "mit": 627,
+        "apache": 675,
+        "reject": 733,
+        "dedup": 954,
+        "minhash": 1035,
+        "jaccard": 1089,
+        "variants": 1197,
+        "volume": 1537,
+        "units": 1823,
+        "speechEnd": 2027
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 16,
+          "kind": "highlight"
+        },
+        {
+          "cue": "files",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "license",
+          "wordFrame": 324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mit",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "apache",
+          "wordFrame": 675,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reject",
+          "wordFrame": 733,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dedup",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minhash",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jaccard",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variants",
+          "wordFrame": 1197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "volume",
+          "wordFrame": 1537,
+          "kind": "number"
+        },
+        {
+          "cue": "units",
+          "wordFrame": 1823,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          171,
+          "看看初代 The Stack 是如何严密提炼"
+        ],
+        [
+          171,
+          324,
+          "这五十亿份独立文件的。"
+        ],
+        [
+          324,
+          489,
+          "第一关严守版权底线，只保留挂有 MIT、Apache 等"
+        ],
+        [
+          489,
+          733,
+          "可核实宽松开源许可的代码仓库，"
+        ],
+        [
+          733,
+          954,
+          "绝不胡乱照单全收无许可代码。"
+        ],
+        [
+          954,
+          1197,
+          "第二关动用重度 MinHash 与 Jaccard 近似去重，"
+        ],
+        [
+          1197,
+          1392,
+          "把无穷无尽的微调派生副本与脚手架模板清理干净，"
+        ],
+        [
+          1392,
+          1537,
+          "最终把五百一十亿份原始文件"
+        ],
+        [
+          1537,
+          1823,
+          "浓缩成三点一 TB 干爽合规的源码库，"
+        ],
+        [
+          1823,
+          2027,
+          "切记别拿文件个数差去硬推节省了多少 TB 体积。"
+        ]
+      ]
+    },
+    {
+      "id": "code_without_noise",
+      "kind": "body",
+      "title": "code without noise",
+      "apparatus": "engineering-stream",
+      "frames": 2030,
+      "stableFrames": [
+        942,
+        1726
+      ],
+      "cues": {
+        "opening": 31,
+        "product": 111,
+        "sources": 510,
+        "issues": 753,
+        "reviews": 847,
+        "docs": 902,
+        "hazard": 1049,
+        "binary": 1341,
+        "malware": 1416,
+        "bot": 1527,
+        "pii": 1593,
+        "sample": 1767,
+        "clean": 1953,
+        "speechEnd": 2030
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 31,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "wordFrame": 111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sources",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "issues",
+          "wordFrame": 753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reviews",
+          "wordFrame": 847,
+          "kind": "highlight"
+        },
+        {
+          "cue": "docs",
+          "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hazard",
+          "wordFrame": 1049,
+          "kind": "highlight"
+        },
+        {
+          "cue": "binary",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "malware",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bot",
+          "wordFrame": 1527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pii",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "wordFrame": 1953,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          111,
+          "到了 2024 年，"
+        ],
+        [
+          111,
+          224,
+          "StarCoder 2 与 The Stack v2 更进一步，"
+        ],
+        [
+          224,
+          369,
+          "把视野从静态源码文件"
+        ],
+        [
+          369,
+          510,
+          "一路拓宽到了完整的软件工程生命周期。"
+        ],
+        [
+          510,
+          729,
+          "除了从 Software Heritage 跨平台接入原始代码仓库，"
+        ],
+        [
+          729,
+          847,
+          "他们还收进了 GitHub 问题单、讨论评论、"
+        ],
+        [
+          847,
+          1049,
+          "拉取请求以及专门抓取的开发者技术文档。"
+        ],
+        [
+          1049,
+          1209,
+          "真实代码库里暗藏各种脏乱杂质，"
+        ],
+        [
+          1209,
+          1416,
+          "因此清洗管线系统剔除了二进制文件、"
+        ],
+        [
+          1416,
+          1593,
+          "恶意软件、铺天盖地的机器人自动提交"
+        ],
+        [
+          1593,
+          1724,
+          "以及个人隐私信息，"
+        ],
+        [
+          1724,
+          1917,
+          "并对海量拉取请求做均衡抽样，"
+        ],
+        [
+          1917,
+          2030,
+          "保证整体结构洁净平衡。"
+        ]
+      ]
+    },
+    {
+      "id": "shared_ir",
+      "kind": "body",
+      "title": "shared ir",
+      "apparatus": "compiler-bridge",
+      "frames": 1937,
+      "stableFrames": [
+        931,
+        1646
+      ],
+      "cues": {
+        "opening": 27,
+        "plentiful": 334,
+        "rare": 529,
+        "scarce": 848,
+        "compile": 1035,
+        "llvm": 1131,
+        "shared": 1268,
+        "mainstream": 1359,
+        "pair": 1530,
+        "transfer": 1755,
+        "speechEnd": 1937
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plentiful",
+          "wordFrame": 334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rare",
+          "wordFrame": 529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scarce",
+          "wordFrame": 848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compile",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llvm",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "wordFrame": 1268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mainstream",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transfer",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          219,
+          "The Stack v2 还为小众编程语言"
+        ],
+        [
+          219,
+          334,
+          "献上了一招巧夺天工的妙计。"
+        ],
+        [
+          334,
+          529,
+          "公网上 Python 和 C 语言代码浩如烟海，"
+        ],
+        [
+          529,
+          848,
+          "可像 Nim 这样我读论文前甚至都没听说过的冷门低资源语言，"
+        ],
+        [
+          848,
+          962,
+          "公开样本少得可怜。"
+        ],
+        [
+          962,
+          1035,
+          "于是团队把这类源码"
+        ],
+        [
+          1035,
+          1268,
+          "编译成底层的 LLVM 中间表示，"
+        ],
+        [
+          1268,
+          1530,
+          "它正是 C 等主流语言编译器同样会生成的通用底层语言，"
+        ],
+        [
+          1530,
+          1705,
+          "然后把 Nim 源码与对应的 LLVM 中间表示成对拼在一起喂给模型，"
+        ],
+        [
+          1705,
+          1821,
+          "让模型借着这座共享底层桥梁，"
+        ],
+        [
+          1821,
+          1937,
+          "把高资源语言的编程功力顺滑迁移给冷门语言。"
+        ]
+      ]
+    },
+    {
+      "id": "how_much_context",
+      "kind": "question",
+      "title": "how much context",
+      "apparatus": "context-envelopes",
+      "frames": 1932,
+      "stableFrames": [
+        901,
+        1642
+      ],
+      "cues": {
+        "opening": 23,
+        "graph": 402,
+        "branch": 638,
+        "diff": 723,
+        "review": 795,
+        "status": 861,
+        "scenario": 940,
+        "edit": 1059,
+        "linearize": 1286,
+        "neighbors": 1483,
+        "thread": 1611,
+        "learn": 1769,
+        "speechEnd": 1932
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "graph",
+          "wordFrame": 402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "branch",
+          "wordFrame": 638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diff",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "review",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "status",
+          "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scenario",
+          "wordFrame": 940,
+          "kind": "highlight"
+        },
+        {
+          "cue": "edit",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linearize",
+          "wordFrame": 1286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neighbors",
+          "wordFrame": 1483,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thread",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learn",
+          "wordFrame": 1769,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          137,
+          "现在直面 The Stack v2 拉取请求归档里"
+        ],
+        [
+          137,
+          336,
+          "一道极巧妙的表征难题。"
+        ],
+        [
+          336,
+          402,
+          "与小说正文截然不同，"
+        ],
+        [
+          402,
+          638,
+          "一条 GitHub 拉取请求天生不是扁平的一维词元序列，"
+        ],
+        [
+          638,
+          762,
+          "而是由代码差异、"
+        ],
+        [
+          762,
+          940,
+          "嵌套评审评论与审核状态交织成的网状事件。"
+        ],
+        [
+          940,
+          1173,
+          "假设一位工程师在庞大工程里只改了一行代码"
+        ],
+        [
+          1173,
+          1286,
+          "并引发一串评审讨论。"
+        ],
+        [
+          1286,
+          1483,
+          "当你把这单行改动展平为线性训练词元时，"
+        ],
+        [
+          1483,
+          1769,
+          "究竟该在改动周围裹进多少上下文代码与评审元数据，"
+        ],
+        [
+          1769,
+          1932,
+          "才能让模型真正学会软件工程协作？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "linearize_review",
+      "kind": "body",
+      "title": "linearize review",
+      "apparatus": "review-event-ribbon",
+      "frames": 1933,
+      "stableFrames": [
+        869,
+        1643
+      ],
+      "cues": {
+        "opening": 25,
+        "budget": 245,
+        "neighbor": 387,
+        "file": 453,
+        "structure": 605,
+        "serialize": 687,
+        "xml": 829,
+        "diff": 1041,
+        "context": 1143,
+        "review": 1233,
+        "status": 1329,
+        "order": 1395,
+        "train": 1499,
+        "workflow": 1780,
+        "speechEnd": 1933
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "wordFrame": 245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neighbor",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "file",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "structure",
+          "wordFrame": 605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serialize",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "xml",
+          "wordFrame": 829,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diff",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "review",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "status",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "order",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "wordFrame": 1499,
+          "kind": "highlight"
+        },
+        {
+          "cue": "workflow",
+          "wordFrame": 1780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          245,
+          "孤零零只给改掉的那一行几乎教不会模型任何东西，"
+        ],
+        [
+          245,
+          307,
+          "根据上下文预算，"
+        ],
+        [
+          307,
+          453,
+          "你需要酌情在改动前后裹进若干邻近代码行，"
+        ],
+        [
+          453,
+          605,
+          "甚至把整个完整源文件一起纳入。"
+        ],
+        [
+          605,
+          829,
+          "The Stack v2 的解法是将整场协作序列化为"
+        ],
+        [
+          829,
+          970,
+          "工整的类 XML 结构化词元流，"
+        ],
+        [
+          970,
+          1143,
+          "按时间顺序把代码差异块、"
+        ],
+        [
+          1143,
+          1233,
+          "周边源码上下文、"
+        ],
+        [
+          1233,
+          1329,
+          "逐条评审评论以及"
+        ],
+        [
+          1329,
+          1499,
+          "精确的审核状态变迁严丝合缝串成一串。"
+        ],
+        [
+          1499,
+          1671,
+          "在这样的线性时间线上训练，"
+        ],
+        [
+          1671,
+          1780,
+          "模型学到的就不再只是冰冷的代码语法，"
+        ],
+        [
+          1780,
+          1933,
+          "而是活生生的软件评审与工程协作流程。"
+        ]
+      ]
+    },
+    {
+      "id": "common_pile_admission",
+      "kind": "body",
+      "title": "common pile admission",
+      "apparatus": "rights-admission",
+      "frames": 2030,
+      "stableFrames": [
+        945,
+        1726
+      ],
+      "cues": {
+        "opening": 17,
+        "copyright": 243,
+        "experiment": 357,
+        "default": 663,
+        "fair": 698,
+        "invert": 951,
+        "scrape": 1152,
+        "strict": 1318,
+        "proof": 1492,
+        "domain": 1581,
+        "license": 1659,
+        "reject": 1695,
+        "test": 1756,
+        "speechEnd": 2030
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 17,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copyright",
+          "wordFrame": 243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experiment",
+          "wordFrame": 357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "default",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fair",
+          "wordFrame": 698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invert",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scrape",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strict",
+          "wordFrame": 1318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proof",
+          "wordFrame": 1492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "domain",
+          "wordFrame": 1581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "license",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reject",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "test",
+          "wordFrame": 1756,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          45,
+          "最后，"
+        ],
+        [
+          45,
+          327,
+          "咱们把思绪拉回第二幕悬而未决的版权困局，"
+        ],
+        [
+          327,
+          492,
+          "看一场极具魄力的 2025 年实验，名为 Common Pile。"
+        ],
+        [
+          492,
+          698,
+          "别忘了公网几乎全默认带版权，"
+        ],
+        [
+          698,
+          904,
+          "而合理使用判例又窄化且争议不断。"
+        ],
+        [
+          904,
+          1152,
+          "Common Pile 干脆把整套数据准入逻辑彻底倒转过来，"
+        ],
+        [
+          1152,
+          1318,
+          "不再先抓再诉诸合理使用，"
+        ],
+        [
+          1318,
+          1492,
+          "而是奉行最严苛的零风险保守准则，"
+        ],
+        [
+          1492,
+          1695,
+          "凡是没法白纸黑字证明属于公有领域或明确开放许可的材料，"
+        ],
+        [
+          1695,
+          1756,
+          "一律拒之门外。"
+        ],
+        [
+          1756,
+          1851,
+          "这场实验正是要检验，"
+        ],
+        [
+          1851,
+          2030,
+          "这条彻底清白的数据路线究竟能走多远。"
+        ]
+      ]
+    },
+    {
+      "id": "eight_terabytes",
+      "kind": "body",
+      "title": "eight terabytes",
+      "apparatus": "source-mosaic",
+      "frames": 1921,
+      "stableFrames": [
+        931,
+        1633
+      ],
+      "cues": {
+        "opening": 19,
+        "search": 131,
+        "code": 529,
+        "gov": 755,
+        "wiki": 891,
+        "news": 987,
+        "papers": 1052,
+        "forum": 1171,
+        "edu": 1239,
+        "books": 1329,
+        "assemble": 1423,
+        "bytes": 1569,
+        "names": 1735,
+        "speechEnd": 1921
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "search",
+          "wordFrame": 131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "wordFrame": 529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gov",
+          "wordFrame": 755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wiki",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "news",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "papers",
+          "wordFrame": 1052,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forum",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "edu",
+          "wordFrame": 1239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "books",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assemble",
+          "wordFrame": 1423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "wordFrame": 1569,
+          "kind": "number"
+        },
+        {
+          "cue": "names",
+          "wordFrame": 1735,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          63,
+          "为了试探极限，"
+        ],
+        [
+          63,
+          289,
+          "Common Pile 团队翻遍了人类知识版图的每个角落，"
+        ],
+        [
+          289,
+          483,
+          "搜罗一切真正属于公有领域或挂有明确开放许可的高价值文本。"
+        ],
+        [
+          483,
+          613,
+          "除了纳入 The Stack v2 的宽松代码，"
+        ],
+        [
+          613,
+          755,
+          "他们还挖出了一批意外丰沛的宝藏，"
+        ],
+        [
+          755,
+          891,
+          "涵盖政府公报与公共记录、"
+        ],
+        [
+          891,
+          1052,
+          "各类维基、开放许可新闻站、"
+        ],
+        [
+          1052,
+          1171,
+          "知识共享学术论文、"
+        ],
+        [
+          1171,
+          1329,
+          "公开论坛、开放教育资源"
+        ],
+        [
+          1329,
+          1423,
+          "以及公有领域典籍。"
+        ],
+        [
+          1423,
+          1569,
+          "历经极度繁复的逐项核验，"
+        ],
+        [
+          1569,
+          1735,
+          "团队最终拼出约八 TB 严格合标的开放语料，"
+        ],
+        [
+          1735,
+          1921,
+          "切记别把它和前文 EleutherAI 早期的 The Pile 混为一谈。"
+        ]
+      ]
+    },
+    {
+      "id": "license_laundering",
+      "kind": "body",
+      "title": "license laundering",
+      "apparatus": "document-rights",
+      "frames": 1925,
+      "stableFrames": [
+        901,
+        1636
+      ],
+      "cues": {
+        "opening": 25,
+        "badges": 229,
+        "traps": 339,
+        "laundering": 537,
+        "owner": 729,
+        "sticker": 861,
+        "collection": 998,
+        "item": 1191,
+        "dolma": 1449,
+        "cover": 1491,
+        "inspect": 1658,
+        "reuse": 1821,
+        "speechEnd": 1925
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "badges",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traps",
+          "wordFrame": 339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "laundering",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "owner",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sticker",
+          "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collection",
+          "wordFrame": 998,
+          "kind": "highlight"
+        },
+        {
+          "cue": "item",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dolma",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cover",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "wordFrame": 1658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "wordFrame": 1821,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          153,
+          "亲手打造 Common Pile 远比"
+        ],
+        [
+          153,
+          339,
+          "搜索 Apache 或知识共享标签艰难得多，"
+        ],
+        [
+          339,
+          537,
+          "一路上曝光了开源界两大隐蔽陷阱。"
+        ],
+        [
+          537,
+          644,
+          "第一是许可洗白，"
+        ],
+        [
+          644,
+          830,
+          "不少粗心上传者随手搬运别人受版权保护的作品，"
+        ],
+        [
+          830,
+          921,
+          "就在外头胡乱贴一张假的 CC-BY 标签，"
+        ],
+        [
+          921,
+          998,
+          "外人极难一眼辨明真伪。"
+        ],
+        [
+          998,
+          1191,
+          "第二，合集外层的许可绝不会自动覆盖"
+        ],
+        [
+          1191,
+          1280,
+          "内部每一件独立作品，"
+        ],
+        [
+          1280,
+          1491,
+          "Hugging Face 上大批数据集甚至包括著名的 Dolma，"
+        ],
+        [
+          1491,
+          1658,
+          "外层卡片都标着宽松许可，"
+        ],
+        [
+          1658,
+          1821,
+          "可深挖进内部逐篇原文档，"
+        ],
+        [
+          1821,
+          1925,
+          "许多单体作品其实并无开放再授权。"
+        ]
+      ]
+    },
+    {
+      "id": "synthetic_provenance",
+      "kind": "body",
+      "title": "synthetic provenance",
+      "apparatus": "teacher-lineage",
+      "frames": 1647,
+      "stableFrames": [
+        769,
+        1400
+      ],
+      "cues": {
+        "opening": 26,
+        "skip": 143,
+        "synthetic": 231,
+        "weights": 361,
+        "mit": 501,
+        "outputs": 729,
+        "teacher": 909,
+        "upstream": 987,
+        "distill": 1119,
+        "barrier": 1335,
+        "provenance": 1471,
+        "speechEnd": 1647
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 26,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skip",
+          "wordFrame": 143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "synthetic",
+          "wordFrame": 231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "wordFrame": 361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mit",
+          "wordFrame": 501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outputs",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "wordFrame": 909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upstream",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barrier",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "provenance",
+          "wordFrame": 1471,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          97,
+          "更令人肃然起敬的是，"
+        ],
+        [
+          97,
+          327,
+          "Common Pile 主动彻底放弃了合成数据，"
+        ],
+        [
+          327,
+          466,
+          "哪怕许多开源权重模型本身"
+        ],
+        [
+          466,
+          630,
+          "挂着宽松的 MIT 许可、"
+        ],
+        [
+          630,
+          761,
+          "按字面条款完全允许你拿它们的输出去继续训练。"
+        ],
+        [
+          761,
+          909,
+          "他们宁愿放过这块现成的提分大肥肉，"
+        ],
+        [
+          909,
+          1119,
+          "正是因为只要那台开源教师模型自己当初是在未经授权的版权语料上训出来的，"
+        ],
+        [
+          1119,
+          1335,
+          "拿它吐出的合成文本灌进标榜绝对清白的开放语料库，"
+        ],
+        [
+          1335,
+          1449,
+          "诚实地说就带上了某种变相数据洗白的色彩，"
+        ],
+        [
+          1449,
+          1647,
+          "团队宁愿坚守彻底干净的端到端溯源。"
+        ]
+      ]
+    },
+    {
+      "id": "open_corpus_results",
+      "kind": "body",
+      "title": "open corpus results",
+      "apparatus": "ordinal-stair",
+      "frames": 1964,
+      "stableFrames": [
+        892,
+        1669
+      ],
+      "cues": {
+        "opening": 23,
+        "corpus": 168,
+        "benchmarks": 367,
+        "old": 588,
+        "llama": 660,
+        "capable": 852,
+        "trail": 1152,
+        "qwen": 1332,
+        "tokens": 1446,
+        "frontier": 1485,
+        "curation": 1596,
+        "potential": 1830,
+        "speechEnd": 1964
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corpus",
+          "wordFrame": 168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "benchmarks",
+          "wordFrame": 367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "old",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capable",
+          "wordFrame": 852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trail",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "wordFrame": 1485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curation",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "potential",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          288,
+          "检验纯粹靠 Common Pile 这八 TB 清白语料训出来的模型，"
+        ],
+        [
+          288,
+          367,
+          "实测结果喜忧参半。"
+        ],
+        [
+          367,
+          510,
+          "在多项标准基准上，"
+        ],
+        [
+          510,
+          660,
+          "它们稳稳压过或紧咬"
+        ],
+        [
+          660,
+          852,
+          "初代 LLaMA 1 与 MPT 这批 2023 年的老牌开源模型，"
+        ],
+        [
+          852,
+          1058,
+          "实证了纯开放许可数据绝非纸上谈兵。"
+        ],
+        [
+          1058,
+          1152,
+          "但与此同时，"
+        ],
+        [
+          1152,
+          1332,
+          "面对读入词元数大得多的强劲新锐 Qwen 系列，"
+        ],
+        [
+          1332,
+          1485,
+          "它在分数上仍存在明显差距。"
+        ],
+        [
+          1485,
+          1596,
+          "不过这远非最终定论，"
+        ],
+        [
+          1596,
+          1710,
+          "随着更深入的挖掘与提纯，"
+        ],
+        [
+          1710,
+          1964,
+          "公开宽松许可语料大概率还藏着可观的潜力等待释放。"
+        ]
+      ]
+    },
+    {
+      "id": "closing_end",
+      "kind": "body",
+      "title": "closing end",
+      "apparatus": "corpus-lifecycle",
+      "frames": 1966,
+      "stableFrames": [
+        916,
+        1671
+      ],
+      "cues": {
+        "opening": 26,
+        "data": 323,
+        "download": 540,
+        "token": 659,
+        "services": 726,
+        "crawlers": 809,
+        "law": 846,
+        "parse": 915,
+        "filter": 978,
+        "dedup": 1003,
+        "messy": 1248,
+        "research": 1435,
+        "assignment": 1566,
+        "next": 1647,
+        "post": 1788,
+        "filtering": 1878,
+        "last": 1926,
+        "speechEnd": 1966
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "wordFrame": 26,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "wordFrame": 323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "download",
+          "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "wordFrame": 659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "services",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crawlers",
+          "wordFrame": 809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "law",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parse",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dedup",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "messy",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "research",
+          "wordFrame": 1435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assignment",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filtering",
+          "wordFrame": 1878,
+          "kind": "highlight"
+        },
+        {
+          "cue": "last",
+          "wordFrame": 1926,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          143,
+          "退后一步回望整堂第十三讲，"
+        ],
+        [
+          143,
+          323,
+          "我希望带给你一份长久的体悟，"
+        ],
+        [
+          323,
+          490,
+          "训练数据绝不会凭空从天上掉下来，"
+        ],
+        [
+          490,
+          659,
+          "也绝不只是去 Hugging Face 点一下下载那么简单。"
+        ],
+        [
+          659,
+          809,
+          "每一个词元都要历经在线服务、"
+        ],
+        [
+          809,
+          915,
+          "爬虫抓取、法律规范、"
+        ],
+        [
+          915,
+          1116,
+          "网页抽取、重重筛选与去重，"
+        ],
+        [
+          1116,
+          1248,
+          "而且相比前面第一性原理色彩浓厚的章节，"
+        ],
+        [
+          1248,
+          1435,
+          "如今的数据工程依然相当杂乱且高度依赖经验直觉，"
+        ],
+        [
+          1435,
+          1647,
+          "这恰恰在大家做第四次作业时留出了广阔的研究突破口。"
+        ],
+        [
+          1647,
+          1729,
+          "下节课进入训练数据下篇，"
+        ],
+        [
+          1729,
+          1841,
+          "我们将继续深挖后训练数据、"
+        ],
+        [
+          1841,
+          1966,
+          "更精细的过滤以及去重技术。"
+        ]
+      ],
+      "holdFrames": 90
+    }
+  ]
+}

@@ -1,0 +1,2373 @@
+{
+  "title": "训练数据从哪来：一个网页怎样走进语言模型",
+  "lecture": 13,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "l13-40m-act3",
+  "scenes": [
+    {
+      "id": "shared_crawl",
+      "kind": "body",
+      "title": "一份响应，两条抓取路线",
+      "apparatus": "private-and-public-crawl",
+      "frames": 1820,
+      "black_tail": 0,
+      "stableFrames": [
+        335,
+        625,
+        915,
+        1290,
+        1478,
+        1748
+      ],
+      "cues": {
+        "opening": 15,
+        "hood": 273,
+        "raw": 309,
+        "private": 516,
+        "inhouse": 591,
+        "control": 735,
+        "selection": 831,
+        "public": 998,
+        "common": 1059,
+        "open": 1131,
+        "founded": 1251,
+        "research": 1377,
+        "community": 1449,
+        "shared": 1557,
+        "planet": 1707,
+        "speechEnd": 1820
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "With",
+          "wordFrame": 15,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hood",
+          "word": "hood",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "word": "raw",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "private",
+          "word": "Frontier",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inhouse",
+          "word": "private",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "control",
+          "word": "control",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selection",
+          "word": "selection",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "public",
+          "word": "nonprofit",
+          "wordFrame": 998,
+          "kind": "highlight"
+        },
+        {
+          "cue": "common",
+          "word": "Common",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "running",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "founded",
+          "word": "two-thousand-seven",
+          "wordFrame": 1251,
+          "kind": "number"
+        },
+        {
+          "cue": "research",
+          "word": "researchers",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "community",
+          "word": "open-source",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "foundation",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "planet",
+          "word": "planetary-scale",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          15,
+          202,
+          "把法律与社会语境交代清楚之后，"
+        ],
+        [
+          202,
+          309,
+          "第三幕我们正式掀开引擎盖，"
+        ],
+        [
+          309,
+          516,
+          "看看原始网络来源究竟怎样一步步变成训练文件。"
+        ],
+        [
+          516,
+          711,
+          "前沿商业实验室通常会自建私有爬虫，"
+        ],
+        [
+          711,
+          891,
+          "以便牢牢掌控抓取范围与更新节奏。"
+        ],
+        [
+          891,
+          998,
+          "好在对于全世界其他研究者和开源团队而言，"
+        ],
+        [
+          998,
+          1262,
+          "一家始创于 2007 年的非营利组织 Common Crawl 持续"
+        ],
+        [
+          1262,
+          1515,
+          "向公众提供开源网页抓取档案，"
+        ],
+        [
+          1515,
+          1653,
+          "让大家不必每次都从零"
+        ],
+        [
+          1653,
+          1820,
+          "手搓一套行星级爬虫基础设施。"
+        ]
+      ]
+    },
+    {
+      "id": "overlapping_months",
+      "kind": "body",
+      "title": "月度快照的交集",
+      "apparatus": "overlapping-page-records",
+      "frames": 2117,
+      "black_tail": 0,
+      "stableFrames": [
+        216,
+        480,
+        820,
+        1196,
+        1628,
+        2080
+      ],
+      "cues": {
+        "month": 25,
+        "crawl": 177,
+        "recent": 375,
+        "example": 585,
+        "bytes": 691,
+        "exclude": 950,
+        "monthly": 1048,
+        "overlap": 1143,
+        "fresh": 1341,
+        "caution": 1408,
+        "total": 1569,
+        "repeat": 1731,
+        "unique": 1863,
+        "index": 1929,
+        "pb": 2049,
+        "speechEnd": 2117
+      },
+      "beats": [
+        {
+          "cue": "month",
+          "word": "Roughly",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crawl",
+          "word": "executes",
+          "wordFrame": 177,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recent",
+          "word": "three",
+          "wordFrame": 375,
+          "kind": "number"
+        },
+        {
+          "cue": "example",
+          "word": "two",
+          "wordFrame": 585,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "word": "three",
+          "wordFrame": 691,
+          "kind": "number"
+        },
+        {
+          "cue": "exclude",
+          "word": "excluding",
+          "wordFrame": 950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "monthly",
+          "word": "Each",
+          "wordFrame": 1048,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlaps",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caution",
+          "word": "Be",
+          "wordFrame": 1408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "three",
+          "wordFrame": 1569,
+          "kind": "number"
+        },
+        {
+          "cue": "repeat",
+          "word": "overlapping",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unique",
+          "word": "unique",
+          "wordFrame": 1863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "Google's",
+          "wordFrame": 1929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pb",
+          "word": "one",
+          "wordFrame": 2049,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          123,
+          "大约每个月，"
+        ],
+        [
+          123,
+          375,
+          "Common Crawl 都会执行一轮大规模抓取，"
+        ],
+        [
+          375,
+          554,
+          "近期每轮动辄收进三十亿到五十亿张网页，"
+        ],
+        [
+          554,
+          693,
+          "一份典型单次归档快照就能装下约二十亿张网页、"
+        ],
+        [
+          693,
+          931,
+          "总计三百七十二 TB 纯文本，"
+        ],
+        [
+          931,
+          1048,
+          "这还不算图片。"
+        ],
+        [
+          1048,
+          1255,
+          "每份月度快照既与往期存在大量重叠，"
+        ],
+        [
+          1255,
+          1408,
+          "又尽力向外触达新鲜页面。"
+        ],
+        [
+          1408,
+          1521,
+          "读数字时务必留神口径，"
+        ],
+        [
+          1521,
+          1698,
+          "官网挂出的累计三千亿页"
+        ],
+        [
+          1698,
+          1815,
+          "混入了跨月重复抓到的快照，"
+        ],
+        [
+          1815,
+          1929,
+          "绝不能当成独立网址总数，"
+        ],
+        [
+          1929,
+          2117,
+          "而谷歌自家搜索索引体量更是高达至少一百 PB。"
+        ]
+      ]
+    },
+    {
+      "id": "frontier_queue",
+      "kind": "body",
+      "title": "待抓队列如何回填",
+      "apparatus": "frontier-and-worker-pool",
+      "frames": 2086,
+      "black_tail": 0,
+      "stableFrames": [
+        369,
+        590,
+        785,
+        960,
+        1478,
+        2035
+      ],
+      "cues": {
+        "web": 28,
+        "graph": 240,
+        "seed": 309,
+        "frontier": 348,
+        "pop": 481,
+        "fetch": 545,
+        "parse": 607,
+        "links": 678,
+        "push": 726,
+        "parallel": 876,
+        "policy": 1173,
+        "priority": 1227,
+        "robots": 1452,
+        "delay": 1573,
+        "revisit": 1842,
+        "news": 1932,
+        "static": 1992,
+        "speechEnd": 2086
+      },
+      "beats": [
+        {
+          "cue": "web",
+          "word": "Conceptually",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "graph",
+          "word": "graph",
+          "wordFrame": 240,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seed",
+          "word": "initialize",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pop",
+          "word": "pop",
+          "wordFrame": 481,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fetch",
+          "word": "download",
+          "wordFrame": 545,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parse",
+          "word": "parse",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "links",
+          "word": "hyperlinks",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "push",
+          "word": "push",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "hundreds",
+          "wordFrame": 876,
+          "kind": "highlight"
+        },
+        {
+          "cue": "policy",
+          "word": "policies",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "priority",
+          "word": "prioritizing",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "robots",
+          "word": "robots.txt",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "delay",
+          "word": "pacing",
+          "wordFrame": 1573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "revisit",
+          "word": "revisit",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        },
+        {
+          "cue": "news",
+          "word": "news",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "static",
+          "word": "static",
+          "wordFrame": 1992,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          90,
+          "从概念上看，"
+        ],
+        [
+          90,
+          309,
+          "写一套网络爬虫就像经典的计算机图遍历算法，"
+        ],
+        [
+          309,
+          481,
+          "先往待抓队列里塞进一批种子网址，"
+        ],
+        [
+          481,
+          607,
+          "随后循环弹出地址、下载网页、"
+        ],
+        [
+          607,
+          717,
+          "解析出页面里的全部外链，"
+        ],
+        [
+          717,
+          876,
+          "再把新发现的链接推回队列，"
+        ],
+        [
+          876,
+          993,
+          "跨上百台机器并行运转。"
+        ],
+        [
+          993,
+          1227,
+          "真正要命的系统工程全藏在调度策略里，"
+        ],
+        [
+          1227,
+          1402,
+          "比如优先把带宽分给哪些高价值页面、"
+        ],
+        [
+          1402,
+          1573,
+          "严守 robots.txt 协议、"
+        ],
+        [
+          1573,
+          1785,
+          "保持礼貌访问间隔绝不把对方服务器打挂，"
+        ],
+        [
+          1785,
+          1956,
+          "以及对高频更新的新闻站"
+        ],
+        [
+          1956,
+          2086,
+          "与万年不变的静态页制定截然不同的重访周期。"
+        ]
+      ]
+    },
+    {
+      "id": "address_collisions",
+      "kind": "body",
+      "title": "地址与内容的两种碰撞",
+      "apparatus": "address-to-payload-map",
+      "frames": 2036,
+      "black_tail": 0,
+      "stableFrames": [
+        330,
+        657,
+        923,
+        1280,
+        1668,
+        1997
+      ],
+      "cues": {
+        "web": 23,
+        "address": 309,
+        "identity": 519,
+        "dynamic": 616,
+        "twice": 789,
+        "different": 889,
+        "cookie": 1019,
+        "login": 1059,
+        "mirrors": 1207,
+        "tracking": 1329,
+        "copies": 1401,
+        "many": 1453,
+        "identical": 1647,
+        "disk": 1961,
+        "speechEnd": 2036
+      },
+      "beats": [
+        {
+          "cue": "web",
+          "word": "Even",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "address",
+          "word": "URL",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "content",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dynamic",
+          "word": "On",
+          "wordFrame": 616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twice",
+          "word": "twice",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "different",
+          "word": "different",
+          "wordFrame": 889,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cookie",
+          "word": "cookies",
+          "wordFrame": 1019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "login",
+          "word": "login",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mirrors",
+          "word": "Conversely",
+          "wordFrame": 1207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tracking",
+          "word": "tracking",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copies",
+          "word": "syndicated",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "many",
+          "word": "dozens",
+          "wordFrame": 1453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "word": "byte-for-byte",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disk",
+          "word": "crawler",
+          "wordFrame": 1961,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          139,
+          "哪怕刚才那套工整的图遍历模型，"
+        ],
+        [
+          139,
+          280,
+          "一放进真实互联网也很快破功，"
+        ],
+        [
+          280,
+          462,
+          "因为网址终究只是队列里的投递地址，"
+        ],
+        [
+          462,
+          616,
+          "绝不等同于稳定的内容身份。"
+        ],
+        [
+          616,
+          827,
+          "在动态网站上，两次访问完全相同的网址，"
+        ],
+        [
+          827,
+          1045,
+          "可能因为浏览器状态、地区或会话不同"
+        ],
+        [
+          1045,
+          1164,
+          "而返回两份截然不同的内容。"
+        ],
+        [
+          1164,
+          1453,
+          "反过来，在镜像站、带追踪参数的链接和转载站之间，"
+        ],
+        [
+          1453,
+          1591,
+          "几十个长得完全不一样的网址"
+        ],
+        [
+          1591,
+          1766,
+          "又可能指向一字不差的同一篇文章，"
+        ],
+        [
+          1766,
+          2036,
+          "从爬虫落盘那一刻起就埋下了海量隐蔽重复。"
+        ]
+      ]
+    },
+    {
+      "id": "which_archive",
+      "kind": "question",
+      "title": "同页的两份归档",
+      "apparatus": "paired-archive-records",
+      "frames": 1824,
+      "holdFrames": 180,
+      "black_tail": 0,
+      "stableFrames": [
+        260,
+        570,
+        860,
+        1090,
+        1510,
+        1800
+      ],
+      "cues": {
+        "download": 22,
+        "snapshot": 129,
+        "formats": 219,
+        "bulky": 387,
+        "warc": 415,
+        "http": 525,
+        "html": 693,
+        "wet": 837,
+        "tags": 1017,
+        "plain": 1053,
+        "suppose": 1191,
+        "quality": 1311,
+        "choice": 1455,
+        "train": 1551,
+        "again": 1659,
+        "yourself": 1797,
+        "speechEnd": 1824
+      },
+      "beats": [
+        {
+          "cue": "download",
+          "word": "When",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "snapshot",
+          "word": "snapshot",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formats",
+          "word": "two",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bulky",
+          "word": "bulky",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warc",
+          "word": "WARC",
+          "wordFrame": 415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "http",
+          "word": "HTTP",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "html",
+          "word": "HTML",
+          "wordFrame": 693,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wet",
+          "word": "WET",
+          "wordFrame": 837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tags",
+          "word": "tags",
+          "wordFrame": 1017,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plain",
+          "word": "plain",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "suppose",
+          "word": "Suppose",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "quality",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choice",
+          "word": "save",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "again",
+          "word": "re-extract",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yourself",
+          "word": "yourself",
+          "wordFrame": 1797,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          177,
+          "当你真正动手下载一份 Common Crawl 快照时，"
+        ],
+        [
+          177,
+          387,
+          "它会在面前摆出两种主要数据格式，"
+        ],
+        [
+          387,
+          471,
+          "一种是体量庞大的 WARC 文件，"
+        ],
+        [
+          471,
+          673,
+          "原汁原味存着服务器吐出的原始 HTTP 响应"
+        ],
+        [
+          673,
+          765,
+          "与完整 HTML 源码，"
+        ],
+        [
+          765,
+          897,
+          "另一种是轻便得多的 WET 文件，"
+        ],
+        [
+          897,
+          1053,
+          "由 Common Crawl 提前把网页标签剥离好、"
+        ],
+        [
+          1053,
+          1184,
+          "转成了现成纯文本。"
+        ],
+        [
+          1184,
+          1382,
+          "假设你想把下游语言模型质量推到极致，"
+        ],
+        [
+          1382,
+          1554,
+          "你究竟该图省事直接"
+        ],
+        [
+          1554,
+          1824,
+          "拿现成的 WET 纯文本开训，还是自己扛起原始 WARC 重新解析 HTML？"
+        ]
+      ]
+    },
+    {
+      "id": "warc_wet",
+      "kind": "body",
+      "title": "同一正文，两次抽取",
+      "apparatus": "html-extraction-comparison",
+      "frames": 1923,
+      "black_tail": 0,
+      "stableFrames": [
+        115,
+        388,
+        671,
+        1320,
+        1565,
+        1788
+      ],
+      "cues": {
+        "return": 20,
+        "raw": 74,
+        "wet": 307,
+        "loss": 349,
+        "structure": 491,
+        "noise": 579,
+        "test": 733,
+        "source": 832,
+        "swap": 934,
+        "dedicated": 1072,
+        "trafilatura": 1204,
+        "resiliparse": 1270,
+        "extract": 1396,
+        "stronger": 1502,
+        "parse": 1644,
+        "leverage": 1752,
+        "speechEnd": 1923
+      },
+      "beats": [
+        {
+          "cue": "return",
+          "word": "Always",
+          "wordFrame": 20,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "word": "raw",
+          "wordFrame": 74,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wet",
+          "word": "WET",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "lossy",
+          "wordFrame": 349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "structure",
+          "word": "structure",
+          "wordFrame": 491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noise",
+          "word": "noisy",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "test",
+          "word": "Controlled",
+          "wordFrame": 733,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
+          "word": "DataComp-LM",
+          "wordFrame": 832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "swapping",
+          "wordFrame": 934,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dedicated",
+          "word": "dedicated",
+          "wordFrame": 1072,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trafilatura",
+          "word": "Trafilatura",
+          "wordFrame": 1204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resiliparse",
+          "word": "Resiliparse",
+          "wordFrame": 1270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "word": "raw",
+          "wordFrame": 1396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stronger",
+          "word": "stronger",
+          "wordFrame": 1502,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parse",
+          "word": "parse",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leverage",
+          "word": "highest-leverage",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          233,
+          "只要你真心在乎模型质量，务必回到原始 WARC 自己动手抽取，"
+        ],
+        [
+          233,
+          404,
+          "因为现成的 WET 纯文本是一次有损转换，"
+        ],
+        [
+          404,
+          524,
+          "既丢掉了宝贵的网页结构信息，"
+        ],
+        [
+          524,
+          733,
+          "又残留了大批菜单导航与边栏垃圾。"
+        ],
+        [
+          733,
+          934,
+          "DataComp-LM 论文里的受控消融实验清清楚楚地证明，"
+        ],
+        [
+          934,
+          1060,
+          "弃用 Common Crawl 默认的 WET 文件，"
+        ],
+        [
+          1060,
+          1325,
+          "改用 Trafilatura 或 Resiliparse 等专业抽取器"
+        ],
+        [
+          1325,
+          1421,
+          "直接从原始 WARC 提炼正文，"
+        ],
+        [
+          1421,
+          1625,
+          "训出来的下游模型表现会实打实胜出一筹。"
+        ],
+        [
+          1625,
+          1710,
+          "怎么把 HTML 变成纯文本，"
+        ],
+        [
+          1710,
+          1923,
+          "堪称整条数据管线里杠杆率最高的环节之一。"
+        ]
+      ]
+    },
+    {
+      "id": "encyclopedia_selection",
+      "kind": "body",
+      "title": "百科词条如何入选",
+      "apparatus": "language-orbit-and-editorial-gates",
+      "frames": 2151,
+      "black_tail": 0,
+      "stableFrames": [
+        315,
+        716,
+        890,
+        1210,
+        1420,
+        2108
+      ],
+      "cues": {
+        "web": 22,
+        "curate": 294,
+        "wiki": 443,
+        "year": 566,
+        "articles": 677,
+        "languages": 814,
+        "policy": 954,
+        "research": 1071,
+        "cite": 1184,
+        "books": 1250,
+        "notable": 1366,
+        "open": 1650,
+        "core": 1831,
+        "volunteers": 1894,
+        "admins": 2003,
+        "bots": 2069,
+        "speechEnd": 2151
+      },
+      "beats": [
+        {
+          "cue": "web",
+          "word": "General",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curate",
+          "word": "curated",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wiki",
+          "word": "Wikipedia",
+          "wordFrame": 443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "two-thousand-one",
+          "wordFrame": 566,
+          "kind": "number"
+        },
+        {
+          "cue": "articles",
+          "word": "sixty-seven",
+          "wordFrame": 677,
+          "kind": "number"
+        },
+        {
+          "cue": "languages",
+          "word": "three",
+          "wordFrame": 814,
+          "kind": "number"
+        },
+        {
+          "cue": "policy",
+          "word": "enforces",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "research",
+          "word": "no",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cite",
+          "word": "citations",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "books",
+          "word": "books",
+          "wordFrame": 1250,
+          "kind": "highlight"
+        },
+        {
+          "cue": "notable",
+          "word": "notability",
+          "wordFrame": 1366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "anyone",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "core",
+          "word": "core",
+          "wordFrame": 1831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "volunteers",
+          "word": "volunteers",
+          "wordFrame": 1894,
+          "kind": "highlight"
+        },
+        {
+          "cue": "admins",
+          "word": "administrators",
+          "wordFrame": 2003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bots",
+          "word": "anti-vandalism",
+          "wordFrame": 2069,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          176,
+          "通用网页抓取的含金量极度不均，"
+        ],
+        [
+          176,
+          399,
+          "因此团队一定会搭配几块公认的高纯度宝地，"
+        ],
+        [
+          399,
+          532,
+          "头一号便是维基百科。"
+        ],
+        [
+          532,
+          645,
+          "自 2001 年创立以来，"
+        ],
+        [
+          645,
+          913,
+          "它已在三百多种语言版本中攒下约六千七百万篇词条，"
+        ],
+        [
+          913,
+          1071,
+          "且守着极其严苛的编辑铁律，"
+        ],
+        [
+          1071,
+          1144,
+          "严禁发表未经证实的原创观点、"
+        ],
+        [
+          1144,
+          1342,
+          "必须附带可靠引文甚至能引用网上难以获取的纸质专著，"
+        ],
+        [
+          1342,
+          1456,
+          "还要过显著性审核关。"
+        ],
+        [
+          1456,
+          1650,
+          "一个全世界任何人都能动手编辑的百科竟然如此整洁，"
+        ],
+        [
+          1650,
+          1748,
+          "至今看来仍像个奇迹，"
+        ],
+        [
+          1748,
+          1929,
+          "背后靠的是一小批极高产的核心志愿编辑，"
+        ],
+        [
+          1929,
+          2151,
+          "外加时刻巡逻的管理员与反破坏机器人。"
+        ]
+      ]
+    },
+    {
+      "id": "snapshot_can_lag",
+      "kind": "body",
+      "title": "转储留住的是哪个版本",
+      "apparatus": "live-and-frozen-revisions",
+      "frames": 1911,
+      "black_tail": 0,
+      "stableFrames": [
+        375,
+        734,
+        1170,
+        1320,
+        1485,
+        1875
+      ],
+      "cues": {
+        "wiki": 16,
+        "crawl": 60,
+        "publishes": 288,
+        "periodic": 348,
+        "download": 552,
+        "twist": 630,
+        "study": 846,
+        "edit": 1116,
+        "before": 1224,
+        "dump": 1284,
+        "rollback": 1410,
+        "live": 1458,
+        "frozen": 1536,
+        "preserves": 1644,
+        "audit": 1854,
+        "speechEnd": 1911
+      },
+      "beats": [
+        {
+          "cue": "wiki",
+          "word": "Crucially",
+          "wordFrame": 16,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crawl",
+          "word": "crawl",
+          "wordFrame": 60,
+          "kind": "highlight"
+        },
+        {
+          "cue": "publishes",
+          "word": "publishes",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "periodic",
+          "word": "periodic",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "download",
+          "word": "download",
+          "wordFrame": 552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twist",
+          "word": "Yet",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "word": "Carlini",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "edit",
+          "word": "vandalize",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "before",
+          "word": "moments",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dump",
+          "word": "triggers",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rollback",
+          "word": "roll",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "live",
+          "word": "live",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frozen",
+          "word": "frozen",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "preserves",
+          "word": "preserves",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "audit",
+          "word": "version-level",
+          "wordFrame": 1854,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          210,
+          "切记千万别拿爬虫一页页去刷维基百科，"
+        ],
+        [
+          210,
+          432,
+          "因为维基媒体每隔几周就会打包发布完整的定期转储文件，"
+        ],
+        [
+          432,
+          630,
+          "直接整包下载既高效又礼貌。"
+        ],
+        [
+          630,
+          900,
+          "但要提防 Nicholas Carlini 等人揭示过的一招精妙投毒陷阱，"
+        ],
+        [
+          900,
+          1046,
+          "由于转储时间表有规律可循，"
+        ],
+        [
+          1046,
+          1296,
+          "攻击者可以掐准转储启动前的短短几分钟篡改词条。"
+        ],
+        [
+          1296,
+          1525,
+          "哪怕热心编辑几分钟后就在在线网页上迅速回滚修复，"
+        ],
+        [
+          1525,
+          1710,
+          "已经被定格打包发出去的历史快照里依然永久留着恶意毒文，"
+        ],
+        [
+          1710,
+          1911,
+          "可见再可信的来源也得核查具体版本。"
+        ]
+      ]
+    },
+    {
+      "id": "repo_and_events",
+      "kind": "body",
+      "title": "仓库里的文件与协作",
+      "apparatus": "repository-tree-and-history",
+      "frames": 1985,
+      "black_tail": 0,
+      "stableFrames": [
+        270,
+        635,
+        1052,
+        1392,
+        1650,
+        1955
+      ],
+      "cues": {
+        "pocket": 25,
+        "github": 123,
+        "code": 219,
+        "reason": 399,
+        "year": 603,
+        "repos": 735,
+        "public": 903,
+        "license": 963,
+        "mit": 1029,
+        "apache": 1065,
+        "flat": 1239,
+        "tree": 1359,
+        "commits": 1443,
+        "issue": 1491,
+        "pr": 1539,
+        "review": 1623,
+        "copy": 1755,
+        "fork": 1839,
+        "dupes": 1967,
+        "speechEnd": 1985
+      },
+      "beats": [
+        {
+          "cue": "pocket",
+          "word": "Our",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "github",
+          "word": "GitHub",
+          "wordFrame": 123,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "teaching",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "logical",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "2008",
+          "wordFrame": 603,
+          "kind": "number"
+        },
+        {
+          "cue": "repos",
+          "word": "repositories",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "public",
+          "word": "public",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "license",
+          "word": "permissive",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mit",
+          "word": "MIT",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "apache",
+          "word": "Apache",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flat",
+          "word": "single",
+          "wordFrame": 1239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tree",
+          "word": "directory",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "commits",
+          "word": "histories",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "issue",
+          "word": "issues",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pr",
+          "word": "pull",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "review",
+          "word": "reviews",
+          "wordFrame": 1623,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy",
+          "word": "copy-pasting",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fork",
+          "word": "forking",
+          "wordFrame": 1839,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dupes",
+          "word": "duplication",
+          "wordFrame": 1967,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          165,
+          "第二块高价值宝地是 GitHub，"
+        ],
+        [
+          165,
+          338,
+          "代码语料不仅决定模型会不会写程序，"
+        ],
+        [
+          338,
+          553,
+          "更能大幅锤炼跨领域的通用逻辑推理能力。"
+        ],
+        [
+          553,
+          808,
+          "创办于 2008 年的 GitHub 托管着数以亿计的代码仓库，"
+        ],
+        [
+          808,
+          963,
+          "其中数千万个公开仓库"
+        ],
+        [
+          963,
+          1122,
+          "采用 MIT 或 Apache 等宽松开源许可。"
+        ],
+        [
+          1122,
+          1332,
+          "别忘了，一个代码仓库绝不是孤零零的单个纯文本文件，"
+        ],
+        [
+          1332,
+          1539,
+          "它是由目录树、提交历史、问题单、"
+        ],
+        [
+          1539,
+          1708,
+          "拉取请求与代码评审交织而成的立体工程，"
+        ],
+        [
+          1708,
+          1893,
+          "而频繁的复制粘贴与仓库派生"
+        ],
+        [
+          1893,
+          1985,
+          "也在里面制造了海量的代码重复。"
+        ]
+      ]
+    },
+    {
+      "id": "archive_of_events",
+      "kind": "body",
+      "title": "源码与事件如何分别归档",
+      "apparatus": "source-tree-and-hourly-stream",
+      "frames": 2021,
+      "black_tail": 0,
+      "stableFrames": [
+        392,
+        660,
+        904,
+        1310,
+        1642,
+        1973
+      ],
+      "cues": {
+        "web": 17,
+        "scraper": 261,
+        "repo": 328,
+        "git": 459,
+        "github": 549,
+        "gitlab": 591,
+        "bitbucket": 639,
+        "heritage": 699,
+        "preserve": 879,
+        "conversation": 1107,
+        "issue": 1251,
+        "pr": 1341,
+        "star": 1401,
+        "review": 1431,
+        "hourly": 1515,
+        "archive": 1599,
+        "stream": 1767,
+        "debug": 1947,
+        "speechEnd": 2021
+      },
+      "beats": [
+        {
+          "cue": "web",
+          "word": "Just",
+          "wordFrame": 17,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scraper",
+          "word": "scraper",
+          "wordFrame": 261,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repo",
+          "word": "Code",
+          "wordFrame": 328,
+          "kind": "highlight"
+        },
+        {
+          "cue": "git",
+          "word": "Git",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "github",
+          "word": "GitHub",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gitlab",
+          "word": "GitLab",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bitbucket",
+          "word": "Bitbucket",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heritage",
+          "word": "Software",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "preserve",
+          "word": "preserves",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conversation",
+          "word": "conversation",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "issue",
+          "word": "issue",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pr",
+          "word": "pull",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "star",
+          "word": "star",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "review",
+          "word": "review",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hourly",
+          "word": "captured",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "archive",
+          "word": "GH",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "structured",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "debug",
+          "word": "debug",
+          "wordFrame": 1947,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          91,
+          "跟维基百科一样，"
+        ],
+        [
+          91,
+          328,
+          "你绝不该拿网页爬虫去硬抓 GitHub 页面。"
+        ],
+        [
+          328,
+          521,
+          "源代码仓库本身可以直接通过 Git 协议拉取，"
+        ],
+        [
+          521,
+          699,
+          "或者依托 Software Heritage 基金会统一获取，"
+        ],
+        [
+          699,
+          879,
+          "该机构横跨 GitHub、GitLab 与 Bitbucket 等平台"
+        ],
+        [
+          879,
+          1035,
+          "长期归档全球开源代码树。"
+        ],
+        [
+          1035,
+          1230,
+          "而围绕代码发生的鲜活协作轨迹，"
+        ],
+        [
+          1230,
+          1500,
+          "包括每一条议题讨论、拉取请求、点赞与评审动作，"
+        ],
+        [
+          1500,
+          1684,
+          "则由 GH Archive 按小时完整归档成事件流，"
+        ],
+        [
+          1684,
+          1900,
+          "为模型构建者送上真实工程师排查漏洞"
+        ],
+        [
+          1900,
+          2021,
+          "与协作开发的一手素材。"
+        ]
+      ]
+    },
+    {
+      "id": "paper_is_not_text",
+      "kind": "body",
+      "title": "一篇论文的三种载体",
+      "apparatus": "submission-cross-section",
+      "frames": 2432,
+      "black_tail": 0,
+      "stableFrames": [
+        285,
+        440,
+        980,
+        1200,
+        1576,
+        2355
+      ],
+      "cues": {
+        "pocket": 29,
+        "arxiv": 123,
+        "year": 219,
+        "physics": 265,
+        "papers": 401,
+        "fields": 517,
+        "bundle": 799,
+        "metadata": 921,
+        "pdf": 1035,
+        "latex": 1137,
+        "choice": 1359,
+        "equation": 1495,
+        "messy": 1551,
+        "multi": 1695,
+        "bulk": 1975,
+        "item": 2095,
+        "rights": 2176,
+        "cc": 2301,
+        "speechEnd": 2432
+      },
+      "beats": [
+        {
+          "cue": "pocket",
+          "word": "Our",
+          "wordFrame": 29,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arxiv",
+          "word": "arXiv",
+          "wordFrame": 123,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "1991",
+          "wordFrame": 219,
+          "kind": "number"
+        },
+        {
+          "cue": "physics",
+          "word": "physics",
+          "wordFrame": 265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "papers",
+          "word": "three",
+          "wordFrame": 401,
+          "kind": "number"
+        },
+        {
+          "cue": "fields",
+          "word": "spanning",
+          "wordFrame": 517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bundle",
+          "word": "bundles",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "metadata",
+          "word": "structured",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pdf",
+          "word": "PDF",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latex",
+          "word": "LaTeX",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choice",
+          "word": "representation",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equation",
+          "word": "equations",
+          "wordFrame": 1495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "messy",
+          "word": "messy",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multi",
+          "word": "multi-file",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bulk",
+          "word": "bulk",
+          "wordFrame": 1975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "item",
+          "word": "per-paper",
+          "wordFrame": 2095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rights",
+          "word": "permissive",
+          "wordFrame": 2176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cc",
+          "word": "Creative",
+          "wordFrame": 2301,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          123,
+          "第三块珍贵宝地"
+        ],
+        [
+          123,
+          350,
+          "是 1991 年起步于物理预印本的 arXiv，"
+        ],
+        [
+          350,
+          517,
+          "如今已沉淀约三百万篇"
+        ],
+        [
+          517,
+          718,
+          "横跨数学、计算机与多学科的前沿投稿。"
+        ],
+        [
+          718,
+          921,
+          "每篇投稿其实打包了三种截然不同的载体，"
+        ],
+        [
+          921,
+          1086,
+          "结构化元数据、编译好的 PDF 文件"
+        ],
+        [
+          1086,
+          1259,
+          "以及可选的原始 LaTeX 源码。"
+        ],
+        [
+          1259,
+          1467,
+          "一上手你立刻面临表示抉择，"
+        ],
+        [
+          1467,
+          1616,
+          "是从排版复杂的 PDF 里硬抠公式，"
+        ],
+        [
+          1616,
+          1846,
+          "还是直接解析成套的 LaTeX 源文件。"
+        ],
+        [
+          1846,
+          2040,
+          "更省心的是，arXiv 官方直接开放批量下载渠道，"
+        ],
+        [
+          2040,
+          2176,
+          "且逐篇标明许可归属，"
+        ],
+        [
+          2176,
+          2265,
+          "元数据全线宽松可用，"
+        ],
+        [
+          2265,
+          2432,
+          "绝大多数论文也清晰挂着知识共享许可。"
+        ]
+      ]
+    },
+    {
+      "id": "permissions_per_item",
+      "kind": "body",
+      "title": "逐件许可与准入",
+      "apparatus": "provenance-and-crawl-sampling",
+      "frames": 2105,
+      "black_tail": 0,
+      "stableFrames": [
+        180,
+        573,
+        791,
+        1105,
+        1669,
+        2045
+      ],
+      "cues": {
+        "opening": 21,
+        "questions": 67,
+        "acquisition": 213,
+        "legality": 251,
+        "synthetic": 369,
+        "usable": 524,
+        "provenance": 729,
+        "seven": 783,
+        "crawl": 845,
+        "books": 1035,
+        "cannot": 1241,
+        "billions": 1355,
+        "common": 1482,
+        "copyright": 1629,
+        "blog": 1719,
+        "fair": 1857,
+        "invert": 1916,
+        "admission": 1953,
+        "speechEnd": 2105
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Right",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "questions",
+          "word": "two",
+          "wordFrame": 67,
+          "kind": "highlight"
+        },
+        {
+          "cue": "acquisition",
+          "word": "acquisition",
+          "wordFrame": 213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "legality",
+          "word": "legality",
+          "wordFrame": 251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "synthetic",
+          "word": "synthetic",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "usable",
+          "word": "generally",
+          "wordFrame": 524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "provenance",
+          "word": "provenance",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seven",
+          "word": "Seven",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crawl",
+          "word": "On",
+          "wordFrame": 845,
+          "kind": "highlight"
+        },
+        {
+          "cue": "books",
+          "word": "pirated",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cannot",
+          "word": "cannot",
+          "wordFrame": 1241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "billions",
+          "word": "billions",
+          "wordFrame": 1355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "common",
+          "word": "Common",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copyright",
+          "word": "copyrighted",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blog",
+          "word": "blogs",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fair",
+          "word": "fair",
+          "wordFrame": 1857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invert",
+          "word": "invert",
+          "wordFrame": 1916,
+          "kind": "highlight"
+        },
+        {
+          "cue": "admission",
+          "word": "admission",
+          "wordFrame": 1953,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          67,
+          "讲到这儿，"
+        ],
+        [
+          67,
+          319,
+          "教室里两位同学立刻抛出了直击数据获取与合法性交界处的尖锐问题。"
+        ],
+        [
+          319,
+          452,
+          "关于模型生成的合成数据能不能拿来训练，"
+        ],
+        [
+          452,
+          607,
+          "简短答案是通常可以，"
+        ],
+        [
+          607,
+          845,
+          "不过第七幕我们还会深挖它隐蔽的许可溯源隐患。"
+        ],
+        [
+          845,
+          969,
+          "至于像 Common Crawl 这样的巨型网页抓取"
+        ],
+        [
+          969,
+          1160,
+          "能不能保证里面一本盗版书都没混进去，"
+        ],
+        [
+          1160,
+          1236,
+          "实话实说绝对保证不了，"
+        ],
+        [
+          1236,
+          1482,
+          "谁也不可能人工核查几十亿张网页。"
+        ],
+        [
+          1482,
+          1629,
+          "Common Crawl 里几乎铁定混着"
+        ],
+        [
+          1629,
+          1759,
+          "受版权保护的图书与普通博客，"
+        ],
+        [
+          1759,
+          1916,
+          "逼着团队要么诉诸合理使用，"
+        ],
+        [
+          1916,
+          2105,
+          "要么像后文那样彻底反转准入逻辑。"
+        ]
+      ]
+    }
+  ]
+}
