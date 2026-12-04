@@ -1,28 +1,31 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease, mix} from './ink';
+import {singleH100, fixedWeights, accountHandoff} from './memory';
+import {twoTwos, privateSlope} from './cache';
+import {stepTime, throughput} from './curves';
+import {oneRequest, whichClock, riders, capacityWall} from './batch';
+import {replicas, servingTriangle} from './serving';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "llama_on_one_h100":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S01","60 fps"),
-  "fixed_weight_intercept":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S02","60 fps"),
-  "two_different_twos":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S03","60 fps"),
-  "private_cache_slope":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S04","60 fps"),
-  "bandwidth_sets_step_time":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S05","60 fps"),
-  "batch_over_step_time":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S06","60 fps"),
-  "one_request_on_the_curve":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S07","60 fps"),
-  "which_clock_gets_better":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S08","Question ?"),
-  "sixty_four_riders":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S09","60 fps"),
-  "capacity_stops_the_curve":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S10","60 fps"),
-  "replicas_and_the_asymptote":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S11","60 fps"),
-  "first_token_rejoins_the_picture":(g,b)=>placeholder(g,b,"L10 \u00b7 A4S12","60 fps"),
+const shots:Record<string,(g:Stage,b:Clock)=>void>={
+  llama_on_one_h100:singleH100,
+  fixed_weight_intercept:fixedWeights,
+  two_different_twos:twoTwos,
+  private_cache_slope:privateSlope,
+  bandwidth_sets_step_time:stepTime,
+  batch_over_step_time:throughput,
+  one_request_on_the_curve:oneRequest,
+  which_clock_gets_better:whichClock,
+  sixty_four_riders:riders,
+  capacity_stops_the_curve:capacityWall,
+  replicas_and_the_asymptote:replicas,
+  first_token_rejoins_the_picture:servingTriangle,
 };
-export const paintAct4 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct4(g:Stage, b:Clock) {
+  shots[b.row.id](g,b);
+  // The baseline, question and answer share both axes. The compositor keeps matching
+  // marks at full ink and freezes the question itself throughout its 180f hold.
+  const keepBench=b.row.kind==='question'||b.row.id==='one_request_on_the_curve';
+  const leave=keepBench?1:ease((b.remaining-1)/19);
+  if(leave<1)for(const m of g.items)m.a*=m.kind==='text'?leave:mix(.27,1,leave);
+  accountHandoff(g,b);
+}

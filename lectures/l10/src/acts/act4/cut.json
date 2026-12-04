@@ -16,23 +16,129 @@
     {
       "id": "llama_on_one_h100",
       "kind": "body",
-      "title": "llama on one h100",
-      "apparatus": "lanes",
+      "title": "一张 H100 上的 Llama 2 13B",
+      "apparatus": "H100、HBM 总线与模型形状铭牌",
       "frames": 2004,
       "stableFrames": [
-        953,
-        1703
+        634,
+        1566,
+        1987
       ],
       "cues": {
-        "focus": 913,
+        "memory": 111,
+        "overlap": 385,
+        "compute": 429,
+        "step": 487,
+        "bytes": 595,
+        "hbm": 663,
+        "llama": 873,
+        "chip": 1065,
+        "bandwidth": 1123,
+        "shape": 1347,
+        "sequence": 1407,
+        "width": 1539,
+        "feed": 1701,
+        "layers": 1797,
+        "heads": 1893,
+        "zero": 1976,
         "speechEnd": 2004
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "thirteen",
-          "wordFrame": 913,
+          "cue": "memory",
+          "word": "memory-bound",
+          "wordFrame": 111,
           "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlaps",
+          "wordFrame": 385,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "computation",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "step",
+          "wordFrame": 487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "bytes",
+          "wordFrame": 595,
+          "kind": "number"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chip",
+          "word": "H100",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "three",
+          "wordFrame": 1123,
+          "kind": "number"
+        },
+        {
+          "cue": "shape",
+          "word": "sequence",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "1024",
+          "wordFrame": 1407,
+          "kind": "number"
+        },
+        {
+          "cue": "width",
+          "word": "5120",
+          "wordFrame": 1539,
+          "kind": "number"
+        },
+        {
+          "cue": "feed",
+          "word": "13824",
+          "wordFrame": 1701,
+          "kind": "number"
+        },
+        {
+          "cue": "layers",
+          "word": "forty",
+          "wordFrame": 1797,
+          "kind": "number"
+        },
+        {
+          "cue": "heads",
+          "word": "heads",
+          "wordFrame": 1893,
+          "kind": "number"
+        },
+        {
+          "cue": "zero",
+          "word": "yet",
+          "wordFrame": 1976,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -63,18 +169,23 @@
         ],
         [
           861,
-          1057,
-          "把 Llama 2 13B 放到一张拥有每"
+          1039,
+          "把 Llama 2 13B 放到一张拥有"
         ],
         [
-          1057,
+          1039,
           1316,
-          "秒 3.35 TB 带宽的 NVIDIA H100 上实算。"
+          "每秒 3.35 TB 带宽的 NVIDIA H100 上实算。"
         ],
         [
           1316,
+          1495,
+          "具体配置为序列长 1024、"
+        ],
+        [
+          1495,
           1767,
-          "具体配置为序列长 1024、模型宽 5120、前馈宽 13824、"
+          "模型宽 5120、前馈宽 13824、"
         ],
         [
           1767,
@@ -91,22 +202,106 @@
     {
       "id": "fixed_weight_intercept",
       "kind": "body",
-      "title": "fixed weight intercept",
-      "apparatus": "lanes",
+      "title": "一份常驻权重",
+      "apparatus": "三组参数矩阵、80 GB 显存槽与固定截距",
       "frames": 1801,
       "stableFrames": [
-        859,
-        1531
+        970,
+        1712
       ],
       "cues": {
-        "focus": 819,
+        "count": 43,
+        "gradients": 325,
+        "optimizer": 375,
+        "embedding": 487,
+        "mlp": 607,
+        "attention": 717,
+        "layers": 819,
+        "params": 907,
+        "bf16": 1269,
+        "weight": 1447,
+        "fixed": 1611,
+        "intercept": 1683,
+        "users": 1779,
         "speechEnd": 1801
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "count",
+          "word": "count",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradients",
+          "word": "gradients",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizer",
+          "wordFrame": 375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "embedding",
+          "word": "embedding",
+          "wordFrame": 487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
           "word": "forty",
           "wordFrame": 819,
+          "kind": "number"
+        },
+        {
+          "cue": "params",
+          "word": "thirteen",
+          "wordFrame": 907,
+          "kind": "number"
+        },
+        {
+          "cue": "bf16",
+          "word": "two-byte",
+          "wordFrame": 1269,
+          "kind": "number"
+        },
+        {
+          "cue": "weight",
+          "word": "twenty-six",
+          "wordFrame": 1447,
+          "kind": "number"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intercept",
+          "word": "intercept",
+          "wordFrame": 1683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "users",
+          "word": "users",
+          "wordFrame": 1779,
           "kind": "highlight"
         }
       ],
@@ -128,13 +323,13 @@
         ],
         [
           549,
-          642,
-          "每层三张门控 MLP 矩"
+          665,
+          "每层三张门控 MLP 矩阵"
         ],
         [
-          642,
+          665,
           870,
-          "阵以及四张注意力投影矩阵横跨全部四十层累加起来，"
+          "以及四张注意力投影矩阵横跨全部四十层累加起来，"
         ],
         [
           870,
@@ -166,35 +361,133 @@
     {
       "id": "two_different_twos",
       "kind": "body",
-      "title": "two different twos",
-      "apparatus": "lanes",
+      "title": "两个二各数什么",
+      "apparatus": "六因子乘法尺、键值向量与双字节标量",
       "frames": 1507,
       "stableFrames": [
-        751,
-        1281
+        913,
+        1452
       ],
       "cues": {
-        "focus": 711,
+        "cache": 73,
+        "length": 195,
+        "sequence": 341,
+        "heads": 418,
+        "width": 561,
+        "layers": 639,
+        "firstTwo": 711,
+        "nextTwo": 787,
+        "separate": 863,
+        "first": 1001,
+        "key": 1087,
+        "value": 1155,
+        "second": 1258,
+        "scalar": 1329,
+        "bytes": 1397,
         "speechEnd": 1507
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "cache",
+          "word": "KV cache",
+          "wordFrame": 73,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "one thousand twenty-four",
+          "wordFrame": 195,
+          "kind": "number"
+        },
+        {
+          "cue": "sequence",
+          "word": "sequence length S",
+          "wordFrame": 341,
+          "kind": "number"
+        },
+        {
+          "cue": "heads",
+          "word": "forty KV heads K",
+          "wordFrame": 418,
+          "kind": "number"
+        },
+        {
+          "cue": "width",
+          "word": "one hundred twenty-eight",
+          "wordFrame": 561,
+          "kind": "number"
+        },
+        {
+          "cue": "layers",
+          "word": "forty layers L",
+          "wordFrame": 639,
+          "kind": "number"
+        },
+        {
+          "cue": "firstTwo",
           "word": "multiply by two",
           "wordFrame": 711,
+          "kind": "number"
+        },
+        {
+          "cue": "nextTwo",
+          "word": "by two again",
+          "wordFrame": 787,
+          "kind": "number"
+        },
+        {
+          "cue": "separate",
+          "word": "Never blur",
+          "wordFrame": 863,
           "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "first factor",
+          "wordFrame": 1001,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "key vector",
+          "wordFrame": 1087,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "value vector",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "second factor",
+          "wordFrame": 1258,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalar",
+          "word": "scalar entry",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "two-byte",
+          "wordFrame": 1397,
+          "kind": "number"
         }
       ],
       "captions": [
         [
           22,
-          195,
-          "接下来计算单条长度为 1024 的序列需要占"
+          162,
+          "接下来计算单条长度为 1024 的序列"
         ],
         [
-          195,
+          162,
           290,
-          "用多少 KV Cache 显存字节。"
+          "需要占用多少 KV Cache 显存字节。"
         ],
         [
           290,
@@ -218,13 +511,13 @@
         ],
         [
           989,
-          1113,
-          "第一个二是因为每层每个词元既要存一份键"
+          1098,
+          "第一个二是因为每层每个词元"
         ],
         [
-          1113,
+          1098,
           1247,
-          "向量又要存一份值向量，"
+          "既要存一份键向量又要存一份值向量，"
         ],
         [
           1247,
@@ -241,22 +534,92 @@
     {
       "id": "private_cache_slope",
       "kind": "body",
-      "title": "private cache slope",
-      "apparatus": "lanes",
+      "title": "每个请求的斜率",
+      "apparatus": "逐请求缓存堆栈与显存斜率卡尺",
       "frames": 1788,
       "stableFrames": [
-        871,
-        1520
+        913,
+        1698
       ],
       "cues": {
-        "focus": 836,
+        "factors": 68,
+        "private": 226,
+        "mb": 332,
+        "mib": 473,
+        "batch": 767,
+        "fixed": 865,
+        "total": 1064,
+        "line": 1232,
+        "once": 1452,
+        "extra": 1558,
+        "another": 1696,
         "speechEnd": 1788
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "add",
-          "wordFrame": 836,
+          "cue": "factors",
+          "word": "factors",
+          "wordFrame": 68,
+          "kind": "number"
+        },
+        {
+          "cue": "private",
+          "word": "private",
+          "wordFrame": 226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mb",
+          "word": "eight",
+          "wordFrame": 332,
+          "kind": "number"
+        },
+        {
+          "cue": "mib",
+          "word": "eight",
+          "wordFrame": 473,
+          "kind": "number"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 767,
+          "kind": "number"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 1064,
+          "kind": "number"
+        },
+        {
+          "cue": "line",
+          "word": "line",
+          "wordFrame": 1232,
+          "kind": "highlight"
+        },
+        {
+          "cue": "once",
+          "word": "once",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extra",
+          "word": "extra",
+          "wordFrame": 1558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "another",
+          "word": "megabytes",
+          "wordFrame": 1696,
           "kind": "highlight"
         }
       ],
@@ -316,35 +679,84 @@
     {
       "id": "bandwidth_sets_step_time",
       "kind": "body",
-      "title": "bandwidth sets step time",
-      "apparatus": "lanes",
+      "title": "从字节换算为步时",
+      "apparatus": "同坐标换单位与同步词元轨道",
       "frames": 1827,
       "stableFrames": [
-        869,
-        1553
+        796,
+        1750
       ],
       "cues": {
-        "focus": 829,
+        "divide": 22,
+        "bandwidth": 171,
+        "latency": 445,
+        "linear": 663,
+        "equation": 954,
+        "token": 1221,
+        "private": 1431,
+        "longer": 1725,
         "speechEnd": 1827
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "exact",
-          "wordFrame": 829,
+          "cue": "divide",
+          "word": "Divide",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "three",
+          "wordFrame": 171,
+          "kind": "number"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 445,
+          "kind": "number"
+        },
+        {
+          "cue": "linear",
+          "word": "linearly",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equation",
+          "word": "W",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "one",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "private",
+          "word": "private",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "longer",
+          "word": "longer",
+          "wordFrame": 1725,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          225,
-          "用每步总搬运字节数 M 除以 H100 每"
+          345,
+          "用每步总搬运字节数 M 除以 H100 每秒 3.35 TB 的显存带宽，"
         ],
         [
-          225,
+          345,
           501,
-          "秒 3.35 TB 的显存带宽，立刻得出单步解码延迟，"
+          "立刻得出单步解码延迟，"
         ],
         [
           501,
@@ -386,23 +798,93 @@
     {
       "id": "batch_over_step_time",
       "kind": "body",
-      "title": "batch over step time",
-      "apparatus": "lanes",
+      "title": "摊薄分母里的权重",
+      "apparatus": "分式、单位词元字节条与吞吐渐近线",
       "frames": 1767,
       "stableFrames": [
-        829,
-        1502
+        1153,
+        1733
       ],
       "cues": {
-        "focus": 789,
+        "throughput": 39,
+        "tokens": 315,
+        "simultaneous": 411,
+        "ratio": 531,
+        "bandwidth": 711,
+        "denominator": 759,
+        "grows": 945,
+        "amortize": 1107,
+        "asymptote": 1551,
+        "roughly": 1654,
+        "thousand": 1701,
         "speechEnd": 1767
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "B",
-          "wordFrame": 789,
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 39,
           "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "simultaneous",
+          "word": "simultaneously",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "B",
+          "wordFrame": 531,
+          "kind": "number"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "bandwidth",
+          "wordFrame": 711,
+          "kind": "number"
+        },
+        {
+          "cue": "denominator",
+          "word": "W",
+          "wordFrame": 759,
+          "kind": "number"
+        },
+        {
+          "cue": "grows",
+          "word": "grows",
+          "wordFrame": 945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "amortize",
+          "word": "amortizes",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "asymptote",
+          "word": "asymptote",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roughly",
+          "word": "roughly",
+          "wordFrame": 1654,
+          "kind": "number"
+        },
+        {
+          "cue": "thousand",
+          "word": "thousand",
+          "wordFrame": 1701,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -466,22 +948,71 @@
     {
       "id": "one_request_on_the_curve",
       "kind": "body",
-      "title": "one request on the curve",
-      "apparatus": "lanes",
+      "title": "一个请求的两只钟",
+      "apparatus": "同一批量轴上的步时与吞吐基准点",
       "frames": 1524,
       "stableFrames": [
-        712,
-        1295
+        803,
+        1485
       ],
       "cues": {
-        "focus": 672,
+        "curves": 144,
+        "one": 222,
+        "weight": 474,
+        "cache": 600,
+        "total": 768,
+        "eight": 1140,
+        "speed": 1230,
+        "equal": 1446,
         "speechEnd": 1524
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "gigabytes",
-          "wordFrame": 672,
+          "cue": "curves",
+          "word": "curves,",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one.",
+          "wordFrame": 222,
+          "kind": "number"
+        },
+        {
+          "cue": "weight",
+          "word": "twenty-six",
+          "wordFrame": 474,
+          "kind": "number"
+        },
+        {
+          "cue": "cache",
+          "word": "point",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "twenty-six",
+          "wordFrame": 768,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1140,
+          "kind": "number"
+        },
+        {
+          "cue": "speed",
+          "word": "one",
+          "wordFrame": 1230,
+          "kind": "number"
+        },
+        {
+          "cue": "equal",
+          "word": "equals",
+          "wordFrame": 1446,
           "kind": "highlight"
         }
       ],
@@ -503,13 +1034,8 @@
         ],
         [
           377,
-          498,
-          "每步需要搬运二十六 GB 静"
-        ],
-        [
-          498,
           658,
-          "态权重加上零点八四 GB 私有缓存，"
+          "每步需要搬运二十六 GB 静态权重加上零点八四 GB 私有缓存，"
         ],
         [
           658,
@@ -546,22 +1072,78 @@
     {
       "id": "which_clock_gets_better",
       "kind": "question",
-      "title": "which clock gets better",
-      "apparatus": "lanes",
+      "title": "批量推到六十四，两只钟怎么走？",
+      "apparatus": "共享批量游标、HBM 条与双悬念截面",
       "frames": 1889,
       "stableFrames": [
-        898,
-        1606
+        745,
+        1884
       ],
       "cues": {
-        "focus": 858,
+        "crank": 48,
+        "sixtyFour": 180,
+        "traffic": 468,
+        "twentySeven": 612,
+        "eighty": 696,
+        "fast": 906,
+        "latency": 1176,
+        "throughput": 1326,
+        "question": 1572,
         "speechEnd": 1889
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "inference",
-          "wordFrame": 858,
+          "cue": "crank",
+          "word": "cranking",
+          "wordFrame": 48,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixtyFour",
+          "word": "sixty-four",
+          "wordFrame": 180,
+          "kind": "number"
+        },
+        {
+          "cue": "traffic",
+          "word": "pushing",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twentySeven",
+          "word": "twenty-seven",
+          "wordFrame": 612,
+          "kind": "number"
+        },
+        {
+          "cue": "eighty",
+          "word": "eighty",
+          "wordFrame": 696,
+          "kind": "number"
+        },
+        {
+          "cue": "fast",
+          "word": "fast",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 1176,
+          "kind": "number"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "how",
+          "wordFrame": 1572,
           "kind": "highlight"
         }
       ],
@@ -603,11 +1185,11 @@
         ],
         [
           1406,
-          1656,
+          1686,
           "当你把批量从 1 猛推到 64 时，这两只钟究竟怎么走，"
         ],
         [
-          1656,
+          1686,
           1889,
           "是一起变好、一起变坏，还是朝相反方向撕裂？"
         ]
@@ -617,22 +1199,99 @@
     {
       "id": "sixty_four_riders",
       "kind": "body",
-      "title": "sixty four riders",
-      "apparatus": "lanes",
+      "title": "六十四位乘客",
+      "apparatus": "双曲线揭晓与六十四座公交平面",
       "frames": 1723,
       "stableFrames": [
-        813,
-        1465
+        742,
+        1650
       ],
       "cues": {
-        "focus": 663,
+        "opposite": 62,
+        "memory": 425,
+        "latency": 539,
+        "twentyFour": 604,
+        "slower": 680,
+        "throughput": 816,
+        "fold": 923,
+        "rate": 1225,
+        "bus": 1449,
+        "passenger": 1488,
+        "board": 1566,
+        "moves": 1612,
         "speechEnd": 1723
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "roughly",
-          "wordFrame": 663,
+          "cue": "opposite",
+          "word": "opposite",
+          "wordFrame": 62,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "seventy-nine",
+          "wordFrame": 425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 539,
+          "kind": "number"
+        },
+        {
+          "cue": "twentyFour",
+          "word": "twenty-four",
+          "wordFrame": 604,
+          "kind": "number"
+        },
+        {
+          "cue": "slower",
+          "word": "three",
+          "wordFrame": 680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fold",
+          "word": "twenty-one-fold",
+          "wordFrame": 923,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "eighty-nine",
+          "wordFrame": 1225,
+          "kind": "number"
+        },
+        {
+          "cue": "bus",
+          "word": "bus",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passenger",
+          "word": "passenger",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "board",
+          "word": "board",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moves",
+          "word": "moves",
+          "wordFrame": 1612,
           "kind": "highlight"
         }
       ],
@@ -649,26 +1308,26 @@
         ],
         [
           328,
-          512,
+          560,
           "批量推到六十四时，总显存占用涨到七十九点七 GB，"
         ],
         [
-          512,
-          645,
+          560,
+          740,
           "单步延迟从八毫秒拉长到近二十四毫秒，"
         ],
         [
-          645,
-          773,
+          740,
+          899,
           "对每位读者来说慢了差不多三倍。"
         ],
         [
-          773,
-          1013,
+          899,
+          1120,
           "然而整机吞吐量却暴涨二十一倍有余，"
         ],
         [
-          1013,
+          1120,
           1375,
           "从每秒一百二十五词元一路冲到两千六百八十九词元。"
         ],
@@ -692,22 +1351,92 @@
     {
       "id": "capacity_stops_the_curve",
       "kind": "body",
-      "title": "capacity stops the curve",
-      "apparatus": "lanes",
+      "title": "公式能算，显存装不下",
+      "apparatus": "容量截断、超额字节柱与虚线外推",
       "frames": 1680,
       "stableFrames": [
-        799,
-        1428
+        719,
+        1574
       ],
       "cues": {
-        "focus": 759,
+        "crank": 273,
+        "batch": 345,
+        "formula": 400,
+        "latency": 489,
+        "rate": 588,
+        "brakes": 819,
+        "demand": 1107,
+        "overflow": 1209,
+        "b200": 1407,
+        "wall": 1467,
+        "capacity": 1539,
         "speechEnd": 1680
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "until",
-          "wordFrame": 759,
+          "cue": "crank",
+          "word": "cranking",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "256",
+          "wordFrame": 345,
+          "kind": "number"
+        },
+        {
+          "cue": "formula",
+          "word": "formula",
+          "wordFrame": 400,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "72",
+          "wordFrame": 489,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "3562",
+          "wordFrame": 588,
+          "kind": "number"
+        },
+        {
+          "cue": "brakes",
+          "word": "slams",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "demand",
+          "word": "241",
+          "wordFrame": 1107,
+          "kind": "number"
+        },
+        {
+          "cue": "overflow",
+          "word": "overflowing",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b200",
+          "word": "B200",
+          "wordFrame": 1407,
+          "kind": "number"
+        },
+        {
+          "cue": "wall",
+          "word": "wall",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "capacity",
+          "wordFrame": 1539,
           "kind": "highlight"
         }
       ],
@@ -767,22 +1496,93 @@
     {
       "id": "replicas_and_the_asymptote",
       "kind": "body",
-      "title": "replicas and the asymptote",
-      "apparatus": "lanes",
+      "title": "同样的等待，更多的副本",
+      "apparatus": "教材原句与独立 H100 副本的输出汇流",
       "frames": 1916,
       "stableFrames": [
-        895,
-        1629
+        351,
+        1185,
+        1408
       ],
       "cues": {
-        "focus": 855,
+        "horizontal": 159,
+        "resume": 429,
+        "throughput": 549,
+        "latency": 681,
+        "deploy": 719,
+        "copies": 765,
+        "same": 1101,
+        "multiply": 1299,
+        "factor": 1383,
+        "sharding": 1421,
+        "book": 1815,
         "speechEnd": 1916
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "model",
-          "wordFrame": 855,
+          "cue": "horizontal",
+          "word": "horizontal",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resume",
+          "word": "chapter",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deploy",
+          "word": "deploy",
+          "wordFrame": 719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copies",
+          "word": "independent",
+          "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "small-batch",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiplies",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "M",
+          "wordFrame": 1383,
+          "kind": "number"
+        },
+        {
+          "cue": "sharding",
+          "word": "Sharding",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "book",
+          "word": "Book",
+          "wordFrame": 1815,
           "kind": "highlight"
         }
       ],
@@ -794,13 +1594,8 @@
         ],
         [
           104,
-          251,
-          "顺带提一条与 Scaling Book 分"
-        ],
-        [
-          251,
           410,
-          "布式推理章相呼应的水平扩展出路。"
+          "顺带提一条与 Scaling Book 分布式推理章相呼应的水平扩展出路。"
         ],
         [
           410,
@@ -809,13 +1604,8 @@
         ],
         [
           709,
-          864,
-          "最干脆的做法是在 M 张加速卡上部"
-        ],
-        [
-          864,
           1000,
-          "署 M 份完全独立的模型副本，"
+          "最干脆的做法是在 M 张加速卡上部署 M 份完全独立的模型副本，"
         ],
         [
           1000,
@@ -847,22 +1637,100 @@
     {
       "id": "first_token_rejoins_the_picture",
       "kind": "body",
-      "title": "first token rejoins the picture",
-      "apparatus": "lanes",
+      "title": "首词元回到图中",
+      "apparatus": "预填充词元轨、三指标批量尺与缓存截面",
       "frames": 1826,
       "stableFrames": [
-        895,
-        1552
+        885,
+        1479,
+        1794
       ],
       "cues": {
-        "focus": 855,
+        "ttft": 129,
+        "triangle": 271,
+        "prefill": 517,
+        "token": 667,
+        "prompt": 735,
+        "cache": 855,
+        "small": 934,
+        "latency": 1107,
+        "larger": 1359,
+        "throughput": 1431,
+        "actFive": 1613,
+        "shrink": 1707,
         "speechEnd": 1826
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "ttft",
+          "word": "time to first token",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triangle",
+          "word": "serving triangle",
+          "wordFrame": 271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefill",
+          "word": "prefill",
+          "wordFrame": 517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "first response token",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "entire prompt",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
           "word": "KV cache",
           "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "Keeping batches",
+          "wordFrame": 934,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "per-token latency",
+          "wordFrame": 1107,
+          "kind": "number"
+        },
+        {
+          "cue": "larger",
+          "word": "batch size",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "total throughput",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "actFive",
+          "word": "Act Five",
+          "wordFrame": 1613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrinking",
+          "wordFrame": 1707,
           "kind": "highlight"
         }
       ],
