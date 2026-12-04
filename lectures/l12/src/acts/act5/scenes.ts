@@ -1,28 +1,35 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease, type Painter} from './drawing';
+import {textToAction} from './interaction';
+import {repository, testGates, verified} from './patches';
+import {shell, sameModel, scaffoldPair} from './terminal';
+import {flagEvidence, saturation} from './flags';
+import {kaggle} from './competition';
+import {planAndDelegate, persistentMemory} from './scaffold';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "from_text_to_action":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S01","60 fps"),
-  "repository_and_issue":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S02","60 fps"),
-  "repair_without_regression":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S03","60 fps"),
-  "verified_time_series":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S04","60 fps"),
-  "terminal_environment":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S05","60 fps"),
-  "same_model_question":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S06","Question ?"),
-  "scaffold_changes_result":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S07","60 fps"),
-  "cybench_evidence":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S08","60 fps"),
-  "solved_benchmark":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S09","60 fps"),
-  "kaggle_submission":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S10","60 fps"),
-  "plan_and_delegate":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S11","60 fps"),
-  "memory_and_system":(g,b)=>placeholder(g,b,"L12 \u00b7 A5S12","60 fps"),
+const scenes: Record<string, Painter> = {
+  from_text_to_action: textToAction,
+  repository_and_issue: repository,
+  repair_without_regression: testGates,
+  verified_time_series: verified,
+  terminal_environment: shell,
+  same_model_question: sameModel,
+  scaffold_changes_result: scaffoldPair,
+  cybench_evidence: flagEvidence,
+  solved_benchmark: saturation,
+  kaggle_submission: kaggle,
+  plan_and_delegate: planAndDelegate,
+  memory_and_system: persistentMemory,
 };
-export const paintAct5 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct5(g: Stage, b: Clock) {
+  scenes[b.row.id](g,b);
+  // The two leaderboard shots share their engraved layout. All other switches
+  // retire type before the compositor borrows the preceding frame.
+  const enter = b.row.id==='from_text_to_action' || b.row.id==='scaffold_changes_result'
+    ? 1 : ease((b.frame-21)/18);
+  const exit = b.row.kind==='question' ? 1 : ease((b.remaining-1)/24);
+  if (enter*exit<1) for (const mark of g.items) {
+    if (mark.kind==='text') mark.a *= enter*exit;
+    else if (b.row.kind!=='question') mark.a *= .25+.75*exit;
+  }
+}
