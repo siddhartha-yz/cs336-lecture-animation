@@ -166,7 +166,7 @@ export function matchedBudget(g:Stage,b:Clock) {
     pane(g,1300,215+i*99,368,72,([P.cyan,P.gold,P.purple] as const)[i],txt,29,a);
   }
   anchor(g,b,'等算力实测正面胜出 · Chinchilla Beats Gopher','victory','methods',284,110);
-  anchor(g,b,'七百亿参一点四万亿 · 70B & 1.4T (20:1)','ratio','victory',284,110);
+  anchor(g,b,'70B 参数与 1.4T 词元 · 70B & 1.4T (20:1)','ratio','victory',284,110);
   anchor(g,b,'三套独立交叉方法 · 3 Estimation Methods','methods',undefined,284,110);
   credit(g,'Hoffmann et al., 2022 · DeepMind',enter(b,'authors'));
 }

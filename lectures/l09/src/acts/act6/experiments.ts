@@ -100,7 +100,7 @@ export function lowerEnvelope(g:Stage,b:Clock) {
   equation(g,'envelopePowers',1106,837,32,enter(b,'halves'));
   anchor(g,b,'方法一下包络扫描 · Method 1: Lower Envelope','opening','symmetric');
   anchor(g,b,'对称半对半指数 · Exponents (0.50, 0.50)','symmetric','estimate');
-  anchor(g,b,'Gopher 预算测六十七 B · Predicts ~67B Params','estimate');
+  anchor(g,b,'Gopher 预算预测 ~67B · Predicts ~67B Params','estimate');
 }
 
 export const budgetColors:Ink[]=[P.lightCyan,P.green,P.blue,P.cyan,P.purple,P.magenta,P.pink,P.orange,P.gold];
@@ -214,6 +214,6 @@ export function valleyOptima(g:Stage,b:Clock) {
   const target1=optimum(budgetGopher,Math.log10(67e9));
   g.path([[1481,287],[1547,287],[target1[0]-14,target1[1]-4]],P.green,2.1,enter(b,'first'),true);
   anchor(g,b,'谷底二次抛物线 · Quadratic Valley Fit','quadratic','n');
-  anchor(g,b,'指数零点四九与五一 · Exponents (0.49, 0.51)','n','confirm');
+  anchor(g,b,'指数 0.49 与 0.51 · Exponents (0.49, 0.51)','n','confirm');
   anchor(g,b,'与方法一高度吻合 · 63B Matches 67B','confirm');
 }

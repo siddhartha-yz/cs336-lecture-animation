@@ -53,7 +53,7 @@ export function question(g:Stage,b:Clock) {
   series(g,largeModel,P.cyan,full,u,open);
   mask(g,full,open,open*until(b,'capacity'),risk);
   ink(g,'参数与词元异单位 · Params vs Tokens',220,115,30,names*until(b,'ask'),'left',P.white,'anchor');
-  ink(g,'存在一比一门槛？ · Strict 1:1 Ratio?',960,126,30,enter(b,'ask'),'center',P.white,'anchor');
+  ink(g,'存在 1:1 门槛？ · Strict 1:1 Ratio?',960,126,30,enter(b,'ask'),'center',P.white,'anchor');
   const pulse=enter(b,'strict')*(1-enter(b,'token'));
   g.rect([736,182,448,112],P.gold,2,.6*pulse*Math.sin(Math.PI*span(b,'strict','token'))**2,true);
   // The shared compositor owns the 180-frame hold and ring. Its centreline at x=960
@@ -97,7 +97,7 @@ export function recognize(g:Stage,b:Clock) {
   glass(g,[710,188,965,100],P.gold,change);
   ink(g,'~10× Rule of Thumb',745,237,40,change);
   ink(g,'Not Unit Conversion',1265,240,29,enter(b,'limited'));
-  ink(g,'十倍仅作经验口诀 · ~10× Practical Heuristic',741,150,29,change,'left',P.white,'anchor');
+  ink(g,'10× 仅作经验口诀 · ~10× Practical Heuristic',741,150,29,change,'left',P.white,'anchor');
   const port=span(b,'limited','conversion');
   const aperture=mix(1447,1657,port);
   g.rect([aperture,748,39,40],P.cyan,2.4,enter(b,'limited'),true);

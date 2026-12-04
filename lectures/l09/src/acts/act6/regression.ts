@@ -91,7 +91,7 @@ export function endpointFit(g:Stage,b:Clock) {
     P.gold,3.5,gap,true);
   ink(g,'Tiny Gap → Growing Ratio Drift',rx,779,29,drift,'left');
   anchor(g,b,'方法三联合曲面回归 · Method 3: Joint Surface','method','model');
-  anchor(g,b,'报出零点四六与五四 · Reported (0.46, 0.54)','model','gap');
+  anchor(g,b,'报出 0.46 与 0.54 · Reported (0.46, 0.54)','model','gap');
   anchor(g,b,'微差埋下悬念伏笔 · Subtle Fit Divergence','gap');
   credit(g,'Hoffmann et al., 2022 · Huber / L-BFGS',join);
 }

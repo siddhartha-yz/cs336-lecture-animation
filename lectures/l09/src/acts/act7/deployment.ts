@@ -77,7 +77,7 @@ export function history(g:Stage,b:Clock) {
   type(g,'Heavy Overtraining',right,297,31,on(b,'overtrain'),'right');
   type(g,'+ Sparse MoE',right,357,30,on(b,'sparse'),'right');
   legend(g,b,[['open','GPT-3 严重训练不足 · GPT-3 (~1.7 / ~2)'],
-    ['chinchilla','Chinchilla 二十里程碑 · Chinchilla (~20:1)'],
+    ['chinchilla','Chinchilla 20:1 里程碑 · Chinchilla (~20:1)'],
     ['modern','现代超训与稀疏 MoE · Overtraining & Sparse MoE']]);
 }
 

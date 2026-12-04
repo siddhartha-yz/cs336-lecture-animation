@@ -159,7 +159,7 @@ export function mystery(g:Stage,b:Clock) {
     type(g,s,cx+16,686,28,a);
   }
   // Keep the entire bottom center open for the shared post-speech countdown at (960,831).
-  legend(g,b,[['open','零点零八指数裂痕 · +0.08 Drift in D/N'],
+  legend(g,b,[['open','+0.08 指数裂痕 · +0.08 Drift in D/N'],
     ['shape','公式错还是欠拟合？ · Shape vs Underfit?'],['paper','无日志无代码咋验？ · Test From Paper Plots?']],233,113);
 }
 
@@ -332,5 +332,5 @@ export function refitted(g:Stage,b:Clock) {
   type(g,'Not a Rigid Universal Constant',1038,771,26,on(b,'constant'),'left');
   cite(g,'Besiroglu et al., 2024');
   legend(g,b,[['open','重拟合残差骤降 · Much Lower Residuals'],
-    ['optimizer','排查提前停机与舍入 · Early Stop & Rounding'],['back','方法三回归二十比一 · Method 3 Rejoins ~20:1']]);
+    ['optimizer','排查提前停机与舍入 · Early Stop & Rounding'],['back','方法三回归 20:1 · Method 3 Rejoins ~20:1']]);
 }
