@@ -1610,22 +1610,57 @@
     {
       "id": "language_gate",
       "kind": "body",
-      "title": "language gate",
-      "apparatus": "lanes",
+      "title": "语种分拣盘",
+      "apparatus": "fastText language sorter",
       "frames": 2014,
       "stableFrames": [
-        928,
-        1712
+        1050,
+        1936
       ],
       "cues": {
-        "focus": 888,
+        "fastText": 588,
+        "languages": 774,
+        "clean": 1068,
+        "spanish": 1134,
+        "japanese": 1188,
+        "dolma": 1536,
         "speechEnd": 2014
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Wikipedia",
-          "wordFrame": 888,
+          "cue": "fastText",
+          "word": "fastText",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "languages",
+          "word": "languages",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "clean",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spanish",
+          "word": "Spanish",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "japanese",
+          "word": "Japanese",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dolma",
+          "word": "Dolma",
+          "wordFrame": 1536,
           "kind": "highlight"
         }
       ],
@@ -1633,12 +1668,12 @@
         [
           8,
           240,
-          "第二幕我们把刚才那台过"
+          "第二幕我们把刚才那台"
         ],
         [
           240,
           478,
-          "滤引擎放进真实生产场景逐一检验，头一关便是语种识别。"
+          "过滤引擎放进真实生产场景逐一检验，头一关便是语种识别。"
         ],
         [
           478,
@@ -1685,22 +1720,64 @@
     {
       "id": "one_label",
       "kind": "body",
-      "title": "one label",
-      "apparatus": "lanes",
+      "title": "语种标签的边界",
+      "apparatus": "sample strips and boundary lens",
       "frames": 1920,
       "stableFrames": [
-        897,
-        1632
+        1298,
+        1790
       ],
       "cues": {
-        "focus": 857,
+        "greeting": 435,
+        "dialect": 503,
+        "equations": 687,
+        "loops": 777,
+        "lyrics": 857,
+        "boundary": 1179,
+        "empirical": 1463,
         "speechEnd": 1920
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "greeting",
+          "word": "single greetings",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dialect",
+          "word": "regional dialects",
+          "wordFrame": 503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equations",
+          "word": "equations",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loops",
+          "word": "loops",
+          "wordFrame": 777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lyrics",
           "word": "song lyrics",
           "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "fuzzy boundary",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empirical",
+          "word": "empirical",
+          "wordFrame": 1463,
           "kind": "highlight"
         }
       ],
@@ -1755,22 +1832,36 @@
     {
       "id": "math_gate",
       "kind": "body",
-      "title": "math gate",
-      "apparatus": "lanes",
+      "title": "从 Common Crawl 到数学文献",
+      "apparatus": "OpenWebMath cascade",
       "frames": 1713,
       "stableFrames": [
-        787,
-        1456
+        957,
+        1629
       ],
       "cues": {
-        "focus": 747,
+        "rule": 849,
+        "perplexity": 1233,
+        "classifier": 1443,
         "speechEnd": 1713
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "filters",
-          "wordFrame": 747,
+          "cue": "rule",
+          "word": "rule",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perplexity",
+          "word": "perplexity",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classifier",
+          "word": "classifier",
+          "wordFrame": 1443,
           "kind": "highlight"
         }
       ],
@@ -1778,12 +1869,12 @@
         [
           24,
           145,
-          "再看看同一套过"
+          "再看看同一套"
         ],
         [
           145,
           367,
-          "滤工具箱如何精准狩猎数学这类高价值专精领域。"
+          "过滤工具箱如何精准狩猎数学这类高价值专精领域。"
         ],
         [
           367,
@@ -1835,22 +1926,57 @@
     {
       "id": "math_thresholds",
       "kind": "body",
-      "title": "math thresholds",
-      "apparatus": "lanes",
+      "title": "2 条数学门槛",
+      "apparatus": "conditional score rails and benchmark",
       "frames": 2639,
       "stableFrames": [
-        1235,
-        2243
+        1354,
+        2500
       ],
       "cues": {
-        "focus": 1195,
+        "latex": 738,
+        "strict": 1195,
+        "tokens": 1657,
+        "model": 1809,
+        "outperformed": 1959,
+        "quality": 2373,
         "speechEnd": 2639
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "latex",
+          "word": "Pages",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strict",
           "word": "strict",
           "wordFrame": 1195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "billion",
+          "wordFrame": 1657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "one-point-four-billion",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outperformed",
+          "word": "outperformed",
+          "wordFrame": 1959,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "quality",
+          "wordFrame": 2373,
           "kind": "highlight"
         }
       ],
@@ -1910,22 +2036,50 @@
     {
       "id": "positive_examples",
       "kind": "body",
-      "title": "positive examples",
-      "apparatus": "lanes",
+      "title": "正例如何改写语料",
+      "apparatus": "exemplar trays and corpus sampler",
       "frames": 2057,
       "stableFrames": [
-        975,
-        1748
+        1217,
+        1988
       ],
       "cues": {
-        "focus": 935,
+        "wiki": 519,
+        "negatives": 827,
+        "pareto": 1167,
+        "llama": 1395,
+        "reshape": 1894,
         "speechEnd": 2057
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "stochastically",
-          "wordFrame": 935,
+          "cue": "wiki",
+          "word": "Wikipedia",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negatives",
+          "word": "negatives",
+          "wordFrame": 827,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pareto",
+          "word": "Pareto",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "LLaMA",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reshape",
+          "word": "reshape",
+          "wordFrame": 1894,
           "kind": "highlight"
         }
       ],
@@ -1985,22 +2139,50 @@
     {
       "id": "educational_code",
       "kind": "body",
-      "title": "educational code",
-      "apparatus": "lanes",
+      "title": "从 GPT-4 到随机森林",
+      "apparatus": "teacher and embedding paths",
       "frames": 2105,
       "stableFrames": [
-        961,
-        1789
+        1065,
+        2030
       ],
       "cues": {
-        "focus": 921,
+        "python": 627,
+        "teacher": 813,
+        "rated": 1395,
+        "forest": 1785,
+        "remaining": 1942,
         "speechEnd": 2105
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "textbook",
-          "wordFrame": 921,
+          "cue": "python",
+          "word": "Python",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "word": "GPT-4",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rated",
+          "word": "top-rated",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forest",
+          "word": "forest",
+          "wordFrame": 1785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remaining",
+          "word": "remaining",
+          "wordFrame": 1942,
           "kind": "highlight"
         }
       ],
@@ -2060,22 +2242,50 @@
     {
       "id": "humaneval_steps",
       "kind": "body",
-      "title": "humaneval steps",
-      "apparatus": "lanes",
+      "title": "用更少步数提高 HumanEval 正确率",
+      "apparatus": "accuracy bars and step ruler",
       "frames": 1917,
       "stableFrames": [
-        887,
-        1629
+        878,
+        1645
       ],
       "cues": {
-        "focus": 847,
+        "rawSteps": 621,
+        "accuracy": 771,
+        "filteredScore": 1147,
+        "filteredSteps": 1203,
+        "gain": 1299,
         "speechEnd": 1917
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "accuracy",
-          "wordFrame": 847,
+          "cue": "rawSteps",
+          "word": "96,000",
+          "wordFrame": 621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "12.19%",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filteredScore",
+          "word": "17.68%",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filteredSteps",
+          "word": "36,000",
+          "wordFrame": 1203,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gain",
+          "word": "5.49",
+          "wordFrame": 1299,
           "kind": "highlight"
         }
       ],
@@ -2125,22 +2335,71 @@
     {
       "id": "talk_page_labels",
       "kind": "body",
-      "title": "talk page labels",
-      "apparatus": "lanes",
+      "title": "从讨论页标签到网页过滤器",
+      "apparatus": "annotated comments and binary heads",
       "frames": 1928,
       "stableFrames": [
-        876,
-        1639
+        1040,
+        1792
       ],
       "cues": {
-        "focus": 836,
+        "toxic": 741,
+        "severe": 792,
+        "obscene": 836,
+        "threat": 904,
+        "insult": 962,
+        "identity": 1009,
+        "classifiers": 1191,
+        "sweep": 1551,
         "speechEnd": 1928
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "toxic",
+          "word": "toxic",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "severe",
+          "word": "severe",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "obscene",
           "word": "obscene",
           "wordFrame": 836,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threat",
+          "word": "threat",
+          "wordFrame": 904,
+          "kind": "highlight"
+        },
+        {
+          "cue": "insult",
+          "word": "insult",
+          "wordFrame": 962,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "identity hate",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classifiers",
+          "word": "classifiers",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "sweep",
+          "wordFrame": 1551,
           "kind": "highlight"
         }
       ],
@@ -2158,12 +2417,12 @@
         [
           392,
           441,
-          "Jigsaw 专门针"
+          "Jigsaw 专门"
         ],
         [
           441,
           778,
-          "对常常吵得火药味十足的维基百科讨论页评论，按毒性、"
+          "针对常常吵得火药味十足的维基百科讨论页评论，按毒性、"
         ],
         [
           778,
@@ -2178,12 +2437,12 @@
         [
           1046,
           1101,
-          "像 Dolma 这样的管线就"
+          "像 Dolma 这样的管线"
         ],
         [
           1101,
           1305,
-          "在这些人工标注上训练紧凑的二元分类器，"
+          "就在这些人工标注上训练紧凑的二元分类器，"
         ],
         [
           1305,
@@ -2205,22 +2464,50 @@
     {
       "id": "one_cutoff",
       "kind": "question",
-      "title": "one cutoff",
-      "apparatus": "lanes",
+      "title": "为何长短程训练需要不同门槛？",
+      "apparatus": "cutoff scissors and token budgets",
       "frames": 1825,
       "stableFrames": [
-        866,
-        1551
+        1035,
+        1770
       ],
       "cues": {
-        "focus": 826,
+        "score": 648,
+        "threshold": 905,
+        "finite": 1185,
+        "budgets": 1512,
+        "why": 1579,
         "speechEnd": 1825
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "you",
-          "wordFrame": 826,
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threshold",
+          "word": "threshold",
+          "wordFrame": 905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finite",
+          "word": "finite",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budgets",
+          "word": "budgets",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "Why",
+          "wordFrame": 1579,
           "kind": "highlight"
         }
       ],
@@ -2281,22 +2568,57 @@
     {
       "id": "epoch_turn",
       "kind": "body",
-      "title": "epoch turn",
-      "apparatus": "lanes",
+      "title": "严筛语料何时开始过拟合",
+      "apparatus": "log-token LIMA loss trace",
       "frames": 2104,
       "stableFrames": [
-        934,
-        1788
+        1510,
+        2050
       ],
       "cues": {
-        "focus": 894,
+        "tightening": 42,
+        "experiment": 706,
+        "loss": 1169,
+        "dclm": 1262,
+        "pass": 1701,
+        "bottom": 1918,
         "speechEnd": 2104
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "one-hundred-fifty-seven-million",
-          "wordFrame": 894,
+          "cue": "tightening",
+          "word": "tightening",
+          "wordFrame": 42,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experiment",
+          "word": "experiment",
+          "wordFrame": 706,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "loss",
+          "wordFrame": 1169,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dclm",
+          "word": "DCLM",
+          "wordFrame": 1262,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pass",
+          "word": "pass",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bottom",
+          "word": "bottoms",
+          "wordFrame": 1918,
           "kind": "highlight"
         }
       ],
@@ -2351,22 +2673,64 @@
     {
       "id": "broader_pool",
       "kind": "body",
-      "title": "broader pool",
-      "apparatus": "lanes",
+      "title": "宽池为何在长程胜出",
+      "apparatus": "overlaid log-token loss curves",
       "frames": 1932,
       "stableFrames": [
-        913,
-        1642
+        949,
+        1720
       ],
       "cues": {
-        "focus": 873,
+        "resiliparse": 97,
+        "larger": 683,
+        "lags": 895,
+        "yet": 1010,
+        "fresh": 1351,
+        "below": 1539,
+        "best": 1569,
         "speechEnd": 1932
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "pool",
-          "wordFrame": 873,
+          "cue": "resiliparse",
+          "word": "Resiliparse",
+          "wordFrame": 97,
+          "kind": "highlight"
+        },
+        {
+          "cue": "larger",
+          "word": "larger",
+          "wordFrame": 683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lags",
+          "word": "lags",
+          "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yet",
+          "word": "Yet",
+          "wordFrame": 1010,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "below",
+          "word": "below",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "best",
+          "word": "best",
+          "wordFrame": 1569,
           "kind": "highlight"
         }
       ],
@@ -2431,22 +2795,57 @@
     {
       "id": "confidence_and_cost",
       "kind": "body",
-      "title": "confidence and cost",
-      "apparatus": "lanes",
+      "title": "测点的代价与新鲜数据",
+      "apparatus": "run magnifier and hypothetical loss trace",
       "frames": 1978,
       "stableFrames": [
-        925,
-        1681
+        949,
+        1936
       ],
       "cues": {
-        "focus": 885,
+        "dot": 247,
+        "run": 349,
+        "stable": 885,
+        "unlimited": 1093,
+        "diminishing": 1491,
+        "tune": 1863,
         "speechEnd": 1978
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "dot",
+          "word": "every dot",
+          "wordFrame": 247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "run",
+          "word": "training run",
+          "wordFrame": 349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stable",
           "word": "stable",
           "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unlimited",
+          "word": "unlimited",
+          "wordFrame": 1093,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diminishing",
+          "word": "diminishing returns",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "tune",
+          "wordFrame": 1863,
           "kind": "highlight"
         }
       ],
