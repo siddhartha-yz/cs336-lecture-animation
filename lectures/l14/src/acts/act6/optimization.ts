@@ -84,5 +84,6 @@ export const search: Scene = (g,b) => {
   packet(g,[1262,444],[1381,444],send,P.gold);
   rack(g,1415,305,260,282,send);
   mixture(g,1435,619,220,18,[4,2,3],send);
-  anchor(g,'胜出权重交给旗舰 · Transfer the Winning Mix',1495,235,22);
+  anchor(g,'胜出权重交给旗舰',1545,232,23);
+  ink(g,'Transfer the Winning Mix',1545,264,21,1,P.gloss);
 };
