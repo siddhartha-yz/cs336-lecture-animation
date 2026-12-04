@@ -1,479 +1,375 @@
 # 分镜 · L17（看懂一张图，为什么还画不出它？从 CLIP 到 Chameleon）
 
-> **同一张图，三种读法**：先用整图向量找配文，再把图块排进语言模型，最后反过来从码本生成图像。镜与镜之间传递实际图块、位置或得分，不设幕标题卡。英文 Orus 口播、纯中文字幕；结构锚点只在对象旁出现。
+> **体量与风格**：7 幕 · 84 镜 · 60 fps · 英文 `Orus` 原声 + 纯中文字幕 + 画面双语锚点，100% 忠实于 Stanford CS336 Spring 2026 Percy Liang 课堂原录（`01:17:32` · 1,612 行）、当季授课代码 `lecture_17.py`（提交 `401aef1`）与 `sources.md` 核定文献数据。
 >
-> **1080p60 舞台**：纯黑 #000000，无背景纹理、渐变或装饰网格。16+1 色板；数据网格只表示像素、真实分块或矩阵。A 类无字几何 fillOpacity 0.86（0.78–0.92）+ 1px #FFFFFF 锐边；B 类载字直角琉璃 fillOpacity 0.36（0.30–0.42）+ 2px 同色高饱和边 + #FFFFFF 白字，内距 20px。青 #19B5FE 表视觉、绿 #2EC492 表文字、紫 #B87BFF 表变换、金 #FFD43B 表当前选项；未选项 opacity 0.18，交叠区 0.34。轴线用 #666666。文献切面只在标出的四镜出现。
->
-> **读得见变化**：主物固定在 x=220–1700、y=110–835 的区域内，稳定帧占安全区宽 48%–92%、高 38%–86%；刻度偏轴 14px，图底标不越 y=890。字幕独占 y=930–1060。中文 Noto Serif CJK SC，英文与数学 Latin Modern，刻度与副标签至少 20px，行距 1.5；双语锚点按词触发，同帧非公式说明不超过 20 个汉字。无圆角、无 3D 立方体、无汉字描边。中文整词上浮淡入 0.45s，shift=0.15，lag=0.04。
->
-> **如何读镜表**：F(w) 是已签核配音中词 w 的整数帧，取自 `intake/l17/word-timings.json`；有效镜长取 `voice-manifest.json`。两者定轨后接入，不拿原课时间或估读秒数当片中帧号。相邻词锚间进度 u=clamp((f−F₀)/(F₁−F₀),0,1)，位置/遮罩/scale 一律浮点 mix(a,b,ease(u))；整数读数或离散选择才取整。下列“词锚”触发相应变量，关键读数落在词音 ±9f；一个物件带到下镜时坐标与末值不变。异形变换前 15f 先退内部文字；新旧图元 24f 交叉叠化，dAlpha < 12，不叠密字。真正换场可净黑 24f。箭头走侧方/上方净空，不穿值行。
->
-> **提问与纸面**：提问的最后一句字幕一直留到思考窗结束；每个思考窗从口播尾后的第一帧开始，答案只在下一镜给出。纸面出入均在本镜内完成。按最快 170 词/分，只算两张纸之间完整的黑底镜、连静默窗也不计，三段各有 1,698 / 2,192 / 1,507 词；逐镜向下取整仍至少 35,950 / 46,408 / 31,903 帧，均超过 18,000f。
+> **3B1B 视觉宪法**：
+> - **暗底高对比舞台**：默认纯黑 `#000000` 暗底，**A 类纯几何数据图形**高饱和实心填色（`fillOpacity 0.78–0.92`，配 `1–1.5px #FFFFFF` 亮白边界），**B 类载字直角琉璃框**（`fillOpacity 0.30–0.42` + `2px` 同色实线边 + `#FFFFFF` 纯白字），杜绝圆角卡片、3D 立方体与汉字描边。
+> - **统一语义色板**：青 `#19B5FE`（图像输入 / 视觉编码 / 连续向量）、绿 `#2EC492`（正例配对 / 冻结参考 / 跨模态迁移）、珊瑚 `#E84C5C`（负例 / 信息丢失 / 裁剪与离散误差）、紫 `#B87BFF`（文本端 / 语言底座 / 码本查表）、金 `#FFD43B`（相似度点积 / 思考窗倒计时 / 关键方程）。
+> - **四处 `#F2F1EC` 浅米白文献暖纸切面**：仅限 `#08`（`Radford et al., 2021`）、`#29`（`Zhai et al., 2023`）、`#56`（`Wang et al., 2024`）、`#75`（`van den Oord et al., 2017`），间距 `21 / 27 / 19` 镜（均 `≥ 9.5 分钟 >> 5 分钟`），`1px #C8C6BE` 细框、右下 `≥ 18px` 署作者与年。
+> - **版面安全区与字体**：核心装置占安全区宽 `62%–86%`、高 `52%–78%`，底沿严守 `y ≤ 890`，`y = 930–1060` 专留中文字幕。中文 Noto Serif CJK SC、英数 Latin Modern；刻度与标签 `≥ 20px`；每镜配 **3 组 `中文 · English` 双语锚点**，7 个提问镜落音后定格末问字幕并挂 `180f / 3.0s` 金色倒计时思考窗。
 
 ---
 
 ## Act 1 · Transformer 怎样读进一张图 · From Pixels to Pairs
 
-参照物是配对索引 i，而非每次都换掉的照片。前四镜固定输入/输出端；后半幕固定矩阵左上交点 (I₁,T₁)。行、列遮罩分别由 uRow、uCol 驱动，二者不同时扫描。
+> 原录 `[00:00:05–00:12:32]` · 第 1–12 镜。本幕仅在第 8 镜（Act 1.8 `symmetric_contrastive_loss`）切入全片第一处 `#F2F1EC` 浅米白文献暖纸切面（`Radford et al., 2021`），其余 11 镜均为纯黑 `#000000` 暗色琉璃舞台；第 11 镜为提问镜（挂 `180f` 金色思考窗）；核心装置占安全区宽 62%–86%、高 52%–78%，每镜严格配 3 组 `中文 · English` 双语锚点。
 
 1. **`one_lecture_left`**（Act 1.1 · `prose`）
-   - **视觉装置**：B 内的诗句词元沿基线接入文字回答端；第二次保留问题和同一输出位置，把左端换成一张自绘图像的 RGB 采样面，输入轨在第一个像素处停住。用光标停顿交给下镜，不放片头页。
-   - **词锚与动作**：one lecture left → 文字端已有一条答复轨；photograph → 在同一接口处停住像素。
-   - **双语锚点**：文字 · Text | 图像 · Image
+   - **视觉装置**：纯黑底课程总览时间轴收官切换（占宽 82%，高 58%，底止 y=860）：左半承接前十六讲亮青 `#19B5FE`「纯文本语言模型（多语 · 代码 · 诗歌 · DNA）」全能轨；第 17 讲终点站亮金 `#FFD43B` 扳道切开原定强化学习虚线，铺出崭新多模态全景走廊。
+   - **双语锚点**：收官之课 · Final Lecture 17 | 文本通才 · Text-to-Text Scope | 多模态全景 · Multimodal Overview
 
 2. **`both_directions_of_omni`**（Act 1.2 · `prose`）
-   - **视觉装置**：左侧一张图与取自同图的连续帧沿各自通道会合到问句；另一路将自造短波形的包络接向图像端。保留两个方向的端口，淡去输出图像一侧，亮起接收图像的入口。
-   - **词锚与动作**：both ends → 开两个端口；sound → 波形沿输入轨就位。
-   - **双语锚点**：理解 · Understanding | 生成 · Generation
+   - **视觉装置**：全模态星形枢纽拓扑（占宽 80%，高 64%）：中央亮金「全模态北极星 Omni-Model」，左侧 4 枚输入入口（文字 · 图像 · 音频 · 视频）与右侧 4 枚输出出口以双向光束互联，示例连线演示「图 + 视频 → 问答」与「音频 → 图像」；随后左半输入端「图像 / 视频」高亮聚焦，右半输出端调暗留待终幕。
+   - **双语锚点**：全模态愿景 · Omni-Model North Star | 任意输入输出 · Any-to-Any Modalities | 本讲重心 · Focus on Vision Input
 
 3. **`a_pixel_alone`**（Act 1.3 · `prose`）
-   - **视觉装置**：固定同一词元入口宽度；词片先换成一列 A 分量，旁边的色样放大到仅剩一个像素，再拉回邻域。只让邻域大小变化，颜色取样点的十字准星不动，留给下一镜。
-   - **词锚与动作**：discrete choice → 高亮单个词片；continuous vector → 同一槽改读连续分量。
-   - **双语锚点**：离散词元 · Discrete Token | 连续向量 · Continuous Vector
+   - **视觉装置**：Transformer 词元语义对比显微镜（占宽 82%，高 60%）：上方紫 `#B87BFF` 文本子词块（如 `trans`、`form`）各自亮起丰富语义雷达纹，支持离散 ID 与连续向量双形态入口；下方从一张青 `#19B5FE` 图像中孤零零抽出一枚单像素点 `(R,G,B)`，语义表彻底空洞熄灭，鲜明凸显像素不可直接当语义词元。
+   - **双语锚点**：引擎不变 · Transformers Scale Best | 连续词元 · Discrete & Continuous | 孤立像素 · Single Pixel Lacks Meaning
 
 4. **`what_replaces_bpe`**（Act 1.4 · `prose`）
-   - **视觉装置**：用本幕的英文词 image 拆开字节再合并相邻片段，作为可逆操作而非声称特定词表切分；对齐像素采样面与波形的时域采样。读入轨保持亮色，输出轨停在远侧。
-   - **词锚与动作**：merge rule → 高亮相邻边界；first → 光标停在读入轨。
-   - **双语锚点**：字节对合并 · Byte Pair Encoding | 读入 · Input
+   - **视觉装置**：双轨分叉对照台（占宽 82%，高 60%）：上轨回顾第一讲已解决的「原始字符串 → BPE 分词器 → Transformer」亮绿通路；下轨列出非文本模态「图像 / 视频 / 音频 → 未知等价转换器（金色问号框）→ Transformer」，末端劈出两大分支「问题一：如何读入（主攻高亮）」与「问题二：如何生成（留待第七幕）」。
+   - **双语锚点**：文本分词 · BPE Tokenizer | 非文转换 · Vision Equivalent | 两大命题 · Input vs. Generation
 
 5. **`web_pairs_instead_of_labels`**（Act 1.5 · `prose`）
-   - **视觉装置**：把同一幅犬的自绘轮廓分别贴合到类别词 dog 与一条图文配对行；固定犬的位置，右边的单个类别槽扩展成文本序列。类别留在外侧作参照，文字轨直接延续。
-   - **词锚与动作**：label images → 固定类别；next to them → 将类别位置换成可变长配文。
-   - **双语锚点**：人工类别 · Class Label | 网页配文 · Web Caption
+   - **视觉装置**：2021 年双领域时代切面（占宽 84%，高 62%）：左半「语言世界」展现 GPT-2/GPT-3 吞吐浩瀚无标网页文本进入基础模型纪元；右半「旧视觉世界」困在人工精标 `ImageNet + ResNet + 增强` 小围栏里；一道亮青 `#19B5FE` 闪电劈开围栏，互联网海量天然「网页图片 + 配文」涌入，引出 `CLIP`。
+   - **双语锚点**：语言先行 · GPT-3 Web Text Era | 精标旧径 · ImageNet & ResNet | 网页配对 · Web Image-Text Pairs
 
 6. **`a_batch_with_correspondence`**（Act 1.6 · `number`）
-   - **视觉装置**：两条 B 轨保持同行编号 I₁/T₁…；抽出第一对形成行列轴，余项压至 0.18。括号沿轴指向整批 32,768 对，只展开前几项和末项，不虚造样本距离。
-   - **词锚与动作**：two lists → 展开两路编码；came in together → 追踪同行索引。
-   - **双语锚点**：配对索引 · Pair Index | 批大小 · Batch Size
+   - **视觉装置**：`N × N` 图文相似度矩阵大剧场（占宽 82%，高 64%）：顶部横向排开文本向量 `T₁…T_N`（紫 `#B87BFF`），左侧竖向排开图像向量 `I₁…I_N`（青 `#19B5FE`），角标精准注明 `N = 32,768 pairs`；中央点积网格中，主对角线亮绿 `#2EC492` 闪耀收集配对，非对角格子呈低饱和珊瑚 `#E84C5C` 错配海。
+   - **双语锚点**：超大批量 · Batch N = 32,768 | 双塔编码 · Image & Text Vectors | 对角配对 · Diagonal True Pairs
 
 7. **`read_rows_then_columns`**（Act 1.7 · `prose`）
-   - **视觉装置**：原地转为矩阵，I₁/T₁ 交点金框不动；青色横扫 I₁ 一行，再由同点向下绿扫 T₁ 一列。亮度只表示选到了哪个区域，不用杜撰的小数充当相似度。
-   - **词锚与动作**：first row → 行掩膜位移；down the column → 同一对角点切为列掩膜。
-   - **双语锚点**：图找文 · Image to Text | 文找图 · Text to Image
+   - **视觉装置**：承接上镜 `N × N` 网格，高亮聚焦左上交点 `(I₁, T₁)`：先扫出一条金色水平光带横穿第 1 行（以 `I₁` 在 `N` 句配文中选出 `T₁`），再扫出一条金色竖直光带纵贯第 1 列（以 `T₁` 在 `N` 张图片中选出 `I₁`），计数器同步汇总「`N` 行 + `N` 列 = `2N` 道 `N` 选 1 多分类竞赛」。
+   - **双语锚点**：行向竞胜 · Image-to-Text Row | 列向竞胜 · Text-to-Image Column | 双向竞赛 · 2N Classification Tasks
 
-8. **`symmetric_contrastive_loss`**（Act 1.8 · `number`）
-   - **视觉装置**：本镜单次切入浅米白纸卡 #F2F1EC（1px #C8C6BE 细框），右下角 20px 净署「Radford et al., 2021」。依原文 Fig. 3 重排两个交叉熵取均值的式子；左边上一镜同一个交点联动右侧行、列求和，镜内退净回黑，保留对角索引。
-   - **词锚与动作**：temperature → 缩放两组点积；averaging → 两路损失各以 ½ 汇合。
-   - **双语锚点**：余弦相似度 · Cosine Similarity | 对称损失 · Symmetric Loss
+8. **`symmetric_contrastive_loss`**（Act 1.8 · `number` · **暖纸切面 #1**）
+   - **视觉装置**：平滑切入全片第 1 处 `#F2F1EC` 暖纸学术文献切面（`1px #C8C6BE` 细框，宽 82%、高 66%，右下角 `20px` 碳黑字标 `Radford et al., 2021`）。纸面整洁重排 `Fig. 3` 对称对比损失四步伪代码：`L2 归一化` → `S_ij = exp(t) · cos(I_i, T_j)`（标明 `t` 为可学对数尺度，作用在 logits 而非概率）→ 行/列交叉熵 `CE_row` 与 `CE_col` → 均值 `L = (CE_row + CE_col)/2`。
+   - **双语锚点**：余弦缩放 · S_ij = exp(t) cos | 对称损失 · (CE_row + CE_col)/2 | 可学尺度 · Learnable Log-Scale t
 
 9. **`where_did_the_pairs_come_from`**（Act 1.9 · `number`）
-   - **视觉装置**：固定矩阵对角线做样本入口，向左追到查询与 400M；另辟 LAION-5B 数据流，旧 CLIP 留在筛选口，筛过的配对才进入 OpenCLIP。两数据源不连成包含关系。
-   - **词锚与动作**：four hundred million → 钉住第一批数据规模；filter → 仅接公开数据支路。
-   - **双语锚点**：未开放数据 · Unreleased Data | 配对筛选 · Pair Filtering
+   - **视觉装置**：回到 `#000000` 纯黑底，上下并置闭源与开源数据溯源流（占宽 84%，高 62%）：上轨 `CLIP` 展示 `~500k 查询`（加注「每条上限 20k，不可相乘」）汇流得 `400M 图文对`（标示未公开锁标）；下轨 `OpenCLIP` 展示公开 `LAION-5B`（50 亿级）经由现成 CLIP 过滤器自举清洗后，开放代码与数据全透明。
+   - **双语锚点**：四亿私库 · 500k Queries → 400M Pairs | 开源复现 · OpenCLIP & LAION-5B | 自举过滤 · CLIP-Filtered Data
 
 10. **`the_cost_of_a_square`**（Act 1.10 · `prose`）
-   - **视觉装置**：固定正中犬形与 336px 方形取景框，先等比缩短长图的短边至标尺，再用遮罩露出中央正方形；原边缘虚线暂留。切换 224 时把两个方向等比收紧，别拉扁犬形。
-   - **词锚与动作**：shorter side → 等比缩放；square crop → 左右边缘退净。
-   - **双语锚点**：短边缩放 · Resize | 中心裁剪 · Center Crop
+    - **视觉装置**：动态变形裁切演示台（占宽 82%，高 60%）：左侧分别送入一张宽屏全景图与一张细长竖版文档，经「短边双三次缩放到 `336` 或 `224` → 居中硬裁正方形」两道剪刀工序；动物主体居中的分类图勉强幸存，右侧文档边缘文字却被珊瑚 `#E84C5C` 剪痕生生削断，并注「评测预处理口径」。
+    - **双语锚点**：短边缩放 · Resize Short Edge 336/224 | 居中硬裁 · Center Crop to Square | 边缘代价 · Lost Outer Context
 
 11. **`can_the_image_supervise_itself`**（Act 1.11 · `question`）
-   - **视觉装置**：固定犬的原轮廓，副本只作旋转和裁剪，两视图连到同一参照点。右方留一张不同犬形但暂不写共同类别；两组几何距离不随静默窗漂移。 口播期间不挂环；落音后保留末问字幕，#FFD43B 金色倒计时圆弧静默运行 180f / 3.0s（holdFrames: 180），走完才揭晓。
-   - **词锚与动作**：another view → 旋转同一照片；same photograph → 锁住两幅视图。
-   - **双语锚点**：同图两视图 · Two Views | 跨图关系 · Across Images
+    - **视觉装置**：单模态自监督 vs 图文双模态悬念天平（占宽 82%，高 62%）：左侧 `SimCLR` 环路将同一张犬照随机裁剪、扰动、旋转成两份视图并拉近向量，标「零文字依赖」；右侧 `CLIP` 将图片连向网页文字配文，上方高层语义仪表盘锁住金色问号「纯图像增强能否学到同等高层语义」。口播期间不挂环；落音后留末问字幕、`180f / 3.0s` 静默思考窗，金色倒计时圆弧走完揭晓。
+    - **双语锚点**：纯图增强 · SimCLR View Augment | 摆脱配文 · Image-Only Learning | 高层语义 · Same Semantic Level
 
 12. **`two_different_dogs`**（Act 1.12 · `reveal`）
-   - **视觉装置**：静默结束才亮起第二种不同的耳廓，保持原犬不变；同一 dog 词元通过两条上方通道分别接到两幅形状，图像像素不互相变成对方。近摄其中一块毛色引入分块。
-   - **词锚与动作**：different breed → 换实例；word dog → 两条文字连线会合。
-   - **双语锚点**：同一实例 · Same Instance | 共同语义 · Shared Meaning
-
-
----
+    - **视觉装置**：嵌入空间双集群解剖（占宽 82%，高 62%）：左侧贵宾犬经过旋转/裁剪始终困在自身小圆圈内，右侧金毛猎犬同样孤立在远处另一小圈，两者之间划出珊瑚 `#E84C5C` 不可逾越的几何增强断层；上方紫 `#B87BFF` 语言桥梁「a photo of a dog」如引力拱桥瞬间把两只截然不同的狗拉进同一高层语义簇。
+    - **双语锚点**：增强局限 · Same Dog Only | 语义拱桥 · Language Bridges Breeds | 高层概念 · Shared Semantic Space
 
 ## Act 2 · 一只狗，能配几句话 · What CLIP Learns to Keep
 
-参照物从图块的左上角传到相似度表中的对角格。跟踪格心 (xₚ,yₚ)、读出权重和 softmax 分母；池化只是把许多位置读为一个全图向量，不改变下方原图。 本幕全程纯黑 #000000 暗底琉璃，不切浅米白纸卡。
+> 原录 `[00:12:36–00:24:00]` · 第 13–24 镜。全幕 12 镜均为纯黑 `#000000` 暗色琉璃舞台（不进暖纸）；第 19 镜为提问镜（挂 `180f` 金色思考窗）；核心装置占安全区宽 62%–86%、高 52%–78%，每镜严格配 3 组 `中文 · English` 双语锚点。
 
 13. **`open_the_image_encoder`**（Act 2.1 · `prose`）
-   - **视觉装置**：放大上一镜的犬形采样面，从单像素扩出相邻的方形图块；相邻块逐排落在同一基线上，顶部保留还原位置的轮廓。模型块只在数据确实流经时显形。
-   - **词锚与动作**：one pixel → 一个采样点；square patches → 扩展到它的邻域。
-   - **双语锚点**：视觉 Transformer · Vision Transformer | 图块 · Patch
+    - **视觉装置**：图像编码器架构演进剖析（占宽 82%，高 60%）：左侧灰淡化的传统卷积 `ResNet` 退居二线，右侧亮青 `#19B5FE` `Vision Transformer (ViT)` 展开核心切块流程——整幅方图被利落网格切成一排小正方形图块，排成一维序列送进标准 Transformer 模块。
+    - **双语锚点**：视觉骨干 · ResNet vs. ViT | 图块切分 · Image Into Patches | 统一序列 · Patches as Tokens
 
 14. **`turn_a_patch_into_a_position`**（Act 2.2 · `number`）
-   - **视觉装置**：钉住一个图块的左上角，14×14 的平面依次显出 R、G、B 三个取样面；下方等式 14×14×3=588 与展开的一条分量带同拍。位置项从侧通道加到投影后的同一格。
-   - **词锚与动作**：fourteen → 边长；blue channels → 合拢三层取样；eighty eight → 588 定值。
-   - **双语锚点**：三色通道 · RGB Channels | 位置嵌入 · Position Embedding
+    - **视觉装置**：单图块张量展开算术仪（占宽 82%，高 62%）：左上小注隔离原 ViT 标题 `16×16`，中央放大 `CLIP ViT-L/14` 的单个 `14×14` 像素块，剥开红绿蓝 `RGB` 三层平面，金色等式亮出 `14 × 14 × 3 = 588` 标量；经线性投影矩阵映射为隐藏宽度（明标 `588 ≠ hidden_dim`），加上位置嵌入送入 Transformer 层。
+    - **双语锚点**：十四像素块 · 14×14 RGB Patch | 标量展平 · 14×14×3 = 588 | 投影加位 · Linear + Pos Embed
 
 15. **`pooling_needs_a_reader`**（Act 2.3 · `prose`）
-   - **视觉装置**：保留左侧同一组特征与右侧唯一输出槽。先沿 ResNet 支路让均值查询回读各点，再淡至 ViT 的分类词元读出；两条线分开，输出槽的位置和宽度不动。
-   - **词锚与动作**：as a query → 均值回读；class token → 切换读出槽。
-   - **双语锚点**：注意力汇聚 · Attention Pooling | 分类词元 · Class Token
+    - **视觉装置**：严格物理分轨的双分支读出图（占宽 84%，高 62%）：上轨明确标示 `CLIP ResNet 分支`，用全局平均特征作 Query 对各空间位置做 `AttentionPool2d` 加权汇聚；下轨明确标示 `CLIP ViT 分支`，从序列首位专设的亮金 `[CLS] class token` 读出整图单向量，严防两分支混为一谈。
+    - **双语锚点**：卷积读出 · ResNet AttentionPool2d | 视觉分类符 · ViT Class Token | 分支隔离 · Distinct Readout Paths
 
 16. **`where_does_a_patch_live`**（Act 2.4 · `number`）
-   - **视觉装置**：固定 336 方框与左上原点，让同一块同时亮在 24×24 平面和一维序列上。只移动焦点到邻行，再收回到画面中央；边长、坐标和类别读出仍能分辨。
-   - **词锚与动作**：twenty four → 格数；two coordinates → 展开行号和列号。
-   - **双语锚点**：二维位置 · Spatial Position | 序列索引 · Sequence Index
+    - **视觉装置**：`ViT-L/14@336px` 网格计数器与位置编码对话（占宽 82%，高 62%）：`336×336` 方图被切为 `24 × 24 = 576` 个青色图块（配 `24 层` 堆栈与 `+1 [CLS]` 徽标），底部时间条展示「低分辨率主力训练 → 末轮 1 epoch 升至 336」；右侧对比 `1D 顺序编号` 与 `2D 网格坐标`，注「分类差别小，时空大戏在后头」。
+    - **双语锚点**：五百七十六块 · 24×24 = 576 Patches | 末轮提清 · Final 336px Epoch | 维度位置 · 1D vs. 2D Position
 
 17. **`let_the_last_word_read`**（Act 2.5 · `prose`）
-   - **视觉装置**：按顺序写入起始、dog、结束三个 B 格；上层只从 EOS 位置拉出整句向量。把它接回对应图像向量的点积支点，最后一个格的边框始终对齐。
-   - **词锚与动作**：start marker → 填起点；end marker → 点亮末位的顶层状态。
-   - **双语锚点**：终止标记 · End Token | 顶层读出 · Final Readout
+    - **视觉装置**：CLIP 文本编码器剖析（占宽 82%，高 58%）：左侧展示 `GPT-2 风格因果 Transformer`（基础配置 `63M · 12 层`，随规模加宽），词元序列首端戴青 `[BOS]`、尾端戴金 `[EOS]`；因果注意力三角掩码一路向右汇聚信息，顶层直接截取最末 `[EOS]` 激活向量输出，汇入 `2N` 对比矩阵。
+    - **双语锚点**：因果文本塔 · GPT-2 Text Encoder | 句尾汇总 · Top-Layer EOS Vector | 双塔合流 · 2N Cross-Entropy
 
 18. **`build_a_classifier_with_words`**（Act 2.6 · `reveal`）
-   - **视觉装置**：固定一张犬形图的向量，依次换上 dog、cat 的文字向量作方向比较，金标跟随最大点积；与训练使用约 120 万张标注图的 ResNet-50 并置，呈相当水平，不画不存在的分差。
-   - **词锚与动作**：encode it once → 锁住图像向量；winning label → 选点积最大者。
-   - **双语锚点**：零样本分类 · Zero-Shot Classification | 标签文本 · Label Text
+    - **视觉装置**：零样本 ImageNet 分类实演与里程碑柱图（占宽 84%，高 64%）：左半展示 1 张测试图向量与一排候选类别提示词（「a photo of a dog / plane / car」）并行算点积，最高分自动亮绿胜出；右半双柱精准齐平展示 `Zero-Shot CLIP 76.2%` 追平 `Supervised ResNet-50 (1.2M ImageNet) 76.2%`。
+    - **双语锚点**：零样本点积 · Zero-Shot Prompt Match | 追平监督 · Matches ResNet-50 76.2% | 摆脱死表 · Open Vocabulary
 
 19. **`when_a_negative_also_fits`**（Act 2.7 · `question`）
-   - **视觉装置**：第一行保持图像不换；另一种犬的配文进入非对角格，该格同时保留配对索引的负号和词元 dog。暂时不判语义正误，把指针停在同格的两种读法之间。 口播期间不挂环；落音后保留末问字幕，#FFD43B 金色倒计时圆弧静默运行 180f / 3.0s（holdFrames: 180），走完才揭晓。
-   - **词锚与动作**：different picture → 放入第二张犬图；negative example → 非对角格停住。
-   - **双语锚点**：批内负例 · In-Batch Negative | 另一条配文 · Alternative Caption
+    - **视觉装置**：`32,768 × 32,768` 批次矩阵局部放大镜（占宽 82%，高 62%）：第 1 行对角格 `(狗图 A, 狗配文 A)` 亮绿标正例，同一行远处某非对角格 `(狗图 A, 狗配文 B)` 竟然也是一句贴切的狗描述，却被红框硬标成负例！右侧模型训练稳定仪表盘锁住金色问号「假负例会搞晕模型吗」。口播期间不挂环；落音后留末问字幕、`180f / 3.0s` 静默思考窗，金色倒计时圆弧走完揭晓。
+    - **双语锚点**：批内双犬 · Two Dogs in One Batch | 假负例格 · False-Negative Cell | 是否混淆 · Confuse Training
 
 20. **`noise_on_both_sides`**（Act 2.8 · `reveal`）
-   - **视觉装置**：犬的对角索引不动，非对角配图分别叠化为苹果和猫；再把焦点移回对角的非字面配文。区分「同页配对」与「文字点名物体」两个独立条件，不打虚构准确率。
-   - **词锚与动作**：apple or a cat → 更换候选图；positive entries → 切回对角项。
-   - **双语锚点**：假负例 · False Negative | 网页噪声 · Web Noise
+    - **视觉装置**：大批量均值稀释与双侧噪声解剖（占宽 84%，高 62%）：左半拉远镜头显示同批里海量苹果、猫、汽车、建筑等真正无关负例压倒性占优，瞬间稀释偶发双犬冲突；右半剖开网页配文真实样本，显示正对角线上配文同样常不直说画面物体，底部醒目标明「矩阵标抓取配对，数据过滤必不可少」。
+    - **双语锚点**：多数无关 · Apples & Cats Dominate | 双侧噪声 · Noisy Positive Alt-Text | 过滤关键 · Heavy Data Filtering
 
 21. **`why_not_predict_the_caption`**（Act 2.9 · `prose`）
-   - **视觉装置**：以原文 Fig. 2 的横轴已处理图像数和纵轴零样本准确率为参照按原图身份重绘趋势；依次强调词序、词袋、对比词袋分支。横向读同一目标准确率所需进度，禁止重命名对比分支为同一解码器。
-   - **词锚与动作**：bag of words → 激活词袋分支；ranking objective → 在同一纵坐标读效率。
-   - **双语锚点**：词袋 · Bag of Words | 匹配排序 · Contrastive Ranking
+    - **视觉装置**：复现 `CLIP Fig. 2` 样本效率三线对照图（占宽 82%，高 64%）：横轴已处理图像数，纵轴 ImageNet 零样本准确率。三条高对比曲线清晰分层——最底灰珊瑚线「Transformer LM 逐词预测配文」、居中青线「词袋预测」、顶端亮绿 `#2EC492` 领跑「词袋对比排序」，直观展现粗语义分类下对比排序的压倒性效率。
+    - **双语锚点**：逐词低效 · Generative LM Slower | 对比领跑 · Contrastive Wins Efficiency | 粗语义够用 · Coarse Semantics
 
 22. **`one_pair_is_not_a_contest`**（Act 2.10 · `number`）
-   - **视觉装置**：从前一张表连续收起候选格，只剩对角一格，旁边 eˢ/eˢ 与读数 1 对齐；重新拉开列，分母才长出其余项。下方文字预测词表外沿不随该动作改变。
-   - **词锚与动作**：exactly one → 缩到单格；already one → 分数不动而概率读 1。
-   - **双语锚点**：归一化分母 · Softmax Denominator | 单对样本 · Single Pair
+    - **视觉装置**：批量缩水极限演示仪（占宽 82%，高 60%）：上方批量滑杆从 `N = 32,768` 一路向左推至 `N = 10` 再死停在 `N = 1`；当 `N = 1` 时，中央公式牌瞬间塌缩为 `softmax = e^s / e^s = 1 → -log(1) = 0`，右侧梯度能量条彻底熄火归零，直观证明 softmax 对比损失离开大批量寸步难行。
+    - **双语锚点**：单对归零 · N=1 Gives Zero Loss | 依赖对手 · Needs Huge Negatives | 批量捆绑 · Coupled to Batch Size
 
 23. **`a_denominator_across_devices`**（Act 2.11 · `prose`）
-   - **视觉装置**：同一行的候选被设备边界切开；移动局部算出的和，直到远端项抵达才合上完整分母。稳定帧保留设备边界，把金框从整行收缩到单格。
-   - **词锚与动作**：another device → 拉开设备间距；their scores too → 补上远端分母项。
-   - **双语锚点**：跨设备分母 · Global Denominator | 本地损失 · Local Loss
+    - **视觉装置**：四卡分布式通信对比舞台（占宽 84%，高 62%）：上轨「普通 LLM 训练」4 张卡各自独立算出交叉熵，卡间干干净净只在末步聚合梯度；下轨「CLIP Softmax」4 张卡之间瞬间拉满密密麻麻的珊瑚 `#E84C5C` 跨卡同步连线，每一行分母都必须把全部远端得分拉齐才能求归一化。
+    - **双语锚点**：独立并行 · Standard LLM Factors | 跨卡分母 · Global Softmax Denominator | 通信枷锁 · All-Device Sync
 
 24. **`a_yes_or_no_in_each_cell`**（Act 2.12 · `reveal`）
-   - **视觉装置**：矩阵和归一化向量不动；对角贴 +1、其余贴 −1，右侧 −log σ(z·s) 随左侧焦点换格，保留 s 中缩放和偏置。整行分母撤净，仅让选中格独立发光。
-   - **词锚与动作**：binary target → 单格激活；negative sign → 选择非对角。
-   - **双语锚点**：二元配对 · Binary Pairing | 符号标签 · Signed Label
-
-
----
+    - **视觉装置**：从 `CLIP` 到 `SigLIP` 的矩阵松绑动画（占宽 84%，高 64%）：原 `N × N` 网格上整行整列的黄色捆绑框瞬间碎裂消散，每个单元格独立亮起一枚是非判断灯——对角线亮绿 `z_ij = +1`、非对角亮珊瑚 `z_ij = -1`；底部排印逐格独立损失 `-log σ(z_ij · s_ij)`（含可学缩放与偏置），宣告彻底摆脱跨行分母。
+    - **双语锚点**：逐格二分类 · Pairwise Sigmoid Loss | 独立落账 · z_ij ∈ {+1, -1} | 摆脱分母 · No Row Softmax
 
 ## Act 3 · 把图文配对接到会说话的模型上 · From Pair Scores to Conversation
 
-设备内图像块固定，textBlockOffset 沿上方通道连续变动，收到整块后才累计对应的局部损失。后半幕以相同的视觉特征槽连接 W 与语言端，教师和学生的入口分开。
+> 原录 `[00:24:03–00:35:21]` · 第 25–36 镜。本幕仅在第 29 镜（Act 3.5 `pass_the_text_block`）切入全片第二处 `#F2F1EC` 浅米白文献暖纸切面（`Zhai et al., 2023`，距第 8 镜相隔 21 镜 ≈ 10.5 分钟 ≥ 5 分钟），其余 11 镜均为纯黑 `#000000` 暗色琉璃舞台；第 28 镜为提问镜（挂 `180f` 金色思考窗）；核心装置占安全区宽 62%–86%、高 52%–78%，每镜严格配 3 组 `中文 · English` 双语锚点。
 
 25. **`do_we_need_hard_negatives`**（Act 3.1 · `prose`）
-   - **视觉装置**：保持上镜矩阵；先只亮对角，再展开 N(N−1) 个非对角位置的计数括号。高光停在两个形状相近却没配对的位置，随后回到整片非对角，不另造采样器。
-   - **词锚与动作**：one positive → 对角高亮；ordinary off diagonal → 展开现有负项。
-   - **双语锚点**：负例比例 · Negative Ratio | 困难负例 · Hard Negatives
+    - **视觉装置**：正负比例天平与偏置补偿仪（占宽 82%，高 60%）：左侧列出矩阵计数 `N` 个绿色正例 vs `N(N-1)` 个珊瑚负例，视觉反差悬殊；右侧划掉复杂的难负例挖掘漏斗，直接点亮 sigmoid 内部的金色「可学习负偏置项 `b`」，一键平衡海量非对角负例。
+    - **双语锚点**：正负悬殊 · N Pos vs. N(N-1) Neg | 无需精采 · All Off-Diagonals Used | 偏置平衡 · Learnable Bias Term
 
 26. **`words_inside_the_image`**（Act 3.2 · `number`）
-   - **视觉装置**：锚定一幅带印字的窄图，分别从图外配文与图内字形引出两条文本轨；只有原图文评分轨经过从全宽收至 10% 的切口，OCR 支路不计入这道筛选的分母。
-   - **词锚与动作**：inside images → 从字形引出 OCR；highest scoring tenth → 收窄原配文筛口。
-   - **双语锚点**：图内文字 · OCR | 图外配文 · Alt Text
+    - **视觉装置**：Google `WebLI` 多语言与图内 OCR 双管道（占宽 84%，高 62%）：左端原始抓取槽标明 `~10B 图片 / ~12B 替代文本 / 109 种语言`，经「前 10% 精筛闸」流下 `~1B 高质量多语言图文对`；下方新增一条亮绿 `#2EC492` 支路，激光扫描路牌与海报照片里的像素文字，经 `OCR` 直接生成全新图文配对。
+    - **双语锚点**：百语十亿 · WebLI 109 Langs / ~1B | 前十精筛 · Top 10% Filtering | 图内识字 · Pixel OCR Pairs
 
 27. **`count_the_hardware_carefully`**（Act 3.3 · `number`）
-   - **视觉装置**：两条横轴只量天数，停在 10d 与 5d；两侧各自标明 256 TPUv3 cores、32 TPUv4 chips，不合并成 FLOP/s 倍率。计时线退下，上一镜矩阵按计算设备分块。
-   - **词锚与动作**：ten days → 第一横轴；five days → 第二横轴；different counting units → 保持计数单位分列。
-   - **双语锚点**：核心 · Cores | 芯片 · Chips
+    - **视觉装置**：严谨硬件账本双栏对比（占宽 82%，高 60%）：左栏 `SigLIP Table 1 · CLIP 基线` 亮出 `10 天 × 256 TPUv3 cores`；右栏 `SigLIP` 亮出 `5 天 × 32 TPUv4 chips`；中央设一道清晰的金色口径警示带标明「代际不同 · core 与 chip 单位不同 · 非 OpenAI 初代日志，勿粗暴换算纯算法倍数」。
+    - **双语锚点**：受控基线 · 10d × 256 TPUv3 Cores | 显著省时 · 5d × 32 TPUv4 Chips | 口径严谨 · Different Chip Units
 
 28. **`who_brings_the_missing_text`**（Act 3.4 · `question`）
-   - **视觉装置**：锁住设备一的 I₁…I₄，点亮已算的本地块；T₅…T₈ 与 T₉…T₁₂ 原地可见但不移动，空块不预填。让缺的块在原表上留下可数的空位。 口播期间不挂环；落音后保留末问字幕，#FFD43B 金色倒计时圆弧静默运行 180f / 3.0s（holdFrames: 180），走完才揭晓。
-   - **词锚与动作**：local block → 点亮对角分块；missing pairs → 锁住空的远端块。
-   - **双语锚点**：本地块 · Local Block | 待算配对 · Missing Pairs
+    - **视觉装置**：四卡数据并行分块显存图（占宽 82%，高 62%）：4 张卡排成一列，Device 1 显存格里亮着本地 `I₁…I₄ × T₁…T₄` 绿色完成块，右侧 `T₅…T₈`、`T₉…T₁₂`、`T₁₃…T₁₆` 三个非对角虚线空块悬而未算；上方标注「严禁在单卡摊开整张 `N×N` 矩阵」，金色问号锁住跨卡协同策略。口播期间不挂环；落音后留末问字幕、`180f / 3.0s` 静默思考窗，金色倒计时圆弧走完揭晓。
+    - **双语锚点**：本地先算 · Local Block I₁..I₄ × T₁..T₄ | 缺席文本 · Remote Blocks T₅..T₁₆ | 显存红线 · Never Materialize Full N×N
 
-29. **`pass_the_text_block`**（Act 3.5 · `reveal`）
-   - **视觉装置**：本镜单次切入浅米白纸卡 #F2F1EC（1px #C8C6BE 细框），右下角 20px 净署「Zhai et al., 2023」。据 Fig. 1 重排设备与矩阵，固定设备一的图像行，文字块沿上通道轮转 T₁–₄→T₅–₈→T₉–₁₂，扫过的块只留累计轮廓；退净回黑。
-   - **词锚与动作**：five through eight → 第一段传递；nine through twelve → 第二段传递。
-   - **双语锚点**：固定图像 · Stationary Images | 轮传文本 · Circulating Text
+29. **`pass_the_text_block`**（Act 3.5 · `reveal` · **暖纸切面 #2 · 距 #08 间隔 21 镜 / >10.5 min**）
+    - **视觉装置**：平滑切入全片第 2 处 `#F2F1EC` 暖纸学术文献切面（`1px #C8C6BE` 细框，宽 84%、高 66%，右下角 `20px` 碳黑字标 `Zhai et al., 2023`）。纸面清晰重绘 `Fig. 1` 四设备环形分块轮传：4 张卡的本地图像块稳稳固定，文本块沿深绿箭头逐拍右移——Device 1 依次收到 `T₅…T₈`、`T₉…T₁₂`、`T₁₃…T₁₆`，每到一拍即时累加损失后释放，全程覆盖全部非对角块而零显存爆炸。
+    - **双语锚点**：环形轮传 · Ring-Pass Text Chunks | 图像驻留 · Pin Local Images | 分块累加 · Accumulate Without N×N
 
 30. **`what_batch_size_still_changes`**（Act 3.6 · `number`）
-   - **视觉装置**：固定一个二分类格的打分式；横轴按原文 Fig. 2 标 16k、32k 与最远 1M 的量级，小批量比较区与规模上界分别点亮。不得将一百万画成最佳点。
-   - **词锚与动作**：sixteen thousand → 切小批量区；a million → 远端上限；enough → 指针回到 32k。
-   - **双语锚点**：局部规则 · Pairwise Rule | 批量收益 · Batch-Size Gain
+    - **视觉装置**：复现 `SigLIP Fig. 2` 批量缩放双曲线图（占宽 82%，高 64%）：横轴对数批量刻度（从 `<16K` 经 `32K` 延至 `~1M`），纵轴零样本准确率。在 `<16K` 左侧区间，青线 SigLIP 遥遥甩开迅速下坠的珊瑚线 CLIP；在 `32K` 处竖起金色临界批量标线（收益饱和拐点），右侧冲向 `1M` 曲线趋于水平。
+    - **双语锚点**：小批稳胜 · Wins Below 16K Batch | 临界饱和 · 32K Critical Batch Size | 百万验证 · Tested Up to ~1M
 
 31. **`a_match_is_not_a_reply`**（Act 3.7 · `prose`）
-   - **视觉装置**：定住一幅图，把候选文本列依次收回，只留下用户问句和空的回答词元槽；让视觉编码端与语言生成端出现在同一条连续轨上，先留接头间隙。
-   - **词锚与动作**：possible replies → 候选列退场；say something → 保留可续写的答复槽。
-   - **双语锚点**：图文匹配 · Matching | 看图作答 · Visual Dialogue
+    - **视觉装置**：范式跃迁桥梁（占宽 82%，高 58%）：左侧 `CLIP / SigLIP` 仅能输出单个相似度标量，遇到开放问题卡壳；右侧拉开 `LLaVA` 与 `Qwen` 共享的现代 VLM 黄金缝合模板——现成强视觉编码器（青）+ 轻巧连接器（金）+ 现成强语言模型（紫）拼装合体，无需从零重训。
+    - **双语锚点**：从配到答 · Matching to Conversation | 两大谱系 · LLaVA & Qwen Families | 模块缝合 · Stitch Pretrained Parts
 
 32. **`a_teacher_that_cannot_see`**（Act 3.8 · `prose`）
-   - **视觉装置**：按 LLaVA Table 1 自绘黑车、行李与人，用归一化角点 person [0.681,0.242,0.774,0.694] 和 backpack [0.384,0.696,0.485,0.914] 定位；教师端只接文字描述和框坐标。学生图像留在下轨，不进教师端。
-   - **词锚与动作**：people shared → 对话进入 Vicuna；black vehicle → 黑车与行李就位；coordinates → 框坐标进入文字教师。
-   - **双语锚点**：教师输入 · Teacher Input | 人工标注 · Human Annotation
+    - **视觉装置**：LLaVA 盲教师出题流水线（占宽 84%，高 62%）：左侧展示 `MS COCO` 真实标注样本——一道半透明遮挡幕布挡住原图像素，只把人类配文与归一化目标框坐标 `person (0.681, 0.242, 0.774, 0.694)`、`backpack (0.384, 0.696, 0.485, 0.914)` 作为纯文本送进右侧蒙眼 `GPT-4` 教师，下方配注 `CLIP + Vicuna` 架构底座。
+    - **双语锚点**：蒙眼教师 · Text-Only GPT-4 Teacher | 框与配文 · COCO Captions & Boxes | 开源底座 · CLIP + Vicuna
 
 33. **`make_visual_instruction_data`**（Act 3.9 · `number`）
-   - **视觉装置**：对同一个样本交替送出对话、描述与推理三种响应，末端分别挂到原图；图外分项 58K、23K、77K 逐项并到总括号 158K。每次只点亮当下类型。
-   - **词锚与动作**：conversation → 问答；detailed description → 描述；reasoning problem → 推理；original picture → 配回原图。
-   - **双语锚点**：合成指令 · Synthetic Instruction | 配回原图 · Image Pairing
+    - **视觉装置**：三桶合成指令数据回挂图（占宽 84%，高 62%）：纯文本 `GPT-4` 吐出三根明晰柱条汇总成 `158K` 合成指令集——`58K 多轮对话` + `23K 详细描述` + `77K 复杂推理`；随后金色回环连线把这些文字问答重新挂回原始 COCO 图像像素上送入学生端，双标「教师读标注 · 学生看像素」。
+    - **双语锚点**：三类合成 · 58K + 23K + 77K = 158K | 回挂原图 · Re-Attach Real Pixels | 师生分流 · Teacher Text vs. Student Image
 
 34. **`project_the_grid`**（Act 3.10 · `prose`）
-   - **视觉装置**：将 ViT-L/14 网格沿 W 分别投影到与词嵌入同宽的 B 槽，保留每个图块的身份；用户词元从侧轨接入。无整图池化，无最近词检索箭头。
-   - **词锚与动作**：learned matrix → 逐块乘 W；same width → 两种向量共用输入轨宽。
-   - **双语锚点**：线性投影 · Linear Projection | 视觉词元 · Visual Token
+    - **视觉装置**：极简连接器 `H = W Z` 与复杂对照框（占宽 84%，高 62%）：底部灰框简列 `Flamingo` 与 `BLIP-2 Q-Former` 繁复交叉注意力作对照；中央亮金主角却是唯一一块共享线性矩阵 `W`，将 `ViT-L/14` 输出的整片网格特征 `Z`（非单一整图向量）一次性投影到词嵌入宽度，与问题词向量并排拼接送进标准 Transformer。
+    - **双语锚点**：网格特征 · ViT Patch Grid Z | 极简投影 · Single Linear Matrix W | 并排拼接 · Visual & Text Sequence
 
 35. **`what_moves_during_alignment`**（Act 3.11 · `number`）
-   - **视觉装置**：位置不换，冻结的 ViT 与 Vicuna 轮廓压暗，只让 W 梯度流动；第二遍保持 ViT 暗，把 W、Vicuna 同时点亮。末端损失只连到回答词元。
-   - **词锚与动作**：only the projection → 开放 W；second stage → 另开放语言端。
-   - **双语锚点**：对齐 · Alignment | 指令微调 · Instruction Tuning
+    - **视觉装置**：LLaVA 两阶段解冻状态面板（占宽 82%，高 60%）：三座模块并排立于舞台——`CLIP 视觉塔`、`投影矩阵 W`、`Vicuna 语言塔`。Stage 1「特征对齐」仅中央 `W` 亮起火焰燃烧图标，左右两塔覆冰冻结；Stage 2「指令微调」视觉塔继续覆冰，中央 `W` 与右侧 `Vicuna` 双双点亮联合训练。
+    - **双语锚点**：阶段一对齐 · Stage 1: Train W Only | 阶段二精调 · Stage 2: Train W + LLM | 视觉锁定 · Vision Frozen Both Stages
 
 36. **`ironing_on_a_minivan`**（Act 3.12 · `reveal`）
-   - **视觉装置**：以自绘平面轮廓复现车尾、人的手、熨斗和衣物的相对位置；固定四者，把问题从 unusual 换成 describe。只有两件物体的关系线亮起时才出现短回答片段。
-   - **词锚与动作**：ironing → 熨斗与衣物；a place → 车顶位置；neutral request → 只换提问。
-   - **双语锚点**：活动 · Activity | 场所 · Setting
-
-
----
+    - **视觉装置**：LLaVA 经典车尾熨衣场景矢量示意图与常识推演（占宽 82%，高 62%）：左半以简洁平面矢量绘出车辆后尾门与熨衣板违和组合；右半展开对话流——无论用户问「画面哪里奇怪」还是给中性描述提示，学生模型均精准点出「通常不会在车后部熨衣服」，亮绿连线标明「动作 × 场所常识冲突推理」。
+    - **双语锚点**：违和推理 · Ironing on a Minivan | 无需诱导 · Spotted on Neutral Prompt | 关系理解 · Action-Location Commonsense
 
 ## Act 4 · 看清纸上的小字，跟住视频里的人 · One Image, Many Images, Video
 
-同一页有两套坐标：纸上笔画坐标与编码器窗口坐标。移动视窗而不移动笔画；视频镜按同一事件时间轴转移到下一个采样点。页、截图均用暗底自绘微缩样本，不切亮底。 本幕全程纯黑 #000000 暗底琉璃，不切浅米白纸卡。
+> 原录 `[00:35:25–00:45:58]` · 第 37–48 镜。全幕 12 镜均为纯黑 `#000000` 暗色琉璃舞台（不进暖纸）；第 39 镜为提问镜（挂 `180f` 金色思考窗）；核心装置占安全区宽 62%–86%、高 52%–78%，每镜严格配 3 组 `中文 · English` 双语锚点。
 
 37. **`one_picture_is_not_a_video`**（Act 4.1 · `prose`）
-   - **视觉装置**：定住同一取景框，先平移入第二幅近似构图，再把帧展成一条有先后次序的带；每幅图可追溯到自己的位置，轨末共用同一个文字答复端。
-   - **词锚与动作**：two images → 两幅图独立就位；across frames → 时间索引展开。
-   - **双语锚点**：多图 · Multiple Images | 视频帧 · Video Frames
+    - **视觉装置**：从单图迈向三态统一的演进舞台（占宽 82%，高 60%）：左侧 2023 `LLaVA` 仅接单幅静态方框；向右跨过 1.5 / NeXT 虚线跃入 2024 `LLaVA-OneVision`，同一套骨架左端同时展开三大视觉输入轨——「高清单图」「多图组合」「多帧视频序列」。
+    - **双语锚点**：能力跃迁 · LLaVA → OneVision | 三态统一 · Single, Multi-Image & Video | 帧序成片 · Video as Frame Sequence
 
 38. **`upgrade_the_parts`**（Act 4.2 · `prose`）
-   - **视觉装置**：保留三个实际模块的接口，把 CLIP、W、Vicuna 依次叠为 SigLIP、两层 MLP、Qwen2-72B；同一小块贯穿三者。随后沿它的入射轨向左推镜。
-   - **词锚与动作**：seventy two billion → 骨干就位；two layer → 适配器替换。
-   - **双语锚点**：视觉编码 · Vision Encoding | 两层投影 · Two-Layer Projector
+    - **视觉装置**：模块化热插拔升级台（占宽 84%，高 60%）：保持完全一致的三段底盘，三枚旧部件向上滑出、三枚强力新部件亮绿滑入卡位——`CLIP → SigLIP 网格特征`、`线性矩阵 W → 两层 MLP`、`Vicuna → Qwen2 (最高 72B)`，结构极简而战力倍增。
+    - **双语锚点**：视觉升级 · CLIP → SigLIP Grid | 连接升级 · Linear → 2-Layer MLP | 语言升级 · Vicuna → Qwen2-72B
 
 39. **`what_happens_to_the_hook`**（Act 4.3 · `question`）
-   - **视觉装置**：同一暗底文档上并排放 I、J 两个真实字形；镜头锁住 J 钩的像素，使整页缩小后的钩在采样格中消失。固定尺寸入口不动，暂不铺分块线。 口播期间不挂环；落音后保留末问字幕，#FFD43B 金色倒计时圆弧静默运行 180f / 3.0s（holdFrames: 180），走完才揭晓。
-   - **词锚与动作**：little hook → 锁住钩端；same input → 并排看缩略字形。
-   - **双语锚点**：字形细节 · Letter Detail | 固定视窗 · Fixed Window
+    - **视觉装置**：文档 OCR 分辨率悬念放大镜（占宽 82%，高 62%）：左半展开一页密密麻麻的学术论文，高倍放大框里清晰对比印刷体字母 `J` 与字母 `I` 底部那道细微弯钩；右半将其硬塞进 `336×336` 粗网格压扁裁切，网格出口处字母形状被金色问号遮罩封住。口播期间不挂环；落音后留末问字幕、`180f / 3.0s` 静默思考窗，金色倒计时圆弧走完揭晓。
+    - **双语锚点**：文档识字 · Fine-Grained OCR | 笔画之差 · Letter J vs. Letter I | 粗框裁压 · Squashed to 336×336
 
 40. **`read_the_page_in_pieces`**（Act 4.4 · `reveal`）
-   - **视觉装置**：静默后把同一固定视窗移到 J 所在的局部，钩的轮廓恢复；按页内顺序让各窗口的特征接入一条可延伸的轨。窗口移动与原页内容用同一坐标。
-   - **词锚与动作**：separately → 逐块送入；concatenate → 将各块特征首尾对齐。
-   - **双语锚点**：分块编码 · Tiled Encoding | 序列拼接 · Concatenation
+    - **视觉装置**：承接上镜揭晓糊成一团的字母 `J/I`，随即亮出 `AnyRes` 网格分片解码器（占宽 84%，高 64%）：高清整页被无损切为 `a × b` 块局部切片，每块贴合 `OneVision` 实际 `384×384` SigLIP 窗口（每视窗产出 `729` 个特征），编码后像变长句子一样横向拼接进 Transformer，字母 `J` 底部弯钩瞬间锐利重现。
+    - **双语锚点**：切片编码 · AnyRes a×b Tiling | 实际视窗 · 384×384 (729 Tokens) | 变长借力 · Variable-Length Transformer
 
 41. **`whole_page_and_local_detail`**（Act 4.5 · `prose`）
-   - **视觉装置**：暗底原页与局部钩固定；全局缩略图和局部网格从不同通道会合，预算括号到顶后，只在格心间连续插值得到较疏网格。保留整页的全局槽。
-   - **词锚与动作**：entire image → 全局路就位；interpolation → 保持覆盖范围，改变采样格距。
-   - **双语锚点**：全局视图 · Global View | 双线性插值 · Bilinear Interpolation
+    - **视觉装置**：双路并行视觉流（占宽 84%，高 62%）：同一篇论文左侧分出上下两路——上路整页缩略图送入编码器获取「全局排版布局」，下路 `a × b` 局部高清块逐个编码抓取「细微笔画字迹」，两路向量汇合拼接；超预算时右侧亮起青色「特征网格双线性插值压缩阀」。
+    - **双语锚点**：全局缩略 · Downsampled Whole Page | 局部精读 · High-Res Local Tiles | 特征插值 · Bilinear Grid Downsample
 
 42. **`different_budgets_for_images`**（Act 4.6 · `number`）
-   - **视觉装置**：固定总预算标尺，一张图的布局先展示 base+9 个等价格的上限，随后撤去局部格，让不同图片各占一个基础视图；局部窗口和独立图像使用不同外形边界。
-   - **词锚与动作**：up to nine → 局部预算封顶；separate images → 各用基础视图。
-   - **双语锚点**：单图细读 · Single-Image Detail | 多图预算 · Multi-Image Budget
+    - **视觉装置**：单图 vs 多图词元预算刻度对比（占宽 82%，高 62%）：上轨「单图 `AnyResMax-9`」并排展开 1 份全局视图 + 最多 9 份等价满分辨率局部格，进度条直抵 `729 × (1 + 9) = 7,290 tokens`；下轨「多图输入」将 4 张图各自收敛为 1 份 `729` 基础视图，清晰呈现「单图细看 · 多图远观」的配额平衡。
+    - **双语锚点**：单图精读 · AnyResMax-9: 7,290 | 多图降档 · Base View per Image | 配额平衡 · Budget Across Modalities
 
 43. **`thirty_two_sampled_frames`**（Act 4.7 · `number`）
-   - **视觉装置**：固定视频起止时间，均匀显示至多 32 个采样位置；同一帧的特征格从密到疏，依次并入横向序列。用预算括号读序列长度，不把 32 帧标成 32 秒。
-   - **词锚与动作**：thirty two frames → 采样点出现；per frame → 每点内部特征变稀。
-   - **双语锚点**：抽帧 · Frame Sampling | 上下文长度 · Context Length
+    - **视觉装置**：视频帧采样与激进压缩流水线（占宽 84%，高 62%）：一条漫长视频胶片带中重复静止帧淡灰剔除，均匀抽取上限 `32 帧`（明标「帧数上限，非 32 秒」）；每帧经插值从 `729` 压至 `196 tokens`，总计 `32 × 196 = 6,272 tokens` 与单张精读大图并齐，右侧弹出「长上下文挑战」预告标。
+    - **双语锚点**：三十二帧 · Up to 32 Video Frames | 每帧压缩 · 196 Tokens per Frame | 总量对齐 · 32×196 = 6,272
 
 44. **`teach_the_tasks_you_want`**（Act 4.8 · `prose`）
-   - **视觉装置**：在同一输入轨依次展开图问答、表格问答、两图找异的真实任务形式；后一种让差异区域出现时两幅图仍在同一尺度。上方保留数据来源支路，不假造模型回答。
-   - **词锚与动作**：tables → 读表结构；spot the difference → 两图同尺度配准。
-   - **双语锚点**：找不同 · Spot the Difference | 任务数据 · Task Data
+    - **视觉装置**：定向多任务后训练拼盘图（占宽 82%，高 60%）：四座鲜明任务模块围成数据池——「视觉问答 VQA」「表格解析」「两图找茬」「多图视频」，上方一条紫 `#B87BFF` 蒸馏管注明「预算有限时坦然蒸馏 GPT-4」；右上浮起一枚温和质疑标「这只是针对性应试监督吗」，留待第 46–48 镜逆转。
+    - **双语锚点**：任务定向 · Task-Targeted Curation | 教师蒸馏 · GPT-4 Distillation | 迁移悬念 · Narrow Fit or Transfer
 
 45. **`knowledge_before_instructions`**（Act 4.9 · `number`）
-   - **视觉装置**：沿同一模块轮廓依次切换可训练范围：仅投影层→全模型→全模型；后两遍权重外框不变，经过其中的数据从知识样本变成任务指令。按原表标 1、1.5、2，只作数据列标。
-   - **词锚与动作**：just the projector → 只亮接头；full model → 全亮；instructions → 只换数据。
-   - **双语锚点**：特征对齐 · Feature Alignment | 视觉知识 · Visual Knowledge
+    - **视觉装置**：`OneVision Table 1` 三阶段解冻进度阶梯（占宽 84%，高 62%）：阶梯 1 `Stage 1` 仅点亮 MLP 投影层（对齐）；阶梯 2 `Stage 1.5` 全模型亮绿解锁注入高质量知识数据；阶梯 3 `Stage 2` 全模型继续精调下游指令数据，并细分左子步「单图指令」与右子步「单图/多图/视频全混合」。
+    - **双语锚点**：对齐起步 · Stage 1: Projector Only | 知识注入 · Stage 1.5: Full Knowledge | 指令混合 · Stage 2: Single → OneVision
 
 46. **`one_chart_becomes_two_images`**（Act 4.10 · `reveal`）
-   - **视觉装置**：据 OneVision 的单图到多图样例 §7 S1、Table 6 重画图表结构，测试时一张表与一张图各保留独立边界；沿同一个项目连接表项与图中的对应位置，不伪造坐标读数。
-   - **词锚与动作**：one picture → 表格定位；in another → 图表同一项接上。
-   - **双语锚点**：单图训练 · Single-Image Training | 跨图迁移 · Cross-Image Transfer
+    - **视觉装置**：迁移实证 `S1` 破冰图（占宽 84%，高 62%）：左侧「训练期」清晰亮出单图数据表与单图柱状图彼此独立；右侧「测试期」同时送入 1 张独立表格图与 1 张独立折线图，金色交叉校验光束自动在两图对应数据行之间连线核对并输出准确答复。
+    - **双语锚点**：训练未见 · Single-Image Charts Only | 跨图联读 · Table + Chart Transfer | 组合涌现 · Zero-Shot Composition
 
 47. **`screenshots_as_a_sequence`**（Act 4.11 · `prose`）
-   - **视觉装置**：按原例 S2 自绘两张相继出现的界面局部，从两处可读字形取出词元，再将关系箭头沿屏外通道连接；终端只产生描述，不演成已经点击或执行任务。
-   - **词锚与动作**：individual images → 读取一屏；the next → 在两屏间建立指代。
-   - **双语锚点**：截图序列 · Screenshot Sequence | 界面描述 · Interface Description
+    - **视觉装置**：迁移实证 `S2` GUI 智能体技能合体（占宽 84%，高 62%）：左端两枚分离齿轮「单图 OCR 识字」与「多图关系比较」向中央咬合旋转；右端排开一串连续手机 App 界面截图序列，模型高亮按钮文字并串联生成清晰的多步操作说明（注：识读指引而非演示执行）。
+    - **双语锚点**：技能咬合 · Single OCR + Multi Relation | 界面序列 · App Screenshot Chain | 赋能代理 · Powering GUI Agents
 
 48. **`follow_the_circled_player`**（Act 4.12 · `reveal`）
-   - **视觉装置**：原例 S8 的圈首先是静态图里的像素标记；保持帧边界，令球员轮廓跨帧移动，圈随目标走，不把它误画成倒计时。最后冻结一帧，圆圈叠为待定位的区域。
-   - **词锚与动作**：a circle → 加入图内圈；across frames → 追踪被圈出的同一球员。
-   - **双语锚点**：视觉提示 · Visual Prompt | 跨帧指代 · Across Frames
-
-
----
+    - **视觉装置**：迁移实证 `S8` 静图圈选跨入视频追踪（占宽 84%，高 62%）：左侧静态图里的一枚醒目红圈视觉提示跃入右侧 5 帧连续球赛动态序列，红圈稳稳锁住同一名奔跑球员并输出连贯解说；底部亮起两枚全开放绿标「Open Weights + Open Data」，告别 LLaVA 篇并迎向 Qwen 三代演进。
+    - **双语锚点**：视觉提示 · Red-Circle Prompting | 静图入片 · Single Image → Video Track | 权数双开 · Open Weights & Data
 
 ## Act 5 · 一张图该占几个位置 · From Fixed Slots to Dynamic Resolution
 
-保留图像在序列中的起止边界。nPatch 是视觉网格计数，nContent 是合并后的内容数，nSpan 单独包含边界词元；改变输入面积不改变单个向量宽度。
+> 原录 `[00:46:01–00:52:47]` · 第 49–60 镜。本幕仅在第 56 镜（Act 5.8 `sixty_four_plus_two`）切入全片第三处 `#F2F1EC` 浅米白文献暖纸切面（`Wang et al., 2024`，距第 29 镜相隔 27 镜 ≈ 13.5 分钟 ≥ 5 分钟），其余 11 镜均为纯黑 `#000000` 暗色琉璃舞台；第 55 镜为提问镜（挂 `180f` 金色思考窗）；核心装置占安全区宽 62%–86%、高 52%–78%，每镜严格配 3 组 `中文 · English` 双语锚点。
 
 49. **`qwen_fixes_the_sequence_length`**（Act 5.1 · `prose`）
-   - **视觉装置**：保留上幕最后一帧的定位区域，展开实际二维格；从 256 个查询槽中只亮当前一个，沿上通道回读整个格面。换输入范围，输出括号仍锁在 256，不将长度误作向量维度。
-   - **词锚与动作**：learned queries → 查询通道连入；fixed sequence → 锁住 256 个输出位置。
-   - **双语锚点**：交叉注意力 · Cross-Attention | 固定长度 · Fixed Length
+    - **视觉装置**：初代 `Qwen-VL` 固定槽位架构剖析（占宽 82%，高 60%）：左侧标明 `OpenCLIP ViT-bigG/14`（修正笔记笔误），中央一层带 2D 位置嵌入的金色交叉注意力漏斗，无论输入大图小图均压进右侧固定的 `256 个查询输出位置`（明标「槽位数，非 256 维」）。
+    - **双语锚点**：开源视觉塔 · OpenCLIP ViT-bigG/14 | 交叉注意 · 1-Layer Cross-Attention | 定长压缩 · Fixed 256 Query Slots
 
 50. **`tags_that_survived_the_html`**（Act 5.2 · `prose`）
-   - **视觉装置**：在同一词元轨上按可见字面排出 `<img>`、`<ref>`、`<box>`；当 `<ref>` 指到物体，其坐标轨只连原图上的框角。标记作为可见代码字形绘制，不交给 HTML 当标签解析。
-   - **词锚与动作**：image tag → 显图像边界；box tag → 显坐标段；reference tag → 显被指对象。
-   - **双语锚点**：对象指代 · Reference | 坐标框 · Bounding Box
+    - **视觉装置**：三枚结构边界标签显影台（占宽 82%，高 58%）：一条被 HTML 吞掉尖括号的空白行在探照灯下逐一还原出三枚高亮边界标签——青 `<img>`（视觉内容段）、绿 `<box>`（边界框坐标）、紫 `<ref>`（被指代物体文本），直接嵌入标准单条文本流实现精准区域指向。
+    - **双语锚点**：图像边界 · img Visual Span | 坐标边界 · box Coordinates | 指代边界 · ref Target Text
 
 51. **`freeze_language_first`**（Act 5.3 · `number`）
-   - **视觉装置**：沿前镜的图文对轨进入训练，保留两个模型的既有权重标记；只在视觉端与适配器上显示梯度。切到对照时同样的位置只点亮 LLaVA 的 W，随即返回 Qwen。
-   - **词锚与动作**：after cleaning → 读清理后规模；language model stays fixed → 定住语言端。
-   - **双语锚点**：已训练权重 · Pretrained Weights | 冻结语言端 · Frozen LM
+    - **视觉装置**：`Qwen-VL Stage 1` 解冻格局与 `LLaVA` 鲜明对照（占宽 84%，高 62%）：顶栏注入 `~1.4B` 清洗网页图文对；左侧 `Qwen-VL Stage 1` 冻结右侧语言模型、同时点亮「视觉编码器 + 适配器」联合开训；右侧小窗对照 LLaVA 视觉塔全程锁死，直观凸显两大家族首步策略差异。
+    - **双语锚点**：十四亿对 · ~1.4B Cleaned Pairs | 语言先锁 · Freeze Language First | 视觉热身 · Train Vision + Adapter
 
 52. **`change_data_and_trainable_parts`**（Act 5.4 · `number`）
-   - **视觉装置**：固定输入长宽比，图像刻度由 224×224 提到 448×448；三模块全亮后只冻结视觉端，第二次变更只发生在权重层，不再二次改变图像尺寸。
-   - **词锚与动作**：resolution increases → 修改网格；third stage → 用梯度状态标出冻结视觉端。
-   - **双语锚点**：分辨率 · Resolution | 指令阶段 · Instruction Tuning
+    - **视觉装置**：`Qwen-VL` 第二、三阶段演进看板（占宽 84%，高 62%）：左板 `Stage 2` 分辨率方框由 `224×224` 瞬间四倍放大至 `448×448`，切入高质量 VQA/图表/OCR 并全参点亮；右板 `Stage 3` 指令微调将视觉塔重新覆冰锁起，专注精调「适配器 + 语言模型」。
+    - **双语锚点**：提清翻倍 · 224×224 → 448×448 | 全参多任务 · Stage 2 Full Params | 对话收官 · Stage 3 Freeze Vision
 
 53. **`point_to_the_superhero`**（Act 5.5 · `prose`）
-   - **视觉装置**：据原课示例的实体位置重画两个区域，不临摹角色形象；先在序列读出对象与框坐标，再由显示层沿坐标画外框。底图不重新采样，无图像生成端。
-   - **词锚与动作**：where → 找对象；coordinates → 从文字坐标回绘矩形。
-   - **双语锚点**：视觉定位 · Grounding | 文本输出 · Text Output
+    - **视觉装置**：视觉定位输出真相解剖（占宽 84%，高 62%）：左半模型仅吐出一段清爽纯文本 `<ref>Spider-Man</ref><box>(x1,y1),(x2,y2)</box>`（醒目标红叉注明「绝非直接生成图像」）；右半外置显示查看器读取文字坐标，在漫画矢量平面图上将两道亮绿方框精准画回对应位置。
+    - **双语锚点**：坐标文本 · Emit Text Coordinates | 非生像素 · Does Not Output Image | 查看器绘框 · Viewer Draws Boxes
 
 54. **`small_equation_large_picture`**（Act 5.6 · `prose`）
-   - **视觉装置**：固定同一视觉编码器的端口；细小公式和大图各通过一次，序列括号依次显示 ≈8 与 ≈11,000（原片口述的两例）。行宽用断轴表示长序列，不能误作精确线性比例。
-   - **词锚与动作**：eight tokens → 小图；eleven thousand → 大图；same → 编码器参数不换。
-   - **双语锚点**：动态分辨率 · Dynamic Resolution | 视觉长度 · Visual Length
+    - **视觉装置**：`Qwen2-VL` 原生动态分辨率剧烈反差（占宽 84%，高 62%）：左半一张精细宽幅风景照片自然铺开密集词元海（示例约 `~11,000 tokens`），右半一张小巧数学公式裁剪条仅占寥寥 `~8 tokens`（明标课堂示例读数非定额）；左下小注视觉塔规格 `675M ViT`（与初代 1.9B 严格区分）。
+    - **双语锚点**：原生动态 · Native Dynamic Resolution | 丰俭由图 · ~11,000 vs. ~8 Tokens | 精炼视觉 · 675M ViT Backbone
 
 55. **`count_the_slots_at_the_boundary`**（Act 5.7 · `question`）
-   - **视觉装置**：固定 224px 外框、14px 格距和成组的 2×2 轮廓，词元带首尾两个标记分开留白。口播和停顿里不写出 64 或 66，避免把计数题答案提前贴上去。 口播期间不挂环；落音后保留末问字幕，#FFD43B 金色倒计时圆弧静默运行 180f / 3.0s（holdFrames: 180），走完才揭晓。
-   - **词锚与动作**：fourteen pixels → 图块格距；two by two → 给邻块分组；another at the end → 放好边界。
-   - **双语锚点**：内容位置 · Content Positions | 区段边界 · Span Boundary
+    - **视觉装置**：`224×224` 图块合并算术工坊（占宽 82%，高 62%）：左侧 `224×224` 方图经 `14×14` 切出 `16×16 = 256` 格；中央金色 `2×2` 合并漏斗每四格压成一格，左右两端再各挂 1 枚边界标记槽，右侧总计计数器锁死问号。口播期间不挂环；落音后留末问字幕、`180f / 3.0s` 静默思考窗，金色倒计时圆弧走完揭晓。
+    - **双语锚点**：切块计数 · 16×16 = 256 Patches | 四合为一 · 2×2 Spatial Merge | 边界加成 · Start & End Markers
 
-56. **`sixty_four_plus_two`**（Act 5.8 · `reveal`）
-   - **视觉装置**：本镜单次切入浅米白纸卡 #F2F1EC（1px #C8C6BE 细框），右下角 20px 净署「Wang et al., 2024」。重排 §2.1 的 224×224 实例：左边 16×16 格两两合并为 8×8，右边同步 256→64→66；首尾两格单列，纸面在镜内退净回黑，仅带走 64 格内容轨。
-   - **词锚与动作**：sixteen patches → 展开格；sixty four → 内容位；sixty six → 首尾标记接入。
-   - **双语锚点**：内容词元 · Content Tokens | 边界词元 · Boundary Tokens
+56. **`sixty_four_plus_two`**（Act 5.8 · `reveal` · **暖纸切面 #3 · 距 #29 间隔 27 镜 / >13.5 min**）
+    - **视觉装置**：平滑切入全片第 3 处 `#F2F1EC` 暖纸学术文献切面（`1px #C8C6BE` 细框，宽 82%、高 66%，右下角 `20px` 碳黑字标 `Wang et al., 2024`）。纸面按 `§2.1` 逐行清晰排印三步精算：`224 / 14 = 16 → 16² = 256`、`2×2 合并 → 8² = 64 个内容词元`、`+ 2 枚首尾图像边界标记 = 66 个总位置`，配 8×8 网格直观可视核验。
+    - **双语锚点**：内容六十四 · 8² = 64 Content Slots | 首尾两标 · +2 Boundary Tokens | 总计六十六 · Total 66 Visual Slots
 
 57. **`two_frames_per_second`**（Act 5.9 · `number`）
-   - **视觉装置**：时间尺保持每秒 2 个取样点；每一点下的空间网格逐渐变疏，总预算括号止于 16,384。随后单独隐藏一个时间采样点作对比，不把两个变化画在同一次操作里。
-   - **词锚与动作**：two frames per second → 开时间尺；eighty four tokens → 封顶视频总数。
-   - **双语锚点**：时间采样 · Temporal Sampling | 空间预算 · Spatial Budget
+    - **视觉装置**：视频时间抽帧与 `16,384` 上限标尺（占宽 82%，高 60%）：视频时间轨上每 0.5 秒落下一道青色采样刀标示 `2 fps`（注「模型抽帧率 ≠ 60fps 动画」），帧内同步执行 `2×2` 压缩；右侧竖起亮金上限护栏 `Max 16,384 tokens / video` 防止长片爆窗。
+    - **双语锚点**：每秒两帧 · Sample at 2 fps | 空间同压 · 2×2 Frame Merge | 训练封顶 · 16,384 Token Cap
 
 58. **`distance_is_not_just_order`**（Act 5.10 · `prose`）
-   - **视觉装置**：在两个并排的二维帧上锁定同一参考块，依次只移动列、行、帧号；下方一维序列的距离和上方真正的位移同拍。查询与键用两根平面向量转动，不用立体盒。
-   - **词锚与动作**：relative displacement → 旋转查询与键；three different changes → 顺次切轴。
-   - **双语锚点**：相对位移 · Relative Displacement | 旋转位置 · Rotary Position
+    - **视觉装置**：视频三维立方被拉平撕裂演示（占宽 82%，高 62%）：左侧呈现由「时间 `t` × 高度 `h` × 宽度 `w`」构成的三维体素块，相邻像素间亮绿紧密相连；向右强行压扁成一维 `1D RoPE` 直线序列后，上下相邻像素与跨帧同位像素之间被拉出刺眼珊瑚 `#E84C5C` 远距裂痕。
+    - **双语锚点**：三维物理 · Time, Height & Width | 拉平失邻 · 1D Flattening Breaks Adjacency | 呼应前问 · Position Question Returns
 
 59. **`three_coordinates_one_position`**（Act 5.11 · `reveal`）
-   - **视觉装置**：固定平面块，旁列 (t,h,w) 三个 B 数槽；右移、下移、换帧依次只动一个数槽和对应的旋转频带。转到文字时三槽同增，三段汇入一条特征带。
-   - **词锚与动作**：time coordinate stays fixed → 照片；time coordinate advances → 视频；together → 文字。
-   - **双语锚点**：时高宽 · Time Height Width | 多模态旋转 · M-RoPE
+    - **视觉装置**：`Qwen2-VL M-RoPE` 三轴旋转编码器（占宽 84%，高 64%）：每个词元头顶亮出三元组 `(t, h, w)`——纯文本三数同步递增、静图 `t` 锁定而 `(h,w)` 扫网格、视频三轴齐进；底部将通道切为三段独立旋转后拼接，末角埋下一枚小金警示灯预告下幕频谱失衡漏洞。
+    - **双语锚点**：三元坐标 · 3D Triple (t, h, w) | 分轴旋转 · Multimodal RoPE | 分块拼接 · Block Concatenation
 
 60. **`which_backbone_is_pretrained`**（Act 5.12 · `prose`）
-   - **视觉装置**：在同一轨标出 DFN 与 Qwen2 的既有参数，三次变更可训练范围。末端依次保留数学、代码、函数调用的输出形态，再沿时间轴扩展可见范围交棒下幕。
-   - **词锚与动作**：Data Filtering Networks → 视觉初值；full model → 两边全亮；instruction tuning → 聚焦语言端。
-   - **双语锚点**：视觉初始化 · Vision Initialization | 语言骨干 · Language Backbone
-
-
----
+    - **视觉装置**：`Qwen2-VL` 出身谱系与多能成果展台（占宽 82%，高 60%）：底座左侧明确锚定 `DFN ViT（Fang et al., 2023）`（划清与初代 OpenCLIP 界线），右侧锚定 `Qwen2 语言塔`，经三阶段训练后点亮四枚综合能力星标——「视频问答 · 数学推理 · 代码编写 · 函数调用」。
+    - **双语锚点**：过滤视觉 · DFN ViT Backbone | 语言底座 · Qwen2 Decoder | 全能拓展 · Video, Math, Code & Tools
 
 ## Act 6 · 把时间写给模型看 · Time, Depth and Training in Qwen3-VL
 
-横轴为序列位置，纵向为网络深度，两者从不互换。rotFreq 固定、axisOwner 随频带重排；加时间戳时只改变序列，跨层注入时只改变深度。训练预算与窗口长度各用自己的标尺。 本幕全程纯黑 #000000 暗底琉璃，不切浅米白纸卡。
+> 原录 `[00:52:50–01:07:16]` · 第 61–72 镜。全幕 12 镜均为纯黑 `#000000` 暗色琉璃舞台（不进暖纸）；第 68 镜为提问镜（挂 `180f` 金色思考窗）；核心装置占安全区宽 62%–86%、高 52%–78%，每镜严格配 3 组 `中文 · English` 双语锚点。
 
 61. **`a_longer_reader`**（Act 6.1 · `prose`）
-   - **视觉装置**：保留上幕展开的时间轨；在 Qwen3-235B-A22B 外框内只亮 22B 激活部分。语言端横向可读长度括为 256K，尺度大致而非假画 256,000 个格。
-   - **词锚与动作**：twenty two billion → 点亮激活子集；context → 展开长视频窗口。
-   - **双语锚点**：激活参数 · Active Parameters | 长上下文 · Long Context
+    - **视觉装置**：`Qwen3-VL` 旗舰规格全景台（占宽 84%，高 62%）：底座亮出稠密与 MoE 双阵营及旗舰徽章 `235B-A22B（235B 总参 / 22B 激活）`；顶部拉出一道横跨全屏的超长亮青进度标尺 `256K = 262,144 Context`；左翼接入向后兼容并经动态分辨率续训的 `SigLIP 2`。
+    - **双语锚点**：稀疏旗舰 · Qwen3 235B-A22B | 超长视窗 · 256K (262,144) Context | 兼容升级 · Dynamic SigLIP 2
 
 62. **`share_rotary_frequencies`**（Act 6.2 · `reveal`）
-   - **视觉装置**：固定从低到高的频率横轴及每处的平面转针，只把 t/h/w 归属从成段重排为交错。抽亮同一轴，观察其标点跨过低、高两个频区；轴序例图不暗示精确通道数。
-   - **词锚与动作**：contiguous block → 成段着色；interleaves → 沿固定频率轴重分颜色。
-   - **双语锚点**：轴向交错 · Axis Interleaving | 旋转频带 · Rotary Bands
+    - **视觉装置**：频谱通道重排动画对比（占宽 84%，高 62%）：上轨旧版分块 M-RoPE 中，时间轴全占左侧低频慢波、宽度轴全占右侧高频快波，各轴频谱严重偏科；下轨 `Qwen3-VL 交错 M-RoPE` 将 `(t, h, w)` 三色通道像梳齿般均匀交替穿插，三轴同步覆盖高频细粒度与低频长程。
+    - **双语锚点**：旧版偏科 · Contiguous Frequency Blocks | 通道交错 · Interleaved (t, h, w) | 全谱共享 · Both Low & High Freq
 
 63. **`write_seconds_into_the_sequence`**（Act 6.3 · `prose`）
-   - **视觉装置**：同一事件、同一采样时刻不动；先仅显示旋转针，再于对应帧组前插入 0 seconds 等文本时间戳。问题中的 two seconds 用上弧连到时间轴，不标成一个专用词表 ID。
-   - **词锚与动作**：implicit → 只见位置；as text → 帧组前插时间字符串。
-   - **双语锚点**：显式时间戳 · Explicit Timestamp | 帧组 · Frame Group
+    - **视觉装置**：上下双技并展台（占宽 84%，高 62%）：上轨视频帧组前嵌入清晰亮金文本时间戳串 `"0s"`、`"2s"`，直接与用户问句「两秒后发生了什么」拉起对表绿线；下轨呈现长度重加权天平——长视频 `n` 词元总和套上 `/ √n` 平方根平衡器（注「讲者直觉解读」），避免长视频碾压短单图。
+    - **双语锚点**：显式时间 · Explicit Text Timestamps | 问答对表 · Query "After 2 Seconds" | 根号平衡 · Square-Root Loss Reweight
 
 64. **`how_much_should_a_video_count`**（Act 6.4 · `prose`）
-   - **视觉装置**：左侧两条长短不等的监督词元带固定，右侧相同单位贡献的总面积从 n 连续收向 √n；只作梁对加权的解释，不把不预测的视觉输入标成损失项。上下文外框不变。
-   - **词锚与动作**：equal weight → 积分面积随项数增长；square root → 只改权重。
-   - **双语锚点**：样本权重 · Example Weight | 平方根归一化 · Square-Root Weighting
+    - **视觉装置**：长度与损失权重解耦对照仪（占宽 82%，高 60%）：一条 `10,000 tokens` 长视频与一条 `100 tokens` 单图问答并排输入——左侧朴素逐词等权让视频权重以 `100:1` 碾压单图；右侧经平方根缩放后比例柔化至 `10:1`，既尊重视频信息增量又守住短样本梯度话语权。
+    - **双语锚点**：等权失衡 · Naive 100:1 Dominance | 根号柔化 · Sqrt Scaling 10:1 | 平衡贡献 · Fair Gradient Share
 
 65. **`enter_the_residual_stream`**（Act 6.5 · `reveal`）
-   - **视觉装置**：左右排开扁平视觉层与语言层的残差轨；输入端已有主序列，另外三路选层特征各过自己的合并器，由侧通道加进前三层同位置。只动深度，不向横向序列多塞三组词元。
-   - **词锚与动作**：three of those levels → 取出特征；first three → 加入对应早期语言层。
-   - **双语锚点**：跨层注入 · DeepStack | 残差流 · Residual Stream
+    - **视觉装置**：`DeepStack` 跨层残差注入剖析图（占宽 84%，高 64%）：顶部明标灵感出处 `Meng et al., 2024（非 DeepSeek）`。左侧 `ViT` 塔不再只从顶层吐出口，而是从三处中间深度同时伸出三道亮青桥接管，经各自合并器直接注入右侧 `Qwen3` 语言模型**前三层**的残差流中，序列总长度纹丝不动保持原长。
+    - **双语锚点**：跨层取征 · 3 Intermediate ViT Layers | 残差直注 · First 3 LM Residual Streams | 零增长度 · Zero Extra Sequence Length
 
 66. **`grow_the_window_in_stages`**（Act 6.6 · `number`）
-   - **视觉装置**：固定 S0 至 S3 四行；右侧点亮每行独立的两把尺：窗口 8K/8K/32K/256K，预算 67B/约1T/约1T/100B。S0 只点合并器，后面三行各点全模型。
-   - **词锚与动作**：only the merger → S0；whole model → S1–S3；middle two stages → 转读预算列。
-   - **双语锚点**：窗口长度 · Sequence Length | 训练预算 · Token Budget
+    - **视觉装置**：`Qwen3-VL S0 → S3` 四阶预训练爬坡柱图（占宽 84%，高 64%）：4 座阶梯横轴标上下文窗口、柱高标词元预算——`S0: 8K / 67B（仅训 merger）`、`S1: 8K / ~1T（全参）`、`S2: 32K / ~1T（全参）`、`S3: 256K / 100B（全参）`，亮金括尺突出中间 S1/S2 两段吃下绝大多数算力预算。
+    - **双语锚点**：四阶预训 · S0→S3 Curriculum | 重兵中段 · ~1T Each in S1 & S2 | 末段拉长 · 256K Window in S3
 
 67. **`after_the_long_context_run`**（Act 6.7 · `prose`）
-   - **视觉装置**：顺着原轨放过长推理、蒸馏和 RL 数据，停在原报告 Table 2 的 HallusionBench 行。固定同一标尺：Qwen3-VL-235B-A22B Thinking 66.7、Gemini 2.5 Pro Thinking 63.7*、GPT-5 High 65.7、Claude Opus 4.1 Thinking 60.4；* 保留原表转引标记。比较高亮停在本行，不补总榜。
-   - **词锚与动作**：long reasoning traces → 有监督作答；A bold entry → 锁住当前行、只比较同行。
-   - **双语锚点**：知识蒸馏 · Distillation | 分项比较 · Per-Task Comparison
+    - **视觉装置**：三段后训练流接 `Table 2 · HallusionBench` 推理档排名柱图（占宽 84%，高 64%）：顶条流过「长链 SFT → 蒸馏 → RL」；下方四柱严格锁定同一推理配置行——绿柱加粗领跑 `Qwen3-VL-235B-A22B 66.7`，紧随 `GPT-5 High 65.7`、`Gemini 2.5 Pro 63.7*`、`Opus 4.1 Thinking 60.4`（小注加粗与下划线档位区别）。
+    - **双语锚点**：三阶后训 · Long-CoT SFT, Distill & RL | 同行领跑 · HallusionBench 66.7 | 旗舰对标 · vs. GPT-5, Gemini, Opus 4.1
 
 68. **`who_selects_the_output_medium`**（Act 6.8 · `question`）
-   - **视觉装置**：保留帧组、时间戳和三条残差注入线，把焦点只移到最终输出槽；视频轨和问句轨仍止于输入侧。停顿前不填输出介质，让观众顺箭头读。 口播期间不挂环；落音后保留末问字幕，#FFD43B 金色倒计时圆弧静默运行 180f / 3.0s（holdFrames: 180），走完才揭晓。
-   - **词锚与动作**：long video go in → 输入可见；far end → 光标停在输出边界而不填答案。
-   - **双语锚点**：视频输入 · Video Input | 输出端 · Output Channel
+    - **视觉装置**：答疑第 1 题输出媒介悬念岔路（占宽 82%，高 62%）：`Qwen3-VL` 解码器右端分出两条岔路——上路「输出文字」vs 下路「输出视频」，岔路口悬起一座亮金裁判席问号「是谁决定选文字还是选视频」。口播期间不挂环；落音后留末问字幕、`180f / 3.0s` 静默思考窗，金色倒计时圆弧走完揭晓。
+    - **双语锚点**：输出猜想 · Text or Video Output | 谁当裁判 · Medium Selector | 架构边界 · What Can VLMs Emit
 
 69. **`what_the_target_actually_is`**（Act 6.9 · `reveal`）
-   - **视觉装置**：等金弧退尽，取模型输出的文字槽与有监督回答目标逐位对齐；视频在左侧保持静止作为条件。切到 RL 时撤去逐词目标层，不另接图像头。
-   - **词锚与动作**：Text is the answer → 填入文字槽；target answer tokens → 逐词与监督轨配准。
-   - **双语锚点**：目标词元 · Target Tokens | 视频条件 · Video Condition
+    - **视觉装置**：承接上镜岔路，下路「输出视频」整道熄灭划叉，上路「纯文本解码」璀璨通明（占宽 82%，高 60%）：所有图像与视频符号清晰收束在左侧「输入多模态区」，右侧监督目标栏逐字点亮数据集里的文本回答词元，标明「常规训练全由数据文本监督，无媒介裁判」。
+    - **双语锚点**：输入多模 · Multimodal Input Only | 纯文解码 · Always Generates Text | 逐词监督 · Supervised Target Tokens
 
 70. **`loading_video_is_work`**（Act 6.10 · `prose`）
-   - **视觉装置**：固定计算时间轴，上方视频加载条从串行等待移动到与前一批计算重叠；下方另设词元混合比例尺。加载更快不自动改变样本权重，两把尺轮流聚焦。
-   - **词锚与动作**：run ahead → 加载轨与计算轨重叠；mixture weights → 切到另一个权重变量。
-   - **双语锚点**：异步加载 · Async Loading | 混合权重 · Mixture Weight
+    - **视觉装置**：答疑第 2 题系统 I/O 与语料大盘双视图（占宽 84%，高 62%）：左板演示「异步数据加载流水线」将沉重的磁盘视频解码与 GPU 矩阵计算上下错位重叠消除气泡；右板呈现数十万亿总语料盘子，展示平方根重加权与显式混合权重如何防止长视频盖过庞大文本底座。
+    - **双语锚点**：异步重载 · Async Video I/O Pipeline | 权重调衡 · Mixture & Sqrt Weights | 文本浩瀚 · Tens of Trillions Base
 
 71. **`align_to_a_reader_that_exists`**（Act 6.11 · `number`）
-   - **视觉装置**：返回第 66 镜 S0 行，语言端与视觉端坐标保持不动，只让合并器内的方向改变；预算进度走至 67B 后停，画面不用准确率阈值代替停止条件。
-   - **词锚与动作**：already a pretrained → 固定已学的语言端；sixty seven billion → 预算走完。
-   - **双语锚点**：固定读者 · Frozen Reader | 对齐预算 · Alignment Budget
+    - **视觉装置**：答疑第 3 题特征对齐锚点与固定预算闸（占宽 82%，高 60%）：右侧一座巍峨冻结的预训练 LLM 散发稳定语义磁场，左侧适配器齿轮飞转把视觉向量翻译进该磁场；底部进度条直走至固定刻度 `67B Tokens` 自动切换下一阶段，红叉划掉「自适应完美阈值」幻想。
+    - **双语锚点**：现成读者 · Pretrained Frozen Reader | 固定预算 · Fixed 67B Token Budget | 无自停闸 · No Adaptive Threshold
 
 72. **`million_is_not_billion`**（Act 6.12 · `prose`）
-   - **视觉装置**：保留同一大模型行，放大原表的两处单位 72.7B LLM、72.0M projector，读数分列不叠；恢复原尺度后，只留下视觉编码→语言模型→文本的既有路径，接下幕新分岔。
-   - **词锚与动作**：billion parameters → 语言骨干；seventy two million → 投影层；data → 权重轨撤下。
-   - **双语锚点**：语言骨干 · Language Backbone | 小投影层 · Small Projector
-
-
----
+    - **视觉装置**：答疑第 4 题参数体量悬殊实拍（明标 `LLaVA-OneVision Table 1`，非 Qwen3；占宽 84%，高 62%）：三座按真实数量级反差排列的柱塔——`72.7B 语言底座（知识与推理中枢）`高耸入云，旁侧 `<1B ViT` 与极矮的 `72.0M 投影器`（千分之一量级）形成震撼对比；底角标注两份全开源数据参考 `LLaVA` 与 `AI2 Molmo`。
+    - **双语锚点**：千倍反差 · 72.7B LM vs. 72.0M MLP | 视觉局感 · Sub-Billion Patch ViT | 数据参考 · LLaVA & AI2 Molmo
 
 ## Act 7 · 看懂和画出，需要留下什么 · A Vocabulary That Can Draw
 
-看同一个条件下能生成哪些符号。以固定码点 eₖ 与移动输入 z 贯穿量化、查表和重建；后半幕固定概率参照线，分开画注意力尺度和输出得分尺度。
+> 原录 `[01:07:19–01:17:32]` · 第 73–84 镜。本幕仅在第 75 镜（Act 7.3 `nearest_entry_in_the_codebook`）切入全片第四处也是最后一处 `#F2F1EC` 浅米白文献暖纸切面（`van den Oord et al., 2017`，距第 56 镜相隔 19 镜 ≈ 9.5 分钟 ≥ 5 分钟），其余 11 镜均为纯黑 `#000000` 暗色琉璃舞台；第 79 镜为提问镜（挂 `180f` 金色思考窗）；核心装置占安全区宽 62%–86%、高 52%–78%，每镜严格配 3 组 `中文 · English` 双语锚点。
 
 73. **`change_what_can_come_out`**（Act 7.1 · `prose`）
-   - **视觉装置**：保持上一幕的输出轨；短暂呈现可选扩散支路后退去，在词元候选集中加进视觉码。画面左侧仍是同一语言模型接口，变化严格发生在能输出的符号种类上。
-   - **词锚与动作**：diffusion head → 短暂显示另一路；discrete tokens → 视觉码进入同一词表。
-   - **双语锚点**：离散图像码 · Image Codes | 混合输出 · Mixed Output
+    - **视觉装置**：图像生成双分岔路线图（占宽 82%，高 60%）：左侧列出一条务实分支「VLM + 外挂扩散头」；右侧璀璨展开 `Meta Chameleon (2024)` 早期融合统一方案——把图像直接编码为离散符号词元，让唯一一座 Transformer 既能输入读图、也能输出作画。
+    - **双语锚点**：外挂扩散 · VLM + Diffusion Head | 早期融合 · Chameleon Early Fusion | 离散统一 · Discrete Image Tokens
 
 74. **`birds_between_the_words`**（Act 7.2 · `prose`）
-   - **视觉装置**：固定回复中的阅读游标，自绘鸟形只在对应图像码段写完后解出；沿原序保留「文→图→文→图」，再把一段图像码移到提问前，表示方向可交换。
-   - **词锚与动作**：show a bird → 解码第一段；another picture → 解码第二段；before a question → 交换读写位置。
-   - **双语锚点**：交错回复 · Interleaved Reply | 图像词元 · Image Token
+    - **视觉装置**：图文无缝交错生成流演示（占宽 84%，高 62%）：左侧用户输入「I'm bored, can you show me some birds」，右侧单一自回归输出轨如织布机般顺序吐出「文字介绍 → 原生生成矢量鸟图 1 → 续写解说 → 原生生成矢量鸟图 2」（醒目标明「模型直接生成 · 非外部检索」）。
+    - **双语锚点**：交错生成 · Interleaved Text & Birds | 同场预测 · Same Next-Token Game | 非检直生 · Generated, Not Retrieved
 
-75. **`nearest_entry_in_the_codebook`**（Act 7.3 · `reveal`）
-   - **视觉装置**：本镜单次切入浅米白纸卡 #F2F1EC（1px #C8C6BE 细框），右下角 20px 净署「van den Oord et al., 2017」。重排原文 Eq. 1 的最近码判定；左侧固定码向量，移动输入点，右侧 argmin 与最近连线同步换项。退净回黑，留下获选编号。
-   - **词锚与动作**：prototype vectors → 固定码点；index → 高亮最近者，保留其编号。
-   - **双语锚点**：码本 · Codebook | 最近邻 · Nearest Neighbor
+75. **`nearest_entry_in_the_codebook`**（Act 7.3 · `reveal` · **暖纸切面 #4 · 距 #56 间隔 19 镜 / >9.5 min**）
+    - **视觉装置**：平滑切入全片第 4 处也是最后一处 `#F2F1EC` 暖纸学术文献切面（`1px #C8C6BE` 细框，宽 82%、高 66%，右下角 `20px` 碳黑字标 `van den Oord et al., 2017`）。纸面以优雅二维 Voronoi 网格重绘 `VQ-VAE Eq. 1`：图像局部经编码器落为连续隐点 `z`，虚线量取与周围原型码本点 `e_j` 的欧氏距离，吸附锁定最近条目 `k = argmin_j norm(z - e_j)` 并吐出离散整数索引 `k`。
+    - **双语锚点**：连续落点 · Latent Vector z | 最近码本 · Nearest Entry argmin | 离散索引 · Discrete Code Index k
 
 76. **`learn_by_reconstructing`**（Act 7.4 · `prose`）
-   - **视觉装置**：保持获选编号不变，从表中查回向量并解码；原图和重建图锁在同一坐标，用差值区域驱动重建误差。反向路径在 argmin 处断开，避免画成直接可微。
-   - **词锚与动作**：look its vector up → 查码本；reconstruct → 对齐还原图；not differentiable → 标出离散决策处。
-   - **双语锚点**：重建误差 · Reconstruction Error | 量化边界 · Quantization Boundary
+    - **视觉装置**：回到 `#000000` 纯黑底，展开 `VQ-VAE` 双向编解码重建环（占宽 84%，高 60%）：右半由离散编号 `k` 查表取回向量 `e_k`、经解码器还原出像素画面，与左侧原图比对亮起像素重建误差标尺；底部在最近邻吸附节点处加注金色小牌「不可微环节需配套辅助项与直通梯度」。
+    - **双语锚点**：查表还原 · Lookup e_k & Decode | 重建监督 · Pixel Reconstruction Loss | 不可微注 · Non-Differentiable Step
 
 77. **`how_many_codes_per_picture`**（Act 7.5 · `number`）
-   - **视觉装置**：固定原图尺寸 512×512；内容位置排成 32×32 再展为 1,024 格，只抽亮一格指到 8,192 项码本中的一项。两把尺保持垂直，词表不缩成序列长度。
-   - **词锚与动作**：one thousand and twenty four → 位置数；eight thousand one hundred and ninety two → 每位置可选项。
-   - **双语锚点**：每图位置数 · Tokens per Image | 码本容量 · Codebook Size
+    - **视觉装置**：`Chameleon §2.1` 三重精确规模阶梯牌（严禁混为一谈；占宽 84%，高 62%）：左牌「单图长度：`512×512 → 32×32 = 1,024 tokens`」、中牌「视觉码本：`8,192` 选 1」、右牌「联合 BPE 总词表：`65,536`（明示已内含该 8,192 视觉码）」，三牌以清晰的从属包含虚线串联。
+    - **双语锚点**：单图千词 · 32×32 = 1,024 Tokens | 视觉码本 · 8,192 Visual Codes | 联合词表 · 65,536 Joint BPE Vocab
 
 78. **`ordinary_training_unusual_mixture`**（Act 7.6 · `number`）
-   - **视觉装置**：同一预测游标穿过纯文、配对、交错三种序列；上沿训练进度在 80% 处转段，只把末段样本混合带等分两色。两条不同分母的比例尺始终分行。
-   - **词锚与动作**：eighty percent → 划训练时间；half of the mixture → 只在末段划样本来源。
-   - **双语锚点**：预训练阶段 · Training Phase | 混合比例 · Mixture Share
+    - **视觉装置**：零适配器极简主干与 `80% / 20%` 双段配比条（占宽 84%，高 62%）：上方适配器与独立视觉塔双双撤空，只留唯一一座标准语言模型；下方横条清晰切分「前 80% 无监督原盘（`2.9T 纯文` + `1.5T 图文配对` + `400B 图文交错`）」与「后 20% 收官混配（`50% 原盘 + 50% 高质量精选`）」。
+    - **双语锚点**：纯语言架 · Just One Language Model | 八成原盘 · 2.9T + 1.5T + 400B | 两成提质 · 50% Stage-1 + 50% HQ
 
 79. **`does_one_alphabet_mean_one_problem`**（Act 7.7 · `question`）
-   - **视觉装置**：保持相同的下一个词元槽宽，左侧词尾与右侧相邻蓝色色样分别送来不同条件；模型与预测损失不变。不预画概率分布，等观众先判断两种不确定性。 口播期间不挂环；落音后保留末问字幕，#FFD43B 金色倒计时圆弧静默运行 180f / 3.0s（holdFrames: 180），走完才揭晓。
-   - **词锚与动作**：familiar word → 上下文固定；shade of blue → 锁住图像条件，不揭晓哪种更难。
-   - **双语锚点**：相同词表 · Shared Vocabulary | 预测难度 · Predictability
+    - **视觉装置**：双模态条件熵悬殊对比仪（占宽 82%，高 62%）：左侧文本预测「The sky is ___」概率分布尖锐集中、低熵绿灯平稳；右侧蓝天图像预测下一小块精确色调，数十种相近蓝色概率平摊分散、高熵红灯狂闪；中央混合训练稳定表指针锁住金色问号「常规训练能稳住吗」。口播期间不挂环；落音后留末问字幕、`180f / 3.0s` 静默思考窗，金色倒计时圆弧走完揭晓。
+    - **双语锚点**：文本低熵 · Predictable Next Word | 像素高熵 · Exact Shade of Blue | 共训悬念 · Stays Stable or Explodes
 
 80. **`when_the_norms_start_to_grow`**（Act 7.8 · `reveal`）
-   - **视觉装置**：两列概率分别展现集中与分散而不填伪造的小数；固定右侧 softmax 概率条，对左侧 logit 组同步加 c，原始分数整体抬升。使范数增长和概率不变可同时读到。
-   - **词锚与动作**：lower entropy → 点亮较集中一端；common offset → 所有得分同移，概率不移。
-   - **双语锚点**：预测熵 · Predictive Entropy | 得分漂移 · Logit Drift
+    - **视觉装置**：范数爆炸与 Softmax 平移漂移剖析（占宽 84%，高 62%）：左半混合训练曲线上，参数与激活范数一路失控陡升，损失突然垂直爆红发散；右半亮出等式 `softmax(z + c) = softmax(z)`，整排 logits 柱子被公共偏移 `c` 整体顶向高空而输出概率毫无察觉，揭穿跨模态漂移元凶。
+    - **双语锚点**：范数失控 · Diverging Norm Growth | 平移不变 · softmax(z+c) = softmax(z) | 对数漂移 · Cross-Modal Logit Drift
 
 81. **`two_places_to_control_scale`**（Act 7.9 · `prose`）
-   - **视觉装置**：保持残差主轨，Q、K 两向量的长度先在注意力入口受控；到词表出口另画 log∑exp 的高度，z-loss 针对后者，不回接为同一个归一化操作。
-   - **词锚与动作**：into attention → Q/K 向量；at the output → 切到输出对数归一化因子。
-   - **双语锚点**：查询键归一化 · QK Norm | 输出正则 · Z-Loss
+    - **视觉装置**：Transformer 内部双道稳压锁（占宽 84%，高 62%）：剖开一块标准解码器层——中部注意力点积入口亮起青色稳压闸 `QK-Norm`（先归一化 `Q` 与 `K` 再算内积），顶部 softmax 输出头亮起金色锚链 `z-loss`（正则化 `(log Σ exp z)²`），原本飙升的范数红线瞬间被压平归稳（注「非像素归一化」）。
+    - **双语锚点**：内层稳压 · QK-Norm on Attention | 顶层防漂 · Output Head z-Loss | 重回稳态 · Stabilized Early Fusion
 
 82. **`what_the_decoder_cannot_restore`**（Act 7.10 · `prose`）
-   - **视觉装置**：固定小字样本的区别笔画，两片不同字形进入相同离散编号时只允许一份重建结果；放大消失的笔画。另一路连续生成端浮现，不展示课程未给的逐步去噪算法。
-   - **词锚与动作**：same code → 两输入同码；cannot tell → 解码只剩一解；Diffusion → 新支路出现。
-   - **双语锚点**：细字重建 · Fine Print | 生成路径 · Generation Path
+    - **视觉装置**：离散量化损细字与扩散崛起对比（占宽 84%，高 62%）：左半清晰细字经过离散码本四舍五入后，重建出来的小字边缘崩裂彻底不可读，印证离散化的不可逆信息损失；右半展示一条平滑去噪的亮绿 `#2EC492`「扩散模型生成轨」，说明为何强行离散化图像的势头已退潮。
+    - **双语锚点**：量化失细 · Quantization Ruins Fine Print | 不可逆损 · Decoder Cannot Restore | 扩散接棒 · Diffusion Takes Generation
 
 83. **`different_jobs_need_different_details`**（Act 7.11 · `prose`）
-   - **视觉装置**：同一幅图，识别端在确定物体后结束，描绘端在同一轮廓内还需决定纹理与色调。连续编码器、Transformer、扩散仅画为一条带问号的候选连接，不给闭源厂商挂结构图。
-   - **词锚与动作**：public demonstrations → 保留黑箱；guess → 候选结构；drawing → 点亮细节端。
-   - **双语锚点**：语义识别 · Recognition | 细节生成 · Generation
+    - **视觉装置**：闭源全模态猜想架构与任务颗粒度标尺（占宽 84%，高 62%）：顶栏醒目标明「闭源无披露 · 讲者个人推测」——「连续视觉编码器（留细节）→ 核心 Transformer → 扩散生成端（雕高频）」；下方回扣第二幕 CLIP 消融，拉出颗粒度滑尺左端「粗语义分类（识狗）」vs 右端「微米级高频保真（OCR 与作画）」。
+    - **双语锚点**：闭源推测 · Speculated Hybrid Stack | 连续留细 · Continuous Input Encoder | 颗粒差异 · Coarse Class vs. Fine Detail
 
 84. **`closing_end`**（Act 7.12 · `prose`）
-   - **视觉装置**：固定同一事件与文字描述，拉开相邻重复视频帧，序列变长而事件不变；微推回「识别物体」与「读清一笔」两种分辨程度。尾音后定格 120f，scale 1.00→1.03 再收黑，不加总结页。
-   - **词锚与动作**：repeat the same information → 加帧不加新事件；for yourself → 锁定最终对照。
-   - **双语锚点**：信息密度 · Information Density | 表示取舍 · Representation
+    - **视觉装置**：全课收官三柱全景图（占宽 84%，高 62%）：左柱「模态密度配重（视频稀疏 vs 文本凝练）」、中柱「今日主流蓝图（连续编码器 + Transformer + 扩散生成）」、右柱「动手探索邀请（无多模态作业，鼓励课后亲手开训）」依次柔和点亮，伴随沉稳收尾告别缓缓淡出至纯黑。
+    - **双语锚点**：密度配重 · Weight Information Density | 主流蓝图 · Continuous + Transformer + Diffusion | 课终寄语 · Experiment & Train Yourself
