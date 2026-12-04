@@ -1,28 +1,37 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type { Shot } from '../../timeline';
+import { ease, type Clock, type Painter, type Stage } from './graphics';
+import { bet, design } from './arena';
+import { matched, modifications, optimizers, taySweep } from './comparisons';
+import { aspect, depth } from './depth';
+import { embeddings, ledger } from './parameters';
+import { experts, idle } from './experts';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "design_without_the_giant_run":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S01","60 fps"),
-  "lstm_bet_question":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S02","Question ?"),
-  "compare_matched_compute":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S03","60 fps"),
-  "tay_architecture_sweep":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S04","60 fps"),
-  "gates_switch_and_softmax":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S05","60 fps"),
-  "adam_and_sgd_offsets":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S06","60 fps"),
-  "one_layer_penalty":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S07","60 fps"),
-  "width_per_layer":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S08","60 fps"),
-  "embedding_axis_switch":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S09","60 fps"),
-  "predictability_is_engineered":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S10","60 fps"),
-  "two_sizes_of_an_expert_model":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S11","60 fps"),
-  "inactive_for_this_token":(g,b)=>placeholder(g,b,"L09 \u00b7 A4S12","60 fps"),
+const painters: Record<string, Painter> = {
+  design_without_the_giant_run: design,
+  lstm_bet_question: bet,
+  compare_matched_compute: matched,
+  tay_architecture_sweep: taySweep,
+  gates_switch_and_softmax: modifications,
+  adam_and_sgd_offsets: optimizers,
+  one_layer_penalty: depth,
+  width_per_layer: aspect,
+  embedding_axis_switch: embeddings,
+  predictability_is_engineered: ledger,
+  two_sizes_of_an_expert_model: experts,
+  inactive_for_this_token: idle,
 };
-export const paintAct4 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct4(g: Stage, b: Clock, row: Shot) {
+  painters[row.id](g, b);
+  // The question is held by story.ts for exactly the post-take frames.
+  // Its last pose also supplies the outgoing half of the answer's dissolve.
+  if (row.kind === 'question' || b.remaining > 24) return;
+  const exit = ease((b.remaining - 1) / 23);
+  for (const mark of g.items) {
+    if (mark.kind !== 'text') continue;
+    // Same T5 axes, units and green baseline on both sides of this cut.
+    if (row.id === 'tay_architecture_sweep' &&
+      (mark.role === 'number' || ['Negative Log Perplexity', 'Training FLOPs', 'T5 Transformer', 'Baseline', 'Yi Tay et al., 2022'].includes(mark.value))) continue;
+    mark.a *= exit;
+  }
+}
