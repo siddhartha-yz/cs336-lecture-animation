@@ -1,7 +1,7 @@
 [
   {
     "id": "entering_unit_two_systems",
-    "sub": "欢迎来到斯坦福 CS336 第五讲。走完前两讲的神经网络架构与混合专家之后，今天由桥本达则教授带我们正式踏入全课第二大板块——系统工程：深入拆解 GPU 硬件、并行化与高效推理。课堂现场举手调查显示，上过专门 GPU 编程课的同学还不到四分之一。哪怕你日后专攻模型架构设计，也必须摸透算子在硅片上的真实执行模型，否则在有限资源下永远无法触及算力极限。",
+    "sub": "欢迎来到斯坦福 CS336 第五讲。前两讲，我们学过了神经网络架构和混合专家模型。今天由桥本达则教授带我们正式踏入全课第二大板块——系统工程：深入拆解 GPU 硬件、并行化与高效推理。课堂现场举手调查显示，上过专门 GPU 编程课的同学还不到四分之一。在大家眼里，加速卡一半像魔法，一半像外星机器。哪怕你日后专攻模型架构设计，也必须摸透算子在硅片上的真实执行模型，因为按缩放定律，只有芯片实际完成的浮点运算才算数。",
     "tts": "Welcome to Lecture Five of Stanford CS336. After two lectures exploring neural network architectures and Mixture of Experts, Professor Tatsunori Hashimoto opens the systems unit of the course, covering GPUs, parallelization, and inference. When Tatsu polled the room, fewer than one-fourth of students had ever taken a GPU programming course, making accelerators feel half like magic and half like an alien machine. Yet even pure model architects need a crisp hardware mental model, because scaling laws reward only the FLOPs your silicon actually executes.",
     "emotion": "E2",
     "kind": "prose",
@@ -19,7 +19,7 @@
   },
   {
     "id": "dennard_scaling_breakdown",
-    "sub": "想理解 GPU 为何长成今天这副模样，得先把时钟拨回上世纪九十年代。那时提升算力的路径极其单纯：靠一颗串行执行指令的 CPU，随着晶体管不断微缩，门延迟缩短、工作电压同步下降，芯片主频得以一代代狂飙，这条物理红利被称为登纳德缩放定律。然而到了两千年代中期，亚阈值漏电与散热功耗墙轰然封顶——晶体管数量仍在增长，单核主频却从此停滞在数吉赫兹附近。",
+    "sub": "想理解 GPU 为何长成今天这副模样，得先把时钟拨回上世纪九十年代。那时要让软件跑得更快，办法很直接：先造一颗串行执行指令的单核 CPU，再一代代提高它的时钟频率。按照登纳德缩放定律，晶体管尺寸缩小时，开关延迟和工作电压同步下降，功耗密度则保持恒定。然而到了两千年代中期，亚阈值漏电与散热限制让这条定律失效了。晶体管数量仍在增长，单核主频却从此停滞在数吉赫兹附近。",
     "tts": "To see why GPUs look so strange, rewind to how computing scaled in the 1990s. Back then, making software run faster meant building a single CPU core that executed instructions serially and cranking up its clock frequency every generation. Under Dennard scaling, shrinking a transistor reduced its switching delay and operating voltage in tandem, keeping power density flat. Around the mid-2000s, subthreshold current leakage and thermal limits broke Dennard scaling for good. Transistor counts kept climbing on silicon, yet single-core clock speeds hit a hard physical ceiling.",
     "emotion": "E3",
     "kind": "prose",
@@ -55,7 +55,7 @@
   },
   {
     "id": "anatomy_of_streaming_multiprocessors",
-    "sub": "别把 GPU 只当成终端里一行冷冰冰的命令行文本，让我们直接掀开英伟达芯片的物理版图。整块核心晶圆由一排排整齐划一的绿色独立计算单元拼接而成，每一格叫做「流式多处理器」，简称 SM。每个 SM 就好比一颗自治的并行大核，内部自带线程束调度器、超大寄存器堆、标量流处理器、张量核心以及片上高速缓存。一张 A100 拥有 108 个活跃 SM，而 H100 SXM5 则扩展到了 132 个 SM。",
+    "sub": "别把 GPU 只当成终端里一行冷冰冰的命令行文本，让我们直接掀开英伟达芯片的物理版图。整块核心晶圆由一排排整齐划一的绿色独立计算单元拼接而成，每一格叫做「流式多处理器」，简称 SM。每个 SM 就好比一颗自治的并行大核，内部自带线程束调度器、超大寄存器堆、标量流处理器、专用张量核心，以及片上高速存储器。现代高端芯片上密布着庞大的 SM 阵列。完整的 GA100 芯片集成了 128 个 SM，A100 启用其中 108 个，H100 SXM5 则启用了 132 个 SM。",
     "tts": "Instead of picturing a GPU as lines of text printed by nvidia-smi, visualize the physical silicon die directly. The fundamental repeating building block of an NVIDIA GPU is the Streaming Multiprocessor, or SM. Each SM acts like an independent parallel core housing its own warp schedulers, large register file, scalar streaming processors, specialized Tensor Cores, and fast local memory. Modern flagship dies pack enormous grids of them: GA100 silicon fabricates one hundred twenty-eight SMs with one hundred eight active on an A100, while an H100 SXM5 activates one hundred thirty-two SMs.",
     "emotion": "E3",
     "kind": "number",
@@ -136,7 +136,7 @@
   },
   {
     "id": "zero_cost_latency_hiding",
-    "sub": "没有 CPU 那种动辄几十兆的低延迟缓存护体，GPU 遇到动辄数百周期的全局显存读取时怎样避免算力停摆？秘诀在于「超量驻留与零开销上下文切换」！每个 SM 内部都配有一座高达 256 KB、容纳 65,536 个 32 位寄存器的巨型寄存器堆，足以让几十个线程束同时把家当常驻在硅片上。一旦 0 号线程束因等待 HBM 数据而挂起，调度器在下一拍就能零延迟无缝切到数据就绪的 1 号线程束继续满载运算！",
+    "sub": "没有 CPU 那种动辄几十兆的低延迟缓存护体，SM 怎样避免长达数百个周期的停顿？线程束每次去片外 HBM 取数，都要等这么久。秘诀在于线程束超量驻留，以及零开销的上下文切换。CPU 切换任务时，要把寄存器内容存回内存，再从内存读回。而 A100 或 H100 的每个 SM，片上就有 65,536 个寄存器，每个 32 位，合计 256 KB，足以让几十个线程束同时把家当常驻在硅片上。一旦 0 号线程束因等待 HBM 数据而挂起，调度器在下一拍就能零延迟无缝切到数据就绪的 1 号线程束继续满载运算！",
     "tts": "Without giant CPU-style caches to mask memory latency, how does an SM avoid stalling for hundreds of cycles every time a warp fetches from off-chip HBM? Through massive warp oversubscription and zero-cost context switching. Unlike a CPU that spills and reloads registers through RAM when switching tasks, an A100 or H100 SM houses sixty-five thousand five hundred thirty-six thirty-two-bit registers right on silicon. Dozens of warps stay live simultaneously. The instant Warp Zero stalls waiting on memory, the scheduler switches on the very next clock cycle to arithmetic-ready Warp One.",
     "emotion": "E3",
     "kind": "number",
@@ -163,7 +163,7 @@
   },
   {
     "id": "serialized_branching_and_masking",
-    "sub": "真相令人警醒：GPU 会把两个分支硬生生拆成两趟串行走完！第一趟，全部 32 条通道齐步踏入 if 分支 A，只不过后 16 个不该走这里的线程会被硬件贴上执行掩码，全程陪跑发呆、丢弃算果；等分支 A 走完，第二趟再让全部 32 条通道齐步踏入 else 分支 B，轮到前 16 个线程挂机陪跑！这种现象叫做「控制发散」或「线程束发散」——耗费两倍时钟周期，硬件有效利用率当场腰斩只剩 50%！",
+    "sub": "CPU 核心只走一条分支。换成 GPU 线程束呢？真相令人警醒：GPU 会把两个分支硬生生拆成两趟串行走完！第一趟，全部 32 条通道齐步踏入 if 分支 A，只不过后 16 个不该走这里的线程会被硬件贴上执行掩码，全程陪跑发呆、丢弃算果；等分支 A 走完，第二趟再让全部 32 条通道齐步踏入 else 分支 B，轮到前 16 个线程挂机陪跑！这种现象叫做「控制发散」或「线程束发散」——耗费两倍时钟周期，硬件有效利用率当场腰斩只剩 50%！",
     "tts": "On a CPU, the core simply picks one branch and moves on, yet inside a GPU warp something startling happens: hardware serializes both branches back to back. First, all thirty-two lanes clock through the if body while lanes sixteen through thirty-one mask off their writes and sit completely idle. Once that finishes, all thirty-two lanes clock through the else body while lanes zero through fifteen sit masked off doing nothing. Known as control or warp divergence, a two-way split burns both branch durations sequentially and slashes lane utilization in half.",
     "emotion": "E4",
     "kind": "reveal",
@@ -172,7 +172,7 @@
   },
   {
     "id": "branchless_predication_relu",
-    "sub": "正因分支发散会在芯片上凿出大片空转黑洞，老练的 GPU 程序员在紧密内循环里几乎从不写依赖数值的 if 语句！拿神经网络最常见的 ReLU 激活或注意力掩码来说，与其写「若小于零则置零」触发半数通道停摆，不如改写为无分支算术——直接调用硬件原生最大值指令 max(x, 0)，或者让全部 32 条通道齐步乘上一组 0 和 1 的布尔掩码，一拍之内全员满载通关。",
+    "sub": "正因分支发散会在芯片上凿出大片空转黑洞，老练的 GPU 程序员在紧密内循环里几乎从不写依赖数值的 if 语句！拿神经网络最常见的 ReLU 激活或注意力掩码来说，与其写「若小于零则置零」触发半数通道停摆，不如改写为无分支算术——直接调用硬件原生最大值指令 max(x, 0)，或者让全部 32 条通道齐步乘上一组 0 和 1 的布尔掩码。每条通道都执行完全相同的指令，一趟就能完成，也没有分支发散的额外开销。",
     "tts": "Because control divergence punches idle holes straight through your warp schedule, seasoned GPU programmers avoid data-dependent if statements inside hot loops whenever possible. Look at real kernel code for an activation like ReLU or attention masking. Instead of branching on whether each element is negative and stalling half the warp, you write branchless arithmetic, computing max of x and zero, or multiplying every lane simultaneously by a zero-or-one mask. Every lane executes the exact same instruction in one pass with zero divergence penalty.",
     "emotion": "E3",
     "kind": "prose",
@@ -181,7 +181,7 @@
   },
   {
     "id": "from_pixel_shaders_to_volta_v100",
-    "sub": "解决了指令分流问题，再看算术引擎本身经历的历史剧变。早在专用 AI 芯片诞生之前，先驱学者拉森与麦卡利斯特就在 2001 年干出了一件极客味十足的壮举：他们利用消费级显卡渲染三维画面的像素着色器与纹理混合管线，硬是把矩阵乘法伪装成图形渲染任务跑出了惊人加速！而到了 2017 年 Volta 世代的 V100，英伟达干脆把矩阵乘彻底固化成专用硬件电路——张量核心 Tensor Core 横空出世。",
+    "sub": "早在专用 AI 芯片诞生之前，先驱们就发现，普通的消费级显卡也能充当科学计算的超级计算机。桥本教授提到拉森与麦卡利斯特在 2001 年发表的论文。他们把矩阵乘法伪装成图形渲染任务，利用 OpenGL 像素着色器和纹理混合，让渲染管线并行完成线性代数运算。好在今天已经用不着再把矩阵伪装成三角形了。而到了 2017 年 Volta 世代的 V100，英伟达把矩阵乘法电路直接做进了每个 SM——张量核心 Tensor Core 横空出世。",
     "tts": "Long before dedicated AI silicon existed, early pioneers realized commodity graphics chips were secretly scientific supercomputers. Tatsu highlighted Larsen and McAllister's classic 2001 hacker paper, which disguised matrix multiplication as OpenGL pixel shaders and texture blending passes so rendering pipelines would crunch linear algebra in parallel. Thankfully, nobody has to disguise matrices as triangles anymore. Starting with the Volta V100 in 2017, NVIDIA etched dedicated matrix-multiply circuits directly into every SM: the Tensor Core.",
     "emotion": "E2",
     "kind": "prose",
@@ -208,7 +208,7 @@
   },
   {
     "id": "amdahls_new_non_matmul_bottleneck",
-    "sub": "这条十余倍的硬件鸿沟直接改写了阿姆达尔定律的瓶颈坐标！首先，未来任何想要随算力持续扩展的新架构，核心骨架几乎必定离不开矩阵乘法；其次，当张量核心把占总计算量 95% 以上的线性层矩阵乘瞬间跑完后，原本算力占比不足 5% 的 Softmax、归一化与逐元素激活函数，因为只能挤在慢速标量核与显存总线上，反而摇身一变成了拖慢全局训练耗时的头号瓶颈！",
+    "sub": "这条十余倍的硬件鸿沟直接改写了阿姆达尔定律的瓶颈坐标！首先，未来任何想要随算力持续扩展的新架构，核心骨架几乎必定离不开矩阵乘法；其次，当张量核心把占总计算量 95% 以上的线性层矩阵乘瞬间跑完后，原本算力占比不足 5% 的 Softmax、归一化与逐元素激活函数，因为只能挤在慢速标量核与显存总线上，反而摇身一变成了拖慢全局训练耗时的头号瓶颈！接下来看第三幕：低精度格式怎样让张量核心算得更快？",
     "tts": "That fifteenfold hardware gap carries two profound consequences. First, any machine learning architecture hoping to scale with frontier compute in the near future must express its heavy lifting as matrix multiplications. Second, Amdahl's Law flips our optimization priorities upside down: when Tensor Cores chew through ninety-five percent of a Transformer's FLOPs fifteen times faster, the remaining tiny sliver of non-matmul operations, softmax, layer norms, rotary embeddings, and activations, can suddenly dominate wall-clock runtime. Next, Act Three reveals how low-precision formats push Tensor Cores even further.",
     "emotion": "E3",
     "kind": "number",
@@ -235,7 +235,7 @@
   },
   {
     "id": "mixed_precision_tensor_core_pipeline",
-    "sub": "但千万别以为低精度训练就是把整张芯片从头到尾全砍成 8 比特！拆开真实张量核心的硬件微架构会看到一套极其精巧的「内高外低」混合流水线：输入矩阵在送进乘法器前才降格为低位宽的 BF16 或 FP8 完成相乘；可一旦进入点积内部把成百上千个乘积项逐一相加时，硬件累加器会全程锁定在完整的 32 位 FP32 高精度寄存器里，最后再按需以 FP32 或 BF16 吐出结果！",
+    "sub": "现代张量核心到底怎样执行低精度运算？芯片内部的做法，比一味削减位数要精细得多。沿着硬件流水线看一次矩阵乘法。高精度输入矩阵在送进乘法器前才降格为低位宽的 BF16 或 FP8 完成相乘；接下来，张量核心要把数百个部分积沿着点积的内维逐项相加。累加器全程使用 32 位浮点精度，也就是 FP32，最后再按需以 FP32 或 BF16 输出结果。之所以要保留全精度累加，就是为了防止成千上万次微小的舍入误差越积越大，最终失控。",
     "tts": "Yet how a modern Tensor Core actually executes low-precision math under the hood is far subtler than blindly dropping bits everywhere. Trace a matrix multiply inside hardware: high-precision inputs downcast into narrow BF16 or FP8 right before multiplication, yet as the Tensor Core sums hundreds of partial products along the inner dot-product dimension, it accumulates those partial summands in full thirty-two-bit FP32 precision before emitting an FP32 or BF16 output. Preserving full-precision accumulation stops thousands of tiny rounding errors from drifting out of control.",
     "emotion": "E3",
     "kind": "prose",
@@ -271,7 +271,7 @@
   },
   {
     "id": "mxfp8_block_microscaling_architecture",
-    "sub": "既然一个全局缩放因子顾此失彼，新一代硬件干脆把缩放粒度切碎到极致——这就是「块级微缩放」格式 MXFP8！它把矩阵按每 32 个连续元素划成一个微型小组，每个小组独立配发一枚专属的 8 比特缩放因子！更妙的是，这枚缩放因子采用纯指数格式 E8M0——8 个比特全部用来存 2 的整数次幂、尾数为 0！这样一来，即便某个小块里闯进离群尖峰，影响也被严格隔离在这 32 个元素之内，丝毫不伤及邻座分毫。",
+    "sub": "新一代硬件怎样应对激活值里的离群尖峰？过去，整张矩阵共用一个缩放因子。块级微缩放 FP8 简称 MXFP8。它为各个小块分别分配细粒度的局部缩放因子，这一步就在张量核心流水线内部完成。它把矩阵按每 32 个连续元素划成一个微型小组，每个小组独立配发一枚专属的 8 比特缩放因子！这个缩放因子采用 E8M0 编码，8 个指数位，没有尾数位，表示的都是 2 的整数次幂。这样一来，即便某个小块里闯进离群尖峰，也只会抬高这 32 个元素共用的缩放因子，其他小块的尾数精度都不受影响。",
     "tts": "How did next-generation hardware defeat activation outliers? Instead of one global scale per matrix, Microscaling FP8, known as MXFP8, assigns many fine-grained local scaling factors right inside the Tensor Core pipeline. Every contiguous micro-block of thirty-two matrix elements shares its own dedicated eight-bit scaling factor encoded in E8M0: eight exponent bits and zero mantissa bits, representing pure powers of two. Now an extreme outlier spike raises the scale only for its tiny thirty-two-element neighborhood, leaving mantissa precision intact everywhere else.",
     "emotion": "E3",
     "kind": "number",
@@ -343,7 +343,7 @@
   },
   {
     "id": "roofline_target_flat_compute_ceiling",
-    "sub": "回到我们熟悉的屋顶线模型 Roofline，作战目标一目了然：横轴是每读取一字节显存所能支撑的计算次数，即操作强度；左半段倾斜爬坡区死死受制于显存带宽，无论再塞多少张量核心都白搭；唯有跨过脊点踏上右侧平坦的算力屋顶，硬件才算真正跑满峰值吞吐！想从左侧斜坡跃上右侧平顶，我们必须先把 GPU 的四级物理存储金字塔摸得门儿清。",
+    "sub": "把刚才的硬件差距放到第二讲的屋顶线模型 Roofline 上，作战目标一目了然：左侧斜坡上的计算受显存带宽限制。换上更快的张量核心也没用，除非数据能更快送达。横轴表示操作强度，也就是每从全局显存搬运一字节数据，能做多少次浮点运算。一旦跨过脊点，踏上右侧水平的算力屋顶，矩阵计算单元就能跑满峰值吞吐！想从左侧斜坡跃上右侧平顶，我们必须先把 GPU 的四级物理存储金字塔摸得门儿清。",
     "tts": "Map that hardware gap onto the classic Roofline plot from Lecture Two, and our mission crystallizes. Along the left diagonal slope, workloads sit memory-bound: adding faster Tensor Cores changes nothing until data arrives faster. Once operational intensity, FLOPs executed per byte moved from global memory, crosses the ridge point onto the flat horizontal roof, your matrix engines saturate completely. Escaping that diagonal memory trap requires respecting all four physical tiers of the GPU memory pyramid.",
     "emotion": "E3",
     "kind": "prose",
@@ -406,7 +406,7 @@
   },
   {
     "id": "shared_memory_32_interleaved_banks",
-    "sub": "不过进了片上共享内存也绝非万事大吉，因为 SRAM 内部同样藏着一套精妙的 32 路并行通道——「存储体」Memory Banks！为了在一拍之内同时喂饱一个线程束的全部 32 个线程，硬件把共享内存按每 4 字节一格轮流切分进 0 到 31 号共 32 个独立存储体（编号对 32 取模）。只要同一线程束的 32 个线程分别命中 32 个不同存储体，或者共同广播读取同一个地址，整批访存就能在单周期内瞬间完成！",
+    "sub": "即使进了高速的片上共享内存 SRAM，各条通道访问的地址仍然有讲究。一个线程束的 32 条通道要同时取数，而且要在一个时钟周期内完成。为此，硬件把共享内存分成 32 个独立模块，每个模块宽 4 字节，叫做一个存储体。相邻的字轮流分到不同存储体，编号按字地址对 32 取模。只要同一线程束里的 32 个线程分别从 32 个不同的存储体读数，或者通过广播读取同一个字，各条通道就能同时拿到各自的操作数，用满 SRAM 每周期 32 个字的带宽。",
     "tts": "Even inside fast on-chip Shared Memory SRAM, parallel lane geometry still matters! To serve all thirty-two lanes of a warp simultaneously in a single clock cycle, hardware partitions Shared Memory into thirty-two independent four-byte-wide modules called memory banks, interleaved consecutively modulo thirty-two. Whenever all thirty-two threads in a warp request words sitting in thirty-two distinct banks, or all read the exact same broadcast word, every lane receives its operand concurrently at full thirty-two-word-per-cycle SRAM bandwidth.",
     "emotion": "E3",
     "kind": "number",
@@ -424,7 +424,7 @@
   },
   {
     "id": "act4_memory_rules_synthesis",
-    "sub": "至此，片外与片上的两条物理访存铁律双双合拢：面对片外 HBM，必须顺着连续内存排布凑满 128 字节合并突发；面对片上共享内存，则要用错位或加一填充避开 32 路存储体撞车。然而，哪怕你每一次单算子访存都做到了百分百合并对齐，只要在默认 PyTorch 里连写五六行简单数学公式，带宽照样会被无意义的来回搬运彻底榨干——第五幕，我们亮出「算子融合」与编译器的利剑！",
+    "sub": "至此，片外与片上的两条物理访存铁律双双合拢：面对片外 HBM，必须顺着连续内存排布凑满 128 字节合并突发；片上共享内存则要避免存储体冲突，可将行步长加一，把访问分散到 32 个存储体。然而，哪怕你每一次单算子访存都做到了百分百合并对齐，只要在默认 PyTorch 里连写五六行简单数学公式，带宽照样会被无意义的来回搬运彻底榨干。第五幕要消除这种多余的显存往返。我们会用到算子融合和 torch.compile，还会用重计算来节省带宽。",
     "tts": "Put both hardware access laws side by side: off-chip HBM rewards contiguous one-hundred-twenty-eight-byte coalesced warp bursts, while on-chip Shared Memory rewards conflict-free modulo-thirty-two bank spreading via smart stride padding. Yet even if every single kernel achieves textbook coalescing, chaining half a dozen elementary PyTorch operations back to back still drowns your GPU in redundant global memory traffic. Act Five attacks those wasted round-trips head-on through operator fusion, torch dot compile, and bandwidth-saving recomputation.",
     "emotion": "E3",
     "kind": "prose",
@@ -460,7 +460,7 @@
   },
   {
     "id": "rmsnorm_and_swiglu_death_by_a_thousand_cuts",
-    "sub": "放进真实的大语言模型训练里，未融合的碎算子简直是吞噬利用率的隐形黑洞！想想每一层 Transformer 反复调用的 SwiGLU 门控激活（x 乘 sigmoid 再做逐元素乘积）、旋转位置编码 RoPE 以及均方根归一化 RMSNorm：它们算力占比微乎其微，一旦在默认 PyTorch 下逐算子拆开跑，每一步都在 HBM 里疯狂开辟并读写数吉字节的临时张量，把原本 80% 的矩阵乘效率活活拖垮到五成以下。",
+    "sub": "放进真实的大语言模型训练里，未融合的碎算子简直是吞噬利用率的隐形黑洞！想想每一层 Transformer 反复调用的 SwiGLU 门控激活（先算 x 乘 sigmoid(x)，再逐元素乘上门控投影）、旋转位置编码 RoPE 以及均方根归一化 RMSNorm：先把激活值平方，再跨通道求均值，接着取平方根的倒数，最后乘上权重。它们算力占比微乎其微，一旦在默认 PyTorch 下逐算子拆开跑，每一步都在 HBM 里疯狂开辟并读写数吉字节的临时张量，把原本 80% 的矩阵乘效率活活拖垮到五成以下。",
     "tts": "Inside a real Transformer, unfused elementwise and reduction chains inflict death by a thousand cuts. Consider blocks executed dozens of times every training step: SwiGLU activations computing x times sigmoid of x times gate projections, rotary position embeddings, or RMSNorm squaring activations, averaging across channels, taking reciprocal square roots, and scaling by weights. None of those operations burn meaningful FLOPs, yet running them unfused in eager PyTorch floods HBM with gigabytes of ephemeral intermediate buffers that drag cluster MFU straight downward.",
     "emotion": "E3",
     "kind": "prose",
@@ -496,7 +496,7 @@
   },
   {
     "id": "recomputation_as_bandwidth_trick_q",
-    "sub": "讲完融合，桥本教授紧接着亮出第三件法宝——从「省带宽提速」的视角重看激活重计算！看课上这条三层串联图：输入 x 连续穿过三次 sigmoid 得到输出 out。标准反向传播会在前向时把中间两层激活 S2 和 S1 写进 HBM 存好，前反向合计要付 8 次全局显存读写。如果我们融合前向算子并扔掉中间激活，等反向传播时在片上寄存器里当场重算一遍，全局显存读写会从 8 次降到几次，为什么多做浮点计算反而跑得更快？",
+    "sub": "讲完融合，桥本教授紧接着亮出第三件法宝——换个角度看激活重计算。第二讲用它来节省 HBM 容量，这里还要用它缩短实际运行时间！看课上这条三层串联图：输入 x 连续穿过三次 sigmoid 得到输出 out。标准反向传播要保存中间激活 S2 和 S1：前向时先写入 HBM，反向时再读回来，前后合计要访问全局显存 8 次。如果我们融合前向算子并扔掉中间激活，等反向传播时在片上寄存器里当场重算一遍，全局显存读写会从 8 次降到几次，为什么多做浮点计算反而跑得更快？",
     "tts": "Next comes Tatsu's third weapon: viewing activation recomputation not merely as an HBM capacity saver, as in Lecture Two, but as a wall-clock speed optimization! Trace his three-step chain: x passes through sigmoid three times in a row to produce out. Standard backpropagation saves intermediates S two and S one to HBM during forward and reloads them during backward, totaling eight global memory accesses. If we fuse forward, throw away S two and S one, and recompute them on the fly during backward, how many HBM accesses remain, and why does extra math run faster?",
     "emotion": "E1",
     "kind": "question",
@@ -541,7 +541,7 @@
   },
   {
     "id": "naive_matmul_re_reads_n_times",
-    "sub": "进入第六幕，直击整门课威力最大的杀招——分块计算 Tiling！算两块 N × N 方阵相乘 C = M 乘 N，如果写一个最朴素的核函数，派每个线程各自负责输出矩阵的一个格子，顺着内维去全局显存 HBM 读一行 M、读一列 N 做点积，会发生什么？输入矩阵里的每个数字，都会被不同线程反反复复从慢速 HBM 重读整整 N 遍，原本傲人的算术强度瞬间跌回常数级！",
+    "sub": "进入第六幕，来看看桥本教授最看重的一招——分块计算 Tiling！先看朴素的 N × N 方阵乘法哪里出了问题。要计算的是 C = M × N。假设每个线程独立工作，各自计算输出矩阵的一个元素，直接从全局显存 HBM 读 M 的第 i 行和 N 的第 j 列做点积。把全部 N² 个输出线程合起来看，矩阵 M 和矩阵 N 里的每一个数字，都会被不同线程反复从慢速的片外 HBM 读取整整 N 遍。矩阵乘法本该有很高的算术强度，可这种朴素的无缓存读取会让算术强度直接跌回常数级。",
     "tts": "Welcome to Act Six and Tatsu's favorite big gun: tiling. Start by tracing what goes wrong in a naive N-by-N matrix multiply, C equals M times N, if every thread independently computes one output entry by streaming Row i of M and Column j of N straight from global HBM. Across all N squared output threads, every single number in M and every single number in N gets fetched from slow off-chip HBM N separate times! Instead of high arithmetic intensity, naive uncached reads collapse right back down to constant intensity.",
     "emotion": "E3",
     "kind": "number",
@@ -568,7 +568,7 @@
   },
   {
     "id": "exact_t_times_hbm_traffic_reduction",
-    "sub": "来核对这笔漂亮的数学账单！不加分块时，每个输入元素要从片外全局显存读取 N 次；切成 T × T 分块之后，每个输入元素从慢速全局 HBM 读取的次数骤降为 N 除以 T 次，而那密集的 T 次重复读取全都转移到了闪电般的片上共享内存里！换句话说，全局显存访问量被精准压缩了整整 T 倍！只要片上装得下 128 × 128 的分块，HBM 带宽压力当场锐减 128 倍，操作强度一跃冲上屋顶线平顶！",
+    "sub": "来核对一下桥本教授的推算，看看分块究竟能省下多少访存。不加分块时，每个输入元素都要读 N 次，而且每次都要读片外的全局显存 HBM。切成 T × T 的块后，每个输入元素仍从 HBM 读取，次数却降到了 N 除以 T。而那密集的 T 次重复读取全都转移到了闪电般的片上共享内存里！用一个极端例子验证。假设分块宽度 T = N，在一颗全部采用 SRAM 的 Groq 芯片上，每个输入元素就只需从 HBM 读一次。实际使用的分块也能省下大量访存。比如取分块宽度 T = 128，HBM 访问量就降到原来的 1/128。",
     "tts": "Check Tatsu's exact scaling math, and the payoff is breathtaking. Without tiling, every input element gets read N times from off-chip global HBM. With T-by-T tiling, each input element is fetched from global HBM only N divided by T times, while all T inner reuses happen inside ultra-fast Shared Memory! Verify the extreme limit: if T equaled N on a hypothetical all-SRAM Groq chip, you would read HBM just once. Even at practical tile width T equals one hundred twenty-eight, global HBM traffic drops one hundred twenty-eight-fold!",
     "emotion": "E3",
     "kind": "number",
@@ -595,7 +595,7 @@
   },
   {
     "id": "karpathy_nanogpt_50257_to_50304_win",
-    "sub": "读懂了边缘废块与突发错位，深度学习史上最著名的一桩「反直觉玄学」当场真相大白！当年安德烈·卡帕西在极限压榨 nanoGPT 训练速度时发现：把 GPT-2 原本零碎的词表维度从 50,257 人为往上填大到 50,304（恰好能被 64 与 128 整除），明明让显卡多算了 47 个毫无用处的幽灵词元，整网训练速度却立竿见影暴涨了 25%！多填几列零元素换来全图突发对齐与满载张量核，这就是懂硬件的威力！",
+    "sub": "读懂了边缘废块与突发错位，深度学习史上最著名的一桩「反直觉玄学」当场真相大白！当年安德烈·卡帕西在极限压榨 nanoGPT 训练速度时发现：他把 GPT-2 的词表向上填充，从 50,257 个词元增加到 50,304 个，正好是 64 和 128 的公倍数。当场一测，训练速度就提高了 25%！即使多算了 47 个占位词元的输出分数，训练仍然快了 25%。填充让每行的步长重新对齐 DRAM 突发访问，也让张量核心能按完整的分块计算。",
     "tts": "Suddenly one of Tatsu's favorite pieces of deep learning lore stops looking like black magic! When Andrej Karpathy optimized his nanoGPT speedrun, he padded GPT-2's awkward vocabulary size from fifty thousand two hundred fifty-seven up to fifty thousand three hundred four, an exact multiple of sixty-four and one hundred twenty-eight, and immediately clocked a twenty-five percent speedup! Explicitly computing forty-seven useless dummy logits ran twenty-five percent faster because padding snapped every row stride back onto aligned DRAM bursts and full Tensor Core tiles.",
     "emotion": "E2",
     "kind": "number",
@@ -685,7 +685,7 @@
   },
   {
     "id": "milakov_gimelshein_exact_exponential_update",
-    "sub": "高中指数运算法则当场给出了分毫不差的代数奇迹！因为以新最大值 m1 平移的指数 exp(x - m1)，恒等于旧平移指数 exp(x - m0) 乘上修正因子 exp(m0 - m1)！我们根本无需重看旧分块里的任何元素，只需把旧累加和 l0 整体乘上 exp(m0 - m1)（由于 m0 小于 m1，该因子永远落在 0 到 1 之间，绝不上溢），再加上新分块的平移指数和即可，一遍扫描实现零误差精确重标定！",
+    "sub": "高中指数运算法则当场给出了分毫不差的代数奇迹！因为以新最大值 m1 平移的指数 exp(x - m1)，恒等于旧平移指数 exp(x - m0) 乘上修正因子 exp(m0 - m1)！我们根本无需重看旧分块里的任何元素。每当遇到更大的新最大值 m1，先把旧累加和 l0 整体乘上精确的重标定因子 exp(m0 - m1)。由于 m0 小于 m1，这个因子落在 0 和 1 之间，绝不会上溢。再加上新分块的平移指数和即可。全程无需近似，也不必重读 HBM，一次流式扫描就能算完。",
     "tts": "Elementary laws of exponents hand us an exact algebraic rescue! Because exp of x minus m new equals exp of x minus m old times exp of m old minus m new, we never need to touch Tile One again. Whenever a larger maximum m new appears, simply multiply your old running sum l old by the exact rescaling factor exp of m old minus m new, which safely sits between zero and one, and add the new tile's shifted exponentials! Zero approximation, zero HBM re-reads, purely in one streaming pass.",
     "emotion": "E4",
     "kind": "reveal",
@@ -712,7 +712,7 @@
   },
   {
     "id": "flashattention_1_vs_2_loop_order_and_warps",
-    "sub": "课堂展示的那张架构图还藏着从初代升级到 FlashAttention-2 再提速一倍的精妙工程心法！初代外循环遍历 K 和 V、内循环遍历 Q，导致输出块 O 仍要频繁读写 HBM；二代果断把「查询块 Q 翻到外循环」分给不同线程块独立承包，让输出累加块 O 从头到尾钉在片上寄存器里只写回一次，同时把除以分母 l 的标量运算推迟到循环最末尾，大幅砍掉了慢速非矩阵乘开销！",
+    "sub": "课堂展示的那张架构图还藏着从初代升级到 FlashAttention-2 再提速一倍的精妙工程心法！初代外循环遍历 K 和 V、内循环遍历 Q，导致输出块 O 仍要频繁读写 HBM；二代果断把「查询块 Q 翻到外循环」分给不同线程块独立承包，让输出累加块 O 从头到尾钉在片上寄存器里只写回一次，同时把除以归一化因子 l 的运算推迟到循环结束后，从而大幅减少第二幕讲过的慢速非矩阵乘标量运算。各个线程束还分头处理不同的 Q 行。",
     "tts": "Notice why the FlashAttention-2 diagram Tatsu showed in class nearly doubled FlashAttention-1's speed all over again! FlashAttention-1 looped outer over K and V and inner over Q, forcing repeated HBM reads and writes of partial outputs. FlashAttention-2 flips Query tiles Q i to the outer loop across independent Thread Blocks so output tile O i stays pinned in registers from start to finish, defers dividing by normalizer l i until after the loop to slash slow non-matmul scalar ops from Act Two, and splits warps cleanly across Q rows!",
     "emotion": "E3",
     "kind": "prose",
