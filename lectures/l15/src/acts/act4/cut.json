@@ -17,67 +17,112 @@
       "id": "imitate_a_distribution",
       "kind": "body",
       "title": "imitate a distribution",
-      "apparatus": "lanes",
+      "apparatus": "conditional density",
       "frames": 1958,
       "stableFrames": [
         929,
         1664
       ],
       "cues": {
-        "focus": 889,
+        "start": 7,
+        "samples": 92,
+        "threshold": 734,
+        "model": 1159,
+        "fit": 1564,
+        "diversity": 1818,
         "speechEnd": 1958
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "deeply",
-          "wordFrame": 889,
+          "cue": "start",
+          "word": "Welcome",
+          "wordFrame": 7,
+          "kind": "highlight"
+        },
+        {
+          "cue": "samples",
+          "word": "where",
+          "wordFrame": 92,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threshold",
+          "word": "pause",
+          "wordFrame": 734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "Both",
+          "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "fit",
+          "wordFrame": 1564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diversity",
+          "word": "diversity",
+          "wordFrame": 1818,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           7,
-          267,
-          "欢迎来到第四幕，现在我们告别监督微调，"
+          92,
+          "欢迎来到第四幕，"
         ],
         [
-          267,
+          92,
+          271,
+          "现在我们告别监督微调，"
+        ],
+        [
+          271,
+          348,
+          "正式步入"
+        ],
+        [
+          348,
           610,
-          "正式步入基于人类反馈的强化学习 RLHF。"
+          "基于人类反馈的强化学习 RLHF。"
         ],
         [
           610,
-          706,
+          734,
           "在碰任何具体算法之前，"
         ],
         [
-          706,
-          889,
+          734,
+          913,
           "请先在一条极其关键的思维分水岭上驻足片刻，"
         ],
         [
-          889,
+          913,
           1159,
           "如果你出自经典统计机器学习背景，这道转变尤为震撼。"
         ],
         [
           1159,
-          1424,
+          1404,
           "无论是预训练还是 SFT，骨子里全都属于生成式建模，"
         ],
         [
-          1424,
-          1515,
+          1404,
+          1529,
           "给你一批文本序列，"
         ],
         [
-          1515,
-          1760,
+          1529,
+          1758,
           "任务就是老老实实拟合一条预测下一词元的概率分布，"
         ],
         [
-          1760,
+          1758,
           1958,
           "忠实复刻训练语料本身的丰富多样性。"
         ]
@@ -87,64 +132,138 @@
       "id": "optimize_an_outcome",
       "kind": "body",
       "title": "optimize an outcome",
-      "apparatus": "lanes",
+      "apparatus": "reward landscape",
       "frames": 2001,
       "stableFrames": [
         946,
         1701
       ],
       "cues": {
-        "focus": 906,
+        "start": 25,
+        "objective": 317,
+        "reward": 460,
+        "policy": 812,
+        "free": 995,
+        "engagement": 1435,
+        "math": 1569,
+        "chase": 1752,
         "speechEnd": 2001
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "y given x",
-          "wordFrame": 906,
+          "cue": "start",
+          "word": "The",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "objective",
+          "word": "switch",
+          "wordFrame": 317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "word": "maximizing",
+          "wordFrame": 460,
+          "kind": "highlight"
+        },
+        {
+          "cue": "policy",
+          "word": "policy pi",
+          "wordFrame": 812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "word": "no longer care",
+          "wordFrame": 995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engagement",
+          "word": "user engagement",
+          "wordFrame": 1435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "solving",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chase",
+          "word": "pushing",
+          "wordFrame": 1752,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           25,
-          302,
-          "可一脚跨进 RLHF，我们就彻底告别了拟合分布的旧游戏，"
+          162,
+          "可一脚跨进 RLHF，"
         ],
         [
-          302,
-          626,
-          "换上了一项截然不同的竞技运动，最大化期望下游奖励。"
+          162,
+          317,
+          "我们就彻底告别了拟合分布的旧游戏，"
         ],
         [
-          626,
-          801,
+          317,
+          469,
+          "换上了一项截然不同的竞技运动，"
+        ],
+        [
+          469,
+          647,
+          "最大化期望下游奖励。"
+        ],
+        [
+          647,
+          812,
           "我们手里依然捏着一条条件概率分布，"
         ],
         [
-          801,
-          979,
+          812,
+          995,
           "只是此刻改口称作策略，"
         ],
         [
-          979,
-          1241,
-          "但我们再也不在乎是否忠实模仿某份人类文本分布了。"
+          995,
+          1137,
+          "但我们再也不在乎是否忠实模仿"
         ],
         [
-          1241,
-          1548,
-          "不管标量奖励衡量的是用户在产品上的真实留存互动，"
+          1137,
+          1266,
+          "某份人类文本分布了。"
         ],
         [
-          1548,
-          1657,
+          1266,
+          1435,
+          "不管标量奖励衡量的是"
+        ],
+        [
+          1435,
+          1569,
+          "用户在产品上的真实留存互动，"
+        ],
+        [
+          1569,
+          1674,
           "还是解出硬核数学难题的得分，"
         ],
         [
-          1657,
+          1674,
+          1809,
+          "唯一目标变成了"
+        ],
+        [
+          1809,
           2001,
-          "唯一目标变成了把策略概率不断推向高奖励输出。"
+          "把策略概率不断推向高奖励输出。"
         ]
       ]
     },
@@ -152,64 +271,111 @@
       "id": "is_one_answer_enough",
       "kind": "question",
       "title": "is one answer enough",
-      "apparatus": "lanes",
+      "apparatus": "candidate rewards",
       "frames": 1765,
       "stableFrames": [
         868,
         1500
       ],
       "cues": {
-        "focus": 828,
+        "start": 27,
+        "fixed": 245,
+        "raw": 432,
+        "sum": 753,
+        "rewards": 996,
+        "champion": 1290,
+        "question": 1601,
         "speechEnd": 1765
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "responses",
-          "wordFrame": 828,
+          "cue": "start",
+          "word": "Test",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "Fix",
+          "wordFrame": 245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "word": "unregularized",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewards",
+          "word": "reward",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "champion",
+          "word": "unique",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "What",
+          "wordFrame": 1601,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           27,
-          224,
+          245,
           "把这套思维转变推到纯粹的数学极限来检验一下。"
         ],
         [
-          224,
-          350,
+          245,
+          432,
           "固定一条给定提示词 x，"
         ],
         [
-          350,
-          589,
-          "盯住这条尚未加任何 KL 惩罚项的原始奖励最大化目标，"
+          432,
+          672,
+          "盯住这条尚未加任何 KL 惩罚项的"
         ],
         [
-          589,
-          740,
-          "在所有候选策略里"
+          672,
+          930,
+          "原始奖励最大化目标，在所有候选策略里"
         ],
         [
-          740,
-          1233,
-          "最大化各回答策略概率乘以奖励的期望和。"
+          930,
+          1100,
+          "最大化各回答策略概率"
         ],
         [
-          1233,
-          1580,
-          "假设对于这道题，存在唯一一条得分严格最高的冠军回答，"
+          1100,
+          1255,
+          "乘以奖励的期望和。"
         ],
         [
-          1580,
-          1692,
-          "那么使期望奖励达到极值的最优策略分布最终"
+          1255,
+          1366,
+          "假设对于这道题，"
         ],
         [
-          1692,
+          1366,
+          1601,
+          "存在唯一一条得分严格最高的冠军回答，"
+        ],
+        [
+          1601,
           1765,
-          "会变成什么模样？"
+          "那么使期望奖励达到极值的最优策略分布最终会变成什么模样？"
         ]
       ],
       "holdFrames": 180
@@ -218,74 +384,140 @@
       "id": "a_point_mass_can_win",
       "kind": "body",
       "title": "a point mass can win",
-      "apparatus": "lanes",
+      "apparatus": "point mass",
       "frames": 2052,
       "stableFrames": [
         955,
         1744
       ],
       "cues": {
-        "focus": 915,
+        "start": 24,
+        "collapse": 33,
+        "mass": 147,
+        "zero": 459,
+        "tie": 747,
+        "split": 915,
+        "reference": 1033,
+        "restore": 1305,
+        "warning": 1935,
         "speechEnd": 2052
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "start",
+          "word": "It",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapses",
+          "wordFrame": 33,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mass",
+          "word": "one",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tie",
+          "word": "tie",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
           "word": "spread",
           "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "Unlike",
+          "wordFrame": 1033,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restore",
+          "word": "pure reward",
+          "wordFrame": 1305,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warning",
+          "word": "mode collapse",
+          "wordFrame": 1935,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          101,
+          111,
           "它会彻底坍缩成一枚单点质量分布，"
         ],
         [
-          101,
-          197,
-          "把百分之百的概率一股脑全压"
+          111,
+          213,
+          "把百分之百的概率一股脑"
         ],
         [
-          197,
-          445,
-          "在那唯一一条最高分冠军回答上，"
+          213,
+          459,
+          "全压在那唯一一条最高分冠军回答上，"
         ],
         [
-          445,
-          657,
+          459,
+          702,
           "而给英语里其余所有句子通通打上零概率！"
         ],
         [
-          657,
-          856,
+          702,
+          867,
           "唯有当多条回答并列最高分时，"
         ],
         [
-          856,
-          1009,
+          867,
+          1033,
           "最优概率才能在它们之间分摊。"
         ],
         [
-          1009,
-          1287,
-          "不同于天生保留丰富多样性的生成建模，"
+          1033,
+          1155,
+          "不同于天生保留"
         ],
         [
-          1287,
-          1420,
+          1155,
+          1305,
+          "丰富多样性的生成建模，"
+        ],
+        [
+          1305,
+          1491,
           "纯粹的奖励最大化毫不介意"
         ],
         [
-          1420,
-          1702,
+          1491,
+          1725,
           "把每道提示词统统压扁成唯一标准答案，"
         ],
         [
-          1702,
+          1725,
+          1935,
+          "而这一底层反差到了第七幕就会化作"
+        ],
+        [
+          1935,
           2052,
-          "而这一底层反差到了第七幕就会化作模式坍缩卷土重来。"
+          "模式坍缩卷土重来。"
         ]
       ]
     },
@@ -293,87 +525,165 @@
       "id": "writers_prefer_another_summary",
       "kind": "body",
       "title": "writers prefer another summary",
-      "apparatus": "lanes",
+      "apparatus": "blind preference shares",
       "frames": 2889,
       "stableFrames": [
         1339,
         2456
       ],
       "cues": {
-        "focus": 1299,
+        "start": 34,
+        "demos": 487,
+        "study": 699,
+        "blind": 1053,
+        "overall": 1299,
+        "shares": 1465,
+        "raters": 1765,
+        "own": 2091,
+        "interview": 2287,
+        "skills": 2647,
         "speechEnd": 2889
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "start",
+          "word": "That",
+          "wordFrame": 34,
+          "kind": "highlight"
+        },
+        {
+          "cue": "demos",
+          "word": "collecting",
+          "wordFrame": 487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "word": "Look",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blind",
+          "word": "comparing",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overall",
           "word": "Overall",
           "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shares",
+          "word": "fifty",
+          "wordFrame": 1465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raters",
+          "word": "individual",
+          "wordFrame": 1765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "own",
+          "word": "preferred",
+          "wordFrame": 2091,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interview",
+          "word": "interviewed",
+          "wordFrame": 2287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skills",
+          "word": "Generating",
+          "wordFrame": 2647,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           34,
-          185,
+          231,
           "这自然引出一个极其现实的拷问，既然 SFT 这么省事，"
         ],
         [
-          185,
-          664,
-          "干嘛还要大费周章折腾 RLHF，一直攒 SFT 示范不行吗。"
+          231,
+          487,
+          "干嘛还要大费周章折腾 RLHF，"
         ],
         [
-          664,
-          966,
-          "看看我当年跟 Tianyi Zhang "
+          487,
+          699,
+          "一直攒 SFT 示范不行吗。"
         ],
         [
-          966,
-          1031,
-          "等人做过一项既好玩又极具穿透力的新闻摘要实证研究，"
+          699,
+          925,
+          "看看我当年跟 Tianyi Zhang 等人"
         ],
         [
-          1031,
-          1260,
+          925,
+          1053,
+          "做过一项既好玩又极具穿透力的新闻摘要实证研究，"
+        ],
+        [
+          1053,
+          1299,
           "把专业自由撰稿人与 Instruct Davinci 摆在一起盲测。"
         ],
         [
-          1260,
-          1438,
+          1299,
+          1465,
           "综合评审几乎打成五五平手，"
         ],
         [
-          1438,
-          1738,
-          "自由撰稿人占百分之五十点四、模型占百分之四十九点六，"
+          1465,
+          1627,
+          "自由撰稿人占百分之五十点四、"
         ],
         [
-          1738,
-          1979,
+          1627,
+          1765,
+          "模型占百分之四十九点六，"
+        ],
+        [
+          1765,
+          2005,
           "六位评审员的偏好在四成三到五成七间摇摆，"
         ],
         [
-          1979,
-          2112,
-          "甚至多位专业写手居然偏爱 "
+          2005,
+          2125,
+          "甚至多位专业写手居然偏爱 AI 摘要"
         ],
         [
-          2112,
-          2252,
-          "AI 摘要胜过自己亲笔写的稿子！"
+          2125,
+          2287,
+          "胜过自己亲笔写的稿子！"
         ],
         [
-          2252,
-          2322,
+          2287,
+          2373,
           "回访时他们坦承，"
         ],
         [
-          2322,
-          2611,
-          "亲眼看到 AI 草稿才发觉原来还有更妙的写法，"
+          2373,
+          2469,
+          "亲眼看到 AI 草稿"
         ],
         [
-          2611,
+          2469,
+          2647,
+          "才发觉原来还有更妙的写法，"
+        ],
+        [
+          2647,
           2889,
           "可见亲手写好与慧眼识好本就是两门不同本事。"
         ]
@@ -383,69 +693,123 @@
       "id": "verification_and_generation",
       "kind": "body",
       "title": "verification and generation",
-      "apparatus": "lanes",
+      "apparatus": "proof balance",
       "frames": 1996,
       "stableFrames": [
         935,
         1697
       ],
       "cues": {
-        "focus": 895,
+        "start": 20,
+        "asymmetry": 271,
+        "generate": 335,
+        "verify": 612,
+        "easier": 857,
+        "search": 940,
+        "self": 1201,
+        "grade": 1771,
         "speechEnd": 1996
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "conjuring",
-          "wordFrame": 895,
+          "cue": "start",
+          "word": "A",
+          "wordFrame": 20,
+          "kind": "highlight"
+        },
+        {
+          "cue": "asymmetry",
+          "word": "asymmetry",
+          "wordFrame": 271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generate",
+          "word": "generation",
+          "wordFrame": 335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verifying",
+          "wordFrame": 612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "easier",
+          "word": "easier",
+          "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "search",
+          "word": "brand-new",
+          "wordFrame": 940,
+          "kind": "highlight"
+        },
+        {
+          "cue": "self",
+          "word": "self-verification",
+          "wordFrame": 1201,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grade",
+          "word": "grading",
+          "wordFrame": 1771,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           20,
-          262,
+          271,
           "推动学界从纯模仿转向强化学习的第二股强大动力，"
         ],
         [
-          262,
+          271,
           483,
           "是生成与核验之间经典的难度不对称。"
         ],
         [
           483,
-          742,
-          "在数学证明这类领域里，核查一份现成证明有没有漏洞，"
+          612,
+          "在数学证明这类领域里，"
         ],
         [
-          742,
-          939,
+          612,
+          857,
+          "核查一份现成证明有没有漏洞，"
+        ],
+        [
+          857,
+          1012,
           "往往比从零凭空想出一条新证明容易得多，"
         ],
         [
-          939,
+          1012,
+          1075,
+          "前沿系统"
+        ],
+        [
+          1075,
           1327,
-          "前沿系统如 DeepSeekMath-V2 正是借此发力自验证。"
+          "如 DeepSeekMath-V2 正是借此发力自验证。"
         ],
         [
           1327,
-          1505,
+          1548,
           "尽管可验证奖励推理属于第十六讲的主场，"
         ],
         [
-          1505,
-          1654,
+          1548,
+          1771,
           "但这种核验远易过生成的天然优势，"
         ],
         [
-          1654,
-          1879,
-          "在 RLHF 阶段就已经充分说明为何评判模型输出"
-        ],
-        [
-          1879,
+          1771,
           1996,
-          "能突破纯模仿天花板。"
+          "在 RLHF 阶段就已经充分说明为何评判模型输出能突破纯模仿天花板。"
         ]
       ]
     },
@@ -453,72 +817,116 @@
       "id": "sample_at_temperature_one",
       "kind": "body",
       "title": "sample at temperature one",
-      "apparatus": "lanes",
+      "apparatus": "sampling tree",
       "frames": 1765,
       "stableFrames": [
         815,
         1500
       ],
       "cues": {
-        "focus": 775,
+        "start": 23,
+        "model": 291,
+        "prompt": 639,
+        "sample": 685,
+        "temperature": 865,
+        "distinct": 1045,
+        "rater": 1335,
+        "choice": 1563,
         "speechEnd": 1765
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "completions",
-          "wordFrame": 775,
+          "cue": "start",
+          "word": "Now",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "post-SFT",
+          "wordFrame": 291,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt x",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "temperature",
+          "word": "temperature",
+          "wordFrame": 865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distinct",
+          "word": "distinct",
+          "wordFrame": 1045,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rater",
+          "word": "rater",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choice",
+          "word": "pairwise",
+          "wordFrame": 1563,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          206,
+          225,
           "现在咱们把完整的 RLHF 工程闭环从头到尾顺一遍。"
         ],
         [
-          206,
-          351,
+          225,
+          369,
           "先从刚做完 SFT、"
         ],
         [
-          351,
-          587,
+          369,
+          601,
           "既能听懂指令又还保有健康多样性的模型出发，"
         ],
         [
-          587,
-          675,
+          601,
+          685,
           "喂进一条提示词，"
         ],
         [
-          675,
-          916,
+          685,
+          929,
           "接着通常在温度等于一的设定下采样出多条候选回复，"
         ],
         [
-          916,
-          1114,
+          929,
+          1125,
           "让模型真正吐出风格各异的合理答案，"
         ],
         [
-          1114,
-          1256,
+          1125,
+          1279,
           "当然这并非等概率瞎抽。"
         ],
         [
-          1256,
-          1305,
-          "紧接着，"
+          1279,
+          1527,
+          "紧接着，人类评审员把这几份候选回复并排摆在面前仔细审读，"
         ],
         [
-          1305,
-          1463,
-          "人类评审员把这几份候选回复并排摆在面前仔细审读，"
-        ],
-        [
-          1463,
+          1527,
           1765,
           "给出一记两两胜负偏好或完整排序。"
         ]
@@ -528,72 +936,133 @@
       "id": "ranking_becomes_a_score",
       "kind": "body",
       "title": "ranking becomes a score",
-      "apparatus": "lanes",
+      "apparatus": "Bradley–Terry curve",
       "frames": 2056,
       "stableFrames": [
         965,
         1748
       ],
       "cues": {
-        "focus": 925,
+        "start": 31,
+        "clicks": 179,
+        "winner": 524,
+        "model": 925,
+        "infer": 1065,
+        "sigmoid": 1413,
+        "tie": 1617,
+        "trained": 1825,
+        "climb": 1927,
         "speechEnd": 2056
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "start",
+          "word": "Notice",
+          "wordFrame": 31,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clicks",
+          "word": "clicks",
+          "wordFrame": 179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "winner",
+          "word": "winner",
+          "wordFrame": 524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
           "word": "Bradley-Terry",
           "wordFrame": 925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infer",
+          "word": "infer",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoid",
+          "word": "sigmoid",
+          "wordFrame": 1413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tie",
+          "word": "one-half",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trained",
+          "word": "trained",
+          "wordFrame": 1825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "climb",
+          "word": "climbs",
+          "wordFrame": 1927,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           31,
-          313,
-          "看清把离散点击化作连续优化的统计桥梁，"
+          147,
+          "看清把离散点击"
         ],
         [
-          313,
-          507,
+          147,
+          335,
+          "化作连续优化的统计桥梁，"
+        ],
+        [
+          335,
+          524,
           "人类评审员交给我们的仅仅是相对比较结果，"
         ],
         [
-          507,
-          709,
+          524,
+          720,
           "也就是胜出回答优于落败回答，"
         ],
         [
-          709,
-          837,
+          720,
+          866,
           "从不直接报出精确的实数分值。"
         ],
         [
-          837,
-          1051,
+          866,
+          1065,
           "借助经典的 Bradley-Terry 成对比较模型，"
         ],
         [
-          1051,
-          1301,
+          1065,
+          1314,
           "我们从海量胜负对里反推出一台潜在标量奖励模型，"
         ],
         [
-          1301,
-          1546,
+          1314,
+          1560,
           "用两份回答奖励差的 Sigmoid 函数预测胜率，"
         ],
         [
-          1546,
-          1715,
+          1560,
+          1737,
           "同分平局时胜率恰为二分之一。"
         ],
         [
-          1715,
-          1847,
+          1737,
+          1858,
           "等这台充当裁判的奖励打分器训好，"
         ],
         [
-          1847,
+          1858,
           2056,
           "强化学习就可以沿着它的分数山坡向上攀登。"
         ]
@@ -603,77 +1072,157 @@
       "id": "helpful_truthful_harmless",
       "kind": "body",
       "title": "helpful truthful harmless",
-      "apparatus": "lanes",
+      "apparatus": "annotation criteria",
       "frames": 2308,
       "stableFrames": [
         1067,
         1962
       ],
       "cues": {
-        "focus": 1027,
+        "start": 54,
+        "appendix": 403,
+        "rubric": 915,
+        "helpful": 1085,
+        "clarity": 1179,
+        "context": 1213,
+        "concise": 1335,
+        "truth": 1453,
+        "safe": 1642,
+        "balance": 1931,
+        "messy": 2089,
         "speechEnd": 2308
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "triad",
-          "wordFrame": 1027,
+          "cue": "start",
+          "word": "It",
+          "wordFrame": 54,
+          "kind": "highlight"
+        },
+        {
+          "cue": "appendix",
+          "word": "InstructGPT",
+          "wordFrame": 403,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rubric",
+          "word": "balance",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "helpful",
+          "word": "helpfulness",
+          "wordFrame": 1085,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clarity",
+          "word": "clarity",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "international",
+          "wordFrame": 1213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concise",
+          "word": "rambling",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "truth",
+          "word": "truthfulness",
+          "wordFrame": 1453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "safe",
+          "word": "harmlessness",
+          "wordFrame": 1642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "Balancing",
+          "wordFrame": 1931,
+          "kind": "highlight"
+        },
+        {
+          "cue": "messy",
+          "word": "messy",
+          "wordFrame": 2089,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           54,
-          141,
+          201,
           "我们很有必要看看真实实验室"
         ],
         [
-          141,
-          327,
+          201,
+          349,
           "在幕后究竟怎样指导人类标注员干活。"
         ],
         [
-          327,
-          520,
+          349,
+          533,
           "翻开著名的 InstructGPT 论文附录，"
         ],
         [
-          520,
-          573,
-          "它几乎是我们"
+          533,
+          635,
+          "它几乎是我们能看到的"
         ],
         [
-          573,
-          804,
-          "能看到的最后一份详尽公开的工业界标注手册。"
+          635,
+          827,
+          "最后一份详尽公开的工业界标注手册。"
         ],
         [
-          804,
-          1065,
+          827,
+          1085,
           "OpenAI 要求评审员同时在三座大山之间走平衡木，"
         ],
         [
-          1065,
-          1433,
-          "有用性，要求行文清晰、顾及国际语境且不写臭长废话，"
+          1085,
+          1213,
+          "有用性，要求行文清晰、"
         ],
         [
-          1433,
-          1721,
-          "真实性，严禁编造事实幻觉，以及无害性，"
+          1213,
+          1453,
+          "顾及国际语境且不写臭长废话，"
         ],
         [
-          1721,
-          1904,
+          1453,
+          1642,
+          "真实性，严禁编造事实幻觉，"
+        ],
+        [
+          1642,
+          1738,
+          "以及无害性，"
+        ],
+        [
+          1738,
+          1931,
           "面对危险提示要果断嘉奖稳妥拒答。"
         ],
         [
-          1904,
-          2161,
+          1931,
+          2133,
           "落到纷繁复杂的真实提问上，"
         ],
         [
-          2161,
+          2133,
           2308,
           "把这三把尺子同时端平可远比写在纸上难得多。"
         ]
@@ -683,79 +1232,130 @@
       "id": "bard_uses_a_scale",
       "kind": "body",
       "title": "bard uses a scale",
-      "apparatus": "lanes",
+      "apparatus": "rating instruments",
       "frames": 1830,
       "stableFrames": [
         863,
         1556
       ],
       "cues": {
-        "focus": 823,
+        "start": 33,
+        "origin": 341,
+        "common": 441,
+        "accuracy": 567,
+        "coherence": 609,
+        "concise": 664,
+        "ordinal": 823,
+        "binary": 1026,
+        "signal": 1456,
         "speechEnd": 1830
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "start",
+          "word": "Practically",
+          "wordFrame": 33,
+          "kind": "highlight"
+        },
+        {
+          "cue": "origin",
+          "word": "Bard",
+          "wordFrame": 341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "common",
+          "word": "While",
+          "wordFrame": 441,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coherence",
+          "word": "coherence",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concise",
+          "word": "concise",
+          "wordFrame": 664,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ordinal",
           "word": "ordinal",
           "wordFrame": 823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "binary",
+          "word": "binary",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "signal",
+          "word": "different",
+          "wordFrame": 1456,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           33,
-          221,
+          255,
           "公域里几乎唯二能见到的另一份闭源大厂标注指南，"
         ],
         [
-          221,
+          255,
           441,
           "出自早年泄露的谷歌 Bard 评审细则。"
         ],
         [
           441,
-          513,
-          "虽然它在事实准确、"
-        ],
-        [
-          513,
           664,
-          "逻辑连贯与简洁易读这些核心价值观上跟 "
+          "虽然它在事实准确、逻辑连贯"
         ],
         [
           664,
-          799,
-          "InstructGPT 如出一辙，"
+          750,
+          "与简洁易读这些核心价值观上跟 InstructGPT 如出一辙，"
         ],
         [
-          799,
-          919,
-          "但 Bard 的界面要求评审员"
+          750,
+          969,
+          "但 Bard 的界面要求评审员按有序的李克特分级量表打档次分，"
         ],
         [
-          919,
-          1046,
-          "按有序的李克特分级量表打档次分，"
-        ],
-        [
-          1046,
+          969,
           1180,
           "而非纯粹的二选一两两对比。"
         ],
         [
           1180,
-          1418,
+          1387,
           "务必记住，即便书面评判标准听起来大同小异，"
         ],
         [
-          1418,
-          1565,
+          1387,
+          1542,
           "有序分级打分与成对胜负比较"
         ],
         [
-          1565,
+          1542,
+          1690,
+          "在统计上提供的其实是两种"
+        ],
+        [
+          1690,
           1830,
-          "在统计上提供的其实是两种截然不同的信号。"
+          "截然不同的信号。"
         ]
       ]
     },
@@ -763,92 +1363,191 @@
       "id": "who_does_the_work",
       "kind": "body",
       "title": "who does the work",
-      "apparatus": "lanes",
+      "apparatus": "workforce survey",
       "frames": 2992,
       "stableFrames": [
         1399,
         2543
       ],
       "cues": {
-        "focus": 1359,
+        "start": 32,
+        "workforce": 669,
+        "pyramid": 843,
+        "survey": 948,
+        "degree": 1315,
+        "bachelor": 1625,
+        "master": 1731,
+        "age": 1871,
+        "modal": 2067,
+        "stagecraft": 2409,
+        "pay": 2475,
+        "experts": 2559,
+        "base": 2841,
         "speechEnd": 2992
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "percent",
-          "wordFrame": 1359,
+          "cue": "start",
+          "word": "Let",
+          "wordFrame": 32,
+          "kind": "highlight"
+        },
+        {
+          "cue": "workforce",
+          "word": "workforce",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pyramid",
+          "word": "bifurcated",
+          "wordFrame": 843,
+          "kind": "highlight"
+        },
+        {
+          "cue": "survey",
+          "word": "In",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
+          "cue": "degree",
+          "word": "seventy-six",
+          "wordFrame": 1315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bachelor",
+          "word": "forty-four",
+          "wordFrame": 1625,
+          "kind": "highlight"
+        },
+        {
+          "cue": "master",
+          "word": "thirty-two",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "age",
+          "word": "modal",
+          "wordFrame": 1871,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modal",
+          "word": "thirty-five",
+          "wordFrame": 2067,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stagecraft",
+          "word": "Stagecraft",
+          "wordFrame": 2409,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pay",
+          "word": "fifty",
+          "wordFrame": 2475,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "one",
+          "wordFrame": 2559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "low-wage",
+          "wordFrame": 2841,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           32,
-          116,
+          141,
           "我们不妨仔细看看，"
         ],
         [
-          116,
-          310,
+          141,
+          327,
           "坐在标注屏幕背后的究竟是一群什么人。"
         ],
         [
-          310,
-          608,
-          "跟过去以为全是廉价海外点击工的刻板印象截然不同，"
+          327,
+          567,
+          "跟过去以为全是廉价海外点击工的"
         ],
         [
-          608,
-          923,
-          "标注劳动力早已大幅向高端迁移，分化成一座两极金字塔。"
+          567,
+          669,
+          "刻板印象截然不同，"
         ],
         [
-          923,
-          1077,
-          "牛津经济研究院对 Scale AI "
+          669,
+          843,
+          "标注劳动力早已大幅向高端迁移，"
         ],
         [
-          1077,
-          1302,
-          "旗下 Outlier 平台的问卷显示，"
+          843,
+          948,
+          "分化成一座两极金字塔。"
         ],
         [
-          1302,
-          1713,
-          "在九百一十一位学历受访者中，学士占四成四、"
+          948,
+          1047,
+          "牛津经济研究院"
         ],
         [
-          1713,
-          1852,
-          "硕士或专业学位占三成二，合计高达七成六，"
+          1047,
+          1315,
+          "对 Scale AI 旗下 Outlier 平台的问卷显示，"
         ],
         [
-          1852,
-          2049,
+          1315,
+          1545,
+          "在九百一十一位学历受访者中，"
+        ],
+        [
+          1545,
+          1797,
+          "学士占四成四、硕士或专业学位占三成二，"
+        ],
+        [
+          1797,
+          1871,
+          "合计高达七成六，"
+        ],
+        [
+          1871,
+          2067,
           "在九百一十四位年龄受访者中，"
         ],
         [
-          2049,
-          2240,
+          2067,
+          2262,
           "三十五至四十四岁是最大众数档，占三成四。"
         ],
         [
-          2240,
-          2301,
-          "与此同时，"
+          2262,
+          2475,
+          "与此同时，瞄准白领专业领域的项目开出"
         ],
         [
-          2301,
-          2541,
-          "瞄准白领专业领域的项目开出每小时五十美元起步，"
+          2475,
+          2589,
+          "每小时五十美元起步，"
         ],
         [
-          2541,
-          2809,
+          2589,
+          2841,
           "顶尖医生与律师专家更是超过一百美元，"
         ],
         [
-          2809,
+          2841,
           2992,
           "而底层低薪外包层依然并存。"
         ]
@@ -858,84 +1557,154 @@
       "id": "the_cost_of_checking",
       "kind": "body",
       "title": "the cost of checking",
-      "apparatus": "lanes",
+      "apparatus": "verification clocks",
       "frames": 2054,
       "stableFrames": [
         988,
         1746
       ],
       "cues": {
-        "focus": 948,
+        "start": 23,
+        "trust": 207,
+        "check": 493,
+        "paste": 663,
+        "time": 855,
+        "dispute": 981,
+        "review": 1191,
+        "minute": 1401,
+        "corrupt": 1567,
+        "next": 1707,
+        "judges": 1851,
         "speechEnd": 2054
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "leaked",
-          "wordFrame": 948,
+          "cue": "start",
+          "word": "That",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trust",
+          "word": "trustworthy",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "check",
+          "word": "verify",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paste",
+          "word": "pasting",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "time",
+          "word": "time pressure",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispute",
+          "word": "Bard",
+          "wordFrame": 981,
+          "kind": "highlight"
+        },
+        {
+          "cue": "review",
+          "word": "fact-check",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minute",
+          "word": "single minute",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corrupt",
+          "word": "corrupts",
+          "wordFrame": 1567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Act Five",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "judges",
+          "word": "who judges",
+          "wordFrame": 1851,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          67,
-          "如此高昂的专家时薪，"
+          129,
+          "如此高昂的专家时薪，恰恰折射出"
         ],
         [
-          67,
-          350,
-          "恰恰折射出如今收集可靠人类反馈难到了何种地步，"
+          129,
+          366,
+          "如今收集可靠人类反馈难到了何种地步，"
         ],
         [
-          350,
-          537,
+          366,
+          567,
           "也解释了为何涌现出大批专门验明正身、"
         ],
         [
-          537,
-          735,
-          "严防标注员偷偷把题贴进 "
+          567,
+          813,
+          "严防标注员偷偷把题贴进 ChatGPT 敷衍交差的数据创业公司！"
         ],
         [
-          735,
-          791,
-          "ChatGPT 敷衍交差的数据创业公司！"
-        ],
-        [
-          791,
-          932,
+          813,
+          948,
           "更雪上加霜的是严苛的时间压榨，"
         ],
         [
-          932,
-          1059,
+          948,
+          1068,
           "在泄露的谷歌 Bard 劳资争议里，"
         ],
         [
-          1059,
-          1191,
+          1068,
+          1197,
           "合同工抱怨被迫"
         ],
         [
-          1191,
-          1454,
+          1197,
+          1466,
           "在一分钟以内完成长篇大论回复的事实核查，"
         ],
         [
-          1454,
-          1654,
+          1466,
+          1674,
           "这种根本不可能完成的时限直接从源头污染了标注质量。"
         ],
         [
-          1654,
-          1751,
+          1674,
+          1763,
           "接下来进入第五幕，"
         ],
         [
-          1751,
+          1763,
+          1899,
+          "我们深挖换一批裁判"
+        ],
+        [
+          1899,
           2054,
-          "我们深挖换一批裁判会怎样改写模型学到的信号。"
+          "会怎样改写模型学到的信号。"
         ]
       ]
     }
