@@ -1,28 +1,35 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease, mix, type Painter} from './geometry';
+import {clinicalTasks, nineSectors, privacyPatterns} from './fieldwork';
+import {freshCutoff, privateWriting, splitWall} from './provenance';
+import {orderDisclosure, orderQuestion} from './exchangeability';
+import {brokenItems, emptyOutput} from './audit';
+import {closing, purposeMethod} from './decisions';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "nine_sectors":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S01","60 fps"),
-  "clinical_tasks":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S02","60 fps"),
-  "privacy_and_patterns":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S03","60 fps"),
-  "where_split_went":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S04","60 fps"),
-  "order_question":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S05","Question ?"),
-  "original_order_and_disclosure":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S06","60 fps"),
-  "fresh_after_cutoff":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S07","60 fps"),
-  "private_writing":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S08","60 fps"),
-  "unanswerable_items":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S09","60 fps"),
-  "empty_agent_output":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S10","60 fps"),
-  "purpose_and_method":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S11","60 fps"),
-  "closing_end":(g,b)=>placeholder(g,b,"L12 \u00b7 A7S12","60 fps"),
+const scenes: Record<string, Painter> = {
+  nine_sectors: nineSectors,
+  clinical_tasks: clinicalTasks,
+  privacy_and_patterns: privacyPatterns,
+  where_split_went: splitWall,
+  order_question: orderQuestion,
+  original_order_and_disclosure: orderDisclosure,
+  fresh_after_cutoff: freshCutoff,
+  private_writing: privateWriting,
+  unanswerable_items: brokenItems,
+  empty_agent_output: emptyOutput,
+  purpose_and_method: purposeMethod,
+  closing_end: closing,
 };
-export const paintAct7 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct7(g: Stage, b: Clock) {
+  scenes[b.row.id](g,b);
+  // The compositor borrows the outgoing geometry for 26 frames. Clear its
+  // lettering first. The question and the final hold each retain their last pose.
+  const first = b.row.id === 'nine_sectors';
+  const incoming = ease((b.frame - (first ? 0 : 15)) / 22);
+  const textIn = b.row.id === 'original_order_and_disclosure' ? ease((b.frame-26)/21) : incoming;
+  const outgoing = b.row.holdFrames ? 1 : ease((b.remaining-1) / 22);
+  if (incoming === 1 && outgoing === 1 && textIn === 1) return;
+  for (const mark of g.items) {
+    mark.a *= mark.kind === 'text' ? textIn*outgoing : mix(.25,1,incoming)*mix(.25,1,outgoing);
+  }
+}
