@@ -138,7 +138,7 @@ export function lossy(g:Stage,b:Clock){
     g.path([[931,y],[950,y+9],[971,y-10]],P.green,3);
     tile(g,1034,y,59,9,P.blue);
   }
-  label(g,'极速规则解析 · Fast Rule-Based Parsing',938,677,31,P.lightCyan,.6+.4*cue(b,'rules'));
+  label(g,'极速规则解析 · Fast Rule-Based Parsing',960,775,31,P.lightCyan,.6+.4*cue(b,'rules'));
   const left=1104,right=1698;
   g.rect([left,383,right-left,126],P.blue,3,1,true);
   for(let i=0;i<9;i++){
