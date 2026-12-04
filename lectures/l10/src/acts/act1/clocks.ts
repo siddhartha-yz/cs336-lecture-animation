@@ -78,7 +78,7 @@ export function servingEngines(g:Stage,b:Clock) {
   }
   ink(g,'1.00×',225,815,25,ten,'left',P.white,'number');
   ink(g,'1.10×',744,815,25,ten,'right',P.gold,'number');
-  ink(g,'提速十趴即巨额红利 · Even 10% Speedup Matters',1694,805,34,on(b,'ten'),'right');
+  ink(g,'提速 10% 即巨额红利 · Even 10% Speedup Matters',1694,805,34,on(b,'ten'),'right');
 }
 
 export function firstToken(g:Stage,b:Clock) {

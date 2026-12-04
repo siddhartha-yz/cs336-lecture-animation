@@ -73,7 +73,7 @@ export function pagedBlocks(g:Stage,b:Clock) {
   const table=on(b,'table',58), physical=on(b,'physical',78);
   const left=338, pitch=135, rowY=(r:number)=>318+r*146;
   const poolX=1351, poolY=230, stride=58;
-  anchor(g,'每块四词元逻辑连续','4-Token Logical Blocks',214,126,33,four);
+  anchor(g,'每块 4 词元逻辑连续','4-Token Logical Blocks',214,126,33,four);
   anchor(g,'物理显存任意散放','Non-Contiguous Physical HBM',1707,808,33,physical,'right',P.lightCyan);
   ink(g,'Logical KV',218,209,31,darkType,P.white,'left');
   ink(g,'Physical HBM',1700,172,33,darkType,P.white,'right');

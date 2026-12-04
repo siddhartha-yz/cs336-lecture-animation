@@ -33,7 +33,7 @@ export function draftLength(g: Stage, b: Clock) {
   g.rect([x3 - 13, bandTop, x4 - x3 + 26, bottom - bandTop], P.gold, 2.2, sweet, true, true);
   pin(g, ...at(3), P.gold, sweet);
   pin(g, ...at(4), P.gold, both);
-  anchor(g, '草稿步长三至四甜点 · Sweet Spot K ≈ 3–4', 218, 794, 31, both * before(b, 'deploy'));
+  anchor(g, '草稿步长 3–4 甜点 · Sweet Spot K ≈ 3–4', 218, 794, 31, both * before(b, 'deploy'));
   // Compare unused parallel lanes with proposals wasted after the first rejection.
   const banks = [
     {x: 289, label: 'Idle q lanes', a: low, colors: [P.cyan, P.blue, P.blue, P.blue]},

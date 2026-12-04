@@ -70,7 +70,7 @@ export function hardwareBalance(g: Stage, b: Clock) {
     ink(g, '· s⁻¹', 1599, y, 43, unit);
     g.line([1556, y+29, 1641, y-29], P.coral, 3.2, divide);
   }
-  anchor(g, '硬件平衡线二九五 · Balance ≈ 295 FLOP/byte', 1690, 609, 27, result, 'right');
+  anchor(g, '硬件平衡线 295 · Balance ≈ 295 FLOP/byte', 1690, 609, 27, result, 'right');
   g.line([left, axisY, right, axisY], P.axis, 2, 1, true, true);
   for (let v = 0; v <= 600; v += 25) {
     const x = mix(left, right, v/600), major = v % 100 === 0;
@@ -147,5 +147,5 @@ export function oneRow(g: Stage, b: Clock) {
   point(g, left, mix(axisY-65, axisY, fall), 11, P.coral, on(b, 'fall'));
   bracket(g, left, pin-13, 649, 9, P.coral, on(b, 'gap'));
   ink(g, 'I  (FLOP/byte)', right, 772, 26, 1, P.white, 'right');
-  anchor(g, '强度暴跌至一左右 · I ≈ 1 (300× Below Peak)', 241, 819, 31, on(b, 'gap'));
+  anchor(g, '强度暴跌至 1 左右 · I ≈ 1 (300× Below Peak)', 241, 819, 31, on(b, 'gap'));
 }

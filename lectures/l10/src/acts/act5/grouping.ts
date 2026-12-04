@@ -176,7 +176,7 @@ export function endpoints(g: Stage,b: Clock) {
   ink(g,'Shazeer',344,561,25,on(b,'mqa')*before(b,'paper'),P.white,'left');
   g.line([mid-34,366,mid+34,366],P.gold,2.6,on(b,'quality',14));
   anchor(g,'从单头到全多头谱系 · MQA (K=1) → GQA → MHA',960,94,32,a*before(b,'eight'));
-  anchor(g,'八组仍紧贴极致速度 · K=8 Stays Near MQA Speed',267,808,28,eight,'left');
+  anchor(g,'8 组仍紧贴极致速度 · K=8 Stays Near MQA Speed',267,808,28,eight,'left');
   anchor(g,'速度与精度黄金甜点 · Speed-Quality Sweet Spot',1664,808,28,
     sweet*on(b,'fast'),'right');
   source(g,'Ainslie et al., 2023 · GQA',on(b,'paper'));

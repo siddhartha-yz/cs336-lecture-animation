@@ -65,17 +65,17 @@ export function projections(g: Stage, b: Clock) {
   ink(g, 'B × T', 445, 637, 33, on(b, 'batch'), P.gold);
   ink(g, '词元间完全独立 · Independent Token Rows', 226, 724, 28, active, P.white, 'left');
   bracket(g, 1090, 1688, 661, P.gold, sum);
-  ink(g, '前馈总算力六倍积 · Total: 6 B T D F FLOPs', 1688, 724, 29, sum, P.white, 'right');
+  ink(g, '前馈总算力 6BTDF · Total: 6 B T D F FLOPs', 1688, 724, 29, sum, P.white, 'right');
   const sweep = between(b, 'scale', 'speechEnd');
   packet(g, [[1011, 413], [1072, 413]], sweep, P.gold, sum);
 }
 
 const receipts = [
-  {label: '输入输出四倍流量 · In/Out: 4 B T D Bytes', color: P.cyan,
+  {label: '输入输出 4BTD 流量 · In/Out: 4 B T D Bytes', color: P.cyan,
     items: ['X', 'Y'], cues: ['input', 'output'], unit: '2BTD', total: '4BTD', sum: 'ioBytes'},
   {label: '中间激活写回账本 · Intermediates: 4 B T F', color: P.purple,
     items: ['Up', 'Gate'], cues: ['up', 'gate'], unit: '2BTF', total: '4BTF', sum: 'activationBytes'},
-  {label: '三权重矩阵六 DF · Weights: 6 D F Bytes', color: P.green,
+  {label: '3 权重矩阵 6DF · Weights: 6 D F Bytes', color: P.green,
     items: ['Up', 'Gate', 'Down'], cues: ['fetch', 'fetch', 'fetch'], unit: '2DF', total: '6DF', sum: 'weightBytes'},
 ];
 

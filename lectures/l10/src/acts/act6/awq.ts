@@ -106,5 +106,5 @@ export function activationChannels(g: Stage, b: Clock) {
   g.line([rx, 725, end, 725], P.axis, 1.65, stage, false, true);
   for (let i = 0; i <= 8; i++) g.line([rx + i * 54, 719, rx + i * 54, 731], P.axis, 1.4, stage);
   pin(g, rx + 216 * scaled, 725, P.gold, scaled, 7);
-  anchor(g, '其余压至三比特保真 · Rest INT3, Accuracy Intact', left, 803, 31, on(b, 'accuracy'));
+  anchor(g, '其余压至 3-bit 保真 · Rest INT3, Accuracy Intact', left, 803, 31, on(b, 'accuracy'));
 }

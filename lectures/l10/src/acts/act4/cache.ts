@@ -27,8 +27,8 @@ export function twoTwos(g:Stage, b:Clock) {
   const pairs=mix(.62,1,on(b,'firstTwo')), scalar=mix(.62,1,on(b,'nextTwo'));
   glass(g,[228,469,692,275],P.gold,pairs);
   glass(g,[999,477,693,259],P.cyan,scalar);
-  anchor(g,'第一个二计键与值','First ×2: Key & Value',254,507,28,first);
-  anchor(g,'第二个二计 BF16 字节','Second ×2: BF16 Bytes',1027,515,26,second);
+  anchor(g,'第一个 ×2 计键与值','First ×2: Key & Value',254,507,28,first);
+  anchor(g,'第二个 ×2 计 BF16 字节','Second ×2: BF16 Bytes',1027,515,26,second);
   for(const [i,[name,cue]] of [['Key Vector','key'],['Value Vector','value']].entries()){
     const x=263+i*337, hit=on(b,cue,23);
     ink(g,name,x+144,574,32,hit);
@@ -59,7 +59,7 @@ export function twoTwos(g:Stage, b:Clock) {
 
 export function privateSlope(g:Stage, b:Clock) {
   const cache=on(b,'private'), megabytes=on(b,'mb'), binary=on(b,'mib');
-  anchor(g,'单请求八三九兆字节','C ≈ 838.9 MB / Seq',228,156,31,megabytes*before(b,'extra'));
+  anchor(g,'单请求 839 MB','C ≈ 838.9 MB / Seq',228,156,31,megabytes*before(b,'extra'));
   glass(g,[228,220,579,108],P.blue);
   ink(g,'C',275,273,47,1,P.lightCyan);
   ink(g,C.toLocaleString('en-US')+' bytes',563,273,33,on(b,'factors')*before(b,'mb'));

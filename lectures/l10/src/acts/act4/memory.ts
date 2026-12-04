@@ -99,7 +99,7 @@ export function accountHandoff(g:Stage, b:Clock) {
 
 export function fixedWeights(g:Stage, b:Clock) {
   const count=on(b,'count'), bytes=on(b,'bf16'), baseline=on(b,'fixed');
-  anchor(g,'精确清点一百三十亿参','P ≈ 13.02B Params',221,155,31,on(b,'params')*before(b,'fixed'));
+  anchor(g,'精确清点 130 亿参','P ≈ 13.02B Params',221,155,31,on(b,'params')*before(b,'fixed'));
   ink(g,'P',224,155,47,count*before(b,'params'),P.white,'left');
   const groups=[
     {name:'Embeddings',term:'2VD',n:2,value:embedding,color:P.purple,cue:'embedding'},
@@ -160,5 +160,5 @@ export function fixedWeights(g:Stage, b:Clock) {
   anchor(g,'纵轴固定截距基线','Fixed Weight Intercept',x+38,319,26,baseline);
   ink(g,'P = '+parameters.toLocaleString('en-US'),223,635,35,on(b,'params'),P.white,'left');
   ink(g,'BF16  ×  2 bytes/param',223,684,29,bytes,P.white,'left');
-  anchor(g,'静态权重二十六 GB','W ≈ 26.03 GB (BF16)',824,756,30,bytes);
+  anchor(g,'静态权重 26 GB','W ≈ 26.03 GB (BF16)',824,756,30,bytes);
 }

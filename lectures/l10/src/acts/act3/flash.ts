@@ -106,7 +106,7 @@ function idealTraffic(g: Stage, b: Clock, a: number) {
   ink(g, 'Ideal HBM bytes', 1354, 526, 30, a);
   ink(g, '4 B D (S + T)', 1354, 611, 50, a * sum, P.gold);
   bracket(g, 232, 954, 660, P.blue, a);
-  ink(g, '理想流量四 BD 乘和 · Bytes = 4BD(S + T)', 1678, 752, 31, a * sum, P.white, 'right');
+  ink(g, '理想流量 4BD(S+T) · Bytes = 4BD(S + T)', 1678, 752, 31, a * sum, P.white, 'right');
 }
 
 export function flashAttention(g: Stage, b: Clock) {

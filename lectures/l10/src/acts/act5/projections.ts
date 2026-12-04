@@ -78,7 +78,7 @@ export function latentHeads(g:Stage,b:Clock) {
   g.line([1118,758,1698,758],P.white,1.4,qual,false,true);
   anchor(g,'低维共享潜向量缓存 · 16,384 → 512 Latent c',222,171,30,
     full*before(b,'position'),'left');
-  anchor(g,'解耦六十四维位置键 · +64 Decoupled RoPE',224,811,29,pos,'left');
+  anchor(g,'解耦 64 维位置键 · +64 Decoupled RoPE',224,811,29,pos,'left');
   anchor(g,'在线升维还原全键值 · Reconstruct K, V On-the-Fly',1695,123,29,project,'right');
   source(g,'DeepSeek-V2, 2024',on(b,'paper'));
 }

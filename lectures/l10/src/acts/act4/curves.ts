@@ -27,7 +27,7 @@ export function stepTime(g:Stage, b:Clock) {
   const graph:Graph={left:302,right:879,top:283,bottom:665,maxB:64,maxY:24};
   // Keep the actual path stationary while the unit changes GB → ms: 1 ms = β·.001 bytes.
   const at=(n:number)=>point(graph,n,millis(n));
-  anchor(g,'字节除以三点三五 TB/s','t(B) = M(B) / β',225,149,30,divide);
+  anchor(g,'字节除以 3.35 TB/s','t(B) = M(B) / β',225,149,30,divide);
   ink(g,'M  (GB)',graph.left,236,31,memory,P.white,'left');
   ink(g,'t  (ms / token)',graph.left,236,31,time,P.white,'left');
   axes(g,graph,[0,16,32,48,64],[]);
@@ -109,6 +109,6 @@ export function throughput(g:Stage, b:Clock) {
   g.line([p.left,cy,p.right,cy],P.gold,2.5,limit,false,true,true);
   ink(g,'β / C',p.right,cy-42,30,limit*before(b,'roughly'),P.gold,'right');
   ink(g,'Batch B',p.right,740,25,1,P.white,'right');
-  anchor(g,'渐近天花板近四千','Asymptote β/C ≈ 3994',p.right,cy-46,28,on(b,'roughly'),'right');
+  anchor(g,'渐近天花板近 4,000','Asymptote β/C ≈ 3994',p.right,cy-46,28,on(b,'roughly'),'right');
   g.line([p.right-17,cy-8,p.right-17,cy+8],P.gold,2.3,on(b,'thousand'),false,true);
 }

@@ -117,7 +117,7 @@ export function fortyHeads(g:Stage,b:Clock) {
     g.line([x-81,653,x+81,653],color,2.2,on(b,cue)*before(b,end));
   ink(g,'23.8 ms    /    ≈ 2.4×',1162,743,27,time,P.green);
   ink(g,'2,689 → 6,417',1528,743,27,speed,P.gold);
-  anchor(g,'缓存直砍五分之一 · 40 → 8 KV Heads (5× Cut)',225,815,29,
+  anchor(g,'缓存直砍 1/5 · 40 → 8 KV Heads (5× Cut)',225,815,29,
     on(b,'fivefold')*before(b,'newTotal'),'left');
   anchor(g,'显存骤降一半有余 · 79.7 → 33.4 GB @ B=64',225,815,29,
     on(b,'newTotal'), 'left');
@@ -167,9 +167,9 @@ export function recoveredBytes(g:Stage,b:Clock) {
   ink(g,'7B dense  /  MMLU',520,505,26,evidence,P.white,'left');
   ink(g,'MHA 45.2    GQA 41.2',520,566,26,evidence,P.white,'left');
   g.line([712,592,842,592],P.coral,2.4,on(b,'hurt'));
-  anchor(g,'腾出显存解锁二五六批 · B=256 Now Fits (65.6 GB)',226,810,28,
+  anchor(g,'腾出显存解锁 256 批 · B=256 Now Fits (65.6 GB)',226,810,28,
     used*before(b,'accuracy'),'left');
-  anchor(g,'吞吐冲破一万三千词元 · 13,068 tok/s @ 19.6 ms',1685,810,29,
+  anchor(g,'吞吐冲破 13,000 词元 · 13,068 tok/s @ 19.6 ms',1685,810,29,
     speed*latency,'right');
   anchor(g,'谨慎审视精度评测 · Salt on Accuracy Evals',226,810,30,on(b,'accuracy'),'left');
   source(g,'DeepSeek-V2, 2024',evidence);

@@ -65,7 +65,7 @@ export function contractions(g: Stage, b: Clock) {
   glass(g, [1229, 628, 450, 117], P.gold, mix(.38, 1, sum));
   ink(g, '4 B S T D  FLOPs', 1454, 687, 38, sum, P.gold);
   ink(g, '两次核心矩阵乘法 · QKᵀ & Attn·V', 247, 797, 28, on(b, 'score'), P.white, 'left');
-  ink(g, '注意力总算力四倍积 · Total: 4 B S T D FLOPs', 1679, 797, 27, sum, P.white, 'right');
+  ink(g, '注意力总算力 4BSTD · Total: 4 B S T D FLOPs', 1679, 797, 27, sum, P.white, 'right');
 }
 
 function factor(g: Stage, text: string, x: number, y: number, color: Color, present: number,
@@ -122,5 +122,5 @@ export function cancelFactors(g: Stage, b: Clock) {
     if (i) ink(g, '< 1', left + 559, 672, 44, on(b, 'bound'), P.coral);
   }
   ink(g, '预填充注意力为 S/2 · Prefill Attn: S / 2', 554, 800, 27, on(b, 'half'));
-  ink(g, '解码注意力恒小于一 · Decode Attn: S/(S+1) < 1', 1358, 800, 26, on(b, 'bound'));
+  ink(g, '解码注意力恒小于 1 · Decode Attn: S/(S+1) < 1', 1358, 800, 26, on(b, 'bound'));
 }

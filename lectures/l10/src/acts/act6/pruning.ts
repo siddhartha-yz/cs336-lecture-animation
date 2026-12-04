@@ -14,7 +14,7 @@ function scissors(g: Stage, x: number, y: number, close: number, a: number) {
 export function pruneAndHeal(g: Stage, b: Clock) {
   const score = on(b, 'score'), cut = on(b, 'cut', 55), broken = on(b, 'broken', 38);
   const heal = on(b, 'heal'), repair = between(b, 'recover', 'compute');
-  anchor(g, '十五 B 剪枝瘦身八 B · Structured Prune: 15B → 8B', 216, 116, 32,
+  anchor(g, '15B 剪枝瘦身 8B · Structured Prune: 15B → 8B', 216, 116, 32,
     on(b, 'fifteen') * before(b, 'distill'));
   ink(g, 'Score & prune', 216, 179, 36, on(b, 'prune'));
   ink(g, '15B', 877, 177, 50, on(b, 'fifteen') * before(b, 'eight'), 'right', P.lightCyan);
@@ -107,7 +107,7 @@ export function constantQuestion(g: Stage, b: Clock) {
   g.rect([x, 712, 234, 22], P.cyan, 1.6, .68, true);
   tile(g, [x, 712, mix(118, 5, dead), 22], P.cyan);
 
-  anchor(g, '恒定输出一百反例 · Constant Output ≡ 100', 604, 199, 29, high);
+  anchor(g, '恒定输出 100 反例 · Constant Output ≡ 100', 604, 199, 29, high);
   ink(g, 'One neuron', 604, 268, 31, on(b, 'neuron'));
   const base = 577, top = 361, readPrompts = on(b, 'prompts', 44);
   g.line([602, base, 1182, base], P.axis, 1.8, 1, true, true);

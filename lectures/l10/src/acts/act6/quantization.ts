@@ -44,7 +44,7 @@ export function payload(g: Stage, b: Clock) {
 
   const rx = 973, right = 1696;
   ink(g, 'HBM', rx, 158, 44, mix(.7, 1, traffic));
-  anchor(g, '显存搬运直砍四倍 · 2.0 B → 0.5 B (4× Less)', right, 115, 29, quarter, 'right');
+  anchor(g, '显存搬运直砍 4 倍 · 2.0 B → 0.5 B (4× Less)', right, 115, 29, quarter, 'right');
   const ports = [229, 261, 293, 325];
   glass(g, [rx, 198, 120, 158], P.cyan);
   const active = [1, 1 - quarter, 1 - half, 1 - half];

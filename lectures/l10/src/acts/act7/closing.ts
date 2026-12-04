@@ -17,7 +17,7 @@ function courseRail(g:Stage,b:Clock) {
   });
   const x=mix(stops[1].x,stops[2].x,next), w=mix(stops[1].w,stops[2].w,next);
   tile(g,[x,top-6,w,5],P.gold);
-  anchor(g,'预告进阶缩放定律二','Next: L11 Scaling Laws II',1694,96,30,next,'right',P.gold);
+  anchor(g,'预告进阶缩放定律 II','Next: L11 Scaling Laws II',1694,96,30,next,'right',P.gold);
   ink(g,'Tatsu',1694,253,24,on(b,'tatsu'),P.gold,'right');
   g.line([1280,225,1280+414*scaling,225],P.gold,1.5,scaling,false,true);
 }

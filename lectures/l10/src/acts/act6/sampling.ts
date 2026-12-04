@@ -29,7 +29,7 @@ export function acceptRatio(g: Stage, b: Clock) {
   g.line([271.5, 260, 730.5, 260], P.gold, 1.4, .65 * walk, false, true);
   pin(g, fx, 260, P.gold, walk, 5.5);
   ink(g, 'q(x) / p(x)', 1696, 115, 40, ratio * before(b, 'min'), 'right', P.gold);
-  anchor(g, '接受率取一与比值小 · α(x) = min(1, q(x)/p(x))', 1696, 115, 33, rule, 'right');
+  anchor(g, '接受率取 1 与比值小 · α(x) = min(1, q(x)/p(x))', 1696, 115, 33, rule, 'right');
   ink(g, 'p(x) > 0', 1015, 211, 37, draft);
   ink(g, 'u ~ Uniform(0, 1)', 1696, 211, 34, on(b, 'prob'), 'right');
   const chosen = on(b, 'target'), ruleOn = on(b, 'rule');

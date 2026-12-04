@@ -42,16 +42,16 @@ export function fourDays(g:Stage,b:Clock) {
   circle(g,x(match),y(trainingTotal),14,P.white,hit,2.4);
   bead(g,x(match),y(trainingTotal),5,P.gold,hit);
   caliper(g,x(0),x(match),787,P.gold,hit,7);
-  ink(g,'不到四天追平总训练 · < 4 Days to Match',x(match),831,30,on(b,'four'),'right');
+  ink(g,'不到 4 天追平总训练 · < 4 Days to Match',x(match),831,30,on(b,'four'),'right');
 
-  ink(g,'日产八点六万亿词元 · ~8.6T Tokens / Day',224,104,32,
+  ink(g,'日产 8.6 万亿词元 · ~8.6T Tokens / Day',224,104,32,
     on(b,'daily')*until(b,'four'),'left');
   const right=1265, edge=1693, number=on(b,'numbers');
   ink(g,'OpenAI',right,215,32,on(b,'provider'),'left');
   ink(g,'8.6 T',right,294,64,daily,'left',P.cyan,'number');
   ink(g,'/ day',edge,300,37,daily,'right',P.white,'formula');
   ruler(g,right,edge,355,20,number);
-  ink(g,'对比三十二万亿训练 · vs ~32T Training Tokens',edge,104,29,
+  ink(g,'对比 32 万亿训练 · vs ~32T Training Tokens',edge,104,29,
     on(b,'reference'),'right');
   ink(g,'DeepSeek-V4',right,467,32,on(b,'reference'),'left');
   ink(g,'32 T',right,537,64,ref,'left',P.gold,'number');

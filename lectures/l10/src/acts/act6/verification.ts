@@ -43,7 +43,7 @@ export function checkVsGenerate(g: Stage, b: Clock) {
     }
   });
   ink(g, 'Approximation', 984, 132, 31, on(b, 'lossy') * recap, 'left', P.coral);
-  ink(g, '百分百无损加速魔法 · 100% Lossless Speedup', 216, 124, 36, exact * before(b, 'generate'), 'left', P.green, 'anchor');
+  ink(g, '100% 无损加速魔法 · 100% Lossless Speedup', 216, 124, 36, exact * before(b, 'generate'), 'left', P.green, 'anchor');
   ink(g, 'Output ~ q', 1688, 125, 36, exact, 'right', P.green);
   const l = 220, first = 539, step = 285;
   ink(g, 'Serial decode', l, 248, 34);
@@ -63,7 +63,7 @@ export function checkVsGenerate(g: Stage, b: Clock) {
   }
   const end = first + 3 * step + unit;
   wire(g, [[first, 416], [first, 436], [end, 436], [end, 416]], P.cyan, mix(.45, .95, on(b, 'asymmetry')));
-  anchor(g, '逐词生成搬四遍权重 · Serial Decode: 4× HBM', end, 481, 28, on(b, 'generate'), 'right');
+  anchor(g, '逐词生成搬 4 遍权重 · Serial Decode: 4× HBM', end, 481, 28, on(b, 'generate'), 'right');
 
   ink(g, 'Parallel prefill', l, 567, 33, on(b, 'score'));
   model(g, l, 621, 208, 119, 'q', P.gold);
@@ -110,7 +110,7 @@ export function draftPipeline(g: Stage, b: Clock) {
   const write = (3 * between(b, 'generate', 'four') + on(b, 'four', 36)) / 4;
   const bundle = between(b, 'send', 'pass'), scores = on(b, 'probs', 40);
   const emit = between(b, 'accept', 'burst');
-  anchor(g, '小草稿模型连猜四词 · Tiny Draft p Guesses K', 216, 121, 33, draft * before(b, 'accept'));
+  anchor(g, '小草稿模型连猜 4 词 · Tiny Draft p Guesses K', 216, 121, 33, draft * before(b, 'accept'));
   ink(g, 'Draft', 220, 231, 34, draft);
   model(g, 220, 291, 184, 100, 'p', P.cyan);
   wire(g, [[416, 341], [483, 341]], P.cyan, .8, 2.4, true);

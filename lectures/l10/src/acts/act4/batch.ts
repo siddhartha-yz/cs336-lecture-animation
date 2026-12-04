@@ -54,7 +54,7 @@ export function oneRequest(g:Stage, b:Clock) {
   const one=on(b,'one'), weights=on(b,'weight'), cache=on(b,'cache'), total=on(b,'total');
   traffic(g,1,weights,cache,total);
   ink(g,'B = 1',228,119,44,one*before(b,'total')+on(b,'speed'),P.white,'left');
-  anchor(g,'单请求仅占二十七 G','B=1: 26.87 GB Total',228,119,32,total*before(b,'speed'));
+  anchor(g,'单请求仅占 27 GB','B=1: 26.87 GB Total',228,119,32,total*before(b,'speed'));
   ink(g,'26.03 + 0.84 = 26.87 GB',740,267,27,total);
   twinAxes(g);
   const lat=on(b,'eight'), speed=on(b,'speed');
@@ -65,7 +65,7 @@ export function oneRequest(g:Stage, b:Clock) {
   locus(g,ratePlot,rate,1,P.cyan,one);
   ink(g,millis(1).toFixed(2)+' ms',855,319,34,lat,P.green,'right');
   ink(g,rate(1).toFixed(1)+' tok/s',1691,319,33,speed,P.lightCyan,'right');
-  anchor(g,'步时八毫秒飞快流淌','~8.02 ms / token',228,680,27,lat);
+  anchor(g,'步时 8 ms 飞快流淌','~8.02 ms / token',228,680,27,lat);
   anchor(g,'单人速度等于总吞吐','124.7 tok/s Baseline',1028,680,27,speed);
   const equal=on(b,'equal');
   g.path([[287,725],[287,751],[568,751]],P.green,2,equal,true);
@@ -81,7 +81,7 @@ export function whichClock(g:Stage, b:Clock) {
   const from=228+1012*bytes(1)/capacity, to=228+1012*bytes(64)/capacity;
   const measure=travel(b,'twentySeven','eighty');
   span(g,from,mix(from,to,measure),170,P.cyan,on(b,'traffic')*measure);
-  anchor(g,'并发批量推至六十四','Crank Batch B: 1 → 64',228,119,32,crank);
+  anchor(g,'并发批量推至 64','Crank Batch B: 1 → 64',228,119,32,crank);
   g.line([353,269,597,269],P.blue,2,crank,false,true);
   for(const xx of [353,597])g.line([xx,262,xx,276],P.white,1.3,crank);
   pin(g,mix(353,597,(batch-1)/63),269,P.cyan,crank,7);
@@ -154,8 +154,8 @@ export function riders(g:Stage, b:Clock) {
   g.line([1453,530,1453,477],P.green,3,faster,true,true);
   ink(g,'≈ '+(rate64/rate(1)).toFixed(1)+'×',1479,517,29,faster,P.green,'left');
   ink(g,'Better Throughput',1479,556,23,faster,P.white,'left');
-  anchor(g,'单人延迟慢近三倍','Latency: 8 → 23.8 ms',228,670,27,slower*before(b,'bus'));
-  anchor(g,'整机吞吐猛涨廿一倍','Throughput: 125 → 2689',1028,670,26,on(b,'rate'));
+  anchor(g,'单人延迟慢近 3 倍','Latency: 8 → 23.8 ms',228,670,27,slower*before(b,'bus'));
+  anchor(g,'整机吞吐猛涨 21 倍','Throughput: 125 → 2689',1028,670,26,on(b,'rate'));
   busPlan(g,b);
 }
 
@@ -183,8 +183,8 @@ export function capacityWall(g:Stage, b:Clock) {
   ink(g,(used/GB).toFixed(1)+' GB',534,367,39,demand,P.coral,'left');
   glass(g,[533,408,275,79],P.coral,alarm);
   ink(g,'OOM',671,448,45,alarm);
-  anchor(g,'二五六批需二四一 G','B=256 Needs 240.8 GB',229,208,27,demand*before(b,'capacity'));
-  anchor(g,'撞破八十 G 显存墙','Hits 80 GB H100 OOM',229,750,27,alarm);
+  anchor(g,'256 批需 241 GB','B=256 Needs 240.8 GB',229,208,27,demand*before(b,'capacity'));
+  anchor(g,'撞破 80 GB 显存墙','Hits 80 GB H100 OOM',229,750,27,alarm);
   const p:Graph={left:1005,right:1678,top:278,bottom:618,maxB:272,maxY:4200};
   axes(g,p,[0,64,128,192,256],[0,1000,2000,3000]);
   ink(g,'R(B)   (tok/s)',1005,162,37,1,P.white,'left');
