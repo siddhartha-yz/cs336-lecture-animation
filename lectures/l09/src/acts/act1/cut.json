@@ -16,893 +16,2354 @@
     {
       "id": "borrowed_month",
       "kind": "body",
-      "title": "borrowed month",
-      "apparatus": "lanes",
+      "title": "一万张卡与一个月",
+      "apparatus": "course-map-and-chip-lattice",
       "frames": 1818,
       "stableFrames": [
-        845,
-        1545
+        185,
+        575,
+        884,
+        1269,
+        1477,
+        1755
       ],
       "cues": {
-        "focus": 805,
+        "welcome": 10,
+        "lecture": 69,
+        "stanford": 127,
+        "course": 159,
+        "recap": 221,
+        "systems": 351,
+        "scaling": 397,
+        "inference": 497,
+        "next": 537,
+        "advanced": 627,
+        "mu": 697,
+        "optimizers": 729,
+        "premise": 805,
+        "scenario": 915,
+        "suppose": 1010,
+        "friend": 1059,
+        "chips": 1147,
+        "nvidia": 1209,
+        "b200": 1241,
+        "month": 1299,
+        "task": 1339,
+        "model": 1431,
+        "infra": 1541,
+        "ready": 1611,
+        "pretrain": 1687,
+        "dataset": 1749,
         "speechEnd": 1818
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "welcome",
+          "word": "Welcome",
+          "wordFrame": 10,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lecture",
+          "word": "Lecture Nine",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stanford",
+          "word": "Stanford",
+          "wordFrame": 127,
+          "kind": "highlight"
+        },
+        {
+          "cue": "course",
+          "word": "CS336",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recap",
+          "word": "Today",
+          "wordFrame": 221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "systems",
+          "word": "systems",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling laws",
+          "wordFrame": 397,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next lecture",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "advanced",
+          "word": "advanced topics",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mu",
+          "word": "mu P",
+          "wordFrame": 697,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizers",
+          "word": "optimizers",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "premise",
           "word": "Scaling laws",
           "wordFrame": 805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scenario",
+          "word": "concrete scenario",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "suppose",
+          "word": "Suppose",
+          "wordFrame": 1010,
+          "kind": "highlight"
+        },
+        {
+          "cue": "friend",
+          "word": "wealthy friend",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chips",
+          "word": "ten thousand",
+          "wordFrame": 1147,
+          "kind": "number"
+        },
+        {
+          "cue": "nvidia",
+          "word": "NVIDIA",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b200",
+          "word": "B200",
+          "wordFrame": 1241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "month",
+          "word": "month",
+          "wordFrame": 1299,
+          "kind": "number"
+        },
+        {
+          "cue": "task",
+          "word": "asks you",
+          "wordFrame": 1339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "open-source",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infra",
+          "word": "infrastructure",
+          "wordFrame": 1541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ready",
+          "word": "ready",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pretrain",
+          "word": "pretraining",
+          "wordFrame": 1687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataset",
+          "word": "dataset",
+          "wordFrame": 1749,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           10,
-          208,
+          221,
           "欢迎回到斯坦福 CS336 第九讲。"
         ],
         [
-          208,
-          480,
-          "今天我们暂时离开系统底层，先讲缩放定律基础，"
+          221,
+          397,
+          "今天我们暂时离开系统底层，"
         ],
         [
-          480,
-          781,
-          "下一讲穿插推理，之后再回到 μP 与优化器等进阶专题。"
+          397,
+          497,
+          "先讲缩放定律基础，"
         ],
         [
-          781,
-          993,
+          497,
+          627,
+          "下一讲穿插推理，"
+        ],
+        [
+          627,
+          805,
+          "之后再回到 μP 与优化器等进阶专题。"
+        ],
+        [
+          805,
+          1010,
           "缩放定律的价值在一个具体场景里很快就会浮现。"
         ],
         [
-          993,
-          1131,
+          1010,
+          1147,
           "假设你有一位非常富有的朋友，"
         ],
         [
-          1131,
-          1324,
-          "借给你一万张 NVIDIA B200 GPU 为期一个月，"
+          1147,
+          1299,
+          "借给你一万张 NVIDIA B200 GPU "
         ],
         [
-          1324,
-          1524,
+          1299,
+          1339,
+          "为期一个月，"
+        ],
+        [
+          1339,
+          1541,
           "请你训出一个出色的开源语言模型。"
         ],
         [
-          1524,
-          1631,
+          1541,
+          1641,
           "此时你的基础设施团队已经就位，"
         ],
         [
-          1631,
+          1641,
           1818,
           "手里也已经备好高质量的预训练数据集。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "which_run_to_start",
       "kind": "body",
-      "title": "which run to start",
-      "apparatus": "lanes",
+      "title": "先启动哪次训练",
+      "apparatus": "transformer-and-frontier",
       "frames": 1655,
       "stableFrames": [
-        769,
-        1407
+        310,
+        760,
+        1150,
+        1620
       ],
       "cues": {
-        "focus": 729,
+        "start": 22,
+        "big": 79,
+        "choices": 159,
+        "architecture": 229,
+        "hyper": 279,
+        "risk": 356,
+        "single": 411,
+        "millions": 507,
+        "serious": 607,
+        "copy": 879,
+        "literature": 1017,
+        "baseline": 1119,
+        "frontier": 1269,
+        "repeat": 1345,
+        "beat": 1429,
+        "target": 1479,
+        "engage": 1526,
+        "scaling": 1587,
         "speechEnd": 1655
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "big run",
-          "wordFrame": 729,
+          "cue": "start",
+          "word": "Now",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "big",
+          "word": "big model",
+          "wordFrame": 79,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choices",
+          "word": "huge choices",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "architecture",
+          "word": "architecture",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hyper",
+          "word": "hyperparameters",
+          "wordFrame": 279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "risk",
+          "word": "scary",
+          "wordFrame": 356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single run",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "millions",
+          "word": "millions",
+          "wordFrame": 507,
+          "kind": "number"
+        },
+        {
+          "cue": "serious",
+          "word": "serious way",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy",
+          "word": "copy",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "literature",
+          "word": "literature",
+          "wordFrame": 1017,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "baseline settings",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "copy",
+          "wordFrame": 1345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beat",
+          "word": "beat",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "best models",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engage",
+          "word": "engage",
+          "wordFrame": 1526,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling",
+          "wordFrame": 1587,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          125,
+          134,
           "现在你要动手训练一个大模型，"
         ],
         [
-          125,
-          339,
+          134,
+          356,
           "立刻面临架构与超参数等一大堆棘手抉择。"
         ],
         [
-          339,
-          596,
+          356,
+          547,
           "单次训练动辄可能耗资数百万美元，"
         ],
         [
-          596,
-          663,
+          547,
+          607,
           "盲目拍脑袋令人心惊胆战，"
         ],
         [
-          663,
-          830,
+          607,
+          852,
           "你必须拿出严肃的办法来确保这次大训练真正成功。"
         ],
         [
-          830,
-          1066,
+          852,
+          1077,
           "当然，你可以直接从既有文献里照搬公认的最佳实践，"
         ],
         [
-          1066,
-          1204,
+          1077,
+          1222,
           "随手挑几组基线设置起步。"
         ],
         [
-          1204,
-          1305,
+          1222,
+          1317,
           "可一旦站到前沿，"
         ],
         [
-          1305,
-          1516,
+          1317,
+          1526,
           "光靠照抄别人的选择绝不可能超越当下顶尖模型，"
         ],
         [
-          1516,
+          1526,
           1655,
           "你必须真正深入缩放规律。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "price_of_a_sweep",
       "kind": "body",
-      "title": "price of a sweep",
-      "apparatus": "lanes",
+      "title": "扫参的价钱",
+      "apparatus": "shared-compute-ledger",
       "frames": 1711,
       "stableFrames": [
-        823,
-        1454
+        245,
+        806,
+        1238,
+        1660
       ],
       "cues": {
-        "focus": 783,
+        "scaling": 8,
+        "paradigm": 107,
+        "labs": 257,
+        "rule": 533,
+        "small": 615,
+        "predict": 704,
+        "large": 783,
+        "naive": 870,
+        "budget": 975,
+        "runOne": 1011,
+        "runTwo": 1065,
+        "runThree": 1125,
+        "runFour": 1203,
+        "waste": 1311,
+        "instead": 1359,
+        "tune": 1449,
+        "cheap": 1497,
+        "lock": 1539,
+        "project": 1599,
+        "choices": 1647,
+        "land": 1685,
         "speechEnd": 1711
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "scaling",
+          "word": "Scaling",
+          "wordFrame": 8,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paradigm",
+          "word": "paradigm",
+          "wordFrame": 107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "labs",
+          "word": "labs",
+          "wordFrame": 257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rule",
+          "word": "predictive",
+          "wordFrame": 533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small-scale",
+          "wordFrame": 615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predict",
+          "word": "extrapolating",
+          "wordFrame": 704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
           "word": "large-scale",
           "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "naive",
+          "word": "naive",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runOne",
+          "word": "multiple",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runTwo",
+          "word": "runs",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runThree",
+          "word": "hyperparameters",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runFour",
+          "word": "full",
+          "wordFrame": 1203,
+          "kind": "highlight"
+        },
+        {
+          "cue": "waste",
+          "word": "wasteful",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instead",
+          "word": "Instead",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "optimization",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cheap",
+          "word": "cheaply",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
+          "word": "small",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "project",
+          "word": "extrapolate",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choices",
+          "word": "choices",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "land",
+          "word": "upward",
+          "wordFrame": 1685,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           8,
-          145,
+          155,
           "缩放定律已经成为极其强大的范式，"
         ],
         [
-          145,
-          286,
+          155,
+          296,
           "在各大顶尖实验室里几乎成了一种生活方式，"
         ],
         [
-          286,
-          430,
+          296,
+          454,
           "尽管它们在实践中往往相当棘手。"
         ],
         [
-          430,
-          591,
+          454,
+          615,
           "说到底，缩放定律就是一套简洁的预测规则，"
         ],
         [
-          591,
-          851,
+          615,
+          870,
           "用来把小规模模型的性能与行为外推到大尺度上。"
         ],
         [
-          851,
-          1087,
+          870,
+          1097,
           "最朴素的做法是把庞大预算花在多次超大训练上，"
         ],
         [
-          1087,
-          1341,
+          1097,
+          1359,
           "直接在全规模调优超参数，但这实在太浪费算力。"
         ],
         [
-          1341,
-          1587,
+          1359,
+          1599,
           "相反，我们希望把所有调优都低成本地留在小规模完成，"
         ],
         [
-          1587,
+          1599,
           1711,
           "再把这些选择精准外推上去。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "what_extrapolates",
       "kind": "body",
-      "title": "what extrapolates",
-      "apparatus": "lanes",
+      "title": "哪些规律能够外推",
+      "apparatus": "measured-and-extrapolated-recipes",
       "frames": 1829,
       "stableFrames": [
-        877,
-        1555
+        380,
+        781,
+        1250,
+        1738
       ],
       "cues": {
-        "focus": 837,
+        "bridge": 11,
+        "small": 139,
+        "large": 205,
+        "tied": 259,
+        "robust": 331,
+        "hold": 487,
+        "confidence": 555,
+        "tune": 607,
+        "cross": 711,
+        "engineer": 799,
+        "history": 1149,
+        "classic": 1425,
+        "empirical": 1546,
+        "decades": 1717,
         "speechEnd": 1829
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "view",
-          "wordFrame": 837,
+          "cue": "bridge",
+          "word": "That",
+          "wordFrame": 11,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small",
+          "wordFrame": 139,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "large",
+          "wordFrame": 205,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tied",
+          "word": "tied",
+          "wordFrame": 259,
+          "kind": "highlight"
+        },
+        {
+          "cue": "robust",
+          "word": "robust",
+          "wordFrame": 331,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hold",
+          "word": "hold",
+          "wordFrame": 487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "confidence",
+          "word": "confidence",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "optimizing",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "word": "scaling",
+          "wordFrame": 711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engineer",
+          "word": "engineering",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "background",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classic",
+          "word": "classical",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empirical",
+          "word": "empirical",
+          "wordFrame": 1546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decades",
+          "word": "decades",
+          "wordFrame": 1717,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           11,
-          129,
+          139,
           "这套缩放策略能够奏效，"
         ],
         [
-          129,
-          385,
+          139,
+          403,
           "前提是小规模与大规模之间存在简洁而稳健的规律联系。"
         ],
         [
-          385,
-          699,
-          "只要这种规律成立，你就能放心地在小尺度上优化系统，"
+          403,
+          519,
+          "只要这种规律成立，"
         ],
         [
-          699,
-          763,
+          519,
+          711,
+          "你就能放心地在小尺度上优化系统，"
+        ],
+        [
+          711,
+          783,
           "再顺势放大。"
         ],
         [
-          763,
-          915,
+          783,
+          927,
           "这种面向实战的缩放定律工程视角，"
         ],
         [
-          915,
-          1030,
+          927,
+          1056,
           "正是今天整堂课的核心内容。"
         ],
         [
-          1030,
-          1179,
+          1056,
+          1191,
           "不过开工之前，我想先梳理一段来龙去脉，"
         ],
         [
-          1179,
-          1336,
+          1191,
+          1349,
           "因为缩放定律绝不仅仅是最新的前沿范式。"
         ],
         [
-          1336,
-          1537,
+          1349,
+          1546,
           "它与经典机器学习思想紧密相连，"
         ],
         [
-          1537,
+          1546,
           1829,
           "本质上是有着数十年研究积淀的经验样本复杂度。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "empirical_sample_complexity",
       "kind": "body",
-      "title": "empirical sample complexity",
-      "apparatus": "lanes",
+      "title": "有限样本的保证",
+      "apparatus": "finite-hypotheses-and-bound",
       "frames": 1561,
       "stableFrames": [
-        757,
-        1327
+        180,
+        550,
+        793,
+        1100,
+        1503
       ],
       "cues": {
-        "focus": 717,
+        "opening": 15,
+        "math": 51,
+        "theory": 201,
+        "model": 327,
+        "unseen": 387,
+        "bound": 439,
+        "finite": 651,
+        "best": 747,
+        "gap": 819,
+        "train": 891,
+        "smooth": 1059,
+        "crucial": 1154,
+        "sample": 1275,
+        "upper": 1389,
+        "grows": 1540,
         "speechEnd": 1561
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "class",
-          "wordFrame": 717,
+          "cue": "opening",
+          "word": "really",
+          "wordFrame": 15,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "math",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "theory",
+          "word": "theory",
+          "wordFrame": 201,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unseen",
+          "word": "new",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "Generalization",
+          "wordFrame": 439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finite",
+          "word": "finite",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "best",
+          "word": "true",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "bounded",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "smooth",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crucial",
+          "word": "Crucially",
+          "wordFrame": 1154,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upper",
+          "word": "upper",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grows",
+          "word": "grows",
+          "wordFrame": 1540,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           5,
-          106,
+          115,
           "我特意在黑板上放进了一点数学，"
         ],
         [
-          106,
-          297,
+          115,
+          327,
           "因为机器学习理论界长久以来都在追问，"
         ],
         [
-          297,
-          422,
+          327,
+          439,
           "一个给定模型类在未见数据上究竟能表现多好。"
         ],
         [
-          422,
-          620,
+          439,
+          651,
           "泛化界正是理论学者交出的经典答卷。"
         ],
         [
-          620,
-          735,
+          651,
+          747,
           "在有限假设类上，"
         ],
         [
-          735,
-          813,
-          "泛化界保证你的真实误差至多"
+          747,
+          978,
+          "泛化界保证你的真实误差至多比训练集误差高出一个受控区间，"
         ],
         [
-          813,
-          964,
-          "比训练集误差高出一个受控区间，"
-        ],
-        [
-          964,
-          1136,
+          978,
+          1154,
           "光滑密度等更复杂的函数类同样有对应上界。"
         ],
         [
-          1136,
-          1318,
+          1154,
+          1347,
           "最重要的是，这些上界直接依赖于样本量，"
         ],
         [
-          1318,
+          1347,
           1561,
           "因此刻画了损失随训练集扩大而收紧的理论上限。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "a_ceiling_and_a_forecast",
       "kind": "body",
-      "title": "a ceiling and a forecast",
-      "apparatus": "lanes",
+      "title": "天花板与落点",
+      "apparatus": "fixed-sample-calipers",
       "frames": 1686,
       "stableFrames": [
-        811,
-        1433
+        255,
+        725,
+        1050,
+        1441
       ],
       "cues": {
-        "focus": 771,
+        "now": 15,
+        "theory": 51,
+        "data": 167,
+        "same": 267,
+        "ceiling": 457,
+        "error": 547,
+        "gap": 663,
+        "classifier": 849,
+        "collect": 1059,
+        "inside": 1191,
+        "curve": 1281,
+        "forecast": 1347,
+        "land": 1455,
+        "scale": 1627,
         "speechEnd": 1686
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "ceiling",
-          "wordFrame": 771,
+          "cue": "now",
+          "word": "Now",
+          "wordFrame": 15,
+          "kind": "highlight"
+        },
+        {
+          "cue": "theory",
+          "word": "theoretical",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "empirical",
+          "wordFrame": 167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "exact",
+          "wordFrame": 267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ceiling",
+          "word": "worst-case",
+          "wordFrame": 457,
+          "kind": "highlight"
+        },
+        {
+          "cue": "error",
+          "word": "test",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "wide",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classifier",
+          "word": "classifier",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collect",
+          "word": "collect",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inside",
+          "word": "gap",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curve",
+          "word": "empirical",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forecast",
+          "word": "forecasts",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "land",
+          "word": "land",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling",
+          "wordFrame": 1627,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           15,
-          251,
-          "现在把理论泛化界与实测学习曲线摆"
+          267,
+          "现在把理论泛化界与实测学习曲线"
         ],
         [
-          251,
-          381,
-          "在同一个样本量下直接对照。"
+          267,
+          405,
+          "摆在同一个样本量下直接对照。"
         ],
         [
-          381,
-          579,
-          "理论界告诉你测试误差"
+          405,
+          663,
+          "理论界告诉你测试误差在最坏情况下可能冲到多高的天花板，"
         ],
         [
-          579,
-          637,
-          "在最坏情况下可能冲到多高的天花板，但在现实里，"
+          663,
+          885,
+          "但在现实里，这道上限与分类器实际犯错的水平之间"
         ],
         [
-          637,
-          897,
-          "这道上限与分类器实际犯错的"
+          885,
+          975,
+          "往往隔着很大一段空隙。"
         ],
         [
-          897,
-          942,
-          "水平之间往往隔着很大一段空隙。"
-        ],
-        [
-          942,
-          1125,
+          975,
+          1149,
           "当你要决定值不值得继续收集更多数据时，"
         ],
         [
-          1125,
-          1257,
+          1149,
+          1281,
           "弄清这段空隙里的真实落点至关重要。"
         ],
         [
-          1257,
-          1477,
+          1281,
+          1497,
           "实测学习曲线直接预测真实性能会落在何处，"
         ],
         [
-          1477,
+          1497,
           1686,
           "把抽象样本复杂度变成了实用的数据缩放定律。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "bell_labs_subsamples",
       "kind": "body",
-      "title": "bell labs subsamples",
-      "apparatus": "lanes",
+      "title": "贝尔实验室的子样本",
+      "apparatus": "nested-subsamples-and-floor",
       "frames": 1653,
       "stableFrames": [
-        787,
-        1405
+        349,
+        807,
+        1068,
+        1440
       ],
       "cues": {
-        "focus": 747,
+        "trace": 39,
+        "bell": 213,
+        "year": 267,
+        "authors": 399,
+        "cost": 699,
+        "classifier": 765,
+        "full": 819,
+        "instead": 898,
+        "smaller": 951,
+        "pools": 987,
+        "fit": 1044,
+        "decay": 1137,
+        "estimate": 1170,
+        "target": 1221,
+        "floor": 1365,
+        "modern": 1551,
         "speechEnd": 1653
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "train",
-          "wordFrame": 747,
+          "cue": "trace",
+          "word": "trace",
+          "wordFrame": 39,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bell",
+          "word": "Bell",
+          "wordFrame": 213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "1993",
+          "wordFrame": 267,
+          "kind": "number"
+        },
+        {
+          "cue": "authors",
+          "word": "Cortes",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "expensive",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classifier",
+          "word": "classifiers",
+          "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "huge",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instead",
+          "word": "Instead",
+          "wordFrame": 898,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smaller",
+          "word": "smaller",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pools",
+          "word": "subsamples",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "fit",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "decayed",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimate",
+          "word": "estimated",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "full-dataset",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "floor",
+          "word": "scaling",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modern",
+          "word": "modern",
+          "wordFrame": 1551,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           18,
-          180,
+          213,
           "如果你想追溯史上第一篇缩放定律论文，"
         ],
         [
-          180,
-          353,
+          213,
+          371,
           "一路能回溯到 1993 年的贝尔实验室。"
         ],
         [
-          353,
-          432,
-          "当时 Cortes、"
+          371,
+          537,
+          "当时 Cortes、Vapnik 与同事"
         ],
         [
-          432,
-          655,
-          "Vapnik 与同事正在做极其硬核的机器学习理论研究，"
+          537,
+          699,
+          "正在做极其硬核的机器学习理论研究，"
         ],
         [
-          655,
-          878,
+          699,
+          898,
           "他们指出把分类器直接训在超大数据集上代价太高。"
         ],
         [
-          878,
-          1034,
+          898,
+          1044,
           "于是他们先在较小的子样本集上训练，"
         ],
         [
-          1034,
-          1161,
+          1044,
+          1170,
           "对着误差率的衰减拟合出一条曲线，"
         ],
         [
-          1161,
-          1297,
+          1170,
+          1311,
           "借此估算全量数据下的最终表现。"
         ],
         [
-          1297,
-          1493,
+          1311,
+          1500,
           "这在 1993 年就已经是货真价实的数据缩放定律，"
         ],
         [
-          1493,
+          1500,
           1653,
           "比现代 Transformer 早了整整几十年。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "banko_brill_text",
       "kind": "body",
-      "title": "banko brill text",
-      "apparatus": "lanes",
+      "title": "语境与十亿词",
+      "apparatus": "confusion-slot-and-four-learners",
       "frames": 1963,
       "stableFrames": [
-        925,
-        1669
+        290,
+        805,
+        1265,
+        1558,
+        1835
       ],
       "cues": {
-        "focus": 885,
+        "history": 18,
+        "collect": 171,
+        "more": 207,
+        "tweaks": 351,
+        "performance": 457,
+        "corpus": 609,
+        "banko": 702,
+        "compare": 885,
+        "four": 927,
+        "context": 1029,
+        "choose": 1140,
+        "then": 1191,
+        "than": 1209,
+        "across": 1385,
+        "million": 1449,
+        "billion": 1509,
+        "climbed": 1635,
+        "data": 1761,
+        "improve": 1887,
         "speechEnd": 1963
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "history",
+          "word": "Looking",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collect",
+          "word": "collecting",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "more",
+          "word": "more data",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tweaks",
+          "word": "tweaking",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "performance",
+          "word": "performance",
+          "wordFrame": 457,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corpus",
+          "word": "corpus size",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "banko",
+          "word": "Banko",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
           "word": "comparing",
           "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "context-based",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "picking",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "then",
+          "word": "then",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "than",
+          "word": "than",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "across",
+          "word": "Across",
+          "wordFrame": 1385,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "one million",
+          "wordFrame": 1449,
+          "kind": "number"
+        },
+        {
+          "cue": "billion",
+          "word": "one billion",
+          "wordFrame": 1509,
+          "kind": "number"
+        },
+        {
+          "cue": "climbed",
+          "word": "climbed",
+          "wordFrame": 1635,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        },
+        {
+          "cue": "improve",
+          "word": "improve",
+          "wordFrame": 1887,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           18,
-          88,
-          "翻阅这段历史，"
+          207,
+          "翻阅这段历史，研究者开始思考"
         ],
         [
-          88,
-          295,
-          "研究者开始思考与其把全部精力砸在打磨算法上，"
+          207,
+          457,
+          "与其把全部精力砸在打磨算法上，不如直接去收集更多数据，"
         ],
         [
-          295,
-          448,
-          "不如直接去收集更多数据，"
-        ],
-        [
-          448,
-          672,
+          457,
+          702,
           "因为系统性能会随着语料规模稳定提升。"
         ],
         [
-          672,
-          877,
+          702,
+          885,
           "Banko & Brill 正是 NLP 领域最具代表性的经典文献，"
         ],
         [
-          877,
-          1127,
-          "他们在基于上下文的混淆词辨析任务上"
+          885,
+          1140,
+          "他们在基于上下文的混淆词辨析任务上对比了四种经典学习器，"
         ],
         [
-          1127,
-          1229,
-          "对比了四种经典学习器，"
-        ],
-        [
-          1229,
-          1357,
+          1140,
+          1385,
           "比如在句子里区分 then 与 than。"
         ],
         [
-          1357,
-          1576,
+          1385,
+          1588,
           "从一百万词一路扩充到十亿词，"
         ],
         [
-          1576,
-          1681,
+          1588,
+          1696,
           "四种学习器齐头并进地平滑爬升，"
         ],
         [
-          1681,
+          1696,
           1963,
           "证明数据缩放本身就是提升系统性能的强力路径。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "translation_curve_families",
       "kind": "body",
-      "title": "translation curve families",
-      "apparatus": "lanes",
+      "title": "两族翻译学习曲线",
+      "apparatus": "parallel-corpus-and-bleu",
       "frames": 1794,
       "stableFrames": [
-        859,
-        1525
+        396,
+        797,
+        1269,
+        1517,
+        1710
       ],
       "cues": {
-        "focus": 819,
+        "other": 53,
+        "author": 141,
+        "year": 207,
+        "forms": 369,
+        "corpus": 555,
+        "translation": 645,
+        "bleu": 711,
+        "growing": 789,
+        "fit": 975,
+        "power": 1071,
+        "three": 1251,
+        "four": 1287,
+        "count": 1353,
+        "c": 1389,
+        "a": 1419,
+        "alpha": 1449,
+        "shift": 1479,
+        "cubic": 1544,
+        "quartic": 1599,
+        "predictive": 1731,
         "speechEnd": 1794
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "grew",
-          "wordFrame": 819,
+          "cue": "other",
+          "word": "Other",
+          "wordFrame": 53,
+          "kind": "highlight"
+        },
+        {
+          "cue": "author",
+          "word": "Kolachina",
+          "wordFrame": 141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "2012",
+          "wordFrame": 207,
+          "kind": "number"
+        },
+        {
+          "cue": "forms",
+          "word": "functional",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corpus",
+          "word": "parallel",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "translation",
+          "word": "translation",
+          "wordFrame": 645,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bleu",
+          "word": "BLEU",
+          "wordFrame": 711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "growing",
+          "word": "training",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "landed",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "power-law",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 1251,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1287,
+          "kind": "number"
+        },
+        {
+          "cue": "count",
+          "word": "numbers",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "c",
+          "word": "three",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "a",
+          "word": "four",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alpha",
+          "word": "fitted",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "parameters",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cubic",
+          "word": "cubic",
+          "wordFrame": 1544,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quartic",
+          "word": "fourth-power",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predictive",
+          "word": "highly",
+          "wordFrame": 1731,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           53,
-          132,
+          141,
           "其他 NLP 研究者同样推进了这一方向，"
         ],
         [
-          132,
-          268,
-          "2012 年 Kolachina "
+          141,
+          369,
+          "2012 年 Kolachina 等人专门研究了"
         ],
         [
-          268,
-          489,
-          "等人专门研究了缩放定律的不同候选函数形式。"
+          369,
+          513,
+          "缩放定律的不同候选函数形式。"
         ],
         [
-          489,
-          668,
+          513,
+          677,
           "他们不断增大机器翻译的平行对照语料，"
         ],
         [
-          668,
-          854,
+          677,
+          879,
           "持续追踪 BLEU 分数随训练数据增长的变化趋势。"
         ],
         [
-          854,
-          941,
+          879,
+          975,
           "无论你是否感到意外，"
         ],
         [
-          941,
-          1207,
-          "他们最终落脚的正是今天整堂课"
+          975,
+          1221,
+          "他们最终落脚的正是今天整堂课会反复见到的两类幂律家族，"
         ],
         [
-          1207,
-          1327,
-          "会反复见到的两类幂律家族，名为 Pow3 与 Pow4。"
+          1221,
+          1353,
+          "名为 Pow3 与 Pow4。"
         ],
         [
-          1327,
-          1535,
+          1353,
+          1544,
           "这里的 3 和 4 指的是方程中三个或四个拟合参数，"
         ],
         [
-          1535,
-          1664,
+          1544,
+          1676,
           "绝不代表三次方或四次方增长，"
         ],
         [
-          1664,
+          1676,
           1794,
           "而且两者都展现出了极强的预测能力。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "hestness_speed_accuracy",
       "kind": "body",
-      "title": "hestness speed accuracy",
-      "apparatus": "lanes",
+      "title": "速度如何变成精度",
+      "apparatus": "three-normalized-slopes-and-threshold",
       "frames": 1767,
       "stableFrames": [
-        833,
-        1502
+        302,
+        884,
+        1236,
+        1699
       ],
       "cues": {
-        "focus": 793,
+        "open": 49,
+        "hestness": 141,
+        "year": 219,
+        "origin": 395,
+        "later": 567,
+        "trend": 729,
+        "speech": 793,
+        "translation": 873,
+        "language": 937,
+        "emergence": 1071,
+        "discrete": 1147,
+        "jump": 1251,
+        "smooth": 1285,
+        "compute": 1449,
+        "speed": 1531,
+        "systems": 1611,
+        "accuracy": 1742,
         "speechEnd": 1767
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "open",
+          "word": "Finally",
+          "wordFrame": 49,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hestness",
+          "word": "Hestness",
+          "wordFrame": 141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "2017",
+          "wordFrame": 219,
+          "kind": "number"
+        },
+        {
+          "cue": "origin",
+          "word": "origin",
+          "wordFrame": 395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "later",
+          "word": "2020",
+          "wordFrame": 567,
+          "kind": "number"
+        },
+        {
+          "cue": "trend",
+          "word": "power-law",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speech",
           "word": "speech",
           "wordFrame": 793,
+          "kind": "highlight"
+        },
+        {
+          "cue": "translation",
+          "word": "machine",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
+          "word": "language",
+          "wordFrame": 937,
+          "kind": "highlight"
+        },
+        {
+          "cue": "emergence",
+          "word": "emergence",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discrete",
+          "word": "discrete",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jump",
+          "word": "abruptly",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "smooth",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "training",
+          "wordFrame": 1531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "systems",
+          "word": "optimization",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 1742,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           49,
-          81,
-          "最后，"
+          219,
+          "最后，我每次讲到这里都特别想提"
         ],
         [
-          81,
-          262,
-          "我每次讲到这里都特别想提 2017 "
+          219,
+          307,
+          " 2017 年 Hestness 等人的论文，"
         ],
         [
-          262,
-          303,
-          "年 Hestness 等人的论文，"
+          307,
+          567,
+          "这篇堪称神经缩放起源的前瞻之作远没有得到应有的引用量。"
         ],
         [
-          303,
-          417,
-          "这篇堪称神经缩放起源的"
-        ],
-        [
-          417,
-          502,
-          "前瞻之作远没有得到应有的引用量。"
-        ],
-        [
-          502,
-          679,
+          567,
+          729,
           "早在 2020 年 OpenAI 缩放定律出现前很久，"
         ],
         [
-          679,
-          857,
+          729,
+          873,
           "他们就在语音识别、"
         ],
         [
-          857,
-          1006,
+          873,
+          1071,
           "机器翻译与语言建模多个领域验证了干净的幂律趋势。"
         ],
         [
-          1006,
-          1107,
+          1071,
+          1147,
           "他们甚至早就讨论过涌现现象，"
         ],
         [
-          1107,
-          1341,
-          "指出离散准确率会比平滑下降的损失显得突兀得多。"
+          1147,
+          1251,
+          "指出离散准确率"
         ],
         [
-          1341,
-          1496,
+          1251,
+          1449,
+          "会比平滑下降的损失显得突兀得多。"
+        ],
+        [
+          1449,
+          1531,
           "更关键的是，既然我们按算力缩放，"
         ],
         [
-          1496,
+          1531,
           1767,
           "训练速度与系统优化就会直接转化为更高的准确率。"
         ]
-      ]
+      ],
+      "black_tail": 0
     },
     {
       "id": "why_a_power_law",
       "kind": "question",
-      "title": "why a power law",
-      "apparatus": "lanes",
+      "title": "幂律从何而来",
+      "apparatus": "competing-extrapolants",
       "frames": 1891,
       "stableFrames": [
-        871,
-        1607
+        350,
+        845,
+        1528,
+        1840
       ],
       "cues": {
-        "focus": 831,
+        "tour": 50,
+        "student": 147,
+        "question": 243,
+        "bell": 375,
+        "nlp": 555,
+        "neural": 623,
+        "testing": 801,
+        "power": 909,
+        "pause": 1015,
+        "where": 1107,
+        "curves": 1271,
+        "fit": 1395,
+        "empirical": 1509,
+        "principle": 1575,
+        "justify": 1671,
+        "shape": 1761,
         "speechEnd": 1891
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "equations",
-          "wordFrame": 831,
+          "cue": "tour",
+          "word": "Right",
+          "wordFrame": 50,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "student",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "question",
+          "wordFrame": 243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bell",
+          "word": "1993",
+          "wordFrame": 375,
+          "kind": "number"
+        },
+        {
+          "cue": "nlp",
+          "word": "NLP",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neural",
+          "word": "2017",
+          "wordFrame": 623,
+          "kind": "number"
+        },
+        {
+          "cue": "testing",
+          "word": "testing",
+          "wordFrame": 801,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "power",
+          "wordFrame": 909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pause",
+          "word": "Pause",
+          "wordFrame": 1015,
+          "kind": "highlight"
+        },
+        {
+          "cue": "where",
+          "word": "ask",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curves",
+          "word": "power-law",
+          "wordFrame": 1271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "curve-fitting",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empirical",
+          "word": "empirically",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "principle",
+          "word": "principled",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "justify",
+          "word": "justify",
+          "wordFrame": 1671,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "shape",
+          "wordFrame": 1761,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           50,
-          135,
+          147,
           "这段历史回顾刚刚讲完，"
         ],
         [
-          135,
-          339,
+          147,
+          375,
           "教室里就有同学针对这些曲线抛出了一个一针见血的追问。"
         ],
         [
-          339,
-          519,
+          375,
+          529,
           "从 1993 年贝尔实验室分类器、"
         ],
         [
-          519,
-          730,
+          529,
+          745,
           "经典 NLP 基准测试一直到 2017 年神经网络，"
         ],
         [
-          730,
-          986,
+          745,
+          1015,
           "研究者反复尝试各种方程，结果一次又一次落在了幂律上。"
         ],
         [
-          986,
-          1250,
+          1015,
+          1271,
           "不妨停下来想一想，这些方程究竟从何而来。"
         ],
         [
-          1250,
-          1556,
-          "这些幂律缩放曲线究竟只是凭经验碰巧找到的纯曲线拟合，"
+          1271,
+          1395,
+          "这些幂律缩放曲线究竟只是"
         ],
         [
-          1556,
+          1395,
+          1575,
+          "凭经验碰巧找到的纯曲线拟合，"
+        ],
+        [
+          1575,
           1891,
           "还是背后真有某种严谨原理能解释为何偏偏出现这种形状？"
         ]
       ],
-      "holdFrames": 180
+      "holdFrames": 180,
+      "black_tail": 0
     },
     {
       "id": "candidate_not_commandment",
       "kind": "body",
-      "title": "candidate not commandment",
-      "apparatus": "lanes",
+      "title": "自然候选的边界条件",
+      "apparatus": "empirical-fit-and-limiting-cases",
       "frames": 1845,
       "stableFrames": [
-        885,
-        1568
+        272,
+        772,
+        1269,
+        1510,
+        1725
       ],
       "cues": {
-        "focus": 845,
+        "honest": 13,
+        "history": 51,
+        "fit": 189,
+        "golden": 315,
+        "theory": 591,
+        "candidate": 695,
+        "learning": 813,
+        "rate": 941,
+        "decay": 967,
+        "physics": 1071,
+        "boundary": 1213,
+        "limits": 1247,
+        "valid": 1329,
+        "next": 1447,
+        "modern": 1541,
+        "data": 1569,
+        "power": 1713,
+        "natural": 1826,
         "speechEnd": 1845
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "theorists",
-          "wordFrame": 845,
+          "cue": "honest",
+          "word": "Honestly",
+          "wordFrame": 13,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "historical",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "curve-fitting",
+          "wordFrame": 189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "golden",
+          "word": "golden",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "theory",
+          "word": "theory",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "candidate",
+          "word": "candidate",
+          "wordFrame": 695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learning",
+          "word": "learning",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "rates",
+          "wordFrame": 941,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "decay",
+          "wordFrame": 967,
+          "kind": "highlight"
+        },
+        {
+          "cue": "physics",
+          "word": "Physicists",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "boundary",
+          "wordFrame": 1213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limits",
+          "word": "limits",
+          "wordFrame": 1247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "valid",
+          "word": "plausible",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Next",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modern",
+          "word": "modern",
+          "wordFrame": 1541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "power",
+          "wordFrame": 1713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "natural",
+          "word": "naturally",
+          "wordFrame": 1826,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           13,
-          289,
-          "坦白说，刚才那些历史缩放定律确实都是纯曲线拟合，"
+          189,
+          "坦白说，刚才那些历史缩放定律"
         ],
         [
-          289,
-          515,
+          189,
+          315,
+          "确实都是纯曲线拟合，"
+        ],
+        [
+          315,
+          543,
           "而且并没有任何金科玉律规定幂律是唯一有效的函数族。"
         ],
         [
-          515,
-          796,
+          543,
+          813,
           "即便如此，理论研究依然是发掘候选函数形式的富矿，"
         ],
         [
-          796,
-          1046,
+          813,
+          1071,
           "因为学习理论学者一直在研究误差率如何随样本量衰减。"
         ],
         [
-          1046,
-          1160,
+          1071,
+          1179,
           "物理学家同样非常擅长这套方法，"
         ],
         [
-          1160,
-          1422,
+          1179,
+          1447,
           "他们通过考察边界极限行为就能筛出合理的缩放方程。"
         ],
         [
-          1422,
-          1631,
+          1447,
+          1647,
           "接下来第二幕，我们将切入现代数据缩放定律，"
         ],
         [
-          1631,
+          1647,
           1845,
           "一步步看清幂律为何如此自然地涌现。"
         ]
-      ]
+      ],
+      "black_tail": 0
     }
   ]
 }

@@ -1,28 +1,32 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, Stage, ease} from './geometry';
+import {borrowedMonth, whichRun, sweep} from './budget';
+import {bridge, finiteClass, ceiling, bellLabs} from './learning';
+import {bankoBrill, translation, hestness} from './language';
+import {whyPower, candidate} from './candidates';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "borrowed_month":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S01","60 fps"),
-  "which_run_to_start":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S02","60 fps"),
-  "price_of_a_sweep":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S03","60 fps"),
-  "what_extrapolates":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S04","60 fps"),
-  "empirical_sample_complexity":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S05","60 fps"),
-  "a_ceiling_and_a_forecast":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S06","60 fps"),
-  "bell_labs_subsamples":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S07","60 fps"),
-  "banko_brill_text":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S08","60 fps"),
-  "translation_curve_families":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S09","60 fps"),
-  "hestness_speed_accuracy":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S10","60 fps"),
-  "why_a_power_law":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S11","Question ?"),
-  "candidate_not_commandment":(g,b)=>placeholder(g,b,"L09 \u00b7 A1S12","60 fps"),
+const scenes:Record<string,(g:Stage,b:Clock)=>void>={
+  borrowed_month:borrowedMonth,
+  which_run_to_start:whichRun,
+  price_of_a_sweep:sweep,
+  what_extrapolates:bridge,
+  empirical_sample_complexity:finiteClass,
+  a_ceiling_and_a_forecast:ceiling,
+  bell_labs_subsamples:bellLabs,
+  banko_brill_text:bankoBrill,
+  translation_curve_families:translation,
+  hestness_speed_accuracy:hestness,
+  why_a_power_law:whyPower,
+  candidate_not_commandment:candidate,
 };
-export const paintAct1 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+export function paintAct1(g:Stage,b:Clock,row:Shot) {
+  scenes[row.id](g,b);
+  // Clear retired type before the shared geometry dissolve. The question and the
+  // axes between the bound and its measurement stay registered on their last pose.
+  if(row.kind==='question'||b.remaining>21)return;
+  const a=ease((b.remaining-1)/20);
+  for(const mark of g.items){
+    if(mark.kind==='text'&&!(row.id==='empirical_sample_complexity'&&
+        (mark.value==='Error ε'||mark.value==='Training Samples m')))mark.a*=a;
+  }
+}
