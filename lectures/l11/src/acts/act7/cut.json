@@ -17,21 +17,144 @@
       "id": "one_example_one_outer_product",
       "kind": "body",
       "title": "one example one outer product",
-      "apparatus": "lanes",
       "frames": 2009,
+      "apparatus": "Outer product",
       "stableFrames": [
-        949,
-        1708
+        160,
+        628,
+        996,
+        1260,
+        1555,
+        1912
       ],
       "cues": {
-        "focus": 909,
+        "open": 13,
+        "derive": 111,
+        "invariant": 279,
+        "layer": 387,
+        "example": 531,
+        "sgd": 627,
+        "gradient": 849,
+        "matrix": 909,
+        "outer": 1035,
+        "backward": 1107,
+        "column": 1221,
+        "incoming": 1281,
+        "transpose": 1407,
+        "multiply": 1479,
+        "step": 1581,
+        "rank": 1755,
+        "aligned": 1857,
+        "input": 1941,
         "speechEnd": 2009
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "open",
+          "word": "Welcome",
+          "wordFrame": 13,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derive",
+          "word": "derive",
+          "wordFrame": 111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invariant",
+          "word": "Invariant A two",
+          "wordFrame": 279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "Stay",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "word": "single-example",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sgd",
+          "word": "gradient descent",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "word": "loss gradient",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
           "word": "matrix G",
           "wordFrame": 909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outer",
+          "word": "outer product",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backpropagated",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "column",
+          "word": "vector g",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "incoming",
+          "word": "incoming",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transpose",
+          "word": "transpose",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "Multiply",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "eta",
+          "wordFrame": 1581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "word": "rank-one",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aligned",
+          "word": "aligned",
+          "wordFrame": 1857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "input vector h",
+          "wordFrame": 1941,
           "kind": "highlight"
         }
       ],
@@ -43,56 +166,56 @@
         ],
         [
           96,
-          270,
-          "这里我们要顺着第二条不变量推导出 "
+          235,
+          "这里我们要顺着第二条不变量"
         ],
         [
-          270,
-          362,
-          "μP 的分层学习率法则。"
+          235,
+          387,
+          "推导出 μP 的分层学习率法则。"
         ],
         [
-          362,
-          510,
+          387,
+          531,
           "继续留在刚才的深层线性层里，"
         ],
         [
-          510,
-          714,
+          531,
+          742,
           "执行一次单样本随机梯度下降更新。"
         ],
         [
-          714,
-          823,
+          742,
+          849,
           "针对单个训练样本，"
         ],
         [
-          823,
-          1104,
-          "损失对权重矩阵 W 的梯度矩阵 G 恰好等于反"
+          849,
+          1107,
+          "损失对权重矩阵 W 的梯度矩阵 G 恰好等于"
         ],
         [
-          1104,
-          1264,
-          "向传回的输出梯度向量 g 与前"
+          1107,
+          1281,
+          "反向传回的输出梯度向量 g 与"
         ],
         [
-          1264,
-          1456,
-          "向输入激活向量 h 转置的外积。"
+          1281,
+          1479,
+          "前向输入激活向量 h 转置的外积。"
         ],
         [
-          1456,
-          1596,
+          1479,
+          1602,
           "再乘上负学习率，"
         ],
         [
-          1596,
-          1840,
+          1602,
+          1857,
           "权重更新矩阵德尔塔 W 同样是一张秩为一的外积矩阵，"
         ],
         [
-          1840,
+          1857,
           2009,
           "它的行空间天然死死对准了旧输入激活向量 h。"
         ]
@@ -102,84 +225,169 @@
       "id": "expand_the_new_activation",
       "kind": "body",
       "title": "expand the new activation",
-      "apparatus": "lanes",
       "frames": 1895,
+      "apparatus": "Distributive expansion",
       "stableFrames": [
-        888,
-        1611
+        160,
+        487,
+        790,
+        1040,
+        1420,
+        1790
       ],
       "cues": {
-        "focus": 848,
+        "open": 22,
+        "write": 389,
+        "weights": 457,
+        "newWeight": 489,
+        "oldInput": 567,
+        "inputShift": 603,
+        "subtract": 672,
+        "expand": 848,
+        "brackets": 885,
+        "three": 925,
+        "propagatedTerm": 1038,
+        "weightTerm": 1302,
+        "cross": 1560,
+        "shifted": 1837,
         "speechEnd": 1895
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "Write",
+          "wordFrame": 389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "W plus",
+          "wordFrame": 457,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newWeight",
+          "word": "Delta W",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oldInput",
+          "word": "h plus",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inputShift",
+          "word": "Delta h",
+          "wordFrame": 603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subtract",
+          "word": "subtract",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
           "word": "Expanding",
           "wordFrame": 848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "brackets",
+          "word": "brackets",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "propagatedTerm",
+          "word": "W times",
+          "wordFrame": 1038,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weightTerm",
+          "word": "Delta W",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "word": "cross term",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shifted",
+          "word": "shifted input",
+          "wordFrame": 1837,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          195,
+          192,
           "现在看所有层同步更新权重之后，"
         ],
         [
-          195,
-          362,
+          192,
+          389,
           "这一层的输出激活究竟变化了多少。"
         ],
         [
-          362,
-          525,
-          "把新输出写成新权重矩阵 W 加德尔塔 W 作"
+          389,
+          560,
+          "把新输出写成新权重矩阵 W 加德尔塔 W 作用在"
         ],
         [
-          525,
-          660,
-          "用在新输入激活向量 h 加德尔塔 h 上，"
+          560,
+          664,
+          "新输入激活向量 h 加德尔塔 h 上，"
         ],
         [
-          660,
-          826,
+          664,
+          848,
           "再减去原来的旧输出 W 乘 h。"
         ],
         [
-          826,
-          1022,
+          848,
+          1038,
           "展开括号立刻冒出三项清清楚楚的贡献，"
         ],
         [
-          1022,
-          1124,
-          "第一项 W 乘德尔塔 h 代表"
+          1038,
+          1302,
+          "第一项 W 乘德尔塔 h 代表从前面各层传导过来的激活漂移，"
         ],
         [
-          1124,
-          1286,
-          "从前面各层传导过来的激活漂移，"
+          1302,
+          1550,
+          "第二项德尔塔 W 乘 h 是本层权重更新直接打在旧输入上的效果，"
         ],
         [
-          1286,
-          1470,
-          "第二项德尔塔 W 乘 h 是本层权重"
+          1550,
+          1779,
+          "第三项德尔塔 W 乘德尔塔 h 则是新权重更新"
         ],
         [
-          1470,
-          1548,
-          "更新直接打在旧输入上的效果，"
-        ],
-        [
-          1548,
-          1721,
-          "第三项德尔塔 W 乘德尔塔 h 则是新权重"
-        ],
-        [
-          1721,
+          1779,
           1895,
-          "更新撞上新输入漂移的交叉项。"
+          "撞上新输入漂移的交叉项。"
         ]
       ]
     },
@@ -187,160 +395,363 @@
       "id": "how_big_must_the_update_be",
       "kind": "question",
       "title": "how big must the update be",
-      "apparatus": "lanes",
       "frames": 1771,
+      "holdFrames": 180,
+      "apparatus": "Magnitude balance",
       "stableFrames": [
-        851,
-        1505
+        170,
+        440,
+        715,
+        967,
+        1260,
+        1700
       ],
       "cues": {
-        "focus": 811,
+        "open": 23,
+        "three": 51,
+        "induction": 147,
+        "hypothesis": 222,
+        "input": 365,
+        "shift": 411,
+        "rootP": 537,
+        "aOne": 604,
+        "propagatedTerm": 687,
+        "rootQ": 939,
+        "assume": 1018,
+        "cancellation": 1059,
+        "sum": 1131,
+        "ask": 1179,
+        "direct": 1449,
+        "mixed": 1533,
+        "endTarget": 1719,
         "speechEnd": 1771
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "neatly",
-          "wordFrame": 811,
+          "cue": "open",
+          "word": "Look",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three terms",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "induction",
+          "word": "induction",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hypothesis",
+          "word": "inductive hypothesis",
+          "wordFrame": 222,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "both h",
+          "wordFrame": 365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "Delta h",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rootP",
+          "word": "root p",
+          "wordFrame": 537,
+          "kind": "number"
+        },
+        {
+          "cue": "aOne",
+          "word": "Thanks",
+          "wordFrame": 604,
+          "kind": "highlight"
+        },
+        {
+          "cue": "propagatedTerm",
+          "word": "first term",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rootQ",
+          "word": "root q",
+          "wordFrame": 939,
+          "kind": "number"
+        },
+        {
+          "cue": "assume",
+          "word": "Assuming",
+          "wordFrame": 1018,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancellation",
+          "word": "weird cancellations",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "three terms",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "what operator norm",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "Delta W times h",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixed",
+          "word": "Delta h",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "endTarget",
+          "word": "root q",
+          "wordFrame": 1719,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          201,
+          223,
           "借着数学归纳法盯紧眼前这三项。"
         ],
         [
-          201,
-          358,
+          223,
+          365,
           "根据前层归纳假设，"
         ],
         [
-          358,
-          452,
-          "旧输入向量 h 与输入漂移"
+          365,
+          604,
+          "旧输入向量 h 与输入漂移向量德尔塔 h 的欧几里得范数都处在根号 p 量级。"
         ],
         [
-          452,
-          584,
-          "向量德尔塔 h 的欧几里得范数都处在根号 p 量级。"
-        ],
-        [
-          584,
-          681,
+          604,
+          687,
           "拜第一条不变量所赐，"
         ],
         [
-          681,
-          803,
-          "第一项 W 乘德尔塔 h 已经自动稳稳落"
+          687,
+          867,
+          "第一项 W 乘德尔塔 h 已经自动稳稳落在"
         ],
         [
-          803,
-          994,
-          "在目标量级根号 q 上。"
+          867,
+          1018,
+          "目标量级根号 q 上。"
         ],
         [
-          994,
-          1168,
+          1018,
+          1179,
           "假定这三项之间不发生诡异的彼此抵消，"
         ],
         [
-          1168,
-          1397,
-          "那么本层权重更新矩阵德尔塔 W "
+          1179,
+          1406,
+          "那么本层权重更新矩阵德尔塔 W 的算子范数究竟必须达到什么量级，"
         ],
         [
-          1397,
-          1484,
-          "的算子范数究竟必须达到什么量级，"
-        ],
-        [
-          1484,
-          1561,
-          "才能让剩下的德尔塔 W 乘 h 与德尔塔 "
-        ],
-        [
-          1561,
+          1406,
           1771,
-          "W 乘德尔塔 h 两项也恰好命中根号 q？"
+          "才能让剩下的德尔塔 W 乘 h 与德尔塔 W 乘德尔塔 h 两项也恰好命中根号 q？"
         ]
-      ],
-      "holdFrames": 180
+      ]
     },
     {
       "id": "match_the_update_norm",
       "kind": "body",
       "title": "match the update norm",
-      "apparatus": "lanes",
       "frames": 1925,
+      "apparatus": "Singular direction",
       "stableFrames": [
-        920,
-        1636
+        168,
+        543,
+        807,
+        1110,
+        1418,
+        1840
       ],
       "cues": {
-        "focus": 880,
+        "open": 19,
+        "rank": 115,
+        "singular": 209,
+        "aligns": 273,
+        "input": 327,
+        "product": 383,
+        "full": 519,
+        "equality": 657,
+        "rootP": 955,
+        "rootQ": 1089,
+        "solve": 1155,
+        "forced": 1251,
+        "ratio": 1311,
+        "same": 1635,
+        "init": 1839,
         "speechEnd": 1925
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Since",
-          "wordFrame": 880,
+          "cue": "open",
+          "word": "Because",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "word": "rank-one",
+          "wordFrame": 115,
+          "kind": "highlight"
+        },
+        {
+          "cue": "singular",
+          "word": "right singular",
+          "wordFrame": 209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aligns",
+          "word": "aligns",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "with h",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "the product",
+          "wordFrame": 383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full spectral",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equality",
+          "word": "equal to",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rootP",
+          "word": "order root p",
+          "wordFrame": 955,
+          "kind": "number"
+        },
+        {
+          "cue": "rootQ",
+          "word": "order root q",
+          "wordFrame": 1089,
+          "kind": "number"
+        },
+        {
+          "cue": "solve",
+          "word": "operator norm",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forced",
+          "word": "forced to",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "square root",
+          "wordFrame": 1311,
+          "kind": "number"
+        },
+        {
+          "cue": "same",
+          "word": "exact same",
+          "wordFrame": 1635,
+          "kind": "highlight"
+        },
+        {
+          "cue": "init",
+          "word": "initial weight",
+          "wordFrame": 1839,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           19,
-          201,
+          209,
           "正因为德尔塔 W 是秩为一的外积矩阵，"
         ],
         [
-          201,
-          365,
+          209,
+          383,
           "它的右奇异方向直接跟旧输入向量 h 严丝合缝对齐，"
         ],
         [
-          365,
-          611,
+          383,
+          625,
           "所以乘积德尔塔 W 乘 h 吃满了全部谱拉伸，"
         ],
         [
-          611,
-          863,
+          625,
+          880,
           "其范数精确等于德尔塔 W 的算子范数乘以 h 的范数。"
         ],
         [
-          863,
-          1005,
+          880,
+          1011,
           "既然 h 的范数是根号 p 量级，"
         ],
         [
-          1005,
-          1138,
+          1011,
+          1155,
           "而输出必须命中根号 q 量级，"
         ],
         [
-          1138,
-          1436,
-          "德尔塔 W 的算子范数就被死死锁定为根号下 q 除以 p。"
+          1155,
+          1279,
+          "德尔塔 W 的算子范数就被死死"
         ],
         [
-          1436,
-          1521,
-          "惊人的是，"
+          1279,
+          1461,
+          "锁定为根号下 q 除以 p。"
         ],
         [
-          1521,
-          1677,
-          "权重更新矩阵必须满足跟初始化权重矩阵一模一样的"
+          1461,
+          1660,
+          "惊人的是，权重更新矩阵必须满足"
         ],
         [
-          1677,
+          1660,
           1925,
-          "扇出比扇入谱条件。"
+          "跟初始化权重矩阵一模一样的扇出比扇入谱条件。"
         ]
       ]
     },
@@ -348,77 +759,191 @@
       "id": "ask_for_loss_progress",
       "kind": "body",
       "title": "ask for loss progress",
-      "apparatus": "lanes",
       "frames": 1971,
+      "apparatus": "Loss tangent and reciprocal scales",
       "stableFrames": [
-        907,
-        1675
+        155,
+        483,
+        826,
+        1080,
+        1450,
+        1920
       ],
       "cues": {
-        "focus": 867,
+        "open": 29,
+        "norm": 72,
+        "assumption": 286,
+        "airtight": 471,
+        "demand": 618,
+        "order": 744,
+        "loss": 855,
+        "projection": 943,
+        "gradient": 1039,
+        "update": 1090,
+        "because": 1168,
+        "opposed": 1389,
+        "frobenius": 1515,
+        "product": 1632,
+        "reciprocal": 1737,
+        "root": 1895,
         "speechEnd": 1971
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "approximated",
-          "wordFrame": 867,
+          "cue": "open",
+          "word": "To",
+          "wordFrame": 29,
           "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "update",
+          "wordFrame": 72,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assumption",
+          "word": "assumption",
+          "wordFrame": 286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "airtight",
+          "word": "airtight",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "demand",
+          "word": "Demand",
+          "wordFrame": 618,
+          "kind": "highlight"
+        },
+        {
+          "cue": "order",
+          "word": "order-one",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "loss",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "projection",
+          "word": "inner",
+          "wordFrame": 943,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "word": "G",
+          "wordFrame": 1039,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "Delta",
+          "wordFrame": 1090,
+          "kind": "highlight"
+        },
+        {
+          "cue": "because",
+          "word": "Because",
+          "wordFrame": 1168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opposed",
+          "word": "opposite",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frobenius",
+          "word": "Frobenius",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "product",
+          "wordFrame": 1632,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reciprocal",
+          "word": "forcing",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "root",
+          "word": "root",
+          "wordFrame": 1895,
+          "kind": "number"
         }
       ],
       "captions": [
         [
           29,
-          186,
+          228,
           "要把这个更新范数换算成显式学习率，"
         ],
         [
-          186,
-          288,
+          228,
+          318,
           "还得再补最后一条假设，"
         ],
         [
-          288,
-          464,
+          318,
+          471,
           "老实说这也是整套推导里数学上最不严密、"
         ],
         [
-          464,
+          471,
           618,
           "最带物理拍脑袋色彩的一步。"
         ],
         [
           618,
-          733,
+          711,
           "我们要求走完这一步梯度更新"
         ],
         [
-          733,
-          865,
+          711,
+          867,
           "能带来一阶量级的真实损失下降，"
         ],
         [
-          865,
+          867,
+          1068,
+          "也就是梯度矩阵 G 与更新矩阵"
+        ],
+        [
+          1068,
           1168,
-          "也就是梯度矩阵 G 与更新矩阵德尔塔 W 的内积维持一阶。"
+          "德尔塔 W 的内积维持一阶。"
         ],
         [
           1168,
-          1320,
-          "由于在单样本随机梯度下降里 G "
+          1365,
+          "由于在单样本随机梯度下降里 G 与德尔塔 W 同为秩一矩阵"
         ],
         [
-          1320,
-          1520,
-          "与德尔塔 W 同为秩一矩阵且方向严格相反，"
+          1365,
+          1501,
+          "且方向严格相反，"
         ],
         [
-          1520,
-          1690,
+          1501,
+          1737,
           "它们的内积就等于各自算子范数的乘积，"
         ],
         [
-          1690,
+          1737,
           1971,
           "从而逼出梯度算子范数必须按根号下 p 除以 q 缩放。"
         ]
@@ -428,77 +953,198 @@
       "id": "solve_for_the_layer_rate",
       "kind": "body",
       "title": "solve for the layer rate",
-      "apparatus": "lanes",
       "frames": 1896,
+      "apparatus": "Layer rate quotient",
       "stableFrames": [
-        898,
-        1612
+        148,
+        502,
+        800,
+        1050,
+        1370,
+        1868
       ],
       "cues": {
-        "focus": 858,
+        "open": 23,
+        "divide": 36,
+        "numerator": 90,
+        "denominator": 186,
+        "since": 418,
+        "solve": 588,
+        "radical": 882,
+        "reciprocal": 1002,
+        "yield": 1098,
+        "sgd": 1140,
+        "ratio": 1284,
+        "fanOut": 1362,
+        "adam": 1548,
+        "coordinate": 1590,
+        "shifts": 1704,
+        "adamRate": 1764,
+        "fanIn": 1848,
         "speechEnd": 1896
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "divides",
-          "wordFrame": 858,
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 23,
           "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 36,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numerator",
+          "word": "update",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "denominator",
+          "word": "gradient",
+          "wordFrame": 186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "since",
+          "word": "Since",
+          "wordFrame": 418,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solve",
+          "word": "solving",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "radical",
+          "word": "square",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reciprocal",
+          "word": "square",
+          "wordFrame": 1002,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yield",
+          "word": "yielding",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sgd",
+          "word": "SGD",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "q",
+          "wordFrame": 1284,
+          "kind": "number"
+        },
+        {
+          "cue": "fanOut",
+          "word": "fan-out",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adam",
+          "word": "Adam",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coordinate",
+          "word": "coordinate-wise",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shifts",
+          "word": "shifts",
+          "wordFrame": 1704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adamRate",
+          "word": "cleanly",
+          "wordFrame": 1764,
+          "kind": "number"
+        },
+        {
+          "cue": "fanIn",
+          "word": "fan-in",
+          "wordFrame": 1848,
+          "kind": "number"
         }
       ],
       "captions": [
         [
           23,
-          254,
-          "现在拿目标更新算子范数直接除以刚才算出的"
+          180,
+          "现在拿目标更新算子范数直接除以"
         ],
         [
-          254,
-          400,
-          "梯度算子范数，分层学习率公式瞬间落入掌心。"
+          180,
+          278,
+          "刚才算出的梯度算子范数，"
         ],
         [
-          400,
-          579,
+          278,
+          418,
+          "分层学习率公式瞬间落入掌心。"
+        ],
+        [
+          418,
+          588,
           "既然德尔塔 W 等于负学习率乘梯度 G，"
         ],
         [
-          579,
-          846,
+          588,
+          858,
           "解出学习率等于德尔塔 W 算子范数除以 G 的算子范数，"
         ],
         [
-          846,
-          1082,
+          858,
+          1098,
           "也就是拿根号下 q 除 p 去除以根号下 p 除 q，"
         ],
         [
-          1082,
-          1324,
-          "立刻得到随机梯度下降的分层学习率正比于扇出除以扇入，"
+          1098,
+          1236,
+          "立刻得到随机梯度下降的分层学习率"
         ],
         [
-          1324,
-          1421,
-          "即 q 除以 p。"
+          1236,
+          1439,
+          "正比于扇出除以扇入，即 q 除以 p。"
         ],
         [
-          1421,
-          1522,
+          1439,
+          1580,
           "顺手补一句，换成 Adam 优化器后，"
         ],
         [
-          1522,
-          1650,
+          1580,
+          1704,
           "由于逐坐标归一化改写了梯度尺度，"
         ],
         [
-          1650,
-          1757,
+          1704,
+          1820,
           "推导出的最优层学习率会干净地变成扇入分之一，"
         ],
         [
-          1757,
+          1820,
           1896,
           "即一除以 p。"
         ]
@@ -508,79 +1154,179 @@
       "id": "what_moves_under_the_base_rate",
       "kind": "body",
       "title": "what moves under the base rate",
-      "apparatus": "lanes",
       "frames": 2198,
+      "apparatus": "Parameterization comparison",
       "stableFrames": [
-        1025,
-        1868
+        174,
+        485,
+        857,
+        1210,
+        1690,
+        2110
       ],
       "cues": {
-        "focus": 985,
+        "open": 34,
+        "standard": 43,
+        "maximal": 130,
+        "init": 439,
+        "fixed": 667,
+        "drift": 774,
+        "widen": 857,
+        "mup": 919,
+        "minimum": 1164,
+        "layerRate": 1408,
+        "wider": 1565,
+        "smaller": 1691,
+        "derive": 1853,
+        "invariants": 2140,
         "speechEnd": 2198
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "parameterization",
-          "wordFrame": 985,
+          "cue": "open",
+          "word": "Put",
+          "wordFrame": 34,
+          "kind": "highlight"
+        },
+        {
+          "cue": "standard",
+          "word": "standard",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maximal",
+          "word": "maximal",
+          "wordFrame": 130,
+          "kind": "highlight"
+        },
+        {
+          "cue": "init",
+          "word": "initializes",
+          "wordFrame": 439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "same",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "optima",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "widen",
+          "word": "widen",
+          "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mup",
+          "word": "Maximal",
+          "wordFrame": 919,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minimum",
+          "word": "minimum",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layerRate",
+          "word": "Adam",
+          "wordFrame": 1408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wider",
+          "word": "wider",
+          "wordFrame": 1565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smaller",
+          "word": "smaller",
+          "wordFrame": 1691,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derive",
+          "word": "deriving",
+          "wordFrame": 1853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invariants",
+          "word": "invariants",
+          "wordFrame": 2140,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           34,
-          236,
+          277,
           "把标准参数化与最大更新参数化并排摆在一起，"
         ],
         [
-          236,
+          277,
           391,
           "这份反差就能刻进记忆里。"
         ],
         [
           391,
-          547,
+          583,
           "标准训练按根号扇入分之一初始化，"
         ],
         [
-          547,
-          722,
+          583,
+          751,
           "并给全网所有矩阵发同一个全局学习率，"
         ],
         [
-          722,
+          751,
           919,
           "结果网络一加宽最优点就到处漂移。"
         ],
         [
           919,
-          1053,
+          1105,
           "而最大更新参数化在初始化时"
         ],
         [
-          1053,
-          1289,
+          1105,
+          1372,
           "对收缩层额外乘上根号 q 除 p 的保底因子，"
         ],
         [
-          1289,
-          1515,
+          1372,
+          1554,
           "并把 Adam 分层学习率按扇入分之一缩放，"
         ],
         [
-          1515,
+          1554,
           1764,
           "让输入维度越宽的层迈出按比例更克制的步子。"
         ],
         [
           1764,
-          1893,
+          1853,
           "细想一下这有多迷人，"
         ],
         [
-          1893,
+          1853,
+          2023,
+          "直接从无穷宽数学不变量里"
+        ],
+        [
+          2023,
           2198,
-          "直接从无穷宽数学不变量里推演出实战训练算法。"
+          "推演出实战训练算法。"
         ]
       ]
     },
@@ -588,74 +1334,240 @@
       "id": "test_the_transfer",
       "kind": "body",
       "title": "test the transfer",
-      "apparatus": "lanes",
       "frames": 2120,
+      "apparatus": "Validation loss sweep",
       "stableFrames": [
-        1016,
-        1802
+        168,
+        576,
+        950,
+        1298,
+        1630,
+        2060
       ],
       "cues": {
-        "focus": 976,
+        "open": 20,
+        "test": 255,
+        "empirical": 350,
+        "author": 469,
+        "audit": 609,
+        "width": 758,
+        "narrow": 772,
+        "medium": 840,
+        "wide": 915,
+        "base": 995,
+        "lower": 1047,
+        "upper": 1180,
+        "baseline": 1269,
+        "biases": 1377,
+        "clean": 1476,
+        "lowest": 1582,
+        "column": 1741,
+        "sixth": 1820,
+        "losses": 1845,
+        "firstLoss": 1907,
+        "down": 1988,
+        "lastLoss": 2011,
         "speechEnd": 2120
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "over",
-          "wordFrame": 976,
+          "cue": "open",
+          "word": "Theory",
+          "wordFrame": 20,
           "kind": "highlight"
+        },
+        {
+          "cue": "test",
+          "word": "stress-test",
+          "wordFrame": 255,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empirical",
+          "word": "empirically",
+          "wordFrame": 350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "author",
+          "word": "Lucas",
+          "wordFrame": 469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "audit",
+          "word": "audit",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "widths",
+          "wordFrame": 758,
+          "kind": "highlight"
+        },
+        {
+          "cue": "narrow",
+          "word": "one-hundred-twenty-eight",
+          "wordFrame": 772,
+          "kind": "number"
+        },
+        {
+          "cue": "medium",
+          "word": "five-hundred-twelve",
+          "wordFrame": 840,
+          "kind": "number"
+        },
+        {
+          "cue": "wide",
+          "word": "two-thousand-forty-eight",
+          "wordFrame": 915,
+          "kind": "number"
+        },
+        {
+          "cue": "base",
+          "word": "base",
+          "wordFrame": 995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lower",
+          "word": "two",
+          "wordFrame": 1047,
+          "kind": "number"
+        },
+        {
+          "cue": "upper",
+          "word": "two",
+          "wordFrame": 1180,
+          "kind": "number"
+        },
+        {
+          "cue": "baseline",
+          "word": "baseline",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "biases",
+          "word": "projection",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "textbook-clean",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowest",
+          "word": "lowest",
+          "wordFrame": 1582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "column",
+          "word": "column",
+          "wordFrame": 1741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixth",
+          "word": "six",
+          "wordFrame": 1820,
+          "kind": "number"
+        },
+        {
+          "cue": "losses",
+          "word": "losses",
+          "wordFrame": 1845,
+          "kind": "highlight"
+        },
+        {
+          "cue": "firstLoss",
+          "word": "three",
+          "wordFrame": 1907,
+          "kind": "number"
+        },
+        {
+          "cue": "down",
+          "word": "down",
+          "wordFrame": 1988,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lastLoss",
+          "word": "two",
+          "wordFrame": 2011,
+          "kind": "number"
         }
       ],
       "captions": [
         [
           20,
-          234,
-          "理论固然美得动人，但别忘了本课的黄金铁律，"
+          96,
+          "理论固然美得动人，"
         ],
         [
-          234,
+          96,
+          225,
+          "但别忘了本课的黄金铁律，"
+        ],
+        [
+          225,
           469,
           "任何缩放理论都必须拿实证去猛烈压测。"
         ],
         [
           469,
-          631,
-          "Lucas Lingle 在 2024 "
+          644,
+          "Lucas Lingle 在 2024 年发表的独立审计"
         ],
         [
-          631,
-          785,
-          "年发表的独立审计测试了宽度一百二十八、"
+          644,
+          840,
+          "测试了宽度一百二十八、"
         ],
         [
-          785,
-          1004,
+          840,
+          981,
           "五百一十二与两千零四十八三档模型的 μP 学习率迁移，"
         ],
         [
-          1004,
+          981,
           1247,
           "基础学习率从二的负十次方一路扫到二的负二次方。"
         ],
         [
           1247,
-          1457,
+          1436,
           "在标准基线 μP 与注意力投影偏置配置下，"
         ],
         [
-          1457,
-          1587,
+          1436,
+          1516,
           "迁移效果堪称教科书级完美，"
         ],
         [
-          1587,
-          1837,
-          "三档宽度的最低验证损失全压在同一列二的负六次方上，"
+          1516,
+          1687,
+          "三档宽度的最低验证损失"
         ],
         [
-          1837,
+          1687,
+          1832,
+          "全压在同一列二的负六次方上，"
+        ],
+        [
+          1832,
+          1988,
+          "损失依次从三点六九五降到二点九五三"
+        ],
+        [
+          1988,
           2120,
-          "损失依次从三点六九五降到二点九五三再降到二点五一一。"
+          "再降到二点五一一。"
         ]
       ]
     },
@@ -663,21 +1575,127 @@
       "id": "when_the_gain_is_trainable",
       "kind": "body",
       "title": "when the gain is trainable",
-      "apparatus": "lanes",
       "frames": 1993,
+      "apparatus": "Lingle component ablations",
       "stableFrames": [
-        931,
-        1694
+        140,
+        397,
+        785,
+        1145,
+        1470,
+        1860
       ],
+      "paper": {
+        "source": "Lingle, 2024 · μ-Transfer",
+        "ref": "https://arxiv.org/html/2404.05728v1#S1.T1"
+      },
       "cues": {
-        "focus": 891,
+        "lingle": 35,
+        "components": 81,
+        "proof": 325,
+        "good": 519,
+        "swiglu": 591,
+        "relu": 679,
+        "clean": 735,
+        "three": 819,
+        "catch": 964,
+        "train": 1095,
+        "broke": 1191,
+        "small": 1335,
+        "different": 1419,
+        "barely": 1611,
+        "modern": 1744,
         "speechEnd": 1993
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "column",
-          "wordFrame": 891,
+          "cue": "lingle",
+          "word": "Lingle",
+          "wordFrame": 35,
+          "kind": "highlight"
+        },
+        {
+          "cue": "components",
+          "word": "adding",
+          "wordFrame": 81,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proof",
+          "word": "proofs",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "good",
+          "word": "Good",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swiglu",
+          "word": "SwiGLU",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relu",
+          "word": "squared",
+          "wordFrame": 679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "transferred",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "catch",
+          "word": "Now",
+          "wordFrame": 964,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "trainable",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broke",
+          "word": "broke",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "different",
+          "word": "different",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barely",
+          "word": "barely",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modern",
+          "word": "Modern",
+          "wordFrame": 1744,
           "kind": "highlight"
         }
       ],
@@ -685,60 +1703,65 @@
         [
           21,
           222,
-          "接着 Lingle 开始往模型里一项项塞进理想化 "
+          "接着 Lingle 开始往模型里一项项塞进"
         ],
         [
           222,
-          383,
-          "μP 证明尚未覆盖的现代 Transformer 零件，"
+          385,
+          "理想化 μP 证明尚未覆盖的现代 Transformer 零件，"
         ],
         [
-          383,
-          499,
+          385,
+          519,
           "剧情立刻起波澜。"
         ],
         [
-          499,
-          576,
+          519,
+          591,
           "先报喜讯，"
         ],
         [
-          576,
-          669,
+          591,
+          679,
           "SwiGLU 激活函数"
         ],
         [
-          669,
+          679,
           868,
           "与平方 ReLU 在三档宽度上都稳稳保住了同列对齐，"
         ],
         [
           868,
-          947,
+          964,
           "丝毫不发生漂移。"
         ],
         [
-          947,
-          1182,
-          "再看惊雷，一旦启用常规的可训练 RMSNorm 增益参数，"
+          964,
+          1040,
+          "再看惊雷，"
         ],
         [
-          1182,
-          1296,
+          1040,
+          1191,
+          "一旦启用常规的可训练 RMSNorm 增益参数，"
+        ],
+        [
+          1191,
+          1307,
           "μP 迁移当场破功，"
         ],
         [
-          1296,
-          1472,
+          1307,
+          1484,
           "小模型与宽模型的最优学习率错开到了不同列，"
         ],
         [
-          1472,
-          1722,
+          1484,
+          1744,
           "哪怕去掉这批可训练增益在这个设定里几乎不损验证损失。"
         ],
         [
-          1722,
+          1744,
           1993,
           "现代架构的细微改动随时可能悄悄震裂完美的理论迁移。"
         ]
@@ -748,79 +1771,202 @@
       "id": "signs_and_weight_decay",
       "kind": "body",
       "title": "signs and weight decay",
-      "apparatus": "lanes",
       "frames": 1994,
+      "apparatus": "Decay and the base rate ruler",
       "stableFrames": [
-        977,
-        1695
+        137,
+        448,
+        682,
+        1030,
+        1525,
+        1965
       ],
       "cues": {
-        "focus": 937,
+        "open": 20,
+        "tests": 45,
+        "red": 173,
+        "signs": 337,
+        "lion": 399,
+        "muon": 537,
+        "broke": 581,
+        "second": 750,
+        "alarm": 831,
+        "decay": 1059,
+        "lambda": 1149,
+        "small": 1407,
+        "eighth": 1587,
+        "medium": 1647,
+        "wide": 1731,
+        "shift": 1809,
+        "right": 1863,
+        "sixth": 1969,
         "speechEnd": 1994
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "pretraining",
-          "wordFrame": 937,
+          "cue": "open",
+          "word": "Two",
+          "wordFrame": 20,
           "kind": "highlight"
+        },
+        {
+          "cue": "tests",
+          "word": "stress",
+          "wordFrame": 45,
+          "kind": "highlight"
+        },
+        {
+          "cue": "red",
+          "word": "red",
+          "wordFrame": 173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "signs",
+          "word": "sign-based",
+          "wordFrame": 337,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lion",
+          "word": "Lion",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "muon",
+          "word": "Muon",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broke",
+          "word": "broke",
+          "wordFrame": 581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "Second",
+          "wordFrame": 750,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alarm",
+          "word": "alarming",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "decoupled",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lambda",
+          "word": "zero",
+          "wordFrame": 1149,
+          "kind": "number"
+        },
+        {
+          "cue": "small",
+          "word": "one-hundred-twenty-eight",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eighth",
+          "word": "eight",
+          "wordFrame": 1587,
+          "kind": "number"
+        },
+        {
+          "cue": "medium",
+          "word": "five-hundred-twelve",
+          "wordFrame": 1647,
+          "kind": "number"
+        },
+        {
+          "cue": "wide",
+          "word": "two-thousand-forty-eight",
+          "wordFrame": 1731,
+          "kind": "number"
+        },
+        {
+          "cue": "shift",
+          "word": "shifted",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "word": "rightward",
+          "wordFrame": 1863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixth",
+          "word": "six",
+          "wordFrame": 1969,
+          "kind": "number"
         }
       ],
       "captions": [
         [
           20,
-          129,
+          143,
           "Lingle 审计里还有两项压测翻车，"
         ],
         [
-          129,
-          289,
+          143,
+          308,
           "绝对值得在你的工程清单上拉响红灯。"
         ],
         [
-          289,
-          452,
+          308,
+          462,
           "第一，像 Lion 这样基于符号更新的优化器，"
         ],
         [
-          452,
-          571,
+          462,
+          581,
           "跟 Muon 在精神上算是近亲，"
         ],
         [
-          571,
-          731,
+          581,
+          750,
           "也在跨宽度迁移里打破了整齐的同列对齐。"
         ],
         [
-          731,
-          982,
+          750,
+          994,
           "第二，也是对日常大模型预训练最令人警觉的一条，"
         ],
         [
-          982,
-          1203,
+          994,
+          1209,
           "一旦开启零点一的大幅解耦权重衰减，"
         ],
         [
-          1203,
-          1331,
+          1209,
+          1378,
           "μP 迁移同样宣告破裂，"
         ],
         [
-          1331,
-          1603,
+          1378,
+          1608,
           "宽度一百二十八选出的最优基础学习率落在二的负八次方，"
         ],
         [
-          1603,
-          1713,
-          "而宽度五百一十二"
+          1608,
+          1809,
+          "而宽度五百一十二与两千零四十八"
         ],
         [
-          1713,
+          1809,
           1994,
-          "与两千零四十八齐齐右移两列跳到了二的负六次方。"
+          "齐齐右移两列跳到了二的负六次方。"
         ]
       ]
     },
@@ -828,72 +1974,181 @@
       "id": "keep_both_tools",
       "kind": "body",
       "title": "keep both tools",
-      "apparatus": "lanes",
       "frames": 2034,
+      "apparatus": "Two complementary tools",
       "stableFrames": [
-        955,
-        1729
+        167,
+        442,
+        772,
+        1115,
+        1570,
+        1940
       ],
       "cues": {
-        "focus": 915,
+        "open": 23,
+        "balance": 57,
+        "mup": 165,
+        "audit": 347,
+        "value": 657,
+        "grounded": 747,
+        "reduces": 877,
+        "drift": 971,
+        "limits": 1071,
+        "decay": 1345,
+        "norm": 1378,
+        "optimizer": 1477,
+        "both": 1532,
+        "sharp": 1647,
+        "verify": 1821,
+        "sweeps": 1995,
         "speechEnd": 2034
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "hyperparameter",
-          "wordFrame": 915,
+          "cue": "open",
+          "word": "Let's",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "balanced",
+          "wordFrame": 57,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mup",
+          "word": "maximal",
+          "wordFrame": 165,
+          "kind": "highlight"
+        },
+        {
+          "cue": "audit",
+          "word": "Lingle's",
+          "wordFrame": 347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "valuable",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grounded",
+          "word": "grounded",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduces",
+          "word": "reduces",
+          "wordFrame": 877,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "drift",
+          "wordFrame": 971,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limits",
+          "word": "At",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "decay",
+          "wordFrame": 1345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "normalizations",
+          "wordFrame": 1378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimizer",
+          "word": "optimizers",
+          "wordFrame": 1477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "Smart",
+          "wordFrame": 1532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharp",
+          "word": "sharp",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verify",
+          "wordFrame": 1821,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweeps",
+          "word": "sweeps",
+          "wordFrame": 1995,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          263,
+          283,
           "现在给最大更新参数化下一份平衡冷静的工程定论。"
         ],
         [
-          263,
-          523,
+          283,
+          537,
           "千万别把 Lingle 的压力测试误读成 μP 毫无用处。"
         ],
         [
-          523,
-          771,
+          537,
+          801,
           "恰恰相反，μP 是一把既有扎实数学根基、"
         ],
         [
-          771,
-          1054,
+          801,
+          1071,
           "又在大量实战场景里大幅压低超参数漂移的真家伙。"
         ],
         [
-          1054,
-          1191,
+          1071,
+          1214,
           "但与此同时，它既尚未臻于完善，"
         ],
         [
-          1191,
-          1369,
+          1214,
+          1378,
           "也绝不是能无视权重衰减、"
         ],
         [
-          1369,
-          1514,
+          1378,
+          1532,
           "归一化层与新优化器的防弹护甲。"
         ],
         [
-          1514,
-          1673,
+          1532,
+          1688,
           "真正老练的前沿团队会把两把武器同时磨亮，"
         ],
         [
-          1673,
-          1811,
+          1688,
+          1821,
           "一手靠 μP 稳住缩放骨架，"
         ],
         [
-          1811,
+          1821,
           2034,
           "一手靠直接的缩放定律实证扫描守住底线。"
         ]
@@ -903,87 +2158,191 @@
       "id": "closing_end",
       "kind": "body",
       "title": "closing end",
-      "apparatus": "lanes",
       "frames": 1904,
+      "holdFrames": 90,
+      "apparatus": "Five scaling landmarks",
       "stableFrames": [
-        892,
-        1618
+        160,
+        424,
+        750,
+        1020,
+        1360,
+        1650
       ],
       "cues": {
-        "focus": 852,
+        "open": 27,
+        "minicpm": 241,
+        "deepseek": 284,
+        "step": 326,
+        "muon": 355,
+        "mup": 384,
+        "notice": 407,
+        "wild": 579,
+        "paper": 654,
+        "practice": 865,
+        "science": 1016,
+        "judgment": 1127,
+        "silver": 1271,
+        "thanks": 1690,
+        "invite": 1795,
+        "questions": 1865,
         "speechEnd": 1904
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "real",
-          "wordFrame": 852,
+          "cue": "open",
+          "word": "Stepping",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minicpm",
+          "word": "MiniCPM",
+          "wordFrame": 241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek",
+          "wordFrame": 284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "Step",
+          "wordFrame": 326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "muon",
+          "word": "Muon",
+          "wordFrame": 355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mup",
+          "word": "mu",
+          "wordFrame": 384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "notice",
+          "word": "notice",
+          "wordFrame": 407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wild",
+          "word": "wild",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "paper",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "practice",
+          "word": "pretraining",
+          "wordFrame": 865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "science",
+          "word": "science",
+          "wordFrame": 1016,
+          "kind": "highlight"
+        },
+        {
+          "cue": "judgment",
+          "word": "judgment",
+          "wordFrame": 1127,
+          "kind": "highlight"
+        },
+        {
+          "cue": "silver",
+          "word": "silver",
+          "wordFrame": 1271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thanks",
+          "word": "Thanks",
+          "wordFrame": 1690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invite",
+          "word": "and",
+          "wordFrame": 1795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "questions",
+          "word": "questions",
+          "wordFrame": 1865,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           27,
-          139,
+          226,
           "退后一步俯瞰今天讲过的所有篇章，"
         ],
         [
-          139,
-          363,
-          "从 MiniCPM 与 DeepSeek 到 Step Law、"
+          226,
+          407,
+          "从 MiniCPM 与 DeepSeek 到 Step Law、Muon 再到 μP，"
         ],
         [
-          363,
-          440,
-          "Muon 再到 μP，"
-        ],
-        [
-          440,
+          407,
           643,
           "你会触摸到真实野生环境里缩放工程的本来质感。"
         ],
         [
           643,
-          858,
+          829,
           "落到纸面上，缩放定律看着像干脆利落的物理学方程，"
         ],
         [
-          858,
-          1046,
+          829,
+          1042,
           "可放进真实预训练里，它依然是一半严谨科学、"
         ],
         [
-          1046,
+          1042,
           1205,
           "一半百炼成钢的工程直觉。"
         ],
         [
           1205,
-          1407,
+          1438,
           "至今仍没有哪颗万能银弹能一劳永逸解决超参数缩放难题，"
         ],
         [
-          1407,
-          1461,
+          1438,
+          1472,
           "不过谁知道呢，"
         ],
         [
-          1461,
+          1472,
           1690,
           "说不定明年的课堂就能骄傲宣布人类彻底攻克它了。"
         ],
         [
           1690,
-          1807,
+          1795,
           "感谢大家今天跟着我啃完这趟硬核推导，"
         ],
         [
-          1807,
+          1795,
           1904,
           "下课欢迎随时来交流提问。"
         ]
-      ],
-      "holdFrames": 90
+      ]
     }
   ]
 }
