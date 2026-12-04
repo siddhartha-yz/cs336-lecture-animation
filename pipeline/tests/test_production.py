@@ -972,8 +972,11 @@ class V2WorkflowTests(unittest.TestCase):
                 "lecture": 9, "fps": 60, "act": 1,
                 "scenes": [{
                     "id": "s01", "kind": "question", "frames": 600, "holdFrames": 180,
-                    "stableFrames": [250, 500], "cues": {"focus": 240, "speechEnd": 600},
-                    "beats": [{"cue": "focus", "word": "Gamma", "wordFrame": 240, "kind": "highlight"}],
+                    "stableFrames": [250, 500], "cues": {"intro": 120, "mid": 200, "focus": 420, "speechEnd": 600},
+                    "beats": [
+                        {"cue": "intro", "word": "Alpha", "wordFrame": 120, "kind": "appear"},
+                        {"cue": "focus", "word": "Gamma", "wordFrame": 420, "kind": "highlight"},
+                    ],
                     "captions": [[0, 300, "甲乙丙。"], [300, 600, "丁戊己？"]],
                 }],
             }
@@ -982,11 +985,16 @@ class V2WorkflowTests(unittest.TestCase):
             vm_p = wt / "vm.json"
             wt_p = wt / "wt.json"
             vm_p.write_text(json.dumps({"fps": 60, "cues": [{"id": "s01", "frames": 500, "seconds": 8.333}]}), encoding="utf-8")
+            # Rewritten narration puts "Gamma" way early at 40f (>22% away from 350f): realign MUST NOT jump focus backward!
             wt_p.write_text(json.dumps({
                 "fps": 60, "aligner": "gemini:vertex",
                 "cues": [{
                     "id": "s01", "frames": 500, "speech_start_frame": 24,
-                    "words": [{"word": "Alpha", "frame": 24}, {"word": "Gamma", "frame": 210}],
+                    "words": [
+                        {"word": "Gamma", "frame": 40},
+                        {"word": "Alpha", "frame": 110},
+                        {"word": "Delta", "frame": 345},
+                    ],
                     "sub_windows": [[24, 210, "甲乙丙。"], [210, 500, "丁戊己？"]],
                 }],
             }, ensure_ascii=False), encoding="utf-8")
@@ -996,6 +1004,9 @@ class V2WorkflowTests(unittest.TestCase):
             s0 = new_cut["scenes"][0]
             self.assertEqual(s0["frames"], 500)
             self.assertEqual(s0["holdFrames"], 180)
-            self.assertEqual(s0["cues"]["focus"], 210)
+            self.assertEqual(s0["cues"]["intro"], 110)
+            self.assertEqual(s0["cues"]["focus"], 345)
+            self.assertTrue(s0["cues"]["intro"] <= s0["cues"]["mid"] <= s0["cues"]["focus"] <= s0["cues"]["speechEnd"])
+            self.assertEqual(s0["beats"][1]["word"], "Delta")
             self.assertEqual(s0["cues"]["speechEnd"], 500)
             self.assertEqual(s0["captions"], [[24, 210, "甲乙丙。"], [210, 500, "丁戊己？"]])
