@@ -1,0 +1,378 @@
+{
+  "title": "一万张卡，该训多大的模型？从学习曲线到 Chinchilla",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "l09-40m-act5",
+  "scenes": [
+    {
+      "id": "parallelism_wants_a_big_batch",
+      "kind": "body",
+      "title": "parallelism wants a big batch",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "即使沿用一种验证过的架构，批量大小和学习率这两个数多半还是要调。动了其中一个，另一个往往也得重调。系统上还有个理由让人想增大批量。用数据并行时，各个工作进程可以先分别处理大批量中的一部分样本，再汇总梯度。批量的有效上限，并不只看机器装得下多少样本。还得看增加到多少样本，仍然有助于模型向目标损失前进。"
+        ]
+      ]
+    },
+    {
+      "id": "noise_then_local_direction",
+      "kind": "body",
+      "title": "noise then local direction",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "批量很小时，换几个样本，估出的梯度方向就可能变一截。多取样本求平均可以减小方差，如果进展主要受噪声限制，这种改进就格外有价值。样本多到一定程度，平均梯度已经能相当稳定地指出局部的下降方向。可在同一位置再加样本，也不能告诉你迈出这一步后，目标函数会怎样转弯。这就是课上说的受偏差限制：局部方向即使估得很准，仍可能偏离远处的最低点。"
+        ]
+      ]
+    },
+    {
+      "id": "batch_knee_question",
+      "kind": "question",
+      "title": "batch knee question",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "设想两次训练都正好达到了同一个目标损失。大批量的那次更新步数更少，如果并行工作进程够多，这很诱人。小批量的那次处理过的样本总数却可能更少，如果花钱买的是样本和计算，这一点也很诱人。只盯其中一个计数，答案几乎不用想。要同时认真对待这两种代价，应该怎样做比较，才能给临界批量一个可以动手测量的定义？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "measure_first_hitting_time",
+      "kind": "body",
+      "title": "measure first hitting time",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "先定下损失目标。对每个批量，记录达到该损失所需的更新步数，并把此前处理过的所有样本都数上。把步数记为 S，样本数记为 E。两者有个简单的计数关系：样本数等于批量乘以更新步数。能达到的最少步数和最少样本数，是两个不同的极限。批量很大时逼近前者，用小批量高效利用样本时则能逼近后者。"
+        ]
+      ]
+    },
+    {
+      "id": "balance_the_hyperbola",
+      "kind": "body",
+      "title": "balance the hyperbola",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "麦坎德利什等人用一个简单关系拟合这些测量值。把步数除以它的极限最小值再减一，对样本数也这么做。在这个模型里，两项超额的乘积等于一。平衡点上两项超额各等于一，因此两个计数分别是各自最小值的两倍。此时用样本数除以步数，两个二恰好约掉。得到的临界批量等于最少样本数除以最少步数，单位是每次更新的样本数。"
+        ]
+      ]
+    },
+    {
+      "id": "lower_loss_larger_batch",
+      "kind": "body",
+      "title": "lower loss larger batch",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "还有一种相关估计，用梯度协方差的迹除以平均梯度范数的平方。它衡量单个样本带来的噪声，相对于你想分辨的平均方向究竟有多大。现在换用逐渐降低的目标损失，重做批量实验。在这些语言模型实验里，目标损失越低，临界批量就越大，两者呈相当规律的幂律关系。靠近最低点时，模型需要分辨更细小的差别，这时额外花算力来降低方差就可能很值。"
+        ]
+      ]
+    },
+    {
+      "id": "track_the_learning_rate",
+      "kind": "body",
+      "title": "track the learning rate",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "固定多层感知机的深度，只增加宽度。在常规参数化下，让损失最低的学习率通常会随着网络加宽而下降。就这种情形而言，一个实用的经验做法是按宽度的倒数降低学习率。你可以在几档付得起的宽度上测出最低点的位置，再外推下一个最低点会落在哪里。这回要预测的是该把旋钮拨到哪里，而非损失是多少。"
+        ]
+      ]
+    },
+    {
+      "id": "align_the_minima",
+      "kind": "body",
+      "title": "align the minima",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "小模型还有另一种用法。改变权重初始化和网络各部分的更新方式，设法让宽度增长时最优的基础学习率留在原位。最大更新参数化，也就是 μP，是达到这一目的的一种方法。这样，小实验找到的最低点就有希望直接拿来复用。一种策略预测最低点要移动多远，另一种策略设法让它不用移动。两种做法都有人用在大规模训练里。"
+        ]
+      ]
+    },
+    {
+      "id": "ranking_reverses_downstream",
+      "kind": "body",
+      "title": "ranking reverses downstream",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "在决定交付最低点对应的模型以前，先看清刚才量的是什么。在泰伊等人的研究里，参数量和预训练负对数困惑度之间有很整齐的关系，后一个指标越高越好。把同一批模型的标记挪到微调后的语言理解评测上，原来的次序大半消失了。桥本指出的十二层候选模型在上游指标上表现最好，下游领先的却是三十二层的加大型模型。单靠对预训练表现的精确预测，并不能选出这个胜者。"
+        ]
+      ]
+    },
+    {
+      "id": "whose_problem_is_transfer",
+      "kind": "body",
+      "title": "whose problem is transfer",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "做后训练的往届学生提到过一种熟悉的交接情形。预训练团队说困惑度挺好，就把剩下的问题交给下游。可有些问题在预训练时或许已经埋下了。做小实验就是为了得到足够具体、能用来决策的预测，甚至能报出换一个优化器预计会改善多少。同样要紧的是，轮到下一个团队真正需要改进的任务时，这点收益还能不能保住。"
+        ]
+      ]
+    },
+    {
+      "id": "variance_and_the_proxy",
+      "kind": "body",
+      "title": "variance and the proxy",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "有同学问，一个点是几次训练合成的，又为何不索性直接拟合下游分数。桥本说，他见过的困惑度测点通常就是一次训练的结果。训练数据量足、分布相对均匀，评测集也足够大时，重跑的差别可能只在小数点后第二位上下。学习率和临界批量的估计则可能波动得多。下游也能拟合，但曲线若锯齿起伏，外推就缺少依据。先建立一个方差小的关系，再检验它能在多大程度上迁移过去。"
+        ]
+      ]
+    },
+    {
+      "id": "train_or_test_loss",
+      "kind": "body",
+      "title": "train or test loss",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "另一位同学注意到，有的图写训练损失，有的图写测试损失。拿留出的数据比较，科学上更干净。不过，大规模预训练常常只让随机梯度下降见每个样本一遍，新到的一批训练样本上的损失就可能很接近验证损失。这解释了为什么两种标签有时看起来可以互换。可要是像数据受限的实验那样把同一语料反复训练许多遍，这个理由就不再足以让你忽略二者的差别。"
+        ]
+      ]
+    }
+  ]
+}

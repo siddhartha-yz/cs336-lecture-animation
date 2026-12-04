@@ -1,0 +1,5420 @@
+{
+  "lecture": "l09",
+  "fps": 60,
+  "aligner": "gemini:vertex",
+  "model": "gemini-3-flash-preview",
+  "total_cues": 84,
+  "total_frames": 150773,
+  "cues": [
+    {
+      "id": "borrowed_month",
+      "frames": 1818,
+      "words": [
+        {
+          "word": "Welcome",
+          "frame": 10
+        },
+        {
+          "word": "Lecture Nine",
+          "frame": 69
+        },
+        {
+          "word": "Stanford",
+          "frame": 127
+        },
+        {
+          "word": "CS336",
+          "frame": 159
+        },
+        {
+          "word": "Today",
+          "frame": 221
+        },
+        {
+          "word": "temporarily",
+          "frame": 247
+        },
+        {
+          "word": "systems",
+          "frame": 351
+        },
+        {
+          "word": "scaling laws",
+          "frame": 397
+        },
+        {
+          "word": "inference",
+          "frame": 497
+        },
+        {
+          "word": "next lecture",
+          "frame": 537
+        },
+        {
+          "word": "advanced topics",
+          "frame": 627
+        },
+        {
+          "word": "mu P",
+          "frame": 697
+        },
+        {
+          "word": "optimizers",
+          "frame": 729
+        },
+        {
+          "word": "Scaling laws",
+          "frame": 805
+        },
+        {
+          "word": "concrete scenario",
+          "frame": 915
+        },
+        {
+          "word": "Suppose",
+          "frame": 1010
+        },
+        {
+          "word": "wealthy friend",
+          "frame": 1059
+        },
+        {
+          "word": "ten thousand",
+          "frame": 1147
+        },
+        {
+          "word": "NVIDIA",
+          "frame": 1209
+        },
+        {
+          "word": "B200",
+          "frame": 1241
+        },
+        {
+          "word": "GPUs",
+          "frame": 1267
+        },
+        {
+          "word": "month",
+          "frame": 1299
+        },
+        {
+          "word": "asks you",
+          "frame": 1339
+        },
+        {
+          "word": "open-source",
+          "frame": 1431
+        },
+        {
+          "word": "language model",
+          "frame": 1477
+        },
+        {
+          "word": "infrastructure",
+          "frame": 1541
+        },
+        {
+          "word": "ready",
+          "frame": 1611
+        },
+        {
+          "word": "strong",
+          "frame": 1641
+        },
+        {
+          "word": "pretraining",
+          "frame": 1687
+        },
+        {
+          "word": "dataset",
+          "frame": 1749
+        },
+        {
+          "word": "hand",
+          "frame": 1807
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Welcome back to Lecture Nine of Stanford CS336.",
+          "start_frame": 0,
+          "end_frame": 154
+        },
+        {
+          "index": 1,
+          "text": "Today we're temporarily leaving the land of systems for scaling laws basics,",
+          "start_frame": 154,
+          "end_frame": 399
+        },
+        {
+          "index": 2,
+          "text": "with inference next lecture before we return to advanced topics like mu P and optimizers.",
+          "start_frame": 399,
+          "end_frame": 817
+        },
+        {
+          "index": 3,
+          "text": "Scaling laws show up fast in one concrete scenario.",
+          "start_frame": 817,
+          "end_frame": 1016
+        },
+        {
+          "index": 4,
+          "text": "Suppose your very wealthy friend gives you ten thousand NVIDIA B200 GPUs for a month and asks you to build a great open-source language model.",
+          "start_frame": 1016,
+          "end_frame": 1455
+        },
+        {
+          "index": 5,
+          "text": "Your infrastructure team is ready,",
+          "start_frame": 1455,
+          "end_frame": 1610
+        },
+        {
+          "index": 6,
+          "text": "and you already have a strong pretraining dataset in hand.",
+          "start_frame": 1610,
+          "end_frame": 1818
+        }
+      ],
+      "sub_windows": [
+        [
+          10,
+          208,
+          "欢迎回到斯坦福 CS336 第九讲。"
+        ],
+        [
+          208,
+          480,
+          "今天我们暂时离开系统底层，先讲缩放定律基础，"
+        ],
+        [
+          480,
+          781,
+          "下一讲穿插推理，之后再回到 μP 与优化器等进阶专题。"
+        ],
+        [
+          781,
+          993,
+          "缩放定律的价值在一个具体场景里很快就会浮现。"
+        ],
+        [
+          993,
+          1131,
+          "假设你有一位非常富有的朋友，"
+        ],
+        [
+          1131,
+          1324,
+          "借给你一万张 NVIDIA B200 GPU 为期一个月，"
+        ],
+        [
+          1324,
+          1524,
+          "请你训出一个出色的开源语言模型。"
+        ],
+        [
+          1524,
+          1631,
+          "此时你的基础设施团队已经就位，"
+        ],
+        [
+          1631,
+          1818,
+          "手里也已经备好高质量的预训练数据集。"
+        ]
+      ],
+      "speech_start_frame": 10,
+      "act": 1,
+      "seconds": 30.3
+    },
+    {
+      "id": "which_run_to_start",
+      "frames": 1655,
+      "words": [
+        {
+          "word": "Now",
+          "frame": 22
+        },
+        {
+          "word": "train",
+          "frame": 51
+        },
+        {
+          "word": "big model",
+          "frame": 79
+        },
+        {
+          "word": "facing",
+          "frame": 134
+        },
+        {
+          "word": "huge choices",
+          "frame": 159
+        },
+        {
+          "word": "architecture",
+          "frame": 229
+        },
+        {
+          "word": "hyperparameters",
+          "frame": 279
+        },
+        {
+          "word": "scary",
+          "frame": 356
+        },
+        {
+          "word": "single run",
+          "frame": 411
+        },
+        {
+          "word": "potentially",
+          "frame": 457
+        },
+        {
+          "word": "millions",
+          "frame": 507
+        },
+        {
+          "word": "dollars",
+          "frame": 547
+        },
+        {
+          "word": "serious way",
+          "frame": 607
+        },
+        {
+          "word": "make sure",
+          "frame": 675
+        },
+        {
+          "word": "big run",
+          "frame": 729
+        },
+        {
+          "word": "actually succeeds",
+          "frame": 771
+        },
+        {
+          "word": "Sure",
+          "frame": 852
+        },
+        {
+          "word": "copy",
+          "frame": 879
+        },
+        {
+          "word": "best practices",
+          "frame": 925
+        },
+        {
+          "word": "literature",
+          "frame": 1017
+        },
+        {
+          "word": "pick",
+          "frame": 1077
+        },
+        {
+          "word": "baseline settings",
+          "frame": 1119
+        },
+        {
+          "word": "hat",
+          "frame": 1177
+        },
+        {
+          "word": "Yet",
+          "frame": 1222
+        },
+        {
+          "word": "frontier",
+          "frame": 1269
+        },
+        {
+          "word": "can't",
+          "frame": 1317
+        },
+        {
+          "word": "copy",
+          "frame": 1345
+        },
+        {
+          "word": "others' choices",
+          "frame": 1371
+        },
+        {
+          "word": "beat",
+          "frame": 1429
+        },
+        {
+          "word": "best models",
+          "frame": 1479
+        },
+        {
+          "word": "engage",
+          "frame": 1526
+        },
+        {
+          "word": "scaling",
+          "frame": 1587
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Now you're going to train a big model,",
+          "start_frame": 0,
+          "end_frame": 137
+        },
+        {
+          "index": 1,
+          "text": "facing huge choices over architecture and hyperparameters.",
+          "start_frame": 137,
+          "end_frame": 361
+        },
+        {
+          "index": 2,
+          "text": "It's scary to guess on a single run that can potentially cost millions of dollars,",
+          "start_frame": 361,
+          "end_frame": 558
+        },
+        {
+          "index": 3,
+          "text": "so you need a serious way to make sure your big run actually succeeds.",
+          "start_frame": 558,
+          "end_frame": 750
+        },
+        {
+          "index": 4,
+          "text": "Sure,",
+          "start_frame": 750,
+          "end_frame": 781
+        },
+        {
+          "index": 5,
+          "text": "you can copy well-adopted best practices straight out of the literature and pick a few baseline settings out of a hat.",
+          "start_frame": 781,
+          "end_frame": 1169
+        },
+        {
+          "index": 6,
+          "text": "Yet at the frontier,",
+          "start_frame": 1169,
+          "end_frame": 1281
+        },
+        {
+          "index": 7,
+          "text": "you can't just copy others' choices and beat today's best models,",
+          "start_frame": 1281,
+          "end_frame": 1468
+        },
+        {
+          "index": 8,
+          "text": "so you have to engage with scaling.",
+          "start_frame": 1468,
+          "end_frame": 1655
+        }
+      ],
+      "sub_windows": [
+        [
+          22,
+          125,
+          "现在你要动手训练一个大模型，"
+        ],
+        [
+          125,
+          339,
+          "立刻面临架构与超参数等一大堆棘手抉择。"
+        ],
+        [
+          339,
+          596,
+          "单次训练动辄可能耗资数百万美元，"
+        ],
+        [
+          596,
+          663,
+          "盲目拍脑袋令人心惊胆战，"
+        ],
+        [
+          663,
+          830,
+          "你必须拿出严肃的办法来确保这次大训练真正成功。"
+        ],
+        [
+          830,
+          1066,
+          "当然，你可以直接从既有文献里照搬公认的最佳实践，"
+        ],
+        [
+          1066,
+          1204,
+          "随手挑几组基线设置起步。"
+        ],
+        [
+          1204,
+          1305,
+          "可一旦站到前沿，"
+        ],
+        [
+          1305,
+          1516,
+          "光靠照抄别人的选择绝不可能超越当下顶尖模型，"
+        ],
+        [
+          1516,
+          1655,
+          "你必须真正深入缩放规律。"
+        ]
+      ],
+      "speech_start_frame": 22,
+      "act": 1,
+      "seconds": 27.583
+    },
+    {
+      "id": "price_of_a_sweep",
+      "frames": 1711,
+      "words": [
+        {
+          "word": "Scaling",
+          "frame": 8
+        },
+        {
+          "word": "laws",
+          "frame": 33
+        },
+        {
+          "word": "powerful",
+          "frame": 75
+        },
+        {
+          "word": "paradigm",
+          "frame": 107
+        },
+        {
+          "word": "almost",
+          "frame": 155
+        },
+        {
+          "word": "way",
+          "frame": 183
+        },
+        {
+          "word": "life",
+          "frame": 205
+        },
+        {
+          "word": "big",
+          "frame": 237
+        },
+        {
+          "word": "labs",
+          "frame": 257
+        },
+        {
+          "word": "even",
+          "frame": 296
+        },
+        {
+          "word": "tricky",
+          "frame": 339
+        },
+        {
+          "word": "objects",
+          "frame": 363
+        },
+        {
+          "word": "with",
+          "frame": 401
+        },
+        {
+          "word": "Really",
+          "frame": 454
+        },
+        {
+          "word": "simple",
+          "frame": 507
+        },
+        {
+          "word": "predictive",
+          "frame": 533
+        },
+        {
+          "word": "rules",
+          "frame": 565
+        },
+        {
+          "word": "small-scale",
+          "frame": 615
+        },
+        {
+          "word": "performance",
+          "frame": 663
+        },
+        {
+          "word": "extrapolating",
+          "frame": 704
+        },
+        {
+          "word": "large-scale",
+          "frame": 783
+        },
+        {
+          "word": "behavior",
+          "frame": 819
+        },
+        {
+          "word": "naive",
+          "frame": 870
+        },
+        {
+          "word": "train",
+          "frame": 921
+        },
+        {
+          "word": "big",
+          "frame": 957
+        },
+        {
+          "word": "budget",
+          "frame": 975
+        },
+        {
+          "word": "multiple",
+          "frame": 1011
+        },
+        {
+          "word": "huge",
+          "frame": 1041
+        },
+        {
+          "word": "runs",
+          "frame": 1065
+        },
+        {
+          "word": "tuning",
+          "frame": 1097
+        },
+        {
+          "word": "hyperparameters",
+          "frame": 1125
+        },
+        {
+          "word": "full",
+          "frame": 1203
+        },
+        {
+          "word": "scale",
+          "frame": 1221
+        },
+        {
+          "word": "terribly",
+          "frame": 1260
+        },
+        {
+          "word": "wasteful",
+          "frame": 1311
+        },
+        {
+          "word": "Instead",
+          "frame": 1359
+        },
+        {
+          "word": "optimization",
+          "frame": 1449
+        },
+        {
+          "word": "cheaply",
+          "frame": 1497
+        },
+        {
+          "word": "small",
+          "frame": 1539
+        },
+        {
+          "word": "scale",
+          "frame": 1563
+        },
+        {
+          "word": "extrapolate",
+          "frame": 1599
+        },
+        {
+          "word": "choices",
+          "frame": 1647
+        },
+        {
+          "word": "upward",
+          "frame": 1685
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Scaling laws have become a powerful paradigm,",
+          "start_frame": 0,
+          "end_frame": 163
+        },
+        {
+          "index": 1,
+          "text": "almost a way of life inside big labs,",
+          "start_frame": 163,
+          "end_frame": 305
+        },
+        {
+          "index": 2,
+          "text": "even though they can be tricky objects to work with.",
+          "start_frame": 305,
+          "end_frame": 484
+        },
+        {
+          "index": 3,
+          "text": "Really,",
+          "start_frame": 484,
+          "end_frame": 506
+        },
+        {
+          "index": 4,
+          "text": "they are simple predictive rules for taking small-scale model performance and extrapolating it up to large-scale behavior.",
+          "start_frame": 506,
+          "end_frame": 898
+        },
+        {
+          "index": 5,
+          "text": "The naive way to train is spending your big budget on multiple huge runs and tuning hyperparameters directly at full scale,",
+          "start_frame": 898,
+          "end_frame": 1245
+        },
+        {
+          "index": 6,
+          "text": "which is terribly wasteful.",
+          "start_frame": 1245,
+          "end_frame": 1392
+        },
+        {
+          "index": 7,
+          "text": "Instead,",
+          "start_frame": 1392,
+          "end_frame": 1418
+        },
+        {
+          "index": 8,
+          "text": "we want to do all our optimization cheaply at small scale and extrapolate those choices upward.",
+          "start_frame": 1418,
+          "end_frame": 1711
+        }
+      ],
+      "sub_windows": [
+        [
+          8,
+          145,
+          "缩放定律已经成为极其强大的范式，"
+        ],
+        [
+          145,
+          286,
+          "在各大顶尖实验室里几乎成了一种生活方式，"
+        ],
+        [
+          286,
+          430,
+          "尽管它们在实践中往往相当棘手。"
+        ],
+        [
+          430,
+          591,
+          "说到底，缩放定律就是一套简洁的预测规则，"
+        ],
+        [
+          591,
+          851,
+          "用来把小规模模型的性能与行为外推到大尺度上。"
+        ],
+        [
+          851,
+          1087,
+          "最朴素的做法是把庞大预算花在多次超大训练上，"
+        ],
+        [
+          1087,
+          1341,
+          "直接在全规模调优超参数，但这实在太浪费算力。"
+        ],
+        [
+          1341,
+          1587,
+          "相反，我们希望把所有调优都低成本地留在小规模完成，"
+        ],
+        [
+          1587,
+          1711,
+          "再把这些选择精准外推上去。"
+        ]
+      ],
+      "speech_start_frame": 8,
+      "act": 1,
+      "seconds": 28.517
+    },
+    {
+      "id": "what_extrapolates",
+      "frames": 1829,
+      "words": [
+        {
+          "word": "That",
+          "frame": 11
+        },
+        {
+          "word": "scaling",
+          "frame": 27
+        },
+        {
+          "word": "approach",
+          "frame": 55
+        },
+        {
+          "word": "only",
+          "frame": 89
+        },
+        {
+          "word": "works",
+          "frame": 111
+        },
+        {
+          "word": "if",
+          "frame": 129
+        },
+        {
+          "word": "small",
+          "frame": 139
+        },
+        {
+          "word": "scale",
+          "frame": 161
+        },
+        {
+          "word": "and",
+          "frame": 189
+        },
+        {
+          "word": "large",
+          "frame": 205
+        },
+        {
+          "word": "scale",
+          "frame": 231
+        },
+        {
+          "word": "tied",
+          "frame": 259
+        },
+        {
+          "word": "together",
+          "frame": 279
+        },
+        {
+          "word": "simple",
+          "frame": 311
+        },
+        {
+          "word": "robust",
+          "frame": 331
+        },
+        {
+          "word": "regularities",
+          "frame": 357
+        },
+        {
+          "word": "Once",
+          "frame": 403
+        },
+        {
+          "word": "those",
+          "frame": 423
+        },
+        {
+          "word": "regularities",
+          "frame": 443
+        },
+        {
+          "word": "hold",
+          "frame": 487
+        },
+        {
+          "word": "gain",
+          "frame": 519
+        },
+        {
+          "word": "real",
+          "frame": 535
+        },
+        {
+          "word": "confidence",
+          "frame": 555
+        },
+        {
+          "word": "optimizing",
+          "frame": 607
+        },
+        {
+          "word": "system",
+          "frame": 651
+        },
+        {
+          "word": "small",
+          "frame": 679
+        },
+        {
+          "word": "scaling",
+          "frame": 711
+        },
+        {
+          "word": "up",
+          "frame": 739
+        },
+        {
+          "word": "That",
+          "frame": 783
+        },
+        {
+          "word": "engineering",
+          "frame": 799
+        },
+        {
+          "word": "view",
+          "frame": 837
+        },
+        {
+          "word": "scaling",
+          "frame": 869
+        },
+        {
+          "word": "law",
+          "frame": 895
+        },
+        {
+          "word": "today's",
+          "frame": 927
+        },
+        {
+          "word": "lecture",
+          "frame": 955
+        },
+        {
+          "word": "all",
+          "frame": 981
+        },
+        {
+          "word": "about",
+          "frame": 997
+        },
+        {
+          "word": "First",
+          "frame": 1056
+        },
+        {
+          "word": "though",
+          "frame": 1087
+        },
+        {
+          "word": "share",
+          "frame": 1119
+        },
+        {
+          "word": "background",
+          "frame": 1149
+        },
+        {
+          "word": "because",
+          "frame": 1191
+        },
+        {
+          "word": "scaling",
+          "frame": 1219
+        },
+        {
+          "word": "laws",
+          "frame": 1245
+        },
+        {
+          "word": "aren't",
+          "frame": 1267
+        },
+        {
+          "word": "newest",
+          "frame": 1287
+        },
+        {
+          "word": "paradigm",
+          "frame": 1315
+        },
+        {
+          "word": "They",
+          "frame": 1349
+        },
+        {
+          "word": "connect",
+          "frame": 1365
+        },
+        {
+          "word": "closely",
+          "frame": 1391
+        },
+        {
+          "word": "classical",
+          "frame": 1425
+        },
+        {
+          "word": "machine",
+          "frame": 1459
+        },
+        {
+          "word": "learning",
+          "frame": 1485
+        },
+        {
+          "word": "ideas",
+          "frame": 1519
+        },
+        {
+          "word": "empirical",
+          "frame": 1546
+        },
+        {
+          "word": "sample",
+          "frame": 1587
+        },
+        {
+          "word": "complexities",
+          "frame": 1627
+        },
+        {
+          "word": "backed",
+          "frame": 1689
+        },
+        {
+          "word": "decades",
+          "frame": 1717
+        },
+        {
+          "word": "real",
+          "frame": 1749
+        },
+        {
+          "word": "research",
+          "frame": 1779
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "That scaling approach only works if small scale and large scale are tied together by simple,",
+          "start_frame": 0,
+          "end_frame": 289
+        },
+        {
+          "index": 1,
+          "text": "robust regularities.",
+          "start_frame": 289,
+          "end_frame": 409
+        },
+        {
+          "index": 2,
+          "text": "Once those regularities hold,",
+          "start_frame": 409,
+          "end_frame": 494
+        },
+        {
+          "index": 3,
+          "text": "you gain real confidence in optimizing your system small and scaling up.",
+          "start_frame": 494,
+          "end_frame": 689
+        },
+        {
+          "index": 4,
+          "text": "That engineering view of a scaling law is what today's lecture is all about.",
+          "start_frame": 689,
+          "end_frame": 937
+        },
+        {
+          "index": 5,
+          "text": "First,",
+          "start_frame": 937,
+          "end_frame": 959
+        },
+        {
+          "index": 6,
+          "text": "though,",
+          "start_frame": 959,
+          "end_frame": 986
+        },
+        {
+          "index": 7,
+          "text": "I want to share some background,",
+          "start_frame": 986,
+          "end_frame": 1132
+        },
+        {
+          "index": 8,
+          "text": "because scaling laws aren't just the newest paradigm.",
+          "start_frame": 1132,
+          "end_frame": 1306
+        },
+        {
+          "index": 9,
+          "text": "They connect closely to classical machine learning ideas as empirical sample complexities,",
+          "start_frame": 1306,
+          "end_frame": 1653
+        },
+        {
+          "index": 10,
+          "text": "backed by decades of real research.",
+          "start_frame": 1653,
+          "end_frame": 1829
+        }
+      ],
+      "sub_windows": [
+        [
+          11,
+          129,
+          "这套缩放策略能够奏效，"
+        ],
+        [
+          129,
+          385,
+          "前提是小规模与大规模之间存在简洁而稳健的规律联系。"
+        ],
+        [
+          385,
+          699,
+          "只要这种规律成立，你就能放心地在小尺度上优化系统，"
+        ],
+        [
+          699,
+          763,
+          "再顺势放大。"
+        ],
+        [
+          763,
+          915,
+          "这种面向实战的缩放定律工程视角，"
+        ],
+        [
+          915,
+          1030,
+          "正是今天整堂课的核心内容。"
+        ],
+        [
+          1030,
+          1179,
+          "不过开工之前，我想先梳理一段来龙去脉，"
+        ],
+        [
+          1179,
+          1336,
+          "因为缩放定律绝不仅仅是最新的前沿范式。"
+        ],
+        [
+          1336,
+          1537,
+          "它与经典机器学习思想紧密相连，"
+        ],
+        [
+          1537,
+          1829,
+          "本质上是有着数十年研究积淀的经验样本复杂度。"
+        ]
+      ],
+      "speech_start_frame": 11,
+      "act": 1,
+      "seconds": 30.483
+    },
+    {
+      "id": "empirical_sample_complexity",
+      "frames": 1561,
+      "words": [
+        {
+          "word": "really",
+          "frame": 15
+        },
+        {
+          "word": "math",
+          "frame": 51
+        },
+        {
+          "word": "board",
+          "frame": 81
+        },
+        {
+          "word": "because",
+          "frame": 115
+        },
+        {
+          "word": "machine",
+          "frame": 147
+        },
+        {
+          "word": "learning",
+          "frame": 171
+        },
+        {
+          "word": "theory",
+          "frame": 201
+        },
+        {
+          "word": "long",
+          "frame": 249
+        },
+        {
+          "word": "asked",
+          "frame": 279
+        },
+        {
+          "word": "model",
+          "frame": 327
+        },
+        {
+          "word": "class",
+          "frame": 351
+        },
+        {
+          "word": "perform",
+          "frame": 369
+        },
+        {
+          "word": "new",
+          "frame": 387
+        },
+        {
+          "word": "data",
+          "frame": 399
+        },
+        {
+          "word": "Generalization",
+          "frame": 439
+        },
+        {
+          "word": "bounds",
+          "frame": 489
+        },
+        {
+          "word": "theorist's",
+          "frame": 531
+        },
+        {
+          "word": "classic",
+          "frame": 567
+        },
+        {
+          "word": "answer",
+          "frame": 597
+        },
+        {
+          "word": "finite",
+          "frame": 651
+        },
+        {
+          "word": "hypothesis",
+          "frame": 681
+        },
+        {
+          "word": "class",
+          "frame": 717
+        },
+        {
+          "word": "true",
+          "frame": 747
+        },
+        {
+          "word": "error",
+          "frame": 771
+        },
+        {
+          "word": "bounded",
+          "frame": 819
+        },
+        {
+          "word": "gap",
+          "frame": 849
+        },
+        {
+          "word": "training",
+          "frame": 891
+        },
+        {
+          "word": "error",
+          "frame": 927
+        },
+        {
+          "word": "similar",
+          "frame": 978
+        },
+        {
+          "word": "bounds",
+          "frame": 1011
+        },
+        {
+          "word": "smooth",
+          "frame": 1059
+        },
+        {
+          "word": "densities",
+          "frame": 1089
+        },
+        {
+          "word": "Crucially",
+          "frame": 1154
+        },
+        {
+          "word": "bounds",
+          "frame": 1209
+        },
+        {
+          "word": "depend",
+          "frame": 1239
+        },
+        {
+          "word": "sample",
+          "frame": 1275
+        },
+        {
+          "word": "size",
+          "frame": 1299
+        },
+        {
+          "word": "theoretical",
+          "frame": 1347
+        },
+        {
+          "word": "upper",
+          "frame": 1389
+        },
+        {
+          "word": "limit",
+          "frame": 1413
+        },
+        {
+          "word": "loss",
+          "frame": 1449
+        },
+        {
+          "word": "training",
+          "frame": 1491
+        },
+        {
+          "word": "grows",
+          "frame": 1540
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "I really had to put some math on the board,",
+          "start_frame": 0,
+          "end_frame": 138
+        },
+        {
+          "index": 1,
+          "text": "because machine learning theory has long asked how well a given model class will perform on new data.",
+          "start_frame": 138,
+          "end_frame": 420
+        },
+        {
+          "index": 2,
+          "text": "Generalization bounds are the theorist's classic answer.",
+          "start_frame": 420,
+          "end_frame": 636
+        },
+        {
+          "index": 3,
+          "text": "Over a finite hypothesis class,",
+          "start_frame": 636,
+          "end_frame": 755
+        },
+        {
+          "index": 4,
+          "text": "your true error is at most a bounded gap worse than your training error,",
+          "start_frame": 755,
+          "end_frame": 992
+        },
+        {
+          "index": 5,
+          "text": "and similar bounds exist for smooth densities too.",
+          "start_frame": 992,
+          "end_frame": 1171
+        },
+        {
+          "index": 6,
+          "text": "Crucially,",
+          "start_frame": 1171,
+          "end_frame": 1207
+        },
+        {
+          "index": 7,
+          "text": "those bounds depend on sample size,",
+          "start_frame": 1207,
+          "end_frame": 1338
+        },
+        {
+          "index": 8,
+          "text": "giving a theoretical upper limit on loss as your training set grows.",
+          "start_frame": 1338,
+          "end_frame": 1561
+        }
+      ],
+      "sub_windows": [
+        [
+          5,
+          106,
+          "我特意在黑板上放进了一点数学，"
+        ],
+        [
+          106,
+          297,
+          "因为机器学习理论界长久以来都在追问，"
+        ],
+        [
+          297,
+          422,
+          "一个给定模型类在未见数据上究竟能表现多好。"
+        ],
+        [
+          422,
+          620,
+          "泛化界正是理论学者交出的经典答卷。"
+        ],
+        [
+          620,
+          735,
+          "在有限假设类上，"
+        ],
+        [
+          735,
+          813,
+          "泛化界保证你的真实误差至多"
+        ],
+        [
+          813,
+          964,
+          "比训练集误差高出一个受控区间，"
+        ],
+        [
+          964,
+          1136,
+          "光滑密度等更复杂的函数类同样有对应上界。"
+        ],
+        [
+          1136,
+          1318,
+          "最重要的是，这些上界直接依赖于样本量，"
+        ],
+        [
+          1318,
+          1561,
+          "因此刻画了损失随训练集扩大而收紧的理论上限。"
+        ]
+      ],
+      "speech_start_frame": 5,
+      "act": 1,
+      "seconds": 26.017
+    },
+    {
+      "id": "a_ceiling_and_a_forecast",
+      "frames": 1686,
+      "words": [
+        {
+          "word": "Now",
+          "frame": 15
+        },
+        {
+          "word": "theoretical",
+          "frame": 51
+        },
+        {
+          "word": "generalization",
+          "frame": 85
+        },
+        {
+          "word": "bound",
+          "frame": 129
+        },
+        {
+          "word": "empirical",
+          "frame": 167
+        },
+        {
+          "word": "learning",
+          "frame": 195
+        },
+        {
+          "word": "curve",
+          "frame": 217
+        },
+        {
+          "word": "exact",
+          "frame": 267
+        },
+        {
+          "word": "sample",
+          "frame": 307
+        },
+        {
+          "word": "size",
+          "frame": 339
+        },
+        {
+          "word": "bound",
+          "frame": 405
+        },
+        {
+          "word": "worst-case",
+          "frame": 457
+        },
+        {
+          "word": "ceiling",
+          "frame": 495
+        },
+        {
+          "word": "test",
+          "frame": 547
+        },
+        {
+          "word": "error",
+          "frame": 567
+        },
+        {
+          "word": "get",
+          "frame": 609
+        },
+        {
+          "word": "wide",
+          "frame": 663
+        },
+        {
+          "word": "gap",
+          "frame": 685
+        },
+        {
+          "word": "separates",
+          "frame": 729
+        },
+        {
+          "word": "ceiling",
+          "frame": 771
+        },
+        {
+          "word": "error",
+          "frame": 817
+        },
+        {
+          "word": "classifier",
+          "frame": 849
+        },
+        {
+          "word": "actually",
+          "frame": 885
+        },
+        {
+          "word": "makes",
+          "frame": 915
+        },
+        {
+          "word": "deciding",
+          "frame": 975
+        },
+        {
+          "word": "collect",
+          "frame": 1059
+        },
+        {
+          "word": "more",
+          "frame": 1087
+        },
+        {
+          "word": "data",
+          "frame": 1107
+        },
+        {
+          "word": "happens",
+          "frame": 1149
+        },
+        {
+          "word": "gap",
+          "frame": 1191
+        },
+        {
+          "word": "deeply",
+          "frame": 1227
+        },
+        {
+          "word": "empirical",
+          "frame": 1281
+        },
+        {
+          "word": "learning",
+          "frame": 1311
+        },
+        {
+          "word": "forecasts",
+          "frame": 1347
+        },
+        {
+          "word": "real",
+          "frame": 1389
+        },
+        {
+          "word": "performance",
+          "frame": 1411
+        },
+        {
+          "word": "land",
+          "frame": 1455
+        },
+        {
+          "word": "sample",
+          "frame": 1497
+        },
+        {
+          "word": "complexity",
+          "frame": 1525
+        },
+        {
+          "word": "practical",
+          "frame": 1581
+        },
+        {
+          "word": "scaling",
+          "frame": 1627
+        },
+        {
+          "word": "law",
+          "frame": 1660
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Now look at a theoretical generalization bound beside an empirical learning curve at the exact same sample size.",
+          "start_frame": 0,
+          "end_frame": 363
+        },
+        {
+          "index": 1,
+          "text": "A bound tells you the worst-case ceiling on how bad test error could get,",
+          "start_frame": 363,
+          "end_frame": 566
+        },
+        {
+          "index": 2,
+          "text": "yet a wide gap often separates that ceiling from the error a classifier actually makes.",
+          "start_frame": 566,
+          "end_frame": 867
+        },
+        {
+          "index": 3,
+          "text": "When you're deciding whether to go collect more data,",
+          "start_frame": 867,
+          "end_frame": 1052
+        },
+        {
+          "index": 4,
+          "text": "knowing what happens inside that gap matters deeply.",
+          "start_frame": 1052,
+          "end_frame": 1200
+        },
+        {
+          "index": 5,
+          "text": "An empirical learning curve forecasts where real performance will land,",
+          "start_frame": 1200,
+          "end_frame": 1439
+        },
+        {
+          "index": 6,
+          "text": "turning sample complexity into a practical data scaling law.",
+          "start_frame": 1439,
+          "end_frame": 1686
+        }
+      ],
+      "sub_windows": [
+        [
+          15,
+          251,
+          "现在把理论泛化界与实测学习曲线摆"
+        ],
+        [
+          251,
+          381,
+          "在同一个样本量下直接对照。"
+        ],
+        [
+          381,
+          579,
+          "理论界告诉你测试误差"
+        ],
+        [
+          579,
+          637,
+          "在最坏情况下可能冲到多高的天花板，但在现实里，"
+        ],
+        [
+          637,
+          897,
+          "这道上限与分类器实际犯错的"
+        ],
+        [
+          897,
+          942,
+          "水平之间往往隔着很大一段空隙。"
+        ],
+        [
+          942,
+          1125,
+          "当你要决定值不值得继续收集更多数据时，"
+        ],
+        [
+          1125,
+          1257,
+          "弄清这段空隙里的真实落点至关重要。"
+        ],
+        [
+          1257,
+          1477,
+          "实测学习曲线直接预测真实性能会落在何处，"
+        ],
+        [
+          1477,
+          1686,
+          "把抽象样本复杂度变成了实用的数据缩放定律。"
+        ]
+      ],
+      "speech_start_frame": 15,
+      "act": 1,
+      "seconds": 28.1
+    },
+    {
+      "id": "bell_labs_subsamples",
+      "frames": 1653,
+      "words": [
+        {
+          "word": "If",
+          "frame": 18
+        },
+        {
+          "word": "trace",
+          "frame": 39
+        },
+        {
+          "word": "first",
+          "frame": 69
+        },
+        {
+          "word": "scaling",
+          "frame": 87
+        },
+        {
+          "word": "law",
+          "frame": 111
+        },
+        {
+          "word": "paper",
+          "frame": 129
+        },
+        {
+          "word": "Bell",
+          "frame": 213
+        },
+        {
+          "word": "Labs",
+          "frame": 231
+        },
+        {
+          "word": "1993",
+          "frame": 267
+        },
+        {
+          "word": "Corinna",
+          "frame": 371
+        },
+        {
+          "word": "Cortes",
+          "frame": 399
+        },
+        {
+          "word": "Vladimir",
+          "frame": 441
+        },
+        {
+          "word": "Vapnik",
+          "frame": 477
+        },
+        {
+          "word": "colleagues",
+          "frame": 537
+        },
+        {
+          "word": "machine",
+          "frame": 603
+        },
+        {
+          "word": "learning",
+          "frame": 621
+        },
+        {
+          "word": "theory",
+          "frame": 645
+        },
+        {
+          "word": "expensive",
+          "frame": 699
+        },
+        {
+          "word": "train",
+          "frame": 747
+        },
+        {
+          "word": "classifiers",
+          "frame": 765
+        },
+        {
+          "word": "huge",
+          "frame": 819
+        },
+        {
+          "word": "dataset",
+          "frame": 843
+        },
+        {
+          "word": "Instead",
+          "frame": 898
+        },
+        {
+          "word": "smaller",
+          "frame": 951
+        },
+        {
+          "word": "subsamples",
+          "frame": 987
+        },
+        {
+          "word": "fit",
+          "frame": 1044
+        },
+        {
+          "word": "curve",
+          "frame": 1065
+        },
+        {
+          "word": "error",
+          "frame": 1101
+        },
+        {
+          "word": "rates",
+          "frame": 1119
+        },
+        {
+          "word": "decayed",
+          "frame": 1137
+        },
+        {
+          "word": "estimated",
+          "frame": 1170
+        },
+        {
+          "word": "full-dataset",
+          "frame": 1221
+        },
+        {
+          "word": "performance",
+          "frame": 1263
+        },
+        {
+          "word": "literally",
+          "frame": 1311
+        },
+        {
+          "word": "data",
+          "frame": 1347
+        },
+        {
+          "word": "scaling",
+          "frame": 1365
+        },
+        {
+          "word": "law",
+          "frame": 1389
+        },
+        {
+          "word": "1993",
+          "frame": 1449
+        },
+        {
+          "word": "long",
+          "frame": 1500
+        },
+        {
+          "word": "before",
+          "frame": 1521
+        },
+        {
+          "word": "modern",
+          "frame": 1551
+        },
+        {
+          "word": "Transformer",
+          "frame": 1575
+        },
+        {
+          "word": "existed",
+          "frame": 1634
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "If you try to trace the very first scaling law paper,",
+          "start_frame": 0,
+          "end_frame": 166
+        },
+        {
+          "index": 1,
+          "text": "you go all the way back to Bell Labs in nineteen ninety-three.",
+          "start_frame": 166,
+          "end_frame": 332
+        },
+        {
+          "index": 2,
+          "text": "Corinna Cortes,",
+          "start_frame": 332,
+          "end_frame": 415
+        },
+        {
+          "index": 3,
+          "text": "Vladimir Vapnik,",
+          "start_frame": 415,
+          "end_frame": 466
+        },
+        {
+          "index": 4,
+          "text": "and their colleagues were doing serious machine learning theory when they noted how expensive it was to train classifiers on a huge dataset.",
+          "start_frame": 466,
+          "end_frame": 858
+        },
+        {
+          "index": 5,
+          "text": "Instead,",
+          "start_frame": 858,
+          "end_frame": 919
+        },
+        {
+          "index": 6,
+          "text": "they trained on smaller subsamples,",
+          "start_frame": 919,
+          "end_frame": 1016
+        },
+        {
+          "index": 7,
+          "text": "fit a curve to how error rates decayed,",
+          "start_frame": 1016,
+          "end_frame": 1174
+        },
+        {
+          "index": 8,
+          "text": "and estimated full-dataset performance.",
+          "start_frame": 1174,
+          "end_frame": 1336
+        },
+        {
+          "index": 9,
+          "text": "That's literally a data scaling law from nineteen ninety-three,",
+          "start_frame": 1336,
+          "end_frame": 1510
+        },
+        {
+          "index": 10,
+          "text": "long before modern Transformer models existed.",
+          "start_frame": 1510,
+          "end_frame": 1653
+        }
+      ],
+      "sub_windows": [
+        [
+          18,
+          180,
+          "如果你想追溯史上第一篇缩放定律论文，"
+        ],
+        [
+          180,
+          353,
+          "一路能回溯到 1993 年的贝尔实验室。"
+        ],
+        [
+          353,
+          432,
+          "当时 Cortes、"
+        ],
+        [
+          432,
+          655,
+          "Vapnik 与同事正在做极其硬核的机器学习理论研究，"
+        ],
+        [
+          655,
+          878,
+          "他们指出把分类器直接训在超大数据集上代价太高。"
+        ],
+        [
+          878,
+          1034,
+          "于是他们先在较小的子样本集上训练，"
+        ],
+        [
+          1034,
+          1161,
+          "对着误差率的衰减拟合出一条曲线，"
+        ],
+        [
+          1161,
+          1297,
+          "借此估算全量数据下的最终表现。"
+        ],
+        [
+          1297,
+          1493,
+          "这在 1993 年就已经是货真价实的数据缩放定律，"
+        ],
+        [
+          1493,
+          1653,
+          "比现代 Transformer 早了整整几十年。"
+        ]
+      ],
+      "speech_start_frame": 18,
+      "act": 1,
+      "seconds": 27.55
+    },
+    {
+      "id": "banko_brill_text",
+      "frames": 1963,
+      "words": [
+        {
+          "word": "Looking",
+          "frame": 18
+        },
+        {
+          "word": "history",
+          "frame": 63
+        },
+        {
+          "word": "researchers",
+          "frame": 98
+        },
+        {
+          "word": "asking",
+          "frame": 141
+        },
+        {
+          "word": "collecting",
+          "frame": 171
+        },
+        {
+          "word": "more data",
+          "frame": 207
+        },
+        {
+          "word": "beat",
+          "frame": 243
+        },
+        {
+          "word": "spending",
+          "frame": 261
+        },
+        {
+          "word": "tweaking",
+          "frame": 351
+        },
+        {
+          "word": "algorithms",
+          "frame": 393
+        },
+        {
+          "word": "performance",
+          "frame": 457
+        },
+        {
+          "word": "predictably",
+          "frame": 549
+        },
+        {
+          "word": "corpus size",
+          "frame": 609
+        },
+        {
+          "word": "Banko",
+          "frame": 702
+        },
+        {
+          "word": "Brill",
+          "frame": 741
+        },
+        {
+          "word": "canonical",
+          "frame": 789
+        },
+        {
+          "word": "NLP",
+          "frame": 831
+        },
+        {
+          "word": "reference",
+          "frame": 849
+        },
+        {
+          "word": "comparing",
+          "frame": 885
+        },
+        {
+          "word": "four",
+          "frame": 927
+        },
+        {
+          "word": "classic",
+          "frame": 951
+        },
+        {
+          "word": "learners",
+          "frame": 981
+        },
+        {
+          "word": "context-based",
+          "frame": 1029
+        },
+        {
+          "word": "word",
+          "frame": 1071
+        },
+        {
+          "word": "disambiguation",
+          "frame": 1089
+        },
+        {
+          "word": "picking",
+          "frame": 1140
+        },
+        {
+          "word": "between",
+          "frame": 1167
+        },
+        {
+          "word": "then",
+          "frame": 1191
+        },
+        {
+          "word": "than",
+          "frame": 1209
+        },
+        {
+          "word": "inside",
+          "frame": 1237
+        },
+        {
+          "word": "sentence",
+          "frame": 1269
+        },
+        {
+          "word": "Across",
+          "frame": 1385
+        },
+        {
+          "word": "corpora",
+          "frame": 1413
+        },
+        {
+          "word": "one million",
+          "frame": 1449
+        },
+        {
+          "word": "one billion",
+          "frame": 1509
+        },
+        {
+          "word": "words",
+          "frame": 1551
+        },
+        {
+          "word": "every",
+          "frame": 1588
+        },
+        {
+          "word": "learner",
+          "frame": 1611
+        },
+        {
+          "word": "climbed",
+          "frame": 1635
+        },
+        {
+          "word": "smoothly",
+          "frame": 1653
+        },
+        {
+          "word": "showing",
+          "frame": 1696
+        },
+        {
+          "word": "scaling",
+          "frame": 1731
+        },
+        {
+          "word": "data",
+          "frame": 1761
+        },
+        {
+          "word": "genuinely",
+          "frame": 1809
+        },
+        {
+          "word": "powerful",
+          "frame": 1851
+        },
+        {
+          "word": "improve",
+          "frame": 1887
+        },
+        {
+          "word": "performance",
+          "frame": 1943
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Looking through that history,",
+          "start_frame": 0,
+          "end_frame": 108
+        },
+        {
+          "index": 1,
+          "text": "researchers began asking whether collecting more data might beat spending all your effort tweaking algorithms,",
+          "start_frame": 108,
+          "end_frame": 407
+        },
+        {
+          "index": 2,
+          "text": "since performance keeps improving predictably with corpus size.",
+          "start_frame": 407,
+          "end_frame": 684
+        },
+        {
+          "index": 3,
+          "text": "Banko and Brill became a canonical NLP reference by comparing four classic learners on context-based word disambiguation,",
+          "start_frame": 684,
+          "end_frame": 1094
+        },
+        {
+          "index": 4,
+          "text": "like picking between then and than inside a sentence.",
+          "start_frame": 1094,
+          "end_frame": 1314
+        },
+        {
+          "index": 5,
+          "text": "Across corpora from one million to one billion words,",
+          "start_frame": 1314,
+          "end_frame": 1516
+        },
+        {
+          "index": 6,
+          "text": "every learner climbed smoothly,",
+          "start_frame": 1516,
+          "end_frame": 1627
+        },
+        {
+          "index": 7,
+          "text": "showing that scaling data is a genuinely powerful way to improve system performance.",
+          "start_frame": 1627,
+          "end_frame": 1963
+        }
+      ],
+      "sub_windows": [
+        [
+          18,
+          88,
+          "翻阅这段历史，"
+        ],
+        [
+          88,
+          295,
+          "研究者开始思考与其把全部精力砸在打磨算法上，"
+        ],
+        [
+          295,
+          448,
+          "不如直接去收集更多数据，"
+        ],
+        [
+          448,
+          672,
+          "因为系统性能会随着语料规模稳定提升。"
+        ],
+        [
+          672,
+          877,
+          "Banko & Brill 正是 NLP 领域最具代表性的经典文献，"
+        ],
+        [
+          877,
+          1127,
+          "他们在基于上下文的混淆词辨析任务上"
+        ],
+        [
+          1127,
+          1229,
+          "对比了四种经典学习器，"
+        ],
+        [
+          1229,
+          1357,
+          "比如在句子里区分 then 与 than。"
+        ],
+        [
+          1357,
+          1576,
+          "从一百万词一路扩充到十亿词，"
+        ],
+        [
+          1576,
+          1681,
+          "四种学习器齐头并进地平滑爬升，"
+        ],
+        [
+          1681,
+          1963,
+          "证明数据缩放本身就是提升系统性能的强力路径。"
+        ]
+      ],
+      "speech_start_frame": 18,
+      "act": 1,
+      "seconds": 32.717
+    },
+    {
+      "id": "translation_curve_families",
+      "frames": 1794,
+      "words": [
+        {
+          "word": "Other",
+          "frame": 53
+        },
+        {
+          "word": "NLP",
+          "frame": 75
+        },
+        {
+          "word": "researchers",
+          "frame": 93
+        },
+        {
+          "word": "Kolachina",
+          "frame": 141
+        },
+        {
+          "word": "2012",
+          "frame": 207
+        },
+        {
+          "word": "pushed",
+          "frame": 279
+        },
+        {
+          "word": "functional",
+          "frame": 369
+        },
+        {
+          "word": "scaling",
+          "frame": 429
+        },
+        {
+          "word": "laws",
+          "frame": 453
+        },
+        {
+          "word": "scaled",
+          "frame": 513
+        },
+        {
+          "word": "parallel",
+          "frame": 555
+        },
+        {
+          "word": "corpora",
+          "frame": 591
+        },
+        {
+          "word": "machine",
+          "frame": 621
+        },
+        {
+          "word": "translation",
+          "frame": 645
+        },
+        {
+          "word": "tracked",
+          "frame": 677
+        },
+        {
+          "word": "BLEU",
+          "frame": 711
+        },
+        {
+          "word": "scores",
+          "frame": 735
+        },
+        {
+          "word": "training",
+          "frame": 789
+        },
+        {
+          "word": "grew",
+          "frame": 819
+        },
+        {
+          "word": "Surprisingly",
+          "frame": 879
+        },
+        {
+          "word": "landed",
+          "frame": 975
+        },
+        {
+          "word": "exact",
+          "frame": 1029
+        },
+        {
+          "word": "power-law",
+          "frame": 1071
+        },
+        {
+          "word": "families",
+          "frame": 1107
+        },
+        {
+          "word": "today's",
+          "frame": 1161
+        },
+        {
+          "word": "lecture",
+          "frame": 1185
+        },
+        {
+          "word": "Pow",
+          "frame": 1221
+        },
+        {
+          "word": "three",
+          "frame": 1251
+        },
+        {
+          "word": "four",
+          "frame": 1287
+        },
+        {
+          "word": "numbers",
+          "frame": 1353
+        },
+        {
+          "word": "three",
+          "frame": 1389
+        },
+        {
+          "word": "four",
+          "frame": 1419
+        },
+        {
+          "word": "fitted",
+          "frame": 1449
+        },
+        {
+          "word": "parameters",
+          "frame": 1479
+        },
+        {
+          "word": "equation",
+          "frame": 1521
+        },
+        {
+          "word": "cubic",
+          "frame": 1544
+        },
+        {
+          "word": "fourth-power",
+          "frame": 1599
+        },
+        {
+          "word": "growth",
+          "frame": 1641
+        },
+        {
+          "word": "both",
+          "frame": 1676
+        },
+        {
+          "word": "highly",
+          "frame": 1731
+        },
+        {
+          "word": "predictive",
+          "frame": 1769
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Other NLP researchers like Kolachina and colleagues in two thousand twelve pushed further by studying different functional forms for scaling laws.",
+          "start_frame": 0,
+          "end_frame": 450
+        },
+        {
+          "index": 1,
+          "text": "They scaled up parallel corpora for machine translation and tracked how BLEU scores improved as training data grew.",
+          "start_frame": 450,
+          "end_frame": 820
+        },
+        {
+          "index": 2,
+          "text": "Surprisingly or not,",
+          "start_frame": 820,
+          "end_frame": 927
+        },
+        {
+          "index": 3,
+          "text": "they landed on the exact same power-law families we still use throughout today's lecture,",
+          "start_frame": 927,
+          "end_frame": 1167
+        },
+        {
+          "index": 4,
+          "text": "called Pow three and Pow four.",
+          "start_frame": 1167,
+          "end_frame": 1278
+        },
+        {
+          "index": 5,
+          "text": "Those numbers count three or four fitted parameters in each equation,",
+          "start_frame": 1278,
+          "end_frame": 1513
+        },
+        {
+          "index": 6,
+          "text": "not cubic or fourth-power growth,",
+          "start_frame": 1513,
+          "end_frame": 1623
+        },
+        {
+          "index": 7,
+          "text": "and both proved highly predictive.",
+          "start_frame": 1623,
+          "end_frame": 1794
+        }
+      ],
+      "sub_windows": [
+        [
+          53,
+          132,
+          "其他 NLP 研究者同样推进了这一方向，"
+        ],
+        [
+          132,
+          268,
+          "2012 年 Kolachina "
+        ],
+        [
+          268,
+          489,
+          "等人专门研究了缩放定律的不同候选函数形式。"
+        ],
+        [
+          489,
+          668,
+          "他们不断增大机器翻译的平行对照语料，"
+        ],
+        [
+          668,
+          854,
+          "持续追踪 BLEU 分数随训练数据增长的变化趋势。"
+        ],
+        [
+          854,
+          941,
+          "无论你是否感到意外，"
+        ],
+        [
+          941,
+          1207,
+          "他们最终落脚的正是今天整堂课"
+        ],
+        [
+          1207,
+          1327,
+          "会反复见到的两类幂律家族，名为 Pow3 与 Pow4。"
+        ],
+        [
+          1327,
+          1535,
+          "这里的 3 和 4 指的是方程中三个或四个拟合参数，"
+        ],
+        [
+          1535,
+          1664,
+          "绝不代表三次方或四次方增长，"
+        ],
+        [
+          1664,
+          1794,
+          "而且两者都展现出了极强的预测能力。"
+        ]
+      ],
+      "speech_start_frame": 53,
+      "act": 1,
+      "seconds": 29.9
+    },
+    {
+      "id": "hestness_speed_accuracy",
+      "frames": 1767,
+      "words": [
+        {
+          "word": "Finally",
+          "frame": 49
+        },
+        {
+          "word": "Hestness",
+          "frame": 141
+        },
+        {
+          "word": "colleagues",
+          "frame": 175
+        },
+        {
+          "word": "2017",
+          "frame": 219
+        },
+        {
+          "word": "cited",
+          "frame": 307
+        },
+        {
+          "word": "origin",
+          "frame": 395
+        },
+        {
+          "word": "neural",
+          "frame": 429
+        },
+        {
+          "word": "scaling",
+          "frame": 451
+        },
+        {
+          "word": "2020",
+          "frame": 567
+        },
+        {
+          "word": "OpenAI",
+          "frame": 607
+        },
+        {
+          "word": "power-law",
+          "frame": 729
+        },
+        {
+          "word": "speech",
+          "frame": 793
+        },
+        {
+          "word": "machine",
+          "frame": 873
+        },
+        {
+          "word": "language",
+          "frame": 937
+        },
+        {
+          "word": "emergence",
+          "frame": 1071
+        },
+        {
+          "word": "discrete",
+          "frame": 1147
+        },
+        {
+          "word": "accuracy",
+          "frame": 1179
+        },
+        {
+          "word": "abruptly",
+          "frame": 1251
+        },
+        {
+          "word": "smooth",
+          "frame": 1285
+        },
+        {
+          "word": "loss",
+          "frame": 1305
+        },
+        {
+          "word": "compute",
+          "frame": 1449
+        },
+        {
+          "word": "training",
+          "frame": 1531
+        },
+        {
+          "word": "optimization",
+          "frame": 1611
+        },
+        {
+          "word": "directly",
+          "frame": 1669
+        },
+        {
+          "word": "accuracy",
+          "frame": 1742
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Finally,",
+          "start_frame": 0,
+          "end_frame": 69
+        },
+        {
+          "index": 1,
+          "text": "I really like mentioning Hestness and colleagues from twenty seventeen,",
+          "start_frame": 69,
+          "end_frame": 280
+        },
+        {
+          "index": 2,
+          "text": "because they don't get cited nearly enough as the true origin of neural scaling.",
+          "start_frame": 280,
+          "end_frame": 521
+        },
+        {
+          "index": 3,
+          "text": "Long before the twenty twenty OpenAI scaling laws,",
+          "start_frame": 521,
+          "end_frame": 661
+        },
+        {
+          "index": 4,
+          "text": "they showed clean power-law trends across speech recognition,",
+          "start_frame": 661,
+          "end_frame": 817
+        },
+        {
+          "index": 5,
+          "text": "machine translation,",
+          "start_frame": 817,
+          "end_frame": 889
+        },
+        {
+          "index": 6,
+          "text": "and language modeling.",
+          "start_frame": 889,
+          "end_frame": 953
+        },
+        {
+          "index": 7,
+          "text": "They even discussed emergence,",
+          "start_frame": 953,
+          "end_frame": 1081
+        },
+        {
+          "index": 8,
+          "text": "since discrete accuracy jumps far more abruptly than smooth loss.",
+          "start_frame": 1081,
+          "end_frame": 1289
+        },
+        {
+          "index": 9,
+          "text": "Better still,",
+          "start_frame": 1289,
+          "end_frame": 1381
+        },
+        {
+          "index": 10,
+          "text": "because we're scaling by compute,",
+          "start_frame": 1381,
+          "end_frame": 1510
+        },
+        {
+          "index": 11,
+          "text": "faster training speed and systems optimization turn directly into higher accuracy.",
+          "start_frame": 1510,
+          "end_frame": 1767
+        }
+      ],
+      "sub_windows": [
+        [
+          49,
+          81,
+          "最后，"
+        ],
+        [
+          81,
+          262,
+          "我每次讲到这里都特别想提 2017 "
+        ],
+        [
+          262,
+          303,
+          "年 Hestness 等人的论文，"
+        ],
+        [
+          303,
+          417,
+          "这篇堪称神经缩放起源的"
+        ],
+        [
+          417,
+          502,
+          "前瞻之作远没有得到应有的引用量。"
+        ],
+        [
+          502,
+          679,
+          "早在 2020 年 OpenAI 缩放定律出现前很久，"
+        ],
+        [
+          679,
+          857,
+          "他们就在语音识别、"
+        ],
+        [
+          857,
+          1006,
+          "机器翻译与语言建模多个领域验证了干净的幂律趋势。"
+        ],
+        [
+          1006,
+          1107,
+          "他们甚至早就讨论过涌现现象，"
+        ],
+        [
+          1107,
+          1341,
+          "指出离散准确率会比平滑下降的损失显得突兀得多。"
+        ],
+        [
+          1341,
+          1496,
+          "更关键的是，既然我们按算力缩放，"
+        ],
+        [
+          1496,
+          1767,
+          "训练速度与系统优化就会直接转化为更高的准确率。"
+        ]
+      ],
+      "speech_start_frame": 49,
+      "act": 1,
+      "seconds": 29.45
+    },
+    {
+      "id": "why_a_power_law",
+      "frames": 1891,
+      "words": [
+        {
+          "word": "Right",
+          "frame": 50
+        },
+        {
+          "word": "historical",
+          "frame": 81
+        },
+        {
+          "word": "tour",
+          "frame": 111
+        },
+        {
+          "word": "student",
+          "frame": 147
+        },
+        {
+          "word": "sharp",
+          "frame": 217
+        },
+        {
+          "word": "question",
+          "frame": 243
+        },
+        {
+          "word": "curves",
+          "frame": 291
+        },
+        {
+          "word": "1993",
+          "frame": 375
+        },
+        {
+          "word": "Bell",
+          "frame": 427
+        },
+        {
+          "word": "Labs",
+          "frame": 447
+        },
+        {
+          "word": "classifiers",
+          "frame": 471
+        },
+        {
+          "word": "classic",
+          "frame": 529
+        },
+        {
+          "word": "NLP",
+          "frame": 555
+        },
+        {
+          "word": "benchmarks",
+          "frame": 579
+        },
+        {
+          "word": "2017",
+          "frame": 623
+        },
+        {
+          "word": "neural",
+          "frame": 669
+        },
+        {
+          "word": "networks",
+          "frame": 693
+        },
+        {
+          "word": "researchers",
+          "frame": 745
+        },
+        {
+          "word": "testing",
+          "frame": 801
+        },
+        {
+          "word": "equations",
+          "frame": 831
+        },
+        {
+          "word": "landing",
+          "frame": 877
+        },
+        {
+          "word": "power",
+          "frame": 909
+        },
+        {
+          "word": "laws",
+          "frame": 927
+        },
+        {
+          "word": "time",
+          "frame": 945
+        },
+        {
+          "word": "Pause",
+          "frame": 1015
+        },
+        {
+          "word": "second",
+          "frame": 1071
+        },
+        {
+          "word": "ask",
+          "frame": 1107
+        },
+        {
+          "word": "equations",
+          "frame": 1131
+        },
+        {
+          "word": "actually",
+          "frame": 1183
+        },
+        {
+          "word": "come",
+          "frame": 1209
+        },
+        {
+          "word": "from",
+          "frame": 1227
+        },
+        {
+          "word": "power-law",
+          "frame": 1271
+        },
+        {
+          "word": "scaling",
+          "frame": 1311
+        },
+        {
+          "word": "curves",
+          "frame": 1335
+        },
+        {
+          "word": "pure",
+          "frame": 1371
+        },
+        {
+          "word": "curve-fitting",
+          "frame": 1395
+        },
+        {
+          "word": "exercises",
+          "frame": 1449
+        },
+        {
+          "word": "empirically",
+          "frame": 1509
+        },
+        {
+          "word": "principled",
+          "frame": 1575
+        },
+        {
+          "word": "way",
+          "frame": 1617
+        },
+        {
+          "word": "justify",
+          "frame": 1671
+        },
+        {
+          "word": "exact",
+          "frame": 1731
+        },
+        {
+          "word": "shape",
+          "frame": 1761
+        },
+        {
+          "word": "up",
+          "frame": 1847
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Right after this historical tour,",
+          "start_frame": 0,
+          "end_frame": 156
+        },
+        {
+          "index": 1,
+          "text": "a student in class raises a sharp question about all these curves.",
+          "start_frame": 156,
+          "end_frame": 421
+        },
+        {
+          "index": 2,
+          "text": "From nineteen ninety-three Bell Labs classifiers and classic NLP benchmarks to twenty seventeen neural networks,",
+          "start_frame": 421,
+          "end_frame": 779
+        },
+        {
+          "index": 3,
+          "text": "researchers kept testing equations and landing on power laws time after time.",
+          "start_frame": 779,
+          "end_frame": 1058
+        },
+        {
+          "index": 4,
+          "text": "Pause for a second and ask where those equations actually come from.",
+          "start_frame": 1058,
+          "end_frame": 1299
+        },
+        {
+          "index": 5,
+          "text": "Are power-law scaling curves just pure curve-fitting exercises found empirically,",
+          "start_frame": 1299,
+          "end_frame": 1590
+        },
+        {
+          "index": 6,
+          "text": "or is there some principled way we can justify why that exact shape keeps showing up?",
+          "start_frame": 1590,
+          "end_frame": 1891
+        }
+      ],
+      "sub_windows": [
+        [
+          50,
+          135,
+          "这段历史回顾刚刚讲完，"
+        ],
+        [
+          135,
+          339,
+          "教室里就有同学针对这些曲线抛出了一个一针见血的追问。"
+        ],
+        [
+          339,
+          519,
+          "从 1993 年贝尔实验室分类器、"
+        ],
+        [
+          519,
+          730,
+          "经典 NLP 基准测试一直到 2017 年神经网络，"
+        ],
+        [
+          730,
+          986,
+          "研究者反复尝试各种方程，结果一次又一次落在了幂律上。"
+        ],
+        [
+          986,
+          1250,
+          "不妨停下来想一想，这些方程究竟从何而来。"
+        ],
+        [
+          1250,
+          1556,
+          "这些幂律缩放曲线究竟只是凭经验碰巧找到的纯曲线拟合，"
+        ],
+        [
+          1556,
+          1891,
+          "还是背后真有某种严谨原理能解释为何偏偏出现这种形状？"
+        ]
+      ],
+      "speech_start_frame": 50,
+      "act": 1,
+      "seconds": 31.517
+    },
+    {
+      "id": "candidate_not_commandment",
+      "frames": 1845,
+      "words": [
+        {
+          "word": "Honestly",
+          "frame": 13
+        },
+        {
+          "word": "historical",
+          "frame": 51
+        },
+        {
+          "word": "scaling",
+          "frame": 91
+        },
+        {
+          "word": "laws",
+          "frame": 119
+        },
+        {
+          "word": "curve-fitting",
+          "frame": 189
+        },
+        {
+          "word": "exercises",
+          "frame": 235
+        },
+        {
+          "word": "golden",
+          "frame": 315
+        },
+        {
+          "word": "rule",
+          "frame": 341
+        },
+        {
+          "word": "power",
+          "frame": 373
+        },
+        {
+          "word": "laws",
+          "frame": 399
+        },
+        {
+          "word": "valid",
+          "frame": 455
+        },
+        {
+          "word": "family",
+          "frame": 477
+        },
+        {
+          "word": "Even",
+          "frame": 543
+        },
+        {
+          "word": "so",
+          "frame": 559
+        },
+        {
+          "word": "theory",
+          "frame": 591
+        },
+        {
+          "word": "provides",
+          "frame": 619
+        },
+        {
+          "word": "candidate",
+          "frame": 695
+        },
+        {
+          "word": "functional",
+          "frame": 729
+        },
+        {
+          "word": "forms",
+          "frame": 769
+        },
+        {
+          "word": "learning",
+          "frame": 813
+        },
+        {
+          "word": "theorists",
+          "frame": 845
+        },
+        {
+          "word": "error",
+          "frame": 915
+        },
+        {
+          "word": "rates",
+          "frame": 941
+        },
+        {
+          "word": "decay",
+          "frame": 967
+        },
+        {
+          "word": "sample",
+          "frame": 999
+        },
+        {
+          "word": "size",
+          "frame": 1021
+        },
+        {
+          "word": "Physicists",
+          "frame": 1071
+        },
+        {
+          "word": "great",
+          "frame": 1117
+        },
+        {
+          "word": "checking",
+          "frame": 1179
+        },
+        {
+          "word": "boundary",
+          "frame": 1213
+        },
+        {
+          "word": "limits",
+          "frame": 1247
+        },
+        {
+          "word": "behave",
+          "frame": 1275
+        },
+        {
+          "word": "plausible",
+          "frame": 1329
+        },
+        {
+          "word": "scaling",
+          "frame": 1363
+        },
+        {
+          "word": "equations",
+          "frame": 1395
+        },
+        {
+          "word": "Next",
+          "frame": 1447
+        },
+        {
+          "word": "Act",
+          "frame": 1485
+        },
+        {
+          "word": "Two",
+          "frame": 1503
+        },
+        {
+          "word": "modern",
+          "frame": 1541
+        },
+        {
+          "word": "data",
+          "frame": 1569
+        },
+        {
+          "word": "scaling",
+          "frame": 1591
+        },
+        {
+          "word": "laws",
+          "frame": 1617
+        },
+        {
+          "word": "step",
+          "frame": 1647
+        },
+        {
+          "word": "by",
+          "frame": 1663
+        },
+        {
+          "word": "step",
+          "frame": 1679
+        },
+        {
+          "word": "power",
+          "frame": 1713
+        },
+        {
+          "word": "laws",
+          "frame": 1735
+        },
+        {
+          "word": "naturally",
+          "frame": 1826
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Honestly,",
+          "start_frame": 0,
+          "end_frame": 53
+        },
+        {
+          "index": 1,
+          "text": "those historical scaling laws really are pure curve-fitting exercises,",
+          "start_frame": 53,
+          "end_frame": 305
+        },
+        {
+          "index": 2,
+          "text": "and there's no golden rule saying power laws are the only valid family.",
+          "start_frame": 305,
+          "end_frame": 491
+        },
+        {
+          "index": 3,
+          "text": "Even so,",
+          "start_frame": 491,
+          "end_frame": 559
+        },
+        {
+          "index": 4,
+          "text": "theory provides a rich place to discover candidate functional forms,",
+          "start_frame": 559,
+          "end_frame": 823
+        },
+        {
+          "index": 5,
+          "text": "because learning theorists constantly study how error rates decay with sample size.",
+          "start_frame": 823,
+          "end_frame": 1096
+        },
+        {
+          "index": 6,
+          "text": "Physicists are great at this too,",
+          "start_frame": 1096,
+          "end_frame": 1213
+        },
+        {
+          "index": 7,
+          "text": "checking how boundary limits behave to narrow down plausible scaling equations.",
+          "start_frame": 1213,
+          "end_frame": 1499
+        },
+        {
+          "index": 8,
+          "text": "Next,",
+          "start_frame": 1499,
+          "end_frame": 1516
+        },
+        {
+          "index": 9,
+          "text": "Act Two dives into modern data scaling laws to see step by step why power laws arise so naturally.",
+          "start_frame": 1516,
+          "end_frame": 1845
+        }
+      ],
+      "sub_windows": [
+        [
+          13,
+          289,
+          "坦白说，刚才那些历史缩放定律确实都是纯曲线拟合，"
+        ],
+        [
+          289,
+          515,
+          "而且并没有任何金科玉律规定幂律是唯一有效的函数族。"
+        ],
+        [
+          515,
+          796,
+          "即便如此，理论研究依然是发掘候选函数形式的富矿，"
+        ],
+        [
+          796,
+          1046,
+          "因为学习理论学者一直在研究误差率如何随样本量衰减。"
+        ],
+        [
+          1046,
+          1160,
+          "物理学家同样非常擅长这套方法，"
+        ],
+        [
+          1160,
+          1422,
+          "他们通过考察边界极限行为就能筛出合理的缩放方程。"
+        ],
+        [
+          1422,
+          1631,
+          "接下来第二幕，我们将切入现代数据缩放定律，"
+        ],
+        [
+          1631,
+          1845,
+          "一步步看清幂律为何如此自然地涌现。"
+        ]
+      ],
+      "speech_start_frame": 13,
+      "act": 1,
+      "seconds": 30.75
+    },
+    {
+      "id": "resources_on_log_axes",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Put the log of test loss on the vertical axis. Kaplan and colleagues can put training compute, dataset size, or parameter count on the horizontal axis and obtain remarkably straight sections when that axis is logarithmic too. Change the measurement to success on a downstream benchmark and a sigmoid can be a better description. There are even forecasts that put calendar time along the bottom and follow the best observed capability. Those are different claims about different measurements, not interchangeable versions of the same graph.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "先把测试损失的对数放在纵轴。卡普兰等人发现，只要横轴也取对数，无论横轴放训练计算量、数据集大小还是参数量，都能看到相当直的一段。把测量对象换成下游任务的成功率，用一条形似字母 S 的曲线来描述可能更合适。甚至有预测把日期放在横轴上，沿着已观测到的最高能力往前追踪。这些图测量的东西不同，主张的规律也不同，不能随手互换。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "one_distribution",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Start with the cleanest of these experiments. Fix the source of the data, keep the training procedure comparable, and take successively larger samples from that one source. Give the model enough capacity that its size is not what limits it in the range you want to study. Now there is one changing resource you can put a name to. If the optimizer is reasonably well tuned, you expect more observations from the same distribution to reduce error on new observations, at least on average.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "先做其中最干净的实验。固定数据来源，使训练方式可以相互比较，再从同一个来源抽取越来越大的样本集。给模型留足容量，使模型大小在你要研究的区间内不构成限制。这时只有一种资源在变，而且你能明确说出它是什么。如果优化器调得合理，来自同一分布的观测越多，模型在新样本上的误差通常应当越小，至少平均而言是这样。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "between_guess_and_floor",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "At the left edge a classifier with almost no data might do little better than guess. At the other edge even the best predictor faces uncertainty in the task itself. In next token prediction, for example, knowing the context need not determine exactly which token comes next. And a fixed model class may hit its own limit sooner. Between those extremes there can be a long stretch of improvement. The straight part people point to usually lives in that middle stretch.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "在最左端，分类器几乎没见过数据，表现也许比瞎猜好不了多少。在另一端，即便是最好的预测器也要面对任务本身的不确定性。比如预测下一个词元，即使知道了上下文，接下来的词元也未必是唯一确定的。而模型类别一旦固定，它还可能更早就碰到自身的上限。这两个极端之间，往往有很长一段持续改进的空间。人们指给你看的那段直线，通常就落在这中间。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "subtract_the_floor",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Here is a precise reading of that straight segment. Suppose loss equals a floor plus a positive constant times data size to the negative alpha. Double the data and the distance above the floor is multiplied by two to the negative alpha, wherever you start. Taking the log of that distance gives a line against log data, with slope negative alpha. If you plot raw loss instead, the same curve will bend toward horizontal as the floor takes over.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "把这段直线的意思说得精确一点。假设损失等于一个底值，再加一个正系数乘以数据量的负阿尔法次方。无论从哪个数据量起步，翻倍后损失高出底值的距离都会变成原来的二的负阿尔法次方。对这个距离取对数，再对着数据量的对数作图，得到的就是斜率为负阿尔法的直线。如果改画未经扣减的损失，越接近底值，同一条曲线就越趋向水平。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "one_gaussian_mean",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "For a moment, replace the language model with a measurement problem. Each observation is drawn independently from one Gaussian distribution. Its mean is unknown, its variance is sigma squared, and your estimator is the ordinary average of the observations. Think about repeating the whole experiment with a new sample of the same size. The resulting averages move around the true mean. The error we are going to plot is the average squared distance of those estimates from that fixed target.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "暂时把语言模型换成一道测量题。每个观测值都独立抽自同一个高斯分布。均值未知，方差为西格玛的平方，我们就用这些观测的算术平均数来估计均值。想象每次都重新抽取同样多的样本，把整套实验再做一遍。各次得到的平均数会在真实均值附近波动。我们要画的误差，就是这些估计值到固定目标的距离平方，再对重复实验取平均。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "variance_divided_by_n",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "In the sum of independent observations the variances add, giving n times sigma squared. To make an average you divide the sum by n, so its variance is divided by n squared. One factor of n cancels. Since the sample mean is unbiased, the expected squared error is exactly sigma squared divided by n. On logarithmic axes that is a slope of minus one. Doubling the sample size halves this error, even though you still don't know the value of the mean.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "独立观测相加，各项的方差也相加，得到样本数乘以西格玛的平方。求平均时要把总和除以样本数，所以方差要除以样本数的平方。约掉一个样本数因子。由于样本均值是无偏的，它的期望平方误差恰好等于西格玛的平方除以样本数。换到双对数坐标上，斜率就是负一。你仍然不知道真实均值是多少，但样本数翻倍，误差就减半。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "shallow_neural_slopes",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "That calculation gives us a scale against which to read actual neural learning curves. Classical regression can introduce a dimension factor in the numerator and still leave the same inverse dependence on sample size. In the neural experiments the lecturer reads slopes of roughly minus a tenth, minus three tenths, and minus a tenth for translation, speech, and language modeling. Those are powers just as much as minus one is. The difference is how little error a comparable increase in data now removes.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "有了刚才的计算，就有了一把尺，可以拿来读神经网络实际的学习曲线。经典回归的分子上可能多出一个维数因子，却依然和样本数成反比。对翻译、语音和语言建模这三组神经网络实验，桥本从图上依次读到的斜率大约是负零点一、负零点三和负零点一。它们和负一一样，都是幂指数。区别在于，现在把数据量增加相同的倍数，能消掉的误差少了许多。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "cut_a_unit_square",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Consider a harder estimation problem. Inputs now fall uniformly in a unit square, and the response is an unknown smooth function of the input plus Gaussian noise. Instead of estimating one mean for the whole square, cut it into small boxes and estimate a local mean inside each one. Give each side of a box length n to the negative one quarter. Then its area is one over the square root of n, so the whole square contains about the square root of n boxes.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "把估计问题加难一点。输入现在均匀落在单位正方形里，输出等于输入的一个未知光滑函数再加上高斯噪声。原先整个正方形只估一个均值，现在把它切成小格，每格各估一个局部均值。让每格的边长等于样本数的负四分之一次方。这样每格的面积就是样本数平方根的倒数，整个正方形大约能分成样本数平方根那么多格。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "samples_per_neighborhood",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "There are n observations to distribute among those boxes, so a typical box gets about the square root of n observations. The noise in its local average contributes a squared error on the order of one over the square root of n. There is also error from treating a smooth function as constant across a box. Narrower boxes help with that part but leave fewer observations per box. Sharing data among many local estimates changes how fast even a very simple estimator learns.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "共有 n 个观测，均匀分到大约根号 n 个格子里，因此每格平均约有根号 n 个观测。格内求平均时，噪声贡献的平方误差大致是样本数平方根的倒数。把一个光滑函数在整格里都当成常数，还会引入另一种误差。把格子缩小有助于减小后一项，但每格能分到的观测也更少了。许多局部估计得分用同一批数据，即使估计方法很简单，学习的速度也会因此改变。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "ten_dimensions_as_analogy",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Hashimoto uses a rough dimension dependent rate, n to the negative one over d, to give the shallow exponent an interpretation. Put ten in for d and you get a slope of minus a tenth. It is a way to picture how slowly learning a flexible function can go, rather than a measurement that language has ten dimensions. Bahri and colleagues explore connections between exponents and intrinsic dimension. Testing that explanation requires estimating the dimension itself, something the lecturer regards with considerable caution.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "桥本用一个粗略的、依赖维数的速率来解释平缓的指数：误差按样本数的幂次衰减，指数大致是维数倒数的相反数。把维数取成十，斜率就成了负零点一。这让人直观地感受到学习一个灵活函数可能有多慢，却不能据此断言语言的维数就是十。巴赫里等人研究了缩放指数和内在维数之间的联系。要检验这个解释，还得估计内在维数本身，而桥本对这一步的可靠性相当谨慎。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "larger_than_data_question",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "A student catches a loose phrase in the setup. We have been saying that the model ought to be larger than the dataset, yet our two rulers measure different things. One counts adjustable parameters, and the other might count tokens seen in training. If you want to repeat this experiment, you need some way to decide whether model size is interfering with the slope. Is there a particular ratio of parameters to tokens you have to cross before this data scaling argument applies?",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "有位同学注意到实验前提里有句话说得不够清楚。我们一直说模型要比数据集大，可手里这两把尺量的是不同的东西。一把数可调参数，另一把可能数训练中见过的词元。要亲手重做这项实验，你得有办法判断模型大小有没有干扰测出的斜率。是不是非得让参数数与词元数的比值超过某个门槛，才能用刚才的数据缩放推理？"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "recognize_the_regime",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Look at the curve, is Hashimoto's answer. If you keep feeding data to a model that is too small, its error levels off because it has already fitted what its class can fit. You can work in the range before that happens, or fit the asymptote explicitly and account for it. He offers ten times larger as a loose practical suggestion, not a conversion between tokens and parameters. The test is whether the data limited part of the curve is actually visible.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "桥本的回答是看曲线。模型太小时，即使继续喂数据，误差也会逐渐走平，因为这个模型类别能拟合的东西已经拟合得差不多了。你可以研究走平之前的区间，也可以显式拟合渐近值，把它的影响扣除。他随口给了模型大约大十倍的经验建议，这可不是词元数和参数数之间的换算关系。真正要看的是：图上究竟能不能观察到受数据量限制的那段曲线。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "which_data_to_buy",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "A curve for a single source tells you how quickly your model learns as you collect more of the same material. Suppose instead that you are choosing the contents of the next training batch. You could buy more of one kind of text, repeat some particularly good text you already have, or take something new from a less selective pool. The useful prediction has changed. You now need to compare what those alternatives buy at the scale where you will actually use them.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "只用一种来源画出的曲线，能告诉你继续收集同类材料时模型学得有多快。现在换个问题：下一批训练文本该放些什么。你可以多收一种文本，把手头特别好的文本再读一遍，也可以放宽筛选，从另一个池子里拿没见过的文本。此时需要的预测已经变了。你得在实际要使用的规模上，比较这几种选择各自能带来多少收益。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "offset_of_a_mixture",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Take the linear regression example with two sources. At a fixed mixture, increasing sample size reduces excess error at a characteristic rate. Changing the mixture can leave that rate nearly intact while moving the whole line up or down. In the example, relying on either source alone gives a high error, while an interior mixture does better. The interesting curve is now the height of the intercept as you vary the mixture. It shows what diversity can buy without changing the exponent at all.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "看一个有两种数据来源的线性回归例子。固定混合比例时，超额误差会随样本量增加按一定速率下降。换个比例，那个速率可能几乎不动，整条线却会上下平移。在这个例子里，单靠任一来源误差都很高，两者按某个适中的比例混合反而更好。现在值得画出来的是截距怎样随混合比例变化。即便指数丝毫不变，这条曲线也能显示多样性究竟值多少。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "news_and_wikipedia",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Replace the two regression sources with news articles and Wikipedia. Pick a proportion of news, fill the rest of the training stream with Wikipedia, and train a small model. Repeat at other proportions, keeping the evaluation target the same. The resulting points answer a much narrower question than which text is better in the abstract. They tell you which mixture helps a particular model, trained for a particular length of time, do well on the evaluation you chose.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "把回归例子里的两种来源换成新闻报道和维基百科。先定一个新闻占比，训练数据的其余部分用百科文本补足，训一个小模型。换几个比例重做，但评分的目标始终保持一致。这样得到的点，回答的问题比笼统判断哪种文本更好要具体得多。它们告诉你的是，一个指定的模型训练这么久以后，采用哪种配比最有利于你选定的评测。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "scale_the_mixture_minimum",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "The data mixing laws approach takes that little experiment seriously enough to repeat it across scales. Fit how the measured loss changes with the proportions, then ask how the prediction changes when the model trains longer or becomes larger. At the target scale you can look for the minimum of the predicted curve and choose the corresponding mix. The attraction is that you can compare recipes for an expensive run without actually training an expensive model on every mixture you are considering.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "数据混合定律的做法，是把这个小实验带到几种规模上重做。先用实测值拟合损失随配比变化的关系，再研究训练更久或模型更大时，预测值会怎么变。到了目标规模，就在预测曲线上找最低点，选它对应的配比。这样，你可以比较昂贵训练的多种数据方案，却不必为了每一种正在考虑的配比，都真的训练一个昂贵的大模型。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "small_scale_ranking",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "There is a cheaper competitor to that entire chain of fits. Train the small models, pick the data recipe that works best there, and take that recipe to the larger run. DataDecide found this single scale comparison surprisingly hard to beat for choosing among pretraining corpora. There is a simple reason it could work: parallel lines keep their ordering when you move to the right. The rankings in real experiments are noisy, but estimating a separate slope for every recipe can add noise of its own.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "有个办法比刚才那一串拟合都便宜。在小模型上并排试几种数据方案，把表现最好的一种带到大训练里。比较不同预训练语料时，数据决策研究发现，这种只看一个规模的办法出乎意料地难以超过。原因很好理解：沿横轴向右走，几条平行线的上下次序不会改变。真实实验里的排名有噪声，但给每种数据方案各估一个斜率，也会引入新的噪声。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "unique_and_seen_tokens",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Now keep the collection itself fixed. A second pass doubles the count of tokens processed, but it does nothing to the count of distinct training positions available in that collection. A scaling curve fitted to fresh text quietly equates those two counts. When the supply of text grows more slowly than the compute budget, that assumption can become expensive. Draw one axis for total tokens seen and keep track of how many of them came from a new pass over old material.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "现在把语料库本身固定下来。读第二遍会让处理过的词元总数翻倍，却不会增加这批语料里可供训练的不同词元位置数。用全新文本拟合的缩放曲线，默认这两个计数能够一同增长。一旦文本供给长得比算力预算慢，这个假定就可能让你多花不少算力。沿横轴数清总共读过多少词元，再单独记下其中有多少来自重读旧材料。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "four_passes_then_discount",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Muennighoff and colleagues compared repeated data with fresh data at comparable training budgets. With their standard recipes, training for up to about four epochs could come close to using fresh tokens. Farther to the right, the observed curve falls behind the fresh data projection. One way to fit this is to give each additional pass a diminishing weight, so effective data grows more slowly than the token counter. A fifth pass can still help even though it is worth less than another pass of new text.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "穆恩尼霍夫等人在可比的训练预算下，对照了重复数据和全新数据。用他们的常规训练配方，读到大约四遍时，效果还能接近同量的新词元。再往右走，实测曲线就落后于全用新数据的预测。可以让越往后的重读权重越小来拟合这件事，这样有效数据量就比词元计数器长得慢。即使读第五遍不如再读一遍等量的新文本，它仍可能带来改进。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "unlimited_compute_fixed_text",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Push the constraint to its limit. Imagine that the text is fixed and that you can afford as many passes and as large a model as you like. That is the question behind the Stanford work on pretraining under infinite compute. Longer training and larger models on their own eventually give diminishing returns and can overfit the text. Once compute stops being the scarce resource, it makes sense to investigate options you might have dismissed as too expensive under a training budget.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "把这个约束推到极端。文本总量不动，但读多少遍、用多大的模型，算力都付得起。斯坦福关于无限算力下预训练的研究问的就是这个问题。光靠延长训练或增大模型，收益终究会递减，还可能过拟合手头这些文本。算力一旦不再稀缺，那些原先因为太费计算而不予考虑的办法，就值得重新研究。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "ensemble_changes_the_offset",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "One such option is to train independent models on the same text and combine their predictions. Tuning regularization also changes how much a single model can get out of that text. Compare the resulting recipes as you increase the amount of distinct training data. At a given data size, their attainable losses differ, sometimes appreciably, yet the slopes of their data scaling curves look rather similar. Better use of the same examples can be valuable without producing a spectacular new scaling exponent.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "譬如在同一批文本上独立训练几个模型，再把它们的预测合起来。调节正则化强度，也会改变单个模型能从这些文本里学到多少。现在逐步增加不重复的训练数据量，对照这些训练方案。给定数据量，各种方案能达到的损失有时相差颇大，但各自的数据缩放曲线斜率却很相近。即使得不到一个引人注目的新指数，把同一批样本用得更好也很有价值。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "filter_moves_with_budget",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Consider a filter that keeps only the highest quality material. If you and I have little compute, that can be an excellent decision: we cannot read everything anyway, so the clean pool may already fill our budget. Give us much more compute and the same filter forces us to read those examples again and again. Fresh material from farther down the quality ranking can then be a better purchase. The best cutoff depends on how many training examples we are trying to consume.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "设一道只留下最高质量材料的筛子。如果你我算力有限，这么筛很可能非常合算：反正读不完所有文本，光是筛出的优质数据就能用完预算。可要是多给许多算力，同一把筛子就会逼着我们把那些样本一遍遍重读。这时，从质量排名稍低的位置取没读过的材料，反倒可能更值。筛选门槛该放在哪里，取决于我们打算消耗多少训练样本。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "linear_looking_axes",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "A student looking at the infinite compute results notices something odd. Earlier we took logs on both axes to make the data scaling curve straight. On the new graph the horizontal labels are ordinary token counts, the vertical labels look like ordinary losses, and the trend still looks almost straight. Before taking that as evidence for a different law, look closely at what one horizontal interval means. Are we seeing a linear relation in the raw quantities, or could the axes be disguising a power law?",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "一位同学看无限算力实验的结果时，发现了一个不对劲的地方。刚才我们给两条轴都取了对数，才把数据缩放曲线拉直。新图的横轴标的是普通词元数，纵轴看着也是普通损失，趋势却还是近乎一条直线。在据此判断规律已经变了之前，先看看横轴上一段等长的间隔究竟代表什么。眼前真是原始量之间的线性关系，还是这套坐标掩盖了幂律？"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "doubling_ticks_taylor_window",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Read the horizontal ticks: the amount of data doubles from one to the next. They are evenly spaced on a logarithmic scale even if the labels are written as ordinary numbers. The losses cover such a narrow vertical range that logging them makes little visible difference. The fitted functions are still power laws. Over a short enough interval, a smooth curve is close to its tangent, so a plot like this alone has little power to distinguish polynomial from exponential decay.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "读一读横坐标的刻度：从这一格到下一格，数据量都翻一倍。标签虽然写的是普通数值，它们却是在对数尺度上等距排开的。纵轴的损失范围又很窄，取不取对数，肉眼几乎看不出差别。图中拟合的函数仍然是幂律。区间足够短时，光滑曲线和它的切线很接近，所以光看这样一小段图，很难分辨究竟是幂律衰减还是指数衰减。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "design_without_the_giant_run",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Now put the design of the model itself on trial. Earlier in the course it made sense to look at successful models and borrow their choices. With scaling experiments you can ask how much a particular choice is worth to you. Keep the task and evaluation fixed, train both candidates on a range of affordable budgets, and look at their separation. If the gap is regular, you can make a quantitative case for which architecture gets the month on those accelerators.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "现在轮到检验模型本身的设计了。前面几次课里，我们从成功模型身上借鉴做法，这很合理。有了缩放实验，你还能问某个具体选择到底能带来多少收益。固定任务和评测方式，在几档付得起的预算下分别训练两个候选模型，观察它们之间的差距。只要差距变化有规律，你就能拿出定量依据，决定那一个月的加速卡该留给哪种架构。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "lstm_bet_question",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Suppose someone on your team wants to spend that month on a long short term memory network. It is a real language model, and the success of more recent state space models is a good reminder not to dismiss recurrence out of hand. One way to settle the argument would be to train a recurrent model in the size class of GPT three. Before committing to that experiment, what evidence could you obtain from smaller transformers and recurrent models that would actually distinguish the two bets?",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "假设组里有人想把这个月花在长短期记忆网络上。它确实可以做语言模型，而且后来状态空间模型的成功也提醒我们，别凭直觉就排除循环结构。一种解决争议的办法，是直接训练一个和 GPT-3 同量级的循环模型。在把预算押进去以前，你能从小一些的变换器和循环模型身上取得什么证据，真正分出哪一个选择更有希望？"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "compare_matched_compute",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Kaplan's comparison runs the transformer and several depths of recurrent network across compute budgets. At the same compute, compare the height of the loss curves, then check whether the separation opens or closes as you move right. In this comparison the transformer is the better bet. Even if a proposed alternative wins at the smallest point, a less favorable slope can eventually give that win back. This is why papers on architectures such as Mamba and gated DeltaNet include a scaling comparison against a transformer.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "卡普兰的比较让变换器和几种不同深度的循环网络都跑过一系列算力预算。先在相同计算量下比较损失曲线的高低，再向右看两者的差距是在拉大还是缩小。在这组实验中，变换器更值得押注。即使一种新方案在最小规模上领先，如果斜率不利，这点优势最终也可能丢掉。这就是为什么研究曼巴和门控德尔塔网络等架构的论文会专门拿变换器来做缩放对照。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "tay_architecture_sweep",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Yi Tay and colleagues made that comparison across many variations on a text to text transformer. It is worth looking at a whole family of runs here, because an architecture that is inexpensive per step is not necessarily good at converting a training budget into predictive accuracy. Performer, an efficient attention variant, did not scale particularly well in this comparison. The relevant evidence is its performance relative to the baseline as the budget grows, not the promise in the word efficient.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "谷歌的泰伊等人用一整组文本到文本变换器的变体做了这种比较。值得看完整组训练：一种架构每一步花费很少，不代表它就擅长把训练预算转化成预测能力。比如用高效注意力的 Performer，在这组对照中扩大规模后的表现并不理想。要紧的是预算增加时它相对基线表现如何，不能光看名字里那个“高效”。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "gates_switch_and_softmax",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Other changes look different on the same kind of graph. A gated linear unit improved on the baseline across the range shown. Switch Transformer generally had a favorable trend, although its largest run was an exception the lecturer did not try to explain away. A mixture of softmaxes also looked promising even though it did not become a standard choice. Read the graph as evidence about these experiments. A favorable scaling trend and widespread adoption are two different observations about an architecture.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "另一些改动在同一类图上表现得很不一样。门控线性单元在展示的整个区间里都优于基线。切换式变换器的总体趋势也不错，但最大的一次训练是个例外，桥本没有替那个点强找解释。混合软最大输出看上去也有潜力，尽管它没有变成大家的标准选择。要把图当成这些实验的证据来读。一种架构的缩放趋势不错，和它被广泛采用，是两件需要分别观察的事。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "adam_and_sgd_offsets",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Changing the optimizer feels like a much larger intervention than a small change in network shape. Hestness and colleagues compared Adam and stochastic gradient descent for language modeling with a recurrent highway network. The curves are separated in height, but their slopes are strikingly similar. At a given data size the optimizer can therefore make a meaningful difference without changing the rate at which another factor of data reduces error. Be careful about carrying that observation over to a different model and dataset.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "换优化器，听起来比略微调整网络形状更像是一次大改动。赫斯特内斯等人在用循环公路网络做语言建模时，对照了亚当优化器和随机梯度下降。两条曲线高低分明，斜率却相当接近。于是，给定数据量，选哪种优化器确实会影响误差，但把数据量再增加一倍所起的作用，可能并没有改变。这项观察能不能搬到另一种模型、另一批数据上，要另作判断。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "one_layer_penalty",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Depth gives us a case where a bad choice really is visible in the scaling trend. A transformer with only one layer performs poorly in the comparison, and making that layer wider doesn't make it a good substitute for depth. Moving beyond one layer buys a great deal. Among the deeper models the differences are less extreme. That pattern suggests tracking how depth changes relative to width as the whole model grows, rather than prescribing one layer count for every model.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "深度提供了一个反例：选得不好，缩放趋势上真能看出来。在这组对照中，只有一层的变换器表现很差，仅仅把这一层加宽也很难代替深度。跨过单层这道门槛，收益很大。在已经比较深的模型之间，差距就没那么悬殊了。这个现象提醒我们，值得追踪的是模型变大时深度怎样随宽度改变，没必要给所有模型指定同一个层数。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "width_per_layer",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Use model width divided by the number of layers as an aspect ratio. Unlike the layer count itself, this ratio could have a similar optimum at several model sizes. Kaplan's shape experiments show broad valleys, with good choices around a hundred units of model width per layer or somewhat less. The minimum shifts a little rather than staying perfectly fixed. Broad, nearby valleys give you a reason to hold the ratio approximately constant as you scale, even when you cannot pinpoint a single best value.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "把模型宽度除以层数，定义一个宽深比。层数本身会变，而这个比值在几种模型规模下可能有相近的最优点。卡普兰的形状实验给出了宽阔的谷底，每层对应约一百个宽度单位或略少，都是不错的选择。最低点有一点移动，并非纹丝不动。即使找不出唯一最好的数值，相邻的宽谷底也足以说明，放大模型时让宽深比大致保持不变有其道理。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "embedding_axis_switch",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Even the word parameter needs a convention. In Kaplan's depth plots the curves look quite different when the horizontal axis includes the embedding table. Remove its parameters from the count and the trends across depths line up much more cleanly. Notice what has and has not moved: the model, its trained weights, and the measured test loss are identical. Only the horizontal coordinate has changed. An axis that gives a useful comparison for one purpose can change the answer to another question about compute.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "哪怕是“参数”这个词，也得先说清怎么数。在卡普兰的深度实验图里，把嵌入表也算进横轴，曲线的形状会很不一样。从计数中扣除嵌入参数，各种深度的趋势就整齐得多。留心哪些东西没动：模型没有换，训好的权重和测得的测试损失也都原封不动。变的只有每个点的横坐标。一种计数方式适合眼前的比较，换成另一个关于计算成本的问题，答案却可能因此不同。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "predictability_is_engineered",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "This is the sense in which predictability across scales is engineered. Someone has to choose an axis that measures the resource relevant to the decision, and someone has to tune the runs well enough that a poor setting does not masquerade as a property of size. A straight line is the outcome of that work. It is worth keeping track of what was removed from the parameter count, because the output layer will matter when we come back to training compute.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "所谓跨尺度的可预测性是设计出来的，说的就是这件事。要有人选出能衡量决策所关心资源的坐标轴，还得把各档训练调好，免得一个不合适的设置被错认成模型大小本身的性质。直线是做完这些工作才得到的结果。最好把哪些参数被扣掉这件事记清楚，因为等我们回到训练计算量的问题上，输出层还会派上用场。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "two_sizes_of_an_expert_model",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "A mixture of experts makes the distinction between size and work particularly sharp. A token visits a subset of the experts. You can add experts to the pool without asking that token to visit all the new ones. Now there are two sizes worth recording: the total number of parameters and the number activated for one token. In the Apple and MIT study, the preferred sparsity changes with total size. Just giving the total parameter count leaves out a variable that matters.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "混合专家模型让“有多大”和“做多少运算”的区别格外清楚。一个词元只会访问一部分专家。你可以扩充专家库，却不必让这个词元把新增专家全访问一遍。于是有两种规模值得记录：全部参数的数目，以及一个词元实际激活了多少参数。苹果和麻省理工的研究中，合适的稀疏度会随总参数量改变。只给出参数总数，就漏掉了一个影响结果的量。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "inactive_for_this_token",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Hold the active parameter count roughly fixed and examine the loss at a given compute budget. In the measured range, making a larger pool of experts available can improve loss even though the work done for each token has hardly changed. An expert idle for this token can still be useful to another one. The study turns that intuition into a surface over sparsity and active size. That same habit of separating a systems benefit from a statistical one will help us choose a batch size.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "把激活参数量大致固定，再看给定算力预算下的损失。在实测范围内，让模型有更多专家可选，可以改善损失，即使处理每个词元的运算量几乎没变。这个词元没用到的专家，处理另一个词元时仍可能有用。研究者把这一直觉画成了稀疏度和激活参数量上的损失曲面。接下来选择批量大小时，把系统上的好处和统计上的好处分开来看，同样会有帮助。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "parallelism_wants_a_big_batch",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Even if you copy a proven architecture, two numbers will probably need attention: the batch size and the learning rate. Changing one often means retuning the other. There is also a systems reason to push the batch size up. Data parallel workers can each process a different piece of a big batch before you combine their gradients. The useful limit is not simply how many examples fit on the machines. It is how many still help you make progress toward a given loss.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "即使沿用一种验证过的架构，批量大小和学习率这两个数多半还是要调。动了其中一个，另一个往往也得重调。系统上还有个理由让人想增大批量。用数据并行时，各个工作进程可以先分别处理大批量中的一部分样本，再汇总梯度。批量的有效上限，并不只看机器装得下多少样本。还得看增加到多少样本，仍然有助于模型向目标损失前进。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "noise_then_local_direction",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "With very small batches the estimated gradient points in a different direction from one sample to the next. Averaging more examples reduces that variance, and the reduction can be extremely valuable when noise is limiting progress. Eventually the average points quite reliably in the local descent direction. More samples at the same location cannot tell you how the objective will curve after you take a step. That is the bias limited picture in the lecture: a precise local direction can still miss the distant minimum.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "批量很小时，换几个样本，估出的梯度方向就可能变一截。多取样本求平均可以减小方差，如果进展主要受噪声限制，这种改进就格外有价值。样本多到一定程度，平均梯度已经能相当稳定地指出局部的下降方向。可在同一位置再加样本，也不能告诉你迈出这一步后，目标函数会怎样转弯。这就是课上说的受偏差限制：局部方向即使估得很准，仍可能偏离远处的最低点。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "batch_knee_question",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Imagine two runs that reach exactly the same target loss. The large batch run takes fewer updates, which is attractive if you have enough parallel workers. The small batch run might process fewer examples in total, which is attractive if examples and compute are what you are paying for. Looking at just one of those counts would make the answer almost automatic. What comparison would give you an operational definition of a critical batch size that takes both costs seriously?",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "设想两次训练都正好达到了同一个目标损失。大批量的那次更新步数更少，如果并行工作进程够多，这很诱人。小批量的那次处理过的样本总数却可能更少，如果花钱买的是样本和计算，这一点也很诱人。只盯其中一个计数，答案几乎不用想。要同时认真对待这两种代价，应该怎样做比较，才能给临界批量一个可以动手测量的定义？"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "measure_first_hitting_time",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Pick the loss first. For each batch size, record the number of updates it takes to reach that loss and count all examples processed up to that point. Call the first count S and the second E. They satisfy a simple bookkeeping identity: E equals the batch size times S. The smallest attainable step count and the smallest attainable example count are two different limits. A very large batch approaches the first, while using examples efficiently in small batches approaches the second.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "先定下损失目标。对每个批量，记录达到该损失所需的更新步数，并把此前处理过的所有样本都数上。把步数记为 S，样本数记为 E。两者有个简单的计数关系：样本数等于批量乘以更新步数。能达到的最少步数和最少样本数，是两个不同的极限。批量很大时逼近前者，用小批量高效利用样本时则能逼近后者。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "balance_the_hyperbola",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "McCandlish and colleagues fit a simple tradeoff to those measurements. Divide steps by their limiting minimum and subtract one, and do the same for examples. In the model, the product of those two excesses is one. At the balanced point each excess equals one, so both counts are twice their respective minima. Divide examples by steps there and the twos cancel. The critical batch is the minimum number of examples divided by the minimum number of steps, in examples per update.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "麦坎德利什等人用一个简单关系拟合这些测量值。把步数除以它的极限最小值再减一，对样本数也这么做。在这个模型里，两项超额的乘积等于一。平衡点上两项超额各等于一，因此两个计数分别是各自最小值的两倍。此时用样本数除以步数，两个二恰好约掉。得到的临界批量等于最少样本数除以最少步数，单位是每次更新的样本数。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "lower_loss_larger_batch",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "There is a related estimate based on the trace of the gradient covariance divided by the squared norm of the mean gradient. It compares the noise of a single example with the size of the direction you want to resolve. Now repeat the batch experiment at progressively lower target losses. In the language model runs, the critical batch increases in a fairly regular power law as the target loss falls. Near a minimum, resolving smaller differences can make extra variance reduction worth paying for.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "还有一种相关估计，用梯度协方差的迹除以平均梯度范数的平方。它衡量单个样本带来的噪声，相对于你想分辨的平均方向究竟有多大。现在换用逐渐降低的目标损失，重做批量实验。在这些语言模型实验里，目标损失越低，临界批量就越大，两者呈相当规律的幂律关系。靠近最低点时，模型需要分辨更细小的差别，这时额外花算力来降低方差就可能很值。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "track_the_learning_rate",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Keep the depth of a multilayer perceptron fixed and increase only its width. Under a conventional parameterization, the learning rate that gives the best loss tends to move downward as the network gets wider. A useful rule of thumb in this setting is to decrease the rate in inverse proportion to width. You could measure the locations of the minima at several affordable widths and extrapolate where the next one will fall. Here the thing you are trying to predict is a setting, not a loss.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "固定多层感知机的深度，只增加宽度。在常规参数化下，让损失最低的学习率通常会随着网络加宽而下降。就这种情形而言，一个实用的经验做法是按宽度的倒数降低学习率。你可以在几档付得起的宽度上测出最低点的位置，再外推下一个最低点会落在哪里。这回要预测的是该把旋钮拨到哪里，而非损失是多少。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "align_the_minima",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "There is another way to use the small model. Change how weights are initialized and how different parts of the network are updated so that the best base learning rate stays put as width grows. Maximal update parameterization, or mu P, is one way of doing that. Then the small experiment locates a minimum you hope to reuse directly. One strategy predicts how far the minimum moves, and the other tries to prevent the move. Both have been used in large training runs.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "小模型还有另一种用法。改变权重初始化和网络各部分的更新方式，设法让宽度增长时最优的基础学习率留在原位。最大更新参数化，也就是 μP，是达到这一目的的一种方法。这样，小实验找到的最低点就有希望直接拿来复用。一种策略预测最低点要移动多远，另一种策略设法让它不用移动。两种做法都有人用在大规模训练里。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "ranking_reverses_downstream",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Before you ship the model at that minimum, look at what you measured. In a study by Tay and colleagues there is a beautifully orderly relation between parameter count and pretraining negative log perplexity, where higher is better. Follow the same model markers over to SuperGLUE after fine tuning and much of that order disappears. The twelve layer candidate the lecturer singles out looks best upstream, while the thirty-two layer extra large candidate leads downstream. A precise forecast of pretraining performance would not by itself have picked that winner.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "在决定交付最低点对应的模型以前，先看清刚才量的是什么。在泰伊等人的研究里，参数量和预训练负对数困惑度之间有很整齐的关系，后一个指标越高越好。把同一批模型的标记挪到微调后的语言理解评测上，原来的次序大半消失了。桥本指出的十二层候选模型在上游指标上表现最好，下游领先的却是三十二层的加大型模型。单靠对预训练表现的精确预测，并不能选出这个胜者。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "whose_problem_is_transfer",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Former students doing post-training describe a familiar handoff. The pretraining team says the perplexity is good and passes the remaining problems along. Some of those problems may already have been present in pretraining. The point of doing small runs is to make a prediction specific enough to use, even a numerical estimate of the gain from changing an optimizer. It matters equally whether the predicted gain survives on the task the next team actually has to improve.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "做后训练的往届学生提到过一种熟悉的交接情形。预训练团队说困惑度挺好，就把剩下的问题交给下游。可有些问题在预训练时或许已经埋下了。做小实验就是为了得到足够具体、能用来决策的预测，甚至能报出换一个优化器预计会改善多少。同样要紧的是，轮到下一个团队真正需要改进的任务时，这点收益还能不能保住。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "variance_and_the_proxy",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Students ask how many runs make up a point, and why not just fit the downstream score directly. Hashimoto says the perplexity points he sees are usually single runs. With plentiful fairly homogeneous training data and a large evaluation set, reruns can differ only around the second decimal place. Learning rate and critical batch estimates can be much noisier. Downstream fits are possible, but a jagged curve gives you little basis for extrapolation. First establish a low variance relation, then test how well it transfers.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "有同学问，一个点是几次训练合成的，又为何不索性直接拟合下游分数。桥本说，他见过的困惑度测点通常就是一次训练的结果。训练数据量足、分布相对均匀，评测集也足够大时，重跑的差别可能只在小数点后第二位上下。学习率和临界批量的估计则可能波动得多。下游也能拟合，但曲线若锯齿起伏，外推就缺少依据。先建立一个方差小的关系，再检验它能在多大程度上迁移过去。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "train_or_test_loss",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Another student notices that some plots say train loss and others say test loss. Held out data gives the cleaner scientific comparison. In much large scale pretraining, though, stochastic gradient descent sees each example only once, and the loss on fresh training batches can be close to validation loss. That explains why the two labels sometimes seem interchangeable. Revisit the same corpus for many epochs, as in the data constrained experiments, and that argument no longer gives you permission to ignore the difference.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "另一位同学注意到，有的图写训练损失，有的图写测试损失。拿留出的数据比较，科学上更干净。不过，大规模预训练常常只让随机梯度下降见每个样本一遍，新到的一批训练样本上的损失就可能很接近验证损失。这解释了为什么两种标签有时看起来可以互换。可要是像数据受限的实验那样把同一语料反复训练许多遍，这个理由就不再足以让你忽略二者的差别。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "the_budget_is_a_product",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Go back to the friend who supplied the accelerators. What you have to spend is a quantity of computation, not an independent allowance of parameters and another of tokens. A useful approximation for training a dense transformer is six times the number of parameters times the number of training tokens, measured in floating point operations. At fixed compute, doubling one factor roughly halves the other. Spending all the extra budget on a bigger network is a decision about how little text that network will see.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "回到那位借给你加速卡的朋友。你能支配的是一笔计算量，并没有彼此独立的两笔额度，一笔买参数，一笔买词元。训练稠密变换器有个实用近似：浮点运算次数约等于六乘以参数量，再乘以训练词元数。计算量固定时，一个因子翻倍，另一个大约就得减半。把多出来的预算全给更大的网络，也就决定了那个网络只能读到相应更少的文本。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "tiny_model_flat_line",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Read the training data axis on the plot with several model sizes. The small model at the top has already been given a great deal of text, and another large increment barely moves its loss. A larger model can use additional data that the small one cannot exploit effectively. Comparing the curves at equal token count is informative, but it is not the budget comparison: those two points cost different amounts. We need predictions for loss as both data and model size change.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "看看不同大小的模型随训练数据量变化的那张图。最上方的小模型已经读过大量文本，再加上一大截，损失也几乎不动。大一点的模型却能用好小模型难以利用的新增数据。比较读过同样多词元的两个模型当然有意义，但这不是等预算比较，因为这两个点的训练开销不同。我们需要一种预测，能在数据量和模型大小同时改变时给出损失。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "two_limits_of_a_surface",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Rosenfeld and colleagues describe the middle of the learning surface with a sum of two decaying terms and a floor. One term gets small as the model grows, the other as the dataset grows. Kaplan's joint law combines the terms differently, but try the same check on either form. Send data size to infinity and a finite model still limits you. Send model size to infinity with a fixed collection and only the data dependence remains, together with any floor in the model.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "罗森菲尔德等人用两个衰减项加一个底值，描述学习曲面的中间区间。一项随模型变大而变小，另一项随数据集变大而变小。卡普兰的联合定律用不同方式组合这些项，但两种形式都值得做同一个检查。让数据量趋于无穷大，有限的模型容量依然会限制你。反过来，固定语料而让模型趋于无穷大，就只剩数据量这一项的影响，以及公式里本来就有的底值。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "predict_the_unseen_corner",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Rosenfeld's experiment asks more of the fit than drawing a pleasant surface through the observations. Fit using small models on small datasets, a corner of the plane that is relatively inexpensive to explore. Then use the fitted relation to predict errors outside that corner, including runs with larger models and more data, and compare against the measurements. The agreement in their examples is what makes the next step plausible. A surface that only describes its own fitting points is much less useful for planning.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "罗森菲尔德的实验不满足于让一张好看的曲面穿过观测点。拟合时只用小模型在小数据集上的实验，也就是平面上探索起来比较便宜的一个角。然后用拟合关系预测角落以外的误差，包括模型更大、数据更多的训练，再和实测值对照。正是这些例子里预测和实测的吻合，让下一步的优化有了依据。一张只能描述自身拟合点的曲面，对规划大训练用处要小得多。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "minimize_along_one_budget",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Once you have an estimated loss for each pair of sizes, the allocation problem has a very simple geometry. Draw the allowed pairs for one compute budget on top of the loss contours. Move along that path until you reach the lowest loss it touches, and read off both coordinates at that point. Now repeat for a different budget. What you want to carry from small runs to large ones is the way those two optimal coordinates move as the budget changes.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "一旦能估出每组模型与数据规模所对应的损失，分配预算的问题就有了一个简单的几何解释。在损失的等高线上，画出同一笔预算所允许的所有组合。沿这条路径移动，找到它能碰到的最低损失，同时读出那个点的两个坐标。换一笔预算再做一遍。你希望从小训练带到大训练的，就是预算改变时，这两个最优坐标各自怎样移动。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "kaplan_flips_the_letters",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Keep the letters straight here, because swapping them reverses the recommendation. N counts model parameters and D counts training tokens. Kaplan's prescription makes optimal N proportional to compute to the power of zero point seven three, and optimal D proportional to compute to the power of zero point two seven. Divide the second by the first and tokens per parameter decrease as the budget grows. This helps explain the enthusiasm for extremely large dense models around the time of GPT three.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "这里的两个字母别弄反了，一颠倒，建议的方向就完全相反。N 数模型参数，D 数训练词元。按卡普兰的结果，最优参数量正比于计算量的零点七三次方，最优词元数则正比于计算量的零点二七次方。用后者除以前者，算力预算越大，每个参数分到的词元反而越少。这有助于解释，为什么在 GPT-3 那段时期，人们对超大稠密模型那么热衷。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "same_compute_different_star",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Imagine marking a large training run with a star and drawing its fixed compute line. The star records what someone actually trained. It does not certify that the choice was optimal. There are other positions on the line, including a smaller model trained for many more tokens. The Kaplan trend encourages putting most of each increase in budget into model size. What would count as evidence that, even at the very same budget as the star, you should have chosen one of those smaller models instead?",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "想象在一次大训练的位置画颗星，再画出穿过它的等算力线。星星记录的是有人真正训练了什么。它并不能证明这个选择最优。线上还有其他位置，比如小得多、却训练了更多词元的模型。卡普兰的趋势建议，每增加一笔预算就把大头用来增大模型。要证明哪怕预算和这颗星完全相同，也本该从线上选一个更小的模型，你希望看到什么证据？"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "chinchilla_matched_budget",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Hoffmann and colleagues put that alternative to the test. Their Chinchilla model used seventy billion parameters and about one point four trillion training tokens, roughly twenty tokens per parameter. It outperformed the much larger Gopher at essentially the same training compute. That gives the smaller star an observed result, not just a position on a fitted line. To understand how they chose it, follow three estimates of the best allocation. They use the same idea of a budget but quite different evidence from the training runs.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "霍夫曼等人真的做了这组对照。他们的龙猫模型用了七百亿个参数，训练了约一点四万亿个词元，约合每个参数二十个词元。它用大体相同的训练计算量，超过了大得多的地鼠模型。这样，小星星代表的就不只是拟合线上的位置，还有实测结果。要理解这个位置是怎么选出来的，我们分别看三种对最优分配的估计。三者的预算概念相同，从训练过程中取用的证据却很不一样。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "envelope_predicts_sixty_seven",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "For the first estimate, lay all the training curves on axes of compute and loss. Draw a vertical line at one compute value and keep the lowest loss any curve has attained there. Sweep that line across the runs and you trace the lower envelope. Each point has an identity: the size of the model whose curve supplied it. Fit those winning sizes against compute and extrapolate to the Gopher budget. The prediction is about sixty-seven billion parameters, not the size of Gopher itself.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "第一种估计把所有训练曲线画在计算量和损失这对坐标轴上。给定一个计算量画垂线，取所有曲线在此处达到的最低损失。让这根垂线扫过各次训练，就描出了下包络。每个点都有来处：提供该点的那条曲线属于多大的模型。把各个胜出模型的大小对计算量作拟合，再外推到地鼠模型的预算。预测结果约为六百七十亿参数，并不是地鼠模型自身的大小。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "equal_flop_sweeps",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "The second estimate changes the design of the experiments. Pick several compute budgets. Within each budget vary model size, adjusting the number of tokens so each run costs about the same. This time each dot is the terminal loss of a deliberately matched run, rather than an intermediate checkpoint selected from a bundle of curves. At one end small models cannot use all the data efficiently. At the other end large models see too little data. Between them the points trace a valley.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "第二种估计先改变实验设计。选几档计算量预算。在每一档里改变模型大小，同时调节训练词元数，让各次训练成本大致相同。现在每个点都是一次刻意匹配成本的训练的最终损失，不再是从一束训练曲线中抽出的中途检查点。一端的小模型用不好那么多数据。另一端的大模型又见不到足够多的数据。在这两端之间，测点连成了一个谷。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "valleys_predict_sixty_three",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "You can keep the best tested point in each valley or fit a quadratic near the bottom and estimate its minimum. Plot the sizes at those minima against compute. At the same target budget the second method gives about sixty-three billion parameters, close to the first method's sixty-seven billion. The estimated growth exponents for model size and data are about zero point four nine and zero point five one. The envelope method gave about one half for each. These comparisons use different routes to nearly the same allocation.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "每个谷底可以直接选出测得最好的点，也可以在谷底附近拟合二次曲线，估计它的最低点。把这些最低点对应的模型大小对计算量作图。在同一档目标预算下，第二种方法给出约六百三十亿参数，与第一种给出的六百七十亿相近。估出的模型规模与数据量增长指数分别约为零点四九和零点五一。下包络法给出的两者则都在二分之一左右。两种比较走了不同的路，却抵达了相近的分配方案。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "fit_all_the_endpoints",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "For the third estimate, fit the losses from many size and data pairs at once. A floor, two amplitudes, and two exponents determine a surface, and the best point on each fixed compute line gives a prescription. Now the reported compute exponents are zero point four six for parameters and zero point five four for tokens. That may sound close to one half apiece. But a small difference between exponents becomes a growing difference between ratios, which makes the details of the fit worth investigating.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "第三种估计一次拟合许多组模型规模和数据量对应的损失。一个底值、两个系数和两个幂指数确定一张曲面，沿每条固定算力线找到的最优点给出分配方案。这回论文报告的算力指数，参数为零点四六，词元为零点五四。听起来也许和各占二分之一很接近。可是指数上小小的差别，会让比例随着规模增长越差越远，这就值得追查拟合的细节了。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "rebuild_the_kaplan_result",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Two careful groups have taken small training runs seriously and reached different answers about what to train at scale. Start by trying to recover the older answer on its own terms. Porian and colleagues reproduced a Kaplan-like trend with settings close to Kaplan's. They then changed pieces of that recipe one at a time. Watch the fitted allocation move after each change. That gives you evidence about the discrepancy that you cannot get by simply drawing the two published lines on the same axes.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "两个认真做小规模实验的团队，对放大后该训什么，却给出了不同答案。先照老研究自己的条件，看看能不能重现它的答案。波里安等人用接近卡普兰的设置，复现出了类似卡普兰的趋势。接着，他们一次只改训练配方中的一个环节。看看每改一步，拟合出的分配方案会移动多少。这样得到的是关于分歧原因的证据，光把两条已经发表的直线叠在一张图上是得不到的。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "count_the_output_projection",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "The first change concerns the last layer. Looking up a word in an embedding table and multiplying a hidden state by a matrix to score the whole vocabulary are quite different operations. Yet the input and output matrices have matching dimensions up to transposition, and their weights can be tied. Removing both from a parameter and compute proxy also removes the cost of that output multiplication. It is a consequential omission for a small model. Putting that work back shifts the inferred compute allocation.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "第一项改动关乎最后一层。在嵌入表里查一个词，和拿隐藏状态乘矩阵给整个词表打分，是很不一样的运算。但输入、输出两矩阵转置后形状相同，权重甚至可以共享。如果从参数量及计算量的近似计数里把这两者都拿掉，就连输出矩阵乘法的开销也一起漏掉了。对小模型来说，这一笔相当要紧。把这部分工作量算回来，推得的最优算力分配就会移动。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "warmup_spends_the_run",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Next look at warmup from the viewpoint of a short run. A learning rate schedule can spend a modest fraction of a long training run climbing to its intended rate but consume much of a small run just getting started. Then the small model appears worse at its budget partly because it has barely trained under the intended settings. Porian and colleagues changed warmup to suit the scale of the run. The resulting change in the fitted slope is a property of better matched experiments.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "再从短训练的角度看预热。同一套学习率日程，在长训练里可能只花一小段时间爬到预定步长，换到小规模的短训练里，却可能大半程都还在起步。这样一来，小模型在本档预算下表现较差，部分原因是它几乎还没来得及按预定设置好好训练。波里安等人把预热长度改得与训练规模相称。由此看到的拟合斜率变化，来自让大小实验的条件更可比。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "one_batch_does_not_fit_all",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Finally, a single large batch size can be suitable for the largest run and wasteful in the smaller ones. At a fixed token budget it also leaves the small run with very few parameter updates. Tuning the optimizer across scales, including the batch size, brings the reproduced allocation much closer to Chinchilla's. Each step looks modest in isolation. Taken together they change the engineering advice. A scaling law predicts what continuing a recipe buys, including the consequences of continuing a poorly chosen recipe.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "最后，同一个大批量用在最大的一次训练上可能合适，放在小训练上却可能浪费。在固定词元预算下，它还会使小模型只能更新很少几次。按规模调优化器，包括调整批量大小，复现实验给出的分配就接近龙猫的结果了。单看各步，改动似乎都不大。合在一起，它们却改变了工程建议。缩放定律预测的是把某套配方继续用下去的效果，配方选得不当的后果也会一起放大。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "simulate_without_training",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Pearce and Song investigate a different question without training new models. Start with a world that follows the Chinchilla relation by construction. Generate the curves it implies, move down into the much smaller compute range studied by Kaplan, and redo the analysis using non-embedding instead of total parameters. A modest nonlinearity in that change of coordinates matters much more down there. They can recover a Kaplan-like exponent in the simulation. That explanation and the recipe experiments are different kinds of evidence about the same disagreement.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "皮尔斯和宋研究了另一个问题，而且一次新模型都没训。先构造一个按定义就服从龙猫关系的世界。生成这个关系蕴含的曲线，缩到卡普兰研究的小算力区间，再用非嵌入参数取代总参数，重做分析。坐标变换里不大的非线性，在这个区间的影响却大得多。他们在模拟中就能得到近似卡普兰的指数。这一解释和前面的配方实验，给同一个分歧提供了性质不同的证据。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "test_the_fit_without_new_runs",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Inside the Chinchilla paper, the original joint fit favors more and more tokens per parameter as compute grows. The difference between the two exponents is only eight hundredths, but its effect accumulates. Perhaps the assumed loss surface is the wrong shape. Perhaps the shape is fine and the reported coefficients simply do not describe the observations very well. If you had the published figures but neither the original run logs nor the fitting code, how could you tell those explanations apart?",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "在龙猫论文里，原先的联合拟合建议算力越大，每个参数就该分到越多词元。两个指数只差零点零八，影响却会积累。也许是假设的损失曲面形状不对。也许形状没问题，只是论文给出的系数没有把观测结果拟合好。如果你手头只有发表出来的图，没有原始训练记录，也没有拟合代码，该怎样把这两种解释区分开来？"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "recover_points_from_ink",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Start with the ink on the page. A single point in the published figure records a model size, a compute budget, and, through its color, a loss. Researchers at Epoch AI recovered those measurements and fitted the same functional form again, so the shape of the proposed model was held fixed while the coefficients were allowed to change. What they needed to repeat was a regression on training outcomes, not the training of another giant language model.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "从论文图里的一个点入手。它的位置记录模型大小和算力预算，颜色则记录损失。纪元人工智能研究团队恢复出这些测量值，用同一个函数族重新拟合，这样损失曲面的函数形式保持不变，只有拟合系数可以改变。他们需要重做的是对各次训练结果的回归，并不需要再训练一个巨型语言模型。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "a_fit_that_stopped_early",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "The refit achieved substantially smaller residuals on the recovered observations than the published coefficients did. The replication identifies premature termination of the numerical fit and limited precision in the reported coefficients as problems. When the new surface is optimized under a compute constraint, its prediction around the Chinchilla scale comes back close to twenty tokens per parameter. The irony is that improving method three strengthens the agreement with the other two methods. It does not turn twenty into an exact constant at every budget.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "对恢复出的观测值，重新拟合的残差比采用已发表系数时小得多。复现研究指出，数值拟合过早停止、报告的系数精度有限，都是问题所在。给新曲面加上算力约束做优化，在龙猫模型的规模附近，预测又回到了每个参数大约二十个词元。有意思的是，把第三种方法拟合得更好，反倒让它与另外两种更一致。这并不意味着二十在所有预算下都是精确不变的常数。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "who_pays_for_inference",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Change the objective and you can change the correct recommendation without changing any of those fits. Chinchilla asks what loss you can get for a given amount of training compute. A deployed model also costs something every time it serves a request. That charge is paid repeatedly after the training run has ended. If you expect enough use, a smaller capable model trained on more tokens can be worth the extra up-front work. Overtrained here means past the training compute optimum, not that validation loss is getting worse.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "目标一换，即使刚才那些拟合一个都不动，正确的建议也可能改变。龙猫研究问的是，给定训练计算量，能达到什么损失。模型上线后，每处理一次请求也要付费。训练早已结束，这笔钱却还得一遍遍付。如果预期用量足够大，用更多词元训出一个小而能干的模型，就可能值得先多花一些计算。这里说的训练过量，是超过了单看训练计算量时的最优训练长度，并不意味着验证损失正在变坏。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "three_spoken_two_counted",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Consider the historical comparison. Hashimoto recalls GPT three as seeing about three tokens per parameter. The published large run used three hundred billion tokens for one hundred seventy-five billion parameters, which works out to less than two. Either count puts it far below Chinchilla's twenty. Later, as serving became a serious cost, teams trained smaller models for much longer and turned to sparse experts to control the work per token. The direction of that change is more informative than treating any one ratio as a target.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "看一眼历史对照。桥本在课上回忆，GPT-3 每个参数大约读过三个词元。按已发表的最大模型数据，三千亿个训练词元除以一千七百五十亿参数，算出来还不到两个。无论用哪个数，都远低于龙猫的二十。后来，服务开销不可小觑，团队开始把小模型训练得更久，还用稀疏专家控制每个词元的计算量。比起把某个比值奉为指标，这个变化的方向更值得关注。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "isoflops_beyond_chinchilla",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "What has lasted particularly well is the experimental design. Fix the computation you can spend and sweep the choices that remain, instead of letting a more expensive run win by virtue of its cost. Hashimoto points to diffusion language models studied by one of his students and to the mixture of experts results on sparsity. The things being traded are different, but you can still compare alternatives on a common budget. That makes an equal compute sweep a good place to start a new design problem.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "格外经得起时间检验的是这种实验设计。把可用计算量固定住，再扫描剩余的选择，免得更贵的训练只凭花钱多就赢下对照。桥本提到他的一位学生研究的扩散语言模型，也提到混合专家模型的稀疏度实验。各项研究权衡的是不同的量，但备选方案仍可以放在共同的预算下比较。因此，碰到一个新的设计问题，先做一轮等算力对照是个不错的起点。"
+        ]
+      ],
+      "placeholder": true
+    },
+    {
+      "id": "closing_end",
+      "frames": 1800,
+      "seconds": 30.0,
+      "speech_start_frame": 12,
+      "words": [
+        {
+          "word": "placeholder",
+          "frame": 810
+        }
+      ],
+      "clauses": [
+        {
+          "index": 0,
+          "text": "Back at the start of that borrowed month, you now have a better use for the first runs. Measure how fast new data helps, compare architectures and optimizer settings on affordable models, and decide what the large run should achieve before you launch it. Keep the evaluation and the budget attached to that prediction. In lecture ten, Percy Liang takes up inference, the cost that can change what it was worth training. In lecture eleven, Hashimoto returns to advanced scaling laws, including parameterization and optimizers.",
+          "start_frame": 12,
+          "end_frame": 1800
+        }
+      ],
+      "sub_windows": [
+        [
+          12,
+          1800,
+          "回到刚借到那批加速卡的时候，现在你知道头几次训练该用来做什么了。量一量新数据带来改进的速度，用付得起的小模型比较架构和优化器设置，在启动大训练之前就定好它应该达到的表现。别把这份预测同它针对的评测和预算分开。第十讲，梁教授会讲推理，推理成本足以改变我们当初值得训练哪种模型。第十一讲，桥本会回来讲更深入的缩放定律，包括参数化和优化器。"
+        ]
+      ],
+      "placeholder": true
+    }
+  ]
+}

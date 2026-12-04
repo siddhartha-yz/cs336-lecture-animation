@@ -1,0 +1,378 @@
+{
+  "title": "一万张卡，该训多大的模型？从学习曲线到 Chinchilla",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "l09-40m-act6",
+  "scenes": [
+    {
+      "id": "the_budget_is_a_product",
+      "kind": "body",
+      "title": "the budget is a product",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "回到那位借给你加速卡的朋友。你能支配的是一笔计算量，并没有彼此独立的两笔额度，一笔买参数，一笔买词元。训练稠密变换器有个实用近似：浮点运算次数约等于六乘以参数量，再乘以训练词元数。计算量固定时，一个因子翻倍，另一个大约就得减半。把多出来的预算全给更大的网络，也就决定了那个网络只能读到相应更少的文本。"
+        ]
+      ]
+    },
+    {
+      "id": "tiny_model_flat_line",
+      "kind": "body",
+      "title": "tiny model flat line",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "看看不同大小的模型随训练数据量变化的那张图。最上方的小模型已经读过大量文本，再加上一大截，损失也几乎不动。大一点的模型却能用好小模型难以利用的新增数据。比较读过同样多词元的两个模型当然有意义，但这不是等预算比较，因为这两个点的训练开销不同。我们需要一种预测，能在数据量和模型大小同时改变时给出损失。"
+        ]
+      ]
+    },
+    {
+      "id": "two_limits_of_a_surface",
+      "kind": "body",
+      "title": "two limits of a surface",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "罗森菲尔德等人用两个衰减项加一个底值，描述学习曲面的中间区间。一项随模型变大而变小，另一项随数据集变大而变小。卡普兰的联合定律用不同方式组合这些项，但两种形式都值得做同一个检查。让数据量趋于无穷大，有限的模型容量依然会限制你。反过来，固定语料而让模型趋于无穷大，就只剩数据量这一项的影响，以及公式里本来就有的底值。"
+        ]
+      ]
+    },
+    {
+      "id": "predict_the_unseen_corner",
+      "kind": "body",
+      "title": "predict the unseen corner",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "罗森菲尔德的实验不满足于让一张好看的曲面穿过观测点。拟合时只用小模型在小数据集上的实验，也就是平面上探索起来比较便宜的一个角。然后用拟合关系预测角落以外的误差，包括模型更大、数据更多的训练，再和实测值对照。正是这些例子里预测和实测的吻合，让下一步的优化有了依据。一张只能描述自身拟合点的曲面，对规划大训练用处要小得多。"
+        ]
+      ]
+    },
+    {
+      "id": "minimize_along_one_budget",
+      "kind": "body",
+      "title": "minimize along one budget",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "一旦能估出每组模型与数据规模所对应的损失，分配预算的问题就有了一个简单的几何解释。在损失的等高线上，画出同一笔预算所允许的所有组合。沿这条路径移动，找到它能碰到的最低损失，同时读出那个点的两个坐标。换一笔预算再做一遍。你希望从小训练带到大训练的，就是预算改变时，这两个最优坐标各自怎样移动。"
+        ]
+      ]
+    },
+    {
+      "id": "kaplan_flips_the_letters",
+      "kind": "body",
+      "title": "kaplan flips the letters",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "这里的两个字母别弄反了，一颠倒，建议的方向就完全相反。N 数模型参数，D 数训练词元。按卡普兰的结果，最优参数量正比于计算量的零点七三次方，最优词元数则正比于计算量的零点二七次方。用后者除以前者，算力预算越大，每个参数分到的词元反而越少。这有助于解释，为什么在 GPT-3 那段时期，人们对超大稠密模型那么热衷。"
+        ]
+      ]
+    },
+    {
+      "id": "same_compute_different_star",
+      "kind": "question",
+      "title": "same compute different star",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "想象在一次大训练的位置画颗星，再画出穿过它的等算力线。星星记录的是有人真正训练了什么。它并不能证明这个选择最优。线上还有其他位置，比如小得多、却训练了更多词元的模型。卡普兰的趋势建议，每增加一笔预算就把大头用来增大模型。要证明哪怕预算和这颗星完全相同，也本该从线上选一个更小的模型，你希望看到什么证据？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "chinchilla_matched_budget",
+      "kind": "body",
+      "title": "chinchilla matched budget",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "霍夫曼等人真的做了这组对照。他们的龙猫模型用了七百亿个参数，训练了约一点四万亿个词元，约合每个参数二十个词元。它用大体相同的训练计算量，超过了大得多的地鼠模型。这样，小星星代表的就不只是拟合线上的位置，还有实测结果。要理解这个位置是怎么选出来的，我们分别看三种对最优分配的估计。三者的预算概念相同，从训练过程中取用的证据却很不一样。"
+        ]
+      ]
+    },
+    {
+      "id": "envelope_predicts_sixty_seven",
+      "kind": "body",
+      "title": "envelope predicts sixty seven",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "第一种估计把所有训练曲线画在计算量和损失这对坐标轴上。给定一个计算量画垂线，取所有曲线在此处达到的最低损失。让这根垂线扫过各次训练，就描出了下包络。每个点都有来处：提供该点的那条曲线属于多大的模型。把各个胜出模型的大小对计算量作拟合，再外推到地鼠模型的预算。预测结果约为六百七十亿参数，并不是地鼠模型自身的大小。"
+        ]
+      ]
+    },
+    {
+      "id": "equal_flop_sweeps",
+      "kind": "body",
+      "title": "equal flop sweeps",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "第二种估计先改变实验设计。选几档计算量预算。在每一档里改变模型大小，同时调节训练词元数，让各次训练成本大致相同。现在每个点都是一次刻意匹配成本的训练的最终损失，不再是从一束训练曲线中抽出的中途检查点。一端的小模型用不好那么多数据。另一端的大模型又见不到足够多的数据。在这两端之间，测点连成了一个谷。"
+        ]
+      ]
+    },
+    {
+      "id": "valleys_predict_sixty_three",
+      "kind": "body",
+      "title": "valleys predict sixty three",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "每个谷底可以直接选出测得最好的点，也可以在谷底附近拟合二次曲线，估计它的最低点。把这些最低点对应的模型大小对计算量作图。在同一档目标预算下，第二种方法给出约六百三十亿参数，与第一种给出的六百七十亿相近。估出的模型规模与数据量增长指数分别约为零点四九和零点五一。下包络法给出的两者则都在二分之一左右。两种比较走了不同的路，却抵达了相近的分配方案。"
+        ]
+      ]
+    },
+    {
+      "id": "fit_all_the_endpoints",
+      "kind": "body",
+      "title": "fit all the endpoints",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "第三种估计一次拟合许多组模型规模和数据量对应的损失。一个底值、两个系数和两个幂指数确定一张曲面，沿每条固定算力线找到的最优点给出分配方案。这回论文报告的算力指数，参数为零点四六，词元为零点五四。听起来也许和各占二分之一很接近。可是指数上小小的差别，会让比例随着规模增长越差越远，这就值得追查拟合的细节了。"
+        ]
+      ]
+    }
+  ]
+}

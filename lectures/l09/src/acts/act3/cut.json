@@ -1,0 +1,378 @@
+{
+  "title": "一万张卡，该训多大的模型？从学习曲线到 Chinchilla",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "l09-40m-act3",
+  "scenes": [
+    {
+      "id": "which_data_to_buy",
+      "kind": "body",
+      "title": "which data to buy",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "只用一种来源画出的曲线，能告诉你继续收集同类材料时模型学得有多快。现在换个问题：下一批训练文本该放些什么。你可以多收一种文本，把手头特别好的文本再读一遍，也可以放宽筛选，从另一个池子里拿没见过的文本。此时需要的预测已经变了。你得在实际要使用的规模上，比较这几种选择各自能带来多少收益。"
+        ]
+      ]
+    },
+    {
+      "id": "offset_of_a_mixture",
+      "kind": "body",
+      "title": "offset of a mixture",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "看一个有两种数据来源的线性回归例子。固定混合比例时，超额误差会随样本量增加按一定速率下降。换个比例，那个速率可能几乎不动，整条线却会上下平移。在这个例子里，单靠任一来源误差都很高，两者按某个适中的比例混合反而更好。现在值得画出来的是截距怎样随混合比例变化。即便指数丝毫不变，这条曲线也能显示多样性究竟值多少。"
+        ]
+      ]
+    },
+    {
+      "id": "news_and_wikipedia",
+      "kind": "body",
+      "title": "news and wikipedia",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把回归例子里的两种来源换成新闻报道和维基百科。先定一个新闻占比，训练数据的其余部分用百科文本补足，训一个小模型。换几个比例重做，但评分的目标始终保持一致。这样得到的点，回答的问题比笼统判断哪种文本更好要具体得多。它们告诉你的是，一个指定的模型训练这么久以后，采用哪种配比最有利于你选定的评测。"
+        ]
+      ]
+    },
+    {
+      "id": "scale_the_mixture_minimum",
+      "kind": "body",
+      "title": "scale the mixture minimum",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "数据混合定律的做法，是把这个小实验带到几种规模上重做。先用实测值拟合损失随配比变化的关系，再研究训练更久或模型更大时，预测值会怎么变。到了目标规模，就在预测曲线上找最低点，选它对应的配比。这样，你可以比较昂贵训练的多种数据方案，却不必为了每一种正在考虑的配比，都真的训练一个昂贵的大模型。"
+        ]
+      ]
+    },
+    {
+      "id": "small_scale_ranking",
+      "kind": "body",
+      "title": "small scale ranking",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "有个办法比刚才那一串拟合都便宜。在小模型上并排试几种数据方案，把表现最好的一种带到大训练里。比较不同预训练语料时，数据决策研究发现，这种只看一个规模的办法出乎意料地难以超过。原因很好理解：沿横轴向右走，几条平行线的上下次序不会改变。真实实验里的排名有噪声，但给每种数据方案各估一个斜率，也会引入新的噪声。"
+        ]
+      ]
+    },
+    {
+      "id": "unique_and_seen_tokens",
+      "kind": "body",
+      "title": "unique and seen tokens",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "现在把语料库本身固定下来。读第二遍会让处理过的词元总数翻倍，却不会增加这批语料里可供训练的不同词元位置数。用全新文本拟合的缩放曲线，默认这两个计数能够一同增长。一旦文本供给长得比算力预算慢，这个假定就可能让你多花不少算力。沿横轴数清总共读过多少词元，再单独记下其中有多少来自重读旧材料。"
+        ]
+      ]
+    },
+    {
+      "id": "four_passes_then_discount",
+      "kind": "body",
+      "title": "four passes then discount",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "穆恩尼霍夫等人在可比的训练预算下，对照了重复数据和全新数据。用他们的常规训练配方，读到大约四遍时，效果还能接近同量的新词元。再往右走，实测曲线就落后于全用新数据的预测。可以让越往后的重读权重越小来拟合这件事，这样有效数据量就比词元计数器长得慢。即使读第五遍不如再读一遍等量的新文本，它仍可能带来改进。"
+        ]
+      ]
+    },
+    {
+      "id": "unlimited_compute_fixed_text",
+      "kind": "body",
+      "title": "unlimited compute fixed text",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把这个约束推到极端。文本总量不动，但读多少遍、用多大的模型，算力都付得起。斯坦福关于无限算力下预训练的研究问的就是这个问题。光靠延长训练或增大模型，收益终究会递减，还可能过拟合手头这些文本。算力一旦不再稀缺，那些原先因为太费计算而不予考虑的办法，就值得重新研究。"
+        ]
+      ]
+    },
+    {
+      "id": "ensemble_changes_the_offset",
+      "kind": "body",
+      "title": "ensemble changes the offset",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "譬如在同一批文本上独立训练几个模型，再把它们的预测合起来。调节正则化强度，也会改变单个模型能从这些文本里学到多少。现在逐步增加不重复的训练数据量，对照这些训练方案。给定数据量，各种方案能达到的损失有时相差颇大，但各自的数据缩放曲线斜率却很相近。即使得不到一个引人注目的新指数，把同一批样本用得更好也很有价值。"
+        ]
+      ]
+    },
+    {
+      "id": "filter_moves_with_budget",
+      "kind": "body",
+      "title": "filter moves with budget",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "设一道只留下最高质量材料的筛子。如果你我算力有限，这么筛很可能非常合算：反正读不完所有文本，光是筛出的优质数据就能用完预算。可要是多给许多算力，同一把筛子就会逼着我们把那些样本一遍遍重读。这时，从质量排名稍低的位置取没读过的材料，反倒可能更值。筛选门槛该放在哪里，取决于我们打算消耗多少训练样本。"
+        ]
+      ]
+    },
+    {
+      "id": "linear_looking_axes",
+      "kind": "question",
+      "title": "linear looking axes",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "一位同学看无限算力实验的结果时，发现了一个不对劲的地方。刚才我们给两条轴都取了对数，才把数据缩放曲线拉直。新图的横轴标的是普通词元数，纵轴看着也是普通损失，趋势却还是近乎一条直线。在据此判断规律已经变了之前，先看看横轴上一段等长的间隔究竟代表什么。眼前真是原始量之间的线性关系，还是这套坐标掩盖了幂律？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "doubling_ticks_taylor_window",
+      "kind": "body",
+      "title": "doubling ticks taylor window",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "读一读横坐标的刻度：从这一格到下一格，数据量都翻一倍。标签虽然写的是普通数值，它们却是在对数尺度上等距排开的。纵轴的损失范围又很窄，取不取对数，肉眼几乎看不出差别。图中拟合的函数仍然是幂律。区间足够短时，光滑曲线和它的切线很接近，所以光看这样一小段图，很难分辨究竟是幂律衰减还是指数衰减。"
+        ]
+      ]
+    }
+  ]
+}

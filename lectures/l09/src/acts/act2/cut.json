@@ -1,0 +1,378 @@
+{
+  "title": "一万张卡，该训多大的模型？从学习曲线到 Chinchilla",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "l09-40m-act2",
+  "scenes": [
+    {
+      "id": "resources_on_log_axes",
+      "kind": "body",
+      "title": "resources on log axes",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "先把测试损失的对数放在纵轴。卡普兰等人发现，只要横轴也取对数，无论横轴放训练计算量、数据集大小还是参数量，都能看到相当直的一段。把测量对象换成下游任务的成功率，用一条形似字母 S 的曲线来描述可能更合适。甚至有预测把日期放在横轴上，沿着已观测到的最高能力往前追踪。这些图测量的东西不同，主张的规律也不同，不能随手互换。"
+        ]
+      ]
+    },
+    {
+      "id": "one_distribution",
+      "kind": "body",
+      "title": "one distribution",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "先做其中最干净的实验。固定数据来源，使训练方式可以相互比较，再从同一个来源抽取越来越大的样本集。给模型留足容量，使模型大小在你要研究的区间内不构成限制。这时只有一种资源在变，而且你能明确说出它是什么。如果优化器调得合理，来自同一分布的观测越多，模型在新样本上的误差通常应当越小，至少平均而言是这样。"
+        ]
+      ]
+    },
+    {
+      "id": "between_guess_and_floor",
+      "kind": "body",
+      "title": "between guess and floor",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "在最左端，分类器几乎没见过数据，表现也许比瞎猜好不了多少。在另一端，即便是最好的预测器也要面对任务本身的不确定性。比如预测下一个词元，即使知道了上下文，接下来的词元也未必是唯一确定的。而模型类别一旦固定，它还可能更早就碰到自身的上限。这两个极端之间，往往有很长一段持续改进的空间。人们指给你看的那段直线，通常就落在这中间。"
+        ]
+      ]
+    },
+    {
+      "id": "subtract_the_floor",
+      "kind": "body",
+      "title": "subtract the floor",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把这段直线的意思说得精确一点。假设损失等于一个底值，再加一个正系数乘以数据量的负阿尔法次方。无论从哪个数据量起步，翻倍后损失高出底值的距离都会变成原来的二的负阿尔法次方。对这个距离取对数，再对着数据量的对数作图，得到的就是斜率为负阿尔法的直线。如果改画未经扣减的损失，越接近底值，同一条曲线就越趋向水平。"
+        ]
+      ]
+    },
+    {
+      "id": "one_gaussian_mean",
+      "kind": "body",
+      "title": "one gaussian mean",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "暂时把语言模型换成一道测量题。每个观测值都独立抽自同一个高斯分布。均值未知，方差为西格玛的平方，我们就用这些观测的算术平均数来估计均值。想象每次都重新抽取同样多的样本，把整套实验再做一遍。各次得到的平均数会在真实均值附近波动。我们要画的误差，就是这些估计值到固定目标的距离平方，再对重复实验取平均。"
+        ]
+      ]
+    },
+    {
+      "id": "variance_divided_by_n",
+      "kind": "body",
+      "title": "variance divided by n",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "独立观测相加，各项的方差也相加，得到样本数乘以西格玛的平方。求平均时要把总和除以样本数，所以方差要除以样本数的平方。约掉一个样本数因子。由于样本均值是无偏的，它的期望平方误差恰好等于西格玛的平方除以样本数。换到双对数坐标上，斜率就是负一。你仍然不知道真实均值是多少，但样本数翻倍，误差就减半。"
+        ]
+      ]
+    },
+    {
+      "id": "shallow_neural_slopes",
+      "kind": "body",
+      "title": "shallow neural slopes",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "有了刚才的计算，就有了一把尺，可以拿来读神经网络实际的学习曲线。经典回归的分子上可能多出一个维数因子，却依然和样本数成反比。对翻译、语音和语言建模这三组神经网络实验，桥本从图上依次读到的斜率大约是负零点一、负零点三和负零点一。它们和负一一样，都是幂指数。区别在于，现在把数据量增加相同的倍数，能消掉的误差少了许多。"
+        ]
+      ]
+    },
+    {
+      "id": "cut_a_unit_square",
+      "kind": "body",
+      "title": "cut a unit square",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把估计问题加难一点。输入现在均匀落在单位正方形里，输出等于输入的一个未知光滑函数再加上高斯噪声。原先整个正方形只估一个均值，现在把它切成小格，每格各估一个局部均值。让每格的边长等于样本数的负四分之一次方。这样每格的面积就是样本数平方根的倒数，整个正方形大约能分成样本数平方根那么多格。"
+        ]
+      ]
+    },
+    {
+      "id": "samples_per_neighborhood",
+      "kind": "body",
+      "title": "samples per neighborhood",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "共有 n 个观测，均匀分到大约根号 n 个格子里，因此每格平均约有根号 n 个观测。格内求平均时，噪声贡献的平方误差大致是样本数平方根的倒数。把一个光滑函数在整格里都当成常数，还会引入另一种误差。把格子缩小有助于减小后一项，但每格能分到的观测也更少了。许多局部估计得分用同一批数据，即使估计方法很简单，学习的速度也会因此改变。"
+        ]
+      ]
+    },
+    {
+      "id": "ten_dimensions_as_analogy",
+      "kind": "body",
+      "title": "ten dimensions as analogy",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "桥本用一个粗略的、依赖维数的速率来解释平缓的指数：误差按样本数的幂次衰减，指数大致是维数倒数的相反数。把维数取成十，斜率就成了负零点一。这让人直观地感受到学习一个灵活函数可能有多慢，却不能据此断言语言的维数就是十。巴赫里等人研究了缩放指数和内在维数之间的联系。要检验这个解释，还得估计内在维数本身，而桥本对这一步的可靠性相当谨慎。"
+        ]
+      ]
+    },
+    {
+      "id": "larger_than_data_question",
+      "kind": "question",
+      "title": "larger than data question",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "有位同学注意到实验前提里有句话说得不够清楚。我们一直说模型要比数据集大，可手里这两把尺量的是不同的东西。一把数可调参数，另一把可能数训练中见过的词元。要亲手重做这项实验，你得有办法判断模型大小有没有干扰测出的斜率。是不是非得让参数数与词元数的比值超过某个门槛，才能用刚才的数据缩放推理？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "recognize_the_regime",
+      "kind": "body",
+      "title": "recognize the regime",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "桥本的回答是看曲线。模型太小时，即使继续喂数据，误差也会逐渐走平，因为这个模型类别能拟合的东西已经拟合得差不多了。你可以研究走平之前的区间，也可以显式拟合渐近值，把它的影响扣除。他随口给了模型大约大十倍的经验建议，这可不是词元数和参数数之间的换算关系。真正要看的是：图上究竟能不能观察到受数据量限制的那段曲线。"
+        ]
+      ]
+    }
+  ]
+}

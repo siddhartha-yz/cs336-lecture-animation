@@ -1,0 +1,379 @@
+{
+  "title": "一万张卡，该训多大的模型？从学习曲线到 Chinchilla",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 7,
+  "audioTag": "l09-40m-act7",
+  "scenes": [
+    {
+      "id": "rebuild_the_kaplan_result",
+      "kind": "body",
+      "title": "rebuild the kaplan result",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "两个认真做小规模实验的团队，对放大后该训什么，却给出了不同答案。先照老研究自己的条件，看看能不能重现它的答案。波里安等人用接近卡普兰的设置，复现出了类似卡普兰的趋势。接着，他们一次只改训练配方中的一个环节。看看每改一步，拟合出的分配方案会移动多少。这样得到的是关于分歧原因的证据，光把两条已经发表的直线叠在一张图上是得不到的。"
+        ]
+      ]
+    },
+    {
+      "id": "count_the_output_projection",
+      "kind": "body",
+      "title": "count the output projection",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "第一项改动关乎最后一层。在嵌入表里查一个词，和拿隐藏状态乘矩阵给整个词表打分，是很不一样的运算。但输入、输出两矩阵转置后形状相同，权重甚至可以共享。如果从参数量及计算量的近似计数里把这两者都拿掉，就连输出矩阵乘法的开销也一起漏掉了。对小模型来说，这一笔相当要紧。把这部分工作量算回来，推得的最优算力分配就会移动。"
+        ]
+      ]
+    },
+    {
+      "id": "warmup_spends_the_run",
+      "kind": "body",
+      "title": "warmup spends the run",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "再从短训练的角度看预热。同一套学习率日程，在长训练里可能只花一小段时间爬到预定步长，换到小规模的短训练里，却可能大半程都还在起步。这样一来，小模型在本档预算下表现较差，部分原因是它几乎还没来得及按预定设置好好训练。波里安等人把预热长度改得与训练规模相称。由此看到的拟合斜率变化，来自让大小实验的条件更可比。"
+        ]
+      ]
+    },
+    {
+      "id": "one_batch_does_not_fit_all",
+      "kind": "body",
+      "title": "one batch does not fit all",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "最后，同一个大批量用在最大的一次训练上可能合适，放在小训练上却可能浪费。在固定词元预算下，它还会使小模型只能更新很少几次。按规模调优化器，包括调整批量大小，复现实验给出的分配就接近龙猫的结果了。单看各步，改动似乎都不大。合在一起，它们却改变了工程建议。缩放定律预测的是把某套配方继续用下去的效果，配方选得不当的后果也会一起放大。"
+        ]
+      ]
+    },
+    {
+      "id": "simulate_without_training",
+      "kind": "body",
+      "title": "simulate without training",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "皮尔斯和宋研究了另一个问题，而且一次新模型都没训。先构造一个按定义就服从龙猫关系的世界。生成这个关系蕴含的曲线，缩到卡普兰研究的小算力区间，再用非嵌入参数取代总参数，重做分析。坐标变换里不大的非线性，在这个区间的影响却大得多。他们在模拟中就能得到近似卡普兰的指数。这一解释和前面的配方实验，给同一个分歧提供了性质不同的证据。"
+        ]
+      ]
+    },
+    {
+      "id": "test_the_fit_without_new_runs",
+      "kind": "question",
+      "title": "test the fit without new runs",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "在龙猫论文里，原先的联合拟合建议算力越大，每个参数就该分到越多词元。两个指数只差零点零八，影响却会积累。也许是假设的损失曲面形状不对。也许形状没问题，只是论文给出的系数没有把观测结果拟合好。如果你手头只有发表出来的图，没有原始训练记录，也没有拟合代码，该怎样把这两种解释区分开来？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "recover_points_from_ink",
+      "kind": "body",
+      "title": "recover points from ink",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "从论文图里的一个点入手。它的位置记录模型大小和算力预算，颜色则记录损失。纪元人工智能研究团队恢复出这些测量值，用同一个函数族重新拟合，这样损失曲面的函数形式保持不变，只有拟合系数可以改变。他们需要重做的是对各次训练结果的回归，并不需要再训练一个巨型语言模型。"
+        ]
+      ]
+    },
+    {
+      "id": "a_fit_that_stopped_early",
+      "kind": "body",
+      "title": "a fit that stopped early",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "对恢复出的观测值，重新拟合的残差比采用已发表系数时小得多。复现研究指出，数值拟合过早停止、报告的系数精度有限，都是问题所在。给新曲面加上算力约束做优化，在龙猫模型的规模附近，预测又回到了每个参数大约二十个词元。有意思的是，把第三种方法拟合得更好，反倒让它与另外两种更一致。这并不意味着二十在所有预算下都是精确不变的常数。"
+        ]
+      ]
+    },
+    {
+      "id": "who_pays_for_inference",
+      "kind": "body",
+      "title": "who pays for inference",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "目标一换，即使刚才那些拟合一个都不动，正确的建议也可能改变。龙猫研究问的是，给定训练计算量，能达到什么损失。模型上线后，每处理一次请求也要付费。训练早已结束，这笔钱却还得一遍遍付。如果预期用量足够大，用更多词元训出一个小而能干的模型，就可能值得先多花一些计算。这里说的训练过量，是超过了单看训练计算量时的最优训练长度，并不意味着验证损失正在变坏。"
+        ]
+      ]
+    },
+    {
+      "id": "three_spoken_two_counted",
+      "kind": "body",
+      "title": "three spoken two counted",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "看一眼历史对照。桥本在课上回忆，GPT-3 每个参数大约读过三个词元。按已发表的最大模型数据，三千亿个训练词元除以一千七百五十亿参数，算出来还不到两个。无论用哪个数，都远低于龙猫的二十。后来，服务开销不可小觑，团队开始把小模型训练得更久，还用稀疏专家控制每个词元的计算量。比起把某个比值奉为指标，这个变化的方向更值得关注。"
+        ]
+      ]
+    },
+    {
+      "id": "isoflops_beyond_chinchilla",
+      "kind": "body",
+      "title": "isoflops beyond chinchilla",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "格外经得起时间检验的是这种实验设计。把可用计算量固定住，再扫描剩余的选择，免得更贵的训练只凭花钱多就赢下对照。桥本提到他的一位学生研究的扩散语言模型，也提到混合专家模型的稀疏度实验。各项研究权衡的是不同的量，但备选方案仍可以放在共同的预算下比较。因此，碰到一个新的设计问题，先做一轮等算力对照是个不错的起点。"
+        ]
+      ]
+    },
+    {
+      "id": "closing_end",
+      "kind": "body",
+      "title": "closing end",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "回到刚借到那批加速卡的时候，现在你知道头几次训练该用来做什么了。量一量新数据带来改进的速度，用付得起的小模型比较架构和优化器设置，在启动大训练之前就定好它应该达到的表现。别把这份预测同它针对的评测和预算分开。第十讲，梁教授会讲推理，推理成本足以改变我们当初值得训练哪种模型。第十一讲，桥本会回来讲更深入的缩放定律，包括参数化和优化器。"
+        ]
+      ],
+      "holdFrames": 90
+    }
+  ]
+}

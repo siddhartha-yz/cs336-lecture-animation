@@ -1,0 +1,378 @@
+{
+  "title": "一万张卡，该训多大的模型？从学习曲线到 Chinchilla",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "l09-40m-act4",
+  "scenes": [
+    {
+      "id": "design_without_the_giant_run",
+      "kind": "body",
+      "title": "design without the giant run",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "现在轮到检验模型本身的设计了。前面几次课里，我们从成功模型身上借鉴做法，这很合理。有了缩放实验，你还能问某个具体选择到底能带来多少收益。固定任务和评测方式，在几档付得起的预算下分别训练两个候选模型，观察它们之间的差距。只要差距变化有规律，你就能拿出定量依据，决定那一个月的加速卡该留给哪种架构。"
+        ]
+      ]
+    },
+    {
+      "id": "lstm_bet_question",
+      "kind": "question",
+      "title": "lstm bet question",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "假设组里有人想把这个月花在长短期记忆网络上。它确实可以做语言模型，而且后来状态空间模型的成功也提醒我们，别凭直觉就排除循环结构。一种解决争议的办法，是直接训练一个和 GPT-3 同量级的循环模型。在把预算押进去以前，你能从小一些的变换器和循环模型身上取得什么证据，真正分出哪一个选择更有希望？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "compare_matched_compute",
+      "kind": "body",
+      "title": "compare matched compute",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "卡普兰的比较让变换器和几种不同深度的循环网络都跑过一系列算力预算。先在相同计算量下比较损失曲线的高低，再向右看两者的差距是在拉大还是缩小。在这组实验中，变换器更值得押注。即使一种新方案在最小规模上领先，如果斜率不利，这点优势最终也可能丢掉。这就是为什么研究曼巴和门控德尔塔网络等架构的论文会专门拿变换器来做缩放对照。"
+        ]
+      ]
+    },
+    {
+      "id": "tay_architecture_sweep",
+      "kind": "body",
+      "title": "tay architecture sweep",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "谷歌的泰伊等人用一整组文本到文本变换器的变体做了这种比较。值得看完整组训练：一种架构每一步花费很少，不代表它就擅长把训练预算转化成预测能力。比如用高效注意力的 Performer，在这组对照中扩大规模后的表现并不理想。要紧的是预算增加时它相对基线表现如何，不能光看名字里那个“高效”。"
+        ]
+      ]
+    },
+    {
+      "id": "gates_switch_and_softmax",
+      "kind": "body",
+      "title": "gates switch and softmax",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "另一些改动在同一类图上表现得很不一样。门控线性单元在展示的整个区间里都优于基线。切换式变换器的总体趋势也不错，但最大的一次训练是个例外，桥本没有替那个点强找解释。混合软最大输出看上去也有潜力，尽管它没有变成大家的标准选择。要把图当成这些实验的证据来读。一种架构的缩放趋势不错，和它被广泛采用，是两件需要分别观察的事。"
+        ]
+      ]
+    },
+    {
+      "id": "adam_and_sgd_offsets",
+      "kind": "body",
+      "title": "adam and sgd offsets",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "换优化器，听起来比略微调整网络形状更像是一次大改动。赫斯特内斯等人在用循环公路网络做语言建模时，对照了亚当优化器和随机梯度下降。两条曲线高低分明，斜率却相当接近。于是，给定数据量，选哪种优化器确实会影响误差，但把数据量再增加一倍所起的作用，可能并没有改变。这项观察能不能搬到另一种模型、另一批数据上，要另作判断。"
+        ]
+      ]
+    },
+    {
+      "id": "one_layer_penalty",
+      "kind": "body",
+      "title": "one layer penalty",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "深度提供了一个反例：选得不好，缩放趋势上真能看出来。在这组对照中，只有一层的变换器表现很差，仅仅把这一层加宽也很难代替深度。跨过单层这道门槛，收益很大。在已经比较深的模型之间，差距就没那么悬殊了。这个现象提醒我们，值得追踪的是模型变大时深度怎样随宽度改变，没必要给所有模型指定同一个层数。"
+        ]
+      ]
+    },
+    {
+      "id": "width_per_layer",
+      "kind": "body",
+      "title": "width per layer",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把模型宽度除以层数，定义一个宽深比。层数本身会变，而这个比值在几种模型规模下可能有相近的最优点。卡普兰的形状实验给出了宽阔的谷底，每层对应约一百个宽度单位或略少，都是不错的选择。最低点有一点移动，并非纹丝不动。即使找不出唯一最好的数值，相邻的宽谷底也足以说明，放大模型时让宽深比大致保持不变有其道理。"
+        ]
+      ]
+    },
+    {
+      "id": "embedding_axis_switch",
+      "kind": "body",
+      "title": "embedding axis switch",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "哪怕是“参数”这个词，也得先说清怎么数。在卡普兰的深度实验图里，把嵌入表也算进横轴，曲线的形状会很不一样。从计数中扣除嵌入参数，各种深度的趋势就整齐得多。留心哪些东西没动：模型没有换，训好的权重和测得的测试损失也都原封不动。变的只有每个点的横坐标。一种计数方式适合眼前的比较，换成另一个关于计算成本的问题，答案却可能因此不同。"
+        ]
+      ]
+    },
+    {
+      "id": "predictability_is_engineered",
+      "kind": "body",
+      "title": "predictability is engineered",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "所谓跨尺度的可预测性是设计出来的，说的就是这件事。要有人选出能衡量决策所关心资源的坐标轴，还得把各档训练调好，免得一个不合适的设置被错认成模型大小本身的性质。直线是做完这些工作才得到的结果。最好把哪些参数被扣掉这件事记清楚，因为等我们回到训练计算量的问题上，输出层还会派上用场。"
+        ]
+      ]
+    },
+    {
+      "id": "two_sizes_of_an_expert_model",
+      "kind": "body",
+      "title": "two sizes of an expert model",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "混合专家模型让“有多大”和“做多少运算”的区别格外清楚。一个词元只会访问一部分专家。你可以扩充专家库，却不必让这个词元把新增专家全访问一遍。于是有两种规模值得记录：全部参数的数目，以及一个词元实际激活了多少参数。苹果和麻省理工的研究中，合适的稀疏度会随总参数量改变。只给出参数总数，就漏掉了一个影响结果的量。"
+        ]
+      ]
+    },
+    {
+      "id": "inactive_for_this_token",
+      "kind": "body",
+      "title": "inactive for this token",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把激活参数量大致固定，再看给定算力预算下的损失。在实测范围内，让模型有更多专家可选，可以改善损失，即使处理每个词元的运算量几乎没变。这个词元没用到的专家，处理另一个词元时仍可能有用。研究者把这一直觉画成了稀疏度和激活参数量上的损失曲面。接下来选择批量大小时，把系统上的好处和统计上的好处分开来看，同样会有帮助。"
+        ]
+      ]
+    }
+  ]
+}

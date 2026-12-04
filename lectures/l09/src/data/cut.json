@@ -1,0 +1,3073 @@
+{
+  "title": "一万张卡，该训多大的模型？从学习曲线到 Chinchilla",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "borrowed_month",
+      "kind": "body",
+      "title": "borrowed month",
+      "apparatus": "lanes",
+      "frames": 1818,
+      "stableFrames": [
+        845,
+        1545
+      ],
+      "cues": {
+        "focus": 805,
+        "speechEnd": 1818
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "Scaling laws",
+          "wordFrame": 805,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          208,
+          "欢迎回到斯坦福 CS336 第九讲。"
+        ],
+        [
+          208,
+          480,
+          "今天我们暂时离开系统底层，先讲缩放定律基础，"
+        ],
+        [
+          480,
+          781,
+          "下一讲穿插推理，之后再回到 μP 与优化器等进阶专题。"
+        ],
+        [
+          781,
+          993,
+          "缩放定律的价值在一个具体场景里很快就会浮现。"
+        ],
+        [
+          993,
+          1131,
+          "假设你有一位非常富有的朋友，"
+        ],
+        [
+          1131,
+          1324,
+          "借给你一万张 NVIDIA B200 GPU 为期一个月，"
+        ],
+        [
+          1324,
+          1524,
+          "请你训出一个出色的开源语言模型。"
+        ],
+        [
+          1524,
+          1631,
+          "此时你的基础设施团队已经就位，"
+        ],
+        [
+          1631,
+          1818,
+          "手里也已经备好高质量的预训练数据集。"
+        ]
+      ]
+    },
+    {
+      "id": "which_run_to_start",
+      "kind": "body",
+      "title": "which run to start",
+      "apparatus": "lanes",
+      "frames": 1655,
+      "stableFrames": [
+        769,
+        1407
+      ],
+      "cues": {
+        "focus": 729,
+        "speechEnd": 1655
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "big run",
+          "wordFrame": 729,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          125,
+          "现在你要动手训练一个大模型，"
+        ],
+        [
+          125,
+          339,
+          "立刻面临架构与超参数等一大堆棘手抉择。"
+        ],
+        [
+          339,
+          596,
+          "单次训练动辄可能耗资数百万美元，"
+        ],
+        [
+          596,
+          663,
+          "盲目拍脑袋令人心惊胆战，"
+        ],
+        [
+          663,
+          830,
+          "你必须拿出严肃的办法来确保这次大训练真正成功。"
+        ],
+        [
+          830,
+          1066,
+          "当然，你可以直接从既有文献里照搬公认的最佳实践，"
+        ],
+        [
+          1066,
+          1204,
+          "随手挑几组基线设置起步。"
+        ],
+        [
+          1204,
+          1305,
+          "可一旦站到前沿，"
+        ],
+        [
+          1305,
+          1516,
+          "光靠照抄别人的选择绝不可能超越当下顶尖模型，"
+        ],
+        [
+          1516,
+          1655,
+          "你必须真正深入缩放规律。"
+        ]
+      ]
+    },
+    {
+      "id": "price_of_a_sweep",
+      "kind": "body",
+      "title": "price of a sweep",
+      "apparatus": "lanes",
+      "frames": 1711,
+      "stableFrames": [
+        823,
+        1454
+      ],
+      "cues": {
+        "focus": 783,
+        "speechEnd": 1711
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "large-scale",
+          "wordFrame": 783,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          8,
+          145,
+          "缩放定律已经成为极其强大的范式，"
+        ],
+        [
+          145,
+          286,
+          "在各大顶尖实验室里几乎成了一种生活方式，"
+        ],
+        [
+          286,
+          430,
+          "尽管它们在实践中往往相当棘手。"
+        ],
+        [
+          430,
+          591,
+          "说到底，缩放定律就是一套简洁的预测规则，"
+        ],
+        [
+          591,
+          851,
+          "用来把小规模模型的性能与行为外推到大尺度上。"
+        ],
+        [
+          851,
+          1087,
+          "最朴素的做法是把庞大预算花在多次超大训练上，"
+        ],
+        [
+          1087,
+          1341,
+          "直接在全规模调优超参数，但这实在太浪费算力。"
+        ],
+        [
+          1341,
+          1587,
+          "相反，我们希望把所有调优都低成本地留在小规模完成，"
+        ],
+        [
+          1587,
+          1711,
+          "再把这些选择精准外推上去。"
+        ]
+      ]
+    },
+    {
+      "id": "what_extrapolates",
+      "kind": "body",
+      "title": "what extrapolates",
+      "apparatus": "lanes",
+      "frames": 1829,
+      "stableFrames": [
+        877,
+        1555
+      ],
+      "cues": {
+        "focus": 837,
+        "speechEnd": 1829
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "view",
+          "wordFrame": 837,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          11,
+          129,
+          "这套缩放策略能够奏效，"
+        ],
+        [
+          129,
+          385,
+          "前提是小规模与大规模之间存在简洁而稳健的规律联系。"
+        ],
+        [
+          385,
+          699,
+          "只要这种规律成立，你就能放心地在小尺度上优化系统，"
+        ],
+        [
+          699,
+          763,
+          "再顺势放大。"
+        ],
+        [
+          763,
+          915,
+          "这种面向实战的缩放定律工程视角，"
+        ],
+        [
+          915,
+          1030,
+          "正是今天整堂课的核心内容。"
+        ],
+        [
+          1030,
+          1179,
+          "不过开工之前，我想先梳理一段来龙去脉，"
+        ],
+        [
+          1179,
+          1336,
+          "因为缩放定律绝不仅仅是最新的前沿范式。"
+        ],
+        [
+          1336,
+          1537,
+          "它与经典机器学习思想紧密相连，"
+        ],
+        [
+          1537,
+          1829,
+          "本质上是有着数十年研究积淀的经验样本复杂度。"
+        ]
+      ]
+    },
+    {
+      "id": "empirical_sample_complexity",
+      "kind": "body",
+      "title": "empirical sample complexity",
+      "apparatus": "lanes",
+      "frames": 1561,
+      "stableFrames": [
+        757,
+        1327
+      ],
+      "cues": {
+        "focus": 717,
+        "speechEnd": 1561
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "class",
+          "wordFrame": 717,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          5,
+          106,
+          "我特意在黑板上放进了一点数学，"
+        ],
+        [
+          106,
+          297,
+          "因为机器学习理论界长久以来都在追问，"
+        ],
+        [
+          297,
+          422,
+          "一个给定模型类在未见数据上究竟能表现多好。"
+        ],
+        [
+          422,
+          620,
+          "泛化界正是理论学者交出的经典答卷。"
+        ],
+        [
+          620,
+          735,
+          "在有限假设类上，"
+        ],
+        [
+          735,
+          813,
+          "泛化界保证你的真实误差至多"
+        ],
+        [
+          813,
+          964,
+          "比训练集误差高出一个受控区间，"
+        ],
+        [
+          964,
+          1136,
+          "光滑密度等更复杂的函数类同样有对应上界。"
+        ],
+        [
+          1136,
+          1318,
+          "最重要的是，这些上界直接依赖于样本量，"
+        ],
+        [
+          1318,
+          1561,
+          "因此刻画了损失随训练集扩大而收紧的理论上限。"
+        ]
+      ]
+    },
+    {
+      "id": "a_ceiling_and_a_forecast",
+      "kind": "body",
+      "title": "a ceiling and a forecast",
+      "apparatus": "lanes",
+      "frames": 1686,
+      "stableFrames": [
+        811,
+        1433
+      ],
+      "cues": {
+        "focus": 771,
+        "speechEnd": 1686
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "ceiling",
+          "wordFrame": 771,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          15,
+          251,
+          "现在把理论泛化界与实测学习曲线摆"
+        ],
+        [
+          251,
+          381,
+          "在同一个样本量下直接对照。"
+        ],
+        [
+          381,
+          579,
+          "理论界告诉你测试误差"
+        ],
+        [
+          579,
+          637,
+          "在最坏情况下可能冲到多高的天花板，但在现实里，"
+        ],
+        [
+          637,
+          897,
+          "这道上限与分类器实际犯错的"
+        ],
+        [
+          897,
+          942,
+          "水平之间往往隔着很大一段空隙。"
+        ],
+        [
+          942,
+          1125,
+          "当你要决定值不值得继续收集更多数据时，"
+        ],
+        [
+          1125,
+          1257,
+          "弄清这段空隙里的真实落点至关重要。"
+        ],
+        [
+          1257,
+          1477,
+          "实测学习曲线直接预测真实性能会落在何处，"
+        ],
+        [
+          1477,
+          1686,
+          "把抽象样本复杂度变成了实用的数据缩放定律。"
+        ]
+      ]
+    },
+    {
+      "id": "bell_labs_subsamples",
+      "kind": "body",
+      "title": "bell labs subsamples",
+      "apparatus": "lanes",
+      "frames": 1653,
+      "stableFrames": [
+        787,
+        1405
+      ],
+      "cues": {
+        "focus": 747,
+        "speechEnd": 1653
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "train",
+          "wordFrame": 747,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          180,
+          "如果你想追溯史上第一篇缩放定律论文，"
+        ],
+        [
+          180,
+          353,
+          "一路能回溯到 1993 年的贝尔实验室。"
+        ],
+        [
+          353,
+          432,
+          "当时 Cortes、"
+        ],
+        [
+          432,
+          655,
+          "Vapnik 与同事正在做极其硬核的机器学习理论研究，"
+        ],
+        [
+          655,
+          878,
+          "他们指出把分类器直接训在超大数据集上代价太高。"
+        ],
+        [
+          878,
+          1034,
+          "于是他们先在较小的子样本集上训练，"
+        ],
+        [
+          1034,
+          1161,
+          "对着误差率的衰减拟合出一条曲线，"
+        ],
+        [
+          1161,
+          1297,
+          "借此估算全量数据下的最终表现。"
+        ],
+        [
+          1297,
+          1493,
+          "这在 1993 年就已经是货真价实的数据缩放定律，"
+        ],
+        [
+          1493,
+          1653,
+          "比现代 Transformer 早了整整几十年。"
+        ]
+      ]
+    },
+    {
+      "id": "banko_brill_text",
+      "kind": "body",
+      "title": "banko brill text",
+      "apparatus": "lanes",
+      "frames": 1963,
+      "stableFrames": [
+        925,
+        1669
+      ],
+      "cues": {
+        "focus": 885,
+        "speechEnd": 1963
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "comparing",
+          "wordFrame": 885,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          88,
+          "翻阅这段历史，"
+        ],
+        [
+          88,
+          295,
+          "研究者开始思考与其把全部精力砸在打磨算法上，"
+        ],
+        [
+          295,
+          448,
+          "不如直接去收集更多数据，"
+        ],
+        [
+          448,
+          672,
+          "因为系统性能会随着语料规模稳定提升。"
+        ],
+        [
+          672,
+          877,
+          "Banko & Brill 正是 NLP 领域最具代表性的经典文献，"
+        ],
+        [
+          877,
+          1127,
+          "他们在基于上下文的混淆词辨析任务上"
+        ],
+        [
+          1127,
+          1229,
+          "对比了四种经典学习器，"
+        ],
+        [
+          1229,
+          1357,
+          "比如在句子里区分 then 与 than。"
+        ],
+        [
+          1357,
+          1576,
+          "从一百万词一路扩充到十亿词，"
+        ],
+        [
+          1576,
+          1681,
+          "四种学习器齐头并进地平滑爬升，"
+        ],
+        [
+          1681,
+          1963,
+          "证明数据缩放本身就是提升系统性能的强力路径。"
+        ]
+      ]
+    },
+    {
+      "id": "translation_curve_families",
+      "kind": "body",
+      "title": "translation curve families",
+      "apparatus": "lanes",
+      "frames": 1794,
+      "stableFrames": [
+        859,
+        1525
+      ],
+      "cues": {
+        "focus": 819,
+        "speechEnd": 1794
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "grew",
+          "wordFrame": 819,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          53,
+          132,
+          "其他 NLP 研究者同样推进了这一方向，"
+        ],
+        [
+          132,
+          268,
+          "2012 年 Kolachina "
+        ],
+        [
+          268,
+          489,
+          "等人专门研究了缩放定律的不同候选函数形式。"
+        ],
+        [
+          489,
+          668,
+          "他们不断增大机器翻译的平行对照语料，"
+        ],
+        [
+          668,
+          854,
+          "持续追踪 BLEU 分数随训练数据增长的变化趋势。"
+        ],
+        [
+          854,
+          941,
+          "无论你是否感到意外，"
+        ],
+        [
+          941,
+          1207,
+          "他们最终落脚的正是今天整堂课"
+        ],
+        [
+          1207,
+          1327,
+          "会反复见到的两类幂律家族，名为 Pow3 与 Pow4。"
+        ],
+        [
+          1327,
+          1535,
+          "这里的 3 和 4 指的是方程中三个或四个拟合参数，"
+        ],
+        [
+          1535,
+          1664,
+          "绝不代表三次方或四次方增长，"
+        ],
+        [
+          1664,
+          1794,
+          "而且两者都展现出了极强的预测能力。"
+        ]
+      ]
+    },
+    {
+      "id": "hestness_speed_accuracy",
+      "kind": "body",
+      "title": "hestness speed accuracy",
+      "apparatus": "lanes",
+      "frames": 1767,
+      "stableFrames": [
+        833,
+        1502
+      ],
+      "cues": {
+        "focus": 793,
+        "speechEnd": 1767
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "speech",
+          "wordFrame": 793,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          49,
+          81,
+          "最后，"
+        ],
+        [
+          81,
+          262,
+          "我每次讲到这里都特别想提 2017 "
+        ],
+        [
+          262,
+          303,
+          "年 Hestness 等人的论文，"
+        ],
+        [
+          303,
+          417,
+          "这篇堪称神经缩放起源的"
+        ],
+        [
+          417,
+          502,
+          "前瞻之作远没有得到应有的引用量。"
+        ],
+        [
+          502,
+          679,
+          "早在 2020 年 OpenAI 缩放定律出现前很久，"
+        ],
+        [
+          679,
+          857,
+          "他们就在语音识别、"
+        ],
+        [
+          857,
+          1006,
+          "机器翻译与语言建模多个领域验证了干净的幂律趋势。"
+        ],
+        [
+          1006,
+          1107,
+          "他们甚至早就讨论过涌现现象，"
+        ],
+        [
+          1107,
+          1341,
+          "指出离散准确率会比平滑下降的损失显得突兀得多。"
+        ],
+        [
+          1341,
+          1496,
+          "更关键的是，既然我们按算力缩放，"
+        ],
+        [
+          1496,
+          1767,
+          "训练速度与系统优化就会直接转化为更高的准确率。"
+        ]
+      ]
+    },
+    {
+      "id": "why_a_power_law",
+      "kind": "question",
+      "title": "why a power law",
+      "apparatus": "lanes",
+      "frames": 1891,
+      "stableFrames": [
+        871,
+        1607
+      ],
+      "cues": {
+        "focus": 831,
+        "speechEnd": 1891
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "equations",
+          "wordFrame": 831,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          50,
+          135,
+          "这段历史回顾刚刚讲完，"
+        ],
+        [
+          135,
+          339,
+          "教室里就有同学针对这些曲线抛出了一个一针见血的追问。"
+        ],
+        [
+          339,
+          519,
+          "从 1993 年贝尔实验室分类器、"
+        ],
+        [
+          519,
+          730,
+          "经典 NLP 基准测试一直到 2017 年神经网络，"
+        ],
+        [
+          730,
+          986,
+          "研究者反复尝试各种方程，结果一次又一次落在了幂律上。"
+        ],
+        [
+          986,
+          1250,
+          "不妨停下来想一想，这些方程究竟从何而来。"
+        ],
+        [
+          1250,
+          1556,
+          "这些幂律缩放曲线究竟只是凭经验碰巧找到的纯曲线拟合，"
+        ],
+        [
+          1556,
+          1891,
+          "还是背后真有某种严谨原理能解释为何偏偏出现这种形状？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "candidate_not_commandment",
+      "kind": "body",
+      "title": "candidate not commandment",
+      "apparatus": "lanes",
+      "frames": 1845,
+      "stableFrames": [
+        885,
+        1568
+      ],
+      "cues": {
+        "focus": 845,
+        "speechEnd": 1845
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "theorists",
+          "wordFrame": 845,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          289,
+          "坦白说，刚才那些历史缩放定律确实都是纯曲线拟合，"
+        ],
+        [
+          289,
+          515,
+          "而且并没有任何金科玉律规定幂律是唯一有效的函数族。"
+        ],
+        [
+          515,
+          796,
+          "即便如此，理论研究依然是发掘候选函数形式的富矿，"
+        ],
+        [
+          796,
+          1046,
+          "因为学习理论学者一直在研究误差率如何随样本量衰减。"
+        ],
+        [
+          1046,
+          1160,
+          "物理学家同样非常擅长这套方法，"
+        ],
+        [
+          1160,
+          1422,
+          "他们通过考察边界极限行为就能筛出合理的缩放方程。"
+        ],
+        [
+          1422,
+          1631,
+          "接下来第二幕，我们将切入现代数据缩放定律，"
+        ],
+        [
+          1631,
+          1845,
+          "一步步看清幂律为何如此自然地涌现。"
+        ]
+      ]
+    },
+    {
+      "id": "resources_on_log_axes",
+      "kind": "body",
+      "title": "resources on log axes",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "先把测试损失的对数放在纵轴。卡普兰等人发现，只要横轴也取对数，无论横轴放训练计算量、数据集大小还是参数量，都能看到相当直的一段。把测量对象换成下游任务的成功率，用一条形似字母 S 的曲线来描述可能更合适。甚至有预测把日期放在横轴上，沿着已观测到的最高能力往前追踪。这些图测量的东西不同，主张的规律也不同，不能随手互换。"
+        ]
+      ]
+    },
+    {
+      "id": "one_distribution",
+      "kind": "body",
+      "title": "one distribution",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "先做其中最干净的实验。固定数据来源，使训练方式可以相互比较，再从同一个来源抽取越来越大的样本集。给模型留足容量，使模型大小在你要研究的区间内不构成限制。这时只有一种资源在变，而且你能明确说出它是什么。如果优化器调得合理，来自同一分布的观测越多，模型在新样本上的误差通常应当越小，至少平均而言是这样。"
+        ]
+      ]
+    },
+    {
+      "id": "between_guess_and_floor",
+      "kind": "body",
+      "title": "between guess and floor",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "在最左端，分类器几乎没见过数据，表现也许比瞎猜好不了多少。在另一端，即便是最好的预测器也要面对任务本身的不确定性。比如预测下一个词元，即使知道了上下文，接下来的词元也未必是唯一确定的。而模型类别一旦固定，它还可能更早就碰到自身的上限。这两个极端之间，往往有很长一段持续改进的空间。人们指给你看的那段直线，通常就落在这中间。"
+        ]
+      ]
+    },
+    {
+      "id": "subtract_the_floor",
+      "kind": "body",
+      "title": "subtract the floor",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把这段直线的意思说得精确一点。假设损失等于一个底值，再加一个正系数乘以数据量的负阿尔法次方。无论从哪个数据量起步，翻倍后损失高出底值的距离都会变成原来的二的负阿尔法次方。对这个距离取对数，再对着数据量的对数作图，得到的就是斜率为负阿尔法的直线。如果改画未经扣减的损失，越接近底值，同一条曲线就越趋向水平。"
+        ]
+      ]
+    },
+    {
+      "id": "one_gaussian_mean",
+      "kind": "body",
+      "title": "one gaussian mean",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "暂时把语言模型换成一道测量题。每个观测值都独立抽自同一个高斯分布。均值未知，方差为西格玛的平方，我们就用这些观测的算术平均数来估计均值。想象每次都重新抽取同样多的样本，把整套实验再做一遍。各次得到的平均数会在真实均值附近波动。我们要画的误差，就是这些估计值到固定目标的距离平方，再对重复实验取平均。"
+        ]
+      ]
+    },
+    {
+      "id": "variance_divided_by_n",
+      "kind": "body",
+      "title": "variance divided by n",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "独立观测相加，各项的方差也相加，得到样本数乘以西格玛的平方。求平均时要把总和除以样本数，所以方差要除以样本数的平方。约掉一个样本数因子。由于样本均值是无偏的，它的期望平方误差恰好等于西格玛的平方除以样本数。换到双对数坐标上，斜率就是负一。你仍然不知道真实均值是多少，但样本数翻倍，误差就减半。"
+        ]
+      ]
+    },
+    {
+      "id": "shallow_neural_slopes",
+      "kind": "body",
+      "title": "shallow neural slopes",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "有了刚才的计算，就有了一把尺，可以拿来读神经网络实际的学习曲线。经典回归的分子上可能多出一个维数因子，却依然和样本数成反比。对翻译、语音和语言建模这三组神经网络实验，桥本从图上依次读到的斜率大约是负零点一、负零点三和负零点一。它们和负一一样，都是幂指数。区别在于，现在把数据量增加相同的倍数，能消掉的误差少了许多。"
+        ]
+      ]
+    },
+    {
+      "id": "cut_a_unit_square",
+      "kind": "body",
+      "title": "cut a unit square",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把估计问题加难一点。输入现在均匀落在单位正方形里，输出等于输入的一个未知光滑函数再加上高斯噪声。原先整个正方形只估一个均值，现在把它切成小格，每格各估一个局部均值。让每格的边长等于样本数的负四分之一次方。这样每格的面积就是样本数平方根的倒数，整个正方形大约能分成样本数平方根那么多格。"
+        ]
+      ]
+    },
+    {
+      "id": "samples_per_neighborhood",
+      "kind": "body",
+      "title": "samples per neighborhood",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "共有 n 个观测，均匀分到大约根号 n 个格子里，因此每格平均约有根号 n 个观测。格内求平均时，噪声贡献的平方误差大致是样本数平方根的倒数。把一个光滑函数在整格里都当成常数，还会引入另一种误差。把格子缩小有助于减小后一项，但每格能分到的观测也更少了。许多局部估计得分用同一批数据，即使估计方法很简单，学习的速度也会因此改变。"
+        ]
+      ]
+    },
+    {
+      "id": "ten_dimensions_as_analogy",
+      "kind": "body",
+      "title": "ten dimensions as analogy",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "桥本用一个粗略的、依赖维数的速率来解释平缓的指数：误差按样本数的幂次衰减，指数大致是维数倒数的相反数。把维数取成十，斜率就成了负零点一。这让人直观地感受到学习一个灵活函数可能有多慢，却不能据此断言语言的维数就是十。巴赫里等人研究了缩放指数和内在维数之间的联系。要检验这个解释，还得估计内在维数本身，而桥本对这一步的可靠性相当谨慎。"
+        ]
+      ]
+    },
+    {
+      "id": "larger_than_data_question",
+      "kind": "question",
+      "title": "larger than data question",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "有位同学注意到实验前提里有句话说得不够清楚。我们一直说模型要比数据集大，可手里这两把尺量的是不同的东西。一把数可调参数，另一把可能数训练中见过的词元。要亲手重做这项实验，你得有办法判断模型大小有没有干扰测出的斜率。是不是非得让参数数与词元数的比值超过某个门槛，才能用刚才的数据缩放推理？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "recognize_the_regime",
+      "kind": "body",
+      "title": "recognize the regime",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "桥本的回答是看曲线。模型太小时，即使继续喂数据，误差也会逐渐走平，因为这个模型类别能拟合的东西已经拟合得差不多了。你可以研究走平之前的区间，也可以显式拟合渐近值，把它的影响扣除。他随口给了模型大约大十倍的经验建议，这可不是词元数和参数数之间的换算关系。真正要看的是：图上究竟能不能观察到受数据量限制的那段曲线。"
+        ]
+      ]
+    },
+    {
+      "id": "which_data_to_buy",
+      "kind": "body",
+      "title": "which data to buy",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "只用一种来源画出的曲线，能告诉你继续收集同类材料时模型学得有多快。现在换个问题：下一批训练文本该放些什么。你可以多收一种文本，把手头特别好的文本再读一遍，也可以放宽筛选，从另一个池子里拿没见过的文本。此时需要的预测已经变了。你得在实际要使用的规模上，比较这几种选择各自能带来多少收益。"
+        ]
+      ]
+    },
+    {
+      "id": "offset_of_a_mixture",
+      "kind": "body",
+      "title": "offset of a mixture",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "看一个有两种数据来源的线性回归例子。固定混合比例时，超额误差会随样本量增加按一定速率下降。换个比例，那个速率可能几乎不动，整条线却会上下平移。在这个例子里，单靠任一来源误差都很高，两者按某个适中的比例混合反而更好。现在值得画出来的是截距怎样随混合比例变化。即便指数丝毫不变，这条曲线也能显示多样性究竟值多少。"
+        ]
+      ]
+    },
+    {
+      "id": "news_and_wikipedia",
+      "kind": "body",
+      "title": "news and wikipedia",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把回归例子里的两种来源换成新闻报道和维基百科。先定一个新闻占比，训练数据的其余部分用百科文本补足，训一个小模型。换几个比例重做，但评分的目标始终保持一致。这样得到的点，回答的问题比笼统判断哪种文本更好要具体得多。它们告诉你的是，一个指定的模型训练这么久以后，采用哪种配比最有利于你选定的评测。"
+        ]
+      ]
+    },
+    {
+      "id": "scale_the_mixture_minimum",
+      "kind": "body",
+      "title": "scale the mixture minimum",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "数据混合定律的做法，是把这个小实验带到几种规模上重做。先用实测值拟合损失随配比变化的关系，再研究训练更久或模型更大时，预测值会怎么变。到了目标规模，就在预测曲线上找最低点，选它对应的配比。这样，你可以比较昂贵训练的多种数据方案，却不必为了每一种正在考虑的配比，都真的训练一个昂贵的大模型。"
+        ]
+      ]
+    },
+    {
+      "id": "small_scale_ranking",
+      "kind": "body",
+      "title": "small scale ranking",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "有个办法比刚才那一串拟合都便宜。在小模型上并排试几种数据方案，把表现最好的一种带到大训练里。比较不同预训练语料时，数据决策研究发现，这种只看一个规模的办法出乎意料地难以超过。原因很好理解：沿横轴向右走，几条平行线的上下次序不会改变。真实实验里的排名有噪声，但给每种数据方案各估一个斜率，也会引入新的噪声。"
+        ]
+      ]
+    },
+    {
+      "id": "unique_and_seen_tokens",
+      "kind": "body",
+      "title": "unique and seen tokens",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "现在把语料库本身固定下来。读第二遍会让处理过的词元总数翻倍，却不会增加这批语料里可供训练的不同词元位置数。用全新文本拟合的缩放曲线，默认这两个计数能够一同增长。一旦文本供给长得比算力预算慢，这个假定就可能让你多花不少算力。沿横轴数清总共读过多少词元，再单独记下其中有多少来自重读旧材料。"
+        ]
+      ]
+    },
+    {
+      "id": "four_passes_then_discount",
+      "kind": "body",
+      "title": "four passes then discount",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "穆恩尼霍夫等人在可比的训练预算下，对照了重复数据和全新数据。用他们的常规训练配方，读到大约四遍时，效果还能接近同量的新词元。再往右走，实测曲线就落后于全用新数据的预测。可以让越往后的重读权重越小来拟合这件事，这样有效数据量就比词元计数器长得慢。即使读第五遍不如再读一遍等量的新文本，它仍可能带来改进。"
+        ]
+      ]
+    },
+    {
+      "id": "unlimited_compute_fixed_text",
+      "kind": "body",
+      "title": "unlimited compute fixed text",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把这个约束推到极端。文本总量不动，但读多少遍、用多大的模型，算力都付得起。斯坦福关于无限算力下预训练的研究问的就是这个问题。光靠延长训练或增大模型，收益终究会递减，还可能过拟合手头这些文本。算力一旦不再稀缺，那些原先因为太费计算而不予考虑的办法，就值得重新研究。"
+        ]
+      ]
+    },
+    {
+      "id": "ensemble_changes_the_offset",
+      "kind": "body",
+      "title": "ensemble changes the offset",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "譬如在同一批文本上独立训练几个模型，再把它们的预测合起来。调节正则化强度，也会改变单个模型能从这些文本里学到多少。现在逐步增加不重复的训练数据量，对照这些训练方案。给定数据量，各种方案能达到的损失有时相差颇大，但各自的数据缩放曲线斜率却很相近。即使得不到一个引人注目的新指数，把同一批样本用得更好也很有价值。"
+        ]
+      ]
+    },
+    {
+      "id": "filter_moves_with_budget",
+      "kind": "body",
+      "title": "filter moves with budget",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "设一道只留下最高质量材料的筛子。如果你我算力有限，这么筛很可能非常合算：反正读不完所有文本，光是筛出的优质数据就能用完预算。可要是多给许多算力，同一把筛子就会逼着我们把那些样本一遍遍重读。这时，从质量排名稍低的位置取没读过的材料，反倒可能更值。筛选门槛该放在哪里，取决于我们打算消耗多少训练样本。"
+        ]
+      ]
+    },
+    {
+      "id": "linear_looking_axes",
+      "kind": "question",
+      "title": "linear looking axes",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "一位同学看无限算力实验的结果时，发现了一个不对劲的地方。刚才我们给两条轴都取了对数，才把数据缩放曲线拉直。新图的横轴标的是普通词元数，纵轴看着也是普通损失，趋势却还是近乎一条直线。在据此判断规律已经变了之前，先看看横轴上一段等长的间隔究竟代表什么。眼前真是原始量之间的线性关系，还是这套坐标掩盖了幂律？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "doubling_ticks_taylor_window",
+      "kind": "body",
+      "title": "doubling ticks taylor window",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "读一读横坐标的刻度：从这一格到下一格，数据量都翻一倍。标签虽然写的是普通数值，它们却是在对数尺度上等距排开的。纵轴的损失范围又很窄，取不取对数，肉眼几乎看不出差别。图中拟合的函数仍然是幂律。区间足够短时，光滑曲线和它的切线很接近，所以光看这样一小段图，很难分辨究竟是幂律衰减还是指数衰减。"
+        ]
+      ]
+    },
+    {
+      "id": "design_without_the_giant_run",
+      "kind": "body",
+      "title": "design without the giant run",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "现在轮到检验模型本身的设计了。前面几次课里，我们从成功模型身上借鉴做法，这很合理。有了缩放实验，你还能问某个具体选择到底能带来多少收益。固定任务和评测方式，在几档付得起的预算下分别训练两个候选模型，观察它们之间的差距。只要差距变化有规律，你就能拿出定量依据，决定那一个月的加速卡该留给哪种架构。"
+        ]
+      ]
+    },
+    {
+      "id": "lstm_bet_question",
+      "kind": "question",
+      "title": "lstm bet question",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "假设组里有人想把这个月花在长短期记忆网络上。它确实可以做语言模型，而且后来状态空间模型的成功也提醒我们，别凭直觉就排除循环结构。一种解决争议的办法，是直接训练一个和 GPT-3 同量级的循环模型。在把预算押进去以前，你能从小一些的变换器和循环模型身上取得什么证据，真正分出哪一个选择更有希望？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "compare_matched_compute",
+      "kind": "body",
+      "title": "compare matched compute",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "卡普兰的比较让变换器和几种不同深度的循环网络都跑过一系列算力预算。先在相同计算量下比较损失曲线的高低，再向右看两者的差距是在拉大还是缩小。在这组实验中，变换器更值得押注。即使一种新方案在最小规模上领先，如果斜率不利，这点优势最终也可能丢掉。这就是为什么研究曼巴和门控德尔塔网络等架构的论文会专门拿变换器来做缩放对照。"
+        ]
+      ]
+    },
+    {
+      "id": "tay_architecture_sweep",
+      "kind": "body",
+      "title": "tay architecture sweep",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "谷歌的泰伊等人用一整组文本到文本变换器的变体做了这种比较。值得看完整组训练：一种架构每一步花费很少，不代表它就擅长把训练预算转化成预测能力。比如用高效注意力的 Performer，在这组对照中扩大规模后的表现并不理想。要紧的是预算增加时它相对基线表现如何，不能光看名字里那个“高效”。"
+        ]
+      ]
+    },
+    {
+      "id": "gates_switch_and_softmax",
+      "kind": "body",
+      "title": "gates switch and softmax",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "另一些改动在同一类图上表现得很不一样。门控线性单元在展示的整个区间里都优于基线。切换式变换器的总体趋势也不错，但最大的一次训练是个例外，桥本没有替那个点强找解释。混合软最大输出看上去也有潜力，尽管它没有变成大家的标准选择。要把图当成这些实验的证据来读。一种架构的缩放趋势不错，和它被广泛采用，是两件需要分别观察的事。"
+        ]
+      ]
+    },
+    {
+      "id": "adam_and_sgd_offsets",
+      "kind": "body",
+      "title": "adam and sgd offsets",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "换优化器，听起来比略微调整网络形状更像是一次大改动。赫斯特内斯等人在用循环公路网络做语言建模时，对照了亚当优化器和随机梯度下降。两条曲线高低分明，斜率却相当接近。于是，给定数据量，选哪种优化器确实会影响误差，但把数据量再增加一倍所起的作用，可能并没有改变。这项观察能不能搬到另一种模型、另一批数据上，要另作判断。"
+        ]
+      ]
+    },
+    {
+      "id": "one_layer_penalty",
+      "kind": "body",
+      "title": "one layer penalty",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "深度提供了一个反例：选得不好，缩放趋势上真能看出来。在这组对照中，只有一层的变换器表现很差，仅仅把这一层加宽也很难代替深度。跨过单层这道门槛，收益很大。在已经比较深的模型之间，差距就没那么悬殊了。这个现象提醒我们，值得追踪的是模型变大时深度怎样随宽度改变，没必要给所有模型指定同一个层数。"
+        ]
+      ]
+    },
+    {
+      "id": "width_per_layer",
+      "kind": "body",
+      "title": "width per layer",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把模型宽度除以层数，定义一个宽深比。层数本身会变，而这个比值在几种模型规模下可能有相近的最优点。卡普兰的形状实验给出了宽阔的谷底，每层对应约一百个宽度单位或略少，都是不错的选择。最低点有一点移动，并非纹丝不动。即使找不出唯一最好的数值，相邻的宽谷底也足以说明，放大模型时让宽深比大致保持不变有其道理。"
+        ]
+      ]
+    },
+    {
+      "id": "embedding_axis_switch",
+      "kind": "body",
+      "title": "embedding axis switch",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "哪怕是“参数”这个词，也得先说清怎么数。在卡普兰的深度实验图里，把嵌入表也算进横轴，曲线的形状会很不一样。从计数中扣除嵌入参数，各种深度的趋势就整齐得多。留心哪些东西没动：模型没有换，训好的权重和测得的测试损失也都原封不动。变的只有每个点的横坐标。一种计数方式适合眼前的比较，换成另一个关于计算成本的问题，答案却可能因此不同。"
+        ]
+      ]
+    },
+    {
+      "id": "predictability_is_engineered",
+      "kind": "body",
+      "title": "predictability is engineered",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "所谓跨尺度的可预测性是设计出来的，说的就是这件事。要有人选出能衡量决策所关心资源的坐标轴，还得把各档训练调好，免得一个不合适的设置被错认成模型大小本身的性质。直线是做完这些工作才得到的结果。最好把哪些参数被扣掉这件事记清楚，因为等我们回到训练计算量的问题上，输出层还会派上用场。"
+        ]
+      ]
+    },
+    {
+      "id": "two_sizes_of_an_expert_model",
+      "kind": "body",
+      "title": "two sizes of an expert model",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "混合专家模型让“有多大”和“做多少运算”的区别格外清楚。一个词元只会访问一部分专家。你可以扩充专家库，却不必让这个词元把新增专家全访问一遍。于是有两种规模值得记录：全部参数的数目，以及一个词元实际激活了多少参数。苹果和麻省理工的研究中，合适的稀疏度会随总参数量改变。只给出参数总数，就漏掉了一个影响结果的量。"
+        ]
+      ]
+    },
+    {
+      "id": "inactive_for_this_token",
+      "kind": "body",
+      "title": "inactive for this token",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "把激活参数量大致固定，再看给定算力预算下的损失。在实测范围内，让模型有更多专家可选，可以改善损失，即使处理每个词元的运算量几乎没变。这个词元没用到的专家，处理另一个词元时仍可能有用。研究者把这一直觉画成了稀疏度和激活参数量上的损失曲面。接下来选择批量大小时，把系统上的好处和统计上的好处分开来看，同样会有帮助。"
+        ]
+      ]
+    },
+    {
+      "id": "parallelism_wants_a_big_batch",
+      "kind": "body",
+      "title": "parallelism wants a big batch",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "即使沿用一种验证过的架构，批量大小和学习率这两个数多半还是要调。动了其中一个，另一个往往也得重调。系统上还有个理由让人想增大批量。用数据并行时，各个工作进程可以先分别处理大批量中的一部分样本，再汇总梯度。批量的有效上限，并不只看机器装得下多少样本。还得看增加到多少样本，仍然有助于模型向目标损失前进。"
+        ]
+      ]
+    },
+    {
+      "id": "noise_then_local_direction",
+      "kind": "body",
+      "title": "noise then local direction",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "批量很小时，换几个样本，估出的梯度方向就可能变一截。多取样本求平均可以减小方差，如果进展主要受噪声限制，这种改进就格外有价值。样本多到一定程度，平均梯度已经能相当稳定地指出局部的下降方向。可在同一位置再加样本，也不能告诉你迈出这一步后，目标函数会怎样转弯。这就是课上说的受偏差限制：局部方向即使估得很准，仍可能偏离远处的最低点。"
+        ]
+      ]
+    },
+    {
+      "id": "batch_knee_question",
+      "kind": "question",
+      "title": "batch knee question",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "设想两次训练都正好达到了同一个目标损失。大批量的那次更新步数更少，如果并行工作进程够多，这很诱人。小批量的那次处理过的样本总数却可能更少，如果花钱买的是样本和计算，这一点也很诱人。只盯其中一个计数，答案几乎不用想。要同时认真对待这两种代价，应该怎样做比较，才能给临界批量一个可以动手测量的定义？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "measure_first_hitting_time",
+      "kind": "body",
+      "title": "measure first hitting time",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "先定下损失目标。对每个批量，记录达到该损失所需的更新步数，并把此前处理过的所有样本都数上。把步数记为 S，样本数记为 E。两者有个简单的计数关系：样本数等于批量乘以更新步数。能达到的最少步数和最少样本数，是两个不同的极限。批量很大时逼近前者，用小批量高效利用样本时则能逼近后者。"
+        ]
+      ]
+    },
+    {
+      "id": "balance_the_hyperbola",
+      "kind": "body",
+      "title": "balance the hyperbola",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "麦坎德利什等人用一个简单关系拟合这些测量值。把步数除以它的极限最小值再减一，对样本数也这么做。在这个模型里，两项超额的乘积等于一。平衡点上两项超额各等于一，因此两个计数分别是各自最小值的两倍。此时用样本数除以步数，两个二恰好约掉。得到的临界批量等于最少样本数除以最少步数，单位是每次更新的样本数。"
+        ]
+      ]
+    },
+    {
+      "id": "lower_loss_larger_batch",
+      "kind": "body",
+      "title": "lower loss larger batch",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "还有一种相关估计，用梯度协方差的迹除以平均梯度范数的平方。它衡量单个样本带来的噪声，相对于你想分辨的平均方向究竟有多大。现在换用逐渐降低的目标损失，重做批量实验。在这些语言模型实验里，目标损失越低，临界批量就越大，两者呈相当规律的幂律关系。靠近最低点时，模型需要分辨更细小的差别，这时额外花算力来降低方差就可能很值。"
+        ]
+      ]
+    },
+    {
+      "id": "track_the_learning_rate",
+      "kind": "body",
+      "title": "track the learning rate",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "固定多层感知机的深度，只增加宽度。在常规参数化下，让损失最低的学习率通常会随着网络加宽而下降。就这种情形而言，一个实用的经验做法是按宽度的倒数降低学习率。你可以在几档付得起的宽度上测出最低点的位置，再外推下一个最低点会落在哪里。这回要预测的是该把旋钮拨到哪里，而非损失是多少。"
+        ]
+      ]
+    },
+    {
+      "id": "align_the_minima",
+      "kind": "body",
+      "title": "align the minima",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "小模型还有另一种用法。改变权重初始化和网络各部分的更新方式，设法让宽度增长时最优的基础学习率留在原位。最大更新参数化，也就是 μP，是达到这一目的的一种方法。这样，小实验找到的最低点就有希望直接拿来复用。一种策略预测最低点要移动多远，另一种策略设法让它不用移动。两种做法都有人用在大规模训练里。"
+        ]
+      ]
+    },
+    {
+      "id": "ranking_reverses_downstream",
+      "kind": "body",
+      "title": "ranking reverses downstream",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "在决定交付最低点对应的模型以前，先看清刚才量的是什么。在泰伊等人的研究里，参数量和预训练负对数困惑度之间有很整齐的关系，后一个指标越高越好。把同一批模型的标记挪到微调后的语言理解评测上，原来的次序大半消失了。桥本指出的十二层候选模型在上游指标上表现最好，下游领先的却是三十二层的加大型模型。单靠对预训练表现的精确预测，并不能选出这个胜者。"
+        ]
+      ]
+    },
+    {
+      "id": "whose_problem_is_transfer",
+      "kind": "body",
+      "title": "whose problem is transfer",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "做后训练的往届学生提到过一种熟悉的交接情形。预训练团队说困惑度挺好，就把剩下的问题交给下游。可有些问题在预训练时或许已经埋下了。做小实验就是为了得到足够具体、能用来决策的预测，甚至能报出换一个优化器预计会改善多少。同样要紧的是，轮到下一个团队真正需要改进的任务时，这点收益还能不能保住。"
+        ]
+      ]
+    },
+    {
+      "id": "variance_and_the_proxy",
+      "kind": "body",
+      "title": "variance and the proxy",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "有同学问，一个点是几次训练合成的，又为何不索性直接拟合下游分数。桥本说，他见过的困惑度测点通常就是一次训练的结果。训练数据量足、分布相对均匀，评测集也足够大时，重跑的差别可能只在小数点后第二位上下。学习率和临界批量的估计则可能波动得多。下游也能拟合，但曲线若锯齿起伏，外推就缺少依据。先建立一个方差小的关系，再检验它能在多大程度上迁移过去。"
+        ]
+      ]
+    },
+    {
+      "id": "train_or_test_loss",
+      "kind": "body",
+      "title": "train or test loss",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "另一位同学注意到，有的图写训练损失，有的图写测试损失。拿留出的数据比较，科学上更干净。不过，大规模预训练常常只让随机梯度下降见每个样本一遍，新到的一批训练样本上的损失就可能很接近验证损失。这解释了为什么两种标签有时看起来可以互换。可要是像数据受限的实验那样把同一语料反复训练许多遍，这个理由就不再足以让你忽略二者的差别。"
+        ]
+      ]
+    },
+    {
+      "id": "the_budget_is_a_product",
+      "kind": "body",
+      "title": "the budget is a product",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "回到那位借给你加速卡的朋友。你能支配的是一笔计算量，并没有彼此独立的两笔额度，一笔买参数，一笔买词元。训练稠密变换器有个实用近似：浮点运算次数约等于六乘以参数量，再乘以训练词元数。计算量固定时，一个因子翻倍，另一个大约就得减半。把多出来的预算全给更大的网络，也就决定了那个网络只能读到相应更少的文本。"
+        ]
+      ]
+    },
+    {
+      "id": "tiny_model_flat_line",
+      "kind": "body",
+      "title": "tiny model flat line",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "看看不同大小的模型随训练数据量变化的那张图。最上方的小模型已经读过大量文本，再加上一大截，损失也几乎不动。大一点的模型却能用好小模型难以利用的新增数据。比较读过同样多词元的两个模型当然有意义，但这不是等预算比较，因为这两个点的训练开销不同。我们需要一种预测，能在数据量和模型大小同时改变时给出损失。"
+        ]
+      ]
+    },
+    {
+      "id": "two_limits_of_a_surface",
+      "kind": "body",
+      "title": "two limits of a surface",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "罗森菲尔德等人用两个衰减项加一个底值，描述学习曲面的中间区间。一项随模型变大而变小，另一项随数据集变大而变小。卡普兰的联合定律用不同方式组合这些项，但两种形式都值得做同一个检查。让数据量趋于无穷大，有限的模型容量依然会限制你。反过来，固定语料而让模型趋于无穷大，就只剩数据量这一项的影响，以及公式里本来就有的底值。"
+        ]
+      ]
+    },
+    {
+      "id": "predict_the_unseen_corner",
+      "kind": "body",
+      "title": "predict the unseen corner",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "罗森菲尔德的实验不满足于让一张好看的曲面穿过观测点。拟合时只用小模型在小数据集上的实验，也就是平面上探索起来比较便宜的一个角。然后用拟合关系预测角落以外的误差，包括模型更大、数据更多的训练，再和实测值对照。正是这些例子里预测和实测的吻合，让下一步的优化有了依据。一张只能描述自身拟合点的曲面，对规划大训练用处要小得多。"
+        ]
+      ]
+    },
+    {
+      "id": "minimize_along_one_budget",
+      "kind": "body",
+      "title": "minimize along one budget",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "一旦能估出每组模型与数据规模所对应的损失，分配预算的问题就有了一个简单的几何解释。在损失的等高线上，画出同一笔预算所允许的所有组合。沿这条路径移动，找到它能碰到的最低损失，同时读出那个点的两个坐标。换一笔预算再做一遍。你希望从小训练带到大训练的，就是预算改变时，这两个最优坐标各自怎样移动。"
+        ]
+      ]
+    },
+    {
+      "id": "kaplan_flips_the_letters",
+      "kind": "body",
+      "title": "kaplan flips the letters",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "这里的两个字母别弄反了，一颠倒，建议的方向就完全相反。N 数模型参数，D 数训练词元。按卡普兰的结果，最优参数量正比于计算量的零点七三次方，最优词元数则正比于计算量的零点二七次方。用后者除以前者，算力预算越大，每个参数分到的词元反而越少。这有助于解释，为什么在 GPT-3 那段时期，人们对超大稠密模型那么热衷。"
+        ]
+      ]
+    },
+    {
+      "id": "same_compute_different_star",
+      "kind": "question",
+      "title": "same compute different star",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "想象在一次大训练的位置画颗星，再画出穿过它的等算力线。星星记录的是有人真正训练了什么。它并不能证明这个选择最优。线上还有其他位置，比如小得多、却训练了更多词元的模型。卡普兰的趋势建议，每增加一笔预算就把大头用来增大模型。要证明哪怕预算和这颗星完全相同，也本该从线上选一个更小的模型，你希望看到什么证据？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "chinchilla_matched_budget",
+      "kind": "body",
+      "title": "chinchilla matched budget",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "霍夫曼等人真的做了这组对照。他们的龙猫模型用了七百亿个参数，训练了约一点四万亿个词元，约合每个参数二十个词元。它用大体相同的训练计算量，超过了大得多的地鼠模型。这样，小星星代表的就不只是拟合线上的位置，还有实测结果。要理解这个位置是怎么选出来的，我们分别看三种对最优分配的估计。三者的预算概念相同，从训练过程中取用的证据却很不一样。"
+        ]
+      ]
+    },
+    {
+      "id": "envelope_predicts_sixty_seven",
+      "kind": "body",
+      "title": "envelope predicts sixty seven",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "第一种估计把所有训练曲线画在计算量和损失这对坐标轴上。给定一个计算量画垂线，取所有曲线在此处达到的最低损失。让这根垂线扫过各次训练，就描出了下包络。每个点都有来处：提供该点的那条曲线属于多大的模型。把各个胜出模型的大小对计算量作拟合，再外推到地鼠模型的预算。预测结果约为六百七十亿参数，并不是地鼠模型自身的大小。"
+        ]
+      ]
+    },
+    {
+      "id": "equal_flop_sweeps",
+      "kind": "body",
+      "title": "equal flop sweeps",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "第二种估计先改变实验设计。选几档计算量预算。在每一档里改变模型大小，同时调节训练词元数，让各次训练成本大致相同。现在每个点都是一次刻意匹配成本的训练的最终损失，不再是从一束训练曲线中抽出的中途检查点。一端的小模型用不好那么多数据。另一端的大模型又见不到足够多的数据。在这两端之间，测点连成了一个谷。"
+        ]
+      ]
+    },
+    {
+      "id": "valleys_predict_sixty_three",
+      "kind": "body",
+      "title": "valleys predict sixty three",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "每个谷底可以直接选出测得最好的点，也可以在谷底附近拟合二次曲线，估计它的最低点。把这些最低点对应的模型大小对计算量作图。在同一档目标预算下，第二种方法给出约六百三十亿参数，与第一种给出的六百七十亿相近。估出的模型规模与数据量增长指数分别约为零点四九和零点五一。下包络法给出的两者则都在二分之一左右。两种比较走了不同的路，却抵达了相近的分配方案。"
+        ]
+      ]
+    },
+    {
+      "id": "fit_all_the_endpoints",
+      "kind": "body",
+      "title": "fit all the endpoints",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "第三种估计一次拟合许多组模型规模和数据量对应的损失。一个底值、两个系数和两个幂指数确定一张曲面，沿每条固定算力线找到的最优点给出分配方案。这回论文报告的算力指数，参数为零点四六，词元为零点五四。听起来也许和各占二分之一很接近。可是指数上小小的差别，会让比例随着规模增长越差越远，这就值得追查拟合的细节了。"
+        ]
+      ]
+    },
+    {
+      "id": "rebuild_the_kaplan_result",
+      "kind": "body",
+      "title": "rebuild the kaplan result",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "两个认真做小规模实验的团队，对放大后该训什么，却给出了不同答案。先照老研究自己的条件，看看能不能重现它的答案。波里安等人用接近卡普兰的设置，复现出了类似卡普兰的趋势。接着，他们一次只改训练配方中的一个环节。看看每改一步，拟合出的分配方案会移动多少。这样得到的是关于分歧原因的证据，光把两条已经发表的直线叠在一张图上是得不到的。"
+        ]
+      ]
+    },
+    {
+      "id": "count_the_output_projection",
+      "kind": "body",
+      "title": "count the output projection",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "第一项改动关乎最后一层。在嵌入表里查一个词，和拿隐藏状态乘矩阵给整个词表打分，是很不一样的运算。但输入、输出两矩阵转置后形状相同，权重甚至可以共享。如果从参数量及计算量的近似计数里把这两者都拿掉，就连输出矩阵乘法的开销也一起漏掉了。对小模型来说，这一笔相当要紧。把这部分工作量算回来，推得的最优算力分配就会移动。"
+        ]
+      ]
+    },
+    {
+      "id": "warmup_spends_the_run",
+      "kind": "body",
+      "title": "warmup spends the run",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "再从短训练的角度看预热。同一套学习率日程，在长训练里可能只花一小段时间爬到预定步长，换到小规模的短训练里，却可能大半程都还在起步。这样一来，小模型在本档预算下表现较差，部分原因是它几乎还没来得及按预定设置好好训练。波里安等人把预热长度改得与训练规模相称。由此看到的拟合斜率变化，来自让大小实验的条件更可比。"
+        ]
+      ]
+    },
+    {
+      "id": "one_batch_does_not_fit_all",
+      "kind": "body",
+      "title": "one batch does not fit all",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "最后，同一个大批量用在最大的一次训练上可能合适，放在小训练上却可能浪费。在固定词元预算下，它还会使小模型只能更新很少几次。按规模调优化器，包括调整批量大小，复现实验给出的分配就接近龙猫的结果了。单看各步，改动似乎都不大。合在一起，它们却改变了工程建议。缩放定律预测的是把某套配方继续用下去的效果，配方选得不当的后果也会一起放大。"
+        ]
+      ]
+    },
+    {
+      "id": "simulate_without_training",
+      "kind": "body",
+      "title": "simulate without training",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "皮尔斯和宋研究了另一个问题，而且一次新模型都没训。先构造一个按定义就服从龙猫关系的世界。生成这个关系蕴含的曲线，缩到卡普兰研究的小算力区间，再用非嵌入参数取代总参数，重做分析。坐标变换里不大的非线性，在这个区间的影响却大得多。他们在模拟中就能得到近似卡普兰的指数。这一解释和前面的配方实验，给同一个分歧提供了性质不同的证据。"
+        ]
+      ]
+    },
+    {
+      "id": "test_the_fit_without_new_runs",
+      "kind": "question",
+      "title": "test the fit without new runs",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "在龙猫论文里，原先的联合拟合建议算力越大，每个参数就该分到越多词元。两个指数只差零点零八，影响却会积累。也许是假设的损失曲面形状不对。也许形状没问题，只是论文给出的系数没有把观测结果拟合好。如果你手头只有发表出来的图，没有原始训练记录，也没有拟合代码，该怎样把这两种解释区分开来？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "recover_points_from_ink",
+      "kind": "body",
+      "title": "recover points from ink",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "从论文图里的一个点入手。它的位置记录模型大小和算力预算，颜色则记录损失。纪元人工智能研究团队恢复出这些测量值，用同一个函数族重新拟合，这样损失曲面的函数形式保持不变，只有拟合系数可以改变。他们需要重做的是对各次训练结果的回归，并不需要再训练一个巨型语言模型。"
+        ]
+      ]
+    },
+    {
+      "id": "a_fit_that_stopped_early",
+      "kind": "body",
+      "title": "a fit that stopped early",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "对恢复出的观测值，重新拟合的残差比采用已发表系数时小得多。复现研究指出，数值拟合过早停止、报告的系数精度有限，都是问题所在。给新曲面加上算力约束做优化，在龙猫模型的规模附近，预测又回到了每个参数大约二十个词元。有意思的是，把第三种方法拟合得更好，反倒让它与另外两种更一致。这并不意味着二十在所有预算下都是精确不变的常数。"
+        ]
+      ]
+    },
+    {
+      "id": "who_pays_for_inference",
+      "kind": "body",
+      "title": "who pays for inference",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "目标一换，即使刚才那些拟合一个都不动，正确的建议也可能改变。龙猫研究问的是，给定训练计算量，能达到什么损失。模型上线后，每处理一次请求也要付费。训练早已结束，这笔钱却还得一遍遍付。如果预期用量足够大，用更多词元训出一个小而能干的模型，就可能值得先多花一些计算。这里说的训练过量，是超过了单看训练计算量时的最优训练长度，并不意味着验证损失正在变坏。"
+        ]
+      ]
+    },
+    {
+      "id": "three_spoken_two_counted",
+      "kind": "body",
+      "title": "three spoken two counted",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "看一眼历史对照。桥本在课上回忆，GPT-3 每个参数大约读过三个词元。按已发表的最大模型数据，三千亿个训练词元除以一千七百五十亿参数，算出来还不到两个。无论用哪个数，都远低于龙猫的二十。后来，服务开销不可小觑，团队开始把小模型训练得更久，还用稀疏专家控制每个词元的计算量。比起把某个比值奉为指标，这个变化的方向更值得关注。"
+        ]
+      ]
+    },
+    {
+      "id": "isoflops_beyond_chinchilla",
+      "kind": "body",
+      "title": "isoflops beyond chinchilla",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "格外经得起时间检验的是这种实验设计。把可用计算量固定住，再扫描剩余的选择，免得更贵的训练只凭花钱多就赢下对照。桥本提到他的一位学生研究的扩散语言模型，也提到混合专家模型的稀疏度实验。各项研究权衡的是不同的量，但备选方案仍可以放在共同的预算下比较。因此，碰到一个新的设计问题，先做一轮等算力对照是个不错的起点。"
+        ]
+      ]
+    },
+    {
+      "id": "closing_end",
+      "kind": "body",
+      "title": "closing end",
+      "apparatus": "lanes",
+      "frames": 1800,
+      "stableFrames": [
+        850,
+        1530
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1800
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "placeholder",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          1800,
+          "回到刚借到那批加速卡的时候，现在你知道头几次训练该用来做什么了。量一量新数据带来改进的速度，用付得起的小模型比较架构和优化器设置，在启动大训练之前就定好它应该达到的表现。别把这份预测同它针对的评测和预算分开。第十讲，梁教授会讲推理，推理成本足以改变我们当初值得训练哪种模型。第十一讲，桥本会回来讲更深入的缩放定律，包括参数化和优化器。"
+        ]
+      ],
+      "holdFrames": 90
+    }
+  ]
+}
