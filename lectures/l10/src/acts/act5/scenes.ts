@@ -1,28 +1,35 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease} from './geometry';
+import {manyQueries, endpoints} from './grouping';
+import {fortyHeads, recoveredBytes} from './bandwidth';
+import {latentHeads, whereToSqueeze, borrowLayer} from './projections';
+import {movingWindow, hybridLayers} from './windows';
+import {windowQuestion, needleAndState} from './retrieval';
+import {compressSelect} from './selection';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "many_queries_fewer_memories":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S01","60 fps"),
-  "endpoints_of_grouping":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S02","60 fps"),
-  "forty_heads_eight_groups":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S03","60 fps"),
-  "spend_the_recovered_bytes":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S04","60 fps"),
-  "a_latent_instead_of_full_heads":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S05","60 fps"),
-  "where_to_squeeze":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S06","60 fps"),
-  "borrow_a_previous_layer":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S07","60 fps"),
-  "a_window_moves_with_the_token":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S08","60 fps"),
-  "holes_windows_and_global_layers":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S09","60 fps"),
-  "window_or_summary":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S10","Question ?"),
-  "the_needle_and_the_state":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S11","60 fps"),
-  "compress_then_select":(g,b)=>placeholder(g,b,"L10 \u00b7 A5S12","60 fps"),
+type Carry=ReadonlyArray<readonly [number,number]>;
+const scenes:Record<string,(g:Stage,b:Clock)=>Carry|void>={
+  many_queries_fewer_memories:manyQueries,
+  endpoints_of_grouping:endpoints,
+  forty_heads_eight_groups:fortyHeads,
+  spend_the_recovered_bytes:recoveredBytes,
+  a_latent_instead_of_full_heads:latentHeads,
+  where_to_squeeze:whereToSqueeze,
+  borrow_a_previous_layer:borrowLayer,
+  a_window_moves_with_the_token:movingWindow,
+  holes_windows_and_global_layers:hybridLayers,
+  window_or_summary:windowQuestion,
+  the_needle_and_the_state:needleAndState,
+  compress_then_select:compressSelect,
 };
-export const paintAct5 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct5(g:Stage,b:Clock){
+  const carry=scenes[b.row.id](g,b);
+  // The shared compositor borrows the previous final pose for the first 26
+  // frames. Keep physical objects registered between the paired comparisons.
+  // Retire lettering before unrelated machines occupy its reading lane.
+  const question=b.row.kind==='question', last=b.row.id==='compress_then_select';
+  if(question||last||b.remaining>25)return;
+  const a=ease((b.remaining-1)/24);
+  for(const [i,mark] of g.items.entries())
+    if(!carry?.some(([first,end])=>i>=first&&i<end))mark.a*=a;
+}
