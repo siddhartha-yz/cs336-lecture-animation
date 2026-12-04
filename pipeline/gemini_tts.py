@@ -21,6 +21,8 @@ DEFAULT_MODEL = "gemini-2.5-flash-preview-tts"
 DEFAULT_VOICE = "Orus"
 DEFAULT_FPS = 60
 DEFAULT_SAMPLE_RATE = 24000
+DEFAULT_BACKEND = "aistudio"
+DEFAULT_VERTEX_LOCATION = "global"
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 BASE_STYLE_ZH = (
@@ -80,6 +82,98 @@ def load_dotenv(env_path):
             os.environ[key] = val
 
 
+def resolve_vertex_project(explicit_project=None, gcloud_bin="gcloud"):
+    for cand in (
+        explicit_project,
+        os.environ.get("VERTEX_PROJECT"),
+        os.environ.get("GCP_PROJECT"),
+        os.environ.get("GOOGLE_CLOUD_PROJECT"),
+        os.environ.get("CLOUDSDK_CORE_PROJECT"),
+    ):
+        if cand and cand.strip():
+            return cand.strip()
+    try:
+        out = subprocess.check_output([gcloud_bin, "config", "get-value", "project"], text=True, stderr=subprocess.DEVNULL).strip()
+        if out and out != "(unset)":
+            return out
+    except Exception:
+        pass
+    raise ValueError("Vertex AI 后端需要 GCP 项目 ID：请传 --project <PROJECT_ID>、在 .env 设置 VERTEX_PROJECT 或运行 `gcloud config set project`")
+
+
+def resolve_vertex_location(explicit_location=None):
+    for cand in (
+        explicit_location,
+        os.environ.get("VERTEX_LOCATION"),
+        os.environ.get("GOOGLE_CLOUD_LOCATION"),
+    ):
+        if cand and cand.strip():
+            return cand.strip()
+    return DEFAULT_VERTEX_LOCATION
+
+
+def build_generate_content_url(model, backend=DEFAULT_BACKEND, project=None, location=DEFAULT_VERTEX_LOCATION):
+    if backend == "aistudio":
+        return f"{API_BASE}/{model}:generateContent"
+    if backend == "vertex":
+        if not project or not str(project).strip():
+            raise ValueError("Vertex AI URL 缺少 project")
+        loc = (location or DEFAULT_VERTEX_LOCATION).strip()
+        host = "aiplatform.googleapis.com" if loc == "global" else f"{loc}-aiplatform.googleapis.com"
+        return f"https://{host}/v1/projects/{str(project).strip()}/locations/{loc}/publishers/google/models/{model}:generateContent"
+    raise ValueError(f"不支持的 backend：{backend!r}（可选：aistudio / vertex）")
+
+
+class VertexTokenProvider:
+    """Thread-safe OAuth access-token cache backed by `gcloud auth print-access-token`."""
+
+    def __init__(self, gcloud_bin="gcloud", ttl_seconds=2400, fetch_fn=None):
+        self.gcloud_bin = gcloud_bin
+        self.ttl_seconds = max(60, int(ttl_seconds))
+        self._fetch_fn = fetch_fn
+        self._lock = threading.Lock()
+        self._token = None
+        self._fetched_at = 0.0
+
+    def _fetch(self):
+        if self._fetch_fn is not None:
+            tok = str(self._fetch_fn()).strip()
+        else:
+            tok = subprocess.check_output(
+                [self.gcloud_bin, "auth", "print-access-token"],
+                text=True,
+                stderr=subprocess.PIPE,
+            ).strip()
+        if not tok:
+            raise RuntimeError("`gcloud auth print-access-token` 返回空 token，请确认已完成 `gcloud auth login`")
+        return tok
+
+    def get(self, force_refresh=False):
+        with self._lock:
+            now = time.monotonic()
+            if not force_refresh and self._token and (now - self._fetched_at) < self.ttl_seconds:
+                return self._token
+            self._token = self._fetch()
+            self._fetched_at = time.monotonic()
+            return self._token
+
+
+def build_auth_headers(backend=DEFAULT_BACKEND, api_key=None, token_provider=None, force_refresh=False):
+    headers = {"Content-Type": "application/json"}
+    if backend == "vertex":
+        if token_provider is not None:
+            headers["Authorization"] = f"Bearer {token_provider.get(force_refresh=force_refresh)}"
+            return headers
+        if api_key:
+            headers["x-goog-api-key"] = api_key
+            return headers
+        raise ValueError("Vertex AI 后端缺少鉴权：请提供 gcloud OAuth 登录态或 VERTEX_API_KEY")
+    if not api_key:
+        raise ValueError("AI Studio 后端缺少 GEMINI_API_KEY")
+    headers["x-goog-api-key"] = api_key
+    return headers
+
+
 def strip_voice_prefix(voice):
     if voice.startswith("gemini:"):
         return voice.split(":", 1)[1]
@@ -103,9 +197,10 @@ def build_request_payload(prompt_text, voice_name):
     return {
         "contents": [
             {
+                "role": "user",
                 "parts": [
                     {"text": prompt_text},
-                ]
+                ],
             }
         ],
         "generationConfig": {
@@ -158,15 +253,31 @@ def parse_retry_delay(detail, default=22.0):
     return default
 
 
-def call_gemini_tts(api_key, model, voice_name, prompt_text, timeout=120, retries=4):
-    url = f"{API_BASE}/{model}:generateContent"
+def call_gemini_tts(
+    api_key,
+    model,
+    voice_name,
+    prompt_text,
+    timeout=120,
+    retries=4,
+    *,
+    backend=DEFAULT_BACKEND,
+    project=None,
+    location=DEFAULT_VERTEX_LOCATION,
+    token_provider=None,
+):
+    url = build_generate_content_url(model, backend=backend, project=project, location=location)
     payload = json.dumps(build_request_payload(prompt_text, voice_name)).encode("utf-8")
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": api_key,
-    }
     last_err = None
+    force_refresh = False
     for attempt in range(1, retries + 1):
+        headers = build_auth_headers(
+            backend=backend,
+            api_key=api_key,
+            token_provider=token_provider,
+            force_refresh=force_refresh,
+        )
+        force_refresh = False
         req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -185,9 +296,12 @@ def call_gemini_tts(api_key, model, voice_name, prompt_text, timeout=120, retrie
                     detail = e.read().decode("utf-8", errors="replace")[:500]
                 except Exception:
                     detail = ""
-                if e.code in (400, 401, 403, 404):
+                if e.code == 401 and backend == "vertex" and token_provider is not None and attempt < retries:
+                    force_refresh = True
+                    wait_s = 1.0
+                elif e.code in (400, 401, 402, 403, 404):
                     raise RuntimeError(f"Gemini TTS API 错误 ({e.code}): {detail}") from e
-                if e.code == 429:
+                elif e.code == 429:
                     low = detail.lower()
                     if "perday" in low or "per day" in low or "daily" in low or "limit: 0" in low:
                         raise RuntimeError(f"Gemini TTS 触发每日或零配额上限 (429): {detail}") from e
@@ -400,6 +514,9 @@ def main():
     p.add_argument("--single-shot", action="store_true", help="仅用于短样试听：把选中意群合并为单次请求输出至 single-shot-manifest.json")
     p.add_argument("--gap-seconds", type=float, default=0.35, help="拼合试听时的句间停顿秒数")
     p.add_argument("--workers", type=int, default=4, help="并发调用 Gemini TTS API 的线程数（默认 4，设 1 退回串行）")
+    p.add_argument("--backend", choices=("aistudio", "vertex"), default=DEFAULT_BACKEND, help="API 后端：aistudio（默认，GEMINI_API_KEY）或 vertex（Vertex AI / GCP 账单）")
+    p.add_argument("--project", default=None, help="Vertex AI 使用的 GCP Project ID（缺省读取 VERTEX_PROJECT / GCP_PROJECT / gcloud config）")
+    p.add_argument("--location", default=None, help=f"Vertex AI 区域（默认 {DEFAULT_VERTEX_LOCATION}，也支持 us-central1 等）")
     p.add_argument("--plan", action="store_true", help="仅打印计划与导演指令，不发起网络请求")
     a = p.parse_args()
 
@@ -423,16 +540,39 @@ def main():
         fps = a.fps
         manifest_name = "sample-manifest.json" if (a.out / "voice-manifest.json").is_file() else "voice-manifest.json"
 
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    vertex_project = None
+    vertex_location = resolve_vertex_location(a.location)
+    if a.backend == "vertex":
+        vertex_project = resolve_vertex_project(a.project)
+
     if a.plan:
-        print(f"model={a.model} voice={voice_name} fps={fps} cues={len(cues)}")
+        extra = f" project={vertex_project} location={vertex_location}" if a.backend == "vertex" else ""
+        print(f"backend={a.backend}{extra} model={a.model} voice={voice_name} fps={fps} cues={len(cues)}")
         for c in cues:
             print(f"- {c['id']} ({c.get('emotion', 'E3')}): {c['tts'][:60]}")
         return
 
-    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
-    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    if not api_key:
-        p.exit(1, "缺少 GEMINI_API_KEY：请写入仓库根目录 .env 或设置环境变量\n")
+    if a.backend == "vertex":
+        vertex_api_key = os.environ.get("VERTEX_API_KEY", "").strip() or None
+        token_provider = None if vertex_api_key else VertexTokenProvider()
+        api_key = vertex_api_key
+
+        def _vertex_call(k, mdl, v, prm):
+            return call_gemini_tts(
+                k, mdl, v, prm,
+                backend="vertex",
+                project=vertex_project,
+                location=vertex_location,
+                token_provider=token_provider,
+            )
+
+        call_fn = _vertex_call
+    else:
+        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if not api_key:
+            p.exit(1, "缺少 GEMINI_API_KEY：请写入仓库根目录 .env 或设置环境变量\n")
+        call_fn = call_gemini_tts
 
     manifest = synthesize_cues(
         cues,
@@ -442,6 +582,7 @@ def main():
         fps,
         a.style,
         api_key,
+        call_fn=call_fn,
         all_cue_ids=all_cue_ids,
         manifest_name=manifest_name,
         workers=a.workers,

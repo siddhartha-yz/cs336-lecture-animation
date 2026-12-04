@@ -131,6 +131,9 @@ def build_decoupled_plan(
     attempts: int = 1,
     cloud_submit_only: bool = False,
     apply_attempt: int | None = None,
+    model: str | None = None,
+    effort: str | None = None,
+    native_workers: int | None = None,
 ) -> dict:
     eff_codex = codex_workers if codex_workers is not None else (max(1, len(acts)) if cloud else DEFAULT_CODEX_WORKERS)
     eff_render = render_workers if render_workers is not None else (DEFAULT_CLOUD_RENDER_WORKERS if cloud else DEFAULT_RENDER_WORKERS)
@@ -143,6 +146,12 @@ def build_decoupled_plan(
         "engine": engine,
         "branches": [f"feat/{lecture.lower()}-40m-act{a}" for a in acts],
     }
+    if model:
+        plan["model"] = model
+    if effort:
+        plan["effort"] = effort
+    if native_workers is not None:
+        plan["native_workers"] = int(native_workers)
     if cloud:
         plan["cloud_env"] = dispatch_codex.lookup_cloud_env(cloud_env) or None
         plan["attempts"] = int(attempts)
@@ -173,6 +182,7 @@ async def run_act_decoupled(
     cloud_submit_only: bool = False,
     poll_interval: int = dispatch_codex.DEFAULT_CLOUD_POLL_SECONDS,
     cloud_timeout: int = dispatch_codex.DEFAULT_CLOUD_TIMEOUT_SECONDS,
+    model: str | None = None,
     effort: str | None = None,
     native_workers: int | None = None,
 ) -> dict:
@@ -186,6 +196,8 @@ async def run_act_decoupled(
             sys.executable, "pipeline/dispatch_codex.py",
             flag, str(num), "--worktree", branch, "--skip-post-render",
         ]
+        if model:
+            dispatch_cmd += ["--model", model]
         if effort:
             dispatch_cmd += ["--effort", effort]
         if cloud:
@@ -259,6 +271,7 @@ def main():
     p.add_argument("--cloud-submit-only", action="store_true", help="仅并发提交全部 Codex Cloud 任务后立刻退出，不等待也不渲染")
     p.add_argument("--poll-interval", type=int, default=dispatch_codex.DEFAULT_CLOUD_POLL_SECONDS)
     p.add_argument("--cloud-timeout", type=int, default=dispatch_codex.DEFAULT_CLOUD_TIMEOUT_SECONDS)
+    p.add_argument("--model", default=None, help=f"可选覆盖 Codex 模型（默认由 dispatch_codex.py 设为 {dispatch_codex.DEFAULT_MODEL}）")
     p.add_argument("--effort", choices=dispatch_codex.VALID_EFFORTS, default=None, help="可选覆盖 Codex 推理档位（如 max）")
     p.add_argument("--engine", choices=("auto", "native", "remotion"), default="auto")
     p.add_argument("--concurrency", type=int, help="可选覆盖单幕 Remotion 并发线程数")
@@ -294,7 +307,8 @@ def main():
         a.lecture, a.acts, a.codex_workers, a.render_workers, a.engine,
         targets=targets, cloud=in_cloud, cloud_env=a.cloud_env,
         attempts=a.attempts, cloud_submit_only=a.cloud_submit_only,
-        apply_attempt=a.apply_attempt,
+        apply_attempt=a.apply_attempt, model=a.model, effort=a.effort,
+        native_workers=a.native_workers,
     )
     if a.dry_run:
         print(json.dumps(plan, ensure_ascii=False, indent=2))
@@ -311,7 +325,7 @@ def main():
                 attempts=a.attempts, apply_attempt=a.apply_attempt,
                 cloud_submit_only=a.cloud_submit_only,
                 poll_interval=a.poll_interval, cloud_timeout=a.cloud_timeout,
-                effort=a.effort, native_workers=a.native_workers,
+                model=a.model, effort=a.effort, native_workers=a.native_workers,
             )
             for act_no in a.acts
         ))

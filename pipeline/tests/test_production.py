@@ -18,6 +18,7 @@ import dispatch_codex
 import render_host
 import orchestrate_40m
 import cloud_align
+import scaffold_40m
 sys.path.insert(0,str(lecture.KIT/"scripts"))
 from prepare_narration import voice_budget
 from locate_feedback import to_frame, locate
@@ -200,9 +201,33 @@ class V2WorkflowTests(unittest.TestCase):
 
     def test_gemini_music_payload_and_mime_extension(self):
         payload = gemini_music.build_music_payload("calm piano instrumental")
+        self.assertEqual(payload["contents"][0]["role"], "user")
         self.assertEqual(payload["generationConfig"]["responseModalities"], ["AUDIO", "TEXT"])
         self.assertEqual(gemini_music.ext_from_mime("audio/mpeg"), ".mp3")
         self.assertEqual(gemini_music.ext_from_mime("audio/wav"), ".wav")
+
+        # Vertex AI URL & OAuth token provider caching/refresh tests
+        self.assertEqual(
+            gemini_tts.build_generate_content_url("gemini-2.5-flash-preview-tts", backend="aistudio"),
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
+        )
+        self.assertEqual(
+            gemini_tts.build_generate_content_url("gemini-2.5-flash-preview-tts", backend="vertex", project="demo-p", location="global"),
+            "https://aiplatform.googleapis.com/v1/projects/demo-p/locations/global/publishers/google/models/gemini-2.5-flash-preview-tts:generateContent",
+        )
+        self.assertEqual(
+            gemini_tts.build_generate_content_url("lyria-3-pro-preview", backend="vertex", project="demo-p", location="us-central1"),
+            "https://us-central1-aiplatform.googleapis.com/v1/projects/demo-p/locations/us-central1/publishers/google/models/lyria-3-pro-preview:generateContent",
+        )
+        fetches = []
+        tp = gemini_tts.VertexTokenProvider(fetch_fn=lambda: fetches.append(1) or f"tok-{len(fetches)}")
+        self.assertEqual(tp.get(), "tok-1")
+        self.assertEqual(tp.get(), "tok-1")  # cached
+        self.assertEqual(tp.get(force_refresh=True), "tok-2")
+        hdrs = gemini_tts.build_auth_headers(backend="vertex", token_provider=tp)
+        self.assertEqual(hdrs["Authorization"], "Bearer tok-2")
+        hdrs_ai = gemini_tts.build_auth_headers(backend="aistudio", api_key="dummy")
+        self.assertEqual(hdrs_ai["x-goog-api-key"], "dummy")
 
     def test_ingest_web_tts_export_groups_cleanly(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -531,6 +556,44 @@ class V2WorkflowTests(unittest.TestCase):
         )
         self.assertTrue(plan_bon_apply["auto_render"])
 
+        # 6. Local cloud-VM passthrough: --local --model --effort --codex-workers --native-workers
+        import asyncio
+        from unittest import mock
+
+        plan_local = orchestrate_40m.build_decoupled_plan(
+            "l07", [3, 4, 5], codex_workers=3, render_workers=1, engine="native",
+            cloud=False, model="gpt-6.2-astra", effort="max", native_workers=8,
+        )
+        self.assertEqual(plan_local["mode"], "local")
+        self.assertEqual(plan_local["codex_workers"], 3)
+        self.assertEqual(plan_local["render_workers"], 1)
+        self.assertEqual(plan_local["model"], "gpt-6.2-astra")
+        self.assertEqual(plan_local["effort"], "max")
+        self.assertEqual(plan_local["native_workers"], 8)
+
+        seen_cmds = []
+
+        async def fake_run_async(cmd, cwd=orchestrate_40m.ROOT, env=None):
+            seen_cmds.append(cmd)
+            return 0, "", ""
+
+        with mock.patch.object(orchestrate_40m, "_run_async", side_effect=fake_run_async):
+            asyncio.run(
+                orchestrate_40m.run_act_decoupled(
+                    "l07", 3, ("issue", 115),
+                    asyncio.Semaphore(3), asyncio.Semaphore(1),
+                    engine="native", cloud=False, model="gpt-6.2-astra", effort="max", native_workers=8,
+                )
+            )
+        self.assertEqual(len(seen_cmds), 2)
+        self.assertIn("--model", seen_cmds[0])
+        self.assertIn("gpt-6.2-astra", seen_cmds[0])
+        self.assertIn("--effort", seen_cmds[0])
+        self.assertIn("max", seen_cmds[0])
+        self.assertIn("--local", seen_cmds[0])
+        self.assertIn("--native-workers", seen_cmds[1])
+        self.assertIn("8", seen_cmds[1])
+
     def test_cloud_first_v3_dotenv_auto_routing_and_word_timings(self):
         import os
         import struct
@@ -814,3 +877,18 @@ class V2WorkflowTests(unittest.TestCase):
             self.assertEqual(warns_strict, [])
             self.assertTrue(any("freeze_shot" in e for e in errs_strict))
             self.assertTrue(any("stretch_shot" in e for e in errs_strict))
+
+    def test_scaffold_40m_caption_and_cut_builders(self):
+        self.assertEqual(scaffold_40m.parse_lecture_number("l09"), 9)
+        self.assertEqual(scaffold_40m.parse_lecture_number("l17"), 17)
+        with self.assertRaises(ValueError):
+            scaffold_40m.parse_lecture_number("l15-upper")
+        caps = scaffold_40m._sanitize_caption_windows("甲。乙。", [[0, 100, "甲。"], [100, 180, "乙。"]], 200)
+        self.assertEqual(caps[-1][1], 200)
+        self.assertEqual("".join(c[2] for c in caps), "甲。乙。")
+        wf, beats = scaffold_40m._pick_focus_beat([{"word": "hello", "frame": 80}, {"word": "world", "frame": 160}], 200)
+        self.assertEqual(wf, 80)
+        self.assertEqual(beats[0]["word"], "hello")
+        act_check = scaffold_40m._render_check_40m_act_mjs("l15")
+        self.assertIn("intake/l15/", act_check)
+        self.assertIn("const cues=slice(vm.cues)", act_check)
