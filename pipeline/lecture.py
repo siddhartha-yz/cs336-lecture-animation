@@ -222,11 +222,21 @@ def bootstrap(brief, target):
     )
 
 
+def _resolve_repo_root(explicit_root: Path | None = None) -> Path:
+    if explicit_root is not None:
+        return Path(explicit_root).resolve()
+    cwd = Path.cwd().resolve()
+    if (cwd / "intake").is_dir() and (cwd / "pipeline").is_dir():
+        return cwd
+    return ROOT
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     rs = p.add_subparsers(dest="action", required=True)
     for act in ("new", "check", "bootstrap", "voice-queue", "sync-manifest", "check-all"):
         c = rs.add_parser(act)
+        c.add_argument("--root", type=Path, default=None, help="可选：覆盖仓库/worktree 根目录（默认优先当前工作目录的 worktree）")
         if act != "check-all":
             c.add_argument("id")
         if act == "new":
@@ -246,15 +256,16 @@ def main():
         if act == "sync-manifest":
             c.add_argument("--src", type=Path, help="源 voice-manifest.json 路径（默认 local/voice/<id>/voice-manifest.json）")
     a = p.parse_args()
+    repo_root = _resolve_repo_root(a.root)
     try:
         if a.action == "check-all":
             check(read(EXAMPLE / "brief.json")["id"], EXAMPLE)
-            for d in sorted((ROOT / "intake").iterdir()):
+            for d in sorted((repo_root / "intake").iterdir()):
                 if d.is_dir():
                     check(d.name, d, draft_ok=True)
             return
         lecture_number(a.id)
-        intake = ROOT / "intake" / a.id
+        intake = repo_root / "intake" / a.id
         if a.action == "new":
             new(
                 a.id,
@@ -268,11 +279,15 @@ def main():
             )
             return
         if a.action == "sync-manifest":
-            sync_manifest(a.id, intake, src_manifest=a.src)
+            src = a.src
+            if src is None:
+                cand_local = repo_root / "local" / "voice" / a.id / "voice-manifest.json"
+                src = cand_local if cand_local.is_file() else (ROOT / "local" / "voice" / a.id / "voice-manifest.json")
+            sync_manifest(a.id, intake, src_manifest=src)
             return
         brief = check(a.id, intake)
         if a.action == "bootstrap":
-            target = ROOT / "lectures" / a.id
+            target = repo_root / "lectures" / a.id
             bootstrap(brief, target)
             print(f"项目已生成。把示范换成本讲实际内容；{brief['format']} 成片目标 {FORMATS[brief['format']]} 分钟。")
         elif a.action == "voice-queue":

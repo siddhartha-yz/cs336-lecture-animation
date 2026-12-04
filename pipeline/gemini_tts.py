@@ -4,6 +4,7 @@ import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -18,11 +19,13 @@ import urllib.request
 import wave
 
 DEFAULT_MODEL = "gemini-2.5-flash-preview-tts"
+MODEL_V38 = "gemini-3.8-flash-tts"
 DEFAULT_VOICE = "Orus"
 DEFAULT_FPS = 60
 DEFAULT_SAMPLE_RATE = 24000
 DEFAULT_BACKEND = "aistudio"
 DEFAULT_VERTEX_LOCATION = "global"
+DEFAULT_TARGET_VOICE_LUFS = -17.0
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 BASE_STYLE_ZH = (
@@ -36,6 +39,12 @@ BASE_STYLE_EN = (
     "Maintain a natural, crisp lecture pace (~155-165 words per minute), warm authority, "
     "clean diction on technical terms and numbers, brief natural pauses at core questions, "
     "and zero radio-announcer hype."
+)
+BASE_STYLE_EN_V38 = (
+    "Speak as a calm, unhurried, articulate computer science educator explaining ideas clearly, "
+    "in the grounded, thoughtful lecture style of 3Blue1Brown and Andrej Karpathy. "
+    "Keep a measured, natural conversational lecture pace (~155 words per minute), pausing cleanly between sentences, "
+    "with warm authority, crisp diction, and no radio-announcer hype."
 )
 BASE_STYLE = BASE_STYLE_ZH
 
@@ -180,8 +189,16 @@ def strip_voice_prefix(voice):
     return voice
 
 
-def build_director_prompt(text, emotion="E3", base_style=None):
+def is_v38_tts_model(model: str | None) -> bool:
+    return bool(model and "3.8" in str(model).lower())
+
+
+def build_director_prompt(text, emotion="E3", base_style=None, model=None):
     lang = detect_text_lang(text)
+    if lang == "en" and is_v38_tts_model(model):
+        # Gemini 3.8 Flash TTS follows L02-L08 TASK_INSTRUCTIONS style via colon injection (never bracketed prefix).
+        direction = (base_style or BASE_STYLE_EN_V38).strip().rstrip(":")
+        return f"{direction}:\n\n{text}"
     if base_style is None:
         base_style = BASE_STYLE_EN if lang == "en" else BASE_STYLE_ZH
     if lang == "en" and base_style == BASE_STYLE_EN:
@@ -191,6 +208,79 @@ def build_director_prompt(text, emotion="E3", base_style=None):
     note = EMOTION_DIRECTIONS_ZH.get(emotion, "")
     direction = f"{base_style} {note}".strip()
     return f"【朗读导演指令（勿念出）】{direction}\n\n请只朗读下面这段正文：\n{text}"
+
+
+def decode_audio_inline(inline_data: dict) -> tuple[bytes, int]:
+    """Decode Gemini inlineData (raw L16 PCM or RIFF audio/wav from Gemini 3.8 Flash TTS) into (pcm_bytes, sample_rate)."""
+    raw = base64.b64decode(inline_data["data"])
+    mime = (inline_data.get("mimeType") or "").lower()
+    if raw[:4] == b"RIFF" or "wav" in mime:
+        with wave.open(io.BytesIO(raw), "rb") as wf:
+            ch = wf.getnchannels()
+            sw = wf.getsampwidth()
+            sr = wf.getframerate()
+            pcm = wf.readframes(wf.getnframes())
+            if ch != 1 or sw != 2:
+                raise ValueError(f"意外的 WAV 声道/位深：channels={ch}, sampwidth={sw}")
+            return pcm, sr
+    return raw, parse_pcm_rate(inline_data.get("mimeType", ""))
+
+
+def measure_integrated_lufs(audio_path: Path, ffmpeg: str = "ffmpeg") -> float | None:
+    """Measure integrated EBU R128 loudness (LUFS) without altering audio timing."""
+    proc = subprocess.run(
+        [ffmpeg, "-hide_banner", "-nostdin", "-i", str(audio_path), "-af", "ebur128=framelog=quiet", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+    )
+    matches = re.findall(r"\bI:\s*(-?\d+(?:\.\d+)?)\s*LUFS", proc.stderr or "")
+    return float(matches[-1]) if matches else None
+
+
+def normalize_audio_file(
+    audio_path: Path,
+    *,
+    target_lufs: float | None = None,
+    output_rate: int | None = None,
+    channels: int | None = None,
+    codec_args: list[str] | None = None,
+    max_gain_db: float = 12.0,
+    ffmpeg: str = "ffmpeg",
+) -> float | None:
+    """Apply transparent linear gain (+ soft limiter) and/or sample-rate conversion with zero timing shift."""
+    audio_path = Path(audio_path)
+    filters: list[str] = []
+    measured = None
+    if target_lufs is not None:
+        measured = measure_integrated_lufs(audio_path, ffmpeg=ffmpeg)
+        if measured is not None and -60.0 < measured < 0.0:
+            delta = max(-max_gain_db, min(max_gain_db, float(target_lufs) - measured))
+            if abs(delta) >= 0.15:
+                filters.append(f"volume={delta:+.2f}dB,alimiter=limit=0.95:attack=5:release=50")
+    if not filters and output_rate is None and channels is None:
+        return measured
+    tmp = audio_path.with_name(f".{audio_path.stem}.norm-tmp{audio_path.suffix}")
+    cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", str(audio_path)]
+    if filters:
+        cmd += ["-af", ",".join(filters)]
+    if output_rate is not None:
+        cmd += ["-ar", str(int(output_rate))]
+    if channels is not None:
+        cmd += ["-ac", str(int(channels))]
+    if codec_args:
+        cmd += list(codec_args)
+    elif audio_path.suffix.lower() == ".wav":
+        cmd += ["-c:a", "pcm_s16le"]
+    elif audio_path.suffix.lower() == ".mp3":
+        cmd += ["-c:a", "libmp3lame", "-b:a", "192k"]
+    cmd.append(str(tmp))
+    try:
+        subprocess.run(cmd, check=True)
+        tmp.replace(audio_path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+    return measure_integrated_lufs(audio_path, ffmpeg=ffmpeg) if target_lufs is not None else measured
 
 
 def build_request_payload(prompt_text, voice_name):
@@ -284,9 +374,7 @@ def call_gemini_tts(
                 data = json.loads(resp.read().decode("utf-8"))
             parts = data["candidates"][0]["content"]["parts"]
             inline = next(p["inlineData"] for p in parts if "inlineData" in p)
-            pcm = base64.b64decode(inline["data"])
-            rate = parse_pcm_rate(inline.get("mimeType", ""))
-            return pcm, rate
+            return decode_audio_inline(inline)
         except (urllib.error.HTTPError, urllib.error.URLError, KeyError, IndexError, StopIteration, TimeoutError) as e:
             last_err = e
             detail = ""
@@ -400,6 +488,8 @@ def synthesize_cues(
     all_cue_ids=None,
     manifest_name="voice-manifest.json",
     workers=4,
+    target_lufs=None,
+    output_rate=None,
 ):
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / manifest_name
@@ -452,8 +542,11 @@ def synthesize_cues(
         cid = cue["id"]
         tts_text = cue["tts"]
         emotion = cue.get("emotion", "E3")
-        prompt = build_director_prompt(tts_text, emotion=emotion, base_style=style)
-        digest = cache_key(model, voice_name, prompt)
+        prompt = build_director_prompt(tts_text, emotion=emotion, base_style=style, model=model)
+        key_extra = ""
+        if target_lufs is not None or output_rate is not None:
+            key_extra = f"\nlufs={target_lufs}\nsr={output_rate}"
+        digest = cache_key(model, voice_name, prompt + key_extra)
         wav_path = out_dir / "cues" / f"{cid}.wav"
         with lock:
             prev = existing.get(cid)
@@ -461,8 +554,31 @@ def synthesize_cues(
             seconds = wav_duration(wav_path)
             reused = True
         else:
-            pcm, rate = call_fn(api_key, model, voice_name, prompt)
+            word_cnt = len(re.findall(r"[A-Za-z0-9'-]+", tts_text))
+            check_wpm = is_v38_tts_model(model) and detect_text_lang(tts_text) == "en" and word_cnt >= 15
+            max_takes = 3 if check_wpm else 1
+            best_take = None
+            for take in range(1, max_takes + 1):
+                pcm, rate = call_fn(api_key, model, voice_name, prompt)
+                dur_s = (len(pcm) / 2.0) / float(rate)
+                wpm = word_cnt / max(0.01, dur_s / 60.0) if check_wpm else 160.0
+                score = abs(wpm - 160.0)
+                if best_take is None or score < best_take[0]:
+                    best_take = (score, pcm, rate, wpm)
+                if not check_wpm or (122.0 <= wpm <= 205.0):
+                    break
+                print(f"[wpm-retry {take}/{max_takes}] {cid}: {wpm:.1f} WPM ({dur_s:.2f}s) 偏离 122–205 WPM，重试...", flush=True)
+            _, pcm, rate, _ = best_take
             seconds = write_pcm_wav(pcm, wav_path, sample_rate=rate)
+            if target_lufs is not None or (output_rate is not None and int(output_rate) != int(rate)):
+                normalize_audio_file(
+                    wav_path,
+                    target_lufs=target_lufs,
+                    output_rate=output_rate,
+                    channels=1,
+                    codec_args=["-c:a", "pcm_s16le"],
+                )
+                seconds = wav_duration(wav_path)
             reused = False
         frames = round(seconds * fps)
         rec = dict(prev) if isinstance(prev, dict) else {}
@@ -517,6 +633,9 @@ def main():
     p.add_argument("--backend", choices=("aistudio", "vertex"), default=DEFAULT_BACKEND, help="API 后端：aistudio（默认，GEMINI_API_KEY）或 vertex（Vertex AI / GCP 账单）")
     p.add_argument("--project", default=None, help="Vertex AI 使用的 GCP Project ID（缺省读取 VERTEX_PROJECT / GCP_PROJECT / gcloud config）")
     p.add_argument("--location", default=None, help=f"Vertex AI 区域（默认 {DEFAULT_VERTEX_LOCATION}，也支持 us-central1 等）")
+    p.add_argument("--target-lufs", type=float, default=None, help="可选：将每条 WAV 透明线性响度归一至指定 LUFS（推荐 -17.0 对齐 L08）")
+    p.add_argument("--output-rate", type=int, default=None, help="可选：重采样 WAV 采样率（推荐 48000 对齐 L08）")
+    p.add_argument("--first-n", type=int, default=None, help="可选：仅合成前 N 条意群（如 --first-n 12 用于 Act 1 样片）")
     p.add_argument("--plan", action="store_true", help="仅打印计划与导演指令，不发起网络请求")
     a = p.parse_args()
 
@@ -526,6 +645,9 @@ def main():
         full_nar = json.loads((a.intake / "narration.json").read_text(encoding="utf-8"))
         all_cue_ids = [c["id"] for c in full_nar]
         brief, cues = load_cues(a.intake, only=a.only)
+        if a.first_n is not None:
+            cues = cues[: max(1, int(a.first_n))]
+            all_cue_ids = [c["id"] for c in cues]
         voice_name = strip_voice_prefix(a.voice or brief.get("voice", DEFAULT_VOICE))
         fps = brief.get("fps", a.fps)
         if a.single_shot and len(cues) > 1:
@@ -586,6 +708,8 @@ def main():
         all_cue_ids=all_cue_ids,
         manifest_name=manifest_name,
         workers=a.workers,
+        target_lufs=a.target_lufs,
+        output_rate=a.output_rate,
     )
     print(
         f"完成 {len(manifest['cues'])} 条意群，共 {manifest['total_seconds']:.2f}s "

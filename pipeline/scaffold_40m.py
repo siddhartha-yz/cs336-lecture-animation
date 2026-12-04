@@ -46,24 +46,28 @@ def build_act_wavs(
     lecture_id: str,
     *,
     root: Path = ROOT,
+    voice_dir: Path | None = None,
+    acts: list[int] | None = None,
     force: bool = False,
     ffmpeg: str = "ffmpeg",
 ) -> list[Path]:
     lec = lecture_id.strip().lower()
     parse_lecture_number(lec)
-    voice_dir = root / "local" / "voice" / lec
-    manifest_path = voice_dir / "voice-manifest.json"
+    vdir = Path(voice_dir).resolve() if voice_dir is not None else (root / "local" / "voice" / lec)
+    manifest_path = vdir / "voice-manifest.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"缺少音频清单：{manifest_path}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     cues = manifest.get("cues") or []
-    if len(cues) != 84:
-        raise ValueError(f"{manifest_path} 应包含 84 条意群，当前为 {len(cues)}")
+    target_acts = list(acts) if acts else list(range(1, 8))
+    max_needed = max(target_acts) * 12
+    if len(cues) < max_needed:
+        raise ValueError(f"{manifest_path} 仅有 {len(cues)} 条意群，不足以构建 Act {max(target_acts)}（需要至少 {max_needed} 条）")
 
-    acts_dir = voice_dir / "acts"
+    acts_dir = vdir / "acts"
     acts_dir.mkdir(parents=True, exist_ok=True)
     outputs: list[Path] = []
-    for act_no in range(1, 8):
+    for act_no in target_acts:
         act_cues = cues[(act_no - 1) * 12 : act_no * 12]
         expected_frames = sum(int(c["frames"]) for c in act_cues)
         expected_samples = expected_frames * SAMPLES_PER_FRAME
@@ -83,7 +87,7 @@ def build_act_wavs(
                 pass
         chunks = []
         for c in act_cues:
-            cue_wav = voice_dir / c["wav"]
+            cue_wav = vdir / c["wav"]
             if not cue_wav.is_file():
                 raise FileNotFoundError(f"缺少意群音频：{cue_wav}")
             chunks.append(_cue_to_exact_48k_pcm(cue_wav, int(c["frames"]), ffmpeg=ffmpeg))
@@ -349,6 +353,22 @@ def _copy_and_parameterize_template(template_dir: Path, target_dir: Path, lectur
         if p.name == "check-40m-all.mjs":
             patched = patched.replace("globalFrames<=50*3600", "globalFrames<=55*3600")
             patched = patched.replace("40–50m", "40–55m")
+        if p.name == "render-40m-master.mjs":
+            # Lock every BGM movement to -13.5 LUFS before applying -18.5 dB bed + sidechain ducking (matches L08 golden mix).
+            old_line = "`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=3[x][y][z];`+"
+            new_block = (
+                "`[0:a]aformat=sample_rates=48000:channel_layouts=stereo${bgmNormGain(file)},asplit=3[x][y][z];`+"
+            )
+            helper_fn = (
+                "const bgmNormGain=file=>{try{const r=execFileSync('ffmpeg',['-hide_banner','-nostdin','-i',file,"
+                "'-af','ebur128=framelog=quiet','-f','null','-'],{encoding:'utf8',stdio:['ignore','ignore','pipe']});"
+                "const ms=[...r.matchAll(/\\bI:\\s*(-?\\d+(?:\\.\\d+)?)\\s*LUFS/g)];"
+                "if(ms.length){const g=Math.max(-12,Math.min(12,-13.5-Number(ms.at(-1)[1])));"
+                "if(Math.abs(g)>=0.15)return `,volume=${g>=0?'+':''}${g.toFixed(2)}dB,alimiter=limit=0.95:attack=5:release=50`;}}catch{}return '';};\n"
+            )
+            if old_line in patched and "bgmNormGain" not in patched:
+                patched = patched.replace("const probe=", helper_fn + "const probe=", 1)
+                patched = patched.replace(old_line, new_block, 1)
         p.write_text(patched, encoding="utf-8")
 
     # Replace check-40m-act.mjs with flat-manifest-compatible version
@@ -437,12 +457,199 @@ def scaffold_lecture(
     return target_dir
 
 
+def _display_width_units(text: str) -> float:
+    """Approximate fullwidth character units (Han/fullwidth=1.0, ASCII=0.55) for single-line 1080p safety."""
+    import cloud_align
+    return cloud_align.display_width_units(text)
+
+
+def _safe_split_caption(text: str, max_units: float = 27.5) -> list[str]:
+    """Split an overly wide caption cleanly without breaking English words, numbers, '——', or Chinese words."""
+    import cloud_align
+    return cloud_align.split_zh_clause_safely(text, max_units=max_units)
+
+
+def _normalize_realigned_captions(sub_text: str, sub_windows: list, frames: int, onset_f: int = 0) -> list[list]:
+    """Rebuild strictly contiguous, verbatim, single-line-safe captions preserving speech onset and tail_gap=0."""
+    raw = []
+    for item in (sub_windows or []):
+        if len(item) >= 3 and str(item[2]):
+            raw.append([int(item[0]), int(item[1]), str(item[2])])
+    if not raw or "".join(c[2] for c in raw) != sub_text:
+        raw = [[max(0, min(onset_f, frames - 1)), frames, sub_text]]
+
+    # Split any overly wide captions proportionally within their own heard window
+    expanded: list[list] = []
+    for a, b, txt in raw:
+        parts = _safe_split_caption(txt)
+        if len(parts) == 1:
+            expanded.append([a, b, txt])
+        else:
+            span = max(len(parts), b - a)
+            weights = [max(1.0, _display_width_units(p)) for p in parts]
+            wsum = sum(weights)
+            cur = a
+            acc = 0.0
+            for j, (part, wt) in enumerate(zip(parts, weights)):
+                acc += wt
+                nxt = b if j == len(parts) - 1 else max(cur + 1, min(b - (len(parts) - 1 - j), a + round(span * acc / wsum)))
+                expanded.append([cur, nxt, part])
+                cur = nxt
+
+    # Enforce monotonic contiguous bounds, real speech onset, and tail_gap == 0
+    n = len(expanded)
+    start_floor = max(0, min(onset_f, max(0, frames - n * 12)))
+    if expanded[0][0] == 0 and start_floor > 0:
+        expanded[0][0] = start_floor
+    cursor = expanded[0][0]
+    for i, c in enumerate(expanded):
+        a = cursor if i > 0 else max(0, min(c[0], frames - n))
+        b = frames if i == n - 1 else max(a + 1, min(c[1], frames - (n - 1 - i)))
+        c[0], c[1] = a, b
+        cursor = b
+    assert "".join(c[2] for c in expanded) == sub_text, "Realigned captions diverged from verbatim sub!"
+    assert expanded[-1][1] == frames, "tail_gap must be 0!"
+    return expanded
+
+
+def _rebind_word_frame(word: str, approx_frame: int, words: list[dict], frames: int) -> int:
+    valid = [w for w in (words or []) if isinstance(w.get("frame"), int) and 0 <= w["frame"] < frames]
+    if not valid:
+        return max(0, min(frames - 1, approx_frame))
+    target_w = re.sub(r"[^a-z0-9]+", "", (word or "").lower())
+    if target_w:
+        exact = [w for w in valid if re.sub(r"[^a-z0-9]+", "", str(w.get("word", "")).lower()) == target_w]
+        if exact:
+            return int(min(exact, key=lambda w: abs(int(w["frame"]) - approx_frame))["frame"])
+    return int(min(valid, key=lambda w: abs(int(w["frame"]) - approx_frame))["frame"])
+
+
+def realign_cuts(
+    lecture_id: str,
+    *,
+    worktree_root: Path = ROOT,
+    voice_manifest_path: Path,
+    word_timings_path: Path,
+    acts: list[int] | None = None,
+    write_intake: bool = False,
+) -> dict:
+    """Remap act cut.json frames, cues, beats, and captions to new Vertex TTS + word-timings while keeping 100% of animation code."""
+    lec = lecture_id.strip().lower()
+    parse_lecture_number(lec)
+    wt = Path(worktree_root).resolve()
+    lec_dir = wt / "lectures" / lec
+    intake_dir = wt / "intake" / lec
+    if not lec_dir.is_dir():
+        raise FileNotFoundError(f"未找到讲次工程：{lec_dir}")
+
+    narration = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
+    nar_by_id = {c["id"]: c for c in narration}
+    vm_new = json.loads(Path(voice_manifest_path).read_text(encoding="utf-8"))
+    wt_new = json.loads(Path(word_timings_path).read_text(encoding="utf-8"))
+    vm_by_id = {c["id"]: c for c in vm_new.get("cues", [])}
+    wt_by_id = {c["id"]: c for c in wt_new.get("cues", [])}
+
+    target_acts = list(acts) if acts else list(range(1, 8))
+    updated_scenes_by_id: dict[str, dict] = {}
+    summary: dict[str, int] = {}
+
+    for act_no in target_acts:
+        cut_path = lec_dir / "src" / "acts" / f"act{act_no}" / "cut.json"
+        cut = json.loads(cut_path.read_text(encoding="utf-8"))
+        act_total = 0
+        for row in cut["scenes"]:
+            sid = row["id"]
+            if sid not in vm_by_id or sid not in wt_by_id:
+                raise KeyError(f"新音频清单缺少镜号 {sid}（Act {act_no}）")
+            old_frames = max(1, int(row["frames"]))
+            new_frames = int(vm_by_id[sid]["frames"])
+            scale = new_frames / float(old_frames)
+            row["frames"] = new_frames
+
+            # Proportionally remap stableFrames
+            old_stable = row.get("stableFrames") or [round(old_frames * 0.48), round(old_frames * 0.85)]
+            new_stable = sorted({max(1, min(new_frames - 1, int(round(f * scale)))) for f in old_stable})
+            row["stableFrames"] = new_stable
+
+            # Proportionally remap cues (keep speechEnd == new_frames)
+            old_cues = row.get("cues") or {}
+            new_cues = {}
+            for cname, cf in old_cues.items():
+                if cname == "speechEnd":
+                    new_cues[cname] = new_frames
+                else:
+                    new_cues[cname] = max(0, min(new_frames - 1, int(round(int(cf) * scale))))
+
+            # Rebind beats to real words in new Vertex word-timings and snap matching cue within <= 9f
+            wt_cue = wt_by_id[sid]
+            wt_words = wt_cue.get("words") or []
+            new_beats = []
+            for beat in row.get("beats") or []:
+                approx = int(round(int(beat.get("wordFrame", 0)) * scale))
+                bound_f = _rebind_word_frame(beat.get("word", ""), approx, wt_words, new_frames)
+                matched_word = next((w["word"] for w in wt_words if int(w["frame"]) == bound_f), beat.get("word", ""))
+                nb = dict(beat)
+                nb["word"] = matched_word
+                nb["wordFrame"] = bound_f
+                cue_name = nb.get("cue")
+                if cue_name and cue_name in new_cues and cue_name != "speechEnd":
+                    new_cues[cue_name] = bound_f
+                new_beats.append(nb)
+            row["cues"] = new_cues
+            if "beats" in row:
+                row["beats"] = new_beats
+
+            # Rebuild verbatim single-line captions from heard Vertex sub_windows
+            sub_text = nar_by_id[sid]["sub"]
+            onset_f = int(wt_cue.get("speech_start_frame", 0) or 0)
+            row["captions"] = _normalize_realigned_captions(sub_text, wt_cue.get("sub_windows") or [], new_frames, onset_f=onset_f)
+            updated_scenes_by_id[sid] = row
+            act_total += new_frames + int(row.get("holdFrames") or 0)
+
+        cut_path.write_text(json.dumps(cut, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        summary[f"act{act_no}_frames"] = act_total
+
+    # Sync master src/data/cut.json for updated scenes
+    master_path = lec_dir / "src" / "data" / "cut.json"
+    if master_path.is_file():
+        master = json.loads(master_path.read_text(encoding="utf-8"))
+        master["scenes"] = [updated_scenes_by_id.get(s["id"], s) for s in master["scenes"]]
+        master_path.write_text(json.dumps(master, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # Optionally update worktree intake/<id>/{voice-manifest,word-timings}.json (supporting partial-act pilot merges!)
+    if write_intake:
+        intake_vm_p = intake_dir / "voice-manifest.json"
+        if intake_vm_p.is_file() and len(vm_new.get("cues", [])) < 84:
+            merged_vm = json.loads(intake_vm_p.read_text(encoding="utf-8"))
+            merged_vm["cues"] = [vm_by_id.get(c["id"], c) for c in merged_vm["cues"]]
+            merged_vm["total_frames"] = sum(int(c["frames"]) for c in merged_vm["cues"])
+            merged_vm["total_seconds"] = round(sum(float(c["seconds"]) for c in merged_vm["cues"]), 4)
+            merged_vm["model"] = vm_new.get("model", merged_vm.get("model"))
+        else:
+            merged_vm = vm_new
+        intake_vm_p.write_text(json.dumps(merged_vm, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+        intake_wt_p = intake_dir / "word-timings.json"
+        if intake_wt_p.is_file() and len(wt_new.get("cues", [])) < 84:
+            merged_wt = json.loads(intake_wt_p.read_text(encoding="utf-8"))
+            merged_wt["cues"] = [wt_by_id.get(c["id"], c) for c in merged_wt["cues"]]
+            merged_wt["total_frames"] = sum(int(c["frames"]) for c in merged_wt["cues"])
+            merged_wt["aligner"] = wt_new.get("aligner", merged_wt.get("aligner"))
+        else:
+            merged_wt = wt_new
+        intake_wt_p.write_text(json.dumps(merged_wt, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+    return summary
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sp_wav = sub.add_parser("build-act-wavs", help="为指定讲次生成帧级精确 48kHz acts/act1..7.wav")
     sp_wav.add_argument("lectures", nargs="+", help="讲次 ID 列表（如 l09 l10 ... l17）")
+    sp_wav.add_argument("--voice-dir", type=Path, default=None, help="可选：覆盖语音目录（仅单讲时生效，如隔离样片目录）")
+    sp_wav.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅构建指定分幕（如 --acts 1）")
     sp_wav.add_argument("--force", action="store_true", help="强制重建已存在的 act*.wav")
     sp_wav.add_argument("--workers", type=int, default=4, help="并发处理讲次数（默认 4）")
 
@@ -455,10 +662,21 @@ def main(argv: list[str] | None = None) -> int:
     sp_scaf.add_argument("--no-link-node-modules", action="store_true", help="跳过 node_modules 软链")
     sp_scaf.add_argument("--no-act-wavs", action="store_true", help="跳过检查/构建 acts/act1..7.wav")
 
+    sp_re = sub.add_parser("realign", help="零改动动画源码，按新 voice-manifest 与 Vertex word-timings 重映 cut.json")
+    sp_re.add_argument("lecture", help="讲次 ID（如 l09..l17）")
+    sp_re.add_argument("--worktree", type=Path, default=ROOT, help="目标 worktree 根目录")
+    sp_re.add_argument("--voice-manifest", type=Path, required=True, help="新 voice-manifest.json 路径")
+    sp_re.add_argument("--word-timings", type=Path, required=True, help="新 Vertex word-timings.json 路径")
+    sp_re.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅重映指定分幕（默认 1..7）")
+    sp_re.add_argument("--write-intake", action="store_true", help="同步将新清单写入该 worktree 的 intake/<id>/")
+
     a = p.parse_args(argv)
     if a.cmd == "build-act-wavs":
         with ThreadPoolExecutor(max_workers=max(1, min(a.workers, len(a.lectures)))) as pool:
-            futs = [(lec, pool.submit(build_act_wavs, lec, force=a.force)) for lec in a.lectures]
+            futs = [
+                (lec, pool.submit(build_act_wavs, lec, voice_dir=a.voice_dir, acts=a.acts, force=a.force))
+                for lec in a.lectures
+            ]
             for lec, fut in futs:
                 wavs = fut.result()
                 print(f"[act-wavs] {lec}: {len(wavs)} acts ready -> {wavs[0].parent}")
@@ -475,6 +693,18 @@ def main(argv: list[str] | None = None) -> int:
             ensure_act_wavs=not a.no_act_wavs,
         )
         print(f"[scaffold] {a.lecture} ready -> {out_dir}")
+        return 0
+
+    if a.cmd == "realign":
+        res = realign_cuts(
+            a.lecture,
+            worktree_root=a.worktree,
+            voice_manifest_path=a.voice_manifest,
+            word_timings_path=a.word_timings,
+            acts=a.acts,
+            write_intake=a.write_intake,
+        )
+        print(f"[realign] {a.lecture}: {json.dumps(res, ensure_ascii=False)}")
         return 0
     return 0
 

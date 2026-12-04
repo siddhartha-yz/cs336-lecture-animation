@@ -19,18 +19,40 @@ from gemini_tts import (
     build_auth_headers,
     build_generate_content_url,
     load_dotenv,
+    measure_integrated_lufs,
+    normalize_audio_file,
     parse_retry_delay,
     resolve_vertex_location,
     resolve_vertex_project,
 )
 
 DEFAULT_MODEL = "lyria-3-clip-preview"
+DEFAULT_TARGET_BGM_LUFS = -13.5
+STYLE_3B1B_GUARDRAIL = (
+    "Minimalist, restrained instrumental background music in the style of 3Blue1Brown mathematics and computer science explainers. "
+    "Warm felt piano arpeggios, soft muted electric piano chords, delicate pizzicato acoustic strings, subtle warm cello harmonic bed, "
+    "90-98 BPM, full ~3-minute continuous track. Strictly instrumental, NO drums, NO percussion, NO vocals, NO sudden loud swells."
+)
 DEFAULT_PROMPT = (
     "Minimalist, restrained instrumental background music inspired by 3Blue1Brown mathematics explainers. "
     "Warm felt piano arpeggios, soft muted cello harmonic bed, subtle pulse at 84 BPM, D minor. "
     "Clean, calm, scholarly, spacious enough to sit quietly underneath a professor's spoken lecture. "
     "Purely instrumental, no vocals, no lyrics, no drums, no sudden loud swells."
 )
+
+
+def apply_3b1b_recipe(prompt_text: str) -> str:
+    """Enforce L02-L08 3B1B warm felt-piano, zero-drums, ~3-minute instrumental constraints."""
+    base = (prompt_text or DEFAULT_PROMPT).strip()
+    low = base.lower()
+    additions = []
+    if "felt piano" not in low:
+        additions.append("Warm felt piano arpeggios, soft muted electric piano chords, delicate pizzicato acoustic strings, subtle warm cello harmonic bed.")
+    if "no drums" not in low and "no percussion" not in low:
+        additions.append("Strictly instrumental, NO drums, NO percussion, NO vocals, NO sudden loud swells.")
+    if "3-minute" not in low and "3 minute" not in low and "three minute" not in low:
+        additions.append("Full ~3-minute continuous restrained instrumental composition with spacious midrange for spoken lecture.")
+    return (base + " " + " ".join(additions)).strip() if additions else base
 
 
 def build_music_payload(prompt_text):
@@ -168,6 +190,9 @@ def main():
     p.add_argument("--music-file", type=Path, help="可选：跳过 API 直接使用本地已有配乐文件（如从 Gemini/AI Studio 网页版导出的 Lyria 音频）")
     p.add_argument("--music-json", type=Path, help="可选：按 intake/<id>/music.json 批量生成全部乐章 BGM（已存在的非空文件自动复用跳过）")
     p.add_argument("--force", action="store_true", help="配合 --music-json 强制覆盖重生成已有乐章")
+    p.add_argument("--style-3b1b", action="store_true", help="强制附加 L02–L08 3B1B 柔和毡钢琴/无鼓点/~3分钟长轨约束")
+    p.add_argument("--target-lufs", type=float, default=None, help="可选：将产出 BGM 透明线性归一至指定 LUFS（推荐 -13.5 对齐 L08）")
+    p.add_argument("--min-seconds", type=float, default=0.0, help="可选：若生成时长低于该秒数则最多自动重试 2 次并保留最长轨（如 120）")
     p.add_argument("--backend", choices=("aistudio", "vertex"), default=DEFAULT_BACKEND, help="API 后端：aistudio（默认，GEMINI_API_KEY）或 vertex（Vertex AI / GCP 账单）")
     p.add_argument("--project", default=None, help="Vertex AI 使用的 GCP Project ID（缺省读取 VERTEX_PROJECT / GCP_PROJECT / gcloud config）")
     p.add_argument("--location", default=None, help=f"Vertex AI 区域（默认 {DEFAULT_VERTEX_LOCATION}）")
@@ -183,15 +208,18 @@ def main():
     if a.backend == "vertex" and not a.music_file:
         vertex_project = resolve_vertex_project(a.project)
 
+    def _effective_prompt(raw_p):
+        return apply_3b1b_recipe(raw_p) if a.style_3b1b else raw_p
+
     if a.plan:
         extra = f" project={vertex_project} location={vertex_location}" if a.backend == "vertex" else ""
-        print(f"backend={a.backend}{extra} model={a.model} out={a.out} name={a.name} music_db={a.music_db}dB")
+        print(f"backend={a.backend}{extra} model={a.model} out={a.out} name={a.name} music_db={a.music_db}dB target_lufs={a.target_lufs} style_3b1b={a.style_3b1b}")
         if a.music_json:
             cfg = json.loads(a.music_json.read_text(encoding="utf-8"))
             for t in cfg.get("tracks", []):
-                print(f"- {Path(t['file']).name} ({t.get('role', '')}): {t['prompt'][:80]}")
+                print(f"- {Path(t['file']).name} ({t.get('role', '')}): {_effective_prompt(t['prompt'])[:100]}")
         else:
-            print(f"prompt={a.prompt}")
+            print(f"prompt={_effective_prompt(a.prompt)}")
         return
 
     def _resolve_auth():
@@ -203,6 +231,48 @@ def main():
         if not api_key:
             p.exit(1, "缺少 GEMINI_API_KEY：请写入仓库根目录 .env 或设置环境变量\n")
         return api_key, None
+
+    def _generate_one(api_key, token_provider, prompt_text, out_dir, stem):
+        eff_prompt = _effective_prompt(prompt_text)
+        best = None
+        max_tries = 3 if (a.min_seconds and a.min_seconds > 0) else 1
+        for attempt in range(1, max_tries + 1):
+            p_try = eff_prompt if attempt == 1 else (eff_prompt + " Extend into a full 3-minute continuous minimalist chamber piece.")
+            audio_bytes, mime, notes = call_lyria(
+                api_key,
+                a.model,
+                p_try,
+                backend=a.backend,
+                project=vertex_project,
+                location=vertex_location,
+                token_provider=token_provider,
+            )
+            ext = ext_from_mime(mime)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            cand_path = out_dir / f".{stem}.try{attempt}{ext}"
+            cand_path.write_bytes(audio_bytes)
+            sec = probe_duration(cand_path)
+            if best is None or sec > best[0]:
+                if best is not None and best[1].exists():
+                    best[1].unlink()
+                best = (sec, cand_path, mime, notes, len(audio_bytes))
+            else:
+                cand_path.unlink(missing_ok=True)
+            if not a.min_seconds or sec >= a.min_seconds:
+                break
+            print(f"[lyria short {attempt}/{max_tries}] {stem}: {sec:.1f}s < {a.min_seconds:.0f}s，重试更长曲目...", flush=True)
+        sec, best_tmp, mime, notes, nbytes = best
+        ext = ext_from_mime(mime)
+        music_path = out_dir / f"{stem}{ext}"
+        best_tmp.replace(music_path)
+        lufs = None
+        if a.target_lufs is not None:
+            lufs = normalize_audio_file(music_path, target_lufs=a.target_lufs)
+            nbytes = music_path.stat().st_size
+            sec = probe_duration(music_path)
+        else:
+            lufs = measure_integrated_lufs(music_path)
+        return music_path, sec, nbytes, mime, notes, lufs
 
     if a.music_json:
         cfg = json.loads(a.music_json.read_text(encoding="utf-8"))
@@ -228,27 +298,17 @@ def main():
                     "reused": True,
                 })
                 continue
-            audio_bytes, mime, notes = call_lyria(
-                api_key,
-                a.model,
-                t["prompt"],
-                backend=a.backend,
-                project=vertex_project,
-                location=vertex_location,
-                token_provider=token_provider,
-            )
-            ext = ext_from_mime(mime)
-            music_path = a.out / f"{stem}{ext}"
-            music_path.write_bytes(audio_bytes)
-            seconds = probe_duration(music_path)
-            print(f"[lyria] {music_path} ({seconds:.2f}s, {len(audio_bytes):,} B, {mime})", flush=True)
+            music_path, seconds, nbytes, mime, notes, lufs = _generate_one(api_key, token_provider, t["prompt"], a.out, stem)
+            lufs_tag = f", {lufs:.1f} LUFS" if lufs is not None else ""
+            print(f"[lyria] {music_path} ({seconds:.2f}s, {nbytes:,} B, {mime}{lufs_tag})", flush=True)
             records.append({
                 "role": t.get("role", stem),
                 "file": music_path.name,
                 "acts": t.get("acts", []),
                 "mime_type": mime,
                 "seconds": round(seconds, 3),
-                "bytes": len(audio_bytes),
+                "bytes": nbytes,
+                "lufs": round(lufs, 2) if lufs is not None else None,
                 "notes": notes,
                 "reused": False,
             })
@@ -256,6 +316,8 @@ def main():
             "engine": "gemini-lyria",
             "backend": a.backend,
             "model": a.model,
+            "style_3b1b": bool(a.style_3b1b),
+            "target_lufs": a.target_lufs,
             "tracks": records,
         }
         (a.out / "music-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -267,33 +329,22 @@ def main():
             p.exit(1, f"找不到本地配乐文件：{music_path}\n")
     else:
         api_key, token_provider = _resolve_auth()
-        audio_bytes, mime, notes = call_lyria(
-            api_key,
-            a.model,
-            a.prompt,
-            backend=a.backend,
-            project=vertex_project,
-            location=vertex_location,
-            token_provider=token_provider,
-        )
-        ext = ext_from_mime(mime)
-        a.out.mkdir(parents=True, exist_ok=True)
-        music_path = a.out / f"{a.name}{ext}"
-        music_path.write_bytes(audio_bytes)
-        seconds = probe_duration(music_path)
+        music_path, seconds, nbytes, mime, notes, lufs = _generate_one(api_key, token_provider, a.prompt, a.out, a.name)
         manifest = {
             "engine": "gemini-lyria",
             "backend": a.backend,
             "model": a.model,
-            "prompt": a.prompt,
+            "prompt": _effective_prompt(a.prompt),
             "mime_type": mime,
             "file": music_path.name,
-            "bytes": len(audio_bytes),
+            "bytes": nbytes,
             "seconds": round(seconds, 3),
+            "lufs": round(lufs, 2) if lufs is not None else None,
             "notes": notes,
         }
         (a.out / "music-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"[lyria] {music_path} ({seconds:.2f}s, {len(audio_bytes):,} B, {mime})")
+        lufs_tag = f", {lufs:.1f} LUFS" if lufs is not None else ""
+        print(f"[lyria] {music_path} ({seconds:.2f}s, {nbytes:,} B, {mime}{lufs_tag})")
 
     if a.mix_video:
         target = a.mix_out or a.mix_video.with_name(a.mix_video.stem + "-bgm.mp4")
