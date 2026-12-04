@@ -61,6 +61,9 @@ class GcpWorkstationTests(unittest.TestCase):
     def test_startup_script_idempotency_and_idle_auto_shutdown(self):
         script = gcp_vm.render_startup_script(idle_minutes=45, recommended_native_workers=12)
         for token in (
+            "bubblewrap",
+            "/etc/apparmor.d/bwrap",
+            "apparmor_parser -r /etc/apparmor.d/bwrap",
             "ffmpeg",
             "fonts-noto-cjk",
             "fonts-wqy-zenhei",
@@ -88,19 +91,19 @@ class GcpWorkstationTests(unittest.TestCase):
             with self.assertRaises(ValueError, msg=f"Should reject {bad}"):
                 gcp_vm.assert_safe_sync_relpath(bad)
 
-        # 2. Exclude regex must match .env, .env.local, *.pem, *.key, credentials.json and NOT normal media
+        # 2. Exclude regex must match .env, .env.local, *.pem, *.key, credentials.json via re.match (gcloud rsync semantics)
         pat = re.compile(gcp_vm.SECRET_EXCLUDE_REGEX)
-        for secret in (".env", "sub/.env", ".env.local", "keys/id.pem", "priv.key", "gcp-credentials.json", "service-account.json"):
-            self.assertIsNotNone(pat.search(secret), f"Regex must exclude {secret}")
+        for secret in (".env", "sub/.env", ".env.local", "sub/.env.local", "keys/id.pem", "priv.key", "sub/gcp-credentials.json", "service-account.json", "sub/tmp/cache.bin"):
+            self.assertIsNotNone(pat.match(secret), f"Regex must exclude via re.match: {secret}")
         for normal in ("l07/act-01.wav", "l07/bgm-01.mp3", "CS336-L07-audio-music-outputs.zip"):
-            self.assertIsNone(pat.search(normal), f"Regex must not exclude {normal}")
+            self.assertIsNone(pat.match(normal), f"Regex must not exclude {normal}")
 
-        # 3. Sync-down default regex keeps *-full*.mp4 and excludes secrets & non-full clips
+        # 3. Sync-down default regex keeps *-full*.mp4 (top-level or per-lecture) and excludes secrets & non-full clips (including subdirs)
         down_pat = re.compile(gcp_vm.NON_FULL_MP4_EXCLUDE_REGEX)
-        self.assertIsNone(down_pat.search("l07-40m-full.mp4"))
-        self.assertIsNone(down_pat.search("l07-40m-full-bgm.mp4"))
-        self.assertIsNotNone(down_pat.search("l07-40m-act1.mp4"))
-        self.assertIsNotNone(down_pat.search(".env"))
+        for keep in ("l07-40m-full.mp4", "l07-40m-full-bgm.mp4", "l07/l07-40m-full.mp4", "l07/l07-40m-full-bgm.mp4"):
+            self.assertIsNone(down_pat.match(keep), f"Regex must keep {keep}")
+        for skip in ("l07-40m-act1.mp4", "l07/l07-40m-act2.mp4", "sub/shot01.mp4", ".env", "sub/.env"):
+            self.assertIsNotNone(down_pat.match(skip), f"Regex must exclude {skip}")
 
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
