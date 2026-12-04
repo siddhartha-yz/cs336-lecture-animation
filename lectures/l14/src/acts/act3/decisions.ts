@@ -12,7 +12,7 @@ export function shields(g: Stage,b: Clock) {
     g.path(rim,c,5,mix(.58,1,a),true);
     g.path(rim.map(([px,py])=>[mix(x,px,.95),mix(435,py,.95)]),c,1.4,.68,true);
     text(g,names[i],x,175,39,c);
-    anchor(g,labels[i],x,733,28);
+    anchor(g,labels[i],[430,960,1490][i],733,25);
   });
   // The full set of distinct data survives; redundant passes through the chip recede.
   const [gpu,recall,exam]=activation;

@@ -64,9 +64,9 @@ export function question(g: Stage,b: Clock) {
   g.glass([1296,374,373,190],P.lightCyan,mix(.62,1,query));
   text(g,'Have I Seen This',1482,438,38,P.white,mix(.57,1,query),'question');
   text(g,'Paragraph Before?',1482,500,38,P.white,mix(.57,1,query),'question');
-  anchor(g,'海量段落流 · Billions of Paragraphs',438,748,28);
-  anchor(g,'定长共享位表 · Tiny Shared Bit Array',967,748,28);
-  anchor(g,'单边误差？ · What One-Sided Tradeoff?',1482,748,28);
+  anchor(g,'海量段落流 · Billions of Paragraphs',395,748,22);
+  anchor(g,'定长共享位表 · Tiny Shared Bit Array',955,748,22);
+  anchor(g,'单边误差？ · What One-Sided Tradeoff?',1525,748,22);
 }
 
 const inserts=[

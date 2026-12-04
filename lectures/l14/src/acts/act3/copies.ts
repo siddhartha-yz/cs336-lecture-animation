@@ -54,9 +54,12 @@ export function passages(g: Stage, b: Clock) {
   }
   text(g,'≠',960,440,48,P.coral,comma,'formula');
   g.line([1457,413,1457,458],P.gold,2.8,swap,true);
-  anchor(g,'跨页复用 · Shared Licenses & Footers',463,690,26);
-  anchor(g,'1 个逗号破坏相等 · A Comma Breaks Equality',960,690,25);
-  anchor(g,'模板换国名 · Ad Templates Swap Entities',1457,690,26);
+  anchor(g,'跨页复用',463,672,24);
+  text(g,'Shared Licenses & Footers',463,706,22,P.gloss);
+  anchor(g,'1 个逗号破坏相等',960,672,24);
+  text(g,'A Comma Breaks Equality',960,706,22,P.gloss);
+  anchor(g,'模板换国名',1457,672,24);
+  text(g,'Ad Templates Swap Entities',1457,706,22,P.gloss);
   text(g,'Whole-page equality misses these copies',960,777,32,P.coral,on(b,'miss'));
 }
 
