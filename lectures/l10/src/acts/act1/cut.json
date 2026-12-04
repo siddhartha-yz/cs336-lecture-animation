@@ -16,22 +16,122 @@
     {
       "id": "prompt_waits_for_an_answer",
       "kind": "body",
-      "title": "prompt waits for an answer",
-      "apparatus": "lanes",
+      "title": "一次训练，每日推理",
+      "apparatus": "course-strip-frozen-weights-cost-ledger",
       "frames": 1836,
       "stableFrames": [
-        860,
-        1561
+        274,
+        1009,
+        1400,
+        1813
       ],
       "cues": {
-        "focus": 820,
+        "lecture": 69,
+        "scaling": 369,
+        "today": 442,
+        "inference": 591,
+        "trained": 749,
+        "weights": 820,
+        "frozen": 855,
+        "prompt": 939,
+        "response": 1047,
+        "fast": 1089,
+        "importance": 1454,
+        "training": 1622,
+        "once": 1719,
+        "daily": 1779,
+        "day": 1811,
         "speechEnd": 1836
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "lecture",
+          "word": "Lecture",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "today",
+          "word": "today",
+          "wordFrame": 442,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trained",
+          "word": "trained",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
           "word": "weights",
           "wordFrame": 820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frozen",
+          "word": "frozen",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "response",
+          "word": "response",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "fast",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "importance",
+          "word": "importance",
+          "wordFrame": 1454,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "Training",
+          "wordFrame": 1622,
+          "kind": "highlight"
+        },
+        {
+          "cue": "once",
+          "word": "one-time",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "daily",
+          "word": "repeated",
+          "wordFrame": 1779,
+          "kind": "number"
+        },
+        {
+          "cue": "day",
+          "word": "day",
+          "wordFrame": 1811,
           "kind": "highlight"
         }
       ],
@@ -86,22 +186,129 @@
     {
       "id": "generation_inside_training",
       "kind": "body",
-      "title": "generation inside training",
-      "apparatus": "lanes",
+      "title": "推理走进训练回路",
+      "apparatus": "workload-tracks-rollout-verifier",
       "frames": 1940,
       "stableFrames": [
-        919,
-        1649
+        500,
+        980,
+        1540,
+        1810
       ],
       "cues": {
-        "focus": 879,
+        "model": 66,
+        "work": 299,
+        "inference": 476,
+        "chat": 573,
+        "code": 615,
+        "agents": 745,
+        "offline": 879,
+        "evaluation": 1053,
+        "answers": 1197,
+        "training": 1293,
+        "reinforcement": 1365,
+        "rollouts": 1479,
+        "score": 1587,
+        "update": 1677,
+        "weights": 1713,
+        "stack": 1905,
         "speechEnd": 1940
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 66,
+          "kind": "highlight"
+        },
+        {
+          "cue": "work",
+          "word": "people",
+          "wordFrame": 299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "Inference",
+          "wordFrame": 476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chat",
+          "word": "chatbots",
+          "wordFrame": 573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "code",
+          "wordFrame": 615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agents",
+          "word": "autonomous",
+          "wordFrame": 745,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offline",
           "word": "offline",
           "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evaluation",
+          "word": "evaluation",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answers",
+          "word": "answers",
+          "wordFrame": 1197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reinforcement",
+          "word": "reinforcement",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rollouts",
+          "word": "rollouts",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "trajectories",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "update",
+          "wordFrame": 1677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "word": "stack",
+          "wordFrame": 1905,
           "kind": "highlight"
         }
       ],
@@ -156,22 +363,115 @@
     {
       "id": "four_days_of_tokens",
       "kind": "body",
-      "title": "four days of tokens",
-      "apparatus": "lanes",
+      "title": "四天的词元量",
+      "apparatus": "daily-token-staircase-and-intersection",
       "frames": 1735,
       "stableFrames": [
-        827,
-        1475
+        480,
+        852,
+        1278,
+        1717
       ],
       "cues": {
-        "focus": 787,
+        "scale": 69,
+        "numbers": 183,
+        "provider": 249,
+        "daily": 401,
+        "day": 525,
+        "reference": 647,
+        "total": 787,
+        "rate": 943,
+        "matches": 1053,
+        "four": 1247,
+        "raw": 1371,
+        "flops": 1539,
+        "tomorrow": 1574,
+        "again": 1711,
         "speechEnd": 1735
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "scale",
+          "word": "scale",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numbers",
+          "word": "numbers",
+          "wordFrame": 183,
+          "kind": "highlight"
+        },
+        {
+          "cue": "provider",
+          "word": "OpenAI",
+          "wordFrame": 249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "daily",
+          "word": "eight",
+          "wordFrame": 401,
+          "kind": "number"
+        },
+        {
+          "cue": "day",
+          "word": "day",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "DeepSeek",
+          "wordFrame": 647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
           "word": "thirty-two",
           "wordFrame": 787,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "serving",
+          "wordFrame": 943,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matches",
+          "word": "matches",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1247,
+          "kind": "number"
+        },
+        {
+          "cue": "raw",
+          "word": "raw",
+          "wordFrame": 1371,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "FLOPs",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tomorrow",
+          "word": "tomorrow",
+          "wordFrame": 1574,
+          "kind": "highlight"
+        },
+        {
+          "cue": "again",
+          "word": "again",
+          "wordFrame": 1711,
           "kind": "highlight"
         }
       ],
@@ -231,22 +531,122 @@
     {
       "id": "reader_and_agent",
       "kind": "body",
-      "title": "reader and agent",
-      "apparatus": "lanes",
+      "title": "人眼与智能体",
+      "apparatus": "visible-output-hidden-token-trace",
       "frames": 1823,
       "stableFrames": [
-        862,
-        1550
+        510,
+        810,
+        1410,
+        1796
       ],
       "cues": {
-        "focus": 822,
+        "chatbot": 288,
+        "agentic": 348,
+        "generation": 516,
+        "pace": 612,
+        "reading": 660,
+        "ceiling": 972,
+        "query": 1122,
+        "reason": 1170,
+        "call": 1260,
+        "inspect": 1350,
+        "loop": 1434,
+        "answer": 1518,
+        "tokens": 1662,
+        "compute": 1740,
+        "bound": 1804,
         "speechEnd": 1823
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "so",
-          "wordFrame": 822,
+          "cue": "chatbot",
+          "word": "chatbots",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agentic",
+          "word": "agentic",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generation",
+          "word": "generation",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pace",
+          "word": "pace",
+          "wordFrame": 612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reading",
+          "word": "reading",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ceiling",
+          "word": "shatters",
+          "wordFrame": 972,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "query",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "thinks",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "call",
+          "word": "calls",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspects",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loop",
+          "word": "loops",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "human",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "bound",
+          "wordFrame": 1804,
           "kind": "highlight"
         }
       ],
@@ -311,22 +711,115 @@
     {
       "id": "where_inference_runs",
       "kind": "body",
-      "title": "where inference runs",
-      "apparatus": "lanes",
+      "title": "请求在哪里运行",
+      "apparatus": "provider-ports-and-engine-clock",
       "frames": 1939,
       "stableFrames": [
-        889,
-        1648
+        496,
+        950,
+        1510,
+        1908
       ],
       "cues": {
-        "focus": 849,
+        "ecosystem": 125,
+        "closed": 358,
+        "fleet": 427,
+        "provider": 557,
+        "open": 711,
+        "engines": 849,
+        "vllm": 966,
+        "sglang": 1166,
+        "nvidia": 1302,
+        "tensorrt": 1347,
+        "llama": 1600,
+        "cpu": 1767,
+        "ten": 1807,
+        "speed": 1857,
         "speechEnd": 1939
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "ecosystem",
+          "word": "huge ecosystem",
+          "wordFrame": 125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closed",
+          "word": "Closed",
+          "wordFrame": 358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fleet",
+          "word": "massive fleets",
+          "wordFrame": 427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "provider",
+          "word": "dedicated",
+          "wordFrame": 557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "open-weight",
+          "wordFrame": 711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engines",
           "word": "different engines",
           "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vllm",
+          "word": "vLLM",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sglang",
+          "word": "SGLang",
+          "wordFrame": 1166,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvidia",
+          "word": "NVIDIA",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensorrt",
+          "word": "TensorRT-LLM",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "llama dot C P P",
+          "wordFrame": 1600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cpu",
+          "word": "CPU",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "Even",
+          "wordFrame": 1807,
+          "kind": "number"
+        },
+        {
+          "cue": "speed",
+          "word": "speedup",
+          "wordFrame": 1857,
           "kind": "highlight"
         }
       ],
@@ -386,22 +879,108 @@
     {
       "id": "first_visible_token",
       "kind": "body",
-      "title": "first visible token",
-      "apparatus": "lanes",
+      "title": "第一枚可读的词元",
+      "apparatus": "first-token-caliper-and-reader",
       "frames": 1497,
       "stableFrames": [
-        727,
-        1272
+        612,
+        857,
+        1000,
+        1473
       ],
       "cues": {
-        "focus": 687,
+        "fast": 101,
+        "define": 307,
+        "metric": 475,
+        "ttft": 591,
+        "wait": 747,
+        "send": 789,
+        "query": 821,
+        "first": 933,
+        "interactive": 997,
+        "blank": 1149,
+        "stream": 1361,
+        "read": 1407,
+        "generate": 1455,
         "speechEnd": 1497
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "how",
-          "wordFrame": 687,
+          "cue": "fast",
+          "word": "fast",
+          "wordFrame": 101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "define",
+          "word": "define",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "metric",
+          "word": "metric",
+          "wordFrame": 475,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ttft",
+          "word": "TTFT",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "waits",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "word": "sending",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "query",
+          "wordFrame": 821,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "appears",
+          "wordFrame": 933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interactive",
+          "word": "interactive",
+          "wordFrame": 997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blank",
+          "word": "blank",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "streaming",
+          "wordFrame": 1361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "reading",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generate",
+          "word": "generating",
+          "wordFrame": 1455,
           "kind": "highlight"
         }
       ],
@@ -456,22 +1035,115 @@
     {
       "id": "two_rates_one_stream",
       "kind": "body",
-      "title": "two rates one stream",
-      "apparatus": "lanes",
+      "title": "两种分母",
+      "apparatus": "inter-token-caliper-and-concurrent-window",
       "frames": 1776,
       "stableFrames": [
-        844,
-        1510
+        450,
+        874,
+        1325,
+        1754
       ],
       "cues": {
-        "focus": 804,
+        "latency": 267,
+        "throughput": 321,
+        "seconds": 414,
+        "individual": 486,
+        "stream": 684,
+        "total": 840,
+        "concurrent": 960,
+        "server": 1009,
+        "offline": 1086,
+        "petabyte": 1230,
+        "finish": 1416,
+        "reader": 1518,
+        "answer": 1621,
+        "low": 1747,
         "speechEnd": 1776
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "measures",
-          "wordFrame": 804,
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seconds",
+          "word": "seconds",
+          "wordFrame": 414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "individual",
+          "word": "individual",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "tokens",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 840,
+          "kind": "number"
+        },
+        {
+          "cue": "concurrent",
+          "word": "concurrent",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "server",
+          "word": "server",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offline",
+          "word": "running",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "petabyte",
+          "word": "petabyte",
+          "wordFrame": 1230,
+          "kind": "number"
+        },
+        {
+          "cue": "finish",
+          "word": "throughput",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reader",
+          "word": "interactive",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "answer",
+          "wordFrame": 1621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "latency",
+          "wordFrame": 1747,
           "kind": "highlight"
         }
       ],
@@ -536,22 +1208,108 @@
     {
       "id": "missing_sequence_axis",
       "kind": "question",
-      "title": "missing sequence axis",
-      "apparatus": "lanes",
+      "title": "同一模型，为何不能并行生成？",
+      "apparatus": "paired-transformers-and-unknown-slots",
       "frames": 1913,
       "stableFrames": [
-        893,
-        1626
+        490,
+        926,
+        1400,
+        1908
       ],
       "cues": {
-        "focus": 853,
+        "puzzle": 129,
+        "train": 297,
+        "sequence": 465,
+        "model": 561,
+        "parallel": 606,
+        "matmul": 749,
+        "gpu": 897,
+        "inference": 990,
+        "weights": 1207,
+        "shape": 1299,
+        "prompt": 1473,
+        "question": 1661,
+        "positions": 1845,
         "speechEnd": 1913
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "saturates",
-          "wordFrame": 853,
+          "cue": "puzzle",
+          "word": "puzzle",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "supervised",
+          "wordFrame": 297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "sequences",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "Transformer",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "word": "matrix",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPU",
+          "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "At",
+          "wordFrame": 990,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weight",
+          "wordFrame": 1207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "shape",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "What",
+          "wordFrame": 1661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positions",
+          "word": "positions",
+          "wordFrame": 1845,
           "kind": "highlight"
         }
       ],
@@ -617,22 +1375,122 @@
     {
       "id": "known_text_unknown_text",
       "kind": "body",
-      "title": "known text unknown text",
-      "apparatus": "lanes",
+      "title": "已知输入与尚未采出的输入",
+      "apparatus": "causal-mask-and-sample-feedback",
       "frames": 1791,
       "stableFrames": [
-        799,
-        1522
+        568,
+        1005,
+        1352,
+        1759
       ],
       "cues": {
-        "focus": 759,
+        "training": 273,
+        "known": 315,
+        "disk": 435,
+        "mask": 537,
+        "together": 759,
+        "forward": 867,
+        "parallel": 987,
+        "generation": 1046,
+        "autoregressive": 1179,
+        "sample": 1287,
+        "input": 1389,
+        "next": 1467,
+        "resample": 1533,
+        "needed": 1587,
+        "sequential": 1719,
         "speechEnd": 1791
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "known",
+          "word": "token",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disk",
+          "word": "disk",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mask",
+          "word": "mask",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "together",
           "word": "simultaneously",
           "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generation",
+          "word": "During",
+          "wordFrame": 1046,
+          "kind": "highlight"
+        },
+        {
+          "cue": "autoregressive",
+          "word": "autoregressive",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "input",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "one",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resample",
+          "word": "sample",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "needed",
+          "word": "input",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequential",
+          "word": "sequential",
+          "wordFrame": 1719,
           "kind": "highlight"
         }
       ],
@@ -697,22 +1555,122 @@
     {
       "id": "red_dimension_disappears",
       "kind": "body",
-      "title": "red dimension disappears",
-      "apparatus": "lanes",
+      "title": "消失的红色维度",
+      "apparatus": "indexed-dot-product-and-retained-axes",
       "frames": 1931,
       "stableFrames": [
-        920,
-        1641
+        545,
+        885,
+        1370,
+        1891
       ],
       "cues": {
-        "focus": 880,
+        "notation": 216,
+        "book": 312,
+        "input": 510,
+        "d": 636,
+        "weight": 660,
+        "sharedD": 708,
+        "output": 792,
+        "red": 930,
+        "both": 1128,
+        "sum": 1230,
+        "dot": 1320,
+        "vanishes": 1422,
+        "black": 1528,
+        "intact": 1716,
+        "sharing": 1860,
         "speechEnd": 1931
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "In",
-          "wordFrame": 880,
+          "cue": "notation",
+          "word": "notation",
+          "wordFrame": 216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "book",
+          "word": "Scaling",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "batch-by-sequence-by-model",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d",
+          "word": "D",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "weight",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharedD",
+          "word": "D",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "produce",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "red",
+          "word": "red",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "both",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "summed",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dot",
+          "word": "dot",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vanishes",
+          "word": "vanishes",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "black",
+          "word": "Black",
+          "wordFrame": 1528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intact",
+          "word": "intact",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharing",
+          "word": "sharing",
+          "wordFrame": 1860,
           "kind": "highlight"
         }
       ],
@@ -772,22 +1730,115 @@
     {
       "id": "blue_dimension_survives",
       "kind": "body",
-      "title": "blue dimension survives",
-      "apparatus": "lanes",
+      "title": "保留下来的蓝色维度",
+      "apparatus": "four-independent-batch-pairs",
       "frames": 1718,
       "stableFrames": [
-        769,
-        1460
+        454,
+        854,
+        1305,
+        1699
       ],
       "cues": {
-        "focus": 729,
+        "color": 69,
+        "blue": 219,
+        "batch": 387,
+        "operands": 507,
+        "pair": 554,
+        "survives": 729,
+        "output": 831,
+        "shared": 1035,
+        "independent": 1155,
+        "dot": 1209,
+        "sequence": 1329,
+        "remember": 1467,
+        "attention": 1551,
+        "bottleneck": 1689,
         "speechEnd": 1718
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "color",
+          "word": "color",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blue",
+          "word": "blue",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "B",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "operands",
+          "word": "operands",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "paired",
+          "wordFrame": 554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "survives",
           "word": "survives",
           "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independent",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dot",
+          "word": "dot",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "sequence",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remember",
+          "word": "blue",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bottleneck",
+          "word": "bottleneck",
+          "wordFrame": 1689,
           "kind": "highlight"
         }
       ],
@@ -847,23 +1898,130 @@
     {
       "id": "block_shapes_set_the_stage",
       "kind": "body",
-      "title": "block shapes set the stage",
-      "apparatus": "lanes",
+      "title": "一个 Transformer 块的形状",
+      "apparatus": "attention-and-gated-mlp-circuit",
       "frames": 1982,
       "stableFrames": [
-        950,
-        1685
+        560,
+        925,
+        1534,
+        1929
       ],
       "cues": {
-        "focus": 910,
+        "circuit": 150,
+        "block": 312,
+        "x": 510,
+        "attention": 606,
+        "mlp": 696,
+        "up": 744,
+        "gate": 792,
+        "down": 828,
+        "width": 1008,
+        "heads": 1140,
+        "kv": 1200,
+        "inner": 1452,
+        "four": 1512,
+        "history": 1620,
+        "query": 1800,
+        "one": 1908,
         "speechEnd": 1982
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "By",
-          "wordFrame": 910,
+          "cue": "circuit",
+          "word": "circuit",
+          "wordFrame": 150,
           "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "Transformer",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x",
+          "word": "X",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 696,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "up",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "gate",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "down",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "D",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "heads",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "K",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inner",
+          "word": "F",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1512,
+          "kind": "number"
+        },
+        {
+          "cue": "history",
+          "word": "S",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "T",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1908,
+          "kind": "number"
         }
       ],
       "captions": [

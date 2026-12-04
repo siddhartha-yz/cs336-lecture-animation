@@ -1,28 +1,36 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease} from './engraving';
+import {promptWaits, workloads} from './requests';
+import {fourDays, readerAndAgent} from './volume';
+import {servingEngines, firstToken, twoRates} from './clocks';
+import {missingAxis, knownText} from './sequence';
+import {contracting, batching} from './dimensions';
+import {blockShapes} from './block';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "prompt_waits_for_an_answer":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S01","60 fps"),
-  "generation_inside_training":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S02","60 fps"),
-  "four_days_of_tokens":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S03","60 fps"),
-  "reader_and_agent":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S04","60 fps"),
-  "where_inference_runs":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S05","60 fps"),
-  "first_visible_token":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S06","60 fps"),
-  "two_rates_one_stream":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S07","60 fps"),
-  "missing_sequence_axis":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S08","Question ?"),
-  "known_text_unknown_text":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S09","60 fps"),
-  "red_dimension_disappears":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S10","60 fps"),
-  "blue_dimension_survives":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S11","60 fps"),
-  "block_shapes_set_the_stage":(g,b)=>placeholder(g,b,"L10 \u00b7 A1S12","60 fps"),
+type Painter=(g:Stage,b:Clock)=>void | readonly [number,number];
+const scenes:Record<string,Painter>={
+  prompt_waits_for_an_answer:promptWaits,
+  generation_inside_training:workloads,
+  four_days_of_tokens:fourDays,
+  reader_and_agent:readerAndAgent,
+  where_inference_runs:servingEngines,
+  first_visible_token:firstToken,
+  two_rates_one_stream:twoRates,
+  missing_sequence_axis:missingAxis,
+  known_text_unknown_text:knownText,
+  red_dimension_disappears:contracting,
+  blue_dimension_survives:batching,
+  block_shapes_set_the_stage:blockShapes,
 };
-export const paintAct1 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct1(g:Stage,b:Clock) {
+  const carried=scenes[b.row.id](g,b);
+  // The compositor borrows the last pose for 26 frames. Keep the frozen bank and
+  // the dimension key in register; retire unrelated ink before it is borrowed.
+  const held=b.row.kind==='question', actEnd=b.row.id==='block_shapes_set_the_stage';
+  const leave=held||actEnd?1:ease((b.remaining-1)/18);
+  const enter=b.row.id==='known_text_unknown_text'?ease((b.frame-22)/12):1;
+  if(enter*leave<1)g.items.forEach((mark,i)=>{
+    const shared=carried && i>=carried[0] && i<carried[1];
+    mark.a*=enter*(shared?1:leave);
+  });
+}
