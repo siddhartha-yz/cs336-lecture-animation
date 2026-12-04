@@ -1,28 +1,27 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import type {Shot} from '../../timeline';
+import {Clock, Stage} from './drawing';
+import {diets, labor, report} from './recipes';
+import {context, prompts, provenance} from './adaptation';
+import {question, snapshot} from './snapshot';
+import {gates, walls} from './access';
+import {restrictions, rights} from './rights';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "recipe_missing":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S01","60 fps"),
-  "curation_labor":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S02","60 fps"),
-  "three_diets":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S03","60 fps"),
-  "long_document":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S04","60 fps"),
-  "tasks_become_requests":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S05","60 fps"),
-  "who_wrote_the_turn":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S06","60 fps"),
-  "train_on_internet":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S07","Question ?"),
-  "snapshot_between":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S08","60 fps"),
-  "beyond_a_link":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S09","60 fps"),
-  "polite_requests":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S10","60 fps"),
-  "shrinking_access":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S11","60 fps"),
-  "free_to_find":(g,b)=>placeholder(g,b,"L13 \u00b7 A1S12","60 fps"),
+type Table=Record<string,Shot>;
+const painters:Record<string,(g:Stage,b:Clock,table:Table)=>void>={
+  recipe_missing: report,
+  curation_labor: labor,
+  three_diets: diets,
+  long_document: context,
+  tasks_become_requests: prompts,
+  who_wrote_the_turn: provenance,
+  train_on_internet: question,
+  snapshot_between: (g,b,table)=>snapshot(g,b,table.train_on_internet),
+  beyond_a_link: walls,
+  polite_requests: gates,
+  shrinking_access: restrictions,
+  free_to_find: rights,
 };
-export const paintAct1 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct1(g:Stage,b:Clock,row:Shot,table:Table) {
+  painters[row.id](g,b,table);
+}
