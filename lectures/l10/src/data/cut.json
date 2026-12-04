@@ -10254,22 +10254,95 @@
     {
       "id": "fewer_bits_per_entry",
       "kind": "body",
-      "title": "fewer bits per entry",
-      "apparatus": "lanes",
+      "title": "每项权重占多少字节",
+      "apparatus": "packed-weight-bus",
       "frames": 2238,
       "stableFrames": [
-        1075,
-        1902
+        790,
+        1100,
+        1550,
+        1820,
+        2150
       ],
       "cues": {
-        "focus": 1035,
+        "bytes": 307,
+        "quantize": 405,
+        "bf": 687,
+        "fp": 967,
+        "intEight": 1035,
+        "nibble": 1149,
+        "bound": 1327,
+        "bus": 1491,
+        "latency": 1641,
+        "throughput": 1701,
+        "rounding": 2079,
         "speechEnd": 2238
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "bytes",
+          "word": "bytes",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quantize",
+          "word": "quantization",
+          "wordFrame": 405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bf",
+          "word": "BF16",
+          "wordFrame": 687,
+          "kind": "number"
+        },
+        {
+          "cue": "fp",
+          "word": "FP8",
+          "wordFrame": 967,
+          "kind": "number"
+        },
+        {
+          "cue": "intEight",
           "word": "INT8",
           "wordFrame": 1035,
+          "kind": "number"
+        },
+        {
+          "cue": "nibble",
+          "word": "INT4",
+          "wordFrame": 1149,
+          "kind": "number"
+        },
+        {
+          "cue": "bound",
+          "word": "memory-bound",
+          "wordFrame": 1327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bus",
+          "word": "HBM",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rounding",
+          "word": "rounding",
+          "wordFrame": 2079,
           "kind": "highlight"
         }
       ],
@@ -10329,22 +10402,115 @@
     {
       "id": "learn_with_rounding_or_after",
       "kind": "body",
-      "title": "learn with rounding or after",
-      "apparatus": "lanes",
+      "title": "在训练里舍入，还是训完再舍入",
+      "apparatus": "training-loop-and-calibration-grid",
       "frames": 2153,
       "stableFrames": [
-        1019,
-        1830
+        940,
+        1318,
+        1840,
+        2125
       ],
       "cues": {
-        "focus": 979,
+        "rounding": 107,
+        "qat": 267,
+        "forward": 483,
+        "quantize": 607,
+        "dequantize": 651,
+        "gradient": 778,
+        "adapt": 877,
+        "cost": 1215,
+        "ptq": 1503,
+        "checkpoint": 1689,
+        "cheap": 1773,
+        "calibrate": 1947,
+        "scale": 2019,
+        "zero": 2091,
         "speechEnd": 2153
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "noise",
-          "wordFrame": 979,
+          "cue": "rounding",
+          "word": "rounding",
+          "wordFrame": 107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qat",
+          "word": "quantization-aware",
+          "wordFrame": 267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 483,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quantize",
+          "word": "quantizing",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dequantize",
+          "word": "dequantizing",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "word": "gradient",
+          "wordFrame": 778,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adapt",
+          "word": "adapt",
+          "wordFrame": 877,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "expensive",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptq",
+          "word": "post-training",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "checkpoint",
+          "word": "checkpoint",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cheap",
+          "word": "cheaply",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calibrate",
+          "word": "calibration",
+          "wordFrame": 1947,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling",
+          "wordFrame": 2019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 2091,
           "kind": "highlight"
         }
       ],
@@ -10381,16 +10547,16 @@
         ],
         [
           1629,
-          1713,
+          1737,
           "直接拿已经训好的权重，"
         ],
         [
-          1713,
-          2131,
+          1737,
+          2091,
           "仅靠一小批校准样本低成本定出缩放因子与零点，"
         ],
         [
-          2131,
+          2091,
           2153,
           "事后快速完成压缩。"
         ]
@@ -10399,22 +10565,123 @@
     {
       "id": "where_rounding_error_goes",
       "kind": "body",
-      "title": "where rounding error goes",
-      "apparatus": "lanes",
+      "title": "舍入误差被送到哪里",
+      "apparatus": "columnwise-error-compensation",
       "frames": 1972,
       "stableFrames": [
-        937,
-        1677
+        620,
+        1220,
+        1600,
+        1834,
+        1951
       ],
       "cues": {
-        "focus": 857,
+        "naive": 49,
+        "scale": 241,
+        "round": 369,
+        "drift": 523,
+        "bits": 638,
+        "gptq": 813,
+        "author": 857,
+        "layer": 1003,
+        "hessian": 1159,
+        "column": 1357,
+        "error": 1579,
+        "push": 1653,
+        "remaining": 1771,
+        "next": 1809,
+        "cancel": 1923,
         "speechEnd": 1972
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "naive",
+          "word": "naive",
+          "wordFrame": 49,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scale",
+          "wordFrame": 241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "round",
+          "word": "rounds",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "degrades",
+          "wordFrame": 523,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bits",
+          "word": "four",
+          "wordFrame": 638,
+          "kind": "number"
+        },
+        {
+          "cue": "gptq",
+          "word": "GPTQ",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "author",
           "word": "Frantar",
           "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "layer",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hessian",
+          "word": "Hessian",
+          "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "column",
+          "word": "rounds",
+          "wordFrame": 1357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "error",
+          "word": "error",
+          "wordFrame": 1579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "push",
+          "word": "pushes",
+          "wordFrame": 1653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remaining",
+          "word": "remaining",
+          "wordFrame": 1771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "unquantized",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancel",
+          "word": "cancel",
+          "wordFrame": 1923,
           "kind": "highlight"
         }
       ],
@@ -10474,33 +10741,127 @@
     {
       "id": "which_channels_deserve_precision",
       "kind": "body",
-      "title": "which channels deserve precision",
-      "apparatus": "lanes",
+      "title": "哪些通道值得保住精度",
+      "apparatus": "activation-channel-cross-section",
       "frames": 2424,
       "stableFrames": [
-        1150,
-        2060
+        308,
+        890,
+        1518,
+        2044,
+        2320
       ],
       "cues": {
-        "focus": 1047,
+        "awq": 147,
+        "author": 197,
+        "weights": 513,
+        "channels": 723,
+        "large": 817,
+        "tiny": 1095,
+        "outlier": 1383,
+        "error": 1509,
+        "fp": 1599,
+        "int": 1707,
+        "protect": 1774,
+        "precision": 2019,
+        "scale": 2127,
+        "accuracy": 2241,
         "speechEnd": 2424
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "multiplies",
-          "wordFrame": 1047,
+          "cue": "awq",
+          "word": "AWQ",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "author",
+          "word": "Lin",
+          "wordFrame": 197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "channels",
+          "word": "channels",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "larger",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outlier",
+          "word": "outlier",
+          "wordFrame": 1383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "error",
+          "word": "error",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp",
+          "word": "FP16",
+          "wordFrame": 1599,
+          "kind": "number"
+        },
+        {
+          "cue": "int",
+          "word": "INT3",
+          "wordFrame": 1707,
+          "kind": "number"
+        },
+        {
+          "cue": "protect",
+          "word": "protecting",
+          "wordFrame": 1774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "precision",
+          "word": "precision",
+          "wordFrame": 2019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling",
+          "wordFrame": 2127,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 2241,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           17,
-          496,
+          397,
           "Lin 等人提出的激活感知权重量化 AWQ 则抓住了另一条更敏锐的实测规律，"
         ],
         [
-          496,
+          397,
           639,
           "并非所有权重同等重要，"
         ],
@@ -10526,11 +10887,11 @@
         ],
         [
           1533,
-          1754,
+          1774,
           "想象把 FP16 压到 INT3，"
         ],
         [
-          1754,
+          1774,
           2161,
           "只要靠高精度或通道缩放护住极少数关键通道，"
         ],
@@ -10544,22 +10905,130 @@
     {
       "id": "cut_first_then_heal",
       "kind": "body",
-      "title": "cut first then heal",
-      "apparatus": "lanes",
+      "title": "剪掉结构，再用蒸馏修复",
+      "apparatus": "structural-pruning-and-recovery",
       "frames": 2087,
       "stableFrames": [
-        1018,
-        1774
+        910,
+        1240,
+        1550,
+        1855,
+        2025
       ],
       "cues": {
-        "focus": 978,
+        "prune": 201,
+        "distillIntro": 267,
+        "author": 495,
+        "score": 609,
+        "units": 669,
+        "heads": 723,
+        "layers": 780,
+        "calibration": 849,
+        "cut": 1011,
+        "fifteen": 1179,
+        "eight": 1275,
+        "broken": 1430,
+        "heal": 1579,
+        "distill": 1707,
+        "recover": 1753,
+        "compute": 1893,
         "speechEnd": 2087
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "bluntly",
-          "wordFrame": 978,
+          "cue": "prune",
+          "word": "pruning",
+          "wordFrame": 201,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distillIntro",
+          "word": "distillation",
+          "wordFrame": 267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "author",
+          "word": "NVIDIA",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "importance",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "units",
+          "word": "hidden",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "attention",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "entire",
+          "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calibration",
+          "word": "calibration",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "word": "rip",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fifteen",
+          "word": "fifteen-billion",
+          "wordFrame": 1179,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1275,
+          "kind": "number"
+        },
+        {
+          "cue": "broken",
+          "word": "Frankenstein",
+          "wordFrame": 1430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heal",
+          "word": "healing",
+          "wordFrame": 1579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distillation",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recover",
+          "word": "recovers",
+          "wordFrame": 1753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1893,
           "kind": "highlight"
         }
       ],
@@ -10619,22 +11088,101 @@
     {
       "id": "always_one_hundred",
       "kind": "question",
-      "title": "always one hundred",
-      "apparatus": "lanes",
+      "title": "恒定输出一百，还要留下吗？",
+      "apparatus": "constant-neuron-oscilloscope",
       "frames": 1919,
       "stableFrames": [
-        901,
-        1631
+        710,
+        1350,
+        1784,
+        1914
       ],
       "cues": {
-        "focus": 861,
+        "score": 171,
+        "calibrate": 387,
+        "magnitude": 441,
+        "dead": 609,
+        "example": 861,
+        "neuron": 1017,
+        "constant": 1107,
+        "hundred": 1155,
+        "prompts": 1227,
+        "rule": 1509,
+        "ask": 1565,
+        "useful": 1785,
         "speechEnd": 1919
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calibrate",
+          "word": "calibration",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "magnitude",
+          "word": "large-magnitude",
+          "wordFrame": 441,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dead",
+          "word": "near-zero",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
           "word": "counterexample",
           "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neuron",
+          "word": "neuron",
+          "wordFrame": 1017,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constant",
+          "word": "constant",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hundred",
+          "word": "hundred",
+          "wordFrame": 1155,
+          "kind": "number"
+        },
+        {
+          "cue": "prompts",
+          "word": "prompt",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rule",
+          "word": "rule",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "Does",
+          "wordFrame": 1565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "useful",
+          "word": "useful",
+          "wordFrame": 1785,
           "kind": "highlight"
         }
       ],
@@ -10700,22 +11248,115 @@
     {
       "id": "constant_can_be_a_bias",
       "kind": "body",
-      "title": "constant can be a bias",
-      "apparatus": "lanes",
+      "title": "把这一个常数折进偏置",
+      "apparatus": "bias-vector-conservation",
       "frames": 1897,
       "stableFrames": [
-        892,
-        1612
+        520,
+        1160,
+        1610,
+        1830
       ],
       "cues": {
-        "focus": 852,
+        "neuron": 147,
+        "hundred": 213,
+        "mean": 294,
+        "variance": 369,
+        "distinguish": 486,
+        "delete": 729,
+        "zero": 852,
+        "downstream": 936,
+        "break": 1131,
+        "inspect": 1243,
+        "fold": 1428,
+        "bias": 1695,
+        "eliminate": 1748,
+        "math": 1868,
         "speechEnd": 1897
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "neuron",
+          "word": "neuron",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hundred",
+          "word": "one hundred",
+          "wordFrame": 213,
+          "kind": "number"
+        },
+        {
+          "cue": "mean",
+          "word": "high mean",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "zero variance",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distinguish",
+          "word": "distinguishes",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "delete",
+          "word": "simply delete",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
           "word": "zero",
           "wordFrame": 852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "downstream",
+          "word": "downstream",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "break",
+          "word": "break",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspect",
+          "wordFrame": 1243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fold",
+          "word": "fold",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "bias vector",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eliminate",
+          "word": "eliminating",
+          "wordFrame": 1748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "math",
+          "wordFrame": 1868,
           "kind": "highlight"
         }
       ],
@@ -10765,22 +11406,123 @@
     {
       "id": "checking_beats_generating",
       "kind": "body",
-      "title": "checking beats generating",
-      "apparatus": "lanes",
+      "title": "为什么核查快过逐词生成",
+      "apparatus": "weight-reads-and-parallel-logits",
       "frames": 1830,
       "stableFrames": [
-        892,
-        1556
+        350,
+        820,
+        1215,
+        1470,
+        1760
       ],
       "cues": {
-        "focus": 852,
+        "gqa": 75,
+        "mla": 128,
+        "quant": 171,
+        "prune": 229,
+        "lossy": 293,
+        "lossless": 657,
+        "asymmetry": 921,
+        "score": 971,
+        "parallel": 1071,
+        "prefill": 1119,
+        "generate": 1241,
+        "bound": 1407,
+        "checking": 1493,
+        "faster": 1551,
+        "speedup": 1791,
         "speechEnd": 1830
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Remember",
-          "wordFrame": 852,
+          "cue": "gqa",
+          "word": "GQA",
+          "wordFrame": 75,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mla",
+          "word": "MLA",
+          "wordFrame": 128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quant",
+          "word": "quantization",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prune",
+          "word": "pruning",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lossy",
+          "word": "lossy",
+          "wordFrame": 293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lossless",
+          "word": "lossless",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "asymmetry",
+          "word": "asymmetry",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "scoring",
+          "wordFrame": 971,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefill",
+          "word": "prefill",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generate",
+          "word": "generating",
+          "wordFrame": 1241,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "memory-bound",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "checking",
+          "word": "checking",
+          "wordFrame": 1493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "faster",
+          "word": "faster",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speedup",
+          "word": "speedup",
+          "wordFrame": 1791,
           "kind": "highlight"
         }
       ],
@@ -10835,22 +11577,109 @@
     {
       "id": "score_together_accept_in_order",
       "kind": "body",
-      "title": "score together accept in order",
-      "apparatus": "lanes",
+      "title": "草稿串行猜，目标并行核查",
+      "apparatus": "draft-verifier-and-burst-trace",
       "frames": 1898,
       "stableFrames": [
-        871,
-        1613
+        500,
+        920,
+        1335,
+        1500,
+        1850
       ],
       "cues": {
-        "focus": 831,
+        "pair": 101,
+        "draft": 287,
+        "target": 439,
+        "generate": 661,
+        "four": 760,
+        "serial": 831,
+        "bundle": 997,
+        "send": 1061,
+        "pass": 1263,
+        "probs": 1413,
+        "time": 1575,
+        "accept": 1705,
+        "burst": 1785,
         "speechEnd": 1898
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "pair",
+          "word": "pairs",
+          "wordFrame": 101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "draft",
+          "word": "draft",
+          "wordFrame": 287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "q",
+          "wordFrame": 439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generate",
+          "word": "generating",
+          "wordFrame": 661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 760,
+          "kind": "number"
+        },
+        {
+          "cue": "serial",
           "word": "sequentially",
           "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bundle",
+          "word": "Next",
+          "wordFrame": 997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "word": "four",
+          "wordFrame": 1061,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pass",
+          "word": "parallel",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probs",
+          "word": "probabilities",
+          "wordFrame": 1413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "time",
+          "word": "one",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accept",
+          "word": "likes",
+          "wordFrame": 1705,
+          "kind": "highlight"
+        },
+        {
+          "cue": "burst",
+          "word": "burst",
+          "wordFrame": 1785,
           "kind": "highlight"
         }
       ],
@@ -10905,22 +11734,109 @@
     {
       "id": "proposal_target_ratio",
       "kind": "body",
-      "title": "proposal target ratio",
-      "apparatus": "lanes",
+      "title": "同一个词元的两根概率柱",
+      "apparatus": "acceptance-ratio-and-uniform-ruler",
       "frames": 1720,
       "stableFrames": [
-        826,
-        1462
+        680,
+        990,
+        1150,
+        1480,
+        1686
       ],
       "cues": {
-        "focus": 786,
+        "target": 235,
+        "rule": 393,
+        "walk": 462,
+        "left": 573,
+        "token": 657,
+        "draft": 733,
+        "ratio": 819,
+        "prob": 987,
+        "min": 1033,
+        "higher": 1221,
+        "certain": 1437,
+        "lower": 1587,
+        "partial": 1641,
         "speechEnd": 1720
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "compute",
-          "wordFrame": 786,
+          "cue": "target",
+          "word": "q",
+          "wordFrame": 235,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rule",
+          "word": "rule",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "walk",
+          "word": "Walk",
+          "wordFrame": 462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "word": "left",
+          "wordFrame": 573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "x",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "draft",
+          "word": "p",
+          "wordFrame": 733,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prob",
+          "word": "probability",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "min",
+          "word": "min",
+          "wordFrame": 1033,
+          "kind": "number"
+        },
+        {
+          "cue": "higher",
+          "word": "target",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "certain",
+          "word": "certainty",
+          "wordFrame": 1437,
+          "kind": "number"
+        },
+        {
+          "cue": "lower",
+          "word": "less",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partial",
+          "word": "proportionally",
+          "wordFrame": 1641,
           "kind": "highlight"
         }
       ],
@@ -10932,13 +11848,8 @@
         ],
         [
           143,
-          189,
-          "保证最终输出严格服"
-        ],
-        [
-          189,
           337,
-          "从目标模型 q 的精确分布而毫无偏差，"
+          "保证最终输出严格服从目标模型 q 的精确分布而毫无偏差，"
         ],
         [
           337,
@@ -10990,22 +11901,110 @@
     {
       "id": "replace_from_the_shortfall",
       "kind": "body",
-      "title": "replace from the shortfall",
-      "apparatus": "lanes",
+      "title": "在目标分布缺少的地方补抽",
+      "apparatus": "positive-residual-and-token-tape",
       "frames": 2161,
       "stableFrames": [
-        1015,
-        1837
+        360,
+        880,
+        1230,
+        1460,
+        1750,
+        2080
       ],
       "cues": {
-        "focus": 975,
+        "reject": 111,
+        "position": 669,
+        "replace": 771,
+        "norm": 825,
+        "shortfall": 906,
+        "positive": 1055,
+        "zero": 1191,
+        "drop": 1277,
+        "pass": 1462,
+        "bonus": 1629,
+        "logits": 1778,
+        "exact": 1953,
+        "lossless": 2049,
         "speechEnd": 2161
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "proportional to",
-          "wordFrame": 975,
+          "cue": "reject",
+          "word": "rejected",
+          "wordFrame": 111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "position",
+          "word": "rejected position",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replace",
+          "word": "replacement token",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "normalized positive",
+          "wordFrame": 825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shortfall",
+          "word": "shortfall distribution",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "word": "max of q",
+          "wordFrame": 1055,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "and zero",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "discard all",
+          "wordFrame": 1277,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pass",
+          "word": "If all K",
+          "wordFrame": 1462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bonus",
+          "word": "bonus token",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logits",
+          "word": "final logits",
+          "wordFrame": 1778,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "math guarantees",
+          "wordFrame": 1953,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lossless",
+          "word": "lossless sampling",
+          "wordFrame": 2049,
           "kind": "highlight"
         }
       ],
@@ -11070,38 +12069,160 @@
     {
       "id": "how_far_to_draft",
       "kind": "body",
-      "title": "how far to draft",
-      "apparatus": "lanes",
+      "title": "草稿该向前猜多少步",
+      "apparatus": "draft-length-curve-and-deployment",
       "frames": 2066,
       "stableFrames": [
-        967,
-        1756
+        405,
+        980,
+        1260,
+        1746,
+        2000
       ],
       "cues": {
-        "focus": 927,
+        "length": 103,
+        "few": 297,
+        "under": 368,
+        "parallel": 495,
+        "many": 735,
+        "reject": 772,
+        "waste": 902,
+        "three": 1115,
+        "four": 1143,
+        "connect": 1407,
+        "quant": 1473,
+        "prune": 1521,
+        "enough": 1617,
+        "serve": 1689,
+        "no": 1785,
+        "distill": 1810,
+        "target": 1905,
+        "deploy": 1935,
         "speechEnd": 2066
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "draft",
-          "wordFrame": 927,
+          "cue": "length",
+          "word": "K",
+          "wordFrame": 103,
+          "kind": "highlight"
+        },
+        {
+          "cue": "few",
+          "word": "few",
+          "wordFrame": 297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "under",
+          "word": "underutilize",
+          "wordFrame": 368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "many",
+          "word": "many",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reject",
+          "word": "rejections",
+          "wordFrame": 772,
+          "kind": "highlight"
+        },
+        {
+          "cue": "waste",
+          "word": "wasting",
+          "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 1115,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1143,
+          "kind": "number"
+        },
+        {
+          "cue": "connect",
+          "word": "connects",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quant",
+          "word": "quantized",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prune",
+          "word": "pruned",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "enough",
+          "word": "accurate",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serve",
+          "word": "serve",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "no",
+          "word": "not",
+          "wordFrame": 1785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distill",
+          "wordFrame": 1810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "q",
+          "wordFrame": 1905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deploy",
+          "word": "deploy",
+          "wordFrame": 1935,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           26,
-          138,
+          223,
           "决定草稿模型一次往前猜多少个词元 K，"
         ],
         [
-          138,
-          265,
+          223,
+          347,
           "同样存在清晰的实战甜点。"
         ],
         [
-          265,
+          347,
           683,
           "猜得太少，无法充分榨干目标模型 q 的并行核查带宽。"
         ],
