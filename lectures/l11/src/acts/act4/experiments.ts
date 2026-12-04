@@ -109,7 +109,7 @@ export function slice(g:Stage,b:Clock) {
   const a=on(b,'open'),params=on(b,'params'),tokens=on(b,'tokens');
   const drop=between(b,'runs','plane'),grow=between(b,'carve','smooth');
   sliceAxes(g,frame,a);basinTicks(g,frame,field,a);
-  anchor(g,'十亿参千亿词元切片 · 1B Params, 100B Tokens',215,127,tokens*until(b,'plane'));
+  anchor(g,'1B 参数 100B 词元切片 · 1B Params, 100B Tokens',215,127,tokens*until(b,'plane'));
   anchor(g,'百廿次实训构碗盆地 · 120 Runs Form Clean Basin',215,127,on(b,'plane')*until(b,'smooth'));
   anchor(g,'平滑地形证实可搜索 · Smooth & Tractable Space',215,127,on(b,'smooth'));
   for(const col of basin.grid)for(const node of col){

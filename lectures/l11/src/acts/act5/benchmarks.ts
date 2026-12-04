@@ -121,7 +121,7 @@ export function baseline(g: Stage, b: Clock) {
   write(g,'Fantastic Pretraining Optimizers',1098,95,32,on(b,'paper')*until(b,'model'),'left');
   write(g,'130M',1104,95,33,model,'left');
   write(g,'C4/EN',1234,95,33,on(b,'corpus'),'left');
-  write(g,'一亿三千万参 C4 基准 · 130M C4 Benchmark',225,75,33,on(b,'corpus')*until(b,'half'),'left');
+  write(g,'130M 参数 C4 基准 · 130M C4 Benchmark',225,75,33,on(b,'corpus')*until(b,'half'),'left');
   write(g,'精调基线步数几近腰斩 · 6e-4 vs 8e-3: ~2× Swing',225,808,32,on(b,'half')*until(b,'baseline'),'left');
   write(g,'弱基线制造虚假大胜 · Untuned Baseline Misleads',1707,788,33,on(b,'baseline'),'right');
   const misleading=on(b,'challenger');
@@ -175,7 +175,7 @@ export function decay(g: Stage, b: Clock) {
   g.glass([204,600,474,72],P.coral,tied);
   write(g,'Unfair Shared Hyperparameter',441,636,26,tied);
   write(g,'权重衰减不可直接照搬 · Decay Not Interchangeable',L,80,32,on(b,'trap')*until(b,'optimum'),'left');
-  write(g,'Lion 最优衰减接近零点六 · Lion Sweet Spot ≈ 0.6',R,813,32,on(b,'six')*until(b,'fair'),'right');
+  write(g,'Lion 最优衰减接近 0.6 · Lion Sweet Spot ≈ 0.6',R,813,32,on(b,'six')*until(b,'fair'),'right');
   write(g,'每位选手须独立调优 · Tune Each Optimizer Independently',210,813,31,on(b,'fair'),'left');
   bracket(g,px(.1)+25,py(3.356),py(3.3292),P.coral,until(b,'independent')*on(b,'penalty'));
   credit(g,'Wen et al., 2025',on(b,'study'));

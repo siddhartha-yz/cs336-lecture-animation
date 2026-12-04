@@ -68,7 +68,7 @@ export function afterChinchilla(g:Stage,b:Clock) {
   const frontier=.32*travel(b,'since','community')+.68*travel(b,'today','destination');
   trace(g,upper,P.green,branch,0,frontier,4.6);
   trace(g,lower,P.purple,branch,0,frontier,4.6);
-  ink(g,'经典正典止于二二 · Classical Canon (~2022)',207,111,36,on(b,'boundary'));
+  ink(g,'经典正典止于 2022 · Classical Canon (~2022)',207,111,36,on(b,'boundary'));
   ink(g,'Classical Canon',209,264,36,on(b,'canon'));
   for(const [top,bottom] of [[202,345],[423,492],[576,730]])
     g.line([split,top,split,bottom],P.blue,2.0,.78*a,false,true,true);
@@ -104,7 +104,7 @@ export function afterChinchilla(g:Stage,b:Clock) {
 
 export function smallNotFree(g:Stage,b:Clock) {
   const a=on(b,'start'),trials=on(b,'recipe',38),no=on(b,'reject'),one=on(b,'instead',50);
-  ink(g,'一两 B 档位实战蓝图 · MiniCPM 1B–2B Blueprint',208,106,34,on(b,'target'));
+  ink(g,'1B–2B 档位实战蓝图 · MiniCPM 1B–2B Blueprint',208,106,34,on(b,'target'));
   // Each inexpensive search can use the paper's seven proxy sizes; height encodes log parameter count.
   const rows=[['Batch size','batch'],['Learning rate','rate'],['Data ratio','data']] as const;
   ink(g,'Proxy experiments',215,221,38,a);

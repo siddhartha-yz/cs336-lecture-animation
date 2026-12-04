@@ -40,7 +40,7 @@ export function quotient(g: Stage, b: Clock) {
   point(g, cx, floor + 36, P.gold, a, 7);
   ink(g, '48', cx, 550, 36, on(b, 'pivot'), 'center', P.gold, 'number');
   inscriptions(g, b, [
-    ['result', '三八四除以八等于四八 · 384 / 8 = 48 Ratio'],
+    ['result', '384 / 8 = 48 稀疏度 · 384 / 8 = 48 Ratio'],
     ['communication', '算力收益碰通信开销 · Gain vs Comm Overhead', 'right'],
     ['decision', '缩放曲线定量定锤 · Rational Sparsity Choice', 'right'],
   ]);
@@ -102,8 +102,8 @@ export function hunyuan(g: Stage, b: Clock) {
   ink(g, 'Training Tokens', r, 756, 28, a, 'right');
   inscriptions(g, b, [
     ['fixed', '混元先锁死稀疏度 · Hunyuan Fixes Sparsity'],
-    ['ratio', '拟合每激活参九十六 · Fit: ~96 Tokens / Active'],
-    ['seven', '借宽谷实选七万亿 · Shipped: 7T & 52B Active', 'right'],
+    ['ratio', '拟合每激活参 96 词元 · Fit: ~96 Tokens / Active'],
+    ['seven', '借宽谷实选 7T 词元 · Shipped: 7T & 52B Active', 'right'],
   ]);
   credit(g, 'Tencent, 2024 · Hunyuan-Large', a);
 }
@@ -161,7 +161,7 @@ export function llamaBridge(g: Stage, b: Clock) {
     g.line([l, y, r, y], color, 2, linked, false, true);
   }
   inscriptions(g, b, [
-    ['model', '四零五 B 约三九比一 · ~39:1 Token-Param Ratio'],
+    ['model', '405B 约 39:1 词参比 · ~39:1 Token-Param Ratio'],
     ['bridge', '打通算力到下游正确率 · Compute → Accuracy Bridge'],
     ['two', '拆成两步连续映射 · Two-Stage Forecast', 'center'],
   ]);

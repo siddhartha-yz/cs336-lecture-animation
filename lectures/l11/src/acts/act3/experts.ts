@@ -58,7 +58,7 @@ export function qwen(g: Stage, b: Clock) {
   g.glass([1099, 622, 604, 88], P.green, on(b, 'standard'));
   ink(g, 'Core Plumbing Now Standard', 1401, 666, 34, on(b, 'standard'));
   inscriptions(g, b, [
-    ['look', '千问二点五扫参拟合 · Qwen2.5 Scaling Sweeps'],
+    ['look', 'Qwen2.5 扫参拟合 · Qwen2.5 Scaling Sweeps'],
     ['qwen3', '千问三直接复用管线 · Qwen3 Reuses Recipe', 'right'],
     ['standard', '基础缩放已成水电煤 · Core Plumbing Standardized', 'right'],
   ]);
@@ -211,7 +211,7 @@ export function sparsityCurves(g: Stage, b: Clock) {
   });
   inscriptions(g, b, [
     ['higher', '等算力高稀疏降损 · Higher Sparsity, Lower Loss'],
-    ['gain32', '一点五损失算力红利 · 1.69× / 1.39× / 1.15×', 'right'],
+    ['gain32', '1.5 损失等损算力红利 · 1.69× / 1.39× / 1.15×', 'right'],
     ['quantify', '边际收益递减显形 · Diminishing Returns Visible', 'right'],
   ]);
 }

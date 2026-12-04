@@ -92,7 +92,7 @@ export function delphi(g: Stage, b: Clock) {
   write(g,'+   AdamH',1490,779,31,on(b,'swap'),'left');
   const clean=on(b,'boundary');
   write(g,'Marin 开源公开翻车实录 · Marin Publishes Real Miss',218,81,31,on(b,'marin')*until(b,'boundary'),'left');
-  write(g,'百亿亿算力内曲线极美 · Clean Trend ≤ 10²⁰ FLOPs',215,813,33,clean*until(b,'drift'),'left');
+  write(g,'10²⁰ 算力内曲线极美 · Clean Trend ≤ 10²⁰ FLOPs',215,813,33,clean*until(b,'drift'),'left');
   write(g,'外推大模型偏离并崩盘 · Held-Out Run Diverges',215,813,32,on(b,'diverge'),'left');
   write(g,'Cautious AdamC',rx+36,269,26,on(b,'cautious')*until(b,'held'),'left');
   write(g,'η ∝ √batch',1705,750,28,on(b,'batch')*until(b,'held'),'right',P.white,'formula');

@@ -122,7 +122,7 @@ export function cerebras(g:Stage,b:Clock) {
   }
   inscription(g,b,['open','proxy','wobble'],[
     'Cerebras-GPT 双系列实测 · Standard vs μP Series',
-    '四千万代理直迁二十七亿 · 40M Proxy → 2.7B Transfer',
+    '40M 代理直迁 2.7B · 40M Proxy → 2.7B Transfer',
     'μP 测点紧贴幂律预测线 · Much Tighter Scaling Fit']);
   type(g,'Dey et al., 2023 · Cerebras-GPT',1685,836,20,enter(b,'study'),P.white,'right','source');
 }

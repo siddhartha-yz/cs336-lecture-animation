@@ -108,7 +108,7 @@ export function stepsAndValleys(g:Stage,b:Clock){
   g.line([r,base,r,base+8],P.white,1.6,second);
   label(g,'100%',r+10,base+42,26,second,'left');
   label(g,'2,000-step warmup',l+54,189,27,warm,'left');
-  label(g,'八成与九成两级降速 · 31.6% @ 80%, 10% @ 90%',229,77,35,reveal(b,'ninety')*clearBefore(b,'valleys'),'left');
+  label(g,'80% 与 90% 两级降速 · 31.6% @ 80%, 10% @ 90%',229,77,35,reveal(b,'ninety')*clearBefore(b,'valleys'),'left');
   label(g,'Tokens consumed',X(.40),776,26,flat);
   const plot={left:1021,right:1701,top:199,bottom:687};
   axes(g,plot,a);
@@ -178,7 +178,7 @@ export function extrapolation(g:Stage,b:Clock){
     g.path([[port,ly+34],[xx,ly+34],[xx,yy-28]],P.gloss,1.5,landed*.81,true);
     star(g,sx,sy,15+3*reveal(b,'stars'),lit);
   }
-  label(g,'七 B 六十七 B 两实星 · 7B & 67B (2T) Stars',1679,77,36,reveal(b,'stars'),'right');
+  label(g,'7B 与 67B 两实星 · 7B & 67B (2T) Stars',1679,77,36,reveal(b,'stars'),'right');
   label(g,'验证比特率精准命中 · Accurate bits/byte Forecast',226,826,33,read,'left');
   label(g,'DeepSeek-AI, 2024',1683,858,19,reveal(b,'paper'),'right',P.white,'source');
 }

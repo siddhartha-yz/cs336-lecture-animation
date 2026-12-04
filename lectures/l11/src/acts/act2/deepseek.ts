@@ -97,7 +97,7 @@ export function fits(g:Stage,b:Clock){
     P.gold,3,one*clearBefore(b,'band'),true);
   label(g,'C = 10¹⁷',528,127,31,a,'left');
   label(g,'ΔL / Lmin ≤ 0.25%',528,202,29,reveal(b,'threshold'),'left');
-  label(g,'保留零点二五近优带 · Keep Within 0.25% Loss',1687,130,34,band,'right');
+  label(g,'保留 0.25% 近优带 · Keep Within 0.25% Loss',1687,130,34,band,'right');
   label(g,'C = non-embedding training FLOPs',1685,207,29,reveal(b,'compute'),'right');
   const progress=mix(.28,1,sweep(b,'grid','bands'));
   for(const [i,[plot,domain,rows,color,name,func,cue]] of ([

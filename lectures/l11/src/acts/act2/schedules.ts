@@ -44,7 +44,7 @@ export function cosine(g:Stage,b:Clock) {
   vBracket(g,mid+32,fork[1],mix(fork[1],floor,compare),P.coral,probe);
   label(g,'Incompatible state',1183,316,34,reveal(b,'mismatch'),'left');
   label(g,'Cannot resume 4M into 8M',1183,380,30,reveal(b,'whereas'),'left');
-  label(g,'四百万与八百万错位 · 4M vs 8M Mismatch',mid,825,33,long*clearBefore(b,'zero'));
+  label(g,'4M 与 8M 序列错位 · 4M vs 8M Mismatch',mid,825,33,long*clearBefore(b,'zero'));
   label(g,'衰减归零无法续训 · Cannot Resume Decayed Run',mid,825,34,reveal(b,'zero'));
 }
 
@@ -144,7 +144,7 @@ export function trapezoid(g:Stage,b:Clock){
   label(g,'0 or ~10%',rateX+38,614,28,reveal(b,'endRate'),'left');
   label(g,'of peak',rateX+38,662,25,reveal(b,'endRate'),'left');
   label(g,'固定步预热配长平台 · Fixed Warmup + Plateau',225,826,31,reveal(b,'warm')*clearBefore(b,'decay'),'left');
-  label(g,'短尾衰减十至二十趴 · 10%–20% Steep Decay Tail',225,826,32,reveal(b,'ten'),'left');
+  label(g,'短尾衰减 10%–20% · 10%–20% Steep Decay Tail',225,826,32,reveal(b,'ten'),'left');
 }
 
 // Plot body of Hu et al. (2024), Appendix B.1, Fig. 15. The four WSD corners
@@ -204,7 +204,7 @@ export function checkpointBranches(g:Stage,b:Clock) {
   label(g,'平台检查点随时分叉 · Branch From Plateau',1676,95,38,a,'right');
   const cost=reveal(b,'pay'), reuse=reveal(b,'reuse');
   hBracket(g,l+3*unit,l+3*unit+unit/3,775,P.gold,cost*clearBefore(b,'reuse'));
-  label(g,'仅付约一成短尾衰减 · Pay Only ~10% Decay',1668,835,32,reveal(b,'ten')*clearBefore(b,'reuse'),'right');
+  label(g,'仅付约 10% 短尾衰减 · Pay Only ~10% Decay',1668,835,32,reveal(b,'ten')*clearBefore(b,'reuse'),'right');
   hBracket(g,l+3,l+4*unit,775,P.green,reuse);
   label(g,'告别反复重跑前半程 · Reuse Entire Prefix',l+2*unit,840,32,reuse);
 }

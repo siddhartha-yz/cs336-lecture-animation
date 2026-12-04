@@ -33,7 +33,7 @@ export function joint(g:Stage,b:Clock) {
   const p:Plot={left:306,right:889,top:258,bottom:723};
   axes(g,p,turn);
   anchor(g,'沿联合路径同倍放大 · Chinchilla Joint Path',211,129,turn*until(b,'net'));
-  anchor(g,'指数相加得负零点四一 · −0.713 + 0.307 = −0.406',211,129,on(b,'net')*until(b,'reconcile'));
+  anchor(g,'指数相加得 −0.406 · −0.713 + 0.307 = −0.406',211,129,on(b,'net')*until(b,'reconcile'));
   anchor(g,'完美和解 DeepSeek 趋势 · Reconciles With DeepSeek',211,129,on(b,'reconcile'));
   label(g,'log D',p.left,202,35,turn,'left');
   label(g,'log N',p.right,769,33,turn,'right');

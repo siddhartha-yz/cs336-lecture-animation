@@ -81,7 +81,7 @@ export function attentionSweep(g: Stage, b: Clock) {
   inscriptions(g, b, [
     ['architecture', '三种注意力同台对决 · Softmax vs Lightning vs Hybrid'],
     ['risk', '检验线性注意力掉队否 · Test Linear Scaling Risk'],
-    ['seven', '横跨七十 M 到七 B 扫描 · 70M–7B FLOP Sweeps', 'right'],
+    ['seven', '横跨 70M–7B 扫描 · 70M–7B FLOP Sweeps', 'right'],
   ]);
   credit(g, 'MiniMax, 2025 · MiniMax-01', a);
 }

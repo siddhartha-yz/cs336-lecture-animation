@@ -33,7 +33,7 @@ export function compute(g: Stage, b: Clock) {
     g.line([x,base,x,base+9],P.white,1.5,a);
     write(g,sizes[i],x,751,29,cue);
   }
-  write(g,'固定八倍词元放大规模 · 130M → 1.2B at 8× D/N',257,813,32,on(b,'fourth')*until(b,'muon'),'left');
+  write(g,'固定 8× 词元放大规模 · 130M → 1.2B at 8× D/N',257,813,32,on(b,'fourth')*until(b,'muon'),'left');
   g.line([280,y(1),1667,y(1)],P.cyan,2.5,ref,false,true,true);
   write(g,'1.0',224,y(1),28,ref,'right');
   for(const v of [1.1,1.2,1.3,1.4]){
@@ -181,7 +181,7 @@ export function ratiosHeld(g: Stage, b: Clock) {
   check(g,1463,151,28,on(b,'ratio'),P.green);
   check(g,1603,731,28,on(b,'compute'),P.green);
   bracket(g,1150,295,mix(295,595,span(b,'caution','track')),P.gold,read*caution);
-  write(g,'五亿两千万参横扫四档比 · 520M Across 1× to 8× D/N',215,85,31,on(b,'eight')*until(b,'steady'),'left');
+  write(g,'520M 参数横扫四档比 · 520M Across 1× to 8× D/N',215,85,31,on(b,'eight')*until(b,'steady'),'left');
   write(g,'本轮优化器排位未倒挂 · No Rank Reversal Here',215,812,33,tested*until(b,'track'),'left');
   write(g,'仍须双轴同时严密监控 · Always Track Both Axes',1694,804,33,seal,'right');
   credit(g,'Wen et al., 2025',on(b,'test'));
