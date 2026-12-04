@@ -300,6 +300,35 @@ process.exitCode=res.status??1;
 """
 
 
+def patch_render_40m_master_mjs(raw: str) -> str:
+    """Apply L08-restraint BGM mix (-14.5 LUFS norm, <= -22.0 dB bed, deep vocal-pocket EQ, 900ms sidechain)."""
+    patched = raw
+    old_line = "`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=3[x][y][z];`+"
+    new_block = (
+        "`[0:a]aformat=sample_rates=48000:channel_layouts=stereo${bgmNormGain(file)},asplit=3[x][y][z];`+"
+    )
+    helper_fn = (
+        "const bgmNormGain=file=>{try{const r=execFileSync('ffmpeg',['-hide_banner','-nostdin','-i',file,"
+        "'-af','ebur128=framelog=quiet','-f','null','-'],{encoding:'utf8',stdio:['ignore','ignore','pipe']});"
+        "const ms=[...r.matchAll(/\\bI:\\s*(-?\\d+(?:\\.\\d+)?)\\s*LUFS/g)];"
+        "if(ms.length){const g=Math.max(-12,Math.min(12,-14.5-Number(ms.at(-1)[1])));"
+        "if(Math.abs(g)>=0.15)return `,volume=${g>=0?'+':''}${g.toFixed(2)}dB,alimiter=limit=0.95:attack=5:release=50`;}}catch{}return '';};\n"
+    )
+    if old_line in patched and "bgmNormGain" not in patched:
+        patched = patched.replace("const probe=", helper_fn + "const probe=", 1)
+        patched = patched.replace(old_line, new_block, 1)
+    patched = patched.replace(
+        "['highpass=f=55',...plan.eq,`volume=${plan.bed}dB`].join(',')+'[bed];'",
+        "['highpass=f=80','equalizer=f=300:t=q:w=1.0:g=-4.0','equalizer=f=1200:t=q:w=1.0:g=-4.0',"
+        "'equalizer=f=2800:t=q:w=1.2:g=-3.5','lowpass=f=6500',`volume=${Math.min(plan.bed,-22.0)}dB`].join(',')+'[bed];'",
+    )
+    patched = patched.replace(
+        "sidechaincompress=threshold=0.018:ratio=4.5:attack=45:release=650",
+        "sidechaincompress=threshold=0.015:ratio=5.0:attack=35:release=900:makeup=1",
+    )
+    return patched
+
+
 def _copy_and_parameterize_template(template_dir: Path, target_dir: Path, lecture_id: str) -> None:
     lec = lecture_id.lower()
     lec_up = lecture_id.upper()
@@ -354,21 +383,7 @@ def _copy_and_parameterize_template(template_dir: Path, target_dir: Path, lectur
             patched = patched.replace("globalFrames<=50*3600", "globalFrames<=55*3600")
             patched = patched.replace("40–50m", "40–55m")
         if p.name == "render-40m-master.mjs":
-            # Lock every BGM movement to -13.5 LUFS before applying -18.5 dB bed + sidechain ducking (matches L08 golden mix).
-            old_line = "`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=3[x][y][z];`+"
-            new_block = (
-                "`[0:a]aformat=sample_rates=48000:channel_layouts=stereo${bgmNormGain(file)},asplit=3[x][y][z];`+"
-            )
-            helper_fn = (
-                "const bgmNormGain=file=>{try{const r=execFileSync('ffmpeg',['-hide_banner','-nostdin','-i',file,"
-                "'-af','ebur128=framelog=quiet','-f','null','-'],{encoding:'utf8',stdio:['ignore','ignore','pipe']});"
-                "const ms=[...r.matchAll(/\\bI:\\s*(-?\\d+(?:\\.\\d+)?)\\s*LUFS/g)];"
-                "if(ms.length){const g=Math.max(-12,Math.min(12,-13.5-Number(ms.at(-1)[1])));"
-                "if(Math.abs(g)>=0.15)return `,volume=${g>=0?'+':''}${g.toFixed(2)}dB,alimiter=limit=0.95:attack=5:release=50`;}}catch{}return '';};\n"
-            )
-            if old_line in patched and "bgmNormGain" not in patched:
-                patched = patched.replace("const probe=", helper_fn + "const probe=", 1)
-                patched = patched.replace(old_line, new_block, 1)
+            patched = patch_render_40m_master_mjs(patched)
         p.write_text(patched, encoding="utf-8")
 
     # Replace check-40m-act.mjs with flat-manifest-compatible version

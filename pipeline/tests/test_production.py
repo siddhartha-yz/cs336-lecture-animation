@@ -915,10 +915,33 @@ class V2WorkflowTests(unittest.TestCase):
         self.assertEqual(sr, 24000)
         self.assertEqual(len(pcm), 4800)
 
-        # 2. 3B1B music recipe enforces felt piano & zero drums/percussion
-        p_mus = gemini_music.apply_3b1b_recipe("Quiet chamber theme in D minor.")
+        # 2. L08-restraint 3B1B music recipe strips bowed strings/cello, enforces no lead melody/drums, and gates spectral intrusion
+        p_mus = gemini_music.apply_3b1b_recipe("Quiet chamber theme with warm cello in D minor.")
         self.assertIn("felt piano", p_mus.lower())
         self.assertIn("no drums", p_mus.lower())
+        self.assertIn("no lead melody", p_mus.lower())
+        self.assertIn("no bowed strings", p_mus.lower())
+        self.assertNotIn("warm cello", p_mus.lower())
+        self.assertEqual(
+            gemini_music.bgm_restraint_issues({"open_30s_lufs": -18.2, "lra": 6.4, "worst_voice_band_rel_db": -19.4}),
+            [],
+        )
+        bad_bgm = gemini_music.bgm_restraint_issues({"open_30s_lufs": -14.8, "lra": 14.8, "worst_voice_band_rel_db": -14.5})
+        self.assertEqual(len(bad_bgm), 3)
+        patched_master = scaffold_40m.patch_render_40m_master_mjs(
+            "const probe=x=>x;\n"
+            "`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=3[x][y][z];`+\n"
+            "['highpass=f=55',...plan.eq,`volume=${plan.bed}dB`].join(',')+'[bed];'\n"
+            "sidechaincompress=threshold=0.018:ratio=4.5:attack=45:release=650\n"
+        )
+        self.assertIn("-14.5-Number", patched_master)
+        self.assertIn("Math.min(plan.bed,-22.0)", patched_master)
+        self.assertIn("highpass=f=80", patched_master)
+        self.assertIn("equalizer=f=300:t=q:w=1.0:g=-4.0", patched_master)
+        self.assertIn("equalizer=f=1200:t=q:w=1.0:g=-4.0", patched_master)
+        self.assertIn("equalizer=f=2800:t=q:w=1.2:g=-3.5", patched_master)
+        self.assertIn("lowpass=f=6500", patched_master)
+        self.assertIn("sidechaincompress=threshold=0.015:ratio=5.0:attack=35:release=900:makeup=1", patched_master)
 
         # 3. Speech onset/end detectors, pause detector, anomaly scorer, & Vertex default aligner
         env = [0.005] * 25 + [0.4] * 100 + [0.01] * 24 + [0.4] * 100 + [0.005] * 30
