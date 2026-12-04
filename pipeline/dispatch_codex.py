@@ -440,6 +440,7 @@ def main():
     p.add_argument("--act", type=int, help="显式指定宿主机渲染 40m 分幕编号（如 1..7）")
     p.add_argument("--engine", choices=("auto", "native", "remotion"), default="auto", help="宿主机渲染引擎（默认 auto：优先原生 Skia 直渲，回退 Vulkan 分片）")
     p.add_argument("--concurrency", type=int, help="宿主机 Remotion 并发线程数（默认取 CPU 线程数一半，上限 16）")
+    p.add_argument("--native-workers", type=int, default=None, help=f"可选覆盖宿主机原生 Skia 渲染并发 worker 数（默认由 render_host.py 设为 {render_host.DEFAULT_NATIVE_WORKERS}）")
     p.add_argument("--dry-run", action="store_true", help="仅打印生成的命令与提示词，不实际执行")
     a = p.parse_args()
 
@@ -578,6 +579,7 @@ def main():
             concurrency=a.concurrency,
             engine=a.engine,
             skip_check=True,
+            native_workers=a.native_workers,
         )
 
     if applied_diff and a.worktree and a.sync_pr:

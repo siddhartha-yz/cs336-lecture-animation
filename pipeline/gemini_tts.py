@@ -4,6 +4,7 @@ import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -18,9 +19,13 @@ import urllib.request
 import wave
 
 DEFAULT_MODEL = "gemini-2.5-flash-preview-tts"
+MODEL_V38 = "gemini-3.8-flash-tts"
 DEFAULT_VOICE = "Orus"
 DEFAULT_FPS = 60
 DEFAULT_SAMPLE_RATE = 24000
+DEFAULT_BACKEND = "aistudio"
+DEFAULT_VERTEX_LOCATION = "global"
+DEFAULT_TARGET_VOICE_LUFS = -17.0
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 BASE_STYLE_ZH = (
@@ -34,6 +39,12 @@ BASE_STYLE_EN = (
     "Maintain a natural, crisp lecture pace (~155-165 words per minute), warm authority, "
     "clean diction on technical terms and numbers, brief natural pauses at core questions, "
     "and zero radio-announcer hype."
+)
+BASE_STYLE_EN_V38 = (
+    "Speak as a calm, unhurried, articulate computer science educator explaining ideas clearly, "
+    "in the grounded, thoughtful lecture style of 3Blue1Brown and Andrej Karpathy. "
+    "Keep a measured, natural conversational lecture pace (~155 words per minute), pausing cleanly between sentences, "
+    "with warm authority, crisp diction, and no radio-announcer hype."
 )
 BASE_STYLE = BASE_STYLE_ZH
 
@@ -80,14 +91,114 @@ def load_dotenv(env_path):
             os.environ[key] = val
 
 
+def resolve_vertex_project(explicit_project=None, gcloud_bin="gcloud"):
+    for cand in (
+        explicit_project,
+        os.environ.get("VERTEX_PROJECT"),
+        os.environ.get("GCP_PROJECT"),
+        os.environ.get("GOOGLE_CLOUD_PROJECT"),
+        os.environ.get("CLOUDSDK_CORE_PROJECT"),
+    ):
+        if cand and cand.strip():
+            return cand.strip()
+    try:
+        out = subprocess.check_output([gcloud_bin, "config", "get-value", "project"], text=True, stderr=subprocess.DEVNULL).strip()
+        if out and out != "(unset)":
+            return out
+    except Exception:
+        pass
+    raise ValueError("Vertex AI 后端需要 GCP 项目 ID：请传 --project <PROJECT_ID>、在 .env 设置 VERTEX_PROJECT 或运行 `gcloud config set project`")
+
+
+def resolve_vertex_location(explicit_location=None):
+    for cand in (
+        explicit_location,
+        os.environ.get("VERTEX_LOCATION"),
+        os.environ.get("GOOGLE_CLOUD_LOCATION"),
+    ):
+        if cand and cand.strip():
+            return cand.strip()
+    return DEFAULT_VERTEX_LOCATION
+
+
+def build_generate_content_url(model, backend=DEFAULT_BACKEND, project=None, location=DEFAULT_VERTEX_LOCATION):
+    if backend == "aistudio":
+        return f"{API_BASE}/{model}:generateContent"
+    if backend == "vertex":
+        if not project or not str(project).strip():
+            raise ValueError("Vertex AI URL 缺少 project")
+        loc = (location or DEFAULT_VERTEX_LOCATION).strip()
+        host = "aiplatform.googleapis.com" if loc == "global" else f"{loc}-aiplatform.googleapis.com"
+        return f"https://{host}/v1/projects/{str(project).strip()}/locations/{loc}/publishers/google/models/{model}:generateContent"
+    raise ValueError(f"不支持的 backend：{backend!r}（可选：aistudio / vertex）")
+
+
+class VertexTokenProvider:
+    """Thread-safe OAuth access-token cache backed by `gcloud auth print-access-token`."""
+
+    def __init__(self, gcloud_bin="gcloud", ttl_seconds=2400, fetch_fn=None):
+        self.gcloud_bin = gcloud_bin
+        self.ttl_seconds = max(60, int(ttl_seconds))
+        self._fetch_fn = fetch_fn
+        self._lock = threading.Lock()
+        self._token = None
+        self._fetched_at = 0.0
+
+    def _fetch(self):
+        if self._fetch_fn is not None:
+            tok = str(self._fetch_fn()).strip()
+        else:
+            tok = subprocess.check_output(
+                [self.gcloud_bin, "auth", "print-access-token"],
+                text=True,
+                stderr=subprocess.PIPE,
+            ).strip()
+        if not tok:
+            raise RuntimeError("`gcloud auth print-access-token` 返回空 token，请确认已完成 `gcloud auth login`")
+        return tok
+
+    def get(self, force_refresh=False):
+        with self._lock:
+            now = time.monotonic()
+            if not force_refresh and self._token and (now - self._fetched_at) < self.ttl_seconds:
+                return self._token
+            self._token = self._fetch()
+            self._fetched_at = time.monotonic()
+            return self._token
+
+
+def build_auth_headers(backend=DEFAULT_BACKEND, api_key=None, token_provider=None, force_refresh=False):
+    headers = {"Content-Type": "application/json"}
+    if backend == "vertex":
+        if token_provider is not None:
+            headers["Authorization"] = f"Bearer {token_provider.get(force_refresh=force_refresh)}"
+            return headers
+        if api_key:
+            headers["x-goog-api-key"] = api_key
+            return headers
+        raise ValueError("Vertex AI 后端缺少鉴权：请提供 gcloud OAuth 登录态或 VERTEX_API_KEY")
+    if not api_key:
+        raise ValueError("AI Studio 后端缺少 GEMINI_API_KEY")
+    headers["x-goog-api-key"] = api_key
+    return headers
+
+
 def strip_voice_prefix(voice):
     if voice.startswith("gemini:"):
         return voice.split(":", 1)[1]
     return voice
 
 
-def build_director_prompt(text, emotion="E3", base_style=None):
+def is_v38_tts_model(model: str | None) -> bool:
+    return bool(model and "3.8" in str(model).lower())
+
+
+def build_director_prompt(text, emotion="E3", base_style=None, model=None):
     lang = detect_text_lang(text)
+    if lang == "en" and is_v38_tts_model(model):
+        # Gemini 3.8 Flash TTS follows L02-L08 TASK_INSTRUCTIONS style via colon injection (never bracketed prefix).
+        direction = (base_style or BASE_STYLE_EN_V38).strip().rstrip(":")
+        return f"{direction}:\n\n{text}"
     if base_style is None:
         base_style = BASE_STYLE_EN if lang == "en" else BASE_STYLE_ZH
     if lang == "en" and base_style == BASE_STYLE_EN:
@@ -99,13 +210,87 @@ def build_director_prompt(text, emotion="E3", base_style=None):
     return f"【朗读导演指令（勿念出）】{direction}\n\n请只朗读下面这段正文：\n{text}"
 
 
+def decode_audio_inline(inline_data: dict) -> tuple[bytes, int]:
+    """Decode Gemini inlineData (raw L16 PCM or RIFF audio/wav from Gemini 3.8 Flash TTS) into (pcm_bytes, sample_rate)."""
+    raw = base64.b64decode(inline_data["data"])
+    mime = (inline_data.get("mimeType") or "").lower()
+    if raw[:4] == b"RIFF" or "wav" in mime:
+        with wave.open(io.BytesIO(raw), "rb") as wf:
+            ch = wf.getnchannels()
+            sw = wf.getsampwidth()
+            sr = wf.getframerate()
+            pcm = wf.readframes(wf.getnframes())
+            if ch != 1 or sw != 2:
+                raise ValueError(f"意外的 WAV 声道/位深：channels={ch}, sampwidth={sw}")
+            return pcm, sr
+    return raw, parse_pcm_rate(inline_data.get("mimeType", ""))
+
+
+def measure_integrated_lufs(audio_path: Path, ffmpeg: str = "ffmpeg") -> float | None:
+    """Measure integrated EBU R128 loudness (LUFS) without altering audio timing."""
+    proc = subprocess.run(
+        [ffmpeg, "-hide_banner", "-nostdin", "-i", str(audio_path), "-af", "ebur128=framelog=quiet", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+    )
+    matches = re.findall(r"\bI:\s*(-?\d+(?:\.\d+)?)\s*LUFS", proc.stderr or "")
+    return float(matches[-1]) if matches else None
+
+
+def normalize_audio_file(
+    audio_path: Path,
+    *,
+    target_lufs: float | None = None,
+    output_rate: int | None = None,
+    channels: int | None = None,
+    codec_args: list[str] | None = None,
+    max_gain_db: float = 12.0,
+    ffmpeg: str = "ffmpeg",
+) -> float | None:
+    """Apply transparent linear gain (+ soft limiter) and/or sample-rate conversion with zero timing shift."""
+    audio_path = Path(audio_path)
+    filters: list[str] = []
+    measured = None
+    if target_lufs is not None:
+        measured = measure_integrated_lufs(audio_path, ffmpeg=ffmpeg)
+        if measured is not None and -60.0 < measured < 0.0:
+            delta = max(-max_gain_db, min(max_gain_db, float(target_lufs) - measured))
+            if abs(delta) >= 0.15:
+                filters.append(f"volume={delta:+.2f}dB,alimiter=limit=0.95:attack=5:release=50")
+    if not filters and output_rate is None and channels is None:
+        return measured
+    tmp = audio_path.with_name(f".{audio_path.stem}.norm-tmp{audio_path.suffix}")
+    cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", str(audio_path)]
+    if filters:
+        cmd += ["-af", ",".join(filters)]
+    if output_rate is not None:
+        cmd += ["-ar", str(int(output_rate))]
+    if channels is not None:
+        cmd += ["-ac", str(int(channels))]
+    if codec_args:
+        cmd += list(codec_args)
+    elif audio_path.suffix.lower() == ".wav":
+        cmd += ["-c:a", "pcm_s16le"]
+    elif audio_path.suffix.lower() == ".mp3":
+        cmd += ["-c:a", "libmp3lame", "-b:a", "192k"]
+    cmd.append(str(tmp))
+    try:
+        subprocess.run(cmd, check=True)
+        tmp.replace(audio_path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+    return measure_integrated_lufs(audio_path, ffmpeg=ffmpeg) if target_lufs is not None else measured
+
+
 def build_request_payload(prompt_text, voice_name):
     return {
         "contents": [
             {
+                "role": "user",
                 "parts": [
                     {"text": prompt_text},
-                ]
+                ],
             }
         ],
         "generationConfig": {
@@ -158,24 +343,38 @@ def parse_retry_delay(detail, default=22.0):
     return default
 
 
-def call_gemini_tts(api_key, model, voice_name, prompt_text, timeout=120, retries=4):
-    url = f"{API_BASE}/{model}:generateContent"
+def call_gemini_tts(
+    api_key,
+    model,
+    voice_name,
+    prompt_text,
+    timeout=120,
+    retries=4,
+    *,
+    backend=DEFAULT_BACKEND,
+    project=None,
+    location=DEFAULT_VERTEX_LOCATION,
+    token_provider=None,
+):
+    url = build_generate_content_url(model, backend=backend, project=project, location=location)
     payload = json.dumps(build_request_payload(prompt_text, voice_name)).encode("utf-8")
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": api_key,
-    }
     last_err = None
+    force_refresh = False
     for attempt in range(1, retries + 1):
+        headers = build_auth_headers(
+            backend=backend,
+            api_key=api_key,
+            token_provider=token_provider,
+            force_refresh=force_refresh,
+        )
+        force_refresh = False
         req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             parts = data["candidates"][0]["content"]["parts"]
             inline = next(p["inlineData"] for p in parts if "inlineData" in p)
-            pcm = base64.b64decode(inline["data"])
-            rate = parse_pcm_rate(inline.get("mimeType", ""))
-            return pcm, rate
+            return decode_audio_inline(inline)
         except (urllib.error.HTTPError, urllib.error.URLError, KeyError, IndexError, StopIteration, TimeoutError) as e:
             last_err = e
             detail = ""
@@ -185,9 +384,12 @@ def call_gemini_tts(api_key, model, voice_name, prompt_text, timeout=120, retrie
                     detail = e.read().decode("utf-8", errors="replace")[:500]
                 except Exception:
                     detail = ""
-                if e.code in (400, 401, 403, 404):
+                if e.code == 401 and backend == "vertex" and token_provider is not None and attempt < retries:
+                    force_refresh = True
+                    wait_s = 1.0
+                elif e.code in (400, 401, 402, 403, 404):
                     raise RuntimeError(f"Gemini TTS API 错误 ({e.code}): {detail}") from e
-                if e.code == 429:
+                elif e.code == 429:
                     low = detail.lower()
                     if "perday" in low or "per day" in low or "daily" in low or "limit: 0" in low:
                         raise RuntimeError(f"Gemini TTS 触发每日或零配额上限 (429): {detail}") from e
@@ -286,6 +488,8 @@ def synthesize_cues(
     all_cue_ids=None,
     manifest_name="voice-manifest.json",
     workers=4,
+    target_lufs=None,
+    output_rate=None,
 ):
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / manifest_name
@@ -338,8 +542,11 @@ def synthesize_cues(
         cid = cue["id"]
         tts_text = cue["tts"]
         emotion = cue.get("emotion", "E3")
-        prompt = build_director_prompt(tts_text, emotion=emotion, base_style=style)
-        digest = cache_key(model, voice_name, prompt)
+        prompt = build_director_prompt(tts_text, emotion=emotion, base_style=style, model=model)
+        key_extra = ""
+        if target_lufs is not None or output_rate is not None:
+            key_extra = f"\nlufs={target_lufs}\nsr={output_rate}"
+        digest = cache_key(model, voice_name, prompt + key_extra)
         wav_path = out_dir / "cues" / f"{cid}.wav"
         with lock:
             prev = existing.get(cid)
@@ -347,8 +554,31 @@ def synthesize_cues(
             seconds = wav_duration(wav_path)
             reused = True
         else:
-            pcm, rate = call_fn(api_key, model, voice_name, prompt)
+            word_cnt = len(re.findall(r"[A-Za-z0-9'-]+", tts_text))
+            check_wpm = is_v38_tts_model(model) and detect_text_lang(tts_text) == "en" and word_cnt >= 15
+            max_takes = 3 if check_wpm else 1
+            best_take = None
+            for take in range(1, max_takes + 1):
+                pcm, rate = call_fn(api_key, model, voice_name, prompt)
+                dur_s = (len(pcm) / 2.0) / float(rate)
+                wpm = word_cnt / max(0.01, dur_s / 60.0) if check_wpm else 160.0
+                score = abs(wpm - 160.0)
+                if best_take is None or score < best_take[0]:
+                    best_take = (score, pcm, rate, wpm)
+                if not check_wpm or (122.0 <= wpm <= 205.0):
+                    break
+                print(f"[wpm-retry {take}/{max_takes}] {cid}: {wpm:.1f} WPM ({dur_s:.2f}s) 偏离 122–205 WPM，重试...", flush=True)
+            _, pcm, rate, _ = best_take
             seconds = write_pcm_wav(pcm, wav_path, sample_rate=rate)
+            if target_lufs is not None or (output_rate is not None and int(output_rate) != int(rate)):
+                normalize_audio_file(
+                    wav_path,
+                    target_lufs=target_lufs,
+                    output_rate=output_rate,
+                    channels=1,
+                    codec_args=["-c:a", "pcm_s16le"],
+                )
+                seconds = wav_duration(wav_path)
             reused = False
         frames = round(seconds * fps)
         rec = dict(prev) if isinstance(prev, dict) else {}
@@ -400,6 +630,12 @@ def main():
     p.add_argument("--single-shot", action="store_true", help="仅用于短样试听：把选中意群合并为单次请求输出至 single-shot-manifest.json")
     p.add_argument("--gap-seconds", type=float, default=0.35, help="拼合试听时的句间停顿秒数")
     p.add_argument("--workers", type=int, default=4, help="并发调用 Gemini TTS API 的线程数（默认 4，设 1 退回串行）")
+    p.add_argument("--backend", choices=("aistudio", "vertex"), default=DEFAULT_BACKEND, help="API 后端：aistudio（默认，GEMINI_API_KEY）或 vertex（Vertex AI / GCP 账单）")
+    p.add_argument("--project", default=None, help="Vertex AI 使用的 GCP Project ID（缺省读取 VERTEX_PROJECT / GCP_PROJECT / gcloud config）")
+    p.add_argument("--location", default=None, help=f"Vertex AI 区域（默认 {DEFAULT_VERTEX_LOCATION}，也支持 us-central1 等）")
+    p.add_argument("--target-lufs", type=float, default=None, help="可选：将每条 WAV 透明线性响度归一至指定 LUFS（推荐 -17.0 对齐 L08）")
+    p.add_argument("--output-rate", type=int, default=None, help="可选：重采样 WAV 采样率（推荐 48000 对齐 L08）")
+    p.add_argument("--first-n", type=int, default=None, help="可选：仅合成前 N 条意群（如 --first-n 12 用于 Act 1 样片）")
     p.add_argument("--plan", action="store_true", help="仅打印计划与导演指令，不发起网络请求")
     a = p.parse_args()
 
@@ -409,6 +645,9 @@ def main():
         full_nar = json.loads((a.intake / "narration.json").read_text(encoding="utf-8"))
         all_cue_ids = [c["id"] for c in full_nar]
         brief, cues = load_cues(a.intake, only=a.only)
+        if a.first_n is not None:
+            cues = cues[: max(1, int(a.first_n))]
+            all_cue_ids = [c["id"] for c in cues]
         voice_name = strip_voice_prefix(a.voice or brief.get("voice", DEFAULT_VOICE))
         fps = brief.get("fps", a.fps)
         if a.single_shot and len(cues) > 1:
@@ -423,16 +662,39 @@ def main():
         fps = a.fps
         manifest_name = "sample-manifest.json" if (a.out / "voice-manifest.json").is_file() else "voice-manifest.json"
 
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    vertex_project = None
+    vertex_location = resolve_vertex_location(a.location)
+    if a.backend == "vertex":
+        vertex_project = resolve_vertex_project(a.project)
+
     if a.plan:
-        print(f"model={a.model} voice={voice_name} fps={fps} cues={len(cues)}")
+        extra = f" project={vertex_project} location={vertex_location}" if a.backend == "vertex" else ""
+        print(f"backend={a.backend}{extra} model={a.model} voice={voice_name} fps={fps} cues={len(cues)}")
         for c in cues:
             print(f"- {c['id']} ({c.get('emotion', 'E3')}): {c['tts'][:60]}")
         return
 
-    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
-    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    if not api_key:
-        p.exit(1, "缺少 GEMINI_API_KEY：请写入仓库根目录 .env 或设置环境变量\n")
+    if a.backend == "vertex":
+        vertex_api_key = os.environ.get("VERTEX_API_KEY", "").strip() or None
+        token_provider = None if vertex_api_key else VertexTokenProvider()
+        api_key = vertex_api_key
+
+        def _vertex_call(k, mdl, v, prm):
+            return call_gemini_tts(
+                k, mdl, v, prm,
+                backend="vertex",
+                project=vertex_project,
+                location=vertex_location,
+                token_provider=token_provider,
+            )
+
+        call_fn = _vertex_call
+    else:
+        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if not api_key:
+            p.exit(1, "缺少 GEMINI_API_KEY：请写入仓库根目录 .env 或设置环境变量\n")
+        call_fn = call_gemini_tts
 
     manifest = synthesize_cues(
         cues,
@@ -442,9 +704,12 @@ def main():
         fps,
         a.style,
         api_key,
+        call_fn=call_fn,
         all_cue_ids=all_cue_ids,
         manifest_name=manifest_name,
         workers=a.workers,
+        target_lufs=a.target_lufs,
+        output_rate=a.output_rate,
     )
     print(
         f"完成 {len(manifest['cues'])} 条意群，共 {manifest['total_seconds']:.2f}s "

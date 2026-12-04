@@ -18,6 +18,7 @@ import dispatch_codex
 import render_host
 import orchestrate_40m
 import cloud_align
+import scaffold_40m
 sys.path.insert(0,str(lecture.KIT/"scripts"))
 from prepare_narration import voice_budget
 from locate_feedback import to_frame, locate
@@ -200,9 +201,33 @@ class V2WorkflowTests(unittest.TestCase):
 
     def test_gemini_music_payload_and_mime_extension(self):
         payload = gemini_music.build_music_payload("calm piano instrumental")
+        self.assertEqual(payload["contents"][0]["role"], "user")
         self.assertEqual(payload["generationConfig"]["responseModalities"], ["AUDIO", "TEXT"])
         self.assertEqual(gemini_music.ext_from_mime("audio/mpeg"), ".mp3")
         self.assertEqual(gemini_music.ext_from_mime("audio/wav"), ".wav")
+
+        # Vertex AI URL & OAuth token provider caching/refresh tests
+        self.assertEqual(
+            gemini_tts.build_generate_content_url("gemini-2.5-flash-preview-tts", backend="aistudio"),
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
+        )
+        self.assertEqual(
+            gemini_tts.build_generate_content_url("gemini-2.5-flash-preview-tts", backend="vertex", project="demo-p", location="global"),
+            "https://aiplatform.googleapis.com/v1/projects/demo-p/locations/global/publishers/google/models/gemini-2.5-flash-preview-tts:generateContent",
+        )
+        self.assertEqual(
+            gemini_tts.build_generate_content_url("lyria-3-pro-preview", backend="vertex", project="demo-p", location="us-central1"),
+            "https://us-central1-aiplatform.googleapis.com/v1/projects/demo-p/locations/us-central1/publishers/google/models/lyria-3-pro-preview:generateContent",
+        )
+        fetches = []
+        tp = gemini_tts.VertexTokenProvider(fetch_fn=lambda: fetches.append(1) or f"tok-{len(fetches)}")
+        self.assertEqual(tp.get(), "tok-1")
+        self.assertEqual(tp.get(), "tok-1")  # cached
+        self.assertEqual(tp.get(force_refresh=True), "tok-2")
+        hdrs = gemini_tts.build_auth_headers(backend="vertex", token_provider=tp)
+        self.assertEqual(hdrs["Authorization"], "Bearer tok-2")
+        hdrs_ai = gemini_tts.build_auth_headers(backend="aistudio", api_key="dummy")
+        self.assertEqual(hdrs_ai["x-goog-api-key"], "dummy")
 
     def test_ingest_web_tts_export_groups_cleanly(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -531,6 +556,44 @@ class V2WorkflowTests(unittest.TestCase):
         )
         self.assertTrue(plan_bon_apply["auto_render"])
 
+        # 6. Local cloud-VM passthrough: --local --model --effort --codex-workers --native-workers
+        import asyncio
+        from unittest import mock
+
+        plan_local = orchestrate_40m.build_decoupled_plan(
+            "l07", [3, 4, 5], codex_workers=3, render_workers=1, engine="native",
+            cloud=False, model="gpt-6.2-astra", effort="max", native_workers=8,
+        )
+        self.assertEqual(plan_local["mode"], "local")
+        self.assertEqual(plan_local["codex_workers"], 3)
+        self.assertEqual(plan_local["render_workers"], 1)
+        self.assertEqual(plan_local["model"], "gpt-6.2-astra")
+        self.assertEqual(plan_local["effort"], "max")
+        self.assertEqual(plan_local["native_workers"], 8)
+
+        seen_cmds = []
+
+        async def fake_run_async(cmd, cwd=orchestrate_40m.ROOT, env=None):
+            seen_cmds.append(cmd)
+            return 0, "", ""
+
+        with mock.patch.object(orchestrate_40m, "_run_async", side_effect=fake_run_async):
+            asyncio.run(
+                orchestrate_40m.run_act_decoupled(
+                    "l07", 3, ("issue", 115),
+                    asyncio.Semaphore(3), asyncio.Semaphore(1),
+                    engine="native", cloud=False, model="gpt-6.2-astra", effort="max", native_workers=8,
+                )
+            )
+        self.assertEqual(len(seen_cmds), 2)
+        self.assertIn("--model", seen_cmds[0])
+        self.assertIn("gpt-6.2-astra", seen_cmds[0])
+        self.assertIn("--effort", seen_cmds[0])
+        self.assertIn("max", seen_cmds[0])
+        self.assertIn("--local", seen_cmds[0])
+        self.assertIn("--native-workers", seen_cmds[1])
+        self.assertIn("8", seen_cmds[1])
+
     def test_cloud_first_v3_dotenv_auto_routing_and_word_timings(self):
         import os
         import struct
@@ -814,3 +877,159 @@ class V2WorkflowTests(unittest.TestCase):
             self.assertEqual(warns_strict, [])
             self.assertTrue(any("freeze_shot" in e for e in errs_strict))
             self.assertTrue(any("stretch_shot" in e for e in errs_strict))
+
+    def test_scaffold_40m_caption_and_cut_builders(self):
+        self.assertEqual(scaffold_40m.parse_lecture_number("l09"), 9)
+        self.assertEqual(scaffold_40m.parse_lecture_number("l17"), 17)
+        with self.assertRaises(ValueError):
+            scaffold_40m.parse_lecture_number("l15-upper")
+        caps = scaffold_40m._sanitize_caption_windows("甲。乙。", [[0, 100, "甲。"], [100, 180, "乙。"]], 200)
+        self.assertEqual(caps[-1][1], 200)
+        self.assertEqual("".join(c[2] for c in caps), "甲。乙。")
+        wf, beats = scaffold_40m._pick_focus_beat([{"word": "hello", "frame": 80}, {"word": "world", "frame": 160}], 200)
+        self.assertEqual(wf, 80)
+        self.assertEqual(beats[0]["word"], "hello")
+        act_check = scaffold_40m._render_check_40m_act_mjs("l15")
+        self.assertIn("intake/l15/", act_check)
+        self.assertIn("const cues=slice(vm.cues)", act_check)
+
+    def test_v38_tts_prompt_wav_decode_3b1b_music_and_realign(self):
+        import base64, io, wave
+
+        # 1. Gemini 3.8 Flash TTS uses colon format (no bracket prefix) and decodes RIFF audio/wav
+        p38 = gemini_tts.build_director_prompt("Scaling laws matter.", model="gemini-3.8-flash-tts")
+        self.assertNotIn("[Director instructions", p38)
+        self.assertIn(":\n\nScaling laws matter.", p38)
+        self.assertIn("3Blue1Brown", p38)
+
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(24000)
+            wf.writeframes(b"\x01\x00" * 2400)
+        pcm, sr = gemini_tts.decode_audio_inline({
+            "mimeType": "audio/wav",
+            "data": base64.b64encode(buf.getvalue()).decode("ascii"),
+        })
+        self.assertEqual(sr, 24000)
+        self.assertEqual(len(pcm), 4800)
+
+        # 2. L08-restraint 3B1B music recipe strips bowed strings/cello, enforces no lead melody/drums, and gates spectral intrusion
+        p_mus = gemini_music.apply_3b1b_recipe("Quiet chamber theme with warm cello in D minor.")
+        self.assertIn("felt piano", p_mus.lower())
+        self.assertIn("no drums", p_mus.lower())
+        self.assertIn("no lead melody", p_mus.lower())
+        self.assertIn("no bowed strings", p_mus.lower())
+        self.assertNotIn("warm cello", p_mus.lower())
+        self.assertEqual(
+            gemini_music.bgm_restraint_issues({"open_30s_lufs": -18.2, "lra": 6.4, "worst_voice_band_rel_db": -19.4}),
+            [],
+        )
+        bad_bgm = gemini_music.bgm_restraint_issues({"open_30s_lufs": -14.8, "lra": 14.8, "worst_voice_band_rel_db": -14.5})
+        self.assertEqual(len(bad_bgm), 3)
+        patched_master = scaffold_40m.patch_render_40m_master_mjs(
+            "const probe=x=>x;\n"
+            "`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=3[x][y][z];`+\n"
+            "['highpass=f=55',...plan.eq,`volume=${plan.bed}dB`].join(',')+'[bed];'\n"
+            "sidechaincompress=threshold=0.018:ratio=4.5:attack=45:release=650\n"
+        )
+        self.assertIn("-14.5-Number", patched_master)
+        self.assertIn("Math.min(plan.bed,-22.0)", patched_master)
+        self.assertIn("highpass=f=80", patched_master)
+        self.assertIn("equalizer=f=300:t=q:w=1.0:g=-4.0", patched_master)
+        self.assertIn("equalizer=f=1200:t=q:w=1.0:g=-4.0", patched_master)
+        self.assertIn("equalizer=f=2800:t=q:w=1.2:g=-3.5", patched_master)
+        self.assertIn("lowpass=f=6500", patched_master)
+        self.assertIn("sidechaincompress=threshold=0.015:ratio=5.0:attack=35:release=900:makeup=1", patched_master)
+
+        # 3. Speech onset/end detectors, pause detector, anomaly scorer, & Vertex default aligner
+        env = [0.005] * 25 + [0.4] * 100 + [0.01] * 24 + [0.4] * 100 + [0.005] * 30
+        self.assertEqual(cloud_align.detect_speech_onset_frame(env, fps=60), 23)
+        self.assertEqual(cloud_align.detect_speech_end_frame(env, fps=60), 250)
+        pauses = cloud_align.extract_acoustic_pauses(env, fps=60)
+        self.assertEqual(len(pauses), 1)
+        self.assertAlmostEqual(pauses[0][2], 2.28, delta=0.05)
+        self.assertEqual(cloud_align.resolve_default_gemini_model("vertex"), "gemini-3-flash-preview")
+        self.assertEqual(cloud_align.resolve_default_gemini_model("aistudio"), "gemini-2.5-flash")
+        self.assertEqual(cloud_align.resolve_default_gemini_model("vertex", "gemini-3.1-pro-preview"), "gemini-3.1-pro-preview")
+        anom_score, anom_reasons = cloud_align._evaluate_alignment_anomaly(
+            {"words": [{"word": "end", "frame": 1700}], "sub_windows": [[0, 1580, "前面很长一段文字"], [1580, 2026, "再拿它和语言模型比较。"]]},
+            {"sub_windows": [[0, 1850, "前面很长一段文字"], [1850, 2026, "再拿它和语言模型比较。"]]},
+            "前面很长一段文字再拿它和语言模型比较。",
+            2026,
+            2008,
+            fps=60,
+        )
+        self.assertGreater(anom_score, 0.0)
+        self.assertTrue(any("tail_pad" in r for r in anom_reasons))
+
+        # 4. Safe caption split never breaks English words, double dashes, or Chinese lexical words
+        long_cap = "在万卡集群中 All-Reduce——通信带宽与算力屋顶线始终决定真实吞吐上限。"
+        parts = scaffold_40m._safe_split_caption(long_cap, max_units=20.0)
+        self.assertEqual("".join(parts), long_cap)
+        self.assertTrue(len(parts) >= 2)
+        for p in parts:
+            self.assertFalse(p.endswith("—") and not p.endswith("——"))
+            self.assertFalse(p.startswith("—") and not p.startswith("——"))
+        for sample, intact in (
+            ("统计学告诉你某些估计误差随样本量增加会以多快的速度缩小，", "样本量"),
+            ("它们并不表示翻译质量会随着句子数的三次方或四次方增长。", "句子数"),
+            ("他们还看出了这样的曲线为什么会让系统优化变得重要。", "为什么"),
+        ):
+            sp = cloud_align.split_zh_clause_safely(sample, max_units=24.0)
+            self.assertEqual("".join(sp), sample)
+            self.assertTrue(any(intact in seg for seg in sp), f"{intact} was split in {sp}")
+
+        # 5. Realign preserves holdFrames/kind/sub and rebinds beats/cues to new frames
+        with tempfile.TemporaryDirectory() as temp:
+            wt = Path(temp)
+            (wt / "intake/l09").mkdir(parents=True)
+            (wt / "lectures/l09/src/acts/act1").mkdir(parents=True)
+            (wt / "lectures/l09/src/data").mkdir(parents=True)
+            (wt / "intake/l09/narration.json").write_text(
+                json.dumps([{"id": "s01", "kind": "question", "sub": "甲乙丙。丁戊己？", "tts": "Alpha beta. Gamma delta?"}], ensure_ascii=False),
+                encoding="utf-8",
+            )
+            old_cut = {
+                "lecture": 9, "fps": 60, "act": 1,
+                "scenes": [{
+                    "id": "s01", "kind": "question", "frames": 600, "holdFrames": 180,
+                    "stableFrames": [250, 500], "cues": {"intro": 120, "mid": 200, "focus": 420, "speechEnd": 600},
+                    "beats": [
+                        {"cue": "intro", "word": "Alpha", "wordFrame": 120, "kind": "appear"},
+                        {"cue": "focus", "word": "Gamma", "wordFrame": 420, "kind": "highlight"},
+                    ],
+                    "captions": [[0, 300, "甲乙丙。"], [300, 600, "丁戊己？"]],
+                }],
+            }
+            (wt / "lectures/l09/src/acts/act1/cut.json").write_text(json.dumps(old_cut, ensure_ascii=False), encoding="utf-8")
+            (wt / "lectures/l09/src/data/cut.json").write_text(json.dumps({"fps": 60, "scenes": old_cut["scenes"]}, ensure_ascii=False), encoding="utf-8")
+            vm_p = wt / "vm.json"
+            wt_p = wt / "wt.json"
+            vm_p.write_text(json.dumps({"fps": 60, "cues": [{"id": "s01", "frames": 500, "seconds": 8.333}]}), encoding="utf-8")
+            # Rewritten narration puts "Gamma" way early at 40f (>22% away from 350f): realign MUST NOT jump focus backward!
+            wt_p.write_text(json.dumps({
+                "fps": 60, "aligner": "gemini:vertex",
+                "cues": [{
+                    "id": "s01", "frames": 500, "speech_start_frame": 24,
+                    "words": [
+                        {"word": "Gamma", "frame": 40},
+                        {"word": "Alpha", "frame": 110},
+                        {"word": "Delta", "frame": 345},
+                    ],
+                    "sub_windows": [[24, 210, "甲乙丙。"], [210, 500, "丁戊己？"]],
+                }],
+            }, ensure_ascii=False), encoding="utf-8")
+            res = scaffold_40m.realign_cuts("l09", worktree_root=wt, voice_manifest_path=vm_p, word_timings_path=wt_p, acts=[1])
+            self.assertEqual(res["act1_frames"], 680)
+            new_cut = json.loads((wt / "lectures/l09/src/acts/act1/cut.json").read_text(encoding="utf-8"))
+            s0 = new_cut["scenes"][0]
+            self.assertEqual(s0["frames"], 500)
+            self.assertEqual(s0["holdFrames"], 180)
+            self.assertEqual(s0["cues"]["intro"], 110)
+            self.assertEqual(s0["cues"]["focus"], 345)
+            self.assertTrue(s0["cues"]["intro"] <= s0["cues"]["mid"] <= s0["cues"]["focus"] <= s0["cues"]["speechEnd"])
+            self.assertEqual(s0["beats"][1]["word"], "Delta")
+            self.assertEqual(s0["cues"]["speechEnd"], 500)
+            self.assertEqual(s0["captions"], [[24, 210, "甲乙丙。"], [210, 500, "丁戊己？"]])

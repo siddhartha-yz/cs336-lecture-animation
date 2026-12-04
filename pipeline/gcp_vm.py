@@ -50,16 +50,17 @@ SYNC_UP_SUBDIRS: tuple[str, ...] = (
     "local/human-queue/incoming",
 )
 
-# Regex passed to `gcloud storage rsync --exclude` to guarantee secrets & ephemeral dirs never leave the machine.
+# Regex passed to `gcloud storage rsync --exclude` (which anchors via re.match on relative paths)
+# to guarantee secrets & ephemeral dirs never leave the machine, even when nested in subdirectories.
 SECRET_EXCLUDE_REGEX = (
-    r"(^|/)(\.env($|\.)|\.git($|/)|node_modules($|/)|worktrees($|/)|tmp($|/)|build($|/)|"
+    r"(^|.*/)(\.env($|\.)|\.git($|/)|node_modules($|/)|worktrees($|/)|tmp($|/)|build($|/)|"
     r".*\.(pem|key|p12|pfx|jks)$|.*(credentials|service[-_]?account).*\.json$)"
 )
 
-# Extra pattern for sync-down when only pulling final master MP4s (*-full*.mp4).
+# Extra pattern for sync-down when only pulling/pushing final master MP4s (*-full*.mp4).
 NON_FULL_MP4_EXCLUDE_REGEX = (
-    r"(^|/)(\.env($|\.)|.*\.(pem|key|p12|pfx|jks)$|.*(credentials|service[-_]?account).*\.json$)|"
-    r"(^|/)(?!.*-full[^/]*\.mp4$)[^/]+$"
+    r"(^|.*/)(\.env($|\.)|.*\.(pem|key|p12|pfx|jks)$|.*(credentials|service[-_]?account).*\.json$)|"
+    r"^(?!(.*/)?[^/]*-full[^/]*\.mp4$).+$"
 )
 
 ZONE_RE = re.compile(r"^[a-z]+-[a-z0-9]+-[a-z]$")
@@ -144,8 +145,8 @@ echo "[cs336-init] $(date -Is) starting idempotent workstation bootstrap..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq \\
-  git curl ca-certificates gnupg lsb-release \\
-  ffmpeg fontconfig python3 python3-pip python3-venv \\
+  git curl ca-certificates gnupg lsb-release bubblewrap \\
+  ffmpeg fontconfig python3 python3-pip python3-venv python3-fonttools python3-brotli \\
   unzip jq tmux htop iproute2 \\
   fonts-noto-cjk fonts-wqy-zenhei \\
   libx11-xcb1 libgbm1 libnss3 libatk-bridge2.0-0 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2
@@ -157,9 +158,24 @@ if ! command -v node >/dev/null 2>&1 || ! node -v | grep -q '^v22\\.'; then
   apt-get install -y -qq nodejs
 fi
 
-# 2. OpenAI Codex CLI (idempotent)
+# 2. OpenAI Codex CLI + Ubuntu 24.04 AppArmor bwrap userns profile (idempotent)
 if ! command -v codex >/dev/null 2>&1; then
   npm install -g @openai/codex
+fi
+if [ -d /etc/apparmor.d ]; then
+  cat <<'EOF' > /etc/apparmor.d/bwrap
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /{{usr/bin/bwrap,usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-*/vendor/*/codex-resources/bwrap}} flags=(unconfined) {{
+  userns,
+
+  include if exists <local/bwrap>
+}}
+EOF
+  if command -v apparmor_parser >/dev/null 2>&1; then
+    apparmor_parser -r /etc/apparmor.d/bwrap || true
+  fi
 fi
 
 # 3. GitHub CLI (gh, idempotent)
