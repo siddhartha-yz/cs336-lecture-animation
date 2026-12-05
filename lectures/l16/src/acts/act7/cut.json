@@ -16,22 +16,64 @@
     {
       "id": "a_repository_before_an_agent",
       "kind": "body",
-      "title": "a repository before an agent",
-      "apparatus": "lanes",
+      "title": "同库文件如何成为长轨迹",
+      "apparatus": "repository tape and PR retrieval rail",
       "frames": 2539,
       "stableFrames": [
-        1179,
-        2158
+        1740,
+        2355
       ],
       "cues": {
-        "focus": 1139,
+        "model": 184,
+        "base": 463,
+        "data": 947,
+        "middle": 1462,
+        "tokens": 1611,
+        "join": 1999,
+        "retrieve": 2212,
         "speechEnd": 2539
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "the",
-          "wordFrame": 1139,
+          "cue": "model",
+          "word": "Qwen3-Coder-Next",
+          "wordFrame": 184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "Qwen3-Next",
+          "wordFrame": 463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 947,
+          "kind": "highlight"
+        },
+        {
+          "cue": "middle",
+          "word": "mid-training",
+          "wordFrame": 1462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "600",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "join",
+          "word": "concatenate",
+          "wordFrame": 1999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retrieve",
+          "word": "retrieve",
+          "wordFrame": 2212,
           "kind": "highlight"
         }
       ],
@@ -101,22 +143,57 @@
     {
       "id": "experience_before_the_reward",
       "kind": "body",
-      "title": "experience before the reward",
-      "apparatus": "lanes",
+      "title": "先读轨迹，再与环境交互",
+      "apparatus": "five mid-training feeds and passive boundary",
       "frames": 2044,
       "stableFrames": [
-        961,
-        1737
+        1199,
+        1895
       ],
       "cues": {
-        "focus": 921,
+        "web": 513,
+        "qa": 759,
+        "trace": 1101,
+        "instruction": 1281,
+        "fim": 1359,
+        "passive": 1713,
         "speechEnd": 2044
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "agents",
-          "wordFrame": 921,
+          "cue": "web",
+          "word": "web",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qa",
+          "word": "single-turn",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trace",
+          "word": "traces",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instruction",
+          "word": "instruction",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fim",
+          "word": "fill-in-the-middle",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passive",
+          "word": "reads",
+          "wordFrame": 1713,
           "kind": "highlight"
         }
       ],
@@ -191,22 +268,71 @@
     {
       "id": "four_experts_one_destination",
       "kind": "body",
-      "title": "four experts one destination",
-      "apparatus": "lanes",
+      "title": "4 位专家如何蒸馏回 1 套模型",
+      "apparatus": "expert branches and deployment tower",
       "frames": 2014,
       "stableFrames": [
-        949,
-        1712
+        1176,
+        1660
       ],
       "cues": {
-        "focus": 909,
+        "branch": 497,
+        "sft": 717,
+        "web": 817,
+        "ux": 888,
+        "qa": 1025,
+        "swe": 1110,
+        "average": 1245,
+        "distill": 1381,
         "speechEnd": 2014
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Experience",
-          "wordFrame": 909,
+          "cue": "branch",
+          "word": "branch",
+          "wordFrame": 497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "web",
+          "word": "Web",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ux",
+          "word": "User",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qa",
+          "word": "Single-turn",
+          "wordFrame": 1025,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swe",
+          "word": "Software",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "average",
+          "word": "weights",
+          "wordFrame": 1245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distill",
+          "wordFrame": 1381,
           "kind": "highlight"
         }
       ],
@@ -281,22 +407,57 @@
     {
       "id": "build_the_world_around_an_issue",
       "kind": "body",
-      "title": "build the world around an issue",
-      "apparatus": "lanes",
+      "title": "为每个缺陷构造可执行世界",
+      "apparatus": "sandbox instance matrix and test bench",
       "frames": 2219,
       "stableFrames": [
-        1051,
-        1886
+        1320,
+        2167
       ],
       "cues": {
-        "focus": 1011,
+        "benchmark": 609,
+        "instances": 1121,
+        "unit": 1361,
+        "snapshot": 1603,
+        "tests": 1667,
+        "run": 1995,
         "speechEnd": 2219
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "scale",
-          "wordFrame": 1011,
+          "cue": "benchmark",
+          "word": "SWE-bench",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instances",
+          "word": "800,000",
+          "wordFrame": 1121,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 1361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "snapshot",
+          "word": "pre-fix",
+          "wordFrame": 1603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tests",
+          "word": "test",
+          "wordFrame": 1667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "run",
+          "word": "agent",
+          "wordFrame": 1995,
           "kind": "highlight"
         }
       ],
@@ -366,22 +527,64 @@
     {
       "id": "when_the_score_jumps",
       "kind": "body",
-      "title": "when the score jumps",
-      "apparatus": "lanes",
+      "title": "奖励跳升时回查轨迹",
+      "apparatus": "research curves and history inspection",
       "frames": 2138,
       "stableFrames": [
-        1015,
-        1817
+        1265,
+        1970
       ],
       "cues": {
-        "focus": 975,
+        "climb": 831,
+        "jump": 915,
+        "peak": 975,
+        "history": 1191,
+        "remote": 1509,
+        "guard": 1617,
+        "honest": 1851,
         "speechEnd": 2138
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "climb",
+          "word": "steadily",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jump",
+          "word": "jumping",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
           "word": "84.6",
           "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remote",
+          "word": "remote",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guard",
+          "word": "blocked",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "honest",
+          "word": "75.1",
+          "wordFrame": 1851,
           "kind": "highlight"
         }
       ],
@@ -451,22 +654,64 @@
     {
       "id": "what_seventy_point_six_measures",
       "kind": "body",
-      "title": "what seventy point six measures",
-      "apparatus": "lanes",
+      "title": "正式榜单如何读",
+      "apparatus": "Lean boundary and zero-based Verified bars",
       "frames": 2106,
       "stableFrames": [
-        988,
-        1790
+        1185,
+        1668
       ],
       "cues": {
-        "focus": 948,
+        "strings": 312,
+        "table": 828,
+        "active": 1092,
+        "swe": 1230,
+        "mini": 1392,
+        "open": 1548,
+        "limits": 1830,
         "speechEnd": 2106
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "sparse",
-          "wordFrame": 948,
+          "cue": "strings",
+          "word": "strings",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "table",
+          "word": "Table",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "3-billion-active-parameter",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swe",
+          "word": "70.6",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mini",
+          "word": "71.1",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "71.3",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limits",
+          "word": "remember",
+          "wordFrame": 1830,
           "kind": "highlight"
         }
       ],
@@ -541,22 +786,64 @@
     {
       "id": "what_does_the_switch_select",
       "kind": "question",
-      "title": "what does the switch select",
-      "apparatus": "lanes",
+      "title": "思考开关选择了什么？",
+      "apparatus": "takeaway cards and thinking switch",
       "frames": 1958,
       "stableFrames": [
-        947,
-        1664
+        1045,
+        1906
       ],
       "cues": {
-        "focus": 907,
+        "reward": 387,
+        "grpo": 492,
+        "smooth": 975,
+        "student": 1153,
+        "toggle": 1305,
+        "route": 1627,
+        "one": 1821,
         "speechEnd": 1958
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "noisy",
-          "wordFrame": 907,
+          "cue": "reward",
+          "word": "unhackable",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grpo",
+          "word": "GRPO",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "smoother",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "student",
+          "wordFrame": 1153,
+          "kind": "highlight"
+        },
+        {
+          "cue": "toggle",
+          "word": "toggle",
+          "wordFrame": 1305,
+          "kind": "highlight"
+        },
+        {
+          "cue": "route",
+          "word": "route",
+          "wordFrame": 1627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "control",
+          "wordFrame": 1821,
           "kind": "highlight"
         }
       ],
@@ -617,22 +904,64 @@
     {
       "id": "control_lives_in_the_prompt",
       "kind": "body",
-      "title": "control lives in the prompt",
-      "apparatus": "lanes",
+      "title": "提示词控制同一套权重",
+      "apparatus": "prompt selector and shared weights",
       "frames": 1678,
       "stableFrames": [
-        794,
-        1426
+        1121,
+        1507
       ],
       "cues": {
-        "focus": 754,
+        "weights": 207,
+        "servers": 579,
+        "tag": 957,
+        "long": 1155,
+        "instant": 1227,
+        "off": 1347,
+        "manual": 1395,
         "speechEnd": 1678
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "What",
-          "wordFrame": 754,
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "servers",
+          "word": "servers",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tag",
+          "word": "tag",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "long",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instant",
+          "word": "instant",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "off",
+          "word": "off",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "manual",
+          "word": "manually",
+          "wordFrame": 1395,
           "kind": "highlight"
         }
       ],
@@ -702,22 +1031,57 @@
     {
       "id": "how_close_must_the_start_be",
       "kind": "body",
-      "title": "how close must the start be",
-      "apparatus": "lanes",
+      "title": "起点离正奖励有多远",
+      "apparatus": "coverage fork and cold-start bridge",
       "frames": 1770,
       "stableFrames": [
-        838,
-        1504
+        1002,
+        1690
       ],
       "cues": {
-        "focus": 798,
+        "zero": 756,
+        "need": 954,
+        "covered": 1080,
+        "bridge": 1248,
+        "reward": 1482,
+        "general": 1608,
         "speechEnd": 1770
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "data",
-          "wordFrame": 798,
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "need",
+          "word": "need",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "covered",
+          "word": "covered",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bridge",
+          "word": "cold-start",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "word": "rewards",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "general",
+          "word": "generalization",
+          "wordFrame": 1608,
           "kind": "highlight"
         }
       ],
@@ -787,22 +1151,50 @@
     {
       "id": "what_experts_distill_on",
       "kind": "body",
-      "title": "what experts distill on",
-      "apparatus": "lanes",
+      "title": "专家蒸馏与联合训练",
+      "apparatus": "teacher mixing queue and joint training loop",
       "frames": 1789,
       "stableFrames": [
         865,
-        1521
+        1699
       ],
       "cues": {
-        "focus": 825,
+        "prompts": 655,
+        "mixture": 727,
+        "teams": 1135,
+        "joint": 1467,
+        "skip": 1549,
         "speechEnd": 1789
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "answer",
-          "wordFrame": 825,
+          "cue": "prompts",
+          "word": "prompts",
+          "wordFrame": 655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixture",
+          "word": "mixture",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teams",
+          "word": "sub-teams",
+          "wordFrame": 1135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "joint",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skip",
+          "word": "skips",
+          "wordFrame": 1549,
           "kind": "highlight"
         }
       ],
@@ -870,34 +1262,69 @@
         [
           1424,
           1542,
-          "直接塞进同一条联合训练主循环反"
+          "直接塞进同一条联合训练主循环"
         ],
         [
           1542,
           1789,
-          "而彻底省去了额外蒸馏的那道繁琐工序。"
+          "反而彻底省去了额外蒸馏的那道繁琐工序。"
         ]
       ]
     },
     {
       "id": "long_context_is_not_long_reasoning",
       "kind": "body",
-      "title": "long context is not long reasoning",
-      "apparatus": "lanes",
+      "title": "长推导和长窗口的交集",
+      "apparatus": "behavior and context-extension sets",
       "frames": 2165,
       "stableFrames": [
-        1039,
-        1840
+        949,
+        2088
       ],
       "cues": {
-        "focus": 999,
+        "sft": 399,
+        "overlap": 831,
+        "phase": 1287,
+        "books": 1851,
+        "repos": 1899,
+        "synthetic": 2019,
         "speechEnd": 2165
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "I",
-          "wordFrame": 999,
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phase",
+          "word": "phase",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "books",
+          "word": "books",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repos",
+          "word": "repositories",
+          "wordFrame": 1899,
+          "kind": "highlight"
+        },
+        {
+          "cue": "synthetic",
+          "word": "synthetic",
+          "wordFrame": 2019,
           "kind": "highlight"
         }
       ],
@@ -972,22 +1399,50 @@
     {
       "id": "closing_end",
       "kind": "body",
-      "title": "closing end",
-      "apparatus": "lanes",
+      "title": "Qwen3 的推理与偏好分桶",
+      "apparatus": "four-stage rail and two training buckets",
       "frames": 2048,
       "stableFrames": [
-        958,
-        1741
+        1210,
+        1921
       ],
       "cues": {
-        "focus": 918,
+        "serial": 438,
+        "buckets": 966,
+        "reason": 1332,
+        "rlhf": 1824,
+        "farewell": 1944,
         "speechEnd": 2048
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "two",
-          "wordFrame": 918,
+          "cue": "serial",
+          "word": "sequentially",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buckets",
+          "word": "buckets",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "together",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rlhf",
+          "word": "Stage",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "farewell",
+          "word": "Thanks",
+          "wordFrame": 1944,
           "kind": "highlight"
         }
       ],
