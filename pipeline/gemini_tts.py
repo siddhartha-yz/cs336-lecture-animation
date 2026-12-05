@@ -64,6 +64,191 @@ EMOTION_DIRECTIONS_EN = {
 }
 EMOTION_DIRECTIONS = EMOTION_DIRECTIONS_ZH
 
+SUBJECT_ALIASES = {
+    "math": "mathematics",
+    "mathematics": "mathematics",
+    "linear_algebra": "mathematics",
+    "calculus": "mathematics",
+    "probability": "mathematics",
+    "statistics": "mathematics",
+    "数学": "mathematics",
+    "phys": "physics",
+    "physics": "physics",
+    "astrophysics": "physics",
+    "quantum": "physics",
+    "物理": "physics",
+    "bio": "biology",
+    "biology": "biology",
+    "neuroscience": "biology",
+    "medicine": "biology",
+    "生物": "biology",
+    "econ": "economics",
+    "economics": "economics",
+    "finance": "economics",
+    "game_theory": "economics",
+    "经济": "economics",
+    "chem": "chemistry",
+    "chemistry": "chemistry",
+    "materials": "chemistry",
+    "化学": "chemistry",
+    "eng": "engineering",
+    "engineering": "engineering",
+    "ee": "engineering",
+    "ece": "engineering",
+    "me": "engineering",
+    "工程": "engineering",
+    "hum": "humanities",
+    "humanities": "humanities",
+    "history": "humanities",
+    "philosophy": "humanities",
+    "literature": "humanities",
+    "人文": "humanities",
+    "历史": "humanities",
+    "哲学": "humanities",
+    "cs": "computer_science",
+    "computer_science": "computer_science",
+    "ai": "computer_science",
+    "ml": "computer_science",
+    "计算机": "computer_science",
+    "academic": "academic",
+}
+
+SUBJECT_ROLES_EN = {
+    "mathematics": "a calm, geometric mathematician deriving proofs and visual intuition at the chalkboard",
+    "physics": "a grounded, curious physicist deriving first-principles intuition and dimensional checks at the blackboard",
+    "biology": "a thoughtful, precise life-sciences scholar tracing molecular and systems mechanisms step by step at the whiteboard",
+    "economics": "a lucid, analytical economist walking through incentives, equilibria, and empirical tradeoffs at the whiteboard",
+    "chemistry": "a clear, methodical chemist connecting molecular structure, energetics, and reaction mechanisms at the board",
+    "engineering": "a pragmatic, rigorous engineering educator deriving quantitative system tradeoffs at the whiteboard",
+    "humanities": "a reflective, articulate humanities scholar examining primary sources, historical context, and conceptual nuance",
+    "computer_science": "a calm, grounded computer science educator deriving algorithms and systems principles at the whiteboard",
+    "academic": "a calm, curious university scholar deriving core principles step by step at the whiteboard",
+}
+
+SUBJECT_ROLES_ZH = {
+    "mathematics": "沉稳、注重几何直觉与推导逻辑的数学学者",
+    "physics": "沉稳好奇、擅长从第一性原理与量纲直觉抽丝剥茧推导的物理学者",
+    "biology": "清晰严谨、层层剖析分子与系统机制的生命科学学者",
+    "economics": "条理分明、冷静拆解激励机制与均衡权衡的经济学学者",
+    "chemistry": "干练清晰、串联分子结构与能量机制的化学学者",
+    "engineering": "扎实硬核、在白板前推演定量工程权衡的工科学者",
+    "humanities": "沉静思辨、紧扣一手史料与思想脉络娓娓道来的人文学者",
+    "computer_science": "沉稳干练、在白板前拆解算法与系统原理的计算机学者",
+    "academic": "沉稳好奇、在白板前抽丝剥茧推导核心原理的高校学者",
+}
+
+
+def normalize_subject(raw_subject: str | None, *, course: str = "") -> str:
+    key = re.sub(r"[\s-]+", "_", str(raw_subject or "").strip().lower())
+    if key in SUBJECT_ALIASES:
+        return SUBJECT_ALIASES[key]
+    c = (course or "").strip().lower()
+    for prefix, subj in (
+        (("math", "mit18", "stat"), "mathematics"),
+        (("phys", "astro", "quantum", "mech"), "physics"),
+        (("bio", "neuro", "med"), "biology"),
+        (("econ", "fin"), "economics"),
+        (("chem", "mat"), "chemistry"),
+        (("ee", "ece", "eng", "aero"), "engineering"),
+        (("hist", "phil", "hum", "lit"), "humanities"),
+        (("cs", "mit6", "cmu15"), "computer_science"),
+    ):
+        if c.startswith(prefix):
+            return subj
+    return "academic"
+
+
+def _infer_course_from_brief(brief: dict | None) -> str:
+    if not brief:
+        return "cs336"
+    explicit = str(brief.get("course") or "").strip().lower()
+    if explicit:
+        return explicit
+    ident = str(brief.get("id") or "").strip().lower()
+    if not ident:
+        return "cs336"
+    if re.fullmatch(r"l(0[1-9]|[1-9]\d*)(?:-(?:upper|lower))?", ident):
+        return "cs336"
+    return ident.split("-", 1)[0]
+
+
+def resolve_base_style(
+    brief: dict | None = None,
+    *,
+    lang: str = "en",
+    model: str | None = None,
+    explicit_style: str | None = None,
+) -> str:
+    """Resolve narration director style: explicit --style > brief.speaker_persona > cs336 original > subject-adaptive scholar."""
+    if explicit_style and str(explicit_style).strip():
+        return str(explicit_style).strip()
+    v38 = is_v38_tts_model(model)
+    if not brief:
+        if lang == "en":
+            return BASE_STYLE_EN_V38 if v38 else BASE_STYLE_EN
+        return BASE_STYLE_ZH
+
+    persona = str(brief.get("speaker_persona") or "").strip()
+    if persona:
+        if lang == "en":
+            if re.match(r"^(?:speak|read|deliver)\b", persona, re.I) and len(persona) >= 48:
+                base = persona.rstrip(". ")
+                if "hype" not in base.lower():
+                    base += ", with clean diction and zero radio-announcer or marketing hype."
+                else:
+                    base += "."
+                return base
+            role = persona.rstrip(".")
+            if v38:
+                return (
+                    f"Speak as {role}, explaining ideas clearly in the grounded, thoughtful lecture style of 3Blue1Brown. "
+                    "Keep a measured, natural conversational lecture pace (~155 words per minute), pausing cleanly between sentences, "
+                    "with warm authority, crisp diction, and no radio-announcer or marketing hype."
+                )
+            return (
+                f"Speak as {role} in the clear, curious whiteboard style of 3Blue1Brown. "
+                "Maintain a natural, crisp lecture pace (~155-165 words per minute), warm authority, "
+                "clean diction on technical terms and numbers, brief natural pauses at core questions, "
+                "and zero radio-announcer or marketing hype."
+            )
+        return (
+            f"请以{persona}的口吻朗读。语速保持自然流畅的讲课节奏（约每分钟两百五到两百七十字），"
+            "吐字清晰扎实，句间停顿干净利落，只在核心提问后略微留白，严禁浮夸营销腔与机械播音腔。"
+        )
+
+    course = _infer_course_from_brief(brief)
+    if course == "cs336" and not brief.get("subject"):
+        if lang == "en":
+            return BASE_STYLE_EN_V38 if v38 else BASE_STYLE_EN
+        return BASE_STYLE_ZH
+
+    subj = normalize_subject(brief.get("subject"), course=course)
+    if course == "cs336" and subj == "computer_science":
+        if lang == "en":
+            return BASE_STYLE_EN_V38 if v38 else BASE_STYLE_EN
+        return BASE_STYLE_ZH
+
+    if lang == "en":
+        role_en = SUBJECT_ROLES_EN[subj]
+        if v38:
+            return (
+                f"Speak as {role_en}, in the grounded, thoughtful visual-intuition style of 3Blue1Brown. "
+                "Keep a measured, natural conversational lecture pace (~155 words per minute), pausing cleanly between sentences, "
+                "with warm authority, crisp diction on technical terms and numbers, and zero radio-announcer or marketing hype."
+            )
+        return (
+            f"Speak as {role_en} in the clear, curious style of 3Blue1Brown. "
+            "Maintain a natural, crisp lecture pace (~155-165 words per minute), warm authority, "
+            "clean diction on technical terms and numbers, brief natural pauses at core questions, "
+            "and zero radio-announcer or marketing hype."
+        )
+
+    role_zh = SUBJECT_ROLES_ZH[subj]
+    return (
+        f"请用{role_zh}的讲课口吻朗读。语速保持自然流畅的人类课堂节奏（约每分钟两百五到两百七十字），"
+        "干脆利落、不拖腔，句间停顿简洁紧凑，只在核心提问后略微留白，吐字清晰扎实，严禁浮夸营销腔与机械播音腔。"
+    )
+
 
 def detect_text_lang(text: str) -> str:
     zh = len(re.findall(r"[\u4e00-\u9fff]", text))
@@ -193,20 +378,19 @@ def is_v38_tts_model(model: str | None) -> bool:
     return bool(model and "3.8" in str(model).lower())
 
 
-def build_director_prompt(text, emotion="E3", base_style=None, model=None):
+def build_director_prompt(text, emotion="E3", base_style=None, model=None, brief=None):
     lang = detect_text_lang(text)
+    resolved_style = resolve_base_style(brief, lang=lang, model=model, explicit_style=base_style)
     if lang == "en" and is_v38_tts_model(model):
         # Gemini 3.8 Flash TTS follows L02-L08 TASK_INSTRUCTIONS style via colon injection (never bracketed prefix).
-        direction = (base_style or BASE_STYLE_EN_V38).strip().rstrip(":")
+        direction = resolved_style.strip().rstrip(":")
         return f"{direction}:\n\n{text}"
-    if base_style is None:
-        base_style = BASE_STYLE_EN if lang == "en" else BASE_STYLE_ZH
-    if lang == "en" and base_style == BASE_STYLE_EN:
+    if lang == "en":
         note = EMOTION_DIRECTIONS_EN.get(emotion, "")
-        direction = f"{base_style} {note}".strip()
+        direction = f"{resolved_style} {note}".strip()
         return f"[Director instructions - do NOT read aloud] {direction}\n\nRead ONLY the lecture narration below:\n{text}"
     note = EMOTION_DIRECTIONS_ZH.get(emotion, "")
-    direction = f"{base_style} {note}".strip()
+    direction = f"{resolved_style} {note}".strip()
     return f"【朗读导演指令（勿念出）】{direction}\n\n请只朗读下面这段正文：\n{text}"
 
 
@@ -490,6 +674,7 @@ def synthesize_cues(
     workers=4,
     target_lufs=None,
     output_rate=None,
+    brief=None,
 ):
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / manifest_name
@@ -542,7 +727,7 @@ def synthesize_cues(
         cid = cue["id"]
         tts_text = cue["tts"]
         emotion = cue.get("emotion", "E3")
-        prompt = build_director_prompt(tts_text, emotion=emotion, base_style=style, model=model)
+        prompt = build_director_prompt(tts_text, emotion=emotion, base_style=style, model=model, brief=brief)
         key_extra = ""
         if target_lufs is not None or output_rate is not None:
             key_extra = f"\nlufs={target_lufs}\nsr={output_rate}"
@@ -640,6 +825,7 @@ def main():
     a = p.parse_args()
 
     all_cue_ids = None
+    brief = None
     manifest_name = "voice-manifest.json"
     if a.intake:
         full_nar = json.loads((a.intake / "narration.json").read_text(encoding="utf-8"))
@@ -670,7 +856,10 @@ def main():
 
     if a.plan:
         extra = f" project={vertex_project} location={vertex_location}" if a.backend == "vertex" else ""
+        sample_lang = detect_text_lang(cues[0]["tts"]) if cues else "en"
+        resolved_style = resolve_base_style(brief, lang=sample_lang, model=a.model, explicit_style=a.style)
         print(f"backend={a.backend}{extra} model={a.model} voice={voice_name} fps={fps} cues={len(cues)}")
+        print(f"style={resolved_style}")
         for c in cues:
             print(f"- {c['id']} ({c.get('emotion', 'E3')}): {c['tts'][:60]}")
         return
@@ -710,6 +899,7 @@ def main():
         workers=a.workers,
         target_lufs=a.target_lufs,
         output_rate=a.output_rate,
+        brief=brief,
     )
     print(
         f"完成 {len(manifest['cues'])} 条意群，共 {manifest['total_seconds']:.2f}s "

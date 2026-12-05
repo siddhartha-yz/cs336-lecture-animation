@@ -171,8 +171,11 @@ class V2WorkflowTests(unittest.TestCase):
         self.assertIn("stage:in-review", prompt)
         cmd = dispatch_codex.build_codex_command(prompt)
         self.assertEqual(cmd[:5], ["codex", "exec", "-m", "gpt-6.2-astra", "-c"])
-        self.assertIn('model_reasoning_effort="max"', cmd)
-        self.assertIn("sandbox_workspace_write.network_access=true", cmd)
+        self.assertIn('model_reasoning_effort="high"', cmd)
+        self.assertIn("sandbox_workspace_write.network_access=false", cmd)
+        cmd_net = dispatch_codex.build_codex_command(prompt, effort="max", allow_network=True)
+        self.assertIn('model_reasoning_effort="max"', cmd_net)
+        self.assertIn("sandbox_workspace_write.network_access=true", cmd_net)
 
     def test_check_palette_enforces_3b1b_swatches_and_blocks_hardcoded_colors(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -417,9 +420,10 @@ class V2WorkflowTests(unittest.TestCase):
         self.assertEqual(to_frame("01m02.500s", 60), 3750)
 
     def test_perf_optimizations_effort_tier_orchestrator_parallel_tts_and_ingest(self):
-        # 1. Effort tiering: Issue defaults to max, PR rework defaults to high
-        self.assertEqual(dispatch_codex.resolve_effort(None, is_pr=False), "max")
+        # 1. Effort tiering: both Issue and PR rework default to quota-efficient high (--effort max overrides)
+        self.assertEqual(dispatch_codex.resolve_effort(None, is_pr=False), "high")
         self.assertEqual(dispatch_codex.resolve_effort(None, is_pr=True), "high")
+        self.assertEqual(dispatch_codex.resolve_effort("max", is_pr=False), "max")
         self.assertEqual(dispatch_codex.resolve_effort("max", is_pr=True), "max")
 
         # 2. render_host passes through engine/shards/no-cache/skip-check

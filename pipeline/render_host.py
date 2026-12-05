@@ -16,9 +16,26 @@ except ImportError:  # pragma: no cover
 ROOT = Path(__file__).resolve().parents[1]
 RENDER_LOCK_PATH = Path("/tmp/cs336-host-render.lock")
 DEFAULT_NATIVE_WORKERS = 2
-ACT_BRANCH_RE = re.compile(r"(?:^|/|\b)(l\d{2}(?:-(?:upper|lower))?)[-_](?:\d+m[-_])?act(\d+)\b", re.I)
-ACT_TITLE_RE = re.compile(r"\b(L\d{2}(?:-(?:upper|lower))?)\b.*?\bAct\s*(\d+)\s*(?:/\s*\d+|\b)", re.I)
-LEC_RE = re.compile(r"\b(l\d{2}(?:-(?:upper|lower))?)\b", re.I)
+ACT_BRANCH_RE = re.compile(
+    r"(?:^|/)(?:feat|fix|chore)[/_]+([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)[-_](?:\d+m[-_])?(?:gold[-_])?act(\d+)\b"
+    r"|(?<![a-zA-Z0-9_-])([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)[-_](?:\d+m[-_])?act(\d+)\b",
+    re.I,
+)
+SCAFFOLD_BRANCH_RE = re.compile(
+    r"(?:^|/)(?:feat|fix|chore)[/_]+([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)[-_](?:\d+m[-_])?scaffold\b",
+    re.I,
+)
+ACT_TITLE_RE = re.compile(r"(?<![a-zA-Z0-9_-])([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\b.*?\bAct\s*(\d+)\s*(?:/\s*\d+|\b)", re.I)
+LEC_RE = re.compile(
+    r"(?<![a-zA-Z0-9_-])(l\d{2}(?:-(?:upper|lower))?|[a-z][a-z0-9]*(?:-[a-z0-9]+)*-(?:l|lec|lecture|ep|ch|unit|part|w|m)?\d{1,3})(?![a-zA-Z0-9_-])",
+    re.I,
+)
+GENERIC_SLUG_TOKEN_RE = re.compile(r"(?<![a-zA-Z0-9_/-])([a-z][a-z0-9]*(?:-[a-z0-9]+)+)(?![a-zA-Z0-9_-])", re.I)
+_NON_SLUG_PHRASES = frozenset({
+    "full-render", "act-render", "dry-run", "no-cache", "skip-check", "render-only",
+    "in-review", "in-progress", "changes-requested", "ready-for-codex", "workspace-write",
+    "read-only", "no-replace", "check-gpu",
+})
 
 
 def _rw_device(path: str) -> bool:
@@ -119,35 +136,56 @@ def resolve_lecture_workdir(lecture_id: str, worktree: str | None = None, root: 
 
 def infer_render_target(*hints: str, root: Path = ROOT, worktree: str | None = None) -> dict | None:
     joined = " | ".join(h for h in hints if h)
-    m_branch = ACT_BRANCH_RE.search(joined)
-    if m_branch:
-        return {"lecture": m_branch.group(1).lower(), "kind": "act", "act": int(m_branch.group(2))}
-    m_title = ACT_TITLE_RE.search(joined)
-    if m_title:
-        lec = m_title.group(1).lower()
-        act_no = int(m_title.group(2))
-        base_dir = root
-        if worktree:
-            cand = Path(worktree)
-            if not cand.is_dir():
-                cand = root / "local" / "worktrees" / worktree.replace("/", "__")
-            if cand.is_dir():
-                base_dir = cand
-        if (base_dir / "lectures" / lec / "scripts" / "render-40m-act.mjs").is_file() or "40m" in joined.lower() or "/7" in joined:
-            return {"lecture": lec, "kind": "act", "act": act_no}
-    m_lec = LEC_RE.search(joined)
-    if not m_lec:
-        return None
-    lec = m_lec.group(1).lower()
-    if "pilot" in joined.lower() or "试点" in joined:
-        return {"lecture": lec, "kind": "script", "script": "render:pilot"}
-    lec_dir = root / "lectures" / lec
+    base_dir = root
     if worktree:
         cand = Path(worktree)
         if not cand.is_dir():
             cand = root / "local" / "worktrees" / worktree.replace("/", "__")
-        if (cand / "lectures" / lec).is_dir():
-            lec_dir = cand / "lectures" / lec
+        if cand.is_dir():
+            base_dir = cand
+
+    m_branch = ACT_BRANCH_RE.search(joined)
+    if m_branch:
+        lec = (m_branch.group(1) or m_branch.group(3)).lower()
+        act_no = int(m_branch.group(2) or m_branch.group(4))
+        return {"lecture": lec, "kind": "act", "act": act_no}
+    m_title = ACT_TITLE_RE.search(joined)
+    if m_title:
+        lec = m_title.group(1).lower()
+        act_no = int(m_title.group(2))
+        if (base_dir / "lectures" / lec / "scripts" / "render-40m-act.mjs").is_file() or "40m" in joined.lower() or re.search(r"/\s*\d+", joined):
+            return {"lecture": lec, "kind": "act", "act": act_no}
+
+    lec: str | None = None
+    m_scaf = SCAFFOLD_BRANCH_RE.search(joined)
+    if m_scaf:
+        lec = m_scaf.group(1).lower()
+    if lec is None:
+        m_lec = LEC_RE.search(joined)
+        if m_lec:
+            lec = m_lec.group(1).lower()
+    if lec is None:
+        slug_cands = [
+            m.group(1).lower()
+            for m in GENERIC_SLUG_TOKEN_RE.finditer(joined)
+            if m.group(1).lower() not in _NON_SLUG_PHRASES
+        ]
+        # Prefer slugs with an existing lecture or intake directory on disk
+        lec = next(
+            (
+                s for s in slug_cands
+                if (base_dir / "lectures" / s).is_dir()
+                or (root / "lectures" / s).is_dir()
+                or (base_dir / "intake" / s).is_dir()
+                or (root / "intake" / s).is_dir()
+            ),
+            slug_cands[0] if slug_cands else None,
+        )
+    if not lec:
+        return None
+    if "pilot" in joined.lower() or "试点" in joined:
+        return {"lecture": lec, "kind": "script", "script": "render:pilot"}
+    lec_dir = base_dir / "lectures" / lec if (base_dir / "lectures" / lec).is_dir() else (root / "lectures" / lec)
     pkg_file = lec_dir / "package.json"
     if pkg_file.is_file():
         scripts = json.loads(pkg_file.read_text(encoding="utf-8")).get("scripts", {})
@@ -187,10 +225,15 @@ def build_render_env(
     workers = concurrency or default_concurrency(base_env)
     env = build_gpu_env(base_env=base_env, concurrency=workers, root=root, create_tmp=create_tmp)
     env["CS336_RENDER_ENGINE"] = engine
+    caller_nw = env.get("ANIM_NATIVE_WORKERS") or env.get("CS336_NATIVE_WORKERS")
     if native_workers is not None and native_workers >= 1:
-        env["CS336_NATIVE_WORKERS"] = str(native_workers)
+        resolved_nw = str(native_workers)
+    elif caller_nw and str(caller_nw).isdigit() and int(caller_nw) >= 1:
+        resolved_nw = str(caller_nw)
     else:
-        env.setdefault("CS336_NATIVE_WORKERS", str(DEFAULT_NATIVE_WORKERS))
+        resolved_nw = str(DEFAULT_NATIVE_WORKERS)
+    env["CS336_NATIVE_WORKERS"] = resolved_nw
+    env["ANIM_NATIVE_WORKERS"] = resolved_nw
     if skip_check:
         env["CS336_SKIP_CHECK"] = "1"
     return env
@@ -244,11 +287,12 @@ def render_target(
         cmd = ["npm", "run", npm_script]
         if out_mp4 is not None:
             resolved_out = str(Path(out_mp4).resolve())
-            # Legacy scripts (render:pilot, render:act1, render:act2-3, render:act4, render:full) take [voice-dir] [output.mp4]
+            has_40m_master = (lec_dir / "scripts" / "render-40m-master.mjs").is_file()
+            # Legacy scripts (render:pilot, render:act1, render:act2-3, render:act4, render:full on non-40m L01) take [voice-dir] [output.mp4]
             if npm_script == "render:pilot":
                 voice_dir = str((root / "local" / "voice" / f"{lec}-pilot").resolve())
                 cmd += ["--", voice_dir, resolved_out]
-            elif npm_script in ("render:act1", "render:act2-3", "render:act4", "render:full"):
+            elif not has_40m_master and npm_script in ("render:act1", "render:act2-3", "render:act4", "render:full"):
                 voice_dir = str((root / "local" / "voice" / lec).resolve())
                 cmd += ["--", voice_dir, resolved_out]
             else:

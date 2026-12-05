@@ -15,7 +15,8 @@ const require=createRequire(import.meta.url);
 const __filename=fileURLToPath(import.meta.url);
 
 export function applyBackgroundPriority(env=process.env){
-  if(env.CS336_RENDER_NORMAL_PRIORITY==='1'||env.CS336_RENDER_NORMAL_PRIORITY==='true')return;
+  if(env.ANIM_RENDER_NORMAL_PRIORITY==='1'||env.ANIM_RENDER_NORMAL_PRIORITY==='true'||
+     env.CS336_RENDER_NORMAL_PRIORITY==='1'||env.CS336_RENDER_NORMAL_PRIORITY==='true')return;
   try{os.setPriority(0,19);}catch{}
   if(process.platform==='linux'){
     try{spawnSync('ionice',['-c','3','-p',String(process.pid)],{stdio:'ignore'});}catch{}
@@ -299,7 +300,7 @@ export async function renderScenesNative({
   applyBackgroundPriority();
   const {ffmpegBin,useMjpegPipe,useNvenc}=selectNativePipeline(projectRoot);
   const cpuThreads=os.availableParallelism?.()??os.cpus().length;
-  const envCapRaw=Number(process.env.CS336_NATIVE_WORKERS||'');
+  const envCapRaw=Number(process.env.ANIM_NATIVE_WORKERS||process.env.CS336_NATIVE_WORKERS||'');
   const envCap=Number.isInteger(envCapRaw)&&envCapRaw>=1?envCapRaw:null;
   const defaultW=useNvenc?Math.min(6,Math.max(1,scenes.length)):Math.min(10,Math.max(2,Math.floor(cpuThreads/3)));
   const poolSize=Math.min(scenes.length,Math.max(1,workers??envCap??defaultW));

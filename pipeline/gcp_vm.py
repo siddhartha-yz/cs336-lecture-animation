@@ -64,7 +64,7 @@ NON_FULL_MP4_EXCLUDE_REGEX = (
 )
 
 ZONE_RE = re.compile(r"^[a-z]+-[a-z0-9]+-[a-z]$")
-LECTURE_RE = re.compile(r"^l\d{2}(?:-(?:upper|lower))?$")
+LECTURE_RE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 FORBIDDEN_SYNC_TOKENS = (".env", ".pem", ".key", ".p12", "credentials", "service-account", "service_account")
 
 
