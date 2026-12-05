@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 DEFAULT_VERTEX_GEMINI_MODEL = "gemini-3-flash-preview"
 EN_CLAUSE_SPLIT_RE = re.compile(r"(?<=[.!?;:,\u2014])\s+")
-ZH_CLAUSE_SPLIT_RE = re.compile(r"(?<=[。！？；，：、])")
+ZH_CLAUSE_SPLIT_RE = re.compile(r"(?<=[。！？；，：、])(?!\s)")
 WORD_RE = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
 
 
@@ -150,10 +150,13 @@ def split_zh_clause_safely(text: str, max_units: float = 26.5) -> list[str]:
     blocked = _unbreakable_interior_indices(text)
     best_idx = None
     best_score = 1e9
+    has_han = bool(re.search(r"[\u4e00-\u9fff]", text))
     lo = max(3, int(n * 0.25))
     hi = min(n - 3, int(n * 0.75) + 1)
     for i in range(lo, hi):
         left, right = text[i - 1], text[i]
+        if has_han and (left.isspace() or right.isspace()):
+            continue
         if (left.isascii() and left.isalnum()) and (right.isascii() and right.isalnum()):
             continue
         if left == "—" and right == "—":
@@ -167,7 +170,7 @@ def split_zh_clause_safely(text: str, max_units: float = 26.5) -> list[str]:
             score -= 120.0
         elif i >= 2 and text[i - 2 : i] == "——":
             score -= 90.0
-        elif left == " ":
+        elif not has_han and left == " ":
             score -= 35.0
         else:
             rest = text[i:]

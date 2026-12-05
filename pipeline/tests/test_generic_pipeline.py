@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import act_audio
 import check_guardrails
 import check_palette
+import cloud_align
 import dispatch_codex
 import drive_folder
 import gemini_tts
@@ -385,6 +386,15 @@ class GenericPipelineTests(unittest.TestCase):
             )
             clean_errs, clean_warns = check_guardrails.check_lecture_dir(lec, intake_dir=intake, strict_gold=True)
             self.assertEqual((clean_errs, clean_warns), ([], []))
+
+            # Inline ASCII space inside a long Chinese clause must never produce leading/trailing space captions
+            inline_sub = "沿着第 11 段候选轨迹传播时邻近相位彼此抵消并留下驻值路径。"
+            segs = cloud_align.split_zh_clause_safely(inline_sub, max_units=26.5)
+            self.assertGreaterEqual(len(segs), 2)
+            self.assertEqual("".join(segs), inline_sub)
+            for seg in segs:
+                self.assertEqual(seg, seg.strip(), f"Inline space split left trailing/leading whitespace: {segs!r}")
+            self.assertTrue(any("第 11 段" in seg for seg in segs), f"'第 11 段' was torn apart: {segs!r}")
 
     def test_slice_act_brief_and_codex_quota_saving_defaults(self):
         with tempfile.TemporaryDirectory() as tmp:
