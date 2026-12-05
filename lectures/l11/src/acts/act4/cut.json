@@ -1,0 +1,2028 @@
+{
+  "title": "小模型选的学习率，大模型还能用吗？从缩放定律到 Muon 与 μP",
+  "lecture": 11,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "l11-40m-act4",
+  "scenes": [
+    {
+      "id": "choose_the_inputs",
+      "kind": "body",
+      "title": "文献中的三个输入",
+      "apparatus": "input-matrix",
+      "frames": 1913,
+      "stableFrames": [
+        196,
+        485,
+        805,
+        1210,
+        1548,
+        1870
+      ],
+      "cues": {
+        "open": 22,
+        "pair": 107,
+        "empirical": 325,
+        "mu": 560,
+        "study": 738,
+        "table": 974,
+        "exponents": 1145,
+        "labs": 1176,
+        "kaplan": 1346,
+        "loss": 1452,
+        "deepseek": 1505,
+        "compute": 1575,
+        "step": 1647,
+        "tokens": 1817,
+        "speechEnd": 1913
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "two",
+          "wordFrame": 107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empirical",
+          "word": "empirical",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mu",
+          "word": "mu",
+          "wordFrame": 560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "word": "Drawing",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "table",
+          "word": "literature",
+          "wordFrame": 974,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exponents",
+          "word": "exponents",
+          "wordFrame": 1145,
+          "kind": "highlight"
+        },
+        {
+          "cue": "labs",
+          "word": "labs",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kaplan",
+          "word": "Kaplan",
+          "wordFrame": 1346,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "terminal",
+          "wordFrame": 1452,
+          "kind": "number"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek",
+          "wordFrame": 1505,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1575,
+          "kind": "number"
+        },
+        {
+          "cue": "step",
+          "word": "Step",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "dataset",
+          "wordFrame": 1817,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          250,
+          "现在我们深入剖析前面见过的两大竞争哲学，"
+        ],
+        [
+          250,
+          477,
+          "先看类似 DeepSeek 的超参数"
+        ],
+        [
+          477,
+          730,
+          "经验缩放定律，再看 μP 参数化路线。"
+        ],
+        [
+          730,
+          864,
+          "借阶跃星辰重金打造的 Step Law 研究展开，"
+        ],
+        [
+          864,
+          974,
+          "甚至还没看到具体指数，"
+        ],
+        [
+          974,
+          1176,
+          "他们整理的文献对照表就透出一个让人哭笑不得的事实，"
+        ],
+        [
+          1176,
+          1346,
+          "各家实验室连公式的输入变量都没达成共识。"
+        ],
+        [
+          1346,
+          1505,
+          "Kaplan 按终点损失定批量，"
+        ],
+        [
+          1505,
+          1622,
+          "DeepSeek 按总算力定，"
+        ],
+        [
+          1622,
+          1701,
+          "而 Step Law 主张"
+        ],
+        [
+          1701,
+          1913,
+          "批量直接由训练数据量决定。"
+        ]
+      ]
+    },
+    {
+      "id": "grid_is_made_of_runs",
+      "kind": "body",
+      "title": "每个点是一次训练",
+      "apparatus": "completed-grid",
+      "frames": 1791,
+      "stableFrames": [
+        167,
+        488,
+        812,
+        1060,
+        1368,
+        1725
+      ],
+      "cues": {
+        "open": 25,
+        "formula": 107,
+        "brittle": 351,
+        "grid": 547,
+        "evidence": 645,
+        "mirror": 718,
+        "resolution": 853,
+        "train": 1005,
+        "rates": 1143,
+        "budgets": 1244,
+        "tokens": 1364,
+        "contours": 1491,
+        "finished": 1703,
+        "speechEnd": 1791
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Don't",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "formulas",
+          "wordFrame": 107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "brittle",
+          "word": "brittle",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grid",
+          "word": "grid",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evidence",
+          "word": "phenomena",
+          "wordFrame": 645,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mirror",
+          "word": "Mirroring",
+          "wordFrame": 718,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resolution",
+          "word": "resolution",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rates",
+          "word": "learning",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budgets",
+          "word": "spanning",
+          "wordFrame": 1244,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "token",
+          "wordFrame": 1364,
+          "kind": "number"
+        },
+        {
+          "cue": "contours",
+          "word": "contour",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finished",
+          "word": "finished",
+          "wordFrame": 1703,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          135,
+          "即便面对 Step Law 算出的最新公式，"
+        ],
+        [
+          135,
+          214,
+          "我也劝大家别把它当成金科玉律，"
+        ],
+        [
+          214,
+          456,
+          "因为超参数定律在不同配方间相当脆弱，"
+        ],
+        [
+          456,
+          591,
+          "但他们不惜工本跑出的高密度网格"
+        ],
+        [
+          591,
+          718,
+          "却揭示了极漂亮的实证现象。"
+        ],
+        [
+          718,
+          897,
+          "沿用 DeepSeek 的思路并大幅加密分辨率，"
+        ],
+        [
+          897,
+          1005,
+          "StepFun 砸下重金"
+        ],
+        [
+          1005,
+          1220,
+          "横跨多档模型大小与词元总量，"
+        ],
+        [
+          1220,
+          1464,
+          "在学习率与批量平面上铺满独立实训。"
+        ],
+        [
+          1464,
+          1623,
+          "接下来我们看到的每一张等高线地形图，"
+        ],
+        [
+          1623,
+          1791,
+          "背后全是真金白银跑完的实测模型。"
+        ]
+      ]
+    },
+    {
+      "id": "slice_one_billion",
+      "kind": "body",
+      "title": "固定模型与词元的损失盆地",
+      "apparatus": "measured-basin",
+      "frames": 1609,
+      "stableFrames": [
+        185,
+        459,
+        664,
+        890,
+        1200,
+        1510
+      ],
+      "cues": {
+        "open": 33,
+        "slice": 119,
+        "params": 237,
+        "tokens": 415,
+        "runs": 518,
+        "independent": 576,
+        "plane": 726,
+        "batch": 844,
+        "rate": 934,
+        "carve": 1017,
+        "bowl": 1111,
+        "smooth": 1225,
+        "search": 1406,
+        "tractable": 1562,
+        "speechEnd": 1609
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Look",
+          "wordFrame": 33,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "slice",
+          "wordFrame": 119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "one",
+          "wordFrame": 237,
+          "kind": "number"
+        },
+        {
+          "cue": "tokens",
+          "word": "one",
+          "wordFrame": 415,
+          "kind": "number"
+        },
+        {
+          "cue": "runs",
+          "word": "one",
+          "wordFrame": 518,
+          "kind": "number"
+        },
+        {
+          "cue": "independent",
+          "word": "independent",
+          "wordFrame": 576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plane",
+          "word": "Plotting",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 844,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "learning",
+          "wordFrame": 934,
+          "kind": "highlight"
+        },
+        {
+          "cue": "carve",
+          "word": "carves",
+          "wordFrame": 1017,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bowl",
+          "word": "bowl-shaped",
+          "wordFrame": 1111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "smooth",
+          "wordFrame": 1225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "search",
+          "word": "gridding",
+          "wordFrame": 1406,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tractable",
+          "word": "tractable",
+          "wordFrame": 1562,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          33,
+          237,
+          "看一眼 Step Law 固定"
+        ],
+        [
+          237,
+          354,
+          "十亿非嵌入参数、"
+        ],
+        [
+          354,
+          495,
+          "训练一千亿词元的高清切片，"
+        ],
+        [
+          495,
+          726,
+          "整张图由网格上整整一百二十次独立训练实打实拼出来。"
+        ],
+        [
+          726,
+          934,
+          "以批量大小为一轴、学习率为另一轴"
+        ],
+        [
+          934,
+          1017,
+          "画出终点验证损失，"
+        ],
+        [
+          1017,
+          1204,
+          "地形自然凹出一座极其干净的碗状盆地。"
+        ],
+        [
+          1204,
+          1342,
+          "亲眼见到的是平滑规整的地形而非杂乱无章的噪点，"
+        ],
+        [
+          1342,
+          1609,
+          "这份踏实感证明对超参数空间做网格搜索与拟合确实切实可行。"
+        ]
+      ]
+    },
+    {
+      "id": "two_cross_sections",
+      "kind": "body",
+      "title": "穿过谷底的正交剖面",
+      "apparatus": "registered-sections",
+      "frames": 1806,
+      "stableFrames": [
+        155,
+        329,
+        499,
+        949,
+        1315,
+        1710
+      ],
+      "cues": {
+        "open": 15,
+        "axis": 145,
+        "fixB": 223,
+        "scanRate": 315,
+        "fixRate": 357,
+        "scanB": 465,
+        "both": 535,
+        "floor": 839,
+        "remember": 1023,
+        "weights": 1377,
+        "imperfect": 1611,
+        "optimum": 1749,
+        "speechEnd": 1806
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Slice",
+          "wordFrame": 15,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axis",
+          "word": "axis",
+          "wordFrame": 145,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixB",
+          "word": "fixing",
+          "wordFrame": 223,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scanRate",
+          "word": "learning",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixRate",
+          "word": "fixing",
+          "wordFrame": 357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scanB",
+          "word": "batch",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "Both",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "floor",
+          "word": "forgiving",
+          "wordFrame": 839,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remember",
+          "word": "Remember",
+          "wordFrame": 1023,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "model",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "imperfect",
+          "word": "imperfect",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimum",
+          "word": "optimal",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          15,
+          223,
+          "沿着任一坐标轴笔直切开这座碗状盆地，"
+        ],
+        [
+          223,
+          348,
+          "无论是锁死批量扫学习率，"
+        ],
+        [
+          348,
+          535,
+          "还是锁死学习率扫批量。"
+        ],
+        [
+          535,
+          679,
+          "两条一维横截面在谷底附近"
+        ],
+        [
+          679,
+          826,
+          "都呈现出令人舒心的平滑凹碗形态，"
+        ],
+        [
+          826,
+          1017,
+          "底部还带着一段宽容的平坦缓冲带。"
+        ],
+        [
+          1017,
+          1198,
+          "切记这里说的是超参数平面上的实验地形平滑，"
+        ],
+        [
+          1198,
+          1451,
+          "绝不是神经网络损失关于模型权重的数学凸性证明。"
+        ],
+        [
+          1451,
+          1690,
+          "即便如此，这份平缓曲率意味着哪怕预测略有偏差，"
+        ],
+        [
+          1690,
+          1806,
+          "落点也依然紧贴最优损失。"
+        ]
+      ]
+    },
+    {
+      "id": "batch_follows_the_tokens",
+      "kind": "body",
+      "title": "不同规模的最优批量",
+      "apparatus": "batch-collapse",
+      "frames": 1838,
+      "stableFrames": [
+        202,
+        571,
+        868,
+        1182,
+        1438,
+        1790
+      ],
+      "cues": {
+        "open": 18,
+        "plot": 413,
+        "gather": 516,
+        "axes": 813,
+        "dots": 948,
+        "collapse": 1107,
+        "line": 1191,
+        "driven": 1222,
+        "formula": 1392,
+        "factor": 1497,
+        "power": 1611,
+        "growing": 1685,
+        "root": 1755,
+        "speechEnd": 1838
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plot",
+          "word": "Plot",
+          "wordFrame": 413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "extracted",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axes",
+          "word": "log-log",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dots",
+          "word": "dots",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapse",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "line",
+          "word": "line",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "driven",
+          "word": "driven",
+          "wordFrame": 1222,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "optimal",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "zero",
+          "wordFrame": 1497,
+          "kind": "number"
+        },
+        {
+          "cue": "power",
+          "word": "zero",
+          "wordFrame": 1611,
+          "kind": "number"
+        },
+        {
+          "cue": "growing",
+          "word": "growing",
+          "wordFrame": 1685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "root",
+          "word": "square",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          180,
+          "接下来是 Step Law 最核心的实证发现，"
+        ],
+        [
+          180,
+          413,
+          "老实说我至今还没见过强有力的反证。"
+        ],
+        [
+          413,
+          673,
+          "把所有不同规模模型提取出的最优批量全部汇总，"
+        ],
+        [
+          673,
+          888,
+          "在双对数坐标上对着总训练词元数 D 作图。"
+        ],
+        [
+          888,
+          1107,
+          "令人震惊的是，截然不同规模模型的测点"
+        ],
+        [
+          1107,
+          1222,
+          "竟然齐刷刷汇拢到了同一条直线上，"
+        ],
+        [
+          1222,
+          1392,
+          "几乎只由数据总量决定，"
+        ],
+        [
+          1392,
+          1551,
+          "拟合式为零点五八"
+        ],
+        [
+          1551,
+          1685,
+          "乘以词元数的零点五七一次方，"
+        ],
+        [
+          1685,
+          1838,
+          "大致跟着训练词元总量的平方根一路增长。"
+        ]
+      ]
+    },
+    {
+      "id": "two_signs_for_the_rate",
+      "kind": "body",
+      "title": "学习率的两个异号指数",
+      "apparatus": "rate-family",
+      "frames": 1651,
+      "stableFrames": [
+        155,
+        410,
+        684,
+        961,
+        1258,
+        1577
+      ],
+      "cues": {
+        "open": 17,
+        "depend": 207,
+        "size": 257,
+        "opposite": 387,
+        "formula": 482,
+        "factor": 571,
+        "modelTerm": 651,
+        "minus": 697,
+        "tokenTerm": 829,
+        "plus": 897,
+        "bigger": 1020,
+        "lower": 1087,
+        "fixed": 1279,
+        "more": 1331,
+        "upward": 1491,
+        "speechEnd": 1651
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Optimal",
+          "wordFrame": 17,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depend",
+          "word": "depending",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "model size N",
+          "wordFrame": 257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opposite",
+          "word": "opposite signs",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "word": "Their formula",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "one point seven nine",
+          "wordFrame": 571,
+          "kind": "number"
+        },
+        {
+          "cue": "modelTerm",
+          "word": "N to the minus",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minus",
+          "word": "zero point seven one three",
+          "wordFrame": 697,
+          "kind": "number"
+        },
+        {
+          "cue": "tokenTerm",
+          "word": "D to the positive",
+          "wordFrame": 829,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plus",
+          "word": "zero point three zero seven",
+          "wordFrame": 897,
+          "kind": "number"
+        },
+        {
+          "cue": "bigger",
+          "word": "Bigger models",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lower",
+          "word": "smaller learning rates",
+          "wordFrame": 1087,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 1279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "more",
+          "word": "more tokens D",
+          "wordFrame": 1331,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upward",
+          "word": "upward",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          207,
+          "左侧面板里的最优学习率行为则截然不同，"
+        ],
+        [
+          207,
+          380,
+          "同时依赖模型规模 N 与数据规模 D，"
+        ],
+        [
+          380,
+          476,
+          "而且两个指数一负一正方向相反。"
+        ],
+        [
+          476,
+          645,
+          "他们拟合出的公式是一点七九"
+        ],
+        [
+          645,
+          817,
+          "乘以参数量的负零点七一三次方，"
+        ],
+        [
+          817,
+          1020,
+          "再乘以词元数的正零点三零七次方。"
+        ],
+        [
+          1020,
+          1201,
+          "模型越大最优学习率越低完全符合直觉，"
+        ],
+        [
+          1201,
+          1402,
+          "可固定模型大小、喂入更多训练词元时"
+        ],
+        [
+          1402,
+          1544,
+          "最优学习率反而逆势上升，"
+        ],
+        [
+          1544,
+          1651,
+          "这一反直觉现象格外引人注目。"
+        ]
+      ]
+    },
+    {
+      "id": "do_not_promote_a_sign",
+      "kind": "body",
+      "title": "不同训练配方的方向",
+      "apparatus": "recipe-slopes",
+      "frames": 1809,
+      "stableFrames": [
+        167,
+        425,
+        678,
+        945,
+        1312,
+        1735
+      ],
+      "cues": {
+        "open": 22,
+        "exponent": 150,
+        "upward": 278,
+        "recipe": 402,
+        "fragile": 499,
+        "studies": 634,
+        "reverse": 820,
+        "schedules": 898,
+        "decay": 951,
+        "lesson": 999,
+        "controlled": 1319,
+        "skeptical": 1427,
+        "universal": 1677,
+        "speechEnd": 1809
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Wait",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exponent",
+          "word": "exponent",
+          "wordFrame": 150,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upward",
+          "word": "upward",
+          "wordFrame": 278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recipe",
+          "word": "specific",
+          "wordFrame": 402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fragile",
+          "word": "fragile",
+          "wordFrame": 499,
+          "kind": "highlight"
+        },
+        {
+          "cue": "studies",
+          "word": "studies",
+          "wordFrame": 634,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reverse",
+          "word": "reverse",
+          "wordFrame": 820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "schedules",
+          "word": "schedules",
+          "wordFrame": 898,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "decay",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lesson",
+          "word": "That's",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "controlled",
+          "word": "controlled",
+          "wordFrame": 1319,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skeptical",
+          "word": "skeptical",
+          "wordFrame": 1427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "universal",
+          "word": "universal",
+          "wordFrame": 1677,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          248,
+          "不过在把数据量那个正指数刻进石碑之前，先千万冷静一秒。"
+        ],
+        [
+          248,
+          348,
+          "尽管在 Step Law 这套特定实验配置下，"
+        ],
+        [
+          348,
+          451,
+          "学习率随数据量抬升的趋势清晰可见，"
+        ],
+        [
+          451,
+          576,
+          "它在不同配方间的稳健性却可能相当脆弱，"
+        ],
+        [
+          576,
+          813,
+          "其他近期研究就指出换了学习率日程或权重衰减后，"
+        ],
+        [
+          813,
+          999,
+          "数据依赖方向甚至可能反转。"
+        ],
+        [
+          999,
+          1215,
+          "这是缩放研究的经典教训，"
+        ],
+        [
+          1215,
+          1455,
+          "珍惜受控实验里的清晰现象，"
+        ],
+        [
+          1455,
+          1670,
+          "但绝别草率把单个正指数"
+        ],
+        [
+          1670,
+          1809,
+          "奉为普适自然律。"
+        ]
+      ]
+    },
+    {
+      "id": "check_transfer_to_experts",
+      "kind": "body",
+      "title": "对齐激活参数的专家模型",
+      "apparatus": "expert-basins",
+      "frames": 1830,
+      "stableFrames": [
+        194,
+        497,
+        756,
+        1056,
+        1390,
+        1740
+      ],
+      "cues": {
+        "open": 33,
+        "forgiving": 189,
+        "ballpark": 237,
+        "train": 427,
+        "reach": 557,
+        "thousand": 609,
+        "tenThousand": 711,
+        "transfer": 783,
+        "star": 1019,
+        "cross": 1127,
+        "experts": 1269,
+        "active": 1443,
+        "predict": 1635,
+        "speechEnd": 1830
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "One",
+          "wordFrame": 33,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forgiving",
+          "word": "forgiving",
+          "wordFrame": 189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ballpark",
+          "word": "ballpark",
+          "wordFrame": 237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "language",
+          "wordFrame": 427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reach",
+          "word": "reach",
+          "wordFrame": 557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thousand",
+          "word": "ten",
+          "wordFrame": 609,
+          "kind": "number"
+        },
+        {
+          "cue": "tenThousand",
+          "word": "minus",
+          "wordFrame": 711,
+          "kind": "number"
+        },
+        {
+          "cue": "transfer",
+          "word": "transfer",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "star",
+          "word": "yellow",
+          "wordFrame": 1019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "word": "red-X",
+          "wordFrame": 1127,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "MoE",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "active",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predict",
+          "word": "predictions",
+          "wordFrame": 1635,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          33,
+          172,
+          "学习率本身有个让人宽心的好脾气，"
+        ],
+        [
+          172,
+          349,
+          "它的有效区间其实相当宽容，"
+        ],
+        [
+          349,
+          500,
+          "如果让我问全班明天开训一个语言模型该从哪试起，"
+        ],
+        [
+          500,
+          759,
+          "大家多半都会自然而然先试十的负三次方或负四次方。"
+        ],
+        [
+          759,
+          933,
+          "为了检验稠密定律能否跨界迁移，"
+        ],
+        [
+          933,
+          1171,
+          "Step Law 把黄色预测星标拿去"
+        ],
+        [
+          1171,
+          1429,
+          "对标 MoE 上实测的红色最优叉号。"
+        ],
+        [
+          1429,
+          1550,
+          "只要大致对齐激活参数规模，"
+        ],
+        [
+          1550,
+          1690,
+          "稠密定律的预测点就稳稳"
+        ],
+        [
+          1690,
+          1830,
+          "落在真实 MoE 谷底附近。"
+        ]
+      ]
+    },
+    {
+      "id": "change_the_corpus",
+      "kind": "body",
+      "title": "同一坐标系中的语料变化",
+      "apparatus": "corpus-displacements",
+      "frames": 1726,
+      "stableFrames": [
+        171,
+        400,
+        511,
+        665,
+        1030,
+        1615
+      ],
+      "cues": {
+        "open": 31,
+        "swap": 321,
+        "bilingual": 411,
+        "blend": 501,
+        "code": 621,
+        "batch": 831,
+        "drift": 927,
+        "constants": 1167,
+        "distribution": 1293,
+        "risk": 1581,
+        "speechEnd": 1726
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Where",
+          "wordFrame": 31,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "Swap",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bilingual",
+          "word": "bilingual",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blend",
+          "word": "substantial",
+          "wordFrame": 501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "code-dominated",
+          "wordFrame": 621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "drift",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constants",
+          "word": "constants",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distribution",
+          "word": "distribution",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "risk",
+          "word": "blind",
+          "wordFrame": 1581,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          183,
+          "真正让外推变得棘手的变量，"
+        ],
+        [
+          183,
+          321,
+          "是更换训练语料本身。"
+        ],
+        [
+          321,
+          478,
+          "只要把常规网页配比换成双语语料、"
+        ],
+        [
+          478,
+          571,
+          "掺入大量代码，"
+        ],
+        [
+          571,
+          700,
+          "或者切换成代码主导的数据集，"
+        ],
+        [
+          700,
+          957,
+          "最优学习率与最优批量都会肉眼可见地偏离"
+        ],
+        [
+          957,
+          1072,
+          "原先的预测星标。"
+        ],
+        [
+          1072,
+          1320,
+          "这清楚表明公式里那些精确系数高度依附于当前数据分布，"
+        ],
+        [
+          1320,
+          1461,
+          "绝非放之四海而皆准的宇宙常数。"
+        ],
+        [
+          1461,
+          1581,
+          "一旦你的语料组成大变样，"
+        ],
+        [
+          1581,
+          1726,
+          "闭眼照抄旧系数就会冒极大风险。"
+        ]
+      ]
+    },
+    {
+      "id": "walk_the_joint_path",
+      "kind": "body",
+      "title": "两条拟合式与联合放大路径",
+      "apparatus": "joint-path",
+      "frames": 1954,
+      "stableFrames": [
+        156,
+        444,
+        695,
+        986,
+        1444,
+        1895
+      ],
+      "cues": {
+        "open": 25,
+        "compare": 194,
+        "positive": 303,
+        "exponent": 381,
+        "deepseek": 507,
+        "shrinking": 629,
+        "walk": 798,
+        "chinchilla": 845,
+        "joint": 907,
+        "together": 1026,
+        "same": 1085,
+        "add": 1194,
+        "minus": 1243,
+        "plus": 1363,
+        "equals": 1474,
+        "net": 1499,
+        "drops": 1717,
+        "rises": 1779,
+        "reconcile": 1837,
+        "speechEnd": 1954
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "DeepSeek",
+          "wordFrame": 194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "word": "positive",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exponent",
+          "word": "zero",
+          "wordFrame": 381,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrinking",
+          "word": "shrinking",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "walk",
+          "word": "Walk",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chinchilla",
+          "word": "Chinchilla-style",
+          "wordFrame": 845,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "joint",
+          "wordFrame": 907,
+          "kind": "highlight"
+        },
+        {
+          "cue": "together",
+          "word": "together",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 1085,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "add",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minus",
+          "word": "minus",
+          "wordFrame": 1243,
+          "kind": "number"
+        },
+        {
+          "cue": "plus",
+          "word": "plus",
+          "wordFrame": 1363,
+          "kind": "number"
+        },
+        {
+          "cue": "equals",
+          "word": "equals",
+          "wordFrame": 1474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "net",
+          "word": "minus",
+          "wordFrame": 1499,
+          "kind": "number"
+        },
+        {
+          "cue": "drops",
+          "word": "drops",
+          "wordFrame": 1717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rises",
+          "word": "rises",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reconcile",
+          "word": "reconciling",
+          "wordFrame": 1837,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          257,
+          "现在正好化解 Step Law 与 DeepSeek 之间看似存在的矛盾。"
+        ],
+        [
+          257,
+          495,
+          "既然 Step Law 给数据量 D 标了正零点三零七指数，"
+        ],
+        [
+          495,
+          619,
+          "为何 DeepSeek 却说"
+        ],
+        [
+          619,
+          798,
+          "总算力越大最优学习率越低。"
+        ],
+        [
+          798,
+          936,
+          "试着沿着 Chinchilla 式的联合放大路径走，"
+        ],
+        [
+          936,
+          1132,
+          "让参数量 N 与数据量 D 同比例一起涨，"
+        ],
+        [
+          1132,
+          1243,
+          "两个指数直接相加，"
+        ],
+        [
+          1243,
+          1474,
+          "负零点七一三加零点三零七"
+        ],
+        [
+          1474,
+          1648,
+          "正好等于负零点四零六。"
+        ],
+        [
+          1648,
+          1837,
+          "沿联合路径看，学习率随算力稳步下降而批量同步上升，"
+        ],
+        [
+          1837,
+          1954,
+          "两篇论文的结论瞬间完美和解。"
+        ]
+      ],
+      "paper": {
+        "source": "Li et al., 2025 · Step Law",
+        "ref": "https://arxiv.org/abs/2503.04715"
+      }
+    },
+    {
+      "id": "use_the_law_or_search",
+      "kind": "question",
+      "title": "开训前的选择",
+      "apparatus": "search-fork",
+      "frames": 1665,
+      "stableFrames": [
+        146,
+        483,
+        852,
+        1120,
+        1426,
+        1615
+      ],
+      "cues": {
+        "open": 24,
+        "ask": 254,
+        "question": 328,
+        "published": 682,
+        "corpus": 946,
+        "decay": 1043,
+        "nudge": 1082,
+        "own": 1244,
+        "plug": 1343,
+        "law": 1434,
+        "burn": 1495,
+        "endQuestion": 1628,
+        "speechEnd": 1665
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Listening",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "asks",
+          "wordFrame": 254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "question",
+          "wordFrame": 328,
+          "kind": "highlight"
+        },
+        {
+          "cue": "published",
+          "word": "published",
+          "wordFrame": 682,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corpus",
+          "word": "corpus",
+          "wordFrame": 946,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "weight",
+          "wordFrame": 1043,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nudge",
+          "word": "nudge",
+          "wordFrame": 1082,
+          "kind": "highlight"
+        },
+        {
+          "cue": "own",
+          "word": "train",
+          "wordFrame": 1244,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plug",
+          "word": "plug",
+          "wordFrame": 1343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "law",
+          "word": "laws",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "burn",
+          "word": "burn",
+          "wordFrame": 1495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "endQuestion",
+          "word": "scratch",
+          "wordFrame": 1628,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          202,
+          "听完这一连串不断漂移的指数和语料警告，"
+        ],
+        [
+          202,
+          378,
+          "台下有位同学立刻问出了"
+        ],
+        [
+          378,
+          647,
+          "每位工程师开训前最纠结的实战抉择。"
+        ],
+        [
+          647,
+          835,
+          "眼前明明摆着 DeepSeek 与 StepFun 公开发表的"
+        ],
+        [
+          835,
+          901,
+          "现成超参数缩放定律，"
+        ],
+        [
+          901,
+          985,
+          "可我们又深知换一份语料"
+        ],
+        [
+          985,
+          1178,
+          "或调大一点权重衰减就可能把最优点推歪。"
+        ],
+        [
+          1178,
+          1304,
+          "真轮到你自己启动训练时，"
+        ],
+        [
+          1304,
+          1485,
+          "究竟应该直接套用已发表的缩放定律省事开跑，"
+        ],
+        [
+          1485,
+          1665,
+          "还是花算力老老实实重跑一遍自己的网格搜索？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "check_your_regime",
+      "kind": "body",
+      "title": "按预算和配方做选择",
+      "apparatus": "regime-plane",
+      "frames": 1761,
+      "stableFrames": [
+        189,
+        432,
+        655,
+        930,
+        1216,
+        1675
+      ],
+      "cues": {
+        "open": 19,
+        "budget": 147,
+        "nearby": 351,
+        "standard": 435,
+        "defaults": 573,
+        "flagship": 759,
+        "decay": 873,
+        "check": 985,
+        "local": 1029,
+        "reports": 1179,
+        "fits": 1311,
+        "science": 1407,
+        "judgment": 1563,
+        "speechEnd": 1761
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "The",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "compute",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nearby",
+          "word": "nearby",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "standard",
+          "word": "standard",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "defaults",
+          "word": "defaults",
+          "wordFrame": 573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flagship",
+          "word": "flagship",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "decay",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "check",
+          "word": "re-running",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reports",
+          "word": "frontier",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fits",
+          "word": "fits",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "science",
+          "word": "scientific",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "judgment",
+          "word": "judgment",
+          "wordFrame": 1563,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          198,
+          "诚实的答案完全取决于你的算力预算，"
+        ],
+        [
+          198,
+          322,
+          "以及你的配置离原论文到底有多近。"
+        ],
+        [
+          322,
+          498,
+          "如果落在相近算力区间且沿用常规配方，"
+        ],
+        [
+          498,
+          717,
+          "Step Law 给出的默认起点远比拍脑袋靠谱得多。"
+        ],
+        [
+          717,
+          811,
+          "可若是押上重金跑旗舰大训，"
+        ],
+        [
+          811,
+          985,
+          "又改了强权重衰减或架构细节，"
+        ],
+        [
+          985,
+          1137,
+          "花小钱重测一遍就绝对值得，"
+        ],
+        [
+          1137,
+          1355,
+          "这正是前沿报告不断重跑缩放拟合的原因。"
+        ],
+        [
+          1355,
+          1493,
+          "归根结底，缩放定律虽披着严谨科学的外衣，"
+        ],
+        [
+          1493,
+          1761,
+          "判断别人的实验条件是否适配自己依然极其考验工程直觉。"
+        ]
+      ]
+    }
+  ]
+}
