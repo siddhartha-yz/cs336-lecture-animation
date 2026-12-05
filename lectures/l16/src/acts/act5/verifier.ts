@@ -75,9 +75,9 @@ export function oracle(g:Stage,b:Clock) {
   g.line([1373,525,1389,541],P.coral,3,reject);
   g.line([1389,525,1373,541],P.coral,3,reject);
   ink(g,'分歧   剔除',1510,534,25,P.coral,reject);
-  g.path([[1494,614],[1494,686],[1160,686]],P.green,2.5,.9,true);
-  for(let i=0;i<4;i++)tile(g,1145-i*33,686,22,31,P.green,.5+.5*agree);
-  ink(g,'跑完不崩溃 ≠ 答案正确',960,757,34,P.gold,cue(b,'oracle'));
+  g.path([[1494,614],[1494,718],[1160,718]],P.green,2.5,.9,true);
+  for(let i=0;i<4;i++)tile(g,1145-i*33,718,22,31,P.green,.5+.5*agree);
+  ink(g,'跑完不崩溃 ≠ 答案正确',960,792,34,P.gold,cue(b,'oracle'));
 }
 
 export function strings(g:Stage,b:Clock) {

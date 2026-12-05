@@ -71,7 +71,8 @@ export function reward(g:Stage,b:Clock) {
     g.line([x,690,x,701],P.gloss,2);
     ink(g,label,x,737,26);
   }
-  g.line([m,285,m,692],P.axis,2,1,false,true,true);
+  g.line([m,285,m,616],P.axis,2,1,false,true,true);
+  g.line([m,666,m,692],P.axis,2,1,false,true,true);
   ink(g,'中点归零 · Midpoint (L_min+L_max)/2',m,241,24,P.gold,cue(b,'mid'));
   ink(g,'区间中点，非样本均值',m,641,21,P.gold,cue(b,'mid'));
   // A thicker green underlay preserves both branches on their exactly

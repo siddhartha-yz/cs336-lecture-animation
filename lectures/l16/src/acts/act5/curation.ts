@@ -47,7 +47,7 @@ export function guesses(g: Stage, b: Clock) {
       if(i===4 && y===444)tile(g,x,y,35,21,P.green,hit);
     }
   }
-  ink(g,'8 次直接作答',1183,369,22,P.lightCyan,test);
+  ink(g,'8 次直接作答',1278,369,22,P.lightCyan,test);
   trace(g,[[1586,444],[1666,444],[1666,591],[1495,591]],eject,P.coral);
   ink(g,'命中 ≥ 1/8',1380,591,26,P.coral,hit);
   trace(g,[[1179,538],[1179,635]],eject,P.green);
