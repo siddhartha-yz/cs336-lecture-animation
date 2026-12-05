@@ -16,22 +16,148 @@
     {
       "id": "decoupled_vit_combined_1f1b_fig7a",
       "kind": "body",
-      "title": "decoupled vit combined 1f1b fig7a",
-      "apparatus": "lanes",
+      "title": "从视觉编码到流水调度",
+      "apparatus": "rank-time-gantt",
       "frames": 2192,
       "stableFrames": [
-        1012,
-        1863
+        1502,
+        2140
       ],
       "cues": {
-        "focus": 972,
+        "chapter": 51,
+        "fig": 249,
+        "decouple": 408,
+        "replicate": 659,
+        "vision": 753,
+        "batch": 876,
+        "pipeline": 972,
+        "recompute": 1047,
+        "backward": 1188,
+        "overlap": 1271,
+        "gather": 1386,
+        "reduce": 1449,
+        "interleave": 1608,
+        "combined": 1674,
+        "pp": 1824,
+        "vpp": 1887,
+        "micro": 1956,
+        "ep": 2046,
+        "cp": 2106,
         "speechEnd": 2192
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "chapter",
+          "word": "Act 5",
+          "wordFrame": 51,
+          "kind": "number"
+        },
+        {
+          "cue": "fig",
+          "word": "Figure 7a",
+          "wordFrame": 249,
+          "kind": "number"
+        },
+        {
+          "cue": "decouple",
+          "word": "decouples",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replicate",
+          "word": "Replicated",
+          "wordFrame": 659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vision",
+          "word": "ViT runs",
+          "wordFrame": 753,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "global batch",
+          "wordFrame": 876,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
           "word": "pipeline starts",
           "wordFrame": 972,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recompute",
+          "word": "recomputes",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlapping",
+          "wordFrame": 1271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "all-gather",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "word": "reduction",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interleave",
+          "word": "interleaved",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combined",
+          "word": "combined-1F1B",
+          "wordFrame": 1674,
+          "kind": "number"
+        },
+        {
+          "cue": "pp",
+          "word": "PP 4",
+          "wordFrame": 1824,
+          "kind": "number"
+        },
+        {
+          "cue": "vpp",
+          "word": "VPP 2",
+          "wordFrame": 1887,
+          "kind": "number"
+        },
+        {
+          "cue": "micro",
+          "word": "micro-batches",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep",
+          "word": "expert",
+          "wordFrame": 2046,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cp",
+          "word": "parallelism",
+          "wordFrame": 2106,
           "kind": "highlight"
         }
       ],
@@ -101,22 +227,148 @@
     {
       "id": "selective_recompute_over_offload",
       "kind": "body",
-      "title": "selective recompute over offload",
-      "apparatus": "lanes",
+      "title": "显存回收与互连争用",
+      "apparatus": "activation-lifetime-tracks",
       "frames": 2156,
       "stableFrames": [
-        1015,
-        1833
+        1846,
+        2120
       ],
       "cues": {
-        "focus": 975,
+        "memory": 123,
+        "offload": 357,
+        "recompute": 393,
+        "choose": 519,
+        "pcie": 783,
+        "fight": 945,
+        "rdma": 975,
+        "combine": 1108,
+        "bandwidth": 1226,
+        "peak": 1317,
+        "release": 1437,
+        "moe": 1473,
+        "fc1": 1539,
+        "ep": 1598,
+        "perm": 1707,
+        "last": 1827,
+        "bound": 1861,
+        "cool": 1983,
+        "pending": 2016,
         "speechEnd": 2156
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 123,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offload",
+          "word": "offloading",
+          "wordFrame": 357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recompute",
+          "word": "selective",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "selective",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pcie",
+          "word": "host-to-device",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fight",
+          "word": "fight",
+          "wordFrame": 945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rdma",
           "word": "RDMA-based",
           "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "combine",
+          "wordFrame": 1108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "bandwidth",
+          "wordFrame": 1226,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
+          "word": "peak",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "release",
+          "word": "releases",
+          "wordFrame": 1437,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "MoE",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fc1",
+          "word": "FC1",
+          "wordFrame": 1539,
+          "kind": "number"
+        },
+        {
+          "cue": "ep",
+          "word": "EP",
+          "wordFrame": 1598,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perm",
+          "word": "permutation",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "last",
+          "word": "last",
+          "wordFrame": 1827,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "bounds",
+          "wordFrame": 1861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cool",
+          "word": "cooldown",
+          "wordFrame": 1983,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pending",
+          "word": "pending",
+          "wordFrame": 2016,
           "kind": "highlight"
         }
       ],
@@ -186,22 +438,148 @@
     {
       "id": "ultraep_async_weight_and_dma_fig7b",
       "kind": "body",
-      "title": "ultraep async weight and dma fig7b",
-      "apparatus": "lanes",
+      "title": "合并计算中的专家副本",
+      "apparatus": "expert-copy-streams",
       "frames": 2534,
       "stableFrames": [
-        1195,
-        2154
+        2300,
+        2516
       ],
       "cues": {
-        "focus": 1155,
+        "combined": 87,
+        "figure": 195,
+        "ultra": 399,
+        "replicate": 627,
+        "gating": 857,
+        "sync": 995,
+        "conflict": 1077,
+        "deep": 1275,
+        "restructure": 1347,
+        "weights": 1497,
+        "async": 1545,
+        "peer": 1670,
+        "gemm": 1827,
+        "chunk": 1924,
+        "grad": 1983,
+        "dma": 2091,
+        "bulk": 2235,
+        "delayed": 2355,
+        "drop": 2451,
         "speechEnd": 2534
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "overlap",
-          "wordFrame": 1155,
+          "cue": "combined",
+          "word": "combined",
+          "wordFrame": 87,
+          "kind": "highlight"
+        },
+        {
+          "cue": "figure",
+          "word": "Figure",
+          "wordFrame": 195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ultra",
+          "word": "UltraEP",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replicate",
+          "word": "replicates",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gating",
+          "word": "post-gating",
+          "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "word": "synchronous",
+          "wordFrame": 995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conflict",
+          "word": "conflicted",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deep",
+          "word": "DeepEP",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restructure",
+          "word": "restructures",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "word": "asynchronously",
+          "wordFrame": 1545,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peer",
+          "word": "per-peer",
+          "wordFrame": 1670,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemm",
+          "word": "GEMMs",
+          "wordFrame": 1827,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chunk",
+          "word": "chunked",
+          "wordFrame": 1924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grad",
+          "word": "gradient",
+          "wordFrame": 1983,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dma",
+          "word": "DMA",
+          "wordFrame": 2091,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bulk",
+          "word": "bulk-copy",
+          "wordFrame": 2235,
+          "kind": "highlight"
+        },
+        {
+          "cue": "delayed",
+          "word": "delayed",
+          "wordFrame": 2355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "dropping",
+          "wordFrame": 2451,
           "kind": "highlight"
         }
       ],
@@ -258,13 +636,13 @@
         ],
         [
           1974,
-          2134,
-          "把副本梯度归约批量交给 GPU DMA 拷贝引"
+          2166,
+          "把副本梯度归约批量交给 GPU DMA 拷贝引擎"
         ],
         [
-          2134,
+          2166,
           2350,
-          "擎配合异步块拷贝低算力完成（兼容延迟权重梯度），"
+          "配合异步块拷贝低算力完成（兼容延迟权重梯度），"
         ],
         [
           2350,
@@ -276,22 +654,127 @@
     {
       "id": "vit_three_tier_load_balance_fig8",
       "kind": "body",
-      "title": "vit three tier load balance fig8",
-      "apparatus": "lanes",
+      "title": "从整样本到词元的负载均衡",
+      "apparatus": "sample-image-token-histograms",
       "frames": 2111,
       "stableFrames": [
-        1003,
-        1794
+        1990,
+        2056
       ],
       "cues": {
-        "focus": 963,
+        "huge": 105,
+        "stall": 231,
+        "cascade": 495,
+        "dp": 717,
+        "assign": 771,
+        "metadata": 891,
+        "rotate": 999,
+        "images": 1185,
+        "lpt": 1293,
+        "quadratic": 1323,
+        "token": 1545,
+        "virtual": 1665,
+        "cp": 1695,
+        "max": 1833,
+        "threshold": 1929,
+        "static": 2031,
         "speechEnd": 2111
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "loading",
-          "wordFrame": 963,
+          "cue": "huge",
+          "word": "huge",
+          "wordFrame": 105,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stall",
+          "word": "stall",
+          "wordFrame": 231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cascade",
+          "word": "cascade",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dp",
+          "word": "DP",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assign",
+          "word": "reassigning",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "metadata",
+          "word": "metadata",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotate",
+          "word": "step-rotating",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "images",
+          "word": "individual",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lpt",
+          "word": "LPT",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "3",
+          "wordFrame": 1545,
+          "kind": "number"
+        },
+        {
+          "cue": "virtual",
+          "word": "virtual",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cp",
+          "word": "ViT-CP",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "max",
+          "wordFrame": 1833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threshold",
+          "word": "1.5",
+          "wordFrame": 1929,
+          "kind": "number"
+        },
+        {
+          "cue": "static",
+          "word": "static",
+          "wordFrame": 2031,
           "kind": "highlight"
         }
       ],
@@ -329,22 +812,22 @@
         [
           951,
           1088,
-          "并支持步间轮转跨节点破平；第二级在单图级，"
+          "并支持步间轮转跨节点破平；"
         ],
         [
           1088,
           1311,
-          "用二次代价模型 p + α·p² 驱动最小堆最长处理时"
+          "第二级在单图级，用二次代价模型 p + α·p² 驱动"
         ],
         [
           1311,
           1502,
-          "间优先 LPT 将过载卡单图迁往空闲卡；第三级在词元级，"
+          "最小堆最长处理时间优先 LPT 将过载卡单图迁往空闲卡；"
         ],
         [
           1502,
           1771,
-          "针对单张巨图长尾启用虚拟 ViT-CP 组，"
+          "第三级在词元级，针对单张巨图长尾启用虚拟 ViT-CP 组，"
         ],
         [
           1771,
@@ -361,22 +844,169 @@
     {
       "id": "magisparse_cp_dual_branch_overlap_fig9",
       "kind": "body",
-      "title": "magisparse cp dual branch overlap fig9",
-      "apparatus": "lanes",
+      "title": "主干与索引交替掩盖通信",
+      "apparatus": "cross-branch-schedule",
       "frames": 2049,
       "stableFrames": [
-        961,
-        1742
+        1828,
+        2018
       ],
       "cues": {
-        "focus": 921,
+        "context": 75,
+        "magi": 225,
+        "base": 279,
+        "index": 459,
+        "sparse": 495,
+        "kl": 555,
+        "balanced": 669,
+        "zero": 747,
+        "topology": 831,
+        "fig": 921,
+        "local": 1041,
+        "forward": 1179,
+        "ik": 1224,
+        "main": 1311,
+        "kv": 1380,
+        "score": 1497,
+        "topk": 1551,
+        "backward": 1616,
+        "history": 1663,
+        "dk": 1731,
+        "dkv": 1761,
+        "overlap": 1864,
         "speechEnd": 2049
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "context",
+          "word": "context",
+          "wordFrame": 75,
+          "kind": "highlight"
+        },
+        {
+          "cue": "magi",
+          "word": "MagiSparse",
+          "wordFrame": 225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "MagiAttention",
+          "wordFrame": 279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "indexer",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balanced",
+          "word": "balanced",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topology",
+          "word": "topology-aware",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fig",
           "word": "Figure",
           "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ik",
+          "word": "index-K",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "main",
+          "word": "main",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "main-KV",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "scoring",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "word": "TopK",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 1616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history",
+          "wordFrame": 1663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dk",
+          "word": "dK",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dkv",
+          "word": "dKV",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 1864,
           "kind": "highlight"
         }
       ],
@@ -451,22 +1081,127 @@
     {
       "id": "moe_stall_kl_prefetch_question",
       "kind": "question",
-      "title": "moe stall kl prefetch question",
-      "apparatus": "lanes",
+      "title": "阻塞中的索引器反向",
+      "apparatus": "dispatch-stall-question",
       "frames": 1952,
       "stableFrames": [
-        942,
-        1659
+        1340,
+        1935
       ],
       "cues": {
-        "focus": 902,
+        "figure": 63,
+        "recompute": 159,
+        "combined": 229,
+        "load": 363,
+        "dispatch": 501,
+        "stalls": 589,
+        "wait": 685,
+        "mlp": 795,
+        "kv": 902,
+        "attn": 975,
+        "kl": 1059,
+        "inspect": 1238,
+        "hidden": 1451,
+        "exchange": 1605,
+        "barrier": 1749,
+        "idle": 1869,
         "speechEnd": 1952
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "figure",
+          "word": "Figure 10a",
+          "wordFrame": 63,
+          "kind": "number"
+        },
+        {
+          "cue": "recompute",
+          "word": "recomputation",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combined",
+          "word": "combined-1F1B",
+          "wordFrame": 229,
+          "kind": "number"
+        },
+        {
+          "cue": "load",
+          "word": "load imbalance",
+          "wordFrame": 363,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatch-backward",
+          "wordFrame": 501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stalls",
+          "word": "stalls",
+          "wordFrame": 589,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "Wait for MoE",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP forward",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
           "word": "Wait KV",
           "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attn",
+          "word": "attention",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL gradients",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "Indexer KL",
+          "wordFrame": 1238,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden dependency",
+          "wordFrame": 1451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exchange",
+          "word": "KV exchanges",
+          "wordFrame": 1605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barrier",
+          "word": "MoE barrier",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idle",
+          "word": "idle gaps",
+          "wordFrame": 1869,
           "kind": "highlight"
         }
       ],
@@ -523,13 +1258,13 @@
         ],
         [
           1551,
-          1661,
-          "允许我们把它连同 KV 交换一起大胆提"
+          1700,
+          "允许我们把它连同 KV 交换一起"
         ],
         [
-          1661,
+          1700,
           1952,
-          "到 MoE 阻塞之前来填平这段空白呢？"
+          "大胆提到 MoE 阻塞之前来填平这段空白呢？"
         ]
       ],
       "holdFrames": 180
@@ -537,22 +1272,169 @@
     {
       "id": "kl_backward_prefetch_fig10_reveal",
       "kind": "body",
-      "title": "kl backward prefetch fig10 reveal",
-      "apparatus": "lanes",
+      "title": "KL 反向的真实依赖",
+      "apparatus": "prefetch-schedule-morph",
       "frames": 2075,
       "stableFrames": [
-        991,
-        1764
+        1588,
+        2020
       ],
       "cues": {
-        "focus": 951,
+        "index": 177,
+        "detach": 219,
+        "kl": 309,
+        "depends": 349,
+        "forward": 387,
+        "stats": 465,
+        "downstream": 569,
+        "fig": 759,
+        "prefetch": 847,
+        "proj": 914,
+        "front": 1005,
+        "k": 1044,
+        "mlp": 1161,
+        "sparse": 1243,
+        "indexer": 1335,
+        "fill": 1447,
+        "dispatch": 1507,
+        "main": 1641,
+        "ready": 1773,
+        "dk": 1809,
+        "dkv": 1851,
+        "overlap": 1927,
         "speechEnd": 2075
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "recomputation",
-          "wordFrame": 951,
+          "cue": "index",
+          "word": "Index",
+          "wordFrame": 177,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detach",
+          "word": "detached",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depends",
+          "word": "depends",
+          "wordFrame": 349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stats",
+          "word": "statistics",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "downstream",
+          "word": "downstream",
+          "wordFrame": 569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fig",
+          "word": "10b",
+          "wordFrame": 759,
+          "kind": "number"
+        },
+        {
+          "cue": "prefetch",
+          "word": "prefetching",
+          "wordFrame": 847,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proj",
+          "word": "Projection",
+          "wordFrame": 914,
+          "kind": "highlight"
+        },
+        {
+          "cue": "front",
+          "word": "front",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k",
+          "word": "K",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 1161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 1243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "indexer",
+          "word": "indexer",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fill",
+          "word": "fill",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatch",
+          "wordFrame": 1507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "main",
+          "word": "main",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ready",
+          "word": "ready",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dk",
+          "word": "dK",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dkv",
+          "word": "dKV",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 1927,
           "kind": "highlight"
         }
       ],
@@ -594,13 +1476,13 @@
         ],
         [
           1231,
-          1436,
-          "再把稀疏注意力重算与索引器 KL 反"
+          1447,
+          "再把稀疏注意力重算与索引器 KL 反向"
         ],
         [
-          1436,
+          1447,
           1598,
-          "向严丝合缝塞进漫长的 MoE 反向分发通信窗！"
+          "严丝合缝塞进漫长的 MoE 反向分发通信窗！"
         ],
         [
           1598,
@@ -617,22 +1499,127 @@
     {
       "id": "cluster_failure_tlost_eq18",
       "kind": "body",
-      "title": "cluster failure tlost eq18",
-      "apparatus": "lanes",
+      "title": "故障如何消耗训练时间",
+      "apparatus": "fault-grid-loss-equation",
       "frames": 2081,
       "stableFrames": [
-        979,
-        1769
+        1818,
+        2052
       ],
       "cues": {
-        "focus": 939,
+        "speed": 33,
+        "cluster": 157,
+        "routine": 231,
+        "timeout": 444,
+        "ecc": 507,
+        "nan": 609,
+        "sdc": 639,
+        "stop": 741,
+        "eq": 1029,
+        "lost": 1101,
+        "detect": 1176,
+        "diagnose": 1302,
+        "restart": 1442,
+        "reload": 1596,
+        "ettr": 1899,
+        "compress": 2007,
         "speechEnd": 2081
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "decomposes",
-          "wordFrame": 939,
+          "cue": "speed",
+          "word": "speed",
+          "wordFrame": 33,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "cluster",
+          "wordFrame": 157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "routine",
+          "word": "routine",
+          "wordFrame": 231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "timeout",
+          "word": "timeouts",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ecc",
+          "word": "ECC",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nan",
+          "word": "NaNs",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sdc",
+          "word": "silent",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "word": "interrupt",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq",
+          "word": "Equation",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lost",
+          "word": "lost",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detect",
+          "word": "detect",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diagnose",
+          "word": "diagnose",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restart",
+          "word": "restart",
+          "wordFrame": 1442,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reload",
+          "word": "reload",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ettr",
+          "word": "Effective",
+          "wordFrame": 1899,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compress",
+          "word": "compressing",
+          "wordFrame": 2007,
           "kind": "highlight"
         }
       ],
@@ -674,23 +1661,18 @@
         ],
         [
           1080,
-          1219,
-          "T_lost = T_detect 发现故"
+          1350,
+          "T_lost = T_detect 发现故障耗时 + T_diagnose 定位"
         ],
         [
-          1219,
-          1435,
-          "障耗时 + T_diagnose 定位根因耗"
+          1350,
+          1700,
+          "根因耗时 + T_restart 拉起作业耗时 + T_reload 重载检查点"
         ],
         [
-          1435,
-          1588,
-          "时 + T_restart 拉起作业耗时 + T"
-        ],
-        [
-          1588,
+          1700,
           1826,
-          "_reload 重载检查点并补回丢失进度的耗时。"
+          "并补回丢失进度的耗时。"
         ],
         [
           1826,
@@ -707,22 +1689,155 @@
     {
       "id": "three_layer_telemetry_stack",
       "kind": "body",
-      "title": "three layer telemetry stack",
-      "apparatus": "lanes",
+      "title": "从硬件探针到全局时钟",
+      "apparatus": "telemetry-stack",
       "frames": 2962,
       "stableFrames": [
-        1375,
-        2518
+        1900,
+        2940
       ],
       "cues": {
-        "focus": 1335,
+        "detect": 45,
+        "stack": 219,
+        "hardware": 394,
+        "inspect": 477,
+        "net": 516,
+        "node": 621,
+        "slow": 801,
+        "middle": 1261,
+        "collective": 1335,
+        "ep": 1378,
+        "spy": 1453,
+        "kernel": 1521,
+        "flight": 1647,
+        "hang": 1773,
+        "exit": 1851,
+        "app": 2377,
+        "log": 2475,
+        "event": 2619,
+        "rank": 2823,
+        "global": 2871,
         "speechEnd": 2962
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "detect",
+          "word": "detection",
+          "wordFrame": 45,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "word": "full-stack",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardware",
+          "word": "hardware",
+          "wordFrame": 394,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspection",
+          "wordFrame": 477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "net",
+          "word": "network",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "node",
+          "word": "node",
+          "wordFrame": 621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slow",
+          "word": "fail-slow",
+          "wordFrame": 801,
+          "kind": "highlight"
+        },
+        {
+          "cue": "middle",
+          "word": "middleware",
+          "wordFrame": 1261,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collective",
           "word": "collective",
           "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep",
+          "word": "EP",
+          "wordFrame": 1378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spy",
+          "word": "py-spy",
+          "wordFrame": 1453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernel",
+          "word": "kernel",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flight",
+          "word": "Flight",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hang",
+          "word": "hang",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exit",
+          "word": "exit",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "app",
+          "word": "application",
+          "wordFrame": 2377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "word": "structured",
+          "wordFrame": 2475,
+          "kind": "highlight"
+        },
+        {
+          "cue": "event",
+          "word": "event",
+          "wordFrame": 2619,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "word": "rank",
+          "wordFrame": 2823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "global",
+          "word": "globally",
+          "wordFrame": 2871,
           "kind": "highlight"
         }
       ],
@@ -739,36 +1854,36 @@
         ],
         [
           377,
-          508,
+          516,
           "底层是硬件层：执行故障巡检、"
         ],
         [
-          508,
-          669,
-          "网络诊断与高精度节点监控，捕捉性能退化的 GPU、"
+          516,
+          672,
+          "网络诊断与高精度节点监控，"
         ],
         [
-          669,
+          672,
           1244,
-          "链路与极难察觉的慢节点异常；中层是中间件层："
+          "捕捉性能退化的 GPU、链路与极难察觉的慢节点异常；"
         ],
         [
           1244,
-          1445,
-          "部署集合通信与 EP 探针、py-spy 采样器、"
+          1453,
+          "中层是中间件层：部署集合通信与 EP 探针、"
         ],
         [
-          1445,
-          1614,
-          "GPU 核调试器以及在作业退出后"
+          1453,
+          1608,
+          "py-spy 采样器、GPU 核调试器"
         ],
         [
-          1614,
-          2196,
-          "仍留存挂死现场的 PyTorch Flight Recorder 飞行记录仪；"
+          1608,
+          2360,
+          "以及在作业退出后仍留存挂死现场的 PyTorch Flight Recorder 飞行记录仪；"
         ],
         [
-          2196,
+          2360,
           2427,
           "顶层是应用层："
         ],
@@ -787,22 +1902,141 @@
     {
       "id": "llm_agent_and_mgraph_whatif",
       "kind": "body",
-      "title": "llm agent and mgraph whatif",
-      "apparatus": "lanes",
+      "title": "用反事实重放定位根因",
+      "apparatus": "dependency-replay",
       "frames": 2235,
       "stableFrames": [
-        1031,
-        1900
+        1545,
+        2190
       ],
       "cues": {
-        "focus": 991,
+        "layers": 111,
+        "skills": 291,
+        "agent": 399,
+        "graph": 445,
+        "sync": 675,
+        "degraded": 769,
+        "peers": 855,
+        "victims": 957,
+        "maps": 1095,
+        "latency": 1149,
+        "template": 1345,
+        "path": 1471,
+        "replay": 1569,
+        "reset": 1651,
+        "healthy": 1761,
+        "recover": 1837,
+        "isolate": 2043,
+        "root": 2103,
         "speechEnd": 2235
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "identical",
-          "wordFrame": 991,
+          "cue": "layers",
+          "word": "layers",
+          "wordFrame": 111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skills",
+          "word": "skill-encoded",
+          "wordFrame": 291,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agent",
+          "word": "agent",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "graph",
+          "word": "MGraph",
+          "wordFrame": 445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "word": "synchronous",
+          "wordFrame": 675,
+          "kind": "highlight"
+        },
+        {
+          "cue": "degraded",
+          "word": "degraded",
+          "wordFrame": 769,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peers",
+          "word": "dependent",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "victims",
+          "word": "victims",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maps",
+          "word": "maps",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latencies",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "template",
+          "word": "templates",
+          "wordFrame": 1345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "path",
+          "word": "critical-path",
+          "wordFrame": 1471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replay",
+          "word": "what-if",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reset",
+          "word": "resetting",
+          "wordFrame": 1651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "healthy",
+          "word": "healthy",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recover",
+          "word": "recoverable",
+          "wordFrame": 1837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "isolate",
+          "word": "isolate",
+          "wordFrame": 2043,
+          "kind": "highlight"
+        },
+        {
+          "cue": "root",
+          "word": "root-cause",
+          "wordFrame": 2103,
           "kind": "highlight"
         }
       ],
@@ -814,13 +2048,13 @@
         ],
         [
           224,
-          387,
-          "因此团队把一位内置专家诊断技"
+          337,
+          "因此团队把一位内置专家诊断技能的"
         ],
         [
-          387,
+          337,
           435,
-          "能的大模型智能体 LLM Agent，"
+          "大模型智能体 LLM Agent，"
         ],
         [
           435,
@@ -877,22 +2111,127 @@
     {
       "id": "fast_recovery_devshm_async_ckpt",
       "kind": "body",
-      "title": "fast recovery devshm async ckpt",
-      "apparatus": "lanes",
+      "title": "缩短重启与检查点回滚",
+      "apparatus": "restart-checkpoint-tracks",
       "frames": 2079,
       "stableFrames": [
-        973,
-        1767
+        1602,
+        2015
       ],
       "cues": {
-        "focus": 933,
+        "restart": 171,
+        "reload": 229,
+        "cpp": 429,
+        "triton": 607,
+        "index": 819,
+        "cache": 975,
+        "warm": 1071,
+        "async": 1229,
+        "pause": 1329,
+        "weights": 1407,
+        "optim": 1449,
+        "shm": 1557,
+        "hand": 1617,
+        "flush": 1677,
+        "ipc": 1785,
+        "loss": 1989,
         "speechEnd": 2079
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "checkpoints",
-          "wordFrame": 933,
+          "cue": "restart",
+          "word": "restart",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reload",
+          "word": "reload",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cpp",
+          "word": "C++",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "triton",
+          "word": "Triton",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "indices",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "page",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warm",
+          "word": "warm-up",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "word": "Asynchronous",
+          "wordFrame": 1229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pause",
+          "word": "stalls",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optim",
+          "word": "optimizer",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shm",
+          "word": "dev-shm",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hand",
+          "word": "handed",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flush",
+          "word": "flusher",
+          "wordFrame": 1677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ipc",
+          "word": "cross-process",
+          "wordFrame": 1785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "lost",
+          "wordFrame": 1989,
           "kind": "highlight"
         }
       ],
@@ -940,12 +2279,12 @@
         [
           1311,
           1509,
-          "训练仅在参数与优化器状态拷入节点本地固"
+          "训练仅在参数与优化器状态"
         ],
         [
           1509,
           1606,
-          "定 /dev/shm 内存缓冲的瞬间停顿，"
+          "拷入节点本地固定 /dev/shm 内存缓冲的瞬间停顿，"
         ],
         [
           1606,
@@ -972,22 +2311,134 @@
     {
       "id": "training_to_inference_bridge",
       "kind": "body",
-      "title": "training to inference bridge",
-      "apparatus": "lanes",
+      "title": "从训练底座转向推理",
+      "apparatus": "training-inference-pivot",
       "frames": 1988,
       "stableFrames": [
-        934,
-        1690
+        974,
+        1950
       ],
       "cues": {
-        "focus": 894,
+        "vit": 90,
+        "ultra": 348,
+        "balance": 444,
+        "magi": 582,
+        "graph": 726,
+        "stack": 882,
+        "mfu": 906,
+        "ettr": 936,
+        "pivot": 1008,
+        "inference": 1326,
+        "share": 1410,
+        "serving": 1542,
+        "rl": 1578,
+        "act": 1629,
+        "domestic": 1731,
+        "flash": 1863,
+        "afd": 1944,
         "speechEnd": 1988
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "high",
-          "wordFrame": 894,
+          "cue": "vit",
+          "word": "ViT",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ultra",
+          "word": "UltraEP",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "three-tier",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "magi",
+          "word": "MagiSparse",
+          "wordFrame": 582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "graph",
+          "word": "MGraph",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "word": "stack",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mfu",
+          "word": "MFU",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ettr",
+          "word": "ETTR",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pivot",
+          "word": "Yet",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "ever-larger",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serving",
+          "word": "serving",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rl",
+          "word": "RL",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act",
+          "word": "Act",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "domestic",
+          "word": "domestic",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "word": "MFlashKV",
+          "wordFrame": 1863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "afd",
+          "word": "Attention-FFN",
+          "wordFrame": 1944,
           "kind": "highlight"
         }
       ],
@@ -1009,13 +2460,13 @@
         ],
         [
           859,
-          912,
-          "整套千卡训练底座已稳稳锁住高算力利用"
+          893,
+          "整套千卡训练底座已稳稳锁住"
         ],
         [
-          912,
+          893,
           966,
-          "率 MFU 与高有效训练工时 ETTR。"
+          "高算力利用率 MFU 与高有效训练工时 ETTR。"
         ],
         [
           966,
