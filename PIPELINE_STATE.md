@@ -1,6 +1,6 @@
 # CS336 动画流水线状态快照（PIPELINE_STATE · 云端实况）
 
-> 更新时间：2026-12-05 02:20 (UTC) · **🏆 L09–L17 Gold 全系列 9/9 集（63/63 幕 · 756/756 镜）100% 通过全片 FINAL APPROVED、交付 GCS/Google Drive 并全部挂 `stage:approved`（所有终版 PR #80/#100/#106/#139/#140/#141/#142/#143/#144/#185/#186/#187/#188/#189 均严格保持 OPEN 等用户审看合入）！Odd Queue `@prod` 5/5（L09/L11/L13/L15/L17）+ Even Queue `@prod-even` 4/4（L10/L12/L14/L16）+ `#346` 全部 100% 圆满大满贯！**
+> 更新时间：2026-12-05 16:15 (UTC) · **🏆 Stanford CS336 L09–L17 Gold 全系列 9/9 集 + 新课程 MiniMax-M4 Part 1（`minimax-m4-p1` · 7 幕 84 镜 / `51.05 min`）全部 100% 通过全片 FINAL APPROVED、交付 GCS/Google Drive 并全部挂 `stage:approved`（所有终版 PR `#80/#100/#106/#139–#144/#185–#189/#198` 及 `#182` 均严格保持 OPEN 等用户审看合入）！**
 
 ## 1. 唯一主干分支与底座升级
 
@@ -56,7 +56,17 @@
 
 ---
 
-## 5. L09–L17 Gold 全系列 9/9 大满贯收官里程碑
+## 5. 新课程 · MiniMax-M4 论文精讲系列（v4 通用多学科流水线 · 均保持 **OPEN**）
+
+- **Google Drive 课程独立目录**：`MINIMAX-M4-Renders`（Folder ID：`1OHHEEaYIVH08lmzATjrS6M9L63jOuURS`）
+
+| 集次 | OPEN PR | 分支 / HEAD | 完整正片母片（1080p60） | GCS & Google Drive 交付 | 审片报告与状态 |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **`minimax-m4-p1`**（上集 · §1–§5 + Table 3） | **PR #198** | `feat/minimax-m4-p1-40m-scaffold` (`387b654`) | `183,767f` · `51.05m` (`3062.783s`) · AV Δ `0.33ms` (`184M/192M`, `-16.7 LUFS / LRA 3.4 LU / TP -2.1 dBFS`) | Drive `MINIMAX-M4-Renders` File ID **`1CVHJIhT6lbcWvrVINeIAZ7jlHIb-AbKE`** + GCS `gs://cs336-anim-project-9df2db2e-a42b-4eec-b53/renders/minimax-m4-p1/minimax-m4-p1-40m-full{-bgm,}.mp4` | **OPEN / `stage:approved`**（**7/7 幕 `#191–#197` 全审 + 全片 FINAL APPROVED**；Act 1 `5711950` / Act 2 `b736d39` / Act 3 `2c112c1` / Act 4 `586e670` / Act 5 `388475d` / Act 6 `3ac2ae3` / Act 7 `150b476`；`--strict-sub-coverage --strict-gold` 0/0、43/43 单元测试 PASS、`#449` 0 截断、暖纸 3 张间距 `17.08m / 14.99m`；`reviews/minimax-m4-p1/full-final-r1.md`） |
+
+---
+
+## 6. L09–L17 Gold 全系列 9/9 大满贯收官里程碑
 
 - **Step ① 剧本分镜**：`9/9`（L09–L17）100% 忠实精编过审；
 - **Step ② 金标声音/BGM/对齐**：`9/9`（L09–L17）Vertex `gemini-3.8-flash-tts` + PR #184 极克制 BGM + Pause-DP（含 L16 Act 4/5 `s11→s12` 无损精切）100% 交付并同步 GCS；
@@ -65,8 +75,8 @@
 
 ---
 
-## 6. 底层运行与审片硬约束（通用红线）
-- **严禁自动合入整集最终 PR**：L04 (`#80`)、L05 (`#100`)、L06 (`#106`)、L07 (`#139`)、L08 (`#140`) 及 L09–L17 最终 PR 一律保持 **OPEN** 等用户最终确认。
+## 7. 底层运行与审片硬约束（通用红线）
+- **严禁自动合入整集最终 PR**：L04 (`#80`)、L05 (`#100`)、L06 (`#106`)、L07 (`#139`)、L08 (`#140`)、L09–L17 (`#141–#144, #185–#189`) 及 MiniMax-M4 Part 1 (`#198`) 最终 PR 一律保持 **OPEN** 等用户最终确认。
 - **严禁写 `CODEX_CLOUD_ENV` / 严禁本地 Whisper / 严禁 `/tmp` 大目录**：全部临时抽帧统一放 NVMe `local/tmp/` 并随脚本清理；严禁向 Git/GCS 提交 `.env`、密钥、`.wav`、`.mp3`、`.mp4`。
 - **编码与渲染并发（`#346` + `#357` 用户批准）**：新派发 Codex 幕统一走 `gpt-6.2-astra` + `-c model_reasoning_effort="high"` + `-c sandbox_workspace_write.network_access=false` + 单幕精准切片 + 确定性单命令门禁（`<= 10 行` 返工与 L09/L10/L11 数字补修 0 Codex）；所有渲染走 `pipeline/render_host.py`（全局 `/tmp/cs336-host-render.lock` + `nice 19 / ionice -c 3`，云机 12c64g 设 `--native-workers 8`）。
 - **升级版多模态审片门禁（含 `#345` Blocking）**：每讲/每幕须满足 `--strict-sub-coverage` 0/0、0 unexpected hard cuts、Skia 0 折行、**`#345` 画面阿拉伯数字 0 汉字拼数 & 0 漏字残词**、人声 `~-17.0 LUFS` / BGM 极克制混音 + 提问窗净余量 `>= 18 dB`、全像素实拍 PNG + 实耳听审，并在 Board 附 `Screenshot:` 证据与 `ffprobe` 0 漂移报告。
