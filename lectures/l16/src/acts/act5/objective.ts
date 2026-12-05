@@ -19,15 +19,15 @@ export function residual(g: Stage,b: Clock) {
   ink(g,'§2.3.2   Eq. 2',1488,248,25,P.bg);
   g.line([293,291,1627,291],P.axis,1.4);
   ink(g,'DPO 思路 · DPO-Style Tilt',523,349,25,P.bg);
-  math(g,1190,350,[['E[r] − τ KL(π',218],['θ',17,'sub'],[' ‖ π',75],['i',11,'sub'],[')',15]],36,P.bg,tilt);
+  math(g,1190,350,[['E[r] − τ KL(π',236],['θ',18,'sub'],[' ‖ π',68],['i',12,'sub'],[')',16]],36,P.bg,tilt);
   g.line([677,395,1560,395],P.axis,1,identity*.50);
   ink(g,'最优点恒等式',483,449,25,P.bg,identity);
-  math(g,1185,449,[['r − τ log Z(x) = τ log (π',395],['∗',17,'sup'],[' / π',65],['i',12,'sub'],[')',16]],36,P.bg,identity);
+  math(g,1185,449,[['r − τ log Z(x) = τ log (π',434],['∗',18,'sup'],[' / π',62],['i',12,'sub'],[')',16]],36,P.bg,identity);
   ink(g,'π* → πθ',483,500,22,P.bg,live);
   g.data([290,549,10,67],P.gold,square);
   ink(g,'平方残差 · Squared Optimality Gap',526,582,23,P.bg,square);
   g.rect([765,537,840,89],P.gold,3,square,true);
-  math(g,1185,583,[['E[(r − τ log Z − τ log (π',384],['θ',18,'sub'],[' / π',59],['i',11,'sub'],['))²]',64]],36,P.bg,square);
+  math(g,1185,583,[['E[(r − τ log Z − τ log (π',436],['θ',18,'sub'],[' / π',62],['i',12,'sub'],['))²]',64]],36,P.bg,square);
   ink(g,'替代启发 · Surrogate Loss',490,666,24,P.bg,cue(b,'surrogate'));
   ink(g,'Kimi Team et al., 2025',1525,692,20,P.bg,1,'source');
 }
@@ -49,10 +49,10 @@ export function gradient(g:Stage,b:Clock) {
   ink(g,'τ log Z(x)  ≈  r̄',1334,304,39,P.gold,mean,'formula');
   ink(g,'Eq. 3',341,467,32,P.lightCyan,diff);
   g.glass([478,410,1195,113],P.purple);
-  math(g,858,468,[['⟨ (r − r̄) ∇ log π',263],['θ',17,'sub']],40,P.white,diff);
+  math(g,858,468,[['⟨ (r − r̄) ∇ log π',306],['θ',20,'sub']],40,P.white,diff);
   ink(g,'− (τ/2) ∇ ℓ² ⟩',1287,468,40,P.gold,penalty,'formula');
   ink(g,'平方约束 · Quadratic −(τ/2)∇ℓ²',1301,580,27,P.gold,penalty);
-  math(g,1302,636,[['ℓ = log (π',137],['θ',15,'sub'],[' / π',50],['i',10,'sub'],[')',12]],30,P.white,penalty);
+  math(g,1302,636,[['ℓ = log (π',146],['θ',16,'sub'],[' / π',52],['i',11,'sub'],[')',13]],30,P.white,penalty);
   const shared=cue(b,'baseline');
   // A fixed reference rail makes the comparison readable before the two
   // group means are identified. The paired ticks settle into register.
