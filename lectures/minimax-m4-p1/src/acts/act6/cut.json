@@ -16,22 +16,99 @@
     {
       "id": "domestic_supernode_landscape",
       "kind": "body",
-      "title": "domestic supernode landscape",
-      "apparatus": "lanes",
+      "title": "国产超节点的关键路径",
+      "apparatus": "supernode-fabric",
       "frames": 2353,
       "stableFrames": [
-        1087,
-        2000
+        2040,
+        2310
       ],
       "cues": {
-        "focus": 1047,
+        "opening": 7,
+        "section": 313,
+        "zhenwu": 555,
+        "ascend": 687,
+        "link": 971,
+        "compute": 1156,
+        "memory": 1209,
+        "balanced": 1327,
+        "three": 1567,
+        "soft": 1692,
+        "idx": 1806,
+        "tp": 1971,
         "speechEnd": 2353
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "extraordinarily",
-          "wordFrame": 1047,
+          "cue": "opening",
+          "word": "Opening",
+          "wordFrame": 7,
+          "kind": "highlight"
+        },
+        {
+          "cue": "section",
+          "word": "Section",
+          "wordFrame": 313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zhenwu",
+          "word": "Zhenwu",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ascend",
+          "word": "Ascend",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "link",
+          "word": "inter-device",
+          "wordFrame": 971,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1156,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balanced",
+          "word": "balanced",
+          "wordFrame": 1327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 1567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "soft",
+          "word": "sparse-attention",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idx",
+          "word": "2-layer",
+          "wordFrame": 1806,
+          "kind": "number"
+        },
+        {
+          "cue": "tp",
+          "word": "tensor-parallel",
+          "wordFrame": 1971,
           "kind": "highlight"
         }
       ],
@@ -101,22 +178,113 @@
     {
       "id": "speculative_online_softmax_10pct",
       "kind": "body",
-      "title": "speculative online softmax 10pct",
-      "apparatus": "lanes",
+      "title": "首块的参考最大值",
+      "apparatus": "softmax-skip-path",
       "frames": 2338,
       "stableFrames": [
-        1073,
-        1987
+        2040,
+        2325
       ],
       "cues": {
-        "focus": 1033,
+        "scores": 323,
+        "top": 550,
+        "sort": 651,
+        "first": 760,
+        "max": 945,
+        "invariant": 1167,
+        "denom": 1329,
+        "exp": 1563,
+        "skip": 1665,
+        "rescale": 1791,
+        "fallback": 1861,
+        "exact": 2103,
+        "speed": 2165,
+        "percent": 2307,
         "speechEnd": 2338
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Algebraically",
-          "wordFrame": 1033,
+          "cue": "scores",
+          "word": "High indexer",
+          "wordFrame": 323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "top",
+          "word": "TopK",
+          "wordFrame": 550,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sort",
+          "word": "descending",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "very first",
+          "wordFrame": 760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "maximum m",
+          "wordFrame": 945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invariant",
+          "word": "invariant",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "denom",
+          "word": "denominator",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exp",
+          "word": "exp",
+          "wordFrame": 1563,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skip",
+          "word": "per-block",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rescale",
+          "word": "rescaling",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fallback",
+          "word": "falling back",
+          "wordFrame": 1861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "exact accuracy",
+          "wordFrame": 2103,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "speeding up",
+          "wordFrame": 2165,
+          "kind": "highlight"
+        },
+        {
+          "cue": "percent",
+          "word": "percent",
+          "wordFrame": 2307,
           "kind": "highlight"
         }
       ],
@@ -186,23 +354,128 @@
     {
       "id": "standalone_indexer_and_fused_tp_gemm",
       "kind": "body",
-      "title": "standalone indexer and fused tp gemm",
-      "apparatus": "lanes",
+      "title": "前瞻索引与矩阵乘融合",
+      "apparatus": "parallel-indexer-gemm",
       "frames": 2559,
       "stableFrames": [
-        1207,
-        2175
+        2210,
+        2545
       ],
       "cues": {
-        "focus": 1167,
+        "serial": 129,
+        "fast": 465,
+        "look": 537,
+        "standalone": 939,
+        "lat": 1167,
+        "cost": 1227,
+        "small": 1389,
+        "dp": 1539,
+        "norm": 1863,
+        "rope": 1921,
+        "fp8": 1961,
+        "kv": 2050,
+        "qk": 2115,
+        "out": 2223,
+        "rs": 2277,
+        "gain": 2511,
         "speechEnd": 2559
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "serial",
+          "word": "serialized",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "fast",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "look",
+          "word": "2-layer",
+          "wordFrame": 537,
+          "kind": "number"
+        },
+        {
+          "cue": "standalone",
+          "word": "standalone",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lat",
           "word": "10",
           "wordFrame": 1167,
+          "kind": "number"
+        },
+        {
+          "cue": "cost",
+          "word": "under",
+          "wordFrame": 1227,
           "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small-batch",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dp",
+          "word": "DP-to-TP",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "RMSNorm",
+          "wordFrame": 1863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 1921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 1961,
+          "kind": "number"
+        },
+        {
+          "cue": "kv",
+          "word": "KV",
+          "wordFrame": 2050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qk",
+          "word": "QK",
+          "wordFrame": 2115,
+          "kind": "highlight"
+        },
+        {
+          "cue": "out",
+          "word": "O",
+          "wordFrame": 2223,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rs",
+          "word": "reduce-scatter",
+          "wordFrame": 2277,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gain",
+          "word": "8",
+          "wordFrame": 2511,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -228,13 +501,13 @@
         ],
         [
           844,
-          1029,
-          "于是团队干脆把索引器剥离到独立专"
+          1005,
+          "于是团队干脆把索引器剥离到独立专用设备组"
         ],
         [
-          1029,
+          1005,
           1209,
-          "用设备组与主模型并行前跑，端到端延迟直降约 10%，"
+          "与主模型并行前跑，端到端延迟直降约 10%，"
         ],
         [
           1209,
@@ -281,22 +554,85 @@
     {
       "id": "mflashkv_ssd_hierarchy_fig11",
       "kind": "body",
-      "title": "mflashkv ssd hierarchy fig11",
-      "apparatus": "lanes",
+      "title": "热工作集与完整历史",
+      "apparatus": "kv-storage-hierarchy",
       "frames": 2203,
       "stableFrames": [
-        940,
-        1873
+        1780,
+        2160
       ],
       "cues": {
-        "focus": 900,
+        "pressure": 228,
+        "overflow": 438,
+        "tier": 648,
+        "cold": 900,
+        "ssd": 1104,
+        "hot": 1170,
+        "index": 1368,
+        "pin": 1536,
+        "cache": 1650,
+        "scale": 2070,
         "speechEnd": 2203
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "pressure",
+          "word": "concurrency",
+          "wordFrame": 228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overflow",
+          "word": "HBM",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tier",
+          "word": "MFlashKV",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cold",
           "word": "Complete",
           "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ssd",
+          "word": "SSDs",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hot",
+          "word": "precious",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "4",
+          "wordFrame": 1368,
+          "kind": "number"
+        },
+        {
+          "cue": "pin",
+          "word": "pinned",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "cache",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "effortlessly",
+          "wordFrame": 2070,
           "kind": "highlight"
         }
       ],
@@ -361,22 +697,92 @@
     {
       "id": "mflashkv_early_fetch_dedup_4kib",
       "kind": "body",
-      "title": "mflashkv early fetch dedup 4kib",
-      "apparatus": "lanes",
+      "title": "提前为缺页留位",
+      "apparatus": "kv-page-planner",
       "frames": 1972,
       "stableFrames": [
-        913,
-        1676
+        1450,
+        1910
       ],
       "cues": {
-        "focus": 873,
+        "look": 321,
+        "eq": 393,
+        "ids": 723,
+        "dedup": 771,
+        "hit": 915,
+        "reserve": 1005,
+        "page": 1287,
+        "warm": 1491,
+        "late": 1695,
+        "wait": 1767,
+        "exact": 1935,
         "speechEnd": 1972
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "positions",
-          "wordFrame": 873,
+          "cue": "look",
+          "word": "2-layer",
+          "wordFrame": 321,
+          "kind": "number"
+        },
+        {
+          "cue": "eq",
+          "word": "Equation",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ids",
+          "word": "planner",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dedup",
+          "word": "deduplicates",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hit",
+          "word": "resolves",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reserve",
+          "word": "reserves",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "page",
+          "word": "4",
+          "wordFrame": 1287,
+          "kind": "number"
+        },
+        {
+          "cue": "warm",
+          "word": "Prefill",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "late",
+          "word": "late",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "waits",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "exact",
+          "wordFrame": 1935,
           "kind": "highlight"
         }
       ],
@@ -446,35 +852,119 @@
     {
       "id": "mflashkv_gpu_driven_async_io",
       "kind": "body",
-      "title": "mflashkv gpu driven async io",
-      "apparatus": "lanes",
+      "title": "无轮询的异步读取",
+      "apparatus": "four-stream-io",
       "frames": 2200,
       "stableFrames": [
-        1009,
-        1870
+        1530,
+        2110
       ],
       "cues": {
-        "focus": 969,
+        "gpu": 249,
+        "cpu": 461,
+        "poll": 657,
+        "split": 831,
+        "idx": 1137,
+        "submit": 1167,
+        "read": 1233,
+        "exit": 1389,
+        "model": 1419,
+        "attn": 1665,
+        "complete": 1731,
+        "visible": 1849,
+        "zero": 2095,
         "speechEnd": 2200
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "kernels",
-          "wordFrame": 969,
+          "cue": "gpu",
+          "word": "GPU-driven",
+          "wordFrame": 249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cpu",
+          "word": "CPU",
+          "wordFrame": 461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "poll",
+          "word": "polling",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splits",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idx",
+          "word": "indexing",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "submit",
+          "word": "submission",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "batches",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exit",
+          "word": "exits",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attn",
+          "word": "attention",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "complete",
+          "word": "completion",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "visible",
+          "word": "visibility",
+          "wordFrame": 1849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 2095,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           34,
-          111,
-          "MFlashKV 最令人叫绝的工程细节藏"
+          249,
+          "MFlashKV 最令人叫绝的工程细节藏在图 11 的四条执行轨里："
         ],
         [
-          111,
+          249,
           393,
-          "在图 11 的四条执行轨里：这是一套彻底由 GPU 驱动、"
+          "这是一套彻底由 GPU 驱动、"
         ],
         [
           393,
@@ -483,11 +973,11 @@
         ],
         [
           548,
-          811,
+          709,
           "如果按老办法在 GPU 上常驻轮询核死等 SSD 返回，"
         ],
         [
-          811,
+          709,
           829,
           "会白白霸占算力干扰主干运行。"
         ],
@@ -536,38 +1026,129 @@
     {
       "id": "afd_colocation_asymmetry_eq19",
       "kind": "body",
-      "title": "afd colocation asymmetry eq19",
-      "apparatus": "lanes",
+      "title": "共享批尺寸的矛盾",
+      "apparatus": "ffn-intensity-curve",
       "frames": 2639,
       "stableFrames": [
-        1225,
-        2243
+        2100,
+        2560
       ],
       "cues": {
-        "focus": 1185,
+        "afd": 507,
+        "co": 613,
+        "batch": 799,
+        "opp": 867,
+        "eq": 991,
+        "fp4": 1095,
+        "h": 1269,
+        "f": 1447,
+        "intensity": 1564,
+        "max": 1701,
+        "half": 1851,
+        "below": 2005,
+        "larger": 2289,
+        "small": 2563,
         "speechEnd": 2639
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "expert",
-          "wordFrame": 1185,
+          "cue": "afd",
+          "word": "AFD",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "co",
+          "word": "Colocating",
+          "wordFrame": 613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opp",
+          "word": "opposite",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq",
+          "word": "Equation",
+          "wordFrame": 991,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp4",
+          "word": "FP4",
+          "wordFrame": 1095,
+          "kind": "number"
+        },
+        {
+          "cue": "h",
+          "word": "7,168",
+          "wordFrame": 1269,
+          "kind": "number"
+        },
+        {
+          "cue": "f",
+          "word": "5,120",
+          "wordFrame": 1447,
+          "kind": "number"
+        },
+        {
+          "cue": "intensity",
+          "word": "arithmetic",
+          "wordFrame": 1564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "max",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "half-saturation",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "below",
+          "word": "Below",
+          "wordFrame": 2005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "larger",
+          "word": "larger",
+          "wordFrame": 2289,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small",
+          "wordFrame": 2563,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           39,
-          129,
+          141,
           "说完超节点与 SSD，"
         ],
         [
-          129,
-          202,
+          141,
+          371,
           "第 3.3.3 节转向非超节点通用集群的高并发解码挑战："
         ],
         [
-          202,
+          371,
           580,
           "注意力与前馈网络解耦 AFD。"
         ],
@@ -593,23 +1174,18 @@
         ],
         [
           1537,
-          1641,
+          1605,
           "处理 n_e 词元做 6 h f n_e 次运算，"
         ],
         [
-          1641,
+          1605,
           1683,
           "搬运 3 β_4 h f 字节权重与 c n_e 字节激活，"
         ],
         [
           1683,
-          1701,
-          "比值给出饱和曲线 I_FFN(n_e) = I_"
-        ],
-        [
-          1701,
           1977,
-          "max · n_e / (n_e + n_{1/2})。"
+          "比值给出饱和曲线 I_FFN(n_e) = I_max · n_e / (n_e + n_{1/2})。"
         ],
         [
           1977,
@@ -631,22 +1207,113 @@
     {
       "id": "afd_aggregation_math_eq20",
       "kind": "body",
-      "title": "afd aggregation math eq20",
-      "apparatus": "lanes",
+      "title": "固定 EP16 的聚合负载",
+      "apparatus": "afd-token-aggregation",
       "frames": 2539,
       "stableFrames": [
-        1189,
-        2158
+        1910,
+        2500
       ],
       "cues": {
-        "focus": 1149,
+        "co": 51,
+        "k": 97,
+        "e": 205,
+        "mean": 297,
+        "slo": 699,
+        "fan": 987,
+        "afd": 1086,
+        "rank": 1479,
+        "group": 1541,
+        "ep": 1611,
+        "eq": 1771,
+        "ratio": 2152,
+        "steady": 2281,
+        "max": 2379,
         "speechEnd": 2539
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "separates",
-          "wordFrame": 1149,
+          "cue": "co",
+          "word": "colocation",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k",
+          "word": "K equal to 4",
+          "wordFrame": 97,
+          "kind": "number"
+        },
+        {
+          "cue": "e",
+          "word": "384",
+          "wordFrame": 205,
+          "kind": "number"
+        },
+        {
+          "cue": "mean",
+          "word": "mean expert load",
+          "wordFrame": 297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slo",
+          "word": "breaks latency",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fan",
+          "word": "combine fan-out",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "afd",
+          "word": "AFD",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "word": "attention ranks",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "word": "g fixed-width",
+          "wordFrame": 1541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep",
+          "word": "EP16",
+          "wordFrame": 1611,
+          "kind": "number"
+        },
+        {
+          "cue": "eq",
+          "word": "Equation 20",
+          "wordFrame": 1771,
+          "kind": "number"
+        },
+        {
+          "cue": "ratio",
+          "word": "roughly",
+          "wordFrame": 2152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steady",
+          "word": "steady-state",
+          "wordFrame": 2281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "max of",
+          "wordFrame": 2379,
           "kind": "highlight"
         }
       ],
@@ -699,12 +1366,12 @@
         [
           1380,
           1534,
-          "让 R_A 张小批注意力卡把词元汇聚喂"
+          "让 R_A 张小批注意力卡把词元汇聚"
         ],
         [
           1534,
           1701,
-          "给 g 组固定宽度的 EP16 FFN 组，"
+          "喂给 g 组固定宽度的 EP16 FFN 组，"
         ],
         [
           1701,
@@ -718,13 +1385,8 @@
         ],
         [
           1929,
-          2000,
-          "单专家负载 n^{AFD}_e = s K b (R"
-        ],
-        [
-          2000,
           2267,
-          "_A / g) / E ≈ b R_A / (12 g)，"
+          "单专家负载 n^{AFD}_e = s K b (R_A / g) / E ≈ b R_A / (12 g)，"
         ],
         [
           2267,
@@ -741,22 +1403,78 @@
     {
       "id": "why_not_ep32_question",
       "kind": "question",
-      "title": "why not ep32 question",
-      "apparatus": "lanes",
+      "title": "为什么止于 EP16",
+      "apparatus": "ep-read-time-stairs",
       "frames": 1866,
       "stableFrames": [
-        916,
-        1586
+        1530,
+        1840
       ],
       "cues": {
-        "focus": 876,
+        "fix": 276,
+        "ep16": 318,
+        "rule": 457,
+        "double": 654,
+        "read": 798,
+        "halve": 1476,
+        "why": 1578,
+        "ep32": 1698,
+        "again": 1837,
         "speechEnd": 1866
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "latency",
-          "wordFrame": 876,
+          "cue": "fix",
+          "word": "fixes",
+          "wordFrame": 276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep16",
+          "word": "EP16",
+          "wordFrame": 318,
+          "kind": "number"
+        },
+        {
+          "cue": "rule",
+          "word": "Ruling",
+          "wordFrame": 457,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "word": "doubles",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "weight-read",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "halve",
+          "word": "halves",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "why",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep32",
+          "word": "EP32",
+          "wordFrame": 1698,
+          "kind": "number"
+        },
+        {
+          "cue": "again",
+          "word": "again",
+          "wordFrame": 1837,
           "kind": "highlight"
         }
       ],
@@ -817,23 +1535,121 @@
     {
       "id": "ep16_combine_crossover_fig12_paper",
       "kind": "body",
-      "title": "ep16 combine crossover fig12 paper",
-      "apparatus": "lanes",
+      "title": "通信交叉点与 EP16 甜点",
+      "apparatus": "combine-crossover-plots",
       "frames": 2358,
       "stableFrames": [
-        1096,
-        2004
+        1580,
+        2342
       ],
       "cues": {
-        "focus": 1056,
+        "paper": 29,
+        "a": 351,
+        "width": 441,
+        "ep32": 519,
+        "cross": 618,
+        "combine": 687,
+        "norm": 921,
+        "tokens": 1056,
+        "collapse": 1314,
+        "same": 1413,
+        "roof": 1539,
+        "zero": 1689,
+        "half": 1894,
+        "smaller": 1989,
+        "sweet": 2305,
         "speechEnd": 2358
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "paper",
+          "word": "Figure 12",
+          "wordFrame": 29,
+          "kind": "number"
+        },
+        {
+          "cue": "a",
+          "word": "In panel a",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "EP8 to EP16",
+          "wordFrame": 441,
+          "kind": "number"
+        },
+        {
+          "cue": "ep32",
+          "word": "EP32",
+          "wordFrame": 519,
+          "kind": "number"
+        },
+        {
+          "cue": "cross",
+          "word": "crossover time",
+          "wordFrame": 618,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "INT8 combine",
+          "wordFrame": 687,
+          "kind": "number"
+        },
+        {
+          "cue": "norm",
+          "word": "normalize time",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
           "word": "mean tokens",
           "wordFrame": 1056,
           "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapse",
+          "wordFrame": 1314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "crossover",
+          "wordFrame": 1413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roof",
+          "word": "compute roofline",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero extra",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "halving",
+          "wordFrame": 1894,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smaller",
+          "word": "forcing smaller",
+          "wordFrame": 1989,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweet",
+          "word": "EP16",
+          "wordFrame": 2305,
+          "kind": "number"
         }
       ],
       "captions": [
@@ -884,11 +1700,11 @@
         ],
         [
           1380,
-          1613,
+          1485,
           "在 FFN 触及算力屋顶前就率先撞线称王，"
         ],
         [
-          1613,
+          1485,
           1631,
           "锁死了完全相同的单专家有效词元上限！"
         ],
@@ -912,27 +1728,136 @@
           2358,
           "EP16 正是唯一甜点！"
         ]
-      ]
+      ],
+      "paper": {
+        "source": "MiniMax-M4 Technical Report",
+        "ref": "§3.3.3 · Fig 12 & Eq 19–20"
+      }
     },
     {
       "id": "afd_shared_expert_fusion_int8",
       "kind": "body",
-      "title": "afd shared expert fusion int8",
-      "apparatus": "lanes",
+      "title": "跨微批摊薄权重读取",
+      "apparatus": "shared-expert-rendezvous",
       "frames": 2117,
       "stableFrames": [
-        1027,
-        1799
+        1610,
+        2065
       ],
       "cues": {
-        "focus": 987,
+        "fusion": 399,
+        "local": 549,
+        "remote": 741,
+        "dispatch": 773,
+        "ffn": 805,
+        "combine": 831,
+        "next": 889,
+        "inputs": 987,
+        "fuse": 1105,
+        "gemm": 1143,
+        "reads": 1209,
+        "small": 1327,
+        "int8": 1449,
+        "halve": 1509,
+        "balance": 1729,
+        "runtime": 1909,
         "speechEnd": 2117
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "fusion",
+          "word": "cross-micro-batch",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remote",
+          "word": "remote",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatch",
+          "wordFrame": 773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "FFN",
+          "wordFrame": 805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "combine",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 889,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inputs",
           "word": "inputs",
           "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fuse",
+          "word": "fuse",
+          "wordFrame": 1105,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemm",
+          "word": "GEMM",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reads",
+          "word": "weight",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small-batch",
+          "wordFrame": 1327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "int8",
+          "word": "INT8",
+          "wordFrame": 1449,
+          "kind": "number"
+        },
+        {
+          "cue": "halve",
+          "word": "halving",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "two-level",
+          "wordFrame": 1729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runtime",
+          "word": "runtime",
+          "wordFrame": 1909,
           "kind": "highlight"
         }
       ],
@@ -997,23 +1922,100 @@
     {
       "id": "eliminated_stalls_hit_power_wall_bridge",
       "kind": "body",
-      "title": "eliminated stalls hit power wall bridge",
-      "apparatus": "lanes",
+      "title": "算力屋顶前的功耗墙",
+      "apparatus": "utilization-power-envelope",
       "frames": 1774,
       "stableFrames": [
-        823,
-        1508
+        1190,
+        1700
       ],
       "cues": {
-        "focus": 783,
+        "stalls": 273,
+        "ssd": 315,
+        "bubbles": 645,
+        "busy": 687,
+        "sustain": 828,
+        "barrier": 957,
+        "roof": 1053,
+        "power": 1125,
+        "act": 1191,
+        "external": 1309,
+        "chain": 1464,
+        "train": 1616,
         "speechEnd": 1774
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "busy",
-          "wordFrame": 783,
+          "cue": "stalls",
+          "word": "stalls",
+          "wordFrame": 273,
           "kind": "highlight"
+        },
+        {
+          "cue": "ssd",
+          "word": "MFlashKV",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubbles",
+          "word": "bubbles",
+          "wordFrame": 645,
+          "kind": "highlight"
+        },
+        {
+          "cue": "busy",
+          "word": "accelerators",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sustain",
+          "word": "sustained",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barrier",
+          "word": "barrier",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roof",
+          "word": "roofline",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "power",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act",
+          "word": "Act",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "external",
+          "word": "cross-operator",
+          "wordFrame": 1309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chain",
+          "word": "136-kernel",
+          "wordFrame": 1464,
+          "kind": "number"
+        },
+        {
+          "cue": "train",
+          "word": "24K",
+          "wordFrame": 1616,
+          "kind": "number"
         }
       ],
       "captions": [
