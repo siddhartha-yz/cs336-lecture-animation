@@ -46,9 +46,9 @@ export const inverse: Painter = (g,b) => {
   const ref=b.fade('equation',1.3), remainder=b.fade('offset',1.3);
   // Carry the expression off the paper into a separate register above the rearrangement.
   const lift=b.fade('open',1.5);
-  math(g,closedForm,960,mix(708,260,lift),44,1-.54*log);
-  line(g,244,328,1676,328,P.axis,1,lift);
-  const histogram=(1-log)*lift;
+  math(g,closedForm,960,mix(708,248,lift),44,1-.54*log);
+  line(g,244,316,1676,316,P.axis,1,lift);
+  const histogram=(1-b.fade('equation',0.9))*lift;
   for(let i=0;i<6;i++){
     const x=545+145*i, p=[.13,.27,.22,.17,.13,.08][i];
     const w=p*Math.exp([-.87,-.54,-.13,.47,.89,1.24][i]);
@@ -58,26 +58,27 @@ export const inverse: Painter = (g,b) => {
   math(g,'π_{ref}',635,721,35,histogram);
   math(g,'π^{∗}',1266,721,35,histogram);
   const a=ref*log;
+  g.glass([200,442,1520,236],P.cyan,.42*a);
   const hump=Math.sin(Math.PI*solve);
-  const fracX=mix(568,965,solve), fracY=562+70*hump;
+  const fracX=mix(568,965,solve), fracY=562+24*hump;
   math(g,'log',fracX-191,fracY,46,a,P.gold);
   math(g,'π^{∗}(y | x)',fracX+36,fracY-53,45,a);
   line(g,fracX-98,fracY,fracX+174,fracY,P.white,2,a);
   math(g,'π_{ref}(y | x)',fracX+36,fracY+54,45,a);
-  math(g,'=',mix(921,526,solve),562-53*hump,52,a);
-  const rx=mix(1175,337,solve),ry=mix(507,562,solve)-152*hump;
+  math(g,'=',mix(921,526,solve),562-36*hump,52,a);
+  const rx=mix(1175,337,solve),ry=mix(507,562,solve)-82*hump;
   math(g,'r(x, y)',rx,ry,49,a);
   line(g,1082,562,1268,562,P.white,2,a*(1-solve));
-  math(g,'β',mix(1175,668,solve),mix(625,562,solve)+135*hump,50,a,P.gold);
+  math(g,'β',mix(1175,668,solve),mix(625,562,solve)+52*hump,50,a,P.gold);
   // Sign and coefficient change only as the term crosses the equality.
   math(g,'−',1364,562,47,a*(1-solve));
   math(g,'+',1251,562,47,a*solve);
-  math(g,'β',1334,562,48,a*solve,P.gold);
+  math(g,'β',1368,562,48,a*solve,P.gold);
   math(g,'log Z(x)',mix(1511,1501,solve),562,45,a);
   g.rect([1290,499,375,126],P.purple,3,remainder);
   const identify=b.fade('latent',1.15), offset=b.fade('cancel',1.1);
-  g.path([[250,721],[250,757],[623,757],[623,721]],P.cyan,2,a,true);
-  text(g,'策略隐含的奖励',904,736,31,identify);
-  line(g,1477,652,1477,701,P.purple,2,offset);
-  math(g,'x',1477,747,39,offset,P.purple);
+  g.path([[645,704],[645,740],[1160,740],[1160,704]],P.cyan,2,identify,true);
+  text(g,'策略隐含的奖励',902,788,31,identify);
+  line(g,1477,688,1477,738,P.purple,2,offset);
+  math(g,'x',1477,784,39,offset,P.purple);
 };
