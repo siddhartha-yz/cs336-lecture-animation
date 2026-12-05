@@ -18,11 +18,24 @@ RENDER_LOCK_PATH = Path("/tmp/cs336-host-render.lock")
 DEFAULT_NATIVE_WORKERS = 2
 ACT_BRANCH_RE = re.compile(
     r"(?:^|/)(?:feat|fix|chore)[/_]+([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)[-_](?:\d+m[-_])?(?:gold[-_])?act(\d+)\b"
-    r"|(?:^|/|\b)(l\d{2}(?:-(?:upper|lower))?)[-_](?:\d+m[-_])?act(\d+)\b",
+    r"|(?<![a-zA-Z0-9_-])([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)[-_](?:\d+m[-_])?act(\d+)\b",
     re.I,
 )
-ACT_TITLE_RE = re.compile(r"\b([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\b.*?\bAct\s*(\d+)\s*(?:/\s*\d+|\b)", re.I)
-LEC_RE = re.compile(r"\b(l\d{2}(?:-(?:upper|lower))?|[a-z][a-z0-9]+-(?:l|lec|ep)?\d{1,3})\b", re.I)
+SCAFFOLD_BRANCH_RE = re.compile(
+    r"(?:^|/)(?:feat|fix|chore)[/_]+([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)[-_](?:\d+m[-_])?scaffold\b",
+    re.I,
+)
+ACT_TITLE_RE = re.compile(r"(?<![a-zA-Z0-9_-])([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\b.*?\bAct\s*(\d+)\s*(?:/\s*\d+|\b)", re.I)
+LEC_RE = re.compile(
+    r"(?<![a-zA-Z0-9_-])(l\d{2}(?:-(?:upper|lower))?|[a-z][a-z0-9]*(?:-[a-z0-9]+)*-(?:l|lec|lecture|ep|ch|unit|part|w|m)?\d{1,3})(?![a-zA-Z0-9_-])",
+    re.I,
+)
+GENERIC_SLUG_TOKEN_RE = re.compile(r"(?<![a-zA-Z0-9_/-])([a-z][a-z0-9]*(?:-[a-z0-9]+)+)(?![a-zA-Z0-9_-])", re.I)
+_NON_SLUG_PHRASES = frozenset({
+    "full-render", "act-render", "dry-run", "no-cache", "skip-check", "render-only",
+    "in-review", "in-progress", "changes-requested", "ready-for-codex", "workspace-write",
+    "read-only", "no-replace", "check-gpu",
+})
 
 
 def _rw_device(path: str) -> bool:
@@ -123,6 +136,14 @@ def resolve_lecture_workdir(lecture_id: str, worktree: str | None = None, root: 
 
 def infer_render_target(*hints: str, root: Path = ROOT, worktree: str | None = None) -> dict | None:
     joined = " | ".join(h for h in hints if h)
+    base_dir = root
+    if worktree:
+        cand = Path(worktree)
+        if not cand.is_dir():
+            cand = root / "local" / "worktrees" / worktree.replace("/", "__")
+        if cand.is_dir():
+            base_dir = cand
+
     m_branch = ACT_BRANCH_RE.search(joined)
     if m_branch:
         lec = (m_branch.group(1) or m_branch.group(3)).lower()
@@ -132,28 +153,39 @@ def infer_render_target(*hints: str, root: Path = ROOT, worktree: str | None = N
     if m_title:
         lec = m_title.group(1).lower()
         act_no = int(m_title.group(2))
-        base_dir = root
-        if worktree:
-            cand = Path(worktree)
-            if not cand.is_dir():
-                cand = root / "local" / "worktrees" / worktree.replace("/", "__")
-            if cand.is_dir():
-                base_dir = cand
-        if (base_dir / "lectures" / lec / "scripts" / "render-40m-act.mjs").is_file() or "40m" in joined.lower() or "/7" in joined:
+        if (base_dir / "lectures" / lec / "scripts" / "render-40m-act.mjs").is_file() or "40m" in joined.lower() or re.search(r"/\s*\d+", joined):
             return {"lecture": lec, "kind": "act", "act": act_no}
-    m_lec = LEC_RE.search(joined)
-    if not m_lec:
+
+    lec: str | None = None
+    m_scaf = SCAFFOLD_BRANCH_RE.search(joined)
+    if m_scaf:
+        lec = m_scaf.group(1).lower()
+    if lec is None:
+        m_lec = LEC_RE.search(joined)
+        if m_lec:
+            lec = m_lec.group(1).lower()
+    if lec is None:
+        slug_cands = [
+            m.group(1).lower()
+            for m in GENERIC_SLUG_TOKEN_RE.finditer(joined)
+            if m.group(1).lower() not in _NON_SLUG_PHRASES
+        ]
+        # Prefer slugs with an existing lecture or intake directory on disk
+        lec = next(
+            (
+                s for s in slug_cands
+                if (base_dir / "lectures" / s).is_dir()
+                or (root / "lectures" / s).is_dir()
+                or (base_dir / "intake" / s).is_dir()
+                or (root / "intake" / s).is_dir()
+            ),
+            slug_cands[0] if slug_cands else None,
+        )
+    if not lec:
         return None
-    lec = m_lec.group(1).lower()
     if "pilot" in joined.lower() or "试点" in joined:
         return {"lecture": lec, "kind": "script", "script": "render:pilot"}
-    lec_dir = root / "lectures" / lec
-    if worktree:
-        cand = Path(worktree)
-        if not cand.is_dir():
-            cand = root / "local" / "worktrees" / worktree.replace("/", "__")
-        if (cand / "lectures" / lec).is_dir():
-            lec_dir = cand / "lectures" / lec
+    lec_dir = base_dir / "lectures" / lec if (base_dir / "lectures" / lec).is_dir() else (root / "lectures" / lec)
     pkg_file = lec_dir / "package.json"
     if pkg_file.is_file():
         scripts = json.loads(pkg_file.read_text(encoding="utf-8")).get("scripts", {})

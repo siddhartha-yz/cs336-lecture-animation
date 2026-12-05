@@ -19,7 +19,8 @@ RATE_HZ = 48000
 FPS = 60
 SAMPLES_PER_FRAME = RATE_HZ // FPS  # 800 samples/frame @ 48kHz
 BYTES_PER_FRAME = SAMPLES_PER_FRAME * 2  # 1600 bytes/frame (16-bit mono PCM)
-DEFAULT_TEMPLATE = ROOT / "local" / "worktrees" / "feat__l08-40m-scaffold" / "lectures" / "l08"
+MULTI_ACT_STARTER = ROOT / "production" / "cs336-lecture-animation" / "assets" / "multi-act-starter"
+DEFAULT_TEMPLATE = MULTI_ACT_STARTER
 
 SEALED_HALF_LECTURE_RE = re.compile(r"^l\d+-(?:upper|lower)$")
 
@@ -44,14 +45,14 @@ def _main_repo_root() -> Path:
 def resolve_default_template(root: Path = ROOT) -> Path:
     main_root = _main_repo_root()
     for cand in (
+        root / "production" / "cs336-lecture-animation" / "assets" / "multi-act-starter",
+        MULTI_ACT_STARTER,
+        main_root / "production" / "cs336-lecture-animation" / "assets" / "multi-act-starter",
         root / "local" / "worktrees" / "feat__l08-40m-scaffold" / "lectures" / "l08",
         root / "lectures" / "l08",
         ROOT / "local" / "worktrees" / "feat__l08-40m-scaffold" / "lectures" / "l08",
         main_root / "local" / "worktrees" / "feat__l08-40m-scaffold" / "lectures" / "l08",
         main_root / "lectures" / "l08",
-        root / "lectures" / "l03",
-        ROOT / "lectures" / "l03",
-        main_root / "lectures" / "l03",
     ):
         if cand.is_dir():
             return cand

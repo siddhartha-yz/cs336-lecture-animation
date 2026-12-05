@@ -38,16 +38,20 @@ CONTENT_CHAR_RE = re.compile(r"[\u4e00-\u9fffA-Za-z0-9]")
 TS_STRING_LITERAL_RE = re.compile(r"""(?:'([^'\\\n]*(?:\\.[^'\\\n]*)*)'|"([^"\\\n]*(?:\\.[^"\\\n]*)*)"|`([^`\\]*(?:\\.[^`\\]*)*)`)""")
 
 # #345 Gold gate: block unnatural Chinese-spelled decimals, percentages, and model/capacity units on screen
-# while allowing natural Chinese lexical terms (四类, 百万, 第一, 三维, 一成不变, 一点点, 一点一滴, 矩阵 B).
+# while allowing natural Chinese lexical terms (四类, 百万, 第一, 三维, 一成不变, 一点点, 一点一滴, 这一点一致, 唯一 B 矩阵, 同一 K 子空间).
 CN_SPELLED_NUMBER_RE = re.compile(
     r"(?:"
     r"零点[零一二三四五六七八九]+"
-    r"|[一二三四五六七八九十百千万]{2,}点[零一二三四五六七八九]+"
+    r"|(?<![零一二三四五六七八九十百千万])[一二三四五六七八九十百千万]{2,}点[零一二三四五六七八九]+"
     r"|[二三四五六七八九十]点[零一二三四五六七八九]+"
-    r"|一点(?:[零二三四五六七八九][零一二三四五六七八九]*|一(?!滴)[零一二三四五六七八九]*)"
+    r"|(?<![这那哪某每上下同差多少大小高低快慢好坏早晚深浅远近轻重长短])一点(?:"
+    r"[零三四五六七八九][零一二三四五六七八九]*"
+    r"|二(?![者次维元分])[零一二三四五六七八九]*"
+    r"|一(?![滴致定旦般直向律概切样目览边起体])[零一二三四五六七八九]*"
+    r")"
     r"|百分之[零一二三四五六七八九十百千万亿点]+"
     r"|[一二三四五六七八九]成[零一二三四五六七八九]+"
-    r"|(?<!第)[零一二三四五六七八九十百千万亿]+\s*(?:TB|GB|MB|KB|PB|GiB|MiB|KiB|TFLOPS|GFLOPS|PFLOPS|B|M|K)(?![A-Za-z])"
+    r"|(?<![第唯同任单统逐某每专零一二三四五六七八九十百千万亿])(?!万一(?:\s|[BMK]))[零一二三四五六七八九十百千万亿]+\s*(?:TB|GB|MB|KB|PB|GiB|MiB|KiB|TFLOPS|GFLOPS|PFLOPS|B|M|K)(?![A-Za-z])"
     r")"
 )
 
@@ -428,17 +432,21 @@ def check_all(
             all_errors.extend(errs)
             all_warnings.extend(warns)
 
-    starter = root / "production/cs336-lecture-animation/assets/remotion-starter"
-    if (starter / "src").is_dir():
-        scanned += 1
-        errs, warns = check_lecture_dir(
-            starter,
-            intake_dir=None,
-            strict_sub_coverage=strict_sub_coverage,
-            strict_gold=strict_gold,
-        )
-        all_errors.extend(errs)
-        all_warnings.extend(warns)
+    for starter_rel in (
+        "production/cs336-lecture-animation/assets/remotion-starter",
+        "production/cs336-lecture-animation/assets/multi-act-starter",
+    ):
+        starter = root / starter_rel
+        if (starter / "src").is_dir():
+            scanned += 1
+            errs, warns = check_lecture_dir(
+                starter,
+                intake_dir=None,
+                strict_sub_coverage=strict_sub_coverage,
+                strict_gold=strict_gold,
+            )
+            all_errors.extend(errs)
+            all_warnings.extend(warns)
 
     intake_root = root / "intake"
     if intake_root.is_dir():

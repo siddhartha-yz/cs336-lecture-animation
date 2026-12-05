@@ -11,6 +11,7 @@ import wave
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import act_audio
 import check_guardrails
+import check_palette
 import dispatch_codex
 import drive_folder
 import gemini_tts
@@ -178,13 +179,21 @@ class GenericPipelineTests(unittest.TestCase):
             )
             (idir / "music.json").write_text(json.dumps({"mode": "none"}), encoding="utf-8")
 
-            out_lec = scaffold_40m.scaffold_lecture(
-                "mit1806-l01",
-                worktree_root=wt,
-                rebuild_fonts=False,
-                link_node_modules=False,
-                ensure_act_wavs=False,
-            )
+            # Simulate a clean GitHub Actions runner with NO local/worktrees/ available
+            from unittest import mock
+            self.assertTrue(scaffold_40m.MULTI_ACT_STARTER.is_dir())
+            self.assertEqual(check_palette.check_lecture_dir(scaffold_40m.MULTI_ACT_STARTER), [])
+            with mock.patch.object(scaffold_40m, "_main_repo_root", return_value=wt):
+                resolved_tpl = scaffold_40m.resolve_default_template(root=wt)
+                self.assertEqual(resolved_tpl.resolve(), scaffold_40m.MULTI_ACT_STARTER.resolve())
+                out_lec = scaffold_40m.scaffold_lecture(
+                    "mit1806-l01",
+                    worktree_root=wt,
+                    root=wt,
+                    rebuild_fonts=False,
+                    link_node_modules=False,
+                    ensure_act_wavs=False,
+                )
             self.assertTrue((out_lec / "src/acts/act4/cut.json").is_file())
             self.assertFalse((out_lec / "src/acts/act5").exists())
             idx_ts = (out_lec / "src/acts/index.ts").read_text(encoding="utf-8")
@@ -299,6 +308,15 @@ class GenericPipelineTests(unittest.TestCase):
                 "相辅相成的两路分支",
                 "稍微快一点点收敛",
                 "一点一滴积累证据",
+                "这一点一致",
+                "这一点一定要记住",
+                "这一点二者等价",
+                "唯一 B 矩阵",
+                "同一 K 子空间",
+                "任一 M 维流形",
+                "单一 B 通道",
+                "第十一 B 组对照",
+                "万一 B 分支失效",
                 "从矩阵 A 映射到矩阵 B",
                 "误差 0.98 与 7B / 67B / 25% / 372 TB",
             ]
@@ -428,6 +446,30 @@ class GenericPipelineTests(unittest.TestCase):
             render_host.infer_render_target("feat/econ-gt-01-40m-act2", "ECON-GT-01 Act 2/2"),
             {"lecture": "econ-gt-01", "kind": "act", "act": 2},
         )
+        self.assertEqual(
+            render_host.infer_render_target("feat/econ-gt-01-40m-scaffold | ECON-GT-01 全片总装"),
+            {"lecture": "econ-gt-01", "kind": "shots"},
+        )
+        self.assertEqual(
+            render_host.infer_render_target("bio-cell-intro full render"),
+            {"lecture": "bio-cell-intro", "kind": "shots"},
+        )
+        with tempfile.TemporaryDirectory() as tmp_rt:
+            rt = Path(tmp_rt)
+            for s in ("econ-gt-01", "bio-cell-intro"):
+                (rt / "lectures" / s).mkdir(parents=True)
+                (rt / "lectures" / s / "package.json").write_text(
+                    json.dumps({"scripts": {"render:40m:full": "node scripts/render-40m-master.mjs", "render:full": "node scripts/render-40m-master.mjs"}}),
+                    encoding="utf-8",
+                )
+            self.assertEqual(
+                render_host.infer_render_target("feat/econ-gt-01-40m-scaffold | ECON-GT-01 全片总装", root=rt),
+                {"lecture": "econ-gt-01", "kind": "script", "script": "render:40m:full"},
+            )
+            self.assertEqual(
+                render_host.infer_render_target("bio-cell-intro full render", root=rt),
+                {"lecture": "bio-cell-intro", "kind": "script", "script": "render:40m:full"},
+            )
 
     def test_act_audio_silence_splitting_and_449_question_boundary_gate(self):
         sr = act_audio.RATE_HZ
@@ -505,6 +547,7 @@ class GenericPipelineTests(unittest.TestCase):
         self.assertEqual(drive_folder.resolve_course("mit1806-l01"), "mit1806")
         self.assertEqual(drive_folder.folder_name_for_course("mit1806"), "MIT1806-Renders")
         self.assertEqual(drive_folder.resolve_course("econ-gt-01"), "econ-gt")
+        self.assertEqual(drive_folder.resolve_course("econ-gt"), "econ-gt")
         self.assertEqual(drive_folder.folder_name_for_course("econ-gt"), "ECON-GT-Renders")
 
         # 3. Safety guard rejects non-BGM MP4s, WAVs, and secrets

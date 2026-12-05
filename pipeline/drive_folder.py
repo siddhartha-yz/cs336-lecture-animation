@@ -40,7 +40,13 @@ def resolve_course(
         b = json.loads(brief_path.read_text(encoding="utf-8"))
         if b.get("course"):
             return lecture_mod.course_code(token, b["course"])
-    return lecture_mod.parse_slug(token)[0]
+        return lecture_mod.parse_slug(token)[0]
+    if (Path(root) / "lectures" / token).is_dir():
+        return lecture_mod.parse_slug(token)[0]
+    if lecture_mod.LEGACY_CS336_RE.fullmatch(token) or lecture_mod.COURSE_EP_RE.fullmatch(token):
+        return lecture_mod.parse_slug(token)[0]
+    # Direct course token (including multi-hyphen course names such as 'econ-gt' or 'mit-1806')
+    return lecture_mod.course_code("x-01", token)
 
 
 def folder_name_for_course(course: str) -> str:
