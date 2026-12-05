@@ -16,22 +16,162 @@
     {
       "id": "fewer_tokens_not_faster_myth",
       "kind": "body",
-      "title": "fewer tokens not faster myth",
-      "apparatus": "lanes",
+      "title": "选得少不等于更快",
+      "apparatus": "roofline-myth",
       "frames": 2208,
       "stableFrames": [
         1009,
         1877
       ],
       "cues": {
-        "focus": 969,
+        "act": 61,
+        "section": 130,
+        "selecting": 335,
+        "faster": 567,
+        "sparsity": 615,
+        "latency": 771,
+        "memory": 849,
+        "matrix": 925,
+        "weak": 1044,
+        "intensity": 1179,
+        "slope": 1225,
+        "mma": 1371,
+        "padding": 1419,
+        "masking": 1461,
+        "wipe": 1512,
+        "msa2": 1651,
+        "knobs": 1779,
+        "ratio": 1835,
+        "head": 1954,
+        "shared": 2019,
+        "block": 2145,
         "speechEnd": 2208
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "efficiency",
-          "wordFrame": 969,
+          "cue": "act",
+          "word": "Act 4",
+          "wordFrame": 61,
+          "kind": "number"
+        },
+        {
+          "cue": "section",
+          "word": "Section 3.1",
+          "wordFrame": 130,
+          "kind": "number"
+        },
+        {
+          "cue": "selecting",
+          "word": "selecting",
+          "wordFrame": 335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "faster",
+          "word": "faster",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparsity",
+          "word": "Sparsity",
+          "wordFrame": 615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "matrix-unit",
+          "wordFrame": 925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weak",
+          "word": "Weak",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intensity",
+          "word": "intensity",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slope",
+          "word": "memory-bound",
+          "wordFrame": 1225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mma",
+          "word": "MMA tiles",
+          "wordFrame": 1371,
+          "kind": "highlight"
+        },
+        {
+          "cue": "padding",
+          "word": "padding",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "masking",
+          "word": "masking",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wipe",
+          "word": "wipe out",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2",
+          "wordFrame": 1651,
+          "kind": "number"
+        },
+        {
+          "cue": "knobs",
+          "word": "knobs",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "Q-to-KV",
+          "wordFrame": 1835,
+          "kind": "highlight"
+        },
+        {
+          "cue": "head",
+          "word": "head",
+          "wordFrame": 1954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared-KV",
+          "wordFrame": 2019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "block",
+          "wordFrame": 2145,
           "kind": "highlight"
         }
       ],
@@ -43,48 +183,48 @@
         ],
         [
           109,
-          320,
-          "报告第 3.1 节开篇直击"
+          322,
+          "报告第 3.1 节开篇直击所有稀疏注意力研究者的核心痛点："
         ],
         [
-          320,
-          420,
-          "所有稀疏注意力研究者的核心痛点：选更少的词元，"
+          322,
+          600,
+          "选更少的词元，并不必然让稀疏注意力跑得更快！"
         ],
         [
-          420,
-          596,
-          "并不必然让稀疏注意力跑得更快！"
-        ],
-        [
-          596,
-          733,
+          600,
+          735,
           "稀疏化虽砍掉了有效浮点计算量，"
         ],
         [
-          733,
+          735,
           1015,
           "但真实耗时牢牢受制于内存流量与矩阵单元利用率。"
         ],
         [
           1015,
-          1293,
+          1295,
           "键值复用不足会把算术强度拖进内存受限泥潭，"
         ],
         [
-          1293,
-          1622,
+          1295,
+          1625,
           "小瓦片填充与掩码开销更会吞噬稀疏红利。"
         ],
         [
-          1622,
-          1820,
+          1625,
+          1715,
           "MSA2 紧贴 GPU 硬件特性，"
         ],
         [
-          1820,
+          1715,
+          1822,
+          "按顺序精准校准了 4 个关键旋钮："
+        ],
+        [
+          1822,
           2005,
-          "按顺序精准校准了 4 个关键旋钮：Q/KV 头比、头维度、"
+          "Q/KV 头比、头维度、"
         ],
         [
           2005,
@@ -96,118 +236,121 @@
     {
       "id": "q_kv_head_ratio_intensity_eq11_12",
       "kind": "body",
-      "title": "q kv head ratio intensity eq11 12",
-      "apparatus": "lanes",
+      "title": "Eq 11–12：G = 128 拉满复用",
+      "apparatus": "intensity-derivation",
       "frames": 2261,
       "stableFrames": [
         1051,
         1922
       ],
       "cues": {
-        "focus": 1011,
+        "derive": 23,
+        "ratio": 110,
+        "seq": 373,
+        "blocks": 483,
+        "dims": 601,
+        "eq11": 734,
+        "rhs11": 860,
+        "eq12": 1135,
+        "rows": 1250,
+        "reuse": 1380,
+        "dominate": 1524,
+        "simplify": 1613,
+        "result": 1722,
+        "setting": 1960,
+        "g128": 2010,
+        "padding": 2150,
         "speechEnd": 2261
       },
-      "beats": [
-        {
-          "cue": "focus",
-          "word": "sharing",
-          "wordFrame": 1011,
-          "kind": "highlight"
-        }
-      ],
+      "beats": [],
       "captions": [
         [
           23,
-          89,
+          100,
           "先来推导第一个硬件旋钮："
         ],
         [
-          89,
-          191,
+          100,
+          360,
           "查询头与键值头之比 G = H_q / H_kv。"
         ],
         [
-          191,
-          276,
-          "设序列长度为 N，每个查询位置选出 k 个块、"
+          360,
+          476,
+          "设序列长度为 N，"
         ],
         [
-          276,
-          370,
-          "每块包含 B_k 个词元，"
+          476,
+          592,
+          "每个查询位置选出 k 个块、每块包含 B_k 个词元，"
         ],
         [
-          370,
-          475,
+          592,
+          722,
           "键维度与值维度分别为 d_k 与 d_v。"
         ],
         [
-          475,
-          592,
+          722,
+          880,
           "公式 11 给出前向两次矩阵乘法的"
         ],
         [
-          592,
-          722,
+          880,
+          1100,
           "总浮点计算量为 2 H_q N k B_k (d_k + d_v)。"
         ],
         [
-          722,
-          1012,
+          1100,
+          1185,
           "再看公式 12 的显存搬运流量："
         ],
         [
-          1012,
-          1130,
+          1185,
+          1300,
           "共享同一个键值头的所有查询头沿行维度打包排布，"
         ],
         [
-          1130,
-          1260,
+          1300,
+          1375,
           "从而复用同一份键值数据，"
         ],
         [
-          1260,
-          1380,
-          "总流量等于查询与输出"
+          1375,
+          1460,
+          "总流量等于查询与输出向量读写字节"
         ],
         [
-          1380,
-          1502,
-          "向量读写字节加上键值头读取量 H_kv N k B_k s_KV。"
+          1460,
+          1560,
+          "加上键值头读取量 H_kv N k B_k s_KV。"
         ],
         [
-          1502,
-          1604,
+          1560,
+          1650,
           "当稀疏键值读取占主导地位时，"
         ],
         [
-          1604,
-          1714,
+          1650,
+          1740,
           "两者相除瞬间化简为极其干净的"
         ],
         [
-          1714,
-          1794,
-          "算术强度表达式 F_MMA / IO ≈ 2 G (d"
+          1740,
+          1960,
+          "算术强度表达式 F_MMA / IO ≈ 2 G (d_k + d_v) / s_KV！"
         ],
         [
-          1794,
-          1938,
-          "_k + d_v) / s_KV！"
-        ],
-        [
-          1938,
-          2028,
+          1960,
+          2050,
           "把头比 G 推高到 128，"
         ],
         [
-          2028,
-          2119,
+          2050,
+          2150,
           "既极大拉升每次键值读取支撑的矩阵算力，"
         ],
         [
-          2119,
+          2150,
           2261,
           "又能零填充塞满矩阵乘加瓦片！"
         ]
@@ -216,93 +359,176 @@
     {
       "id": "sfu_exponential_wall_dh256_eq13",
       "kind": "body",
-      "title": "sfu exponential wall dh256 eq13",
-      "apparatus": "lanes",
+      "title": "Eq 13：SFU 指数墙与 d_h = 256",
+      "apparatus": "sfu-wall-slider",
       "frames": 2492,
       "stableFrames": [
         1150,
         2118
       ],
       "cues": {
-        "focus": 1110,
+        "second": 51,
+        "head": 123,
+        "sfu": 210,
+        "wall": 270,
+        "matrix": 313,
+        "lowprec": 588,
+        "fp8": 672,
+        "shifting": 823,
+        "softmax": 948,
+        "eq13": 985,
+        "flops": 1110,
+        "ratio": 1348,
+        "wider": 1611,
+        "backward": 1700,
+        "shrink": 1950,
+        "setting": 2086,
+        "d256": 2200,
         "speechEnd": 2492
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "second",
+          "word": "second",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "head",
+          "word": "head",
+          "wordFrame": 123,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sfu",
+          "word": "SFU",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wall",
+          "word": "wall",
+          "wordFrame": 270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "Matrix",
+          "wordFrame": 313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowprec",
+          "word": "low-precision",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 672,
+          "kind": "number"
+        },
+        {
+          "cue": "shifting",
+          "word": "shifting",
+          "wordFrame": 823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "softmax",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq13",
+          "word": "Equation",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
           "word": "FLOPs",
           "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "exactly",
+          "wordFrame": 1348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wider",
+          "word": "Wider",
+          "wordFrame": 1611,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           19,
-          112,
+          116,
           "紧接着是第二个旋钮："
         ],
         [
-          112,
-          286,
+          116,
+          296,
           "头维度 d_h 与非对称的特殊函数单元 SFU 指数墙。"
         ],
         [
-          286,
-          444,
+          296,
+          440,
           "近年来矩阵乘单元吞吐飞速狂飙，"
         ],
         [
-          444,
-          628,
+          440,
+          620,
           "低精度 FP8/FP4 更是把矩阵延时大幅压缩，"
         ],
         [
-          628,
-          811,
+          620,
+          822,
           "可负责 Softmax 指数的 SFU 单元却没同步提速，"
         ],
         [
-          811,
-          967,
+          822,
+          984,
           "把注意力瓶颈推向了指数运算！"
         ],
         [
-          967,
-          1340,
+          984,
+          1100,
           "公式 13 刻画这一比值："
         ],
         [
-          1340,
-          1424,
+          1100,
+          1240,
           "总指数数为 N_exp = H_q N k B_k，"
         ],
         [
-          1424,
-          1509,
-          "每次指数分摊的矩阵算力为 F_MMA / N"
+          1240,
+          1427,
+          "每次指数分摊的矩阵算力为 F_MMA / N_exp = 2 (d_k + d_v)。"
         ],
         [
-          1509,
-          1594,
-          "_exp = 2 (d_k + d_v)。"
-        ],
-        [
-          1594,
-          1927,
+          1427,
+          1611,
           "放大头维能不增指数就摊薄 SFU，"
         ],
         [
-          1927,
-          2065,
+          1611,
+          1900,
           "但反向须在片上同时容纳操作数、中间值与梯度累加器，"
         ],
         [
-          2065,
-          2214,
+          1900,
+          2130,
           "过大会挤爆缓存被迫缩瓦片。"
         ],
         [
-          2214,
+          2130,
           2492,
           "权衡两端，d_h = 256 正是黄金甜点！"
         ]
@@ -311,80 +537,206 @@
     {
       "id": "backward_traversal_order_question",
       "kind": "question",
-      "title": "backward traversal order question",
-      "apparatus": "lanes",
+      "title": "Q-outer 还是 KV-outer？",
+      "apparatus": "traversal-question",
       "frames": 2317,
       "stableFrames": [
         1069,
         1969
       ],
       "cues": {
-        "focus": 1029,
+        "sharpest": 69,
+        "backward": 243,
+        "g128": 409,
+        "blocks": 513,
+        "gpu": 628,
+        "loops": 741,
+        "qouter": 816,
+        "streams": 947,
+        "accum": 1086,
+        "writes": 1188,
+        "atomics": 1329,
+        "kvouter": 1408,
+        "reloads": 1596,
+        "updates": 1771,
+        "gq": 1854,
+        "bk": 1941,
+        "inner": 2066,
+        "wrong": 2187,
+        "trigger": 2289,
         "speechEnd": 2317
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "blocks",
-          "wordFrame": 1029,
+          "cue": "sharpest",
+          "word": "sharpest",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "g128",
+          "word": "128",
+          "wordFrame": 409,
+          "kind": "number"
+        },
+        {
+          "cue": "blocks",
+          "word": "16-token",
+          "wordFrame": 513,
+          "kind": "number"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPU",
+          "wordFrame": 628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loops",
+          "word": "loops",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qouter",
+          "word": "Q-outer",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "streams",
+          "word": "streams",
+          "wordFrame": 947,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accum",
+          "word": "accumulates",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "writes",
+          "word": "writes",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "atomics",
+          "word": "atomics",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kvouter",
+          "word": "KV-outer",
+          "wordFrame": 1408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reloads",
+          "word": "reloads",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "updates",
+          "word": "updates",
+          "wordFrame": 1771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gq",
+          "word": "G",
+          "wordFrame": 1854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bk",
+          "word": "Bk",
+          "wordFrame": 1941,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inner",
+          "word": "inner-loop",
+          "wordFrame": 2066,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "word": "wrong",
+          "wordFrame": 2187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trigger",
+          "word": "trigger",
+          "wordFrame": 2289,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           28,
-          230,
+          237,
           "来到第三个旋钮，也是整段 Roofline 推导最惊艳的一步："
         ],
         [
-          230,
-          352,
+          237,
+          360,
           "稀疏注意力反向传播的循环遍历顺序。"
         ],
         [
-          352,
-          619,
+          360,
+          625,
           "面对 G = 128 个查询头与纤巧的 B_k = 16 逻辑块，"
         ],
         [
-          619,
-          793,
+          625,
+          800,
           "GPU 工作组有两种相反的循环方式："
         ],
         [
-          793,
-          1076,
+          800,
+          1080,
           "Q-outer 外层固定查询、内层流过选中 KV 块，"
         ],
         [
-          1076,
-          1382,
+          1080,
+          1390,
           "片上攒好 dQ 后用全局原子写回 dK 和 dV；"
         ],
         [
-          1382,
-          1586,
+          1390,
+          1590,
           "KV-outer 外层固定单枚 16 词元逻辑块、"
         ],
         [
-          1586,
-          1828,
+          1590,
+          1840,
           "内层反复重读 Q 与 dO 并全局原子累加 dQ。"
         ],
         [
-          1828,
-          2054,
+          1840,
+          2058,
           "在 G = 128、B_k = 16 下，"
         ],
         [
-          2054,
-          2169,
-          "错误遍历顺序触发的内循环操作数读取流量究竟"
+          2058,
+          2180,
+          "错误遍历顺序触发的内循环操作数读取流量"
         ],
         [
-          2169,
+          2180,
           2317,
-          "比正确方案多出多少倍呢？"
+          "究竟比正确方案多出多少倍呢？"
         ]
       ],
       "holdFrames": 180
@@ -392,103 +744,216 @@
     {
       "id": "q_outer_vs_kv_outer_ratio_eq14_16_reveal",
       "kind": "body",
-      "title": "q outer vs kv outer ratio eq14 16 reveal",
-      "apparatus": "lanes",
+      "title": "Eq 14–16：精确 8× 读流量差",
+      "apparatus": "traversal-ledger",
       "frames": 2231,
       "stableFrames": [
         1051,
         1896
       ],
       "cues": {
-        "focus": 1011,
+        "put": 27,
+        "algebra": 183,
+        "let": 316,
+        "eq14": 535,
+        "qouter": 607,
+        "depend": 697,
+        "eq15": 873,
+        "kvouter": 959,
+        "reloads": 1011,
+        "atomically": 1105,
+        "scaling": 1263,
+        "dividing": 1380,
+        "eq16": 1530,
+        "ratio": 1645,
+        "n128": 1786,
+        "full": 1898,
+        "cuts": 2005,
+        "packs": 2137,
         "speechEnd": 2231
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "put",
+          "word": "Put",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "algebra",
+          "word": "algebra",
+          "wordFrame": 183,
+          "kind": "highlight"
+        },
+        {
+          "cue": "let",
+          "word": "Let",
+          "wordFrame": 316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq14",
+          "word": "Equation",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qouter",
+          "word": "Q-outer",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depend",
+          "word": "depend",
+          "wordFrame": 697,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq15",
+          "word": "Equation",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kvouter",
+          "word": "KV-outer",
+          "wordFrame": 959,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reloads",
           "word": "reloads",
           "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "atomically",
+          "word": "atomically",
+          "wordFrame": 1105,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq16",
+          "word": "Equation",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio",
+          "wordFrame": 1645,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n128",
+          "word": "128",
+          "wordFrame": 1786,
+          "kind": "number"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 1898,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuts",
+          "word": "cuts",
+          "wordFrame": 2005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "packs",
+          "word": "packs",
+          "wordFrame": 2137,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           27,
-          175,
+          185,
           "把公式 14 与公式 15 并排摊开到黑板上，"
         ],
         [
-          175,
-          294,
+          185,
+          300,
           "代数对比一目了然！"
         ],
         [
-          294,
-          512,
+          300,
+          525,
           "设每个查询选中的总词元数为 T = k B_k。"
         ],
         [
-          512,
-          630,
+          525,
+          640,
           "在公式 14 的 Q-outer 遍历顺序下，"
         ],
         [
-          630,
-          847,
+          640,
+          850,
           "全部显存读写流量竟然与逻辑块大小 B_k 完全无关！"
         ],
         [
-          847,
-          949,
+          850,
+          950,
           "反观公式 15 的 KV-outer 遍历顺序，"
         ],
         [
-          949,
-          1032,
+          950,
+          1040,
           "由于每个工作组只负责 1 枚小块，"
         ],
         [
-          1032,
-          1092,
+          1040,
+          1100,
           "重复读取查询与输出梯度、"
         ],
         [
-          1092,
-          1210,
+          1100,
+          1200,
           "以及全局原子更新查询梯度的全部开销"
         ],
         [
-          1210,
-          1284,
+          1200,
+          1280,
           "都乘上了刺眼的 T / B_k 系数，"
         ],
         [
-          1284,
-          1331,
+          1280,
+          1360,
           "随着块大小缩小反比暴涨！"
         ],
         [
-          1331,
-          1516,
+          1360,
+          1500,
           "将两者的内循环读取流量相除，"
         ],
         [
-          1516,
-          1590,
+          1500,
+          1680,
           "公式 16 直接给出惊人的精确倍率："
         ],
         [
-          1590,
-          1962,
+          1680,
+          1965,
           "G / B_k = 128 / 16 = 8×！"
         ],
         [
-          1962,
-          2130,
+          1965,
+          2070,
           "Q-outer 一刀砍掉 8× 重复读流量，"
         ],
         [
-          2130,
+          2070,
           2231,
           "还能借稀疏聚合把多枚小块打包成硕大的矩阵计算瓦片！"
         ]
@@ -497,113 +962,182 @@
     {
       "id": "shared_kv_atomic_cut_eq17",
       "kind": "body",
-      "title": "shared kv atomic cut eq17",
-      "apparatus": "lanes",
+      "title": "Eq 17：原子写降至 57.1%",
+      "apparatus": "atomic-merge-bars",
       "frames": 2237,
       "stableFrames": [
         1046,
         1901
       ],
       "cues": {
-        "focus": 1006,
+        "catch": 126,
+        "concurrent": 165,
+        "atomics": 450,
+        "eq14": 492,
+        "four": 612,
+        "here": 740,
+        "msa2": 777,
+        "because": 1006,
+        "tensor": 1140,
+        "kernel": 1171,
+        "chip": 1308,
+        "atomic": 1410,
+        "eq17": 1480,
+        "traffic": 1548,
+        "down": 1790,
+        "shrinking": 1940,
+        "p571": 2130,
         "speechEnd": 2237
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "catch",
+          "word": "catch",
+          "wordFrame": 126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concurrent",
+          "word": "concurrent",
+          "wordFrame": 165,
+          "kind": "highlight"
+        },
+        {
+          "cue": "atomics",
+          "word": "atomics",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq14",
+          "word": "Equation",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 612,
+          "kind": "highlight"
+        },
+        {
+          "cue": "here",
+          "word": "Here",
+          "wordFrame": 740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2's",
+          "wordFrame": 777,
+          "kind": "number"
+        },
+        {
+          "cue": "because",
           "word": "Because",
           "wordFrame": 1006,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "tensor",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernel",
+          "word": "kernel",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chip",
+          "word": "chip",
+          "wordFrame": 1308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "atomic",
+          "word": "atomic",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq17",
+          "word": "Equation",
+          "wordFrame": 1480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traffic",
+          "word": "traffic",
+          "wordFrame": 1548,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           37,
-          151,
+          160,
           "不过 Q-outer 遍历确实存在一个不可回避的代价："
         ],
         [
-          151,
+          160,
           300,
           "不同查询瓦片会并发向同一个历史键值位置贡献梯度，"
         ],
         [
           300,
-          390,
-          "因此单精度 FP32 的键梯度"
+          480,
+          "因此单精度 FP32 的键梯度与值梯度必须通过全局原子操作累加写回。"
         ],
         [
-          390,
-          479,
-          "与值梯度必须通过全局原子操作累加写回。"
+          480,
+          630,
+          "看公式 14，这项全局原子读改写流量高达 8 H_kv N T (d_k + d_v)，"
         ],
         [
-          479,
-          540,
-          "看公式 14，"
-        ],
-        [
-          540,
-          600,
-          "这项全局原子读改写流量高达 8 H_"
-        ],
-        [
-          600,
-          660,
-          "kv N T (d_k + d_v)，"
-        ],
-        [
-          660,
-          716,
+          630,
+          737,
           "足足是内循环键值读取流量的 4×！"
         ],
         [
-          716,
-          769,
-          "就在这里，"
+          737,
+          1000,
+          "就在这里，MSA2 早在第二幕埋下的共享键值伏笔再次立下大功："
         ],
         [
-          769,
-          986,
-          "MSA2 早在第二幕埋下的共享键值伏笔再次立下大功："
-        ],
-        [
-          986,
-          1161,
+          1000,
+          1150,
           "因为键和值底层本就是同一个共享张量，"
         ],
         [
-          1161,
-          1320,
+          1150,
+          1330,
           "核函数先在片上寄存器里把两路梯度合二为一，"
         ],
         [
-          1320,
-          1453,
+          1330,
+          1470,
           "再发单次原子累加！"
         ],
         [
-          1453,
+          1470,
           1590,
           "公式 17 给出精确战果："
         ],
         [
           1590,
-          1807,
+          1900,
           "原子流量直降至 8 H_kv N T d_k，"
         ],
         [
-          1807,
-          1950,
-          "压缩为独立键值基线的 d_k / (d_k + d"
+          1900,
+          2110,
+          "压缩为独立键值基线的 d_k / (d_k + d_v) = 256 / 448 ≈ 57.1%，"
         ],
         [
-          1950,
-          2219,
-          "_v) = 256 / 448 ≈ 57.1%，"
-        ],
-        [
-          2219,
+          2110,
           2237,
           "硬生生砍掉超 42% 的全局原子拥堵！"
         ]
@@ -612,78 +1146,173 @@
     {
       "id": "decoupled_logical_vs_compute_tiles",
       "kind": "body",
-      "title": "decoupled logical vs compute tiles",
-      "apparatus": "lanes",
+      "title": "逻辑块与计算瓦片解耦",
+      "apparatus": "sparse-gather-tile",
       "frames": 1967,
       "stableFrames": [
         937,
         1672
       ],
       "cues": {
-        "focus": 897,
+        "principle": 225,
+        "decouple": 374,
+        "compute": 523,
+        "algorithm": 588,
+        "tiny": 639,
+        "dispersed": 737,
+        "finer": 927,
+        "tensor": 996,
+        "large": 1057,
+        "saturate": 1147,
+        "qouter": 1243,
+        "gather": 1353,
+        "assembles": 1447,
+        "roomy": 1653,
+        "winning": 1749,
+        "full": 1851,
         "speechEnd": 1967
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "8",
-          "wordFrame": 897,
+          "cue": "principle",
+          "word": "principle",
+          "wordFrame": 225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decouple",
+          "word": "decouple",
+          "wordFrame": 374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 523,
+          "kind": "highlight"
+        },
+        {
+          "cue": "algorithm",
+          "word": "algorithm",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispersed",
+          "word": "dispersed",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finer",
+          "word": "finer",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "large",
+          "wordFrame": 1057,
+          "kind": "highlight"
+        },
+        {
+          "cue": "saturate",
+          "word": "saturate",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qouter",
+          "word": "Q-outer",
+          "wordFrame": 1243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "gather",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assembles",
+          "word": "assembles",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "roomy",
+          "word": "roomy",
+          "wordFrame": 1653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "winning",
+          "word": "winning",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 1851,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           12,
-          39,
-          "由此，"
+          365,
+          "由此，MSA2 在前向与反向两端共同确立了一项极其通透的系统原则："
         ],
         [
-          39,
-          333,
-          "MSA2 在前向与反"
-        ],
-        [
-          333,
-          361,
-          "向两端共同确立了一项极其通透的系统原则："
-        ],
-        [
-          361,
-          568,
+          365,
+          580,
           "把「逻辑选择块」与「硬件计算瓦片」彻底解耦。"
         ],
         [
-          568,
-          723,
+          580,
+          730,
           "算法层需要纤巧的 16 词元逻辑块，"
         ],
         [
-          723,
-          983,
+          730,
+          990,
           "以 8× 更高精度从百万上下文里拣出离散线索；"
         ],
         [
-          983,
-          1222,
+          990,
+          1230,
           "而硬件矩阵单元需要硕大规整的计算瓦片才能跑满吞吐。"
         ],
         [
-          1222,
-          1403,
+          1230,
+          1410,
           "凭借 Q-outer 遍历加稀疏聚合 Sparse Gather，"
         ],
         [
-          1403,
-          1551,
-          "核函数把散落各处的"
+          1410,
+          1570,
+          "核函数把散落各处的多枚 16 词元逻辑块"
         ],
         [
-          1551,
-          1735,
-          "多枚 16 词元逻辑块动态装填进同一枚大矩阵瓦片里，"
+          1570,
+          1740,
+          "动态装填进同一枚大矩阵瓦片里，"
         ],
         [
-          1735,
+          1740,
           1967,
           "让算法细粒度与硬件大吞吐不再是非此即彼的零和博弈。"
         ]
@@ -692,78 +1321,202 @@
     {
       "id": "ssd_4kib_page_alignment_magic",
       "kind": "body",
-      "title": "ssd 4kib page alignment magic",
-      "apparatus": "lanes",
+      "title": "16 × 256 × 1 B = 4 KiB",
+      "apparatus": "ssd-page-fit",
       "frames": 1953,
       "stableFrames": [
         959,
         1660
       ],
       "cues": {
-        "focus": 919,
+        "fourth": 51,
+        "bk16": 112,
+        "alignment": 231,
+        "multiply": 360,
+        "tok16": 480,
+        "dim256": 567,
+        "byte1": 738,
+        "eightbit": 825,
+        "sixteen": 919,
+        "exactly": 1101,
+        "b4096": 1137,
+        "kib4": 1251,
+        "page": 1299,
+        "every": 1367,
+        "aligns": 1587,
+        "eliminating": 1688,
+        "amplification": 1737,
+        "hbm": 1839,
         "speechEnd": 1953
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "fourth",
+          "word": "fourth knob",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bk16",
+          "word": "block size 16",
+          "wordFrame": 112,
+          "kind": "number"
+        },
+        {
+          "cue": "alignment",
+          "word": "storage alignment",
+          "wordFrame": 231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "Multiply",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tok16",
+          "word": "16 tokens",
+          "wordFrame": 480,
+          "kind": "number"
+        },
+        {
+          "cue": "dim256",
+          "word": "256 dimensions",
+          "wordFrame": 567,
+          "kind": "number"
+        },
+        {
+          "cue": "byte1",
+          "word": "1 byte",
+          "wordFrame": 738,
+          "kind": "number"
+        },
+        {
+          "cue": "eightbit",
+          "word": "8-bit KV storage",
+          "wordFrame": 825,
+          "kind": "number"
+        },
+        {
+          "cue": "sixteen",
           "word": "Sixteen",
           "wordFrame": 919,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exactly",
+          "word": "exactly",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b4096",
+          "word": "4,096 bytes",
+          "wordFrame": 1137,
+          "kind": "number"
+        },
+        {
+          "cue": "kib4",
+          "word": "4 kilobyte",
+          "wordFrame": 1251,
+          "kind": "number"
+        },
+        {
+          "cue": "page",
+          "word": "SSD page",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "every",
+          "word": "Every sparse",
+          "wordFrame": 1367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aligns",
+          "word": "aligns 1 to 1",
+          "wordFrame": 1587,
+          "kind": "number"
+        },
+        {
+          "cue": "eliminating",
+          "word": "eliminating",
+          "wordFrame": 1688,
+          "kind": "highlight"
+        },
+        {
+          "cue": "amplification",
+          "word": "read amplification",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 1839,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          171,
+          180,
           "接着看第四个旋钮 B_k = 16 隐藏的惊人存储巧合——"
         ],
         [
-          171,
-          344,
+          180,
+          355,
           "它把算法维度直接焊死在了固态硬盘物理页边界上！"
         ],
         [
-          344,
-          556,
-          "在黑板上乘出这三个数：每块 16 个词元，"
+          355,
+          475,
+          "在黑板上乘出这三个数："
         ],
         [
-          556,
-          728,
+          475,
+          560,
+          "每块 16 个词元，"
+        ],
+        [
+          560,
+          730,
           "每个词元缓存 1 个 256 维的共享 8-bit KV 向量，"
         ],
         [
-          728,
-          903,
+          730,
+          910,
           "也就是每个元素占 1 字节。"
         ],
         [
-          903,
-          1089,
+          910,
+          1090,
           "16 乘以 256 乘以 1 字节，"
         ],
         [
-          1089,
-          1191,
+          1090,
+          1195,
           "结果精确等于 4,096 字节——不多不少，"
         ],
         [
-          1191,
-          1348,
+          1195,
+          1360,
           "恰好是 1 个标准的 4 KiB 固态硬盘物理页！"
         ],
         [
-          1348,
-          1575,
+          1360,
+          1570,
           "每一次从 SSD 预取稀疏 KV 块，"
         ],
         [
-          1575,
-          1678,
+          1570,
+          1690,
           "都是一次 1:1 严丝合缝的单页整读，"
         ],
         [
-          1678,
+          1690,
           1953,
           "彻底消除外置存储最头疼的读放大浪费！"
         ]
@@ -772,78 +1525,190 @@
     {
       "id": "topk_65536_32bit_packed_keys",
       "kind": "body",
-      "title": "topk 65536 32bit packed keys",
-      "apparatus": "lanes",
+      "title": "65,536 块与 32 位打包键",
+      "apparatus": "packed-key-tree",
       "frames": 1884,
       "stableFrames": [
         871,
         1601
       ],
       "cues": {
-        "focus": 831,
+        "bitlevel": 133,
+        "even": 268,
+        "compression": 349,
+        "topk": 460,
+        "dividing": 637,
+        "by16": 741,
+        "k65536": 831,
+        "fits": 1013,
+        "msa2": 1113,
+        "fp16": 1187,
+        "order": 1251,
+        "id16": 1407,
+        "key32": 1509,
+        "letting": 1565,
+        "comparisons": 1663,
+        "subgroup": 1713,
+        "sort": 1780,
         "speechEnd": 1884
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "bitlevel",
+          "word": "bit-level",
+          "wordFrame": 133,
+          "kind": "highlight"
+        },
+        {
+          "cue": "even",
+          "word": "Even",
+          "wordFrame": 268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compression",
+          "word": "compression",
+          "wordFrame": 349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "word": "TopK",
+          "wordFrame": 460,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dividing",
+          "word": "Dividing",
+          "wordFrame": 637,
+          "kind": "highlight"
+        },
+        {
+          "cue": "by16",
+          "word": "16",
+          "wordFrame": 741,
+          "kind": "number"
+        },
+        {
+          "cue": "k65536",
           "word": "65,536",
           "wordFrame": 831,
+          "kind": "number"
+        },
+        {
+          "cue": "fits",
+          "word": "fits",
+          "wordFrame": 1013,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2",
+          "wordFrame": 1113,
+          "kind": "number"
+        },
+        {
+          "cue": "fp16",
+          "word": "FP16",
+          "wordFrame": 1187,
+          "kind": "number"
+        },
+        {
+          "cue": "order",
+          "word": "order-preserving",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "id16",
+          "word": "16-bit",
+          "wordFrame": 1407,
+          "kind": "number"
+        },
+        {
+          "cue": "key32",
+          "word": "32-bit",
+          "wordFrame": 1509,
+          "kind": "number"
+        },
+        {
+          "cue": "letting",
+          "word": "letting",
+          "wordFrame": 1565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comparisons",
+          "word": "comparisons",
+          "wordFrame": 1663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subgroup",
+          "word": "subgroup",
+          "wordFrame": 1713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sort",
+          "word": "sort",
+          "wordFrame": 1780,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          83,
+          140,
           "B_k = 16 在 1M 词元超长上下文的 TopK 排序里"
         ],
         [
-          83,
-          249,
+          140,
+          262,
           "还藏着第二重位级魔术。"
         ],
         [
-          249,
-          448,
+          262,
+          450,
           "尽管索引键 4× 压缩缩小了打分矩阵乘，"
         ],
         [
-          448,
-          620,
+          450,
+          630,
           "但 TopK 依然要在原序列的全部候选块里排序。"
         ],
         [
-          620,
-          763,
+          630,
+          780,
           "1M 词元除以 16 词元每块，"
         ],
         [
-          763,
-          941,
+          780,
+          960,
           "正好得到不多不少的 65,536 个候选块，"
         ],
         [
-          941,
-          1093,
+          960,
+          1105,
           "也就是 2 的 16 次方，每枚块号刚好塞进 16 位整数！"
         ],
         [
-          1093,
-          1368,
+          1105,
+          1370,
           "MSA2 把 FP16 分数转成保序的 16 位编码，"
         ],
         [
-          1368,
-          1550,
+          1370,
+          1560,
           "与 16 位块号打包成单个 32 位原生键，"
         ],
         [
-          1550,
-          1772,
+          1560,
+          1760,
           "让 GPU 直接用原生 32 位比较与子组归约，"
         ],
         [
-          1772,
+          1760,
           1884,
           "一次指令同时排好分数并带出块号！"
         ]
@@ -852,233 +1717,557 @@
     {
       "id": "msa2_kernel_throughput_fig6_paper",
       "kind": "body",
-      "title": "msa2 kernel throughput fig6 paper",
-      "apparatus": "lanes",
+      "title": "图 6：MSA2 核函数吞吐",
+      "apparatus": "fig6-paper-bars",
+      "paper": {
+        "source": "MiniMax-M4 Technical Report",
+        "ref": "§3.1 · Fig 6 & Eq 14–17"
+      },
       "frames": 2299,
       "stableFrames": [
         1072,
         1954
       ],
       "cues": {
-        "focus": 1032,
+        "silicon": 126,
+        "fig6": 156,
+        "literature": 228,
+        "measuring": 303,
+        "relative": 450,
+        "qsa": 588,
+        "glm": 630,
+        "deepseek": 693,
+        "msa2": 852,
+        "first": 948,
+        "f398": 1110,
+        "f154": 1303,
+        "f448": 1501,
+        "f800": 1752,
+        "beating": 1905,
+        "f630": 2010,
+        "f388": 2190,
         "speechEnd": 2299
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "workloads",
-          "wordFrame": 1032,
+          "cue": "silicon",
+          "word": "silicon",
+          "wordFrame": 126,
           "kind": "highlight"
+        },
+        {
+          "cue": "fig6",
+          "word": "Figure 6",
+          "wordFrame": 156,
+          "kind": "number"
+        },
+        {
+          "cue": "literature",
+          "word": "literature",
+          "wordFrame": 228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measuring",
+          "word": "Measuring",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relative",
+          "word": "relative",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qsa",
+          "word": "QSA",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "glm",
+          "word": "GLM DSA",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek",
+          "wordFrame": 693,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2",
+          "wordFrame": 852,
+          "kind": "number"
+        },
+        {
+          "cue": "first",
+          "word": "first place",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
+          "cue": "f398",
+          "word": "3.98",
+          "wordFrame": 1110,
+          "kind": "number"
+        },
+        {
+          "cue": "f154",
+          "word": "1.54",
+          "wordFrame": 1303,
+          "kind": "number"
+        },
+        {
+          "cue": "f448",
+          "word": "4.48",
+          "wordFrame": 1501,
+          "kind": "number"
+        },
+        {
+          "cue": "f800",
+          "word": "8.00",
+          "wordFrame": 1752,
+          "kind": "number"
+        },
+        {
+          "cue": "beating",
+          "word": "beating",
+          "wordFrame": 1905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "f630",
+          "word": "6.30",
+          "wordFrame": 2010,
+          "kind": "number"
+        },
+        {
+          "cue": "f388",
+          "word": "3.88",
+          "wordFrame": 2190,
+          "kind": "number"
         }
       ],
       "captions": [
         [
           24,
-          150,
+          195,
           "所有理论推导如今都要接受真实硅片的检验，"
         ],
         [
-          150,
-          288,
+          195,
+          300,
           "我们翻开全片第 2 张原始文献切面——"
         ],
         [
-          288,
-          450,
+          300,
+          382,
           "报告图 6 的核函数实测吞吐对决！"
         ],
         [
-          450,
-          683,
+          382,
+          525,
           "以第一代 MSA 为 1× 基准，横向对比 QSA、GLM DSA、"
         ],
         [
-          683,
-          794,
+          525,
+          661,
           "DeepSeek-V4-Pro 压缩稀疏注意力 CSA、"
         ],
         [
-          794,
-          886,
+          661,
+          815,
           "MSA 与 MSA2 五套方案的纯稀疏注意力核函数有效算力，"
         ],
         [
-          886,
-          936,
+          815,
+          898,
           "并在反向中计入注意力概率重算。"
         ],
         [
-          936,
-          984,
+          898,
+          945,
           "实测结果令人振奋："
         ],
         [
-          984,
-          1055,
+          945,
+          1100,
           "MSA2 在全部 4 项核心工作负载上毫无悬念横扫全场第一："
         ],
         [
-          1055,
-          1484,
-          "BF16 训练前向高达 3.98×，BF16 反向达到 1.54×，"
+          1100,
+          1290,
+          "BF16 训练前向高达 3.98×，"
         ],
         [
-          1484,
-          1658,
+          1290,
+          1480,
+          "BF16 反向达到 1.54×，"
+        ],
+        [
+          1480,
+          1660,
           "FP8 推理预填充跃升至 4.48×，"
         ],
         [
-          1658,
-          1894,
+          1660,
+          1900,
           "到了最关键的 FP8 推理解码更是飙出惊人的 8.00×，"
         ],
         [
-          1894,
-          2028,
-          "大幅领先 V4-Pro CSA 的 6."
-        ],
-        [
-          2028,
+          1900,
           2299,
-          "30× 与 GLM DSA 的 3.88×！"
+          "大幅领先 V4-Pro CSA 的 6.30× 与 GLM DSA 的 3.88×！"
         ]
       ]
     },
     {
       "id": "roofline_lessons_four_knobs",
       "kind": "body",
-      "title": "roofline lessons four knobs",
-      "apparatus": "lanes",
+      "title": "四枚硬件旋钮联动",
+      "apparatus": "four-knob-console",
       "frames": 2230,
       "stableFrames": [
         1039,
         1896
       ],
       "cues": {
-        "focus": 999,
+        "pause": 34,
+        "four": 109,
+        "g": 308,
+        "head": 572,
+        "shared": 880,
+        "atomics": 1131,
+        "block": 1260,
+        "kib4": 1485,
+        "topk": 1665,
+        "none": 1746,
+        "derived": 1959,
+        "registers": 2051,
+        "memory": 2103,
+        "atomics2": 2163,
+        "storage": 2187,
         "speechEnd": 2230
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "inner",
-          "wordFrame": 999,
+          "cue": "pause",
+          "word": "Pause",
+          "wordFrame": 34,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 109,
+          "kind": "highlight"
+        },
+        {
+          "cue": "g",
+          "word": "G",
+          "wordFrame": 308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "head",
+          "word": "head",
+          "wordFrame": 572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 880,
+          "kind": "highlight"
+        },
+        {
+          "cue": "atomics",
+          "word": "atomics",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "block",
+          "wordFrame": 1260,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kib4",
+          "word": "4",
+          "wordFrame": 1485,
+          "kind": "number"
+        },
+        {
+          "cue": "topk",
+          "word": "TopK",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "none",
+          "word": "None",
+          "wordFrame": 1746,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derived",
+          "word": "derived",
+          "wordFrame": 1959,
+          "kind": "highlight"
+        },
+        {
+          "cue": "registers",
+          "word": "registers",
+          "wordFrame": 2051,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 2103,
+          "kind": "highlight"
+        },
+        {
+          "cue": "atomics2",
+          "word": "atomics",
+          "wordFrame": 2163,
+          "kind": "highlight"
+        },
+        {
+          "cue": "storage",
+          "word": "storage",
+          "wordFrame": 2187,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           34,
-          284,
+          290,
           "停下来回味这四枚精准咬合的硬件旋钮："
         ],
         [
-          284,
-          557,
+          290,
+          560,
           "G = 128 拉满 KV 复用与 MMA 瓦片，"
         ],
         [
-          557,
-          856,
+          560,
+          870,
           "d_h = 256 在 SFU 指数墙与片上反向缓存之间切出甜点，"
         ],
         [
-          856,
-          1077,
-          "共享 KV 叠加 Q-outer 遍历砍掉 8× 重复读并"
+          870,
+          1090,
+          "共享 KV 叠加 Q-outer 遍历砍掉 8× 重复读"
         ],
         [
-          1077,
-          1240,
-          "把全局原子写压至 57.1%，"
+          1090,
+          1250,
+          "并把全局原子写压至 57.1%，"
         ],
         [
-          1240,
-          1447,
+          1250,
+          1450,
           "B_k = 16 则一箭三雕实现 8× 细粒度、"
         ],
         [
-          1447,
-          1714,
+          1450,
+          1740,
           "4 KiB 单页 SSD 零读放大与 32 位打包 TopK。"
         ],
         [
-          1714,
-          1871,
+          1740,
+          1880,
           "这正是模型—系统—硬件联合设计的典范："
         ],
         [
-          1871,
-          2151,
-          "算法参数不是拍脑袋试出来的，而是沿着寄存器、显存、"
+          1880,
+          1990,
+          "算法参数不是拍脑袋试出来的，"
         ],
         [
-          2151,
+          1990,
           2230,
-          "原子通道与固态硬盘页边界一路反推出来的。"
+          "而是沿着寄存器、显存、原子通道与固态硬盘页边界一路反推出来的。"
         ]
       ]
     },
     {
       "id": "kernel_to_cluster_training_bridge",
       "kind": "body",
-      "title": "kernel to cluster training bridge",
-      "apparatus": "lanes",
+      "title": "单核快不等于集群快",
+      "apparatus": "cluster-lattice",
       "frames": 2004,
       "stableFrames": [
         967,
         1703
       ],
       "cues": {
-        "focus": 927,
+        "kernel": 159,
+        "cluster": 237,
+        "once": 327,
+        "t274": 369,
+        "thousands": 555,
+        "skew": 723,
+        "expert": 795,
+        "cp": 860,
+        "hardware": 976,
+        "magnified": 1071,
+        "barriers": 1153,
+        "turning": 1204,
+        "utilization": 1389,
+        "scheduling": 1600,
+        "fault": 1659,
+        "act5": 1749,
         "speechEnd": 2004
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "communication",
-          "wordFrame": 927,
+          "cue": "kernel",
+          "word": "kernel",
+          "wordFrame": 159,
           "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "cluster",
+          "wordFrame": 237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "once",
+          "word": "Once",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "t274",
+          "word": "2.74",
+          "wordFrame": 369,
+          "kind": "number"
+        },
+        {
+          "cue": "thousands",
+          "word": "thousands",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skew",
+          "word": "skew",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "expert",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cp",
+          "word": "context-parallel",
+          "wordFrame": 860,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardware",
+          "word": "hardware",
+          "wordFrame": 976,
+          "kind": "highlight"
+        },
+        {
+          "cue": "magnified",
+          "word": "magnified",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "barriers",
+          "word": "barriers",
+          "wordFrame": 1153,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turning",
+          "word": "Turning",
+          "wordFrame": 1204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "utilization",
+          "word": "utilization",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scheduling",
+          "word": "scheduling",
+          "wordFrame": 1600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fault",
+          "word": "fault",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act5",
+          "word": "Act 5",
+          "wordFrame": 1749,
+          "kind": "number"
         }
       ],
       "captions": [
         [
           26,
-          306,
+          310,
           "然而，哪怕单张卡上的 MSA2 核函数已经快到 8.00×，"
         ],
         [
-          306,
-          621,
+          310,
+          520,
           "一旦把 2.74T 多模态 MoE 模型铺开到千卡集群上"
         ],
         [
-          621,
-          787,
-          "做百万上下文联合训练，任何一处微小的视觉偏斜、"
+          520,
+          690,
+          "做百万上下文联合训练，"
         ],
         [
-          787,
-          1034,
-          "热门专家拥堵、长上下文通信阻塞或偶发硬件故障，"
+          690,
+          860,
+          "任何一处微小的视觉偏斜、热门专家拥堵、"
         ],
         [
-          1034,
-          1178,
+          860,
+          1010,
+          "长上下文通信阻塞或偶发硬件故障，"
+        ],
+        [
+          1010,
+          1185,
           "都会通过全局同步屏障被成倍放大。"
         ],
         [
-          1178,
-          1436,
+          1185,
+          1470,
           "想要把单核速度转化为整座集群的高利用率与高稳定工时，"
         ],
         [
-          1436,
-          1722,
+          1470,
+          1740,
           "就必须依靠精密的分布式训练编排与自动容错。"
         ],
         [
-          1722,
+          1740,
           2004,
           "下一幕，我们踏入第 3.2 节的大规模训练基础设施。"
         ]
