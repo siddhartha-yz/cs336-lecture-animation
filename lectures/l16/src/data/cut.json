@@ -6054,22 +6054,50 @@
     {
       "id": "the_last_rollout_sets_the_clock",
       "kind": "body",
-      "title": "the last rollout sets the clock",
-      "apparatus": "lanes",
+      "title": "最慢的轨迹决定批次耗时",
+      "apparatus": "同步批次甘特图",
       "frames": 2018,
       "stableFrames": [
-        975,
-        1715
+        1150,
+        1880
       ],
       "cues": {
-        "focus": 935,
+        "batch": 486,
+        "riemann": 841,
+        "finish": 1049,
+        "sync": 1456,
+        "maximum": 1810,
         "speechEnd": 2018
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "While",
-          "wordFrame": 935,
+          "cue": "batch",
+          "word": "Imagine",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "riemann",
+          "word": "Riemann",
+          "wordFrame": 841,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finish",
+          "word": "finishes",
+          "wordFrame": 1049,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "word": "synchronous",
+          "wordFrame": 1456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maximum",
+          "word": "maximum",
+          "wordFrame": 1810,
           "kind": "highlight"
         }
       ],
@@ -6134,22 +6162,50 @@
     {
       "id": "moving_work_or_cutting_it",
       "kind": "body",
-      "title": "moving work or cutting it",
-      "apparatus": "lanes",
+      "title": "截断、移交与引擎切换",
+      "apparatus": "轨迹与硬件取舍矩阵",
       "frames": 1824,
       "stableFrames": [
-        848,
-        1550
+        865,
+        1765
       ],
       "cues": {
-        "focus": 808,
+        "truncate": 423,
+        "hand": 616,
+        "split": 1231,
+        "colocate": 1446,
+        "swap": 1590,
         "speechEnd": 1824
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "orchestration",
-          "wordFrame": 808,
+          "cue": "truncate",
+          "word": "Truncating",
+          "wordFrame": 423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hand",
+          "word": "handing",
+          "wordFrame": 616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "dedicate",
+          "wordFrame": 1231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "colocate",
+          "word": "colocate",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "swap",
+          "wordFrame": 1590,
           "kind": "highlight"
         }
       ],
@@ -6224,22 +6280,36 @@
     {
       "id": "utilization_buys_staleness",
       "kind": "body",
-      "title": "utilization buys staleness",
-      "apparatus": "lanes",
+      "title": "利用率与策略陈旧",
+      "apparatus": "策略跷跷板与利用率表",
       "frames": 1802,
       "stableFrames": [
-        833,
-        1532
+        960,
+        1720
       ],
       "cues": {
-        "focus": 793,
+        "overlap": 1171,
+        "stale": 1529,
+        "drift": 1611,
         "speechEnd": 1802
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Five",
-          "wordFrame": 793,
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stale",
+          "word": "staleness",
+          "wordFrame": 1529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "off-policy",
+          "wordFrame": 1611,
           "kind": "highlight"
         }
       ],
@@ -6299,22 +6369,50 @@
     {
       "id": "weights_must_reach_the_sampler",
       "kind": "body",
-      "title": "weights must reach the sampler",
-      "apparatus": "lanes",
+      "title": "权重与采样的双向同步",
+      "apparatus": "双集群广播与回流总线",
       "frames": 1716,
       "stableFrames": [
-        791,
-        1459
+        900,
+        1500
       ],
       "cues": {
-        "focus": 751,
+        "train": 547,
+        "infer": 751,
+        "traces": 985,
+        "weights": 1179,
+        "coordinate": 1317,
         "speechEnd": 1716
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infer",
           "word": "inference",
           "wordFrame": 751,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traces",
+          "word": "trajectories",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coordinate",
+          "word": "Coordinating",
+          "wordFrame": 1317,
           "kind": "highlight"
         }
       ],
@@ -6374,22 +6472,57 @@
     {
       "id": "performance_without_token_growth",
       "kind": "body",
-      "title": "performance without token growth",
-      "apparatus": "lanes",
+      "title": "长度受控时的准确率",
+      "apparatus": "双轴训练曲线",
       "frames": 1610,
       "stableFrames": [
-        767,
-        1368
+        838,
+        1480
       ],
       "cues": {
-        "focus": 727,
+        "track": 413,
+        "grpo": 727,
+        "accuracy": 872,
+        "lengthFlat": 1117,
+        "flattens": 1156,
+        "sharper": 1351,
         "speechEnd": 1610
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "track",
+          "word": "Track",
+          "wordFrame": 413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grpo",
           "word": "GRPO",
           "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lengthFlat",
+          "word": "length",
+          "wordFrame": 1117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flattens",
+          "word": "out",
+          "wordFrame": 1156,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharper",
+          "word": "sharper",
+          "wordFrame": 1351,
           "kind": "highlight"
         }
       ],
@@ -6449,22 +6582,57 @@
     {
       "id": "why_not_expert_iteration",
       "kind": "body",
-      "title": "why not expert iteration",
-      "apparatus": "lanes",
+      "title": "仅学正例与双向更新",
+      "apparatus": "受控消融曲线与梯度方向",
       "frames": 1780,
       "stableFrames": [
-        829,
-        1513
+        958,
+        1650
       ],
       "cues": {
-        "focus": 789,
+        "imitation": 411,
+        "correct": 909,
+        "ablation": 1107,
+        "outperform": 1281,
+        "accuracy": 1425,
+        "negative": 1472,
         "speechEnd": 1780
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "unruly",
-          "wordFrame": 789,
+          "cue": "imitation",
+          "word": "imitation",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correct",
+          "word": "correct",
+          "wordFrame": 909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ablation",
+          "word": "ablations",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outperform",
+          "word": "outperforms",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "Negative",
+          "wordFrame": 1472,
           "kind": "highlight"
         }
       ],
@@ -6534,22 +6702,50 @@
     {
       "id": "four_stages_one_teacher",
       "kind": "body",
-      "title": "four stages one teacher",
-      "apparatus": "lanes",
+      "title": "从基座到蒸馏交付",
+      "apparatus": "4 阶训练与蒸馏分支",
       "frames": 1832,
       "stableFrames": [
-        875,
-        1557
+        1100,
+        1730
       ],
       "cues": {
-        "focus": 835,
+        "cold": 935,
+        "reason": 1075,
+        "fusion": 1299,
+        "general": 1347,
+        "distill": 1519,
         "speechEnd": 1832
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "From",
-          "wordFrame": 835,
+          "cue": "cold",
+          "word": "long-CoT",
+          "wordFrame": 935,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "2",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fusion",
+          "word": "fusion",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "general",
+          "word": "4",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distills",
+          "wordFrame": 1519,
           "kind": "highlight"
         }
       ],
@@ -6619,22 +6815,78 @@
     {
       "id": "almost_four_thousand_queries",
       "kind": "body",
-      "title": "almost four thousand queries",
-      "apparatus": "lanes",
+      "title": "推理强化学习用了多少道题",
+      "apparatus": "逐级筛选与题对计数器",
       "frames": 2720,
       "stableFrames": [
-        1231,
-        2312
+        1430,
+        2410
       ],
       "cues": {
-        "focus": 1191,
+        "difficulty": 395,
+        "direct": 473,
+        "decontam": 627,
+        "reference": 737,
+        "count": 1191,
+        "exclude": 1452,
+        "many": 1932,
+        "total": 2079,
+        "allData": 2193,
         "speechEnd": 2720
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "difficulty",
+          "word": "difficulty filtering",
+          "wordFrame": 395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "removing items",
+          "wordFrame": 473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decontam",
+          "word": "validation",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "reference chain",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
           "word": "3,995",
           "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exclude",
+          "word": "excluding",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "many",
+          "word": "rolled out",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total responses",
+          "wordFrame": 2079,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allData",
+          "word": "post-training data",
+          "wordFrame": 2193,
           "kind": "highlight"
         }
       ],
@@ -6719,22 +6971,43 @@
     {
       "id": "one_model_two_response_forms",
       "kind": "body",
-      "title": "one model two response forms",
-      "apparatus": "lanes",
+      "title": "同套权重的两种输出形式",
+      "apparatus": "提示开关与共享权重塔",
       "frames": 1873,
       "stableFrames": [
-        883,
-        1592
+        1178,
+        1808
       ],
       "cues": {
-        "focus": 843,
+        "noThink": 1029,
+        "empty": 1275,
+        "budget": 1593,
+        "exit": 1689,
         "speechEnd": 1873
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "modes",
-          "wordFrame": 843,
+          "cue": "noThink",
+          "word": "slash-no-think",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empty",
+          "word": "empty",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exit",
+          "word": "early-exit",
+          "wordFrame": 1689,
           "kind": "highlight"
         }
       ],
@@ -6804,22 +7077,43 @@
     {
       "id": "can_a_partial_trace_help",
       "kind": "question",
-      "title": "can a partial trace help",
-      "apparatus": "lanes",
+      "title": "半途截停还有增益吗？",
+      "apparatus": "线性预算尺与准确率探针",
       "frames": 1385,
       "stableFrames": [
-        659,
-        1177
+        843,
+        1340
       ],
       "cues": {
-        "focus": 619,
+        "allow": 424,
+        "stop": 729,
+        "question": 898,
+        "partial": 1221,
         "speechEnd": 1385
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "tokens",
-          "wordFrame": 619,
+          "cue": "allow",
+          "word": "allow",
+          "wordFrame": 424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "word": "stop-thinking",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "Does",
+          "wordFrame": 898,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partial",
+          "word": "partial",
+          "wordFrame": 1221,
           "kind": "highlight"
         }
       ],
@@ -6880,22 +7174,50 @@
     {
       "id": "the_budget_curve",
       "kind": "body",
-      "title": "the budget curve",
-      "apparatus": "lanes",
+      "title": "思考预算与非思考基线",
+      "apparatus": "4 面板文献曲线",
       "frames": 2169,
       "stableFrames": [
-        1027,
-        1844
+        783,
+        1880
       ],
       "cues": {
-        "focus": 987,
+        "budgets": 167,
+        "performance": 547,
+        "shrink": 826,
+        "smallest": 1119,
+        "oneK": 1204,
         "speechEnd": 2169
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "off",
-          "wordFrame": 987,
+          "cue": "budgets",
+          "word": "budgets",
+          "wordFrame": 167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "performance",
+          "word": "Performance",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrink",
+          "wordFrame": 826,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smallest",
+          "word": "smallest",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneK",
+          "word": "1K",
+          "wordFrame": 1204,
           "kind": "highlight"
         }
       ],
@@ -6975,22 +7297,78 @@
     {
       "id": "the_cost_of_fusion",
       "kind": "body",
-      "title": "the cost of fusion",
-      "apparatus": "lanes",
+      "title": "模式融合的收益与代价",
+      "apparatus": "共用分数刻度的阶段折线",
       "frames": 2779,
       "stableFrames": [
-        1281,
-        2362
+        1460,
+        2630
       ],
       "cues": {
-        "focus": 1241,
+        "arena": 879,
+        "arenaEnd": 1133,
+        "counter": 1169,
+        "counterEnd": 1429,
+        "aime": 1700,
+        "aimeEnd": 1959,
+        "code": 1995,
+        "codeEnd": 2286,
+        "split": 2514,
         "speechEnd": 2779
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "jumps",
-          "wordFrame": 1241,
+          "cue": "arena",
+          "word": "Arena-Hard",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arenaEnd",
+          "word": "8",
+          "wordFrame": 1133,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counter",
+          "word": "CounterFactQA",
+          "wordFrame": 1169,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counterEnd",
+          "word": "1",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aime",
+          "word": "AIME",
+          "wordFrame": 1700,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aimeEnd",
+          "word": "4",
+          "wordFrame": 1959,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "LiveCodeBench",
+          "wordFrame": 1995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "codeEnd",
+          "word": "7",
+          "wordFrame": 2286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splitting",
+          "wordFrame": 2514,
           "kind": "highlight"
         }
       ],
