@@ -17,67 +17,119 @@
       "id": "qwen_fixes_the_sequence_length",
       "kind": "body",
       "title": "qwen fixes the sequence length",
-      "apparatus": "lanes",
+      "apparatus": "query resampler",
       "frames": 2211,
       "stableFrames": [
         1039,
         1879
       ],
       "cues": {
-        "focus": 999,
+        "lineage": 184,
+        "generations": 585,
+        "tower": 873,
+        "attention": 1545,
+        "position": 1611,
+        "compress": 1737,
+        "slots": 1899,
         "speechEnd": 2211
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "vision",
-          "wordFrame": 999,
+          "cue": "lineage",
+          "word": "starting",
+          "wordFrame": 184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generations",
+          "word": "evolve",
+          "wordFrame": 585,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tower",
+          "word": "OpenCLIP",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "cross-attention",
+          "wordFrame": 1545,
+          "kind": "highlight"
+        },
+        {
+          "cue": "position",
+          "word": "2D",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compress",
+          "word": "compresses",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slots",
+          "word": "256",
+          "wordFrame": 1899,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           10,
-          177,
+          184,
           "现在转向第二大主流 VLM 谱系，"
         ],
         [
-          177,
-          363,
+          184,
+          423,
           "从 2023 年 Jinze Bai 等人的初代 Qwen-VL 看起，"
         ],
         [
-          363,
-          787,
-          "见证同一套缝合模板如何在三代间飞速演进。"
+          423,
+          603,
+          "见证同一套缝合模板"
         ],
         [
-          787,
-          873,
-          "初代 Qwen-VL 选"
+          603,
+          813,
+          "如何在三代间飞速演进。"
         ],
         [
-          873,
-          1087,
-          "用了 OpenCLIP ViT-bigG/14 作为视觉编码器，"
+          813,
+          1193,
+          "初代 Qwen-VL 选用了 OpenCLIP ViT-bigG/14 作为视觉编码器，"
         ],
         [
-          1087,
-          1401,
+          1193,
+          1424,
           "并在连接器上比 LLaVA 的单层线性投影多花了一点心思。"
         ],
         [
-          1401,
-          1712,
-          "它加入了一层带二维位置嵌入的交叉注意力适配器，"
+          1424,
+          1591,
+          "它加入了一层带二维位置嵌入的"
         ],
         [
-          1712,
-          2026,
-          "把任意输入图像统一压缩成固定的 256 个查询输出位置，"
+          1591,
+          1722,
+          "交叉注意力适配器，"
         ],
         [
-          2026,
+          1722,
+          1899,
+          "把任意输入图像统一压缩成"
+        ],
+        [
+          1899,
+          2038,
+          "固定的 256 个查询输出位置，"
+        ],
+        [
+          2038,
           2211,
           "当然这套定长设计很快就会被动态分辨率取代。"
         ]
@@ -87,67 +139,109 @@
       "id": "tags_that_survived_the_html",
       "kind": "body",
       "title": "tags that survived the html",
-      "apparatus": "lanes",
+      "apparatus": "markup stream",
       "frames": 1706,
       "stableFrames": [
         811,
         1450
       ],
       "cues": {
-        "focus": 771,
+        "hidden": 219,
+        "brackets": 315,
+        "restore": 411,
+        "image": 681,
+        "box": 867,
+        "ref": 1035,
+        "stream": 1359,
         "speechEnd": 1706
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "image",
-          "wordFrame": 771,
+          "cue": "hidden",
+          "word": "vanished",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "brackets",
+          "word": "angle",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restore",
+          "word": "name",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "image",
+          "word": "visual",
+          "wordFrame": 681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "box",
+          "word": "bounding-box",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ref",
+          "word": "referred",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "single",
+          "wordFrame": 1359,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           25,
-          198,
+          147,
           "课堂幻灯片用 HTML 排版时，"
         ],
         [
-          198,
-          373,
+          147,
+          411,
           "把尖括号里的三枚特殊边界标记不小心吞掉了，"
         ],
         [
-          373,
-          600,
+          411,
+          627,
           "这里直接对照 Qwen-VL 第 2 节把它们点名补齐。"
         ],
         [
-          600,
-          829,
+          627,
+          867,
           "Qwen-VL 用 image 标签界定视觉图像段落，"
         ],
         [
-          829,
-          997,
+          867,
+          1035,
           "用 box 标签框住目标边界坐标，"
         ],
         [
-          997,
-          1188,
+          1035,
+          1208,
           "再用 ref 标签标明被指代的物体名称。"
         ],
         [
-          1188,
-          1332,
+          1208,
+          1359,
           "这套清爽的结构化标记，"
         ],
         [
-          1332,
-          1545,
+          1359,
+          1527,
           "让同一条文本输出流无需改动解码器骨架，"
         ],
         [
-          1545,
+          1527,
           1706,
           "就能精准指认画面里的具体区域。"
         ]
@@ -157,64 +251,111 @@
       "id": "freeze_language_first",
       "kind": "body",
       "title": "freeze language first",
-      "apparatus": "lanes",
+      "apparatus": "paired training paths",
       "frames": 1670,
       "stableFrames": [
         805,
         1420
       ],
       "cues": {
-        "focus": 765,
+        "pairs": 519,
+        "freeze": 765,
+        "vision": 963,
+        "adapter": 1023,
+        "llava": 1173,
+        "lock": 1269,
+        "warm": 1479,
         "speechEnd": 1670
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "pairs",
+          "word": "1.4 billion",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "freeze",
           "word": "freezes",
           "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vision",
+          "word": "vision encoder",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adapter",
+          "word": "cross-attention",
+          "wordFrame": 1023,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llava",
+          "word": "LLaVA",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
+          "word": "locked",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warm",
+          "word": "adapting",
+          "wordFrame": 1479,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           28,
-          274,
-          "跟 LLaVA-OneVision 一样，Qwen-VL 也分三阶段训练，"
+          129,
+          "跟 LLaVA-OneVision 一样，"
         ],
         [
-          274,
-          457,
+          129,
+          291,
+          "Qwen-VL 也分三阶段训练，"
+        ],
+        [
+          291,
+          486,
           "可细看第一阶段到底是谁在动、谁不动。"
         ],
         [
-          457,
-          713,
+          486,
+          729,
           "在大约十四亿对清洗后的网页图文数据上，"
         ],
         [
-          713,
-          909,
+          729,
+          921,
           "第一阶段先冻结预训练语言模型，"
         ],
         [
-          909,
-          1111,
+          921,
+          1134,
           "却同时放开视觉编码器和交叉注意力适配器一起训练！"
         ],
         [
-          1111,
-          1373,
+          1134,
+          1389,
           "对比一下：LLaVA 在前两阶段一直把视觉塔锁得死死的，"
         ],
         [
-          1373,
-          1467,
-          "而 Qwen-VL 一上来"
+          1389,
+          1539,
+          "而 Qwen-VL 一上来就趁着海量网页配对"
         ],
         [
-          1467,
+          1539,
           1670,
-          "就趁着海量网页配对先给视觉骨干热身。"
+          "先给视觉骨干热身。"
         ]
       ]
     },
@@ -222,59 +363,119 @@
       "id": "change_data_and_trainable_parts",
       "kind": "body",
       "title": "change data and trainable parts",
-      "apparatus": "lanes",
+      "apparatus": "resolution and parameter schedules",
       "frames": 1905,
       "stableFrames": [
         922,
         1619
       ],
       "cues": {
-        "focus": 882,
+        "large": 677,
+        "tasks": 818,
+        "unlock": 1064,
+        "instruction": 1377,
+        "freeze": 1479,
+        "tune": 1594,
         "speechEnd": 1905
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "multi-task",
-          "wordFrame": 882,
+          "cue": "large",
+          "word": "448",
+          "wordFrame": 677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tasks",
+          "word": "high-quality",
+          "wordFrame": 818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unlock",
+          "word": "unlocks",
+          "wordFrame": 1064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instruction",
+          "word": "supervised",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "freeze",
+          "word": "locks",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "updates",
+          "wordFrame": 1594,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
+          115,
+          "第二和第三阶段随即同步切换"
+        ],
+        [
+          115,
           315,
-          "第二和第三阶段随即同步切换数据品质与可训练参数组合。"
+          "数据品质与可训练参数组合。"
         ],
         [
           315,
-          436,
-          "第二阶段把图像分辨率"
+          390,
+          "第二阶段"
         ],
         [
-          436,
-          773,
-          "从 224 乘 224 翻倍拉高到 448 乘 448，"
+          390,
+          648,
+          "把图像分辨率从 224 乘 224 翻倍"
         ],
         [
-          773,
-          1063,
-          "切入高质量视觉问答、图表与 OCR 多任务数据，"
+          648,
+          767,
+          "拉高到 448 乘 448，"
         ],
         [
-          1063,
+          767,
+          947,
+          "切入高质量视觉问答、"
+        ],
+        [
+          947,
+          1048,
+          "图表与 OCR 多任务数据，"
+        ],
+        [
+          1048,
           1302,
           "并放开全模型参数端到端联合更新。"
         ],
         [
           1302,
-          1573,
-          "最后进入第三阶段指令微调，重新冻结视觉编码器，"
+          1479,
+          "最后进入第三阶段指令微调，"
         ],
         [
-          1573,
+          1479,
+          1583,
+          "重新冻结视觉编码器，"
+        ],
+        [
+          1583,
+          1755,
+          "只精调适配器与语言模型，"
+        ],
+        [
+          1755,
           1905,
-          "只精调适配器与语言模型，打磨出自然流畅的对话能力。"
+          "打磨出自然流畅的对话能力。"
         ]
       ]
     },
@@ -282,72 +483,114 @@
       "id": "point_to_the_superhero",
       "kind": "body",
       "title": "point to the superhero",
-      "apparatus": "lanes",
+      "apparatus": "coordinate viewer",
       "frames": 1864,
       "stableFrames": [
         865,
         1584
       ],
       "cues": {
-        "focus": 825,
+        "spider": 771,
+        "hulk": 825,
+        "preview": 887,
+        "pixels": 1251,
+        "emit": 1419,
+        "viewer": 1659,
+        "draw": 1725,
         "speechEnd": 1864
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "spider",
+          "word": "Spider-Man",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hulk",
           "word": "Hulk",
           "wordFrame": 825,
+          "kind": "highlight"
+        },
+        {
+          "cue": "preview",
+          "word": "boxes",
+          "wordFrame": 887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pixels",
+          "word": "pixels",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "emit",
+          "word": "plain-text",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "viewer",
+          "word": "viewer",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "draw",
+          "word": "rectangles",
+          "wordFrame": 1725,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           37,
-          213,
-          "除了中英文对话、"
+          265,
+          "除了中英文对话、OCR 识字"
         ],
         [
-          213,
-          486,
-          "OCR 识字以及保持不弱于纯文本大模型的写代码功力之外，"
+          265,
+          500,
+          "以及保持不弱于纯文本大模型的写代码功力之外，"
         ],
         [
-          486,
-          643,
+          500,
+          662,
           "Qwen-VL 的拿手好戏还有精准视觉定位。"
         ],
         [
-          643,
-          851,
+          662,
+          861,
           "递给它一张漫威插图让它找蜘蛛侠和绿巨人，"
         ],
         [
-          851,
-          1066,
+          861,
+          1086,
           "屏幕上立刻会出现严丝合缝套住两位英雄的方框。"
         ],
         [
-          1066,
-          1269,
-          "可千万看清底层机制：Qwen-VL 压根没有生成新图片，"
+          1086,
+          1209,
+          "可千万看清底层机制："
         ],
         [
-          1269,
-          1358,
-          "也没亲手去画框！"
+          1209,
+          1370,
+          "Qwen-VL 压根没有生成新图片，也没亲手去画框！"
         ],
         [
-          1358,
-          1618,
+          1370,
+          1630,
           "它输出的依然是纯文本坐标数字包在 box 标签里，"
         ],
         [
-          1618,
-          1719,
+          1630,
+          1791,
           "只不过前端显示程序读出这些坐标后，"
         ],
         [
-          1719,
+          1791,
           1864,
           "替它把方框画回原图而已。"
         ]
@@ -357,79 +600,143 @@
       "id": "small_equation_large_picture",
       "kind": "body",
       "title": "small equation large picture",
-      "apparatus": "lanes",
+      "apparatus": "native token budgets",
       "frames": 2342,
       "stableFrames": [
         1105,
         1991
       ],
       "cues": {
-        "focus": 1065,
+        "fixed": 617,
+        "landscape": 1099,
+        "expand": 1242,
+        "dense": 1297,
+        "equation": 1471,
+        "eight": 1564,
+        "tower": 1740,
+        "prior": 1958,
         "speechEnd": 2342
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "a",
-          "wordFrame": 1065,
+          "cue": "fixed",
+          "word": "256",
+          "wordFrame": 617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "landscape",
+          "word": "high-resolution",
+          "wordFrame": 1099,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
+          "word": "expand",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "11",
+          "wordFrame": 1297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equation",
+          "word": "equation",
+          "wordFrame": 1471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "8",
+          "wordFrame": 1564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tower",
+          "word": "675-million-parameter",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prior",
+          "word": "1",
+          "wordFrame": 1958,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           36,
-          325,
+          214,
           "接着跃入 2024 年 Peng Wang 等人推出的 Qwen2-VL，"
         ],
         [
-          325,
+          214,
+          336,
+          "这一代最核心的飞跃"
+        ],
+        [
+          336,
           515,
-          "这一代最核心的飞跃正是原生动态分辨率！"
+          "正是原生动态分辨率！"
         ],
         [
           515,
-          674,
+          677,
           "强行把每张图塞进固定 256 个槽位，"
         ],
         [
-          674,
-          766,
+          677,
+          786,
           "遇到小图白白浪费算力，"
         ],
         [
-          766,
+          786,
           950,
           "遇到高清大图和视频又严重捉襟见肘。"
         ],
         [
           950,
-          1069,
+          1065,
           "换成原生动态分辨率后，"
         ],
         [
-          1069,
-          1350,
-          "一张宏大的高清照片能自然展开成约一万一千个视觉词元，"
+          1065,
+          1242,
+          "一张宏大的高清照片"
         ],
         [
-          1350,
+          1242,
+          1383,
+          "能自然展开成约一万一千个视觉词元，"
+        ],
+        [
+          1383,
           1634,
           "而一张小小的数学公式截图只占区区 8 个词元。"
         ],
         [
           1634,
-          1964,
+          1851,
           "同时记准参数：Qwen2-VL 采用 6.75 亿参数的 ViT，"
         ],
         [
-          1964,
-          2124,
+          1851,
+          2053,
           "不同于初代 19 亿参数视觉塔，"
         ],
         [
-          2124,
+          2053,
+          2206,
+          "把词元数量直接交由"
+        ],
+        [
+          2206,
           2342,
-          "把词元数量直接交由画面真实复杂度决定。"
+          "画面真实复杂度决定。"
         ]
       ]
     },
@@ -437,117 +744,218 @@
       "id": "count_the_slots_at_the_boundary",
       "kind": "question",
       "title": "count the slots at the boundary",
-      "apparatus": "lanes",
+      "apparatus": "patch merge",
       "frames": 2566,
       "stableFrames": [
         1189,
         2181
       ],
       "cues": {
-        "focus": 1149,
+        "image": 658,
+        "patch": 818,
+        "tile": 908,
+        "count": 1087,
+        "merge": 1422,
+        "token": 1563,
+        "startTag": 1743,
+        "endTag": 1830,
+        "question": 1981,
         "speechEnd": 2566
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "patches",
-          "wordFrame": 1149,
+          "cue": "image",
+          "word": "224-by-224",
+          "wordFrame": 658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "patch",
+          "word": "14-by-14",
+          "wordFrame": 818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tile",
+          "word": "tiles",
+          "wordFrame": 908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "256",
+          "wordFrame": 1087,
+          "kind": "highlight"
+        },
+        {
+          "cue": "merge",
+          "word": "2-by-2",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 1563,
+          "kind": "highlight"
+        },
+        {
+          "cue": "startTag",
+          "word": "start-of-image",
+          "wordFrame": 1743,
+          "kind": "highlight"
+        },
+        {
+          "cue": "endTag",
+          "word": "end-of-image",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "Putting",
+          "wordFrame": 1981,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           25,
-          204,
-          "现在停下来一起算一笔 Qwen2-VL "
+          82,
+          "现在停下来"
         ],
         [
-          204,
-          330,
-          "第 2.1 节里的硬核细账，"
+          82,
+          336,
+          "一起算一笔 Qwen2-VL 第 2.1 节里的硬核细账，"
         ],
         [
-          330,
+          336,
           554,
           "确保大家自己也能精确清点视觉词元数量。"
         ],
         [
           554,
-          763,
-          "拿一张 224 乘 224 的单幅图片送进 "
+          736,
+          "拿一张 224 乘 224 的单幅图片"
         ],
         [
-          763,
-          914,
-          "14 乘 14 切块的 ViT，"
+          736,
+          885,
+          "送进 14 乘 14 切块的 ViT，"
         ],
         [
-          914,
+          885,
           1233,
           "横竖正好切出 16 乘 16 共 256 个原始图像图块。"
         ],
         [
           1233,
-          1333,
+          1317,
           "为了大幅收紧序列长度，"
         ],
         [
-          1333,
-          1496,
-          "Qwen2-VL 把每组相邻的 2 "
+          1317,
+          1498,
+          "Qwen2-VL 把每组相邻的 2 乘 2 四个图块"
         ],
         [
-          1496,
-          1677,
-          "乘 2 四个图块合并成唯一 1 个词元，"
+          1498,
+          1585,
+          "合并成唯一 1 个词元，"
         ],
         [
-          1677,
-          1831,
-          "并在整段图像序列的首尾两端各加上 "
+          1585,
+          1723,
+          "并在整段图像序列的首尾两端"
         ],
         [
-          1831,
+          1723,
           1981,
-          "1 个图像起止边界标记。"
+          "各加上 1 个图像起止边界标记。"
         ],
         [
           1981,
-          2190,
+          2209,
           "把 2 乘 2 空间合并与首尾两枚边界标记合在一起算，"
         ],
         [
-          2190,
-          2367,
-          "这张 224 乘 224 的图片最终一共占掉 "
-        ],
-        [
-          2367,
+          2209,
           2566,
-          "Transformer 里的多少个词元位置呢？"
+          "这张 224 乘 224 的图片最终一共占掉 Transformer 里的多少个词元位置呢？"
         ]
       ],
-      "holdFrames": 180
+      "holdFrames": 180,
+      "prompt": "把 2 乘 2 空间合并与首尾两枚边界标记合在一起算，这张 224 乘 224 的图片最终一共占掉 Transformer 里的多少个词元位置呢？"
     },
     {
       "id": "sixty_four_plus_two",
       "kind": "body",
       "title": "sixty four plus two",
-      "apparatus": "lanes",
+      "apparatus": "paper calculation",
       "frames": 1889,
       "stableFrames": [
         919,
         1606
       ],
       "cues": {
-        "focus": 879,
+        "answer": 96,
+        "paper": 281,
+        "divide": 489,
+        "merge": 922,
+        "content": 1128,
+        "startTag": 1273,
+        "endTag": 1370,
+        "total": 1528,
         "speechEnd": 1889
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Merging",
-          "wordFrame": 879,
+          "cue": "answer",
+          "word": "66",
+          "wordFrame": 96,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "Wang",
+          "wordFrame": 281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divided",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "merge",
+          "word": "2-by-2",
+          "wordFrame": 922,
+          "kind": "highlight"
+        },
+        {
+          "cue": "content",
+          "word": "64",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "startTag",
+          "word": "image-start",
+          "wordFrame": 1273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "endTag",
+          "word": "image-end",
+          "wordFrame": 1370,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "66",
+          "wordFrame": 1528,
           "kind": "highlight"
         }
       ],
@@ -559,43 +967,48 @@
         ],
         [
           200,
-          495,
+          457,
           "对照 Wang 等人 2024 年论文第 2.1 节一步步复算："
         ],
         [
-          495,
-          671,
+          457,
+          679,
           "224 除以 14 得每边 16 块，"
         ],
         [
-          671,
+          679,
           879,
           "16 的平方一共 256 个原始图块。"
         ],
         [
           879,
-          980,
+          982,
           "每 2 乘 2 邻块四合一，"
         ],
         [
-          980,
+          982,
           1235,
           "256 除以 4 压缩到 8 的平方也就是 64 个内容词元。"
         ],
         [
           1235,
-          1454,
+          1431,
           "再给整段图像首尾各戴上 1 枚起止边界标记，"
         ],
         [
-          1454,
-          1644,
+          1431,
+          1595,
           "64 加 2 正好等于 66 个词元，"
         ],
         [
-          1644,
+          1595,
+          1775,
+          "清爽展示了原生动态分辨率如何"
+        ],
+        [
+          1775,
           1889,
-          "清爽展示了原生动态分辨率如何摆脱固定方砖平铺。"
+          "摆脱固定方砖平铺。"
         ]
       ]
     },
@@ -603,57 +1016,90 @@
       "id": "two_frames_per_second",
       "kind": "body",
       "title": "two frames per second",
-      "apparatus": "lanes",
+      "apparatus": "sampled filmstrip",
       "frames": 1501,
       "stableFrames": [
         733,
         1276
       ],
       "cues": {
-        "focus": 693,
+        "sample": 315,
+        "rate": 627,
+        "merge": 745,
+        "memory": 1009,
+        "limit": 1203,
         "speechEnd": 1501
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "applies",
-          "wordFrame": 693,
+          "cue": "sample",
+          "word": "samples",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "60 frames",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "merge",
+          "word": "2-by-2",
+          "wordFrame": 745,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "16,384",
+          "wordFrame": 1203,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           13,
-          253,
+          271,
           "把这套原生动态机制顺理成章推广到视频上同样干净利落。"
         ],
         [
-          253,
-          503,
+          271,
+          512,
           "Qwen2-VL 以每秒 2 帧的固定速率对视频均匀抽帧，"
         ],
         [
-          503,
-          683,
-          "注意这是模型采样率，和动画帧率毫无关系，"
+          512,
+          589,
+          "注意这是模型采样率，"
         ],
         [
-          683,
-          887,
+          589,
+          693,
+          "和动画帧率毫无关系，"
+        ],
+        [
+          693,
+          900,
           "再对每帧执行同样的 2 乘 2 空间合并压缩。"
         ],
         [
-          887,
-          1078,
+          900,
+          1088,
           "为了防止超长视频撑爆显存，"
         ],
         [
-          1078,
-          1354,
+          1088,
+          1358,
           "每个训练视频的视觉词元总量统一封顶在 16,384 个，"
         ],
         [
-          1354,
+          1358,
           1501,
           "也就是课堂上口头提到的大约一万六千个。"
         ]
@@ -663,67 +1109,107 @@
       "id": "distance_is_not_just_order",
       "kind": "body",
       "title": "distance is not just order",
-      "apparatus": "lanes",
+      "apparatus": "flattened lattice",
       "frames": 1710,
       "stableFrames": [
         815,
         1454
       ],
       "cues": {
-        "focus": 775,
+        "video": 530,
+        "rope": 787,
+        "rotate": 812,
+        "flatten": 1323,
+        "below": 1609,
+        "next": 1661,
         "speechEnd": 1710
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "1D",
-          "wordFrame": 775,
+          "cue": "video",
+          "word": "video",
+          "wordFrame": 530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotate",
+          "word": "rotates",
+          "wordFrame": 812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flatten",
+          "word": "Flattening",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "below",
+          "word": "beneath",
+          "wordFrame": 1609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 1661,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           13,
-          152,
+          140,
           "还记得第二幕里那位同学的提问吗："
         ],
         [
-          152,
+          140,
           360,
           "二维图像凭什么硬塞进一维顺序位置编码里。"
         ],
         [
           360,
-          521,
+          497,
           "到了 Qwen2-VL，这个问题彻底爆发，"
         ],
         [
-          521,
-          605,
-          "因为视频天生横跨时间、"
-        ],
-        [
-          605,
+          497,
           745,
-          "高度与宽度三条真实的物理坐标轴。"
+          "因为视频天生横跨时间、高度与宽度三条真实的物理坐标轴。"
         ],
         [
           745,
-          1032,
+          931,
           "标准一维旋转位置编码 RoPE 旋转查询与键向量，"
         ],
         [
-          1032,
+          931,
+          1109,
+          "让点积里的旋转项只刻画"
+        ],
+        [
+          1109,
           1323,
-          "让点积里的旋转项只刻画一维链条上的相对步距。"
+          "一维链条上的相对步距。"
         ],
         [
           1323,
-          1502,
-          "如果把视频硬拉成一条扁平直线，像素和它正下方像素、"
+          1504,
+          "如果把视频硬拉成一条扁平直线，"
         ],
         [
-          1502,
+          1504,
+          1636,
+          "像素和它正下方像素、"
+        ],
+        [
+          1636,
           1710,
           "以及下一帧同一位置像素之间的紧邻关系就会被生生扯断。"
         ]
@@ -733,69 +1219,130 @@
       "id": "three_coordinates_one_position",
       "kind": "body",
       "title": "three coordinates one position",
-      "apparatus": "lanes",
+      "apparatus": "rotary channel blocks",
       "frames": 1967,
       "stableFrames": [
         917,
         1672
       ],
       "cues": {
-        "focus": 877,
+        "triple": 321,
+        "text": 543,
+        "same": 607,
+        "still": 702,
+        "grid": 849,
+        "video": 960,
+        "rotate": 1179,
+        "concat": 1387,
+        "flaw": 1795,
         "speechEnd": 1967
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "2D",
-          "wordFrame": 877,
+          "cue": "triple",
+          "word": "3D",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "word": "text",
+          "wordFrame": 543,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "increment",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "still",
+          "word": "static",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grid",
+          "word": "trace",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "video",
+          "word": "video",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotate",
+          "word": "rotary",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concat",
+          "word": "concatenates",
+          "wordFrame": 1387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flaw",
+          "word": "frequency",
+          "wordFrame": 1795,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          229,
+          240,
           "Qwen2-VL 给出的解法是多模态旋转位置编码 M-RoPE，"
         ],
         [
-          229,
-          473,
+          240,
+          494,
           "给每个词元同时分配时间、高度、宽度三维坐标元组。"
         ],
         [
-          473,
-          747,
-          "面对纯文字，三轴坐标步调一致同步递增，面对静态图，"
+          494,
+          702,
+          "面对纯文字，三轴坐标步调一致同步递增，"
         ],
         [
-          747,
-          944,
-          "时间坐标按兵不动，高宽两轴勾勒二维网格，面对视频，"
+          702,
+          849,
+          "面对静态图，时间坐标按兵不动，"
         ],
         [
-          944,
-          1098,
-          "三轴自然同步推进。"
+          849,
+          960,
+          "高宽两轴勾勒二维网格，"
         ],
         [
-          1098,
-          1499,
-          "M-RoPE 分别按三个坐标轴独立计算旋转角度再分块拼接，"
+          960,
+          1112,
+          "面对视频，三轴自然同步推进。"
         ],
         [
-          1499,
-          1717,
+          1112,
+          1251,
+          "M-RoPE 分别按三个坐标轴"
+        ],
+        [
+          1251,
+          1511,
+          "独立计算旋转角度再分块拼接，"
+        ],
+        [
+          1511,
+          1767,
           "把相对时空位移优雅写进注意力点积，"
         ],
         [
-          1717,
-          1851,
-          "当然这套分块排法隐藏的频谱缺陷马上"
-        ],
-        [
-          1851,
+          1767,
           1967,
-          "会在 Qwen3-VL 里被揪出来。"
+          "当然这套分块排法隐藏的频谱缺陷马上会在 Qwen3-VL 里被揪出来。"
         ]
       ]
     },
@@ -803,64 +1350,142 @@
       "id": "which_backbone_is_pretrained",
       "kind": "body",
       "title": "which backbone is pretrained",
-      "apparatus": "lanes",
+      "apparatus": "backbone lineage",
       "frames": 1709,
       "stableFrames": [
         809,
         1453
       ],
       "cues": {
-        "focus": 769,
+        "decoder": 421,
+        "dfn": 547,
+        "fang": 741,
+        "first": 1134,
+        "full": 1211,
+        "tune": 1290,
+        "video": 1489,
+        "math": 1561,
+        "code": 1595,
+        "tools": 1635,
         "speechEnd": 1709
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "coauthors",
-          "wordFrame": 769,
+          "cue": "decoder",
+          "word": "Qwen2",
+          "wordFrame": 421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dfn",
+          "word": "DFN's",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fang",
+          "word": "Fang",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "vision",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 1211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "language-side",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "video",
+          "word": "video",
+          "wordFrame": 1489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "math",
+          "wordFrame": 1561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "coding",
+          "wordFrame": 1595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tools",
+          "word": "tool",
+          "wordFrame": 1635,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           19,
-          287,
-          "收尾 Qwen2-VL 配方时，务必把两端底座的出身记准。"
+          171,
+          "收尾 Qwen2-VL 配方时，"
         ],
         [
-          287,
-          457,
+          171,
+          302,
+          "务必把两端底座的出身记准。"
+        ],
+        [
+          302,
+          464,
           "语言解码器初始化自 Qwen2，"
         ],
         [
-          457,
-          753,
-          "而视觉编码器初始化自 Fang "
+          464,
+          647,
+          "而视觉编码器初始化自 Fang 等人"
         ],
         [
-          753,
-          799,
-          "等人提出的 DFN 过滤网络 ViT，"
+          647,
+          809,
+          "提出的 DFN 过滤网络 ViT，"
         ],
         [
-          799,
-          963,
+          809,
+          986,
           "不再是第一代的 OpenCLIP。"
         ],
         [
-          963,
-          1281,
-          "训练依旧走稳妥的三步走：先训视觉侧、再训全参数、"
+          986,
+          1134,
+          "训练依旧走稳妥的三步走："
         ],
         [
-          1281,
-          1551,
-          "最后精调指令跟随语言侧，一举打通视频问答、数学推理、"
+          1134,
+          1290,
+          "先训视觉侧、再训全参数、"
         ],
         [
-          1551,
+          1290,
+          1427,
+          "最后精调指令跟随语言侧，"
+        ],
+        [
+          1427,
+          1561,
+          "一举打通视频问答、"
+        ],
+        [
+          1561,
           1709,
-          "写代码乃至工具函数调用。"
+          "数学推理、写代码乃至工具函数调用。"
         ]
       ]
     }
