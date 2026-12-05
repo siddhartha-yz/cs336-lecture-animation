@@ -1,0 +1,1705 @@
+{
+  "title": "看懂一张图，为什么还画不出它？从 CLIP 到 Chameleon",
+  "lecture": 17,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 7,
+  "audioTag": "l17-40m-act7",
+  "scenes": [
+    {
+      "id": "change_what_can_come_out",
+      "kind": "body",
+      "title": "change what can come out",
+      "apparatus": "generation-fork",
+      "frames": 2368,
+      "stableFrames": [
+        1075,
+        2013
+      ],
+      "cues": {
+        "entry": 10,
+        "chameleon": 238,
+        "encoder": 747,
+        "read": 1101,
+        "head": 1449,
+        "draw": 1585,
+        "unified": 1819,
+        "tokenize": 2029,
+        "transformer": 2149,
+        "output": 2289,
+        "speechEnd": 2368
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 10,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chameleon",
+          "wordFrame": 238,
+          "kind": "highlight"
+        },
+        {
+          "cue": "encoder",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "head",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "draw",
+          "wordFrame": 1585,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unified",
+          "wordFrame": 1819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokenize",
+          "wordFrame": 2029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transformer",
+          "wordFrame": 2149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "wordFrame": 2289,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          238,
+          "最后这一幕，我们猛然跳进一条截然不同的技术路线："
+        ],
+        [
+          238,
+          417,
+          "Meta 在 2024 年发布的"
+        ],
+        [
+          417,
+          642,
+          "混合模态早期融合基础模型 Chameleon。"
+        ],
+        [
+          642,
+          747,
+          "此前读过的所有 VLM 都是"
+        ],
+        [
+          747,
+          895,
+          "把图像编成连续向量"
+        ],
+        [
+          895,
+          1035,
+          "灌进语言模型，"
+        ],
+        [
+          1035,
+          1285,
+          "这意味着它们看得懂图，却永远只能吐出文字。"
+        ],
+        [
+          1285,
+          1449,
+          "一条务实出路是在 VLM 屁股后面"
+        ],
+        [
+          1449,
+          1661,
+          "外挂一个扩散模型头来画图。"
+        ],
+        [
+          1661,
+          1931,
+          "而 Chameleon 抛出了一个美学上极致统一的构想："
+        ],
+        [
+          1931,
+          2121,
+          "如果把图像直接变成离散词元，"
+        ],
+        [
+          2121,
+          2368,
+          "让同一座 Transformer 既能读图又能作画，会怎样。"
+        ]
+      ]
+    },
+    {
+      "id": "birds_between_the_words",
+      "kind": "body",
+      "title": "birds between the words",
+      "apparatus": "interleaved-birds",
+      "frames": 2201,
+      "stableFrames": [
+        997,
+        1871
+      ],
+      "cues": {
+        "entry": 29,
+        "shared": 425,
+        "predict": 891,
+        "prompt": 1138,
+        "reply": 1311,
+        "prose": 1509,
+        "bird": 1539,
+        "commentary": 1689,
+        "secondBird": 1749,
+        "generated": 1989,
+        "speechEnd": 2201
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 29,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "wordFrame": 425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predict",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "wordFrame": 1138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reply",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prose",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bird",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "commentary",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "secondBird",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generated",
+          "wordFrame": 1989,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          207,
+          "作为语言模型研究者，"
+        ],
+        [
+          207,
+          425,
+          "Chameleon 这种早期融合的优雅感实在令人难以抗拒。"
+        ],
+        [
+          425,
+          625,
+          "一旦文本与图像共享同一条离散词元流，"
+        ],
+        [
+          625,
+          788,
+          "看懂一张图和画出一张图"
+        ],
+        [
+          788,
+          1028,
+          "在数学上就彻头彻尾成了同一场下一词元预测游戏。"
+        ],
+        [
+          1028,
+          1138,
+          "看 Chameleon 论文里的经典示例："
+        ],
+        [
+          1138,
+          1311,
+          "用户随口说我好无聊，能给我看点鸟吗，"
+        ],
+        [
+          1311,
+          1509,
+          "模型便一口气吐出图文无缝交错的回复："
+        ],
+        [
+          1509,
+          1689,
+          "先写一段字，紧接着画出一只鸟，"
+        ],
+        [
+          1689,
+          1956,
+          "再写几句解说，再画出另一只鸟。"
+        ],
+        [
+          1956,
+          2127,
+          "注意这些鸟图全都是模型亲手生成的，"
+        ],
+        [
+          2127,
+          2201,
+          "绝非从外部图库检索拼贴。"
+        ]
+      ]
+    },
+    {
+      "id": "nearest_entry_in_the_codebook",
+      "kind": "body",
+      "title": "nearest entry in the codebook",
+      "apparatus": "voronoi-codebook",
+      "frames": 2059,
+      "stableFrames": [
+        959,
+        1750
+      ],
+      "cues": {
+        "entry": 31,
+        "reference": 207,
+        "patch": 947,
+        "latent": 1011,
+        "quantize": 1219,
+        "measure": 1423,
+        "nearest": 1759,
+        "index": 2031,
+        "speechEnd": 2059
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 31,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "patch",
+          "wordFrame": 947,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latent",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quantize",
+          "wordFrame": 1219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measure",
+          "wordFrame": 1423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nearest",
+          "wordFrame": 1759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "wordFrame": 2031,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          207,
+          "为了把连续像素世界翻译成离散符号序列，"
+        ],
+        [
+          207,
+          471,
+          "Chameleon 沿袭了 Make-A-Scene 以及 van den Oord 等人 2017 年"
+        ],
+        [
+          471,
+          741,
+          "经典论文 VQ-VAE 向量量化变分自编码器的"
+        ],
+        [
+          741,
+          830,
+          "核心思路。"
+        ],
+        [
+          830,
+          1011,
+          "编码器网络先把输入图像的每一个空间局部"
+        ],
+        [
+          1011,
+          1177,
+          "映射成一个连续隐向量 z。"
+        ],
+        [
+          1177,
+          1423,
+          "紧接着便是 VQ-VAE 公式 1 的关键向量量化步骤："
+        ],
+        [
+          1423,
+          1587,
+          "拿连续向量 z 去逐一比对一本学出来的"
+        ],
+        [
+          1587,
+          1717,
+          "原型向量码本 e j，"
+        ],
+        [
+          1717,
+          1987,
+          "挑出欧氏 L2 距离最近的那唯一一条索引 k，"
+        ],
+        [
+          1987,
+          2059,
+          "并把离散整数编号 k 存作该位置的图像词元。"
+        ]
+      ]
+    },
+    {
+      "id": "learn_by_reconstructing",
+      "kind": "body",
+      "title": "learn by reconstructing",
+      "apparatus": "reconstruction-loop",
+      "frames": 2014,
+      "stableFrames": [
+        939,
+        1712
+      ],
+      "cues": {
+        "entry": 10,
+        "lookup": 199,
+        "grid": 547,
+        "decode": 595,
+        "restore": 679,
+        "train": 861,
+        "loss": 1072,
+        "compare": 1249,
+        "snap": 1496,
+        "commitment": 1726,
+        "straight": 1775,
+        "speechEnd": 2014
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 10,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lookup",
+          "wordFrame": 199,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grid",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decode",
+          "wordFrame": 595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restore",
+          "wordFrame": 679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "wordFrame": 1072,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "wordFrame": 1249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "snap",
+          "wordFrame": 1496,
+          "kind": "highlight"
+        },
+        {
+          "cue": "commitment",
+          "wordFrame": 1726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "straight",
+          "wordFrame": 1775,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          199,
+          "反向把离散符号变回画面同样干净利落："
+        ],
+        [
+          199,
+          336,
+          "按每个离散编号"
+        ],
+        [
+          336,
+          515,
+          "从码本里查表取出对应的原型向量 e k，"
+        ],
+        [
+          515,
+          679,
+          "整排送进解码器网络"
+        ],
+        [
+          679,
+          861,
+          "就能重建出原始像素画面。"
+        ],
+        [
+          861,
+          1072,
+          "整套 VQ-VAE 的编码器、码本与解码器"
+        ],
+        [
+          1072,
+          1338,
+          "通过最小化原图与重建图之间的像素误差"
+        ],
+        [
+          1338,
+          1463,
+          "进行端到端联合训练。"
+        ],
+        [
+          1463,
+          1676,
+          "由于挑最近邻这一步本身不可微，"
+        ],
+        [
+          1676,
+          1850,
+          "VQ-VAE 还需要配套额外损失项与直通梯度技巧来把梯度传回去，"
+        ],
+        [
+          1850,
+          2014,
+          "这里点到为止就不展开推导了。"
+        ]
+      ]
+    },
+    {
+      "id": "how_many_codes_per_picture",
+      "kind": "body",
+      "title": "how many codes per picture",
+      "apparatus": "vocabulary-scales",
+      "frames": 2216,
+      "stableFrames": [
+        1051,
+        1884
+      ],
+      "cues": {
+        "entry": 23,
+        "image": 513,
+        "lattice": 649,
+        "length": 745,
+        "choose": 1147,
+        "codebook": 1305,
+        "joint": 1623,
+        "total": 1747,
+        "subset": 1927,
+        "speechEnd": 2216
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "image",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lattice",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "wordFrame": 745,
+          "kind": "number"
+        },
+        {
+          "cue": "choose",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "codebook",
+          "wordFrame": 1305,
+          "kind": "number"
+        },
+        {
+          "cue": "joint",
+          "wordFrame": 1623,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "wordFrame": 1747,
+          "kind": "number"
+        },
+        {
+          "cue": "subset",
+          "wordFrame": 1927,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          259,
+          "牢牢区分 Chameleon 第 2.1 节里的三个精确数字，"
+        ],
+        [
+          259,
+          453,
+          "千万别把序列长度、码本和总词表混作一谈。"
+        ],
+        [
+          453,
+          603,
+          "第一，每张 512 乘 512 的图片"
+        ],
+        [
+          603,
+          745,
+          "会被编成 32 乘 32 网格，"
+        ],
+        [
+          745,
+          1011,
+          "也就是 1,024 个离散视觉词元。"
+        ],
+        [
+          1011,
+          1219,
+          "第二，这 1,024 个位置上的每一个词元，"
+        ],
+        [
+          1219,
+          1371,
+          "都从一本包含 8,192 个条目的"
+        ],
+        [
+          1371,
+          1515,
+          "视觉码本里单选其一。"
+        ],
+        [
+          1515,
+          1713,
+          "第三，Meta 重新训练了一套"
+        ],
+        [
+          1713,
+          1927,
+          "总计 65,536 词的联合 BPE 词表，"
+        ],
+        [
+          1927,
+          2115,
+          "正好把那 8,192 个视觉码"
+        ],
+        [
+          2115,
+          2216,
+          "和全部文本子词融进同一本字典。"
+        ]
+      ]
+    },
+    {
+      "id": "ordinary_training_unusual_mixture",
+      "kind": "body",
+      "title": "ordinary training unusual mixture",
+      "apparatus": "training-mixture",
+      "frames": 2087,
+      "stableFrames": [
+        997,
+        1774
+      ],
+      "cues": {
+        "entry": 25,
+        "letters": 135,
+        "adapter": 495,
+        "tower": 579,
+        "decoder": 639,
+        "stages": 867,
+        "split": 957,
+        "raw": 1102,
+        "text": 1311,
+        "paired": 1457,
+        "weave": 1621,
+        "final": 1815,
+        "blend": 1929,
+        "curated": 2007,
+        "speechEnd": 2087
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "letters",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adapter",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tower",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decoder",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stages",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "wordFrame": 957,
+          "kind": "number"
+        },
+        {
+          "cue": "raw",
+          "wordFrame": 1102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "wordFrame": 1311,
+          "kind": "number"
+        },
+        {
+          "cue": "paired",
+          "wordFrame": 1457,
+          "kind": "number"
+        },
+        {
+          "cue": "weave",
+          "wordFrame": 1621,
+          "kind": "number"
+        },
+        {
+          "cue": "final",
+          "wordFrame": 1815,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blend",
+          "wordFrame": 1929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curated",
+          "wordFrame": 2007,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          101,
+          "只要图像进了"
+        ],
+        [
+          101,
+          311,
+          "这本 65,536 词的共享字母表，"
+        ],
+        [
+          311,
+          495,
+          "主干训练瞬间变得惊人简单："
+        ],
+        [
+          495,
+          639,
+          "不要适配器，不要独立视觉塔，"
+        ],
+        [
+          639,
+          824,
+          "只剩一座标准自回归语言模型！"
+        ],
+        [
+          824,
+          957,
+          "Chameleon 把预训练时间"
+        ],
+        [
+          957,
+          1102,
+          "按八成与两成拆作两段。"
+        ],
+        [
+          1102,
+          1227,
+          "前百分之八十的大盘"
+        ],
+        [
+          1227,
+          1457,
+          "涵盖 2.9 万亿纯文本词元、"
+        ],
+        [
+          1457,
+          1621,
+          "1.5 万亿图文配对词元"
+        ],
+        [
+          1621,
+          1815,
+          "和 4000 亿图文交错词元，"
+        ],
+        [
+          1815,
+          1953,
+          "后百分之二十则用一半前段原盘"
+        ],
+        [
+          1953,
+          2087,
+          "配上一半精选高质量数据收官。"
+        ]
+      ]
+    },
+    {
+      "id": "does_one_alphabet_mean_one_problem",
+      "kind": "question",
+      "title": "does one alphabet mean one problem",
+      "apparatus": "conditional-entropy",
+      "frames": 1895,
+      "stableFrames": [
+        880,
+        1611
+      ],
+      "cues": {
+        "entry": 24,
+        "shared": 221,
+        "differ": 651,
+        "word": 891,
+        "low": 1029,
+        "shade": 1191,
+        "patch": 1269,
+        "mix": 1368,
+        "question": 1721,
+        "speechEnd": 1895
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "wordFrame": 221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "differ",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "word",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shade",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "patch",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mix",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "wordFrame": 1721,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          221,
+          "写在纸面上，Chameleon 简直堪称多模态的完美梦境："
+        ],
+        [
+          221,
+          421,
+          "一套词表、一个损失、唯一一座 Transformer。"
+        ],
+        [
+          421,
+          567,
+          "可仅仅给像素贴上离散词元的标签，"
+        ],
+        [
+          567,
+          651,
+          "并不能凭空抹掉"
+        ],
+        [
+          651,
+          840,
+          "语言与视觉之间根深蒂固的统计鸿沟。"
+        ],
+        [
+          840,
+          1029,
+          "对比一下：在英语句子里预测下一个单词"
+        ],
+        [
+          1029,
+          1114,
+          "条件熵相对较低，"
+        ],
+        [
+          1114,
+          1269,
+          "可在一张蓝天照片里猜下一小块图块"
+        ],
+        [
+          1269,
+          1368,
+          "究竟是哪一档精确的蓝色，条件熵却高得多。"
+        ],
+        [
+          1368,
+          1569,
+          "当你把低熵文本词元和高熵图像词元"
+        ],
+        [
+          1569,
+          1721,
+          "混进同一座统一 Transformer 里共训，"
+        ],
+        [
+          1721,
+          1895,
+          "标准语言模型训练还能保持顺滑稳定吗？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "when_the_norms_start_to_grow",
+      "kind": "body",
+      "title": "when the norms start to grow",
+      "apparatus": "logit-offset",
+      "frames": 1823,
+      "stableFrames": [
+        841,
+        1550
+      ],
+      "cues": {
+        "entry": 13,
+        "diverge": 63,
+        "compete": 402,
+        "parameters": 711,
+        "activations": 759,
+        "blowup": 891,
+        "invariant": 1059,
+        "shift": 1227,
+        "drift": 1473,
+        "constant": 1629,
+        "speechEnd": 1823
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 13,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diverge",
+          "wordFrame": 63,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compete",
+          "wordFrame": 402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parameters",
+          "wordFrame": 711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activations",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blowup",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invariant",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constant",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          189,
+          "完全不能，训练直接剧烈失稳甚至发散崩盘！"
+        ],
+        [
+          189,
+          402,
+          "由于高熵图像块和低熵文本词元"
+        ],
+        [
+          402,
+          620,
+          "在完全相同的共享表征接口里互相拉扯，"
+        ],
+        [
+          620,
+          801,
+          "Chameleon 团队眼睁睁看着参数和激活范数"
+        ],
+        [
+          801,
+          956,
+          "一路失控狂飙，最终把训练掀翻。"
+        ],
+        [
+          956,
+          1134,
+          "背后的一大推手藏在 softmax 的平移不变性里："
+        ],
+        [
+          1134,
+          1368,
+          "因为给所有对数几率同时加上常数 c 不会改变输出概率，"
+        ],
+        [
+          1368,
+          1431,
+          "不同模态间的"
+        ],
+        [
+          1431,
+          1653,
+          "公共 logit 偏移得以肆意漂移，"
+        ],
+        [
+          1653,
+          1823,
+          "不断助长范数恶性膨胀。"
+        ]
+      ]
+    },
+    {
+      "id": "two_places_to_control_scale",
+      "kind": "body",
+      "title": "two places to control scale",
+      "apparatus": "norm-controls",
+      "frames": 1823,
+      "stableFrames": [
+        845,
+        1550
+      ],
+      "cues": {
+        "entry": 17,
+        "architecture": 249,
+        "attention": 519,
+        "normalize": 667,
+        "product": 805,
+        "head": 1041,
+        "regularize": 1146,
+        "partition": 1347,
+        "stabilize": 1565,
+        "speechEnd": 1823
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 17,
+          "kind": "highlight"
+        },
+        {
+          "cue": "architecture",
+          "wordFrame": 249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "wordFrame": 805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "head",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regularize",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partition",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stabilize",
+          "wordFrame": 1565,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          191,
+          "为了驯服混合模态下失控狂飙的范数，"
+        ],
+        [
+          191,
+          393,
+          "Chameleon 精准部署了两道架构稳压器，"
+        ],
+        [
+          393,
+          487,
+          "注意它们不是去归一化像素本身。"
+        ],
+        [
+          487,
+          667,
+          "第一道装在注意力层内部，也就是 QK-Norm，"
+        ],
+        [
+          667,
+          869,
+          "在算点积之前先把查询与键向量做层归一化，"
+        ],
+        [
+          869,
+          1006,
+          "死死摁住注意力对数几率不让它爆表。"
+        ],
+        [
+          1006,
+          1146,
+          "第二道装在最终 softmax 输出头，"
+        ],
+        [
+          1146,
+          1266,
+          "也就是 z-loss 正则项，"
+        ],
+        [
+          1266,
+          1410,
+          "直接惩罚 log-sum-exp 的平方，"
+        ],
+        [
+          1410,
+          1565,
+          "拦住输出 logits 飘向无穷远。"
+        ],
+        [
+          1565,
+          1611,
+          "内外夹击之下，"
+        ],
+        [
+          1611,
+          1823,
+          "QK-Norm 与 z-loss 终于把早期融合训练拉回了稳态。"
+        ]
+      ]
+    },
+    {
+      "id": "what_the_decoder_cannot_restore",
+      "kind": "body",
+      "title": "what the decoder cannot restore",
+      "apparatus": "fine-print",
+      "frames": 1921,
+      "stableFrames": [
+        911,
+        1633
+      ],
+      "cues": {
+        "entry": 28,
+        "quantize": 396,
+        "ocr": 639,
+        "letters": 787,
+        "round": 819,
+        "decode": 944,
+        "unreadable": 1149,
+        "historical": 1251,
+        "diffusion": 1539,
+        "denoise": 1687,
+        "speechEnd": 1921
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quantize",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ocr",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "letters",
+          "wordFrame": 787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "round",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decode",
+          "wordFrame": 944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unreadable",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "historical",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diffusion",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "denoise",
+          "wordFrame": 1687,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          130,
+          "可即便稳住了训练，"
+        ],
+        [
+          130,
+          396,
+          "Chameleon 还是暴露出离散图像分词一道难以根除的硬伤："
+        ],
+        [
+          396,
+          605,
+          "量化过程会不可逆地丢掉精细细节！"
+        ],
+        [
+          605,
+          745,
+          "再回到纸面小字 OCR 上："
+        ],
+        [
+          745,
+          944,
+          "一旦纤细字母在码本里被四舍五入成了最接近的离散原型，"
+        ],
+        [
+          944,
+          1090,
+          "解码器再怎么努力也复原不回原本的笔画，"
+        ],
+        [
+          1090,
+          1205,
+          "细字彻底糊掉无法辨认。"
+        ],
+        [
+          1205,
+          1347,
+          "更关键的是，当年 VQ-VAE 风靡一时"
+        ],
+        [
+          1347,
+          1511,
+          "是因为 Transformer 非得靠离散符号才能画图，"
+        ],
+        [
+          1511,
+          1716,
+          "而如今扩散模型在图像生成上大放异彩，"
+        ],
+        [
+          1716,
+          1921,
+          "强行把所有像素离散化的动机也随之大大减弱。"
+        ]
+      ]
+    },
+    {
+      "id": "different_jobs_need_different_details",
+      "kind": "body",
+      "title": "different jobs need different details",
+      "apparatus": "task-resolution",
+      "frames": 2225,
+      "stableFrames": [
+        1038,
+        1891
+      ],
+      "cues": {
+        "entry": 20,
+        "undisclosed": 570,
+        "speculate": 666,
+        "encoder": 924,
+        "detail": 1078,
+        "core": 1201,
+        "diffusion": 1323,
+        "clip": 1660,
+        "dog": 1920,
+        "ocr": 1956,
+        "fidelity": 2079,
+        "speechEnd": 2225
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 20,
+          "kind": "highlight"
+        },
+        {
+          "cue": "undisclosed",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speculate",
+          "wordFrame": 666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "encoder",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detail",
+          "wordFrame": 1078,
+          "kind": "highlight"
+        },
+        {
+          "cue": "core",
+          "wordFrame": 1201,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diffusion",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "wordFrame": 1660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dog",
+          "wordFrame": 1920,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ocr",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fidelity",
+          "wordFrame": 2079,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          213,
+          "退后一步放眼如今的闭源前沿全模态模型，"
+        ],
+        [
+          213,
+          366,
+          "像 Gemini 与 GPT 确实已经丝滑驾驭了"
+        ],
+        [
+          366,
+          457,
+          "多模态输入与输出，"
+        ],
+        [
+          457,
+          643,
+          "只是内部配方秘而不宣。"
+        ],
+        [
+          643,
+          833,
+          "我个人的推测，这里明确声明只是我的猜测，"
+        ],
+        [
+          833,
+          1078,
+          "前沿系统大概率采用连续编码器把关输入"
+        ],
+        [
+          1078,
+          1192,
+          "以留住全部精细细节、"
+        ],
+        [
+          1192,
+          1323,
+          "中间放强大 Transformer 核心、"
+        ],
+        [
+          1323,
+          1480,
+          "输出端接扩散模型"
+        ],
+        [
+          1480,
+          1611,
+          "来精雕高频像素。"
+        ],
+        [
+          1611,
+          1744,
+          "这恰恰遥相呼应了第二幕里 CLIP 的经典消融："
+        ],
+        [
+          1744,
+          1931,
+          "识别一只狗只需粗粒度高层语义，"
+        ],
+        [
+          1931,
+          2056,
+          "可一旦遇上 OCR 识字或图像生成，"
+        ],
+        [
+          2056,
+          2225,
+          "就绝不能丢掉毫厘级的高频细节。"
+        ]
+      ]
+    },
+    {
+      "id": "closing_end",
+      "kind": "body",
+      "title": "closing end",
+      "apparatus": "closing-triptych",
+      "frames": 2184,
+      "stableFrames": [
+        1021,
+        1856
+      ],
+      "cues": {
+        "entry": 31,
+        "video": 339,
+        "density": 489,
+        "balance": 651,
+        "repeat": 777,
+        "clip": 958,
+        "encode": 1065,
+        "core": 1137,
+        "diffusion": 1209,
+        "homework": 1533,
+        "experiment": 1845,
+        "train": 1887,
+        "thanks": 1989,
+        "farewell": 2162,
+        "speechEnd": 2184
+      },
+      "beats": [
+        {
+          "cue": "entry",
+          "wordFrame": 31,
+          "kind": "highlight"
+        },
+        {
+          "cue": "video",
+          "wordFrame": 339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "density",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "wordFrame": 777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "wordFrame": 958,
+          "kind": "highlight"
+        },
+        {
+          "cue": "encode",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "core",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diffusion",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "homework",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experiment",
+          "wordFrame": 1845,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "wordFrame": 1887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thanks",
+          "wordFrame": 1989,
+          "kind": "highlight"
+        },
+        {
+          "cue": "farewell",
+          "wordFrame": 2162,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          207,
+          "用最后一条务实心得"
+        ],
+        [
+          207,
+          339,
+          "为第十七讲收官："
+        ],
+        [
+          339,
+          441,
+          "视频每词元携带的"
+        ],
+        [
+          441,
+          621,
+          "信息密度远低于凝练文字，"
+        ],
+        [
+          621,
+          777,
+          "训练时务必审慎平衡各模态权重，"
+        ],
+        [
+          777,
+          891,
+          "绝不能让大量重复视频帧压倒文本。"
+        ],
+        [
+          891,
+          981,
+          "哪怕距 CLIP 问世已有五年，"
+        ],
+        [
+          981,
+          1209,
+          "连续语义编码器喂给核心 Transformer，"
+        ],
+        [
+          1209,
+          1365,
+          "再配合今天没来得及展开的扩散模型负责生成，"
+        ],
+        [
+          1365,
+          1507,
+          "依然是当下最稳健的实战蓝图。"
+        ],
+        [
+          1507,
+          1725,
+          "这门课没有安排多模态专题作业，"
+        ],
+        [
+          1725,
+          1791,
+          "但如果大家充满好奇，"
+        ],
+        [
+          1791,
+          1989,
+          "我由衷鼓励你们亲自动手试试训练其中一些模型。"
+        ],
+        [
+          1989,
+          2184,
+          "谢谢大家，我们的多模态一课就到这里。"
+        ]
+      ],
+      "holdFrames": 90
+    }
+  ]
+}
