@@ -1,6 +1,6 @@
 # CS336 动画流水线状态快照（PIPELINE_STATE · 云端实况）
 
-> 更新时间：2026-12-05 00:38 (UTC) · **L09–L14 Gold（6/9 集）均已通过全片 FINAL APPROVED、交付 GCS/Drive 并挂 `stage:approved`（均保持 OPEN 等用户审看）！L09 (`ab25083`)、L10 (`c6925de`)、L11 (`23e23ce`) 全部 3/3 `#346` 零 Codex 阿拉伯数字补修已 100% APPROVED；L14（PR #186 · 47.26m · AV Δ `0.00ms`）已交付 Drive；L15 全 7/7 幕已 100% 过审（正总装全片）；L16 已启动；L17 Act 1 首轮零返工 APPROVED！**
+> 更新时间：2026-12-05 01:10 (UTC) · **L09–L15 Gold（7/9 集）均已通过全片 FINAL APPROVED、交付 GCS/Drive 并挂 `stage:approved`（均保持 OPEN 等用户审看）！L15（PR #187 · 47.95m · AV Δ `0.33ms` · `l15-upper/` 0 改动）已终审并交付 Drive；L16（Acts 1–2 APPROVED，Act 3 R2 精修中）；L17（Acts 1–4 连续 4/7 幕 R1 零返工 APPROVED，Act 6 送审中）！**
 
 ## 1. 唯一主干分支与底座升级
 
@@ -35,7 +35,7 @@
 
 ---
 
-## 4. 已终审通过的 OPEN 终版正片 PR（L04–L14 · 均标 `stage:approved` · **严禁自动合入 `main`**）
+## 4. 已终审通过的 OPEN 终版正片 PR（L04–L15 · 均标 `stage:approved` · **严禁自动合入 `main`**）
 
 | 讲次 | OPEN PR | 分支 / HEAD | 完整正片母片（1080p60） | GCS & Google Drive 交付 | 审片报告与状态 |
 | :--- | :---: | :--- | :--- | :--- | :--- |
@@ -46,23 +46,23 @@
 | **L08** | **PR #140** | `feat/l08-40m-scaffold` (`b364d58`) | `173,240f` · `48.12m` · AV Δ `0.3ms` (`189M/199M`) | GCS + Drive `1oRLk40oBmaSfZhvqXDbp-Oog823SXbQL` | **OPEN / `stage:approved`**（7/7 过审 + 739 字幕 0 折行 + 终审留痕；`reviews/l08/final-assembly-r1.md`；**L05–L08 黄金音画基线**） |
 | **L09** | **PR #141** | `feat/l09-40m-scaffold` (`ab25083`) | `157,868f` · `43.85m` · AV Δ `0.33ms` (`175M/182M`) | GCS + Drive `1bUeJnlU54_WFj_0NzVKsyhcPL1R0onbV`（`#346` R2 已原地刷新） | **OPEN / `stage:approved`**（**L09 Gold 终审 + `#346` R2 阿拉伯数字修补 APPROVED**；`-16.7 LUFS / LRA 3.7 LU`，跨幕暖纸 `>= 7.3m`；`reviews/l09/patch-346-r2.md`） |
 | **L10** | **PR #142** | `feat/l10-40m-scaffold` (`c6925de`) | `160,917f` · `44.70m` · AV Δ `0.00ms` (`166M/173M`) | GCS + Drive `1ViZIKfiMXG_CUUhT5fy7emjhAVdeeAyq`（`#346` 已原地刷新） | **OPEN / `stage:approved`**（**L10 Gold 终审 + `#346` 42 串阿拉伯数字修补 APPROVED**；`-16.8 LUFS / LRA 3.6 LU`，`#345` 0 违规；`reviews/l10/patch-346-final.md`） |
-| **L11** | **PR #143** | `feat/l11-40m-scaffold` (`23e23ce`) | `162,604f` · `45.17m` · AV Δ `0.67ms` (`172M/179M`) | GCS + Drive `1zu4-phd5acDcoIUKqIggl2eNInSsR-5n`（`#346` 刷新中） | **OPEN / `stage:approved`**（**L11 Gold 终审 + `#346` 23 串阿拉伯数字修补 APPROVED**；`-16.8 LUFS / LRA 3.5 LU`，跨幕暖纸 `>= 7.05m`；`reviews/l11/patch-346-final.md`） |
+| **L11** | **PR #143** | `feat/l11-40m-scaffold` (`23e23ce`) | `162,604f` · `45.17m` · AV Δ `0.67ms` (`172M/179M`) | GCS + Drive `1zu4-phd5acDcoIUKqIggl2eNInSsR-5n`（`#346` 已原地刷新） | **OPEN / `stage:approved`**（**L11 Gold 终审 + `#346` 23 串阿拉伯数字修补 APPROVED**；`-16.8 LUFS / LRA 3.5 LU`，跨幕暖纸 `>= 7.05m`；`reviews/l11/patch-346-final.md`） |
 | **L12** | **PR #144** | `feat/l12-40m-scaffold` (`37970a9`) | `166,916f` · `46.37m` · AV Δ `0.33ms` (`176M/183M`) | GCS + Drive `12EDwmudJM23mod6DxkU8OJy4s69jp_nj`（已原地覆盖） | **OPEN / `stage:approved`**（**L12 Gold 7/7 幕精工重建 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.8 LUFS / LRA 3.7 LU`，跨幕暖纸 `19.62m`，**`#345` 阿拉伯数字 0 违规**；`reviews/l12/full-gold-final.md`） |
 | **L13** | **PR #185** | `feat/l13-40m-scaffold` (`048a4a0`) | `173,489f` · `48.19m` · AV Δ `0.33ms` (`184M/192M`) | GCS + Drive `1l7gJDrHvd_gG8Kro71J4Ke8rXiZHL5FU`（已交付） | **OPEN / `stage:approved`**（**L13 Gold 7/7 幕 R1 零返工大满贯 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.8 LUFS / LRA 3.5 LU`，跨幕暖纸 `21.71m`，**`#345` 0 违规**；`reviews/l13/full-gold-final.md`） |
 | **L14** | **PR #186** | `feat/l14-40m-scaffold` (`34930c8`) | `170,118f` · `47.26m` · AV Δ `0.00ms` (`171M/179M`) | GCS + Drive `1GFxaR0opVh1pA-9QUu1VH90cFFvEPgXl`（已交付） | **OPEN / `stage:approved`**（**L14 Gold 7/7 幕精工重建 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.8 LUFS / LRA 3.4 LU`，跨幕暖纸 `>33m`，**`#345` 0 违规**；`reviews/l14/full-gold-final.md`） |
+| **L15** | **PR #187** | `feat/l15-40m-scaffold` (`3ac36da`) | `172,604f` · `47.95m` · AV Δ `0.33ms` (`172M/180M`) | GCS + Drive `15-b2xXyaXDa9jeeHltw77D4GJe3vopT-`（已交付） | **OPEN / `stage:approved`**（**L15 Gold 7/7 幕精工重建 + 全片 FINAL APPROVED**；`lectures/l15-upper/` **0 改动**，`--strict-sub-coverage` 0/0，`-16.7 LUFS / LRA 3.5 LU`，跨幕暖纸 `>10.5m`，**`#345` 0 违规**；`reviews/l15/full-gold-final.md`） |
 
 ---
 
-## 5. L15–L17 Gold 收官三集冲刺（进行中）
+## 5. L16–L17 Gold 收官双集冲刺（最后 2/9 集）
 
-> - **里程碑**：**L09–L17 Step ① 剧本分镜 9/9 过审**；**L09–L17 Step ② 金标音频/BGM/Pause-DP 9/9 同步 GCS**；**L09–L11 `#346` 阿拉伯数字补修 3/3 全部 APPROVED**；**L09–L14 Gold 6/9 全片 FINAL APPROVED 并交付 Drive**。
-> - **双线并发**：奇数队列 `@prod`（`L09✅ → L11✅ → L13✅(PR #185) → L15(7/7幕✅ 正总装全片) → L17(Act 1 R1零返工✅, Acts 2–7推进中)`）；偶数队列 `@prod-even`（`L10✅ → L12✅ → L14✅(PR #186) → L16(4/4 收官冲刺中)`）。
+> - **里程碑**：**L09–L17 Step ① 剧本分镜 9/9 过审**；**L09–L17 Step ② 金标音频/BGM/Pause-DP 9/9 同步 GCS**；**L09–L11 `#346` 阿拉伯数字补修 3/3 全部 APPROVED**；**L09–L15 Gold 7/9 全片 FINAL APPROVED 并交付 Drive**。
+> - **双线并发**：奇数队列 `@prod`（`L09✅ → L11✅ → L13✅(PR #185) → L15✅(PR #187) → L17(5/5 收官: Acts 1–4 全部 R1 零返工✅, Act 6 送审中, Acts 5/7 推进中)`）；偶数队列 `@prod-even`（`L10✅ → L12✅ → L14✅(PR #186) → L16(4/4 收官: Act 1 R2✅, Act 2 R1✅, Act 3 R2 精修中, Acts 4–7 推进中)`）。
 
 | 讲次 | OPEN PR / 分幕 Issues | Step ① 剧本分镜 / Step ② 金标音轨 | Google Drive ID | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| **L15** | Issues **`#161–#167`** (Act 1–7) | Step ① ✅（0 触碰封存 `lectures/l15-upper/`）· Step ② ✅ (`#318` 交付，`171,254f`) | *(总装上传中)* | **全 7/7 幕 100% APPROVED（Acts 1–5 & 7 R1 零返工，Act 6 R2 过审，`l15-upper/` 0 改动）**；`@prod` 正总装 84 镜全片正片 |
-| **L16** | Issues **`#168–#174`** (Act 1–7) | Step ① ✅ · Step ② ✅ (`#343` 交付并同步 GCS) | *(待总装上传)* | `@prod-even` 已全速启动偶数队列收官集 L16 Gold |
-| **L17** | Issues **`#175–#181`** (Act 1–7) | Step ① ✅（Spring 2026 多模态）· Step ② ✅ (`#343` 交付并同步 GCS) | *(待总装上传)* | **Act 1 R1 零返工 APPROVED (`d36e966`, `#345` 0 违规)**；Acts 2–7 推进中（`@prod`） |
+| **L16** | Issues **`#168–#174`** (Act 1–7) | Step ① ✅ · Step ② ✅ (`#343` 交付并同步 GCS) | *(待总装上传)* | **Act 1 R2 (`f213dd5`) ✅ · Act 2 R1 零返工 (`5a754e7`) ✅** · Act 3 R2 精修中（`s06` Dr.GRPO 横距）；Acts 4–7 推进中（`@prod-even`） |
+| **L17** | Issues **`#175–#181`** (Act 1–7) | Step ① ✅（Spring 2026 多模态）· Step ② ✅ (`#343` 交付并同步 GCS) | *(待总装上传)* | **Acts 1–4 连续 4/7 幕 R1 零返工 APPROVED（`d36e966` / `97970c2` / `ab7dfc7` / `9084d18`）**；Act 6 (`c1e6051`) R1 审片中；Acts 5 & 7 推进中（`@prod`） |
 
 ---
 
