@@ -1,0 +1,1613 @@
+{
+  "title": "哪些数据值得再读：从网页过滤、MinHash 去重到混合与后训练",
+  "lecture": 14,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "l14-40m-act1",
+  "scenes": [
+    {
+      "id": "page_before_words",
+      "kind": "body",
+      "title": "从原始文件到训练数据",
+      "apparatus": "原始文件架与数据工程主管道",
+      "frames": 2397,
+      "stableFrames": [
+        1602,
+        2337
+      ],
+      "cues": {
+        "web": 653,
+        "transform": 1211,
+        "filter": 1352,
+        "dedup": 1445,
+        "mix": 1552,
+        "synthetic": 1719,
+        "html": 2109,
+        "pdf": 2175,
+        "tree": 2235,
+        "speechEnd": 2397
+      },
+      "beats": [
+        {
+          "cue": "web",
+          "word": "web",
+          "wordFrame": 653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transform",
+          "word": "transforming",
+          "wordFrame": 1211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "word": "filtering",
+          "wordFrame": 1352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dedup",
+          "word": "deduplicating",
+          "wordFrame": 1445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mix",
+          "word": "mixing",
+          "wordFrame": 1552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "synthetic",
+          "word": "synthetic",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "html",
+          "word": "HTML",
+          "wordFrame": 2109,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pdf",
+          "word": "PDFs",
+          "wordFrame": 2175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tree",
+          "word": "repository",
+          "wordFrame": 2235,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          7,
+          247,
+          "欢迎回到斯坦福 CS336 第十四讲，"
+        ],
+        [
+          247,
+          394,
+          "我们继续深挖训练数据下篇。"
+        ],
+        [
+          394,
+          589,
+          "上节课我们看到数据绝不会凭空从天而降，"
+        ],
+        [
+          589,
+          741,
+          "追完了在线网页如何历经爬虫抓取、"
+        ],
+        [
+          741,
+          938,
+          "整包转储以及服务条款与版权关隘。"
+        ],
+        [
+          938,
+          1196,
+          "今天我们逐环拆解核心数据工程流水线，"
+        ],
+        [
+          1196,
+          1663,
+          "依次涵盖格式转换、质量过滤、去重与多源混合，"
+        ],
+        [
+          1663,
+          1837,
+          "最后收尾于后训练合成数据。"
+        ],
+        [
+          1837,
+          2014,
+          "切记，哪怕抓回了 Common Crawl，"
+        ],
+        [
+          2014,
+          2305,
+          "硬盘里的原始材料也只是 HTML、PDF 或代码目录树，"
+        ],
+        [
+          2305,
+          2397,
+          "远不是干净文本。"
+        ]
+      ]
+    },
+    {
+      "id": "keep_navigation",
+      "kind": "body",
+      "title": "导航究竟属于哪里？",
+      "apparatus": "网页块结构与导航分支",
+      "frames": 1949,
+      "stableFrames": [
+        809,
+        1889
+      ],
+      "cues": {
+        "page": 141,
+        "strip": 651,
+        "ads": 685,
+        "footer": 719,
+        "header": 759,
+        "nav": 793,
+        "body": 921,
+        "subtle": 1269,
+        "structure": 1671,
+        "speechEnd": 1949
+      },
+      "beats": [
+        {
+          "cue": "page",
+          "word": "HTML",
+          "wordFrame": 141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strip",
+          "word": "strip",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ads",
+          "word": "ads",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "footer",
+          "word": "footers",
+          "wordFrame": 719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "header",
+          "word": "headers",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nav",
+          "word": "navigation",
+          "wordFrame": 793,
+          "kind": "highlight"
+        },
+        {
+          "cue": "body",
+          "word": "main",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subtle",
+          "word": "subtle",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "structure",
+          "word": "structured",
+          "wordFrame": 1671,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          194,
+          "由于公开互联网绝大部分内容都写成 HTML，"
+        ],
+        [
+          194,
+          349,
+          "数据转换环节的重头戏自然"
+        ],
+        [
+          349,
+          509,
+          "落在把原始网页变成干净正文上。"
+        ],
+        [
+          509,
+          870,
+          "通常启发式抽取器会削掉广告、页脚、页眉与导航菜单，"
+        ],
+        [
+          870,
+          1000,
+          "只留下页面主体文章。"
+        ],
+        [
+          1000,
+          1179,
+          "可仔细推敲下来，究竟什么算有效内容、什么算冗余噪声，"
+        ],
+        [
+          1179,
+          1306,
+          "边界并不总是黑白分明。"
+        ],
+        [
+          1306,
+          1458,
+          "多数时候导航条纯属干扰，"
+        ],
+        [
+          1458,
+          1693,
+          "可要是你希望语言模型真正懂网页长什么样，"
+        ],
+        [
+          1693,
+          1949,
+          "部分导航结构本身其实也藏着有用信息。"
+        ]
+      ]
+    },
+    {
+      "id": "nested_table",
+      "kind": "question",
+      "title": "摊平网页要舍弃什么？",
+      "apparatus": "嵌套表格与线性词元轨道",
+      "frames": 1785,
+      "stableFrames": [
+        957,
+        1725
+      ],
+      "cues": {
+        "layout": 273,
+        "image": 344,
+        "flat": 525,
+        "markdown": 649,
+        "nested": 907,
+        "flatten": 1281,
+        "tokens": 1587,
+        "question": 1621,
+        "speechEnd": 1785
+      },
+      "beats": [
+        {
+          "cue": "layout",
+          "word": "visual layouts",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "image",
+          "word": "embedded images",
+          "wordFrame": 344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flat",
+          "word": "Simple",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "markdown",
+          "word": "Markdown",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nested",
+          "word": "nested tables",
+          "wordFrame": 907,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flatten",
+          "word": "flatten",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "unavoidable",
+          "wordFrame": 1621,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          185,
+          "单是抽干净普通段落就已暗藏门道，"
+        ],
+        [
+          185,
+          353,
+          "更何况真实网页里还密密麻麻嵌着视觉排版、"
+        ],
+        [
+          353,
+          502,
+          "插图以及复杂表格。"
+        ],
+        [
+          502,
+          761,
+          "单层规整表格尚且可以顺手转写成清晰的 Markdown 行列，"
+        ],
+        [
+          761,
+          953,
+          "可公网上随处可见层层嵌套的"
+        ],
+        [
+          953,
+          1187,
+          "复杂表格以及专为肉眼浏览设计的视觉分栏。"
+        ],
+        [
+          1187,
+          1470,
+          "当解析器必须把一张既带树状层级又重视觉布局的 HTML 网页，"
+        ],
+        [
+          1470,
+          1607,
+          "硬生生摊平成一维线性词元流时，"
+        ],
+        [
+          1607,
+          1785,
+          "它立刻会撞上怎样一道无法回避的取舍？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "lossy_order",
+      "kind": "body",
+      "title": "规则抽取的速度与代价",
+      "apparatus": "层级树压平与抽取传送带",
+      "frames": 2113,
+      "stableFrames": [
+        1103,
+        2053
+      ],
+      "cues": {
+        "collapse": 207,
+        "stream": 465,
+        "loss": 549,
+        "break": 667,
+        "scale": 1053,
+        "rules": 1329,
+        "speed": 1569,
+        "inspect": 1777,
+        "blemish": 1995,
+        "speechEnd": 2113
+      },
+      "beats": [
+        {
+          "cue": "collapse",
+          "word": "collapse",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "flat",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "layout",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "break",
+          "word": "break",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "billions",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rules",
+          "word": "rule-based",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "blazingly",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspect",
+          "wordFrame": 1777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blemish",
+          "word": "inevitable",
+          "wordFrame": 1995,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          158,
+          "这道转换天生就是有损的，"
+        ],
+        [
+          158,
+          390,
+          "只要你把嵌套表格或图文空间"
+        ],
+        [
+          390,
+          537,
+          "对应关系压扁成一条一维词元序列，"
+        ],
+        [
+          537,
+          701,
+          "部分排版语义注定会流失，"
+        ],
+        [
+          701,
+          928,
+          "逼着解析器在某个深度只能凑合近似甚至干脆放弃。"
+        ],
+        [
+          928,
+          1177,
+          "由于转换流水线必须以极低成本横扫数十亿张网页，"
+        ],
+        [
+          1177,
+          1368,
+          "HTML 转文本工具几乎清一色采用明文规则，"
+        ],
+        [
+          1368,
+          1502,
+          "而非笨重的神经网络模型。"
+        ],
+        [
+          1502,
+          1760,
+          "规则抽取器快如闪电且无需高深理解，"
+        ],
+        [
+          1760,
+          1955,
+          "但只要你点开真实语料细看，"
+        ],
+        [
+          1955,
+          2113,
+          "总能撞见规则解析留下的种种瑕疵。"
+        ]
+      ]
+    },
+    {
+      "id": "parser_choice",
+      "kind": "body",
+      "title": "解析器如何影响下游评测",
+      "apparatus": "DataComp-LM 抽取器定性阶梯",
+      "frames": 2065,
+      "stableFrames": [
+        1497,
+        2005
+      ],
+      "cues": {
+        "choice": 621,
+        "score": 835,
+        "ablation": 1005,
+        "baseline": 1309,
+        "trafilatura": 1447,
+        "resiliparse": 1503,
+        "lead": 1635,
+        "classifier": 2013,
+        "speechEnd": 2065
+      },
+      "beats": [
+        {
+          "cue": "choice",
+          "word": "choosing",
+          "wordFrame": 621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "accuracy",
+          "wordFrame": 835,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ablation",
+          "word": "ablations",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "default",
+          "wordFrame": 1309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trafilatura",
+          "word": "Trafilatura",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resiliparse",
+          "word": "Resiliparse",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lead",
+          "word": "ahead",
+          "wordFrame": 1635,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classifier",
+          "word": "classifier",
+          "wordFrame": 2013,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          219,
+          "这些解析瑕疵可绝不是无伤大雅的小毛病。"
+        ],
+        [
+          219,
+          339,
+          "虽然未来如果能造出极速且真正聪明的"
+        ],
+        [
+          339,
+          585,
+          "模型式清理器或许大有可为，"
+        ],
+        [
+          585,
+          771,
+          "但哪怕就在现有规则抽取器里挑挑拣拣，"
+        ],
+        [
+          771,
+          923,
+          "选错工具都会实打实拉低模型成绩。"
+        ],
+        [
+          923,
+          1196,
+          "正如扩展版 DataComp-LM 受控评测所示，"
+        ],
+        [
+          1196,
+          1353,
+          "弃用 Common Crawl 粗糙的默认纯文本，"
+        ],
+        [
+          1353,
+          1534,
+          "改用 Trafilatura 或 Resiliparse 等专业抽取器，"
+        ],
+        [
+          1534,
+          1757,
+          "其中 Resiliparse 在该项扩展评测上表现更胜一筹，"
+        ],
+        [
+          1757,
+          2031,
+          "还没动用任何复杂分类器"
+        ],
+        [
+          2031,
+          2065,
+          "就能肉眼可见地推高最终模型表现。"
+        ]
+      ]
+    },
+    {
+      "id": "truncated_pdf",
+      "kind": "body",
+      "title": "重新抓取后才能抽取",
+      "apparatus": "PDF 截断字节与两步修复工位",
+      "frames": 1971,
+      "stableFrames": [
+        1259,
+        1911
+      ],
+      "cues": {
+        "binary": 489,
+        "crawl": 666,
+        "url": 927,
+        "truncate": 1209,
+        "recrawl": 1575,
+        "bytes": 1755,
+        "extract": 1821,
+        "speechEnd": 1971
+      },
+      "beats": [
+        {
+          "cue": "binary",
+          "word": "binary",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crawl",
+          "word": "Common",
+          "wordFrame": 666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "url",
+          "word": "URL",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "truncate",
+          "word": "truncates",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recrawl",
+          "word": "re-crawling",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "bytes",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "word": "extracting",
+          "wordFrame": 1821,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          129,
+          "再看另一类难啃的硬骨头 PDF，"
+        ],
+        [
+          129,
+          295,
+          "代表工程正是 Hugging Face 发布的 FinePDFs。"
+        ],
+        [
+          295,
+          459,
+          "拿普通文本编辑器打开一份原始 PDF，"
+        ],
+        [
+          459,
+          645,
+          "满屏都是底层绘图指令，根本不是可读文字。"
+        ],
+        [
+          645,
+          795,
+          "Common Crawl 确实抓到了不少 PDF，"
+        ],
+        [
+          795,
+          1009,
+          "有时网址末尾甚至不带后缀提前提醒，"
+        ],
+        [
+          1009,
+          1121,
+          "偏偏由于 PDF 体积偏大，"
+        ],
+        [
+          1121,
+          1294,
+          "Common Crawl 经常把它们中途截断！"
+        ],
+        [
+          1294,
+          1533,
+          "因此抢救高质量 PDF 文档必须分两步硬仗来打，"
+        ],
+        [
+          1533,
+          1774,
+          "第一步重新抓取被截断的网址补全完整字节，"
+        ],
+        [
+          1774,
+          1971,
+          "第二步再对完整文件执行文字提取。"
+        ]
+      ]
+    },
+    {
+      "id": "pdf_layout",
+      "kind": "body",
+      "title": "从扫描版面恢复文字",
+      "apparatus": "语义树、扫描页面与视觉识别",
+      "frames": 2075,
+      "stableFrames": [
+        974,
+        2015
+      ],
+      "cues": {
+        "scan": 348,
+        "ocr": 510,
+        "cost": 762,
+        "tags": 924,
+        "layout": 1380,
+        "share": 1512,
+        "value": 1788,
+        "speechEnd": 2075
+      },
+      "beats": [
+        {
+          "cue": "scan",
+          "word": "scanned",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ocr",
+          "word": "OCR",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "compute",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tags",
+          "word": "tags",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layout",
+          "word": "layout",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "tiny",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "substantive",
+          "wordFrame": 1788,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          254,
+          "把完整的 PDF 还原成干净文本比解析 HTML 还要棘手，"
+        ],
+        [
+          254,
+          554,
+          "尤其是面对本质为图片的扫描件时，"
+        ],
+        [
+          554,
+          624,
+          "不得不搬出 RolmOCR 或 Docling 这类"
+        ],
+        [
+          624,
+          673,
+          "基于视觉语言模型的光学字符识别工具，"
+        ],
+        [
+          673,
+          854,
+          "单页算力开销远超纯文本规则。"
+        ],
+        [
+          854,
+          1193,
+          "不同于 HTML 靠标题与段落标签写明文档语义结构，"
+        ],
+        [
+          1193,
+          1401,
+          "PDF 从诞生起就是纯粹为了锁死视觉版面而设计的。"
+        ],
+        [
+          1401,
+          1594,
+          "好在 PDF 只占全网极小比例，"
+        ],
+        [
+          1594,
+          1740,
+          "但凡费心排成 PDF 的作者往往真有干货要讲，"
+        ],
+        [
+          1740,
+          1880,
+          "平均质量明显高过普通网页，"
+        ],
+        [
+          1880,
+          2075,
+          "这笔高昂抽取账单花得非常值。"
+        ]
+      ]
+    },
+    {
+      "id": "target_and_raw",
+      "kind": "body",
+      "title": "以目标集校准过滤器",
+      "apparatus": "目标集、原始池与滤网",
+      "frames": 2272,
+      "stableFrames": [
+        1655,
+        2212
+      ],
+      "cues": {
+        "filter": 303,
+        "target": 765,
+        "pool": 975,
+        "tokens": 1251,
+        "subset": 1419,
+        "language": 1605,
+        "quality": 1695,
+        "toxicity": 1761,
+        "generalize": 1821,
+        "retain": 2175,
+        "speechEnd": 2272
+      },
+      "beats": [
+        {
+          "cue": "filter",
+          "word": "filtering",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pool",
+          "word": "gargantuan",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subset",
+          "word": "subset",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
+          "word": "language",
+          "wordFrame": 1605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "quality",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "toxicity",
+          "word": "toxicity",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generalize",
+          "word": "generalize",
+          "wordFrame": 1821,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retain",
+          "word": "single-digit",
+          "wordFrame": 2175,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          35,
+          253,
+          "原始文件好不容易转成了纯文本，你离大功告成还差得远，"
+        ],
+        [
+          253,
+          362,
+          "下一关便是数据过滤。"
+        ],
+        [
+          362,
+          664,
+          "先抽离出几乎所有现代过滤器共享的简洁骨架，"
+        ],
+        [
+          664,
+          949,
+          "你手里握着一小份代表理想标准的目标集 T，"
+        ],
+        [
+          949,
+          1285,
+          "面前摆着高达约一百万亿词元的庞大原始池 R，"
+        ],
+        [
+          1285,
+          1523,
+          "任务就是从 R 里捞出长得最像 T 的那批新鲜文本。"
+        ],
+        [
+          1523,
+          1790,
+          "不管你想筛语种、筛知识质量还是去毒性，"
+        ],
+        [
+          1790,
+          1911,
+          "过滤器既要能泛化出 T 之外的好文，"
+        ],
+        [
+          1911,
+          2098,
+          "又得飞速扫遍整个互联网，"
+        ],
+        [
+          2098,
+          2272,
+          "最终往往只留下个位数百分比的精华。"
+        ]
+      ]
+    },
+    {
+      "id": "kenlm_counts",
+      "kind": "body",
+      "title": "用上下文计数给文章评分",
+      "apparatus": "前缀计数树、概率回退与排序",
+      "frames": 2120,
+      "stableFrames": [
+        1247,
+        2060
+      ],
+      "cues": {
+        "model": 447,
+        "order": 607,
+        "trigram": 837,
+        "joint": 1036,
+        "prefix": 1197,
+        "sparse": 1347,
+        "smooth": 1384,
+        "backoff": 1606,
+        "rank": 1935,
+        "speechEnd": 2120
+      },
+      "beats": [
+        {
+          "cue": "model",
+          "word": "KenLM",
+          "wordFrame": 447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "order",
+          "word": "five-gram",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trigram",
+          "word": "trigram",
+          "wordFrame": 837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "the cat in",
+          "wordFrame": 1036,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "word": "the cat",
+          "wordFrame": 1197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "Kneser-Ney",
+          "wordFrame": 1384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backoff",
+          "word": "backs off",
+          "wordFrame": 1606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "word": "CCNet",
+          "wordFrame": 1935,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          129,
+          "绝大多数模型式过滤"
+        ],
+        [
+          129,
+          278,
+          "都会基于目标集 T 与原始池 R 估出一条极廉价的打分函数，"
+        ],
+        [
+          278,
+          494,
+          "第一大类便是 KenLM 这类生成式多元语言模型。"
+        ],
+        [
+          494,
+          663,
+          "课上主讲五元模型，"
+        ],
+        [
+          663,
+          958,
+          "随课代码则用三元最大似然比值清晰展示计数原理，"
+        ],
+        [
+          958,
+          1244,
+          "看特定三词组合频次除以双词前缀频次。"
+        ],
+        [
+          1244,
+          1374,
+          "由于真实语料极度稀疏，"
+        ],
+        [
+          1374,
+          1597,
+          "Kneser-Ney 平滑会从高阶计数里折出部分概率质量，"
+        ],
+        [
+          1597,
+          1747,
+          "按不同前置语境回退给低阶分布，"
+        ],
+        [
+          1747,
+          1893,
+          "绝不给未见词组粗暴打零分，"
+        ],
+        [
+          1893,
+          2120,
+          "从而让 CCNet 按困惑度从低到高稳稳挑出好文本。"
+        ]
+      ]
+    },
+    {
+      "id": "classifier_projection",
+      "kind": "body",
+      "title": "在低维空间给词袋打分",
+      "apparatus": "fastText 公式与低维投影",
+      "frames": 2143,
+      "stableFrames": [
+        1330,
+        2083
+      ],
+      "cues": {
+        "positive": 351,
+        "negative": 567,
+        "fast": 829,
+        "snippet": 963,
+        "hash": 1089,
+        "mean": 1280,
+        "softmax": 1475,
+        "params": 1587,
+        "async": 1875,
+        "score": 1984,
+        "speechEnd": 2143
+      },
+      "beats": [
+        {
+          "cue": "positive",
+          "word": "positive",
+          "wordFrame": 351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "negatives",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "fastText",
+          "wordFrame": 829,
+          "kind": "highlight"
+        },
+        {
+          "cue": "snippet",
+          "word": "snippet",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hash",
+          "word": "hashes",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "averages",
+          "wordFrame": 1280,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "softmax",
+          "wordFrame": 1475,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "parameter",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "word": "asynchronously",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "billions",
+          "wordFrame": 1984,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          271,
+          "而在今天，判别式分类器比生成式多元模型还要普及，"
+        ],
+        [
+          271,
+          422,
+          "直接把目标集 T 设为正例，"
+        ],
+        [
+          422,
+          613,
+          "从原始池 R 随机抽一批样本充当负例，"
+        ],
+        [
+          613,
+          874,
+          "用 fastText 训一个快如闪电的词袋线性分类器。"
+        ],
+        [
+          874,
+          1045,
+          "正如随课 PyTorch 短实现所写，"
+        ],
+        [
+          1045,
+          1268,
+          "fastText 把词与词组哈希进固定桶里，"
+        ],
+        [
+          1268,
+          1536,
+          "对低维嵌入求均值再过一层线性分类头，"
+        ],
+        [
+          1536,
+          1829,
+          "比起直接建全词表乘类别的大矩阵大幅压缩参数量，"
+        ],
+        [
+          1829,
+          1976,
+          "再配合异步随机梯度下降，"
+        ],
+        [
+          1976,
+          2143,
+          "短短几小时就能给数十亿网页全部打完分。"
+        ]
+      ]
+    },
+    {
+      "id": "density_ratio",
+      "kind": "body",
+      "title": "从密度比到重采样",
+      "apparatus": "成对频率柱与归一化采样阀",
+      "frames": 2314,
+      "stableFrames": [
+        1563,
+        2254
+      ],
+      "cues": {
+        "dsir": 269,
+        "hash": 889,
+        "target": 1033,
+        "raw": 1107,
+        "ratio": 1209,
+        "bin1": 1467,
+        "bin2": 1513,
+        "bin3": 1569,
+        "bin4": 1635,
+        "exceed": 1851,
+        "norm": 1935,
+        "sample": 2112,
+        "speechEnd": 2314
+      },
+      "beats": [
+        {
+          "cue": "dsir",
+          "word": "DSIR",
+          "wordFrame": 269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hash",
+          "word": "hashed",
+          "wordFrame": 889,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target p",
+          "wordFrame": 1033,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raw",
+          "word": "raw pool q",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bin1",
+          "word": "one-quarter",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bin2",
+          "word": "two-thirds",
+          "wordFrame": 1513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bin3",
+          "word": "three-halves",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bin4",
+          "word": "four",
+          "wordFrame": 1635,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exceed",
+          "word": "exceed",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "normalizes",
+          "wordFrame": 1935,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "resamples",
+          "wordFrame": 2112,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          341,
+          "随课代码还引入了第三种极具理论美感的打分思路，"
+        ],
+        [
+          341,
+          514,
+          "即基于重要性重采样的 DSIR。"
+        ],
+        [
+          514,
+          813,
+          "它既不单看目标似然，也不止步于二元分类后验，"
+        ],
+        [
+          813,
+          1031,
+          "而是在廉价哈希词组特征空间里同时拟合"
+        ],
+        [
+          1031,
+          1395,
+          "目标分布 p 与原始分布 q，再算出密度比值 p 除以 q，"
+        ],
+        [
+          1395,
+          1560,
+          "在我们四档玩具算例里依次得出四分之一、三分之二、"
+        ],
+        [
+          1560,
+          1745,
+          "二分之三与四。"
+        ],
+        [
+          1745,
+          1897,
+          "切记这个比值可以大于一，本身并非入选概率，"
+        ],
+        [
+          1897,
+          2104,
+          "因此 DSIR 会把抽样出的比值归一化成权重，"
+        ],
+        [
+          2104,
+          2314,
+          "按比例重采样来精准对齐目标分布。"
+        ]
+      ]
+    },
+    {
+      "id": "budget_at_filter",
+      "kind": "body",
+      "title": "把算力留给有效信号",
+      "apparatus": "算力天平、过滤闸与 GPU 槽",
+      "frames": 1790,
+      "stableFrames": [
+        1214,
+        1730
+      ],
+      "cues": {
+        "rules": 327,
+        "learned": 384,
+        "bias": 672,
+        "infinite": 906,
+        "scarce": 1164,
+        "filtering": 1300,
+        "gpu": 1506,
+        "signal": 1584,
+        "junk": 1749,
+        "speechEnd": 1790
+      },
+      "beats": [
+        {
+          "cue": "rules",
+          "word": "manual rules",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learned",
+          "word": "learned filters",
+          "wordFrame": 384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "curator bias",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infinite",
+          "word": "infinite compute",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scarce",
+          "word": "brutally scarce",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filtering",
+          "word": "model-based",
+          "wordFrame": 1300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPU FLOPs",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "signal",
+          "word": "rich signal",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "junk",
+          "word": "web junk",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          109,
+          "拉远审视第一幕，"
+        ],
+        [
+          109,
+          291,
+          "你会明白开源社区为何义无反顾地"
+        ],
+        [
+          291,
+          445,
+          "从纯手工规则转向了学习式过滤器。"
+        ],
+        [
+          445,
+          612,
+          "几年前大家对模型打分心怀顾忌，"
+        ],
+        [
+          612,
+          740,
+          "生怕把制作者的狭隘偏好带进语料。"
+        ],
+        [
+          740,
+          948,
+          "可回到现实世界，除非你手里握着近乎无穷的算力，"
+        ],
+        [
+          948,
+          1109,
+          "豪横到敢把全网原始垃圾统统训一遍，"
+        ],
+        [
+          1109,
+          1229,
+          "否则算力永远紧巴巴的。"
+        ],
+        [
+          1229,
+          1450,
+          "在预训练开跑前部署极速聪明的模型过滤，"
+        ],
+        [
+          1450,
+          1646,
+          "正是为了把宝贵的 GPU 算力全砸在真正有营养的信号上，"
+        ],
+        [
+          1646,
+          1790,
+          "绝不白白烧在低质网页废料里。"
+        ]
+      ]
+    }
+  ]
+}

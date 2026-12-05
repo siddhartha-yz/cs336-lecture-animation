@@ -1,0 +1,1195 @@
+{
+  "title": "哪些数据值得再读：从网页过滤、MinHash 去重到混合与后训练",
+  "lecture": 14,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 7,
+  "audioTag": "l14-40m-act7",
+  "scenes": [
+    {
+      "id": "a_task_to_do",
+      "kind": "body",
+      "title": "从网页文本到任务轨迹",
+      "apparatus": "assembly",
+      "frames": 2145,
+      "stableFrames": [
+        1009,
+        2017
+      ],
+      "cues": {
+        "pivot": 699,
+        "repo": 1413,
+        "prompt": 1602,
+        "solution": 1800,
+        "trajectory": 1935,
+        "speechEnd": 2145
+      },
+      "beats": [
+        {
+          "cue": "pivot",
+          "word": "flips",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repo",
+          "word": "environments",
+          "wordFrame": 1413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "sharp",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solution",
+          "word": "high-quality",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trajectory",
+          "word": "multi-step",
+          "wordFrame": 1935,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          87,
+          "步入压轴第七幕，"
+        ],
+        [
+          87,
+          353,
+          "我们从相对任务无关的预训练与中期训练，"
+        ],
+        [
+          353,
+          625,
+          "正式跨入演进最为迅猛的后训练数据前沿。"
+        ],
+        [
+          625,
+          761,
+          "这里的思路发生了彻底翻转，"
+        ],
+        [
+          761,
+          1012,
+          "我们不再靠喂进海量通用网页去打地基，"
+        ],
+        [
+          1012,
+          1360,
+          "而是瞄准精准的任务求解能力，系统组装三大核心原料，"
+        ],
+        [
+          1360,
+          1586,
+          "具体交互环境例如真实开源代码仓库、"
+        ],
+        [
+          1586,
+          1784,
+          "环境里的硬核任务与提示词，"
+        ],
+        [
+          1784,
+          2145,
+          "以及示范如何步步破题的高质量解答或多步执行轨迹。"
+        ]
+      ]
+    },
+    {
+      "id": "who_answers",
+      "kind": "body",
+      "title": "谁来写解答",
+      "apparatus": "teacher-supply",
+      "frames": 1898,
+      "stableFrames": [
+        894,
+        1856
+      ],
+      "cues": {
+        "synthetic": 569,
+        "human": 900,
+        "hybrid": 1518,
+        "quality": 1802,
+        "speechEnd": 1898
+      },
+      "beats": [
+        {
+          "cue": "synthetic",
+          "word": "synthetically",
+          "wordFrame": 569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "human",
+          "word": "experts",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hybrid",
+          "word": "hybrid",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "quality",
+          "wordFrame": 1802,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          372,
+          "这些黄金标准的后训练解答究竟从哪儿来。"
+        ],
+        [
+          372,
+          486,
+          "放眼当今开源社区，"
+        ],
+        [
+          486,
+          793,
+          "绝大多数都是调用强劲教师大模型合成生成的。"
+        ],
+        [
+          793,
+          982,
+          "当然你也可以重金聘请人类专家逐条手写，"
+        ],
+        [
+          982,
+          1170,
+          "几年前的前沿实验室确实高度依赖这条路，"
+        ],
+        [
+          1170,
+          1359,
+          "但纯人工撰稿既慢得令人发指又贵到天价，"
+        ],
+        [
+          1359,
+          1644,
+          "逼得连最顶级的商业实验室也普遍转向人机协同工作流。"
+        ],
+        [
+          1644,
+          1776,
+          "无论走哪一条路，每份后训练数据集的成色，"
+        ],
+        [
+          1776,
+          1898,
+          "最终都系于背后那位教师的水准。"
+        ]
+      ]
+    },
+    {
+      "id": "thoughts_sources",
+      "kind": "body",
+      "title": "题源的真实度光谱",
+      "apparatus": "source-confluence",
+      "frames": 1924,
+      "stableFrames": [
+        907,
+        1867
+      ],
+      "cues": {
+        "domains": 459,
+        "sources": 726,
+        "examples": 939,
+        "review": 1785,
+        "speechEnd": 1924
+      },
+      "beats": [
+        {
+          "cue": "domains",
+          "word": "math",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sources",
+          "word": "twenty-seven",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "examples",
+          "word": "Stack",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "review",
+          "word": "review",
+          "wordFrame": 1785,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          121,
+          "先看 OpenThoughts，"
+        ],
+        [
+          121,
+          320,
+          "它诞生于 OpenAI 发布 o1 之后"
+        ],
+        [
+          320,
+          500,
+          "席卷全行业的推理热潮里，立志为数学、"
+        ],
+        [
+          500,
+          590,
+          "科学与编程打造顶级开源后训练语料。"
+        ],
+        [
+          590,
+          784,
+          "OpenThoughts3 一口气汇聚了二十七个"
+        ],
+        [
+          784,
+          889,
+          "横跨人工与合成的多元题源，"
+        ],
+        [
+          889,
+          1061,
+          "既有 Stack Exchange 和 NuminaMath，"
+        ],
+        [
+          1061,
+          1156,
+          "也涵盖编程练习、"
+        ],
+        [
+          1156,
+          1305,
+          "偏门的代码高尔夫脑筋急转弯以及贴近实战的"
+        ],
+        [
+          1305,
+          1387,
+          "代码审查任务。"
+        ],
+        [
+          1387,
+          1589,
+          "单看编程这一块就能体会真实度的巨大跨度，"
+        ],
+        [
+          1589,
+          1714,
+          "代码高尔夫偏重奇技淫巧，"
+        ],
+        [
+          1714,
+          1924,
+          "而代码审查则直指真实工程日常。"
+        ]
+      ]
+    },
+    {
+      "id": "teacher_question",
+      "kind": "question",
+      "title": "怎样挑选蒸馏教师？",
+      "apparatus": "teacher-comparison",
+      "frames": 1730,
+      "stableFrames": [
+        816,
+        1675
+      ],
+      "cues": {
+        "teachers": 999,
+        "student": 1329,
+        "automatic": 1593,
+        "speechEnd": 1730
+      },
+      "beats": [
+        {
+          "cue": "teachers",
+          "word": "teacher",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "student",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "automatic",
+          "word": "automatically",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          231,
+          "OpenThoughts 团队做了一项极为扎实的实证研究，"
+        ],
+        [
+          231,
+          464,
+          "把如何从原始题库炼出高分推理轨迹拆了个底朝天，"
+        ],
+        [
+          464,
+          762,
+          "系统对比了选多少题源、每题采样几份回答、"
+        ],
+        [
+          762,
+          862,
+          "要不要做基础答案过滤，以及最耐人寻味的一环，"
+        ],
+        [
+          862,
+          1121,
+          "究竟该选哪台前沿模型来当教师。"
+        ],
+        [
+          1121,
+          1355,
+          "当你为学生模型挑选教师模型生成蒸馏轨迹时，"
+        ],
+        [
+          1355,
+          1580,
+          "选榜单上独立解题能力最强的那台王者，"
+        ],
+        [
+          1580,
+          1730,
+          "就一定能教出最厉害的学生吗？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "student_decides",
+      "kind": "body",
+      "title": "由学生表现裁决",
+      "apparatus": "student-comparison",
+      "frames": 2075,
+      "stableFrames": [
+        1015,
+        1957
+      ],
+      "cues": {
+        "win": 843,
+        "curate": 1365,
+        "multiple": 1617,
+        "filter": 1875,
+        "speechEnd": 2075
+      },
+      "beats": [
+        {
+          "cue": "win",
+          "word": "outperformed",
+          "wordFrame": 843,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curate",
+          "word": "fewer",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiple",
+          "word": "multiple",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "word": "filtering",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          116,
+          "出人意料的是，答案是否定的，"
+        ],
+        [
+          116,
+          362,
+          "解题最牛的学霸未必就是最会教人的好老师！"
+        ],
+        [
+          362,
+          536,
+          "在 OpenThoughts 的同场教学实测里，"
+        ],
+        [
+          536,
+          829,
+          "靠体量小得多的 QwQ-32B 教出来的学生，"
+        ],
+        [
+          829,
+          1027,
+          "表现居然实打实压过了拿当时最强开源王者"
+        ],
+        [
+          1027,
+          1256,
+          "之一 DeepSeek-R1 蒸馏出的学生。"
+        ],
+        [
+          1256,
+          1319,
+          "此外团队还发现，"
+        ],
+        [
+          1319,
+          1562,
+          "精选少数高质题源胜过把全部题源一股脑倒进去，"
+        ],
+        [
+          1562,
+          1804,
+          "每道题多次采样生成多条推理路径大有裨益，"
+        ],
+        [
+          1804,
+          2075,
+          "而简单的基础答案过滤居然没能带来任何收益。"
+        ]
+      ]
+    },
+    {
+      "id": "questions_not_answers",
+      "kind": "body",
+      "title": "题目数与样本数",
+      "apparatus": "response-tree",
+      "frames": 1848,
+      "stableFrames": [
+        853,
+        1777
+      ],
+      "cues": {
+        "dedup": 609,
+        "responses": 1233,
+        "product": 1695,
+        "speechEnd": 1848
+      },
+      "beats": [
+        {
+          "cue": "dedup",
+          "word": "deduplicates",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "responses",
+          "word": "sixteen",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "one point two",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          33,
+          233,
+          "盯紧 OpenThoughts3 整条管线的精确计数，"
+        ],
+        [
+          233,
+          416,
+          "千万别把独立题目数和最终样本数混作一谈。"
+        ],
+        [
+          416,
+          557,
+          "从二十七个来源起步，管线先对问题本身做去重，"
+        ],
+        [
+          557,
+          910,
+          "再精挑细选下采样出七万五千道独立考题，"
+        ],
+        [
+          910,
+          999,
+          "其中包括五万三千道数学题、"
+        ],
+        [
+          999,
+          1179,
+          "一万六千道编程题与六千道科学题，"
+        ],
+        [
+          1179,
+          1395,
+          "接着让教师模型为每道题独立"
+        ],
+        [
+          1395,
+          1448,
+          "生成足足十六条完整推理回答。"
+        ],
+        [
+          1448,
+          1597,
+          "七万五千乘以十六，"
+        ],
+        [
+          1597,
+          1848,
+          "正好得出论文标题里那一百二十万条训练样本。"
+        ]
+      ]
+    },
+    {
+      "id": "repo_tasks",
+      "kind": "body",
+      "title": "真实仓库的任务工厂",
+      "apparatus": "repository-factory",
+      "frames": 1998,
+      "stableFrames": [
+        946,
+        1891
+      ],
+      "cues": {
+        "setup": 1089,
+        "verify": 1689,
+        "tasks": 1809,
+        "speechEnd": 1998
+      },
+      "beats": [
+        {
+          "cue": "setup",
+          "word": "setup agent",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verified bugs",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tasks",
+          "word": "50,000",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          34,
+          311,
+          "现在我们从纯数学问答跨入当下最滚烫的后训练主战场，"
+        ],
+        [
+          311,
+          617,
+          "智能体软件工程，不再只教模型吐几行零碎代码，"
+        ],
+        [
+          617,
+          752,
+          "而是训练它真刀真枪维护复杂代码库。"
+        ],
+        [
+          752,
+          998,
+          "2025 年的 SWE-smith 巧妙破解了真实任务稀缺难题，"
+        ],
+        [
+          998,
+          1110,
+          "先派自动化配置"
+        ],
+        [
+          1110,
+          1319,
+          "智能体进驻一百二十八个真实 GitHub 仓库，"
+        ],
+        [
+          1319,
+          1629,
+          "把环境依赖装到能正常跑通测试，再系统性地修改源码、"
+        ],
+        [
+          1629,
+          1738,
+          "例如主动注入经过验证的真实漏洞，"
+        ],
+        [
+          1738,
+          1998,
+          "一口气合成出约五万道可运行软件工程任务。"
+        ]
+      ]
+    },
+    {
+      "id": "old_dependencies",
+      "kind": "body",
+      "title": "历史仓库的依赖锁链",
+      "apparatus": "build-stack",
+      "frames": 1876,
+      "stableFrames": [
+        897,
+        1829
+      ],
+      "cues": {
+        "rewind": 857,
+        "missing": 1060,
+        "docker": 1221,
+        "swamp": 1349,
+        "bottleneck": 1747,
+        "speechEnd": 1876
+      },
+      "beats": [
+        {
+          "cue": "rewind",
+          "word": "two",
+          "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "missing",
+          "word": "dependency",
+          "wordFrame": 1060,
+          "kind": "highlight"
+        },
+        {
+          "cue": "docker",
+          "word": "Docker",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swamp",
+          "word": "swamp",
+          "wordFrame": 1349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bottleneck",
+          "word": "bottlenecked",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          189,
+          "可但凡亲手搭过智能体编程数据集的人，"
+        ],
+        [
+          189,
+          435,
+          "都深知 SWE-smith 背后潜伏着一场多么折磨人的"
+        ],
+        [
+          435,
+          544,
+          "系统噩梦，历史软件依赖。"
+        ],
+        [
+          544,
+          782,
+          "公网上绝大多数 GitHub 仓库压根没法开箱即跑，"
+        ],
+        [
+          782,
+          897,
+          "一旦要回滚到两年前某条历史拉取请求"
+        ],
+        [
+          897,
+          1049,
+          "对应的精确提交节点，逐个配齐过期依赖、"
+        ],
+        [
+          1049,
+          1388,
+          "维护成千上万份仓库专属容器镜像简直成了工程泥潭。"
+        ],
+        [
+          1388,
+          1580,
+          "想要在几十万条真实 GitHub 拉取请求上"
+        ],
+        [
+          1580,
+          1693,
+          "规模化生产智能体训练数据，"
+        ],
+        [
+          1693,
+          1876,
+          "一度被执行环境彻底卡死了脖子。"
+        ]
+      ]
+    },
+    {
+      "id": "without_execution",
+      "kind": "body",
+      "title": "执行反馈值多少",
+      "apparatus": "paired-bars",
+      "frames": 1871,
+      "stableFrames": [
+        880,
+        1792
+      ],
+      "cues": {
+        "withRun": 1224,
+        "noRun": 1512,
+        "gap": 1710,
+        "speechEnd": 1871
+      },
+      "beats": [
+        {
+          "cue": "withRun",
+          "word": "execution",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noRun",
+          "word": "banned",
+          "wordFrame": 1512,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "ten",
+          "wordFrame": 1710,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          214,
+          "转折来自 2026 年英伟达 SWE-Zero 论文"
+        ],
+        [
+          214,
+          302,
+          "一记令人拍案叫绝的洞见，"
+        ],
+        [
+          302,
+          450,
+          "当代顶级编程大模型肚子里"
+        ],
+        [
+          450,
+          565,
+          "已经内化了极其深厚的代码语义，"
+        ],
+        [
+          565,
+          742,
+          "哪怕彻底不许运行仓库代码，"
+        ],
+        [
+          742,
+          892,
+          "光靠阅读源码照样能解开绝大多数故障！"
+        ],
+        [
+          892,
+          1050,
+          "看他们在 SWE-bench Verified 上"
+        ],
+        [
+          1050,
+          1168,
+          "对 MiniMax-M2.5 的惊人对照，"
+        ],
+        [
+          1168,
+          1391,
+          "开放完整执行反馈时解决率是百分之八十点二，"
+        ],
+        [
+          1391,
+          1646,
+          "而彻底封禁代码执行后居然仍稳稳拿下百分之六十九点五，"
+        ],
+        [
+          1646,
+          1871,
+          "一行测试都没跑，落差竟然仅仅十点七个百分点！"
+        ]
+      ]
+    },
+    {
+      "id": "two_stage_trajectories",
+      "kind": "body",
+      "title": "从无执行蒸馏到有反馈精调",
+      "apparatus": "trajectory-filter",
+      "frames": 2001,
+      "stableFrames": [
+        958,
+        1708
+      ],
+      "cues": {
+        "zero": 378,
+        "ban": 1171,
+        "filter": 1273,
+        "feedback": 1626,
+        "speechEnd": 2001
+      },
+      "beats": [
+        {
+          "cue": "zero",
+          "word": "three hundred",
+          "wordFrame": 378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ban",
+          "word": "banning",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "word": "filtering",
+          "wordFrame": 1273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feedback",
+          "word": "execution-feedback",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          103,
+          "乘着这一发现，"
+        ],
+        [
+          103,
+          324,
+          "SWE-Zero 彻底绕开仓库专属容器编译地狱，"
+        ],
+        [
+          324,
+          479,
+          "依托 OpenHands 脚手架"
+        ],
+        [
+          479,
+          635,
+          "与 Qwen3-Coder-480B 教师模型，"
+        ],
+        [
+          635,
+          820,
+          "直接对着十五万条真实 GitHub 拉取请求"
+        ],
+        [
+          820,
+          946,
+          "一口气造出三十万条智能体轨迹，"
+        ],
+        [
+          946,
+          1163,
+          "只允许模型用基础文件检索与编辑工具读改源码、"
+        ],
+        [
+          1163,
+          1398,
+          "严禁运行 Python，并筛掉偷偷违纪执行的轨迹。"
+        ],
+        [
+          1398,
+          1583,
+          "紧接着第二阶段 SWE-Hero 再喂入"
+        ],
+        [
+          1583,
+          1749,
+          "一万三千条带真实执行反馈的精调轨迹，"
+        ],
+        [
+          1749,
+          2001,
+          "完美联姻了无执行的海量规模与真执行的扎实落地。"
+        ]
+      ]
+    },
+    {
+      "id": "twelve_million",
+      "kind": "body",
+      "title": "可执行与不可执行的题目合流",
+      "apparatus": "task-sieve",
+      "frames": 2145,
+      "stableFrames": [
+        970,
+        2103
+      ],
+      "cues": {
+        "first": 930,
+        "exec": 1248,
+        "other": 1410,
+        "both": 1590,
+        "million": 2052,
+        "speechEnd": 2145
+      },
+      "beats": [
+        {
+          "cue": "first",
+          "word": "twenty-one thousand",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exec",
+          "word": "thirty-two thousand",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "one hundred twenty thousand",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "SWE-Zero",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "twelve million",
+          "wordFrame": 2052,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          376,
+          "就在开课当天，这项无执行突破展现出了惊人的裂变威力。"
+        ],
+        [
+          376,
+          722,
+          "此前 SWE-rebench 从三千四百个仓库的"
+        ],
+        [
+          722,
+          881,
+          "约四十五万条拉取请求里"
+        ],
+        [
+          881,
+          1082,
+          "苦苦打捞出两万一千道可执行 Python 任务，"
+        ],
+        [
+          1082,
+          1198,
+          "而到了 SWE-rebench 二代，"
+        ],
+        [
+          1198,
+          1351,
+          "三万两千道可执行任务旁边"
+        ],
+        [
+          1351,
+          1529,
+          "还躺着足足十二万道没法跑通执行的任务。"
+        ],
+        [
+          1529,
+          1733,
+          "正因为 SWE-Zero 压根不在乎仓库能不能执行，"
+        ],
+        [
+          1733,
+          1960,
+          "当天刚刚发布的新数据集把两边全部照单全收，"
+        ],
+        [
+          1960,
+          2040,
+          "配合轻量编程模型一口气刷出了"
+        ],
+        [
+          2040,
+          2145,
+          "高达一千两百万条智能体轨迹！"
+        ]
+      ]
+    },
+    {
+      "id": "closing_end",
+      "kind": "body",
+      "title": "回到具体样本",
+      "apparatus": "sample-inspection",
+      "frames": 1937,
+      "stableFrames": [
+        895,
+        1531
+      ],
+      "cues": {
+        "html": 169,
+        "filter": 267,
+        "dedup": 322,
+        "mixing": 507,
+        "traces": 687,
+        "grungy": 1191,
+        "open": 1449,
+        "speechEnd": 1937
+      },
+      "beats": [
+        {
+          "cue": "html",
+          "word": "HTML",
+          "wordFrame": 169,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "word": "filtering",
+          "wordFrame": 267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dedup",
+          "word": "MinHash",
+          "wordFrame": 322,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixing",
+          "word": "mixing",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traces",
+          "word": "trajectory",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grungy",
+          "word": "grungy",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "open",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          231,
+          "退后一步俯瞰这两整堂数据大课，从网页正文抽取、"
+        ],
+        [
+          231,
+          450,
+          "模型打分过滤、MinHash 局部敏感哈希去重，"
+        ],
+        [
+          450,
+          625,
+          "一路到有限货架混合、模拟重复轮数，"
+        ],
+        [
+          625,
+          773,
+          "再到千万级轨迹的后训练合成，"
+        ],
+        [
+          773,
+          945,
+          "请记住数据工程最朴素的真相。"
+        ],
+        [
+          945,
+          1096,
+          "整齐的课堂蓝图往往把世界画得很干净，"
+        ],
+        [
+          1096,
+          1348,
+          "可实战里的数据工作其实琐碎糙杂、高度依赖具体领域，"
+        ],
+        [
+          1348,
+          1545,
+          "而且只要你还没亲手点开具体样本用肉眼逐条审视，"
+        ],
+        [
+          1545,
+          1621,
+          "这份活儿就永远不算完工。"
+        ],
+        [
+          1621,
+          1864,
+          "希望这两讲已经为你勾勒出完整的数据全景地图。"
+        ],
+        [
+          1864,
+          1937,
+          "今天这节课就到这里。"
+        ]
+      ],
+      "holdFrames": 90
+    }
+  ]
+}

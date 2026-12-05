@@ -1,0 +1,1227 @@
+{
+  "title": "哪些数据值得再读：从网页过滤、MinHash 去重到混合与后训练",
+  "lecture": 14,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "l14-40m-act3",
+  "scenes": [
+    {
+      "id": "two_addresses",
+      "kind": "body",
+      "title": "镜像与派生仓库",
+      "apparatus": "镜像地址汇流与文件目录矩阵",
+      "frames": 2050,
+      "stableFrames": [
+        964,
+        1742
+      ],
+      "cues": {
+        "mirrors": 777,
+        "bytes": 1094,
+        "fork": 1605,
+        "edit": 1701,
+        "speechEnd": 2050
+      },
+      "beats": [
+        {
+          "cue": "mirrors",
+          "word": "mirror",
+          "wordFrame": 777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "byte-for-byte",
+          "wordFrame": 1094,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fork",
+          "word": "fork",
+          "wordFrame": 1605,
+          "kind": "highlight"
+        },
+        {
+          "cue": "edit",
+          "word": "edit",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          7,
+          189,
+          "现在语料已经抽完正文、过完质量筛子，"
+        ],
+        [
+          189,
+          431,
+          "但第三幕我们要揪出一头依然潜伏其中的算力吞金兽，"
+        ],
+        [
+          431,
+          511,
+          "重复文本。"
+        ],
+        [
+          511,
+          600,
+          "重复主要分两大阵营。"
+        ],
+        [
+          600,
+          767,
+          "第一阵营是完全一模一样的精确副本，"
+        ],
+        [
+          767,
+          994,
+          "头号大户便是互联网镜像站，比如古登堡镜像目录，"
+        ],
+        [
+          994,
+          1112,
+          "镜像站存在的全部意义就是"
+        ],
+        [
+          1112,
+          1270,
+          "在不同网址上托管一字不差的拷贝，"
+        ],
+        [
+          1270,
+          1499,
+          "而朴素爬虫只会勤勤恳恳一遍遍全抓下来。"
+        ],
+        [
+          1499,
+          1790,
+          "同理，开发者每派生一个 GitHub 仓库只改两份文件，"
+        ],
+        [
+          1790,
+          2050,
+          "余下九成九的文件其实全是换了地址的精确复制品。"
+        ]
+      ]
+    },
+    {
+      "id": "shared_passage",
+      "kind": "body",
+      "title": "整页不等，片段相同",
+      "apparatus": "许可证、标点和广告词槽",
+      "frames": 2080,
+      "stableFrames": [
+        979,
+        1768
+      ],
+      "cues": {
+        "license": 597,
+        "comma": 1437,
+        "swap": 1773,
+        "miss": 1989,
+        "speechEnd": 2080
+      },
+      "beats": [
+        {
+          "cue": "license",
+          "word": "The",
+          "wordFrame": 597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comma",
+          "word": "comma",
+          "wordFrame": 1437,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "Canada",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "miss",
+          "word": "misses",
+          "wordFrame": 1989,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          347,
+          "更棘手的则是第二阵营，近似重复，它们并非整站镜像，"
+        ],
+        [
+          347,
+          579,
+          "却反复夹带相同段落或仅仅相差寥寥几个词元。"
+        ],
+        [
+          579,
+          873,
+          "MIT 开源协议、网站条款以及千篇一律的页眉页脚，"
+        ],
+        [
+          873,
+          1092,
+          "原封不动地嵌在数百万张本不相同的网页里。"
+        ],
+        [
+          1092,
+          1308,
+          "经典十亿词基准里就躺着大量"
+        ],
+        [
+          1308,
+          1462,
+          "只差一个逗号的双胞胎新闻句，"
+        ],
+        [
+          1462,
+          1723,
+          "而劣质广告模板更会把同一段推销文案复制几千遍，"
+        ],
+        [
+          1723,
+          1866,
+          "仅仅把加拿大换成美国。"
+        ],
+        [
+          1866,
+          1974,
+          "如果只拿整页一字不差去查重，"
+        ],
+        [
+          1974,
+          2080,
+          "这些漏网之鱼全都会逍遥法外。"
+        ]
+      ]
+    },
+    {
+      "id": "sixty_one_thousand",
+      "kind": "body",
+      "title": "C4 中的 61,036 次重复",
+      "apparatus": "C4 商品记录与审计计数器",
+      "frames": 1969,
+      "stableFrames": [
+        924,
+        1674
+      ],
+      "cues": {
+        "blurb": 703,
+        "count": 984,
+        "weird": 1593,
+        "speechEnd": 1969
+      },
+      "beats": [
+        {
+          "cue": "blurb",
+          "word": "wedding-party",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "sixty-one",
+          "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weird",
+          "word": "weird",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          30,
+          128,
+          "想亲眼见识为什么永远必须抽检真实数据吗，"
+        ],
+        [
+          128,
+          272,
+          "看一眼 C4 语料著名审计里翻出的奇观。"
+        ],
+        [
+          272,
+          438,
+          "一段荒诞无比的商品文案，"
+        ],
+        [
+          438,
+          769,
+          "本是婚礼派对措辞却莫名其妙挂在防毒面具商品页上，"
+        ],
+        [
+          769,
+          1206,
+          "竟然在 C4 数据集里反复出现了足足六万一千零三十六次！"
+        ],
+        [
+          1206,
+          1289,
+          "想象一下让你的大模型"
+        ],
+        [
+          1289,
+          1487,
+          "把同一段离奇商品简介死记硬背六万一千遍。"
+        ],
+        [
+          1487,
+          1664,
+          "真实的互联网就是如此光怪陆离，"
+        ],
+        [
+          1664,
+          1969,
+          "而去重正是防止古怪模板劫持训练循环的唯一防线。"
+        ]
+      ]
+    },
+    {
+      "id": "reuse_and_leakage",
+      "kind": "body",
+      "title": "去重的收益",
+      "apparatus": "算力、记忆与留出评测护盾",
+      "frames": 2097,
+      "stableFrames": [
+        991,
+        1782
+      ],
+      "cues": {
+        "strip": 529,
+        "curb": 979,
+        "scrub": 1865,
+        "speechEnd": 2097
+      },
+      "beats": [
+        {
+          "cue": "strip",
+          "word": "stripping",
+          "wordFrame": 529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curb",
+          "word": "curbs",
+          "wordFrame": 979,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scrub",
+          "word": "scrub",
+          "wordFrame": 1865,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          33,
+          129,
+          "把这些重复副本彻底清理出去，"
+        ],
+        [
+          129,
+          285,
+          "能一口气换来三大硬核收益。"
+        ],
+        [
+          285,
+          426,
+          "头一号是训练效率，"
+        ],
+        [
+          426,
+          611,
+          "砍掉冗余拷贝能"
+        ],
+        [
+          611,
+          834,
+          "在几乎不损失真实信息量的前提下大幅精简数据集，"
+        ],
+        [
+          834,
+          891,
+          "省下天量 GPU 算力。"
+        ],
+        [
+          891,
+          1074,
+          "第二，去重能大幅压低逐字死记硬背的概率，"
+        ],
+        [
+          1074,
+          1303,
+          "防止某段受版权保护或含个人隐私的文字因反复出现数百次"
+        ],
+        [
+          1303,
+          1478,
+          "而被模型原样背出来。"
+        ],
+        [
+          1478,
+          1858,
+          "第三则是去重的近亲去污染，动用完全相同的比对利器，"
+        ],
+        [
+          1858,
+          2097,
+          "把留出评测考题干干净净清出训练池。"
+        ]
+      ]
+    },
+    {
+      "id": "unit_match_action",
+      "kind": "body",
+      "title": "单位、匹配与动作",
+      "apparatus": "设计选择器、并行轨道与比对三角阵",
+      "frames": 2024,
+      "stableFrames": [
+        967,
+        1720
+      ],
+      "cues": {
+        "unit": 393,
+        "match": 711,
+        "action": 1077,
+        "linear": 1455,
+        "pairs": 1689,
+        "speechEnd": 2024
+      },
+      "beats": [
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "match",
+          "wordFrame": 711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "action",
+          "word": "action",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "filtering",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairs",
+          "word": "compare",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          104,
+          "动手写算法之前，"
+        ],
+        [
+          104,
+          325,
+          "先理清任意去重管线必须敲定的三大设计维度。"
+        ],
+        [
+          325,
+          480,
+          "第一定单位，你是按整篇文档、"
+        ],
+        [
+          480,
+          582,
+          "按自然段还是按单句来查重。"
+        ],
+        [
+          582,
+          792,
+          "第二定匹配规则，是要求一字不差完全相等、"
+        ],
+        [
+          792,
+          996,
+          "共享某个公共片段，还是看重叠子项比例超过阈值。"
+        ],
+        [
+          996,
+          1225,
+          "第三定动作，撞上重复组后是统统删光，"
+        ],
+        [
+          1225,
+          1361,
+          "还是精准留下一份代表副本。"
+        ],
+        [
+          1361,
+          1620,
+          "跟逐页独立打分、天然线性并行的质量过滤不同，"
+        ],
+        [
+          1620,
+          1804,
+          "去重本质上要把文档两两互比，"
+        ],
+        [
+          1804,
+          2024,
+          "在互联网规模下朴素的平方级两两比对根本无从谈起。"
+        ]
+      ]
+    },
+    {
+      "id": "small_fingerprint",
+      "kind": "body",
+      "title": "定长整数指纹",
+      "apparatus": "加密锁与哈希表计算槽",
+      "frames": 2159,
+      "stableFrames": [
+        1003,
+        1835
+      ],
+      "cues": {
+        "compact": 453,
+        "crypto": 1036,
+        "fast": 1360,
+        "hello": 1577,
+        "speechEnd": 2159
+      },
+      "beats": [
+        {
+          "cue": "compact",
+          "word": "compact",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crypto",
+          "word": "heavy cryptographic",
+          "wordFrame": 1036,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "blazing-fast",
+          "wordFrame": 1360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hello",
+          "word": "lowercase hello",
+          "wordFrame": 1577,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          170,
+          "为了把这道平方级高墙砸成线性时间，"
+        ],
+        [
+          170,
+          328,
+          "算法学界递给我们一件利器，哈希函数，"
+        ],
+        [
+          328,
+          619,
+          "把任意长度的字符串压成一枚短小定长的整数指纹。"
+        ],
+        [
+          619,
+          861,
+          "两个不同输入撞上同一个哈希值就叫哈希碰撞。"
+        ],
+        [
+          861,
+          1230,
+          "务必要分清两大哈希家族，一类是用于密码学与比特币、"
+        ],
+        [
+          1230,
+          1340,
+          "死守极强抗碰撞性却偏慢的加密哈希如 SHA-256，"
+        ],
+        [
+          1340,
+          1452,
+          "另一类则是为分布式哈希表"
+        ],
+        [
+          1452,
+          1562,
+          "而生的极速非加密哈希如 MurmurHash3，"
+        ],
+        [
+          1562,
+          1910,
+          "它把小写 hello 映成 613153351，"
+        ],
+        [
+          1910,
+          2159,
+          "在海量数据分组里偶尔撞一次键绝非世界末日。"
+        ]
+      ]
+    },
+    {
+      "id": "hello_groups",
+      "kind": "body",
+      "title": "6 串输入与 5 个唯一输出",
+      "apparatus": "带符号键分组交换机",
+      "frames": 2013,
+      "stableFrames": [
+        976,
+        1711
+      ],
+      "cues": {
+        "helloCaps": 335,
+        "lower": 491,
+        "there": 564,
+        "again": 672,
+        "hi": 726,
+        "bye": 783,
+        "shuffle": 798,
+        "keep": 1008,
+        "verify": 1625,
+        "speechEnd": 2013
+      },
+      "beats": [
+        {
+          "cue": "helloCaps",
+          "word": "Hello",
+          "wordFrame": 335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lower",
+          "word": "lowercase",
+          "wordFrame": 491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "there",
+          "word": "there",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "again",
+          "word": "again",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hi",
+          "word": "hi",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bye",
+          "word": "bye",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shuffle",
+          "word": "Hash",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "word": "retain",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verify",
+          "wordFrame": 1625,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          174,
+          "在咱们课堂的六个字符串算例上，"
+        ],
+        [
+          174,
+          335,
+          "看看 MapReduce 风格的精确去重如何运转，"
+        ],
+        [
+          335,
+          542,
+          "输入依次是带感叹号的 Hello、小写 hello、"
+        ],
+        [
+          542,
+          798,
+          "hello there、再次出现的小写 hello、hi 和 bye。"
+        ],
+        [
+          798,
+          1105,
+          "给每个串算哈希、跨多机按键归组，每组只留首项，"
+        ],
+        [
+          1105,
+          1268,
+          "六个输入干脆利落地缩成五个唯一输出，"
+        ],
+        [
+          1268,
+          1456,
+          "同时把大小写与标点不同的变体区分开。"
+        ],
+        [
+          1456,
+          1625,
+          "若绝不容许哈希碰撞误删，"
+        ],
+        [
+          1625,
+          1812,
+          "只需在极小同键桶内再核对一遍原串。"
+        ],
+        [
+          1812,
+          2013,
+          "不过精确哈希终究抓不住任何近似副本。"
+        ]
+      ]
+    },
+    {
+      "id": "seen_before",
+      "kind": "question",
+      "title": "这段话以前见过吗？",
+      "apparatus": "段落流与定长共享位表",
+      "frames": 1495,
+      "stableFrames": [
+        718,
+        1271
+      ],
+      "cues": {
+        "stream": 396,
+        "seen": 648,
+        "bits": 1044,
+        "speechEnd": 1495
+      },
+      "beats": [
+        {
+          "cue": "stream",
+          "word": "streaming",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seen",
+          "word": "membership",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bits",
+          "word": "tiny",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          150,
+          "在跨向近似去重之前，"
+        ],
+        [
+          150,
+          329,
+          "先停下来赏析随课代码里一颗经典的内存压缩明珠。"
+        ],
+        [
+          329,
+          599,
+          "假设你正从磁盘流式扫过几十亿个段落，"
+        ],
+        [
+          599,
+          672,
+          "只想要一个飞快的成员查询器，"
+        ],
+        [
+          672,
+          743,
+          "告诉你眼前这段话以前到底见没见过，"
+        ],
+        [
+          743,
+          982,
+          "却绝不想把海量原文甚至所有六十四位哈希全塞爆内存。"
+        ],
+        [
+          982,
+          1201,
+          "区区一张由多个高速哈希共享的微小比特位表，"
+        ],
+        [
+          1201,
+          1339,
+          "究竟如何用常数级极小内存回答见没见过，"
+        ],
+        [
+          1339,
+          1495,
+          "又为此主动接受了哪一种单边误差？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "bloom_asymmetry",
+      "kind": "body",
+      "title": "布隆过滤器的单边误差",
+      "apparatus": "双哈希插入与查询总线",
+      "frames": 1905,
+      "stableFrames": [
+        889,
+        1619
+      ],
+      "cues": {
+        "insert": 549,
+        "absent": 963,
+        "possible": 1287,
+        "speechEnd": 1905
+      },
+      "beats": [
+        {
+          "cue": "insert",
+          "word": "Inserting",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "absent",
+          "word": "zero",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "possible",
+          "word": "one",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          242,
+          "答案正是 1970 年诞生的布隆过滤器。"
+        ],
+        [
+          242,
+          532,
+          "准备一张全零初始化的 m 位比特表和 k 个独立哈希函数。"
+        ],
+        [
+          532,
+          734,
+          "插入一项时，把它算出的 k 个哈希位全部点亮为一。"
+        ],
+        [
+          734,
+          984,
+          "查询时回头查这 k 个位置，只要哪怕有一位还暗着是零，"
+        ],
+        [
+          984,
+          1205,
+          "就百分之百铁定它从未出现过，零漏报！"
+        ],
+        [
+          1205,
+          1384,
+          "反之若 k 位全亮，它大概率出现过，"
+        ],
+        [
+          1384,
+          1512,
+          "但也可能是之前别的词碰巧把这几个共享位全点亮了，"
+        ],
+        [
+          1512,
+          1597,
+          "从而产生误报，"
+        ],
+        [
+          1597,
+          1812,
+          "正如八位演示里加到两个哈希就能排除 who，"
+        ],
+        [
+          1812,
+          1905,
+          "而 what 仍会撞灯通过。"
+        ]
+      ]
+    },
+    {
+      "id": "bloom_rate",
+      "kind": "body",
+      "title": "位表填充与误报率",
+      "apparatus": "期望位占用与对数误报率曲线",
+      "frames": 1733,
+      "stableFrames": [
+        835,
+        1473
+      ],
+      "cues": {
+        "zero": 573,
+        "falseRate": 963,
+        "few": 1353,
+        "many": 1551,
+        "speechEnd": 1733
+      },
+      "beats": [
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "falseRate",
+          "word": "probability",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "few",
+          "word": "few",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "many",
+          "word": "many",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          60,
+          "更妙的是，"
+        ],
+        [
+          60,
+          250,
+          "布隆过滤器的误报率服从一条极其清澈的闭合解析公式。"
+        ],
+        [
+          250,
+          378,
+          "往 m 位比特表里"
+        ],
+        [
+          378,
+          491,
+          "用 k 个独立均匀哈希写入 n 个不同元素后，"
+        ],
+        [
+          491,
+          571,
+          "任意固定一位至今仍保持为零的概率"
+        ],
+        [
+          571,
+          660,
+          "是一减 m 分之一的 k n 次方，"
+        ],
+        [
+          660,
+          776,
+          "非常精准地近似为自然底数的负 k n 除 m 次方。"
+        ],
+        [
+          776,
+          891,
+          "于是新查询的 k 个探测位"
+        ],
+        [
+          891,
+          1024,
+          "全部撞上亮灯的假阳性误报概率，"
+        ],
+        [
+          1024,
+          1251,
+          "近似为一减去这个指数项整体的 k 次方。"
+        ],
+        [
+          1251,
+          1495,
+          "细品这里的精妙平衡，哈希函数太少容易单点撞灯，"
+        ],
+        [
+          1495,
+          1733,
+          "哈希太多又会把整张位表迅速填满成全一。"
+        ]
+      ]
+    },
+    {
+      "id": "bloom_optimum",
+      "kind": "body",
+      "title": "误报曲线的最低点",
+      "apparatus": "最优哈希数与 Dolma 目标",
+      "frames": 2074,
+      "stableFrames": [
+        991,
+        1763
+      ],
+      "cues": {
+        "optimum": 390,
+        "half": 621,
+        "power": 891,
+        "sample": 1019,
+        "integer": 1425,
+        "rate": 1629,
+        "dolma": 1749,
+        "speechEnd": 2074
+      },
+      "beats": [
+        {
+          "cue": "optimum",
+          "word": "k equals",
+          "wordFrame": 390,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "roughly half",
+          "wordFrame": 621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "one-half",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "Plug",
+          "wordFrame": 1019,
+          "kind": "highlight"
+        },
+        {
+          "cue": "integer",
+          "word": "integer",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "zero point eight two",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dolma",
+          "word": "Dolma",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          303,
+          "在固定的单位元素比特预算下对这个公式求极值，"
+        ],
+        [
+          303,
+          593,
+          "最优哈希数恰好落在 m 除 n 乘以二的自然对数，"
+        ],
+        [
+          593,
+          748,
+          "此时整张位表恰好约有一半位被点亮，"
+        ],
+        [
+          748,
+          991,
+          "而总误报率干脆利落地缩成二分之一的 k 次方！"
+        ],
+        [
+          991,
+          1401,
+          "代入一千位存一百项来复算，连续最优值接近六点九三，"
+        ],
+        [
+          1401,
+          1724,
+          "取实用整数七就能把误报率压到约百分之零点八二，"
+        ],
+        [
+          1724,
+          1791,
+          "而 Dolma 工程里甚至"
+        ],
+        [
+          1791,
+          1929,
+          "把段落布隆过滤器直接配到了"
+        ],
+        [
+          1929,
+          2074,
+          "十的负十五次方级别极低误报率。"
+        ]
+      ]
+    },
+    {
+      "id": "missing_sentences",
+      "kind": "body",
+      "title": "文档中段的断层",
+      "apparatus": "滑动句窗、剪刀与接缝",
+      "frames": 2154,
+      "stableFrames": [
+        995,
+        1831
+      ],
+      "cues": {
+        "slide": 567,
+        "same": 1117,
+        "rip": 1273,
+        "scar": 1519,
+        "near": 1767,
+        "speechEnd": 2154
+      },
+      "beats": [
+        {
+          "cue": "slide",
+          "word": "sliding",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "three",
+          "wordFrame": 1117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rip",
+          "word": "rips",
+          "wordFrame": 1273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scar",
+          "word": "continuity",
+          "wordFrame": 1519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "near",
+          "word": "near-duplicate",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          206,
+          "回到真实工程里的精确字符串去重，"
+        ],
+        [
+          206,
+          473,
+          "还记得谷歌 C4 当年怎么做的吗，它没有按整页比对，"
+        ],
+        [
+          473,
+          699,
+          "而是按连续三句的滑动窗口做精确匹配，"
+        ],
+        [
+          699,
+          823,
+          "撞上重复就把其余副本统统删掉只留一份。"
+        ],
+        [
+          823,
+          996,
+          "细想一下这个做法留下的诡异后遗症，"
+        ],
+        [
+          996,
+          1208,
+          "只要两篇文章中间撞上了三句相同的话，"
+        ],
+        [
+          1208,
+          1447,
+          "C4 就会硬生生把第二篇文章中间那三句挖走，"
+        ],
+        [
+          1447,
+          1704,
+          "在幸存的上下句之间扯出一道生硬的语篇断层。"
+        ],
+        [
+          1704,
+          1873,
+          "要想在不把文章撕出窟窿的前提下"
+        ],
+        [
+          1873,
+          1997,
+          "干脆揪出整篇近似重复文档，"
+        ],
+        [
+          1997,
+          2154,
+          "第四幕我们正式请出 Jaccard 与 MinHash。"
+        ]
+      ]
+    }
+  ]
+}
