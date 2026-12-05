@@ -87,6 +87,6 @@ export function verdict(g: Stage, b: Clock) {
   }
   g.path([[866,547],[902,547],[902,591],[1188,591],[1188,687],[986,687],[986,714]],P.coral,1.8,.42+.58*impact,true);
   g.glass([516,725,940,81],P.coral,.5+.5*impact);
-  anchor(g,'工具错配 · Wrong Hammer',990,636,24,.56+.44*impact,P.coral);
+  anchor(g,'工具错配 · Wrong Hammer',990,646,24,.56+.44*impact,P.coral);
   ink(g,'DPO 可迭代在线；单答裁决仍缺少偏好对。',986,765,29,P.gloss,on(b,'iterative',72));
 }

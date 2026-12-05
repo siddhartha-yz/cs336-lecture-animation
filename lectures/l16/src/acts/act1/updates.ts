@@ -34,9 +34,9 @@ export function reinforce(g: Stage, b: Clock) {
     g.line([1450,y,1450,endY],col,5,1,true,true);
     tile(g,1510,endY,38,8,col);
   }
-  g.path([[1286,623],[1286,781],[1598,781],[1598,620]],P.green,1.8,.58+.42*weight,true);
-  anchor(g,'正负加权 · Signed Weight R',1086,748,22,.7+.3*weight);
-  anchor(g,'加权微调 · Weighted SFT',1472,748,22,.6+.4*on(b,'sft'));
+  g.path([[1315,695],[1315,785],[1625,785],[1625,695]],P.green,1.8,.58+.42*weight,true);
+  anchor(g,'正负加权 · Signed Weight R',1086,746,22,.7+.3*weight);
+  anchor(g,'加权微调 · Weighted SFT',1470,746,22,.6+.4*on(b,'sft'));
 }
 
 export function reuse(g: Stage, b: Clock) {

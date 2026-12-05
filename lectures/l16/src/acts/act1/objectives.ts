@@ -37,7 +37,7 @@ export function checker(g: Stage, b: Clock) {
   g.line([1255,495,1332,495],P.green,3,.65+.35*example,true);
   g.glass([1357,425,299,139],P.green,.5+.5*example);
   g.path([[1455,495],[1488,525],[1556,455]],P.green,8,checked,true);
-  anchor(g,'离散几何反例 · Erdős Counterexample',1478,643,22,.45+.55*example);
+  anchor(g,'离散几何反例 · Erdős Counterexample',1512,643,22,.45+.55*example);
 }
 
 export function proxy(g: Stage, b: Clock) {
@@ -64,8 +64,8 @@ export function proxy(g: Stage, b: Clock) {
   for(let r=0;r<8;r++) for(let c=0;c<2;c++)
     tile(g,wallX+36*c+(r%2)*13,324+r*44,32,38,P.coral,.34+.66*barrier);
   anchor(g,'标注瓶颈 · Annotation Bottleneck',1490,217,22,.65+.35*barrier);
-  anchor(g,'正则极限 · KL Only Delays',1513,694,22,.55+.45*brake);
-  g.path([[1596,590],[1649,590],[1649,754],[1350,754],[1350,671]],P.blue,1.8,.55+.45*brake,true);
+  anchor(g,'正则极限 · KL Only Delays',1505,694,22,.55+.45*brake);
+  g.path([[1596,590],[1688,590],[1688,754],[1338,754],[1338,671]],P.blue,1.8,.55+.45*brake,true);
   g.line([1410,578,1624,578],P.blue,4,.8);
   tile(g,mix(1422,1608,brake),578,21,44,P.lightCyan);
 }
