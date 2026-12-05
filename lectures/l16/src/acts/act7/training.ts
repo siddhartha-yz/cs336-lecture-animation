@@ -21,7 +21,7 @@ export function repository(g:Stage,b:Clock){
   anchor(g,'仓库串联 · ~600B Repo Tokens',865,605,38,mix(.54,1,scale));
   // PR retrieval taps a particular seam in the same repository and rejoins the model.
   glassLabel(g,[244,682,112,60],'PR',P.green,30);
-  wire(g,[[356,712],[540,712],[540,648],[633,648],[633,548]],P.green,b.frame,retrieve,.12);
+  wire(g,[[356,712],[490,712],[490,548]],P.green,b.frame,retrieve,.12);
   wire(g,[[1282,550],[1282,712],[1595,712],[1595,562]],P.green,b.frame,retrieve,.51);
   anchor(g,'上下文检索 · PR Repo Retrieval',922,716,30,mix(.55,1,retrieve));
 }

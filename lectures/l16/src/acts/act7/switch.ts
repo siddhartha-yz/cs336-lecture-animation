@@ -8,8 +8,8 @@ function pair(g:Stage,a:number){
 
 export function question(g:Stage,b:Clock){
   const lift=enter(b,'student',93),toggle=enter(b,'toggle'),route=enter(b,'route'),one=enter(b,'one');
-  const cardY=mix(324,199,lift),cardH=mix(124,69,lift);
-  anchor(g,'3 大主旨 · Reward, GRPO, Smooth RLVR',960,cardY-cardH/2-49,31);
+  const cardY=mix(206,199,lift),cardH=mix(88,69,lift);
+  anchor(g,'3 大主旨 · Reward, GRPO, Smooth RLVR',960,cardY-cardH/2-44,31);
   [
     ['防作弊奖励','reward',P.gold],['GRPO 更新','grpo',P.lightCyan],['RLVR 更平滑','smooth',P.green],
   ].forEach(([label,cue,color],i)=>{
