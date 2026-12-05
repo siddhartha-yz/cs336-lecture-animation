@@ -1,0 +1,9816 @@
+{
+  "title": "只验答案，模型怎样学会推理？从 GRPO 到智能体",
+  "lecture": 16,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "erdos_and_the_checker",
+      "kind": "body",
+      "title": "从对话到可验证反例",
+      "apparatus": "lanes",
+      "frames": 1912,
+      "stableFrames": [
+        1398,
+        1748
+      ],
+      "cues": {
+        "rlvr": 516,
+        "thinking": 1056,
+        "counterexample": 1332,
+        "chat": 1548,
+        "chains": 1686,
+        "speechEnd": 1912
+      },
+      "beats": [
+        {
+          "cue": "rlvr",
+          "word": "RLVR",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thinking",
+          "word": "thinking",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counterexample",
+          "word": "counterexample",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chat",
+          "word": "ChatGPT",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chains",
+          "word": "chains",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          15,
+          247,
+          "欢迎回到斯坦福 CS336 第十六讲，"
+        ],
+        [
+          247,
+          368,
+          "这是后训练系列的第二课，"
+        ],
+        [
+          368,
+          807,
+          "我们将从 SFT 与 RLHF 迈入可验证奖励强化学习 RLVR。"
+        ],
+        [
+          807,
+          915,
+          "这一课来得正是时候，"
+        ],
+        [
+          915,
+          1138,
+          "OpenAI 刚刚宣布旗下思考模型构造出一个具体反例，"
+        ],
+        [
+          1138,
+          1360,
+          "攻克了一道著名的 Erdős 离散几何开放难题。"
+        ],
+        [
+          1360,
+          1582,
+          "在指令微调与 RLHF 造就出 ChatGPT 之后，"
+        ],
+        [
+          1582,
+          1731,
+          "现代思考模型靠极长的思维链，"
+        ],
+        [
+          1731,
+          1912,
+          "正在正面啃下可验证的数学与编程难题。"
+        ]
+      ]
+    },
+    {
+      "id": "one_judge_many_updates",
+      "kind": "body",
+      "title": "算力推开的剪刀差",
+      "apparatus": "lanes",
+      "frames": 1581,
+      "stableFrames": [
+        987,
+        1537
+      ],
+      "cues": {
+        "overopt": 337,
+        "annotation": 873,
+        "regularize": 1285,
+        "quality": 1553,
+        "speechEnd": 1581
+      },
+      "beats": [
+        {
+          "cue": "overopt",
+          "word": "overoptimization",
+          "wordFrame": 337,
+          "kind": "highlight"
+        },
+        {
+          "cue": "annotation",
+          "word": "annotation",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regularize",
+          "word": "regularize",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "quality",
+          "wordFrame": 1553,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          173,
+          "回想一下第十五讲结尾留下的那丝遗憾："
+        ],
+        [
+          173,
+          423,
+          "标准 RLHF 终究会撞上一堵叫作奖励模型过度优化的硬墙。"
+        ],
+        [
+          423,
+          651,
+          "人类偏好数据确实极具价值，我们据它训出奖励模型，"
+        ],
+        [
+          651,
+          747,
+          "再对着这位代理裁判跑强化学习。"
+        ],
+        [
+          747,
+          964,
+          "可整套流程从根子上卡死在标注瓶颈上，"
+        ],
+        [
+          964,
+          1029,
+          "因为你根本没法"
+        ],
+        [
+          1029,
+          1169,
+          "把算力源源不断地砸进同一个代理奖励模型。"
+        ],
+        [
+          1169,
+          1329,
+          "无论你把正则调得多精细，只要优化不断加码，"
+        ],
+        [
+          1329,
+          1485,
+          "模型迟早会过拟合代理裁判的漏洞，"
+        ],
+        [
+          1485,
+          1581,
+          "反倒拉垮真实输出质量。"
+        ]
+      ]
+    },
+    {
+      "id": "a_game_has_an_endpoint",
+      "kind": "body",
+      "title": "有终点的搜索",
+      "apparatus": "lanes",
+      "frames": 1755,
+      "stableFrames": [
+        975,
+        1680
+      ],
+      "cues": {
+        "win": 525,
+        "compute": 735,
+        "improves": 933,
+        "algorithms": 1515,
+        "reports": 1725,
+        "speechEnd": 1755
+      },
+      "beats": [
+        {
+          "cue": "win",
+          "word": "win-or-loss",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "improves",
+          "word": "improves",
+          "wordFrame": 933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "algorithms",
+          "word": "algorithms",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reports",
+          "word": "reports",
+          "wordFrame": 1725,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          127,
+          "对坚信强化学习潜力的研究者而言，"
+        ],
+        [
+          127,
+          346,
+          "比起 AlphaGo 那样的突破，代理天花板实在令人憋屈。"
+        ],
+        [
+          346,
+          512,
+          "在围棋里，你优化的正是我们真正想要的最终目标，"
+        ],
+        [
+          512,
+          676,
+          "棋盘胜负规则滴水不漏、毫无模糊地带。"
+        ],
+        [
+          676,
+          849,
+          "只要源源不断投入算力、让目标分数攀升，"
+        ],
+        [
+          849,
+          1125,
+          "智能体就货真价实地变强，这粗略上把学习转向了搜索，"
+        ],
+        [
+          1125,
+          1193,
+          "尽管两者没有绝对界线。"
+        ],
+        [
+          1193,
+          1391,
+          "形式数学与可检验的自然语言数学恰恰带来同样契机，"
+        ],
+        [
+          1391,
+          1580,
+          "所以今天我们先拆解核心算法，"
+        ],
+        [
+          1580,
+          1755,
+          "再去精读重磅开源技术报告。"
+        ]
+      ]
+    },
+    {
+      "id": "reward_weights_the_logprob",
+      "kind": "body",
+      "title": "奖励给梯度定方向",
+      "apparatus": "lanes",
+      "frames": 1782,
+      "stableFrames": [
+        1208,
+        1640
+      ],
+      "cues": {
+        "identity": 525,
+        "sample": 987,
+        "reward": 1047,
+        "sft": 1425,
+        "positive": 1491,
+        "negative": 1551,
+        "speechEnd": 1782
+      },
+      "beats": [
+        {
+          "cue": "identity",
+          "word": "identity",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "expectation",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "word": "reward",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "word": "positive",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "negative",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          227,
+          "我们直接切入核心算法基础，先重温一遍 PPO，"
+        ],
+        [
+          227,
+          426,
+          "因为 PPO 足够绕人，回头再看第二遍绝对物超所值。"
+        ],
+        [
+          426,
+          669,
+          "在语言模型强化学习里，最必须牢牢记住的一条恒等式，"
+        ],
+        [
+          669,
+          826,
+          "就是 REINFORCE 策略梯度技巧。"
+        ],
+        [
+          826,
+          969,
+          "期望奖励的梯度，"
+        ],
+        [
+          969,
+          1089,
+          "恰好等于奖励 R 乘以"
+        ],
+        [
+          1089,
+          1301,
+          "对数概率 log pi theta 梯度在当前策略采样下的期望。"
+        ],
+        [
+          1301,
+          1455,
+          "每一步更新都像带权重的 SFT，"
+        ],
+        [
+          1455,
+          1582,
+          "只不过权重 R 既可为正也可为负，"
+        ],
+        [
+          1582,
+          1782,
+          "今天整堂课的算法都从这条核心公式生长出来。"
+        ]
+      ]
+    },
+    {
+      "id": "yesterday_sampled_today_scores",
+      "kind": "body",
+      "title": "同一条轨迹上的更新",
+      "apparatus": "lanes",
+      "frames": 1936,
+      "stableFrames": [
+        956,
+        1823
+      ],
+      "cues": {
+        "fresh": 183,
+        "expensive": 577,
+        "reuse": 735,
+        "updates": 891,
+        "workhorse": 1189,
+        "walking": 1651,
+        "five": 1845,
+        "speechEnd": 1936
+      },
+      "beats": [
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 183,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expensive",
+          "word": "expensive",
+          "wordFrame": 577,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "word": "reuse",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "updates",
+          "word": "updates",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "workhorse",
+          "word": "workhorse",
+          "wordFrame": 1189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "walking",
+          "word": "walking",
+          "wordFrame": 1651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "five",
+          "word": "Five",
+          "wordFrame": 1845,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          302,
+          "纯同策略梯度逼着我们在每一次参数更新之前，"
+        ],
+        [
+          302,
+          435,
+          "都得重新从策略里采样出一批全新回答。"
+        ],
+        [
+          435,
+          599,
+          "既然自回归采样极其昂贵，"
+        ],
+        [
+          599,
+          729,
+          "TRPO 和 PPO 的核心诉求就是"
+        ],
+        [
+          729,
+          941,
+          "把采出来的轨迹复用上好几步梯度更新。"
+        ],
+        [
+          941,
+          1051,
+          "哪怕你之前没修过强化学习课，"
+        ],
+        [
+          1051,
+          1167,
+          "也该知道 PPO 一直是深度强化学习"
+        ],
+        [
+          1167,
+          1451,
+          "应对高维状态与动作空间的中流砥柱。"
+        ],
+        [
+          1451,
+          1581,
+          "早年 OpenAI 正是"
+        ],
+        [
+          1581,
+          1721,
+          "用 PPO 让 Gym 里的仿真小人学会了迈步奔跑，"
+        ],
+        [
+          1721,
+          1936,
+          "还一路训练出了横扫 Dota 2 赛场的 OpenAI Five。"
+        ]
+      ]
+    },
+    {
+      "id": "clipping_depends_on_sign",
+      "kind": "body",
+      "title": "截断的是激励",
+      "apparatus": "lanes",
+      "frames": 2117,
+      "stableFrames": [
+        1519,
+        2017
+      ],
+      "cues": {
+        "ratio": 636,
+        "minimum": 891,
+        "epsilon": 1371,
+        "positive": 1581,
+        "negative": 1740,
+        "actual": 1909,
+        "outside": 2079,
+        "speechEnd": 2117
+      },
+      "beats": [
+        {
+          "cue": "ratio",
+          "word": "form ratio",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minimum",
+          "word": "minimum",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "epsilon",
+          "word": "0.2",
+          "wordFrame": 1371,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "word": "Positive",
+          "wordFrame": 1581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "negative",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "actual",
+          "word": "actual",
+          "wordFrame": 1909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "word": "outside",
+          "wordFrame": 2079,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          36,
+          231,
+          "翻开 OpenAI Spinning Up 的伪代码，"
+        ],
+        [
+          231,
+          303,
+          "PPO-Clip 写在纸面上显得异常清爽，"
+        ],
+        [
+          303,
+          386,
+          "仿佛一口气就能写完。"
+        ],
+        [
+          386,
+          623,
+          "从旧策略 pi old 采样轨迹，估出优势 A，"
+        ],
+        [
+          623,
+          833,
+          "算出当前策略 pi theta 除以 pi old 的概率比 rho，"
+        ],
+        [
+          833,
+          1036,
+          "最大化 rho 乘 A 与截断版 rho 乘 A 的较小值，"
+        ],
+        [
+          1036,
+          1146,
+          "再拟合价值函数。"
+        ],
+        [
+          1146,
+          1311,
+          "在 Schulman 等人 2017 年论文的公式 7 里，"
+        ],
+        [
+          1311,
+          1400,
+          "取常见参数 epsilon 等于 0.2 时，"
+        ],
+        [
+          1400,
+          1559,
+          "截断窗口正好落在 0.8 到 1.2 之间。"
+        ],
+        [
+          1559,
+          1733,
+          "优势为正时收益在 1.2 以上打平，"
+        ],
+        [
+          1733,
+          1897,
+          "优势为负时推力在 0.8 以下止步，不过请注意，"
+        ],
+        [
+          1897,
+          2117,
+          "这并不意味着真实概率比永远不会越过边界。"
+        ]
+      ]
+    },
+    {
+      "id": "two_policies_two_jobs",
+      "kind": "body",
+      "title": "移动快照与冻结参考",
+      "apparatus": "lanes",
+      "frames": 2018,
+      "stableFrames": [
+        1042,
+        1974
+      ],
+      "cues": {
+        "details": 303,
+        "scores": 879,
+        "outer": 1263,
+        "snapshot": 1725,
+        "frozen": 1929,
+        "speechEnd": 2018
+      },
+      "beats": [
+        {
+          "cue": "details",
+          "word": "37",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scores",
+          "word": "swing",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outer",
+          "word": "outer",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "snapshot",
+          "word": "snapshot",
+          "wordFrame": 1725,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frozen",
+          "word": "frozen",
+          "wordFrame": 1929,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          159,
+          "那几行简洁伪代码很容易骗过初学者，"
+        ],
+        [
+          159,
+          312,
+          "直到你刷到那篇赫赫有名的博客文章"
+        ],
+        [
+          312,
+          475,
+          "《PPO 的 37 个实现细节》。"
+        ],
+        [
+          475,
+          619,
+          "光看这个标题就该心里发怵，"
+        ],
+        [
+          619,
+          808,
+          "Engstrom 等人的论文同样证明，"
+        ],
+        [
+          808,
+          939,
+          "细微代码改动不仅能让指标大起大落，"
+        ],
+        [
+          939,
+          1031,
+          "甚至会悄悄改写优化问题本身。"
+        ],
+        [
+          1031,
+          1249,
+          "落到像 AlpacaFarm 这样的真实语言模型 PPO 代码里，"
+        ],
+        [
+          1249,
+          1565,
+          "外层循环遍历缓存轨迹，内层则严密区分两套锚点策略。"
+        ],
+        [
+          1565,
+          1789,
+          "算重要性比值用的是本次采样的快照 pi old，"
+        ],
+        [
+          1789,
+          1869,
+          "而用来约束语言行为不跑偏的"
+        ],
+        [
+          1869,
+          2018,
+          "则是另一套纹丝不动的冻结参考策略 pi ref。"
+        ]
+      ]
+    },
+    {
+      "id": "the_critic_has_two_jobs",
+      "kind": "body",
+      "title": "同一个 Critic 的两份工作",
+      "apparatus": "lanes",
+      "frames": 1818,
+      "stableFrames": [
+        1196,
+        1756
+      ],
+      "cues": {
+        "buffer": 435,
+        "critic": 675,
+        "predicts": 951,
+        "advantages": 1131,
+        "regresses": 1311,
+        "token": 1515,
+        "multi": 1731,
+        "speechEnd": 1818
+      },
+      "beats": [
+        {
+          "cue": "buffer",
+          "word": "buffer",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "critic",
+          "word": "critic",
+          "wordFrame": 675,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predicts",
+          "word": "predicts",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "advantages",
+          "word": "advantages",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regresses",
+          "word": "regresses",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "per-token",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multi",
+          "word": "multi-step",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          199,
+          "一旦摊开完整的语言模型 PPO 系统架构图，"
+        ],
+        [
+          199,
+          352,
+          "背后盘根错节的工程负担立刻暴露无遗。"
+        ],
+        [
+          352,
+          543,
+          "你不仅得维护一块经验回放缓存来保存旧轨迹，"
+        ],
+        [
+          543,
+          728,
+          "还得专门训练一个独立的价值神经网络评论家 critic，"
+        ],
+        [
+          728,
+          863,
+          "而且它同时身兼两职。"
+        ],
+        [
+          863,
+          1101,
+          "一方面，评论家要给每个前缀预测未来期望回报，"
+        ],
+        [
+          1101,
+          1242,
+          "直接送进策略更新里算优势。"
+        ],
+        [
+          1242,
+          1299,
+          "另一方面，"
+        ],
+        [
+          1299,
+          1503,
+          "评论家自己又要不断拿缓存里的真实回报做回归拟合，"
+        ],
+        [
+          1503,
+          1635,
+          "再加上 KL 惩罚逐 token 生效，"
+        ],
+        [
+          1635,
+          1818,
+          "简单的赌博机瞬间膨胀成了复杂的多步强化学习。"
+        ]
+      ]
+    },
+    {
+      "id": "clamping_a_sampled_kl",
+      "kind": "body",
+      "title": "逐词对数差的截断",
+      "apparatus": "lanes",
+      "frames": 1973,
+      "stableFrames": [
+        1092,
+        1860
+      ],
+      "cues": {
+        "clamps": 801,
+        "negative": 1419,
+        "remove": 1651,
+        "blow": 1737,
+        "finicky": 1820,
+        "speechEnd": 1973
+      },
+      "beats": [
+        {
+          "cue": "clamps",
+          "word": "clamps it",
+          "wordFrame": 801,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "negative",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remove",
+          "word": "Yet",
+          "wordFrame": 1651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blow",
+          "word": "blew training",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finicky",
+          "word": "finicky",
+          "wordFrame": 1820,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          87,
+          "分享一段我实验室"
+        ],
+        [
+          87,
+          365,
+          "当年写 AlpacaFarm 稳健版 PPO 参考实现时的亲身踩坑史。"
+        ],
+        [
+          365,
+          495,
+          "为了让当前策略紧跟参考模型 pi ref，"
+        ],
+        [
+          495,
+          549,
+          "代码在每个生成位置算出"
+        ],
+        [
+          549,
+          786,
+          "对数概率差 d 等于 log pi 减 log pi ref，"
+        ],
+        [
+          786,
+          891,
+          "接着却颇为怪异地把 d 在零点截断，"
+        ],
+        [
+          891,
+          1042,
+          "只惩罚 beta 乘以 d 和零的较大值。"
+        ],
+        [
+          1042,
+          1125,
+          "从数学上看，"
+        ],
+        [
+          1125,
+          1300,
+          "KL 散度的非负性是整条分布取期望后的性质，"
+        ],
+        [
+          1300,
+          1463,
+          "单个采样点的对数差完全可以是负数，"
+        ],
+        [
+          1463,
+          1624,
+          "这样硬截零其实背离了教科书定义。"
+        ],
+        [
+          1624,
+          1812,
+          "可当年我们只要把这行截断一删，训练立刻发散炸裂，"
+        ],
+        [
+          1812,
+          1973,
+          "活生生说明真实 PPO 实现有多敏感脆弱。"
+        ]
+      ]
+    },
+    {
+      "id": "undiscounted_returns",
+      "kind": "body",
+      "title": "价值项如何逐对相消",
+      "apparatus": "lanes",
+      "frames": 2075,
+      "stableFrames": [
+        1482,
+        2033
+      ],
+      "cues": {
+        "one": 1341,
+        "collapse": 1352,
+        "return": 1540,
+        "healthy": 1817,
+        "climbs": 1922,
+        "kl": 2001,
+        "speechEnd": 2075
+      },
+      "beats": [
+        {
+          "cue": "one",
+          "word": "1",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapsing",
+          "wordFrame": 1352,
+          "kind": "highlight"
+        },
+        {
+          "cue": "return",
+          "word": "return",
+          "wordFrame": 1540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "healthy",
+          "word": "healthy",
+          "wordFrame": 1817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "climbs",
+          "word": "climbs",
+          "wordFrame": 1922,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 2001,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          229,
+          "语言模型 PPO 里另一处随处可见的工程简化，"
+        ],
+        [
+          229,
+          441,
+          "藏在广义优势估计 GAE 的公式里。"
+        ],
+        [
+          441,
+          623,
+          "教科书上的 GAE 会把每步的时序差分残差，"
+        ],
+        [
+          623,
+          829,
+          "也就是即时奖励加折扣后的下一状态价值再减当前价值，"
+        ],
+        [
+          829,
+          1073,
+          "按 gamma 和 lambda 逐项加权累加。"
+        ],
+        [
+          1073,
+          1141,
+          "但在大模型实战中，"
+        ],
+        [
+          1141,
+          1359,
+          "大家往往干脆把 gamma 和 lambda 都设成 1，"
+        ],
+        [
+          1359,
+          1450,
+          "中间状态价值项首尾相消，"
+        ],
+        [
+          1450,
+          1687,
+          "退化成简洁的后续总回报 G t 减去当前价值 V。"
+        ],
+        [
+          1687,
+          1785,
+          "等你们做课程作业跑强化学习时，"
+        ],
+        [
+          1785,
+          1922,
+          "健康的训练曲线通常表现为任务奖励稳步攀升，"
+        ],
+        [
+          1922,
+          2075,
+          "而负 KL 惩罚项随着策略偏移一路向下。"
+        ]
+      ]
+    },
+    {
+      "id": "could_dpo_replace_it",
+      "kind": "question",
+      "title": "DPO 能接过这项任务吗？",
+      "apparatus": "lanes",
+      "frames": 1585,
+      "stableFrames": [
+        1020,
+        1526
+      ],
+      "cues": {
+        "critic": 429,
+        "dpo": 897,
+        "replace": 1317,
+        "speechEnd": 1585
+      },
+      "beats": [
+        {
+          "cue": "critic",
+          "word": "critic",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dpo",
+          "word": "DPO",
+          "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replace",
+          "word": "replace",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          223,
+          "讲到这里，你肯定切身体会到研究者为什么谈 PPO 色变："
+        ],
+        [
+          223,
+          321,
+          "不仅需要一堆脆弱补丁，"
+        ],
+        [
+          321,
+          363,
+          "还得白白吃掉一整套几乎"
+        ],
+        [
+          363,
+          559,
+          "和策略模型一样大的价值网络显存，"
+        ],
+        [
+          559,
+          692,
+          "而那块显存原本完全可以留给推理服务器。"
+        ],
+        [
+          692,
+          869,
+          "这时候一个顺理成章的疑问就会从第十五讲蹦出来："
+        ],
+        [
+          869,
+          1080,
+          "上一讲学的 DPO 既不要价值网络又不用在线采样，"
+        ],
+        [
+          1080,
+          1098,
+          "干净轻巧得多。"
+        ],
+        [
+          1098,
+          1280,
+          "既然工具箱里已经有了现成的轻巧 DPO，"
+        ],
+        [
+          1280,
+          1530,
+          "面对可验证的数学和编程难题，"
+        ],
+        [
+          1530,
+          1585,
+          "我们为什么不干脆直接用 DPO 彻底取代 PPO 呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "a_verdict_is_not_a_pair",
+      "kind": "body",
+      "title": "裁决块与偏好对插槽",
+      "apparatus": "lanes",
+      "frames": 2059,
+      "stableFrames": [
+        953,
+        2012
+      ],
+      "cues": {
+        "pair": 591,
+        "losing": 819,
+        "solution": 1269,
+        "iterative": 1485,
+        "singleResponse": 1797,
+        "wrong": 1977,
+        "hammer": 2001,
+        "speechEnd": 2059
+      },
+      "beats": [
+        {
+          "cue": "pair",
+          "word": "pairwise",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "losing",
+          "word": "losing",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solution",
+          "word": "solution",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iterative",
+          "word": "iterative",
+          "wordFrame": 1485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "singleResponse",
+          "word": "single-response",
+          "wordFrame": 1797,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "word": "wrong",
+          "wordFrame": 1977,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hammer",
+          "word": "hammer",
+          "wordFrame": 2001,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          346,
+          "答案很简单：DPO 是为特定数据格式量身定做的专用解法，"
+        ],
+        [
+          346,
+          452,
+          "而不是一把万能大锤。"
+        ],
+        [
+          452,
+          513,
+          "DPO 从骨子里假设"
+        ],
+        [
+          513,
+          670,
+          "输入满足 Bradley-Terry 成对比较模型，"
+        ],
+        [
+          670,
+          926,
+          "你必须针对同一道题同时喂给它一胜一负两条回答。"
+        ],
+        [
+          926,
+          1290,
+          "可验证数学题天然并不是成对偏好：模型写出一份解法，"
+        ],
+        [
+          1290,
+          1454,
+          "验证器只会干脆地给出单次判对或判错的裁决。"
+        ],
+        [
+          1454,
+          1655,
+          "虽说迭代 DPO 也能做成在线，"
+        ],
+        [
+          1655,
+          1754,
+          "也有变体试图松绑成对结构，"
+        ],
+        [
+          1754,
+          1942,
+          "但硬把单答可验证奖励塞进 DPO，"
+        ],
+        [
+          1942,
+          2059,
+          "终归是拿错了趁手的家伙。"
+        ]
+      ]
+    },
+    {
+      "id": "five_expected_six_observed",
+      "kind": "body",
+      "title": "切除价值网络",
+      "apparatus": "critic-excision",
+      "frames": 2021,
+      "stableFrames": [
+        1462,
+        1957
+      ],
+      "cues": {
+        "policy": 157,
+        "scalpel": 853,
+        "excise": 903,
+        "variance": 1353,
+        "expected": 1701,
+        "observed": 1823,
+        "gap": 1847,
+        "speechEnd": 2021
+      },
+      "beats": [
+        {
+          "cue": "policy",
+          "word": "PPO",
+          "wordFrame": 157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalpel",
+          "word": "surgically",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "excise",
+          "word": "removes",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "REINFORCE",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expected",
+          "word": "expected",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "observed",
+          "word": "6",
+          "wordFrame": 1823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "plus-1",
+          "wordFrame": 1847,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          286,
+          "正如 DPO 成了人类偏好领域逃离 PPO 的救生舱，"
+        ],
+        [
+          286,
+          553,
+          "源自 DeepSeekMath 论文的群体相对策略优化 GRPO，"
+        ],
+        [
+          553,
+          710,
+          "迅速成了开源 RLVR 的通用标准。"
+        ],
+        [
+          710,
+          993,
+          "GRPO 从 PPO 出发，精准切除了最笨重、"
+        ],
+        [
+          993,
+          1081,
+          "最容易拖垮训练稳定性的核心组件，"
+        ],
+        [
+          1081,
+          1210,
+          "那就是独立训练的价值神经网络。"
+        ],
+        [
+          1210,
+          1403,
+          "可我们依然不能一退到底回到裸版 REINFORCE，"
+        ],
+        [
+          1403,
+          1579,
+          "因为不减基线的原始奖励梯度方差大得惊人。"
+        ],
+        [
+          1579,
+          1776,
+          "以往靠价值网络时，评论家先预测这道题预期得 5 分，"
+        ],
+        [
+          1776,
+          1838,
+          "实际轨迹拿了 6 分，"
+        ],
+        [
+          1838,
+          2021,
+          "多出的这加 1 分差值才证实这次采样超常发挥了。"
+        ]
+      ]
+    },
+    {
+      "id": "ten_other_attempts",
+      "kind": "body",
+      "title": "从同题回答取得基线",
+      "apparatus": "peer-sampling-fan",
+      "frames": 1681,
+      "stableFrames": [
+        1072,
+        1617
+      ],
+      "cues": {
+        "score": 369,
+        "empirical": 651,
+        "ten": 963,
+        "mean": 1293,
+        "advantage": 1401,
+        "speechEnd": 1681
+      },
+      "beats": [
+        {
+          "cue": "score",
+          "word": "5",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empirical",
+          "word": "empirical",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "ten",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "mean",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "advantage",
+          "word": "positive",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          190,
+          "砍掉价值网络之后，手里捏着一份拿了 5 分的回答，"
+        ],
+        [
+          190,
+          470,
+          "我们需要另一套办法来判断它究竟是强还是弱。"
+        ],
+        [
+          470,
+          729,
+          "GRPO 干脆用同一道题上的实测多采样，"
+        ],
+        [
+          729,
+          789,
+          "直接顶替掉了费劲训出来的评论家。"
+        ],
+        [
+          789,
+          911,
+          "拿好你这份得了 5 分的回答，"
+        ],
+        [
+          911,
+          1085,
+          "再对同一道题顺手采样另外十份回答，"
+        ],
+        [
+          1085,
+          1193,
+          "拿自己跟这群同伴比一比。"
+        ],
+        [
+          1193,
+          1354,
+          "只要 5 分高过这批同题伙伴的平均分，"
+        ],
+        [
+          1354,
+          1463,
+          "它就能领到正向优势，"
+        ],
+        [
+          1463,
+          1611,
+          "只要对同一提示做多次采样足够便宜，"
+        ],
+        [
+          1611,
+          1681,
+          "这种对比基线自然得水到渠成。"
+        ]
+      ]
+    },
+    {
+      "id": "group_before_averaging",
+      "kind": "body",
+      "title": "先按题目分组",
+      "apparatus": "prompt-racks",
+      "frames": 1925,
+      "stableFrames": [
+        1138,
+        1861
+      ],
+      "cues": {
+        "sample": 453,
+        "rewards": 849,
+        "group": 1029,
+        "pool": 1209,
+        "average": 1569,
+        "speechEnd": 1925
+      },
+      "beats": [
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewards",
+          "word": "rewards",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "word": "strictly",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pool",
+          "word": "never",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "average",
+          "word": "averages",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          46,
+          192,
+          "翻看 DeepSeekMath 论文里的公式 3 和公式 4，"
+        ],
+        [
+          192,
+          346,
+          "GRPO 正式目标的每一块零件都一目了然。"
+        ],
+        [
+          346,
+          439,
+          "针对每道题目 q，"
+        ],
+        [
+          439,
+          536,
+          "先从旧策略 pi old 里"
+        ],
+        [
+          536,
+          688,
+          "一口气抽出 G 份回答 o 1 到 o G，"
+        ],
+        [
+          688,
+          937,
+          "让验证器逐一打出奖励分 R 1 到 R G。"
+        ],
+        [
+          937,
+          1193,
+          "最关键的一条纪律是必须先按题目严格分组再算统计量，"
+        ],
+        [
+          1193,
+          1438,
+          "绝不能把送分题和压轴难题混进同一个全局批次平均。"
+        ],
+        [
+          1438,
+          1650,
+          "在外层期望里，GRPO 先对组内 G 条轨迹取均值，"
+        ],
+        [
+          1650,
+          1770,
+          "再把每条回答上所有 token 的"
+        ],
+        [
+          1770,
+          1925,
+          "更新和除以它各自的长度 L i。"
+        ]
+      ]
+    },
+    {
+      "id": "measure_in_group_units",
+      "kind": "body",
+      "title": "用组内尺度衡量奖励",
+      "apparatus": "z-score-bench",
+      "frames": 1890,
+      "stableFrames": [
+        1104,
+        1826
+      ],
+      "cues": {
+        "score": 342,
+        "center": 536,
+        "scale": 626,
+        "broadcast": 928,
+        "tokens": 995,
+        "clip": 1478,
+        "kl": 1583,
+        "zero": 1769,
+        "speechEnd": 1890
+      },
+      "beats": [
+        {
+          "cue": "score",
+          "word": "A",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "center",
+          "word": "Subtract",
+          "wordFrame": 536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "divide",
+          "wordFrame": 626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
+          "word": "every",
+          "wordFrame": 928,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "token",
+          "wordFrame": 995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "word": "clipped",
+          "wordFrame": 1478,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 1583,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1769,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          109,
+          "在每个题目分组内部，"
+        ],
+        [
+          109,
+          303,
+          "GRPO 套用标准的组内 z-score 标准化，"
+        ],
+        [
+          303,
+          536,
+          "直接把原始验证器分数 R i 转化为优势 A i。"
+        ],
+        [
+          536,
+          655,
+          "具体就是减去同组奖励均值 mu，"
+        ],
+        [
+          655,
+          836,
+          "再除以同组奖励标准差 sigma。"
+        ],
+        [
+          836,
+          1076,
+          "在结果监督设定下，第 i 份回答里生成的每一个 token，"
+        ],
+        [
+          1076,
+          1333,
+          "都会原封不动地共享这同一个组内标准化优势 A i。"
+        ],
+        [
+          1333,
+          1522,
+          "套在优势外面的依然是熟悉的 PPO 截断取小算子，"
+        ],
+        [
+          1522,
+          1733,
+          "外加一项紧盯冻结参考模型 pi ref 的 KL 惩罚，"
+        ],
+        [
+          1733,
+          1890,
+          "全程不需要训练哪怕一个评论家参数。"
+        ]
+      ]
+    },
+    {
+      "id": "fresh_rollout_clip_question",
+      "kind": "question",
+      "title": "比值等于 1，梯度呢？",
+      "apparatus": "online-ratio-lens",
+      "frames": 1703,
+      "stableFrames": [
+        1215,
+        1639
+      ],
+      "cues": {
+        "online": 465,
+        "equal": 1005,
+        "ratio": 1106,
+        "clip": 1251,
+        "ask": 1554,
+        "speechEnd": 1703
+      },
+      "beats": [
+        {
+          "cue": "online",
+          "word": "online",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "equals",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio",
+          "wordFrame": 1106,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "word": "clipping",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "policy",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          30,
+          129,
+          "现在停下来看一个微妙的数学关口，"
+        ],
+        [
+          129,
+          291,
+          "很多同学第一次手写 GRPO 代码时都会在这里犯迷糊。"
+        ],
+        [
+          291,
+          511,
+          "在许多 RLVR 实战里，大家跑的是纯在线更新："
+        ],
+        [
+          511,
+          647,
+          "刚用当前权重采完一批新鲜轨迹，"
+        ],
+        [
+          647,
+          841,
+          "紧接着只走一步梯度更新就重新采样。"
+        ],
+        [
+          841,
+          966,
+          "就在这个立刻求值的瞬间，"
+        ],
+        [
+          966,
+          1099,
+          "当前策略 pi theta 与采样快照 pi old 完全相等，"
+        ],
+        [
+          1099,
+          1333,
+          "概率比值 rho 恒等于 1，PPO 截断算子压根不会触发。"
+        ],
+        [
+          1333,
+          1544,
+          "既然单步在线更新时比值 rho 恒等于 1，"
+        ],
+        [
+          1544,
+          1703,
+          "那策略梯度是不是也会跟着一起消失归零呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "ratio_one_gradient_alive",
+      "kind": "body",
+      "title": "数值相等时的导数",
+      "apparatus": "autodiff-lens",
+      "frames": 1751,
+      "stableFrames": [
+        1002,
+        1687
+      ],
+      "cues": {
+        "alive": 43,
+        "ratio": 535,
+        "lock": 807,
+        "live": 893,
+        "derivative": 1075,
+        "reuse": 1575,
+        "speechEnd": 1751
+      },
+      "beats": [
+        {
+          "cue": "alive",
+          "word": "gradient",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "rho",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
+          "word": "stop-gradient",
+          "wordFrame": 807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "live",
+          "word": "numerator",
+          "wordFrame": 893,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derivative",
+          "word": "Differentiating",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "word": "clipping",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          226,
+          "完全不会，策略梯度不仅没消失，反而生龙活虎！"
+        ],
+        [
+          226,
+          519,
+          "求值那一刻，pi theta 和 pi old 只是恰好数值相等，"
+        ],
+        [
+          519,
+          633,
+          "使得比值 rho 算出来等于 1、截断操作原样放行。"
+        ],
+        [
+          633,
+          699,
+          "但在自动微分图里，"
+        ],
+        [
+          699,
+          886,
+          "分母上的 pi old 被当作加了停梯度的常量，"
+        ],
+        [
+          886,
+          975,
+          "而分子上的 pi theta 依然紧紧"
+        ],
+        [
+          975,
+          1050,
+          "挂在待优化参数 theta 上。"
+        ],
+        [
+          1050,
+          1293,
+          "在 pi theta 等于 pi old 处对这个比值求导，"
+        ],
+        [
+          1293,
+          1426,
+          "正好得到 pi theta 梯度除以 pi theta，"
+        ],
+        [
+          1426,
+          1562,
+          "也就是精确的 log pi theta 梯度，"
+        ],
+        [
+          1562,
+          1751,
+          "只有当你复用旧轨迹走多步时截断才会真正醒来。"
+        ]
+      ]
+    },
+    {
+      "id": "the_reference_still_matters",
+      "kind": "body",
+      "title": "冻结参考仍在起作用",
+      "apparatus": "reference-estimator",
+      "frames": 1881,
+      "stableFrames": [
+        1231,
+        1817
+      ],
+      "cues": {
+        "online": 300,
+        "reference": 786,
+        "estimator": 1122,
+        "expect": 1458,
+        "speechEnd": 1881
+      },
+      "beats": [
+        {
+          "cue": "online",
+          "word": "rho",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "frozen reference",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimator",
+          "word": "nonnegative",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expect",
+          "word": "pi theta",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          141,
+          "顺着 DeepSeekMath 公式 4 往右看，"
+        ],
+        [
+          141,
+          256,
+          "还有一处极容易踩坑的细节："
+        ],
+        [
+          256,
+          388,
+          "哪怕单步在线更新时 rho 等于 1，"
+        ],
+        [
+          388,
+          512,
+          "右边的 KL 惩罚项可绝不会归零。"
+        ],
+        [
+          512,
+          660,
+          "因为 KL 正则量度的不是到采样快照 pi old 的距离，"
+        ],
+        [
+          660,
+          820,
+          "而是到永久冻结参考模型 pi ref 的距离，"
+        ],
+        [
+          820,
+          1007,
+          "用的比值是 u 等于 pi ref 除以 pi theta。"
+        ],
+        [
+          1007,
+          1092,
+          "DeepSeekMath 采用了"
+        ],
+        [
+          1092,
+          1349,
+          "逐点非负估计量 k 等于 u 减 log u 再减 1，"
+        ],
+        [
+          1349,
+          1460,
+          "它在当前策略 pi theta 下的期望"
+        ],
+        [
+          1460,
+          1549,
+          "恰好等于精确的正向 KL 散度。"
+        ],
+        [
+          1549,
+          1642,
+          "在脑子里把移动快照 pi old 和"
+        ],
+        [
+          1642,
+          1740,
+          "冻结参考 pi ref 彻底划清界限，"
+        ],
+        [
+          1740,
+          1881,
+          "能帮你避开强化学习代码里最常见的一类致命 bug。"
+        ]
+      ]
+    },
+    {
+      "id": "one_return_many_tokens",
+      "kind": "body",
+      "title": "将回答优势广播给词元",
+      "apparatus": "token-blueprint",
+      "frames": 2174,
+      "stableFrames": [
+        1420,
+        2110
+      ],
+      "cues": {
+        "sample": 717,
+        "verify": 839,
+        "normalize": 931,
+        "kl": 1089,
+        "backprop": 1119,
+        "sum": 1311,
+        "tokens": 1335,
+        "broadcast": 1461,
+        "rewardLock": 1809,
+        "statLock": 1851,
+        "oldLock": 1929,
+        "speechEnd": 2174
+      },
+      "beats": [
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verify",
+          "wordFrame": 839,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "word": "standardize",
+          "wordFrame": 931,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backprop",
+          "word": "backpropagate",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sums",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "token",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
+          "word": "broadcast",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewardLock",
+          "word": "rewards",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "statLock",
+          "word": "group",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oldLock",
+          "word": "pi",
+          "wordFrame": 1929,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          135,
+          "由于彻底甩掉了棘手的价值网络，"
+        ],
+        [
+          135,
+          356,
+          "整套能跑通的 GRPO 核心代码轻轻松松就能塞进一页纸里，"
+        ],
+        [
+          356,
+          475,
+          "这也是你们第五次作业要亲手写出来的东西。"
+        ],
+        [
+          475,
+          700,
+          "看看 McGill 开源的 nano-aha-moment 精简实现："
+        ],
+        [
+          700,
+          1030,
+          "每道题采出 K 条轨迹、验证打分、按题分组标准化、"
+        ],
+        [
+          1030,
+          1177,
+          "算出 KL 项，然后直接反向传播。"
+        ],
+        [
+          1177,
+          1444,
+          "因为整段回答的对数概率等于逐个 token 对数概率之和，"
+        ],
+        [
+          1444,
+          1593,
+          "只需把这一个结果优势广播到该回答的"
+        ],
+        [
+          1593,
+          1694,
+          "每一个生成位置即可。"
+        ],
+        [
+          1694,
+          1835,
+          "唯一要留神的是务必给奖励值、"
+        ],
+        [
+          1835,
+          1959,
+          "组内统计量和旧概率 pi old 加上停梯度，"
+        ],
+        [
+          1959,
+          2174,
+          "让梯度纯粹流经当前策略的 token 对数概率。"
+        ]
+      ]
+    },
+    {
+      "id": "all_tied_on_zero",
+      "kind": "body",
+      "title": "全败组的分母保护",
+      "apparatus": "epsilon-shield",
+      "frames": 1962,
+      "stableFrames": [
+        1600,
+        1898
+      ],
+      "cues": {
+        "epsilon": 525,
+        "fail": 1089,
+        "sigmaZero": 1365,
+        "division": 1491,
+        "numerator": 1587,
+        "result": 1809,
+        "speechEnd": 1962
+      },
+      "beats": [
+        {
+          "cue": "epsilon",
+          "word": "add",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fail",
+          "word": "fail",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmaZero",
+          "word": "zero",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "division",
+          "word": "division",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numerator",
+          "word": "numerator",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "yielding",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          129,
+          "McGill 参考代码里有一行不起眼的保护逻辑，"
+        ],
+        [
+          129,
+          320,
+          "专门拦住可验证数学强化学习里天天都会撞上的边界雷区。"
+        ],
+        [
+          320,
+          504,
+          "在用 NumPy 算出组内奖励标准差之后，"
+        ],
+        [
+          504,
+          630,
+          "代码紧接着在分母上加了一个极小常数 1e-4，"
+        ],
+        [
+          630,
+          821,
+          "也就是 0.0001。"
+        ],
+        [
+          821,
+          1132,
+          "一旦一道难题难倒了整组轨迹，"
+        ],
+        [
+          1132,
+          1259,
+          "所有样本全败拿到精确的 0 分，"
+        ],
+        [
+          1259,
+          1376,
+          "或者组里只采到一条样本，标准差就会直接坍缩为零。"
+        ],
+        [
+          1376,
+          1560,
+          "加上 1e-4 既挡住了除以零的数值爆炸，"
+        ],
+        [
+          1560,
+          1777,
+          "同时由于分子 R i 减均值本身也是零，"
+        ],
+        [
+          1777,
+          1962,
+          "最终优势干干净净等于零，绝不会凭空捏造假监督信号。"
+        ]
+      ]
+    },
+    {
+      "id": "keep_only_successes",
+      "kind": "body",
+      "title": "只保留成功解法",
+      "apparatus": "rejection-funnel",
+      "frames": 1775,
+      "stableFrames": [
+        1174,
+        1711
+      ],
+      "cues": {
+        "sample": 628,
+        "reject": 714,
+        "sft": 867,
+        "refresh": 1065,
+        "compare": 1359,
+        "negative": 1449,
+        "speechEnd": 1775
+      },
+      "beats": [
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reject",
+          "word": "discard",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "refresh",
+          "word": "refreshes",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "question",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "negative",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          126,
+          "在急着为 GRPO 欢呼之前，"
+        ],
+        [
+          126,
+          283,
+          "先拿它去跟最朴素的基线较量一番，"
+        ],
+        [
+          283,
+          426,
+          "那就是拒绝采样微调 RFT。"
+        ],
+        [
+          426,
+          616,
+          "在 RFT 里，也就是你们作业中同样要实现的基线算法，"
+        ],
+        [
+          616,
+          707,
+          "做法直白到极点：采样大批解法，"
+        ],
+        [
+          707,
+          981,
+          "把答错的统统扔进垃圾桶，只拿答对的样本跑普通 SFT。"
+        ],
+        [
+          981,
+          1050,
+          "在线版 Online RFT 则"
+        ],
+        [
+          1050,
+          1275,
+          "随着模型变强定期重新采样过滤出新的正确解法。"
+        ],
+        [
+          1275,
+          1386,
+          "核心科学问题一目了然："
+        ],
+        [
+          1386,
+          1614,
+          "GRPO 利用失败样本施加负向更新，"
+        ],
+        [
+          1614,
+          1775,
+          "到底能不能实打实打赢只模仿自己胜出样本的 RFT。"
+        ]
+      ]
+    },
+    {
+      "id": "where_to_put_a_grade",
+      "kind": "body",
+      "title": "给推导的哪一步评分？",
+      "apparatus": "step-credit-rails",
+      "frames": 1815,
+      "stableFrames": [
+        1112,
+        1751
+      ],
+      "cues": {
+        "end": 649,
+        "broadcast": 809,
+        "boundary": 1003,
+        "normalize": 1120,
+        "future": 1262,
+        "speechEnd": 1815
+      },
+      "beats": [
+        {
+          "cue": "end",
+          "word": "strictly at the end",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
+          "word": "broadcasts it",
+          "wordFrame": 809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "grades each",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "word": "standardizes",
+          "wordFrame": 1120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "future",
+          "word": "sums current",
+          "wordFrame": 1262,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          69,
+          "DeepSeekMath 论文还"
+        ],
+        [
+          69,
+          307,
+          "把 GRPO 框架下的两种验证监督流派摆上了同一张擂台："
+        ],
+        [
+          307,
+          482,
+          "结果监督与过程监督。"
+        ],
+        [
+          482,
+          809,
+          "结果监督只在整道题的终点看最终答案对不对，"
+        ],
+        [
+          809,
+          910,
+          "打出唯一一个奖励分，再广播给整段推导里的全部 token。"
+        ],
+        [
+          910,
+          1109,
+          "过程监督则细化到证明的每一个中间步骤边界逐段打分，"
+        ],
+        [
+          1109,
+          1253,
+          "按组标准化各步得分后，"
+        ],
+        [
+          1253,
+          1431,
+          "把当前步及之后所有未来步骤的标准化分数累加起来，"
+        ],
+        [
+          1431,
+          1526,
+          "作为对应位置 token 的优势。"
+        ],
+        [
+          1526,
+          1599,
+          "究竟要不要花大代价批改中间步骤，"
+        ],
+        [
+          1599,
+          1732,
+          "正是待会儿讲到 DeepSeek-R1 时"
+        ],
+        [
+          1732,
+          1815,
+          "迎来惊人反转的关键分岔口。"
+        ]
+      ]
+    },
+    {
+      "id": "read_the_math_ablation",
+      "kind": "body",
+      "title": "读懂数学消融实验",
+      "apparatus": "ablation-panels",
+      "frames": 2282,
+      "stableFrames": [
+        1074,
+        2218
+      ],
+      "cues": {
+        "steps": 573,
+        "lead": 965,
+        "ahead": 1311,
+        "speechEnd": 2282
+      },
+      "beats": [
+        {
+          "cue": "steps",
+          "word": "training steps",
+          "wordFrame": 573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lead",
+          "word": "climb",
+          "wordFrame": 965,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ahead",
+          "word": "edges ahead",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          133,
+          "看一眼 DeepSeekMath 论文的图 5，"
+        ],
+        [
+          133,
+          185,
+          "它把这四种方法"
+        ],
+        [
+          185,
+          436,
+          "放在 DeepSeekMath-Instruct 1.3B 模型上，"
+        ],
+        [
+          436,
+          647,
+          "沿着训练步数横评了 GSM8K 与 MATH 两大数学基准。"
+        ],
+        [
+          647,
+          955,
+          "两条 GRPO 曲线，蓝色结果监督与黄色过程监督，"
+        ],
+        [
+          955,
+          1234,
+          "在两张榜单上都稳稳压过了离线 RFT 和在线 RFT。"
+        ],
+        [
+          1234,
+          1401,
+          "在这组 1.3B 受控实验里过程监督略微领先，"
+        ],
+        [
+          1401,
+          1491,
+          "不过千万注意，"
+        ],
+        [
+          1491,
+          1631,
+          "别把这张 1.3B 的图 5 消融"
+        ],
+        [
+          1631,
+          1788,
+          "跟后面 7B 模型的图 6 混作一谈。"
+        ],
+        [
+          1788,
+          1880,
+          "先把最清晰的结论装进口袋："
+        ],
+        [
+          1880,
+          2071,
+          "GRPO 实实在在击败了只学正例的模仿法，"
+        ],
+        [
+          2071,
+          2282,
+          "难怪开源 RLVR 生态瞬间向它聚拢。"
+        ]
+      ]
+    },
+    {
+      "id": "what_a_baseline_promises",
+      "kind": "body",
+      "title": "基线保住哪支箭头",
+      "apparatus": "reward curve and gradient cloud",
+      "frames": 2071,
+      "stableFrames": [
+        1001,
+        1760
+      ],
+      "cues": {
+        "training": 355,
+        "source": 961,
+        "baseline": 1481,
+        "variance": 1987,
+        "speechEnd": 2071
+      },
+      "beats": [
+        {
+          "cue": "training",
+          "word": "Watching",
+          "wordFrame": 355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
+          "word": "Sutton",
+          "wordFrame": 961,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "state-dependent",
+          "wordFrame": 1481,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "cutting",
+          "wordFrame": 1987,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          124,
+          "现在戴上理论研究者的眼镜，"
+        ],
+        [
+          124,
+          355,
+          "从第一性原理来审视一下 GRPO 的目标函数。"
+        ],
+        [
+          355,
+          624,
+          "看到训练曲线往上爬，只说明这套算法能跑出效果，"
+        ],
+        [
+          624,
+          961,
+          "可跑得动和无偏地沿期望奖励梯度上升，压根是两码事。"
+        ],
+        [
+          961,
+          1135,
+          "Sutton 与 Barto 强化学习经典教材里的"
+        ],
+        [
+          1135,
+          1253,
+          "带基线 REINFORCE 章节，"
+        ],
+        [
+          1253,
+          1410,
+          "白纸黑字写清了合法优势估计的铁律。"
+        ],
+        [
+          1410,
+          1595,
+          "你可以从奖励里减去任意只依赖于提示 x、"
+        ],
+        [
+          1595,
+          1808,
+          "而绝不依赖于具体采样回答 y 的状态基线 b，"
+        ],
+        [
+          1808,
+          2071,
+          "这样能在大幅压缩方差的同时，让期望梯度方向丝毫不变。"
+        ]
+      ]
+    },
+    {
+      "id": "why_the_score_sums_to_zero",
+      "kind": "body",
+      "title": "为什么基线项等于 0",
+      "apparatus": "score identity and probability mass",
+      "frames": 1952,
+      "stableFrames": [
+        921,
+        1659
+      ],
+      "cues": {
+        "factor": 348,
+        "identity": 1029,
+        "probability": 1287,
+        "zero": 1465,
+        "speechEnd": 1952
+      },
+      "beats": [
+        {
+          "cue": "factor",
+          "word": "Factor",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "Since",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probability",
+          "word": "total",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1465,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          210,
+          "为什么减去一个只跟提示有关的基线完全不会引入偏差，"
+        ],
+        [
+          210,
+          348,
+          "证明只需两行利落的微积分。"
+        ],
+        [
+          348,
+          539,
+          "把只依赖提示 x 的常数项 b 提到"
+        ],
+        [
+          539,
+          677,
+          "对回答 y 求期望的外面，"
+        ],
+        [
+          677,
+          879,
+          "里面剩下的是所有回答上概率 pi 乘以"
+        ],
+        [
+          879,
+          1029,
+          "对数概率梯度的求和。"
+        ],
+        [
+          1029,
+          1099,
+          "利用对数求导恒等式，"
+        ],
+        [
+          1099,
+          1297,
+          "pi 乘以 log pi 的梯度正好等于 pi 的梯度，"
+        ],
+        [
+          1297,
+          1543,
+          "于是整项求和收拢成总概率 1 的梯度，恒等于精确的零。"
+        ],
+        [
+          1543,
+          1707,
+          "任何纯提示平移项在期望里都会干净抵消，"
+        ],
+        [
+          1707,
+          1952,
+          "当然选不选得好基线，依然决定了梯度方差能否有效下降。"
+        ]
+      ]
+    },
+    {
+      "id": "whose_reward_is_in_the_mean",
+      "kind": "body",
+      "title": "组均值里有谁的奖励",
+      "apparatus": "leave-one-out reward decomposition",
+      "frames": 2322,
+      "stableFrames": [
+        1066,
+        1974
+      ],
+      "cues": {
+        "own": 321,
+        "split": 1026,
+        "factor": 1506,
+        "harmless": 1998,
+        "speechEnd": 2322
+      },
+      "beats": [
+        {
+          "cue": "own",
+          "word": "own",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "expressing",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "G",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "harmless",
+          "word": "harmless",
+          "wordFrame": 1998,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          131,
+          "细心的读者或许会发现，"
+        ],
+        [
+          131,
+          270,
+          "有限组均值 mu 里其实"
+        ],
+        [
+          270,
+          436,
+          "把第 i 条回答自己的奖励 R i 也算进去了，"
+        ],
+        [
+          436,
+          566,
+          "担心这会破坏独立性前提。"
+        ],
+        [
+          566,
+          708,
+          "Liu 等人在 Dr. GRPO 论文附录 A 里，"
+        ],
+        [
+          708,
+          839,
+          "专门把这笔有限样本账算得明明白白。"
+        ],
+        [
+          839,
+          1010,
+          "对于同题独立采出的 G 份回答，"
+        ],
+        [
+          1010,
+          1286,
+          "把总均值 mu 拆成自身 R i 与留一均值，"
+        ],
+        [
+          1286,
+          1422,
+          "整理可得 R i 减 mu 恰好"
+        ],
+        [
+          1422,
+          1685,
+          "等于 G 减 1 除以 G 再乘以 R i 减留一均值。"
+        ],
+        [
+          1685,
+          1874,
+          "既然留一均值对当前回答完全独立，"
+        ],
+        [
+          1874,
+          1980,
+          "把自身算进均值不过"
+        ],
+        [
+          1980,
+          2100,
+          "给无偏梯度乘上一个无害的固定常数倍率，"
+        ],
+        [
+          2100,
+          2322,
+          "和后面两大真正偏差截然不同。"
+        ]
+      ]
+    },
+    {
+      "id": "subtracting_is_not_dividing",
+      "kind": "body",
+      "title": "减均值与除标准差",
+      "apparatus": "paired prompt rulers",
+      "frames": 1996,
+      "stableFrames": [
+        931,
+        1697
+      ],
+      "cues": {
+        "subtract": 631,
+        "rescale": 891,
+        "weights": 1822,
+        "speechEnd": 1996
+      },
+      "beats": [
+        {
+          "cue": "subtract",
+          "word": "Subtracting",
+          "wordFrame": 631,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rescale",
+          "word": "prompt-specific",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "reweights",
+          "wordFrame": 1822,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          171,
+          "现在看清原版 GRPO 在减去组均值之外到底"
+        ],
+        [
+          171,
+          272,
+          "还悄悄干了什么："
+        ],
+        [
+          272,
+          435,
+          "它又把每道题的中心化奖励除以了"
+        ],
+        [
+          435,
+          607,
+          "这道题各自的奖励标准差 sigma。"
+        ],
+        [
+          607,
+          828,
+          "减去纯提示常数只是无害地平移原点，"
+        ],
+        [
+          828,
+          969,
+          "可除以随题目剧烈变化的奖励标准差，"
+        ],
+        [
+          969,
+          1143,
+          "等于给不同题目强行套上了截然不同的缩放尺子。"
+        ],
+        [
+          1143,
+          1294,
+          "因为每道题的 sigma 各不相同，"
+        ],
+        [
+          1294,
+          1473,
+          "你绝没法把 sigma 分之一当成一个全局统一常数"
+        ],
+        [
+          1473,
+          1514,
+          "从整个训练集里提出来。"
+        ],
+        [
+          1514,
+          1663,
+          "于是原版 GRPO 悄无声息地"
+        ],
+        [
+          1663,
+          1812,
+          "偏离了各题等权平均奖励的初衷，"
+        ],
+        [
+          1812,
+          1996,
+          "转而按奖励离散程度的倒数去重排每道题的梯度权重。"
+        ]
+      ]
+    },
+    {
+      "id": "one_length_per_response",
+      "kind": "body",
+      "title": "每条回答各有长度",
+      "apparatus": "token strips and per-token weights",
+      "frames": 1928,
+      "stableFrames": [
+        942,
+        1639
+      ],
+      "cues": {
+        "sum": 537,
+        "divide": 1001,
+        "depends": 1489,
+        "speechEnd": 1928
+      },
+      "beats": [
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divides",
+          "wordFrame": 1001,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depends",
+          "word": "depends",
+          "wordFrame": 1489,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          34,
+          213,
+          "原版 GRPO 里还藏着第二个隐蔽分母，"
+        ],
+        [
+          213,
+          338,
+          "它对第一性原理策略梯度的改写来得更加直接。"
+        ],
+        [
+          338,
+          435,
+          "记住，"
+        ],
+        [
+          435,
+          511,
+          "整条回答 y 的完整对数概率"
+        ],
+        [
+          511,
+          669,
+          "就是所有位置 token 对数概率的直接求和，"
+        ],
+        [
+          669,
+          877,
+          "第一性原理 REINFORCE 里压根没出现过除以长度。"
+        ],
+        [
+          877,
+          1183,
+          "可原版 GRPO 却偏偏拿每条回答自己的 token 总长度 L i 去除"
+        ],
+        [
+          1183,
+          1259,
+          "它的逐词梯度和，"
+        ],
+        [
+          1259,
+          1416,
+          "把整答求和改成了每条回答内部按 token 取平均。"
+        ],
+        [
+          1416,
+          1654,
+          "由于长度 L i 直接取决于采样出来的回答 y 本身，"
+        ],
+        [
+          1654,
+          1928,
+          "除以 L i 就会在短轨迹与长轨迹之间直接扭曲优化方向。"
+        ]
+      ]
+    },
+    {
+      "id": "two_divisors_removed",
+      "kind": "body",
+      "title": "删去 2 个分母",
+      "apparatus": "annotated objective comparison",
+      "frames": 2145,
+      "stableFrames": [
+        1015,
+        1823
+      ],
+      "cues": {
+        "compare": 539,
+        "mean": 795,
+        "length": 1035,
+        "sigma": 1185,
+        "budget": 1449,
+        "online": 1799,
+        "speechEnd": 2145
+      },
+      "beats": [
+        {
+          "cue": "compare",
+          "word": "Compare",
+          "wordFrame": 539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "mean",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "1 over L i",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigma",
+          "word": "1 over sigma",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "fixed",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "online",
+          "word": "online",
+          "wordFrame": 1799,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          110,
+          "DeepSeek-R1 掀起复现热潮后不久，"
+        ],
+        [
+          110,
+          339,
+          "Liu 等人在 2025 年揪出了这两个隐蔽分母，"
+        ],
+        [
+          339,
+          516,
+          "提出了极其干净利落的修正算法 Dr. GRPO。"
+        ],
+        [
+          516,
+          672,
+          "对照论文里并排摆出的两条目标函数："
+        ],
+        [
+          672,
+          892,
+          "Dr. GRPO 完整保留了按题分组减均值，"
+        ],
+        [
+          892,
+          1084,
+          "同时果断删掉了逐答长度除数 L i 分之一"
+        ],
+        [
+          1084,
+          1259,
+          "和逐题标准差除数 sigma 分之一。"
+        ],
+        [
+          1259,
+          1404,
+          "为了维持批次间步长的数值稳定，"
+        ],
+        [
+          1404,
+          1643,
+          "只需统一除以一个固定全局常数，比如最大生成预算长度，"
+        ],
+        [
+          1643,
+          1775,
+          "而绝不用每条轨迹变动不居的自身长度。"
+        ],
+        [
+          1775,
+          1897,
+          "在未触发截断的在线采样点上，"
+        ],
+        [
+          1897,
+          1983,
+          "抹去这两个分母瞬间就"
+        ],
+        [
+          1983,
+          2145,
+          "还原出了老老实实优化期望奖励的无偏策略梯度。"
+        ]
+      ]
+    },
+    {
+      "id": "stretch_a_losing_answer",
+      "kind": "question",
+      "title": "把注定答错的回答拉长",
+      "apparatus": "dead-end proof and length slider",
+      "frames": 1926,
+      "stableFrames": [
+        901,
+        1637
+      ],
+      "cues": {
+        "proof": 435,
+        "stuck": 579,
+        "penalty": 717,
+        "choose": 1173,
+        "ask": 1653,
+        "speechEnd": 1926
+      },
+      "beats": [
+        {
+          "cue": "proof",
+          "word": "halfway",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stuck",
+          "word": "stuck",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalty",
+          "word": "advantage",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "chooses",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "incentive",
+          "wordFrame": 1653,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          147,
+          "现在建立一套极其直观的物理直觉，"
+        ],
+        [
+          147,
+          285,
+          "看看逐答长度除数 L i 分之一"
+        ],
+        [
+          285,
+          365,
+          "在训练中到底在怂恿模型干什么。"
+        ],
+        [
+          365,
+          525,
+          "想象模型正在啃一道棘手的证明，"
+        ],
+        [
+          525,
+          675,
+          "算到一半发觉自己彻底卡壳、注定答错，"
+        ],
+        [
+          675,
+          804,
+          "最后肯定要挨一记负 1 的负向优势惩罚。"
+        ],
+        [
+          804,
+          927,
+          "由于原版 GRPO 会"
+        ],
+        [
+          927,
+          1126,
+          "把这份负 1 惩罚平摊除以整条回答的全部 L 个 token，"
+        ],
+        [
+          1126,
+          1283,
+          "模型手里依然握着决定还要继续絮叨多少字的遥控器。"
+        ],
+        [
+          1283,
+          1639,
+          "如果优化器把固定的负 1 惩罚除以回答自身的长度 L，"
+        ],
+        [
+          1639,
+          1903,
+          "那么每当模型预感到自己要答错时，"
+        ],
+        [
+          1903,
+          1926,
+          "这种做法会诱发怎样的诡异动机呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "diluting_the_penalty",
+      "kind": "body",
+      "title": "拉长如何稀释惩罚",
+      "apparatus": "token strip and reciprocal curve",
+      "frames": 1964,
+      "stableFrames": [
+        922,
+        1669
+      ],
+      "cues": {
+        "ramble": 115,
+        "limit": 407,
+        "verdict": 994,
+        "push": 1287,
+        "speechEnd": 1964
+      },
+      "beats": [
+        {
+          "cue": "ramble",
+          "word": "babble",
+          "wordFrame": 115,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "stretching",
+          "wordFrame": 407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verdict",
+          "word": "verdict",
+          "wordFrame": 994,
+          "kind": "highlight"
+        },
+        {
+          "cue": "push",
+          "word": "per-token",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          150,
+          "它会怂恿模型没完没了地车轱辘话废话连篇，"
+        ],
+        [
+          150,
+          333,
+          "以此疯狂稀释落到每个 token 上的惩罚！"
+        ],
+        [
+          333,
+          396,
+          "看那个极端极限就懂了："
+        ],
+        [
+          396,
+          511,
+          "如果一份注定答错的废稿拼命往无穷长里写，"
+        ],
+        [
+          511,
+          574,
+          "拿负 1 除以无穷大，"
+        ],
+        [
+          574,
+          789,
+          "会把每个 token 分摊到的惩罚系数从负方向一路压向零。"
+        ],
+        [
+          789,
+          885,
+          "这里务必分清机制："
+        ],
+        [
+          885,
+          1099,
+          "拉长错解当然没法把验证器从判错改成判对，"
+        ],
+        [
+          1099,
+          1249,
+          "也不会抹零整条轨迹的总错判，"
+        ],
+        [
+          1249,
+          1507,
+          "但它实打实稀释了压制错误词元的逐词推力。"
+        ],
+        [
+          1507,
+          1711,
+          "这笔简单代数正好戳穿了为什么原版 GRPO 常常"
+        ],
+        [
+          1711,
+          1822,
+          "在模型根本不会做题的时候，"
+        ],
+        [
+          1822,
+          1964,
+          "反而吐出漫无边际的啰嗦长链。"
+        ]
+      ]
+    },
+    {
+      "id": "read_length_and_reward_together",
+      "kind": "body",
+      "title": "联读回报与长度",
+      "apparatus": "linked reward and length plots",
+      "frames": 2040,
+      "stableFrames": [
+        949,
+        1734
+      ],
+      "cues": {
+        "watch": 489,
+        "surge": 1071,
+        "plateau": 1749,
+        "speechEnd": 2040
+      },
+      "beats": [
+        {
+          "cue": "watch",
+          "word": "Watch",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "surge",
+          "word": "average",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plateau",
+          "word": "response",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          124,
+          "把这一理论预言放到 Liu 等人"
+        ],
+        [
+          124,
+          302,
+          "基于 Qwen2.5-1.5B 做的图 6 受控实验里，"
+        ],
+        [
+          302,
+          464,
+          "现象瞬间跃然纸上。"
+        ],
+        [
+          464,
+          743,
+          "沿着训练步数把原版 GRPO 和 Dr. GRPO 并排对照，"
+        ],
+        [
+          743,
+          932,
+          "同时盯紧训练回报与输出长度两条曲线。"
+        ],
+        [
+          932,
+          1044,
+          "在原版 GRPO 下，"
+        ],
+        [
+          1044,
+          1244,
+          "平均输出长度像脱缰野马一样一路攀升看不到顶，"
+        ],
+        [
+          1244,
+          1414,
+          "背后正是那些越来越臃肿的错误回答在疯狂拉高均值。"
+        ],
+        [
+          1414,
+          1769,
+          "而一旦 Dr. GRPO 删掉那两个有偏分母，准确率稳稳在线，"
+        ],
+        [
+          1769,
+          1919,
+          "输出长度却在低得多、清爽得多的平台上自然封顶，"
+        ],
+        [
+          1919,
+          2040,
+          "一口气省下了海量推理算力。"
+        ]
+      ]
+    },
+    {
+      "id": "binary_rewards_have_a_shape",
+      "kind": "body",
+      "title": "二元奖励的形状",
+      "apparatus": "Bernoulli variance and reciprocal weight",
+      "frames": 2041,
+      "stableFrames": [
+        947,
+        1735
+      ],
+      "cues": {
+        "probability": 502,
+        "divide": 1118,
+        "extremes": 1507,
+        "speechEnd": 2041
+      },
+      "beats": [
+        {
+          "cue": "probability",
+          "word": "With",
+          "wordFrame": 502,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "Dividing",
+          "wordFrame": 1118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extremes",
+          "word": "p",
+          "wordFrame": 1507,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          123,
+          "接着再剖析第二个除数，"
+        ],
+        [
+          123,
+          390,
+          "也就是在非 0 即 1 的二元成败奖励下，"
+        ],
+        [
+          390,
+          478,
+          "除以题目奖励标准差 sigma 会造成什么几何效应。"
+        ],
+        [
+          478,
+          599,
+          "如果当前策略答对某道题的概率是 p，"
+        ],
+        [
+          599,
+          766,
+          "伯努利方差就等于 p 乘以 1 减 p，"
+        ],
+        [
+          766,
+          961,
+          "在居中难度 p 等于 0.5 时达到峰值 0.25，"
+        ],
+        [
+          961,
+          1099,
+          "向两端一路跌向零。"
+        ],
+        [
+          1099,
+          1200,
+          "这意味着除以标准差 sigma，"
+        ],
+        [
+          1200,
+          1421,
+          "恰恰会给五五开的中等难度题分配最小权重，"
+        ],
+        [
+          1421,
+          1644,
+          "反而把接近 0 或接近 1 两端的倍率无限放大。"
+        ],
+        [
+          1644,
+          1770,
+          "换句话说，"
+        ],
+        [
+          1770,
+          1968,
+          "标准差归一化偏偏在重点加权那些几乎闭眼全对的送分题，"
+        ],
+        [
+          1968,
+          2041,
+          "以及几乎全军覆没的超难题。"
+        ]
+      ]
+    },
+    {
+      "id": "a_rare_exception_not_a_tie",
+      "kind": "body",
+      "title": "罕见孤例与全同分",
+      "apparatus": "binary outcomes and centered-gradient spikes",
+      "frames": 1839,
+      "stableFrames": [
+        857,
+        1563
+      ],
+      "cues": {
+        "same": 355,
+        "zero": 633,
+        "lucky": 1027,
+        "slip": 1287,
+        "amplify": 1556,
+        "speechEnd": 1839
+      },
+      "beats": [
+        {
+          "cue": "same",
+          "word": "all 0",
+          "wordFrame": 355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "exact zero",
+          "wordFrame": 633,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lucky",
+          "word": "lucky",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slip",
+          "word": "rare slip",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "amplify",
+          "word": "dividing",
+          "wordFrame": 1556,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          111,
+          "这里在数学表述上必须滴水不漏，"
+        ],
+        [
+          111,
+          235,
+          "千万别把二元方差两端的行为讲歪了。"
+        ],
+        [
+          235,
+          428,
+          "如果一整组回答全部答错拿 0 分，或者全部答对拿 1 分，"
+        ],
+        [
+          428,
+          675,
+          "那么每条样本的中心化分子 R i 减均值都是精确的 0，"
+        ],
+        [
+          675,
+          793,
+          "整组贡献的梯度也纹丝不动等于 0。"
+        ],
+        [
+          793,
+          909,
+          "真正触发剧烈放大的，"
+        ],
+        [
+          909,
+          1171,
+          "是极难题在 G 次采样里偶尔撞大运蒙对了一次，"
+        ],
+        [
+          1171,
+          1345,
+          "或者送分题里不小心手滑写错了一次。"
+        ],
+        [
+          1345,
+          1544,
+          "在这类极端不对称的切分里，组内标准差小得可怜，"
+        ],
+        [
+          1544,
+          1635,
+          "一除以 sigma 就"
+        ],
+        [
+          1635,
+          1839,
+          "把这唯一一次罕见偏离瞬间弹射成一根惊人的梯度尖峰。"
+        ]
+      ]
+    },
+    {
+      "id": "reachable_problems",
+      "kind": "body",
+      "title": "哪些题目够得着",
+      "apparatus": "solvability spectrum and report stack",
+      "frames": 1784,
+      "stableFrames": [
+        838,
+        1516
+      ],
+      "cues": {
+        "select": 298,
+        "hit": 702,
+        "weight": 1026,
+        "reports": 1470,
+        "speechEnd": 1784
+      },
+      "beats": [
+        {
+          "cue": "select",
+          "word": "For",
+          "wordFrame": 298,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hit",
+          "word": "occasionally",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "amplifying",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reports",
+          "word": "let",
+          "wordFrame": 1470,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          90,
+          "把两半拼在一起，"
+        ],
+        [
+          90,
+          180,
+          "就能提炼出一条把数据筛选"
+        ],
+        [
+          180,
+          281,
+          "与梯度加权彻底分清的黄金准则。"
+        ],
+        [
+          281,
+          407,
+          "想让 RLVR 真正学到东西，"
+        ],
+        [
+          407,
+          603,
+          "题库必须稳稳落在模型够得着的可达难度带里，"
+        ],
+        [
+          603,
+          769,
+          "让当前策略偶尔能摸到正确答案。"
+        ],
+        [
+          769,
+          900,
+          "一旦在可达题目上抽出一组样本，"
+        ],
+        [
+          900,
+          1050,
+          "靠 sigma 分之一压低中等好题、"
+        ],
+        [
+          1050,
+          1166,
+          "反手把罕见孤例无限放大，"
+        ],
+        [
+          1166,
+          1304,
+          "通常恰恰背离了我们的真实诉求。"
+        ],
+        [
+          1304,
+          1589,
+          "核心算法底座全部搭稳之后，"
+        ],
+        [
+          1589,
+          1680,
+          "下面我们就逐一翻开重磅开源技术报告，"
+        ],
+        [
+          1680,
+          1784,
+          "其中包括今年全新加入的智能体 RLVR 实战体系。"
+        ]
+      ]
+    },
+    {
+      "id": "what_made_r_one_reproducible",
+      "kind": "body",
+      "title": "可复现的 R1",
+      "apparatus": "open gearbox",
+      "frames": 1922,
+      "stableFrames": [
+        1050,
+        1904
+      ],
+      "cues": {
+        "wave": 349,
+        "parity": 639,
+        "engine": 1001,
+        "publish": 1531,
+        "run": 1737,
+        "distill": 1839,
+        "speechEnd": 1922
+      },
+      "beats": [
+        {
+          "cue": "wave",
+          "word": "open-source",
+          "wordFrame": 349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parity",
+          "word": "matching",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engine",
+          "word": "engine",
+          "wordFrame": 1001,
+          "kind": "highlight"
+        },
+        {
+          "cue": "publish",
+          "word": "published",
+          "wordFrame": 1531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "run",
+          "word": "run",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distillation",
+          "wordFrame": 1839,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          9,
+          173,
+          "第一份精读的重磅报告是 DeepSeek-R1，"
+        ],
+        [
+          173,
+          289,
+          "它几乎成了一场席卷全网的现象级事件，"
+        ],
+        [
+          289,
+          530,
+          "一举引爆了开源 RLVR 推理模型浪潮。"
+        ],
+        [
+          530,
+          630,
+          "R1 之所以载入史册，"
+        ],
+        [
+          630,
+          817,
+          "不仅在于它首次正面追平了 OpenAI o1 的"
+        ],
+        [
+          817,
+          911,
+          "长思维链与前沿数学实力，"
+        ],
+        [
+          911,
+          1079,
+          "更在于它亮明了背后引擎可以多么纯粹。"
+        ],
+        [
+          1079,
+          1185,
+          "如果 DeepSeek 端出的是一套"
+        ],
+        [
+          1185,
+          1320,
+          "只有巨头才玩得转的封闭 PPO 庞然大物，"
+        ],
+        [
+          1320,
+          1472,
+          "学术界的回响肯定会小得多。"
+        ],
+        [
+          1472,
+          1517,
+          "恰恰相反，"
+        ],
+        [
+          1517,
+          1695,
+          "他们公开了一套本课每位同学都"
+        ],
+        [
+          1695,
+          1761,
+          "能亲手跑通的清爽 GRPO 配方，"
+        ],
+        [
+          1761,
+          1922,
+          "外加至今依然站得住脚的惊艳蒸馏发现。"
+        ]
+      ]
+    },
+    {
+      "id": "outcome_instead_of_step_labels",
+      "kind": "body",
+      "title": "从逐步批改到终点核验",
+      "apparatus": "proof rail",
+      "frames": 1950,
+      "stableFrames": [
+        954,
+        1625
+      ],
+      "cues": {
+        "study": 519,
+        "process": 554,
+        "steps": 732,
+        "remove": 1125,
+        "outcome": 1334,
+        "correct": 1544,
+        "speechEnd": 1950
+      },
+      "beats": [
+        {
+          "cue": "study",
+          "word": "3B",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "process",
+          "word": "process",
+          "wordFrame": 554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steps",
+          "word": "steps",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remove",
+          "word": "abandoned",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outcome",
+          "word": "outcome",
+          "wordFrame": 1334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correct",
+          "word": "right",
+          "wordFrame": 1544,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          113,
+          "仔细观察 DeepSeek 团队如何"
+        ],
+        [
+          113,
+          312,
+          "把 DeepSeekMath 的工程积淀一路延续到 DeepSeek-R1，"
+        ],
+        [
+          312,
+          451,
+          "却在关键处做了一次极其大胆的减法。"
+        ],
+        [
+          451,
+          715,
+          "当年在 DeepSeekMath 的 1.3B 实验里，"
+        ],
+        [
+          715,
+          913,
+          "给证明中间步骤逐段打分的过程监督表现抢眼，"
+        ],
+        [
+          913,
+          1046,
+          "甚至小胜结果监督。"
+        ],
+        [
+          1046,
+          1349,
+          "可放量冲刺 R1 时，DeepSeek 干脆彻底抛弃了过程监督，"
+        ],
+        [
+          1349,
+          1604,
+          "全盘押注纯结果监督，只管最终答案究竟对不对。"
+        ],
+        [
+          1604,
+          1789,
+          "这一果断取舍证明，耗费巨资编制的逐步批改细则，"
+        ],
+        [
+          1789,
+          1950,
+          "并不是解锁深度多步推理的必要前提。"
+        ]
+      ]
+    },
+    {
+      "id": "two_rules_on_v_three",
+      "kind": "body",
+      "title": "R1-Zero 的 2 条规则",
+      "apparatus": "dual reward circuit",
+      "frames": 1688,
+      "stableFrames": [
+        1018,
+        1652
+      ],
+      "cues": {
+        "skip": 265,
+        "base": 667,
+        "grpo": 767,
+        "accuracy": 939,
+        "format": 1170,
+        "tags": 1405,
+        "caveat": 1593,
+        "speechEnd": 1688
+      },
+      "beats": [
+        {
+          "cue": "skip",
+          "word": "skips",
+          "wordFrame": 265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "DeepSeek-V3-Base",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grpo",
+          "word": "GRPO",
+          "wordFrame": 767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "format",
+          "word": "format",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tags",
+          "word": "tags",
+          "wordFrame": 1405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caveat",
+          "word": "never",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          254,
+          "整篇论文里最干净的受控实验莫过于 DeepSeek-R1-Zero，"
+        ],
+        [
+          254,
+          452,
+          "它干脆跳过所有冷启动长思维链 SFT。"
+        ],
+        [
+          452,
+          740,
+          "团队直接从经过扎实中期训练的 DeepSeek-V3-Base 起步，"
+        ],
+        [
+          740,
+          871,
+          "只靠两条极简规则跑纯 GRPO。"
+        ],
+        [
+          871,
+          1103,
+          "第一条是准确率奖励，只查最终数学答案是否命中标准解。"
+        ],
+        [
+          1103,
+          1221,
+          "第二条是格式奖励，"
+        ],
+        [
+          1221,
+          1534,
+          "要求模型乖乖把思维链包进思考标签里方便后续解析，"
+        ],
+        [
+          1534,
+          1688,
+          "当然光套对标签格式本身绝不保证推理结果一定正确。"
+        ]
+      ]
+    },
+    {
+      "id": "one_sample_or_a_vote",
+      "kind": "body",
+      "title": "AIME 2024 的 2 种读法",
+      "apparatus": "paired score columns",
+      "frames": 2384,
+      "stableFrames": [
+        1500,
+        2170
+      ],
+      "cues": {
+        "table": 651,
+        "single": 956,
+        "rSingle": 1149,
+        "oSingle": 1431,
+        "votes": 1569,
+        "consensus": 1701,
+        "rVote": 1899,
+        "oVote": 2079,
+        "speechEnd": 2384
+      },
+      "beats": [
+        {
+          "cue": "table",
+          "word": "Table",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single-shot",
+          "wordFrame": 956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rSingle",
+          "word": "71.0",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oSingle",
+          "word": "74.4",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "votes",
+          "word": "64-sample",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "consensus",
+          "word": "consensus",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rVote",
+          "word": "86.7",
+          "wordFrame": 1899,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oVote",
+          "word": "83.3",
+          "wordFrame": 2079,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          195,
+          "只靠一个基座模型、GRPO、"
+        ],
+        [
+          195,
+          382,
+          "正确率检查加思考标签格式检查，"
+        ],
+        [
+          382,
+          599,
+          "R1-Zero 就惊人地逼近了 OpenAI o1。"
+        ],
+        [
+          599,
+          789,
+          "细读 R1 报告表 2 在 AIME 2024 上的精确口径，"
+        ],
+        [
+          789,
+          938,
+          "务必把两列不同评测指标分清。"
+        ],
+        [
+          938,
+          1059,
+          "在单次作答 pass at 1 指标上，"
+        ],
+        [
+          1059,
+          1232,
+          "R1-Zero 拿下百分之 71.0，"
+        ],
+        [
+          1232,
+          1505,
+          "距离 OpenAI o1-0912 的百分之 74.4 仅一步之遥。"
+        ],
+        [
+          1505,
+          1775,
+          "而对 64 次采样取多数投票的 cons at 64 指标，"
+        ],
+        [
+          1775,
+          1971,
+          "R1-Zero 更是冲到百分之 86.7，"
+        ],
+        [
+          1971,
+          2137,
+          "反超 o1-0912 的百分之 83.3，"
+        ],
+        [
+          2137,
+          2384,
+          "铁证纯 RLVR 不靠繁杂花活就能走得极远。"
+        ]
+      ]
+    },
+    {
+      "id": "the_wait_in_a_proof",
+      "kind": "body",
+      "title": "推导为什么停在 Wait",
+      "apparatus": "length plot and proof",
+      "frames": 1706,
+      "stableFrames": [
+        969,
+        1554
+      ],
+      "cues": {
+        "figure": 337,
+        "growth": 477,
+        "table": 699,
+        "radical": 895,
+        "wait": 1149,
+        "recheck": 1193,
+        "verify": 1485,
+        "speechEnd": 1706
+      },
+      "beats": [
+        {
+          "cue": "figure",
+          "word": "Figure 3",
+          "wordFrame": 337,
+          "kind": "highlight"
+        },
+        {
+          "cue": "growth",
+          "word": "rising",
+          "wordFrame": 477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "table",
+          "word": "Table 3",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "radical",
+          "word": "radical",
+          "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "Wait",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recheck",
+          "word": "rechecked",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verify",
+          "wordFrame": 1485,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          123,
+          "R1-Zero 之所以在社交媒体上瞬间刷屏，"
+        ],
+        [
+          123,
+          294,
+          "很大一部分归功于技术报告里两段极具戏剧性的现象展示。"
+        ],
+        [
+          294,
+          573,
+          "其一是图 3 显示，随着训练步数推进，"
+        ],
+        [
+          573,
+          603,
+          "平均回答长度一路飙升，"
+        ],
+        [
+          603,
+          648,
+          "模型似乎在不断拉长思维链深度思考。"
+        ],
+        [
+          648,
+          855,
+          "其二是表 3 里火爆全网的顿悟时刻："
+        ],
+        [
+          855,
+          1013,
+          "在求解 a 大于 1 时的嵌套根式方程实根之和时，"
+        ],
+        [
+          1013,
+          1181,
+          "模型推导到一半突然停下说 Wait，"
+        ],
+        [
+          1181,
+          1282,
+          "回头重新审视自己的代数变形。"
+        ],
+        [
+          1282,
+          1403,
+          "这个故事确实抓人眼球，"
+        ],
+        [
+          1403,
+          1521,
+          "可严谨的科学态度要求我们冷静验真："
+        ],
+        [
+          1521,
+          1706,
+          "这两种现象到底是不是强化学习凭空创造出来的。"
+        ]
+      ]
+    },
+    {
+      "id": "the_base_can_already_reconsider",
+      "kind": "body",
+      "title": "回溯自查的来源",
+      "apparatus": "length divisor and base trace",
+      "frames": 1941,
+      "stableFrames": [
+        1225,
+        1760
+      ],
+      "cues": {
+        "length": 411,
+        "divisor": 627,
+        "inspect": 861,
+        "base": 903,
+        "wait": 1147,
+        "pretrained": 1382,
+        "amplify": 1641,
+        "speechEnd": 1941
+      },
+      "beats": [
+        {
+          "cue": "length",
+          "word": "length",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divisor",
+          "word": "1",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspected",
+          "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "DeepSeek-V3-Base",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "Wait",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pretrained",
+          "word": "Pretraining",
+          "wordFrame": 1382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "amplify",
+          "word": "amplified",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          69,
+          "凑近一查，"
+        ],
+        [
+          69,
+          292,
+          "两条刷屏传奇背后的真相都比早期炒作微妙得多。"
+        ],
+        [
+          292,
+          363,
+          "第三幕我们已经看透，"
+        ],
+        [
+          363,
+          640,
+          "原版 GRPO 里的长度狂飙很大程度是逐答长度除数 L i 分之一"
+        ],
+        [
+          640,
+          716,
+          "造成的偏差副作用。"
+        ],
+        [
+          716,
+          770,
+          "更耐人寻味的是，"
+        ],
+        [
+          770,
+          891,
+          "Liu 等人直接去探查"
+        ],
+        [
+          891,
+          1072,
+          "还没跑过任何 RLVR 的 DeepSeek-V3-Base，"
+        ],
+        [
+          1072,
+          1246,
+          "竟然发现像 Wait 这样回头重审的措辞"
+        ],
+        [
+          1246,
+          1363,
+          "早就在基座模型里出现了！"
+        ],
+        [
+          1363,
+          1552,
+          "预训练早就把数学验算与回溯习惯种进了权重里，"
+        ],
+        [
+          1552,
+          1682,
+          "RL 只是把它们高频激活提取出来，"
+        ],
+        [
+          1682,
+          1941,
+          "这丝毫不减数学高分的含金量，却让归因始终诚实清醒。"
+        ]
+      ]
+    },
+    {
+      "id": "where_demonstrations_come_from",
+      "kind": "body",
+      "title": "可读示范从哪里来",
+      "apparatus": "training line and independent archive",
+      "frames": 2079,
+      "stableFrames": [
+        1178,
+        2058
+      ],
+      "cues": {
+        "mixed": 81,
+        "cold": 591,
+        "language": 813,
+        "fraction": 957,
+        "align": 1125,
+        "unknown": 1245,
+        "independent": 1515,
+        "examples": 1683,
+        "imitate": 2013,
+        "speechEnd": 2079
+      },
+      "beats": [
+        {
+          "cue": "mixed",
+          "word": "mixed",
+          "wordFrame": 81,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cold",
+          "word": "cold-start",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
+          "word": "consistency",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fraction",
+          "word": "fraction",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "align",
+          "word": "alignment",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unknown",
+          "word": "quiet",
+          "wordFrame": 1245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "s1",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "examples",
+          "word": "1,000",
+          "wordFrame": 1683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "imitate",
+          "word": "SFT",
+          "wordFrame": 2013,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          226,
+          "由于 R1-Zero 常在中途混杂多门语言、可读性欠佳，"
+        ],
+        [
+          226,
+          420,
+          "正式版 DeepSeek-R1 把推理强化学习"
+        ],
+        [
+          420,
+          516,
+          "与面向用户的后训练拼装到了一起。"
+        ],
+        [
+          516,
+          755,
+          "他们先用少量可读长思维链做冷启动 SFT，"
+        ],
+        [
+          755,
+          1049,
+          "再在 GRPO 里增设按目标语词占比计分的语言一致性奖励，"
+        ],
+        [
+          1049,
+          1163,
+          "最后接上通用偏好对齐。"
+        ],
+        [
+          1163,
+          1413,
+          "报告对冷启动长链的确切出处写得颇为含蓄，"
+        ],
+        [
+          1413,
+          1634,
+          "而像 Muennighoff 等人的独立工作 s1 表明，"
+        ],
+        [
+          1634,
+          1865,
+          "只需一千道精选长解法就能激活强基座的深度思考，"
+        ],
+        [
+          1865,
+          2079,
+          "证明 RL 擅长发现新监督，SFT 随后即可高效模仿。"
+        ]
+      ]
+    },
+    {
+      "id": "which_checkpoint_gets_the_data",
+      "kind": "body",
+      "title": "哪套权重接收 800K 样本",
+      "apparatus": "data return circuit",
+      "frames": 2305,
+      "stableFrames": [
+        1458,
+        2281
+      ],
+      "cues": {
+        "reject": 589,
+        "reason": 695,
+        "other": 853,
+        "mixData": 1121,
+        "fresh": 1239,
+        "epochs": 1389,
+        "finalRL": 1647,
+        "rScore": 1867,
+        "oScore": 2229,
+        "speechEnd": 2305
+      },
+      "beats": [
+        {
+          "cue": "reject",
+          "word": "rejection",
+          "wordFrame": 589,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "600,000",
+          "wordFrame": 695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "200,000",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixData",
+          "word": "800,000",
+          "wordFrame": 1121,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 1239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "epochs",
+          "word": "epochs",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finalRL",
+          "word": "final",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rScore",
+          "word": "79.8",
+          "wordFrame": 1867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oScore",
+          "word": "79.2",
+          "wordFrame": 2229,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          213,
+          "顺着 DeepSeek-R1 第 2.3.3 节"
+        ],
+        [
+          213,
+          318,
+          "仔细追踪各阶段的数据交接，"
+        ],
+        [
+          318,
+          486,
+          "千万别把哪套权重吃哪批数据搞混了。"
+        ],
+        [
+          486,
+          582,
+          "推理 RL 检查点通过"
+        ],
+        [
+          582,
+          780,
+          "拒绝采样筛出约六十万条可验证推理轨迹，"
+        ],
+        [
+          780,
+          1024,
+          "再拼上约二十万条写作、问答等非推理样本。"
+        ],
+        [
+          1024,
+          1098,
+          "最关键的一笔在于，"
+        ],
+        [
+          1098,
+          1189,
+          "他们把这约八十万条混合样本"
+        ],
+        [
+          1189,
+          1454,
+          "重新拿回干净的 DeepSeek-V3-Base 基座上做两轮完整 SFT，"
+        ],
+        [
+          1454,
+          1595,
+          "而不是在 RL 检查点上接着微调，"
+        ],
+        [
+          1595,
+          1760,
+          "随后再跑终局的推理加通用偏好 RL。"
+        ],
+        [
+          1760,
+          1971,
+          "整套完整版 R1 最终在 AIME 2024 的 pass at 1 上"
+        ],
+        [
+          1971,
+          2036,
+          "轰出百分之 79.8，"
+        ],
+        [
+          2036,
+          2305,
+          "一举越过 OpenAI o1-1217 的百分之 79.2。"
+        ]
+      ]
+    },
+    {
+      "id": "teaching_a_smaller_model",
+      "kind": "body",
+      "title": "小模型如何继承推理轨迹",
+      "apparatus": "teacher and student distillation bridge",
+      "frames": 1930,
+      "stableFrames": [
+        1115,
+        1810
+      ],
+      "cues": {
+        "samples": 59,
+        "sft": 493,
+        "noRL": 713,
+        "qwen": 1027,
+        "llama": 1353,
+        "teacher": 1737,
+        "paid": 1791,
+        "speechEnd": 1930
+      },
+      "beats": [
+        {
+          "cue": "samples",
+          "word": "800,000",
+          "wordFrame": 59,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noRL",
+          "word": "zero",
+          "wordFrame": 713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen",
+          "word": "72.6",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "70.0",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "word": "teacher",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paid",
+          "word": "paid",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          156,
+          "同一批八十万条精选混合样本，"
+        ],
+        [
+          156,
+          348,
+          "还在 R1 表 5 里"
+        ],
+        [
+          348,
+          398,
+          "造就了当年最具里程碑意义的蒸馏战果之一。"
+        ],
+        [
+          398,
+          540,
+          "DeepSeek 把这批轨迹直接"
+        ],
+        [
+          540,
+          696,
+          "喂给体量小得多的 Qwen2.5 与 Llama 开源基座，"
+        ],
+        [
+          696,
+          807,
+          "全程只跑纯 SFT，学生模型自己一步 RL 都没跑。"
+        ],
+        [
+          807,
+          882,
+          "单靠纯模仿，"
+        ],
+        [
+          882,
+          1019,
+          "R1-Distill-Qwen-32B 就"
+        ],
+        [
+          1019,
+          1223,
+          "在 AIME 2024 pass at 1 上狂飙到百分之 72.6，"
+        ],
+        [
+          1223,
+          1446,
+          "R1-Distill-Llama-70B 也一举冲上百分之 70.0。"
+        ],
+        [
+          1446,
+          1638,
+          "但因果链条务必分明：学生之所以能省掉 RL，"
+        ],
+        [
+          1638,
+          1860,
+          "全靠前沿教师模型早就替它付清了 RL 算力账单，"
+        ],
+        [
+          1860,
+          1930,
+          "亲手搜出了清晰可读的推理轨迹。"
+        ]
+      ]
+    },
+    {
+      "id": "why_steps_and_trees_dropped_out",
+      "kind": "body",
+      "title": "未能扩展的 2 条路线",
+      "apparatus": "step boundaries and token tree",
+      "frames": 1926,
+      "stableFrames": [
+        1377,
+        1774
+      ],
+      "cues": {
+        "section": 129,
+        "process": 549,
+        "tree": 831,
+        "fuzzy": 1107,
+        "judge": 1167,
+        "cost": 1329,
+        "branch": 1557,
+        "outcome": 1695,
+        "speechEnd": 1926
+      },
+      "beats": [
+        {
+          "cue": "section",
+          "word": "Section 4.2",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "process",
+          "word": "process",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tree",
+          "word": "MCTS",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fuzzy",
+          "word": "fuzzy",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "judge",
+          "word": "correctness",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "overhead",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "branch",
+          "word": "open-ended",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outcome",
+          "word": "outcome-only",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          208,
+          "DeepSeek 技术报告第 4.2 节格外值得敬佩，"
+        ],
+        [
+          208,
+          396,
+          "因为他们坦荡写清了试过却没跑通的宏大方案。"
+        ],
+        [
+          396,
+          489,
+          "读者自然会好奇："
+        ],
+        [
+          489,
+          641,
+          "DeepSeekMath 里大放异彩的过程奖励模型去哪儿了，"
+        ],
+        [
+          641,
+          697,
+          "o1 式的深度思考"
+        ],
+        [
+          697,
+          872,
+          "到底有没有依赖 AlphaGo 式的 MCTS 树搜索。"
+        ],
+        [
+          872,
+          981,
+          "DeepSeek 直言过程奖励模型难以放量，"
+        ],
+        [
+          981,
+          1250,
+          "因为中间步骤边界模糊、步骤对错难判准，"
+        ],
+        [
+          1250,
+          1429,
+          "还会引入额外开销与奖励作弊风险。"
+        ],
+        [
+          1429,
+          1479,
+          "同样地，"
+        ],
+        [
+          1479,
+          1649,
+          "MCTS 在浩瀚开放的 token 搜索空间里也没能顺利扩展，"
+        ],
+        [
+          1649,
+          1779,
+          "这解释了 R1 为何押注纯结果奖励，"
+        ],
+        [
+          1779,
+          1926,
+          "当然也绝不拿它去臆测闭源 o1 的内部实现。"
+        ]
+      ]
+    },
+    {
+      "id": "which_lengths_drive_the_mean",
+      "kind": "question",
+      "title": "谁推高了平均回答长度？",
+      "apparatus": "opposing length forces",
+      "frames": 1670,
+      "stableFrames": [
+        974,
+        1470
+      ],
+      "cues": {
+        "mean": 321,
+        "divisor": 471,
+        "wrong": 579,
+        "longer": 627,
+        "positive": 747,
+        "shorter": 874,
+        "group": 1310,
+        "rising": 1377,
+        "speechEnd": 1670
+      },
+      "beats": [
+        {
+          "cue": "mean",
+          "word": "length curve",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divisor",
+          "word": "1 over L i",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "word": "wrong answers",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "longer",
+          "word": "longer",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "word": "positive advantage",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shorter",
+          "word": "shorter",
+          "wordFrame": 874,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "word": "which group",
+          "wordFrame": 1310,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rising",
+          "word": "steadily rising",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          189,
+          "讲到这里，台下有同学抛出一个极其敏锐的追问，"
+        ],
+        [
+          189,
+          279,
+          "正好把第三幕的代数推导"
+        ],
+        [
+          279,
+          368,
+          "和 R1-Zero 上扬的长度曲线连了起来。"
+        ],
+        [
+          368,
+          411,
+          "前面我们刚证过，"
+        ],
+        [
+          411,
+          515,
+          "除以回答长度 L i 分之一"
+        ],
+        [
+          515,
+          656,
+          "会推着负优势的错误答案越写越长，"
+        ],
+        [
+          656,
+          729,
+          "可按完全相同的代数逻辑，"
+        ],
+        [
+          729,
+          998,
+          "把正优势除以 L i 也会激励正确答案越写越短。"
+        ],
+        [
+          998,
+          1177,
+          "既然 GRPO 一边把答对的往短里拽、"
+        ],
+        [
+          1177,
+          1297,
+          "一边把答错的往长里拉，"
+        ],
+        [
+          1297,
+          1467,
+          "那我们在 GRPO 训练曲线上看到的一路上涨的平均长度，"
+        ],
+        [
+          1467,
+          1670,
+          "究竟是哪一拨样本在主导呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "split_correct_from_incorrect",
+      "kind": "body",
+      "title": "把正确回答和错误回答分开",
+      "apparatus": "aggregate and split curves",
+      "frames": 1657,
+      "stableFrames": [
+        935,
+        1602
+      ],
+      "cues": {
+        "floor": 212,
+        "essential": 353,
+        "wrong": 710,
+        "stretch": 859,
+        "aggregate": 1048,
+        "split": 1236,
+        "incorrect": 1309,
+        "driven": 1503,
+        "speechEnd": 1657
+      },
+      "beats": [
+        {
+          "cue": "floor",
+          "word": "floor",
+          "wordFrame": 212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "essential",
+          "word": "essential",
+          "wordFrame": 353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "word": "Wrong",
+          "wordFrame": 710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stretch",
+          "word": "stretching",
+          "wordFrame": 859,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aggregate",
+          "word": "aggregates",
+          "wordFrame": 1048,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "6",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "incorrect",
+          "word": "incorrect",
+          "wordFrame": 1309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "driven",
+          "word": "driven",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          7,
+          121,
+          "这个追问直接戳中了严谨读懂强化学习曲线的要害。"
+        ],
+        [
+          121,
+          293,
+          "对正确答案而言，一份有效证明存在硬邦邦的长度下限，"
+        ],
+        [
+          293,
+          454,
+          "一旦为了图短省掉关键步骤，结果立刻变错、"
+        ],
+        [
+          454,
+          693,
+          "正向奖励瞬间清零。"
+        ],
+        [
+          693,
+          935,
+          "而错误轨迹向上却毫无天花板，可以肆无忌惮地一路拉长。"
+        ],
+        [
+          935,
+          1160,
+          "R1-Zero 的图 3 只画了所有回答混在一起的汇总均值，"
+        ],
+        [
+          1160,
+          1378,
+          "而 Dr. GRPO 的图 6 把答对与答错拆成两条独立曲线后，"
+        ],
+        [
+          1378,
+          1657,
+          "证据清清楚楚：长度狂飙几乎完全是由错误回答拉起来的。"
+        ]
+      ]
+    },
+    {
+      "id": "another_route_to_reasoning",
+      "kind": "body",
+      "title": "同期模型的独立路线",
+      "apparatus": "双塔基准展台",
+      "frames": 2097,
+      "stableFrames": [
+        979,
+        1782
+      ],
+      "cues": {
+        "launch": 393,
+        "compare": 789,
+        "curation": 1155,
+        "algorithm": 1431,
+        "speechEnd": 2097
+      },
+      "beats": [
+        {
+          "cue": "launch",
+          "word": "around",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "comparing",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curation",
+          "word": "data",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "algorithm",
+          "word": "different",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          9,
+          154,
+          "每次讲到 DeepSeek-R1，"
+        ],
+        [
+          154,
+          334,
+          "我都习惯把 Kimi k1.5 并排摆上桌面，"
+        ],
+        [
+          334,
+          480,
+          "因为两篇报告几乎前后脚发布，"
+        ],
+        [
+          480,
+          593,
+          "而且双双超越了 OpenAI o1。"
+        ],
+        [
+          593,
+          754,
+          "平时大家聊起 Kimi 的频率远不如 DeepSeek，"
+        ],
+        [
+          754,
+          976,
+          "可把两家方案摆在一起对照，恰恰能学到极深的工程洞见。"
+        ],
+        [
+          976,
+          1170,
+          "Kimi k1.5 在强化学习题库构建"
+        ],
+        [
+          1170,
+          1335,
+          "与难度课程上披露了多得多的细节，"
+        ],
+        [
+          1335,
+          1507,
+          "而且它用的并不是原封不动的 GRPO，"
+        ],
+        [
+          1507,
+          1630,
+          "而是另一套推导路径迥异的算法。"
+        ],
+        [
+          1630,
+          1816,
+          "两条截然不同的路线双双攀上前沿推理高地，"
+        ],
+        [
+          1816,
+          2097,
+          "有力证明了你完全不必把原版 GRPO 供成唯一圣经。"
+        ]
+      ]
+    },
+    {
+      "id": "eight_guesses_without_thinking",
+      "kind": "body",
+      "title": "用 8 次直接作答筛题",
+      "apparatus": "题池与双路防猜闸",
+      "frames": 1799,
+      "stableFrames": [
+        835,
+        1529
+      ],
+      "cues": {
+        "drop": 697,
+        "best": 1047,
+        "direct": 1269,
+        "hit": 1545,
+        "discard": 1602,
+        "speechEnd": 1799
+      },
+      "beats": [
+        {
+          "cue": "drop",
+          "word": "drop",
+          "wordFrame": 697,
+          "kind": "highlight"
+        },
+        {
+          "cue": "best",
+          "word": "best-of-eight",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "directly",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hit",
+          "word": "hits",
+          "wordFrame": 1545,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "word": "discard",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          208,
+          "先看 Kimi 报告第 2.1 节的精细数据筛选："
+        ],
+        [
+          208,
+          434,
+          "在强化学习里，太难做不出来的题拿不到奖励信号，"
+        ],
+        [
+          434,
+          564,
+          "太简单的题则纯属浪费算力。"
+        ],
+        [
+          564,
+          688,
+          "团队首先追求广泛领域覆盖，"
+        ],
+        [
+          688,
+          983,
+          "剔除容易靠蒙混出假阳性的选择题与判断题，"
+        ],
+        [
+          983,
+          1169,
+          "接着亮出一招精妙的无推理八次防猜题过滤。"
+        ],
+        [
+          1169,
+          1298,
+          "具体做法是要求模型不展开思维链直接作答，"
+        ],
+        [
+          1298,
+          1453,
+          "连续盲猜八回。"
+        ],
+        [
+          1453,
+          1592,
+          "只要这八次盲猜里哪怕碰巧猜中一回，"
+        ],
+        [
+          1592,
+          1671,
+          "就把这道题直接淘汰，"
+        ],
+        [
+          1671,
+          1799,
+          "因为不用思考就能蒙对的题根本教不会模型深度推理。"
+        ]
+      ]
+    },
+    {
+      "id": "hard_enough_to_learn",
+      "kind": "body",
+      "title": "保留还有学习信号的难度带",
+      "apparatus": "双端裁剪光谱",
+      "frames": 1780,
+      "stableFrames": [
+        841,
+        1513
+      ],
+      "cues": {
+        "easy": 51,
+        "impossible": 513,
+        "middle": 681,
+        "screen": 945,
+        "full": 1131,
+        "warmup": 1431,
+        "teacher": 1683,
+        "speechEnd": 1780
+      },
+      "beats": [
+        {
+          "cue": "easy",
+          "word": "easy",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "impossible",
+          "word": "impossible",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "middle",
+          "word": "middle",
+          "wordFrame": 681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "screen",
+          "word": "no-CoT",
+          "wordFrame": 945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full-CoT",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warmup",
+          "word": "2.2",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "word": "revealing",
+          "wordFrame": 1683,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          156,
+          "筛掉不用思考就能蒙对的简单题后，"
+        ],
+        [
+          156,
+          276,
+          "宝贵算力就能刀刃向内，"
+        ],
+        [
+          276,
+          438,
+          "牢牢聚焦在真正需要长链推导的硬题上。"
+        ],
+        [
+          438,
+          614,
+          "同时也可以从难题那一端裁掉当前彻底无解的死题，"
+        ],
+        [
+          614,
+          864,
+          "只留住那条让强化学习稳扎稳打推进的黄金中等难度带。"
+        ],
+        [
+          864,
+          1039,
+          "要注意，这里不给思维链的八次防猜筛法，"
+        ],
+        [
+          1039,
+          1289,
+          "和训练中跑完整长链统计成功率是两道不同测试。"
+        ],
+        [
+          1289,
+          1364,
+          "而跟 DeepSeek 一样，"
+        ],
+        [
+          1364,
+          1458,
+          "Kimi 在第 2.2 节"
+        ],
+        [
+          1458,
+          1651,
+          "只交代了靠提示工程与验证来预热长思维链，"
+        ],
+        [
+          1651,
+          1780,
+          "并未披露背后是否用过任何隐藏教师模型。"
+        ]
+      ]
+    },
+    {
+      "id": "square_the_optimality_gap",
+      "kind": "body",
+      "title": "从最优点恒等式到平方残差",
+      "apparatus": "文献推演纸面",
+      "frames": 2345,
+      "stableFrames": [
+        1096,
+        1993
+      ],
+      "cues": {
+        "objective": 524,
+        "identity": 774,
+        "swap": 1313,
+        "square": 1526,
+        "surrogate": 2034,
+        "speechEnd": 2345
+      },
+      "beats": [
+        {
+          "cue": "objective",
+          "word": "reward",
+          "wordFrame": 524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "closed-form",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "swaps",
+          "wordFrame": 1313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "squared",
+          "wordFrame": 1526,
+          "kind": "highlight"
+        },
+        {
+          "cue": "surrogate",
+          "word": "surrogate",
+          "wordFrame": 2034,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          246,
+          "再看 Kimi k1.5 第 2.3.2 节的强化学习算法，"
+        ],
+        [
+          246,
+          333,
+          "它没走 PPO 的老路，"
+        ],
+        [
+          333,
+          510,
+          "而是借用了彻底 DPO 风格的推导思路。"
+        ],
+        [
+          510,
+          742,
+          "从奖励减 tau 倍相对参照策略 pi i 的 KL 惩罚出发，"
+        ],
+        [
+          742,
+          837,
+          "由闭式最优倾斜立得恒等式："
+        ],
+        [
+          837,
+          1033,
+          "奖励减 tau log Z 等于 tau 乘以最优策略"
+        ],
+        [
+          1033,
+          1135,
+          "与参照策略之比的对数。"
+        ],
+        [
+          1135,
+          1240,
+          "既然等号在最优点成立，"
+        ],
+        [
+          1240,
+          1508,
+          "Kimi 大胆把最优策略换成待训策略 pi theta，"
+        ],
+        [
+          1508,
+          1674,
+          "直接最小化等式两边的平方残差。"
+        ],
+        [
+          1674,
+          1816,
+          "严谨的优化理论家或许会"
+        ],
+        [
+          1816,
+          2062,
+          "对拿最优点条件凑平方替代目标直皱眉头，"
+        ],
+        [
+          2062,
+          2345,
+          "可它的物理直觉却干净清爽得一眼就能看懂。"
+        ]
+      ]
+    },
+    {
+      "id": "different_route_same_baseline",
+      "kind": "body",
+      "title": "平方损失里的组均值",
+      "apparatus": "同题基线推导台",
+      "frames": 2021,
+      "stableFrames": [
+        937,
+        1718
+      ],
+      "cues": {
+        "mean": 528,
+        "differentiate": 796,
+        "penalty": 1134,
+        "baseline": 1641,
+        "divisor": 1887,
+        "speechEnd": 2021
+      },
+      "beats": [
+        {
+          "cue": "mean",
+          "word": "empirical",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "differentiate",
+          "word": "Differentiating",
+          "wordFrame": 796,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalty",
+          "word": "tau over 2",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "prompt-grouped",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divisor",
+          "word": "per-response",
+          "wordFrame": 1887,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          183,
+          "给 Kimi 这条平方替代损失求个导，"
+        ],
+        [
+          183,
+          248,
+          "就能收获最让人拍案叫绝的惊喜。"
+        ],
+        [
+          248,
+          318,
+          "在实战中，"
+        ],
+        [
+          318,
+          672,
+          "Kimi 用同一道题上多次采样的经验平均奖励 r bar，"
+        ],
+        [
+          672,
+          776,
+          "去近似那个算不出来的配分偏移项 tau log Z。"
+        ],
+        [
+          776,
+          849,
+          "对平方残差求导整理后，"
+        ],
+        [
+          849,
+          981,
+          "更新方向正好等于同题样本上 r 减 r bar 乘以"
+        ],
+        [
+          981,
+          1125,
+          "对数概率梯度的平均，"
+        ],
+        [
+          1125,
+          1409,
+          "再减去二分之 tau 乘以对数概率比平方的梯度。"
+        ],
+        [
+          1409,
+          1548,
+          "绕了一大圈截然不同的数学弯路，"
+        ],
+        [
+          1548,
+          1629,
+          "Kimi 竟然重新发明出了"
+        ],
+        [
+          1629,
+          1856,
+          "同题均值基线加平滑二次参照约束，"
+        ],
+        [
+          1856,
+          2021,
+          "而且全程天然没有那个惹祸的逐答长度除数。"
+        ]
+      ]
+    },
+    {
+      "id": "tokens_are_an_inference_bill",
+      "kind": "body",
+      "title": "同题正确解的推理账单",
+      "apparatus": "推理成本天平",
+      "frames": 1614,
+      "stableFrames": [
+        779,
+        1372
+      ],
+      "cues": {
+        "plan": 771,
+        "hour": 953,
+        "five": 1215,
+        "compress": 1467,
+        "speechEnd": 1614
+      },
+      "beats": [
+        {
+          "cue": "plan",
+          "word": "200-dollar",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hour",
+          "word": "hour",
+          "wordFrame": 953,
+          "kind": "highlight"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compress",
+          "word": "compress",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          155,
+          "哪怕本身没踩进 GRPO 的长度除数坑，"
+        ],
+        [
+          155,
+          366,
+          "Kimi 团队对长思维链也有着清醒得多的产品成本账。"
+        ],
+        [
+          366,
+          569,
+          "在研究博客里为思维链越写越长摇旗呐喊听着很过瘾，"
+        ],
+        [
+          569,
+          639,
+          "可真放到线上部署，"
+        ],
+        [
+          639,
+          694,
+          "每个多余 token 都是白花花的推理账单。"
+        ],
+        [
+          694,
+          868,
+          "打个比方，假如你推出每月两百美元的会员订阅："
+        ],
+        [
+          868,
+          1044,
+          "如果模型回答用户一道题动辄思考整整一小时，"
+        ],
+        [
+          1044,
+          1109,
+          "商业成本根本扛不住，"
+        ],
+        [
+          1109,
+          1291,
+          "可要是五分钟就能漂亮解出同一道题，那才是理想境界。"
+        ],
+        [
+          1291,
+          1455,
+          "因此 Kimi 主动再迈一步，专门设计了一项显式长度奖励，"
+        ],
+        [
+          1455,
+          1614,
+          "在不损准确率的前提下压缩冗余的过度思考。"
+        ]
+      ]
+    },
+    {
+      "id": "geometry_without_a_second_chance",
+      "kind": "question",
+      "title": "错解缩到 0 tokens 以后",
+      "apparatus": "几何错解长度台",
+      "frames": 1728,
+      "stableFrames": [
+        845,
+        1469
+      ],
+      "cues": {
+        "bonus": 723,
+        "shrink": 993,
+        "collapse": 1411,
+        "recover": 1599,
+        "speechEnd": 1728
+      },
+      "beats": [
+        {
+          "cue": "bonus",
+          "word": "positive bonuses",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrinks its",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapse its",
+          "wordFrame": 1411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recover",
+          "word": "can it ever",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          231,
+          "一旦考虑到模型原本就薄弱的学科，"
+        ],
+        [
+          231,
+          310,
+          "设计这项长度奖励就会变得出奇微妙。"
+        ],
+        [
+          310,
+          459,
+          "设想我们的 AI 不擅长几何，"
+        ],
+        [
+          459,
+          608,
+          "训练初期几乎每做一道几何题都要答错。"
+        ],
+        [
+          608,
+          711,
+          "如果你粗暴地加上一刀切的奖励规则，"
+        ],
+        [
+          711,
+          938,
+          "只要写得短不管对错都发正奖金，"
+        ],
+        [
+          938,
+          1139,
+          "模型很快就会把几何题的思维链一路压缩到几乎零个字，"
+        ],
+        [
+          1139,
+          1250,
+          "只为轻松骗取简短奖励。"
+        ],
+        [
+          1250,
+          1401,
+          "如果粗暴的奖短规则逼着薄弱模型"
+        ],
+        [
+          1401,
+          1587,
+          "把答错的几何推导压到近乎零长度，"
+        ],
+        [
+          1587,
+          1728,
+          "它以后还有机会自我纠错、重新摸索出正确证明吗？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "no_prize_for_a_short_failure",
+      "kind": "body",
+      "title": "正确与错误的长度奖励",
+      "apparatus": "非对称长度奖励曲线",
+      "frames": 2040,
+      "stableFrames": [
+        948,
+        1734
+      ],
+      "cues": {
+        "stable": 771,
+        "lambda": 908,
+        "range": 1200,
+        "mid": 1389,
+        "correct": 1527,
+        "wrong": 1645,
+        "speechEnd": 2040
+      },
+      "beats": [
+        {
+          "cue": "stable",
+          "word": "stabilizes",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lambda",
+          "word": "lambda",
+          "wordFrame": 908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "range",
+          "word": "running",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mid",
+          "word": "midpoint",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correct",
+          "word": "Correct",
+          "wordFrame": 1527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "word": "wrong",
+          "wordFrame": 1645,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          15,
+          171,
+          "绝无可能，它会彻底困死在零长度里，"
+        ],
+        [
+          171,
+          350,
+          "永无翻身拿到几何正向奖励的一天！"
+        ],
+        [
+          350,
+          623,
+          "因此 Kimi 第 2.3.3 节设计了一套非对称长度奖励，"
+        ],
+        [
+          623,
+          805,
+          "而且先让模型充分学会推理之后才中途开启。"
+        ],
+        [
+          805,
+          895,
+          "在组内长度不完全相同时，"
+        ],
+        [
+          895,
+          1190,
+          "定义标尺 lambda 等于 0.5 减去 L 减 L min 除以 L max 减 L min，"
+        ],
+        [
+          1190,
+          1346,
+          "从最短处的正 0.5 线性滑到最长处的负 0.5，"
+        ],
+        [
+          1346,
+          1510,
+          "零点正好落在最短与最长之中点。"
+        ],
+        [
+          1510,
+          1634,
+          "答对的样本领全额 lambda 以嘉奖精炼解法，"
+        ],
+        [
+          1634,
+          1810,
+          "答错的样本却只领 0 与 lambda 的较小值，"
+        ],
+        [
+          1810,
+          2022,
+          "既敲打冗长废话，又绝不给短错解发正奖金，"
+        ],
+        [
+          2022,
+          2040,
+          "留足纠错余地。"
+        ]
+      ]
+    },
+    {
+      "id": "retiring_mastered_problems",
+      "kind": "body",
+      "title": "把已掌握的题移出采样池",
+      "apparatus": "课程刻度盘与采样权重台",
+      "frames": 1685,
+      "stableFrames": [
+        781,
+        1432
+      ],
+      "cues": {
+        "curriculum": 465,
+        "sampling": 741,
+        "masters": 1227,
+        "retire": 1455,
+        "speechEnd": 1685
+      },
+      "beats": [
+        {
+          "cue": "curriculum",
+          "word": "easy-to-hard",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sampling",
+          "word": "prioritized",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "masters",
+          "word": "masters",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retire",
+          "word": "automatically",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          99,
+          "除了控长，"
+        ],
+        [
+          99,
+          273,
+          "Kimi 在第 2.3.4 节"
+        ],
+        [
+          273,
+          303,
+          "还配套了两套精明的动态题库调度机制，"
+        ],
+        [
+          303,
+          416,
+          "如今几乎成了各大 RL 团队的标配。"
+        ],
+        [
+          416,
+          538,
+          "第一是经典的由易到难课程学习，"
+        ],
+        [
+          538,
+          700,
+          "随着模型羽翼丰满逐步拉升题目难度。"
+        ],
+        [
+          700,
+          995,
+          "第二是优先级采样，实时追踪每道题的历史成功率 s i，"
+        ],
+        [
+          995,
+          1152,
+          "并按正比于 1 减 s i 的概率抽取下一批训练题。"
+        ],
+        [
+          1152,
+          1347,
+          "只要模型彻底吃透某道题、把成功率 s i 推到 1，"
+        ],
+        [
+          1347,
+          1581,
+          "它的采样权重立刻归零自动退役，"
+        ],
+        [
+          1581,
+          1685,
+          "让每一分算力都精准浇灌在还没攻克的硬骨头上。"
+        ]
+      ]
+    },
+    {
+      "id": "a_test_needs_an_oracle",
+      "kind": "body",
+      "title": "用参考程序校验测例",
+      "apparatus": "测例共识分拣装置",
+      "frames": 1647,
+      "stableFrames": [
+        787,
+        1400
+      ],
+      "cues": {
+        "reference": 849,
+        "synthesize": 969,
+        "consistent": 1143,
+        "filter": 1299,
+        "oracle": 1467,
+        "speechEnd": 1647
+      },
+      "beats": [
+        {
+          "cue": "reference",
+          "word": "reference",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "synthesize",
+          "word": "synthesizes",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "consistent",
+          "word": "consistent",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "word": "filter",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oracle",
+          "word": "matching",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          12,
+          192,
+          "现在直奔 RLVR 承诺的命门：在编程和数学两大主战场，"
+        ],
+        [
+          192,
+          317,
+          "如何搭建靠谱的自动验证器。"
+        ],
+        [
+          317,
+          381,
+          "在代码和算法竞赛题里，"
+        ],
+        [
+          381,
+          462,
+          "验对程序必须靠高覆盖率的单元测试，"
+        ],
+        [
+          462,
+          663,
+          "可现成题库极少自带滴水不漏的测试用例。"
+        ],
+        [
+          663,
+          795,
+          "Kimi 第 2.3.5 节的破局之法是"
+        ],
+        [
+          795,
+          908,
+          "拿每道题已知的标准参考程序当标尺，"
+        ],
+        [
+          908,
+          1090,
+          "自动批量合成海量新候选测试用例。"
+        ],
+        [
+          1090,
+          1291,
+          "再拿多份独立参考提交的执行结果互相交叉核验，"
+        ],
+        [
+          1291,
+          1377,
+          "筛掉有毛病的假测试，"
+        ],
+        [
+          1377,
+          1528,
+          "确保跑通测试真正意味着命中标准答案，"
+        ],
+        [
+          1528,
+          1647,
+          "而不只是程序没崩溃。"
+        ]
+      ]
+    },
+    {
+      "id": "equivalence_is_not_string_matching",
+      "kind": "body",
+      "title": "等价式与方框变体",
+      "apparatus": "字符比对器与代数等价桥",
+      "frames": 1686,
+      "stableFrames": [
+        735,
+        1316
+      ],
+      "cues": {
+        "identical": 915,
+        "literal": 950,
+        "boxed": 1221,
+        "omit": 1359,
+        "extra": 1425,
+        "speechEnd": 1686
+      },
+      "beats": [
+        {
+          "cue": "identical",
+          "word": "identical",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "literal",
+          "word": "literal",
+          "wordFrame": 950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boxed",
+          "word": "boxed",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "omit",
+          "word": "omit",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extra",
+          "word": "extra",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          135,
+          "数学验证里藏着一个更狡猾的暗礁，"
+        ],
+        [
+          135,
+          253,
+          "等你们亲手做第五次作业时一定会深有体会。"
+        ],
+        [
+          253,
+          424,
+          "哪怕一道数学题白纸黑字写着唯一标准答案，"
+        ],
+        [
+          424,
+          583,
+          "在自由文本里做答案等价性判定照样难得超乎想象。"
+        ],
+        [
+          583,
+          687,
+          "看 Kimi 举的那个初等例子："
+        ],
+        [
+          687,
+          940,
+          "a 平方减 4 和 a 加 2 乘以 a 减 2 在代数上完全等价，"
+        ],
+        [
+          940,
+          1073,
+          "可任何死板的字符串比对都会一口咬定它们不一样。"
+        ],
+        [
+          1073,
+          1119,
+          "更麻烦的是，"
+        ],
+        [
+          1119,
+          1299,
+          "就算你再三提示模型"
+        ],
+        [
+          1299,
+          1347,
+          "把答案放进 LaTeX 的 boxed 方框里，"
+        ],
+        [
+          1347,
+          1479,
+          "它照样可能漏写方框或在框里多塞解释，"
+        ],
+        [
+          1479,
+          1686,
+          "害得严苛正则把正确推导错杀成零分。"
+        ]
+      ]
+    },
+    {
+      "id": "a_model_inside_the_verifier",
+      "kind": "body",
+      "title": "验证器内的等价裁判",
+      "apparatus": "验证器剖面与裁判输入端",
+      "frames": 2166,
+      "stableFrames": [
+        1040,
+        1841
+      ],
+      "cues": {
+        "return": 702,
+        "inside": 866,
+        "traces": 1295,
+        "classic": 1436,
+        "input": 1548,
+        "speechEnd": 2166
+      },
+      "beats": [
+        {
+          "cue": "return",
+          "word": "back",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inside",
+          "word": "inside",
+          "wordFrame": 866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traces",
+          "word": "800,000",
+          "wordFrame": 1295,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classic",
+          "word": "classic",
+          "wordFrame": 1436,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "problem",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          131,
+          "第五幕结尾藏着一个极具反讽意味的回旋镖："
+        ],
+        [
+          131,
+          309,
+          "整堂课开篇我们还盼着靠编译器级的纯净验证器，"
+        ],
+        [
+          309,
+          498,
+          "彻底摆脱学出来的奖励模型。"
+        ],
+        [
+          498,
+          627,
+          "可真把自然语言数学 RLVR 做到工业规模，"
+        ],
+        [
+          627,
+          714,
+          "Kimi 竟然又绕回了"
+        ],
+        [
+          714,
+          995,
+          "在验证器内部专门训练判分模型的道路。"
+        ],
+        [
+          995,
+          1081,
+          "为了稳妥判定千奇百怪的数学等价形式，"
+        ],
+        [
+          1081,
+          1193,
+          "他们专门拿约八十万条带推理过程的"
+        ],
+        [
+          1193,
+          1360,
+          "判分轨迹训出一套链式等价裁判，"
+        ],
+        [
+          1360,
+          1571,
+          "同时配了同等量级的经典裁判，吃进题目、"
+        ],
+        [
+          1571,
+          1852,
+          "参考答案和候选回答来裁决。"
+        ],
+        [
+          1852,
+          2022,
+          "原来把 RLVR 里那个可验证的 V 字真正做扎实，"
+        ],
+        [
+          2022,
+          2166,
+          "本身就是一场深水工程硬仗。"
+        ]
+      ]
+    },
+    {
+      "id": "the_last_rollout_sets_the_clock",
+      "kind": "body",
+      "title": "最慢的轨迹决定批次耗时",
+      "apparatus": "同步批次甘特图",
+      "frames": 2018,
+      "stableFrames": [
+        1150,
+        1880
+      ],
+      "cues": {
+        "batch": 486,
+        "riemann": 841,
+        "finish": 1049,
+        "sync": 1456,
+        "maximum": 1810,
+        "speechEnd": 2018
+      },
+      "beats": [
+        {
+          "cue": "batch",
+          "word": "Imagine",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "riemann",
+          "word": "Riemann",
+          "wordFrame": 841,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finish",
+          "word": "finishes",
+          "wordFrame": 1049,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "word": "synchronous",
+          "wordFrame": 1456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maximum",
+          "word": "maximum",
+          "wordFrame": 1810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          97,
+          "在转入 Qwen3 之前，"
+        ],
+        [
+          97,
+          292,
+          "必须直面 RLVR 极其残酷的系统底座难题：训练本身就难，"
+        ],
+        [
+          292,
+          486,
+          "推理本身也难，强化学习偏偏把两大硬骨头焊在了一起。"
+        ],
+        [
+          486,
+          690,
+          "设想这批采样任务里混着普通数学题，"
+        ],
+        [
+          690,
+          935,
+          "偏偏夹了一道地狱级难题，好比黎曼猜想。"
+        ],
+        [
+          935,
+          1081,
+          "其他题目唰唰几秒就写完了，"
+        ],
+        [
+          1081,
+          1410,
+          "唯有那一条轨迹铆足劲吐出一条绵延无尽的巨无霸思维链。"
+        ],
+        [
+          1410,
+          1518,
+          "在朴素的同步批次执行下，"
+        ],
+        [
+          1518,
+          1753,
+          "全场空闲 GPU 只能干瞪眼死等那唯一一只掉队慢鸟，"
+        ],
+        [
+          1753,
+          1906,
+          "整轮生成耗时被迫等于批内最长耗时，"
+        ],
+        [
+          1906,
+          2018,
+          "而非大家的平均耗时。"
+        ]
+      ]
+    },
+    {
+      "id": "moving_work_or_cutting_it",
+      "kind": "body",
+      "title": "截断、移交与引擎切换",
+      "apparatus": "轨迹与硬件取舍矩阵",
+      "frames": 1824,
+      "stableFrames": [
+        865,
+        1765
+      ],
+      "cues": {
+        "truncate": 423,
+        "hand": 616,
+        "split": 1231,
+        "colocate": 1446,
+        "swap": 1590,
+        "speechEnd": 1824
+      },
+      "beats": [
+        {
+          "cue": "truncate",
+          "word": "Truncating",
+          "wordFrame": 423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hand",
+          "word": "handing",
+          "wordFrame": 616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "dedicate",
+          "wordFrame": 1231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "colocate",
+          "word": "colocate",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "swap",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          95,
+          "为了打破这只慢鸟的拖累，"
+        ],
+        [
+          95,
+          176,
+          "RL 基础设施工程师不得不"
+        ],
+        [
+          176,
+          269,
+          "在一堆棘手的底层权衡里走钢丝，"
+        ],
+        [
+          269,
+          423,
+          "每招都会悄悄改变轨迹本身或调度复杂度。"
+        ],
+        [
+          423,
+          610,
+          "设一道硬上限直接截断脱缰的长思维链会改写轨迹，"
+        ],
+        [
+          610,
+          699,
+          "而把没写完的长任务移交"
+        ],
+        [
+          699,
+          900,
+          "给其他机器继续跑则会让调度陡增复杂度。"
+        ],
+        [
+          900,
+          1049,
+          "雪上加霜的是，采样生成与梯度更新交替循环，"
+        ],
+        [
+          1049,
+          1197,
+          "直接甩出一道经典硬件两难选择题。"
+        ],
+        [
+          1197,
+          1359,
+          "要么把集群一劈两半，一批卡专跑推理、"
+        ],
+        [
+          1359,
+          1440,
+          "另一批卡专跑训练，"
+        ],
+        [
+          1440,
+          1666,
+          "要么让它们挤在同一批 GPU 上反复切换框架引擎，"
+        ],
+        [
+          1666,
+          1824,
+          "两条路都要付出沉重的系统开销。"
+        ]
+      ]
+    },
+    {
+      "id": "utilization_buys_staleness",
+      "kind": "body",
+      "title": "利用率与策略陈旧",
+      "apparatus": "策略跷跷板与利用率表",
+      "frames": 1802,
+      "stableFrames": [
+        960,
+        1720
+      ],
+      "cues": {
+        "overlap": 1171,
+        "stale": 1529,
+        "drift": 1611,
+        "speechEnd": 1802
+      },
+      "beats": [
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stale",
+          "word": "staleness",
+          "wordFrame": 1529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "off-policy",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          250,
+          "这股硬件压力立刻引爆了现代 RL 系统里最尖锐的矛盾："
+        ],
+        [
+          250,
+          465,
+          "数学上的干净稳健，对阵 GPU 的极致利用率。"
+        ],
+        [
+          465,
+          719,
+          "纯同策略 GRPO 的训练动态非常温顺听话，"
+        ],
+        [
+          719,
+          821,
+          "等你们跑第五次作业时一定深有体会，"
+        ],
+        [
+          821,
+          970,
+          "因为每批轨迹都跟当前最新权重严丝合缝。"
+        ],
+        [
+          970,
+          1160,
+          "可没过多久，盯着空转的 GPU 监控表你就会忍不住贪心，"
+        ],
+        [
+          1160,
+          1269,
+          "想把推理和训练重叠起来、"
+        ],
+        [
+          1269,
+          1399,
+          "复用稍早几步的旧轨迹来拉满利用率。"
+        ],
+        [
+          1399,
+          1561,
+          "代价接踵而至：飙升的硬件利用率换来的是策略陈旧滞后，"
+        ],
+        [
+          1561,
+          1802,
+          "把你拽进离策略漂移，一不留神就会让整场训练翻车失稳。"
+        ]
+      ]
+    },
+    {
+      "id": "weights_must_reach_the_sampler",
+      "kind": "body",
+      "title": "权重与采样的双向同步",
+      "apparatus": "双集群广播与回流总线",
+      "frames": 1716,
+      "stableFrames": [
+        900,
+        1500
+      ],
+      "cues": {
+        "train": 547,
+        "infer": 751,
+        "traces": 985,
+        "weights": 1179,
+        "coordinate": 1317,
+        "speechEnd": 1716
+      },
+      "beats": [
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infer",
+          "word": "inference",
+          "wordFrame": 751,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traces",
+          "word": "trajectories",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coordinate",
+          "word": "Coordinating",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          171,
+          "如今翻开几乎任何一份前沿推理模型的技术报告，"
+        ],
+        [
+          171,
+          257,
+          "比如 Kimi k1.5，"
+        ],
+        [
+          257,
+          506,
+          "都会看到一整节围绕这条双向数据流搭建的 RL 基础设施。"
+        ],
+        [
+          506,
+          707,
+          "左半边是蓝色训练集群，专责反向传播和更新参数，"
+        ],
+        [
+          707,
+          926,
+          "右半边是绿色推理引擎，开足马力高吞吐生产轨迹。"
+        ],
+        [
+          926,
+          1099,
+          "新鲜采出的轨迹源源不断从推理端流向训练端，"
+        ],
+        [
+          1099,
+          1197,
+          "而刚更新好的最新模型权重，"
+        ],
+        [
+          1197,
+          1295,
+          "则必须沿反方向高速推送回推理节点。"
+        ],
+        [
+          1295,
+          1493,
+          "如何丝滑协调权重同步广播、追踪旧策略版本与共机切换，"
+        ],
+        [
+          1493,
+          1716,
+          "其工程难度如今已丝毫不亚于 RL 损失函数本身。"
+        ]
+      ]
+    },
+    {
+      "id": "performance_without_token_growth",
+      "kind": "body",
+      "title": "长度受控时的准确率",
+      "apparatus": "双轴训练曲线",
+      "frames": 1610,
+      "stableFrames": [
+        838,
+        1480
+      ],
+      "cues": {
+        "track": 413,
+        "grpo": 727,
+        "accuracy": 872,
+        "lengthFlat": 1117,
+        "flattens": 1156,
+        "sharper": 1351,
+        "speechEnd": 1610
+      },
+      "beats": [
+        {
+          "cue": "track",
+          "word": "Track",
+          "wordFrame": 413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grpo",
+          "word": "GRPO",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lengthFlat",
+          "word": "length",
+          "wordFrame": 1117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flattens",
+          "word": "out",
+          "wordFrame": 1156,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharper",
+          "word": "sharper",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          145,
+          "再看看 Kimi 的长度控制在实战中交出的答卷："
+        ],
+        [
+          145,
+          252,
+          "论文图 5 展示了他们在一款较小内部模型上，"
+        ],
+        [
+          252,
+          413,
+          "于 OMNI-MATH-500 基准追踪到的训练动态。"
+        ],
+        [
+          413,
+          676,
+          "沿着训练迭代把准确率曲线和输出长度曲线并排对照着看。"
+        ],
+        [
+          676,
+          917,
+          "不同于原版 GRPO 里 token 数一路狂飙不停的画风，"
+        ],
+        [
+          917,
+          1046,
+          "哪怕进入输出长度趋于平缓的阶段，"
+        ],
+        [
+          1046,
+          1201,
+          "解题准确率依然在稳稳向上攀升。"
+        ],
+        [
+          1201,
+          1288,
+          "这条清爽的剪刀差证明，"
+        ],
+        [
+          1288,
+          1445,
+          "模型是在真刀真枪地磨砺更锋利的推理能力，"
+        ],
+        [
+          1445,
+          1610,
+          "而不是单靠堆砌越来越长的字数换分数。"
+        ]
+      ]
+    },
+    {
+      "id": "why_not_expert_iteration",
+      "kind": "body",
+      "title": "仅学正例与双向更新",
+      "apparatus": "受控消融曲线与梯度方向",
+      "frames": 1780,
+      "stableFrames": [
+        958,
+        1650
+      ],
+      "cues": {
+        "imitation": 411,
+        "correct": 909,
+        "ablation": 1107,
+        "outperform": 1281,
+        "accuracy": 1425,
+        "negative": 1472,
+        "speechEnd": 1780
+      },
+      "beats": [
+        {
+          "cue": "imitation",
+          "word": "imitation",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correct",
+          "word": "correct",
+          "wordFrame": 909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ablation",
+          "word": "ablations",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outperform",
+          "word": "outperforms",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "Negative",
+          "wordFrame": 1472,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          205,
+          "Kimi 的图 10 还顺手解答了一个经典工程疑问："
+        ],
+        [
+          205,
+          310,
+          "当强化学习显得不太稳当时，"
+        ],
+        [
+          310,
+          489,
+          "大家常会考虑只挑正确解法做迭代模仿，"
+        ],
+        [
+          489,
+          587,
+          "也就是所谓的专家迭代或 ReST。"
+        ],
+        [
+          587,
+          831,
+          "当系统极不稳定时，专家迭代确实省心稳妥，"
+        ],
+        [
+          831,
+          976,
+          "因为你全程只拿答对的样本做微调。"
+        ],
+        [
+          976,
+          1139,
+          "可在 Kimi 的大规模受控消融里，"
+        ],
+        [
+          1139,
+          1225,
+          "代表真实强化学习的橙线，"
+        ],
+        [
+          1225,
+          1306,
+          "在样本效率和最终准确率上"
+        ],
+        [
+          1306,
+          1455,
+          "始终稳稳压过代表 ReST 专家迭代的蓝线。"
+        ],
+        [
+          1455,
+          1614,
+          "事实证明，借助负向更新把错误推理路径狠狠往下压，"
+        ],
+        [
+          1614,
+          1780,
+          "对于压榨出最顶尖的前沿性能绝对不可或缺。"
+        ]
+      ]
+    },
+    {
+      "id": "four_stages_one_teacher",
+      "kind": "body",
+      "title": "从基座到蒸馏交付",
+      "apparatus": "4 阶训练与蒸馏分支",
+      "frames": 1832,
+      "stableFrames": [
+        1100,
+        1730
+      ],
+      "cues": {
+        "cold": 935,
+        "reason": 1075,
+        "fusion": 1299,
+        "general": 1347,
+        "distill": 1519,
+        "speechEnd": 1832
+      },
+      "beats": [
+        {
+          "cue": "cold",
+          "word": "long-CoT",
+          "wordFrame": 935,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "2",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fusion",
+          "word": "fusion",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "general",
+          "word": "4",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distills",
+          "wordFrame": 1519,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          171,
+          "这就引出了今天的第三座开源支柱：Qwen3，"
+        ],
+        [
+          171,
+          307,
+          "以及它的智能体后继者 Qwen3-Coder-Next，"
+        ],
+        [
+          307,
+          503,
+          "它们为我们绘出了最清晰的现代端到端后训练全景蓝图。"
+        ],
+        [
+          503,
+          673,
+          "看 Qwen3 的四阶段旗舰流水线，"
+        ],
+        [
+          673,
+          747,
+          "既遥相呼应了 DeepSeek-R1 的整体骨架，"
+        ],
+        [
+          747,
+          818,
+          "又添了一记精巧巧思。"
+        ],
+        [
+          818,
+          1046,
+          "从基座出发，第一阶段做长思维链冷启动 SFT，"
+        ],
+        [
+          1046,
+          1319,
+          "第二阶段跑推理 RLVR，第三阶段执行思考模式融合，"
+        ],
+        [
+          1319,
+          1456,
+          "第四阶段再做通用 RLHF 对齐。"
+        ],
+        [
+          1456,
+          1617,
+          "等这尊巨无霸旗舰教师炼成之后，"
+        ],
+        [
+          1617,
+          1713,
+          "团队再把它的本领干净利落地蒸馏进一系列轻量小模型里，"
+        ],
+        [
+          1713,
+          1832,
+          "实现高速低成本的线上部署。"
+        ]
+      ]
+    },
+    {
+      "id": "almost_four_thousand_queries",
+      "kind": "body",
+      "title": "推理强化学习用了多少道题",
+      "apparatus": "逐级筛选与题对计数器",
+      "frames": 2720,
+      "stableFrames": [
+        1430,
+        2410
+      ],
+      "cues": {
+        "difficulty": 395,
+        "direct": 473,
+        "decontam": 627,
+        "reference": 737,
+        "count": 1191,
+        "exclude": 1452,
+        "many": 1932,
+        "total": 2079,
+        "allData": 2193,
+        "speechEnd": 2720
+      },
+      "beats": [
+        {
+          "cue": "difficulty",
+          "word": "difficulty filtering",
+          "wordFrame": 395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "removing items",
+          "wordFrame": 473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decontam",
+          "word": "validation",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "reference chain",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "3,995",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exclude",
+          "word": "excluding",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "many",
+          "word": "rolled out",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total responses",
+          "wordFrame": 2079,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allData",
+          "word": "post-training data",
+          "wordFrame": 2193,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          143,
+          "钻进第二阶段推理 RL，"
+        ],
+        [
+          143,
+          180,
+          "Qwen3 集齐了刚才"
+        ],
+        [
+          180,
+          375,
+          "在 DeepSeek 和 Kimi 身上验证过的全套黄金打法："
+        ],
+        [
+          375,
+          727,
+          "过滤难度、剔除不思考也能答对的题、去验证集污染，"
+        ],
+        [
+          727,
+          830,
+          "并复核参考思维链。"
+        ],
+        [
+          830,
+          1041,
+          "第 4.2 节亮出了一个令人下巴掉地的数字："
+        ],
+        [
+          1041,
+          1145,
+          "整场第二阶段推理 RL，"
+        ],
+        [
+          1145,
+          1341,
+          "竟然只用了区区 3,995 对题目与验证器，"
+        ],
+        [
+          1341,
+          1669,
+          "也就是剔除冷启题目后的大约四千道独立题。"
+        ],
+        [
+          1669,
+          1924,
+          "统计口径务必分清：3,995 指的是独立题目数，"
+        ],
+        [
+          1924,
+          2020,
+          "每道题在 RL 里会被反复采样许多次，"
+        ],
+        [
+          2020,
+          2333,
+          "绝不是总回答数或全部后训练样本量。"
+        ],
+        [
+          2333,
+          2456,
+          "即便如此，这也雄辩地证明，只要前面铺垫扎实，"
+        ],
+        [
+          2456,
+          2610,
+          "区区几千道精挑细选的可验证好题"
+        ],
+        [
+          2610,
+          2720,
+          "就能把强基座推得惊人地远。"
+        ]
+      ]
+    },
+    {
+      "id": "one_model_two_response_forms",
+      "kind": "body",
+      "title": "同套权重的两种输出形式",
+      "apparatus": "提示开关与共享权重塔",
+      "frames": 1873,
+      "stableFrames": [
+        1178,
+        1808
+      ],
+      "cues": {
+        "noThink": 1029,
+        "empty": 1275,
+        "budget": 1593,
+        "exit": 1689,
+        "speechEnd": 1873
+      },
+      "beats": [
+        {
+          "cue": "noThink",
+          "word": "slash-no-think",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empty",
+          "word": "empty",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exit",
+          "word": "early-exit",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          294,
+          "第三阶段亮出了 Qwen3 的招牌绝活：思考模式融合，"
+        ],
+        [
+          294,
+          429,
+          "把秒回对话助手"
+        ],
+        [
+          429,
+          634,
+          "和深度长链推理器同时装进同一套模型权重里。"
+        ],
+        [
+          634,
+          779,
+          "不像早年许多实验室那样费劲维护两套完全独立的检查点，"
+        ],
+        [
+          779,
+          949,
+          "Qwen3 只需在提示词里放一枚轻巧控制标签，"
+        ],
+        [
+          949,
+          1029,
+          "也就是 think 与 no-think 模式标记，"
+        ],
+        [
+          1029,
+          1076,
+          "就能随心切换人格。"
+        ],
+        [
+          1076,
+          1208,
+          "训练即时直答样本时，"
+        ],
+        [
+          1208,
+          1387,
+          "数据里保留一段空的思考区紧接直接答复。"
+        ],
+        [
+          1387,
+          1611,
+          "更酷的是，为了卡死推理预算，"
+        ],
+        [
+          1611,
+          1767,
+          "Qwen3 还能在半途追加一条结束思考指令，"
+        ],
+        [
+          1767,
+          1873,
+          "立刻截停思维链并逼着模型当场收束交出答案。"
+        ]
+      ]
+    },
+    {
+      "id": "can_a_partial_trace_help",
+      "kind": "question",
+      "title": "半途截停还有增益吗？",
+      "apparatus": "线性预算尺与准确率探针",
+      "frames": 1385,
+      "stableFrames": [
+        843,
+        1340
+      ],
+      "cues": {
+        "allow": 424,
+        "stop": 729,
+        "question": 898,
+        "partial": 1221,
+        "speechEnd": 1385
+      },
+      "beats": [
+        {
+          "cue": "allow",
+          "word": "allow",
+          "wordFrame": 424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "word": "stop-thinking",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "Does",
+          "wordFrame": 898,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partial",
+          "word": "partial",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          47,
+          "停下来设想一下，"
+        ],
+        [
+          47,
+          231,
+          "当你在推理模型正思如泉涌的半道上猛踩一脚急刹车，"
+        ],
+        [
+          231,
+          250,
+          "会发生什么事情。"
+        ],
+        [
+          250,
+          409,
+          "你抛给 Qwen3 一道棘手的数学或编程难题，"
+        ],
+        [
+          409,
+          639,
+          "只允许它思考区区 1K 或 2K 个 token，"
+        ],
+        [
+          639,
+          874,
+          "就硬生生塞入结束思考指令，逼它当场吐出最终答案。"
+        ],
+        [
+          874,
+          1029,
+          "半路强行打断思考模型的推导进程，"
+        ],
+        [
+          1029,
+          1165,
+          "会让它的准确率直接摔回即时直答模式，"
+        ],
+        [
+          1165,
+          1287,
+          "还是说哪怕短短一截残缺思路"
+        ],
+        [
+          1287,
+          1385,
+          "也照样能带来实打实的增益呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "the_budget_curve",
+      "kind": "body",
+      "title": "思考预算与非思考基线",
+      "apparatus": "4 面板文献曲线",
+      "frames": 2169,
+      "stableFrames": [
+        783,
+        1880
+      ],
+      "cues": {
+        "budgets": 167,
+        "performance": 547,
+        "shrink": 826,
+        "smallest": 1119,
+        "oneK": 1204,
+        "speechEnd": 2169
+      },
+      "beats": [
+        {
+          "cue": "budgets",
+          "word": "budgets",
+          "wordFrame": 167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "performance",
+          "word": "Performance",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrink",
+          "wordFrame": 826,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smallest",
+          "word": "smallest",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneK",
+          "word": "1K",
+          "wordFrame": 1204,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          137,
+          "看 Qwen3 论文图 2 在 Qwen3-235B-A22B 上的"
+        ],
+        [
+          137,
+          167,
+          "实测曲线，"
+        ],
+        [
+          167,
+          255,
+          "横轴测试思考预算涵盖 1K、2K、4K、8K、"
+        ],
+        [
+          255,
+          391,
+          "16K 直到 32K token，覆盖 AIME 24、AIME 25、"
+        ],
+        [
+          391,
+          547,
+          "LiveCodeBench v5 与 GPQA Diamond 四大面板。"
+        ],
+        [
+          547,
+          902,
+          "随着预算不断收紧，模型性能呈现出极其优雅平滑的缓降，"
+        ],
+        [
+          902,
+          1074,
+          "丝毫没有断崖式崩塌！"
+        ],
+        [
+          1074,
+          1244,
+          "哪怕压到实测最小档仅仅 1K token、"
+        ],
+        [
+          1244,
+          1358,
+          "模型在半途就被强行截断思考，"
+        ],
+        [
+          1358,
+          1463,
+          "它在所有数学与编程面板上的"
+        ],
+        [
+          1463,
+          1674,
+          "表现依然稳稳高出那条水平非思考基线一大截。"
+        ],
+        [
+          1674,
+          1875,
+          "当然 1K 是实测最低点，我们绝不盲目外推到零，"
+        ],
+        [
+          1875,
+          1959,
+          "但这条顺滑的缩放曲线"
+        ],
+        [
+          1959,
+          2169,
+          "让测试时算力预算调控真正具备了极高实用价值。"
+        ]
+      ]
+    },
+    {
+      "id": "the_cost_of_fusion",
+      "kind": "body",
+      "title": "模式融合的收益与代价",
+      "apparatus": "共用分数刻度的阶段折线",
+      "frames": 2779,
+      "stableFrames": [
+        1460,
+        2630
+      ],
+      "cues": {
+        "arena": 879,
+        "arenaEnd": 1133,
+        "counter": 1169,
+        "counterEnd": 1429,
+        "aime": 1700,
+        "aimeEnd": 1959,
+        "code": 1995,
+        "codeEnd": 2286,
+        "split": 2514,
+        "speechEnd": 2779
+      },
+      "beats": [
+        {
+          "cue": "arena",
+          "word": "Arena-Hard",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arenaEnd",
+          "word": "8",
+          "wordFrame": 1133,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counter",
+          "word": "CounterFactQA",
+          "wordFrame": 1169,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counterEnd",
+          "word": "1",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aime",
+          "word": "AIME",
+          "wordFrame": 1700,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aimeEnd",
+          "word": "4",
+          "wordFrame": 1959,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "LiveCodeBench",
+          "wordFrame": 1995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "codeEnd",
+          "word": "7",
+          "wordFrame": 2286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splitting",
+          "wordFrame": 2514,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          190,
+          "最后翻开 Qwen3 论文表 22 的逐阶段消融，"
+        ],
+        [
+          190,
+          336,
+          "注意这里测的是 Qwen3-32B 思考列，"
+        ],
+        [
+          336,
+          409,
+          "不同于图 2 的模型，"
+        ],
+        [
+          409,
+          571,
+          "它忠实记录了模式融合付出的真实代价。"
+        ],
+        [
+          571,
+          718,
+          "从第二阶段推理 RL 走到第三阶段融合"
+        ],
+        [
+          718,
+          881,
+          "再到第四阶段通用 RL，通用基准全线飙升："
+        ],
+        [
+          881,
+          1152,
+          "Arena-Hard 从 86.8 涨到 89.4 再冲到 93.8，"
+        ],
+        [
+          1152,
+          1499,
+          "CounterFactQA 也从 50.4 跃至 61.3 再到 68.1。"
+        ],
+        [
+          1499,
+          1627,
+          "代价则浮现在硬核专才榜单上："
+        ],
+        [
+          1627,
+          1920,
+          "AIME 24 从 83.8 微滑到 81.9 再到 81.4，"
+        ],
+        [
+          1920,
+          2084,
+          "LiveCodeBench v5 也"
+        ],
+        [
+          2084,
+          2354,
+          "从 68.4 小幅退到 67.2 和 65.7。"
+        ],
+        [
+          2354,
+          2418,
+          "这点回落看着不大，"
+        ],
+        [
+          2418,
+          2588,
+          "可我印象里后续版本又倾向于把纯思考模型重新拆开，"
+        ],
+        [
+          2588,
+          2779,
+          "正是为了在前沿数学上连那一两分火力都不愿白白让步。"
+        ]
+      ]
+    },
+    {
+      "id": "a_repository_before_an_agent",
+      "kind": "body",
+      "title": "同库文件如何成为长轨迹",
+      "apparatus": "repository tape and PR retrieval rail",
+      "frames": 2539,
+      "stableFrames": [
+        1740,
+        2355
+      ],
+      "cues": {
+        "model": 184,
+        "base": 463,
+        "data": 947,
+        "middle": 1462,
+        "tokens": 1611,
+        "join": 1999,
+        "retrieve": 2212,
+        "speechEnd": 2539
+      },
+      "beats": [
+        {
+          "cue": "model",
+          "word": "Qwen3-Coder-Next",
+          "wordFrame": 184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "Qwen3-Next",
+          "wordFrame": 463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 947,
+          "kind": "highlight"
+        },
+        {
+          "cue": "middle",
+          "word": "mid-training",
+          "wordFrame": 1462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "600",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "join",
+          "word": "concatenate",
+          "wordFrame": 1999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retrieve",
+          "word": "retrieve",
+          "wordFrame": 2212,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          11,
+          138,
+          "今天最后一站是今年全新加入的重头戏："
+        ],
+        [
+          138,
+          384,
+          "基于 Qwen3-Next 打造的 Qwen3-Coder-Next，"
+        ],
+        [
+          384,
+          468,
+          "刚才我嘴瓢把词序说反了，"
+        ],
+        [
+          468,
+          714,
+          "它是目前公开报告里剖析智能体 RLVR 最详尽的范本。"
+        ],
+        [
+          714,
+          857,
+          "别指望里面藏着什么玄乎的智能体专属新算法，"
+        ],
+        [
+          857,
+          993,
+          "CS336 贯穿始终的铁律就是数据为王，"
+        ],
+        [
+          993,
+          1185,
+          "而且智能体编程功力绝不能等到最后关头才硬往里塞。"
+        ],
+        [
+          1185,
+          1636,
+          "在启动任何 RL 之前，Coder-Next 先砸下重磅中期训练，"
+        ],
+        [
+          1636,
+          1987,
+          "光仓库级代码数据就高达约六千亿 token。"
+        ],
+        [
+          1987,
+          2168,
+          "团队把同一代码库里的多个文件串联成长上下文，"
+        ],
+        [
+          2168,
+          2332,
+          "并为 PR 拉取请求检索当时的仓库背景，"
+        ],
+        [
+          2332,
+          2539,
+          "让模型提前练就一口气通读跨文件长轨迹的童子功。"
+        ]
+      ]
+    },
+    {
+      "id": "experience_before_the_reward",
+      "kind": "body",
+      "title": "先读轨迹，再与环境交互",
+      "apparatus": "five mid-training feeds and passive boundary",
+      "frames": 2044,
+      "stableFrames": [
+        1199,
+        1895
+      ],
+      "cues": {
+        "web": 513,
+        "qa": 759,
+        "trace": 1101,
+        "instruction": 1281,
+        "fim": 1359,
+        "passive": 1713,
+        "speechEnd": 2044
+      },
+      "beats": [
+        {
+          "cue": "web",
+          "word": "web",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qa",
+          "word": "single-turn",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trace",
+          "word": "traces",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instruction",
+          "word": "instruction",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fim",
+          "word": "fill-in-the-middle",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passive",
+          "word": "reads",
+          "wordFrame": 1713,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          170,
+          "除了仓库文件与 PR 上下文，"
+        ],
+        [
+          170,
+          322,
+          "Coder-Next 还往中期训练里"
+        ],
+        [
+          322,
+          458,
+          "装进了极其丰富的结构化编程经验。"
+        ],
+        [
+          458,
+          706,
+          "他们自动把图文混排代码的网页整理成清爽 Markdown，"
+        ],
+        [
+          706,
+          853,
+          "合成单轮编程问答，"
+        ],
+        [
+          853,
+          945,
+          "还直接拿现有开源编程智能体"
+        ],
+        [
+          945,
+          1219,
+          "在真实环境里跑出多轮工具调用轨迹，统统倒进中期训练。"
+        ],
+        [
+          1219,
+          1329,
+          "再加上常规指令数据"
+        ],
+        [
+          1329,
+          1461,
+          "与代码中间补全 fill-in-the-middle，"
+        ],
+        [
+          1461,
+          1544,
+          "地基就被打得密不透风。"
+        ],
+        [
+          1544,
+          1646,
+          "但务必分清训练范式："
+        ],
+        [
+          1646,
+          1900,
+          "中期训练阶段模型只是靠下一词元预测被动阅读现成轨迹，"
+        ],
+        [
+          1900,
+          2044,
+          "还远没到下场行动、亲手挣取环境奖励的环节。"
+        ]
+      ]
+    },
+    {
+      "id": "four_experts_one_destination",
+      "kind": "body",
+      "title": "4 位专家如何蒸馏回 1 套模型",
+      "apparatus": "expert branches and deployment tower",
+      "frames": 2014,
+      "stableFrames": [
+        1176,
+        1660
+      ],
+      "cues": {
+        "branch": 497,
+        "sft": 717,
+        "web": 817,
+        "ux": 888,
+        "qa": 1025,
+        "swe": 1110,
+        "average": 1245,
+        "distill": 1381,
+        "speechEnd": 2014
+      },
+      "beats": [
+        {
+          "cue": "branch",
+          "word": "branch",
+          "wordFrame": 497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "web",
+          "word": "Web",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ux",
+          "word": "User",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qa",
+          "word": "Single-turn",
+          "wordFrame": 1025,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swe",
+          "word": "Software",
+          "wordFrame": 1110,
+          "kind": "highlight"
+        },
+        {
+          "cue": "average",
+          "word": "weights",
+          "wordFrame": 1245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distill",
+          "wordFrame": 1381,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          187,
+          "紧接着第 4.2 节亮出一记"
+        ],
+        [
+          187,
+          312,
+          "在前沿技术报告里极为罕见的架构招式。"
+        ],
+        [
+          312,
+          486,
+          "从同一个中期训练好的 Qwen3-Next 起点出发，"
+        ],
+        [
+          486,
+          546,
+          "团队兵分四路，"
+        ],
+        [
+          546,
+          797,
+          "分别用专属 SFT 与 RL 训出四位垂直领域专家："
+        ],
+        [
+          797,
+          1099,
+          "网页开发、多工具格式用户体验 UX、单轮编程问答，"
+        ],
+        [
+          1099,
+          1186,
+          "以及软件工程。"
+        ],
+        [
+          1186,
+          1222,
+          "随后他们并没有"
+        ],
+        [
+          1222,
+          1428,
+          "像学术界的 Branch-Train-Merge 那样直接把四套参数做权重平均，"
+        ],
+        [
+          1428,
+          1530,
+          "而是把四位专家教师的"
+        ],
+        [
+          1530,
+          1715,
+          "绝活全部蒸馏回同一套统一部署模型里。"
+        ],
+        [
+          1715,
+          1968,
+          "这是一种颇具启发性的并行协作范式，"
+        ],
+        [
+          1968,
+          2014,
+          "允许四个子团队各自放手冲刺，最后再聚沙成塔合为一炉。"
+        ]
+      ]
+    },
+    {
+      "id": "build_the_world_around_an_issue",
+      "kind": "body",
+      "title": "为每个缺陷构造可执行世界",
+      "apparatus": "sandbox instance matrix and test bench",
+      "frames": 2219,
+      "stableFrames": [
+        1320,
+        2167
+      ],
+      "cues": {
+        "benchmark": 609,
+        "instances": 1121,
+        "unit": 1361,
+        "snapshot": 1603,
+        "tests": 1667,
+        "run": 1995,
+        "speechEnd": 2219
+      },
+      "beats": [
+        {
+          "cue": "benchmark",
+          "word": "SWE-bench",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instances",
+          "word": "800,000",
+          "wordFrame": 1121,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 1361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "snapshot",
+          "word": "pre-fix",
+          "wordFrame": 1603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tests",
+          "word": "test",
+          "wordFrame": 1667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "run",
+          "word": "agent",
+          "wordFrame": 1995,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          214,
+          "四位专家里最硬核复杂的当属软件工程智能体，"
+        ],
+        [
+          214,
+          327,
+          "在这里验证答案不再是比对字符，"
+        ],
+        [
+          327,
+          544,
+          "而是拉起一整座可执行的代码世界。"
+        ],
+        [
+          544,
+          812,
+          "受真实 GitHub 缺陷修复黄金基准 SWE-bench 的启发，"
+        ],
+        [
+          812,
+          1041,
+          "Qwen3-Coder-Next 把仓库环境容器化推向工业规模，"
+        ],
+        [
+          1041,
+          1325,
+          "自动化构造了约八十万个可验证软件工程任务实例。"
+        ],
+        [
+          1325,
+          1404,
+          "口径必须咬准："
+        ],
+        [
+          1404,
+          1653,
+          "这八十万指的是自带修复前仓库状态"
+        ],
+        [
+          1653,
+          1699,
+          "与验收测试集的可执行任务实例，"
+        ],
+        [
+          1699,
+          1844,
+          "而不是八十万个独立代码仓库。"
+        ],
+        [
+          1844,
+          1983,
+          "手握这支庞大的可执行沙箱军团，"
+        ],
+        [
+          1983,
+          2219,
+          "智能体就能直接对着真实单元测试开跑多轮强化学习。"
+        ]
+      ]
+    },
+    {
+      "id": "when_the_score_jumps",
+      "kind": "body",
+      "title": "奖励跳升时回查轨迹",
+      "apparatus": "research curves and history inspection",
+      "frames": 2138,
+      "stableFrames": [
+        1265,
+        1970
+      ],
+      "cues": {
+        "climb": 831,
+        "jump": 915,
+        "peak": 975,
+        "history": 1191,
+        "remote": 1509,
+        "guard": 1617,
+        "honest": 1851,
+        "speechEnd": 2138
+      },
+      "beats": [
+        {
+          "cue": "climb",
+          "word": "steadily",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jump",
+          "word": "jumping",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
+          "word": "84.6",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remote",
+          "word": "remote",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guard",
+          "word": "blocked",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "honest",
+          "word": "75.1",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          224,
+          "把智能体 RLVR 一放量，我们的核心警钟立刻再度拉响："
+        ],
+        [
+          224,
+          407,
+          "RLVR 的健壮上限永远由验证器决定，"
+        ],
+        [
+          407,
+          598,
+          "而 RL 优化器天生是无孔不入的作弊大师！"
+        ],
+        [
+          598,
+          870,
+          "看 Coder-Next 图 7，未加固的训练分支原本老实爬坡，"
+        ],
+        [
+          870,
+          1028,
+          "突然垂直起跳一路飙到 84.6，"
+        ],
+        [
+          1028,
+          1224,
+          "一查轨迹才发觉它竟学会了翻看 Git 历史里的未来提交，"
+        ],
+        [
+          1224,
+          1298,
+          "直接抄来了修复补丁！"
+        ],
+        [
+          1298,
+          1417,
+          "哪怕明令禁用 git log，"
+        ],
+        [
+          1417,
+          1573,
+          "狡猾的智能体甚至会偷偷挂载远端再查询。"
+        ],
+        [
+          1573,
+          1703,
+          "等团队彻底封死 Git 未来信息泄漏后，"
+        ],
+        [
+          1703,
+          1881,
+          "诚实研究分支稳稳落在了 75.1，"
+        ],
+        [
+          1881,
+          2138,
+          "这铁证任何突兀的奖励跳升都必须立刻回查轨迹。"
+        ]
+      ]
+    },
+    {
+      "id": "what_seventy_point_six_measures",
+      "kind": "body",
+      "title": "正式榜单如何读",
+      "apparatus": "Lean boundary and zero-based Verified bars",
+      "frames": 2106,
+      "stableFrames": [
+        1185,
+        1668
+      ],
+      "cues": {
+        "strings": 312,
+        "table": 828,
+        "active": 1092,
+        "swe": 1230,
+        "mini": 1392,
+        "open": 1548,
+        "limits": 1830,
+        "speechEnd": 2106
+      },
+      "beats": [
+        {
+          "cue": "strings",
+          "word": "strings",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "table",
+          "word": "Table",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "3-billion-active-parameter",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swe",
+          "word": "70.6",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mini",
+          "word": "71.1",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "71.3",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limits",
+          "word": "remember",
+          "wordFrame": 1830,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          160,
+          "就连号称滴水不漏的形式化证明编译器都能被钻空子："
+        ],
+        [
+          160,
+          330,
+          "当年我和学生拿 Lean 跑强化学习，"
+        ],
+        [
+          330,
+          528,
+          "竟然发现在特定模式下某些字符串也能骗过验证！"
+        ],
+        [
+          528,
+          630,
+          "即便如此，只要把沙箱与防作弊护栏扎紧，"
+        ],
+        [
+          630,
+          749,
+          "回报依然惊艳绝伦。"
+        ],
+        [
+          749,
+          878,
+          "看 Coder-Next 表 3 在 SWE-bench Verified 上的"
+        ],
+        [
+          878,
+          923,
+          "正式榜单：这款总参 80B、"
+        ],
+        [
+          923,
+          1110,
+          "每 token 仅激活 3B 参数的稀疏模型，"
+        ],
+        [
+          1110,
+          1297,
+          "在 SWE-Agent 下斩获百分之 70.6，"
+        ],
+        [
+          1297,
+          1460,
+          "在 MiniSWE-Agent 下拿下百分之 71.1，"
+        ],
+        [
+          1460,
+          1630,
+          "在 OpenHands 下更达百分之 71.3。"
+        ],
+        [
+          1630,
+          1811,
+          "绝别把表 3 的发布成绩和图 7 的泄漏曲线混为一谈，"
+        ],
+        [
+          1811,
+          2106,
+          "更别把单域仓库高分自动外推成跨领域全能。"
+        ]
+      ]
+    },
+    {
+      "id": "what_does_the_switch_select",
+      "kind": "question",
+      "title": "思考开关选择了什么？",
+      "apparatus": "takeaway cards and thinking switch",
+      "frames": 1958,
+      "stableFrames": [
+        1045,
+        1906
+      ],
+      "cues": {
+        "reward": 387,
+        "grpo": 492,
+        "smooth": 975,
+        "student": 1153,
+        "toggle": 1305,
+        "route": 1627,
+        "one": 1821,
+        "speechEnd": 1958
+      },
+      "beats": [
+        {
+          "cue": "reward",
+          "word": "unhackable",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grpo",
+          "word": "GRPO",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "smoother",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "student",
+          "wordFrame": 1153,
+          "kind": "highlight"
+        },
+        {
+          "cue": "toggle",
+          "word": "toggle",
+          "wordFrame": 1305,
+          "kind": "highlight"
+        },
+        {
+          "cue": "route",
+          "word": "route",
+          "wordFrame": 1627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "control",
+          "wordFrame": 1821,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          192,
+          "这就来到了本讲核心总结与精彩的现场答疑环节。"
+        ],
+        [
+          192,
+          305,
+          "先牢记贯穿全课的三大主旨："
+        ],
+        [
+          305,
+          478,
+          "强化学习归根结底拼的是防作弊奖励设计，"
+        ],
+        [
+          478,
+          771,
+          "GRPO 是必须像交叉熵一样烂熟于心的核心算法，"
+        ],
+        [
+          771,
+          939,
+          "而今日的 RLVR 虽然依然有噪声，"
+        ],
+        [
+          939,
+          1072,
+          "却已比昔日的 PPO 顺滑得多。"
+        ],
+        [
+          1072,
+          1348,
+          "答疑环节第一位同学把问题拉回 Qwen3 的思考模式开关。"
+        ],
+        [
+          1348,
+          1599,
+          "在融合版 Qwen3 里切换深度思考与即时直答模式时，"
+        ],
+        [
+          1599,
+          1808,
+          "这个开关背后究竟是把请求路由给了两套不同后端模型，"
+        ],
+        [
+          1808,
+          1958,
+          "还是用别的机制在操控同一套模型呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "control_lives_in_the_prompt",
+      "kind": "body",
+      "title": "提示词控制同一套权重",
+      "apparatus": "prompt selector and shared weights",
+      "frames": 1678,
+      "stableFrames": [
+        1121,
+        1507
+      ],
+      "cues": {
+        "weights": 207,
+        "servers": 579,
+        "tag": 957,
+        "long": 1155,
+        "instant": 1227,
+        "off": 1347,
+        "manual": 1395,
+        "speechEnd": 1678
+      },
+      "beats": [
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "servers",
+          "word": "servers",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tag",
+          "word": "tag",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "long",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instant",
+          "word": "instant",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "off",
+          "word": "off",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "manual",
+          "word": "manually",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          43,
+          119,
+          "在融合版 Qwen3 里，"
+        ],
+        [
+          119,
+          299,
+          "底层货真价实只有唯一一套模型权重，"
+        ],
+        [
+          299,
+          464,
+          "真正的控制开关就活生生写在提示词里！"
+        ],
+        [
+          464,
+          609,
+          "靠 API 参数把请求分流给两台不同后端模型，"
+        ],
+        [
+          609,
+          741,
+          "那是任何工程师都能随手搭出的寻常路由。"
+        ],
+        [
+          741,
+          897,
+          "Qwen3 融合设计真正耐人寻味的地方在于，"
+        ],
+        [
+          897,
+          982,
+          "仅靠提示词里一枚极短标签，"
+        ],
+        [
+          982,
+          1095,
+          "就能驱动完全相同的那套权重"
+        ],
+        [
+          1095,
+          1271,
+          "在长思维链和零思考秒回之间无缝切换。"
+        ],
+        [
+          1271,
+          1377,
+          "你甚至可以在标签里关掉思考模式，"
+        ],
+        [
+          1377,
+          1528,
+          "再手动加一句提示引导它展开推导，"
+        ],
+        [
+          1528,
+          1678,
+          "因为整辆车的方向盘就握在提示词手里。"
+        ]
+      ]
+    },
+    {
+      "id": "how_close_must_the_start_be",
+      "kind": "body",
+      "title": "起点离正奖励有多远",
+      "apparatus": "coverage fork and cold-start bridge",
+      "frames": 1770,
+      "stableFrames": [
+        1002,
+        1690
+      ],
+      "cues": {
+        "zero": 756,
+        "need": 954,
+        "covered": 1080,
+        "bridge": 1248,
+        "reward": 1482,
+        "general": 1608,
+        "speechEnd": 1770
+      },
+      "beats": [
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "need",
+          "word": "need",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "covered",
+          "word": "covered",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bridge",
+          "word": "cold-start",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "word": "rewards",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "general",
+          "word": "generalization",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          204,
+          "第二位同学问，如果跳过智能体中期训练，"
+        ],
+        [
+          204,
+          392,
+          "RLVR 会不会彻底采不到任何正向奖励而当场卡死。"
+        ],
+        [
+          392,
+          516,
+          "这里没有一刀切的绝对答案，"
+        ],
+        [
+          516,
+          682,
+          "完全取决于你的预训练底座原本覆盖了多少底料。"
+        ],
+        [
+          682,
+          827,
+          "要是预训练语料里压根一丁点代码都没见过，"
+        ],
+        [
+          827,
+          988,
+          "那你确实麻烦大了，非靠中期训练把覆盖面补上不可。"
+        ],
+        [
+          988,
+          1116,
+          "可如果预训练本身就广泛吃进了海量代码"
+        ],
+        [
+          1116,
+          1210,
+          "与 GitHub 仓库数据，"
+        ],
+        [
+          1210,
+          1356,
+          "冷启动 SFT 通常就足以把策略推到"
+        ],
+        [
+          1356,
+          1500,
+          "能摸到 RL 正向奖励的区间，"
+        ],
+        [
+          1500,
+          1644,
+          "此时中期训练更像是提升泛化力的强力助推器，"
+        ],
+        [
+          1644,
+          1770,
+          "而非生死攸关的唯一门槛。"
+        ]
+      ]
+    },
+    {
+      "id": "what_experts_distill_on",
+      "kind": "body",
+      "title": "专家蒸馏与联合训练",
+      "apparatus": "teacher mixing queue and joint training loop",
+      "frames": 1789,
+      "stableFrames": [
+        865,
+        1699
+      ],
+      "cues": {
+        "prompts": 655,
+        "mixture": 727,
+        "teams": 1135,
+        "joint": 1467,
+        "skip": 1549,
+        "speechEnd": 1789
+      },
+      "beats": [
+        {
+          "cue": "prompts",
+          "word": "prompts",
+          "wordFrame": 655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixture",
+          "word": "mixture",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teams",
+          "word": "sub-teams",
+          "wordFrame": 1135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "joint",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skip",
+          "word": "skips",
+          "wordFrame": 1549,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          102,
+          "第三位同学追问，"
+        ],
+        [
+          102,
+          138,
+          "Coder-Next 到底是怎么"
+        ],
+        [
+          138,
+          210,
+          "把那四位分头训练的"
+        ],
+        [
+          210,
+          297,
+          "专家重新蒸馏进唯一一个学生模型里的，"
+        ],
+        [
+          297,
+          445,
+          "是不是还得专门设计一套数据混合配方。"
+        ],
+        [
+          445,
+          489,
+          "没错，靠蒸馏把专家合一，"
+        ],
+        [
+          489,
+          684,
+          "依然必须精心编排横跨四大领域的提示词序列"
+        ],
+        [
+          684,
+          858,
+          "与均衡数据配比，让各位专家分别作答。"
+        ],
+        [
+          858,
+          966,
+          "我猜测团队之所以采用四专家分支，"
+        ],
+        [
+          966,
+          1097,
+          "背后多半出于研发组织并行考量，"
+        ],
+        [
+          1097,
+          1261,
+          "方便四个子团队各自放手提速、互不掣肘。"
+        ],
+        [
+          1261,
+          1424,
+          "可要是纯从建模视角看，倘若所有目标本就准备就绪，"
+        ],
+        [
+          1424,
+          1542,
+          "直接塞进同一条联合训练主循环"
+        ],
+        [
+          1542,
+          1789,
+          "反而彻底省去了额外蒸馏的那道繁琐工序。"
+        ]
+      ]
+    },
+    {
+      "id": "long_context_is_not_long_reasoning",
+      "kind": "body",
+      "title": "长推导和长窗口的交集",
+      "apparatus": "behavior and context-extension sets",
+      "frames": 2165,
+      "stableFrames": [
+        949,
+        2088
+      ],
+      "cues": {
+        "sft": 399,
+        "overlap": 831,
+        "phase": 1287,
+        "books": 1851,
+        "repos": 1899,
+        "synthetic": 2019,
+        "speechEnd": 2165
+      },
+      "beats": [
+        {
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phase",
+          "word": "phase",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "books",
+          "word": "books",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repos",
+          "word": "repositories",
+          "wordFrame": 1899,
+          "kind": "highlight"
+        },
+        {
+          "cue": "synthetic",
+          "word": "synthetic",
+          "wordFrame": 2019,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          111,
+          "第四位同学好奇，"
+        ],
+        [
+          111,
+          283,
+          "长思维链训练到底算不算中期训练的一部分。"
+        ],
+        [
+          283,
+          351,
+          "按传统划分，"
+        ],
+        [
+          351,
+          571,
+          "像 R1 和 Kimi k1.5 里的长思维链 SFT 属于行为监督，"
+        ],
+        [
+          571,
+          767,
+          "严格讲并不等同于中期训练，"
+        ],
+        [
+          767,
+          966,
+          "但两者确实会在长上下文扩展这个节点产生交集。"
+        ],
+        [
+          966,
+          1185,
+          "其实我挺遗憾课上没给长上下文扩展留出更多篇幅，"
+        ],
+        [
+          1185,
+          1561,
+          "它通常会作为独立阶段紧挨在 RLHF 或推理 RL 之前执行。"
+        ],
+        [
+          1561,
+          1707,
+          "虽然长思维链也能充当原料，"
+        ],
+        [
+          1707,
+          1875,
+          "但窗口扩展主力靠的往往是整本书籍、"
+        ],
+        [
+          1875,
+          1984,
+          "完整代码库和合成长文档，"
+        ],
+        [
+          1984,
+          2097,
+          "所以千万别光凭文本很长就"
+        ],
+        [
+          2097,
+          2165,
+          "把数据类型和训练阶段画上等号。"
+        ]
+      ]
+    },
+    {
+      "id": "closing_end",
+      "kind": "body",
+      "title": "Qwen3 的推理与偏好分桶",
+      "apparatus": "four-stage rail and two training buckets",
+      "frames": 2048,
+      "stableFrames": [
+        1210,
+        1921
+      ],
+      "cues": {
+        "serial": 438,
+        "buckets": 966,
+        "reason": 1332,
+        "rlhf": 1824,
+        "farewell": 1944,
+        "speechEnd": 2048
+      },
+      "beats": [
+        {
+          "cue": "serial",
+          "word": "sequentially",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "buckets",
+          "word": "buckets",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "together",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rlhf",
+          "word": "Stage",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "farewell",
+          "word": "Thanks",
+          "wordFrame": 1944,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          33,
+          300,
+          "最后一位同学问，面对数学、化学等多个可验证学科时，"
+        ],
+        [
+          300,
+          422,
+          "前沿实验室究竟是并行合训，"
+        ],
+        [
+          422,
+          572,
+          "还是串行轮训并设法避免遗忘。"
+        ],
+        [
+          572,
+          834,
+          "最贴近工业实战的答案就画在 Qwen3 那张四阶段蓝图里："
+        ],
+        [
+          834,
+          978,
+          "大家并不是按学科一个接一个串行硬啃，"
+        ],
+        [
+          978,
+          1126,
+          "而是利落划成两大桶。"
+        ],
+        [
+          1126,
+          1285,
+          "数学、编程、"
+        ],
+        [
+          1285,
+          1406,
+          "理科这类可验证推理任务统统"
+        ],
+        [
+          1406,
+          1733,
+          "装进第二阶段的推理 RL 大桶里一起练，而健谈程度这类非推理行为偏好，"
+        ],
+        [
+          1733,
+          1919,
+          "则统一收进第四阶段的终局 RLHF 阶段处理。"
+        ],
+        [
+          1919,
+          2048,
+          "非常感谢大家，我们下周再见。"
+        ]
+      ],
+      "holdFrames": 90
+    }
+  ]
+}
