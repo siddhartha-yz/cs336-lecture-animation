@@ -57,7 +57,7 @@ export function closing(g:Stage,b:Clock){
   const serial=enter(b,'serial'),split=enter(b,'buckets'),reason=enter(b,'reason',100),general=enter(b,'rlhf',68);
   text(g,'Qwen3',950,155,43);
   const stages=[436,771,1106,1441];
-  g.line([stages[0],247,stages[3],247],P.axis,3,1,false,true);
+  for(let i=0;i<3;i++)g.line([stages[i]+86,247,stages[i+1]-86,247],P.axis,3,1,false,true);
   stages.forEach((x,i)=>{
     const color=[P.gloss,P.green,P.gloss,P.purple][i];
     const emphasized=i===1||i===3;
@@ -65,8 +65,8 @@ export function closing(g:Stage,b:Clock){
     text(g,'第 '+(i+1)+' 阶段',x,247,26,1,color);
   });
   // Stage 1 and Stage 3 are landmarks only. The lecture assigns the buckets to 2 and 4.
-  wire(g,[[771,275],[771,354],[840,394],[840,430]],P.green,b.frame,split);
-  wire(g,[[1441,275],[1441,354],[1440,394],[1440,430]],P.purple,b.frame,split,.4);
+  wire(g,[[771,275],[771,354],[840,394],[840,420]],P.green,b.frame,split);
+  wire(g,[[1441,275],[1441,354],[1440,394],[1440,420]],P.purple,b.frame,split,.4);
   text(g,'逐科串行',394,387,29);
   const subjects=['数学','编程','化学'];
   subjects.forEach((name,i)=>{
