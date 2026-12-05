@@ -5,10 +5,10 @@ import {Clock, Stage, P, at, check, clamp, cycle, ink, mix, on, packet, ramp, te
 // Two mirrored panels. The centre column stays clear of the HOLD countdown at (960, 831).
 type Side = {x:number; title:string; zh:string; wg:string; wgLabel:string; held:string; stream:string;
   streamColor:string; alt:string; local:string; atomic:string; tint:string};
-const LEFT:Side = {x:145, title:'Q-Outer / KV-Inner', zh:'外层查询 · 内层流过 KV 块', wg:P.gold,
+const LEFT:Side = {x:115, title:'Q-Outer / KV-Inner', zh:'外层查询 · 内层流过 KV 块', wg:P.gold,
   wgLabel:'1 Query · 128 Heads', held:'qouter', stream:'Selected KV · 选中 KV 块', streamColor:P.lightCyan,
   alt:P.lightCyan, local:'dQ · 片上累加', atomic:'dK, dV · 全局原子写', tint:P.gold};
-const RIGHT:Side = {x:1025, title:'KV-Outer / Q-Inner', zh:'外层 KV 块 · 内层重读 Q', wg:P.lightCyan,
+const RIGHT:Side = {x:1055, title:'KV-Outer / Q-Inner', zh:'外层 KV 块 · 内层重读 Q', wg:P.lightCyan,
   wgLabel:'1 KV Block · B_k = 16', held:'kvouter', stream:'Q, dO Reload · 重读', streamColor:P.gold,
   alt:P.purple, local:'dK, dV · 片上累加', atomic:'dQ · 全局原子写', tint:P.lightCyan};
 function panel(g:Stage, b:Clock, s:Side, a:number, flow:number, out:number) {
@@ -54,17 +54,17 @@ export function question(g:Stage, b:Clock) {
   panel(g, b, RIGHT, R, on(b, 'reloads'), on(b, 'updates'));
   // Centre: a balance with the open ratio.
   const bal = on(b, 'loops'), tilt = .08*Math.sin((f-at(b, 'loops'))/40)*bal, cx = 960, cy = 330;
-  const dx = 70*Math.cos(tilt), dy = 70*Math.sin(tilt);
+  const dx = 46*Math.cos(tilt), dy = 46*Math.sin(tilt);
   g.line([cx-dx, cy+dy, cx+dx, cy-dy], P.white, 3, bal, false, true);
   g.line([cx, cy, cx, 426], P.white, 3, bal, false, true);
-  g.path([[cx-16, cy+22], [cx, cy], [cx+16, cy+22]], P.gold, 3, bal);
-  g.line([cx-dx, cy+dy, cx-dx, cy+dy+40], P.gold, 1.5, bal);
-  g.line([cx+dx, cy-dy, cx+dx, cy-dy+40], P.gold, 1.5, bal);
-  g.line([cx-dx-22, cy+dy+40, cx-dx+22, cy+dy+40], P.gold, 3, bal);
-  g.line([cx+dx-22, cy-dy+40, cx+dx+22, cy-dy+40], P.gold, 3, bal);
+  g.path([[cx-14, cy+20], [cx, cy], [cx+14, cy+20]], P.gold, 3, bal);
+  g.line([cx-dx, cy+dy, cx-dx, cy+dy+36], P.gold, 1.5, bal);
+  g.line([cx+dx, cy-dy, cx+dx, cy-dy+36], P.gold, 1.5, bal);
+  g.line([cx-dx-14, cy+dy+36, cx-dx+14, cy+dy+36], P.gold, 3, bal);
+  g.line([cx+dx-14, cy-dy+36, cx+dx+14, cy-dy+36], P.gold, 3, bal);
   const q = on(b, 'inner');
-  g.path([[cx, 428], [cx+52, 480], [cx, 532], [cx-52, 480], [cx, 428]], P.gold, 2, q, true);
-  ink(g, '?', cx, 480, 44, q, P.gold, 'center', 'question');
+  g.path([[cx, 430], [cx+50, 480], [cx, 530], [cx-50, 480], [cx, 430]], P.gold, 2, q, true);
+  ink(g, '?', cx, 480, 40, q, P.gold, 'center', 'question');
   ink(g, 'Inner Read Ratio = ?  ·  内循环读流量差几倍', 960, 730, 30, on(b, 'wrong'));
 }
 
