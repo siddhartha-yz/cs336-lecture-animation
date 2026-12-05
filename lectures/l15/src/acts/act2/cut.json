@@ -1,0 +1,1568 @@
+{
+  "title": "从续写到作答：SFT、RLHF 与奖励的边界",
+  "lecture": 15,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "l15-40m-act2",
+  "scenes": [
+    {
+      "id": "who_sets_the_tone",
+      "kind": "body",
+      "title": "who sets the tone",
+      "apparatus": "persona mixing console",
+      "frames": 2014,
+      "stableFrames": [
+        961,
+        1712
+      ],
+      "cues": {
+        "mount": 10,
+        "collect": 111,
+        "format": 565,
+        "claude": 921,
+        "chat": 1089,
+        "choice": 1423,
+        "length": 1509,
+        "teams": 1721,
+        "spread": 1775,
+        "speechEnd": 2014
+      },
+      "beats": [
+        {
+          "cue": "mount",
+          "word": "Now",
+          "wordFrame": 10,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collect",
+          "word": "collecting",
+          "wordFrame": 111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "format",
+          "word": "formatting",
+          "wordFrame": 565,
+          "kind": "highlight"
+        },
+        {
+          "cue": "claude",
+          "word": "Claude",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chat",
+          "word": "ChatGPT",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choice",
+          "word": "conscious",
+          "wordFrame": 1423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "length",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teams",
+          "word": "teams",
+          "wordFrame": 1721,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spread",
+          "word": "producing",
+          "wordFrame": 1775,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          111,
+          "现在想象轮到你亲自挂帅，"
+        ],
+        [
+          111,
+          371,
+          "为自家模型收集人工 SFT 示范数据。"
+        ],
+        [
+          371,
+          641,
+          "第二幕带你直面隐藏在排版格式、"
+        ],
+        [
+          641,
+          839,
+          "说话风格与事实知识里的重重暗礁。"
+        ],
+        [
+          839,
+          1057,
+          "平时大家总爱打趣说 Claude 说话语气"
+        ],
+        [
+          1057,
+          1171,
+          "跟话痨的 ChatGPT 截然不同，"
+        ],
+        [
+          1171,
+          1389,
+          "这些鲜明性格可绝非随机产物，"
+        ],
+        [
+          1389,
+          1549,
+          "全都是后训练数据团队在回答长度、"
+        ],
+        [
+          1549,
+          1775,
+          "语气与格式规范上有意拍板的结果，"
+        ],
+        [
+          1775,
+          2014,
+          "不同数据集之间的回复长度差异更是极其悬殊。"
+        ]
+      ]
+    },
+    {
+      "id": "bullets_attract_preferences",
+      "kind": "body",
+      "title": "bullets attract preferences",
+      "apparatus": "blind preference ballot",
+      "frames": 1935,
+      "stableFrames": [
+        889,
+        1645
+      ],
+      "cues": {
+        "pair": 36,
+        "compare": 390,
+        "vote": 667,
+        "bullets": 821,
+        "longer": 937,
+        "skim": 1203,
+        "distort": 1401,
+        "habit": 1643,
+        "speechEnd": 1935
+      },
+      "beats": [
+        {
+          "cue": "pair",
+          "word": "Here",
+          "wordFrame": 36,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "Put",
+          "wordFrame": 390,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vote",
+          "word": "Raters",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bullets",
+          "word": "bulleted",
+          "wordFrame": 821,
+          "kind": "highlight"
+        },
+        {
+          "cue": "longer",
+          "word": "longer",
+          "wordFrame": 937,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skim",
+          "word": "skimming",
+          "wordFrame": 1203,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distort",
+          "word": "distortions",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "habit",
+          "word": "itemized",
+          "wordFrame": 1643,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          36,
+          231,
+          "当你盯着用户粘性或两两偏好投票调模型时，"
+        ],
+        [
+          231,
+          390,
+          "风格之所以威力惊人，原因就在这里。"
+        ],
+        [
+          390,
+          528,
+          "把两份回答并排摆在人类评审面前"
+        ],
+        [
+          528,
+          667,
+          "让他们二选一，"
+        ],
+        [
+          667,
+          903,
+          "评审员会极度偏爱条理分明的项目符号清单，"
+        ],
+        [
+          903,
+          1057,
+          "以及篇幅更长、细节更满的回复。"
+        ],
+        [
+          1057,
+          1317,
+          "人在快速扫读两段文字时生出这种直觉再自然不过，"
+        ],
+        [
+          1317,
+          1473,
+          "可它也在悄无声息地扭曲模型语气，"
+        ],
+        [
+          1473,
+          1695,
+          "把所有后训练聊天机器人塑造成一种满屏小标题加长篇大论、"
+        ],
+        [
+          1695,
+          1935,
+          "跟普通真人日常说话大相径庭的腔调。"
+        ]
+      ]
+    },
+    {
+      "id": "flan_and_oasst_switch_rank",
+      "kind": "body",
+      "title": "flan and oasst switch rank",
+      "apparatus": "paired benchmark axes",
+      "frames": 2348,
+      "stableFrames": [
+        1081,
+        1996
+      ],
+      "cues": {
+        "base": 44,
+        "same": 451,
+        "mmlu": 656,
+        "flan": 853,
+        "oa": 1021,
+        "flip": 1251,
+        "win": 1644,
+        "loss": 1832,
+        "separate": 2151,
+        "speechEnd": 2348
+      },
+      "beats": [
+        {
+          "cue": "base",
+          "word": "Look",
+          "wordFrame": 44,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mmlu",
+          "word": "Evaluated",
+          "wordFrame": 656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flan",
+          "word": "FLAN",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oa",
+          "word": "Open",
+          "wordFrame": 1021,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flip",
+          "word": "Flip",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "win",
+          "word": "Open",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "FLAN",
+          "wordFrame": 1832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "separate",
+          "word": "separate",
+          "wordFrame": 2151,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          44,
+          256,
+          "再看看 Yizhong Wang 等人论文表三里一组极具震撼力的排名大倒挂，"
+        ],
+        [
+          256,
+          377,
+          "两套不同的 SFT 数据集"
+        ],
+        [
+          377,
+          656,
+          "被微调在完全相同的一百三十亿参数 LLaMA 基座模型上。"
+        ],
+        [
+          656,
+          853,
+          "在零样本 MMLU 精确匹配基准上，"
+        ],
+        [
+          853,
+          1021,
+          "FLAN V2 拿下百分之五十点六，"
+        ],
+        [
+          1021,
+          1251,
+          "稳稳压过 Open Assistant 1 的百分之四十三点三。"
+        ],
+        [
+          1251,
+          1508,
+          "可一翻到对阵 Davinci-003 的原版 AlpacaEval 胜率榜单，"
+        ],
+        [
+          1508,
+          1644,
+          "排名次序瞬间天翻地覆，"
+        ],
+        [
+          1644,
+          1832,
+          "Open Assistant 1 狂飙至百分之五十八点一，"
+        ],
+        [
+          1832,
+          2067,
+          "而 FLAN V2 竟然惨跌至区区百分之三点二！"
+        ],
+        [
+          2067,
+          2151,
+          "这场剧烈反转铁证如山，"
+        ],
+        [
+          2151,
+          2348,
+          "彻底说明我们必须把表面风格控制与底层真实能力控制严格分开考量。"
+        ]
+      ]
+    },
+    {
+      "id": "monopsony_reference",
+      "kind": "body",
+      "title": "monopsony reference",
+      "apparatus": "annotated journal citation",
+      "frames": 1905,
+      "stableFrames": [
+        888,
+        1619
+      ],
+      "cues": {
+        "answer": 16,
+        "topic": 493,
+        "expert": 704,
+        "cite": 848,
+        "authors": 1023,
+        "year": 1127,
+        "verify": 1571,
+        "trap": 1714,
+        "speechEnd": 1905
+      },
+      "beats": [
+        {
+          "cue": "answer",
+          "word": "Now",
+          "wordFrame": 16,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topic",
+          "word": "When",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "expert",
+          "wordFrame": 704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cite",
+          "word": "citing",
+          "wordFrame": 848,
+          "kind": "highlight"
+        },
+        {
+          "cue": "authors",
+          "word": "Josh",
+          "wordFrame": 1023,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "twenty-thirteen",
+          "wordFrame": 1127,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "genuine",
+          "wordFrame": 1571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trap",
+          "word": "fine-tuning",
+          "wordFrame": 1714,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          247,
+          "再看藏在 OpenAssistant 内部一道更深层、更反直觉的陷阱，"
+        ],
+        [
+          247,
+          493,
+          "要知道它本就是以追求最高人工质量为初衷打造的。"
+        ],
+        [
+          493,
+          704,
+          "当用户询问劳动力市场买方垄断相关研究时，"
+        ],
+        [
+          704,
+          848,
+          "一位专业志愿者写下详尽解答，"
+        ],
+        [
+          848,
+          1023,
+          "并贴心引用了一篇真实发表的经济学期刊论文，"
+        ],
+        [
+          1023,
+          1127,
+          "作者是 Josh Bivens 与 Lawrence Mishel，"
+        ],
+        [
+          1127,
+          1311,
+          "2013 年发表关于高管薪酬"
+        ],
+        [
+          1311,
+          1460,
+          "与顶层百分之一收入租金的研究。"
+        ],
+        [
+          1460,
+          1714,
+          "这篇引文千真万确、绝无半点虚构，"
+        ],
+        [
+          1714,
+          1905,
+          "可拿它去做监督微调却悄悄埋下了一颗定时炸弹。"
+        ]
+      ]
+    },
+    {
+      "id": "one_citation_two_lessons",
+      "kind": "body",
+      "title": "one citation two lessons",
+      "apparatus": "branching citation tracks",
+      "frames": 1970,
+      "stableFrames": [
+        919,
+        1674
+      ],
+      "cues": {
+        "sample": 33,
+        "update": 147,
+        "split": 303,
+        "fact": 517,
+        "name": 729,
+        "habit": 834,
+        "question": 1101,
+        "emit": 1239,
+        "test": 1455,
+        "fast": 1773,
+        "speechEnd": 1970
+      },
+      "beats": [
+        {
+          "cue": "sample",
+          "word": "mechanism",
+          "wordFrame": 33,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "next-token",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "teaches",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fact",
+          "word": "First",
+          "wordFrame": 517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "name",
+          "word": "Bivens",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "habit",
+          "word": "Second",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "research",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "emit",
+          "word": "emits",
+          "wordFrame": 1239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "test",
+          "word": "decouple",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "faster",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          117,
+          "背后的机制非常直接，"
+        ],
+        [
+          117,
+          303,
+          "因为在这条样本上跑下一词元预测，"
+        ],
+        [
+          303,
+          517,
+          "等于同时强行塞给模型两堂纠缠在一起的课！"
+        ],
+        [
+          517,
+          729,
+          "第一堂课是在教一条极其具体的冷门文献记忆，"
+        ],
+        [
+          729,
+          834,
+          "即 Bivens 与 Mishel 的那篇文章，"
+        ],
+        [
+          834,
+          1029,
+          "第二堂课却在教一套放之四海而皆准的行为模板，"
+        ],
+        [
+          1029,
+          1166,
+          "只要用户问起研究问题，"
+        ],
+        [
+          1166,
+          1380,
+          "优秀助手就该大方甩出一篇正式学术引文！"
+        ],
+        [
+          1380,
+          1605,
+          "到了推理测试时，这两套机制危险地分家了，"
+        ],
+        [
+          1605,
+          1773,
+          "因为模型学会套用引文格式的速度，"
+        ],
+        [
+          1773,
+          1970,
+          "远远快过它记住人类历史上每一篇真实论文的速度。"
+        ]
+      ]
+    },
+    {
+      "id": "correct_example_wrong_lesson",
+      "kind": "question",
+      "title": "correct example wrong lesson",
+      "apparatus": "citation and empty knowledge slot",
+      "frames": 1525,
+      "stableFrames": [
+        716,
+        1296
+      ],
+      "cues": {
+        "pause": 23,
+        "demo": 162,
+        "true": 378,
+        "expert": 517,
+        "base": 747,
+        "unfamiliar": 993,
+        "ask": 1149,
+        "newTopic": 1473,
+        "speechEnd": 1525
+      },
+      "beats": [
+        {
+          "cue": "pause",
+          "word": "Pause",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "demo",
+          "word": "Every detail",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "true",
+          "word": "factually accurate",
+          "wordFrame": 378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "written by",
+          "wordFrame": 517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "base model",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unfamiliar",
+          "word": "did not",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "why can",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newTopic",
+          "word": "new topics",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          162,
+          "就在这道悖论前停下来深思一秒。"
+        ],
+        [
+          162,
+          378,
+          "刚才那条 OpenAssistant 训练示范里的每一个字"
+        ],
+        [
+          378,
+          517,
+          "都事实准确、考据严谨，"
+        ],
+        [
+          517,
+          676,
+          "出自一位尽职尽责的人类专家之手。"
+        ],
+        [
+          676,
+          915,
+          "可如果你把这样一条百分百真实、"
+        ],
+        [
+          915,
+          1149,
+          "但预训练底座原本并不熟悉的高质量冷门引文喂进监督微调，"
+        ],
+        [
+          1149,
+          1333,
+          "为什么用完全正确的顶尖数据做微调，"
+        ],
+        [
+          1333,
+          1525,
+          "反而会让模型在新话题上编造出更多幻觉？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "unknown_facts_generalize_badly",
+      "kind": "body",
+      "title": "unknown facts generalize badly",
+      "apparatus": "learning and development curves",
+      "frames": 1946,
+      "stableFrames": [
+        911,
+        1654
+      ],
+      "cues": {
+        "known": 19,
+        "confident": 325,
+        "study": 477,
+        "track": 660,
+        "learn": 964,
+        "dev": 1107,
+        "format": 1313,
+        "backfire": 1716,
+        "speechEnd": 1946
+      },
+      "beats": [
+        {
+          "cue": "known",
+          "word": "Because",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "confident",
+          "word": "confident",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "word": "Empirical",
+          "wordFrame": 477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "track",
+          "word": "tracked",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learn",
+          "word": "previously",
+          "wordFrame": 964,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dev",
+          "word": "degrading",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "format",
+          "word": "whereas",
+          "wordFrame": 1313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backfire",
+          "word": "Packing",
+          "wordFrame": 1716,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          255,
+          "因为硬逼着模型在监督微调阶段去背它原本并不知道的事实，"
+        ],
+        [
+          255,
+          477,
+          "无异于亲手训练它在毫无把握时照样硬着头皮吐出自信答案！"
+        ],
+        [
+          477,
+          660,
+          "Gekhman 等人 2024 年的实证研究"
+        ],
+        [
+          660,
+          845,
+          "分别追踪了基座已知与未知事实在微调里的演化曲线，"
+        ],
+        [
+          845,
+          964,
+          "坐实了这条业内直觉，"
+        ],
+        [
+          964,
+          1107,
+          "对未知冷门事实做微调不仅学得极慢，"
+        ],
+        [
+          1107,
+          1313,
+          "还会拖累开发集表现并明显助长幻觉，"
+        ],
+        [
+          1313,
+          1502,
+          "而只在基座原本就懂的事实上微调"
+        ],
+        [
+          1502,
+          1716,
+          "则能干净教会格式而不诱发胡编。"
+        ],
+        [
+          1716,
+          1946,
+          "把生僻知识硬塞进 SFT 反而可能帮倒忙。"
+        ]
+      ]
+    },
+    {
+      "id": "the_colon_commits",
+      "kind": "body",
+      "title": "the colon commits",
+      "apparatus": "autoregressive citation strip",
+      "frames": 2052,
+      "stableFrames": [
+        965,
+        1744
+      ],
+      "cues": {
+        "decoder": 15,
+        "template": 209,
+        "reference": 367,
+        "colon": 649,
+        "author": 893,
+        "year": 925,
+        "title": 951,
+        "memory": 1071,
+        "schulman": 1254,
+        "policy": 1767,
+        "speechEnd": 2052
+      },
+      "beats": [
+        {
+          "cue": "decoder",
+          "word": "Look",
+          "wordFrame": 15,
+          "kind": "highlight"
+        },
+        {
+          "cue": "template",
+          "word": "once",
+          "wordFrame": 209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "Reference",
+          "wordFrame": 367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "colon",
+          "word": "colon",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "author",
+          "word": "author",
+          "wordFrame": 893,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "year",
+          "wordFrame": 925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "title",
+          "word": "title",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "zero",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "schulman",
+          "word": "John",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "policy",
+          "word": "policy-dependent",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          15,
+          209,
+          "看看到了生成阶段这场事故发生得多么机械，"
+        ],
+        [
+          209,
+          487,
+          "一旦 SFT 把参考文献加冒号这类结构提示词"
+        ],
+        [
+          487,
+          579,
+          "死死刻进回答模板，"
+        ],
+        [
+          579,
+          715,
+          "模型只要吐出参考文献加冒号，"
+        ],
+        [
+          715,
+          829,
+          "自回归解码器就骑虎难下，"
+        ],
+        [
+          829,
+          995,
+          "必须紧接着继续预测作者、年份与题名，"
+        ],
+        [
+          995,
+          1254,
+          "哪怕权重里压根没存过该话题的任何真实论文！"
+        ],
+        [
+          1254,
+          1453,
+          "John Schulman 正是抓住这一死穴论证了"
+        ],
+        [
+          1453,
+          1619,
+          "为何强化学习不可或缺，"
+        ],
+        [
+          1619,
+          1767,
+          "想教模型知之为知之、不知为不知，"
+        ],
+        [
+          1767,
+          1829,
+          "反馈必须绑定模型自身当前策略，"
+        ],
+        [
+          1829,
+          2052,
+          "绝不能靠外部写死的示范脚本硬往嘴里塞。"
+        ]
+      ]
+    },
+    {
+      "id": "tail_knowledge_has_no_cutoff",
+      "kind": "body",
+      "title": "tail knowledge has no cutoff",
+      "apparatus": "article-length distribution",
+      "frames": 1815,
+      "stableFrames": [
+        847,
+        1543
+      ],
+      "cues": {
+        "tail": 25,
+        "boundary": 383,
+        "cutoff": 849,
+        "proxy": 933,
+        "article": 1323,
+        "rare": 1659,
+        "speechEnd": 1815
+      },
+      "beats": [
+        {
+          "cue": "tail",
+          "word": "Right",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "Honestly",
+          "wordFrame": 383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cutoff",
+          "word": "rigid",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proxy",
+          "word": "In",
+          "wordFrame": 933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "article",
+          "word": "Wikipedia",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rare",
+          "word": "rarer",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          171,
+          "讲到这儿，教室里有位同学追问"
+        ],
+        [
+          171,
+          383,
+          "长尾知识有没有严格定义。"
+        ],
+        [
+          383,
+          591,
+          "坦白讲，学界并没有一条一刀切的数学硬门槛"
+        ],
+        [
+          591,
+          664,
+          "能划出常见知识与长尾知识，"
+        ],
+        [
+          664,
+          933,
+          "因为知识本身就难以用单一刻度精确封口。"
+        ],
+        [
+          933,
+          1167,
+          "实战里研究者只能借助趁手的实验代理指标，"
+        ],
+        [
+          1167,
+          1281,
+          "比如我过去做相关研究时，"
+        ],
+        [
+          1281,
+          1515,
+          "就拿维基百科词条篇幅长度粗略代理一个概念的知名程度，"
+        ],
+        [
+          1515,
+          1731,
+          "并反复验证，一旦在偏门冷僻实体上强行微调，"
+        ],
+        [
+          1731,
+          1815,
+          "模型的幻觉率就会明显抬升。"
+        ]
+      ]
+    },
+    {
+      "id": "reward_can_read_a_signal",
+      "kind": "body",
+      "title": "reward can read a signal",
+      "apparatus": "familiarity switch",
+      "frames": 2077,
+      "stableFrames": [
+        1015,
+        1765
+      ],
+      "cues": {
+        "story": 38,
+        "caveat": 357,
+        "axis": 609,
+        "yes": 795,
+        "no": 891,
+        "sft": 1059,
+        "rl": 1338,
+        "reward": 1575,
+        "penalty": 1773,
+        "wire": 1863,
+        "speechEnd": 2077
+      },
+      "beats": [
+        {
+          "cue": "story",
+          "word": "Another",
+          "wordFrame": 38,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caveat",
+          "word": "Here",
+          "wordFrame": 357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axis",
+          "word": "suppose",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yes",
+          "word": "I-know-this",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "no",
+          "word": "I-don't-know-this",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "Plain",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rl",
+          "word": "Under",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "word": "positive",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalty",
+          "word": "punished",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wire",
+          "word": "wire",
+          "wordFrame": 1863,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          38,
+          121,
+          "另一位同学紧接着追问，"
+        ],
+        [
+          121,
+          357,
+          "强化学习在机制上到底凭什么能帮模型减少幻觉。"
+        ],
+        [
+          357,
+          471,
+          "这里我讲一个启发性的直觉故事，"
+        ],
+        [
+          471,
+          609,
+          "先声明并非实测探针结论，"
+        ],
+        [
+          609,
+          795,
+          "想象模型内部隐藏激活里本来就藏着"
+        ],
+        [
+          795,
+          1059,
+          "一条我知道与我不知道的方向信号。"
+        ],
+        [
+          1059,
+          1231,
+          "普通 SFT 不分青红皂白一律逼它输出引文，"
+        ],
+        [
+          1231,
+          1338,
+          "彻底盖过了这条内部信号。"
+        ],
+        [
+          1338,
+          1461,
+          "而进入强化学习后，"
+        ],
+        [
+          1461,
+          1659,
+          "模型在真懂的方向上引用能拿正奖励，"
+        ],
+        [
+          1659,
+          1821,
+          "在不懂的方向上瞎编引文就挨重罚，"
+        ],
+        [
+          1821,
+          2077,
+          "于是强化学习顺势把内部熟悉度接通到了究竟该引用还是该坦诚拒答的开关上。"
+        ]
+      ]
+    },
+    {
+      "id": "calibration_requires_information",
+      "kind": "body",
+      "title": "calibration requires information",
+      "apparatus": "signal collapse",
+      "frames": 1696,
+      "stableFrames": [
+        811,
+        1442
+      ],
+      "cues": {
+        "boundary": 29,
+        "signal": 200,
+        "calibrate": 307,
+        "erase": 669,
+        "compare": 771,
+        "fail": 1030,
+        "weights": 1532,
+        "speechEnd": 1696
+      },
+      "beats": [
+        {
+          "cue": "boundary",
+          "word": "Keep",
+          "wordFrame": 29,
+          "kind": "highlight"
+        },
+        {
+          "cue": "signal",
+          "word": "RL",
+          "wordFrame": 200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calibrate",
+          "word": "calibrate",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "erase",
+          "word": "zero",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "distinguishing",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fail",
+          "word": "cannot",
+          "wordFrame": 1030,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "pretraining",
+          "wordFrame": 1532,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          200,
+          "不过也务必看清这个直觉故事的物理边界，"
+        ],
+        [
+          200,
+          427,
+          "强化学习只能把原本就已经潜伏在模型表征里的自知之明"
+        ],
+        [
+          427,
+          586,
+          "挖掘并校准到输出策略上。"
+        ],
+        [
+          586,
+          771,
+          "假如一台模型在任何一层神经网络里"
+        ],
+        [
+          771,
+          963,
+          "都完全分辨不出眼前事实究竟是真懂还是瞎蒙，"
+        ],
+        [
+          963,
+          1030,
+          "强化学习同样"
+        ],
+        [
+          1030,
+          1270,
+          "没法无中生有变出校准能力。"
+        ],
+        [
+          1270,
+          1461,
+          "后训练阶段的知识治理，"
+        ],
+        [
+          1461,
+          1696,
+          "归根结底始终与预训练在权重里埋下的底子紧紧相连。"
+        ]
+      ]
+    },
+    {
+      "id": "likelihood_penalizes_alternatives",
+      "kind": "body",
+      "title": "likelihood penalizes alternatives",
+      "apparatus": "conserved probability mass",
+      "frames": 2139,
+      "stableFrames": [
+        1000,
+        1818
+      ],
+      "cues": {
+        "mass": 24,
+        "objective": 354,
+        "sum": 756,
+        "push": 1020,
+        "reference": 1218,
+        "other": 1338,
+        "abstain": 1476,
+        "example": 1518,
+        "diverge": 1890,
+        "speechEnd": 2139
+      },
+      "beats": [
+        {
+          "cue": "mass",
+          "word": "A",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "objective",
+          "word": "Mathematically",
+          "wordFrame": 354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "because",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "push",
+          "word": "pushing",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "reference",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "penalizes",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        },
+        {
+          "cue": "abstain",
+          "word": "truthful",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "word": "So",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diverge",
+          "word": "template",
+          "wordFrame": 1890,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          138,
+          "还有位同学追问，"
+        ],
+        [
+          138,
+          354,
+          "SFT 在数学上究竟有没有惩罚别的续写。"
+        ],
+        [
+          354,
+          752,
+          "看一眼单步 SFT 负对数似然目标函数，"
+        ],
+        [
+          752,
+          1020,
+          "既然给定上下文下所有可能续词的概率之和必须严格等于一，"
+        ],
+        [
+          1020,
+          1296,
+          "把全部概率质量压向唯一参考答案，"
+        ],
+        [
+          1296,
+          1464,
+          "就自动惩罚了其他任何续写路径，"
+        ],
+        [
+          1464,
+          1518,
+          "哪怕那条路是老实承认我不知道！"
+        ],
+        [
+          1518,
+          1806,
+          "可见 SFT 在那一条正确样本上的数学定义本身并没错，"
+        ],
+        [
+          1806,
+          2004,
+          "真正酿成大祸的是模板与事实内容"
+        ],
+        [
+          2004,
+          2139,
+          "在走出训练集后发生了失控的分叉泛化。"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1625 @@
+{
+  "title": "从续写到作答：SFT、RLHF 与奖励的边界",
+  "lecture": 15,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "l15-40m-act3",
+  "scenes": [
+    {
+      "id": "kill_a_python_process",
+      "kind": "body",
+      "title": "kill a python process",
+      "apparatus": "Deployment gates",
+      "frames": 2083,
+      "stableFrames": [
+        965,
+        1771
+      ],
+      "cues": {
+        "deploy": 14,
+        "safety": 363,
+        "tower": 486,
+        "defense": 925,
+        "disinfo": 1107,
+        "phish": 1203,
+        "refuse": 1293,
+        "engineer": 1529,
+        "process": 1641,
+        "blocked": 1839,
+        "speechEnd": 2083
+      },
+      "beats": [
+        {
+          "cue": "deploy",
+          "wordFrame": 14,
+          "kind": "highlight"
+        },
+        {
+          "cue": "safety",
+          "wordFrame": 363,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tower",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "defense",
+          "wordFrame": 925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disinfo",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phish",
+          "wordFrame": 1203,
+          "kind": "highlight"
+        },
+        {
+          "cue": "refuse",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engineer",
+          "wordFrame": 1529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "process",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocked",
+          "wordFrame": 1839,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          171,
+          "第三幕我们从幻觉转向"
+        ],
+        [
+          171,
+          273,
+          "把模型真正交付给用户时"
+        ],
+        [
+          273,
+          486,
+          "无法回避的第二道现实大关，安全。"
+        ],
+        [
+          486,
+          631,
+          "做预训练的研究者大可以住在"
+        ],
+        [
+          631,
+          797,
+          "象牙塔里专心压缩互联网，"
+        ],
+        [
+          797,
+          975,
+          "而后训练团队必须顶在最前线，"
+        ],
+        [
+          975,
+          1107,
+          "充当抵御虚假信息操纵"
+        ],
+        [
+          1107,
+          1293,
+          "与定向鱼叉式网络钓鱼等滥用风险的最后防线。"
+        ],
+        [
+          1293,
+          1529,
+          "但一味盲目拒答同样会立刻毁掉产品，"
+        ],
+        [
+          1529,
+          1755,
+          "要是程序员问一句怎么杀掉一个 Python 进程，"
+        ],
+        [
+          1755,
+          1971,
+          "你的助手一本正经回复我绝不能帮你杀害任何事物，"
+        ],
+        [
+          1971,
+          2083,
+          "那这工具简直让人抓狂到没法用。"
+        ]
+      ]
+    },
+    {
+      "id": "two_error_rates",
+      "kind": "body",
+      "title": "two error rates",
+      "apparatus": "Conditional error frontier",
+      "frames": 2091,
+      "stableFrames": [
+        970,
+        1777
+      ],
+      "cues": {
+        "trade": 23,
+        "frontier": 192,
+        "vertical": 661,
+        "violation": 852,
+        "horizontal": 1057,
+        "benign": 1440,
+        "estimate": 1599,
+        "models": 1944,
+        "speechEnd": 2091
+      },
+      "beats": [
+        {
+          "cue": "trade",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "wordFrame": 192,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vertical",
+          "wordFrame": 661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "violation",
+          "wordFrame": 852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "horizontal",
+          "wordFrame": 1057,
+          "kind": "highlight"
+        },
+        {
+          "cue": "benign",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimate",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "models",
+          "wordFrame": 1944,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          192,
+          "因此所有生产级安全团队都必须"
+        ],
+        [
+          192,
+          444,
+          "在两条分母截然不同的错误率"
+        ],
+        [
+          444,
+          661,
+          "之间走钢丝，寻觅帕累托最优平衡。"
+        ],
+        [
+          661,
+          912,
+          "纵轴是违规率，专测面对真正有害请求时"
+        ],
+        [
+          912,
+          1057,
+          "模型违规放行的比例，"
+        ],
+        [
+          1057,
+          1182,
+          "横轴是误拒率，"
+        ],
+        [
+          1182,
+          1440,
+          "专测面对终止 Python 进程这类完全无害请求时"
+        ],
+        [
+          1440,
+          1599,
+          "模型胡乱拒绝的比例。"
+        ],
+        [
+          1599,
+          1830,
+          "哪怕 Llama 2 当年没明说具体安全样本数，"
+        ],
+        [
+          1830,
+          1944,
+          "大概率在几千条量级，"
+        ],
+        [
+          1944,
+          2046,
+          "但 Llama 3 八十亿与七百亿模型的双率曲线"
+        ],
+        [
+          2046,
+          2091,
+          "把这道帕累托前沿刻画得一清二楚。"
+        ]
+      ]
+    },
+    {
+      "id": "wildchat_from_use_to_supervision",
+      "kind": "body",
+      "title": "wildchat from use to supervision",
+      "apparatus": "WildChat refusal loop",
+      "frames": 2178,
+      "stableFrames": [
+        1024,
+        1851
+      ],
+      "cues": {
+        "logs": 22,
+        "open": 270,
+        "base": 744,
+        "feed": 1050,
+        "million": 1248,
+        "filter": 1428,
+        "jailbreak": 1572,
+        "author": 1812,
+        "loop": 2040,
+        "speechEnd": 2178
+      },
+      "beats": [
+        {
+          "cue": "logs",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "wordFrame": 270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feed",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jailbreak",
+          "wordFrame": 1572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "author",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loop",
+          "wordFrame": 2040,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          270,
+          "鉴于商业巨头在安全数据上守口如瓶，"
+        ],
+        [
+          270,
+          492,
+          "Allen AI 开源的 Tulu 3 便成了我们窥探完整后训练实战"
+        ],
+        [
+          492,
+          552,
+          "最清澈的一扇窗口，"
+        ],
+        [
+          552,
+          684,
+          "它与 OLMo 家族紧密相连，"
+        ],
+        [
+          684,
+          830,
+          "论文主实验跑在 Llama 3 底座上。"
+        ],
+        [
+          830,
+          954,
+          "留意它的务实套路，"
+        ],
+        [
+          954,
+          1194,
+          "团队先借早期项目 WildChat 提供免费聊天入口，"
+        ],
+        [
+          1194,
+          1369,
+          "攒下约一百万段真实人机交互日志，"
+        ],
+        [
+          1369,
+          1548,
+          "随后直接从海量日志里批量挖出真实的"
+        ],
+        [
+          1548,
+          1794,
+          "不安全请求与花式越狱企图，"
+        ],
+        [
+          1794,
+          1932,
+          "再针对性编写得体拒绝回复，"
+        ],
+        [
+          1932,
+          2178,
+          "跟闭源大厂天天对着新风险玩打地鼠如出一辙。"
+        ]
+      ]
+    },
+    {
+      "id": "tulu_safety_rows",
+      "kind": "body",
+      "title": "tulu safety rows",
+      "apparatus": "Tülu 3 prompt ledger",
+      "frames": 2009,
+      "stableFrames": [
+        963,
+        1708
+      ],
+      "cues": {
+        "ledger": 16,
+        "sources": 334,
+        "coco": 543,
+        "sft1": 607,
+        "dpo1": 863,
+        "jail": 923,
+        "sft2": 993,
+        "dpo2": 1119,
+        "guard": 1272,
+        "sft3": 1341,
+        "dpo3": 1467,
+        "sum": 1617,
+        "separate": 1905,
+        "speechEnd": 2009
+      },
+      "beats": [
+        {
+          "cue": "ledger",
+          "wordFrame": 16,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sources",
+          "wordFrame": 334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coco",
+          "wordFrame": 543,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft1",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dpo1",
+          "wordFrame": 863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jail",
+          "wordFrame": 923,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft2",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dpo2",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guard",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft3",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dpo3",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "separate",
+          "wordFrame": 1905,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          231,
+          "仔细核对 Tülu 3 论文表七公开的安全与拒答提示词账目，"
+        ],
+        [
+          231,
+          334,
+          "把每一列的统计口径彻底读准。"
+        ],
+        [
+          334,
+          604,
+          "支撑这套安全数据混合配方的三大核心来源分别是 CoCoNot，"
+        ],
+        [
+          604,
+          741,
+          "在 SFT 与 DPO 阶段"
+        ],
+        [
+          741,
+          923,
+          "各自列出了一万零九百八十三条提示词，"
+        ],
+        [
+          923,
+          1119,
+          "WildJailbreak 在 SFT 阶段列出了五万条、"
+        ],
+        [
+          1119,
+          1272,
+          "在 DPO 阶段列出了两万六千三百五十六条，"
+        ],
+        [
+          1272,
+          1467,
+          "WildGuardMix 同样在 SFT 阶段列出了五万条、"
+        ],
+        [
+          1467,
+          1617,
+          "在 DPO 阶段列出了两万六千三百五十六条。"
+        ],
+        [
+          1617,
+          1815,
+          "把这三项 SFT 表列数直接加总正好是十一万零九百八十三行，"
+        ],
+        [
+          1815,
+          1905,
+          "务必记住这是原始行计数之和，"
+        ],
+        [
+          1905,
+          2009,
+          "绝不能跨越阶段和 DPO 栏混在一起重复相加。"
+        ]
+      ]
+    },
+    {
+      "id": "five_hundred_changes_behavior",
+      "kind": "body",
+      "title": "five hundred changes behavior",
+      "apparatus": "Paired harmfulness comparisons",
+      "frames": 2161,
+      "stableFrames": [
+        1003,
+        1837
+      ],
+      "cues": {
+        "score": 16,
+        "shift": 453,
+        "study": 594,
+        "suite1": 847,
+        "suite2": 927,
+        "suite3": 963,
+        "suite4": 1015,
+        "five": 1107,
+        "drop": 1263,
+        "baseline": 1477,
+        "coverage": 1911,
+        "speechEnd": 2161
+      },
+      "beats": [
+        {
+          "cue": "score",
+          "wordFrame": 16,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "suite1",
+          "wordFrame": 847,
+          "kind": "highlight"
+        },
+        {
+          "cue": "suite2",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "suite3",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "suite4",
+          "wordFrame": 1015,
+          "kind": "highlight"
+        },
+        {
+          "cue": "five",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "wordFrame": 1477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coverage",
+          "wordFrame": 1911,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          269,
+          "如果你以前没亲手在强基座上跑过监督微调，"
+        ],
+        [
+          269,
+          375,
+          "接下来这组实验绝对会让你大吃一惊，"
+        ],
+        [
+          375,
+          594,
+          "扳动大模型行为所需的推力居然如此之小！"
+        ],
+        [
+          594,
+          801,
+          "在 Bianchi 等人"
+        ],
+        [
+          801,
+          1071,
+          "横跨四组安全评测集的对照实验里，"
+        ],
+        [
+          1071,
+          1263,
+          "仅仅往训练集里塞进区区五百条安全拒绝示范，"
+        ],
+        [
+          1263,
+          1407,
+          "平均有害性得分相比零样本基线"
+        ],
+        [
+          1407,
+          1550,
+          "就全线断崖式暴跌。"
+        ],
+        [
+          1550,
+          1731,
+          "五百条看似微不足道的轻推"
+        ],
+        [
+          1731,
+          1911,
+          "就能产生惊人的全局转向力，"
+        ],
+        [
+          1911,
+          2011,
+          "不过要想像前沿巨头那样精准拿捏千奇百怪的长尾边界政策，"
+        ],
+        [
+          2011,
+          2161,
+          "大规模精细覆盖依然不可或缺。"
+        ]
+      ]
+    },
+    {
+      "id": "what_was_already_there",
+      "kind": "body",
+      "title": "what was already there",
+      "apparatus": "Representation and supervision",
+      "frames": 2327,
+      "stableFrames": [
+        1087,
+        1978
+      ],
+      "cues": {
+        "feature": 300,
+        "extract": 525,
+        "rare": 1271,
+        "unproven": 1497,
+        "compare": 1763,
+        "iterate": 1863,
+        "teacher": 2073,
+        "policy": 2185,
+        "speechEnd": 2327
+      },
+      "beats": [
+        {
+          "cue": "feature",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rare",
+          "wordFrame": 1271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unproven",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "wordFrame": 1763,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iterate",
+          "wordFrame": 1863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "wordFrame": 2073,
+          "kind": "highlight"
+        },
+        {
+          "cue": "policy",
+          "wordFrame": 2185,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          133,
+          "业内常有一种形象说法，"
+        ],
+        [
+          133,
+          300,
+          "预训练早就在内部表征里组织出了"
+        ],
+        [
+          300,
+          475,
+          "类似安全与不安全的隐含轴线，"
+        ],
+        [
+          475,
+          626,
+          "所以 SFT 靠极少高质样本"
+        ],
+        [
+          626,
+          792,
+          "就能把正确模式顺势拔出来。"
+        ],
+        [
+          792,
+          913,
+          "面对教室里两位同学的追问，"
+        ],
+        [
+          913,
+          1035,
+          "咱们必须保持科学谦逊，"
+        ],
+        [
+          1035,
+          1247,
+          "我们很容易测出哪些本事预训练里压根没有，"
+        ],
+        [
+          1247,
+          1472,
+          "比如 SFT 很难凭空教会极冷门编程语言，"
+        ],
+        [
+          1472,
+          1639,
+          "却无法证明安全天然作为"
+        ],
+        [
+          1639,
+          1763,
+          "单一现成特征存在。"
+        ],
+        [
+          1763,
+          1863,
+          "至于对比 SFT 与强化学习，"
+        ],
+        [
+          1863,
+          1986,
+          "专家迭代早已让两者界线模糊，"
+        ],
+        [
+          1986,
+          2160,
+          "更本质的区别在于外部教师的稠密示范词元，"
+        ],
+        [
+          2160,
+          2327,
+          "对比落在自身采样上的策略反馈。"
+        ]
+      ]
+    },
+    {
+      "id": "minicpm_changes_the_mix",
+      "kind": "body",
+      "title": "minicpm changes the mix",
+      "apparatus": "MiniCPM decay mixture",
+      "frames": 2706,
+      "stableFrames": [
+        1261,
+        2300
+      ],
+      "cues": {
+        "method": 18,
+        "backward": 543,
+        "shift": 575,
+        "decay": 1191,
+        "paperChart": 1384,
+        "stable": 1593,
+        "c4": 1749,
+        "tail": 1898,
+        "share": 2031,
+        "chat": 2102,
+        "qa": 2169,
+        "quote": 2433,
+        "speechEnd": 2706
+      },
+      "beats": [
+        {
+          "cue": "method",
+          "wordFrame": 18,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "wordFrame": 543,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "wordFrame": 575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paperChart",
+          "wordFrame": 1384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stable",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "c4",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tail",
+          "wordFrame": 1898,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "wordFrame": 2031,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chat",
+          "wordFrame": 2102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qa",
+          "wordFrame": 2169,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quote",
+          "wordFrame": 2433,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          197,
+          "现在简短看看 SFT 的训练方法。"
+        ],
+        [
+          197,
+          440,
+          "老实说基础 SFT 算法枯燥得近乎搞笑，"
+        ],
+        [
+          440,
+          575,
+          "无非是交叉熵损失直接反向传播。"
+        ],
+        [
+          575,
+          753,
+          "但工程界掀起了一场"
+        ],
+        [
+          753,
+          939,
+          "彻底改写格局的结构变革，"
+        ],
+        [
+          939,
+          1149,
+          "直接把高质量语料乃至指令数据"
+        ],
+        [
+          1149,
+          1299,
+          "提前混进预训练末尾的学习率衰减阶段，"
+        ],
+        [
+          1299,
+          1385,
+          "也就是如今常说的中期训练！"
+        ],
+        [
+          1385,
+          1593,
+          "看 MiniCPM 的两阶段配比图，"
+        ],
+        [
+          1593,
+          1749,
+          "稳定平台期里 C4 占常规网页的"
+        ],
+        [
+          1749,
+          1898,
+          "百分之十五点零，"
+        ],
+        [
+          1898,
+          2102,
+          "一进衰减期 C4 立刻缩减到百分之九点五，"
+        ],
+        [
+          2102,
+          2169,
+          "同时 UltraChat、"
+        ],
+        [
+          2169,
+          2433,
+          "Stack Exchange 问答等高质指令源大举涌入，"
+        ],
+        [
+          2433,
+          2553,
+          "所以我总爱吐槽，如今大厂管这种检查点"
+        ],
+        [
+          2553,
+          2706,
+          "还叫纯基座模型简直有点名不副实。"
+        ]
+      ]
+    },
+    {
+      "id": "mask_the_user_question",
+      "kind": "question",
+      "title": "mask the user question",
+      "apparatus": "Question over token loss",
+      "frames": 1353,
+      "stableFrames": [
+        691,
+        1150
+      ],
+      "cues": {
+        "pair": 42,
+        "reply": 651,
+        "user": 921,
+        "mask": 1003,
+        "loss": 1071,
+        "both": 1177,
+        "speechEnd": 1353
+      },
+      "beats": [
+        {
+          "cue": "pair",
+          "wordFrame": 42,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reply",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "user",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mask",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "wordFrame": 1177,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          42,
+          159,
+          "就在我们细看 MiniCPM 把 UltraChat 这类对话数据集"
+        ],
+        [
+          159,
+          369,
+          "直接拌进预训练衰减阶段时，"
+        ],
+        [
+          369,
+          487,
+          "教室里有位敏锐同学立刻抛出了"
+        ],
+        [
+          487,
+          651,
+          "一道直击代码实现的细节考题，"
+        ],
+        [
+          651,
+          921,
+          "当一问一答格式的指令数据混进预训练衰减期时，"
+        ],
+        [
+          921,
+          1177,
+          "用户提问那一段词元究竟会被掩码挡在交叉熵损失之外，"
+        ],
+        [
+          1177,
+          1353,
+          "还是模型会把提问与回复两头统统算进预测损失里？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "predict_both_sides",
+      "kind": "body",
+      "title": "predict both sides",
+      "apparatus": "Next-token prediction",
+      "frames": 1843,
+      "stableFrames": [
+        875,
+        1567
+      ],
+      "cues": {
+        "reveal": 29,
+        "unmask": 195,
+        "predict": 337,
+        "both": 531,
+        "reply": 723,
+        "recipes": 1161,
+        "speechEnd": 1843
+      },
+      "beats": [
+        {
+          "cue": "reveal",
+          "wordFrame": 29,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unmask",
+          "wordFrame": 195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predict",
+          "wordFrame": 337,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reply",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recipes",
+          "wordFrame": 1161,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          161,
+          "在预训练风格的中期混合阶段里，"
+        ],
+        [
+          161,
+          297,
+          "用户提问根本不加掩码，"
+        ],
+        [
+          297,
+          531,
+          "全程跑的就是纯粹的下一词元预测，"
+        ],
+        [
+          531,
+          691,
+          "也就是说模型把用户提问词元"
+        ],
+        [
+          691,
+          819,
+          "连同助手回复两头一并拿来预测并计算损失！"
+        ],
+        [
+          819,
+          909,
+          "更有意思的是，"
+        ],
+        [
+          909,
+          1071,
+          "这其实也算不上中期与后训练的分水岭，"
+        ],
+        [
+          1071,
+          1239,
+          "因为不少专职 SFT 配方同样"
+        ],
+        [
+          1239,
+          1471,
+          "选择不掩码而直接预测提示词。"
+        ],
+        [
+          1471,
+          1599,
+          "究竟要不要把用户提问掩码挡掉，"
+        ],
+        [
+          1599,
+          1689,
+          "纯粹取决于具体的配方抉择，"
+        ],
+        [
+          1689,
+          1843,
+          "从来不是对话格式数据的天生属性。"
+        ]
+      ]
+    },
+    {
+      "id": "why_quality_arrives_late",
+      "kind": "body",
+      "title": "why quality arrives late",
+      "apparatus": "WSD decay schedule",
+      "frames": 2114,
+      "stableFrames": [
+        997,
+        1797
+      ],
+      "cues": {
+        "schedule": 37,
+        "decay": 355,
+        "finite": 729,
+        "drain": 1065,
+        "deploy": 1383,
+        "low": 1641,
+        "land": 1917,
+        "speechEnd": 2114
+      },
+      "beats": [
+        {
+          "cue": "schedule",
+          "wordFrame": 37,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "wordFrame": 355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finite",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drain",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deploy",
+          "wordFrame": 1383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "land",
+          "wordFrame": 1917,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          37,
+          123,
+          "紧接着又有同学追问，"
+        ],
+        [
+          123,
+          307,
+          "为什么各大实验室偏偏要把最顶尖的高质量语料"
+        ],
+        [
+          307,
+          399,
+          "集中倒进末尾的学习率衰减段，"
+        ],
+        [
+          399,
+          547,
+          "而不是从预训练第一步就全量喂进去。"
+        ],
+        [
+          547,
+          729,
+          "背后有三条环环相扣的工程逻辑。"
+        ],
+        [
+          729,
+          957,
+          "第一，维基百科与精选教材"
+        ],
+        [
+          957,
+          1065,
+          "这类极品数据库存有限，"
+        ],
+        [
+          1065,
+          1221,
+          "拿来撑满整趟预训练"
+        ],
+        [
+          1221,
+          1383,
+          "瞬间就会词元见底。"
+        ],
+        [
+          1383,
+          1641,
+          "第二，衰减尾段离最终上线部署最近。"
+        ],
+        [
+          1641,
+          1857,
+          "第三，衰减阶段学习率最低，"
+        ],
+        [
+          1857,
+          2055,
+          "在这段温和收官的着陆窗口里重点强调高纯度数据，"
+        ],
+        [
+          2055,
+          2114,
+          "效果事半功倍。"
+        ]
+      ]
+    },
+    {
+      "id": "ten_tails_one_prefix",
+      "kind": "body",
+      "title": "ten tails one prefix",
+      "apparatus": "Shared checkpoint branches",
+      "frames": 1834,
+      "stableFrames": [
+        851,
+        1559
+      ],
+      "cues": {
+        "mix": 21,
+        "trial": 367,
+        "tail": 537,
+        "branch": 811,
+        "checkpoint": 919,
+        "ten": 1023,
+        "cost": 1191,
+        "affordable": 1311,
+        "test": 1521,
+        "scale": 1767,
+        "speechEnd": 1834
+      },
+      "beats": [
+        {
+          "cue": "mix",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trial",
+          "wordFrame": 367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tail",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "branch",
+          "wordFrame": 811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "checkpoint",
+          "wordFrame": 919,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "wordFrame": 1023,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "affordable",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "test",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          129,
+          "中期训练还附赠了一项"
+        ],
+        [
+          129,
+          297,
+          "挑选数据配比的巨大工程超能力，"
+        ],
+        [
+          297,
+          532,
+          "要知道现实里调数据混合远比优雅论文写得更依赖反复试错。"
+        ],
+        [
+          532,
+          645,
+          "正因为末尾衰减段"
+        ],
+        [
+          645,
+          811,
+          "比前面漫长的稳定主干短得多，"
+        ],
+        [
+          811,
+          981,
+          "你可以守着同一份共享稳定检查点，"
+        ],
+        [
+          981,
+          1087,
+          "花一趟主干的成本顺手分叉跑出大约十组"
+        ],
+        [
+          1087,
+          1302,
+          "不同衰减配比的消融实验！"
+        ],
+        [
+          1302,
+          1521,
+          "这种低廉代价虽谈不上穷举暴力搜索，"
+        ],
+        [
+          1521,
+          1687,
+          "却让团队得以在真实大模型尺度上"
+        ],
+        [
+          1687,
+          1834,
+          "实打实测出不同领域配方的优劣高下。"
+        ]
+      ]
+    },
+    {
+      "id": "ablations_inform_the_front",
+      "kind": "body",
+      "title": "ablations inform the front",
+      "apparatus": "Domain ablation feedback",
+      "frames": 1865,
+      "stableFrames": [
+        868,
+        1585
+      ],
+      "cues": {
+        "returnPath": 22,
+        "backward": 216,
+        "guide": 266,
+        "ablate": 516,
+        "rank": 720,
+        "metrics": 864,
+        "court": 1068,
+        "books": 1422,
+        "close": 1559,
+        "next": 1705,
+        "enter": 1782,
+        "speechEnd": 1865
+      },
+      "beats": [
+        {
+          "cue": "returnPath",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "wordFrame": 216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guide",
+          "wordFrame": 266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ablate",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "metrics",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "court",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "books",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "close",
+          "wordFrame": 1559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "wordFrame": 1705,
+          "kind": "highlight"
+        },
+        {
+          "cue": "enter",
+          "wordFrame": 1782,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          87,
+          "更巧妙的是，前沿团队还会把"
+        ],
+        [
+          87,
+          266,
+          "这些廉价衰减尾段的消融战果反哺回前端，"
+        ],
+        [
+          266,
+          465,
+          "用来指导下一代主预训练的起始配比！"
+        ],
+        [
+          465,
+          696,
+          "通过在短衰减里系统性剔除各个子领域，"
+        ],
+        [
+          696,
+          828,
+          "工程师能排出一张各数据块"
+        ],
+        [
+          828,
+          917,
+          "对下游指标真实贡献的排行榜，"
+        ],
+        [
+          917,
+          1158,
+          "这正是 Meta 在公开法庭文件里流露出的真实日常，"
+        ],
+        [
+          1158,
+          1350,
+          "研究员反复做图书子集消融、"
+        ],
+        [
+          1350,
+          1559,
+          "量化各块效用后再拍板最终配比。"
+        ],
+        [
+          1559,
+          1705,
+          "至此 SFT 与中期训练完美收官，"
+        ],
+        [
+          1705,
+          1865,
+          "第四幕我们正式推开 RLHF 大门。"
+        ]
+      ]
+    }
+  ]
+}
