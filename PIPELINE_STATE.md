@@ -1,6 +1,6 @@
 # CS336 动画流水线状态快照（PIPELINE_STATE · 云端实况）
 
-> 更新时间：2026-12-05 01:49 (UTC) · **L09–L15 & L17 Gold（8/9 集）均已通过全片 FINAL APPROVED、交付 GCS/Drive 并挂 `stage:approved`（均保持 OPEN 等用户审看）！Odd Queue `@prod` 5/5（L09/L11/L13/L15/L17）+ `#346` 全部 100% 圆满收官（L17 PR #188 · 46.95m · AV Δ `0.33ms` · 7/7 幕 100% R1 零返工大满贯）；仅剩最后 1 集 L16（Acts 1–6 已全数过审，收官幕 Act 7 运行中）！**
+> 更新时间：2026-12-05 02:20 (UTC) · **🏆 L09–L17 Gold 全系列 9/9 集（63/63 幕 · 756/756 镜）100% 通过全片 FINAL APPROVED、交付 GCS/Google Drive 并全部挂 `stage:approved`（所有终版 PR #80/#100/#106/#139/#140/#141/#142/#143/#144/#185/#186/#187/#188/#189 均严格保持 OPEN 等用户审看合入）！Odd Queue `@prod` 5/5（L09/L11/L13/L15/L17）+ Even Queue `@prod-even` 4/4（L10/L12/L14/L16）+ `#346` 全部 100% 圆满大满贯！**
 
 ## 1. 唯一主干分支与底座升级
 
@@ -35,7 +35,7 @@
 
 ---
 
-## 4. 已终审通过的 OPEN 终版正片 PR（L04–L15 & L17 · 均标 `stage:approved` · **严禁自动合入 `main`**）
+## 4. 已终审通过的 OPEN 终版正片 PR（L04–L17 全 14 集 · 均标 `stage:approved` · **严禁自动合入 `main`**）
 
 | 讲次 | OPEN PR | 分支 / HEAD | 完整正片母片（1080p60） | GCS & Google Drive 交付 | 审片报告与状态 |
 | :--- | :---: | :--- | :--- | :--- | :--- |
@@ -51,18 +51,17 @@
 | **L13** | **PR #185** | `feat/l13-40m-scaffold` (`048a4a0`) | `173,489f` · `48.19m` · AV Δ `0.33ms` (`184M/192M`) | GCS + Drive `1l7gJDrHvd_gG8Kro71J4Ke8rXiZHL5FU`（已交付） | **OPEN / `stage:approved`**（**L13 Gold 7/7 幕 R1 零返工大满贯 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.8 LUFS / LRA 3.5 LU`，跨幕暖纸 `21.71m`，**`#345` 0 违规**；`reviews/l13/full-gold-final.md`） |
 | **L14** | **PR #186** | `feat/l14-40m-scaffold` (`34930c8`) | `170,118f` · `47.26m` · AV Δ `0.00ms` (`171M/179M`) | GCS + Drive `1GFxaR0opVh1pA-9QUu1VH90cFFvEPgXl`（已交付） | **OPEN / `stage:approved`**（**L14 Gold 7/7 幕精工重建 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.8 LUFS / LRA 3.4 LU`，跨幕暖纸 `>33m`，**`#345` 0 违规**；`reviews/l14/full-gold-final.md`） |
 | **L15** | **PR #187** | `feat/l15-40m-scaffold` (`3ac36da`) | `172,604f` · `47.95m` · AV Δ `0.33ms` (`172M/180M`) | GCS + Drive `15-b2xXyaXDa9jeeHltw77D4GJe3vopT-`（已交付） | **OPEN / `stage:approved`**（**L15 Gold 7/7 幕精工重建 + 全片 FINAL APPROVED**；`lectures/l15-upper/` **0 改动**，`--strict-sub-coverage` 0/0，`-16.7 LUFS / LRA 3.5 LU`，跨幕暖纸 `>10.5m`，**`#345` 0 违规**；`reviews/l15/full-gold-final.md`） |
+| **L16** | **PR #189** | `feat/l16-40m-scaffold` (`7c73d67`) | `164,571f` · `45.71m` · AV Δ `0.00ms` (`170M/178M`) | GCS + Drive `10galWnGnlozepqngO9EpnarhHB3wNDkB`（已交付） | **OPEN / `stage:approved`**（**L16 Gold 7/7 幕精工重建 + 全片 FINAL APPROVED**；含 `#449/#450` Act 4/5 `s11→s12` 无损边界精切，`--strict-sub-coverage` 0/0，`-16.7 LUFS / LRA 3.6 LU`，跨幕暖纸 `>=9.5m`，**`#345` 0 违规**；`reviews/l16/full-gold-final.md`） |
 | **L17** | **PR #188** | `feat/l17-40m-scaffold` (`9f66b5d`) | `169,016f` · `46.95m` · AV Δ `0.33ms` (`172M/179M`) | GCS + Drive `1FSuhy6DmkhxtJy3ByvegemEpd9KDK1tQ`（已交付） | **OPEN / `stage:approved`**（**L17 Gold 7/7 幕 100% R1 零返工大满贯 + 全片 FINAL APPROVED**；`--strict-sub-coverage` 0/0，`-16.7 LUFS / LRA 3.6 LU`，跨幕暖纸 `>11m`，**`#345` 0 违规**；`reviews/l17/full-gold-final.md`） |
 
 ---
 
-## 5. L16 Gold 最后收官冲刺（最后 1/9 集）
+## 5. L09–L17 Gold 全系列 9/9 大满贯收官里程碑
 
-> - **里程碑**：**L09–L17 Step ① 剧本分镜 9/9 过审**；**L09–L17 Step ② 金标音频/BGM/Pause-DP 9/9 同步 GCS**；**L09–L11 `#346` 阿拉伯数字补修 3/3 全部 APPROVED**；**L09–L15 & L17 Gold 8/9 全片 FINAL APPROVED 并交付 Drive**（奇数队列 `@prod` 5/5 全部收官！）。
-> - **收官进展**：偶数队列 `@prod-even`（`L10✅ → L12✅ → L14✅(PR #186) → L16(4/4 收官: Acts 1–6 全数过审✅，仅剩 Act 7 + 84 镜总装)`）。
-
-| 讲次 | OPEN PR / 分幕 Issues | Step ① 剧本分镜 / Step ② 金标音轨 | Google Drive ID | 当前状态 |
-| :--- | :--- | :--- | :--- | :--- |
-| **L16** | Issues **`#168–#174`** (Act 1–7) | Step ① ✅ · Step ② ✅（含 Act 4/5 `s11→s12` 无损边界精切并同步 GCS） | *(待总装上传)* | **Acts 1–6（6/7 幕）全部 APPROVED**（Act 1 `f213dd5` / Act 2 `5a754e7` / Act 3 `45c6f32` / Act 4 R2 `0e9fe6c` / Act 5 R2 `ba61407` / Act 6 `675f82c`）；**收官幕 Act 7 运行中**（`@prod-even`） |
+- **Step ① 剧本分镜**：`9/9`（L09–L17）100% 忠实精编过审；
+- **Step ② 金标声音/BGM/对齐**：`9/9`（L09–L17）Vertex `gemini-3.8-flash-tts` + PR #184 极克制 BGM + Pause-DP（含 L16 Act 4/5 `s11→s12` 无损精切）100% 交付并同步 GCS；
+- **`#346` 阿拉伯数字补修**：`3/3`（L09 `ab25083` / L10 `c6925de` / L11 `23e23ce`）100% 0-Codex 补修过审并原地刷新 Drive；
+- **Step ④ 全片 84 镜正片**：**`9/9`（63/63 幕 · 756/756 镜）100% 实拍像素 + 实耳听审 FINAL APPROVED**，全部已同步 GCS + 上传 Google Drive `CS336-Renders`，对应终版 PR（`#141/#142/#143/#144/#185/#186/#187/#188/#189`）**全部挂 `stage:approved` 且严格保持 OPEN 等用户审看合入**！
 
 ---
 
