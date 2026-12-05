@@ -41,7 +41,7 @@ export function specs(g:Stage, b:Clock) {
 
 // ── 1.4 / 1.5 shared Pareto plane ──────────────────────────────────────────
 // x: per-user speed 75–150 tps/user, y: per-chip decode throughput 0–2.5k tps/chip.
-const X0 = 700, X1 = 1700, Y0 = 760, Y1 = 200;
+const X0 = 700, X1 = 1700, Y0 = 730, Y1 = 190;
 const px = (x:number) => X0+(x-75)/75*(X1-X0);
 const py = (y:number) => Y0-y/2500*(Y0-Y1);
 type Curve = [name:string, y100:number, k:number];
@@ -57,7 +57,7 @@ function frontier([, y100, k]:Curve):XY[] {
   return pts;
 }
 const X100 = px(100);
-const LG:[number, number, number, number] = [1290, 190, 410, 270];
+const LG:[number, number, number, number] = [1290, 168, 410, 270];
 type Reveal = {axes:number; g200:number; g300:number; line:number; legend:number};
 function plane(g:Stage, r:Reveal) {
   const {axes} = r;
@@ -65,7 +65,7 @@ function plane(g:Stage, r:Reveal) {
   g.line([X0, Y0, X0, Y1], P.white, 2, axes, false, true);
   [0, 500, 1000, 1500, 2000, 2500].forEach((v, i) => {
     const y = py(v);
-    if (i) g.line([X0+1, y, y > 180 && y < 470 ? LG[0] : X1, y], P.axis, 1, .32*axes);
+    if (i) g.line([X0+1, y, y > LG[1]-12 && y < LG[1]+LG[3]+12 ? LG[0] : X1, y], P.axis, 1, .32*axes);
     g.line([X0-8, y, X0, y], P.white, 1.5, axes);
     ink(g, i ? (v/1000)+'k' : '0', X0-28, y, 22, axes, P.gloss, 'right', 'number');
   });
@@ -73,21 +73,21 @@ function plane(g:Stage, r:Reveal) {
     g.line([px(v), Y0, px(v), Y0+8], P.white, 1.5, axes);
     ink(g, String(v), px(v), Y0+34, 22, axes, v === 100 ? P.gold : P.gloss, 'center', 'number');
   });
-  ink(g, 'Per-Chip Decode Throughput (tps/chip) · 单卡解码吞吐', X0, 156, 24, axes, P.white, 'left');
-  ink(g, 'Per-User Speed (tps/user) · 单用户速度', (X0+X1)/2, 836, 24, axes, P.white);
+  ink(g, 'Per-Chip Decode Throughput (tps/chip) · 单卡解码吞吐', X0, 134, 24, axes, P.white, 'left');
+  ink(g, 'Per-User Speed (tps/user) · 单用户速度', X1, 806, 24, axes, P.white, 'right');
   GB200.forEach((c, i) => g.path(trace(frontier(c), clamp(r.g200*1.15-.08*i)), P.gloss, 2, r.g200 > 0 ? .85 : 0, true, true));
   GB300.forEach((c, i) => g.path(trace(frontier(c), clamp(r.g300*1.15-.08*i)), P.lightCyan, 2.5, r.g300 > 0 ? 1 : 0, true));
   // The latency target.
   g.line([X100, Y0, X100, 250], P.gold, 2, r.line, false, true);
-  ink(g, '100 tps/user · 延迟门槛', X100+20, 728, 24, r.line, P.gold, 'left');
+  ink(g, '100 tps/user · 延迟门槛', X100+20, Y0-32, 24, r.line, P.gold, 'left');
   // Legend.
   const L = r.legend;
   g.glass(LG, P.gloss, .38*L);
-  g.line([1312, 236, 1360, 236], P.lightCyan, 2.5, L);
-  ink(g, 'GB300 Peers · GB300 阵营', 1378, 236, 24, L, P.white, 'left');
-  GB300.forEach(([name], i) => ink(g, name, 1378, 280+40*i, 22, L, P.lightCyan, 'left', 'number'));
-  g.line([1312, 412, 1360, 412], P.gloss, 2, L, false, true);
-  ink(g, 'GB200 Peers · GB200 基线', 1378, 412, 24, L, P.white, 'left');
+  g.line([1312, 214, 1360, 214], P.lightCyan, 2.5, L);
+  ink(g, 'GB300 Peers · GB300 阵营', 1378, 214, 24, L, P.white, 'left');
+  GB300.forEach(([name], i) => ink(g, name, 1378, 258+40*i, 22, L, P.lightCyan, 'left', 'number'));
+  g.line([1312, 390, 1360, 390], P.gloss, 2, L, false, true);
+  ink(g, 'GB200 Peers · GB200 基线', 1378, 390, 24, L, P.white, 'left');
 }
 const FULL:Reveal = {axes:1, g200:1, g300:1, line:1, legend:1};
 
@@ -121,13 +121,13 @@ export function puzzle(g:Stage, b:Clock) {
   // The open slot at 100 tps/user.
   const q = on(b, 'how'), y = py(1589);
   ink(g, '→ ?  tps/chip @ 100 tps/user', 385, 772, 28, q, P.gold, 'center', 'question');
+  const match = on(b, 'match');
+  GB300.forEach(c => g.path(frontier(c), P.lightCyan, 4.5, .5*match));
   const pulse = .5+.5*Math.sin((f-at(b, 'how'))/14);
   g.path(arc(X100, y, 32, 0, 2*Math.PI, 44), P.gold, 3, q, true);
   g.path(arc(X100, y, 40+8*pulse, 0, 2*Math.PI, 44), P.gold, 1.5, q*(1-pulse)*.7);
   g.dot(X100, y, 31, P.bg, q);
   ink(g, '?', X100, y, 36, q, P.gold, 'center', 'question');
-  const match = on(b, 'match');
-  GB300.forEach(c => g.path(frontier(c), P.lightCyan, 4.5, .5*match));
 }
 
 // ── 1.5 ─────────────────────────────────────────────────────────────────────
@@ -146,7 +146,7 @@ export function reveal(g:Stage, b:Clock) {
   const pin = on(b, 'hits'), y = py(1589);
   g.path(arc(X100, y, 15, 0, 2*Math.PI, 32), P.gold, 2, pin);
   g.dot(X100, y, 8, P.gold, pin, true);
-  ink(g, '1,589 tps/chip', X100+20, 256, 30, pin, P.gold, 'left', 'number');
+  ink(g, '1,589 tps/chip', X100+20, 244, 30, pin, P.gold, 'left', 'number');
   // Result plaque.
   const n = ramp(f, at(b, 'hits'), 70), plaqueA = on(b, 'speed');
   g.glass([170, 200, 430, 220], P.green, .5*plaqueA);
@@ -161,7 +161,7 @@ export function reveal(g:Stage, b:Clock) {
     ink(g, s, 236, yy+32, 24, a, P.white, 'left');
   }
   // Legend ticks as each GB300 peer is named.
-  (['ds', 'glm', 'kimi'] as const).forEach((cue, i) => check(g, 1320, 284+40*i, 18, P.gold, on(b, cue)));
+  (['ds', 'glm', 'kimi'] as const).forEach((cue, i) => check(g, 1320, 262+40*i, 18, P.gold, on(b, cue)));
   // Datasheet versus delivered throughput.
   const pk = on(b, 'peak'), ut = on(b, 'util');
   ink(g, 'FP4 Peak · 峰值算力', 170, 624, 22, pk, P.gloss, 'left');
@@ -171,5 +171,5 @@ export function reveal(g:Stage, b:Clock) {
   g.data([170, 754, 430*pk, 58], P.green, .88*pk);
   ink(g, '≈ GB300 Peers', 385, 783, 22, pk, P.white);
   ink(g, 'Effective Utilization · 有效硬件利用率', 385, 846, 26, ut, P.gold);
-  ink(g, 'SemiAnalysis InferenceX · MiniMax-M4 Fig 1b', 1840, 156, 20, plaqueA, P.gloss, 'right', 'source');
+  ink(g, 'SemiAnalysis InferenceX · MiniMax-M4 Fig 1b', 1840, 852, 20, plaqueA, P.gloss, 'right', 'source');
 }
