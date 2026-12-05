@@ -79,7 +79,8 @@ export function reconsider(g:Stage,b:Clock){
   text(g,'DeepSeek-V3-Base',1322,295,34);
   text(g,'预训练输出    /    RLVR 之前',1322,364,24,P.gloss);
   const stream=443;
-  g.line([999,stream,1648,stream],P.gloss,2);
+  g.line([999,stream,1261,stream],P.gloss,2);
+  g.line([1370,stream,1648,stream],P.gloss,2);
   for(const [x,w] of [[1040,44],[1117,73],[1204,53],[1413,61],[1510,74],[1604,50]])
     g.data([x-w/2,stream-7,w,14],P.blue);
   g.glass([1261,410,109,65],P.green);
