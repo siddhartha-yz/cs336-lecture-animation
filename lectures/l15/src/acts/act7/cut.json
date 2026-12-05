@@ -17,79 +17,143 @@
       "id": "same_prompt_cancels_offset",
       "kind": "body",
       "title": "same prompt cancels offset",
-      "apparatus": "lanes",
+      "apparatus": "partition-cancellation",
       "frames": 2098,
       "stableFrames": [
         993,
         1783
       ],
       "cues": {
-        "focus": 953,
+        "open": 14,
+        "partition": 249,
+        "sum": 385,
+        "pair": 699,
+        "winner": 1011,
+        "loser": 1115,
+        "common": 1242,
+        "offset": 1579,
+        "subtract": 1778,
+        "collide": 1993,
+        "zero": 2071,
         "speechEnd": 2098
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "model",
-          "wordFrame": 953,
+          "cue": "open",
+          "wordFrame": 14,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partition",
+          "wordFrame": 249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 385,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "winner",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loser",
+          "wordFrame": 1115,
+          "kind": "highlight"
+        },
+        {
+          "cue": "common",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offset",
+          "wordFrame": 1579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subtract",
+          "wordFrame": 1778,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collide",
+          "wordFrame": 1993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "wordFrame": 2071,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           14,
-          242,
+          249,
           "乍一看，刚才反解出来的奖励公式似乎毫无用处，"
         ],
         [
-          242,
-          377,
+          249,
+          385,
           "因为归一化配分函数 Z 要"
         ],
         [
-          377,
-          673,
-          "对全宇宙所有可能的回答序列求和，根本算不出来。"
+          385,
+          609,
+          "对全宇宙所有可能的回答序列求和，"
         ],
         [
-          673,
-          849,
+          609,
+          699,
+          "根本算不出来。"
+        ],
+        [
+          699,
+          919,
           "但只要把这条隐含奖励表达式，"
         ],
         [
-          849,
-          1108,
-          "直接代进胜出回答 y win 与落败回答 y "
+          919,
+          1173,
+          "直接代进胜出回答 y win 与落败回答 y lose 的 Bradley-Terry 偏好模型里，"
         ],
         [
-          1108,
-          1225,
-          "lose 的 Bradley-Terry 偏好模型里，奇迹就发生了。"
+          1173,
+          1242,
+          "奇迹就发生了。"
         ],
         [
-          1225,
-          1489,
+          1242,
+          1502,
           "因为 y win 和 y lose 回应的是完全相同的提示 x，"
         ],
         [
-          1489,
-          1759,
-          "它们各自携带的难缠偏移项 beta log Z 一模一样。"
+          1502,
+          1545,
+          "它们各自携带的"
         ],
         [
-          1759,
-          1866,
+          1545,
+          1778,
+          "难缠偏移项 beta log Z 一模一样。"
+        ],
+        [
+          1778,
+          1874,
           "一旦把两者的奖励相减求差，"
         ],
         [
-          1866,
-          1947,
-          "那个算不出来的 beta log "
-        ],
-        [
-          1947,
+          1874,
           2098,
-          "Z 就干净利落地彼此抵消归零了。"
+          "那个算不出来的 beta log Z 就干净利落地彼此抵消归零了。"
         ]
       ]
     },
@@ -97,21 +161,86 @@
       "id": "the_dpo_loss",
       "kind": "body",
       "title": "the dpo loss",
-      "apparatus": "lanes",
+      "apparatus": "offline-loss",
       "frames": 2170,
       "stableFrames": [
         1014,
         1844
       ],
       "cues": {
-        "focus": 974,
+        "open": 27,
+        "shift": 290,
+        "log": 684,
+        "margin": 837,
+        "scale": 926,
+        "objective": 1180,
+        "sigmoid": 1387,
+        "offline": 1487,
+        "reward": 1690,
+        "rollout": 1748,
+        "value": 1897,
+        "descent": 2092,
         "speechEnd": 2170
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "h",
-          "wordFrame": 974,
+          "cue": "open",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "wordFrame": 290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "margin",
+          "wordFrame": 837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "wordFrame": 926,
+          "kind": "highlight"
+        },
+        {
+          "cue": "objective",
+          "wordFrame": 1180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoid",
+          "wordFrame": 1387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offline",
+          "wordFrame": 1487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "wordFrame": 1690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rollout",
+          "wordFrame": 1748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "wordFrame": 1897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "descent",
+          "wordFrame": 2092,
           "kind": "highlight"
         }
       ],
@@ -123,51 +252,56 @@
         ],
         [
           290,
-          515,
-          "把每条回答相对冻结参考模型的对数概率偏移记作 h，"
+          452,
+          "把每条回答相对冻结参考模型的"
         ],
         [
-          515,
-          794,
+          452,
+          625,
+          "对数概率偏移记作 h，"
+        ],
+        [
+          625,
+          796,
           "也就是 log pi theta 减去 log pi ref，"
         ],
         [
-          794,
-          911,
+          796,
+          899,
           "再组成缩放后的边际差 m，"
         ],
         [
-          911,
+          899,
           1137,
           "等于 beta 乘以胜出偏移减去落败偏移。"
         ],
         [
           1137,
-          1361,
+          1314,
           "接下来我们只需要在一份静态的离线人类偏好对数据集上，"
         ],
         [
-          1361,
-          1472,
+          1314,
+          1487,
           "直接最小化二元交叉熵损失，"
         ],
         [
-          1472,
+          1487,
           1690,
           "也就是对数 sigmoid m 的负期望。"
         ],
         [
           1690,
-          1874,
+          1885,
           "不需要奖励模型，不需要在线自回归采样，"
         ],
         [
-          1874,
-          1960,
+          1885,
+          1967,
           "也不需要价值网络，"
         ],
         [
-          1960,
+          1967,
           2170,
           "彻头彻尾就是干净利落的监督式梯度下降。"
         ]
@@ -177,72 +311,123 @@
       "id": "the_error_weights_the_pair",
       "kind": "body",
       "title": "the error weights the pair",
-      "apparatus": "lanes",
+      "apparatus": "error-weight",
       "frames": 2153,
       "stableFrames": [
         1000,
         1830
       ],
       "cues": {
-        "focus": 960,
+        "open": 25,
+        "gradient": 350,
+        "weight": 427,
+        "push": 846,
+        "positive": 1250,
+        "tie": 1551,
+        "reverse": 1875,
+        "correct": 2043,
         "speechEnd": 2153
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "losing",
-          "wordFrame": 960,
+          "cue": "open",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "wordFrame": 350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "wordFrame": 427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "push",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "wordFrame": 1250,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tie",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reverse",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correct",
+          "wordFrame": 2043,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           25,
-          147,
+          151,
           "给 DPO 损失函数求个导，"
         ],
         [
-          147,
-          332,
+          151,
+          350,
           "就能一眼看穿为什么它比粗糙的 SFT 技巧高明得多。"
         ],
         [
-          332,
-          536,
+          350,
+          548,
           "它的梯度更新方向等于 beta 乘以 sigmoid 负 m，"
         ],
         [
-          536,
-          830,
-          "再乘以胜出回答对数概率梯度减去落败回答对数概率梯度。"
+          548,
+          697,
+          "再乘以胜出回答对数概率梯度"
         ],
         [
-          830,
-          1037,
+          697,
+          846,
+          "减去落败回答对数概率梯度。"
+        ],
+        [
+          846,
+          1048,
           "它始终把胜出回答往上推、把落败回答往下压，"
         ],
         [
-          1037,
-          1230,
+          1048,
+          1250,
           "而推力的大小恰好取决于当前隐含奖励判错了多少。"
         ],
         [
-          1230,
-          1496,
+          1250,
+          1511,
           "当边际 m 已经很大且为正时，权重几乎归零，"
         ],
         [
-          1496,
-          1774,
-          "当隐含得分打平 m 等于零时权重恰好是二分之 beta，"
+          1511,
+          1689,
+          "当隐含得分打平 m 等于零时"
         ],
         [
-          1774,
-          2005,
+          1689,
+          1791,
+          "权重恰好是二分之 beta，"
+        ],
+        [
+          1791,
+          2043,
           "而一旦模型把胜负排反让 m 为负，"
         ],
         [
-          2005,
+          2043,
           2153,
           "就会立刻迈出强有力的纠偏大步。"
         ]
@@ -252,77 +437,142 @@
       "id": "llama_outer_loop",
       "kind": "body",
       "title": "llama outer loop",
-      "apparatus": "lanes",
+      "apparatus": "candidate-orbit",
       "frames": 1893,
       "stableFrames": [
         910,
         1609
       ],
       "cues": {
-        "focus": 870,
+        "open": 36,
+        "scale": 255,
+        "llama": 585,
+        "pipeline": 719,
+        "core": 870,
+        "wrap": 1160,
+        "orbit": 1299,
+        "sft": 1391,
+        "dpo": 1460,
+        "generate": 1525,
+        "reject": 1629,
+        "repeat": 1762,
         "speechEnd": 1893
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "DPO",
+          "cue": "open",
+          "wordFrame": 36,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "wordFrame": 255,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "wordFrame": 585,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
+          "wordFrame": 719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "core",
           "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrap",
+          "wordFrame": 1160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "orbit",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "wordFrame": 1391,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dpo",
+          "wordFrame": 1460,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generate",
+          "wordFrame": 1525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reject",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "wordFrame": 1762,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           36,
-          135,
+          171,
           "站在工程视角很自然会问，"
         ],
         [
-          135,
-          255,
+          171,
+          291,
           "像 DPO 这样清爽的离线损失函数，"
         ],
         [
-          255,
-          409,
+          291,
+          428,
           "拉到最前沿的大模型规模上到底顶不顶得住。"
         ],
         [
-          409,
-          611,
-          "我最喜欢的一句概括特别实在：连 Llama 都在用且够用，"
+          428,
+          543,
+          "我最喜欢的一句概括特别实在："
         ],
         [
-          611,
-          692,
-          "那对我来说也完全够用。"
+          543,
+          719,
+          "连 Llama 都在用且够用，那对我来说也完全够用。"
         ],
         [
-          692,
-          860,
+          719,
+          897,
           "在 Meta 的 Llama 3 后训练流水线里，"
         ],
         [
-          860,
-          1142,
+          897,
+          1160,
           "充当核心偏好优化原语的正是 DPO 而不是 PPO。"
         ],
         [
-          1142,
-          1378,
+          1160,
+          1391,
           "它的关键妙招是把 DPO 裹进了一层迭代外循环："
         ],
         [
-          1378,
-          1514,
+          1391,
+          1525,
           "先做 SFT，再跑 DPO，"
         ],
         [
-          1514,
-          1751,
+          1525,
+          1762,
           "接着让变强的模型通过拒绝采样吐出更高质量的新候选，"
         ],
         [
-          1751,
+          1762,
           1893,
           "如此一轮接一轮螺旋上升。"
         ]
@@ -332,74 +582,121 @@
       "id": "variants_treat_length_differently",
       "kind": "body",
       "title": "variants treat length differently",
-      "apparatus": "lanes",
+      "apparatus": "length-objectives",
       "frames": 1944,
       "stableFrames": [
         921,
         1652
       ],
       "cues": {
-        "focus": 881,
+        "open": 20,
+        "variants": 275,
+        "length": 507,
+        "ruler": 729,
+        "reference": 1047,
+        "simpo": 1191,
+        "remove": 1365,
+        "memory": 1591,
+        "target": 1885,
         "speechEnd": 1944
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "accumulate",
-          "wordFrame": 881,
+          "cue": "open",
+          "wordFrame": 20,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variants",
+          "wordFrame": 275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ruler",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "simpo",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remove",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "wordFrame": 1591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "wordFrame": 1885,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           20,
-          150,
+          161,
           "正因为 DPO 的形式实在太好改动，"
         ],
         [
-          150,
-          306,
+          161,
+          319,
           "研究者们很快就衍生出一系列变体，"
         ],
         [
-          306,
-          443,
+          319,
+          507,
           "专门用来按住长度作弊并省下显存开销。"
         ],
         [
-          443,
-          600,
+          507,
+          707,
           "长度归一化 DPO 在保留冻结参考模型 pi ref 的前提下，"
         ],
         [
-          600,
-          792,
+          707,
+          949,
           "把每条回答的对数概率差 h 除以各自的 token 长度，"
         ],
         [
-          792,
-          1132,
+          949,
+          1191,
           "防止啰嗦长文靠堆字数白占边际优势。"
         ],
         [
-          1132,
-          1328,
+          1191,
+          1365,
           "Meng 等人在 2024 年提出的 SimPO 则更进一步，"
         ],
         [
-          1328,
-          1692,
-          "干脆彻底扔掉参考模型 pi ref 以节省显存，"
+          1365,
+          1449,
+          "干脆彻底扔掉"
         ],
         [
-          1692,
-          1878,
-          "直接优化两条回答经长度归一化后的"
+          1449,
+          1705,
+          "参考模型 pi ref 以节省显存，"
         ],
         [
-          1878,
+          1705,
           1944,
-          "对数概率差再减去目标间隔 gamma。"
+          "直接优化两条回答经长度归一化后的对数概率差再减去目标间隔 gamma。"
         ]
       ]
     },
@@ -407,77 +704,151 @@
       "id": "no_universal_optimizer_ranking",
       "kind": "body",
       "title": "no universal optimizer ranking",
-      "apparatus": "lanes",
+      "apparatus": "paired-evaluations",
       "frames": 2254,
       "stableFrames": [
         1055,
         1916
       ],
       "cues": {
-        "focus": 1015,
+        "open": 24,
+        "recipe": 342,
+        "split": 611,
+        "ivison": 922,
+        "dpo": 1087,
+        "ppo": 1180,
+        "large": 1363,
+        "tulu": 1439,
+        "ppoRight": 1853,
+        "norm": 2021,
+        "tuned": 2055,
         "speechEnd": 2254
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "2024",
-          "wordFrame": 1015,
+          "cue": "open",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recipe",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "wordFrame": 611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ivison",
+          "wordFrame": 922,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dpo",
+          "wordFrame": 1087,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ppo",
+          "wordFrame": 1180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "wordFrame": 1363,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tulu",
+          "wordFrame": 1439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ppoRight",
+          "wordFrame": 1853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "wordFrame": 2021,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tuned",
+          "wordFrame": 2055,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           24,
-          248,
+          206,
           "大家很自然想在 PPO 和 DPO 之间分出一个唯一胜者，"
         ],
         [
-          248,
+          206,
           445,
           "可真实实验结论却惊人地依赖整套训练配方。"
         ],
         [
           445,
-          691,
+          611,
           "哪怕在同一家机构 Allen AI 内部，"
         ],
         [
-          691,
+          611,
+          789,
+          "两份严谨评测就跑出了"
+        ],
+        [
+          789,
           922,
-          "两份严谨评测就跑出了截然相反的排序。"
+          "截然相反的排序。"
         ],
         [
           922,
-          1062,
+          1051,
           "在 Ivison 等人 2024 年的评测表里，"
         ],
         [
-          1062,
-          1242,
-          "DPO 拿到 61.0 分，标准 PPO 升到 62.2 分，"
+          1051,
+          1117,
+          "DPO 拿到 61.0 分，"
         ],
         [
-          1242,
+          1117,
+          1210,
+          "标准 PPO 升到 62.2 分，"
+        ],
+        [
+          1210,
           1439,
           "换上更大奖励模型的 PPO 更是冲到 62.8 分。"
         ],
         [
           1439,
-          1594,
+          1618,
           "而在另一张 Tülu 3 评测表里，"
         ],
         [
-          1594,
-          1774,
+          1618,
+          1813,
           "尽管课堂口述时我顺嘴记成了 Tülu 2，"
         ],
         [
-          1774,
-          2074,
-          "PPO 得分是 55.5，长度归一化 DPO 却以 57.3 分反超，"
+          1813,
+          1887,
+          "PPO 得分是 55.5，"
         ],
         [
-          2074,
+          1887,
+          2055,
+          "长度归一化 DPO 却以 57.3 分反超，"
+        ],
+        [
+          2055,
           2254,
           "这正说明两边只要精调到位都非常能打。"
         ]
@@ -487,84 +858,155 @@
       "id": "when_the_proxy_keeps_rising",
       "kind": "body",
       "title": "when the proxy keeps rising",
-      "apparatus": "lanes",
+      "apparatus": "reward-divergence",
       "frames": 2052,
       "stableFrames": [
         975,
         1744
       ],
       "cues": {
-        "focus": 935,
+        "open": 23,
+        "optimize": 274,
+        "votes": 427,
+        "pressure": 547,
+        "study": 883,
+        "axes": 1100,
+        "reward": 1211,
+        "diverge": 1340,
+        "move": 1433,
+        "proxy": 1590,
+        "gold": 1822,
+        "peak": 1920,
+        "drop": 1960,
         "speechEnd": 2052
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "2022",
-          "wordFrame": 935,
+          "cue": "open",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimize",
+          "wordFrame": 274,
+          "kind": "highlight"
+        },
+        {
+          "cue": "votes",
+          "wordFrame": 427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pressure",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "wordFrame": 883,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axes",
+          "wordFrame": 1100,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reward",
+          "wordFrame": 1211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diverge",
+          "wordFrame": 1340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "move",
+          "wordFrame": 1433,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proxy",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gold",
+          "wordFrame": 1822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
+          "wordFrame": 1920,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "wordFrame": 1960,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          216,
+          195,
           "接下来我们剖析 RLHF 的三大根本陷阱，"
         ],
         [
-          216,
+          195,
           387,
           "头一个就是奖励模型过度优化。"
         ],
         [
           387,
-          526,
+          547,
           "光靠没完没了地收集点赞和点踩、"
         ],
         [
-          526,
-          666,
+          547,
+          740,
           "再把 RLHF 马力开到最大，"
         ],
         [
-          666,
+          740,
           883,
           "根本不可能把我们一路送向超级智能。"
         ],
         [
           883,
-          1153,
+          1100,
           "Gao、Schulman 和 Hilton 在 2022 年的经典研究里，"
         ],
         [
-          1153,
-          1299,
+          1100,
+          1283,
           "横轴画 KL 漂移距离、纵轴画奖励分数，"
         ],
         [
-          1299,
+          1283,
           1433,
           "揭示了一个残酷的剪刀差。"
         ],
         [
           1433,
-          1539,
+          1552,
           "随着优化力度越拉越猛，"
         ],
         [
-          1539,
-          1721,
+          1552,
+          1748,
           "学出来的代理奖励模型分数一路单调狂飙，"
         ],
         [
-          1721,
-          1874,
-          "可背后那位规模更大的真实黄金裁判"
+          1748,
+          1920,
+          "可背后那位规模更大的真实黄金裁判给出的分数"
         ],
         [
-          1874,
+          1920,
           2052,
-          "给出的分数却在登顶之后急转直下。"
+          "却在登顶之后急转直下。"
         ]
       ]
     },
@@ -572,72 +1014,124 @@
       "id": "distance_acts_as_a_brake",
       "kind": "body",
       "title": "distance acts as a brake",
-      "apparatus": "lanes",
+      "apparatus": "kl-brake",
       "frames": 1992,
       "stableFrames": [
         925,
         1693
       ],
       "cues": {
-        "focus": 885,
+        "open": 22,
+        "goodhart": 67,
+        "regularizer": 225,
+        "sample": 623,
+        "weird": 1087,
+        "cost": 1281,
+        "brake": 1567,
+        "stop": 1654,
+        "peak": 1797,
         "speechEnd": 1992
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "data",
-          "wordFrame": 885,
+          "cue": "open",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "goodhart",
+          "wordFrame": 67,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regularizer",
+          "wordFrame": 225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "wordFrame": 623,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weird",
+          "wordFrame": 1087,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "brake",
+          "wordFrame": 1567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "wordFrame": 1654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
+          "wordFrame": 1797,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           22,
-          147,
+          225,
           "这条经典的古德哈特定律分叉曲线，"
         ],
         [
-          147,
-          417,
-          "彻彻底底解释了为什么 beta 乘以 pi 与 pi "
+          225,
+          393,
+          "彻彻底底解释了为什么 beta 乘以 pi 与 pi ref 之间的 KL 正则项"
         ],
         [
-          417,
-          596,
-          "ref 之间的 KL 正则项在 RLHF 里绝不能少。"
+          393,
+          623,
+          "在 RLHF 里绝不能少。"
         ],
         [
-          596,
-          717,
+          623,
+          747,
           "任何靠有限偏好数据训出来的奖励模型，"
         ],
         [
-          717,
-          911,
+          747,
+          924,
           "终究只是有漏洞的近似代理，"
         ],
         [
-          911,
-          1259,
-          "远离人类自然语言的角落里总藏着能骗出高分的怪异措辞。"
+          924,
+          1087,
+          "远离人类自然语言的角落里"
         ],
         [
-          1259,
-          1493,
-          "一旦策略 pi 偏离参考分布 pi ref 越远、"
+          1087,
+          1281,
+          "总藏着能骗出高分的怪异措辞。"
         ],
         [
-          1493,
-          1642,
-          "付出的代价就越陡峭，KL 项就像一道硬核机械刹车，"
+          1281,
+          1507,
+          "一旦策略 pi 偏离参考分布 pi ref 越远、付出的代价就越陡峭，"
         ],
         [
-          1642,
-          1827,
+          1507,
+          1654,
+          "KL 项就像一道硬核机械刹车，"
+        ],
+        [
+          1654,
+          1851,
           "把优化稳稳按在真实黄金奖励的峰顶附近，"
         ],
         [
-          1827,
+          1851,
           1992,
           "拦住过度优化毁掉输出品质。"
         ]
@@ -647,77 +1141,142 @@
       "id": "diversity_can_disappear",
       "kind": "body",
       "title": "diversity can disappear",
-      "apparatus": "lanes",
+      "apparatus": "entropy-collapse",
       "frames": 2036,
       "stableFrames": [
         909,
         1731
       ],
       "cues": {
-        "focus": 869,
+        "open": 19,
+        "collapse": 214,
+        "entropy": 507,
+        "formula": 600,
+        "point": 869,
+        "zero": 975,
+        "flawless": 1121,
+        "concentrate": 1248,
+        "mass": 1407,
+        "safest": 1515,
+        "explore": 1765,
+        "independent": 1870,
         "speechEnd": 2036
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "collapses",
+          "cue": "open",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "wordFrame": 214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entropy",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "formula",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "point",
           "wordFrame": 869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flawless",
+          "wordFrame": 1121,
+          "kind": "highlight"
+        },
+        {
+          "cue": "concentrate",
+          "wordFrame": 1248,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mass",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "safest",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explore",
+          "wordFrame": 1765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "wordFrame": 1870,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           19,
-          202,
+          214,
           "第二个陷阱正好兜回第四幕留下的伏笔，"
         ],
         [
-          202,
-          379,
+          214,
+          406,
           "那就是模式坍缩与输出多样性的蒸发。"
         ],
         [
-          379,
-          593,
+          406,
+          600,
           "我们可以用香农熵 H 来精准刻画策略的发散程度，"
         ],
         [
-          593,
-          858,
+          600,
+          869,
           "公式是对所有回答的 pi 乘以 log pi 求和取负，"
         ],
         [
-          858,
-          1097,
+          869,
+          1121,
           "一旦分布缩成唯一确定的单点，熵就会彻底跌到零。"
         ],
         [
-          1097,
-          1238,
+          1121,
+          1248,
           "就算你的奖励模型完美无瑕，"
         ],
         [
-          1238,
-          1368,
+          1248,
+          1407,
           "最大化期望奖励本身也会激励模型"
         ],
         [
-          1368,
-          1573,
+          1407,
+          1593,
           "把全部概率质量一股脑压到最稳妥的那一条答案上。"
         ],
         [
-          1573,
-          1757,
+          1593,
+          1765,
           "这种坍缩不仅会扼杀创意写作与头脑风暴，"
         ],
         [
-          1757,
-          1861,
+          1765,
+          1870,
           "还会重创多样本探索，"
         ],
         [
-          1861,
+          1870,
           2036,
           "是独立于代理作弊之外的另一类顽疾。"
         ]
@@ -727,77 +1286,119 @@
       "id": "does_confidence_mean_correctness",
       "kind": "question",
       "title": "does confidence mean correctness",
-      "apparatus": "lanes",
+      "apparatus": "reliability-probe",
       "frames": 1983,
       "stableFrames": [
         955,
         1686
       ],
       "cues": {
-        "focus": 915,
+        "open": 23,
+        "calibration": 73,
+        "pretrained": 386,
+        "calibrated": 709,
+        "frequency": 981,
+        "sharpen": 1129,
+        "probe": 1462,
+        "ninety": 1551,
+        "question": 1721,
         "speechEnd": 1983
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "probabilities",
-          "wordFrame": 915,
+          "cue": "open",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calibration",
+          "wordFrame": 73,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pretrained",
+          "wordFrame": 386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calibrated",
+          "wordFrame": 709,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frequency",
+          "wordFrame": 981,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharpen",
+          "wordFrame": 1129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probe",
+          "wordFrame": 1462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ninety",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "wordFrame": 1721,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           23,
-          345,
-          "第三个陷阱是概率校准，只要 RLHF 把输出分布捏得过尖，"
+          127,
+          "第三个陷阱是概率校准，"
         ],
         [
-          345,
-          365,
-          "校准度就会悄无声息地崩坏。"
+          127,
+          386,
+          "只要 RLHF 把输出分布捏得过尖，校准度就会悄无声息地崩坏。"
         ],
         [
-          365,
-          485,
+          386,
+          639,
           "靠纯下一个词交叉熵训出来的预训练基座模型，"
         ],
         [
-          485,
-          741,
+          639,
+          760,
           "其实校准得相当诚实，"
         ],
         [
-          741,
-          891,
+          760,
+          915,
           "因为拟合真实语料统计规律"
         ],
         [
-          891,
-          1055,
+          915,
+          1076,
           "会逼着它的输出概率贴近真实世界的发生频率。"
         ],
         [
-          1055,
-          1327,
+          1076,
+          1297,
           "可经过 RLHF 把概率质量高度集中到受青睐的回答上之后，"
         ],
         [
-          1327,
-          1445,
+          1297,
+          1462,
           "模型的语气变得格外斩钉截铁。"
         ],
         [
-          1445,
-          1533,
-          "如果一个后训练模型"
+          1462,
+          1721,
+          "如果一个后训练模型给自己的答案打出了百分之九十的置信概率，"
         ],
         [
-          1533,
-          1711,
-          "给自己的答案打出了百分之九十的置信概率，"
-        ],
-        [
-          1711,
+          1721,
           1983,
           "这份高度自信还能对应真实世界里百分之九十的正确率吗？"
         ]
@@ -808,82 +1409,169 @@
       "id": "calibration_after_rlhf",
       "kind": "body",
       "title": "calibration after rlhf",
-      "apparatus": "lanes",
+      "apparatus": "calibration-temperature",
       "frames": 2223,
       "stableFrames": [
         1045,
         1890
       ],
       "cues": {
-        "focus": 1005,
+        "open": 21,
+        "report": 212,
+        "error": 360,
+        "pre": 521,
+        "diagonal": 651,
+        "post": 769,
+        "ppo": 837,
+        "confidence": 1005,
+        "study": 1280,
+        "model": 1475,
+        "dial": 1622,
+        "warm": 1779,
+        "recalibrate": 1824,
+        "explore": 2115,
         "speechEnd": 2223
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "overconfident",
+          "cue": "open",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "report",
+          "wordFrame": 212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "error",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pre",
+          "wordFrame": 521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diagonal",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "wordFrame": 769,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ppo",
+          "wordFrame": 837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "confidence",
           "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "wordFrame": 1280,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "wordFrame": 1475,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dial",
+          "wordFrame": 1622,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warm",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recalibrate",
+          "wordFrame": 1824,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explore",
+          "wordFrame": 2115,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           21,
-          196,
+          212,
           "答案是否定的，校准度会剧烈滑坡。"
         ],
         [
-          196,
-          350,
+          212,
+          360,
           "OpenAI 的 GPT-4 技术报告显示，"
         ],
         [
-          350,
-          630,
-          "预训练基座的期望校准误差只有 0.007，"
+          360,
+          521,
+          "预训练基座的期望校准误差"
         ],
         [
-          630,
-          758,
+          521,
+          651,
+          "只有 0.007，"
+        ],
+        [
+          651,
+          769,
           "曲线紧紧贴着理想对角线，"
         ],
         [
-          758,
-          955,
+          769,
+          964,
           "可跑完 PPO 后训练后误差猛涨十倍飙到 0.074，"
         ],
         [
-          955,
-          1093,
+          964,
+          1113,
           "模型变得极度盲目自信。"
         ],
         [
-          1093,
-          1259,
+          1113,
+          1280,
           "这至今仍是整个领域尚未彻底攻克的开放难题。"
         ],
         [
-          1259,
-          1467,
-          "Kadavath 等人在 2022 年基于 "
+          1280,
+          1475,
+          "Kadavath 等人在 2022 年"
         ],
         [
-          1467,
-          1612,
-          "52B 模型 5-shot MMLU 的早期研究表明，"
+          1475,
+          1622,
+          "基于 52B 模型 5-shot MMLU 的早期研究表明，"
         ],
         [
-          1612,
-          1815,
-          "把采样温度从 1 调高到 2.5 有时"
+          1622,
+          1887,
+          "把采样温度从 1 调高到 2.5 有时能"
         ],
         [
-          1815,
-          2070,
-          "能把概率重新拉回校准线，但真正守住健康的策略熵，"
+          1887,
+          1969,
+          "把概率重新拉回校准线，"
         ],
         [
-          2070,
+          1969,
+          2115,
+          "但真正守住健康的策略熵，"
+        ],
+        [
+          2115,
           2223,
           "恰恰是第十六讲探索机制的生命线。"
         ]
@@ -893,82 +1581,153 @@
       "id": "closing_end",
       "kind": "body",
       "title": "closing end",
-      "apparatus": "lanes",
+      "apparatus": "verification-staircase",
       "frames": 2064,
       "stableFrames": [
         991,
         1754
       ],
       "cues": {
-        "focus": 951,
+        "open": 29,
+        "human": 121,
+        "data": 374,
+        "ppo": 609,
+        "grpo": 765,
+        "assignment": 1017,
+        "ceiling": 1209,
+        "handoff": 1324,
+        "rlvr": 1462,
+        "verifier": 1690,
+        "compute": 1809,
+        "farewell": 1943,
+        "end": 2044,
         "speechEnd": 2064
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "wonderfully",
-          "wordFrame": 951,
+          "cue": "open",
+          "wordFrame": 29,
+          "kind": "highlight"
+        },
+        {
+          "cue": "human",
+          "wordFrame": 121,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "wordFrame": 374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ppo",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grpo",
+          "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assignment",
+          "wordFrame": 1017,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ceiling",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "handoff",
+          "wordFrame": 1324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rlvr",
+          "wordFrame": 1462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verifier",
+          "wordFrame": 1690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "farewell",
+          "wordFrame": 1943,
+          "kind": "highlight"
+        },
+        {
+          "cue": "end",
+          "wordFrame": 2044,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           29,
-          285,
-          "总结一下第十五讲，基于人类偏好的后训练威力巨大，"
+          121,
+          "总结一下第十五讲，"
         ],
         [
-          285,
-          358,
+          121,
+          249,
+          "基于人类偏好的后训练威力巨大，"
+        ],
+        [
+          249,
+          374,
           "却在每一层都布满硬骨头。"
         ],
         [
-          358,
-          506,
+          374,
+          518,
           "数据采集既昂贵又充满噪声，"
         ],
         [
-          506,
-          697,
+          518,
+          708,
           "像 PPO 这样的经典 RLHF 算法繁琐复杂，"
         ],
         [
-          697,
-          831,
-          "好在有一个叫 GRPO 群体相"
+          708,
+          951,
+          "好在有一个叫 GRPO 群体相对策略优化的清爽变体格外好用，"
         ],
         [
-          831,
-          987,
-          "对策略优化的清爽变体格外好用，"
-        ],
-        [
-          987,
-          1064,
+          951,
+          1080,
           "也会出现在你们的课程作业里，"
         ],
         [
-          1064,
-          1301,
+          1080,
+          1324,
           "而学出来的代理奖励终究会撞上过度优化的高墙。"
         ],
         [
-          1301,
-          1389,
-          "这一切恰好把舞台交"
+          1324,
+          1462,
+          "这一切恰好把舞台交给了第十六讲的"
         ],
         [
-          1389,
-          1679,
-          "给了第十六讲的可验证奖励强化学习 RLVR，"
+          1462,
+          1690,
+          "可验证奖励强化学习 RLVR，"
         ],
         [
-          1679,
-          1925,
+          1690,
+          1943,
           "在那里客观验证器让我们得以持续投入算力并稳步攀升。"
         ],
         [
-          1925,
+          1943,
           2064,
           "感谢大家，我们第十六讲再见。"
         ]
