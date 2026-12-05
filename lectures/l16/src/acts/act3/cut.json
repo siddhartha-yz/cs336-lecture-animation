@@ -16,22 +16,43 @@
     {
       "id": "what_a_baseline_promises",
       "kind": "body",
-      "title": "what a baseline promises",
-      "apparatus": "lanes",
+      "title": "基线保住哪支箭头",
+      "apparatus": "reward curve and gradient cloud",
       "frames": 2071,
       "stableFrames": [
         1001,
         1760
       ],
       "cues": {
-        "focus": 961,
+        "training": 355,
+        "source": 961,
+        "baseline": 1481,
+        "variance": 1987,
         "speechEnd": 2071
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "training",
+          "word": "Watching",
+          "wordFrame": 355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
           "word": "Sutton",
           "wordFrame": 961,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "state-dependent",
+          "wordFrame": 1481,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "cutting",
+          "wordFrame": 1987,
           "kind": "highlight"
         }
       ],
@@ -91,22 +112,43 @@
     {
       "id": "why_the_score_sums_to_zero",
       "kind": "body",
-      "title": "why the score sums to zero",
-      "apparatus": "lanes",
+      "title": "为什么基线项等于 0",
+      "apparatus": "score identity and probability mass",
       "frames": 1952,
       "stableFrames": [
         921,
         1659
       ],
       "cues": {
-        "focus": 881,
+        "factor": 348,
+        "identity": 1029,
+        "probability": 1287,
+        "zero": 1465,
         "speechEnd": 1952
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "grad",
-          "wordFrame": 881,
+          "cue": "factor",
+          "word": "Factor",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "Since",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probability",
+          "word": "total",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1465,
           "kind": "highlight"
         }
       ],
@@ -171,22 +213,43 @@
     {
       "id": "whose_reward_is_in_the_mean",
       "kind": "body",
-      "title": "whose reward is in the mean",
-      "apparatus": "lanes",
+      "title": "组均值里有谁的奖励",
+      "apparatus": "leave-one-out reward decomposition",
       "frames": 2322,
       "stableFrames": [
         1066,
         1974
       ],
       "cues": {
-        "focus": 1026,
+        "own": 321,
+        "split": 1026,
+        "factor": 1506,
+        "harmless": 1998,
         "speechEnd": 2322
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "own",
+          "word": "own",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
           "word": "expressing",
           "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "G",
+          "wordFrame": 1506,
+          "kind": "highlight"
+        },
+        {
+          "cue": "harmless",
+          "word": "harmless",
+          "wordFrame": 1998,
           "kind": "highlight"
         }
       ],
@@ -234,12 +297,12 @@
         [
           1286,
           1422,
-          "整理可得 R i 减 mu 恰"
+          "整理可得 R i 减 mu 恰好"
         ],
         [
           1422,
           1685,
-          "好等于 G 减 1 除以 G 再乘以 R i 减留一均值。"
+          "等于 G 减 1 除以 G 再乘以 R i 减留一均值。"
         ],
         [
           1685,
@@ -266,22 +329,36 @@
     {
       "id": "subtracting_is_not_dividing",
       "kind": "body",
-      "title": "subtracting is not dividing",
-      "apparatus": "lanes",
+      "title": "减均值与除标准差",
+      "apparatus": "paired prompt rulers",
       "frames": 1996,
       "stableFrames": [
         931,
         1697
       ],
       "cues": {
-        "focus": 891,
+        "subtract": 631,
+        "rescale": 891,
+        "weights": 1822,
         "speechEnd": 1996
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "subtract",
+          "word": "Subtracting",
+          "wordFrame": 631,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rescale",
           "word": "prompt-specific",
           "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "reweights",
+          "wordFrame": 1822,
           "kind": "highlight"
         }
       ],
@@ -356,22 +433,36 @@
     {
       "id": "one_length_per_response",
       "kind": "body",
-      "title": "one length per response",
-      "apparatus": "lanes",
+      "title": "每条回答各有长度",
+      "apparatus": "token strips and per-token weights",
       "frames": 1928,
       "stableFrames": [
         942,
         1639
       ],
       "cues": {
-        "focus": 902,
+        "sum": 537,
+        "divide": 1001,
+        "depends": 1489,
         "speechEnd": 1928
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Original",
-          "wordFrame": 902,
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divides",
+          "wordFrame": 1001,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depends",
+          "word": "depends",
+          "wordFrame": 1489,
           "kind": "highlight"
         }
       ],
@@ -409,12 +500,12 @@
         [
           877,
           1183,
-          "可原版 GRPO 却偏偏拿每条回答自己的 token 总长度 L i 去"
+          "可原版 GRPO 却偏偏拿每条回答自己的 token 总长度 L i 去除"
         ],
         [
           1183,
           1259,
-          "除它的逐词梯度和，"
+          "它的逐词梯度和，"
         ],
         [
           1259,
@@ -436,22 +527,57 @@
     {
       "id": "two_divisors_removed",
       "kind": "body",
-      "title": "two divisors removed",
-      "apparatus": "lanes",
+      "title": "删去 2 个分母",
+      "apparatus": "annotated objective comparison",
       "frames": 2145,
       "stableFrames": [
         1015,
         1823
       ],
       "cues": {
-        "focus": 975,
+        "compare": 539,
+        "mean": 795,
+        "length": 1035,
+        "sigma": 1185,
+        "budget": 1449,
+        "online": 1799,
         "speechEnd": 2145
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "length",
-          "wordFrame": 975,
+          "cue": "compare",
+          "word": "Compare",
+          "wordFrame": 539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "mean",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "1 over L i",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigma",
+          "word": "1 over sigma",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "fixed",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "online",
+          "word": "online",
+          "wordFrame": 1799,
           "kind": "highlight"
         }
       ],
@@ -526,22 +652,50 @@
     {
       "id": "stretch_a_losing_answer",
       "kind": "question",
-      "title": "stretch a losing answer",
-      "apparatus": "lanes",
+      "title": "把注定答错的回答拉长",
+      "apparatus": "dead-end proof and length slider",
       "frames": 1926,
       "stableFrames": [
         901,
         1637
       ],
       "cues": {
-        "focus": 861,
+        "proof": 435,
+        "stuck": 579,
+        "penalty": 717,
+        "choose": 1173,
+        "ask": 1653,
         "speechEnd": 1926
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "original",
-          "wordFrame": 861,
+          "cue": "proof",
+          "word": "halfway",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stuck",
+          "word": "stuck",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalty",
+          "word": "advantage",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "chooses",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "incentive",
+          "wordFrame": 1653,
           "kind": "highlight"
         }
       ],
@@ -612,22 +766,43 @@
     {
       "id": "diluting_the_penalty",
       "kind": "body",
-      "title": "diluting the penalty",
-      "apparatus": "lanes",
+      "title": "拉长如何稀释惩罚",
+      "apparatus": "token strip and reciprocal curve",
       "frames": 1964,
       "stableFrames": [
         922,
         1669
       ],
       "cues": {
-        "focus": 882,
+        "ramble": 115,
+        "limit": 407,
+        "verdict": 994,
+        "push": 1287,
         "speechEnd": 1964
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "clear",
-          "wordFrame": 882,
+          "cue": "ramble",
+          "word": "babble",
+          "wordFrame": 115,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "stretching",
+          "wordFrame": 407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verdict",
+          "word": "verdict",
+          "wordFrame": 994,
+          "kind": "highlight"
+        },
+        {
+          "cue": "push",
+          "word": "per-token",
+          "wordFrame": 1287,
           "kind": "highlight"
         }
       ],
@@ -702,22 +877,36 @@
     {
       "id": "read_length_and_reward_together",
       "kind": "body",
-      "title": "read length and reward together",
-      "apparatus": "lanes",
+      "title": "联读回报与长度",
+      "apparatus": "linked reward and length plots",
       "frames": 2040,
       "stableFrames": [
         949,
         1734
       ],
       "cues": {
-        "focus": 909,
+        "watch": 489,
+        "surge": 1071,
+        "plateau": 1749,
         "speechEnd": 2040
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Dr. GRPO",
-          "wordFrame": 909,
+          "cue": "watch",
+          "word": "Watch",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "surge",
+          "word": "average",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plateau",
+          "word": "response",
+          "wordFrame": 1749,
           "kind": "highlight"
         }
       ],
@@ -782,22 +971,36 @@
     {
       "id": "binary_rewards_have_a_shape",
       "kind": "body",
-      "title": "binary rewards have a shape",
-      "apparatus": "lanes",
+      "title": "二元奖励的形状",
+      "apparatus": "Bernoulli variance and reciprocal weight",
       "frames": 2041,
       "stableFrames": [
         947,
         1735
       ],
       "cues": {
-        "focus": 907,
+        "probability": 502,
+        "divide": 1118,
+        "extremes": 1507,
         "speechEnd": 2041
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "0.5",
-          "wordFrame": 907,
+          "cue": "probability",
+          "word": "With",
+          "wordFrame": 502,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "Dividing",
+          "wordFrame": 1118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extremes",
+          "word": "p",
+          "wordFrame": 1507,
           "kind": "highlight"
         }
       ],
@@ -872,22 +1075,50 @@
     {
       "id": "a_rare_exception_not_a_tie",
       "kind": "body",
-      "title": "a rare exception not a tie",
-      "apparatus": "lanes",
+      "title": "罕见孤例与全同分",
+      "apparatus": "binary outcomes and centered-gradient spikes",
       "frames": 1839,
       "stableFrames": [
         857,
         1563
       ],
       "cues": {
-        "focus": 817,
+        "same": 355,
+        "zero": 633,
+        "lucky": 1027,
+        "slip": 1287,
+        "amplify": 1556,
         "speechEnd": 1839
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Huge",
-          "wordFrame": 817,
+          "cue": "same",
+          "word": "all 0",
+          "wordFrame": 355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "exact zero",
+          "wordFrame": 633,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lucky",
+          "word": "lucky",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slip",
+          "word": "rare slip",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "amplify",
+          "word": "dividing",
+          "wordFrame": 1556,
           "kind": "highlight"
         }
       ],
@@ -952,22 +1183,43 @@
     {
       "id": "reachable_problems",
       "kind": "body",
-      "title": "reachable problems",
-      "apparatus": "lanes",
+      "title": "哪些题目够得着",
+      "apparatus": "solvability spectrum and report stack",
       "frames": 1784,
       "stableFrames": [
         838,
         1516
       ],
       "cues": {
-        "focus": 798,
+        "select": 298,
+        "hit": 702,
+        "weight": 1026,
+        "reports": 1470,
         "speechEnd": 1784
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "Once",
-          "wordFrame": 798,
+          "cue": "select",
+          "word": "For",
+          "wordFrame": 298,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hit",
+          "word": "occasionally",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "amplifying",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reports",
+          "word": "let",
+          "wordFrame": 1470,
           "kind": "highlight"
         }
       ],
