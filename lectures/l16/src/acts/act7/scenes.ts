@@ -1,28 +1,33 @@
-import {Clock, Stage} from '../../stage';
-import {label, lanes} from '../../instruments';
-import {PALETTE as P} from '../../theme/palette';
+import {Clock, Stage, ease, type Scene} from './ink';
+import {experience, experts, repository} from './training';
+import {jump, leaderboard, sandbox} from './verification';
+import {question, reveal} from './switch';
+import {coverage, organization} from './starts';
+import {closing, context} from './boundaries';
 
-type Draw = (g: Stage, b: Clock) => void;
-function placeholder(g: Stage, b: Clock, anchor: string, qty: string) {
-  label(g, anchor, qty);
-  lanes(g, b, [
-    ['Input', ['A', 'B', 'C'], P.cyan],
-    ['State', ['X', 'Y', 'Z'], P.gold],
-    ['Output', ['P', 'Q', 'R'], P.green],
-  ], 1);
-}
-const scenes: Record<string, Draw> = {
-  "a_repository_before_an_agent":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S01","60 fps"),
-  "experience_before_the_reward":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S02","60 fps"),
-  "four_experts_one_destination":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S03","60 fps"),
-  "build_the_world_around_an_issue":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S04","60 fps"),
-  "when_the_score_jumps":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S05","60 fps"),
-  "what_seventy_point_six_measures":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S06","60 fps"),
-  "what_does_the_switch_select":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S07","Question ?"),
-  "control_lives_in_the_prompt":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S08","60 fps"),
-  "how_close_must_the_start_be":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S09","60 fps"),
-  "what_experts_distill_on":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S10","60 fps"),
-  "long_context_is_not_long_reasoning":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S11","60 fps"),
-  "closing_end":(g,b)=>placeholder(g,b,"L16 \u00b7 A7S12","60 fps"),
+const scenes:Record<string,Scene>={
+  a_repository_before_an_agent:repository,
+  experience_before_the_reward:experience,
+  four_experts_one_destination:experts,
+  build_the_world_around_an_issue:sandbox,
+  when_the_score_jumps:jump,
+  what_seventy_point_six_measures:leaderboard,
+  what_does_the_switch_select:question,
+  control_lives_in_the_prompt:reveal,
+  how_close_must_the_start_be:coverage,
+  what_experts_distill_on:organization,
+  long_context_is_not_long_reasoning:context,
+  closing_end:closing,
 };
-export const paintAct7 = (g: Stage, b: Clock) => scenes[b.row.id](g, b);
+
+export function paintAct7(g:Stage,b:Clock){
+  // All signal paths stop with the last spoken frame. The hold clock alone advances.
+  const held=b.frame>=b.row.frames;
+  const physical=held ? new Clock(b.row,b.row.frames-1) : b;
+  scenes[b.row.id](g,physical);
+  const fadeIn=ease((physical.frame+1)/36);
+  const fadeOut=b.row.id==='closing_end' ? 1-b.fade('farewell',(b.row.frames-1-b.row.cues.farewell)/60)
+    : b.row.kind==='question' ? 1 : ease((physical.remaining-1)/32);
+  if(fadeIn*fadeOut<1)for(const mark of g.items)mark.a*=fadeIn*fadeOut;
+  if(b.row.kind==='question'&&held)g.countdown(b.frame,b.row.hold);
+}
