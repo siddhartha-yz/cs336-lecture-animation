@@ -16,22 +16,64 @@
     {
       "id": "five_expected_six_observed",
       "kind": "body",
-      "title": "five expected six observed",
-      "apparatus": "lanes",
+      "title": "切除价值网络",
+      "apparatus": "critic-excision",
       "frames": 2021,
       "stableFrames": [
-        943,
-        1718
+        1462,
+        1957
       ],
       "cues": {
-        "focus": 903,
+        "policy": 157,
+        "scalpel": 853,
+        "excise": 903,
+        "variance": 1353,
+        "expected": 1701,
+        "observed": 1823,
+        "gap": 1847,
         "speechEnd": 2021
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "policy",
+          "word": "PPO",
+          "wordFrame": 157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalpel",
+          "word": "surgically",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "excise",
           "word": "removes",
           "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "REINFORCE",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expected",
+          "word": "expected",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "observed",
+          "word": "6",
+          "wordFrame": 1823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "plus-1",
+          "wordFrame": 1847,
           "kind": "highlight"
         }
       ],
@@ -96,22 +138,50 @@
     {
       "id": "ten_other_attempts",
       "kind": "body",
-      "title": "ten other attempts",
-      "apparatus": "lanes",
+      "title": "从同题回答取得基线",
+      "apparatus": "peer-sampling-fan",
       "frames": 1681,
       "stableFrames": [
-        793,
-        1429
+        1072,
+        1617
       ],
       "cues": {
-        "focus": 753,
+        "score": 369,
+        "empirical": 651,
+        "ten": 963,
+        "mean": 1293,
+        "advantage": 1401,
         "speechEnd": 1681
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "prompt",
-          "wordFrame": 753,
+          "cue": "score",
+          "word": "5",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empirical",
+          "word": "empirical",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "ten",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "mean",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "advantage",
+          "word": "positive",
+          "wordFrame": 1401,
           "kind": "highlight"
         }
       ],
@@ -176,22 +246,50 @@
     {
       "id": "group_before_averaging",
       "kind": "body",
-      "title": "group before averaging",
-      "apparatus": "lanes",
+      "title": "先按题目分组",
+      "apparatus": "prompt-racks",
       "frames": 1925,
       "stableFrames": [
-        889,
-        1636
+        1138,
+        1861
       ],
       "cues": {
-        "focus": 849,
+        "sample": 453,
+        "rewards": 849,
+        "group": 1029,
+        "pool": 1209,
+        "average": 1569,
         "speechEnd": 1925
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewards",
           "word": "rewards",
           "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "word": "strictly",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pool",
+          "word": "never",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "average",
+          "word": "averages",
+          "wordFrame": 1569,
           "kind": "highlight"
         }
       ],
@@ -256,22 +354,71 @@
     {
       "id": "measure_in_group_units",
       "kind": "body",
-      "title": "measure in group units",
-      "apparatus": "lanes",
+      "title": "用组内尺度衡量奖励",
+      "apparatus": "z-score-bench",
       "frames": 1890,
       "stableFrames": [
-        896,
-        1606
+        1104,
+        1826
       ],
       "cues": {
-        "focus": 856,
+        "score": 342,
+        "center": 536,
+        "scale": 626,
+        "broadcast": 928,
+        "tokens": 995,
+        "clip": 1478,
+        "kl": 1583,
+        "zero": 1769,
         "speechEnd": 1890
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "outcome",
-          "wordFrame": 856,
+          "cue": "score",
+          "word": "A",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "center",
+          "word": "Subtract",
+          "wordFrame": 536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "divide",
+          "wordFrame": 626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
+          "word": "every",
+          "wordFrame": 928,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "token",
+          "wordFrame": 995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "word": "clipped",
+          "wordFrame": 1478,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 1583,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1769,
           "kind": "highlight"
         }
       ],
@@ -331,22 +478,50 @@
     {
       "id": "fresh_rollout_clip_question",
       "kind": "question",
-      "title": "fresh rollout clip question",
-      "apparatus": "lanes",
+      "title": "比值等于 1，梯度呢？",
+      "apparatus": "online-ratio-lens",
       "frames": 1703,
       "stableFrames": [
-        805,
-        1448
+        1215,
+        1639
       ],
       "cues": {
-        "focus": 765,
+        "online": 465,
+        "equal": 1005,
+        "ratio": 1106,
+        "clip": 1251,
+        "ask": 1554,
         "speechEnd": 1703
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "step",
-          "wordFrame": 765,
+          "cue": "online",
+          "word": "online",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "equals",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio",
+          "wordFrame": 1106,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "word": "clipping",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "policy",
+          "wordFrame": 1554,
           "kind": "highlight"
         }
       ],
@@ -407,22 +582,57 @@
     {
       "id": "ratio_one_gradient_alive",
       "kind": "body",
-      "title": "ratio one gradient alive",
-      "apparatus": "lanes",
+      "title": "数值相等时的导数",
+      "apparatus": "autodiff-lens",
       "frames": 1751,
       "stableFrames": [
-        847,
-        1488
+        1002,
+        1687
       ],
       "cues": {
-        "focus": 807,
+        "alive": 43,
+        "ratio": 535,
+        "lock": 807,
+        "live": 893,
+        "derivative": 1075,
+        "reuse": 1575,
         "speechEnd": 1751
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "alive",
+          "word": "gradient",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "rho",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
           "word": "stop-gradient",
           "wordFrame": 807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "live",
+          "word": "numerator",
+          "wordFrame": 893,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derivative",
+          "word": "Differentiating",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "word": "clipping",
+          "wordFrame": 1575,
           "kind": "highlight"
         }
       ],
@@ -455,12 +665,12 @@
         [
           886,
           975,
-          "而分子上的 pi theta 依然紧紧挂"
+          "而分子上的 pi theta 依然紧紧"
         ],
         [
           975,
           1050,
-          "在待优化参数 theta 上。"
+          "挂在待优化参数 theta 上。"
         ],
         [
           1050,
@@ -487,22 +697,43 @@
     {
       "id": "the_reference_still_matters",
       "kind": "body",
-      "title": "the reference still matters",
-      "apparatus": "lanes",
+      "title": "冻结参考仍在起作用",
+      "apparatus": "reference-estimator",
       "frames": 1881,
       "stableFrames": [
-        856,
-        1599
+        1231,
+        1817
       ],
       "cues": {
-        "focus": 816,
+        "online": 300,
+        "reference": 786,
+        "estimator": 1122,
+        "expect": 1458,
         "speechEnd": 1881
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "pi ref",
-          "wordFrame": 816,
+          "cue": "online",
+          "word": "rho",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "frozen reference",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimator",
+          "word": "nonnegative",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expect",
+          "word": "pi theta",
+          "wordFrame": 1458,
           "kind": "highlight"
         }
       ],
@@ -545,12 +776,12 @@
         [
           1007,
           1092,
-          "DeepSeekMath 采"
+          "DeepSeekMath 采用了"
         ],
         [
           1092,
           1349,
-          "用了逐点非负估计量 k 等于 u 减 log u 再减 1，"
+          "逐点非负估计量 k 等于 u 减 log u 再减 1，"
         ],
         [
           1349,
@@ -582,22 +813,92 @@
     {
       "id": "one_return_many_tokens",
       "kind": "body",
-      "title": "one return many tokens",
-      "apparatus": "lanes",
+      "title": "将回答优势广播给词元",
+      "apparatus": "token-blueprint",
       "frames": 2174,
       "stableFrames": [
-        1033,
-        1848
+        1420,
+        2110
       ],
       "cues": {
-        "focus": 993,
+        "sample": 717,
+        "verify": 839,
+        "normalize": 931,
+        "kl": 1089,
+        "backprop": 1119,
+        "sum": 1311,
+        "tokens": 1335,
+        "broadcast": 1461,
+        "rewardLock": 1809,
+        "statLock": 1851,
+        "oldLock": 1929,
         "speechEnd": 2174
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verify",
+          "wordFrame": 839,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "word": "standardize",
+          "wordFrame": 931,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backprop",
+          "word": "backpropagate",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sums",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "token",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
+          "word": "broadcast",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewardLock",
+          "word": "rewards",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "statLock",
           "word": "group",
-          "wordFrame": 993,
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oldLock",
+          "word": "pi",
+          "wordFrame": 1929,
           "kind": "highlight"
         }
       ],
@@ -667,22 +968,57 @@
     {
       "id": "all_tied_on_zero",
       "kind": "body",
-      "title": "all tied on zero",
-      "apparatus": "lanes",
+      "title": "全败组的分母保护",
+      "apparatus": "epsilon-shield",
       "frames": 1962,
       "stableFrames": [
-        889,
-        1668
+        1600,
+        1898
       ],
       "cues": {
-        "focus": 849,
+        "epsilon": 525,
+        "fail": 1089,
+        "sigmaZero": 1365,
+        "division": 1491,
+        "numerator": 1587,
+        "result": 1809,
         "speechEnd": 1962
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "brutal",
-          "wordFrame": 849,
+          "cue": "epsilon",
+          "word": "add",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fail",
+          "word": "fail",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmaZero",
+          "word": "zero",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "division",
+          "word": "division",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numerator",
+          "word": "numerator",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "yielding",
+          "wordFrame": 1809,
           "kind": "highlight"
         }
       ],
@@ -747,22 +1083,57 @@
     {
       "id": "keep_only_successes",
       "kind": "body",
-      "title": "keep only successes",
-      "apparatus": "lanes",
+      "title": "只保留成功解法",
+      "apparatus": "rejection-funnel",
       "frames": 1775,
       "stableFrames": [
-        817,
-        1509
+        1174,
+        1711
       ],
       "cues": {
-        "focus": 777,
+        "sample": 628,
+        "reject": 714,
+        "sft": 867,
+        "refresh": 1065,
+        "compare": 1359,
+        "negative": 1449,
         "speechEnd": 1775
       },
       "beats": [
         {
-          "cue": "focus",
-          "word": "solution",
-          "wordFrame": 777,
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reject",
+          "word": "discard",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "refresh",
+          "word": "refreshes",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "question",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "negative",
+          "wordFrame": 1449,
           "kind": "highlight"
         }
       ],
@@ -827,22 +1198,50 @@
     {
       "id": "where_to_put_a_grade",
       "kind": "body",
-      "title": "where to put a grade",
-      "apparatus": "lanes",
+      "title": "给推导的哪一步评分？",
+      "apparatus": "step-credit-rails",
       "frames": 1815,
       "stableFrames": [
-        849,
-        1543
+        1112,
+        1751
       ],
       "cues": {
-        "focus": 809,
+        "end": 649,
+        "broadcast": 809,
+        "boundary": 1003,
+        "normalize": 1120,
+        "future": 1262,
         "speechEnd": 1815
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "end",
+          "word": "strictly at the end",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
           "word": "broadcasts it",
           "wordFrame": 809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "grades each",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "word": "standardizes",
+          "wordFrame": 1120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "future",
+          "word": "sums current",
+          "wordFrame": 1262,
           "kind": "highlight"
         }
       ],
@@ -912,22 +1311,36 @@
     {
       "id": "read_the_math_ablation",
       "kind": "body",
-      "title": "read the math ablation",
-      "apparatus": "lanes",
+      "title": "读懂数学消融实验",
+      "apparatus": "ablation-panels",
       "frames": 2282,
       "stableFrames": [
-        1005,
-        1940
+        1074,
+        2218
       ],
       "cues": {
-        "focus": 965,
+        "steps": 573,
+        "lead": 965,
+        "ahead": 1311,
         "speechEnd": 2282
       },
       "beats": [
         {
-          "cue": "focus",
+          "cue": "steps",
+          "word": "training steps",
+          "wordFrame": 573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lead",
           "word": "climb",
           "wordFrame": 965,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ahead",
+          "word": "edges ahead",
+          "wordFrame": 1311,
           "kind": "highlight"
         }
       ],
