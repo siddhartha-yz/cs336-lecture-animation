@@ -134,9 +134,12 @@ def build_decoupled_plan(
     model: str | None = None,
     effort: str | None = None,
     native_workers: int | None = None,
+    allow_network: bool = False,
 ) -> dict:
     eff_codex = codex_workers if codex_workers is not None else (max(1, len(acts)) if cloud else DEFAULT_CODEX_WORKERS)
     eff_render = render_workers if render_workers is not None else (DEFAULT_CLOUD_RENDER_WORKERS if cloud else DEFAULT_RENDER_WORKERS)
+    eff_model = model or dispatch_codex.DEFAULT_MODEL
+    eff_effort = effort or dispatch_codex.DEFAULT_EFFORT
     plan = {
         "lecture": lecture.lower(),
         "acts": list(acts),
@@ -144,12 +147,11 @@ def build_decoupled_plan(
         "codex_workers": max(1, int(eff_codex)),
         "render_workers": max(1, int(eff_render)),
         "engine": engine,
+        "model": eff_model,
+        "effort": eff_effort,
+        "allow_network": bool(allow_network),
         "branches": [f"feat/{lecture.lower()}-40m-act{a}" for a in acts],
     }
-    if model:
-        plan["model"] = model
-    if effort:
-        plan["effort"] = effort
     if native_workers is not None:
         plan["native_workers"] = int(native_workers)
     if cloud:
@@ -185,6 +187,7 @@ async def run_act_decoupled(
     model: str | None = None,
     effort: str | None = None,
     native_workers: int | None = None,
+    allow_network: bool = False,
 ) -> dict:
     branch = f"feat/{lecture.lower()}-40m-act{act_no}"
     t0 = time.time()
@@ -195,11 +198,11 @@ async def run_act_decoupled(
         dispatch_cmd = [
             sys.executable, "pipeline/dispatch_codex.py",
             flag, str(num), "--worktree", branch, "--skip-post-render",
+            "--model", model or dispatch_codex.DEFAULT_MODEL,
+            "--effort", effort or dispatch_codex.DEFAULT_EFFORT,
         ]
-        if model:
-            dispatch_cmd += ["--model", model]
-        if effort:
-            dispatch_cmd += ["--effort", effort]
+        if allow_network:
+            dispatch_cmd.append("--allow-network")
         if cloud:
             dispatch_cmd += [
                 "--cloud",
@@ -256,8 +259,8 @@ async def run_act_decoupled(
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("lecture", help="讲次 ID（如 l01、l02）")
-    p.add_argument("--acts", type=int, nargs="+", default=[1, 2, 3, 4, 5, 6, 7], help="要调度的分幕列表（默认 1..7）")
+    p.add_argument("lecture", help="讲次 slug（如 l01、mit1806-l01、phys101-l01）")
+    p.add_argument("--acts", type=int, nargs="+", default=None, help="要调度的分幕列表（缺省自动读取 intake/<slug>/brief.json 分幕数，默认 1..7）")
     p.add_argument("--issues", type=int, nargs="+", help="与 --acts 一一对应的 GitHub Issue 编号（用于 Codex 首轮编码）")
     p.add_argument("--prs", type=int, nargs="+", help="与 --acts 一一对应的 GitHub PR 编号（用于 Codex 返工）")
     p.add_argument("--codex-workers", type=int, default=None, help=f"Codex 编码并发上限（本地默认 {DEFAULT_CODEX_WORKERS}，--cloud 默认全幕并发）")
@@ -271,8 +274,9 @@ def main():
     p.add_argument("--cloud-submit-only", action="store_true", help="仅并发提交全部 Codex Cloud 任务后立刻退出，不等待也不渲染")
     p.add_argument("--poll-interval", type=int, default=dispatch_codex.DEFAULT_CLOUD_POLL_SECONDS)
     p.add_argument("--cloud-timeout", type=int, default=dispatch_codex.DEFAULT_CLOUD_TIMEOUT_SECONDS)
-    p.add_argument("--model", default=None, help=f"可选覆盖 Codex 模型（默认由 dispatch_codex.py 设为 {dispatch_codex.DEFAULT_MODEL}）")
-    p.add_argument("--effort", choices=dispatch_codex.VALID_EFFORTS, default=None, help="可选覆盖 Codex 推理档位（如 max）")
+    p.add_argument("--model", default=None, help=f"可选覆盖 Codex 模型（默认 {dispatch_codex.DEFAULT_MODEL}）")
+    p.add_argument("--effort", choices=dispatch_codex.VALID_EFFORTS, default=None, help=f"可选覆盖 Codex 推理档位（默认 {dispatch_codex.DEFAULT_EFFORT}，支持 --effort max）")
+    p.add_argument("--allow-network", action="store_true", help="显式允许本地 Codex 沙箱联网（默认关闭，防搜 arXiv 耗额）")
     p.add_argument("--engine", choices=("auto", "native", "remotion"), default="auto")
     p.add_argument("--concurrency", type=int, help="可选覆盖单幕 Remotion 并发线程数")
     p.add_argument("--native-workers", type=int, default=None, help=f"可选覆盖原生 Skia 渲染并发 worker 数（默认由 render_host.py 设为 {render_host.DEFAULT_NATIVE_WORKERS}）")
@@ -280,11 +284,23 @@ def main():
     p.add_argument("--dry-run", action="store_true", help="仅打印双信号量调度计划，不执行")
     a = p.parse_args()
 
+    resolved_acts = a.acts
+    if resolved_acts is None:
+        brief_path = ROOT / "intake" / a.lecture.lower() / "brief.json"
+        if brief_path.is_file():
+            b = json.loads(brief_path.read_text(encoding="utf-8"))
+            if isinstance(b.get("act_scene_counts"), list) and b["act_scene_counts"]:
+                resolved_acts = list(range(1, len(b["act_scene_counts"]) + 1))
+            elif b.get("acts"):
+                resolved_acts = list(range(1, int(b["acts"]) + 1))
+        if resolved_acts is None:
+            resolved_acts = [1, 2, 3, 4, 5, 6, 7]
+
     if a.dry_run and not a.render_only and a.issues is None and a.prs is None:
         targets = None
     else:
         try:
-            targets = parse_act_targets(a.acts, issues=a.issues, prs=a.prs, render_only=a.render_only)
+            targets = parse_act_targets(resolved_acts, issues=a.issues, prs=a.prs, render_only=a.render_only)
         except ValueError as exc:
             p.error(str(exc))
 
@@ -304,11 +320,11 @@ def main():
             p.error(str(exc))
 
     plan = build_decoupled_plan(
-        a.lecture, a.acts, a.codex_workers, a.render_workers, a.engine,
+        a.lecture, resolved_acts, a.codex_workers, a.render_workers, a.engine,
         targets=targets, cloud=in_cloud, cloud_env=a.cloud_env,
         attempts=a.attempts, cloud_submit_only=a.cloud_submit_only,
         apply_attempt=a.apply_attempt, model=a.model, effort=a.effort,
-        native_workers=a.native_workers,
+        native_workers=a.native_workers, allow_network=a.allow_network,
     )
     if a.dry_run:
         print(json.dumps(plan, ensure_ascii=False, indent=2))
@@ -326,8 +342,9 @@ def main():
                 cloud_submit_only=a.cloud_submit_only,
                 poll_interval=a.poll_interval, cloud_timeout=a.cloud_timeout,
                 model=a.model, effort=a.effort, native_workers=a.native_workers,
+                allow_network=a.allow_network,
             )
-            for act_no in a.acts
+            for act_no in resolved_acts
         ))
 
     outcomes = asyncio.run(_run())

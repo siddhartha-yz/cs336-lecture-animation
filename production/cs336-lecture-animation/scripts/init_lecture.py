@@ -12,7 +12,7 @@ def main():
     ap.add_argument("project", type=Path)
     ap.add_argument("--lecture", type=int)
     ap.add_argument("--title")
-    ap.add_argument("--format", choices=("master", "engineering", "derivation"),
+    ap.add_argument("--format", choices=("master", "engineering", "derivation", "standard", "short", "extended"),
                     help="从收稿类型锁定 Remotion 正片的时长规格")
     ap.add_argument("--renderer", choices=("cairo", "remotion"), default="remotion",
                     help="默认 remotion；旧版 L12 复现可显式传 --renderer cairo")

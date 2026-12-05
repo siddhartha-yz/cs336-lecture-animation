@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""Course-scoped Google Drive folder resolver & idempotent *-full-bgm.mp4 uploader/updater."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+import lecture as lecture_mod
+
+ROOT = Path(__file__).resolve().parents[1]
+CS336_RENDERS_FOLDER_ID = "17UN4mgMmmyzFvIYs8JWVDMlMGSO3P-Uj"
+CS336_RENDERS_FOLDER_NAME = "CS336-Renders"
+
+
+def infer_slug_from_mp4(mp4_path: Path) -> str:
+    name = mp4_path.name
+    for suffix in ("-40m-full-bgm.mp4", "-full-bgm.mp4", "-40m-full.mp4", "-full.mp4", ".mp4"):
+        if name.endswith(suffix) and len(name) > len(suffix):
+            return name[: -len(suffix)].lower()
+    raise ValueError(f"无法从文件名推断课程 slug：{mp4_path.name!r}，请显式传 <slug> 或 --course")
+
+
+def resolve_course(
+    slug_or_course: str | None = None,
+    *,
+    course: str | None = None,
+    root: Path = ROOT,
+) -> str:
+    if course and str(course).strip():
+        return lecture_mod.course_code("x-01", course)
+    if not slug_or_course or not str(slug_or_course).strip():
+        raise ValueError("必须提供 <slug>（如 l17、mit1806-l01）或 --course <course>")
+    token = str(slug_or_course).strip().lower()
+    brief_path = Path(root) / "intake" / token / "brief.json"
+    if brief_path.is_file():
+        b = json.loads(brief_path.read_text(encoding="utf-8"))
+        if b.get("course"):
+            return lecture_mod.course_code(token, b["course"])
+    return lecture_mod.parse_slug(token)[0]
+
+
+def folder_name_for_course(course: str) -> str:
+    c = lecture_mod.course_code("x-01", course)
+    if c == "cs336":
+        return CS336_RENDERS_FOLDER_NAME
+    return f"{c.upper()}-Renders"
+
+
+def _default_run_json(cmd: list[str]) -> object:
+    out = subprocess.check_output(cmd, text=True)
+    text = (out or "").strip()
+    return json.loads(text) if text else {}
+
+
+def _extract_items(payload: object) -> list[dict]:
+    if isinstance(payload, list):
+        return [x for x in payload if isinstance(x, dict)]
+    if isinstance(payload, dict):
+        if isinstance(payload.get("files"), list):
+            return [x for x in payload["files"] if isinstance(x, dict)]
+        if "id" in payload:
+            return [payload]
+    return []
+
+
+def ensure_drive_folder(
+    course: str,
+    *,
+    create: bool = True,
+    parent_id: str | None = None,
+    gdrive_bin: str = "gdrive",
+    run_fn=None,
+) -> dict:
+    """Resolve (and optionally create) <COURSE>-Renders on Google Drive; cs336 stays pinned to CS336-Renders."""
+    c = lecture_mod.course_code("x-01", course)
+    fname = folder_name_for_course(c)
+    if c == "cs336":
+        return {
+            "course": "cs336",
+            "name": CS336_RENDERS_FOLDER_NAME,
+            "id": CS336_RENDERS_FOLDER_ID,
+            "created": False,
+            "webViewLink": f"https://drive.google.com/drive/folders/{CS336_RENDERS_FOLDER_ID}",
+        }
+
+    runner = run_fn or _default_run_json
+    search_cmd = [gdrive_bin, "readonly", "search", "--type", "folder", "--name-exact", fname, "--json"]
+    if parent_id:
+        search_cmd += ["--parent-id", parent_id]
+    found = [x for x in _extract_items(runner(search_cmd)) if x.get("name") == fname and x.get("id")]
+    if found:
+        fid = str(found[0]["id"])
+        return {
+            "course": c,
+            "name": fname,
+            "id": fid,
+            "created": False,
+            "webViewLink": found[0].get("webViewLink") or f"https://drive.google.com/drive/folders/{fid}",
+        }
+
+    if not create:
+        return {"course": c, "name": fname, "id": None, "created": False, "webViewLink": None}
+
+    mkdir_cmd = [gdrive_bin, "mutate", "mkdir", fname, "--json"]
+    if parent_id:
+        mkdir_cmd += ["--parent", parent_id]
+    created_items = _extract_items(runner(mkdir_cmd))
+    if not created_items or not created_items[0].get("id"):
+        raise RuntimeError(f"gdrive mkdir 未返回文件夹 ID：{fname}")
+    fid = str(created_items[0]["id"])
+    return {
+        "course": c,
+        "name": fname,
+        "id": fid,
+        "created": True,
+        "webViewLink": created_items[0].get("webViewLink") or f"https://drive.google.com/drive/folders/{fid}",
+    }
+
+
+def assert_bgm_master_mp4(mp4_path: Path, *, allow_non_bgm: bool = False) -> None:
+    name = mp4_path.name
+    if any(tok in name.lower() for tok in (".env", ".pem", ".key", "credential")):
+        raise ValueError(f"严禁上传敏感配置文件：{mp4_path}")
+    if mp4_path.suffix.lower() != ".mp4":
+        raise ValueError(f"仅允许上传 MP4 成片，禁止上传音频或中间文件：{mp4_path.name}")
+    if not allow_non_bgm and not name.endswith("-full-bgm.mp4"):
+        raise ValueError(
+            f"Google Drive 默认仅交付带配乐终版 *-full-bgm.mp4（收到：{name!r}；如需特批请显式传 --allow-non-bgm）"
+        )
+
+
+def upload_or_update_master(
+    mp4_path: Path,
+    *,
+    slug_or_course: str | None = None,
+    course: str | None = None,
+    root: Path = ROOT,
+    parent_id: str | None = None,
+    allow_non_bgm: bool = False,
+    gdrive_bin: str = "gdrive",
+    run_fn=None,
+    dry_run: bool = False,
+) -> dict:
+    """Upload *-full-bgm.mp4 to <COURSE>-Renders or update in-place via `gdrive mutate update` if already present."""
+    mp4 = Path(mp4_path)
+    assert_bgm_master_mp4(mp4, allow_non_bgm=allow_non_bgm)
+    if not dry_run and not mp4.is_file():
+        raise FileNotFoundError(f"待上传母片不存在：{mp4}")
+
+    target_hint = slug_or_course or (None if course else infer_slug_from_mp4(mp4))
+    resolved_course = resolve_course(target_hint, course=course, root=root)
+    fname = folder_name_for_course(resolved_course)
+
+    if dry_run:
+        fid = CS336_RENDERS_FOLDER_ID if resolved_course == "cs336" else f"<LookupOrCreate:{fname}>"
+        return {
+            "course": resolved_course,
+            "folder_name": fname,
+            "folder_id": fid,
+            "action": "dry-run",
+            "file_name": mp4.name,
+            "planned_search": [gdrive_bin, "readonly", "ls", fid, "--max", "0", "--json"],
+            "planned_upload": [gdrive_bin, "mutate", "upload", str(mp4), "--parent", fid, "--mime-type", "video/mp4", "--json"],
+            "planned_update": [gdrive_bin, "mutate", "update", "<EXISTING_FILE_ID>", str(mp4), "--mime-type", "video/mp4", "--json"],
+        }
+
+    runner = run_fn or _default_run_json
+    folder = ensure_drive_folder(
+        resolved_course,
+        create=True,
+        parent_id=parent_id,
+        gdrive_bin=gdrive_bin,
+        run_fn=runner,
+    )
+    fid = folder["id"]
+    listing = _extract_items(runner([gdrive_bin, "readonly", "ls", fid, "--max", "0", "--json"]))
+    existing = next((item for item in listing if item.get("name") == mp4.name and item.get("id")), None)
+
+    if existing:
+        existing_id = str(existing["id"])
+        res = _extract_items(
+            runner([gdrive_bin, "mutate", "update", existing_id, str(mp4), "--mime-type", "video/mp4", "--json"])
+        )
+        file_id = str((res[0].get("id") if res else None) or existing_id)
+        action = "updated"
+    else:
+        res = _extract_items(
+            runner([gdrive_bin, "mutate", "upload", str(mp4), "--parent", fid, "--mime-type", "video/mp4", "--json"])
+        )
+        if not res or not res[0].get("id"):
+            raise RuntimeError(f"gdrive upload 未返回文件 ID：{mp4.name}")
+        file_id = str(res[0]["id"])
+        action = "uploaded"
+
+    return {
+        "course": resolved_course,
+        "folder_name": fname,
+        "folder_id": fid,
+        "action": action,
+        "file_id": file_id,
+        "file_name": mp4.name,
+        "webViewLink": f"https://drive.google.com/file/d/{file_id}/view",
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("target", nargs="?", default=None, help="讲次 slug（如 l17、mit1806-l01、phys101-l01）或课程名")
+    p.add_argument("--course", default=None, help="显式指定课程代号（如 cs336、mit1806、phys101、econ-gt）")
+    p.add_argument("--root", type=Path, default=None, help="可选：worktree / 仓库根目录")
+    p.add_argument("--ensure", action="store_true", help="通过 gdrive 查询（若不存在则创建）目标 <COURSE>-Renders 文件夹")
+    p.add_argument("--lookup", action="store_true", help="通过 gdrive 仅只读查询目标文件夹 ID（不存在时不自动创建）")
+    p.add_argument("--upload", type=Path, default=None, metavar="MP4", help="上传或原地覆盖更新 *-full-bgm.mp4 到该课程 Drive 文件夹")
+    p.add_argument("--parent", default=None, help="可选：新建课程文件夹时的父目录 Drive ID")
+    p.add_argument("--allow-non-bgm", action="store_true", help="特批允许上传非 *-full-bgm.mp4 的 MP4 文件")
+    p.add_argument("--gdrive-bin", default="gdrive")
+    p.add_argument("--dry-run", action="store_true", help="仅打印目标文件夹与上传/更新计划，不调用 gdrive 写操作")
+    a = p.parse_args(argv)
+
+    repo_root = lecture_mod._resolve_repo_root(a.root)
+    if a.upload is not None:
+        res = upload_or_update_master(
+            a.upload,
+            slug_or_course=a.target,
+            course=a.course,
+            root=repo_root,
+            parent_id=a.parent,
+            allow_non_bgm=a.allow_non_bgm,
+            gdrive_bin=a.gdrive_bin,
+            dry_run=a.dry_run,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    c = resolve_course(a.target, course=a.course, root=repo_root)
+    fname = folder_name_for_course(c)
+    if a.ensure or a.lookup or c == "cs336":
+        if a.dry_run and c != "cs336":
+            print(json.dumps({"course": c, "name": fname, "id": None, "dry_run": True}, ensure_ascii=False, indent=2))
+            return 0
+        info = ensure_drive_folder(
+            c,
+            create=bool(a.ensure and not a.lookup),
+            parent_id=a.parent,
+            gdrive_bin=a.gdrive_bin,
+        )
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+        return 0
+
+    print(json.dumps({"course": c, "name": fname, "id": CS336_RENDERS_FOLDER_ID if c == "cs336" else None}, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

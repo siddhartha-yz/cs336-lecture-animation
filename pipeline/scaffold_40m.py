@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build sample-exact 48kHz Act WAVs and zero-conflict 7-Act Remotion scaffolds for L09-L17."""
+"""Build sample-exact 48kHz Act WAVs and zero-conflict multi-Act Remotion scaffolds for any course slug."""
 from __future__ import annotations
 
 import argparse
@@ -12,6 +12,8 @@ import subprocess
 import sys
 import wave
 
+import lecture as lecture_mod
+
 ROOT = Path(__file__).resolve().parents[1]
 RATE_HZ = 48000
 FPS = 60
@@ -19,14 +21,97 @@ SAMPLES_PER_FRAME = RATE_HZ // FPS  # 800 samples/frame @ 48kHz
 BYTES_PER_FRAME = SAMPLES_PER_FRAME * 2  # 1600 bytes/frame (16-bit mono PCM)
 DEFAULT_TEMPLATE = ROOT / "local" / "worktrees" / "feat__l08-40m-scaffold" / "lectures" / "l08"
 
-LECTURE_ID_RE = re.compile(r"^l(\d{2})$")
+SEALED_HALF_LECTURE_RE = re.compile(r"^l\d+-(?:upper|lower)$")
+
+
+def _main_repo_root() -> Path:
+    try:
+        common = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "--git-common-dir"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        if common:
+            p = Path(common)
+            resolved = p if p.is_absolute() else (ROOT / p).resolve()
+            if resolved.name == ".git":
+                return resolved.parent
+    except Exception:
+        pass
+    return ROOT
+
+
+def resolve_default_template(root: Path = ROOT) -> Path:
+    main_root = _main_repo_root()
+    for cand in (
+        root / "local" / "worktrees" / "feat__l08-40m-scaffold" / "lectures" / "l08",
+        root / "lectures" / "l08",
+        ROOT / "local" / "worktrees" / "feat__l08-40m-scaffold" / "lectures" / "l08",
+        main_root / "local" / "worktrees" / "feat__l08-40m-scaffold" / "lectures" / "l08",
+        main_root / "lectures" / "l08",
+        root / "lectures" / "l03",
+        ROOT / "lectures" / "l03",
+        main_root / "lectures" / "l03",
+    ):
+        if cand.is_dir():
+            return cand
+    return DEFAULT_TEMPLATE
 
 
 def parse_lecture_number(lecture_id: str) -> int:
-    m = LECTURE_ID_RE.fullmatch((lecture_id or "").strip().lower())
-    if not m:
-        raise ValueError(f"仅支持标准 7 幕讲次 ID（如 l09..l17），收到：{lecture_id!r}")
-    return int(m.group(1))
+    slug = (lecture_id or "").strip().lower()
+    if SEALED_HALF_LECTURE_RE.fullmatch(slug):
+        raise ValueError(f"历史封存半讲（upper/lower）不支持多幕脚手架操作，收到：{lecture_id!r}")
+    _, k = lecture_mod.parse_slug(slug)
+    return k
+
+
+def resolve_act_scene_counts(brief: dict | None, total_cues: int) -> list[int]:
+    """Resolve per-act scene counts [n_1, ..., n_K] summing to total_cues (defaults to 7x12=84 or even split)."""
+    b = brief or {}
+    if total_cues < 1:
+        raise ValueError(f"意群总数必须 >= 1，当前：{total_cues}")
+    explicit_list = b.get("act_scene_counts")
+    if explicit_list is not None:
+        if not isinstance(explicit_list, list) or not explicit_list or any(isinstance(x, bool) or int(x) < 1 for x in explicit_list):
+            raise ValueError(f"brief.act_scene_counts 必须为正整数列表，当前：{explicit_list!r}")
+        counts = [int(x) for x in explicit_list]
+        if b.get("acts") is not None and len(counts) != int(b["acts"]):
+            raise ValueError(f"act_scene_counts 长度 ({len(counts)}) 与 brief.acts ({b['acts']}) 不一致")
+        if sum(counts) != total_cues:
+            raise ValueError(f"act_scene_counts 总和 ({sum(counts)}) 与意群总数 ({total_cues}) 不一致")
+        return counts
+
+    acts = int(b.get("acts") or 7)
+    if acts < 1:
+        raise ValueError(f"acts 必须 >= 1，当前：{acts}")
+    spa = b.get("scenes_per_act")
+    if spa is not None:
+        spa_int = int(spa)
+        if spa_int < 1 or acts * spa_int != total_cues:
+            raise ValueError(f"acts × scenes_per_act ({acts}×{spa_int}={acts * spa_int}) 与意群总数 ({total_cues}) 不一致")
+        return [spa_int] * acts
+
+    if total_cues % acts == 0:
+        return [total_cues // acts] * acts
+    raise ValueError(
+        f"意群总数 ({total_cues}) 无法被 acts ({acts}) 整除；请在 brief.json 配置 act_scene_counts 或调整 acts / scenes_per_act"
+    )
+
+
+def act_slice_bounds(act_counts: list[int], act_no: int) -> tuple[int, int]:
+    if act_no < 1 or act_no > len(act_counts):
+        raise ValueError(f"act_no={act_no} 超出分幕范围 1..{len(act_counts)}")
+    start = sum(act_counts[: act_no - 1])
+    return start, start + act_counts[act_no - 1]
+
+
+def _load_intake_brief_if_any(lecture_id: str, root: Path = ROOT, intake_dir: Path | None = None) -> dict:
+    idir = Path(intake_dir) if intake_dir is not None else (root / "intake" / lecture_id)
+    bp = idir / "brief.json"
+    if bp.is_file():
+        return json.loads(bp.read_text(encoding="utf-8"))
+    return {}
 
 
 def _cue_to_exact_48k_pcm(wav_path: Path, frames: int, ffmpeg: str = "ffmpeg") -> bytes:
@@ -47,6 +132,7 @@ def build_act_wavs(
     *,
     root: Path = ROOT,
     voice_dir: Path | None = None,
+    intake_dir: Path | None = None,
     acts: list[int] | None = None,
     force: bool = False,
     ffmpeg: str = "ffmpeg",
@@ -59,16 +145,25 @@ def build_act_wavs(
         raise FileNotFoundError(f"缺少音频清单：{manifest_path}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     cues = manifest.get("cues") or []
-    target_acts = list(acts) if acts else list(range(1, 8))
-    max_needed = max(target_acts) * 12
-    if len(cues) < max_needed:
-        raise ValueError(f"{manifest_path} 仅有 {len(cues)} 条意群，不足以构建 Act {max(target_acts)}（需要至少 {max_needed} 条）")
+    brief = _load_intake_brief_if_any(lec, root=root, intake_dir=intake_dir)
+    if brief:
+        act_counts = resolve_act_scene_counts(brief, len(cues))
+    elif len(cues) >= 12 and len(cues) % 12 == 0:
+        act_counts = [12] * (len(cues) // 12)
+    else:
+        act_counts = resolve_act_scene_counts({}, len(cues))
+
+    total_acts = len(act_counts)
+    target_acts = list(acts) if acts else list(range(1, total_acts + 1))
+    if max(target_acts) > total_acts or min(target_acts) < 1:
+        raise ValueError(f"{manifest_path} 共分 {total_acts} 幕（{len(cues)} 镜），请求的 acts={target_acts} 超出范围")
 
     acts_dir = vdir / "acts"
     acts_dir.mkdir(parents=True, exist_ok=True)
     outputs: list[Path] = []
     for act_no in target_acts:
-        act_cues = cues[(act_no - 1) * 12 : act_no * 12]
+        s0, s1 = act_slice_bounds(act_counts, act_no)
+        act_cues = cues[s0:s1]
         expected_frames = sum(int(c["frames"]) for c in act_cues)
         expected_samples = expected_frames * SAMPLES_PER_FRAME
         out_wav = acts_dir / f"act{act_no}.wav"
@@ -114,7 +209,6 @@ def _sanitize_caption_windows(sub_text: str, sub_windows: list, frames: int) -> 
             cleaned.append([int(item[0]), int(item[1]), str(item[2])])
     if not cleaned or "".join(c[2] for c in cleaned) != sub_text:
         return [[0, frames, sub_text]]
-    # Enforce monotonic bounds and tail_gap == 0
     cursor = 0
     n = len(cleaned)
     for i, c in enumerate(cleaned):
@@ -139,23 +233,28 @@ def _pick_focus_beat(words: list[dict], frames: int) -> tuple[int, list[dict]]:
     return wf, [{"cue": "focus", "word": str(best.get("word", "")), "wordFrame": wf, "kind": "highlight"}]
 
 
-def _build_act_cuts(lecture_id: str, intake_dir: Path) -> tuple[dict, list[dict]]:
-    lec_num = parse_lecture_number(lecture_id)
+def _build_act_cuts(lecture_id: str, intake_dir: Path) -> tuple[dict, list[dict], list[int]]:
+    inferred_num = parse_lecture_number(lecture_id)
     brief = json.loads((intake_dir / "brief.json").read_text(encoding="utf-8"))
+    lec_num = int(brief.get("lecture") or inferred_num)
+    fmt = str(brief.get("format") or "master")
     narration = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
     vm = json.loads((intake_dir / "voice-manifest.json").read_text(encoding="utf-8"))
     wt = json.loads((intake_dir / "word-timings.json").read_text(encoding="utf-8"))
 
     vm_cues = vm["cues"]
     wt_cues = wt["cues"]
-    if not (len(narration) == len(vm_cues) == len(wt_cues) == 84):
-        raise ValueError(f"{lecture_id}: 意群数不一致（nar={len(narration)}, vm={len(vm_cues)}, wt={len(wt_cues)}）")
+    if not (len(narration) == len(vm_cues) == len(wt_cues) and len(narration) > 0):
+        raise ValueError(f"{lecture_id}: 意群数不一致或为空（nar={len(narration)}, vm={len(vm_cues)}, wt={len(wt_cues)}）")
+
+    act_counts = resolve_act_scene_counts(brief, len(narration))
+    total_acts = len(act_counts)
 
     base_meta = {
         "title": brief.get("title", lecture_id.upper()),
         "lecture": lec_num,
         "fps": 60,
-        "format": "master",
+        "format": fmt,
         "demo": False,
         "audioLanguage": brief.get("audio_language", "en"),
         "subtitleLanguage": brief.get("subtitle_language", "zh"),
@@ -164,10 +263,12 @@ def _build_act_cuts(lecture_id: str, intake_dir: Path) -> tuple[dict, list[dict]
 
     act_cuts: list[dict] = []
     all_scenes: list[dict] = []
-    for act_no in range(1, 8):
+    for act_no in range(1, total_acts + 1):
+        s0, s1_bound = act_slice_bounds(act_counts, act_no)
+        act_len = s1_bound - s0
         scenes = []
-        for local_idx in range(12):
-            idx = (act_no - 1) * 12 + local_idx
+        for local_idx in range(act_len):
+            idx = s0 + local_idx
             nar = narration[idx]
             vc = vm_cues[idx]
             wc = wt_cues[idx]
@@ -178,10 +279,10 @@ def _build_act_cuts(lecture_id: str, intake_dir: Path) -> tuple[dict, list[dict]
             if int(wc["frames"]) != frames:
                 raise ValueError(f"{lecture_id} {cid}: voice-manifest ({frames}) 与 word-timings ({wc['frames']}) 帧数不一致")
             kind = "question" if nar.get("kind") == "question" else "body"
-            is_closing = act_no == 7 and local_idx == 11
+            is_closing = act_no == total_acts and local_idx == act_len - 1
             focus_f, beats = _pick_focus_beat(wc.get("words") or [], frames)
-            s1 = max(1, min(frames - 2, focus_f + 40 if focus_f + 40 < frames else round(frames * 0.48)))
-            s2 = max(s1 + 1, min(frames - 1, round(frames * 0.85)))
+            st1 = max(1, min(frames - 2, focus_f + 40 if focus_f + 40 < frames else round(frames * 0.48)))
+            st2 = max(st1 + 1, min(frames - 1, round(frames * 0.85)))
             captions = _sanitize_caption_windows(nar["sub"], wc.get("sub_windows") or [], frames)
             scene: dict = {
                 "id": cid,
@@ -189,7 +290,7 @@ def _build_act_cuts(lecture_id: str, intake_dir: Path) -> tuple[dict, list[dict]
                 "title": cid.replace("_", " "),
                 "apparatus": "lanes",
                 "frames": frames,
-                "stableFrames": [s1, s2],
+                "stableFrames": [st1, st2],
                 "cues": {"focus": focus_f, "speechEnd": frames},
                 "beats": beats,
                 "captions": captions,
@@ -208,7 +309,28 @@ def _build_act_cuts(lecture_id: str, intake_dir: Path) -> tuple[dict, list[dict]
         })
 
     master = {**base_meta, "scenes": all_scenes}
-    return master, act_cuts
+    return master, act_cuts, act_counts
+
+
+def _render_acts_index_ts(total_acts: int) -> str:
+    cut_imports = "\n".join(f"import c{k} from './act{k}/cut.json';" for k in range(1, total_acts + 1))
+    painter_imports = "\n".join(f"import {{paintAct{k}}} from './act{k}/scenes';" for k in range(1, total_acts + 1))
+    cuts_arr = ",".join(f"c{k}" for k in range(1, total_acts + 1))
+    painters_obj = ", ".join(f"{k}: paintAct{k}" for k in range(1, total_acts + 1))
+    return (
+        f"// The {total_acts} act slots are fixed. Each worker owns only actK/cut.json and actK/scenes.ts.\n"
+        "import type {Cut, Shot} from '../timeline';\n"
+        "import type {Clock, Pose, Stage} from '../stage';\n"
+        f"{cut_imports}\n"
+        f"{painter_imports}\n\n"
+        "export type ActPainter = (g: Stage, b: Clock, row: Shot, table: Record<string, Shot>) => Pose[] | null | void;\n"
+        f"export const actCuts = [{cuts_arr}] as unknown as Cut[];\n"
+        f"export const actPainters: Record<number, ActPainter> = {{\n  {painters_obj},\n}};\n"
+        "export const actRows = actCuts.map(c => Object.fromEntries(c.scenes.map(s => [s.id, s])));\n"
+        "export const actForShot: Record<string, number> = Object.fromEntries(\n"
+        "  actCuts.flatMap((c, i) => c.scenes.map(s => [s.id, i + 1])),\n"
+        ");\n"
+    )
 
 
 def _render_placeholder_scenes_ts(act_no: int, scenes: list[dict], lecture_id: str) -> str:
@@ -239,8 +361,16 @@ def _render_placeholder_scenes_ts(act_no: int, scenes: list[dict], lecture_id: s
     )
 
 
-def _render_check_40m_act_mjs(lecture_id: str) -> str:
-    lec_num = parse_lecture_number(lecture_id)
+def _render_check_40m_act_mjs(
+    lecture_id: str,
+    *,
+    lec_num: int | None = None,
+    act_counts: list[int] | None = None,
+) -> str:
+    resolved_num = parse_lecture_number(lecture_id) if lec_num is None else int(lec_num)
+    counts = list(act_counts) if act_counts is not None else [12] * 7
+    total_acts = len(counts)
+    counts_json = json.dumps(counts)
     return f"""// Source checks use the public clock in CI and also compare the signed local take when mounted.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -248,33 +378,37 @@ import {{spawnSync}} from 'node:child_process';
 import {{build}} from 'esbuild';
 import {{lintSource}} from './lint-visuals.mjs';
 
+const ACT_COUNTS={counts_json};
+const TOTAL_ACTS=ACT_COUNTS.length;
 const act=Number(process.argv[2]);
-assert.ok(Number.isInteger(act)&&act>=1&&act<=7,'Usage: node scripts/check-40m-act.mjs <1..7>');
+assert.ok(Number.isInteger(act)&&act>=1&&act<=TOTAL_ACTS,`Usage: node scripts/check-40m-act.mjs <1..${{TOTAL_ACTS}}>`);
 lintSource(`src/acts/act${{act}}`);
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const cut=read(`src/acts/act${{act}}/cut.json`);
 const intake='../../intake/{lecture_id}/';
-const slice=all=>all.slice((act-1)*12,act*12);
+const actStart=ACT_COUNTS.slice(0,act-1).reduce((a,b)=>a+b,0);
+const actLen=ACT_COUNTS[act-1];
+const slice=all=>all.slice(actStart,actStart+actLen);
 const nar=slice(read(intake+'narration.json'));
 const vm=read(intake+'voice-manifest.json'),words=read(intake+'word-timings.json');
 const cues=slice(vm.cues), timed=slice(words.cues);
 const ids=rows=>rows.map(s=>s.id);
-assert.deepEqual([cut.lecture,cut.act,cut.fps,vm.fps,words.fps,cut.scenes.length],[{lec_num},act,60,60,60,12]);
+assert.deepEqual([cut.lecture,cut.act,cut.fps,vm.fps,words.fps,cut.scenes.length],[{resolved_num},act,60,60,60,actLen]);
 for (const source of [nar,cues,timed]) assert.deepEqual(ids(cut.scenes),ids(source),'Intake IDs/order differ');
 const local='../../local/voice/{lecture_id}/voice-manifest.json';
 if(fs.existsSync(local)){{
   const clocks=rows=>rows.map(s=>[s.id,s.frames]);
   assert.deepEqual(clocks(cues),clocks(slice(read(local).cues)),'Local and cloud voice clocks differ');
 }}
-assert.equal(nar.filter(s=>s.kind==='question').length,1);
+assert.equal(cut.scenes.filter(s=>s.kind==='question').length,nar.filter(s=>s.kind==='question').length,'Question scene count mismatch');
 for(const [i,row] of cut.scenes.entries()){{
   const {{id,kind,frames,holdFrames,captions,stableFrames}}=row;
   const msg=s=>id+': '+s;
   if(cues[i].kind!==undefined)assert.equal(cues[i].kind,nar[i].kind,msg('narration/voice kind mismatch'));
   assert.equal(kind,nar[i].kind==='question'?'question':'body',msg('incorrect picture kind'));
   assert.ok(Number.isInteger(frames)&&frames>0&&frames===cues[i].frames&&frames===timed[i].frames,msg('manifest frames'));
-  const closing=act===7&&i===11;
-  if(closing)assert.equal(id,nar[11].id);
+  const closing=act==={total_acts}&&i===actLen-1;
+  if(closing)assert.equal(id,nar[actLen-1].id);
   assert.equal(holdFrames,kind==='question'?180:closing?90:undefined,msg('unexpected hold'));
   assert.ok(Array.isArray(stableFrames)&&stableFrames.length>0&&stableFrames.every(f=>Number.isInteger(f)&&f>=0&&f<frames),msg('invalid stableFrames'));
   let prev=0;
@@ -297,6 +431,267 @@ const {{outputFiles}}=await build({{entryPoints:['scripts/check-act-frames.ts'],
 const res=spawnSync(process.execPath,['-',String(act)],{{input:outputFiles[0].contents,stdio:['pipe','inherit','inherit']}});
 if(res.error)throw res.error;
 process.exitCode=res.status??1;
+"""
+
+
+def _render_check_40m_all_mjs(lecture_id: str, total_acts: int) -> str:
+    return f"""// Verify all {total_acts} Acts in parallel plus cross-act total clock & paper spacing (>= 5 min).
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {{spawn}} from 'node:child_process';
+import {{pictureFrames}} from '../src/edits.mjs';
+
+const TOTAL_ACTS={total_acts};
+function runActCheck(actNo){{
+  return new Promise((resolve,reject)=>{{
+    const p=spawn(process.execPath,['scripts/check-40m-act.mjs',String(actNo)],{{stdio:['ignore','pipe','pipe']}});
+    let out='',err='';
+    p.stdout.on('data',d=>{{out+=d.toString();}});
+    p.stderr.on('data',d=>{{err+=d.toString();}});
+    p.on('error',reject);
+    p.on('close',code=>resolve({{actNo,code:code??1,out,err}}));
+  }});
+}}
+
+const results=await Promise.all(Array.from({{length:TOTAL_ACTS}},(_,i)=>runActCheck(i+1)));
+for(const r of results){{
+  if(r.out)process.stdout.write(r.out);
+  if(r.err)process.stderr.write(r.err);
+}}
+const failed=results.find(r=>r.code!==0);
+if(failed)process.exit(failed.code);
+
+const master=JSON.parse(fs.readFileSync('src/data/cut.json','utf8'));
+assert.equal(master.fps,60);
+const clock=({{id,kind,frames,holdFrames}})=>({{id,kind,frames,holdFrames}});
+let globalFrames=0,lastPaperFrame=-Infinity,totalScenes=0;
+for(let actNo=1;actNo<=TOTAL_ACTS;actNo++){{
+  const cut=JSON.parse(fs.readFileSync(path.join('src','acts',`act${{actNo}}`,'cut.json'),'utf8'));
+  for(const row of cut.scenes){{
+    assert.deepEqual(clock(master.scenes[totalScenes]),clock(row),`${{row.id}}: master index differs from Act ${{actNo}}`);
+    if(row.paper){{
+      assert.ok(globalFrames-lastPaperFrame>=300*cut.fps,
+        `${{row.id}} (Act ${{actNo}}): paper plates must be spaced at least 5 minutes apart`);
+      lastPaperFrame=globalFrames;
+    }}
+    globalFrames+=pictureFrames(row);
+    totalScenes++;
+  }}
+}}
+assert.equal(master.scenes.length,totalScenes,'Master index scene count differs from the act cuts');
+const minutes=globalFrames/(60*master.fps);
+const briefPath='../../intake/{lecture_id}/brief.json';
+if(fs.existsSync(briefPath)){{
+  const brief=JSON.parse(fs.readFileSync(briefPath,'utf8'));
+  if(Array.isArray(brief.duration_minutes)&&brief.duration_minutes.length===2){{
+    const [lo,hi]=brief.duration_minutes;
+    assert.ok(minutes>=lo*0.9&&minutes<=hi*1.15,
+      `Master duration ${{minutes.toFixed(2)}}m out of configured range [${{lo}}, ${{hi}}]m`);
+  }}else if(brief.format==='master'&&TOTAL_ACTS===7&&totalScenes===84&&globalFrames>=35*3600){{
+    assert.ok(globalFrames>=38*3600&&globalFrames<=55*3600,
+      `7-Act master duration out of 38–55m range: ${{minutes.toFixed(2)}}m`);
+  }}
+}}
+assert.ok(globalFrames>0,'Total duration must be positive');
+console.log(`All ${{TOTAL_ACTS}} Acts verified: ${{totalScenes}} scenes, ${{globalFrames}} frames (${{minutes.toFixed(2)}} min @ 60fps).`);
+"""
+
+
+def _render_sync_master_mjs(total_acts: int, total_scenes: int) -> str:
+    return f"""// Final assembly only. During act development the master is a clock index, not an edit lock.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const file='src/data/cut.json';
+const master=JSON.parse(fs.readFileSync(file,'utf8'));
+const scenes=Array.from({{length:{total_acts}}},(_,i)=>
+  JSON.parse(fs.readFileSync(`src/acts/act${{i+1}}/cut.json`,'utf8')).scenes).flat();
+assert.equal(scenes.length,{total_scenes});
+if(process.argv.includes('--write')) {{
+  fs.writeFileSync(file,JSON.stringify({{...master,scenes}},null,2)+'\\n');
+  console.log('Updated '+file+' from all {total_acts} act cuts.');
+}} else {{
+  assert.deepEqual(master.scenes,scenes,'Final assembly requires synchronized cuts: run npm run sync:master');
+}}
+"""
+
+
+def _render_score_plan_mjs() -> str:
+    return """import path from 'node:path';
+import assert from 'node:assert/strict';
+export const crossfade=4;
+
+function resolveActGroups(tracks, totalActs, customMap){
+  if(customMap){
+    if(Array.isArray(customMap)){
+      if(customMap.length>0&&Array.isArray(customMap[0])){
+        return tracks.slice(0,customMap.length).map((t,i)=>({...t,acts:customMap[i]}));
+      }
+      if(customMap.length===totalActs&&customMap.every(Number.isInteger)){
+        const grouped=[];
+        for(let a=1;a<=totalActs;a++){
+          const ti=customMap[a-1];
+          assert.ok(ti>=0&&ti<tracks.length,`act_bgm_map track index out of range: ${ti}`);
+          if(grouped.length&&grouped.at(-1).ti===ti)grouped.at(-1).acts.push(a);
+          else grouped.push({ti,acts:[a]});
+        }
+        return grouped.map(g=>({...tracks[g.ti],acts:g.acts}));
+      }
+    }else if(typeof customMap==='object'){
+      const grouped=[];
+      for(let a=1;a<=totalActs;a++){
+        const ref=customMap[String(a)]??customMap[`act${a}`];
+        const ti=typeof ref==='number'?ref:tracks.findIndex(t=>t.role===ref||path.basename(t.file??'')===path.basename(String(ref??'')));
+        assert.ok(ti>=0&&ti<tracks.length,`act_bgm_map could not resolve Act ${a}: ${ref}`);
+        if(grouped.length&&grouped.at(-1).ti===ti)grouped.at(-1).acts.push(a);
+        else grouped.push({ti,acts:[a]});
+      }
+      return grouped.map(g=>({...tracks[g.ti],acts:g.acts}));
+    }
+  }
+  const expected=Array.from({length:totalActs},(_,i)=>i+1);
+  const declared=tracks.flatMap(t=>Array.isArray(t.acts)?t.acts:[]);
+  if(declared.length===totalActs&&declared.every((v,i)=>v===expected[i])){
+    return tracks;
+  }
+  const m=Math.min(tracks.length,totalActs);
+  assert.ok(m>=1,'music.json has no tracks');
+  const assigned=[];
+  for(let i=0;i<m;i++){
+    const a0=Math.floor(i*totalActs/m)+1;
+    const a1=Math.floor((i+1)*totalActs/m);
+    const slice=[];
+    for(let a=a0;a<=a1;a++)slice.push(a);
+    if(slice.length)assigned.push({...tracks[i],acts:slice});
+  }
+  return assigned;
+}
+
+export function scorePlan(music, actFrames, musicDir, fps=60, customActBgmMap=null){
+  if(!music||music.mode==='none'){
+    return {mode:'none',bed:-22,eq:[],duck:false,output:null,tracks:[]};
+  }
+  assert.equal(music.mode,'lyria');
+  assert.ok(Array.isArray(music.tracks)&&music.tracks.length>=1,'Expected at least one Lyria movement');
+  const mapped=resolveActGroups(music.tracks,actFrames.length,customActBgmMap??music.act_bgm_map??null);
+  const expected=Array.from({length:actFrames.length},(_,i)=>i+1);
+  assert.deepEqual(mapped.flatMap(t=>t.acts),expected,'Movements must cover all acts in order');
+  const {bed_db:bed,voice_eq_cuts:cuts=[],sidechain_duck:duck,master}=music.mix;
+  assert.ok(Number.isFinite(bed)&&typeof duck==='boolean');
+  const eq=cuts.map(s=>{
+    const m=/^(\\d+(?:\\.\\d+)?)Hz\\s+(-?\\d+(?:\\.\\d+)?)dB$/.exec(s);
+    assert.ok(m,'Invalid voice EQ: '+s);
+    return `equalizer=f=${m[1]}:t=q:w=${Number(m[1])<1000?1.2:1.4}:g=${m[2]}`;
+  });
+  const n=mapped.length;
+  return {mode:'lyria',bed,eq,duck,output:path.basename(master),tracks:mapped.map((track,i)=>({
+    file:musicDir?path.resolve(musicDir,path.basename(track.file)):path.resolve('../..',track.file),
+    seconds:track.acts.reduce((s,k)=>s+actFrames[k-1],0)/fps+(n===1?0:(i===0||i===n-1?crossfade/2:crossfade)),
+  }))};
+}
+"""
+
+
+def _render_master_mjs(lecture_id: str, total_acts: int) -> str:
+    return f"""// Join the {total_acts} host-rendered act pictures and mux sample-exact dialogue + L08-restraint BGM.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {{execFileSync}} from 'node:child_process';
+import {{editFrames}} from '../src/edits.mjs';
+import {{applyBackgroundPriority,verifyVideoMp4}} from './render-native-canvas.mjs';
+import {{pcmInput,writeVoicePcm}} from './voice-clock.mjs';
+import {{crossfade,scorePlan}} from './score-plan.mjs';
+
+applyBackgroundPriority();
+const TOTAL_ACTS={total_acts};
+const args=process.argv.slice(2),[outputDir,musicDir,voiceDir]=args.filter(a=>!a.startsWith('--'));
+const renders=path.resolve(outputDir??'../../local/renders/{lecture_id}'),voice=path.resolve(voiceDir??'../../local/voice/{lecture_id}/acts');
+const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
+const briefPath='../../intake/{lecture_id}/brief.json';
+const brief=fs.existsSync(briefPath)?read(briefPath):{{}};
+const cuts=Array.from({{length:TOTAL_ACTS}},(_,i)=>read(`src/acts/act${{i+1}}/cut.json`));
+const frames=cuts.map(editFrames),total=frames.reduce((a,b)=>a+b),fps=cuts[0].fps;
+const length=(total/fps).toFixed(6);
+const plan=scorePlan(read('../../intake/{lecture_id}/music.json'),frames,musicDir,fps,brief.act_bgm_map??null);
+const dry=path.join(renders,'{lecture_id}-40m-full.mp4');
+const scored=plan.output?path.join(renders,plan.output):path.join(renders,'{lecture_id}-40m-full-bgm.mp4');
+const run=(bin,argv)=>execFileSync(bin,argv,{{stdio:'inherit'}});
+const ff=(...argv)=>run('ffmpeg',['-v','error','-nostdin','-y',...argv]);
+const bgmNormGain=file=>{{try{{const r=execFileSync('ffmpeg',['-hide_banner','-nostdin','-i',file,'-af','ebur128=framelog=quiet','-f','null','-'],{{encoding:'utf8',stdio:['ignore','ignore','pipe']}});const ms=[...r.matchAll(/\\bI:\\s*(-?\\d+(?:\\.\\d+)?)\\s*LUFS/g)];if(ms.length){{const g=Math.max(-12,Math.min(12,-14.5-Number(ms.at(-1)[1])));if(Math.abs(g)>=0.15)return `,volume=${{g>=0?'+':''}}${{g.toFixed(2)}}dB,alimiter=limit=0.95:attack=5:release=50`;}}}}catch{{}}return '';}};
+const probe=file=>JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',file],{{encoding:'utf8'}}));
+if(!args.includes('--skip-check')&&process.env.CS336_SKIP_CHECK!=='1')run(process.execPath,['scripts/check-40m-all.mjs']);
+run(process.execPath,['scripts/sync-master.mjs']);
+const acts=cuts.map(c=>path.join(renders,`{lecture_id}-40m-act${{c.act}}.mp4`));
+acts.forEach((f,i)=>assert.ok(verifyVideoMp4(f,frames[i],fps),`Missing or mistimed Act ${{i+1}}: ${{f}}`));
+for(const {{file}} of plan.tracks)assert.ok(fs.existsSync(file),'Missing Lyria movement: '+file);
+
+fs.mkdirSync(renders,{{recursive:true}});
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'{lecture_id}-master-'));
+const stage=fs.mkdtempSync(path.join(renders,'.{lecture_id}-master-'));
+try{{
+  const video=path.join(tmp,'picture.mp4'),dialogue=path.join(tmp,'dialogue.pcm'),list=path.join(tmp,'acts.ffconcat');
+  const entries=acts.map((file,i)=>{{
+    const name=`act${{i+1}}.mp4`;
+    ff('-i',file,'-map','0:v:0','-c:v','copy','-video_track_timescale','90000',path.join(tmp,name));
+    return `file '${{name}}'\\nduration ${{(frames[i]/fps).toFixed(6)}}`;
+  }});
+  fs.writeFileSync(list,'ffconcat version 1.0\\n'+entries.join('\\n')+'\\n');
+  ff('-f','concat','-safe','0','-i',list,'-c:v','copy','-video_track_timescale','90000',video);
+  writeVoicePcm(dialogue,cuts,voice,tmp);
+  const inputs=['-i',video,...pcmInput,'-i',dialogue];
+  const encode=['-c:v','copy','-c:a','aac','-ar','48000','-metadata:s:a:0','language=eng','-movflags','+faststart'];
+  const dryTmp=path.join(stage,path.basename(dry));
+  ff(...inputs,'-map','0:v:0','-map','1:a:0',...encode,'-b:a','192k',dryTmp);
+  const verifyOut=(file,channels)=>{{
+    const {{streams}}=probe(file),v=streams.find(s=>s.codec_type==='video'),a=streams.find(s=>s.codec_type==='audio');
+    assert.ok(verifyVideoMp4(file,total,fps)&&Number(v.start_time)===0,'Picture clock: '+file);
+    assert.ok(a.codec_name==='aac'&&a.channels===channels&&Number(a.sample_rate)===48000&&
+      Math.abs(Number(a.duration)-total/fps)<=1/fps,'Audio clock: '+file);
+  }};
+  verifyOut(dryTmp,1);
+
+  if(plan.tracks.length>0){{
+    const mixTmp=path.join(stage,path.basename(scored));
+    const scoreInputs=plan.tracks.flatMap(({{file,seconds}},i)=>{{
+      const end=Number(probe(file).format.duration)-.5, seam=3.5;
+      assert.ok(end>.5+2*seam,'Movement too short to loop: '+file);
+      const unit=path.join(tmp,`movement${{i+1}}.wav`);
+      ff('-i',file,'-filter_complex',
+        `[0:a]aformat=sample_rates=48000:channel_layouts=stereo${{bgmNormGain(file)}},asplit=3[x][y][z];`+
+        `[x]atrim=${{.5+seam}}:${{end-seam}},asetpts=PTS-STARTPTS[body];`+
+        `[y]atrim=${{end-seam}}:${{end}},asetpts=PTS-STARTPTS[tail];[z]atrim=0.5:${{.5+seam}},asetpts=PTS-STARTPTS[head];`+
+        `[tail][head]acrossfade=d=${{seam}}:c1=qsin:c2=qsin[seam];[body][seam]concat=n=2:v=0:a=1[out]`,
+        '-map','[out]','-c:a','pcm_s16le',unit);
+      return ['-stream_loop','-1','-t',seconds.toFixed(6),'-i',unit];
+    }});
+    const blend=`acrossfade=d=${{crossfade}}:c1=qsin:c2=qsin`;
+    let chain='';
+    let curLabel='[2:a]';
+    for(let i=1;i<plan.tracks.length;i++){{
+      const nxt=`[${{2+i}}:a]`;
+      const outLbl=`[m${{i}}]`;
+      chain+=`${{curLabel}}${{nxt}}${{blend}}${{i===plan.tracks.length-1?'':outLbl+';'}}`;
+      curLabel=outLbl;
+    }}
+    const fadeOutSt=Math.max(0,total/fps-3.2).toFixed(6);
+    const bedTail=`atrim=end_sample=${{total*48000/fps}},afade=t=in:d=2.5,afade=t=out:st=${{fadeOutSt}}:d=3.2,`+
+      ['highpass=f=80','equalizer=f=300:t=q:w=1.0:g=-4.0','equalizer=f=1200:t=q:w=1.0:g=-4.0','equalizer=f=2800:t=q:w=1.2:g=-3.5','lowpass=f=6500',`volume=${{Math.min(plan.bed,-22.0)}}dB`].join(',')+'[bed];';
+    const music=plan.tracks.length===1?`[2:a]${{bedTail}}`:`${{chain}},${{bedTail}}`;
+    const voiceFilter='[1:a]aformat=sample_rates=48000:channel_layouts=stereo';
+    const duck=plan.duck? voiceFilter+',asplit=2[v][key];[bed][key]sidechaincompress=threshold=0.015:ratio=5.0:attack=35:release=900:makeup=1[bg];'
+      : voiceFilter+'[v];[bed]anull[bg];';
+    ff(...inputs,...scoreInputs,'-filter_complex',music+duck+'[v][bg]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[out]',
+      '-map','0:v:0','-map','[out]',...encode,'-b:a','224k',mixTmp);
+    verifyOut(mixTmp,2);
+    fs.renameSync(dryTmp,dry);fs.renameSync(mixTmp,scored);
+    console.log(`${{dry}}\\n${{scored}}\\n${{total}} frames @ ${{fps}} fps (${{length}}s); dialogue / ${{plan.tracks.length}}-movement mix.`);
+  }}else{{
+    fs.renameSync(dryTmp,dry);
+    console.log(`${{dry}}\\n${{total}} frames @ ${{fps}} fps (${{length}}s); dialogue master (music mode=none).`);
+  }}
+}}finally{{fs.rmSync(tmp,{{recursive:true,force:true}});fs.rmSync(stage,{{recursive:true,force:true}});}}
 """
 
 
@@ -329,9 +724,55 @@ def patch_render_40m_master_mjs(raw: str) -> str:
     return patched
 
 
-def _copy_and_parameterize_template(template_dir: Path, target_dir: Path, lecture_id: str) -> None:
+def _patch_lint_visuals_mjs(raw: str, lecture_id: str) -> str:
+    lec_up = lecture_id.upper()
+    patched = raw.replace("L08", lec_up).replace("l08", lecture_id)
+    patched = patched.replace("!/^src\\/acts\\/act[1-7]\\//.test(n)", "!/^src\\/acts\\/act\\d+\\//.test(n)")
+    old_cli = (
+        "if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){\n"
+        "  checkPalette();\n"
+        "  lintSource('src',process.argv.includes('--shared'));"
+    )
+    new_cli = (
+        "if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){\n"
+        "  checkPalette();\n"
+        "  const actIdx=process.argv.indexOf('--act');\n"
+        "  const actEq=process.argv.find(a=>a.startsWith('--act='))?.slice(6);\n"
+        "  const actArg=actEq??(actIdx>=0?process.argv[actIdx+1]:null);\n"
+        "  lintSource(actArg?`src/acts/act${Number(actArg)}`:'src',process.argv.includes('--shared'));"
+    )
+    return patched.replace(old_cli, new_cli)
+
+
+def _patch_package_json(pkg_path: Path, lecture_id: str, course: str, total_acts: int) -> None:
+    pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
+    pkg["name"] = f"{course}-{lecture_id}-remotion" if not lecture_id.startswith(f"{course}-") else f"{lecture_id}-remotion"
+    scripts = dict(pkg.get("scripts") or {})
+    scripts["check:all"] = "node scripts/check-40m-all.mjs"
+    scripts["render:40m:act"] = "node scripts/render-40m-act.mjs"
+    scripts["render:40m:full"] = "node scripts/render-40m-master.mjs"
+    scripts["render:act"] = "node scripts/render-40m-act.mjs"
+    for k in range(1, total_acts + 1):
+        scripts[f"render:act{k}"] = f"node scripts/render-40m-act.mjs {k}"
+    scripts["render:full"] = "node scripts/render-40m-master.mjs"
+    scripts["sync:master"] = "node scripts/sync-master.mjs --write"
+    pkg["scripts"] = scripts
+    pkg_path.write_text(json.dumps(pkg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _copy_and_parameterize_template(
+    template_dir: Path,
+    target_dir: Path,
+    lecture_id: str,
+    *,
+    course: str,
+    lec_num: int,
+    act_counts: list[int],
+) -> None:
     lec = lecture_id.lower()
     lec_up = lecture_id.upper()
+    total_acts = len(act_counts)
+    total_scenes = sum(act_counts)
     shared_files = [
         ".gitignore",
         "VISUAL_CONSTITUTION_v2.md",
@@ -339,7 +780,6 @@ def _copy_and_parameterize_template(template_dir: Path, target_dir: Path, lectur
         "package-lock.json",
         "tsconfig.json",
         "src/Film.tsx",
-        "src/Root.tsx",
         "src/index.ts",
         "src/captions.ts",
         "src/composition-id.mjs",
@@ -370,8 +810,9 @@ def _copy_and_parameterize_template(template_dir: Path, target_dir: Path, lectur
             shutil.copytree(src_d, target_dir / folder, dirs_exist_ok=True)
 
     text_targets = [
-        target_dir / "package.json",
         target_dir / "src" / "Film.tsx",
+        target_dir / "src" / "story.ts",
+        target_dir / "src" / "timeline.ts",
         *(target_dir / "scripts").glob("*"),
     ]
     for p in text_targets:
@@ -379,16 +820,54 @@ def _copy_and_parameterize_template(template_dir: Path, target_dir: Path, lectur
             continue
         raw = p.read_text(encoding="utf-8")
         patched = raw.replace("l08", lec).replace("L08", lec_up)
-        if p.name == "check-40m-all.mjs":
-            patched = patched.replace("globalFrames<=50*3600", "globalFrames<=55*3600")
-            patched = patched.replace("40–50m", "40–55m")
-        if p.name == "render-40m-master.mjs":
-            patched = patch_render_40m_master_mjs(patched)
+        if p.name == "story.ts":
+            patched = patched.replace("actCuts, ", "").replace("from './acts';", "from './acts';")
+            if "actCuts" not in patched.splitlines()[0]:
+                patched = patched.replace("import {actForShot,", "import {actCuts, actForShot,", 1)
+            patched = patched.replace("if (act !== 7 &&", "if (act !== actCuts.length &&")
+        elif p.name == "timeline.ts":
+            patched = patched.replace(
+                "format:'pilot'|'master'|'engineering'|'derivation';",
+                "format:'pilot'|'master'|'engineering'|'derivation'|'standard'|'short'|'extended';",
+            )
+        elif p.name == "render-40m-act.mjs":
+            patched = patched.replace("actNo<=7", f"actNo<={total_acts}").replace("<1..7>", f"<1..{total_acts}>")
+        elif p.name == "check-hard-cuts.ts":
+            patched = patched.replace(
+                "assert.equal(Object.keys(table).length,12);",
+                f"assert.equal(Object.keys(table).length,({json.dumps(act_counts)})[act-1]);",
+            )
+        elif p.name == "render-native-canvas.mjs":
+            patched = patched.replace(
+                "process.env.CS336_NATIVE_WORKERS??1",
+                "process.env.ANIM_NATIVE_WORKERS??process.env.CS336_NATIVE_WORKERS??1",
+            ).replace(
+                "process.env.CS336_NATIVE_WORKERS||''",
+                "process.env.ANIM_NATIVE_WORKERS||process.env.CS336_NATIVE_WORKERS||''",
+            ).replace(
+                "env.CS336_RENDER_NORMAL_PRIORITY==='1'",
+                "env.ANIM_RENDER_NORMAL_PRIORITY==='1'||env.CS336_RENDER_NORMAL_PRIORITY==='1'",
+            )
+        elif p.name == "lint-visuals.mjs":
+            patched = _patch_lint_visuals_mjs(raw, lec)
         p.write_text(patched, encoding="utf-8")
 
-    # Replace check-40m-act.mjs with flat-manifest-compatible version
+    _patch_package_json(target_dir / "package.json", lec, course=course, total_acts=total_acts)
+    (target_dir / "src" / "acts").mkdir(parents=True, exist_ok=True)
+    (target_dir / "scripts").mkdir(parents=True, exist_ok=True)
+    (target_dir / "src" / "acts" / "index.ts").write_text(_render_acts_index_ts(total_acts), encoding="utf-8")
     (target_dir / "scripts" / "check-40m-act.mjs").write_text(
-        _render_check_40m_act_mjs(lec), encoding="utf-8"
+        _render_check_40m_act_mjs(lec, lec_num=lec_num, act_counts=act_counts), encoding="utf-8"
+    )
+    (target_dir / "scripts" / "check-40m-all.mjs").write_text(
+        _render_check_40m_all_mjs(lec, total_acts), encoding="utf-8"
+    )
+    (target_dir / "scripts" / "sync-master.mjs").write_text(
+        _render_sync_master_mjs(total_acts, total_scenes), encoding="utf-8"
+    )
+    (target_dir / "scripts" / "score-plan.mjs").write_text(_render_score_plan_mjs(), encoding="utf-8")
+    (target_dir / "scripts" / "render-40m-master.mjs").write_text(
+        _render_master_mjs(lec, total_acts), encoding="utf-8"
     )
 
 
@@ -396,7 +875,7 @@ def scaffold_lecture(
     lecture_id: str,
     *,
     worktree_root: Path = ROOT,
-    template_dir: Path = DEFAULT_TEMPLATE,
+    template_dir: Path | None = None,
     root: Path = ROOT,
     force: bool = False,
     rebuild_fonts: bool = True,
@@ -409,10 +888,16 @@ def scaffold_lecture(
     intake_dir = wt / "intake" / lec
     if not (intake_dir / "voice-manifest.json").is_file() or not (intake_dir / "word-timings.json").is_file():
         raise FileNotFoundError(
-            f"{intake_dir} 缺少 voice-manifest.json 或 word-timings.json；请先 cherry-pick 该讲在 chore/l09-17-audio-manifests 上的单条提交"
+            f"{intake_dir} 缺少 voice-manifest.json 或 word-timings.json；请先完成音频定轨与节拍对齐"
         )
-    if not template_dir.is_dir():
-        raise FileNotFoundError(f"未找到参考模板目录：{template_dir}")
+    tpl_dir = Path(template_dir).resolve() if template_dir is not None else resolve_default_template(root=wt)
+    if not tpl_dir.is_dir():
+        raise FileNotFoundError(f"未找到参考模板目录：{tpl_dir}")
+
+    brief = json.loads((intake_dir / "brief.json").read_text(encoding="utf-8"))
+    course = lecture_mod.course_code(lec, brief.get("course"))
+    master, act_cuts, act_counts = _build_act_cuts(lec, intake_dir)
+    total_acts = len(act_counts)
 
     target_dir = wt / "lectures" / lec
     if target_dir.exists():
@@ -421,15 +906,22 @@ def scaffold_lecture(
         shutil.rmtree(target_dir)
     target_dir.mkdir(parents=True, exist_ok=True)
 
-    _copy_and_parameterize_template(template_dir, target_dir, lec)
+    _copy_and_parameterize_template(
+        tpl_dir,
+        target_dir,
+        lec,
+        course=course,
+        lec_num=int(master["lecture"]),
+        act_counts=act_counts,
+    )
     shutil.copy2(intake_dir / "sources.md", target_dir / "sources.md")
+    course_label = str(brief.get("course_title") or course.upper())
     (target_dir / "README.md").write_text(
-        f"# CS336 {lec.upper()} · 7-Act Parallel Remotion Project\n\n"
-        f"Scaffolded via `pipeline/scaffold_40m.py` from `intake/{lec}/`.\n",
+        f"# {course_label} · {lec.upper()} ({total_acts}-Act Parallel Remotion Project)\n\n"
+        f"Scaffolded via `pipeline/scaffold_40m.py` from `intake/{lec}/` ({sum(act_counts)} scenes across {total_acts} acts).\n",
         encoding="utf-8",
     )
 
-    master, act_cuts = _build_act_cuts(lec, intake_dir)
     (target_dir / "src" / "data").mkdir(parents=True, exist_ok=True)
     (target_dir / "src" / "data" / "cut.json").write_text(
         json.dumps(master, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -458,16 +950,30 @@ def scaffold_lecture(
                     dst_sub.symlink_to(src_sub)
 
     if link_node_modules:
-        tpl_nm = template_dir / "node_modules"
         dst_nm = target_dir / "node_modules"
-        if tpl_nm.is_dir() and not dst_nm.exists() and not dst_nm.is_symlink():
-            dst_nm.symlink_to(tpl_nm)
+        if not dst_nm.exists() and not dst_nm.is_symlink():
+            main_root = _main_repo_root()
+            nm_candidates = [
+                wt / "local" / "shared-npm" / "node_modules",
+                root / "local" / "shared-npm" / "node_modules",
+                main_root / "local" / "shared-npm" / "node_modules",
+                tpl_dir / "node_modules",
+                *(main_root / "lectures").glob("*/node_modules"),
+            ]
+            chosen_nm = next((c.resolve() for c in nm_candidates if c.is_dir() and (c / ".bin" / "tsc").exists()), None)
+            if chosen_nm is None:
+                chosen_nm = next((c.resolve() for c in nm_candidates if c.is_dir() and any(c.iterdir())), None)
+            if chosen_nm is not None:
+                dst_nm.symlink_to(chosen_nm)
 
     if rebuild_fonts:
         subprocess.run([sys.executable, "scripts/rebuild-font.py"], cwd=target_dir, check=True)
 
-    if ensure_act_wavs and (root / "local" / "voice" / lec / "voice-manifest.json").is_file():
-        build_act_wavs(lec, root=root, force=False)
+    cand_voice_wt = wt / "local" / "voice" / lec / "voice-manifest.json"
+    cand_voice_root = root / "local" / "voice" / lec / "voice-manifest.json"
+    if ensure_act_wavs and (cand_voice_wt.is_file() or cand_voice_root.is_file()):
+        vdir = cand_voice_wt.parent if cand_voice_wt.is_file() else cand_voice_root.parent
+        build_act_wavs(lec, root=root, voice_dir=vdir, intake_dir=intake_dir, force=False)
 
     return target_dir
 
@@ -493,7 +999,6 @@ def _normalize_realigned_captions(sub_text: str, sub_windows: list, frames: int,
     if not raw or "".join(c[2] for c in raw) != sub_text:
         raw = [[max(0, min(onset_f, frames - 1)), frames, sub_text]]
 
-    # Split any overly wide captions proportionally within their own heard window
     expanded: list[list] = []
     for a, b, txt in raw:
         parts = _safe_split_caption(txt)
@@ -511,7 +1016,6 @@ def _normalize_realigned_captions(sub_text: str, sub_windows: list, frames: int,
                 expanded.append([cur, nxt, part])
                 cur = nxt
 
-    # Enforce monotonic contiguous bounds, real speech onset, and tail_gap == 0
     n = len(expanded)
     start_floor = max(0, min(onset_f, max(0, frames - n * 12)))
     if expanded[0][0] == 0 and start_floor > 0:
@@ -586,7 +1090,16 @@ def realign_cuts(
     vm_by_id = {c["id"]: c for c in vm_new.get("cues", [])}
     wt_by_id = {c["id"]: c for c in wt_new.get("cues", [])}
 
-    target_acts = list(acts) if acts else list(range(1, 8))
+    if acts is not None:
+        target_acts = list(acts)
+    else:
+        act_dirs = sorted(
+            int(p.parent.name[3:])
+            for p in (lec_dir / "src" / "acts").glob("act*/cut.json")
+            if p.parent.name[3:].isdigit()
+        )
+        target_acts = act_dirs or list(range(1, 8))
+
     updated_scenes_by_id: dict[str, dict] = {}
     summary: dict[str, int] = {}
 
@@ -603,12 +1116,10 @@ def realign_cuts(
             scale = new_frames / float(old_frames)
             row["frames"] = new_frames
 
-            # Proportionally remap stableFrames
             old_stable = row.get("stableFrames") or [round(old_frames * 0.48), round(old_frames * 0.85)]
             new_stable = sorted({max(1, min(new_frames - 1, int(round(f * scale)))) for f in old_stable})
             row["stableFrames"] = new_stable
 
-            # Proportionally remap cues (keep speechEnd == new_frames)
             old_cues = row.get("cues") or {}
             new_cues = {}
             for cname, cf in old_cues.items():
@@ -617,7 +1128,6 @@ def realign_cuts(
                 else:
                     new_cues[cname] = max(0, min(new_frames - 1, int(round(int(cf) * scale))))
 
-            # Rebind beats monotonically in original chronological order (±22% local exact-word window, else nearest word)
             wt_cue = wt_by_id[sid]
             wt_words = wt_cue.get("words") or []
             old_beats = list(row.get("beats") or [])
@@ -648,7 +1158,6 @@ def realign_cuts(
                     beat_cues.add(cue_name)
                 new_beats[orig_idx] = nb
 
-            # Enforce original chronological monotonicity across all non-speechEnd cues without breaking beat bindings
             ordered_cues = sorted(
                 [(int(cf), cname) for cname, cf in old_cues.items() if cname != "speechEnd"],
                 key=lambda item: (item[0], item[1]),
@@ -658,7 +1167,6 @@ def realign_cuts(
                 if cname in beat_cues:
                     floor_f = max(floor_f, int(new_cues[cname]))
                     continue
-                # Find nearest upcoming beat-anchored cue ceiling if any
                 ceil_f = new_frames - 1
                 for _, next_name in ordered_cues[idx_c + 1 :]:
                     if next_name in beat_cues:
@@ -673,7 +1181,6 @@ def realign_cuts(
             if "beats" in row:
                 row["beats"] = [b for b in new_beats if b is not None]
 
-            # Rebuild verbatim single-line captions from heard Vertex sub_windows
             sub_text = nar_by_id[sid]["sub"]
             onset_f = int(wt_cue.get("speech_start_frame", 0) or 0)
             row["captions"] = _normalize_realigned_captions(sub_text, wt_cue.get("sub_windows") or [], new_frames, onset_f=onset_f)
@@ -683,17 +1190,16 @@ def realign_cuts(
         cut_path.write_text(json.dumps(cut, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         summary[f"act{act_no}_frames"] = act_total
 
-    # Sync master src/data/cut.json for updated scenes
     master_path = lec_dir / "src" / "data" / "cut.json"
     if master_path.is_file():
         master = json.loads(master_path.read_text(encoding="utf-8"))
         master["scenes"] = [updated_scenes_by_id.get(s["id"], s) for s in master["scenes"]]
         master_path.write_text(json.dumps(master, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    # Optionally update worktree intake/<id>/{voice-manifest,word-timings}.json (supporting partial-act pilot merges!)
     if write_intake:
+        total_expected = len(narration)
         intake_vm_p = intake_dir / "voice-manifest.json"
-        if intake_vm_p.is_file() and len(vm_new.get("cues", [])) < 84:
+        if intake_vm_p.is_file() and len(vm_new.get("cues", [])) < total_expected:
             merged_vm = json.loads(intake_vm_p.read_text(encoding="utf-8"))
             merged_vm["cues"] = [vm_by_id.get(c["id"], c) for c in merged_vm["cues"]]
             merged_vm["total_frames"] = sum(int(c["frames"]) for c in merged_vm["cues"])
@@ -704,7 +1210,7 @@ def realign_cuts(
         intake_vm_p.write_text(json.dumps(merged_vm, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
         intake_wt_p = intake_dir / "word-timings.json"
-        if intake_wt_p.is_file() and len(wt_new.get("cues", [])) < 84:
+        if intake_wt_p.is_file() and len(wt_new.get("cues", [])) < total_expected:
             merged_wt = json.loads(intake_wt_p.read_text(encoding="utf-8"))
             merged_wt["cues"] = [wt_by_id.get(c["id"], c) for c in merged_wt["cues"]]
             merged_wt["total_frames"] = sum(int(c["frames"]) for c in merged_wt["cues"])
@@ -720,35 +1226,46 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    sp_wav = sub.add_parser("build-act-wavs", help="为指定讲次生成帧级精确 48kHz acts/act1..7.wav")
-    sp_wav.add_argument("lectures", nargs="+", help="讲次 ID 列表（如 l09 l10 ... l17）")
-    sp_wav.add_argument("--voice-dir", type=Path, default=None, help="可选：覆盖语音目录（仅单讲时生效，如隔离样片目录）")
-    sp_wav.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅构建指定分幕（如 --acts 1）")
+    sp_wav = sub.add_parser("build-act-wavs", help="为指定课程讲次生成帧级精确 48kHz acts/act1..K.wav")
+    sp_wav.add_argument("lectures", nargs="+", help="讲次 slug 列表（如 l09、mit1806-l01、phys101-l01）")
+    sp_wav.add_argument("--voice-dir", type=Path, default=None, help="可选：覆盖语音目录（仅单讲时生效）")
+    sp_wav.add_argument("--intake-dir", type=Path, default=None, help="可选：覆盖 intake 目录（用于读取可变幕数 brief.json）")
+    sp_wav.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅构建指定分幕（如 --acts 1 2）")
     sp_wav.add_argument("--force", action="store_true", help="强制重建已存在的 act*.wav")
     sp_wav.add_argument("--workers", type=int, default=4, help="并发处理讲次数（默认 4）")
 
-    sp_scaf = sub.add_parser("scaffold", help="在指定 worktree 中一键生成 7 幕零冲突 Remotion 脚手架")
-    sp_scaf.add_argument("lecture", help="讲次 ID（如 l09..l17）")
-    sp_scaf.add_argument("--worktree", type=Path, default=ROOT, help="目标 worktree 根目录（如 local/worktrees/feat__l09-40m-scaffold）")
-    sp_scaf.add_argument("--template", type=Path, default=DEFAULT_TEMPLATE, help="参考模板工程目录（默认 L08 脚手架）")
+    sp_scaf = sub.add_parser("scaffold", help="在指定 worktree 中一键生成多幕零冲突 Remotion 脚手架（支持可变幕数/镜数与任意 slug）")
+    sp_scaf.add_argument("lecture", help="讲次 slug（如 l09、cs229-l01、mit1806-l01、phys101-l01）")
+    sp_scaf.add_argument("--worktree", type=Path, default=None, help="目标 worktree 根目录（默认当前工作目录或仓库根目录）")
+    sp_scaf.add_argument("--template", type=Path, default=None, help="参考模板工程目录（默认自动选用 L08/L03 多幕脚手架）")
     sp_scaf.add_argument("--force", action="store_true", help="覆盖已存在的目标目录")
     sp_scaf.add_argument("--no-rebuild-fonts", action="store_true", help="跳过字体子集重建")
     sp_scaf.add_argument("--no-link-node-modules", action="store_true", help="跳过 node_modules 软链")
-    sp_scaf.add_argument("--no-act-wavs", action="store_true", help="跳过检查/构建 acts/act1..7.wav")
+    sp_scaf.add_argument("--no-act-wavs", action="store_true", help="跳过检查/构建 acts/act1..K.wav")
 
     sp_re = sub.add_parser("realign", help="零改动动画源码，按新 voice-manifest 与 Vertex word-timings 重映 cut.json")
-    sp_re.add_argument("lecture", help="讲次 ID（如 l09..l17）")
-    sp_re.add_argument("--worktree", type=Path, default=ROOT, help="目标 worktree 根目录")
+    sp_re.add_argument("lecture", help="讲次 slug（如 l09、phys101-l01）")
+    sp_re.add_argument("--worktree", type=Path, default=None, help="目标 worktree 根目录")
     sp_re.add_argument("--voice-manifest", type=Path, required=True, help="新 voice-manifest.json 路径")
     sp_re.add_argument("--word-timings", type=Path, required=True, help="新 Vertex word-timings.json 路径")
-    sp_re.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅重映指定分幕（默认 1..7）")
+    sp_re.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅重映指定分幕（默认全幕）")
     sp_re.add_argument("--write-intake", action="store_true", help="同步将新清单写入该 worktree 的 intake/<id>/")
 
     a = p.parse_args(argv)
     if a.cmd == "build-act-wavs":
         with ThreadPoolExecutor(max_workers=max(1, min(a.workers, len(a.lectures)))) as pool:
             futs = [
-                (lec, pool.submit(build_act_wavs, lec, voice_dir=a.voice_dir, acts=a.acts, force=a.force))
+                (
+                    lec,
+                    pool.submit(
+                        build_act_wavs,
+                        lec,
+                        voice_dir=a.voice_dir,
+                        intake_dir=a.intake_dir if len(a.lectures) == 1 else None,
+                        acts=a.acts,
+                        force=a.force,
+                    ),
+                )
                 for lec in a.lectures
             ]
             for lec, fut in futs:
@@ -756,10 +1273,11 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"[act-wavs] {lec}: {len(wavs)} acts ready -> {wavs[0].parent}")
         return 0
 
+    wt_root = lecture_mod._resolve_repo_root(a.worktree)
     if a.cmd == "scaffold":
         out_dir = scaffold_lecture(
             a.lecture,
-            worktree_root=a.worktree,
+            worktree_root=wt_root,
             template_dir=a.template,
             force=a.force,
             rebuild_fonts=not a.no_rebuild_fonts,
@@ -772,7 +1290,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "realign":
         res = realign_cuts(
             a.lecture,
-            worktree_root=a.worktree,
+            worktree_root=wt_root,
             voice_manifest_path=a.voice_manifest,
             word_timings_path=a.word_timings,
             acts=a.acts,

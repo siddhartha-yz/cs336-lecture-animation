@@ -14,7 +14,7 @@ import render_host
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL = "gpt-6.2-astra"
-DEFAULT_EFFORT = "max"
+DEFAULT_EFFORT = "high"
 DEFAULT_PR_EFFORT = "high"
 DEFAULT_SANDBOX = "workspace-write"
 DEFAULT_CLOUD_POLL_SECONDS = 20
@@ -78,9 +78,9 @@ def build_issue_prompt(issue, host_render=True, in_worktree=False, in_cloud=Fals
         "请严格遵循根目录 `AGENTS.md`：\n"
         + step1
         + step2
-        + "3. 严禁修改 `intake/<id>/` 定稿文本或已锁定的 Gemini TTS 音轨；所有镜头帧数严格遵循 `voice-manifest.json`（优先 `local/voice/<id>/`，云端回退 `intake/<id>/`）的 60fps 整数帧表，逐词/分句节拍优先直接读取纯文本 `intake/<id>/word-timings.json`；**严禁运行或加载任何本地 Whisper / PyTorch ASR 模型**（如 `whisper`、`faster-whisper`、`whisper-model`）。\n"
-        + "   - **防复发红线**：严禁在 `src/story.ts` 写入旧版 `Math.round(m.x/24)` / `m.a >= 0.45` / `|ΔsumA| >= 9.0` 硬切误判逻辑（必须复用 `src/hard-cuts.ts` 相邻帧真硬切检测）；严禁对平滑移动/扫描元素使用 `Math.round`/`Math.floor` 导致离散跳格；**严禁意译省略英文中段转折从句或尾句**，每镜须保持完整 1:1 逐句覆盖、无单条字幕 5–10s 拉伸冻结、末条字幕无早退尾空窗（`tail_gap <= 60f`）；**严禁在 `/tmp` 创建大体积抽帧/渲染临时目录**，必须使用 `local/tmp/` 并在脚本结束时清理。\n"
-        + "4. 完成前必须跑通：`python3 pipeline/lecture.py check <id>`、`python3 pipeline/check_palette.py lectures/<id>`、`python3 pipeline/check_guardrails.py lectures/<id>`、`python3 -m unittest discover -s pipeline/tests`、`npm run typecheck`、`npm run check:frames`（已内置 `lint:visuals` 与并行分幕帧钟校验，无需重复单跑 `lint:visuals`）。\n"
+        + "3. 严禁修改 `intake/<id>/` 定稿文本或已锁定的 Gemini TTS 音轨；所有镜头帧数严格遵循 `voice-manifest.json`（优先 `local/voice/<id>/`，云端回退 `intake/<id>/`）的 60fps 整数帧表，逐词/分句节拍优先直接读取纯文本 `intake/<id>/word-timings.json`（若存在预切片 `act<k>-brief.md` 则直接读该切片简报，免通读整讲大文件）；**严禁运行或加载任何本地 Whisper / PyTorch ASR 模型**（如 `whisper`、`faster-whisper`、`whisper-model`）；**彻底离线禁搜：严禁调用 web / arXiv / GitHub 搜索工具，严禁末尾自写 PIL 拼图或 `view_image` 循环看图脚本**。\n"
+        + "   - **防复发与金标红线（`#345`/`#346`/`#449`）**：严禁在 `src/story.ts` 写入旧版 `Math.round(m.x/24)` / `m.a >= 0.45` / `|ΔsumA| >= 9.0` 硬切误判逻辑（必须复用 `src/hard-cuts.ts` 相邻帧真硬切检测）；严禁对平滑移动/扫描元素使用 `Math.round`/`Math.floor` 导致离散跳格；**`#345` 画面 `.ts` 内一切小数、百分比、容量与模型规模必须使用自然阿拉伯数字（如 `0.98`、`7B`、`25%`、`372 TB`，严禁写成 `零点九八`、`七 B`、`百分之二十五`、`八成零二` 等汉字拼数）**；**严禁意译省略英文中段转折从句或尾句**，每镜须保持完整 1:1 逐句覆盖、零首尾空格、无单条字幕 5–10s 拉伸冻结、末条字幕无早退尾空窗（`tail_gap <= 60f`）；**严禁在 `/tmp` 创建大体积抽帧/渲染临时目录**，必须使用 `local/tmp/` 并在脚本结束时清理。\n"
+        + "4. 完成前必须跑通：`python3 pipeline/lecture.py check <id>`、`python3 pipeline/check_palette.py lectures/<id>`、`python3 pipeline/check_guardrails.py --strict-sub-coverage --strict-gold lectures/<id>`、`python3 -m unittest discover -s pipeline/tests`、`npm run typecheck`、`npm run check:frames`（已内置 `lint:visuals` 与并行分幕帧钟校验，无需重复单跑 `lint:visuals`）。\n"
         + render_step
         + git_step
         + "--- Issue 正文 ---\n"
@@ -125,8 +125,8 @@ def build_pr_rework_prompt(pr, host_render=True, in_worktree=False, in_cloud=Fal
         f"链接：{pr.get('url', '')}\n\n"
         "请严格遵循根目录 `AGENTS.md`：\n"
         f"1. 在分支 `{pr.get('headRefName', '')}` 上逐条修复下方最新 Review 中的所有 Blocking 问题；只修坏镜和相邻接点，不破坏已验收镜头，不改动 `intake/` 或锁定音轨；逐词节拍直接读 `intake/<id>/word-timings.json`，**严禁加载本地 Whisper / PyTorch ASR 模型**。\n"
-        "   - **防复发红线**：保留 `src/hard-cuts.ts` 相邻帧真硬切检测（严禁回退 24px 网格桶 / `m.a >= 0.45` 误判）；平滑移动/扫描元素禁用 `Math.round`/`Math.floor` 导致跳格；**严禁意译省略英文中段转折从句或尾句**，每镜须保持 1:1 逐句覆盖、无单条字幕 5–10s 拉伸冻结、末条字幕覆盖至有效尾音（`tail_gap <= 60f`）；**严禁在 `/tmp` 创建大体积抽帧/渲染临时目录**，必须使用 `local/tmp/` 并在脚本结束时清理。\n"
-        "2. 重新跑通本地门禁（`lecture.py check`、`check_palette.py`、`check_guardrails.py`、`unittest`、`typecheck`、`npm run check:frames`，已内置 `lint:visuals` 无需重复单跑）。\n"
+        "   - **防复发与金标红线（`#345`/`#346`）**：保留 `src/hard-cuts.ts` 相邻帧真硬切检测（严禁回退 24px 网格桶 / `m.a >= 0.45` 误判）；平滑移动/扫描元素禁用 `Math.round`/`Math.floor` 导致跳格；**`#345` 画面 `.ts` 数字一律用自然阿拉伯数字（严禁汉字拼数如 `零点九八`、`七 B`、`百分之xx`）**；**严禁意译省略英文中段转折从句或尾句**，每镜须保持 1:1 逐句覆盖、零首尾空格、无单条字幕 5–10s 拉伸冻结、末条字幕覆盖至有效尾音（`tail_gap <= 60f`）；**彻底离线禁搜 arXiv/GitHub，严禁末尾写 PIL/`view_image` 看图循环**；**严禁在 `/tmp` 创建大体积抽帧/渲染临时目录**，必须使用 `local/tmp/` 并在脚本结束时清理。\n"
+        "2. 重新跑通本地门禁（`lecture.py check`、`check_palette.py`、`check_guardrails.py --strict-sub-coverage --strict-gold`、`unittest`、`typecheck`、`npm run check:frames`，已内置 `lint:visuals` 无需重复单跑）。\n"
         + render_step
         + git_step
         + "--- 最新 Review 意见 ---\n"
@@ -205,7 +205,7 @@ def build_codex_command(
     model=DEFAULT_MODEL,
     effort=DEFAULT_EFFORT,
     sandbox=DEFAULT_SANDBOX,
-    allow_network=True,
+    allow_network=False,
     output_file=None,
     codex_bin="codex",
     workdir=ROOT,
@@ -226,8 +226,8 @@ def build_codex_command(
         str(workdir),
     ]
     if sandbox == "workspace-write":
-        if allow_network:
-            cmd += ["-c", "sandbox_workspace_write.network_access=true"]
+        net_val = "true" if allow_network else "false"
+        cmd += ["-c", f"sandbox_workspace_write.network_access={net_val}"]
         if Path(workdir).resolve() != Path(root).resolve():
             cmd += ["--add-dir", str(Path(root) / ".git"), "--add-dir", str(Path(root) / "local")]
     if output_file is not None:
@@ -420,9 +420,11 @@ def main():
     target.add_argument("--issue", type=int, help="派发给 Codex 的 GitHub Issue 编号")
     target.add_argument("--pr", type=int, help="需要返工的 GitHub PR 编号")
     p.add_argument("--model", default=DEFAULT_MODEL, help=f"Codex 模型（默认 {DEFAULT_MODEL}）")
-    p.add_argument("--effort", default=None, choices=VALID_EFFORTS, help=f"推理档位（默认 --issue 用 {DEFAULT_EFFORT}，--pr 局部返工用 {DEFAULT_PR_EFFORT}）")
+    p.add_argument("--effort", default=None, choices=VALID_EFFORTS, help=f"推理档位（默认 {DEFAULT_EFFORT}，复杂几何返工可传 --effort max）")
     p.add_argument("--sandbox", default=DEFAULT_SANDBOX, choices=("read-only", "workspace-write", "danger-full-access"))
-    p.add_argument("--no-network", action="store_true", help="禁止 workspace-write 沙箱联网（默认允许以支持 gh/git push）")
+    net_grp = p.add_mutually_exclusive_group()
+    net_grp.add_argument("--allow-network", action="store_true", help="显式允许 workspace-write 沙箱联网（默认关闭以杜绝搜 arXiv 耗额）")
+    net_grp.add_argument("--no-network", action="store_true", help="显式禁止沙箱联网（现已是默认行为，保留兼容）")
     p.add_argument("--worktree", help="在 local/worktrees/<branch> 下使用隔离 Git worktree 并发运行或接收云端 diff（如 feat/l01-40m-act3）")
     p.add_argument("--cloud", action="store_true", help="强制提交到 OpenAI Codex Cloud 云端容器执行（当 .env 或环境已设 CODEX_CLOUD_ENV 时默认自动走云端）")
     p.add_argument("--local", action="store_true", help="强制在本地 Codex CLI 执行（覆盖 .env/环境变量中的 CODEX_CLOUD_ENV 自动云端路由）")
@@ -509,7 +511,7 @@ def main():
             model=a.model,
             effort=resolved_effort,
             sandbox=a.sandbox,
-            allow_network=not a.no_network,
+            allow_network=bool(a.allow_network and not a.no_network),
             output_file=out_file,
             codex_bin=codex_bin or "codex",
             workdir=workdir,

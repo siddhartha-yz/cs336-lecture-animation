@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Prepare a lecture intake and a native Remotion project; no GPU work is started."""
+"""Prepare a course lecture intake and a native Remotion project; no GPU work is started."""
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -13,8 +14,21 @@ import check_guardrails
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "production/cs336-lecture-animation"
 EXAMPLE = ROOT / "pipeline/example-intake"
-IDENT = re.compile(r"l(0[1-9]|[1-9]\d*)(?:-(upper|lower))?\Z")
-FORMATS = {"master": (40, 48), "engineering": (16, 20), "derivation": (22, 26)}
+IDENT = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
+COURSE_RE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
+LEGACY_CS336_RE = re.compile(r"l(0[1-9]|[1-9]\d*)(?:-(upper|lower))?\Z")
+LEGACY_CS336_ZERO_RE = re.compile(r"l0+(?:-(?:upper|lower))?\Z")
+COURSE_EP_ZERO_RE = re.compile(r"([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)-(?:l|lec|lecture|ep|ch|unit|part|w|m)?0+(?:-(?:upper|lower))?\Z")
+COURSE_EP_RE = re.compile(r"([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)-(?:l|lec|lecture|ep|ch|unit|part|w|m)?0*([1-9]\d*)(?:-(?:upper|lower))?\Z")
+FORMATS = {
+    "master": (40, 48),
+    "engineering": (16, 20),
+    "derivation": (22, 26),
+    "standard": (25, 38),
+    "short": (10, 16),
+    "extended": (48, 65),
+}
+SOURCE_MODES = ("transcript", "curated", "legacy")
 TTS_ENGINES = ("gemini", "drama3")
 GEMINI_VOICE = re.compile(r"gemini:[A-Z][a-zA-Z0-9_-]{1,30}\Z")
 DEFAULT_GEMINI_VOICE = "gemini:Orus"
@@ -26,11 +40,56 @@ TEMPLATE_PLACEHOLDERS = {
 }
 
 
-def lecture_number(ident):
-    m = IDENT.fullmatch(ident)
-    if not m:
-        raise ValueError("讲次号使用 l16、l15-upper 或 l15-lower")
-    return int(m[1])
+def parse_slug(ident: str) -> tuple[str, int]:
+    """Parse a flat lecture slug into (course_code, lecture_number)."""
+    if not isinstance(ident, str) or not IDENT.fullmatch(ident):
+        raise ValueError(
+            f"无效的课程讲次 slug：{ident!r}（请使用小写字母/数字与连字符，如 l09、cs229-l01、mit1806-l01、phys101-02、bio-cell-intro）"
+        )
+    if LEGACY_CS336_ZERO_RE.fullmatch(ident) or COURSE_EP_ZERO_RE.fullmatch(ident):
+        raise ValueError(f"讲次编号须为正整数（>=1）：{ident!r}")
+    m_legacy = LEGACY_CS336_RE.fullmatch(ident)
+    if m_legacy:
+        return "cs336", int(m_legacy.group(1))
+    m_ep = COURSE_EP_RE.fullmatch(ident)
+    if m_ep:
+        return m_ep.group(1), int(m_ep.group(2))
+    course = ident.split("-", 1)[0]
+    return course, 1
+
+
+def course_code(ident: str, explicit_course: str | None = None) -> str:
+    default_course, _ = parse_slug(ident)
+    if explicit_course is None or not str(explicit_course).strip():
+        return default_course
+    c = str(explicit_course).strip().lower()
+    if not COURSE_RE.fullmatch(c):
+        raise ValueError(f"无效的 course 标识：{explicit_course!r}（示例：cs336、mit1806、phys101、econ-gt）")
+    return c
+
+
+def lecture_number(ident: str) -> int:
+    return parse_slug(ident)[1]
+
+
+def resolve_duration_bounds(brief: dict) -> tuple[float, float]:
+    fmt = brief.get("format")
+    if fmt not in FORMATS:
+        raise ValueError(f"不支持的时长规格 format={fmt!r}（可选：{', '.join(FORMATS)}）")
+    custom = brief.get("duration_minutes")
+    if custom is None:
+        lo, hi = FORMATS[fmt]
+        return float(lo), float(hi)
+    if (
+        not isinstance(custom, (list, tuple))
+        or len(custom) != 2
+        or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(float(x)) for x in custom)
+    ):
+        raise ValueError(f"duration_minutes 必须是长度为 2 的有限正数区间 [min, max]，当前：{custom!r}")
+    lo, hi = float(custom[0]), float(custom[1])
+    if lo <= 0 or hi < lo or hi > 240:
+        raise ValueError(f"duration_minutes 区间不合法 [{lo}, {hi}]（需满足 0 < min <= max <= 240）")
+    return lo, hi
 
 
 def script(name, *args):
@@ -50,18 +109,47 @@ def valid_voice(engine, voice):
     return False
 
 
-def new(ident, dir, title, format, tts_engine="gemini", voice=None, no_music=False, source_mode="transcript"):
-    k = lecture_number(ident)
+def new(
+    ident,
+    dir,
+    title,
+    format,
+    tts_engine="gemini",
+    voice=None,
+    no_music=False,
+    source_mode="transcript",
+    *,
+    course=None,
+    course_title=None,
+    subject=None,
+    persona=None,
+    acts=None,
+    scenes_per_act=None,
+    lecture=None,
+    duration_minutes=None,
+):
+    inferred_course, inferred_k = parse_slug(ident)
+    resolved_course = course_code(ident, course)
+    k = inferred_k if lecture is None else int(lecture)
+    if isinstance(lecture, bool) or k < 1:
+        raise ValueError("讲次编号必须为正整数（>=1）")
+    if LEGACY_CS336_RE.fullmatch(ident) and k != inferred_k:
+        raise ValueError(f"{ident}: CS336 标准讲次号必须与 slug 一致（期望 {inferred_k}，收到 {k}）")
     if not title.strip():
         raise ValueError("片名不能为空")
+    if format not in FORMATS:
+        raise ValueError(f"不支持的 format：{format!r}（可选：{', '.join(FORMATS)}）")
     if tts_engine not in TTS_ENGINES:
         raise ValueError(f"不支持的 TTS 引擎：{tts_engine}")
+    if source_mode not in SOURCE_MODES:
+        raise ValueError(f"不支持的 source_mode：{source_mode!r}（可选：{', '.join(SOURCE_MODES)}）")
     resolved_voice = voice or (DEFAULT_GEMINI_VOICE if tts_engine == "gemini" else "科普声音")
     if not valid_voice(tts_engine, resolved_voice):
         raise ValueError(f"{ident}: voice「{resolved_voice}」与引擎 {tts_engine} 不匹配")
-    dir.mkdir(exist_ok=False)
+
     brief = {
         "id": ident,
+        "course": resolved_course,
         "lecture": k,
         "title": title,
         "format": format,
@@ -74,6 +162,25 @@ def new(ident, dir, title, format, tts_engine="gemini", voice=None, no_music=Fal
         "source_mode": source_mode,
         "status": "draft",
     }
+    if course_title and str(course_title).strip():
+        brief["course_title"] = str(course_title).strip()
+    if subject and str(subject).strip():
+        brief["subject"] = str(subject).strip()
+    if persona and str(persona).strip():
+        brief["speaker_persona"] = str(persona).strip()
+    if acts is not None:
+        if isinstance(acts, bool) or int(acts) < 1:
+            raise ValueError("--acts 必须为正整数")
+        brief["acts"] = int(acts)
+    if scenes_per_act is not None:
+        if isinstance(scenes_per_act, bool) or int(scenes_per_act) < 1:
+            raise ValueError("--scenes-per-act 必须为正整数")
+        brief["scenes_per_act"] = int(scenes_per_act)
+    if duration_minutes is not None:
+        brief["duration_minutes"] = [float(duration_minutes[0]), float(duration_minutes[1])]
+        resolve_duration_bounds(brief)
+
+    dir.mkdir(exist_ok=False)
     put(dir, "brief.json", brief)
     put(dir, "narration.json", [])
     if source_mode == "transcript":
@@ -139,22 +246,49 @@ def sync_manifest(ident, intake_dir, src_manifest=None):
     return dst
 
 
+def _validate_structure_fields(ident: str, b: dict) -> None:
+    if "course" in b and b["course"] is not None:
+        course_code(ident, b["course"])
+    if "acts" in b and b["acts"] is not None:
+        if isinstance(b["acts"], bool) or not isinstance(b["acts"], int) or b["acts"] < 1:
+            raise ValueError(f"{ident}: brief.acts 必须为正整数，当前：{b['acts']!r}")
+    if "scenes_per_act" in b and b["scenes_per_act"] is not None:
+        if isinstance(b["scenes_per_act"], bool) or not isinstance(b["scenes_per_act"], int) or b["scenes_per_act"] < 1:
+            raise ValueError(f"{ident}: brief.scenes_per_act 必须为正整数，当前：{b['scenes_per_act']!r}")
+    if "act_scene_counts" in b and b["act_scene_counts"] is not None:
+        asc = b["act_scene_counts"]
+        if not isinstance(asc, list) or not asc or any(isinstance(x, bool) or not isinstance(x, int) or x < 1 for x in asc):
+            raise ValueError(f"{ident}: brief.act_scene_counts 必须为非空正整数列表，当前：{asc!r}")
+        if b.get("acts") is not None and len(asc) != int(b["acts"]):
+            raise ValueError(f"{ident}: brief.act_scene_counts 长度 ({len(asc)}) 与 acts ({b['acts']}) 不一致")
+
+
 def check(ident, dir, draft_ok=False):
-    k = lecture_number(ident)
+    _, k = parse_slug(ident)
     b = read(dir / "brief.json")
     engine = b.get("tts_engine", "drama3")
     source_mode = b.get("source_mode", "transcript" if engine == "gemini" else "legacy")
+    lec_val = b.get("lecture")
+    is_legacy_cs336 = bool(LEGACY_CS336_RE.fullmatch(ident))
+    valid_lec = (
+        (not isinstance(lec_val, bool) and isinstance(lec_val, int) and lec_val == k)
+        if is_legacy_cs336
+        else (not isinstance(lec_val, bool) and isinstance(lec_val, int) and lec_val >= 1)
+    )
     if (
         b.get("id") != ident
-        or b.get("lecture") != k
+        or not valid_lec
         or not str(b.get("title", "")).strip()
         or b.get("format") not in FORMATS
         or b.get("fps") != 60
         or engine not in TTS_ENGINES
-        or source_mode not in ("transcript", "legacy")
+        or source_mode not in SOURCE_MODES
         or not valid_voice(engine, b.get("voice"))
     ):
         raise ValueError(f"{ident}: 检查 brief 的讲次、片名、类型、60fps、tts_engine、source_mode 与音色")
+    resolve_duration_bounds(b)
+    _validate_structure_fields(ident, b)
+
     required_files = ["narration.json", "storyboard.md", "sources.md", "music.json"]
     if source_mode == "transcript":
         required_files.append("transcript.md")
@@ -169,6 +303,8 @@ def check(ident, dir, draft_ok=False):
     doc_files = ["storyboard.md", "sources.md"]
     if source_mode == "transcript":
         doc_files.append("transcript.md")
+    elif source_mode == "curated" and (dir / "transcript.md").is_file():
+        doc_files.append("transcript.md")
     for name in doc_files:
         doc = (dir / name).read_text(encoding="utf-8")
         body_lines = [x.strip() for x in doc.splitlines()[1:] if x.strip() and not x.lstrip().startswith("#")]
@@ -176,9 +312,20 @@ def check(ident, dir, draft_ok=False):
             raise ValueError(f"{ident}: {name} 没有实际正文（仍是空白或初始占位模板）")
     check_score(read(dir / "music.json"))
     script("prepare_narration.py", dir / "narration.json")
+    nar_rows = read(dir / "narration.json")
+    if b.get("act_scene_counts") is not None and sum(b["act_scene_counts"]) != len(nar_rows):
+        raise ValueError(
+            f"{ident}: brief.act_scene_counts 总和 ({sum(b['act_scene_counts'])}) 与 narration.json 条数 ({len(nar_rows)}) 不一致"
+        )
+    if b.get("acts") is not None and b.get("scenes_per_act") is not None and b.get("act_scene_counts") is None:
+        expected_total = int(b["acts"]) * int(b["scenes_per_act"])
+        if len(nar_rows) != expected_total:
+            raise ValueError(
+                f"{ident}: acts × scenes_per_act ({b['acts']}×{b['scenes_per_act']}={expected_total}) 与 narration.json 条数 ({len(nar_rows)}) 不一致"
+            )
     sb_text = (dir / "storyboard.md").read_text(encoding="utf-8")
     sb_cues = STORYBOARD_CUE_RE.findall(sb_text)
-    nar_cues = [c["id"] for c in read(dir / "narration.json")]
+    nar_cues = [c["id"] for c in nar_rows]
     if sb_cues and len(sb_cues) == len(nar_cues) and sb_cues != nar_cues:
         mismatch = next((i + 1, a, s) for i, (a, s) in enumerate(zip(nar_cues, sb_cues)) if a != s)
         raise ValueError(f"{ident}: storyboard.md 第 {mismatch[0]} 镜 ID ({mismatch[2]!r}) 与 narration.json ({mismatch[1]!r}) 不一致")
@@ -231,7 +378,7 @@ def _resolve_repo_root(explicit_root: Path | None = None) -> Path:
     return ROOT
 
 
-def main():
+def main(argv: list[str] | None = None):
     p = argparse.ArgumentParser(description=__doc__)
     rs = p.add_subparsers(dest="action", required=True)
     for act in ("new", "check", "bootstrap", "voice-queue", "sync-manifest", "check-all"):
@@ -247,15 +394,23 @@ def main():
             c.add_argument("--no-music", action="store_true", help="暂不使用本地配乐（写入 mode=none）")
             c.add_argument(
                 "--source-mode",
-                choices=("transcript", "legacy"),
+                choices=SOURCE_MODES,
                 default="transcript",
-                help="默认 transcript（要求提供真实课堂原录 transcript.md）",
+                help="默认 transcript（课堂实录）；无录像课程可选 curated（一手教材/论文精编，sources.md+storyboard.md 必填）",
             )
+            c.add_argument("--course", default=None, help="可选：覆盖课程代号（默认从 slug 自动推断，如 l09->cs336, mit1806-l01->mit1806）")
+            c.add_argument("--course-title", default=None, help="可选：课程全称（如 'MIT 18.06 Linear Algebra'）")
+            c.add_argument("--subject", default=None, help="可选：学科领域（如 mathematics / physics / biology / economics / chemistry / engineering / humanities / cs）")
+            c.add_argument("--persona", default=None, help="可选：自定义讲者人设（写入 brief.speaker_persona）")
+            c.add_argument("--acts", type=int, default=None, help="可选：分幕数量（默认 7，支持任意正整数如 4）")
+            c.add_argument("--scenes-per-act", type=int, default=None, help="可选：每幕镜数（默认 12，支持任意正整数如 6 或 8）")
+            c.add_argument("--lecture", type=int, default=None, help="可选：覆盖讲次序号（默认从 slug 尾号解析，无尾号时默认 1）")
+            c.add_argument("--duration-minutes", type=float, nargs=2, metavar=("MIN", "MAX"), default=None, help="可选：自定义目标成片时长区间 [min, max] 分钟")
         if act == "voice-queue":
             c.add_argument("--out", required=True, type=Path)
         if act == "sync-manifest":
             c.add_argument("--src", type=Path, help="源 voice-manifest.json 路径（默认 local/voice/<id>/voice-manifest.json）")
-    a = p.parse_args()
+    a = p.parse_args(argv)
     repo_root = _resolve_repo_root(a.root)
     try:
         if a.action == "check-all":
@@ -264,7 +419,7 @@ def main():
                 if d.is_dir():
                     check(d.name, d, draft_ok=True)
             return
-        lecture_number(a.id)
+        parse_slug(a.id)
         intake = repo_root / "intake" / a.id
         if a.action == "new":
             new(
@@ -276,6 +431,14 @@ def main():
                 voice=a.voice,
                 no_music=a.no_music,
                 source_mode=a.source_mode,
+                course=a.course,
+                course_title=a.course_title,
+                subject=a.subject,
+                persona=a.persona,
+                acts=a.acts,
+                scenes_per_act=a.scenes_per_act,
+                lecture=a.lecture,
+                duration_minutes=a.duration_minutes,
             )
             return
         if a.action == "sync-manifest":
@@ -289,7 +452,8 @@ def main():
         if a.action == "bootstrap":
             target = repo_root / "lectures" / a.id
             bootstrap(brief, target)
-            print(f"项目已生成。把示范换成本讲实际内容；{brief['format']} 成片目标 {FORMATS[brief['format']]} 分钟。")
+            bounds = resolve_duration_bounds(brief)
+            print(f"项目已生成。把示范换成本讲实际内容；{brief['format']} 成片目标 {bounds} 分钟。")
         elif a.action == "voice-queue":
             script("prepare_narration.py", intake / "narration.json", "--out", a.out)
             if brief.get("tts_engine", "drama3") == "drama3":

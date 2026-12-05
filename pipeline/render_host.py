@@ -16,9 +16,13 @@ except ImportError:  # pragma: no cover
 ROOT = Path(__file__).resolve().parents[1]
 RENDER_LOCK_PATH = Path("/tmp/cs336-host-render.lock")
 DEFAULT_NATIVE_WORKERS = 2
-ACT_BRANCH_RE = re.compile(r"(?:^|/|\b)(l\d{2}(?:-(?:upper|lower))?)[-_](?:\d+m[-_])?act(\d+)\b", re.I)
-ACT_TITLE_RE = re.compile(r"\b(L\d{2}(?:-(?:upper|lower))?)\b.*?\bAct\s*(\d+)\s*(?:/\s*\d+|\b)", re.I)
-LEC_RE = re.compile(r"\b(l\d{2}(?:-(?:upper|lower))?)\b", re.I)
+ACT_BRANCH_RE = re.compile(
+    r"(?:^|/)(?:feat|fix|chore)[/_]+([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)[-_](?:\d+m[-_])?(?:gold[-_])?act(\d+)\b"
+    r"|(?:^|/|\b)(l\d{2}(?:-(?:upper|lower))?)[-_](?:\d+m[-_])?act(\d+)\b",
+    re.I,
+)
+ACT_TITLE_RE = re.compile(r"\b([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\b.*?\bAct\s*(\d+)\s*(?:/\s*\d+|\b)", re.I)
+LEC_RE = re.compile(r"\b(l\d{2}(?:-(?:upper|lower))?|[a-z][a-z0-9]+-(?:l|lec|ep)?\d{1,3})\b", re.I)
 
 
 def _rw_device(path: str) -> bool:
@@ -121,7 +125,9 @@ def infer_render_target(*hints: str, root: Path = ROOT, worktree: str | None = N
     joined = " | ".join(h for h in hints if h)
     m_branch = ACT_BRANCH_RE.search(joined)
     if m_branch:
-        return {"lecture": m_branch.group(1).lower(), "kind": "act", "act": int(m_branch.group(2))}
+        lec = (m_branch.group(1) or m_branch.group(3)).lower()
+        act_no = int(m_branch.group(2) or m_branch.group(4))
+        return {"lecture": lec, "kind": "act", "act": act_no}
     m_title = ACT_TITLE_RE.search(joined)
     if m_title:
         lec = m_title.group(1).lower()
@@ -187,10 +193,15 @@ def build_render_env(
     workers = concurrency or default_concurrency(base_env)
     env = build_gpu_env(base_env=base_env, concurrency=workers, root=root, create_tmp=create_tmp)
     env["CS336_RENDER_ENGINE"] = engine
+    caller_nw = env.get("ANIM_NATIVE_WORKERS") or env.get("CS336_NATIVE_WORKERS")
     if native_workers is not None and native_workers >= 1:
-        env["CS336_NATIVE_WORKERS"] = str(native_workers)
+        resolved_nw = str(native_workers)
+    elif caller_nw and str(caller_nw).isdigit() and int(caller_nw) >= 1:
+        resolved_nw = str(caller_nw)
     else:
-        env.setdefault("CS336_NATIVE_WORKERS", str(DEFAULT_NATIVE_WORKERS))
+        resolved_nw = str(DEFAULT_NATIVE_WORKERS)
+    env["CS336_NATIVE_WORKERS"] = resolved_nw
+    env["ANIM_NATIVE_WORKERS"] = resolved_nw
     if skip_check:
         env["CS336_SKIP_CHECK"] = "1"
     return env
@@ -244,11 +255,12 @@ def render_target(
         cmd = ["npm", "run", npm_script]
         if out_mp4 is not None:
             resolved_out = str(Path(out_mp4).resolve())
-            # Legacy scripts (render:pilot, render:act1, render:act2-3, render:act4, render:full) take [voice-dir] [output.mp4]
+            has_40m_master = (lec_dir / "scripts" / "render-40m-master.mjs").is_file()
+            # Legacy scripts (render:pilot, render:act1, render:act2-3, render:act4, render:full on non-40m L01) take [voice-dir] [output.mp4]
             if npm_script == "render:pilot":
                 voice_dir = str((root / "local" / "voice" / f"{lec}-pilot").resolve())
                 cmd += ["--", voice_dir, resolved_out]
-            elif npm_script in ("render:act1", "render:act2-3", "render:act4", "render:full"):
+            elif not has_40m_master and npm_script in ("render:act1", "render:act2-3", "render:act4", "render:full"):
                 voice_dir = str((root / "local" / "voice" / lec).resolve())
                 cmd += ["--", voice_dir, resolved_out]
             else:
