@@ -1,0 +1,28 @@
+# L10 Gold Act 1 Review (R1 — APPROVED)
+
+- **Branch / Commit**: `feat/l10-gold-act1` @ `bfab80c`
+- **Render**: `local/renders/l10/l10-40m-act1-bgm.mp4` (`1920x1080 @ 60fps`, `22,061 frames` / `367.683s`, exact match to `voice-manifest.json`, `start_time=0.000000`)
+- **AV Sync & Audio**:
+  - `AV Δ = 25.33ms` (1.5f AAC end-padding, zero drift)
+  - Loudness: `-16.8 LUFS`, `LRA = 3.4 LU`
+  - Question Hold (`s08`, `missing_sequence_axis`): headroom **`20.4 dB`** (`-20.4 dB` speech vs `-40.8 dB` hold window)
+  - Real-ear audit (`4/4` MP3s: `0–25s`, `125–150s`, `s08` question+hold, `310–335s`): crystal-clear `Orus` TTS, subtle PR #184 plucked piano BGM, zero cello/pumping/distortion
+- **Static & Sync Gates**:
+  - `check_palette.py`: PASS
+  - `Math.(round|floor|ceil)`: `0` occurrences in Act 1 animation source
+  - Dual Sync Audit: `pause_flags (>0.20s) = 0`, `space_bugs = 0`, `q_bugs = 0`
+- **Multimodal Pixel Inspection (`27/27` PNGs across all `12/12` scenes + `PREHOLD` + `HOLD` + `99_end`)**:
+  - Zero text collision, zero clipping, zero hard-cut ghosting, zero glyph fallback, museum-grade 3B1B visual clarity:
+    - `s01`: 3-lecture nav bar (`L09 → L10 → L11`), frozen weights padlock + autoregressive response tokens, Training One-Time vs Inference Daily Cost
+    - `s02`: 5 inference workloads + RL rollouts link
+    - `s03`: `OpenAI 8.6 T/day` vs `DeepSeek-V4 32 T total` (`32 / 8.6 ≈ 3.72 days`)
+    - `s04`: Chatbot mode vs Hidden Agentic Trace (`Think & Reason → Tool Call → Inspect & Loop`)
+    - `s05`: Closed API vs Open-Weight + 4 engines (`vLLM`, `SGLang`, `NVIDIA TensorRT-LLM`, `llama.cpp`)
+    - `s06`: `TTFT = t1 - t0` timeline
+    - `s07`: `Latency Δt (sec/token)` vs `Throughput (tokens/sec)` batching contrast
+    - `s08`: Supervised Training parallel matrix vs Inference unknown dashed `? ? ? ?` yellow slots; `PREHOLD` 0 ring, `HOLD` centered gold ring + complete question subtitle `"让我们无法再把所有待生成位置并在一起计算？"`
+    - `s09`: Causal mask on disk vs autoregressive feedback loop (`Xt-1 → Forward(t) → Xt`)
+    - `s10`: Austin et al. Scaling Book tensor contraction (`X[B,T,D] × W[D,H] = Y[B,T,H]`, contracting dim `D → Σ`)
+    - `s11`: Batching dim blue diagonal (`Paired, Not Summed`)
+    - `s12`: Full Transformer Block Shapes (`Attention` + `Gated MLP`, `decode: T = 1`)
+- **Verdict**: **APPROVED (R1)** — zero blocking defects. Ready for `@prod-even` to merge `feat/l10-gold-act1` into `feat/l10-40m-scaffold` and remove `feat__l10-gold-act1` worktree.

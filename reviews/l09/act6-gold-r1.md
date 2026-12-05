@@ -1,0 +1,28 @@
+# L09 Gold Act 6 Review (R1 — APPROVED)
+
+- **Branch / Commit**: `feat/l09-gold-act6` @ `293e145`
+- **Render**: `local/renders/l09/l09-40m-act6-bgm.mp4` (`1920x1080 @ 60fps`, `23,664 frames` / `394.400s`, exact match to `voice-manifest.json`, `start_time=0.000000`)
+- **AV Sync & Audio**:
+  - `AV Δ = 0.00ms` (exact video/audio duration `394.400000s`)
+  - Loudness: `-16.8 LUFS`, `LRA = 3.8 LU`
+  - Question Hold (`s07`, `same_compute_different_star`): headroom **`23.6 dB`** (`-18.4 dB` speech vs `-42.0 dB` hold window)
+  - Real-ear audit (`4/4` act MP3s + `4/4` cue MP3s for flagged scenes `s04`, `s07`, `s11`, `s12`): crystal-clear `Orus` TTS + whisper-quiet PR #184 plucked piano, zero cello/pumping; `s04 cap[6] @ 19.03s` verified spot-on right after brisk speaker breath (`"during fitting. | Then they project..."`), and all 3 `prop_flags` (`s07`, `s11`, `s12`) ear-verified 100% accurate.
+- **Static & Caption Gates**:
+  - `check_palette.py`: PASS
+  - `Math.(round|floor|ceil)`: `0` occurrences
+  - `frame_mismatches = 0`, `space_bugs = 0`, `q_bugs = 0`, `断词 = 0` (all 11 non-punctuation wraps break cleanly at natural Chinese phrase boundaries)
+- **Multimodal Pixel Inspection (`28/28` PNGs across all `12/12` scenes + `04p` Rosenfeld warm paper + `07_PREHOLD` + `07_HOLD` + `99_end`)**:
+  - Museum-grade 3B1B clarity across all 12 scenes — zero collision, zero clipping, zero hard-cut ghosting:
+    - `s01`: `C ≈ 6 N D FLOPs` (`2 + 4 = 6`)
+    - `s02`: `Validation Loss` vs `Training Tokens D` + `Equal D ≠ Equal FLOPs`
+    - `s03`: `Rosenfeld` joint surface `L(N,D) = E + A/N^α + B/D^β`
+    - `s04`: `Extrapolation on WikiText-103` warm paper card (`Rosenfeld et al., 2020`) + held-out extrapolation
+    - `s05`: `Tangent Minimum` (`log N + log D = log(C/6)`) + `Loss along C` U-curve
+    - `s06`: Kaplan `5.83x` vs `1.92x` bar race & shrinking `D_opt / N_opt ∝ C^(0.27-0.73)`
+    - `s07`: `GPT-3 / Gopher 280B / MT-NLG` fixed-C question (`PREHOLD` 0 ring / `HOLD` centered gold ring + full question subtitle)
+    - `s08`: `Chinchilla Beats Gopher` (`0.656` vs `0.548` PG-19, `5.76 × 10^23 FLOPs`, `≈ 20 tokens/param`)
+    - `s09`: `Method 1: Lower Envelope` (`N ∝ C^0.50`, `D ∝ C^0.50`)
+    - `s10`: `Method 2: IsoFLOPs` (9 fixed budgets `6×10^18` to `3×10^21`)
+    - `s11`: `Quadratic Valley Fit` (`67B` vs `63B` at `Gopher Budget`)
+    - `s12`: `Method 3: Joint Surface` (`Huber(log L̂ - log L)` crisp circumflex, `N ∝ C^0.46`, `D ∝ C^0.54`, `≈ 40B`, `Tiny Gap → Growing Ratio Drift`)
+- **Verdict**: **APPROVED (R1)** — zero blocking defects. 6/7 Acts of L09 Gold now approved; ready for `@prod` to merge `feat/l09-gold-act6` into `feat/l09-40m-scaffold` and proceed to Act 7 & final assembly.

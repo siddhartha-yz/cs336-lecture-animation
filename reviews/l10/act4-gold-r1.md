@@ -1,0 +1,21 @@
+# L10 Gold Act 4 Review (R1 — APPROVED)
+
+- **Branch / Commit**: `feat/l10-gold-act4` @ `c3a184a`
+- **Render**: `local/renders/l10/l10-40m-act4-bgm.mp4` (`1920x1080 @ 60fps`, `21,432 frames` / `357.200s`, exact match to `voice-manifest.json` + 180f hold, `start_time=0.000000`)
+- **AV Sync & Audio**:
+  - `AV Δ = 16.00ms` (clean AAC end-padding, zero drift)
+  - Loudness: `-16.8 LUFS`, `LRA = 3.1 LU`
+  - Question Hold (`s08`, `which_clock_gets_better`): headroom **`22.8 dB`** (`-19.1 dB` speech vs `-41.9 dB` hold window)
+  - Real-ear audit (`4/4` act MP3s + `2/2` cue MP3s for `s09` & `s10` `prop_flags`): crisp `Orus` TTS + whisper-quiet PR #184 plucked piano, zero cello/pumping; **`pause_flags (>0.20s) = 0`**, all flagged breaks ear-verified 100% spot-on.
+- **Static & Caption Gates**:
+  - `check_palette.py`: PASS
+  - `Math.(round|floor)`: 10 occurrences, strictly integer counter readouts (`B = ...`, `tok/s`), constant `lastBatch`, and static 2-col layout grid (`Math.floor(i/2)`) — zero motion quantization
+  - `frame_mismatches = 0`, `space_bugs = 0`, `q_bugs = 0`, `断词 = 0` (all 9 non-punctuation wraps break cleanly at natural Chinese phrase boundaries)
+- **Multimodal Pixel Inspection (`31/31` PNGs across all `12/12` scenes + `s11` opening `Scaling Book` warm paper + `08_PREHOLD` + `08_HOLD` + `99_end`)**:
+  - Museum-grade 3B1B clarity across all 12 scenes — zero collision, zero clipping, zero hard-cut ghosting:
+    - `s01–s04`: `t = M/β`, `Llama 2 13B on 1×H100`, `P = 13,015,449,600 → W ≈ 26.03 GB`, `C = 838.86 MB (800 MiB)`, `Linear M = W + B·C`
+    - `s05–s07`: `t(B) = (W+B·C)/β`, `R = β/(W/B+C)` asymptote, `B = 1: 26.87 GB / 8.02 ms / 125 tok/s`
+    - `s08`: Question (`B: 1 → 64`, `79.72 GB / 80 GB`, `PREHOLD` 0 ring / `HOLD` centered gold ring + `"两只钟谁升谁降？ · How Do Both Clocks Move?"`)
+    - `s09–s10`: `Latency 8 → 23.8 ms (≈3.0× Worse)` vs `Throughput 125 → 2689 (≈21.6× Better)` + `B = 256 → 240.8 GB OOM` hitting `80 GB H100` wall short of `β/C ≈ 3,994 tok/s`
+    - `s11–s12`: **`Austin et al. · Scaling Book` warm paper card** → `M Independent Replicas (t×1, R×M)` → `Serving Triangle` (`TTFT Driven by Prefill`, `Small B vs Large B`, `Shrink KV Cache (Act 5)` bridge)
+- **Verdict**: **APPROVED (R1)** — zero blocking defects. 4/7 Acts of L10 Gold approved; ready for `@prod-even` to merge `feat/l10-gold-act4` into `feat/l10-40m-scaffold` and remove `feat__l10-gold-act4`.
