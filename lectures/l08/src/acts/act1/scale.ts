@@ -125,7 +125,7 @@ export function walls(g:Stage,b:Clock){
   });
   // The capacity plane cuts through weights alone, before gradient or Adam state is added.
   g.line([x-13,capY,x+w+10,capY],P.coral,3,limit,false,true);
-  ink(g,'10¹³ tokens',715,212,31,on(b,'tokens',32),P.gold,'center','number');
+  g.tex('10^{13}\\text{ tokens}',715,212,30,'formula',{a:on(b,'tokens',32),color:P.gold});
 }
 
 export function cliff(g:Stage,b:Clock){

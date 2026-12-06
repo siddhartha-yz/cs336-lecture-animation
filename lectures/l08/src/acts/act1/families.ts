@@ -22,7 +22,7 @@ export function roadmap(g:Stage,b:Clock){
     const lo=x-64;
     // A minibatch is partitioned across ranks. All three local operators start identical.
     const bx=mix(L+w/2+(i-1)*106,x,batch),pitch=mix(23,30,batch);
-    ink(g,['B₀','B₁','B₂'][i],x,290,33,batch,P.white,'center','formula');
+    g.tex(`B_${i}`,x,290,32,'formula',{a:batch,color:P.white});
     for(let j=0;j<4;j++)
       chip(g,bx+(j-1.5)*pitch,338,20,16,sliceColors[i],mix(.63,1,batch));
     g.line([x,365,x,418],P.green,2.5,mix(.43,1,batch),true);
@@ -34,7 +34,7 @@ export function roadmap(g:Stage,b:Clock){
     }
     ink(g,'W',x,549,29,off(b,'overlap')*.97,P.white,'center','formula');
     g.line([x,581,x,602],P.green,3,sync*(1-overlap));
-    ink(g,['W₀','W₁','W₂'][i],x,549,29,overlap,P.gold,'center','formula');
+    g.tex(`W_${i}`,x,549,28,'formula',{a:overlap,color:P.gold});
     if(i<2)signal(g,[[x,602],[left[i+1],602]],cycle(b.frame,137,i*.38),P.gold,sync*(1-overlap),6);
   });
   ink(g,'Batch B',L+w/2,290,33,off(b,'batches'),P.white,'center','formula');

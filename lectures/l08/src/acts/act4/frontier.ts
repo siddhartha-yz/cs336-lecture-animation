@@ -5,8 +5,8 @@ export const frontier: Scene = (g, b) => {
   const budget = 1 - ease(change/.5), context = ease((change-.5)/.5);
   const bound = at(b, 'bound'), box = at(b, 'focus');
   // Keep the same bound visible while the audience pushes s, then the number of FFNs.
-  text(g, '34 sbh / T', 960, 120, 58, P.gold, .86 + .14 * bound);
-  text(g, 'T ≤ 8', 1666, 122, 38, P.gold, box, 'right');
+  g.tex('\\frac{34\\,sbh}{T}', 960, 120, 44, 'formula', {color: P.gold, a: .86 + .14 * bound});
+  g.tex('T \\le 8', 1666, 122, 36, 'formula', {color: P.gold, a: box, align: 'right'});
   term(g, '单卡预算', 'HBM budget', 226, 122, 35, budget);
   term(g, '第五幕', 'Act V', 226, 122, 35, at(b, 'next'));
   for (let i = 0; i < 8; i++) {

@@ -46,14 +46,9 @@ export const overlapThreshold: Painter = (g,b) => {
   term(g,'计算通信比','Overlap threshold',214,98,44);
   axes(g);
   const math = on(b,'math'), link = on(b,'comm');
-  text(g,'ρ  =',271,294,49);
-  text(g,'T',423,245,45,P.green,.44+.56*math,'left');
-  text(g,'compute',458,260,25,P.green,.44+.56*math,'left');
-  g.line([362,296,607,296],P.white,2.4,.52+.48*on(b,'divide'),false,true);
-  text(g,'T',438,340,45,P.lightCyan,.44+.56*link,'left');
-  text(g,'comm',473,355,25,P.lightCyan,.44+.56*link,'left');
-  text(g,'FLOPs / compute rate',230,423,28,P.green,math,'left');
-  text(g,'Bytes / link bandwidth',230,471,28,P.lightCyan,link*(.50+.50*on(b,'link')),'left');
+  g.tex(`\\rho = \\frac{\\textcolor{${P.green}}{T_{\\text{compute}}}}{\\textcolor{${P.lightCyan}}{T_{\\text{comm}}}}`,440,296,42,'formula',{color:P.white,a:.55+.45*on(b,'divide'),write:on(b,'divide',44)});
+  g.tex('\\frac{\\text{FLOPs}}{\\text{compute rate}}',230,425,24,'formula',{color:P.green,a:math,align:'left'});
+  g.tex('\\frac{\\text{Bytes}}{\\text{link bandwidth}}',230,482,24,'formula',{color:P.lightCyan,a:link*(.50+.50*on(b,'link')),align:'left'});
 
   const opening = ease(b.frame/b.row.cues.roof);
   const u = mix(.08,.31,opening)+(fsdpKnee-.31)*between(b,'math','exceeds')
@@ -67,7 +62,7 @@ export const overlapThreshold: Painter = (g,b) => {
   unitLine(g,.32+.68*on(b,'unit'));
   const hinge = plotX(fsdpKnee);
   g.line([hinge,roof-19,hinge,roof-7],P.gold,2,on(b,'unit'));
-  text(g,'ρ = 1   ·   T compute = T comm',hinge,roof-56,28,P.gold,on(b,'unit'));
+  g.tex('\\rho = 1 \\;\\cdot\\; T_{\\text{compute}} = T_{\\text{comm}}',hinge,roof-56,26,'formula',{color:P.gold,a:on(b,'unit')});
   guide(g,u,fsdpKnee,P.gold,.56+.44*draw);
   // Two streams share one time origin and one scale. The exposed part is exactly the stall.
   const origin = 319, width = 207;
@@ -94,9 +89,9 @@ export const batchCrossover: Painter = (g,b) => {
   const tp = between(b,'tensor','restored'), pp = on(b,'pipe',76);
   // The same weight traffic persists as the fixed global batch is divided over more chips.
   text(g,'Matmul',222,243,29,P.white,1,'left');
-  text(g,'6 b S Ψ  FLOPs',222,304,40,P.green,on(b,'flops'),'left');
+  g.tex('6bS\\Psi\\text{ FLOPs}',222,304,36,'formula',{color:P.green,a:on(b,'flops'),align:'left'});
   text(g,'Weight traffic',222,397,29,P.white,1,'left');
-  text(g,'6 Ψ  bytes',222,454,40,P.lightCyan,on(b,'bytes'),'left');
+  g.tex('6\\Psi\\text{ bytes}',222,454,36,'formula',{color:P.lightCyan,a:on(b,'bytes'),align:'left'});
   const length = 371;
   g.data([224,347,length * ratio(u,largeBatch),16],P.green,.56+.44*on(b,'linear'));
   g.data([224,496,length,16],P.lightCyan,.56+.44*on(b,'weight'));
@@ -129,5 +124,5 @@ export const batchCrossover: Painter = (g,b) => {
     g.dot(plotX(knee),roof,6,c,a,true);
   }
   guide(g,smallBatch,tpKnee,P.green,tp);
-  text(g,'I = b S   FLOP/byte',216,812,31,P.gold,on(b,'bound'),'left');
+  g.tex('I = bS\\;\\text{FLOP/byte}',216,812,29,'formula',{color:P.gold,a:on(b,'bound'),align:'left'});
 };

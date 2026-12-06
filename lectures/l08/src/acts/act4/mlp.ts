@@ -17,23 +17,23 @@ export const naive: Scene = (g, b) => {
   text(g, 'Tensor & Sequence Parallelism', 261, 480, 43, P.lightCyan, chapter, 'left');
   term(g, '矩阵分片', 'Width sharding', 222, 112, 41, move * (1 - at(b, 'mlp')));
   term(g, '非线性屏障', 'GeLU barrier', 222, 112, 41, at(b, 'equation'));
-  text(g, 'Z = GeLU(XA) B', 1690, 112, 45, P.gold, at(b, 'equation'), 'right');
+  g.tex('Z = \\operatorname{GeLU}(XA)\\,B', 1690, 112, 42, 'formula', {color: P.gold, a: at(b, 'equation'), align: 'right', write: at(b, 'equation', 44)});
 
   const mlp = at(b, 'mlp', 80), ports = at(b, 'block', 80);
   for (const [i, color] of lanes.entries()) {
     const sign = i ? 1 : -1, y = 456 + sign * (85 + 35 * split);
     tensor(g, [x, y - 83, w, 166], 3, 6, color, 1);
-    text(g, 'A' + sub[i], x - 29, y, 38, color, move, 'right');
+    g.tex(`A_${i + 1}`, x - 29, y, 36, 'formula', {color, a: move, align: 'right'});
     const branch = ports * (.28 + .72 * at(b, 'partial'));
     g.line([540, y, 579, y], color, 2, ports, true, true);
-    text(g, 'X' + sub[i] + 'A' + sub[i], 653, y, 35, P.white, ports);
+    g.tex(`X_${i + 1} A_${i + 1}`, 653, y, 33, 'formula', {color: P.white, a: ports});
     wire(g, [[729, y], [780, y], [818, 456]], color, first, branch);
     wire(g, [[1060, 456], [1098, 456], [1135, y], [1172, y]], color, secondPass, .72 * mlp);
     tensor(g, [1192, y - 77, 192, 154], 3, 5, color, .82 * mlp);
-    text(g, 'B' + sub[i], 1288, y + sign * 107, 31, P.white, mlp);
+    g.tex(`B_${i + 1}`, 1288, y + sign * 107, 30, 'formula', {color: P.white, a: mlp});
     wire(g, [[1405, y], [1451, y], [1505, 456]], color, between(b, 'second', 'speechEnd'), mlp);
   }
-  text(g, 'XA = X₁A₁ + X₂A₂', 961, 782, 52, P.white, ports * (1 - rowCut));
+  g.tex('XA = X_1 A_1 + X_2 A_2', 961, 782, 46, 'formula', {color: P.white, a: ports * (1 - rowCut)});
   boxText(g, [884, 402, 156, 108], 'GeLU', P.green, mlp, 39);
   g.line([831, 456, 864, 456], P.white, 2, mlp, true);
   g.line([1521, 456, 1584, 456], P.white, 2, mlp, true, true);
@@ -45,18 +45,18 @@ export const naive: Scene = (g, b) => {
   }
   text(g, 'Σ', 818, 198, 43, P.coral, stall);
   text(g, 'Σ', 1505, 198, 43, P.coral, second);
-  text(g, 'GeLU(a + b) ≠ GeLU(a) + GeLU(b)', 960, 782, 51, P.coral, nonlinear);
+  g.tex('\\operatorname{GeLU}(a + b) \\neq \\operatorname{GeLU}(a) + \\operatorname{GeLU}(b)', 960, 782, 44, 'formula', {color: P.coral, a: nonlinear, write: at(b, 'gelu', 44)});
 };
 
 export const paired: Scene = (g, b) => {
   const open = between(b, 'columns', 'gelu'), local = at(b, 'gelu');
   const pair = at(b, 'pair'), row = between(b, 'rows', 'products'), sum = at(b, 'sum');
   term(g, '列切与行切', 'Megatron MLP', 222, 112, 41);
-  text(g, 'Z = GeLU(XA) B', 1690, 112, 45, P.gold, 1, 'right');
+  g.tex('Z = \\operatorname{GeLU}(XA)\\,B', 1690, 112, 42, 'formula', {color: P.gold, a: 1, align: 'right'});
   const jointY = 465;
   text(g, 'X', 228, jointY, 55, P.white);
-  text(g, 'A = [A₁ | A₂]', 490, 179, 34, P.lightCyan, pair);
-  text(g, 'B = [B₁ ; B₂]', 1219, 179, 34, P.lightCyan, at(b, 'rows'));
+  g.tex('A = [A_1 \\mid A_2]', 490, 179, 32, 'formula', {color: P.lightCyan, a: pair});
+  g.tex('B = [B_1 \\,;\\, B_2]', 1219, 179, 32, 'formula', {color: P.lightCyan, a: at(b, 'rows')});
   for (const [i, color] of lanes.entries()) {
     const sign = i ? 1 : -1, y = jointY + sign * 152 * open;
     // Clear the full shard height before bringing the two columns onto one x coordinate.
@@ -82,7 +82,7 @@ export const paired: Scene = (g, b) => {
   g.line([1504, jointY, 1587, jointY], P.gold, 3, sum, true, true);
   text(g, 'Z', 1640, jointY, 58, P.gold, sum);
   text(g, 'g · All-Reduce', 1509, 703, 30, P.gold, sum);
-  text(g, 'Y₁B₁ + Y₂B₂', 1509, 258, 33, P.white, at(b, 'products'));
+  g.tex('Y_1 B_1 + Y_2 B_2', 1509, 258, 32, 'formula', {color: P.white, a: at(b, 'products')});
   text(g, 'Shoeybi et al., 2019', 1689, 821, 21, P.white, 1, 'right', 'source');
 };
 
@@ -90,7 +90,7 @@ export const dual: Scene = (g, b) => {
   const forward = at(b, 'forward'), back = at(b, 'back'), identity = at(b, 'identity');
   term(g, '共轭算子', 'Megatron autograd', 222, 112, 41);
   text(g, 'f  ↔  g', 1690, 112, 41, P.gold, at(b, 'operators') * (1 - forward), 'right');
-  text(g, '∂L/∂X = dX₁ + dX₂', 1690, 112, 41, P.gold, at(b, 'reduce'), 'right');
+  g.tex('\\frac{\\partial L}{\\partial X} = dX_1 + dX_2', 1690, 112, 34, 'formula', {color: P.gold, a: at(b, 'reduce'), align: 'right', write: at(b, 'reduce', 44)});
   for (const reverse of [false, true]) {
     const y = reverse ? 647 : 337, sign = reverse ? -1 : 1;
     const color = reverse ? P.orange : P.green;

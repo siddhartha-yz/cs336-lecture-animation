@@ -45,7 +45,7 @@ function pipeline(g: Stage, count: number, idle: number, ready: number, mfuLabel
   const meter=120;
   g.rect([left,588,meter,15],P.coral,1.5,idle);
   g.data([left,588,meter/count,15],P.coral,idle);
-  text(g,'(P − 1) / M',left+width/2,595,36,P.coral,idle);
+  g.tex('\\frac{P - 1}{M}',left+width/2,595,32,'formula',{color:P.coral,a:idle});
   text(g,'4× M',left+width,595,28,P.cyan,ease(count-3),'right');
   const up=ease((ready-.42)/.58);
   text(g,'MFU = 30%',left+width/2,664,38,P.white,mfuLabel*(1-ease(ready/.40)));

@@ -4,7 +4,7 @@ const strips = [P.cyan, P.lightCyan, P.green, P.purple];
 
 export const sequence: Scene = (g, b) => {
   term(g, '序列并行', 'Sequence parallelism', 222, 112, 41);
-  text(g, '10 sbh → 10 sbh / T', 1690, 113, 40, P.gold, at(b, 'saving'), 'right');
+  g.tex('10\\,sbh \\to \\frac{10\\,sbh}{T}', 1690, 113, 33, 'formula', {color: P.gold, a: at(b, 'saving'), align: 'right', write: at(b, 'saving', 44)});
   const split = at(b, 'scatter', 69), gather = at(b, 'gather', 85);
   const old = 1 - ease(split / .46), pieces = ease((split - .48) / .52);
   const half = 590, gap = 36 * split, x = 370, top = 223;

@@ -16,7 +16,7 @@ const require=createRequire(import.meta.url);
 const __filename=fileURLToPath(import.meta.url);
 
 export function applyBackgroundPriority(env=process.env){
-  if(env.CS336_RENDER_NORMAL_PRIORITY==='1'||env.CS336_RENDER_NORMAL_PRIORITY==='true')return;
+  if(env.ANIM_RENDER_NORMAL_PRIORITY==='1'||env.CS336_RENDER_NORMAL_PRIORITY==='1'||env.CS336_RENDER_NORMAL_PRIORITY==='true')return;
   try{os.setPriority(0,19);}catch{}
   if(process.platform==='linux'){
     try{spawnSync('ionice',['-c','3','-p',String(process.pid)],{stdio:'ignore'});}catch{}
@@ -103,6 +103,7 @@ export async function bundleStoryRuntime(projectRoot,tmpDir){
 }
 
 export function computeSceneHash(rt,{row,table,prevRow,actNo,clock='fullAct',showCaps=true,engineTag='native'}){
+  const effectiveShowCaps=Boolean(showCaps)&&process.env.ANIM_BURN_SUBTITLES!=='0';
   const bilingual=clock==='english'||clock==='fullAct';
   const total=rt.pictureFrames(row);
   const sampleSet=new Set([
@@ -117,7 +118,7 @@ export function computeSceneHash(rt,{row,table,prevRow,actNo,clock='fullAct',sho
     sampleSet.add(Math.min(total-1,row.frames+Math.floor(row.holdFrames/2)));
   }
   const h=crypto.createHash('sha256');
-  h.update(JSON.stringify({engineTag,actNo:actNo??null,clock,showCaps,row,prev:prevRow?{id:prevRow.id,frames:prevRow.frames}:null}));
+  h.update(JSON.stringify({engineTag,actNo:actNo??null,clock,showCaps:effectiveShowCaps,row,prev:prevRow?{id:prevRow.id,frames:prevRow.frames}:null}));
   for(const f of [...sampleSet].sort((a,b)=>a-b)){
     const cf=Math.max(0,Math.min(f,total-1));
     h.update(`@${cf}:`);
@@ -147,7 +148,9 @@ async function runWorkerJob(){
     projectRoot,bundlePath,jobs,table,actNo,clock,showCaps,
     width,height,fps,bitrate,crf,useNvenc,useMjpegPipe,ffmpegBin,
   }=workerData;
-  const {createCanvas,GlobalFonts,loadImage}=require('@napi-rs/canvas');
+  const canvasPkg=require('@napi-rs/canvas');
+  const {createCanvas,GlobalFonts,loadImage}=canvasPkg;
+  if(!globalThis.Path2D&&canvasPkg.Path2D)globalThis.Path2D=canvasPkg.Path2D;
   const rt=require(bundlePath);
 
   // Register all bundled project fonts
@@ -197,10 +200,11 @@ async function runWorkerJob(){
     ff.stderr.on('data',d=>{ffErr+=d.toString();});
 
     const maxFrame=clock==='fullAct'?total-1:row.frames-1;
+    const effectiveShowCaps=Boolean(showCaps)&&process.env.ANIM_BURN_SUBTITLES!=='0';
     for(let f=0;f<total;f++){
       const poses=rt.posesFor(row,Math.max(0,Math.min(f,maxFrame)),table,bilingual,actNo);
       rt.paint(ctx,poses,width,height);
-      if(showCaps)rt.paintSubtitle(ctx,row,f,width,height);
+      if(effectiveShowCaps)rt.paintSubtitle(ctx,row,f,width,height);
       const buf=useMjpegPipe?canvas.encodeSync('jpeg',96):canvas.data();
       if(!ff.stdin.write(buf)){
         await once(ff.stdin,'drain');
@@ -228,7 +232,7 @@ export async function renderScenesNative({
   if(!scenes.length)return;
   applyBackgroundPriority();
   const {ffmpegBin,useMjpegPipe,useNvenc}=selectNativePipeline(projectRoot);
-  const requested=Number(process.env.CS336_NATIVE_WORKERS??1);
+  const requested=Number(process.env.ANIM_NATIVE_WORKERS??process.env.CS336_NATIVE_WORKERS??1);
   if(!Number.isInteger(requested)||requested<1)throw Error('CS336_NATIVE_WORKERS must be a positive integer');
   const poolSize=Math.min(scenes.length,workers??requested,requested);
 
@@ -244,14 +248,15 @@ export async function renderScenesNative({
     loads[best]+=item.frames;
   }
 
+  const effectiveShowCaps=Boolean(showCaps)&&process.env.ANIM_BURN_SUBTITLES!=='0';
   const encLabel=`${useMjpegPipe?'mjpeg':'raw-rgba'}->${useNvenc?'h264_nvenc':'libx264'}`;
-  console.log(`[native-canvas] Rendering ${scenes.length} scene(s) across ${poolSize} Skia worker(s) (${encLabel})...`);
+  console.log(`[native-canvas] Rendering ${scenes.length} scene(s) across ${poolSize} Skia worker(s) (${encLabel}, showCaps=${effectiveShowCaps})...`);
 
   await Promise.all(buckets.filter(b=>b.length>0).map(bucket=>new Promise((resolve,reject)=>{
     const w=new Worker(__filename,{
       execArgv:[],
       workerData:{
-        projectRoot,bundlePath,jobs:bucket,table,actNo,clock,showCaps,
+        projectRoot,bundlePath,jobs:bucket,table,actNo,clock,showCaps:effectiveShowCaps,
         width,height,fps,bitrate,crf,useNvenc,useMjpegPipe,ffmpegBin,
       },
     });

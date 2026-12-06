@@ -13,8 +13,8 @@ const scale = 17, left = 617, top = (i: number) => 276 + 166 * i;
 
 function byteAxis(g: Stage) {
   const y = 231;
-  text(g, 's₀ = 2h/a', 544, y - 45, 25, P.white, 1, 'right');
-  text(g, 'Bytes / (s₀ b h)', 544, y, 27, P.white, 1, 'right');
+  g.tex('s_0 = \\frac{2h}{a}', 544, y - 48, 22, 'formula', {color: P.white, a: 1, align: 'right'});
+  g.tex('\\text{Bytes} / (s_0 b h)', 544, y, 25, 'formula', {color: P.white, a: 1, align: 'right'});
   g.line([left, y, left + 60 * scale, y], P.axis, 1.7, 1, true, true);
   for (const n of [0, 12, 24, 36, 48, 60]) {
     const x = left + n * scale;
@@ -38,7 +38,7 @@ export const exactBytes: Scene = (g, b) => {
   const lengths = byteLengths(s);
   term(g, '单层激活', 'Bytes per layer', 222, 112, 41);
   text(g, 'sbh', 1691, 112, 49, P.gold, expression * (1 - at(b, 'focus')), 'right');
-  text(g, 'sbh (34 + 5as/h)', 1691, 112, 49, P.gold, at(b, 'quadratic'), 'right');
+  g.tex('sbh\\!\\left(34 + \\frac{5as}{h}\\right)', 1691, 112, 36, 'formula', {color: P.gold, a: at(b, 'quadratic'), align: 'right', write: at(b, 'quadratic', 48)});
   byteAxis(g);
   const terms = ['s · Sequence', 'b · Microbatch', 'h · Hidden', 'a · Heads'];
   const cues = ['sequence', 'batch', 'hidden', 'heads'];
@@ -67,7 +67,7 @@ export const floorQuestion: Scene = (g, b) => {
   const wider = between(b, 'pods', 'persist');
   const tp = at(b, 'tp'), highlighted = at(b, 'floor'), asked = at(b, 'question', 42);
   term(g, '张量并行', 'Bytes per GPU', 222, 112, 41);
-  text(g, '10 sbh + (24 sbh + 5 as²b) / T', 1690, 112, 39, P.gold, tp, 'right');
+  g.tex('10\\,sbh + \\frac{24\\,sbh + 5as^2 b}{T}', 1690, 112, 32, 'formula', {color: P.gold, a: tp, align: 'right', write: at(b, 'tp', 48)});
   byteAxis(g);
   for (const [i, part] of components.entries()) {
     // Each eligible term starts shrinking when it is named; both reach 1/T together.
@@ -90,8 +90,8 @@ export const floorQuestion: Scene = (g, b) => {
   }
   text(g, 'LayerNorm / Dropout', 1370, 418, 25, P.white, at(b, 'focus'));
   text(g, '× T GPUs', 1370, 530, 29, P.coral, copied);
-  text(g, '10 sbh / T ?', 806, 752, 40, P.gold, asked);
-  text(g, 'ΔComm = 0?', 1114, 752, 40, P.gold, at(b, 'free'));
+  g.tex('\\frac{10\\,sbh}{T}\\,?', 806, 752, 33, 'formula', {color: P.gold, a: asked});
+  g.tex('\\Delta\\,\\text{Comm} = 0\\,?', 1114, 752, 36, 'formula', {color: P.gold, a: at(b, 'free')});
 };
 
 export const recompute: Scene = (g, b) => {
@@ -99,10 +99,10 @@ export const recompute: Scene = (g, b) => {
   const retain = at(b, 'mlp'), selective = at(b, 'focus'), subtract = between(b, 'drop', 'gone');
   const bound = at(b, 'exact');
   term(g, '选择性重算', 'Selective recomputation', 222, 112, 40);
-  text(g, 'T = 4    s = 4h/a', 1688, 113, 33, P.white, 1, 'right');
+  g.tex('T = 4 \\qquad s = \\frac{4h}{a}', 1688, 113, 28, 'formula', {color: P.white, a: 1, align: 'right'});
   const data = [[24, 10, attn], [24/t, 10, attn/t], [24/t, 10/t, attn/t], [24/t, 10/t, attn/t]];
   const names = ['Baseline', '+ TP', '+ SP', '+ FlashAttention'];
-  const formulas = ['34 + 5as/h', '10 + (24 + 5as/h)/T', '(34 + 5as/h)/T', '34/T'];
+  const formulas = ['34 + \\frac{5as}{h}', '10 + \\frac{24 + 5as/h}{T}', '\\frac{34 + 5as/h}{T}', '\\frac{34}{T}'];
   g.line([228, bottom + 14, 1690, bottom + 14], P.axis, 2, 1, false, true);
   for (const [i, terms] of data.entries()) {
     const cx = 380 + i * 386;
@@ -125,7 +125,7 @@ export const recompute: Scene = (g, b) => {
       g.data([cx - width/2, bottom - keep, width, keep], P.gold, bound);
     }
     text(g, names[i], cx, 741, 34, P.white, mix(.45, 1, appear));
-    text(g, formulas[i], cx, 803, 29, i === 3 ? P.gold : P.white, i === 3 ? bound : appear);
+    g.tex(formulas[i], cx, 810, 24, 'formula', {color: i === 3 ? P.gold : P.white, a: i === 3 ? bound : appear});
   }
   text(g, 'Bytes / sbh', 235, 203, 27, P.white, 1, 'left');
   // The projections stay in HBM. Only the active softmax tile materializes again.
@@ -144,6 +144,6 @@ export const recompute: Scene = (g, b) => {
     }
   }
   text(g, 'Recompute', 1174, 419, 28, P.white, selective);
-  text(g, '34 sbh / T', 1504, 426, 53, P.gold, bound);
+  g.tex('\\frac{34\\,sbh}{T}', 1504, 420, 42, 'formula', {color: P.gold, a: bound, write: at(b, 'exact', 42)});
   g.line([1504, 477, 1504, 523], P.gold, 2, bound, true, true);
 };

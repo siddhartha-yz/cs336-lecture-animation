@@ -128,7 +128,7 @@ function balance(g: Stage,b: Clock,a:number) {
   const budget=on(b,'budget'), up=between(b,'large','fewer'), down=between(b,'small','more');
   const amount=1+.60*up-1.0*down, slope=(amount-1)*.29, x=1350,y=449,arm=235;
   ink(g,'Pillar III',x,197,38,P.gold,a*(.35+.65*on(b,'next')));
-  ink(g,'C ≈ 6 N D',x,285,58,P.gold,a*budget);
+  g.tex('C \\approx 6ND',x,285,54,'formula',{color:P.gold,a:a*budget,write:on(b,'budget',44)});
   const loss=on(b,'loss',32);
   ink(g,'Fixed FLOPs',x,348,26,P.white,a*budget*(.35+.65*on(b,'focus'))*(1-ease(loss/.48)));
   ink(g,'min validation loss',x,348,26,P.white,a*ease((loss-.50)/.50));

@@ -161,6 +161,6 @@ export const bridge: Painter = (g, b) => {
   pulse(g, link, between(b, 'next', 'table'), P.gold, enter);
   g.line([left, beamY, left + 3 * colStep + 68, beamY], P.gold, 2, enter * .81);
   g.dot(left + 3 * colStep + 68, beamY, 5, P.gold, enter);
-  text(g, 'T(comp) ≥ T(comm)', 225, 810, 30, P.white, on(b, 'roof'), 'left');
+  g.tex('T_{\\text{comp}} \\ge T_{\\text{comm}}', 225, 810, 30, 'formula', {color: P.white, a: on(b, 'roof'), align: 'left'});
   term(g, '第六幕', '4D playbook', 1673, 811, 31, enter, 'right', P.gold);
 };
