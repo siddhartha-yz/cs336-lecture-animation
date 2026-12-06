@@ -96,7 +96,7 @@ export function entropyFloor(g: Stage, b: Clock) {
   glass(g, [1010, 179, 670, 358], P.blue, mix(.36, 1, a));
   ink(g, 'Natural logs', 1647, 232, 27, on(b, 'logs'), P.lightCyan, 'right');
   g.tex('X \\sim T', 1046, 232, 32, 'formula', {align: 'left', color: P.lightCyan, a});
-  g.tex('\\mathbb{E}[-\\ln P(X)]', 1045, 313, 46, 'formula', {align: 'left', color: P.white, a: mix(.57, 1, lens), write: mix(.5, 1, lens)});
+  g.tex('\\mathbb{E}[-\\ln P(X)]', 1045, 313, 46, 'formula', {align: 'left', color: P.white, a: mix(.57, 1, lens)});
   g.tex('= H(T)', 1045, 390, 34, 'formula', {align: 'left', color: P.white, a: on(b, 'entropy'), write: on(b, 'entropy')});
   g.tex('+ \\operatorname{KL}(T \\parallel P)', 1192, 390, 34, 'formula', {align: 'left', color: P.white, a: on(b, 'divergence'), write: on(b, 'divergence')});
   g.tex('\\ge H(T)', 1492, 390, 34, 'formula', {align: 'left', color: P.white, a: on(b, 'floor'), write: on(b, 'floor')});

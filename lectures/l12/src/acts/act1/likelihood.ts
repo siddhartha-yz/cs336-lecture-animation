@@ -112,7 +112,7 @@ export function normalize(g: Stage, b: Clock) {
   g.rect([1008, 294, 678, 194], P.blue, 1.5, mix(.35, .85, Math.max(neg, divide, exp)), true);
   g.tex('\\operatorname{PPL}(D) =', 1028, mid, 36, 'formula', {align: 'left', color: P.white, a: ppl, write: ppl});
   g.tex(`\\exp\\!\\left(\\frac{-\\ln p(D)}{\\textcolor{${P.gold}}{n}}\\right)`, 1468, mid, 42, 'formula', {
-    align: 'center', color: P.white, a: numerator, write: mix(.45, 1, Math.max(divide * .5, exp)),
+    align: 'center', color: P.white, a: numerator,
   });
   ink(g, '取指数得困惑度越低越佳 · PPL = exp(−ln p(D)/n)', 1699, 223, 30,
     on(b, 'exponentiate') * until(b, 'classic'), 'right');
