@@ -1,0 +1,1416 @@
+{
+  "title": "只验答案，模型怎样学会推理？从 GRPO 到智能体",
+  "lecture": 16,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "l16-40m-act6",
+  "scenes": [
+    {
+      "id": "the_last_rollout_sets_the_clock",
+      "kind": "body",
+      "title": "最慢的轨迹决定批次耗时",
+      "apparatus": "同步批次甘特图",
+      "frames": 2018,
+      "stableFrames": [
+        1150,
+        1880
+      ],
+      "cues": {
+        "batch": 486,
+        "riemann": 841,
+        "finish": 1049,
+        "sync": 1456,
+        "maximum": 1810,
+        "speechEnd": 2018
+      },
+      "beats": [
+        {
+          "cue": "batch",
+          "word": "Imagine",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "riemann",
+          "word": "Riemann",
+          "wordFrame": 841,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finish",
+          "word": "finishes",
+          "wordFrame": 1049,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sync",
+          "word": "synchronous",
+          "wordFrame": 1456,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maximum",
+          "word": "maximum",
+          "wordFrame": 1810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          97,
+          "在转入 Qwen3 之前，"
+        ],
+        [
+          97,
+          292,
+          "必须直面 RLVR 极其残酷的系统底座难题：训练本身就难，"
+        ],
+        [
+          292,
+          486,
+          "推理本身也难，强化学习偏偏把两大硬骨头焊在了一起。"
+        ],
+        [
+          486,
+          690,
+          "设想这批采样任务里混着普通数学题，"
+        ],
+        [
+          690,
+          935,
+          "偏偏夹了一道地狱级难题，好比黎曼猜想。"
+        ],
+        [
+          935,
+          1081,
+          "其他题目唰唰几秒就写完了，"
+        ],
+        [
+          1081,
+          1410,
+          "唯有那一条轨迹铆足劲吐出一条绵延无尽的巨无霸思维链。"
+        ],
+        [
+          1410,
+          1518,
+          "在朴素的同步批次执行下，"
+        ],
+        [
+          1518,
+          1753,
+          "全场空闲 GPU 只能干瞪眼死等那唯一一只掉队慢鸟，"
+        ],
+        [
+          1753,
+          1906,
+          "整轮生成耗时被迫等于批内最长耗时，"
+        ],
+        [
+          1906,
+          2018,
+          "而非大家的平均耗时。"
+        ]
+      ]
+    },
+    {
+      "id": "moving_work_or_cutting_it",
+      "kind": "body",
+      "title": "截断、移交与引擎切换",
+      "apparatus": "轨迹与硬件取舍矩阵",
+      "frames": 1824,
+      "stableFrames": [
+        865,
+        1765
+      ],
+      "cues": {
+        "truncate": 423,
+        "hand": 616,
+        "split": 1231,
+        "colocate": 1446,
+        "swap": 1590,
+        "speechEnd": 1824
+      },
+      "beats": [
+        {
+          "cue": "truncate",
+          "word": "Truncating",
+          "wordFrame": 423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hand",
+          "word": "handing",
+          "wordFrame": 616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "dedicate",
+          "wordFrame": 1231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "colocate",
+          "word": "colocate",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "swap",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          95,
+          "为了打破这只慢鸟的拖累，"
+        ],
+        [
+          95,
+          176,
+          "RL 基础设施工程师不得不"
+        ],
+        [
+          176,
+          269,
+          "在一堆棘手的底层权衡里走钢丝，"
+        ],
+        [
+          269,
+          423,
+          "每招都会悄悄改变轨迹本身或调度复杂度。"
+        ],
+        [
+          423,
+          610,
+          "设一道硬上限直接截断脱缰的长思维链会改写轨迹，"
+        ],
+        [
+          610,
+          699,
+          "而把没写完的长任务移交"
+        ],
+        [
+          699,
+          900,
+          "给其他机器继续跑则会让调度陡增复杂度。"
+        ],
+        [
+          900,
+          1049,
+          "雪上加霜的是，采样生成与梯度更新交替循环，"
+        ],
+        [
+          1049,
+          1197,
+          "直接甩出一道经典硬件两难选择题。"
+        ],
+        [
+          1197,
+          1359,
+          "要么把集群一劈两半，一批卡专跑推理、"
+        ],
+        [
+          1359,
+          1440,
+          "另一批卡专跑训练，"
+        ],
+        [
+          1440,
+          1666,
+          "要么让它们挤在同一批 GPU 上反复切换框架引擎，"
+        ],
+        [
+          1666,
+          1824,
+          "两条路都要付出沉重的系统开销。"
+        ]
+      ]
+    },
+    {
+      "id": "utilization_buys_staleness",
+      "kind": "body",
+      "title": "利用率与策略陈旧",
+      "apparatus": "策略跷跷板与利用率表",
+      "frames": 1802,
+      "stableFrames": [
+        960,
+        1720
+      ],
+      "cues": {
+        "overlap": 1171,
+        "stale": 1529,
+        "drift": 1611,
+        "speechEnd": 1802
+      },
+      "beats": [
+        {
+          "cue": "overlap",
+          "word": "overlap",
+          "wordFrame": 1171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stale",
+          "word": "staleness",
+          "wordFrame": 1529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "off-policy",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          250,
+          "这股硬件压力立刻引爆了现代 RL 系统里最尖锐的矛盾："
+        ],
+        [
+          250,
+          465,
+          "数学上的干净稳健，对阵 GPU 的极致利用率。"
+        ],
+        [
+          465,
+          719,
+          "纯同策略 GRPO 的训练动态非常温顺听话，"
+        ],
+        [
+          719,
+          821,
+          "等你们跑第五次作业时一定深有体会，"
+        ],
+        [
+          821,
+          970,
+          "因为每批轨迹都跟当前最新权重严丝合缝。"
+        ],
+        [
+          970,
+          1160,
+          "可没过多久，盯着空转的 GPU 监控表你就会忍不住贪心，"
+        ],
+        [
+          1160,
+          1269,
+          "想把推理和训练重叠起来、"
+        ],
+        [
+          1269,
+          1399,
+          "复用稍早几步的旧轨迹来拉满利用率。"
+        ],
+        [
+          1399,
+          1561,
+          "代价接踵而至：飙升的硬件利用率换来的是策略陈旧滞后，"
+        ],
+        [
+          1561,
+          1802,
+          "把你拽进离策略漂移，一不留神就会让整场训练翻车失稳。"
+        ]
+      ]
+    },
+    {
+      "id": "weights_must_reach_the_sampler",
+      "kind": "body",
+      "title": "权重与采样的双向同步",
+      "apparatus": "双集群广播与回流总线",
+      "frames": 1716,
+      "stableFrames": [
+        900,
+        1500
+      ],
+      "cues": {
+        "train": 547,
+        "infer": 751,
+        "traces": 985,
+        "weights": 1179,
+        "coordinate": 1317,
+        "speechEnd": 1716
+      },
+      "beats": [
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infer",
+          "word": "inference",
+          "wordFrame": 751,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traces",
+          "word": "trajectories",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coordinate",
+          "word": "Coordinating",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          171,
+          "如今翻开几乎任何一份前沿推理模型的技术报告，"
+        ],
+        [
+          171,
+          257,
+          "比如 Kimi k1.5，"
+        ],
+        [
+          257,
+          506,
+          "都会看到一整节围绕这条双向数据流搭建的 RL 基础设施。"
+        ],
+        [
+          506,
+          707,
+          "左半边是蓝色训练集群，专责反向传播和更新参数，"
+        ],
+        [
+          707,
+          926,
+          "右半边是绿色推理引擎，开足马力高吞吐生产轨迹。"
+        ],
+        [
+          926,
+          1099,
+          "新鲜采出的轨迹源源不断从推理端流向训练端，"
+        ],
+        [
+          1099,
+          1197,
+          "而刚更新好的最新模型权重，"
+        ],
+        [
+          1197,
+          1295,
+          "则必须沿反方向高速推送回推理节点。"
+        ],
+        [
+          1295,
+          1493,
+          "如何丝滑协调权重同步广播、追踪旧策略版本与共机切换，"
+        ],
+        [
+          1493,
+          1716,
+          "其工程难度如今已丝毫不亚于 RL 损失函数本身。"
+        ]
+      ]
+    },
+    {
+      "id": "performance_without_token_growth",
+      "kind": "body",
+      "title": "长度受控时的准确率",
+      "apparatus": "双轴训练曲线",
+      "frames": 1610,
+      "stableFrames": [
+        838,
+        1480
+      ],
+      "cues": {
+        "track": 413,
+        "grpo": 727,
+        "accuracy": 872,
+        "lengthFlat": 1117,
+        "flattens": 1156,
+        "sharper": 1351,
+        "speechEnd": 1610
+      },
+      "beats": [
+        {
+          "cue": "track",
+          "word": "Track",
+          "wordFrame": 413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grpo",
+          "word": "GRPO",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lengthFlat",
+          "word": "length",
+          "wordFrame": 1117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flattens",
+          "word": "out",
+          "wordFrame": 1156,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharper",
+          "word": "sharper",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          145,
+          "再看看 Kimi 的长度控制在实战中交出的答卷："
+        ],
+        [
+          145,
+          252,
+          "论文图 5 展示了他们在一款较小内部模型上，"
+        ],
+        [
+          252,
+          413,
+          "于 OMNI-MATH-500 基准追踪到的训练动态。"
+        ],
+        [
+          413,
+          676,
+          "沿着训练迭代把准确率曲线和输出长度曲线并排对照着看。"
+        ],
+        [
+          676,
+          917,
+          "不同于原版 GRPO 里 token 数一路狂飙不停的画风，"
+        ],
+        [
+          917,
+          1046,
+          "哪怕进入输出长度趋于平缓的阶段，"
+        ],
+        [
+          1046,
+          1201,
+          "解题准确率依然在稳稳向上攀升。"
+        ],
+        [
+          1201,
+          1288,
+          "这条清爽的剪刀差证明，"
+        ],
+        [
+          1288,
+          1445,
+          "模型是在真刀真枪地磨砺更锋利的推理能力，"
+        ],
+        [
+          1445,
+          1610,
+          "而不是单靠堆砌越来越长的字数换分数。"
+        ]
+      ]
+    },
+    {
+      "id": "why_not_expert_iteration",
+      "kind": "body",
+      "title": "仅学正例与双向更新",
+      "apparatus": "受控消融曲线与梯度方向",
+      "frames": 1780,
+      "stableFrames": [
+        958,
+        1650
+      ],
+      "cues": {
+        "imitation": 411,
+        "correct": 909,
+        "ablation": 1107,
+        "outperform": 1281,
+        "accuracy": 1425,
+        "negative": 1472,
+        "speechEnd": 1780
+      },
+      "beats": [
+        {
+          "cue": "imitation",
+          "word": "imitation",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correct",
+          "word": "correct",
+          "wordFrame": 909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ablation",
+          "word": "ablations",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outperform",
+          "word": "outperforms",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "Negative",
+          "wordFrame": 1472,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          205,
+          "Kimi 的图 10 还顺手解答了一个经典工程疑问："
+        ],
+        [
+          205,
+          310,
+          "当强化学习显得不太稳当时，"
+        ],
+        [
+          310,
+          489,
+          "大家常会考虑只挑正确解法做迭代模仿，"
+        ],
+        [
+          489,
+          587,
+          "也就是所谓的专家迭代或 ReST。"
+        ],
+        [
+          587,
+          831,
+          "当系统极不稳定时，专家迭代确实省心稳妥，"
+        ],
+        [
+          831,
+          976,
+          "因为你全程只拿答对的样本做微调。"
+        ],
+        [
+          976,
+          1139,
+          "可在 Kimi 的大规模受控消融里，"
+        ],
+        [
+          1139,
+          1225,
+          "代表真实强化学习的橙线，"
+        ],
+        [
+          1225,
+          1306,
+          "在样本效率和最终准确率上"
+        ],
+        [
+          1306,
+          1455,
+          "始终稳稳压过代表 ReST 专家迭代的蓝线。"
+        ],
+        [
+          1455,
+          1614,
+          "事实证明，借助负向更新把错误推理路径狠狠往下压，"
+        ],
+        [
+          1614,
+          1780,
+          "对于压榨出最顶尖的前沿性能绝对不可或缺。"
+        ]
+      ]
+    },
+    {
+      "id": "four_stages_one_teacher",
+      "kind": "body",
+      "title": "从基座到蒸馏交付",
+      "apparatus": "4 阶训练与蒸馏分支",
+      "frames": 1832,
+      "stableFrames": [
+        1100,
+        1730
+      ],
+      "cues": {
+        "cold": 935,
+        "reason": 1075,
+        "fusion": 1299,
+        "general": 1347,
+        "distill": 1519,
+        "speechEnd": 1832
+      },
+      "beats": [
+        {
+          "cue": "cold",
+          "word": "long-CoT",
+          "wordFrame": 935,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "2",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fusion",
+          "word": "fusion",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "general",
+          "word": "4",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distills",
+          "wordFrame": 1519,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          171,
+          "这就引出了今天的第三座开源支柱：Qwen3，"
+        ],
+        [
+          171,
+          307,
+          "以及它的智能体后继者 Qwen3-Coder-Next，"
+        ],
+        [
+          307,
+          503,
+          "它们为我们绘出了最清晰的现代端到端后训练全景蓝图。"
+        ],
+        [
+          503,
+          673,
+          "看 Qwen3 的四阶段旗舰流水线，"
+        ],
+        [
+          673,
+          747,
+          "既遥相呼应了 DeepSeek-R1 的整体骨架，"
+        ],
+        [
+          747,
+          818,
+          "又添了一记精巧巧思。"
+        ],
+        [
+          818,
+          1046,
+          "从基座出发，第一阶段做长思维链冷启动 SFT，"
+        ],
+        [
+          1046,
+          1319,
+          "第二阶段跑推理 RLVR，第三阶段执行思考模式融合，"
+        ],
+        [
+          1319,
+          1456,
+          "第四阶段再做通用 RLHF 对齐。"
+        ],
+        [
+          1456,
+          1617,
+          "等这尊巨无霸旗舰教师炼成之后，"
+        ],
+        [
+          1617,
+          1713,
+          "团队再把它的本领干净利落地蒸馏进一系列轻量小模型里，"
+        ],
+        [
+          1713,
+          1832,
+          "实现高速低成本的线上部署。"
+        ]
+      ]
+    },
+    {
+      "id": "almost_four_thousand_queries",
+      "kind": "body",
+      "title": "推理强化学习用了多少道题",
+      "apparatus": "逐级筛选与题对计数器",
+      "frames": 2720,
+      "stableFrames": [
+        1430,
+        2410
+      ],
+      "cues": {
+        "difficulty": 395,
+        "direct": 473,
+        "decontam": 627,
+        "reference": 737,
+        "count": 1191,
+        "exclude": 1452,
+        "many": 1932,
+        "total": 2079,
+        "allData": 2193,
+        "speechEnd": 2720
+      },
+      "beats": [
+        {
+          "cue": "difficulty",
+          "word": "difficulty filtering",
+          "wordFrame": 395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "removing items",
+          "wordFrame": 473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decontam",
+          "word": "validation",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "reference chain",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "3,995",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exclude",
+          "word": "excluding",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "many",
+          "word": "rolled out",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total responses",
+          "wordFrame": 2079,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allData",
+          "word": "post-training data",
+          "wordFrame": 2193,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          143,
+          "钻进第二阶段推理 RL，"
+        ],
+        [
+          143,
+          180,
+          "Qwen3 集齐了刚才"
+        ],
+        [
+          180,
+          375,
+          "在 DeepSeek 和 Kimi 身上验证过的全套黄金打法："
+        ],
+        [
+          375,
+          727,
+          "过滤难度、剔除不思考也能答对的题、去验证集污染，"
+        ],
+        [
+          727,
+          830,
+          "并复核参考思维链。"
+        ],
+        [
+          830,
+          1041,
+          "第 4.2 节亮出了一个令人下巴掉地的数字："
+        ],
+        [
+          1041,
+          1145,
+          "整场第二阶段推理 RL，"
+        ],
+        [
+          1145,
+          1341,
+          "竟然只用了区区 3,995 对题目与验证器，"
+        ],
+        [
+          1341,
+          1669,
+          "也就是剔除冷启题目后的大约四千道独立题。"
+        ],
+        [
+          1669,
+          1924,
+          "统计口径务必分清：3,995 指的是独立题目数，"
+        ],
+        [
+          1924,
+          2020,
+          "每道题在 RL 里会被反复采样许多次，"
+        ],
+        [
+          2020,
+          2333,
+          "绝不是总回答数或全部后训练样本量。"
+        ],
+        [
+          2333,
+          2456,
+          "即便如此，这也雄辩地证明，只要前面铺垫扎实，"
+        ],
+        [
+          2456,
+          2610,
+          "区区几千道精挑细选的可验证好题"
+        ],
+        [
+          2610,
+          2720,
+          "就能把强基座推得惊人地远。"
+        ]
+      ]
+    },
+    {
+      "id": "one_model_two_response_forms",
+      "kind": "body",
+      "title": "同套权重的两种输出形式",
+      "apparatus": "提示开关与共享权重塔",
+      "frames": 1873,
+      "stableFrames": [
+        1178,
+        1808
+      ],
+      "cues": {
+        "noThink": 1029,
+        "empty": 1275,
+        "budget": 1593,
+        "exit": 1689,
+        "speechEnd": 1873
+      },
+      "beats": [
+        {
+          "cue": "noThink",
+          "word": "slash-no-think",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empty",
+          "word": "empty",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exit",
+          "word": "early-exit",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          294,
+          "第三阶段亮出了 Qwen3 的招牌绝活：思考模式融合，"
+        ],
+        [
+          294,
+          429,
+          "把秒回对话助手"
+        ],
+        [
+          429,
+          634,
+          "和深度长链推理器同时装进同一套模型权重里。"
+        ],
+        [
+          634,
+          779,
+          "不像早年许多实验室那样费劲维护两套完全独立的检查点，"
+        ],
+        [
+          779,
+          949,
+          "Qwen3 只需在提示词里放一枚轻巧控制标签，"
+        ],
+        [
+          949,
+          1029,
+          "也就是 think 与 no-think 模式标记，"
+        ],
+        [
+          1029,
+          1076,
+          "就能随心切换人格。"
+        ],
+        [
+          1076,
+          1208,
+          "训练即时直答样本时，"
+        ],
+        [
+          1208,
+          1387,
+          "数据里保留一段空的思考区紧接直接答复。"
+        ],
+        [
+          1387,
+          1611,
+          "更酷的是，为了卡死推理预算，"
+        ],
+        [
+          1611,
+          1767,
+          "Qwen3 还能在半途追加一条结束思考指令，"
+        ],
+        [
+          1767,
+          1873,
+          "立刻截停思维链并逼着模型当场收束交出答案。"
+        ]
+      ]
+    },
+    {
+      "id": "can_a_partial_trace_help",
+      "kind": "question",
+      "title": "半途截停还有增益吗？",
+      "apparatus": "线性预算尺与准确率探针",
+      "frames": 1385,
+      "stableFrames": [
+        843,
+        1340
+      ],
+      "cues": {
+        "allow": 424,
+        "stop": 729,
+        "question": 898,
+        "partial": 1221,
+        "speechEnd": 1385
+      },
+      "beats": [
+        {
+          "cue": "allow",
+          "word": "allow",
+          "wordFrame": 424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "word": "stop-thinking",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "Does",
+          "wordFrame": 898,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partial",
+          "word": "partial",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          47,
+          "停下来设想一下，"
+        ],
+        [
+          47,
+          231,
+          "当你在推理模型正思如泉涌的半道上猛踩一脚急刹车，"
+        ],
+        [
+          231,
+          250,
+          "会发生什么事情。"
+        ],
+        [
+          250,
+          409,
+          "你抛给 Qwen3 一道棘手的数学或编程难题，"
+        ],
+        [
+          409,
+          639,
+          "只允许它思考区区 1K 或 2K 个 token，"
+        ],
+        [
+          639,
+          874,
+          "就硬生生塞入结束思考指令，逼它当场吐出最终答案。"
+        ],
+        [
+          874,
+          1029,
+          "半路强行打断思考模型的推导进程，"
+        ],
+        [
+          1029,
+          1165,
+          "会让它的准确率直接摔回即时直答模式，"
+        ],
+        [
+          1165,
+          1287,
+          "还是说哪怕短短一截残缺思路"
+        ],
+        [
+          1287,
+          1385,
+          "也照样能带来实打实的增益呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "the_budget_curve",
+      "kind": "body",
+      "title": "思考预算与非思考基线",
+      "apparatus": "4 面板文献曲线",
+      "frames": 2169,
+      "stableFrames": [
+        783,
+        1880
+      ],
+      "cues": {
+        "budgets": 167,
+        "performance": 547,
+        "shrink": 826,
+        "smallest": 1119,
+        "oneK": 1204,
+        "speechEnd": 2169
+      },
+      "beats": [
+        {
+          "cue": "budgets",
+          "word": "budgets",
+          "wordFrame": 167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "performance",
+          "word": "Performance",
+          "wordFrame": 547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrink",
+          "wordFrame": 826,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smallest",
+          "word": "smallest",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneK",
+          "word": "1K",
+          "wordFrame": 1204,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          137,
+          "看 Qwen3 论文图 2 在 Qwen3-235B-A22B 上的"
+        ],
+        [
+          137,
+          167,
+          "实测曲线，"
+        ],
+        [
+          167,
+          255,
+          "横轴测试思考预算涵盖 1K、2K、4K、8K、"
+        ],
+        [
+          255,
+          391,
+          "16K 直到 32K token，覆盖 AIME 24、AIME 25、"
+        ],
+        [
+          391,
+          547,
+          "LiveCodeBench v5 与 GPQA Diamond 四大面板。"
+        ],
+        [
+          547,
+          902,
+          "随着预算不断收紧，模型性能呈现出极其优雅平滑的缓降，"
+        ],
+        [
+          902,
+          1074,
+          "丝毫没有断崖式崩塌！"
+        ],
+        [
+          1074,
+          1244,
+          "哪怕压到实测最小档仅仅 1K token、"
+        ],
+        [
+          1244,
+          1358,
+          "模型在半途就被强行截断思考，"
+        ],
+        [
+          1358,
+          1463,
+          "它在所有数学与编程面板上的"
+        ],
+        [
+          1463,
+          1674,
+          "表现依然稳稳高出那条水平非思考基线一大截。"
+        ],
+        [
+          1674,
+          1875,
+          "当然 1K 是实测最低点，我们绝不盲目外推到零，"
+        ],
+        [
+          1875,
+          1959,
+          "但这条顺滑的缩放曲线"
+        ],
+        [
+          1959,
+          2169,
+          "让测试时算力预算调控真正具备了极高实用价值。"
+        ]
+      ]
+    },
+    {
+      "id": "the_cost_of_fusion",
+      "kind": "body",
+      "title": "模式融合的收益与代价",
+      "apparatus": "共用分数刻度的阶段折线",
+      "frames": 2779,
+      "stableFrames": [
+        1460,
+        2630
+      ],
+      "cues": {
+        "arena": 879,
+        "arenaEnd": 1133,
+        "counter": 1169,
+        "counterEnd": 1429,
+        "aime": 1700,
+        "aimeEnd": 1959,
+        "code": 1995,
+        "codeEnd": 2286,
+        "split": 2514,
+        "speechEnd": 2779
+      },
+      "beats": [
+        {
+          "cue": "arena",
+          "word": "Arena-Hard",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arenaEnd",
+          "word": "8",
+          "wordFrame": 1133,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counter",
+          "word": "CounterFactQA",
+          "wordFrame": 1169,
+          "kind": "highlight"
+        },
+        {
+          "cue": "counterEnd",
+          "word": "1",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aime",
+          "word": "AIME",
+          "wordFrame": 1700,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aimeEnd",
+          "word": "4",
+          "wordFrame": 1959,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "LiveCodeBench",
+          "wordFrame": 1995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "codeEnd",
+          "word": "7",
+          "wordFrame": 2286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splitting",
+          "wordFrame": 2514,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          190,
+          "最后翻开 Qwen3 论文表 22 的逐阶段消融，"
+        ],
+        [
+          190,
+          336,
+          "注意这里测的是 Qwen3-32B 思考列，"
+        ],
+        [
+          336,
+          409,
+          "不同于图 2 的模型，"
+        ],
+        [
+          409,
+          571,
+          "它忠实记录了模式融合付出的真实代价。"
+        ],
+        [
+          571,
+          718,
+          "从第二阶段推理 RL 走到第三阶段融合"
+        ],
+        [
+          718,
+          881,
+          "再到第四阶段通用 RL，通用基准全线飙升："
+        ],
+        [
+          881,
+          1152,
+          "Arena-Hard 从 86.8 涨到 89.4 再冲到 93.8，"
+        ],
+        [
+          1152,
+          1499,
+          "CounterFactQA 也从 50.4 跃至 61.3 再到 68.1。"
+        ],
+        [
+          1499,
+          1627,
+          "代价则浮现在硬核专才榜单上："
+        ],
+        [
+          1627,
+          1920,
+          "AIME 24 从 83.8 微滑到 81.9 再到 81.4，"
+        ],
+        [
+          1920,
+          2084,
+          "LiveCodeBench v5 也"
+        ],
+        [
+          2084,
+          2354,
+          "从 68.4 小幅退到 67.2 和 65.7。"
+        ],
+        [
+          2354,
+          2418,
+          "这点回落看着不大，"
+        ],
+        [
+          2418,
+          2588,
+          "可我印象里后续版本又倾向于把纯思考模型重新拆开，"
+        ],
+        [
+          2588,
+          2779,
+          "正是为了在前沿数学上连那一两分火力都不愿白白让步。"
+        ]
+      ]
+    }
+  ]
+}

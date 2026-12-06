@@ -1,0 +1,1559 @@
+{
+  "title": "只验答案，模型怎样学会推理？从 GRPO 到智能体",
+  "lecture": 16,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "l16-40m-act4",
+  "scenes": [
+    {
+      "id": "what_made_r_one_reproducible",
+      "kind": "body",
+      "title": "可复现的 R1",
+      "apparatus": "open gearbox",
+      "frames": 1922,
+      "stableFrames": [
+        1050,
+        1904
+      ],
+      "cues": {
+        "wave": 349,
+        "parity": 639,
+        "engine": 1001,
+        "publish": 1531,
+        "run": 1737,
+        "distill": 1839,
+        "speechEnd": 1922
+      },
+      "beats": [
+        {
+          "cue": "wave",
+          "word": "open-source",
+          "wordFrame": 349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parity",
+          "word": "matching",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engine",
+          "word": "engine",
+          "wordFrame": 1001,
+          "kind": "highlight"
+        },
+        {
+          "cue": "publish",
+          "word": "published",
+          "wordFrame": 1531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "run",
+          "word": "run",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distillation",
+          "wordFrame": 1839,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          9,
+          173,
+          "第一份精读的重磅报告是 DeepSeek-R1，"
+        ],
+        [
+          173,
+          289,
+          "它几乎成了一场席卷全网的现象级事件，"
+        ],
+        [
+          289,
+          530,
+          "一举引爆了开源 RLVR 推理模型浪潮。"
+        ],
+        [
+          530,
+          630,
+          "R1 之所以载入史册，"
+        ],
+        [
+          630,
+          817,
+          "不仅在于它首次正面追平了 OpenAI o1 的"
+        ],
+        [
+          817,
+          911,
+          "长思维链与前沿数学实力，"
+        ],
+        [
+          911,
+          1079,
+          "更在于它亮明了背后引擎可以多么纯粹。"
+        ],
+        [
+          1079,
+          1185,
+          "如果 DeepSeek 端出的是一套"
+        ],
+        [
+          1185,
+          1320,
+          "只有巨头才玩得转的封闭 PPO 庞然大物，"
+        ],
+        [
+          1320,
+          1472,
+          "学术界的回响肯定会小得多。"
+        ],
+        [
+          1472,
+          1517,
+          "恰恰相反，"
+        ],
+        [
+          1517,
+          1695,
+          "他们公开了一套本课每位同学都"
+        ],
+        [
+          1695,
+          1761,
+          "能亲手跑通的清爽 GRPO 配方，"
+        ],
+        [
+          1761,
+          1922,
+          "外加至今依然站得住脚的惊艳蒸馏发现。"
+        ]
+      ]
+    },
+    {
+      "id": "outcome_instead_of_step_labels",
+      "kind": "body",
+      "title": "从逐步批改到终点核验",
+      "apparatus": "proof rail",
+      "frames": 1950,
+      "stableFrames": [
+        954,
+        1625
+      ],
+      "cues": {
+        "study": 519,
+        "process": 554,
+        "steps": 732,
+        "remove": 1125,
+        "outcome": 1334,
+        "correct": 1544,
+        "speechEnd": 1950
+      },
+      "beats": [
+        {
+          "cue": "study",
+          "word": "3B",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "process",
+          "word": "process",
+          "wordFrame": 554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steps",
+          "word": "steps",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remove",
+          "word": "abandoned",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outcome",
+          "word": "outcome",
+          "wordFrame": 1334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "correct",
+          "word": "right",
+          "wordFrame": 1544,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          113,
+          "仔细观察 DeepSeek 团队如何"
+        ],
+        [
+          113,
+          312,
+          "把 DeepSeekMath 的工程积淀一路延续到 DeepSeek-R1，"
+        ],
+        [
+          312,
+          451,
+          "却在关键处做了一次极其大胆的减法。"
+        ],
+        [
+          451,
+          715,
+          "当年在 DeepSeekMath 的 1.3B 实验里，"
+        ],
+        [
+          715,
+          913,
+          "给证明中间步骤逐段打分的过程监督表现抢眼，"
+        ],
+        [
+          913,
+          1046,
+          "甚至小胜结果监督。"
+        ],
+        [
+          1046,
+          1349,
+          "可放量冲刺 R1 时，DeepSeek 干脆彻底抛弃了过程监督，"
+        ],
+        [
+          1349,
+          1604,
+          "全盘押注纯结果监督，只管最终答案究竟对不对。"
+        ],
+        [
+          1604,
+          1789,
+          "这一果断取舍证明，耗费巨资编制的逐步批改细则，"
+        ],
+        [
+          1789,
+          1950,
+          "并不是解锁深度多步推理的必要前提。"
+        ]
+      ]
+    },
+    {
+      "id": "two_rules_on_v_three",
+      "kind": "body",
+      "title": "R1-Zero 的 2 条规则",
+      "apparatus": "dual reward circuit",
+      "frames": 1688,
+      "stableFrames": [
+        1018,
+        1652
+      ],
+      "cues": {
+        "skip": 265,
+        "base": 667,
+        "grpo": 767,
+        "accuracy": 939,
+        "format": 1170,
+        "tags": 1405,
+        "caveat": 1593,
+        "speechEnd": 1688
+      },
+      "beats": [
+        {
+          "cue": "skip",
+          "word": "skips",
+          "wordFrame": 265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "DeepSeek-V3-Base",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grpo",
+          "word": "GRPO",
+          "wordFrame": 767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "format",
+          "word": "format",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tags",
+          "word": "tags",
+          "wordFrame": 1405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caveat",
+          "word": "never",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          254,
+          "整篇论文里最干净的受控实验莫过于 DeepSeek-R1-Zero，"
+        ],
+        [
+          254,
+          452,
+          "它干脆跳过所有冷启动长思维链 SFT。"
+        ],
+        [
+          452,
+          740,
+          "团队直接从经过扎实中期训练的 DeepSeek-V3-Base 起步，"
+        ],
+        [
+          740,
+          871,
+          "只靠两条极简规则跑纯 GRPO。"
+        ],
+        [
+          871,
+          1103,
+          "第一条是准确率奖励，只查最终数学答案是否命中标准解。"
+        ],
+        [
+          1103,
+          1221,
+          "第二条是格式奖励，"
+        ],
+        [
+          1221,
+          1534,
+          "要求模型乖乖把思维链包进思考标签里方便后续解析，"
+        ],
+        [
+          1534,
+          1688,
+          "当然光套对标签格式本身绝不保证推理结果一定正确。"
+        ]
+      ]
+    },
+    {
+      "id": "one_sample_or_a_vote",
+      "kind": "body",
+      "title": "AIME 2024 的 2 种读法",
+      "apparatus": "paired score columns",
+      "frames": 2384,
+      "stableFrames": [
+        1500,
+        2170
+      ],
+      "cues": {
+        "table": 651,
+        "single": 956,
+        "rSingle": 1149,
+        "oSingle": 1431,
+        "votes": 1569,
+        "consensus": 1701,
+        "rVote": 1899,
+        "oVote": 2079,
+        "speechEnd": 2384
+      },
+      "beats": [
+        {
+          "cue": "table",
+          "word": "Table",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single-shot",
+          "wordFrame": 956,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rSingle",
+          "word": "71.0",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oSingle",
+          "word": "74.4",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "votes",
+          "word": "64-sample",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "consensus",
+          "word": "consensus",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rVote",
+          "word": "86.7",
+          "wordFrame": 1899,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oVote",
+          "word": "83.3",
+          "wordFrame": 2079,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          195,
+          "只靠一个基座模型、GRPO、"
+        ],
+        [
+          195,
+          382,
+          "正确率检查加思考标签格式检查，"
+        ],
+        [
+          382,
+          599,
+          "R1-Zero 就惊人地逼近了 OpenAI o1。"
+        ],
+        [
+          599,
+          789,
+          "细读 R1 报告表 2 在 AIME 2024 上的精确口径，"
+        ],
+        [
+          789,
+          938,
+          "务必把两列不同评测指标分清。"
+        ],
+        [
+          938,
+          1059,
+          "在单次作答 pass at 1 指标上，"
+        ],
+        [
+          1059,
+          1232,
+          "R1-Zero 拿下百分之 71.0，"
+        ],
+        [
+          1232,
+          1505,
+          "距离 OpenAI o1-0912 的百分之 74.4 仅一步之遥。"
+        ],
+        [
+          1505,
+          1775,
+          "而对 64 次采样取多数投票的 cons at 64 指标，"
+        ],
+        [
+          1775,
+          1971,
+          "R1-Zero 更是冲到百分之 86.7，"
+        ],
+        [
+          1971,
+          2137,
+          "反超 o1-0912 的百分之 83.3，"
+        ],
+        [
+          2137,
+          2384,
+          "铁证纯 RLVR 不靠繁杂花活就能走得极远。"
+        ]
+      ]
+    },
+    {
+      "id": "the_wait_in_a_proof",
+      "kind": "body",
+      "title": "推导为什么停在 Wait",
+      "apparatus": "length plot and proof",
+      "frames": 1706,
+      "stableFrames": [
+        969,
+        1554
+      ],
+      "cues": {
+        "figure": 337,
+        "growth": 477,
+        "table": 699,
+        "radical": 895,
+        "wait": 1149,
+        "recheck": 1193,
+        "verify": 1485,
+        "speechEnd": 1706
+      },
+      "beats": [
+        {
+          "cue": "figure",
+          "word": "Figure 3",
+          "wordFrame": 337,
+          "kind": "highlight"
+        },
+        {
+          "cue": "growth",
+          "word": "rising",
+          "wordFrame": 477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "table",
+          "word": "Table 3",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "radical",
+          "word": "radical",
+          "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "Wait",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recheck",
+          "word": "rechecked",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verify",
+          "wordFrame": 1485,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          123,
+          "R1-Zero 之所以在社交媒体上瞬间刷屏，"
+        ],
+        [
+          123,
+          294,
+          "很大一部分归功于技术报告里两段极具戏剧性的现象展示。"
+        ],
+        [
+          294,
+          573,
+          "其一是图 3 显示，随着训练步数推进，"
+        ],
+        [
+          573,
+          603,
+          "平均回答长度一路飙升，"
+        ],
+        [
+          603,
+          648,
+          "模型似乎在不断拉长思维链深度思考。"
+        ],
+        [
+          648,
+          855,
+          "其二是表 3 里火爆全网的顿悟时刻："
+        ],
+        [
+          855,
+          1013,
+          "在求解 a 大于 1 时的嵌套根式方程实根之和时，"
+        ],
+        [
+          1013,
+          1181,
+          "模型推导到一半突然停下说 Wait，"
+        ],
+        [
+          1181,
+          1282,
+          "回头重新审视自己的代数变形。"
+        ],
+        [
+          1282,
+          1403,
+          "这个故事确实抓人眼球，"
+        ],
+        [
+          1403,
+          1521,
+          "可严谨的科学态度要求我们冷静验真："
+        ],
+        [
+          1521,
+          1706,
+          "这两种现象到底是不是强化学习凭空创造出来的。"
+        ]
+      ]
+    },
+    {
+      "id": "the_base_can_already_reconsider",
+      "kind": "body",
+      "title": "回溯自查的来源",
+      "apparatus": "length divisor and base trace",
+      "frames": 1941,
+      "stableFrames": [
+        1225,
+        1760
+      ],
+      "cues": {
+        "length": 411,
+        "divisor": 627,
+        "inspect": 861,
+        "base": 903,
+        "wait": 1147,
+        "pretrained": 1382,
+        "amplify": 1641,
+        "speechEnd": 1941
+      },
+      "beats": [
+        {
+          "cue": "length",
+          "word": "length",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divisor",
+          "word": "1",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspected",
+          "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "DeepSeek-V3-Base",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "Wait",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pretrained",
+          "word": "Pretraining",
+          "wordFrame": 1382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "amplify",
+          "word": "amplified",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          69,
+          "凑近一查，"
+        ],
+        [
+          69,
+          292,
+          "两条刷屏传奇背后的真相都比早期炒作微妙得多。"
+        ],
+        [
+          292,
+          363,
+          "第三幕我们已经看透，"
+        ],
+        [
+          363,
+          640,
+          "原版 GRPO 里的长度狂飙很大程度是逐答长度除数 L i 分之一"
+        ],
+        [
+          640,
+          716,
+          "造成的偏差副作用。"
+        ],
+        [
+          716,
+          770,
+          "更耐人寻味的是，"
+        ],
+        [
+          770,
+          891,
+          "Liu 等人直接去探查"
+        ],
+        [
+          891,
+          1072,
+          "还没跑过任何 RLVR 的 DeepSeek-V3-Base，"
+        ],
+        [
+          1072,
+          1246,
+          "竟然发现像 Wait 这样回头重审的措辞"
+        ],
+        [
+          1246,
+          1363,
+          "早就在基座模型里出现了！"
+        ],
+        [
+          1363,
+          1552,
+          "预训练早就把数学验算与回溯习惯种进了权重里，"
+        ],
+        [
+          1552,
+          1682,
+          "RL 只是把它们高频激活提取出来，"
+        ],
+        [
+          1682,
+          1941,
+          "这丝毫不减数学高分的含金量，却让归因始终诚实清醒。"
+        ]
+      ]
+    },
+    {
+      "id": "where_demonstrations_come_from",
+      "kind": "body",
+      "title": "可读示范从哪里来",
+      "apparatus": "training line and independent archive",
+      "frames": 2079,
+      "stableFrames": [
+        1178,
+        2058
+      ],
+      "cues": {
+        "mixed": 81,
+        "cold": 591,
+        "language": 813,
+        "fraction": 957,
+        "align": 1125,
+        "unknown": 1245,
+        "independent": 1515,
+        "examples": 1683,
+        "imitate": 2013,
+        "speechEnd": 2079
+      },
+      "beats": [
+        {
+          "cue": "mixed",
+          "word": "mixed",
+          "wordFrame": 81,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cold",
+          "word": "cold-start",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
+          "word": "consistency",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fraction",
+          "word": "fraction",
+          "wordFrame": 957,
+          "kind": "highlight"
+        },
+        {
+          "cue": "align",
+          "word": "alignment",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unknown",
+          "word": "quiet",
+          "wordFrame": 1245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "s1",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "examples",
+          "word": "1,000",
+          "wordFrame": 1683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "imitate",
+          "word": "SFT",
+          "wordFrame": 2013,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          226,
+          "由于 R1-Zero 常在中途混杂多门语言、可读性欠佳，"
+        ],
+        [
+          226,
+          420,
+          "正式版 DeepSeek-R1 把推理强化学习"
+        ],
+        [
+          420,
+          516,
+          "与面向用户的后训练拼装到了一起。"
+        ],
+        [
+          516,
+          755,
+          "他们先用少量可读长思维链做冷启动 SFT，"
+        ],
+        [
+          755,
+          1049,
+          "再在 GRPO 里增设按目标语词占比计分的语言一致性奖励，"
+        ],
+        [
+          1049,
+          1163,
+          "最后接上通用偏好对齐。"
+        ],
+        [
+          1163,
+          1413,
+          "报告对冷启动长链的确切出处写得颇为含蓄，"
+        ],
+        [
+          1413,
+          1634,
+          "而像 Muennighoff 等人的独立工作 s1 表明，"
+        ],
+        [
+          1634,
+          1865,
+          "只需一千道精选长解法就能激活强基座的深度思考，"
+        ],
+        [
+          1865,
+          2079,
+          "证明 RL 擅长发现新监督，SFT 随后即可高效模仿。"
+        ]
+      ]
+    },
+    {
+      "id": "which_checkpoint_gets_the_data",
+      "kind": "body",
+      "title": "哪套权重接收 800K 样本",
+      "apparatus": "data return circuit",
+      "frames": 2305,
+      "stableFrames": [
+        1458,
+        2281
+      ],
+      "cues": {
+        "reject": 589,
+        "reason": 695,
+        "other": 853,
+        "mixData": 1121,
+        "fresh": 1239,
+        "epochs": 1389,
+        "finalRL": 1647,
+        "rScore": 1867,
+        "oScore": 2229,
+        "speechEnd": 2305
+      },
+      "beats": [
+        {
+          "cue": "reject",
+          "word": "rejection",
+          "wordFrame": 589,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "600,000",
+          "wordFrame": 695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "200,000",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mixData",
+          "word": "800,000",
+          "wordFrame": 1121,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 1239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "epochs",
+          "word": "epochs",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finalRL",
+          "word": "final",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rScore",
+          "word": "79.8",
+          "wordFrame": 1867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oScore",
+          "word": "79.2",
+          "wordFrame": 2229,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          213,
+          "顺着 DeepSeek-R1 第 2.3.3 节"
+        ],
+        [
+          213,
+          318,
+          "仔细追踪各阶段的数据交接，"
+        ],
+        [
+          318,
+          486,
+          "千万别把哪套权重吃哪批数据搞混了。"
+        ],
+        [
+          486,
+          582,
+          "推理 RL 检查点通过"
+        ],
+        [
+          582,
+          780,
+          "拒绝采样筛出约六十万条可验证推理轨迹，"
+        ],
+        [
+          780,
+          1024,
+          "再拼上约二十万条写作、问答等非推理样本。"
+        ],
+        [
+          1024,
+          1098,
+          "最关键的一笔在于，"
+        ],
+        [
+          1098,
+          1189,
+          "他们把这约八十万条混合样本"
+        ],
+        [
+          1189,
+          1454,
+          "重新拿回干净的 DeepSeek-V3-Base 基座上做两轮完整 SFT，"
+        ],
+        [
+          1454,
+          1595,
+          "而不是在 RL 检查点上接着微调，"
+        ],
+        [
+          1595,
+          1760,
+          "随后再跑终局的推理加通用偏好 RL。"
+        ],
+        [
+          1760,
+          1971,
+          "整套完整版 R1 最终在 AIME 2024 的 pass at 1 上"
+        ],
+        [
+          1971,
+          2036,
+          "轰出百分之 79.8，"
+        ],
+        [
+          2036,
+          2305,
+          "一举越过 OpenAI o1-1217 的百分之 79.2。"
+        ]
+      ]
+    },
+    {
+      "id": "teaching_a_smaller_model",
+      "kind": "body",
+      "title": "小模型如何继承推理轨迹",
+      "apparatus": "teacher and student distillation bridge",
+      "frames": 1930,
+      "stableFrames": [
+        1115,
+        1810
+      ],
+      "cues": {
+        "samples": 59,
+        "sft": 493,
+        "noRL": 713,
+        "qwen": 1027,
+        "llama": 1353,
+        "teacher": 1737,
+        "paid": 1791,
+        "speechEnd": 1930
+      },
+      "beats": [
+        {
+          "cue": "samples",
+          "word": "800,000",
+          "wordFrame": 59,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noRL",
+          "word": "zero",
+          "wordFrame": 713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen",
+          "word": "72.6",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "70.0",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "word": "teacher",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paid",
+          "word": "paid",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          156,
+          "同一批八十万条精选混合样本，"
+        ],
+        [
+          156,
+          348,
+          "还在 R1 表 5 里"
+        ],
+        [
+          348,
+          398,
+          "造就了当年最具里程碑意义的蒸馏战果之一。"
+        ],
+        [
+          398,
+          540,
+          "DeepSeek 把这批轨迹直接"
+        ],
+        [
+          540,
+          696,
+          "喂给体量小得多的 Qwen2.5 与 Llama 开源基座，"
+        ],
+        [
+          696,
+          807,
+          "全程只跑纯 SFT，学生模型自己一步 RL 都没跑。"
+        ],
+        [
+          807,
+          882,
+          "单靠纯模仿，"
+        ],
+        [
+          882,
+          1019,
+          "R1-Distill-Qwen-32B 就"
+        ],
+        [
+          1019,
+          1223,
+          "在 AIME 2024 pass at 1 上狂飙到百分之 72.6，"
+        ],
+        [
+          1223,
+          1446,
+          "R1-Distill-Llama-70B 也一举冲上百分之 70.0。"
+        ],
+        [
+          1446,
+          1638,
+          "但因果链条务必分明：学生之所以能省掉 RL，"
+        ],
+        [
+          1638,
+          1860,
+          "全靠前沿教师模型早就替它付清了 RL 算力账单，"
+        ],
+        [
+          1860,
+          1930,
+          "亲手搜出了清晰可读的推理轨迹。"
+        ]
+      ]
+    },
+    {
+      "id": "why_steps_and_trees_dropped_out",
+      "kind": "body",
+      "title": "未能扩展的 2 条路线",
+      "apparatus": "step boundaries and token tree",
+      "frames": 1926,
+      "stableFrames": [
+        1377,
+        1774
+      ],
+      "cues": {
+        "section": 129,
+        "process": 549,
+        "tree": 831,
+        "fuzzy": 1107,
+        "judge": 1167,
+        "cost": 1329,
+        "branch": 1557,
+        "outcome": 1695,
+        "speechEnd": 1926
+      },
+      "beats": [
+        {
+          "cue": "section",
+          "word": "Section 4.2",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "process",
+          "word": "process",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tree",
+          "word": "MCTS",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fuzzy",
+          "word": "fuzzy",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "judge",
+          "word": "correctness",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "overhead",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "branch",
+          "word": "open-ended",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outcome",
+          "word": "outcome-only",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          208,
+          "DeepSeek 技术报告第 4.2 节格外值得敬佩，"
+        ],
+        [
+          208,
+          396,
+          "因为他们坦荡写清了试过却没跑通的宏大方案。"
+        ],
+        [
+          396,
+          489,
+          "读者自然会好奇："
+        ],
+        [
+          489,
+          641,
+          "DeepSeekMath 里大放异彩的过程奖励模型去哪儿了，"
+        ],
+        [
+          641,
+          697,
+          "o1 式的深度思考"
+        ],
+        [
+          697,
+          872,
+          "到底有没有依赖 AlphaGo 式的 MCTS 树搜索。"
+        ],
+        [
+          872,
+          981,
+          "DeepSeek 直言过程奖励模型难以放量，"
+        ],
+        [
+          981,
+          1250,
+          "因为中间步骤边界模糊、步骤对错难判准，"
+        ],
+        [
+          1250,
+          1429,
+          "还会引入额外开销与奖励作弊风险。"
+        ],
+        [
+          1429,
+          1479,
+          "同样地，"
+        ],
+        [
+          1479,
+          1649,
+          "MCTS 在浩瀚开放的 token 搜索空间里也没能顺利扩展，"
+        ],
+        [
+          1649,
+          1779,
+          "这解释了 R1 为何押注纯结果奖励，"
+        ],
+        [
+          1779,
+          1926,
+          "当然也绝不拿它去臆测闭源 o1 的内部实现。"
+        ]
+      ]
+    },
+    {
+      "id": "which_lengths_drive_the_mean",
+      "kind": "question",
+      "title": "谁推高了平均回答长度？",
+      "apparatus": "opposing length forces",
+      "frames": 1670,
+      "stableFrames": [
+        974,
+        1470
+      ],
+      "cues": {
+        "mean": 321,
+        "divisor": 471,
+        "wrong": 579,
+        "longer": 627,
+        "positive": 747,
+        "shorter": 874,
+        "group": 1310,
+        "rising": 1377,
+        "speechEnd": 1670
+      },
+      "beats": [
+        {
+          "cue": "mean",
+          "word": "length curve",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divisor",
+          "word": "1 over L i",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "word": "wrong answers",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "longer",
+          "word": "longer",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "word": "positive advantage",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shorter",
+          "word": "shorter",
+          "wordFrame": 874,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "word": "which group",
+          "wordFrame": 1310,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rising",
+          "word": "steadily rising",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          189,
+          "讲到这里，台下有同学抛出一个极其敏锐的追问，"
+        ],
+        [
+          189,
+          279,
+          "正好把第三幕的代数推导"
+        ],
+        [
+          279,
+          368,
+          "和 R1-Zero 上扬的长度曲线连了起来。"
+        ],
+        [
+          368,
+          411,
+          "前面我们刚证过，"
+        ],
+        [
+          411,
+          515,
+          "除以回答长度 L i 分之一"
+        ],
+        [
+          515,
+          656,
+          "会推着负优势的错误答案越写越长，"
+        ],
+        [
+          656,
+          729,
+          "可按完全相同的代数逻辑，"
+        ],
+        [
+          729,
+          998,
+          "把正优势除以 L i 也会激励正确答案越写越短。"
+        ],
+        [
+          998,
+          1177,
+          "既然 GRPO 一边把答对的往短里拽、"
+        ],
+        [
+          1177,
+          1297,
+          "一边把答错的往长里拉，"
+        ],
+        [
+          1297,
+          1467,
+          "那我们在 GRPO 训练曲线上看到的一路上涨的平均长度，"
+        ],
+        [
+          1467,
+          1670,
+          "究竟是哪一拨样本在主导呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "split_correct_from_incorrect",
+      "kind": "body",
+      "title": "把正确回答和错误回答分开",
+      "apparatus": "aggregate and split curves",
+      "frames": 1657,
+      "stableFrames": [
+        935,
+        1602
+      ],
+      "cues": {
+        "floor": 212,
+        "essential": 353,
+        "wrong": 710,
+        "stretch": 859,
+        "aggregate": 1048,
+        "split": 1236,
+        "incorrect": 1309,
+        "driven": 1503,
+        "speechEnd": 1657
+      },
+      "beats": [
+        {
+          "cue": "floor",
+          "word": "floor",
+          "wordFrame": 212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "essential",
+          "word": "essential",
+          "wordFrame": 353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "word": "Wrong",
+          "wordFrame": 710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stretch",
+          "word": "stretching",
+          "wordFrame": 859,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aggregate",
+          "word": "aggregates",
+          "wordFrame": 1048,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "6",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "incorrect",
+          "word": "incorrect",
+          "wordFrame": 1309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "driven",
+          "word": "driven",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          7,
+          121,
+          "这个追问直接戳中了严谨读懂强化学习曲线的要害。"
+        ],
+        [
+          121,
+          293,
+          "对正确答案而言，一份有效证明存在硬邦邦的长度下限，"
+        ],
+        [
+          293,
+          454,
+          "一旦为了图短省掉关键步骤，结果立刻变错、"
+        ],
+        [
+          454,
+          693,
+          "正向奖励瞬间清零。"
+        ],
+        [
+          693,
+          935,
+          "而错误轨迹向上却毫无天花板，可以肆无忌惮地一路拉长。"
+        ],
+        [
+          935,
+          1160,
+          "R1-Zero 的图 3 只画了所有回答混在一起的汇总均值，"
+        ],
+        [
+          1160,
+          1378,
+          "而 Dr. GRPO 的图 6 把答对与答错拆成两条独立曲线后，"
+        ],
+        [
+          1378,
+          1657,
+          "证据清清楚楚：长度狂飙几乎完全是由错误回答拉起来的。"
+        ]
+      ]
+    }
+  ]
+}

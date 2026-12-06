@@ -1,0 +1,1416 @@
+{
+  "title": "只验答案，模型怎样学会推理？从 GRPO 到智能体",
+  "lecture": 16,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "l16-40m-act2",
+  "scenes": [
+    {
+      "id": "five_expected_six_observed",
+      "kind": "body",
+      "title": "切除价值网络",
+      "apparatus": "critic-excision",
+      "frames": 2021,
+      "stableFrames": [
+        1462,
+        1957
+      ],
+      "cues": {
+        "policy": 157,
+        "scalpel": 853,
+        "excise": 903,
+        "variance": 1353,
+        "expected": 1701,
+        "observed": 1823,
+        "gap": 1847,
+        "speechEnd": 2021
+      },
+      "beats": [
+        {
+          "cue": "policy",
+          "word": "PPO",
+          "wordFrame": 157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalpel",
+          "word": "surgically",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "excise",
+          "word": "removes",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "variance",
+          "word": "REINFORCE",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expected",
+          "word": "expected",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "observed",
+          "word": "6",
+          "wordFrame": 1823,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "plus-1",
+          "wordFrame": 1847,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          286,
+          "正如 DPO 成了人类偏好领域逃离 PPO 的救生舱，"
+        ],
+        [
+          286,
+          553,
+          "源自 DeepSeekMath 论文的群体相对策略优化 GRPO，"
+        ],
+        [
+          553,
+          710,
+          "迅速成了开源 RLVR 的通用标准。"
+        ],
+        [
+          710,
+          993,
+          "GRPO 从 PPO 出发，精准切除了最笨重、"
+        ],
+        [
+          993,
+          1081,
+          "最容易拖垮训练稳定性的核心组件，"
+        ],
+        [
+          1081,
+          1210,
+          "那就是独立训练的价值神经网络。"
+        ],
+        [
+          1210,
+          1403,
+          "可我们依然不能一退到底回到裸版 REINFORCE，"
+        ],
+        [
+          1403,
+          1579,
+          "因为不减基线的原始奖励梯度方差大得惊人。"
+        ],
+        [
+          1579,
+          1776,
+          "以往靠价值网络时，评论家先预测这道题预期得 5 分，"
+        ],
+        [
+          1776,
+          1838,
+          "实际轨迹拿了 6 分，"
+        ],
+        [
+          1838,
+          2021,
+          "多出的这加 1 分差值才证实这次采样超常发挥了。"
+        ]
+      ]
+    },
+    {
+      "id": "ten_other_attempts",
+      "kind": "body",
+      "title": "从同题回答取得基线",
+      "apparatus": "peer-sampling-fan",
+      "frames": 1681,
+      "stableFrames": [
+        1072,
+        1617
+      ],
+      "cues": {
+        "score": 369,
+        "empirical": 651,
+        "ten": 963,
+        "mean": 1293,
+        "advantage": 1401,
+        "speechEnd": 1681
+      },
+      "beats": [
+        {
+          "cue": "score",
+          "word": "5",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empirical",
+          "word": "empirical",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "ten",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mean",
+          "word": "mean",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "advantage",
+          "word": "positive",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          190,
+          "砍掉价值网络之后，手里捏着一份拿了 5 分的回答，"
+        ],
+        [
+          190,
+          470,
+          "我们需要另一套办法来判断它究竟是强还是弱。"
+        ],
+        [
+          470,
+          729,
+          "GRPO 干脆用同一道题上的实测多采样，"
+        ],
+        [
+          729,
+          789,
+          "直接顶替掉了费劲训出来的评论家。"
+        ],
+        [
+          789,
+          911,
+          "拿好你这份得了 5 分的回答，"
+        ],
+        [
+          911,
+          1085,
+          "再对同一道题顺手采样另外十份回答，"
+        ],
+        [
+          1085,
+          1193,
+          "拿自己跟这群同伴比一比。"
+        ],
+        [
+          1193,
+          1354,
+          "只要 5 分高过这批同题伙伴的平均分，"
+        ],
+        [
+          1354,
+          1463,
+          "它就能领到正向优势，"
+        ],
+        [
+          1463,
+          1611,
+          "只要对同一提示做多次采样足够便宜，"
+        ],
+        [
+          1611,
+          1681,
+          "这种对比基线自然得水到渠成。"
+        ]
+      ]
+    },
+    {
+      "id": "group_before_averaging",
+      "kind": "body",
+      "title": "先按题目分组",
+      "apparatus": "prompt-racks",
+      "frames": 1925,
+      "stableFrames": [
+        1138,
+        1861
+      ],
+      "cues": {
+        "sample": 453,
+        "rewards": 849,
+        "group": 1029,
+        "pool": 1209,
+        "average": 1569,
+        "speechEnd": 1925
+      },
+      "beats": [
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewards",
+          "word": "rewards",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "group",
+          "word": "strictly",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pool",
+          "word": "never",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "average",
+          "word": "averages",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          46,
+          192,
+          "翻看 DeepSeekMath 论文里的公式 3 和公式 4，"
+        ],
+        [
+          192,
+          346,
+          "GRPO 正式目标的每一块零件都一目了然。"
+        ],
+        [
+          346,
+          439,
+          "针对每道题目 q，"
+        ],
+        [
+          439,
+          536,
+          "先从旧策略 pi old 里"
+        ],
+        [
+          536,
+          688,
+          "一口气抽出 G 份回答 o 1 到 o G，"
+        ],
+        [
+          688,
+          937,
+          "让验证器逐一打出奖励分 R 1 到 R G。"
+        ],
+        [
+          937,
+          1193,
+          "最关键的一条纪律是必须先按题目严格分组再算统计量，"
+        ],
+        [
+          1193,
+          1438,
+          "绝不能把送分题和压轴难题混进同一个全局批次平均。"
+        ],
+        [
+          1438,
+          1650,
+          "在外层期望里，GRPO 先对组内 G 条轨迹取均值，"
+        ],
+        [
+          1650,
+          1770,
+          "再把每条回答上所有 token 的"
+        ],
+        [
+          1770,
+          1925,
+          "更新和除以它各自的长度 L i。"
+        ]
+      ]
+    },
+    {
+      "id": "measure_in_group_units",
+      "kind": "body",
+      "title": "用组内尺度衡量奖励",
+      "apparatus": "z-score-bench",
+      "frames": 1890,
+      "stableFrames": [
+        1104,
+        1826
+      ],
+      "cues": {
+        "score": 342,
+        "center": 536,
+        "scale": 626,
+        "broadcast": 928,
+        "tokens": 995,
+        "clip": 1478,
+        "kl": 1583,
+        "zero": 1769,
+        "speechEnd": 1890
+      },
+      "beats": [
+        {
+          "cue": "score",
+          "word": "A",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "center",
+          "word": "Subtract",
+          "wordFrame": 536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "divide",
+          "wordFrame": 626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
+          "word": "every",
+          "wordFrame": 928,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "token",
+          "wordFrame": 995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "word": "clipped",
+          "wordFrame": 1478,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 1583,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1769,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          109,
+          "在每个题目分组内部，"
+        ],
+        [
+          109,
+          303,
+          "GRPO 套用标准的组内 z-score 标准化，"
+        ],
+        [
+          303,
+          536,
+          "直接把原始验证器分数 R i 转化为优势 A i。"
+        ],
+        [
+          536,
+          655,
+          "具体就是减去同组奖励均值 mu，"
+        ],
+        [
+          655,
+          836,
+          "再除以同组奖励标准差 sigma。"
+        ],
+        [
+          836,
+          1076,
+          "在结果监督设定下，第 i 份回答里生成的每一个 token，"
+        ],
+        [
+          1076,
+          1333,
+          "都会原封不动地共享这同一个组内标准化优势 A i。"
+        ],
+        [
+          1333,
+          1522,
+          "套在优势外面的依然是熟悉的 PPO 截断取小算子，"
+        ],
+        [
+          1522,
+          1733,
+          "外加一项紧盯冻结参考模型 pi ref 的 KL 惩罚，"
+        ],
+        [
+          1733,
+          1890,
+          "全程不需要训练哪怕一个评论家参数。"
+        ]
+      ]
+    },
+    {
+      "id": "fresh_rollout_clip_question",
+      "kind": "question",
+      "title": "比值等于 1，梯度呢？",
+      "apparatus": "online-ratio-lens",
+      "frames": 1703,
+      "stableFrames": [
+        1215,
+        1639
+      ],
+      "cues": {
+        "online": 465,
+        "equal": 1005,
+        "ratio": 1106,
+        "clip": 1251,
+        "ask": 1554,
+        "speechEnd": 1703
+      },
+      "beats": [
+        {
+          "cue": "online",
+          "word": "online",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "equals",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio",
+          "wordFrame": 1106,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "word": "clipping",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "policy",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          30,
+          129,
+          "现在停下来看一个微妙的数学关口，"
+        ],
+        [
+          129,
+          291,
+          "很多同学第一次手写 GRPO 代码时都会在这里犯迷糊。"
+        ],
+        [
+          291,
+          511,
+          "在许多 RLVR 实战里，大家跑的是纯在线更新："
+        ],
+        [
+          511,
+          647,
+          "刚用当前权重采完一批新鲜轨迹，"
+        ],
+        [
+          647,
+          841,
+          "紧接着只走一步梯度更新就重新采样。"
+        ],
+        [
+          841,
+          966,
+          "就在这个立刻求值的瞬间，"
+        ],
+        [
+          966,
+          1099,
+          "当前策略 pi theta 与采样快照 pi old 完全相等，"
+        ],
+        [
+          1099,
+          1333,
+          "概率比值 rho 恒等于 1，PPO 截断算子压根不会触发。"
+        ],
+        [
+          1333,
+          1544,
+          "既然单步在线更新时比值 rho 恒等于 1，"
+        ],
+        [
+          1544,
+          1703,
+          "那策略梯度是不是也会跟着一起消失归零呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "ratio_one_gradient_alive",
+      "kind": "body",
+      "title": "数值相等时的导数",
+      "apparatus": "autodiff-lens",
+      "frames": 1751,
+      "stableFrames": [
+        1002,
+        1687
+      ],
+      "cues": {
+        "alive": 43,
+        "ratio": 535,
+        "lock": 807,
+        "live": 893,
+        "derivative": 1075,
+        "reuse": 1575,
+        "speechEnd": 1751
+      },
+      "beats": [
+        {
+          "cue": "alive",
+          "word": "gradient",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "rho",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
+          "word": "stop-gradient",
+          "wordFrame": 807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "live",
+          "word": "numerator",
+          "wordFrame": 893,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derivative",
+          "word": "Differentiating",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "word": "clipping",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          226,
+          "完全不会，策略梯度不仅没消失，反而生龙活虎！"
+        ],
+        [
+          226,
+          519,
+          "求值那一刻，pi theta 和 pi old 只是恰好数值相等，"
+        ],
+        [
+          519,
+          633,
+          "使得比值 rho 算出来等于 1、截断操作原样放行。"
+        ],
+        [
+          633,
+          699,
+          "但在自动微分图里，"
+        ],
+        [
+          699,
+          886,
+          "分母上的 pi old 被当作加了停梯度的常量，"
+        ],
+        [
+          886,
+          975,
+          "而分子上的 pi theta 依然紧紧"
+        ],
+        [
+          975,
+          1050,
+          "挂在待优化参数 theta 上。"
+        ],
+        [
+          1050,
+          1293,
+          "在 pi theta 等于 pi old 处对这个比值求导，"
+        ],
+        [
+          1293,
+          1426,
+          "正好得到 pi theta 梯度除以 pi theta，"
+        ],
+        [
+          1426,
+          1562,
+          "也就是精确的 log pi theta 梯度，"
+        ],
+        [
+          1562,
+          1751,
+          "只有当你复用旧轨迹走多步时截断才会真正醒来。"
+        ]
+      ]
+    },
+    {
+      "id": "the_reference_still_matters",
+      "kind": "body",
+      "title": "冻结参考仍在起作用",
+      "apparatus": "reference-estimator",
+      "frames": 1881,
+      "stableFrames": [
+        1231,
+        1817
+      ],
+      "cues": {
+        "online": 300,
+        "reference": 786,
+        "estimator": 1122,
+        "expect": 1458,
+        "speechEnd": 1881
+      },
+      "beats": [
+        {
+          "cue": "online",
+          "word": "rho",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "frozen reference",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimator",
+          "word": "nonnegative",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expect",
+          "word": "pi theta",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          141,
+          "顺着 DeepSeekMath 公式 4 往右看，"
+        ],
+        [
+          141,
+          256,
+          "还有一处极容易踩坑的细节："
+        ],
+        [
+          256,
+          388,
+          "哪怕单步在线更新时 rho 等于 1，"
+        ],
+        [
+          388,
+          512,
+          "右边的 KL 惩罚项可绝不会归零。"
+        ],
+        [
+          512,
+          660,
+          "因为 KL 正则量度的不是到采样快照 pi old 的距离，"
+        ],
+        [
+          660,
+          820,
+          "而是到永久冻结参考模型 pi ref 的距离，"
+        ],
+        [
+          820,
+          1007,
+          "用的比值是 u 等于 pi ref 除以 pi theta。"
+        ],
+        [
+          1007,
+          1092,
+          "DeepSeekMath 采用了"
+        ],
+        [
+          1092,
+          1349,
+          "逐点非负估计量 k 等于 u 减 log u 再减 1，"
+        ],
+        [
+          1349,
+          1460,
+          "它在当前策略 pi theta 下的期望"
+        ],
+        [
+          1460,
+          1549,
+          "恰好等于精确的正向 KL 散度。"
+        ],
+        [
+          1549,
+          1642,
+          "在脑子里把移动快照 pi old 和"
+        ],
+        [
+          1642,
+          1740,
+          "冻结参考 pi ref 彻底划清界限，"
+        ],
+        [
+          1740,
+          1881,
+          "能帮你避开强化学习代码里最常见的一类致命 bug。"
+        ]
+      ]
+    },
+    {
+      "id": "one_return_many_tokens",
+      "kind": "body",
+      "title": "将回答优势广播给词元",
+      "apparatus": "token-blueprint",
+      "frames": 2174,
+      "stableFrames": [
+        1420,
+        2110
+      ],
+      "cues": {
+        "sample": 717,
+        "verify": 839,
+        "normalize": 931,
+        "kl": 1089,
+        "backprop": 1119,
+        "sum": 1311,
+        "tokens": 1335,
+        "broadcast": 1461,
+        "rewardLock": 1809,
+        "statLock": 1851,
+        "oldLock": 1929,
+        "speechEnd": 2174
+      },
+      "beats": [
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verify",
+          "wordFrame": 839,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "word": "standardize",
+          "wordFrame": 931,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backprop",
+          "word": "backpropagate",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sums",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "token",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
+          "word": "broadcast",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewardLock",
+          "word": "rewards",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "statLock",
+          "word": "group",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oldLock",
+          "word": "pi",
+          "wordFrame": 1929,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          135,
+          "由于彻底甩掉了棘手的价值网络，"
+        ],
+        [
+          135,
+          356,
+          "整套能跑通的 GRPO 核心代码轻轻松松就能塞进一页纸里，"
+        ],
+        [
+          356,
+          475,
+          "这也是你们第五次作业要亲手写出来的东西。"
+        ],
+        [
+          475,
+          700,
+          "看看 McGill 开源的 nano-aha-moment 精简实现："
+        ],
+        [
+          700,
+          1030,
+          "每道题采出 K 条轨迹、验证打分、按题分组标准化、"
+        ],
+        [
+          1030,
+          1177,
+          "算出 KL 项，然后直接反向传播。"
+        ],
+        [
+          1177,
+          1444,
+          "因为整段回答的对数概率等于逐个 token 对数概率之和，"
+        ],
+        [
+          1444,
+          1593,
+          "只需把这一个结果优势广播到该回答的"
+        ],
+        [
+          1593,
+          1694,
+          "每一个生成位置即可。"
+        ],
+        [
+          1694,
+          1835,
+          "唯一要留神的是务必给奖励值、"
+        ],
+        [
+          1835,
+          1959,
+          "组内统计量和旧概率 pi old 加上停梯度，"
+        ],
+        [
+          1959,
+          2174,
+          "让梯度纯粹流经当前策略的 token 对数概率。"
+        ]
+      ]
+    },
+    {
+      "id": "all_tied_on_zero",
+      "kind": "body",
+      "title": "全败组的分母保护",
+      "apparatus": "epsilon-shield",
+      "frames": 1962,
+      "stableFrames": [
+        1600,
+        1898
+      ],
+      "cues": {
+        "epsilon": 525,
+        "fail": 1089,
+        "sigmaZero": 1365,
+        "division": 1491,
+        "numerator": 1587,
+        "result": 1809,
+        "speechEnd": 1962
+      },
+      "beats": [
+        {
+          "cue": "epsilon",
+          "word": "add",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fail",
+          "word": "fail",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmaZero",
+          "word": "zero",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "division",
+          "word": "division",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numerator",
+          "word": "numerator",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "yielding",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          129,
+          "McGill 参考代码里有一行不起眼的保护逻辑，"
+        ],
+        [
+          129,
+          320,
+          "专门拦住可验证数学强化学习里天天都会撞上的边界雷区。"
+        ],
+        [
+          320,
+          504,
+          "在用 NumPy 算出组内奖励标准差之后，"
+        ],
+        [
+          504,
+          630,
+          "代码紧接着在分母上加了一个极小常数 1e-4，"
+        ],
+        [
+          630,
+          821,
+          "也就是 0.0001。"
+        ],
+        [
+          821,
+          1132,
+          "一旦一道难题难倒了整组轨迹，"
+        ],
+        [
+          1132,
+          1259,
+          "所有样本全败拿到精确的 0 分，"
+        ],
+        [
+          1259,
+          1376,
+          "或者组里只采到一条样本，标准差就会直接坍缩为零。"
+        ],
+        [
+          1376,
+          1560,
+          "加上 1e-4 既挡住了除以零的数值爆炸，"
+        ],
+        [
+          1560,
+          1777,
+          "同时由于分子 R i 减均值本身也是零，"
+        ],
+        [
+          1777,
+          1962,
+          "最终优势干干净净等于零，绝不会凭空捏造假监督信号。"
+        ]
+      ]
+    },
+    {
+      "id": "keep_only_successes",
+      "kind": "body",
+      "title": "只保留成功解法",
+      "apparatus": "rejection-funnel",
+      "frames": 1775,
+      "stableFrames": [
+        1174,
+        1711
+      ],
+      "cues": {
+        "sample": 628,
+        "reject": 714,
+        "sft": 867,
+        "refresh": 1065,
+        "compare": 1359,
+        "negative": 1449,
+        "speechEnd": 1775
+      },
+      "beats": [
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reject",
+          "word": "discard",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "SFT",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "refresh",
+          "word": "refreshes",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "question",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negative",
+          "word": "negative",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          126,
+          "在急着为 GRPO 欢呼之前，"
+        ],
+        [
+          126,
+          283,
+          "先拿它去跟最朴素的基线较量一番，"
+        ],
+        [
+          283,
+          426,
+          "那就是拒绝采样微调 RFT。"
+        ],
+        [
+          426,
+          616,
+          "在 RFT 里，也就是你们作业中同样要实现的基线算法，"
+        ],
+        [
+          616,
+          707,
+          "做法直白到极点：采样大批解法，"
+        ],
+        [
+          707,
+          981,
+          "把答错的统统扔进垃圾桶，只拿答对的样本跑普通 SFT。"
+        ],
+        [
+          981,
+          1050,
+          "在线版 Online RFT 则"
+        ],
+        [
+          1050,
+          1275,
+          "随着模型变强定期重新采样过滤出新的正确解法。"
+        ],
+        [
+          1275,
+          1386,
+          "核心科学问题一目了然："
+        ],
+        [
+          1386,
+          1614,
+          "GRPO 利用失败样本施加负向更新，"
+        ],
+        [
+          1614,
+          1775,
+          "到底能不能实打实打赢只模仿自己胜出样本的 RFT。"
+        ]
+      ]
+    },
+    {
+      "id": "where_to_put_a_grade",
+      "kind": "body",
+      "title": "给推导的哪一步评分？",
+      "apparatus": "step-credit-rails",
+      "frames": 1815,
+      "stableFrames": [
+        1112,
+        1751
+      ],
+      "cues": {
+        "end": 649,
+        "broadcast": 809,
+        "boundary": 1003,
+        "normalize": 1120,
+        "future": 1262,
+        "speechEnd": 1815
+      },
+      "beats": [
+        {
+          "cue": "end",
+          "word": "strictly at the end",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broadcast",
+          "word": "broadcasts it",
+          "wordFrame": 809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "grades each",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "word": "standardizes",
+          "wordFrame": 1120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "future",
+          "word": "sums current",
+          "wordFrame": 1262,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          69,
+          "DeepSeekMath 论文还"
+        ],
+        [
+          69,
+          307,
+          "把 GRPO 框架下的两种验证监督流派摆上了同一张擂台："
+        ],
+        [
+          307,
+          482,
+          "结果监督与过程监督。"
+        ],
+        [
+          482,
+          809,
+          "结果监督只在整道题的终点看最终答案对不对，"
+        ],
+        [
+          809,
+          910,
+          "打出唯一一个奖励分，再广播给整段推导里的全部 token。"
+        ],
+        [
+          910,
+          1109,
+          "过程监督则细化到证明的每一个中间步骤边界逐段打分，"
+        ],
+        [
+          1109,
+          1253,
+          "按组标准化各步得分后，"
+        ],
+        [
+          1253,
+          1431,
+          "把当前步及之后所有未来步骤的标准化分数累加起来，"
+        ],
+        [
+          1431,
+          1526,
+          "作为对应位置 token 的优势。"
+        ],
+        [
+          1526,
+          1599,
+          "究竟要不要花大代价批改中间步骤，"
+        ],
+        [
+          1599,
+          1732,
+          "正是待会儿讲到 DeepSeek-R1 时"
+        ],
+        [
+          1732,
+          1815,
+          "迎来惊人反转的关键分岔口。"
+        ]
+      ]
+    },
+    {
+      "id": "read_the_math_ablation",
+      "kind": "body",
+      "title": "读懂数学消融实验",
+      "apparatus": "ablation-panels",
+      "frames": 2282,
+      "stableFrames": [
+        1074,
+        2218
+      ],
+      "cues": {
+        "steps": 573,
+        "lead": 965,
+        "ahead": 1311,
+        "speechEnd": 2282
+      },
+      "beats": [
+        {
+          "cue": "steps",
+          "word": "training steps",
+          "wordFrame": 573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lead",
+          "word": "climb",
+          "wordFrame": 965,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ahead",
+          "word": "edges ahead",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          133,
+          "看一眼 DeepSeekMath 论文的图 5，"
+        ],
+        [
+          133,
+          185,
+          "它把这四种方法"
+        ],
+        [
+          185,
+          436,
+          "放在 DeepSeekMath-Instruct 1.3B 模型上，"
+        ],
+        [
+          436,
+          647,
+          "沿着训练步数横评了 GSM8K 与 MATH 两大数学基准。"
+        ],
+        [
+          647,
+          955,
+          "两条 GRPO 曲线，蓝色结果监督与黄色过程监督，"
+        ],
+        [
+          955,
+          1234,
+          "在两张榜单上都稳稳压过了离线 RFT 和在线 RFT。"
+        ],
+        [
+          1234,
+          1401,
+          "在这组 1.3B 受控实验里过程监督略微领先，"
+        ],
+        [
+          1401,
+          1491,
+          "不过千万注意，"
+        ],
+        [
+          1491,
+          1631,
+          "别把这张 1.3B 的图 5 消融"
+        ],
+        [
+          1631,
+          1788,
+          "跟后面 7B 模型的图 6 混作一谈。"
+        ],
+        [
+          1788,
+          1880,
+          "先把最清晰的结论装进口袋："
+        ],
+        [
+          1880,
+          2071,
+          "GRPO 实实在在击败了只学正例的模仿法，"
+        ],
+        [
+          2071,
+          2282,
+          "难怪开源 RLVR 生态瞬间向它聚拢。"
+        ]
+      ]
+    }
+  ]
+}
