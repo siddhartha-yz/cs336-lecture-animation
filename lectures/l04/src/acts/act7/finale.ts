@@ -74,7 +74,7 @@ function crossSection(g:Stage,e:Exposure,letter:number){
   g.path(sigmoid,P.gold,4,a,true);line(g,[950,687],[1074,687],P.axis,1.8,a,true);
   txt(g,'FP32 sigmoid',1007,744,25,P.white,letter*a);
   line(g,[1081,628],[1178,628],P.gold,2.6,low(bias),true);
-  txt(g,'+ bᵢ',1131,586,27,P.gold,letter*low(bias),'center','formula');
+  g.tex('+ b_i',1131,586,27,'formula',{color:P.gold,a:letter*low(bias)});
   bank(g,1203,581,222,116,16,low(channel),selection);
   txt(g,'256  /  Top-8',1314,744,26,P.green,letter*low(selection));
   line(g,[1444,636],[1491,636],P.green,2.4,low(blocks),true);

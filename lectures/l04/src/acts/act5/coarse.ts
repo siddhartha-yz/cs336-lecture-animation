@@ -50,7 +50,7 @@ export const coarse:Scene=(g,b)=>{
     signal(g,pts,phase(b,'router',121),P.gold,a*routing,8);
   }
   g.dot(...origin,10,P.gold,a*routing,true);
-  txt(g,'xₜ',913,770,35,P.white,a*routing);
+  g.tex('x_t',913,770,35,'formula',{color:P.white,a:a*routing});
   const waste=beat(b,'waste',33);
   txt(g,'Top-2',1054,770,35,P.gold,a*choice*outgoing(waste));
   txt(g,'2 / 8',1054,770,35,P.gold,a*incoming(waste));

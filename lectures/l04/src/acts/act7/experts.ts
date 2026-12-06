@@ -90,7 +90,7 @@ export function lineage(g:Stage,b:Clock){
   bank(g,1310,276,333,202,16,a3,at(b,'experts',48));
   mesh(g,[1667,276,39,202],2,12,P.green,a3);
   txt(g,'256 routed   +   1 shared',1508,513,29,P.white,a3*at(b,'experts'));
-  math(g,'Top-8(sᵢ + bᵢ)',1510,610,35,P.gold,a3*at(b,'bias'));
+  g.tex('\\operatorname{Top\\text{-}8}(s_i + b_i)',1510,610,33,'formula',{color:P.gold,a:a3*at(b,'bias')});
   txt(g,'Sigmoid',1513,666,28,P.green,a3*at(b,'sigmoid'));
   // Expert selection and the *model parameter* ratio are different quantities.
   const total=at(b,'total');

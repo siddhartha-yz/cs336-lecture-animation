@@ -138,8 +138,8 @@ export const hybridWindow:Painter=(g,b)=>{
   focus(g,box,one>.5?P.gold:P.lightCyan,focusA);
   label(g,'滑动窗 · Sliding Window',cx,202,31,P.lightCyan,focusA*(1-one));
   label(g,'全局 · All Pairs',cx,202,33,P.gold,one);
-  math(g,'N × N',cx,686,40,P.gold,one);
-  math(g,'N → 1M',cx,748,32,P.white,at(b,'length'));
+  g.tex('N \\times N',cx,686,40,'formula',{color:P.gold,a:one});
+  g.tex('N \\to 1\\text{M}',cx,748,32,'formula',{color:P.white,a:at(b,'length')});
   const calls=during(b,'calls','eighth'), base=674, height=365;
   label(g,'全局调用 · Global Calls',1516,202,30,P.white,a);
   g.rect([1457,base-height,118,height],P.axis,1.7,a,true,true);
@@ -179,9 +179,9 @@ export const flash:Painter=(g,b)=>{
   }
   matrix(g,[723,410,94,94],4,4,P.blue,.9);
   cell(g,[723,410,94,94],4,4,Math.floor(walk)%4,Math.floor(walk/4)%4,P.gold,tilt);
-  math(g,'Sᵢⱼ = Qᵢ Kⱼᵀ',770,584,35,P.bg);
+  g.tex('S_{ij} = Q_i K_j^\\top',770,584,34,'formula',{color:P.bg});
   // This intermediate score tile stays on chip. Only block-size results travel.
-  math(g,'Qᵢ, Kⱼ, Vⱼ',330,651,31,P.bg,at(b,'flash'));
+  g.tex('Q_i, K_j, V_j',330,651,30,'formula',{color:P.bg,a:at(b,'flash')});
   source(g,'Dao et al., 2022',936,694,P.bg);
 
   const torch=at(b,'torch'),rate=at(b,'rate',42),fast=at(b,'fast',44),doubled=at(b,'double',45);
@@ -207,6 +207,6 @@ export const flash:Painter=(g,b)=>{
   g.line([1100,yy+10,1100+502*reach,yy+10],P.green,4,reach);
   g.data([1600,yy-100*wall,12,100*wall+1],P.coral,.90*wall);
   math(g,'5M–10M',1600,748,31,P.coral,at(b,'million'));
-  math(g,'O(N²)',1607,565,33,P.coral,wall);
+  g.tex('O(N^2)',1607,565,33,'formula',{color:P.coral,a:wall});
   math(g,'N',1689,yy,27,P.white,.9);
 };

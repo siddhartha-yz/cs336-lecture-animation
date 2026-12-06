@@ -8,8 +8,8 @@ export const extension:Draw=(g,b)=>{
   const y=583,base=646,x0=193,x1=943,x2=1459,x3=1719;
   term(g,'稠密基座','Dense backbone',x0,123,39);
   causalGrid(g,x0,214,222,10,.25+.75*between(b,'open','short'),P.blue);
-  math(g,'QKᵀ',465,287,43,P.lightCyan,1,'left');
-  math(g,'Softmax · V',465,359,36,P.white,1,'left');
+  g.tex('Q K^\\top',465,287,42,'formula',{color:P.lightCyan,align:'left'});
+  g.tex('\\operatorname{Softmax} \\cdot V',465,359,34,'formula',{color:P.white,align:'left'});
   g.line([x0+111,447,x0+111,y-13],P.cyan,2.1,focus(phases),true,true);
 
   // The socket exists at extension time, not during dense pretraining.
@@ -26,8 +26,8 @@ export const extension:Draw=(g,b)=>{
   const target=[.08,.11,.53,.07,.16,.05],initial=[.21,.08,.17,.16,.15,.23];
   const chartX=1012,chartY=313;
   if(dock>.1){
-    math(g,'pⱼ',chartX+37,171,30,P.cyan,dock,'left');
-    math(g,'Softmax(I)ⱼ',chartX+105,171,30,P.gold,dock,'left');
+    g.tex('p_j',chartX+37,171,30,'formula',{color:P.cyan,a:dock,align:'left'});
+    g.tex('\\operatorname{Softmax}(I)_j',chartX+105,171,28,'formula',{color:P.gold,a:dock,align:'left'});
     target.forEach((v,j)=>{
       const x=chartX+j*50;
       g.data([x,chartY-152*v,17,152*v],P.cyan,dock);

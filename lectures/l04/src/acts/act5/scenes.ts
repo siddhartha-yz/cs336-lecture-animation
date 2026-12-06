@@ -34,9 +34,9 @@ export function paintAct5(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
   const letters=(paper||afterPaper)?1:ease((b.frame-9)/20);
   for(const m of g.items){
     m.a*=opacity;
-    if(m.kind==='text'){
+    if(m.kind==='text'||m.kind==='tex'){
       m.a*=letters;
-      if(/[\u3400-\u9fff]/.test(m.value))m.rise=Math.min(m.rise,letters,opacity);
+      if(m.kind==='text'&&/[\u3400-\u9fff]/.test(m.value))m.rise=Math.min(m.rise,letters,opacity);
     }
   }
   return [g.pose];

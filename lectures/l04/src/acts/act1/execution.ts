@@ -97,8 +97,8 @@ export const executions:Painter=(g,b)=>{
   tile(g,sb,'state',n,P.green,mix(1,.38+.62*decode,travel));
   const retained=g.items.length;
   focus(g,sb,P.green,at(b,'fixed'));
-  math(g,'Sₜ',x+186,744,42,P.green,decode);
-  math(g,'dₖ × dᵥ',x+341,744,39,P.white,at(b,'fixed'));
+  g.tex('S_t',x+186,744,42,'formula',{color:P.green,a:decode});
+  g.tex('d_k \\times d_v',x+341,744,38,'formula',{color:P.white,a:at(b,'fixed')});
   label(g,'定长状态 · O(dₖ dᵥ)',1419,745,32,P.green,at(b,'state'));
   // One advancing history cursor drives both allocations; Sₜ never grows.
   const rail=651;

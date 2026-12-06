@@ -16,7 +16,7 @@ function tokenIndex(g:Stage,bf:number,a:number){
       line(g,wire,P.cyan,2.8,a);flow(g,wire,bf,94,P.cyan,a,1);
     }
   }
-  label(g,'Kₜ, Vₜ',440,321,32,P.cyan,a);
+  g.tex('K_t, V_t',440,321,32,'formula',{color:P.cyan,a});
 }
 function sparseFFN(g:Stage,bf:number,a:number){
   const fan:Pt=[960,551];
@@ -28,7 +28,7 @@ function sparseFFN(g:Stage,bf:number,a:number){
     line(g,w,col,v?3:1,a*(v?1:.18));
     if(v)flow(g,w,bf,102,col,a,1,5);
   }
-  label(g,'FFNᵢ(u)',960,306,34,P.green,a);
+  g.tex('\\operatorname{FFN}_i(u)',960,306,33,'formula',{color:P.green,a});
 }
 function bytes(g:Stage,bf:number,a:number){
   const hex=['64','61','74','61','20','41'],x0=1322,dx=61;
@@ -44,7 +44,7 @@ function bytes(g:Stage,bf:number,a:number){
     const mid=(l+r)/2,w:Pt[]=[[1480,551],[1480,521],[mid,521],[mid,496]];
     line(g,w,P.purple,2,a);flow(g,w,bf,98,P.purple,a,1,4);
   }
-  label(g,'bₜ ∈ {0, 1}',1480,308,32,P.purple,a);
+  g.tex('b_t \\in \\{0, 1\\}',1480,308,32,'formula',{color:P.purple,a});
 }
 const yByte=399;
 function branches(g:Stage,bf:number,weights:number[],a:number,letters=1){
@@ -78,8 +78,8 @@ export const primitive:Scene=(g,b)=>{
       solid(g,x,y-h,10,h,i===1||i===4?P.gold:P.cyan,detail*(i===1||i===4?1:.35));
     }
     seg(g,[859,702],[908,702],P.gold,2.6,detail,true);
-    label(g,'× gᵢ',1091,703,44,P.cyan,beat(b,'gate')*detail);
-    label(g,'fᵢ',1201,703,33,P.green,beat(b,'balance')*detail);
+    g.tex('\\times g_i',1091,703,42,'formula',{color:P.cyan,a:beat(b,'gate')*detail});
+    g.tex('f_i',1201,703,33,'formula',{color:P.green,a:beat(b,'balance')*detail});
   }
   // Name the common pattern, then show three different objects being selected.
   term(g,'离散选通','Sparse Gating',960,804,40,P.white,until(b,'topk'));
@@ -162,7 +162,7 @@ export const bridge:Scene=(g,b)=>{
       seg(g,[x+r*Math.cos(t),y+r*Math.sin(t)],[x+22*Math.cos(t),y+22*Math.sin(t)],P.coral,2.5,prec);
     }
     label(g,'FP16',1549,347,32,P.coral,prec);
-    label(g,'exp(12) → ∞',1552,403,37,P.white,prec);
+    g.tex('\\exp(12) \\to \\infty',1552,403,35,'formula',{color:P.white,a:prec});
   }
   term(g,'专家并行','Expert Parallelism',960,828,35,P.lightCyan,rackIn*until(b,'links'));
   term(g,'跨卡通信','All-to-All',960,828,35,P.green,links*until(b,'queues'));

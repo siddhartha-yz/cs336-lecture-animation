@@ -52,7 +52,7 @@ export const devices:Scene=(g,b)=>{
   for(const [px,dy] of [[878,tilt],[1042,-tilt]]){
     line(g,[[px,410+dy],[px-13,428+dy],[px+13,428+dy],[px,410+dy]],P.green,1.7,beam);
   }
-  label(g,'αₑₓₚ',960,542,33,P.gold,beat(b,'gentle'));
+  g.tex('\\alpha_{\\text{exp}}',960,542,33,'formula',{color:P.gold,a:beat(b,'gentle')});
   term(g,'设备与通信均衡','Device & Comm Balance',960,827,34,P.green,beat(b,'deviceLoss'));
 };
 
@@ -64,7 +64,8 @@ export const bypass:Scene=(g,b)=>{
   label(g,'DeepSeek-V3 · Top-8',1420,122,46);
   const xs=[1030,1306,1582],ys=400,yw=685,h=120;
   const branchX=416,sourceY=477;
-  node(g,176,sourceY-50,166,100,'sᵢ',P.blue,1,56);
+  g.glass([176,sourceY-50,166,100],P.blue,1);
+  g.tex('s_i',176+83,sourceY,50,'formula',{color:P.white});
   seg(g,[342,sourceY],[branchX,sourceY],P.cyan,4);
   g.dot(branchX,sourceY,7,P.white,1,true);
   const up:Pt[]=[[branchX,sourceY],[branchX,ys-50],[538,ys-50]];
@@ -76,9 +77,9 @@ export const bypass:Scene=(g,b)=>{
   // A movable bias is in series with the ranking comparator, never with the blue value bus.
   seg(g,[564,ys-50],[766,ys-50],P.gold,2,bias);
   const bx=mix(601,715,rank);
-  if(bias>0){solid(g,bx-7,ys-67,14,34,P.gold,bias);label(g,'+ bᵢ',660,ys+10,40,P.gold,bias);}
+  if(bias>0){solid(g,bx-7,ys-67,14,34,P.gold,bias);g.tex('+ b_i',660,ys+10,38,'formula',{color:P.gold,a:bias});}
   seg(g,[790,ys-50],[864,ys-50],P.gold,2,cutIn,true);
-  label(g,'Top-K(sᵢ + bᵢ)',1310,215,42,P.gold,cutIn);
+  g.tex('\\operatorname{Top\\text{-}K}(s_i + b_i)',1310,215,38,'formula',{color:P.gold,a:cutIn});
   label(g,g.bilingual?'若 K = 2':'if K = 2',1708,217,26,P.white,cutIn,'right');
   const scores=affinity.map((v,i)=>v+delta[i]*rank);
   const order=[0,1,2].sort((x,y)=>scores[y]-scores[x]||x-y),selected=order.slice(0,2);
@@ -104,9 +105,9 @@ export const bypass:Scene=(g,b)=>{
     label(g,affinity[i].toFixed(2),x,yw-44,38,P.white,light*(.38+.62*split));
     label(g,has?(affinity[i]/z).toFixed(3):'0',x,ys+349,31,has?P.green:P.white,read*light);
   }
-  label(g,'gᵢ',872,749,36,P.green,read);
-  label(g,'gᵢ ∝ sᵢ',1160,827,41,P.cyan,clean);
-  label(g,'gᵢ · FFNᵢ(u)',1570,827,40,P.white,read);
+  g.tex('g_i',872,749,36,'formula',{color:P.green,a:read});
+  g.tex('g_i \\propto s_i',1160,827,39,'formula',{color:P.cyan,a:clean});
+  g.tex('g_i \\cdot \\operatorname{FFN}_i(u)',1570,827,38,'formula',{color:P.white,a:read});
   // The broken return wire is a different branch from the intact forward path.
   const open=beat(b,'free',30),sever=beat(b,'cut',27);
   const alpha=.72-.28*open+.45*sever;
@@ -153,7 +154,7 @@ export const thermostat:Scene=(g,b)=>{
   const tx=1194,tw=389;
   for(let i=0;i<2;i++){
     const y=i===0?326:521,v=i===0?hot:cold,col=i===0?P.coral:P.green,branch=i===0?minus:plus;
-    label(g,i===0?'b₂ ← b₂ − γ':'b₃ ← b₃ + γ',1369,y-71,44,col,servo*(.30+.70*branch));
+    g.tex(i===0?'b_2 \\leftarrow b_2 - \\gamma':'b_3 \\leftarrow b_3 + \\gamma',1369,y-71,40,'formula',{color:col,a:servo*(.30+.70*branch)});
     seg(g,[tx,y],[tx+tw,y],P.white,2,.58+.42*servo);
     for(let j=-4;j<=4;j++){const x=tx+tw*(j+4)/8;seg(g,[x,y+9],[x,y+17],P.axis,1.5);}
     const x=tx+tw*(4+v)/8;
@@ -167,7 +168,7 @@ export const thermostat:Scene=(g,b)=>{
   if(guard>0){
     const x=1110,y=744;
     line(g,[[x,y],[x+75,y],[x+87,y-9],[x+102,y+9],[x+117,y-9],[x+132,y+9],[x+145,y],[x+215,y]],P.lightCyan,2.3,guard);
-    label(g,'α = 10⁻⁴',1479,y,37,P.lightCyan,guard);
+    g.tex('\\alpha = 10^{-4}',1479,y,35,'formula',{color:P.lightCyan,a:guard});
     term(g,'序列保险丝','Tiny Seq Guard',1360,810,32,P.white,guard);
   }
   term(g,'困惑度','Perplexity ↓',599,810,33,P.green,beat(b,'lower',28));

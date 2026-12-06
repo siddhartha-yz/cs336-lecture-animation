@@ -21,7 +21,7 @@ export function mla(g:Stage,b:Clock){
     g.path(path,P.cyan,3.4,low(compress),true);
     packet(g,path,span(b,'project','store')*1.35-(j+3)*.041,P.lightCyan,1,5);
   }
-  math(g,'hₜ',708,335,39,P.white,low(compress));
+  g.tex('h_t',708,335,38,'formula',{color:P.white,a:low(compress)});
   g.path([[769,368],[908,423],[908,475],[769,530],[769,368]],P.gold,3,compress,true);
   txt(g,'Down-project',829,571,26,P.gold,compress);
   bracket(g,978,1162,257,12,P.cyan,low(cached));
@@ -32,8 +32,8 @@ export function mla(g:Stage,b:Clock){
     g.rect([1105,y,34,32],P.gold,1.4,rope*.65,true);
     if(rope)g.data([1108,y+3,28,26],P.gold,rope);
   }
-  math(g,'cₜ',1031,619,37,P.cyan,low(compress));
-  math(g,'kᴿₜ',1123,619,34,P.gold,rope);
+  g.tex('c_t',1031,619,36,'formula',{color:P.cyan,a:low(compress)});
+  g.tex('k_t^R',1123,619,34,'formula',{color:P.gold,a:rope});
   const tap:Pt=[1225,474];
   const tapPath:Pt[]=[[1060,449],[1082,449],[1082,474],tap];
   g.path(tapPath,P.cyan,3.2,low(up),true);g.dot(...tap,5,P.cyan,low(up),true);
@@ -46,14 +46,14 @@ export function mla(g:Stage,b:Clock){
   }
   for(const [i,y] of [327,532].entries()){
     mesh(g,[1463,y,128,37],5,1,P.lightCyan,low(up));
-    math(g,i?'V':'Kᶜ',1527,i?y-45:246,34,P.white,up);
+    g.tex(i?'V':'K^C',1527,i?y-45:246,34,'formula',{color:P.white,a:up});
   }
   // Position has a separate route into the keys ONLY. The gold cache column
   // is in addition to c_t; neither the values nor the content projection rotates.
   const bypass:Pt[]=[[1122,325],[1122,291],[1673,291],[1673,319]];
   g.path(bypass,P.gold,2.7,rope,true);
   mesh(g,[1645,327,56,37],2,1,P.gold,rope);
-  math(g,'Kᴿ',1673,254,32,P.gold,rope);
+  g.tex('K^R',1673,254,32,'formula',{color:P.gold,a:rope});
   const dial:Pt=[825,702],rad=34;
   g.path([[698,526],[698,702],[770,702]],P.gold,2.5,rope,true);
   const circle:Pt[]=Array.from({length:41},(_,i)=>[dial[0]+rad*Math.cos(i*Math.PI/20),dial[1]+rad*Math.sin(i*Math.PI/20)]);
@@ -63,7 +63,7 @@ export function mla(g:Stage,b:Clock){
   g.path([[874,702],[1183,702],[1183,559],[1156,559]],P.gold,2.8,rope,true);
   term(g,'解耦位置','Decoupled RoPE',743,806,31,P.gold,rope);
   const conflict=at(b,'collide')*(1-rope);
-  math(g,'qₜᵀ Rₜᵀ Rⱼ Wᵁ cⱼ',1280,751,40,P.coral,conflict);
+  g.tex('q_t^\\top R_t^\\top R_j W^U c_j',1280,751,38,'formula',{color:P.coral,a:conflict});
 }
 
 // Upper: teacher-forced causal chain. Lower: proposals stay provisional until
@@ -89,7 +89,7 @@ export function prediction(g:Stage,b:Clock){
       const k=j===1?'t+1':'t+2';
       math(g,'Emb('+k+')',x,556,31,c,a);
       line(g,[x,521],[x,487],c,2,a,true,j===2);
-    }else math(g,'hₜ',x,541,41,P.white,a);
+    }else g.tex('h_t',x,541,40,'formula',{color:P.white,a});
   }
   const xa=638,xb=1277;
   txt(g,'V3  /  D = 1',xa,343,28,P.white,train*trainLight);

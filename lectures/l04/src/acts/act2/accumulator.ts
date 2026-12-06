@@ -28,7 +28,7 @@ function matrix(g:Stage, old:number[], fresh:number[], marks:number, a:number, s
       }
     }
   }
-  text(g,'dₖ × dᵥ',X+W/2,Y-46,33,P.lightCyan,marks*a);
+  g.tex('d_k \\times d_v',X+W/2,Y-46,33,'formula',{color:P.lightCyan,a:marks*a});
 }
 function profile(g:Stage,x:number,y:number,vals:number[],scale:number,col:string,a:number,base?:number[]){
   const w=32;
@@ -52,30 +52,30 @@ export const crosstalk:Scene=(g,b)=>{
   const old=values.map((_,i)=>ease((b.frame-b.row.cues.matrix-85*i)/67));
   const fresh=[cross,.77*noisy,.65*noisy,.51*noisy];
   const eq=beat(b,'sum'),end=beat(b,'forget',42);
-  text(g,'Sₜ',960,128,62,P.white,a*(1-eq));
-  text(g,'Sₜ = Sₜ₋₁ + kₜ vₜᵀ',960,128,57,P.white,a*eq);
+  g.tex('S_t',960,128,60,'formula',{color:P.white,a:a*(1-eq)});
+  g.tex('S_t = S_{t-1} + k_t v_t^\\top',960,128,52,'formula',{color:P.white,a:a*eq});
   matrix(g,old,fresh,slot,a,cross);
   term(g,'写入','Write',230,275,33,a);
   const key=beat(b,'stale');
-  text(g,'kᵢ vᵢᵀ',342,411,54,P.cyan,a*(1-key));
-  text(g,'kⱼ vⱼᵀ',342,411,54,P.cyan,a*key);
-  text(g,'× 1.0',340,520,39,P.gold,a*beat(b,'unit',20));
+  g.tex('k_i v_i^\\top',342,411,50,'formula',{color:P.cyan,a:a*(1-key)});
+  g.tex('k_j v_j^\\top',342,411,50,'formula',{color:P.cyan,a:a*key});
+  g.tex('\\times 1.0',340,520,38,'formula',{color:P.gold,a:a*beat(b,'unit',20)});
   // Point at the actual row being written. Returning to the first row is
   // what turns an independent association into a superposition.
   const keyRow=old.slice(1).reduce((n,weight)=>n+weight,0)*(1-cross);
   const rowY=Y+(keyRow+.50)*H/rows;
   g.path([[223,466],[550,466],[550,rowY],[612,rowY]],P.lightCyan,2.6,a*.85,true);
   vector(g,610,rowY,24,0,P.lightCyan,a*.85,2.6);
-  text(g,'kⱼ = k₁',342,606,36,P.coral,a*cross);
+  g.tex('k_j = k_1',342,606,36,'formula',{color:P.coral,a:a*cross});
   for(let i=0;i<5;i++){
     const u=((b.frame-b.row.cues.matrix)/140+i/5)%1;
     if(u>=0)g.dot(224+317*u,466,4+3*stream,P.cyan,a*clamp(5*u)*clamp(5-5*u)*(.36+.64*stream),true);
   }
   vector(g,1286,444,92,0,P.lightCyan,a,2.6);
-  text(g,'k₁ᵀ Sₜ',1523,304,46,P.white,a);
+  g.tex('k_1^\\top S_t',1523,304,44,'formula',{color:P.white,a});
   profile(g,1398,544,values[0].map(x=>x*old[0]),122,P.green,a);
   profile(g,1398,544,incoming.map(x=>x*cross),122,P.cyan,a,values[0].map(x=>x*old[0]));
-  text(g,'v₁ᵀ + vⱼᵀ',1525,600,36,P.coral,a*cross);
+  g.tex('v_1^\\top + v_j^\\top',1525,600,36,'formula',{color:P.coral,a:a*cross});
   term(g,'正交容量','Orthogonal Slots',960,741,38,a*(1-cross),'center',P.green,slot);
   term(g,'历史串扰','Superposition Noise',960,741,38,a*cross*(1-end),'center',P.coral,cross);
   term(g,'遗忘需求','Need to Forget',960,741,38,a*end,'center',P.gold,end);
@@ -86,7 +86,7 @@ export const mamba:Scene=(g,b)=>{
   const res=beat(b,'skip',95),out=beat(b,'output',55),v=1-.66*s;
   const a=1,old=[v,v,v,v];
   text(g,'Mamba-2',960,126,52,P.white,1-beat(b,'update'));
-  text(g,'Sₜ = γₜ Sₜ₋₁ + kₜ vₜᵀ',960,126,53,P.white,beat(b,'update'));
+  g.tex('S_t = \\gamma_t S_{t-1} + k_t v_t^\\top',960,126,50,'formula',{color:P.white,a:beat(b,'update')});
   matrix(g,old,[fresh,0,0,0],1,a,0,1-.39*s);
   // A real dial position and all four row amplitudes share the same scalar.
   const cx=358,cy=452,r=102,start=Math.PI*.78,sweep=Math.PI*1.44;
@@ -100,25 +100,25 @@ export const mamba:Scene=(g,b)=>{
   vector(g,cx,cy,(r-12)*Math.cos(ang),(r-12)*Math.sin(ang),P.gold,.4+.6*gate,5);
   g.dot(cx,cy,7,P.gold,1,true);
   text(g,'0',cx-94,cy+86,24);text(g,'1',cx+96,cy+86,24);
-  text(g,'γₜ',cx,cy+40,43,P.gold,.35+.65*gate);
+  g.tex('\\gamma_t',cx,cy+40,42,'formula',{color:P.gold,a:.35+.65*gate});
   term(g,'衰减门','Forget Gate',cx,268,32,1,'center');
   vector(g,494,451,90,0,P.gold,1,2.4);
-  text(g,'γₜ ∈ (0, 1)',cx,611,36,P.gold,beat(b,'gate'));
+  g.tex('\\gamma_t \\in (0, 1)',cx,611,35,'formula',{color:P.gold,a:beat(b,'gate')});
   const continuous=beat(b,'ssm',38)*(1-beat(b,'scale',45)), discrete=beat(b,'state',65);
   if(continuous>0) {
     const decay:Pt[]=Array.from({length:48},(_,i)=>[1320+i*7,474-151*Math.exp(-i/16)]);
-    text(g,'ds/dτ = a s',1490,257,34,P.lightCyan,continuous);
+    g.tex('\\frac{ds}{d\\tau} = a s',1490,257,30,'formula',{color:P.lightCyan,a:continuous});
     trace(g,decay,beat(b,'ssm',84),P.lightCyan,2.6,continuous);
     for(let i=8;i<48;i+=8)g.dot(...decay[i],5,P.gold,continuous*discrete,true);
   }
-  text(g,'qₜᵀ Sₜ',1477,380,43,P.white,1-continuous);
+  g.tex('q_t^\\top S_t',1477,380,42,'formula',{color:P.white,a:1-continuous});
   vector(g,1284,452,266,0,P.white,1-.90*continuous,2.6);
   const sx=1582,sy=452;
   circle(g,sx,sy,21,P.lightCyan,(.4+.6*res)*(1-continuous),2.3);
   text(g,'+',sx,sy,32,P.white,(.45+.55*res)*(1-continuous));
-  vector(g,sx+25,sy,106,0,P.lightCyan,1-continuous,3);text(g,'yₜᵀ',1710,392,42,P.lightCyan,1-continuous);
+  vector(g,sx+25,sy,106,0,P.lightCyan,1-continuous,3);g.tex('y_t^\\top',1710,392,40,'formula',{color:P.lightCyan,a:1-continuous});
   const by=725;
-  text(g,'vₜ',468,649,38,P.cyan,fresh);
+  g.tex('v_t',468,649,38,'formula',{color:P.cyan,a:fresh});
   vector(g,499,650,54,0,P.cyan,fresh,2.7);
   g.dot(560,650,5,P.cyan,fresh,true);
   trace(g,[[560,650],[600,650],[600,298],[635,298]],fresh,P.cyan,2.6,fresh,4);
@@ -127,8 +127,8 @@ export const mamba:Scene=(g,b)=>{
   const signal=beat(b,'through',84);
   trace(g,bypass,signal,P.lightCyan,4.5,1-signal,8);
   term(g,'直通','Skip',745,by-36,29,res,'center',P.lightCyan);
-  text(g,'Dₜ vₜᵀ',973,by-38,38,P.lightCyan,res);
-  text(g,'yₜᵀ = qₜᵀ Sₜ + Dₜ vₜᵀ',965,806,39,P.white,out);
+  g.tex('D_t v_t^\\top',973,by-38,38,'formula',{color:P.lightCyan,a:res});
+  g.tex('y_t^\\top = q_t^\\top S_t + D_t v_t^\\top',965,806,38,'formula',{color:P.white,a:out});
   text(g,'Dao & Gu, 2024',1738,822,20,P.white,beat(b,'mamba'), 'right','source');
 };
 
@@ -138,9 +138,10 @@ export const duality:Scene=(g,b)=>{
   term(g,'经典循环','Classic LSTM',222,138,38,1);
   term(g,'状态空间对偶','Mamba-2 / SSD',222,468,38,.55+.45*beat(b,'ssd'),'left',P.lightCyan,1);
   const left=240, gateX=645, right=930;
-  for (const [cy,old,next,ink,alpha] of [[287,'hₜ₋₁','hₜ',P.coral,1],[597,'Sₜ₋₁','Sₜ',P.green,low]] as const) {
-    node(g,left,cy-39,156,78,old,ink,alpha,41);
-    if(old==='hₜ₋₁'){
+  for (const [cy,old,next,ink,alpha] of [[287,'h_{t-1}','h_t',P.coral,1],[597,'S_{t-1}','S_t',P.green,low]] as const) {
+    g.glass([left,cy-39,156,78],ink,alpha);
+    g.tex(old,left+78,cy,38,'formula',{color:P.white,a:alpha});
+    if(old==='h_{t-1}'){
       vector(g,400,cy,168,0,ink,alpha,3);
       node(g,577,cy-31,136,62,'LSTM',ink,alpha,33);
       vector(g,718,cy,200,0,ink,alpha,3);
@@ -149,14 +150,15 @@ export const duality:Scene=(g,b)=>{
       circle(g,gateX,cy,24,ink,alpha,3);text(g,'×',gateX,cy,31,P.white,alpha);
       vector(g,674,cy,244,0,ink,alpha,3);
     }
-    node(g,right,cy-39,136,78,next,ink,alpha,41);
+    g.glass([right,cy-39,136,78],ink,alpha);
+    g.tex(next,right+68,cy,38,'formula',{color:P.white,a:alpha});
   }
   const fb:Pt[]=[[439,287],[439,189],[645,189],[645,251]];
   g.path(fb,P.coral,2.8,.24+.76*feedback,true);
   trace(g,fb,feedback,P.coral,4,feedback,5);
   vector(g,645,233,0,18,P.coral,feedback,3);
-  text(g,'σ(Wₓ xₜ + Wₕ hₜ₋₁)',865,195,32,P.coral,beat(b,'lstm'));
-  text(g,'xₜ',645,760,44,P.gold,low);text(g,'γₜ(xₜ)',730,686,36,P.gold,input);
+  g.tex('\\sigma(W_x x_t + W_h h_{t-1})',865,195,31,'formula',{color:P.coral,a:beat(b,'lstm')});
+  g.tex('x_t',645,760,42,'formula',{color:P.gold,a:low});g.tex('\\gamma_t(x_t)',730,686,34,'formula',{color:P.gold,a:input});
   vector(g,645,725,0,-98,P.gold,.22+.78*input,4);
   term(g,'仅看输入','Input Only',261,732,30,input,'left',P.gold);
   const start=1192, top=241,n=6, step=77, head=serial*(n-1);
@@ -170,7 +172,7 @@ export const duality:Scene=(g,b)=>{
   const gx=1321,gy=486,side=240;
   bracket(g,gx-14,gy-9,side+28,side+18,.6+.4*input,P.lightCyan);
   causalTiles(g,gx,gy,side,4,par,.53+.47*low);
-  text(g,'Lᵢⱼ = γᵢ ··· γⱼ₊₁',1440,424,30,P.lightCyan,beat(b,'chunks'));
+  g.tex('L_{ij} = \\gamma_i \\cdots \\gamma_{j+1}',1440,424,30,'formula',{color:P.lightCyan,a:beat(b,'chunks')});
   trace(g,[[1085,597],[1213,597],[1279,597]],input,P.green,3,input,5);
   term(g,'分块并行','Chunk Parallel',1440,781,34,par,'center',P.green,par);
 };

@@ -11,9 +11,8 @@ function keyPlane(g:Stage,x:number,a=1) {
   vector(g,x-23,y0,xmax+45,0,P.white,.79*a,2);
   vector(g,x,y0+19,0,-ymax-48,P.white,.79*a,2);
   g.path([[x+19,y0],[x+19,y0-19],[x,y0-19]],P.white,1.4,.75*a,true);
-  text(g,'kₓ',x+xmax+30,y0+36,34,P.white,a);
-  text(g,'k',x-53,y0-ymax-27,35,P.white,a);
-  text(g,'fn',x-29,y0-ymax-15,21,P.white,a);
+  g.tex('k_x',x+xmax+30,y0+36,34,'formula',{color:P.white,a});
+  g.tex('k_{\\text{fn}}',x-42,y0-ymax-22,34,'formula',{color:P.white,a});
 }
 interface Components {
   old:number; other:number; fresh:number; aOld:number; aOther:number; aNew:number;
@@ -37,7 +36,7 @@ export const dilemma:Scene=(g,b)=>{
   const soon=beat(b,'later',46),next=beat(b,'new',42),wipe=beat(b,'wipe',90);
   const lost=beat(b,'loss',30),keep=beat(b,'keep',55),clash=beat(b,'clash',46),target=beat(b,'target');
   term(g,'标量衰减','Uniform Scalar Decay',960,125,48,1,'center');
-  text(g,'Sₜ₋₁  →  γₜ Sₜ₋₁',960,219,45,P.gold,1-soon);
+  g.tex('S_{t-1} \\to \\gamma_t S_{t-1}',960,219,44,'formula',{color:P.gold,a:1-soon});
   text(g,'x = 1',686,218,37,P.coral,soon,'center','sample');
   text(g,'+50,000 tokens',960,218,34,P.white,soon);
   text(g,'x = 2',1234,218,37,P.gold,next,'center','sample');
@@ -52,19 +51,19 @@ export const dilemma:Scene=(g,b)=>{
       aOther:lit*(isLeft?1-.90*wipe:1),aNew:newLen,ghost:isLeft?.65*wipe:0,separate:isLeft?0:5*clash});
     if(isLeft) {
       cross(g,x,y0-202,11,P.coral,lost);
-      text(g,'γₜ → 0',x+175,752,45,P.gold,wipe);
+      g.tex('\\gamma_t \\to 0',x+175,752,44,'formula',{color:P.gold,a:wipe});
       term(g,'正交误删','Collateral Wipe',x+168,816,30,lost,'center',P.coral);
     } else {
       for(let i=0;i<6;i++)g.line([x+43+i*23,y0+8,x+53+i*23,y0-8],P.coral,3,clash);
       text(g,'1 + 2 = 3',x+342,706,29,P.coral,clash);
-      text(g,'γₜ → 1',x+174,752,45,P.gold,keep);
+      g.tex('\\gamma_t \\to 1',x+174,752,44,'formula',{color:P.gold,a:keep});
       term(g,'新旧叠加','Value Collision',x+168,816,30,clash,'center',P.coral);
     }
   }
   term(g,'定向擦除？','Targeted Erasure?',960,285,31,target,'center',P.gold);
   // The bottom centre remains free for story.ts's post-speech timer.
-  text(g,'γₜ',left+155,749,41,P.gold,uniform*(1-wipe));
-  text(g,'γₜ',right+155,749,41,P.gold,uniform*(1-keep));
+  g.tex('\\gamma_t',left+155,749,40,'formula',{color:P.gold,a:uniform*(1-wipe)});
+  g.tex('\\gamma_t',right+155,749,40,'formula',{color:P.gold,a:uniform*(1-keep)});
 };
 
 // Split the two factors visually: gamma still scales the entire state. Only the
@@ -76,10 +75,10 @@ export const projector:Scene=(g,b)=>{
   const intact=beat(b,'intact',55),erase=beat(b,'erase',50),write=beat(b,'write',70);
   const beta=erase;
   term(g,'门控记忆','Gated DeltaNet',219,114,38,1,'left',P.white);
-  text(g,'Sₜ = γₜ',465,207,50,P.white);
-  text(g,'(I − βₜ kₜ kₜᵀ)',767,207,50,P.cyan,.32+.68*op);
-  text(g,'Sₜ₋₁  +',1057,207,50,P.white);
-  text(g,'βₜ kₜ vₜᵀ',1321,207,50,P.magenta,.32+.68*gate);
+  g.tex('S_t = \\gamma_t',465,207,48,'formula',{color:P.white});
+  g.tex('(I - \\beta_t k_t k_t^\\top)',767,207,48,'formula',{color:P.cyan,a:.32+.68*op});
+  g.tex('S_{t-1} +',1057,207,48,'formula',{color:P.white});
+  g.tex('\\beta_t k_t v_t^\\top',1321,207,48,'formula',{color:P.magenta,a:.32+.68*gate});
   keyPlane(g,right);
   term(g,'键平面','Key Plane',right+190,300,31,1,'center');
   // The sheet sweeps perpendicular to the key; the green vector never shortens.
@@ -93,22 +92,22 @@ export const projector:Scene=(g,b)=>{
   term(g,'正交保留','Orthogonal Intact',right+184,748,34,intact,'center',P.green);
 
   const mx=403,my=370,mw=300,mh=224;
-  text(g,'‖kₜ‖ = 1,    γₜ = 1',mx+mw/2,293,32,P.white);
+  g.tex('\\|k_t\\| = 1,\\quad \\gamma_t = 1',mx+mw/2,293,31,'formula',{color:P.white});
   bracket(g,mx,my,mw,mh,1,P.cyan);
   const dim=.20+.80*named;
-  text(g,'1 − βₜ',mx+82,my+58,41,P.magenta,(1-beta)*dim);
+  g.tex('1 - \\beta_t',mx+82,my+58,39,'formula',{color:P.magenta,a:(1-beta)*dim});
   text(g,'0',mx+82,my+58,45,P.cyan,beta);
   text(g,'0',mx+222,my+58,37,P.white,.45);
   text(g,'0',mx+82,my+171,37,P.white,.45);
   text(g,'1',mx+222,my+171,45,P.green,dim);
-  text(g,'kₓ',mx-65,my+58,33,P.coral);
-  text(g,'k',mx-78,my+171,34,P.green);text(g,'fn',mx-55,my+181,21,P.green);
+  g.tex('k_x',mx-65,my+58,33,'formula',{color:P.coral});
+  g.tex('k_{\\text{fn}}',mx-65,my+171,33,'formula',{color:P.green});
   g.line([mx+36,628,mx+mw-36,628],P.magenta,2,gate,false,true);
   g.dot(mx+36+(mw-72)*beta,628,7,P.magenta,gate,true);
   g.path([[1194,238],[1194,248],[1448,248],[1448,238]],P.magenta,2.3,gate,true);
-  text(g,'βₜ = 0',mx+mw/2,684,41,P.magenta,no*(1-geom));
-  text(g,'βₜ : 0 → 1',mx+mw/2,684,41,P.magenta,geom*(1-beta));
-  text(g,'βₜ = 1',mx+mw/2,684,41,P.magenta,beta);
+  g.tex('\\beta_t = 0',mx+mw/2,684,39,'formula',{color:P.magenta,a:no*(1-geom)});
+  g.tex('\\beta_t : 0 \\to 1',mx+mw/2,684,39,'formula',{color:P.magenta,a:geom*(1-beta)});
+  g.tex('\\beta_t = 1',mx+mw/2,684,39,'formula',{color:P.magenta,a:beta});
   term(g,'秩一擦除','Key Erasure',mx+mw/2,751,33,id,'center',P.cyan);
   const path:Pt[]=[[750,487],[836,487],[910,487],[986,487]];
   trace(g,path,op,P.cyan,3,op,5);
@@ -126,16 +125,16 @@ export const descent:Scene=(g,b)=>{
   const before=1-eq,tw=beat(b,'ttt',46),fast=beat(b,'fast',42),end=beat(b,'chunks',34);
   const project=beat(b,'projector',72), add=beat(b,'sum',54);
   const cx=564,cy=518;
-  text(g,'(I − βₜ kₜ kₜᵀ) Sₜ₋₁ + βₜ kₜ vₜᵀ',960,137,51,P.white,before);
-  text(g,'Sₜ = Sₜ₋₁ − βₜ kₜ eᵀ',960,137,55,P.white,eq);
-  text(g,'γₜ = 1,   ‖kₜ‖ = 1',363,225,30,P.white);
-  text(g,'e = Sₜ₋₁ᵀ kₜ − vₜ',977,220,38,P.magenta,eq);
+  g.tex('(I - \\beta_t k_t k_t^\\top) S_{t-1} + \\beta_t k_t v_t^\\top',960,137,48,'formula',{color:P.white,a:before});
+  g.tex('S_t = S_{t-1} - \\beta_t k_t e^\\top',960,137,52,'formula',{color:P.white,a:eq});
+  g.tex('\\gamma_t = 1,\\quad \\|k_t\\| = 1',363,225,29,'formula',{color:P.white});
+  g.tex('e = S_{t-1}^\\top k_t - v_t',977,220,37,'formula',{color:P.magenta,a:eq});
   // In the two value components, the loss is a circular bowl; vertical
   // foreshortening preserves its common minimum. The ball takes one step only.
   for(let i=1;i<=5;i++)ellipse(g,cx,cy,i*56,(.30+.12*i)*(.40+.6*project));
   g.line([cx-314,cy,cx+316,cy],P.axis,1.4,1,true,true);
   g.line([cx,cy+200,cx,cy-206],P.axis,1.4,1,true,true);
-  text(g,'e₁',cx+326,cy+31,25);text(g,'e₂',cx+36,cy-210,25);
+  g.tex('e_1',cx+326,cy+31,25,'formula');g.tex('e_2',cx+36,cy-210,25,'formula');
   const px=cx+201,py=cy-96, beta=.5;
   g.dot(cx,cy,5,P.white,1,true);
   g.line([px,py,cx,cy],P.gold,2.5,.69*err,true,true,true);
@@ -143,10 +142,10 @@ export const descent:Scene=(g,b)=>{
   const ballX=mix(px,cx,beta*step),ballY=mix(py,cy,beta*step);
   trace(g,[[px,py],[mix(px,cx,beta),mix(py,cy,beta)]],step,P.gold,4.2,step);
   g.dot(ballX,ballY,12,P.gold,1,true);
-  text(g,'−∇ₛ L',cx+171,cy-17,32,P.gold,err);
-  text(g,'βₜ = ½',cx+165,cy+93,32,P.gold,step);
-  text(g,'e = 0',cx-42,cy+39,25,P.white,add);
-  text(g,'L(S) = ½‖Sᵀ kₜ − vₜ‖²',cx,772,39,P.white);
+  g.tex('-\\nabla_S \\mathcal{L}',cx+171,cy-17,31,'formula',{color:P.gold,a:err});
+  g.tex('\\beta_t = \\frac{1}{2}',cx+165,cy+93,28,'formula',{color:P.gold,a:step});
+  g.tex('e = 0',cx-42,cy+39,25,'formula',{color:P.white,a:add});
+  g.tex('\\mathcal{L}(S) = \\frac{1}{2}\\|S^\\top k_t - v_t\\|^2',cx,766,34,'formula',{color:P.white});
   term(g,'在线最小二乘','Online Least Squares',cx,823,30,1,'center',P.lightCyan);
   const converge=beat(b,'same',66);
   const names=['Delta Rule · 1960','Fast Weights','Test-Time Training'];

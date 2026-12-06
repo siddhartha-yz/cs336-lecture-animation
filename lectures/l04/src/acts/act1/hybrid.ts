@@ -53,7 +53,7 @@ export const minimax:Painter=(g,b)=>{
   source(g,'MiniMax, 2025',1718,447,P.gloss,bench);
   const x=1010,y=750,w=557,h=207,scale=at(b,'scale',70),u=.15+.85*during(b,'scale','gentle');
   label(g,'长上下文 · FLOPs',940,490,30,P.white,.42+.58*scale,'left');
-  math(g,'L ∝ N     Q ∝ N²',1666,490,24,P.white,scale,'right');
+  g.tex('L \\propto N \\qquad Q \\propto N^2',1666,490,24,'formula',{color:P.white,a:scale,align:'right'});
   axes(g,x,y,w+50,h+12,.6+.4*scale);
   // L has linear work, Q quadratic work. All eight layers still include Q once.
   const pure=(t:number):[number,number]=>[x+w*t,y-h*t*t];
@@ -118,14 +118,13 @@ export const blur:Painter=(g,b)=>{
   focus(g,field,P.orange,open*decades/6);
   const equal=at(b,'equal',34);
   focus(g,tiny,P.cyan,at(b,'permanent',55));
-  math(g,'Sₜ =',1092,146,49,P.white,seen);
-  math(g,'∑',1230,146,62,P.white,seen);
-  math(g,'t',1230,97,25,P.white,seen);math(g,'j = 1',1230,194,24,P.white,seen);
-  math(g,'1 ·',1325,146,46,P.gold,.18+.82*equal);
-  math(g,'kⱼ vⱼᵀ',1472,146,49,P.white,seen);
+  g.tex('S_t =',1092,146,48,'formula',{color:P.white,a:seen});
+  g.tex('\\displaystyle\\sum_{j=1}^{t}',1230,146,40,'formula',{color:P.white,a:seen});
+  g.tex('1 \\cdot',1325,146,44,'formula',{color:P.gold,a:.18+.82*equal});
+  g.tex('k_j v_j^\\top',1472,146,48,'formula',{color:P.white,a:seen});
   // n is an integer token count throughout the logarithmic sweep.
-  const counter=n===1000000?'10⁶':n.toLocaleString('en-US');
-  math(g,'t = '+counter,1405,747,40,n===1?P.lightCyan:P.orange,open);
+  const counter=n===1000000?'10^6':n.toLocaleString('en-US').replace(/,/g,'{,}');
+  g.tex('t = '+counter,1405,747,38,'formula',{color:n===1?P.lightCyan:P.orange,a:open});
   label(g,'等权累加 · Unweighted Sum',1050,825,29,P.gold,equal,'center',equal);
   const blur=at(b,'forget',35);
   label(g,'记忆过载 · Memory Blur',1520,825,29,P.orange,blur,'center',blur);

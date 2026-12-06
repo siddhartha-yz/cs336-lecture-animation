@@ -102,6 +102,7 @@ export async function bundleStoryRuntime(projectRoot,tmpDir){
 }
 
 export function computeSceneHash(rt,{row,table,prevRow,actNo,clock='fullAct',showCaps=true,engineTag='native'}){
+  const effectiveShowCaps=Boolean(showCaps)&&process.env.ANIM_BURN_SUBTITLES!=='0';
   const bilingual=clock==='english'||clock==='fullAct';
   const total=rt.pictureFrames(row);
   const sampleSet=new Set([
@@ -116,7 +117,7 @@ export function computeSceneHash(rt,{row,table,prevRow,actNo,clock='fullAct',sho
     sampleSet.add(Math.min(total-1,row.frames+Math.floor(row.holdFrames/2)));
   }
   const h=crypto.createHash('sha256');
-  h.update(JSON.stringify({engineTag,actNo:actNo??null,clock,showCaps,row,prev:prevRow?{id:prevRow.id,frames:prevRow.frames}:null}));
+  h.update(JSON.stringify({engineTag,actNo:actNo??null,clock,showCaps:effectiveShowCaps,row,prev:prevRow?{id:prevRow.id,frames:prevRow.frames}:null}));
   for(const f of [...sampleSet].sort((a,b)=>a-b)){
     const cf=Math.max(0,Math.min(f,total-1));
     h.update(`@${cf}:`);
@@ -210,7 +211,10 @@ async function runWorkerJob(){
     projectRoot,bundlePath,jobs,table,actNo,clock,showCaps,
     width,height,fps,bitrate,crf,useNvenc,useMjpegPipe,ffmpegBin,
   }=workerData;
-  const {createCanvas,GlobalFonts,loadImage}=require('@napi-rs/canvas');
+  const canvasPkg=require('@napi-rs/canvas');
+  const {createCanvas,GlobalFonts,loadImage}=canvasPkg;
+  if(!globalThis.Path2D&&canvasPkg.Path2D)globalThis.Path2D=canvasPkg.Path2D;
+  const effectiveShowCaps=Boolean(showCaps)&&process.env.ANIM_BURN_SUBTITLES!=='0';
   const rt=require(bundlePath);
 
   // Register all bundled project fonts
@@ -270,7 +274,7 @@ async function runWorkerJob(){
     for(let f=0;f<total;f++){
       const poses=rt.posesFor(row,Math.max(0,Math.min(f,maxFrame)),table,bilingual,actNo);
       rt.paint(ctx,poses,width,height);
-      if(showCaps)drawSubtitle(ctx,rt,row,f,clock,width,height);
+      if(effectiveShowCaps)drawSubtitle(ctx,rt,row,f,clock,width,height);
       const buf=useMjpegPipe?canvas.encodeSync('jpeg',96):canvas.data();
       if(!ff.stdin.write(buf)){
         await once(ff.stdin,'drain');

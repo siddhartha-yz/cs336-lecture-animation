@@ -26,7 +26,7 @@ export function stability(g:Stage,b:Clock){
   txt(g,'BF16 / FP8',356,534,32,P.bg,a*low(at(b,'bf16')));
   line(g,[552,410],[492,410],P.bg,2.1,a,true);
   g.rect([582,350,269,122],P.bg,2,a,true);
-  math(g,'exp(zᵢ)',716,411,49,P.bg,a);
+  g.tex('\\exp(z_i)',716,411,46,'formula',{color:P.bg,a});
   term(g,'路由器','Router',596,292,32,P.bg,a);
   if(router){
     bracket(g,566,867,329,36,P.cyan,a*router*low(at(b,'cast')));
@@ -36,9 +36,7 @@ export function stability(g:Stage,b:Clock){
   const lock=at(b,'squared',37);
   line(g,[257,622],[257,678],P.gold,6,a*z);
   txt(g,'Router Z-Loss  /  token',277,598,25,P.bg,a*z,'left');
-  math(g,'L',289,655,45,P.bg,a*z);
-  math(g,'z',307,671,23,P.bg,a*z);
-  math(g,'= (log ∑ᵢ exp zᵢ)²',333,655,44,P.bg,a*z,'left');
+  g.tex('\\mathcal{L}_z = \\bigl(\\log \\sum_i \\exp z_i\\bigr)^2',282,654,36,'formula',{color:P.bg,a:a*z,align:'left'});
   g.path([[810,625],[835,625],[835,681],[810,681]],P.gold,3.5,a*lock,true);
   txt(g,'Training loss',1042,260,31,P.bg,a,'left');
   line(g,[1031,306],[1031,646],P.bg,2,a);line(g,[1031,649],[1671,649],P.bg,2,a);

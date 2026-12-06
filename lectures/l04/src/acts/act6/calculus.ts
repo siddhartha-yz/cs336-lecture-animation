@@ -8,14 +8,11 @@ const soft=hard.map(f=>.05+.6*f);
 const gx=(i:number)=>600+i*142;
 const baseline=(g:Stage,y:number,a=1)=>seg(g,[524,y],[1666,y],P.axis,1.7,a);
 function sumFormula(g:Stage,x:number,y:number,a:number,alpha=1,sum=1,f=1,p=1){
-  aux(g,x-231,y,65,P.white,a);
-  label(g,'=',x-133,y,53,P.white,a);
-  label(g,'αN',x-23,y,60,P.white,a*alpha);
-  label(g,'∑',x+103,y,79,P.white,a*sum);
-  label(g,'N',x+103,y-57,23,P.white,a*sum);
-  label(g,'i = 1',x+103,y+59,23,P.white,a*sum);
-  indexed(g,'f','i',x+197,y,66,P.orange,a*f);
-  indexed(g,'P','i',x+281,y,66,P.cyan,a*p);
+  g.tex('\\mathcal{L}_{\\text{aux}} =',x-188,y,52,'formula',{color:P.white,a});
+  g.tex('\\alpha N',x-23,y,52,'formula',{color:P.white,a:a*alpha});
+  g.tex('\\displaystyle\\sum_{i=1}^{N}',x+103,y,44,'formula',{color:P.white,a:a*sum});
+  g.tex('f_i',x+197,y,54,'formula',{color:P.orange,a:a*f});
+  g.tex('P_i',x+281,y,54,'formula',{color:P.cyan,a:a*p});
 }
 
 export const staircase:Scene=(g,b)=>{
@@ -24,18 +21,18 @@ export const staircase:Scene=(g,b)=>{
   const x0=312,y0=686,step=91,dy=53;
   seg(g,[x0-62,y0],[x0+7*step+44,y0],P.axis,2,1,true);
   seg(g,[x0-62,y0],[x0-62,251],P.axis,2,1,true);
-  label(g,'fᵢ',x0-62,205,44,P.orange);
-  indexed(g,'W','router',x0+7*step+48,y0+47,37,P.white);
+  g.tex('f_i',x0-62,205,42,'formula',{color:P.orange});
+  g.tex('W_{\\text{router}}',x0+7*step+48,y0+47,34,'formula',{color:P.white});
   // Vary one router weight along a line; each threshold dispatches one more token to i.
   const stairs:Pt[]=[];
   for(let j=0;j<7;j++){const y=y0-(j+1)*dy;stairs.push([x0+j*step,y],[x0+(j+1)*step,y]);}
   line(g,stairs,P.orange,5,.78+.22*batch);
   const targetY=y0-dy*4;
   seg(g,[x0-60,targetY],[x0+7*step+23,targetY],P.green,1.8,beat(b,'target')*.72,false,true);
-  label(g,'1/N',175,targetY,30,P.green,beat(b,'target'));
-  label(g,'T = 32',371,763,31,P.white,batch);
-  label(g,'N = 8',599,763,31,P.white,batch);
-  label(g,'K = 1',801,763,31,P.white,batch);
+  g.tex('1/N',175,targetY,28,'formula',{color:P.green,a:beat(b,'target')});
+  g.tex('T = 32',371,763,31,'formula',{color:P.white,a:batch});
+  g.tex('N = 8',599,763,31,'formula',{color:P.white,a:batch});
+  g.tex('K = 1',801,763,31,'formula',{color:P.white,a:batch});
   const t=.065+.85*through(b,'fraction','ask'),pos=7*t,j=Math.floor(pos);
   const px=x0+step*pos,py=y0-(j+1)*dy;
   seg(g,[px,y0-9],[px,py],P.lightCyan,1.6,hardF,false,true);
@@ -48,14 +45,13 @@ export const staircase:Scene=(g,b)=>{
   }
   const rx=1426;
   term(g,'离散计数','Hard Dispatch',rx,200,38,P.white,until(b,'ask'));
-  label(g,'fᵢ = (1/T) ∑ₜ 1[i ∈ Top-Kₜ]',rx,318,44,P.orange,.40+.60*hardF);
-  label(g,'fᵢ = '+(j+1)+' / 32',rx,412,39,P.white,hardF*until(b,'zero'));
-  indexed(g,'∂fᵢ / ∂W','router',rx-18,413,46,P.coral,beat(b,'zero'));
-  label(g,'= 0',rx+111,413,46,P.coral,beat(b,'zero'));
+  g.tex('f_i = \\frac{1}{T}\\sum_t \\mathbf{1}[i \\in \\operatorname{Top\\text{-}K}_t]',rx,314,36,'formula',{color:P.orange,a:.40+.60*hardF});
+  g.tex(`f_i = \\frac{${j+1}}{32}`,rx,412,34,'formula',{color:P.white,a:hardF*until(b,'zero')});
+  g.tex('\\frac{\\partial f_i}{\\partial W_{\\text{router}}} = 0',rx,413,36,'formula',{color:P.coral,a:beat(b,'zero')});
   term(g,'几乎处处','Almost Everywhere',rx,481,28,P.white,beat(b,'zero'));
   // The answer slot moves intact into the next shot; the lower central area stays clear for the shared ring.
   g.rect([1124,542,603,144],P.gold,2,.32+.68*q,true,true);
-  aux(g,1360,609,61,P.white,.65+.35*q);label(g,'=  ?',1498,611,62,P.gold,.68+.32*q);
+  g.tex('\\mathcal{L}_{\\text{aux}} =\\; ?',1426,611,54,'formula',{color:P.gold,a:.65+.35*q});
   term(g,'可微惩罚','Differentiable Penalty?',rx,759,34,P.gold,beat(b,'penalty'));
 };
 
@@ -72,7 +68,7 @@ export const switchLoss:Scene=(g,b)=>{
   const slot=1-up;
   if(slot>0){
     g.rect([cx-302,cy-70,604,141],P.gold,2,slot,true,true);
-    aux(g,cx-66,cy,61,P.white,slot);label(g,'=  ?',cx+72,cy,62,P.gold,slot);
+    g.tex('\\mathcal{L}_{\\text{aux}} =\\; ?',cx,cy,54,'formula',{color:P.gold,a:slot});
   }
   label(g,'Switch · Top-1',292,147,34,P.white,up);
   sumFormula(g,cx,cy,up,beat(b,'alpha',20),beat(b,'sum',22),beat(b,'hardTerm',22),beat(b,'softTerm',22));
@@ -94,10 +90,10 @@ export const switchLoss:Scene=(g,b)=>{
   }
   const side=up;
   term(g,'硬占比','Hard Fraction',291,337,31,P.white,side);
-  label(g,'fᵢ',291,399,56,P.orange,side);
+  g.tex('f_i',291,399,52,'formula',{color:P.orange,a:side});
   label(g,'stop-grad',291,457,30,P.orange,side*stop);
   term(g,'软均值','Soft Mean',291,559,31,P.white,side);
-  label(g,'Pᵢ = 1/T ∑ₜ sₜ,ᵢ',291,635,40,P.cyan,side);
+  g.tex('P_i = \\frac{1}{T}\\sum_t s_{t,i}',291,635,34,'formula',{color:P.cyan,a:side});
   const pair=Math.min(7,Math.floor(pairT*8));
   const pairing=product*(1-beat(b,'hard',32));
   for(const i of EIGHT){
@@ -116,9 +112,9 @@ export const switchLoss:Scene=(g,b)=>{
     if(i<=sumStop)solid(g,x-39,747,Math.max(1.3,weight*105),7,P.gold,product*.9);
   }
   const value=n*f.reduce((s,c,i)=>s+(i<=sumStop?c*p[i]:0),0);
-  label(g,'N ∑ fᵢPᵢ  =  '+value.toFixed(2),1043,800,48,P.gold,product);
-  label(g,'fᵢ, Pᵢ → 1/N',1560,803,32,P.green,beat(b,'uniform',25)*until(b,'one',14));
-  label(g,'fᵢ = Pᵢ = 1/N',1560,803,32,P.green,beat(b,'one',15));
+  g.tex('N \\sum f_i P_i = '+value.toFixed(2),1043,800,42,'formula',{color:P.gold,a:product});
+  g.tex('f_i, P_i \\to 1/N',1560,803,30,'formula',{color:P.green,a:beat(b,'uniform',25)*until(b,'one',14)});
+  g.tex('f_i = P_i = 1/N',1560,803,30,'formula',{color:P.green,a:beat(b,'one',15)});
 };
 
 function forceColumns(g:Stage,vals:number[],dispatch:number[],down:number,lm:number,ref:number,a=1) {
@@ -144,23 +140,20 @@ export const gradient:Scene=(g,b)=>{
   sumFormula(g,964,147,1-deriv);
   if(deriv>0){
     // Differentiate one coordinate. The other seven summands vanish; stop-gradient f_i survives.
-    aux(g,682,103,49,P.white,deriv,'∂');
-    seg(g,[589,149],[745,149],P.white,2.7,deriv);
-    indexed(g,'∂P','i',687,193,47,P.cyan,deriv);
-    label(g,'=',810,148,53,P.white,deriv);
-    label(g,'αN',924,148,62,ans>.5?P.gold:P.white,deriv);
-    label(g,'∑ⱼ fⱼ  ∂Pⱼ / ∂Pᵢ',1216,148,51,P.white,deriv*until(b,'answer'));
-    indexed(g,'f','i',1008,148,62,P.gold,ans);
-    label(g,'∂Pⱼ / ∂Pᵢ = δᵢⱼ',1419,233,32,P.cyan,constant*until(b,'answer'));
-    label(g,'fᵢ : stop-grad',1351,149,31,P.orange,ans);
+    g.tex('\\frac{\\partial \\mathcal{L}_{\\text{aux}}}{\\partial P_i} =',710,148,44,'formula',{color:P.white,a:deriv});
+    g.tex('\\alpha N',924,148,54,'formula',{color:ans>.5?P.gold:P.white,a:deriv});
+    g.tex('\\sum_j f_j \\frac{\\partial P_j}{\\partial P_i}',1216,148,42,'formula',{color:P.white,a:deriv*until(b,'answer')});
+    g.tex('f_i',1008,148,54,'formula',{color:P.gold,a:ans});
+    g.tex('\\frac{\\partial P_j}{\\partial P_i} = \\delta_{ij}',1419,236,28,'formula',{color:P.cyan,a:constant*until(b,'answer')});
+    g.tex('f_i : \\text{stop-grad}',1351,149,30,'formula',{color:P.orange,a:ans});
   }
   const down=beat(b,'descent',58),lm=beat(b,'lm',56);
   forceColumns(g,p,f,down,lm,.58+.42*done);
-  label(g,'E₃ : 8α × (13/32) = 3.25α',1358,311,34,P.gold,down*until(b,'settle'));
+  g.tex('E_3 : 8\\alpha \\times \\tfrac{13}{32} = 3.25\\alpha',1358,311,32,'formula',{color:P.gold,a:down*until(b,'settle')});
   term(g,'软概率','Mean Gate',295,387,34);
-  label(g,'Pᵢ',295,465,64,P.cyan);
-  label(g,'−αNfᵢ',295,568,48,P.coral,down);
-  label(g,'−∇Lₗₘ',295,656,40,P.green,lm);
+  g.tex('P_i',295,465,58,'formula',{color:P.cyan});
+  g.tex('-\\alpha N f_i',295,568,44,'formula',{color:P.coral,a:down});
+  g.tex('-\\nabla \\mathcal{L}_{\\text{LM}}',295,656,38,'formula',{color:P.green,a:lm});
   term(g,'拥挤反馈','Crowding Pressure',1004,840,31,P.coral,down*until(b,'settle'));
   term(g,'动态平衡','Dynamic Equilibrium',1004,841,35,P.green,beat(b,'settle',37));
 };
@@ -183,17 +176,15 @@ export const dilemma:Scene=(g,b)=>{
     const old=new Stage(g.bilingual);
     forceColumns(old,hard.map(()=>1/n),hard.map(()=>1/n),1,1,1);
     term(old,'动态平衡','Dynamic Equilibrium',1004,841,35,P.green);
-    label(old,'∂L / ∂Pᵢ = αNfᵢ',961,152,54,P.gold);
+    old.tex('\\frac{\\partial \\mathcal{L}}{\\partial P_i} = \\alpha N f_i',961,152,44,'formula',{color:P.gold});
     for(const m of old.items){m.a*=inherit;g.items.push(m);}
     if(inherit===1)return;
   }
   const from=g.items.length;
   term(g,'均衡系数','Loss Weight',403,166,39);
   dial(g,409,405,137,knob,1);
-  label(g,'α',409,566,70,P.gold);
-  label(g,'L =',278,692,46);
-  label(g,'L',353,692,46);label(g,'LM',374,709,22,P.white,1,'left');
-  label(g,'+',457,692,44);aux(g,541,692,46);
+  g.tex('\\alpha',409,566,64,'formula',{color:P.gold});
+  g.tex('\\mathcal{L} = \\mathcal{L}_{\\text{LM}} + \\mathcal{L}_{\\text{aux}}',410,692,42,'formula',{color:P.white});
   // The displayed loss takes the dial's α through its auxiliary term.
   line(g,[[408,585],[408,623],[541,623],[541,648]],P.gold,2.3,.88);
   const wiring=1-low;
@@ -215,7 +206,7 @@ export const dilemma:Scene=(g,b)=>{
     line(g,p,P.purple,3+4*high,wiring*back);
     flow(g,p,b.frame,99,P.purple,wiring*back,3,6);
     seg(g,[728,520],[728,494],P.purple,4,wiring*back,true);
-    aux(g,984,723,38,P.purple,wiring*back,'∇');
+    g.tex('\\nabla \\mathcal{L}_{\\text{aux}}',984,723,36,'formula',{color:P.purple,a:wiring*back});
     term(g,'梯度干扰','Gradient Interference',1190,815,32,P.purple,wiring*back);
   }
   if(low>0){
@@ -234,7 +225,7 @@ export const dilemma:Scene=(g,b)=>{
   if(inherit>0)for(const m of g.items.slice(from))m.a*=1-inherit;
 };
 function nodeBoxes(g:Stage,a:number){
-  g.glass([649,348,167,132],P.blue,a);label(g,'uₜ',732,412,57,P.white,a);
-  g.glass([1147,262,175,107],P.green,a);label(g,'FFN₃',1234,315,36,P.white,a);
-  g.glass([1147,460,175,107],P.purple,a);label(g,'FFN₇',1234,514,36,P.white,a);
+  g.glass([649,348,167,132],P.blue,a);g.tex('u_t',732,412,52,'formula',{color:P.white,a});
+  g.glass([1147,262,175,107],P.green,a);g.tex('\\operatorname{FFN}_3',1234,315,34,'formula',{color:P.white,a});
+  g.glass([1147,460,175,107],P.purple,a);g.tex('\\operatorname{FFN}_7',1234,514,34,'formula',{color:P.white,a});
 }

@@ -32,7 +32,7 @@ export function paintAct2(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
       if(m.kind==='text'&&/[\u3400-\u9FFF]/.test(m.value))
         m.rise=Math.min(lettering,m.rise);
       // New text settles after the old shot's letterforms leave the shared dissolve.
-      if(m.kind==='text'&&row.handoff?.kind==='carry')m.a*=ease((b.frame-11)/21);
+      if((m.kind==='text'||m.kind==='tex')&&row.handoff?.kind==='carry')m.a*=ease((b.frame-11)/21);
     }
   }
   return [g.pose];

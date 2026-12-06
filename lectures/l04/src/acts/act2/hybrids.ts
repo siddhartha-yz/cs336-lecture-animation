@@ -98,13 +98,13 @@ export const qwen:Scene=(g,b)=>{
   term(g,'混合配比','3 : 1 Hybrid',490,757,37,ratio,'center',P.white);
   if(bench<1){
     const a=1-bench;
-    text(g,'γₜ (I − βₜ kₜ kₜᵀ)',1066,301,46,P.purple,a,'left');
+    g.tex('\\gamma_t (I - \\beta_t k_t k_t^\\top)',1066,301,42,'formula',{color:P.purple,a,align:'left'});
     bracket(g,1051,363,378,120,a,P.purple);
     for(let j=0;j<8;j++)for(let i=0;i<3;i++){
       const height=18+11*Math.cos(i*1.1+j*.68+base*.6);
       bar(g,1066+j*43,376+i*33+29-height,34,height,P.purple,a*.83);
     }
-    text(g,'Softmax(QKᵀ)',1082,618,36,P.gold,a*(.36+.64*attn),'left');
+    g.tex('\\operatorname{Softmax}(Q K^\\top)',1082,618,34,'formula',{color:P.gold,a:a*(.36+.64*attn),align:'left'});
     causalTiles(g,1489,465,198,4,attn,.63*a);
   }
   scores(g,qwenScores,'AIME 2025  ·  %',[bench,beat(b,'quality',32),beat(b,'closed',32)]);

@@ -25,7 +25,7 @@ export const retrieval:Scene=(g,b)=>{
   }
   g.line([225,y+2,1073,y+2],P.axis,1.3,.82,false,true);
   const target=7,tx=factX(target);
-  g.dot(tx,y,13,P.gold,needle,true);text(g,'kₓ',tx,y-48,34,P.gold,needle);
+  g.dot(tx,y,13,P.gold,needle,true);g.tex('k_x',tx,y-48,34,'formula',{color:P.gold,a:needle});
   register(g,rx,237);
   const pts:Pt[]=[[tx,y],[tx,342],[1138,342],[1138,275],[rx+25,275]];
   trace(g,pts,hit,P.gold,3,hit,6);
@@ -34,7 +34,7 @@ export const retrieval:Scene=(g,b)=>{
   text(g,'x = 2',1623,276,37,P.green,hit,'center','sample');
   term(g,'定长状态','Fixed State',1321,157,28,1,'center',P.lightCyan);
   // The upper task keeps one association, not one token in the entire document.
-  text(g,'q = kₓ',1622,223,29,P.white,hit);
+  g.tex('q = k_x',1622,223,29,'formula',{color:P.white,a:hit});
   const dy=579;
   g.line([225,dy,1073,dy],P.axis,1.6,.8,false,true);
   const read=clamp(.01+.99*facts)*24;
@@ -108,13 +108,13 @@ export const bound:Scene=(g,b)=>{
     text(g,String(old),sx,sy,29,P.coral,alpha);
   }
   term(g,'同一状态','Same State',429,675,32,proof,'center',P.coral);
-  text(g,'2ᴺ  >  2ᴮ',429,756,43,P.white,proof);
+  g.tex('2^N > 2^B',429,756,42,'formula',{color:P.white,a:proof});
 
   const gx=1148,gy=696,gw=512,gh=345;
   const chart=beat(b,'limit',62);
   if(chart<1){
     const a=1-chart, cursor=5*between(b,'rnn','parallel');
-    text(g,'h₁ → h₂ → … → hₜ',gx+gw/2,234,42,P.white,a*(1-.8*solved));
+    g.tex('h_1 \\to h_2 \\to \\dots \\to h_t',gx+gw/2,234,38,'formula',{color:P.white,a:a*(1-.8*solved)});
     for(let i=0;i<6;i++){
       const u=clamp(1-Math.abs(cursor-i));
       g.glass([gx+84*i,303,66,57],P.coral,(.18+.82*u)*a*(1-.8*solved));
@@ -128,7 +128,7 @@ export const bound:Scene=(g,b)=>{
   term(g,'精确召回','Exact Recall',gx-10,206,38,1,'left',P.white);
   // For uniformly distributed N-bit histories there are no more than 2^B
   // distinct exact reconstructions; x counts how many input bits exceed the budget.
-  text(g,'P ≤ min(1, 2ᴮ⁻ᴺ)',gx+gw/2,282,40,P.gold,proof);
+  g.tex('P \\le \\min(1,\\, 2^{B-N})',gx+gw/2,282,38,'formula',{color:P.gold,a:proof});
   vector(g,gx,gy,gw+23,0,P.white,.80,2);
   vector(g,gx,gy,0,-gh-9,P.white,.80,2);
   const one=gx+97,unit=93;
@@ -196,28 +196,29 @@ export const converge:Scene=(g,b)=>{
   if(a>0){
     term(g,'殊途同归','Convergent Evolution',218+pan,138,42,a,'left',P.white,a);
     const entries=[
-      ['Q (KᵀV)','Associativity',P.gold,a1],
-      ['ds/dt = As + Bx','Continuous SSM',P.cyan,a2],
-      ['S − β ∇ₛ L','Meta-Learning / TTT',P.magenta,a3],
+      ['Q(K^\\top V)','Associativity',P.gold,a1],
+      ['\\frac{ds}{dt} = As + Bx','Continuous SSM',P.cyan,a2],
+      ['S - \\beta \\nabla_S \\mathcal{L}','Meta-Learning / TTT',P.magenta,a3],
     ] as const;
     for(let i=0;i<entries.length;i++){
       const [form,name,col,seen]=entries[i],y=264+i*197,ink=.32+.68*seen;
-      text(g,form,249+pan,y,43,col,a*ink,'left');
+      g.tex(form,249+pan,y,38,'formula',{color:col,a:a*ink,align:'left'});
       text(g,name,249+pan,y+60,29,P.white,a*ink,'left','anchor');
       const pts:Pt[]=[[602+pan,y+22],[702+pan,y+22],[914+pan,477],[1027+pan,477]];
       g.path(pts,col,2,.22*a,true);trace(g,pts,seen*(.32+.68*merge),col,3.8,a,5);
     }
     const x=1107+pan,y=477;
-    circle(g,x,y,44,P.green,a,3);text(g,'γₜ',x,y,38,P.green,a);
+    circle(g,x,y,44,P.green,a,3);g.tex('\\gamma_t',x,y,38,'formula',{color:P.green,a});
     vector(g,x+50,y,114,0,P.green,a,3);
     bracket(g,x+180,364,318,225,a,P.lightCyan);
     for(let i=0;i<3;i++)for(let j=0;j<6;j++){
       const h=18+27*((i*5+j*3)%10)/9;
       bar(g,x+197+j*47,423+i*68-h,34,h,i===1?P.cyan:P.green,a*(.48+.48*merge));
     }
-    node(g,x+97,644,113,65,'βₜ',P.magenta,a,36);
+    g.glass([x+97,644,113,65],P.magenta,a);
+    g.tex('\\beta_t',x+97+56.5,644+32.5,36,'formula',{color:P.white,a});
     vector(g,x+152,635,0,-135,P.magenta,a*(.3+.7*gate),3);
-    text(g,'xₜ',x+152,755,37,P.gold,a*gate);
+    g.tex('x_t',x+152,755,37,'formula',{color:P.gold,a:a*gate});
     vector(g,x+152,728,0,-17,P.gold,gate*a,2.4);
     trace(g,[[x+118,755],[x,755],[x,528]],gate,P.gold,2.4,gate*a,4);
     term(g,'输入门控','Input-Only Gates',1338+pan,254,32,a*gate,'center',P.gold);

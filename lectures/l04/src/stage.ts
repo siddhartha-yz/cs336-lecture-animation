@@ -13,8 +13,9 @@ type Path={kind:'path';points:Point[];color:Ink;st:number;a:number;main:boolean;
 type Dot={kind:'dot';x:number;y:number;r:number;color:Ink;a:number;main:boolean};
 type Arc={kind:'arc';x:number;y:number;r:number;t:number;color:Ink;st:number;a:number;timer:boolean};
 export type Text={kind:'text';value:string;x:number;y:number;size:number;role:TextRole;color:Ink;a:number;align:'left'|'center'|'right';font:Font;rise:number;weight:400|700};
+export type Tex={kind:'tex';latex:string;x:number;y:number;size:number;role:TextRole;color:Ink;a:number;align:'left'|'center'|'right';write:number;glow?:number};
 type Plate={kind:'plate';id:string;box:Bounds;a:number;main:boolean;role:'formula'|'source';reveal:number};
-export type Mark=Rect|Line|Path|Dot|Arc|Text|Plate;
+export type Mark=Rect|Line|Path|Dot|Arc|Text|Tex|Plate;
 export type Camera={scale:number;dx:number;dy:number;pivot:[number,number]};
 export type Pose={marks:Mark[];iris?:{x:number;y:number;radius:number};camera?:Camera};
 
@@ -71,6 +72,11 @@ export class Stage {
        {color=P.white,a=1,align='center',font='serif',rise=1,weight=400}:
        Partial<Pick<Text,'color'|'a'|'align'|'font'|'rise'|'weight'>>={}){
     if(a>0&&rise>0&&value)this.items.push({kind:'text',value,x,y,size,role,color,a,align,font,rise,weight});
+  }
+  tex(latex:string,x:number,y:number,size:number,role:TextRole='formula',
+      {color=P.white,a=1,align='center',write=1,glow}:
+      Partial<Pick<Tex,'color'|'a'|'align'|'write'|'glow'>>={}){
+    if(a>0&&write>0&&latex)this.items.push({kind:'tex',latex,x,y,size,role,color,a,align,write:clamp(write),glow});
   }
   countdown(frame:number,hold:Shot['hold'],y=843){
     if(!hold||frame<hold.start||frame>=hold.start+hold.frames)return;

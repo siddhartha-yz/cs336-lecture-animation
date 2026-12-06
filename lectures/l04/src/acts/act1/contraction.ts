@@ -14,15 +14,15 @@ export function expression(g:Stage, remove:number, turn:number, lock:number, a:n
   // Q, Kᵀ, V are bolted to the bench. The parentheses take separate arcs
   // above/below the fixed letters. Removing the nonlinearity changes Y.
   const base=142;
-  math(g,'Y',604,base,70,P.white,a);
+  g.tex('Y',604,base,66,'formula',{color:P.white,a});
   math(g,'′',636,base-24,50,P.gold,a*remove);
-  math(g,'=',694,base,61,P.white,a);
-  math(g,'ρ',774,base,64,P.coral,a*(1-remove));
+  g.tex('=',694,base,58,'formula',{color:P.white,a});
+  g.tex('\\rho',774,base,62,'formula',{color:P.coral,a:a*(1-remove)});
   const left=mix(838,966,turn), right=mix(1160,1324,turn), arch=Math.sin(Math.PI*turn);
   math(g,'(',left,base-82*arch,79,turn===0?P.white:P.gold,a);
-  math(g,'Q',897,base,68,P.white,a);math(g,'Kᵀ',1058,base,68,P.white,a);
+  g.tex('Q',897,base,64,'formula',{color:P.white,a});g.tex('K^\\top',1058,base,64,'formula',{color:P.white,a});
   math(g,')',right,base+77*arch,79,turn===0?P.white:P.gold,a);
-  math(g,'V',1232,base,68,P.white,a);
+  g.tex('V',1232,base,64,'formula',{color:P.white,a});
   // The lock is an outline around the argument. Never obscure the argument.
   g.rect([807,89,394,106],P.coral,2.8,lock*(1-remove),true);
   g.data([763,193,45,6],P.coral,lock*(1-remove));
@@ -52,8 +52,8 @@ function bench(g:Stage, aQ:number,aK:number,aV:number,row:number,col:number,sele
   for(let i=0;i<3;i++){
     const box=operands[i], cx=center(box);
     matrix(g,box,rows[i],cols[i],colors[i],alpha[i]);
-    math(g,['Q','Kᵀ','V'][i],cx,headingY,52,colors[i],alpha[i]);
-    math(g,['N × dₖ','dₖ × N','N × dᵥ'][i],cx,686,32,P.white,alpha[i]);
+    g.tex(['Q','K^\\top','V'][i],cx,headingY,50,'formula',{color:colors[i],a:alpha[i]});
+    g.tex(['N \\times d_k','d_k \\times N','N \\times d_v'][i],cx,686,31,'formula',{color:P.white,a:alpha[i]});
   }
   const q=operands[0], k=operands[1];
   g.rect([q[0],q[1]+row*N/12,q[2],N/12],P.gold,3.5,select);
@@ -75,9 +75,9 @@ export const softmax:Painter=(g,b)=>{
   brace(g,260,865,.4+.6*at(b,'lock'),P.coral);
   label(g,'全对全 · All Pairs',mid,headingY,33,P.coral,.48+.52*at(b,'output'));
   score(g,block,row,col,norm,.27+.55*at(b,'output',72)+.18*pair);
-  math(g,'N × N',mid,687,39,P.coral,.56+.44*pair);
+  g.tex('N \\times N',mid,687,39,'formula',{color:P.coral,a:.56+.44*pair});
   label(g,'逐行 · Softmax',954,230,29,P.coral,at(b,'rho',28));
-  math(g,'O(N² dₖ)',mid,802,45,P.coral,at(b,'cost',22));
+  g.tex('O(N^2 d_k)',mid,802,44,'formula',{color:P.coral,a:at(b,'cost',22)});
 };
 export const flip:Painter=(g,b)=>{
   const remove=during(b,'strip','identity'), turn=during(b,'shift','after');
@@ -95,7 +95,7 @@ export const flip:Painter=(g,b)=>{
   const oldA=(1-ease(squeeze/.56))*(1-.56*turn);
   score(g,block,row,col,1-remove,oldA);
   label(g,'全对全 · All Pairs',mid,headingY,33,P.coral,oldA);
-  math(g,'N × N',mid,687,39,P.coral,oldA);
+  g.tex('N \\times N',mid,687,39,'formula',{color:P.coral,a:oldA});
   const summary:Bounds=[mid-mix(N,dv,squeeze)/2,cy-mix(N,dk,squeeze)/2,
     mix(N,dv,squeeze),mix(N,dk,squeeze)];
   g.rect(summary,P.gold,2,Math.sin(Math.PI*squeeze),true,true);
@@ -108,12 +108,12 @@ export const flip:Painter=(g,b)=>{
   g.rect([545+j*N/12,cy-dk/2,N/12,dk],P.gold,3,contract);
   g.rect([976,cy-N/2+j*N/12,dv,N/12],P.gold,3,contract);
   g.line([1115,cy,mid-dv/2-20,cy],P.gold,2.4,gold,true,true);
-  math(g,'KᵀV',mid,337,47,P.gold,gold);
-  math(g,'dₖ × dᵥ',mid,620,39,P.gold,gold);
+  g.tex('K^\\top V',mid,337,46,'formula',{color:P.gold,a:gold});
+  g.tex('d_k \\times d_v',mid,620,38,'formula',{color:P.gold,a:gold});
   const saving=at(b,'cost',55);
-  math(g,'O(N² dₖ)',mix(mid,654,saving),801,43,P.coral,1-.5*saving);
-  math(g,'→',883,801,46,P.white,saving);
-  math(g,'O(N dₖ dᵥ)',1124,801,45,P.gold,saving*(.52+.48*at(b,'linear')));
+  g.tex('O(N^2 d_k)',mix(mid,654,saving),801,42,'formula',{color:P.coral,a:1-.5*saving});
+  g.tex('\\to',883,801,44,'formula',{color:P.white,a:saving});
+  g.tex('O(N d_k d_v)',1124,801,44,'formula',{color:P.gold,a:saving*(.52+.48*at(b,'linear'))});
   source(g,'Katharopoulos et al., 2020',1745,840,P.gloss,at(b,'open',45));
   fadeMarks(g,leave(b),retained);
 };

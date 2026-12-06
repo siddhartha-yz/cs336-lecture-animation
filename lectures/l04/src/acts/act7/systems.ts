@@ -13,7 +13,7 @@ function fabric(g:Stage,b:Clock,a:number){
       line(g,[xx,659],[xx,672],P.green,3,a*low(die));
     }
     mesh(g,[x-58,489,116,100],4,4,P.green,a*(.20+.80*die));
-    math(g,['E₀','E₁','E₂','E₃'][i],x,626,27,P.green,a*die);
+    g.tex(['E_0','E_1','E_2','E_3'][i],x,626,27,'formula',{color:P.green,a:a*die});
     txt(g,'GPU '+i,x,721,30,P.white,a*low(die));
     g.dot(x,451,6,P.cyan,a*low(fabricOn),true);
     const dest=sockets[[2,3,0,1][i]];

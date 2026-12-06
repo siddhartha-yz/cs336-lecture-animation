@@ -28,7 +28,7 @@ export function paintAct3(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
   // The circuit, index rail, score histogram and tower have authored carries.
   if(b.frame<32&&independentCuts.has(row.id)){
     const shape=ease((b.frame-9)/22),letter=ease((b.frame-16)/15);
-    for(const p of poses)for(const m of p.marks)m.a*=m.kind==='text'?letter:shape;
+    for(const p of poses)for(const m of p.marks)m.a*=(m.kind==='text'||m.kind==='tex')?letter:shape;
   }
   // Never dissolve black charts through a white page (or vice versa).
   if((row.id==='deepseek_v3_2_cost_and_parity'||row.id==='glm5_independent_ablations')&&b.remaining<=22){

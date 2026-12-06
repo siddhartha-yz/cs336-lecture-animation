@@ -20,12 +20,11 @@ export const linearRouter:Painter=(g,b)=>{
   const residual=on(b,'residual',25);
   term(g,'线性路由','Linear router',178,100,40,P.white);
   const eqY=206;
-  text(g,'s = Norm(uᵀE)',396,eqY,61,P.gold,focus(m,.68));
+  g.tex('s = \\operatorname{Norm}(u^\\top E)',396,eqY,50,'formula',{color:P.gold,a:focus(m,.68)});
   g.line([668,eqY,738,eqY],P.axis,2.4,1,true);
-  text(g,'g = TopK(s)',940,eqY,53,P.green,focus(top,.27));
+  g.tex('g = \\operatorname{TopK}(s)',940,eqY,46,'formula',{color:P.green,a:focus(top,.27)});
   g.line([1132,eqY,1198,eqY],P.axis,2.4,1,true);
-  text(g,'y = u + ∑ᵢ gᵢ FFNᵢ(u)',1487,eqY,46,P.white,focus(work,.24));
-  text(g,'i ∈ TopK(s)',1495,263,26,P.white,work);
+  g.tex('y = u + \\sum_{i \\in \\operatorname{TopK}(s)} g_i \\operatorname{FFN}_i(u)',1487,eqY+4,38,'formula',{color:P.white,a:focus(work,.24)});
   const uy=329,h=237,ux=248,mx=460,mw=114;
   const va=focus(vec,.55),ma=focus(m,.50);
   text(g,'u',ux+21,290,43,P.lightCyan,va);
@@ -46,8 +45,8 @@ export const linearRouter:Painter=(g,b)=>{
       g.data([xx,uy+12+j*(h-20)/8+17-hh/2,(mw-12)/8-3,hh],P.gold,ma*active);
     });
   });
-  text(g,'d × 1',ux+22,606,29,P.lightCyan,va);
-  text(g,'d × N',mx+mw/2,606,29,P.gold,ma);
+  g.tex('d \\times 1',ux+22,606,29,'formula',{color:P.lightCyan,a:va});
+  g.tex('d \\times N',mx+mw/2,606,29,'formula',{color:P.gold,a:ma});
   g.line([mx+mw+10,448,675,448],P.gold,2.3,ma,true,true);
   const baseline=567,scale=660;
   g.line([695,baseline,1230,baseline],P.axis,2.3,1,false,true);
@@ -68,7 +67,7 @@ export const linearRouter:Painter=(g,b)=>{
   term(g,'门控分数','Gate scores',960,659,30,P.white,norm,'center');
   // A geometric zoom of the size disparity: for one SwiGLU expert there are
   // three d×d_ff projections, versus just d×N for the entire router.
-  text(g,'dN  ≪  3dh',477,679,34,P.white,residual);
+  g.tex('dN \\ll 3dh',477,679,34,'formula',{color:P.white,a:residual});
   text(g,'h = FFN width',477,717,24,P.white,residual);
   const destX=1351,destW=286,endX=1706;
   selected.forEach((i,j)=>{
@@ -77,8 +76,8 @@ export const linearRouter:Painter=(g,b)=>{
     trace(g,wire,work,P.green,1,2.4);
     packet(g,wire,travel(b,'apply','ffn'),P.gold,1,6);
     g.glass([destX,yy-39,destW,78],P.green,focus(work,.19));
-    text(g,'SwiGLU'+sub(i+1),destX+destW/2,yy,38,P.white,focus(work,.22),'center','anchor');
-    text(g,'g'+sub(i+1)+' = '+scores[i].toFixed(2),destX+destW/2,yy+66,29,P.gold,weighted);
+    g.tex(`\\operatorname{SwiGLU}_{${i+1}}`,destX+destW/2,yy,36,'formula',{color:P.white,a:focus(work,.22)});
+    g.tex(`g_{${i+1}} = ${scores[i].toFixed(2)}`,destX+destW/2,yy+66,29,'formula',{color:P.gold,a:weighted});
     const gateX=destX+destW+35;
     trace(g,[[destX+destW-42,yy+66],[gateX,yy+66],[gateX,yy+18]],weighted,P.gold,1,2);
     g.line([destX+destW,yy,gateX-16,yy],P.green,2.5,work);
@@ -165,8 +164,8 @@ export const lexicon:Painter=(g,b)=>{
   const ex=1126,ey=293,ew=66,eh=323;
   g.glass([ex,ey,ew,eh],P.gold,focus(matrix,.35));
   for(let j=1;j<5;j++)g.line([ex+ew*j/5,ey+8,ex+ew*j/5,ey+eh-8],P.gold,1.1,focus(matrix,.42));
-  text(g,'E',ex+ew/2,247,41,P.gold,focus(matrix,.42));
-  text(g,'uᵀE',ex+ew/2,662,32,P.gold,focus(matrix,.42));
+  g.tex('E',ex+ew/2,247,41,'formula',{color:P.gold,a:focus(matrix,.42)});
+  g.tex('u^\\top E',ex+ew/2,662,32,'formula',{color:P.gold,a:focus(matrix,.42)});
   for(let i=0;i<3;i++)scriptBin(g,i,focus(ready[i],.25),ready[i]);
   term(g,'词法与句法','Syntax & scripts',1505,770,34,P.green,on(b,'micro',28),'center');
 };

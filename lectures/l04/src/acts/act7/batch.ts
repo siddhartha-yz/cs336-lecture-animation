@@ -104,17 +104,17 @@ export function dropping(g:Stage,b:Clock){
   if(compare){
     term(g,'静默丢弃','Token Dropping',1086,148,40,P.white,compare*at(b,'drop'));
     mesh(g,[1116,335,172,64],6,2,P.cyan,compare);
-    math(g,'hₜ',1202,452,36,P.cyan,compare);
+    g.tex('h_t',1202,452,36,'formula',{color:P.cyan,a:compare});
     math(g,'+',1360,366,51,P.white,compare);
     const lost=at(b,'dropped',24),rest=compare*(1-lost);
     mesh(g,[1432,335,172,64],6,2,P.green,rest);
-    math(g,'E₀(hₜ)',1518,452,34,P.green,rest);
+    g.tex('E_0(h_t)',1518,452,34,'formula',{color:P.green,a:rest});
     for(let j=0;j<4;j++){
       g.rect([1430+j*48,335,40,64],P.coral,2,compare*lost,true);
       math(g,'0',1450+j*48,367,30,P.coral,compare*zero);
     }
     bracket(g,1116,1604,515,-12,P.axis,compare);
-    math(g,'yₜ = hₜ',1360,610,55,P.cyan,compare*at(b,'residual'));
+    g.tex('y_t = h_t',1360,610,52,'formula',{color:P.cyan,a:compare*at(b,'residual')});
     term(g,'拼批效应','Batch Dependence',1360,735,32,P.magenta,compare*at(b,'batch'),'center');
   }
   packed(g,b,m);

@@ -30,8 +30,8 @@ export function paintAct6(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
     const rise=ease((b.frame-(reset?row.cues.resume:0))/27);
     for(const m of g.items){
       m.a*=alpha;
-      if(m.kind==='text'){
-        if(/[\u3400-\u9fff]/.test(m.value))m.rise=Math.min(m.rise,rise);
+      if(m.kind==='text'||m.kind==='tex'){
+        if(m.kind==='text'&&/[\u3400-\u9fff]/.test(m.value))m.rise=Math.min(m.rise,rise);
         if(row.handoff?.kind==='carry')m.a*=ease((b.frame-10)/18);
       }
     }

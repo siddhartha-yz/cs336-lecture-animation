@@ -29,7 +29,7 @@ export function paintAct4(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
   if(row.kind!=='question'&&row.id!=='dense_ffn_compute_bottleneck'&&
      row.id!=='routing_assignment_paradigms'&&row.id!=='handoff_to_expert_sizing'){
     const words=b.exit(.43),structure=.16+.84*b.exit(.28);
-    if(words<1)for(const m of g.items)m.a*=m.kind==='text'?words:structure;
+    if(words<1)for(const m of g.items)m.a*=(m.kind==='text'||m.kind==='tex')?words:structure;
   }else if(row.id==='routing_assignment_paradigms'&&b.frame<26){
     const enter=b.intro(26/60);
     for(const m of g.items)m.a*=enter;

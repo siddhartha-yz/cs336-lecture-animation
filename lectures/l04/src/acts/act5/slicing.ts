@@ -26,9 +26,9 @@ function calipers(g:Stage,total:number,active:number,totalEq=0,activeEq=0){
   term(g,'总参数','Total params',x,168,33,P.white,total);
   term(g,'激活算力','Active compute',x,727,33,P.white,active);
   txt(g,'16 units',X2,163,43,P.white,total*outgoing(totalEq),'right');
-  txt(g,'64 × ¼ = 16',X2,163,43,P.gold,total*incoming(totalEq),'right');
+  g.tex('64 \\times \\tfrac{1}{4} = 16',X2,163,40,'formula',{color:P.gold,a:total*incoming(totalEq),align:'right'});
   txt(g,'2 units',X2,723,43,P.white,active*outgoing(activeEq),'right');
-  txt(g,'8 × ¼ = 2',X2,723,43,P.gold,active*incoming(activeEq),'right');
+  g.tex('8 \\times \\tfrac{1}{4} = 2',X2,723,40,'formula',{color:P.gold,a:active*incoming(activeEq),align:'right'});
 }
 function knife(g:Stage,y:number,a:number){
   if(a<=0)return;
@@ -110,7 +110,7 @@ export const segmentation:Scene=(g,b)=>{
   if(start>0){
     const value=Math.round(120*Math.exp(Math.log(maximum/120)*roll));
     txt(g,value.toLocaleString('en-US'),countX,515,55,P.gold,start*outgoing(finish),'center','number');
-    txt(g,'≈ 4.4 × 10⁹',countX,506,78,P.gold,incoming(finish),'center','number');
+    g.tex('\\approx 4.4 \\times 10^9',countX,506,64,'formula',{color:P.gold,a:incoming(finish)});
     txt(g,maximum.toLocaleString('en-US'),countX,594,32,P.white,finish,'center','number');
   }
 };
@@ -131,7 +131,7 @@ export const shared:Scene=(g,b)=>{
   term(g,'细粒度切分','Fine-grained',countX,165,34,P.cyan,old,'center');
   mixtures(g,old);
   txt(g,'C(64, 8)',countX,400,44,P.white,old);
-  txt(g,'≈ 4.4 × 10⁹',countX,506,78,P.gold,old);
+  g.tex('\\approx 4.4 \\times 10^9',countX,506,64,'formula',{color:P.gold,a:old});
   txt(g,maximum.toLocaleString('en-US'),countX,594,32,P.white,old,'center','number');
   txt(g,'64 × ¼ FFN',X+365,605,33,P.lightCyan,old);
   txt(g,'Top-8',X+687,605,33,P.gold,old);
@@ -168,7 +168,7 @@ export const shared:Scene=(g,b)=>{
   if(tick<.55)signal(g,feed,tick/.55,P.gold,bypass,7);
   if(tick>.60)signal(g,dispatch,(tick-.60)/.40,P.gold,bypass,7);
   g.dot(...input,9,P.white,out,true);
-  txt(g,'xₜ',326,719,34,P.white,out);
+  g.tex('x_t',326,719,34,'formula',{color:P.white,a:out});
   txt(g,'2 / 8',373,251,28,P.white,seats*(1-bypass));
   txt(g,'100%',259,566,35,P.green,all);
   txt(g,'Top-6 / 62',1341,627,34,P.gold,top);

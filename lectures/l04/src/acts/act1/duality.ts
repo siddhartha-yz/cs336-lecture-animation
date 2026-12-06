@@ -4,9 +4,7 @@ import {P,at,during,phase,frac,mix,ease,clamp,math,label,matrix,cell,focus,trace
 import {tile,vectors,stateBox,prefix,rankOne} from './state';
 
 function sum(g:Stage,x:number,y:number,a:number){
-  math(g,'∑',x,y,62,P.white,a);
-  math(g,'t',x,y-50,25,P.white,a);
-  math(g,'j = 1',x,y+50,23,P.white,a);
+  g.tex('\\displaystyle\\sum_{j=1}^{t}',x,y,42,'formula',{color:P.white,a});
 }
 export const causal:Painter=(g,b)=>{
   const formula=at(b,'row',45), fy=227;
@@ -43,13 +41,13 @@ export const causal:Painter=(g,b)=>{
   const sigma=new Stage();
   sum(sigma,1032,fy,formula*leave(b));
   sigma.camera(1,228*factor,0);
-  math(g,'yₜᵀ =',904,fy,45,P.white,formula);
+  g.tex('y_t^\\top =',904,fy,44,'formula',{color:P.white,a:formula});
   math(g,'(',1115,fy,57,P.white,formula*before);
   math(g,'(',1174,fy,57,P.white,formula*after);
-  math(g,'qₜᵀ',mix(1193,1061,factor),fy-106*arc,51,P.cyan,formula);
-  math(g,'kⱼ',1360,fy,49,P.lightCyan,formula);
+  g.tex('q_t^\\top',mix(1193,1061,factor),fy-106*arc,48,'formula',{color:P.cyan,a:formula});
+  g.tex('k_j',1360,fy,46,'formula',{color:P.lightCyan,a:formula});
   math(g,')',1424,fy,57,P.white,formula*before);
-  math(g,'vⱼᵀ',1513,fy,49,P.green,formula);
+  g.tex('v_j^\\top',1513,fy,46,'formula',{color:P.green,a:formula});
   math(g,')',1588,fy,58,P.white,formula*after);
   label(g,'提出查询 · Factor Out',1124,337,28,P.cyan,
     at(b,'factor')*(1-at(b,'prefix',55)));
@@ -57,7 +55,7 @@ export const causal:Painter=(g,b)=>{
   // Each highlighted causal cell contributes exactly one outer product.
   const samples=at(b,'sum',60),u=frac(t*write);
   vectors(g,805,475,j,.48+.52*samples);
-  math(g,'kⱼ',817,604,34,P.lightCyan);math(g,'vⱼᵀ',925,604,34,P.green);
+  g.tex('k_j',817,604,34,'formula',{color:P.lightCyan});g.tex('v_j^\\top',925,604,34,'formula',{color:P.green});
   math(g,'×',849,510,23,P.white,samples);
   g.line([981,512,1053,512],P.white,2,.3+.7*samples,true);
   tile(g,[1071,470,112,84],'outer',j,P.gold,.5+.5*samples);
@@ -68,7 +66,7 @@ export const causal:Painter=(g,b)=>{
   const n=Math.min(t,Math.floor(t*write));
   const stateStart=g.items.length;
   tile(g,stateBox,'state',n,P.green,.46+.54*samples);
-  math(g,'dₖ × dᵥ',1510,663,32,P.green);
+  g.tex('d_k \\times d_v',1510,663,32,'formula',{color:P.green});
   const stateEnd=g.items.length;
   label(g,'外积前缀和 · Prefix Sum',1356,761,39,P.gold,pr,'center',pr);
   fadeMarks(g,arrive(b),sharedExpression);
@@ -93,15 +91,15 @@ export const dual:Painter=(g,b)=>{
   g.path([[1070,312],[1218,312],[1218,471],[1361,471]],P.gold,2.5,1,true);
   g.line([1345,471,1364,471],P.gold,2.5,1,true,true);
 
-  math(g,'Sₜ = Sₜ₋₁ + kₜ vₜᵀ',700,128,54,P.gold,.36+.64*at(b,'recurrence'));
-  math(g,'yₜᵀ = qₜᵀ Sₜ',1480,128,48,P.gold,.27+.73*read);
+  g.tex('S_t = S_{t-1} + k_t v_t^\\top',700,128,50,'formula',{color:P.gold,write:.36+.64*at(b,'recurrence')});
+  g.tex('y_t^\\top = q_t^\\top S_t',1480,128,46,'formula',{color:P.gold,a:.27+.73*read});
   label(g,'递推 · Recurrence',start,580,34,P.green,name,'left');
   const old:Bounds=[664,523,140,105], write:Bounds=[905,523,140,105];
   tile(g,old,'state',n-1,P.green,.3+.7*name);
   math(g,'+',855,576,36,P.white,.4+.6*update);
   tile(g,write,'outer',n-1,P.gold,.22+.78*update);
-  math(g,'Sₜ₋₁',734,669,33,P.green,name);
-  math(g,'kₜ vₜᵀ',975,669,33,P.gold,update);
+  g.tex('S_{t-1}',734,669,33,'formula',{color:P.green,a:name});
+  g.tex('k_t v_t^\\top',975,669,33,'formula',{color:P.gold,a:update});
   trace(g,[[1066,576],[1218,576],[1218,556],[1360,556]],
     .16+.84*at(b,'outer',50),P.green,2.7,1,4);
   g.line([1340,556,1364,556],P.green,2.6,update,true,true);
@@ -120,8 +118,8 @@ export const dual:Painter=(g,b)=>{
       isWrite?P.bg:P.white,update);
   }
   focus(g,stateBox,P.green,name);
-  math(g,'Sₜ',1510,334,50,P.green,name);
-  math(g,'dₖ × dᵥ',1510,663,32,P.green);
+  g.tex('S_t',1510,334,48,'formula',{color:P.green,a:name});
+  g.tex('d_k \\times d_v',1510,663,32,'formula',{color:P.green});
   // A read takes a row combination of the same state, never its entire history.
   const vector:Bounds=[1406,232,208,37];
   g.line([1648,475,1677,475],P.cyan,2,read);

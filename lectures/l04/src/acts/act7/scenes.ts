@@ -28,7 +28,7 @@ export function paintAct7(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
   // apparatus replaces them; keep the question and the final match cut intact.
   if(row.kind!=='question'&&row.id!=='frontier_transformer_anatomy_2026'){
     const tail=ease((b.remaining-1)/27);
-    if(tail<1)for(const m of g.items)m.a*=m.kind==='text'?tail:.22+.78*tail;
+    if(tail<1)for(const m of g.items)m.a*=(m.kind==='text'||m.kind==='tex')?tail:.22+.78*tail;
   }
   return [g.pose];
 }

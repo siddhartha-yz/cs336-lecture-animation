@@ -40,7 +40,7 @@ export const preserve:Draw=(g,b)=>{
       const X=center(x,w,i);
       trace(g,[[X,y+112],[X,332],[cx+(i%5-2)*26,cy-s/2-12]],.25+.75*fold,P.cyan,1.9,fixed*.85,3.7);
     }
-    math(g,'Sₜ',cx+s/2+27,cy,48,P.lightCyan,fixed,'left');
+    g.tex('S_t',cx+s/2+27,cy,46,'formula',{color:P.lightCyan,a:fixed,align:'left'});
   }
   if(read){
     const bx=505,bw=678,by=493,bh=168;
@@ -50,7 +50,7 @@ export const preserve:Draw=(g,b)=>{
     const key=[-.5,.75,1,-.25,-1,.5,.25,-.75],val=[.75,-1,.25,.5,-.75,1,-.5,.25];
     [key,val].forEach((vs,r)=>{
       const yy=by+42+r*84;
-      math(g,r?'vⱼ':'kⱼ',bx+55,yy,40,P.white,read);
+      g.tex(r?'v_j':'k_j',bx+55,yy,38,'formula',{color:P.white,a:read});
       g.line([bx+109,yy,bx+bw-30,yy],P.lightCyan,1.2,read*.61);
       vs.forEach((v,c)=>{
         const hh=31*Math.abs(v);
@@ -59,7 +59,7 @@ export const preserve:Draw=(g,b)=>{
     });
     term(g,'精确检索','Exact retrieval',bx,by-54,36,read);
     trace(g,[[bx+bw+7,by+bh/2],[1289,by+bh/2]],needle,P.gold,2.5,read,3);
-    math(g,'(kⱼ, vⱼ)',1323,by+bh/2,40,P.gold,read*needle,'left');
+    g.tex('(k_j, v_j)',1323,by+bh/2,38,'formula',{color:P.gold,a:read*needle,align:'left'});
   }
   const baseline=a*att;
   g.line([x,base,x+w,base],P.axis,2,baseline,false,true);
@@ -78,9 +78,9 @@ export const preserve:Draw=(g,b)=>{
   // The other 999,995 positions carry a finite (subpixel) weight.
   for(let i=0;i<M;i++)if(!selected.includes(i))g.data([center(x,w,i)-7,base-2,14,2],P.cyan,.16*spikes);
   g.glass([qx-60,qy-38,120,76],P.cyan,att);
-  math(g,'qₜ',qx,qy,52,P.white,att);
+  g.tex('q_t',qx,qy,48,'formula',{color:P.white,a:att});
   term(g,'尖峰稀疏性','Natural sparsity',x,325,36,spikes);
-  math(g,'Σⱼ pⱼ = 1',x+w,325,32,P.gold,cluster,'right');
+  g.tex('\\sum_j p_j = 1',x+w,325,31,'formula',{color:P.gold,a:cluster,align:'right'});
 };
 
 // E2M1 magnitudes at unit scale, round to nearest (ties to even code).
@@ -118,9 +118,7 @@ function exponential(g:Stage,x:number,top:number,w:number,h:number,quant:number,
   }
 }
 function softmaxFraction(g:Stage,x:number,y:number,a=1){
-  math(g,'exp(qₜᵀ kⱼ / √d)',x,y-28,34,P.white,a);
-  g.line([x-158,y,x+158,y],P.white,1.6,a);
-  math(g,'Σᵢ exp(qₜᵀ kᵢ / √d)',x,y+29,32,P.white,a);
+  g.tex('\\frac{\\exp(q_t^\\top k_j / \\sqrt{d})}{\\sum_i \\exp(q_t^\\top k_i / \\sqrt{d})}',x,y,34,'formula',{color:P.white,a});
 }
 
 export const question:Draw=(g,b)=>{
@@ -139,14 +137,14 @@ export const question:Draw=(g,b)=>{
   }
   for(const xx of [mx+16,mx+S-16])g.line([xx,dy+78,xx,my-6],P.purple,1.5,pa,false,false,true);
   g.rect([mx-4,my-4,S+8,S+8],P.purple,3,stamp);
-  math(g,'N × N',mx+S/2,739,32,P.lightCyan,focus(dense));
-  math(g,'2⁴ = 16',mx+S/2,203,27,P.purple,stamp*codes);
+  g.tex('N \\times N',mx+S/2,739,32,'formula',{color:P.lightCyan,a:focus(dense)});
+  g.tex('2^4 = 16',mx+S/2,203,27,'formula',{color:P.purple,a:stamp*codes});
   g.line([mx+S+24,507,713,507],P.lightCyan,2.4,1,true);
   softmaxFraction(g,947,262);
   const flash=warning*(.74+.26*Math.cos((b.frame-b.row.cues.failure)/28));
   exponential(g,780,412,333,254,0,flash,between(b,'softmax','failure'));
   g.line([1165,507,1322,507],P.lightCyan,2.4,1,true);
-  math(g,'Σⱼ pⱼ vⱼ',1497,255,48,P.green);
+  g.tex('\\sum_j p_j v_j',1497,255,44,'formula',{color:P.green});
   // Head-to-tail vector addition, not an unlabeled block standing in for V.
   const origin:Point=[1360,664],a:Point=[1560,596],c:Point=[1495,432],e:Point=[1658,461];
   g.path([origin,a,c,e],P.axis,1.5,.78,true,true);
@@ -155,7 +153,7 @@ export const question:Draw=(g,b)=>{
     g.line([...p,...q],P.lightCyan,2.8,t,true,true);
   });
   g.line([...origin,...e],P.green,4,1,true,true);
-  math(g,'oₜ',1655,510,32,P.green);
+  g.tex('o_t',1655,510,32,'formula',{color:P.green});
   term(g,'数值陷阱？','Numerical failure?',960,758,34,warning,'center',P.coral);
   // story.ts owns the ring at (960,836), only after row.frames.
 };
@@ -183,7 +181,7 @@ export const splitPrecision:Draw=(g,b)=>{
   term(g,'四比特','Naive FP4',201,112,39,left,'left',P.purple);
   exponential(g,218,282,538,225,levels,Math.max(under,over),between(b,'exp','over'));
   math(g,'E2M1',220,171,28,P.purple,levels,'left');
-  math(g,'2⁴ = 16',756,171,30,P.purple,levels,'right');
+  g.tex('2^4 = 16',756,171,29,'formula',{color:P.purple,a:levels,align:'right'});
   math(g,'Underflow',221,553,27,P.coral,left*under,'left');
   math(g,'Overflow',754,237,27,P.coral,left*over,'right');
   // Nonuniform representable magnitudes. +0 and −0 coincide on this axis.
@@ -200,11 +198,11 @@ export const splitPrecision:Draw=(g,b)=>{
   const before=1-ease(split/.67);
   if(before){
     term(g,'值混合','Weighted sum',960,112,39,before);
-    math(g,'Σⱼ pⱼ vⱼ',960,205,42,P.green,before,'left');
+    g.tex('\\sum_j p_j v_j',960,205,40,'formula',{color:P.green,a:before,align:'left'});
     cancelRow(g,969,362,.52,.48,before,focus(exp),false);
     math(g,'FP4',969,505,33,P.purple,before*levels,'left');
     cancelRow(g,969,646,roundFP4(.52),roundFP4(.48),before*on(b,'quant',35),quant,true);
-    math(g,'Δ = −0.16',969,774,36,P.coral,before*readout,'left');
+    g.tex('\\Delta = -0.16',969,774,35,'formula',{color:P.coral,a:before*readout,align:'left'});
   }
   const after=ease((split-.35)/.65);
   if(after){

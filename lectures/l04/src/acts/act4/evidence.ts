@@ -207,7 +207,7 @@ export const alternatives:Painter=(g,b)=>{
   const band=on(b,'bandit'),v=on(b,'variance');
   if(rl>0){
     term(g,'策略梯度','REINFORCE',1216,368,37,P.orange,rl);
-    text(g,'(R − b) ∇ log π',1455,435,41,P.white,band);
+    g.tex('(R - b)\\nabla \\log \\pi',1455,435,39,'formula',{color:P.white,a:band});
     // Two-action Bernoulli gate, positive unit advantage, p = 1/2:
     // d log π(a)/d logit = a − p. Each draw returns +1/2 or −1/2.
     const s=[1,0,1,1,0,0,1,0,1,0,0,1],xx=1244,dy=64,base=587;

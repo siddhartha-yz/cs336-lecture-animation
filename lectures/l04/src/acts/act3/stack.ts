@@ -33,7 +33,7 @@ function stack(g:Stage,s:StackState,alpha:number,withGate=true){
       g.line([1194,yy+56,1256,yy+56],P.lightCyan,2,a,true);
       const xx=1273,cw=mix(27,15,s.latent);
       for(let k=0;k<8;k++)g.glass([xx+k*cw,yy+34,cw-2,47],P.lightCyan,a);
-      math(g,'cₜ',1545,yy+58,39,P.white,a);
+      g.tex('c_t',1545,yy+58,38,'formula',{color:P.white,a});
     }else if(i===1){
       for(let r=0;r<2;r++){
         const n=r?8:4,by=yy+20+45*r,xx=1099;
@@ -160,7 +160,7 @@ export function bridge(g:Stage,b:Clock):Pose[]{
     const neck=cx+(j-1.5)*w*.14;
     trace(g,[[neck,gy+w*.18+15],[neck,506],[X,top-21],[X,top-9]],a,P.gold,2.7,alpha);
     if(e<1)g.glass([X-bw/2,top,bw,hh],P.cyan,alpha*(1-e));
-    math(g,['j₁','j₂','…','jₖ'][j],X,top+hh/2,32,P.white,alpha*(1-clamp(e*3)));
+    g.tex(['j_1','j_2','\\dots','j_K'][j],X,top+hh/2,31,'formula',{color:P.white,a:alpha*(1-clamp(e*3))});
     expert(g,X-bw/2,top,bw,hh,j,alpha*e,clamp((e-.48)*2.2));
     if(j===0||j===3){
       // The hard address is discrete. Gradients on the active value path
@@ -170,7 +170,7 @@ export function bridge(g:Stage,b:Clock):Pose[]{
         P.green,2.5,a*keep,3.7);
     }
   }
-  math(g,'∂L / ∂vⱼ',1473,566,30,P.green,on(b,'adapt',32)*(1-between(b,'hold','pivot')),'left');
+  g.tex('\\frac{\\partial \\mathcal{L}}{\\partial v_j}',1473,566,28,'formula',{color:P.green,a:on(b,'adapt',32)*(1-between(b,'hold','pivot')),align:'left'});
   term(g,'离散选通','Discrete gate',960,795,36,a*(1-ease(e/.42)),'center');
   term(g,'前馈专家','Mixture of Experts',960,805,36,ease((e-.5)/.5),'center');
   return [g.pose,mouth.pose];

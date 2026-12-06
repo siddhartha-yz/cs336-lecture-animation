@@ -37,7 +37,7 @@ export const counterfactual:Painter=(g,b)=>{
     }
     if(chosen||all>.005){
       g.line([slotX+slotW+8,yy,1204,yy],chosen?P.green:P.coral,3,chosen?1:all,true,true);
-      text(g,chosen?'FFN₃(u)':'FFN'+n+'(u)',1240,yy,chosen?38:30,chosen?P.green:P.coral,chosen?1:all,'left');
+      g.tex(`\\operatorname{FFN}_{${chosen?3:n}}(u)`,1240,yy,chosen?34:28,'formula',{color:chosen?P.green:P.coral,a:chosen?1:all,align:'left'});
     }
     if(!chosen){
       const level=mix(.18,.88,unseen)*(1-all);
@@ -51,7 +51,7 @@ export const counterfactual:Painter=(g,b)=>{
   text(g,'K = 1',488,532,54,P.gold,single);
   text(g,'64 − K',1401,135,50,P.gold,on(b,'rest'));
   term(g,'反事实盲区','Missing counterfactuals',1429,719,31,P.gold,unseen,'center');
-  text(g,'∂L / ∂θᵢ = 0',1428,771,36,P.white,unseen);
+  g.tex('\\frac{\\partial \\mathcal{L}}{\\partial \\theta_i} = 0',1428,778,32,'formula',{color:P.white,a:unseen});
   term(g,'如何学习路由？','How to route?',661,756,37,P.white,on(b,'who',25),'center',on(b,'who',25));
   // x=960, y=836 stays clear for the shared post-speech clock.
 };
@@ -123,9 +123,9 @@ function network(g:Stage,which:number,opts:NetworkStyle){
     text(g,'t',x0-56,ty(1),25,P.coral,alpha*future,'right');
     text(g,'t + 1',x0-55,ty(2),24,P.coral,alpha*future,'right');
   }
-  const legends=['Top-2 / token','3 tokens / expert','max Σ aₜᵢsₜᵢ'];
-  text(g,legends[which],center,722,32,color,alpha*progress*footer);
-  if(guide>0)text(g,'Hungarian · O(T³)',center,782,29,color,guide*alpha);
+  if(which===2) g.tex('\\max \\sum a_{ti} s_{ti}',center,722,30,'formula',{color,a:alpha*progress*footer});
+  else text(g,which===0?'Top-2 / token':'3 tokens / expert',center,722,32,color,alpha*progress*footer);
+  if(guide>0)g.tex('\\text{Hungarian} \\cdot O(T^3)',center,782,27,'formula',{color,a:guide*alpha});
 }
 
 export const assignments:Painter=(g,b)=>{
@@ -136,7 +136,7 @@ export const assignments:Painter=(g,b)=>{
   const levels=[mix(focus(t,.34),.66,e),mix(focus(e,.28),.70,l),focus(l,.27)];
   const inksByCue=[travel(b,'token','picks'),travel(b,'expert','quota'),travel(b,'global','match')];
   for(let i=0;i<3;i++)network(g,i,{alpha:levels[i],progress:inksByCue[i],color:inks[i]});
-  text(g,'aₜᵢ ∈ {0, 1}',cx[2],789,28,P.purple,on(b,'optimum'));
+  g.tex('a_{ti} \\in \\{0, 1\\}',cx[2],789,28,'formula',{color:P.purple,a:on(b,'optimum')});
 };
 
 function bars(g:Stage,cx:number,title:string,values:[number,number],max:number,labels:[string,string],a:number){

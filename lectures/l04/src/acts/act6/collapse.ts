@@ -37,13 +37,13 @@ export const avalanche:Scene=(g,b)=>{
   const failure=beat(b,'runaway',22,-32), active=P.gold;
   term(g,'路由内积','Router Affinity',420,167,35,P.white,move);
   term(g,'派发流量','Token Share',1229,167,35,P.white,move);
-  label(g,'u',cx+(r+62)*Math.cos(-.52),cy+(r+62)*Math.sin(-.52)-7,33,P.white,move);
-  label(g,'uᵀe₃',420,634,51,P.gold,move);
+  g.tex('u',cx+(r+62)*Math.cos(-.52),cy+(r+62)*Math.sin(-.52)-7,33,'formula',{color:P.white,a:move});
+  g.tex('u^\\top e_3',420,634,48,'formula',{color:P.gold,a:move});
   const grad=beat(b,'pull',24);
   if(grad>0){
     arc(g,cx,cy,99,-.1,-.45,P.green,4,grad*move);
     seg(g,[cx+99*Math.cos(-.40),cy+99*Math.sin(-.40)],[cx+99*Math.cos(-.47),cy+99*Math.sin(-.47)],P.green,4,grad*move,true);
-    label(g,'+∇e₃',420,716,36,P.green,grad*move);
+    g.tex('+\\nabla e_3',420,716,35,'formula',{color:P.green,a:grad*move});
   }
   const ox=766,oy=721,dx=118,bw=61,scale=450;
   seg(g,[ox-52,oy],[ox+7*dx+64,oy],P.axis,2,move);
@@ -60,7 +60,7 @@ export const avalanche:Scene=(g,b)=>{
       if(growth>0){
         const p:Pt[]=[[x+109,oy-220],[x+66,oy-220],[x+66,oy-h-8]];
         line(g,p,P.green,3,growth);flow(g,p,b.frame,93,P.green,growth,1,6);
-        label(g,'ΔW₃',x+153,oy-220,32,P.green,growth);
+        g.tex('\\Delta W_3',x+153,oy-220,31,'formula',{color:P.green,a:growth});
       }
     }
     label(g,expert(j),x,oy+40,28,P.white,move);
@@ -80,17 +80,16 @@ function frozenExpert(g:Stage,b:Parameters<Scene>[1],a:number){
     solid(g,x+j*55,y+i*53,47,43,v>.42?P.cyan:P.purple,a*(.35+.6*v)*(1-.5*zero));
   }
   bracket(g,x-18,y-14,309,349,P.cyan,a);
-  label(g,'Wᵢ',422,655,49,P.white,a);
+  g.tex('W_i',422,655,46,'formula',{color:P.white,a});
   const stops:Pt[]=[[619,440],[807,440],[886,440]];
   line(g,stops,P.cyan,4,a);flow(g,stops,b.frame,105,P.cyan,a*(1-zero));
   g.glass([914,376,180,128],P.coral,a);
-  label(g,zero>.5?'gᵢ = 0':'gᵢ',1004,440,43,P.white,a);
+  g.tex(zero>.5?'g_i = 0':'g_i',1004,440,42,'formula',{color:P.white,a});
   const end:Pt[]=[[1121,440],[1579,440]];
   line(g,end,P.cyan,4,a*(1-.8*zero));flow(g,end,b.frame,135,P.cyan,a*(1-zero));
-  label(g,'gᵢ · FFNᵢ(u)',1353,317,49,P.white,a);
+  g.tex('g_i \\cdot \\operatorname{FFN}_i(u)',1353,317,44,'formula',{color:P.white,a});
   seg(g,[1579,588],[1122,588],P.green,3,a*(1-.8*zero),true);
-  indexed(g,'∇','Wᵢ',1302,658,50,P.coral,a*zero);
-  label(g,'L = 0',1437,658,50,P.coral,a*zero);
+  g.tex('\\nabla_{W_i} \\mathcal{L} = 0',1365,658,46,'formula',{color:P.coral,a:a*zero});
   term(g,'零梯度','Dead Experts',1004,766,36,P.coral,a*frozen);
 }
 function measuredCurve(g:Stage,series:Pt[],t:number,col:string,a:number){
@@ -174,14 +173,12 @@ export const noise:Scene=(g,b)=>{
   const sweep=through(b,'sweep','clean');
   const x0=283,y0=676,step=78;
   term(g,'路由打分','Router Scores',531,139,39);
-  label(g,'H(x)',532,248,57,P.white,1-beat(b,'shazeer',22));
+  g.tex('H(x)',532,248,54,'formula',{color:P.white,a:1-beat(b,'shazeer',22)});
   const sh=beat(b,'shazeer')*until(b,'switch');
-  label(g,'H(x) + z · Softplus(xW',697,231,42,P.magenta,sh,'right');
-  label(g,'noise',700,245,21,P.magenta,sh,'left');
-  label(g,')',759,231,42,P.magenta,sh);
-  label(g,'z ∼ N(0, 1)',532,299,36,P.magenta,gauss*until(b,'switch'));
-  label(g,'x ⊙ U(1 − ε, 1 + ε)',532,235,42,P.orange,jit*until(b,'clean'));
-  label(g,'H(x)',532,235,52,P.green,clean);
+  g.tex('H(x) + z \\cdot \\operatorname{Softplus}(x W_{\\text{noise}})',532,231,34,'formula',{color:P.magenta,a:sh});
+  g.tex('z \\sim \\mathcal{N}(0, 1)',532,299,34,'formula',{color:P.magenta,a:gauss*until(b,'switch')});
+  g.tex('x \\odot U(1 - \\varepsilon, 1 + \\varepsilon)',532,235,38,'formula',{color:P.orange,a:jit*until(b,'clean')});
+  g.tex('H(x)',532,235,50,'formula',{color:P.green,a:clean});
   label(g,'Shazeer et al., 2017',532,767,23,P.white,beat(b,'shazeer')*until(b,'switch'),'center','source');
   label(g,'Fedus et al., 2022',532,767,23,P.white,jit*until(b,'clean'),'center','source');
   const scores=[.52,.62,.754,.75,.50,.64,.56,.55],n=Math.floor(b.frame/26),u=ease((b.frame%26)/26);

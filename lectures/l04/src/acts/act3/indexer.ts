@@ -17,7 +17,7 @@ export const architecture:Draw=(g,b)=>{
   const q=on(b,'query',25);
   if(q){
     const x=198;
-    math(g,'qₜ',x-12,400,36,P.lightCyan,q,'right');
+    g.tex('q_t',x-12,400,36,'formula',{color:P.lightCyan,a:q,align:'right'});
     g.line([x,400,cx-w/2-6,400],P.lightCyan,2.5,q,true);
   }
 };
@@ -28,14 +28,14 @@ export const mechanics:Draw=(g,b)=>{
   const z=keyPairs[selected[0]],rectified=z.map(v=>Math.max(0,v));
   const fmt=(v:number)=>String(v).replace('-','−');
   const a=focus(project);
-  math(g,'Iₜⱼ = Σₕ wₜₕ ReLU(qᴵₜₕ · kᴵⱼ)',960,114,52);
+  g.tex('I_{tj} = \\sum_h w_{th} \\operatorname{ReLU}(q_{th}^{I} \\cdot k_j^{I})',960,114,48,'formula');
   term(g,'低维投影','FP8 projection',196,236,33);
   term(g,'整流','ReLU',936,236,33,focus(dots));
   term(g,'查询权重','Head weights',1381,236,32,focus(weights));
   // Two ribbons narrow in dimension, not precision of the cached V vectors.
   [337,464].forEach((y,r)=>{
     const base=198,w=241,sign=r?1:-1;
-    math(g,r?'hⱼ':'hₜ',base-13,y,30,P.white,1,'right');
+    g.tex(r?'h_j':'h_t',base-13,y,30,'formula',{color:P.white,align:'right'});
     for(let i=0;i<16;i++){
       const height=21+((i*7+r*5)%12)*2.4;
       g.data([base+i*w/16,y-height/2,w/16-2.5,height],r?P.blue:P.cyan,1);
@@ -43,7 +43,7 @@ export const mechanics:Draw=(g,b)=>{
     for(let i=0;i<5;i++)trace(g,[[base+w+6,y+(i-2)*10],[579,y+(i-2)*3.7]],
       focus(project),P.lightCyan,1.65,.56);
     g.glass([588,y-26,146,52],P.blue,a);
-    math(g,r?'kᴵⱼ':'qᴵₜₕ',661,y,34,P.white,a);
+    g.tex(r?'k_j^I':'q_{th}^I',661,y,32,'formula',{color:P.white,a});
     trace(g,[[746,y],[775,y],[811,y-sign*36],[829,400]],project,P.lightCyan,2.3,a);
   });
   g.dot(829,400,5,P.lightCyan,a,true);
@@ -62,11 +62,11 @@ export const mechanics:Draw=(g,b)=>{
     g.dot(x,y,8,i?P.green:P.gold,dots,true);
     math(g,fmt(v),x+(i?18:-15),oy+33,24,P.white,dots,i?'left':'right');
   });
-  math(g,'0 × exp',1298,547,28,P.green,on(b,'zero',24),'right');
-  math(g,'hₜ → wₜ',1390,288,26,P.lightCyan,on(b,'learned',32),'left');
+  g.tex('0 \\times \\exp',1298,547,27,'formula',{color:P.green,a:on(b,'zero',24),align:'right'});
+  g.tex('h_t \\to w_t',1390,288,26,'formula',{color:P.lightCyan,a:on(b,'learned',32),align:'left'});
   heads.forEach((w,h)=>math(g,w.toFixed(2)+' × '+fmt(rectified[h]),1390,337+h*90,38,P.white,weights,'left'));
   g.line([1392,477,1680,477],P.axis,1.6,weights);
-  math(g,'Iₜⱼ = '+score(z).toFixed(2),1390,527,38,P.gold,sum,'left');
+  g.tex('I_{tj} = '+score(z).toFixed(2),1390,527,36,'formula',{color:P.gold,a:sum,align:'left'});
   const base=769,x=205,w=1498;
   g.line([x,base+1,x+w,base+1],P.axis,1.7,1,false,true);
   histogram(g,x,w,base,151,scores,.26+.74*sum,mix(.12,1,between(b,'dot','scores')));
@@ -78,7 +78,7 @@ export const mechanics:Draw=(g,b)=>{
   // clears before the circuit and formula behind it become legible.
   if(b.frame<154){
     const pull=ease((b.frame-26)/97),clear=1-ease((b.frame-58)/75);
-    for(const m of g.items)m.a*=m.kind==='text'?ease((b.frame-71)/71):ease((b.frame-30)/91);
+    for(const m of g.items)m.a*=(m.kind==='text'||m.kind==='tex')?ease((b.frame-71)/71):ease((b.frame-30)/91);
     const xx=mix(244,190,pull),yy=mix(377,193,pull),ww=mix(1432,1540,pull);
     g.glass([xx,yy,ww,48],P.blue,clear);
     term(g,'闪电索引器','Lightning Indexer',xx+ww/2,yy+24,30,1-ease((b.frame-35)/49),'center');
@@ -93,7 +93,7 @@ export const bounded:Draw=(g,b)=>{
   const x=230,w0=460,w1=858,w2=1460;
   const w=mix(mix(w0,w1,u),w2,v),y=195;
   term(g,'历史长度','Context length',x,112,38);
-  math(g,'log₂ N',1690,112,31,P.lightCyan,1,'right');
+  g.tex('\\log_2 N',1690,112,30,'formula',{color:P.lightCyan,align:'right'});
   tape(g,x,y,w,53,1,sel);
   for(const [i,ww] of [w0,w1,w2].entries()){
     const X=x+ww;g.line([X,157,X,184],P.axis,1.6);
@@ -110,22 +110,22 @@ export const bounded:Draw=(g,b)=>{
     trace(g,[[X,srcBase],[X,srcBase+22],[gx+(j-2)*61,gy-8]],sel,P.gold,2.0,1,3.4);
     trace(g,[[neck,gy+68],[dest,destY-14]],between(b,'gather','cached'),P.gold,2,1,4);
     g.glass([dest-42,destY,84,51],P.gold,ga);
-    math(g,['j₁','j₂','…','jₖ₋₁','jₖ'][j],dest,destY+25,25,P.white,ga);
+    g.tex(['j_1','j_2','\\dots','j_{K-1}','j_K'][j],dest,destY+25,25,'formula',{color:P.white,a:ga});
   }
   throat(g,gx,gy,307,ga);
   bracket(g,gx-slotW/2,gx+slotW/2,destY+74,P.gold,ga);
-  math(g,'K = 2048',gx+slotW/2+41,destY+50,37,P.gold,k,'left');
+  g.tex('K = 2048',gx+slotW/2+41,destY+50,36,'formula',{color:P.gold,a:k,align:'left'});
   const ex=on(b,'exact',54),mixA=on(b,'mix',37);
   g.glass([gx-slotW/2,701,slotW,80],P.green,focus(ex)*settled);
-  math(g,'BF16  ·  Softmax(z[S]) V[S]',gx,741,33,P.white,focus(ex)*settled);
+  g.tex('\\text{BF16} \\cdot \\operatorname{Softmax}(z[S])\\, V[S]',gx,741,29,'formula',{color:P.white,a:focus(ex)*settled});
   g.line([gx,655,gx,693],P.green,2.2,ex,true,true);
   const arrowX=x+292,gatherY=destY+25,gather=on(b,'gather',30);
   term(g,'按需抽取','Gather',arrowX-30,gatherY,31,gather,'right');
   g.line([arrowX,gatherY,gx-slotW/2-14,gatherY],P.lightCyan,1.8,gather,true);
-  math(g,'O(Kd)',gx+slotW/2+41,726,40,P.green,mixA,'left');
+  g.tex('O(Kd)',gx+slotW/2+41,726,38,'formula',{color:P.green,a:mixA,align:'left'});
   math(g,'per decode mix',gx+slotW/2+41,773,26,P.white,mixA,'left');
   if(b.frame<130){
-    for(const m of g.items)m.a*=m.kind==='text'?ease((b.frame-26)/58):ease((b.frame-18)/83);
+    for(const m of g.items)m.a*=(m.kind==='text'||m.kind==='tex')?ease((b.frame-26)/58):ease((b.frame-18)/83);
   }
   const sx=mix(205,x,pan),sw=mix(1498,w,pan),base=mix(769,328,pan),height=mix(151,67,pan);
   g.line([sx,base+1,sx+sw,base+1],P.axis,1.7,1,false,true);
@@ -151,11 +151,11 @@ export const quadratic:Draw=(g,b)=>{
   math(g,'j',gx+sz+18,gy-13,25,P.white);math(g,'t',gx-22,gy+sz-10,27,P.white);
   term(g,'因果配对','Causal pairs',211,101,36);
   const f=focus(quad);
-  math(g,'1 + 2 + ··· + N',670,216,42,P.lightCyan,1,'left');
-  math(g,'N(N + 1) / 2',670,302,52,P.white,focus(scan),'left');
-  math(g,'qₜ · kⱼ',670,388,30,P.lightCyan,on(b,'order',42),'left');
+  g.tex('1 + 2 + \\cdots + N',670,216,40,'formula',{color:P.lightCyan,align:'left'});
+  g.tex('\\frac{N(N + 1)}{2}',670,302,42,'formula',{color:P.white,a:focus(scan),align:'left'});
+  g.tex('q_t \\cdot k_j',670,388,30,'formula',{color:P.lightCyan,a:on(b,'order',42),align:'left'});
   g.line([1093,296,1196,296],P.gold,2.4,f,true,true);
-  math(g,'O(N²)',1432,293,72,P.gold,f);
+  g.tex('O(N^2)',1432,293,68,'formula',{color:P.gold,a:f});
   term(g,'索引扫描','Indexer scan',1432,376,29,f,'center');
   // Ideal MAC areas, same latent MLA layout on both sides (no speedup or price
   // inferred). Config: huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/main/config.json
@@ -167,11 +167,11 @@ export const quadratic:Draw=(g,b)=>{
   math(g,'DSA',xR,485,34,P.white,1,'left');
   math(g,'MACs  ·  N = 32K, K = 2048',1726,487,26,P.lightCyan,1,'right');
   g.data([xL,y-h,fullW,h],P.coral,.88);
-  math(g,'O(N²d)',xL+fullW*.5,y+46,36,P.white);
+  g.tex('O(N^2 d)',xL+fullW*.5,y+46,36,'formula',{color:P.white});
   g.rect([xR,y-h,fullW,h],P.axis,1.4,focus(constant),true,true);
   const iHeight=mix(h,hi,idx),vHeight=hv*newMix;
   g.data([xR,y-iHeight,fullW,iHeight],P.lightCyan,focus(constant));
   if(vHeight>.01)g.data([xR,y-iHeight-vHeight,fullW,vHeight],P.green,newMix);
-  math(g,'cᵢ N²',xR,800,34,P.lightCyan,constant,'left');
-  math(g,'+  O(NKd)',xR+146,800,34,P.green,focus(newMix),'left');
+  g.tex('c_i N^2',xR,800,34,'formula',{color:P.lightCyan,a:constant,align:'left'});
+  g.tex('+\\; O(NKd)',xR+146,800,34,'formula',{color:P.green,a:focus(newMix),align:'left'});
 };
