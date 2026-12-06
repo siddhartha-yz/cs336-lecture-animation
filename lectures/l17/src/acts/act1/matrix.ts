@@ -6,14 +6,13 @@ import type {Painter} from './geometry';
 // be mistaken for the size of the batch. Both shots use the very same minor.
 const left=846, top=287, stride=95, side=74;
 const slots=[0,1,2,4];
-const sub=['₁','₂','₃',''];
+const sub=['1','2','3','N'];
 const place=(slot:number)=>slot*stride+side/2;
 function grid(g:Stage,image:number,text:number,compare:number,pos:number,neg:number) {
   slots.forEach((slot,i)=>{
     const x=left+place(slot),y=top+place(slot);
-    const suffix=i===3?'N':sub[i];
-    formula(g,'T'+suffix,x,top-47,31,text,P.white);
-    formula(g,'I'+suffix,left-62,y,31,image,P.white);
+    g.tex(`T_{${sub[i]}}`,x,top-47,31,'formula',{a:text,color:P.white});
+    g.tex(`I_{${sub[i]}}`,left-62,y,31,'formula',{a:image,color:P.white});
     slots.forEach((col,j)=>{
       const gx=left+col*stride,gy=top+slot*stride, diag=i===j;
       g.rect([gx,gy,side,side],P.axis,1.5,.42+.23*compare,true);
@@ -40,9 +39,9 @@ export const correspondence: Painter = (g,b) => {
   const positive=b.fade('positive',1.2), negative=b.fade('negative',1.2);
   heading(g,['超大批量 · Batch N = 32,768','双塔编码 · Image & Text Vectors','对角配对 · Diagonal True Pairs'],
     images,positive);
-  formula(g,'N = 32,768',491,223,46,b.fade('exact'));
+  g.tex('N = 32{,}768',491,223,46,'formula',{a:b.fade('exact')});
   const approx=b.fade('approx')*(1-b.fade('exact'));
-  formula(g,'N ≈ 32,000',491,223,46,approx);
+  g.tex('N \\approx 32{,}000',491,223,46,'formula',{a:approx});
   g.glass([248,319,204,144],P.cyan,.88);
   dog(g,350,397,.88,false,P.white);
   g.glass([248,552,204,144],P.purple,.88);
@@ -53,13 +52,13 @@ export const correspondence: Painter = (g,b) => {
   arrow(g,[478,624],[533,624],P.purple,texts);
   vector(g,555,391,P.cyan,b.fade('imageVector'),[38,-19,43,20,-28,33]);
   vector(g,555,624,P.purple,b.fade('textVector'),[26,-28,38,32,-31,23]);
-  formula(g,'Iᵢ',627,477,36,images);
-  formula(g,'Tⱼ',627,709,36,texts);
+  g.tex('I_i',627,477,36,'formula',{a:images});
+  g.tex('T_j',627,709,36,'formula',{a:texts});
   grid(g,.30+.7*images,.30+.7*texts,dots,positive,negative);
   const edge=left+4*stride+side;
   g.path([[edge+27,top],[edge+44,top],[edge+44,top+454],[edge+27,top+454]],P.gloss,2,.82,true);
   const product=b.fade('product');
-  formula(g,'Iᵢ · Tⱼ',1515,top+57,46,product,P.gold);
+  g.tex('I_i \\cdot T_j',1515,top+57,46,'formula',{a:product,color:P.gold});
   g.data([1415,top+176,34,34],P.green,.9*positive);
   caption(g,'配对',1533,top+193,29,positive);
   g.data([1415,top+282,34,34],P.coral,.84*negative);
@@ -85,19 +84,19 @@ export const retrieval: Painter = (g,b) => {
   icon(g,'text',targetX,cardY,49,P.purple,.56+.44*b.fade('text'));
   arrow(g,[419,cardY-15],[521,cardY-15],P.gold,row);
   arrow(g,[521,cardY+24],[419,cardY+24],P.gold,col);
-  formula(g,'I₁',queryX,438,38);
-  formula(g,'T₁',targetX,438,38);
+  g.tex('I_1',queryX,438,38,'formula');
+  g.tex('T_1',targetX,438,38,'formula');
   g.line([260,509,682,509],P.axis,1.5,.85,false,true);
-  formula(g,'N',363,591,58,b.fade('rows'));
-  formula(g,'+',472,591,43,b.fade('columns'));
-  formula(g,'N',580,591,58,b.fade('columns'));
+  g.tex('N',363,591,58,'formula',{a:b.fade('rows')});
+  g.tex('+',472,591,43,'formula',{a:b.fade('columns')});
+  g.tex('N',580,591,58,'formula',{a:b.fade('columns')});
   caption(g,'行',363,657,28,b.fade('rows'));
   caption(g,'列',580,657,28,b.fade('columns'));
   const bracketX=left+end+44;
   g.path([[bracketX-15,top],[bracketX,top],[bracketX,top+end],[bracketX-15,top+end]],
     P.gloss,2,1,true);
   const total=b.fade('total');
-  formula(g,'2N',1528,482,72,total,P.gold);
+  g.tex('2N',1528,482,72,'formula',{a:total,color:P.gold});
   caption(g,'N 选 1',1528,584,34,total);
   slots.forEach(slot=>{
     g.line([left+slot*stride+6,top+end+28,left+slot*stride+side-6,top+end+28],P.purple,4,many,false,true);

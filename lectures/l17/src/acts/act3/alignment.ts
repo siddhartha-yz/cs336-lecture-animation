@@ -20,7 +20,7 @@ export function projection(g: Stage,b: Clock) {
   g.text('网格特征 Z',401,569,32,'anchor');
   wire(g,567,393,743,393,P.cyan,mul);
   g.glass([766,291,222,209],P.gold,.27+.73*matrix);
-  g.text('W',877,370,74,'formula',{color:P.gold});
+  g.tex('W',877,370,74,'formula',{color:P.gold});
   g.text('线性矩阵',877,451,27,'anchor',{a:.35+.65*b.fade('simple')});
   wire(g,1012,393,1120,393,P.gold,width);
   // W changes feature width, preserving one column per spatial patch in raster order.
@@ -36,7 +36,7 @@ export function projection(g: Stage,b: Clock) {
     }
     if(!text)g.rect([x,300,columnWidth,195],P.gold,3,activePatch(i));
   }
-  g.text('H',1277,548,34,'formula',{color:P.cyan,a:.35+.65*b.fade('token')});
+  g.tex('H',1277,548,34,'formula',{color:P.cyan,a:.35+.65*b.fade('token')});
   g.text('问题词向量',1547,548,28,'anchor',{color:P.purple,a:.35+.65*join});
   g.rect([243,625,730,85],P.axis,2,.35+.65*b.fade('complex'),true);
   g.text('Flamingo  /  BLIP-2 Q-Former',608,667,30,'formula');

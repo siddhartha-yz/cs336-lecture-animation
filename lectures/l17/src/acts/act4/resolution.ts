@@ -14,7 +14,7 @@ export const tiling:Painter=(g,b)=>{
     const method=on(b,'method');
     page(g,box,[c/2,r/3,.5,1/3],.44+.56*method,selected?P.gold:P.cyan);
   }
-  math(g,405,767,'a × b',42,.45+.55*tiles);
+  g.tex('a \\times b',405,767,42,'formula',{a:.45+.55*tiles});
   wire(g,[[568,623],[612,623],[665,554],[730,554]],P.gold,encode,.40+.60*split);
   const window:Bounds=[766,282,304,304];
   // The two coarse letterforms collapse to identical stems before a native tile opens.
@@ -108,7 +108,7 @@ export const imageBudgets:Painter=(g,b)=>{
   for(let i=0;i<=10;i++)g.line([start+i*108.4,350,start+i*108.4,364],P.white,2,.9);
   const spend=progressBetween(b,'spend','total');
   g.data([start,377,mix(1,1084,spend),15],P.cyan,.85*on(b,'spend'));
-  math(g,1023,446,'729 × (1 + 9) = 7,290',46,on(b,'total'),P.gold);
+  g.tex('729 \\times (1 + 9) = 7{,}290',1023,446,44,'formula',{a:on(b,'total'),color:P.gold});
   g.line([218,499,1670,499],P.axis,1,.7);
   anchor(g,485,563,'多图降档 · Base View per Image');
   const many=on(b,'multiple'), per=on(b,'base',64), overview=on(b,'modalities',70);
@@ -122,5 +122,5 @@ export const imageBudgets:Painter=(g,b)=>{
   }
   g.path([[1113,625],[1091,625],[1091,763],[1113,763]],P.green,2,.36+.64*many,true);
   anchor(g,1412,655,'配额平衡 · Budget Across Modalities',1,26);
-  math(g,1412,730,'4 × 729',44,on(b,'context'));
+  g.tex('4 \\times 729',1412,730,44,'formula',{a:on(b,'context')});
 };

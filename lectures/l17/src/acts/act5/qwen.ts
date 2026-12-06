@@ -41,7 +41,7 @@ export const querySlots: Painter = (g,b) => {
     const x=1277+i*22.25;
     g.dot(x,343+22.25*(i%4),3.4,P.gold,slots);
   }
-  formula(g,'16 × 16 = 256',1444,746,41,P.gold,slots);
+  g.tex('16 \\times 16 = 256',1444,746,41,'formula',{color:P.gold,a:slots});
   caption(g,'输出槽位数，非向量维度',1444,806,25,P.white,slots);
   caption(g,'同图，不同输入尺寸',418,750,27,P.white,motion(b,'lineage'));
 };

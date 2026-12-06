@@ -1,4 +1,5 @@
 import {mix} from '../../stage';
+import {texRow} from '../../instruments';
 import {P, caption, math, operator, phase, track, travel, type Painter, type Point} from './drawing';
 
 const sites: Point[]=[[395,365],[513,293],[650,384],[819,285],[950,411],[448,534],[587,634],[762,530],[882,650]];
@@ -39,17 +40,17 @@ export const voronoi: Painter = (g,b) => {
   const zx=mix(346,latent[0],z), zy=mix(657,latent[1],z);
   g.dot(zx,zy,9,P.bg,phase(b,'patch'));
   g.dot(zx,zy,6,P.cyan,phase(b,'patch'));
-  math(g,'z',zx+26,zy+25,29,phase(b,'patch'),P.bg);
+  g.tex('z',zx+26,zy+25,29,'formula',{a:phase(b,'patch'),color:P.bg});
   g.dot(mix(zx,cx,snap),mix(zy,cy,snap),6,P.gold,snap,true);
-  math(g,'eₖ',cx+27,cy-24,27,snap,P.bg);
+  g.tex('e_k',cx+27,cy-24,27,'formula',{a:snap,color:P.bg});
   g.line([1070,228,1070,681],P.axis,1,.75);
   math(g,'VQ-VAE   /   Eq. 1',1388,241,40,1,P.bg);
   caption(g,'最近码本 · Nearest Entry argmin',1388,326,27,1,P.bg);
-  math(g,'k = argminⱼ ‖z − eⱼ‖₂',1388,410,42,.55+.45*phase(b,'quantize'),P.bg);
+  g.tex('k = \\arg\\min_j \\|z - e_j\\|_2',1388,410,38,'formula',{color:P.bg,write:.55+.45*phase(b,'quantize')});
   g.line([1172,488,1604,488],P.axis,1,.65);
   caption(g,'离散索引 · Discrete Code Index k',1388,555,26,1,P.bg);
   g.rect([1334,601,108,66],P.bg,2,.45+.55*snap);
-  math(g,'k',1388,634,36,.35+.65*phase(b,'index',18),P.bg);
+  g.tex('k',1388,634,36,'formula',{a:.35+.65*phase(b,'index',18),color:P.bg});
   g.text('van den Oord et al., 2017',1673,720,20,'source',{color:P.bg,align:'right'});
 };
 
@@ -71,14 +72,26 @@ function landscape(g: Parameters<Painter>[0], x: number, y: number, coarse: bool
 
 export const reconstruction: Painter = (g,b) => {
   const lookup=phase(b,'lookup'), decode=phase(b,'decode'), loss=phase(b,'loss');
-  caption(g,'查表还原 · Lookup e_k & Decode',953,157,34);
+  texRow(g,[
+    {kind:'text',value:'查表还原 · Lookup'},
+    {kind:'tex',latex:'e_k',size:34},
+    {kind:'text',value:'& Decode'},
+  ],953,157,34,{gap:12});
   caption(g,'原始像素',391,274,27);
   caption(g,'重建像素',1530,274,27);
   landscape(g,238,335,false,1);
   landscape(g,1377,335,true,.19+.81*phase(b,'restore'));
   g.line([569,432,639,432],P.cyan,2,.85,true);
-  const ops: [number,string,string,number][]=[[729,'k',P.purple,1],[952,'eₖ',P.purple,lookup],[1187,'Decoder',P.green,decode]];
-  ops.forEach(([x,label,color,t],i)=>operator(g,x,431,i===2?211:140,label,color,.36+.64*t,36));
+  const ops: [number,string,string,number,boolean][]=[[729,'k',P.purple,1,true],[952,'e_k',P.purple,lookup,true],[1187,'Decoder',P.green,decode,false]];
+  ops.forEach(([x,label,color,t,isTex],i)=>{
+    const w=i===2?211:140, a=.36+.64*t;
+    if(isTex){
+      g.glass([x-w/2,431-36,w,72],color,a);
+      g.tex(label,x,431,36,'formula',{a});
+    } else {
+      operator(g,x,431,w,label,color,a,36);
+    }
+  });
   g.line([820,431,861,431],P.white,2,.85,true);
   g.line([1042,431,1061,431],P.white,2,.85,true);
   g.line([1314,431,1354,431],P.green,2,.85,true);

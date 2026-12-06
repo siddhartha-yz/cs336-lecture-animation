@@ -19,28 +19,28 @@ export const symmetricLoss: Painter = (g, b) => {
   g.line([x, 304, x, 667], P.axis, 1.5);
   const vectors = b.fade('matrices');
   for (const [label, angle, length, color] of [
-    ['Iᵢ', -.98, 181, P.blue], ['Tⱼ', -.24, 193, P.purple],
+    ['I_i', -.98, 181, P.blue], ['T_j', -.24, 193, P.purple],
   ] as const) {
     const r = mix(length, radius, unit);
     const dx = Math.cos(angle), dy = Math.sin(angle);
     arrow(g, [x, y], [x + dx*r, y + dy*r], color, vectors);
-    formula(g, label, x + dx*(r+43), y + dy*(r+43), 30, vectors, ink);
+    g.tex(label, x + dx*(r+43), y + dy*(r+43), 30, 'formula', {color: ink, a: vectors});
   }
   trace(g, t => [x+51*Math.cos(-.98+.74*t), y+51*Math.sin(-.98+.74*t)],
     P.blue, 3, b.fade('cosine'));
-  formula(g, 'N × d', 460, 729, 32, vectors, ink);
+  g.tex('N \\times d', 460, 729, 32, 'formula', {color: ink, a: vectors});
 
-  const line = (value: string, y: number, alpha: number) =>
-    g.text(value, 837, y, 37, 'formula', {color: ink, a: alpha, align: 'left', font: 'math'});
-  line('I, T = normalize(I), normalize(T)', 280, .24 + .76*unit);
-  line('Sᵢⱼ = exp(t) · cos(Iᵢ, Tⱼ)', 367, .24 + .76*scale);
-  line('yᵢ = i', 449, .24 + .76*b.fade('target'));
-  line('CE_row = CE(S, y)', 526, .24 + .76*b.fade('rows'));
-  line('CE_col = CE(Sᵀ, y)', 599, .24 + .76*b.fade('columns'));
-  line('L = (CE_row + CE_col) / 2', 694, .24 + .76*mean);
+  const line = (value: string, y: number, alpha: number, size = 34, write?: number) =>
+    g.tex(value, 837, y, size, 'formula', {color: ink, a: alpha, align: 'left', ...(write !== undefined ? {write} : {})});
+  line('I, T = \\operatorname{normalize}(I),\\, \\operatorname{normalize}(T)', 280, .24 + .76*unit, 32);
+  line('S_{ij} = \\exp(t) \\cdot \\cos(I_i, T_j)', 367, .24 + .76*scale, 34);
+  line('y_i = i', 449, .24 + .76*b.fade('target'), 34);
+  line('CE_{\\text{row}} = \\operatorname{CE}(S, y)', 524, 1, 34, b.fade('rows', 1.1));
+  line('CE_{\\text{col}} = \\operatorname{CE}(S^\\top, y)', 596, 1, 34, b.fade('columns', 1.1));
+  line('\\mathcal{L} = \\frac{CE_{\\text{row}} + CE_{\\text{col}}}{2}', 690, 1, 32, b.fade('mean', 1.1));
   // The final annotation points back to the pre-softmax scores.
   g.line([837, 405, 1122, 405], P.blue, 3, b.fade('logits'));
-  formula(g, 'softmax(S)', 1486, 367, 34, b.fade('probabilities'), ink);
+  g.tex('\\operatorname{softmax}(S)', 1486, 367, 32, 'formula', {color: ink, a: b.fade('probabilities')});
 };
 
 export const pairOrigins: Painter = (g, b) => {

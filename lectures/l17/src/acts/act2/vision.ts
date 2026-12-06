@@ -52,21 +52,21 @@ export const projection:Painter=(g,b)=>{
   note(g,'ViT-L/14   /   14×14 px',440,661);
   g.line([698,452,789,452],P.gold,2,.4+.6*flat,true,true);
   // The raster, contiguous scalar strip and projected embedding use different geometries.
-  math(g,'14 × 14 × 3',994,303,42);
-  math(g,'= 588',994,373,52,b.fade('scalar'),P.gold);
+  g.tex('14 \\times 14 \\times 3',994,303,42,'formula');
+  g.tex('= 588',994,373,52,'formula',{a:b.fade('scalar'),color:P.gold});
   inks.slice().reverse().forEach((ink,i)=>{
     for(let k=0;k<8;k++)g.data([818+117*i+14*k,453,11,67],ink,.28+.72*flat);
   });
   note(g,'标量展平 · 14×14×3 = 588',993,662);
   g.line([1188,485,1283,485],P.gold,2,.35+.65*proj,true,true);
   g.glass([1311,258,350,104],P.cyan,.68+.32*proj);
-  math(g,'W · x',1486,310,45,.55+.45*proj);
+  g.tex('W \\cdot x',1486,310,45,'formula',{a:.55+.45*proj});
   vector(g,1358,416,256,103,P.cyan,.4+.6*proj);
-  math(g,'+ p',1485,566,38,pos,P.gold);
+  g.tex('+ p',1485,566,38,'formula',{a:pos,color:P.gold});
   note(g,'投影加位 · Linear + Pos Embed',1487,661);
   g.line([243,712,1661,712],P.axis,1,1,false,true);
-  math(g,'588 ≠ hidden_dim',510,761,32,b.fade('hidden'));
-  math(g,'W · x + p  →  Transformer',1379,761,31,into);
+  g.tex('588 \\neq d_{\\text{hidden}}',510,761,32,'formula',{a:b.fade('hidden')});
+  g.tex('W \\cdot x + p \\to \\text{Transformer}',1379,761,31,'formula',{a:into});
 };
 
 export const readers:Painter=(g,b)=>{
@@ -84,18 +84,18 @@ export const readers:Painter=(g,b)=>{
   note(g,'空间特征   K, V',449,289,1-b.fade('mean'));
   g.line([268,294,703,294],P.cyan,2,b.fade('mean'));
   g.line([705,294,755,294],P.gold,2,q,true);
-  math(g,'Q = mean(X)',882,293,30,q,P.gold);
+  g.tex('Q = \\operatorname{mean}(X)',882,293,30,'formula',{a:q,color:P.gold});
   g.line([917,310,966,329],P.gold,2,q,true);
   g.glass([918,338,329,81],P.cyan,.6+.4*pool);
   math(g,'AttentionPool2d',1082,378,30);
   g.line([1274,378,1397,378],P.cyan,2,.52+.48*b.fade('output'),true,true);
   vector(g,1429,300,221,109,P.cyan,.65+.35*b.fade('output'));
   note(g,'视觉分类符 · ViT Class Token',494,550,1,30);
-  const names=['[CLS]','x₁','x₂','…','xₙ'];
+  const names=['[\\text{CLS}]','x_1','x_2','\\dots','x_n'];
   names.forEach((name,i)=>{
     const x=222+126*i;
     g.glass([x,618,103,80],i===0?P.gold:P.cyan,i===0?.6+.4*cls:.7);
-    math(g,name,x+51.5,658,29);
+    g.tex(name,x+51.5,658,28,'formula');
   });
   thread(g,[274,714],[274,809],[1215,807],[1296,682],P.gold,.4+.6*cls,1,3);
   g.line([1302,680,1400,664],P.gold,2,.5+.5*cls,true,true);
@@ -121,7 +121,7 @@ export const position:Painter=(g,b)=>{
   g.data([1058+13*8.5,302+9*8.5,8.5,8.5],P.gold,.5+.5*pos);
   g.line([1290,406,1362,406],P.gold,2,.4+.6*pos,true);
   math(g,'(9, 13)',1512,347,40,.67+.33*pos);
-  math(g,'24 × 9 + 13 = 229',1512,456,32,.67+.33*b.fade('index'));
+  g.tex('24 \\times 9 + 13 = 229',1512,456,32,'formula',{a:.67+.33*b.fade('index')});
   note(g,'分类差别小',1365,571,pos);
   note(g,'空间与时间   /   2D、3D',1365,631,b.fade('spatial'));
   note(g,'末轮提清 · Final 336px Epoch',506,734);

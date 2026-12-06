@@ -1,4 +1,5 @@
 import {ease} from '../../stage';
+import {texWithGloss} from '../../instruments';
 import {P, bezier, heading, math, mix, note, thread, type Painter, type Point} from './drawing';
 
 export const efficiency:Painter=(g,b)=>{
@@ -46,7 +47,7 @@ export const batchLimit:Painter=(g,b)=>{
   const u=mix(mix(1,atTen,shrink),0,one);
   const value=Math.round(Math.exp(u<=atTen?Math.log(10)*u/atTen:
     Math.log(10)+(Math.log(32768)-Math.log(10))*(u-atTen)/(1-atTen)));
-  math(g,'N = '+value.toLocaleString('en-US'),960,230,47);
+  g.tex('N = ' + value.toLocaleString('en-US').replace(/,/g, '{,}'),960,230,47,'formula');
   g.line([railX,324,railX+railW,324],P.axis,4,1,false,true);
   [0,atTen,1].forEach((t,i)=>{
     const x=railX+railW*t;
@@ -57,9 +58,9 @@ export const batchLimit:Painter=(g,b)=>{
   g.dot(railX+railW*u,324,11,P.gold,1,true);
   g.glass([221,458,821,242],P.blue,.9);
   note(g,'批量捆绑 · Coupled to Batch Size',631,512);
-  math(g,'pᵢ = exp(sᵢ) / Σⱼ exp(sⱼ)',632,612,42,1-one);
-  math(g,'softmax = eˢ / eˢ = 1',632,591,44,one);
-  math(g,'−log(1) = 0',632,654,35,b.fade('loss'),P.gold);
+  g.tex('p_i = \\frac{\\exp(s_i)}{\\sum_j \\exp(s_j)}',632,612,34,'formula',{a:1-one});
+  g.tex('\\operatorname{softmax} = \\frac{e^s}{e^s} = 1',632,585,34,'formula',{a:one});
+  g.tex('-\\log(1) = 0',632,658,34,'formula',{a:b.fade('loss'),color:P.gold});
   note(g,'依赖对手 · Needs Huge Negatives',1387,460);
   note(g,'区分信号',1387,546);
   g.rect([1153,603,477,56],P.gloss,2,1,true);
@@ -68,7 +69,7 @@ export const batchLimit:Painter=(g,b)=>{
     const amplitude=ease(signal*20-i);
     g.data([1165+24*i,616,17,30],P.coral,amplitude);
   }
-  math(g,'∇L = 0',1390,712,34,1-signal);
+  g.tex('\\nabla \\mathcal{L} = 0',1390,712,34,'formula',{a:1-signal});
   // The subsequent example is a separate comparison; the slider stays at the limiting case.
   note(g,'N = 10   /   负例仍少',631,776,b.fade('ten'));
 };
@@ -107,8 +108,8 @@ export const devices:Painter=(g,b)=>{
       g.dot(packet[0],packet[1],5,P.gold,remote,true);
     }
   }
-  math(g,'Σⱼ exp(sᵢⱼ)   /   32,768 captions',575,839,27,b.fade('denominator'));
-  math(g,'Σᵢ exp(sᵢⱼ)   /   all images',1373,839,27,b.fade('column'));
+  g.tex('\\sum_j \\exp(s_{ij}) \\;/\\; \\text{32,768 captions}',575,839,26,'formula',{a:b.fade('denominator')});
+  g.tex('\\sum_i \\exp(s_{ij}) \\;/\\; \\text{all images}',1373,839,26,'formula',{a:b.fade('column')});
 };
 
 export const sigmoid:Painter=(g,b)=>{
@@ -136,16 +137,16 @@ export const sigmoid:Painter=(g,b)=>{
     }
   }
   note(g,'图像 i   ×   文字 j',526,800,b.fade('pair'));
-  note(g,'独立落账 · z_ij ∈ {+1, -1}',1293,234);
+  texWithGloss(g,'独立落账 ·','z_{ij} \\in \\{+1, -1\\}',1293,234,26,{glossColor:P.white,texColor:P.white});
   g.glass([977,300,277,106],P.green,.85);
   g.glass([1329,300,277,106],P.coral,.85);
-  math(g,'zᵢⱼ = +1',1115,353,35);
-  math(g,'zᵢⱼ = −1',1468,353,35);
+  g.tex('z_{ij} = +1',1115,353,35,'formula');
+  g.tex('z_{ij} = -1',1468,353,35,'formula');
   note(g,'对角线',1115,452);
   note(g,'非对角线',1468,452);
-  math(g,'sᵢⱼ = α cos(vᵢ, tⱼ) + β',1292,545,38,.43+.57*b.fade('scale'));
+  g.tex('s_{ij} = \\alpha \\cos(v_i, t_j) + \\beta',1292,545,36,'formula',{a:.43+.57*b.fade('scale')});
   note(g,'可学缩放 α 与偏置 β',1292,612,b.fade('bias'));
   g.line([967,666,1617,666],P.gold,2,.36+.64*b.fade('logistic'),false,true);
-  math(g,'−log σ(zᵢⱼ · sᵢⱼ)',1292,729,51,b.fade('logistic'),P.gold);
+  g.tex('-\\log \\sigma(z_{ij} \\cdot s_{ij})',1292,729,48,'formula',{color:P.gold,write:b.fade('logistic',1.1)});
   note(g,'摆脱分母 · No Row Softmax',1292,813,.65+.35*free);
 };

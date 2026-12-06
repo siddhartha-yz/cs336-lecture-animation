@@ -98,9 +98,9 @@ export const flattening: Painter = (g,b) => {
   }
   span(5,-86,flat);
   span(13,100,flat);
-  formula(g,'Δi = 4',slot(3),382,30,P.white,motion(b,'below',31));
-  formula(g,'Δi = 12',slot(7),663,30,P.white,motion(b,'next',25));
-  formula(g,'i = (t × H + h) × W + w',1278,757,38,P.white,rope);
+  g.tex('\\Delta i = 4',slot(3),382,30,'formula',{color:P.white,a:motion(b,'below',31)});
+  g.tex('\\Delta i = 12',slot(7),663,30,'formula',{color:P.white,a:motion(b,'next',25)});
+  g.tex('i = (t \\times H + h) \\times W + w',1278,757,36,'formula',{color:P.white,a:rope});
   // Track the same three points into the serialized strip without quantizing their positions.
   [sample,lower,next].forEach(([x,y],i)=>{
     g.dot(mix(x,slot(pick[i]),flat),mix(y,yy,flat),6,P.gold,flat,true);
@@ -132,14 +132,14 @@ export const rotary: Painter = (g,b) => {
   anchor(g,'分块拼接 · Block Concatenation',xs[2],220,P.purple);
   const tracks=['same','grid','video'],labels=['文本','静图','视频'];
   const focus=['text','still','video'];
-  const tuples=['(i, i, i)','(t₀, h, w)','(t, h, w)'];
+  const tuples=['(i, i, i)','(t_0, h, w)','(t, h, w)'];
   xs.forEach((x,i)=>{
     const u=motion(b,tracks[i],110);
     caption(g,labels[i],x,307,29);
     const select=motion(b,focus[i])*(1-motion(b,i===2?'rotate':focus[i+1]));
     line(g,[x-35,337],[x+35,337],P.gold,select,2.5);
     trajectory(g,x,i,u);
-    formula(g,tuples[i],x,519,36,P.white,.36+.64*motion(b,'triple'));
+    g.tex(tuples[i],x,519,34,'formula',{color:P.white,a:.36+.64*motion(b,'triple')});
   });
   line(g,[226,574],[1694,574],P.axis);
   const colors=[P.cyan,P.green,P.purple], join=motion(b,'concat',96);
@@ -158,7 +158,7 @@ export const rotary: Painter = (g,b) => {
   for(let i=0;i<3;i++){
     const x=mix(1004+225*i,1035+170*i,join);
     g.glass([x,645,168,102],colors[i],.88);
-    formula(g,channel[i],x+84,696,35);
+    g.tex(channel[i],x+84,696,35,'formula');
   }
   g.dot(1322,810,6,P.gold,motion(b,'flaw'));
   caption(g,'Qwen3-VL · 频谱',1466,811,25,P.white,motion(b,'flaw'));

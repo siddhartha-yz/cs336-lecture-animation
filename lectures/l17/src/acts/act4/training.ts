@@ -34,11 +34,11 @@ export const sampledFilm:Painter=(g,b)=>{
   grid([272,552,188,188],27,.83);
   wire(g,[[484,645],[591,645]],P.green,reduce);
   grid([616,563,167,167],14,.3+.7*reduce);
-  math(g,366,791,'27² = 729',32);
-  math(g,699,791,'14² = 196',32,on(b,'perFrame'));
+  g.tex('27^2 = 729',366,791,32,'formula');
+  g.tex('14^2 = 196',699,791,32,'formula',{a:on(b,'perFrame')});
   g.line([893,543,893,795],P.axis,2,.8,false,true);
   anchor(g,1325,543,'总量对齐 · 32×196 = 6,272');
-  math(g,1325,621,'32 × 196 = 6,272',51,on(b,'total'),P.gold);
+  g.tex('32 \\times 196 = 6{,}272',1325,621,48,'formula',{a:on(b,'total'),color:P.gold});
   // Both bars use the single-image ceiling as their common unit.
   const compare=on(b,'compare',68);
   g.text('视频',1039,696,23,'anchor',{a:compare,align:'right'});

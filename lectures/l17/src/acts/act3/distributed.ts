@@ -70,7 +70,7 @@ export function ring(g: Stage,b: Clock) {
     g.data([x-71,y-24,142,48],P.purple,.88*ink);
     g.text(textRanges[i],x,y,25,'formula',{color:P.bg,weight:700});
   }
-  g.text('Device 1  ·  Σ L',251,645,28,'formula',{align:'left',color:P.bg});
+  g.tex('\\text{Device 1} \\cdot \\sum L',251,645,28,'formula',{align:'left',color:P.bg});
   const receipts=[b.fade('local'),b.fade('lossA'),c,b.fade('covered')];
   receipts.forEach((receipt,i)=>{
     const x=252+48*i;

@@ -100,7 +100,7 @@ export const resolution: Painter = (g,b) => {
   grid(g,1224,579,426,46,16,16,P.gold,.58*fixed);
   // The formula is actually typeset inside its crop. Its eight outputs are countable.
   g.rect([1200,423,479,118],P.lightCyan,2,1,true);
-  formula(g,'y = ax + b',1440,482,48);
+  g.tex('y = ax + b',1440,482,48,'formula');
   for(let i=0;i<8;i++){
     const x=1224+i*55;
     g.glass([x,579,41,46],P.cyan,.24*eq+.72*eight);
@@ -140,7 +140,7 @@ export const question: Painter = (g,b) => {
   arrow(g,937,504,1022,P.gold);
   g.rect([1050,459,104,104],P.gold,2,.7,true);
   g.glass([1050,459,104,104],P.cyan,motion(b,'token'));
-  formula(g,'16² = 256',850,738,32,P.white,motion(b,'count'));
+  g.tex('16^2 = 256',850,738,32,'formula',{color:P.white,a:motion(b,'count')});
   const start=motion(b,'startTag'),end=motion(b,'endTag');
   g.glass([1244,437,68,137],P.green,.17+.82*start);
   g.glass([1556,437,68,137],P.green,.17+.82*end);
@@ -176,13 +176,13 @@ export const paperProof: Painter = (g,b) => {
   }
   caption(g,'内容 64 · 8² = 64 Content Slots',cx,681,25,ink);
   const left=795;
-  g.text('224 / 14 = 16     →     16² = 256',left,329,39,'formula',{align:'left',font:'math',color:ink,a:.32+.68*motion(b,'divide')});
+  g.tex('224 / 14 = 16 \\quad\\to\\quad 16^2 = 256',left,329,36,'formula',{align:'left',color:ink,a:.32+.68*motion(b,'divide')});
   line(g,[left,383],[1644,383],P.axis,.6);
-  g.text('256 / (2 × 2) = 8² = 64',left,444,43,'formula',{align:'left',font:'math',color:ink,a:.32+.68*motion(b,'content')});
+  g.tex('\\frac{256}{2 \\times 2} = 8^2 = 64',left,444,36,'formula',{align:'left',color:ink,a:.32+.68*motion(b,'content')});
   caption(g,'首尾 2 标 · +2 Boundary Tokens',1120,525,27,ink);
   line(g,[left,577],[1644,577],P.axis,.6);
   const a=.26+.74*motion(b,'answer');
-  g.text('64 + 2 = 66',left,643,58,'formula',{align:'left',font:'math',color:ink,a});
+  g.tex('64 + 2 = 66',left,643,54,'formula',{align:'left',color:ink,a});
   const total=motion(b,'total',54);
   line(g,[left,697],[mix(left,1125,total),697],ink,total,2);
   caption(g,'总计 66 · Total 66 Visual Slots',1437,646,25,ink,a);

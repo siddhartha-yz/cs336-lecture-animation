@@ -73,7 +73,8 @@ export const loading: Painter = (g,b) => {
   note(g,569,692,'预取下一批视频',27,busy);
   const mixOn=b.fade('mix'), sq=b.fade('root'), weight=b.fade('weights');
   film(g,1035,224,146,106,.36,.64+.36*mixOn);
-  box(g,1297,238,320,78,'Σ L(i) / √n',P.gold,.43+.57*sq,38);
+  g.glass([1297,232,320,90],P.gold,.43+.57*sq);
+  g.tex('\\frac{\\sum L(i)}{\\sqrt{n}}',1297+160,232+45,30,'formula',{a:.43+.57*sq});
   g.line([1205,277,1272,277],P.cyan,3,1,true,true);
   note(g,1110,387,'视频样本',27);
   note(g,1457,387,'样本内重加权',27);

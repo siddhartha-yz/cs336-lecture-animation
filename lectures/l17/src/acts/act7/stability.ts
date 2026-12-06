@@ -1,5 +1,6 @@
 import {mix} from '../../stage';
-import {P, caption, math, operator, phase, sample, track, type Painter} from './drawing';
+import {texWithGloss} from '../../instruments';
+import {P, caption, math, phase, sample, track, type Painter} from './drawing';
 
 export const entropy: Painter = (g,b) => {
   const word=phase(b,'word',65), blue=phase(b,'shade',70), ask=phase(b,'question',60);
@@ -52,7 +53,7 @@ export const entropy: Painter = (g,b) => {
 export const drift: Painter = (g,b) => {
   const norm=phase(b,'parameters',183), act=phase(b,'activations',147);
   caption(g,'范数失控 · Diverging Norm Growth',578,164,31);
-  caption(g,'平移不变 · softmax(z+c) = softmax(z)',1350,164,28);
+  texWithGloss(g,'平移不变 ·','\\operatorname{softmax}(z+c) = \\operatorname{softmax}(z)',1350,164,26,{glossColor:P.white,texColor:P.white});
   const left=261,base=669,w=600;
   track(g,[[left,253],[left,base],[left+w,base]],P.white);
   for(let i=1;i<=3;i++) g.line([left,base-i*94,left+w,base-i*94],P.axis,1,.6,false,false,true);
@@ -112,12 +113,13 @@ export const controls: Painter = (g,b) => {
     math(g,name,x+23*Math.cos(angle),y+28*Math.sin(angle),26);
   }
   g.line([675,350,675,507],P.axis,1,.7);
-  math(g,'Q · K',790,402,34,.5+.5*phase(b,'product'));
+  g.tex('Q \\cdot K',790,402,34,'formula',{a:.5+.5*phase(b,'product')});
   caption(g,'先归一化',789,473,23,.45+.55*norm);
   g.line([927,408,993,408],P.white,2,1,true,true);
-  operator(g,1354,359,422,'softmax(z)',P.purple,.55+.45*phase(b,'head'),33);
+  g.glass([1354-211,359-36,422,72],P.purple,.55+.45*phase(b,'head'));
+  g.tex('\\operatorname{softmax}(z)',1354,359,33,'formula',{a:.55+.45*phase(b,'head')});
   g.line([1354,419,1354,452],P.gold,2,reg,true);
-  math(g,'(log Σ exp zᵢ)²',1354,501,38,.35+.65*phase(b,'partition'),P.gold);
+  g.tex('\\bigl(\\log \\sum_i \\exp z_i\\bigr)^2',1354,501,34,'formula',{color:P.gold,write:.35+.65*phase(b,'partition')});
   caption(g,'非像素归一化',431,620,23,.64+.36*phase(b,'architecture'));
   caption(g,'重回稳态 · Stabilized Early Fusion',1363,620,27);
   const baseline=806;

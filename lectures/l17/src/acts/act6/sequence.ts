@@ -1,3 +1,4 @@
+import {texWithGloss} from '../../instruments';
 import {anchor, box, film, mix, note, P, type Painter, type Point} from './drawing';
 
 export const reader: Painter = (g, b) => {
@@ -99,7 +100,7 @@ export const timestamps: Painter = (g,b) => {
   g.path([[cx-31,788],[cx,cy+7],[cx+31,788],[cx-31,788]],P.gold,3,1,true);
   g.line([cx-arm,cy-arm*tilt,cx+arm,cy+arm*tilt],P.white,4,1,false,true);
   note(g,cx-arm,cy-arm*tilt-45,'单图',27);
-  note(g,cx+arm,cy+arm*tilt-48,'视频损失之和 / √n',29);
+  texWithGloss(g,'视频损失之和','/\\sqrt{n}',cx+arm,cy+arm*tilt-48,28,{glossColor:P.white,texColor:P.white});
   note(g,1481,804,'讲者直觉解读',23);
 };
 
@@ -124,5 +125,5 @@ export const loss: Painter = (g,b) => {
     note(g,x+378,775,'单图',27);
     g.text(side?'10 : 1':'100 : 1',x+560,602,42,'number',{color:P.gold,a:side?root:b.fade('dominate')});
   }
-  note(g,962,846,'讲者直觉解读     (Σ L(i)) / √n',28,b.fade('interpretation'));
+  texWithGloss(g,'讲者直觉解读','\\frac{\\sum L(i)}{\\sqrt{n}}',962,844,26,{a:b.fade('interpretation'),glossColor:P.white,texColor:P.white,gap:24});
 };

@@ -11,8 +11,8 @@ export function negatives(g: Stage, b: Clock) {
     g.data([x+c*step,y+r*step,step-5,step-5],r===c?P.green:P.coral,(.19+.67*on)*(.47+.53*b.fade('matrix')));
   }
   g.rect([x-12,y-12,363,363],P.gold,3,sum,true);
-  g.text('N',327,615,42,'number',{color:P.green});
-  g.text('N(N − 1)',516,615,39,'formula',{color:P.coral});
+  g.tex('N',327,615,42,'formula',{color:P.green});
+  g.tex('N(N - 1)',516,615,39,'formula',{color:P.coral});
   // The beam tips toward the much larger negative class.
   const slope=34*neg;
   outline(g,[[294,675-slope],[561,675+slope]],P.white,4);
@@ -22,9 +22,10 @@ export function negatives(g: Stage, b: Clock) {
   outline(g,[[748,266],[1022,266],[917,370],[917,410],[853,410],[853,370],[748,266]],P.gloss,3,.33+.40*mine);
   for(let i=0;i<5;i++)g.dot(793+i*46,290,5,P.coral,.66);
   g.line([766,402,1002,254],P.coral,5,sum);
-  tag(g,'Σ Lᵢⱼ',756,491,258,P.gold,.3+.7*sum,36);
+  g.glass([756,491,258,66],P.gold,.3+.7*sum);
+  g.tex('\\sum L_{ij}',756+129,491+33,34,'formula',{a:.3+.7*sum});
   g.text('全部配对',885,614,27,'anchor',{a:sum});
-  g.text('σ(s + b)',1394,205,47,'formula');
+  g.tex('\\sigma(s + b)',1394,205,47,'formula');
   g.line([1177,509,1644,509],P.white,2,1,true,true);
   g.line([1210,533,1210,268],P.white,2,1,true,true);
   const curve = (shift: number):Point[]=>Array.from({length:73},(_,i)=>{
@@ -34,7 +35,7 @@ export function negatives(g: Stage, b: Clock) {
   g.path(curve(0),P.gloss,2,.65,false,true);
   g.path(curve(.23*bias),P.gold,5,.95,true);
   g.dot(1222+402*(.42+.23*bias),398.5,8,P.gold);
-  g.text('b < 0',1400,583,42,'formula',{color:P.gold,a:bias});
+  g.tex('b < 0',1400,583,42,'formula',{color:P.gold,a:bias});
   g.text('可学习偏置',1400,646,26,'anchor',{a:b.fade('logit')});
   keys(g,[['正负悬殊 · N Pos vs. N(N-1) Neg',P.coral,neg],
     ['无需精采 · All Off-Diagonals Used',P.green,sum],['偏置平衡 · Learnable Bias Term',P.gold,bias]]);
