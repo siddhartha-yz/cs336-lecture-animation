@@ -1,0 +1,758 @@
+[
+  {
+    "id": "p2_opening_from_cold_start",
+    "sub": "",
+    "tts": "In Part 1, we arrived at a 2.74 trillion parameter Mixture-of-Experts checkpoint with 66 billion active parameters and a 1 million token context window, trained through supervised fine-tuning as a cold start. Part 2 asks how you turn that foundation into a frontier agent without exhausting your compute budget. Across 28 specialized reinforcement learning tracks and multi-teacher consolidation, post-training consumed only 21 percent of pre-training compute, right alongside 20 percent for mid-training, with zero loss spikes and non-saturating gains from 1 times to 100 times relative RL compute.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21010
+  },
+  {
+    "id": "three_coupled_rl_pillars",
+    "sub": "",
+    "tts": "Scaling reinforcement learning continuously requires more than a larger GPU cluster. MiniMax-M4 treats post-training as three tightly coupled pillars that co-evolve together. First is MSynth, an automated factory for verifiable, hack-resistant agentic tasks. Second is domain-specialized reinforcement learning paired with multi-teacher on-policy distillation, a design built to expand from 28 specialists to hundreds across multiple RL and distillation cycles. Third is Forge and AFlow, a heterogeneous post-training infrastructure engineered to keep massive long-horizon rollouts fast, stable, and flexible across external agent harnesses.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21020
+  },
+  {
+    "id": "harbor_triplet_standard",
+    "sub": "",
+    "tts": "Everything starts with a clean task interface. MSynth standardizes every environment into the Harbor format, a self-contained triplet of Query, World, and Verifier. The Query states the user objective in natural, solution-agnostic terms. The World packages an isolated, reproducible container, workspace snapshot, virtual desktop, or multi-service network. The Verifier holds executable assertions, test suites, or fine-grained rubrics, kept strictly hidden from the policy during rollout. That single abstraction spans four major agentic domains: Coding, Cowork, Computer Use, and Cybersecurity.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21030
+  },
+  {
+    "id": "standard_pipeline_four_stages",
+    "sub": "",
+    "tts": "Consider how MSynth builds its broad coding backbone across four disciplined stages. First, curation draws balanced samples from a multi-language GitHub repository and pull-request lake, building base images with randomized workspace paths so the model cannot overfit fixed directory layouts, while cleanly separating reference patches from candidate tests. Second, an environment agent provisions dependencies across repeated sandboxes to filter flaky tests and isolate deterministic fail-to-pass, missing-to-pass, and pass-to-pass checks. Third, specification synthesis writes leak-free multilingual problem statements. Fourth, anti-hack packaging sanitizes future Git history and grades inside isolated dual containers.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21040
+  },
+  {
+    "id": "targeted_pipeline_weak_category",
+    "sub": "",
+    "tts": "A broad repository lake builds general competence, yet frontier policies still develop sharp blind spots. To close those gaps without hand-crafting prompts, MSynth layers three targeted pipelines on top of the standard backbone. The first is Weak-Category Synthesis. The system continuously profiles policy accuracy across task taxonomies and language ecosystems, flagging lagging areas like multi-file refactoring, performance optimization, framework migration, or underrepresented programming languages. It then queries the repository and pull-request lake specifically for matching codebases, steering fresh synthesis directly toward the model's measured weaknesses.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21050
+  },
+  {
+    "id": "targeted_pipeline_online_failure_mining",
+    "sub": "",
+    "tts": "The second targeted channel is Online Failure-Pattern Mining. Recurring failure modes observed in de-identified external deployments are abstracted into concise textual pattern seeds. MSynth scans pre-built repositories through an active repo-fit check to find codebases where that failure mode naturally arises, then authors a complete Harbor task complete with verifiers, alternative solutions, and a trap reproducing the mistake. Crucially, target-model trigger calibration discards any task where repeated policy rollouts fail to reproduce the error, rather than artificially inflating difficulty.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21060
+  },
+  {
+    "id": "targeted_pipeline_workspace_replay",
+    "sub": "",
+    "tts": "The third targeted channel is Workspace Snapshot Replay, drawing on opt-in internal coding feedback under strict compliance safeguards. After filtering and annotating real failures, the pipeline restores the captured workspace snapshot directly as the initial Harbor container, sanitizing sensitive or solution-leaking artifacts while preserving intricate local dependency trees and build states. It then synthesizes a solution-agnostic specification and behavioral regression tests. Finally, every Mill-verified targeted batch is co-trained alongside the broad standard pool so targeted fixes never induce distribution shift or regress general coding competence.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21070
+  },
+  {
+    "id": "task_verifier_gap_question",
+    "sub": "",
+    "tts": "Pause here and look closely at the boundary between a natural-language task specification and an automated test suite. Suppose our pipeline already uses randomized paths, multi-sandbox flakiness filtering, Git history sanitization, and isolated dual-container grading. Even with all of those safeguards in place, why do automated RL pipelines still poison policy training with subtle false negatives that reject valid implementations and reward-hacking false positives that slip past weak assertions?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 21080
+  },
+  {
+    "id": "mill_four_stage_loop_reveal",
+    "sub": "",
+    "tts": "Because a natural specification and an automated test suite almost never have identical boundaries until you adversarially stress-test the verifier itself. To close this task-verifier gap, MSynth introduces Mill, a unified four-stage automated refinement loop. Mill holds the problem instruction and base environment strictly fixed, focusing edits on the test suite while generating concrete proof artifacts in separate traps and alternatives directories. Its secret is strict context isolation among three agents, Author, Solver, and Reviewer, policed by two agent-free deterministic rule modules: the Mechanical Gate and the Controller.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 21090
+  },
+  {
+    "id": "mill_author_and_mechanical_gate",
+    "sub": "",
+    "tts": "Mill's first two stages systematically squeeze out false negatives and false positives. In Requirement-Driven Authoring, the Author first works blind to the reference solution, reading only the instruction and base repo to decompose explicit and implied requirements and write an independent alternative solution. Only then does it open the original patch and tests to strengthen checks, restore regressions, and craft single-requirement traps. Next, the agent-free Mechanical Gate enforces four strict invariants: reference passes twice, no-op fails, every trap scores zero, and every alternative scores one.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21100
+  },
+  {
+    "id": "mill_blind_review_and_controller",
+    "sub": "",
+    "tts": "Passing the Mechanical Gate is still not enough. In Stage 3, Blind Rollout Review runs a verifier-blind Solver across multiple trials and passes those patches to an isolated Reviewer with no access to traps, alternatives, or Author notes. The Reviewer checks each patch against a structured defect and shortcut taxonomy covering leakage, flaky or over-constrained checks, build artifacts, leftover files, network access, and test tampering, grading every trial as correct, false negative, or false positive. Stage 4's Controller then marks each attempt clean, usable fallback, disputed for fresh revision, or unsolvable.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21110
+  },
+  {
+    "id": "msynth_to_28_experts_bridge",
+    "sub": "",
+    "tts": "By pairing broad and targeted synthesis with Mill's adversarial verification loop, MSynth produces a continuously expanding pool of clean, hack-resistant Harbor tasks whose quality scales alongside compute. Persistently unsolvable tasks are stripped out before a single gradient step ever runs. With a dependable reward supply locked in across coding, enterprise cowork, computer use, science, finance, and security, we are ready for Act 2: scaling reinforcement learning outward across 28 parallel domain specialists.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21120
+  },
+  {
+    "id": "scale_out_28_experts_table1",
+    "sub": "",
+    "tts": "Why train 28 separate RL specialists instead of one monolithic generalist from day one. Because long-horizon domains differ sharply in horizon, tool protocol, and reward sparsity, forcing them together triggers cross-domain interference. Starting from the shared SFT cold-start checkpoint, MiniMax trains 28 experts in parallel across heterogeneous clusters, listed in Table 1: 9 in Coding, 6 in Terminal Use and Agent workflows, 4 in Computer Use, 2 in Design and Artifacts, 2 in Science, 2 in Finance, 1 in Cybersecurity, and 2 in Legal, Consulting, and Circuit Engineering.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21130
+  },
+  {
+    "id": "cispo_fp4_objective_eq21_22",
+    "sub": "",
+    "tts": "Every specialist runs on CISPO, Clipped Importance Sampling Policy Optimization, defined in equations 21 and 22. Rather than clipping inside a surrogate min operator, CISPO upper-clips the importance-sampling ratio r i t of theta at threshold c, wraps that clipped weight in a stop-gradient operator, multiplies by token advantage and log-probability, and normalizes across total trajectory tokens so long rollouts never drown out concise ones. Training runs directly in FP4 precision to match online FP4 inference deployment.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21140
+  },
+  {
+    "id": "lm_head_softmax_drift_question",
+    "sub": "",
+    "tts": "Running large-scale RL with hybrid optimizers exposes a subtle numerical trap right at the language-model head. Two-dimensional backbone matrices use Muon, while embeddings, normalization layers, and the LM head use AdamW. Look at equation 23 for the row gradient of token k at step t: for every unsampled token k not equal to y t, the softmax still leaves a tiny residual gradient equal to advantage times probability times hidden state. Individually those residuals are microscopic, so why do they blow up into massive vocabulary-wide parameter drift under standard AdamW?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 21150
+  },
+  {
+    "id": "adamw_epsilon_damping_eq24_reveal",
+    "sub": "",
+    "tts": "Because AdamW divides the first moment by the square root of the second moment plus epsilon, as shown in equation 24. When epsilon is set too small, AdamW normalizes those microscopic unsampled-token residuals right back up to unit scale across almost the entire vocabulary, turning negligible probabilities into persistent drift. The fix is remarkably clean: choose epsilon strictly above the residual-gradient scale yet well below informative gradients. Tiny residuals are selectively damped by epsilon, while genuine signal keeps full adaptive scaling. To counter FP4 update quantization sensitivity, domains also opt into high-precision SFT master weights or stochastic rounding.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 21160
+  },
+  {
+    "id": "effort_conditioned_sampling_eq25_26",
+    "sub": "",
+    "tts": "Raw accuracy is only half of practical agent intelligence. Users also want predictable control over how hard a model thinks. MiniMax-M4 trains directly across five explicit reasoning-effort levels: low, medium, high, extra-high, and max, parameterized by a scalar b in equation 25. For each prompt and effort level, trajectories are grouped into an effort-conditioned subgroup for group-relative advantages. Equation 26 assigns each effort level an exponentially decaying efficiency penalty weight k of b, applying tight compression pressure at low effort while smoothly relaxing penalties toward max effort.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21170
+  },
+  {
+    "id": "length_only_fragmentation_trap",
+    "sub": "",
+    "tts": "You might assume that penalizing reasoning token length alone is enough to train clean, concise agents. In multi-turn tool-using environments, length-only penalties trigger a classic behavioral workaround. The agent dutifully shortens each individual thought block to dodge the length penalty, yet compensates by splitting its work across far more tool calls and trial-and-error revision turns. Total latency and environment overhead climb, trajectories turn fragmented and noisy, and those fragmented habits transfer poorly when the user switches to a different agent harness.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21180
+  },
+  {
+    "id": "joint_turn_penalty_eq27",
+    "sub": "",
+    "tts": "Equation 27 closes that loophole by replacing pure length pressure with a joint reasoning-token and interaction-turn efficiency penalty. Inside the cap C max, the penalty sums normalized reasoning length l over L norm plus gamma times normalized turn count n over N norm, scaled by the effort weight k of b. Penalizing both quantities simultaneously changes the agent's incentive structure: instead of firing off hasty shell commands after shallow thoughts, the policy learns to think thoroughly within each turn and solve the problem in fewer, cleaner interactions.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21190
+  },
+  {
+    "id": "heavy_tail_quantile_eq28_29",
+    "sub": "",
+    "tts": "Even with a joint penalty, real agent trajectories follow heavy-tailed distributions. On a hard debugging problem, nearly every rollout in a subgroup may run long enough to hit the cap C max, flattening the efficiency term to a constant and wiping out all gradient signal across the upper tail. Equations 28 and 29 fix this cleanly by computing the subgroup empirical lower quantiles q l and q n, and penalizing only the positive excess above those quantiles. Now even long trajectories retain a sharp, relative gradient favoring shorter, cleaner solutions.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21200
+  },
+  {
+    "id": "ordering_preservation_eq30_31",
+    "sub": "",
+    "tts": "One critical safety invariant remains: an efficiency penalty must never tempt a model to give up early just to earn a smaller length penalty. Equation 30 defines the shaped reward as binary task reward R plus the non-positive efficiency term. Because the penalty magnitude is bounded above by C max, choosing C max strictly less than 1 enforces equation 31: the lowest-scoring successful trajectory still strictly outranks the highest-scoring failed trajectory. Correctness always comes first, and efficiency breaks ties only within the same outcome class.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21210
+  },
+  {
+    "id": "joint_penalty_pareto_fig16_paper",
+    "sub": "",
+    "tts": "Our first paper card brings Figure 16 directly onto the board, comparing joint reasoning-and-turn penalties against length-only penalties on DeepSWE version 1.1 across two distinct harnesses, mini-SWE-agent and OpenCode. Across every effort setting from low to max, the joint penalty strictly dominates the Pareto frontier. It cuts interaction turns sharply, raises tokens per turn so each step carries genuine deliberation, achieves higher pass at 1 at every single effort level, and still uses roughly 20 percent fewer total output tokens overall.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 21220
+  },
+  {
+    "id": "multi_harness_rewards_partial_segments",
+    "sub": "",
+    "tts": "To keep these gains portable outside a single test bench, each specialist trains across multiple external CLI and agent harnesses simultaneously, preventing protocol lock-in. Rewards remain strictly verifiable: unit tests for coding, executable state assertions and rubrics for cowork, final environment states for computer use, objective completion for security, and kernel speedups awarded only after functional correctness passes, paired with rule-based penalties for invalid tool calls or redundant filesystem scans. For ultra-long tasks, computer-use agents prioritize recent screenshots, while stateless workflows train on partial trajectory segments and save intermediate states back to the prompt pool.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21230
+  },
+  {
+    "id": "four_domain_rl_scaling_fig17",
+    "sub": "",
+    "tts": "Figure 17 tracks this multi-stage recipe across roughly 400 cumulative RL steps on four demanding benchmarks: DeepSWE version 1.1, ProgramBench, AutomationBench, and OSWorld version 2.1. In early stages, unconstrained scaling drives rapid accuracy climbs as trajectories grow deeper. In mid and late stages, introducing joint token and turn penalties bends output lengths flat or downward while benchmark scores continue climbing steadily without plateauing. Now that all 28 domain specialists have reached high individual peaks, Act 3 tackles the scale-in half of the strategy: consolidating them into one unified model.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21240
+  },
+  {
+    "id": "scale_in_mopd_concept",
+    "sub": "",
+    "tts": "Having 28 world-class specialists sitting in separate checkpoints is not a deployable frontier model. Scale-in consolidation must merge all 28 heterogeneous policies into a single fast MiniMax-M4 without losing their hard-won skills or suffering catastrophic interference. Multi-Teacher On-Policy Distillation, or MOPD, solves this consolidation step, yet running MOPD at trillion-parameter, long-horizon agentic scale exposes three formidable challenges: balancing gradient share across uneven experts, taming long-horizon cost and tail distribution bias, and stabilizing multi-teacher optimization.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21250
+  },
+  {
+    "id": "sampled_token_supervision_eq32_34",
+    "sub": "",
+    "tts": "Equations 32 through 34 lay out the base MOPD recipe, and its elegance lies in what it refuses to compute. The student rolls out trajectories on-policy, and the matching frozen domain expert scores only those sampled tokens via a single batched prefill under the identical context. There are no expensive expert rollouts, no full-vocabulary logit transfers, and no outcome rewards mixed in. Equation 32 takes the raw expert-minus-student log-probability gap, equation 33 clips it directly to a bounded interval with zero normalization or centering, and equation 34 plugs it straight into a negative CISPO loss.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21260
+  },
+  {
+    "id": "expert_routing_four_signals",
+    "sub": "",
+    "tts": "During consolidation, each prompt routes cleanly to its corresponding domain expert, yet setting domain sampling weights is surprisingly subtle. A domain's raw prompt sampling weight rarely equals its effective token gradient share, because environment failures, scoring hiccups, truncations, filtering, and average trajectory length all skew how many live tokens survive into the backward pass. MiniMax therefore calibrates every expert's mixture entry weight using four explicit signals: the expert's in-domain gain, its out-of-distribution transfer, its token efficiency, and the gradient budget the student actually needs to absorb that capability.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21270
+  },
+  {
+    "id": "muon_095_overshoot_question",
+    "sub": "",
+    "tts": "Now look at Figure 18, which reveals one of the sharpest optimization surprises in the entire technical report. During offline supervised fine-tuning, Muon's default momentum of beta equals 0.95 works smoothly and reliably. Yet the moment you bring that exact same beta equals 0.95 setting into on-policy MOPD, the student's distillation curve drops steeply right out of the gate and gets permanently trapped on a degraded plateau at minus 0.060. Why does high momentum backfire so severely inside an orthogonalized on-policy optimizer?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 21280
+  },
+  {
+    "id": "gradient_decomp_bias_amp_eq35_reveal",
+    "sub": "",
+    "tts": "Equation 35 decomposes each stochastic gradient into signal, systematic bias, and isotropic noise. Because Muon's Newton-Schulz orthogonalization normalizes singular values toward 1, heavy smoothing at beta equals 0.95 suppresses isotropic noise too hard, letting weak systematic bias stand out and get amplified along neutral directions while raising correlated random-walk drift. Lowering beta from 0.95 to 0.80 predicts 0.466 times the 100-step pure-noise displacement, matching the 0.464 times measured across all 64 router layers almost to the third decimal place!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 21290
+  },
+  {
+    "id": "async_overshoot_and_nesterov_eq36",
+    "sub": "",
+    "tts": "Asynchronous rollouts make early overshoot even costlier: excess inertia pushes the student into a degraded rollout regime where frozen experts only score newly visited flawed states, leaving weak restoring gradients elsewhere. Equation 36 shows Nesterov lookahead amplifying beta's leverage, giving the fresh gradient weight 1 minus beta squared. At beta equals 0.80, the current gradient holds 36 percent linear weight and 74 percent variance energy, raising Figure 18's plateau from minus 0.060 to minus 0.048, while beta equals 0.50 at 96.4 percent variance adds no further gain.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21300
+  },
+  {
+    "id": "long_horizon_ood_context_bias",
+    "sub": "",
+    "tts": "Next comes the long-horizon trap in MOPD. Suppose you try to distill full multi-turn agent trajectories from step zero. Early in a rollout, the student and expert share nearly identical context and the log-probability gap gives crisp, actionable supervision. Farther down a long trajectory, small early deviations compound until the student wanders into out-of-distribution contexts the expert itself would never generate. Evaluating the frozen expert on those alien tail histories injects systematic context bias that overwhelms clean early-token gradients, wasting vast rollout compute on noisy tails.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21310
+  },
+  {
+    "id": "staged_horizon_expansion_mechanism",
+    "sub": "",
+    "tts": "The remedy is Staged Horizon Expansion. Instead of rolling out and scoring full trajectories from day one, MOPD begins on a truncated trajectory prefix for both student rollouts and expert prefill scoring. On the prefix, student and expert stay closely aligned, tail context bias vanishes, and every GPU-hour packs far more clean gradient updates. Only after the student absorbs core prefix behaviors does the schedule extend the horizon, and even then selectively for domains that genuinely depend on structured end-of-trajectory behaviors such as final test verification.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21320
+  },
+  {
+    "id": "staged_vs_full_mopd_fig19",
+    "sub": "",
+    "tts": "Figure 19 puts exact numbers behind Staged Horizon Expansion across DeepSWE version 1.1, ProgramBench, and AutomationBench. The truncated prefix stage alone closes roughly 80 percent or more of the student-to-expert gap in just 10 to 15 percent of full-length GPU-hours. Continuing with selective expansion reaches or even surpasses the frozen expert ceiling within 40 percent of the full-length compute budget. By contrast, naive full-length MOPD still sits noticeably below the expert ceiling on both DeepSWE version 1.1 and ProgramBench even after burning more than 2.5 times the compute.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21330
+  },
+  {
+    "id": "adaptive_mopd_workflow",
+    "sub": "",
+    "tts": "In production, MOPD runs as an adaptive multi-stage workflow rather than a fixed static script. Automated telemetry continuously tracks benchmark scores, expert-student log-probability gaps, trajectory retention rates, and realized effective token shares across every domain. Whenever a domain saturates or drifts, the scheduler transitions horizon stages and refreshes mixture weights on the fly. Better still, because expert scoring is decoupled from the student architecture, newly upgraded specialist checkpoints can be hot-added or swapped into an ongoing consolidation run without restarting from scratch.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21340
+  },
+  {
+    "id": "continuous_rl_distill_flywheel",
+    "sub": "",
+    "tts": "Zoom out and you see why MiniMax designed post-training as a repeatable flywheel rather than a one-shot pipeline. Scale-Out trains dozens, and eventually hundreds, of parallel domain specialists across diverse environments. Scale-In via adaptive MOPD compresses those gains back into a single unified checkpoint with strong cross-domain transfer. That stronger unified checkpoint then becomes the fresh starting point for the next round of specialist RL, lifting the floor of every domain simultaneously cycle after cycle.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21350
+  },
+  {
+    "id": "algorithms_to_forge_infra_bridge",
+    "sub": "",
+    "tts": "Those algorithms look clean on a whiteboard, yet deploying them at MiniMax-M4's physical scale breaks conventional RL frameworks almost immediately. Imagine running a 2.74 trillion parameter model across thousands of stateful million-token sandboxes, scoring trajectories with more than 40 vertical-domain MOPD experts, and keeping heterogeneous clusters busy while weights mutate every step. Turning that workload into a smooth, reliable engine required building a dedicated post-training stack from the ground up. That brings us to Act 4 and Forge.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21360
+  },
+  {
+    "id": "three_rl_infra_challenges",
+    "sub": "",
+    "tts": "Forge was architected around three unforgiving systems mandates for 2.74 trillion parameter agentic RL. First is stability: hardware faults happen routinely at scale, yet RL weights change every single iteration and multi-hour trajectories are too expensive to throw away. Second is efficiency: heavy-tailed rollouts, bursty tool returns, and dozens of MOPD experts create severe load imbalances unless rollout and training co-optimize deeply. Third is flexibility: frontier agents live inside black-box external harnesses like Claude Code or Codex, so the RL stack must integrate them without invasive source modifications.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21370
+  },
+  {
+    "id": "forge_overall_architecture_fig20",
+    "sub": "",
+    "tts": "Figure 20 maps Forge's full architecture across a shared accelerator pool. Rollout engines and the Trainer are colocated on the same fleet, dynamically reassigned by a central RL Scheduler. During rollout, Forge employs Encode-Prefill-Decode disaggregation: Vision Encoder nodes are shared with the trainer, Prefill and Regular Decode nodes hot-switch roles in place, and a dedicated Fast MegaEngine tier handles low-latency long-tail decoding. Alongside the compute pool sit OPD Expert Nodes, a unified Checkpoint Service, a Distributed DRAM and SSD Storage Pool, a Preemptible Standby Node Pool, and AFlow's gateway.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21380
+  },
+  {
+    "id": "rl_and_opd_iteration_timeline_fig21",
+    "sub": "",
+    "tts": "Trace one RL iteration in Figure 21. Weight updates invalidate old KV caches, so all rollout nodes open as Prefill workers to reprefill contexts, then hot-switch dynamically between Prefill and Decode while routing early stragglers to Fast MegaEngine. Near step end, Forge enters a semi-asynchronous phase: the primary pool flips to Trainer while Fast MegaEngine finishes stragglers via direct KV migration without reprefill, recording per-segment policy versions and behavior log-probabilities. Under OPD, Expert Nodes score completed trajectories in parallel and host residual straggler decoding during training.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21390
+  },
+  {
+    "id": "open_vs_closed_world_scheduling_question",
+    "sub": "",
+    "tts": "Look closely at why dynamic Prefill-versus-Decode scheduling in agentic RL is so treacherous. In standard open-world LLM serving, user traffic arrives unpredictably, so autoscalers react to trailing queue metrics and switch nodes only after a wave has already hit. Inside an RL cluster, reactive autoscaling constantly lags behind bursty tool-return spikes, leaving Prefill or Decode nodes starved while switching catches up. What structural property of an RL rollout cluster allows Forge to predict demand waves before they even arrive?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 21400
+  },
+  {
+    "id": "predictive_rollout_scheduling_fig22_reveal",
+    "sub": "",
+    "tts": "Unlike open-world serving, RL rollout is a closed, globally controlled system with bounded concurrency, centrally tracked turns and tools, and deterministic next-turn arrivals. In Figure 22, AFlow pairs a Global Session Table with a model-based Unified Trajectory Predictor forecasting remaining tool time, tool-output tokens, remaining turns, and generation length, reporting to Forge every 5 seconds. Forge solves a lookahead cost model over live P and D profiles, proactively switching nodes for sustained waves, queue-absorbing brief spikes, and routing predicted top-K long tails early to Fast MegaEngine.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 21410
+  },
+  {
+    "id": "inplace_pd_hot_switch_5_10s",
+    "sub": "",
+    "tts": "Predictive scheduling only pays off if changing a node's role is nearly instantaneous. Forge achieves 5 to 10 second in-place Prefill-to-Decode hot-switching by pre-capturing both runtime states and execution graphs inside reserved virtual address ranges while mapping physical accelerator memory on demand. Switching incurs zero extra overhead beyond weight resharding, and interrupted requests resume seamlessly with their prefixes intact. Measured end to end, predictive rollout scheduling delivers plus 51 percent higher effective rollout throughput than a fixed P and D split, and plus 13 percent over reactive lagging P and D switching.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21420
+  },
+  {
+    "id": "windowed_fifo_straggler_dilemma",
+    "sub": "",
+    "tts": "Even with predictive P and D switching, extreme long-tail trajectories create an acute scheduling bind inside a Windowed FIFO rollout queue. Almost all short and medium trajectories finish quickly, leaving a tiny handful of massive multi-turn stragglers hanging open. If the cluster pauses to wait for those stragglers, expensive training GPUs sit idle and the head of the Windowed FIFO stalls, starving new prompt admission. Yet if you simply let stragglers drift asynchronously across many gradient steps, their off-policy staleness skyrockets and degrades policy optimization.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21430
+  },
+  {
+    "id": "fast_lane_semi_async_megaengine",
+    "sub": "",
+    "tts": "Forge breaks that dilemma by exploiting diminishing returns in trainer scaling: carving off a small slice of nodes from a massive training pool barely slows a gradient step, yet dedicating that slice to Fast MegaEngine creates a high-speed semi-asynchronous fast lane. Predicted top-K long tails migrate their live KV caches directly onto Fast MegaEngine without reprefilling and keep decoding throughout the training phase, tagging each segment with its exact policy version and behavior log-probabilities. The result cuts P90 off-policy staleness by 37 percent and P99 staleness by 68 percent, with zero throughput loss.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21440
+  },
+  {
+    "id": "checkpoint_service_unified_plane",
+    "sub": "",
+    "tts": "Moving trillions of bytes across trainers, rollout engines, and dozens of experts also breaks ordinary storage abstractions. Standard parallel filesystems are far too slow for frequent weight swaps, while simple tiered caches cannot bridge incompatible tensor layouts across training and inference frameworks. Forge introduces a unified Checkpoint Service spanning three storage tiers, filesystem, distributed DRAM and SSD pool, and accelerator HBM, with built-in cross-framework weight format conversion. Every weight sync, expert swap, and recovery pull flows cleanly through one high-bandwidth control plane.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21450
+  },
+  {
+    "id": "mopd_40_experts_time_multiplex_fig23",
+    "sub": "",
+    "tts": "Now look at the MOPD scaling challenge in Figure 23. A single consolidation run can simultaneously draw supervision from more than 40 vertical-domain experts whose traffic follows a sharply skewed distribution. Dedicating permanent accelerator pools to every low-traffic expert would waste huge swaths of silicon sitting idle. Time-multiplexing experts on shared Expert Nodes solves utilization, provided switching weights is fast. Loading a 3 trillion parameter checkpoint from a filesystem takes over 100 seconds, whereas Forge's RDMA-preloaded DRAM and SSD pool slashes full weight switching latency to under 10 seconds.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21460
+  },
+  {
+    "id": "delta_hot_switching_and_blocking_fig24_paper",
+    "sub": "",
+    "tts": "Our second paper card examines Figure 24, showing two complementary breakthroughs that make time-multiplexed MOPD fly. First, the Expert Scheduler alternates between two modes: Normal Mode swaps to a waiting expert once its candidate queue substantially outgrows the active one, whereas Blocking Mode preemptively switches straight to whichever expert is currently blocking the head-of-window trajectory in Windowed FIFO, unblocking the whole pipeline. Second, Delta-Based Expert Hot-Switching exploits the fact that specialists share a common base checkpoint, precomputing compressed weight deltas just 1 to 10 percent of full checkpoint size, fetched via RDMA and decompressed directly on the accelerator.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 21470
+  },
+  {
+    "id": "scheduling_to_bidirectional_coopt_bridge",
+    "sub": "",
+    "tts": "Predictive EPD scheduling, Fast MegaEngine semi-async lanes, and delta-based expert hot-switching squeeze enormous efficiency out of cluster role allocation. Yet treating rollout and training merely as separate phases sharing hardware still leaves major performance on the table. Because both sides operate on the exact same trajectories, rollout produces rich structural artifacts, prefix call trees, expert routing heatmaps, speculative draft rejections, and vision embeddings, that can accelerate training and the very next rollout step. That leads directly into Act 5: bidirectional co-optimization, fault tolerance, and AFlow.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21480
+  },
+  {
+    "id": "tree_msa_prefix_sharing_fig25a",
+    "sub": "",
+    "tts": "The first bidirectional optimization attacks redundant prefix computation in agentic training. Multi-turn coding and research trajectories constantly branch through context compaction, history rewrites, and sub-agent invocations, generating many separate training sequences that share massive identical prefixes. Flattening them wastes enormous FLOPs recomputing the same tokens over and over. Figure 25a shows Tree-MSA: Forge merges calls sharing prefixes along MSA2 KV-block boundaries into a compact prefix tree, executing tree attention during training with mathematically exact loss and gradient equivalence to the fully expanded sequences.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21490
+  },
+  {
+    "id": "main_path_first_packing_fig25b",
+    "sub": "",
+    "tts": "Packing variable-sized prefix trees into fixed training rows of capacity M introduces a subtle layout pitfall shown in Figure 25b. Naive insertion-order packing splits branches indiscriminately across rows, forcing long shared prefixes to be duplicated across multiple rows and eroding tree savings. Forge replaces it with Main-Path-First Packing, placing the longest root-to-leaf trunk intact first and tucking shorter sibling branches alongside it to minimize cross-row prefix replication. Paired with a tree-aware MSA2 indexer and scan-workload-balanced context parallelism, training throughput climbs sharply with zero mathematical approximation.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21500
+  },
+  {
+    "id": "rollout_driven_eplb_three_stages_fig26",
+    "sub": "",
+    "tts": "Second is Rollout-Driven EPLB in Figure 26. Exact per-token MoE routing statistics from step n minus 1 rollout drive three coordinated stages: mini-batch cross-node Expert Shuffle migrating weights with optimizer states, per-layer intra-node Expert Duplication into a reused temporary buffer with zero resident parameter or optimizer memory overhead, and static resident replica placement in step n rollout. Together they yield roughly 15 percent training efficiency, plus 18 percent rollout Decode throughput, and plus 6 percent Prefill throughput in small-EP regimes.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21510
+  },
+  {
+    "id": "dspark_draft_drift_question",
+    "sub": "",
+    "tts": "Third is speculative decoding with a 5-layer DSpark draft head reusing backbone hidden states. Look at Figure 27 across 50 RL steps. When DSpark stays frozen while the policy shifts, expected acceptance length drops from 4.42 down to 4.23, a 0.2 token loss. Turning on online joint co-training with uniform anchor sampling seems like the obvious remedy, yet that curve still collapses right alongside the frozen baseline. Why does continuous online co-training fail to rescue draft acceptance length?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 21520
+  },
+  {
+    "id": "rollout_anchor_replay_rar_fig27_reveal",
+    "sub": "",
+    "tts": "Because rejections never occur uniformly across a trajectory! Most tokens are low-entropy boilerplate DSpark already gets right, whereas actual rollout rejections cluster at high-entropy branching tokens that immediately become the anchor positions starting each new drafting block. Uniform sampling wastes updates on easy tokens while starving the hard anchors governing real acceptance length. Rollout Anchor Replay, or RAR, logs real rollout rejection positions and samples DSpark anchors from them, restoring expected acceptance length straight back into the 4.4 to 4.6 range.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 21530
+  },
+  {
+    "id": "shared_vision_encoder_epd",
+    "sub": "",
+    "tts": "Fourth is multimodal efficiency via a Shared Vision Encoder. Computer-use and visual-design trajectories feed screenshots repeatedly across multi-turn rollouts and again during training. Because the vision transformer stays frozen and preprocessing is bitwise aligned across engines, dedicated EPD Vision Encoder nodes compute visual embeddings once and cache them in the global Storage Pool. Multi-turn Prefill workers and the Trainer both reuse those cached embeddings, with any cache miss pipelined transparently through a remote stage preceding pipeline-parallel stage zero over RDMA, freeing trainer HBM and lifting end-to-end multimodal RL throughput by plus 4.6 percent.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21540
+  },
+  {
+    "id": "rl_fault_tolerance_async_snapshots",
+    "sub": "",
+    "tts": "Now turn from speed to survival at cluster scale. Fault recovery in RL is harder than in pre-training because weights mutate every single step and long-horizon trajectories accumulate real compute investment before finishing. Forge's Tiered Online Fault Tolerance starts with per-iteration asynchronous snapshots written in the background without stalling training compute. That single safeguard caps worst-case lost progress from any failure at just 1 iteration, and as soon as each snapshot lands safely, host memory is immediately recycled back into the distributed KV cache pool.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21550
+  },
+  {
+    "id": "hbm_resident_7s_recovery_and_standby",
+    "sub": "",
+    "tts": "When an inference worker crashes transiently, reloading terabytes from storage stalls the whole wave. Instead, Forge passes HBM weight handles by reference to a local holder daemon so a replacement process reclaims weights in roughly 7 seconds, falling back to Checkpoint Service only for cross-node rebuilds, with AFlow sandboxes and prefixes intact. For machine-level ECC or NIC faults, Forge hot-swaps a node from a preemptible standby pool that otherwise contributes low-priority rollout compute and DRAM or SSD storage.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21560
+  },
+  {
+    "id": "aflow_zero_intrusion_gateway",
+    "sub": "",
+    "tts": "Finally, how does Forge train cleanly across diverse, rapidly evolving external agent frameworks without forking their codebases. AFlow solves this with gateway-level decoupling. By interposing an OpenAI- and Anthropic-compatible Inference Gateway directly at the model boundary, AFlow binds exact token IDs, behavior log-probabilities, and trajectory metadata while leaving black-box harness code completely untouched. The gateway injects sampling parameters, budgets, and session IDs transparently, and classifies incoming requests into main dialogue turns, context compactions, and auxiliary utility calls so the trainer applies selective gradient masking automatically.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21570
+  },
+  {
+    "id": "aflow_three_tier_architecture",
+    "sub": "",
+    "tts": "Under the hood, AFlow is organized into three clean tiers. Tier 1, Task Representation, provides a declarative data layer that natively ingests AFlow, Harbor, and Uni-Agent task definitions. Tier 2, Abstraction, pairs an Agent primitive wrapping either white-box policies or unmodified external harnesses such as Claude Code, Codex, OpenCode, and MiniMax Code with Service primitives managing sandboxes, Redis caches, and composite reward evaluators. Tier 3, Runtime, orchestrates thousands of isolated long-horizon stateful sessions alongside collaborative dual-agent and multi-worker topologies.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21580
+  },
+  {
+    "id": "forge_full_stack_recap",
+    "sub": "",
+    "tts": "Step back and appreciate how tightly every subsystem in Forge and AFlow interlocks. AFlow's global session tracker feeds 5-second forecasts into predictive EPD hot-switching for plus 51 percent rollout throughput. Fast MegaEngine cuts P99 staleness by 68 percent. Delta hot-switching moves 1 to 10 percent expert diffs in under 10 seconds. Tree-MSA, rollout-driven EPLB, DSpark RAR, and Shared Vision Encoders turn rollout data into immediate training and inference speedups, while 7-second HBM recovery keeps heterogeneous clusters running continuously.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21590
+  },
+  {
+    "id": "infra_to_benchmarks_bridge",
+    "sub": "",
+    "tts": "We have now traced the entire post-training engine end to end: MSynth and Mill synthesizing verifiable tasks, 28 specialists scaling under FP4 CISPO and joint efficiency penalties, adaptive MOPD consolidating them with stabilized Muon momentum and staged horizons, and Forge executing the whole pipeline at scale. The decisive test is empirical performance. In Act 6, we put the unified MiniMax-M4 checkpoint through 30 standardized benchmarks against both open-weight peers and leading proprietary frontier models.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21600
+  },
+  {
+    "id": "eval_setup_30_benchmarks",
+    "sub": "",
+    "tts": "Section 6.5 evaluates MiniMax-M4 across 30 demanding benchmarks spanning five major capability domains, including three human-vote blind arenas, using unified sampling at temperature 1.0, top-p 0.95, and Max reasoning effort. To ground every number honestly, Table 2 compares four open-weight models, MiniMax-M4, Kimi K3.1 Pro, DS-V4.1-Flash-1017, and GLM-5.3, side by side against four frontier proprietary models: Claude Fable 5.2, Claude Opus 5.5, GPT-6.2 Sol, and Gemini 4 Neon.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21610
+  },
+  {
+    "id": "table2_27_of_30_panorama_paper",
+    "sub": "",
+    "tts": "Our third paper card puts Table 2's full 30-benchmark panorama on screen. MiniMax-M4 sets a new open-weight state of the art on 27 of 30 benchmarks: 10 of 11 in Agentic Coding, 5 of 6 in Research and Systems Engineering, 3 of 4 in General Agent Capabilities, 2 of 2 in Chip Engineering, and 7 of 7 in Finance and Business. For full candor, we also flag the three benchmarks where Kimi K3.1 Pro leads open weights: Terminal Bench 4.1, PMPP-Hard, and GDPx version 1.0.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 21620
+  },
+  {
+    "id": "agentic_coding_10_of_11",
+    "sub": "",
+    "tts": "In Agentic Coding, M4 leads open peers on 10 of 11 tasks: 33.0 on FrontierCode-AA 2.0, 44.0 on SWE-Marathon version 1.2, 3.9 on SWE-SWEEP, 38.8 on Frontier SWE version 2, 40.0 on ProgramBench, 44.3 on NL2Repo-Pro, 76.4 on Vibe Code Bench, and 50.3 on Code plus plus. On human-vote arenas it hits 1,725 on Code Arena WebDev and 1,440 on DesignArena HTML, close to Opus 5.5 at 1,445 and ahead of Neon at 1,437. Only on Terminal Bench 4.1 does M4 trail Kimi K3.1 Pro, 56.6 versus 68.2.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21630
+  },
+  {
+    "id": "research_systems_eng_5_of_6",
+    "sub": "",
+    "tts": "In Research and Systems Engineering, M4 takes 5 of 6 open-weight leads, with standout gains on algorithmic and infrastructure tasks: 46.6 on FrontierCS 2, 12.6 points ahead of the next open model, and 22.5 on RSI-Infra Bench, up 8.3 points and edging GPT-6.2 Sol's 22.2. It also leads open peers on Terminal Bench Science at 42.9, FrontierRSI version 1.1 at 15.8, and Posttrain Bench version 1.2 at 38.2. On PMPP-Hard GPU kernels, M4 hits 85.5, just 1.4 points behind Kimi K3.1 Pro and Opus 5.5 at 86.9.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21640
+  },
+  {
+    "id": "general_agent_and_osworld_80",
+    "sub": "",
+    "tts": "In General Agent Capabilities, M4 leads open models on 3 of 4 tasks: 1,194 on Agent Arena, 61.7 on Vals Index version 2.2, and 80.0 on OSWorld version 2.1 desktop control. That 80.0 score puts an open model within 1.8 points of Claude Opus 5.5 at 81.8, with Appendix B noting Claude Fable 5.2's 89.3 uses the Offline Set. On GDPx version 1.0, M4 scores 5.3 behind Kimi K3.1 Pro's 6.3 and proprietary scores from 10.1 to 16.4.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21650
+  },
+  {
+    "id": "chip_engineering_2_of_2",
+    "sub": "",
+    "tts": "Chip Engineering demonstrates how far specialized vertical RL tracks can carry a unified open model. MiniMax-M4 sweeps both circuit benchmarks among open-weight peers. On Analog Design Bench, it scores 88.7, edging Kimi K3.1 Pro's 88.0 and far ahead of DS-V4.1-Flash at 77.3. On Razavi-Bench, M4 leaps to 94.3, outscoring Kimi K3.1 Pro by 9.5 points, surpassing GPT-6.2 Sol at 92.7, and closing within 3.4 points of Claude Opus 5.5 at 97.7. That circuit mastery foreshadows something even bolder coming in Act 7.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21660
+  },
+  {
+    "id": "finance_business_7_of_7_sweep",
+    "sub": "",
+    "tts": "Finance and Business is a clean 7 for 7 open-weight sweep where M4 matches or beats top proprietary models. On Frontier Finance, M4 hits 64.1, surpassing Claude Opus 5.5 at 57.2 and GPT-6.2 Sol at 47.0, within 2.5 points of Gemini 4 Neon's 66.6. On YC-Bench it achieves 2.9 million dollars net worth, tying Opus 5.5. Across Finance Agent version 2 at 66.7, Vals Finance Index at 63.7, Banker Tool Bench at 75.5, EMB at 72.8, and Tax Agent Bench at 44.5, M4 sweeps every open crown.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21670
+  },
+  {
+    "id": "reasoning_effort_elasticity_question",
+    "sub": "",
+    "tts": "Table 2 evaluates M4 at Max reasoning effort. Recall from Act 2 that M4 trains across five explicit effort levels, low, medium, high, extra-high, and max, using joint token-and-turn penalties. Suppose we take this unified checkpoint and sweep its effort dial from low to max across three distinct domains: software engineering, desktop GUI control, and institutional finance. Does scaling test-time effort use a similar token multiplier everywhere, or does compute elasticity vary sharply by task?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 21680
+  },
+  {
+    "id": "five_effort_curves_fig28_reveal",
+    "sub": "",
+    "tts": "Figure 28 reveals monotonic gains across all three benchmarks, yet starkly different token elasticities. On Code plus plus, sweeping low to max climbs from 32.0 through 40.0, 47.0, and 49.0 to 50.3, a plus 18.3 point jump at just 1.5 times tokens. On OSWorld version 2.1, scores rise from 69.4 to 80.0, plus 10.6 points at 1.9 times tokens. On Frontier Finance, gaining plus 7.4 points from 56.7 to 64.1 requires 5.7 times tokens for exhaustive verification.",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 21690
+  },
+  {
+    "id": "open_vs_proprietary_gap_honest_audit",
+    "sub": "",
+    "tts": "Pause for a candid audit of Table 2. MiniMax-M4 dominates open weights at 27 of 30 and matches or exceeds proprietary frontiers in finance, HTML design, circuit benchmarks, and desktop control. Yet a real gap remains against top proprietary models on the hardest multi-file coding benchmarks, including SWE-Marathon version 1.2 at 44.0 versus 73.3, Frontier SWE version 2 at 38.8 versus 69.9, and Code plus plus at 50.3 versus 86.5. Naming both strengths and gaps keeps our evaluation honest.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21700
+  },
+  {
+    "id": "eval_protocols_transparency_app_b",
+    "sub": "",
+    "tts": "Appendix B reinforces that scientific rigor by documenting the exact harness, prompt source, and judging protocol behind every single benchmark in Table 2. It explicitly distinguishes automated deterministic test suites from human-voted Elo arenas, notes protocol nuances such as Fable 5.2's Offline Set evaluation on OSWorld version 2.1, and records small snapshot differences like Agent Arena's baseline updates across report figures. Reproducible benchmark reporting matters just as much as headline scores.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21710
+  },
+  {
+    "id": "benchmarks_to_real_world_bridge",
+    "sub": "",
+    "tts": "Standardized leaderboards measure crisp, bounded tasks, yet real industrial engineering rarely arrives as a neat ten-minute unit test. What happens when you turn MiniMax-M4 loose on multi-hour, multi-tool production workflows grounded in physical geometry, cryptographic math, hundred-file financial data rooms, and nanometer-scale chip design. Act 7 steps out of the leaderboard arena and inspects M4's real-world frontier evaluations alongside the report's candid limitations.",
+    "emotion": "E2",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21720
+  },
+  {
+    "id": "code_as_unified_physical_interface",
+    "sub": "",
+    "tts": "Section 6.6 opens with a clear methodological stance for evaluating creative and engineering design. First, ground tasks against observable real-world references rather than subjective visual appeal alone, checking physical dimensions, historical mechanisms, or real elevation maps. Second, construct composite multi-tool production chains where code acts as a unified physical interface, passing shared simulation data faithfully from numerical solvers into 3D scene builders, interactive game engines, and synchronized video renderers.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21730
+  },
+  {
+    "id": "3d_game_code2video_grounded_fig29_31",
+    "sub": "",
+    "tts": "Figures 29 through 31 verify physically grounded outputs. In 3D, M4 generates a 5-meter masonry arch with a 0.38-meter keystone and a 200-hook, 80-card Jacquard loom. In games, Grey Tide matches exact 6.058-meter and 12.192-meter ISO containers, while Mont Blanc's 10-meter ski grid aligns to 4-meter IGN LiDAR across 2,002 Vallee Blanche points with 0.30-meter median error and 14.1-meter max. In Code2Video, Marina Bay flies 75 seconds through 7 styles with a seamless Canvas-to-CSS 3D wipe at 29.83 seconds, and a railway bogie syncs Blender with simulation overlays at one-eighth speed.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21740
+  },
+  {
+    "id": "automated_cryptanalysis_breakthroughs",
+    "sub": "",
+    "tts": "Sections 6.6.2 and 6.6.3 test an internal cybersecurity checkpoint per Footnote 3, under responsible disclosure affecting no standardized or production crypto. In cryptanalysis, it forges COLM zero in 2 queries, breaks SBC VOLE from 1 signature in 0.06 seconds across all 6 parameter sets, recovers NSA ARADI keys through 8 rounds in 2.4 to 16.0 seconds single-core with 9 to 12 round theory, finds first collisions on Waterfall in 0.045 seconds and Blender-256 in 0.73 seconds, compresses LOCKER from 42 petabytes to 58 megabytes under 2 seconds, solves 94 TII McEliece Track-2 challenges at up to 43,400 times speedup, speeds HAWK 690 times, and disproves two Tokareva conjectures in Lean 4.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21750
+  },
+  {
+    "id": "repo_auditing_risk_convergence",
+    "sub": "",
+    "tts": "Using that same internal cybersecurity checkpoint noted in Footnote 3, Section 6.6.3 tests repository auditing across 10 open-source repositories spanning 6 ecosystems. Combining 198 historical CVEs with 358 newly confirmed flaws from a 24-pass sweep yields 556 verified vulnerabilities. Running unguided in Claude Code, the checkpoint autonomously finds and patches over 48.2 percent of flaws at Pass at 1, with an F2 score of 52.4 percent, rising past 70.9 percent at Pass at 3.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21760
+  },
+  {
+    "id": "finance_last_exam_lbo_and_dd",
+    "sub": "",
+    "tts": "Returning to open-weight MiniMax-M4, Finance-Last-Exam tests institutional banking over massive raw data rooms. On a 116-file, 7,877-page LBO pack, M4 runs 158 model calls and 164 tool calls to build a 1,078-row workbook with 3,846 live formulas, 957 cross-sheet links, zero errors, and 10 passing integrity checks, plus an IC profile with 6 charts and 8 tables, in under 2 hours. A 150-file, 11,464-page IPO diligence pack yields a 45-page, 51-table report under 1 hour, and a 587-file, 6,242-page take-private finishes under 30 minutes.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21770
+  },
+  {
+    "id": "actuarial_and_asset_mgmt_scale",
+    "sub": "",
+    "tts": "Data-hygiene tests go further still. From a 621,255-row Canadian commercial auto actuarial package covering 485.5 million Canadian dollars, a 3-hour M4 run outputs a 25-sheet, 557,450-row workbook with 20,815 live formulas, 10,300 cross-sheet links, and zero errors. It strips 244,805 decoy rows, deduplicates 49,559 entries to match 430.7 million Canadian dollars within 0.05 percent avoiding a 3.9 times inflation trap, and uncovers the true 10.47 percent commission over a 10.0 percent decoy. In mutual funds, it delivers a 118-sheet zero-error model plus a 13-page deleveraging plan honoring the 65 percent floor and 10 percent ADV cap.",
+    "emotion": "E3",
+    "kind": "number",
+    "N": 1,
+    "seed": 21780
+  },
+  {
+    "id": "eda_analog_and_digital_7nm",
+    "sub": "",
+    "tts": "Section 6.6.5 pushes into real electronic design automation across both analog and digital silicon. On the analog side, working through Empyrean's PyAether environment combining Aether and ALPS, M4 autonomously migrates 200 open-source circuit topologies across process specifications. On the digital side, M4 operates Empyrean's full seven-tool EDA suite, HimaSim, HimaSyn, HimaPDX, HimaFormal, HimaTime, RCExplorer, and Argus, targeting the open ASAP7 7-nanometer process design kit across multi-million-gate RTL-to-GDS flows.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21790
+  },
+  {
+    "id": "model_designs_own_hardware_question",
+    "sub": "",
+    "tts": "Pause here and notice the remarkable full-circle symmetry reaching all the way back to Act 1 of Part 1. MiniMax-M4 began its life as an architecture co-designed around tight accelerator memory and silicon constraints, centered on MiniMax Sparse Attention. Now that M4 can drive a full seven-tool 7-nanometer EDA flow, can the model actually design, verify, and physically bring up a real hardware accelerator for MiniMax Sparse Attention itself, and execute a live foundation model on that self-designed silicon?",
+    "emotion": "E1",
+    "kind": "question",
+    "N": 4,
+    "seed": 21800
+  },
+  {
+    "id": "msa_fpga_runs_minimax_h3_reveal",
+    "sub": "",
+    "tts": "It did, right down to live multimodal video output. Using that seven-tool EDA flow, MiniMax-M4 designed a dedicated MiniMax Sparse Attention hardware accelerator and brought it up on physical AMD Alveo V80 and VeriTiger-QV19P FPGAs. The accelerator closed timing at 100 megahertz, passed 49.2 million bit-exact test vectors, and executed a full 32K sparse attention layer in just 136 microseconds. Paired alongside a GPU, that self-designed FPGA accelerator ran live open-weight MiniMax-H3, a 33.1 billion parameter BF16 diffusion transformer, generating a verified 960 by 544, 5.17-second video clip with synchronized stereo audio!",
+    "emotion": "E4",
+    "kind": "reveal",
+    "N": 4,
+    "seed": 21810
+  },
+  {
+    "id": "limitations_scaling_and_gaps",
+    "sub": "",
+    "tts": "Section 7 closes with eight candid limitations. First, pre-training scale and domain coverage still leave headroom versus larger frontier corpora. Second, mid-training data scale and pipeline-stage evaluations remain incomplete. Third, Table 2 confirms a real remaining gap to top proprietary models in complex software engineering. Fourth, adaptive effort allocation and reliability still need progress, especially enforcing strict consistency between an agent's claims and its actual artifacts alongside proactive goal formulation.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21820
+  },
+  {
+    "id": "limitations_cua_design_science_mopd",
+    "sub": "",
+    "tts": "The remaining four limitations are equally grounded in daily use. Fifth, desktop computer use can lag skilled humans on routine work and hits Windows input and focus contention during collaboration. Sixth, code-driven 3D and game design still struggles with organic subjects, rich physics, and AAA scale. Seventh, scientific breadth and depth remain early-stage. Eighth, scaling Hero Run environments and resolving conflicting teacher behaviors in MOPD remain open, so unified M4 does not yet match every specialist's peak score and token efficiency simultaneously.",
+    "emotion": "E3",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21830
+  },
+  {
+    "id": "two_part_grand_synthesis",
+    "sub": "",
+    "tts": "Step back across both halves of this journey. Part 1 rebuilt the silicon-aware foundation: MSA2 and MFlashKV breaking the HBM wall, MagiSparse, AFD, and Fast MegaEngine pushing heterogeneous chips against the power wall, and 24K-to-1M sparse scaling. Part 2 built the continuous RL engine atop it: MSynth and Mill supplying verifiable tasks, 28 specialists and stabilized MOPD consolidating capability in 21 percent RL compute, and Forge scaling across diverse clusters. Under real compute constraints, end-to-end co-design carries open intelligence into the unexplored compute regime.",
+    "emotion": "E5",
+    "kind": "prose",
+    "N": 1,
+    "seed": 21840
+  }
+]
