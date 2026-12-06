@@ -132,8 +132,8 @@ export function sample(g:Stage,b:Clock) {
   const temp=b.fade('temperature',1.25);
   g.path([center,along(center,dial(mix(.12,.5,temp)),.77)],P.gold,3.5,.85);
   g.dot(...center,6,P.gold);
-  math(g,'T = 1.0',439,603,29,temp);
-  math(g,'x',320,308,42,prompt);
+  g.tex('T = 1.0', 439, 603, 29, 'formula', {color: P.white, a: temp});
+  g.tex('x', 320, 308, 42, 'formula', {color: P.white, a: prompt});
   g.line([357,307,439,307],P.white,2,prompt);
   g.line([439,307,439,334],P.white,2,prompt,true);
   const weight=[.17,.37,.27,.19];
@@ -144,7 +144,7 @@ export function sample(g:Stage,b:Clock) {
     g.dot(...tip,6,P.gold,sampling*(1-sampling)*4);
     const a=.18+.82*sampling;
     g.glass([940,y-54,260,108],P.cyan,a);
-    math(g,['y₁','y₂','y₃','y₄'][i],990,y,29,a);
+    g.tex(['y_1','y_2','y_3','y_4'][i], 990, y, 29, 'formula', {color: P.white, a});
     ledger(g,1033,y-19,148,lengths[i],P.white,a);
     if(i===1||i===2) {
       const targetY=i===1?453:563;
@@ -153,7 +153,7 @@ export function sample(g:Stage,b:Clock) {
   });
   g.glass([1390,355,279,286],P.purple,.18+.82*rater);
   math(g,'Human rater',1529,409,31,rater);
-  math(g,'y₂   ≻   y₃',1529,508,43,choice);
+  g.tex('y_2 \\succ y_3', 1529, 508, 42, 'formula', {color: P.white, a: choice});
   preference(g,1529,591,choice);
 }
 
@@ -179,8 +179,8 @@ export function ranking(g:Stage,b:Clock) {
   const mid=at(.5);
   g.line([x0,bottom,x1+22,bottom],P.white,1.8,.9,true,true);
   g.line([x0,bottom,x0,top-19],P.white,1.8,.9,true,true);
-  math(g,'P(y₁ ≻ y₂ | x)',1050,221,30);
-  math(g,'r₁ − r₂',1551,766,29);
+  g.tex('P(y_1 \\succ y_2 \\mid x)', 1050, 221, 30, 'formula', {color: P.white});
+  g.tex('r_1 - r_2', 1551, 766, 29, 'formula', {color: P.white});
   const curve=b.fade('sigmoid',1.8);
   g.path(trace(at),P.purple,2,.24*model,true);
   g.path(trace(at,curve),P.purple,5,curve,true);
@@ -188,11 +188,9 @@ export function ranking(g:Stage,b:Clock) {
   const p=at(.5+.34*climb);
   g.line([x0,mid[1],mid[0],mid[1]],P.gloss,1.6,tie,false,false,true);
   g.line([mid[0],mid[1],mid[0],bottom],P.gloss,1.6,tie,false,false,true);
-  math(g,'½',861,mid[1]+46,30,tie);
+  g.tex('\\frac{1}{2}', 861, mid[1] + 46, 24, 'formula', {color: P.white, a: tie});
   math(g,'0',mid[0],766,27,tie);
   g.dot(...p,8,P.gold,tie,true);
   const trained=b.fade('trained');
-  math(g,'r',1379,834,38,trained);
-  math(g,'φ',1398,846,21,trained);
-  math(g,'(x, y)',1461,834,35,trained);
+  g.tex('r_\\phi(x, y)', 1435, 834, 36, 'formula', {color: P.white, a: trained});
 }

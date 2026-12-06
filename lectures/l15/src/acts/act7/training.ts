@@ -42,7 +42,7 @@ export function outerLoop(g: Stage,b: Clock) {
   }
   g.path([[1010,481],[1030,481],[1030,532],[1010,532]],P.gloss,2,archived);
   g.line([1030,506,1082,506],P.gold,2,archived,true);
-  math(g,'−log σ(m)',1160,506,27,archived);
+  g.tex('-\\log \\sigma(m)', 1160, 506, 27, 'formula', {color: P.white, a: archived});
   g.text('离线偏好对',865,578,25,'sample',{a:archived});
   for(let i=0;i<5;i++){
     const kept=i===1||i===3, alpha=collect*(kept?1:1-.82*select);
@@ -63,32 +63,32 @@ export function variants(g: Stage,b: Clock) {
   ] as const;
   g.text('训练边际',899,175,27,'anchor');
   g.text('冻结参考',1470,175,26,'anchor');
-  math(g,'π_{ref}',1609,175,35);
+  g.tex('\\pi_{\\text{ref}}', 1609, 175, 35, 'formula', {color: P.white});
   rows.forEach(([name,detail,color,a],i)=>{
     const y=228+i*207, mid=y+81;
     g.glass([187,y,1546,162],color,a*.85);
     g.text(name,402,mid-22,32,'anchor',{a});
     g.text(detail,402,mid+34,23,'source',{a});
     g.line([603,y+24,603,y+138],color,2,a);
-    math(g,'β (',670,mid,39,a);
-    math(g,'−',965,mid,40,a);
-    math(g,')',1259,mid,39,a);
+    g.tex('\\beta\\,(', 670, mid, 36, 'formula', {color: P.white, a});
+    g.tex('-', 965, mid, 38, 'formula', {color: P.white, a});
+    g.tex(')', 1259, mid, 36, 'formula', {color: P.white, a});
     [799,1130].forEach((x,j)=>{
       const s=j?'l':'w';
-      if(i===0) math(g,'h(y_{'+s+'})',x,mid,37,a);
+      if(i===0) g.tex(`h(y_${s})`, x, mid, 36, 'formula', {color: P.white, a});
       else {
         const ruler=on(b,i===1?'ruler':'simpo',52);
-        const numerator=i===1?'h(y_{'+s+'})':'log π_{θ}(y_{'+s+'}|x)';
-        math(g,numerator,x,mid-36*ruler,29,a);
+        const numerator=i===1?`h(y_${s})`:`\\log \\pi_\\theta(y_${s} \\mid x)`;
+        g.tex(numerator, x, mid - 36 * ruler, 27, 'formula', {color: P.white, a});
         g.line([x-89*ruler,mid,x+89*ruler,mid],color,2,a*ruler);
         for(let tick=0;tick<7;tick++){
           const px=x+(tick-3)*26*ruler;
           g.line([px,mid,px,mid+5],color,1,a*ruler);
         }
-        math(g,'|y_{'+s+'}|',x,mid+39,29,a*ruler);
+        g.tex(`|y_${s}|`, x, mid + 39, 27, 'formula', {color: P.white, a: a * ruler});
       }
     });
-    if(i===2) math(g,'− γ',1332,mid,36,on(b,'target',18));
+    if(i===2) g.tex('-\\,\\gamma', 1332, mid, 34, 'formula', {color: P.white, a: on(b, 'target', 18)});
     const refAlpha=i===2?a*(1-remove):a;
     for(let j=0;j<3;j++) {
       g.data([1478+46*j,mid-28,31,56],P.purple,refAlpha);

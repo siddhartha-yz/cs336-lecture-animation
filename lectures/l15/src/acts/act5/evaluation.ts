@@ -52,7 +52,7 @@ export const ranks: Scene = (g,b) => {
     ['pair','逐对判对率 · Per-Pair Accuracy']]);
   const comp=b.fade('compare',1.2), val=b.fade('value'), inspect=b.fade('inspect');
   caption(g,'模型评审胜率',265,231,27,1,'left');
-  number(g,'ρ = 0.98',790,226,41,val,P.gold);
+  g.tex('\\rho = 0.98', 790, 226, 40, 'number', {color: P.gold, a: val});
   g.line([325,686,325,281],P.white,2,1,true,true);
   g.line([325,686,946,686],P.white,2,1,true,true);
   for(let i=1;i<5;i++) {

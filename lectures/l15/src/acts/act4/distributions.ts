@@ -51,7 +51,7 @@ export function imitate(g: Stage, b: Clock) {
   g.line([px(x), floor, px(x), y], P.gold, 2, scan);
   g.dot(px(x),y,7,P.gold,scan);
   modes.forEach(mu => g.dot(px(mu),py(density(mu,prior)),7,P.gold,diversity));
-  math(g,'p(y | x)', 395, 331, 33);
+  g.tex('p(y \\mid x)', 395, 331, 33, 'formula', {color: P.white});
 }
 
 export function optimize(g: Stage, b: Clock) {
@@ -79,7 +79,7 @@ export function optimize(g: Stage, b: Clock) {
   g.path(trace(u => [px(u),py(density(u,prior))]),P.white,1.5,.40*policy,true,true);
   g.path(pts,P.cyan,4,1,true);
   g.path(trace(u => [px(u),565-285*r(u)]),P.gold,4,reward,true);
-  math(g,'max  Eπ[r(x, y)]', 602, 327, 37, b.fade('objective'));
+  g.tex('\\max\\; \\mathbb{E}_\\pi[r(x, y)]', 602, 327, 36, 'formula', {color: P.white, a: b.fade('objective'), write: b.fade('objective')});
   const tag=(x:number,value:string,a:number) => {
     g.glass([x,788,440,64],P.gold,a);
     math(g,value,x+220,820,26,a);
@@ -89,7 +89,7 @@ export function optimize(g: Stage, b: Clock) {
 }
 
 const slots = [414, 692, 970, 1248, 1526];
-const labels = ['y₁','y₂','y₃','y★','y₅'];
+const labels = ['y_1','y_2','y_3','y^\\star','y_5'];
 const scores = [.45,.66,.34,1,.57];
 const dispersed = [.16,.23,.19,.25,.17];
 function candidates(g:Stage, prob:number[], rewards:number[], reveal:number, focus:number, collapse:number) {
@@ -106,7 +106,7 @@ function candidates(g:Stage, prob:number[], rewards:number[], reveal:number, foc
       g.data([x+24-w/2,bottom-ph,w,ph],P.gold,.90*collapse);
       g.dot(x-37.5,top-15,6,P.gold,focus);
     }
-    math(g,labels[i],x,763,32);
+    g.tex(labels[i], x, 763, 32, 'formula', {color: P.white});
   });
   section(g,382,237,'奖励   r(x, y)',P.gold);
   section(g,1174,237,'概率   π(y | x)',P.cyan);
@@ -120,13 +120,10 @@ export function question(g: Stage,b:Clock) {
   ],P.gold);
   const champion=b.fade('champion');
   candidates(g,dispersed,scores,b.fade('rewards'),champion,0);
-  math(g,'x', 382, 326, 38, b.fade('fixed'));
+  g.tex('x', 382, 326, 38, 'formula', {color: P.white, a: b.fade('fixed')});
   const raw=b.fade('raw'), sum=b.fade('sum');
-  math(g,'max',550,326,44,raw);
-  math(g,'π',550,365,23,raw);
-  math(g,'Σ',663,326,54,sum);
-  math(g,'y',663,372,23,sum);
-  math(g,'π(y | x) r(x, y)',862,326,43,sum);
+  g.tex('\\max_{\\pi}', 550, 332, 38, 'formula', {color: P.white, a: raw});
+  g.tex('\\sum_{y} \\pi(y \\mid x)\\, r(x, y)', 830, 332, 38, 'formula', {color: P.white, a: sum, write: sum});
   g.text('?',1544,339,78,'question',{font:'math',color:P.gold,a:b.fade('question')});
   // The shared compositor freezes this pose and places the sole timer at (960, 831).
 }
@@ -142,10 +139,10 @@ export function pointMass(g:Stage,b:Clock) {
   const probabilities=dispersed.map((p,i)=>mix(p,i===3?1:0,c) + (i===1?1:i===3?-1:0)*.42*split);
   const rewards=scores.map((r,i)=>i===1?mix(r,1,tied):r);
   candidates(g,probabilities,rewards,1,1-tied,c);
-  math(g,'π(y★ | x) = 1.0',749,323,48,b.fade('mass')*(1-tied));
-  math(g,'r(y₂) = r(y★)',749,323,45,tied);
+  g.tex('\\pi(y^\\star \\mid x) = 1.0', 749, 323, 44, 'formula', {color: P.white, a: b.fade('mass') * (1 - tied)});
+  g.tex('r(y_2) = r(y^\\star)', 749, 323, 42, 'formula', {color: P.white, a: tied});
   const other=b.fade('zero')*(1-tied);
-  math(g,'π(y | x) = 0     (y ≠ y★)',960,834,32,other*(1-b.fade('warning')));
-  math(g,'π(y₂ | x) + π(y★ | x) = 1',960,834,34,tied);
+  g.tex('\\pi(y \\mid x) = 0 \\quad (y \\ne y^\\star)', 960, 834, 30, 'formula', {color: P.white, a: other * (1 - b.fade('warning'))});
+  g.tex('\\pi(y_2 \\mid x) + \\pi(y^\\star \\mid x) = 1', 960, 834, 32, 'formula', {color: P.white, a: tied});
   section(g,593,834,'模式坍缩   →   Act 7',P.coral,b.fade('warning'));
 }

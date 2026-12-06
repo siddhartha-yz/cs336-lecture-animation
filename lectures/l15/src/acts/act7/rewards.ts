@@ -14,7 +14,7 @@ function rewardAxes(g: Stage) {
   }
   g.line([left,250,left,floor],P.gloss,2,1,false,true);
   g.line([left,floor,1644,floor],P.gloss,2,1,true,true);
-  math(g,'√KL(π ‖ π_{ref})',1475,764,32);
+  g.tex('\\sqrt{\\operatorname{KL}(\\pi \\parallel \\pi_{\\text{ref}})}', 1475, 764, 30, 'formula', {color: P.white});
 }
 
 function rewardCurves(g: Stage, p: number, h: number, shade: number) {
@@ -60,7 +60,7 @@ export function brake(g: Stage,b: Clock) {
   g.line([x,y,x,floor],P.white,1.5,1,false,false,true);
   g.dot(x,y,14,P.white,1,true);
   g.dot(x,y,10,P.green);
-  math(g,'β KL(π ‖ π_{ref})',658,324,41,rise);
+  g.tex('\\beta\\operatorname{KL}(\\pi \\parallel \\pi_{\\text{ref}})', 658, 324, 38, 'formula', {color: P.white, a: rise});
   // A spring spans the actual overshoot. It compresses into the stop as the cursor returns.
   const tension=on(b,'cost')*(1-stop);
   const coil:Point[]=[];
@@ -90,7 +90,7 @@ export function diversity(g:Stage,b:Clock) {
   const collapse=.24*preview+.76*squeeze;
   const post=probs.map((p,i)=>p*(1-collapse)+(i===16?collapse:0));
   g.glass([370,173,1180,105],P.blue,.66);
-  math(g,'H(π) = −Σ_{y} π(y|x) log π(y|x)',960,226,42);
+  g.tex('H(\\pi) = -\\sum_{y} \\pi(y \\mid x) \\log \\pi(y \\mid x)', 960, 226, 36, 'formula', {color: P.white});
   g.text('预训练 / SFT',544,333,31,'anchor');
   g.text('RLHF',1370,333,34,'anchor');
   for(const [i,x,data,color] of [[0,213,probs,P.cyan],[1,1046,post,P.coral]] as const) {
@@ -106,10 +106,10 @@ export function diversity(g:Stage,b:Clock) {
       const height=275*Math.sqrt(p), bx=x+j*step;
       g.data([bx,y0-height,13,height],color,1);
     });
-    g.text('√π(y|x)',x+60,475,26,'formula',{font:'math'});
+    g.tex('\\sqrt{\\pi(y \\mid x)}', x + 76, 475, 25, 'formula', {color: P.white});
     g.text(i?'优化后的回答':'固定提示的回答',mid,772,26,'sample');
   }
   g.line([895,616,1011,616],P.gold,3,1,true);
-  math(g,'H(π) → 0',1510,474,31,on(b,'zero'));
+  g.tex('H(\\pi) \\to 0', 1510, 474, 31, 'formula', {color: P.white, a: on(b, 'zero')});
   g.text('独立于代理作弊的坍缩',960,845,29,'anchor',{a:on(b,'independent')});
 }

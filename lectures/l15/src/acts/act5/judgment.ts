@@ -61,7 +61,7 @@ export const unanimous: Scene = (g,b) => {
     tick(g,659,y-23,P.green,votes);
   }
   g.glass([1210,410,371,152],P.green,.68+.32*votes);
-  number(g,'y₁',1395,486,60);
+  g.tex('y_1', 1395, 486, 56, 'formula', {color: P.white});
   g.line([1180,486,1192,486],P.green,3,votes,true);
   caption(g,'Agreement',1010,284,26,b.fade('agreement'));
   number(g,Math.round(100*votes)+'%',1010,343,54,b.fade('agreement'),P.gold);

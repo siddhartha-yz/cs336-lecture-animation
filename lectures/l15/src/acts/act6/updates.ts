@@ -55,19 +55,18 @@ export const snapshots: Painter = (g,b) => {
   curve(g,t=>[381+40*Math.cos(Math.PI*(1+t)),454+55*Math.sin(Math.PI*(1+t))],P.white,5,ref);
   g.data([325,455,112,70],P.blue,.85*ref);
   g.dot(381,486,8,P.white,ref,true);
-  math(g,'π_{ref} = π_{SFT}',381,580,37,ref);
+  g.tex('\\pi_{\\text{ref}} = \\pi_{\\text{SFT}}', 381, 580, 35, 'formula', {color: P.white, a: ref});
   line(g,380,659,380,712,P.blue,2);
-  math(g,'KL(π_{θ} ‖ π_{ref})',380,755,34,ref);
-  math(g,'ρ_{t}  =',835,307,53,.42+.58*b.fade('ratio'));
-  math(g,'π_{θ}(a_{t} | s_{t})',1254,256,48,.42+.58*b.fade('ratio'));
-  line(g,1003,313,1505,313,P.gold,3);
-  math(g,'π_{old}(a_{t} | s_{t})',1254,369,48,.42+.58*b.fade('ratio'));
+  g.tex('\\operatorname{KL}(\\pi_\\theta \\parallel \\pi_{\\text{ref}})', 380, 755, 32, 'formula', {color: P.white, a: ref});
+  const ratioA = .42 + .58 * b.fade('ratio');
+  g.tex(`\\rho_t = \\frac{\\textcolor{${P.green}}{\\pi_\\theta(a_t \\mid s_t)}}{\\textcolor{${P.cyan}}{\\pi_{\\text{old}}(a_t \\mid s_t)}}`, 1170, 312, 46, 'formula', {color: P.white, a: ratioA, write: mix(.5, 1, b.fade('ratio'))});
   line(g,694,593,1685,593,P.white,2,1,true);
   for(let i=0;i<16;i++)line(g,716+i*60,608,716+i*60,619,P.axis,2);
-  node(g,[old-82,649,164,78],'π_{old}',P.cyan,38);
+  g.glass([old-82,649,164,78],P.cyan);
+  g.tex('\\pi_{\\text{old}}', old, 688, 36, 'formula', {color: P.white});
   line(g,old,594,old,636,P.cyan,3);
   g.dot(old,593,11,P.cyan,1,true);
-  math(g,'π_{θ}',live,488,42);
+  g.tex('\\pi_\\theta', live, 488, 42, 'formula', {color: P.white});
   line(g,live,528,live,583,P.green,3);
   g.dot(live,593,11,P.green,1,true);
   line(g,old,544,live-21,544,P.gold,3,b.fade('ratio'),true);
@@ -105,29 +104,29 @@ export const region: Painter = (g,b) => {
   const dx=34+268*drift-227*bound,dy=-dx*.47;
   line(g,cx,cy,cx+dx,cy+dy,P.gold,4,1,true);
   g.dot(cx,cy,8,P.cyan,1,true);
-  math(g,'π_{old}',cx-48,cy+45,34);
+  g.tex('\\pi_{\\text{old}}', cx - 48, cy + 45, 34, 'formula', {color: P.white});
   g.dot(cx+dx,cy+dy,9,P.gold,1,true);
-  math(g,'π_{θ}',cx+dx+9,cy+dy-45,36);
+  g.tex('\\pi_\\theta', cx + dx + 9, cy + dy - 45, 36, 'formula', {color: P.white});
   const explode=b.fade('explode'),collapse=b.fade('collapse');
   [0,1,2].forEach(i=>{
     const x=1012+i*62,y=591-i*78;
     line(g,x,y,x+67+37*i,y-37-i*25,P.coral,3,explode*(1-.82*bound),true);
   });
-  math(g,'ρ_{t} → ∞',1471,346,53,explode*(1-.68*bound),P.coral);
-  math(g,'ρ_{t} → 0',1471,443,53,collapse*(1-.68*bound),P.coral);
-  math(g,'E [ KL(π_{old} ‖ π_{θ}) ] ≤ δ',1390,576,38,trust);
+  g.tex('\\rho_t \\to \\infty', 1471, 346, 48, 'formula', {color: P.coral, a: explode * (1 - .68 * bound)});
+  g.tex('\\rho_t \\to 0', 1471, 443, 48, 'formula', {color: P.coral, a: collapse * (1 - .68 * bound)});
+  g.tex('\\mathbb{E}\\!\\left[\\operatorname{KL}(\\pi_{\\text{old}} \\parallel \\pi_\\theta)\\right] \\le \\delta', 1390, 576, 36, 'formula', {color: P.white, a: trust, write: trust});
   line(g,235,706,1673,706,P.axis,1);
   const solve=b.fade('solve',2.4),turn=solve+b.fade('iterate',1.9);
   gear(g,365,787,56,.5*turn,.45+.55*solve);
   gear(g,455,791,43,-.64*turn,.45+.55*solve);
-  math(g,'H Δθ = g',780,788,44,.38+.62*solve);
+  g.tex('H\\,\\Delta\\theta = g', 780, 788, 42, 'formula', {color: P.white, a: .38 + .62 * solve});
   text(g,'约束优化',1331,788,34,.4+.6*solve);
 };
 
 export const clip: Painter = (g,b) => {
   anchors(g,b,[['heuristic','1 阶启发 · PPO-Clip Objective'],['positive','正向截断 · Clip at 1 + ε'],
     ['negative','负向截断 · Clip at 1 − ε']]);
-  math(g,'min ( ρ_{t} A_{t},   clip(ρ_{t}, 1 − ε, 1 + ε) A_{t} )',960,245,49,.48+.52*b.fade('minimum'));
+  g.tex('\\min\\!\\left(\\rho_t A_t,\\; \\operatorname{clip}(\\rho_t, 1 - \\varepsilon, 1 + \\varepsilon)\\, A_t\\right)', 960, 240, 42, 'formula', {color: P.white, a: .48 + .52 * b.fade('minimum'), write: mix(.5, 1, b.fade('minimum'))});
   g.path([[379,274],[379,289],[1541,289],[1541,274]],P.gold,1.5,.55,true);
   for(const [i,cx] of [573,1347].entries()){
     const pos=i===0, hue=pos?P.green:P.coral, ox=cx-309, end=cx+300;
@@ -136,7 +135,7 @@ export const clip: Painter = (g,b) => {
       const v=pos?Math.min(t,1):Math.max(t,-1);
       return [cx+t*116,cy+(pos?-1:1)*(104+v*38)];
     };
-    math(g,pos?'A_{t} > 0':'A_{t} < 0',cx,337,39);
+    g.tex(pos ? 'A_t > 0' : 'A_t < 0', cx, 337, 38, 'formula', {color: P.white});
     line(g,ox,cy,end,cy,P.white,2,1,true);
     line(g,ox,695,ox,379,P.white,2,1,true);
     // A dashed continuation shows exactly which part of the surrogate was discarded.
@@ -148,9 +147,9 @@ export const clip: Painter = (g,b) => {
       const x=cx+v*116;
       g.line([x,cy+9,x,701],P.axis,1,.65*band,false,true,true);
       line(g,x,710,x,723,P.gold,3);
-      math(g,['1 − ε','1','1 + ε'][j],x,766,30);
+      g.tex(['1 - \\varepsilon','1','1 + \\varepsilon'][j], x, 766, 30, 'formula', {color: P.white});
     });
-    math(g,'ρ_{t}',end-16,766,31);
+    g.tex('\\rho_t', end - 16, 766, 31, 'formula', {color: P.white});
     curve(g,t=>graph(mix(-2.15,k,t)),hue,5);
     curve(g,t=>graph(mix(k,2.15,t)),hue,5);
     const move=b.fade(pos?'right':'left',2.8);

@@ -37,7 +37,7 @@ export function confidence(g:Stage,b:Clock) {
   g.line([x,base,x,mix(base,y+52,probe)],P.gold,2,probe,false,false,true);
   g.dot(x,base,13,P.gold,probe,true);
   g.glass([1041,260,544,474],P.blue,.61);
-  math(g,'y = x',1313,349,51);
+  g.tex('y = x', 1313, 349, 48, 'formula', {color: P.white});
   g.text('理想校准',1313,423,27,'anchor');
   g.line([1080,475,1546,475],P.cyan,2,.76);
   math(g,'90%',1313,558,74,probe);

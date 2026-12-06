@@ -12,23 +12,22 @@ export function cancel(g: Stage, b: Clock) {
     const win = side === 0, x = win ? 527 : 1393, c = win ? P.green : P.coral;
     const suffix = win ? 'w' : 'l', active = on(b,win ? 'winner' : 'loser');
     g.glass([x-335,326,670,190],c,.56+.44*active);
-    math(g,'r(x, y_{'+suffix+'}) = β log',x-122,420,42);
-    fraction(g,x+136,420,185,'π_{'+suffix+'}','π_{ref,'+suffix+'}',37,c);
+    g.tex(`r(x, y_${suffix}) = \\beta\\log\\frac{\\pi_${suffix}}{\\pi_{\\text{ref}, ${suffix}}}`, x, 420, 38, 'formula', {color: P.white});
     g.text(win ? '胜出回答' : '落败回答',x,565,28,'anchor',{a:on(b,'pair')});
     const visible = partition * (1 - burst);
     const block = mix(x,960,subtract), y = mix(690,675,subtract);
     // Clear the type before the two identical plates occupy the same footprint.
     g.glass([block-139,y-47,278,94],P.purple,visible*(1-.42*subtract));
-    math(g,'+ β log Z(x)',block,y,38,visible*(1-subtract));
+    g.tex('+\\,\\beta\\log Z(x)', block, y, 36, 'formula', {color: P.white, a: visible * (1 - subtract)});
   }
-  math(g,'−',960,422,80,.35+.65*on(b,'subtract'));
+  g.tex('-', 960, 422, 68, 'formula', {color: P.white, a: .35 + .65 * on(b, 'subtract')});
   const dust = Math.sin(Math.PI*burst);
   for(let i=0;i<18;i++) {
     const phi=i*Math.PI*2/18, r=(40+12*(i%4))*burst;
     g.dot(960+r*Math.cos(phi),675+r*Math.sin(phi),2+i%3,P.gold,dust);
   }
-  math(g,'β [log (π_{w} / π_{ref,w}) − log (π_{l} / π_{ref,l})]',960,780,42,on(b,'collide',57));
-  math(g,'Z(x) = Σ_{y} π_{ref}(y|x) exp(r(x,y)/β)',960,800,32,on(b,'sum')*(1-on(b,'pair')));
+  g.tex('\\beta\\!\\left[\\log\\frac{\\pi_w}{\\pi_{\\text{ref}, w}} - \\log\\frac{\\pi_l}{\\pi_{\\text{ref}, l}}\\right]', 960, 774, 34, 'formula', {color: P.white, a: on(b, 'collide', 57), write: on(b, 'collide', 57)});
+  g.tex('Z(x) = \\sum_{y} \\pi_{\\text{ref}}(y \\mid x)\\exp\\!\\left(\\frac{r(x, y)}{\\beta}\\right)', 960, 796, 26, 'formula', {color: P.white, a: on(b, 'sum') * (1 - on(b, 'pair'))});
 }
 
 export function loss(g: Stage, b: Clock) {
@@ -36,15 +35,13 @@ export function loss(g: Stage, b: Clock) {
   const margin=on(b,'margin'), loss=on(b,'objective'), data=on(b,'offline');
   // A pair of probability terms feeds one margin, which feeds one scalar objective.
   g.glass([230,211,1460,108],P.cyan,.82);
-  math(g,'h(y) = log π_{θ}(y|x) − log π_{ref}(y|x)',960,265,47,.72+.28*on(b,'shift'));
+  g.tex('h(y) = \\log \\pi_\\theta(y \\mid x) - \\log \\pi_{\\text{ref}}(y \\mid x)', 960, 265, 42, 'formula', {color: P.white, a: .72 + .28 * on(b, 'shift'), write: mix(.5, 1, on(b, 'shift'))});
   g.line([960,341,960,380],P.cyan,3,margin,true);
   g.glass([433,403,1054,95],P.gold,.2+.8*margin);
-  math(g,'m = β [h(y_{w}) − h(y_{l})]',960,451,46,.4+.6*margin);
+  g.tex('m = \\beta\\,[h(y_w) - h(y_l)]', 960, 451, 42, 'formula', {color: P.white, a: .4 + .6 * margin, write: mix(.45, 1, margin)});
   g.line([960,519,960,553],P.gold,3,loss,true);
   g.glass([641,576,638,105],P.purple,.2+.8*loss);
-  math(g,'L',753,628,46,.4+.6*loss);
-  math(g,'DPO',793,647,20,.4+.6*loss);
-  math(g,'= −E [log σ(m)]',1006,628,43,.4+.6*loss);
+  g.tex('\\mathcal{L}_{\\text{DPO}} = -\\mathbb{E}[\\log \\sigma(m)]', 960, 628, 40, 'formula', {color: P.white, a: .4 + .6 * loss, write: mix(.45, 1, loss)});
   // Stored comparisons stream to the gradient step, with the winner on top.
   g.text('离线偏好对',378,715,25,'anchor',{a:data});
   for(let i=0;i<5;i++){
@@ -67,16 +64,16 @@ export function loss(g: Stage, b: Clock) {
 export function gradient(g: Stage, b: Clock) {
   anchors(g,b,[['open','错误加权 · Error Weight β σ(−m)'],['tie','打平半权 · Tie Weight β/2'],['reverse','反向重罚 · Strong Correction']]);
   g.glass([214,184,1492,100],P.purple,.78);
-  math(g,'β σ(−m) [∇ log π_{θ}(y_{w}|x) − ∇ log π_{θ}(y_{l}|x)]',960,234,42);
+  g.tex('\\beta\\,\\sigma(-m)\\!\\left[\\nabla \\log \\pi_\\theta(y_w \\mid x) - \\nabla \\log \\pi_\\theta(y_l \\mid x)\\right]', 960, 234, 38, 'formula', {color: P.white});
   const left=350, right=1505, base=747, height=359;
   const weight=(m:number)=>1/(1+Math.exp(m));
   const at=(m:number):[number,number]=>[mix(left,right,(m+5)/10),base-height*weight(m)];
   g.line([left,base,right+70,base],P.gloss,2,1,true,true);
   g.line([left,base,left,350],P.gloss,2,1,true,true);
-  math(g,'β',285,base-height,35);
-  math(g,'β/2',277,base-height/2,33);
-  math(g,'0',315,base,30);
-  math(g,'m',1629,base,34);
+  g.tex('\\beta', 285, base - height, 35, 'formula', {color: P.white});
+  g.tex('\\beta/2', 277, base - height / 2, 32, 'formula', {color: P.white});
+  g.tex('0', 315, base, 30, 'formula', {color: P.white});
+  g.tex('m', 1629, base, 34, 'formula', {color: P.white});
   g.line([left+1,base-height/2,at(0)[0],base-height/2],P.axis,1.5,1,false,false,true);
   trace(g,u=>at(-5+10*u),P.cyan,1,.86,5);
   const m=3.8 - 3.8*on(b,'tie',92) - 3.6*on(b,'reverse',91);
@@ -85,9 +82,9 @@ export function gradient(g: Stage, b: Clock) {
   g.dot(x,y,16,P.white,1,true);
   g.dot(x,y,12,P.gold);
   const gap=44, y2=815;
-  math(g,'m >> 0',at(3.8)[0],y2,31,on(b,'positive'));
-  math(g,'m = 0',at(0)[0],y2,31,on(b,'tie'));
-  math(g,'m < 0',at(-3.6)[0],y2,31,on(b,'reverse'));
+  g.tex('m \\gg 0', at(3.8)[0], y2, 31, 'formula', {color: P.white, a: on(b, 'positive')});
+  g.tex('m = 0', at(0)[0], y2, 31, 'formula', {color: P.white, a: on(b, 'tie')});
+  g.tex('m < 0', at(-3.6)[0], y2, 31, 'formula', {color: P.white, a: on(b, 'reverse')});
   const push=on(b,'push');
   g.line([right+gap,494,right+gap,494-79*weight(m)],P.green,5,push,true);
   g.line([right+gap+60,494,right+gap+60,494+79*weight(m)],P.coral,5,push,true);
