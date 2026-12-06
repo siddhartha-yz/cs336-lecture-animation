@@ -147,6 +147,12 @@ export function frameBox(
   g.rect(box, line, st, clamp(a), main, dashed);
 }
 
+/** Smoothly interpolate between two Bounds rectangles for gliding Manim focus frames. */
+export function lerpBox(a: Bounds, b: Bounds, t: number): Bounds {
+  const u = clamp(t);
+  return [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u), mix(a[3], b[3], u)];
+}
+
 /** Polyline of a circular arc (radians, 0 = +x, clockwise on screen). */
 export function arc(cx: number, cy: number, r: number, a0: number, a1: number, n = 48): XY[] {
   return Array.from({length: n + 1}, (_, i) => {
@@ -256,15 +262,16 @@ export function matteGear(
     pts.push([cx + rRoot * Math.cos(q + step * 0.66), cy + rRoot * Math.sin(q + step * 0.66)]);
   }
   g.poly(pts, {fill: color, line: color, st: 1.8, a: clamp(a), fillAlpha: clamp(fillAlpha), main});
-  // Spokes visibly convey rotation
-  const rHub = rInner * 0.34;
+  // Annular spokes connect central label hub to toothed rim (visibly rotate without crossing hub text)
+  const rSpoke0 = rInner + 2;
+  const rSpoke1 = Math.max(rSpoke0 + 4, rRoot - 2);
   for (let i = 0; i < spokes; i++) {
     const q = angle + (i / spokes) * 2 * Math.PI;
     g.line(
-      [cx + rHub * Math.cos(q), cy + rHub * Math.sin(q), cx + rInner * Math.cos(q), cy + rInner * Math.sin(q)],
+      [cx + rSpoke0 * Math.cos(q), cy + rSpoke0 * Math.sin(q), cx + rSpoke1 * Math.cos(q), cy + rSpoke1 * Math.sin(q)],
       color,
       1.6,
-      0.55 * clamp(a),
+      0.62 * clamp(a),
     );
   }
   g.poly(arc(cx, cy, rInner, 0, 2 * Math.PI, 40).slice(0, -1), {
@@ -272,7 +279,7 @@ export function matteGear(
     line: color,
     st: 1.5,
     a: clamp(a),
-    fillAlpha: 0.78,
+    fillAlpha: 0.86,
     main: false,
   });
 }

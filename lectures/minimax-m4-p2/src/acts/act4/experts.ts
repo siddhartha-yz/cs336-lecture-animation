@@ -4,7 +4,7 @@
 // 11. delta_hot_switching_and_blocking_fig24_paper (Warm #F2F1EC .paper() Card #2)
 // 12. scheduling_to_bidirectional_coopt_bridge (ZERO chapter/act meta-text!)
 // Pure 3Blue1Brown matte vector aesthetic on #000000 (and #F2F1EC on Scene 11).
-import {drawGrid3D, drawSurfaces3D, makeCam3D} from '../../cinema3d';
+import {drawSurfaces3D, makeCam3D} from '../../cinema3d';
 import {
   P,
   axesGrid,
@@ -118,46 +118,23 @@ export const checkpointServicePlane: Draw = (g, b) => {
     },
   ]);
 
-  // Crisp perimeter frames on each 3D tier.
-  drawGrid3D(g, cam, {
-    xRange: [-1.55, 1.55],
-    yRange: [-1.15, 1.15],
-    z: -1.05,
-    stepX: 1.55,
-    stepY: 1.15,
-    color: P.blue,
-    borderColor: P.white,
-    a: aFS * 0.2,
-    borderAlpha: aFS * 0.72,
-    st: 1.0,
-    main: true,
-  });
-  drawGrid3D(g, cam, {
-    xRange: [-1.32, 1.32],
-    yRange: [-0.98, 0.98],
-    z: 0.0,
-    stepX: 1.32,
-    stepY: 0.98,
-    color: P.lightCyan,
-    borderColor: P.white,
-    a: aPool * 0.22,
-    borderAlpha: aPool * 0.78,
-    st: 1.0,
-    main: true,
-  });
-  drawGrid3D(g, cam, {
-    xRange: [-1.08, 1.08],
-    yRange: [-0.82, 0.82],
-    z: 1.05,
-    stepX: 1.08,
-    stepY: 0.82,
-    color: P.green,
-    borderColor: P.white,
-    a: aHBM * 0.24,
-    borderAlpha: aHBM * 0.84,
-    st: 1.0,
-    main: true,
-  });
+  // Crisp 4-corner perimeter outline on each 3D tier (using g.path — zero interior crosshairs hitting the hub!).
+  const tierBorder = (rx3: number, ry3: number, z3: number, aBorder: number) => {
+    const corners: XY[] = [
+      [-rx3, -ry3],
+      [rx3, -ry3],
+      [rx3, ry3],
+      [-rx3, ry3],
+      [-rx3, -ry3],
+    ].map(([ux, uy]) => {
+      const p = cam.project([ux, uy, z3]);
+      return [p.x, p.y] as XY;
+    });
+    g.path(corners, P.white, 1.15, aBorder, true);
+  };
+  tierBorder(1.55, 1.15, -1.05, aFS * 0.72);
+  tierBorder(1.32, 0.98, 0.0, aPool * 0.78);
+  tierBorder(1.08, 0.82, 1.05, aHBM * 0.84);
 
   // Clean tier labels projected right beside each 3D plane's front-right corner.
   const pFS = cam.project([1.62, -0.95, -1.05]);
@@ -167,27 +144,35 @@ export const checkpointServicePlane: Draw = (g, b) => {
   ink(g, 'DRAM + SSD Pool', pPool.x + 14, pPool.y, 21, aPool, P.lightCyan, 'left', 'anchor', 700);
   ink(g, 'Accelerator HBM', pHBM.x + 14, pHBM.y, 21, aHBM, P.green, 'left', 'anchor', 700);
 
-  // ── Central Vertical Format Converter Pipe piercing all 3 planes ────────
+  // ── Central Vertical Format Converter Pipe (split cleanly at hub outer borders — ZERO line-thru!) ──
   const pTop = cam.project([0, 0, 1.35]);
   const pMid = cam.project([0, 0, 0.0]);
   const pBot = cam.project([0, 0, -1.25]);
-  g.line([pBot.x, pBot.y, pTop.x, pTop.y], P.gold, 2.4, aConv * 0.9, true);
-  g.line([pTop.x, pTop.y, pBot.x, pBot.y], P.gold, 2.4, aConv * 0.9, true);
-
-  // Crisp matte Format Converter hub centered on the unified pipe.
-  const hubW = 248;
+  const hubW = 280;
   const hubH = 82;
+  const hubTop = pMid.y - hubH * 0.5 - 6;
+  const hubBot = pMid.y + hubH * 0.5 + 6;
+
+  // Upper vertical pipe (hub outer top -> Accelerator HBM)
+  g.line([pMid.x, hubTop, pTop.x, pTop.y], P.gold, 2.4, aConv * 0.9, true);
+  g.line([pTop.x, pTop.y, pMid.x, hubTop], P.gold, 2.4, aConv * 0.9, true);
+  // Lower vertical pipe (Filesystem -> hub outer bottom)
+  g.line([pBot.x, pBot.y, pMid.x, hubBot], P.gold, 2.4, aConv * 0.9, true);
+  g.line([pMid.x, hubBot, pBot.x, pBot.y], P.gold, 2.4, aConv * 0.9, true);
+
+  // Crisp matte Format Converter hub centered between upper & lower pipes.
   matteBox(g, [pMid.x - hubW * 0.5, pMid.y - hubH * 0.5, hubW, hubH], P.bg, aConv, {
-    fillA: 0.94,
+    fillA: 0.96,
     line: P.gold,
     st: 2.0,
     main: true,
   });
   ink(g, 'Checkpoint Service', pMid.x, pMid.y - 14, 22, aConv, P.gold, 'center', 'anchor', 700);
-  ink(g, 'Format Converter · 格式转换', pMid.x, pMid.y + 18, 20, aConv * 0.9, P.white);
+  ink(g, 'Format Converter', pMid.x, pMid.y + 18, 20, aConv * 0.92, P.white);
 
-  // Top centered concise label (floating cleanly, zero header rule!).
-  ink(g, 'Unified Checkpoint Service · 统一存储与格式转换平面', 960, 96, 28, env * 0.92, P.white, 'center', 'anchor', 700);
+  // Top centered concise label (stacked bilingual, zero middots!).
+  ink(g, 'Unified Checkpoint Service', 960, 88, 28, env * 0.94, P.white, 'center', 'anchor', 700);
+  ink(g, '统一存储与格式转换平面', 960, 124, 20, env * 0.72, P.gloss);
 
   // ── Left Endpoint: Trainer (x = 125..365) ───────────────────────────────
   const aEnd = env * mix(0.65, 1, Math.max(mismatchBeat, convBeat));
@@ -204,19 +189,19 @@ export const checkpointServicePlane: Draw = (g, b) => {
   ink(g, 'OPD Experts', 1678, 574, 24, aEnd, P.white, 'center', 'anchor', 700);
   ink(g, 'Expert Shards', 1678, 610, 20, aEnd * 0.9, P.white);
 
-  // Clean horizontal flow pipes connecting Trainer -> Format Converter -> Rollout / OPD.
+  // Clean horizontal flow pipes stopping cleanly outside the hub outer borders.
   const pIn: XY[] = [
     [355, 438],
-    [pMid.x - hubW * 0.5 - 4, pMid.y],
+    [pMid.x - hubW * 0.5 - 6, pMid.y],
   ];
   const pOutTop: XY[] = [
-    [pMid.x + hubW * 0.5 + 4, pMid.y - 14],
+    [pMid.x + hubW * 0.5 + 6, pMid.y - 14],
     [1465, pMid.y - 14],
     [1465, 288],
     [1563, 288],
   ];
   const pOutBot: XY[] = [
-    [pMid.x + hubW * 0.5 + 4, pMid.y + 14],
+    [pMid.x + hubW * 0.5 + 6, pMid.y + 14],
     [1465, pMid.y + 14],
     [1465, 588],
     [1563, 588],
@@ -235,15 +220,16 @@ export const checkpointServicePlane: Draw = (g, b) => {
     matteDot(g, pIn, cycle(f, 84, 0.0), P.orange, env * unifiedOn, 5.2);
     matteDot(g, pOutTop, cycle(f, 92, 0.3), P.cyan, env * unifiedOn, 5.2);
     matteDot(g, pOutBot, cycle(f, 92, 0.7), P.magenta, env * unifiedOn, 5.2);
-    matteDot(g, [[pBot.x, pBot.y], [pTop.x, pTop.y]], cycle(f, 104, 0.5), P.gold, env * unifiedOn, 4.8);
+    matteDot(g, [[pBot.x, pBot.y], [pMid.x, hubBot]], cycle(f, 88, 0.25), P.gold, env * unifiedOn, 4.6);
+    matteDot(g, [[pMid.x, hubTop], [pTop.x, pTop.y]], cycle(f, 88, 0.75), P.gold, env * unifiedOn, 4.6);
   }
 
-  // Quiet bottom caption when incompatible layouts are mentioned (@744..1060), fading out smoothly.
-  ink(g, 'Incompatible Tensor Layouts · 异构张量布局失配', 960, 816, 22, env * mismatchBeat, P.coral);
-  ink(g, 'Weight Sync  ·  Expert Swap  ·  Recovery Pull', 960, 816, 22, env * ramp(f, 1850, 38), P.lightCyan);
+  // Quiet bottom caption when incompatible layouts are mentioned (@744..1060), zero middots!
+  ink(g, 'Incompatible Tensor Layouts', 960, 816, 22, env * mismatchBeat, P.coral, 'center', 'anchor', 700);
+  ink(g, 'Weight Sync   /   Expert Swap   /   Recovery Pull', 960, 816, 22, env * ramp(f, 1840, 38), P.lightCyan);
 };
 
-// ── Scene 10 · mopd_40_experts_time_multiplex_fig23 (2154f, stable=[997, 1831]) ──
+// ── Scene 10 · mopd_40_experts_time_multiplex_fig23 (2300f, stable=[1065, 1955]) ──
 export const mopd40ExpertsFig23: Draw = (g, b) => {
   const f = b.frame;
   const env = b.intro(0.45);
@@ -251,17 +237,17 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
 
   cite(g, 'Fig 23', env);
 
-  // Beats:
-  // >40 vertical-domain experts with skewed distribution: @414..672
-  // Dedicated pools waste idle silicon: @738..1062
-  // Time-multiplexing on shared Expert Nodes: @1128..1446
-  // 3T checkpoint from filesystem >100 s -> RDMA pool <10 s: @1500..2112
+  // Beats synced to realigned 2300f word timings:
+  // >40 vertical-domain experts with skewed distribution: @462..726
+  // Dedicated pools waste idle silicon: @744..1140
+  // Time-multiplexing on shared Expert Nodes: @1158..1500
+  // 3T checkpoint from filesystem >100 s -> RDMA pool <10 s: @1524..2238
   const idleOn = ramp(f, 740, 40) * fall(f, 1140, 44);
-  const muxOn = ramp(f, 1135, 48);
-  const latPhase = ramp(f, 1485, 40);
+  const muxOn = ramp(f, 1140, 48);
+  const latPhase = ramp(f, 1510, 40);
 
-  const aLeft = env * spot(fall(f, 1485, 40), 0.42);
-  const aRight = env * spot(latPhase, 0.34);
+  const aLeft = env * spot(fall(f, 1510, 40), 0.38);
+  const aRight = env * spot(latPhase, 0.32);
 
   // ── LEFT APPARATUS: Fig 23 Skewed >40 Experts Histogram -> Time-Multiplex Collapse ──
   const hx0 = 135;
@@ -270,7 +256,7 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
   const hH = 335;
   const hCx = hx0 + hW * 0.5;
 
-  ink(g, '>40 Vertical Experts · Skewed Traffic', hCx, 112, 27, aLeft, P.white, 'center', 'anchor', 700);
+  ink(g, '>40 Vertical Experts (Skewed Traffic)', hCx, 112, 27, aLeft, P.white, 'center', 'anchor', 700);
   axesGrid(g, hx0, hy0, hW, hH, 4, aLeft);
   ink(g, 'Traffic', hx0 + 12, hy0 - hH - 16, 20, aLeft * 0.72, P.gloss, 'left');
 
@@ -304,10 +290,11 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
 
   // Idle Silicon callout during dedicated-pool beat (@740..1140)
   if (idleOn > 0.01) {
-    ink(g, 'Idle Dedicated Silicon · 算力空转', hx0 + hW * 0.62, hy0 - hH * 0.52, 23, aLeft * idleOn, P.coral, 'center', 'anchor', 700);
+    ink(g, 'Idle Dedicated Silicon', hx0 + hW * 0.62, hy0 - hH * 0.54, 23, aLeft * idleOn, P.coral, 'center', 'anchor', 700);
+    ink(g, '算力空转', hx0 + hW * 0.62, hy0 - hH * 0.44, 20, aLeft * idleOn * 0.88, P.coral);
   }
 
-  // Compact Time-Multiplexed Shared Expert Pool ribbon below histogram (y = 602..694)
+  // Compact Time-Multiplexed Shared Expert Pool ribbon below histogram (y = 604..682)
   const muxY = 604;
   const muxH = 78;
   const muxX = hx0 + 22;
@@ -332,9 +319,11 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
     ink(g, sLbl, curX + (sw - 4) * 0.5, muxY + muxH * 0.52, 20, aLeft * mix(0.3, 1, muxOn), sCol === P.magenta || sCol === P.blue ? P.white : P.bg, 'center', 'anchor', 700);
     curX += sw;
   }
-  ink(g, 'Time-Multiplexed Shared Expert Pool · 时分复用', hCx, muxY + muxH + 34, 22, aLeft * mix(0.38, 1, muxOn), P.green, 'center', 'anchor', 700);
+  surround(g, [muxX - 6, muxY - 6, muxW + 8, muxH + 12], P.gold, aLeft * muxOn * fall(f, 1510, 40) * 0.85, 1.5, false);
+  ink(g, 'Time-Multiplexed Shared Expert Pool', hCx, muxY + muxH + 34, 22, aLeft * mix(0.38, 1, muxOn), P.green, 'center', 'anchor', 700);
+  ink(g, '时分复用', hCx, muxY + muxH + 64, 20, aLeft * mix(0.32, 0.86, muxOn), P.gloss);
 
-  // ── RIGHT APPARATUS: Dramatic 2-Bar 3T Weight Swap Latency Drop (x=1240..1800) ──
+  // ── RIGHT APPARATUS: Dramatic 2-Bar 3T Weight Swap Latency Drop (x=1245..1795) ──
   const rx0 = 1245;
   const rW = 550;
   const ry0 = 682;
@@ -348,8 +337,8 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
   mono(g, '100 s', rx0 - 12, ry0 - 400, 20, aRight * 0.75, P.gloss, 'right');
   mono(g, '50 s', rx0 - 12, ry0 - 200, 20, aRight * 0.75, P.gloss, 'right');
 
-  const fsGrow = Math.max(0.25, ramp(f, 1510, 56));
-  const rdmaGrow = Math.max(0.25, ramp(f, 1810, 56));
+  const fsGrow = Math.max(0.25, ramp(f, 1620, 56));
+  const rdmaGrow = Math.max(0.25, ramp(f, 1930, 56));
   const barW = 152;
   const fsX = rx0 + 78;
   const rdmaX = rx0 + 322;
@@ -357,17 +346,17 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
   // Bar 1: Filesystem (>100 s, tall matte coral)
   const fsH = 408 * fsGrow;
   matteBox(g, [fsX, ry0 - fsH, barW, fsH], P.coral, aRight, {fillA: 0.84, line: P.white, st: 1.3, main: true});
-  ink(g, '>100 s', fsX + barW * 0.5, ry0 - fsH - 28, 30, aRight * fsGrow, P.coral, 'center', 'anchor', 700);
+  ink(g, '>100 s', fsX + barW * 0.5, ry0 - 408 - 28, 30, aRight * ramp(f, 1680, 28), P.coral, 'center', 'anchor', 700);
   ink(g, 'Filesystem', fsX + barW * 0.5, ry0 + 34, 22, aRight, P.white, 'center', 'anchor', 700);
 
   // Bar 2: RDMA Preloaded Pool (<10 s, razor-compact matte green!)
   const rdmaH = 38 * rdmaGrow;
   matteBox(g, [rdmaX, ry0 - rdmaH, barW, rdmaH], P.green, aRight, {fillA: 0.88, line: P.white, st: 1.3, main: true});
-  ink(g, '<10 s', rdmaX + barW * 0.5, ry0 - rdmaH - 30, 34, aRight * rdmaGrow, P.gold, 'center', 'anchor', 700);
+  ink(g, '<10 s', rdmaX + barW * 0.5, ry0 - 38 - 30, 34, aRight * ramp(f, 1985, 28), P.gold, 'center', 'anchor', 700);
   ink(g, 'RDMA Pool', rdmaX + barW * 0.5, ry0 + 34, 22, aRight, P.green, 'center', 'anchor', 700);
 
   // Crisp sweeping curved drop arrow from >100 s down to <10 s!
-  const dropOn = ramp(f, 1940, 44);
+  const dropOn = ramp(f, 2060, 44);
   if (dropOn > 0.01) {
     g.bezier(
       [fsX + barW + 10, ry0 - fsH + 20],
@@ -381,7 +370,7 @@ export const mopd40ExpertsFig23: Draw = (g, b) => {
   }
 };
 
-// ── Scene 11 · delta_hot_switching_and_blocking_fig24_paper (2258f, stable=[1038, 1919]) ──
+// ── Scene 11 · delta_hot_switching_and_blocking_fig24_paper (2326f, stable=[1069, 1977]) ──
 // WARM #F2F1EC .paper() CARD #2 (Sole paper card in this part — museum-grade clean academic figure!)
 export const deltaBlockingPaperFig24: Draw = (g, b) => {
   const f = b.frame;
@@ -391,29 +380,29 @@ export const deltaBlockingPaperFig24: Draw = (g, b) => {
   // Warm museum paper sheet with generous >= 60px interior margins (w = 88.3%, h = 84.0% <= 86%).
   g.paper([112, 72, 1696, 748], env);
 
-  // Quiet academic running reference inside top-right paper edge (dark muted ink, NO pill!).
-  g.text('MiniMax-M4 §6.4.1 · Fig 24', 1748, 114, 18, 'source', {
+  // Quiet academic running reference inside top-right paper edge (dark muted ink, NO pill, NO middot!).
+  g.text('MiniMax-M4 §6.4.1, Fig 24', 1748, 114, 18, 'source', {
     a: env * 0.72,
     color: P.axis,
     align: 'right',
     font: 'math',
   });
 
-  // Beats:
-  // Fig 24a Normal Mode: @618..924
-  // Fig 24b Blocking Mode: @990..1386
-  // Delta-Based Expert Hot-Switching (1%–10% deltas, on-chip decompress): @1476..2190
-  const sNorm = ramp(f, 595, 34) * fall(f, 975, 36);
-  const sBlock = ramp(f, 975, 34) * fall(f, 1455, 36);
-  const sDelta = ramp(f, 1455, 36);
-  const introA = fall(f, 595, 34) * 0.78;
+  // Beats synced to realigned 2326f word timings:
+  // Fig 24a Normal Mode: @636..942
+  // Fig 24b Blocking Mode: @996..1422
+  // Delta-Based Expert Hot-Switching (1%–10% deltas, on-chip decompress): @1452..2262
+  const sNorm = ramp(f, 610, 34) * fall(f, 975, 36);
+  const sBlock = ramp(f, 975, 34) * fall(f, 1445, 36);
+  const sDelta = ramp(f, 1445, 36);
+  const introA = fall(f, 610, 34) * 0.78;
 
   const aNorm = env * spot(Math.max(introA, sNorm, sDelta * 0.45), 0.34);
   const aBlock = env * spot(Math.max(introA, sBlock, sDelta * 0.45), 0.34);
   const aDelta = env * spot(Math.max(introA * 0.5, sDelta), 0.34);
 
-  // Crisp academic figure header on paper (dark ink P.bg!).
-  ink(g, 'Fig 24 · Expert Scheduling Modes & Delta-Based Hot-Switching', 174, 116, 26, env * 0.94, P.bg, 'left', 'anchor', 700);
+  // Crisp academic figure header on paper (dark ink P.bg, zero middots!).
+  ink(g, 'Fig 24: Expert Scheduling Modes & Delta Hot-Switching', 174, 116, 26, env * 0.94, P.bg, 'left', 'anchor', 700);
 
   // Crisp thin horizontal rule separating Upper (Fig 24a/b) and Lower (Delta Hot-Switching).
   g.line([174, 464, 1746, 464], P.axis, 1.0, env * 0.45);
@@ -421,12 +410,12 @@ export const deltaBlockingPaperFig24: Draw = (g, b) => {
   g.line([960, 154, 960, 440], P.axis, 1.0, env * 0.35);
 
   // ── UPPER LEFT: Fig 24a · Normal Mode (Max-Queue Swap, x = 174..920) ────
-  ink(g, '(a) Normal Mode · Max-Queue Swap', 178, 176, 23, aNorm, P.bg, 'left', 'anchor', 700);
+  ink(g, '(a) Normal Mode: Max-Queue Swap', 178, 176, 23, aNorm, P.bg, 'left', 'anchor', 700);
 
   // Clean horizontal candidate queue bars on paper (dark axis + matte bars)
   const qX0 = 290;
-  const qGrow = Math.max(0.3, ramp(f, 640, 56));
-  const swapArrowA = ramp(f, 760, 40);
+  const qGrow = Math.max(0.3, ramp(f, 650, 56));
+  const swapArrowA = ramp(f, 770, 40);
 
   // Active expert queue (short)
   ink(g, 'Active', 274, 246, 21, aNorm, P.blue, 'right', 'anchor', 700);
@@ -450,11 +439,13 @@ export const deltaBlockingPaperFig24: Draw = (g, b) => {
   });
 
   // ── UPPER RIGHT: Fig 24b · Blocking Mode (Preemptive FIFO Unblock, x=1000..1746) ──
-  ink(g, '(b) Blocking Mode · Preemptive FIFO Unblock', 1004, 176, 23, aBlock, P.bg, 'left', 'anchor', 700);
+  ink(g, '(b) Blocking Mode: Preemptive FIFO Unblock', 1004, 176, 23, aBlock, P.bg, 'left', 'anchor', 700);
 
   // Mini Windowed FIFO strip on paper: Head trajectory blocked on Expert E_h!
   const bX0 = 1018;
-  const unblockU = ramp(f, 1260, 56);
+  const unblockU = ramp(f, 1295, 56);
+  const blockedLblA = aBlock * fall(f, 1290, 24); // reaches 0 at f=1314
+  const unblockedLblA = aBlock * ramp(f, 1326, 24); // starts at f=1326 (12f clean gap — ZERO overlap!)
   const headW = 450;
 
   // Head-of-Window bar smoothly cross-fading coral (blocked) -> green (unblocked!)
@@ -464,8 +455,8 @@ export const deltaBlockingPaperFig24: Draw = (g, b) => {
     st: 1.3,
     main: true,
   });
-  ink(g, 'Head-of-Window (Blocked)', bX0 + headW * 0.5, 244, 20, aBlock * (1 - unblockU), P.white, 'center', 'anchor', 700);
-  ink(g, 'Head Unblocked · 队首疏通', bX0 + headW * 0.5, 244, 20, aBlock * unblockU, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Head-of-Window (Blocked)', bX0 + headW * 0.5, 244, 20, blockedLblA, P.white, 'center', 'anchor', 700);
+  ink(g, 'Head Unblocked', bX0 + headW * 0.5, 244, 20, unblockedLblA, P.bg, 'center', 'anchor', 700);
 
   // Thin dark-coral highlight frame around head bar
   surround(g, [bX0 - 6, 216, headW + 12, 54], P.coral, aBlock * (1 - unblockU * 0.7), 1.5, false, true);
@@ -499,12 +490,13 @@ export const deltaBlockingPaperFig24: Draw = (g, b) => {
     g.line([bX0 + headW + 12, 243, exX - 8, 282], P.coral, 2.2, aBlock * preOn, true);
     ink(g, 'Preempt', 1508, 222, 20, aBlock * preOn, P.coral, 'center', 'anchor', 700);
   }
-  ink(g, 'Pipeline Unblocked · 整条流水线打通', 1375, 422, 21, aBlock * mix(0.4, 1, unblockU), P.green, 'center', 'anchor', 700);
+  ink(g, 'Pipeline Unblocked', 1375, 422, 21, aBlock * mix(0.4, 1, unblockU), P.green, 'center', 'anchor', 700);
 
   // ── LOWER HALF: Delta-Based Expert Hot-Switching (y = 488..792) ─────────
-  ink(g, 'Delta-Based Expert Hot-Switching · 增量专家热切换', 178, 504, 24, aDelta, P.bg, 'left', 'anchor', 700);
+  ink(g, 'Delta-Based Expert Hot-Switching', 178, 504, 24, aDelta, P.bg, 'left', 'anchor', 700);
+  ink(g, '增量专家热切换', 1742, 504, 20, aDelta * 0.78, P.axis, 'right');
 
-  // Clean dark-ink LaTeX equation centered on paper (write 1540..1590: 0 at stable=1038, 1 at stable=1919!)
+  // Clean dark-ink LaTeX equation centered on paper (write 1540..1590: 0 at stable=1069, 1 at stable=1977!)
   const deltaWrite = ramp(f, 1540, 50);
   if (deltaWrite > 0.004) {
     tex(
@@ -558,7 +550,7 @@ export const deltaBlockingPaperFig24: Draw = (g, b) => {
   tex(g, `${col(P.white, 'W_k')}`, 1553, dy + 66, 26, {a: aDelta, color: P.white, write: 1});
 };
 
-// ── Scene 12 · scheduling_to_bidirectional_coopt_bridge (2204f, stable=[1032, 1873]) ──
+// ── Scene 12 · scheduling_to_bidirectional_coopt_bridge (2197f, stable=[1029, 1867]) ──
 // ZERO explicit chapter/part/act transition labels — pure causal evolution from Role Allocation -> Bidirectional Artifacts!
 export const bidirectionalCooptBridge: Draw = (g, b) => {
   const f = b.frame;
@@ -566,16 +558,16 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
   if (env <= 0.002) return;
 
   // Beats:
-  // Separate phases sharing hardware leaves performance on the table: @564..912
-  // Both sides operate on exact same trajectories: @972..1110
+  // Separate phases sharing hardware leaves performance on the table: @576..918
+  // Both sides operate on exact same trajectories: @990..1116
   // 4 structural artifacts:
-  //   1. prefix call trees @1338
-  //   2. expert routing heatmaps @1440
-  //   3. speculative draft rejections @1548
-  //   4. vision embeddings @1668
-  // Bidirectional co-optimization, fault tolerance, AFlow: @1770..2148
-  const wallFade = fall(f, 920, 56);
-  const cooptOn = ramp(f, 950, 52);
+  //   1. prefix call trees @1332
+  //   2. expert routing heatmaps @1434
+  //   3. speculative draft rejections @1536
+  //   4. vision embeddings @1656
+  // Bidirectional co-optimization, fault tolerance, AFlow: @1830..2136
+  const wallFade = fall(f, 900, 36); // reaches 0 at f=936
+  const cooptOn = ramp(f, 952, 44); // starts at f=952 (16f clean gap!)
   const art1On = ramp(f, 1320, 38);
   const art2On = ramp(f, 1425, 38);
   const art3On = ramp(f, 1535, 38);
@@ -597,33 +589,48 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
   ink(g, 'Trainer', rx + nodeW * 0.5, nodeY + 185, 32, env, P.bg, 'center', 'anchor', 700);
   ink(g, '策略优化', rx + nodeW * 0.5, nodeY + 230, 22, env * 0.9, P.bg);
 
-  // Early "Separate Phases" dashed barrier cleanly dissolving as co-optimization opens!
+  // Early "Separate Phases" dashed barrier cleanly dissolving before co-optimization header enters!
   if (wallFade > 0.01) {
     g.line([960, 175, 960, 710], P.axis, 1.6, env * wallFade * 0.78, false, false, true);
-    ink(g, 'Separate Phases · 分离阶段共享硬件', 960, 136, 24, env * wallFade * 0.9, P.gloss);
+    ink(g, 'Separate Phases', 960, 114, 26, env * wallFade * 0.92, P.gloss, 'center', 'anchor', 700);
+    ink(g, '分离阶段共享硬件', 960, 148, 20, env * wallFade * 0.76, P.gloss);
   }
   if (cooptOn > 0.01) {
-    ink(g, 'Same Trajectories · Shared Structural Artifacts', 960, 114, 27, env * cooptOn, P.white, 'center', 'anchor', 700);
+    ink(g, 'Same Trajectories, Shared Structural Artifacts', 960, 114, 27, env * cooptOn, P.white, 'center', 'anchor', 700);
   }
 
   // ── 4 Crisp Geometric Artifacts Flowing Across Pure Black (y = 225, 365, 505, 645) ──
+  // Tracks break cleanly around each geometric motif, and labels sit 26px ABOVE / BELOW the line (ZERO line-thru!).
   const xStart = lx + nodeW + 24;
   const xEnd = rx - 24;
   const cx = 960;
+  const iconLeft = cx - 140;
+  const iconRight = cx + 40;
 
-  // Helper for each artifact track
   const track = (y: number, colT: string, aTrack: number, phaseOffset: number) => {
-    g.line([xStart, y, xEnd, y], colT, 1.6, aTrack * 0.78, true);
+    g.line([xStart, y, iconLeft, y], colT, 1.6, aTrack * 0.78, false);
+    g.line([iconRight, y, xEnd, y], colT, 1.6, aTrack * 0.78, true);
     matteDot(
       g,
       [
         [xStart, y],
-        [xEnd, y],
+        [iconLeft, y],
       ],
-      cycle(f, 115, phaseOffset),
+      cycle(f, 82, phaseOffset),
       colT,
       aTrack,
-      5.0,
+      4.8,
+    );
+    matteDot(
+      g,
+      [
+        [iconRight, y],
+        [xEnd, y],
+      ],
+      cycle(f, 92, (phaseOffset + 0.5) % 1),
+      colT,
+      aTrack,
+      4.8,
     );
   };
 
@@ -649,7 +656,8 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
     g.dot(nx, ny, 6.2, P.cyan, a1, true);
     g.dot(nx, ny, 2.4, P.white, a1);
   }
-  ink(g, 'Prefix Trees · 前缀调用树', cx + 56, 226, 22, a1, P.cyan, 'left', 'anchor', 700);
+  ink(g, 'Prefix Trees', cx + 58, 198, 22, a1, P.cyan, 'left', 'anchor', 700);
+  ink(g, '前缀调用树', cx + 58, 252, 20, a1 * 0.85, P.gloss, 'left');
 
   // Artifact 2 (y = 365): Expert Routing Heatmap (crisp 5x3 matte grid!)
   const a2 = env * mix(0.24, 1, art2On);
@@ -671,7 +679,8 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
       });
     }
   }
-  ink(g, 'Token Routes · 专家路由热图', cx + 56, 366, 22, a2, P.magenta, 'left', 'anchor', 700);
+  ink(g, 'Token Routes', cx + 58, 338, 22, a2, P.magenta, 'left', 'anchor', 700);
+  ink(g, '专家路由热图', cx + 58, 392, 20, a2 * 0.85, P.gloss, 'left');
 
   // Artifact 3 (y = 505): Speculative Draft Anchors (4 accepted green tiles + 1 coral rejection anchor!)
   const a3 = env * mix(0.24, 1, art3On);
@@ -688,7 +697,8 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
     });
   }
   surround(g, [daX + 3 * 30 - 4, daY - 4, 32, 42], P.gold, a3, 1.5, false);
-  ink(g, 'Draft Anchors · 投机草稿锚点', cx + 56, 506, 22, a3, P.gold, 'left', 'anchor', 700);
+  ink(g, 'Draft Anchors', cx + 58, 478, 22, a3, P.gold, 'left', 'anchor', 700);
+  ink(g, '投机草稿锚点', cx + 58, 532, 20, a3 * 0.85, P.gloss, 'left');
 
   // Artifact 4 (y = 645): Cached Vision Embeddings (4 image patches folding into compact vector!)
   const a4 = env * mix(0.24, 1, art4On);
@@ -707,7 +717,8 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
   }
   g.line([veX + 56, 645, veX + 86, 645], P.white, 1.6, a4, true);
   matteBox(g, [veX + 94, 631, 48, 28], P.green, a4, {fillA: 0.86, line: P.white, st: 1.15, main: true});
-  ink(g, 'Vision Embeds · 视觉嵌入缓存', cx + 56, 646, 22, a4, P.green, 'left', 'anchor', 700);
+  ink(g, 'Vision Embeds', cx + 58, 618, 22, a4, P.green, 'left', 'anchor', 700);
+  ink(g, '视觉嵌入缓存', cx + 58, 672, 20, a4 * 0.85, P.gloss, 'left');
 
   // ── Lower Sweeping Bidirectional Return Arc (Trainer -> Rollout) ────────
   if (returnOn > 0.01) {
@@ -722,6 +733,6 @@ export const bidirectionalCooptBridge: Draw = (g, b) => {
       arrow: true,
       main: true,
     });
-    ink(g, 'Bidirectional Co-Optimization  ·  Fault Tolerance  ·  AFlow', 960, 816, 24, env * returnOn, P.gold, 'center', 'anchor', 700);
+    ink(g, 'Bidirectional Co-Optimization   /   Fault Tolerance   /   AFlow', 960, 816, 23, env * returnOn, P.gold, 'center', 'anchor', 700);
   }
 };

@@ -1,7 +1,7 @@
 // Scenes 10–12 · Pure 3B1B Honest Audit Radar, Appendix B Minimalist Checklist, and Kinetic Unfolding Bridge.
 import {
   P, checkMark, clamp, counted, cycle, hPath, ink, lin, matteBar, mattePulse, mix, mono,
-  ramp, spotlight, surround,
+  ramp, spotlight, surround, xAxisTicks,
   type Draw, type Ink, type XY,
 } from './kit';
 
@@ -119,28 +119,19 @@ export const candidAudit: Draw = (g, b) => {
   const strA = Math.max(intro * 0.3, ramp(f, 300, 34)) * mix(1, 0.45, ramp(f, 960, 40) * (1 - restoreAll));
   checkMark(g, 1004, 212, 16, P.green, strA, 1);
   ink(g, '27 / 30 Open-Weight SOTA', 1034, 212, 26, strA, P.green, 'left', 'anchor', 700);
-  ink(g, 'Parity in Finance (64.1) · Chip (94.3) · HTML (1,440) · OSWorld (80.0)', 1004, 256, 20, strA, P.gloss, 'left', 'gloss');
+  ink(g, 'Parity: Finance 64.1, Chip 94.3, HTML 1,440, OSWorld 80.0', 1004, 256, 20, strA, P.gloss, 'left', 'gloss');
 
   g.line([1004, 298, 1764, 298], P.axis, 1, 0.35 * intro);
 
   const gapStageA = Math.max(intro * 0.25, ramp(f, 834, 34));
-  ink(g, 'Remaining Multi-File Coding Gap · 超难软工差距', 1004, 342, 24, gapStageA, P.coral, 'left', 'anchor', 700);
+  ink(g, 'Remaining Multi-File Coding Gap', 1004, 342, 24, gapStageA, P.coral, 'left', 'anchor', 700);
+  ink(g, '超难软工差距', 1764, 342, 20, 0.8 * gapStageA, P.gloss, 'right', 'gloss');
 
   const gx = 1220;
   const gw = 386;
-  // Quiet vertical scale hairlines (0, 50, 100)
-  for (const tk of [0, 50, 100]) {
-    const xx = gx + (tk / 100) * gw;
-    g.line(
-      [xx, 382, xx, 724],
-      tk === 0 ? P.white : P.axis,
-      tk === 0 ? 1.5 : 1,
-      (tk === 0 ? 0.75 : 0.26) * gapStageA,
-      false,
-      tk === 0 || tk === 100,
-    );
-    mono(g, String(tk), xx, 750, 20, 0.65 * gapStageA, P.gloss, 'center');
-  }
+  // Pure 3B1B matte baseline + crisp bottom x-axis ticks (zero vertical gridlines slicing through -29.3 / -31.1!)
+  g.line([gx, 382, gx, 724], P.white, 1.5, 0.78 * gapStageA, false, true);
+  xAxisTicks(g, gx, gx + gw, 724, [0, 50, 100], 100, gapStageA, {labelY: 750});
 
   CODING_GAPS.forEach(([name, m4v, pv, st, en], i) => {
     const ry = 414 + i * 108;
@@ -195,7 +186,7 @@ const APP_B_ITEMS: readonly AuditItem[] = [
   {
     title: 'Harnesses & Prompts',
     zh: '框架与提示词全归档',
-    detail: '30 / 30 Documented  ·  T = 1.0  ·  top-p = 0.95',
+    detail: '30 / 30 Documented (T = 1.0, top-p = 0.95)',
     color: P.cyan,
     st: 210,
     en: 610,
@@ -203,7 +194,7 @@ const APP_B_ITEMS: readonly AuditItem[] = [
   {
     title: 'AutoEval vs Human Arenas',
     zh: '自动测试与人类盲测分轨',
-    detail: '27 Deterministic Suites  ·  3 Blind Elo Arenas',
+    detail: '27 Deterministic Suites, 3 Blind Elo Arenas',
     color: P.green,
     st: 624,
     en: 950,
@@ -288,12 +279,12 @@ export const appendixBTransparency: Draw = (g, b) => {
     }
   });
 
-  // Clean closing principle line floating in pure black
+  // Clean closing principle line floating in pure black (split cleanly without middot spam)
   ink(
     g,
-    'Reproducible benchmark reporting matters as much as headline scores · 可复现口径同等重要',
+    'Reproducible benchmark reporting matters as much as headline scores',
     960,
-    812,
+    792,
     22,
     restoreAll,
     P.gold,
@@ -301,17 +292,28 @@ export const appendixBTransparency: Draw = (g, b) => {
     'anchor',
     700,
   );
+  ink(
+    g,
+    '可复现口径同等重要',
+    960,
+    826,
+    20,
+    0.84 * restoreAll,
+    P.gloss,
+    'center',
+    'gloss',
+  );
 };
 
 // ── Scene 12 · benchmarks_to_real_world_bridge (frames = 1761, stableFrames = [827, 1497]) ──
 // Zero chapter-number meta-text anywhere in this scene.
 type TrackSpec = readonly [name: string, detail: string, color: Ink, st: number];
 const REAL_TRACKS: readonly TrackSpec[] = [
-  ['3D / Video', 'Physical Geometry & Rendering · 5 m Arch · LiDAR 0.30 m', P.cyan, 870],
-  ['Cryptanalysis', 'Security Audit & Formal Proof · 556 Vulns · Lean 4', P.purple, 960],
-  ['Finance Data Rooms', '100-File Institutional Audit · 621,255 Rows · 0 Errors', P.gold, 1050],
-  ['7 nm EDA', 'Full-Stack RTL-to-GDS · 7-Tool Physical Flow', P.green, 1194],
-  ['Live Silicon', '100 MHz FPGA Bring-Up · Real Running Hardware', P.coral, 1272],
+  ['3D / Video', 'Physical Geometry & Rendering — 5 m Arch, LiDAR 0.30 m', P.cyan, 870],
+  ['Cryptanalysis', 'Security Audit & Formal Proof — 556 Vulns, Lean 4', P.purple, 960],
+  ['Finance Data Rooms', '100-File Institutional Audit — 621,255 Rows, 0 Errors', P.gold, 1050],
+  ['7 nm EDA', 'Full-Stack RTL-to-GDS — 7-Tool Physical Flow', P.green, 1194],
+  ['Live Silicon', '100 MHz FPGA Bring-Up — Real Running Hardware', P.coral, 1272],
 ];
 
 export const realWorldBridge: Draw = (g, b) => {
@@ -360,7 +362,7 @@ export const realWorldBridge: Draw = (g, b) => {
 
   // Label moving smoothly with the shrinking bounded grid
   const gridCenterX = gx + gw * 0.5;
-  ink(g, '10 min · Bounded Tests', gridCenterX, gy - 28, 22, intro * mix(1, 0.72, unfoldT), P.cyan, 'center', 'anchor', 700);
+  ink(g, '10 min Bounded Tests', gridCenterX, gy - 28, 22, intro * mix(1, 0.72, unfoldT), P.cyan, 'center', 'anchor', 700);
   ink(g, '30 标准考题', gridCenterX, gy + gh + 28, 20, intro * mix(0.85, 0.65, unfoldT), P.gloss, 'center', 'gloss');
 
   // ── Phase 2: 5 Open-Ended Multi-Hour Real-World Engineering Tracks Unfolding Rightward ──
@@ -407,6 +409,7 @@ export const realWorldBridge: Draw = (g, b) => {
   const axisA = Math.max(intro * 0.3, unfoldT);
   g.line([160, 782, 1720, 782], P.axis, 1.5, 0.65 * axisA, true, true);
   g.dot(265, 782, 5, P.cyan, axisA);
-  ink(g, '10 min · Unit Test', 265, 816, 20, axisA, P.cyan, 'center');
-  ink(g, 'Multi-Hour · Multi-Tool Real-World Engineering · 真实世界前沿实测', 1180, 816, 21, Math.max(0.3 * axisA, fullT), P.gold, 'center', 'anchor', 700);
+  ink(g, '10 min Unit Test', 265, 816, 20, axisA, P.cyan, 'center');
+  ink(g, 'Multi-Hour, Multi-Tool Real-World Engineering', 1180, 814, 21, Math.max(0.3 * axisA, fullT), P.gold, 'center', 'anchor', 700);
+  ink(g, '真实世界前沿实测', 1180, 846, 20, 0.84 * Math.max(0.3 * axisA, fullT), P.gloss, 'center', 'gloss');
 };

@@ -42,8 +42,8 @@ export function muonOvershootQuestion(g: Stage, b: Clock) {
   const trapT = ramp(f, 1360, 86);
   const qT = ramp(f, 1578, 48);
 
-  // Subtle spotlight dimming: left plot softens slightly once right MOPD surprise takes focus.
-  const leftDim = dimTo(1 - 0.65 * mopdIn, 0.42);
+  // Subtle spotlight dimming: left plot softens gracefully once right MOPD surprise takes focus.
+  const leftDim = dimTo(1 - 0.82 * mopdIn, 0.28);
   const rightA = intro * Math.max(0.24 * sftIn, mopdIn);
 
   // ── Left: Offline SFT (Muon β = 0.95) directly on pure black (p2_05.png side-by-side style).
@@ -65,7 +65,8 @@ export function muonOvershootQuestion(g: Stage, b: Clock) {
     const tip = sftDrawn[sftDrawn.length - 1];
     matteDot(g, tip[0], tip[1], 5.5, P.cyan, intro * sftIn * leftDim, {ring: P.white, ringSt: 1.2});
   }
-  ink(g, 'Smooth & Stable', 670, 560, 22, intro * ramp(f, 700, 44) * leftDim, P.cyan, 'center', 'gloss');
+  // Cleanly centered between y=462 and y=561 gridlines, well above curve (y~574).
+  ink(g, 'Smooth & Stable', 670, 514, 22, intro * ramp(f, 700, 44) * leftDim, P.cyan, 'center', 'gloss');
 
   // ── Right: On-Policy MOPD (Same β = 0.95) — Fig 18 early plunge & flat -0.060 trap.
   const rightBox = [1070, 264, 670, 396] as const;
@@ -98,11 +99,14 @@ export function muonOvershootQuestion(g: Stage, b: Clock) {
     matteDot(g, tip[0], tip[1], 6, P.coral, intro * mopdIn, {ring: P.white, ringSt: 1.3});
   }
 
-  // Flat -0.060 trap dashed hairline & crisp readout.
+  // Flat -0.060 trap dashed hairline, coordinate drop-line, crisp 1.5px gold SurroundingRectangle & readout.
   if (trapT > 0.005) {
     g.line([rightBox[0], trapY, mix(rightBox[0], rightBox[0] + rightBox[2], trapT), trapY], P.coral, 1.5, intro * trapT * 0.75, false, false, true);
+    const elbowX = rightBox[0] + rightBox[2] * 0.26;
+    g.line([elbowX, trapY + 6, elbowX, rightBox[1] + rightBox[3]], P.gold, 1.3, intro * trapT * 0.55, false, false, true);
+    surround(g, [elbowX, trapY - 16, rightBox[0] + rightBox[2] - elbowX, 32], P.gold, intro * trapT * 0.68, {st: 1.5});
     mono(g, '-0.060', rightBox[0] + rightBox[2] + 16, trapY, 22, intro * trapT, P.coral, 'left', 700);
-    ink(g, 'Trapped Plateau', 1480, trapY - 26, 21, intro * trapT * 0.9, P.coral, 'center', 'gloss');
+    ink(g, 'Trapped Plateau', 1480, trapY - 38, 21, intro * trapT * 0.9, P.coral, 'center', 'gloss');
   }
 
   // Quiet golden '?' floating cleanly in right open space + concise question line well above countdown at (960, 831).
@@ -131,8 +135,8 @@ export function gradientDecompBiasAmp(g: Stage, b: Clock) {
   const measT = ramp(f, 1640, 72); // done at 1712 < 1750
 
   // Spotlight balance between left vector proof and right 100-step random-walk verification.
-  const leftDim = dimTo(1 - 0.58 * walkIn, 0.42);
-  const rightDim = dimTo(walkIn, 0.28);
+  const leftDim = dimTo(1 - 0.72 * walkIn, 0.26);
+  const rightDim = dimTo(walkIn, 0.24);
 
   // Centered hero Eq 35 floating cleanly on pure black.
   g.tex(`g_s = ${col(P.cyan, '\\mu_s^{\\mathrm{signal}}')} + ${col(P.coral, '\\mu_s^{\\mathrm{bias}}')} + ${col(P.gloss, '\\xi_s')}`, 960, 108, 38, 'formula', {a: intro, write: eqW});
@@ -154,15 +158,15 @@ export function gradientDecompBiasAmp(g: Stage, b: Clock) {
   });
   ink(g, 'Newton–Schulz', cx + R + 16, cy - R + 58, 20, intro * nsIn * leftDim * 0.72, P.gloss, 'left', 'gloss');
 
-  // Cloud of isotropic noise vectors ξ_s that shrink cleanly as β = 0.95 smooths them away.
+  // Cloud of isotropic noise vectors ξ_s spaced cleanly away from signal & bias label corridors.
   const noiseScale = mix(0.74, 0.14, suppressT);
-  const noiseAngles = [0.42, 1.05, 1.88, 2.52, 3.24, 3.92, 4.65, 5.42, 5.98];
+  const noiseAngles = [0.44, 1.08, 1.78, 2.66, 3.38, 4.56, 5.18];
   for (let i = 0; i < noiseAngles.length; i++) {
-    const q = noiseAngles[i] + 0.08 * Math.sin(f * 0.025 + i);
-    const len = R * noiseScale * (0.78 + 0.24 * Math.sin(i * 1.9));
+    const q = noiseAngles[i] + 0.06 * Math.sin(f * 0.025 + i);
+    const len = R * noiseScale * (0.78 + 0.22 * Math.sin(i * 1.9));
     const nx = cx + len * Math.cos(q);
     const ny = cy + len * Math.sin(q);
-    g.line([cx, cy, nx, ny], P.gloss, 1.5, intro * leftDim * mix(0.75, 0.26, suppressT), true);
+    g.line([cx, cy, nx, ny], P.gloss, 1.5, intro * leftDim * mix(0.75, 0.24, suppressT), true);
   }
   g.tex(col(P.gloss, '\\xi_s'), cx - 122, cy + 128, 24, 'formula', {
     a: intro * leftDim * mix(0.92, 0.35, suppressT),
@@ -175,13 +179,17 @@ export function gradientDecompBiasAmp(g: Stage, b: Clock) {
   g.tex(col(P.cyan, '\\mu_s^{\\mathrm{signal}}'), cx - 124, cy - 134, 24, 'formula', {a: intro * leftDim, align: 'right'});
 
   // Weak systematic bias vector μ_bias (coral) — exposed as noise shrinks, then stretched to unit length 1!
-  const biasAngle = -0.30;
+  const biasAngle = -0.26;
   const biasLen = R * mix(0.24, 1.0, ampT);
   const bx = cx + biasLen * Math.cos(biasAngle);
   const by = cy + biasLen * Math.sin(biasAngle);
+  if (ampT > 0.08) {
+    // Crisp dashed projection drop-line to horizontal axis (strictly clear of label to the right).
+    g.line([bx, by + 7, bx, cy], P.coral, 1.3, intro * ampT * leftDim * 0.52, false, false, true);
+  }
   g.line([cx, cy, bx, by], P.coral, mix(2.6, 4.0, ampT), intro * leftDim, true, true);
   matteDot(g, bx, by, mix(4, 6.2, ampT), P.coral, intro * leftDim, {ring: P.white, ringSt: 1.2});
-  g.tex(col(P.coral, '\\mu_s^{\\mathrm{bias}}'), bx + 18, by - 12, 24, 'formula', {a: intro * leftDim, align: 'left'});
+  g.tex(col(P.coral, '\\mu_s^{\\mathrm{bias}}'), bx + 18, by - 22, 24, 'formula', {a: intro * leftDim, align: 'left'});
 
   // Label below left unit circle explaining the regime.
   ink(
@@ -255,7 +263,8 @@ export function gradientDecompBiasAmp(g: Stage, b: Clock) {
       main: true,
     });
     mono(g, '0.464×', bx0 + 148 + maxW * 0.464, 706, 24, mA, P.green, 'left', 700);
-    ink(g, '理论预测与 64 层路由实测吻合', bx0, 754, 20, mA * 0.78, P.gloss, 'left', 'gloss');
+    surround(g, [bx0 - 12, 622, 520, 108], P.gold, mA * 0.65, {st: 1.5});
+    ink(g, '理论预测与 64 层路由实测吻合', bx0, 756, 20, mA * 0.78, P.gloss, 'left', 'gloss');
   }
 }
 
@@ -283,7 +292,7 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
   // Thin gold Manim SurroundingRectangle spotlighting (1 - β²) when lookahead leverage is discussed.
   const boxA = intro * ramp(f, 940, 36) * (1 - 0.55 * hi50);
   if (boxA > 0.005) {
-    surround(g, [760, 74, 178, 74], P.gold, boxA * 0.85, {st: 1.6});
+    surround(g, [822, 74, 148, 72], P.gold, boxA * 0.85, {st: 1.6});
   }
   ink(g, 'Nesterov Lookahead · 当步梯度杠杆', 960, 168, 21, eq36A * 0.72, P.gloss, 'center', 'gloss');
 
@@ -308,9 +317,12 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
   g.poly(fillPts, {fill: P.axis, fillAlpha: 0.14, st: 0, a: intro * valleyIn * leftDim, main: true});
   g.path(valleyPts, P.white, 2.4, intro * valleyIn * leftDim * 0.88, true);
 
-  // Basin labels floating cleanly below the two wells.
+  // Basin labels floating cleanly below the two wells + crisp dashed coordinate projection hairlines.
   const goodPt = along(valleyPts, 0.34);
   const trapPt = along(valleyPts, 0.80);
+  const vBottom = vBox[1] + vBox[3];
+  g.line([goodPt[0], goodPt[1] + 6, goodPt[0], vBottom], P.green, 1.3, intro * valleyIn * leftDim * 0.52, false, false, true);
+  g.line([trapPt[0], trapPt[1] + 6, trapPt[0], vBottom], P.coral, 1.3, intro * valleyIn * leftDim * 0.52, false, false, true);
   mono(g, '-0.048', goodPt[0], 714, 24, intro * valleyIn * leftDim, P.green, 'center', 700);
   ink(g, 'Healthy Basin', goodPt[0], 746, 20, intro * valleyIn * leftDim * 0.78, P.green, 'center', 'gloss');
   mono(g, '-0.060', trapPt[0], 714, 24, intro * valleyIn * leftDim, P.coral, 'center', 700);
@@ -337,7 +349,7 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
 
   // ── Right: Clean proportional matte bars (1 - β² fresh weight & variance energy).
   const rx = 1070;
-  const barW = 540;
+  const barW = 500;
   ink(g, 'Fresh Gradient Leverage', rx, 286, 25, intro * rightDim, P.white, 'left', 'anchor', 700);
   ink(g, 'Linear Weight (1 − β²)   /   Variance Energy', rx, 320, 20, intro * rightDim * 0.68, P.gloss, 'left', 'gloss');
 
@@ -377,8 +389,17 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
     },
   ];
 
+  // Gliding 1.5px gold SurroundingRectangle tracking the active β regime smoothly.
+  if (barsIn > 0.01) {
+    const activeY = mix(mix(rows[0].y, rows[1].y, hi80), rows[2].y, hi50);
+    surround(g, [rx - 14, activeY - 14, barW + 178, 104], P.gold, intro * barsIn * 0.72, {st: 1.5});
+  }
+
+  // Subtle vertical 100% end-of-track reference tick (strictly clear of all right-hand numeric readouts).
+  g.line([rx + barW, 396, rx + barW, 712], P.axis, 1.1, intro * rightDim * 0.28, false, false, true);
+
   for (const row of rows) {
-    const a = intro * rightDim * dimTo(row.active, 0.34);
+    const a = intro * rightDim * dimTo(row.active, 0.24);
     g.tex(col(row.color, row.beta), rx, row.y + 8, 24, 'formula', {a, align: 'left'});
     ink(g, row.note, rx + 126, row.y + 8, 20, a * 0.85, row.color, 'left', 'gloss');
 
@@ -386,14 +407,14 @@ export function asyncOvershootAndNesterov(g: Stage, b: Clock) {
     const bx = rx;
     const by1 = row.y + 30;
     const by2 = row.y + 56;
-    // Background quiet track hairline.
+    // Background quiet track hairline stops cleanly at bx + barW (readout column sits to the RIGHT at bx + barW + 18).
     g.line([bx, by1 + 10, bx + barW, by1 + 10], P.axis, 1, a * 0.30);
     g.line([bx, by2 + 10, bx + barW, by2 + 10], P.axis, 1, a * 0.30);
 
     matteBox(g, [bx, by1, barW * row.wt, 20], P.cyan, a, {line: P.white, st: 1.1, fillAlpha: 0.84, main: true});
-    mono(g, row.wtTxt, bx + barW * row.wt + 12, by1 + 10, 20, a, P.cyan, 'left', 700);
+    mono(g, row.wtTxt, bx + barW + 18, by1 + 10, 20, a, P.cyan, 'left', 700);
 
     matteBox(g, [bx, by2, barW * row.va, 20], row.color, a, {line: P.white, st: 1.1, fillAlpha: 0.84, main: true});
-    mono(g, row.vaTxt, bx + barW * row.va + 12, by2 + 10, 20, a, row.color, 'left', 700);
+    mono(g, row.vaTxt, bx + barW + 18, by2 + 10, 20, a, row.color, 'left', 700);
   }
 }

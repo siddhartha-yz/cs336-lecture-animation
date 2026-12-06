@@ -104,7 +104,7 @@ export function dsparkDraftDriftQuestion(g: Stage, b: Clock) {
     g.line([sx, yBot, sx, yBot + 8], P.white, 1.2, a * axisIn * 0.75);
     mono(g, String(s), sx, yBot + 26, 20, a * axisIn * 0.78, P.gloss);
   }
-  ink(g, 'RL Steps', x1, yBot + 26, 21, a * axisIn * 0.82, P.gloss, 'right', 'gloss');
+  ink(g, 'RL Steps', x1, yBot + 58, 21, a * axisIn * 0.82, P.gloss, 'right', 'gloss');
 
   // Subtle horizontal reference hairline at initial EAL = 4.42
   const refY = toY(4.42);
@@ -146,20 +146,20 @@ export function dsparkDraftDriftQuestion(g: Stage, b: Clock) {
   const unifEndA = a * ramp(f, 1450, 35);
   if (unifEndA > 0.004) {
     const ex = toX(50);
-    const ey = toY(4.24);
-    ink(g, 'Uniform Co-Training', ex - 18, ey - 54, 22, unifEndA, P.purple, 'right', 'anchor', 700);
-    ink(g, '均匀锚点共训照样下滑', ex - 18, ey - 24, 20, unifEndA, P.gloss, 'right', 'gloss');
+    // Placed strictly inside the open band between 4.4 (y=442.5) and 4.3 (y=528.3) gridlines
+    ink(g, 'Uniform Co-Training', ex - 18, 472, 22, unifEndA, P.purple, 'right', 'anchor', 700);
+    ink(g, '均匀锚点共训照样下滑', ex - 18, 502, 20, unifEndA, P.gloss, 'right', 'gloss');
   }
 
-  // Quiet floating golden `?` in the spacious upper-right empty black quadrant (zero collision with curves or (960, 831)!)
+  // Quiet floating golden `?` & question strictly inside open horizontal grid bands (zero line hits, clear of timer!)
   if (qIn > 0.004) {
-    const hoverY = 278 + 6 * Math.sin((f - 1555) / 28);
-    ink(g, '?', 1290, hoverY, 82, a * qIn, P.gold, 'center', 'question', 700);
-    ink(g, 'Why does online co-training fail?', 1290, 354, 24, a * qIn, P.gold, 'center', 'question', 700);
-    ink(g, '为何持续在线共训也救不回接受长度？', 1290, 388, 21, a * qIn, P.gloss, 'center', 'gloss');
+    const hoverY = 228 + 4 * Math.sin((f - 1555) / 28);
+    ink(g, '?', 1290, hoverY, 64, a * qIn, P.gold, 'center', 'question', 700);
+    ink(g, 'Why does online co-training fail?', 1290, 298, 24, a * qIn, P.gold, 'center', 'question', 700);
+    ink(g, '为何持续在线共训也救不回接受长度？', 1290, 330, 21, a * qIn, P.gloss, 'center', 'gloss');
   }
 
-  cite(g, 'Fig 27', 1620, 756, a * ramp(f, 380, 40));
+  cite(g, 'Fig 27', 1800, 862, a * ramp(f, 380, 40));
 }
 
 // ── Scene 5: Rollout Anchor Replay (RAR) Entropy Spectrum + Fig 27 Reveal (1996f, stableFrames: [941, 1697]) ──
@@ -233,24 +233,24 @@ export function rolloutAnchorReplayReveal(g: Stage, b: Clock) {
     const cx = ex0 + (i + 0.5) * step;
     const tx = ex0 + i * step;
     const grow = ramp(f, 110 + i * 18, 28);
-    const barAlpha = a * leftIn * grow * (tk.hard ? 1 : dimTo(1 - focusHard, 0.28));
+    const barAlpha = a * leftIn * grow * (tk.hard ? 1 : dimTo(1 - focusHard, 0.24));
     const bh = (tk.bits / 8) * eH * grow;
     const by = eyBot - bh;
 
     // Matte entropy bar (high-entropy spikes smoothly morph cyan -> coral)
     if (tk.hard && rejMorph > 0.005) {
-      matteMorph(g, [cx - barW / 2, by, barW, bh], P.cyan, P.coral, rejMorph, barAlpha, {fillA: 0.86, st: 1.25, main: true});
+      matteMorph(g, [cx - barW / 2, by, barW, bh], P.cyan, P.coral, rejMorph, barAlpha, {fillA: 0.86, st: 1.05, main: true});
     } else {
-      matteRect(g, [cx - barW / 2, by, barW, bh], P.cyan, barAlpha, {fillA: 0.84, st: 1.2, main: true});
+      matteRect(g, [cx - barW / 2, by, barW, bh], P.cyan, barAlpha, {fillA: 0.84, st: 1.05, main: true});
     }
 
     // Crisp matte white-bordered token tile below bar (like I N F O R M A T in p1_10.png!)
-    const tileAlpha = a * leftIn * grow * (tk.hard ? 1 : dimTo(1 - focusHard, 0.30));
+    const tileAlpha = a * leftIn * grow * (tk.hard ? 1 : dimTo(1 - focusHard, 0.24));
     if (tk.hard && rarLock > 0.005) {
-      g.rect([tx + 2, tileY, step - 4, tileH], P.white, 1.25, tileAlpha * (1 - rarLock), true);
-      g.rect([tx + 2, tileY, step - 4, tileH], P.green, 1.4, tileAlpha * rarLock, true);
+      g.rect([tx + 2, tileY, step - 4, tileH], P.white, 1.05, tileAlpha * (1 - rarLock), true);
+      g.rect([tx + 2, tileY, step - 4, tileH], P.green, 1.35, tileAlpha * rarLock, true);
     } else {
-      g.rect([tx + 2, tileY, step - 4, tileH], P.white, 1.25, tileAlpha, true);
+      g.rect([tx + 2, tileY, step - 4, tileH], P.white, 1.05, tileAlpha, true);
     }
     mono(g, tk.txt, cx, tileY + tileH / 2, 20, tileAlpha, tk.hard ? P.white : P.gloss);
 
@@ -313,7 +313,7 @@ export function rolloutAnchorReplayReveal(g: Stage, b: Clock) {
   for (const s of [0, 25, 50]) {
     mono(g, String(s), rToX(s), ryBot + 24, 20, a * rightVis * 0.78, P.gloss);
   }
-  ink(g, 'RL Steps', rx1, ryBot + 24, 20, a * rightVis * 0.78, P.gloss, 'right', 'gloss');
+  ink(g, 'RL Steps', rx1, ryBot + 54, 20, a * rightVis * 0.78, P.gloss, 'right', 'gloss');
 
   // Target emerald [4.4, 4.6] band
   const bandA = a * span(f, 1480, 1580);
@@ -327,11 +327,11 @@ export function rolloutAnchorReplayReveal(g: Stage, b: Clock) {
     g.line([rx0, rToY(4.4), rx1, rToY(4.4)], P.green, 1.1, bandA * 0.55, false, false, true);
   }
 
-  // Dimmed Frozen & Uniform baselines
+  // Dimmed Frozen & Uniform baselines (label cleanly inside open [4.1, 4.2] band y=621..700)
   const baseA = a * rightVis * mix(0.65, 0.34, rarCurveT);
   g.path(mapFig27(FIG27_FROZEN, rx0, rx1, ryBot, ryTop), P.coral, 2.4, baseA, true);
   g.path(mapFig27(FIG27_UNIFORM, rx0, rx1, ryBot, ryTop), P.purple, 2.2, baseA, false, true);
-  ink(g, 'Frozen / Uniform', rx1 - 6, rToY(4.23) + 24, 20, baseA * 1.1, P.gloss, 'right', 'gloss');
+  ink(g, 'Frozen / Uniform', rx1 - 6, 656, 20, baseA * 1.1, P.gloss, 'right', 'gloss');
 
   // Emerald RAR curve springing back up into 4.4-4.6!
   if (rarCurveT > 0.004) {
@@ -345,8 +345,9 @@ export function rolloutAnchorReplayReveal(g: Stage, b: Clock) {
     }
     const rarEndA = a * span(f, 1740, 1850);
     if (rarEndA > 0.004) {
-      ink(g, 'RAR: 4.4–4.6', rx1 - 8, rToY(4.61) - 14, 26, rarEndA, P.green, 'right', 'number', 700);
-      ink(g, '接受长度强势回归', rx1 - 8, rToY(4.61) + 18, 20, rarEndA, P.gloss, 'right', 'gloss');
+      surroundRect(g, [rx0 + 2, rToY(4.6) - 2, rx1 - rx0 - 4, rToY(4.4) - rToY(4.6) + 4], P.gold, rarEndA * 0.82, {st: 1.5});
+      ink(g, 'RAR: 4.4–4.6', rx1 - 8, 252, 26, rarEndA, P.green, 'right', 'number', 700);
+      ink(g, '接受长度强势回归', rx1 - 8, 282, 20, rarEndA, P.gloss, 'right', 'gloss');
     }
   }
 

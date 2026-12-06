@@ -2,7 +2,7 @@
 import type {Stage} from '../../stage';
 import {
   P, checkMark, clamp, col, counted, ink, inkCross, lin, matteBar, mix, mono, monoCross,
-  pieGauge, ramp, spotlight, surround, tex,
+  pieGauge, ramp, spotlight, surround, tex, xAxisTicks, yAxisTicks,
   type Draw, type Ink, type XY,
 } from './kit';
 
@@ -47,19 +47,10 @@ export const agenticCoding: Draw = (g, b) => {
   const BW = 510;
   const leftCalm = mix(1, 0.42, ramp(f, 1580, 40) * (1 - ramp(f, 2700, 36)));
 
-  // Quiet 1px vertical scale hairlines (0, 25, 50, 75, 100)
-  for (const tick of [0, 25, 50, 75, 100]) {
-    const gx = BX + (tick / 100) * BW;
-    g.line(
-      [gx, 148, gx, 764],
-      tick === 0 ? P.white : P.axis,
-      tick === 0 ? 1.5 : 1,
-      (tick === 0 ? 0.72 : 0.26) * intro * mix(0.6, 1, leftCalm),
-      false,
-      tick === 0 || tick === 100,
-    );
-    mono(g, String(tick), gx, 792, 20, 0.65 * intro * mix(0.6, 1, leftCalm), P.gloss, 'center');
-  }
+  // Pure 3B1B matte baseline + crisp bottom x-axis ticks (zero background gridlines slicing through numbers!)
+  const leftAxisA = intro * mix(0.6, 1, leftCalm);
+  g.line([BX, 148, BX, 764], P.white, 1.5, 0.78 * leftAxisA, false, true);
+  xAxisTicks(g, BX, BX + BW, 764, [0, 25, 50, 75, 100], 100, leftAxisA, {labelY: 792});
 
   const allCodingDone = ramp(f, 1545, 36);
   CODING_BARS.forEach(([name, score, delta, st, en, color], i) => {
@@ -74,6 +65,9 @@ export const agenticCoding: Draw = (g, b) => {
     inkCross(g, name, BX - 20, rowY + 18, 21, rowA, P.gloss, P.white, active, 'right', 'anchor', 400);
     if (barW > 1) {
       matteBar(g, BX, rowY + 2, barW, 32, color, rowA * grow, {main: true});
+      if (active > 0.02) {
+        surround(g, BX - 4, rowY - 2, barW + 8, 40, P.gold, 0.85 * active * leftCalm * grow, 1.5);
+      }
     }
     const valX = BX + barW + 18;
     monoCross(g, counted(score, grow, 1), valX, rowY + 18, 22, rowA * grow, P.white, P.gold, active, 'left', 700);
@@ -86,9 +80,9 @@ export const agenticCoding: Draw = (g, b) => {
   const arenaSpot = spotlight(f, 1590, 2310, {low: 0.3, pad: 28, restore: 0});
   const arenaA = Math.max(intro * 0.28, ramp(f, 1590, 32) * arenaSpot);
   const codeArenaT = ramp(f, 1662, 46);
-  const designT = ramp(f, 1824, 42);
 
-  ink(g, 'Human-Vote Blind Arenas · 盲测竞技场', 1170, 168, 22, arenaA, P.gloss, 'left', 'anchor', 700);
+  ink(g, 'Human-Vote Blind Arenas', 1170, 168, 22, arenaA, P.gloss, 'left', 'anchor', 700);
+  ink(g, '盲测竞技场', 1770, 168, 20, 0.8 * arenaA, P.gloss, 'right', 'gloss');
   g.line([1170, 192, 1770, 192], P.axis, 1.2, Math.max(0.22 * intro, 0.45 * arenaA), false, true);
 
   // Code Arena WebDev: 1,725 Elo
@@ -101,14 +95,11 @@ export const agenticCoding: Draw = (g, b) => {
 
   // DesignArena (HTML): zoomed baseline 1400..1460 so 1445 / 1440 / 1437 proximity is crystal clear
   const daA = Math.max(arenaA * 0.3, ramp(f, 1824, 30) * arenaSpot);
-  ink(g, 'DesignArena (HTML) · Elo', 1170, 330, 22, daA, P.white, 'left', 'anchor', 700);
+  ink(g, 'DesignArena (HTML, Elo)', 1170, 330, 22, daA, P.white, 'left', 'anchor', 700);
   const daX = 1366;
   const daW = 310;
-  for (const tk of [1400, 1430, 1460]) {
-    const gx = daX + ((tk - 1400) / 60) * daW;
-    g.line([gx, 356, gx, 488], P.axis, 1, 0.28 * daA);
-    mono(g, String(tk), gx, 508, 20, 0.6 * daA, P.gloss, 'center');
-  }
+  g.line([daX, 356, daX, 488], P.white, 1.4, 0.72 * daA, false, true);
+  xAxisTicks(g, daX, daX + daW, 488, [1400, 1430, 1460], 1460, daA, {minVal: 1400, labelY: 512});
   DESIGN_ARENA.forEach(([name, val, color, st, hero], i) => {
     const dy = 364 + i * 42;
     const t = ramp(f, st, 40);
@@ -126,7 +117,8 @@ export const agenticCoding: Draw = (g, b) => {
   const tbKimi = ramp(f, 2630, 40);
 
   g.line([1170, 550, 1770, 550], P.axis, 1, 0.35 * tbA);
-  ink(g, 'Terminal Bench 4.1 · 坦诚对照', 1170, 586, 22, tbA, P.lightCyan, 'left', 'anchor', 700);
+  ink(g, 'Terminal Bench 4.1', 1170, 586, 22, tbA, P.lightCyan, 'left', 'anchor', 700);
+  ink(g, '坦诚对照', 1770, 586, 20, 0.8 * tbA, P.gloss, 'right', 'gloss');
 
   const tbX = 1366;
   const tbW = 310;
@@ -180,7 +172,10 @@ export const researchSystems: Draw = (g, b) => {
   // M4 = 46.6
   ink(g, 'MiniMax-M4', fx - 18, 260, 21, fcsA, P.gold, 'right', 'anchor', 700);
   const wFcsM4 = (46.6 / fMax) * fw * fcsM4;
-  if (wFcsM4 > 1) matteBar(g, fx, 240, wFcsM4, 40, P.gold, fcsA * fcsM4, {main: true});
+  if (wFcsM4 > 1) {
+    matteBar(g, fx, 240, wFcsM4, 40, P.gold, fcsA * fcsM4, {main: true});
+    surround(g, fx - 4, 236, wFcsM4 + 8, 48, P.gold, 0.85 * fcsA * fcsM4, 1.5);
+  }
   mono(g, counted(46.6, fcsM4, 1), fx + wFcsM4 + 16, 260, 26, fcsA * fcsM4, P.gold, 'left', 700);
   // Next open = 34.0
   ink(g, 'Next Open', fx - 18, 336, 21, fcsA, P.gloss, 'right', 'anchor');
@@ -219,7 +214,10 @@ export const researchSystems: Draw = (g, b) => {
     const ry = 236 + idx * 54;
     ink(g, lbl, rx - 18, ry + 16, 20, rsiA, idx === 0 ? P.gold : P.white, 'right', 'anchor', idx === 0 ? 700 : 400);
     const bw = (val / rMax) * rw * t;
-    if (bw > 1) matteBar(g, rx, ry, bw, 32, color, rsiA * t, {main: true});
+    if (bw > 1) {
+      matteBar(g, rx, ry, bw, 32, color, rsiA * t, {main: true});
+      if (idx === 0) surround(g, rx - 4, ry - 4, bw + 8, 40, P.gold, 0.85 * rsiA * t, 1.5);
+    }
     mono(g, counted(val, t, 1), rx + bw + 14, ry + 16, idx === 0 ? 24 : 21, rsiA * t, tc, 'left', 700);
   });
   if (rsiDelta > 0.01) {
@@ -233,11 +231,8 @@ export const researchSystems: Draw = (g, b) => {
   const BASE_Y = 746;
   const MAX_H = 240;
   const lowStageA = Math.max(intro * 0.24, ramp(f, 1300, 34));
-  // Subtle horizontal scale hairlines (0, 25, 50, 75, 100)
-  for (const v of [25, 50, 75, 100]) {
-    const yy = BASE_Y - (v / 100) * MAX_H;
-    g.line([200, yy, 1720, yy], P.axis, 1, 0.22 * lowStageA);
-  }
+  // Pure 3B1B crisp left y-axis with outward ticks (zero horizontal gridlines slicing through numbers!)
+  yAxisTicks(g, 200, BASE_Y, MAX_H, [25, 50, 75, 100], 100, lowStageA, {labelX: 184, labelSize: 20});
   g.line([200, BASE_Y, 1720, BASE_Y], P.white, 1.6, 0.78 * lowStageA, false, true);
 
   type Pillar = readonly [name: string, score: number, color: Ink, st: number, en: number];
@@ -325,20 +320,21 @@ export const generalAgent: Draw = (g, b) => {
   const osGap = ramp(f, 1080, 36);
   const osFable = ramp(f, 1374, 44);
 
-  ink(g, 'OSWorld v2.1 · 桌面操控', 960, 178, 27, osA, P.white, 'center', 'anchor', 700);
+  ink(g, 'OSWorld v2.1', 960, 166, 27, osA, P.white, 'center', 'anchor', 700);
+  ink(g, '桌面操控', 960, 198, 20, 0.78 * osA, P.gloss, 'center', 'gloss');
 
   const OS_BASE = 708;
   const OS_H = 420;
-  for (const v of [20, 40, 60, 80, 100]) {
-    const yy = OS_BASE - (v / 100) * OS_H;
-    g.line([676, yy, 1264, yy], P.axis, 1, 0.28 * osA);
-    mono(g, String(v), 660, yy, 20, 0.65 * osA, P.gloss, 'right');
-  }
+  // Pure 3B1B crisp left y-axis with ticks (zero full-width horizontal gridlines slicing through numbers!)
+  yAxisTicks(g, 676, OS_BASE, OS_H, [20, 40, 60, 80, 100], 100, osA, {labelX: 658, labelSize: 20});
   g.line([676, OS_BASE, 1264, OS_BASE], P.white, 1.8, 0.85 * osA, false, true);
 
   // Bar 1: MiniMax-M4 = 80.0
   const m4H = (80.0 / 100) * OS_H * osM4;
-  if (m4H > 1) matteBar(g, 734, OS_BASE - m4H, 108, m4H, P.gold, osA * osM4, {main: true});
+  if (m4H > 1) {
+    matteBar(g, 734, OS_BASE - m4H, 108, m4H, P.gold, osA * osM4, {main: true});
+    surround(g, 730, OS_BASE - m4H - 4, 116, m4H + 8, P.gold, 0.88 * osA * osM4, 1.5);
+  }
   mono(g, counted(80.0, osM4, 1), 788, OS_BASE - m4H - 26, 32, osA * osM4, P.gold, 'center', 700);
   ink(g, 'MiniMax-M4', 788, OS_BASE + 34, 21, osA, P.gold, 'center', 'anchor', 700);
 
@@ -374,30 +370,29 @@ export const generalAgent: Draw = (g, b) => {
   const gdKimi = ramp(f, 1848, 40);
   const gdProp = ramp(f, 1998, 42);
 
-  ink(g, 'GDPx v1.0 · 坦诚对照', 1396, 250, 23, gdA, P.lightCyan, 'left', 'anchor', 700);
+  ink(g, 'GDPx v1.0', 1396, 236, 23, gdA, P.lightCyan, 'left', 'anchor', 700);
+  ink(g, '坦诚对照', 1396, 266, 20, 0.78 * gdA, P.gloss, 'left', 'gloss');
   const gx0 = 1396;
   const gw = 290;
   const gMax = 20;
-  for (const tk of [0, 5, 10, 15, 20]) {
-    const xx = gx0 + (tk / gMax) * gw;
-    g.line([xx, 296, xx, 622], tk === 0 ? P.white : P.axis, tk === 0 ? 1.5 : 1, (tk === 0 ? 0.7 : 0.26) * gdA, false, tk === 0 || tk === 20);
-    mono(g, String(tk), xx, 646, 20, 0.65 * gdA, P.gloss, 'center');
-  }
+  // Pure 3B1B matte baseline + crisp bottom x-axis ticks (zero vertical gridlines slicing through labels/bars!)
+  g.line([gx0, 296, gx0, 622], P.white, 1.5, 0.72 * gdA, false, true);
+  xAxisTicks(g, gx0, gx0 + gw, 622, [0, 5, 10, 15, 20], gMax, gdA, {labelY: 648});
 
   // M4 = 5.3
-  ink(g, 'MiniMax-M4', gx0, 330, 20, gdA, P.white, 'left', 'anchor', 700);
+  ink(g, 'MiniMax-M4', gx0 + 10, 330, 20, gdA, P.white, 'left', 'anchor', 700);
   const wGdM4 = (5.3 / gMax) * gw * gdM4;
   if (wGdM4 > 1) matteBar(g, gx0, 350, wGdM4, 30, P.cyan, gdA * gdM4, {main: true});
   mono(g, counted(5.3, gdM4, 1), gx0 + wGdM4 + 14, 365, 22, gdA * gdM4, P.gold, 'left', 700);
 
   // Kimi K3.1 Pro = 6.3
-  ink(g, 'Kimi K3.1 Pro', gx0, 428, 20, gdA, P.lightCyan, 'left', 'anchor', 700);
+  ink(g, 'Kimi K3.1 Pro', gx0 + 10, 428, 20, gdA, P.lightCyan, 'left', 'anchor', 700);
   const wGdKimi = (6.3 / gMax) * gw * gdKimi;
   if (wGdKimi > 1) matteBar(g, gx0, 448, wGdKimi, 30, P.blue, gdA * gdKimi, {main: true});
   mono(g, counted(6.3, gdKimi, 1), gx0 + wGdKimi + 14, 463, 22, gdA * gdKimi, P.lightCyan, 'left', 700);
 
   // Proprietary range: 10.1 – 16.4
-  ink(g, 'Proprietary (10.1–16.4)', gx0, 526, 20, gdA, P.purple, 'left', 'anchor', 700);
+  ink(g, 'Proprietary (10.1–16.4)', gx0 + 10, 526, 20, gdA, P.purple, 'left', 'anchor', 700);
   if (gdProp > 0.01) {
     const px0 = gx0 + (10.1 / gMax) * gw;
     const pw = ((16.4 - 10.1) / gMax) * gw * gdProp;
@@ -474,11 +469,8 @@ export const chipEngineering: Draw = (g, b) => {
 
   const anX = 350;
   const anW = 430;
-  for (const tk of [0, 25, 50, 75, 100]) {
-    const gx = anX + (tk / 100) * anW;
-    g.line([gx, 368, gx, 672], tk === 0 ? P.white : P.axis, tk === 0 ? 1.5 : 1, (tk === 0 ? 0.75 : 0.25) * anA, false, tk === 0 || tk === 100);
-    mono(g, String(tk), gx, 700, 20, 0.65 * anA, P.gloss, 'center');
-  }
+  g.line([anX, 368, anX, 672], P.white, 1.5, 0.78 * anA, false, true);
+  xAxisTicks(g, anX, anX + anW, 672, [0, 25, 50, 75, 100], 100, anA, {labelY: 700});
   const anRows: readonly [string, number, number, Ink, boolean][] = [
     ['MiniMax-M4', 88.7, anM4, P.gold, true],
     ['Kimi K3.1 Pro', 88.0, anKimi, P.blue, false],
@@ -506,11 +498,8 @@ export const chipEngineering: Draw = (g, b) => {
 
   const rzX = 1236;
   const rzW = 434;
-  for (const tk of [0, 25, 50, 75, 100]) {
-    const gx = rzX + (tk / 100) * rzW;
-    g.line([gx, 356, gx, 692], tk === 0 ? P.white : P.axis, tk === 0 ? 1.5 : 1, (tk === 0 ? 0.75 : 0.25) * rzA, false, tk === 0 || tk === 100);
-    mono(g, String(tk), gx, 720, 20, 0.65 * rzA, P.gloss, 'center');
-  }
+  g.line([rzX, 356, rzX, 692], P.white, 1.5, 0.78 * rzA, false, true);
+  xAxisTicks(g, rzX, rzX + rzW, 692, [0, 25, 50, 75, 100], 100, rzA, {labelY: 720});
 
   const rzRows: readonly [string, number, number, Ink, boolean][] = [
     ['Opus 5.5', 97.7, rzOpus, P.purple, false],
@@ -527,15 +516,19 @@ export const chipEngineering: Draw = (g, b) => {
     mono(g, counted(val, t, 1), rzX + rzW + 18, ry + 18, hero ? 26 : 22, rzA * t, hero ? P.gold : P.white, 'left', 700);
   });
 
-  // Crisp dashed vertical reference line at M4 = 94.3
+  // Crisp dashed vertical reference line at M4 = 94.3 (cleanly clear of right-aligned score column!)
   if (rzM4 > 0.05) {
     const x94 = rzX + (94.3 / 100) * rzW;
     g.line([x94, 360, x94, 690], P.gold, 1.5, 0.72 * rzM4 * rzSpot, false, false, true);
   }
 
-  // Clean margin summary floating directly on black (zero box, zero chapter-number meta-text!)
+  // Clean margin summary floating directly on black (zero middot spam, vector dot separators!)
   const sumNoteA = ramp(f, 1518, 36) * rzSpot;
-  ink(g, '+9.5 vs Kimi  ·  +1.6 vs GPT-6.2 Sol  ·  −3.4 vs Opus 5.5', 1405, 782, 21, sumNoteA, P.gold, 'center', 'anchor', 700);
+  ink(g, '+9.5 vs Kimi', 1148, 782, 21, sumNoteA, P.gold, 'center', 'anchor', 700);
+  g.dot(1258, 782, 2.8, P.axis, 0.75 * sumNoteA);
+  ink(g, '+1.6 vs GPT-6.2 Sol', 1405, 782, 21, sumNoteA, P.gold, 'center', 'anchor', 700);
+  g.dot(1548, 782, 2.8, P.axis, 0.75 * sumNoteA);
+  ink(g, '−3.4 vs Opus 5.5', 1666, 782, 21, sumNoteA, P.gold, 'center', 'anchor', 700);
 };
 
 // ── Scene 7 · finance_business_7_of_7_sweep (frames = 2421, stableFrames = [1119, 2058]) ──
@@ -574,12 +567,13 @@ export const financeSweep: Draw = (g, b) => {
   const ffNeon = ramp(f, 1050, 40);
 
   ink(g, 'Frontier Finance', 180, 168, 26, ffA, P.white, 'left', 'anchor', 700);
-  ink(g, '+6.9 vs Opus 5.5  ·  +17.1 vs Sol', 1020, 168, 20, ffA * Math.max(0.3, ffSol), P.green, 'right', 'anchor', 700);
+  ink(g, '+6.9 vs Opus 5.5, +17.1 vs Sol', 1020, 168, 20, ffA * Math.max(0.3, ffSol), P.green, 'right', 'anchor', 700);
 
   const ffX = 376;
   const ffW = 556;
   const ffMax = 75;
   g.line([ffX, 206, ffX, 456], P.white, 1.5, 0.78 * ffA, false, true);
+  xAxisTicks(g, ffX, ffX + ffW, 456, [0, 25, 50, 75], ffMax, ffA, {labelY: 482, labelSize: 20});
 
   const ffRows: readonly [string, number, number, Ink, boolean][] = [
     ['Gemini 4 Neon', 66.6, ffNeon, P.cyan, false],
@@ -593,11 +587,12 @@ export const financeSweep: Draw = (g, b) => {
     const bw = (val / ffMax) * ffW * t;
     if (bw > 1) matteBar(g, ffX, ry, bw, 32, color, ffA * t, {main: true});
     if (hero && t > 0.05) surround(g, ffX - 4, ry - 4, bw + 8, 40, P.gold, ffA * t, 1.5);
-    mono(g, counted(val, t, 1), ffX + bw + 16, ry + 16, hero ? 26 : 22, ffA * t, hero ? P.gold : P.white, 'left', 700);
+    // Right-aligned score column strictly clear of the dashed M4 = 64.1 reference line!
+    mono(g, counted(val, t, 1), ffX + ffW + 18, ry + 16, hero ? 26 : 22, ffA * t, hero ? P.gold : P.white, 'left', 700);
   });
   if (ffM4 > 0.05) {
     const x64 = ffX + (64.1 / ffMax) * ffW;
-    g.line([x64, 208, x64, 452], P.gold, 1.5, 0.72 * ffM4 * ffSpot, false, false, true);
+    g.line([x64, 208, x64, 454], P.gold, 1.5, 0.72 * ffM4 * ffSpot, false, false, true);
   }
 
   // ── Upper-Right Hero: YC-Bench = $2.9M Tying Opus 5.5 (spotlighted 1200..1530) ──
@@ -606,14 +601,17 @@ export const financeSweep: Draw = (g, b) => {
   const ycM4 = ramp(f, 1302, 42);
   const ycOpus = ramp(f, 1404, 42);
 
-  ink(g, 'YC-Bench · Net Worth', 1480, 168, 26, ycA, P.white, 'center', 'anchor', 700);
+  ink(g, 'YC-Bench (Net Worth)', 1480, 168, 26, ycA, P.white, 'center', 'anchor', 700);
   const YC_BASE = 424;
   const YC_H = 176;
   g.line([1240, YC_BASE, 1720, YC_BASE], P.white, 1.6, 0.8 * ycA, false, true);
 
   // Twin equal-height matte pillars
   const h1 = YC_H * ycM4;
-  if (h1 > 1) matteBar(g, 1306, YC_BASE - h1, 108, h1, P.gold, ycA * ycM4, {main: true});
+  if (h1 > 1) {
+    matteBar(g, 1306, YC_BASE - h1, 108, h1, P.gold, ycA * ycM4, {main: true});
+    surround(g, 1302, YC_BASE - h1 - 4, 116, h1 + 8, P.gold, 0.85 * ycA * ycM4, 1.5);
+  }
   mono(g, '$' + counted(2.9, ycM4, 1) + 'M', 1360, YC_BASE - h1 - 24, 26, ycA * ycM4, P.gold, 'center', 700);
   ink(g, 'MiniMax-M4', 1360, YC_BASE + 30, 21, ycA, P.gold, 'center', 'anchor', 700);
 
@@ -631,10 +629,8 @@ export const financeSweep: Draw = (g, b) => {
   const BASE_Y = 740;
   const MAX_H = 186;
   const lowA = Math.max(intro * 0.24, ramp(f, 1520, 32));
-  for (const v of [25, 50, 75]) {
-    const yy = BASE_Y - (v / 100) * MAX_H;
-    g.line([180, yy, 1740, yy], P.axis, 1, 0.22 * lowA);
-  }
+  // Pure 3B1B crisp left y-axis with outward ticks (zero horizontal gridlines slicing through numbers!)
+  yAxisTicks(g, 180, BASE_Y, MAX_H, [25, 50, 75], 100, lowA, {labelX: 164, labelSize: 20});
   g.line([180, BASE_Y, 1740, BASE_Y], P.white, 1.6, 0.8 * lowA, false, true);
 
   FIN_TICKS.forEach(([name, score, color, st, en], i) => {

@@ -32,7 +32,7 @@ import {
   type XY,
 } from './kit';
 
-// ── Scene 1 · three_rl_infra_challenges (2718f, stable=[1257, 2310]) ────────
+// ── Scene 1 · three_rl_infra_challenges (2542f, stable=[1176, 2160]) ────────
 export const threeChallenges: Draw = (g, b) => {
   const f = b.frame;
   const env = b.intro(0.45);
@@ -41,29 +41,34 @@ export const threeChallenges: Draw = (g, b) => {
   // Gentle breathing camera — ultra-calm, authentic 3B1B feel.
   g.camera(1 + 0.008 * Math.sin(f / 320), 0, 0, [960, 440]);
 
-  // Spotlight envelopes locked to Cloud STT beats:
-  // First is stability @558, Second is efficiency @1248, Third is flexibility @2004.
-  const introEnd = ramp(f, 520, 40);
-  const s1Active = ramp(f, 535, 36) * fall(f, 1210, 38);
-  const s2Active = ramp(f, 1225, 36) * fall(f, 1970, 38);
-  const s3Active = ramp(f, 1985, 36);
+  // Spotlight envelopes locked to freshly aligned Cloud STT beats:
+  // First@528 stability@552, Second@1170 efficiency@1200, Third@1884 flexibility@1914.
+  const introEnd = ramp(f, 495, 36);
+  const s1Active = ramp(f, 515, 36) * fall(f, 1140, 36);
+  const s2Active = ramp(f, 1155, 36) * fall(f, 1855, 36);
+  const s3Active = ramp(f, 1870, 36);
 
-  const a1 = env * mix(0.84, spot(s1Active, 0.25), introEnd);
-  const a2 = env * mix(0.84, spot(s2Active, 0.25), introEnd);
-  const a3 = env * mix(0.84, spot(s3Active, 0.25), introEnd);
+  const a1 = env * mix(0.84, spot(s1Active, 0.24), introEnd);
+  const a2 = env * mix(0.84, spot(s2Active, 0.24), introEnd);
+  const a3 = env * mix(0.84, spot(s3Active, 0.24), introEnd);
 
-  // Centered floating concept header (NOT a slide bar — pure centered typographic anchor).
-  ink(g, '2.74T Agentic RL', 960, 88, 36, env * 0.92, P.white, 'center', 'anchor', 700);
-  ink(g, 'Stability  ·  Efficiency  ·  Flexibility', 960, 128, 22, env * 0.62, P.gloss);
+  // Centered floating concept anchor (pure 3B1B typography, zero middots).
+  ink(g, '2.74T Agentic RL', 960, 88, 36, env * 0.94, P.white, 'center', 'anchor', 700);
+  ink(g, 'Three Unforgiving Systems Mandates', 960, 128, 21, env * 0.62, P.gloss);
+
+  // Subtle gliding 1.5px gold SurroundingRectangle highlighting each pillar in turn.
+  surround(g, [145, 202, 450, 558], P.gold, env * s1Active * 0.62, 1.5, false);
+  surround(g, [718, 202, 484, 558], P.gold, env * s2Active * 0.62, 1.5, false);
+  surround(g, [1324, 202, 462, 558], P.gold, env * s3Active * 0.62, 1.5, false);
 
   // ── MOTIF 1 (Left, x = 155..585): Self-Healing Node Chain (Stability) ───
   const m1Cx = 370;
   const chainY = 395;
   const nodeXs = [195, 282, 370, 458, 545];
   const nodeS = 48;
-  const faultBlend = ramp(f, 624, 34); // hardware faults @624
-  const healOn = ramp(f, 760, 42); // bypass arc heals around faulted node
-  const weightTick = ramp(f, 850, 36); // weights change every iteration @870
+  const faultBlend = ramp(f, 610, 34); // hardware faults @648
+  const healOn = ramp(f, 730, 42); // bypass arc heals around faulted node
+  const weightTick = ramp(f, 820, 36); // weights change every iteration @822
 
   // Horizontal chain links (skipping faulted segment smoothly as bypass takes over).
   for (let i = 0; i < 4; i++) {
@@ -142,8 +147,8 @@ export const threeChallenges: Draw = (g, b) => {
     write: 1,
   });
 
-  ink(g, 'Stability · 稳定性', m1Cx, 692, 28, a1, P.white, 'center', 'anchor', 700);
-  ink(g, 'Online Fault Recovery', m1Cx, 730, 20, a1 * 0.78, P.cyan);
+  ink(g, 'Stability', m1Cx, 690, 28, a1, P.white, 'center', 'anchor', 700);
+  ink(g, '稳定性', m1Cx, 728, 21, a1 * 0.8, P.cyan);
 
   // ── MOTIF 2 (Center, x = 735..1185): Spiky Burst Wave Smoothing Out ─────
   const m2X0 = 745;
@@ -155,7 +160,7 @@ export const threeChallenges: Draw = (g, b) => {
   axesGrid(g, m2X0, m2Y0, m2W, m2H, 4, a2);
 
   // Smooth morph from spiky bursty tool-return wave -> smoothed co-optimized capacity wave!
-  const smoothMorph = ramp(f, 1780, 72); // co-optimize deeply @1878
+  const smoothMorph = ramp(f, 1710, 68); // co-optimize deeply @1758..1788
   const nPts = 64;
   const spikyFn = (u: number) =>
     0.16 +
@@ -186,8 +191,8 @@ export const threeChallenges: Draw = (g, b) => {
   const capY = m2Y0 - m2H * 0.52;
   g.line([m2X0, capY, m2X0 + m2W, capY], P.green, 1.4, a2 * 0.72, false, false, true);
 
-  // Tiny skewed expert bar strip under x-axis hinting at MOPD experts (@1542).
-  const expertHint = ramp(f, 1520, 36);
+  // Tiny skewed expert bar strip under x-axis hinting at MOPD experts (@1470).
+  const expertHint = ramp(f, 1460, 36);
   for (let i = 0; i < 8; i++) {
     const bh = 38 / Math.pow(i + 1, 0.75);
     const bx = m2X0 + 18 + i * 24;
@@ -200,8 +205,8 @@ export const threeChallenges: Draw = (g, b) => {
   }
   ink(g, '40+ Experts', m2X0 + 236, m2Y0 + 38, 20, a2 * mix(0.35, 0.85, expertHint), P.magenta, 'left');
 
-  ink(g, 'Efficiency · 效率', m2Cx, 692, 28, a2, P.white, 'center', 'anchor', 700);
-  ink(g, 'Heavy Tails & Bursts', m2Cx, 730, 20, a2 * 0.78, P.orange);
+  ink(g, 'Efficiency', m2Cx, 690, 28, a2, P.white, 'center', 'anchor', 700);
+  ink(g, '效率', m2Cx, 728, 21, a2 * 0.8, P.orange);
 
   // ── MOTIF 3 (Right, x = 1335..1765): Clean Proxy Bridge for Black-Box Harnesses ──
   const m3Cx = 1550;
@@ -222,7 +227,7 @@ export const threeChallenges: Draw = (g, b) => {
   const prW = 48;
   const prH = 155;
   matteBox(g, [prX, prY, prW, prH], P.gold, a3, {fillA: 0.84, line: P.white, st: 1.25, main: true});
-  surround(g, [prX - 8, prY - 10, prW + 16, prH + 20], P.gold, a3 * ramp(f, 2180, 40), 1.5, false, true);
+  surround(g, [prX - 8, prY - 10, prW + 16, prH + 20], P.gold, a3 * ramp(f, 2060, 40), 1.5, false, true);
 
   // RL Stack target monolith.
   const rlX = 1645;
@@ -269,11 +274,11 @@ export const threeChallenges: Draw = (g, b) => {
   braceH(g, prX - 8, prX + prW + 8, prY + prH + 20, 1, P.gold, a3 * 0.9, 12);
   ink(g, 'Zero-Intrusion Proxy', m3Cx + 30, prY + prH + 56, 20, a3 * 0.9, P.gold);
 
-  ink(g, 'Flexibility · 零侵入', m3Cx, 692, 28, a3, P.white, 'center', 'anchor', 700);
-  ink(g, 'External Harnesses', m3Cx, 730, 20, a3 * 0.78, P.purple);
+  ink(g, 'Flexibility', m3Cx, 690, 28, a3, P.white, 'center', 'anchor', 700);
+  ink(g, '零侵入', m3Cx, 728, 21, a3 * 0.8, P.purple);
 };
 
-// ── Scene 2 · forge_overall_architecture_fig20 (3161f, stable=[1459, 2687]) ─
+// ── Scene 2 · forge_overall_architecture_fig20 (2173f, stable=[1003, 1847]) ─
 export const forgeArchitectureFig20: Draw = (g, b) => {
   const f = b.frame;
   const env = b.intro(0.45);
@@ -281,47 +286,60 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
 
   cite(g, 'Fig 20', env);
 
-  // Beat-locked spotlight weights (smooth crossfades, zero jumps):
-  // Colocated overview: @210..580
-  // RL Scheduler: @600..750
-  // Vision Encoder + Trainer: @950..1120
-  // Prefill <-> Regular Decode hot-switch: @1125..1370
-  // Fast MegaEngine: @1390..1670
-  // OPD Expert Nodes: @1750..1885
-  // Checkpoint Service: @1890..1975
-  // DRAM+SSD Pool: @1980..2150
-  // Standby Pool: @2160..2270
-  // AFlow Gateway: @2275..2480
-  // Full living orchestra: @2490..3161
-  const fullOn = ramp(f, 2490, 50);
-  const wSched = Math.max(fullOn, ramp(f, 580, 32) * fall(f, 760, 34), ramp(f, 0, 20) * fall(f, 580, 32) * 0.65);
-  const wVision = Math.max(fullOn, ramp(f, 940, 32) * fall(f, 1130, 32), fall(f, 580, 32) * 0.75);
-  const wPD = Math.max(fullOn, ramp(f, 1125, 32) * fall(f, 1385, 32), fall(f, 580, 32) * 0.75);
-  const wFast = Math.max(fullOn, ramp(f, 1390, 32) * fall(f, 1680, 32), fall(f, 580, 32) * 0.75);
-  const wTrainer = Math.max(fullOn, ramp(f, 340, 32) * fall(f, 580, 32), ramp(f, 960, 32) * fall(f, 1130, 32) * 0.85);
-  const wOpd = Math.max(fullOn, ramp(f, 1745, 30) * fall(f, 1895, 30));
-  const wCkpt = Math.max(fullOn, ramp(f, 1890, 30) * fall(f, 1985, 30));
-  const wDram = Math.max(fullOn, ramp(f, 1975, 30) * fall(f, 2165, 30));
-  const wStandby = Math.max(fullOn, ramp(f, 2155, 30) * fall(f, 2280, 30));
-  const wAflow = Math.max(fullOn, ramp(f, 2270, 30) * fall(f, 2510, 30));
+  // Beat-locked spotlight weights synced to realigned 2173f word timings:
+  // Colocated overview: @198..540
+  // RL Scheduler: @576..670
+  // Vision Encoder + Trainer: @906..1055
+  // Prefill <-> Regular Decode hot-switch: @1062..1260
+  // Fast MegaEngine: @1284..1540
+  // OPD Expert Nodes: @1644..1755
+  // Checkpoint Service: @1764..1855
+  // DRAM+SSD Pool: @1860..1990
+  // Standby Pool: @2004..2095
+  // AFlow Gateway: @2106..2173
+  const overview = fall(f, 545, 34) * 0.78;
+  const finaleOn = ramp(f, 2040, 48);
 
-  const aSched = env * spot(wSched, 0.27);
-  const aVision = env * spot(wVision, 0.25);
-  const aPD = env * spot(wPD, 0.25);
-  const aFast = env * spot(wFast, 0.25);
-  const aTrainer = env * spot(wTrainer, 0.27);
-  const aOpd = env * spot(wOpd, 0.25);
-  const aCkpt = env * spot(wCkpt, 0.25);
-  const aDram = env * spot(wDram, 0.25);
-  const aStandby = env * spot(wStandby, 0.25);
-  const aAflow = env * spot(wAflow, 0.25);
+  const fSched = ramp(f, 550, 30) * fall(f, 885, 32);
+  const fVision = ramp(f, 895, 30) * fall(f, 1058, 30);
+  const fPD = ramp(f, 1055, 30) * fall(f, 1275, 30);
+  const fFast = ramp(f, 1275, 30) * fall(f, 1580, 34);
+  const fTrainer = ramp(f, 340, 32) * fall(f, 545, 32);
+  const fOpd = ramp(f, 1610, 30) * fall(f, 1755, 28);
+  const fCkpt = ramp(f, 1745, 30) * fall(f, 1860, 28);
+  const fDram = ramp(f, 1850, 30) * fall(f, 1995, 28);
+  const fStandby = ramp(f, 1985, 28) * fall(f, 2095, 26);
+  const fAflow = ramp(f, 2080, 28);
+
+  const wSched = Math.max(overview * 0.72, fSched, finaleOn * 0.82);
+  const wVision = Math.max(overview, fVision, finaleOn * 0.82);
+  const wPD = Math.max(overview, fPD, finaleOn * 0.82);
+  const wFast = Math.max(overview, fFast, finaleOn * 0.82);
+  const wTrainer = Math.max(overview * 0.85, fTrainer, fVision * 0.86, finaleOn * 0.85);
+  const wOpd = Math.max(fOpd, ramp(f, 1610, 30) * 0.74);
+  const wCkpt = Math.max(fCkpt, ramp(f, 1745, 30) * 0.78);
+  const wDram = Math.max(fDram, ramp(f, 1850, 30) * 0.78);
+  const wStandby = Math.max(fStandby, ramp(f, 1985, 28) * 0.82);
+  const wAflow = Math.max(overview * 0.55, fAflow);
+
+  const aSched = env * spot(wSched, 0.26);
+  const aVision = env * spot(wVision, 0.24);
+  const aPD = env * spot(wPD, 0.24);
+  const aFast = env * spot(wFast, 0.24);
+  const aTrainer = env * spot(wTrainer, 0.26);
+  const aOpd = env * spot(wOpd, 0.24);
+  const aCkpt = env * spot(wCkpt, 0.24);
+  const aDram = env * spot(wDram, 0.24);
+  const aStandby = env * spot(wStandby, 0.24);
+  const aAflow = env * spot(wAflow, 0.24);
 
   // ── 1. Top Central RL Scheduler ─────────────────────────────────────────
   const scBox: [number, number, number, number] = [740, 96, 440, 68];
   matteBox(g, scBox, P.gold, aSched, {fillA: 0.86, line: P.white, st: 1.4, main: true});
-  ink(g, 'RL Scheduler · 全局调度器', 960, 131, 24, aSched, P.bg, 'center', 'anchor', 700);
+  ink(g, 'RL Scheduler', 960, 131, 25, aSched, P.bg, 'center', 'anchor', 700);
+  surround(g, [scBox[0] - 8, scBox[1] - 8, scBox[2] + 16, scBox[3] + 16], P.gold, env * fSched * 0.85, 1.5, false);
 
-  // Quiet orthogonal control drops from RL Scheduler.
+  // Quiet orthogonal control drops from RL Scheduler (well right of left-aligned pool label!).
   ortho(
     g,
     [
@@ -360,25 +378,29 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
 
   // ── 2. Center Colocated Accelerator Pool (subtle 1px dashed perimeter ONLY) ─
   g.rect([435, 232, 875, 548], P.axis, 1.2, env * 0.52, true, true);
-  ink(g, 'Colocated Accelerator Pool · 共址算力池', 872, 212, 20, env * 0.72, P.gloss);
+  // Placed cleanly at left edge (x=444..705), >140px clear of vertical drop at x=850!
+  ink(g, 'Colocated Accelerator Pool', 444, 212, 20, env * 0.78, P.gloss, 'left');
+  ink(g, '共址算力池', 444, 798, 20, env * 0.65, P.gloss, 'left');
 
   // EPD Rollout Column (x = 468..942)
   // 2a. Vision Encoder
   const veBox: [number, number, number, number] = [468, 268, 474, 96];
   matteBox(g, veBox, P.blue, aVision, {fillA: 0.84, line: P.white, st: 1.25, main: true});
   ink(g, 'Vision Encoder', 705, 304, 24, aVision, P.white, 'center', 'anchor', 700);
-  ink(g, 'Shared with Trainer · 与训练共享', 705, 338, 20, aVision * 0.88, P.white);
+  ink(g, 'Shared with Trainer', 705, 338, 20, aVision * 0.88, P.white);
+  surround(g, [veBox[0] - 8, veBox[1] - 8, veBox[2] + 16, veBox[3] + 16], P.gold, env * fVision * 0.85, 1.5, false);
 
   // 2b. Prefill <-> Regular Decode (animated in-place hot-switch!)
   const pfBox: [number, number, number, number] = [468, 422, 208, 122];
   const dcBox: [number, number, number, number] = [734, 422, 208, 122];
-  const swapPhase = ramp(f, 1245, 55) * pulse(f, 90, 0);
+  const swapPhase = ramp(f, 1140, 50) * pulse(f, 90, 0);
   blendBox(g, pfBox, P.cyan, P.green, swapPhase * 0.25, aPD, {fillA: 0.84, line: P.white, st: 1.25, main: true});
   blendBox(g, dcBox, P.green, P.cyan, swapPhase * 0.25, aPD, {fillA: 0.84, line: P.white, st: 1.25, main: true});
   ink(g, 'Prefill', 572, 470, 25, aPD, P.bg, 'center', 'anchor', 700);
   ink(g, '预填充', 572, 506, 20, aPD * 0.9, P.bg);
   ink(g, 'Regular Decode', 838, 470, 23, aPD, P.bg, 'center', 'anchor', 700);
   ink(g, '常规解码', 838, 506, 20, aPD * 0.9, P.bg);
+  surround(g, [460, 414, 490, 138], P.gold, env * fPD * 0.85, 1.5, false);
 
   // Clean bidirectional hot-switch arrows between Prefill and Decode.
   g.line([680, 468, 728, 468], P.white, 2.0, aPD, true);
@@ -389,7 +411,8 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
   const fmBox: [number, number, number, number] = [468, 622, 474, 112];
   matteBox(g, fmBox, P.gold, aFast, {fillA: 0.86, line: P.white, st: 1.35, main: true});
   ink(g, 'Fast MegaEngine', 705, 664, 26, aFast, P.bg, 'center', 'anchor', 700);
-  ink(g, 'Low-Latency Long-Tail Decode · 长尾快车道', 705, 702, 20, aFast * 0.9, P.bg);
+  ink(g, 'Low-Latency Long-Tail Decode', 705, 702, 20, aFast * 0.9, P.bg);
+  surround(g, [fmBox[0] - 8, fmBox[1] - 8, fmBox[2] + 16, fmBox[3] + 16], P.gold, env * fFast * 0.9, 1.5, false);
 
   // Subtle vertical EPD flow lines.
   g.line([572, 364, 572, 420], P.lightCyan, 1.6, Math.max(aVision, aPD) * 0.8, true);
@@ -400,6 +423,7 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
   matteBox(g, trBox, P.orange, aTrainer, {fillA: 0.84, line: P.white, st: 1.25, main: true});
   ink(g, 'Trainer', 1148, 476, 28, aTrainer, P.bg, 'center', 'anchor', 700);
   ink(g, '分布式训练', 1148, 516, 21, aTrainer * 0.92, P.bg);
+  surround(g, [trBox[0] - 8, trBox[1] - 8, trBox[2] + 16, trBox[3] + 16], P.gold, env * fTrainer * 0.85, 1.5, false);
 
   // Shared Vision Encoder -> Trainer link + Colocated Rollout <-> Trainer role flip.
   g.line([942, 316, 1018, 316], P.lightCyan, 1.8, Math.max(aVision, aTrainer) * 0.85, true);
@@ -417,6 +441,7 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
   matteBox(g, gwBox, P.purple, aAflow, {fillA: 0.56, line: P.white, st: 1.25, main: true});
   ink(g, 'AFlow Gateway', 235, 532, 23, aAflow, P.white, 'center', 'anchor', 700);
   ink(g, 'Inference Router', 235, 568, 20, aAflow * 0.86, P.white);
+  surround(g, [gwBox[0] - 8, gwBox[1] - 8, gwBox[2] + 16, gwBox[3] + 16], P.gold, env * fAflow * 0.85, 1.5, false);
 
   g.line([235, 408, 235, 484], P.purple, 1.8, aAflow, true);
   ortho(
@@ -457,18 +482,22 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
   matteBox(g, opdBox, P.magenta, aOpd, {fillA: 0.84, line: P.white, st: 1.25, main: true});
   ink(g, 'OPD Expert Nodes', rx + rw * 0.5, 266, 24, aOpd, P.white, 'center', 'anchor', 700);
   ink(g, 'Multi-Teacher Scoring', rx + rw * 0.5, 302, 20, aOpd * 0.88, P.white);
+  surround(g, [opdBox[0] - 8, opdBox[1] - 8, opdBox[2] + 16, opdBox[3] + 16], P.gold, env * fOpd * 0.85, 1.5, false);
 
   matteBox(g, ckBox, P.cyan, aCkpt, {fillA: 0.84, line: P.white, st: 1.25, main: true});
   ink(g, 'Checkpoint Service', rx + rw * 0.5, 412, 24, aCkpt, P.bg, 'center', 'anchor', 700);
   ink(g, 'Unified Weight & Format Hub', rx + rw * 0.5, 448, 20, aCkpt * 0.9, P.bg);
+  surround(g, [ckBox[0] - 8, ckBox[1] - 8, ckBox[2] + 16, ckBox[3] + 16], P.gold, env * fCkpt * 0.85, 1.5, false);
 
   matteBox(g, drBox, P.lightCyan, aDram, {fillA: 0.8, line: P.white, st: 1.25, main: true});
   ink(g, 'DRAM + SSD Pool', rx + rw * 0.5, 558, 24, aDram, P.bg, 'center', 'anchor', 700);
   ink(g, 'Distributed RDMA Storage', rx + rw * 0.5, 594, 20, aDram * 0.9, P.bg);
+  surround(g, [drBox[0] - 8, drBox[1] - 8, drBox[2] + 16, drBox[3] + 16], P.gold, env * fDram * 0.85, 1.5, false);
 
   matteBox(g, stBox, P.bg, aStandby, {fillA: 1, line: P.gloss, st: 1.6, main: true});
   ink(g, 'Standby Node Pool', rx + rw * 0.5, 704, 24, aStandby, P.white, 'center', 'anchor', 700);
-  ink(g, 'Preemptible Failover · 容错热备', rx + rw * 0.5, 740, 20, aStandby * 0.84, P.gloss);
+  ink(g, 'Preemptible Failover', rx + rw * 0.5, 740, 20, aStandby * 0.84, P.gloss);
+  surround(g, [stBox[0] - 8, stBox[1] - 8, stBox[2] + 16, stBox[3] + 16], P.gold, env * fStandby * 0.85, 1.5, false);
 
   // Clean orthogonal weight/storage pipes linking Trainer <-> Checkpoint Service <-> OPD/DRAM/Standby.
   const pipeTrCk: XY[] = [
@@ -494,9 +523,10 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
     true,
   );
 
-  // Crisp matte living pulses during full architecture finale (@2490+).
-  if (fullOn > 0.02) {
-    matteDot(g, pipeTrCk, cycle(f, 80, 0.0), P.gold, fullOn * env, 4.8);
+  // Crisp matte living pulses once Checkpoint Service & storage plane activate (@1745+).
+  const livePulse = ramp(f, 1755, 46);
+  if (livePulse > 0.02) {
+    matteDot(g, pipeTrCk, cycle(f, 80, 0.0), P.gold, livePulse * env, 4.8);
     matteDot(
       g,
       [
@@ -507,7 +537,7 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
       ],
       cycle(f, 92, 0.35),
       P.purple,
-      fullOn * env,
+      livePulse * env,
       4.8,
     );
     matteDot(
@@ -518,13 +548,13 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
       ],
       cycle(f, 100, 0.65),
       P.cyan,
-      fullOn * env,
+      livePulse * env,
       4.8,
     );
   }
 };
 
-// ── Scene 3 · rl_and_opd_iteration_timeline_fig21 (3201f, stable=[1488, 2721]) ─
+// ── Scene 3 · rl_and_opd_iteration_timeline_fig21 (2503f, stable=[1164, 2128]) ─
 export const iterationTimelineFig21: Draw = (g, b) => {
   const f = b.frame;
   const env = b.intro(0.45);
@@ -541,42 +571,42 @@ export const iterationTimelineFig21: Draw = (g, b) => {
   const xTrn = x0 + W * 0.88; // 1608: end of Semi-Async Trainer + Fast MegaEngine
   // xTrn..x1 (1608..1790): Weight Sync (WS)
 
-  // Continuous playhead smoothly synced to narration beats:
-  // 0..950: gently glides across intro (0 -> 0.06)
-  // 954..1440: All-Prefill (0.06 -> 0.20)
-  // 1440..1920: Dynamic P/D + early stragglers (0.20 -> 0.56)
-  // 1920..2740: Semi-Async Trainer + Fast MegaEngine KV migration (0.56 -> 0.88)
-  // 2740..3150: OPD parallel + WS (0.88 -> 1.00)
+  // Continuous playhead smoothly synced to realigned 2503f narration beats:
+  // 0..420: intro glide (0 -> 0.04)
+  // 430..700: All-Prefill (0.04 -> 0.20)
+  // 705..1110: Dynamic P/D + early stragglers (0.20 -> 0.56)
+  // 1125..2030: Semi-Async Trainer + Fast MegaEngine KV migration (0.56 -> 0.88)
+  // 2045..2465: OPD parallel + WS (0.88 -> 1.00)
   const phU =
-    0.06 * lin(f, 60, 880) +
-    0.14 * lin(f, 954, 480) +
-    0.36 * lin(f, 1440, 475) +
-    0.32 * lin(f, 1920, 810) +
-    0.12 * lin(f, 2740, 390);
+    0.04 * lin(f, 40, 380) +
+    0.16 * lin(f, 430, 270) +
+    0.36 * lin(f, 705, 400) +
+    0.32 * lin(f, 1125, 900) +
+    0.12 * lin(f, 2045, 420);
   const phX = mix(x0, x1, clamp(phU));
 
-  // Smooth stage spotlight weights (no sharp switches!).
-  const sAllP = ramp(f, 950, 35) * fall(f, 1430, 36);
-  const sDyn = ramp(f, 1435, 36) * fall(f, 1915, 36);
-  const sSemi = ramp(f, 1920, 36) * fall(f, 2745, 38);
-  const sOpd = ramp(f, 2750, 38);
-  const introOverview = fall(f, 940, 40) * 0.75;
+  // Smooth stage spotlight weights (1.0 active vs 0.24 dimmed, zero hard switches!).
+  const introOverview = fall(f, 420, 36) * 0.78;
+  const sAllP = ramp(f, 425, 32) * fall(f, 695, 34);
+  const sDyn = ramp(f, 700, 32) * fall(f, 1115, 34);
+  const sSemi = ramp(f, 1120, 34) * fall(f, 2035, 36);
+  const sOpd = ramp(f, 2040, 34);
 
-  const aAllP = env * spot(Math.max(introOverview, sAllP), 0.3);
-  const aDyn = env * spot(Math.max(introOverview, sDyn), 0.3);
-  const aSemi = env * spot(Math.max(introOverview, sSemi), 0.3);
-  const aWS = env * spot(Math.max(introOverview, sOpd * 0.85), 0.3);
-  const aOpdRow = env * spot(Math.max(introOverview * 0.65, sOpd), 0.28);
+  const aAllP = env * spot(Math.max(introOverview, sAllP), 0.24);
+  const aDyn = env * spot(Math.max(introOverview, sDyn), 0.24);
+  const aSemi = env * spot(Math.max(introOverview, sSemi), 0.24);
+  const aWS = env * spot(Math.max(introOverview, sOpd * 0.85), 0.24);
+  const aOpdRow = env * spot(Math.max(introOverview * 0.65, sOpd), 0.24);
 
-  // Subtle horizontal time axis at top (y = 142) and quiet vertical phase boundary hairlines.
-  g.line([x0, 142, x1, 142], P.gloss, 1.4, env * 0.72, true);
-  ink(g, 'Iteration Time  t', x1, 114, 21, env * 0.72, P.gloss, 'right');
+  // Subtle horizontal time axis at top (y = 136) and quiet vertical phase boundary hairlines.
+  g.line([x0, 136, x1, 136], P.gloss, 1.4, env * 0.72, true);
+  ink(g, 'Iteration Time  t', x1, 108, 21, env * 0.72, P.gloss, 'right');
 
   for (const bx of [xRep, xDyn, xTrn]) {
-    g.line([bx, 142, bx, 756], P.axis, 1.0, env * 0.36, false, false, true);
+    g.line([bx, 136, bx, 756], P.axis, 1.0, env * 0.34, false, false, true);
   }
 
-  // ── UPPER RIBBON: Standard RL Iteration (y = 186..436) ──────────────────
+  // ── UPPER RIBBON: Standard RL Iteration (y = 190..428) ──────────────────
   ink(g, 'Standard RL', 244, 232, 24, env * 0.94, P.white, 'right', 'anchor', 700);
   ink(g, '标准迭代', 244, 266, 20, env * 0.7, P.gloss, 'right');
 
@@ -592,6 +622,7 @@ export const iterationTimelineFig21: Draw = (g, b) => {
   matteBox(g, [x0, r1Y, xRep - x0 - 4, r1H], P.cyan, aAllP, {fillA: 0.84, line: P.white, st: 1.25, main: true});
   ink(g, 'All-Prefill', (x0 + xRep) * 0.5, r1Y + 44, 24, aAllP, P.bg, 'center', 'anchor', 700);
   ink(g, 'KV Reprefill', (x0 + xRep) * 0.5, r1Y + 78, 20, aAllP * 0.9, P.bg);
+  surround(g, [x0 - 6, r1Y - 6, xRep - x0 + 8, r1H + 12], P.gold, env * sAllP * 0.88, 1.5, false);
 
   // Phase 2: Dynamic P/D Hot-Switch (xRep..xDyn) — crisp interleaved matte P / D bands
   const dynSegs: readonly [number, number, string, string][] = [
@@ -608,7 +639,8 @@ export const iterationTimelineFig21: Draw = (g, b) => {
     matteBox(g, [sx, r1Y, sw, r1H], colSeg, aDyn, {fillA: 0.82, line: P.white, st: 1.2, main: true});
     ink(g, tag, sx + sw * 0.5, r1Y + r1H * 0.52, 22, aDyn, P.bg, 'center', 'anchor', 700);
   }
-  ink(g, 'Dynamic P/D Hot-Switch · 动态热切换', (xRep + xDyn) * 0.5, r1Y - 22, 21, aDyn, P.lightCyan);
+  ink(g, 'Dynamic P/D Hot-Switch', (xRep + xDyn) * 0.5, r1Y - 22, 21, aDyn, P.lightCyan, 'center', 'anchor', 700);
+  surround(g, [xRep - 4, r1Y - 6, dynW + 8, r1H + 12], P.gold, env * sDyn * 0.88, 1.5, false);
 
   // Early straggler routing on Fast MegaEngine lane during second half of Dynamic P/D.
   const earlyX0 = mix(xRep, xDyn, 0.36);
@@ -623,14 +655,15 @@ export const iterationTimelineFig21: Draw = (g, b) => {
   // Phase 3: Semi-Async Trainer (xDyn..xTrn) + Parallel Fast MegaEngine Direct KV Migration
   matteBox(g, [xDyn, r1Y, xTrn - xDyn - 4, r1H], P.orange, aSemi, {fillA: 0.86, line: P.white, st: 1.25, main: true});
   ink(g, 'Trainer (Semi-Async)', (xDyn + xTrn) * 0.5, r1Y + 44, 24, aSemi, P.bg, 'center', 'anchor', 700);
-  ink(g, 'Gradient Update · 半异步训练', (xDyn + xTrn) * 0.5, r1Y + 78, 20, aSemi * 0.92, P.bg);
+  ink(g, 'Gradient Update', (xDyn + xTrn) * 0.5, r1Y + 78, 20, aSemi * 0.92, P.bg);
 
   matteBox(g, [xDyn, r2Y, xTrn - xDyn - 4, r2H], P.gold, aSemi, {fillA: 0.86, line: P.white, st: 1.35, main: true});
-  ink(g, 'Direct KV Migration · 零重填直迁', (xDyn + xTrn) * 0.5, r2Y + 34, 22, aSemi, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Direct KV Migration', (xDyn + xTrn) * 0.5, r2Y + 34, 22, aSemi, P.bg, 'center', 'anchor', 700);
   ink(g, 'Zero Reprefill Straggler Finish', (xDyn + xTrn) * 0.5, r2Y + 66, 20, aSemi * 0.9, P.bg);
+  surround(g, [xDyn - 5, r1Y - 6, xTrn - xDyn + 6, r2Y + r2H - r1Y + 12], P.gold, env * sSemi * 0.88, 1.5, false);
 
-  // Crisp curving KV transfer arrow from Dynamic P/D into Fast MegaEngine.
-  const kvMigrateOn = ramp(f, 2220, 44);
+  // Crisp curving KV transfer arrow from Dynamic P/D into Fast MegaEngine (@1596 direct KV migration).
+  const kvMigrateOn = ramp(f, 1560, 44);
   if (kvMigrateOn > 0.01) {
     g.bezier(
       [xDyn - 36, r1Y + r1H],
@@ -642,8 +675,8 @@ export const iterationTimelineFig21: Draw = (g, b) => {
     );
   }
 
-  // Crisp LaTeX segment tag floating cleanly below Fast MegaEngine (write 2515..2565, done long before stableFrame=2721!).
-  const tagWrite = ramp(f, 2515, 50);
+  // Crisp LaTeX segment tag floating cleanly below Fast MegaEngine (write 1780..1830, done long before stableFrame=2128!).
+  const tagWrite = ramp(f, 1780, 50);
   if (tagWrite > 0.005) {
     tex(
       g,
@@ -660,7 +693,7 @@ export const iterationTimelineFig21: Draw = (g, b) => {
   ink(g, 'WS', (xTrn + x1) * 0.5, r1Y + 46, 25, aWS, P.white, 'center', 'anchor', 700);
   ink(g, '权重同步', (xTrn + x1) * 0.5, r1Y + 80, 20, aWS * 0.9, P.white);
 
-  // ── LOWER RIBBON: OPD Parallel Overlay (y = 582..736) ───────────────────
+  // ── LOWER RIBBON: OPD Parallel Overlay (y = 586..700) ───────────────────
   // Subtle horizontal separator hairline between Standard RL and OPD overlay.
   g.line([x0, 536, x1, 536], P.axis, 1.0, env * 0.32);
 
@@ -699,19 +732,25 @@ export const iterationTimelineFig21: Draw = (g, b) => {
     main: true,
   });
   ink(g, 'Sync', (xTrn + x1) * 0.5, r3Y + 58, 22, aOpdRow * 0.85, P.white);
+  surround(g, [opdStart - 6, r3Y - 6, x1 - opdStart + 12, r3H + 12], P.gold, env * sOpd * 0.88, 1.5, false);
 
-  // ── Crisp Sweeping Vertical Playhead ────────────────────────────────────
-  g.line([phX, 134, phX, 742], P.white, 2.0, env * 0.92, false, false);
-  // Crisp matte diamond marker at top of playhead.
+  // ── Clean 3B1B Ruler Playhead (top ruler diamond + gutter ticks ONLY — NEVER slices text!) ──
+  // Top ruler diamond & tick along time axis (y = 122..148, well above r1Y - 22 = 168).
+  g.line([phX, 122, phX, 148], P.gold, 2.0, env * 0.92, false, false);
   g.poly(
     [
-      [phX, 126],
+      [phX, 124],
       [phX + 8, 136],
-      [phX, 146],
+      [phX, 148],
       [phX - 8, 136],
     ],
     {fill: P.gold, line: P.white, st: 1.0, a: env, fillAlpha: 1, main: false},
   );
-  // Tiny utilization pie gauge sliding quietly at the bottom of the playhead.
+  // Subtle gutter tick between Lane 1 (bottom 302) and Lane 2 (top 336).
+  g.line([phX, 308, phX, 330], P.gold, 1.8, env * 0.68, false, false);
+  // Subtle gutter tick on the OPD separator hairline (y = 536).
+  g.line([phX, 526, phX, 546], P.gold, 1.8, env * 0.68, false, false);
+  // Bottom ruler tick & sliding utilization pie gauge (y = 716..748, completely clear of all lanes).
+  g.line([phX, 714, phX, 744], P.gold, 1.8, env * 0.78, false, false);
   pieGauge(g, phX, 766, 14, clamp(phU), P.cyan, env * 0.88);
 };

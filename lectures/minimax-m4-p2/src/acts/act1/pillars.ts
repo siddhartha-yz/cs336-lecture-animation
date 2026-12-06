@@ -3,13 +3,14 @@ import {
   Clock,
   P,
   Stage,
+  arc,
   clamp,
   col,
   cycle,
-  ease,
   frameBox,
   hBrace,
   ink,
+  lerpBox,
   matteBox,
   matteGear,
   mix,
@@ -23,6 +24,7 @@ import {
   tex,
   tokenDot,
   trace,
+  type Bounds,
   type Ink,
   type XY,
 } from './kit';
@@ -62,8 +64,8 @@ export function openingFromColdStart(g: Stage, b: Clock) {
   // ── Left Apparatus 1: 68-layer matte MoE column (morphs smoothly left/up when compute bar arrives)
   const colX = mix(240, 168, morph);
   const colW = mix(128, 72, morph);
-  const colTop = mix(186, 206, morph);
-  const colH = mix(496, 272, morph);
+  const colTop = mix(186, 174, morph);
+  const colH = mix(496, 236, morph);
   const layers = 17; // 17 visual strata representing 68 layers (4 layers per slab)
   const slabH = colH / layers;
   const colVis = intro * mix(1, 0.44, morph);
@@ -93,8 +95,8 @@ export function openingFromColdStart(g: Stage, b: Clock) {
   // Crisp outer 1.5px frame of the 68-layer tower
   frameBox(g, [colX, colTop, colW, colH], P.white, colVis * 0.85, {st: 1.4, main: true});
 
-  // Annotations beside the column (gracefully fade as compute bar unfolds)
-  const colNotes = intro * (1 - morph);
+  // Annotations beside the column (finish fade-out strictly before compact label fades in)
+  const colNotes = intro * (1 - ramp(f, 1170, 32));
   if (colNotes > 0.004) {
     const a274 = colNotes * ramp(f, 138, 30);
     const a66 = colNotes * ramp(f, 384, 30);
@@ -104,33 +106,35 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     // 2.74T total params pointer
     g.line([colX + colW + 14, colTop + 62, colX + colW + 84, colTop + 62], P.white, 1.4, a274 * 0.75);
     mono(g, '2.74T', colX + colW + 96, colTop + 56, 30, a274, P.white, 'left', 700);
-    ink(g, '68-Layer MoE · 总参数', colX + colW + 96, colTop + 88, 20, a274 * 0.88, P.gloss, 'left', 'gloss');
+    ink(g, '68-Layer MoE', colX + colW + 96, colTop + 88, 20, a274 * 0.88, P.gloss, 'left', 'gloss');
 
     // 66B active pointer tracking the live active window gently
     const py66 = colTop + colH * 0.48;
     g.line([colX + colW + 14, py66, colX + colW + 84, py66], P.cyan, 1.6, a66 * 0.9);
     mono(g, '66B', colX + colW + 96, py66 - 6, 30, a66, P.cyan, 'left', 700);
-    ink(g, 'Active · 激活参数', colX + colW + 96, py66 + 26, 20, a66 * 0.88, P.gloss, 'left', 'gloss');
+    ink(g, '激活参数', colX + colW + 96, py66 + 26, 20, a66 * 0.88, P.gloss, 'left', 'gloss');
 
     // 1M context horizontal rail
     const py1m = colTop + colH - 44;
     g.line([colX + colW + 14, py1m, colX + colW + 290 * a1m, py1m], P.green, 2.2, a1m, true);
     mono(g, '1M', colX + colW + 96, py1m - 30, 28, a1m, P.green, 'left', 700);
-    ink(g, 'Context Window · 上下文', colX + colW + 150, py1m - 30, 20, a1m * 0.88, P.gloss, 'left', 'gloss');
+    ink(g, '上下文', colX + colW + 150, py1m - 30, 20, a1m * 0.88, P.gloss, 'left', 'gloss');
 
     // Cold-start base caption beneath column
     ink(g, 'SFT Cold-Start', colX + colW / 2, colTop + colH + 34, 23, aSft, P.white, 'center', 'anchor', 700);
     ink(g, '冷启动基座', colX + colW / 2, colTop + colH + 64, 20, aSft * 0.88, P.gloss, 'center', 'gloss');
-  } else {
-    // Compact label under shrunken tower during compute ledger phase
-    ink(g, '68L MoE', colX + colW / 2, colTop + colH + 26, 20, intro * morph * 0.72, P.gloss, 'center', 'gloss');
+  }
+  // Compact label under shrunken tower during compute ledger phase (clean >= 50px gap above Compute Ledger)
+  const compactLblA = intro * ramp(f, 1226, 26) * 0.76;
+  if (compactLblA > 0.004) {
+    ink(g, '68L MoE', colX + colW / 2, colTop + colH + 26, 20, compactLblA, P.gloss, 'center', 'gloss');
   }
 
   // ── Left Apparatus 2: Proportional 3-Segment Matte Compute Bar (100% / 20% / 21%)
   const barIn = ramp(f, 1460, 42);
   if (barIn > 0.004) {
     const bx = 168;
-    const by = 562;
+    const by = 576;
     const bw = 688;
     const bh = 86;
     const totalPct = 141; // 100 + 20 + 21
@@ -143,9 +147,9 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     const midPeak = span(f, 1775, 1900, 26, 30);
     const allSettle = ramp(f, 1890, 36);
 
-    const aPre = barIn * mix(spot(0, 0.34), 0.88, clamp(allSettle + (1 - rlPeak) * (1 - midPeak) * 0.5));
-    const aMid = barIn * mix(spot(midPeak, 0.32), 0.94, allSettle);
-    const aRl = barIn * mix(spot(rlPeak, 0.42), 1.0, clamp(allSettle + rlPeak));
+    const aPre = barIn * mix(spot(0, 0.28), 0.88, clamp(allSettle + (1 - rlPeak) * (1 - midPeak) * 0.5));
+    const aMid = barIn * mix(spot(midPeak, 0.24), 0.94, allSettle);
+    const aRl = barIn * mix(spot(rlPeak, 0.34), 1.0, clamp(allSettle + rlPeak));
 
     // Pre-Training 100%
     matteBox(g, [bx, by, wPre * barIn, bh], P.blue, aPre, {
@@ -155,7 +159,7 @@ export function openingFromColdStart(g: Stage, b: Clock) {
       main: true,
     });
     mono(g, '100%', bx + wPre / 2, by + bh / 2 - 2, 28, aPre, P.bg, 'center', 700);
-    ink(g, 'Pre-Train · 预训练', bx + wPre / 2, by + bh + 32, 20, aPre, P.gloss, 'center', 'gloss');
+    ink(g, '预训练', bx + wPre / 2, by + bh + 32, 20, aPre, P.gloss, 'center', 'gloss');
 
     // Mid-Training 20%
     const xMid = bx + wPre;
@@ -179,14 +183,19 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     mono(g, '21%', xRl + wRl / 2, by + bh / 2 - 2, 24, aRl, P.bg, 'center', 700);
     ink(g, 'RL + MOPD', xRl + wRl / 2, by + bh + 32, 20, aRl, P.gold, 'center', 'anchor', 700);
 
-    // Crisp Manim SurroundingRectangle on 21% RL segment
-    frameBox(g, [xRl - 6, by - 6, wRl + 12, bh + 12], P.gold, barIn * clamp(rlPeak + allSettle * 0.85), {
-      st: 1.6,
+    // Gliding 1.5px Manim SurroundingRectangle tracking 21% RL -> 20% Mid -> 21% RL
+    const toMid = ramp(f, 1770, 34);
+    const backRl = ramp(f, 1888, 34);
+    const midBox: Bounds = [xMid - 6, by - 6, wMid + 12, bh + 12];
+    const rlBox: Bounds = [xRl - 6, by - 6, wRl + 12, bh + 12];
+    const focusBox = lerpBox(rlBox, midBox, toMid * (1 - backRl));
+    frameBox(g, focusBox, P.gold, barIn * ramp(f, 1595, 28) * 0.92, {
+      st: 1.5,
       main: false,
     });
 
-    // Subtle compute ledger caption
-    ink(g, 'Compute Ledger · 算力账本', bx, by - 68, 22, barIn * 0.9, P.white, 'left', 'anchor', 700);
+    // Subtle compute ledger caption cleanly positioned below 68L MoE
+    ink(g, 'Compute Ledger', bx, by - 66, 22, barIn * 0.9, P.white, 'left', 'anchor', 700);
   }
 
   // ── Right Apparatus: Matte Fig 2 Non-Saturating RL Scaling Curve (1x -> 100x)
@@ -260,7 +269,7 @@ export function openingFromColdStart(g: Stage, b: Clock) {
     const zy = py0 + 78;
     g.dot(zx, zy, 5.5, P.green, zeroIn);
     mono(g, '0 Loss Spikes', zx + 18, zy, 22, zeroIn, P.green, 'left', 700);
-    ink(g, '零损失尖峰 · 持续爬坡', zx + 18, zy + 30, 20, zeroIn * 0.88, P.gloss, 'left', 'gloss');
+    ink(g, '零损失尖峰', zx + 18, zy + 30, 20, zeroIn * 0.88, P.gloss, 'left', 'gloss');
   }
 }
 
@@ -296,10 +305,21 @@ export function threeCoupledRlPillars(g: Stage, b: Clock) {
   const ang1 = -baseAngle * (20 / 16) + 0.16;
   const ang3 = -baseAngle * (20 / 16) + 0.16;
 
-  // Draw the three meshed matte gears (zero bloom!)
-  matteGear(g, c1[0], c1[1], 160, 90, 16, ang1, P.green, a1, {fillAlpha: 0.2, spokes: 4, main: true});
-  matteGear(g, c3[0], c3[1], 160, 90, 16, ang3, P.cyan, a3, {fillAlpha: 0.2, spokes: 4, main: true});
+  // Draw the three meshed matte gears (annular spokes keep hub labels 100% clear!)
+  matteGear(g, c1[0], c1[1], 160, 96, 16, ang1, P.green, a1, {fillAlpha: 0.2, spokes: 4, main: true});
+  matteGear(g, c3[0], c3[1], 160, 96, 16, ang3, P.cyan, a3, {fillAlpha: 0.2, spokes: 4, main: true});
   matteGear(g, c2[0], c2[1], 198, 114, 20, ang2, P.gold, a2, {fillAlpha: 0.22, spokes: 5, main: true});
+
+  // Gliding 1.5px gold Manim tracking halo following active pillar c1 -> c2 -> c3
+  const toP2 = ramp(f, 945, 38);
+  const toP3 = ramp(f, 1675, 38);
+  const haloX = mix(mix(c1[0], c2[0], toP2), c3[0], toP3);
+  const haloY = mix(mix(c1[1], c2[1], toP2), c3[1], toP3);
+  const haloR = mix(mix(174, 212, toP2), 174, toP3);
+  const haloA = intro * span(f, 640, 2170, 28, 34) * 0.82;
+  if (haloA > 0.004) {
+    g.path(arc(haloX, haloY, haloR, 0, 2 * Math.PI, 56), P.gold, 1.5, haloA);
+  }
 
   // Clean hub labels inside each gear
   ink(g, 'MSynth', c1[0], c1[1] - 10, 26, a1, P.white, 'center', 'anchor', 700);
@@ -333,14 +353,14 @@ export function threeCoupledRlPillars(g: Stage, b: Clock) {
   for (let k = 0; k < 3; k++) {
     tokenDot(g, loopPts, cycle(f, 210, k / 3), P.lightCyan, loopIn * 0.9, 5);
   }
-  ink(g, 'Co-Evolving RL Loop · 闭环协同演进', 960, 782, 21, loopIn * 0.86, P.gloss, 'center', 'gloss');
+  ink(g, '闭环协同演进', 960, 782, 21, loopIn * 0.86, P.gloss, 'center', 'gloss');
 
   // Clean unboxed side/top focus callouts (zero cards, zero borders)
   // Pillar 1 callout on far left
   const call1 = intro * clamp(w1 + outroAll * 0.6);
   ink(g, 'Verifiable', 246, 444, 25, call1, P.green, 'center', 'anchor', 700);
   ink(g, 'Hack-Resistant', 246, 478, 22, call1 * 0.92, P.white, 'center', 'anchor');
-  ink(g, '可验证 · 防作弊', 246, 512, 20, call1 * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, '可验证 防作弊', 246, 512, 20, call1 * 0.85, P.gloss, 'center', 'gloss');
   g.line([362, 478, c1[0] - 178, 478], P.green, 1.4, call1 * 0.75);
 
   // Pillar 2 centered formula floating above center gear (writes 1400..1446, clean on stableFrames)
@@ -349,13 +369,13 @@ export function threeCoupledRlPillars(g: Stage, b: Clock) {
     a: intro * clamp(ramp(f, 1396, 20)),
     write: eq2Write,
   });
-  ink(g, 'Multi-Cycle RL & Distillation · 多轮专家扩展', 960, 152, 20, intro * ramp(f, 1490, 32) * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, '多轮专家扩展', 960, 152, 20, intro * ramp(f, 1490, 32) * 0.85, P.gloss, 'center', 'gloss');
 
   // Pillar 3 callout on far right
   const call3 = intro * clamp(w3 + outroAll * 0.6);
   ink(g, 'Long-Horizon', 1674, 444, 25, call3, P.cyan, 'center', 'anchor', 700);
-  ink(g, 'Fast · Stable', 1674, 478, 22, call3 * 0.92, P.white, 'center', 'anchor');
-  ink(g, '高吞吐 · 异构集群', 1674, 512, 20, call3 * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, 'Fast & Stable', 1674, 478, 22, call3 * 0.92, P.white, 'center', 'anchor');
+  ink(g, '异构集群高吞吐', 1674, 512, 20, call3 * 0.85, P.gloss, 'center', 'gloss');
   g.line([c3[0] + 178, 478, 1558, 478], P.cyan, 1.4, call3 * 0.75);
 }
 
@@ -383,9 +403,9 @@ export function harborTripletStandard(g: Stage, b: Clock) {
   const postSpot = ramp(f, 1870, 34);
   const allOn = clamp(preSpot + postSpot);
 
-  const aQ = intro * spot(clamp(wQ + allOn), 0.26);
-  const aW = intro * spot(clamp(wW + allOn), 0.26);
-  const aV = intro * spot(clamp(wV + allOn), 0.26);
+  const aQ = intro * spot(clamp(wQ + allOn), 0.24);
+  const aW = intro * spot(clamp(wW + allOn), 0.24);
+  const aV = intro * spot(clamp(wV + allOn), 0.24);
 
   // Physical horizontal split of the 3 crisp matte tiles (y = 204..430)
   const tileW = 344;
@@ -396,8 +416,8 @@ export function harborTripletStandard(g: Stage, b: Clock) {
   const xW = xCenter;
   const xV = mix(xCenter, 1232, split);
 
-  // Before split finishes, crisp unified Harbor block fades smoothly out as 3 tiles emerge
-  const unifiedA = intro * (1 - split);
+  // Strictly finish unified Harbor fade-out (f=326..348) well BEFORE separated tile labels appear (f=400..424)
+  const unifiedA = intro * (1 - ramp(f, 326, 22));
   if (unifiedA > 0.004) {
     matteBox(g, [xCenter, tileY, tileW, tileH], P.blue, unifiedA, {
       line: P.white,
@@ -409,60 +429,71 @@ export function harborTripletStandard(g: Stage, b: Clock) {
     ink(g, '统一任务接口', 960, tileY + tileH / 2 + 28, 21, unifiedA * 0.9, P.bg, 'center', 'gloss');
   }
 
-  if (split > 0.004) {
+  const tileBoxIn = ramp(f, 346, 26);
+  const tileTextIn = ramp(f, 400, 24);
+  if (tileBoxIn > 0.004) {
     // Tile 1: Query
-    matteBox(g, [xQ, tileY, tileW, tileH], P.cyan, aQ * split, {
+    matteBox(g, [xQ, tileY, tileW, tileH], P.cyan, aQ * tileBoxIn, {
       line: P.white,
       st: 1.4,
       fillAlpha: 0.2,
       main: true,
     });
-    matteBox(g, [xQ, tileY, tileW, 44], P.cyan, aQ * split, {
+    matteBox(g, [xQ, tileY, tileW, 44], P.cyan, aQ * tileBoxIn, {
       line: P.white,
       st: 1.25,
       fillAlpha: 0.88,
       main: false,
     });
-    ink(g, 'Query', xQ + tileW / 2, tileY + 23, 24, aQ * split, P.bg, 'center', 'anchor', 700);
-    mono(g, 'instruction.md', xQ + tileW / 2, tileY + 102, 23, aQ * split, P.white, 'center', 700);
-    ink(g, 'Solution-Agnostic', xQ + tileW / 2, tileY + 148, 20, aQ * split * 0.92, P.lightCyan, 'center', 'anchor');
-    ink(g, '自然语言目标', xQ + tileW / 2, tileY + 184, 20, aQ * split * 0.88, P.gloss, 'center', 'gloss');
+    ink(g, 'Query', xQ + tileW / 2, tileY + 23, 24, aQ * tileTextIn, P.bg, 'center', 'anchor', 700);
+    mono(g, 'instruction.md', xQ + tileW / 2, tileY + 102, 23, aQ * tileTextIn, P.white, 'center', 700);
+    ink(g, 'Solution-Agnostic', xQ + tileW / 2, tileY + 148, 20, aQ * tileTextIn * 0.92, P.lightCyan, 'center', 'anchor');
+    ink(g, '自然语言目标', xQ + tileW / 2, tileY + 184, 20, aQ * tileTextIn * 0.88, P.gloss, 'center', 'gloss');
 
     // Tile 2: World
-    matteBox(g, [xW, tileY, tileW, tileH], P.green, aW * split, {
+    matteBox(g, [xW, tileY, tileW, tileH], P.green, aW * tileBoxIn, {
       line: P.white,
       st: 1.4,
       fillAlpha: 0.2,
       main: true,
     });
-    matteBox(g, [xW, tileY, tileW, 44], P.green, aW * split, {
+    matteBox(g, [xW, tileY, tileW, 44], P.green, aW * tileBoxIn, {
       line: P.white,
       st: 1.25,
       fillAlpha: 0.88,
       main: false,
     });
-    ink(g, 'World', xW + tileW / 2, tileY + 23, 24, aW * split, P.bg, 'center', 'anchor', 700);
-    mono(g, 'environment/', xW + tileW / 2, tileY + 102, 23, aW * split, P.white, 'center', 700);
-    ink(g, 'Isolated Reproducible', xW + tileW / 2, tileY + 148, 20, aW * split * 0.92, P.green, 'center', 'anchor');
-    ink(g, '隔离可复现环境', xW + tileW / 2, tileY + 184, 20, aW * split * 0.88, P.gloss, 'center', 'gloss');
+    ink(g, 'World', xW + tileW / 2, tileY + 23, 24, aW * tileTextIn, P.bg, 'center', 'anchor', 700);
+    mono(g, 'environment/', xW + tileW / 2, tileY + 102, 23, aW * tileTextIn, P.white, 'center', 700);
+    ink(g, 'Isolated Reproducible', xW + tileW / 2, tileY + 148, 20, aW * tileTextIn * 0.92, P.green, 'center', 'anchor');
+    ink(g, '隔离可复现环境', xW + tileW / 2, tileY + 184, 20, aW * tileTextIn * 0.88, P.gloss, 'center', 'gloss');
 
     // Tile 3: Verifier
-    matteBox(g, [xV, tileY, tileW, tileH], P.coral, aV * split, {
+    matteBox(g, [xV, tileY, tileW, tileH], P.coral, aV * tileBoxIn, {
       line: P.white,
       st: 1.4,
       fillAlpha: 0.2,
       main: true,
     });
-    matteBox(g, [xV, tileY, tileW, 44], P.coral, aV * split, {
+    matteBox(g, [xV, tileY, tileW, 44], P.coral, aV * tileBoxIn, {
       line: P.white,
       st: 1.25,
       fillAlpha: 0.88,
       main: false,
     });
-    ink(g, 'Verifier', xV + tileW / 2, tileY + 23, 24, aV * split, P.bg, 'center', 'anchor', 700);
-    mono(g, 'tests/', xV + tileW / 2, tileY + 102, 23, aV * split, P.white, 'center', 700);
-    ink(g, 'Assertions & Rubrics', xV + tileW / 2, tileY + 148, 20, aV * split * 0.92, P.coral, 'center', 'anchor');
-    ink(g, '可执行断言与评分', xV + tileW / 2, tileY + 184, 20, aV * split * 0.88, P.gloss, 'center', 'gloss');
+    ink(g, 'Verifier', xV + tileW / 2, tileY + 23, 24, aV * tileTextIn, P.bg, 'center', 'anchor', 700);
+    mono(g, 'tests/', xV + tileW / 2, tileY + 102, 23, aV * tileTextIn, P.white, 'center', 700);
+    ink(g, 'Assertions & Rubrics', xV + tileW / 2, tileY + 148, 20, aV * tileTextIn * 0.92, P.coral, 'center', 'anchor');
+    ink(g, '可执行断言与评分', xV + tileW / 2, tileY + 184, 20, aV * tileTextIn * 0.88, P.gloss, 'center', 'gloss');
+
+    // Gliding 1.5px gold Manim SurroundingRectangle tracking Query -> World -> Verifier
+    const toW = ramp(f, 848, 36);
+    const toV = ramp(f, 1348, 36);
+    const curX = mix(mix(xQ, xW, toW), xV, toV);
+    const trackA = intro * span(f, 560, 1875, 24, 30) * 0.9;
+    if (trackA > 0.004) {
+      frameBox(g, [curX - 7, tileY - 7, tileW + 14, tileH + 14], P.gold, trackA, {st: 1.5});
+    }
 
     // Strictly Hidden dashed veil + padlock sliding shut at 1690
     const veil = ramp(f, 1690, 38);
@@ -472,7 +503,7 @@ export function harborTripletStandard(g: Stage, b: Clock) {
       g.line([vx, tileY - 14, vx, vy1], P.coral, 2.4, aV * veil, false, false, true);
       padlock(g, vx, tileY + tileH / 2, 24, P.coral, aV * veil);
       frameBox(g, [xV - 8, tileY - 8, tileW + 16, tileH + 16], P.coral, aV * veil * 0.88, {st: 1.5, dashed: true});
-      ink(g, 'Hidden During Rollout · 采样隐藏', xV + tileW / 2, tileY + tileH + 40, 20, aV * veil, P.coral, 'center', 'anchor', 700);
+      ink(g, 'Hidden During Rollout', xV + tileW / 2, tileY + tileH + 40, 20, aV * veil, P.coral, 'center', 'anchor', 700);
     }
   }
 

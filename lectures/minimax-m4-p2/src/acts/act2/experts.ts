@@ -4,9 +4,9 @@
 // 3. LM Head Softmax Residual Drift Question (Eq 23)
 // 4. AdamW Selective Epsilon Damping & FP4 Stability Toggles (Eq 24)
 import {
-  P, axes2D, cite, clamp, col, cycle, dimTo, fall, hash, hBrace, ink,
-  matteBox, mix, mono, pulseDot, ramp, sPath, surround, tex, texW, trace,
-  type Draw, type Ink, type XY,
+  P, axes2D, cite, clamp, col, cycle, dimTo, fall, glideBox, hash, hBrace, ink,
+  matteBox, mix, mono, projHairlines, pulseDot, ramp, sPath, surround, tex, texW, trace,
+  type Bounds, type Draw, type Ink, type XY,
 } from './kit';
 
 // ── Scene 1: Scale-Out 28 Parallel RL Specialists (Table 1) ─────────────────
@@ -29,7 +29,7 @@ const DOMAINS: readonly DomainSpec[] = [
   {name: 'Science', zh: '科学计算', count: 2, color: P.lightCyan, row: 1, start: 2022, end: 2094},
   {name: 'Finance', zh: '金融分析', count: 2, color: P.blue, row: 1, start: 2094, end: 2166},
   {name: 'Cybersecurity', zh: '网络安全', count: 1, color: P.coral, row: 1, start: 2166, end: 2280},
-  {name: 'Legal · Circuit', zh: '法务与电路', count: 2, color: P.pink, row: 1, start: 2280, end: 2410},
+  {name: 'Legal & Circuit', zh: '法务与电路', count: 2, color: P.pink, row: 1, start: 2280, end: 2410},
 ];
 
 function computeTilePositions(): {
@@ -125,23 +125,23 @@ export const scaleOut28Experts: Draw = (g, b) => {
     const cx = 960 + Math.sin(f * 0.24) * 10 * clash;
     const cy = 442 + Math.cos(f * 0.19) * 8 * clash;
 
-    // 3 opposing force vectors pulling the monolithic policy apart
+    // 3 opposing force vectors pulling the monolithic policy apart (kept strictly below title lane)
     const forces: readonly [number, string, string, Ink, number][] = [
-      [-Math.PI * 0.82, 'Horizon', '长视界差异', P.cyan, tug1],
-      [-Math.PI * 0.18, 'Tool Protocol', '工具协议', P.gold, tug2],
+      [Math.PI * 0.96, 'Horizon', '长视界差异', P.cyan, tug1],
+      [Math.PI * 0.04, 'Tool Protocol', '工具协议', P.gold, tug2],
       [Math.PI * 0.5, 'Reward Sparsity', '奖励稀疏', P.purple, tug3],
     ];
 
     for (const [ang, en, zh, color, t] of forces) {
       if (t <= 0.01) continue;
-      const len = mix(110, 278, t) + 26 * clash * Math.sin(f * 0.16 + ang);
-      const x0 = cx + Math.cos(ang) * 44;
-      const y0 = cy + Math.sin(ang) * 44;
+      const len = mix(116, 286, t) + 24 * clash * Math.sin(f * 0.16 + ang);
+      const x0 = cx + Math.cos(ang) * 48;
+      const y0 = cy + Math.sin(ang) * 48;
       const x1 = cx + Math.cos(ang) * len;
       const y1 = cy + Math.sin(ang) * len;
       g.line([x0, y0, x1, y1], color, 2.8, monoFade * t, true, true);
       const lx = cx + Math.cos(ang) * (len + 46);
-      const ly = cy + Math.sin(ang) * (len + 42);
+      const ly = cy + Math.sin(ang) * (len + 44);
       const align = Math.cos(ang) < -0.2 ? 'right' : Math.cos(ang) > 0.2 ? 'left' : 'center';
       ink(g, en, lx, ly - 12, 24, monoFade * t, color, align, 'anchor', 700);
       ink(g, zh, lx, ly + 18, 20, monoFade * t * 0.82, P.gloss, align);
@@ -152,8 +152,17 @@ export const scaleOut28Experts: Draw = (g, b) => {
     g.dot(cx, cy, 24, P.bg, monoFade);
     g.dot(cx, cy, 18, P.white, monoFade * (1 - clash * 0.65));
     g.dot(cx, cy, 18, P.coral, monoFade * clash);
-    ink(g, '1 Monolithic Policy', cx, cy - 64, 24, monoFade * (1 - clash * 0.5), P.white, 'center', 'anchor', 700);
-    ink(g, 'Cross-Domain Interference · 跨域干扰', cx, cy - 64, 24, monoFade * clash, P.coral, 'center', 'anchor', 700);
+
+    // Strictly finish old label fade-out BEFORE new label fade-in (zero overlap!)
+    const monoLblA = monoFade * fall(f, 836, 24);
+    const clashLblA = monoFade * ramp(f, 872, 34);
+    if (monoLblA > 0.01) {
+      ink(g, '1 Monolithic Policy', cx, cy - 82, 25, monoLblA, P.white, 'center', 'anchor', 700);
+    }
+    if (clashLblA > 0.01) {
+      ink(g, 'Cross-Domain Interference', cx, cy - 98, 25, clashLblA, P.coral, 'center', 'anchor', 700);
+      ink(g, '跨域干扰', cx, cy - 64, 20, clashLblA * 0.88, P.gloss);
+    }
   }
 
   // Phase 2 (f >= 1044): Clean split from shared SFT origin into 28 crisp matte tiles
@@ -165,9 +174,9 @@ export const scaleOut28Experts: Draw = (g, b) => {
     g.dot(sftX, sftY, 34, P.cyan, sftA * 0.9, true);
     g.dot(sftX, sftY, 29, P.bg, sftA);
     ink(g, 'SFT', sftX, sftY + 1, 22, sftA, P.white, 'center', 'anchor', 700);
-    ink(g, 'Shared Cold-Start · 2.74T / 66B', sftX, sftY - 52, 21, sftA * 0.85, P.gloss);
+    ink(g, 'Shared Cold-Start (2.74T / 66B)', sftX, sftY - 52, 21, sftA * 0.85, P.gloss);
 
-    // Spotlight envelope: during domain callouts (1570..2410), active family = 1.0, others = 0.25
+    // Spotlight envelope: during domain callouts (1570..2410), active family = 1.0, others = 0.24
     const spotlightActive = ramp(f, 1560, 32) * fall(f, 2410, 38);
 
     // Group stems from SFT origin to each of the 8 domain groups
@@ -175,7 +184,7 @@ export const scaleOut28Experts: Draw = (g, b) => {
     for (const tile of TILES) {
       const d = DOMAINS[tile.domainIdx];
       const isLit = ramp(f, d.start - 14, 24) * fall(f, d.end - 10, 24);
-      const groupAlpha = sftA * mix(1, dimTo(isLit, 0.25), spotlightActive);
+      const groupAlpha = sftA * mix(1, dimTo(isLit, 0.24), spotlightActive);
 
       if (!drawnGroup.has(tile.domainIdx)) {
         drawnGroup.add(tile.domainIdx);
@@ -188,12 +197,24 @@ export const scaleOut28Experts: Draw = (g, b) => {
           pulseDot(g, stem, cycle(f, 96, tile.domainIdx * 0.13), d.color, groupAlpha * 0.85, 4.5);
         }
 
+        // Thin 1.5px Manim SurroundingRectangle highlighting the active domain family
+        const spotRing = isLit * spotlightActive;
+        if (spotRing > 0.02) {
+          surround(
+            g,
+            [tile.groupX0 - 6, tile.y - 6, tile.groupX1 - tile.groupX0 + 12, tile.h + 12],
+            P.yellow,
+            spotRing * 0.9,
+            1.5,
+          );
+        }
+
         // Crisp Manim under-brace + domain label + exact Table 1 count
         const braceA = ramp(f, 1140 + tile.domainIdx * 8, 36) * groupAlpha;
         const by = tile.y + tile.h + 10;
         hBrace(g, tile.groupX0, tile.groupX1, by, 1, d.color, braceA * 0.85, 11, 1.4);
         ink(g, d.name, gx, by + 32, 20, braceA, P.white, 'center', 'anchor', 700);
-        ink(g, `${d.count} · ${d.zh}`, gx, by + 58, 20, braceA * 0.88, d.color);
+        ink(g, `${d.zh} (${d.count})`, gx, by + 58, 20, braceA * 0.88, d.color);
       }
 
       // Tile glides smoothly out from SFT origin into its exact Table 1 slot
@@ -212,13 +233,13 @@ export const scaleOut28Experts: Draw = (g, b) => {
       });
     }
 
-    // Clean top-right live total counter once all 28 land
+    // Clean live total counter once all 28 land
     const sumA = ramp(f, 1300, 36);
     tex(g, `9 + 6 + 4 + 2 + 2 + 2 + 1 + 2 = ${col(P.gold, '28')}`, 960, 266, 26, {
       a: sumA * mix(0.78, 1, 1 - spotlightActive),
     });
 
-    cite(g, 'Table 1 · 28 Parallel RL Specialists', sumA);
+    cite(g, 'Table 1 — 28 Parallel RL Specialists', sumA);
   }
 };
 
@@ -232,8 +253,10 @@ export const cispoObjective: Draw = (g, b) => {
   const eq21W = ramp(f, 320, 52); // done at f = 372
   const eq22W = ramp(f, 400, 44); // done at f = 444
   const clipT = ramp(f, 720, 140); // upper-clips@720 -> threshold c@1014
-  const sgSpot = ramp(f, 1080, 32) * fall(f, 1380, 32); // stop-gradient@1158
-  const normSpot = ramp(f, 1410, 34) * fall(f, 1740, 36); // normalizes@1422
+  const boxEnv = ramp(f, 1080, 32) * fall(f, 1740, 36);
+  const boxGlide = ramp(f, 1384, 34); // smooth Manim SurroundingRectangle glide sg -> norm
+  const sgTextA = ramp(f, 1080, 32) * fall(f, 1362, 24); // done at 1386 (zero overlap!)
+  const normTextA = ramp(f, 1406, 32) * fall(f, 1740, 36); // starts at 1406
   const fp4On = ramp(f, 1810, 44); // FP4@1872
 
   // ── Top Floating Hero LaTeX: Eq 21 & Eq 22 (ZERO headers or cards!) ──
@@ -247,10 +270,10 @@ export const cispoObjective: Draw = (g, b) => {
     `${col(P.purple, '\\log \\pi_{\\theta}(y_{i,t} \\mid x, y_{i,<t})')}\\right]`;
 
   const eq21Size = 31;
-  const eq21Y = 108;
+  const eq21Y = 92;
   tex(g, eq21, 960, eq21Y, eq21Size, {a: clamp(eq21W), write: eq21W});
 
-  // Thin 1.5px yellow SurroundingRectangle precisely snapping onto focal terms
+  // Gliding 1.5px yellow SurroundingRectangle snapping cleanly across focal terms
   const fullW21 = texW(eq21, eq21Size);
   const left21 = 960 - fullW21 * 0.5;
   const wPref = texW(`\\mathcal{J}_{\\mathrm{CISPO}}(\\theta) = \\mathbb{E}[`, eq21Size);
@@ -258,23 +281,27 @@ export const cispoObjective: Draw = (g, b) => {
   const wMid = texW(eq21Mid, eq21Size);
   const wSg = texW(eq21Sg, eq21Size);
 
-  if (sgSpot > 0.01) {
-    const sx = left21 + wPref + wNorm + wMid - 8;
-    surround(g, [sx, eq21Y - 34, wSg + 16, 66], P.yellow, sgSpot, 1.6);
-    ink(g, 'Stop-Gradient Clipped Weight · 截断止梯度权重', sx + wSg * 0.5, eq21Y + 54, 20, sgSpot, P.cyan);
+  const sx = left21 + wPref + wNorm + wMid - 8;
+  const nx = left21 + wPref - 8;
+  const sgBox: Bounds = [sx, eq21Y - 34, wSg + 16, 66];
+  const normBox: Bounds = [nx, eq21Y - 46, wNorm + 16, 92];
+
+  if (boxEnv > 0.01) {
+    surround(g, glideBox(sgBox, normBox, boxGlide), P.yellow, boxEnv, 1.5);
   }
-  if (normSpot > 0.01) {
-    const nx = left21 + wPref - 8;
-    surround(g, [nx, eq21Y - 46, wNorm + 16, 92], P.yellow, normSpot, 1.6);
-    ink(g, 'Total-Token Normalization · 跨轨迹总词元归一化', nx + wNorm * 0.5 + 80, eq21Y + 62, 20, normSpot, P.gold);
+  if (sgTextA > 0.01) {
+    ink(g, 'Stop-Gradient Clipped Weight', sx + wSg * 0.5, 190, 21, sgTextA, P.cyan, 'center', 'anchor', 700);
+  }
+  if (normTextA > 0.01) {
+    ink(g, 'Total-Token Normalization', nx + wNorm * 0.5 + 80, 190, 21, normTextA, P.gold, 'center', 'anchor', 700);
   }
 
-  // Eq 22 cleanly centered below Eq 21
+  // Eq 22 cleanly centered below Eq 21 callout lane
   const eq22 = `${col(P.cyan, 'r_{i,t}(\\theta)')} = \\frac{\\pi_{\\theta}(y_{i,t} \\mid x, y_{i,<t})}{\\pi_{\\mathrm{old}}(y_{i,t} \\mid x, y_{i,<t})}`;
-  tex(g, eq22, 960, 232, 26, {a: clamp(eq22W) * mix(1, 0.35, fp4On * 0.5), write: eq22W});
+  tex(g, eq22, 960, 268, 26, {a: clamp(eq22W) * mix(1, 0.35, fp4On * 0.5), write: eq22W});
 
   // ── Bottom-Left: Clean Matte Clipped Importance-Ratio Plot ──
-  const plotDim = dimTo(1 - fp4On * 0.65, 0.32);
+  const plotDim = dimTo(1 - fp4On * 0.65, 0.24);
   const ox = 216, oy = 758, pw = 768, ph = 390;
   axes2D(g, ox, oy, pw, ph, base * plotDim, {gridY: 4, gridAlpha: 0.26});
 
@@ -285,7 +312,7 @@ export const cispoObjective: Draw = (g, b) => {
 
   // Axis labels
   tex(g, col(P.cyan, 'r_{i,t}(\\theta)'), ox + pw - 16, oy + 38, 22, {a: base * plotDim, align: 'right'});
-  ink(g, 'Weight', ox + 16, oy - ph - 14, 20, base * plotDim, P.gloss, 'left');
+  ink(g, 'Weight', ox + 16, oy - ph - 20, 20, base * plotDim, P.gloss, 'left');
 
   // Unclipped diagonal y = r (quiet dashed line)
   g.line([xOfR(0), yOfW(0), xOfR(rMax), yOfW(rMax)], P.axis, 1.6, base * plotDim * 0.55, false, false, true);
@@ -314,23 +341,26 @@ export const cispoObjective: Draw = (g, b) => {
   const pyClip = yOfW(probeW);
   const pyRaw = yOfW(probeR);
 
+  // Crisp dashed orthogonal projection hairlines tracking the active ratio dot
+  projHairlines(g, px, pyClip, ox, oy, P.cyan, base * plotDim * 0.38);
+
   if (probeR > cVal + 0.02) {
-    // Show clipped excess above c with crisp coral hairline
+    // Show clipped excess above c with crisp coral hairline; place label cleanly above top gridline
     g.line([px, pyRaw, px, pyClip], P.coral, 2.0, base * plotDim * 0.85, false, false, true);
     g.dot(px, pyRaw, 5, P.coral, base * plotDim * 0.75);
-    ink(g, 'Upper-Clipped · 上界截断', Math.min(ox + pw - 110, px + 18), (pyRaw + pyClip) * 0.5, 20, base * plotDim, P.coral, 'left');
+    ink(g, 'Upper-Clipped', ox + pw, oy - ph - 20, 20, base * plotDim, P.coral, 'right', 'anchor', 700);
   }
   g.dot(px, pyClip, 8.5, P.cyan, base * plotDim, true);
   g.dot(px, pyClip, 3.5, P.white, base * plotDim);
 
   // ── Bottom-Right: Minimalist FP4 Precision Tick Alignment ──
-  const fpA = base * dimTo(fp4On, 0.26);
+  const fpA = base * dimTo(fp4On, 0.24);
   const rx0 = 1140, rx1 = 1710;
   const trainY = 508, inferY = 648;
   const alignT = ramp(f, 1850, 96);
 
   ink(g, 'FP4 RL Training', rx0, trainY - 40, 22, fpA, P.cyan, 'left', 'anchor', 700);
-  ink(g, 'FP4 Online Inference', rx0, inferY + 46, 22, fpA, P.green, 'left', 'anchor', 700);
+  ink(g, 'FP4 Online Inference', rx0, inferY + 40, 22, fpA, P.green, 'left', 'anchor', 700);
 
   g.line([rx0, trainY, rx1, trainY], P.cyan, 2.2, fpA, false, true);
   g.line([rx0, inferY, rx1, inferY], P.green, 2.2, fpA, false, true);
@@ -347,9 +377,9 @@ export const cispoObjective: Draw = (g, b) => {
     g.line([txInfer, inferY - 14, txInfer, inferY + 14], P.green, 2.2, fpA);
     g.line([txTrain, trainY + 18, txInfer, inferY - 18], P.gold, 1.2, fpA * mix(0.25, 0.8, alignT), false, false, true);
   }
-  ink(g, 'Zero Precision Mismatch · 训练推理同精度', (rx0 + rx1) * 0.5, (trainY + inferY) * 0.5, 20, fpA * alignT, P.gold);
+  ink(g, 'Zero Precision Mismatch', (rx0 + rx1) * 0.5, inferY + 90, 21, fpA * alignT, P.gold, 'center', 'anchor', 700);
 
-  cite(g, 'Eq 21–22 · CISPO + FP4', base);
+  cite(g, 'Eq 21–22, CISPO + FP4', base);
 };
 
 // ── Scene 3: LM Head Softmax Residual Drift Question (Eq 23 · QUESTION) ─────
@@ -370,18 +400,30 @@ export const lmHeadDriftQuestion: Draw = (g, b) => {
   // ── Top Quiet Inline Optimizer Assignment (ZERO boxes!) ──
   ink(g, '2D Backbone → Muon', 890, 64, 22, Math.max(base * 0.3, muonOn) * optDim, P.cyan, 'right', 'anchor', 700);
   g.line([920, 50, 920, 78], P.axis, 1.4, base * optDim * 0.65);
-  ink(g, 'Emb · Norm · LM Head → AdamW', 950, 64, 22, Math.max(base * 0.3, adamOn) * optDim, P.coral, 'left', 'anchor', 700);
+  ink(g, 'Emb, Norm, LM Head → AdamW', 950, 64, 22, Math.max(base * 0.3, adamOn) * optDim, P.coral, 'left', 'anchor', 700);
 
   // ── Centered Hero Floating LaTeX Eq 23 (y = 154) ──
+  const eq23Lead = `g_{t,k} = -A_{t}(\\mathbf{1}[y_{t} = k] - `;
+  const eq23Pi = `\\pi_{\\theta}(k \\mid x, y_{<t})`;
   const eq23 =
     `g_{t,k} = -A_{t}\\!\\left(${col(P.cyan, '\\mathbf{1}[y_{t} = k]')} - ` +
-    `${col(P.coral, '\\pi_{\\theta}(k \\mid x, y_{<t})')}\\right) h_{t}`;
-  tex(g, eq23, 960, 154, 38, {a: clamp(eq23W), write: eq23W});
+    `${col(P.coral, eq23Pi)}\\right) h_{t}`;
+  const eq23Size = 38;
+  tex(g, eq23, 960, 154, eq23Size, {a: clamp(eq23W), write: eq23W});
 
-  // Clean unboxed two-case split right below Eq 23 (y = 242)
+  // Thin 1.5px Manim SurroundingRectangle spotlighting the residual softmax probability term
+  const piSpot = ramp(f, 1450, 32) * fall(f, 1950, 34);
+  if (piSpot > 0.01) {
+    const w23 = texW(eq23, eq23Size);
+    const wLead = texW(eq23Lead, eq23Size);
+    const wPi = texW(eq23Pi, eq23Size);
+    surround(g, [960 - w23 * 0.5 + wLead - 6, 154 - 30, wPi + 12, 60], P.yellow, piSpot, 1.5);
+  }
+
+  // Clean unboxed two-case split right below Eq 23 (y = 244)
   const sampA = ramp(f, 1140, 36);
   tex(g, `${col(P.cyan, 'k = y_{t}')}:\\; -A_{t}(1 - \\pi_{\\theta})h_{t}`, 560, 244, 24, {
-    a: sampA * dimTo(1 - unsampW * 0.55, 0.45),
+    a: sampA * dimTo(1 - unsampW * 0.55, 0.24),
   });
   tex(g, `${col(P.coral, 'k \\neq y_{t}')}:\\; +A_{t}\\,${col(P.coral, '\\pi_{\\theta}(k)')}\\,h_{t}`, 1340, 244, 24, {
     a: clamp(unsampW),
@@ -393,10 +435,10 @@ export const lmHeadDriftQuestion: Draw = (g, b) => {
   const BW = BX1 - BX0;
   const BH = BY_BASE - BY_TOP;
 
-  // Ultra-quiet 1px horizontal hairlines (like p1_10.png!)
-  for (let i = 1; i <= 5; i++) {
-    const hy = BY_BASE - (BH * i) / 5;
-    g.line([BX0, hy, BX1, hy], P.axis, 1, base * 0.28, false, i === 5);
+  // 4 ultra-quiet 1px horizontal hairlines (94px lanes: 336, 430, 524, 618)
+  for (let i = 1; i <= 4; i++) {
+    const hy = BY_BASE - (BH * i) / 4;
+    g.line([BX0, hy, BX1, hy], P.axis, 1, base * 0.28, false, i === 4);
   }
   // Crisp white baseline
   g.line([BX0, BY_BASE, BX1, BY_BASE], P.white, 1.8, base * 0.92, false, true);
@@ -419,8 +461,8 @@ export const lmHeadDriftQuestion: Draw = (g, b) => {
         st: 1.4,
         main: true,
       });
-      tex(g, col(P.cyan, 'y_{t}'), x + barW * 0.5, BY_BASE - h - 24, 24, {a: aSamp});
-      ink(g, 'Sampled', x + barW * 0.5, BY_BASE - h - 54, 20, aSamp * 0.85, P.gloss);
+      tex(g, col(P.cyan, 'y_{t}'), x + barW * 0.5, BY_BASE - h - 22, 24, {a: aSamp});
+      ink(g, 'Sampled', x + barW * 0.5, BY_BASE - h - 52, 20, aSamp * 0.85, P.gloss);
     } else {
       const tinyH = 4 + 5 * hash(i, 3);
       const wave = 0.78 + 0.22 * Math.sin(f * 0.065 + i * 0.42);
@@ -449,17 +491,18 @@ export const lmHeadDriftQuestion: Draw = (g, b) => {
   }
 
   // Axis caption right under baseline (y = 740, leaving y = 760..890 wide open for (960, 831) ring!)
-  ink(g, 'Vocabulary Tokens · 全词表维度', BX0, BY_BASE + 28, 20, base * 0.75, P.gloss, 'left');
-  ink(g, 'Unsampled Tokens · 近全词表未采样', BX1, BY_BASE + 28, 20, Math.max(base * 0.35, unsampW), P.coral, 'right');
+  ink(g, 'Vocabulary Tokens', BX0, BY_BASE + 28, 20, base * 0.75, P.gloss, 'left');
+  ink(g, 'Unsampled Tokens', BX1, BY_BASE + 28, 20, Math.max(base * 0.35, unsampW), P.coral, 'right');
 
-  // Floating quiet label before blow-up, smoothly cross-fading to the Gold Question prompt
-  const microA = unsampW * fall(f, 1940, 36);
+  // Floating quiet label strictly inside 430..524 inter-gridline lane; fades out before question arrives
+  const microA = unsampW * fall(f, 1940, 32);
   if (microA > 0.01) {
-    ink(g, 'Microscopic Residuals · 微小残差', 1180, 488, 24, microA, P.gloss);
+    ink(g, 'Microscopic Residuals', 1180, 476, 24, microA, P.gloss);
   }
+  // Gold Question prompt strictly inside 336..430 inter-gridline lane
   if (askOn > 0.01) {
-    ink(g, 'Why Do Tiny Residuals Blow Up Under AdamW?', 1170, 392, 28, askOn, P.gold, 'center', 'question', 700);
-    ink(g, '微小残差为何在 AdamW 下放大为全词表漂移？', 1170, 434, 22, askOn * 0.92, P.white, 'center', 'question');
+    ink(g, 'Why Do Tiny Residuals Blow Up Under AdamW?', 1170, 366, 27, askOn, P.gold, 'center', 'question', 700);
+    ink(g, '微小残差为何在 AdamW 下放大为全词表漂移？', 1170, 404, 21, askOn * 0.92, P.white, 'center', 'question');
   }
 };
 
@@ -481,26 +524,28 @@ export const adamwEpsilonReveal: Draw = (g, b) => {
   // ── Top Floating Hero LaTeX Eq 24 (ε strictly OUTSIDE \sqrt{\hat{v}_k^{(s)}}!) ──
   const eq24 =
     `\\Delta w_{k}^{(s)} = -\\eta_{s}\\,\\frac{\\hat{m}_{k}^{(s)}}{\\sqrt{\\hat{v}_{k}^{(s)}} + ${col(P.gold, '\\varepsilon')}}`;
-  const eq24Y = 122;
-  tex(g, eq24, 960, eq24Y, 44, {a: clamp(eq24W), write: eq24W});
+  const eq24Y = 104;
+  const eq24Size = 42;
+  tex(g, eq24, 960, eq24Y, eq24Size, {a: clamp(eq24W), write: eq24W});
 
   // Thin 1.5px yellow SurroundingRectangle spotlighting \varepsilon as the fix arrives
   const epsSpot = ramp(f, 1240, 32) * fall(f, 1980, 40);
   if (epsSpot > 0.01) {
-    const w24 = texW(eq24, 44);
-    surround(g, [960 + w24 * 0.5 - 52, eq24Y + 6, 56, 56], P.yellow, epsSpot, 1.6);
+    const w24 = texW(eq24, eq24Size);
+    surround(g, [960 + w24 * 0.5 - 50, eq24Y + 4, 52, 52], P.yellow, epsSpot, 1.5);
   }
 
-  // Concise floating regime equation directly under Eq 24 (y = 224)
-  const trapA = trapOn * (1 - fixT);
+  // Concise floating regime equation cleanly >= 36px below Eq 24 (zero fade overlap!)
+  const trapA = trapOn * fall(f, 1254, 24); // hits 0 at f = 1278
+  const fixFormulaA = ramp(f, 1296, 36); // starts at f = 1296 (strictly after trapA = 0!)
   if (trapA > 0.01) {
-    tex(g, `\\varepsilon \\ll \\sqrt{\\hat{v}} \\implies \\frac{\\hat{m}}{\\sqrt{\\hat{v}} + \\varepsilon} \\approx ${col(P.coral, '\\pm 1')}`, 960, 224, 24, {
+    tex(g, `\\varepsilon \\ll \\sqrt{\\hat{v}} \\implies \\frac{\\hat{m}}{\\sqrt{\\hat{v}} + \\varepsilon} \\approx ${col(P.coral, '\\pm 1')}`, 960, 246, 24, {
       a: trapA,
     });
   }
-  if (fixT > 0.01) {
-    tex(g, `${col(P.coral, '\\mathrm{Residual}')} \\ll ${col(P.gold, '\\varepsilon')} \\ll ${col(P.green, '\\mathrm{Signal}')}`, 960, 224, 26, {
-      a: fixT,
+  if (fixFormulaA > 0.01) {
+    tex(g, `${col(P.coral, '\\mathrm{Residual}')} \\ll ${col(P.gold, '\\varepsilon')} \\ll ${col(P.green, '\\mathrm{Signal}')}`, 960, 246, 26, {
+      a: fixFormulaA,
     });
   }
 
@@ -567,15 +612,16 @@ export const adamwEpsilonReveal: Draw = (g, b) => {
   });
   g.path(curvePts, P.cyan, 3.4, base * plotDim, true);
 
-  // Crisp vertical golden gate line ε
+  // Crisp vertical golden gate line ε + dashed half-gain projection hairline to G = 0.5
   g.line([epsX, oy, epsX, oy - ph - 8], P.gold, 2.8, base * plotDim, false, true);
+  g.line([ox, oy - ph * 0.5, epsX, oy - ph * 0.5], P.gold, 1.2, base * plotDim * 0.52, false, false, true);
   g.dot(epsX, oy - ph * 0.5, 7.5, P.gold, base * plotDim);
   g.dot(epsX, oy - ph * 0.5, 3, P.white, base * plotDim);
-  tex(g, col(P.gold, '\\varepsilon'), epsX + 20, oy - ph * 0.5 - 22, 28, {a: base * plotDim});
+  tex(g, col(P.gold, '\\varepsilon'), epsX + 20, oy - ph * 0.5 - 24, 28, {a: base * plotDim});
 
   // Clean direct annotations
   ink(g, 'Residuals', xAtLog(-7.4), oy - ph - 18, 20, base * plotDim, P.coral, 'center', 'anchor', 700);
-  ink(g, 'Damped → 0 · 阻尼归零', xAtLog(-7.4), oy - 64, 20, dampOn * plotDim, P.green, 'center', 'anchor', 700);
+  ink(g, 'Damped → 0', xAtLog(-7.4), oy - 64, 20, dampOn * plotDim, P.green, 'center', 'anchor', 700);
   ink(g, 'Informative Signal', xAtLog(-2.6), oy - ph - 18, 20, base * plotDim, P.green, 'center', 'anchor', 700);
 
   // ── Right: Two Clean Matte FP4 Stability Toggles (ZERO outer container walls!) ──
@@ -627,5 +673,5 @@ export const adamwEpsilonReveal: Draw = (g, b) => {
   ink(g, 'k', qx0, qy + 26, 20, sA * 0.8, P.cyan);
   ink(g, 'k + 1', qx1, qy + 26, 20, sA * 0.8, P.green);
 
-  cite(g, 'Eq 24 · AdamW ε Damping', base);
+  cite(g, 'Eq 24, AdamW ε Damping', base);
 };

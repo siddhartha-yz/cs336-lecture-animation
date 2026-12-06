@@ -141,6 +141,37 @@ export function surround(
   g.rect(box, color, st, clamp(a), main, false);
 }
 
+/** Smoothly interpolate a SurroundingRectangle between two formula term bounds. */
+export function glideBox(a: Bounds, b: Bounds, t: number): Bounds {
+  const u = clamp(t);
+  return [
+    mix(a[0], b[0], u),
+    mix(a[1], b[1], u),
+    mix(a[2], b[2], u),
+    mix(a[3], b[3], u),
+  ];
+}
+
+/** Crisp 1.1px dashed orthogonal coordinate projection hairlines from (x, y) to axes (ox, oy). */
+export function projHairlines(
+  g: Stage,
+  x: number,
+  y: number,
+  ox: number,
+  oy: number,
+  color: Ink,
+  a: number,
+) {
+  if (a <= 0.002) return;
+  const al = clamp(a);
+  if (Math.abs(oy - y) > 8) {
+    g.line([x, oy, x, y], color, 1.1, al, false, false, true);
+  }
+  if (Math.abs(x - ox) > 8) {
+    g.line([ox, y, x, y], color, 1.1, al, false, false, true);
+  }
+}
+
 /** Clean horizontal Manim curly brace (dir = 1 points down, dir = -1 points up). */
 export function hBrace(
   g: Stage,

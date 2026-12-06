@@ -189,6 +189,86 @@ export function surround(g: Stage, x: number, y: number, w: number, h: number, c
   g.rect([x, y, w, h], color, st, clamp(a), false);
 }
 
+/**
+ * Pure 3B1B crisp horizontal x-axis with subtle outward ticks (zero cluttered background gridlines).
+ * Keeps pure velvet black behind bars & floating numerals so no line ever slices through text.
+ */
+export function xAxisTicks(
+  g: Stage,
+  x0: number,
+  x1: number,
+  y: number,
+  ticks: readonly number[],
+  maxVal: number,
+  a = 1,
+  {
+    minVal = 0,
+    tickLen = 8,
+    labelY = y + 26,
+    labelSize = 20,
+    fmtTick = String,
+  }: {
+    minVal?: number;
+    tickLen?: number;
+    labelY?: number;
+    labelSize?: number;
+    fmtTick?: (v: number) => string;
+  } = {},
+) {
+  if (a <= 0.002) return;
+  const span = Math.max(1e-6, maxVal - minVal);
+  g.line([x0, y, x1, y], P.white, 1.4, 0.72 * clamp(a), false, true);
+  for (const tk of ticks) {
+    const gx = x0 + ((tk - minVal) / span) * (x1 - x0);
+    g.line([gx, y, gx, y + tickLen], P.white, 1.3, 0.72 * clamp(a));
+    mono(g, fmtTick(tk), gx, labelY, labelSize, 0.65 * clamp(a), P.gloss, 'center');
+  }
+}
+
+/**
+ * Pure 3B1B crisp vertical y-axis with subtle leftward ticks (zero cluttered background gridlines).
+ * Keeps pure velvet black behind vertical pillars & plotted curves.
+ */
+export function yAxisTicks(
+  g: Stage,
+  x: number,
+  yBase: number,
+  height: number,
+  ticks: readonly number[],
+  maxVal: number,
+  a = 1,
+  {
+    minVal = 0,
+    tickLen = 8,
+    labelX = x - 14,
+    labelSize = 20,
+    arrow = false,
+    main = false,
+    showLabels = true,
+    fmtTick = String,
+  }: {
+    minVal?: number;
+    tickLen?: number;
+    labelX?: number;
+    labelSize?: number;
+    arrow?: boolean;
+    main?: boolean;
+    showLabels?: boolean;
+    fmtTick?: (v: number) => string;
+  } = {},
+) {
+  if (a <= 0.002) return;
+  const span = Math.max(1e-6, maxVal - minVal);
+  g.line([x, yBase, x, yBase - height], P.white, arrow ? 1.8 : 1.4, (arrow ? 0.88 : 0.72) * clamp(a), arrow, main || !arrow);
+  for (const tk of ticks) {
+    const gy = yBase - ((tk - minVal) / span) * height;
+    g.line([x - tickLen, gy, x, gy], P.white, 1.3, 0.72 * clamp(a));
+    if (showLabels) {
+      mono(g, fmtTick(tk), labelX, gy, labelSize, 0.65 * clamp(a), P.gloss, 'right');
+    }
+  }
+}
+
 /** Clean minimalist Manim horizontal bracket under (`dir = 1`) or over (`dir = -1`) a span. */
 export function braceH(g: Stage, x0: number, x1: number, y: number, dir: 1 | -1, color: Ink, a = 1, depth = 11) {
   if (a <= 0.002 || x1 - x0 < 8) return;

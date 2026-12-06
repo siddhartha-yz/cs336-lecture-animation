@@ -90,7 +90,7 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
     g.line([cx - 56, cy + 28, cx + 56, cy + 28], P.white, 1.4, a * 0.85);
     g.line([cx - 56, cy + 20, cx - 56, cy + 36], P.white, 1.4, a * 0.85);
     g.line([cx + 56, cy + 20, cx + 56, cy + 36], P.white, 1.4, a * 0.85);
-    ink(g, 'Physical Dimensions · 物理尺度', cx, cy + 56, 20, a, P.white);
+    ink(g, 'Physical Dimensions', cx, cy + 56, 20, a, P.white);
   }
 
   // 2) Historical Mechanisms: crisp punched-card grid + meshing wheel
@@ -118,7 +118,7 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
         else g.rect([px, py, 9, 9], P.axis, 1, a * 0.55);
       }
     }
-    ink(g, 'Mechanisms · 历史机械', cx, cy + 56, 20, a, P.white);
+    ink(g, 'Historical Mechanisms', cx, cy + 56, 20, a, P.white);
   }
 
   // 3) Real Elevation Maps: crisp matte topographic contour ridges
@@ -135,7 +135,7 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
       });
       g.path(pts, k === 0 ? P.green : P.lightCyan, k === 0 ? 2.2 : 1.3, a * (1 - k * 0.22), k === 0);
     }
-    ink(g, 'Elevation Maps · 真实高程', cx, cy + 56, 20, a, P.white);
+    ink(g, 'Real Elevation Maps', cx, cy + 56, 20, a, P.white);
   }
 
   // ── Center: Living 3D Shared Simulation State Core (x=960, y=515) ──
@@ -210,7 +210,7 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
   });
   hairline(g, coreX - 140, waveY, coreX + 140, waveY, coreA * 0.35);
   g.path(wavePts, P.gold, 2.2, coreA * mix(0.4, 1, pSim), true);
-  ink(g, 'Numerical Solvers · 数值求解', coreX, 718, 20, a0 * mix(0.35, 1, pSolv), P.gold);
+  ink(g, 'Numerical Solvers', coreX, 718, 20, a0 * mix(0.35, 1, pSolv), P.gold);
   tex(g, '\\mathbf{x}(t),\\;\\mathbf{v}(t),\\;\\mathbf{F}(t)', coreX, 756, 24, {
     a: a0 * mix(0.28, 0.92, pSim),
     color: P.lightCyan,
@@ -266,7 +266,7 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
     g.line([cx - 32, cy - 16, cx - 32 + dx, cy - 16 + dy], P.cyan, 1.3, a * 0.75);
     g.line([cx + 16, cy - 16, cx + 16 + dx, cy - 16 + dy], P.cyan, 1.3, a * 0.75);
     g.line([cx + 16, cy + 26, cx + 16 + dx, cy + 26 + dy], P.cyan, 1.3, a * 0.75);
-    ink(g, '3D Scene Builders · 3D 建模', cx, cy + 56, 20, a, P.white);
+    ink(g, '3D Scene Builders', cx, cy + 56, 20, a, P.white);
   }
 
   // Output 2: Interactive Game Engines — crisp perspective ground + reticle
@@ -281,7 +281,7 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
     g.line([cx - 66, cy + 20, cx + 66, cy + 20], P.purple, 1.5, a * 0.85, false, true);
     g.path(arc(cx, cy - 4, 14, 0, 2 * Math.PI, 24), P.white, 1.4, a * 0.9);
     g.dot(cx, cy - 4, 3, P.gold, a);
-    ink(g, 'Game Engines · 交互引擎', cx, cy + 56, 20, a, P.white);
+    ink(g, 'Interactive Game Engines', cx, cy + 56, 20, a, P.white);
   }
 
   // Output 3: Synchronized Video Renderers — crisp matte timeline frames + waveform
@@ -301,7 +301,7 @@ export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
       return [cx - 56 + u * 112, cy + 20 + Math.sin(u * Math.PI * 5 - f * 0.08) * 7] as XY;
     });
     g.path(synPts, P.white, 1.6, a * 0.9);
-    ink(g, 'Video Renderers · 视频合成', cx, cy + 56, 20, a, P.white);
+    ink(g, 'Video Renderers', cx, cy + 56, 20, a, P.white);
   }
 }
 
@@ -312,7 +312,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
   g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
   // Quiet empirical citation only (no slide title, no pill!)
-  cite(g, 'Fig 29–31 · pp. 58–60', a0);
+  cite(g, 'Fig 29–31, pp. 58–60', a0);
 
   // Word-timed spotlight windows for each of the 6 artifacts
   const t1 = ramp(f, 348, 28); // 5m arch + 0.38m keystone
@@ -322,21 +322,46 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
   const t5 = ramp(f, 1908, 28); // Marina Bay 75s 7-style wipe
   const t6 = ramp(f, 2460, 28); // Railway bogie 1/8x
 
-  // Smooth spotlight dimming: 1.0 when active, 0.28 when inactive
+  // Smooth spotlight dimming: 1.0 when active, 0.24 when inactive
   const allEnd = ramp(f, 2670, 32);
   const sp = [
-    spotlight(t1 * (1 - t2) + allEnd * 0.85, 0.28),
-    spotlight(t2 * (1 - t3) + allEnd * 0.85, 0.28),
-    spotlight(t3 * (1 - t4) + allEnd * 0.85, 0.28),
-    spotlight(t4 * (1 - t5) + allEnd * 0.85, 0.28),
-    spotlight(t5 * (1 - t6) + allEnd * 0.85, 0.28),
-    spotlight(t6, 0.28),
+    spotlight(t1 * (1 - t2) + allEnd * 0.85, 0.24),
+    spotlight(t2 * (1 - t3) + allEnd * 0.85, 0.24),
+    spotlight(t3 * (1 - t4) + allEnd * 0.85, 0.24),
+    spotlight(t4 * (1 - t5) + allEnd * 0.85, 0.24),
+    spotlight(t5 * (1 - t6) + allEnd * 0.85, 0.24),
+    spotlight(t6, 0.24),
   ];
 
   // Ultra-subtle crosshair hairlines dividing the 2x3 gallery (zero outer walls!)
   hairline(g, 150, 462, 1770, 462, a0 * 0.16);
   hairline(g, 660, 95, 660, 835, a0 * 0.16);
   hairline(g, 1260, 95, 1260, 835, a0 * 0.16);
+
+  // Gliding 1.5px gold SurroundingRectangle tracking the currently featured exhibit
+  const cellBoxes: [number, number, number, number][] = [
+    [168, 120, 444, 306],
+    [712, 120, 496, 306],
+    [1312, 120, 444, 306],
+    [168, 494, 444, 326],
+    [708, 494, 504, 326],
+    [1312, 494, 444, 326],
+  ];
+  const steps = [t2, t3, t4, t5, t6];
+  let bx = cellBoxes[0][0];
+  let by = cellBoxes[0][1];
+  let bw = cellBoxes[0][2];
+  let bh = cellBoxes[0][3];
+  for (let i = 0; i < steps.length; i++) {
+    bx = mix(bx, cellBoxes[i + 1][0], steps[i]);
+    by = mix(by, cellBoxes[i + 1][1], steps[i]);
+    bw = mix(bw, cellBoxes[i + 1][2], steps[i]);
+    bh = mix(bh, cellBoxes[i + 1][3], steps[i]);
+  }
+  const hiVis = t1 * (1 - allEnd);
+  if (hiVis > 0.01) {
+    surround(g, [bx, by, bw, bh], P.gold, a0 * hiVis * 0.65, 1.5);
+  }
 
   // ── 1) Masonry Stone Arch (cx=380, cy=255) ──
   {
@@ -371,7 +396,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     g.line([cx - rOut, cy + 16, cx + rOut, cy + 16], P.white, 1.4, a * 0.85);
     g.line([cx - rOut, cy + 9, cx - rOut, cy + 23], P.white, 1.4, a * 0.85);
     g.line([cx + rOut, cy + 9, cx + rOut, cy + 23], P.white, 1.4, a * 0.85);
-    ink(g, '5 m span · 0.38 m keystone', cx, cy + 52, 21, a, P.gold, 'center', 'number', 700);
+    ink(g, '5 m span, 0.38 m keystone', cx, cy + 52, 21, a, P.gold, 'center', 'number', 700);
     ink(g, '自稳石拱桥', cx, cy + 84, 20, a * 0.85, P.gloss);
   }
 
@@ -415,7 +440,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     // Subtle card advance indicator bar
     const barX = mix(x0, x0 + cols * cw - 24, scroll);
     g.line([barX, y0 + rows * ch + 10, barX + 24, y0 + rows * ch + 10], P.gold, 2.4, a * 0.85);
-    ink(g, '200 hooks · 80 cards', cx, cy + 108, 21, a, P.cyan, 'center', 'number', 700);
+    ink(g, '200 hooks, 80 cards', cx, cy + 108, 21, a, P.cyan, 'center', 'number', 700);
     ink(g, '提花机纹板', cx, cy + 140, 20, a * 0.85, P.gloss);
   }
 
@@ -464,7 +489,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     // Exact 1:2 length proportion: 20ft (6.058m) + 40ft (12.192m)
     drawBox(-1.45, -0.35, -0.35, 0.25, -0.25, 0.35, P.blue);
     drawBox(-0.15, 1.65, -0.35, 0.25, -0.25, 0.35, P.orange);
-    ink(g, '6.058 m · 12.192 m ISO', cx, cy + 103, 21, a, P.orange, 'center', 'number', 700);
+    ink(g, '6.058 m & 12.192 m ISO', cx, cy + 103, 21, a, P.orange, 'center', 'number', 700);
     ink(g, 'Grey Tide 标准集装箱', cx, cy + 135, 20, a * 0.85, P.gloss);
   }
 
@@ -503,7 +528,7 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
       const pr = cam.project([u, v, ridgeFn(u, v) + 0.04]);
       if (pr.visible) g.dot(pr.x, pr.y, 2.8, P.gold, a * 0.95);
     }
-    ink(g, '0.30 m median · 2,002 pts', cx, cy + 128, 21, a, P.cyan, 'center', 'number', 700);
+    ink(g, '0.30 m median (2,002 pts)', cx, cy + 128, 21, a, P.cyan, 'center', 'number', 700);
     ink(g, '勃朗峰 LiDAR (max 14.1 m)', cx, cy + 160, 20, a * 0.85, P.gloss);
   }
 
@@ -536,8 +561,8 @@ export function groundedArtifactsFig2931(g: Stage, b: Clock) {
     g.line([wipeX, y0 - 16, wipeX, y0 + h + 14], P.gold, 2.4, a);
     g.dot(wipeX, y0 - 16, 4.5, P.gold, a);
     ink(g, '29.83 s', wipeX, y0 - 30, 20, a, P.gold, 'center', 'number', 700);
-    ink(g, '75 s · 7 styles · Canvas→CSS 3D', cx, cy + 128, 21, a, P.gold, 'center', 'number', 700);
-    ink(g, 'Marina Bay 7 风格飞行', cx, cy + 160, 20, a * 0.85, P.gloss);
+    ink(g, 'Code2Video: 75 s, 7 styles', cx, cy + 128, 21, a, P.gold, 'center', 'number', 700);
+    ink(g, 'Marina Bay Canvas→CSS 3D', cx, cy + 160, 20, a * 0.85, P.gloss);
   }
 
   // ── 6) Railway Bogie 1/8x Spring Curve (cx=1540, cy=640) ──

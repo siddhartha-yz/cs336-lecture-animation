@@ -67,7 +67,8 @@ export function longHorizonOodBias(g: Stage, b: Clock) {
   const coneA = intro * mix(0.20, 0.42, branchT);
   g.line([xSplit, yMid - 28, x1, 212], P.coral, 1.2, coneA, false, true, true);
   g.line([xSplit, yMid + 28, x1, 724], P.coral, 1.2, coneA, false, true, true);
-  ink(g, 'OOD Contexts', x1 - 12, 232, 22, intro * branchT * 0.86, P.coral, 'right', 'anchor', 700);
+  // Placed cleanly ABOVE the upper cone hairline (y=186 vs cone y=212..248).
+  ink(g, 'OOD Contexts', x1 - 12, 186, 22, intro * branchT * 0.88, P.coral, 'right', 'anchor', 700);
 
   // Expert reference manifold (narrow crisp dashed green corridor along yMid).
   const expertPts: XY[] = Array.from({length: 56}, (_, i) => {
@@ -227,17 +228,18 @@ export function stagedHorizonExpansion(g: Stage, b: Clock) {
     matteDot(g, gateX, lane.y - 16, 4.5, P.gold, intro * ribbonsIn * lockPrefix);
     matteDot(g, gateX, lane.y + barH + 16, 4.5, P.gold, intro * ribbonsIn * lockPrefix);
 
-    // Selective expansion annotation on right of each lane once gates diverge.
-    if (expandSelective > 0.05) {
-      const a = intro * expandSelective * (lane.expand ? 0.96 : 0.62);
+    // Selective expansion annotation fades in cleanly AFTER the unified curtain clears and gates separate.
+    const noteIn = ramp(f, 1595, 44);
+    if (noteIn > 0.005) {
+      const a = intro * noteIn * (lane.expand ? 0.96 : 0.62);
       const nx = lane.expand ? gateX - 18 : gateX + 22;
       const align = lane.expand ? 'right' : 'left';
       ink(g, lane.note, nx, lane.y - 26, 20, a, lane.expand ? P.gold : P.gloss, align, 'gloss');
     }
   }
 
-  // Unified golden vertical curtain guide connecting all 4 lanes while locked in prefix mode.
-  const unifiedCurtainA = intro * lockPrefix * (1 - expandSelective);
+  // Unified golden vertical curtain guide fades cleanly BEFORE selective labels appear (gone by f=1534).
+  const unifiedCurtainA = intro * lockPrefix * (1 - ramp(f, 1502, 32));
   if (unifiedCurtainA > 0.005) {
     const cx = mix(xFull, xPrefix, lockPrefix);
     g.line([cx, 224, cx, 712], P.gold, 2.2, unifiedCurtainA * 0.88, false, true);
@@ -471,13 +473,17 @@ export function adaptiveMopdWorkflow(g: Stage, b: Clock) {
     mono(g, gd.txt(gd.val), gd.x, 266, 20, a, P.white, 'center', 700);
     ink(g, gd.en, gd.x, 344, 22, a, gd.color, 'center', 'anchor', 700);
 
-    // Subtle telemetry control stem dropping down toward the continuous training rail.
-    g.line([gd.x, 368, gd.x, railY - 18], gd.color, 1.2, a * 0.32, false, false, true);
+    // Subtle telemetry control stem stops cleanly ABOVE the rail labels (y=482 vs labels at y>=509).
+    const stemEndY = 482;
+    g.line([gd.x, 368, gd.x, stemEndY], gd.color, 1.2, a * 0.34, false, false, true);
+    matteDot(g, gd.x, stemEndY, 3.2, gd.color, a * 0.65);
     if (schedT > 0.05) {
-      const stemPath: XY[] = [[gd.x, 368], [gd.x, railY - 18]];
+      const stemPath: XY[] = [[gd.x, 368], [gd.x, stemEndY]];
       pulseDot(g, stemPath, cycle(f, 96, gd.x / 1920), gd.color, a * schedT * 0.85, 3.8);
     }
   }
+  // Quiet horizontal telemetry collector hairline at y=482 connecting all 4 stems cleanly above labels.
+  g.line([350, 482, 1570, 482], P.axis, 1.0, intro * dialsIn * 0.28, false, false, true);
 
   // ── Center: Unbroken continuous student training rail (NEVER resets!).
   g.line([railX0, railY, railX1, railY], P.axis, 2.2, intro * 0.45, false, true);
@@ -507,27 +513,30 @@ export function adaptiveMopdWorkflow(g: Stage, b: Clock) {
     main: true,
   });
 
-  // Old Expert v1 slides cleanly downward & dims as Expert v2 slots in from below-right!
-  const v1Y = mix(slotY, slotY + 114, swapT);
-  const v1A = intro * mix(0.88, 0.24, swapT);
-  matteBox(g, [slotX - slotW / 2, v1Y, slotW, slotH], P.blue, v1A, {
+  // Two-phase crisp mechanical hot-swap: v1 ejects cleanly down-left BEFORE v2 glides horizontally in from right.
+  const ejectT = ramp(f, 1628, 56);
+  const insertT = ramp(f, 1680, 84); // done at 1764 < stableFrame 1787
+  const v1X = mix(slotX, slotX - 270, ejectT);
+  const v1Y = mix(slotY, slotY + 112, ejectT);
+  const v1A = intro * mix(0.88, 0.28, ejectT);
+  matteBox(g, [v1X - slotW / 2, v1Y, slotW, slotH], P.blue, v1A, {
     line: P.white,
     st: 1.3,
     fillAlpha: 0.72,
     main: false,
   });
-  ink(g, 'Expert v1', slotX, v1Y + slotH * 0.5, 22, v1A, P.white, 'center', 'anchor', 700);
+  ink(g, 'Expert v1', v1X, v1Y + slotH * 0.5, 22, v1A, P.white, 'center', 'anchor', 700);
 
-  if (swapT > 0.005) {
-    const v2X = mix(slotX + 260, slotX, swapT);
-    const v2Y = mix(slotY + 96, slotY, swapT);
-    matteBox(g, [v2X - slotW / 2, v2Y, slotW, slotH], P.green, intro * swapT, {
+  if (insertT > 0.005) {
+    const v2X = mix(slotX + 310, slotX, insertT);
+    const v2Y = slotY;
+    matteBox(g, [v2X - slotW / 2, v2Y, slotW, slotH], P.green, intro * insertT, {
       line: P.white,
       st: 1.6,
       fillAlpha: 0.86,
       main: true,
     });
-    ink(g, 'Expert v2 (Hot-Swap)', v2X, v2Y + slotH * 0.5, 21, intro * swapT, P.bg, 'center', 'anchor', 700);
+    ink(g, 'Expert v2 (Hot-Swap)', v2X, v2Y + slotH * 0.5, 21, intro * insertT, P.bg, 'center', 'anchor', 700);
   }
 
   // Quiet decoupled status text along bottom-left (zero boxes, plenty of pure black!).
@@ -579,11 +588,11 @@ export function continuousRlFlywheel(g: Stage, b: Clock) {
     g.line([tip[0] - 10, tip[1] + 10, tip[0], tip[1]], P.cyan, 3.2, intro);
   }
 
-  // Outward radiating fan of specialist dots along top-right rim (28 → Hundreds).
+  // Outward radiating fan of specialist dots along top-right rim (capped cleanly at y >= 254, well below label!).
   const nFan = 16;
   for (let i = 0; i < nFan; i++) {
     const q = mix(-Math.PI * 0.82, -Math.PI * 0.14, i / (nFan - 1));
-    const rOuter = R + mix(18, 58, outT) * (0.72 + 0.28 * Math.sin(i * 1.7 + f * 0.02));
+    const rOuter = R + mix(12, 34, outT) * (0.72 + 0.28 * Math.sin(i * 1.7 + f * 0.02));
     const p0: XY = [cx + R * Math.cos(q), cy + R * Math.sin(q)];
     const p1: XY = [cx + rOuter * Math.cos(q), cy + rOuter * Math.sin(q)];
     g.line([p0[0], p0[1], p1[0], p1[1]], P.gold, 1.2, intro * outT * 0.45);
@@ -600,8 +609,8 @@ export function continuousRlFlywheel(g: Stage, b: Clock) {
   matteDot(g, cx - R, cy, 13, P.cyan, intro, {ring: P.white, ringSt: 2.0, main: true});
   matteDot(g, cx + R, cy, 13, P.gold, intro, {ring: P.white, ringSt: 2.0, main: true});
   ink(g, 'Unified Base', cx - R - 20, cy, 22, intro, P.cyan, 'right', 'anchor', 700);
-  ink(g, '28 → 100s', cx, cy - R - 76, 26, intro * outT, P.gold, 'center', 'anchor', 700);
-  ink(g, 'Scale-Out Specialists', cx, cy - R - 44, 20, intro * outT * 0.78, P.gloss, 'center', 'gloss');
+  ink(g, '28 → 100s', cx, cy - R - 94, 26, intro * outT, P.gold, 'center', 'anchor', 700);
+  ink(g, 'Scale-Out Specialists', cx, cy - R - 62, 20, intro * outT * 0.78, P.gloss, 'center', 'gloss');
   ink(g, 'Scale-In · Adaptive MOPD', cx, cy + R + 42, 23, intro * inT, P.cyan, 'center', 'anchor', 700);
 
   // ── Right: Clean minimalist rising staircase (Cycle 1 → Cycle 2 → Cycle 3).
@@ -718,7 +727,7 @@ export function algorithmsToForgeBridge(g: Stage, b: Clock) {
   }
 
   // ── Center: Naive Synchronous RL Barrier (collides → fractures cleanly → dissolves as Forge opens!).
-  const barrierVis = intro * (1 - forgeIn);
+  const barrierVis = intro * (1 - ramp(f, 1320, 48)); // gone at f=1368 cleanly before Forge tagline!
   if (barrierVis > 0.005) {
     // Smooth dual-layer crossfade: neutral white/axis → coral fracture segments (zero hard cut!).
     const baseLayer = barrierVis * (1 - collideT);
@@ -731,7 +740,7 @@ export function algorithmsToForgeBridge(g: Stage, b: Clock) {
       g.line([barrierX, 188, barrierX + 18 * collideT, 344], P.coral, 3.2, fractureLayer, false, true);
       g.line([barrierX - 16 * collideT, 376, barrierX + 22 * collideT, 540], P.coral, 3.2, fractureLayer, false, true);
       g.line([barrierX - 14 * collideT, 574, barrierX + 16 * collideT, 742], P.coral, 3.2, fractureLayer, false, true);
-      ink(g, 'Memory · Comms · Tail Latency', barrierX, 780, 21, fractureLayer, P.coral, 'center', 'gloss');
+      ink(g, 'Memory · Comms · Tail Latency', barrierX + 24, 780, 21, fractureLayer, P.coral, 'right', 'gloss');
     }
     ink(g, 'Sync RL Barrier', barrierX, 152, 23, baseLayer * 0.9, P.gloss, 'center', 'anchor', 700);
     ink(g, 'Sync RL Barrier', barrierX, 152, 23, fractureLayer * 0.95, P.coral, 'center', 'anchor', 700);
@@ -761,7 +770,8 @@ export function algorithmsToForgeBridge(g: Stage, b: Clock) {
       });
       ink(g, ly.name, slideX + fw * 0.5, ly.y + ly.h * 0.5, 23, intro * forgeIn, P.bg, 'center', 'anchor', 700);
     }
-    braceH(g, fx, fx + fw, 728, 1, P.white, intro * forgeIn * 0.65, {depth: 14, st: 1.4});
-    ink(g, 'Built from the ground up for trillion-scale RL', fx + fw * 0.5, 774, 21, intro * forgeIn * 0.82, P.gloss, 'center', 'gloss');
+    const forgeTagA = intro * ramp(f, 1384, 56); // starts 16f after barrier dissolves, done at 1440 < 1483
+    braceH(g, fx, fx + fw, 728, 1, P.white, forgeTagA * 0.65, {depth: 14, st: 1.4});
+    ink(g, 'Built from the ground up for trillion-scale RL', fx + fw * 0.5, 774, 21, forgeTagA * 0.82, P.gloss, 'center', 'gloss');
   }
 }

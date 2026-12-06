@@ -1,7 +1,7 @@
 import {actCuts, actForShot, actPainters, actRows} from './acts';
 import {pictureFrames} from './edits.mjs';
 import {detectHardSwitches} from './hard-cuts';
-import {Clock, Stage, ease, mix, type Mark, type Pose} from './stage';
+import {Clock, Stage, clamp, ease, mix, type Mark, type Pose} from './stage';
 import type {Shot} from './timeline';
 
 type Table = Record<string, Shot>;
@@ -34,11 +34,13 @@ const fade = (poses: Pose[], alpha: number): Pose[] => poses.map(p => ({
   ...p, marks: p.marks.map(m => ({...m, a: m.a * alpha})),
 }));
 
-// Join compositor only: keep an identical stationary mark once at full opacity.
-// Geometry keys never decide WHEN to dissolve; detectHardSwitches compares f-1 to f.
+// Join compositor: shared stationary marks persist seamlessly; non-shared marks fade out
+// cleanly to a brief velvet-black breath before incoming marks fade in (zero ghost overlap).
 function dissolve(before: Pose[], after: Pose[], u: number): Pose[] {
+  const outU = clamp(1 - u / 0.48);
+  const inU = clamp((u - 0.52) / 0.48);
   const key = (p: Pose, {a, ...mark}: Mark) => JSON.stringify([p.camera, p.iris, mark]);
-  const out = fade(before, 1-u);
+  const out = fade(before, outU);
   const shared = new Map<string, {mark: Mark; alpha: number}[]>();
   before.forEach((p, i) => p.marks.forEach((m, j) => {
     const k = key(p, m), stack = shared.get(k) ?? [];
@@ -47,7 +49,7 @@ function dissolve(before: Pose[], after: Pose[], u: number): Pose[] {
   }));
   const incoming = after.map(p => ({...p, marks: p.marks.map(m => {
     const same = shared.get(key(p, m))?.pop();
-    if (!same) return {...m, a: m.a*u};
+    if (!same) return {...m, a: m.a * inU};
     same.mark.a = 0;
     return {...m, a: mix(same.alpha, m.a, u)};
   })}));

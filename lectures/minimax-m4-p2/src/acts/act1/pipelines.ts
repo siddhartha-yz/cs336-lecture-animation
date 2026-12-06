@@ -9,12 +9,14 @@ import {
   col,
   crossMark,
   cycle,
+  ease,
   fadeMatteBox,
   frameBox,
   hCtl,
   hPath,
   hash,
   ink,
+  lerpBox,
   matteBox,
   mix,
   mono,
@@ -42,10 +44,10 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
   const outro = ramp(f, 2730, 38);
   const allOn = clamp(pre + outro);
 
-  const a1 = intro * spot(clamp(w1 + allOn), 0.26);
-  const a2 = intro * spot(clamp(w2 + allOn), 0.26);
-  const a3 = intro * spot(clamp(w3 + allOn), 0.26);
-  const a4 = intro * spot(clamp(w4 + allOn), 0.26);
+  const a1 = intro * spot(clamp(w1 + allOn), 0.24);
+  const a2 = intro * spot(clamp(w2 + allOn), 0.24);
+  const a3 = intro * spot(clamp(w3 + allOn), 0.24);
+  const a4 = intro * spot(clamp(w4 + allOn), 0.24);
 
   // Living horizontal conveyor rail floating directly on pure black
   const railY = 448;
@@ -63,10 +65,10 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
   // Station centers along the conveyor
   const sx = [322, 742, 1166, 1586];
   const stMeta: readonly [string, string, Ink, number][] = [
-    ['1 · Curation', '多语筛选与解耦', P.cyan, a1],
-    ['2 · Env & Signal', '沙箱去噪信号', P.green, a2],
-    ['3 · Spec Synthesis', '无剧透多语规范', P.gold, a3],
-    ['4 · Anti-Hack', '脱敏与双容器', P.coral, a4],
+    ['1. Curation', '多语筛选与解耦', P.cyan, a1],
+    ['2. Env & Signal', '沙箱去噪信号', P.green, a2],
+    ['3. Spec Synthesis', '无剧透多语规范', P.gold, a3],
+    ['4. Anti-Hack', '脱敏与双容器', P.coral, a4],
   ];
 
   // Living PR carriage gliding smoothly from Station 1 -> 2 -> 3 -> 4
@@ -77,6 +79,12 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
     (sx[3] - sx[2]) * ramp(f, 2360, 52);
   g.dot(carX, railY, 8, P.white, intro * 0.92);
   g.dot(carX, railY, 4.5, P.gold, intro);
+
+  // Gliding 1.5px gold Manim SurroundingRectangle tracking the active conveyor station
+  const stTrackA = intro * span(f, 318, 2735, 26, 34) * 0.72;
+  if (stTrackA > 0.004) {
+    frameBox(g, [carX - 166, 118, 332, 558], P.gold, stTrackA, {st: 1.5});
+  }
 
   for (let i = 0; i < 4; i++) {
     const [en, zh, color, a] = stMeta[i];
@@ -89,38 +97,52 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
   // ── Station 1 (x=322): Randomized Workspace Paths + Clean Ref/Test Split
   {
     const cx = sx[0];
-    // Smooth cross-fading randomized workspace paths (no hard cut!)
-    const pPhase = ramp(f, 822, 36);
+    // Strictly non-overlapping randomized path cycling (>= 14f dark breath between consecutive paths)
     const paths = ['/ws/a9f3/repo', '/run/k2m8/src', '/opt/q7x1/app'];
-    const seg = cycle(f, 150) * 3;
     const pBox: Bounds = [cx - 142, 224, 284, 52];
     frameBox(g, pBox, P.cyan, a1 * 0.85, {st: 1.4, main: true});
-    for (let k = 0; k < 3; k++) {
-      // Smooth triangular weight across the 3 paths when randomized active; otherwise path 0
-      const dist = Math.min(Math.abs(seg - k), Math.abs(seg - k - 3), Math.abs(seg - k + 3));
-      const wt = k === 0 ? mix(1, clamp(1 - dist * 1.1), pPhase) : clamp(1 - dist * 1.1) * pPhase;
-      if (wt > 0.01) {
-        mono(g, paths[k], cx, 250, 21, a1 * wt, P.lightCyan, 'center', 700);
+    if (f < 822) {
+      mono(g, paths[0], cx, 250, 21, a1, P.lightCyan, 'center', 700);
+    } else {
+      const elapsed = f - 822;
+      const slotLen = 60;
+      const slot = Math.floor(elapsed / slotLen) % 3;
+      const u = (elapsed % slotLen) / slotLen;
+      const fadeIn = elapsed < slotLen ? 1 : ease((u - 0.12) / 0.16);
+      const fadeOut = 1 - ease((u - 0.72) / 0.16);
+      const wt = clamp(fadeIn * fadeOut);
+      if (wt > 0.004) {
+        mono(g, paths[slot], cx, 250, 21, a1 * wt, P.lightCyan, 'center', 700);
       }
     }
     ink(g, 'Randomized Paths', cx, 300, 20, a1 * ramp(f, 822, 30) * 0.9, P.gloss, 'center', 'gloss');
 
-    // Clean vertical split of PR into Reference Patch (above rail) + Candidate Tests (below rail)
-    const split = ramp(f, 1170, 54);
-    const yRef = mix(540, 504, split);
-    const yTest = mix(540, 610, split);
-    matteBox(g, [cx - 122, yRef, 244, 54], P.cyan, a1, {line: P.white, st: 1.25, fillAlpha: 0.84, main: true});
-    ink(g, 'Ref Patch', cx, yRef + 28, 22, a1, P.bg, 'center', 'anchor', 700);
+    // Unified Raw PR fades out cleanly (f=1136..1158) BEFORE physical Ref Patch / Candidate Tests split (f=1166..1220)
+    const rawPrA = a1 * (1 - ramp(f, 1136, 22));
+    if (rawPrA > 0.004) {
+      matteBox(g, [cx - 122, 540, 244, 54], P.blue, rawPrA, {line: P.white, st: 1.25, fillAlpha: 0.84, main: true});
+      ink(g, 'Pull Request', cx, 568, 22, rawPrA, P.bg, 'center', 'anchor', 700);
+    }
 
-    matteBox(g, [cx - 122, yTest, 244, 54], P.green, a1 * clamp(0.35 + 0.65 * split), {
-      line: P.white,
-      st: 1.25,
-      fillAlpha: 0.84,
-      main: true,
-    });
-    ink(g, 'Candidate Tests', cx, yTest + 28, 21, a1 * clamp(0.35 + 0.65 * split), P.bg, 'center', 'anchor', 700);
-    if (split > 0.05) {
-      g.line([cx - 104, 584, cx + 104, 584], P.white, 1.3, a1 * split * 0.72, false, false, true);
+    const split = ramp(f, 1166, 54);
+    const boxIn = ramp(f, 1160, 22);
+    const labelIn = ramp(f, 1204, 24);
+    if (boxIn > 0.004) {
+      const yRef = mix(540, 504, split);
+      const yTest = mix(540, 610, split);
+      matteBox(g, [cx - 122, yRef, 244, 54], P.cyan, a1 * boxIn, {line: P.white, st: 1.25, fillAlpha: 0.84, main: true});
+      ink(g, 'Ref Patch', cx, yRef + 28, 22, a1 * labelIn, P.bg, 'center', 'anchor', 700);
+
+      matteBox(g, [cx - 122, yTest, 244, 54], P.green, a1 * boxIn, {
+        line: P.white,
+        st: 1.25,
+        fillAlpha: 0.84,
+        main: true,
+      });
+      ink(g, 'Candidate Tests', cx, yTest + 28, 21, a1 * labelIn, P.bg, 'center', 'anchor', 700);
+      if (split > 0.05) {
+        g.line([cx - 104, 584, cx + 104, 584], P.white, 1.3, a1 * split * 0.72, false, false, true);
+      }
     }
   }
 
@@ -176,9 +198,9 @@ export function standardPipelineFourStages(g: Stage, b: Clock) {
     const cx = sx[2];
     const multi = ramp(f, 2244, 44);
     const langs: readonly [string, Ink, number][] = [
-      ['EN · Clean Spec', P.gold, 2118],
-      ['ZH · 双语变体', P.lightCyan, 2260],
-      ['Style · 多样表达', P.green, 2300],
+      ['EN Clean Spec', P.gold, 2118],
+      ['ZH 双语变体', P.lightCyan, 2260],
+      ['Style 多样表达', P.green, 2300],
     ];
     for (let i = 0; i < 3; i++) {
       const [lbl, color, beat] = langs[i];
@@ -306,15 +328,22 @@ export function targetedWeakCategory(g: Stage, b: Clock) {
         // Thin Manim SurroundingRectangle locking onto each deficit as named
         frameBox(g, [cx - 4, ry - 4, cw + 8, ch + 8], P.gold, intro * rowHit, {st: 1.8});
       } else {
-        const acc = Math.round(74 + hash(r, c) * 20);
+        const acc = 0.74 + hash(r, c) * 0.2;
         const a = intro * mix(0.82, 0.24, flagOn);
         matteBox(g, [cx, ry, cw, ch], P.blue, a, {
           line: P.white,
           st: 1.0,
-          fillAlpha: 0.68,
+          fillAlpha: 0.24,
           main: true,
         });
-        mono(g, `${acc}%`, cx + cw / 2, ry + ch / 2, 21, a, P.white, 'center', 400);
+        // Pure visual accuracy fill level (no cluttered percentage text wall on healthy cells!)
+        const fillH = (ch - 14) * acc;
+        matteBox(g, [cx + 7, ry + ch - 7 - fillH, cw - 14, fillH], P.blue, a, {
+          line: P.blue,
+          st: 0,
+          fillAlpha: 0.62,
+          main: false,
+        });
       }
     }
   }
@@ -330,7 +359,7 @@ export function targetedWeakCategory(g: Stage, b: Clock) {
     frameBox(g, [sx - 5, sy - 5, cw + 10, ch + 10], P.gold, scanEnv, {st: 2.0});
   }
 
-  ink(g, 'Policy Accuracy Profile · 能力画像', gx + (cols * (cw + gap)) / 2, gy + rows * (ch + gap) + 38, 22, intro * 0.9, P.gloss, 'center', 'gloss');
+  ink(g, 'Policy Accuracy Profile', gx + (cols * (cw + gap)) / 2, gy + rows * (ch + gap) + 38, 22, intro * 0.9, P.gloss, 'center', 'gloss');
 
   // ── Right Apparatus: Floating Constellation of GitHub Repos (zero outer card box!)
   const lakeX0 = 1176;
@@ -383,7 +412,7 @@ export function targetedWeakCategory(g: Stage, b: Clock) {
 
   ink(
     g,
-    'Precision Retrieval · 定向回捞补齐短板',
+    '定向回捞补齐短板',
     lakeX0 + lakeW / 2,
     lakeY0 + lakeH + 38,
     21,
@@ -415,10 +444,22 @@ export function targetedOnlineFailureMining(g: Stage, b: Clock) {
   const w3 = span(f, 1170, 1670, 26, 28);
   const w4 = ramp(f, 1670, 28);
   const pre = 1 - ramp(f, 260, 26);
-  const a1 = intro * spot(clamp(w1 + pre), 0.28);
-  const a2 = intro * spot(clamp(w2 + pre), 0.28);
-  const a3 = intro * spot(clamp(w3 + pre), 0.28);
-  const a4 = intro * spot(clamp(w4 + pre), 0.28);
+  const a1 = intro * spot(clamp(w1 + pre), 0.24);
+  const a2 = intro * spot(clamp(w2 + pre), 0.24);
+  const a3 = intro * spot(clamp(w3 + pre), 0.24);
+  const a4 = intro * spot(clamp(w4 + pre), 0.24);
+
+  // Gliding 1.5px gold Manim SurroundingRectangle tracking Zone 1 -> 2 -> 3 -> 4
+  const zBoxes: readonly Bounds[] = [
+    [154, 180, 232, 514],
+    [432, 180, 316, 514],
+    [794, 180, 332, 514],
+    [1224, 180, 536, 566],
+  ];
+  const z12 = lerpBox(zBoxes[0], zBoxes[1], ramp(f, 748, 36));
+  const z23 = lerpBox(z12, zBoxes[2], ramp(f, 1158, 36));
+  const zCur = lerpBox(z23, zBoxes[3], ramp(f, 1658, 38));
+  frameBox(g, zCur, P.gold, intro * ramp(f, 260, 26) * 0.72, {st: 1.5});
 
   const midY = 472;
 
@@ -548,7 +589,7 @@ export function targetedOnlineFailureMining(g: Stage, b: Clock) {
   ink(g, 'Discard', 1674, dropOffY + 1, 22, dropA, P.coral, 'center', 'anchor', 700);
   ink(
     g,
-    'Never Artificially Harden · 绝不人为加难',
+    '绝不人为加难',
     1510,
     724,
     20,
@@ -570,10 +611,10 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
 
   // Spotlight transition: Left snapshot lift/sanitize (0..1760) -> Right balance scale (1760..2469)
   const rightFocus = ramp(f, 1770, 44);
-  const aLeft = intro * spot(1 - rightFocus, 0.34);
-  const aRight = intro * spot(rightFocus, 0.32);
+  const aLeft = intro * spot(1 - rightFocus, 0.24);
+  const aRight = intro * spot(rightFocus, 0.24);
 
-  // ── Left Hero Object: Exploded 3-Layer Snapshot Lift + Vertical Gold Redaction Sweep
+  // ── Left Hero Object: Exploded 3-Layer Snapshot Lift + Dedicated Central Sanitization Corridor
   const sx = 212;
   const sw = 576;
   const baseLineY = 668;
@@ -581,7 +622,7 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
 
   // Local workspace floor hairline
   g.line([sx - 32, baseLineY, sx + sw + 32, baseLineY], P.axis, 1.6, aLeft * 0.72, false, true);
-  ink(g, 'Local Workspace · 本地工作区', sx + sw / 2, baseLineY + 34, 20, aLeft * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, '本地工作区', sx + sw / 2, baseLineY + 34, 20, aLeft * 0.85, P.gloss, 'center', 'gloss');
 
   const strata: readonly [string, string, Ink, number, number][] = [
     ['Local Diffs', '跨文件未提交改动', P.green, 578, 496],
@@ -589,9 +630,11 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
     ['Dependency Tree', '本地依赖树', P.blue, 406, 312],
   ];
 
-  // Redaction sweep line gliding left -> right across the stack at 1008..1220
+  // Gold redaction sweep restricted strictly to the open central corridor [422..584] between left & right labels!
+  const corrX0 = 422;
+  const corrX1 = 584;
   const sweepT = ramp(f, 1008, 180);
-  const sweepX = mix(sx - 24, sx + sw + 24, sweepT);
+  const sweepX = mix(corrX0, corrX1, sweepT);
   const sweepVis = aLeft * span(f, 995, 1240, 20, 30);
 
   for (let i = 0; i < strata.length; i++) {
@@ -603,27 +646,29 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
       fillAlpha: 0.24,
       main: true,
     });
-    ink(g, en, sx + 26, y + 33, 22, aLeft, P.white, 'left', 'anchor', 700);
-    ink(g, zh, sx + sw - 26, y + 33, 20, aLeft * 0.88, P.gloss, 'right', 'gloss');
+    ink(g, en, sx + 22, y + 33, 22, aLeft, P.white, 'left', 'anchor', 700);
+    ink(g, zh, sx + sw - 22, y + 33, 20, aLeft * 0.88, P.gloss, 'right', 'gloss');
   }
 
-  // 3 sensitive/solution-leaking coral chips embedded in the stack — cleanly erased as gold brush passes!
+  // 3 sensitive/solution-leaking coral chips seated cleanly inside the central corridor — erased ahead of the gold beam!
   const leaks: readonly [number, number][] = [
-    [sx + 250, mix(438, 344, lift)],
-    [sx + 382, mix(524, 436, lift)],
-    [sx + 314, mix(610, 528, lift)],
+    [468, mix(438, 344, lift)],
+    [504, mix(524, 436, lift)],
+    [540, mix(610, 528, lift)],
   ];
   for (const [lx, ly] of leaks) {
-    const erased = clamp((sweepX - (lx - 10)) / 36);
+    // Finish erasing 24px before beam reaches chip center so vertical beam never cuts across "Leak" text
+    const erased = clamp((sweepX - (lx - 44)) / 18);
     const la = aLeft * (1 - erased);
     if (la > 0.004) {
-      matteBox(g, [lx - 32, ly - 15, 64, 30], P.coral, la, {line: P.white, st: 1.1, fillAlpha: 0.9, main: false});
+      matteBox(g, [lx - 30, ly - 15, 60, 30], P.coral, la, {line: P.white, st: 1.1, fillAlpha: 0.9, main: false});
       ink(g, 'Leak', lx, ly + 1, 20, la, P.bg, 'center', 'anchor', 700);
     }
   }
   if (sweepVis > 0.004) {
-    g.line([sweepX, 276, sweepX, 608], P.gold, 2.8, sweepVis);
-    ink(g, 'Sanitize · 脱敏', sweepX, 254, 20, sweepVis, P.gold, 'center', 'anchor', 700);
+    g.line([corrX0, 290, corrX1, 290], P.gold, 1.2, sweepVis * 0.55);
+    g.line([sweepX, 290, sweepX, 574], P.gold, 2.8, sweepVis);
+    ink(g, '脱敏', (corrX0 + corrX1) / 2, 266, 20, sweepVis, P.gold, 'center', 'anchor', 700);
   }
 
   // Synthesized Spec & Regression Tests cap locking onto sanitized snapshot (1470..1720)
@@ -635,6 +680,15 @@ export function targetedWorkspaceReplay(g: Stage, b: Clock) {
 
     matteBox(g, [sx + 300, capY, 276, 56], P.green, aLeft * capOn, {line: P.white, st: 1.4, fillAlpha: 0.84, main: true});
     ink(g, 'Regression Tests', sx + 438, capY + 29, 21, aLeft * capOn, P.bg, 'center', 'anchor', 700);
+  }
+
+  // Gliding 1.5px gold Manim SurroundingRectangle: sanitized stack cap -> equilibrium readout on right
+  const stackBox: Bounds = [sx - 10, 210, sw + 20, 362];
+  const eqBox: Bounds = [1252, 246, 320, 92];
+  const glideToEq = ramp(f, 1770, 56);
+  const trackFrameA = intro * ramp(f, 1495, 28) * 0.76;
+  if (trackFrameA > 0.004) {
+    frameBox(g, lerpBox(stackBox, eqBox, glideToEq), P.gold, trackFrameA, {st: 1.5});
   }
 
   // ── Right Hero Object: Minimalist Living Fulcrum Balance Scale (Targeted vs Broad Standard Pool)

@@ -200,6 +200,10 @@ export function sampledTokenSupervision(g: Stage, b: Clock) {
   }
 
   g.tex(`${col(P.gold, 'A_t^{(d)}')} = \\mathrm{clip}\\!\\left(${col(P.cyan, '\\Delta_t^{(d)}')},\\; -c_A^-,\\; c_A^+\\right)`, 960, 182, 31, 'formula', {a: eq33A, write: eq33W});
+  const eq33Focus = eq33T * (1 - ramp(f, 2036, 28));
+  if (eq33Focus > 0.01) {
+    surround(g, [676, 148, 568, 68], P.gold, intro * eq33Focus * 0.72, {st: 1.5});
+  }
   ink(g, 'Zero Norm · Zero Centering', 1495, 182, 20, eq33A * 0.85, P.gold, 'left', 'gloss');
 
   g.tex(`\\mathcal{L}_{\\mathrm{MOPD}}(\\theta) = -\\mathbb{E}\\!\\left[\\mathrm{sg}\\!\\left(\\min(r_t(\\theta), c)\\right)\\, ${col(P.gold, 'A_t^{(d)}')}\\, \\log ${col(P.lightCyan, '\\pi_\\theta')}(y_t \\mid x, y_{<t})\\right]`, 960, 256, 27, 'formula', {a: eq34A, write: eq34W});
@@ -232,15 +236,20 @@ export function sampledTokenSupervision(g: Stage, b: Clock) {
   const rawGaps = [0.42, 0.95, 0.24, -0.36, 0.18, 1.18, -0.88, 0.62, -0.28, 0.84, -1.12, 0.52];
   const clipLimit = 0.76;
   const cellW = plotW / tokens.length;
+  const tileW = cellW - 22;
+  const tileY = plotY + plotH + 22;
 
-  // Expert prefill scanner line sliding cleanly across sampled tokens.
+  // Expert prefill scanner line stops cleanly ABOVE the token row + gliding 1.5px gold SurroundingRectangle.
   const scanX = plotX + cellW * 0.5 + (plotW - cellW) * expSweep;
   const scanEnv = intro * ramp(f, 628, 22) * (1 - ramp(f, 976, 36));
   if (scanEnv > 0.005) {
-    g.line([scanX, plotY - 12, scanX, plotY + plotH + 88], P.green, 1.8, scanEnv * 0.88);
+    g.line([scanX, plotY - 12, scanX, plotY + plotH + 14], P.green, 1.8, scanEnv * 0.88, false, false, true);
+    matteDot(g, scanX, plotY + plotH + 14, 3.4, P.green, scanEnv * 0.9);
     g.tex('E_d', scanX, plotY - 30, 25, 'formula', {color: P.green, a: scanEnv});
+    surround(g, [scanX - tileW / 2 - 4, tileY - 4, tileW + 8, 50], P.gold, scanEnv * 0.88, {st: 1.5});
   }
 
+  const clipSpot = clipMorph * (1 - eq34T);
   for (let i = 0; i < tokens.length; i++) {
     const cx = plotX + (i + 0.5) * cellW;
     const tokIn = ease((stuT * 1.15 - i * 0.055) / 0.25);
@@ -255,9 +264,10 @@ export function sampledTokenSupervision(g: Stage, b: Clock) {
     const barW = 34;
     if (barH > 1) {
       const by = curVal >= 0 ? zeroY - barH : zeroY;
-      // Smooth dual-layer crossfade from raw cyan/coral to gold-capped clipped advantage.
+      // Smooth dual-layer crossfade from raw cyan/coral to gold-capped clipped advantage, with spotlight dim on non-outliers.
       const baseColor = raw >= 0 ? P.cyan : P.coral;
-      matteBox(g, [cx - barW / 2, by, barW, barH], baseColor, intro * barIn * mix(1, exceeds ? 0.35 : 0.78, clipMorph), {
+      const nonOutlierDim = exceeds ? 1 : mix(1, 0.42, clipSpot);
+      matteBox(g, [cx - barW / 2, by, barW, barH], baseColor, intro * barIn * nonOutlierDim * mix(1, exceeds ? 0.24 : 0.88, clipMorph), {
         line: P.white,
         st: 1.2,
         fillAlpha: 0.84,
@@ -274,8 +284,6 @@ export function sampledTokenSupervision(g: Stage, b: Clock) {
     }
 
     // Crisp sampled token tile along bottom (like p2_10.png).
-    const tileW = cellW - 22;
-    const tileY = plotY + plotH + 22;
     g.rect([cx - tileW / 2, tileY, tileW, 42], P.lightCyan, 1.2, intro * tokIn * 0.82, true);
     mono(g, tokens[i], cx, tileY + 21, 20, intro * tokIn, P.white);
 
@@ -333,10 +341,12 @@ export function expertRoutingFourSignals(g: Stage, b: Clock) {
   ];
 
   // Top centered concise identity floating on pure black (no header bar!).
-  const skewFocus = skewT * (1 - 0.65 * balT);
+  // Strictly finish '≠' fade-out (f=1664) a full 12f BEFORE '≈' fades in (f=1676).
+  const neqOut = 1 - ramp(f, 1640, 24);
+  const approxIn = ramp(f, 1676, 28);
   ink(g, 'Prompt Weight', 782, 88, 30, intro * topT, P.white, 'right', 'anchor', 700);
-  ink(g, '≠', 824, 88, 32, intro * botT * (1 - balT * 0.55), P.coral, 'center', 'anchor', 700);
-  ink(g, '≈', 824, 88, 32, intro * balT * 0.95, P.green, 'center', 'anchor', 700);
+  ink(g, '≠', 824, 88, 32, intro * botT * neqOut, P.coral, 'center', 'anchor', 700);
+  ink(g, '≈', 824, 88, 32, intro * approxIn, P.green, 'center', 'anchor', 700);
   ink(g, 'Effective Token Share', 866, 88, 30, intro * botT, P.cyan, 'left', 'anchor', 700);
 
   const barX = 260;
@@ -345,9 +355,9 @@ export function expertRoutingFourSignals(g: Stage, b: Clock) {
   const barH = 74;
   const botY = 442;
 
-  // Bar labels to the left / above cleanly.
-  ink(g, 'Prompt Weight · 采样权重', barX, topY - 22, 21, intro * topT * 0.82, P.gloss, 'left', 'gloss');
-  ink(g, 'Effective Token Share · 有效梯度占比', barX, botY + barH + 30, 21, intro * botT * 0.88, P.lightCyan, 'left', 'gloss');
+  // Concise Chinese glosses cleanly flanking the two bars (zero middot clutter, extra breathing space).
+  ink(g, '采样权重', barX, topY - 22, 21, intro * topT * 0.78, P.gloss, 'left', 'gloss');
+  ink(g, '有效梯度占比', barX, botY + barH + 30, 21, intro * botT * 0.84, P.lightCyan, 'left', 'gloss');
 
   // Compute cumulative x boundaries for top bar & morphing bottom bar.
   let topCur = barX;
@@ -397,8 +407,9 @@ export function expertRoutingFourSignals(g: Stage, b: Clock) {
     botCur += w1;
   }
 
-  // Subtle attrition/length wave annotations floating between the two bars (y = 338).
-  const attrA = intro * skewFocus * (1 - 0.55 * dialsT);
+  // Subtle attrition/length wave annotations floating between the two bars (y = 338),
+  // cleanly fading out BEFORE the 4 calibration dials enter so the frame breathes on velvet black.
+  const attrA = intro * skewT * (1 - ramp(f, 1380, 36));
   if (attrA > 0.005) {
     const factors = [
       {x: 420, label: 'Env Failures', t: ramp(f, 822, 34)},

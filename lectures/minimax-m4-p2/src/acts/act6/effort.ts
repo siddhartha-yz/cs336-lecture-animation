@@ -1,6 +1,7 @@
 // Scenes 8–9 · Pure 3B1B Effort Elasticity Question (kind=question) & Seamless Fig 28 Reveal.
 import {
-  P, clamp, col, ink, lin, matteBar, mix, mono, monoCross, ramp, spotlight, tex, trace,
+  P, arc, clamp, col, ink, lin, matteBar, mix, mono, monoCross, ramp, spotlight, surround,
+  tex, trace, xAxisTicks, yAxisTicks,
   type Draw, type Ink, type Stage, type XY,
 } from './kit';
 
@@ -46,14 +47,9 @@ export const effortQuestion: Draw = (g, b) => {
     // Axis title cleanly above y-axis
     ink(g, title, ox + pw * 0.5, oy - ph - 34, 24, a, color, 'center', 'anchor', 700);
 
-    // Quiet 1px horizontal reference hairlines
-    for (let j = 1; j <= 4; j++) {
-      const gy = oy - (ph * j) / 4;
-      g.line([ox, gy, ox + pw, gy], P.axis, 1, 0.24 * a);
-    }
-    // Crisp matte L-axes with arrows (main: true defines exact apparatus coverage)
+    // Pure 3B1B crisp matte L-axes with subtle left y-axis ticks (zero gridline clutter behind mystery spline!)
     g.line([ox, oy, ox + pw, oy], P.white, 1.8, 0.88 * a, true, true);
-    g.line([ox, oy, ox, oy - ph], P.white, 1.8, 0.88 * a, true, true);
+    yAxisTicks(g, ox, oy, ph, [1, 2, 3, 4], 4, a, {arrow: true, main: true, showLabels: false});
     ink(g, 'Score', ox + 12, oy - ph - 12, 20, 0.72 * a, P.gloss, 'left');
     ink(g, 'Output Tokens', ox + pw * 0.5, oy + 32, 20, 0.72 * a, P.gloss, 'center');
 
@@ -98,20 +94,32 @@ export const effortQuestion: Draw = (g, b) => {
   g.dot(puckX, ty, 13, P.gold, sliderA);
   g.dot(puckX, ty, 5, P.white, sliderA);
 
-  // ── Floating Question Text well ABOVE countdown zone (y = 716 << timer top 795!) ──
+  // ── Floating Question Text well ABOVE countdown zone (y = 696..732 << timer top 778!) ──
   const askA = ramp(f, 1356, 38);
   if (askA > 0.004) {
     ink(
       g,
-      'Uniform token multiplier, or task-dependent elasticity? · 算力弹性是否跨领域一致？',
+      'Uniform token multiplier, or task-dependent elasticity?',
       960,
-      716,
+      696,
       26,
       askA,
       P.gold,
       'center',
       'question',
       700,
+    );
+    ink(
+      g,
+      '算力弹性是否跨领域一致？',
+      960,
+      732,
+      22,
+      0.86 * askA,
+      P.gloss,
+      'center',
+      'question',
+      400,
     );
   }
   // Countdown arc at (960, 831) is painted automatically by src/story.ts during holdFrames (f >= 1808).
@@ -203,16 +211,15 @@ function drawFig28Axis(
   // Axis title cleanly above y-axis (exact match to Scene 8!)
   ink(g, spec.title, ox + pw * 0.5, oy - ph - 34, 24, a, spec.color, 'center', 'anchor', 700);
 
-  // Quiet 1px horizontal reference hairlines & y-tick values
-  for (const tv of spec.yTicks) {
-    const gy = oy - ((tv - spec.yMin) / (spec.yMax - spec.yMin)) * ph;
-    g.line([ox, gy, ox + pw, gy], P.axis, 1, 0.25 * a);
-    mono(g, String(tv), ox - 12, gy, 20, 0.68 * a, P.gloss, 'right');
-  }
-
-  // Crisp matte L-axes with arrows (main: true)
+  // Pure 3B1B crisp matte L-axes with subtle outward y-ticks (zero horizontal gridlines slicing through numbers/LaTeX!)
   g.line([ox, oy, ox + pw, oy], P.white, 1.8, 0.9 * a, true, true);
-  g.line([ox, oy, ox, oy - ph], P.white, 1.8, 0.9 * a, true, true);
+  yAxisTicks(g, ox, oy, ph, spec.yTicks, spec.yMax, a, {
+    minVal: spec.yMin,
+    labelX: ox - 14,
+    labelSize: 20,
+    arrow: true,
+    main: true,
+  });
   mono(g, '1.0x', ox + 14, oy + 28, 20, 0.68 * a, P.gloss, 'center');
   ink(g, 'Tokens', ox + pw * 0.5, oy + 28, 20, 0.65 * a, P.gloss, 'center');
   mono(g, spec.xEndLabel, ox + pw - 16, oy + 28, 20, Math.max(0.35 * a, a * drawT), spec.color, 'center', 700);
@@ -233,6 +240,9 @@ function drawFig28Axis(
   pts.forEach(([px, py], i) => {
     const ptT = clamp((drawT * 5 - i * 0.85) * 1.4);
     if (ptT <= 0.01) return;
+    if (i === 4) {
+      g.path(arc(px, py, 12, 0, Math.PI * 2, 32), P.gold, 1.4, 0.78 * a * ptT);
+    }
     g.dot(px, py, i === 4 ? 7.5 : 5.5, i === 4 ? P.gold : spec.color, a * ptT);
     g.dot(px, py, 2.4, P.white, a * ptT);
     if (i === 0 || i === 2 || i === 4) {
@@ -280,23 +290,17 @@ export const fig28Reveal: Draw = (g, b) => {
 
   // ── Bottom 3 Proportional Matte Token-Multiplier Bars directly on Pure Black (ZERO outer card!) ──
   const barStageA = Math.max(intro * 0.25, ramp(f, 1020, 32));
-  ink(g, 'Output Token Multiplier (low → max) · 词元倍率', 440, 560, 21, barStageA, P.gloss, 'left', 'anchor', 700);
+  ink(g, 'Output Token Multiplier (low → max)', 440, 560, 21, barStageA, P.gloss, 'left', 'anchor', 700);
+  ink(g, '词元倍率', 1400, 560, 20, 0.8 * barStageA, P.gloss, 'right', 'gloss');
 
   const mx = 440;
   const mw = 960;
-  // Quiet vertical scale hairlines at 1x..6x
-  for (const tk of [0, 1, 2, 3, 4, 5, 6]) {
-    const gx = mx + (tk / 6) * mw;
-    g.line(
-      [gx, 586, gx, 774],
-      tk === 0 ? P.white : P.axis,
-      tk === 0 ? 1.5 : 1,
-      (tk === 0 ? 0.78 : 0.24) * barStageA,
-      false,
-      tk === 0 || tk === 6,
-    );
-    if (tk > 0) mono(g, `${tk}x`, gx, 800, 20, 0.65 * barStageA, P.gloss, 'center');
-  }
+  // Pure 3B1B matte baseline + crisp bottom x-axis ticks (zero vertical gridlines slicing through 5.7x!)
+  g.line([mx, 586, mx, 774], P.white, 1.5, 0.78 * barStageA, false, true);
+  xAxisTicks(g, mx, mx + mw, 774, [1, 2, 3, 4, 5, 6], 6, barStageA, {
+    labelY: 800,
+    fmtTick: (v) => `${v}x`,
+  });
 
   const multRows: readonly [name: string, mult: number, pts: string, color: Ink, st: number][] = [
     ['Code++', 1.5, '+18.3 pts', P.cyan, 1062],
@@ -310,7 +314,10 @@ export const fig28Reveal: Draw = (g, b) => {
     const ra = Math.max(barStageA * 0.3, t);
     ink(g, name, mx - 20, ry + 16, 21, ra, P.white, 'right', 'anchor', 700);
     const bw = (mult / 6.0) * mw * t;
-    if (bw > 1) matteBar(g, mx, ry, bw, 32, color, ra * t, {main: true});
+    if (bw > 1) {
+      matteBar(g, mx, ry, bw, 32, color, ra * t, {main: true});
+      if (i === 2) surround(g, mx - 4, ry - 4, bw + 8, 40, P.gold, 0.85 * ra * t, 1.5);
+    }
     mono(g, `${mult.toFixed(1)}x`, mx + bw + 16, ry + 16, 23, t, color, 'left', 700);
     ink(g, pts, 1730, ry + 16, 21, t, i === 2 ? P.orange : P.gold, 'right', 'anchor', 700);
   });

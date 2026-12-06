@@ -38,7 +38,7 @@ export const evalSetup: Draw = (g, b) => {
   g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 445]);
 
   // Subtle quiet citation (no pill, no box)
-  ink(g, '§6.5 · Table 2', 1740, 82, 18, 0.42 * intro, P.gloss, 'right', 'source');
+  ink(g, '§6.5, Table 2', 1740, 82, 18, 0.42 * intro, P.gloss, 'right', 'source');
 
   // ── Floating Centered Domain Sum Equation on Pure Black (finishes at 300 << stableFrame 1239) ──
   const sumW = ramp(f, 252, 48);
@@ -112,7 +112,8 @@ export const evalSetup: Draw = (g, b) => {
 
   // Left: 4 Open-Weight Models (x = 240..880)
   const openDim = mix(1, 0.45, ramp(f, 2058, 40) * (1 - ramp(f, 2560, 36)));
-  ink(g, '4 Open-Weight · 开源权重', 240, 514, 24, openStage * openDim, P.cyan, 'left', 'anchor', 700);
+  ink(g, '4 Open-Weight', 240, 514, 24, openStage * openDim, P.cyan, 'left', 'anchor', 700);
+  ink(g, '开源权重', 880, 514, 20, 0.82 * openStage * openDim, P.gloss, 'right', 'gloss');
   g.line([240, 540, 880, 540], P.cyan, 1.4, 0.5 * openStage * openDim, false, true);
 
   OPEN_MODELS.forEach(([name, st, hero], i) => {
@@ -130,7 +131,8 @@ export const evalSetup: Draw = (g, b) => {
   });
 
   // Right: 4 Frontier Proprietary Models (x = 1040..1680)
-  ink(g, '4 Proprietary Frontier · 闭源前沿', 1040, 514, 24, propStage, P.purple, 'left', 'anchor', 700);
+  ink(g, '4 Proprietary Frontier', 1040, 514, 24, propStage, P.purple, 'left', 'anchor', 700);
+  ink(g, '闭源前沿', 1680, 514, 20, 0.82 * propStage, P.gloss, 'right', 'gloss');
   g.line([1040, 540, 1680, 540], P.purple, 1.4, 0.5 * propStage, false, true);
 
   PROP_MODELS.forEach(([name, color, st], i) => {
@@ -197,6 +199,7 @@ function drawPaperTableBlock(
   w: number,
   rowH: number,
   title: string,
+  zh: string,
   tally: string,
   rows: readonly BenchRow[],
   a: number,
@@ -204,9 +207,10 @@ function drawPaperTableBlock(
   kimiT: number,
 ) {
   if (a <= 0.002) return;
-  // Crisp textbook section header rule
+  // Crisp textbook section header rule (English left, quiet Chinese gloss + tally right — zero middot clutter)
   g.line([x, y + 34, x + w, y + 34], P.bg, 1.8, a);
   ink(g, title, x + 4, y + 16, 21, a, P.bg, 'left', 'anchor', 700);
+  ink(g, zh, x + w - 92, y + 16, 20, 0.68 * a, P.bg, 'right', 'gloss');
   mono(g, tally, x + w - 4, y + 16, 20, Math.max(0.45 * a, a * litT), P.bg, 'right', 700);
 
   rows.forEach(([name, score, owLead, note], idx) => {
@@ -260,7 +264,7 @@ export const table2Paper: Draw = (g, b) => {
   const f = b.frame;
   const a = ramp(f, 0, 24);
 
-  // Warm #F2F1EC .paper() Card #3 (sole paper card in this act; generous 62px margins inside paper edges!)
+  // Warm #F2F1EC .paper() Card #3 (sole paper card in this act; generous 62px horizontal margins!)
   g.paper([110, 96, 1700, 756], a);
 
   const tallyA = ramp(f, 522, 34);
@@ -272,7 +276,7 @@ export const table2Paper: Draw = (g, b) => {
   const kimiT = ramp(f, 1494, 48);
 
   // Clean textbook title row inside paper margins (x = 172..1748)
-  ink(g, 'Table 2 · 30-Benchmark Evaluation Panorama', 172, 146, 31, a, P.bg, 'left', 'anchor', 700);
+  ink(g, 'Table 2 — 30-Benchmark Evaluation Panorama', 172, 146, 31, a, P.bg, 'left', 'anchor', 700);
 
   // Clean typographic summary on top-right (zero heavy clutter)
   const sumA = Math.max(0.35 * a, tallyA);
@@ -290,19 +294,19 @@ export const table2Paper: Draw = (g, b) => {
   const X3 = X2 + COL_W + 35;
 
   // Column 1: Agentic Coding (11 rows * 42px = 462px, y = 196..696)
-  drawPaperTableBlock(g, X1, 196, COL_W, 42, 'Agentic Coding · 代码', '10 / 11', CODING_ROWS, a, codingT, kimiT);
+  drawPaperTableBlock(g, X1, 196, COL_W, 42, 'Agentic Coding', '代码', '10 / 11', CODING_ROWS, a, codingT, kimiT);
 
   // Column 2 Top: Research & Systems (6 rows * 42px = 252px, y = 196..486)
-  drawPaperTableBlock(g, X2, 196, COL_W, 42, 'Research & Systems · 科研', '5 / 6', RESEARCH_ROWS, a, researchT, kimiT);
+  drawPaperTableBlock(g, X2, 196, COL_W, 42, 'Research & Systems', '科研', '5 / 6', RESEARCH_ROWS, a, researchT, kimiT);
 
   // Column 2 Bottom: Chip Engineering (2 rows * 44px = 88px, y = 534..660)
-  drawPaperTableBlock(g, X2, 534, COL_W, 44, 'Chip Engineering · 芯片', '2 / 2', CHIP_ROWS, a, chipT, kimiT);
+  drawPaperTableBlock(g, X2, 534, COL_W, 44, 'Chip Engineering', '芯片', '2 / 2', CHIP_ROWS, a, chipT, kimiT);
 
   // Column 3 Top: Finance & Business (7 rows * 38px = 266px, y = 196..500)
-  drawPaperTableBlock(g, X3, 196, COL_W, 38, 'Finance & Business · 金融', '7 / 7', FINANCE_ROWS, a, financeT, kimiT);
+  drawPaperTableBlock(g, X3, 196, COL_W, 38, 'Finance & Business', '金融', '7 / 7', FINANCE_ROWS, a, financeT, kimiT);
 
   // Column 3 Bottom: General Agent (4 rows * 38px = 152px, y = 534..724)
-  drawPaperTableBlock(g, X3, 534, COL_W, 38, 'General Agent · 通用', '3 / 4', GENERAL_ROWS, a, generalT, kimiT);
+  drawPaperTableBlock(g, X3, 534, COL_W, 38, 'General Agent', '通用', '3 / 4', GENERAL_ROWS, a, generalT, kimiT);
 
   // ── Candid Footer Rule for the 3 Kimi Leads (y = 752..798) ──
   const candA = Math.max(0.2 * a, kimiT);
@@ -313,5 +317,5 @@ export const table2Paper: Draw = (g, b) => {
   ink(g, 'GDPx v1.0 (5.3 vs 6.3)', 1554, 774, 20, Math.max(candA * 0.4, ramp(f, 1932, 28)), P.bg, 'center', 'anchor', 700);
 
   // Quiet right-aligned academic source citation (18px, role = 'source')
-  ink(g, 'MiniMax-M4 §6.5 · Table 2 (T = 1.0, top-p = 0.95, Max Effort)', 1748, 824, 18, 0.75 * a, P.bg, 'right', 'source');
+  ink(g, 'MiniMax-M4 §6.5, Table 2 (T = 1.0, top-p = 0.95, Max Effort)', 1748, 824, 18, 0.75 * a, P.bg, 'right', 'source');
 };

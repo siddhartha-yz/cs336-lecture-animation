@@ -151,7 +151,7 @@ export const jointPenaltyParetoPaper: Draw = (g, b) => {
   const saveOn = ramp(f, 1692, 44); // higher pass@1@1692 -> 20% fewer@1962
 
   // Clean museum-grade paper title & inline legend
-  ink(g, 'Figure 16 · DeepSWE v1.1 Pareto Frontier', 184, 152, 28, base, P.bg, 'left', 'anchor', 700);
+  ink(g, 'Figure 16: DeepSWE v1.1 Pareto Frontier', 184, 152, 28, base, P.bg, 'left', 'anchor', 700);
 
   g.line([1206, 152, 1260, 152], P.blue, 3.6, base);
   g.dot(1233, 152, 5.5, P.blue, base);
@@ -174,7 +174,7 @@ export const jointPenaltyParetoPaper: Draw = (g, b) => {
   const notes: readonly [string, string, Ink, number, number][] = [
     ['Interaction Turns ↓', '交互轮数骤降', P.blue, turnsOn, 404],
     ['Tokens / Turn ↑', '单轮深思更充实', P.purple, depthOn, 960],
-    ['Pass@1 ↑ · ~20% Fewer Tokens', '全五档胜出且词元省约 20%', P.green, saveOn, 1506],
+    ['Pass@1 ↑, ~20% Fewer Tokens', '全五档胜出且词元省约 20%', P.green, saveOn, 1506],
   ];
   for (const [en, zh, c, on, cx] of notes) {
     const na = Math.max(base * 0.35, on);
@@ -183,7 +183,7 @@ export const jointPenaltyParetoPaper: Draw = (g, b) => {
   }
 
   // Quiet academic source line inside bottom-right of paper
-  ink(g, 'MiniMax-M4 §6.2.3 · Fig 16', 1736, 834, 18, base * 0.72, P.bg, 'right', 'source');
+  ink(g, 'MiniMax-M4 §6.2.3, Fig 16', 1736, 834, 18, base * 0.72, P.bg, 'right', 'source');
 };
 
 // ── Scene 11: Multi-Harness, Verifiable Rewards, CUA & Partial Segments ─────
@@ -198,17 +198,17 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   const v3Active = ramp(f, 1860, 42) * fall(f, 2120, 42); // 1878..2124: CUA recent screenshots
   const v4Active = ramp(f, 2124, 42); // 2148..2517: partial trajectory segments -> prompt pool
 
-  const a1 = base * dimTo(v1Active, 0.25);
-  const a2 = base * dimTo(v2Active, 0.25);
-  const a3 = base * dimTo(v3Active, 0.25);
-  const a4 = base * dimTo(v4Active, 0.25);
+  const a1 = base * dimTo(v1Active, 0.24);
+  const a2 = base * dimTo(v2Active, 0.24);
+  const a3 = base * dimTo(v3Active, 0.24);
+  const a4 = base * dimTo(v4Active, 0.24);
 
   // Subtle open crosshair hairlines dividing the black canvas gently (ZERO box borders!)
   g.line([960, 118, 960, 810], P.axis, 1.0, base * 0.22);
   g.line([164, 468, 1756, 468], P.axis, 1.0, base * 0.22);
 
   // ── Vignette 1 (Top-Left): Multi-Harness Streams Merging ──
-  ink(g, 'Multi-Harness Mixing · 多框架共训', 180, 134, 23, a1, P.cyan, 'left', 'anchor', 700);
+  ink(g, 'Multi-Harness Mixing', 180, 134, 23, a1, P.cyan, 'left', 'anchor', 700);
   const harnesses: readonly [string, number, Ink][] = [
     ['CLI', 202, P.cyan],
     ['Claude Code', 260, P.gold],
@@ -226,10 +226,10 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   g.dot(polX, polY, 40, P.cyan, a1 * 0.9, true);
   g.dot(polX, polY, 34, P.bg, a1);
   ink(g, 'Policy', polX, polY, 21, a1, P.white, 'center', 'anchor', 700);
-  ink(g, 'No Lock-In · 零协议锁定', polX, polY + 62, 20, a1 * 0.85, P.gloss);
+  ink(g, 'No Protocol Lock-In', polX, polY + 62, 20, a1 * 0.85, P.gloss);
 
   // ── Vignette 2 (Top-Right): Verifiable Rewards + Correctness → Speedup Gate ──
-  ink(g, 'Verifiable Rewards · 严格可验证奖励', 1020, 134, 23, a2, P.green, 'left', 'anchor', 700);
+  ink(g, 'Verifiable Rewards', 1020, 134, 23, a2, P.green, 'left', 'anchor', 700);
   const domains: readonly [string, string, number, Ink][] = [
     ['Coding', 'Unit Tests', 750, P.cyan],
     ['Cowork', 'Assertions & Rubrics', 906, P.gold],
@@ -274,7 +274,7 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   ink(g, '先过正确性再计加速', gx + 130, 360, 20, a2 * Math.max(0.35, corrPass), P.gloss);
 
   // ── Vignette 3 (Bottom-Left): CUA Sliding Recent-Screenshot Window ──
-  ink(g, 'CUA Visual Memory · 近期截屏优先窗口', 180, 520, 23, a3, P.purple, 'left', 'anchor', 700);
+  ink(g, 'CUA Visual Memory', 180, 520, 23, a3, P.purple, 'left', 'anchor', 700);
   const fX0 = 186, fY = 582, fW = 84, fH = 108, fGap = 16;
   const winSlide = ramp(f, 1980, 88); // prioritize recent screenshots@2034..2082
 
@@ -296,11 +296,11 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   // Thin 1.6px yellow SurroundingRectangle gliding onto the 3 most recent screenshots
   const winX = mix(fX0 - 8, fX0 + 4 * (fW + fGap) - 8, winSlide);
   const winW = 3 * fW + 2 * fGap + 16;
-  surround(g, [winX, fY - 10, winW, fH + 20], P.yellow, a3 * Math.max(0.4, winSlide), 1.6);
-  ink(g, 'Recent Window Kept · 保留近期视觉帧', winX + winW * 0.5, fY + fH + 64, 20, a3 * Math.max(0.35, winSlide), P.gold);
+  surround(g, [winX, fY - 10, winW, fH + 20], P.yellow, a3 * Math.max(0.4, winSlide), 1.5);
+  ink(g, 'Recent Window Kept', winX + winW * 0.5, fY + fH + 64, 20, a3 * Math.max(0.35, winSlide), P.gold, 'center', 'anchor', 700);
 
   // ── Vignette 4 (Bottom-Right): Partial Trajectory Segments -> Prompt Pool Loop ──
-  ink(g, 'Partial Segments → Prompt Pool · 切段回池续训', 1020, 520, 23, a4, P.gold, 'left', 'anchor', 700);
+  ink(g, 'Partial Segments → Prompt Pool', 1020, 520, 23, a4, P.gold, 'left', 'anchor', 700);
   const poolX = 1094, poolY = 640;
   matteBox(g, [poolX - 70, poolY - 46, 140, 92], P.gold, a4, {
     fillAlpha: 0.18,
@@ -342,7 +342,7 @@ export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   if (loopT > 0.75) {
     pulseDot(g, loopPts, cycle(f, 78, 0), P.gold, a4, 5.2);
   }
-  ink(g, 'Intermediate State Saved Back · 中间状态写回', (p0[0] + p1[0]) * 0.5 + 32, poolY + 138, 20, a4 * loopT, P.gold);
+  ink(g, 'Intermediate State Saved Back', (p0[0] + p1[0]) * 0.5 + 32, poolY + 138, 20, a4 * loopT, P.gold, 'center', 'anchor', 700);
 };
 
 // ── Scene 12: Fig 17 Four-Domain ~400-Step Scaling + 28-Thread Convergence ──
@@ -409,11 +409,11 @@ export const fourDomainRlScalingFig17: Draw = (g, b) => {
 
   if (plotsA > 0.005) {
     // Clean inline centered legend at top (NO box, NO header bar!)
-    g.line([632, 66, 678, 66], P.green, 3.2, plotsA);
-    ink(g, 'Score · 基准得分', 690, 66, 21, plotsA, P.green, 'left', 'anchor', 700);
-    g.line([922, 66, 968, 66], P.coral, 2.6, plotsA, false, false, true);
-    ink(g, 'Output Length · 输出长度', 980, 66, 21, plotsA, P.coral, 'left', 'anchor', 700);
-    ink(g, '~400 RL Steps', 1296, 66, 20, plotsA * 0.72, P.gloss, 'left');
+    g.line([672, 66, 718, 66], P.green, 3.2, plotsA);
+    ink(g, 'Score', 730, 66, 21, plotsA, P.green, 'left', 'anchor', 700);
+    g.line([848, 66, 894, 66], P.coral, 2.6, plotsA, false, false, true);
+    ink(g, 'Output Length', 906, 66, 21, plotsA, P.coral, 'left', 'anchor', 700);
+    ink(g, '~400 RL Steps', 1110, 66, 20, plotsA * 0.72, P.gloss, 'left');
 
     const PW = 640, PH = 266;
     const colsX = [208, 1072];
@@ -463,7 +463,7 @@ export const fourDomainRlScalingFig17: Draw = (g, b) => {
       }
     });
 
-    cite(g, 'Fig 17 · Four-Domain RL Scaling (~400 Steps)', plotsA);
+    cite(g, 'Fig 17, Four-Domain RL Scaling (~400 Steps)', plotsA);
   }
 
   // Phase 2 (f >= 1785): 28 colored threads smoothly converging to ONE unified center point!

@@ -6,9 +6,9 @@
 // 9. Strict Positive–Negative Ordering Preservation (Eq 30–31)
 import {makeCam3D, drawAxes3D, drawCurve3D, drawGrid3D, drawSurface3D, type Vec3} from '../../cinema3d';
 import {
-  P, along, axes2D, check, cite, clamp, col, dimTo, ease, fall, hash, hBrace,
-  ink, matteBox, mix, ramp, surround, tex, texW, trace, vBrace,
-  type Draw, type Ink, type XY,
+  P, along, axes2D, check, cite, clamp, col, dimTo, ease, fall, glideBox, hash, hBrace,
+  ink, matteBox, mix, projHairlines, ramp, surround, tex, texW, trace, vBrace,
+  type Bounds, type Draw, type Ink, type XY,
 } from './kit';
 
 // ── Scene 5: Effort-Conditioned Sampling & Exponential Weight (Eq 25–26) ────
@@ -40,12 +40,17 @@ export const effortConditionedSampling: Draw = (g, b) => {
   const curveT = ramp(f, 1660, 96); // exponentially decaying@1680
   const glideT = ramp(f, 1896, 210); // tight low@1896 -> relaxing max@2124
 
-  const leftDim = dimTo(1 - ramp(f, 1540, 44) * 0.55, 0.42);
-  const rightDim = dimTo(ramp(f, 1520, 44), 0.30);
+  const leftDim = dimTo(1 - ramp(f, 1540, 44) * 0.72, 0.24);
+  const rightDim = dimTo(ramp(f, 1520, 44), 0.24);
 
   // ── Left: 5 Matte Effort Notches & Grouped Trajectory Bars (Eq 25) ──
   const eq25 = `y_{b,j} \\sim \\pi_{\\mathrm{roll}}(\\cdot \\mid x,\\, ${col(P.gold, 'b')})`;
   tex(g, eq25, 576, 118, 32, {a: clamp(eq25W) * leftDim, write: eq25W});
+  const bSpot = ramp(f, 1110, 28) * fall(f, 1500, 32);
+  if (bSpot > 0.01) {
+    const w25 = texW(eq25, 32);
+    surround(g, [576 + w25 * 0.5 - 38, 118 - 22, 34, 44], P.yellow, bSpot * leftDim, 1.5);
+  }
 
   // 5-notch horizontal effort rail (y = 242)
   const rX0 = 214, rX1 = 938, rY = 242;
@@ -107,11 +112,17 @@ export const effortConditionedSampling: Draw = (g, b) => {
     });
   });
 
-  ink(g, 'Intra-Subgroup Relative Advantages · 子组内相对优势', 576, 818, 21, Math.max(base * 0.25, subOn) * leftDim, P.gloss);
+  ink(g, 'Intra-Subgroup Relative Advantages', 576, 818, 21, Math.max(base * 0.25, subOn) * leftDim, P.gloss);
 
   // ── Right: Exponential Decay Curve k(b) (Eq 26) Floating Directly on Black ──
   const eq26 = `${col(P.cyan, 'k(b)')} = k_{0} \\exp\\!\\left(-\\frac{${col(P.gold, 'b')} - b_{\\min}}{\\tau}\\right)`;
   tex(g, eq26, 1444, 118, 32, {a: clamp(eq26W) * rightDim, write: eq26W});
+  const kSpot = ramp(f, 1600, 30) * fall(f, 2140, 36);
+  if (kSpot > 0.01) {
+    const w26 = texW(eq26, 32);
+    const wK = texW('k(b)', 32);
+    surround(g, [1444 - w26 * 0.5 - 6, 118 - 22, wK + 12, 44], P.yellow, kSpot * rightDim, 1.5);
+  }
 
   const ox = 1166, oy = 730, pw = 584, ph = 420;
   axes2D(g, ox, oy, pw, ph, base * rightDim, {gridY: 4, gridAlpha: 0.26});
@@ -141,17 +152,18 @@ export const effortConditionedSampling: Draw = (g, b) => {
     ink(g, lv.name, px, oy + 24, 20, dotA, lv.color);
   });
 
-  // Living spotlight ring gliding from low -> max along k(b)
+  // Living spotlight ring gliding from low -> max along k(b) with orthogonal projection hairlines
   if (glideT > 0.01) {
     const [gx, gy] = along(kPts, glideT);
+    projHairlines(g, gx, gy, ox, oy, P.yellow, glideT * rightDim * 0.45);
     g.dot(gx, gy, 13, P.yellow, glideT * rightDim * 0.9);
     g.dot(gx, gy, 9.5, P.bg, glideT * rightDim);
     g.dot(gx, gy, 5.5, P.white, glideT * rightDim);
-    ink(g, 'Tight Compression · 严厉压缩', ox + 174, oy - ph * 0.88, 20, glideT * rightDim, P.coral);
-    ink(g, 'Relaxed Budget · 平滑放宽', ox + pw - 118, oy - ph * 0.28, 20, glideT * rightDim, P.green);
+    ink(g, 'Tight Compression', ox + 174, oy - ph * 0.88, 20, glideT * rightDim, P.coral, 'center', 'anchor', 700);
+    ink(g, 'Relaxed Budget', ox + pw - 118, oy - ph * 0.28, 20, glideT * rightDim, P.green, 'center', 'anchor', 700);
   }
 
-  cite(g, 'Eq 25–26 · Effort-Conditioned RL', base);
+  cite(g, 'Eq 25–26, Effort-Conditioned RL', base);
 };
 
 // ── Scene 6: The Length-Only Fragmentation Trap ─────────────────────────────
@@ -174,14 +186,14 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
 
   // Vertical dashed Finish Line linking both rows cleanly
   g.line([FINISH_X, 178, FINISH_X, 668], P.green, 1.8, Math.max(base * 0.4, topOn) * 0.85, false, true, true);
-  ink(g, 'Solved · 完结线', FINISH_X, 152, 21, Math.max(base * 0.45, topOn), P.green, 'center', 'anchor', 700);
+  ink(g, 'Solved', FINISH_X, 152, 22, Math.max(base * 0.45, topOn), P.green, 'center', 'anchor', 700);
 
-  // ── Top Row: 3 Deep Matte Cyan Thought-and-Tool Blocks (y = 228..322) ──
+  // ── Top Row: 3 Deep Matte Cyan Thought-and-Tool Blocks (y = 228..320; track cleanly below at y = 328) ──
   const topDim = dimTo(1 - explode * 0.45, 0.55);
   const ty = 228, th = 92;
   ink(g, 'Unconstrained', X0, ty - 28, 23, base * topDim, P.cyan, 'left', 'anchor', 700);
-  ink(g, '3 Deep Turns · 连贯深思 3 轮完结', X0 + 178, ty - 28, 20, base * topDim * 0.85, P.gloss, 'left');
-  g.line([X0, ty + th * 0.5, RAIL_X1, ty + th * 0.5], P.axis, 1.2, base * topDim * 0.35, false, true);
+  ink(g, '3 Deep Turns (连贯深思)', X0 + 178, ty - 28, 20, base * topDim * 0.85, P.gloss, 'left');
+  g.line([X0, ty + th + 8, RAIL_X1, ty + th + 8], P.axis, 1.3, base * topDim * 0.48, false, true);
 
   const deepW = 242, toolW = 40, gap = 14;
   for (let i = 0; i < 3; i++) {
@@ -206,12 +218,12 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
   }
   check(g, FINISH_X + 34, ty + th * 0.5, 22, P.green, Math.max(base * 0.5, topOn) * topDim);
 
-  // ── Bottom Row: Compressed Thoughts Bursting into 12 Frantic Coral Turns (y = 516..610) ──
+  // ── Bottom Row: Compressed Thoughts Bursting into 12 Frantic Coral Turns (y = 516..608; track cleanly below at y = 616) ──
   const by = 516, bh = 92;
   const botA = Math.max(base * 0.45, botOn);
   ink(g, 'Length-Only Penalty', X0, by - 28, 23, botA, P.coral, 'left', 'anchor', 700);
-  ink(g, '只压单轮字数 · 拆出 12 轮碎片试错', X0 + 244, by - 28, 20, Math.max(botA * 0.4, explode), P.gloss, 'left');
-  g.line([X0, by + bh * 0.5, RAIL_X1, by + bh * 0.5], P.axis, 1.2, botA * 0.35, false, true);
+  ink(g, '12 Fragmented Turns (碎片试错)', X0 + 244, by - 28, 20, Math.max(botA * 0.4, explode), P.gloss, 'left');
+  g.line([X0, by + bh + 8, RAIL_X1, by + bh + 8], P.axis, 1.3, botA * 0.48, false, true);
 
   // First 3 blocks smoothly compress from 242px -> 76px and cross-fade cyan -> coral!
   const fragThoughtW = 76;
@@ -266,7 +278,7 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
   // Compression arrows while squeezing (f = 744..1020)
   const sqCue = ramp(f, 750, 30) * fall(f, 990, 32);
   if (sqCue > 0.01) {
-    ink(g, 'Shortened Thoughts · 单轮被压短', 580, by - 64, 21, sqCue, P.gold, 'center', 'anchor', 700);
+    ink(g, 'Shortened Thoughts', 580, by - 64, 21, sqCue, P.gold, 'center', 'anchor', 700);
   }
 
   // Turns 4..12 burst outward sequentially past the Finish Line!
@@ -296,11 +308,11 @@ export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
 
   // Manim horizontal brace highlighting the massive overshoot past the Finish Line
   if (latOn > 0.01) {
-    hBrace(g, FINISH_X, 1720, by + bh + 18, 1, P.coral, latOn, 14, 1.8);
-    ink(g, '+9 Retry Turns · Higher Latency & Overhead', (FINISH_X + 1720) * 0.5, by + bh + 60, 22, latOn, P.coral, 'center', 'anchor', 700);
+    hBrace(g, FINISH_X, 1720, by + bh + 22, 1, P.coral, latOn, 14, 1.8);
+    ink(g, '+9 Retry Turns (Higher Latency & Overhead)', (FINISH_X + 1720) * 0.5, by + bh + 64, 21, latOn, P.coral, 'center', 'anchor', 700);
   }
   if (xferOn > 0.01) {
-    ink(g, 'Fragmented Habits Transfer Poorly Across Harnesses · 跨框架迁移差', 960, 796, 22, xferOn, P.gold);
+    ink(g, 'Fragmented Habits Transfer Poorly Across Harnesses', 960, 796, 22, xferOn, P.gold);
   }
 };
 
@@ -312,15 +324,14 @@ export const jointTurnPenalty: Draw = (g, b) => {
 
   // Beat timings (stableFrames = [943, 1736] — ZERO half-written tex!)
   const eq27W = ramp(f, 220, 52); // done at f = 272 (far before 943!)
-  const lenSpot = ramp(f, 680, 32) * fall(f, 845, 32); // l over L_norm@720..798
-  const turnSpot = ramp(f, 865, 32) * fall(f, 1060, 32); // gamma n over N_norm@846..1020
+  const boxEnv27 = ramp(f, 680, 32) * fall(f, 1060, 32);
+  const boxGlide27 = ramp(f, 848, 30); // smooth Manim SurroundingRectangle glide token -> turn term
   const capOn = ramp(f, 520, 42);
   const flowT = ramp(f, 1240, 520); // Penalizing both@1206 -> cleaner interactions@1974
 
-  // ── Centered Floating Hero LaTeX Eq 27 (y = 104, ZERO cards/headers!) ──
+  // ── Centered Floating Hero LaTeX Eq 27 (y = 108, ZERO cards/headers!) ──
   const p0 = `r_{b,j}^{\\mathrm{eff}} = -\\min\\!\\left\\{`;
   const pCap = `C_{\\max}`;
-  const pMid = `,\\; k(b)\\!\\left(`;
   const pLen = `\\frac{\\ell_{b,j}}{L_{\\mathrm{norm}}}`;
   const pPlus = ` + `;
   const pTurn = `\\gamma\\,\\frac{n_{b,j}}{N_{\\mathrm{norm}}}`;
@@ -332,7 +343,7 @@ export const jointTurnPenalty: Draw = (g, b) => {
   const eq27Y = 108;
   tex(g, eq27, 960, eq27Y, eq27Size, {a: clamp(eq27W), write: eq27W});
 
-  // Thin 1.5px yellow SurroundingRectangle spotlighting token term then turn term
+  // Gliding 1.5px yellow SurroundingRectangle tracking token term -> turn term
   const wFull = texW(eq27, eq27Size);
   const left27 = 960 - wFull * 0.5;
   const wLead = texW(`r_{b,j}^{\\mathrm{eff}} = -\\min\\{C_{\\max},\\; k(b)(`, eq27Size);
@@ -340,11 +351,10 @@ export const jointTurnPenalty: Draw = (g, b) => {
   const wPlus = texW(pPlus, eq27Size);
   const wTurn = texW(pTurn, eq27Size);
 
-  if (lenSpot > 0.01) {
-    surround(g, [left27 + wLead - 8, eq27Y - 42, wLen + 16, 84], P.yellow, lenSpot, 1.6);
-  }
-  if (turnSpot > 0.01) {
-    surround(g, [left27 + wLead + wLen + wPlus - 8, eq27Y - 42, wTurn + 16, 84], P.yellow, turnSpot, 1.6);
+  const lenBox: Bounds = [left27 + wLead - 8, eq27Y - 42, wLen + 16, 84];
+  const turnBox: Bounds = [left27 + wLead + wLen + wPlus - 8, eq27Y - 42, wTurn + 16, 84];
+  if (boxEnv27 > 0.01) {
+    surround(g, glideBox(lenBox, turnBox, boxGlide27), P.yellow, boxEnv27, 1.5);
   }
 
   // ── Left: ONE Crisp Matte 3D Capped Cost Surface via cinema3d.ts ──
@@ -378,7 +388,7 @@ export const jointTurnPenalty: Draw = (g, b) => {
     xRange: [-1.35, 1.35],
     yRange: [-1.35, 1.35],
     zRange: [0, 1.18],
-    origin: [-1.35, -1.35, 0],
+    origin: [-1.35, 1.35, 0],
     ticks: 4,
     color: P.white,
     a: 0.88 * base,
@@ -394,16 +404,17 @@ export const jointTurnPenalty: Draw = (g, b) => {
     return Math.min(CAP, 0.78 * un + 0.86 * vn);
   };
 
+  // Pure flat matte Lambert-shaded facets (ZERO fill2 gradient, ZERO glow!)
   drawSurface3D(g, cam, costFn, [-1.35, 1.35], [-1.35, 1.35], {
     nu: 16,
     nv: 16,
-    color: P.blue,
-    color2: P.cyan,
+    color: P.cyan,
     wireColor: P.white,
     wireSt: 0.65,
-    a: 0.70 * base,
+    shadeStrength: 0.56,
+    a: 0.72 * base,
     yMaxScreen: 848,
-    opacityFn: (_u, _v, z, shade) => base * shade * (z >= CAP - 0.015 ? 0.50 : 0.74),
+    opacityFn: (_u, _v, z, shade) => base * shade * (z >= CAP - 0.015 ? 0.46 : 0.72),
     main: true,
   });
 
@@ -444,21 +455,23 @@ export const jointTurnPenalty: Draw = (g, b) => {
     g.dot(bx, by, 3.8, P.white, pathA);
 
     // Direct clean endpoint annotation floating quietly below the 3D surface
-    ink(g, 'Complete Thinking per Turn · 单轮深思少走弯路', 618, 834, 21, ramp(f, 1580, 44), P.green, 'center', 'anchor', 700);
+    ink(g, 'Complete Thinking per Turn', 618, 834, 21, ramp(f, 1580, 44), P.green, 'center', 'anchor', 700);
   }
 
-  // 3D Axis LaTeX labels
+  // 3D Axis LaTeX labels (Z-axis rises cleanly on outer-left corner in pure open sky)
   const pxEnd = cam.project([1.48, -1.35, 0]);
   const pyEnd = cam.project([-1.35, 1.48, 0]);
-  const pzEnd = cam.project([-1.35, -1.35, 1.28]);
+  const pzEnd = cam.project([-1.35, 1.35, 1.28]);
   if (pxEnd.visible) tex(g, col(P.cyan, '\\ell_{b,j}'), pxEnd.x + 14, Math.min(830, pxEnd.y + 8), 25, {a: base});
   if (pyEnd.visible) tex(g, col(P.gold, 'n_{b,j}'), pyEnd.x - 18, Math.min(830, pyEnd.y + 8), 25, {a: base});
-  if (pzEnd.visible) tex(g, '|r_{b,j}^{\\mathrm{eff}}|', pzEnd.x, Math.max(210, pzEnd.y - 14), 23, {a: base});
+  if (pzEnd.visible) {
+    tex(g, '|r_{b,j}^{\\mathrm{eff}}|', pzEnd.x - 16, Math.max(210, pzEnd.y - 10), 23, {a: base, align: 'right'});
+  }
 
   // ── Right: Minimal Top-Down 2D Incentive Plane (Zero outer cards!) ──
   const qx = 1152, qy = 744, qw = 536, qh = 408;
-  axes2D(g, qx, qy, qw, qh, base * 0.92, {gridY: 4, gridX: 4, gridAlpha: 0.20, arrow: true, main: true});
-  ink(g, 'Reasoning Depth / Turn · 单轮深度', qx + qw * 0.5, qy + 38, 20, base * 0.88, P.cyan);
+  axes2D(g, qx, qy, qw, qh, base * 0.92, {gridY: 4, gridX: 0, gridAlpha: 0.22, arrow: true, main: true});
+  ink(g, 'Reasoning Depth / Turn', qx + qw * 0.5, qy + 38, 20, base * 0.88, P.cyan);
   ink(g, 'Turns', qx - 14, qy - qh + 6, 20, base * 0.88, P.gold, 'right');
 
   // Diagonal cap contour line across the 2D plane
@@ -478,13 +491,14 @@ export const jointTurnPenalty: Draw = (g, b) => {
   }
   g.dot(pStart[0], pStart[1], 7, P.coral, base * 0.9);
   const [tipX, tipY] = along(pullPts, Math.max(0.15, flowT));
+  projHairlines(g, tipX, tipY, qx, qy, P.green, pathA * 0.42);
   g.dot(tipX, tipY, 8, P.green, pathA, true);
   g.dot(tipX, tipY, 3.2, P.white, pathA);
 
-  ink(g, 'Shallow · Hasty', pStart[0] + 16, pStart[1] - 26, 20, base * 0.85, P.coral, 'left');
-  ink(g, 'Deep · Fewer Turns', pEnd[0], pEnd[1] + 34, 21, Math.max(base * 0.35, ramp(f, 1580, 44)), P.green, 'center', 'anchor', 700);
+  ink(g, 'Shallow, Hasty', pStart[0] + 16, pStart[1] - 26, 20, base * 0.85, P.coral, 'left');
+  ink(g, 'Deep, Fewer Turns', pEnd[0] + 18, 694, 21, Math.max(base * 0.35, ramp(f, 1580, 44)), P.green, 'left', 'anchor', 700);
 
-  cite(g, 'Eq 27 · Joint Efficiency Penalty', base);
+  cite(g, 'Eq 27, Joint Efficiency Penalty', base);
 };
 
 // ── Scene 8: Heavy-Tail Distribution & Subgroup Quantile Shift (Eq 28–29) ───
@@ -518,13 +532,26 @@ export const heavyTailQuantile: Draw = (g, b) => {
     `\\frac{[\\ell_{b,j} - ${col(P.green, 'q_{x,b}^{\\ell}')}]_+}{L_{\\mathrm{norm}}} + ` +
     `\\gamma\\frac{[n_{b,j} - ${col(P.green, 'q_{x,b}^{n}')}]_+}{N_{\\mathrm{norm}}}` +
     `\\right)\\right\\}`;
-  tex(g, eq29, 960, 174, 28, {a: clamp(eq29W), write: eq29W});
+  const eq29Size = 28;
+  tex(g, eq29, 960, 174, eq29Size, {a: clamp(eq29W), write: eq29W});
+
+  // Crisp 1.5px yellow SurroundingRectangle spotlighting the quantile-shifted excess numerators
+  const qSpot = ramp(f, 1470, 32);
+  if (qSpot > 0.01) {
+    const w29 = texW(eq29, eq29Size);
+    const wLead29 = texW(`r_{b,j}^{\\mathrm{eff}} = -\\min\\{C_{\\max},\\; k(b)(`, eq29Size);
+    const wExcess = texW(
+      `\\frac{[\\ell_{b,j} - q_{x,b}^{\\ell}]_+}{L_{\\mathrm{norm}}} + \\gamma\\frac{[n_{b,j} - q_{x,b}^{n}]_+}{N_{\\mathrm{norm}}}`,
+      eq29Size,
+    );
+    surround(g, [960 - w29 * 0.5 + wLead29 - 6, 174 - 38, wExcess + 12, 76], P.yellow, qSpot * 0.9, 1.5);
+  }
 
   // ── Centerpiece: Heavy-Tail Distribution + Shifting Penalty Ramp ──
   const ox = 224, oy = 774, pw = 1472, ph = 466;
   axes2D(g, ox, oy, pw, ph, base, {gridY: 4, gridAlpha: 0.24});
-  ink(g, 'Trajectory Length & Turns · 长程重尾轨迹', ox + pw - 8, oy + 40, 21, base * 0.85, P.gloss, 'right');
-  ink(g, 'Penalty / Density', ox + 14, oy - ph - 18, 20, base * 0.85, P.gloss, 'left');
+  ink(g, 'Trajectory Length & Turns', ox + pw - 8, oy + 40, 21, base * 0.85, P.gloss, 'right');
+  ink(g, 'Penalty / Density', ox - 14, oy - ph - 18, 20, base * 0.85, P.gloss, 'right');
 
   // Heavy-tailed density curve (matte flat fill, crisp lightCyan outline)
   const pdfPts: XY[] = Array.from({length: 81}, (_, i) => {
@@ -578,26 +605,26 @@ export const heavyTailQuantile: Draw = (g, b) => {
     g.dot(px, py, 3.2, P.white, base);
   }
 
-  // Phase 1 Callout: Zero slope = dead gradient (fades cleanly before quantile arrives)
-  const deadA = warnOn * (1 - shiftT);
+  // Phase 1 Callout: Zero slope = dead gradient (fades cleanly BEFORE quantile arrives)
+  const deadA = warnOn * fall(f, 1185, 24);
   if (deadA > 0.01) {
     ink(g, 'Zero Slope = Dead Upper-Tail Gradient', ox + pw * 0.65, capY - 46, 23, deadA, P.coral, 'center', 'anchor', 700);
-    ink(g, '上尾撞顶 · 相对梯度归零', ox + pw * 0.65, capY - 16, 20, deadA * 0.88, P.gloss);
+    ink(g, '上尾撞顶，相对梯度归零', ox + pw * 0.65, capY - 16, 20, deadA * 0.88, P.gloss);
   }
 
-  // Phase 2 Emerald vertical quantile line + restored slope annotation
+  // Phase 2 Emerald vertical quantile line + restored slope annotation cleanly above capY (zero stem hits!)
   if (shiftT > 0.01) {
     const qx = ox + pw * origU;
     g.line([qx, oy, qx, oy - ph - 6], P.green, 2.6, shiftT, false, true);
-    tex(g, col(P.green, 'q_{x,b}^{\\ell},\\, q_{x,b}^{n}'), qx + 16, oy - ph + 14, 24, {a: shiftT, align: 'left'});
-    ink(g, 'Subgroup Lower Quantile · 子组下分位数', qx + 16, oy - ph + 46, 20, shiftT * 0.85, P.gloss, 'left');
+    tex(g, col(P.green, 'q_{x,b}^{\\ell},\\, q_{x,b}^{n}'), qx + 14, oy - ph - 22, 24, {a: shiftT, align: 'left'});
+    ink(g, 'Subgroup Lower Quantile', qx + 18, capY - 36, 20, shiftT * 0.88, P.gloss, 'left');
 
     if (restoreOn > 0.01) {
-      ink(g, 'Active Relative Slope Restored · 恢复上尾有效梯度', ox + pw * 0.69, oy - ph * 0.38, 22, restoreOn, P.green, 'center', 'anchor', 700);
+      ink(g, 'Active Relative Slope Restored', ox + pw * 0.78, capY - 36, 22, restoreOn, P.green, 'center', 'anchor', 700);
     }
   }
 
-  cite(g, 'Eq 28–29 · Quantile-Shifted Excess', base);
+  cite(g, 'Eq 28–29, Quantile-Shifted Excess', base);
 };
 
 // ── Scene 9: Strict Positive–Negative Ordering Preservation (Eq 30–31) ──────
@@ -673,13 +700,15 @@ export const orderingPreservation: Draw = (g, b) => {
     g.dot(dx, dy, 3, P.white, base);
   });
 
-  // Unmistakable open pure-black Golden Gap (0, 1 - C_max) with crisp vertical brace
+  // Unmistakable open pure-black Golden Gap (0, 1 - C_max) with split dimension arrows clear of LaTeX
   const gapA = Math.max(base * 0.3, gapOn);
   const midGapY = (yPosBot + yZero) * 0.5;
+  const gapCx = bandX + bandW * 0.5;
   vBrace(g, yPosBot + 4, yZero - 4, bandX + bandW + 10, 1, P.gold, gapA, 14, 1.8);
-  g.line([bandX + bandW * 0.5, yPosBot + 6, bandX + bandW * 0.5, yZero - 6], P.gold, 2.0, gapA, false, true, true);
-  tex(g, col(P.gold, '1 - C_{\\max} > 0'), bandX + bandW * 0.5, midGapY, 26, {a: gapA});
-  ink(g, 'Open Margin · 安全鸿沟', bandX + bandW + 34, midGapY, 20, gapA, P.gold, 'left');
+  g.line([gapCx, midGapY - 24, gapCx, yPosBot + 6], P.gold, 1.8, gapA, true, true, true);
+  g.line([gapCx, midGapY + 24, gapCx, yZero - 6], P.gold, 1.8, gapA, true, true, true);
+  tex(g, col(P.gold, '1 - C_{\\max} > 0'), gapCx, midGapY, 26, {a: gapA});
+  ink(g, 'Open Margin', bandX + bandW + 34, midGapY, 20, gapA, P.gold, 'left', 'anchor', 700);
 
   // ── Right: Centered Floating Eq 30 & Eq 31 + Minimal Horizontal Separation Bar ──
   const rx = 1344;
@@ -695,11 +724,12 @@ export const orderingPreservation: Draw = (g, b) => {
   const eq31Size = 26;
   tex(g, eq31, rx, 444, eq31Size, {a: clamp(eq31W), write: eq31W});
 
-  // Thin 1.5px yellow SurroundingRectangle on C_max < 1
-  if (eq31W > 0.99) {
+  // Thin 1.5px yellow SurroundingRectangle gliding smoothly onto C_max < 1 once Eq 31 finishes
+  const cSpot = ramp(f, 1202, 28) * gapOn;
+  if (cSpot > 0.01) {
     const w31 = texW(eq31, eq31Size);
     const wC = texW(eq31Prefix, eq31Size);
-    surround(g, [rx - w31 * 0.5 - 8, 444 - 28, wC + 16, 56], P.yellow, gapOn, 1.6, true);
+    surround(g, [rx - w31 * 0.5 - 8, 444 - 28, wC + 16, 56], P.yellow, cSpot, 1.5, true);
   }
 
   // Minimal horizontal separation bar (x = 972..1716, y = 626..668) reinforcing the strict invariant
@@ -713,8 +743,8 @@ export const orderingPreservation: Draw = (g, b) => {
   ink(g, 'Strict Gap', bx0 + segW + gapW * 0.5, by0 - 20, 20, barA, P.gold, 'center', 'anchor', 700);
   ink(g, 'All Successes', bx0 + segW + gapW + segW * 0.5, by0 - 20, 20, barA, P.green);
 
-  ink(g, 'Correctness First · Efficiency Breaks Ties Only Within Same Class', rx, 736, 22, Math.max(base * 0.3, ruleOn), P.white, 'center', 'anchor', 700);
-  ink(g, '正确率永远优先 · 绝不牺牲解题率换精简', rx, 772, 20, Math.max(base * 0.25, ruleOn) * 0.88, P.gloss);
+  ink(g, 'Correctness First — Efficiency Breaks Ties Only Within Same Class', rx, 736, 22, Math.max(base * 0.3, ruleOn), P.white, 'center', 'anchor', 700);
+  ink(g, '正确率永远优先，绝不牺牲解题率换精简', rx, 772, 20, Math.max(base * 0.25, ruleOn) * 0.88, P.gloss);
 
-  cite(g, 'Eq 30–31 · Ordering Invariant', base);
+  cite(g, 'Eq 30–31, Ordering Invariant', base);
 };

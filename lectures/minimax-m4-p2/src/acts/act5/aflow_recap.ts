@@ -98,7 +98,7 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
     mono(g, 'Token IDs', gwX + 20, 224, 20, a * b1, P.cyan, 'left');
     tex(g, col(P.gold, '\\log\\pi_{\\mathrm{old}}'), gwX + 20, 336, 22, {a: a * b2, align: 'left'});
     mono(g, 'Metadata', gwX + 20, 622, 20, a * b3, P.purple, 'left');
-    mono(g, 'Budget · Session', gwX + 20, 742, 20, a * b4, P.gloss, 'left');
+    mono(g, 'Budget / Session', gwX + 20, 742, 20, a * b4, P.gloss, 'left');
   }
 
   // ── Right of Boundary: 3 Color-Coded Selective Gradient Mask Tracks (x: 1030..1780) ──
@@ -134,7 +134,7 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
     },
     {
       en: 'Auxiliary Utility Calls',
-      zh: '辅助工具调用 · 屏蔽梯度',
+      zh: '辅助工具调用 屏蔽梯度',
       maskTex: '\\mathrm{mask} = 0',
       color: P.coral,
       y: 632,
@@ -154,7 +154,7 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
     const midY = tr.y + tH / 2;
     const fanPath = hPath([gwX, hYs[idx === 0 ? 0 : idx === 1 ? 1 : 3] + hH / 2], [tX, midY], 24);
     const trEnter = ramp(f, tr.enterF, 36);
-    const activeAlpha = a * mix(0.24, dimTo(tr.spot, 0.34), trEnter);
+    const activeAlpha = a * mix(0.24, dimTo(tr.spot, 0.24), trEnter);
 
     g.path(fanPath, tr.color, 2.0, Math.max(rightStandby * 0.45, activeAlpha * 0.85), false, !!tr.hollow);
     if (trEnter > 0.1) {
@@ -169,23 +169,21 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
       align: 'right',
     });
 
-    // 8 crisp matte token slots along each track
+    // 8 crisp matte token slots along each track (pure visual encoding: solid=1, hollow dashed=0, zero micro-text clutter)
     const nSlots = 8;
     const sw = (tW - (nSlots - 1) * 10) / nSlots;
     for (let s = 0; s < nSlots; s++) {
       const sx = tX + s * (sw + 10);
       const isMasked = tr.hollow || (idx === 1 && s >= 5);
       if (isMasked) {
-        g.rect([sx, tr.y, sw, tH], tr.color, 1.3, Math.max(rightStandby * 0.4, activeAlpha * 0.65), true, true);
-        mono(g, '0', sx + sw / 2, tr.y + tH / 2, 20, activeAlpha * 0.75, tr.color);
+        g.rect([sx, tr.y, sw, tH], tr.color, 1.3, Math.max(rightStandby * 0.4, activeAlpha * 0.68), true, true);
       } else {
         matteRect(g, [sx, tr.y, sw, tH], tr.color, Math.max(rightStandby * 0.35, activeAlpha), {
           fillA: 0.82,
           line: P.white,
-          st: 1.2,
+          st: 1.05,
           main: true,
         });
-        mono(g, '1', sx + sw / 2, tr.y + tH / 2, 20, activeAlpha, P.bg);
       }
     }
   });
@@ -360,7 +358,7 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
     {
       z: z3,
       y: 256,
-      title: 'Tier 3 · Stateful Runtime',
+      title: 'Tier 3: Stateful Runtime',
       zh: '有状态长程运行时',
       line1: '1,000s Isolated Long-Horizon Sessions',
       line2: 'Dual-Agent & Multi-Worker Topologies',
@@ -370,20 +368,20 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
     {
       z: z2,
       y: 472,
-      title: 'Tier 2 · Abstraction',
+      title: 'Tier 2: Abstraction',
       zh: '智能体与服务原语抽象',
-      line1: 'Agent: White-Box · Claude Code · Codex · OpenCode · MiniMax Code',
-      line2: 'Service: Sandboxes · Redis · Composite Reward Evaluators',
+      line1: 'Agent: White-Box, Claude Code, Codex, OpenCode, MiniMax',
+      line2: 'Service: Sandboxes, Redis, Composite Rewards',
       color: P.gold,
       alpha: t2A,
     },
     {
       z: z1,
       y: 688,
-      title: 'Tier 1 · Task Representation',
+      title: 'Tier 1: Task Representation',
       zh: '声明式任务数据层',
       line1: 'Native Declarative Schema Ingestion',
-      line2: 'AFlow · Harbor · Uni-Agent Formats',
+      line2: 'AFlow, Harbor, Uni-Agent Formats',
       color: P.blue,
       alpha: t1A,
     },
@@ -463,9 +461,9 @@ export function forgeFullStackRecap(g: Stage, b: Clock) {
   spokes.forEach((sp, idx) => {
     const enter = ramp(f, 110 + idx * 24, 30);
     const active = clamp(spotWin(f, sp.s0, sp.s0 + 38, sp.e0, sp.e0 + 42) + finale);
-    // Before first spotlight (f < 320), keep all 8 gently visible at 0.72; once tour begins, spotlight-dim inactive to 0.28!
+    // Before first spotlight (f < 320), keep all 8 gently visible at 0.72; once tour begins, spotlight-dim inactive to 0.24!
     const tourOn = span(f, 300, 360);
-    const sa = a * ringIn * enter * mix(0.75, dimTo(active, 0.28), tourOn);
+    const sa = a * ringIn * enter * mix(0.75, dimTo(active, 0.24), tourOn);
     if (sa <= 0.004) return;
 
     const ang = sp.angle + drift;

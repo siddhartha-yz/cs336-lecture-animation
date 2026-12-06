@@ -88,7 +88,7 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
   const T: Record<string, XY> = {
     P0: [130, 458],
     P1: [256, 458],
-    P2: [392, 342],
+    P2: [392, 340],
     A1: [534, 240],
     A2: [656, 240],
     A3: [778, 240],
@@ -96,7 +96,6 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
     B2: [656, 392],
     C1: [392, 578],
     C2: [534, 524],
-    C3: [656, 524],
     D1: [534, 672],
     D2: [656, 672],
   };
@@ -113,15 +112,16 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
   const boundLabelA = a * ramp(f, 1800, 35);
   ink(g, 'MSA2 KV-Block Boundaries · 沿 KV 块边界折叠', 330, 772, 20, boundLabelA, P.gloss, 'center', 'gloss');
 
-  // Row labels on the left during flat phase (fade gracefully as rows merge)
+  // Row labels on the left during flat phase (fade cleanly BEFORE vertical boundary glides left)
   const seqNames = ['Seq 1', 'Seq 2', 'Seq 3', 'Seq 4'];
   const seqSubs = ['Main', 'Compact', 'Rewrite', 'Sub-Agent'];
+  const rowLabelOut = 1 - span(f, 1610, 1695);
   for (let r = 0; r < 4; r++) {
     const rowIn = ramp(f, 80 + r * 55, 30);
-    const la = a * rowIn * (1 - mergeT);
+    const la = a * rowIn * rowLabelOut;
     if (la > 0.004) {
-      mono(g, seqNames[r], 188, flatYs[r] + 20, 22, la, P.white, 'right');
-      ink(g, seqSubs[r], 188, flatYs[r] + 46, 20, la * 0.72, P.gloss, 'right', 'gloss');
+      mono(g, seqNames[r], 166, flatYs[r] + 20, 22, la, P.white, 'right');
+      ink(g, seqSubs[r], 166, flatYs[r] + 46, 20, la * 0.72, P.gloss, 'right', 'gloss');
     }
   }
 
@@ -138,7 +138,6 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
       ['B1', 'B2', P.green],
       ['P1', 'C1', P.purple],
       ['C1', 'C2', P.purple],
-      ['C2', 'C3', P.purple],
       ['C1', 'D1', P.orange],
       ['D1', 'D2', P.orange],
     ];
@@ -202,18 +201,19 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
     {row: 3, colIdx: 4, id: 'D2', color: P.orange, isDup: false, isSharedPrefix: false},
   ];
 
-  // Draw flat-to-tree connecting horizontal lines during flat phase
+  // Draw short horizontal connectors ONLY between consecutive node boxes (never slicing through text!)
   for (let r = 0; r < 4; r++) {
     const rowIn = ramp(f, 80 + r * 55, 30);
     const len = r === 0 ? 6 : r === 2 ? 4 : 5;
-    const lineA = a * rowIn * (1 - mergeT) * 0.45;
+    const lineA = a * rowIn * (1 - mergeT) * 0.52;
     if (lineA > 0.004) {
-      g.line(
-        [flatX0, flatYs[r] + blockH / 2, flatX0 + (len - 1) * flatStep + flatW, flatYs[r] + blockH / 2],
-        P.axis,
-        1.5,
-        lineA,
-      );
+      const yMid = flatYs[r] + blockH / 2;
+      for (let c = 0; c < len - 1; c++) {
+        const segIn = ramp(f, 80 + r * 55 + (c + 1) * 16, 24);
+        const xStart = flatX0 + c * flatStep + flatW;
+        const xEnd = flatX0 + (c + 1) * flatStep;
+        g.line([xStart, yMid, xEnd, yMid], P.axis, 1.5, lineA * segIn);
+      }
     }
   }
 
@@ -233,13 +233,13 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
 
     // When dupHi is active, redundant duplicate blocks cross-fade smoothly to coral
     const coralMix = it.isDup ? dupHi : 0;
-    const dim = dupHi > 0.01 && !it.isSharedPrefix ? dimTo(1 - dupHi, 0.34) : 1;
+    const dim = dupHi > 0.01 && !it.isSharedPrefix ? dimTo(1 - dupHi, 0.24) : 1;
     const finalA = itemA * dim;
 
     if (coralMix > 0.005) {
-      matteMorph(g, [x, y, curW, curH], it.color, P.coral, coralMix, finalA, {fillA: 0.82, st: 1.3, main: true});
+      matteMorph(g, [x, y, curW, curH], it.color, P.coral, coralMix, finalA, {fillA: 0.82, st: 1.05, main: true});
     } else {
-      matteRect(g, [x, y, curW, curH], it.color, finalA, {fillA: 0.82, st: 1.3, main: true});
+      matteRect(g, [x, y, curW, curH], it.color, finalA, {fillA: 0.82, st: 1.05, main: true});
     }
     mono(g, it.id, x + curW / 2, y + curH / 2, 22, finalA, P.bg);
   }
@@ -299,7 +299,7 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
 
     for (let r = 0; r < 12; r++) {
       const rowFocus = sweepActive > 0.01 ? Math.exp(-Math.pow((r - activeRowF) * 1.4, 2)) : 0;
-      const rowAlpha = mix(1, mix(0.36, 1, rowFocus), sweepActive);
+      const rowAlpha = mix(1, mix(0.24, 1, rowFocus), sweepActive);
       const ancSet = ancestors[r];
       for (let c = 0; c <= r; c++) {
         const cx = mx0 + c * cell + 2;
@@ -320,6 +320,12 @@ export function treeMsaPrefixSharing(g: Stage, b: Clock) {
       }
       // Quiet row labels on left of matrix
       mono(g, nodes[r], mx0 - 12, my0 + r * cell + cell / 2, 20, a * maskA * rowAlpha, nodeColors[r], 'right');
+    }
+
+    // Gliding 1.5px gold SurroundingRectangle tracking active mask row during sweep
+    if (sweepActive > 0.004) {
+      const ry = my0 + activeRowF * cell;
+      surroundRect(g, [mx0 - 3, ry - 1, mSize + 6, cell + 2], P.gold, a * maskA * sweepActive * 0.92, {st: 1.5});
     }
 
     // Column labels along top (every 2nd or compact subset? Let's show key trunk & branch headers)
@@ -349,8 +355,8 @@ export function mainPathFirstPacking(g: Stage, b: Clock) {
   // 1878 "MSA2 indexer", 2028 "context parallelism"
   const dupSpot = spotWin(f, 840, 930, 1180, 1270);
   const mpfOn = span(f, 1210, 1300);
-  const topDim = dimTo(1 - mpfOn, 0.28);
-  const botVis = mix(0.28, 1, mpfOn);
+  const topDim = dimTo(1 - mpfOn, 0.24);
+  const botVis = mix(0.24, 1, mpfOn);
 
   // Top centered capacity equation (floating directly on #000000)
   tex(
@@ -572,8 +578,8 @@ export function rolloutDrivenEplb(g: Stage, b: Clock) {
   // Vertical dashed node boundary separating Node 0 (slots 0..7) and Node 1 (slots 8..15)
   const midX = (gx0 + gx1) * 0.5;
   g.line([midX, gyTop - 22, midX, gyBot + 16], P.axis, 1.4, a * chartIn * 0.75, false, false, true);
-  ink(g, 'Node 0', (gx0 + midX) * 0.5, gyTop - 26, 22, a * chartIn, P.gloss);
-  ink(g, 'Node 1', (midX + gx1) * 0.5, gyTop - 26, 22, a * chartIn, P.gloss);
+  ink(g, 'Node 0', gx0 + 14, gyTop - 26, 22, a * chartIn, P.gloss, 'left');
+  ink(g, 'Node 1', gx1 - 14, gyTop - 26, 22, a * chartIn, P.gloss, 'right');
 
   // 16 experts: initial skewed loads (Node 0 overloaded, Node 1 underloaded)
   const initLoads = [0.60, 0.94, 0.88, 0.50, 0.46, 0.82, 0.42, 0.38, 0.24, 0.28, 0.20, 0.34, 0.26, 0.30, 0.22, 0.28];
@@ -621,9 +627,10 @@ export function rolloutDrivenEplb(g: Stage, b: Clock) {
       g.rect([cx, by - ghostH, barW, ghostH], P.cyan, 1.3, ghostA * 0.72, false, true);
     }
 
-    // Subtle bar index along bottom
-    if (i % 2 === 0 || isHot) {
-      mono(g, `E${i}`, cx + barW / 2, gyBot + 20, 20, a * chartIn * (isSwapped ? mix(0.75, 0.45, Math.sin(shufT * Math.PI)) : 0.75), P.gloss);
+    // Subtle bar index along bottom (cleanly fade swapped labels out during horizontal crossover)
+    const swapLabelVis = isSwapped ? clamp(1 - spotWin(f, 740, 768, 942, 970)) : 1;
+    if ((i % 2 === 0 || isHot) && swapLabelVis > 0.004) {
+      mono(g, `E${i}`, cx + barW / 2, gyBot + 20, 20, a * chartIn * 0.78 * swapLabelVis, P.gloss);
     }
   }
 
@@ -636,11 +643,11 @@ export function rolloutDrivenEplb(g: Stage, b: Clock) {
     ink(g, 'W + Optimizer States', (pA[0] + pB[0]) / 2, gyTop - 54, 21, swapArcA, P.gold, 'center', 'anchor', 700);
   }
 
-  // Zero-resident-memory annotation during Temp-Buffer Duplication
+  // Zero-resident-memory annotation cleanly above the histogram & clear of vertical node divider (y < 208)
   const dupNoteA = a * spotWin(f, 1040, 1110, 1410, 1475);
   if (dupNoteA > 0.004) {
-    ink(g, 'Temp-Buffer Replica · 0 Resident Mem', midX, gyTop + 34, 22, dupNoteA, P.cyan, 'center', 'anchor', 700);
-    ink(g, '复用逐层临时缓冲 · 零常驻显存开销', midX, gyTop + 64, 20, dupNoteA, P.gloss);
+    ink(g, 'Temp-Buffer Replica (0 Resident Mem)', midX, 144, 22, dupNoteA, P.cyan, 'center', 'anchor', 700);
+    ink(g, '复用逐层临时缓冲  零常驻显存开销', midX, 174, 20, dupNoteA, P.gloss);
   }
 
   // 3 Minimalist phase ticks below histogram (ZERO "Stage 1/2/3" text!)

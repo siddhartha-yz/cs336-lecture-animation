@@ -46,13 +46,13 @@ export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
 
   // Spotlight dimming between top analog track and bottom digital track
   const topSpot = spotlight(1 - 0.62 * tDigital, 0.36);
-  const botSpot = spotlight(tDigital, 0.38);
+  const botSpot = spotlight(tDigital, 0.36);
 
   // ── Top Horizontal Engineering Track: Analog Silicon (PyAether = Aether + ALPS) ──
   {
     const a = a0 * topSpot;
     const ty = 250;
-    ink(g, 'Analog Silicon · PyAether (Aether + ALPS)', 180, 116, 24, a, P.cyan, 'left', 'anchor', 700);
+    ink(g, 'Analog Silicon: PyAether (Aether + ALPS)', 180, 116, 24, a, P.cyan, 'left', 'anchor', 700);
     ink(g, '模拟电路自动化迁移', 180, 148, 20, a * 0.82, P.gloss, 'left');
 
     // Clean razor-sharp schematic transistor differential pair on left (x=265, y=ty)
@@ -116,11 +116,11 @@ export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
   // Quiet horizontal divider between Analog and Digital tracks
   hairline(g, 160, 442, 1760, 442, a0 * 0.25);
 
-  // ── Bottom Horizontal Engineering Track: Digital Silicon (ASAP7 7 nm PDK · 7 Empyrean EDA Tools) ──
+  // ── Bottom Horizontal Engineering Track: Digital Silicon (ASAP7 7 nm EDA · 7 Empyrean EDA Tools) ──
   {
     const a = a0 * botSpot;
     const by = 640;
-    ink(g, 'Digital Silicon · ASAP7 7 nm PDK · Multi-Million-Gate RTL → GDS', 180, 502, 24, a, P.gold, 'left', 'anchor', 700);
+    ink(g, 'Digital Silicon: ASAP7 7 nm EDA — Multi-Million-Gate RTL → GDS', 180, 502, 24, a, P.gold, 'left', 'anchor', 700);
     ink(g, '华大九天 7 工具数字芯片全流程', 180, 534, 20, a * 0.82, P.gloss, 'left');
 
     const tools = [
@@ -147,13 +147,24 @@ export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
     ink(g, 'RTL', spineStart - 16, by, 22, a, P.cyan, 'right', 'number', 700);
     ink(g, 'GDS', spineEnd + 16, by, 22, a * mix(0.35, 1, tMulti), P.green, 'left', 'number', 700);
 
+    // Smoothly gliding 1.5px gold SurroundingRectangle marching across the 7 tools
+    let activePos = 0;
+    for (let i = 1; i < tools.length; i++) {
+      activePos += ramp(f, toolStarts[i], 24);
+    }
+    const ringVis = ramp(f, toolStarts[0], 24) * (1 - tAsap7);
+    if (ringVis > 0.01) {
+      const rx = mix(300, 1620, activePos / (tools.length - 1));
+      surround(g, [rx - 88, by - 64, 176, 128], P.gold, a * ringVis * 0.85, 1.5);
+    }
+
     // 7 crisp matte diamond nodes lighting up sequentially via spotlight dimming
     for (let i = 0; i < tools.length; i++) {
       const nx = mix(300, 1620, i / (tools.length - 1));
       const tOn = ramp(f, toolStarts[i], 28);
       const tNext = i < tools.length - 1 ? ramp(f, toolStarts[i + 1], 24) : 0;
       const isLit = clamp(tOn * (1 - 0.65 * tNext) + tAsap7 * 0.9);
-      const nodeA = a * spotlight(isLit, 0.44);
+      const nodeA = a * spotlight(isLit, 0.42);
       const nodeColor = i < 6 ? P.gold : P.green;
       const r = 18;
 
@@ -184,11 +195,6 @@ export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
           main: true,
         });
       }
-      // Thin Manim spotlight ring on active node while spoken
-      const ringA = a * tOn * (1 - tNext) * (1 - tAsap7);
-      if (ringA > 0.01) {
-        surround(g, [nx - 88, by - 64, 176, 128], P.gold, ringA * 0.82, 1.5);
-      }
 
       ink(g, tools[i].name, nx, by - 42, 21, nodeA, P.white, 'center', 'anchor', 700);
       ink(g, tools[i].sub, nx, by + 44, 20, nodeA * 0.85, P.gloss);
@@ -198,7 +204,7 @@ export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
     if (tAsap7 > 0.1) {
       stream(g, f, 1914, [[spineStart, by], [spineEnd, by]], 120, 4, P.green, a * tAsap7, 4.8);
     }
-    ink(g, 'ASAP7 7 nm · 数百万门级硬件流', 960, 775, 22, a * mix(0.3, 1, tAsap7), P.green, 'center', 'number', 700);
+    ink(g, 'ASAP7 7 nm 数百万门级硬件流', 960, 775, 22, a * mix(0.3, 1, tAsap7), P.green, 'center', 'number', 700);
   }
 }
 
@@ -286,8 +292,9 @@ export function modelDesignsOwnHardwareQuestion(g: Stage, b: Clock) {
     ink(g, '稀疏注意力', rpx, cy + 98, 20, msaA * 0.82, P.gloss);
   }
 
-  // Top & Bottom Arc Labels
-  ink(g, 'Silicon-Aware Co-Design · 为芯片约束而生', cx, cy - ry - 40, 23, a0 * mix(0.45, 1, tTop), P.cyan, 'center', 'anchor', 700);
+  // Top & Bottom Arc Labels (symmetric bilingual stack, zero middots)
+  ink(g, 'Silicon-Aware Co-Design', cx, cy - ry - 58, 24, a0 * mix(0.45, 1, tTop), P.cyan, 'center', 'anchor', 700);
+  ink(g, '为芯片约束而生', cx, cy - ry - 26, 20, a0 * mix(0.35, 0.88, tTop), P.gloss);
   ink(
     g,
     '7 nm EDA → Self-Designed MSA Accelerator?',
@@ -338,6 +345,11 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
   const tVid = ramp(f, 2358, 120); // 960x544, 5.17 s video playback
   const tAud = ramp(f, 2682, 34); // Synchronized stereo audio
 
+  // Spotlight dimming between FPGA hardware side & MiniMax-H3 playback, uniting both at finale
+  const fpgaSpot = spotlight(1 - 0.6 * tH3 + 0.6 * tAud, 0.24);
+  const h3Spot = spotlight(tH3, 0.24);
+  const aFpga = a0 * fpgaSpot;
+
   // ── Left-Center: Crisp Matte 3D cinema3d.ts FPGA Die (ZERO glow!) ──
   const dieCx = 515;
   const dieCy = 418;
@@ -359,8 +371,8 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
     stepY: 0.25,
     color: P.blue,
     borderColor: P.cyan,
-    a: a0 * 0.28,
-    borderAlpha: a0 * 0.72,
+    a: aFpga * 0.28,
+    borderAlpha: aFpga * 0.72,
     st: 1.1,
     main: true,
   });
@@ -394,7 +406,7 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
         [dp[k].x, dp[k].y],
         [dp[l].x, dp[l].y],
       ],
-      {fill, line: P.white, st: 1.35, a: a0 * mix(0.45, 1, tFpga), fillAlpha: fa, main: true},
+      {fill, line: P.white, st: 1.35, a: aFpga * mix(0.45, 1, tFpga), fillAlpha: fa, main: true},
     );
   }
 
@@ -421,7 +433,7 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
           fill: isTopK ? P.gold : P.cyan,
           line: P.white,
           st: 0.85,
-          a: clamp(a0 * mix(0.35, 0.95, clamp(tClock * activeWave + 0.3))),
+          a: clamp(aFpga * mix(0.35, 0.95, clamp(tClock * activeWave + 0.3))),
           fillAlpha: isTopK ? mix(0.45, 0.9, activeWave) : 0.35,
           main: false,
         },
@@ -440,7 +452,7 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
         [u, -dy - 0.28, -0.22],
       ],
       P.gloss,
-      {st: 1.4, a: a0 * 0.72},
+      {st: 1.4, a: aFpga * 0.72},
     );
     drawCurve3D(
       g,
@@ -450,23 +462,23 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
         [dx + 0.28, u, -0.22],
       ],
       P.gloss,
-      {st: 1.4, a: a0 * 0.72},
+      {st: 1.4, a: aFpga * 0.72},
     );
   }
 
   // Clean hardware header floating above 3D FPGA (zero banner!)
-  ink(g, 'AMD Alveo V80 · VeriTiger-QV19P', dieCx, 108, 26, a0 * mix(0.4, 1, tBoards), P.white, 'center', 'anchor', 700);
-  ink(g, 'Self-Designed MSA Hardware Accelerator · 自研稀疏注意力芯片', dieCx, 142, 20, a0 * mix(0.35, 0.9, tFpga), P.cyan);
+  ink(g, 'AMD Alveo V80 / VeriTiger-QV19P', dieCx, 108, 26, aFpga * mix(0.4, 1, tBoards), P.white, 'center', 'anchor', 700);
+  ink(g, 'Self-Designed MSA FPGA (自研稀疏注意力芯片)', dieCx, 142, 20, aFpga * mix(0.35, 0.9, tFpga), P.cyan);
 
   // ── 3 Crisp Verification Metrics floating cleanly below FPGA (NO boxes!) ──
   const mY = 735;
-  hairline(g, 145, 682, 885, 682, a0 * 0.28);
-  hairline(g, 390, 700, 390, 818, a0 * 0.22);
-  hairline(g, 640, 700, 640, 818, a0 * 0.22);
+  hairline(g, 145, 682, 885, 682, aFpga * 0.28);
+  hairline(g, 390, 700, 390, 824, aFpga * 0.22);
+  hairline(g, 640, 700, 640, 824, aFpga * 0.22);
 
   // Metric 1: 100 MHz + crisp live square clock wave
   {
-    const ma = a0 * mix(0.3, 1, tClock);
+    const ma = aFpga * mix(0.3, 1, tClock);
     const clkPts: XY[] = [];
     const shift = cycle(f, 36) * 28;
     for (let i = 0; i <= 16; i++) {
@@ -475,28 +487,31 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
       clkPts.push([x, 708 + hi]);
     }
     g.path(clkPts, P.cyan, 1.8, ma * 0.9);
-    ink(g, '100 MHz', 265, mY + 18, 30, ma, P.cyan, 'center', 'number', 700);
-    ink(g, 'Timing Closed · 时序闭合', 265, mY + 54, 20, ma * 0.82, P.gloss);
+    ink(g, '100 MHz', 265, mY + 14, 30, ma, P.cyan, 'center', 'number', 700);
+    ink(g, 'Timing Closed', 265, mY + 48, 20, ma * 0.9, P.white);
+    ink(g, '时序闭合', 265, mY + 74, 20, ma * 0.76, P.gloss);
   }
 
   // Metric 2: 49.2M Bit-Exact Vectors
   {
-    const ma = a0 * mix(0.3, 1, tVec);
+    const ma = aFpga * mix(0.3, 1, tVec);
     const vecNum = (49.2 * mix(0.05, 1, tVec)).toFixed(1);
-    check(g, 442, mY + 16, 18, P.green, ma * tVec);
-    ink(g, `${vecNum}M`, 528, mY + 18, 30, ma, P.green, 'center', 'number', 700);
-    ink(g, 'Bit-Exact Vectors · 零偏差', 515, mY + 54, 20, ma * 0.82, P.gloss);
+    check(g, 442, mY + 12, 18, P.green, ma * tVec);
+    ink(g, `${vecNum}M`, 528, mY + 14, 30, ma, P.green, 'center', 'number', 700);
+    ink(g, 'Bit-Exact Vectors', 515, mY + 48, 20, ma * 0.9, P.white);
+    ink(g, '零偏差', 515, mY + 74, 20, ma * 0.76, P.gloss);
   }
 
   // Metric 3: 136 us / 32K Layer
   {
-    const ma = a0 * mix(0.3, 1, tLat);
-    tex(g, col(P.gold, '136\\,\\mu\\text{s}'), 765, mY + 18, 34, {a: ma});
-    ink(g, '32K Sparse Attention Layer', 765, mY + 54, 20, ma * 0.82, P.gloss);
+    const ma = aFpga * mix(0.3, 1, tLat);
+    tex(g, col(P.gold, '136\\,\\mu\\text{s}'), 765, mY + 14, 34, {a: ma});
+    ink(g, '32K Attention Layer', 765, mY + 48, 20, ma * 0.9, P.white);
+    ink(g, '32K 稀疏注意力', 765, mY + 74, 20, ma * 0.76, P.gloss);
   }
 
   // ── Interconnect Bus: FPGA + GPU -> MiniMax-H3 ──
-  const busA = a0 * mix(0.25, 1, tGpu);
+  const busA = a0 * mix(0.24, 1, tGpu);
   const busP0: XY = [825, 412];
   const busP1: XY = [1165, 368];
   const busC1: XY = [960, 412];
@@ -510,13 +525,23 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
 
   // ── Right Side: Matte MiniMax-H3 (33.1B DiT, BF16) Live Output Frame & Stereo Waves ──
   {
-    const ha = a0 * mix(0.26, 1, tH3);
+    const ha = a0 * h3Spot;
     const vx = 1190;
     const vy = 206;
     const vw = 544;
     const vh = 308; // exact 960:544 aspect ratio!
 
-    ink(g, 'MiniMax-H3 · 33.1B DiT (BF16)', vx + vw / 2, 146, 25, ha, P.white, 'center', 'anchor', 700);
+    // Gliding 1.5px gold SurroundingRectangle: locks 49.2M Bit-Exact metric -> glides to MiniMax-H3 viewport
+    const gX = mix(402, vx - 8, tH3);
+    const gY = mix(698, vy - 8, tH3);
+    const gW = mix(226, vw + 16, tH3);
+    const gH = mix(128, vh + 16, tH3);
+    const gA = ramp(f, 1180, 30) * mix(0.8, 0.9, tH3);
+    if (gA > 0.01) {
+      surround(g, [gX, gY, gW, gH], P.gold, a0 * gA * 0.82, 1.5);
+    }
+
+    ink(g, 'MiniMax-H3 (33.1B DiT, BF16)', vx + vw / 2, 146, 25, ha, P.white, 'center', 'anchor', 700);
     ink(g, '开源多模态扩散模型实卡运行', vx + vw / 2, 178, 20, ha * 0.82, P.gloss);
 
     // Crisp matte 960x544 video viewport frame (zero glow!)
@@ -538,14 +563,14 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
       g.path(pts, waveCol, 2, ha * mix(0.35, 0.92, denoise));
     }
 
-    // Playhead bar beneath viewport: 960 x 544 · 0.00 s -> 5.17 s
+    // Playhead bar beneath viewport: 960 x 544 (0.00 s -> 5.17 s)
     const pbY = vy + vh + 26;
     hairline(g, vx, pbY, vx + vw, pbY, ha * 0.45, P.axis);
     const playT = mix(0.08, 1, tVid);
     g.line([vx, pbY, vx + vw * playT, pbY], P.gold, 3, ha);
     g.dot(vx + vw * playT, pbY, 5, P.gold, ha);
     const secStr = (5.17 * playT).toFixed(2);
-    ink(g, `960 × 544 · ${secStr} s / 5.17 s`, vx + vw / 2, pbY + 32, 22, ha * mix(0.4, 1, tVid), P.gold, 'center', 'number', 700);
+    ink(g, `960 × 544 (${secStr} s / 5.17 s)`, vx + vw / 2, pbY + 32, 22, ha * mix(0.4, 1, tVid), P.gold, 'center', 'number', 700);
 
     // Synchronized Stereo Sine Waves (L in P.cyan, R in P.green, zero glow!)
     const audA = a0 * mix(0.24, 1, tAud);
@@ -565,7 +590,7 @@ export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
       });
     g.path(makeStereo(ly, 8, 0), P.cyan, 2.1, audA, true);
     g.path(makeStereo(ry, 8, 0.7), P.green, 2.1, audA, true);
-    ink(g, 'Synchronized Stereo Audio · 同步立体声', vx + vw / 2, 796, 20, audA * 0.85, P.gloss);
+    ink(g, 'Synchronized Stereo Audio', vx + vw / 2, 796, 20, audA * 0.85, P.gloss);
   }
 }
 
@@ -575,22 +600,44 @@ export function limitationsScalingAndGaps(g: Stage, b: Clock) {
   const a0 = ramp(f, 0, 22);
   g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
 
-  cite(g, '§7 · pp. 64–65', a0);
+  cite(g, '§7, pp. 64–65', a0);
 
-  // Word-timed spotlights for limitations 1-4
+  // Word-timed spotlights for limitations 1-4 (1.0 active vs 0.24 neighbors)
   const t1 = ramp(f, 198, 28);
   const t2 = ramp(f, 534, 28);
   const t3 = ramp(f, 822, 28);
   const t4 = ramp(f, 1248, 28);
 
-  const sp1 = spotlight(t1 * (1 - t2), 0.26);
-  const sp2 = spotlight(t2 * (1 - t3), 0.26);
-  const sp3 = spotlight(t3 * (1 - t4), 0.26);
-  const sp4 = spotlight(t4, 0.26);
+  const sp1 = spotlight(t1 * (1 - t2), 0.24);
+  const sp2 = spotlight(t2 * (1 - t3), 0.24);
+  const sp3 = spotlight(t3 * (1 - t4), 0.24);
+  const sp4 = spotlight(t4, 0.24);
 
   // Ultra-quiet crosshair hairlines dividing 4 floating minimalist sketches directly on #000000
   hairline(g, 160, 456, 1760, 456, a0 * 0.16);
   hairline(g, 960, 96, 960, 822, a0 * 0.16);
+
+  // Gliding 1.5px gold SurroundingRectangle tracking active limitation 1 -> 2 -> 3 -> 4
+  const qBoxes: [number, number, number, number][] = [
+    [210, 176, 600, 228],
+    [1100, 176, 620, 228],
+    [210, 504, 600, 290],
+    [1060, 504, 665, 290],
+  ];
+  const qSteps = [t2, t3, t4];
+  let qx = qBoxes[0][0];
+  let qy = qBoxes[0][1];
+  let qw = qBoxes[0][2];
+  let qh = qBoxes[0][3];
+  for (let i = 0; i < qSteps.length; i++) {
+    qx = mix(qx, qBoxes[i + 1][0], qSteps[i]);
+    qy = mix(qy, qBoxes[i + 1][1], qSteps[i]);
+    qw = mix(qw, qBoxes[i + 1][2], qSteps[i]);
+    qh = mix(qh, qBoxes[i + 1][3], qSteps[i]);
+  }
+  if (t1 > 0.01) {
+    surround(g, [qx, qy, qw, qh], P.gold, a0 * t1 * 0.68, 1.5);
+  }
 
   // ── 1) Pre-Training Scale & Coverage Headroom (Top-Left, cx=520, cy=268) ──
   {
@@ -607,7 +654,7 @@ export function limitationsScalingAndGaps(g: Stage, b: Clock) {
     g.line([x0 + wM4 + 6, y0 - 16, x0 + wFull, y0 - 16], P.gold, 2, a, true);
     ink(g, 'Headroom', x0 + (wM4 + wFull) / 2, y0 - 34, 20, a, P.gold, 'center', 'anchor', 700);
     ink(g, 'M4', x0 + wM4 / 2, y0 + 22, 20, a, P.white, 'center', 'anchor', 700);
-    ink(g, '1 · Pre-Training Scale & Coverage', 510, 338, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '1. Pre-Training Scale & Coverage', 510, 338, 23, a, P.white, 'center', 'anchor', 700);
     ink(g, '预训练规模与领域覆盖缺口', 510, 372, 20, a * 0.82, P.gloss);
   }
 
@@ -628,7 +675,7 @@ export function limitationsScalingAndGaps(g: Stage, b: Clock) {
         ink(g, '?', xs[i], cy, 22, a * 0.9, P.gold, 'center', 'anchor', 700);
       }
     }
-    ink(g, '2 · Mid-Training Data & Stage Evals', 1410, 338, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '2. Mid-Training Data & Stage Evals', 1410, 338, 23, a, P.white, 'center', 'anchor', 700);
     ink(g, '中训数据体量与分阶段评测不足', 1410, 372, 20, a * 0.82, P.gloss);
   }
 
@@ -649,7 +696,7 @@ export function limitationsScalingAndGaps(g: Stage, b: Clock) {
     g.line([x0 + wTop, 594, x0 + wTop, 646], P.coral, 1.6, a * 0.8, false, false, true);
     tex(g, col(P.coral, '\\Delta'), x0 + (wM4 + wTop) / 2, 608, 24, {a});
 
-    ink(g, '3 · Proprietary SWE Gap (Table 2)', 510, 728, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '3. Proprietary SWE Gap (Table 2)', 510, 728, 23, a, P.white, 'center', 'anchor', 700);
     ink(g, '复杂软件工程距闭源前沿仍有差距', 510, 762, 20, a * 0.82, P.gloss);
   }
 
@@ -664,7 +711,7 @@ export function limitationsScalingAndGaps(g: Stage, b: Clock) {
     const sliderX = x0 + wBar * 0.52 + wobble;
     g.dot(sliderX, 564, 9, P.gold, a, true);
     g.dot(sliderX, 564, 3.5, P.white, a);
-    ink(g, 'Adaptive Effort · 力度自适应', 1410, 534, 20, a * 0.88, P.gold);
+    ink(g, 'Adaptive Effort', 1410, 534, 20, a * 0.88, P.gold);
 
     // Claim vs Artifact alignment gate
     const claimEnd = x0 + 380;
@@ -677,7 +724,7 @@ export function limitationsScalingAndGaps(g: Stage, b: Clock) {
     g.line([artEnd, 598, artEnd, 672], P.gold, 1.8, a * 0.85, false, false, true);
     g.line([claimEnd, 598, claimEnd, 672], P.coral, 1.8, a * 0.85, false, false, true);
 
-    ink(g, '4 · Effort & Claim–Artifact Consistency', 1410, 728, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '4. Effort & Claim–Artifact Consistency', 1410, 728, 23, a, P.white, 'center', 'anchor', 700);
     ink(g, '声明与实际产物严格一致性', 1410, 762, 20, a * 0.82, P.gloss);
   }
 }
@@ -688,21 +735,43 @@ export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
   const a0 = ramp(f, 0, 22);
   g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
 
-  cite(g, '§7 · p. 65', a0);
+  cite(g, '§7, p. 65', a0);
 
-  // Word-timed spotlights for limitations 5-8
+  // Word-timed spotlights for limitations 5-8 (1.0 active vs 0.24 neighbors)
   const t5 = ramp(f, 228, 28);
   const t6 = ramp(f, 690, 28);
   const t7 = ramp(f, 1104, 28);
   const t8 = ramp(f, 1350, 28);
 
-  const sp5 = spotlight(t5 * (1 - t6), 0.26);
-  const sp6 = spotlight(t6 * (1 - t7), 0.26);
-  const sp7 = spotlight(t7 * (1 - t8), 0.26);
-  const sp8 = spotlight(t8, 0.26);
+  const sp5 = spotlight(t5 * (1 - t6), 0.24);
+  const sp6 = spotlight(t6 * (1 - t7), 0.24);
+  const sp7 = spotlight(t7 * (1 - t8), 0.24);
+  const sp8 = spotlight(t8, 0.24);
 
   hairline(g, 160, 456, 1760, 456, a0 * 0.16);
   hairline(g, 960, 96, 960, 822, a0 * 0.16);
+
+  // Gliding 1.5px gold SurroundingRectangle tracking active limitation 5 -> 6 -> 7 -> 8
+  const qBoxes: [number, number, number, number][] = [
+    [185, 174, 560, 236],
+    [1160, 174, 500, 236],
+    [350, 504, 465, 306],
+    [1120, 476, 585, 334],
+  ];
+  const qSteps = [t6, t7, t8];
+  let qx = qBoxes[0][0];
+  let qy = qBoxes[0][1];
+  let qw = qBoxes[0][2];
+  let qh = qBoxes[0][3];
+  for (let i = 0; i < qSteps.length; i++) {
+    qx = mix(qx, qBoxes[i + 1][0], qSteps[i]);
+    qy = mix(qy, qBoxes[i + 1][1], qSteps[i]);
+    qw = mix(qw, qBoxes[i + 1][2], qSteps[i]);
+    qh = mix(qh, qBoxes[i + 1][3], qSteps[i]);
+  }
+  if (t5 > 0.01) {
+    surround(g, [qx, qy, qw, qh], P.gold, a0 * t5 * 0.68, 1.5);
+  }
 
   // ── 5) Desktop CUA Latency vs Human & Windows Focus (Top-Left, cx=510) ──
   {
@@ -721,7 +790,7 @@ export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
       g.dot(fx, 250, 3.8, P.coral, a);
     }
     ink(g, 'Windows Focus Contention', x0 + 235, 306, 18, a * 0.85, P.coral, 'center', 'source');
-    ink(g, '5 · Desktop CUA Latency & Focus', 510, 348, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '5. Desktop CUA Latency & Focus', 510, 348, 23, a, P.white, 'center', 'anchor', 700);
     ink(g, '桌面操作效率与焦点冲突', 510, 382, 20, a * 0.82, P.gloss);
   }
 
@@ -750,7 +819,7 @@ export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
     g.path(orgPts, P.purple, 2.2, a * 0.9, true, true);
     ink(g, 'Organic', ox, hy, 20, a, P.purple, 'center', 'anchor', 700);
 
-    ink(g, '6 · Organic Realism & AAA Scale', 1410, 348, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '6. Organic Realism & AAA Scale', 1410, 348, 23, a, P.white, 'center', 'anchor', 700);
     ink(g, '有机体写实与 AAA 物理规模局限', 1410, 382, 20, a * 0.82, P.gloss);
   }
 
@@ -769,7 +838,7 @@ export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
     ink(g, 'Early-Stage', cx + 122, cy - 26, 20, a, P.cyan, 'left', 'anchor', 700);
     ink(g, 'Frontier Horizon', cx + 122, cy + 12, 20, a * 0.72, P.gloss, 'left');
 
-    ink(g, '7 · Scientific Breadth & Depth', 510, 748, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '7. Scientific Breadth & Depth', 510, 748, 23, a, P.white, 'center', 'anchor', 700);
     ink(g, '科学探索广度与深度尚处早期', 510, 782, 20, a * 0.82, P.gloss);
   }
 
@@ -802,7 +871,7 @@ export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
     ink(g, '28 Specialist Peaks', 1290, 500, 20, a, P.gold, 'center', 'anchor', 700);
     ink(g, 'Unified M4 (MOPD)', 1545, 500, 20, a, P.cyan, 'center', 'anchor', 700);
 
-    ink(g, '8 · Hero Run Scale & MOPD Conflicts', 1410, 748, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '8. Hero Run Scale & MOPD Conflicts', 1410, 748, 23, a, P.white, 'center', 'anchor', 700);
     ink(g, '合一模型暂未全项追平单科峰值', 1410, 782, 20, a * 0.82, P.gloss);
   }
 }
@@ -826,14 +895,28 @@ export function twoPartGrandSynthesis(g: Stage, b: Clock) {
 
   const tRegime = ramp(f, 1848, 140); // Rising dashed trajectory into Unexplored Compute Regime
 
-  // Spotlight envelopes: Part 1 -> Part 2 -> Unified Finale
-  const leftSpot = spotlight(1 - 0.55 * tP2 + 0.55 * tRegime, 0.36);
-  const rightSpot = spotlight(tP2, 0.3);
+  // Spotlight envelopes: Part 1 (1.0 vs 0.24) -> Part 2 (1.0 vs 0.24) -> Unified Finale (both 1.0)
+  const leftSpot = spotlight(1 - tP2 + tRegime, 0.24);
+  const rightSpot = spotlight(tP2, 0.24);
 
   const cx = 960;
   const cy = 535;
 
-  // ── Left Sweeping Arc: Part 1 · Silicon-Aware Foundation ──
+  // Gliding 1.5px gold SurroundingRectangle: Part 1 -> Part 2 -> MiniMax-M4 Core Emblem
+  const sBoxes: [number, number, number, number][] = [
+    [168, 260, 444, 86],
+    [1308, 260, 444, 86],
+    [cx - 150, cy - 69, 300, 138],
+  ];
+  const gx = mix(mix(sBoxes[0][0], sBoxes[1][0], tP2), sBoxes[2][0], tRegime);
+  const gy = mix(mix(sBoxes[0][1], sBoxes[1][1], tP2), sBoxes[2][1], tRegime);
+  const gw = mix(mix(sBoxes[0][2], sBoxes[1][2], tP2), sBoxes[2][2], tRegime);
+  const gh = mix(mix(sBoxes[0][3], sBoxes[1][3], tP2), sBoxes[2][3], tRegime);
+  if (tP1 > 0.01) {
+    surround(g, [gx, gy, gw, gh], P.gold, a0 * tP1 * 0.78, 1.5);
+  }
+
+  // ── Left Sweeping Arc: Part 1 Silicon-Aware Foundation ──
   const leftArc = bezPts([200, 742], [290, 420], [540, 460], [cx - 148, cy], 56);
   {
     const a = a0 * leftSpot;
@@ -844,12 +927,12 @@ export function twoPartGrandSynthesis(g: Stage, b: Clock) {
     if (tP1 > 0.3) {
       stream(g, f, 240, leftArc, 130, 3, P.cyan, a * 0.9, 4.6);
     }
-    ink(g, 'Part 1 · Silicon-Aware Foundation', 390, 290, 24, a * mix(0.4, 1, tP1), P.cyan, 'center', 'anchor', 700);
+    ink(g, 'Part 1: Silicon-Aware Foundation', 390, 290, 24, a * mix(0.4, 1, tP1), P.cyan, 'center', 'anchor', 700);
     ink(g, '硬件约束下的极限底座', 390, 322, 20, a * 0.82, P.gloss);
 
     const leftNodes = [
-      {u: 0.14, t: tMsa, label: 'MSA2 · MFlashKV', sub: 'HBM Wall', ox: -16, oy: 44, align: 'left' as const},
-      {u: 0.50, t: tPower, label: 'MagiSparse · AFD · MegaEngine', sub: 'Power Wall', ox: -12, oy: -48, align: 'center' as const},
+      {u: 0.14, t: tMsa, label: 'MSA2 / MFlashKV', sub: 'HBM Wall', ox: -16, oy: 44, align: 'left' as const},
+      {u: 0.50, t: tPower, label: 'MagiSparse, AFD, MegaEngine', sub: 'Power Wall', ox: -12, oy: -48, align: 'center' as const},
       {u: 0.80, t: tScale, label: '24K → 1M Sparse', sub: 'Context Scaling', ox: -22, oy: 52, align: 'center' as const},
     ];
     for (const nd of leftNodes) {
@@ -863,7 +946,7 @@ export function twoPartGrandSynthesis(g: Stage, b: Clock) {
     }
   }
 
-  // ── Right Sweeping Arc: Part 2 · Continuous RL Scaling ──
+  // ── Right Sweeping Arc: Part 2 Continuous RL Scaling ──
   const rightArc = bezPts([1720, 742], [1630, 420], [1380, 460], [cx + 148, cy], 56);
   {
     const a = a0 * rightSpot;
@@ -874,13 +957,13 @@ export function twoPartGrandSynthesis(g: Stage, b: Clock) {
     if (tP2 > 0.3) {
       stream(g, f, 1080, rightArc, 130, 3, P.gold, a * 0.9, 4.6);
     }
-    ink(g, 'Part 2 · Continuous RL Engine', 1530, 290, 24, a * mix(0.35, 1, tP2), P.gold, 'center', 'anchor', 700);
+    ink(g, 'Part 2: Continuous RL Engine', 1530, 290, 24, a * mix(0.35, 1, tP2), P.gold, 'center', 'anchor', 700);
     ink(g, '21% 算力的持续 RL 飞轮', 1530, 322, 20, a * 0.82, P.gloss);
 
     const rightNodes = [
-      {u: 0.14, t: tMsynth, label: 'MSynth · Mill', sub: 'Verifiable Tasks', ox: 16, oy: 44, align: 'right' as const},
-      {u: 0.50, t: tMopd, label: '28 Specialists · MOPD', sub: '21% RL Compute', ox: 12, oy: -48, align: 'center' as const},
-      {u: 0.80, t: tForge, label: 'Forge · MSA Chip', sub: 'End-to-End Co-Design', ox: 22, oy: 52, align: 'center' as const},
+      {u: 0.14, t: tMsynth, label: 'MSynth / Mill', sub: 'Verifiable Tasks', ox: 16, oy: 44, align: 'right' as const},
+      {u: 0.50, t: tMopd, label: '28 Specialists → MOPD', sub: '21% RL Compute', ox: 12, oy: -48, align: 'center' as const},
+      {u: 0.80, t: tForge, label: 'Forge / MSA Chip', sub: 'End-to-End Co-Design', ox: 22, oy: 52, align: 'center' as const},
     ];
     for (const nd of rightNodes) {
       const pt = trace(rightArc, nd.u);
