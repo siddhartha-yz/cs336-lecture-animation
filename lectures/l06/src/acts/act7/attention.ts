@@ -22,8 +22,8 @@ export const attention:Painter=(g,b)=>{
     grid(g,[x,qy,121,28],4,1,P.purple,hot);
     grid(g,[x,qy+40,121,28],4,1,P.green,hot);
   }
-  formula(g,'Kⱼ',1226,qy+14,28,P.purple,context(loop));
-  formula(g,'Vⱼ',1226,qy+55,28,P.green,context(loop));
+  g.tex('K_j',1226,qy+14,26,'formula',{color:P.purple,a:context(loop)});
+  g.tex('V_j',1226,qy+55,26,'formula',{color:P.green,a:context(loop)});
   term(g,'流入','Stream',1289,qy+35,29,P.white,loop);
   const starts=[386,933,1454], yy=494;
   const left=starts[0];
@@ -34,7 +34,7 @@ export const attention:Painter=(g,b)=>{
     for(let r=0;r<4;r++)
       grid(g,[left-102,yy-61+r*32.5,184,32.5],5,1,P.gold,score*clamp(h-r));
   }
-  formula(g,'S = Qᵢ Kⱼᵀ / √d',left,623,37,P.white,join);
+  g.tex('S = \\frac{Q_i\\, K_j^\\top}{\\sqrt{d}}',left,623,30,'formula',{color:P.white,a:join,write:join});
   code(g,'tl.dot(Q, K.T)',left,371,26,P.lightCyan,context(dot),'center');
   const ports:XY[][]=[[[495,yy],[710,yy]],[[1114,yy],[1304,yy]]];
   ports.forEach((p,i)=>{line(g,...p[0],...p[1],i?P.green:P.gold,join,2.5,true);});
@@ -49,8 +49,8 @@ export const attention:Painter=(g,b)=>{
     if(h>0)g.data([753+i*42,axisY-118*h,30,118*h],i<4?P.gold:P.green,context(norm));
   });
   formula(g,'Online softmax',933,371,34,P.green,context(norm));
-  formula(g,'l′ = αl + Σ P',933,623,36,P.white,join);
-  formula(g,'α = exp(m − m′)',933,676,29,P.gold,rescale);
+  g.tex("\\ell' = \\alpha\\,\\ell + \\sum P",933,623,32,'formula',{color:P.white,a:join,write:join});
+  g.tex("\\alpha = \\exp(m - m')",933,676,27,'formula',{color:P.gold,a:rescale});
   // The third piece starts as two pointwise operations sharing a register;
   // it becomes the numerator update in the assembled circuit.
   const pair=fusion*(1-join);

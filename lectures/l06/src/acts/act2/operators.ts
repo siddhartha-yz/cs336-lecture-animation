@@ -27,10 +27,10 @@ export const distances:Scene=(g,b)=>{
   math(g,'2048',bx+sw/2,691,38,P.purple,dim);
   const eqX=1238;
   label(g,'欧氏距离 · Euclidean',eqX,223,30,P.white,pair,'left');
-  math(g,'‖a − b‖²',eqX,310,56,P.white,pair,'left');
-  math(g,'=  ‖a‖²',eqX,407,41,P.cyan,expand,'left');
-  math(g,'+  ‖b‖²',eqX+177,407,41,P.purple,on(b,'normB'),'left');
-  math(g,'− 2 a bᵀ',eqX+52,501,47,P.green,on(b,'inner'),'left');
+  g.tex('\\|a - b\\|^2',eqX,310,48,'formula',{color:P.white,a:pair,align:'left',write:pair});
+  g.tex('= \\|a\\|^2',eqX,407,38,'formula',{color:P.cyan,a:expand,align:'left'});
+  g.tex('+ \\|b\\|^2',eqX+177,407,38,'formula',{color:P.purple,a:on(b,'normB'),align:'left'});
+  g.tex('- 2\\, a b^\\top',eqX+52,501,42,'formula',{color:P.green,a:on(b,'inner'),align:'left',write:on(b,'inner',42)});
   const barX=189,barW=1542,barY=673,barH=68;
   mono(g,'Self CUDA  /  A100',barX,599,28,P.white,prof,'left');
   math(g,'440.121 µs',barX+barW,599,34,P.white,prof,'right');

@@ -44,7 +44,7 @@ export const question:Painter=(g,b)=>{
   label(g,'≈ 1.1 ms',scoreX,584,48,P.gold,on(b,'bandwidth')*prior,'center','number');
   label(g,'Triton?',scoreX,716,48,P.gold,on(b,'why')*prior,'center','question');
   score(g,mix(156,fullSide,grow),att*(.19+.81*s),grow,grow>.98?'64K':'N');
-  label(g,'S = QKᵀ',scoreX,639,32,P.coral,att,'center','formula');
+  g.tex('S = Q K^\\top',scoreX,639,30,'formula',{color:P.coral,a:att});
   // Sequence-length slider. The square scales in both dimensions, not just in area tint.
   const x0=232,x1=849,y=684,thumb=mix(x0,x1,grow);
   line(g,x0,y,x1,y,P.axis,att,2);
@@ -95,7 +95,7 @@ export const reveal:Painter=(g,b)=>{
   // The full matrix from the question persists while the viewer considers the first wall.
   const l=scoreX-fullSide/2,t=scoreY-fullSide/2,fade=1-.79*ctrl*(1-alg);
   score(g,fullSide,fade*(1-.79*online),blocked,'64K');
-  label(g,'S = QKᵀ',scoreX,639,32,P.coral,1-ctrl,'center','formula');
+  g.tex('S = Q K^\\top',scoreX,639,30,'formula',{color:P.coral,a:1-ctrl});
   label(g,'N × N',scoreX,622,34,P.coral,on(b,'quadratic')*clamp(1-2*hb),'center','formula');
   label(g,'HBM',scoreX,622,38,P.coral,clamp(2*hb-1)*(1-.79*online),'center');
   // Outline a tile in the *logical* score plane. The independent lower path

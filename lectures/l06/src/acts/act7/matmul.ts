@@ -75,7 +75,7 @@ export const tiled:Painter=(g,b)=>{
   formula(g,'H100 / B200 · shared',1481,311,29,P.white,limit*(1-tile));
   const ideal=on(b,'ideal',12)*(1-tile);
   formula(g,'MK + KN reads',1481,375,32,P.white,on(b,'reads')*(1-tile));
-  formula(g,'AI = O(N)',1481,449,50,P.lightCyan,ideal);
+  g.tex('\\text{AI} = O(N)',1481,449,44,'formula',{color:P.lightCyan,a:ideal,write:ideal});
   formula(g,'BM = BN = T',1481,220,32,P.white,tile);
   const growth=on(b,'size',24);
   const baseline=425,h0=33,h1=mix(h0,4*h0,growth);

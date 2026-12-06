@@ -113,12 +113,12 @@ export const stability: Painter = (g,b) => {
     label(g,String(s),x,351,29,P.white,active,'center');
   });
   g.line([limit,251,limit,334],P.coral,3,active,false,true,true);
-  label(g,'FP32  3.40 × 10³⁸',limit,210,30,P.coral,active,'center');
+  g.tex('\\text{FP32}\\; 3.40 \\times 10^{38}',limit,210,27,'formula',{color:P.coral,a:active});
   const growth=cue(b,'value',110), end=scale(peak*Math.LOG10E);
   const xx=mix(axisX,end,growth);
   g.data([axisX,278,Math.max(1,xx-axisX),13],P.coral,active);
   g.dot(xx,284,7,P.gold,active,true);
-  label(g,'exp(100) ≈ 2.69 × 10⁴³',820,407,39,P.white,cue(b,'value')*dim);
+  g.tex('\\exp(100) \\approx 2.69 \\times 10^{43}',820,407,34,'formula',{color:P.white,a:cue(b,'value')*dim,align:'left'});
   code(g,'inf / inf',820,466,32,P.coral,cue(b,'infinity')*dim);
   code(g,'= '+String(directExp/directExp),1027,466,34,P.coral,cue(b,'nan',12)*dim);
   for(let i=0;i<4;i++){
@@ -138,8 +138,8 @@ export const stability: Painter = (g,b) => {
   }
   label(g,'m = '+peak,1370,634,42,P.gold,cue(b,'max'));
   term(g,'稳定五步','Safe softmax',182,734,30,P.green,safe);
-  label(g,'exp(−100) ≈ 3.8 × 10⁻⁴⁴',820,722,32,P.lightCyan,cue(b,'expSafe'));
-  label(g,'Σ ≈ 1',1410,722,36,P.gold,cue(b,'sum'));
+  g.tex('\\exp(-100) \\approx 3.8 \\times 10^{-44}',820,722,29,'formula',{color:P.lightCyan,a:cue(b,'expSafe'),align:'left'});
+  g.tex('\\sum \\approx 1',1410,722,32,'formula',{color:P.gold,a:cue(b,'sum'),align:'left'});
   label(g,'p ≈ ['+roundedProb+']',820,802,48,P.green,cue(b,'divide'));
 };
 

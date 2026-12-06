@@ -77,9 +77,9 @@ export const approximation: Draw = (g,b) => {
     math(g,'GELU('+x.toFixed(2)+') ≈ '+tanhGelu(x).toFixed(4),cx,768,38,P.gold,on(b,'half'));
   }
   term(g,'激活','GELU(x)',X(-3.2),291,33,P.green,a);
-  math(g,'GELU(x) = 0.5x · (1 + tanh(0.79788456 · (x + 0.044715x³)))',
-    960,121,46,P.white,on(b,'approx'));
-  // Measured token extents in the bundled 46 px Latin Modern formula above.
+  g.tex('\\operatorname{GELU}(x) = 0.5x \\cdot \\bigl(1 + \\tanh(0.79788456 \\cdot (x + 0.044715\\,x^3))\\bigr)',
+    960,121,38,'formula',{color:P.white,a:on(b,'approx'),write:on(b,'approx',48)});
+  // Measured token extents in the bundled formula above.
   const terms: [string,string,number,number][]=[
     ['half','tanh',574,657],['tanh','coeff',830,923],
     ['coeff','cubic',940,1160],['cubic','versions',1335,1550],
@@ -88,7 +88,7 @@ export const approximation: Draw = (g,b) => {
     const v=on(b,key,9)*(1-on(b,next,9));
     beam(g,L,154,mix(L,R,on(b,key,18)),154,P.gold,v,false,2.4);
   }
-  math(g,'√(2/π) ≈ 0.79788456',960,189,32,P.lightCyan,on(b,'root')*(1-v));
+  g.tex('\\sqrt{\\frac{2}{\\pi}} \\approx 0.79788456',960,192,26,'formula',{color:P.lightCyan,a:on(b,'root')*(1-v)});
   const m=on(b,'manual'), f=on(b,'builtin'), check=on(b,'equal',9);
   g.glass([966,263,805,210],P.blue,m);
   term(g,'手写','Eager',998,303,29,P.white,m);

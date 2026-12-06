@@ -26,7 +26,7 @@ export const square:Scene=(g,b)=>{
   label(g,'边长 · dim',765,777,29);
   const theory=on(b,'cubic',28),eight=on(b,'eight');
   g.line([xx(2),yy(5.25),xx(4),yy(5.25*64)],P.white,2,theory,false,true,true);
-  math(g,'∝ N³',953,215,46,P.white,theory);
+  g.tex('\\propto N^3',953,215,42,'formula',{color:P.white,a:theory,write:theory});
   mono(g,'2× dim',1510,204,32,P.white,eight);
   math(g,'8× FLOPs',1510,273,51,P.gold,eight);
   const bw=on(b,'blackwell',30);

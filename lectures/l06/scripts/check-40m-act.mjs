@@ -105,6 +105,7 @@ try{
     import {checkHardCuts} from ${JSON.stringify(path.resolve('scripts/check-hard-cuts.ts'))};
     import {ART_BOTTOM,captionAt,H,W} from ${JSON.stringify(path.resolve('src/timeline.ts'))};
     import {PALETTE as P,PAPER_EDGE} from ${JSON.stringify(path.resolve('src/theme/palette.ts'))};
+    import {compileTex,texBounds} from ${JSON.stringify(path.resolve('src/tex.ts'))};
     import {pictureFrames} from ${JSON.stringify(path.resolve('src/edits.mjs'))};
     const actNo=${actNo};
     const cut=JSON.parse(fs.readFileSync(${JSON.stringify(path.resolve(cutPath))},'utf8'));
@@ -169,6 +170,19 @@ try{
             if(vis(m)){
               const [,py]=xf(m.x,m.y,pose.camera);
               assert.ok(py+m.size*0.63*(pose.camera?.scale??1)<=ART_BOTTOM+4,at+' text intrudes subtitle zone: '+m.value);
+            }
+          }else if(m.kind==='tex'){
+            assert.ok(swatches.has(m.color),at+' non-palette tex color: '+m.latex);
+            assert.ok(!/\\p{Script=Han}/u.test(m.latex),at+' CJK in tex: '+m.latex);
+            assert.ok(Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.size>=18,at+' invalid tex coords/size: '+m.latex);
+            const compiled=compileTex(m.latex);
+            for(const gl of compiled.glyphs){
+              if(gl.color)assert.ok(swatches.has(gl.color),at+' non-palette \\\\textcolor in tex: '+gl.color);
+            }
+            if(vis(m)){
+              const [x0,y0,x1,y1]=texBounds(m.latex,m.x,m.y,m.size,m.align);
+              assert.ok(xf(x1,y1,pose.camera)[1]<=ART_BOTTOM+4,at+' tex intrudes subtitle zone: '+m.latex);
+              assert.ok(xf(x0,y0,pose.camera)[0]>=-8&&xf(x1,y1,pose.camera)[0]<=W+8,at+' tex offscreen: '+m.latex);
             }
           }else if(m.kind==='rect'){
             if(m.fill)assert.ok(swatches.has(m.fill),at+' non-palette rect fill');

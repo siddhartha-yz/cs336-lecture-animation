@@ -75,7 +75,7 @@ export const backward:Painter=(g,b)=>{
   line(g,X(gx-.75),Y(gy-.75*slope),X(gx+.75),Y(gy+.75*slope),P.gold,rule,3);
   dot(g,X(gx),Y(gy),7,P.gold,opaque);
   code(g,'gelu_kernel',178,204,27,P.lightCyan,.26+.74*on(b,'forward'));
-  label(g,'(∂L/∂y) · GELU′(x)',462,517,39,P.gold,rule,'center','formula');
+  g.tex('\\frac{\\partial L}{\\partial y} \\cdot \\operatorname{GELU}\'(x)',462,517,32,'formula',{color:P.gold,a:rule,write:rule});
   line(g,461,560,461,599,P.gold,rule,2,true);
   g.rect([180,623,566,103],P.gold,2.5,.35+.65*opaque,true,true);
   code(g,'custom_backward(grad_y, x)',463,779,27,P.white,.2+.8*on(b,'second'),'center');
@@ -97,7 +97,7 @@ export const backward:Painter=(g,b)=>{
     code(g,name,rx,y,29,P.white,clamp(2*gen-1),'center');
   }
   label(g,'y',rx,220,38,P.green,.2+.8*fwd,'center','formula');
-  label(g,'∂L/∂x',rx,735,36,P.purple,.2+.8*Math.max(on(b,'bonus')*(1-custom),bwd),'center','formula');
+  g.tex('\\frac{\\partial L}{\\partial x}',rx,735,30,'formula',{color:P.purple,a:.2+.8*Math.max(on(b,'bonus')*(1-custom),bwd)});
 };
 
 export const hierarchy:Painter=(g,b)=>{
@@ -157,6 +157,6 @@ export const hierarchy:Painter=(g,b)=>{
     g.data([x,y,mix(w/cols-2,53,pull),h/rows],P.green,pull);
   }
   span(g,1252,1697,bottom+55,P.green,pull,10);
-  label(g,'Σ exp(xₖ)',1474,bottom+103,36,P.green,pull,'center','formula');
+  g.tex('\\sum_k \\exp(x_k)',1474,bottom+103,32,'formula',{color:P.green,a:pull});
   label(g,'Row-wise softmax',1474,bottom+172,42,P.white,on(b,'row',20)*(.72+.28*on(b,'softmax',8)),'center');
 };
