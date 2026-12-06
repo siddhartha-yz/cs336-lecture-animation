@@ -77,7 +77,7 @@ export function bloomDemo(g: Stage,b: Clock) {
   const absent=on(b,'absent'), fp=on(b,'possible');
   const lit=Array<number>(8).fill(0);
   anchor(g,'8 位实演 · 8-Bit Bloom Filter',960,151,40);
-  text(g,'m = 8     k = 2',960,208,31,P.lightCyan,1,'formula');
+  g.tex('m = 8, \\quad k = 2', 960, 208, 31, 'formula', {color: P.lightCyan});
   inserts.forEach(({word,bits},i)=>{
     const x=510+i*225, p=phase(b,'insert',i*33,42);
     tag(g,word,x,289,165,P.gold,1,32,55);

@@ -56,7 +56,7 @@ export function weightNotSize(g: Stage, b: Clock) {
     tile(g,left+3,281,(width-6)*a,66,colors[i]);
     label(g,shares[i].toFixed(2),left+width/2,399,39,colors[i],a,'number');
   });
-  label(g,'Σ pᵢ = 1.0',1475,457,27,P.gold,at(b,'github'), 'formula');
+  g.tex('\\sum_i p_i = 1.0', 1475, 457, 25, 'formula', {color: P.gold, a: at(b, 'github')});
   const disk=at(b,'disk',88), tune=at(b,'vibes',82);
   g.glass([260,473,790,231],P.blue,.94);
   anchor(g,'采样权重不等于磁盘库存 · Weight ≠ Raw Disk Size',655,514,26);

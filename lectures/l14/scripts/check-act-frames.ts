@@ -6,6 +6,7 @@ import {pictureFrames} from '../src/edits.mjs';
 import {fontFaces} from '../src/fonts.mjs';
 import {posesFor} from '../src/story';
 import type {Pose} from '../src/stage';
+import {compileTex,texBounds} from '../src/tex';
 import {PALETTE as P,PAPER_EDGE} from '../src/theme/palette';
 import {ART_BOTTOM,W} from '../src/timeline';
 import {checkHardCuts} from './check-hard-cuts';
@@ -14,6 +15,7 @@ const act=Number(process.argv[2]),cut=actCuts[act-1],table=actRows[act-1];
 checkHardCuts(table,act);
 const palette=new Set<string>(Object.values(P));
 const banned=/教学示意|教学算例|教学例|读图约值|示意图形|不按比例|核心结论|本节小结|关键洞察|来源口径|复剪包|讲义|课程幻灯|课堂举例|第[一二三四五六七八九十\d]+笔账|\b(?:Slide|Stage\s*\d+|Step\s*\d+|Phase\s+[A-Z])\b/iu;
+const hanRe=/\p{Script=Han}/u;
 const copy=new Set<string>();
 function addText(s:string) {
   if(copy.has(s))return;
@@ -63,6 +65,21 @@ for(const shot of cut.scenes) {
           case 'text':
             assert.ok(m.size>=(m.role==='source'?18:20),where+' undersized text');
             box(m.x,m.y,m.x,m.y+m.size*(.63+.15*(1-m.rise)));break;
+          case 'tex':{
+            assert.ok(!hanRe.test(m.latex),where+' CJK characters forbidden in g.tex (split into g.text + g.tex): '+m.latex);
+            assert.ok(Number.isFinite(m.write)&&m.write>=0&&m.write<=1,where+' invalid tex write progress');
+            assert.ok(m.size>=(m.role==='source'?18:20),where+' undersized tex');
+            const compiled=compileTex(m.latex);
+            assert.ok(compiled.glyphs.length>0,where+' empty tex glyphs: '+m.latex);
+            for(const gl of compiled.glyphs){
+              if(gl.color)assert.ok(palette.has(gl.color)||palette.has(gl.color.toUpperCase()),where+' non-palette \\color ink in tex: '+gl.color);
+            }
+            const [tx0,ty0,tx1,ty1]=texBounds(m.latex,m.x,m.y,m.size,m.align);
+            box(tx0,ty0,tx1,ty1,false,0);
+            assert.ok(dx+tx0*scale>=-1&&dx+tx1*scale<=W+1&&dy+ty0*scale>=-1,
+              where+' tex overflows frame bounds: '+m.latex);
+            break;
+          }
         }
       }
     }

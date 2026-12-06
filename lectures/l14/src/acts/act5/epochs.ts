@@ -8,12 +8,12 @@ export function halfEach(g: Stage, b: Clock) {
   anchor(g,'10T 低质网页与 10B 高质语料 · 10T Low vs 10B High Pool',960,145,35);
   g.glass([470,182,980,84],P.gold,mix(.55,1,budget));
   anchor(g,'1T 预算按 50/50 混合 · 1T Budget at 50/50 Split',960,224,29,P.gold,budget);
-  label(g,'p = (0.5, 0.5)',960,311,36,P.white,split,'formula');
+  g.tex('p = (0.5,\\; 0.5)', 960, 311, 34, 'formula', {color: P.white, a: split});
   pools.forEach(({x,name,stock,color},i)=>{
     g.path([[960,344],[960,360],[x,360],[x,388]],color,3,split,true);
     g.glass([x-325,388,650,233],color);
     label(g,name,x,432,30);
-    label(g,'D = '+stock+' tokens',x,500,45,color,at(b,i?'high':'low'),'formula');
+    g.tex(`D = ${stock}\\;\\text{tokens}`, x, 500, 40, 'formula', {color, a: at(b, i ? 'high' : 'low')});
     // Single-base log ruler: the two disk stocks differ by three orders of magnitude.
     const xLog=x-212,w=424;
     g.line([xLog,566,xLog+w,566],P.axis,2);
@@ -30,13 +30,12 @@ export function halfEach(g: Stage, b: Clock) {
 export function fiftyPasses(g: Stage, b: Clock) {
   const low=at(b,'lowResult',62), high=at(b,'highResult',65);
   g.glass([582,96,756,104],P.lightCyan);
-  label(g,'E = (p · T) / D',960,148,54,P.white,1,'formula');
-  label(g,'1T × 0.5 = 500B tokens per source',960,228,30,P.lightCyan,at(b,'half'),'formula');
+  g.tex('E = \\frac{p \\cdot T}{D}', 960, 148, 38, 'formula', {color: P.white});
+  g.tex('1\\text{T} \\times 0.5 = 500\\text{B tokens per source}', 960, 228, 28, 'formula', {color: P.lightCyan, a: at(b, 'half')});
   pools.forEach(({x,name,color},i)=>{
     g.glass([x-325,301,650,326],color);
     label(g,name,x,344,29);
-    label(g,i?'500B / 10B':'500B / 10T',x,398,32,P.gloss,
-      at(b,i?'highDivide':'lowDivide'),'formula');
+    g.tex(i ? '\\frac{500\\text{B}}{10\\text{B}}' : '\\frac{500\\text{B}}{10\\text{T}}', x, 398, 26, 'formula', {color: P.gloss, a: at(b, i ? 'highDivide' : 'lowDivide')});
   });
   // A 5% window onto a single low-quality pass.
   g.rect([361,463,456,55],P.gloss,2,1,true);
@@ -86,11 +85,11 @@ export function implicitEpochs(g: Stage, b: Clock) {
   g.path([[1032,366],[1087,396],[1204,396]],P.coral,2.5,worst,true);
   anchor(g,'白烧算力，甚至过拟合 · Wasted FLOPs or Overfitting',960,513,30,P.white,worst);
   g.glass([444,578,1032,141],P.coral);
-  label(g,'pᵢ',566,653,42,P.lightCyan);
-  label(g,'T',693,653,42,P.green);
-  label(g,'Dᵢ',820,653,42,P.gold);
+  g.tex('p_i', 566, 653, 42, 'formula', {color: P.lightCyan});
+  g.tex('T', 693, 653, 42, 'formula', {color: P.green});
+  g.tex('D_i', 820, 653, 42, 'formula', {color: P.gold});
   g.line([907,651,1001,651],P.gloss,3,1,true);
-  label(g,'Eᵢ = pᵢ T / Dᵢ',1224,650,48,P.white,mix(.57,1,at(b,'check')),'formula');
+  g.tex(`E_i = \\frac{\\textcolor{${P.lightCyan}}{p_i}\\,\\textcolor{${P.green}}{T}}{\\textcolor{${P.gold}}{D_i}}`, 1224, 650, 42, 'formula', {color: P.white, a: mix(.57, 1, at(b, 'check')), write: mix(.45, 1, at(b, 'check'))});
   anchor(g,'开训前核算隐含轮数 · Always Audit Implied Epochs',960,781,32,P.gold,audit);
 }
 

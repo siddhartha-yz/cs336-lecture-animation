@@ -59,8 +59,8 @@ export function decisions(g: Stage,b: Clock) {
     g.line([347,y,684,y],P.green,2.5,mix(.52,.92,filter),true);
     packet(g,[357,y],[658,y],b.frame+i*19,128,P.lightCyan,filter);
   }
-  text(g,'O(N)',781,565,55,P.green,1,'formula');
-  text(g,'O(N²)',1114,565,55,P.orange,1,'formula');
+  g.tex('O(N)', 781, 565, 52, 'formula', {color: P.green});
+  g.tex('O(N^2)', 1114, 565, 52, 'formula', {color: P.orange});
   for(let r=0;r<8;r++) for(let c=r+1;c<9;c++)
     tile(g,1255+c*40,474+r*26,29,18,P.orange,mix(.41,.99,pairs));
   anchor(g,'单页过滤 · Filtering Is Linear',546,756,32);

@@ -34,14 +34,15 @@ export function projection(g:Stage,b:Clock){
   matrix(250,314,352,240,11,8,P.blue);
   // A row of the full matrix maps a vocabulary entry directly into class space.
   for(let c=0;c<11;c++)tile(g,266+c*32,419,27,24,P.lightCyan,bench);
-  label(g,'V × K',426,259,39,P.lightCyan,bench,'formula');
+  g.tex('V \\times K', 426, 259, 38, 'formula', {color: P.lightCyan, a: bench});
   label(g,'524,288',426,620,48,P.white,bench,'number');
   wire(g,[[626,435],[768,435]],P.gold,b.frame,bench);
   matrix(802,302,113,262,4,10,P.green);
   matrix(972,390,225,90,9,3,P.purple);
-  label(g,'W',858,598,30,P.green,bench,'formula');label(g,'U',1085,522,30,P.purple,bench,'formula');
-  label(g,'H = 16',996,258,34,P.gold,bench,'number');
-  label(g,'H(V + K) = 132,096',998,652,39,P.white,bench,'formula');
+  g.tex('W', 858, 598, 30, 'formula', {color: P.green, a: bench});
+  g.tex('U', 1085, 522, 30, 'formula', {color: P.purple, a: bench});
+  g.tex('H = 16', 996, 258, 34, 'number', {color: P.gold, a: bench});
+  g.tex('H(V + K) = 132{,}096', 998, 652, 36, 'formula', {color: P.white, a: bench});
   const sgd=cue(b,'async',57);
   // Workers write at different phases to the same linear scoring head.
   [0,1,2].forEach(i=>{
@@ -79,7 +80,7 @@ export function density(g:Stage,b:Clock){
     const bin=cue(b,'bin'+(i+1));
     plaque(g,x,566,146,77,ratios[i],i>=2?P.gold:P.blue,.26+.74*bin,37);
   });
-  label(g,'p/q',222,565,30,P.gloss,.58+.42*ratio,'formula');
+  g.tex('\\frac{p}{q}', 222, 565, 28, 'formula', {color: P.gloss, a: .58 + .42 * ratio});
   label(g,'比值可大于 1 · Ratio > 1 ≠ Keep Probability',651,693,34,P.gold,.57+.43*cue(b,'exceed'));
   // One weight per sampled document. The bin mass after weighting is qᵢ(pᵢ/qᵢ).
   wire(g,[[1060,565],[1131,565],[1176,499]],P.gold,b.frame,.51+.49*norm);
@@ -87,7 +88,7 @@ export function density(g:Stage,b:Clock){
   g.line([1170,384,1170,483],P.gold,3);g.dot(1170,434,9,P.gold);
   wire(g,[[1243,435],[1317,435]],P.green,b.frame,.44+.56*sample);
   g.glass([1317,285,370,302],P.green);
-  label(g,'q × (p/q)',1502,328,31,P.green,1,'formula');
+  g.tex('q \\times \\frac{p}{q}', 1502, 326, 28, 'formula', {color: P.green});
   xs.forEach((_,i)=>{
     const h=324*mix(q[i],p[i],sample);
     tile(g,1380+i*81,544-h/2,51,h,P.green,.69+.31*sample);
@@ -102,6 +103,6 @@ export function density(g:Stage,b:Clock){
     tile(g,left+width/2,698,width-4,48,[P.blue,P.lightCyan,P.green,P.gold][i],.7+.3*sample);
     left+=width;
   });
-  label(g,'wᵢ / Σⱼ wⱼ',1196,627,32,P.gold,norm,'formula');
+  g.tex('\\frac{w_i}{\\sum_j w_j}', 1196, 627, 28, 'formula', {color: P.gold, a: norm, write: norm});
   source(g,'Xie et al., 2023 · DSIR');
 }

@@ -17,11 +17,11 @@ export const oneBand: Scene = (g,b) => {
   }
   g.glass([1020,224,653,478],P.purple);
   label(g,'P(row match)',1352,282,31,P.gloss);
-  label(g,'s = 0.8',1352,354,48,P.lightCyan,mix(.42,1,on(b,'similarity')),'formula');
+  g.tex('s = 0.8', 1352, 354, 46, 'formula', {color: P.lightCyan, a: mix(.42, 1, on(b, 'similarity'))});
   g.line([1096,421,1607,421],P.axis,2);
-  label(g,'0.8 × 0.8 = 0.64',1352,488,37,P.white,on(b,'independent'),'formula');
-  label(g,'P(band) = sʳ',1352,577,43,P.white,on(b,'product'),'formula');
-  label(g,'0.8¹⁰ ≈ 0.107374',1352,646,40,P.gold,on(b,'result'),'formula');
+  g.tex('0.8 \\times 0.8 = 0.64', 1352, 488, 35, 'formula', {color: P.white, a: on(b, 'independent')});
+  g.tex('P(\\text{band}) = s^r', 1352, 577, 41, 'formula', {color: P.white, a: on(b, 'product'), write: on(b, 'product')});
+  g.tex('0.8^{10} \\approx 0.107374', 1352, 646, 38, 'formula', {color: P.gold, a: on(b, 'result')});
   label(g,'10 行连乘 · Single band: 0.8¹⁰ ≈ 10.7%',960,792,32);
 };
 
@@ -52,11 +52,11 @@ export const atLeastOne: Scene = (g,b) => {
     for(let j=0;j<10;j++) g.data([bx+7+j*9.2,300,5.2,22],P.cyan,mix(.6,.18,miss));
     g.line([bx+11,328,bx+91,296],P.coral,2.5,miss);
   }
-  label(g,'P(miss 1) = 1 − sʳ',1344,413,36,P.white,on(b,'miss'),'formula');
-  label(g,'P(miss all b) = (1 − sʳ)ᵇ',1344,495,36,P.white,on(b,'all'),'formula');
+  g.tex('P(\\text{miss } 1) = 1 - s^r', 1344, 413, 34, 'formula', {color: P.white, a: on(b, 'miss')});
+  g.tex('P(\\text{miss all } b) = (1 - s^r)^b', 1344, 495, 34, 'formula', {color: P.white, a: on(b, 'all')});
   g.line([1060,551,1628,551],P.axis,2);
-  label(g,'P(candidate) = 1 − (1 − sʳ)ᵇ',1344,606,35,P.gold,on(b,'subtract'),'formula');
-  label(g,'≈ 0.433308',1344,672,42,P.gold,on(b,'result'),'number');
+  g.tex('P(\\text{candidate}) = 1 - (1 - s^r)^b', 1344, 606, 32, 'formula', {color: P.gold, a: on(b, 'subtract'), write: on(b, 'subtract')});
+  g.tex('\\approx 0.433308', 1344, 672, 40, 'number', {color: P.gold, a: on(b, 'result')});
   label(g,'5 带抬升候选率 · s = 0.8 → P ≈ 0.4333',960,797,32);
 };
 
@@ -124,13 +124,13 @@ export const kneeLocation: Scene = (g,b) => {
 
   g.glass([1025,222,646,536],P.blue);
   label(g,'横轴的拐点阈值 · Knee on the similarity axis',1348,275,22);
-  label(g,'b · sʳ = 1',1348,350,44,P.white,on(b,'expect'),'formula');
-  label(g,'t = (1 / 20)^(1 / 450)',1348,424,37,P.white,on(b,'solve'),'formula');
-  label(g,'t ≈ 0.9934',1348,486,38,P.gold,on(b,'threshold'),'number');
+  g.tex('b \\cdot s^r = 1', 1348, 344, 40, 'formula', {color: P.white, a: on(b, 'expect')});
+  g.tex('t = \\left(\\frac{1}{20}\\right)^{1/450}', 1348, 422, 30, 'formula', {color: P.white, a: on(b, 'solve'), write: on(b, 'solve')});
+  g.tex('t \\approx 0.9934', 1348, 492, 36, 'number', {color: P.gold, a: on(b, 'threshold')});
   g.line([1092,534,1604,534],P.axis,2);
   label(g,'纵轴的候选概率 · Candidate probability at t',1348,577,22);
-  label(g,'P(t) = 1 − (1 − 1/20)²⁰',1348,649,36,P.white,on(b,'single'),'formula');
-  label(g,'≈ 0.6415',1348,712,41,P.green,on(b,'chance'),'number');
-  label(g,'P(t) → 1 − 1/e ≈ 0.632',647,808,29,P.green,on(b,'limit'),'formula');
+  g.tex('P(t) = 1 - \\left(1 - \\frac{1}{20}\\right)^{20}', 1348, 649, 29, 'formula', {color: P.white, a: on(b, 'single'), write: on(b, 'single')});
+  g.tex('\\approx 0.6415', 1348, 718, 38, 'number', {color: P.green, a: on(b, 'chance')});
+  g.tex('P(t) \\to 1 - \\frac{1}{e} \\approx 0.632', 647, 808, 25, 'formula', {color: P.green, a: on(b, 'limit')});
   label(g,'Lee et al., 2021',1567,836,18,P.gloss,1,'source');
 };

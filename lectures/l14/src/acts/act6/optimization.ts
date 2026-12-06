@@ -5,7 +5,7 @@ export const weights: Scene = (g, b) => {
   const guess = span(b, 'manual', 'framework'), solve = on(b, 'framework', 75);
   anchor(g, '50 个来源的待定权重 · 50 Sources → 50 Weights', 960, 149, 35);
   g.glass([213, 218, 1494, 345], P.blue);
-  ink(g, '[ p₁, p₂, … , p₅₀ ]', 960, 273, 43, 1, P.lightCyan);
+  g.tex('[\\, p_1,\\; p_2,\\; \\dots,\\; p_{50} \\,]', 960, 273, 42, 'formula', {color: P.lightCyan});
   for (let i = 0; i < 50; i++) {
     const x = 254 + i * 28.55;
     const high = 30 + 98 * (.5 + .5 * Math.sin(i * 1.73 + 4 * guess));

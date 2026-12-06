@@ -4,7 +4,7 @@ export function byInventory(g: Stage, b: Clock) {
   const allocate=span(b,'colossal','budget');
   anchor(g,'按库存比例分配训练步数 · Sample Proportional to Tokens',960,150,36);
   g.glass([733,190,454,82],P.gold);
-  label(g,'pᵢ ∝ Dᵢ',960,231,51,P.gold,1,'formula');
+  g.tex('p_i \\propto D_i', 960, 231, 48, 'formula', {color: P.gold});
   const x=235,w=1450,web=w*mix(.60,.925,allocate);
   const colors=[P.gloss,P.green,P.gold,P.purple], names=['Web prose','Code','Textbooks','Papers'];
   const small=(w-web)/3;

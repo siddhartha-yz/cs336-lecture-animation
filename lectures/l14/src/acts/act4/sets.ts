@@ -35,11 +35,12 @@ export const threeOfFive: Scene = (g,b) => {
 
   g.glass([1000,257,688,378],P.blue);
   label(g,'交集除以并集 · Jaccard similarity',1344,193,22);
-  label(g,'J(A, B)  =',1124,408,32);
-  label(g,'|A ∩ B|',1410,357,55,P.gold,mix(.55,1,on(b,'intersection')),'formula');
-  g.line([1292,409,1528,409],P.white,3);
-  label(g,'|A ∪ B|',1410,466,55,P.lightCyan,mix(.55,1,on(b,'union')),'formula');
-  label(g,'3 / 5  =  0.6',1344,569,53,P.gold,ratio,'number');
+  g.tex(
+    `J(A, B) = \\frac{\\textcolor{${P.gold}}{|A \\cap B|}}{\\textcolor{${P.lightCyan}}{|A \\cup B|}}`,
+    1344, 408, 46, 'formula',
+    {color: P.white, a: mix(.68, 1, Math.max(on(b, 'intersection'), on(b, 'union'))), write: mix(.55, 1, Math.max(on(b, 'intersection'), on(b, 'union')))},
+  );
+  g.tex('\\frac{3}{5} = 0.6', 1344, 565, 42, 'number', {color: P.gold, a: ratio, write: ratio});
 
   const scale = between(b,'scale','identical');
   const x0=263, x1=1657, y0=726;
@@ -80,12 +81,12 @@ export const wantedCollisions: Scene = (g,b) => {
   }
   ring(g,540,589,26,P.coral,avoid,4);
   g.line([523,608,557,570],P.coral,4,avoid);
-  label(g,'h(A) = h(B)',1380,585,28,P.gold,collide,'formula');
+  g.tex('h(A) = h(B)', 1380, 585, 28, 'formula', {color: P.gold, a: collide});
   g.line([876,453,mix(878,1042,on(b,'reverse',70)),453],P.gold,6,on(b,'reverse'),true,true);
   const fade=1-on(b,'minimum',75);
-  label(g,'J(A, B) > 0.99',880,799,36,P.lightCyan,on(b,'threshold')*fade,'formula');
-  label(g,'O(N²)',1224,799,34,P.coral,on(b,'pairs')*fade,'formula');
+  g.tex('J(A, B) > 0.99', 880, 799, 34, 'formula', {color: P.lightCyan, a: on(b, 'threshold') * fade});
+  g.tex('O(N^2)', 1224, 799, 34, 'formula', {color: P.coral, a: on(b, 'pairs') * fade});
   label(g,'碰撞概率等于相似度 · Pr[Collision] = Jaccard(A, B)',960,728,30,P.white);
-  label(g,'Pr[h_min(A) = h_min(B)]  =  J(A, B)',960,796,37,P.gold,on(b,'identity'),'formula');
+  g.tex('\\Pr[h_{\\min}(A) = h_{\\min}(B)] = J(A, B)', 960, 796, 34, 'formula', {color: P.gold, a: on(b, 'identity'), write: on(b, 'identity')});
   label(g,'Broder, 1997 · MinHash',1570,847,18,P.gloss,1,'source');
 };

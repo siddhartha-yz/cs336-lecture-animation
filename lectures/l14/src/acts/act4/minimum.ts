@@ -31,8 +31,8 @@ export const firstRowQuestion: Scene = (g,b) => {
       xs.forEach((x,j)=>bit(g,x,y,15,contains(id,j),j===0?P.cyan:P.purple,a));
     }
     if(side===0){
-      label(g,'min h(A)',left+120,714,29,P.lightCyan,on(b,'minA'),'formula');
-      label(g,'min h(B)',left+337,714,29,P.purple,on(b,'minB'),'formula');
+      g.tex('\\min h(A)', left + 120, 714, 29, 'formula', {color: P.lightCyan, a: on(b, 'minA')});
+      g.tex('\\min h(B)', left + 337, 714, 29, 'formula', {color: P.purple, a: on(b, 'minB')});
     } else {
       xs.forEach((x,j)=>{
         const top=295, last=rowY(j===0?1:0);
@@ -41,7 +41,7 @@ export const firstRowQuestion: Scene = (g,b) => {
       });
     }
   }
-  label(g,'π',950,265,50,P.gold,mix(.5,1,on(b,'hash')),'formula');
+  g.tex('\\pi', 950, 265, 50, 'formula', {color: P.gold, a: mix(.5, 1, on(b, 'hash'))});
   label(g,'为何停在同一首行的概率等于 Jaccard？ · Why does Pr[match] = J(A, B)?',
     960,772,31,P.gold,on(b,'ask'),'question');
   // The shared timeline keeps this final pose and supplies the countdown during the hold.
@@ -76,6 +76,6 @@ export const uniformMinimum: Scene = (g,b) => {
   g.line([1179,596,1211,628],P.coral,5,split);
   g.line([1179,628,1211,596],P.coral,5,split);
   label(g,'2 / 5',1421,611,60,P.coral,mix(.25,1,split),'number');
-  label(g,'Pr[h_min(A) = h_min(B)]  =  3/5',846,787,37,P.white,on(b,'ratio'),'formula');
-  label(g,'=  J(A, B)',1371,787,39,P.gold,on(b,'jaccard'),'formula');
+  g.tex('\\Pr[h_{\\min}(A) = h_{\\min}(B)] = \\frac{3}{5}', 846, 787, 32, 'formula', {color: P.white, a: on(b, 'ratio'), write: on(b, 'ratio')});
+  g.tex('= J(A, B)', 1371, 787, 36, 'formula', {color: P.gold, a: on(b, 'jaccard'), write: on(b, 'jaccard')});
 };

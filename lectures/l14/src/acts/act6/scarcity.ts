@@ -12,14 +12,14 @@ export const mismatch: Scene = (g,b) => {
   g.rect([306,428,498,70],P.green,2,.95,true);
   g.data([309,432,Math.max(1,492*.9*read),62],P.green,read);
   for(let i=1;i<10;i++) g.line([306+49.8*i,506,306+49.8*i,516],P.green,1.5);
-  ink(g,'9B / 10B = 0.9',555,601,36,read);
+  g.tex('\\frac{9\\text{B}}{10\\text{B}} = 0.9', 555, 601, 29, 'formula', {color: P.white, a: read});
   for(let i=0;i<90;i++) {
     const x=1120+(i%10)*50, y=332+Math.trunc(i/10)*24;
     g.rect([x,y,41,16],P.axis,1,.65,true);
     const amount=clamp(repeat*90-i);
     if(amount>0) g.data([x,y,41*amount,16],P.coral,ease(amount));
   }
-  ink(g,'900B / 10B = 90',1365,601,36,repeat);
+  g.tex('\\frac{900\\text{B}}{10\\text{B}} = 90', 1365, 601, 29, 'formula', {color: P.white, a: repeat});
   g.line([898,445,1020,445],P.gold,3,copy,true);
   bulb(g,mix(903,1007,copy),445,6,P.gold,Math.sin(Math.PI*copy));
   anchor(g,'小代理只读 0.9 轮 · Proxy Reads 0.9 Epochs',555,734,22,read);
@@ -32,7 +32,7 @@ export const simulate: Scene = (g,b) => {
   g.glass([573,99,774,96],P.gold);
   ink(g,'Olmix   /   轮数上限',960,148,38,1-on(b,'simulate'),P.gold);
   ink(g,'Simulate Epoching',960,148,39,on(b,'simulate')*(1-on(b,'budget')),P.lightCyan);
-  ink(g,'c = 10B / 1T = 0.01',960,148,43,on(b,'budget'),P.gold);
+  g.tex('c = \\frac{10\\text{B}}{1\\text{T}} = 0.01', 960, 148, 32, 'formula', {color: P.gold, a: on(b, 'budget'), write: on(b, 'budget')});
   anchor(g,'库存随预算同步缩放 · Downsample Each Source by c',622,244,26);
   g.glass([219,308,803,330],P.blue);
   const reservoirs=[

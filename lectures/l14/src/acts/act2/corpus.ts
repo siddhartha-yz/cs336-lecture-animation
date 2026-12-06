@@ -14,7 +14,7 @@ export function positiveExamples(g:Stage,b:Clock){
   const upper=310,lower=623;
   g.glass([902,235,383,154],P.blue);
   label(g,'GPT-3',1093,278,37);
-  label(g,'Pareto(9) > 1 − score',1093,339,29,P.lightCyan,draw,'formula');
+  g.tex('\\operatorname{Pareto}(9) > 1 - \\text{score}', 1093, 339, 27, 'formula', {color: P.lightCyan, a: draw});
   route(g,[[753,upper],[902,upper]],P.cyan,b.frame,147,gpt);
   route(g,[[1093,442],[1093,389]],P.coral,b.frame,125,on(b,'negatives'));
   label(g,'Negatives: random CC',1093,473,26,P.coral,on(b,'negatives'));

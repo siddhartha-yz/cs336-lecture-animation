@@ -50,7 +50,7 @@ export function flatteningWeights(g: Stage, b: Clock) {
     tile(g,347,y,351*d,24,colors[i]);
   });
   g.glass([837,233,847,367],P.green);
-  label(g,'pᵢ ∝ Dᵢᵅ',1260,281,43,P.white,1,'formula');
+  g.tex('p_i \\propto D_i^\\alpha', 1260, 281, 42, 'formula', {color: P.white});
   const baseline=546;
   mass.forEach((d,i)=>{
     const x=990+i*181,h=(d/total)*334;
@@ -62,7 +62,7 @@ export function flatteningWeights(g: Stage, b: Clock) {
   g.line([424,y,1488,y],P.gloss,3);
   for(let i=0;i<=10;i++)g.line([424+i*106.4,y,424+i*106.4,y+10],P.axis,2);
   g.dot(x,y,12,P.gold,1,true);
-  label(g,'α = '+alpha.toFixed(2),x,637,28,P.gold,1,'number');
+  g.tex(`\\alpha = ${alpha.toFixed(2)}`, x, 637, 28, 'number', {color: P.gold});
   anchor(g,'α=0 均匀，α=1 按库存 · Uniform to Inventory',956,729,26,P.gloss);
   anchor(g,'低资源语种分到更多预算 · Gently Lifts Rare Sources',960,794,30,P.green,at(b,'shrink'));
 }
@@ -71,7 +71,7 @@ export function capAndRedistribute(g: Stage, b: Clock) {
   const cap=at(b,'cap'), ceiling=span(b,'stock','ceiling'), overflow=span(b,'redistribute','remaining');
   anchor(g,'UniMax 设定最大轮数上限 · UniMax Hard Epoch Cap',960,143,38);
   g.glass([570,183,780,78],P.gold);
-  label(g,'pᵢ T ≤ C · Dᵢ',960,221,47,P.white,1,'formula');
+  g.tex('p_i T \\le C \\cdot D_i', 960, 221, 44, 'formula', {color: P.white});
   const base=578, maxH=224, centers=[480,1015,1508];
   const names=['10B source','Unsaturated source','Unsaturated source'];
   centers.forEach((x,i)=>{

@@ -47,10 +47,11 @@ export function kenlm(g:Stage,b:Clock){
   g.path([[229,490],[229,505],[578,505],[578,490]],P.lightCyan,2.6,.38+.62*prefix);
   label(g,'5-gram model',400,220,30,P.gloss,.55+.45*cue(b,'order'));
   g.glass([874,243,810,242],P.blue);
-  label(g,'P(in | the cat)  =',1049,363,32,P.white,1,'formula');
-  label(g,'count(the cat in)',1434,314,36,P.green,.62+.38*joint,'formula');
-  g.line([1239,362,1632,362],P.white,2.4);
-  label(g,'count(the cat)',1434,413,36,P.lightCyan,.62+.38*prefix,'formula');
+  g.tex(
+    `P(\\text{in} \\mid \\text{the cat}) = \\frac{\\textcolor{${P.green}}{\\operatorname{count}(\\text{the cat in})}}{\\textcolor{${P.lightCyan}}{\\operatorname{count}(\\text{the cat})}}`,
+    1279, 363, 33, 'formula',
+    {color: P.white, a: mix(.72, 1, Math.max(joint, prefix)), write: mix(.55, 1, Math.max(joint, prefix))},
+  );
   const smooth=cue(b,'smooth');
   label(g,'平滑为未见词组留概率 · Kneser-Ney Back-Off Smoothing',620,588,28,P.gold,.52+.48*smooth);
   plaque(g,381,689,265,69,'higher order',P.blue,1);
@@ -88,7 +89,7 @@ export function budget(g:Stage,b:Clock){
   label(g,'All raw pages',368,269,27,P.gloss,.9-.45*finite);
   wire(g,[[368,301],[368,329],[lx,ly-20]],P.gloss,b.frame,.71-.45*finite);
   g.path([[1307,693],[1318,744],[1412,744],[1423,693]],P.orange,2.5,.62+.38*filter,true);
-  label(g,'∞',lx,ly+109,57,P.gloss,(.54+.46*ideal)*(1-.65*finite),'formula');
+  g.tex('\\infty', lx, ly + 109, 52, 'formula', {color: P.gloss, a: (.54 + .46 * ideal) * (1 - .65 * finite)});
   for(let i=0;i<4;i++)tile(g,rx+(i-1.5)*37,ry+125,31,29,P.orange,.76+.24*finite);
   label(g,'GPU FLOPs',rx,ry+210,29,P.orange);
   // The screen has two exits: signal continues horizontally and scrap falls away.

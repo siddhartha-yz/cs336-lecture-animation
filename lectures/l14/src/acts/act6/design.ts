@@ -12,7 +12,7 @@ export const choices: Scene = (g,b) => {
     g.glass([x-229,252,458,445],hues[i]);
   });
   simplex(g,278,326,340,224,mix(.4,1,sample),mix(.56,1,sample));
-  ink(g,'p₁ + p₂ + p₃ = 1',448,625,31,1,P.lightCyan);
+  g.tex('p_1 + p_2 + p_3 = 1', 448, 625, 30, 'formula', {color: P.lightCyan});
   g.line([790,539,790,334],P.axis,2);
   g.line([790,539,1130,539],P.axis,2);
   for(let i=0;i<13;i++) {
