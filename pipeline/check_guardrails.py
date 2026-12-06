@@ -72,6 +72,15 @@ CUE_LOOKUP_RE = re.compile(
     rf"(?:\b(?:fade|on|at|since|cue|between|holdAfter|after)\s*\([^,\n]*,\s*|\b(?:fade|cue)\s*\(\s*|\bcues\s*\[\s*|\brow\.id\s*===\s*){_QUOTED_STR}"
 )
 MONO_OR_SOURCE_LINE_RE = re.compile(r"""font\s*:\s*['"]mono['"]|,\s*['"]source['"]|\brole\s*:\s*['"]source['"]""")
+# Gold LaTeX write-floor gate: block non-zero floor expressions passed to `write:` (e.g. write: mix(0.45, 1, cue)
+# or write: 0.35 + 0.65 * cue), which leave formulas frozen half-drawn before the spoken cue arrives.
+TEX_WRITE_FLOOR_RE = re.compile(
+    r"\bwrite\s*:\s*(?:"
+    r"mix\s*\(\s*(?:0?\.[0-9]*[1-9][0-9]*)\s*,"
+    r"|(?:0?\.[0-9]*[1-9][0-9]*)\s*\+"
+    r"|[^,\n}]+\+\s*(?:0?\.[0-9]*[1-9][0-9]*)\b"
+    r")"
+)
 
 
 def strip_comments_preserve_lines(text: str) -> str:
@@ -255,6 +264,14 @@ def check_onscreen_tex_guard(
                     if m.group(grp) is not None:
                         _mask_span(masked_chars, m.start(grp) - 1, m.end(grp) + 1)
                         break
+
+            # 1b) [TEX-WRITE-FLOOR]: reject non-zero floor passed to `write:` (causes frozen half-drawn formulas).
+            m_wf = TEX_WRITE_FLOOR_RE.search(line)
+            if m_wf:
+                errors.append(
+                    f"{path}:{lineno}: [TEX-WRITE-FLOOR] g.tex() 的 write 参数禁止使用非零底值「{m_wf.group(0).strip()}」"
+                    "（会导致口播到达前公式长期卡在空心/残缺半写态；常驻暗色待机公式请设 write: 1，仅用 a 控制明暗）"
+                )
 
             if skip_raw:
                 continue

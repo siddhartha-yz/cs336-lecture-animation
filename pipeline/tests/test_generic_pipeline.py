@@ -653,6 +653,26 @@ class GenericPipelineTests(unittest.TestCase):
             )
             self.assertEqual(check_guardrails.check_onscreen_tex_guard(cs_lec), [])
 
+            # 4. [TEX-WRITE-FLOOR] blocks non-zero floor expressions in write: across all courses
+            wf_scene = """
+            export function demo(g: any, b: any) {
+              const u = on(b, 'eq', 48);
+              g.tex('P = f^2', 960, 200, 32, 'formula', {a: mix(0.4, 1, u), write: mix(0.45, 1, u)});
+              g.tex('Q = g^2', 960, 260, 32, 'formula', {a: 1, write: mix(.3, 1, u)});
+              g.tex('R = h^2', 960, 320, 32, 'formula', {a: 1, write: 0.35 + 0.65 * u});
+              g.tex('S = k^2', 960, 380, 32, 'formula', {a: 1, write: .4 + .6 * u});
+              g.tex('T = m^2', 960, 440, 32, 'formula', {a: 1, write: 0.6 * u + 0.4});
+              // Valid patterns must pass:
+              g.tex('A = 1', 960, 500, 32, 'formula', {a: mix(0.4, 1, u), write: 1});
+              g.tex('B = 2', 960, 560, 32, 'formula', {a: u, write: on(b, 'eq', 48)});
+              g.tex('C = 3', 960, 620, 32, 'formula', {a: u, write: mix(0, 1, u)});
+              g.tex('D = 4', 960, 680, 32, 'formula', {a: u, write: mix(0.0, 1, u)});
+            }
+            """
+            (cs_lec / "src" / "acts" / "act1" / "write_floor.ts").write_text(wf_scene, encoding="utf-8")
+            wf_errs = [e for e in check_guardrails.check_onscreen_tex_guard(cs_lec) if "[TEX-WRITE-FLOOR]" in e]
+            self.assertEqual(len(wf_errs), 5, wf_errs)
+
     def test_multi_act_starter_has_latex_and_cinema_v3_engine(self):
         starter = Path(__file__).resolve().parents[2] / "production/cs336-lecture-animation/assets/multi-act-starter"
         pkg = json.loads((starter / "package.json").read_text(encoding="utf-8"))
@@ -663,6 +683,10 @@ class GenericPipelineTests(unittest.TestCase):
         for sym in ("tex(", "gradRect(", "zoomRibbon(", "poly(", "bezier("):
             self.assertIn(sym, stage_src)
         inst_src = (starter / "src/instruments.ts").read_text(encoding="utf-8")
+        chk_src = (starter / "scripts/check-act-frames.ts").read_text(encoding="utf-8")
+        self.assertIn("TEX_MAX_WRITE_FRAMES", chk_src)
+        self.assertIn("tex starts half-written at f=0", chk_src)
+        self.assertIn("tex stalled half-written", chk_src)
         self.assertIn("texWithGloss", inst_src)
         self.assertIn("texRow", inst_src)
 
