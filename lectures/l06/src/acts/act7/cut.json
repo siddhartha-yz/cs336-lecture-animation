@@ -891,30 +891,30 @@
       "kind": "body",
       "title": "语言归纳偏置 · DSL Inductive Bias",
       "apparatus": "dsl-control-spectrum",
-      "frames": 2919,
+      "frames": 2160,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1417,
-        1729,
-        2882
+        1049,
+        1279,
+        2133
       ],
       "cues": {
-        "ask": 171,
-        "triton": 208,
-        "bias": 726,
-        "transformer": 1001,
-        "tiled": 1132,
-        "gemm": 1331,
-        "peak": 1579,
-        "limit": 1867,
-        "warp": 2175,
-        "kittens": 2475,
-        "cute": 2610,
-        "cutlass": 2687,
-        "pallas": 2737,
-        "cuda": 2801,
-        "ptx": 2855
+        "ask": 127,
+        "triton": 154,
+        "bias": 537,
+        "transformer": 741,
+        "tiled": 838,
+        "gemm": 985,
+        "peak": 1168,
+        "limit": 1382,
+        "warp": 1609,
+        "kittens": 1831,
+        "cute": 1931,
+        "cutlass": 1988,
+        "pallas": 2025,
+        "cuda": 2073,
+        "ptx": 2113
       },
       "captions": [
         [
@@ -929,42 +929,42 @@
         ],
         [
           362,
-          981,
+          604,
           "Percy 总结道，每种语言都带着设计者的归纳偏置："
         ],
         [
-          981,
-          1548,
+          604,
+          792,
           "Triton 专为 Transformer 打造，"
         ],
         [
-          1548,
-          1783,
+          792,
+          1024,
           "写分块注意力与矩阵融合极顺手，"
         ],
         [
-          1783,
-          2026,
+          1024,
+          1267,
           "能拿到峰值八九成以上性能；"
         ],
         [
-          2026,
-          2472,
+          1267,
+          1710,
           "若要压榨 H100/B200 最新异步张量核特性，"
         ],
         [
-          2472,
-          2529,
+          1710,
+          1773,
           "还有斯坦福的 ThunderKittens、"
         ],
         [
-          2529,
-          2710,
+          1773,
+          1908,
           "英伟达 CUTLASS 与 CuTe DSL、"
         ],
         [
-          2710,
-          2919,
+          1908,
+          2160,
           "JAX Pallas，直至底层的裸 CUDA 与 PTX。"
         ]
       ]
