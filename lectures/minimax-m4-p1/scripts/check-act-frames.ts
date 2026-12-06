@@ -6,6 +6,7 @@ import {pictureFrames} from '../src/edits.mjs';
 import {fontFaces} from '../src/fonts.mjs';
 import {posesFor} from '../src/story';
 import type {Pose} from '../src/stage';
+import {compileTex,texBounds} from '../src/tex';
 import {PALETTE as P,PAPER_EDGE} from '../src/theme/palette';
 import {ART_BOTTOM,W} from '../src/timeline';
 import {checkHardCuts} from './check-hard-cuts';
@@ -14,6 +15,9 @@ const act=Number(process.argv[2]),cut=actCuts[act-1],table=actRows[act-1];
 checkHardCuts(table,act);
 const palette=new Set<string>(Object.values(P));
 const banned=/教学示意|教学算例|教学例|读图约值|示意图形|不按比例|核心结论|本节小结|关键洞察|来源口径|复剪包|讲义|课程幻灯|课堂举例|第[一二三四五六七八九十\d]+笔账|\b(?:Slide|Stage\s*\d+|Step\s*\d+|Phase\s+[A-Z])\b/iu;
+const rawMathSub=/[A-Za-zΑ-Ωα-ω\u2032]_(?:[A-Za-z0-9Α-Ωα-ω]|\()/u;
+const rawMathSup=/\^(?:[A-Za-z0-9Α-Ωα-ω\-\u2212+]|\()/u;
+const hanRe=/\p{Script=Han}/u;
 const copy=new Set<string>();
 function addText(s:string) {
   if(copy.has(s))return;
@@ -44,7 +48,21 @@ for(const shot of cut.scenes) {
         if('color' in m)assert.ok(palette.has(m.color),where+' non-palette ink');
         if(m.kind==='rect'){
           assert.ok(!m.fill||palette.has(m.fill),where+' non-palette fill');
+          assert.ok(!m.fill2||palette.has(m.fill2),where+' non-palette fill2');
           assert.ok(!m.line||palette.has(m.line)||(m.material==='paper'&&m.line===PAPER_EDGE),where+' non-palette stroke');
+        }
+        if(m.kind==='poly'){
+          assert.ok(!m.fill||palette.has(m.fill),where+' non-palette poly fill');
+          assert.ok(!m.fill2||palette.has(m.fill2),where+' non-palette poly fill2');
+          assert.ok(!m.line||palette.has(m.line),where+' non-palette poly stroke');
+        }
+        if(m.kind==='ribbon'){
+          assert.ok(palette.has(m.fill),where+' non-palette ribbon fill');
+          assert.ok(!m.fill2||palette.has(m.fill2),where+' non-palette ribbon fill2');
+          assert.ok(!m.line||palette.has(m.line),where+' non-palette ribbon stroke');
+        }
+        if('glow' in m&&m.glow!==undefined){
+          assert.ok(Number.isFinite(m.glow)&&m.glow>=0&&m.glow<=64,where+' invalid glow radius');
         }
         if(m.a<=0)continue;
         const main=m.a>=.13&&'main' in m&&m.main;
@@ -60,9 +78,43 @@ for(const shot of cut.scenes) {
             box(Math.min(x,X),Math.min(y,Y),Math.max(x,X),Math.max(y,Y),main,m.st/2);break;
           }
           case 'path':for(const [x,y] of m.points)box(x,y,x,y,main,m.st/2);break;
+          case 'poly':for(const [x,y] of m.points)box(x,y,x,y,main,m.line?m.st/2:0);break;
+          case 'bezier':{
+            for(let k=0;k<=8;k++){
+              const t=(k/8)*m.t,u=1-t;
+              const bx=u*u*u*m.p0[0]+3*u*u*t*m.c1[0]+3*u*t*t*m.c2[0]+t*t*t*m.p1[0];
+              const by=u*u*u*m.p0[1]+3*u*u*t*m.c1[1]+3*u*t*t*m.c2[1]+t*t*t*m.p1[1];
+              box(bx,by,bx,by,main,m.st/2);
+            }
+            break;
+          }
+          case 'ribbon':{
+            const [x0,x1,y0]=m.from,[X0,X1,y1]=m.to;
+            box(Math.min(x0,x1,X0,X1),Math.min(y0,y1),Math.max(x0,x1,X0,X1),Math.max(y0,y1),main,m.line?m.st/2:0);
+            break;
+          }
           case 'text':
             assert.ok(m.size>=(m.role==='source'?18:20),where+' undersized text');
+            if(m.font!=='mono'&&m.role!=='source'){
+              assert.ok(!rawMathSub.test(m.value)&&!rawMathSup.test(m.value),
+                where+' raw ASCII math in g.text (use g.tex instead): '+m.value);
+            }
             box(m.x,m.y,m.x,m.y+m.size*(.63+.15*(1-m.rise)));break;
+          case 'tex':{
+            assert.ok(!hanRe.test(m.latex),where+' CJK characters forbidden in g.tex (split into g.text + g.tex): '+m.latex);
+            assert.ok(Number.isFinite(m.write)&&m.write>=0&&m.write<=1,where+' invalid tex write progress');
+            assert.ok(m.size>=(m.role==='source'?18:20),where+' undersized tex');
+            const compiled=compileTex(m.latex);
+            assert.ok(compiled.glyphs.length>0,where+' empty tex glyphs: '+m.latex);
+            for(const gl of compiled.glyphs){
+              if(gl.color)assert.ok(palette.has(gl.color)||palette.has(gl.color.toUpperCase()),where+' non-palette \\color ink in tex: '+gl.color);
+            }
+            const [tx0,ty0,tx1,ty1]=texBounds(m.latex,m.x,m.y,m.size,m.align);
+            box(tx0,ty0,tx1,ty1,false,0);
+            assert.ok(dx+tx0*scale>=-1&&dx+tx1*scale<=W+1&&dy+ty0*scale>=-1,
+              where+' tex overflows frame bounds: '+m.latex);
+            break;
+          }
         }
       }
     }

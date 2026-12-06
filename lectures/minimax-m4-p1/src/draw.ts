@@ -4,7 +4,8 @@ import {plates} from './plates';
 import {H,W,type Shot} from './timeline';
 import {fontFaces} from './fonts.mjs';
 import {subtitleAt} from './captions';
-import {clamp, type Pose,type Text} from './stage';
+import {clamp, mix, type Point, type Pose, type Text} from './stage';
+import {paintTex} from './tex';
 
 const fonts={
   symbol:'"Film Symbol", "Film Globe", "Film Mono", sans-serif',
@@ -78,6 +79,23 @@ function text(g:CanvasRenderingContext2D,m:Text){
   g.restore();
 }
 
+function splitCubic(p0:Point,c1:Point,c2:Point,p1:Point,t:number):[Point,Point,Point,Point]{
+  if(t>=1)return [p0,c1,c2,p1];
+  const q0:Point=[mix(p0[0],c1[0],t),mix(p0[1],c1[1],t)];
+  const q1:Point=[mix(c1[0],c2[0],t),mix(c1[1],c2[1],t)];
+  const q2:Point=[mix(c2[0],p1[0],t),mix(c2[1],p1[1],t)];
+  const r0:Point=[mix(q0[0],q1[0],t),mix(q0[1],q1[1],t)];
+  const r1:Point=[mix(q1[0],q2[0],t),mix(q1[1],q2[1],t)];
+  const s0:Point=[mix(r0[0],r1[0],t),mix(r0[1],r1[1],t)];
+  return [p0,q0,r0,s0];
+}
+function applyGlow(g:CanvasRenderingContext2D,glow:number|undefined,color:string){
+  if(glow&&glow>0){g.shadowColor=color;g.shadowBlur=glow;}
+}
+function resetGlow(g:CanvasRenderingContext2D,glow:number|undefined){
+  if(glow&&glow>0){g.shadowBlur=0;}
+}
+
 export function paint(g:CanvasRenderingContext2D,poses:Pose[],width:number,height:number){
   g.setTransform(width/W,0,0,height/H,0,0);
   g.globalAlpha=1;g.fillStyle=P.bg;g.fillRect(0,0,W,H);
@@ -93,6 +111,7 @@ export function paint(g:CanvasRenderingContext2D,poses:Pose[],width:number,heigh
     }
     for(const m of p.marks){
       if(m.kind==='text'){g.globalAlpha=1;text(g,m);continue;}
+      if(m.kind==='tex'){g.globalAlpha=1;paintTex(g,m);continue;}
       if(m.kind==='plate'){
         const image=images.get(m.id);
         if(!image)throw Error('Undeclared artwork: '+m.id);
@@ -106,19 +125,92 @@ export function paint(g:CanvasRenderingContext2D,poses:Pose[],width:number,heigh
       }
       g.globalAlpha=clamp(m.a);
       if(m.kind==='dot'){
+        applyGlow(g,m.glow,m.color);
         g.beginPath();g.arc(m.x,m.y,m.r,0,2*Math.PI);
-        g.fillStyle=m.color;g.fill();continue;
+        g.fillStyle=m.color;g.fill();
+        resetGlow(g,m.glow);continue;
       }
       g.lineWidth=m.st;
       if(m.kind==='rect'){
         if(m.fill){
-          g.fillStyle=m.fill;
-          g.globalAlpha=clamp(m.a)*(m.material==='glass'?.38:1);g.fillRect(...m.box);
+          if(m.fill2){
+            const [rx,ry,rw,rh]=m.box;
+            const gr=m.gradDir==='y'?g.createLinearGradient(rx,ry,rx,ry+rh):g.createLinearGradient(rx,ry,rx+rw,ry);
+            gr.addColorStop(0,m.fill);gr.addColorStop(1,m.fill2);
+            g.fillStyle=gr;
+          }else{
+            g.fillStyle=m.fill;
+          }
+          g.globalAlpha=clamp(m.a)*(m.material==='glass'?.38:1);
+          applyGlow(g,m.glow,m.fill);
+          g.fillRect(...m.box);
+          resetGlow(g,m.glow);
         }
         if(m.line){
           g.strokeStyle=m.line;g.globalAlpha=clamp(m.a);
           g.setLineDash(m.dashed?[11,9]:[]);
+          applyGlow(g,m.fill?0:m.glow,m.line);
           g.strokeRect(...m.box);g.setLineDash([]);
+          resetGlow(g,m.fill?0:m.glow);
+        }
+      }else if(m.kind==='poly'){
+        g.beginPath();
+        for(const [i,[px,py]] of m.points.entries()){if(i)g.lineTo(px,py);else g.moveTo(px,py);}
+        g.closePath();
+        if(m.fill){
+          if(m.fill2){
+            let minY=Infinity,maxY=-Infinity;
+            for(const [,py] of m.points){if(py<minY)minY=py;if(py>maxY)maxY=py;}
+            const gr=g.createLinearGradient(0,minY,0,Math.max(minY+1,maxY));
+            gr.addColorStop(0,m.fill);gr.addColorStop(1,m.fill2);
+            g.fillStyle=gr;
+          }else g.fillStyle=m.fill;
+          g.globalAlpha=clamp(m.a)*m.fillAlpha;
+          applyGlow(g,m.line?0:m.glow,m.fill);
+          g.fill();
+          resetGlow(g,m.line?0:m.glow);
+        }
+        if(m.line&&m.st>0){
+          g.globalAlpha=clamp(m.a);g.strokeStyle=m.line;
+          applyGlow(g,m.glow,m.line);
+          g.stroke();
+          resetGlow(g,m.glow);
+        }
+      }else if(m.kind==='bezier'){
+        const [s0,s1,s2,s3]=splitCubic(m.p0,m.c1,m.c2,m.p1,m.t);
+        g.beginPath();g.moveTo(s0[0],s0[1]);g.bezierCurveTo(s1[0],s1[1],s2[0],s2[1],s3[0],s3[1]);
+        if(m.arrow&&Math.hypot(s3[0]-s2[0],s3[1]-s2[1])>2){
+          const q=Math.atan2(s3[1]-s2[1],s3[0]-s2[0]);
+          g.moveTo(s3[0]-10*Math.cos(q-.53),s3[1]-10*Math.sin(q-.53));g.lineTo(s3[0],s3[1]);
+          g.lineTo(s3[0]-10*Math.cos(q+.53),s3[1]-10*Math.sin(q+.53));
+        }
+        g.setLineDash(m.dashed?[11,9]:[]);g.strokeStyle=m.color;
+        applyGlow(g,m.glow,m.color);
+        g.stroke();g.setLineDash([]);
+        resetGlow(g,m.glow);
+      }else if(m.kind==='ribbon'){
+        const [x0,x1,y0]=m.from,[X0,X1,y1]=m.to,ym=(y0+y1)*.5;
+        const [l0,l1,l2,l3]=splitCubic([x0,y0],[x0,ym],[X0,ym],[X0,y1],m.t);
+        const [r0,r1,r2,r3]=splitCubic([x1,y0],[x1,ym],[X1,ym],[X1,y1],m.t);
+        g.beginPath();
+        g.moveTo(l0[0],l0[1]);g.bezierCurveTo(l1[0],l1[1],l2[0],l2[1],l3[0],l3[1]);
+        g.lineTo(r3[0],r3[1]);g.bezierCurveTo(r2[0],r2[1],r1[0],r1[1],r0[0],r0[1]);
+        g.closePath();
+        if(m.fill2){
+          const gr=g.createLinearGradient(0,y0,0,y1);
+          gr.addColorStop(0,m.fill);gr.addColorStop(1,m.fill2);
+          g.fillStyle=gr;
+        }else g.fillStyle=m.fill;
+        g.globalAlpha=clamp(m.a)*m.fillAlpha;
+        g.fill();
+        if(m.line&&m.st>0){
+          g.beginPath();
+          g.moveTo(l0[0],l0[1]);g.bezierCurveTo(l1[0],l1[1],l2[0],l2[1],l3[0],l3[1]);
+          g.moveTo(r0[0],r0[1]);g.bezierCurveTo(r1[0],r1[1],r2[0],r2[1],r3[0],r3[1]);
+          g.globalAlpha=clamp(m.a);g.strokeStyle=m.line;
+          applyGlow(g,m.glow,m.line);
+          g.stroke();
+          resetGlow(g,m.glow);
         }
       }else if(m.kind==='line'){
         const [x,y,a,b]=m.dots;
@@ -128,14 +220,23 @@ export function paint(g:CanvasRenderingContext2D,poses:Pose[],width:number,heigh
           g.moveTo(a-10*Math.cos(q-.53),b-10*Math.sin(q-.53));g.lineTo(a,b);
           g.lineTo(a-10*Math.cos(q+.53),b-10*Math.sin(q+.53));
         }
-        g.setLineDash(m.dashed?[11,9]:[]);g.strokeStyle=m.color;g.stroke();g.setLineDash([]);
+        g.setLineDash(m.dashed?[11,9]:[]);g.strokeStyle=m.color;
+        applyGlow(g,m.glow,m.color);
+        g.stroke();g.setLineDash([]);
+        resetGlow(g,m.glow);
       }else if(m.kind==='path'){
         g.beginPath();
         for(const [i,[x,y]] of m.points.entries()){if(i)g.lineTo(x,y);else g.moveTo(x,y);}
-        g.setLineDash(m.dashed?[11,9]:[]);g.strokeStyle=m.color;g.stroke();g.setLineDash([]);
+        g.setLineDash(m.dashed?[11,9]:[]);g.strokeStyle=m.color;
+        applyGlow(g,m.glow,m.color);
+        g.stroke();g.setLineDash([]);
+        resetGlow(g,m.glow);
       }else{
         g.beginPath();g.arc(m.x,m.y,m.r,-Math.PI/2,2*Math.PI*m.t-Math.PI/2);
-        g.strokeStyle=m.color;g.stroke();
+        g.strokeStyle=m.color;
+        applyGlow(g,m.glow,m.color);
+        g.stroke();
+        resetGlow(g,m.glow);
       }
     }
     g.restore();
