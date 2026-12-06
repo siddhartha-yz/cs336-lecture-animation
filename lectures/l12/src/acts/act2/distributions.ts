@@ -5,7 +5,7 @@ export function believersObjective(g: Stage, b: Clock) {
   const scale = on(b, 'scale'), faith = on(b, 'faith'), era = on(b, 'era');
   const curve = (u: number): Point => [mix(303, 1590, u), 311 + 337 * (1 - Math.exp(-3.1 * u))];
   axes(g, 247, 1691, 225, 723);
-  ink(g, 'PPL(D)', 244, 168, 49, 1, P.white, 'left');
+  g.tex('\\operatorname{PPL}(D)', 244, 168, 44, 'formula', {align: 'left', color: P.white});
   ink(g, 'Training scale', 1690, 775, 30, 1, P.white, 'right');
   for (let i = 0; i <= 8; i++) {
     const [x] = curve(i / 8);
@@ -38,7 +38,7 @@ export function believersObjective(g: Stage, b: Clock) {
   const drop = travel(b, 'drive', 'text');
   const rim = curve(.44), lower = curve(mix(.44, .68, drop));
   g.path([rim, [lower[0], rim[1]], lower], P.lightCyan, 1.8, on(b, 'drive'), true, true);
-  ink(g, 'ΔPPL < 0', lower[0], rim[1] - 35, 25, on(b, 'text'), P.lightCyan);
+  g.tex('\\Delta\\operatorname{PPL} < 0', lower[0], rim[1] - 35, 25, 'formula', {color: P.lightCyan, a: on(b, 'text')});
   const horizon = on(b, 'ability');
   anchor(g, '压低损失', 'Push Loss Down, Wait for Magic', 1668, 476, 31, horizon, 'right');
   const dawn = on(b, 'emerge', 52);
@@ -95,11 +95,11 @@ export function entropyFloor(g: Stage, b: Clock) {
   const a = on(b, 'argument');
   glass(g, [1010, 179, 670, 358], P.blue, mix(.36, 1, a));
   ink(g, 'Natural logs', 1647, 232, 27, on(b, 'logs'), P.lightCyan, 'right');
-  ink(g, 'X ∼ T', 1046, 232, 32, a, P.lightCyan, 'left');
-  ink(g, 'E[−ln P(X)]', 1045, 313, 54, mix(.57, 1, lens), P.white, 'left');
-  ink(g, '= H(T)', 1047, 388, 40, on(b, 'entropy'), P.white, 'left');
-  ink(g, '+ KL(T ‖ P)', 1204, 388, 40, on(b, 'divergence'), P.white, 'left');
-  ink(g, '≥ H(T)', 1458, 388, 40, on(b, 'floor'), P.white, 'left');
+  g.tex('X \\sim T', 1046, 232, 32, 'formula', {align: 'left', color: P.lightCyan, a});
+  g.tex('\\mathbb{E}[-\\ln P(X)]', 1045, 313, 46, 'formula', {align: 'left', color: P.white, a: mix(.57, 1, lens), write: mix(.5, 1, lens)});
+  g.tex('= H(T)', 1045, 390, 34, 'formula', {align: 'left', color: P.white, a: on(b, 'entropy'), write: on(b, 'entropy')});
+  g.tex('+ \\operatorname{KL}(T \\parallel P)', 1192, 390, 34, 'formula', {align: 'left', color: P.white, a: on(b, 'divergence'), write: on(b, 'divergence')});
+  g.tex('\\ge H(T)', 1492, 390, 34, 'formula', {align: 'left', color: P.white, a: on(b, 'floor'), write: on(b, 'floor')});
   anchor(g, '熵加散度', 'Expected Log Loss', 1047, 478, 29, lens);
   const rulerX = 1032, rulerW = 620, scale = rulerW / (entropy + excess(initial));
   const entW = entropy * scale, klW = Math.max(0, excess(model)) * scale;
@@ -107,9 +107,9 @@ export function entropyFloor(g: Stage, b: Clock) {
   g.rect([rulerX, 588, rulerW, 26], P.blue, 1.5, .63, true);
   g.data([rulerX, 588, entW * h, 26], P.gold, .86 * h);
   if (klW > 0) g.data([rulerX + entW, 588, klW * kl, 26], P.cyan, .86 * kl);
-  ink(g, 'H(T)', rulerX + .45 * entW, 657, 28, h, P.gold);
-  ink(g, 'KL = 0', 1648, 657, 27, on(b, 'equality'), P.lightCyan, 'right');
-  ink(g, 'KL → 0', 1648, 657, 27, kl * until(b, 'equality'), P.lightCyan, 'right');
+  g.tex('H(T)', rulerX + .45 * entW, 657, 28, 'formula', {color: P.gold, a: h});
+  g.tex('\\operatorname{KL} = 0', 1648, 657, 27, 'formula', {align: 'right', color: P.lightCyan, a: on(b, 'equality')});
+  g.tex('\\operatorname{KL} \\to 0', 1648, 657, 27, 'formula', {align: 'right', color: P.lightCyan, a: kl * until(b, 'equality')});
   const floor = on(b, 'floor');
   bracket(g, rulerX, rulerX + entW, 562, 11, floor);
   anchor(g, '分布重合', 'Unique Floor at P = T', 234, 755, 32, on(b, 'equality'));
@@ -136,7 +136,7 @@ export function conditionOnProblem(g: Stage, b: Clock) {
   ring(g, ...hub, radius, P.cyan, mix(.54, 1, on(b, 'ideal')), 3);
   trace(g, u => [hub[0] + (radius + 8) * Math.cos(u * Math.PI * 2),
     hub[1] + (radius + 8) * Math.sin(u * Math.PI * 2)], P.gold, 2, truthInk, .76, .12);
-  ink(g, 'P = T', 392, 410, 43, mix(.63, 1, truthInk));
+  g.tex('P = T', 392, 410, 42, 'formula', {color: P.white, a: mix(.63, 1, truthInk)});
   truth.filter((_, i) => i % 4 === 0).forEach((v, i) => {
     const h = 680 * v;
     g.data([326 + 14 * i, 498 - h, 10, h], P.gold, .85 * mix(.45, 1, on(b, 'exact')));
@@ -145,8 +145,8 @@ export function conditionOnProblem(g: Stage, b: Clock) {
   ink(g, 'Distribution', 392, 612, 28, on(b, 'exact'), P.lightCyan);
 
   const lanes = [
-    {y: 278, cue: 'problem', out: 'solution', prefix: 'Math problem', law: 'P(solution | problem)', color: P.green},
-    {y: 598, cue: 'question', out: 'answer', prefix: 'Question', law: 'P(answer | question)', color: P.purple},
+    {y: 278, cue: 'problem', out: 'solution', prefix: 'Math problem', law: 'P(\\text{solution} \\mid \\text{problem})', color: P.green},
+    {y: 598, cue: 'question', out: 'answer', prefix: 'Question', law: 'P(\\text{answer} \\mid \\text{question})', color: P.purple},
   ];
   for (const [i, lane] of lanes.entries()) {
     const selected = on(b, lane.cue), sampled = on(b, lane.out);
@@ -155,7 +155,7 @@ export function conditionOnProblem(g: Stage, b: Clock) {
     bead(g, ...from(travel(b, lane.cue, lane.out)), 6, lane.color, selected);
     glass(g, [686, lane.y - 66, 557, 132], lane.color, mix(.40, 1, selected));
     ink(g, lane.prefix, 719, lane.y - 26, 27, mix(.54, 1, selected), P.white, 'left');
-    ink(g, lane.law, 718, lane.y + 27, 40, mix(.45, 1, selected), P.white, 'left');
+    g.tex(lane.law, 718, lane.y + 27, 36, 'formula', {align: 'left', color: P.white, a: mix(.45, 1, selected)});
     const mass = conditionalBins[i], port = 1272;
     let cumulative = 0;
     mass.forEach((m, j) => {

@@ -44,7 +44,7 @@ export function billionWord(g: Stage, b: Clock) {
   caliper(g, 1097, 1220, 757, -11, conv);
   g.line([1324, 727, 1396, 727], P.green, 2.2, conv, true, true);
   glass(g, [1416, 698, 178, 62], P.green, mix(.45, 1, on(b, 'lstm')));
-  ink(g, 'hₜ', 1505, 729, 27, on(b, 'lstm'), 'center', P.white, 'formula');
+  g.tex('h_t', 1505, 729, 28, 'formula', {color: P.white, a: on(b, 'lstm')});
   g.path([[1594, 729], [1646, 729], [1646, 781], [1505, 781], [1505, 760]], P.green, 2, on(b, 'lstm'), true);
   ink(g, '纯神经模型赢得拐点 · Pure Neural Beats Hybrids', 215, 821, 34, on(b, 'proof'), 'left', P.gold);
   source(g, 'Jozefowicz et al., 2016', on(b, 'author'));

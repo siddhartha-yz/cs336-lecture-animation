@@ -2,10 +2,10 @@ import {Clock, Stage, P, bead, between, ease, glass, ink, mix, on, source, tile,
   type Point} from './geometry';
 
 const identities = [
-  {q:'Q₁', color:P.cyan, words:[27,16,31]},
-  {q:'Q₂', color:P.green, words:[17,32,19,15]},
-  {q:'Q₃', color:P.purple, words:[36,22,19]},
-  {q:'Q₄', color:P.orange, words:[14,24,16,28]},
+  {q:'Q_1', color:P.cyan, words:[27,16,31]},
+  {q:'Q_2', color:P.green, words:[17,32,19,15]},
+  {q:'Q_3', color:P.purple, words:[36,22,19]},
+  {q:'Q_4', color:P.orange, words:[14,24,16,28]},
 ] as const;
 const printed = [0,1,2,3], shuffled = [2,0,3,1];
 const rowY = (row: number) => 358 + row*72;
@@ -18,7 +18,7 @@ function itemFile(g: Stage, x: number, order: number[], present: number) {
   for (const [row,id] of order.entries()) {
     const item=identities[id], y=rowY(row);
     glass(g,[x+22,y-26,w-44,52],item.color,mix(.22,1,present));
-    ink(g,item.q,x+68,y,33,present,P.white,'center','formula');
+    g.tex(item.q, x+68, y, 33, 'formula', {color: P.white, a: present});
     let start=x+131;
     for (const length of item.words) {
       tile(g,start,y-7,length,14,item.color,present);
@@ -67,7 +67,7 @@ export function orderQuestion(g: Stage, b: Clock) {
   glass(g,[725,660,470,102],P.blue,mix(.60,1,on(b,'box')));
   ink(g,'Black box',833,711,31);
   g.line([947,681,947,741],P.lightCyan,1.4,.78);
-  ink(g,'log p(…)',1068,711,38,mix(.55,1,likelihood),P.white,'center','formula');
+  g.tex('\\log p(\\dots)', 1068, 711, 36, 'formula', {color: P.white, a: mix(.55, 1, likelihood)});
   // The shared compositor freezes this pose and owns the timer at (960,831).
 }
 
@@ -100,7 +100,7 @@ export function orderDisclosure(g: Stage, b: Clock) {
   g.line([pin,base-2,pin,y],P.coral,4,high,false,true);
   bead(g,pin,y,10,P.coral,high);
   ink(g,'Published order',pin+50,265,29,printedOrder,P.white,'right');
-  ink(g,'log p(whole file)',right,703,31,mix(.69,1,nullModel),P.white,'right','formula');
+  g.tex('\\log p(\\text{whole file})', right, 703, 30, 'formula', {align: 'right', color: P.white, a: mix(.69, 1, nullModel)});
   ink(g,'原序似然异常高即现指纹 · Original Order Spike = Leak',215,780,30,finger*until(b,'disclose'),
     P.white,'left');
 
@@ -113,9 +113,9 @@ export function orderDisclosure(g: Stage, b: Clock) {
     for(const [j,id] of order.entries()) {
       const xx=x+39+83*j, item=identities[id];
       glass(g,[xx,y,76,62],item.color,a);
-      ink(g,item.q,xx+38,y+31,25,a,P.white,'center','formula');
+      g.tex(item.q, xx+38, y+31, 25, 'formula', {color: P.white, a});
     }
-    ink(g,'log p',x+478,y+31,29,a,P.white,'center','formula');
+    g.tex('\\log p', x+478, y+31, 29, 'formula', {color: P.white, a});
     const active=ease((read-i*.26)/.46);
     g.line([x+538,y+31,x+557,y+31],P.gold,2,active*samples,false,true);
   }
@@ -130,7 +130,7 @@ export function orderDisclosure(g: Stage, b: Clock) {
   ink(g,'Confidence interval',1510,422,26,interval);
   g.line([x+30,460,x+w-30,460],P.lightCyan,1.4,report);
   ink(g,'GPQA score',x+37,509,29,on(b,'gpqa'),P.white,'left');
-  ink(g,'Train ∩ test',x+37,600,30,on(b,'disclose'),P.white,'left','formula');
+  g.tex('\\text{Train} \\cap \\text{Test}', x+37, 600, 29, 'formula', {align: 'left', color: P.white, a: on(b, 'disclose')});
   // A separate overlap field accompanies the score. No percentage is inferred
   // from the location of the canonical-order pin on the other side of the frame.
   g.rect([1401,565,173,56],P.blue,2,overlap,true);

@@ -102,7 +102,7 @@ export function feedback(g: Stage, b: Clock) {
     glass(g, [x, y, w, h], c, a);
     ink(g, name, x + w / 2, y + 38, 34, a);
     if (i === 0 || i === 2) {
-      ink(g, i ? 'r₁   r₂   …   rₙ' : 'q₁   q₂   …   qₙ', x + w / 2, y + 94, 25, a, 'center', P.white, 'formula');
+      g.tex(i ? 'r_1 \\; r_2 \\; \\dots \\; r_n' : 'q_1 \\; q_2 \\; \\dots \\; q_n', x + w / 2, y + 94, 26, 'formula', {color: P.white, a});
     } else if (i === 1) {
       for (let j = 0; j < 6; j++) solid(g, [x + 63 + j * 32, y + 84, 23, 20], P.lightCyan, a);
     } else ink(g, 'correct / scored', x + w / 2, y + 94, 25, on(b, cue));

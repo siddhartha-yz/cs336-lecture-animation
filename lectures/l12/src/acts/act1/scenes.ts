@@ -31,7 +31,8 @@ export function paintAct1(g: Stage, b: Clock) {
     const sameTape = (b.row.id === 'probability_of_corpus' && exit < 1)
       || (b.row.id === 'normalize_per_token' && entrance < 1);
     for (const mark of g.items) {
-      if (mark.kind === 'text' && !(sameTape && /^x[₁₂₃₄₅]$/u.test(mark.value))) mark.a *= opacity;
+      if ((mark.kind === 'text' && !(sameTape && /^x[₁₂₃₄₅]$/u.test(mark.value)))
+        || (mark.kind === 'tex' && !(sameTape && /^x_[1-5]$/.test(mark.latex)))) mark.a *= opacity;
     }
   }
 }

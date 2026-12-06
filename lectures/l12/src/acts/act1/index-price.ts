@@ -26,9 +26,9 @@ export function indexBundle(g: Stage, b: Clock) {
   ink(g, 'Benchmark suites', 218, 140, 36, until(b, 'bundle') * on(b, 'first'), 'left');
 
   // Each row is a family of tests. The open final row leaves the bundle cardinality unspecified.
-  ['D₁', 'D₂', '…', 'Dₖ'].forEach((name, i) => {
+  ['D_1', 'D_2', '\\dots', 'D_k'].forEach((name, i) => {
     const y = 259 + 124 * i, c = suiteInks[i], a = mix(.48, 1, bundle) * bank;
-    ink(g, name, 217, y, 36, a, 'left', P.white, 'formula');
+    g.tex(name, 217, y, 36, 'formula', {align: 'left', color: P.white, a});
     for (let j = 0; j < 4; j++) {
       const left = 306 + 86 * j;
       glass(g, [left, y - 30, 67, 60], c, a);

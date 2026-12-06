@@ -2,11 +2,7 @@ import {P, bead, between, contact, ease, ellipse, mix, on, type, until,
   type Point, type Scene, type Stage} from './geometry';
 
 function ratingDifference(g: Stage, x: number, y: number) {
-  type(g,'R',x-56,y,35);
-  type(g,'A',x-33,y+10,20);
-  type(g,'−',x,y,35);
-  type(g,'R',x+38,y,35);
-  type(g,'B',x+60,y+10,20);
+  g.tex('R_A - R_B', x, y, 36, 'formula', {color: P.white});
 }
 
 const logistic = (d: number) => 1 / (1 + Math.exp(-d));
@@ -58,7 +54,7 @@ export const ratings: Scene = (g,b) => {
   const elo=on(b,'elo'), gap=between(b,'gap','probability'), half=on(b,'half',30);
   type(g,'分差平滑映射胜出概率 · Rating Gap → Win Prob',230,131,32,
     until(b,'half'),P.white,'left');
-  type(g,'P(A beats B)',287,209,31,1,P.white,'left','formula');
+  g.tex('P(A \\text{ beats } B)', 287, 209, 31, 'formula', {align: 'left', color: P.white});
   g.line([252,663,1016,663],P.axis,2.2,1,true,true);
   g.line([260,672,260,228],P.axis,2.2,1,true,true);
   for (const [p,word] of [[0,'0'],[.5,'1/2'],[1,'1']] as const) {
@@ -107,7 +103,7 @@ export const ratings: Scene = (g,b) => {
   });
   const fit=between(b,'fit','ranks'), ready=on(b,'likelihood');
   type(g,'Relative ratings',1134,512,32,until(b,'fit'),P.white,'left');
-  type(g,'max  Σ log P(observed vote)',1134,512,32,on(b,'fit'),P.gold,'left','formula');
+  g.tex('\\max \\sum \\log P(\\text{observed vote})', 1134, 512, 28, 'formula', {align: 'left', color: P.gold, a: on(b, 'fit'), write: on(b, 'fit')});
   const mid=1418;
   g.line([mid,552,mid,747],P.axis,1.8,1,false,true);
   logStrength.forEach((s,i)=>{

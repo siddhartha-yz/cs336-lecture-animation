@@ -119,7 +119,7 @@ export const lengthBias: Scene = (g,b) => {
   contact(g,route,between(b,'length','rise'),P.gold);
 
   type(g,'Length-controlled regression',219,580,38,mix(.62,1,control),P.white,'left');
-  type(g,'Δlength',219,674,43,control,P.white,'left','formula');
+  g.tex('\\Delta\\,\\text{length}', 219, 674, 38, 'formula', {align: 'left', color: P.white, a: control});
   const knob=between(b,'separate','equal'), gap=mix(.91,.5,knob), knobX=mix(483,852,gap);
   g.line([483,673,852,673],P.axis,2.2,.93,false,true);
   const midpoint=(483+852)/2;
@@ -135,9 +135,9 @@ export const lengthBias: Scene = (g,b) => {
   g.line([zeroX,736,zeroX,zeroY],P.green,1.8,control,false,true,true);
   g.line([1075,zeroY,zeroX,zeroY],P.green,1.8,knob,false,true,true);
   bead(g,xx,yy,10,P.gold,control);
-  type(g,'P(win)',1042,522,28,control,P.white,'right','formula');
-  type(g,'Δlength = 0',zeroX,783,28,control,P.white,'center','formula');
-  type(g,'Δlength',1698,783,26,control,P.white,'right','formula');
+  g.tex('P(\\text{win})', 1042, 522, 28, 'formula', {align: 'right', color: P.white, a: control});
+  g.tex('\\Delta\\,\\text{length} = 0', zeroX, 783, 28, 'formula', {color: P.white, a: control});
+  g.tex('\\Delta\\,\\text{length}', 1698, 783, 26, 'formula', {align: 'right', color: P.white, a: control});
   type(g,'Equal-length win rate',1697,510,29,on(b,'equal',18),P.green,'right');
   source(g,'Dubois et al., 2024',control);
 };

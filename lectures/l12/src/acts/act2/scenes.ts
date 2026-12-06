@@ -28,8 +28,8 @@ export function paintAct2(g: Stage, b: Clock) {
   const enter = ease((b.frame - 12) / 22);
   const exit = b.row.kind === 'question' ? 1 : ease((b.remaining - 1) / 20);
   for (const mark of g.items) {
-    if (mark.kind !== 'text') continue;
-    const word = mark.role === 'sample' && mark.y === 430;
+    if (mark.kind !== 'text' && mark.kind !== 'tex') continue;
+    const word = mark.kind === 'text' && mark.role === 'sample' && mark.y === 430;
     const entering = word && b.row.id === 'score_only_answer' ? 1 : enter;
     const leaving = word && b.row.id === 'stanford_year' ? 1 : exit;
     mark.a *= entering * leaving;

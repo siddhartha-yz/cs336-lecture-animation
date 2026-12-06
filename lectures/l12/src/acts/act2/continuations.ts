@@ -19,7 +19,7 @@ export function hellaSwagContinuation(g: Stage, b: Clock) {
   ink(g, 'The dog is running around, she', 263, 273, 35, mix(.46, 1, on(b, 'pug')), P.white, 'left', 'sample');
   bracket(g, 780, 938, 284, -15, on(b, 'blank'));
   g.line([1008, 190, 1008, 295], P.blue, 1.6, .80, false, true);
-  ink(g, 'sᵢ = ln P(endingᵢ | prefix)', 1047, 241, 37, mix(.47, 1, scores), P.white, 'left');
+  g.tex('s_i = \\ln P(\\text{ending}_i \\mid \\text{prefix})', 1047, 241, 33, 'formula', {align: 'left', color: P.white, a: mix(.47, 1, scores)});
   anchor(g, '四选一', '4-Way Commonsense Choice', 232, 365, 29, four);
   // Only the maximum is ordered by the selection rule. The three open intervals below it
   // have no individual tick or right endpoint that could masquerade as a measured model score.
@@ -36,7 +36,7 @@ export function hellaSwagContinuation(g: Stage, b: Clock) {
     ink(g, 'ABCD'[i], 274, y + 33, 32, mix(.62, 1, arrive), P.white);
     g.line([314, y + 13, 314, y + 53], P.blue, 1.4, .82);
     ink(g, ending, 344, y + 33, 28, mix(.54, 1, arrive), P.white, 'left', 'sample');
-    ink(g, ['s₁', 's₂', 's₃', 's₄'][i], 1071, y + 33, 30, scores);
+    g.tex(['s_1', 's_2', 's_3', 's_4'][i], 1071, y + 33, 30, 'formula', {color: P.white, a: scores});
     const left = 1131, cy = y + 33;
     g.line([left, cy, cap, cy], P.axis, 1.5, .75, false, true);
     if (winner) {
@@ -58,7 +58,7 @@ export function hellaSwagContinuation(g: Stage, b: Clock) {
       g.line([cap, cy - 12, cap, cy + 12], P.lightCyan, 1.8, maximum);
     }
   }
-  ink(g, 'choice = arg maxᵢ sᵢ', 233, 787, 32, on(b, 'plausible'), P.white, 'left');
+  g.tex('\\text{choice} = \\arg\\max_i s_i', 233, 787, 30, 'formula', {align: 'left', color: P.white, a: on(b, 'plausible')});
   bracket(g, 1128, cap + 1, 740, -10, on(b, 'conditional'));
   anchor(g, '条件似然排序', 'Scored via Conditional Likelihood', 1682, 790, 31, on(b, 'likelihood'), 'right');
   credit(g, 'Zellers et al., 2019 · HellaSwag', on(b, 'year'));

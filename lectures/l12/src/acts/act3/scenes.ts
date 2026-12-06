@@ -27,6 +27,6 @@ export function paintAct3(g: Stage, b: Clock) {
   const enter = b.row.id === 'exam_sets_subject' ? 1 : ease((b.frame - 15) / 22);
   const exit = b.row.kind === 'question' ? 1 : ease((b.remaining - 1) / 20);
   if (enter * exit < 1) {
-    for (const m of g.items) if (m.kind === 'text') m.a *= enter*exit;
+    for (const m of g.items) if (m.kind === 'text' || m.kind === 'tex') m.a *= enter*exit;
   }
 }

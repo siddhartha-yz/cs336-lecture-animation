@@ -30,6 +30,6 @@ export function paintAct7(g: Stage, b: Clock) {
   const outgoing = b.row.holdFrames ? 1 : ease((b.remaining-1) / 22);
   if (incoming === 1 && outgoing === 1 && textIn === 1) return;
   for (const mark of g.items) {
-    mark.a *= mark.kind === 'text' ? textIn*outgoing : mix(.25,1,incoming)*mix(.25,1,outgoing);
+    mark.a *= (mark.kind === 'text' || mark.kind === 'tex') ? textIn*outgoing : mix(.25,1,incoming)*mix(.25,1,outgoing);
   }
 }

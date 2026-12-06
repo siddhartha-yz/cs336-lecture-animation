@@ -23,8 +23,8 @@ export function splitWall(g: Stage, b: Clock) {
   bracket(g,606,743,627,P.gold,original);
   ink(g,'Train split',435,679,31,original);
   ink(g,'Test split',675,679,31,original);
-  ink(g,'Train ∩ Test ?',535,765,31,on(b,'contamination')*until(b,'never'),P.gold,'center','formula');
-  ink(g,'Train ∩ Test = ∅',535,765,31,on(b,'never')*original,P.green,'center','formula');
+  g.tex('\\text{Train} \\cap \\text{Test}\\; ?', 535, 765, 30, 'formula', {color: P.gold, a: on(b, 'contamination') * until(b, 'never')});
+  g.tex('\\text{Train} \\cap \\text{Test} = \\varnothing', 535, 765, 30, 'formula', {color: P.green, a: on(b, 'never') * original});
 
   const right=mix(.28,1,web), streams=[335,385,435,485,535];
   for (const [i,y] of streams.entries()) {
@@ -164,13 +164,13 @@ export function privateWriting(g: Stage, b: Clock) {
   glass(g,[1081,354,457,109],P.purple,mix(.28,1,text));
   ink(g,'Grad-school paper',1309,386,29,text);
   ink(g,'Rejected',1309,433,25,unpub,P.white);
-  for (const [i,token] of ['x₁','x₂','x₃','…','xₙ'].entries()) {
+  for (const [i,token] of ['x_1','x_2','x_3','\\dots','x_n'].entries()) {
     const x=1088+i*97, k=ppl*ease((ppl-i*.06)/.75);
     glass(g,[x,518,72,55],P.blue,k);
-    ink(g,token,x+36,545.5,26,k,P.white,'center','formula');
+    g.tex(token, x+36, 545.5, 26, 'formula', {color: P.white, a: k});
   }
-  ink(g,'pᵢ = p(xᵢ | x₁, …, xᵢ₋₁)',1324,611,27,held,P.white,'center','formula');
-  ink(g,'PPL = exp(−∑ᵢ log pᵢ / n)',1324,667,32,ppl,P.gold,'center','formula');
+  g.tex('p_i = p(x_i \\mid x_1, \\dots, x_{i-1})', 1324, 608, 26, 'formula', {color: P.white, a: held});
+  g.tex('\\operatorname{PPL} = \\exp\\!\\left(-\\frac{1}{n}\\sum_i \\log p_i\\right)', 1324, 667, 25, 'formula', {color: P.gold, a: ppl, write: ppl});
   const direct=on(b,'overhead');
   g.path([[1560,545.5],[1618,545.5],[1618,667],[1576,667]],P.gold,1.8,direct,true);
   g.line([1592,667,1576,667],P.gold,2,direct,true);

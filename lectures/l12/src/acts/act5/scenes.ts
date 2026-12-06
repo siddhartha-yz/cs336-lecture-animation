@@ -29,7 +29,7 @@ export function paintAct5(g: Stage, b: Clock) {
     ? 1 : ease((b.frame-21)/18);
   const exit = b.row.kind==='question' ? 1 : ease((b.remaining-1)/24);
   if (enter*exit<1) for (const mark of g.items) {
-    if (mark.kind==='text') mark.a *= enter*exit;
+    if (mark.kind==='text' || mark.kind==='tex') mark.a *= enter*exit;
     else if (b.row.kind!=='question') mark.a *= .25+.75*exit;
   }
 }

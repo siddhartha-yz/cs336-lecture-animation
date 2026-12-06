@@ -121,7 +121,7 @@ export function mmluPrompt(g: Stage, b: Clock) {
     ink(g, r, right - 30, top + h / 2, 26, a, P.white, 'right');
   });
   ink(g, '6 years → ×2', 1416, 435, 23, on(b,'context'), P.lightCyan, 'center', 'sample');
-  ink(g, 'x ∝ y²', 1357, 531, 27, on(b,'fresh'), P.gold, 'center', 'formula');
+  g.tex('x \\propto y^2', 1357, 531, 27, 'formula', {color: P.gold, a: on(b, 'fresh')});
   g.path([[left - 37, 309], [left - 55, 309], [left - 55, 472], [left - 37, 472]], P.gold, 2.5, on(b, 'example'), true);
   const q = on(b, 'choices');
   choices(g, left, 604, 4, 75, 61, 60, q);

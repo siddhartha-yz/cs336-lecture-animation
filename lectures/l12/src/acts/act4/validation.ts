@@ -50,8 +50,8 @@ export const metric: Scene = (g,b) => {
   contact(g,reach,beyond,P.gold);
 
   type(g,'Spearman rank correlation',1158,373,33,mix(.64,1,rank),P.white,'left');
-  type(g,'r = ?',1429,488,84,until(b,'correlation'),P.lightCyan,'center','formula');
-  type(g,'r = 0.98',1429,488,84,corr,P.gold,'center','number');
+  g.tex('r = ?', 1429, 488, 78, 'formula', {color: P.lightCyan, a: until(b, 'correlation')});
+  g.tex('r = 0.98', 1429, 488, 78, 'number', {color: P.gold, a: corr});
   bracket(g,1280,1578,561,P.gold,on(b,'proxy')*until(b,'tested'));
   glass(g,[1158,591,544,123],P.blue);
   type(g,'Model-set rank correlation',1430,628,29,mix(.68,1,corr));
@@ -114,7 +114,7 @@ export const wildBench: Scene = (g,b) => {
   g.path(back,P.gold,2.6,loop,true);
   g.line([1306,330,1334,303],P.gold,2.6,loop,true);
   contact(g,back,loop,P.gold);
-  type(g,'r = 0.95',1482,445,63,corr,P.gold,'center','number');
+  g.tex('r = 0.95', 1482, 445, 60, 'number', {color: P.gold, a: corr});
   type(g,'Is Arena ground truth?',1486,695,29,on(b,'why'));
   type(g,'相关 0.95 隐含循环 · r = 0.95 & Circularity',1700,785,28,on(b,'arena'),P.white,'right');
   source(g,'Lin et al., 2024 · WildBench',on(b,'bench'));

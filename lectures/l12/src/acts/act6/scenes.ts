@@ -30,5 +30,5 @@ export function paintAct6(g: Stage, b: Clock) {
   const exit = b.row.kind === 'question' ? 1 : ease((b.remaining - 1) / 22);
   const a = enter * exit;
   if (a === 1) return;
-  for (const mark of g.items) if (mark.kind === 'text') mark.a *= a;
+  for (const mark of g.items) if (mark.kind === 'text' || mark.kind === 'tex') mark.a *= a;
 }

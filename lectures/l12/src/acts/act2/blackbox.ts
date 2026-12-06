@@ -18,10 +18,10 @@ export function blackboxQuestion(g: Stage, b: Clock) {
   glass(g, [232, 247, 366, 366], P.blue, mix(.65, 1, on(b, 'held')));
   ink(g, 'Test text D', 257, 298, 36, 1, P.white, 'left');
   const sig = on(b, 'send'), held = on(b, 'held');
-  for (const [i, s] of ['x₁', 'x₂', '…', 'xₙ'].entries()) {
+  for (const [i, s] of ['x_1', 'x_2', '\\dots', 'x_n'].entries()) {
     const x = 254 + 82 * i;
     glass(g, [x, 376, 74, 74], P.cyan, mix(.47, 1, held));
-    ink(g, s, x + 37, 413, 32, mix(.66, 1, held));
+    g.tex(s, x + 37, 413, 32, 'formula', {color: P.white, a: mix(.66, 1, held)});
   }
   bracket(g, 254, 574, 483, -12, held);
   ink(g, 'Held-out tokens', 261, 549, 28, held, P.lightCyan, 'left');
@@ -44,16 +44,18 @@ export function blackboxQuestion(g: Stage, b: Clock) {
   g.line([1303, 301, 1657, 301], P.blue, 1.6, mix(.50, 1, on(b, 'leaderboard')));
   ink(g, 'PPL ↓', 1654, 259, 27, on(b, 'rank'), P.gold, 'right');
   const receipt = [
-    ['x₁', 'ln P(x₁)'], ['x₂', 'ln P(x₂ | x₁)'], ['…', '…'], ['xₙ', 'ln P(xₙ | prefix)'],
+    ['x_1', '\\ln P(x_1)'], ['x_2', '\\ln P(x_2 \\mid x_1)'], ['\\dots', '\\dots'], ['x_n', '\\ln P(x_n \\mid \\text{prefix})'],
   ];
   const read = travel(b, 'logs', 'tokens');
   for (const [i, [token, score]] of receipt.entries()) {
     const a = received * ease((read * 1.55 + .23 - .18 * i) / .83), y = 344 + 74 * i;
-    ink(g, token, 1305, y, 27, a, P.gold, 'left');
-    ink(g, score, 1396, y, 29, a, P.white, 'left');
+    g.tex(token, 1305, y, 27, 'formula', {align: 'left', color: P.gold, a});
+    g.tex(score, 1396, y, 27, 'formula', {align: 'left', color: P.white, a});
   }
   anchor(g, '接口词元分数', 'API Returns Test Log-Probs', 1683, 666, 28, received, 'right');
-  ink(g, 'PPL(D) = exp(−Σₜ sₜ / n)', 246, 661, 32, on(b, 'compute') * until(b, 'ask'), P.gold, 'left');
+  g.tex('\\operatorname{PPL}(D) = \\exp\\!\\left(-\\frac{1}{n}\\sum_t s_t\\right)', 246, 661, 28, 'formula', {
+    align: 'left', color: P.gold, a: on(b, 'compute') * until(b, 'ask'), write: on(b, 'compute'),
+  });
   // The warning is a rectangular caliper. The shared compositor owns the only countdown.
   const shimmer = 1 - .34 * Math.sin(2 * Math.PI * travel(b, 'vulnerable', 'cheating')) ** 2;
   const warning = Math.max(on(b, 'warning') * until(b, 'public'), trust * shimmer);
@@ -64,7 +66,7 @@ export function blackboxQuestion(g: Stage, b: Clock) {
   // Keep the entire y=797..865 lane clear for the 180-frame silent hold.
 }
 
-const vocab = ['v₁', 'v₂', 'v₃', 'v₄', 'v₅', 'v₆'];
+const vocab = ['v_1', 'v_2', 'v_3', 'v_4', 'v_5', 'v_6'];
 function probabilityAxis(g: Stage, left: number, right: number, y: number, height: number, a: number) {
   g.line([left, y, left, y - height - 20], P.axis, 1.7, a, true, true);
   g.line([left, y, right, y], P.axis, 1.7, a, true, true);
@@ -80,7 +82,7 @@ export function alwaysOne(g: Stage, b: Clock) {
   const left = 267, right = 1038, base = 622, height = 220, step = 97;
   anchor(g, '合法分布', 'Valid Distribution Sums to 1', 231, 153, 32, on(b, 'normalize'));
   glass(g, [236, 209, 606, 106], P.green, mix(.45 + .12 * on(b, 'catch'), 1, valid));
-  ink(g, 'Σ P(v | prefix) = 1', 262, 263, 40, mix(.49, 1, norm), P.white, 'left');
+  g.tex('\\sum_{v} P(v \\mid \\text{prefix}) = 1', 262, 263, 32, 'formula', {align: 'left', color: P.white, a: mix(.49, 1, norm)});
   probabilityAxis(g, left, 861, base, height, 1);
   probabilityAxis(g, right, 1656, base, height, 1);
   // Uniform mass across the vocabulary is an exact witness for the normalization identity.
@@ -88,8 +90,8 @@ export function alwaysOne(g: Stage, b: Clock) {
   const open = on(b, 'code', 30);
   for (const [i, token] of vocab.entries()) {
     const lx = left + 50 + i * step, rx = right + 53 + i * step;
-    ink(g, token, lx, 666, 28, mix(.68, 1, on(b, 'vocab')));
-    ink(g, token, rx, 666, 28, mix(.59, 1, observed));
+    g.tex(token, lx, 666, 28, 'formula', {color: P.white, a: mix(.68, 1, on(b, 'vocab'))});
+    g.tex(token, rx, 666, 28, 'formula', {color: P.white, a: mix(.59, 1, observed)});
     g.data([lx - 25, base - height * mass, 50, height * mass], P.green, .86 * mix(.56, 1, valid));
     // The unreturned candidates have no measured height until the dummy rule is exposed.
     const known = i === 1;
@@ -107,7 +109,7 @@ export function alwaysOne(g: Stage, b: Clock) {
     g.data([305 + unit * i, 352, unit * amount, 23], P.green, .86 * amount);
   }
   bracket(g, 305, 829, 340, 7, norm, P.green);
-  ink(g, '1 / |V|', 432, 538, 27, norm, P.green);
+  g.tex('\\frac{1}{|V|}', 432, 538, 25, 'formula', {color: P.green, a: norm});
   bracket(g, right + 121, right + 178, 710, -10, observed * until(b, 'always'));
   ink(g, 'Returned token', 1191, 756, 26, observed * until(b, 'code'), P.gold);
   anchor(g, '其余质量不可见', 'Unobserved Mass Breaks Trust', 232, 762, 29, hidden);
@@ -119,10 +121,10 @@ export function alwaysOne(g: Stage, b: Clock) {
   ink(g, 'def prob(prefix, token):', 1047, 225, 26, dummy * mix(1, .74, on(b, 'ignore')), P.white, 'left', 'sample', 'mono');
   ink(g, 'p = 1.0', 1088, 274, 26, on(b, 'always'), P.white, 'left', 'sample', 'mono');
   ink(g, 'return p', 1088, 324, 26, on(b, 'pOne'), P.white, 'left', 'sample', 'mono');
-  ink(g, 'ln(1) = 0', 1472, 295, 30, on(b, 'logZero'), P.gold);
+  g.tex('\\ln(1) = 0', 1472, 295, 30, 'formula', {color: P.gold, a: on(b, 'logZero')});
   anchor(g, '恒报概率 1', 'Dummy Returns p = 1', 1670, 111, 29, on(b, 'always'), 'right');
-  ink(g, 'Σ P = |V| > 1', 1240, 754, 30, on(b, 'fake'), P.coral);
-  ink(g, 'PPL =', 1549, 754, 35, on(b, 'ppl'), P.gold, 'right');
+  g.tex('\\sum P = |V| > 1', 1240, 754, 28, 'formula', {color: P.coral, a: on(b, 'fake')});
+  g.tex('\\operatorname{PPL} =', 1549, 754, 34, 'formula', {align: 'right', color: P.gold, a: on(b, 'ppl')});
   ink(g, '1', 1597, 754, 35, on(b, 'fake'), P.gold);
   bracket(g, 1031, 1656, 712, -11, on(b, 'invalid'), P.coral);
 }

@@ -17,7 +17,7 @@ export function mmluCeiling(g: Stage, b: Clock) {
     ink(g, s, points[i], 746, 23, phases[i]);
   });
   g.line([L + 7, chanceY, R, chanceY], P.gloss, 2.2, chance, false, true, true);
-  ink(g, '1/4 = 25%', 310, 649, 29, chance, P.white, 'left', 'formula');
+  g.tex('\\frac{1}{4} = 25\\%', 310, 649, 26, 'formula', {align: 'left', color: P.white, a: chance});
   const band: [number, number, number, number] = [L + 8, 217, R - L - 9, 48];
   g.rect(band, P.coral, 1.6, .36 + .64 * ceiling, true, true);
   tile(g, band, P.coral, ceiling);
@@ -87,7 +87,7 @@ export function proBench(g: Stage, b: Clock) {
   const bx = 692;
   ink(g, 'Answer space', bx, 250, 34, 1, P.white, 'left');
   choices(g, bx, 302, 4, 60, 55, 60);
-  ink(g, '1/4 = 25%', 1198, 331, 30, old, P.lightCyan, 'right', 'formula');
+  g.tex('\\frac{1}{4} = 25\\%', 1198, 331, 26, 'formula', {align: 'right', color: P.lightCyan, a: old});
   g.line([bx, 396, 1216, 396], P.axis, 1.3, .9);
   const four = on(b, 'four');
   for (let i = 0; i < 10; i++) {
@@ -96,7 +96,7 @@ export function proBench(g: Stage, b: Clock) {
     glass(g, [xx, yy, 55, 58], i < 4 ? P.blue : P.green, a);
     ink(g, 'ABCDEFGHIJ'[i], xx + 27.5, yy + 29, 25, a);
   }
-  ink(g, '1/10', 1117, 451, 38, ten, P.white, 'center', 'formula');
+  g.tex('\\frac{1}{10}', 1117, 451, 32, 'formula', {color: P.white, a: ten});
   ink(g, '= 10%', 1117, 524, 38, chance, P.gold, 'center', 'number');
   bracket(g, bx, 1209, 605, 12, ten);
   const chain = on(b, 'chain');

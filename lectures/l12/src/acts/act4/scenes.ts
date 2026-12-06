@@ -28,7 +28,7 @@ export function paintAct4(g: Stage, b: Clock) {
   const textEnter=b.row.id==='pleasant_or_correct'?ease((b.frame-25)/21):enter;
   const exit=b.row.kind==='question'?1:ease((b.remaining-1)/21);
   for (const mark of g.items) {
-    if (mark.kind==='text') mark.a*=textEnter*exit;
+    if (mark.kind==='text' || mark.kind==='tex') mark.a*=textEnter*exit;
     else mark.a*=(.18+.82*enter)*(.24+.76*exit);
   }
 }

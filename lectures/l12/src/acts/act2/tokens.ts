@@ -45,9 +45,9 @@ export function stanfordYear(g: Stage, b: Clock) {
     [on(b, 'stanford', 16), on(b, 'stanford', 30), on(b, 'founded', 16), phrase, year]);
   // A fact can take several subword tokens. The five printed word groups never set n.
   glass(g, [232, 170, 779, 101], P.blue, mix(.55, 1, on(b, 'ppl')));
-  ink(g, 'PPL(D) = exp(−ln P(D) / n)', 265, 220, 43, 1, P.white, 'left');
+  g.tex(`\\operatorname{PPL}(D) = \\exp\\!\\left(\\frac{-\\ln P(D)}{\\textcolor{${P.gold}}{n}}\\right)`, 265, 220, 32, 'formula', {align: 'left', color: P.white});
   anchor(g, '斯坦福创办年份', 'Stanford Was Founded in 1885', first, 321, 30, year);
-  ink(g, 'D = (x₁ … xₙ)', 265, 320, 30, on(b, 'flip') * until(b, 'stanford'), P.lightCyan, 'left');
+  g.tex('D = (x_1, \\dots, x_n)', 265, 320, 30, 'formula', {align: 'left', color: P.lightCyan, a: on(b, 'flip') * until(b, 'stanford')});
   const emphasized = on(b, 'fact');
   bracket(g, yearX, last, 334, 19, fact);
   anchor(g, '年份考事实', 'Only 1885 Tests the Fact', last, 278, 29, emphasized, 'right');
@@ -61,10 +61,10 @@ export function stanfordYear(g: Stage, b: Clock) {
     g.line([cx - 34, 609, cx + 34, 609], P.gold, 2.2, on(b, 'equally', 16));
   }
   coefficientRail(g, first, mix(first, last, travel(b, 'all', 'whole')), score);
-  ink(g, '1 / n', 958, 650, 32, on(b, 'all'), P.gold);
+  g.tex('\\frac{1}{n}', 958, 650, 28, 'formula', {color: P.gold, a: on(b, 'all')});
   ink(g, 'per token', 1091, 650, 26, on(b, 'all'), P.white);
   anchor(g, '全句等权计分', 'Unconditional PPL Charges All', first, 761, 32, on(b, 'unconditional'));
-  ink(g, '−ln P(token | prefix)', last, 759, 29, on(b, 'charge'), P.lightCyan, 'right');
+  g.tex('-\\ln P(\\text{token} \\mid \\text{prefix})', last, 759, 28, 'formula', {align: 'right', color: P.lightCyan, a: on(b, 'charge')});
 }
 
 export function scoreOnlyAnswer(g: Stage, b: Clock) {
@@ -74,8 +74,8 @@ export function scoreOnlyAnswer(g: Stage, b: Clock) {
   const full = on(b, 'entire') * until(b, 'prefix');
   ribbon(g, mix(.27, .78, locked), 1, 1, [1, 1, 1, 1, 1]);
   glass(g, [232, 156, 1171, 111], P.blue, mix(.67, 1, conditional));
-  ink(g, 'PPL(A | C) = exp(−ln P(A | C) / |A|)', 266, 212, 44, conditional, P.white, 'left');
-  ink(g, 'PPL(D)', 266, 212, 44, until(b, 'conditional'), P.white, 'left');
+  g.tex(`\\operatorname{PPL}(A \\mid C) = \\exp\\!\\left(\\frac{-\\ln P(A \\mid C)}{\\textcolor{${P.gold}}{|A|}}\\right)`, 266, 212, 34, 'formula', {align: 'left', color: P.white, a: conditional, write: conditional});
+  g.tex('\\operatorname{PPL}(D)', 266, 212, 42, 'formula', {align: 'left', color: P.white, a: until(b, 'conditional')});
   anchor(g, '条件困惑度', 'Conditional Perplexity', first, 311, 30, conditional);
 
   // The blade travels exclusively down the 38 px inter-word gap.
@@ -91,13 +91,13 @@ export function scoreOnlyAnswer(g: Stage, b: Clock) {
   }
   bracket(g, first, words[3].x + words[3].w, 539, -16, locked, P.cyan);
   anchor(g, '前缀给定', 'Prefix Held as Context', first, 600, 34, on(b, 'context'));
-  ink(g, 'C', first + 16, 656, 32, on(b, 'semantic'), P.lightCyan);
-  ink(g, 'P(A | C)', 450, 653, 34, on(b, 'focus') * until(b, 'weight'), P.lightCyan);
+  g.tex('C', first + 16, 656, 32, 'formula', {color: P.lightCyan, a: on(b, 'semantic')});
+  g.tex('P(A \\mid C)', 450, 653, 34, 'formula', {color: P.lightCyan, a: on(b, 'focus') * until(b, 'weight')});
   coefficientRail(g, mix(first, yearX, count), last, mix(unscored, 1, count));
-  ink(g, '1 / |A|', 1508, 645, 32, on(b, 'target'), P.gold);
+  g.tex('\\frac{1}{|A|}', 1508, 645, 28, 'formula', {color: P.gold, a: on(b, 'target')});
   anchor(g, '只计答案词元', 'Score Only Answer Tokens', last, 763, 31, on(b, 'tokens'), 'right');
   const detail = on(b, 'exact');
   glass(g, [1441, 156, 242, 111], P.gold, detail);
-  ink(g, 'A = (a₁ … aₘ)', 1562, 211, 31, detail);
+  g.tex('A = (a_1, \\dots, a_m)', 1562, 211, 26, 'formula', {color: P.white, a: detail});
   bracket(g, yearX, last, 335, 18, on(b, 'spot'));
 }

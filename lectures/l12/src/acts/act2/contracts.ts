@@ -24,7 +24,7 @@ export function outputsVsBounds(g: Stage, b: Clock) {
   }
   glass(g, [386, 221, 477, 168], P.blue);
   ink(g, 'Code audit', 416, 265, 29, mix(.64, 1, inspect), P.lightCyan, 'left');
-  ink(g, 'Σ P(v | c) = 1', 416, 335, 41, mix(.60, 1, on(b, 'normalize')), P.white, 'left');
+  g.tex('\\sum_{v} P(v \\mid c) = 1', 416, 335, 34, 'formula', {align: 'left', color: P.white, a: mix(.60, 1, on(b, 'normalize'))});
   const audited = on(b, 'code', 42);
   for (let i = 0; i < 6; i++) {
     const fill = Math.min(1, Math.max(0, audited * 6 - i));
@@ -32,7 +32,7 @@ export function outputsVsBounds(g: Stage, b: Clock) {
   }
   glass(g, [386, 475, 477, 170], P.purple, mix(.39, 1, vae));
   ink(g, 'VAE', 416, 518, 29, vae, P.white, 'left');
-  ink(g, 'ELBO ≤ ln P(x)', 416, 590, 38, on(b, 'bound'), P.white, 'left');
+  g.tex('\\operatorname{ELBO} \\le \\ln P(x)', 416, 590, 36, 'formula', {align: 'left', color: P.white, a: on(b, 'bound'), write: on(b, 'bound')});
   bracket(g, 391, 858, 675, -12, on(b, 'math'), P.purple);
   anchor(g, '核查似然界', 'Bounds Need Math Verification', 232, 739, 28, proof);
   g.line([945, 196, 945, 686], P.axis, 1.5, .81, false, true, true);
@@ -99,7 +99,7 @@ export function smoothSignal(g: Stage, b: Clock) {
   anchor(g, '平滑缩放', 'Smooth Signal for Scaling', 236, 102, 31, on(b, 'scale'));
   glass(g, [1179, 168, 487, 149], P.green, mix(.52, 1, on(b, 'dev')));
   ink(g, 'Internal development', 1210, 211, 32, mix(.59, 1, on(b, 'dev')), P.white, 'left');
-  ink(g, 'L(C) − L∞ ∝ C⁻ᵅ', 1210, 273, 36, on(b, 'power'), P.white, 'left');
+  g.tex('L(C) - L_\\infty \\propto C^{-\\alpha}', 1210, 273, 34, 'formula', {align: 'left', color: P.white, a: on(b, 'power'), write: on(b, 'power')});
   check(g, 1620, 272, fit);
   // Accuracy on a finite set can stay on a plateau while the loss continues to fall.
   g.line([237, 701, 1032, 701], P.axis, 1.8, 1, true, true);
@@ -113,8 +113,8 @@ export function smoothSignal(g: Stage, b: Clock) {
   // The exam folio uses the same footprint after the fitted line has cleared.
   const inset = on(b, 'dev') * until(b, 'real', 42);
   axes(g, 1219, 1645, 414, 663, inset);
-  ink(g, 'log(L − L∞)', 1198, 365, 29, inset, P.white, 'left');
-  ink(g, 'log C', 1644, 711, 26, inset, P.white, 'right');
+  g.tex('\\log(L - L_\\infty)', 1198, 365, 28, 'formula', {align: 'left', color: P.white, a: inset});
+  g.tex('\\log C', 1644, 711, 26, 'formula', {align: 'right', color: P.white, a: inset});
   const fitLine = (u: number): Point => [mix(1253, 1598, u), mix(454, 608, u)];
   const span = travel(b, 'scale', 'fit');
   trace(g, fitLine, P.blue, 3.7, inset, span);

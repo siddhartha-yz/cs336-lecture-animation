@@ -6,14 +6,15 @@ import {Stage, Clock, P, bead, between, caliper, cell, clamp, ease, glass, ink, 
 const factors = [.72, .43, .81, .53, .67];
 const losses = factors.map(p => -Math.log(p));
 const joint = factors.reduce<number[]>((out, p) => [...out, out[out.length - 1] * p], [1]);
-const subs = ['₁', '₂', '₃', '₄', '₅'];
+const subs = ['1', '2', '3', '4', '5'];
 const centers = factors.map((_, i) => 310 + i * 145);
 const tokenY = 231, base = 621;
 
 function tokenTape(g: Stage, active: number, a: number, focus: number) {
   caliper(g, 240, 960, 189, 15, a);
   for (const [i, x] of centers.entries()) {
-    cell(g, [x - 50, tokenY, 100, 74], 'x' + subs[i], P.blue, 34, a);
+    glass(g, [x - 50, tokenY, 100, 74], P.blue, a);
+    g.tex(`x_${subs[i]}`, x, tokenY + 37, 34, 'formula', {color: P.white, a});
     if (i < centers.length - 1) g.line([x + 52, tokenY + 37, x + 92, tokenY + 37], P.lightCyan, 2, a);
   }
   const x = centers[0] + 145 * active;
@@ -30,17 +31,17 @@ export function corpusMass(g: Stage, b: Clock) {
   ink(g, 'Training set', 239, 95, 30, train, 'left');
   g.line([448, 95, 522, 95], P.gold, 2.2, test, true);
   ink(g, 'Held-out test set', 549, 95, 30, test, 'left', P.gold);
-  ink(g, 'D = (x₁, …, xₙ)', 600, 151, 31, held, 'center', P.white, 'formula');
+  g.tex('D = (x_1, \\dots, x_n)', 600, 151, 31, 'formula', {color: P.white, a: held});
   tokenTape(g, read, mix(.58, 1, held), held);
 
   // One column is a full conditional distribution (unit mass); only the observed token is colored.
-  ink(g, 'pₜ = p(xₜ | x₁, …, xₜ₋₁)', 243, 386, 32, dist, 'left', P.white, 'formula');
+  g.tex('p_t = p(x_t \\mid x_1, \\dots, x_{t-1})', 243, 386, 32, 'formula', {align: 'left', color: P.white, a: dist});
   for (const [i, x] of centers.entries()) {
     const height = 168, a = mix(.30, 1, ease(1 + read - i) * observed);
     g.rect([x - 34, base - height, 68, height], P.blue, 1.6, mix(.55, 1, held), true);
     solid(g, [x - 34, base - factors[i] * height, 68, factors[i] * height], P.lightCyan, a);
-    ink(g, 'p' + subs[i], x, 671, 28, mix(.65, 1, held), 'center', P.white, 'formula');
-    if (i < factors.length - 1) ink(g, '×', x + 72.5, 554, 27, observed, 'center', P.gold, 'formula');
+    g.tex(`p_${subs[i]}`, x, 671, 28, 'formula', {color: P.white, a: mix(.65, 1, held)});
+    if (i < factors.length - 1) g.tex('\\times', x + 72.5, 554, 27, 'formula', {color: P.gold, a: observed});
   }
   g.line([232, base, 955, base], P.axis, 1.6, 1, false, true);
   caliper(g, 239, 959, 724, -17, held);
@@ -48,12 +49,8 @@ export function corpusMass(g: Stage, b: Clock) {
   g.line([977, 543, 1070, 543], P.gold, 2.3, observed, true, true);
 
   const product = on(b, 'assigns');
-  ink(g, 'p(D)', 1112, 234, 48, mix(.68, 1, product), 'left', P.white, 'formula');
-  ink(g, '=', 1291, 234, 48, product, 'center', P.white, 'formula');
-  ink(g, '∏', 1399, 231, 68, product, 'center', P.gold, 'formula');
-  ink(g, 'n', 1399, 158, 24, product, 'center', P.white, 'formula');
-  ink(g, 't = 1', 1399, 300, 24, product, 'center', P.white, 'formula');
-  ink(g, 'pₜ', 1492, 234, 53, product, 'left', P.white, 'formula');
+  g.tex('p(D)', 1112, 234, 48, 'formula', {align: 'left', color: P.white, a: mix(.68, 1, product)});
+  g.tex(`= \\textcolor{${P.gold}}{\\prod_{t=1}^{n}} p_t`, 1255, 234, 48, 'formula', {align: 'left', color: P.white, a: product, write: product});
 
   // Cumulative joint mass. The k-th landing is exactly the product of the first k columns.
   const left = 1161, right = 1688, top = 380, bottom = 660;
@@ -90,7 +87,7 @@ export function normalize(g: Stage, b: Clock) {
   tokenTape(g, read, 1, neg);
   ink(g, '按词元数归一化损失 · Normalized per Token n', 215, 115, 34,
     on(b, 'lengths') * until(b, 'classic'), 'left');
-  ink(g, '−ln pₜ', 241, 387, 33, neg, 'left', P.white, 'formula');
+  g.tex('-\\ln p_t', 241, 387, 33, 'formula', {align: 'left', color: P.white, a: neg});
 
   let mass = 0, n = 0, whole = 0;
   for (const [i, x] of centers.entries()) {
@@ -107,18 +104,16 @@ export function normalize(g: Stage, b: Clock) {
   const yMean = base - 202 * mass / n;
   g.line([255, yMean, 363 + 145 * read, yMean], P.white, 3, divide, false, true, true);
   bead(g, 363 + 145 * read, yMean, 5.5, P.white, divide);
-  ink(g, 'n = ' + whole, 958, 384, 31, divide, 'right', P.gold, 'number');
+  g.tex(`n = ${whole}`, 958, 384, 31, 'number', {align: 'right', color: P.gold, a: divide});
   ink(g, 'Mean token loss', 239, 659, 27, divide, 'left');
 
   // The exp parentheses enclose the entire fraction, including its minus sign.
-  const numerator = mix(.52, 1, neg), mid = 391;
-  ink(g, 'PPL(D) =', 1014, mid, 41, on(b, 'ppl'), 'left', P.white, 'formula');
-  ink(g, 'exp', 1227, mid, 41, exp, 'left', P.white, 'formula');
-  g.path([[1334, 306], [1324, 319], [1315, 349], [1311, mid], [1315, 433], [1324, 463], [1334, 476]], P.white, 2.5, exp, true);
-  g.path([[1645, 306], [1655, 319], [1664, 349], [1668, mid], [1664, 433], [1655, 463], [1645, 476]], P.white, 2.5, exp, true);
-  ink(g, '−ln p(D)', 1490, 340, 53, numerator, 'center', P.white, 'formula');
-  g.line([1363, mid, 1617, mid], P.gold, 2.7, divide, false, true);
-  ink(g, 'n', 1490, 444, 46, divide, 'center', P.gold, 'formula');
+  const numerator = mix(.52, 1, neg), mid = 391, ppl = on(b, 'ppl');
+  g.rect([1008, 294, 678, 194], P.blue, 1.5, mix(.35, .85, Math.max(neg, divide, exp)), true);
+  g.tex('\\operatorname{PPL}(D) =', 1028, mid, 36, 'formula', {align: 'left', color: P.white, a: ppl, write: ppl});
+  g.tex(`\\exp\\!\\left(\\frac{-\\ln p(D)}{\\textcolor{${P.gold}}{n}}\\right)`, 1468, mid, 42, 'formula', {
+    align: 'center', color: P.white, a: numerator, write: mix(.45, 1, Math.max(divide * .5, exp)),
+  });
   ink(g, '取指数得困惑度越低越佳 · PPL = exp(−ln p(D)/n)', 1699, 223, 30,
     on(b, 'exponentiate') * until(b, 'classic'), 'right');
   ink(g, 'Lower is better', 1489, 571, 34, on(b, 'lower'), 'center', P.green);
