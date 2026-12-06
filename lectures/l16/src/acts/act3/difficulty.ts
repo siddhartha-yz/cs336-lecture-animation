@@ -15,7 +15,7 @@ export const bernoulli: Draw = (g,b) => {
   g.line([left+width,floor,left+width,top],P.coral,2.5,1,true,true);
   g.line([left,floor,left+width,floor],P.axis,2);
   text(g,'Var',left-91,top,26,P.green);
-  text(g,'1/σ',left+width+92,top,26,P.coral);
+  g.tex('\\frac{1}{\\sigma}', left + width + 92, top, 24, 'formula', {color: P.coral});
   for (const value of [0,.25]) {
     const y = floor-1136*value;
     g.line([left-8,y,left,y],P.green,2);
@@ -60,7 +60,7 @@ export const outlier: Draw = (g,b) => {
       const success = i===2 || (mid && j===6);
       g.data([x-12,350,24,24],success?P.green:P.coral,mid?mix(.48,1,lucky):mix(.60,1,same));
     }
-    text(g,mid?'R_i − μ ≠ 0':'R_i − μ = 0',cx,424,32,mid?P.gold:P.white,mid?lucky:zero);
+    g.tex(mid ? 'R_i - \\mu \\ne 0' : 'R_i - \\mu = 0', cx, 424, 32, 'formula', {color: mid ? P.gold : P.white, a: mid ? lucky : zero});
     const y = 626;
     g.line([cx-169,y,cx+169,y],P.axis,2);
     if(mid) {
@@ -72,7 +72,7 @@ export const outlier: Draw = (g,b) => {
       }
     } else {
       for(let j=0;j<8;j++) g.dot(cx-151+43*j,y,3,P.axis,1,true);
-      text(g,'∇ = 0',cx,536,37,P.gloss,zero);
+      g.tex('\\nabla = 0', cx, 536, 36, 'formula', {color: P.gloss, a: zero});
     }
   });
   // A magnified negative outlier has the same size and opposite sign.

@@ -1,4 +1,5 @@
 import {Clock, Stage, P, cue, field, ink, mix, ramp, tile, trace, tick, type Point} from './ink';
+import {texWithGloss} from '../../instruments';
 
 export function bill(g:Stage,b:Clock) {
   const load=cue(b,'hour',120), short=cue(b,'five',62);
@@ -58,7 +59,7 @@ export function geometry(g:Stage,b:Clock) {
 export function reward(g:Stage,b:Clock) {
   const formula=cue(b,'lambda'), pos=cue(b,'range',98), neg=cue(b,'wrong',98);
   ink(g,'Kimi §2.3.3',457,163,33,P.lightCyan);
-  ink(g,'λ = 0.5 − (L − L_min)/(L_max − L_min)',1180,163,33,P.white,formula,'formula');
+  g.tex('\\lambda = 0.5 - \\frac{L - L_{\\min}}{L_{\\max} - L_{\\min}}', 1180, 163, 28, 'formula', {color: P.white, a: formula, write: formula});
   const l=360,r=1584,m=(l+r)/2,y=473,h=162;
   g.line([l,245,l,701],P.gloss,2,1,false,true);
   g.line([l-19,y,r+81,y],P.gloss,2,1,true,true);
@@ -67,13 +68,13 @@ export function reward(g:Stage,b:Clock) {
     g.line([l-9,yy,l+9,yy],P.white,2);
     ink(g,label,l-66,yy,27,P.gloss,1,'number');
   }
-  for(const [x,label] of [[l,'L_min'],[m,'(L_min + L_max)/2'],[r,'L_max']] as const){
+  for(const [x,label] of [[l,'L_{\\min}'],[m,'\\frac{L_{\\min} + L_{\\max}}{2}'],[r,'L_{\\max}']] as const){
     g.line([x,690,x,701],P.gloss,2);
-    ink(g,label,x,737,26);
+    g.tex(label, x, 737, 23, 'formula', {color: P.white});
   }
   g.line([m,285,m,616],P.axis,2,1,false,true,true);
   g.line([m,666,m,692],P.axis,2,1,false,true,true);
-  ink(g,'中点归零 · Midpoint (L_min+L_max)/2',m,241,24,P.gold,cue(b,'mid'));
+  texWithGloss(g, '中点归零 · Midpoint', '\\frac{L_{\\min} + L_{\\max}}{2}', m, 241, 24, {glossColor: P.gold, texColor: P.gold, a: cue(b, 'mid'), texSize: 20});
   ink(g,'区间中点，非样本均值',m,641,21,P.gold,cue(b,'mid'));
   // A thicker green underlay preserves both branches on their exactly
   // coincident negative half. Their zero crossing is at the range midpoint.

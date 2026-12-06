@@ -1,4 +1,5 @@
 import {Clock,Stage,P,on,mix,text,anchor,arrow,axes,trace,packet,type XY} from './ink';
+import {texWithGloss} from '../../instruments';
 
 export function voting(g:Stage,b:Clock){
   text(g,'R1 Table 2   /   AIME 2024',960,139,34);
@@ -48,12 +49,12 @@ export function proof(g:Stage,b:Clock){
   trace(g,313,617,513,217,lengthTrend,mix(.13,1,growth),P.lightCyan);
   text(g,'训练步数',568,659,23,P.gloss);
   text(g,'R1-Zero   /   Table 3',1340,283,32);
-  text(g,'√(a − √(a + x)) = x',1332,372,40,P.white,1,'formula');
-  text(g,'a > 1',1332,428,27,P.gloss,1,'formula');
+  g.tex('\\sqrt{a - \\sqrt{a + x}} = x', 1332, 372, 36, 'formula', {color: P.white});
+  g.tex('a > 1', 1332, 428, 27, 'formula', {color: P.gloss});
   g.line([1031,469,1648,469],P.axis,1.6);
-  text(g,'√(a + x) = a − x²',1294,528,30,P.white,1,'formula');
+  g.tex('\\sqrt{a + x} = a - x^2', 1294, 528, 30, 'formula', {color: P.white});
   text(g,'Wait',1110,631,45,P.gold,wait);
-  text(g,'a − x² ≥ 0 ?',1408,631,33,P.lightCyan,recheck,'formula');
+  g.tex('a - x^2 \\ge 0\\; ?', 1408, 631, 32, 'formula', {color: P.lightCyan, a: recheck});
   const back:XY[]=[[1570,627],[1618,627],[1618,527],[1535,527]];
   arrow(g,back,P.gold,recheck);packet(g,back,recheck,P.gold);
   anchor(g,'科学验真 · Check Causality',960,781,31);
@@ -67,13 +68,13 @@ export function reconsider(g:Stage,b:Clock){
   g.glass([220,232,652,470],P.purple);
   text(g,'GRPO 长度归一化',546,295,31);
   // Same negative numerator, spread over more tokens: weaker penalty per token.
-  text(g,'Aᵢ < 0',546,362,31,P.purple,1,'formula');
+  g.tex('A_i < 0', 546, 362, 31, 'formula', {color: P.purple});
   for(let row=0;row<2;row++){
     const y=437+94*row,n=row?10:5;
     for(let i=0;i<n;i++)g.data([302+i*41,y,34,row?19:38],P.purple);
     text(g,row?'长答':'短答',789,y+15,24,P.gloss);
   }
-  text(g,'每个 token 的系数   Aᵢ / Lᵢ',546,638,28,P.white,mix(.6,1,bias),'formula');
+  texWithGloss(g, '每个 token 的系数', '\\frac{A_i}{L_i}', 546, 638, 28, {glossColor: P.white, texColor: P.white, a: mix(.6, 1, bias), texSize: 24});
   const left=944,right=1700;
   g.glass([left,232,right-left,470],P.green);
   text(g,'DeepSeek-V3-Base',1322,295,34);

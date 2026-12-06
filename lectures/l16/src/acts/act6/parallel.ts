@@ -1,4 +1,5 @@
 import {Clock, Stage, P, clamp, curve, label, mix, node, on, packet, span, type XY} from './ink';
+import {texWithGloss} from '../../instruments';
 
 export function lastRollout(g: Stage, b: Clock) {
   const x = 440, end = 1590;
@@ -7,7 +8,7 @@ export function lastRollout(g: Stage, b: Clock) {
   const idle = on(b, 'finish', 92), fence = on(b, 'sync', 75);
   g.glass([230, 218, 1460, 455], P.blue);
   label(g, '同步采样批次', 276, 158, 35, P.white, 1, 'anchor', 'left');
-  label(g, '同步栅栏 · T_batch = max_i T_i', end, 158, 27, P.gold, fence, 'formula', 'right');
+  texWithGloss(g, '同步栅栏 ·', 'T_{\\text{batch}} = \\max_i T_i', end, 158, 27, {align: 'right', glossColor: P.gold, texColor: P.gold, a: fence});
   // One elapsed-time cursor, eight different finishing times. All shaded
   // intervals end at the cursor, including while the longest job is running.
   const durations = [.20, .32, .24, .37, .29, .19, .34, 1];
@@ -89,8 +90,8 @@ export function staleness(g: Stage, b: Clock) {
   label(g, '采样与更新使用相同权重', 465, 359, 23, P.green);
   label(g, '策略版本', 1455, 293, 28);
   const gap = mix(0, 140, slide);
-  label(g, 'π_old', 1350, 365, 27, P.gloss, 1, 'formula');
-  label(g, 'π_θ', 1560, 365, 27, P.white, 1, 'formula');
+  g.tex('\\pi_{\\text{old}}', 1350, 365, 28, 'formula', {color: P.gloss});
+  g.tex('\\pi_\\theta', 1560, 365, 28, 'formula', {color: P.white});
   g.line([1455 - gap / 2, 365, 1455 + gap / 2, 365], P.coral, 5, slide);
   node(g, 1455 - gap / 2, 365, P.green);
   node(g, 1455 + gap / 2, 365, P.coral, slide);

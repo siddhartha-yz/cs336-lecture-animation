@@ -7,13 +7,14 @@ export function exciseCritic(g: Stage, b: Clock) {
   anchor(g,'预期对比 · Expected 5 vs. Got 6',1350,179,P.lightCyan);
   g.glass([232,235,624,400],P.blue);
   cell(g,'PPO',344,325,132,76,P.blue);
-  cell(g,'πθ',744,325,136,76,P.green);
+  g.glass([744-68,325-38,136,76],P.green);
+  g.tex('\\pi_\\theta', 744, 325, 38, 'formula', {color: P.white});
   wire(g,[[411,325],[675,325]],P.cyan,on(b,'policy',86));
   g.dot(539,325,8,P.white);
   g.line([539,325,539,mix(438,373,cut)],P.purple,4);
   const cy = mix(493,555,cut), opacity = mix(1,.28,cut);
   g.glass([365,cy-49,348,98],P.purple,opacity);
-  label(g,'V(q)',613,cy,37,P.purple,opacity);
+  g.tex('V(q)', 613, cy, 36, 'formula', {color: P.purple, a: opacity});
   // A miniature critic with two weight layers is removed as a unit.
   for (const dy of [-23,0,23]) for (const out of [-15,15]) {
     g.line([413,cy+dy,486,cy+out],P.purple,2,opacity);
@@ -73,7 +74,7 @@ export function peerFan(g: Stage, b: Clock) {
   g.line([286,bottom+1,1657,bottom+1],P.axis,2);
   const y=bottom-average;
   g.line([304,y,mix(304,1656,mean),y],P.white,2,mean,false,true,true);
-  label(g,'μ',1699,y,37,P.white,mean);
+  g.tex('\\mu', 1699, y, 36, 'formula', {color: P.white, a: mean});
   g.path([[310,targetY],[289,targetY],[289,y],[310,y]],P.green,4,on(b,'advantage'),true);
   anchor(g,'组内均线 · Group Mean μ',864,733,P.lightCyan,mean);
   anchor(g,'实证基线 · Empirical Baseline',1421,733,P.green,on(b,'advantage'));
@@ -84,18 +85,19 @@ export function promptGroups(g: Stage, b: Clock) {
   const centers=[478,960,1442], groups=on(b,'group'), pooling=on(b,'pool');
   for(let i=0;i<3;i++){
     const cx=centers[i];
-    cell(g,['q₁','q₂','q₃'][i],cx,232,146,75,P.blue,40);
+    g.glass([cx-73,232-37.5,146,75],P.blue);
+    g.tex(['q_1','q_2','q_3'][i], cx, 232, 38, 'formula', {color: P.white});
     g.glass([cx-200,307,400,282],P.cyan,mix(.64,1,groups));
-    const labels=['o₁','o₂','…','o_G'];
+    const labels=['o_1','o_2','\\dots','o_G'];
     labels.forEach((name,j)=>{
       const x=cx+(j-1.5)*90;
       const h=21+(i*3+j*2)%5*9, sampled=on(b,'sample',70,j*6);
-      if(j===2){label(g,name,x,442,34,P.gloss);return;}
+      if(j===2){g.tex(name, x, 442, 32, 'formula', {color: P.gloss});return;}
       wire(g,[[cx,270],[cx,287],[x,318],[x,370]],P.blue,sampled);
       for(let k=0;k<3;k++) tile(g,x,387+k*(h/2),45,11,P.cyan,mix(.30,1,sampled));
-      label(g,name,x,495,26);
+      g.tex(name, x, 495, 26, 'formula', {color: P.white});
     });
-    label(g,'R₁  …  R_G',cx,548,27,P.gold,on(b,'rewards'));
+    g.tex('R_1 \\; \\dots \\; R_G', cx, 548, 27, 'formula', {color: P.gold, a: on(b, 'rewards')});
   }
   for(let i=0;i<2;i++){
     const x=(centers[i]+centers[i+1])/2;
@@ -105,6 +107,6 @@ export function promptGroups(g: Stage, b: Clock) {
   anchor(g,'拒绝混均 · No Cross-Prompt Pool',475,657,P.coral,pooling);
   anchor(g,'组内求均 · Outer Group Average',1275,657,P.gold,on(b,'average'));
   label(g,'DeepSeekMath   Eq. 3',486,745,27,P.gloss);
-  label(g,'(1/G) Σᵢ  (1/Lᵢ) Σₜ',1275,745,45,P.white,on(b,'average'));
+  g.tex('\\frac{1}{G}\\sum_i \\frac{1}{L_i}\\sum_t', 1275, 745, 34, 'formula', {color: P.white, a: on(b, 'average'), write: on(b, 'average')});
 }
 

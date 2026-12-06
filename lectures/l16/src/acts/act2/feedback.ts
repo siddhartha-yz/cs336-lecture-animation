@@ -13,23 +13,25 @@ export function blueprint(g: Stage, b: Clock) {
     tile(g,342,y,19,19,i===4?P.green:P.cyan,mix(.36,1,active));
     cell(g,step,556,y,288,53,P.blue,26,mix(.58,1,active));
   });
-  cell(g,'Aᵢ',1311,264,136,76,P.gold,43);
+  g.glass([1311-68,264-38,136,76],P.gold);
+  g.tex('A_i', 1311, 264, 42, 'formula', {color: P.white});
   const xs=[1009,1160,1311,1462,1613], broadcast=on(b,'broadcast',65);
   g.line([1311,303,1311,359],P.gold,3,broadcast);
   xs.forEach((x,i)=>{
     wire(g,[[1311,359],[x,359],[x,413]],P.gold,on(b,'broadcast',99,i*5),broadcast);
-    cell(g,'t'+(i+1),x,451,98,70,P.cyan,28);
+    g.glass([x-49,451-35,98,70],P.cyan);
+    g.tex(`t_${i+1}`, x, 451, 28, 'formula', {color: P.white});
     tile(g,x,510,56,11,P.green,on(b,'tokens',52,i*5));
   });
-  label(g,'log πθ(y | x) = Σₜ log πθ(yₜ | x, y<ₜ)',1310,575,30,P.lightCyan,on(b,'sum'));
+  g.tex('\\log \\pi_\\theta(y \\mid x) = \\sum_t \\log \\pi_\\theta(y_t \\mid x, y_{<t})', 1310, 575, 27, 'formula', {color: P.lightCyan, a: on(b, 'sum'), write: on(b, 'sum')});
   anchor(g,'精准停梯 · Stop-Grad Targets',1312,653,P.coral);
-  ['Rᵢ','μ, σ','π_old'].forEach((name,i)=>{
+  ['R_i','\\mu,\\;\\sigma','\\pi_{\\text{old}}'].forEach((name,i)=>{
     const x=1081+i*228, stop=on(b,['rewardLock','statLock','oldLock'][i]);
     const shield:Point[]=[[x-79,704],[x+79,704],[x+69,771],[x,797],[x-69,771],[x-79,704]];
     g.path(shield,P.coral,3,mix(.36,1,stop),true);
-    label(g,name,x,741,29,P.white,mix(.58,1,stop));
+    g.tex(name, x, 741, 29, 'formula', {color: P.white, a: mix(.58, 1, stop)});
   });
-  label(g,'stop_grad',522,781,30,P.coral,on(b,'rewardLock'));
+  g.text('stop_grad', 522, 781, 30, 'formula', {color: P.coral, a: on(b, 'rewardLock'), font: 'mono'});
 }
 
 export function filterOrPush(g: Stage, b: Clock) {
@@ -60,7 +62,8 @@ export function filterOrPush(g: Stage, b: Clock) {
   cell(g,'错误解',1100,544,153,66,P.coral,26);
   wire(g,[[1178,395],[1224,395],[1263,449]],P.green,on(b,'negative',79));
   wire(g,[[1178,544],[1224,544],[1263,493]],P.coral,on(b,'negative',79));
-  cell(g,'∇θ',1324,471,121,108,P.blue,42);
+  g.glass([1324-60.5,471-54,121,108],P.blue);
+  g.tex('\\nabla_\\theta', 1324, 471, 42, 'formula', {color: P.white});
   const active=on(b,'negative',70);
   for (const sign of [-1,1]) {
     const c=sign===-1?P.green:P.coral, y=471+sign*48;
@@ -89,8 +92,8 @@ export function gradePlacement(g: Stage, b: Clock) {
     }
     if(i<2)wire(g,[[xs[2],204],[x,204],[x,229]],P.gold,on(b,'broadcast',83,(1-i)*12),back);
     g.line([x+61,554,x+61,602],P.lightCyan,2,grades);
-    label(g,['z₁','z₂','z₃'][i],x+61,636,32,P.lightCyan,grades);
-    label(g,['z₁ + z₂ + z₃','z₂ + z₃','z₃'][i],x,738,33,P.gold,on(b,'future',65,(2-i)*8));
+    g.tex(['z_1','z_2','z_3'][i], x + 61, 636, 32, 'formula', {color: P.lightCyan, a: grades});
+    g.tex(['z_1 + z_2 + z_3','z_2 + z_3','z_3'][i], x, 738, 32, 'formula', {color: P.gold, a: on(b, 'future', 65, (2 - i) * 8)});
   });
   label(g,'末步评分',1472,136,27,P.green,endScore);
   g.path([[1460,202],[1470,213],[1493,183]],P.green,5,endScore,true);

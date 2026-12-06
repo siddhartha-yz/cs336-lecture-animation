@@ -1,4 +1,5 @@
 import {anchor, axes, bracket, cue, mix, P, tag, text, trace, type Draw} from './ink';
+import {texWithGloss} from '../../instruments';
 
 // The same mean-gradient vector is the center of both clouds.
 export const contract: Draw = (g, b) => {
@@ -36,12 +37,12 @@ export const zeroBias: Draw = (g, b) => {
   const collect = cue(b,'probability',100), zero = cue(b,'zero',72);
   anchor(g,'提出常数 · Pull Out b(x)',480,174);
   g.glass([234,239,1452,126],P.blue);
-  text(g,'E_y[ b(x) ∇ log π(y|x) ]',534,301,39);
-  text(g,'=',818,301,38);
+  g.tex('\\mathbb{E}_y[b(x)\\nabla\\log\\pi(y\\mid x)]', 534, 301, 36, 'formula', {color: P.white});
+  g.tex('=', 818, 301, 38, 'formula', {color: P.white});
   // Carry the factor across the summation sign, leaving its operand in place.
-  text(g,'Σ_y',mix(915,1065,pull),301,42);
-  text(g,'b(x)',mix(1034,926,pull),301,40,P.cyan);
-  text(g,'π(y|x) ∇ log π(y|x)',1354,301,38);
+  g.tex('\\sum_y', mix(915, 1065, pull), 301, 34, 'formula', {color: P.white});
+  g.tex('b(x)', mix(1034, 926, pull), 301, 38, 'formula', {color: P.cyan});
+  g.tex('\\pi(y\\mid x)\\nabla\\log\\pi(y\\mid x)', 1354, 301, 34, 'formula', {color: P.white});
   const mass = [0.16,0.26,0.36,0.22], colors = [P.blue,P.lightCyan,P.cyan,P.gold];
   anchor(g,'概率归一 · Sum of π Equals 1',573,446);
   let left = 279;
@@ -52,37 +53,37 @@ export const zeroBias: Draw = (g, b) => {
     left += 600*v;
   });
   bracket(g,279,879,633,13,P.gold,collect);
-  text(g,'Σ_y π(y|x) = 1',579,689,34,P.gold,collect);
+  g.tex('\\sum_y \\pi(y \\mid x) = 1', 579, 689, 30, 'formula', {color: P.gold, a: collect});
   g.line([949,418,949,729],P.axis,2);
   anchor(g,'零偏恒等 · Exact Zero Bias',1301,446);
-  text(g,'b(x) Σ_y ∇π(y|x)',1301,524,37,P.lightCyan,identity*(1-collect));
-  text(g,'b(x) ∇ Σ_y π(y|x)',1301,524,37,P.lightCyan,collect);
+  g.tex('b(x)\\sum_y \\nabla\\pi(y \\mid x)', 1301, 524, 32, 'formula', {color: P.lightCyan, a: identity * (1 - collect)});
+  g.tex('b(x)\\nabla\\sum_y \\pi(y \\mid x)', 1301, 524, 32, 'formula', {color: P.lightCyan, a: collect});
   g.glass([1047,583,505,113],P.green);
-  text(g,'b(x) · ∇(1) = 0',1301,639,42,P.white,zero);
+  g.tex('b(x) \\cdot \\nabla(1) = 0', 1301, 639, 40, 'formula', {color: P.white, a: zero, write: zero});
 };
 
 export const finiteGroup: Draw = (g,b) => {
   const own = cue(b,'own',75), split = cue(b,'split',160), factor = cue(b,'factor',110);
   const harmless = cue(b,'harmless',90);
-  anchor(g,'留一拆分 · Leave-One-Out μ_(−i)',575,169);
+  texWithGloss(g, '留一拆分 · Leave-One-Out', '\\mu_{(-i)}', 575, 169, 25, {glossColor: P.white, texColor: P.lightCyan, texSize: 27});
   g.glass([234,235,795,304],P.blue);
   text(g,'同题独立采样 · G',630,287,30);
   const colors = [P.gold,P.cyan,P.blue,P.lightCyan];
-  ['R_i','R_j','…','R_k'].forEach((r,i) => {
+  ['R_i','R_j','\\dots','R_k'].forEach((r,i) => {
     const x = 336+i*177+(i===0?-23:12)*split;
     g.data([x-46,382,92,28],colors[i]);
-    text(g,r,x,347,30);
+    g.tex(r, x, 347, 30, 'formula', {color: P.white});
   });
   g.line([422,322,422,441],P.gold,2.5,own,false,true,true);
   bracket(g,462,953,448,16,P.lightCyan,split);
-  text(g,'(G − 1) μ_(−i)',704,494,30,P.lightCyan,split);
+  g.tex('(G - 1)\\,\\mu_{(-i)}', 704, 494, 30, 'formula', {color: P.lightCyan, a: split});
   g.line([1063,244,1063,530],P.axis,2);
-  anchor(g,'固定倍率 · Constant (G−1)/G',1376,169);
+  texWithGloss(g, '固定倍率 · Constant', '\\frac{G-1}{G}', 1376, 169, 25, {glossColor: P.white, texColor: P.gold, texSize: 22});
   g.glass([1103,235,577,304],P.gold);
-  text(g,'G μ = R_i + (G − 1) μ_(−i)',1392,326,34,P.white,split);
-  text(g,'R_i − μ =',1219,444,30);
-  text(g,'(G−1)/G',1371,444,31,P.gold,factor);
-  text(g,'(R_i − μ_(−i))',1546,444,32,P.lightCyan,split);
+  g.tex('G\\mu = R_i + (G - 1)\\,\\mu_{(-i)}', 1392, 326, 32, 'formula', {color: P.white, a: split});
+  g.tex('R_i - \\mu =', 1219, 444, 28, 'formula', {color: P.white});
+  g.tex('\\frac{G-1}{G}', 1371, 444, 26, 'formula', {color: P.gold, a: factor});
+  g.tex('(R_i - \\mu_{(-i)})', 1546, 444, 30, 'formula', {color: P.lightCyan, a: split});
   g.line([234,599,1680,599],P.axis,1.5);
   anchor(g,'非真偏差 · Harmless Scaling',648,679);
   // Common origin, parallel reference vectors. Only the magnitude changes.

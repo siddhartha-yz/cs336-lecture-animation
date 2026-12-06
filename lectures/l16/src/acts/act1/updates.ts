@@ -6,18 +6,12 @@ export function reinforce(g: Stage, b: Clock) {
   anchor(g,'核心恒等式 · REINFORCE Identity',960,186,36);
   g.path([[323,492],[323,408],[266,408],[266,377]],P.blue,2,.72,true);
   g.glass([242,248,1436,128],P.blue,.75+.25*identity);
-  // Position the parameter / distribution subscripts below their own operators.
-  const base=310, sub=331;
-  const term=(s:string,x:number)=>ink(g,s,x,base,51);
-  const index=(s:string,x:number)=>ink(g,s,x,sub,26,P.lightCyan);
-  term('∇',475); index('θ',504); term('E',544); index('π',570);
-  term('[R]',642); term('=',751); term('E',836); index('π',860);
-  term('[',907); ink(g,'R',960,base,52,P.gold,.7+.3*weight);
-  term('·',1016); term('∇',1073); index('θ',1100); term('log',1176);
-  term('π',1266); index('θ',1292); term('(y | x)]',1400);
-  g.line([935,351,985,351],P.gold,3,weight);
+  g.tex(
+    `\\nabla_{\\textcolor{${P.lightCyan}}{\\theta}}\\,\\mathbb{E}_{\\textcolor{${P.lightCyan}}{\\pi}}[R] = \\mathbb{E}_{\\textcolor{${P.lightCyan}}{\\pi}}\\![\\textcolor{${P.gold}}{R} \\cdot \\nabla_{\\textcolor{${P.lightCyan}}{\\theta}} \\log \\pi_{\\textcolor{${P.lightCyan}}{\\theta}}(y \\mid x)]`,
+    960, 312, 46, 'formula', {color: P.white, a: .75 + .25 * identity, write: mix(.45, 1, identity)},
+  );
   g.glass([244,493,201,106],P.cyan);
-  ink(g,'πθ',344,546,48,P.lightCyan);
+  g.tex('\\pi_\\theta', 344, 546, 48, 'formula', {color: P.lightCyan});
   const ys=[469,622];
   for (let i=0;i<2;i++) {
     const y=ys[i], col=i?P.coral:P.green, sign=i?neg:pos;
@@ -26,7 +20,7 @@ export function reinforce(g: Stage, b: Clock) {
     for(let j=0;j<6;j++) tile(g,640+j*43,y,31,32,col,.55+.45*sample);
     g.line([902,y,982,y],col,3,.9,true);
     g.glass([1006,y-31,159,62],col,.72+.28*sign);
-    ink(g,i?'R < 0':'R > 0',1086,y,28,col);
+    g.tex(i ? 'R < 0' : 'R > 0', 1086, y, 28, 'formula', {color: col});
     g.line([1188,y,1293,y],col,2,1,true);
     // Same score gradient, opposite displacement in log probability.
     const endY=y+(i?1:-1)*mix(20,63,sign);

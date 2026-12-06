@@ -5,6 +5,7 @@ import {H,W,type Shot} from './timeline';
 import {fontFaces} from './fonts.mjs';
 import {subtitleAt} from './captions';
 import {clamp, type Pose,type Text} from './stage';
+import {paintTex} from './tex';
 
 const fonts={
   symbol:'"Film Symbol", "Film Globe", "Film Mono", sans-serif',
@@ -93,6 +94,7 @@ export function paint(g:CanvasRenderingContext2D,poses:Pose[],width:number,heigh
     }
     for(const m of p.marks){
       if(m.kind==='text'){g.globalAlpha=1;text(g,m);continue;}
+      if(m.kind==='tex'){g.globalAlpha=1;paintTex(g,m);continue;}
       if(m.kind==='plate'){
         const image=images.get(m.id);
         if(!image)throw Error('Undeclared artwork: '+m.id);

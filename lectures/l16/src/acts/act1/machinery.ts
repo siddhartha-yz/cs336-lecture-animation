@@ -1,4 +1,5 @@
 import {Stage, Clock, P, mix, ease, on, span, ink, anchor, tile, pulse, lock, trace, type Point} from './ink';
+import {texWithGloss} from '../../instruments';
 
 export function policies(g: Stage, b: Clock) {
   const details=on(b,'details',90), jitter=on(b,'scores',60);
@@ -31,12 +32,12 @@ export function policies(g: Stage, b: Clock) {
   const slider=mix(1092,1282,snap);
   g.line([1057,464,1309,464],P.cyan,3);
   tile(g,slider,464,43,44,P.cyan);
-  ink(g,'ρ = πθ / πold',1463,465,29,P.white);
-  anchor(g,'采样快照 · Snapshot π_old',1191,401,22);
+  g.tex('\\rho = \\frac{\\pi_\\theta}{\\pi_{\\text{old}}}', 1463, 465, 28, 'formula', {color: P.white});
+  texWithGloss(g, '采样快照 · Snapshot', '\\pi_{\\text{old}}', 1191, 401, 22, {glossColor: P.white, texColor: P.lightCyan, texSize: 23});
   g.line([1057,589,1309,589],P.blue,3);
   lock(g,1092,584,P.blue,.74+.26*frozen);
-  ink(g,'KL(πθ ‖ πref)',1463,588,29,P.white);
-  anchor(g,'冻结锚点 · Frozen π_ref',1183,530,22);
+  g.tex('\\operatorname{KL}(\\pi_\\theta \\parallel \\pi_{\\text{ref}})', 1463, 588, 28, 'formula', {color: P.white});
+  texWithGloss(g, '冻结锚点 · Frozen', '\\pi_{\\text{ref}}', 1183, 530, 22, {glossColor: P.white, texColor: P.lightCyan, texSize: 23});
   g.path([[1584,704],[1584,745],[1012,745],[1012,722]],P.cyan,2,.5+.5*outer,true);
   pulse(g,[1553,745],[1035,745],b.frame,P.cyan,outer);
 }
@@ -56,11 +57,11 @@ export function critic(g: Stage, b: Clock) {
     g.line([x,254,x,269],P.gold,2,a);
   }
   anchor(g,'评论家双职 · Critic Dual Role',960,406,31,.68+.32*dual);
-  const boxes=[{x:475,title:'价值预测',detail:'V(sₜ) → Aₜ'},{x:1445,title:'回报回归',detail:'V(sₜ) ← Gₜ'}];
+  const boxes=[{x:475,title:'价值预测',detail:'V(s_t) \\to A_t'},{x:1445,title:'回报回归',detail:'V(s_t) \\leftarrow G_t'}];
   for(const {x,title,detail} of boxes) {
     g.glass([x-180,414,360,149],P.purple,.63+.37*dual);
     ink(g,title,x,458,32);
-    ink(g,detail,x,519,32,P.purple,.72+.28*dual);
+    g.tex(detail, x, 519, 32, 'formula', {color: P.purple, a: .72 + .28 * dual});
   }
   g.path([[475,413],[475,366],[737,366],[737,331]],P.purple,2.5,.63+.37*estimate,true);
   g.line([737,366,737,333],P.purple,2.5,1,true);
@@ -69,8 +70,8 @@ export function critic(g: Stage, b: Clock) {
   // Prefixes travel out of the left bank; realized return leaves the right bank.
   g.line([475,637,475,580],P.lightCyan,3,.66+.34*estimate,true);
   pulse(g,[475,632],[475,579],b.frame,P.lightCyan,estimate);
-  ink(g,'前缀 sₜ',594,607,24,P.lightCyan);
-  ink(g,'回报 Gₜ',1321,607,24,P.purple);
+  texWithGloss(g, '前缀', 's_t', 594, 607, 24, {glossColor: P.lightCyan, texColor: P.lightCyan});
+  texWithGloss(g, '回报', 'G_t', 1321, 607, 24, {glossColor: P.purple, texColor: P.purple});
   g.glass([250,647,1420,111],P.cyan,.65+.35*buffer);
   anchor(g,'经验缓存 · Experience Buffer',518,703,25);
   for(let r=0;r<3;r++) for(let c=0;c<12-r*2;c++)
@@ -82,7 +83,7 @@ export function sampledKL(g: Stage, b: Clock) {
   const diverge=span(b,'blow','finicky'), individual=on(b,'negative',68);
   anchor(g,'采样对数差 · Sampled Log-Ratio d',740,191,34);
   g.glass([379,215,672,88],P.blue,.73);
-  ink(g,'d = log π − log πref' ,715,261,35,P.lightCyan);
+  g.tex('d = \\log \\pi - \\log \\pi_{\\text{ref}}', 715, 261, 34, 'formula', {color: P.lightCyan});
   const zero=661, base=634, pitch=62;
   const heights=[28,54,91,139,191,235,207,141,87,43,22];
   g.line([264,base,1082,base],P.axis,2,1,true,true);
@@ -131,23 +132,23 @@ export function returns(g: Stage, b: Clock) {
   const reduced=on(b,'return',57);
   anchor(g,'广义优势 · GAE γ = λ = 1',640,169,32);
   g.glass([249,207,905,95],P.blue,.67);
-  ink(g,'δₜ = rₜ + γV(sₜ₊₁) − V(sₜ)',711,255,42);
-  ink(g,'Σ (γλ)ˡ δₜ₊ₗ',1442,254,36,P.lightCyan,1-set);
-  ink(g,'γ = λ = 1',1442,254,36,P.gold,set);
+  g.tex('\\delta_t = r_t + \\gamma V(s_{t+1}) - V(s_t)', 711, 255, 38, 'formula', {color: P.white});
+  g.tex('\\sum_l (\\gamma\\lambda)^l \\delta_{t+l}', 1442, 254, 34, 'formula', {color: P.lightCyan, a: 1 - set});
+  g.tex('\\gamma = \\lambda = 1', 1442, 254, 36, 'formula', {color: P.gold, a: set});
   g.glass([246,323,1428,132],P.blue);
   // Adjacent columns are successive residuals. Keep the outer value and rewards;
   // only equal-and-opposite intermediate values meet at the cancellation point.
   const tokens=[
-    {s:'−V(sₜ)',x:376,c:P.lightCyan},{s:'+ rₜ',x:551,c:P.green},
-    {s:'+V(sₜ₊₁)',x:754,c:P.gold},{s:'−V(sₜ₊₁)',x:988,c:P.gold},
-    {s:'+ rₜ₊₁',x:1192,c:P.green},{s:'+ …',x:1498,c:P.gloss},
+    {s:'-V(s_t)',x:376,c:P.lightCyan},{s:'+ r_t',x:551,c:P.green},
+    {s:'+V(s_{t+1})',x:754,c:P.gold},{s:'-V(s_{t+1})',x:988,c:P.gold},
+    {s:'+ r_{t+1}',x:1192,c:P.green},{s:'+ \\dots',x:1498,c:P.gloss},
   ];
   tokens.forEach(({s,x,c},i)=>{
     const inner=i===2||i===3;
-    ink(g,s,inner?mix(x,872,cancel):x,389,37,c,1-(inner?cancel:reduced));
+    g.tex(s, inner ? mix(x, 872, cancel) : x, 389, 34, 'formula', {color: c, a: 1 - (inner ? cancel : reduced)});
   });
   g.line([809,388,936,388],P.gold,2,Math.sin(Math.PI*cancel));
-  ink(g,'Gₜ − V(sₜ)',956,389,47,P.green,reduced);
+  g.tex('G_t - V(s_t)', 956, 389, 44, 'formula', {color: P.green, a: reduced, write: reduced});
   anchor(g,'中间项对消 · Telescoping V(s)',946,513,29,.7+.3*cancel);
   trainingCurve(g,774,true,span(b,'healthy','climbs'));
   trainingCurve(g,1276,false,on(b,'kl',52));
