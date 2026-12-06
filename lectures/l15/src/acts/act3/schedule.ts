@@ -1,4 +1,4 @@
-import {mix} from '../../stage';
+import {ease, mix} from '../../stage';
 import {PALETTE as P} from '../../theme/palette';
 import {anchors, bead, cubic, curve, ink, on, tile, type Painter, type Point} from './drawing';
 
@@ -73,7 +73,8 @@ export const feedback: Painter = (g,b) => {
   anchors(g,b,[['returnPath','短尾消融结果反哺主预训 · Decay Ablations Guide Pretrain'],
     ['ablate','逐域剔除，比较实测贡献 · Rank Domain Utility Empirically'],
     ['next','迈入偏好与奖励优化新章 · Next: Enter RLHF World']]);
-  const close=on(b,'close',96), data=1-close;
+  const fadeOut=ease((b.frame-(b.row.cues.close+36))/40), data=1-fadeOut;
+  const gate=ease((b.frame-(b.row.cues.close+82))/48);
   const guide=on(b,'guide',100);
   ink(g,'Next pretraining mix',496,201,36,data);
   ink(g,'Decay ablations',1405,201,36,data);
@@ -105,12 +106,12 @@ export const feedback: Painter = (g,b) => {
   ink(g,'Rank domains by change in downstream score',1390,740,24,rank*data);
   ink(g,'Unsealed Meta court documents',926,810,29,on(b,'court')*data,P.white,'right');
   ink(g,'Domain ablations on book subsets',982,810,29,on(b,'books')*data,P.white,'left');
-  // The ledger clears as a split gate opens onto the next act.
+  // The ledger clears completely before the split gate enters onto the next act.
   const open=on(b,'enter',68), dx=142*open;
-  g.rect([269,242,1382,502],P.purple,2,close,true);
-  g.glass([309,281,651-dx,424],P.purple,close);
-  g.glass([960+dx,281,651-dx,424],P.purple,close);
-  ink(g,'Preferences',600-dx/2,491,44,close);
-  ink(g,'Rewards',1320+dx/2,491,44,close);
+  g.rect([269,242,1382,502],P.purple,2,gate,true);
+  g.glass([309,281,651-dx,424],P.purple,gate);
+  g.glass([960+dx,281,651-dx,424],P.purple,gate);
+  ink(g,'Preferences',600-dx/2,491,44,gate);
+  ink(g,'Rewards',1320+dx/2,491,44,gate);
   ink(g,'RLHF',960,491,55,open,P.gold);
 };
