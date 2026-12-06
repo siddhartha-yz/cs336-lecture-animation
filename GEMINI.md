@@ -24,9 +24,9 @@ Gemini Agent 担任 **总导演（一手来源精编）+ 声音全链路负责�
 1. **双源稿模式（`source_mode`）**：
    - **`"transcript"`（默认，有课堂录像/学术演讲视频）**：采集真实讲者口述原录留存于 `local/transcripts/<slug>/`，核心时间戳与原话锚点整理入 `intake/<slug>/transcript.md`，随堂代码/教材/论文用于精确核数。
    - **`"curated"`（无录像课程：经典数学/物理/生物/经济学教材章节、奠基论文或权威技术专著）**：以一手原著章节、定理推导与原始实验数据为骨架，`intake/<slug>/sources.md`（逐条列出原著页码/公式号/数据表）与 `storyboard.md` 必填，`transcript.md` 可选（可存放原著关键段落摘录），**严禁无依据 AI 空泛编造**。
-2. **双语声画与金标文字契约**：
-   - 默认 `audio_language: "en"` + `subtitle_language: "zh"` + `on_screen_terms: "bilingual"`。
-   - **1:1 逐句译全红线**：`narration.json` 的 `tts` 自然流畅（约 `145–170 wpm`，无分号、无括注、无源码下划线、无星号）；`sub` 必须 1:1 逐句完整译出全部英文句子与中段转折从句（`zh_chars / en_words >= 1.50`，代码密集镜 `>= 1.40`），严禁意译省略导致成片字幕拉伸冻结。
+2. **双语声画、解耦外挂字幕与金标文字契约**：
+   - 默认 `audio_language: "en"` + `subtitle_language: "zh"` + `on_screen_terms: "bilingual"`；**推荐新课程启用 `"subtitle_mode": "external"`（视频与字幕彻底解耦 + 翻译后置）**：写稿阶段只需锁英文 `tts`（可省略 `sub`），先录音频并用 Cloud STT `0.05s` 词钟与波形停顿切出时间锁定英文片段，最后一步由 `pipeline/subtitles.py build` 逐窗顺译导出 `.zh.srt` / `.en.srt` / `.zh.vtt` / `.ass` 并无损 `mov_text` 软封装入干净无硬字幕母片（底部 `y=890..1080` 始终保留净空）。
+   - **内嵌字幕 1:1 译全兼容红线**：若采用传统内嵌字幕模式，`narration.json` 的 `tts` 自然流畅（约 `145–170 wpm`，无分号、无括注、无源码下划线、无星号），`sub` 须 1:1 逐句完整译出（`zh_chars / en_words >= 1.50`，代码密集镜 `>= 1.40`）。
    - **提问镜问号锁（`--strict-gold`）**：仅 `kind: "question"` 提问镜允许含 `?` / `？`（口播后触发 `180f / 3.0s` 静默思考窗），一切非提问镜必须 `0` 问号，杜绝修辞反问误触或干扰思考节奏。
    - **`#345` 画面自然阿拉伯数字规范**：在 `storyboard.md` 与画面锚点规划阶段即统一使用阿拉伯数字（`0.98`、`7B`、`25%`、`372 TB`），不写 `零点九八`、`七 B`、`百分之二十五` 等生硬汉字拼数；跨幕暖纸卡 `.paper()` 间距须 `>= 5 分钟`。
    - **LaTeX 矢量公式与 3B1B `Write` / Cinema v3 规范（`[TEX-RAW]` / `[TEX-CJK]`）**：一切数学公式、分数、上下标、求和与根号统一使用 `g.tex(latex, ...)`（支持 `\textcolor{${P.cyan}}{...}` 分色联动与 `write` 3B1B 书写动画）与 `texWithGloss` 中英混排辅助，严禁在非 `mono` `g.text()` 中残留裸 ASCII 上下标或将汉字传入 `g.tex()`；三层门禁（`check-act-frames.ts` 逐帧运行时 + `lint-visuals.mjs` + `check_guardrails.py --strict-gold`）自动拦截违规（既往 CS336 `l01..l17` 豁免 `[TEX-RAW]` 以保持既有 OPEN PR 零冲突）。
@@ -85,5 +85,5 @@ Gemini Agent 担任 **总导演（一手来源精编）+ 声音全链路负责�
    - **亲眼看实拍 PNG**：核查每镜稳定帧与 `3.0s` 提问定格帧无撞字/溢框、箭尖与文字净空 `>= 18px`、无断词/残词、无 `#345` 汉字拼数、跨幕暖纸间距 `>= 5 分钟`。
    - **亲耳听接缝与提问窗音频**：用 `ffprobe` 校验 `1920x1080@60fps`、`start_time=0`、音画 0 漂移，实听跨幕接缝与 `3.0s` 思考窗前后无半句截断（`#449`）、无爆音且 BGM 克制清晰。
 3. **课程独立 Google Drive 交付与停审红线**：
-   - 终版合片通过后，用 `python3 pipeline/drive_folder.py <slug> --upload local/renders/<slug>/<slug>-40m-full-bgm.mp4` 上传至 `<COURSE>-Renders`；
+   - 终版无硬字幕合片通过后，先用 `pipeline/subtitles.py build <slug> --soft-mux <mp4>` 生成 `.zh.srt` / `.en.srt` / `.zh.vtt` 并无损软封装中英双轨，再用 `python3 pipeline/drive_folder.py <slug> --upload <mp4> --sidecars <zh.srt> <en.srt> <zh.vtt>` 上传/原地更新至 `<COURSE>-Renders`；
    - **所有整集最终 PR（`feat/<slug>-40m-scaffold` → `main`）必须保持 OPEN 并标 `stage:approved`**，向用户汇报审片结论与 Drive 链接，等待用户人工确认后再合并。

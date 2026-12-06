@@ -296,10 +296,12 @@ def check_question_mark_lock(intake_dir: Path, *, legacy: bool | None = None) ->
     if not nar_path.is_file():
         return []
     slug_name = intake_dir.name
+    subtitle_mode = ""
     if (intake_dir / "brief.json").is_file():
         try:
             b = json.loads((intake_dir / "brief.json").read_text(encoding="utf-8"))
             slug_name = str(b.get("id") or slug_name)
+            subtitle_mode = str(b.get("subtitle_mode") or "").strip().lower()
         except Exception:
             pass
     is_legacy = slug_name in LEGACY_PRE_L09_GOLD_EXEMPT if legacy is None else legacy
@@ -316,8 +318,12 @@ def check_question_mark_lock(intake_dir: Path, *, legacy: bool | None = None) ->
         tts = str(cue.get("tts", ""))
         sub = str(cue.get("sub", ""))
         if kind == "question":
-            if "?" not in sub and "？" not in sub:
-                errors.append(f"{nar_path} ({sid}): kind='question' 提问镜的 sub 必须包含问号")
+            if sub.strip():
+                if "?" not in sub and "？" not in sub:
+                    errors.append(f"{nar_path} ({sid}): kind='question' 提问镜的 sub 必须包含问号")
+            elif subtitle_mode == "external" or not sub.strip():
+                if "?" not in tts and "？" not in tts:
+                    errors.append(f"{nar_path} ({sid}): kind='question' 提问镜的 tts 必须包含问号")
         else:
             if "?" in tts or "？" in tts or "?" in sub or "？" in sub:
                 errors.append(
@@ -364,6 +370,13 @@ def check_cut_caption_coverage(
     wt_map: dict[str, list[dict]] = {}
     wt_sub_map: dict[str, list] = {}
     wt_is_stt = False
+    is_external_sub_mode = False
+    if intake_dir is not None and (intake_dir / "brief.json").is_file():
+        try:
+            b_meta = json.loads((intake_dir / "brief.json").read_text(encoding="utf-8"))
+            is_external_sub_mode = str(b_meta.get("subtitle_mode") or "").strip().lower() == "external"
+        except Exception:
+            pass
     if intake_dir is not None and (intake_dir / "narration.json").is_file():
         nar_rows = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
         nar_map = {row["id"]: row for row in nar_rows if isinstance(row, dict) and "id" in row}
@@ -395,7 +408,7 @@ def check_cut_caption_coverage(
             sid = scene.get("id", "<unknown>")
             caps = scene.get("captions") or []
             nar_row = nar_map.get(sid)
-            if nar_row and str(nar_row.get("sub", "")).strip():
+            if nar_row and str(nar_row.get("sub", "")).strip() and not (is_external_sub_mode and not caps):
                 if not caps:
                     errors.append(f"{cut_path} ({sid}): 字幕为空，但 narration.json 存在非空 sub")
                     continue
@@ -515,10 +528,17 @@ def check_narration_completeness(
         return errors, warnings
 
     nar = json.loads(nar_path.read_text(encoding="utf-8"))
+    is_external = (str(brief.get("subtitle_mode") or "").strip().lower() == "external") or (
+        isinstance(nar, list) and len(nar) > 0 and all(not str(c.get("sub") or "").strip() for c in nar if isinstance(c, dict))
+    )
     for cue in nar:
         sid = cue.get("id", "<unknown>")
         tts = str(cue.get("tts", "")).strip()
         sub = str(cue.get("sub", "")).strip()
+        if is_external and not sub:
+            if not tts:
+                errors.append(f"{nar_path} ({sid}): tts 不能为空")
+            continue
         if not tts or not sub:
             errors.append(f"{nar_path} ({sid}): tts 或 sub 不能为空")
             continue

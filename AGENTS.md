@@ -40,7 +40,7 @@
    - **严禁旧版 `story.ts` 误判硬切逻辑**：必须复用 `src/hard-cuts.ts` 相邻帧 `f-1 → f` 真硬切检测（`0 unexpected hard cuts`），严禁 24px 网格分桶 / `m.a >= 0.45` / `|ΔsumA| >= 9.0` 误判导致 18 帧冻帧重影；多幕终幕判断统一用 `act !== actCuts.length`（严禁写死 `act !== 7`）。
    - **严禁对平滑移动/扫描元素使用 `Math.round` / `Math.floor` 导致离散跳格**：连续位移、扫描指针与插值一律走浮点 `mix` / `ease`。
    - **跨幕暖纸卡节制**：跨幕 `.paper()`（`#F2F1EC`）间距必须 `>= 5 分钟`（不足者改纯黑 `#000000` 暗底琉璃，无 `paper` 字段）。
-   - **字幕 1:1 全覆盖、零首尾空格与零折行**：`narration.json` 每句英文 `tts` 须 1:1 完整译入 `sub`（严禁省略中段转折从句或尾句）；每条字幕 `txt === txt.trim()`（零首尾空格）、拼接与 `sub` 100% 一致、Skia 单行像素宽 `< 1689.6px`、`tail_gap == 0`、无超长拉伸冻结。
+   - **字幕解耦与外挂交付（推荐 `subtitle_mode: "external"`）**：新课程支持视频与字幕彻底解耦（`brief.json` 设 `"subtitle_mode": "external"` 时 `narration.json` 可省略预写 `sub`、`cut.json` 允许 `captions: []`；底部 `y=890..1080` 仍须留空给外挂字幕）。宿主机渲染加 `--no-subtitles`（`ANIM_BURN_SUBTITLES=0`）产出干净无硬字幕母片，再由 `pipeline/subtitles.py build <slug> --soft-mux <mp4>` 基于真实 Cloud STT 词钟与波形停顿后置顺译生成 `.zh.srt` / `.en.srt` / `.zh.vtt` / `.ass` 并 1 秒无损 `mov_text` 软封装；若沿用内嵌硬字幕，须保持 `captions.join('') === sub`、`txt === txt.trim()`、`tail_gap == 0` 且单行宽 `< 1689.6px`。
    - **低负载原生渲染器与 `/tmp` 内存盘红线**：`scripts/render-native-canvas.mjs` 同时支持 `ANIM_NATIVE_WORKERS` 与 `CS336_NATIVE_WORKERS` 环境变量限流及 `nice 19 / ionice -c 3` 后台低优先级；本机 `/tmp` 为内存盘（tmpfs），**一切抽帧/切片/渲染临时目录必须放在 NVMe 磁盘 `local/tmp/`** 并在结束时清理。
 
 ---
@@ -73,11 +73,12 @@ npm run check:frames
   python3 pipeline/dispatch_codex.py --issue <num> --worktree feat/<slug>-40m-act<k> --local --engine native
   python3 pipeline/orchestrate_40m.py <slug> --issues <n1..nK> --local --engine native
   ```
-- **宿主机渲染与 Google Drive 课程目录交付**：
+- **宿主机渲染、后置外挂字幕与 Google Drive 课程目录交付**：
   ```bash
-  python3 pipeline/render_host.py <slug> --act <k> --worktree feat/<slug>-40m-act<k> --engine native
-  python3 pipeline/render_host.py <slug> --script render:full --worktree feat/<slug>-40m-scaffold --engine native
-  python3 pipeline/drive_folder.py <slug> --upload local/renders/<slug>/<slug>-40m-full-bgm.mp4
+  python3 pipeline/render_host.py <slug> --act <k> --worktree feat/<slug>-40m-act<k> --engine native --no-subtitles
+  python3 pipeline/render_host.py <slug> --script render:full --worktree feat/<slug>-40m-scaffold --engine native --no-subtitles
+  python3 pipeline/subtitles.py build <slug> --worktree feat/<slug>-40m-scaffold --soft-mux local/renders/<slug>/<slug>-40m-full-bgm.mp4
+  python3 pipeline/drive_folder.py <slug> --upload local/renders/<slug>/<slug>-40m-full-bgm.mp4 --sidecars local/renders/<slug>/<slug>-40m-full-bgm.{zh.srt,en.srt,zh.vtt}
   ```
 
 ---

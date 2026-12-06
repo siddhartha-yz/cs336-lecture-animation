@@ -34,12 +34,13 @@ def _is_english_tts(tts: str) -> bool:
     return en > zh * 2
 
 
-def prepare(rows):
+def prepare(rows, *, allow_empty_sub: bool = False):
     if not isinstance(rows,list) or not rows:
         raise ValueError("需要非空的意群数组")
     ids=set()
     for idx, r in enumerate(rows):
-        name,sub,tts,emotion=(r[k] for k in ("id","sub","tts","emotion"))
+        name,tts,emotion=(r[k] for k in ("id","tts","emotion"))
+        sub=str(r.get("sub") or "")
         kind=r.get("kind","prose")
         is_en=_is_english_tts(tts)
         default_n=1 if is_en else (4 if kind in ("question","reveal") else 1)
@@ -47,28 +48,33 @@ def prepare(rows):
         if not ID.fullmatch(name) or name in ids:
             raise ValueError(f"{name}: 意群 id 重复或不能用于文件名")
         ids.add(name)
-        if not sub.strip() or not tts.strip() or any(c in tts for c in "[]；;_") or LATEX.search(sub) or LATEX.search(tts):
+        has_sub=bool(sub.strip())
+        if (not allow_empty_sub and not has_sub) or not tts.strip() or any(c in tts for c in "[]；;_") or (has_sub and LATEX.search(sub)) or LATEX.search(tts):
             raise ValueError(f"{name}: sub/tts 要有正文，送读不用括注、分号、下划线或公式源码")
-        if META.search(sub) or META.search(tts):
+        if (has_sub and META.search(sub)) or META.search(tts):
             raise ValueError(f"{name}: 删除制作标签")
         if kind not in ("prose","number","question","reveal") or emotion not in DIRECTION:
             raise ValueError(f"{name}: 检查意群类型与 E1–E5")
         if type(n) is not int or not 1<=n<=4 or (not is_en and kind in ("question","reveal") and n!=4):
             raise ValueError(f"{name}: 普通 1–4 遍；中文 Drama3 核心问句/大反转 4 遍后人工取")
-        if kind=="question" and not sub.endswith("？"):
-            raise ValueError(f"{name}: 屏幕问句用全角问号")
+        if kind=="question":
+            if has_sub:
+                if not sub.endswith("？"):
+                    raise ValueError(f"{name}: 屏幕问句用全角问号")
+            elif not tts.rstrip().endswith(("?", "？")):
+                raise ValueError(f"{name}: 外挂字幕模式下提问镜 tts 必须以问号结尾")
         for word,better in RISK.items():
             if word in tts:
                 raise ValueError(f"{name}: tts「{word}」改读「{better}」")
         if re.search(r"(?:^|[，。！？“])沸水(?:[，。！？”]|$)(?!这个词)",tts):
             raise ValueError(f"{name}: 孤立词元用「沸水这个词」")
-        if "π" in sub:
+        if has_sub and "π" in sub:
             if is_en:
                 if "π" in tts:
                     raise ValueError(f"{name}: 英文 tts 中 π 请展开为 pi")
             elif "派" not in tts or "π" in tts:
                 raise ValueError(f"{name}: π 写作派")
-        if not is_en and re.search(r"G\s*[-–—]\s*V",sub,re.I) and not re.search(r"G[，,]\s*V[，,。]",tts,re.I):
+        if has_sub and not is_en and re.search(r"G\s*[-–—]\s*V",sub,re.I) and not re.search(r"G[，,]\s*V[，,。]",tts,re.I):
             raise ValueError(f"{name}: G-V 拆成「G，V，」")
         if "前缀和" in tts and re.search(r"前缀和\s*(?:C U|cu)",tts,re.I):
             raise ValueError(f"{name}: 前缀和后补逗号和「也就是」")
@@ -105,11 +111,12 @@ def main():
     p.add_argument("--out",type=Path)
     p.add_argument("--max-minutes",type=float,help="按 v2 原生语速估算，输入成片时长上限（分钟）")
     p.add_argument("--reserve-seconds",type=float,help="其中留给片头、章门、净切、思考与片尾的非旁白秒数")
+    p.add_argument("--allow-empty-sub",action="store_true",help="外挂字幕模式（subtitle_mode=external）：允许 narration.json 省略或留空 sub")
     a=p.parse_args()
     if (a.max_minutes is None) != (a.reserve_seconds is None):
         p.error("--max-minutes 与 --reserve-seconds 一起使用")
     narration=json.loads(a.script.read_text(encoding="utf-8"))
-    rows=list(prepare(narration))
+    rows=list(prepare(narration, allow_empty_sub=a.allow_empty_sub))
     if a.max_minutes is not None:
         try:
             count, capacity, (fast, slow) = voice_budget(narration,a.max_minutes,a.reserve_seconds)

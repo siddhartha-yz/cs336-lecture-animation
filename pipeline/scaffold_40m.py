@@ -284,7 +284,9 @@ def _build_act_cuts(lecture_id: str, intake_dir: Path) -> tuple[dict, list[dict]
             focus_f, beats = _pick_focus_beat(wc.get("words") or [], frames)
             st1 = max(1, min(frames - 2, focus_f + 40 if focus_f + 40 < frames else round(frames * 0.48)))
             st2 = max(st1 + 1, min(frames - 1, round(frames * 0.85)))
-            captions = _sanitize_caption_windows(nar["sub"], wc.get("sub_windows") or [], frames)
+            sub_raw = str(nar.get("sub") or "")
+            is_ext_sub = (str(brief.get("subtitle_mode") or "").strip().lower() == "external") or not sub_raw.strip()
+            captions = [] if is_ext_sub else _sanitize_caption_windows(sub_raw, wc.get("sub_windows") or [], frames)
             scene: dict = {
                 "id": cid,
                 "kind": kind,
@@ -412,13 +414,17 @@ for(const [i,row] of cut.scenes.entries()){{
   if(closing)assert.equal(id,nar[actLen-1].id);
   assert.equal(holdFrames,kind==='question'?180:closing?90:undefined,msg('unexpected hold'));
   assert.ok(Array.isArray(stableFrames)&&stableFrames.length>0&&stableFrames.every(f=>Number.isInteger(f)&&f>=0&&f<frames),msg('invalid stableFrames'));
-  let prev=0;
-  for(const [a,b,text] of captions){{
-    assert.ok(Number.isInteger(a)&&Number.isInteger(b)&&prev<=a&&a<b&&b<=frames&&text.trim(),msg('invalid caption interval'));
-    prev=b;
+  const expectedSub=String(nar[i].sub??'');
+  const allowEmptyCaps=(captions.length===0)&&(!expectedSub.trim());
+  if(!allowEmptyCaps){{
+    let prev=0;
+    for(const [a,b,text] of captions){{
+      assert.ok(Number.isInteger(a)&&Number.isInteger(b)&&prev<=a&&a<b&&b<=frames&&text.trim(),msg('invalid caption interval'));
+      prev=b;
+    }}
+    assert.equal(captions.map(c=>c[2]).join(''),expectedSub,msg('caption text differs from the signed narration'));
+    assert.equal(prev,frames,msg('tail_gap must be 0'));
   }}
-  assert.equal(captions.map(c=>c[2]).join(''),nar[i].sub,msg('caption text differs from the signed narration'));
-  assert.equal(prev,frames,msg('tail_gap must be 0'));
   for(const [name,f] of Object.entries(row.cues))
     assert.ok(Number.isInteger(f)&&f>=0&&(name==='speechEnd'?f<=frames:f<frames),msg('cue out of range: '+name));
   for(const beat of row.beats??[]){{
