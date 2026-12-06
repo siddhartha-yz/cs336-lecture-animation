@@ -1,0 +1,1730 @@
+{
+  "title": "看懂一张图，为什么还画不出它？从 CLIP 到 Chameleon",
+  "lecture": 17,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "l17-40m-act3",
+  "scenes": [
+    {
+      "id": "do_we_need_hard_negatives",
+      "kind": "body",
+      "title": "do we need hard negatives",
+      "apparatus": "pair-matrix-and-bias",
+      "frames": 1758,
+      "stableFrames": [
+        817,
+        1494
+      ],
+      "cues": {
+        "matrix": 309,
+        "positive": 411,
+        "negatives": 561,
+        "mine": 819,
+        "sum": 1161,
+        "bias": 1425,
+        "logit": 1575,
+        "speechEnd": 1758
+      },
+      "beats": [
+        {
+          "cue": "matrix",
+          "word": "N-by-N",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positive",
+          "word": "positives",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negatives",
+          "word": "negatives",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mine",
+          "word": "mining",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 1161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "bias",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logit",
+          "word": "logits",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          117,
+          "话音刚落，马上有同学追问："
+        ],
+        [
+          117,
+          309,
+          "N 乘 N 矩阵里只有 N 个正例，"
+        ],
+        [
+          309,
+          489,
+          "却挤着 N 乘 N 减 1 个负例，"
+        ],
+        [
+          489,
+          651,
+          "SigLIP 需不需要精妙的负采样策略。"
+        ],
+        [
+          651,
+          750,
+          "在一般对比学习里，"
+        ],
+        [
+          750,
+          1020,
+          "平衡正负样本或者专门挖掘难负例确实常起大作用，"
+        ],
+        [
+          1020,
+          1131,
+          "可原版 SigLIP 偏偏返璞归真，"
+        ],
+        [
+          1131,
+          1360,
+          "直接把整张批次矩阵里的全部 N 乘 N 个格子统统纳入损失求和！"
+        ],
+        [
+          1360,
+          1490,
+          "靠 sigmoid 对数几率里自带的一个可学习偏置项，"
+        ],
+        [
+          1490,
+          1629,
+          "就极其清爽地消化掉了正负不平衡，"
+        ],
+        [
+          1629,
+          1758,
+          "压根不用折腾复杂的难负例挖掘。"
+        ]
+      ]
+    },
+    {
+      "id": "words_inside_the_image",
+      "kind": "body",
+      "title": "words inside the image",
+      "apparatus": "webli-filter-and-ocr",
+      "frames": 1834,
+      "stableFrames": [
+        859,
+        1559
+      ],
+      "cues": {
+        "web": 171,
+        "images": 453,
+        "alts": 546,
+        "languages": 663,
+        "filter": 742,
+        "pairs": 897,
+        "sign": 1244,
+        "scan": 1431,
+        "extract": 1557,
+        "speechEnd": 1834
+      },
+      "beats": [
+        {
+          "cue": "web",
+          "word": "WebLI",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "images",
+          "word": "10 billion",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alts",
+          "word": "12 billion",
+          "wordFrame": 546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "languages",
+          "word": "109",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "word": "filtering",
+          "wordFrame": 742,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairs",
+          "word": "1 billion",
+          "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sign",
+          "word": "whenever",
+          "wordFrame": 1244,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scan",
+          "word": "OCR",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "word": "brand-new",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          171,
+          "Google 训练 SigLIP 依托的是 2022 年 PaLI 论文"
+        ],
+        [
+          171,
+          367,
+          "打造的多语言图文库 WebLI。"
+        ],
+        [
+          367,
+          546,
+          "这套语料原始抓取规模高达约一百亿张图"
+        ],
+        [
+          546,
+          663,
+          "与一百二十亿条替代文本、"
+        ],
+        [
+          663,
+          742,
+          "横跨 109 种语言，"
+        ],
+        [
+          742,
+          897,
+          "精选质量排名前百分之十后，"
+        ],
+        [
+          897,
+          1034,
+          "留下了大约十亿对高质量多语言图文。"
+        ],
+        [
+          1034,
+          1244,
+          "更聪明的是，WebLI 没止步于网页配文："
+        ],
+        [
+          1244,
+          1386,
+          "只要图片画面里印着文字，"
+        ],
+        [
+          1386,
+          1648,
+          "Google 就直接跑 OCR 把图内文字抽出来配成新样本，"
+        ],
+        [
+          1648,
+          1834,
+          "提前把识字读图的硬功种进了视觉骨干。"
+        ]
+      ]
+    },
+    {
+      "id": "count_the_hardware_carefully",
+      "kind": "body",
+      "title": "count the hardware carefully",
+      "apparatus": "hardware-ledger",
+      "frames": 1885,
+      "stableFrames": [
+        889,
+        1602
+      ],
+      "cues": {
+        "table": 275,
+        "baseline": 422,
+        "daysA": 459,
+        "cores": 493,
+        "siglip": 715,
+        "daysB": 759,
+        "chips": 797,
+        "caveat": 951,
+        "provenance": 1167,
+        "units": 1523,
+        "speechEnd": 1885
+      },
+      "beats": [
+        {
+          "cue": "table",
+          "word": "In",
+          "wordFrame": 275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "baseline",
+          "wordFrame": 422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "daysA",
+          "word": "10 days",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cores",
+          "word": "256",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "siglip",
+          "word": "SigLIP",
+          "wordFrame": 715,
+          "kind": "highlight"
+        },
+        {
+          "cue": "daysB",
+          "word": "5 days",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chips",
+          "word": "32",
+          "wordFrame": 797,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caveat",
+          "word": "Keep",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "provenance",
+          "word": "OpenAI's",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "units",
+          "word": "differ",
+          "wordFrame": 1523,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          137,
+          "SigLIP 论文最亮眼的系统卖点，"
+        ],
+        [
+          137,
+          275,
+          "就是相比 CLIP 惊人的训练效率跃升。"
+        ],
+        [
+          275,
+          422,
+          "在 SigLIP 表 1 的受控对比里，"
+        ],
+        [
+          422,
+          687,
+          "CLIP 基线跑在 256 颗 TPUv3 核心上耗时 10 天，"
+        ],
+        [
+          687,
+          951,
+          "而 SigLIP 仅用 32 块 TPUv4 芯片 5 天便大功告成。"
+        ],
+        [
+          951,
+          1065,
+          "不过这里记硬件账必须严谨诚实："
+        ],
+        [
+          1065,
+          1167,
+          "这组数据出自论文受控配方"
+        ],
+        [
+          1167,
+          1340,
+          "而非 OpenAI 原版 ViT-L/14 日志，"
+        ],
+        [
+          1340,
+          1523,
+          "且 TPUv3 核心与 TPUv4 芯片"
+        ],
+        [
+          1523,
+          1660,
+          "在代际和计数单位上本就不同，"
+        ],
+        [
+          1660,
+          1885,
+          "绝不能粗暴相除当作纯粹的算法加速比。"
+        ]
+      ]
+    },
+    {
+      "id": "who_brings_the_missing_text",
+      "kind": "question",
+      "title": "who brings the missing text",
+      "apparatus": "distributed-blocks",
+      "frames": 2462,
+      "stableFrames": [
+        1147,
+        2093
+      ],
+      "cues": {
+        "devices": 219,
+        "images": 393,
+        "text": 489,
+        "loss": 747,
+        "local": 1071,
+        "diagonal": 1137,
+        "remote": 1533,
+        "owners": 1809,
+        "limit": 1954,
+        "ask": 2289,
+        "speechEnd": 2462
+      },
+      "beats": [
+        {
+          "cue": "devices",
+          "word": "four",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "images",
+          "word": "images",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "word": "captions",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "pairwise",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "computes",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diagonal",
+          "word": "diagonal",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remote",
+          "word": "Yet",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "owners",
+          "word": "Devices",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "Without",
+          "wordFrame": 1954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "device",
+          "wordFrame": 2289,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          139,
+          "现在切换成分布式系统工程师视角："
+        ],
+        [
+          139,
+          342,
+          "假设数据并行铺在四台加速设备上，"
+        ],
+        [
+          342,
+          489,
+          "设备 1 手里握着图片 I 1 到 I 4 以及对应的"
+        ],
+        [
+          489,
+          717,
+          "配文 T 1 到 T 4。"
+        ],
+        [
+          717,
+          979,
+          "因为 SigLIP 的逐格损失彻底甩掉了跨行 softmax 分母，"
+        ],
+        [
+          979,
+          1137,
+          "第一轮里设备 1 立刻就能"
+        ],
+        [
+          1137,
+          1382,
+          "就地算完 I 1 到 I 4 与 T 1 到 T 4 之间的"
+        ],
+        [
+          1382,
+          1533,
+          "全部本地正负损失。"
+        ],
+        [
+          1533,
+          1749,
+          "可设备 1 还需要把本地图片"
+        ],
+        [
+          1749,
+          1954,
+          "和存放在设备 2、3、4 上的其余配文配对算非对角负例。"
+        ],
+        [
+          1954,
+          2224,
+          "既然不愿在显存里同时摊开整张巨型 N 乘 N 相似度矩阵，"
+        ],
+        [
+          2224,
+          2462,
+          "每台设备究竟该如何把缺席的远端文本块全部补算齐全呢？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "pass_the_text_block",
+      "kind": "body",
+      "title": "pass the text block",
+      "apparatus": "ring-collective",
+      "frames": 1852,
+      "stableFrames": [
+        871,
+        1574
+      ],
+      "cues": {
+        "ring": 193,
+        "pinned": 471,
+        "rotate": 527,
+        "local": 748,
+        "passA": 909,
+        "lossA": 1035,
+        "passB": 1149,
+        "passC": 1273,
+        "covered": 1425,
+        "memory": 1578,
+        "speechEnd": 1852
+      },
+      "beats": [
+        {
+          "cue": "ring",
+          "word": "ring-style",
+          "wordFrame": 193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pinned",
+          "word": "pinned",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotate",
+          "word": "rotates",
+          "wordFrame": 527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "After",
+          "wordFrame": 748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passA",
+          "word": "receives",
+          "wordFrame": 909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lossA",
+          "word": "accumulate",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passB",
+          "word": "receives",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passC",
+          "word": "rotating",
+          "wordFrame": 1273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "covered",
+          "word": "covered",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          193,
+          "Zhai 等人论文图 1 用一招极其漂亮的"
+        ],
+        [
+          193,
+          341,
+          "环形分块轮传完美破局！"
+        ],
+        [
+          341,
+          527,
+          "每台设备把自己的本地图像向量稳稳钉在原地不动，"
+        ],
+        [
+          527,
+          748,
+          "只把体量小巧的文本向量块沿着环路一站接一站往后轮转传递。"
+        ],
+        [
+          748,
+          880,
+          "算完本地的 T 1 到 T 4 后，"
+        ],
+        [
+          880,
+          1149,
+          "设备 1 接过 T 5 到 T 8 累加该非对角块损失，"
+        ],
+        [
+          1149,
+          1273,
+          "下一拍再接过 T 9 到 T 12，"
+        ],
+        [
+          1273,
+          1472,
+          "循环转完一圈正好覆盖全部非对角块。"
+        ],
+        [
+          1472,
+          1582,
+          "这并非零通信，"
+        ],
+        [
+          1582,
+          1852,
+          "却彻底避免了一次性在显存里常驻整张巨型 N 乘 N 相似度表。"
+        ]
+      ]
+    },
+    {
+      "id": "what_batch_size_still_changes",
+      "kind": "body",
+      "title": "what batch size still changes",
+      "apparatus": "batch-curves",
+      "frames": 1903,
+      "stableFrames": [
+        910,
+        1618
+      ],
+      "cues": {
+        "pair": 204,
+        "clip": 402,
+        "denominator": 576,
+        "small": 804,
+        "lead": 1002,
+        "scale": 1458,
+        "million": 1572,
+        "saturated": 1776,
+        "speechEnd": 1903
+      },
+      "beats": [
+        {
+          "cue": "pair",
+          "word": "decoupling",
+          "wordFrame": 204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "word": "CLIP",
+          "wordFrame": 402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "denominator",
+          "word": "denominator",
+          "wordFrame": 576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "below",
+          "wordFrame": 804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lead",
+          "word": "lead",
+          "wordFrame": 1002,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaled",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "1",
+          "wordFrame": 1572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "saturated",
+          "word": "saturated",
+          "wordFrame": 1776,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          204,
+          "SigLIP 论文图 2 还亮出了第二大红利："
+        ],
+        [
+          204,
+          390,
+          "让单格配对损失彻底跟批量大小松绑！"
+        ],
+        [
+          390,
+          630,
+          "在 CLIP 里一缩小批量就会改变 softmax 分母、"
+        ],
+        [
+          630,
+          732,
+          "直接拉垮损失函数本身，"
+        ],
+        [
+          732,
+          912,
+          "而在小于 16K 的中小批量区间，"
+        ],
+        [
+          912,
+          1044,
+          "SigLIP 稳稳领先，"
+        ],
+        [
+          1044,
+          1188,
+          "尽管负样本比例仍随批量微调，"
+        ],
+        [
+          1188,
+          1422,
+          "单对损失形式却保持稳健。"
+        ],
+        [
+          1422,
+          1662,
+          "团队甚至一路把试验批量拉升到接近百万量级，"
+        ],
+        [
+          1662,
+          1824,
+          "结果发现其实到 32K 左右的临界批量时收益就已经完全饱和，"
+        ],
+        [
+          1824,
+          1903,
+          "根本没必要盲目堆超大批量。"
+        ]
+      ]
+    },
+    {
+      "id": "a_match_is_not_a_reply",
+      "kind": "body",
+      "title": "a match is not a reply",
+      "apparatus": "encoder-to-conversation",
+      "frames": 1738,
+      "stableFrames": [
+        810,
+        1477
+      ],
+      "cues": {
+        "vector": 229,
+        "score": 300,
+        "question": 513,
+        "vlm": 621,
+        "family": 904,
+        "vision": 1419,
+        "language": 1569,
+        "stitch": 1612,
+        "speechEnd": 1738
+      },
+      "beats": [
+        {
+          "cue": "vector",
+          "word": "semantic",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "matching",
+          "wordFrame": 300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "question",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vlm",
+          "word": "Vision-Language",
+          "wordFrame": 621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "family",
+          "word": "LLaVA",
+          "wordFrame": 904,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vision",
+          "word": "vision",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
+          "word": "LLM",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stitch",
+          "word": "stitch",
+          "wordFrame": 1612,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          174,
+          "CLIP 与 SigLIP 为我们造出了出色的图像编码器，"
+        ],
+        [
+          174,
+          300,
+          "能把画面凝练成语义向量，"
+        ],
+        [
+          300,
+          429,
+          "可光会给图文配对打分，"
+        ],
+        [
+          429,
+          593,
+          "依然没法看着图片跟你聊天答题。"
+        ],
+        [
+          593,
+          770,
+          "现在我们正式迈入视觉语言模型 VLM 的世界，"
+        ],
+        [
+          770,
+          904,
+          "重点剖析两大开源代表家族："
+        ],
+        [
+          904,
+          992,
+          "LLaVA 与 Qwen。"
+        ],
+        [
+          992,
+          1181,
+          "两家共享同一套极其务实的工程哲学："
+        ],
+        [
+          1181,
+          1367,
+          "绝不从零白手起家硬训多模态巨兽，"
+        ],
+        [
+          1367,
+          1612,
+          "而是抓来现成的强视觉编码器和现成的强语言模型，"
+        ],
+        [
+          1612,
+          1738,
+          "把它们巧妙缝合在一起。"
+        ]
+      ]
+    },
+    {
+      "id": "a_teacher_that_cannot_see",
+      "kind": "body",
+      "title": "a teacher that cannot see",
+      "apparatus": "annotation-channel",
+      "frames": 2055,
+      "stableFrames": [
+        955,
+        1747
+      ],
+      "cues": {
+        "paper": 138,
+        "clip": 741,
+        "vicuna": 783,
+        "tune": 915,
+        "boot": 1179,
+        "coco": 1359,
+        "captions": 1473,
+        "boxes": 1521,
+        "person": 1634,
+        "backpack": 1664,
+        "teacher": 1869,
+        "speechEnd": 2055
+      },
+      "beats": [
+        {
+          "cue": "paper",
+          "word": "LLaVA",
+          "wordFrame": 138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "word": "CLIP",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vicuna",
+          "word": "Vicuna",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "fine-tuned",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boot",
+          "word": "bootstrap",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coco",
+          "word": "COCO",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "captions",
+          "word": "captions",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boxes",
+          "word": "bounding-box",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "person",
+          "word": "person",
+          "wordFrame": 1634,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backpack",
+          "word": "backpack",
+          "wordFrame": 1664,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "word": "GPT-4",
+          "wordFrame": 1869,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          30,
+          216,
+          "先看 2023 年惊艳学界的 LLaVA 论文"
+        ],
+        [
+          216,
+          315,
+          "《视觉指令微调》，"
+        ],
+        [
+          315,
+          441,
+          "由 Haotian Liu 等人提出，"
+        ],
+        [
+          441,
+          701,
+          "第一次让开源社区看清了类 GPT-4 视觉推理的底层门道。"
+        ],
+        [
+          701,
+          831,
+          "LLaVA 把 CLIP 视觉端接上了 Vicuna，"
+        ],
+        [
+          831,
+          1101,
+          "也就是当年拿 ShareGPT 用户对话微调出的早期 Llama 模型。"
+        ],
+        [
+          1101,
+          1254,
+          "最绝妙的是他们的数据冷启动巧思："
+        ],
+        [
+          1254,
+          1442,
+          "拿起人工精标的 Microsoft COCO 照片，"
+        ],
+        [
+          1442,
+          1634,
+          "只把文字配文和物体检测框坐标，"
+        ],
+        [
+          1634,
+          1806,
+          "比如行人与背包的归一化角点，"
+        ],
+        [
+          1806,
+          2055,
+          "喂给压根看不见像素的纯文本教师 GPT-4！"
+        ]
+      ]
+    },
+    {
+      "id": "make_visual_instruction_data",
+      "kind": "body",
+      "title": "make visual instruction data",
+      "apparatus": "instruction-buckets",
+      "frames": 2162,
+      "stableFrames": [
+        1017,
+        1838
+      ],
+      "cues": {
+        "boxes": 251,
+        "teacher": 348,
+        "total": 629,
+        "dialogue": 732,
+        "detail": 884,
+        "reason": 1036,
+        "attach": 1275,
+        "photo": 1488,
+        "student": 1609,
+        "compare": 1811,
+        "pixels": 2046,
+        "speechEnd": 2162
+      },
+      "beats": [
+        {
+          "cue": "boxes",
+          "word": "bounding",
+          "wordFrame": 251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "word": "GPT-4",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "158",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dialogue",
+          "word": "58",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detail",
+          "word": "23",
+          "wordFrame": 884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "77",
+          "wordFrame": 1036,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attach",
+          "word": "re-attached",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "photo",
+          "word": "photograph",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "student",
+          "wordFrame": 1609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "teacher",
+          "wordFrame": 1811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pixels",
+          "word": "pixels",
+          "wordFrame": 2046,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          299,
+          "仅凭这些结构化的 COCO 配文与物体框坐标，"
+        ],
+        [
+          299,
+          519,
+          "纯文本 GPT-4 就批量合成出三大类"
+        ],
+        [
+          519,
+          732,
+          "共 158K 条视觉指令数据："
+        ],
+        [
+          732,
+          884,
+          "58K 多轮对话、"
+        ],
+        [
+          884,
+          1023,
+          "23K 详尽描述，"
+        ],
+        [
+          1023,
+          1242,
+          "外加 77K 复杂推理问答。"
+        ],
+        [
+          1242,
+          1397,
+          "接着 LLaVA 再把每一组合成对话"
+        ],
+        [
+          1397,
+          1522,
+          "重新挂回原本的 COCO 真实照片上，"
+        ],
+        [
+          1522,
+          1691,
+          "拿来训练能看图的视觉语言学生模型。"
+        ],
+        [
+          1691,
+          1798,
+          "分清两端的输入差异："
+        ],
+        [
+          1798,
+          1917,
+          "出题的教师读的是文字标注，"
+        ],
+        [
+          1917,
+          2162,
+          "而学本事的学生面对的是真图像像素加用户提问。"
+        ]
+      ]
+    },
+    {
+      "id": "project_the_grid",
+      "kind": "body",
+      "title": "project the grid",
+      "apparatus": "patch-projection",
+      "frames": 2120,
+      "stableFrames": [
+        1003,
+        1802
+      ],
+      "cues": {
+        "vision": 144,
+        "complex": 390,
+        "bridge": 630,
+        "simple": 780,
+        "matrix": 888,
+        "grid": 1020,
+        "multiply": 1128,
+        "width": 1332,
+        "token": 1476,
+        "join": 1650,
+        "transformer": 1752,
+        "continuous": 1980,
+        "speechEnd": 2120
+      },
+      "beats": [
+        {
+          "cue": "vision",
+          "word": "ViT-L/14",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "complex",
+          "word": "Flamingo",
+          "wordFrame": 390,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bridge",
+          "word": "cross-attention",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "simple",
+          "word": "simplest",
+          "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "matrix",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grid",
+          "word": "patch-grid",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiply",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "word-embedding",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "H",
+          "wordFrame": 1476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "join",
+          "word": "concatenate",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transformer",
+          "word": "Transformer",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        },
+        {
+          "cue": "continuous",
+          "word": "without",
+          "wordFrame": 1980,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          192,
+          "LLaVA 究竟是怎么把 CLIP ViT-L/14 接进 Vicuna 的呢，"
+        ],
+        [
+          192,
+          296,
+          "它的接法简直简陋到令人发指。"
+        ],
+        [
+          296,
+          564,
+          "当同时期的 Flamingo 和 BLIP-2 的 Q-Former 都在搭"
+        ],
+        [
+          564,
+          720,
+          "繁复的交叉注意力桥梁时，"
+        ],
+        [
+          720,
+          963,
+          "LLaVA 干脆只用了一块共享线性投影矩阵 W。"
+        ],
+        [
+          963,
+          1128,
+          "取出 ViT 输出的网格特征 Z，"
+        ],
+        [
+          1128,
+          1290,
+          "直接乘上矩阵 W 投射到"
+        ],
+        [
+          1290,
+          1428,
+          "语言模型的词嵌入维度，"
+        ],
+        [
+          1428,
+          1650,
+          "化作视觉特征序列 H 等于 WZ，"
+        ],
+        [
+          1650,
+          1770,
+          "再跟文本词嵌入拼成一条序列送进标准 Transformer。"
+        ],
+        [
+          1770,
+          1920,
+          "图像块就此像文字一样占据输入槽位，"
+        ],
+        [
+          1920,
+          2004,
+          "当然这指的是占住连续向量位置，"
+        ],
+        [
+          2004,
+          2120,
+          "并非转成词表里的离散单词。"
+        ]
+      ]
+    },
+    {
+      "id": "what_moves_during_alignment",
+      "kind": "body",
+      "title": "what moves during alignment",
+      "apparatus": "alignment-states",
+      "frames": 1811,
+      "stableFrames": [
+        844,
+        1539
+      ],
+      "cues": {
+        "random": 252,
+        "stageA": 474,
+        "freeze": 636,
+        "language": 744,
+        "update": 876,
+        "align": 1044,
+        "stageB": 1224,
+        "fixed": 1482,
+        "joint": 1554,
+        "train": 1620,
+        "dataset": 1698,
+        "speechEnd": 1811
+      },
+      "beats": [
+        {
+          "cue": "random",
+          "word": "random",
+          "wordFrame": 252,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stageA",
+          "word": "Stage",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "freeze",
+          "word": "CLIP",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "language",
+          "word": "Vicuna",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "updating",
+          "wordFrame": 876,
+          "kind": "highlight"
+        },
+        {
+          "cue": "align",
+          "word": "visual",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stageB",
+          "word": "Stage",
+          "wordFrame": 1224,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "frozen",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "joint",
+          "word": "W",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "train",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataset",
+          "word": "158,000",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          252,
+          "为了不让随机初始化的投影矩阵把预训练语言底座带崩，"
+        ],
+        [
+          252,
+          464,
+          "LLaVA 将缝合训练拆成了利落的两阶段。"
+        ],
+        [
+          464,
+          606,
+          "第一阶段叫特征对齐："
+        ],
+        [
+          606,
+          876,
+          "把 CLIP 视觉编码器和 Vicuna 语言模型双双彻底冻结，"
+        ],
+        [
+          876,
+          1008,
+          "只更新投影矩阵 W，"
+        ],
+        [
+          1008,
+          1213,
+          "直到图像向量稳稳落进语言模型的嵌入空间。"
+        ],
+        [
+          1213,
+          1392,
+          "第二阶段进入视觉指令微调："
+        ],
+        [
+          1392,
+          1541,
+          "视觉编码器继续保持冻结，"
+        ],
+        [
+          1541,
+          1811,
+          "放开矩阵 W 与 Vicuna 一起在这十五万八千条图文生文对话上联合精调。"
+        ]
+      ]
+    },
+    {
+      "id": "ironing_on_a_minivan",
+      "kind": "body",
+      "title": "ironing on a minivan",
+      "apparatus": "minivan-dialogue",
+      "frames": 1813,
+      "stableFrames": [
+        829,
+        1541
+      ],
+      "cues": {
+        "example": 367,
+        "show": 459,
+        "iron": 537,
+        "moving": 621,
+        "ask": 747,
+        "unusual": 949,
+        "explain": 1087,
+        "neutral": 1285,
+        "beyond": 1507,
+        "action": 1717,
+        "place": 1798,
+        "speechEnd": 1813
+      },
+      "beats": [
+        {
+          "cue": "example",
+          "word": "minivan",
+          "wordFrame": 367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "show",
+          "word": "Show",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iron",
+          "word": "ironing",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moving",
+          "word": "moving",
+          "wordFrame": 621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "unusual",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unusual",
+          "word": "incongruity",
+          "wordFrame": 949,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explain",
+          "word": "normally",
+          "wordFrame": 1087,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neutral",
+          "word": "neutral",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "beyond",
+          "word": "beyond",
+          "wordFrame": 1507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "action",
+          "word": "actions",
+          "wordFrame": 1717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "place",
+          "word": "locations",
+          "wordFrame": 1798,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          111,
+          "就是这么一套极简配方，"
+        ],
+        [
+          111,
+          321,
+          "已经解锁了令人惊喜的视觉常识，"
+        ],
+        [
+          321,
+          459,
+          "最经典的莫过于 LLaVA 论文里的汽车后部熨衣名场面。"
+        ],
+        [
+          459,
+          705,
+          "给模型看一张男子站在行驶车辆后部熨烫衣服的照片，"
+        ],
+        [
+          705,
+          858,
+          "问它画面里有什么反常之处。"
+        ],
+        [
+          858,
+          1005,
+          "LLaVA 立刻一针见血点破荒诞所在，"
+        ],
+        [
+          1005,
+          1210,
+          "指出正常人绝不会在车尾厢上熨衣服，"
+        ],
+        [
+          1210,
+          1347,
+          "哪怕用户只给普通描述提示、"
+        ],
+        [
+          1347,
+          1410,
+          "绝口不提反常二字，"
+        ],
+        [
+          1410,
+          1472,
+          "它也照样会主动点出。"
+        ],
+        [
+          1472,
+          1617,
+          "这远远超越了机械罗列物体清单，"
+        ],
+        [
+          1617,
+          1813,
+          "缝合后的语言模型已经真正看懂了行为与场景之间的违和逻辑。"
+        ]
+      ]
+    }
+  ]
+}

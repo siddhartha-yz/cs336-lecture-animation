@@ -1,0 +1,37 @@
+{
+  "name": "cs336-l17-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "node scripts/studio-local.cjs",
+    "render": "node scripts/remotion-local.cjs render src/index.ts Lecture",
+    "still": "node scripts/remotion-local.cjs still src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint:visuals": "node scripts/lint-visuals.mjs",
+    "check:40m": "node scripts/check-40m-all.mjs",
+    "check:frames": "node scripts/lint-visuals.mjs --shared && node scripts/check-40m-all.mjs",
+    "prerender": "npm run lint:visuals",
+    "render:40m:act": "node scripts/render-40m-act.mjs",
+    "render:40m:full": "node scripts/render-40m-master.mjs",
+    "sync:master": "node scripts/sync-master.mjs --write"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.534",
+    "@remotion/cli": "4.0.534",
+    "@remotion/media": "4.0.534",
+    "@remotion/renderer": "4.0.534",
+    "mathjax-full": "^3.2.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.534"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "0.28.1",
+    "typescript": "^5.9.0"
+  },
+  "optionalDependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}
