@@ -1,0 +1,1894 @@
+{
+  "title": "从续写到作答：SFT、RLHF 与奖励的边界",
+  "lecture": 15,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "l15-40m-act1",
+  "scenes": [
+    {
+      "id": "continuation_is_not_control",
+      "kind": "body",
+      "title": "continuation is not control",
+      "apparatus": "linked-curves",
+      "frames": 2452,
+      "stableFrames": [
+        1147,
+        2084
+      ],
+      "cues": {
+        "welcome": 13,
+        "lecture": 57,
+        "data": 363,
+        "leave": 454,
+        "craft": 693,
+        "mid": 828,
+        "post": 873,
+        "base": 951,
+        "copy": 1275,
+        "few": 1353,
+        "control": 1444,
+        "plot": 1650,
+        "curves": 1731,
+        "linked": 1827,
+        "impossible": 2013,
+        "today": 2078,
+        "chat": 2211,
+        "next": 2273,
+        "speechEnd": 2452
+      },
+      "beats": [
+        {
+          "cue": "welcome",
+          "word": "Welcome",
+          "wordFrame": 13,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lecture",
+          "word": "Lecture",
+          "wordFrame": 57,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "pretraining",
+          "wordFrame": 363,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leave",
+          "word": "moving",
+          "wordFrame": 454,
+          "kind": "highlight"
+        },
+        {
+          "cue": "craft",
+          "word": "artisanal",
+          "wordFrame": 693,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mid",
+          "word": "mid-training",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "word": "post-training",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "Everything",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy",
+          "word": "copywriting",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "few",
+          "word": "few-shot",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "control",
+          "word": "fine-grained",
+          "wordFrame": 1444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plot",
+          "word": "GPT-4",
+          "wordFrame": 1650,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curves",
+          "word": "four",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linked",
+          "word": "synchronized",
+          "wordFrame": 1827,
+          "kind": "highlight"
+        },
+        {
+          "cue": "impossible",
+          "word": "impossible",
+          "wordFrame": 2013,
+          "kind": "highlight"
+        },
+        {
+          "cue": "today",
+          "word": "Today",
+          "wordFrame": 2078,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chat",
+          "word": "ChatGPT",
+          "wordFrame": 2211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "reasoning",
+          "wordFrame": 2273,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          290,
+          "欢迎回到斯坦福 CS336 第十五讲。"
+        ],
+        [
+          290,
+          454,
+          "Percy 讲完预训练数据之后，"
+        ],
+        [
+          454,
+          522,
+          "今天我们走出预训练，"
+        ],
+        [
+          522,
+          693,
+          "踏入语言建模里我认为最繁杂、"
+        ],
+        [
+          693,
+          828,
+          "最具手工匠人色彩的阶段，"
+        ],
+        [
+          828,
+          951,
+          "中期训练与后训练。"
+        ],
+        [
+          951,
+          1175,
+          "截至目前学完的一切只能带你造出一台加强版 GPT-3，"
+        ],
+        [
+          1175,
+          1444,
+          "这种强基座写写文案、跑跑少样本还行，"
+        ],
+        [
+          1444,
+          1650,
+          "可要精准响应超长程序化指令，"
+        ],
+        [
+          1650,
+          1827,
+          "比如让 GPT-4 一口气画出带四条指定曲线、"
+        ],
+        [
+          1827,
+          1967,
+          "双纵轴与联动饼图的复杂图表，"
+        ],
+        [
+          1967,
+          2078,
+          "当年几乎完全做不到。"
+        ],
+        [
+          2078,
+          2273,
+          "今天我们完成从 GPT-3 到 ChatGPT 的跨越，"
+        ],
+        [
+          2273,
+          2452,
+          "而 o1 这类深度思考模型留待第十六讲。"
+        ]
+      ]
+    },
+    {
+      "id": "capability_and_selection",
+      "kind": "body",
+      "title": "capability and selection",
+      "apparatus": "behavior-filter",
+      "frames": 1810,
+      "stableFrames": [
+        827,
+        1538
+      ],
+      "cues": {
+        "before": 26,
+        "bedrock": 301,
+        "skip": 490,
+        "empty": 741,
+        "broad": 897,
+        "soup": 1047,
+        "post": 1189,
+        "extract": 1389,
+        "steer": 1429,
+        "want": 1495,
+        "tidy": 1731,
+        "speechEnd": 1810
+      },
+      "beats": [
+        {
+          "cue": "before",
+          "word": "Before",
+          "wordFrame": 26,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bedrock",
+          "word": "pretraining",
+          "wordFrame": 301,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skip",
+          "word": "If",
+          "wordFrame": 490,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empty",
+          "word": "none",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "broad",
+          "word": "Pretraining",
+          "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "soup",
+          "word": "primordial",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "word": "Post-training",
+          "wordFrame": 1189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "word": "extract",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steer",
+          "word": "steer",
+          "wordFrame": 1429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "want",
+          "word": "behaviors",
+          "wordFrame": 1495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tidy",
+          "word": "tidy",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          163,
+          "在潜入具体后训练配方之前，"
+        ],
+        [
+          163,
+          301,
+          "先把一条根本现实记死在心里，"
+        ],
+        [
+          301,
+          490,
+          "预训练永远是不可动摇的地基。"
+        ],
+        [
+          490,
+          609,
+          "如果你偷工减料跳过扎实预训练，"
+        ],
+        [
+          609,
+          698,
+          "幻想单靠后训练一路逆袭夺冠，"
+        ],
+        [
+          698,
+          897,
+          "你绝对拿不到任何想要的能力。"
+        ],
+        [
+          897,
+          1047,
+          "预训练以极其广博的方式铺开规模，"
+        ],
+        [
+          1047,
+          1189,
+          "熬出了一锅蕴藏海量潜在行为的原始汤。"
+        ],
+        [
+          1189,
+          1389,
+          "而后训练就是为了从这锅原始汤里"
+        ],
+        [
+          1389,
+          1625,
+          "精准捞出并引导我们想要的行为，所必须投入的繁杂显式工程，"
+        ],
+        [
+          1625,
+          1810,
+          "相比之下前面讲的模型架构简直整洁得像童话。"
+        ]
+      ]
+    },
+    {
+      "id": "what_labs_disclose",
+      "kind": "body",
+      "title": "what labs disclose",
+      "apparatus": "disclosure-divide",
+      "frames": 2358,
+      "stableFrames": [
+        1102,
+        2004
+      ],
+      "cues": {
+        "preface": 24,
+        "sparse": 348,
+        "docs": 402,
+        "boom": 549,
+        "appendix": 696,
+        "hh": 827,
+        "rivalry": 996,
+        "secret": 1269,
+        "leak": 1334,
+        "bard": 1719,
+        "open": 2071,
+        "distill": 2229,
+        "speechEnd": 2358
+      },
+      "beats": [
+        {
+          "cue": "preface",
+          "word": "I'll",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "docs",
+          "word": "detailed",
+          "wordFrame": 402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boom",
+          "word": "ChatGPT",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "appendix",
+          "word": "Stiennon's",
+          "wordFrame": 696,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hh",
+          "word": "Anthropic's",
+          "wordFrame": 827,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rivalry",
+          "word": "commercial",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "secret",
+          "word": "secret",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leak",
+          "word": "Look",
+          "wordFrame": 1334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bard",
+          "word": "Bard",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "open-source",
+          "wordFrame": 2071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distilling",
+          "wordFrame": 2229,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          129,
+          "我还得先诚实打个预防针，"
+        ],
+        [
+          129,
+          402,
+          "关于当代前沿后训练的公开资料实在稀缺得可怜，"
+        ],
+        [
+          402,
+          516,
+          "所以今天不少细节详尽的文献"
+        ],
+        [
+          516,
+          696,
+          "都出自 ChatGPT 引爆商业大战之前，"
+        ],
+        [
+          696,
+          827,
+          "比如 Stiennon 摘要论文的附录"
+        ],
+        [
+          827,
+          997,
+          "与 Anthropic 2022 年的 HH 论文。"
+        ],
+        [
+          997,
+          1112,
+          "一旦商业竞争白热化，"
+        ],
+        [
+          1112,
+          1334,
+          "后训练数据立刻成了绝密配方。"
+        ],
+        [
+          1334,
+          1509,
+          "看一眼 2023 年泄露的 Scale AI 内部记录，"
+        ],
+        [
+          1509,
+          1599,
+          "当时他们绞尽脑汁想逆向拆解"
+        ],
+        [
+          1599,
+          1806,
+          "为何 GPT-4 碾压谷歌 Bard，"
+        ],
+        [
+          1806,
+          2071,
+          "足见前沿人工数据采集既残酷又高度保密，"
+        ],
+        [
+          2071,
+          2229,
+          "而许多开源配方则大量依赖"
+        ],
+        [
+          2229,
+          2358,
+          "从更强教师模型蒸馏。"
+        ]
+      ]
+    },
+    {
+      "id": "demonstrate_then_compare",
+      "kind": "body",
+      "title": "demonstrate then compare",
+      "apparatus": "post-training-blueprint",
+      "frames": 2214,
+      "stableFrames": [
+        1057,
+        1882
+      ],
+      "cues": {
+        "algorithm": 29,
+        "leverage": 281,
+        "pipeline": 453,
+        "sft": 663,
+        "reference": 847,
+        "tokens": 1105,
+        "rlhf": 1257,
+        "compare": 1507,
+        "align": 1611,
+        "loop": 1765,
+        "acts": 1995,
+        "speechEnd": 2214
+      },
+      "beats": [
+        {
+          "cue": "algorithm",
+          "word": "Algorithmically",
+          "wordFrame": 29,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leverage",
+          "word": "leverage",
+          "wordFrame": 281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
+          "word": "Classic",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "First",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "reference",
+          "wordFrame": 847,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "next-token",
+          "wordFrame": 1105,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rlhf",
+          "word": "Second",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "compare",
+          "wordFrame": 1507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "align",
+          "word": "align",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loop",
+          "word": "Because",
+          "wordFrame": 1765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "acts",
+          "word": "Act",
+          "wordFrame": 1995,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          255,
+          "从算法角度看，其实我们对后训练的套路已经摸得很透，"
+        ],
+        [
+          255,
+          438,
+          "只不过真正的杠杆全押在数据身上。"
+        ],
+        [
+          438,
+          663,
+          "经典后训练遵循一套清晰的两步配方，"
+        ],
+        [
+          663,
+          847,
+          "第一步是监督微调 SFT，"
+        ],
+        [
+          847,
+          1071,
+          "收集成对的提示词与理想示范回答，"
+        ],
+        [
+          1071,
+          1257,
+          "套用跟预训练几乎一样的下一词元梯度下降直接微调。"
+        ],
+        [
+          1257,
+          1507,
+          "第二步是基于人类反馈的强化学习 RLHF，"
+        ],
+        [
+          1507,
+          1611,
+          "通过比较模型生成的多个候选回答，"
+        ],
+        [
+          1611,
+          1752,
+          "把行为打磨得更契合人类偏好。"
+        ],
+        [
+          1752,
+          1995,
+          "既然 SFT 算法本身几乎跟预训练别无二致，"
+        ],
+        [
+          1995,
+          2214,
+          "前三幕我们就把全部聚光灯打在 SFT 数据上。"
+        ]
+      ]
+    },
+    {
+      "id": "three_sources_of_pairs",
+      "kind": "body",
+      "title": "three sources of pairs",
+      "apparatus": "dataset-timeline",
+      "frames": 2349,
+      "stableFrames": [
+        1108,
+        1997
+      ],
+      "cues": {
+        "trace": 32,
+        "flan": 443,
+        "convert": 671,
+        "boot": 922,
+        "self": 1068,
+        "alpaca": 1332,
+        "human": 1590,
+        "wizard": 1860,
+        "tools": 2036,
+        "nemotron": 2292,
+        "speechEnd": 2349
+      },
+      "beats": [
+        {
+          "cue": "trace",
+          "word": "Tracing",
+          "wordFrame": 32,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flan",
+          "word": "First",
+          "wordFrame": 443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convert",
+          "word": "converting",
+          "wordFrame": 671,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boot",
+          "word": "Next",
+          "wordFrame": 922,
+          "kind": "highlight"
+        },
+        {
+          "cue": "self",
+          "word": "Self-Instruct",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alpaca",
+          "word": "Alpaca",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "human",
+          "word": "Alongside",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wizard",
+          "word": "WizardLM",
+          "wordFrame": 1860,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tools",
+          "word": "today's",
+          "wordFrame": 2036,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nemotron",
+          "word": "Nemotron",
+          "wordFrame": 2292,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          228,
+          "按时间线梳理开源 SFT 数据集，"
+        ],
+        [
+          228,
+          443,
+          "能看到清晰疾驰的四股浪潮。"
+        ],
+        [
+          443,
+          576,
+          "第一波是极具前瞻性的早期多任务大合集，"
+        ],
+        [
+          576,
+          671,
+          "以谷歌 FLAN 为代表，"
+        ],
+        [
+          671,
+          922,
+          "把传统监督自然语言处理基准改写成指令对。"
+        ],
+        [
+          922,
+          1068,
+          "第二波是自举与蒸馏，"
+        ],
+        [
+          1068,
+          1278,
+          "从 Self-Instruct 让模型自己造题作答，"
+        ],
+        [
+          1278,
+          1548,
+          "到 Alpaca 与 Vicuna 蒸馏强教师轨迹"
+        ],
+        [
+          1548,
+          1590,
+          "和用户分享对话。"
+        ],
+        [
+          1590,
+          1802,
+          "与此同时兴起了 OpenAssistant 这类人类志愿众包，"
+        ],
+        [
+          1802,
+          2036,
+          "接着演进出 WizardLM 与 Tulu 3 等精细合成管线，"
+        ],
+        [
+          2036,
+          2130,
+          "直到今天以英伟达 Nemotron 为代表、"
+        ],
+        [
+          2130,
+          2349,
+          "全面转向智能体工具调用的新浪潮。"
+        ]
+      ]
+    },
+    {
+      "id": "must_every_answer_be_right",
+      "kind": "question",
+      "title": "must every answer be right",
+      "apparatus": "demonstration-pair",
+      "frames": 955,
+      "stableFrames": [
+        479,
+        812
+      ],
+      "cues": {
+        "open": 29,
+        "student": 207,
+        "pairs": 376,
+        "input": 531,
+        "demo": 567,
+        "strict": 640,
+        "fact": 681,
+        "every": 771,
+        "matter": 926,
+        "speechEnd": 955
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Right",
+          "wordFrame": 29,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "student",
+          "wordFrame": 207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairs",
+          "word": "since",
+          "wordFrame": 376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "input-output",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "demo",
+          "word": "demonstration",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strict",
+          "word": "strictly",
+          "wordFrame": 640,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fact",
+          "word": "factual",
+          "wordFrame": 681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "every",
+          "word": "every",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matter",
+          "word": "matter",
+          "wordFrame": 926,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          207,
+          "就在我们拆开真实 SFT 样本箱之前，"
+        ],
+        [
+          207,
+          376,
+          "教室里有位同学举手抛出了一道直击本质的拷问，"
+        ],
+        [
+          376,
+          640,
+          "既然监督微调是直接照着输入输出示范对来训练的，"
+        ],
+        [
+          640,
+          955,
+          "那么每一条示范答案在事实上的绝对正确性，究竟有多要紧？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "what_bad_pairs_teach",
+      "kind": "body",
+      "title": "what bad pairs teach",
+      "apparatus": "balance",
+      "frames": 1743,
+      "stableFrames": [
+        789,
+        1482
+      ],
+      "cues": {
+        "answer": 28,
+        "tension": 179,
+        "quality": 325,
+        "bad": 537,
+        "other": 741,
+        "base": 819,
+        "general": 939,
+        "odd": 1207,
+        "format": 1369,
+        "success": 1507,
+        "truth": 1611,
+        "speechEnd": 1743
+      },
+      "beats": [
+        {
+          "cue": "answer",
+          "word": "The",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tension",
+          "word": "tension",
+          "wordFrame": 179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "highest-quality",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bad",
+          "word": "bad answers",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "On",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "pretrained",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "general",
+          "word": "generalization",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "odd",
+          "word": "odd",
+          "wordFrame": 1207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "format",
+          "word": "instruction-following",
+          "wordFrame": 1369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "success",
+          "word": "succeeding",
+          "wordFrame": 1507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "truth",
+          "word": "validates",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          243,
+          "老实说，答案包含两股耐人寻味的拉扯力量。"
+        ],
+        [
+          243,
+          325,
+          "在顶层原则上，"
+        ],
+        [
+          325,
+          537,
+          "你当然应该拼尽全力收集最高质量、最准确的示范回答，"
+        ],
+        [
+          537,
+          741,
+          "因为糟糕的错误样本实打实会教坏模型。"
+        ],
+        [
+          741,
+          819,
+          "可翻过硬币另一面，"
+        ],
+        [
+          819,
+          1015,
+          "足够强大的预训练基座自带惊人的泛化本领，"
+        ],
+        [
+          1015,
+          1317,
+          "实验表明哪怕你拿相当古怪甚至有瑕疵的输出去做监督微调，"
+        ],
+        [
+          1317,
+          1507,
+          "模型照样能迅速学会遵循指令格式，"
+        ],
+        [
+          1507,
+          1611,
+          "只不过把格式学得有模有样，"
+        ],
+        [
+          1611,
+          1743,
+          "绝不意味着里面的错误事实就此变对。"
+        ]
+      ]
+    },
+    {
+      "id": "enron_subject_at_the_end",
+      "kind": "body",
+      "title": "enron subject at the end",
+      "apparatus": "email-record",
+      "frames": 1924,
+      "stableFrames": [
+        915,
+        1635
+      ],
+      "cues": {
+        "inspect": 25,
+        "tasks": 405,
+        "example": 663,
+        "email": 855,
+        "brad": 973,
+        "suffix": 1039,
+        "write": 1207,
+        "subject": 1339,
+        "target": 1443,
+        "legacy": 1731,
+        "speechEnd": 1924
+      },
+      "beats": [
+        {
+          "cue": "inspect",
+          "word": "Inspect",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tasks",
+          "word": "FLAN",
+          "wordFrame": 405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "word": "look",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "email",
+          "word": "first",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "brad",
+          "word": "Brad",
+          "wordFrame": 973,
+          "kind": "highlight"
+        },
+        {
+          "cue": "suffix",
+          "word": "abruptly",
+          "wordFrame": 1039,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "write",
+          "wordFrame": 1207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subject",
+          "word": "paired",
+          "wordFrame": 1339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "Ronald",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        },
+        {
+          "cue": "legacy",
+          "word": "because",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          231,
+          "细看谷歌极具开创性的 FLAN 数据集，"
+        ],
+        [
+          231,
+          405,
+          "你立刻就会明白早期多任务指令为何显得如此别扭。"
+        ],
+        [
+          405,
+          663,
+          "FLAN 汇集上百项经典自然语言任务的构想极具远见，"
+        ],
+        [
+          663,
+          855,
+          "可点开里面拿安然邮件改写的真实样本，"
+        ],
+        [
+          855,
+          1039,
+          "前面先堆上一整封由 Brad Richter 署名的原始邮件正文，"
+        ],
+        [
+          1039,
+          1207,
+          "直到最末尾才突兀补一句"
+        ],
+        [
+          1207,
+          1339,
+          "请为这封邮件写个标题，"
+        ],
+        [
+          1339,
+          1587,
+          "右侧配上原始存档主题 Ronald Chisholm LOI。"
+        ],
+        [
+          1587,
+          1731,
+          "现实里根本没人这么跟助手说话，"
+        ],
+        [
+          1731,
+          1924,
+          "这正是因为 FLAN 原样继承了旧时代基准的生硬壳子。"
+        ]
+      ]
+    },
+    {
+      "id": "highlights_inherit_the_dataset",
+      "kind": "body",
+      "title": "highlights inherit the dataset",
+      "apparatus": "summary-provenance",
+      "frames": 1808,
+      "stableFrames": [
+        845,
+        1537
+      ],
+      "cues": {
+        "news": 20,
+        "corpus": 211,
+        "highlights": 438,
+        "terse": 609,
+        "hallucinate": 805,
+        "absent": 873,
+        "scale": 995,
+        "volume": 1251,
+        "later": 1385,
+        "fewer": 1599,
+        "quality": 1713,
+        "speechEnd": 1808
+      },
+      "beats": [
+        {
+          "cue": "news",
+          "word": "The",
+          "wordFrame": 20,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corpus",
+          "word": "drawn from",
+          "wordFrame": 211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "highlights",
+          "word": "write highlights",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "terse",
+          "word": "terse bullets",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hallucinate",
+          "word": "often hallucinate",
+          "wordFrame": 805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "absent",
+          "word": "details absent",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "Back",
+          "wordFrame": 995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "volume",
+          "word": "trading quality",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "later",
+          "word": "Later",
+          "wordFrame": 1385,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fewer",
+          "word": "far fewer",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "high quality",
+          "wordFrame": 1713,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          211,
+          "完全相同的毛病也出现在 FLAN 的新闻摘要任务里，"
+        ],
+        [
+          211,
+          438,
+          "无论取自 XSum 还是 CNN DailyMail，"
+        ],
+        [
+          438,
+          565,
+          "提示词写着为这篇文章提取要点，"
+        ],
+        [
+          565,
+          805,
+          "配上的参考摘要不仅比 ChatGPT 短得生硬，"
+        ],
+        [
+          805,
+          995,
+          "仔细核对还会发现里面常混进原文压根没提的幻觉细节。"
+        ],
+        [
+          995,
+          1105,
+          "当时工程师习惯了预训练逻辑，"
+        ],
+        [
+          1105,
+          1251,
+          "以为后训练同样必须靠海量堆规模，"
+        ],
+        [
+          1251,
+          1385,
+          "于是用质量换了数量。"
+        ],
+        [
+          1385,
+          1483,
+          "后来大家才恍然大悟，"
+        ],
+        [
+          1483,
+          1599,
+          "只要预训练底座够强，"
+        ],
+        [
+          1599,
+          1808,
+          "后训练用少得多但自然高质的样本反而能走得远得多。"
+        ]
+      ]
+    },
+    {
+      "id": "alpaca_teacher_and_base",
+      "kind": "body",
+      "title": "alpaca teacher and base",
+      "apparatus": "distillation",
+      "frames": 2159,
+      "stableFrames": [
+        1003,
+        1835
+      ],
+      "cues": {
+        "turn": 27,
+        "alpaca": 307,
+        "distill": 357,
+        "demos": 401,
+        "teacher": 555,
+        "base": 663,
+        "sample": 857,
+        "diet": 1005,
+        "exercise": 1059,
+        "sleep": 1101,
+        "reply": 1239,
+        "combine": 1407,
+        "unlock": 1635,
+        "chat": 1731,
+        "speechEnd": 2159
+      },
+      "beats": [
+        {
+          "cue": "turn",
+          "word": "The",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alpaca",
+          "word": "Alpaca",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distill",
+          "word": "distilling",
+          "wordFrame": 357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "demos",
+          "word": "52,000",
+          "wordFrame": 401,
+          "kind": "number"
+        },
+        {
+          "cue": "teacher",
+          "word": "text-davinci-003",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "original",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "Look",
+          "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diet",
+          "word": "diet",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exercise",
+          "word": "exercise",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sleep",
+          "word": "sleep",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reply",
+          "word": "friendly",
+          "wordFrame": 1239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "combining",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unlock",
+          "word": "unlocked",
+          "wordFrame": 1635,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chat",
+          "word": "ChatGPT-like",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          247,
+          "真正的转折点出现在 ChatGPT 问世之后，"
+        ],
+        [
+          247,
+          357,
+          "我自己的几位学生打造了斯坦福 Alpaca，"
+        ],
+        [
+          357,
+          663,
+          "从 text-davinci-003 蒸馏出五万两千条自然指令示范，"
+        ],
+        [
+          663,
+          857,
+          "直接微调初代七十亿参数 LLaMA 基座。"
+        ],
+        [
+          857,
+          1005,
+          "看一条 Alpaca 样题，让它给出三条健康建议，"
+        ],
+        [
+          1005,
+          1155,
+          "回答自然涵盖饮食、运动与睡眠，"
+        ],
+        [
+          1155,
+          1359,
+          "输入接地气、回复条理清晰。"
+        ],
+        [
+          1359,
+          1635,
+          "最关键的是，把这种自然对话示范叠在强悍的 LLaMA 底座上，"
+        ],
+        [
+          1635,
+          1851,
+          "瞬间释放出酷似 ChatGPT 的灵动体验，"
+        ],
+        [
+          1851,
+          2159,
+          "让学界看清造一个像样助手并非遥不可及的黑魔法。"
+        ]
+      ]
+    },
+    {
+      "id": "openassistant_counts_trees",
+      "kind": "body",
+      "title": "openassistant counts trees",
+      "apparatus": "conversation-tree",
+      "frames": 2135,
+      "stableFrames": [
+        1015,
+        1815
+      ],
+      "cues": {
+        "spark": 21,
+        "volunteers": 219,
+        "human": 415,
+        "project": 801,
+        "paper": 860,
+        "trees": 903,
+        "total": 1107,
+        "units": 1455,
+        "message": 1561,
+        "tree": 1629,
+        "return": 1729,
+        "rich": 1809,
+        "speechEnd": 2135
+      },
+      "beats": [
+        {
+          "cue": "spark",
+          "word": "That",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "volunteers",
+          "word": "volunteers",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "human",
+          "word": "human-written",
+          "wordFrame": 415,
+          "kind": "highlight"
+        },
+        {
+          "cue": "project",
+          "word": "OpenAssistant",
+          "wordFrame": 801,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "collecting",
+          "wordFrame": 860,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trees",
+          "word": "over",
+          "wordFrame": 903,
+          "kind": "number"
+        },
+        {
+          "cue": "total",
+          "word": "totaling",
+          "wordFrame": 1107,
+          "kind": "number"
+        },
+        {
+          "cue": "units",
+          "word": "Keep",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "message",
+          "word": "messages",
+          "wordFrame": 1561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tree",
+          "word": "full",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "return",
+          "word": "and",
+          "wordFrame": 1729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rich",
+          "word": "detailed",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          219,
+          "这瞬间点燃了开源界的满腔热望，"
+        ],
+        [
+          219,
+          384,
+          "要是发动志愿者像共建维基百科那样，"
+        ],
+        [
+          384,
+          652,
+          "亲手写出一套纯人工高质量指令集去叫板闭源巨头会怎样。"
+        ],
+        [
+          652,
+          860,
+          "这场令人钦佩的草根行动催生了 OpenAssistant，"
+        ],
+        [
+          860,
+          1147,
+          "在项目最终放缓前，志愿者们足足攒下了超过一万棵完整标注的对话树、"
+        ],
+        [
+          1147,
+          1447,
+          "总计十六万一千四百四十三条消息。"
+        ],
+        [
+          1447,
+          1729,
+          "留意把单条消息与整棵对话树这两个统计单位分清，"
+        ],
+        [
+          1729,
+          1956,
+          "同时感受相比死板的旧基准，"
+        ],
+        [
+          1956,
+          2135,
+          "人类专家亲笔写出的长篇回答何等详实丰满。"
+        ]
+      ]
+    },
+    {
+      "id": "nemotron_tool_beside_text",
+      "kind": "body",
+      "title": "nemotron tool beside text",
+      "apparatus": "tool-call",
+      "frames": 2309,
+      "stableFrames": [
+        1057,
+        1963
+      ],
+      "cues": {
+        "today": 20,
+        "shift": 147,
+        "agent": 381,
+        "todo": 672,
+        "card": 757,
+        "assistant": 1017,
+        "content": 1219,
+        "channel": 1311,
+        "invoke": 1473,
+        "tool": 1539,
+        "file": 1653,
+        "progress": 1761,
+        "years": 1820,
+        "templates": 1983,
+        "prose": 2066,
+        "parallel": 2157,
+        "speechEnd": 2309
+      },
+      "beats": [
+        {
+          "cue": "today",
+          "word": "Fast-forward",
+          "wordFrame": 20,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "shifted",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agent",
+          "word": "software",
+          "wordFrame": 381,
+          "kind": "highlight"
+        },
+        {
+          "cue": "todo",
+          "word": "to-do",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "card",
+          "word": "Open",
+          "wordFrame": 757,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assistant",
+          "word": "assistant",
+          "wordFrame": 1017,
+          "kind": "highlight"
+        },
+        {
+          "cue": "content",
+          "word": "alongside",
+          "wordFrame": 1219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "channel",
+          "word": "structured",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invoke",
+          "word": "invoking",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tool",
+          "word": "todowrite",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "file",
+          "word": "AGENTS",
+          "wordFrame": 1653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "progress",
+          "word": "progress",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        },
+        {
+          "cue": "years",
+          "word": "Over",
+          "wordFrame": 1820,
+          "kind": "highlight"
+        },
+        {
+          "cue": "templates",
+          "word": "terse",
+          "wordFrame": 1983,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prose",
+          "word": "rich",
+          "wordFrame": 2066,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 2157,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          258,
+          "快进到今天，SFT 数据的风向再次剧变，"
+        ],
+        [
+          258,
+          381,
+          "不再满足于陪人聊天的纯文字，"
+        ],
+        [
+          381,
+          672,
+          "而是全面转向像 Claude Code 或 Codex 那样"
+        ],
+        [
+          672,
+          757,
+          "会勾销待办清单的完整智能体与工具调用。"
+        ],
+        [
+          757,
+          1017,
+          "翻开英伟达开源的 Nemotron-SFT-OpenCode-v1 数据卡，"
+        ],
+        [
+          1017,
+          1219,
+          "一个助手轮次里不再只有纯文本，"
+        ],
+        [
+          1219,
+          1473,
+          "与助手正文并行的还有结构化工具调用通道，"
+        ],
+        [
+          1473,
+          1603,
+          "例如调用 todowrite 工具"
+        ],
+        [
+          1603,
+          1820,
+          "把核查 AGENTS 文档标成进行中。"
+        ],
+        [
+          1820,
+          2066,
+          "短短几年，SFT 一路从生硬旧模板"
+        ],
+        [
+          2066,
+          2157,
+          "演进到丰满对话，"
+        ],
+        [
+          2157,
+          2309,
+          "再到如今的并行结构化工具执行。"
+        ]
+      ]
+    }
+  ]
+}
