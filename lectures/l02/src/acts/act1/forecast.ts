@@ -93,8 +93,8 @@ export const budget: Painter = (g,b) => {
   const base=687, x0=970, x1=1690;
   line(g,220,base,x1,base,P.axis,1,2);
   term(g,'有限预算','Finite resources',218,160,40,P.white,opening);
-  term(g,'训练效率','Efficiency',985,161,30,P.gold,eq);
-  g.tex('= \\frac{\\text{Capability}}{\\text{FLOPs} \\cdot \\text{Bytes}}',985,232,42,'formula',{color:P.white,a:eq,align:'left'});
+  term(g,'训练效率','Efficiency',985,126,30,P.gold,eq);
+  g.tex('= \\frac{\\text{Capability}}{\\text{FLOPs} \\cdot \\text{Bytes}}',985,204,36,'formula',{color:P.white,a:eq,align:'left'});
   const scroll=between(b,'open','web');
   const streamAlpha=mix(.83,.18,Math.max(web,cf));
   webLines.forEach((v,i)=>mono(g,v,224,317+i*45-35*scroll,24,P.white,opening*streamAlpha));

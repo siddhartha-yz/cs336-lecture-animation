@@ -36,10 +36,10 @@ function gulf(g:Stage,a:number,depth:number){
   for(let j=0;j<5;j++){
     const x=mix(left,right,j/4);
     g.line([x,719,x,730],P.axis,2,a);
-    label(g,['1×','10×','100×','1,000×','10,000×'][j],x,762,24,P.white,a*(.27+.73*depth),'center','number');
+    label(g,['1×','10×','100×','1,000×','10,000×'][j],x,746,24,P.white,a*(.27+.73*depth),'center','number');
   }
   g.line([left,723,right,723],P.axis,1.5,a,true,true);
-  label(g,'相对算力 · Relative compute',960,790,24,P.white,a*(.26+.74*depth),'center');
+  label(g,'相对算力 · Relative compute',960,774,24,P.white,a*(.26+.74*depth),'center');
 }
 function suspended(g:Stage,a:number,reach:number){
   lanes.forEach((y,i)=>{

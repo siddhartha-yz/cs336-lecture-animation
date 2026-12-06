@@ -87,7 +87,7 @@ export function choose(g:Stage,b:Clock):Pose[]{
       mono(g,s,x,y+24,29,a*(1-contracting));
     });
     math(g,'?',cx,409,90,a*at(b,'ask',22),P.gold);
-    term(g,'自适应合并 · Adaptive merge',cx,842,28,a*at(b,'merge'),P.gold,'center');
+    term(g,'自适应合并 · Adaptive merge',cx,486,28,a*at(b,'merge'),P.gold,'center');
   }
   return [summary.pose,g.pose];
 }
