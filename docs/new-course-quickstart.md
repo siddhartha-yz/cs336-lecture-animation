@@ -114,15 +114,25 @@ python3 pipeline/check_guardrails.py --strict-sub-coverage --strict-gold \
   local/worktrees/feat__phys101-l01-40m-scaffold/lectures/phys101-l01
 (cd local/worktrees/feat__phys101-l01-40m-scaffold/lectures/phys101-l01 && npm run typecheck && npm run check:frames)
 
-# 4b. 宿主机单路总装合片（产出 phys101-l01-40m-full.mp4 与带配乐终版 phys101-l01-40m-full-bgm.mp4）
+# 4b. 宿主机单路总装合片（推荐加 --no-subtitles 产出干净无硬字幕母片，并由 subtitles.py 后置生成外挂中英字幕 + 1 秒无损 mov_text 软封装）
 python3 pipeline/render_host.py phys101-l01 \
   --script render:full \
   --worktree feat/phys101-l01-40m-scaffold \
-  --engine native
+  --engine native --no-subtitles
 
-# 4c. 自动查找/创建 Google Drive `PHYS101-Renders` 并上传（二次修订自动走 gdrive mutate update 原地覆盖）
+python3 pipeline/subtitles.py build phys101-l01 \
+  --worktree local/worktrees/feat__phys101-l01-40m-scaffold \
+  --backend vertex \
+  --soft-mux local/renders/phys101-l01/phys101-l01-40m-full-bgm.mp4 \
+  --soft-mux-out local/renders/phys101-l01/phys101-l01-40m-full-bgm.mp4
+
+# 4c. 自动查找/创建 Google Drive `PHYS101-Renders` 并上传母片 + 外挂字幕（二次修订自动原地 update 保链接）
 python3 pipeline/drive_folder.py phys101-l01 \
-  --upload local/renders/phys101-l01/phys101-l01-40m-full-bgm.mp4
+  --upload local/renders/phys101-l01/phys101-l01-40m-full-bgm.mp4 \
+  --sidecars \
+    local/renders/phys101-l01/phys101-l01-40m-full-bgm.zh.srt \
+    local/renders/phys101-l01/phys101-l01-40m-full-bgm.en.srt \
+    local/renders/phys101-l01/phys101-l01-40m-full-bgm.zh.vtt
 ```
 
 最后推送 `feat/phys101-l01-40m-scaffold` 并创建指向 `main` 的 **OPEN PR**（保持 OPEN 等待人工最终审看合并）。

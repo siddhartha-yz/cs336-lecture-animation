@@ -127,6 +127,7 @@ def new(
     scenes_per_act=None,
     lecture=None,
     duration_minutes=None,
+    subtitle_mode=None,
 ):
     inferred_course, inferred_k = parse_slug(ident)
     resolved_course = course_code(ident, course)
@@ -179,6 +180,11 @@ def new(
     if duration_minutes is not None:
         brief["duration_minutes"] = [float(duration_minutes[0]), float(duration_minutes[1])]
         resolve_duration_bounds(brief)
+    if subtitle_mode and str(subtitle_mode).strip():
+        sm = str(subtitle_mode).strip().lower()
+        if sm not in ("embedded", "external"):
+            raise ValueError(f"不支持的 subtitle_mode：{subtitle_mode!r}（可选：embedded / external）")
+        brief["subtitle_mode"] = sm
 
     dir.mkdir(exist_ok=False)
     put(dir, "brief.json", brief)
@@ -311,8 +317,14 @@ def check(ident, dir, draft_ok=False):
         if not body_lines or (len(body_lines) == 1 and body_lines[0] == TEMPLATE_PLACEHOLDERS.get(name)):
             raise ValueError(f"{ident}: {name} 没有实际正文（仍是空白或初始占位模板）")
     check_score(read(dir / "music.json"))
-    script("prepare_narration.py", dir / "narration.json")
     nar_rows = read(dir / "narration.json")
+    external_subs = (str(b.get("subtitle_mode") or "").strip().lower() == "external") or (
+        isinstance(nar_rows, list) and len(nar_rows) > 0 and all(not str(r.get("sub") or "").strip() for r in nar_rows if isinstance(r, dict))
+    )
+    if external_subs:
+        script("prepare_narration.py", dir / "narration.json", "--allow-empty-sub")
+    else:
+        script("prepare_narration.py", dir / "narration.json")
     if b.get("act_scene_counts") is not None and sum(b["act_scene_counts"]) != len(nar_rows):
         raise ValueError(
             f"{ident}: brief.act_scene_counts 总和 ({sum(b['act_scene_counts'])}) 与 narration.json 条数 ({len(nar_rows)}) 不一致"
@@ -406,6 +418,7 @@ def main(argv: list[str] | None = None):
             c.add_argument("--scenes-per-act", type=int, default=None, help="可选：每幕镜数（默认 12，支持任意正整数如 6 或 8）")
             c.add_argument("--lecture", type=int, default=None, help="可选：覆盖讲次序号（默认从 slug 尾号解析，无尾号时默认 1）")
             c.add_argument("--duration-minutes", type=float, nargs=2, metavar=("MIN", "MAX"), default=None, help="可选：自定义目标成片时长区间 [min, max] 分钟")
+            c.add_argument("--subtitle-mode", choices=("embedded", "external"), default=None, help="可选：字幕模式（external 为视频/字幕解耦后置外挂模式，无需预写 sub）")
         if act == "voice-queue":
             c.add_argument("--out", required=True, type=Path)
         if act == "sync-manifest":
@@ -439,6 +452,7 @@ def main(argv: list[str] | None = None):
                 scenes_per_act=a.scenes_per_act,
                 lecture=a.lecture,
                 duration_minutes=a.duration_minutes,
+                subtitle_mode=a.subtitle_mode,
             )
             return
         if a.action == "sync-manifest":

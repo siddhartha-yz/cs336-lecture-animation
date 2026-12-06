@@ -27,7 +27,7 @@ function addText(s:string) {
 const mass=(ps:Pose[])=>ps.reduce((a,p)=>p.marks.reduce((v,m)=>v+m.a,a),0);
 let previous:Pose[]|undefined,total=0;
 for(const shot of cut.scenes) {
-  for(const [,,text] of shot.captions)addText(text);
+  for(const [,,text] of shot.captions??[])addText(text);
   const stable=new Set(shot.stableFrames),length=pictureFrames(shot);
   let blank=0;
   for(let f=0;f<length;f++) {
@@ -125,7 +125,7 @@ for(const shot of cut.scenes) {
     }
     const hold=shot.kind==='question'&&f>=shot.frames;
     assert.equal(timers,hold?1:0,where+' countdown outside the post-voice window');
-    if(hold)assert.equal(subtitleAt(shot,f)?.text,shot.captions.at(-1)![2],where+' missing held question');
+    if(hold&&(shot.captions?.length??0)>0)assert.equal(subtitleAt(shot,f)?.text,shot.captions.at(-1)![2],where+' missing held question');
     blank=!visible&&subtitleAt(shot,f)?blank+1:0;
     assert.ok(blank<=26,where+' sustained empty stage under a caption');
     if(f===length-1)previous=ps;

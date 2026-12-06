@@ -212,6 +212,36 @@ def host_render_lock(lock_path: Path = RENDER_LOCK_PATH):
             fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 
+@contextlib.contextmanager
+def _temporary_no_subtitles_patch(lec_dir: Path, enabled: bool):
+    """Temporarily make legacy render-40m-act.mjs / render-shots.mjs respect ANIM_BURN_SUBTITLES=0, restoring exact bytes on exit."""
+    if not enabled:
+        yield
+        return
+    originals: list[tuple[Path, bytes]] = []
+    try:
+        for rel in ("scripts/render-40m-act.mjs", "scripts/render-shots.mjs"):
+            p = lec_dir / rel
+            if not p.is_file():
+                continue
+            raw_bytes = p.read_bytes()
+            text = raw_bytes.decode("utf-8", errors="ignore")
+            if "ANIM_BURN_SUBTITLES" in text:
+                continue
+            patched = re.sub(
+                r"\bshowCaps\s*:\s*true\b",
+                "showCaps:process.env.ANIM_BURN_SUBTITLES!=='0'",
+                text,
+            )
+            if patched != text:
+                originals.append((p, raw_bytes))
+                p.write_text(patched, encoding="utf-8")
+        yield
+    finally:
+        for p, raw_bytes in originals:
+            p.write_bytes(raw_bytes)
+
+
 def build_render_env(
     base_env: dict | None = None,
     *,
@@ -219,6 +249,7 @@ def build_render_env(
     engine: str = "auto",
     native_workers: int | None = None,
     skip_check: bool = False,
+    burn_subtitles: bool | None = None,
     root: Path = ROOT,
     create_tmp: bool = True,
 ) -> dict:
@@ -236,6 +267,10 @@ def build_render_env(
     env["ANIM_NATIVE_WORKERS"] = resolved_nw
     if skip_check:
         env["CS336_SKIP_CHECK"] = "1"
+    if burn_subtitles is False:
+        env["ANIM_BURN_SUBTITLES"] = "0"
+    elif burn_subtitles is True:
+        env["ANIM_BURN_SUBTITLES"] = "1"
     return env
 
 
@@ -252,6 +287,7 @@ def render_target(
     dry_run: bool = False,
     root: Path = ROOT,
     native_workers: int | None = None,
+    burn_subtitles: bool | None = None,
 ) -> list[str]:
     lec = target["lecture"].lower()
     lec_dir = resolve_lecture_workdir(lec, worktree=worktree, root=root)
@@ -261,6 +297,7 @@ def render_target(
         engine=engine,
         native_workers=native_workers,
         skip_check=skip_check,
+        burn_subtitles=burn_subtitles,
         root=root,
         create_tmp=not dry_run,
     )
@@ -310,9 +347,12 @@ def render_target(
         return cmd
     gpu_tag = "NVIDIA RTX + Vulkan/NVENC" if has_nvidia_gpu(env) else "CPU fallback"
     nw_tag = env.get("CS336_NATIVE_WORKERS", "auto")
+    no_subs = env.get("ANIM_BURN_SUBTITLES") == "0"
+    sub_tag = ", subtitles=off" if no_subs else ""
     with host_render_lock():
-        print(f"[render_host] (engine={engine}, {gpu_tag}, concurrency={workers}, native_workers={nw_tag}) cwd={lec_dir} -> {' '.join(cmd)}", flush=True)
-        subprocess.run(cmd, cwd=lec_dir, env=env, check=True)
+        with _temporary_no_subtitles_patch(lec_dir, enabled=no_subs):
+            print(f"[render_host] (engine={engine}, {gpu_tag}, concurrency={workers}, native_workers={nw_tag}{sub_tag}) cwd={lec_dir} -> {' '.join(cmd)}", flush=True)
+            subprocess.run(cmd, cwd=lec_dir, env=env, check=True)
     return cmd
 
 
@@ -333,6 +373,9 @@ def main():
     p.add_argument("--concurrency", type=int, help="覆盖 Remotion 并发渲染线程数（默认自动取 CPU 线程数一半，上限 16）")
     p.add_argument("--native-workers", type=int, help=f"限制原生 Skia 渲染并发 worker 数（默认 {DEFAULT_NATIVE_WORKERS}，降低本机 CPU/内存峰值，可显式覆盖）")
     p.add_argument("--no-replace", action="store_true", help="--shots 模式下复用已存在的镜头 MP4")
+    sub_grp = p.add_mutually_exclusive_group()
+    sub_grp.add_argument("--no-subtitles", action="store_true", help="输出干净无硬字幕画面（设置 ANIM_BURN_SUBTITLES=0，兼容 L01–L17 零脏文件临时补丁）")
+    sub_grp.add_argument("--burn-subtitles", action="store_true", help="显式开启硬字幕烧录（设置 ANIM_BURN_SUBTITLES=1）")
     p.add_argument("--dry-run", action="store_true", help="仅打印解析后的命令与环境，不实际执行")
     a = p.parse_args()
 
@@ -364,6 +407,7 @@ def main():
         inferred = infer_render_target(a.worktree or "", a.lecture)
         target = inferred or {"lecture": a.lecture, "kind": "shots"}
 
+    burn_opt = False if a.no_subtitles else (True if a.burn_subtitles else None)
     cmd = render_target(
         target,
         worktree=a.worktree,
@@ -376,6 +420,7 @@ def main():
         skip_check=a.skip_check,
         dry_run=a.dry_run,
         native_workers=a.native_workers,
+        burn_subtitles=burn_opt,
     )
     if a.dry_run:
         print("CMD:", " ".join(cmd))

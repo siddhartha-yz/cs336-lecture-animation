@@ -34,13 +34,17 @@ for(const [i,row] of cut.scenes.entries()){
   if(closing)assert.equal(id,'closing_handoff_to_l09_scaling_laws');
   assert.equal(holdFrames,kind==='question'?180:closing?90:undefined,msg('unexpected hold'));
   assert.ok(Array.isArray(stableFrames)&&stableFrames.length>0&&stableFrames.every(f=>Number.isInteger(f)&&f>=0&&f<frames),msg('invalid stableFrames'));
-  let prev=0;
-  for(const [a,b,text] of captions){
-    assert.ok(Number.isInteger(a)&&Number.isInteger(b)&&prev<=a&&a<b&&b<=frames&&text.trim(),msg('invalid caption interval'));
-    prev=b;
+  const expectedSub=String(nar[i].sub??'');
+  const allowEmptyCaps=(captions.length===0)&&(!expectedSub.trim());
+  if(!allowEmptyCaps){
+    let prev=0;
+    for(const [a,b,text] of captions){
+      assert.ok(Number.isInteger(a)&&Number.isInteger(b)&&prev<=a&&a<b&&b<=frames&&text.trim(),msg('invalid caption interval'));
+      prev=b;
+    }
+    assert.equal(captions.map(c=>c[2]).join(''),expectedSub,msg('caption text differs from the signed narration'));
+    assert.equal(prev,frames,msg('tail_gap must be 0'));
   }
-  assert.equal(captions.map(c=>c[2]).join(''),nar[i].sub,msg('caption text differs from the signed narration'));
-  assert.equal(prev,frames,msg('tail_gap must be 0'));
   for(const [name,f] of Object.entries(row.cues))
     assert.ok(Number.isInteger(f)&&f>=0&&(name==='speechEnd'?f<=frames:f<frames),msg('cue out of range: '+name));
   for(const beat of row.beats??[]){

@@ -16,8 +16,19 @@ CS336_RENDERS_FOLDER_ID = "17UN4mgMmmyzFvIYs8JWVDMlMGSO3P-Uj"
 CS336_RENDERS_FOLDER_NAME = "CS336-Renders"
 
 
+SUBTITLE_MIME_TYPES = {
+    ".srt": "application/x-subrip",
+    ".vtt": "text/vtt",
+    ".ass": "text/plain",
+}
+
+
 def infer_slug_from_mp4(mp4_path: Path) -> str:
     name = mp4_path.name
+    for ext in (".zh.srt", ".en.srt", ".zh.vtt", ".en.vtt", ".zh.ass", ".en.ass", ".srt", ".vtt", ".ass"):
+        if name.endswith(ext) and len(name) > len(ext):
+            name = name[: -len(ext)] + ".mp4"
+            break
     for suffix in ("-40m-full-bgm.mp4", "-full-bgm.mp4", "-40m-full.mp4", "-full.mp4", ".mp4"):
         if name.endswith(suffix) and len(name) > len(suffix):
             return name[: -len(suffix)].lower()
@@ -183,6 +194,18 @@ def assert_bgm_master_mp4(mp4_path: Path, *, allow_non_bgm: bool = False) -> Non
         )
 
 
+def assert_deliverable_file(file_path: Path, *, allow_non_bgm: bool = False) -> str:
+    """Validate an MP4 deliverable or external subtitle sidecar (.srt/.vtt/.ass) and return its MIME type."""
+    name = file_path.name
+    if any(tok in name.lower() for tok in (".env", ".pem", ".key", "credential")):
+        raise ValueError(f"严禁上传敏感配置文件：{file_path}")
+    ext = file_path.suffix.lower()
+    if ext in SUBTITLE_MIME_TYPES:
+        return SUBTITLE_MIME_TYPES[ext]
+    assert_bgm_master_mp4(file_path, allow_non_bgm=allow_non_bgm)
+    return "video/mp4"
+
+
 def upload_or_update_master(
     mp4_path: Path,
     *,
@@ -195,13 +218,13 @@ def upload_or_update_master(
     run_fn=None,
     dry_run: bool = False,
 ) -> dict:
-    """Upload *-full-bgm.mp4 to <COURSE>-Renders or update in-place via `gdrive mutate update` if already present."""
-    mp4 = Path(mp4_path)
-    assert_bgm_master_mp4(mp4, allow_non_bgm=allow_non_bgm)
-    if not dry_run and not mp4.is_file():
-        raise FileNotFoundError(f"待上传母片不存在：{mp4}")
+    """Upload *-full-bgm.mp4 or subtitle sidecar (.srt/.vtt/.ass) to <COURSE>-Renders, updating in-place if present."""
+    deliverable = Path(mp4_path)
+    mime_type = assert_deliverable_file(deliverable, allow_non_bgm=allow_non_bgm)
+    if not dry_run and not deliverable.is_file():
+        raise FileNotFoundError(f"待上传交付文件不存在：{deliverable}")
 
-    target_hint = slug_or_course or (None if course else infer_slug_from_mp4(mp4))
+    target_hint = slug_or_course or (None if course else infer_slug_from_mp4(deliverable))
     resolved_course = resolve_course(target_hint, course=course, root=root)
     fname = folder_name_for_course(resolved_course)
 
@@ -212,10 +235,11 @@ def upload_or_update_master(
             "folder_name": fname,
             "folder_id": fid,
             "action": "dry-run",
-            "file_name": mp4.name,
+            "file_name": deliverable.name,
+            "mime_type": mime_type,
             "planned_search": [gdrive_bin, "readonly", "ls", fid, "--max", "0", "--json"],
-            "planned_upload": [gdrive_bin, "mutate", "upload", str(mp4), "--parent", fid, "--mime-type", "video/mp4", "--json"],
-            "planned_update": [gdrive_bin, "mutate", "update", "<EXISTING_FILE_ID>", str(mp4), "--mime-type", "video/mp4", "--json"],
+            "planned_upload": [gdrive_bin, "mutate", "upload", str(deliverable), "--parent", fid, "--mime-type", mime_type, "--json"],
+            "planned_update": [gdrive_bin, "mutate", "update", "<EXISTING_FILE_ID>", str(deliverable), "--mime-type", mime_type, "--json"],
         }
 
     runner = run_fn or _default_run_json
@@ -228,21 +252,21 @@ def upload_or_update_master(
     )
     fid = folder["id"]
     listing = _extract_items(runner([gdrive_bin, "readonly", "ls", fid, "--max", "0", "--json"]))
-    existing = next((item for item in listing if item.get("name") == mp4.name and item.get("id")), None)
+    existing = next((item for item in listing if item.get("name") == deliverable.name and item.get("id")), None)
 
     if existing:
         existing_id = str(existing["id"])
         res = _extract_items(
-            runner([gdrive_bin, "mutate", "update", existing_id, str(mp4), "--mime-type", "video/mp4", "--json"])
+            runner([gdrive_bin, "mutate", "update", existing_id, str(deliverable), "--mime-type", mime_type, "--json"])
         )
         file_id = str((res[0].get("id") if res else None) or existing_id)
         action = "updated"
     else:
         res = _extract_items(
-            runner([gdrive_bin, "mutate", "upload", str(mp4), "--parent", fid, "--mime-type", "video/mp4", "--json"])
+            runner([gdrive_bin, "mutate", "upload", str(deliverable), "--parent", fid, "--mime-type", mime_type, "--json"])
         )
         if not res or not res[0].get("id"):
-            raise RuntimeError(f"gdrive upload 未返回文件 ID：{mp4.name}")
+            raise RuntimeError(f"gdrive upload 未返回文件 ID：{deliverable.name}")
         file_id = str(res[0]["id"])
         action = "uploaded"
 
@@ -252,8 +276,100 @@ def upload_or_update_master(
         "folder_id": fid,
         "action": action,
         "file_id": file_id,
-        "file_name": mp4.name,
+        "file_name": deliverable.name,
+        "mime_type": mime_type,
         "webViewLink": f"https://drive.google.com/file/d/{file_id}/view",
+    }
+
+
+def upload_or_update_deliverables(
+    paths: list[Path],
+    *,
+    slug_or_course: str | None = None,
+    course: str | None = None,
+    root: Path = ROOT,
+    parent_id: str | None = None,
+    allow_non_bgm: bool = False,
+    gdrive_bin: str = "gdrive",
+    run_fn=None,
+    dry_run: bool = False,
+) -> dict:
+    """Upload/update multiple deliverables (e.g., master MP4 + .zh.srt/.en.srt/.zh.vtt/.ass sidecars) in one folder lookup."""
+    if not paths:
+        raise ValueError("至少需要提供一个待上传文件路径")
+    validated: list[tuple[Path, str]] = []
+    for p in paths:
+        fp = Path(p)
+        mime = assert_deliverable_file(fp, allow_non_bgm=allow_non_bgm)
+        if not dry_run and not fp.is_file():
+            raise FileNotFoundError(f"待上传交付文件不存在：{fp}")
+        validated.append((fp, mime))
+
+    target_hint = slug_or_course or (None if course else infer_slug_from_mp4(validated[0][0]))
+    resolved_course = resolve_course(target_hint, course=course, root=root)
+    fname = folder_name_for_course(resolved_course)
+
+    if dry_run:
+        fid = CS336_RENDERS_FOLDER_ID if resolved_course == "cs336" else f"<LookupOrCreate:{fname}>"
+        return {
+            "course": resolved_course,
+            "folder_name": fname,
+            "folder_id": fid,
+            "action": "dry-run",
+            "files": [
+                {
+                    "file_name": fp.name,
+                    "mime_type": mime,
+                    "planned_upload": [gdrive_bin, "mutate", "upload", str(fp), "--parent", fid, "--mime-type", mime, "--json"],
+                    "planned_update": [gdrive_bin, "mutate", "update", "<EXISTING_FILE_ID>", str(fp), "--mime-type", mime, "--json"],
+                }
+                for fp, mime in validated
+            ],
+        }
+
+    runner = run_fn or _default_run_json
+    folder = ensure_drive_folder(
+        resolved_course,
+        create=True,
+        parent_id=parent_id,
+        gdrive_bin=gdrive_bin,
+        run_fn=runner,
+    )
+    fid = folder["id"]
+    listing = _extract_items(runner([gdrive_bin, "readonly", "ls", fid, "--max", "0", "--json"]))
+    existing_by_name = {item["name"]: str(item["id"]) for item in listing if item.get("name") and item.get("id")}
+
+    uploaded_rows: list[dict] = []
+    for fp, mime in validated:
+        if fp.name in existing_by_name:
+            existing_id = existing_by_name[fp.name]
+            res = _extract_items(
+                runner([gdrive_bin, "mutate", "update", existing_id, str(fp), "--mime-type", mime, "--json"])
+            )
+            file_id = str((res[0].get("id") if res else None) or existing_id)
+            action = "updated"
+        else:
+            res = _extract_items(
+                runner([gdrive_bin, "mutate", "upload", str(fp), "--parent", fid, "--mime-type", mime, "--json"])
+            )
+            if not res or not res[0].get("id"):
+                raise RuntimeError(f"gdrive upload 未返回文件 ID：{fp.name}")
+            file_id = str(res[0]["id"])
+            action = "uploaded"
+            existing_by_name[fp.name] = file_id
+        uploaded_rows.append({
+            "action": action,
+            "file_id": file_id,
+            "file_name": fp.name,
+            "mime_type": mime,
+            "webViewLink": f"https://drive.google.com/file/d/{file_id}/view",
+        })
+
+    return {
+        "course": resolved_course,
+        "folder_name": fname,
+        "folder_id": fid,
+        "files": uploaded_rows,
     }
 
 
@@ -264,7 +380,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--root", type=Path, default=None, help="可选：worktree / 仓库根目录")
     p.add_argument("--ensure", action="store_true", help="通过 gdrive 查询（若不存在则创建）目标 <COURSE>-Renders 文件夹")
     p.add_argument("--lookup", action="store_true", help="通过 gdrive 仅只读查询目标文件夹 ID（不存在时不自动创建）")
-    p.add_argument("--upload", type=Path, default=None, metavar="MP4", help="上传或原地覆盖更新 *-full-bgm.mp4 到该课程 Drive 文件夹")
+    p.add_argument("--upload", type=Path, nargs="+", default=None, metavar="FILE", help="上传或原地覆盖更新 *-full-bgm.mp4 及外挂字幕（.srt/.vtt/.ass）到该课程 Drive 文件夹")
+    p.add_argument("--sidecars", type=Path, nargs="+", default=None, metavar="SUB", help="可选：随母片一同上传/原地覆盖的外挂字幕文件（.srt/.vtt/.ass）")
     p.add_argument("--parent", default=None, help="可选：新建课程文件夹时的父目录 Drive ID")
     p.add_argument("--allow-non-bgm", action="store_true", help="特批允许上传非 *-full-bgm.mp4 的 MP4 文件")
     p.add_argument("--gdrive-bin", default="gdrive")
@@ -272,17 +389,34 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
 
     repo_root = lecture_mod._resolve_repo_root(a.root)
+    upload_paths: list[Path] = []
     if a.upload is not None:
-        res = upload_or_update_master(
-            a.upload,
-            slug_or_course=a.target,
-            course=a.course,
-            root=repo_root,
-            parent_id=a.parent,
-            allow_non_bgm=a.allow_non_bgm,
-            gdrive_bin=a.gdrive_bin,
-            dry_run=a.dry_run,
-        )
+        upload_paths.extend(a.upload)
+    if a.sidecars is not None:
+        upload_paths.extend(a.sidecars)
+    if upload_paths:
+        if len(upload_paths) == 1:
+            res = upload_or_update_master(
+                upload_paths[0],
+                slug_or_course=a.target,
+                course=a.course,
+                root=repo_root,
+                parent_id=a.parent,
+                allow_non_bgm=a.allow_non_bgm,
+                gdrive_bin=a.gdrive_bin,
+                dry_run=a.dry_run,
+            )
+        else:
+            res = upload_or_update_deliverables(
+                upload_paths,
+                slug_or_course=a.target,
+                course=a.course,
+                root=repo_root,
+                parent_id=a.parent,
+                allow_non_bgm=a.allow_non_bgm,
+                gdrive_bin=a.gdrive_bin,
+                dry_run=a.dry_run,
+            )
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 
