@@ -33,7 +33,7 @@ export const synthesis: Painter = (g,b) => {
   ];
   const a=ramp(b,'kernels',55),flow=ramp(b,'traffic',50), paths=between(b,'kernels','trips')*5;
   term(g,b,'算子 · Eager kernels',814,167,41,P.white,a);
-  label(g,'y = sin²(x) + cos²(x)',1274,249,40,P.white,a,'center','formula');
+  g.tex('y = \\sin^2(x) + \\cos^2(x)',1274,249,36,'formula',{color:P.white,a,write:a});
   ops.forEach((op,i)=>{
     const cx=901+i*187,w=143, top=356,base=652;
     const on=clamp(paths-i),p=ease(on),strength=a*(.29+.71*on);

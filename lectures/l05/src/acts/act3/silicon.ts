@@ -174,5 +174,5 @@ export const sensitivity:Draw=(g,b)=>{
   });
   const response=on(b,'sensitivity'), logits=on(b,'logits');
   term(g,'损失敏感度','Loss sensitivity',516,795,28,P.coral,response);
-  label(g,'δL ≈ (p − y)ᵀ δz',1240,791,43,P.white,logits);
+  g.tex('\\delta L \\approx (p - y)^\\top \\delta z',1240,791,38,'formula',{color:P.white,a:logits,write:logits});
 };

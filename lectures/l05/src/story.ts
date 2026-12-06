@@ -72,6 +72,7 @@ function camSig(c?:Camera):string{
 function baseMarkKey(m:Mark,cam?:Camera):string{
   const cs=camSig(cam);
   if(m.kind==='text')return `T:${cs}:${m.value}@${Math.round(m.x/18)},${Math.round(m.y/18)}`;
+  if(m.kind==='tex')return `X:${cs}:${m.latex}@${Math.round(m.x/18)},${Math.round(m.y/18)}`;
   if(m.kind==='rect')return `R:${cs}:${m.material??''}:${m.fill??''}:${m.line??''}:${Math.round(m.box[0]/24)},${Math.round(m.box[1]/24)},${Math.round(m.box[2]/24)},${Math.round(m.box[3]/24)}`;
   if(m.kind==='line')return `L:${cs}:${m.color}:${Math.round(m.dots[0]/24)},${Math.round(m.dots[1]/24)},${Math.round(m.dots[2]/24)},${Math.round(m.dots[3]/24)}`;
   if(m.kind==='dot')return `D:${cs}:${m.color}:${Math.round(m.x/24)},${Math.round(m.y/24)},${Math.round(m.r/5)}`;

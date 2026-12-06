@@ -92,21 +92,21 @@ export const tensorScale:Draw=(g,b)=>{
     const ink=selected&&spike>.03?P.yellow:u>.70?P.lightCyan:u>.45?P.cyan:P.blue;
     g.data([x+(i%16)*dx+6,y+(Math.floor(i/16)+1)*dy-5-ht,dx-12,ht],ink,.84+.14*fit);
   }
-  label(g,'|x| ≤ 2⁻¹⁰',x,767,36,P.lightCyan,1,'left');
+  g.tex('|x| \\le 2^{-10}',x,767,32,'formula',{color:P.lightCyan,align:'left'});
   label(g,'127 / 128',x+335,767,32,P.white,spike,'left');
-  label(g,'x̂ = s · Q(x / s)',1647,121,41,P.white,focus(on(b,'scale')),'right');
+  g.tex('\\hat{x} = s \\cdot Q(x / s)',1647,121,36,'formula',{color:P.white,a:focus(on(b,'scale')),align:'right',write:on(b,'scale',42)});
   const sx=1290, top=264, bottom=673, knob=mix(bottom,top,stretch);
   const [formatView,scaleView]=swap(on(b,'scale',35));
   label(g,'E4M3',sx+43,214,35,P.white,formatView,'left');
-  label(g,'|x| > 448',sx+43,326,37,P.orange,on(b,'overflow')*formatView,'left');
-  label(g,'|x| < 2⁻¹⁰ → 0',sx+43,534,35,P.coral,on(b,'underflow')*formatView,'left');
+  g.tex('|x| > 448',sx+43,326,33,'formula',{color:P.orange,a:on(b,'overflow')*formatView,align:'left'});
+  g.tex('|x| < 2^{-10} \\to 0',sx+43,534,32,'formula',{color:P.coral,a:on(b,'underflow')*formatView,align:'left'});
   g.line([sx,top,sx,bottom],P.axis,3,1,false,true);
   for(let j=0;j<=6;j++)g.line([sx-10,mix(top,bottom,j/6),sx+10,mix(top,bottom,j/6)],P.axis,2);
   g.dot(sx,knob,11,P.gold,scaleView*focus(on(b,'factor')),true);
   label(g,'FP32  s',sx+43,214,35,P.gold,scaleView,'left');
-  label(g,'10³ / 448',sx+43,top+7,36,P.gold,scaleView*focus(spike),'left');
-  label(g,'2⁻¹⁰ / 448',sx+43,bottom,36,P.lightCyan,scaleView,'left');
-  label(g,'Q(x / s) = 0',sx+43,472,37,P.coral,on(b,'crush')*(.8+.2*on(b,'zero')),'left');
+  g.tex('\\frac{10^3}{448}',sx+43,top+7,28,'formula',{color:P.gold,a:scaleView*focus(spike),align:'left'});
+  g.tex('\\frac{2^{-10}}{448}',sx+43,bottom,28,'formula',{color:P.lightCyan,a:scaleView,align:'left'});
+  g.tex('Q(x / s) = 0',sx+43,472,33,'formula',{color:P.coral,a:on(b,'crush')*(.8+.2*on(b,'zero')),align:'left'});
   label(g,zeros+' / 127',sx+43,542,45,P.coral,on(b,'crush'),'left');
 };
 

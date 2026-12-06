@@ -142,7 +142,7 @@ export const ioCost: Draw=(g,b)=>{
     g.data([x-65,base-ht,130,ht],col,a);
     math(g,compact(v)+' GB',x,base-ht-43,37,col,k===0?naive:io===1?1:0);
     math(g,k===0?'Standard':'FlashAttention',x,base+36,31,P.white,a);
-    math(g,k===0?'Θ(N²)':'Θ(N²d²/M)',x,base+96,40,col,a);
+    g.tex(k===0?'\\Theta(N^2)':'\\Theta\\!\\left(\\frac{N^2 d^2}{M}\\right)',x,base+96,k===0?36:28,'formula',{color:col,a,write:k===1?io:1});
   });
   line(g,230,base+1,864,base+1,P.axis,1,1.5);
   term(g,'片上容量','M = SRAM capacity',220,754,31,P.purple,
@@ -163,8 +163,8 @@ export const ioCost: Draw=(g,b)=>{
   draw(q,1,P.coral,.18+.82*capacity);
   draw(l,1,P.lightCyan,.18);
   if(linear)draw(l,linear,P.lightCyan,1);
-  math(g,'O(N²)',x0+w*.69+39,y0-h-45,41,P.coral,.38+.62*capacity,'left');
-  math(g,'O(N)',x0+w+39,y0-h*.43-46,41,P.lightCyan,linear,'left');
+  g.tex('O(N^2)',x0+w*.69+39,y0-h-45,36,'formula',{color:P.coral,a:.38+.62*capacity,align:'left'});
+  g.tex('O(N)',x0+w+39,y0-h*.43-46,36,'formula',{color:P.lightCyan,a:linear,align:'left'});
   math(g,'128K–1M tokens',x0,752,38,P.lightCyan,context,'left');
   math(g,'Dao et al., 2022',x0,817,23,P.white,1,'left','source');
 };

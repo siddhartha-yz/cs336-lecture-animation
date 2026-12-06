@@ -15,7 +15,7 @@ export const materialize: Draw = (g,b) => {
   }
   for(const [i,x] of [650,1100].entries()){
     const a=i===0?s:p, ink=.17+.83*a;
-    math(g,i===0?'S = QKᵀ':'P = softmax(S)',x,158,39,P.white,ink);
+    g.tex(i===0?'S = Q K^\\top':'P = \\operatorname{softmax}(S)',x,158,34,'formula',{color:P.white,a:ink});
     const w=mix(74,h,a);
     mesh(g,[x-w/2,y,w,h],8,8,P.coral,ink);
     // Follow one actual score row through normalization before the HBM write.

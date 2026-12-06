@@ -20,7 +20,7 @@ export const corner: Painter = (g,b) => {
   ink(g,[cacheX,tileY+13*word,side,word],P.gold,transpose*old);
   label(g,'A[i, :]',tileX+side/2,756,36,P.lightCyan,depart,'center','formula');
   label(g,'B[:, j]',cacheX+side/2,756,36,P.gold,clamp(1-2*transpose)*depart,'center','formula');
-  label(g,'Bᵀ[j, :]',cacheX+side/2,756,36,P.gold,clamp(2*transpose-1)*depart,'center','formula');
+  g.tex('B^\\top[j, :]',cacheX+side/2,756,33,'formula',{color:P.gold,a:clamp(2*transpose-1)*depart});
   // Each iteration is one aligned 128-byte row, never a 1024-word DRAM column.
   if(stage>0){
     const h=stored*word;
@@ -51,7 +51,7 @@ export const banks: Painter = (g,b) => {
   const parallel=ramp(b,'parallel',54),different=ramp(b,'distinct',20);
   const cast=ramp(b,'broadcast',27),deliver=ramp(b,'deliver',48);
   term(g,b,'存储体 · Shared memory banks',219,102,47);
-  label(g,'bank(w) = w mod 32',1670,112,33,P.purple,ramp(b,'mod'),'right','formula');
+  g.tex('\\operatorname{bank}(w) = w \\bmod 32',1670,112,30,'formula',{color:P.purple,a:ramp(b,'mod'),align:'right',write:ramp(b,'mod')});
   const tx=STRIP.x, pitch=STRIP.pitch, top=401, bot=661;
   const w=Math.min(63,Math.floor(between(b,'interleave','parallel')*64));
   const mapOn=mod*(1-parallel), aRow=parallel*(1-cast);

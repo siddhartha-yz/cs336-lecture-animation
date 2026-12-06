@@ -134,7 +134,7 @@ function forks(g:Stage,b:Clock,a:number){
     arrow(g,path[2][0]+48,path[2][1],path[3][0],path[3][1],ink,focus(t)*a);
     packet(g,path,between(b,k?'col':'requant',k?'two':'copies'),ink,a*t,6);
     const x=700,yy=k?545:247;
-    label(g,k?'Qᵣ(Wᵀ)':'Qᵣ(W)',x,yy-(k?46:55),42,ink,a,'left');
+    g.tex(k?'Q_r(W^\\top)':'Q_r(W)',x,yy-(k?46:55),36,'formula',{color:ink,a,align:'left'});
     copyTile(g,x,yy,312,160,ink,t,a,k===1);
     term(g,k?'反向':'前向',k?'Backward':'Forward',x,yy+193,28,P.white,focus(copies)*a);
     g.text(k?'W_t_q':'W_q',1138,yy+80,30,'sample',

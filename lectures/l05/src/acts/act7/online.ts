@@ -36,22 +36,22 @@ export const riddle: Draw=(g,b)=>{
   bars(g,rawH,{old:dim,arrive,labels:1,scan:enter(b,'stream',155),peak:higher});
   const xx=col(2),yy=floor-rawH[2];
   line(g,179,yy-22,553,yy-22,P.lightCyan,mx*dim,2,false,true);
-  math(g,'m₀',xx,yy-56,33,P.lightCyan,mx*dim);
+  g.tex('m_0',xx,yy-56,30,'formula',{color:P.lightCyan,a:mx*dim});
   const top=floor-rawH[5];
   line(g,606,top-22,979,top-22,P.gold,higher,2,false,true);
-  math(g,'m₁ > m₀',col(5),top-59,35,P.gold,higher);
-  math(g,'m₀ = ln 8',1148,262,48,P.lightCyan,mx,'left');
-  math(g,'ℓ₀ = Σ exp(x − m₀)',1148,347,44,P.white,scanned,'left');
+  g.tex('m_1 > m_0',col(5),top-59,32,'formula',{color:P.gold,a:higher});
+  g.tex('m_0 = \\ln 8',1148,262,42,'formula',{color:P.lightCyan,a:mx,align:'left'});
+  g.tex('\\ell_0 = \\sum \\exp(x - m_0)',1148,347,36,'formula',{color:P.white,a:scanned,align:'left',write:scanned});
   g.rect([1148,408,470,42],P.lightCyan,1.5,scanned,true);
   let x=1148;
   for(const v of shifted.slice(0,4)){
     const w=470*v/oldSum;
     g.data([x,408,w,42],P.cyan,stored);x+=w;
   }
-  math(g,'ℓ₀ = '+compact(oldSum),1148,500,38,P.lightCyan,stored,'left');
-  math(g,'m₁ = ln 16',1148,580,43,P.gold,higher,'left');
+  g.tex('\\ell_0 = '+compact(oldSum),1148,500,34,'formula',{color:P.lightCyan,a:stored,align:'left'});
+  g.tex('m_1 = \\ln 16',1148,580,38,'formula',{color:P.gold,a:higher,align:'left'});
   // The question occupies its own lane; story.ts owns the timer at (960, 836).
-  math(g,'ℓ₀  ×',1150,699,58,P.white,ask,'left');
+  g.tex('\\ell_0 \\times',1150,699,50,'formula',{color:P.white,a:ask,align:'left'});
   g.rect([1320,642,222,111],P.gold,2.4,ask,true,true);
   math(g,'?',1431,699,72,P.gold,ask);
   term(g,'已读','No reread',tileMid(0),765,28,P.lightCyan,locked,'center');
@@ -70,15 +70,15 @@ export const rescale: Draw=(g,b)=>{
   rail(g,0,1);rail(g,1,1);
   bars(g,h,{old:.20+.8*algebra,arrive:1,labels:1-algebra,ghost:scale*.40});
   for(let i=0;i<8;i++)math(g,compact(shifted[i]*(i<4?ratio:1)),col(i),floor+40,26,ink(i),algebra);
-  math(g,'exp(x − m₁)',1148,249,46,P.white,algebra,'left');
-  math(g,'= exp(x − m₀) · r',1148,321,46,P.white,old,'left');
+  g.tex('\\exp(x - m_1)',1148,249,40,'formula',{color:P.white,a:algebra,align:'left',write:algebra});
+  g.tex('= \\exp(x - m_0) \\cdot r',1148,321,40,'formula',{color:P.white,a:old,align:'left',write:old});
   const slot=1-enter(b,'identity',65);
-  math(g,'ℓ₀  ×',1150,699,58,P.white,slot,'left');
+  g.tex('\\ell_0 \\times',1150,699,50,'formula',{color:P.white,a:slot,align:'left'});
   g.rect([1320,642,222,111],P.gold,2.4,slot,true,true);
   math(g,'?',1431,699,72,P.gold,slot);
-  math(g,'r = exp(m₀ − m₁)',1148,430,50,P.gold,factor,'left');
-  math(g,'= 8 / 16 = ½',1180,504,43,P.gold,factor,'left');
-  math(g,'0 < r ≤ 1',1148,586,34,P.gold,safe,'left');
+  g.tex('r = \\exp(m_0 - m_1)',1148,430,42,'formula',{color:P.gold,a:factor,align:'left',write:factor});
+  g.tex('= \\frac{8}{16} = \\frac{1}{2}',1180,504,32,'formula',{color:P.gold,a:factor,align:'left'});
+  g.tex('0 < r \\le 1',1148,586,31,'formula',{color:P.gold,a:safe,align:'left'});
   // A moving reference mark measures the same contraction as the four blue weights.
   const rx=1157,rw=462,ry=666;
   line(g,rx,ry,rx+rw,ry,P.gold,factor,2);
@@ -87,9 +87,9 @@ export const rescale: Draw=(g,b)=>{
     math(g,lab,rx+v*rw,ry+42,27,P.white,factor);
   }
   g.dot(rx+rw*ratio,ry,8,P.gold,factor,true);
-  math(g,'ℓ₀ × r = 1',tileMid(0),236,34,P.lightCyan,smooth(scale,.80,.20));
-  math(g,'Σ exp(x − m₁) = '+compact(newSum),tileMid(1),236,32,P.gold,add);
-  math(g,'ℓ₁ = r ℓ₀ + Σ exp(x − m₁) = 1 + 2 = 3',180,776,42,P.green,add,'left');
+  g.tex('\\ell_0 \\times r = 1',tileMid(0),236,30,'formula',{color:P.lightCyan,a:smooth(scale,.80,.20)});
+  g.tex('\\sum \\exp(x - m_1) = '+compact(newSum),tileMid(1),236,28,'formula',{color:P.gold,a:add});
+  g.tex('\\ell_1 = r\\,\\ell_0 + \\sum \\exp(x - m_1) = 1 + 2 = 3',180,776,34,'formula',{color:P.green,a:add,align:'left',write:add});
   term(g,'代数误差','Error = 0.000',1148,777,31,P.green,exact);
   math(g,'Milakov & Gimelshein, 2018',1148,838,22,P.white,factor,'left','source');
 };
@@ -116,7 +116,7 @@ export const accumulate: Draw=(g,b)=>{
     math(g,k===0?'v = (1, 0)':'v = (0, 1)',x+78,708,32,P.white,a);
     math(g,'Σ = '+compact((k===0?oldSum:newSum)*m),x+78,280,38,colors[k],a);
   }
-  math(g,'r = exp(m₀ − m₁)',181,797,50,P.gold,.65+.35*enter(b,'same'),'left');
+  g.tex('r = \\exp(m_0 - m_1)',181,797,42,'formula',{color:P.gold,a:.65+.35*enter(b,'same'),align:'left'});
   const gx=1030,gy=307,gw=657,gh=353,a=.22+.78*output;
   g.glass([gx,gy,gw,gh],P.green,a);
   math(g,'A   (Bᵣ × d)',gx+36,gy+54,38,P.white,a*(1-smooth(div,0,.40)),'left');

@@ -36,7 +36,7 @@ export const ephemera:Painter=(g,b)=>{
   const levels=[.35,.67,.20,.9,.56,.28,.77,.48];
   levels.forEach((v,i)=>g.data([1253+i*52,429-v*122,32,122*v],P.purple,n));
   const m=on(b,'mean',26);wire(g,[[1231,365],[1683,365]],P.gold,n*m,2,false,true);
-  label(g,'x · rsqrt(mean(x²) + ε) · w',1450,473,33,P.white,n);
+  g.tex('x \\cdot \\operatorname{rsqrt}(\\operatorname{mean}(x^2) + \\varepsilon) \\cdot w',1450,473,28,'formula',{color:P.white,a:n,write:n});
   // Three groups of full-sized temporaries travel off chip in eager mode.
   g.glass([185,610,1535,102],P.blue);
   label(g,'HBM',222,662,40,P.white,1,'left');

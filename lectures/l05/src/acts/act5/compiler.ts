@@ -96,7 +96,7 @@ export const autotune:Painter=(g,b)=>{
     label(g,best,1390,550,34,P.white,1-cache,'left','math','formula');
   }
   label(g,'最快配置 · Fastest',1395,462,28,P.green,cache,'left');
-  label(g,'k* = arg min tᵢ',1390,550,39,P.white,cache,'left','math','formula');
+  g.tex('k^* = \\arg\\min_i t_i',1390,550,34,'formula',{color:P.white,a:cache,align:'left',write:cache});
   g.rect([1369,504,344,87],P.green,2.5,win,true);
   const keyPath:XY[]=[[1677,604],[1677,670]];
   wire(g,keyPath,P.green,win,2.5,true);

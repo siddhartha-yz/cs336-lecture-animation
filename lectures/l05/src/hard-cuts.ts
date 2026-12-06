@@ -1,4 +1,5 @@
 import {clamp,glyphOpacity,glyphStagger,type Mark,type Pose} from './stage';
+import {texBounds} from './tex';
 import {ART_BOTTOM,W} from './timeline';
 
 const STEP_ALPHA=.35, NEAR_SQ=36**2;
@@ -26,6 +27,11 @@ function poseStats(poses:Pose[]):Snapshot {
           const label=m.value.replace(numbers,'#');
           if(!/\p{L}/u.test(label))continue;
           key='text:'+label;x=X=m.x;y=Y=m.y;break;
+        }
+        case 'tex':{
+          key='tex:'+m.latex;
+          [x,y,X,Y]=texBounds(m.latex,m.x,m.y,m.size,m.align);
+          break;
         }
         case 'rect':case 'plate':{
           key=m.kind==='plate'?'plate:'+m.id:m.fill?'fill':'outline';
@@ -114,7 +120,7 @@ function isHardStep(before:Snapshot,after:Snapshot):boolean{
     const delta=(next?.alpha??0)-(prev?.alpha??0);
     if(Math.abs(delta)<STEP_ALPHA)return;
     const side=delta>0?gained:lost, mark=(delta>0?next:prev)!;
-    if(mark.m.kind==='text')side.labels++;else{
+    if(mark.m.kind==='text'||mark.m.kind==='tex')side.labels++;else{
       side.ink+=inkArea(mark);
       if(!prev||!next){
         const box=solidInterior(mark);

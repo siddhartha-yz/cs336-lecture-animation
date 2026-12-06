@@ -23,7 +23,7 @@ export function handoff(g:Stage,b:Clock){
     if(t<=0)return;
     const keep=1-smooth(t,0,.31),u=smooth(t,.56,.44);
     for(const m of g.items){
-      if(m.kind==='text'&&m.value==='r = exp(m₀ − m₁)'){
+      if(m.kind==='tex'&&m.latex==='r = \\exp(m_0 - m_1)'){
         m.x=mix(1148,181,u);m.y=mix(430,797,u);m.a=mix(1,.65,u);
       }else m.a*=keep;
     }
@@ -33,7 +33,7 @@ export function handoff(g:Stage,b:Clock){
   const t=1-(b.remaining-1)/tail;
   if(t<=0)return;
   const ink=1-smooth(t,0,.72),geometry=1-smooth(t,0,.98);
-  for(const m of g.items)m.a*=m.kind==='text'?ink:geometry;
+  for(const m of g.items)m.a*=(m.kind==='text'||m.kind==='tex')?ink:geometry;
   const carry=smooth(t,0,.34),u=smooth(t,.22,.78);
   let from:RowShape,to:RowShape,source:string,dest:string,n=8;
   switch(id){

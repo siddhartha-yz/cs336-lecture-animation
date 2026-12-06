@@ -62,7 +62,7 @@ export const naive:Painter=(g,b)=>{
   math(g,'1',lx,y+52,29,P.white,1,'center');
   math(g,'N',rx,y+52,30,P.white,1,'center');
   math(g,'N reads / element',1053,690,47,P.coral,on(b,'nReads'));
-  math(g,'I = O(1)',1053,789,60,P.gold,on(b,'intensity'));
+  g.tex('I = O(1)',1053,789,52,'formula',{color:P.gold,a:on(b,'intensity'),write:on(b,'intensity',42)});
   if(b.remaining<38)for(const m of g.items.slice(ledger))m.a*=ease((b.remaining-2)/36);
 };
 

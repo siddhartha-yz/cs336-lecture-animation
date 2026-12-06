@@ -145,7 +145,7 @@ export const roofline: Painter = (g,b) => {
   line(g,xk,yp,end,yp,P.green,5);
   const slope=ramp(b,'slope'),flat=ramp(b,'flat');
   label(g,'带宽上限 · Memory bound',468,296,33,P.coral,.2+.8*slope,'left');
-  label(g,'P = B × I',468,351,33,P.white,slope,'left','formula');
+  g.tex('P = B \\times I',468,351,31,'formula',{color:P.white,a:slope,align:'left',write:slope});
   label(g,'算力上限 · Compute bound',end,yp-55,34,P.green,.2+.8*flat,'right');
   label(g,'312 TFLOP/s',end,yp+58,31,P.green,flat,'right','number');
   const t=ease(between(b,'intensity','ridge')),u=ease(between(b,'ridge','peak'));
@@ -154,7 +154,7 @@ export const roofline: Painter = (g,b) => {
   g.dot(x,y,12,P.gold,1,true);g.dot(x,y,6,P.bg);
   const k=ramp(b,'ridge');
   line(g,xk,yp+38,xk,yp+95,P.white,1.7,k);
-  label(g,'I* ≈ 153 FLOP/B',xk-8,yp+140,30,P.white,k,'center','formula');
+  g.tex('I^* \\approx 153\\;\\text{FLOP/B}',xk-8,yp+140,28,'formula',{color:P.white,a:k});
   label(g,'I = '+Math.round(i)+' FLOP/B',1742,620,36,P.gold,1,'right','formula');
 };
 

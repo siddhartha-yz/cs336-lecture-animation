@@ -103,6 +103,7 @@ export async function bundleStoryRuntime(projectRoot,tmpDir){
 }
 
 export function computeSceneHash(rt,{row,table,prevRow,actNo,clock='fullAct',showCaps=true,engineTag='native'}){
+  const effectiveShowCaps=Boolean(showCaps)&&process.env.ANIM_BURN_SUBTITLES!=='0';
   const bilingual=clock==='english'||clock==='fullAct';
   const total=rt.pictureFrames(row);
   const sampleSet=new Set([
@@ -117,7 +118,7 @@ export function computeSceneHash(rt,{row,table,prevRow,actNo,clock='fullAct',sho
     sampleSet.add(Math.min(total-1,row.frames+Math.floor(row.holdFrames/2)));
   }
   const h=crypto.createHash('sha256');
-  h.update(JSON.stringify({engineTag,actNo:actNo??null,clock,showCaps,row,prev:prevRow?{id:prevRow.id,frames:prevRow.frames}:null}));
+  h.update(JSON.stringify({engineTag,actNo:actNo??null,clock,showCaps:effectiveShowCaps,row,prev:prevRow?{id:prevRow.id,frames:prevRow.frames}:null}));
   for(const f of [...sampleSet].sort((a,b)=>a-b)){
     const cf=Math.max(0,Math.min(f,total-1));
     h.update(`@${cf}:`);
@@ -195,7 +196,9 @@ async function runWorkerJob(){
     projectRoot,bundlePath,jobs,table,actNo,clock,showCaps,
     width,height,fps,bitrate,crf,useNvenc,useMjpegPipe,ffmpegBin,
   }=workerData;
-  const {createCanvas,GlobalFonts,loadImage}=require('@napi-rs/canvas');
+  const canvasPkg=require('@napi-rs/canvas');
+  const {createCanvas,GlobalFonts,loadImage}=canvasPkg;
+  if(!globalThis.Path2D&&canvasPkg.Path2D)globalThis.Path2D=canvasPkg.Path2D;
   const rt=require(bundlePath);
 
   // Register all bundled project fonts
@@ -284,7 +287,8 @@ export async function renderScenesNative({
   applyBackgroundPriority();
   const {ffmpegBin,useMjpegPipe,useNvenc}=selectNativePipeline(projectRoot);
   const cpuThreads=os.availableParallelism?.()??os.cpus().length;
-  const envCapRaw=Number(process.env.CS336_NATIVE_WORKERS||'');
+  const effectiveShowCaps=Boolean(showCaps)&&process.env.ANIM_BURN_SUBTITLES!=='0';
+  const envCapRaw=Number(process.env.ANIM_NATIVE_WORKERS||process.env.CS336_NATIVE_WORKERS||'');
   const envCap=Number.isInteger(envCapRaw)&&envCapRaw>=1?envCapRaw:null;
   const defaultW=useNvenc?Math.min(6,Math.max(1,scenes.length)):Math.min(10,Math.max(2,Math.floor(cpuThreads/3)));
   const poolSize=Math.min(scenes.length,envCap??Infinity,Math.max(1,workers??defaultW));
@@ -308,7 +312,7 @@ export async function renderScenesNative({
     const w=new Worker(__filename,{
       execArgv:[],
       workerData:{
-        projectRoot,bundlePath,jobs:bucket,table,actNo,clock,showCaps,
+        projectRoot,bundlePath,jobs:bucket,table,actNo,clock,showCaps:effectiveShowCaps,
         width,height,fps,bitrate,crf,useNvenc,useMjpegPipe,ffmpegBin,
       },
     });

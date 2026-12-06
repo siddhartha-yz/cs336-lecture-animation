@@ -64,7 +64,7 @@ export function graph(g:Stage,{zoom=0,weights,cliffs=0,legend,roof=0,scan=0,scat
   if(roof>0){
     const xR=x0+350;
     g.line([x0+88,y0-79,xR,y0-270],P.gold,2.6,roof,true);
-    math(g,'I ∝ N',x0+188,y0-247,41,P.gold,roof,'center');
+    g.tex('I \\propto N',x0+188,y0-247,38,'formula',{color:P.gold,a:roof,write:roof});
     g.dot(mix(x0+88,xR,scan),mix(y0-79,y0-270,scan),6.2,P.gold,roof);
   }
   for(const [i,{n,upper,lower}] of drops.entries()){

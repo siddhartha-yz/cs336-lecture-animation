@@ -46,7 +46,7 @@ function spill(g:Stage,a:number){
 }
 function attentionTitle(g:Stage,a:number){
   label(g,'自注意力 · Self-attention',747,121,46,P.white,a,'left');
-  label(g,'Q Kᵀ   →   row softmax   →   P V',748,199,33,P.lightCyan,a,'left','math','formula');
+  g.tex('Q K^\\top \\to \\text{row softmax} \\to P V',748,199,30,'formula',{color:P.lightCyan,a,align:'left'});
 }
 function localChain(g:Stage,t:number,a=1,frame=0){
   label(g,'逐元素 · Pointwise',181,121,44,P.white,a,'left');
@@ -122,8 +122,8 @@ export const tiling:Painter=(g,b)=>{
   label(g,'N × N',A+S/2,741,53,P.orange,1-shift);
   bracket(g,A,R,677,P.blue,replace);
   label(g,'HBM reads / element',A,727,30,P.white,flow,'left');
-  label(g,'N → N/T',A,790,47,P.gold,flow,'left','math','formula');
-  label(g,'Cᵢⱼ += Aᵢₖ Bₖⱼ',184,230,46,P.white,replace,'left','math','formula');
+  g.tex('N \\to N / T',A,790,42,'formula',{color:P.gold,a:flow,align:'left'});
+  g.tex('C_{ij} \\mathrel{+}= A_{ik}\\, B_{kj}',184,230,40,'formula',{color:P.white,a:replace,align:'left',write:replace});
   // A row of A meets a column of B at a single output cell.
   for(let k=0;k<3;k++){
     const x=194+k*146;
