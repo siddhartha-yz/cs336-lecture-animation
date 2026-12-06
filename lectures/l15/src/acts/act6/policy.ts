@@ -64,7 +64,7 @@ export const preference: Painter = (g,b) => {
   g.line([mid,py,px,py],P.gold,2,.7,false,true,true);
   g.dot(px,py,10,P.gold,1,true);
   line(g,252,714,1670,714,P.axis,1);
-  g.tex('\\mathcal{L}_{\\text{RM}} = -\\mathbb{E}\\!\\left[\\log \\sigma\\!\\left(r(x, y_w) - r(x, y_l)\\right)\\right]', 960, 776, 38, 'formula', {color: P.white, a: .3 + .7 * b.fade('loss'), write: mix(.45, 1, b.fade('loss'))});
+  g.tex('\\mathcal{L}_{\\text{RM}} = -\\mathbb{E}\\!\\left[\\log \\sigma\\!\\left(r(x, y_w) - r(x, y_l)\\right)\\right]', 960, 776, 38, 'formula', {color: P.white, a: .3 + .7 * b.fade('loss')});
 };
 
 export const tether: Painter = (g,b) => {
@@ -77,7 +77,7 @@ export const tether: Painter = (g,b) => {
   const obj=b.fade('objective'), optional=b.fade('mix');
   g.path([[271,207],[241,207],[241,339],[271,339]],P.axis,2,1,true);
   g.path([[1649,207],[1679,207],[1679,339],[1649,339]],P.axis,2,1,true);
-  g.tex('\\max\\; \\mathbb{E}_{\\pi_\\theta}\\!\\left[r_\\phi(x, y) - \\beta \\log \\frac{\\pi_\\theta(y \\mid x)}{\\pi_{\\text{SFT}}(y \\mid x)}\\right]', 960, 236, 32, 'formula', {color: P.white, a: .4 + .6 * obj, write: mix(.5, 1, obj)});
+  g.tex('\\max\\; \\mathbb{E}_{\\pi_\\theta}\\!\\left[r_\\phi(x, y) - \\beta \\log \\frac{\\pi_\\theta(y \\mid x)}{\\pi_{\\text{SFT}}(y \\mid x)}\\right]', 960, 236, 32, 'formula', {color: P.white, a: .4 + .6 * obj});
   g.tex('+\\,\\gamma\\,\\mathbb{E}_{\\text{pretrain}}[\\log \\pi_\\theta(\\text{text})]', 889, 314, 30, 'formula', {color: P.white, a: .23 + .77 * optional});
   g.tex('\\gamma = 0', 1330, 314, 32, 'formula', {color: P.gloss, a: b.fade('plain')});
   curve(g,terrain,P.purple,4);

@@ -35,13 +35,13 @@ export function loss(g: Stage, b: Clock) {
   const margin=on(b,'margin'), loss=on(b,'objective'), data=on(b,'offline');
   // A pair of probability terms feeds one margin, which feeds one scalar objective.
   g.glass([230,211,1460,108],P.cyan,.82);
-  g.tex('h(y) = \\log \\pi_\\theta(y \\mid x) - \\log \\pi_{\\text{ref}}(y \\mid x)', 960, 265, 42, 'formula', {color: P.white, a: .72 + .28 * on(b, 'shift'), write: mix(.5, 1, on(b, 'shift'))});
+  g.tex('h(y) = \\log \\pi_\\theta(y \\mid x) - \\log \\pi_{\\text{ref}}(y \\mid x)', 960, 265, 42, 'formula', {color: P.white, a: .72 + .28 * on(b, 'shift')});
   g.line([960,341,960,380],P.cyan,3,margin,true);
   g.glass([433,403,1054,95],P.gold,.2+.8*margin);
-  g.tex('m = \\beta\\,[h(y_w) - h(y_l)]', 960, 451, 42, 'formula', {color: P.white, a: .4 + .6 * margin, write: mix(.45, 1, margin)});
+  g.tex('m = \\beta\\,[h(y_w) - h(y_l)]', 960, 451, 42, 'formula', {color: P.white, a: .4 + .6 * margin});
   g.line([960,519,960,553],P.gold,3,loss,true);
   g.glass([641,576,638,105],P.purple,.2+.8*loss);
-  g.tex('\\mathcal{L}_{\\text{DPO}} = -\\mathbb{E}[\\log \\sigma(m)]', 960, 628, 40, 'formula', {color: P.white, a: .4 + .6 * loss, write: mix(.45, 1, loss)});
+  g.tex('\\mathcal{L}_{\\text{DPO}} = -\\mathbb{E}[\\log \\sigma(m)]', 960, 628, 40, 'formula', {color: P.white, a: .4 + .6 * loss});
   // Stored comparisons stream to the gradient step, with the winner on top.
   g.text('离线偏好对',378,715,25,'anchor',{a:data});
   for(let i=0;i<5;i++){

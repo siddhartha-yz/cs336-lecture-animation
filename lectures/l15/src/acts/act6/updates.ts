@@ -59,7 +59,7 @@ export const snapshots: Painter = (g,b) => {
   line(g,380,659,380,712,P.blue,2);
   g.tex('\\operatorname{KL}(\\pi_\\theta \\parallel \\pi_{\\text{ref}})', 380, 755, 32, 'formula', {color: P.white, a: ref});
   const ratioA = .42 + .58 * b.fade('ratio');
-  g.tex(`\\rho_t = \\frac{\\textcolor{${P.green}}{\\pi_\\theta(a_t \\mid s_t)}}{\\textcolor{${P.cyan}}{\\pi_{\\text{old}}(a_t \\mid s_t)}}`, 1170, 312, 46, 'formula', {color: P.white, a: ratioA, write: mix(.5, 1, b.fade('ratio'))});
+  g.tex(`\\rho_t = \\frac{\\textcolor{${P.green}}{\\pi_\\theta(a_t \\mid s_t)}}{\\textcolor{${P.cyan}}{\\pi_{\\text{old}}(a_t \\mid s_t)}}`, 1170, 312, 46, 'formula', {color: P.white, a: ratioA});
   line(g,694,593,1685,593,P.white,2,1,true);
   for(let i=0;i<16;i++)line(g,716+i*60,608,716+i*60,619,P.axis,2);
   g.glass([old-82,649,164,78],P.cyan);
@@ -126,7 +126,7 @@ export const region: Painter = (g,b) => {
 export const clip: Painter = (g,b) => {
   anchors(g,b,[['heuristic','1 阶启发 · PPO-Clip Objective'],['positive','正向截断 · Clip at 1 + ε'],
     ['negative','负向截断 · Clip at 1 − ε']]);
-  g.tex('\\min\\!\\left(\\rho_t A_t,\\; \\operatorname{clip}(\\rho_t, 1 - \\varepsilon, 1 + \\varepsilon)\\, A_t\\right)', 960, 240, 42, 'formula', {color: P.white, a: .48 + .52 * b.fade('minimum'), write: mix(.5, 1, b.fade('minimum'))});
+  g.tex('\\min\\!\\left(\\rho_t A_t,\\; \\operatorname{clip}(\\rho_t, 1 - \\varepsilon, 1 + \\varepsilon)\\, A_t\\right)', 960, 240, 42, 'formula', {color: P.white, a: .48 + .52 * b.fade('minimum')});
   g.path([[379,274],[379,289],[1541,289],[1541,274]],P.gold,1.5,.55,true);
   for(const [i,cx] of [573,1347].entries()){
     const pos=i===0, hue=pos?P.green:P.coral, ox=cx-309, end=cx+300;
