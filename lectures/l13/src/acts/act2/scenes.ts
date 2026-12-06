@@ -27,5 +27,5 @@ export function paintAct2(g:Stage,b:Clock,row:Shot) {
   // Clear retiring letters first, except for the entire held question pose.
   if(row.kind==='question'||b.remaining>22)return;
   const last=ease((b.remaining-1)/21);
-  for(const mark of g.items)if(mark.kind==='text')mark.a*=last;
+  for(const mark of g.items)if(mark.kind==='text'||mark.kind==='tex')mark.a*=last;
 }

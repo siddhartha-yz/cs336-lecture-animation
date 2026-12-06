@@ -78,10 +78,10 @@ export function labor(g:Stage,b:Clock) {
   // The same premise is sufficient for entailment, contradiction, or neither.
   g.glass([xs,188,622,366],P.blue,left);
   ink(g,'Hand-Labeling Examples',xs+34,238,32,a,'left');
-  const rows=[['p ∧ q  →  p','Entails'],['p ∧ q  →  ¬p','Contradicts'],['p  →  q','Neutral']];
+  const rows=[['p \\land q \\to p','Entails'],['p \\land q \\to \\neg p','Contradicts'],['p \\to q','Neutral']];
   for(const [i,[pair,result]] of rows.entries()){
     const y=314+i*84, mark=ease((b.frame-b.row.cues.label-22*i)/24);
-    ink(g,pair,222,y,32,a,'left',P.white,'formula');
+    g.tex(pair, 222, y, 30, 'formula', {align: 'left', color: P.white, a});
     g.line([440,y,487,y],P.lightCyan,2,left,true);
     ink(g,result,519,y,30,before*mix(.76,1,mark),'left');
     g.data([753,y-11,13,22],P.green,.87*mark*left);

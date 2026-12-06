@@ -96,7 +96,7 @@ export function fineWeb(g: Stage, b: Clock) {
     g.glass([865,y-3,383,66],color,.23+.77*a);
     if (i===1) {
       type(g,'English',893,y+30,27,on(b,'language'),{align:'left'});
-      type(g,name,1221,y+30,27,a,{align:'right'});
+      g.tex('p(\\text{en}) > 0.65', 1221, y + 30, 26, 'formula', {align: 'right', color: P.white, a});
     } else {
       type(g,name,1056,y+30,30,a);
     }

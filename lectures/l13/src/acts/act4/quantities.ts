@@ -47,7 +47,7 @@ export const c4Yield: Painter = (g, b) => {
   const left = 266, w = 723, pct = b.fade('percent', .8);
   g.rect([left, 723, w, 24], P.gloss, 1.6, a, true);
   if (pct > 0) g.data([left, 723, w * 156 / 1400 * pct, 24], P.green, .88);
-  latin(g, '156B / 1.4T  ≈  11%', cx, 792, 33, b.fade('retained'));
+  g.tex('\\frac{156\\text{B}}{1.4\\text{T}} \\approx 11\\%', cx, 792, 26, 'formula', {color: P.white, a: b.fade('retained'), write: b.fade('retained')});
 
   const ready = b.fade('c4'), bytes = b.fade('bytes', .9), web = b.fade('webtext', .85);
   const origin = 1153, max = 489;

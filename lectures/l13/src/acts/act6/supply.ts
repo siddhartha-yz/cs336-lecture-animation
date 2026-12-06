@@ -43,7 +43,7 @@ export const survivingTokens: Painter = (g,b) => {
   label(g,'流程图读数',1173,266,28,.36+.64*chart,'left');
   number(g,'≈ 1.4%',1405,348,68,chart);
   label(g,'取整词元总量之比',1173,453,28,.36+.64*ratio,'left');
-  number(g,'3.8 ÷ 240 ≈ 1.58%',1413,532,42,ratio);
+  g.tex('\\frac{3.8}{240} \\approx 1.58\\%', 1413, 526, 32, 'formula', {color: P.white, a: ratio, write: ratio});
   // Each full rail is the denominator of its own measurement. The tiny
   // witness at its origin occupies the literal retained share of that rail.
   const gauges = [

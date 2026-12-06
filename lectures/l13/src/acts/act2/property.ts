@@ -101,7 +101,7 @@ export function boundaries(g:Stage,b:Clock) {
     g.path([[1360,316],[1360,328],[x,348]],P.lightCyan,2.2,a*mix(.62,1,idea),true);
     g.glass([x-67,y-25,134,60],i===1?P.gold:P.blue,a*mix(.62,1,lit));
     ink(g,['A','M','Z'][i],x,y+5,26,a*before(b,'second'));
-    ink(g,['x < p','x = p','x > p'][i],x,y+5,26,second,P.white,'center','formula');
+    g.tex(['x < p', 'x = p', 'x > p'][i], x, y + 5, 26, 'formula', {color: P.white, a: second});
   });
   for(const [l,r] of [[210,909],[1011,1710]]){
     g.line([l,475,mix(l,r,enter(b,'boundary',48)),475],P.coral,3.8,a,false,true);
@@ -135,7 +135,7 @@ export function boundaries(g:Stage,b:Clock) {
   // A worked partition precedes the source file: M is the pivot. The input
   // records M, Z, A move to the equal, greater and smaller slots respectively.
   const notation=a*before(b,'expression');
-  ink(g,'p = M',1360,553,27,notation);
+  g.tex('p = M', 1360, 553, 27, 'formula', {color: P.white, a: notation});
   for(const [i,[letter,slot,color]] of ([['M',1,P.gold],['Z',2,P.green],['A',0,P.cyan]] as const).entries()){
     const y=598+i*42,dest=598+slot*42,travel=through(b,'list','lacks');
     ink(g,letter,1059,y,25,notation);

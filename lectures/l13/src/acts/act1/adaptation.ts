@@ -5,7 +5,7 @@ export function context(g:Stage,b:Clock) {
   const a=on(b,'opening'), full=on(b,'full'), grow=travel(b,'quadratic','expensive');
   const sparse=on(b,'sparse',45), shift=on(b,'position',40);
   ink(g,'Long-context adaptation',173,112,45,a,'left');
-  ink(g,'Full Attention = O(L²)',1746,113,40,full,'right',P.coral,'formula');
+  g.tex('\\text{Full Attention} = O(L^2)', 1746, 113, 36, 'formula', {align: 'right', color: P.coral, a: full, write: full});
   // Fix the cell pitch: increasing L adds both query rows and key columns.
   // The later two offset groups give neighbouring windows an overlapping reach.
   const gx=209,gy=224,pitch=30;
@@ -19,7 +19,7 @@ export function context(g:Stage,b:Clock) {
   }
   const side=pitch*(3+5*grow)-7;
   g.path([[gx+side+14,gy],[gx+side+24,gy],[gx+side+24,gy+side],[gx+side+14,gy+side]],P.coral,2,full,true);
-  ink(g,'L × L',gx+112,165,29,on(b,'quadratic'),'center',P.coral,'formula');
+  g.tex('L \\times L', gx+112, 165, 29, 'formula', {color: P.coral, a: on(b, 'quadratic')});
   ink(g,'Query × Key',gx+112,519,27,a);
   ink(g,'Pretrained base',657,239,40,on(b,'adapt')*until(b,'model'),'left');
   ink(g,'Llama 2 7B',657,239,49,on(b,'model'),'left');
@@ -111,9 +111,9 @@ export function prompts(g:Stage,b:Clock) {
   ink(g,'User request',1278,244,37,on(b,'requests')*until(b,'wrap'));
   g.line([854,underline,1699,underline],P.cyan,2,a,false,true);
   ink(g,'Premise',865,384,28,a,'left');
-  ink(g,'p ∧ q',1111,384,38,a,'left',P.white,'formula');
+  g.tex('p \\land q', 1111, 384, 38, 'formula', {align: 'left', color: P.white, a});
   ink(g,'Hypothesis',865,458,28,a,'left');
-  ink(g,'p',1111,458,38,a,'left',P.white,'formula');
+  g.tex('p', 1111, 458, 38, 'formula', {align: 'left', color: P.white, a});
   g.line([1255,396,1356,396],P.cyan,2.6,declare,true);
   ink(g,'Entails',1530,397,39,declare);
   const x1=167,x2=1751;

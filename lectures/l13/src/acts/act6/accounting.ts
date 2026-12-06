@@ -144,7 +144,7 @@ export const repeatReads: Painter = (g,b) => {
   const first=between(b,'replay','same'), second=between(b,'count','twice');
   g.data([1076,628,241*first,25],P.gold,.87*first*loopInk);
   g.data([1331,628,241*second,25],P.gold,.87*second*loopInk);
-  number(g,'C + C = 2C',1346,700,36,b.fade('twice',.50)*loopInk);
+  g.tex('C + C = 2C', 1346, 700, 36, 'formula', {color: P.white, a: b.fade('twice', .50) * loopInk, write: b.fade('twice', .50)});
 
   const balanceInk=ease((balance-.51)/.49);
   const seek=between(b,'seek','quality');
