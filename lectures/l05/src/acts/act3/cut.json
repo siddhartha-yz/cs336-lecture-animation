@@ -1304,86 +1304,86 @@
       "id": "dual_quantized_copies_and_real_speedup",
       "kind": "body",
       "title": "正交方向重量化 · Orthogonal Re-Quantization",
-      "frames": 2621,
+      "frames": 2264,
       "stableFrames": [
-        1090,
-        1903,
-        2499
+        942,
+        1644,
+        2159
       ],
       "cues": {
         "open": 0,
-        "flip": 58,
-        "orthogonal": 174,
-        "many": 242,
-        "strides": 545,
-        "axis": 1020,
-        "single": 1120,
-        "requant": 1264,
-        "col": 1462,
-        "copies": 1723,
-        "two": 1821,
-        "normal": 1898,
-        "transposed": 1941,
-        "cost": 1991,
-        "net": 2225,
-        "twenty": 2376,
-        "thirty": 2418,
-        "ideal": 2543
+        "flip": 50,
+        "orthogonal": 150,
+        "many": 209,
+        "strides": 471,
+        "axis": 881,
+        "single": 967,
+        "requant": 1092,
+        "col": 1263,
+        "copies": 1488,
+        "two": 1573,
+        "normal": 1639,
+        "transposed": 1677,
+        "cost": 1720,
+        "net": 1922,
+        "twenty": 2052,
+        "thirty": 2089,
+        "ideal": 2197
       },
       "captions": [
         [
-          34,
-          174,
+          16,
+          386,
           "症结在于转置方向与缩放块正交错位！"
         ],
         [
-          174,
-          423,
+          386,
+          617,
           "原本同行共享同一缩放因子的 32 个元素，"
         ],
         [
-          423,
-          665,
+          617,
+          782,
           "转置后散落到 32 条不同行；"
         ],
         [
-          665,
-          932,
+          782,
+          958,
           "沿新行做点积的 32 个相邻元素"
         ],
         [
-          932,
-          1120,
+          958,
+          1144,
           "此刻竟顶着 32 个不同缩放因子，"
         ],
         [
-          1120,
-          1264,
+          1144,
+          1379,
           "张量核心根本无法直接吞下！"
         ],
         [
-          1264,
-          1689,
+          1379,
+          1578,
           "结果实际 MXFP8 训练框架被迫为每块量化矩阵"
         ],
         [
-          1689,
-          1991,
+          1578,
+          1772,
           "同时保存「原版」与「转置重量化版」两份副本！"
         ],
         [
-          1991,
-          2225,
+          1772,
+          1973,
           "计入量化开销后，"
         ],
         [
-          2225,
-          2469,
+          1973,
+          2130,
           "实测矩阵乘提速通常落在 20% 到 30% 以上，"
         ],
         [
-          2469,
-          2621,
+          2130,
+          2264,
           "远非纸面上的免费翻倍。"
         ]
       ],
@@ -1392,103 +1392,103 @@
         {
           "cue": "flip",
           "word": "flips",
-          "wordFrame": 58,
+          "wordFrame": 50,
           "kind": "highlight"
         },
         {
           "cue": "orthogonal",
           "word": "orthogonally",
-          "wordFrame": 174,
+          "wordFrame": 150,
           "kind": "highlight"
         },
         {
           "cue": "many",
           "word": "thirty-two",
-          "wordFrame": 242,
+          "wordFrame": 209,
           "kind": "number"
         },
         {
           "cue": "strides",
           "word": "strides",
-          "wordFrame": 545,
+          "wordFrame": 471,
           "kind": "highlight"
         },
         {
           "cue": "axis",
           "word": "contraction",
-          "wordFrame": 1020,
+          "wordFrame": 881,
           "kind": "highlight"
         },
         {
           "cue": "single",
           "word": "one",
-          "wordFrame": 1120,
+          "wordFrame": 967,
           "kind": "number"
         },
         {
           "cue": "requant",
           "word": "re-quantize",
-          "wordFrame": 1264,
+          "wordFrame": 1092,
           "kind": "highlight"
         },
         {
           "cue": "col",
           "word": "transposed",
-          "wordFrame": 1462,
+          "wordFrame": 1263,
           "kind": "highlight"
         },
         {
           "cue": "copies",
           "word": "materialize",
-          "wordFrame": 1723,
+          "wordFrame": 1488,
           "kind": "highlight"
         },
         {
           "cue": "two",
           "word": "two",
-          "wordFrame": 1821,
+          "wordFrame": 1573,
           "kind": "number"
         },
         {
           "cue": "normal",
           "word": "normal",
-          "wordFrame": 1898,
+          "wordFrame": 1639,
           "kind": "highlight"
         },
         {
           "cue": "transposed",
           "word": "transposed",
-          "wordFrame": 1941,
+          "wordFrame": 1677,
           "kind": "highlight"
         },
         {
           "cue": "cost",
           "word": "Because",
-          "wordFrame": 1991,
+          "wordFrame": 1720,
           "kind": "highlight"
         },
         {
           "cue": "net",
           "word": "net",
-          "wordFrame": 2225,
+          "wordFrame": 1922,
           "kind": "highlight"
         },
         {
           "cue": "twenty",
           "word": "twenty",
-          "wordFrame": 2376,
+          "wordFrame": 2052,
           "kind": "number"
         },
         {
           "cue": "thirty",
           "word": "thirty",
-          "wordFrame": 2418,
+          "wordFrame": 2089,
           "kind": "number"
         },
         {
           "cue": "ideal",
           "word": "two-times",
-          "wordFrame": 2543,
+          "wordFrame": 2197,
           "kind": "highlight"
         }
       ]
@@ -1497,71 +1497,71 @@
       "id": "mxfp4_minus_six_to_six_frontier",
       "kind": "body",
       "title": "正负六全部取值 · FP4 Full Set [-6, +6]",
-      "frames": 1706,
+      "frames": 2063,
       "stableFrames": [
-        870,
-        1332,
-        1614
+        1052,
+        1611,
+        1952
       ],
       "cues": {
         "open": 0,
-        "four": 379,
-        "mx": 437,
-        "nv": 457,
-        "domain": 528,
-        "neg": 674,
-        "pos": 703,
-        "list": 794,
-        "block": 1110,
-        "sixteen": 1135,
-        "scale": 1241,
-        "e4": 1271,
-        "frontier": 1482
+        "four": 458,
+        "mx": 528,
+        "nv": 553,
+        "domain": 638,
+        "neg": 815,
+        "pos": 850,
+        "list": 960,
+        "block": 1342,
+        "sixteen": 1373,
+        "scale": 1501,
+        "e4": 1537,
+        "frontier": 1792
       },
       "captions": [
         [
-          19,
-          156,
+          16,
+          154,
           "把这套微缩放思想再往前推一步，"
         ],
         [
-          156,
-          469,
+          154,
+          552,
           "就来到了桥本教授笑称「荒诞却迷人」的下一代前沿——MXFP4！"
         ],
         [
-          469,
-          674,
+          552,
+          943,
           "区区 4 个比特总共只能表达从负 6 到正 6 之间"
         ],
         [
-          674,
-          775,
+          943,
+          972,
           "屈指可数的十几个离散刻度，"
         ],
         [
-          775,
-          899,
+          972,
+          1074,
           "一张小图就能把它的全部合法数字一个不漏地列完！"
         ],
         [
-          899,
-          1089,
+          1074,
+          1272,
           "它的续命法宝同样是硬件微缩放："
         ],
         [
-          1089,
-          1353,
+          1272,
+          1626,
           "每 16 个 4 比特元素配一枚 8 位 E4M3 缩放因子。"
         ],
         [
-          1353,
-          1533,
+          1626,
+          1922,
           "尽管目前大规模工业预训练仍在探索阶段，"
         ],
         [
-          1533,
-          1706,
+          1922,
+          2063,
           "但下一代基座模型迈向 FP4 已是清晰可见的浪潮。"
         ]
       ],
@@ -1570,73 +1570,73 @@
         {
           "cue": "four",
           "word": "four-bit",
-          "wordFrame": 379,
+          "wordFrame": 458,
           "kind": "number"
         },
         {
           "cue": "mx",
           "word": "MXFP4",
-          "wordFrame": 437,
+          "wordFrame": 528,
           "kind": "number"
         },
         {
           "cue": "nv",
           "word": "NVFP4",
-          "wordFrame": 457,
+          "wordFrame": 553,
           "kind": "number"
         },
         {
           "cue": "domain",
           "word": "value",
-          "wordFrame": 528,
+          "wordFrame": 638,
           "kind": "highlight"
         },
         {
           "cue": "neg",
           "word": "minus",
-          "wordFrame": 674,
+          "wordFrame": 815,
           "kind": "highlight"
         },
         {
           "cue": "pos",
           "word": "plus",
-          "wordFrame": 703,
+          "wordFrame": 850,
           "kind": "highlight"
         },
         {
           "cue": "list",
           "word": "list",
-          "wordFrame": 794,
+          "wordFrame": 960,
           "kind": "highlight"
         },
         {
           "cue": "block",
           "word": "block",
-          "wordFrame": 1110,
+          "wordFrame": 1342,
           "kind": "highlight"
         },
         {
           "cue": "sixteen",
           "word": "sixteen",
-          "wordFrame": 1135,
+          "wordFrame": 1373,
           "kind": "number"
         },
         {
           "cue": "scale",
           "word": "eight-bit",
-          "wordFrame": 1241,
+          "wordFrame": 1501,
           "kind": "highlight"
         },
         {
           "cue": "e4",
           "word": "E4M3",
-          "wordFrame": 1271,
+          "wordFrame": 1537,
           "kind": "number"
         },
         {
           "cue": "frontier",
           "word": "FP4",
-          "wordFrame": 1482,
+          "wordFrame": 1792,
           "kind": "number"
         }
       ]
