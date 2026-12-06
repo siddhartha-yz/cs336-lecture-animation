@@ -13,8 +13,8 @@ export const likelihood: Painter = (g,b) => {
   // of Unicode combining marks or the renderer's choice of math fallback.
   g.glass([247,208,715,145],P.blue);
   g.glass([1002,208,671,145],P.purple);
-  g.tex('-\\log p_\\theta(\\text{target} \\mid \\text{context})', 604, 279, 40, 'formula', {color: P.white, a: objective, write: objective});
-  g.tex('\\sum_{y} p_\\theta(y \\mid x) = 1', 1337, 279, 40, 'formula', {color: P.white, a: sum, write: sum});
+  g.tex('-\\log p_\\theta(\\text{target} \\mid \\text{context})', 604, 279, 40, 'formula', {color: P.white, a: objective});
+  g.tex('\\sum_{y} p_\\theta(y \\mid x) = 1', 1337, 279, 40, 'formula', {color: P.white, a: sum});
 
   const left=250,right=1670,w=right-left;
   const t=.55*b.fade('push',1.8)+.45*b.fade('reference',1.8);
