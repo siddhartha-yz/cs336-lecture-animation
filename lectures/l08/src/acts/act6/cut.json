@@ -1,0 +1,1824 @@
+{
+  "title": "千卡集群实战兵法：ZeRO 算术、3D 并行与前沿大模型拆解",
+  "lecture": 8,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "l08-40m-act6",
+  "scenes": [
+    {
+      "id": "no_strictly_dominant_strategy_matrix",
+      "kind": "body",
+      "title": "全景权衡总表",
+      "apparatus": "strategy-matrix",
+      "frames": 2306,
+      "stableFrames": [
+        562,
+        927,
+        1515,
+        2242
+      ],
+      "cues": {
+        "table": 562,
+        "weights": 596,
+        "activations": 677,
+        "batch": 747,
+        "bandwidth": 867,
+        "drawback": 1013,
+        "dominates": 1447,
+        "fsdp": 1515,
+        "tp": 1706,
+        "nvlink": 1974,
+        "pipe": 2056,
+        "bubbles": 2250,
+        "speechEnd": 2306
+      },
+      "beats": [
+        {
+          "cue": "table",
+          "word": "table",
+          "wordFrame": 562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "parameter",
+          "wordFrame": 596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activations",
+          "word": "activation",
+          "wordFrame": 677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch-size",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "bandwidth",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drawback",
+          "word": "drawback",
+          "wordFrame": 1013,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dominates",
+          "word": "dominates",
+          "wordFrame": 1447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fsdp",
+          "word": "FSDP",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tp",
+          "word": "TP",
+          "wordFrame": 1706,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
+          "word": "NVLink",
+          "wordFrame": 1974,
+          "kind": "number"
+        },
+        {
+          "cue": "pipe",
+          "word": "PP",
+          "wordFrame": 2056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubbles",
+          "word": "bubbles",
+          "wordFrame": 2250,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          8,
+          125,
+          "欢迎来到第六幕。"
+        ],
+        [
+          125,
+          412,
+          "桥本教授把 DDP、FSDP、PP、TP+SP、CP 与 EP "
+        ],
+        [
+          412,
+          576,
+          "列成一张全景对照大表，"
+        ],
+        [
+          576,
+          878,
+          "并特意用醒目的红色标出每一行的先天软肋：你会震撼地发现，"
+        ],
+        [
+          878,
+          1164,
+          "没有任何一行是没有红字的「全能冠军」！"
+        ],
+        [
+          1164,
+          1354,
+          "FSDP 不省激活显存且消耗批大小；"
+        ],
+        [
+          1354,
+          1585,
+          "TP+SP 既省权重又省激活还不占批大小，"
+        ],
+        [
+          1585,
+          1844,
+          "却极其贪婪地吞噬单机高速带宽；PP 通信最轻巧，"
+        ],
+        [
+          1844,
+          2153,
+          "却背负流水线气泡与微批开销——唯有取长补短多维混编，"
+        ],
+        [
+          2153,
+          2306,
+          "才能驯服万卡超算。"
+        ]
+      ]
+    },
+    {
+      "id": "batch_size_budget_resource_accounting",
+      "kind": "body",
+      "title": "全局批预算守恒",
+      "apparatus": "batch-budget",
+      "frames": 1951,
+      "stableFrames": [
+        676,
+        1342,
+        1887
+      ],
+      "cues": {
+        "budget": 288,
+        "data": 439,
+        "count": 667,
+        "micro": 748,
+        "replicas": 822,
+        "pipeline": 923,
+        "bubbles": 1102,
+        "cap": 1342,
+        "tensor": 1502,
+        "context": 1600,
+        "expert": 1679,
+        "chips": 1770,
+        "speechEnd": 1951
+      },
+      "beats": [
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data-parallel",
+          "wordFrame": 439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "M",
+          "wordFrame": 667,
+          "kind": "number"
+        },
+        {
+          "cue": "micro",
+          "word": "b",
+          "wordFrame": 748,
+          "kind": "number"
+        },
+        {
+          "cue": "replicas",
+          "word": "FSDP",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipeline",
+          "word": "micro-batch",
+          "wordFrame": 923,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubbles",
+          "word": "bubbles",
+          "wordFrame": 1102,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cap",
+          "word": "B",
+          "wordFrame": 1342,
+          "kind": "number"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 1502,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert",
+          "wordFrame": 1679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chips",
+          "word": "GPUs",
+          "wordFrame": 1770,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          78,
+          "在这张总表里，"
+        ],
+        [
+          78,
+          296,
+          "有一项极容易被忽视的隐性预算叫「全局批大小消耗」。"
+        ],
+        [
+          296,
+          391,
+          "请算清这笔账："
+        ],
+        [
+          391,
+          772,
+          "全局批大小 B 等于数据并行度 N d 乘流水线微批数 M 再乘单卡微批 b。"
+        ],
+        [
+          772,
+          954,
+          "这意味着无论是扩大数据并行 FSDP，"
+        ],
+        [
+          954,
+          1241,
+          "还是为了压平 (P − 1)/M 气泡而拉大流水线微批数 M，"
+        ],
+        [
+          1241,
+          1424,
+          "都在大口瓜分有限的临界批大小额度！"
+        ],
+        [
+          1424,
+          1562,
+          "一旦 B 触及优化收益上限，"
+        ],
+        [
+          1562,
+          1752,
+          "唯有 TP+SP、CP 与 EP "
+        ],
+        [
+          1752,
+          1951,
+          "能在绝不放大全局批大小的前提下继续往里塞显卡！"
+        ]
+      ]
+    },
+    {
+      "id": "bandwidth_hierarchy_to_axis_mapping",
+      "kind": "body",
+      "title": "由内向外嵌套映射",
+      "apparatus": "hardware-domains",
+      "frames": 1957,
+      "stableFrames": [
+        944,
+        1188,
+        1656,
+        1893
+      ],
+      "cues": {
+        "inner": 327,
+        "outer": 411,
+        "tensor": 542,
+        "layers": 791,
+        "nvlink": 944,
+        "context": 1174,
+        "adjacent": 1264,
+        "pipe": 1420,
+        "peer": 1522,
+        "rack": 1656,
+        "fsdp": 1768,
+        "fabric": 1890,
+        "speechEnd": 1957
+      },
+      "beats": [
+        {
+          "cue": "inner",
+          "word": "innermost",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outer",
+          "word": "outermost",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "TP",
+          "wordFrame": 542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "word": "every",
+          "wordFrame": 791,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
+          "word": "nine-hundred-gigabyte-per-second",
+          "wordFrame": 944,
+          "kind": "number"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adjacent",
+          "word": "adjacent",
+          "wordFrame": 1264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipe",
+          "word": "Pipeline",
+          "wordFrame": 1420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peer",
+          "word": "point-to-point",
+          "wordFrame": 1522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rack",
+          "word": "inter-rack",
+          "wordFrame": 1656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fsdp",
+          "word": "FSDP",
+          "wordFrame": 1768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fabric",
+          "word": "cluster",
+          "wordFrame": 1890,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          172,
+          "再看第二条硬约束——物理网络层级映射："
+        ],
+        [
+          172,
+          354,
+          "把最饥渴的通信锁在最粗的管道里！"
+        ],
+        [
+          354,
+          616,
+          "TP+SP 与机内 EP 每算一层都要阻塞同步激活，"
+        ],
+        [
+          616,
+          912,
+          "必须优先关进单机八卡每秒九百吉字节的 NVLink 笼子里；"
+        ],
+        [
+          912,
+          1041,
+          "上下文并行 CP 居中接力；"
+        ],
+        [
+          1041,
+          1284,
+          "流水线并行 PP 每次只发轻巧的点对点边界激活，"
+        ],
+        [
+          1284,
+          1535,
+          "最适合跨机柜、跨叶脊交换机乃至跨数据中心铺设；"
+        ],
+        [
+          1535,
+          1805,
+          "而每步只同步一次或流式预取的数据并行 FSDP/ZeRO，"
+        ],
+        [
+          1805,
+          1957,
+          "则稳坐最外圈横扫整座集群！"
+        ]
+      ]
+    },
+    {
+      "id": "compute_to_comm_roofline_derivation",
+      "kind": "body",
+      "title": "计算通信时间比",
+      "apparatus": "overlap-roofline",
+      "frames": 1993,
+      "stableFrames": [
+        1200,
+        1659,
+        1929
+      ],
+      "cues": {
+        "roof": 451,
+        "math": 677,
+        "divide": 828,
+        "comm": 887,
+        "link": 1089,
+        "exceeds": 1194,
+        "unit": 1359,
+        "streams": 1501,
+        "hidden": 1659,
+        "below": 1750,
+        "stall": 1909,
+        "speechEnd": 1993
+      },
+      "beats": [
+        {
+          "cue": "roof",
+          "word": "roofline",
+          "wordFrame": 451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "matmul",
+          "wordFrame": 677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comm",
+          "word": "collective",
+          "wordFrame": 887,
+          "kind": "highlight"
+        },
+        {
+          "cue": "link",
+          "word": "link",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exceeds",
+          "word": "exceeds",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 1359,
+          "kind": "number"
+        },
+        {
+          "cue": "streams",
+          "word": "streams",
+          "wordFrame": 1501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "computation",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "below",
+          "word": "dropping",
+          "wordFrame": 1750,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stall",
+          "word": "stalled",
+          "wordFrame": 1909,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          298,
+          "怎样用数学公式定量判断一套并行方案会不会卡网络？"
+        ],
+        [
+          298,
+          502,
+          "方法和第五讲单卡算子屋脊线如出一辙："
+        ],
+        [
+          502,
+          768,
+          "分别写出特定切分下每层的浮点计算耗时与跨卡通信耗时，"
+        ],
+        [
+          768,
+          994,
+          "考察比值「计算耗时除以通信耗时」。"
+        ],
+        [
+          994,
+          1356,
+          "只要计算耗时大于等于通信耗时（比值越过顶部虚线阈值 1），"
+        ],
+        [
+          1356,
+          1667,
+          "异步通信流就能把网络传输严严实实地藏进矩阵乘底下；"
+        ],
+        [
+          1667,
+          1993,
+          "一旦跌破阈值 1，昂贵的张量核心就只能停工干等网线！"
+        ]
+      ]
+    },
+    {
+      "id": "fsdp_batch_shrink_crossover_curve",
+      "kind": "body",
+      "title": "两千词元纯 FSDP 满载",
+      "apparatus": "fsdp-crossover",
+      "frames": 2447,
+      "stableFrames": [
+        276,
+        1142,
+        2041,
+        2383
+      ],
+      "cues": {
+        "pure": 294,
+        "tokens": 674,
+        "flops": 853,
+        "bytes": 939,
+        "bound": 1142,
+        "shrink": 1289,
+        "fixed": 1573,
+        "linear": 1779,
+        "weight": 1866,
+        "cliff": 2041,
+        "tensor": 2212,
+        "pipe": 2271,
+        "restored": 2333,
+        "speechEnd": 2447
+      },
+      "beats": [
+        {
+          "cue": "pure",
+          "word": "pure",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "two",
+          "wordFrame": 674,
+          "kind": "number"
+        },
+        {
+          "cue": "flops",
+          "word": "six",
+          "wordFrame": 853,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "word": "six",
+          "wordFrame": 939,
+          "kind": "number"
+        },
+        {
+          "cue": "bound",
+          "word": "compute-bound",
+          "wordFrame": 1142,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "Shrink",
+          "wordFrame": 1289,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 1573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linearly",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "weight",
+          "wordFrame": 1866,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cliff",
+          "word": "below",
+          "wordFrame": 2041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "TP",
+          "wordFrame": 2212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipe",
+          "word": "PP",
+          "wordFrame": 2271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restored",
+          "word": "compute-bound",
+          "wordFrame": 2333,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          56,
+          235,
+          "看一眼桥本教授展示的三曲线屋脊对照图，"
+        ],
+        [
+          235,
+          496,
+          "3D/4D 混合并行的数学必然性瞬间豁然开朗！"
+        ],
+        [
+          496,
+          711,
+          "当单卡分到的批词元数高达两千时，"
+        ],
+        [
+          711,
+          920,
+          "纯 FSDP 算力饱满、稳居高效线之上；"
+        ],
+        [
+          920,
+          1199,
+          "可随着集群显卡越堆越多、单卡分摊的批大小不断缩水，"
+        ],
+        [
+          1199,
+          1358,
+          "每层计算时间按比例变短，"
+        ],
+        [
+          1358,
+          1643,
+          "而 FSDP 拉取整层 3Ψ 参数的通信时间却一分不减，"
+        ],
+        [
+          1643,
+          1898,
+          "纯 FSDP 曲线立刻一头跌破屋脊线沦为通信受限！"
+        ],
+        [
+          1898,
+          2208,
+          "此时果断掺入机内 TP 与跨机 PP 分摊每次搬运的权重体积，"
+        ],
+        [
+          2208,
+          2447,
+          "高效边界立刻向小批量区大幅左移推进！"
+        ]
+      ]
+    },
+    {
+      "id": "three_step_decision_tree_step1_fit_memory",
+      "kind": "body",
+      "title": "第一步先塞进显存",
+      "apparatus": "replica-fit",
+      "frames": 1882,
+      "stableFrames": [
+        1067,
+        1387,
+        1818
+      ],
+      "cues": {
+        "fit": 430,
+        "activations": 548,
+        "hbm": 637,
+        "local": 938,
+        "tensor": 1007,
+        "expert": 1093,
+        "eight": 1185,
+        "exceeds": 1387,
+        "pipe": 1590,
+        "zero": 1685,
+        "fits": 1839,
+        "speechEnd": 1882
+      },
+      "beats": [
+        {
+          "cue": "fit",
+          "word": "fit",
+          "wordFrame": 430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activations",
+          "word": "activations",
+          "wordFrame": 548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 637,
+          "kind": "number"
+        },
+        {
+          "cue": "local",
+          "word": "NVLink",
+          "wordFrame": 938,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 1007,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert",
+          "wordFrame": 1093,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1185,
+          "kind": "number"
+        },
+        {
+          "cue": "exceeds",
+          "word": "exceeds",
+          "wordFrame": 1387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pipe",
+          "word": "Pipeline",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "ZeRO-3",
+          "wordFrame": 1685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fits",
+          "word": "fits",
+          "wordFrame": 1839,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          115,
+          "把复杂的权衡浓缩成实战口诀，"
+        ],
+        [
+          115,
+          369,
+          "桥本教授给出了人人都能上手的「三步决策树」！"
+        ],
+        [
+          369,
+          446,
+          "第一步只盯一件事"
+        ],
+        [
+          446,
+          668,
+          "——先不惜一切代价让单个模型副本连同激活值塞进显存："
+        ],
+        [
+          668,
+          738,
+          "如果在单机八卡里塞不下，"
+        ],
+        [
+          738,
+          1068,
+          "优先开满机内高速 NVLink 上的张量并行 TP（稠密模型开到 8）"
+        ],
+        [
+          1068,
+          1224,
+          "或专家并行 EP（MoE 模型）；"
+        ],
+        [
+          1224,
+          1504,
+          "要是八张卡合起来的六百四十吉字节显存还装不下百亿、四百亿巨无霸，"
+        ],
+        [
+          1504,
+          1748,
+          "就接着往跨节点方向叠加流水线并行 PP 或 ZeRO-3，"
+        ],
+        [
+          1748,
+          1882,
+          "直到刚好装下为止！"
+        ]
+      ]
+    },
+    {
+      "id": "three_step_decision_tree_step2_scale_dp",
+      "kind": "body",
+      "title": "第二步全砸数据并行",
+      "apparatus": "replica-scale",
+      "frames": 2045,
+      "stableFrames": [
+        191,
+        1047,
+        1510,
+        1981
+      ],
+      "cues": {
+        "fits": 152,
+        "stop": 243,
+        "data": 530,
+        "tensor": 745,
+        "eight": 823,
+        "pipe": 872,
+        "sixteen": 914,
+        "replica": 1047,
+        "cluster": 1148,
+        "scale": 1325,
+        "groups": 1510,
+        "accumulate": 1611,
+        "micro": 1714,
+        "utilization": 1939,
+        "speechEnd": 2045
+      },
+      "beats": [
+        {
+          "cue": "fits",
+          "word": "fits",
+          "wordFrame": 152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "word": "stop",
+          "wordFrame": 243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "Data",
+          "wordFrame": 530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "TP",
+          "wordFrame": 745,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 823,
+          "kind": "number"
+        },
+        {
+          "cue": "pipe",
+          "word": "PP",
+          "wordFrame": 872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixteen",
+          "word": "sixteen",
+          "wordFrame": 914,
+          "kind": "number"
+        },
+        {
+          "cue": "replica",
+          "word": "GPUs",
+          "wordFrame": 1047,
+          "kind": "number"
+        },
+        {
+          "cue": "cluster",
+          "word": "sixteen-thousand-three-hundred-eighty-four-GPU",
+          "wordFrame": 1148,
+          "kind": "number"
+        },
+        {
+          "cue": "scale",
+          "word": "scale",
+          "wordFrame": 1325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "groups",
+          "word": "groups",
+          "wordFrame": 1510,
+          "kind": "number"
+        },
+        {
+          "cue": "accumulate",
+          "word": "gradient",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "micro",
+          "word": "M",
+          "wordFrame": 1714,
+          "kind": "number"
+        },
+        {
+          "cue": "utilization",
+          "word": "utilization",
+          "wordFrame": 1939,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          293,
+          "第二步，一旦模型稳稳塞进了显存，立刻刹住模型并行，"
+        ],
+        [
+          293,
+          548,
+          "把集群里剩下的所有显卡百分之百全砸向「数据并行」！"
+        ],
+        [
+          548,
+          969,
+          "比如单副本用掉了八张 TP 乘十六级 PP 共一百二十八张卡，"
+        ],
+        [
+          969,
+          1123,
+          "手头有一万六千三百八十四张卡，"
+        ],
+        [
+          1123,
+          1507,
+          "那就直接开一百二十八路数据并行（配合 ZeRO-1 或 FSDP），"
+        ],
+        [
+          1507,
+          1772,
+          "要是单步微批偏小喂不饱算力或流水线气泡偏大，"
+        ],
+        [
+          1772,
+          2045,
+          "再开启梯度累加多攒几个微批次同步一次！"
+        ]
+      ]
+    },
+    {
+      "id": "megatron_five_golden_rules_checklist",
+      "kind": "body",
+      "title": "最小模型并行最大数据并行",
+      "apparatus": "megatron-rules",
+      "frames": 2078,
+      "stableFrames": [
+        1145,
+        1699,
+        2014
+      ],
+      "cues": {
+        "handbook": 151,
+        "rules": 524,
+        "min": 608,
+        "max": 710,
+        "local": 963,
+        "nvlink": 1085,
+        "pipe": 1263,
+        "nodes": 1472,
+        "moe": 1584,
+        "expert": 1699,
+        "context": 1897,
+        "ring": 1961,
+        "speechEnd": 2078
+      },
+      "beats": [
+        {
+          "cue": "handbook",
+          "word": "handbook",
+          "wordFrame": 151,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rules",
+          "word": "rules",
+          "wordFrame": 524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "min",
+          "word": "minimize",
+          "wordFrame": 608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "maximize",
+          "wordFrame": 710,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "TP",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvlink",
+          "word": "NVLink",
+          "wordFrame": 1085,
+          "kind": "number"
+        },
+        {
+          "cue": "pipe",
+          "word": "Pipeline",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nodes",
+          "word": "nodes",
+          "wordFrame": 1472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "Mixture-of-Experts",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expert",
+          "word": "Expert",
+          "wordFrame": 1699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "Context",
+          "wordFrame": 1897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ring",
+          "word": "Ring",
+          "wordFrame": 1961,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          35,
+          235,
+          "这套极简处方与英伟达 Megatron 官方工业实战手册"
+        ],
+        [
+          235,
+          411,
+          "总结的五条黄金军规严丝合缝，"
+        ],
+        [
+          411,
+          728,
+          "只是倒过来写而已：第一，最小化模型并行、最大化数据并行；"
+        ],
+        [
+          728,
+          761,
+          "第二，"
+        ],
+        [
+          761,
+          1105,
+          "把张量并行与专家并行尽量锁在单机 NVLink 高速域内；"
+        ],
+        [
+          1105,
+          1383,
+          "第三，跨多节点拆模型优先上流水线并行 PP；第四，"
+        ],
+        [
+          1383,
+          1732,
+          "遇到混合专家模型 MoE 优先上专家并行 EP 而非 TP；"
+        ],
+        [
+          1732,
+          2078,
+          "第五，遇到超长上下文序列直接挂载环状上下文并行 CP！"
+        ]
+      ]
+    },
+    {
+      "id": "recomputation_utilization_paradox_question",
+      "kind": "question",
+      "title": "显存塞满算力挨饿",
+      "apparatus": "recompute-balance",
+      "frames": 1873,
+      "holdFrames": 180,
+      "stableFrames": [
+        1097,
+        1117,
+        1809
+      ],
+      "cues": {
+        "paradox": 333,
+        "fills": 572,
+        "full": 581,
+        "hbm": 657,
+        "micro": 835,
+        "underfed": 954,
+        "bubbles": 1037,
+        "why": 1117,
+        "replay": 1205,
+        "drop": 1319,
+        "extra": 1472,
+        "wall": 1720,
+        "speechEnd": 1873
+      },
+      "beats": [
+        {
+          "cue": "paradox",
+          "word": "paradox",
+          "wordFrame": 333,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fills",
+          "word": "fills",
+          "wordFrame": 572,
+          "kind": "number"
+        },
+        {
+          "cue": "full",
+          "word": "ninety-nine",
+          "wordFrame": 581,
+          "kind": "number"
+        },
+        {
+          "cue": "hbm",
+          "word": "eighty-gigabyte",
+          "wordFrame": 657,
+          "kind": "number"
+        },
+        {
+          "cue": "micro",
+          "word": "micro-batch",
+          "wordFrame": 835,
+          "kind": "number"
+        },
+        {
+          "cue": "underfed",
+          "word": "underfed",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubbles",
+          "word": "bubbles",
+          "wordFrame": 1037,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "Why",
+          "wordFrame": 1117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replay",
+          "word": "recomputation",
+          "wordFrame": 1205,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "discarding",
+          "wordFrame": 1319,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extra",
+          "word": "thirty",
+          "wordFrame": 1472,
+          "kind": "number"
+        },
+        {
+          "cue": "wall",
+          "word": "wall-clock",
+          "wordFrame": 1720,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          31,
+          278,
+          "进入第七幕实战检验前，先来破解一道反直觉的系统算力谜题："
+        ],
+        [
+          278,
+          579,
+          "假设你的三维并行集群已经把八十吉字节显存塞到了百分之九十九满，"
+        ],
+        [
+          579,
+          750,
+          "但因为单卡只能塞下极小的微批次，"
+        ],
+        [
+          750,
+          953,
+          "矩阵乘算术强度偏低、流水线气泡也偏大，"
+        ],
+        [
+          953,
+          1179,
+          "实测算力利用率卡在低迷的百分之三十。"
+        ],
+        [
+          1179,
+          1448,
+          "此时如果开启「激活重计算」——故意丢掉前向存好的激活值，"
+        ],
+        [
+          1448,
+          1657,
+          "在反向传播时白白多烧三成浮点算力重算一遍前向，"
+        ],
+        [
+          1657,
+          1873,
+          "总训练耗时为什么反而会大幅缩短呢？"
+        ]
+      ]
+    },
+    {
+      "id": "recomputation_to_batch_size_reveal",
+      "kind": "body",
+      "title": "重算腾出海量显存",
+      "apparatus": "recompute-balance",
+      "frames": 2193,
+      "stableFrames": [
+        99,
+        1101,
+        1846,
+        2129
+      ],
+      "cues": {
+        "saved": 39,
+        "flash": 405,
+        "onchip": 500,
+        "replay": 738,
+        "cost": 847,
+        "free": 944,
+        "memory": 1101,
+        "reinvest": 1189,
+        "batch": 1332,
+        "accumulate": 1414,
+        "tensor": 1522,
+        "bubble": 1846,
+        "speed": 1973,
+        "tokens": 2056,
+        "speechEnd": 2193
+      },
+      "beats": [
+        {
+          "cue": "saved",
+          "word": "HBM",
+          "wordFrame": 39,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "word": "FlashAttention",
+          "wordFrame": 405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "onchip",
+          "word": "on-chip",
+          "wordFrame": 500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replay",
+          "word": "recomputation",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "one-third",
+          "wordFrame": 847,
+          "kind": "number"
+        },
+        {
+          "cue": "free",
+          "word": "free",
+          "wordFrame": 944,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 1101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reinvest",
+          "word": "Reinvesting",
+          "wordFrame": 1189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "larger",
+          "wordFrame": 1332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accumulate",
+          "word": "M",
+          "wordFrame": 1414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 1522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bubble",
+          "word": "bubble",
+          "wordFrame": 1846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "net",
+          "wordFrame": 1973,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 2056,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          340,
+          "因为省下来的显存能直接兑换成更大的批大小与更高的硬件利用率！"
+        ],
+        [
+          340,
+          446,
+          "桥本教授精辟地指出："
+        ],
+        [
+          446,
+          795,
+          "跟第五讲 FlashAttention 用片上重算换显存带宽一个道理，"
+        ],
+        [
+          795,
+          1001,
+          "激活重计算虽然多付了约三成廉价算力，"
+        ],
+        [
+          1001,
+          1181,
+          "却一举把动态激活显存砍掉大半；"
+        ],
+        [
+          1181,
+          1511,
+          "把腾出来的几十吉字节显存立刻换成数倍大的微批尺寸与微批数量 M，"
+        ],
+        [
+          1511,
+          1661,
+          "不仅让矩阵乘彻底跑满张量核心，"
+        ],
+        [
+          1661,
+          1935,
+          "还把 (P − 1)/M 流水线气泡压到极扁，"
+        ],
+        [
+          1935,
+          2193,
+          "算总账每秒有效吞吐词元数反而逆势飙升！"
+        ]
+      ]
+    },
+    {
+      "id": "looped_transformer_fsdp_qa_insight",
+      "kind": "body",
+      "title": "循环权重共享架构",
+      "apparatus": "weight-reuse",
+      "frames": 1815,
+      "stableFrames": [
+        500,
+        1209,
+        1751
+      ],
+      "cues": {
+        "looped": 158,
+        "activation": 250,
+        "repeat": 305,
+        "weights": 440,
+        "depth": 527,
+        "shared": 902,
+        "gather": 976,
+        "needed": 1136,
+        "iteration": 1209,
+        "shrinks": 1326,
+        "psi": 1398,
+        "live": 1617,
+        "speechEnd": 1815
+      },
+      "beats": [
+        {
+          "cue": "looped",
+          "word": "Looped",
+          "wordFrame": 158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activation",
+          "word": "activations",
+          "wordFrame": 250,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "repeatedly",
+          "wordFrame": 305,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depth",
+          "word": "depth",
+          "wordFrame": 527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "word": "gather-then-discard",
+          "wordFrame": 976,
+          "kind": "highlight"
+        },
+        {
+          "cue": "needed",
+          "word": "needed",
+          "wordFrame": 1136,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iteration",
+          "word": "iteration",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrinks",
+          "word": "shrinks",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "psi",
+          "word": "psi",
+          "wordFrame": 1398,
+          "kind": "number"
+        },
+        {
+          "cue": "live",
+          "word": "activation",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          194,
+          "课堂上还有同学追问了一个脑洞大开的前沿架构问题："
+        ],
+        [
+          194,
+          440,
+          "如果未来流行起把同一组层权重反复循环调用十几次的"
+        ],
+        [
+          440,
+          649,
+          "「循环权重共享 Transformer」，"
+        ],
+        [
+          649,
+          819,
+          "我们这套并行体系会怎样演变？"
+        ],
+        [
+          819,
+          932,
+          "桥本教授现场推演道："
+        ],
+        [
+          932,
+          1245,
+          "循环复用同一份权重会打破 FSDP「拉取一层、用完即弃」的前提，"
+        ],
+        [
+          1245,
+          1444,
+          "但反过来它的总参数量 Ψ 变得极度紧凑，"
+        ],
+        [
+          1444,
+          1590,
+          "原本沉重的参数切分需求大幅减轻，"
+        ],
+        [
+          1590,
+          1815,
+          "整套并行重心将全面转向动态激活切分！"
+        ]
+      ]
+    },
+    {
+      "id": "act6_bridge_to_frontier_case_studies",
+      "kind": "body",
+      "title": "理论罗盘就绪",
+      "apparatus": "case-compass",
+      "frames": 1676,
+      "stableFrames": [
+        973,
+        1276,
+        1612
+      ],
+      "cues": {
+        "roof": 77,
+        "tree": 167,
+        "fold": 233,
+        "frontier": 499,
+        "cluster": 627,
+        "config": 913,
+        "playbook": 1025,
+        "constraints": 1138,
+        "final": 1276,
+        "megatron": 1330,
+        "olmo": 1485,
+        "gemma": 1499,
+        "llama": 1546,
+        "deepseek": 1614,
+        "speechEnd": 1676
+      },
+      "beats": [
+        {
+          "cue": "roof",
+          "word": "roofline",
+          "wordFrame": 77,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tree",
+          "word": "decision",
+          "wordFrame": 167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fold",
+          "word": "complete",
+          "wordFrame": 233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 499,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "word": "accelerators",
+          "wordFrame": 627,
+          "kind": "number"
+        },
+        {
+          "cue": "config",
+          "word": "configurations",
+          "wordFrame": 913,
+          "kind": "highlight"
+        },
+        {
+          "cue": "playbook",
+          "word": "playbook",
+          "wordFrame": 1025,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constraints",
+          "word": "constraints",
+          "wordFrame": 1138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "final",
+          "word": "Act",
+          "wordFrame": 1276,
+          "kind": "highlight"
+        },
+        {
+          "cue": "megatron",
+          "word": "Megatron's",
+          "wordFrame": 1330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olmo",
+          "word": "OLMo",
+          "wordFrame": 1485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gemma",
+          "word": "Gemma",
+          "wordFrame": 1499,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 1546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          91,
+          "纸上兵法已经推演透彻："
+        ],
+        [
+          91,
+          291,
+          "最小化模型并行、TP 锁死八卡以内、"
+        ],
+        [
+          291,
+          497,
+          "PP 跨机架桥、DP 铺满全局、重算换批大小。"
+        ],
+        [
+          497,
+          670,
+          "那么在真实耗资数千万乃至数亿美元的前沿训练现场，"
+        ],
+        [
+          670,
+          809,
+          "顶尖实验室究竟是乖乖照方抓药，"
+        ],
+        [
+          809,
+          994,
+          "还是在严苛硬件限制下祭出了更惊人的奇招？"
+        ],
+        [
+          994,
+          1037,
+          "第七幕终章，"
+        ],
+        [
+          1037,
+          1322,
+          "我们逐一拆解 Megatron 万亿实验、OLMo、Gemma 2、"
+        ],
+        [
+          1322,
+          1676,
+          "Llama 3 405B 与 DeepSeek-V3 的真实并行底牌！"
+        ]
+      ]
+    }
+  ]
+}
