@@ -1,0 +1,1951 @@
+{
+  "lecture": 5,
+  "title": "走进 GPU 内部：内存层级、线程束与 FlashAttention",
+  "titleEn": "GPUs: Memory Hierarchy, Warps & FlashAttention",
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "l05-40m-act3",
+  "scenes": [
+    {
+      "id": "deconstructing_dallys_compute_curve",
+      "kind": "body",
+      "title": "拆解千倍算力曲线 · Deconstructing FLOP Scaling",
+      "frames": 2091,
+      "stableFrames": [
+        1155,
+        1760,
+        2077
+      ],
+      "cues": {
+        "open": 0,
+        "chapterOut": 214,
+        "chart": 271,
+        "leap": 568,
+        "p100": 696,
+        "v100": 707,
+        "a100": 720,
+        "h100": 738,
+        "b200": 759,
+        "process": 986,
+        "precision": 1362,
+        "fp32": 1700,
+        "bf16": 1726,
+        "fp8": 1829,
+        "fp4": 2010
+      },
+      "captions": [
+        [
+          7,
+          93,
+          "进入第三幕，"
+        ],
+        [
+          93,
+          227,
+          "让我们拿放大镜重新审视"
+        ],
+        [
+          227,
+          470,
+          "比尔·达利那张令人热血沸腾的 GPU 算力暴涨图。"
+        ],
+        [
+          470,
+          667,
+          "从 P100、V100 到 A100、H100 再到最新的 Blackwell B200，"
+        ],
+        [
+          667,
+          905,
+          "短短十年间标称算力飙升上千倍，这股神力究竟从哪儿来？"
+        ],
+        [
+          905,
+          1181,
+          "剥开制程红利后会发现，"
+        ],
+        [
+          1181,
+          1585,
+          "挑大梁的功臣其实是「数值精度的一路下探」——"
+        ],
+        [
+          1585,
+          1811,
+          "从 32 位 FP32 降到 16 位 BF16，"
+        ],
+        [
+          1811,
+          1930,
+          "再降到 8 位 FP8、INT8 "
+        ],
+        [
+          1930,
+          2091,
+          "乃至 4 位 FP4，每一次位宽减半都在为硅片吞吐插上双翼！"
+        ]
+      ],
+      "apparatus": "precision-ladder",
+      "beats": [
+        {
+          "cue": "chart",
+          "word": "chart",
+          "wordFrame": 271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leap",
+          "word": "thousandfold",
+          "wordFrame": 568,
+          "kind": "number"
+        },
+        {
+          "cue": "p100",
+          "word": "P100",
+          "wordFrame": 696,
+          "kind": "number"
+        },
+        {
+          "cue": "v100",
+          "word": "V100",
+          "wordFrame": 707,
+          "kind": "number"
+        },
+        {
+          "cue": "a100",
+          "word": "A100",
+          "wordFrame": 720,
+          "kind": "number"
+        },
+        {
+          "cue": "h100",
+          "word": "H100",
+          "wordFrame": 738,
+          "kind": "number"
+        },
+        {
+          "cue": "b200",
+          "word": "B200",
+          "wordFrame": 759,
+          "kind": "number"
+        },
+        {
+          "cue": "process",
+          "word": "transistor",
+          "wordFrame": 986,
+          "kind": "highlight"
+        },
+        {
+          "cue": "precision",
+          "word": "shrinking",
+          "wordFrame": 1362,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp32",
+          "word": "FP32",
+          "wordFrame": 1700,
+          "kind": "number"
+        },
+        {
+          "cue": "bf16",
+          "word": "sixteen-bit",
+          "wordFrame": 1726,
+          "kind": "number"
+        },
+        {
+          "cue": "fp8",
+          "word": "eight-bit",
+          "wordFrame": 1829,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp4",
+          "word": "four-bit",
+          "wordFrame": 2010,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "tatsus_8_bytes_per_flop_accounting",
+      "kind": "body",
+      "title": "每算一次搬八字节 · 8 Bytes / FLOP (FP32)",
+      "frames": 2039,
+      "stableFrames": [
+        1424,
+        1958
+      ],
+      "cues": {
+        "open": 0,
+        "bits": 44,
+        "silicon": 217,
+        "bus": 420,
+        "vector": 692,
+        "op": 794,
+        "read": 1031,
+        "write": 1107,
+        "eight": 1186,
+        "flop": 1301,
+        "ai": 1514,
+        "halve": 1756,
+        "bf16": 1814,
+        "fp8": 1868
+      },
+      "captions": [
+        [
+          29,
+          320,
+          "降低位宽不仅让乘法器面积成倍缩小，"
+        ],
+        [
+          320,
+          609,
+          "更直接卡住了显存带宽的咽喉！"
+        ],
+        [
+          609,
+          772,
+          "跟着桥本教授算一笔极简账："
+        ],
+        [
+          772,
+          1012,
+          "对长度为 N 的单精度 FP32 向量做一次逐元素计算，"
+        ],
+        [
+          1012,
+          1158,
+          "读入占 4 字节、写出占 4 字节，"
+        ],
+        [
+          1158,
+          1324,
+          "总共搬运 8 字节数据却只干了区区 1 次浮点运算，"
+        ],
+        [
+          1324,
+          1433,
+          "相当于每算一次要搬 8 字节，"
+        ],
+        [
+          1433,
+          1695,
+          "算术强度低至 0.125！"
+        ],
+        [
+          1695,
+          1868,
+          "一旦将精度对折成 16 位再对折成 8 位，"
+        ],
+        [
+          1868,
+          1952,
+          "每次运算搬运的字节数立竿见影减半再减半，"
+        ],
+        [
+          1952,
+          2039,
+          "显存瓶颈瞬间大口喘气。"
+        ]
+      ],
+      "apparatus": "byte-ledger",
+      "beats": [
+        {
+          "cue": "bits",
+          "word": "bit-widths",
+          "wordFrame": 44,
+          "kind": "highlight"
+        },
+        {
+          "cue": "silicon",
+          "word": "pack",
+          "wordFrame": 217,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bus",
+          "word": "bytes",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vector",
+          "word": "vector",
+          "wordFrame": 692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "op",
+          "word": "elementwise",
+          "wordFrame": 794,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "four-byte",
+          "wordFrame": 1031,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "four-byte",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 1186,
+          "kind": "number"
+        },
+        {
+          "cue": "flop",
+          "word": "FLOP",
+          "wordFrame": 1301,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ai",
+          "word": "one-eighth",
+          "wordFrame": 1514,
+          "kind": "number"
+        },
+        {
+          "cue": "halve",
+          "word": "Halve",
+          "wordFrame": 1756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bf16",
+          "word": "sixteen",
+          "wordFrame": 1814,
+          "kind": "number"
+        },
+        {
+          "cue": "fp8",
+          "word": "eight",
+          "wordFrame": 1868,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "mixed_precision_tensor_core_pipeline",
+      "kind": "body",
+      "title": "乘前窄位降采样 · Narrow Multiplicands",
+      "frames": 2039,
+      "stableFrames": [
+        932,
+        1495,
+        1912
+      ],
+      "cues": {
+        "open": 0,
+        "core": 64,
+        "trace": 490,
+        "input": 656,
+        "cast": 717,
+        "narrow": 778,
+        "fp8": 807,
+        "product": 869,
+        "sum": 1032,
+        "inner": 1182,
+        "accum": 1277,
+        "wide": 1427,
+        "emit": 1552,
+        "protect": 1653,
+        "drift": 1882
+      },
+      "captions": [
+        [
+          0,
+          238,
+          "现代张量核心到底怎样执行低精度运算？"
+        ],
+        [
+          238,
+          490,
+          "芯片内部的做法，比一味削减位数要精细得多。"
+        ],
+        [
+          490,
+          656,
+          "沿着硬件流水线看一次矩阵乘法。"
+        ],
+        [
+          656,
+          778,
+          "高精度输入矩阵在送进乘法器前"
+        ],
+        [
+          778,
+          934,
+          "才降格为低位宽的 BF16 或 FP8 完成相乘；"
+        ],
+        [
+          934,
+          1125,
+          "接下来，张量核心要把数百个部分积"
+        ],
+        [
+          1125,
+          1270,
+          "沿着点积的内维逐项相加。"
+        ],
+        [
+          1270,
+          1528,
+          "累加器全程使用 32 位浮点精度，也就是 FP32，"
+        ],
+        [
+          1528,
+          1653,
+          "最后再按需以 FP32 或 BF16 输出结果。"
+        ],
+        [
+          1653,
+          1812,
+          "之所以要保留全精度累加，"
+        ],
+        [
+          1812,
+          2039,
+          "就是为了防止成千上万次微小的舍入误差越积越大，最终失控。"
+        ]
+      ],
+      "apparatus": "dot-product-register",
+      "beats": [
+        {
+          "cue": "core",
+          "word": "Tensor",
+          "wordFrame": 64,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trace",
+          "word": "Trace",
+          "wordFrame": 490,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "high-precision",
+          "wordFrame": 656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cast",
+          "word": "downcast",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "narrow",
+          "word": "BF16",
+          "wordFrame": 778,
+          "kind": "number"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 807,
+          "kind": "number"
+        },
+        {
+          "cue": "product",
+          "word": "multiplication",
+          "wordFrame": 869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sums",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inner",
+          "word": "dot-product",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accum",
+          "word": "accumulates",
+          "wordFrame": 1277,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wide",
+          "word": "thirty-two-bit",
+          "wordFrame": 1427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "emit",
+          "word": "emitting",
+          "wordFrame": 1552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "protect",
+          "word": "Preserving",
+          "wordFrame": 1653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "rounding",
+          "wordFrame": 1882,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "empirical_black_art_of_layer_sensitivity",
+      "kind": "body",
+      "title": "算子精度分流 · Operator Precision Map",
+      "frames": 2014,
+      "stableFrames": [
+        916,
+        1658,
+        1920
+      ],
+      "cues": {
+        "open": 0,
+        "decide": 304,
+        "dense": 485,
+        "softmax": 658,
+        "norm": 744,
+        "keep": 903,
+        "first": 1047,
+        "last": 1078,
+        "sensitivity": 1281,
+        "logits": 1595,
+        "loss": 1641,
+        "instability": 1809
+      },
+      "captions": [
+        [
+          34,
+          295,
+          "之所以说低精度训练是一门磨了好多年的经验手艺，"
+        ],
+        [
+          295,
+          485,
+          "难就难在「究竟该让谁降级、让谁留守」。"
+        ],
+        [
+          485,
+          644,
+          "稠密权重与激活做矩阵乘大可放心降位，"
+        ],
+        [
+          644,
+          825,
+          "但遇到 Softmax 里的指数运算或归一化统计量，"
+        ],
+        [
+          825,
+          917,
+          "往往还得退回 FP32 保命。"
+        ],
+        [
+          917,
+          1206,
+          "课堂上有同学问起为何网络最首层和最末层最难量化，"
+        ],
+        [
+          1206,
+          1390,
+          "桥本教授一针见血地指出："
+        ],
+        [
+          1390,
+          1619,
+          "最后一层直接决定预测对数概率与交叉熵损失，"
+        ],
+        [
+          1619,
+          1703,
+          "属于一阶敏感要害，"
+        ],
+        [
+          1703,
+          2014,
+          "贸然量化极易引发损失飙升与训练崩盘。"
+        ]
+      ],
+      "apparatus": "operator-map",
+      "beats": [
+        {
+          "cue": "decide",
+          "word": "deciding",
+          "wordFrame": 304,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "Matrix",
+          "wordFrame": 485,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "softmax",
+          "wordFrame": 658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "normalization",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "word": "FP32",
+          "wordFrame": 903,
+          "kind": "number"
+        },
+        {
+          "cue": "first",
+          "word": "first",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "last",
+          "word": "last",
+          "wordFrame": 1078,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sensitivity",
+          "word": "first-order",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logits",
+          "word": "logits",
+          "wordFrame": 1595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "cross-entropy",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "instability",
+          "word": "instability",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "fp8_bifurcation_e4m3_vs_e5m2",
+      "kind": "body",
+      "title": "八位浮点分家 · FP8 Split: E4M3 vs E5M2",
+      "frames": 1932,
+      "stableFrames": [
+        1322,
+        1888
+      ],
+      "cues": {
+        "open": 0,
+        "fp8": 231,
+        "one": 418,
+        "seven": 681,
+        "split": 804,
+        "upper": 937,
+        "exponent": 1005,
+        "mantissa": 1099,
+        "forward": 1267,
+        "lower": 1403,
+        "fifth": 1466,
+        "two": 1551,
+        "range": 1760,
+        "backward": 1834
+      },
+      "captions": [
+        [
+          32,
+          183,
+          "当我们从 16 位的甜点格式 BF16 "
+        ],
+        [
+          183,
+          412,
+          "继续往下压榨到单字节 8 位浮点 FP8 时，"
+        ],
+        [
+          412,
+          637,
+          "连「单一通用格式」都保不住了！"
+        ],
+        [
+          637,
+          735,
+          "扣除 1 位符号后只剩 7 个比特，"
+        ],
+        [
+          735,
+          795,
+          "范围与精度再也无法两全，"
+        ],
+        [
+          795,
+          937,
+          "于是工业界把 FP8 拆成一对互补搭档："
+        ],
+        [
+          937,
+          1164,
+          "E4M3 留出 4 位指数加 3 位尾数，"
+        ],
+        [
+          1164,
+          1403,
+          "刻度更细，专供前向权重与激活使用；"
+        ],
+        [
+          1403,
+          1614,
+          "E5M2 则抽出 5 位指数加 2 位尾数，"
+        ],
+        [
+          1614,
+          1932,
+          "用更宽的动态跨度接住剧烈震荡的反向传播梯度。"
+        ]
+      ],
+      "apparatus": "float-fields",
+      "beats": [
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 231,
+          "kind": "number"
+        },
+        {
+          "cue": "one",
+          "word": "single",
+          "wordFrame": 418,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seven",
+          "word": "seven",
+          "wordFrame": 681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splits",
+          "wordFrame": 804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upper",
+          "word": "E4M3",
+          "wordFrame": 937,
+          "kind": "number"
+        },
+        {
+          "cue": "exponent",
+          "word": "four",
+          "wordFrame": 1005,
+          "kind": "number"
+        },
+        {
+          "cue": "mantissa",
+          "word": "three",
+          "wordFrame": 1099,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lower",
+          "word": "E5M2",
+          "wordFrame": 1403,
+          "kind": "number"
+        },
+        {
+          "cue": "fifth",
+          "word": "five",
+          "wordFrame": 1466,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 1551,
+          "kind": "number"
+        },
+        {
+          "cue": "range",
+          "word": "wider",
+          "wordFrame": 1760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "word": "backward",
+          "wordFrame": 1834,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "per_tensor_fp8_scaling_and_outliers",
+      "kind": "body",
+      "title": "单张量全局缩放 · Single FP32 Tensor Scale",
+      "frames": 2027,
+      "stableFrames": [
+        932,
+        1958
+      ],
+      "cues": {
+        "open": 0,
+        "e4": 95,
+        "overflow": 178,
+        "underflow": 208,
+        "scale": 502,
+        "factor": 567,
+        "fit": 673,
+        "activation": 871,
+        "outlier": 1065,
+        "token": 1141,
+        "channel": 1243,
+        "spike": 1376,
+        "expand": 1577,
+        "crush": 1698,
+        "ordinary": 1793,
+        "zero": 1978
+      },
+      "captions": [
+        [
+          27,
+          178,
+          "区区 4 位指数只跨十几个数量级，"
+        ],
+        [
+          178,
+          295,
+          "稍微大一点就上溢成无穷、小一点就下溢归零！"
+        ],
+        [
+          295,
+          502,
+          "为此，传统 FP8 训练必须给整块矩阵外挂"
+        ],
+        [
+          502,
+          662,
+          "一枚 32 位 FP32 全局缩放因子，"
+        ],
+        [
+          662,
+          831,
+          "把数值整体拽回安全区。"
+        ],
+        [
+          831,
+          992,
+          "然而大模型序列里偏偏潜伏着"
+        ],
+        [
+          992,
+          1272,
+          "臭名昭著的「激活离群值」："
+        ],
+        [
+          1272,
+          1390,
+          "整块矩阵里哪怕只有一个词元位置"
+        ],
+        [
+          1390,
+          1500,
+          "或少数通道蹦出巨大的尖峰激活，"
+        ],
+        [
+          1500,
+          1698,
+          "整块矩阵唯一的缩放因子就会被它强行顶上天，"
+        ],
+        [
+          1698,
+          2027,
+          "把其余成千上万个正常小数值统统压扁成 0！"
+        ]
+      ],
+      "apparatus": "tensor-scale",
+      "beats": [
+        {
+          "cue": "e4",
+          "word": "E4M3",
+          "wordFrame": 95,
+          "kind": "number"
+        },
+        {
+          "cue": "overflow",
+          "word": "overflow",
+          "wordFrame": 178,
+          "kind": "highlight"
+        },
+        {
+          "cue": "underflow",
+          "word": "underflow",
+          "wordFrame": 208,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "single",
+          "wordFrame": 502,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "FP32",
+          "wordFrame": 567,
+          "kind": "number"
+        },
+        {
+          "cue": "fit",
+          "word": "shift",
+          "wordFrame": 673,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activation",
+          "word": "activations",
+          "wordFrame": 871,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outlier",
+          "word": "outliers",
+          "wordFrame": 1065,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 1141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "channel",
+          "word": "channels",
+          "wordFrame": 1243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spike",
+          "word": "spike",
+          "wordFrame": 1376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
+          "word": "scale",
+          "wordFrame": 1577,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crush",
+          "word": "crushing",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ordinary",
+          "word": "ordinary",
+          "wordFrame": 1793,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1978,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "mxfp8_block_microscaling_architecture",
+      "kind": "body",
+      "title": "块级微缩放 · MXFP8 (1 Scale / 32 Elems)",
+      "frames": 2139,
+      "stableFrames": [
+        1187,
+        1909,
+        2100
+      ],
+      "cues": {
+        "open": 0,
+        "global": 284,
+        "sheet": 353,
+        "mx": 454,
+        "blocks": 884,
+        "thirtyTwo": 937,
+        "share": 1029,
+        "scale": 1122,
+        "e8": 1264,
+        "exp": 1285,
+        "zero": 1342,
+        "power": 1514,
+        "spike": 1658,
+        "raise": 1697,
+        "local": 1818,
+        "intact": 2017
+      },
+      "captions": [
+        [
+          0,
+          233,
+          "新一代硬件怎样应对激活值里的离群尖峰？"
+        ],
+        [
+          233,
+          353,
+          "过去，整张矩阵共用一个缩放因子。"
+        ],
+        [
+          353,
+          464,
+          "块级微缩放 FP8 简称 MXFP8。"
+        ],
+        [
+          464,
+          636,
+          "它为各个小块分别分配细粒度的局部缩放因子，"
+        ],
+        [
+          636,
+          771,
+          "这一步就在张量核心流水线内部完成。"
+        ],
+        [
+          771,
+          1029,
+          "它把矩阵按每 32 个连续元素划成一个微型小组，"
+        ],
+        [
+          1029,
+          1206,
+          "每个小组独立配发一枚专属的 8 比特缩放因子！"
+        ],
+        [
+          1206,
+          1275,
+          "这个缩放因子采用 E8M0 编码，"
+        ],
+        [
+          1275,
+          1432,
+          "8 个指数位，没有尾数位，"
+        ],
+        [
+          1432,
+          1559,
+          "表示的都是 2 的整数次幂。"
+        ],
+        [
+          1559,
+          1751,
+          "这样一来，即便某个小块里闯进离群尖峰，"
+        ],
+        [
+          1751,
+          1919,
+          "也只会抬高这 32 个元素共用的缩放因子，"
+        ],
+        [
+          1919,
+          2139,
+          "其他小块的尾数精度都不受影响。"
+        ]
+      ],
+      "paper": {
+        "source": "Rouhani et al., 2023",
+        "ref": "OCP Microscaling Formats (MX) Specification v1.0"
+      },
+      "apparatus": "mx-specification",
+      "beats": [
+        {
+          "cue": "global",
+          "word": "global",
+          "wordFrame": 284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sheet",
+          "word": "Microscaling",
+          "wordFrame": 353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mx",
+          "word": "MXFP8",
+          "wordFrame": 454,
+          "kind": "number"
+        },
+        {
+          "cue": "blocks",
+          "word": "micro-block",
+          "wordFrame": 884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thirtyTwo",
+          "word": "thirty-two",
+          "wordFrame": 937,
+          "kind": "number"
+        },
+        {
+          "cue": "share",
+          "word": "shares",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "eight-bit",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "e8",
+          "word": "E8M0",
+          "wordFrame": 1264,
+          "kind": "number"
+        },
+        {
+          "cue": "exp",
+          "word": "exponent",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 1342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "powers",
+          "wordFrame": 1514,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spike",
+          "word": "outlier",
+          "wordFrame": 1658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "raise",
+          "word": "raises",
+          "wordFrame": 1697,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "thirty-two-element",
+          "wordFrame": 1818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intact",
+          "word": "intact",
+          "wordFrame": 2017,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "mxfp8_transpose_trap_q",
+      "kind": "question",
+      "title": "前向行块对齐 · Row-Aligned 1×32 Blocks",
+      "frames": 1730,
+      "holdFrames": 180,
+      "stableFrames": [
+        759,
+        1470,
+        1714
+      ],
+      "cues": {
+        "open": 0,
+        "group": 340,
+        "thirtyTwo": 399,
+        "shared": 524,
+        "forward": 687,
+        "back": 853,
+        "transpose": 1108,
+        "why": 1208,
+        "across": 1329,
+        "free": 1545
+      },
+      "captions": [
+        [
+          28,
+          133,
+          "讲到这里，桥本教授突然挡住下半页结论，"
+        ],
+        [
+          133,
+          340,
+          "向全班抛出了一个极其刁钻的思考题："
+        ],
+        [
+          340,
+          620,
+          "按行方向每 32 个连续元素共享一枚 E8M0 缩放因子，"
+        ],
+        [
+          620,
+          798,
+          "在前向矩阵乘法里跑得行云流水；"
+        ],
+        [
+          798,
+          1208,
+          "可一旦进入反向传播求导，需要对矩阵做转置时，"
+        ],
+        [
+          1208,
+          1730,
+          "为什么原本零开销的转置操作会突然撞破这套「每 32 个元素共享缩放因子」的分块结构，变成一道棘手的系统难题？"
+        ]
+      ],
+      "apparatus": "orthogonal-blocks",
+      "beats": [
+        {
+          "cue": "group",
+          "word": "Grouping",
+          "wordFrame": 340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thirtyTwo",
+          "word": "thirty-two",
+          "wordFrame": 399,
+          "kind": "number"
+        },
+        {
+          "cue": "shared",
+          "word": "one",
+          "wordFrame": 524,
+          "kind": "number"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "back",
+          "word": "backpropagation",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transpose",
+          "word": "transposed",
+          "wordFrame": 1108,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "Why",
+          "wordFrame": 1208,
+          "kind": "highlight"
+        },
+        {
+          "cue": "across",
+          "word": "shatter",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "word": "free",
+          "wordFrame": 1545,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "dual_quantized_copies_and_real_speedup",
+      "kind": "body",
+      "title": "正交方向重量化 · Orthogonal Re-Quantization",
+      "frames": 2264,
+      "stableFrames": [
+        942,
+        1644,
+        2159
+      ],
+      "cues": {
+        "open": 0,
+        "flip": 50,
+        "orthogonal": 150,
+        "many": 209,
+        "strides": 471,
+        "axis": 881,
+        "single": 967,
+        "requant": 1092,
+        "col": 1263,
+        "copies": 1488,
+        "two": 1573,
+        "normal": 1639,
+        "transposed": 1677,
+        "cost": 1720,
+        "net": 1922,
+        "twenty": 2052,
+        "thirty": 2089,
+        "ideal": 2197
+      },
+      "captions": [
+        [
+          16,
+          386,
+          "症结在于转置方向与缩放块正交错位！"
+        ],
+        [
+          386,
+          617,
+          "原本同行共享同一缩放因子的 32 个元素，"
+        ],
+        [
+          617,
+          782,
+          "转置后散落到 32 条不同行；"
+        ],
+        [
+          782,
+          958,
+          "沿新行做点积的 32 个相邻元素"
+        ],
+        [
+          958,
+          1144,
+          "此刻竟顶着 32 个不同缩放因子，"
+        ],
+        [
+          1144,
+          1379,
+          "张量核心根本无法直接吞下！"
+        ],
+        [
+          1379,
+          1578,
+          "结果实际 MXFP8 训练框架被迫为每块量化矩阵"
+        ],
+        [
+          1578,
+          1772,
+          "同时保存「原版」与「转置重量化版」两份副本！"
+        ],
+        [
+          1772,
+          1973,
+          "计入量化开销后，"
+        ],
+        [
+          1973,
+          2130,
+          "实测矩阵乘提速通常落在 20% 到 30% 以上，"
+        ],
+        [
+          2130,
+          2264,
+          "远非纸面上的免费翻倍。"
+        ]
+      ],
+      "apparatus": "dual-quantizers",
+      "beats": [
+        {
+          "cue": "flip",
+          "word": "flips",
+          "wordFrame": 50,
+          "kind": "highlight"
+        },
+        {
+          "cue": "orthogonal",
+          "word": "orthogonally",
+          "wordFrame": 150,
+          "kind": "highlight"
+        },
+        {
+          "cue": "many",
+          "word": "thirty-two",
+          "wordFrame": 209,
+          "kind": "number"
+        },
+        {
+          "cue": "strides",
+          "word": "strides",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axis",
+          "word": "contraction",
+          "wordFrame": 881,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "one",
+          "wordFrame": 967,
+          "kind": "number"
+        },
+        {
+          "cue": "requant",
+          "word": "re-quantize",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "col",
+          "word": "transposed",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copies",
+          "word": "materialize",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 1573,
+          "kind": "number"
+        },
+        {
+          "cue": "normal",
+          "word": "normal",
+          "wordFrame": 1639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transposed",
+          "word": "transposed",
+          "wordFrame": 1677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "Because",
+          "wordFrame": 1720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "net",
+          "word": "net",
+          "wordFrame": 1922,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twenty",
+          "word": "twenty",
+          "wordFrame": 2052,
+          "kind": "number"
+        },
+        {
+          "cue": "thirty",
+          "word": "thirty",
+          "wordFrame": 2089,
+          "kind": "number"
+        },
+        {
+          "cue": "ideal",
+          "word": "two-times",
+          "wordFrame": 2197,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "mxfp4_minus_six_to_six_frontier",
+      "kind": "body",
+      "title": "正负六全部取值 · FP4 Full Set [-6, +6]",
+      "frames": 2063,
+      "stableFrames": [
+        1052,
+        1611,
+        1952
+      ],
+      "cues": {
+        "open": 0,
+        "four": 458,
+        "mx": 528,
+        "nv": 553,
+        "domain": 638,
+        "neg": 815,
+        "pos": 850,
+        "list": 960,
+        "block": 1342,
+        "sixteen": 1373,
+        "scale": 1501,
+        "e4": 1537,
+        "frontier": 1792
+      },
+      "captions": [
+        [
+          16,
+          154,
+          "把这套微缩放思想再往前推一步，"
+        ],
+        [
+          154,
+          552,
+          "就来到了桥本教授笑称「荒诞却迷人」的下一代前沿——MXFP4！"
+        ],
+        [
+          552,
+          943,
+          "区区 4 个比特总共只能表达从负 6 到正 6 之间"
+        ],
+        [
+          943,
+          972,
+          "屈指可数的十几个离散刻度，"
+        ],
+        [
+          972,
+          1074,
+          "一张小图就能把它的全部合法数字一个不漏地列完！"
+        ],
+        [
+          1074,
+          1272,
+          "它的续命法宝同样是硬件微缩放："
+        ],
+        [
+          1272,
+          1626,
+          "每 16 个 4 比特元素配一枚 8 位 E4M3 缩放因子。"
+        ],
+        [
+          1626,
+          1922,
+          "尽管目前大规模工业预训练仍在探索阶段，"
+        ],
+        [
+          1922,
+          2063,
+          "但下一代基座模型迈向 FP4 已是清晰可见的浪潮。"
+        ]
+      ],
+      "apparatus": "e2m1-lattice",
+      "beats": [
+        {
+          "cue": "four",
+          "word": "four-bit",
+          "wordFrame": 458,
+          "kind": "number"
+        },
+        {
+          "cue": "mx",
+          "word": "MXFP4",
+          "wordFrame": 528,
+          "kind": "number"
+        },
+        {
+          "cue": "nv",
+          "word": "NVFP4",
+          "wordFrame": 553,
+          "kind": "number"
+        },
+        {
+          "cue": "domain",
+          "word": "value",
+          "wordFrame": 638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "neg",
+          "word": "minus",
+          "wordFrame": 815,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pos",
+          "word": "plus",
+          "wordFrame": 850,
+          "kind": "highlight"
+        },
+        {
+          "cue": "list",
+          "word": "list",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "block",
+          "wordFrame": 1342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sixteen",
+          "word": "sixteen",
+          "wordFrame": 1373,
+          "kind": "number"
+        },
+        {
+          "cue": "scale",
+          "word": "eight-bit",
+          "wordFrame": 1501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "e4",
+          "word": "E4M3",
+          "wordFrame": 1537,
+          "kind": "number"
+        },
+        {
+          "cue": "frontier",
+          "word": "FP4",
+          "wordFrame": 1792,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "structured_sparsity_and_moe_tradeoffs",
+      "kind": "body",
+      "title": "细粒度稀疏权衡 · 2:4 Sparsity Washout",
+      "frames": 2080,
+      "stableFrames": [
+        946,
+        1390,
+        1986
+      ],
+      "cues": {
+        "open": 0,
+        "sparse": 245,
+        "two": 439,
+        "peak": 608,
+        "quality": 705,
+        "experts": 996,
+        "route": 1204,
+        "dense": 1272,
+        "edge": 1481,
+        "train": 1689,
+        "ptq": 1809
+      },
+      "captions": [
+        [
+          45,
+          152,
+          "课堂问答环节还顺带厘清了"
+        ],
+        [
+          152,
+          366,
+          "另一条硬件加速支线——结构化稀疏与量化路线。"
+        ],
+        [
+          366,
+          608,
+          "细粒度的 2 比 4 权重稀疏"
+        ],
+        [
+          608,
+          705,
+          "虽然在规格表上能让算力翻倍，"
+        ],
+        [
+          705,
+          973,
+          "但实测中表征能力的折损往往抵消了算力收益；"
+        ],
+        [
+          973,
+          1122,
+          "相比之下，上一讲学过的混合专家模型 MoE "
+        ],
+        [
+          1122,
+          1231,
+          "恰恰是最成功的「粗粒度结构化稀疏」典范——"
+        ],
+        [
+          1231,
+          1467,
+          "路由之后落到每个专家头上的依然是规整的大块稠密矩阵乘！"
+        ],
+        [
+          1467,
+          1723,
+          "而在部署端，先训大号高精模型"
+        ],
+        [
+          1723,
+          1896,
+          "再结合训后量化蒸馏，"
+        ],
+        [
+          1896,
+          2080,
+          "已是端侧推理的主流打法。"
+        ]
+      ],
+      "apparatus": "sparsity-granularity",
+      "beats": [
+        {
+          "cue": "sparse",
+          "word": "sparsity",
+          "wordFrame": 245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two-to-four",
+          "wordFrame": 439,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
+          "word": "look",
+          "wordFrame": 608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "representational",
+          "wordFrame": 705,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "Mixture",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "route",
+          "word": "routing",
+          "wordFrame": 1204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "edge",
+          "word": "edge",
+          "wordFrame": 1481,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "pretraining",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptq",
+          "word": "post-training",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "hardware_algorithm_codesign_rule",
+      "kind": "body",
+      "title": "标量量化得不偿失 · Scalar Quant Overhead",
+      "frames": 1891,
+      "stableFrames": [
+        698,
+        1296,
+        1855
+      ],
+      "cues": {
+        "open": 0,
+        "rule": 127,
+        "scalar": 356,
+        "relu": 435,
+        "quant": 521,
+        "dequant": 567,
+        "cost": 620,
+        "heavy": 756,
+        "tensor": 950,
+        "narrow": 1116,
+        "matmul": 1278,
+        "feed": 1377,
+        "memory": 1481,
+        "wall": 1751,
+        "burst": 1799
+      },
+      "captions": [
+        [
+          36,
+          248,
+          "收束第三幕，一条硬件与算法协同设计的铁律已然清晰："
+        ],
+        [
+          248,
+          498,
+          "理论上你可以去量化 ReLU 后的单个标量，"
+        ],
+        [
+          498,
+          729,
+          "但来回量化与反量化的开销根本得不偿失；"
+        ],
+        [
+          729,
+          1034,
+          "唯有在张量核心原生支持的矩阵乘法上，"
+        ],
+        [
+          1034,
+          1195,
+          "MXFP8 与 FP4 才能同时兑现"
+        ],
+        [
+          1195,
+          1353,
+          "计算吞吐翻倍与访存减半的双重红利！"
+        ],
+        [
+          1353,
+          1622,
+          "看清了计算单元如何越跑越快，"
+        ],
+        [
+          1622,
+          1751,
+          "第四幕我们将直面真正卡死现代 GPU 咽喉的物理宿敌——"
+        ],
+        [
+          1751,
+          1891,
+          "内存带宽墙与访存合并铁律。"
+        ]
+      ],
+      "apparatus": "operator-cost",
+      "beats": [
+        {
+          "cue": "rule",
+          "word": "hardware-algorithm",
+          "wordFrame": 127,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalar",
+          "word": "scalar",
+          "wordFrame": 356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relu",
+          "word": "ReLU",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quant",
+          "word": "quantization",
+          "wordFrame": 521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dequant",
+          "word": "dequantization",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "overhead",
+          "wordFrame": 620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heavy",
+          "word": "heavy",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "narrow",
+          "word": "narrow",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "word": "matmuls",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feed",
+          "word": "feeding",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 1481,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wall",
+          "word": "Memory",
+          "wordFrame": 1751,
+          "kind": "highlight"
+        },
+        {
+          "cue": "burst",
+          "word": "bursts",
+          "wordFrame": 1799,
+          "kind": "highlight"
+        }
+      ]
+    }
+  ]
+}
