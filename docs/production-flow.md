@@ -14,8 +14,8 @@
         │  stage:ready-for-dev
         ▼
 [原生多 Agent]    1 幕高审美样板定调（Opus 5.5）→ 其余各幕独立 worktree 并行实现（gemini-4-neon-high）
-        │         全量 Cinema v3（cinema3d.ts / gradRect / zoomRibbon / glow / 分色 LaTeX Write）
-        │         门禁：check_palette + check_guardrails --strict-gold + typecheck + check:frames
+        │         纯粹 3B1B 哑光黑板宪法 v3（glow=0 / 零 PPT 标题与报幕 / 55–75% 纯黑留白 / 分色 LaTeX Write）
+        │         门禁：check_palette + check_guardrails --strict-gold + 0.25s 逐帧零碰撞审计 + typecheck + check:frames
         ▼
 [宿主机单路出片]  render_host.py --engine native --no-subtitles（干净无硬字幕 1080p60 母片）
         │         subtitles.py build --soft-mux（Cloud STT 词钟顺译 .zh.srt/.en.srt/.zh.vtt + 1s mov_text）
@@ -78,7 +78,7 @@ python3 pipeline/scaffold_40m.py scaffold <slug> --worktree local/worktrees/feat
 python3 pipeline/slice_act_brief.py <slug> --worktree local/worktrees/feat__<slug>-40m-scaffold
 ```
 
-- **样板先行 + 并行铺开**：先由高审美模型（如 `Opus 5.5`）完成 1 幕 Cinema v3 视觉样板并实拍定调，再由 `gemini-4-neon-high`（或主控模型）在独立分幕 worktree 中并行完成其余各幕，严格对齐同一套 `kit.ts`、3D 舞台、柔光渐变、流带与分色 LaTeX `Write` 质感。
+- **样板先行 + 并行铺开**：先由高审美模型（如 `Opus 5.5`）完成 1 幕纯粹 3B1B 视觉样板并实拍定调，再由 `gemini-4-neon-high`（或主控模型）在独立分幕 worktree 中并行完成其余各幕，严格对齐同一套 `kit.ts`、哑光黑板（`glow = 0`、55%–75% 纯黑留白、零 PPT 标题/报幕）、灵动数学隐喻与分色 LaTeX `Write` 质感。
 - **全量确定性门禁**：
   ```bash
   export TMPDIR=/home/yang-zhi/cs336-lecture-animation/local/tmp
