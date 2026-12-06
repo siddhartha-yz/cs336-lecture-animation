@@ -1,4 +1,4 @@
-import {anchor, bracket, cue, mix, P, tag, text, type Draw} from './ink';
+import {anchor, bracket, cue, ease, mix, P, tag, text, type Draw} from './ink';
 import {texWithGloss} from '../../instruments';
 
 export const rulers: Draw = (g,b) => {
@@ -33,6 +33,7 @@ export const rulers: Draw = (g,b) => {
 
 export const lengthWeights: Draw = (g,b) => {
   const sum = cue(b,'sum',170), divide = cue(b,'divide',230), bias = cue(b,'depends',115);
+  const oneOut = cue(b,'divide',40), fracIn = ease((b.frame - (b.row.cues.divide + 46)) / 48);
   anchor(g,'整答求和 · Token Sum Gradient',719,166);
   texWithGloss(g, '逐答除长 · Per-Response', '\\frac{1}{L_i}', 1434, 166, 25, {glossColor: P.white, texColor: P.lightCyan, texSize: 22});
   text(g,'同题回答 y',388,166,22,P.gloss);
@@ -52,8 +53,8 @@ export const lengthWeights: Draw = (g,b) => {
     const side = 48*Math.sqrt(area);
     g.line([1358,y-35,1358,y],P.gloss,2);
     g.data([1358-side/2,y,side,side],i===0?P.gold:P.lightCyan);
-    text(g,'1',1529,y,37,P.white,1-divide);
-    g.tex(i === 0 ? '\\frac{1}{40}' : '\\frac{1}{400}', 1529, y, 29, 'formula', {color: P.white, a: divide});
+    text(g,'1',1529,y,37,P.white,1-oneOut);
+    g.tex(i === 0 ? '\\frac{1}{40}' : '\\frac{1}{400}', 1529, y, 29, 'formula', {color: P.white, a: fracIn});
   });
   text(g,'每格 10 tokens',648,547,21,P.gloss);
   anchor(g,'梯度扭曲 · Length-Dependent Bias',607,689);
