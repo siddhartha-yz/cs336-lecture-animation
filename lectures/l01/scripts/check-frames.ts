@@ -4,6 +4,7 @@ import {writeFileSync} from 'node:fs';
 import {rounds,history,byteId,countPairs,expandId,rawText,newText} from '../src/data/bpe';
 import {conflict,fragments,idsOf,pretext,rankedPasses,replacement,special,utf8Hex} from '../src/data/encoding';
 import {posesFor} from '../src/story';
+import {texBounds} from '../src/tex';
 import {ART_BOTTOM,captionAt,cut,FPS,FORMAT_EXEMPT,H,rows,W} from '../src/timeline';
 import {PALETTE as P,PAPER_EDGE} from '../src/theme/palette';
 import {plates} from '../src/plates';
@@ -92,6 +93,16 @@ for(const row of cut.scenes){
         if(m.role==='source'&&row.paper){
           assert.equal(value,row.paper.source,at+' 纸面出处不一致');
           assert.equal(m.font,'serif',at+' 纸面出处请用衬线');
+        }
+      }else if(m.kind==='tex'){
+        assert.ok(swatches.has(m.color),at+' 公式没有走色板：'+m.latex);
+        assert.ok(!/\p{Script=Han}/u.test(m.latex),at+' [TEX-CJK] 公式内禁止汉字：'+m.latex);
+        assert.ok(Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.size>=18,at+' 公式坐标或字号无效：'+m.latex);
+        if(visibility(m)&&m.write>0.01){
+          if(m.role==='formula')hasFormula=true;
+          const [,,,tb]=texBounds(m.latex,m.x,m.y,m.size,m.align);
+          const [,by]=transform(m.x,tb,pose.camera);
+          assert.ok(by<=ART_BOTTOM+4,at+' 公式进了字幕缓冲区：'+m.latex);
         }
       }else if(m.kind==='rect'){
         assert.ok(m.box.every(Number.isFinite)&&m.box[2]>0&&m.box[3]>0,at+' 矩形非法');

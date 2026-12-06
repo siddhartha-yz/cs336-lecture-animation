@@ -35,9 +35,9 @@ export function permutation(g:Stage,b:Clock){
   // Simultaneously reversing row and column order is a half-turn of the
   // index lattice. Entries travel with their word, not with the screen slot.
   term(g,'内积','Dot products',218,113,33,P.cyan,show*dim(on(b,'algebra')));
-  text(g,'S = Q Kᵀ',665,123,47,P.white,show);
-  text(g,'kⱼ',346,259,32,P.cyan,show);
-  text(g,'qᵢ',225,336,32,P.cyan,show);
+  g.tex('S = Q K^\\top',665,123,44,'formula',{color:P.white,a:show});
+  g.tex('k_j',346,259,32,'formula',{color:P.cyan,a:show});
+  g.tex('q_i',225,336,32,'formula',{color:P.cyan,a:show});
   for(let j=0;j<3;j++){
     const q=j-1,x=xs+dx*q,y=259;
     const part=translated(g,dx*q*(Math.cos(theta)-1),70*q*moving);
@@ -64,8 +64,8 @@ export function permutation(g:Stage,b:Clock){
   }
   // A ledger keyed by WORD rather than by slot. Values never blink or move
   // during the permutation, making equality checkable throughout the move.
-  text(g,'Oᵢ = ∑ⱼ αᵢⱼ vⱼ',1380,148,45,P.white,show);
-  text(g,'αᵢ = softmax(Sᵢ)',1380,216,28,P.lightCyan,show);
+  g.tex('O_i = \\sum_j \\alpha_{ij} v_j',1380,148,42,'formula',{color:P.white,a:show});
+  g.tex('\\alpha_i = \\operatorname{softmax}(S_i)',1380,216,27,'formula',{color:P.lightCyan,a:show});
   term(g,'按词对齐','By token',1176,307,27,P.green,show*outputs);
   const reordered=on(b,'landing',24);
   for(let i=0;i<3;i++){
@@ -78,9 +78,9 @@ export function permutation(g:Stage,b:Clock){
   const eq=on(b,'equivariant'),same=on(b,'same');
   text(g,'V = [(1, 0), (0, 1), (1, 1)]',665,723,27,P.white,show*(1-eq),'center','sample');
   term(g,'置换等变','Permutation equivariance',222,757,33,P.white,eq,'left',eq);
-  text(g,'S′ = P S Pᵀ',966,757,34,P.lightCyan,same);
+  g.tex("S' = P S P^\\top",966,757,33,'formula',{color:P.lightCyan,a:same});
   g.rect([1206,716,356,80],P.coral,2,same,true);
-  text(g,'O′ = P O',1384,756,42,P.green,same);
+  g.tex("O' = P O",1384,756,40,'formula',{color:P.green,a:same});
   term(g,'词袋','Bag of words',1680,307,25,P.coral,on(b,'bag',15),'right');
   return parts;
 }
@@ -97,7 +97,7 @@ export function absolute(g:Stage,b:Clock){
   const fourier=on(b,'fourier'),learned=on(b,'learned'),slots=on(b,'slots',60);
   const phrase=on(b,'phrase'),shift=on(b,'shift',46),cap=on(b,'cap'),cliff=on(b,'cliff',58);
   term(g,'加法位置编码','Additive input PE',184,115,35,P.white);
-  text(g,'xᵢ + pᵢ',1492,211,57,P.white);
+  g.tex('x_i + p_i',1492,211,54,'formula',{color:P.white});
   text(g,'2017  /  Sinusoidal',185,202,34,P.cyan,dim(fourier),'left');
   for(let j=0;j<2;j++){
     const base=bases[j],a=dim(fourier)*(j===0?1:.30+.70*shift);
@@ -142,7 +142,7 @@ export function absolute(g:Stage,b:Clock){
   text(g,'···',654,657,32,P.white,learned);text(g,'···',1075,657,32,P.white,learned);
   const wall=1382;
   g.line([wall,562,wall,777],P.coral,4,dim(cap),false,true);
-  text(g,'Nₘₐₓ',wall,820,33,P.coral,cap);
+  g.tex('N_{\\max}',wall,820,32,'formula',{color:P.coral,a:cap});
   const pointer=mix(mix(249,537,slots),mix(787,1230,clamp((b.frame-b.row.cues.shift-44)/80)),shift);
   const px=mix(pointer,1510,cliff);
   g.path([[px-8,581],[px+8,581],[px,594],[px-8,581]],P.gold,3,learned,true);
@@ -157,8 +157,8 @@ export function biases(g:Stage,b:Clock){
   const x=259,y=265,c=85, bx=mix(990,x,stamp);
   const marks=1-ease(Math.sin(stamp*Math.PI)*2.5);
   term(g,'相对偏置','Relative attention bias',194,117,36,P.white);
-  text(g,'Q Kᵀ',x+2.5*c,205,43,P.cyan,1-stamp);
-  text(g,'Q Kᵀ + B',x+2.5*c,205,43,P.white,stamp);
+  g.tex('Q K^\\top',x+2.5*c,205,42,'formula',{color:P.cyan,a:1-stamp});
+  g.tex('Q K^\\top + B',x+2.5*c,205,42,'formula',{color:P.white,a:stamp});
   // qᵢ = (i+1, i mod 2), kⱼ = (j mod 3 − 1, j+1)/4; s = 1/2.
   const att=(i:number,j:number)=>((i+1)*(j%3-1)+(j+1)*(i%2))/4;
   for(let i=0;i<5;i++)for(let j=0;j<5;j++){
@@ -171,15 +171,15 @@ export function biases(g:Stage,b:Clock){
     text(g,minus(val),X+w/2,Y+w/2,23,P.white,marks,'center','number','mono');
   }
   const flying=(1-ease((stamp-.72)/.28))*dim(on(b,'t5'));
-  text(g,'Bᵢⱼ',bx+2.5*c,205,40,P.orange,flying*marks);
+  g.tex('B_{ij}',bx+2.5*c,205,38,'formula',{color:P.orange,a:flying*marks});
   for(let i=0;i<5;i++)for(let j=0;j<=i;j++){
     const X=bx+j*c,Y=y+i*c,d=i-j,w=c-4;
     g.data([X,Y,w,w],P.orange,flying*(d===2?1:mix(.79,1,1-d/4)));
-    text(g,'b'+sub(d),X+w/2,Y+w/2,29,P.white,flying*(1-lin));
+    g.tex(`b_{${d}}`,X+w/2,Y+w/2,28,'formula',{color:P.white,a:flying*(1-lin)});
     text(g,minus(-.5*d,1),X+w/2,Y+w/2,26,P.white,flying*lin*marks,'center','number','mono');
   }
-  text(g,'qᵢ = Wq xᵢ',1644,461,27,P.cyan,raw*(1-stamp));
-  text(g,'kⱼ = Wk xⱼ',1644,529,27,P.gold,raw*(1-stamp));
+  g.tex('q_i = W_q x_i',1644,461,27,'formula',{color:P.cyan,a:raw*(1-stamp)});
+  g.tex('k_j = W_k x_j',1644,529,27,'formula',{color:P.gold,a:raw*(1-stamp)});
   const ruler=stamp;
   if(ruler>0){
     const sx=951,unit=136,baseY=489;
@@ -192,17 +192,17 @@ export function biases(g:Stage,b:Clock){
     const j=2*tr,i=j+2;
     brace(g,sx+j*unit,sx+i*unit,baseY-77,47,P.orange,ruler);
     g.dot(sx+j*unit,baseY,7,P.gold,ruler,true);g.dot(sx+i*unit,baseY,7,P.cyan,ruler,true);
-    text(g,'i − j = 2',(sx+(i+j)/2*unit),baseY-112,32,P.orange,ruler);
-    text(g,'score(i, j) = qᵢᵀ kⱼ',955,225,38,P.white,ruler,'left');
-    text(g,'+ b(i − j)',1547,225,36,P.gold,ruler);
+    g.tex('i - j = 2',(sx+(i+j)/2*unit),baseY-112,31,'formula',{color:P.orange,a:ruler});
+    g.tex('\\operatorname{score}(i, j) = q_i^\\top k_j',955,225,36,'formula',{color:P.white,a:ruler,align:'left'});
+    g.tex('+ b(i - j)',1547,225,35,'formula',{color:P.gold,a:ruler});
     g.rect([1438,185,218,82],P.gold,2.5,on(b,'extra'),true,true);
     term(g,'单词向量','Token vectors',949,624,29,P.cyan,factor);
-    text(g,'xᵢ  →  qᵢ',1074,700,36,P.white,factor);
-    text(g,'xⱼ  →  kⱼ',1475,700,36,P.white,factor);
+    g.tex('x_i \\to q_i',1074,700,35,'formula',{color:P.white,a:factor});
+    g.tex('x_j \\to k_j',1475,700,35,'formula',{color:P.white,a:factor});
   }
   text(g,'T5 / Chinchilla',206,783,26,P.purple,dim(on(b,'t5')),'left');
   text(g,'b[bucket(i − j)]',431,783,27,P.white,dim(on(b,'lookup')),'left');
   text(g,'ALiBi',779,783,29,P.orange,dim(on(b,'alibi')),'left');
-  text(g,'−s · (i − j)',906,783,29,P.white,dim(lin),'left');
+  g.tex('-s \\cdot (i - j)',906,783,28,'formula',{color:P.white,a:dim(lin),align:'left'});
   text(g,'s = 0.5',1418,783,27,P.orange,lin,'left');
 }

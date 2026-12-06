@@ -23,14 +23,14 @@ export function decode(g:Stage,b:Clock){
     +on(b,'cache',34)+on(b,'newest',38);
   const headX=start+active*stride+cw/2;
   anchor(g,'逐词生成','Autoregressive decode',224,119,44,1,'left');
-  txt(g,'xₜ → xₜ₊₁',1630,119,42,P.gold,1,'right','formula');
+  g.tex('x_t \\to x_{t+1}',1630,119,42,'formula',{color:P.gold,a:1,align:'right'});
   const tokenY=271;
   for(let j=0;j<9;j++){
     const x=start+j*stride, u=clamp(active-j+1), now=clamp(1-Math.abs(j-active));
     g.rect([x,tokenY,cw,66],P.axis,1.5,.68);
     g.glass([x,tokenY,cw,66],P.blue,u*(1-now)*.68);
     g.glass([x,tokenY,cw,66],P.gold,u*now);
-    txt(g,'x'+indices[j],x+cw/2,tokenY+32,31,P.white,u,'center','formula');
+    g.tex(`x_${j+1}`,x+cw/2,tokenY+32,31,'formula',{color:P.white,a:u,align:'center'});
     if(j<8)g.line([x+cw+1,tokenY+33,x+stride-2,tokenY+33],P.gold,2,.18+.82*clamp(active-j),true);
   }
   // At the last visible step the feedback path still lands on an actual pending slot.
@@ -45,7 +45,7 @@ export function decode(g:Stage,b:Clock){
   const bankY=511, count=mix(3,active+1,store);
   const queryAlpha=.24+.76*store;
   line(g,headX,351,headX,408,P.gold,2,queryAlpha,true);
-  txt(g,'qₜ',headX,443,39,P.gold,queryAlpha,'center','formula');
+  g.tex('q_t',headX,443,39,'formula',{color:P.gold,a:queryAlpha,align:'center'});
   line(g,headX,470,headX,497,P.gold,2,queryAlpha,true);
   txt(g,'K',268,bankY+28,45,P.blue);
   txt(g,'V',268,bankY+94,45,P.lightCyan);
@@ -67,9 +67,9 @@ export function decode(g:Stage,b:Clock){
   const reuse=on(b,'reuse',28), newest=on(b,'newest',26);
   const saving=swapIn(reuse)*swapOut(newest), queryLabel=swapOut(reuse)+swapIn(newest);
   anchor(g,'免去重算','QK pairs',1514,612,28,saving);
-  txt(g,'O(N³) → O(N²)',1514,693,38,P.lightCyan,saving,'center','formula');
-  txt(g,'qₜ Kᵀ',1514,612,46,P.gold,(.35+.65*q)*queryLabel,'center','formula');
-  txt(g,'softmax(qₜ Kᵀ/√k) V',1514,702,30,P.white,q,'center','formula');
+  g.tex('O(N^3) \\to O(N^2)',1514,693,38,'formula',{color:P.lightCyan,a:saving,align:'center'});
+  g.tex('q_t K^\\top',1514,612,46,'formula',{color:P.gold,a:(.35+.65*q)*queryLabel,align:'center'});
+  g.tex('\\operatorname{softmax}\\!\\left(q_t K^\\top / \\sqrt{k}\\right) V',1514,702,28,'formula',{color:P.white,a:q,align:'center'});
   dimFrom(g,afterBank,tail(b));
 }
 const ledgerX=264, ledgerY=374, pitchX=42,pitchY=26, rows=12;
@@ -93,8 +93,8 @@ function tally(g:Stage,b:Clock){
   txt(g,'t',218,ledgerY-35,26,P.white);
   bracket(g,ledgerX,714,rows*pitchX-3,P.coral);
   bracket(g,ledgerX+548,714,190,P.coral);
-  txt(g,'BN²d',ledgerX+252,765,42,P.coral,reread,'center','formula');
-  txt(g,'Nd²',ledgerX+643,765,42,P.coral,weights,'center','formula');
+  g.tex('B N^2 d',ledgerX+252,765,42,'formula',{color:P.coral,a:reread,align:'center'});
+  g.tex('N d^2',ledgerX+643,765,42,'formula',{color:P.coral,a:weights,align:'center'});
 }
 export function traffic(g:Stage,b:Clock){
   anchor(g,'逐步重读','Decode traffic',224,119,44,1,'left');
@@ -130,17 +130,17 @@ export function traffic(g:Stage,b:Clock){
   const ops=on(b,'ops'),wt=on(b,'repeat'),kv=on(b,'square'),div=on(b,'divide'),ratio=on(b,'ratio');
   const cx=1421;
   txt(g,'Bytes / FLOP',cx,197,36,P.lightCyan);
-  txt(g,'BN²d',cx-105,327,50,P.coral,kv,'center','formula');
-  txt(g,'+',cx,327,45,P.white,kv,'center','formula');
-  txt(g,'Nd²',cx+98,327,50,P.coral,wt,'center','formula');
+  g.tex('B N^2 d',cx-105,327,48,'formula',{color:P.coral,a:kv,align:'center'});
+  g.tex('+',cx,327,44,'formula',{color:P.white,a:kv,align:'center'});
+  g.tex('N d^2',cx+98,327,48,'formula',{color:P.coral,a:wt,align:'center'});
   line(g,cx-249,389,cx+249,389,P.white,2.5,.18+.82*div);
-  txt(g,'BNd²',cx,458,53,P.gold,.2+.8*ops,'center','formula');
+  g.tex('B N d^2',cx,458,50,'formula',{color:P.gold,a:.2+.8*ops,align:'center'});
   // The weight term is amortized over B; only the history term grows with N.
   dimFrom(g,remainder,intro);
   dimFrom(g,0,tail(b));
-  fraction(g,'N','d',cx-110,652,83,60,P.coral,ratio);
-  txt(g,'+',cx,653,45,P.white,ratio);
-  fraction(g,'1','B',cx+111,652,83,60,P.gold,on(b,'batch',16));
+  g.tex('\\frac{N}{d}',cx-110,652,62,'formula',{color:P.coral,a:ratio,align:'center'});
+  g.tex('+',cx,653,44,'formula',{color:P.white,a:ratio,align:'center'});
+  g.tex('\\frac{1}{B}',cx+111,652,62,'formula',{color:P.gold,a:on(b,'batch',16),align:'center'});
   const afterRatio=g.items.length;
   const stall=on(b,'bound',58);
   g.path([[1179,786],[1228,747],[1318,747]],P.green,2.5,.72,true);
@@ -172,25 +172,27 @@ export function wall(g:Stage,b:Clock){
   // The cache wall does NOT respond to B. Its independent N control raises all its columns.
   for(let j=0;j<8;j++)g.data([left+j*24,bottom-leftH,22,leftH],P.coral);
   g.data([right,bottom-rightH,145,rightH],P.gold,1-.80*batch);
-  txt(g,'N / d',left+94,bottom+42,36,P.coral,1,'center','formula');
-  txt(g,'1 / B',right+72,bottom+42,36,P.gold,1-.80*batch,'center','formula');
+  g.tex('N / d',left+94,bottom+42,36,'formula',{color:P.coral,a:1,align:'center'});
+  g.tex('1 / B',right+72,bottom+42,36,'formula',{color:P.gold,a:1-.80*batch,align:'center'});
   slider(g,320,715,230,.10+.86*length,'N',P.coral);
   slider(g,686,715,230,.10+.86*batch,'B',P.gold);
   txt(g,'128k',547,763,27,P.coral,on(b,'wall'),'center','number');
   const cx=1417;
   txt(g,'KV reads / FLOPs',cx,220,32,P.lightCyan);
-  txt(g,'B',cx-98,318,51,P.gold);txt(g,'N²d',cx+34,318,53,P.white,1,'center','formula');
+  g.tex('B',cx-98,318,50,'formula',{color:P.gold,a:1,align:'center'});
+  g.tex('N^2 d',cx+34,318,50,'formula',{color:P.white,a:1,align:'center'});
   line(g,cx-170,375,cx+170,375,P.white,2);
-  txt(g,'B',cx-98,432,51,P.gold);txt(g,'Nd²',cx+34,432,53,P.white,1,'center','formula');
+  g.tex('B',cx-98,432,50,'formula',{color:P.gold,a:1,align:'center'});
+  g.tex('N d^2',cx+34,432,50,'formula',{color:P.white,a:1,align:'center'});
   for(const y of [318,432]){
     line(g,cx-120,y+25,mix(cx-120,cx-75,cancel),mix(y+25,y-25,cancel),P.gold,3,cancel);
   }
   const lift=ease((b.frame-18)/67);
   dimFrom(g,0,ease((b.frame-10)/45));
   const fy=mix(652,611,lift);
-  fraction(g,'N','d',1311,fy,83,60,P.coral);
-  txt(g,'+',1421,fy,45,P.white,1-.80*batch);
-  fraction(g,'1','B',1532,fy,83,60,P.gold,1-.80*batch);
+  g.tex('\\frac{N}{d}',1311,fy,62,'formula',{color:P.coral,a:1,align:'center'});
+  g.tex('+',1421,fy,44,'formula',{color:P.white,a:1-.80*batch,align:'center'});
+  g.tex('\\frac{1}{B}',1532,fy,62,'formula',{color:P.gold,a:1-.80*batch,align:'center'});
   anchor(g,'怎样少读键值','Fewer KV reads?',cx,755,32,on(b,'ask'),'center',P.gold);
   // The shared story owns the timer at (960,836), strictly after this shot's speech clock.
 }

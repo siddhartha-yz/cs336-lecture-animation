@@ -52,12 +52,12 @@ export const oneShot:Painter=(g,b)=>{
   g.line([x,B-1,x,y],P.gold,2,target,false,false,true);
   sight(g,x,y,34,P.gold,target);g.dot(x,y,7+6*focus,P.gold,target,true);
   const ring=at(b,'one',42);outline(g,x,y,17+(1-ring)*27,P.gold,target*ring);
-  math(g,'10²⁵ FLOPs',x-40,329,62,P.gold,target,'right');
+  g.tex('10^{25}\\text{ FLOPs}',x-40,329,56,'formula',{color:P.gold,a:target,align:'right'});
   label(g,'Tens of millions of dollars',x-40,390,31,P.white,a*at(b,'dollars'),'right');
   term(g,'单次豪赌','One-Shot Frontier Run',x-40,498,38,P.gold,a*focus,'right',focus);
   term(g,'无法遍搜','No Grid Search',x0,634,30,P.coral,a*at(b,'unstable'));
   const q=at(b,'question',25)*(1-target);
-  if(q)math(g,'C  →  ?',1240,415,75,P.gold,q,'center');
+  if(q)g.tex('C \\to \\; ?',1240,415,72,'formula',{color:P.gold,a:q,align:'center'});
 };
 
 export const recipe:Painter=(g,b)=>{
@@ -67,26 +67,26 @@ export const recipe:Painter=(g,b)=>{
   decades(g,18,25,1-slide);plotLabels(g,1-slide);
   g.line([R,B-1,R,434],P.gold,2,1-slide,false,false,true);
   sight(g,R,434,34,P.gold,1-slide); g.dot(R,434,13,P.gold,1-slide);outline(g,R,434,17,P.gold,1-slide);
-  math(g,'10²⁵ FLOPs',R-40,329,62,P.gold,1-slide,'right');
+  g.tex('10^{25}\\text{ FLOPs}',R-40,329,56,'formula',{color:P.gold,a:1-slide,align:'right'});
   const file=at(b,'file',34);
   const panel=at(b,'recipe',27,39);
   term(g,'缩放配方','Scaling Recipe',280,158,37,P.lightCyan,slide*a,'left',slide);
   g.glass([280,276,410,347],P.cyan,panel*a);
-  math(g,'C  ↦  config(C)',313,337,43,P.white,panel*a);
+  g.tex('C \\mapsto \\operatorname{config}(C)',313,337,40,'formula',{color:P.white,a:panel*a,align:'left'});
   seg(g,313,378,654,378,P.cyan,1.3,panel*a);
   [['depth','L'],['width','d'],['batch','B'],['lr','η*']].forEach(([k,v],i)=>{
     const u=at(b,'file',28,i*6); code(g,k,320,420+i*49,27,P.white,a*u);
     code(g,'= '+v,540,420+i*49,27,P.white,a*u);
   });
   arrow(g,708,452,814,452,P.cyan,a*file);
-  math(g,'η*',802,228,44,P.white,panel*a);
+  g.tex('\\eta^*',802,228,44,'formula',{color:P.white,a:panel*a,align:'left'});
   const error=at(b,'break',28), mu=at(b,'mu',35), bad=at(b,'jump',62), ok=span(b,'mu','max');
   const nx=(u:number)=>858+55+(R-858-90)*u;
   const naive:Point[]=[[0,yHi],[.17,yHi],[.30,yLo],[.42,yHi],[.62,yLo],[.77,yLo],[1,yHi]].map(([t,y])=>[nx(t),y]);
   const d=a*(1-.82*mu);
-  for(const [i,s] of ['10⁻⁴','10⁻⁵'].entries()){
+  for(const [i,s] of ['10^{-4}','10^{-5}'].entries()){
     const y=[yHi,yLo][i],u=at(b,i?'minus5':'minus4',12);
-    tick(g,x,y,6,0,P.white,a*u);label(g,s,x-18,y,27,P.white,a*u,'right');
+    tick(g,x,y,6,0,P.white,a*u);g.tex(s,x-18,y,27,'formula',{color:P.white,a:a*u,align:'right'});
   }
   if(bad){const tip=track(g,naive,bad,P.coral,4.5,d); g.dot(...tip,7,P.coral,d);}
   label(g,'Independent tuning',nx(1),284,31,P.coral,a*bad*(1-.82*mu),'right');
@@ -115,8 +115,8 @@ export const recipe:Painter=(g,b)=>{
   term(g,'超参迁移','μP Transfer',nx(.52),610,37,P.green,a*mu,'center');
   const lo=at(b,'min',19), hi=at(b,'max',19);
   bracket(g,nx(0),nx(1),B+13,P.blue,a*lo);
-  label(g,'6 × 10¹⁸',nx(0),740,28,P.lightCyan,a*lo,'center');
-  label(g,'3 × 10²¹',nx(1),740,28,P.lightCyan,a*hi,'center');
+  g.tex('6 \\times 10^{18}',nx(0),740,28,'formula',{color:P.lightCyan,a:a*lo,align:'center'});
+  g.tex('3 \\times 10^{21}',nx(1),740,28,'formula',{color:P.lightCyan,a:a*hi,align:'center'});
   label(g,'FLOPs',nx(.5),740,25,P.white,a*lo,'center');
   term(g,'可预测性','Predictability',nx(.5),807,30,P.green,a*at(b,'predict'),'center');
   if(error&&!mu){sight(g,nx(1),yHi,19,P.coral,error*a);}
@@ -143,8 +143,8 @@ export const chinchilla:Painter=(g,b)=>{
   }
   term(g,'参数','N (log)',X,y+89,28,P.white,a,'right');
   const sx=1120,ex=1650,bx=sx+50,bw=318;
-  math(g,'C ≈ 6ND',sx,202,56,P.white,a*split);
-  math(g,'D* ≈ 20N*',sx,286,57,P.gold,a*at(b,'twenty',16));
+  g.tex('C \\approx 6 N D',sx,202,54,'formula',{color:P.white,a:a*split,align:'left'});
+  g.tex('D^* \\approx 20 N^*',sx,286,54,'formula',{color:P.gold,a:a*at(b,'twenty',16),align:'left'});
   const anchor=at(b,'n70',18), tok=at(b,'d14',18);
   const serve=at(b,'inference',28), over=at(b,'over',32), small=at(b,'n8',38), lots=at(b,'d15',50);
   // Each rail has its own unit and the same scale before and after the switch.
@@ -195,13 +195,13 @@ export const forecast:Painter=(g,b)=>{
   track(g,[[xs[4],Y(xs[4])],[tx,yf]],lock,P.gold,3.4,a,true);
   const target=at(b,'target',25);
   sight(g,tx,yf,30,P.gold,a*lock);outline(g,tx,yf,17,P.gold,a*lock);
-  label(g,'10²² FLOPs',xf,447,38,P.gold,a*target,'right');
+  g.tex('10^{22}\\text{ FLOPs}',xf,447,36,'formula',{color:P.gold,a:a*target,align:'right'});
   const trace=samples(t=>[x0+(tx-x0)*t,Y(x0+(tx-x0)*t)-13-34*(1-t)**2-5*Math.sin(t*23)*(1-t)],65);
   if(run){const [u,v]=track(g,trace,run,P.green,3,a);g.dot(u,v,8,P.green,a,true);}
   const measured=at(b,'error',18);
   seg(g,tx+43,yf-13,tx+43,yf,P.green,2.5,a*measured);
   tick(g,tx+43,yf-13,6,0,P.green,a*measured);tick(g,tx+43,yf,6,0,P.green,a*measured);
-  math(g,'|ΔL| ≤ 0.05',tx-30,595,47,P.green,a*measured,'right');
+  g.tex('|\\Delta L| \\le 0.05',tx-30,595,46,'formula',{color:P.green,a:a*measured,align:'right'});
   const api=at(b,'api',32);
   g.glass([354,497,602,134],P.blue,a*api);
   code(g,'cached training API',380,536,27,P.white,a*api);

@@ -11,7 +11,7 @@ export function decode(g:Stage,b:Clock){
   const idx=[0,1,2,3,15],sourceX=[369,608,782,957,1161],focus=motion(b,'ids',23);
   title(g,'词元编号 · Token IDs',205,137,34);
   title(g,'常数查表 · Lookup',1346,371,30,P.white);
-  math(g,'O(1)',1346,449,45,P.lightCyan,motion(b,'constant'),'left');
+  g.tex('O(1)',1346,449,45,'formula',{color:P.lightCyan,a:motion(b,'constant'),align:'left'});
   const raw=motion(b,'dict',24);
   let ends=0;
   const offsets=pieces.map(v=>{const previous=ends;ends+=v.length;return previous;});

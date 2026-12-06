@@ -46,9 +46,9 @@ export function blocks(g:Stage,b:Clock){
     needle(g,X,Y,R,initial,color,focus*.32,2,true);
     needle(g,X,Y,R,initial+phase,color,focus,5);
     arc(g,X,Y,R*.48,initial,initial+phase,color,focus,3);
-    text(g,'(x'+sub(i)+', x'+sub(i+1)+')',X,221,38,color,planes*clamp(2*focus-1));
-    text(g,'c'+sub(cursor)+' = cos(mθ'+sub(cursor)+')',X,635,34,P.white,planes*clamp(2*focus-1));
-    text(g,'s'+sub(cursor)+' = sin(mθ'+sub(cursor)+')',X,698,34,P.white,planes*clamp(2*focus-1));
+    g.tex(`(x_{${i}}, x_{${i+1}})`,X,221,36,'formula',{color,a:planes*clamp(2*focus-1)});
+    g.tex(`c_{${cursor}} = \\cos(m\\theta_{${cursor}})`,X,635,32,'formula',{color:P.white,a:planes*clamp(2*focus-1)});
+    g.tex(`s_{${cursor}} = \\sin(m\\theta_{${cursor}})`,X,698,32,'formula',{color:P.white,a:planes*clamp(2*focus-1)});
   }
   text(g,'d / 2',vx+88,797,36,P.white,pairs);
   term(g,'分块对角','Block diagonal',mx+4*size,797,30,P.lightCyan,dim(finish),'center');
@@ -83,8 +83,7 @@ function positionRail(g:Stage,pos:number,a=1,first=1){
   g.dot(mix(l,h,clamp((pos-first)/(100-first))),y,7,P.gold,a,true);
 }
 function spectrumFormula(g:Stage,a:number){
-  text(g,'θₖ = 10000',454,124,49,P.white,a,'right');
-  text(g,'−2k/d',456,98,26,P.gold,a,'left');
+  g.tex(`\\theta_k = 10000^{\\textcolor{${P.gold}}{-2k/d}}`,370,124,42,'formula',{color:P.white,a});
 }
 export function spectrum(g:Stage,b:Clock){
   const loop=span(b,'unison','alias'),unique=on(b,'spectrum',50);
@@ -93,7 +92,7 @@ export function spectrum(g:Stage,b:Clock){
   const decay=1-on(b,'clocks',50);
   const pos=100*span(b,'spectrum','long');
   const normal=on(b,'clocks',55);
-  text(g,'Δφ = 2π',192,129,48,P.white,1-normal,'left');
+  g.tex('\\Delta\\varphi = 2\\pi',192,129,44,'formula',{color:P.white,a:1-normal,align:'left'});
   spectrumFormula(g,normal);
   positionRail(g,pos,normal,0);
   term(g,'同频','Same frequency',812,137,34,P.white,1-normal);
@@ -148,14 +147,14 @@ export function partial(g:Stage,b:Clock){
         g.dot(left,y,5,P.green,bypass,true);
         text(g,(j===4?['x[2r]','x[2r + 1]']:['x[d − 2]','x[d − 1]'])[i],x,y-23,26,P.green,bypass);
       }
-      text(g,'I₂',x,signalY,37,P.green,bypass);
+      g.tex('I_2',x,signalY,35,'formula',{color:P.green,a:bypass});
     }
   }
   const border=(X(3)+X(4))/2;
   g.line([border,291,border,mix(291,757,cutoff)],P.gold,3.2,cutoff,false,true);
-  text(g,'r = dᵣₒₜ / 2',border,257,29,P.gold,cutoff);
+  g.tex('r = d_{\\text{rot}} / 2',border,257,28,'formula',{color:P.gold,a:cutoff});
   brace(g,X(0)-88,X(3)+88,754,-19,P.cyan,cutoff);
   brace(g,X(4)-88,X(5)+88,754,-19,P.green,bypass);
-  text(g,'k < r   ·   R(mθₖ)',(X(0)+X(3))/2,812,32,P.cyan,cutoff);
+  g.tex('k < r \\;\\cdot\\; R(m\\theta_k)',(X(0)+X(3))/2,812,31,'formula',{color:P.cyan,a:cutoff});
   term(g,'语义直通','Identity', (X(4)+X(5))/2,812,31,P.green,semantic,'center');
 }

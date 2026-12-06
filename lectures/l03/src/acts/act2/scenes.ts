@@ -44,7 +44,7 @@ export function paintAct2(g:Stage,b:Clock,row:Shot,table:Record<string,Shot>):Po
     for(const m of old.items){
       const focus=move==='bus'?xOf(m)<935:xOf(m)>876;
       m.a*=out*(focus?1:1-.82*dim);
-      if(m.kind==='text')m.a*=1-ease((b.frame-129)/25);
+      if(m.kind==='text'||m.kind==='tex')m.a*=1-ease((b.frame-129)/25);
     }
     carried=old.pose;
   }
@@ -53,12 +53,12 @@ export function paintAct2(g:Stage,b:Clock,row:Shot,table:Record<string,Shot>):Po
     scenes[row.id](g,b);
     for(const m of g.items){
       m.a*=enter*leave;
-      if(m.kind==='text'){
+      if(m.kind==='text'||m.kind==='tex'){
         // Lettering enters after the old apparatus; a dim legend remains
         // fully typeset. Opacity must not double as character reveal progress.
         const textIn=move?ease((b.frame-156)/24):denseCarry?ease((b.frame-29)/22):
           row.handoff?ease((b.frame-17)/24):ease((b.frame+1)/27);
-        if(/[\u3400-\u9fff]/u.test(m.value))m.rise=Math.min(m.rise,textIn);
+        if(m.kind==='text'&&/[\u3400-\u9fff]/u.test(m.value))m.rise=Math.min(m.rise,textIn);
         else if(row.handoff)m.a*=textIn;
       }
     }

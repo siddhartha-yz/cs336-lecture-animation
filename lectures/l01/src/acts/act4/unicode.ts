@@ -79,7 +79,7 @@ export function unicodeLimit(g: Stage, b: Clock) {
   // fictitious "last Unicode code point"). Bars are sorted by frequency.
   term(g,'Unicode 15.1',left,615,33,a);
   term(g,'161 scripts',left+245,616,27,a*at(b,'scripts'),P.lightCyan);
-  math(g,'|V| = 149,813',cpEnd,613,44,a*(.18+.82*entries),P.gold,'right');
+  g.tex('|V| = 149{,}813',cpEnd,613,44,'formula',{color:P.gold,a:a*(.18+.82*entries),align:'right'});
   const count=149813,unit=w/30;
   for(let i=0;i<30;i++){
     const n=Math.min(5000,count-i*5000),pos=left+i*unit;

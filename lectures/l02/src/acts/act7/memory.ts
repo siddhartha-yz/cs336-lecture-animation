@@ -37,15 +37,15 @@ export const ledger: Painter=(g,b)=>{
   const ay=base-actH*dyn*.5;
   line(g,524,ay,x-13,ay,P.orange,dyn,2);
   label(g,'激活 · Activations',492,ay-18,33,P.orange,dyn,'right');
-  formula(g,'O(B·S·D·L)',492,ay+30,31,P.white,dyn,'right');
+  g.tex('O(B \\cdot S \\cdot D \\cdot L)',492,ay+30,31,'formula',{color:P.white,a:dyn,align:'right'});
   const sum=at(b,'sum');
   g.path([[x+w+7,floor],[1020,floor],[1020,base],[x+w+7,base]],P.lightCyan,2,sum,true);
-  formula(g,'12P',1065,662,76,P.lightCyan,sum);
+  g.tex('12 P',1065,662,72,'formula',{color:P.lightCyan,a:sum,align:'left'});
   label(g,'静态 · Static',1068,727,27,P.white,sum);
   g.rect([1046,base-4*u,204,4*u],P.gold,2,copy,true,true);
-  formula(g,'+4P',1148,base-2*u,45,P.gold,copy,'center');
+  g.tex('+4 P',1148,base-2*u,44,'formula',{color:P.gold,a:copy,align:'center'});
   label(g,'FP32 master',1278,base-2*u-17,34,P.gold,copy);
-  formula(g,'12P + 4P = 16P',1278,base-2*u+33,32,P.white,copy);
+  g.tex('12 P + 4 P = 16 P',1278,base-2*u+33,32,'formula',{color:P.white,a:copy,align:'left'});
   const update=at(b,'step');
   label(g,'逐参更新 · Update',1320,560,30,P.white,update);
   const run=interval(b,'step','cap');
@@ -54,7 +54,7 @@ export const ledger: Painter=(g,b)=>{
     g.rect([xx,608,26,35],P.purple,1.3,update,true);
     g.data([xx,608,26,35],P.purple,update*.88*part(run,i/14,(i+1)/14));
   }
-  formula(g,'O(P) / step',1320,709,38,P.purple,op);
+  g.tex('O(P) / \\text{step}',1320,709,38,'formula',{color:P.purple,a:op,align:'left'});
   label(g,'模型上限 · Capacity',1320,769,29,P.white,capacity);
 };
 
@@ -80,10 +80,10 @@ export const mixed: Painter=(g,b)=>{
   label(g,'FP32',692,304,46,P.gold,fp,'right');
   line(g,745,300,717,300,P.gold,reduce,2.5,true);
   label(g,'AdamW',794,261,32,P.gold,moments);
-  formula(g,'∇W',1240,268,33,P.gold,reduce);
+  g.tex('\\nabla W',1240,268,33,'formula',{color:P.gold,a:reduce,align:'left'});
   label(g,'下转 · Cast',393,452,29,P.white,cast,'right');
   formula(g,'BF16',214,632,52,P.lightCyan,bf);
-  formula(g,'s × FP8',214,704,40,P.cyan,eight);
+  g.tex('s \\times \\text{FP8}',214,704,40,'formula',{color:P.cyan,a:eight,align:'left'});
   label(g,'Transformer Engine',216,757,26,P.white,eight);
   // An explicit A @ B tile. A row and a column feed one output cell.
   const tile=37,cx=674,cy=514;
@@ -102,7 +102,7 @@ export const mixed: Painter=(g,b)=>{
   label(g,'张量核心 · Tensor Cores',890,689,34,P.lightCyan,.3+.7*fast,'center');
   const ret=at(b,'backward',28);
   line(g,1051,744,730,744,P.cyan,ret,2,true);
-  formula(g,'∂L / ∂W',888,788,31,P.white,ret,'center');
+  g.tex('\\frac{\\partial L}{\\partial W}',888,788,30,'formula',{color:P.white,a:ret,align:'center'});
   g.glass([1211,404,445,100],P.gold,.18+.82*norm);
   label(g,'Loss & reductions',1434,455,39,P.white,norm,'center');
   label(g,'FP32',1617,551,31,P.gold,reduce,'right');
@@ -140,7 +140,7 @@ export const vise: Painter=(g,b)=>{
     g.path([[baseX+168,limit+21*smash],[baseX+211,limit+2*smash],[baseX+bw+30,limit]],P.coral,3,smash,true);
   }
   formula(g,'80 GB',1328,limit-37,42,P.coral,at(b,'limit'),'right');
-  formula(g,'A ∝ B·S·D·L',1498,522,33,P.orange,at(b,'activate'),'center');
+  g.tex('A \\propto B \\cdot S \\cdot D \\cdot L',1498,522,33,'formula',{color:P.orange,a:at(b,'activate'),align:'center'});
   // The carriage can move, but the two jaws demand opposite positions.
   const open=at(b,'jaws',40),push=interval(b,'stability','fed'),squeeze=interval(b,'memory','burst');
   const x=960+90*ease(push)-78*ease(squeeze),y=661;

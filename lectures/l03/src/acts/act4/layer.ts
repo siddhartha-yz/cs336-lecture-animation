@@ -4,8 +4,8 @@ export function ports(g:Stage,b:Clock){
   const cache=on(b,'cache'),linear=on(b,'linear'),q=on(b,'q'),k=on(b,'k'),v=on(b,'value');
   const x=[885,1170,1550],bus=740;
   term(g,'逐对乘法','Pairwise multiply',173,114,35,P.green);
-  text(g,'cos(mθₖ)',291,243,35,P.cyan,dim(cache));
-  text(g,'sin(mθₖ)',549,243,35,P.gold,dim(cache));
+  g.tex('\\cos(m\\theta_k)',291,243,34,'formula',{color:P.cyan,a:dim(cache)});
+  g.tex('\\sin(m\\theta_k)',549,243,34,'formula',{color:P.gold,a:dim(cache)});
   // The rows of the trigonometric cache are positions; two coordinates
   // consume one cosine and one sine. No d × d matrix is built.
   const m=1+Math.round(2*span(b,'ids','dense'));
@@ -17,13 +17,13 @@ export function ports(g:Stage,b:Clock){
     text(g,Math.cos(ang).toFixed(3),316,y,27,P.bg,a,'center','number','mono');
     text(g,Math.sin(ang).toFixed(3),534,y,27,P.bg,a,'center','number','mono');
   }
-  text(g,'θₖ = π/6',402,566,29,P.white,cache);
-  text(g,'(a, b)  ↦  (ca − sb, sa + cb)',402,667,34,P.white,linear);
-  text(g,'O(d)',402,764,44,P.green,linear);
+  g.tex('\\theta_k = \\pi/6',402,566,28,'formula',{color:P.white,a:cache});
+  g.tex('(a, b) \\mapsto (ca - sb,\\, sa + cb)',402,667,31,'formula',{color:P.white,a:linear});
+  g.tex('O(d)',402,764,42,'formula',{color:P.green,a:linear});
 
   const outY=151,scoreY=257,rotY=443,projY=632;
   term(g,'逐层注意力','Every attention layer',x[0]-80,84,31,P.white,dim(on(b,'layer')));
-  text(g,'xₘ',x[1],810,42,P.white);
+  g.tex('x_m',x[1],810,40,'formula',{color:P.white});
   g.line([x[1],780,x[1],bus],P.white,2.5,1,false,true);
   g.line([x[0],bus,x[2],bus],P.white,2,1,false,true);
   const feed=on(b,'install',48),cacheY=316+m*64;
@@ -37,8 +37,7 @@ export function ports(g:Stage,b:Clock){
     const pts:Pt[]=[[x[i],bus],[x[i],projY+34]];
     wire(g,pts,ink);
     g.glass([x[i]-72,projY-34,144,68],ink);
-    text(g,'W',x[i]-8,projY,35);
-    text(g,['Q','K','V'][i],x[i]+18,projY+11,22);
+    g.tex(`W_${['Q','K','V'][i]}`,x[i],projY,34,'formula',{color:P.white});
     const top=i===2?outY:rotY+49;
     g.line([x[i],projY-35,x[i],top],ink,i===2?3.5:2.5,1,true,true);
     text(g,['Q','K','V'][i],x[i]+43,552,34,ink,1,'left');
@@ -56,14 +55,15 @@ export function ports(g:Stage,b:Clock){
     }
   }
   const sx=1028;
-  labelBox(g,'Q′ K′ᵀ',[sx-107,scoreY-31,214,62],P.blue,.35+.65*Math.max(q,k),32);
+  g.glass([sx-107,scoreY-31,214,62],P.blue,.35+.65*Math.max(q,k));
+  g.tex("Q' {K'}^\\top",sx,scoreY,31,'formula',{color:P.white,a:.35+.65*Math.max(q,k)});
   wire(g,[[sx,scoreY-32],[sx,outY],[1408,outY]],P.green);
   text(g,'softmax',1100,outY-27,23,P.green);
-  text(g,'α',1243,outY-28,30,P.green,dim(q));
+  g.tex('\\alpha',1243,outY-28,29,'formula',{color:P.green,a:dim(q)});
   g.line([x[2],outY,1408,outY],P.blue,2.5,1,true,true);
   g.dot(1408,outY,6,P.green,1,true);
   g.line([1408,outY,1408,119],P.green,2.5,1,true,true);
-  text(g,'∑ⱼ αᵢⱼ vⱼ',1442,77,37,P.white);
+  g.tex('\\sum_j \\alpha_{ij} v_j',1442,77,35,'formula',{color:P.white});
 }
 
 // Causal masks are read left-to-right by a query row. Showing both local and

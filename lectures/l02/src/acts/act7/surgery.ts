@@ -66,7 +66,7 @@ export const accumulation: Painter=(g,b)=>{
   code(g,'.grad',left,523,35,P.green,hold);
   formula(g,'2P bytes',left+gw,521,32,P.green,at(b,'fixed'),'right');
   brace(g,left,left+gw,gy+96,P.green,hold,11);
-  formula(g,'Σ ∇Lᵢ / 4',left,703,43,P.white,averaged*(1-done));
+  g.tex('\\frac{1}{4} \\sum_i \\nabla L_i',left,703,38,'formula',{color:P.white,a:averaged*(1-done),align:'left'});
   formula(g,Math.floor(total+1e-6)+' / 4',left+gw,703,44,P.green,hold*(1-done),'right');
   code(g,'step()',left,708,39,P.gold,done);
   code(g,'zero_grad()',left+gw,708,33,P.green,clear,'right');
@@ -99,7 +99,7 @@ export const lifetimes: Painter=(g,b)=>{
   const first=interval(b,'two','free'),rest=interval(b,'free','constant');
   const pos=ease(first)+(cells-2)*ease(rest);
   g.data([left+pitch*pos+9,270,wid-18,75],P.lightCyan,.88*(.47+.53*infer));
-  formula(g,'O(1)',211,361,62,P.lightCyan,at(b,'constant'));
+  g.tex('O(1)',211,361,60,'formula',{color:P.lightCyan,a:at(b,'constant'),align:'left'});
   brace(g,left+pitch*pos,left+pitch*pos+wid,384,P.lightCyan,drop);
   // Training retains BOTH the affine output z and the nonlinear activation h.
   const n=cells*interval(b,'train','layers');
@@ -110,17 +110,12 @@ export const lifetimes: Painter=(g,b)=>{
   }
   formula(g,'z',left+wid/2,529,29,P.white,train,'center');
   formula(g,'h',left+wid/2,590,29,P.white,train,'center');
-  formula(g,'O(L)',211,606,62,P.orange,at(b,'layers'));
+  g.tex('O(L)',211,606,60,'formula',{color:P.orange,a:at(b,'layers'),align:'left'});
   brace(g,left,left+pitch*7+wid,656,P.orange,train);
   const w=at(b,'weight'),x=at(b,'transpose');
-  formula(g,'∇W',595,767,55,P.white,w,'right');
-  formula(g,'l',597,787,27,P.white,w);
-  formula(g,'=',646,767,47,P.white,w);
-  formula(g,'h',722,766,61,P.orange,x);
-  formula(g,'l−1',760,788,27,P.orange,x);
-  formula(g,'T',759,741,27,P.orange,x);
-  formula(g,'·  ∇z',987,767,54,P.lightCyan,w,'right');
-  formula(g,'l',988,787,27,P.lightCyan,w);
+  g.tex('\\nabla W_l =',665,767,52,'formula',{color:P.white,a:w,align:'right'});
+  g.tex('h_{l-1}^\\top',781,767,54,'formula',{color:P.orange,a:x,align:'center'});
+  g.tex('\\cdot\\; \\nabla z_l',865,767,52,'formula',{color:P.lightCyan,a:w,align:'left'});
   line(g,781,686,781,715,P.orange,x,2.4,true);
   label(g,'前向输入 · Saved input',1170,766,30,P.white,Math.max(x,keep));
 };
@@ -140,7 +135,7 @@ export const checkpoint: Painter=(g,b)=>{
     const progress=clamp(reverse-(2-i)),q=clamp((progress-.12)/.46);
     const active=part(progress,0,.14)*(1-part(progress,.72,1));
     g.rect([x,y,bw,188],P.lightCyan,2,.38+.62*wrap,true);
-    label(g,'F'+['₁','₂','₃'][i],x+bw/2,y-27,36,P.white,1,'center');
+    g.tex(`F_${i+1}`,x+bw/2,y-27,36,'formula',{color:P.white,a:1,align:'center'});
     if(i<2)line(g,x+bw+5,y+92,bx[i+1]-8,y+92,P.lightCyan,.8,2,true);
     const lit=part(fill,i/5,(i+2.1)/5),lost=part(clear,i/6,(i+2)/6);
     const baseline=1-at(b,'fwd',24);
@@ -152,7 +147,7 @@ export const checkpoint: Painter=(g,b)=>{
     }
     // A checkpoint occupies a narrow boundary, not every internal activation.
     g.data([x-7,y+13,16,164],P.gold,.88*edge);
-    formula(g,'h'+['₀','₁','₂'][i],x,y+232,34,P.gold,save,'center');
+    g.tex(`h_${i}`,x,y+232,34,'formula',{color:P.gold,a:save,align:'center'});
     const arc=bezier([x+3,y-4],[x+40,y-125],[x+210,y-125],[x+bw-10,y-4]);
     trace(g,arc,q,P.cyan,active,3.5,7);
   });
@@ -169,12 +164,12 @@ export const checkpoint: Painter=(g,b)=>{
   line(g,1292,bottom,1697,bottom,P.axis,1,1.7);
   g.data([xx,bottom-2*unit,118,2*unit],P.cyan,.88);
   g.data([xx,bottom-6*unit,118,4*unit],P.purple,.88);
-  formula(g,'6ND',xx+59,bottom+55,38,P.white,1,'center');
+  g.tex('6 N D',xx+59,bottom+55,38,'formula',{color:P.white,a:1,align:'center'});
   const comp=at(b,'six'),extra=at(b,'eight',28),xx2=1518;
   g.data([xx2,bottom-2*unit,118,2*unit],P.cyan,.88*comp);
   g.data([xx2,bottom-6*unit,118,4*unit],P.purple,.88*comp);
   if(extra>0)g.data([xx2,bottom-(6+2*extra)*unit,118,2*extra*unit],P.gold,.88*extra);
-  formula(g,'8ND',xx2+59,bottom+55,38,P.gold,extra,'center');
+  g.tex('8 N D',xx2+59,bottom+55,38,'formula',{color:P.gold,a:extra,align:'center'});
   formula(g,'+33%',xx2+59,245,42,P.gold,at(b,'third'),'center');
-  formula(g,'A(ckpt) ≤ ½ A(all)',263,787,37,P.gold,at(b,'half'));
+  g.tex('A(\\text{ckpt}) \\le \\tfrac{1}{2} A(\\text{all})',263,787,37,'formula',{color:P.gold,a:at(b,'half'),align:'left'});
 };

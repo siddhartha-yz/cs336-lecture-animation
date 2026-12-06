@@ -29,8 +29,8 @@ export function paintAct4(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
   if(b.remaining<=18 && row.kind!=='question' && row.id!=='multi_head_attention_before_after_synthesis'){
     const ink=ease((b.remaining-1)/17);
     for(const mark of g.items){
-      if(mark.kind!=='text')continue;
-      const carried=row.id==='einops_rearrange_unpacking_heads'&&
+      if(mark.kind!=='text'&&mark.kind!=='tex')continue;
+      const carried=row.id==='einops_rearrange_unpacking_heads'&&mark.kind==='text'&&
         (mark.value==='offset'||/^([0-7]|h = [01])$/.test(mark.value));
       if(!carried)mark.a*=ink;
     }

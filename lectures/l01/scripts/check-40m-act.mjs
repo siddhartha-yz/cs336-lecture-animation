@@ -88,6 +88,7 @@ try{
     import crypto from 'node:crypto';
 import fs from 'node:fs';
     import {posesFor} from ${JSON.stringify(path.resolve('src/story.ts'))};
+    import {texBounds} from ${JSON.stringify(path.resolve('src/tex.ts'))};
     import {ART_BOTTOM,captionAt,H,W} from ${JSON.stringify(path.resolve('src/timeline.ts'))};
     import {PALETTE as P,PAPER_EDGE} from ${JSON.stringify(path.resolve('src/theme/palette.ts'))};
     import {pictureFrames} from ${JSON.stringify(path.resolve('src/edits.mjs'))};
@@ -151,6 +152,17 @@ import fs from 'node:fs';
             if(vis(m)){
               const [,py]=xf(m.x,m.y,pose.camera);
               assert.ok(py+m.size*0.63*(pose.camera?.scale??1)<=ART_BOTTOM+4,at+' text intrudes subtitle zone: '+m.value);
+            }
+          }else if(m.kind==='tex'){
+            assert.ok(swatches.has(m.color),at+' non-palette tex color: '+m.latex);
+            assert.ok(!/[\\p{Script=Han}]/u.test(m.latex),at+' [TEX-CJK] Chinese inside g.tex(): '+m.latex);
+            assert.ok(Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.size>=18,at+' invalid tex coords/size: '+m.latex);
+            if(vis(m)&&m.write>0.01){
+              const [tl,tt,tr,tb]=texBounds(m.latex,m.x,m.y,m.size,m.align);
+              const [lx,ty]=xf(tl,tt,pose.camera);
+              const [rx,by]=xf(tr,tb,pose.camera);
+              assert.ok(by<=ART_BOTTOM+4,at+' tex intrudes subtitle zone (bottom='+by.toFixed(1)+'): '+m.latex);
+              if(!pose.camera)assert.ok(lx>=-4&&rx<=W+4&&ty>=-4,at+' tex out of frame ['+lx.toFixed(1)+','+ty.toFixed(1)+'..'+rx.toFixed(1)+']: '+m.latex);
             }
           }else if(m.kind==='rect'){
             if(m.fill)assert.ok(swatches.has(m.fill),at+' non-palette rect fill');

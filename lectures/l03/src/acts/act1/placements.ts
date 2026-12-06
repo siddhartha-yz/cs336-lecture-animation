@@ -47,14 +47,14 @@ export function growth(g:Stage,b:Clock){
   const ghostPath:Pt[]=[[bx+133,452],[bx+133,R.outlet],[bx,R.outlet]];
   const [gx,gy]=pointAt(ghostPath,ease(move));
   g.rect([gx-93,gy-30,186,60],P.gold,2.4,can,true,true);
-  text(g,'Δxₗ',benchX+170,R.join-36,32,P.lightCyan);
-  formula(g,'Var(xₗ)',1394,210,52,1,P.orange);
+  g.tex('\\Delta x_\\ell',benchX+170,R.join-36,31,'formula',{color:P.lightCyan});
+  g.tex('\\operatorname{Var}(x_\\ell)',1394,210,48,'formula',{color:P.orange});
   depthAxes(g);depthBars(g,depth,0,depth);
   const tipX=barX+barStep*depth+8,tipY=barBottom-baseH-(depth+1)*hStep;
   g.dot(tipX,tipY-5,5,P.gold,.8,true);
-  formula(g,'Cov(xₗ, Δxₗ) = 0',1375,806,28,.84,P.white);
-  formula(g,'xₗ₊₁ = xₗ + Δxₗ',563,820,32,1,P.white);
-  fadeExcept(g,tail(b),m=>m.kind!=='text'||!['纯前置 · Pre-Norm','xₗ₊₁ = xₗ + Δxₗ','Δxₗ'].includes(m.value));
+  g.tex('\\operatorname{Cov}(x_\\ell, \\Delta x_\\ell) = 0',1375,806,27,'formula',{color:P.white,a:.84});
+  g.tex('x_{\\ell+1} = x_\\ell + \\Delta x_\\ell',563,820,31,'formula',{color:P.white});
+  fadeExcept(g,tail(b),m=>(m.kind!=='text'||m.value!=='纯前置 · Pre-Norm')&&(m.kind!=='tex'||!['x_{\\ell+1} = x_\\ell + \\Delta x_\\ell','\\Delta x_\\ell'].includes(m.latex)));
 }
 export function sandwich(g:Stage,b:Clock){
   const f=b.frame,dbl=beat(b,'entrance',24);
@@ -75,8 +75,8 @@ export function sandwich(g:Stage,b:Clock){
   for(const [name,key,x] of models)text(g,name,x,96,30,P.lightCyan,oldTitle*beat(b,key));
   // When the endpoint first comes into focus, compare the branch increments
   // on their own axis. The residual sum does not inherit a bound.
-  formula(g,'Var(xₗ)',1394,210,52,oldAxis,P.orange);
-  formula(g,'Var(Δxₗ)',1394,210,52,newAxis,P.green);
+  g.tex('\\operatorname{Var}(x_\\ell)',1394,210,48,'formula',{color:P.orange,a:oldAxis});
+  g.tex('\\operatorname{Var}(\\Delta x_\\ell)',1394,210,48,'formula',{color:P.green,a:newAxis});
   depthAxes(g);
   // Two distinct quantities: the orange accumulator is removed with its label.
   // The green update profile is bounded by the same normalization at every depth.
@@ -92,12 +92,12 @@ export function sandwich(g:Stage,b:Clock){
     }
     g.line([barX-14,barBottom-h,barX+32*barStep,barBottom-h],P.green,1.8,newAxis,false,false,true);
     text(g,'1',barX-31,barBottom-h,24,P.green,newAxis,'right');
-    formula(g,'γ = 1',1425,barBottom-h-53,28,newAxis*(.62+.38*change),P.white);
+    g.tex('\\gamma = 1',1425,barBottom-h-53,28,'formula',{color:P.white,a:newAxis*(.62+.38*change)});
   }
-  formula(g,'Cov(xₗ, Δxₗ) = 0',1375,806,28,oldAxis*.84);
+  g.tex('\\operatorname{Cov}(x_\\ell, \\Delta x_\\ell) = 0',1375,806,27,'formula',{color:P.white,a:oldAxis*.84});
   text(g,'支路增量 · Branch update',1375,803,30,P.green,newAxis);
-  formula(g,'x + Norm(f(x))',564,820,33,oldEq*seated);
-  formula(g,'x + Norm(f(Norm(x)))',564,820,33,newEq);
+  g.tex('x + \\operatorname{Norm}(f(x))',564,820,31,'formula',{color:P.white,a:oldEq*seated});
+  g.tex('x + \\operatorname{Norm}(f(\\operatorname{Norm}(x)))',564,820,31,'formula',{color:P.white,a:newEq});
   fadeExcept(g,tail(b,34),(m,i)=>i>=firstRig&&i<endRig&&!(m.kind==='text'&&m.value!=='Norm'));
 }
 
@@ -174,7 +174,7 @@ export function inside(g:Stage,b:Clock){
     });
     g.line([c-397,y+14,c-136,y+14],P.white,1.4,inn);
     g.line([c-93,y+14,c+51,y+14],P.white,2.4,inn,true);
-    formula(g,'μ,  σ²',c+178,y+14,49,inn,P.white);
+    g.tex('\\mu,\\; \\sigma^2',c+178,y+14,46,'formula',{color:P.white,a:inn});
     // The memory reads are the unfinished edge handed to the next act.
     for(let i=0;i<4;i++)g.rect([c+360+i*27,y-9,22,46],P.cyan,1.7,mem*inn,true);
     text(g,'GPU memory',c+411,y+76,23,P.lightCyan,mem*inn);

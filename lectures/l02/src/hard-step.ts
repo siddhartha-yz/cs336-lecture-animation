@@ -21,6 +21,11 @@ export function poseStats(poses:Pose[]):Stats {
           if(name.includes('#')&&!/\p{L}/u.test(name))continue; // bare numbers/bits are readouts, not new labels
           key='text:'+name; x=m.x; y=m.y; break;
         }
+        case 'tex':{
+          const name=m.latex.replace(numbers,'#');
+          if(name.includes('#')&&!/\p{L}/u.test(name))continue;
+          key='tex:'+name; x=m.x; y=m.y; break;
+        }
         case 'rect':key='rect:'+(m.material??(m.fill?'fill':'outline')); [x,y]=m.box; break;
         case 'plate':key='plate:'+m.id; [x,y]=m.box; break;
         case 'line':[x,y]=m.dots; break;
@@ -35,7 +40,7 @@ export function poseStats(poses:Pose[]):Stats {
   return groups;
 }
 
-function inkArea(m:Exclude<Mark,{kind:'text'}>):number {
+function inkArea(m:Exclude<Mark,{kind:'text'|'tex'}>):number {
   switch(m.kind){
     case 'rect':{
       const [,,w,h]=m.box;
@@ -57,7 +62,7 @@ export function isHardStep(before:Stats,after:Stats):boolean {
     const delta=(b?.m.a??0)-(a?.m.a??0);
     if(Math.abs(delta)<JUMP)return;
     const side=delta>0?gained:lost, ink=delta>0?b!:a!;
-    if(ink.m.kind==='text')side.labels++;
+    if(ink.m.kind==='text'||ink.m.kind==='tex')side.labels++;
     else side.area+=inkArea(ink.m)*ink.scale**2;
   }
 

@@ -49,21 +49,21 @@ export function anatomy(g:Stage,b:Clock){
   strip(g,F32,TOP,pattern,1,lit);groups(g,F32,TOP-42,1,lit);
   label(g,'符号 · Sign',X,354,30,P.white,sg*(1-ma));
   label(g,neg>.55?'−':'＋',X+205,352,39,P.white,sg*(1-ma),'center','formula');
-  label(g,'E − 127 = '+e,783,357,31,P.gold,ex,'center','formula');
-  label(g,'Δ at 1 = 2⁻²³',1660,357,32,P.lightCyan,ma,'right','formula');
+  g.tex('E - 127 = '+e,783,357,31,'formula',{color:P.gold,a:ex,align:'center'});
+  g.tex('\\Delta\\text{ at } 1 = 2^{-23}',1660,357,32,'formula',{color:P.lightCyan,a:ma,align:'right'});
   const l=X,r=1660,ay=515,u=logUnit(Math.abs(n)),cx=mix(l,r,u);
   label(g,'动态范围 · Normal range',l,446,33,P.gold);
   g.line([l,ay,r,ay],P.axis,2,1,false,true);
   for(let j=0;j<=8;j++){const x=mix(l,r,j/8);g.line([x,ay-7,x,ay+9],P.axis,1.5,.96);}
   g.line([l,ay,r,ay],P.gold,3.3,ex,false,true);
-  label(g,'1.18 × 10⁻³⁸',l,ay+43,32,P.white,at(b,'smallEnd',12),'left','number');
-  label(g,'3.40 × 10³⁸',r,ay+43,32,P.white,at(b,'largeEnd',12),'right','number');
+  g.tex('1.18 \\times 10^{-38}',l,ay+43,32,'number',{color:P.white,a:at(b,'smallEnd',12),align:'left'});
+  g.tex('3.40 \\times 10^{38}',r,ay+43,32,'number',{color:P.white,a:at(b,'largeEnd',12),align:'right'});
   g.line([cx,ay-15,cx,ay+15],P.gold,2,ex);pulse(g,cx,ay,8,P.gold,ex);
   // The microscope does not claim that four ticks fill the whole interval [1,2).
   const faint=.18+.82*ma,my=731,mx=750,mr=1545,join=X+(r-X)*logUnit(1);
   g.path([[join,ay+17],[join,603],[mx,661]],P.lightCyan,1.7,ma,true,true);
   label(g,'分辨率 · Resolution',X,704,32,P.lightCyan,ma);
-  label(g,'1 + k · 2⁻²³',X,763,37,P.white,ma,'left','formula');
+  g.tex('1 + k \\cdot 2^{-23}',X,763,37,'formula',{color:P.white,a:ma,align:'left'});
   g.line([mx,my,mr,my],P.lightCyan,2.6,faint,false,true);
   for(let j=0;j<=4;j++){const x=mix(mx,mr,j/4);g.line([x,my-15,x,my+15],P.lightCyan,2.1,faint);label(g,'k = '+j,x,my+47,25,P.white,ma,'center','formula');}
   pulse(g,mix(mx,mr,sweep),my,9,P.lightCyan,ma);
@@ -102,13 +102,13 @@ export function cliff(g:Stage,b:Clock){
   g.line([zx,zy,zx+zw,zy],P.lightCyan,2.4,input,false,true);
   for(const t of [0,.5,1])g.line([zx+zw*t,zy-12,zx+zw*t,zy+12],t===.5?P.axis:P.lightCyan,2,input);
   label(g,'0',zx,zy+43,26,P.white,input,'center','number');
-  label(g,'2⁻²⁴',zx+zw,zy+43,29,P.white,input,'center','number');
+  g.tex('2^{-24}',zx+zw,zy+43,29,'number',{color:P.white,a:input,align:'center'});
   pulse(g,px,zy,8,fall>.55?P.coral:P.lightCyan,input);
   code(g,'torch.tensor([1e-8], dtype=torch.float16)',X,733,27,input);
   label(g,'1e−8',zx+zw*q,zy-34,27,P.lightCyan,input*(1-fall),'center','number');
   label(g,'0.0',zx,735,65,P.coral,result,'left','number');
   label(g,'下溢 · Underflow',zx+139,742,31,P.coral,at(b,'underflows',13));
-  label(g,'Training:  ∇ = 0',zx,811,28,P.coral,at(b,'unstable',12));
+  g.tex('\\text{Training: } \\nabla = 0',zx,811,28,'formula',{color:P.coral,a:at(b,'unstable',12),align:'left'});
   label(g,'/  NaN',zx+211,811,28,P.coral,warn);
 }
 
@@ -128,8 +128,8 @@ export function dilemma(g:Stage,b:Clock){
   const fp=at(b,'fp32',20),hp=at(b,'fp16',23),budget=at(b,'budget',22),question=at(b,'reallocate',19);
   label(g,'两字节 · Two bytes',X,99,43);
   dilemmaRack(g,.90+.10*fp,1-.55*ease((b.frame-90)/70)*(1-hp),budget,question,at(b,'price',16),dilemmaLowY(b.frame));
-  label(g,'10⁻⁸',1085,LOW+16,40,P.coral,at(b,'tiny',15),'left','formula');
-  label(g,'→  0.0',1202,LOW+16,40,P.coral,at(b,'zeros',12),'left','formula');
+  g.tex('10^{-8}',1085,LOW+16,40,'formula',{color:P.coral,a:at(b,'tiny',15),align:'left'});
+  g.tex('\\to 0.0',1202,LOW+16,40,'formula',{color:P.coral,a:at(b,'zeros',12),align:'left'});
   label(g,'Max finite: 65,504',1085,LOW+73,31,P.coral,at(b,'overflow',17),'left','formula');
   brace(g,X,X+16*D,LOW+101,15,P.coral,at(b,'overflow',16));
   // Keep (960, 836) unoccupied. The shared story draws the only timer after voice end.
@@ -143,8 +143,8 @@ export function bargain(g:Stage,b:Clock){
   label(g,'Google Brain, 2018',1660,103,30,P.white,at(b,'year',16),'right','source');
   const prior=1-at(b,'year',23);
   label(g,'4 B   /   Tensor Core throughput ↓',1660,TOP-40,32,P.gold,prior,'right','formula');
-  label(g,'10⁻⁸',1085,LOW+16,40,P.coral,prior,'left','formula');
-  label(g,'→  0.0',1202,LOW+16,40,P.coral,prior,'left','formula');
+  g.tex('10^{-8}',1085,LOW+16,40,'formula',{color:P.coral,a:prior,align:'left'});
+  g.tex('\\to 0.0',1202,LOW+16,40,'formula',{color:P.coral,a:prior,align:'left'});
   label(g,'Max finite: 65,504',1085,LOW+73,31,P.coral,prior,'left','formula');
   brace(g,X,X+16*D,LOW+101,15,P.coral,prior);
   label(g,'FP32',X,TOP-41,35);
@@ -177,21 +177,21 @@ export function bargain(g:Stage,b:Clock){
     cell(g,x,y,'',P.gold,budget*lift);
     code(g,bfWord[j],X+(j+.5)*D,SLOT+H+21,22,match,'center');
   }
-  label(g,'3 bits: M → E',1334,SLOT+27,37,P.gold,at(b,'steal',16)*(1-at(b,'restore',21)),'left','formula');
+  g.tex('3\\text{ bits: } M \\to E',1334,SLOT+27,36,'formula',{color:P.gold,a:at(b,'steal',16)*(1-at(b,'restore',21)),align:'left'});
   const end=X+D*(6+3*grant);
   brace(g,X+D,end,SLOT+99,12,P.gold,budget);
-  label(g,'1 + 8 + 7',1334,SLOT+27,41,P.gold,match,'left','formula');
+  g.tex('1 + 8 + 7',1334,SLOT+27,41,'formula',{color:P.gold,a:match,align:'left'});
   for(const x of [X+D,X+9*D])g.line([x,TOP+93,x,SLOT-11],P.gold,1.7,at(b,'same',24),false,true,true);
   const axisY=679,ax=X,aw=638;
   label(g,'动态范围 · Normal range',ax,axisY-76,32,P.gold,rangeIn);
   const range=at(b,'range',42);
   rangeTrack(g,ax,axisY,aw,1-range,rangeIn);
   const nx=ax+aw*logUnit(probe);
-  pulse(g,nx,axisY,9,P.green,ok);label(g,'10⁻⁸',nx,axisY+44,30,P.green,ok,'center','number');
+  pulse(g,nx,axisY,9,P.green,ok);g.tex('10^{-8}',nx,axisY+44,30,'number',{color:P.green,a:ok,align:'center'});
   code(g,'torch.tensor(1e-8).bfloat16() != 0',ax,802,26,at(b,'nonzero',12),'left',P.green);
   label(g,'分辨率 · Resolution',1046,axisY-76,32,P.lightCyan,resolution);
   g.line([1046,axisY,1660,axisY],P.lightCyan,2.3,resolution,false,true);
   for(let i=0;i<=4;i++){const x=mix(1046,1660,i/4);g.line([x,axisY-15,x,axisY+15],P.lightCyan,2.4,resolution);}
   brace(g,1046,1199.5,axisY+19,11,P.lightCyan,resolution);
-  label(g,'Δ at 1 = 2⁻⁷',1046,802,37,P.white,resolution,'left','formula');
+  g.tex('\\Delta\\text{ at } 1 = 2^{-7}',1046,802,37,'formula',{color:P.white,a:resolution,align:'left'});
 }

@@ -27,13 +27,13 @@ function carry(id:string,m:Mark):boolean{
     case 'logical_grid_vs_flat_storage':
       return m.kind==='rect'&&m.box[1]===680;
     case 'zero_copy_views_slicing_transpose':
-      return m.kind!=='text'||(m.y>=150&&m.y<746)||m.value==='物理存储 · Storage';
+      return (m.kind!=='text'&&m.kind!=='tex')||(m.y>=150&&m.y<746)||(m.kind==='text'&&m.value==='物理存储 · Storage');
     case 'cpu_dram_vs_gpu_hbm_topology':
-      return m.kind==='text'&&m.y===132;
+      return (m.kind==='text'||m.kind==='tex')&&m.y===132;
     case 'pageable_vs_pinned_host_memory':
-      return (m.kind==='text'&&m.y===132)||
+      return ((m.kind==='text'||m.kind==='tex')&&m.y===132)||
         (m.kind==='rect'&&m.box[0]<470&&m.box[1]===283)||
-        (m.kind==='text'&&m.x<470&&Math.abs(m.y-315)<2);
+        ((m.kind==='text'||m.kind==='tex')&&m.x<470&&Math.abs(m.y-315)<2);
     default:return false;
   }
 }

@@ -18,7 +18,7 @@ export const spacing: Painter=(g,b)=>{
   const prefix=63-Math.floor(rewind*62);
   for(let r=0;r<8;r++){
     const yy=gy+r*pitchY;
-    label(g,'h'+String(8*r).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[+d]),gx-30,yy+layerH/2,26,P.gold,pins,'right');
+    g.tex(`h_{${8*r}}`,gx-30,yy+layerH/2,26,'formula',{color:P.gold,a:pins,align:'right'});
     g.data([gx-13,yy-2,8,layerH+4],P.gold,.88*pins);
     for(let k=0;k<8;k++){
       const x=gx+k*pitchX,z=8*r+k;
@@ -40,15 +40,15 @@ export const spacing: Painter=(g,b)=>{
   brace(g,gx,xEnd,gy+7*pitchY+layerH+29,P.gold,pins);
   label(g,'64 layers',gx,175,34,P.white,at(b,'sixtyfour'));
   formula(g,'8 × 8',xEnd,175,37,P.gold,pins,'right');
-  formula(g,'M = O(L)',gx,788,42,P.orange,cover);
-  formula(g,'M = O(1)',gx,788,42,P.coral,none*(1-sweet));
+  g.tex('M = O(L)',gx,788,42,'formula',{color:P.orange,a:cover,align:'left'});
+  g.tex('M = O(1)',gx,788,42,'formula',{color:P.coral,a:none*(1-sweet),align:'left'});
   formula(g,'8 checkpoints',gx,788,34,P.gold,pins);
   formula(g,'+   8 local',gx+307,788,34,P.cyan,seg);
 
   const tri=none*(1-sweet),a0=.18+.82*all;
   label(g,'计算 · Layer evaluations',1055,210,31,P.white,(1-sweet)*a0);
-  formula(g,'O(L)',1057,291,56,P.orange,all*(1-none));
-  formula(g,'O(L²)',1057,290,56,P.coral,at(b,'quadratic')*(1-sweet));
+  g.tex('O(L)',1057,291,54,'formula',{color:P.orange,a:all*(1-none),align:'left'});
+  g.tex('O(L^2)',1057,290,54,'formula',{color:P.coral,a:at(b,'quadratic')*(1-sweet),align:'left'});
   // 63 + 62 + … + 1 prefix replays. Each row ends one layer earlier,
   // while all start at the same input (horizontal length is actual work).
   const bot=688,top=355,x0=1063,span=593;
@@ -62,7 +62,7 @@ export const spacing: Painter=(g,b)=>{
   formula(g,'63 + 62 + … + 1',1056,758,35,P.coral,tri);
 
   label(g,'峰值驻留 · Live activations',1055,209,31,P.white,sweet);
-  formula(g,'M(s) ≈ L/s + s',1055,291,47,P.white,at(b,'root'));
+  g.tex('M(s) \\approx \\frac{L}{s} + s',1055,291,42,'formula',{color:P.white,a:at(b,'root'),align:'left'});
   line(g,X(0),683,X(6)+32,683,P.axis,sweet,1.7,true);
   line(g,X(0),683,X(0),364,P.axis,sweet,1.7,true);
   const curve:Pt[]=sizes.map((s,i)=>[X(i),Y(64/s+s)]);
@@ -79,11 +79,11 @@ export const spacing: Painter=(g,b)=>{
   });
   line(g,X(3),Y(16),X(3),683,P.gold,pins,1.6,false,true);
   g.dot(X(3),Y(16),8,P.gold,pins,true);
-  formula(g,'√L',X(3),Y(16)-48,36,P.gold,pins,'center');
+  g.tex('\\sqrt{L}',X(3),Y(16)-48,36,'formula',{color:P.gold,a:pins,align:'center'});
   label(g,'s',X(6)+34,716,29,P.white,sweet);
-  formula(g,'L/s',1098,395,28,P.gold,pins);
-  formula(g,'s',1641,386,30,P.cyan,pins);
-  formula(g,'O(√L) HBM',1055,782,40,P.gold,at(b,'cost'));
+  g.tex('L/s',1098,395,28,'formula',{color:P.gold,a:pins,align:'left'});
+  g.tex('s',1641,386,30,'formula',{color:P.cyan,a:pins,align:'left'});
+  g.tex('O(\\sqrt{L})\\text{ HBM}',1055,782,38,'formula',{color:P.gold,a:at(b,'cost'),align:'left'});
   label(g,'+1 forward',1663,784,34,P.cyan,finish,'right');
   g.text('Chen et al., 2016',1666,839,20,'source',{font:'serif',align:'right',color:P.white,a:.8});
 };

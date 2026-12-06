@@ -9,9 +9,7 @@ const ceiling=8*80;
 function margin(g: Stage, a=.18) {
   line(g,552,146,552,753,P.axis,.75,1.5);
   term(g,'训练时间','Wall time',206,166,29,P.white,a);
-  ink(g,'6 N D',354,298,48,P.gold,a,'center');
-  line(g,217,344,490,344,P.white,a);
-  ink(g,'G × peak × MFU',354,389,32,P.white,a,'center');
+  g.tex('\\frac{6 N D}{G \\times \\text{peak} \\times \\text{MFU}}',354,344,38,'formula',{color:P.gold,a,align:'center'});
   ink(g,'143.9',209,555,75,P.gold,a);
   ink(g,'days',408,565,32,P.gold,a);
   for(let i=0;i<5;i++)g.data([211+i*56,661,52*(i===4?.80:1),21],P.gold,a*.88);
@@ -38,9 +36,8 @@ export const riddleCapacity: Painter = (g,b) => {
   ink(g,'AdamW',rackX+132,613,44,P.white,opt,'center');
   line(g,890,613,1013,613,P.purple,opt,2);
   g.rect([1013,563,690,99],P.gold,2,.25+.75*query,true,true);
-  ink(g,'P',1132,614,49,P.white,.3+.7*query);
-  ink(g,'max',1167,630,26,P.white,.3+.7*query);
-  ink(g,'=  ?',1314,614,52,P.gold,.38+.62*query);
+  g.tex('P_{\\max}',1165,616,49,'formula',{color:P.white,a:.3+.7*query,align:'left'});
+  g.tex('= \\; ?',1314,614,52,'formula',{color:P.gold,a:.38+.62*query,align:'left'});
   term(g,'最大可训规模','Max parameters',1014,723,28,P.white,query);
 };
 
@@ -69,7 +66,7 @@ export const riddleBytes: Painter = (g,b) => {
   ruler(g,449,vals,1,false);
   ruler(g,626,[...vals,copy],.16+.84*copy,true);
   term(g,'静态账单','Bytes / parameter',rackX,383,24,P.white);
-  ink(g,'P = 640 GB / b',1720,383,29,P.lightCyan,1,'right');
+  g.tex('P = 640\\text{ GB} / b',1720,383,29,'formula',{color:P.lightCyan,a:1,align:'right'});
   ink(g,'2 + 2 + 4 + 4 = 12 B/param',rackX,540,30,P.white,sum);
   ink(g,'53.3B',1530,473,66,P.lightCyan,limit,'center');
   ink(g,'parameters',1530,529,25,P.white,limit,'center');
@@ -87,12 +84,12 @@ export const riddleActivations: Painter = (g,b) => {
     feed=between(b,'firstBatch','over'), oom=on(b,'oom',17);
   term(g,'静态状态','Static state',205,151,37,P.lightCyan);
   term(g,'动态激活','Activations',929,151,37,P.orange,act);
-  ink(g,'P × b',206,268,62,P.white);
-  ink(g,'b = 12–16 B/param',206,350,34,P.lightCyan);
+  g.tex('P \\times b',206,268,60,'formula',{color:P.white,a:1,align:'left'});
+  g.tex('b = 12\\text{--}16\\text{ B/param}',206,350,32,'formula',{color:P.lightCyan,a:1,align:'left'});
   // This is the 12 B case: at 53 billion parameters, 636 of 640 GB
   // are occupied before one activation from the batch can be saved.
-  ink(g,'53B × 12 B = 636 GB',206,411,32,P.white,pack);
-  ink(g,'O(B · S · D · L)',206,555,47,P.orange,act);
+  g.tex('53\\text{B} \\times 12\\text{ B} = 636\\text{ GB}',206,411,30,'formula',{color:P.white,a:pack,align:'left'});
+  g.tex('O(B \\cdot S \\cdot D \\cdot L)',206,555,46,'formula',{color:P.orange,a:act,align:'left'});
   term(g,'批量与序列','Batch × Seq',206,638,27,P.white,act);
   // Empty the example batch before loading the 53B model; the slider and
   // orange allocation always describe the same batch, including that reset.

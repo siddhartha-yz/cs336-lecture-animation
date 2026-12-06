@@ -16,7 +16,7 @@ function scope(g:Stage, step:number,broken:boolean,a:number,grad:number){
     if(t===0||t===.5||t===1)text(g,t===0?'0':(t*100)+'%',xx,778,26,P.white,a,'center','number');
   }
   term(g,'训练损失','Training loss',x0,142,40,P.lightCyan,a);
-  text(g,'‖∇W‖',x0,564,31,P.white,a);
+  g.tex('\\|\\nabla W\\|',x0,564,31,'formula',{color:P.white,a,align:'left'});
   text(g,'Steps',x1,825,29,P.white,a,'right');
   const trace=(from:number,to:number,fn:(t:number)=>number,col:string,alpha:number,w:number)=>{
     if(to<=from)return;

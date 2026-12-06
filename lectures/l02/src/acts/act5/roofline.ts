@@ -90,8 +90,8 @@ export const layerTrace: Painter=(g,b)=>{
   const xx=1211, meterY=488, width=449;
   text(g,'利用率 · MFU',xx,188,34,P.white,small);
   eq(g,'?',xx,306,96,P.gold,small*away(b,'half'));
-  eq(g,'≈ 0.50',xx,310,89,P.gold,on(b,'half',14));
-  eq(g,'Σ FLOPs / (Peak × Σ Δt)',xx,407,35,P.white,on(b,'total'));
+  g.tex('\\approx 0.50',xx,310,82,'formula',{color:P.gold,a:on(b,'half',14),align:'left'});
+  g.tex('\\frac{\\sum \\text{FLOPs}}{\\text{Peak} \\times \\sum \\Delta t}',xx,412,34,'formula',{color:P.white,a:on(b,'total'),align:'left'});
   rule(g,xx,meterY,xx+width,meterY,P.axis,3,small);
   for(let j=0;j<=10;j++)tick(g,xx+j*width/10,meterY,j%5?12:22,P.axis,small);
   // The ceiling is 1; adding the non-projection intervals pulls the aggregate down.

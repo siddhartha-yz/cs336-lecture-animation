@@ -91,7 +91,7 @@ export function unknownTrap(g:Stage,b:Clock){
   });
   g.rect([sx,floor-7*rh,sw,rh-6],P.purple,2,lexA*(.18+.82*vocab),true,true);
   g.path([[sx+sw+17,floor-5],[sx+sw+32,floor-5],[sx+sw+32,floor-7*rh+4]],P.purple,2,lexA,true);
-  math(g,'|V| → ∞',sx+sw/2,782,55,lexA*vocab,P.purple);
+  g.tex('|V| \\to \\infty',sx+sw/2,782,54,'formula',{color:P.purple,a:lexA*vocab,align:'center'});
 
   const testA=a*(.18+.82*novel), gateX=1289, inX=843;
   term(g,'测试词形 · Test',inX,131,33,testA);
@@ -137,14 +137,14 @@ export function unknownTrap(g:Stage,b:Clock){
   lengths.forEach((h,i)=>{
     const x=chartX+i*113,c=hues[i],y=base-h;
     g.data([x,y,55,h],c,chartA*(1-.77*mass));
-    math(g,probs[i],x+27.5,765,32,chartA*(1-.65*mass));
+    g.tex(`p_${i+1}`,x+27.5,765,32,'formula',{color:P.white,a:chartA*(1-.65*mass),align:'center'});
     const t=at(b,'prob',42,i*5);
     if(t>0)g.data([mix(x,target-32,t),mix(y,base-stacked-h,t),mix(55,64,t),h],
       t>.98?P.orange:c,chartA*t);
     stacked+=h;
   });
-  math(g,'p(UNK | h)',target,771,31,chartA*mass,P.orange);
+  g.tex('p(\\text{UNK} \\mid h)',target,771,30,'formula',{color:P.orange,a:chartA*mass,align:'center'});
   const loss=at(b,'perplexity',25);
   term(g,'困惑度 · Perplexity',inX,837,27,chartA*(.18+.82*loss),P.orange);
-  math(g,loss>.5?'exp(−mean log p(UNK | h))':'exp(−mean log p(w | h))',right,837,32,chartA,P.white,'right');
+  g.tex(loss>.5?'\\exp(-\\operatorname{mean}\\log p(\\text{UNK} \\mid h))':'\\exp(-\\operatorname{mean}\\log p(w \\mid h))',right,837,30,'formula',{color:P.white,a:chartA,align:'right'});
 }

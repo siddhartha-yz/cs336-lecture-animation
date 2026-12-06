@@ -52,15 +52,15 @@ export function modernTransformer(g: Stage,b: Clock) {
   if(norm>0)g.dot(813,mix(742,218,flow),7,P.lightCyan,curr*norm,true);
 
   label(g,'前置归一化 · RMSNorm',1463,212,31,pre,P.cyan);
-  math(g,'x / √mean(x²)',1463,267,38,pre,P.white);
+  g.tex('\\frac{x}{\\sqrt{\\operatorname{mean}(x^2)}}',1463,274,34,'formula',{color:P.white,a:pre,align:'center'});
   // SwiGLU: two inputs, one product; the input branch alone carries SiLU.
   const gy=435;
   label(g,'门控 · SwiGLU',1463,349,30,glu,P.green);
-  math(g,'SiLU(xW₁)',1359,gy-30,27,glu);
-  math(g,'xW₃',1359,gy+35,28,glu);
+  g.tex('\\operatorname{SiLU}(x W_1)',1359,gy-30,27,'formula',{color:P.white,a:glu,align:'center'});
+  g.tex('x W_3',1359,gy+35,28,'formula',{color:P.white,a:glu,align:'center'});
   wire(g,[[1435,gy-30],[1462,gy-30],[1505,gy]],P.green,glu);
   wire(g,[[1411,gy+35],[1462,gy+35],[1505,gy]],P.green,glu);
-  math(g,'×',1527,gy,37,glu,P.white);
+  g.tex('\\times',1527,gy,37,'formula',{color:P.white,a:glu,align:'center'});
   arrow(g,1551,gy,1645,gy,P.green,glu);
   // The angle on Q relative to K changes by (m−n)θ, independent of the common rotation.
   const cx=1438,cy=672,r=86,rotation=phase(b.frame-b.row.cues.rope,780)*Math.PI*2;
@@ -72,7 +72,7 @@ export function modernTransformer(g: Stage,b: Clock) {
     arrow(g,cx,cy,cx+r*Math.cos(ang),cy-r*Math.sin(ang),c,rope,4);
   wire(g,sample(22,t=>[cx+34*Math.cos(u+t*delta),cy-34*Math.sin(u+t*delta)]),P.gold,rope,3);
   label(g,'旋转位置 · RoPE',1457,539,31,rope,P.gold);
-  math(g,'(m − n)θ',1600,685,30,rope,P.gold);
+  g.tex('(m - n)\\theta',1600,685,30,'formula',{color:P.gold,a:rope,align:'center'});
   wire(g,[[1169,583],[1222,583],[1222,670],[1323,670]],P.gold,rope*.8,2,true);
 }
 
@@ -112,7 +112,7 @@ export function attentionExperts(g:Stage,b:Clock){
     wire(g,[[x,495],[hx+(j-2)*3,527]],P.gold,latent,2);
   }
   g.data([hx-15,528,30,29],P.gold,latent);
-  math(g,'cₜ',hx+48,543,29,latent);
+  g.tex('c_t',hx+48,543,29,'formula',{color:P.white,a:latent,align:'center'});
   const baseY=731;
   label(g,'状态递推 · Mamba / DeltaNet',L,651,29,linear,P.lightCyan,'left');
   for(let j=0;j<5;j++){
@@ -159,7 +159,7 @@ export function optimizers(g:Stage,b:Clock){
     arrow(g,x,y,x+r*Math.cos(ang),y-r*Math.sin(ang),col,spot(muon),4.5);
   const p:Point=[Math.cos(phi)*15,-Math.sin(phi)*15],q:Point=[Math.cos(psi)*15,-Math.sin(psi)*15];
   wire(g,[[x+p[0],y+p[1]],[x+p[0]+q[0],y+p[1]+q[1]],[x+q[0],y+q[1]]],P.gold,ortho,2);
-  math(g,'UVᵀ',760,419,37,muon,P.purple);
+  g.tex('U V^\\top',760,419,37,'formula',{color:P.purple,a:muon,align:'center'});
 
   label(g,'学习率 · Learning rate',L,509,29,sched,P.white,'left');
   const ax=L, ay=657, curve=(u:number)=>[ax+u*366,ay-107*(1+Math.cos(u*Math.PI))/2] as Point;
@@ -175,7 +175,7 @@ export function optimizers(g:Stage,b:Clock){
   math(g,'t + 2',L+266,795,32,multi,P.gold);
 
   const X=1026,Y=574,w=597,h=308;
-  math(g,'‖∇W‖',X,167,43,1,P.white,'left');
+  g.tex('\\|\\nabla W\\|',X,167,43,'formula',{color:P.white,a:1,align:'left'});
   label(g,'Goldilocks',X+w,167,40,goal,P.gold,'right');
   wire(g,[[X,Y-h-38],[X,Y],[X+w+24,Y]],P.axis,1,2.5);
   const corridorY=Y-130;

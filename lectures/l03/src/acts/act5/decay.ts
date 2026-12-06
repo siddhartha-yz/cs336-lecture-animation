@@ -121,7 +121,7 @@ export function cooldown(g:Stage,b:Clock) {
   txt(g,'10k',X(0),789,23,P.white,constant);
   txt(g,'50k',X(1),789,23,P.white,constant);
   txt(g,'训练步 · Iteration',X(.5),792,26,P.white,constant);
-  txt(g,'η / ‖W‖²',1383,601,36,P.lightCyan,norm*(1-cool),'center','formula');
+  g.tex('\\eta / \\|W\\|^2',1383,601,34,'formula',{color:P.lightCyan,a:norm*(1-cool)});
   // The endpoint difference is small on the true y-scale. Two numeric
   // annotations resolve the ordering without changing the axis underneath it.
   if(finish>0) {
@@ -175,15 +175,15 @@ export function coupling(g:Stage,b:Clock) {
   }
   const title=at(b,'pullBack',46);
   txt(g,'权重衰减 × 学习率',left,mix(143,247,pull),40,P.white,title*(1-risk),'left','anchor',title);
-  txt(g,'λ(t)  ×  η(t)',left,315,45,P.gold,scheduling*(1-risk),'left','formula');
+  g.tex('\\lambda(t) \\times \\eta(t)',left,315,42,'formula',{color:P.gold,a:scheduling*(1-risk),align:'left'});
   if(scheduling>0 && collect<1){
     const show=scheduling*(1-collect);
     curve(g,t=>[left+w*t,base+78-40*lr(t)],1,P.gold,2.8,show);
-    txt(g,'η(t)',left-18,base+42,27,P.gold,show,'right','formula');
+    g.tex('\\eta(t)',left-18,base+42,26,'formula',{color:P.gold,a:show,align:'right'});
     // A separate WD schedule can change in mid-training (no fixed λ–η law).
     const u=at(b,'schedule',110), route:Pt[]=[[left,base+117],[left+w*.52,base+117],
       [left+w*.52,base+117-21*u],[left+w,base+117-21*u]];
-    g.path(route,P.cyan,2.8,show,true);txt(g,'λ(t)',left-18,base+117,27,P.cyan,show,'right','formula');
+    g.path(route,P.cyan,2.8,show,true);g.tex('\\lambda(t)',left-18,base+117,26,'formula',{color:P.cyan,a:show,align:'right'});
   }
   txt(g,'结构盆地 · Shape basins',231,166,38,P.white,collect,'left','anchor',collect);
   const names=['FFN','Head ratio','Aspect','Vocab'];

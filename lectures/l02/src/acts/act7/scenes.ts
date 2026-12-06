@@ -60,9 +60,9 @@ export function paintAct7(g:Stage,b:Clock,row:Shot,table:Record<string,Shot>):Po
   // its own entry, so two different equations don't occupy the same pixels.
   if(b.frame<29 && paint!==lineage){
     const enter=ease((b.frame-7)/21);
-    for(const m of g.items)if(m.kind==='text'){
+    for(const m of g.items)if(m.kind==='text'||m.kind==='tex'){
       m.a*=enter;
-      if(/\p{Script=Han}/u.test(m.value))m.rise=Math.min(m.rise,enter);
+      if(m.kind==='text'&&/\p{Script=Han}/u.test(m.value))m.rise=Math.min(m.rise,enter);
     }
   }
   return paint===homecoming?[g.pose,endTitle(g,b).pose]:[g.pose];

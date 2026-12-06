@@ -34,7 +34,7 @@ export function bills(g:Stage,b:Clock) {
   }
   anchor(g,'计算','Compute FLOPs',554,166,42,unroll,'center',P.gold);
   anchor(g,'搬运','HBM Traffic',1366,166,42,unroll,'center',P.lightCyan);
-  txt(g,'a × b + c',554,495,38,P.white,unroll,'center','formula');
+  g.tex('a \\times b + c',554,495,38,'formula',{color:P.white,a:unroll,align:'center'});
   txt(g,'HBM  ⇄  SM',1366,495,37,P.white,unroll);
   // The tilted beam lives below both meters. Its endpoint loads move with the beam.
   const dy=(r-l)*68;const y=691;
@@ -86,13 +86,13 @@ export function prefill(g:Stage,b:Clock){
   txt(g,'X [B, N, d]',x+w/2,650,34,P.lightCyan,1,'center','formula');
   // Shazeer (2019), §2.3.1. BN² is per head, not the entire logits tensor.
   txt(g,'FLOPs',1118,198,27,P.gold,1,'left');
-  txt(g,'O(B N d²)',1118,265,58,P.white,.22+.78*ops,'left','formula');
+  g.tex('O(B N d^2)',1118,265,56,'formula',{color:P.white,a:.22+.78*ops,align:'left'});
   txt(g,'HBM',1118,380,27,P.lightCyan,.28+.72*mem,'left');
-  txt(g,'O(BNd + H·BN² + d²)',1118,441,44,P.white,mem,'left','formula');
-  txt(g,'BN² / head',1118,510,29,P.lightCyan,heads*(1-div),'left','formula');
-  txt(g,'k = d/H,   N ≤ d',1395,510,29,P.white,div,'left','formula');
+  g.tex('O(B N d + H \\cdot B N^2 + d^2)',1118,441,40,'formula',{color:P.white,a:mem,align:'left'});
+  g.tex('B N^2 / \\text{head}',1118,510,29,'formula',{color:P.lightCyan,a:heads*(1-div),align:'left'});
+  g.tex('k = d/H,\\quad N \\le d',1395,510,29,'formula',{color:P.white,a:div,align:'left'});
   line(g,1118,565,1678,565,P.axis,1.5,.3+.7*weights);
   txt(g,'Bytes / FLOP',1118,635,28,P.lightCyan,div,'left');
-  txt(g,'O(1/k + 1/(BN))',1118,719,55,P.white,div,'left','formula');
+  g.tex('O\\!\\left(\\frac{1}{k} + \\frac{1}{BN}\\right)',1118,722,46,'formula',{color:P.white,a:div,align:'left'});
   roofline(g,635,776,333,149,on(b,'saturated',55),.50+.5*ops);
 }

@@ -78,7 +78,7 @@ export function roofline(g:Stage,b:Clock) {
   packets(g,x1+8,x2-8,365,b,b.row.cues.stream,P.coral,traffic);
   packets(g,x2-8,x1+8,482,b,b.row.cues.stream,P.coral,traffic);
   txt(g,'x',550,332,30,P.lightCyan,mat);
-  txt(g,'μ, σ²',550,441,31,P.coral,F(b,'mean'));
+  g.tex('\\mu,\\, \\sigma^2',550,441,30,'formula',{color:P.coral,a:F(b,'mean')});
   term(g,'片上复用','On-chip reuse',553,733,33,reuse*(1-norm),'center',P.green,reuse);
   term(g,'等待访存','Memory stall',553,733,33,idle,'center',P.coral,idle);
 
@@ -101,7 +101,7 @@ export function roofline(g:Stage,b:Clock) {
   g.line([xN,cy-4,xN,yN],P.coral,1.6,norm*.9,false,true,true);
   g.dot(xN,yN,10,P.coral,norm,true);
   txt(g,'LayerNorm · 3.5',xN+22,yN+20,29,P.coral,norm,'left');
-  txt(g,'P = min(Pmax, B × I)',1090,797,28,P.white,F(b,'intensity')*(1-.55*norm),'left');
+  g.tex('P = \\min(P_{\\max},\\, B \\times I)',1090,797,27,'formula',{color:P.white,a:F(b,'intensity')*(1-.55*norm),align:'left'});
 }
 
 export function reductions(g:Stage,b:Clock) {
@@ -130,19 +130,25 @@ export function reductions(g:Stage,b:Clock) {
     block(g,[x,y,w,84],label,col,context*a,31);
     if(step>0)bar(g,x,y-12,w*step,7,col,context);
   }
+  function jobTex(x:number,y:number,w:number,latex:string,col:string,step:number,context:number,sz=28){
+    const a=.23+.77*step;
+    g.glass([x,y,w,84],col,context*a);
+    g.tex(latex,x+w/2,y+42,sz,'formula',{color:P.white,a:context*a});
+    if(step>0)bar(g,x,y-12,w*step,7,col,context);
+  }
   const aLN=mix(1,.53,one);
-  job(360,yLN,220,'Σxᵢ / d',P.coral,mean,aLN);
-  job(676,yLN,298,'Σ(xᵢ − μ)² / d',P.coral,variance,aLN);
+  jobTex(360,yLN,220,'\\frac{1}{d}\\sum x_i',P.coral,mean,aLN,26);
+  jobTex(676,yLN,298,'\\frac{1}{d}\\sum (x_i - \\mu)^2',P.coral,variance,aLN,25);
   job(1051,yLN,162,'+ β',P.orange,beta,aLN);
   g.path([[579,yLN-20],[579,249],[672,249],[672,yLN-17]],P.gold,2,mean*(1-.55*one),true);
-  txt(g,'μ',626,223,32,P.gold,mean*(1-.55*one));
+  g.tex('\\mu',626,223,32,'formula',{color:P.gold,a:mean*(1-.55*one)});
   packets(g,left+8,347,yLN+43,b,b.row.cues.mean,P.lightCyan,mean*(1-.7*one),102);
   packets(g,981,1042,yLN+43,b,b.row.cues.beta,P.coral,beta*(1-.7*one),118);
   const y=yRMS;
-  job(360,y,373,'r² = Σxᵢ² / d',P.green,F(b,'squares',90),.45+.55*one);
+  jobTex(360,y,373,'r^2 = \\frac{1}{d}\\sum x_i^2',P.green,F(b,'squares',90),.45+.55*one,26);
   job(863,y,219,'⊙ γ',P.green,gamma,.45+.55*one);
   g.line([798,y+24,798,y-20],P.green,1.4,one);
-  txt(g,'x / √(r² + ε)',798,y-40,24,P.green,one);
+  g.tex('\\frac{x}{\\sqrt{r^2 + \\varepsilon}}',798,y-44,24,'formula',{color:P.green,a:one});
   packets(g,743,852,y+43,b,b.row.cues.squares,P.green,one,112);
   packets(g,1093,right-13,y+43,b,b.row.cues.gamma,P.green,gamma,112);
   g.line([1428,215,1428,711],P.axis,1.3,.75,false,true);

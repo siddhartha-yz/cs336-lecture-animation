@@ -81,9 +81,9 @@ export function shares(g:Stage,b:Clock){
     if(sample>0){
       const step=phase(b,'small',55),r=phase(b,'roller',60);
       for(let j=0;j<4;j++)grid(g,x+38,barTop+40+27*j,j+1,1,26*(j+1),24,P.cyan,sample*(.64+.24*step));
-      label(g,'QKᵀ',x+202,barTop+98,38,P.lightCyan,sample,'left','formula');
+      g.tex('Q K^\\top',x+202,barTop+98,38,'formula',{color:P.lightCyan,a:sample,align:'left'});
       grid(g,x+38,barTop+261,5,3,129,90,P.orange,sample*(.62+.26*r));
-      label(g,'xW',x+202,barTop+308,38,P.orange,sample,'left','formula');
+      g.tex('x W',x+202,barTop+308,38,'formula',{color:P.orange,a:sample,align:'left'});
     }
     if(fill>0){
       const h=frac*barH*fill, blue=barH*fill-h;

@@ -25,7 +25,7 @@ function trade(g:Stage,pos:number,ask:number,ctx:number,emb:number,head:number,t
     g.line([xx,122,xx,146],P.white,2);type(g,''+(256+i),xx,174,25,1,i===k?P.gold:P.white);
   }
   g.dot(340+202*pos,133,11,P.gold,1,true);
-  math(g,'V → 10⁶ ?',R,133,49,ask,P.gold,'right');
+  g.tex('V \\to 10^6 \\; ?',R,133,48,'formula',{color:P.gold,a:ask,align:'right'});
   term(g,'序列压缩 · Shorter L',L,236,34);
   math(g,'L = '+tape.length,960,236,40,1,P.green,'right');
   let ix=0;
@@ -49,8 +49,8 @@ function trade(g:Stage,pos:number,ask:number,ctx:number,emb:number,head:number,t
       matrix(g,759+i*44,y,42*a,4*h,1,4,P.purple,.78+.20*head);
     }
   }
-  math(g,'V × D',L+w/2,799,43,1,P.cyan);
-  math(g,'D × V',757,799,43,1,P.purple);
+  g.tex('V \\times D',L+w/2,799,43,'formula',{color:P.cyan,a:1,align:'center'});
+  g.tex('D \\times V',757,799,43,'formula',{color:P.purple,a:1,align:'center'});
   const counts=new Map<string,number>();
   tape.forEach(s=>counts.set(s,1+(counts.get(s)??0)));
   const freqs=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'en'));
@@ -183,7 +183,7 @@ function newTable(g:Stage,x:number,col:string,b:Clock,side:number){
     g.line([xx,startY,xx,569],P.gold,1.7,1-mean,false,true);
     g.dot(xx,mix(startY,569,mean),5,P.gold);
   }
-  math(g,append?'(V + k) × D':'V × D',x+w/2,796,41,1,append?P.gold:P.white);
+  g.tex(append?'(V + k) \\times D':'V \\times D',x+w/2,796,40,'formula',{color:append?P.gold:P.white,a:1,align:'center'});
 }
 export function surgery(g:Stage,b:Clock){
   const f=b.frame,c=b.row.cues;
@@ -205,9 +205,8 @@ export function surgery(g:Stage,b:Clock){
   const a=hit(b,'hidden'),lock=hit(b,'fixed'),active=hit(b,'append'),tagKeys=['chat','tool','vision'];
   const x1=538,x2=1261,w=nCols*colW;
   term(g,'词表手术 · Vocab Surgery',L,112,40);
-  for(const [x,name,col] of [[x1,'emb',P.cyan],[x2,'head',P.purple]] as const){
-    math(g,'W',x+w/2-22,165,56,1,col);
-    math(g,name,x+w/2+10,184,27,1,col,'left');
+  for(const [x,name,col] of [[x1,'\\mathrm{emb}',P.cyan],[x2,'\\mathrm{head}',P.purple]] as const){
+    g.tex(`W_{${name}}`,x+w/2,168,50,'formula',{color:col,a:1,align:'center'});
   }
   type(g,'logits = h @ W_head.T',R,111,27,hit(b,'head'),P.purple,'right');
   newTable(g,x1,P.cyan,b,0);newTable(g,x2,P.purple,b,1);
@@ -239,6 +238,6 @@ export function surgery(g:Stage,b:Clock){
   }
   if(f>=c.mean){
     term(g,'均值初值 · Mean Init',mid,608,26,hit(b,'mean'),P.gold,'center');
-    math(g,'μ = Σᵢ wᵢ / V',mid,666,36,hit(b,'mean'),P.gold);
+    g.tex('\\mu = \\frac{1}{V} \\sum_i w_i',mid,670,34,'formula',{color:P.gold,a:hit(b,'mean'),align:'center'});
   }
 }

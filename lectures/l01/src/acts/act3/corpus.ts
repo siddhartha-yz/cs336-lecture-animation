@@ -43,7 +43,7 @@ export const evaluation:Painter=(g,b)=>{
     }
     label(g,labels[j],x+82,693,32,colors[j],a*(.42+.58*right),'center');
   }
-  math(g,'PPL = exp(−mean log p)',l+41,407,31,P.white,a*at(b,'ppl',25)*(1-right));
+  g.tex('\\operatorname{PPL} = \\exp(-\\operatorname{mean}\\log p)',l+41,407,30,'formula',{color:P.white,a:a*at(b,'ppl',25)*(1-right),align:'left'});
 };
 
 const crawlCode=['urls = get_common_crawl_urls()[:3]','documents = list(read_common_crawl(urls[1], limit=300))',
@@ -179,7 +179,7 @@ export const refinery:Painter=(g,b)=>{
     const widths=[.69-.22*w,.19+.10*w,.12+.12*w],inks=[P.blue,P.purple,P.gold],keys=['web','math','code'];
     let x=347;
     widths.forEach((f,i)=>{g.data([x,634,width*f,42],inks[i],t);label(g,keys[i],x+f*width/2,730,30,inks[i],t,'center');x+=f*width;});
-    math(g,'Σ wᵢ = 1',1308,656,45,P.white,t);
+    g.tex('\\sum w_i = 1',1308,656,42,'formula',{color:P.white,a:t,align:'left'});
   }else{
     code(g,'raw   C ~ 6*N*D',295,623,30,P.white,t);
     arrow(g,315,657,315,705,P.green,t,true);

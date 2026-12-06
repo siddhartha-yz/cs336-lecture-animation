@@ -50,8 +50,8 @@ function cost(g:Stage,v:Cost){
   type(g,'the cat in the hat',L,721,36,v.toy,P.white,'left');
   math(g,'18 B',L+475,721,39,v.toy,P.lightCyan);
   term(g,'全量重扫 · Full Rescans',L,784,36,1-v.toy*.70,P.coral);
-  math(g,'≈ 5 × 10¹⁴ ops',1406,756,56,v.ops,P.gold);
-  math(g,'O(N × M)',767,724,45,v.ops,P.white);
+  g.tex('\\approx 5 \\times 10^{14}\\text{ ops}',1406,756,52,'formula',{color:P.gold,a:v.ops,align:'center'});
+  g.tex('O(N \\times M)',767,724,44,'formula',{color:P.white,a:v.ops,align:'center'});
   math(g,'?',959,791,92,v.ask,P.gold);
 }
 export function bottleneck(g:Stage,b:Clock){

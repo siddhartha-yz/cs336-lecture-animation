@@ -10,17 +10,17 @@ export const squareMatmul: Painter=(g,b)=>{
   const xs=[197,403,609], y=292, sz=139;
   text(g,'搬运 · HBM traffic',198,144,40,P.lightCyan,open);
   text(g,'乘加 · Tensor Cores',1003,144,40,P.gold,open);
-  eq(g,'N × N · BF16',749,188,30,P.white,matrices,'right');
+  g.tex('N \\times N \\;\\cdot\\; \\text{BF16}',749,188,30,'formula',{color:P.white,a:matrices,align:'right'});
   const arrays=[['X',P.cyan,'read1'],['W',P.purple,'read2'],['Y',P.green,'write']] as const;
   for(let i=0;i<3;i++){
     const [letter,c,cue]=arrays[i], x=xs[i], a=on(b,cue,18);
     eq(g,letter,x+sz/2,239,43,c,open,'center');
     grid(g,[x,y,sz,sz],5,5,c,open*(.19+.70*a));
-    eq(g,'2N²',x+sz/2,y+sz+48,31,P.white,a,'center');
+    g.tex('2N^2',x+sz/2,y+sz+48,31,'formula',{color:P.white,a,align:'center'});
   }
   eq(g,'×',370,360,36,P.white,matrices,'center');eq(g,'=',578,360,36,P.white,matrices,'center');
   bracket(g,xs[0],xs[2]+sz,527,-14,P.lightCyan,bytes);
-  eq(g,'6N² bytes',471,588,49,P.lightCyan,bytes,'center');
+  g.tex('6N^2\\text{ bytes}',471,588,48,'formula',{color:P.lightCyan,a:bytes,align:'center'});
   const xx=1005, yy=265, box=190;
   // Fix one index k: every entry of Y receives one FMA. Sweep the same plane N times.
   grid(g,[xx,yy,box,box],6,6,P.gold,open*(.18+.45*work));
@@ -30,11 +30,11 @@ export const squareMatmul: Painter=(g,b)=>{
     g.data([xx,yy+strip*box/6,box*currentCol,box/6],P.gold,work*.92);
   }
   grid(g,[xx,yy,box,box],6,6,P.green,above*.93);
-  eq(g,'N² FMA',1240,298,42,P.white,work);
-  eq(g,'k = 1 … N',1240,386,37,P.gold,work);
+  g.tex('N^2\\text{ FMA}',1240,298,42,'formula',{color:P.white,a:work,align:'left'});
+  g.tex('k = 1 \\dots N',1240,386,37,'formula',{color:P.gold,a:work,align:'left'});
   rule(g,xx,527,1574,527,P.gold,2,work);
-  eq(g,'2N³ FLOPs',1288,588,49,P.gold,work,'center');
-  eq(g,'AI = N / 3',962,668,47,P.white,ai,'center');
+  g.tex('2N^3\\text{ FLOPs}',1288,588,48,'formula',{color:P.gold,a:work,align:'center'});
+  g.tex('\\text{AI} = \\frac{N}{3}',962,664,42,'formula',{color:P.white,a:ai,align:'center'});
   const x0=250, x1=1639, lineY=759, X=(n:number)=>mix(x0,x1,n/1024);
   rule(g,x0,lineY,x1,lineY,P.axis,3,open);
   for(let j=0;j<=8;j++)tick(g,X(j*128),lineY,13,P.axis,open);

@@ -42,7 +42,7 @@ export function twins(g:Stage,b:Clock){
     g.line([1258,y,1303,y],c,2.4,a,true,true);
   const scale=at(b,'scale',16);
   glass(g,[1318,660,345,70],P.purple,scale);
-  label(g,'x ≈ s × q',1490,693,39,P.white,scale,'center','formula');
+  g.tex('x \\approx s \\times q',1490,693,39,'formula',{color:P.white,a:scale,align:'center'});
   label(g,'张量缩放 · Per-tensor scale',1318,780,28,P.purple,scale);
   if(spec>0)g.line([214,312,214+984*spec,312],P.bg,1.7,paper*.9);
 }
@@ -76,7 +76,7 @@ export function micro(g:Stage,b:Clock){
   label(g,'四位浮点 · NVFP4',233,120,46,P.white,at(b,'format',16));
   label(g,'E2M1   /   4 bits',234,183,30,P.lightCyan,bits);
   [P.white,P.gold,P.gold,P.lightCyan].forEach((ink,i)=>block(g,[508+i*37,166,35,35],ink,bits));
-  label(g,'2⁴ = 16',696,183,32,P.white,at(b,'patterns',15),'left','formula');
+  g.tex('2^4 = 16',696,183,32,'formula',{color:P.white,a:at(b,'patterns',15),align:'left'});
   label(g,'Nemotron-3 Super',1689,122,38,P.gold,model,'right');
   label(g,'FP4 pretraining',1689,174,28,P.white,at(b,'train',16),'right');
   const y=mix(415,300,compact);fp4NumberLine(g,b,y,compact);
@@ -89,7 +89,7 @@ export function micro(g:Stage,b:Clock){
   g.path([[954,y+73],[954,529],[782,572]],P.lightCyan,1.5,detail,true);
   g.path([[966,y+73],[966,529],[1138,572]],P.gold,1.5,detail,true);
   label(g,'分块微缩放 · Block microscaling',234,436,34,P.white,blocksIn);
-  label(g,'w ≈ S × s × q    (S = 1)',1687,436,35,P.purple,scales,'right','formula');
+  g.tex('w \\approx S \\times s \\times q \\quad (S = 1)',1687,436,34,'formula',{color:P.purple,a:scales,align:'right'});
   for(let j=0;j<4;j++){
     // Transformer Engine NVFP4: E4M3 block scale, FP32 tensor scale S (fixed at one here).
     // The slider snaps to genuine E4M3 levels, not arbitrary hundredths between them.
@@ -128,7 +128,7 @@ export function oneBit(g:Stage,b:Clock){
     glass(g,[x,y,143,50],P.green,a);
     code(g,signed(weights[i],3),x+71.5,y+25,24,a,'center');
   }
-  label(g,'sign(W)',540,462,35,P.white,Math.max(.24,q),'center','formula');
+  g.tex('\\operatorname{sign}(W)',540,462,35,'formula',{color:P.white,a:Math.max(.24,q),align:'center'});
   for(let col=0;col<4;col++){
     const x=315+147*col,X=388+98*col;
     trace(g,[[x,394],[x,412],[mix(x,X,.3),438]],clamp(frozen*2),P.green,.69,1.6);
@@ -143,7 +143,7 @@ export function oneBit(g:Stage,b:Clock){
   // A discontinuous quantizer, not a fabricated frontier training-loss trace.
   // Infinitesimal changes near zero can flip the output by two.
   const x=1044,w=603,mid=x+w/2,y0=461,dy=91;
-  label(g,'sign(w)',x,234,35,P.white,Math.max(.38,split),'left','formula');
+  g.tex('\\operatorname{sign}(w)',x,234,35,'formula',{color:P.white,a:Math.max(.38,split),align:'left'});
   g.line([x,y0,x+w+15,y0],P.axis,1.6,.9,true,true);g.line([mid,y0+153,mid,y0-157],P.axis,1.6,.9,true,true);
   label(g,'w',x+w+31,y0,28,P.white,1,'left','formula');
   const qa=.30+.70*q;
@@ -196,12 +196,12 @@ export function partition(g:Stage,b:Clock){
   label(g,'BF16 · autocast     /     FP8 · Transformer Engine',212,801,26,P.white,fast);
   // Autocast routes ops. Optimizer state is kept separately and receives its own gradient path.
   const sx=1024,rx=1666;
-  const decl=[['Softmax','exp(x − max x)',soft],['RMSNorm','mean(x²)',norm],['AdamW','m, v',opt]] as const;
+  const decl=[['Softmax','\\exp(x - \\max x)',soft],['RMSNorm','\\operatorname{mean}(x^2)',norm],['AdamW','m,\\; v',opt]] as const;
   for(let i=0;i<decl.length;i++){
     const [op,expr,a]=decl[i],y=409+i*132,opac=.23+.77*a;
     glass(g,[sx,y,rx-sx,81],P.gold,opac);
     label(g,op,sx+24,y+39,34,P.white,opac);
-    label(g,expr,rx-24,y+40,33,P.white,opac,'right','formula');
+    g.tex(expr,rx-24,y+40,33,'formula',{color:P.white,a:opac,align:'right'});
   }
   trace(g,[[764,674],[886,674],[886,714],[1012,714]],opt,P.green,1,2.3,4);
   label(g,'归约与状态 · Reductions & states',sx,801,28,P.gold,full);

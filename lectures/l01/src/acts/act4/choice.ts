@@ -10,7 +10,7 @@ export function choose(g:Stage,b:Clock):Pose[]{
   summary.camera(mix(1,.78,lift),0,0,[960,0]);
   const sy=mix(137,68,lift), opacity=intro*(1-.82*lift);
   term(summary,'分词 · Tokenizer',left,sy,32,opacity);
-  math(summary,'|V|',972,sy,37,opacity);
+  summary.tex('|V|',972,sy,37,'formula',{color:P.white,a:opacity,align:'center'});
   math(summary,'B/token',1516,sy,35,opacity);
   const rows=[
     ['字符 · Character','149,813','1.54',P.purple],
@@ -53,7 +53,7 @@ export function choose(g:Stage,b:Clock):Pose[]{
     term(g,'字节底座 · Byte base',lx,309,31,a,P.lightCyan,'center');
     term(g,'序列长度 · Sequence length',rx,309,31,a,P.gold,'center');
     math(g,'256',lx-51,400,79,a,P.lightCyan);
-    math(g,'→ V',lx+108,397,63,a*at(b,'target'),P.lightCyan);
+    g.tex('\\to V',lx+108,397,60,'formula',{color:P.lightCyan,a:a*at(b,'target'),align:'center'});
     math(g,'L = '+(add2>=.68?1:add1>=.68?2:3),rx,400,78,a,P.gold);
 
     g.line([lx,ly,rx,ry],P.white,6,a,false,true);
@@ -87,7 +87,7 @@ export function choose(g:Stage,b:Clock):Pose[]{
       mono(g,s,x,y+24,29,a*(1-contracting));
     });
     math(g,'?',cx,409,90,a*at(b,'ask',22),P.gold);
-    term(g,'自适应合并 · Adaptive merge',cx,842,28,a*at(b,'merge'),P.gold,'center');
+    term(g,'自适应合并 · Adaptive merge',cx,486,28,a*at(b,'merge'),P.gold,'center');
   }
   return [summary.pose,g.pose];
 }

@@ -57,10 +57,10 @@ export function highway(g:Stage,b:Clock){
     formula(g,post?'J(LN)':'J = I',x+93,803,40,post?.38+.62*fallback:showI,post?P.coral:P.green);
   }
   text(g,'直通项 · Skip path',1635,377,24,P.green,showI);
-  formula(g,'∂L / ∂x',1635,447,39,back);
+  g.tex('\\frac{\\partial \\mathcal{L}}{\\partial x}',1635,447,36,'formula',{color:P.white,a:back});
   // Sequential direct-path Jacobian factors, not measured training data.
   g.line([1507,503,1763,503],P.axis,1.4,back,false,true);
-  formula(g,'I · I · I = I',1635,555,31,showI,P.white);
+  g.tex('I \\cdot I \\cdot I = I',1635,555,31,'formula',{color:P.white,a:showI});
 }
 
 const gradientY=(logNorm:number)=>596-95*logNorm;

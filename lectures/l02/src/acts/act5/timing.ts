@@ -40,25 +40,25 @@ export const contraction: Painter=(g,b)=>{
   text(g,'一格点积 · Dot product',176,607,30,P.white,dot);
   const xx=1050;
   text(g,'运算计数 · FLOPs',xx,211,32,P.white,open);
-  eq(g,'B K',xx,333,67,P.green,yOn*away(b,'mul'));
-  eq(g,'B K × D',xx,333,58,P.white,on(b,'mul',12)*away(b,'add',10));
-  eq(g,'B K (2D − 1)',xx,333,58,P.white,on(b,'add',12)*away(b,'total'));
+  g.tex('B K',xx,333,62,'formula',{color:P.green,a:yOn*away(b,'mul'),align:'left'});
+  g.tex('B K \\times D',xx,333,56,'formula',{color:P.white,a:on(b,'mul',12)*away(b,'add',10),align:'left'});
+  g.tex('B K (2D - 1)',xx,333,56,'formula',{color:P.white,a:on(b,'add',12)*away(b,'total'),align:'left'});
   eq(g,'D mul',xx,411,35,P.white,on(b,'mul',12)*away(b,'fma'));
   eq(g,'+  (D − 1) add',xx+126,411,35,P.white,on(b,'add',12)*away(b,'fma'));
   eq(g,'FMA:   1 mul  +  1 add',xx,411,35,P.gold,fma);
-  eq(g,'2 B D K FLOPs',xx,329,66,P.green,total);
+  g.tex('2 B D K\\text{ FLOPs}',xx,329,60,'formula',{color:P.green,a:total,align:'left'});
   // Couple the factors to the highlighted cells: work within a dot, then D·K weights.
   bracket(g,xx+116,xx+334,372,-10,P.gold,on(b,'add')*away(b,'total'));
   bracket(g,xx+127,xx+248,372,-10,P.purple,total);
   const tiny=on(b,'elem')*away(b,'tokens');
   text(g,'Elementwise',xx,544,30,P.white,tiny);
-  eq(g,'O(BK)',1605,543,31,P.white,tiny,'right');
+  g.tex('O(B K)',1605,543,31,'formula',{color:P.white,a:tiny,align:'right'});
   rule(g,xx,585,1620,585,P.axis,1.4,tiny);rule(g,xx,585,xx+20,585,P.gold,3,tiny);
   const toks=on(b,'tokens'), par=on(b,'params');
   eq(g,'B = tokens',xx,528,34,P.cyan,toks);
   eq(g,'D K = params',xx,591,34,P.purple,par);
   eq(g,'2 × tokens × params',xx,674,42,P.white,par);
-  eq(g,'Forward ≈ 2ND',xx,780,57,P.gold,on(b,'nd',13));
+  g.tex('\\text{Forward} \\approx 2 N D',xx,780,54,'formula',{color:P.gold,a:on(b,'nd',13),align:'left'});
 };
 
 export const gpuTiming: Painter=(g,b)=>{
@@ -86,9 +86,9 @@ export const gpuTiming: Painter=(g,b)=>{
     g.path([[xx-9,197],[xx,207],[xx+9,197]],P.gold,3,a,true);
   }
   bracket(g,x,end,497,-13,P.gold,after);
-  eq(g,'Δt',1060,529,34,P.gold,after,'center');
+  g.tex('\\Delta t',1060,529,34,'formula',{color:P.gold,a:after,align:'center'});
   const real=on(b,'realized'), peak=on(b,'peak'), mfu=on(b,'mfu');
-  eq(g,'FLOPs / Δt',202,633,39,P.white,real);
+  g.tex('\\text{FLOPs} / \\Delta t',202,633,38,'formula',{color:P.white,a:real,align:'left'});
   eq(g,'÷',449,632,38,P.white,peak);
   eq(g,'Dense peak',501,633,36,P.gold,peak);
   eq(g,'= MFU',752,633,40,P.green,mfu);
@@ -109,7 +109,7 @@ export const race: Painter=(g,b)=>{
   const open=on(b,'open'), vec=on(b,'vector'), bench=on(b,'bench'), rv=on(b,'relu'), gv=on(b,'gelu');
   const start=927, end=1642, memoryTime=between(b,'race','finish'), finish=on(b,'finish',12);
   text(g,'激活函数 · Activations',199,134,43,P.white,open);
-  eq(g,'N = 10⁶    BF16    H100',1691,137,34,P.lightCyan,vec,'right');
+  g.tex('N = 10^6 \\quad \\text{BF16} \\quad \\text{H100}',1691,137,33,'formula',{color:P.lightCyan,a:vec,align:'right'});
   const ys=[361,633];
   for(let r=0;r<2;r++){
     const yy=ys[r], who=r===0?'ReLU':'GELU', color=r===0?P.cyan:P.purple, a=r===0?rv:gv;
@@ -121,7 +121,7 @@ export const race: Painter=(g,b)=>{
     });
     g.path(pts,color,4,.24*open+.76*a,true);
     text(g,who,216,yy-91,36,color,a);
-    eq(g,r===0?'max(x, 0)':'x Φ(x)',cx,yy+112,31,P.white,a,'center');
+    g.tex(r===0?'\\max(x, 0)':'x\\,\\Phi(x)',cx,yy+112,31,'formula',{color:P.white,a,align:'center'});
     const count=r===0?1:20, ar=r===0?on(b,'one',12):on(b,'twenty',14);
     for(let j=0;j<count;j++){
       const f=clamp(ar*count-j);
