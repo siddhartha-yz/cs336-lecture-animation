@@ -177,10 +177,7 @@ export function batching(g:Stage,b:Clock) {
       bead(g,x,y,4.5,P.cyan,a*on(b,'remember'));
     }
   }
-  ink(g,'z[b] =',225,795,35,pair,'left',P.white,'formula');
-  ink(g,'∑',353,795,40,pair,'center',P.white,'formula');
-  ink(g,'d',353,837,21,pair,'center',P.white,'formula');
-  ink(g,'u[b, d] v[b, d]',396,795,35,pair,'left',P.white,'formula');
+  g.tex('z[b] = \\sum_{d} u[b, d]\\, v[b, d]',225,802,32,'formula',{a:pair,align:'left',color:P.white,write:on(b,'pair',42)});
   ink(g,'埋下注意力瓶颈伏笔 · Attention Bottleneck Ahead',1694,795,31,
     warn,'right');
   g.rect([1360,615,334,102],P.gold,2.7,on(b,'bottleneck',9),true);

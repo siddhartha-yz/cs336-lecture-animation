@@ -197,10 +197,10 @@ export function capacityWall(g:Stage, b:Clock) {
   const [wall]=xy(lastBatch), [,asym]=point(p,0,ceiling);
   g.line([wall,p.bottom,wall,asym+3],P.coral,2.3,on(b,'brakes'),false,true,true);
   g.line([p.left,asym,p.right,asym],P.gold,2,1,false,true,true);
-  ink(g,'β / C ≈ 3,994 tok/s',p.right,asym-42,27,1,P.gold,'right');
+  g.tex('\\frac{\\beta}{C} \\approx 3{,}994\\,\\text{tok/s}',p.right,asym-44,24,'formula',{color:P.gold,align:'right'});
   ink(g,'Extrapolation',1283,423,24,extrapolate,P.white,'left');
-  ink(g,'t(256) ≈ '+millis(256).toFixed(1)+' ms',1283,480,30,on(b,'latency'),P.white,'left');
-  ink(g,'R(256) ≈ 3,562 tok/s',1283,544,30,on(b,'rate'),P.lightCyan,'left');
+  g.tex('t(256) \\approx '+millis(256).toFixed(1)+'\\,\\text{ms}',1283,480,28,'formula',{a:on(b,'latency'),color:P.white,align:'left'});
+  g.tex('R(256) \\approx 3{,}562\\,\\text{tok/s}',1283,544,28,'formula',{a:on(b,'rate'),color:P.lightCyan,align:'left'});
   ink(g,'B',p.right+23,658,26,1,P.white,'left');
   // This miniature is detached from the calibrated plot. B200 has no quoted capacity here.
   const bigger=on(b,'b200');

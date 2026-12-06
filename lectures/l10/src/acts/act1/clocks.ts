@@ -88,7 +88,7 @@ export function firstToken(g:Stage,b:Clock) {
   ink(g,'首词元等待延迟 · Time to First Token (TTFT)',225,115,34,
     metric*until(b,'interactive'),'left');
   ink(g,'Request clock',1693,116,32,.55+.45*on(b,'fast'),'right');
-  ink(g,'TTFT = t₁ − t₀',t0+330,206,53,on(b,'ttft'),'center',P.white,'formula');
+  g.tex('\\text{TTFT} = t_1 - t_0',t0+330,206,46,'formula',{a:on(b,'ttft'),color:P.white,write:on(b,'ttft',42)});
   ink(g,'seconds',t1,208,27,on(b,'ttft'),'right');
   // The moving right jaw is locked to the leading edge of the first readable token.
   g.line([t0,255,t0,285],P.gold,2.2,metric,false,true);
@@ -99,8 +99,8 @@ export function firstToken(g:Stage,b:Clock) {
   ruler(g,t0,end,axis,50,.68+.32*defined);
   bead(g,t0,axis,9,P.cyan,.65+.35*on(b,'query'));
   bead(g,cursor,axis,6,P.gold,sent);
-  ink(g,'t₀',t0,539,34,.7+.3*sent,'center',P.cyan,'formula');
-  ink(g,'t₁',t1,539,34,first,'center',P.green,'formula');
+  g.tex('t_0',t0,539,32,'formula',{a:.7+.3*sent,color:P.cyan});
+  g.tex('t_1',t1,539,32,'formula',{a:first,color:P.green});
   ink(g,'Query sent',t0,592,29,.55+.45*sent);
   g.rect([355,334,596,99],P.coral,1.6,.42+.58*on(b,'wait'),true,true);
   // The moving jaw uses the upper channel while the blank-screen legend stays below it.

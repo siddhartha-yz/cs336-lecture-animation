@@ -45,7 +45,7 @@ export function prefillAxes(g: Stage, b: Clock) {
       g.data([xx, yy, full / 8 - 5, h / 4 - 6], c, .86 * a * opacity * focus);
     }
     const result = i ? on(b, 'alone') : on(b, 'longProduct');
-    ink(g, i ? 'I ≈ B' : 'I ≈ B · S', x + 473, 369, 49, result, c);
+    g.tex(i ? 'I \\approx B' : 'I \\approx B \\cdot S', x + 473, 369, 44, 'formula', {a: result, color: c, write: i ? on(b, 'alone', 42) : on(b, 'longProduct', 42)});
     g.path([[x - 11, y], [x - 20, y], [x - 20, y + h], [x - 11, y + h]], c, 1.8, 1, true);
   }
   const lx = 1636, low = 464, high = 263;
@@ -157,8 +157,8 @@ export function batchQuestion(g: Stage, b: Clock) {
     // distance from zero is < 1/512 of the ruler, independent of the slider.
     const intensity = i ? historyLength / (historyLength + 1) : batch;
     ruler(g, x, x + w, 496, 512, intensity, c, read, on(b, 'cross'));
-    ink(g, i ? 'I = S/(S+1) < 1' : 'I ≈ B', i ? x + w : x + 198, 566, 30,
-      i ? fixed : on(b, 'linear'), c, i ? 'right' : 'center');
+    g.tex(i ? 'I = \\frac{S}{S+1} < 1' : 'I \\approx B', i ? x + w : x + 198, 568, 26, 'formula',
+      {a: i ? fixed : on(b, 'linear'), color: c, align: i ? 'right' : 'center', write: i ? on(b, 'below', 42) : 1});
     if (i) ink(g, '< 1', x + 64, 457, 27, on(b, 'vanish'), P.coral);
   }
   const box: [number, number, number, number] = [294, 643, 1332, 123];

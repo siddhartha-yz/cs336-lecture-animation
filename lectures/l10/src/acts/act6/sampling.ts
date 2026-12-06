@@ -28,16 +28,16 @@ export function acceptRatio(g: Stage, b: Clock) {
   const fx = 271.5 + 3 * focus * 153;
   g.line([271.5, 260, 730.5, 260], P.gold, 1.4, .65 * walk, false, true);
   pin(g, fx, 260, P.gold, walk, 5.5);
-  ink(g, 'q(x) / p(x)', 1696, 115, 40, ratio * before(b, 'min'), 'right', P.gold);
+  g.tex('\\frac{q(x)}{p(x)}', 1696, 115, 32, 'formula', {a: ratio * before(b, 'min'), align: 'right', color: P.gold});
   anchor(g, '接受率取 1 与比值小 · α(x) = min(1, q(x)/p(x))', 1696, 115, 33, rule, 'right');
-  ink(g, 'p(x) > 0', 1015, 211, 37, draft);
-  ink(g, 'u ~ Uniform(0, 1)', 1696, 211, 34, on(b, 'prob'), 'right');
+  g.tex('p(x) > 0', 1015, 211, 34, 'formula', {a: draft, align: 'left', color: P.white});
+  g.tex('u \\sim \\operatorname{Uniform}(0, 1)', 1696, 211, 30, 'formula', {a: on(b, 'prob'), align: 'right', color: P.white});
   const chosen = on(b, 'target'), ruleOn = on(b, 'rule');
   const top = 334, base = 634;
   for (const [i, mass] of [masses[1], masses[0]].entries()) {
     const x = i ? 995 : 219;
     const caseOn = i ? less : on(b, 'higher');
-    ink(g, i ? 'q(x) < p(x)' : 'q(x) ≥ p(x)', x, 296, 32, caseOn);
+    g.tex(i ? 'q(x) < p(x)' : 'q(x) \\ge p(x)', x, 296, 30, 'formula', {a: caseOn, align: 'left', color: P.white});
     g.line([x + 20, base, x + 20, top], P.axis, 1.7, 1, true, true);
     g.line([x + 20, base, x + 295, base], P.axis, 1.7, 1, true, true);
     for (let j = 0; j <= 4; j++) {
@@ -48,10 +48,10 @@ export function acceptRatio(g: Stage, b: Clock) {
       const bx = x + 66 + j * 112, h = (base - top - 8) * v, color = j ? P.gold : P.cyan;
       g.rect([bx, base - h, 65, h], color, 1.5, mix(.4, .9, j ? chosen : draft), true);
       tile(g, [bx, base - h, 65, h], color, j ? ratio : draft);
-      ink(g, j ? 'q(x)' : 'p(x)', bx + 32.5, base + 49, 30, 1, 'center', color);
+      g.tex(j ? 'q(x)' : 'p(x)', bx + 32.5, base + 49, 28, 'formula', {color});
     }
     const rx = x + 341, w = i ? 351 : 313, yy = 500, alpha = Math.min(1, mass.q / mass.p);
-    ink(g, i ? 'α = q(x) / p(x)' : 'α = 1', rx + w / 2, 381, 37, caseOn, 'center');
+    g.tex(i ? '\\alpha = \\frac{q(x)}{p(x)}' : '\\alpha = 1', rx + w / 2, 381, 30, 'formula', {a: caseOn, color: P.white, write: caseOn});
     g.rect([rx, yy - 32, w, 31], P.white, 1.4, mix(.4, .8, ruleOn), true);
     tile(g, [rx, yy - 32, w * alpha, 31], P.green, caseOn);
     if (alpha < 1) tile(g, [rx + w * alpha, yy - 32, w * (1 - alpha), 31], P.coral, less);
@@ -64,8 +64,8 @@ export function acceptRatio(g: Stage, b: Clock) {
       const trial = on(b, 'partial', 42);
       pin(g, rx + w * alpha * .50, yy - 16, P.white, trial, 6);
       pin(g, rx + w * (alpha + (1 - alpha) * .50), yy - 16, P.white, trial, 6);
-      ink(g, 'u ≤ α', rx + w * .24, 594, 29, trial, 'center', P.green);
-      ink(g, 'u > α', rx + w * .76, 594, 29, trial, 'center', P.coral);
+      g.tex('u \\le \\alpha', rx + w * .24, 594, 28, 'formula', {a: trial, color: P.green});
+      g.tex('u > \\alpha', rx + w * .76, 594, 28, 'formula', {a: trial, color: P.coral});
       ink(g, 'Accept', rx + w * .24, 649, 28, trial, 'center');
       ink(g, 'Reject', rx + w * .76, 649, 28, trial, 'center');
     } else {
@@ -74,7 +74,7 @@ export function acceptRatio(g: Stage, b: Clock) {
     }
   }
   anchor(g, '目标更看好必放行 · q ≥ p ⇒ Always Accept', 219, 777, 31, certain);
-  ink(g, 'p(x) α(x) = min(p(x), q(x))', 1697, 777, 33, on(b, 'partial'), 'right');
+  g.tex('p(x)\\,\\alpha(x) = \\min(p(x),\\, q(x))', 1697, 777, 30, 'formula', {a: on(b, 'partial'), align: 'right', color: P.white, write: on(b, 'partial', 42)});
 }
 
 export function positiveResidual(g: Stage, b: Clock) {
@@ -112,12 +112,9 @@ export function positiveResidual(g: Stage, b: Clock) {
     ink(g, i ? 'q > p' : 'p > q', x + w / 2, 285, 27, reject, 'center', i ? P.green : P.coral);
   }
   // The numerator is a mass, the denominator sums it over the vocabulary.
-  ink(g, 'r(y) =', lx, 696, 42, norm);
-  ink(g, 'max(q(y) − p(y), 0)', 606, 647, 35, norm, 'center');
-  g.line([403, 696, 809, 696], P.white, 2.3, norm, false, true);
-  ink(g, 'Σᵥ max(q(v) − p(v), 0)', 606, 743, 34, norm, 'center');
-  ink(g, 'r(A) = ' + leftovers[0] / total, 357, 811, 29, on(b, 'zero'), 'center');
-  ink(g, 'r(B) = ' + leftovers[1] / total, 680, 811, 29, positive, 'center', P.green);
+  g.tex('r(y) = \\frac{\\max(q(y) - p(y),\\, 0)}{\\sum_{v} \\max(q(v) - p(v),\\, 0)}', lx, 696, 30, 'formula', {a: norm, align: 'left', color: P.white, write: on(b, 'norm', 42)});
+  g.tex('r(A) = ' + leftovers[0] / total, 357, 811, 28, 'formula', {a: on(b, 'zero'), color: P.white});
+  g.tex('r(B) = ' + leftovers[1] / total, 680, 811, 28, 'formula', {a: positive, color: P.green});
 
   const right = 1698, tape = 978, step = 140, w = 102;
   ink(g, 'All K pass', tape, 207, 29, all);

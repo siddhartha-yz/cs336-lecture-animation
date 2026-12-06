@@ -196,10 +196,10 @@ export function cacheSlot(g: Stage, b: Clock) {
       g.line([box[0]+16, y+43, box[0]+16, y+43-h], P.bg, 2.7, lit);
     }
   }
-  ink(g, 'B × S × L × K × 2H', 1378, 564, 44, pair);
+  g.tex('B \\times S \\times L \\times K \\times 2H', 1378, 564, 38, 'formula', {a: pair, color: P.white, write: pair});
   const clean = on(b, 'eliminated');
   g.path([[251, 690], [267, 707], [304, 661]], P.green, 4.2, clean, true);
-  ink(g, 'O(T³)', 411, 687, 54, on(b, 'cubic'), P.green);
+  g.tex('O(T^3)', 411, 687, 46, 'formula', {a: on(b, 'cubic'), color: P.green});
   anchor(g, '消灭三次方重算 · Eliminates O(T³)', 242, 781, 30, clean);
 
   const bankLeft = 834, bankTop = 651, p = 105, slot = 89, settled = 7;

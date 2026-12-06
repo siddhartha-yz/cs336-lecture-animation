@@ -47,8 +47,8 @@ export function stepTime(g:Stage, b:Clock) {
   anchor(g,'延迟随批量线性变差','Latency Rises Linearly',229,771,28,on(b,'linear')*before(b,'token'));
   const right=1693;
   glass(g,[1006,550,687,103],P.gold);
-  ink(g,'β = 3.35 TB/s',1350,602,40,on(b,'bandwidth'));
-  ink(g,'t(B) = (W + B·C) / β',1350,722,34,on(b,'equation'));
+  g.tex('\\beta = 3.35\\,\\text{TB/s}',1350,602,36,'formula',{a:on(b,'bandwidth'),color:P.white});
+  g.tex('t(B) = \\frac{W + B \\cdot C}{\\beta}',1350,722,30,'formula',{a:on(b,'equation'),color:P.white,write:on(b,'equation',42)});
   anchor(g,'每步每人仅得一词','1 Token / User / Step',1006,150,29,on(b,'token'));
   // Every lane emits on the same step boundary. Only the distance between boundaries changes.
   const start=1193, gap=millis(batch)*14.5, receive=on(b,'token');
@@ -71,12 +71,12 @@ export function throughput(g:Stage, b:Clock) {
   anchor(g,'整机吞吐 B 除步时','Throughput R = B / t',227,151,33,on(b,'throughput')*before(b,'asymptote'));
   // One output per lane feeds the numerator. The numerator B is also the divisor of W.
   glass(g,[228,216,595,101],P.blue);
-  ink(g,'R = B / t',625,267,47,ratio);
+  g.tex('R = \\frac{B}{t}',625,267,38,'formula',{a:ratio,color:P.white});
   const x=462,y=462;
-  ink(g,'R =',289,y,48,ratio);
-  ink(g,'β',618,y-46,46,rearrange,P.gold);
-  g.line([x,y,774,y],P.white,2.4,rearrange,false,true);
-  ink(g,'W / B  +  C',618,y+49,37,on(b,'denominator'));
+  g.tex('R = \\frac{\\textcolor{'+P.gold+'}{\\beta}}{W / B + C}',565,y,38,'formula',{a:rearrange*on(b,'denominator'),color:P.white,write:on(b,'denominator',42)});
+  g.tex('R =',289,y,42,'formula',{a:ratio*(1-rearrange*on(b,'denominator')),color:P.white});
+  g.tex('\\beta',618,y-46,42,'formula',{a:rearrange*(1-on(b,'denominator')),color:P.gold});
+  g.line([x,y,774,y],P.white,2.4,rearrange*(1-on(b,'denominator')),false,true);
   for(let i=0;i<4;i++){
     const yy=236+i*20, arrival=travel(b,'tokens','simultaneous');
     g.line([249,yy,358,yy],P.blue,1.6,1,false,true);

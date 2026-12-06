@@ -121,8 +121,8 @@ export function workloads(g:Stage,b:Clock) {
         if(j<2)g.line([xx+205,yy,xx+232,yy],col,2,a,true);
       }
     }else if(i===1){
-      ink(g,'return',x0+6,yy,28,a,'left',P.green,'sample');
-      ink(g,'next_token',x0+139,yy,28,a,'left',P.white,'sample');
+      g.text('return',x0+6,yy,28,'sample',{a,align:'left',color:P.green,font:'mono'});
+      g.text('next_token',x0+139,yy,28,'sample',{a,align:'left',color:P.white,font:'mono'});
       for(let j=0;j<11;j++)tile(g,[x0+364+j*32,yy-12,22,24],col,lit*ramp(b.frame,b.row.cues.code+j*3,16));
     }else if(i===2){
       const points:Point[]=[[x0,yy],[1110,yy],[1150,yy-19],[1328,yy-19],[1370,yy],[1680,yy]];

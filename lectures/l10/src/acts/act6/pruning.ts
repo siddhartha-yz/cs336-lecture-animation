@@ -158,9 +158,9 @@ export function foldBias(g: Stage, b: Clock) {
     ink(g, '100', prompts[i], cy + 70, 25, on(b, 'hundred'), 'center');
   }
   glass(g, [218, 208, 300, 112], P.gold);
-  ink(g, 'μ = 100', 368, 264, 42, mean, 'center');
+  g.tex('\\mu = 100', 368, 264, 38, 'formula', {a: mean, color: P.white});
   glass(g, [1281, 208, 414, 112], P.green);
-  ink(g, 'σ² = 0', 1488, 264, 45, variance, 'center');
+  g.tex('\\sigma^2 = 0', 1488, 264, 40, 'formula', {a: variance, color: P.white});
   ink(g, 'No input discrimination', 1695, 366, 26, on(b, 'distinguish'), 'right');
   const inspect = between(b, 'inspect', 'fold');
   signal(g, [[prompts[0], cy], [prompts[3], cy]], inspect, P.white, before(b, 'fold'), 10);

@@ -67,7 +67,7 @@ export function hardwareBalance(g: Stage, b: Clock) {
     mix(.22, 1, Math.max(.58*on(b, 'balance'), divide)), false, true);
   for (const [i, y] of [309, 507].entries()) {
     const unit = i ? rate : on(b, 'peak');
-    ink(g, '· s⁻¹', 1599, y, 43, unit);
+    g.tex('\\cdot\\,\\text{s}^{-1}', 1599, y, 36, 'formula', {a: unit, color: P.white});
     g.line([1556, y+29, 1641, y-29], P.coral, 3.2, divide);
   }
   anchor(g, '硬件平衡线 295 · Balance ≈ 295 FLOP/byte', 1690, 609, 27, result, 'right');
@@ -129,15 +129,16 @@ export function oneRow(g: Stage, b: Clock) {
     g.rect([xx, yy, 33, 15], P.lightCyan, 1.2, mix(.58, .28, idle), true);
   }
   g.data([coreX, coreY, 33 * 100 / balance, 15], P.gold, .86 * idle);
-  ink(g, 'I / 295.22 ≈ ' + (100/balance).toFixed(2) + '%', 1466, 516, 33, idle, P.gold);
+  g.tex('\\frac{I}{295.22} \\approx ' + (100/balance).toFixed(2) + '\\%', 1466, 516, 27, 'formula', {a: idle, color: P.gold});
   anchor(g, '张量核心大片闲置 · Tensor Cores Starved', 1690, 585, 28,
     on(b, 'cores'), 'right');
 
   g.line([left, axisY, right, axisY], P.axis, 2, 1, true, true);
-  for (const [v, label] of [[1, '1'], [10, '10'], [100, '100'], [1000, '10³'], [10000, '10⁴']] as const) {
+  for (const [v, label] of [[1, '1'], [10, '10'], [100, '100'], [1000, '10^3'], [10000, '10^4']] as const) {
     const xx = logX(v);
     g.line([xx, axisY-9, xx, axisY+12], P.white, 1.6, .85);
-    ink(g, label, xx, 763, 25);
+    if (label.includes('^')) g.tex(label, xx, 763, 24, 'formula', {color: P.white});
+    else ink(g, label, xx, 763, 25);
     for (let i = 2; i <= 9 && logX(i*v) < right-10; i++)
       g.line([logX(i*v), axisY, logX(i*v), axisY+6], P.axis, 1.3);
   }

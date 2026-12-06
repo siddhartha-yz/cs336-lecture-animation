@@ -1,14 +1,10 @@
 import {Clock, Stage, P, between, bracket, ease, flow, glass, ink, mix, on, packet,
   tensor, until, type Bounds, type Color, type Point} from './geometry';
+import {texWithGloss} from '../../instruments';
 
-// Latin Modern's 36px W and 20px indices. Put the shape after the index,
-// leaving the same 24px of whitespace for all three projection names.
 function weightName(g: Stage, cx: number, y: number, name: 'up' | 'gate' | 'down', a: number) {
-  const indexWidth = {up: 23, gate: 37, down: 47}[name];
-  const left = cx - (40 + indexWidth + 24 + 78) / 2;
-  ink(g, 'W', left, y, 36, a, P.white, 'left');
-  ink(g, name, left + 40, y + 13, 20, a, P.white, 'left');
-  ink(g, name === 'down' ? '[F, D]' : '[D, F]', left + 40 + indexWidth + 24, y, 30, a, P.white, 'left');
+  const shape = name === 'down' ? '[F, D]' : '[D, F]';
+  g.tex(`W_{\\text{${name}}}\\,${shape}`, cx, y, 28, 'formula', {a, color: P.white});
 }
 
 export function projections(g: Stage, b: Clock) {
@@ -129,10 +125,10 @@ export function byteLedger(g: Stage, b: Clock) {
 
 export function weightLimit(g: Stage, b: Clock) {
   const small = on(b, 'smaller'), dominant = between(b, 'mass', 'swamp');
-  ink(g, 'BT ≪ D, F', 226, 162, 48, small, P.gold, 'left');
+  g.tex('BT \\ll D, F', 226, 162, 42, 'formula', {a: small, color: P.gold, align: 'left', write: on(b, 'smaller', 42)});
   ink(g, '大权重项主导分母 · 6DF Swamps Activations', 226, 246, 29,
     on(b, 'weights') * until(b, 'users'), P.white, 'left');
-  ink(g, '4BTD + 4BTF  ≪  6DF', 226, 246, 34, on(b, 'users'), P.white, 'left');
+  g.tex('4BTD + 4BTF \\ll 6DF', 226, 246, 30, 'formula', {a: on(b, 'users'), color: P.white, align: 'left'});
   const x = 228, w = 684, top = 313, h = 214;
   // Divide all three areas by 6DF. Their widths are then proportional to
   // 2BT/(3F), 2BT/(3D), 1. Increasing D and F contracts only the activations.
@@ -151,8 +147,8 @@ export function weightLimit(g: Stage, b: Clock) {
     ink(g, row.total, key + 46, 598, 28, 1, P.white, 'left');
   }
   bracket(g, x, x + w, 650, P.white);
-  ink(g, '4BTD + 4BTF + 6DF', x, 708, 37, until(b, 'divide'), P.white, 'left');
-  ink(g, '4BTD + 4BTF + 6DF  ≈  6DF', x, 708, 37, on(b, 'divide'), P.white, 'left');
+  g.tex('4BTD + 4BTF + 6DF', x, 708, 33, 'formula', {a: until(b, 'divide'), color: P.white, align: 'left'});
+  g.tex('4BTD + 4BTF + 6DF \\approx 6DF', x, 708, 33, 'formula', {a: on(b, 'divide'), color: P.white, align: 'left'});
 
   const users = on(b, 'users'), reuse = on(b, 'reuse');
   ink(g, '跨用户跨词元复用 · Shared Across Users', 1677, 162, 29, users, P.white, 'right');
@@ -180,8 +176,6 @@ export function weightLimit(g: Stage, b: Clock) {
   ink(g, 'B · T', mix(1507, 1383, shift), mix(numerator, bar, shift), 51,
     on(b, 'swamp'), P.gold);
   const answer = on(b, 'product');
-  ink(g, '前馈强度化简为 BT · I', 1206, 763, 28, answer, P.white, 'left');
-  ink(g, 'MLP', 1505, 775, 20, answer, P.white, 'left');
-  ink(g, '≈ B · T', 1570, 763, 28, answer, P.white, 'left');
+  texWithGloss(g, '前馈强度化简为 BT ·', 'I_{\\text{MLP}} \\approx B \\cdot T', 1438, 763, 28, {a: answer, texColor: P.gold, glossColor: P.white, gap: 12});
   g.line([1201, 477, mix(1201, 1516, reuse), 477], P.green, 2.3, reuse);
 }

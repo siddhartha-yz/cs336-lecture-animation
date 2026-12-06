@@ -70,7 +70,7 @@ export function rerunPrefix(g: Stage, b: Clock) {
     }
     ink(g, String(i+1), x+26, 703, 22);
   }
-  ink(g, 'Σ t² = O(T³)', 1477, 279, 43, on(b, 'cubed'), P.coral);
+  g.tex('\\sum t^2 = O(T^3)', 1477, 279, 38, 'formula', {a: on(b, 'cubed'), color: P.coral, write: on(b, 'cubed', 42)});
   anchor(g, '累计飙升至三次方 · O(T³) Total Compute', 1695, 793, 30, on(b, 'cubed'), 'right');
 }
 

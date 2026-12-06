@@ -49,14 +49,14 @@ export function threeRectangles(g: Stage, b: Clock) {
   g.line([1300, 408, 1616, 408], P.white, 2, units);
   ink(g, 'byte', 1458, 480, 48, units, P.lightCyan);
   ink(g, '[I] = FLOP/byte', 1458, 653, 38, on(b, 'unit') * units);
-  ink(g, 'B = D = F = n', 1454, 263, 44, square);
+  g.tex('B = D = F = n', 1454, 263, 38, 'formula', {a: square, color: P.white});
   for (const [i, color] of [P.cyan, P.green, P.gold].entries()) {
     const side = mix(94, 110, thin), x = 1290 + i * 152;
     matrix(g, [x-side/2, 412-side/2, side, side], 4, 4, color, 1, square);
-    ink(g, 'n²', x, 513, 31, on(b, 'side'), color);
+    g.tex('n^2', x, 513, 30, 'formula', {a: on(b, 'side'), color});
   }
-  ink(g, 'n³ / (3n²)', 1454, 590, 40, square);
-  ink(g, 'I = n / 3', 1454, 679, 56, third, P.gold);
+  g.tex('\\frac{n^3}{3n^2}', 1454, 590, 32, 'formula', {a: square, color: P.white});
+  g.tex('I = \\frac{n}{3}', 1454, 682, 42, 'formula', {a: third, color: P.gold, write: on(b, 'third', 42)});
   anchor(g, '大方阵强度达 n/3 · Square Limit: n / 3', 1690, 766, 29, third, 'right');
 }
 
@@ -81,12 +81,12 @@ export function thinBatch(g: Stage, b: Clock) {
     g.data([237, yy-9, 32, 18], color, .86);
     ink(g, legend[i], 294, yy, 31, 1, color, 'left');
   }
-  ink(g, 'B = D = F', 243, 211, 46, on(b, 'square') * before(b, 'widthD'), P.white, 'left');
-  ink(g, 'D = F = cB', 243, 203, 46, shape, P.white, 'left');
+  g.tex('B = D = F', 243, 211, 40, 'formula', {a: on(b, 'square') * before(b, 'widthD'), color: P.white, align: 'left'});
+  g.tex('D = F = cB', 243, 203, 40, 'formula', {a: shape, color: P.white, align: 'left'});
   bracket(g, left, left+side, top-23, 8, P.green, on(b, 'widthF'));
   anchor(g, '权重面积主导分母 · Weight DF Dominates', 233, 125, 31,
     before(b, 'reuse'));
-  ink(g, 'DF / (BD + DF + BF)', 238, 684, 29, on(b, 'denominator'), P.white, 'left');
+  g.tex('\\frac{DF}{BD + DF + BF}', 238, 684, 27, 'formula', {a: on(b, 'denominator'), color: P.white, align: 'left'});
   ink(g, (100 * c / (c + 2)).toFixed(2) + '%', 809, 683, 39, dominance, P.green, 'right');
 
   const handleX = (v: number) => 265 + 532 * Math.log10(v) / 2;
@@ -101,7 +101,7 @@ export function thinBatch(g: Stage, b: Clock) {
 
   g.line([curveLeft, curveBase, 1694, curveBase], P.axis, 2, 1, true, true);
   g.line([curveLeft, curveBase, curveLeft, 255], P.axis, 2, 1, true, true);
-  ink(g, 'I / B', 997, 207, 36);
+  g.tex('I / B', 997, 207, 34, 'formula', {color: P.white});
   ink(g, 'c', 1685, 687, 28);
   for (const v of [1, 5, 20, 100]) {
     const x = logX(v);
@@ -114,14 +114,14 @@ export function thinBatch(g: Stage, b: Clock) {
     ink(g, label, curveLeft - 34, y, 26, 1, P.white, 'right');
   }
   g.line([curveLeft, curveTop, 1673, curveTop], P.gold, 2, mix(.40, 1, dominance), false, true, true);
-  ink(g, 'I → B', 1658, 273, 39, on(b, 'limit'), P.gold, 'right');
+  g.tex('I \\to B', 1658, 273, 36, 'formula', {a: on(b, 'limit'), color: P.gold, align: 'right'});
   const trace: XY[] = Array.from({length: 65}, (_, i) => {
     const value = Math.exp(Math.log(c) * i / 64);
     return [logX(value), curveY(value)];
   });
   g.path(trace, P.lightCyan, 4, 1, true);
   point(g, logX(c), curveY(c), 9, P.cyan);
-  ink(g, 'I = Bc / (c + 2)', 1400, 524, 43, on(b, 'divide'), P.white);
+  g.tex('I = \\frac{Bc}{c + 2}', 1400, 524, 38, 'formula', {a: on(b, 'divide'), color: P.white, write: on(b, 'divide', 42)});
   anchor(g, '瘦批次极限收敛至 B · Thin-Batch Limit: I ≈ B', 1688, 134, 30,
     on(b, 'limit'), 'right');
   anchor(g, '每字节权重复用 B 次 · Reuse Scales With B', 1688, 774, 31,
