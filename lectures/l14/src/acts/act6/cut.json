@@ -1,0 +1,1638 @@
+{
+  "title": "哪些数据值得再读：从网页过滤、MinHash 去重到混合与后训练",
+  "lecture": 14,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 6,
+  "audioTag": "l14-40m-act6",
+  "scenes": [
+    {
+      "id": "mixtures_to_measure",
+      "kind": "body",
+      "title": "50 个来源的权重",
+      "apparatus": "weight bank",
+      "frames": 2072,
+      "stableFrames": [
+        1015,
+        1937
+      ],
+      "cues": {
+        "cap": 123,
+        "choose": 459,
+        "warehouse": 717,
+        "sources": 861,
+        "weights": 1011,
+        "proportional": 1159,
+        "heuristic": 1304,
+        "manual": 1472,
+        "framework": 1785,
+        "flagship": 1995,
+        "speechEnd": 2072
+      },
+      "beats": [
+        {
+          "cue": "cap",
+          "word": "fifty-epoch",
+          "wordFrame": 123,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "choosing",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warehouse",
+          "word": "warehouse",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sources",
+          "word": "sources",
+          "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proportional",
+          "word": "Proportional",
+          "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heuristic",
+          "word": "heuristic",
+          "wordFrame": 1304,
+          "kind": "highlight"
+        },
+        {
+          "cue": "manual",
+          "word": "manual",
+          "wordFrame": 1472,
+          "kind": "highlight"
+        },
+        {
+          "cue": "framework",
+          "word": "data-driven",
+          "wordFrame": 1785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flagship",
+          "word": "flagship",
+          "wordFrame": 1995,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          15,
+          280,
+          "UniMax 替我们兜住了五十轮狂读的灾难底线，"
+        ],
+        [
+          280,
+          447,
+          "但第六幕要攻克更本源的难题，"
+        ],
+        [
+          447,
+          600,
+          "最初这组最优混合权重究竟该怎么定。"
+        ],
+        [
+          600,
+          889,
+          "当你的现代预训练仓里躺着五十个风格各异的来源时，"
+        ],
+        [
+          889,
+          1135,
+          "摆在眼前的是五十个连续权重待同时敲定。"
+        ],
+        [
+          1135,
+          1457,
+          "按量混合无视质量，靠经验质量分拍权重依旧粗糙，"
+        ],
+        [
+          1457,
+          1681,
+          "而纯靠人脑直觉在五十维空间里盲猜更是捉襟见肘。"
+        ],
+        [
+          1681,
+          1933,
+          "在把重金集群押上旗舰训练之前，"
+        ],
+        [
+          1933,
+          2072,
+          "我们需要一套系统的数据驱动优化框架。"
+        ]
+      ]
+    },
+    {
+      "id": "small_model_swarm",
+      "kind": "body",
+      "title": "小模型的并行试跑",
+      "apparatus": "proxy swarm",
+      "frames": 1920,
+      "stableFrames": [
+        940,
+        1795
+      ],
+      "cues": {
+        "method": 175,
+        "scaling": 607,
+        "proxy": 951,
+        "params": 1024,
+        "swarm": 1236,
+        "candidate": 1449,
+        "finished": 1557,
+        "loss": 1689,
+        "target": 1869,
+        "speechEnd": 1920
+      },
+      "beats": [
+        {
+          "cue": "method",
+          "word": "regression-based",
+          "wordFrame": 175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling laws",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proxy",
+          "word": "proxy scale",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "tens of millions",
+          "wordFrame": 1024,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swarm",
+          "word": "train a swarm",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "candidate",
+          "word": "candidate",
+          "wordFrame": 1449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finished",
+          "word": "Every",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "validation loss",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "evaluation targets",
+          "wordFrame": 1869,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          165,
+          "当今思路最清晰、原理最扎实的方法论，"
+        ],
+        [
+          165,
+          488,
+          "当属以 RegMix 与 Olmix 为代表的回归式数据混合框架。"
+        ],
+        [
+          488,
+          658,
+          "留意它与缩放定律一脉相承的巧思，"
+        ],
+        [
+          658,
+          863,
+          "与其在旗舰大尺度上烧钱试错，"
+        ],
+        [
+          863,
+          1222,
+          "不如先降维到廉价的小代理规模，比如几千万或几亿参数，"
+        ],
+        [
+          1222,
+          1378,
+          "一口气训练出一整群小代理模型，"
+        ],
+        [
+          1378,
+          1536,
+          "每台小模型喂入一组互不相同的候选数据配比。"
+        ],
+        [
+          1536,
+          1659,
+          "每一趟代理试跑收官后，"
+        ],
+        [
+          1659,
+          1920,
+          "都会在选定评测目标上留下一枚实测验证损失或下游分数。"
+        ]
+      ]
+    },
+    {
+      "id": "regression_search",
+      "kind": "body",
+      "title": "在回归曲面上寻优",
+      "apparatus": "loss contours",
+      "frames": 1911,
+      "stableFrames": [
+        936,
+        1786
+      ],
+      "cues": {
+        "table": 225,
+        "observed": 432,
+        "fit": 561,
+        "trees": 759,
+        "predict": 891,
+        "search": 1185,
+        "minimize": 1455,
+        "optimal": 1647,
+        "transfer": 1713,
+        "flagship": 1857,
+        "speechEnd": 1911
+      },
+      "beats": [
+        {
+          "cue": "table",
+          "word": "table",
+          "wordFrame": 225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "observed",
+          "word": "observed",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "Fit",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trees",
+          "word": "gradient-boosted",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predict",
+          "word": "predict",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "search",
+          "word": "optimizing",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minimize",
+          "word": "minimize",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimal",
+          "word": "optimal",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transfer",
+          "word": "hand",
+          "wordFrame": 1713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flagship",
+          "word": "flagship",
+          "wordFrame": 1857,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          134,
+          "等这群小代理模型全部跑完，"
+        ],
+        [
+          134,
+          246,
+          "你手里就攥紧了一张规整的监督数据表，"
+        ],
+        [
+          246,
+          524,
+          "把每一组候选混合权重向量精确映射到实测损失。"
+        ],
+        [
+          524,
+          661,
+          "接着拟合一个极轻量的回归代理模型，"
+        ],
+        [
+          661,
+          868,
+          "例如对数线性模型或梯度提升决策树，"
+        ],
+        [
+          868,
+          1132,
+          "几毫秒就能预测任意新配比的预期损失。"
+        ],
+        [
+          1132,
+          1425,
+          "如此一来，在五十维混合权重空间里寻优几乎不花钱，"
+        ],
+        [
+          1425,
+          1687,
+          "直接最小化这个廉价代理函数挑出理论最优配比，"
+        ],
+        [
+          1687,
+          1911,
+          "再把这组胜出权重原封不动交给巨型旗舰训练。"
+        ]
+      ]
+    },
+    {
+      "id": "choose_the_swarm",
+      "kind": "body",
+      "title": "代理试验的设计",
+      "apparatus": "simplex and tradeoff",
+      "frames": 2144,
+      "stableFrames": [
+        1050,
+        2004
+      ],
+      "cues": {
+        "sample": 387,
+        "distribution": 727,
+        "dirichlet": 969,
+        "regression": 1119,
+        "linear": 1227,
+        "trees": 1347,
+        "size": 1527,
+        "tiny": 1748,
+        "huge": 1969,
+        "speechEnd": 2144
+      },
+      "beats": [
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distribution",
+          "word": "distribution",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dirichlet",
+          "word": "Dirichlet",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regression",
+          "word": "regression",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trees",
+          "word": "boosted",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "size",
+          "wordFrame": 1527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 1748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "huge",
+          "word": "giant",
+          "wordFrame": 1969,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          295,
+          "这套简洁三步曲背后，紧跟着四项极其精细的工程抉择。"
+        ],
+        [
+          295,
+          556,
+          "第一，怎么抽样候选配比去喂代理模型群，"
+        ],
+        [
+          556,
+          768,
+          "既然每份配比本身就是一条概率分布，"
+        ],
+        [
+          768,
+          920,
+          "你就需要一个定义在分布之上的分布，"
+        ],
+        [
+          920,
+          1040,
+          "通常请出狄利克雷分布来抽样。"
+        ],
+        [
+          1040,
+          1173,
+          "第二，敲定回归模型族，"
+        ],
+        [
+          1173,
+          1403,
+          "在对数线性的稳健与提升树的非线性之间做取舍。"
+        ],
+        [
+          1403,
+          1590,
+          "第三，精算代理模型的参数规模，"
+        ],
+        [
+          1590,
+          1729,
+          "在成本与保真度之间走钢丝，"
+        ],
+        [
+          1729,
+          1958,
+          "代理太小恐怕代表不了大模型，"
+        ],
+        [
+          1958,
+          2144,
+          "代理太大又彻底失去了省钱意义。"
+        ]
+      ]
+    },
+    {
+      "id": "code_or_poetry",
+      "kind": "body",
+      "title": "目标指标的盲区",
+      "apparatus": "weight allocation",
+      "frames": 2145,
+      "stableFrames": [
+        1051,
+        2005
+      ],
+      "cues": {
+        "target": 450,
+        "foundation": 630,
+        "code": 930,
+        "optimize": 1080,
+        "starve": 1530,
+        "poem": 1812,
+        "baseline": 1896,
+        "risk": 2070,
+        "speechEnd": 2145
+      },
+      "beats": [
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "foundation",
+          "word": "foundation",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "coding",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimize",
+          "word": "optimization",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "starve",
+          "word": "starved",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "poem",
+          "word": "poem",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "baselines",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "risk",
+          "word": "overfitting",
+          "wordFrame": 2070,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          240,
+          "第四项、或许也是最凶险的抉择，"
+        ],
+        [
+          240,
+          491,
+          "在于挑选回归代理所优化的目标评测指标。"
+        ],
+        [
+          491,
+          681,
+          "预训练的使命是锻造博学全能的通用基础模型，"
+        ],
+        [
+          681,
+          818,
+          "绝不是只刷单科的偏科怪才。"
+        ],
+        [
+          818,
+          998,
+          "要是你的目标损失重度偏向编程评测，"
+        ],
+        [
+          998,
+          1285,
+          "回归优化器自然会老老实实把海量权重猛灌进代码库，"
+        ],
+        [
+          1285,
+          1360,
+          "这毫不意外，"
+        ],
+        [
+          1360,
+          1752,
+          "可等你兴冲冲训完旗舰大模型想让它写首像样的诗时，"
+        ],
+        [
+          1752,
+          1837,
+          "才猛然发现文学语料早被饿瘪了。"
+        ],
+        [
+          1837,
+          1927,
+          "跟不看评测的均匀或按量基线不同，"
+        ],
+        [
+          1927,
+          2145,
+          "指标驱动的混合永远背负着过拟合目标的风险。"
+        ]
+      ]
+    },
+    {
+      "id": "proxy_table",
+      "kind": "body",
+      "title": "Olmix 方法对照",
+      "apparatus": "method table",
+      "frames": 1923,
+      "stableFrames": [
+        942,
+        1798
+      ],
+      "cues": {
+        "paper": 21,
+        "compare": 209,
+        "regmix": 476,
+        "params": 583,
+        "runs": 709,
+        "domains": 841,
+        "trees": 951,
+        "olmix": 1085,
+        "budget": 1321,
+        "m": 1465,
+        "loglin": 1627,
+        "speechEnd": 1923
+      },
+      "beats": [
+        {
+          "cue": "paper",
+          "word": "To",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "Olmix comparison",
+          "wordFrame": 209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regmix",
+          "word": "RegMix",
+          "wordFrame": 476,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "one-million",
+          "wordFrame": 583,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runs",
+          "word": "five hundred",
+          "wordFrame": 709,
+          "kind": "highlight"
+        },
+        {
+          "cue": "domains",
+          "word": "seventeen domains",
+          "wordFrame": 841,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trees",
+          "word": "LightGBM",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olmix",
+          "word": "OlmixBase",
+          "wordFrame": 1085,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "roughly three",
+          "wordFrame": 1321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "m",
+          "word": "where m",
+          "wordFrame": 1465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loglin",
+          "word": "log-linear",
+          "wordFrame": 1627,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          166,
+          "看一眼真实论文里的具体数字，"
+        ],
+        [
+          166,
+          259,
+          "对照 Olmix 方法总表里"
+        ],
+        [
+          259,
+          458,
+          "并列的 RegMix 与 OlmixBase 两行实战参数。"
+        ],
+        [
+          458,
+          675,
+          "RegMix 动用极其袖珍的一百万参数小代理，"
+        ],
+        [
+          675,
+          907,
+          "横跨十七个领域密集跑满五百一十二趟试跑，"
+        ],
+        [
+          907,
+          1064,
+          "用 LightGBM 提升树拟合回归代理。"
+        ],
+        [
+          1064,
+          1261,
+          "OlmixBase 则把代理模型抬升到三千万参数，"
+        ],
+        [
+          1261,
+          1531,
+          "试跑次数精简为领域数 m 加一的三倍左右，"
+        ],
+        [
+          1531,
+          1711,
+          "改用简洁优雅的逐任务对数线性回归，"
+        ],
+        [
+          1711,
+          1923,
+          "直观展现出实战代理设计的百花齐放。"
+        ]
+      ]
+    },
+    {
+      "id": "best_prediction_question",
+      "kind": "question",
+      "title": "旗舰训练前的追问",
+      "apparatus": "extrapolation gaps",
+      "frames": 1569,
+      "stableFrames": [
+        768,
+        1467
+      ],
+      "cues": {
+        "fit": 515,
+        "random": 548,
+        "accuracy": 662,
+        "size": 732,
+        "bet": 924,
+        "flagship": 1014,
+        "recommend": 1255,
+        "question": 1294,
+        "faith": 1435,
+        "speechEnd": 1569
+      },
+      "beats": [
+        {
+          "cue": "fit",
+          "word": "fits",
+          "wordFrame": 515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "random",
+          "word": "random",
+          "wordFrame": 548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "thirty-million-parameter",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bet",
+          "word": "bet",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flagship",
+          "word": "flagship",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recommend",
+          "word": "recommends",
+          "wordFrame": 1255,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "what",
+          "wordFrame": 1294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "faith",
+          "word": "faith",
+          "wordFrame": 1435,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          106,
+          "现在退后一步，"
+        ],
+        [
+          106,
+          405,
+          "换上统计学家挑剔的眼神审视整套回归混合管线。"
+        ],
+        [
+          405,
+          579,
+          "假设在你的三千万参数代理模型群上，"
+        ],
+        [
+          579,
+          878,
+          "回归代理对随机抽出的狄利克雷验证配比拟合得堪称完美。"
+        ],
+        [
+          878,
+          1133,
+          "可就在你准备把价值数百万美元的旗舰 GPU 算力全"
+        ],
+        [
+          1133,
+          1281,
+          "押在代理模型推荐的最优配比之前，"
+        ],
+        [
+          1281,
+          1399,
+          "你其实在不知不觉间跨越了"
+        ],
+        [
+          1399,
+          1569,
+          "哪两道截然不同的外推信仰之跃？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "two_leaps",
+      "kind": "body",
+      "title": "跨越 2 道外推断层",
+      "apparatus": "extrapolation bridges",
+      "frames": 2133,
+      "stableFrames": [
+        1045,
+        1994
+      ],
+      "cues": {
+        "boundary": 55,
+        "typical": 531,
+        "optimize": 665,
+        "edge": 923,
+        "scale": 1197,
+        "winning": 1333,
+        "flagship": 1555,
+        "plot": 1756,
+        "horizon": 1856,
+        "shift": 1934,
+        "speechEnd": 2133
+      },
+      "beats": [
+        {
+          "cue": "boundary",
+          "word": "extreme-point",
+          "wordFrame": 55,
+          "kind": "highlight"
+        },
+        {
+          "cue": "typical",
+          "word": "typical",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimize",
+          "word": "optimizing",
+          "wordFrame": 665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "edge",
+          "word": "boundary",
+          "wordFrame": 923,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scale-transfer",
+          "wordFrame": 1197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "winning",
+          "word": "winning",
+          "wordFrame": 1333,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flagship",
+          "word": "flagship",
+          "wordFrame": 1555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plot",
+          "word": "plot",
+          "wordFrame": 1756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "horizon",
+          "word": "longer",
+          "wordFrame": 1856,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "shift",
+          "wordFrame": 1934,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          316,
+          "第一道信仰之跃发生在代理尺度内部的极值外推，"
+        ],
+        [
+          316,
+          532,
+          "经典泛化理论只保证回归模型在常规"
+        ],
+        [
+          532,
+          734,
+          "随机狄利克雷配比附近预测精准，"
+        ],
+        [
+          734,
+          936,
+          "可优化器寻优时恰恰会把你一路"
+        ],
+        [
+          936,
+          1153,
+          "推向样本稀疏的极端边界配方！"
+        ],
+        [
+          1153,
+          1301,
+          "第二道信仰之跃则是跨规模迁移，"
+        ],
+        [
+          1301,
+          1458,
+          "指望三千万参数小代理选出的最佳"
+        ],
+        [
+          1458,
+          1626,
+          "配比到了万亿词元旗舰大尺上依然最优，"
+        ],
+        [
+          1626,
+          1921,
+          "可第二幕 Michael Ryan 的过滤曲线早已亲手证明，"
+        ],
+        [
+          1921,
+          2133,
+          "训练词元数拉长会剧烈改写最优质量配比。"
+        ]
+      ]
+    },
+    {
+      "id": "proxy_without_scarcity",
+      "kind": "body",
+      "title": "同配比下的稀缺错位",
+      "apparatus": "epoch counters",
+      "frames": 2319,
+      "stableFrames": [
+        1136,
+        2168
+      ],
+      "cues": {
+        "scarcity": 273,
+        "sources": 429,
+        "web": 519,
+        "premium": 735,
+        "proxy": 843,
+        "weight": 1031,
+        "read": 1258,
+        "cheers": 1557,
+        "copy": 1846,
+        "flagship": 1983,
+        "repeat": 2169,
+        "speechEnd": 2319
+      },
+      "beats": [
+        {
+          "cue": "scarcity",
+          "word": "scarcity",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sources",
+          "word": "sources",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "web",
+          "word": "low-quality",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "premium",
+          "word": "high-quality",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proxy",
+          "word": "proxy",
+          "wordFrame": 843,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "ninety",
+          "wordFrame": 1031,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "barely",
+          "wordFrame": 1258,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cheers",
+          "word": "cheers",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy",
+          "word": "Copy",
+          "wordFrame": 1846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flagship",
+          "word": "one-trillion-token",
+          "wordFrame": 1983,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "ninety",
+          "wordFrame": 2169,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          233,
+          "把聚光灯死死打在击碎第二道跃迁的头号元凶上，"
+        ],
+        [
+          233,
+          353,
+          "数据稀缺与重复轮数！"
+        ],
+        [
+          353,
+          797,
+          "回到十万亿低质网页配一百亿精品高质量池的例子。"
+        ],
+        [
+          797,
+          1018,
+          "当迷你代理只跑一百亿总词元时，"
+        ],
+        [
+          1018,
+          1247,
+          "哪怕把九成权重全砸给维基百科或精品池，"
+        ],
+        [
+          1247,
+          1509,
+          "实际也才读了零点九轮，压根没重复过一个词元，"
+        ],
+        [
+          1509,
+          1823,
+          "于是代理模型欢呼精品源太棒了并把权重一路拉爆。"
+        ],
+        [
+          1823,
+          2078,
+          "可你把这组贪婪的九成权重照搬进一万亿词元旗舰长跑，"
+        ],
+        [
+          2078,
+          2319,
+          "模型立刻一头撞上高达九十轮的灾难性过拟合！"
+        ]
+      ]
+    },
+    {
+      "id": "simulate_epoching",
+      "kind": "body",
+      "title": "模拟重复轮数",
+      "apparatus": "scaled reservoirs",
+      "frames": 2755,
+      "stableFrames": [
+        1349,
+        2575
+      ],
+      "cues": {
+        "cap": 291,
+        "simulate": 555,
+        "mirror": 987,
+        "budget": 1227,
+        "factor": 1359,
+        "scale": 1535,
+        "web": 1845,
+        "premium": 1962,
+        "ratio": 2127,
+        "equal": 2271,
+        "scarce": 2571,
+        "balance": 2691,
+        "speechEnd": 2755
+      },
+      "beats": [
+        {
+          "cue": "cap",
+          "word": "caps",
+          "wordFrame": 291,
+          "kind": "highlight"
+        },
+        {
+          "cue": "simulate",
+          "word": "simulate",
+          "wordFrame": 555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mirror",
+          "word": "mirror",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 1227,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "one-hundredth",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "downsample",
+          "wordFrame": 1535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "web",
+          "word": "ten",
+          "wordFrame": 1845,
+          "kind": "highlight"
+        },
+        {
+          "cue": "premium",
+          "word": "ten",
+          "wordFrame": 1962,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio",
+          "wordFrame": 2127,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "equals",
+          "wordFrame": 2271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scarce",
+          "word": "ninety-epoch",
+          "wordFrame": 2571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "balanced",
+          "wordFrame": 2691,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          160,
+          "怎样干脆利落地化解这份跨尺度错位。"
+        ],
+        [
+          160,
+          423,
+          "Olmix 的一招是在优化里直接焊死轮数上限。"
+        ],
+        [
+          423,
+          633,
+          "另一招同样优雅得令人拍案叫绝，叫做模拟重复轮数，"
+        ],
+        [
+          633,
+          899,
+          "精神上与第十一讲的最大更新参数化 μP 异曲同工，"
+        ],
+        [
+          899,
+          1181,
+          "让小实验如实复现大训练的定性生态！"
+        ],
+        [
+          1181,
+          1520,
+          "既然一百亿词元的小试预算是一万亿旗舰长跑的百分之一，"
+        ],
+        [
+          1520,
+          1796,
+          "那就把每个来源的库存也严格同步缩小到百分之一，"
+        ],
+        [
+          1796,
+          2090,
+          "十万亿缩成一千亿、一百亿缩成一亿，"
+        ],
+        [
+          2090,
+          2428,
+          "于是分子分母同乘缩放因子后等效轮数分毫不差，"
+        ],
+        [
+          2428,
+          2659,
+          "逼着小代理亲身尝到九十轮稀缺的苦头，"
+        ],
+        [
+          2659,
+          2755,
+          "乖乖挑出均衡配方！"
+        ]
+      ]
+    },
+    {
+      "id": "rounding_away",
+      "kind": "body",
+      "title": "小来源的取整误差",
+      "apparatus": "sample floor",
+      "frames": 1667,
+      "stableFrames": [
+        816,
+        1558
+      ],
+      "cues": {
+        "rounding": 289,
+        "tiny": 452,
+        "shrink": 529,
+        "integer": 617,
+        "zero": 817,
+        "fix": 1035,
+        "sample": 1143,
+        "warning": 1313,
+        "wrong": 1611,
+        "speechEnd": 1667
+      },
+      "beats": [
+        {
+          "cue": "rounding",
+          "word": "discrete",
+          "wordFrame": 289,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrinks",
+          "wordFrame": 529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "integer",
+          "word": "integer",
+          "wordFrame": 617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fix",
+          "word": "guaranteeing",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sampled",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warning",
+          "word": "warning",
+          "wordFrame": 1313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrong",
+          "word": "wrong",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          193,
+          "教室里两位同学的追问把第六幕打磨得滴水不漏。"
+        ],
+        [
+          193,
+          437,
+          "先看第一位同学敏锐揪出的离散取整死角，"
+        ],
+        [
+          437,
+          604,
+          "如果把一个原本就很袖珍的特色来源同步缩小一百倍，"
+        ],
+        [
+          604,
+          867,
+          "取整之后可能一不小心从本该出现一次变成零次，"
+        ],
+        [
+          867,
+          964,
+          "让代理模型彻底漏掉它，破解起来也不难，"
+        ],
+        [
+          964,
+          1214,
+          "只需设法保证每个有效来源至少真正入选一次。"
+        ],
+        [
+          1214,
+          1335,
+          "同时务必牢记顶层警钟，"
+        ],
+        [
+          1335,
+          1462,
+          "每当你动用优化器死磕某个代理指标时，"
+        ],
+        [
+          1462,
+          1667,
+          "都得时刻提防别把优化目标选歪了。"
+        ]
+      ]
+    },
+    {
+      "id": "domains_inside_web",
+      "kind": "body",
+      "title": "网页库内部的混合",
+      "apparatus": "stratified web grid",
+      "frames": 1783,
+      "stableFrames": [
+        873,
+        1667
+      ],
+      "cues": {
+        "external": 303,
+        "crawl": 531,
+        "systems": 741,
+        "partition": 993,
+        "topics": 1177,
+        "tiers": 1269,
+        "grid": 1371,
+        "cell": 1577,
+        "join": 1707,
+        "speechEnd": 1783
+      },
+      "beats": [
+        {
+          "cue": "external",
+          "word": "separate",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crawl",
+          "word": "Common",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "systems",
+          "word": "Nemotron",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partition",
+          "word": "partition",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topics",
+          "word": "topic",
+          "wordFrame": 1177,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiers",
+          "word": "quality",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grid",
+          "word": "forming",
+          "wordFrame": 1371,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cell",
+          "word": "cell",
+          "wordFrame": 1577,
+          "kind": "highlight"
+        },
+        {
+          "cue": "join",
+          "word": "external",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          189,
+          "紧接着第二位同学抛出了一个极具洞见的妙问，"
+        ],
+        [
+          189,
+          369,
+          "数据混合究竟只能在彼此独立的外部语料库之间做，"
+        ],
+        [
+          369,
+          508,
+          "还是也能把 Common Crawl 这种"
+        ],
+        [
+          508,
+          614,
+          "包罗万象的单一巨库内部切开来混。"
+        ],
+        [
+          614,
+          803,
+          "完全可以，而且 Nemotron、"
+        ],
+        [
+          803,
+          971,
+          "OLMo 和 AI2 的 Web Organizer 正是这么干的！"
+        ],
+        [
+          971,
+          1144,
+          "它们按两条轴把 Common Crawl 自动划成"
+        ],
+        [
+          1144,
+          1255,
+          "一张二维方格网，一轴是主题领域，"
+        ],
+        [
+          1255,
+          1351,
+          "另一轴是质量档位，"
+        ],
+        [
+          1351,
+          1689,
+          "网里的每一个主题乘质量单元格都化作可独立配权的组分，"
+        ],
+        [
+          1689,
+          1783,
+          "再与外部精编来源共同调配。"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1268 @@
+{
+  "title": "哪些数据值得再读：从网页过滤、MinHash 去重到混合与后训练",
+  "lecture": 14,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "l14-40m-act5",
+  "scenes": [
+    {
+      "id": "many_sources",
+      "kind": "body",
+      "title": "混流阀与多源语料仓",
+      "apparatus": "lanes",
+      "frames": 2255,
+      "stableFrames": [
+        1051,
+        1917
+      ],
+      "cues": {
+        "focus": 1011,
+        "speechEnd": 2255,
+        "mixing": 589,
+        "marin": 1011,
+        "web": 1167,
+        "pdf": 1246,
+        "books": 1339,
+        "code": 1393,
+        "pile": 1527,
+        "deciding": 2012
+      },
+      "beats": [
+        {
+          "cue": "mixing",
+          "word": "mixing",
+          "wordFrame": 589,
+          "kind": "highlight"
+        },
+        {
+          "cue": "marin",
+          "word": "Marin",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "web",
+          "word": "Nemotron",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pdf",
+          "word": "FinePDFs",
+          "wordFrame": 1246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "books",
+          "word": "books",
+          "wordFrame": 1339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "code",
+          "wordFrame": 1393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pile",
+          "word": "Pile",
+          "wordFrame": 1527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deciding",
+          "word": "deciding",
+          "wordFrame": 2012,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          14,
+          273,
+          "现在假设每一份独立语料都已经抽好正文、过完滤网、"
+        ],
+        [
+          273,
+          359,
+          "去完重复。"
+        ],
+        [
+          359,
+          664,
+          "第五幕正式迈入下一个关键阶段，数据混合。"
+        ],
+        [
+          664,
+          925,
+          "现代语言模型从不单靠某一份孤立文件开训，"
+        ],
+        [
+          925,
+          1131,
+          "像开源项目 Marin 的词元库存面板里，"
+        ],
+        [
+          1131,
+          1287,
+          "就同时汇集了 Nemotron 网页、FinePDFs、"
+        ],
+        [
+          1287,
+          1462,
+          "机构图书与代码等众多来源。"
+        ],
+        [
+          1462,
+          1580,
+          "回看早年的 The Pile，"
+        ],
+        [
+          1580,
+          1799,
+          "也是把二十二个来源糅进同一轮训练。"
+        ],
+        [
+          1799,
+          1999,
+          "当硬盘上摆满几十座精洗完备的语料仓时，"
+        ],
+        [
+          1999,
+          2255,
+          "敲定把它们混合在一起的精确权重就成了决定性难题。"
+        ]
+      ]
+    },
+    {
+      "id": "weight_not_size",
+      "kind": "body",
+      "title": "概率与磁盘库存",
+      "apparatus": "lanes",
+      "frames": 2027,
+      "stableFrames": [
+        924,
+        1723
+      ],
+      "cues": {
+        "focus": 884,
+        "speechEnd": 2027,
+        "wiki": 441,
+        "crawl": 551,
+        "github": 649,
+        "disk": 1107,
+        "vibes": 1551
+      },
+      "beats": [
+        {
+          "cue": "wiki",
+          "word": "zero point three",
+          "wordFrame": 441,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crawl",
+          "word": "zero point five",
+          "wordFrame": 551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "github",
+          "word": "zero point two",
+          "wordFrame": 649,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disk",
+          "word": "raw inventory",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vibes",
+          "word": "vibes",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          37,
+          105,
+          "从数学上看，"
+        ],
+        [
+          105,
+          192,
+          "一份数据混合配方无非就是定义"
+        ],
+        [
+          192,
+          367,
+          "在各个候选来源上的概率分布，"
+        ],
+        [
+          367,
+          540,
+          "比如在随课三源假设算例里，给维基百科分零点三、"
+        ],
+        [
+          540,
+          853,
+          "Common Crawl 分零点五、GitHub 分零点二。"
+        ],
+        [
+          853,
+          948,
+          "立刻就能看出，"
+        ],
+        [
+          948,
+          1203,
+          "训练采样权重与硬盘上的原始库存大小完全是两码事。"
+        ],
+        [
+          1203,
+          1409,
+          "要是追问各大实验室实战里到底靠什么定下这串权重数字，"
+        ],
+        [
+          1409,
+          1744,
+          "大实话是很多时候纯靠直觉手感，凭工程经验手动拨调，"
+        ],
+        [
+          1744,
+          2027,
+          "哪怕跑过算法建议，开训前也常常忍不住再手工微调几下。"
+        ]
+      ]
+    },
+    {
+      "id": "equal_sources",
+      "kind": "body",
+      "title": "不同库存，相同机会",
+      "apparatus": "lanes",
+      "frames": 1875,
+      "stableFrames": [
+        875,
+        1594
+      ],
+      "cues": {
+        "focus": 835,
+        "speechEnd": 1875,
+        "uniform": 345,
+        "niche": 1095,
+        "quality": 1405,
+        "small": 1535,
+        "large": 1779
+      },
+      "beats": [
+        {
+          "cue": "uniform",
+          "word": "uniform",
+          "wordFrame": 345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "niche",
+          "word": "tiny",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "quality",
+          "wordFrame": 1405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "ten-million-token",
+          "wordFrame": 1535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "ten-trillion-token",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          40,
+          254,
+          "如果不靠拍脑袋，改用最朴素的基线法则又会怎样。"
+        ],
+        [
+          254,
+          653,
+          "最直白的基线是均匀抽样，不管各来源体量相差多少，"
+        ],
+        [
+          653,
+          747,
+          "一律分配完全相等的权重，"
+        ],
+        [
+          747,
+          863,
+          "每抽一块训练数据都平等轮询各个领域。"
+        ],
+        [
+          863,
+          1242,
+          "均匀抽样透明清爽，能保证再小的垂直宝库也不会被埋没，"
+        ],
+        [
+          1242,
+          1474,
+          "可它对各来源在质量与体量上的悬殊差距视而不见，"
+        ],
+        [
+          1474,
+          1639,
+          "等于把一个区区千万词元的小文件夹"
+        ],
+        [
+          1639,
+          1875,
+          "和十万亿词元的网页海洋摆在了同一起跑线上。"
+        ]
+      ]
+    },
+    {
+      "id": "by_inventory",
+      "kind": "body",
+      "title": "库存如何分走算力",
+      "apparatus": "lanes",
+      "frames": 1758,
+      "stableFrames": [
+        835,
+        1494
+      ],
+      "cues": {
+        "focus": 795,
+        "speechEnd": 1758,
+        "small": 663,
+        "colossal": 1057,
+        "mediocre": 1117,
+        "budget": 1741
+      },
+      "beats": [
+        {
+          "cue": "small",
+          "word": "tiny",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "colossal",
+          "word": "colossal",
+          "wordFrame": 1057,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mediocre",
+          "word": "mediocre",
+          "wordFrame": 1117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 1741,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          184,
+          "第二种听起来颇有道理的基线是按库存比例混合，"
+        ],
+        [
+          184,
+          445,
+          "每个来源的抽样权重严格正比于它在硬盘上的词元总数。"
+        ],
+        [
+          445,
+          616,
+          "体量越大的数据集自然分到越多训练步数，"
+        ],
+        [
+          616,
+          779,
+          "绝不会把小文件夹反复刷爆。"
+        ],
+        [
+          779,
+          974,
+          "然而按量混合立刻撞上了相反的陷阱，"
+        ],
+        [
+          974,
+          1194,
+          "一旦你的语料仓里躺着一片质量平平的巨型网页海洋，"
+        ],
+        [
+          1194,
+          1417,
+          "旁边只放着体量小得多的精选代码、教材与论文，"
+        ],
+        [
+          1417,
+          1521,
+          "按比例抽样就会"
+        ],
+        [
+          1521,
+          1758,
+          "让那片低质海洋瞬间吞掉你绝大部分宝贵算力。"
+        ]
+      ]
+    },
+    {
+      "id": "incomparable_text",
+      "kind": "body",
+      "title": "通用能力的来源",
+      "apparatus": "lanes",
+      "frames": 1715,
+      "stableFrames": [
+        803,
+        1458
+      ],
+      "cues": {
+        "focus": 763,
+        "speechEnd": 1715,
+        "diversity": 673,
+        "physics": 901,
+        "python": 1071,
+        "novel": 1165,
+        "balanced": 1473
+      },
+      "beats": [
+        {
+          "cue": "diversity",
+          "word": "diversity",
+          "wordFrame": 673,
+          "kind": "highlight"
+        },
+        {
+          "cue": "physics",
+          "word": "physics",
+          "wordFrame": 901,
+          "kind": "highlight"
+        },
+        {
+          "cue": "python",
+          "word": "Python",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "novel",
+          "word": "novel",
+          "wordFrame": 1165,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balanced",
+          "word": "balanced",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          200,
+          "顺着直觉往下想，你自然会把更高权重倾斜给高质量来源。"
+        ],
+        [
+          200,
+          387,
+          "可先慢着，有两道结构性铁律拦着你，"
+        ],
+        [
+          387,
+          531,
+          "绝不能把全部权重孤注一掷"
+        ],
+        [
+          531,
+          609,
+          "押在某一个看似最干净的来源上。"
+        ],
+        [
+          609,
+          793,
+          "第一是跨领域多样性与不可比性，"
+        ],
+        [
+          793,
+          993,
+          "你根本没法硬说一篇物理论文严格"
+        ],
+        [
+          993,
+          1186,
+          "比一段 Python 代码或一部经典文学更有质量，"
+        ],
+        [
+          1186,
+          1339,
+          "它们滋养的是彼此不可替代的不同能力。"
+        ],
+        [
+          1339,
+          1563,
+          "一台全能通用模型需要营养均衡的杂食食谱，"
+        ],
+        [
+          1563,
+          1715,
+          "绝不能偏食到只剩单一文体。"
+        ]
+      ]
+    },
+    {
+      "id": "finite_shelves",
+      "kind": "body",
+      "title": "有限货架的回卷",
+      "apparatus": "lanes",
+      "frames": 1440,
+      "stableFrames": [
+        691,
+        1224
+      ],
+      "cues": {
+        "focus": 651,
+        "speechEnd": 1440,
+        "push": 813,
+        "shelfEnd": 1161,
+        "forcing": 1203,
+        "same": 1341,
+        "epoch": 1425
+      },
+      "beats": [
+        {
+          "cue": "push",
+          "word": "push",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shelfEnd",
+          "word": "shelf",
+          "wordFrame": 1161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forcing",
+          "word": "forcing",
+          "wordFrame": 1203,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "epoch",
+          "word": "epoch",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          15,
+          157,
+          "第二道结构性现实甚至更为尖锐，"
+        ],
+        [
+          157,
+          314,
+          "货架上每一个真实数据来源都是有限的。"
+        ],
+        [
+          314,
+          565,
+          "它不像合成随机器那样能无穷无尽吐出崭新样本，"
+        ],
+        [
+          565,
+          669,
+          "任何一份精雕细琢的高质量宝库，"
+        ],
+        [
+          669,
+          799,
+          "里面装着的词元总数都是锁死的。"
+        ],
+        [
+          799,
+          987,
+          "一旦你给小来源分配的混合权重相对于总训练预算过高，"
+        ],
+        [
+          987,
+          1189,
+          "数据加载器转眼就会把货架上所有不重复词元吃干抹净，"
+        ],
+        [
+          1189,
+          1440,
+          "被迫掉头一轮又一轮反复重读一字不差的旧文档。"
+        ]
+      ]
+    },
+    {
+      "id": "half_each",
+      "kind": "question",
+      "title": "小高质源会被读上多少轮？",
+      "apparatus": "lanes",
+      "frames": 2074,
+      "stableFrames": [
+        981,
+        1763
+      ],
+      "cues": {
+        "focus": 941,
+        "speechEnd": 2074,
+        "low": 469,
+        "high": 729,
+        "split": 941,
+        "budget": 1275,
+        "how": 1809
+      },
+      "beats": [
+        {
+          "cue": "low",
+          "word": "ten",
+          "wordFrame": 469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "ten",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "fifty-fifty",
+          "wordFrame": 941,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "one-trillion-token",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "how",
+          "word": "how",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          186,
+          "咱们直接在黑板上把这笔有限货架的账算个水落石出。"
+        ],
+        [
+          186,
+          324,
+          "假设你手里只有两个来源，"
+        ],
+        [
+          324,
+          590,
+          "一个是体量高达十万亿词元的低质网页池，"
+        ],
+        [
+          590,
+          848,
+          "另一个是仅存一百亿词元的精品高质量池。"
+        ],
+        [
+          848,
+          1076,
+          "你决定采用朴素的五五开均匀混合，高低质量各占一半，"
+        ],
+        [
+          1076,
+          1423,
+          "并启动一轮总读入量为一万亿词元的训练，"
+        ],
+        [
+          1423,
+          1639,
+          "总读入量按所有训练步累计处理的词元计算。"
+        ],
+        [
+          1639,
+          1796,
+          "在这份看似平平无奇的五五开配方下，"
+        ],
+        [
+          1796,
+          2074,
+          "那个袖珍高质量来源最终会被反复读上多少轮？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "fifty_passes",
+      "kind": "body",
+      "title": "同份预算，两种轮数",
+      "apparatus": "lanes",
+      "frames": 2159,
+      "stableFrames": [
+        1015,
+        1835
+      ],
+      "cues": {
+        "focus": 975,
+        "speechEnd": 2159,
+        "half": 559,
+        "lowDivide": 975,
+        "lowResult": 1119,
+        "highDivide": 1617,
+        "highResult": 1779,
+        "memorize": 1933,
+        "fiftyTimes": 2091
+      },
+      "beats": [
+        {
+          "cue": "half",
+          "word": "fifty-fifty",
+          "wordFrame": 559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowDivide",
+          "word": "five hundred billion",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowResult",
+          "word": "zero point zero five",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "highDivide",
+          "word": "five hundred billion",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "highResult",
+          "word": "fifty",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memorize",
+          "word": "memorize",
+          "wordFrame": 1933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fiftyTimes",
+          "word": "fifty times over",
+          "wordFrame": 2091,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          257,
+          "套上轮数公式权重乘总预算再除以库存，"
+        ],
+        [
+          257,
+          393,
+          "悬殊的失衡瞬间跃然屏上！"
+        ],
+        [
+          393,
+          602,
+          "把一万亿训练词元对半切分，"
+        ],
+        [
+          602,
+          794,
+          "意味着两边各要供应五千亿词元。"
+        ],
+        [
+          794,
+          947,
+          "落到十万亿词元的低质大池上，"
+        ],
+        [
+          947,
+          1256,
+          "五千亿除以十万亿仅仅是零点零五轮，"
+        ],
+        [
+          1256,
+          1400,
+          "整池里连百分之五的文本都没摸完一遍。"
+        ],
+        [
+          1400,
+          1589,
+          "可落到区区一百亿词元的精品小池上，"
+        ],
+        [
+          1589,
+          1864,
+          "五千亿除以一百亿竟然高达整整五十轮，"
+        ],
+        [
+          1864,
+          2159,
+          "硬生生逼着模型把每一篇高质量文档反复死背足足五十遍！"
+        ]
+      ]
+    },
+    {
+      "id": "implicit_epochs",
+      "kind": "body",
+      "title": "开训前的轮数检查",
+      "apparatus": "lanes",
+      "frames": 2078,
+      "stableFrames": [
+        973,
+        1766
+      ],
+      "cues": {
+        "focus": 933,
+        "speechEnd": 2078,
+        "fifty": 281,
+        "flops": 707,
+        "overfit": 933,
+        "check": 1473,
+        "audit": 1881
+      },
+      "beats": [
+        {
+          "cue": "fifty",
+          "word": "fifty",
+          "wordFrame": 281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "FLOPs",
+          "wordFrame": 707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overfit",
+          "word": "overfitting",
+          "wordFrame": 933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "check",
+          "word": "checking",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "audit",
+          "word": "Always",
+          "wordFrame": 1881,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          159,
+          "讲到这儿，立刻有同学纳闷地追问，"
+        ],
+        [
+          159,
+          355,
+          "世上怎么可能有人需要读五十轮。"
+        ],
+        [
+          355,
+          589,
+          "妙处就在于根本没人想要五十轮，"
+        ],
+        [
+          589,
+          817,
+          "最好的情况是白白烧掉昂贵算力反复读早已背熟的词元，"
+        ],
+        [
+          817,
+          982,
+          "最坏的情况则是引发严重过拟合！"
+        ],
+        [
+          982,
+          1207,
+          "可只要团队只凭质量直觉拍混合权重、"
+        ],
+        [
+          1207,
+          1443,
+          "忘了对照有限库存核算等效轮数，"
+        ],
+        [
+          1443,
+          1683,
+          "五十轮就会在你毫不知情的情况下悄悄发生，"
+        ],
+        [
+          1683,
+          1857,
+          "连某些重磅旗舰训练都曾在这上面栽过跟头。"
+        ],
+        [
+          1857,
+          2078,
+          "开训前务必算清每个来源的隐含轮数。"
+        ]
+      ]
+    },
+    {
+      "id": "inside_the_batch",
+      "kind": "body",
+      "title": "微批次里的来源",
+      "apparatus": "lanes",
+      "frames": 1886,
+      "stableFrames": [
+        895,
+        1603
+      ],
+      "cues": {
+        "focus": 855,
+        "speechEnd": 1886,
+        "steps": 435,
+        "mix": 651,
+        "pack": 1119,
+        "minibatch": 1323,
+        "never": 1389,
+        "gradient": 1611
+      },
+      "beats": [
+        {
+          "cue": "steps",
+          "word": "ten",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mix",
+          "word": "mix",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pack",
+          "word": "pack",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minibatch",
+          "word": "minibatch",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "never",
+          "word": "never",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gradient",
+          "word": "gradient",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          129,
+          "紧接着另一位同学问出了极其扎实的工程细节，"
+        ],
+        [
+          129,
+          398,
+          "混合权重在训练循环里究竟怎么落地，"
+        ],
+        [
+          398,
+          620,
+          "是先连训十步代码再切十步网页，"
+        ],
+        [
+          620,
+          756,
+          "还是每个批次内部就混在一起。"
+        ],
+        [
+          756,
+          951,
+          "实战中训练循环几乎总是以单条序列为单位"
+        ],
+        [
+          951,
+          1091,
+          "按权重抽选来源，"
+        ],
+        [
+          1091,
+          1361,
+          "再把来自不同来源的多条序列混装进同一个微批次里，"
+        ],
+        [
+          1361,
+          1475,
+          "绝不会在序列中间逐词元乱切，"
+        ],
+        [
+          1475,
+          1696,
+          "同时保证每一步梯度更新都融合了多源信号，"
+        ],
+        [
+          1696,
+          1886,
+          "从而压低梯度方差、让优化过程稳健顺滑。"
+        ]
+      ]
+    },
+    {
+      "id": "flattening_weights",
+      "kind": "body",
+      "title": "库存幂次与来源概率",
+      "apparatus": "lanes",
+      "frames": 1843,
+      "stableFrames": [
+        867,
+        1567
+      ],
+      "cues": {
+        "focus": 827,
+        "speechEnd": 1843,
+        "shrink": 1399,
+        "uniform": 1593,
+        "rare": 1659,
+        "size": 1823
+      },
+      "beats": [
+        {
+          "cue": "shrink",
+          "word": "shrinking",
+          "wordFrame": 1399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "uniform",
+          "word": "uniform",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rare",
+          "word": "rare",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "size",
+          "wordFrame": 1823,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          129,
+          "多语种预训练早在多年前"
+        ],
+        [
+          129,
+          322,
+          "就迎头撞上了极小低资源语种的重复难题，"
+        ],
+        [
+          322,
+          596,
+          "学界由此沉淀出两套干净利落的数学解药。"
+        ],
+        [
+          596,
+          939,
+          "第一套经典手法是对各来源库存词元数取一个介于零"
+        ],
+        [
+          939,
+          1176,
+          "和一之间的平滑幂次阿尔法。"
+        ],
+        [
+          1176,
+          1388,
+          "阿尔法等于一时还原为纯粹按库存比例混合，"
+        ],
+        [
+          1388,
+          1621,
+          "把阿尔法往零压低则逐步把分布拉平趋向均匀，"
+        ],
+        [
+          1621,
+          1843,
+          "温和地抬升小来源话语权，又不至于对体量差距完全失明。"
+        ]
+      ]
+    },
+    {
+      "id": "cap_and_redistribute",
+      "kind": "body",
+      "title": "触顶后的预算分配",
+      "apparatus": "lanes",
+      "frames": 1830,
+      "stableFrames": [
+        865,
+        1556
+      ],
+      "cues": {
+        "focus": 825,
+        "speechEnd": 1830,
+        "cap": 549,
+        "twenty": 1059,
+        "stock": 1155,
+        "tokensOut": 1299,
+        "ceiling": 1455,
+        "redistribute": 1560,
+        "remaining": 1767
+      },
+      "beats": [
+        {
+          "cue": "cap",
+          "word": "hard",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twenty",
+          "word": "20",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stock",
+          "word": "10",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokensOut",
+          "word": "200",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ceiling",
+          "word": "ceiling",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "redistribute",
+          "word": "redistributes",
+          "wordFrame": 1560,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remaining",
+          "word": "unsaturated",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          157,
+          "2023 年谷歌的 UniMax 论文则"
+        ],
+        [
+          157,
+          392,
+          "用一道直观得多的硬性安全网取代了间接幂次，"
+        ],
+        [
+          392,
+          498,
+          "尽量在各来源间均匀分配，"
+        ],
+        [
+          498,
+          703,
+          "但为每个来源明确划死最大重复轮数上限 C。"
+        ],
+        [
+          703,
+          894,
+          "写成不等式就是单个来源分到的预算绝不超过"
+        ],
+        [
+          894,
+          1113,
+          "上限 C 乘以该源库存，例如定死最多读二十轮，"
+        ],
+        [
+          1113,
+          1357,
+          "那么一百亿库存的小源至多只能贡献两千亿词元，"
+        ],
+        [
+          1357,
+          1553,
+          "一旦触顶饱和便立刻停止索取，"
+        ],
+        [
+          1553,
+          1830,
+          "把余下预算顺滑重新分摊给尚未饱和的其他来源。"
+        ]
+      ]
+    }
+  ]
+}

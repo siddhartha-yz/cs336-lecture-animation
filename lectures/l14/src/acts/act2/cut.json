@@ -1,0 +1,1317 @@
+{
+  "title": "哪些数据值得再读：从网页过滤、MinHash 去重到混合与后训练",
+  "lecture": 14,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "l14-40m-act2",
+  "scenes": [
+    {
+      "id": "language_gate",
+      "kind": "body",
+      "title": "语种分拣盘",
+      "apparatus": "fastText language sorter",
+      "frames": 2014,
+      "stableFrames": [
+        1050,
+        1936
+      ],
+      "cues": {
+        "fastText": 588,
+        "languages": 774,
+        "clean": 1068,
+        "spanish": 1134,
+        "japanese": 1188,
+        "dolma": 1536,
+        "speechEnd": 2014
+      },
+      "beats": [
+        {
+          "cue": "fastText",
+          "word": "fastText",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "languages",
+          "word": "languages",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "clean",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spanish",
+          "word": "Spanish",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "japanese",
+          "word": "Japanese",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dolma",
+          "word": "Dolma",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          8,
+          240,
+          "第二幕我们把刚才那台"
+        ],
+        [
+          240,
+          478,
+          "过滤引擎放进真实生产场景逐一检验，头一关便是语种识别。"
+        ],
+        [
+          478,
+          686,
+          "Meta 开源的现成 fastText 语种模型"
+        ],
+        [
+          686,
+          799,
+          "支持多达一百七十六种语言，"
+        ],
+        [
+          799,
+          1051,
+          "训练素材取自多语种维基百科与翻译网站。"
+        ],
+        [
+          1051,
+          1128,
+          "对规范正文而言，"
+        ],
+        [
+          1128,
+          1271,
+          "辨别西班牙语还是日语往往只消瞄上寥寥几词，"
+        ],
+        [
+          1271,
+          1466,
+          "因此语种识别远不像质量筛选那样卡脖子，"
+        ],
+        [
+          1466,
+          1728,
+          "像 Dolma 这类主流管线只需设一条经验门槛，"
+        ],
+        [
+          1728,
+          2014,
+          "例如保留英语预测概率不低于零点五的网页即可。"
+        ]
+      ]
+    },
+    {
+      "id": "one_label",
+      "kind": "body",
+      "title": "语种标签的边界",
+      "apparatus": "sample strips and boundary lens",
+      "frames": 1920,
+      "stableFrames": [
+        1298,
+        1790
+      ],
+      "cues": {
+        "greeting": 435,
+        "dialect": 503,
+        "equations": 687,
+        "loops": 777,
+        "lyrics": 857,
+        "boundary": 1179,
+        "empirical": 1463,
+        "speechEnd": 1920
+      },
+      "beats": [
+        {
+          "cue": "greeting",
+          "word": "single greetings",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dialect",
+          "word": "regional dialects",
+          "wordFrame": 503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equations",
+          "word": "equations",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loops",
+          "word": "loops",
+          "wordFrame": 777,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lyrics",
+          "word": "song lyrics",
+          "wordFrame": 857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "fuzzy boundary",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "empirical",
+          "word": "empirical",
+          "wordFrame": 1463,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          273,
+          "不过也千万别把顺手的现成模型神化成毫无死角的神器，"
+        ],
+        [
+          273,
+          365,
+          "真实网页远比教科书杂乱。"
+        ],
+        [
+          365,
+          633,
+          "寥寥几字的简短问候、地方方言、非正式口语、"
+        ],
+        [
+          633,
+          804,
+          "纯数学公式、C++ 循环代码，"
+        ],
+        [
+          804,
+          1085,
+          "或是句中频频语码切换的英西双语歌词，"
+        ],
+        [
+          1085,
+          1334,
+          "常常正好踩在单一语种标签的模糊边界上。"
+        ],
+        [
+          1334,
+          1573,
+          "如何划定截断阈值始终是经验工程权衡，"
+        ],
+        [
+          1573,
+          1803,
+          "边缘样本的摇摆往往反映的是语言本身的多义性，"
+        ],
+        [
+          1803,
+          1920,
+          "不能简单归咎于分类器出了故障。"
+        ]
+      ]
+    },
+    {
+      "id": "math_gate",
+      "kind": "body",
+      "title": "从 Common Crawl 到数学文献",
+      "apparatus": "OpenWebMath cascade",
+      "frames": 1713,
+      "stableFrames": [
+        957,
+        1629
+      ],
+      "cues": {
+        "rule": 849,
+        "perplexity": 1233,
+        "classifier": 1443,
+        "speechEnd": 1713
+      },
+      "beats": [
+        {
+          "cue": "rule",
+          "word": "rule",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "perplexity",
+          "word": "perplexity",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classifier",
+          "word": "classifier",
+          "wordFrame": 1443,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          145,
+          "再看看同一套"
+        ],
+        [
+          145,
+          367,
+          "过滤工具箱如何精准狩猎数学这类高价值专精领域。"
+        ],
+        [
+          367,
+          502,
+          "2023 年的 OpenWebMath 志在"
+        ],
+        [
+          502,
+          686,
+          "从 Common Crawl 里淘出纯净的数学文献，"
+        ],
+        [
+          686,
+          805,
+          "直接串联起了三重关卡，"
+        ],
+        [
+          805,
+          976,
+          "第一关用规则扫描页面是否带有 LaTeX 数学标记，"
+        ],
+        [
+          976,
+          1141,
+          "第二关拿在 Proof-Pile 上训好的"
+        ],
+        [
+          1141,
+          1275,
+          "生成式 KenLM 模型算困惑度、"
+        ],
+        [
+          1275,
+          1360,
+          "只留低于一万五千的页面，"
+        ],
+        [
+          1360,
+          1491,
+          "第三关再上 fastText 判别分类器，"
+        ],
+        [
+          1491,
+          1713,
+          "把地道数学推导与泛泛网页闲谈干净分家。"
+        ]
+      ]
+    },
+    {
+      "id": "math_thresholds",
+      "kind": "body",
+      "title": "2 条数学门槛",
+      "apparatus": "conditional score rails and benchmark",
+      "frames": 2639,
+      "stableFrames": [
+        1354,
+        2500
+      ],
+      "cues": {
+        "latex": 738,
+        "strict": 1195,
+        "tokens": 1657,
+        "model": 1809,
+        "outperformed": 1959,
+        "quality": 2373,
+        "speechEnd": 2639
+      },
+      "beats": [
+        {
+          "cue": "latex",
+          "word": "Pages",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strict",
+          "word": "strict",
+          "wordFrame": 1195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "billion",
+          "wordFrame": 1657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "one-point-four-billion",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outperformed",
+          "word": "outperformed",
+          "wordFrame": 1959,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "quality",
+          "wordFrame": 2373,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          310,
+          "留意 OpenWebMath 分类器闸门里一处极为聪明的细节，"
+        ],
+        [
+          310,
+          630,
+          "它会根据页面里有没有现成数学标记，"
+        ],
+        [
+          630,
+          705,
+          "动态切换两道截然不同的门槛。"
+        ],
+        [
+          705,
+          1031,
+          "已经带着 LaTeX 线索的页面只需跨过零点一七的低门槛，"
+        ],
+        [
+          1031,
+          1373,
+          "而毫无公式标记的普通文本则必须冲过零点八的高门槛。"
+        ],
+        [
+          1373,
+          1736,
+          "回报极其惊人，淘出的这大约一百四十七亿干净数学词元，"
+        ],
+        [
+          1736,
+          1944,
+          "把一台十四亿参数模型在数学评测上的表现一路拉升，"
+        ],
+        [
+          1944,
+          2270,
+          "反超了喂入超过二十倍未筛选通用语料的对照模型。"
+        ],
+        [
+          2270,
+          2452,
+          "世上并无唯一普适的质量定义，你要什么能力，"
+        ],
+        [
+          2452,
+          2639,
+          "就按什么定义质量。"
+        ]
+      ]
+    },
+    {
+      "id": "positive_examples",
+      "kind": "body",
+      "title": "正例如何改写语料",
+      "apparatus": "exemplar trays and corpus sampler",
+      "frames": 2057,
+      "stableFrames": [
+        1217,
+        1988
+      ],
+      "cues": {
+        "wiki": 519,
+        "negatives": 827,
+        "pareto": 1167,
+        "llama": 1395,
+        "reshape": 1894,
+        "speechEnd": 2057
+      },
+      "beats": [
+        {
+          "cue": "wiki",
+          "word": "Wikipedia",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "negatives",
+          "word": "negatives",
+          "wordFrame": 827,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pareto",
+          "word": "Pareto",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "LLaMA",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reshape",
+          "word": "reshape",
+          "wordFrame": 1894,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          99,
+          "完全相同的原理，"
+        ],
+        [
+          99,
+          349,
+          "也把第十三讲见过的所有通用质量过滤器串联成一条线。"
+        ],
+        [
+          349,
+          576,
+          "GPT-3 把维基百科、"
+        ],
+        [
+          576,
+          735,
+          "Reddit 高赞外链页与图书合起来当正例，"
+        ],
+        [
+          735,
+          995,
+          "随机网页当负例，算出质量分后再按随机策略保留文档，"
+        ],
+        [
+          995,
+          1330,
+          "随课代码写为帕累托随机抽样大于一减得分即入库。"
+        ],
+        [
+          1330,
+          1427,
+          "初代 LLaMA 则"
+        ],
+        [
+          1427,
+          1645,
+          "把正例靶心挪到了维基百科引用的外部参考页，"
+        ],
+        [
+          1645,
+          1786,
+          "而非百科词条本身。"
+        ],
+        [
+          1786,
+          2057,
+          "换掉正例定义，整片筛选出来的语料版图就会随之重塑。"
+        ]
+      ]
+    },
+    {
+      "id": "educational_code",
+      "kind": "body",
+      "title": "从 GPT-4 到随机森林",
+      "apparatus": "teacher and embedding paths",
+      "frames": 2105,
+      "stableFrames": [
+        1065,
+        2030
+      ],
+      "cues": {
+        "python": 627,
+        "teacher": 813,
+        "rated": 1395,
+        "forest": 1785,
+        "remaining": 1942,
+        "speechEnd": 2105
+      },
+      "beats": [
+        {
+          "cue": "python",
+          "word": "Python",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "teacher",
+          "word": "GPT-4",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rated",
+          "word": "top-rated",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forest",
+          "word": "forest",
+          "wordFrame": 1785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remaining",
+          "word": "remaining",
+          "wordFrame": 1942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          259,
+          "微软的 Phi-1 又把这套招法向前推进了一大步，"
+        ],
+        [
+          259,
+          565,
+          "要是你硬盘里压根没有现成的目标范本集该怎么办。"
+        ],
+        [
+          565,
+          724,
+          "从 The Stack 里的 Python 代码子集出发，"
+        ],
+        [
+          724,
+          967,
+          "Phi-1 直接拿提示词请 GPT-4 给十万份"
+        ],
+        [
+          967,
+          1108,
+          "代码样本评估教材级教育价值，"
+        ],
+        [
+          1108,
+          1299,
+          "虽然用 GPT-4 扫遍全网贵得离谱且慢如蜗牛，"
+        ],
+        [
+          1299,
+          1594,
+          "但团队巧妙地把 GPT-4 钦点的高分样本立作正例靶心，"
+        ],
+        [
+          1594,
+          1769,
+          "再依托预训练 CodeGen 嵌入"
+        ],
+        [
+          1769,
+          1933,
+          "训出一个极便宜的随机森林分类器，"
+        ],
+        [
+          1933,
+          2105,
+          "瞬间把昂贵的顶级眼光推广到余下百万代码文件。"
+        ]
+      ]
+    },
+    {
+      "id": "humaneval_steps",
+      "kind": "body",
+      "title": "用更少步数提高 HumanEval 正确率",
+      "apparatus": "accuracy bars and step ruler",
+      "frames": 1917,
+      "stableFrames": [
+        878,
+        1645
+      ],
+      "cues": {
+        "rawSteps": 621,
+        "accuracy": 771,
+        "filteredScore": 1147,
+        "filteredSteps": 1203,
+        "gain": 1299,
+        "speechEnd": 1917
+      },
+      "beats": [
+        {
+          "cue": "rawSteps",
+          "word": "96,000",
+          "wordFrame": 621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "12.19%",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filteredScore",
+          "word": "17.68%",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filteredSteps",
+          "word": "36,000",
+          "wordFrame": 1203,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gain",
+          "word": "5.49",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          429,
+          "看一眼 Phi-1 在十三亿参数受控消融实验里的震撼回报。"
+        ],
+        [
+          429,
+          709,
+          "直接拿未经筛洗的原始 Python 代码苦训足足九万六千步，"
+        ],
+        [
+          709,
+          896,
+          "在 HumanEval 编程基准上只拿到百分之十二点一九。"
+        ],
+        [
+          896,
+          1090,
+          "换用随机森林挑出的高教育价值子集后，"
+        ],
+        [
+          1090,
+          1248,
+          "仅仅训了三万六千步就冲到百分之十七点六八，"
+        ],
+        [
+          1248,
+          1546,
+          "步数砍掉一半多，"
+        ],
+        [
+          1546,
+          1687,
+          "正确率反而实打实反超五点四九个百分点，"
+        ],
+        [
+          1687,
+          1917,
+          "铁证如山地证明精明过滤如何成倍放大算力效率。"
+        ]
+      ]
+    },
+    {
+      "id": "talk_page_labels",
+      "kind": "body",
+      "title": "从讨论页标签到网页过滤器",
+      "apparatus": "annotated comments and binary heads",
+      "frames": 2077,
+      "stableFrames": [
+        1120,
+        1930
+      ],
+      "cues": {
+        "toxic": 762,
+        "severe": 816,
+        "obscene": 876,
+        "threat": 936,
+        "insult": 978,
+        "identity": 1086,
+        "classifiers": 1296,
+        "sweep": 1722,
+        "speechEnd": 2052
+      },
+      "beats": [
+        {
+          "cue": "toxic",
+          "word": "toxic",
+          "wordFrame": 762,
+          "kind": "highlight"
+        },
+        {
+          "cue": "severe",
+          "word": "severe",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "obscene",
+          "word": "obscene",
+          "wordFrame": 876,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threat",
+          "word": "threat",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "insult",
+          "word": "insult",
+          "wordFrame": 978,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "hate",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "classifiers",
+          "word": "classifiers",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "sweep",
+          "wordFrame": 1722,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          187,
+          "毒性内容过滤运转的也是完全同一台机器。"
+        ],
+        [
+          187,
+          392,
+          "为了帮互联网社区营造更友善的讨论氛围，"
+        ],
+        [
+          392,
+          444,
+          "Jigsaw 专门"
+        ],
+        [
+          444,
+          828,
+          "针对常常吵得火药味十足的维基百科讨论页评论，按毒性、"
+        ],
+        [
+          828,
+          994,
+          "严重毒性、淫秽、威胁、"
+        ],
+        [
+          994,
+          1122,
+          "侮辱与身份仇恨六个维度做了人工标注。"
+        ],
+        [
+          1122,
+          1216,
+          "像 Dolma 这样的管线"
+        ],
+        [
+          1216,
+          1441,
+          "就在这些人工标注上训练紧凑的二元分类器，"
+        ],
+        [
+          1441,
+          1709,
+          "随课代码也细致区分了仇恨与不适宜内容两套标签分组，"
+        ],
+        [
+          1709,
+          1928,
+          "然后飞速横扫整片 Common Crawl，"
+        ],
+        [
+          1928,
+          2077,
+          "把恶劣内容挡在预训练门外。"
+        ]
+      ]
+    },
+    {
+      "id": "one_cutoff",
+      "kind": "question",
+      "title": "为何长短程训练需要不同门槛？",
+      "apparatus": "cutoff scissors and token budgets",
+      "frames": 1801,
+      "stableFrames": [
+        1021,
+        1747
+      ],
+      "cues": {
+        "score": 540,
+        "threshold": 792,
+        "finite": 1092,
+        "budgets": 1368,
+        "why": 1380,
+        "speechEnd": 1776
+      },
+      "beats": [
+        {
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threshold",
+          "word": "threshold",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "finite",
+          "word": "finite",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budgets",
+          "word": "budgets",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "why",
+          "word": "Why",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          183,
+          "现在停下来琢磨一道几乎绊倒过"
+        ],
+        [
+          183,
+          301,
+          "所有新手数据工程师的深层玄机。"
+        ],
+        [
+          301,
+          480,
+          "你的 fastText 或蒸馏质量分类器"
+        ],
+        [
+          480,
+          701,
+          "给每一张网页都吐出零到一之间的干净分数，"
+        ],
+        [
+          701,
+          919,
+          "让人忍不住想找出一个万能最佳阈值，比如零点九，"
+        ],
+        [
+          919,
+          1001,
+          "从此一劳永逸锁死。"
+        ],
+        [
+          1001,
+          1219,
+          "假设你面前摆着一份体量有限的原始网页池，"
+        ],
+        [
+          1219,
+          1380,
+          "却要先后应对截然不同的训练总词元预算。"
+        ],
+        [
+          1380,
+          1676,
+          "为什么在短程训练与超长程训练之间，"
+        ],
+        [
+          1676,
+          1801,
+          "根本不存在唯一放之四海皆准的最优质量阈值？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "epoch_turn",
+      "kind": "body",
+      "title": "严筛语料何时开始过拟合",
+      "apparatus": "log-token LIMA loss trace",
+      "frames": 1979,
+      "stableFrames": [
+        1420,
+        1928
+      ],
+      "cues": {
+        "tightening": 24,
+        "experiment": 636,
+        "loss": 1026,
+        "dclm": 1122,
+        "pass": 1536,
+        "bottom": 1806,
+        "speechEnd": 1944
+      },
+      "beats": [
+        {
+          "cue": "tightening",
+          "word": "tightening",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experiment",
+          "word": "experiment",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "loss",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dclm",
+          "word": "DCLM",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pass",
+          "word": "pass",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bottom",
+          "word": "bottoms",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          210,
+          "因为滤网拧得越紧，剩下的不重复词元库存就缩水得越狠，"
+        ],
+        [
+          210,
+          468,
+          "逼着长程训练一遍遍反刍同一批文档直到彻底过拟合！"
+        ],
+        [
+          468,
+          802,
+          "看 Michael Ryan 在一百份 WARC 有限池上"
+        ],
+        [
+          802,
+          972,
+          "用一点五七亿参数模型跑出的初步实验，"
+        ],
+        [
+          972,
+          1075,
+          "纵轴跟踪 LIMA 验证损失。"
+        ],
+        [
+          1075,
+          1377,
+          "严苛的 DCLM 过滤只留出九千七百六十万独立词元，"
+        ],
+        [
+          1377,
+          1586,
+          "第一轮里它的损失一骑绝尘远胜未过滤文本，"
+        ],
+        [
+          1586,
+          1783,
+          "可一旦总训练预算拉长、被迫一轮又一轮重复读取，"
+        ],
+        [
+          1783,
+          1979,
+          "损失触底之后便明显掉头向上走入过拟合。"
+        ]
+      ]
+    },
+    {
+      "id": "broader_pool",
+      "kind": "body",
+      "title": "宽池为何在长程胜出",
+      "apparatus": "overlaid log-token loss curves",
+      "frames": 1932,
+      "stableFrames": [
+        949,
+        1720
+      ],
+      "cues": {
+        "resiliparse": 97,
+        "larger": 683,
+        "lags": 895,
+        "yet": 1010,
+        "fresh": 1351,
+        "below": 1539,
+        "best": 1569,
+        "speechEnd": 1932
+      },
+      "beats": [
+        {
+          "cue": "resiliparse",
+          "word": "Resiliparse",
+          "wordFrame": 97,
+          "kind": "highlight"
+        },
+        {
+          "cue": "larger",
+          "word": "larger",
+          "wordFrame": 683,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lags",
+          "word": "lags",
+          "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "yet",
+          "word": "Yet",
+          "wordFrame": 1010,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "below",
+          "word": "below",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "best",
+          "word": "best",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          334,
+          "再对照同一百份 WARC 仅用 Resiliparse 抽出正文、"
+        ],
+        [
+          334,
+          453,
+          "不做激进质量筛选的宽池，"
+        ],
+        [
+          453,
+          599,
+          "它手握高达四十四点二亿独立词元，"
+        ],
+        [
+          599,
+          785,
+          "体量足足是刚才 DCLM 切片的四十五倍以上。"
+        ],
+        [
+          785,
+          1002,
+          "起步阶段，这条偏粗糙的宽池曲线远远落后于 DCLM。"
+        ],
+        [
+          1002,
+          1253,
+          "然而随着总训练词元数一路跨过数亿奔向数十亿，"
+        ],
+        [
+          1253,
+          1432,
+          "宽池源源不断喂进全新未见文本，"
+        ],
+        [
+          1432,
+          1527,
+          "硬是把验证损失压到了"
+        ],
+        [
+          1527,
+          1663,
+          "比 DCLM 历史最低点还要低得多的位置，"
+        ],
+        [
+          1663,
+          1749,
+          "印证了当精品库存有限时，"
+        ],
+        [
+          1749,
+          1932,
+          "超长程训练宁可放宽阈值容纳稍糙的新数据。"
+        ]
+      ]
+    },
+    {
+      "id": "confidence_and_cost",
+      "kind": "body",
+      "title": "测点的代价与新鲜数据",
+      "apparatus": "run magnifier and hypothetical loss trace",
+      "frames": 1978,
+      "stableFrames": [
+        949,
+        1936
+      ],
+      "cues": {
+        "dot": 247,
+        "run": 349,
+        "stable": 885,
+        "unlimited": 1093,
+        "diminishing": 1491,
+        "tune": 1863,
+        "speechEnd": 1978
+      },
+      "beats": [
+        {
+          "cue": "dot",
+          "word": "every dot",
+          "wordFrame": 247,
+          "kind": "highlight"
+        },
+        {
+          "cue": "run",
+          "word": "training run",
+          "wordFrame": 349,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stable",
+          "word": "stable",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unlimited",
+          "word": "unlimited",
+          "wordFrame": 1093,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diminishing",
+          "word": "diminishing returns",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "tune",
+          "wordFrame": 1863,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          195,
+          "教室里两位同学的尖锐追问正好为第二幕画上圆满句号。"
+        ],
+        [
+          195,
+          419,
+          "第一，看到图上每个测点都是一整轮独立训练，"
+        ],
+        [
+          419,
+          708,
+          "有同学问该不该多跑几遍画置信区间，理想上当然该做，"
+        ],
+        [
+          708,
+          822,
+          "但预训练成本高昂，"
+        ],
+        [
+          822,
+          964,
+          "好在实战中预训练曲线跨种子通常相当稳健。"
+        ],
+        [
+          964,
+          1026,
+          "第二，"
+        ],
+        [
+          1026,
+          1204,
+          "要是你能凭空不断补进新鲜高质数据"
+        ],
+        [
+          1204,
+          1458,
+          "而非原地重复有限切片，曲线自然会一路稳降，"
+        ],
+        [
+          1458,
+          1544,
+          "直到所有有限数据终究面对的边际递减。"
+        ],
+        [
+          1544,
+          1848,
+          "总而言之，先定准正例靶心或教师提示，蒸馏极速分类器，"
+        ],
+        [
+          1848,
+          1978,
+          "再按你的训练预算刻度来调门槛。"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1692 @@
+{
+  "title": "哪些数据值得再读：从网页过滤、MinHash 去重到混合与后训练",
+  "lecture": 14,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "l14-40m-act4",
+  "scenes": [
+    {
+      "id": "three_of_five",
+      "kind": "body",
+      "title": "交集与并集",
+      "apparatus": "venn",
+      "frames": 2441,
+      "stableFrames": [
+        1133,
+        2381
+      ],
+      "cues": {
+        "metric": 783,
+        "intersection": 1047,
+        "union": 1173,
+        "setA": 1309,
+        "setB": 1477,
+        "shared": 1711,
+        "total": 1857,
+        "ratio": 1995,
+        "scale": 2151,
+        "identical": 2347,
+        "speechEnd": 2441
+      },
+      "beats": [
+        {
+          "cue": "metric",
+          "word": "Jaccard",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intersection",
+          "word": "intersection",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "union",
+          "word": "union",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "setA",
+          "word": "A",
+          "wordFrame": 1309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "setB",
+          "word": "B",
+          "wordFrame": 1477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "three",
+          "wordFrame": 1711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "five",
+          "wordFrame": 1857,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "three-fifths",
+          "wordFrame": 1995,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "ranging",
+          "wordFrame": 2151,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "word": "identical",
+          "wordFrame": 2347,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          7,
+          113,
+          "欢迎来到第四幕，"
+        ],
+        [
+          113,
+          325,
+          "这里藏着整门课里最优雅的算法瑰宝之一，"
+        ],
+        [
+          325,
+          515,
+          "线性时间近似去重。"
+        ],
+        [
+          515,
+          762,
+          "第一步先用数学给近似重复下定义，"
+        ],
+        [
+          762,
+          1000,
+          "请出集合上的 Jaccard 相似度，"
+        ],
+        [
+          1000,
+          1232,
+          "即两集合交集大小除以并集大小。"
+        ],
+        [
+          1232,
+          1629,
+          "拿集合 A 包含一二三四、集合 B 包含一二三五举例。"
+        ],
+        [
+          1629,
+          1793,
+          "它们的交集有三个共有元素，并集有五个不重复元素，"
+        ],
+        [
+          1793,
+          2131,
+          "一除得五分之三也就是零点六，"
+        ],
+        [
+          2131,
+          2441,
+          "整个指标从完全不相交的零一路平滑过渡到完全相同的一。"
+        ]
+      ]
+    },
+    {
+      "id": "wanted_collisions",
+      "kind": "body",
+      "title": "为碰撞而设计",
+      "apparatus": "hash-buckets",
+      "frames": 2135,
+      "stableFrames": [
+        1015,
+        2075
+      ],
+      "cues": {
+        "threshold": 255,
+        "pairs": 471,
+        "minimum": 864,
+        "reverse": 1089,
+        "ordinary": 1191,
+        "avoid": 1395,
+        "random": 1599,
+        "collide": 1731,
+        "identity": 1911,
+        "speechEnd": 2135
+      },
+      "beats": [
+        {
+          "cue": "threshold",
+          "word": "exceeds",
+          "wordFrame": 255,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairs",
+          "word": "every pair",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minimum",
+          "word": "MinHash",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reverse",
+          "word": "inversion",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ordinary",
+          "word": "hash tables",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "avoid",
+          "word": "avoid",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "random",
+          "word": "random",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collide",
+          "word": "collisions",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "probability",
+          "wordFrame": 1911,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          35,
+          281,
+          "假设我们约定只要两篇网页的 Jaccard 相似度"
+        ],
+        [
+          281,
+          418,
+          "超过零点九九就判为近似重复。"
+        ],
+        [
+          418,
+          674,
+          "在几十亿文档里两两硬算交并比是毫无希望的平方灾难，"
+        ],
+        [
+          674,
+          937,
+          "于是我们祭出 Broder 1997 年的绝妙发明 MinHash。"
+        ],
+        [
+          937,
+          1141,
+          "细品这里堪称神来之笔的思维大反转！"
+        ],
+        [
+          1141,
+          1476,
+          "在普通哈希表或加密哈希里，大家绞尽脑汁拼命躲避碰撞。"
+        ],
+        [
+          1476,
+          1539,
+          "而到了 MinHash，我们反其道而行之，"
+        ],
+        [
+          1539,
+          1805,
+          "刻意构造随机哈希来主动制造碰撞，"
+        ],
+        [
+          1805,
+          1875,
+          "并且精准调控到"
+        ],
+        [
+          1875,
+          1973,
+          "让两个集合发生碰撞的概率"
+        ],
+        [
+          1973,
+          2135,
+          "恰好等于它们的 Jaccard 相似度。"
+        ]
+      ]
+    },
+    {
+      "id": "first_row_question",
+      "kind": "question",
+      "title": "首行之问",
+      "apparatus": "permutation",
+      "frames": 1986,
+      "stableFrames": [
+        907,
+        1926
+      ],
+      "cues": {
+        "hash": 255,
+        "minA": 471,
+        "minB": 603,
+        "shuffle": 789,
+        "permutation": 1041,
+        "scan": 1195,
+        "stop": 1341,
+        "ask": 1587,
+        "speechEnd": 1986
+      },
+      "beats": [
+        {
+          "cue": "hash",
+          "word": "hash function",
+          "wordFrame": 255,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minA",
+          "word": "minimum hash",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minB",
+          "word": "for set B",
+          "wordFrame": 603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shuffle",
+          "word": "shuffling",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "permutation",
+          "word": "permutation",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scan",
+          "word": "where each set",
+          "wordFrame": 1195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stop",
+          "word": "lands highest",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "why does",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          36,
+          205,
+          "MinHash 的操作简单得令人不敢相信，"
+        ],
+        [
+          205,
+          305,
+          "任选一个随机哈希函数，"
+        ],
+        [
+          305,
+          550,
+          "把集合 A 里每个元素都哈希一遍只留最小值，"
+        ],
+        [
+          550,
+          662,
+          "对集合 B 照做一遍。"
+        ],
+        [
+          662,
+          789,
+          "把这次随机哈希想象成"
+        ],
+        [
+          789,
+          969,
+          "把并集里全部五个不同元素随机洗牌，"
+        ],
+        [
+          969,
+          1181,
+          "排成一张特征矩阵的均匀随机行序，"
+        ],
+        [
+          1181,
+          1436,
+          "而每个集合都取自己包含的条目里排在最靠前的那一行。"
+        ],
+        [
+          1436,
+          1575,
+          "盯着眼前这张五行矩阵想一想，"
+        ],
+        [
+          1575,
+          1859,
+          "为什么集合 A 与集合 B 恰好停在同一个首行的概率，"
+        ],
+        [
+          1859,
+          1986,
+          "精确等于它们的 Jaccard 相似度？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "uniform_minimum",
+      "kind": "body",
+      "title": "等可能的最小行",
+      "apparatus": "outcomes",
+      "frames": 1993,
+      "stableFrames": [
+        925,
+        1933
+      ],
+      "cues": {
+        "equal": 309,
+        "cases": 601,
+        "intersection": 749,
+        "both": 919,
+        "match": 1165,
+        "unique": 1249,
+        "split": 1527,
+        "ratio": 1659,
+        "jaccard": 1917,
+        "speechEnd": 1993
+      },
+      "beats": [
+        {
+          "cue": "equal",
+          "word": "exact",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cases",
+          "word": "cases",
+          "wordFrame": 601,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intersection",
+          "word": "intersection",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "both",
+          "wordFrame": 919,
+          "kind": "highlight"
+        },
+        {
+          "cue": "match",
+          "word": "match",
+          "wordFrame": 1165,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unique",
+          "word": "four",
+          "wordFrame": 1249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "disagree",
+          "wordFrame": 1527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "probability",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jaccard",
+          "word": "Jaccard",
+          "wordFrame": 1917,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          173,
+          "因为在均匀随机排列下，"
+        ],
+        [
+          173,
+          533,
+          "并集里的全部五个元素排到第一行的机会完全均等！"
+        ],
+        [
+          533,
+          618,
+          "分成两种情形一眼看穿。"
+        ],
+        [
+          618,
+          858,
+          "要是拔得头筹的第一行落在共有交集里，也就是元素一、"
+        ],
+        [
+          858,
+          1104,
+          "二或三，两列在同一行同时亮起，于是 A 与 B 一齐停步、"
+        ],
+        [
+          1104,
+          1193,
+          "最小哈希精确碰撞。"
+        ],
+        [
+          1193,
+          1410,
+          "要是元素四或五排了第一，只有一方拥有它，"
+        ],
+        [
+          1410,
+          1555,
+          "两者的最小值当场分道扬镳。"
+        ],
+        [
+          1555,
+          1861,
+          "因此碰撞概率干脆利落地就是交集大小除以并集大小，"
+        ],
+        [
+          1861,
+          1993,
+          "分毫不差正是 Jaccard 相似度。"
+        ]
+      ]
+    },
+    {
+      "id": "hundred_seeds",
+      "kind": "body",
+      "title": "100 个种子的实测",
+      "apparatus": "seed-grid",
+      "frames": 1936,
+      "stableFrames": [
+        900,
+        1876
+      ],
+      "cues": {
+        "run": 161,
+        "count": 364,
+        "trace": 561,
+        "estimate": 771,
+        "sample": 903,
+        "doc": 1128,
+        "signature": 1269,
+        "linear": 1383,
+        "noise": 1509,
+        "low": 1779,
+        "chance": 1869,
+        "speechEnd": 1936
+      },
+      "beats": [
+        {
+          "cue": "run",
+          "word": "one hundred",
+          "wordFrame": 161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "count",
+          "wordFrame": 364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trace",
+          "word": "lecture trace",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "estimate",
+          "word": "zero point six",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "finite samples",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "doc",
+          "word": "every document",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "signature",
+          "word": "MinHash signature",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear time",
+          "wordFrame": 1383,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noise",
+          "word": "collision",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "zero point three",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chance",
+          "word": "thirty percent",
+          "wordFrame": 1869,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          119,
+          "马上进代码实测这条定理，"
+        ],
+        [
+          119,
+          353,
+          "对集合 A 与 B 跑一百个独立随机哈希种子，"
+        ],
+        [
+          353,
+          508,
+          "统计最小哈希相等的次数。"
+        ],
+        [
+          508,
+          729,
+          "在随课执行记录里，一百次里有整整六十次成功命中，"
+        ],
+        [
+          729,
+          851,
+          "正好落在零点六上，"
+        ],
+        [
+          851,
+          1069,
+          "当然有限次采样允许围绕期望微微波动。"
+        ],
+        [
+          1069,
+          1121,
+          "更妙的是，"
+        ],
+        [
+          1121,
+          1266,
+          "每篇文档都能在线性时间里独立算出"
+        ],
+        [
+          1266,
+          1420,
+          "自己的紧凑 MinHash 签名。"
+        ],
+        [
+          1420,
+          1641,
+          "可单凭一次最小哈希碰撞实在太嘈杂了，"
+        ],
+        [
+          1641,
+          1821,
+          "哪怕两篇毫不相干、相似度仅零点三的网页，"
+        ],
+        [
+          1821,
+          1936,
+          "照样有三成概率碰巧撞在一起。"
+        ]
+      ]
+    },
+    {
+      "id": "three_bands",
+      "kind": "body",
+      "title": "将签名切成 3 带",
+      "apparatus": "band-partition",
+      "frames": 1839,
+      "stableFrames": [
+        880,
+        1779
+      ],
+      "cues": {
+        "diagonal": 90,
+        "threshold": 168,
+        "lsh": 516,
+        "hash": 811,
+        "independent": 858,
+        "partition": 1020,
+        "rows": 1188,
+        "twelve": 1285,
+        "slice": 1386,
+        "first": 1602,
+        "second": 1698,
+        "third": 1794,
+        "speechEnd": 1839
+      },
+      "beats": [
+        {
+          "cue": "diagonal",
+          "word": "diagonal",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threshold",
+          "word": "threshold",
+          "wordFrame": 168,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lsh",
+          "word": "Locality-Sensitive",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hash",
+          "word": "compute",
+          "wordFrame": 811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independent",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "partition",
+          "word": "partition",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "word": "r",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twelve",
+          "word": "twelve",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "slice",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "one",
+          "wordFrame": 1602,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "five",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "third",
+          "word": "nine",
+          "wordFrame": 1794,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          380,
+          "为了在不丢掉线性时间的前提下，"
+        ],
+        [
+          380,
+          593,
+          "把那条平缓的对角线掰成一道陡峭锋利的阈值台阶，"
+        ],
+        [
+          593,
+          668,
+          "理论计算机科学献上了局部敏感哈希 LSH。"
+        ],
+        [
+          668,
+          802,
+          "我们不再把赌注押在单个哈希上，"
+        ],
+        [
+          802,
+          987,
+          "而是为每篇文档算出 n 行独立 MinHash 签名，"
+        ],
+        [
+          987,
+          1225,
+          "再把这 n 行整齐切分成 b 个频带、每带包含 r 行。"
+        ],
+        [
+          1225,
+          1528,
+          "举个具体例子，十二行签名正好拆成三个频带、每带四行，"
+        ],
+        [
+          1528,
+          1729,
+          "第一到四行归第一带，第五到八行归第二带，"
+        ],
+        [
+          1729,
+          1839,
+          "第九到十二行归第三带。"
+        ]
+      ]
+    },
+    {
+      "id": "band_logic",
+      "kind": "body",
+      "title": "带内与、带间或",
+      "apparatus": "logic-circuit",
+      "frames": 2145,
+      "stableFrames": [
+        992,
+        2085
+      ],
+      "cues": {
+        "inside": 307,
+        "and": 408,
+        "every": 720,
+        "equal": 912,
+        "across": 1210,
+        "or": 1404,
+        "complete": 1530,
+        "candidate": 1668,
+        "tuple": 1950,
+        "bucket": 2117,
+        "speechEnd": 2145
+      },
+      "beats": [
+        {
+          "cue": "inside",
+          "word": "Inside",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "and",
+          "word": "AND",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "every",
+          "word": "every",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "identically",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "across",
+          "word": "Across",
+          "wordFrame": 1210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "or",
+          "word": "OR",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "complete",
+          "word": "completely",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "candidate",
+          "word": "candidate",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tuple",
+          "word": "hashing",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bucket",
+          "word": "bucket",
+          "wordFrame": 2117,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          280,
+          "现在看清赋予 LSH 魔力的精妙带内与、带间或结构。"
+        ],
+        [
+          280,
+          444,
+          "在任意一条频带内部，我们强制要求严格逻辑与，"
+        ],
+        [
+          444,
+          720,
+          "只有该带内全部 r 行哈希值逐行一模一样，"
+        ],
+        [
+          720,
+          940,
+          "两篇文档才算在这条带上命中，"
+        ],
+        [
+          940,
+          1184,
+          "瞬间把低相似度偶然撞车的概率压低。"
+        ],
+        [
+          1184,
+          1428,
+          "而在全部 b 条频带之间，我们采取宽容逻辑或，"
+        ],
+        [
+          1428,
+          1594,
+          "只要哪怕有一条带整带吻合，"
+        ],
+        [
+          1594,
+          1763,
+          "就把这对文档拉进候选近重名单，"
+        ],
+        [
+          1763,
+          1891,
+          "工程上只需把每带的 r 元组直接丢进专属哈希桶，"
+        ],
+        [
+          1891,
+          2145,
+          "就能纯线性时间跑完。"
+        ]
+      ]
+    },
+    {
+      "id": "one_band",
+      "kind": "body",
+      "title": "单带命中率",
+      "apparatus": "product-bars",
+      "frames": 2057,
+      "stableFrames": [
+        973,
+        1997
+      ],
+      "cues": {
+        "similarity": 393,
+        "bands": 465,
+        "rows": 570,
+        "independent": 879,
+        "probability": 975,
+        "product": 1119,
+        "power": 1401,
+        "result": 1497,
+        "harsh": 1665,
+        "eighty": 1869,
+        "eleven": 1989,
+        "speechEnd": 2057
+      },
+      "beats": [
+        {
+          "cue": "similarity",
+          "word": "zero point eight",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bands",
+          "word": "five bands",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "word": "ten",
+          "wordFrame": 570,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independent",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probability",
+          "word": "probability",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "band",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "tenth",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "zero point one",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "harsh",
+          "word": "exponentially",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eighty",
+          "word": "eighty-percent",
+          "wordFrame": 1869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eleven",
+          "word": "eleven",
+          "wordFrame": 1989,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          284,
+          "咱们拿一组具体数字一步步把精确概率算透，"
+        ],
+        [
+          284,
+          494,
+          "固定 Jaccard 相似度 s 为零点八，设频带数 b 为五、"
+        ],
+        [
+          494,
+          752,
+          "每带行数 r 为十。"
+        ],
+        [
+          752,
+          1024,
+          "由于每行 MinHash 彼此独立且单行相等概率恰好是 s，"
+        ],
+        [
+          1024,
+          1274,
+          "某一条固定频带一次性连过十重逻辑与的概率，"
+        ],
+        [
+          1274,
+          1604,
+          "就是零点八的十次方，算出来大约只有零点一零七四。"
+        ],
+        [
+          1604,
+          1816,
+          "看清这条单带关卡指数级严苛的威力，"
+        ],
+        [
+          1816,
+          1926,
+          "哪怕高达八成相似的文档对，"
+        ],
+        [
+          1926,
+          2057,
+          "在单条频带里也只剩不到一成一的命中率。"
+        ]
+      ]
+    },
+    {
+      "id": "at_least_one",
+      "kind": "body",
+      "title": "至少命中 1 带",
+      "apparatus": "complement-curve",
+      "frames": 1858,
+      "stableFrames": [
+        889,
+        1798
+      ],
+      "cues": {
+        "bands": 135,
+        "miss": 309,
+        "all": 531,
+        "subtract": 783,
+        "candidate": 921,
+        "example": 1251,
+        "jump": 1491,
+        "result": 1599,
+        "curve": 1767,
+        "speechEnd": 1858
+      },
+      "beats": [
+        {
+          "cue": "bands",
+          "word": "five",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "miss",
+          "word": "misses",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "miss",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subtract",
+          "word": "Subtracting",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "candidate",
+          "word": "candidate",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "word": "zero",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jump",
+          "word": "jumps",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "zero",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curve",
+          "word": "S-shaped",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          245,
+          "现在把跨全部五条独立频带的逻辑或叠加上去。"
+        ],
+        [
+          245,
+          463,
+          "某一条固定频带落空的概率是一减 s 的 r 次方，"
+        ],
+        [
+          463,
+          591,
+          "于是全部 b 条独立频带同时全军覆没的概率"
+        ],
+        [
+          591,
+          754,
+          "就是这个值再取 b 次方。"
+        ],
+        [
+          754,
+          1005,
+          "用一减去它，立刻得到至少命中一条带的总候选碰撞概率，"
+        ],
+        [
+          1005,
+          1163,
+          "即一减去括号一减 s 的 r 次方再取 b 次方。"
+        ],
+        [
+          1163,
+          1399,
+          "代入相似度零点八、五带每带十行，"
+        ],
+        [
+          1399,
+          1686,
+          "总候选碰撞概率马上从约百分之十一跃升到零点四三三三，"
+        ],
+        [
+          1686,
+          1755,
+          "整条函数精准雕琢出一道从零骤跃"
+        ],
+        [
+          1755,
+          1858,
+          "向一的优雅 S 形相变曲线。"
+        ]
+      ]
+    },
+    {
+      "id": "move_the_curve",
+      "kind": "body",
+      "title": "移动候选率曲线",
+      "apparatus": "parameter-sweep",
+      "frames": 2452,
+      "stableFrames": [
+        1153,
+        2392
+      ],
+      "cues": {
+        "baseline": 453,
+        "probeLow": 607,
+        "rows": 788,
+        "right": 1061,
+        "lowResult": 1465,
+        "bands": 1539,
+        "left": 1773,
+        "probeHigh": 1911,
+        "highResult": 2139,
+        "verify": 2319,
+        "speechEnd": 2452
+      },
+      "beats": [
+        {
+          "cue": "baseline",
+          "word": "ten bands",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probeLow",
+          "word": "0.7",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "word": "Doubling r",
+          "wordFrame": 788,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "word": "shifting",
+          "wordFrame": 1061,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowResult",
+          "word": "0.008",
+          "wordFrame": 1465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bands",
+          "word": "Doubling b",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "word": "nudging",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "probeHigh",
+          "word": "0.9",
+          "wordFrame": 1911,
+          "kind": "highlight"
+        },
+        {
+          "cue": "highResult",
+          "word": "0.925",
+          "wordFrame": 2139,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verified",
+          "wordFrame": 2319,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          69,
+          "沿着课堂参数扫描表，"
+        ],
+        [
+          69,
+          231,
+          "看清带数 b 与行数 r 两枚旋钮"
+        ],
+        [
+          231,
+          394,
+          "如何朝相反方向拨动这条 S 曲线。"
+        ],
+        [
+          394,
+          536,
+          "从十带每带十行起步，"
+        ],
+        [
+          536,
+          766,
+          "相似度零点七的文档仍有近两成五概率落进候选。"
+        ],
+        [
+          766,
+          1047,
+          "把行数 r 从十翻倍到二十，带内要求陡然收紧，"
+        ],
+        [
+          1047,
+          1150,
+          "整条曲线右移，"
+        ],
+        [
+          1150,
+          1290,
+          "把零点七的误报候选直接"
+        ],
+        [
+          1290,
+          1526,
+          "从零点二四九砍到区区零点零零八！"
+        ],
+        [
+          1526,
+          1668,
+          "接着再把带数 b 从十翻倍到二十，"
+        ],
+        [
+          1668,
+          1872,
+          "给候选多添一倍命中机会，曲线微向左移，"
+        ],
+        [
+          1872,
+          2195,
+          "把相似度零点九的检出率从零点七二六猛抬到零点九二五，"
+        ],
+        [
+          2195,
+          2452,
+          "而且进桶候选随时可补算精确 Jaccard 复核。"
+        ]
+      ]
+    },
+    {
+      "id": "knee_location",
+      "kind": "body",
+      "title": "生产参数的拐点",
+      "apparatus": "knee",
+      "frames": 2190,
+      "stableFrames": [
+        1033,
+        2130
+      ],
+      "cues": {
+        "bands": 254,
+        "rows": 307,
+        "hashes": 435,
+        "zoom": 727,
+        "expect": 867,
+        "solve": 1149,
+        "threshold": 1407,
+        "single": 1749,
+        "chance": 1929,
+        "limit": 2049,
+        "speechEnd": 2190
+      },
+      "beats": [
+        {
+          "cue": "bands",
+          "word": "twenty",
+          "wordFrame": 254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "word": "four",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hashes",
+          "word": "nine",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zoom",
+          "word": "knee",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expect",
+          "word": "expected",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solve",
+          "word": "t",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threshold",
+          "word": "zero",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "twentieth",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chance",
+          "word": "zero",
+          "wordFrame": 1929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "one",
+          "wordFrame": 2049,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          239,
+          "放进 Lee 等人经典去重论文的真实生产参数里看，"
+        ],
+        [
+          239,
+          396,
+          "二十条频带、每带四百五十行，"
+        ],
+        [
+          396,
+          581,
+          "每篇文档共算九千个 MinHash 函数。"
+        ],
+        [
+          581,
+          823,
+          "这道锋利相变的拐点落在横轴哪儿呢，"
+        ],
+        [
+          823,
+          1038,
+          "令期望命中带数 b 乘 s 的 r 次方等于一，"
+        ],
+        [
+          1038,
+          1355,
+          "立刻解出拐点阈值近似等于 b 分之一的 r 分之一次方，"
+        ],
+        [
+          1355,
+          1550,
+          "代入这里精确落在零点九九三四。"
+        ],
+        [
+          1550,
+          1778,
+          "就在这处拐点上，单带命中概率恰为二十分之一，"
+        ],
+        [
+          1778,
+          1997,
+          "总候选碰撞概率稳稳停在约零点六四，"
+        ],
+        [
+          1997,
+          2190,
+          "当带数增大时趋近常数一减自然底数倒数。"
+        ]
+      ]
+    },
+    {
+      "id": "across_corpora",
+      "kind": "body",
+      "title": "跨库去重的边界",
+      "apparatus": "corpus-union",
+      "frames": 2128,
+      "stableFrames": [
+        1069,
+        2068
+      ],
+      "cues": {
+        "first": 531,
+        "clean": 669,
+        "second": 765,
+        "third": 847,
+        "join": 1135,
+        "global": 1395,
+        "shared": 1541,
+        "leak": 1719,
+        "boundary": 1947,
+        "source": 2053,
+        "speechEnd": 2128
+      },
+      "beats": [
+        {
+          "cue": "first",
+          "word": "FineWeb",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "internally",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "Nemotron-CC",
+          "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "third",
+          "word": "DCLM",
+          "wordFrame": 847,
+          "kind": "highlight"
+        },
+        {
+          "cue": "join",
+          "word": "concatenate",
+          "wordFrame": 1135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "global",
+          "word": "globally",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "overlapping",
+          "wordFrame": 1541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leak",
+          "word": "sneak",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "boundary",
+          "wordFrame": 1947,
+          "kind": "highlight"
+        },
+        {
+          "cue": "source",
+          "word": "source",
+          "wordFrame": 2053,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          100,
+          "收束第四幕之前，"
+        ],
+        [
+          100,
+          455,
+          "请带走一条连资深数据团队也常踩坑的系统铁律。"
+        ],
+        [
+          455,
+          574,
+          "想象你把各自内部已经做过去重的 FineWeb、"
+        ],
+        [
+          574,
+          888,
+          "Nemotron-CC 和 DCLM 下载回来，"
+        ],
+        [
+          888,
+          1290,
+          "如果偷懒直接把这些独立清洗过的库拼进同一个训练集，"
+        ],
+        [
+          1290,
+          1501,
+          "却不在全局并集上再跑一遍跨库 MinHash LSH，"
+        ],
+        [
+          1501,
+          1673,
+          "潜伏在不同语料库之间的海量重叠网页"
+        ],
+        [
+          1673,
+          1817,
+          "就会悄无声息溜回训练。"
+        ],
+        [
+          1817,
+          2110,
+          "去重的边界必须严丝合缝覆盖送进模型的全部来源，"
+        ],
+        [
+          2110,
+          2128,
+          "单库自洁远远不够。"
+        ]
+      ]
+    }
+  ]
+}
