@@ -1042,27 +1042,61 @@ def _rebind_word_frame(
     max_frame: int | None = None,
     window_ratio: float = 0.22,
 ) -> tuple[int, str]:
-    """Bind a beat to a real heard word frame within a ±22% local window while preserving monotonic order."""
+    """Bind a beat (single or multi-word phrase) to a real heard word frame while preserving monotonic order."""
     hi = frames - 1 if max_frame is None else min(frames - 1, max_frame)
     valid = [w for w in (words or []) if isinstance(w.get("frame"), int) and 0 <= w["frame"] < frames]
     if not valid:
         clamped = max(min_frame, min(hi, approx_frame))
         return clamped, str(word or "")
-    pool = [w for w in valid if min_frame <= int(w["frame"]) <= hi]
-    if not pool:
-        pool = [w for w in valid if int(w["frame"]) >= min_frame] or valid
-    win = max(90, int(round(frames * window_ratio)))
-    target_w = re.sub(r"[^a-z0-9]+", "", (word or "").lower())
-    if target_w:
-        exact_local = [
-            w for w in pool
-            if re.sub(r"[^a-z0-9]+", "", str(w.get("word", "")).lower()) == target_w
-            and abs(int(w["frame"]) - approx_frame) <= win
-        ]
-        if exact_local:
-            pick = min(exact_local, key=lambda w: abs(int(w["frame"]) - approx_frame))
+    pool_idx = [i for i, w in enumerate(valid) if min_frame <= int(w["frame"]) <= hi]
+    if not pool_idx:
+        pool_idx = [i for i, w in enumerate(valid) if int(w["frame"]) >= min_frame] or list(range(len(valid)))
+
+    tokens = [t for t in re.findall(r"[a-z0-9]+", (word or "").lower()) if t]
+    target_joined = "".join(tokens)
+    valid_norms = [re.sub(r"[^a-z0-9]+", "", str(w.get("word", "")).lower()) for w in valid]
+
+    def _find_candidates(win_frames: int) -> list[int]:
+        if not tokens:
+            return []
+        cands: list[int] = []
+        # 1) Exact multi-word consecutive phrase match (e.g. "MiniMax M4" -> "MiniMax", "M4")
+        if len(tokens) >= 2:
+            k = len(tokens)
+            for idx in pool_idx:
+                if abs(int(valid[idx]["frame"]) - approx_frame) > win_frames:
+                    continue
+                if idx + k <= len(valid) and all(valid_norms[idx + j] == tokens[j] for j in range(k)):
+                    cands.append(idx)
+            if cands:
+                return cands
+        # 2) Exact joined match (e.g. "open-weight" -> "openweight")
+        for idx in pool_idx:
+            if abs(int(valid[idx]["frame"]) - approx_frame) <= win_frames and valid_norms[idx] == target_joined:
+                cands.append(idx)
+        if cands:
+            return cands
+        # 3) First token match (or decimal/number token match for multi-word phrase)
+        first_tok = tokens[0]
+        for idx in pool_idx:
+            if abs(int(valid[idx]["frame"]) - approx_frame) > win_frames:
+                continue
+            vn = valid_norms[idx]
+            if vn == first_tok or (len(first_tok) >= 4 and vn and (first_tok in vn or vn in first_tok)):
+                cands.append(idx)
+        return cands
+
+    win_primary = max(90, int(round(frames * window_ratio)))
+    win_wide = max(240, int(round(frames * max(0.48, window_ratio * 2.0))))
+    for win_f in (win_primary, win_wide):
+        cands = _find_candidates(win_f)
+        if cands:
+            best_idx = min(cands, key=lambda idx: abs(int(valid[idx]["frame"]) - approx_frame))
+            pick = valid[best_idx]
             return int(pick["frame"]), str(pick.get("word") or word or "")
-    pick = min(pool, key=lambda w: abs(int(w["frame"]) - approx_frame))
+
+    best_idx = min(pool_idx, key=lambda idx: abs(int(valid[idx]["frame"]) - approx_frame))
+    pick = valid[best_idx]
     return int(pick["frame"]), str(pick.get("word") or word or "")
 
 
@@ -1223,6 +1257,376 @@ def realign_cuts(
     return summary
 
 
+def _enforce_contiguous_captions(sub_text: str, captions: list[list], frames: int, onset_f: int = 0) -> list[list]:
+    """Enforce strictly contiguous [f0, f1, txt] with tail_gap=0 WITHOUT re-splitting already-polished chunk texts."""
+    cleaned = [[int(c[0]), int(c[1]), str(c[2])] for c in captions if len(c) >= 3 and str(c[2])]
+    if not cleaned or "".join(c[2] for c in cleaned) != sub_text:
+        return _normalize_realigned_captions(sub_text, captions, frames, onset_f=onset_f)
+    n = len(cleaned)
+    first_start = cleaned[0][0]
+    if first_start == 0 and onset_f > 0:
+        first_start = min(onset_f, max(0, frames - n * 12))
+    cursor = max(0, min(first_start, max(0, frames - n)))
+    for i, c in enumerate(cleaned):
+        a = cursor if i > 0 else cursor
+        b = frames if i == n - 1 else max(a + 1, min(c[1], frames - (n - 1 - i)))
+        c[0], c[1] = a, b
+        cursor = b
+    assert "".join(c[2] for c in cleaned) == sub_text
+    assert cleaned[-1][1] == frames
+    return cleaned
+
+
+def _lock_sentence_ends_to_wt(
+    captions: list[list],
+    wt_sub_windows: list,
+    frames: int,
+    *,
+    fps: int = 60,
+    max_adjust_s: float = 1.5,
+) -> list[list]:
+    """Lock matching sentence-ending character offsets (。！？) to stt:gcp reference sub_windows when monotonic."""
+    if not captions or not wt_sub_windows:
+        return captions
+    wt_sent_end: dict[int, int] = {}
+    wt_off = 0
+    for idx, w in enumerate(wt_sub_windows):
+        if len(w) < 3:
+            continue
+        txt = str(w[2])
+        wt_off += len(txt)
+        if idx < len(wt_sub_windows) - 1 and txt.rstrip().endswith(("。", "！", "？")):
+            wt_sent_end[wt_off] = int(w[1])
+    if not wt_sent_end:
+        return captions
+
+    out = [list(c) for c in captions]
+    n = len(out)
+    cap_off = 0
+    for i, c in enumerate(out):
+        txt = str(c[2])
+        cap_off += len(txt)
+        if i < n - 1 and txt.rstrip().endswith(("。", "！", "？")):
+            ref_f = wt_sent_end.get(cap_off)
+            if ref_f is None:
+                continue
+            # Check monotonicity against previous chunk start and next chunk end
+            lo_ok = int(out[i][0]) + 12
+            hi_ok = int(out[i + 1][1]) - 12 if i + 1 < n - 1 else frames - 12
+            if lo_ok <= ref_f <= hi_ok and abs(ref_f - int(out[i][1])) <= int(round(max_adjust_s * fps)):
+                out[i][1] = ref_f
+                out[i + 1][0] = ref_f
+    return out
+
+
+def sync_captions(
+    lecture_id: str,
+    *,
+    worktree_root: Path = ROOT,
+    voice_manifest_path: Path | None = None,
+    word_timings_path: Path | None = None,
+    voice_dir: Path | None = None,
+    acts: list[int] | None = None,
+    backend: str = "vertex",
+    project: str | None = None,
+    location: str = "global",
+    model: str | None = None,
+    use_llm: bool = True,
+    workers: int = 6,
+    text_call_fn=None,
+) -> dict:
+    """Losslessly sync high-precision word-timings.json into act1..K/cut.json and src/data/cut.json (0 .ts edits).
+
+    Preserves existing clean Chinese caption chunks in cut.json (mapping them through cloud_align Stage 2+3 when
+    custom chunking differs from word-timings.json), updates frames/stableFrames/beats/cues when frame lengths or
+    word clocks changed, and guarantees tail_gap == 0 and exact beat-to-word binding.
+    """
+    import cloud_align
+    import gemini_tts
+
+    lec = lecture_id.strip().lower()
+    parse_lecture_number(lec)
+    wt = Path(worktree_root).resolve()
+    lec_dir = wt / "lectures" / lec
+    intake_dir = wt / "intake" / lec
+    if not lec_dir.is_dir():
+        raise FileNotFoundError(f"未找到讲次工程：{lec_dir}")
+
+    narration = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
+    nar_by_id = {c["id"]: c for c in narration}
+
+    wt_path = Path(word_timings_path).resolve() if word_timings_path else (intake_dir / "word-timings.json")
+    if not wt_path.is_file():
+        raise FileNotFoundError(f"缺少 word-timings.json：{wt_path}")
+    wt_doc = json.loads(wt_path.read_text(encoding="utf-8"))
+    wt_by_id = {c["id"]: c for c in wt_doc.get("cues", [])}
+    wt_is_stt = str(wt_doc.get("aligner") or "").startswith("stt:gcp")
+    fps = int(wt_doc.get("fps") or 60)
+
+    vm_path = None
+    if voice_manifest_path is not None:
+        vm_path = Path(voice_manifest_path).resolve()
+    else:
+        for cand in (
+            intake_dir / "voice-manifest.json",
+            wt / "local" / "voice" / lec / "voice-manifest.json",
+            _main_repo_root() / "local" / "voice" / lec / "voice-manifest.json",
+        ):
+            if cand.is_file():
+                vm_path = cand.resolve()
+                break
+    vm_by_id: dict[str, dict] = {}
+    if vm_path is not None and vm_path.is_file():
+        vm_doc = json.loads(vm_path.read_text(encoding="utf-8"))
+        vm_by_id = {c["id"]: c for c in vm_doc.get("cues", [])}
+
+    eff_vdir: Path | None = None
+    if voice_dir is not None:
+        eff_vdir = Path(voice_dir).resolve()
+    else:
+        for cand in (
+            wt / "local" / "voice" / lec,
+            _main_repo_root() / "local" / "voice" / lec,
+        ):
+            if (cand / "cues").is_dir():
+                eff_vdir = cand.resolve()
+                break
+
+    # Optional Stage-2 Gemini auth for remapping custom Chinese subtitle chunks
+    api_key = None
+    token_provider = None
+    vertex_project = None
+    vertex_location = gemini_tts.resolve_vertex_location(location)
+    eff_model = cloud_align.resolve_default_gemini_model(backend, model)
+    if use_llm and text_call_fn is None:
+        if backend == "vertex":
+            try:
+                vertex_project = gemini_tts.resolve_vertex_project(project)
+                token_provider = gemini_tts.VertexTokenProvider()
+            except Exception:
+                vertex_project = None
+                token_provider = None
+        else:
+            api_key = cloud_align.load_dotenv_var("GEMINI_API_KEY", root=wt) or cloud_align.load_dotenv_var("GEMINI_API_KEY", root=ROOT)
+
+    if acts is not None:
+        target_acts = list(acts)
+    else:
+        act_dirs = sorted(
+            int(p.parent.name[3:])
+            for p in (lec_dir / "src" / "acts").glob("act*/cut.json")
+            if p.parent.name[3:].isdigit()
+        )
+        target_acts = act_dirs or list(range(1, 8))
+
+    # Load all target act cut.json files first so custom-chunk Stage-2 mapping can run in parallel
+    loaded_acts: list[tuple[int, Path, dict]] = []
+    custom_jobs: list[tuple[str, str, str, list[str], dict, int]] = []
+    for act_no in target_acts:
+        cut_path = lec_dir / "src" / "acts" / f"act{act_no}" / "cut.json"
+        cut = json.loads(cut_path.read_text(encoding="utf-8"))
+        loaded_acts.append((act_no, cut_path, cut))
+        for row in cut.get("scenes", []):
+            sid = row["id"]
+            if sid not in wt_by_id:
+                raise KeyError(f"word-timings.json 缺少镜号 {sid}（Act {act_no}）")
+            wt_cue = wt_by_id[sid]
+            new_frames = int(vm_by_id[sid]["frames"]) if sid in vm_by_id else int(wt_cue["frames"])
+            if int(wt_cue["frames"]) != new_frames:
+                raise ValueError(f"{lec} {sid}: voice-manifest ({new_frames}) 与 word-timings ({wt_cue['frames']}) 帧数不一致")
+            sub_text = nar_by_id[sid]["sub"]
+            tts_text = nar_by_id[sid]["tts"]
+            existing_texts = [str(c[2]) for c in (row.get("captions") or []) if len(c) >= 3 and str(c[2])]
+            existing_clean = bool(existing_texts) and "".join(existing_texts) == sub_text and all(t == t.strip() for t in existing_texts)
+            wt_texts = [str(w[2]) for w in (wt_cue.get("sub_windows") or []) if len(w) >= 3 and str(w[2])]
+            if existing_clean and existing_texts != wt_texts:
+                custom_jobs.append((sid, tts_text, sub_text, existing_texts, wt_cue, new_frames))
+
+    def _remap_custom_scene(job: tuple[str, str, str, list[str], dict, int]) -> tuple[str, list[list]]:
+        sid, tts_text, sub_text, existing_texts, wt_cue, new_frames = job
+        tts_pairs = cloud_align.tokenize_tts_words_with_punct(tts_text)
+        raw_words = wt_cue.get("words") or []
+        aligned_words: list[dict] = []
+        for idx_w, w in enumerate(raw_words):
+            f0 = int(w.get("frame", 0))
+            if "end_frame" in w:
+                f1 = int(w["end_frame"])
+            elif idx_w + 1 < len(raw_words):
+                f1 = max(f0, int(raw_words[idx_w + 1].get("frame", f0)))
+            else:
+                f1 = new_frames
+            aligned_words.append({"word": str(w.get("word", "")), "frame": f0, "end_frame": f1})
+
+        # Ensure tts_pairs length matches aligned_words (fallback if word-timings came from sparse Gemini words)
+        if len(tts_pairs) != len(aligned_words) and aligned_words:
+            tts_pairs = [(w["word"], "") for w in aligned_words]
+
+        wav_path = None
+        if eff_vdir is not None:
+            cand_w = eff_vdir / "cues" / f"{sid}.wav"
+            if cand_w.is_file():
+                wav_path = cand_w
+        env = cloud_align.extract_speech_envelope(wav_path, fps=fps) if wav_path is not None else None
+
+        word_spans, _ = cloud_align.map_zh_chunks_to_en_words(
+            tts_text,
+            tts_pairs,
+            existing_texts,
+            api_key=api_key if use_llm else None,
+            model=eff_model,
+            backend=backend,
+            project=vertex_project if use_llm else None,
+            location=vertex_location,
+            token_provider=token_provider if use_llm else None,
+            text_call_fn=text_call_fn if use_llm else None,
+        )
+        sub_wins, _ = cloud_align.build_sub_windows_from_word_map(
+            sub_text,
+            existing_texts,
+            word_spans,
+            aligned_words,
+            new_frames,
+            env=env,
+            fps=fps,
+        )
+        if wt_is_stt:
+            sub_wins = _lock_sentence_ends_to_wt(sub_wins, wt_cue.get("sub_windows") or [], new_frames, fps=fps)
+        return sid, sub_wins
+
+    remapped_caps: dict[str, list[list]] = {}
+    if custom_jobs:
+        pool_n = max(1, min(int(workers or 1), len(custom_jobs))) if (use_llm and text_call_fn is None and (token_provider or api_key)) else 1
+        if pool_n > 1:
+            with ThreadPoolExecutor(max_workers=pool_n) as pool:
+                for sid, wins in pool.map(_remap_custom_scene, custom_jobs):
+                    remapped_caps[sid] = wins
+        else:
+            for job in custom_jobs:
+                sid, wins = _remap_custom_scene(job)
+                remapped_caps[sid] = wins
+
+    updated_scenes_by_id: dict[str, dict] = {}
+    frames_changed_ids: list[str] = []
+    preserved_custom_count = 0
+    total_scenes = 0
+
+    for act_no, cut_path, cut in loaded_acts:
+        for row in cut["scenes"]:
+            total_scenes += 1
+            sid = row["id"]
+            wt_cue = wt_by_id[sid]
+            old_frames = max(1, int(row["frames"]))
+            new_frames = int(vm_by_id[sid]["frames"]) if sid in vm_by_id else int(wt_cue["frames"])
+            frames_changed = (new_frames != old_frames)
+            if frames_changed:
+                frames_changed_ids.append(sid)
+            scale = new_frames / float(old_frames)
+            row["frames"] = new_frames
+
+            # Update stableFrames only if frames changed or out-of-range
+            old_stable = row.get("stableFrames") or [round(old_frames * 0.48), round(old_frames * 0.85)]
+            if frames_changed or any(int(f) >= new_frames or int(f) < 0 for f in old_stable):
+                row["stableFrames"] = sorted({max(1, min(new_frames - 1, int(round(int(f) * scale)))) for f in old_stable})
+
+            # Rebind beats & cues against the new word-timings clock
+            old_cues = row.get("cues") or {}
+            new_cues: dict[str, int] = {}
+            for cname, cf in old_cues.items():
+                if cname == "speechEnd":
+                    new_cues[cname] = new_frames
+                elif frames_changed:
+                    new_cues[cname] = max(0, min(new_frames - 1, int(round(int(cf) * scale))))
+                else:
+                    new_cues[cname] = max(0, min(new_frames - 1, int(cf)))
+
+            wt_words = wt_cue.get("words") or []
+            old_beats = list(row.get("beats") or [])
+            new_beats: list[dict | None] = [None] * len(old_beats)
+            beat_cues: set[str] = set()
+            prev_bound_f = 0
+            for orig_idx, beat in sorted(
+                enumerate(old_beats),
+                key=lambda pair: (int(pair[1].get("wordFrame", 0)), pair[0]),
+            ):
+                old_bf = int(beat.get("wordFrame", 0))
+                approx = max(prev_bound_f, min(new_frames - 1, int(round(old_bf * scale))))
+                bound_f, matched_word = _rebind_word_frame(
+                    beat.get("word", ""),
+                    approx,
+                    wt_words,
+                    new_frames,
+                    min_frame=prev_bound_f,
+                    window_ratio=0.25,
+                )
+                prev_bound_f = bound_f
+                nb = dict(beat)
+                nb["word"] = matched_word
+                nb["wordFrame"] = bound_f
+                cue_name = nb.get("cue")
+                if cue_name and cue_name in new_cues and cue_name != "speechEnd":
+                    new_cues[cue_name] = bound_f
+                    beat_cues.add(cue_name)
+                new_beats[orig_idx] = nb
+
+            # Keep non-beat cues monotonic with respect to updated beat cues
+            ordered_cues = sorted(
+                [(int(cf), cname) for cname, cf in old_cues.items() if cname != "speechEnd"],
+                key=lambda item: (item[0], item[1]),
+            )
+            floor_f = 0
+            for idx_c, (_, cname) in enumerate(ordered_cues):
+                if cname in beat_cues:
+                    floor_f = max(floor_f, int(new_cues[cname]))
+                    continue
+                ceil_f = new_frames - 1
+                for _, next_name in ordered_cues[idx_c + 1 :]:
+                    if next_name in beat_cues:
+                        ceil_f = min(ceil_f, int(new_cues[next_name]))
+                        break
+                val = int(new_cues[cname])
+                val = max(floor_f, min(ceil_f, val)) if floor_f <= ceil_f else floor_f
+                new_cues[cname] = val
+                floor_f = val
+
+            row["cues"] = new_cues
+            if "beats" in row:
+                row["beats"] = [b for b in new_beats if b is not None]
+
+            # Update captions while preserving clean custom Chinese subtitle chunks
+            sub_text = nar_by_id[sid]["sub"]
+            onset_f = int(wt_cue.get("speech_start_frame", 0) or 0)
+            if sid in remapped_caps:
+                row["captions"] = _enforce_contiguous_captions(sub_text, remapped_caps[sid], new_frames, onset_f=onset_f)
+                preserved_custom_count += 1
+            else:
+                existing_texts = [str(c[2]) for c in (row.get("captions") or []) if len(c) >= 3 and str(c[2])]
+                wt_subs = wt_cue.get("sub_windows") or []
+                wt_texts = [str(w[2]) for w in wt_subs if len(w) >= 3 and str(w[2])]
+                if existing_texts and existing_texts == wt_texts and "".join(existing_texts) == sub_text:
+                    row["captions"] = _enforce_contiguous_captions(sub_text, wt_subs, new_frames, onset_f=onset_f)
+                else:
+                    row["captions"] = _normalize_realigned_captions(sub_text, wt_subs, new_frames, onset_f=onset_f)
+
+            updated_scenes_by_id[sid] = row
+
+        cut_path.write_text(json.dumps(cut, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    master_path = lec_dir / "src" / "data" / "cut.json"
+    if master_path.is_file():
+        master = json.loads(master_path.read_text(encoding="utf-8"))
+        master["scenes"] = [updated_scenes_by_id.get(s["id"], s) for s in master["scenes"]]
+        master_path.write_text(json.dumps(master, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    return {
+        "lecture": lec,
+        "acts": target_acts,
+        "scenes_synced": total_scenes,
+        "preserved_custom_chunks": preserved_custom_count,
+        "frames_changed": frames_changed_ids,
+        "aligner": wt_doc.get("aligner"),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1251,6 +1655,20 @@ def main(argv: list[str] | None = None) -> int:
     sp_re.add_argument("--word-timings", type=Path, required=True, help="新 Vertex word-timings.json 路径")
     sp_re.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅重映指定分幕（默认全幕）")
     sp_re.add_argument("--write-intake", action="store_true", help="同步将新清单写入该 worktree 的 intake/<id>/")
+
+    sp_sc = sub.add_parser("sync-captions", help="将高精度 word-timings.json 无损同步到 act1..K/cut.json 与 src/data/cut.json（保留已有干净中文分句、自动重映帧数与 cues，0 改动 .ts）")
+    sp_sc.add_argument("lecture", help="讲次 slug（如 minimax-m4-p1、l16）")
+    sp_sc.add_argument("--worktree", type=Path, default=None, help="目标 worktree 根目录")
+    sp_sc.add_argument("--voice-manifest", type=Path, default=None, help="可选：指定 voice-manifest.json 路径")
+    sp_sc.add_argument("--word-timings", type=Path, default=None, help="可选：指定 word-timings.json 路径（默认 intake/<slug>/word-timings.json）")
+    sp_sc.add_argument("--voice-dir", type=Path, default=None, help="可选：指定本地 WAV 目录（用于静音谷吸附）")
+    sp_sc.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅同步指定分幕（默认全幕）")
+    sp_sc.add_argument("--backend", choices=("vertex", "aistudio"), default="vertex")
+    sp_sc.add_argument("--project", default=None, help="Vertex AI GCP Project ID")
+    sp_sc.add_argument("--location", default="global")
+    sp_sc.add_argument("--model", default=None, help="Stage-2 纯文本英中映射模型")
+    sp_sc.add_argument("--no-llm", action="store_true", help="离线模式：禁用 Gemini Stage-2 映射，使用句界锁定比例映射")
+    sp_sc.add_argument("--workers", type=int, default=6, help="并发线程数（默认 6）")
 
     a = p.parse_args(argv)
     if a.cmd == "build-act-wavs":
@@ -1298,6 +1716,24 @@ def main(argv: list[str] | None = None) -> int:
             write_intake=a.write_intake,
         )
         print(f"[realign] {a.lecture}: {json.dumps(res, ensure_ascii=False)}")
+        return 0
+
+    if a.cmd == "sync-captions":
+        res = sync_captions(
+            a.lecture,
+            worktree_root=wt_root,
+            voice_manifest_path=a.voice_manifest,
+            word_timings_path=a.word_timings,
+            voice_dir=a.voice_dir,
+            acts=a.acts,
+            backend=a.backend,
+            project=a.project,
+            location=a.location,
+            model=a.model,
+            use_llm=not a.no_llm,
+            workers=a.workers,
+        )
+        print(f"[sync-captions] {a.lecture}: {json.dumps(res, ensure_ascii=False)}")
         return 0
     return 0
 
