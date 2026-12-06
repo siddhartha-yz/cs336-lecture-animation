@@ -1,0 +1,2265 @@
+{
+  "title": "注意力变体与稀疏专家：Attention Alternatives & MoE",
+  "lecture": 4,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 7,
+  "audioTag": "l04-40m-act7",
+  "scenes": [
+    {
+      "id": "expert_parallelism_scaling_axis",
+      "kind": "body",
+      "title": "专家并行 · Expert Parallelism",
+      "apparatus": "parallel-axes-and-expert-fabric",
+      "frames": 2051,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        812,
+        1478,
+        1860
+      ],
+      "cues": {
+        "open": 0,
+        "scale": 136,
+        "dp": 345,
+        "batch": 493,
+        "critical": 556,
+        "tensor": 687,
+        "cut": 836,
+        "orthogonal": 1006,
+        "ep": 1113,
+        "whole": 1233,
+        "intact": 1395,
+        "gpu": 1461,
+        "collective": 1544,
+        "dispatch": 1693,
+        "chip": 1868,
+        "combine": 1905,
+        "back": 1989,
+        "chapterEnd": 240
+      },
+      "captions": [
+        [
+          7,
+          136,
+          "欢迎来到最终幕第七幕。"
+        ],
+        [
+          136,
+          273,
+          "把大模型扩展到万卡集群时，"
+        ],
+        [
+          273,
+          345,
+          "传统并行手段各自都有硬天花板："
+        ],
+        [
+          345,
+          687,
+          "数据并行一旦撑满临界全局批大小就无法再扩，"
+        ],
+        [
+          687,
+          865,
+          "张量并行与流水线并行切到层内矩阵和层间边界极限后也会被同步通信拖垮。"
+        ],
+        [
+          865,
+          1113,
+          "MoE 恰恰打开了正交的第三维扩展轴——"
+        ],
+        [
+          1113,
+          1233,
+          "专家并行 EP："
+        ],
+        [
+          1233,
+          1395,
+          "把不同路由专家直接安置在不同 GPU 上，"
+        ],
+        [
+          1395,
+          1525,
+          "单块专家矩阵完整驻留单卡无需切碎，"
+        ],
+        [
+          1525,
+          1693,
+          "只在进入前馈层前后通过 All-to-All 集合通信"
+        ],
+        [
+          1693,
+          1905,
+          "把词元激活派发过去、"
+        ],
+        [
+          1905,
+          2051,
+          "算完再收回原位。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "scale",
+          "word": "Scaling",
+          "wordFrame": 136,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dp",
+          "word": "Data",
+          "wordFrame": 345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 493,
+          "kind": "highlight"
+        },
+        {
+          "cue": "critical",
+          "word": "critical",
+          "wordFrame": 556,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "Tensor",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "word": "cut",
+          "wordFrame": 836,
+          "kind": "highlight"
+        },
+        {
+          "cue": "orthogonal",
+          "word": "orthogonal",
+          "wordFrame": 1006,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ep",
+          "word": "Expert",
+          "wordFrame": 1113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whole",
+          "word": "Whole",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intact",
+          "word": "intact",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPUs",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collective",
+          "word": "All-to-All",
+          "wordFrame": 1544,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatch",
+          "wordFrame": 1693,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chip",
+          "word": "chip",
+          "wordFrame": 1868,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combine",
+          "word": "combine",
+          "wordFrame": 1905,
+          "kind": "highlight"
+        },
+        {
+          "cue": "back",
+          "word": "afterward",
+          "wordFrame": 1989,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "nemotron3_latent_moe_compression",
+      "kind": "body",
+      "title": "潜在空间 · Latent MoE",
+      "apparatus": "full-width-residual-and-latent-link",
+      "frames": 2016,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        455,
+        1000,
+        1570,
+        1900
+      ],
+      "cues": {
+        "open": 0,
+        "wide": 52,
+        "dispatch": 270,
+        "saturate": 356,
+        "nemotron": 522,
+        "latent": 623,
+        "local": 700,
+        "shared": 795,
+        "full": 865,
+        "down": 1092,
+        "compact": 1237,
+        "collective": 1497,
+        "up": 1611,
+        "bandwidth": 1772,
+        "residual": 1951
+      },
+      "captions": [
+        [
+          41,
+          295,
+          "但跨节点 All-to-All 搬运几千维宽的词元激活向量，"
+        ],
+        [
+          295,
+          507,
+          "极易把节点间高速网络挤成瓶颈。"
+        ],
+        [
+          507,
+          692,
+          "英伟达在最新的 Nemotron 3 中展示了一招漂亮的降维减负术："
+        ],
+        [
+          692,
+          865,
+          "留在本地 GPU、从不跨网通信的常驻共享专家，"
+        ],
+        [
+          865,
+          1072,
+          "照旧享用完整的宽大残差维度，"
+        ],
+        [
+          1072,
+          1237,
+          "而那些必须跨设备派发给远端路由专家的激活支路，"
+        ],
+        [
+          1237,
+          1598,
+          "在发起集合通信之前先经过一层线性降维投影压成紧凑的窄向量，"
+        ],
+        [
+          1598,
+          1724,
+          "落地算完再升维还原，"
+        ],
+        [
+          1724,
+          1869,
+          "既大幅砍掉跨卡流量，"
+        ],
+        [
+          1869,
+          2016,
+          "又丝毫不委屈主干残差流的表征宽度。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "wide",
+          "word": "wide",
+          "wordFrame": 52,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispatch",
+          "word": "dispatch",
+          "wordFrame": 270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "saturate",
+          "word": "saturate",
+          "wordFrame": 356,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nemotron",
+          "word": "Nemotron",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latent",
+          "word": "Latent",
+          "wordFrame": 623,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 700,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "down-projecting",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compact",
+          "word": "compact",
+          "wordFrame": 1237,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collective",
+          "word": "All-to-All",
+          "wordFrame": 1497,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "projecting",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "bandwidth",
+          "wordFrame": 1772,
+          "kind": "highlight"
+        },
+        {
+          "cue": "residual",
+          "word": "residual",
+          "wordFrame": 1951,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "batch_nondeterminism_question",
+      "kind": "question",
+      "title": "拼批效应 · Batch Dependence",
+      "apparatus": "same-prompt-two-batches",
+      "frames": 1705,
+      "holdFrames": 180,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        824,
+        1190,
+        1650
+      ],
+      "cues": {
+        "open": 0,
+        "mystery": 216,
+        "prompt": 482,
+        "zero": 602,
+        "greedy": 739,
+        "morning": 786,
+        "flawless": 890,
+        "noon": 952,
+        "peak": 976,
+        "degraded": 1077,
+        "fixed": 1268,
+        "stranger": 1366,
+        "changed": 1542
+      },
+      "captions": [
+        [
+          47,
+          161,
+          "讲到在线推理系统，"
+        ],
+        [
+          161,
+          350,
+          "桥本教授分享了一桩曾让无数工程师彻夜抓狂的诡异悬案："
+        ],
+        [
+          350,
+          777,
+          "你把温度严格锁定为绝对贪心的零度，"
+        ],
+        [
+          777,
+          868,
+          "凌晨三点向某台早期 MoE 接口发送一句提示词，"
+        ],
+        [
+          868,
+          928,
+          "拿到满分回答，"
+        ],
+        [
+          928,
+          1059,
+          "正午高峰期原封不动重发一字不差的同一句提示词，"
+        ],
+        [
+          1059,
+          1343,
+          "权重没变、随机数没变，吐出来的答案却突然逻辑崩坏！"
+        ],
+        [
+          1343,
+          1425,
+          "在零度确定性解码下，"
+        ],
+        [
+          1425,
+          1705,
+          "隔着半个地球的陌生人并发提问，究竟是怎么隔空篡改了你前向传播结果的呢？"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "mystery",
+          "word": "mystery",
+          "wordFrame": 216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "zero",
+          "wordFrame": 602,
+          "kind": "number"
+        },
+        {
+          "cue": "greedy",
+          "word": "greedy",
+          "wordFrame": 739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "morning",
+          "word": "three",
+          "wordFrame": 786,
+          "kind": "number"
+        },
+        {
+          "cue": "flawless",
+          "word": "flawless",
+          "wordFrame": 890,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noon",
+          "word": "noon",
+          "wordFrame": 952,
+          "kind": "number"
+        },
+        {
+          "cue": "peak",
+          "word": "traffic",
+          "wordFrame": 976,
+          "kind": "highlight"
+        },
+        {
+          "cue": "degraded",
+          "word": "degraded",
+          "wordFrame": 1077,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "never",
+          "wordFrame": 1268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stranger",
+          "word": "stranger's",
+          "wordFrame": 1366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "changed",
+          "word": "alter",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "token_dropping_to_megablocks_reveal",
+      "kind": "body",
+      "title": "词元丢弃 · Token Dropping",
+      "apparatus": "capacity-slot-and-dropless-blocks",
+      "frames": 2096,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        655,
+        1030,
+        1770,
+        2040
+      ],
+      "cues": {
+        "open": 0,
+        "drop": 81,
+        "fixed": 139,
+        "static": 332,
+        "cap": 530,
+        "crowd": 576,
+        "overflow": 648,
+        "dropped": 785,
+        "zeros": 828,
+        "residual": 883,
+        "batch": 1069,
+        "strangers": 1116,
+        "bumped": 1269,
+        "gale": 1365,
+        "mega": 1444,
+        "packing": 1555,
+        "blocks": 1731,
+        "gpu": 1798,
+        "dropless": 1983
+      },
+      "captions": [
+        [
+          18,
+          316,
+          "罪魁祸首正是早期定长容量队列里的「静默丢弃词元」！"
+        ],
+        [
+          316,
+          396,
+          "为凑齐规整张量形状，"
+        ],
+        [
+          396,
+          539,
+          "初代推理框架给每个专家设死固定长度的排队槽位，"
+        ],
+        [
+          539,
+          694,
+          "一旦某个热门专家队满溢出，"
+        ],
+        [
+          694,
+          801,
+          "多出来的词元就会被悄无声息地直接扔掉，"
+        ],
+        [
+          801,
+          1017,
+          "原路塞回一串全零向量假装无事发生！"
+        ],
+        [
+          1017,
+          1116,
+          "多用户拼批并发时，"
+        ],
+        [
+          1116,
+          1269,
+          "别人的提示词若恰好涌向你需要的热门专家，"
+        ],
+        [
+          1269,
+          1365,
+          "就能把你的词元硬生生挤出队列变成零！"
+        ],
+        [
+          1365,
+          1555,
+          "如今斯坦福 Gale 等人提出的 MegaBlocks "
+        ],
+        [
+          1555,
+          1731,
+          "用硬件原生加速的分块稀疏矩阵乘"
+        ],
+        [
+          1731,
+          1889,
+          "实现了无丢弃 Dropless MoE，"
+        ],
+        [
+          1889,
+          2096,
+          "既拼大矩阵吃满缓存，又彻底终结了丢词元乱象！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "drop",
+          "word": "dropping",
+          "wordFrame": 81,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed-capacity",
+          "wordFrame": 139,
+          "kind": "highlight"
+        },
+        {
+          "cue": "static",
+          "word": "static-shape",
+          "wordFrame": 332,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cap",
+          "word": "cap",
+          "wordFrame": 530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crowd",
+          "word": "popular",
+          "wordFrame": 576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overflow",
+          "word": "overflowed",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dropped",
+          "word": "dropped",
+          "wordFrame": 785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zeros",
+          "word": "zeros",
+          "wordFrame": 828,
+          "kind": "number"
+        },
+        {
+          "cue": "residual",
+          "word": "residual",
+          "wordFrame": 883,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batching",
+          "wordFrame": 1069,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strangers",
+          "word": "strangers",
+          "wordFrame": 1116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bumped",
+          "word": "bumped",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gale",
+          "word": "Gale",
+          "wordFrame": 1365,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mega",
+          "word": "MegaBlocks",
+          "wordFrame": 1444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "packing",
+          "word": "packing",
+          "wordFrame": 1555,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocks",
+          "word": "block-sparse",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "multiplications",
+          "wordFrame": 1798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dropless",
+          "word": "dropless",
+          "wordFrame": 1983,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "st_moe_fp32_and_z_loss",
+      "kind": "body",
+      "title": "路由稳定性 · Router Z-Loss",
+      "apparatus": "router-precision-and-measured-loss",
+      "frames": 2136,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        820,
+        1500,
+        2054
+      ],
+      "cues": {
+        "open": 0,
+        "stability": 140,
+        "exp": 315,
+        "divisions": 374,
+        "router": 633,
+        "paper": 833,
+        "stmoe": 976,
+        "guard": 1186,
+        "matrices": 1314,
+        "bf16": 1356,
+        "cast": 1477,
+        "fp32": 1629,
+        "zloss": 1689,
+        "squared": 1748,
+        "olmoe": 1888,
+        "smooth": 1946,
+        "spikes": 2014
+      },
+      "captions": [
+        [
+          56,
+          222,
+          "拆完推理暗雷，再看预训练最凶险的数值稳定性。"
+        ],
+        [
+          222,
+          315,
+          "第三讲我们刚强调过，"
+        ],
+        [
+          315,
+          517,
+          "低精度下指数运算与除法最易引爆上溢和 NaN，"
+        ],
+        [
+          517,
+          810,
+          "偏偏 MoE 在每一层路由器里又塞进了一道指数归一化！"
+        ],
+        [
+          810,
+          1104,
+          "谷歌 Zoph 等人在经典的 ST-MoE 论文中系统排雷，"
+        ],
+        [
+          1104,
+          1255,
+          "沉淀出两条黄金护栏："
+        ],
+        [
+          1255,
+          1397,
+          "第一，专家大矩阵照跑 BF16 或 FP8，"
+        ],
+        [
+          1397,
+          1641,
+          "唯独把计算量极小的路由器单独强制升回三十二位浮点 float32，"
+        ],
+        [
+          1641,
+          1888,
+          "第二，加挂惩罚对数配分函数平方的路由器 Z-Loss 压住过大分数。"
+        ],
+        [
+          1888,
+          1955,
+          "OLMoE 消融图谱清晰可见，"
+        ],
+        [
+          1955,
+          2136,
+          "挂上 Z-Loss 后满屏剧烈跳变的损失尖刺瞬间被熨得平平整整。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "stability",
+          "word": "stability",
+          "wordFrame": 140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exp",
+          "word": "exponentials",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divisions",
+          "word": "divisions",
+          "wordFrame": 374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "router",
+          "word": "router",
+          "wordFrame": 633,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "Zoph",
+          "wordFrame": 833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stmoe",
+          "word": "ST-MoE",
+          "wordFrame": 976,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guard",
+          "word": "two",
+          "wordFrame": 1186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrices",
+          "word": "matrices",
+          "wordFrame": 1314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bf16",
+          "word": "BF16",
+          "wordFrame": 1356,
+          "kind": "number"
+        },
+        {
+          "cue": "cast",
+          "word": "casting",
+          "wordFrame": 1477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp32",
+          "word": "float32",
+          "wordFrame": 1629,
+          "kind": "number"
+        },
+        {
+          "cue": "zloss",
+          "word": "Z-loss",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "squared",
+          "word": "squared",
+          "wordFrame": 1748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "olmoe",
+          "word": "OLMoE",
+          "wordFrame": 1888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "Z-loss",
+          "wordFrame": 1946,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spikes",
+          "word": "spikes",
+          "wordFrame": 2014,
+          "kind": "highlight"
+        }
+      ],
+      "paper": {
+        "source": "Zoph et al., 2022; Muennighoff et al., 2024",
+        "ref": "ST-MoE §3.3, Eq. (5); OLMoE §4.1.7, Fig. 11 (training loss)"
+      }
+    },
+    {
+      "id": "finetuning_overfitting_and_fixes",
+      "kind": "body",
+      "title": "微调过拟合 · Fine-Tuning",
+      "apparatus": "superglue-cb-errors-and-two-remedies",
+      "frames": 2027,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        707,
+        1120,
+        1590,
+        1968
+      ],
+      "cues": {
+        "open": 0,
+        "sparse": 170,
+        "active": 433,
+        "glue": 639,
+        "dense": 804,
+        "train": 817,
+        "val": 832,
+        "track": 902,
+        "moe": 960,
+        "gap": 1047,
+        "remedies": 1275,
+        "freeze": 1354,
+        "tune": 1448,
+        "attn": 1520,
+        "expand": 1760,
+        "sft": 1883
+      },
+      "captions": [
+        [
+          52,
+          216,
+          "模型平稳训完进入下游微调时，"
+        ],
+        [
+          216,
+          498,
+          "MoE 还藏着一道高容量反噬陷阱："
+        ],
+        [
+          498,
+          784,
+          "在 GLUE 等样本量偏小的传统任务上微调时，"
+        ],
+        [
+          784,
+          960,
+          "稠密模型的训练与验证曲线始终紧咬同行，"
+        ],
+        [
+          960,
+          1047,
+          "稀疏专家模型却因总参数量过于庞大而瞬间死记硬背，"
+        ],
+        [
+          1047,
+          1152,
+          "拉出一道巨大的过拟合剪刀口！"
+        ],
+        [
+          1152,
+          1300,
+          "工程界摸索出了两剂实用解药："
+        ],
+        [
+          1300,
+          1448,
+          "数据少时，冻结庞大的稀疏前馈专家，"
+        ],
+        [
+          1448,
+          1585,
+          "只微调稠密注意力层或非 MoE 层，"
+        ],
+        [
+          1585,
+          1760,
+          "或者直接践行《苦涩的教训》，"
+        ],
+        [
+          1760,
+          1938,
+          "把指令微调语料一举扩充到约一百四十万条多样化样本，"
+        ],
+        [
+          1938,
+          2027,
+          "喂饱每一位专家。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "sparse",
+          "word": "sparse",
+          "wordFrame": 170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "active",
+          "wordFrame": 433,
+          "kind": "number"
+        },
+        {
+          "cue": "glue",
+          "word": "GLUE",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "train",
+          "wordFrame": 817,
+          "kind": "highlight"
+        },
+        {
+          "cue": "val",
+          "word": "validation",
+          "wordFrame": 832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "track",
+          "word": "track",
+          "wordFrame": 902,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "sparse",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "overfitting",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remedies",
+          "word": "remedies",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "freeze",
+          "word": "freeze",
+          "wordFrame": 1354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "fine-tune",
+          "wordFrame": 1448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attn",
+          "word": "attention",
+          "wordFrame": 1520,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expand",
+          "word": "expand",
+          "wordFrame": 1760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sft",
+          "word": "one",
+          "wordFrame": 1883,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sparse_upcycling_history_and_shift",
+      "kind": "body",
+      "title": "稀疏升级 · Sparse Upcycling",
+      "apparatus": "dense-seed-and-eight-descendants",
+      "frames": 2310,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        567,
+        964,
+        1580,
+        2240
+      ],
+      "cues": {
+        "open": 0,
+        "upcycle": 270,
+        "author": 378,
+        "dense": 639,
+        "clone": 694,
+        "identical": 908,
+        "random": 1011,
+        "router": 1100,
+        "train": 1161,
+        "break": 1269,
+        "specialize": 1368,
+        "minicpm": 1406,
+        "sourceModel": 1482,
+        "targetModel": 1619,
+        "qwen": 1740,
+        "qbase": 1779,
+        "qmoe": 1872,
+        "qactive": 1959,
+        "scratch": 2191
+      },
+      "captions": [
+        [
+          38,
+          270,
+          "工具箱里还有一招曾在过渡期立下赫赫战功的巧技："
+        ],
+        [
+          270,
+          516,
+          "稀疏升级 Sparse Upcycling。"
+        ],
+        [
+          516,
+          639,
+          "假如手里已有重金训好的稠密基座，"
+        ],
+        [
+          639,
+          694,
+          "只需原样保留注意力权重，"
+        ],
+        [
+          694,
+          839,
+          "把那块训练有素的稠密前馈网络"
+        ],
+        [
+          839,
+          982,
+          "直接克隆复制 N 份充当初始专家，"
+        ],
+        [
+          982,
+          1192,
+          "再接上随机初始化的路由器继续训练，"
+        ],
+        [
+          1192,
+          1337,
+          "借着路由打分的微小随机破缺，"
+        ],
+        [
+          1337,
+          1406,
+          "同卵双生般的专家副本便会迅速分化专精。"
+        ],
+        [
+          1406,
+          1740,
+          "面壁 MiniCPM 曾靠它把二十四亿稠密模型扩成一百三十四亿 MoE，"
+        ],
+        [
+          1740,
+          2059,
+          "通义千问也将十八亿稠密模型升级为激活二十七亿的强悍 MoE，"
+        ],
+        [
+          2059,
+          2151,
+          "不过如今前沿团队既已吃透全套配方，"
+        ],
+        [
+          2151,
+          2310,
+          "主力旗舰大多直接从零原生预训练 MoE。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "upcycle",
+          "word": "Sparse",
+          "wordFrame": 270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "author",
+          "word": "Komatsuzaki",
+          "wordFrame": 378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clone",
+          "word": "clone",
+          "wordFrame": 694,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "word": "identical",
+          "wordFrame": 908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "random",
+          "word": "randomly",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "router",
+          "word": "router",
+          "wordFrame": 1100,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "pretraining",
+          "wordFrame": 1161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "break",
+          "word": "breaks",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "specialize",
+          "word": "specialize",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minicpm",
+          "word": "MiniCPM",
+          "wordFrame": 1406,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sourceModel",
+          "word": "two-point-four-billion",
+          "wordFrame": 1482,
+          "kind": "number"
+        },
+        {
+          "cue": "targetModel",
+          "word": "thirteen-point-four-billion",
+          "wordFrame": 1619,
+          "kind": "number"
+        },
+        {
+          "cue": "qwen",
+          "word": "Qwen",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qbase",
+          "word": "one-point-eight-billion",
+          "wordFrame": 1779,
+          "kind": "number"
+        },
+        {
+          "cue": "qmoe",
+          "word": "Qwen",
+          "wordFrame": 1872,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qactive",
+          "word": "two",
+          "wordFrame": 1959,
+          "kind": "number"
+        },
+        {
+          "cue": "scratch",
+          "word": "natively",
+          "wordFrame": 2191,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "deepseek_v1_v2_v3_lineage",
+      "kind": "body",
+      "title": "三代专家架构 · DeepSeek",
+      "apparatus": "three-generations-of-expert-dies",
+      "frames": 2312,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        563,
+        1240,
+        1955,
+        2272
+      ],
+      "cues": {
+        "open": 0,
+        "generations": 251,
+        "one": 405,
+        "fine": 578,
+        "shared": 719,
+        "topk": 760,
+        "aux": 839,
+        "two": 929,
+        "dev": 1118,
+        "comm": 1173,
+        "three": 1379,
+        "total": 1429,
+        "active": 1708,
+        "experts": 1860,
+        "bias": 2126,
+        "sigmoid": 2241
+      },
+      "captions": [
+        [
+          53,
+          169,
+          "临近收官，桥本教授带着全班纵览 DeepSeek "
+        ],
+        [
+          169,
+          301,
+          "从 V1、V2 到 V3 的三代进化史，"
+        ],
+        [
+          301,
+          405,
+          "把整堂课的珠子串成了一条项链："
+        ],
+        [
+          405,
+          760,
+          "初代 DeepSeekMoE 确立了细粒度切分、常驻共享专家、"
+        ],
+        [
+          760,
+          929,
+          "Top-K 路由加辅助损失的柏拉图式原型，"
+        ],
+        [
+          929,
+          1094,
+          "DeepSeek-V2 大幅扩容至二共享加一百六十路由专家，"
+        ],
+        [
+          1094,
+          1263,
+          "并用设备级与通信级均衡损失"
+        ],
+        [
+          1263,
+          1379,
+          "写下了对分布式硬件的深切敬畏，"
+        ],
+        [
+          1379,
+          1644,
+          "而六千七百一十亿总参数、"
+        ],
+        [
+          1644,
+          2030,
+          "每步仅激活三百七十亿的 DeepSeek-V3，"
+        ],
+        [
+          2030,
+          2199,
+          "则以无辅助损失偏置均衡"
+        ],
+        [
+          2199,
+          2312,
+          "搭配 Sigmoid 归一化门控，将稀疏专家推向炉火纯青。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "generations",
+          "word": "three-generation",
+          "wordFrame": 251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "DeepSeekMoE",
+          "wordFrame": 405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fine",
+          "word": "fine-grained",
+          "wordFrame": 578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "word": "top-K",
+          "wordFrame": 760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aux",
+          "word": "auxiliary",
+          "wordFrame": 839,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "DeepSeek-V2",
+          "wordFrame": 929,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dev",
+          "word": "device-level",
+          "wordFrame": 1118,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comm",
+          "word": "communication-balancing",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "Finally",
+          "wordFrame": 1379,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "six-hundred-seventy-one-billion-parameter",
+          "wordFrame": 1429,
+          "kind": "number"
+        },
+        {
+          "cue": "active",
+          "word": "thirty-seven",
+          "wordFrame": 1708,
+          "kind": "number"
+        },
+        {
+          "cue": "experts",
+          "word": "two",
+          "wordFrame": 1860,
+          "kind": "number"
+        },
+        {
+          "cue": "bias",
+          "word": "bias",
+          "wordFrame": 2126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoid",
+          "word": "sigmoid",
+          "wordFrame": 2241,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "deepseek_v3_mla_decoupled_rope",
+      "kind": "body",
+      "title": "潜在注意力 · MLA",
+      "apparatus": "latent-cache-and-position-bypass",
+      "frames": 2083,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        612,
+        1010,
+        1420,
+        2000
+      ],
+      "cues": {
+        "open": 0,
+        "mla": 171,
+        "cache": 330,
+        "wide": 564,
+        "kv": 608,
+        "project": 723,
+        "down": 803,
+        "latent": 962,
+        "store": 992,
+        "up": 1149,
+        "rotary": 1317,
+        "collide": 1457,
+        "decouple": 1647,
+        "separate": 1729,
+        "position": 1938
+      },
+      "captions": [
+        [
+          55,
+          171,
+          "不仅如此，DeepSeek-V3 还在注意力侧镶嵌了一颗系统明珠："
+        ],
+        [
+          171,
+          283,
+          "多头潜在注意力 MLA！"
+        ],
+        [
+          283,
+          464,
+          "长文本解码真正的显存杀手是不断膨胀的键值缓存，"
+        ],
+        [
+          464,
+          695,
+          "MLA 彻底告别直接存储宽大多头 K 和 V 的老路，"
+        ],
+        [
+          695,
+          992,
+          "先把隐藏态下投影压成一根极窄的低维潜在向量 cₜ，"
+        ],
+        [
+          992,
+          1282,
+          "推理缓存里只存这根纤细的 cₜ 再按需还原键值，一举省下成倍显存带宽！"
+        ],
+        [
+          1282,
+          1569,
+          "唯一棘手的是低秩吸收会与位置相关的旋转位置编码 RoPE 相互冲突，"
+        ],
+        [
+          1569,
+          1762,
+          "为此 DeepSeek 巧妙切出一小撮不进潜在空间的独立维度"
+        ],
+        [
+          1762,
+          1938,
+          "专门承载 RoPE 旋转位置，"
+        ],
+        [
+          1938,
+          2083,
+          "干净利落地解开了死结！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "mla",
+          "word": "Multi-Head",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "KV",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wide",
+          "word": "wide",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "keys",
+          "wordFrame": 608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "project",
+          "word": "projects",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "down",
+          "wordFrame": 803,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latent",
+          "word": "c",
+          "wordFrame": 962,
+          "kind": "highlight"
+        },
+        {
+          "cue": "store",
+          "word": "stores",
+          "wordFrame": 992,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "reconstructing",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotary",
+          "word": "rotary",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collide",
+          "word": "collide",
+          "wordFrame": 1457,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decouple",
+          "word": "decouples",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "separate",
+          "word": "separate",
+          "wordFrame": 1729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "position",
+          "word": "RoPE",
+          "wordFrame": 1938,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "deepseek_v3_multi_token_prediction",
+      "kind": "body",
+      "title": "多词元预测 · MTP",
+      "apparatus": "causal-prediction-and-verification",
+      "frames": 2143,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        430,
+        855,
+        1365,
+        2006
+      ],
+      "cues": {
+        "open": 0,
+        "mtp": 86,
+        "next": 413,
+        "sequential": 508,
+        "module": 592,
+        "multiple": 712,
+        "simultaneous": 803,
+        "twin": 970,
+        "planning": 1161,
+        "rep": 1307,
+        "inference": 1457,
+        "draft": 1676,
+        "propose": 1792,
+        "verify": 1919,
+        "parallel": 1956
+      },
+      "captions": [
+        [
+          17,
+          187,
+          "紧随其后的第二颗巧思是多词元预测 MTP。"
+        ],
+        [
+          187,
+          479,
+          "传统自回归模型每个位置只盯紧下一个词元 t+1，"
+        ],
+        [
+          479,
+          622,
+          "DeepSeek-V3 则挂载轻量串联预测头，"
+        ],
+        [
+          622,
+          863,
+          "在训练阶段让每个位置同时预测未来连续多个词元。"
+        ],
+        [
+          863,
+          1062,
+          "桥本教授指出这招一箭双雕："
+        ],
+        [
+          1062,
+          1161,
+          "在统计学习上，"
+        ],
+        [
+          1161,
+          1274,
+          "迫使隐藏表征提前规划好几步远的后文，"
+        ],
+        [
+          1274,
+          1370,
+          "显著提升了表征含金量与样本效率，"
+        ],
+        [
+          1370,
+          1523,
+          "在推理系统上，"
+        ],
+        [
+          1523,
+          1676,
+          "这套原生多步预测头直接化身为"
+        ],
+        [
+          1676,
+          1919,
+          "内置的免外挂投机解码草稿器，"
+        ],
+        [
+          1919,
+          2027,
+          "让主力大模型单次并行验证多步输出，"
+        ],
+        [
+          2027,
+          2143,
+          "大幅加快生成速度。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "mtp",
+          "word": "Multi-Token",
+          "wordFrame": 86,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequential",
+          "word": "sequential",
+          "wordFrame": 508,
+          "kind": "highlight"
+        },
+        {
+          "cue": "module",
+          "word": "modules",
+          "wordFrame": 592,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiple",
+          "word": "multiple",
+          "wordFrame": 712,
+          "kind": "highlight"
+        },
+        {
+          "cue": "simultaneous",
+          "word": "simultaneously",
+          "wordFrame": 803,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twin",
+          "word": "twin",
+          "wordFrame": 970,
+          "kind": "highlight"
+        },
+        {
+          "cue": "planning",
+          "word": "planning",
+          "wordFrame": 1161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rep",
+          "word": "representations",
+          "wordFrame": 1307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 1457,
+          "kind": "highlight"
+        },
+        {
+          "cue": "draft",
+          "word": "self-drafting",
+          "wordFrame": 1676,
+          "kind": "highlight"
+        },
+        {
+          "cue": "propose",
+          "word": "proposing",
+          "wordFrame": 1792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verify",
+          "word": "verified",
+          "wordFrame": 1919,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 1956,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "frontier_transformer_anatomy_2026",
+      "kind": "body",
+      "title": "模型剖面 · Transformer Anatomy",
+      "apparatus": "frontier-sequence-and-channel-cross-section",
+      "frames": 2018,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        470,
+        1130,
+        1720,
+        1970
+      ],
+      "cues": {
+        "open": 0,
+        "modern": 128,
+        "old": 361,
+        "hardware": 647,
+        "seq": 727,
+        "state": 851,
+        "mamba": 946,
+        "dsa": 1091,
+        "mla": 1114,
+        "context": 1195,
+        "channel": 1334,
+        "fine": 1385,
+        "shared": 1425,
+        "precision": 1538,
+        "bias": 1610,
+        "blocks": 1699,
+        "active": 1912
+      },
+      "captions": [
+        [
+          39,
+          122,
+          "现在请退后一步，"
+        ],
+        [
+          122,
+          246,
+          "端详黑板上这台已被彻底重塑的二零二六年前沿语言模型剖面图："
+        ],
+        [
+          246,
+          711,
+          "早年那座每步全连接、每层全激活的均质网络已一去不返。"
+        ],
+        [
+          711,
+          799,
+          "在序列混合侧，"
+        ],
+        [
+          799,
+          1041,
+          "结合律孵化的门控状态空间 Gated DeltaNet、"
+        ],
+        [
+          1041,
+          1159,
+          "闪电索引稀疏注意力 DSA 与潜在缓存压缩 MLA "
+        ],
+        [
+          1159,
+          1295,
+          "联手制服了百万级长上下文，"
+        ],
+        [
+          1295,
+          1385,
+          "在通道混合侧，"
+        ],
+        [
+          1385,
+          1610,
+          "细粒度共享加路由专家"
+        ],
+        [
+          1610,
+          1752,
+          "配无损动态偏置与无丢弃分块稀疏核函数，"
+        ],
+        [
+          1752,
+          2018,
+          "用几百亿激活算力撬动了数千亿参数的浩瀚知识库。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "modern",
+          "word": "2026",
+          "wordFrame": 128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "old",
+          "word": "2017",
+          "wordFrame": 361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardware",
+          "word": "hardware",
+          "wordFrame": 647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seq",
+          "word": "sequence-mixing",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "gated",
+          "wordFrame": 851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mamba",
+          "word": "Mamba-2",
+          "wordFrame": 946,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dsa",
+          "word": "DSA",
+          "wordFrame": 1091,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mla",
+          "word": "MLA",
+          "wordFrame": 1114,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "million-token",
+          "wordFrame": 1195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "channel",
+          "word": "channel-mixing",
+          "wordFrame": 1334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fine",
+          "word": "fine-grained",
+          "wordFrame": 1385,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "precision",
+          "word": "float32",
+          "wordFrame": 1538,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bias",
+          "word": "aux-loss-free",
+          "wordFrame": 1610,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocks",
+          "word": "MegaBlocks",
+          "wordFrame": 1699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "active",
+          "word": "active",
+          "wordFrame": 1912,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "unit1_finale_handoff_to_l05",
+      "kind": "body",
+      "title": "从架构到系统 · Architecture to Systems",
+      "apparatus": "frontier-die-into-five-pillars",
+      "frames": 1835,
+      "holdFrames": 90,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        400,
+        910,
+        1485,
+        1690
+      ],
+      "cues": {
+        "open": 0,
+        "four": 79,
+        "basics": 202,
+        "lock": 222,
+        "bpe": 318,
+        "flops": 403,
+        "dense": 482,
+        "sparse": 571,
+        "balance": 958,
+        "decoupled": 1050,
+        "compute": 1194,
+        "next": 1317,
+        "two": 1459,
+        "systems": 1477,
+        "gpu": 1547,
+        "memory": 1620,
+        "kernels": 1764,
+        "endword": 1802
+      },
+      "captions": [
+        [
+          49,
+          307,
+          "至此，CS336 第一支柱「基础架构」的四讲拼图全部合拢："
+        ],
+        [
+          307,
+          462,
+          "从字节对分词与算力账本，"
+        ],
+        [
+          462,
+          511,
+          "到现代稠密基座，"
+        ],
+        [
+          511,
+          795,
+          "再到今天以硬件友好型稀疏性解耦上下文、参数与算力。"
+        ],
+        [
+          795,
+          912,
+          "正如桥本教授结语所言，"
+        ],
+        [
+          912,
+          1050,
+          "看似棘手的稀疏路由在朴素数学与系统协同下"
+        ],
+        [
+          1050,
+          1237,
+          "展现出惊人生命力，"
+        ],
+        [
+          1237,
+          1317,
+          "稀疏架构已然成为大模型时代不可逆转的基石。"
+        ],
+        [
+          1317,
+          1547,
+          "下一讲第五讲，我们将正式推开第二支柱「系统」的大门，"
+        ],
+        [
+          1547,
+          1643,
+          "深入 GPU 流多处理器、"
+        ],
+        [
+          1643,
+          1835,
+          "片上缓存与自定义核函数的硅片世界。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 79,
+          "kind": "number"
+        },
+        {
+          "cue": "basics",
+          "word": "Basics",
+          "wordFrame": 202,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
+          "word": "lock",
+          "wordFrame": 222,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bpe",
+          "word": "byte-pair",
+          "wordFrame": 318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "FLOP",
+          "wordFrame": 403,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "dense",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "sparsity",
+          "wordFrame": 571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "balancing",
+          "wordFrame": 958,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decoupled",
+          "word": "decoupled",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "Next",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "Two",
+          "wordFrame": 1459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "systems",
+          "word": "Systems",
+          "wordFrame": 1477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPU",
+          "wordFrame": 1547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "memory",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kernels",
+          "word": "kernels",
+          "wordFrame": 1764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "endword",
+          "word": "scratch",
+          "wordFrame": 1802,
+          "kind": "highlight"
+        }
+      ]
+    }
+  ]
+}

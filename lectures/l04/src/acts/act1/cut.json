@@ -1,0 +1,1945 @@
+{
+  "title": "注意力变体与稀疏专家：Attention Alternatives & MoE",
+  "lecture": 4,
+  "fps": 60,
+  "format": "engineering",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "l04-40m-act1",
+  "scenes": [
+    {
+      "id": "dual_architectural_surgery",
+      "kind": "body",
+      "title": "注意力与前馈层 · Attention & FFN",
+      "apparatus": "transformer-split",
+      "frames": 2159,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        690,
+        1187,
+        2020
+      ],
+      "cues": {
+        "open": 0,
+        "baseline": 316,
+        "norm": 463,
+        "gate": 517,
+        "rope": 575,
+        "gqa": 658,
+        "today": 734,
+        "incision": 1074,
+        "attention": 1341,
+        "context": 1461,
+        "linear": 1550,
+        "second": 1604,
+        "experts": 1812,
+        "capacity": 2006
+      },
+      "captions": [
+        [
+          12,
+          189,
+          "欢迎回到斯坦福 CS336 第四讲。"
+        ],
+        [
+          189,
+          390,
+          "上一讲里，我们用前置 RMSNorm、"
+        ],
+        [
+          390,
+          493,
+          "SwiGLU 门控、"
+        ],
+        [
+          493,
+          636,
+          "旋转位置编码与分组查询注意力，"
+        ],
+        [
+          636,
+          752,
+          "把初代 Transformer "
+        ],
+        [
+          752,
+          963,
+          "打磨成了现代标准基座。"
+        ],
+        [
+          963,
+          1137,
+          "今天，桥本龙典教授将带我们迈过常规微调，"
+        ],
+        [
+          1137,
+          1390,
+          "对模型最核心的两半动一场真正的大手术："
+        ],
+        [
+          1390,
+          1497,
+          "上半场重构注意力模块，"
+        ],
+        [
+          1497,
+          1682,
+          "击穿百万词元上下文的二次方算力高墙，"
+        ],
+        [
+          1682,
+          1805,
+          "下半场重塑前馈网络，"
+        ],
+        [
+          1805,
+          1984,
+          "用稀疏混合专家模型把庞大参数"
+        ],
+        [
+          1984,
+          2159,
+          "容量与单步计算开销彻底解耦。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "baseline",
+          "word": "Transformer",
+          "wordFrame": 316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "norm",
+          "word": "Pre-Norm",
+          "wordFrame": 463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "SwiGLU",
+          "wordFrame": 517,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "rotary",
+          "wordFrame": 575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gqa",
+          "word": "grouped-query",
+          "wordFrame": 658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "today",
+          "word": "Today",
+          "wordFrame": 734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "incision",
+          "word": "surgeries",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "self-attention",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "millions",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "near-linear",
+          "wordFrame": 1550,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "Second",
+          "wordFrame": 1604,
+          "kind": "highlight"
+        },
+        {
+          "cue": "experts",
+          "word": "Mixture",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "capacity",
+          "wordFrame": 2006,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "context_race_quadratic_crossover",
+      "kind": "body",
+      "title": "二次方开销 · Quadratic Cost",
+      "apparatus": "context-and-cost-axes",
+      "frames": 1877,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        880,
+        1032,
+        1800
+      ],
+      "cues": {
+        "open": 0,
+        "plot": 188,
+        "log": 394,
+        "race": 522,
+        "repo": 616,
+        "tools": 780,
+        "cost": 963,
+        "length": 1051,
+        "cross": 1190,
+        "ffn": 1296,
+        "linear": 1431,
+        "pairs": 1489,
+        "square": 1592,
+        "devour": 1734
+      },
+      "captions": [
+        [
+          65,
+          173,
+          "先看为什么要对注意力动刀。"
+        ],
+        [
+          173,
+          336,
+          "把过去几年各大前沿模型的上"
+        ],
+        [
+          336,
+          426,
+          "下文窗口画在对数纵轴上，"
+        ],
+        [
+          426,
+          569,
+          "你会看到一场几乎垂直飙升的军备竞赛："
+        ],
+        [
+          569,
+          693,
+          "研究者希望把整座代码仓库、"
+        ],
+        [
+          693,
+          811,
+          "成百上千份技术文档以及漫长的智能"
+        ],
+        [
+          811,
+          1025,
+          "体工具调用轨迹统统塞进提示词。"
+        ],
+        [
+          1025,
+          1164,
+          "然而算力账单很快亮起红灯："
+        ],
+        [
+          1164,
+          1324,
+          "前馈网络虽在短序列时占大头，"
+        ],
+        [
+          1324,
+          1444,
+          "却只随序列长度 N 线性增长，"
+        ],
+        [
+          1444,
+          1631,
+          "全对全自注意力却让每个位置与所有位置两两交互，"
+        ],
+        [
+          1631,
+          1877,
+          "按 N 的平方急剧膨胀并迅速吞噬全局预算。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "plot",
+          "word": "Plot",
+          "wordFrame": 188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "word": "logarithmic",
+          "wordFrame": 394,
+          "kind": "highlight"
+        },
+        {
+          "cue": "race",
+          "word": "race",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repo",
+          "word": "code",
+          "wordFrame": 616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tools",
+          "word": "agent",
+          "wordFrame": 780,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "Compare",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "sequence",
+          "wordFrame": 1051,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "word": "crossover",
+          "wordFrame": 1190,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ffn",
+          "word": "Feed-forward",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linearly",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairs",
+          "word": "all-to-all",
+          "wordFrame": 1489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "quadratically",
+          "wordFrame": 1592,
+          "kind": "number"
+        },
+        {
+          "cue": "devour",
+          "word": "devours",
+          "wordFrame": 1734,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "local_global_hybrid_toolkit",
+      "kind": "body",
+      "title": "局部与全局 · Local & Global",
+      "apparatus": "layer-mask-loupe",
+      "frames": 1831,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        600,
+        1007,
+        1760
+      ],
+      "cues": {
+        "open": 0,
+        "lever": 448,
+        "local": 521,
+        "seven": 756,
+        "one": 1036,
+        "calls": 1213,
+        "eighth": 1308,
+        "allpairs": 1519,
+        "length": 1611,
+        "wall": 1674
+      },
+      "captions": [
+        [
+          30,
+          104,
+          "在推翻二次方公式之前，"
+        ],
+        [
+          104,
+          376,
+          "工程界其实有一套相当管用的基础减负工具箱。"
+        ],
+        [
+          376,
+          523,
+          "最直观的一招是局部与全局混合注意力："
+        ],
+        [
+          523,
+          643,
+          "既然全序列两两交互太贵，"
+        ],
+        [
+          643,
+          832,
+          "不妨每八层里只保留一层全局自注意力，"
+        ],
+        [
+          832,
+          1012,
+          "其余七层统统改成窄小的局部滑动窗口。"
+        ],
+        [
+          1012,
+          1105,
+          "靠着七比一的层间精简，"
+        ],
+        [
+          1105,
+          1387,
+          "全局注意力的调用频次立刻缩减为原来的八分之一。"
+        ],
+        [
+          1387,
+          1566,
+          "不过，只要那一层全局注意力还在全序列上硬算，"
+        ],
+        [
+          1566,
+          1831,
+          "当上下文继续拉长时，二次方项依然潜伏在原地。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "lever",
+          "word": "interleaves",
+          "wordFrame": 448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "sliding-window",
+          "wordFrame": 521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seven",
+          "word": "seven",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1036,
+          "kind": "highlight"
+        },
+        {
+          "cue": "calls",
+          "word": "cut",
+          "wordFrame": 1213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eighth",
+          "word": "eightfold",
+          "wordFrame": 1308,
+          "kind": "number"
+        },
+        {
+          "cue": "allpairs",
+          "word": "all-pairs",
+          "wordFrame": 1519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "length",
+          "word": "N",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wall",
+          "word": "quadratic",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "flashattention_constant_factors",
+      "kind": "body",
+      "title": "分块计算 · FlashAttention",
+      "apparatus": "on-chip-score-tile",
+      "frames": 1966,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        880,
+        1081,
+        1890
+      ],
+      "cues": {
+        "open": 0,
+        "constant": 455,
+        "flash": 498,
+        "tiling": 778,
+        "torch": 1141,
+        "rate": 1228,
+        "oom": 1364,
+        "fast": 1436,
+        "double": 1523,
+        "long": 1571,
+        "million": 1754,
+        "wall": 1841
+      },
+      "captions": [
+        [
+          53,
+          120,
+          "第二件利器来自系统工程，"
+        ],
+        [
+          120,
+          260,
+          "它印证了本课程反复强调的一条铁律："
+        ],
+        [
+          260,
+          423,
+          "千万别迷信大 O 符号而低估常数因子。"
+        ],
+        [
+          423,
+          591,
+          "FlashAttention"
+        ],
+        [
+          591,
+          695,
+          " 完全不改动注意力数学定义，"
+        ],
+        [
+          695,
+          870,
+          "仅靠分块重排计算顺序、省去片外高带宽显存搬运，"
+        ],
+        [
+          870,
+          985,
+          "且绝不在显存里显式实例化庞"
+        ],
+        [
+          985,
+          1073,
+          "大的 N 乘 N 矩阵。"
+        ],
+        [
+          1073,
+          1252,
+          "短序列下原生 PyTorch 吞吐"
+        ],
+        [
+          1252,
+          1376,
+          "仅约每秒三十到四十万亿次浮点运算，"
+        ],
+        [
+          1376,
+          1544,
+          "FlashAttention 直接翻倍有余，"
+        ],
+        [
+          1544,
+          1662,
+          "还能跑通原本显存溢出的长度，"
+        ],
+        [
+          1662,
+          1812,
+          "可一旦冲向五百万至一千万词元，"
+        ],
+        [
+          1812,
+          1966,
+          "平方复杂度终究还是撞上了硬墙。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "constant",
+          "word": "constant",
+          "wordFrame": 455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flash",
+          "word": "FlashAttention",
+          "wordFrame": 498,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiling",
+          "word": "SRAM",
+          "wordFrame": 778,
+          "kind": "highlight"
+        },
+        {
+          "cue": "torch",
+          "word": "PyTorch",
+          "wordFrame": 1141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "thirty",
+          "wordFrame": 1228,
+          "kind": "number"
+        },
+        {
+          "cue": "oom",
+          "word": "crashing",
+          "wordFrame": 1364,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "FlashAttention",
+          "wordFrame": 1436,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "word": "doubles",
+          "wordFrame": 1523,
+          "kind": "number"
+        },
+        {
+          "cue": "long",
+          "word": "extends",
+          "wordFrame": 1571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "five",
+          "wordFrame": 1754,
+          "kind": "number"
+        },
+        {
+          "cue": "wall",
+          "word": "quadratic",
+          "wordFrame": 1841,
+          "kind": "highlight"
+        }
+      ],
+      "paper": {
+        "source": "Dao et al., 2022",
+        "ref": "FlashAttention, Algorithm 1, lines 6–10 (arXiv:2205.14135)"
+      }
+    },
+    {
+      "id": "linear_attention_core_question",
+      "kind": "question",
+      "title": "并行与递推 · Parallelism & Recurrence",
+      "apparatus": "train-state-balance",
+      "frames": 1786,
+      "holdFrames": 180,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        700,
+        982,
+        1720
+      ],
+      "cues": {
+        "open": 0,
+        "train": 429,
+        "parallel": 587,
+        "serial": 798,
+        "state": 904,
+        "ask": 1027,
+        "quadratic": 1246,
+        "linear": 1366,
+        "both": 1574,
+        "fixed": 1637
+      },
+      "captions": [
+        [
+          32,
+          214,
+          "这正是把我们逼向架构深水区的转折点。"
+        ],
+        [
+          214,
+          342,
+          "回想当年 Transformer "
+        ],
+        [
+          342,
+          500,
+          "之所以击败循环神经网络，"
+        ],
+        [
+          500,
+          629,
+          "靠的是训练阶段能把整段序列喂进 "
+        ],
+        [
+          629,
+          791,
+          "GPU 张量核心并行做矩阵乘法，"
+        ],
+        [
+          791,
+          917,
+          "而循环网络虽然训练串行缓慢，"
+        ],
+        [
+          917,
+          1136,
+          "推理时却只需携带一块体积恒定的小状态。"
+        ],
+        [
+          1136,
+          1267,
+          "那么，是否存在一种数学变形，"
+        ],
+        [
+          1267,
+          1481,
+          "既能让注意力随序列长度 N 严格降为线性复杂度，"
+        ],
+        [
+          1481,
+          1626,
+          "又能同时保住"
+        ],
+        [
+          1626,
+          1786,
+          "训练时的密集并行矩阵乘与推理时的定长状态记忆呢？"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "serial",
+          "word": "step",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "fixed-size",
+          "wordFrame": 904,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "Is",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 1366,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "parallel",
+          "wordFrame": 1574,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "constant-size",
+          "wordFrame": 1637,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "softmax_parenthesis_trap",
+      "kind": "body",
+      "title": "非线性屏障 · Softmax",
+      "apparatus": "contraction-bench",
+      "frames": 2005,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        945,
+        1103,
+        1955
+      ],
+      "cues": {
+        "open": 0,
+        "write": 686,
+        "query": 845,
+        "key": 885,
+        "value": 1009,
+        "output": 1172,
+        "rho": 1221,
+        "row": 1424,
+        "softmax": 1534,
+        "lock": 1609,
+        "pairs": 1764,
+        "cost": 1904
+      },
+      "captions": [
+        [
+          38,
+          191,
+          "过去十多年学界做过许多尝试，直到近两年，"
+        ],
+        [
+          191,
+          301,
+          "一批真正经受住超大规模实战检"
+        ],
+        [
+          301,
+          453,
+          "验的线性时间方案才终于成型，"
+        ],
+        [
+          453,
+          664,
+          "而它们全都建立在同一个简洁的线性代数支点之上。"
+        ],
+        [
+          664,
+          822,
+          "先把标准自注意力写成紧凑矩阵形式："
+        ],
+        [
+          822,
+          1005,
+          "查询 Q 与键 K 形状都是 N 乘 dₖ，"
+        ],
+        [
+          1005,
+          1145,
+          "值 V 形状是 N 乘 dᵥ，"
+        ],
+        [
+          1145,
+          1268,
+          "输出等于 ρ(Q Kᵀ) V，"
+        ],
+        [
+          1268,
+          1387,
+          "其中 ρ 代表逐行归一化的"
+        ],
+        [
+          1387,
+          1516,
+          "非线性 Softmax。"
+        ],
+        [
+          1516,
+          1595,
+          "正是这层夹在中间的 ρ，"
+        ],
+        [
+          1595,
+          1718,
+          "逼着我们必须先算出 N 乘"
+        ],
+        [
+          1718,
+          1813,
+          " N 的全对全相似度方阵，"
+        ],
+        [
+          1813,
+          2005,
+          "付出 O(N² dₖ) 的高昂代价。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "write",
+          "word": "Write",
+          "wordFrame": 686,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "queries",
+          "wordFrame": 845,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "keys",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "values",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 1172,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rho",
+          "word": "rho",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row",
+          "word": "row-wise",
+          "wordFrame": 1424,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "softmax",
+          "wordFrame": 1534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lock",
+          "word": "wraps",
+          "wordFrame": 1609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pairs",
+          "word": "all",
+          "wordFrame": 1764,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "O",
+          "wordFrame": 1904,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "associativity_parenthesis_flip",
+      "kind": "body",
+      "title": "矩阵结合律 · Associativity",
+      "apparatus": "contraction-bench",
+      "frames": 2428,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        690,
+        1335,
+        1990,
+        2370
+      ],
+      "cues": {
+        "open": 0,
+        "strip": 313,
+        "identity": 458,
+        "assoc": 1091,
+        "shift": 1189,
+        "after": 1434,
+        "contract": 1584,
+        "collapse": 1756,
+        "summary": 1927,
+        "cost": 2078,
+        "linear": 2298
+      },
+      "captions": [
+        [
+          49,
+          133,
+          "Katharopoulos 等"
+        ],
+        [
+          133,
+          294,
+          "人在二零二零年迈出了破局一步："
+        ],
+        [
+          294,
+          441,
+          "果断摘掉非线性 Softmax 函数 ρ，"
+        ],
+        [
+          441,
+          557,
+          "令它退化为恒等映射！"
+        ],
+        [
+          557,
+          619,
+          "请务必留意，"
+        ],
+        [
+          619,
+          766,
+          "拿掉指数归一化这第一步本身属于有损近似，"
+        ],
+        [
+          766,
+          1007,
+          "但跨过这道门槛后，矩阵乘法的结合律瞬间解锁！"
+        ],
+        [
+          1007,
+          1170,
+          "把括号从 (Q Kᵀ) V 向右"
+        ],
+        [
+          1170,
+          1343,
+          "挪一格改成 Q (Kᵀ V)："
+        ],
+        [
+          1343,
+          1512,
+          "先拿 dₖ 乘 N 的 Kᵀ "
+        ],
+        [
+          1512,
+          1643,
+          "右乘 N 乘 dᵥ 的 V，"
+        ],
+        [
+          1643,
+          1765,
+          "提前缩并序列维度聚合成紧致"
+        ],
+        [
+          1765,
+          1943,
+          "的 dₖ 乘 dᵥ 矩阵，再左乘 Q，"
+        ],
+        [
+          1943,
+          2097,
+          "计算复杂度当场从百万平方级的 "
+        ],
+        [
+          2097,
+          2262,
+          "O(N² dₖ) 骤降为仅随 N 线性"
+        ],
+        [
+          2262,
+          2428,
+          "增长的 O(N dₖ dᵥ)！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "strip",
+          "word": "strip",
+          "wordFrame": 313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "identity",
+          "wordFrame": 458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "assoc",
+          "word": "associativity",
+          "wordFrame": 1091,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "parentheses",
+          "wordFrame": 1189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "after",
+          "word": "to",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contract",
+          "word": "Multiplying",
+          "wordFrame": 1584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "collapse",
+          "word": "collapses",
+          "wordFrame": 1756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "summary",
+          "word": "compact",
+          "wordFrame": 1927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cost",
+          "word": "dropping",
+          "wordFrame": 2078,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 2298,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "causal_prefix_sum_derivation",
+      "kind": "body",
+      "title": "因果前缀和 · Causal Prefix Sum",
+      "apparatus": "prefix-and-mask",
+      "frames": 2276,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        600,
+        1252,
+        1985,
+        2220
+      ],
+      "cues": {
+        "open": 0,
+        "mask": 380,
+        "token": 511,
+        "upto": 613,
+        "row": 1021,
+        "sum": 1184,
+        "factor": 1695,
+        "outside": 1811,
+        "prefix": 2062,
+        "outer": 2107
+      },
+      "captions": [
+        [
+          48,
+          64,
+          "慢着，"
+        ],
+        [
+          64,
+          265,
+          "刚才的全矩阵写法默认每个词元都能看见整段文本，"
+        ],
+        [
+          265,
+          381,
+          "但在自回归语言模型里，"
+        ],
+        [
+          381,
+          520,
+          "第 t 个词元只能回顾位置 j"
+        ],
+        [
+          520,
+          636,
+          " 小于等于 t 的历史词元，"
+        ],
+        [
+          636,
+          878,
+          "因果掩码会不会把结合律戏法搅黄？"
+        ],
+        [
+          878,
+          1121,
+          "我们不妨把第 t 步的输出向量按行拆开手算一遍："
+        ],
+        [
+          1121,
+          1282,
+          "yₜᵀ 等于对 j 从 1 到 t"
+        ],
+        [
+          1282,
+          1464,
+          " 求和 (qₜᵀ kⱼ) vⱼᵀ。"
+        ],
+        [
+          1464,
+          1689,
+          "既然标量内积与行向量相乘完全满足线性分配律，"
+        ],
+        [
+          1689,
+          1829,
+          "就能把只跟当前步有关的查询向量"
+        ],
+        [
+          1829,
+          1975,
+          " qₜᵀ 提到求和号最前头，"
+        ],
+        [
+          1975,
+          2108,
+          "改写成 qₜᵀ 乘上从 1 "
+        ],
+        [
+          2108,
+          2276,
+          "到 t 的键值外积前缀和！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "mask",
+          "word": "causal",
+          "wordFrame": 380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 511,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upto",
+          "word": "positions",
+          "wordFrame": 613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row",
+          "word": "row",
+          "wordFrame": 1021,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "sum",
+          "wordFrame": 1184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factor",
+          "word": "factor",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outside",
+          "word": "outside",
+          "wordFrame": 1811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "word": "prefix",
+          "wordFrame": 2062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outer",
+          "word": "outer",
+          "wordFrame": 2107,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "exact_linear_rnn_duality",
+      "kind": "body",
+      "title": "键值状态 · Recurrent State",
+      "apparatus": "prefix-and-state",
+      "frames": 1937,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        770,
+        1065,
+        1880
+      ],
+      "cues": {
+        "open": 0,
+        "state": 211,
+        "recurrence": 323,
+        "scan": 412,
+        "plus": 688,
+        "outer": 700,
+        "out": 853,
+        "read": 939,
+        "softmax": 1199,
+        "equiv": 1471,
+        "rnn": 1680,
+        "exact": 1744
+      },
+      "captions": [
+        [
+          29,
+          170,
+          "把那团从 1 累加到 t 的 dₖ 乘"
+        ],
+        [
+          170,
+          338,
+          " dᵥ 键值外积矩阵记作状态 Sₜ，"
+        ],
+        [
+          338,
+          451,
+          "奇迹就在黑板上浮现了："
+        ],
+        [
+          451,
+          590,
+          "当我们从左往右逐词扫描序列时，"
+        ],
+        [
+          590,
+          749,
+          "当前状态 Sₜ 恰好等于上一步状态 Sₜ"
+        ],
+        [
+          749,
+          947,
+          "₋₁ 加上当前键值外积 kₜ vₜᵀ，"
+        ],
+        [
+          947,
+          1137,
+          "而当前输出就是 qₜᵀ Sₜ！"
+        ],
+        [
+          1137,
+          1268,
+          "桥本教授在课堂答疑时特别澄清："
+        ],
+        [
+          1268,
+          1405,
+          "从标准 Softmax 注意力去"
+        ],
+        [
+          1405,
+          1550,
+          "掉 ρ 变成线性注意力是有损的，"
+        ],
+        [
+          1550,
+          1658,
+          "但从并行因果线性注意力变成"
+        ],
+        [
+          1658,
+          1759,
+          "这台矩阵状态循环神经网络，"
+        ],
+        [
+          1759,
+          1937,
+          "两者在数学上百分之百严格等价！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "state",
+          "word": "state",
+          "wordFrame": 211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recurrence",
+          "word": "recurrence",
+          "wordFrame": 323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scan",
+          "word": "Sweeping",
+          "wordFrame": 412,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plus",
+          "word": "plus",
+          "wordFrame": 688,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outer",
+          "word": "outer",
+          "wordFrame": 700,
+          "kind": "highlight"
+        },
+        {
+          "cue": "out",
+          "word": "output",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "q",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "dropping",
+          "wordFrame": 1199,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equiv",
+          "word": "equivalence",
+          "wordFrame": 1471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rnn",
+          "word": "matrix-state",
+          "wordFrame": 1680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "one",
+          "wordFrame": 1744,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "parallel_train_constant_infer",
+      "kind": "body",
+      "title": "训练与推理 · Training & Inference",
+      "apparatus": "two-executions",
+      "frames": 2081,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        710,
+        1145,
+        1500,
+        2040
+      ],
+      "cues": {
+        "open": 0,
+        "rnn": 279,
+        "parallel": 814,
+        "cache": 1003,
+        "scan": 1068,
+        "linear": 1147,
+        "chunk": 1325,
+        "decode": 1562,
+        "fixed": 1723,
+        "state": 1791,
+        "ten": 1940,
+        "million": 1993
+      },
+      "captions": [
+        [
+          37,
+          129,
+          "这道精确对偶让我们在系统工程"
+        ],
+        [
+          129,
+          292,
+          "上真正实现了鱼与熊掌兼得。"
+        ],
+        [
+          292,
+          421,
+          "回看传统循环网络，推理虽省显存，"
+        ],
+        [
+          421,
+          644,
+          "训练却堵在时间步串行依赖上喂不饱张量核心，"
+        ],
+        [
+          644,
+          861,
+          "标准 Transformer 训练虽能并行起飞，"
+        ],
+        [
+          861,
+          999,
+          "推理时键值缓存却随长度线性暴涨，"
+        ],
+        [
+          999,
+          1165,
+          "每吐一个新词都要重扫全部历史。"
+        ],
+        [
+          1165,
+          1307,
+          "而线性注意力在训练阶段直接展开成分"
+        ],
+        [
+          1307,
+          1461,
+          "块并行矩阵乘法跑满 GPU 算力，"
+        ],
+        [
+          1461,
+          1625,
+          "一到自回归解码阶段，立刻切回循环形态，"
+        ],
+        [
+          1625,
+          1752,
+          "无论上下文是一万还是五百万词元，"
+        ],
+        [
+          1752,
+          1914,
+          "显存里永远只维护一块尺寸恒定的 "
+        ],
+        [
+          1914,
+          2081,
+          "dₖ 乘 dᵥ 状态矩阵 Sₜ！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "rnn",
+          "word": "Classical",
+          "wordFrame": 279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 814,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "KV",
+          "wordFrame": 1003,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scan",
+          "word": "scanned",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "Linear",
+          "wordFrame": 1147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chunk",
+          "word": "parallel",
+          "wordFrame": 1325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decode",
+          "word": "recurrent",
+          "wordFrame": 1562,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 1723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "state",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "ten",
+          "wordFrame": 1940,
+          "kind": "number"
+        },
+        {
+          "cue": "million",
+          "word": "five",
+          "wordFrame": 1993,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "minimax_m1_hybrid_validation",
+      "kind": "body",
+      "title": "混合注意力 · MiniMax-M1",
+      "apparatus": "hybrid-layer-stack",
+      "frames": 2153,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        845,
+        1184,
+        2070
+      ],
+      "cues": {
+        "open": 0,
+        "ratio": 548,
+        "layers": 718,
+        "full": 883,
+        "bench": 1013,
+        "math": 1114,
+        "code": 1126,
+        "o3": 1361,
+        "r1": 1420,
+        "scale": 1604,
+        "gentle": 2098
+      },
+      "captions": [
+        [
+          50,
+          266,
+          "这套极简的线性注意力真能扛起前沿推理大模型吗？"
+        ],
+        [
+          266,
+          377,
+          "开源大模型 MiniMax-"
+        ],
+        [
+          377,
+          538,
+          "M1 给出了漂亮的实战答卷。"
+        ],
+        [
+          538,
+          645,
+          "它采用七比一混合堆叠架构："
+        ],
+        [
+          645,
+          772,
+          "每七层闪电线性注意力后面，"
+        ],
+        [
+          772,
+          996,
+          "紧跟一层完整的标准 Softmax 自注意力。"
+        ],
+        [
+          996,
+          1183,
+          "在数学、编程与复杂推理基准上，"
+        ],
+        [
+          1183,
+          1374,
+          "MiniMax-M1 正面比肩 OpenAI "
+        ],
+        [
+          1374,
+          1601,
+          "o3 与 DeepSeek-R1 等顶尖强手，"
+        ],
+        [
+          1601,
+          1713,
+          "同时由于八分之七的网络层已转"
+        ],
+        [
+          1713,
+          1854,
+          "为关于序列长度的线性复杂度，"
+        ],
+        [
+          1854,
+          2001,
+          "超长上下文下的预填充与解码"
+        ],
+        [
+          2001,
+          2153,
+          "算力曲线变得平缓了太多。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "ratio",
+          "word": "seven-to-one",
+          "wordFrame": 548,
+          "kind": "number"
+        },
+        {
+          "cue": "layers",
+          "word": "seven",
+          "wordFrame": 718,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 883,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bench",
+          "word": "competitive",
+          "wordFrame": 1013,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "math",
+          "wordFrame": 1114,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "coding",
+          "wordFrame": 1126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "o3",
+          "word": "OpenAI",
+          "wordFrame": 1361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "r1",
+          "word": "DeepSeek-R1",
+          "wordFrame": 1420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "linearly",
+          "wordFrame": 1604,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gentle",
+          "word": "gentler",
+          "wordFrame": 2098,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "why_pure_linear_falls_short",
+      "kind": "body",
+      "title": "定长记忆 · Fixed-Size Memory",
+      "apparatus": "hybrid-layer-stack-and-memory",
+      "frames": 1983,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        540,
+        1091,
+        1785,
+        1915
+      ],
+      "cues": {
+        "open": 0,
+        "layer": 297,
+        "frontier": 767,
+        "plain": 984,
+        "piling": 1336,
+        "first": 1463,
+        "million": 1518,
+        "equal": 1666,
+        "permanent": 1692,
+        "forget": 1842
+      },
+      "captions": [
+        [
+          46,
+          129,
+          "但请留意 MiniMax-"
+        ],
+        [
+          129,
+          258,
+          "M1 留下的那条关键线索："
+        ],
+        [
+          258,
+          474,
+          "它依然保留了八分之一的全量 Softmax 层。"
+        ],
+        [
+          474,
+          556,
+          "事实上，桥本教授指出，"
+        ],
+        [
+          556,
+          678,
+          "至今没有任何团队在前沿规模上证明百"
+        ],
+        [
+          678,
+          774,
+          "分之百纯线性注意力能独自挑大梁，"
+        ],
+        [
+          774,
+          961,
+          "所有跑通的生产级模型清一色都是混合架构。"
+        ],
+        [
+          961,
+          1135,
+          "症结就出在 Sₜ = Sₜ₋₁"
+        ],
+        [
+          1135,
+          1245,
+          " + kₜ vₜᵀ 太过天真："
+        ],
+        [
+          1245,
+          1351,
+          "没有指数归一化的尖锐聚焦，"
+        ],
+        [
+          1351,
+          1529,
+          "它把第 1 步到第 100 万步的所有键值"
+        ],
+        [
+          1529,
+          1689,
+          "外积按完全相等的权重永久叠加进有限矩阵，"
+        ],
+        [
+          1689,
+          1804,
+          "只进不出、从不遗忘。"
+        ],
+        [
+          1804,
+          1983,
+          "第二幕我们就来给这块记忆动手术。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "layer",
+          "word": "full",
+          "wordFrame": 297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plain",
+          "word": "Plain",
+          "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "piling",
+          "word": "piling",
+          "wordFrame": 1336,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "one",
+          "wordFrame": 1463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "one",
+          "wordFrame": 1518,
+          "kind": "number"
+        },
+        {
+          "cue": "equal",
+          "word": "equal",
+          "wordFrame": 1666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "permanent",
+          "word": "permanent",
+          "wordFrame": 1692,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forget",
+          "word": "forget",
+          "wordFrame": 1842,
+          "kind": "highlight"
+        }
+      ]
+    }
+  ]
+}
