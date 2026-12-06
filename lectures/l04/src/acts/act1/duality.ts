@@ -91,7 +91,7 @@ export const dual:Painter=(g,b)=>{
   g.path([[1070,312],[1218,312],[1218,471],[1361,471]],P.gold,2.5,1,true);
   g.line([1345,471,1364,471],P.gold,2.5,1,true,true);
 
-  g.tex('S_t = S_{t-1} + k_t v_t^\\top',700,128,50,'formula',{color:P.gold,write:.36+.64*at(b,'recurrence')});
+  g.tex('S_t = S_{t-1} + k_t v_t^\\top',700,128,50,'formula',{color:P.gold,a:.36+.64*at(b,'recurrence')});
   g.tex('y_t^\\top = q_t^\\top S_t',1480,128,46,'formula',{color:P.gold,a:.27+.73*read});
   label(g,'递推 · Recurrence',start,580,34,P.green,name,'left');
   const old:Bounds=[664,523,140,105], write:Bounds=[905,523,140,105];
