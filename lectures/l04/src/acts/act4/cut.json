@@ -1299,95 +1299,85 @@
       "kind": "body",
       "title": "哈希路由 · Hash Routing",
       "apparatus": "router-training-traces",
-      "frames": 1908,
+      "frames": 2202,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        850,
-        1098,
-        1763
+        981,
+        1267,
+        2035
       ],
       "cues": {
         "open": 0,
-        "baselines": 140,
-        "hash": 346,
-        "map": 538,
-        "win": 784,
-        "learned": 1047,
-        "rl": 1227,
-        "bandit": 1465,
-        "variance": 1655,
-        "gate": 1874
+        "baselines": 162,
+        "hash": 390,
+        "map": 600,
+        "win": 870,
+        "learned": 1170,
+        "rl": 1404,
+        "bandit": 1650,
+        "variance": 1956,
+        "gate": 2148
       },
       "captions": [
         [
-          35,
-          82,
+          16,
+          111,
           "定下词元选专家后，"
         ],
         [
-          82,
-          247,
+          111,
+          275,
           "路由策略本身还有两条颇具启发性的支线对照。"
         ],
         [
-          247,
-          389,
+          275,
+          547,
           "一条是彻底放弃学习的「哈希路由」："
         ],
         [
-          389,
-          578,
+          547,
+          749,
           "直接拿词元特征做固定哈希散列分进不同前馈网络。"
         ],
         [
-          578,
-          616,
+          749,
+          812,
           "神奇的是，"
         ],
         [
-          616,
-          804,
-          "连随机哈希都能显著跑赢同算力的稠密基线——说"
+          812,
+          980,
+          "连随机哈希都能显著跑赢同算力的稠密基线——"
         ],
         [
-          804,
-          968,
-          "明光靠增加条件参数容量本身就有红利——当然它"
+          980,
+          1151,
+          "说明光靠增加条件参数容量本身就有红利——"
         ],
         [
-          968,
-          1125,
-          "还是明显输给可学习的 Top-K 路由。"
+          1151,
+          1300,
+          "当然它还是明显输给可学习的 Top-K 路由。"
         ],
         [
-          1125,
-          1238,
-          "另一条则是理论家最偏爱的"
+          1300,
+          1693,
+          "另一条则是理论家最偏爱的「强化学习多臂赌博机路由」，"
         ],
         [
-          1238,
-          1383,
-          "「强化学习多臂赌博机路由」，"
+          1693,
+          1884,
+          "早在二零一三年 Bengio 团队与后续 Clark 等人都试过，"
         ],
         [
-          1383,
-          1516,
-          "早在二零一三年 Bengio 团队"
-        ],
-        [
-          1516,
-          1623,
-          "与后续 Clark 等人都试过，"
-        ],
-        [
-          1623,
-          1755,
+          1884,
+          2046,
           "无奈策略梯度方差与额外开销太大，"
         ],
         [
-          1755,
-          1908,
+          2046,
+          2202,
           "实战中反被简单启发式轻松击败。"
         ]
       ],
@@ -1395,55 +1385,55 @@
         {
           "cue": "baselines",
           "word": "baselines",
-          "wordFrame": 140,
+          "wordFrame": 162,
           "kind": "highlight"
         },
         {
           "cue": "hash",
           "word": "Hash",
-          "wordFrame": 346,
+          "wordFrame": 390,
           "kind": "highlight"
         },
         {
           "cue": "map",
           "word": "hash",
-          "wordFrame": 538,
+          "wordFrame": 600,
           "kind": "highlight"
         },
         {
           "cue": "win",
           "word": "beats",
-          "wordFrame": 784,
+          "wordFrame": 870,
           "kind": "highlight"
         },
         {
           "cue": "learned",
           "word": "learned",
-          "wordFrame": 1047,
+          "wordFrame": 1170,
           "kind": "highlight"
         },
         {
           "cue": "rl",
           "word": "Reinforcement",
-          "wordFrame": 1227,
+          "wordFrame": 1404,
           "kind": "highlight"
         },
         {
           "cue": "bandit",
           "word": "bandit",
-          "wordFrame": 1465,
+          "wordFrame": 1650,
           "kind": "highlight"
         },
         {
           "cue": "variance",
           "word": "policy-gradient",
-          "wordFrame": 1655,
+          "wordFrame": 1956,
           "kind": "highlight"
         },
         {
           "cue": "gate",
           "word": "gating",
-          "wordFrame": 1874,
+          "wordFrame": 2148,
           "kind": "highlight"
         }
       ]
@@ -1453,94 +1443,84 @@
       "kind": "body",
       "title": "线性路由器 · Linear Router",
       "apparatus": "top-k-residual-circuit",
-      "frames": 2359,
+      "frames": 2065,
       "black_head": 0,
       "black_tail": 0,
       "stableFrames": [
-        1040,
-        1512,
-        1740,
-        2250
+        910,
+        1324,
+        1523,
+        1970
       ],
       "cues": {
         "open": 0,
-        "multiply": 628,
-        "token": 825,
-        "dot": 989,
-        "experts": 1332,
-        "norm": 1360,
-        "zero": 1517,
-        "top": 1665,
-        "apply": 1743,
-        "ffn": 1913,
-        "gates": 2048,
-        "sum": 2099,
-        "residual": 2191
+        "multiply": 678,
+        "token": 834,
+        "dot": 984,
+        "experts": 1236,
+        "norm": 1248,
+        "zero": 1428,
+        "top": 1512,
+        "apply": 1560,
+        "ffn": 1698,
+        "gates": 1806,
+        "sum": 1842,
+        "residual": 1920
       },
       "captions": [
         [
-          23,
-          232,
+          16,
+          212,
           "那么击败了强化学习和全局规划的行业标准路由器，"
         ],
         [
-          232,
-          401,
+          212,
+          468,
           "内部到底有多精密？"
         ],
         [
-          401,
-          525,
-          "答案简单得近乎朴素："
+          468,
+          772,
+          "答案简单得近乎朴素：仅仅是一次超轻量的单层线性内积！"
         ],
         [
-          525,
-          692,
-          "仅仅是一次超轻量的单层线性内积！"
-        ],
-        [
-          692,
-          926,
+          772,
+          952,
           "取出注意力之后的词元隐藏向量 u，"
         ],
         [
-          926,
-          1177,
+          952,
+          1273,
           "跟每个专家专属的一条代表向量 eᵢ 做内积打分，"
         ],
         [
-          1177,
-          1342,
+          1273,
+          1419,
           "经归一化得到门控分数 s，"
         ],
         [
-          1342,
-          1549,
+          1419,
+          1586,
           "只保留排名前 K 的激活门控权重 gᵢ，"
         ],
         [
-          1549,
-          1726,
-          "把这 K 个被唤醒专家的 "
+          1586,
+          1890,
+          "把这 K 个被唤醒专家的 SwiGLU 前馈输出加权求和，"
         ],
         [
-          1726,
-          1871,
-          "SwiGLU 前馈输出加权求和，"
-        ],
-        [
-          1871,
-          2029,
+          1890,
+          1979,
           "最后叠回残差主干 u。"
         ],
         [
-          2029,
-          2141,
+          1979,
+          2004,
           "相比庞大的专家矩阵，"
         ],
         [
-          2141,
-          2359,
+          2004,
+          2065,
           "路由器自身的计算量几乎可以忽略不计。"
         ]
       ],
@@ -1548,73 +1528,73 @@
         {
           "cue": "multiply",
           "word": "linear",
-          "wordFrame": 628,
+          "wordFrame": 678,
           "kind": "highlight"
         },
         {
           "cue": "token",
           "word": "post-attention",
-          "wordFrame": 825,
+          "wordFrame": 834,
           "kind": "highlight"
         },
         {
           "cue": "dot",
           "word": "dot",
-          "wordFrame": 989,
+          "wordFrame": 984,
           "kind": "highlight"
         },
         {
           "cue": "experts",
           "word": "experts",
-          "wordFrame": 1332,
+          "wordFrame": 1236,
           "kind": "highlight"
         },
         {
           "cue": "norm",
           "word": "normalize",
-          "wordFrame": 1360,
+          "wordFrame": 1248,
           "kind": "highlight"
         },
         {
           "cue": "zero",
           "word": "zero",
-          "wordFrame": 1517,
+          "wordFrame": 1428,
           "kind": "highlight"
         },
         {
           "cue": "top",
           "word": "top",
-          "wordFrame": 1665,
+          "wordFrame": 1512,
           "kind": "highlight"
         },
         {
           "cue": "apply",
           "word": "Multiply",
-          "wordFrame": 1743,
+          "wordFrame": 1560,
           "kind": "highlight"
         },
         {
           "cue": "ffn",
           "word": "feed-forward",
-          "wordFrame": 1913,
+          "wordFrame": 1698,
           "kind": "highlight"
         },
         {
           "cue": "gates",
           "word": "gates",
-          "wordFrame": 2048,
+          "wordFrame": 1806,
           "kind": "highlight"
         },
         {
           "cue": "sum",
           "word": "sum",
-          "wordFrame": 2099,
+          "wordFrame": 1842,
           "kind": "highlight"
         },
         {
           "cue": "residual",
           "word": "residual",
-          "wordFrame": 2191,
+          "wordFrame": 1920,
           "kind": "highlight"
         }
       ]
