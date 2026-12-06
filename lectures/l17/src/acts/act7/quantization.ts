@@ -46,7 +46,7 @@ export const voronoi: Painter = (g,b) => {
   g.line([1070,228,1070,681],P.axis,1,.75);
   math(g,'VQ-VAE   /   Eq. 1',1388,241,40,1,P.bg);
   caption(g,'最近码本 · Nearest Entry argmin',1388,326,27,1,P.bg);
-  g.tex('k = \\arg\\min_j \\|z - e_j\\|_2',1388,410,38,'formula',{color:P.bg,write:.55+.45*phase(b,'quantize')});
+  g.tex('k = \\arg\\min_j \\|z - e_j\\|_2',1388,410,38,'formula',{color:P.bg,a:.55+.45*phase(b,'quantize')});
   g.line([1172,488,1604,488],P.axis,1,.65);
   caption(g,'离散索引 · Discrete Code Index k',1388,555,26,1,P.bg);
   g.rect([1334,601,108,66],P.bg,2,.45+.55*snap);

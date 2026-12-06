@@ -119,7 +119,7 @@ export const controls: Painter = (g,b) => {
   g.glass([1354-211,359-36,422,72],P.purple,.55+.45*phase(b,'head'));
   g.tex('\\operatorname{softmax}(z)',1354,359,33,'formula',{a:.55+.45*phase(b,'head')});
   g.line([1354,419,1354,452],P.gold,2,reg,true);
-  g.tex('\\bigl(\\log \\sum_i \\exp z_i\\bigr)^2',1354,501,34,'formula',{color:P.gold,write:.35+.65*phase(b,'partition')});
+  g.tex('\\bigl(\\log \\sum_i \\exp z_i\\bigr)^2',1354,501,34,'formula',{color:P.gold,a:.35+.65*phase(b,'partition')});
   caption(g,'非像素归一化',431,620,23,.64+.36*phase(b,'architecture'));
   caption(g,'重回稳态 · Stabilized Early Fusion',1363,620,27);
   const baseline=806;
