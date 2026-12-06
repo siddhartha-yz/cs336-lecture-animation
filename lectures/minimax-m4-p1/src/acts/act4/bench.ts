@@ -139,6 +139,14 @@ export function clusterBridge(g:Stage, b:Clock) {
   const pulse = .5+.5*Math.sin(f/9);
   const green = on(b, 'utilization', 60);
   const node = (i:number, j:number) => P2([.5*i, .5*j, 0]);
+  // The kernel tag clears the lattice beneath it so it never sits on nodes or links.
+  const [ox, oy] = node(0, 0);
+  const csz = (() => { const a = P2([-.18, -.18, 0]), c = P2([.18, -.18, 0]); return Math.hypot(c[0]-a[0], c[1]-a[1]); })();
+  const tagA = clamp((110-csz)/40), tagY = oy-csz/2-30;
+  const heal0 = ramp(f, at(b, 'scheduling'), 100), barA = on(b, 'barriers', 40)*(1-heal0);
+  const q3 = P2([-6.3, -1.5, .9]), barX = q3[0]+10, barY = q3[1]-30;
+  const masks:[number, number, number, number, number][] = [[ox-104, ox+104, tagY-24, tagY+24, tagA], [barX-14, barX+414, barY-24, barY+24, barA]];
+  const masked = (x:number, y:number) => masks.reduce((m, [x0, x1, y0, y1, a]) => x > x0 && x < x1 && y > y0 && y < y1 ? Math.max(m, a) : m, 0);
   // Links first.
   for (let i = -12; i <= 12; i++) for (let j = -8; j <= 8; j++) {
     const [x, y, d] = node(i, j);
@@ -147,9 +155,9 @@ export function clusterBridge(g:Stage, b:Clock) {
       if (i+di > 12 || j+dj > 8) continue;
       const [x2, y2, d2] = node(i+di, j+dj);
       if (d2 < 0) continue;
-      const v = Math.min(vis(x, y), vis(x2, y2));
+      const v = Math.min(vis(x, y), vis(x2, y2))*(1-masked((x+x2)/2, (y+y2)/2));
       if (v <= 0) continue;
-      const stall = dj === 0 && j === 1 && i >= -4 && i < 6;
+      const stall = dj === 0 && j === -5 && i >= -4 && i < 6;
       g.line([x, y, x2, y2], stall && cp > 0 ? P.magenta : P.blue, stall ? mix(1, 3, cp) : 1, v*(stall ? mix(.22, 1, cp) : .22), false, false, stall && cp > .5);
     }
   }
@@ -157,7 +165,7 @@ export function clusterBridge(g:Stage, b:Clock) {
     if (i === 0 && j === 0) continue;
     const [x, y, d] = node(i, j);
     if (d < 0) continue;
-    const v = vis(x, y);
+    const v = vis(x, y)*(1-masked(x, y));
     if (v <= 0) continue;
     const r = Math.min(9, 36/d)+2;
     const isFail = FAIL.some(([fi, fj]) => fi === i && fj === j);
@@ -183,25 +191,31 @@ export function clusterBridge(g:Stage, b:Clock) {
   const [cx, cy] = node(0, 0), inside = clamp((size-150)/80);
   ink(g, 'MSA2 Kernel', cx, cy-36, 36, inside*clamp(f/14), P.bg, 'center', 'anchor', 700);
   tex(g, '8.00\\times', cx, cy+26, 52, {a:inside*clamp(f/14), color:P.bg});
-  ink(g, 'MSA2 · 8.00×', cx, cy-size/2-30, 24, clamp((110-size)/40), P.gold);
+  ink(g, 'MSA2 · 8.00×', cx, tagY, 24, tagA, P.gold);
+  void size;
   // Labels.
   const top = on(b, 'thousands', 40)*off(b, 'act5', 40);
   ink(g, '2.74T Multimodal MoE · 千卡集群', 960, 92, 36, top, P.white);
   ink(g, 'Million-Token Context · 百万上下文联合训练', 960, 142, 24, top, P.gloss);
-  const tag = (s:string, p:Vec3, a:number, color:string, dy=-44) => {
-    const [x, y] = P2(p);
-    ink(g, s, Math.min(1720, Math.max(200, x)), y+dy, 26, a, color);
+  // Fault call-outs live in the black margins around the lattice, with thin leaders to each hotspot.
+  const callout = (s:string, lx:number, ly:number, sx:number, sy:number, p:Vec3, a:number, color:string) => {
+    if (a <= 0) return;
+    const [tx, ty] = P2(p);
+    ink(g, s, lx, ly, 26, a, color);
+    g.line([sx, sy, tx, ty], color, 1.5, .8*a);
+    g.dot(sx, sy, 3, color, a);
+    g.dot(tx, ty, 5, color, a, false, 8);
   };
-  tag('ViT Skew · 视觉偏斜', [-4.25, 1.75, 0], vit, P.orange, -52);
-  tag('MoE Hotspots · 热门专家', [3.25, -2.25, 0], moe, P.coral, 56);
-  tag('CP Comm Stalls · 通信阻塞', [-2.5, .5, 0], cp, P.magenta, 44);
-  tag('Node Failures · 硬件故障', [5, 1.5, 0], failA*(1-fixed), P.coral, -44);
+  callout('ViT Skew · 视觉偏斜', 300, 300, 300, 322, [-4.25, 1.75, 0], vit, P.orange);
+  callout('Node Failures · 硬件故障', 1590, 290, 1430, 300, [5, 1.5, 0], failA*(1-fixed), P.coral);
+  callout('MoE Hotspots · 热门专家', 1650, 700, 1500, 688, [3.25, -2.25, 0], moe, P.coral);
+  callout('CP Comm Stalls · 通信阻塞', 560, 812, 560, 792, [-1.5, -2.5, 0], cp*off(b, 'scheduling', 30), P.magenta);
   // The global barrier amplifies every local stall.
   const bar = on(b, 'barriers', 40)*(1-heal);
   if (bar > 0) {
     const q = ([[-6.3, -1.5, 0], [6.3, -1.5, 0], [6.3, -1.5, .9], [-6.3, -1.5, .9]] as const).map(p => { const [x, y] = P2(p as Vec3); return [x, y] as XY; });
     g.poly(q, {fill:P.gold, fill2:P.orange, line:P.gold, st:2, a:bar, fillAlpha:.14, glow:10});
-    ink(g, 'Global Barrier · 全局同步屏障', q[2][0]-10, q[2][1]-30, 26, bar, P.gold, 'right');
+    ink(g, 'Global Barrier · 全局同步屏障', barX, barY, 26, bar, P.gold, 'left');
   }
   ink(g, 'Distributed Scheduling · 分布式编排', 420, 838, 26, on(b, 'scheduling', 30), P.cyan);
   ink(g, 'High Utilization · 高利用率', 960, 838, 26, on(b, 'utilization', 30), P.green);

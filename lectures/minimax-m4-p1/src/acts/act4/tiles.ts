@@ -34,8 +34,9 @@ export function gatherTile(g:Stage, b:Clock) {
   // Sparse gather: a gold funnel and S-shaped lanes from each selected block to a tile row.
   const fn = on(b, 'gather', 50);
   g.zoomRibbon([SX, SX+SW, SY+SH], [TX, TX+TW, TY], P.gold, {fill2:P.orange, line:P.gold, st:1.5, a:.55*fn, fillAlpha:.07, t:fn});
-  ink(g, 'Sparse Gather · 稀疏聚合', 960, 384, 34, fn, P.gold);
-  ink(g, 'Q-outer', 960, 428, 26, on(b, 'qouter', 30)*fn, P.cyan);
+  // Labels sit right of the funnel mouth, clear of every falling block.
+  ink(g, 'Sparse Gather · 稀疏聚合', TX+TW+24, 588, 30, fn, P.gold, 'left');
+  ink(g, 'Q-outer Traversal', TX+TW+24, 636, 24, on(b, 'qouter', 30)*fn, P.cyan, 'left');
   SEL.forEach((s, i) => {
     const p0:XY = [SX+(s+.5)*CW, SY+SH], p1:XY = [TX+TW/2, TY+RH*i+RH/2];
     const [a, c1, c2, d] = sCtl(p0, [p1[0], TY-8]);

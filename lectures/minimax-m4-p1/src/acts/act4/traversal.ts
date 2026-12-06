@@ -193,8 +193,9 @@ export function atomics(g:Stage, b:Clock) {
   for (let k = 1; k < 4; k++) g.line([AX+k*AL, 230, AX+k*AL, 270], P.white, 1.5, rd*clamp(grow*4-k)*(1-split));
   g.gradRect([AX, 230, WK, 40], P.green, P.cyan, {a:split, glow:10*dn});
   g.gradRect([AX+WK, 230, WV*(1-dn), 40], P.magenta, P.coral, {a:split*(1-.3*dn)});
-  tex(g, `${vDk} = 256`, AX+WK/2, 250, 26, {a:split, color:P.white});
-  tex(g, `${vDv} = 192`, AX+WK+WV/2, 250, 26, {a:split*(1-on(b, 'down', 30))});
+  // Labels inside the bright bars use black ink for contrast.
+  tex(g, 'd_{k} = 256', AX+WK/2, 250, 26, {a:split, color:P.bg});
+  tex(g, 'd_{v} = 192', AX+WK+WV/2, 250, 26, {a:split*(1-on(b, 'down', 30)), color:P.bg});
   tex(g, '4\\times', AX+W4+24, 250, 44, {align:'left', a:on(b, 'four', 16)*(1-split), write:on(b, 'four', 36), color:P.gold, glow:10});
   tex(g, '57.1\\%', AX+WK+24, 250, 44, {align:'left', a:on(b, 'p571', 16), write:on(b, 'p571', 36), color:P.gold, glow:12});
   tex(g, `8\\,H_{kv}\\,N\\,${vT}\\,${vD}`, AX+W4, 308, 32, {align:'right', a:on(b, 'eq14', 16)*(1-split), write:on(b, 'eq14', 48)});
