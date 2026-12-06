@@ -596,6 +596,76 @@ class GenericPipelineTests(unittest.TestCase):
             self.assertEqual((r2["action"], r2["file_id"]), ("updated", "file_bgm_99"))
             self.assertTrue(any(c[1:4] == ["mutate", "update", "file_bgm_99"] for c in calls))
 
+    def test_tex_guardrails_raw_ascii_math_cjk_and_cs336_exemption(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # 1. Non-CS336 lecture with raw ASCII math in g.text() and CJK in g.tex()
+            lec = root / "lectures" / "minimax-m4-p1"
+            intake = root / "intake" / "minimax-m4-p1"
+            (lec / "src" / "acts" / "act4").mkdir(parents=True)
+            intake.mkdir(parents=True)
+            (intake / "brief.json").write_text(json.dumps({"id": "minimax-m4-p1", "course": "minimax-m4"}), encoding="utf-8")
+
+            bad_scene = """
+            export function demo(g: any, b: any) {
+              const t = b.fade('eq13_wall', 0.4);
+              const u = on(b, 'd_k_step', 24);
+              g.text('N_exp = H_q N k B_k', 960, 300, 32, 'formula');
+              g.text('索引查询头 · H_I = 16', 960, 360, 28, 'anchor');
+              g.text('P_dyn ∝ f^κ', 960, 420, 32, 'formula');
+              g.text('[q^I_(1,i) ; ... ; q^I_(16,i)]', 960, 480, 26, 'formula');
+              g.text('rms_norm_forward', 960, 540, 24, 'sample', {font: 'mono'});
+              g.text('paper_fig_6', 960, 580, 20, 'source');
+              g.tex('\\\\frac{F_{\\\\text{MMA}}}{N_{\\\\text{exp}}} = 2(d_k + d_v)', 960, 640, 36, 'formula');
+              texWithGloss(g, '头维 ·', 'd_I = 128', 960, 700, 28);
+              g.tex('\\\\text{索引} H_I = 16', 960, 760, 32, 'formula');
+              texWithGloss(g, '测试', '\\\\text{非法中文} d_k', 960, 810, 28);
+            }
+            """
+            (lec / "src" / "acts" / "act4" / "eq13.ts").write_text(bad_scene, encoding="utf-8")
+            errs = check_guardrails.check_onscreen_tex_guard(lec, intake_dir=intake)
+            raw_errs = [e for e in errs if "[TEX-RAW]" in e]
+            cjk_errs = [e for e in errs if "[TEX-CJK]" in e]
+            self.assertEqual(len(raw_errs), 4, raw_errs)
+            self.assertEqual(len(cjk_errs), 2, cjk_errs)
+            # Ensure mono code, source role, cue names, and valid g.tex() were NOT flagged
+            self.assertFalse(any("rms_norm_forward" in e or "paper_fig_6" in e or "eq13_wall" in e or "d_k_step" in e for e in errs))
+            self.assertFalse(any("F_{\\\\text{MMA}}" in e for e in errs))
+
+            # 2. Clean upgraded scene passes with 0 errors
+            clean_scene = """
+            export function demo(g: any, b: any) {
+              const t = b.fade('eq13_wall', 0.4);
+              g.tex('N_{\\\\text{exp}} = H_q N k B_k', 960, 300, 32, 'formula', {write: t});
+              texWithGloss(g, '索引查询头 ·', 'H_I = 16', 960, 360, 28);
+              g.tex('P_{\\\\text{dyn}} \\\\propto f^\\\\kappa', 960, 420, 32, 'formula');
+              g.text('sfu_exponential_wall_dh256_eq13', 960, 480, 24, 'sample', {font: 'mono'});
+            }
+            """
+            (lec / "src" / "acts" / "act4" / "eq13.ts").write_text(clean_scene, encoding="utf-8")
+            self.assertEqual(check_guardrails.check_onscreen_tex_guard(lec, intake_dir=intake), [])
+
+            # 3. Historical CS336 lectures stay exempt from [TEX-RAW] so OPEN PRs #80..#189 have zero conflict
+            cs_lec = root / "lectures" / "l17"
+            (cs_lec / "src" / "acts" / "act1").mkdir(parents=True)
+            (cs_lec / "src" / "acts" / "act1" / "legacy.ts").write_text(
+                "g.text('d_k = 128', 960, 300, 28, 'formula');\n", encoding="utf-8"
+            )
+            self.assertEqual(check_guardrails.check_onscreen_tex_guard(cs_lec), [])
+
+    def test_multi_act_starter_has_latex_and_cinema_v3_engine(self):
+        starter = Path(__file__).resolve().parents[2] / "production/cs336-lecture-animation/assets/multi-act-starter"
+        pkg = json.loads((starter / "package.json").read_text(encoding="utf-8"))
+        self.assertIn("mathjax-full", pkg.get("dependencies", {}))
+        self.assertTrue((starter / "src/tex.ts").is_file())
+        self.assertTrue((starter / "src/cinema3d.ts").is_file())
+        stage_src = (starter / "src/stage.ts").read_text(encoding="utf-8")
+        for sym in ("tex(", "gradRect(", "zoomRibbon(", "poly(", "bezier("):
+            self.assertIn(sym, stage_src)
+        inst_src = (starter / "src/instruments.ts").read_text(encoding="utf-8")
+        self.assertIn("texWithGloss", inst_src)
+        self.assertIn("texRow", inst_src)
+
 
 if __name__ == "__main__":
     unittest.main()

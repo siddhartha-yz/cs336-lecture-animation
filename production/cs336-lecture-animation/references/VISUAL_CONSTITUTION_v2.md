@@ -93,9 +93,10 @@
 
 ## 铁律 4：动效几何避让、防穿帮与时钟纪律
 
-1. **彻底禁止对汉字使用 `Write` 描边动画：**
+1. **彻底禁止对汉字使用 `Write` 描边动画（LaTeX 矢量公式规范）：**
    - 复杂汉字用矢量路径 `Write` 极易在中间帧碎裂抖动。**所有中文标题、章卡、短标签一律改用交错上浮 `FadeIn(shift=UP*0.15, lag_ratio=0.04, duration=0.45s)`**。
-   - `Write` 仅限英文短缩写（如 `SFT`、`DPO`）与 LaTeX 公式（上限 `min(0.65s, remaining - 1.5s)`）。
+   - **LaTeX 矢量排版与 `Write`**：一切数学公式、分数、上下标、求和与根号必须走 `g.tex(latex, x, y, size, 'formula', { color, a, align, write, glow })`（基于 `src/tex.ts` MathJax 矢量路径），支持 `\textcolor{${P.cyan}}{...}` 分色联动；核心主公式推荐用 `write` 触发 3B1B 描边→填色书写动画（上限 `min(0.85s, remaining - 1.5s)`）；中英混排使用 `texWithGloss` / `texRow`，**严禁在非 `mono` `g.text()` 中手写裸 ASCII 公式上下标，亦严禁在 `g.tex()` 内传入汉字**。
+   - **Cinema v3 合规表现原语**：允许使用基于 16+1 色板常量的 `glow` 柔和辉光、`gradRect` 双色线性渐变、`zoomRibbon` / `bezier` S 形缩放丝带、`poly` 以及 `src/cinema3d.ts` 3D 透视着色曲面（严禁引入色板外裸色值与 CSS 渐变背景）。
 
 2. **缩放防抖、平滑插值与防误判硬切保护：**
    - 严禁插值 `fontSize` 做缩放（一律走纯浮点 `transform: scale()` 矩阵变换）。

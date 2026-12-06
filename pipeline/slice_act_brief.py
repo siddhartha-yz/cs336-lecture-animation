@@ -24,10 +24,13 @@ COMPACT_API_REFERENCE = """## 3B1B Canvas 2D API 极简速查（无需通读整�
 - **标准 16+1 色板（`PALETTE as P` + `PAPER_EDGE`）**：`P.bg` (`#000000`), `P.paper` (`#F2F1EC`, 边框 `PAPER_EDGE` `#C8C6BE`, 跨幕间距 `>= 5 分钟`), `P.white`, `P.axis` (`#666666`), `P.gloss` (`#B0B8C4`), `P.cyan`, `P.blue`, `P.lightCyan`, `P.gold`, `P.yellow`, `P.green`, `P.orange`, `P.coral`, `P.magenta`, `P.pink`, `P.purple`。禁止任何裸色值、阴影或背景渐变。
 - **`Stage` 图元方法（`src/stage.ts`）**：
   - `g.rect([x, y, w, h], line=P.axis, width=2, a=1, main=false, dashed=false)`
-  - `g.data([x, y, w, h], fill, a=1)` / `g.glass([x, y, w, h], fill, a=1)` / `g.paper([x, y, w, h], a=1)`
-  - `g.line([x1, y1, x2, y2], color=P.axis, st=2, a=1, arrow=false, main=false, dashed=false)`
-  - `g.path([[x, y], ...], color, st=2, a=1, main=false, dashed=false)` / `g.dot(x, y, r, color, a=1, main=false)`
-  - `g.text(value, x, y, size, role, {color, a, align, font, rise, weight})`（`role`: `'formula'|'number'|'anchor'|'sample'|'gloss'|'source'|'question'`，`size >= 20`，`source >= 18`）
+  - `g.data([x, y, w, h], fill, a=1, glow=0)` / `g.glass([x, y, w, h], fill, a=1, glow=0)` / `g.gradRect([x, y, w, h], fill, fill2, {dir, line, st, a, glow, main})` / `g.paper([x, y, w, h], a=1)`
+  - `g.line([x1, y1, x2, y2], color=P.axis, st=2, a=1, arrow=false, main=false, dashed=false, glow=0)` / `g.bezier(p0, c1, c2, p1, color, {st, a, t, arrow, dashed, glow})` / `g.zoomRibbon([x0, x1, y0], [X0, X1, y1], color, {fill2, line, st, a, fillAlpha, t, glow})`
+  - `g.path([[x, y], ...], color, st=2, a=1, main=false, dashed=false, glow=0)` / `g.poly([[x, y], ...], {fill, fill2, line, st, a, fillAlpha, glow})` / `g.dot(x, y, r, color, a=1, main=false, glow=0)`
+  - 3D 透视工具（`src/cinema3d.ts`）：`makeCam3D`、`drawGrid3D`、`drawAxes3D`、`drawSurface3D`、`drawSurfaces3D`、`drawCurve3D`（100% 合规 16+1 色板）
+  - `g.text(value, x, y, size, role, {color, a, align, font, rise, weight})`（`role`: `'formula'|'number'|'anchor'|'sample'|'gloss'|'source'|'question'`，`size >= 20`，`source >= 18`；**严禁在非 `mono` 的 `g.text()` 中手写裸 ASCII 公式上下标如 `A_b`、`H_I`、`f^k`**）
+  - `g.tex(latex, x, y, size, role='formula', {color, a, align, write})`（**凡数学公式、分数、上下标、求和、根号必须用 `g.tex()`**；支持 `\textcolor{${P.cyan}}{...}` 分色联动；核心主公式推荐用 `write: on(b, '<cue>', 48)` 触发 3B1B `Write` 书写动画；**严禁把中文塞进 `g.tex()`**）
+  - `texWithGloss(g, gloss, latex, x, y, size, {texSize, align, glossColor, texColor, a, write, gap})` / `texRow(g, items, x, y, size, {align, a, gap})`（`src/instruments.ts`：中英/公式混排用精确 `measureTex` 排布，杜绝撞字）
   - `g.camera(scale, dx=0, dy=0, pivot=[960, 450])`；连续插值仅用浮点 `ease(x)` / `mix(a, b, t)` / `clamp(x)`（**平滑位移/扫描指针严禁 `Math.round`/`Math.floor`**）。
 - **`Clock` 与导出签名**：`b.frame`, `b.intro(sec)`, `b.exit(sec)`, `b.fade(cueName, sec)`, `b.remaining`；在 `src/acts/act<k>/scenes.ts` 导出 `export const paintAct<k> = (g: Stage, b: Clock) => scenes[b.row.id](g, b);`。"""
 
@@ -175,7 +178,8 @@ def slice_act_brief(
         + slug
         + "/sources.md` 为准。",
         "2. **`#345` 画面自然阿拉伯数字铁律**：画面 `.ts` 内一切小数、百分比、参数规模、容量与单位**必须使用自然阿拉伯数字**（如 `0.98`、`7B`、`67B`、`25%`、`80.2%`、`372 TB`、`10⁻²`），**严禁把数字拼写成汉字**（如 `零点九八`、`七 B`、`百分之二十五`、`八成零二`，即使分镜草稿写了汉字拼数也必须转成阿拉伯数字！）；严禁截断中文残词，严禁使用 Unicode 组合帽号（`\\u0302`）。",
-        "3. **提问镜与字幕铁律**：`kind === 'question'` 口播期严禁提前旋转金色圆弧，口播结束后定格画面并挂载 `180f`（`3.0s`）金色倒计时圆弧；每条字幕 `txt === txt.trim()`（零首尾空格），拼接后与 `sub` 100% 一致，单行宽度 `< 1689.6px`，`tail_gap = 0`。",
+        "3. **LaTeX 矢量公式与 3B1B `Write` 铁律（`[TEX-RAW]` / `[TEX-CJK]`）**：一切数学公式、分数、上下标、求和与根号必须走 `g.tex(latex, ...)`（中英混排走 `texWithGloss`），严禁在非 `mono` `g.text()` 中残留裸 ASCII 上下标（如 `N_exp`、`H_I = 16`、`f^κ`），且 `g.tex()` 内严禁含汉字；核心主展示方程推荐配 `write: on(b, '<cue>', 48)` 触发 3B1B 书写动画。",
+        "4. **提问镜与字幕铁律**：`kind === 'question'` 口播期严禁提前旋转金色圆弧，口播结束后定格画面并挂载 `180f`（`3.0s`）金色倒计时圆弧；每条字幕 `txt === txt.trim()`（零首尾空格），拼接后与 `sub` 100% 一致，单行宽度 `< 1689.6px`，`tail_gap = 0`。",
         "",
         f"## 1. 分镜切片（Act {act_no}/{total_acts}）",
         sb_slice,

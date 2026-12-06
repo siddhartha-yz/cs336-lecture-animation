@@ -29,6 +29,7 @@ Gemini Agent 担任 **总导演（一手来源精编）+ 声音全链路负责�
    - **1:1 逐句译全红线**：`narration.json` 的 `tts` 自然流畅（约 `145–170 wpm`，无分号、无括注、无源码下划线、无星号）；`sub` 必须 1:1 逐句完整译出全部英文句子与中段转折从句（`zh_chars / en_words >= 1.50`，代码密集镜 `>= 1.40`），严禁意译省略导致成片字幕拉伸冻结。
    - **提问镜问号锁（`--strict-gold`）**：仅 `kind: "question"` 提问镜允许含 `?` / `？`（口播后触发 `180f / 3.0s` 静默思考窗），一切非提问镜必须 `0` 问号，杜绝修辞反问误触或干扰思考节奏。
    - **`#345` 画面自然阿拉伯数字规范**：在 `storyboard.md` 与画面锚点规划阶段即统一使用阿拉伯数字（`0.98`、`7B`、`25%`、`372 TB`），不写 `零点九八`、`七 B`、`百分之二十五` 等生硬汉字拼数；跨幕暖纸卡 `.paper()` 间距须 `>= 5 分钟`。
+   - **LaTeX 矢量公式与 3B1B `Write` / Cinema v3 规范（`[TEX-RAW]` / `[TEX-CJK]`）**：一切数学公式、分数、上下标、求和与根号统一使用 `g.tex(latex, ...)`（支持 `\textcolor{${P.cyan}}{...}` 分色联动与 `write` 3B1B 书写动画）与 `texWithGloss` 中英混排辅助，严禁在非 `mono` `g.text()` 中残留裸 ASCII 上下标或将汉字传入 `g.tex()`；三层门禁（`check-act-frames.ts` 逐帧运行时 + `lint-visuals.mjs` + `check_guardrails.py --strict-gold`）自动拦截违规（既往 CS336 `l01..l17` 豁免 `[TEX-RAW]` 以保持既有 OPEN PR 零冲突）。
 
 ---
 

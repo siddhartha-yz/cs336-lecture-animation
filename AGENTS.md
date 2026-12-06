@@ -36,6 +36,7 @@
    - `kind: "question"` 提问镜在口播结束前严禁提前旋转金色倒计时圆弧；口播结束后定格画面并挂载 `holdFrames: 180`（`3.0s`）`#FFD43B` 倒计时圆弧（非提问镜严禁挂圆弧，且 `narration.json` 非提问镜严禁含 `?`/`？`）。
 3. **L02–L17 金标防复发硬红线（`#345` / `#346` / `#449`）**：
    - **`#345` 画面自然阿拉伯数字铁律（Blocking）**：`src/acts/**/*.ts` 画面内一切中英文双语锚点、图表标签、小数、百分比、参数规模与容量单位，**一律使用自然阿拉伯数字**（如 `0.98`、`7B`、`67B`、`64.7%`、`25%`、`372 TB`、`80.2%`、`10⁻²`），**严禁把数字拼写为汉字**（如 `零点九八`、`七 B`、`六十七 B`、`百分之二十五`、`八成零二`，即使分镜原稿写了汉字拼数也必须直接转为阿拉伯数字！）；严禁截断中文残词，严禁使用 Unicode 组合帽号（`\u0302`）。
+   - **LaTeX 矢量公式与 3B1B `Write` / Cinema v3 原语规范（`[TEX-RAW]` / `[TEX-CJK]`）**：新课程画面内一切数学公式、分数、上下标、求和与根号必须通过 `g.tex(latex, x, y, size, 'formula', { color, a, align, write, glow })`（基于 `src/tex.ts` MathJax 矢量路径）渲染，支持 `\textcolor{${P.cyan}}{...}` 3B1B 分色联动与 `write: on(b, '<cue>', 48)` 描边→填色书写动画；中英混排使用 `src/instruments.ts` 的 `texWithGloss` / `texRow`（**严禁把中文塞进 `g.tex()`**，亦严禁在非 `mono` `g.text()` 中残留裸 ASCII 公式如 `N_exp`、`H_I = 16`、`P_dyn ∝ f^κ`）；高级表现可复用 `gradRect`、`zoomRibbon`、`bezier`/`ribbon`、`poly`、`glow` 与 `src/cinema3d.ts`（100% 合规 16+1 色板）。
    - **严禁旧版 `story.ts` 误判硬切逻辑**：必须复用 `src/hard-cuts.ts` 相邻帧 `f-1 → f` 真硬切检测（`0 unexpected hard cuts`），严禁 24px 网格分桶 / `m.a >= 0.45` / `|ΔsumA| >= 9.0` 误判导致 18 帧冻帧重影；多幕终幕判断统一用 `act !== actCuts.length`（严禁写死 `act !== 7`）。
    - **严禁对平滑移动/扫描元素使用 `Math.round` / `Math.floor` 导致离散跳格**：连续位移、扫描指针与插值一律走浮点 `mix` / `ease`。
    - **跨幕暖纸卡节制**：跨幕 `.paper()`（`#F2F1EC`）间距必须 `>= 5 分钟`（不足者改纯黑 `#000000` 暗底琉璃，无 `paper` 字段）。
