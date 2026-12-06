@@ -15,6 +15,8 @@ LEGACY_RENDERER_EXEMPT = frozenset({"l01", "l15-upper"})
 LEGACY_CAPTION_EXEMPT = frozenset({"l15-upper"})
 # Historical CS336 lectures (L01-L08 & sealed half-editions) predating L09+ Gold rhetorical-question lock & space trim.
 LEGACY_PRE_L09_GOLD_EXEMPT = frozenset({f"l{i:02d}" for i in range(1, 9)} | {"l15-upper", "l15-lower"})
+# Existing CS336 lectures (L01-L17 & sealed half-editions) stay exempt from [TEX-RAW] to preserve zero-conflict OPEN PRs.
+CS336_TEX_EXEMPT_RE = re.compile(r"^l(?:0[1-9]|1[0-7])(?:-(?:upper|lower))?$", re.I)
 
 DEFAULT_MAX_TAIL_FRAMES = 60   # >1.0s @ 60fps trailing empty subtitle window is a blocking regression
 DEFAULT_WARN_TAIL_FRAMES = 36  # >0.6s @ 60fps emits a non-blocking warning
@@ -55,6 +57,21 @@ CN_SPELLED_NUMBER_RE = re.compile(
     r"|(?<![第唯同任单统逐某每专零一二三四五六七八九十百千万亿])(?!万一(?:\s|[BMK]))[零一二三四五六七八九十百千万亿]+\s*(?:TB|GB|MB|KB|PB|GiB|MiB|KiB|TFLOPS|GFLOPS|PFLOPS|B|M|K)(?![A-Za-z])"
     r")"
 )
+
+# Gold LaTeX gate: catch raw ASCII math sub/superscripts in non-CS336 scene source (e.g. N_exp, H_I = 16, P_dyn ∝ f^κ)
+# while ignoring snake_case cue IDs/code identifiers and valid g.tex(...) / font:'mono' strings.
+RAW_TEX_SUP_RE = re.compile(r"\^(?:[A-Za-z0-9Α-Ωα-ω\-\u2212+]|\()")
+RAW_TEX_SUB_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?:[A-Za-zΑ-Ωα-ω]\u2032?|[A-Z][a-z]?|max|min|log|sum|softmax|RMSNorm)_(?:[A-Za-z0-9Α-Ωα-ω]{1,4}|\([^)]+\))(?![A-Za-z0-9_])"
+)
+_QUOTED_STR = r"""(?:'([^'\\\n]*(?:\\.[^'\\\n]*)*)'|"([^"\\\n]*(?:\\.[^"\\\n]*)*)"|`([^`\\]*(?:\\.[^`\\]*)*)`)"""
+TEX_CALL_ARG_RE = re.compile(rf"(?:\b(?:compileTex|measureTex|texBounds)|(?:\.|\b)tex)\s*\(\s*{_QUOTED_STR}")
+TEX_PROP_RE = re.compile(rf"\blatex\s*:\s*{_QUOTED_STR}")
+TEX_WITH_GLOSS_RE = re.compile(rf"\btexWithGloss\s*\([^,\n]+,\s*{_QUOTED_STR}\s*,\s*{_QUOTED_STR}")
+CUE_LOOKUP_RE = re.compile(
+    rf"(?:\b(?:fade|on|at|since|cue|between|holdAfter|after)\s*\([^,\n]*,\s*|\b(?:fade|cue)\s*\(\s*|\bcues\s*\[\s*|\brow\.id\s*===\s*){_QUOTED_STR}"
+)
+MONO_OR_SOURCE_LINE_RE = re.compile(r"""font\s*:\s*['"]mono['"]|,\s*['"]source['"]|\brole\s*:\s*['"]source['"]""")
 
 
 def strip_comments_preserve_lines(text: str) -> str:
@@ -163,6 +180,112 @@ def check_onscreen_spelled_numbers(lecture_dir: Path, *, legacy: bool | None = N
                     errors.append(
                         f"{path}:{lineno}: [#345] 画面文本禁止将数字拼写为汉字「{hit.group(0)}」"
                         f"（原文：{val!r}；请一律改用自然阿拉伯数字，如 0.98、7B、25%、372 TB）"
+                    )
+    return errors
+
+
+def _is_cs336_tex_exempt(lecture_dir: Path, intake_dir: Path | None) -> bool:
+    if CS336_TEX_EXEMPT_RE.match(lecture_dir.name):
+        return True
+    if intake_dir is not None and (intake_dir / "brief.json").is_file():
+        try:
+            brief = json.loads((intake_dir / "brief.json").read_text(encoding="utf-8"))
+            if str(brief.get("course") or "").strip().lower() == "cs336":
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def _mask_span(chars: list[str], start: int, end: int) -> None:
+    for idx in range(start, end):
+        if chars[idx] != "\n":
+            chars[idx] = " "
+
+
+def check_onscreen_tex_guard(
+    lecture_dir: Path,
+    intake_dir: Path | None = None,
+    *,
+    legacy: bool | None = None,
+) -> list[str]:
+    """Gold LaTeX gate: [TEX-CJK] bans CJK inside g.tex(); [TEX-RAW] bans raw ASCII math in non-CS336 scenes."""
+    if legacy:
+        return []
+    errors: list[str] = []
+    skip_raw = _is_cs336_tex_exempt(lecture_dir, intake_dir)
+    scan_roots = [lecture_dir / "src" / "acts", lecture_dir / "src" / "scenes"]
+    ts_files: list[Path] = []
+    for sr in scan_roots:
+        if sr.is_dir():
+            ts_files.extend(sorted(p for p in sr.rglob("*") if p.suffix in {".ts", ".tsx"}))
+
+    for path in ts_files:
+        cleaned = strip_comments_preserve_lines(path.read_text(encoding="utf-8"))
+        for lineno, line in enumerate(cleaned.splitlines(), 1):
+            stripped = line.lstrip()
+            if stripped.startswith("import ") or stripped.startswith("export * from"):
+                continue
+
+            # 1) [TEX-CJK]: reject CJK Han characters inside any LaTeX string argument.
+            masked_chars = list(line)
+            for rx in (TEX_CALL_ARG_RE, TEX_PROP_RE):
+                for m in rx.finditer(line):
+                    val = m.group(1) or m.group(2) or m.group(3) or ""
+                    if re.search(r"[\u4e00-\u9fff]", val):
+                        errors.append(
+                            f"{path}:{lineno}: [TEX-CJK] g.tex() 严禁包含汉字"
+                            f"（原文：{val!r}；MathJax 无中文字形，请将中文拆至相邻 g.text() 或 texWithGloss()）"
+                        )
+                    # Mask out valid LaTeX literal so [TEX-RAW] won't scan it.
+                    for grp in (1, 2, 3):
+                        if m.group(grp) is not None:
+                            _mask_span(masked_chars, m.start(grp) - 1, m.end(grp) + 1)
+                            break
+
+            for m in TEX_WITH_GLOSS_RE.finditer(line):
+                # Groups 1..3 are gloss; groups 4..6 are latex.
+                latex_val = m.group(4) or m.group(5) or m.group(6) or ""
+                if re.search(r"[\u4e00-\u9fff]", latex_val):
+                    errors.append(
+                        f"{path}:{lineno}: [TEX-CJK] texWithGloss() 的 LaTeX 参数严禁包含汉字"
+                        f"（原文：{latex_val!r}；中文请放在 gloss 参数中）"
+                    )
+                for grp in (4, 5, 6):
+                    if m.group(grp) is not None:
+                        _mask_span(masked_chars, m.start(grp) - 1, m.end(grp) + 1)
+                        break
+
+            if skip_raw:
+                continue
+            if MONO_OR_SOURCE_LINE_RE.search(line):
+                continue
+
+            # Mask out cue/scene lookup strings (e.g. b.fade('eq13_reveal'), on(b, 'd_k_step'))
+            for m_cue in CUE_LOOKUP_RE.finditer(line):
+                for grp in (1, 2, 3):
+                    if m_cue.group(grp) is not None:
+                        _mask_span(masked_chars, m_cue.start(grp) - 1, m_cue.end(grp) + 1)
+                        break
+
+            masked_line = "".join(masked_chars)
+            for m_lit in TS_STRING_LITERAL_RE.finditer(masked_line):
+                # Skip object property keys like `'foo_bar': ...`
+                after = masked_line[m_lit.end() :].lstrip()
+                if after.startswith(":"):
+                    continue
+                val = m_lit.group(1) or m_lit.group(2) or m_lit.group(3) or ""
+                if not val or ("_" not in val and "^" not in val):
+                    continue
+                plain = re.sub(r"\$\{[^}]*\}", " ", val)
+                # Ignore pure lowercase multi-word snake_case IDs (e.g. sfu_wall, act4_eq13)
+                if re.fullmatch(r"[a-z]{3,}(?:_[a-z0-9]{2,})+", plain.strip()):
+                    continue
+                hit = RAW_TEX_SUP_RE.search(plain) or RAW_TEX_SUB_RE.search(plain)
+                if hit:
+                    errors.append(
+                        f"{path}:{lineno}: [TEX-RAW] 非 mono 画面文本禁止手写裸 ASCII 数学上下标「{hit.group(0)}」"
+                        f"（原文：{val!r}；请改用 g.tex(...) 或 texWithGloss(...) 矢量排版）"
                     )
     return errors
 
@@ -429,6 +552,7 @@ def check_lecture_dir(
     errors.extend(check_native_renderer_guard(lecture_dir))
     if eff_gold:
         errors.extend(check_onscreen_spelled_numbers(lecture_dir))
+        errors.extend(check_onscreen_tex_guard(lecture_dir, intake_dir=intake_dir))
         if intake_dir is not None and intake_dir.is_dir():
             errors.extend(check_question_mark_lock(intake_dir))
     cut_errs, cut_warns = check_cut_caption_coverage(

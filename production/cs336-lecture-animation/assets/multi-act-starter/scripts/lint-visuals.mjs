@@ -48,6 +48,7 @@ export function lintSource(dir,sharedOnly=false){
         const fn=n.expression.getText(source);
         if(/(?:^|\.)(?:prism|IsoCube|Badge|TakeawayBanner|SlideTitle)$/i.test(fn))fail(n,'禁止等轴测模型和 PPT 控件');
         if(/(?:^|\.)Write$/.test(fn)&&/\p{Script=Han}/u.test(n.arguments.map(a=>a.getText(source)).join('')))fail(n,'禁止给汉字用 Write');
+        if(/(?:^|\.)tex$/.test(fn)&&n.arguments.length>0&&/\p{Script=Han}/u.test(n.arguments[0].getText(source)))fail(n,'禁止在 g.tex() 中使用汉字（请拆分到 g.text() 或 texWithGloss）');
       }
       ts.forEachChild(n,visit);
     }

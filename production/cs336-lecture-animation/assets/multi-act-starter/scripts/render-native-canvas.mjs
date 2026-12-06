@@ -147,7 +147,9 @@ async function runWorkerJob(){
     projectRoot,bundlePath,jobs,table,actNo,clock,showCaps,
     width,height,fps,bitrate,crf,useNvenc,useMjpegPipe,ffmpegBin,
   }=workerData;
-  const {createCanvas,GlobalFonts,loadImage}=require('@napi-rs/canvas');
+  const canvasPkg=require('@napi-rs/canvas');
+  const {createCanvas,GlobalFonts,loadImage}=canvasPkg;
+  if(!globalThis.Path2D&&canvasPkg.Path2D)globalThis.Path2D=canvasPkg.Path2D;
   const rt=require(bundlePath);
 
   // Register all bundled project fonts
