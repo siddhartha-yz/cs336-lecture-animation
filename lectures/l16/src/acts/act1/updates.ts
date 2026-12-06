@@ -8,7 +8,7 @@ export function reinforce(g: Stage, b: Clock) {
   g.glass([242,248,1436,128],P.blue,.75+.25*identity);
   g.tex(
     `\\nabla_{\\textcolor{${P.lightCyan}}{\\theta}}\\,\\mathbb{E}_{\\textcolor{${P.lightCyan}}{\\pi}}[R] = \\mathbb{E}_{\\textcolor{${P.lightCyan}}{\\pi}}\\![\\textcolor{${P.gold}}{R} \\cdot \\nabla_{\\textcolor{${P.lightCyan}}{\\theta}} \\log \\pi_{\\textcolor{${P.lightCyan}}{\\theta}}(y \\mid x)]`,
-    960, 312, 46, 'formula', {color: P.white, a: .75 + .25 * identity, write: mix(.45, 1, identity)},
+    960, 312, 46, 'formula', {color: P.white, a: .75 + .25 * identity},
   );
   g.glass([244,493,201,106],P.cyan);
   g.tex('\\pi_\\theta', 344, 546, 48, 'formula', {color: P.lightCyan});
