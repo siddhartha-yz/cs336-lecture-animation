@@ -1,0 +1,2032 @@
+{
+  "title": "小模型选的学习率，大模型还能用吗？从缩放定律到 Muon 与 μP",
+  "lecture": 11,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "l11-40m-act3",
+  "scenes": [
+    {
+      "id": "qwen_reuses_a_search",
+      "kind": "body",
+      "title": "两代千问的缩放管线",
+      "apparatus": "qwen-recipe",
+      "frames": 1993,
+      "stableFrames": [
+        308,
+        765,
+        1018,
+        1348,
+        1669,
+        1937
+      ],
+      "cues": {
+        "opening": 22,
+        "tour": 51,
+        "reports": 117,
+        "firstYear": 183,
+        "lastYear": 291,
+        "look": 571,
+        "qwen25": 615,
+        "deepseek": 729,
+        "sweeps": 837,
+        "batch": 903,
+        "rate": 951,
+        "next": 1190,
+        "qwen3": 1221,
+        "shorter": 1335,
+        "recipe": 1473,
+        "original": 1533,
+        "reuse": 1695,
+        "standard": 1742,
+        "speechEnd": 1993
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Now",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tour",
+          "word": "speedrun",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reports",
+          "word": "reports",
+          "wordFrame": 117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "firstYear",
+          "word": "twenty twenty-four",
+          "wordFrame": 183,
+          "kind": "number"
+        },
+        {
+          "cue": "lastYear",
+          "word": "twenty twenty-six",
+          "wordFrame": 291,
+          "kind": "number"
+        },
+        {
+          "cue": "look",
+          "word": "Look",
+          "wordFrame": 571,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen25",
+          "word": "Qwen2.5",
+          "wordFrame": 615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek-style",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweeps",
+          "word": "sweeps",
+          "wordFrame": 837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 903,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "learning",
+          "wordFrame": 951,
+          "kind": "number"
+        },
+        {
+          "cue": "next",
+          "word": "By",
+          "wordFrame": 1190,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qwen3",
+          "word": "Qwen3",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shorter",
+          "word": "shrinks",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recipe",
+          "word": "recipe",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "original",
+          "word": "Qwen2.5",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "word": "machinery",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        },
+        {
+          "cue": "standard",
+          "word": "Basic",
+          "wordFrame": 1742,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          117,
+          "现在我们快速巡礼"
+        ],
+        [
+          117,
+          373,
+          "几份 2024 到 2026 年的新锐开源技术报告，"
+        ],
+        [
+          373,
+          571,
+          "看看各大团队今天真正在测什么。"
+        ],
+        [
+          571,
+          680,
+          "先看 Qwen2.5，"
+        ],
+        [
+          680,
+          886,
+          "他们采用类似 DeepSeek 的小规模扫描实验，"
+        ],
+        [
+          886,
+          1156,
+          "为稠密模型与 MoE 统一预测最优批量与学习率。"
+        ],
+        [
+          1190,
+          1380,
+          "等到了 Qwen3 发布，缩放章节干脆大幅缩水，"
+        ],
+        [
+          1380,
+          1602,
+          "几乎只用一句话带过，表示 Qwen2.5 已经摸透这套配方，"
+        ],
+        [
+          1602,
+          1742,
+          "直接原样复用即可。"
+        ],
+        [
+          1742,
+          1993,
+          "基础 Chinchilla 与学习率扫描如今已沦为行业默认水电煤。"
+        ]
+      ]
+    },
+    {
+      "id": "count_the_active_experts",
+      "kind": "body",
+      "title": "一个词元用了几个专家",
+      "apparatus": "expert-bank",
+      "frames": 1965,
+      "stableFrames": [
+        302,
+        736,
+        1118,
+        1384,
+        1649,
+        1917
+      ],
+      "cues": {
+        "opening": 25,
+        "plots": 183,
+        "moe": 306,
+        "kimi": 673,
+        "keeping": 941,
+        "eight": 964,
+        "shared": 1085,
+        "varied": 1208,
+        "total": 1241,
+        "compute": 1459,
+        "definition": 1534,
+        "never": 1769,
+        "percent": 1850,
+        "speechEnd": 1965
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Turning",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plots",
+          "word": "plots",
+          "wordFrame": 183,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moe",
+          "word": "Mixture",
+          "wordFrame": 306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kimi",
+          "word": "Kimi",
+          "wordFrame": 673,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keeping",
+          "word": "Keeping",
+          "wordFrame": 941,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 964,
+          "kind": "number"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 1085,
+          "kind": "highlight"
+        },
+        {
+          "cue": "varied",
+          "word": "varied",
+          "wordFrame": 1208,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 1241,
+          "kind": "number"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "definition",
+          "word": "Here",
+          "wordFrame": 1534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "never",
+          "word": "never",
+          "wordFrame": 1769,
+          "kind": "highlight"
+        },
+        {
+          "cue": "percent",
+          "word": "percentage",
+          "wordFrame": 1850,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          112,
+          "那么在如今的最新报告里，"
+        ],
+        [
+          112,
+          259,
+          "究竟还有哪些新问题值得大书特书专门画图。"
+        ],
+        [
+          259,
+          381,
+          "答案是混合专家模型 MoE，"
+        ],
+        [
+          381,
+          651,
+          "因为几乎所有前沿开源实验室都已全面转向 MoE。"
+        ],
+        [
+          651,
+          910,
+          "拿最新公开缩放细节的 Kimi K2 举例，"
+        ],
+        [
+          941,
+          1183,
+          "月之暗面固定每个词元激活八个路由专家加一个共享专家，"
+        ],
+        [
+          1183,
+          1331,
+          "专门扫描可选路由专家总数，"
+        ],
+        [
+          1331,
+          1534,
+          "在等算力下测量稀疏度缩放定律。"
+        ],
+        [
+          1534,
+          1769,
+          "注意这里的稀疏度指总路由专家数除以激活路由专家数，"
+        ],
+        [
+          1769,
+          1965,
+          "绝不是百分比，也不是激活专家个数。"
+        ]
+      ]
+    },
+    {
+      "id": "read_sparsity_at_fixed_compute",
+      "kind": "body",
+      "title": "同一条损失线上的算力",
+      "apparatus": "sparsity-frontiers",
+      "frames": 1758,
+      "stableFrames": [
+        352,
+        623,
+        913,
+        1198,
+        1370,
+        1708
+      ],
+      "cues": {
+        "opening": 25,
+        "fixed": 78,
+        "slice": 112,
+        "higher": 214,
+        "lower": 358,
+        "previous": 539,
+        "compare": 638,
+        "target": 832,
+        "loss": 895,
+        "gain8": 1144,
+        "gain16": 1269,
+        "gain32": 1404,
+        "quantify": 1563,
+        "speechEnd": 1758
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Across",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed-FLOP",
+          "wordFrame": 78,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "slice",
+          "wordFrame": 112,
+          "kind": "highlight"
+        },
+        {
+          "cue": "higher",
+          "word": "higher",
+          "wordFrame": 214,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lower",
+          "word": "lower",
+          "wordFrame": 358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "previous",
+          "word": "Lecture",
+          "wordFrame": 539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "Yet",
+          "wordFrame": 638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "validation",
+          "wordFrame": 832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "one",
+          "wordFrame": 895,
+          "kind": "number"
+        },
+        {
+          "cue": "gain8",
+          "word": "one",
+          "wordFrame": 1144,
+          "kind": "number"
+        },
+        {
+          "cue": "gain16",
+          "word": "one",
+          "wordFrame": 1269,
+          "kind": "number"
+        },
+        {
+          "cue": "gain32",
+          "word": "one",
+          "wordFrame": 1404,
+          "kind": "number"
+        },
+        {
+          "cue": "quantify",
+          "word": "Quantifying",
+          "wordFrame": 1563,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          214,
+          "在 Kimi K2 绘出的每一档等算力切片上，"
+        ],
+        [
+          214,
+          436,
+          "网络越稀疏验证损失就越低，"
+        ],
+        [
+          436,
+          638,
+          "与第九讲苹果和麻省理工的结论遥相呼应。"
+        ],
+        [
+          638,
+          801,
+          "可细看随着稀疏度攀升的边际收益递减，"
+        ],
+        [
+          801,
+          945,
+          "为达到一点五的验证损失，"
+        ],
+        [
+          945,
+          1128,
+          "把稀疏度拉到四十八相比稀疏度八"
+        ],
+        [
+          1128,
+          1269,
+          "能省下一点六九倍算力，"
+        ],
+        [
+          1269,
+          1374,
+          "相比十六省一点三九倍，"
+        ],
+        [
+          1374,
+          1563,
+          "相比三十二却只剩一点一五倍。"
+        ],
+        [
+          1563,
+          1642,
+          "正是把这条收益曲线定量画清，"
+        ],
+        [
+          1642,
+          1758,
+          "团队才理性敲定了四十八倍稀疏度。"
+        ]
+      ]
+    },
+    {
+      "id": "forty_eight_is_a_ratio",
+      "kind": "body",
+      "title": "四十八的分母",
+      "apparatus": "expert-quotient",
+      "frames": 1861,
+      "stableFrames": [
+        299,
+        629,
+        911,
+        1182,
+        1494,
+        1799
+      ],
+      "cues": {
+        "opening": 19,
+        "arithmetic": 87,
+        "sparsity": 205,
+        "headline": 249,
+        "total": 460,
+        "eight": 643,
+        "divide": 847,
+        "result": 937,
+        "always": 1035,
+        "pivot": 1235,
+        "communication": 1311,
+        "further": 1467,
+        "shrinking": 1525,
+        "decision": 1707,
+        "speechEnd": 1861
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Double-check",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arithmetic",
+          "word": "arithmetic",
+          "wordFrame": 87,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparsity",
+          "word": "sparsity",
+          "wordFrame": 205,
+          "kind": "highlight"
+        },
+        {
+          "cue": "headline",
+          "word": "forty-eight",
+          "wordFrame": 249,
+          "kind": "number"
+        },
+        {
+          "cue": "total",
+          "word": "three hundred",
+          "wordFrame": 460,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "activated eight",
+          "wordFrame": 643,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "word": "divided by",
+          "wordFrame": 847,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "forty-eight",
+          "wordFrame": 937,
+          "kind": "number"
+        },
+        {
+          "cue": "always",
+          "word": "always-on",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pivot",
+          "word": "forty-eight",
+          "wordFrame": 1235,
+          "kind": "highlight"
+        },
+        {
+          "cue": "communication",
+          "word": "communication",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "further",
+          "word": "even further",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrinking",
+          "word": "shrinking",
+          "wordFrame": 1525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decision",
+          "word": "scaling curves",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          249,
+          "顺手核对一下 Kimi K2 标杆稀疏度"
+        ],
+        [
+          249,
+          460,
+          "四十八背后的精确算术，把单位刻进脑海。"
+        ],
+        [
+          460,
+          637,
+          "他们最终配置了三百八十四位路由专家，"
+        ],
+        [
+          637,
+          783,
+          "每个词元激活其中八位，"
+        ],
+        [
+          783,
+          993,
+          "三百八十四除以八正好等于四十八，"
+        ],
+        [
+          993,
+          1235,
+          "另有一位常驻共享专家单独计数。"
+        ],
+        [
+          1235,
+          1290,
+          "站到四十八这个节点上，"
+        ],
+        [
+          1290,
+          1518,
+          "继续加专家带来的通信与显存负担"
+        ],
+        [
+          1518,
+          1636,
+          "碰上了迅速收窄的算力红利，"
+        ],
+        [
+          1636,
+          1861,
+          "堪称用缩放曲线拍板真实架构权衡的教科书范例。"
+        ]
+      ]
+    },
+    {
+      "id": "hunyuan_holds_sparsity",
+      "kind": "body",
+      "title": "混元的等算力谷底",
+      "apparatus": "active-parameter-valley",
+      "frames": 1877,
+      "stableFrames": [
+        271,
+        659,
+        892,
+        1159,
+        1479,
+        1847
+      ],
+      "cues": {
+        "opening": 19,
+        "slice": 186,
+        "turn": 306,
+        "compare": 386,
+        "fixed": 591,
+        "iso": 735,
+        "fit": 937,
+        "ratio": 1047,
+        "five": 1269,
+        "fiftyEight": 1389,
+        "valley": 1501,
+        "ship": 1653,
+        "fiftyTwo": 1689,
+        "seven": 1809,
+        "speechEnd": 1877
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Tencent's",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "sliced",
+          "wordFrame": 186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turn",
+          "word": "different",
+          "wordFrame": 306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "Instead",
+          "wordFrame": 386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "locked",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "iso",
+          "word": "IsoFLOPs",
+          "wordFrame": 735,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "fitted",
+          "wordFrame": 937,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ninety-six",
+          "wordFrame": 1047,
+          "kind": "number"
+        },
+        {
+          "cue": "five",
+          "word": "five",
+          "wordFrame": 1269,
+          "kind": "number"
+        },
+        {
+          "cue": "fiftyEight",
+          "word": "fifty-eight",
+          "wordFrame": 1389,
+          "kind": "number"
+        },
+        {
+          "cue": "valley",
+          "word": "Leveraging",
+          "wordFrame": 1501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ship",
+          "word": "shipped",
+          "wordFrame": 1653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fiftyTwo",
+          "word": "fifty-two",
+          "wordFrame": 1689,
+          "kind": "number"
+        },
+        {
+          "cue": "seven",
+          "word": "seven",
+          "wordFrame": 1809,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          133,
+          "腾讯的 Hunyuan-Large 则展示了"
+        ],
+        [
+          133,
+          386,
+          "另一支 MoE 团队如何沿截然不同的坐标轴切开问题。"
+        ],
+        [
+          386,
+          558,
+          "他们不像 Kimi K2 那样去搜索稀疏度，"
+        ],
+        [
+          558,
+          698,
+          "而是先把稀疏度锁死，"
+        ],
+        [
+          698,
+          937,
+          "转而围绕激活参数规模与训练词元数跑等算力扫描。"
+        ],
+        [
+          937,
+          1047,
+          "拟合最优点指向每个激活参数"
+        ],
+        [
+          1047,
+          1210,
+          "配约九十六个训练词元，"
+        ],
+        [
+          1210,
+          1478,
+          "对应五百八十一亿激活参数配五点六万亿词元。"
+        ],
+        [
+          1501,
+          1608,
+          "借助谷底平缓的宽容区间，"
+        ],
+        [
+          1608,
+          1877,
+          "团队最终实跑了五百二十亿激活参数配七万亿词元。"
+        ]
+      ]
+    },
+    {
+      "id": "llama_changes_the_target",
+      "kind": "body",
+      "title": "从算力跨到正确率",
+      "apparatus": "accuracy-bridge",
+      "frames": 1793,
+      "stableFrames": [
+        322,
+        671,
+        1008,
+        1240,
+        1472,
+        1757
+      ],
+      "cues": {
+        "opening": 26,
+        "llama": 47,
+        "budget": 116,
+        "maxBudget": 231,
+        "flops": 303,
+        "ratio": 381,
+        "model": 591,
+        "yet": 776,
+        "bridge": 1059,
+        "discrete": 1230,
+        "accuracy": 1347,
+        "noisy": 1467,
+        "split": 1611,
+        "two": 1701,
+        "speechEnd": 1793
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Meta's",
+          "wordFrame": 26,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "Llama 3",
+          "wordFrame": 47,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "six times",
+          "wordFrame": 116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maxBudget",
+          "word": "ten to the twenty-two",
+          "wordFrame": 231,
+          "kind": "number"
+        },
+        {
+          "cue": "flops",
+          "word": "FLOPs",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "thirty-nine-to-one",
+          "wordFrame": 381,
+          "kind": "number"
+        },
+        {
+          "cue": "model",
+          "word": "four-hundred-five-billion",
+          "wordFrame": 591,
+          "kind": "number"
+        },
+        {
+          "cue": "yet",
+          "word": "Yet",
+          "wordFrame": 776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bridge",
+          "word": "bridging",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discrete",
+          "word": "discrete",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noisy",
+          "word": "noisy",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "broke",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          111,
+          "Meta 的 Llama 3 报告同样做了"
+        ],
+        [
+          111,
+          344,
+          "从六乘十的十八次方到十的二十二次方 FLOPs 的等算力扫描，"
+        ],
+        [
+          344,
+          510,
+          "为四千零五十亿参数模型"
+        ],
+        [
+          510,
+          776,
+          "指向了约三十九比一的词元参数比。"
+        ],
+        [
+          776,
+          1043,
+          "但 Llama 3 里最耐人寻味的缩放巧思根本不是这个比例，"
+        ],
+        [
+          1043,
+          1227,
+          "而是试图架起一座从平滑预训练算力"
+        ],
+        [
+          1227,
+          1424,
+          "直通离散下游基准准确率的桥梁。"
+        ],
+        [
+          1424,
+          1596,
+          "他们没有拿嘈杂的下游得分直接硬怼算力，"
+        ],
+        [
+          1596,
+          1793,
+          "而是把预测干净拆成首尾相接的两步。"
+        ]
+      ]
+    },
+    {
+      "id": "compute_to_answer_loss",
+      "kind": "body",
+      "title": "正确答案的连续分数",
+      "apparatus": "answer-likelihood",
+      "frames": 1843,
+      "stableFrames": [
+        206,
+        476,
+        826,
+        1116,
+        1404,
+        1772
+      ],
+      "cues": {
+        "opening": 24,
+        "left": 72,
+        "forecast": 192,
+        "binary": 312,
+        "measure": 528,
+        "character": 588,
+        "nll": 672,
+        "against": 852,
+        "continuous": 1032,
+        "smooth": 1092,
+        "power": 1212,
+        "score": 1590,
+        "speechEnd": 1843
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Look",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "word": "left",
+          "wordFrame": 72,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forecast",
+          "word": "forecast",
+          "wordFrame": 192,
+          "kind": "highlight"
+        },
+        {
+          "cue": "binary",
+          "word": "zero-one",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measure",
+          "word": "measure",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "character",
+          "word": "character-normalized",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nll",
+          "word": "negative",
+          "wordFrame": 672,
+          "kind": "highlight"
+        },
+        {
+          "cue": "against",
+          "word": "Against",
+          "wordFrame": 852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "continuous",
+          "word": "continuous",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "remarkably",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "power-law",
+          "wordFrame": 1212,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          252,
+          "先看 Llama 3 预测 ARC-Challenge 基准时的左侧第一步。"
+        ],
+        [
+          252,
+          492,
+          "他们并不急着直接预测非对即错的离散选择题准确率，"
+        ],
+        [
+          492,
+          662,
+          "而是先量出模型赋予该基准正确答案的"
+        ],
+        [
+          662,
+          852,
+          "按字符归一化负对数似然。"
+        ],
+        [
+          852,
+          1032,
+          "面对横跨多个数量级的训练算力，"
+        ],
+        [
+          1032,
+          1172,
+          "这条连续的答案损失曲线划出了"
+        ],
+        [
+          1172,
+          1392,
+          "极其平滑整齐的幂律衰减。"
+        ],
+        [
+          1392,
+          1648,
+          "把容易跳变的离散考题转化成连续概率损失，"
+        ],
+        [
+          1648,
+          1843,
+          "经典的算力缩放魔法立刻就能稳稳施展。"
+        ]
+      ]
+    },
+    {
+      "id": "loss_to_accuracy",
+      "kind": "body",
+      "title": "从答案损失到正确率",
+      "apparatus": "arc-forecast",
+      "frames": 1892,
+      "stableFrames": [
+        175,
+        468,
+        627,
+        861,
+        1119,
+        1579,
+        1822
+      ],
+      "cues": {
+        "panel": 87,
+        "maps": 131,
+        "accuracy": 451,
+        "sigmoid": 525,
+        "caveat": 659,
+        "honest": 687,
+        "purple": 771,
+        "deviations": 885,
+        "fit": 1027,
+        "even": 1381,
+        "forecasts": 1611,
+        "coupled": 1791,
+        "speechEnd": 1892
+      },
+      "beats": [
+        {
+          "cue": "panel",
+          "word": "panel",
+          "wordFrame": 87,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maps",
+          "word": "maps",
+          "wordFrame": 131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigmoid",
+          "word": "sigmoidal",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caveat",
+          "word": "Notice",
+          "wordFrame": 659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "honest",
+          "word": "honest",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "purple",
+          "word": "purple",
+          "wordFrame": 771,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deviations",
+          "word": "systematic",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "fitted",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "even",
+          "word": "Even",
+          "wordFrame": 1381,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forecasts",
+          "word": "forecasts",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coupled",
+          "word": "coupled",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          131,
+          "右侧第二步再借一条平滑的 Sigmoid 曲线，"
+        ],
+        [
+          131,
+          329,
+          "把那条连续负对数似然直接映射到"
+        ],
+        [
+          329,
+          595,
+          "真实的 ARC-Challenge 下游准确率。"
+        ],
+        [
+          659,
+          875,
+          "但请诚实看清图上紫色实测点透露的隐忧，"
+        ],
+        [
+          875,
+          1080,
+          "它们相对拟合曲线存在清晰的系统性偏离，"
+        ],
+        [
+          1080,
+          1224,
+          "所以我绝不会把这条 Sigmoid 当成"
+        ],
+        [
+          1224,
+          1381,
+          "通杀所有基准的唯一真理。"
+        ],
+        [
+          1381,
+          1527,
+          "即便如此，这座两步桥依然证明，只要建模细致，"
+        ],
+        [
+          1527,
+          1757,
+          "平滑对数损失预测与真实下游正确率之间"
+        ],
+        [
+          1757,
+          1892,
+          "确实存在紧密耦合。"
+        ]
+      ],
+      "paper": {
+        "source": "Dubey et al., 2024 · Llama 3",
+        "ref": "https://arxiv.org/pdf/2407.21783#page=9"
+      }
+    },
+    {
+      "id": "minimax_compares_attention",
+      "kind": "body",
+      "title": "三种注意力的同算力实验",
+      "apparatus": "attention-sweeps",
+      "frames": 1925,
+      "stableFrames": [
+        292,
+        603,
+        905,
+        1138,
+        1431,
+        1887
+      ],
+      "cues": {
+        "opening": 24,
+        "architecture": 126,
+        "quadratic": 504,
+        "linear": 648,
+        "hybrid": 828,
+        "risk": 936,
+        "sweep": 1192,
+        "seventy": 1248,
+        "seven": 1326,
+        "flops": 1416,
+        "compare": 1464,
+        "full": 1494,
+        "pure": 1566,
+        "blend": 1626,
+        "race": 1698,
+        "optimal": 1836,
+        "speechEnd": 1925
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "One",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "architecture",
+          "word": "architecture",
+          "wordFrame": 126,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear-attention",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hybrid",
+          "word": "hybrid",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "risk",
+          "word": "feared",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "Sweeping",
+          "wordFrame": 1192,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seventy",
+          "word": "seventy",
+          "wordFrame": 1248,
+          "kind": "number"
+        },
+        {
+          "cue": "seven",
+          "word": "seven",
+          "wordFrame": 1326,
+          "kind": "number"
+        },
+        {
+          "cue": "flops",
+          "word": "FLOPs",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "compared",
+          "wordFrame": 1464,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "full",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pure",
+          "word": "pure",
+          "wordFrame": 1566,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blend",
+          "word": "hybrid",
+          "wordFrame": 1626,
+          "kind": "highlight"
+        },
+        {
+          "cue": "race",
+          "word": "head-to-head",
+          "wordFrame": 1698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimal",
+          "word": "compute-optimal",
+          "wordFrame": 1836,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          115,
+          "最后一份代表性开源报告"
+        ],
+        [
+          115,
+          303,
+          "把我们拉回第九讲的架构对照主题，"
+        ],
+        [
+          303,
+          427,
+          "那就是 MiniMax-01。"
+        ],
+        [
+          427,
+          645,
+          "他们想用一种名为 Lightning Attention 的线性注意力变体，"
+        ],
+        [
+          645,
+          811,
+          "或者线性与全注意力混合的架构，"
+        ],
+        [
+          811,
+          930,
+          "去替代昂贵的二次方 Softmax 注意力，"
+        ],
+        [
+          930,
+          1192,
+          "却担心更快的新架构放大后会惨遭滑铁卢。"
+        ],
+        [
+          1192,
+          1457,
+          "于是他们横跨七千万到七十亿参数做等算力扫描，"
+        ],
+        [
+          1457,
+          1698,
+          "把全 Softmax、纯 Lightning 与混合版"
+        ],
+        [
+          1698,
+          1925,
+          "在验证损失和最优规模上同台对决。"
+        ]
+      ]
+    },
+    {
+      "id": "comparable_is_enough",
+      "kind": "body",
+      "title": "在更大算力下还能并肩吗",
+      "apparatus": "attention-slice",
+      "frames": 1790,
+      "stableFrames": [
+        225,
+        530,
+        852,
+        1102,
+        1433,
+        1714
+      ],
+      "cues": {
+        "opening": 28,
+        "inspect": 45,
+        "curves": 199,
+        "steeper": 317,
+        "solid": 487,
+        "hybrid": 563,
+        "scaled": 685,
+        "tested": 769,
+        "three": 873,
+        "seeing": 1179,
+        "deploy": 1467,
+        "speechEnd": 1790
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Look",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "closely",
+          "wordFrame": 45,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curves",
+          "word": "curves",
+          "wordFrame": 199,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steeper",
+          "word": "steeper",
+          "wordFrame": 317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solid",
+          "word": "solid",
+          "wordFrame": 487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hybrid",
+          "word": "hybrid",
+          "wordFrame": 563,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaled",
+          "word": "scaled",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tested",
+          "word": "Across",
+          "wordFrame": 769,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 873,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seeing",
+          "word": "Seeing",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deploy",
+          "word": "deploy",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          252,
+          "细看 MiniMax-01 真正想从这组缩放曲线里拿到的结论，"
+        ],
+        [
+          252,
+          457,
+          "并不是指望新架构画出更陡峭的神奇斜率去碾压 Softmax，"
+        ],
+        [
+          457,
+          563,
+          "只要有扎实证据表明"
+        ],
+        [
+          563,
+          769,
+          "混合版在放大后不会掉队就足够了。"
+        ],
+        [
+          769,
+          865,
+          "在实测区间内，"
+        ],
+        [
+          865,
+          1055,
+          "三条曲线的损失走势大体相当，"
+        ],
+        [
+          1055,
+          1167,
+          "所需的最优参数规模也相差无几。"
+        ],
+        [
+          1167,
+          1355,
+          "确认没有出现越放大越吃亏的迹象，"
+        ],
+        [
+          1355,
+          1473,
+          "就为他们在旗舰系统里大胆部署"
+        ],
+        [
+          1473,
+          1659,
+          "混合 Lightning Attention 提供了"
+        ],
+        [
+          1659,
+          1790,
+          "过硬的工程依据。"
+        ]
+      ]
+    },
+    {
+      "id": "what_about_posttraining",
+      "kind": "question",
+      "title": "后训练会改写定律吗",
+      "apparatus": "posttraining-bridge",
+      "frames": 1901,
+      "stableFrames": [
+        361,
+        645,
+        992,
+        1297,
+        1576,
+        1863
+      ],
+      "holdFrames": 180,
+      "cues": {
+        "opening": 25,
+        "examined": 510,
+        "mini": 610,
+        "deep": 656,
+        "kimi": 703,
+        "llama": 730,
+        "minimax": 789,
+        "stack": 831,
+        "post": 1120,
+        "standardized": 1286,
+        "when": 1524,
+        "how": 1653,
+        "impact": 1688,
+        "speechEnd": 1901
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Right",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "examined",
+          "word": "examined",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mini",
+          "word": "MiniCPM",
+          "wordFrame": 610,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deep",
+          "word": "DeepSeek",
+          "wordFrame": 656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kimi",
+          "word": "Kimi",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "Llama",
+          "wordFrame": 730,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minimax",
+          "word": "MiniMax",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "word": "optimizes",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "word": "post-training",
+          "wordFrame": 1120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "standardized",
+          "word": "standardized",
+          "wordFrame": 1286,
+          "kind": "highlight"
+        },
+        {
+          "cue": "when",
+          "word": "When",
+          "wordFrame": 1524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "how",
+          "word": "how",
+          "wordFrame": 1653,
+          "kind": "highlight"
+        },
+        {
+          "cue": "impact",
+          "word": "change",
+          "wordFrame": 1688,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          202,
+          "就在我刚收尾这轮开源预训练报告巡礼时，"
+        ],
+        [
+          202,
+          396,
+          "台下有位同学立刻抛出了一道切中时代脉搏的尖锐追问。"
+        ],
+        [
+          396,
+          593,
+          "迄今我们看过的所有缩放曲线，"
+        ],
+        [
+          593,
+          834,
+          "从 MiniCPM、DeepSeek 到 Kimi、Llama 3 与 MiniMax，"
+        ],
+        [
+          834,
+          1053,
+          "统统只优化了预训练阶段。"
+        ],
+        [
+          1090,
+          1274,
+          "可如今后训练与强化学习已经成为"
+        ],
+        [
+          1274,
+          1524,
+          "决定每个前沿模型质量的标准核心环节。"
+        ],
+        [
+          1524,
+          1653,
+          "当后训练扮演如此举足轻重的角色时，"
+        ],
+        [
+          1653,
+          1901,
+          "它会如何改写预训练缩放定律指导我们去优化的目标？"
+        ]
+      ]
+    },
+    {
+      "id": "coverage_is_an_open_question",
+      "kind": "body",
+      "title": "覆盖度与探索空间",
+      "apparatus": "open-coverage",
+      "frames": 1716,
+      "stableFrames": [
+        193,
+        426,
+        701,
+        1056,
+        1316,
+        1620
+      ],
+      "cues": {
+        "opening": 26,
+        "open": 135,
+        "integrated": 341,
+        "jointly": 454,
+        "post": 567,
+        "changes": 737,
+        "base": 861,
+        "early": 993,
+        "output": 1125,
+        "coverage": 1151,
+        "diversity": 1197,
+        "rl": 1289,
+        "explore": 1389,
+        "nascent": 1567,
+        "consensus": 1629,
+        "speechEnd": 1716
+      },
+      "beats": [
+        {
+          "cue": "opening",
+          "word": "Honestly",
+          "wordFrame": 26,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "wide-open",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "integrated",
+          "word": "integrated",
+          "wordFrame": 341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jointly",
+          "word": "jointly",
+          "wordFrame": 454,
+          "kind": "highlight"
+        },
+        {
+          "cue": "post",
+          "word": "post-training",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "changes",
+          "word": "alter",
+          "wordFrame": 737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "base",
+          "word": "base",
+          "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "early",
+          "word": "early",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coverage",
+          "word": "coverage",
+          "wordFrame": 1151,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diversity",
+          "word": "diversity",
+          "wordFrame": 1197,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rl",
+          "word": "reinforcement",
+          "wordFrame": 1289,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explore",
+          "word": "exploration",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nascent",
+          "word": "nascent",
+          "wordFrame": 1567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "consensus",
+          "word": "consensus",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          274,
+          "坦白说，这依然是当今缩放研究里最大的未解难题之一。"
+        ],
+        [
+          274,
+          454,
+          "我们至今还没有一套成熟的联合缩放定律，"
+        ],
+        [
+          454,
+          646,
+          "能把预训练与后训练打通一并预测，"
+        ],
+        [
+          646,
+          771,
+          "因为后训练确实可能改写"
+        ],
+        [
+          771,
+          961,
+          "我们对基座模型的需求。"
+        ],
+        [
+          961,
+          1060,
+          "目前最接近的前沿探索，"
+        ],
+        [
+          1060,
+          1287,
+          "是研究预训练阶段的输出覆盖度与多样性指标，"
+        ],
+        [
+          1287,
+          1496,
+          "好为后续强化学习留足更丰富的探索素材，"
+        ],
+        [
+          1496,
+          1716,
+          "但这些工作还处在萌芽期，远未形成公认配方。"
+        ]
+      ]
+    }
+  ]
+}

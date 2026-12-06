@@ -1,0 +1,2498 @@
+{
+  "title": "小模型选的学习率，大模型还能用吗？从缩放定律到 Muon 与 μP",
+  "lecture": 11,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 5,
+  "audioTag": "l11-40m-act5",
+  "scenes": [
+    {
+      "id": "the_speedrun_advantage",
+      "kind": "body",
+      "title": "the speedrun advantage",
+      "apparatus": "Wall-clock loss race",
+      "frames": 2111,
+      "stableFrames": [
+        233,
+        725,
+        1130,
+        1470,
+        1780,
+        2023
+      ],
+      "cues": {
+        "open": 13,
+        "pretrain": 161,
+        "scale": 246,
+        "muon": 447,
+        "story": 516,
+        "jordan": 567,
+        "nano": 639,
+        "bench": 807,
+        "tiny": 972,
+        "clock": 1041,
+        "loss": 1155,
+        "target": 1215,
+        "purple": 1262,
+        "race": 1293,
+        "crush": 1351,
+        "adam": 1431,
+        "margin": 1533,
+        "question": 1773,
+        "survive": 1908,
+        "huge": 2076,
+        "speechEnd": 2111
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 13,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pretrain",
+          "word": "pretraining",
+          "wordFrame": 161,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling",
+          "wordFrame": 246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "muon",
+          "word": "Muon",
+          "wordFrame": 447,
+          "kind": "highlight"
+        },
+        {
+          "cue": "story",
+          "word": "story",
+          "wordFrame": 516,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jordan",
+          "word": "Keller",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nano",
+          "word": "nanoGPT",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bench",
+          "word": "benchmark",
+          "wordFrame": 807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 972,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clock",
+          "word": "wall-clock",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "validation",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "purple",
+          "word": "purple",
+          "wordFrame": 1262,
+          "kind": "highlight"
+        },
+        {
+          "cue": "race",
+          "word": "Muon",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "crush",
+          "word": "crushed",
+          "wordFrame": 1351,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adam",
+          "word": "Adam",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "margin",
+          "word": "margin",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "scaling",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "survive",
+          "word": "survives",
+          "wordFrame": 1908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "huge",
+          "word": "huge",
+          "wordFrame": 2076,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          246,
+          "现在我们转向现代预训练里最热闹的话题之一，"
+        ],
+        [
+          246,
+          357,
+          "那就是优化器的缩放定律，"
+        ],
+        [
+          357,
+          516,
+          "以及 Muon 优化器的异军突起。"
+        ],
+        [
+          516,
+          770,
+          "故事始于 Keller Jordan 发起的著名 nanoGPT 速通竞赛，"
+        ],
+        [
+          770,
+          972,
+          "它也正是咱们第一次作业的灵感来源。"
+        ],
+        [
+          972,
+          1060,
+          "在小模型竞速"
+        ],
+        [
+          1060,
+          1262,
+          "跑向同一目标验证损失的擂台上，"
+        ],
+        [
+          1262,
+          1351,
+          "紫色的 Muon 曲线以极其悬殊的优势"
+        ],
+        [
+          1351,
+          1601,
+          "彻底碾压经典的蓝色 Adam 基线。"
+        ],
+        [
+          1601,
+          1700,
+          "小模型上这种震撼完胜"
+        ],
+        [
+          1700,
+          1880,
+          "立刻引出最核心的缩放考题，"
+        ],
+        [
+          1880,
+          2111,
+          "即当模型真正变大时，这种红利还能不能留得住。"
+        ]
+      ]
+    },
+    {
+      "id": "tune_the_baseline",
+      "kind": "body",
+      "title": "tune the baseline",
+      "apparatus": "Matched-loss step gauge",
+      "frames": 2015,
+      "stableFrames": [
+        282,
+        667,
+        897,
+        1285,
+        1570,
+        1910
+      ],
+      "cues": {
+        "open": 35,
+        "dec": 55,
+        "audit": 271,
+        "wen": 335,
+        "paper": 557,
+        "model": 733,
+        "corpus": 865,
+        "tune": 949,
+        "adam": 1011,
+        "rate": 1051,
+        "weak": 1111,
+        "tuned": 1231,
+        "cuts": 1355,
+        "target": 1421,
+        "half": 1513,
+        "twice": 1573,
+        "baseline": 1699,
+        "challenger": 1885,
+        "speechEnd": 2015
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Before",
+          "wordFrame": 35,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dec",
+          "word": "declaring",
+          "wordFrame": 55,
+          "kind": "highlight"
+        },
+        {
+          "cue": "audit",
+          "word": "audit",
+          "wordFrame": 271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wen",
+          "word": "Wen",
+          "wordFrame": 335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "Fantastic",
+          "wordFrame": 557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "130",
+          "wordFrame": 733,
+          "kind": "number"
+        },
+        {
+          "cue": "corpus",
+          "word": "C4",
+          "wordFrame": 865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "retuning",
+          "wordFrame": 949,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adam",
+          "word": "AdamW",
+          "wordFrame": 1011,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "learning",
+          "wordFrame": 1051,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weak",
+          "word": "6",
+          "wordFrame": 1111,
+          "kind": "number"
+        },
+        {
+          "cue": "tuned",
+          "word": "8",
+          "wordFrame": 1231,
+          "kind": "number"
+        },
+        {
+          "cue": "cuts",
+          "word": "cuts",
+          "wordFrame": 1355,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "half",
+          "word": "half",
+          "wordFrame": 1513,
+          "kind": "number"
+        },
+        {
+          "cue": "twice",
+          "word": "twofold",
+          "wordFrame": 1573,
+          "kind": "number"
+        },
+        {
+          "cue": "baseline",
+          "word": "baseline",
+          "wordFrame": 1699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "challenger",
+          "word": "challenger",
+          "wordFrame": 1885,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          35,
+          185,
+          "在给任何新优化器加冕之前，"
+        ],
+        [
+          185,
+          373,
+          "先看一份来自 Kaiyue Wen、"
+        ],
+        [
+          373,
+          557,
+          "David Hall、Tengyu Ma 和 Percy Liang 的清醒实证审计，"
+        ],
+        [
+          557,
+          721,
+          "题为极佳预训练优化器。"
+        ],
+        [
+          721,
+          930,
+          "在 C4 语料训练的一亿三千万参数模型上，"
+        ],
+        [
+          930,
+          1097,
+          "仅仅把普通 AdamW 的学习率"
+        ],
+        [
+          1097,
+          1355,
+          "从零点零零零六调到零点零零八，"
+        ],
+        [
+          1355,
+          1573,
+          "达到目标损失所需的训练步数就直接砍掉将近一半，"
+        ],
+        [
+          1573,
+          1686,
+          "振幅接近两倍。"
+        ],
+        [
+          1686,
+          1825,
+          "要是你没把基线优化器调到极限状态，"
+        ],
+        [
+          1825,
+          2015,
+          "任何花哨的新挑战者看上去都会像横空出世的英雄。"
+        ]
+      ]
+    },
+    {
+      "id": "decay_is_not_interchangeable",
+      "kind": "body",
+      "title": "decay is not interchangeable",
+      "apparatus": "Two weight-decay minima",
+      "frames": 2026,
+      "stableFrames": [
+        260,
+        661,
+        1010,
+        1435,
+        1667,
+        1965
+      ],
+      "cues": {
+        "open": 28,
+        "study": 69,
+        "trap": 133,
+        "copy": 321,
+        "look": 494,
+        "both": 609,
+        "lion": 834,
+        "optimum": 879,
+        "six": 1003,
+        "shared": 1329,
+        "penalty": 1587,
+        "fair": 1747,
+        "independent": 1881,
+        "speechEnd": 2026
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "The right panel",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "word": "same study",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trap",
+          "word": "second subtle trap",
+          "wordFrame": 133,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copy",
+          "word": "copied",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "look",
+          "word": "Look at",
+          "wordFrame": 494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "AdamW and Lion",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lion",
+          "word": "Lion reaches",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimum",
+          "word": "sweet spot",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "six",
+          "word": "zero point six",
+          "wordFrame": 1003,
+          "kind": "number"
+        },
+        {
+          "cue": "shared",
+          "word": "lock one",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalty",
+          "word": "handicap",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fair",
+          "word": "Fair optimizer",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independent tuning",
+          "wordFrame": 1881,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          227,
+          "同一项研究的右侧面板又揭露了第二个隐蔽陷阱，"
+        ],
+        [
+          227,
+          494,
+          "不同优化器之间根本不能直接照搬超参数。"
+        ],
+        [
+          494,
+          715,
+          "拿 AdamW 和 Lion 的解耦权重衰减来做个对比。"
+        ],
+        [
+          715,
+          834,
+          "哪怕双方都已经精调过学习率，"
+        ],
+        [
+          834,
+          1098,
+          "Lion 的最佳落点仍处在约零点六的高权重衰减处，"
+        ],
+        [
+          1098,
+          1284,
+          "和 AdamW 偏爱的区间截然不同。"
+        ],
+        [
+          1284,
+          1435,
+          "如果在评测里偷懒给所有优化器"
+        ],
+        [
+          1435,
+          1544,
+          "强行共用一套权重衰减，"
+        ],
+        [
+          1544,
+          1747,
+          "你就会无声无息地给某些算法戴上脚镣。"
+        ],
+        [
+          1747,
+          1881,
+          "公平的优化器大比拼必须"
+        ],
+        [
+          1881,
+          2026,
+          "对每位选手分别独立调优。"
+        ]
+      ]
+    },
+    {
+      "id": "follow_compute_up",
+      "kind": "body",
+      "title": "follow compute up",
+      "apparatus": "Model-size efficiency sweep",
+      "frames": 2098,
+      "stableFrames": [
+        234,
+        600,
+        969,
+        1309,
+        1600,
+        2025
+      ],
+      "cues": {
+        "open": 16,
+        "wen": 153,
+        "size": 411,
+        "budget": 445,
+        "first": 649,
+        "second": 734,
+        "third": 803,
+        "fourth": 888,
+        "plot": 1039,
+        "efficiency": 1131,
+        "one": 1227,
+        "monotone": 1491,
+        "muon": 1532,
+        "grow": 1677,
+        "drop": 1714,
+        "largeGain": 1779,
+        "smallGain": 1971,
+        "speechEnd": 2098
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Once",
+          "wordFrame": 16,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wen",
+          "word": "Wen",
+          "wordFrame": 153,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "model",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "eight-times",
+          "wordFrame": 445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "one-hundred-thirty",
+          "wordFrame": 649,
+          "kind": "number"
+        },
+        {
+          "cue": "second",
+          "word": "three-hundred",
+          "wordFrame": 734,
+          "kind": "number"
+        },
+        {
+          "cue": "third",
+          "word": "five-hundred-twenty",
+          "wordFrame": 803,
+          "kind": "number"
+        },
+        {
+          "cue": "fourth",
+          "word": "one-point-two",
+          "wordFrame": 888,
+          "kind": "number"
+        },
+        {
+          "cue": "plot",
+          "word": "Plotting",
+          "wordFrame": 1039,
+          "kind": "highlight"
+        },
+        {
+          "cue": "efficiency",
+          "word": "efficiency",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1227,
+          "kind": "number"
+        },
+        {
+          "cue": "monotone",
+          "word": "monotone",
+          "wordFrame": 1491,
+          "kind": "highlight"
+        },
+        {
+          "cue": "muon",
+          "word": "Muon's",
+          "wordFrame": 1532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grow",
+          "word": "grows",
+          "wordFrame": 1677,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "dropping",
+          "wordFrame": 1714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "largeGain",
+          "word": "one-point-four",
+          "wordFrame": 1779,
+          "kind": "number"
+        },
+        {
+          "cue": "smallGain",
+          "word": "one-point-one",
+          "wordFrame": 1971,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          153,
+          "等每位选手都公平调优之后，"
+        ],
+        [
+          153,
+          365,
+          "Wen 等人沿着两条截然不同的轴线考察规模效应。"
+        ],
+        [
+          365,
+          633,
+          "第一条轴固定八倍 Chinchilla 词元比，"
+        ],
+        [
+          633,
+          803,
+          "沿着一亿三千万、三亿、"
+        ],
+        [
+          803,
+          1039,
+          "五亿两千万到十二亿参数一路放大模型尺寸。"
+        ],
+        [
+          1039,
+          1279,
+          "把各算法相对于基线一倍 AdamW 的样本效率画成曲线，"
+        ],
+        [
+          1279,
+          1393,
+          "一幕令人冷静的趋势立刻浮现。"
+        ],
+        [
+          1393,
+          1520,
+          "尽管曲线并非严格单调，"
+        ],
+        [
+          1520,
+          1603,
+          "但随着总算力攀升，"
+        ],
+        [
+          1603,
+          1714,
+          "Muon 的领先幅度肉眼可见地不断收窄，"
+        ],
+        [
+          1714,
+          1885,
+          "从起初大约一点四倍的效率优势"
+        ],
+        [
+          1885,
+          2098,
+          "一路滑落到最大测试档位的一点一倍左右。"
+        ]
+      ]
+    },
+    {
+      "id": "another_axis_of_scale",
+      "kind": "body",
+      "title": "another axis of scale",
+      "apparatus": "Compute and token-ratio plane",
+      "frames": 2116,
+      "stableFrames": [
+        226,
+        499,
+        965,
+        1359,
+        1641,
+        2030
+      ],
+      "cues": {
+        "open": 17,
+        "second": 56,
+        "ratio": 310,
+        "data": 553,
+        "capacity": 643,
+        "game": 776,
+        "over": 871,
+        "little": 993,
+        "low": 1095,
+        "implicit": 1234,
+        "high": 1480,
+        "pack": 1665,
+        "ignore": 1867,
+        "confound": 1964,
+        "speechEnd": 2116
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "There",
+          "wordFrame": 17,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "second",
+          "wordFrame": 56,
+          "kind": "number"
+        },
+        {
+          "cue": "ratio",
+          "word": "Chinchilla",
+          "wordFrame": 310,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "huge",
+          "wordFrame": 553,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capacity",
+          "word": "parameter",
+          "wordFrame": 643,
+          "kind": "highlight"
+        },
+        {
+          "cue": "game",
+          "word": "optimization",
+          "wordFrame": 776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "over",
+          "word": "overparameterized",
+          "wordFrame": 871,
+          "kind": "highlight"
+        },
+        {
+          "cue": "little",
+          "word": "little",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "low-ratio",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "implicit",
+          "word": "implicit",
+          "wordFrame": 1234,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "high-ratio",
+          "wordFrame": 1480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pack",
+          "word": "pack",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ignore",
+          "word": "Ignoring",
+          "wordFrame": 1867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "confound",
+          "word": "confounds",
+          "wordFrame": 1964,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          156,
+          "评判优化器时还有第二条"
+        ],
+        [
+          156,
+          300,
+          "极易被忽视的规模轴线，"
+        ],
+        [
+          300,
+          496,
+          "那就是 Chinchilla 词元与参数比例本身。"
+        ],
+        [
+          496,
+          702,
+          "一个参数有限却要吞下海量数据的模型，"
+        ],
+        [
+          702,
+          902,
+          "和一个参数极度冗余但只看少量数据的模型，"
+        ],
+        [
+          902,
+          1074,
+          "面对的完全是两种截然不同的优化博弈。"
+        ],
+        [
+          1074,
+          1234,
+          "在低比例过参数化区间里，"
+        ],
+        [
+          1234,
+          1436,
+          "隐式正则化与泛化性质唱主角，"
+        ],
+        [
+          1436,
+          1573,
+          "而在高比例富数据区间里，"
+        ],
+        [
+          1573,
+          1750,
+          "把海量知识硬塞进有限权重的"
+        ],
+        [
+          1750,
+          1867,
+          "纯粹优化能力才是关键。"
+        ],
+        [
+          1867,
+          1938,
+          "无视词元参数比，"
+        ],
+        [
+          1938,
+          2116,
+          "早已在无数次优化器评测里埋下了隐蔽混淆因子。"
+        ]
+      ]
+    },
+    {
+      "id": "ratio_check_did_not_reverse",
+      "kind": "body",
+      "title": "ratio check did not reverse",
+      "apparatus": "Endpoint-loss order across budgets",
+      "frames": 1821,
+      "stableFrames": [
+        231,
+        543,
+        804,
+        1035,
+        1421,
+        1732
+      ],
+      "cues": {
+        "open": 12,
+        "test": 36,
+        "fixed": 228,
+        "model": 259,
+        "sweep": 384,
+        "one": 408,
+        "two": 432,
+        "four": 468,
+        "eight": 528,
+        "rank": 756,
+        "steady": 810,
+        "all": 870,
+        "flip": 1050,
+        "caution": 1140,
+        "track": 1416,
+        "compute": 1494,
+        "ratio": 1530,
+        "shift": 1668,
+        "flagship": 1752,
+        "speechEnd": 1794
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "To",
+          "wordFrame": 12,
+          "kind": "highlight"
+        },
+        {
+          "cue": "test",
+          "word": "test",
+          "wordFrame": 36,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "five-hundred-twenty",
+          "wordFrame": 259,
+          "kind": "number"
+        },
+        {
+          "cue": "sweep",
+          "word": "swept",
+          "wordFrame": 384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 408,
+          "kind": "number"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 432,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 468,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 528,
+          "kind": "number"
+        },
+        {
+          "cue": "rank",
+          "word": "ranking",
+          "wordFrame": 756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steady",
+          "word": "consistent",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "four",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flip",
+          "word": "flip",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caution",
+          "word": "Still",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "track",
+          "word": "track",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1494,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "token-to-parameter",
+          "wordFrame": 1530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "shift",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flagship",
+          "word": "flagship",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          119,
+          "为了实测这一混淆变量，"
+        ],
+        [
+          119,
+          246,
+          "Wen 等人固定模型规模"
+        ],
+        [
+          246,
+          365,
+          "在五亿两千万参数，"
+        ],
+        [
+          365,
+          641,
+          "横向扫描了一倍、两倍、四倍和八倍 Chinchilla 数据预算。"
+        ],
+        [
+          641,
+          708,
+          "好在这组实验里，"
+        ],
+        [
+          708,
+          986,
+          "各优化器的相对排位跨越全部四档词元参数比都保持得相当稳定，"
+        ],
+        [
+          986,
+          1159,
+          "并没有因为数据越来越厚重就突然发生名次倒挂。"
+        ],
+        [
+          1159,
+          1306,
+          "但千万别把这次运气当成理所当然。"
+        ],
+        [
+          1306,
+          1432,
+          "以后只要评估任何新优化器，"
+        ],
+        [
+          1432,
+          1630,
+          "都必须同时盯死总算力与词元参数比这两条轴，"
+        ],
+        [
+          1630,
+          1821,
+          "以免区间切换在旗舰训练里给你当头一棒。"
+        ]
+      ]
+    },
+    {
+      "id": "marin_publishes_the_miss",
+      "kind": "body",
+      "title": "marin publishes the miss",
+      "apparatus": "Delphi fit and held-out residual",
+      "frames": 2037,
+      "stableFrames": [
+        247,
+        661,
+        951,
+        1234,
+        1444,
+        1883
+      ],
+      "cues": {
+        "open": 6,
+        "praise": 138,
+        "author": 180,
+        "marin": 264,
+        "public": 396,
+        "miss": 480,
+        "delphi": 588,
+        "cautious": 648,
+        "batch": 726,
+        "traced": 810,
+        "boundary": 954,
+        "held": 1128,
+        "drift": 1272,
+        "prediction": 1338,
+        "diverge": 1386,
+        "fix": 1554,
+        "muP": 1614,
+        "swap": 1812,
+        "speechEnd": 2016
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Before",
+          "wordFrame": 6,
+          "kind": "highlight"
+        },
+        {
+          "cue": "praise",
+          "word": "praise",
+          "wordFrame": 138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "author",
+          "word": "Held",
+          "wordFrame": 180,
+          "kind": "highlight"
+        },
+        {
+          "cue": "marin",
+          "word": "Marin",
+          "wordFrame": 264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "public",
+          "word": "publishing",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "miss",
+          "word": "failure",
+          "wordFrame": 480,
+          "kind": "highlight"
+        },
+        {
+          "cue": "delphi",
+          "word": "Delphi",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cautious",
+          "word": "Cautious",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "square-root",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traced",
+          "word": "traced",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boundary",
+          "word": "ten",
+          "wordFrame": 954,
+          "kind": "number"
+        },
+        {
+          "cue": "held",
+          "word": "held-out",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drift",
+          "word": "drifted",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prediction",
+          "word": "prediction",
+          "wordFrame": 1338,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diverge",
+          "word": "diverging",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fix",
+          "word": "fix",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "muP",
+          "word": "maximal",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swap",
+          "word": "swap",
+          "wordFrame": 1812,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          4,
+          114,
+          "在深入拆解 Muon 数学之前，"
+        ],
+        [
+          114,
+          300,
+          "我想郑重表扬 Will Held 与 Percy 领衔的开源 Marin 团队，"
+        ],
+        [
+          300,
+          407,
+          "因为他们做了 AI 界极其稀缺的一件事，"
+        ],
+        [
+          407,
+          534,
+          "公开发表了一次缩放翻车实录。"
+        ],
+        [
+          534,
+          648,
+          "在他们的 Delphi 博客里，"
+        ],
+        [
+          648,
+          1054,
+          "搭配平方根批量缩放的谨慎型 Adam 在十的二十次方算力前"
+        ],
+        [
+          1054,
+          1074,
+          "一路画出极其迷人的下降曲线。"
+        ],
+        [
+          1074,
+          1227,
+          "可等真正启动留出规模的大模型实战，"
+        ],
+        [
+          1227,
+          1368,
+          "损失先是远远偏离预测线，"
+        ],
+        [
+          1368,
+          1473,
+          "随后彻底发散崩盘。"
+        ],
+        [
+          1473,
+          1741,
+          "后来团队结合 μP 参数化"
+        ],
+        [
+          1741,
+          1850,
+          "并更换更稳健的优化器才化解危机，"
+        ],
+        [
+          1850,
+          2037,
+          "再次印证了缩放外推何等凶险。"
+        ]
+      ]
+    },
+    {
+      "id": "momentum_is_a_matrix",
+      "kind": "body",
+      "title": "momentum is a matrix",
+      "apparatus": "From momentum entries to singular directions",
+      "frames": 2141,
+      "stableFrames": [
+        180,
+        594,
+        970,
+        1192,
+        1505,
+        1935
+      ],
+      "cues": {
+        "open": 15,
+        "muon": 74,
+        "deployed": 293,
+        "standard": 469,
+        "momentum": 525,
+        "state": 704,
+        "mu": 774,
+        "add": 891,
+        "treat": 1008,
+        "flat": 1137,
+        "unlike": 1221,
+        "vector": 1411,
+        "attention": 1520,
+        "twoD": 1613,
+        "spectrum": 1743,
+        "geometry": 1867,
+        "adam": 2095,
+        "speechEnd": 2141
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 15,
+          "kind": "highlight"
+        },
+        {
+          "cue": "muon",
+          "word": "Muon",
+          "wordFrame": 74,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deployed",
+          "word": "deployed",
+          "wordFrame": 293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "standard",
+          "word": "Standard",
+          "wordFrame": 469,
+          "kind": "highlight"
+        },
+        {
+          "cue": "momentum",
+          "word": "momentum",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "word": "B",
+          "wordFrame": 704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mu",
+          "word": "mu",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "plus",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "treat",
+          "word": "treating",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flat",
+          "word": "flat",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unlike",
+          "word": "Yet",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vector",
+          "word": "RMSNorm",
+          "wordFrame": 1411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1520,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twoD",
+          "word": "two-dimensional",
+          "wordFrame": 1613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spectrum",
+          "word": "singular-value",
+          "wordFrame": 1743,
+          "kind": "highlight"
+        },
+        {
+          "cue": "geometry",
+          "word": "Muon",
+          "wordFrame": 1867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adam",
+          "word": "AdamW",
+          "wordFrame": 2095,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          15,
+          135,
+          "现在来彻底拆开 Muon 的内部原理，"
+        ],
+        [
+          135,
+          293,
+          "因为它实打实跨过了本课的入选门槛，"
+        ],
+        [
+          293,
+          469,
+          "已经被真正用在旗舰级大规模预训练里。"
+        ],
+        [
+          469,
+          704,
+          "标准动量随机梯度下降维护着滑动梯度均值，"
+        ],
+        [
+          704,
+          780,
+          "把当前梯度"
+        ],
+        [
+          780,
+          1008,
+          "叠加到衰减后的历史动量上，"
+        ],
+        [
+          1008,
+          1221,
+          "可它把全网所有权重都拍扁成了一条一维长向量。"
+        ],
+        [
+          1221,
+          1411,
+          "但神经网络参数并非铁板一块，"
+        ],
+        [
+          1411,
+          1495,
+          "RMSNorm 缩放项是一维向量，"
+        ],
+        [
+          1495,
+          1704,
+          "而注意力与多层感知机权重则是"
+        ],
+        [
+          1704,
+          1867,
+          "自带奇异值谱的二维矩阵。"
+        ],
+        [
+          1867,
+          1973,
+          "Muon 正是尊重了这种矩阵几何结构，只对二维矩阵施法，"
+        ],
+        [
+          1973,
+          2141,
+          "一维向量参数仍交给 AdamW 处理。"
+        ]
+      ]
+    },
+    {
+      "id": "which_directions_to_normalize",
+      "kind": "question",
+      "title": "which directions to normalize",
+      "apparatus": "Coordinate steps and the unanswered spectrum",
+      "frames": 1896,
+      "stableFrames": [
+        216,
+        485,
+        710,
+        1097,
+        1378,
+        1853
+      ],
+      "cues": {
+        "open": 20,
+        "adagrad": 157,
+        "adam": 195,
+        "divide": 314,
+        "running": 455,
+        "force": 514,
+        "unit": 657,
+        "shift": 799,
+        "matrix": 1014,
+        "svd": 1069,
+        "u": 1265,
+        "sigma": 1297,
+        "v": 1343,
+        "ask": 1423,
+        "spectral": 1578,
+        "question": 1711,
+        "huge": 1776,
+        "tiny": 1805,
+        "speechEnd": 1896
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Think",
+          "wordFrame": 20,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adagrad",
+          "word": "AdaGrad",
+          "wordFrame": 157,
+          "kind": "highlight"
+        },
+        {
+          "cue": "adam",
+          "word": "Adam",
+          "wordFrame": 195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divide",
+          "wordFrame": 314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "running",
+          "word": "running",
+          "wordFrame": 455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "force",
+          "word": "forcing",
+          "wordFrame": 514,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit-sized",
+          "wordFrame": 657,
+          "kind": "number"
+        },
+        {
+          "cue": "shift",
+          "word": "Now",
+          "wordFrame": 799,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "matrix",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "svd",
+          "word": "decomposed",
+          "wordFrame": 1069,
+          "kind": "highlight"
+        },
+        {
+          "cue": "u",
+          "word": "U",
+          "wordFrame": 1265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sigma",
+          "word": "Sigma",
+          "wordFrame": 1297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "v",
+          "word": "V",
+          "wordFrame": 1343,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "If",
+          "wordFrame": 1423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spectral",
+          "word": "spectral",
+          "wordFrame": 1578,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "what",
+          "wordFrame": 1711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "huge",
+          "word": "huge",
+          "wordFrame": 1776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 1805,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          234,
+          "回想一下 AdaGrad 和 Adam 这类自适应优化器"
+        ],
+        [
+          234,
+          302,
+          "对梯度向量究竟做了什么，"
+        ],
+        [
+          302,
+          514,
+          "它们把每一个坐标分量都除以自身的历史幅度，"
+        ],
+        [
+          514,
+          649,
+          "从而迫使所有坐标无论原本大小如何，"
+        ],
+        [
+          649,
+          799,
+          "都迈出大致相等的单位步长。"
+        ],
+        [
+          799,
+          1069,
+          "现在把这套直觉从一维向量搬到二维动量矩阵上，"
+        ],
+        [
+          1069,
+          1297,
+          "将其做奇异值分解，拆成左奇异矩阵、"
+        ],
+        [
+          1297,
+          1423,
+          "奇异值对角阵与右奇异矩阵转置的乘积。"
+        ],
+        [
+          1423,
+          1558,
+          "如果我们不按元素逐格归一化，"
+        ],
+        [
+          1558,
+          1711,
+          "而是按矩阵谱几何来归一化这次更新，"
+        ],
+        [
+          1711,
+          1896,
+          "那么它那些极大和极小的奇异值应该变成什么样？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "flatten_the_spectrum",
+      "kind": "body",
+      "title": "flatten the spectrum",
+      "apparatus": "Compact polar factor and unit spectrum",
+      "frames": 2240,
+      "stableFrames": [
+        169,
+        467,
+        735,
+        979,
+        1461,
+        1732,
+        2077
+      ],
+      "cues": {
+        "open": 21,
+        "answer": 87,
+        "ortho": 149,
+        "strip": 242,
+        "replace": 457,
+        "polar": 543,
+        "stroke": 708,
+        "nonzero": 769,
+        "one": 915,
+        "huge": 1035,
+        "shrink": 1068,
+        "unit": 1155,
+        "small": 1270,
+        "tiny": 1347,
+        "boost": 1431,
+        "up": 1479,
+        "keep": 1551,
+        "left": 1627,
+        "right": 1659,
+        "intact": 1779,
+        "entries": 1953,
+        "equal": 2199,
+        "speechEnd": 2240
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "cleanest",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "answer",
+          "wordFrame": 87,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ortho",
+          "word": "orthogonalization",
+          "wordFrame": 149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strip",
+          "word": "strip",
+          "wordFrame": 242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "replace",
+          "word": "replace",
+          "wordFrame": 457,
+          "kind": "highlight"
+        },
+        {
+          "cue": "polar",
+          "word": "polar",
+          "wordFrame": 543,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stroke",
+          "word": "one",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nonzero",
+          "word": "nonzero",
+          "wordFrame": 769,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 915,
+          "kind": "number"
+        },
+        {
+          "cue": "huge",
+          "word": "huge",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrink",
+          "word": "shrunk",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "unit",
+          "wordFrame": 1155,
+          "kind": "number"
+        },
+        {
+          "cue": "small",
+          "word": "starved",
+          "wordFrame": 1270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "boost",
+          "word": "boosted",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "unit",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keep",
+          "word": "keeping",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "word": "left",
+          "wordFrame": 1627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "word": "right",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intact",
+          "word": "untouched",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entries",
+          "word": "entries",
+          "wordFrame": 1953,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equal",
+          "word": "equally",
+          "wordFrame": 2199,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          242,
+          "最干脆的几何答案就是矩阵正交化，"
+        ],
+        [
+          242,
+          457,
+          "直接把中间的奇异值对角阵彻底抹平，"
+        ],
+        [
+          457,
+          708,
+          "用极因子也就是左奇异矩阵乘右奇异矩阵转置来充当更新步。"
+        ],
+        [
+          708,
+          965,
+          "这一招瞬间把所有非零奇异值全部拉齐到精确的一。"
+        ],
+        [
+          965,
+          1120,
+          "原本奇异值巨大无比的主导方向"
+        ],
+        [
+          1120,
+          1248,
+          "被压回单位尺度，"
+        ],
+        [
+          1248,
+          1431,
+          "而原本奇异值微弱枯竭的冷门方向"
+        ],
+        [
+          1431,
+          1551,
+          "被抬升到单位尺度，"
+        ],
+        [
+          1551,
+          1682,
+          "同时原封不动保留"
+        ],
+        [
+          1682,
+          1839,
+          "全部左右奇异子空间。"
+        ],
+        [
+          1839,
+          1989,
+          "Muon 不再逐个元素做归一化，"
+        ],
+        [
+          1989,
+          2240,
+          "而是让矩阵里的每一个正交方向都平等地迈出单位步伐。"
+        ]
+      ]
+    },
+    {
+      "id": "kimi_trains_with_muon",
+      "kind": "body",
+      "title": "kimi trains with muon",
+      "apparatus": "Three experiments and the QK guard",
+      "frames": 2199,
+      "stableFrames": [
+        223,
+        555,
+        920,
+        1355,
+        1681,
+        2055
+      ],
+      "cues": {
+        "open": 23,
+        "history": 91,
+        "plot": 175,
+        "verdict": 297,
+        "first": 395,
+        "nano": 459,
+        "win": 537,
+        "wen": 619,
+        "study": 719,
+        "compute": 903,
+        "fades": 1111,
+        "turn": 1223,
+        "moonshot": 1287,
+        "flagship": 1477,
+        "kimi": 1509,
+        "muon": 1641,
+        "guards": 1737,
+        "clip": 1809,
+        "tame": 1865,
+        "logits": 1955,
+        "ship": 2001,
+        "speechEnd": 2199
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "What",
+          "wordFrame": 23,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history",
+          "wordFrame": 91,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plot",
+          "word": "plot",
+          "wordFrame": 175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "verdict",
+          "word": "verdict",
+          "wordFrame": 297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "First",
+          "wordFrame": 395,
+          "kind": "number"
+        },
+        {
+          "cue": "nano",
+          "word": "nanoGPT",
+          "wordFrame": 459,
+          "kind": "highlight"
+        },
+        {
+          "cue": "win",
+          "word": "win",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wen",
+          "word": "Kaiyue",
+          "wordFrame": 619,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "word": "study",
+          "wordFrame": 719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fades",
+          "word": "fade",
+          "wordFrame": 1111,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turn",
+          "word": "Right",
+          "wordFrame": 1223,
+          "kind": "highlight"
+        },
+        {
+          "cue": "moonshot",
+          "word": "Moonshot",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flagship",
+          "word": "flagship",
+          "wordFrame": 1477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kimi",
+          "word": "Kimi",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "muon",
+          "word": "Muon",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guards",
+          "word": "stability",
+          "wordFrame": 1737,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clip",
+          "word": "QK-Clip",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tame",
+          "word": "tame",
+          "wordFrame": 1865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logits",
+          "word": "logits",
+          "wordFrame": 1955,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ship",
+          "word": "shipping",
+          "wordFrame": 2001,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          245,
+          "Muon 近期的起落之所以堪称绝佳的科研反转剧，"
+        ],
+        [
+          245,
+          395,
+          "在于学术与工业界的风向转得实在太快。"
+        ],
+        [
+          395,
+          597,
+          "起初是 nanoGPT 速通赛上的惊艳横扫，"
+        ],
+        [
+          597,
+          771,
+          "紧接着 Kaiyue Wen 严谨的缩放研究显示，"
+        ],
+        [
+          771,
+          975,
+          "随着算力放大，Muon 的相对优势一路收窄，"
+        ],
+        [
+          975,
+          1223,
+          "当时连我都暗自觉得 Muon 上了大尺度大概就熄火了。"
+        ],
+        [
+          1223,
+          1431,
+          "没想到转眼间月之暗面震撼全场，"
+        ],
+        [
+          1431,
+          1693,
+          "宣布旗舰大模型 Kimi K2 全程采用 Muon 预训练，"
+        ],
+        [
+          1693,
+          1865,
+          "并配套加入 QK-Clip 等定向稳控招式"
+        ],
+        [
+          1865,
+          2001,
+          "压住注意力 logits 爆炸，"
+        ],
+        [
+          2001,
+          2199,
+          "最终交出了一款实力惊艳的前沿大模型。"
+        ]
+      ]
+    },
+    {
+      "id": "feasibility_is_not_a_race",
+      "kind": "body",
+      "title": "feasibility is not a race",
+      "apparatus": "Paired-trial evidence at frontier scale",
+      "frames": 2174,
+      "stableFrames": [
+        200,
+        572,
+        881,
+        1190,
+        1545,
+        1995
+      ],
+      "cues": {
+        "open": 25,
+        "kimi": 195,
+        "ship": 309,
+        "proven": 505,
+        "stable": 591,
+        "scale": 675,
+        "guard": 746,
+        "missing": 954,
+        "massive": 1035,
+        "tuned": 1117,
+        "adam": 1209,
+        "unknown": 1319,
+        "trillion": 1567,
+        "even": 1690,
+        "small": 1755,
+        "nano": 1851,
+        "ideas": 1965,
+        "science": 2109,
+        "speechEnd": 2174
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Keep",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kimi",
+          "word": "Kimi K2",
+          "wordFrame": 195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ship",
+          "word": "Shipping",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proven",
+          "word": "beyond doubt",
+          "wordFrame": 505,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stable",
+          "word": "stable",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "massive scale",
+          "wordFrame": 675,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guard",
+          "word": "stability",
+          "wordFrame": 746,
+          "kind": "highlight"
+        },
+        {
+          "cue": "missing",
+          "word": "Because",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "massive",
+          "word": "equally massive",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tuned",
+          "word": "identically tuned",
+          "wordFrame": 1117,
+          "kind": "number"
+        },
+        {
+          "cue": "adam",
+          "word": "AdamW",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unknown",
+          "word": "still don't know",
+          "wordFrame": 1319,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trillion",
+          "word": "trillion-parameter",
+          "wordFrame": 1567,
+          "kind": "number"
+        },
+        {
+          "cue": "even",
+          "word": "Even so",
+          "wordFrame": 1690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "tiny speedruns",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nano",
+          "word": "nanoGPT",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ideas",
+          "word": "idea engines",
+          "wordFrame": 1965,
+          "kind": "highlight"
+        },
+        {
+          "cue": "science",
+          "word": "frontier science",
+          "wordFrame": 2109,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          161,
+          "不过在赞叹 Kimi K2 的同时，"
+        ],
+        [
+          161,
+          309,
+          "心里必须留一根严谨的科学准绳。"
+        ],
+        [
+          309,
+          484,
+          "用 Muon 训出惊艳的旗舰大模型，"
+        ],
+        [
+          484,
+          732,
+          "毫无疑问证明了 Muon 在超大尺度下既稳定又可行，"
+        ],
+        [
+          732,
+          954,
+          "也验证了 MuonClip 这类稳控技巧经得起生产实战考验。"
+        ],
+        [
+          954,
+          1095,
+          "但由于没人花同样天价"
+        ],
+        [
+          1095,
+          1306,
+          "再并行训一版同等精调的 AdamW 孪生对照，"
+        ],
+        [
+          1306,
+          1455,
+          "我们至今仍无法断言"
+        ],
+        [
+          1455,
+          1690,
+          "万亿预算下 Muon 一定胜过精调 AdamW。"
+        ],
+        [
+          1690,
+          1755,
+          "即便如此，"
+        ],
+        [
+          1755,
+          1928,
+          "这段历程也证明 nanoGPT 这类小模型速通"
+        ],
+        [
+          1928,
+          2174,
+          "仍是孕育前沿突破的宝贵思想引擎。"
+        ]
+      ]
+    }
+  ]
+}
