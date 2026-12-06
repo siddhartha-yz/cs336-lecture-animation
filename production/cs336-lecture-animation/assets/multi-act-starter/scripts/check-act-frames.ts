@@ -25,15 +25,18 @@ function addText(s:string) {
   copy.add(s);
 }
 const mass=(ps:Pose[])=>ps.reduce((a,p)=>p.marks.reduce((v,m)=>v+m.a,a),0);
+const TEX_MAX_WRITE_FRAMES=150; // 2.5s @ 60fps max consecutive half-written duration
 let previous:Pose[]|undefined,total=0;
 for(const shot of cut.scenes) {
   for(const [,,text] of shot.captions??[])addText(text);
   const stable=new Set(shot.stableFrames),length=pictureFrames(shot);
+  const texHalfStart=new Map<string,number>();
   let blank=0;
   for(let f=0;f<length;f++) {
     const where=shot.id+'+'+f, ps=posesFor(shot,f,table,true,act);
     if(previous&&f===0)assert.ok(Math.abs(mass(ps)-mass(previous))<12,where+' abrupt join');
     let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,visible=false,timers=0;
+    const seenHalfTex=new Set<string>(),texOcc=new Map<string,number>();
     for(const {marks,camera:c} of ps) {
       const scale=c?.scale??1, dx=c?c.dx+(1-scale)*c.pivot[0]:0, dy=c?c.dy+(1-scale)*c.pivot[1]:0;
       // Artwork bounds use the painted shape; a text label cannot pad a too-small apparatus.
@@ -104,6 +107,20 @@ for(const shot of cut.scenes) {
             assert.ok(!hanRe.test(m.latex),where+' CJK characters forbidden in g.tex (split into g.text + g.tex): '+m.latex);
             assert.ok(Number.isFinite(m.write)&&m.write>=0&&m.write<=1,where+' invalid tex write progress');
             assert.ok(m.size>=(m.role==='source'?18:20),where+' undersized tex');
+            if(m.write>0.01&&m.write<0.99){
+              assert.ok(f>0,`${where} tex starts half-written at f=0 (write=${m.write.toFixed(3)}; use write: 1 for dimmed standby formulas): ${m.latex}`);
+              assert.ok(!stable.has(f),`${where} stableFrame has half-written tex (write=${m.write.toFixed(3)}): ${m.latex}`);
+              const occ=(texOcc.get(m.latex)??0)+1;
+              texOcc.set(m.latex,occ);
+              const tk=`${m.latex}#${occ}`;
+              seenHalfTex.add(tk);
+              const firstF=texHalfStart.get(tk);
+              if(firstF===undefined)texHalfStart.set(tk,f);
+              else assert.ok(
+                f-firstF<=TEX_MAX_WRITE_FRAMES,
+                `${where} tex stalled half-written (write=${m.write.toFixed(3)}) for ${f-firstF}f (> ${TEX_MAX_WRITE_FRAMES}f / 2.5s): ${m.latex}`,
+              );
+            }
             const compiled=compileTex(m.latex);
             assert.ok(compiled.glyphs.length>0,where+' empty tex glyphs: '+m.latex);
             for(const gl of compiled.glyphs){
@@ -117,6 +134,9 @@ for(const shot of cut.scenes) {
           }
         }
       }
+    }
+    for(const tk of [...texHalfStart.keys()]){
+      if(!seenHalfTex.has(tk))texHalfStart.delete(tk);
     }
     if(stable.has(f)){
       const w=(x1-x0)/W,h=(y1-y0)/ART_BOTTOM;
