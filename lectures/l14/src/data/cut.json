@@ -2337,75 +2337,75 @@
       "kind": "body",
       "title": "从讨论页标签到网页过滤器",
       "apparatus": "annotated comments and binary heads",
-      "frames": 1928,
+      "frames": 2077,
       "stableFrames": [
-        1040,
-        1792
+        1120,
+        1930
       ],
       "cues": {
-        "toxic": 741,
-        "severe": 792,
-        "obscene": 836,
-        "threat": 904,
-        "insult": 962,
-        "identity": 1009,
-        "classifiers": 1191,
-        "sweep": 1551,
-        "speechEnd": 1928
+        "toxic": 762,
+        "severe": 816,
+        "obscene": 876,
+        "threat": 936,
+        "insult": 978,
+        "identity": 1086,
+        "classifiers": 1296,
+        "sweep": 1722,
+        "speechEnd": 2052
       },
       "beats": [
         {
           "cue": "toxic",
           "word": "toxic",
-          "wordFrame": 741,
+          "wordFrame": 762,
           "kind": "highlight"
         },
         {
           "cue": "severe",
           "word": "severe",
-          "wordFrame": 792,
+          "wordFrame": 816,
           "kind": "highlight"
         },
         {
           "cue": "obscene",
           "word": "obscene",
-          "wordFrame": 836,
+          "wordFrame": 876,
           "kind": "highlight"
         },
         {
           "cue": "threat",
           "word": "threat",
-          "wordFrame": 904,
+          "wordFrame": 936,
           "kind": "highlight"
         },
         {
           "cue": "insult",
           "word": "insult",
-          "wordFrame": 962,
+          "wordFrame": 978,
           "kind": "highlight"
         },
         {
           "cue": "identity",
-          "word": "identity hate",
-          "wordFrame": 1009,
+          "word": "hate",
+          "wordFrame": 1086,
           "kind": "highlight"
         },
         {
           "cue": "classifiers",
           "word": "classifiers",
-          "wordFrame": 1191,
+          "wordFrame": 1296,
           "kind": "highlight"
         },
         {
           "cue": "sweep",
           "word": "sweep",
-          "wordFrame": 1551,
+          "wordFrame": 1722,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
+          4,
           187,
           "毒性内容过滤运转的也是完全同一台机器。"
         ],
@@ -2416,47 +2416,47 @@
         ],
         [
           392,
-          441,
+          444,
           "Jigsaw 专门"
         ],
         [
-          441,
-          778,
+          444,
+          828,
           "针对常常吵得火药味十足的维基百科讨论页评论，按毒性、"
         ],
         [
-          778,
-          950,
+          828,
+          994,
           "严重毒性、淫秽、威胁、"
         ],
         [
-          950,
-          1046,
+          994,
+          1122,
           "侮辱与身份仇恨六个维度做了人工标注。"
         ],
         [
-          1046,
-          1101,
+          1122,
+          1216,
           "像 Dolma 这样的管线"
         ],
         [
-          1101,
-          1305,
+          1216,
+          1441,
           "就在这些人工标注上训练紧凑的二元分类器，"
         ],
         [
-          1305,
-          1539,
-          "随课代码也细致区分了仇恨与不适宜内容两套标签分组，"
-        ],
-        [
-          1539,
+          1441,
           1709,
-          "然后飞速横扫整片 Common Crawl，"
+          "随课代码也细致区分了仇恨与不适宜内容两套标签分组，"
         ],
         [
           1709,
           1928,
+          "然后飞速横扫整片 Common Crawl，"
+        ],
+        [
+          1928,
+          2077,
           "把恶劣内容挡在预训练门外。"
         ]
       ]
@@ -2466,100 +2466,100 @@
       "kind": "question",
       "title": "为何长短程训练需要不同门槛？",
       "apparatus": "cutoff scissors and token budgets",
-      "frames": 1825,
+      "frames": 1801,
       "stableFrames": [
-        1035,
-        1770
+        1021,
+        1747
       ],
       "cues": {
-        "score": 648,
-        "threshold": 905,
-        "finite": 1185,
-        "budgets": 1512,
-        "why": 1579,
-        "speechEnd": 1825
+        "score": 540,
+        "threshold": 792,
+        "finite": 1092,
+        "budgets": 1368,
+        "why": 1380,
+        "speechEnd": 1776
       },
       "beats": [
         {
           "cue": "score",
           "word": "score",
-          "wordFrame": 648,
+          "wordFrame": 540,
           "kind": "highlight"
         },
         {
           "cue": "threshold",
           "word": "threshold",
-          "wordFrame": 905,
+          "wordFrame": 792,
           "kind": "highlight"
         },
         {
           "cue": "finite",
           "word": "finite",
-          "wordFrame": 1185,
+          "wordFrame": 1092,
           "kind": "highlight"
         },
         {
           "cue": "budgets",
           "word": "budgets",
-          "wordFrame": 1512,
+          "wordFrame": 1368,
           "kind": "highlight"
         },
         {
           "cue": "why",
           "word": "Why",
-          "wordFrame": 1579,
+          "wordFrame": 1380,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          7,
-          212,
+          4,
+          183,
           "现在停下来琢磨一道几乎绊倒过"
         ],
         [
-          212,
-          468,
+          183,
+          301,
           "所有新手数据工程师的深层玄机。"
         ],
         [
-          468,
-          632,
+          301,
+          480,
           "你的 fastText 或蒸馏质量分类器"
         ],
         [
-          632,
-          797,
+          480,
+          701,
           "给每一张网页都吐出零到一之间的干净分数，"
         ],
         [
-          797,
-          986,
+          701,
+          919,
           "让人忍不住想找出一个万能最佳阈值，比如零点九，"
         ],
         [
-          986,
-          1077,
+          919,
+          1001,
           "从此一劳永逸锁死。"
         ],
         [
-          1077,
-          1315,
+          1001,
+          1219,
           "假设你面前摆着一份体量有限的原始网页池，"
         ],
         [
-          1315,
-          1579,
+          1219,
+          1380,
           "却要先后应对截然不同的训练总词元预算。"
         ],
         [
-          1579,
-          1685,
+          1380,
+          1676,
           "为什么在短程训练与超长程训练之间，"
         ],
         [
-          1685,
-          1825,
+          1676,
+          1801,
           "根本不存在唯一放之四海皆准的最优质量阈值？"
         ]
       ],
@@ -2570,102 +2570,102 @@
       "kind": "body",
       "title": "严筛语料何时开始过拟合",
       "apparatus": "log-token LIMA loss trace",
-      "frames": 2104,
+      "frames": 1979,
       "stableFrames": [
-        1510,
-        2050
+        1420,
+        1928
       ],
       "cues": {
-        "tightening": 42,
-        "experiment": 706,
-        "loss": 1169,
-        "dclm": 1262,
-        "pass": 1701,
-        "bottom": 1918,
-        "speechEnd": 2104
+        "tightening": 24,
+        "experiment": 636,
+        "loss": 1026,
+        "dclm": 1122,
+        "pass": 1536,
+        "bottom": 1806,
+        "speechEnd": 1944
       },
       "beats": [
         {
           "cue": "tightening",
           "word": "tightening",
-          "wordFrame": 42,
+          "wordFrame": 24,
           "kind": "highlight"
         },
         {
           "cue": "experiment",
           "word": "experiment",
-          "wordFrame": 706,
+          "wordFrame": 636,
           "kind": "highlight"
         },
         {
           "cue": "loss",
           "word": "loss",
-          "wordFrame": 1169,
+          "wordFrame": 1026,
           "kind": "highlight"
         },
         {
           "cue": "dclm",
           "word": "DCLM",
-          "wordFrame": 1262,
+          "wordFrame": 1122,
           "kind": "highlight"
         },
         {
           "cue": "pass",
           "word": "pass",
-          "wordFrame": 1701,
+          "wordFrame": 1536,
           "kind": "highlight"
         },
         {
           "cue": "bottom",
           "word": "bottoms",
-          "wordFrame": 1918,
+          "wordFrame": 1806,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          8,
-          274,
+          10,
+          210,
           "因为滤网拧得越紧，剩下的不重复词元库存就缩水得越狠，"
         ],
         [
-          274,
-          537,
+          210,
+          468,
           "逼着长程训练一遍遍反刍同一批文档直到彻底过拟合！"
         ],
         [
-          537,
-          839,
+          468,
+          802,
           "看 Michael Ryan 在一百份 WARC 有限池上"
         ],
         [
-          839,
-          1026,
+          802,
+          972,
           "用一点五七亿参数模型跑出的初步实验，"
         ],
         [
-          1026,
-          1217,
+          972,
+          1075,
           "纵轴跟踪 LIMA 验证损失。"
         ],
         [
-          1217,
-          1470,
+          1075,
+          1377,
           "严苛的 DCLM 过滤只留出九千七百六十万独立词元，"
         ],
         [
-          1470,
-          1664,
+          1377,
+          1586,
           "第一轮里它的损失一骑绝尘远胜未过滤文本，"
         ],
         [
-          1664,
-          1888,
+          1586,
+          1783,
           "可一旦总训练预算拉长、被迫一轮又一轮重复读取，"
         ],
         [
-          1888,
-          2104,
+          1783,
+          1979,
           "损失触底之后便明显掉头向上走入过拟合。"
         ]
       ]
