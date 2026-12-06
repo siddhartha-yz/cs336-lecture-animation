@@ -1,306 +1,445 @@
-// Act 5.7–5.8: Tiered Online Fault Tolerance — Per-Iteration Async Snapshots & ~7 s HBM Recovery + Standby Pool.
+// Act 5 · Scenes 7–8: Per-Iteration Async Snapshots & 7s HBM Holder Recovery + Preemptible Standby Hot-Swap.
+// Pure 3Blue1Brown (Compression is Intelligence, 2026) matte aesthetic: glow = 0, zero headers, zero glass boxes.
 import {
   Clock,
-  Stage,
   P,
-  bezPts,
-  check,
+  Stage,
   clamp,
   col,
-  dial,
-  glassBox,
-  glassMorph,
+  dimTo,
+  down,
+  hBrace,
   hPath,
-  header,
   ink,
-  intervals,
+  matteMorph,
+  matteRect,
+  matteStream,
   mix,
-  pill,
-  rail,
+  mono,
   ramp,
   span,
-  stream,
+  spotWin,
+  surroundRect,
   tex,
-  vPath,
+  type XY,
 } from './kit';
 
-// ── 5.7 · RL Fault Tolerance & Per-Iteration Async Snapshots ────────────────
+// ── Scene 7: RL Fault Tolerance & Per-Iteration Async Snapshots (2147f, stableFrames: [1019, 1825]) ──
 export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
   const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const rlHardA = ramp(f, 270, 34);
-  const thetaWrite = ramp(f, 375, 44);
-  const trajA = ramp(f, 480, 34);
-  const asyncA = ramp(f, 790, 36);
-  const snapA = ramp(f, 920, 36);
-  const faultA = ramp(f, 1260, 34);
-  const capA = ramp(f, 1340, 34);
-  const recA = ramp(f, 1525, 36);
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
 
-  header(g, 'Tiered Online Fault Tolerance · Async Snapshots', '逐迭代后台异步快照与主机内存即时回还', skel);
+  // Word frames: 408 "weights mutate", 612 "trajectories", 1014 "Tolerance",
+  // 1110 "asynchronous snapshots", 1290 "without stalling", 1620 "failure",
+  // 1656 "1 iteration", 1818 "lands safely", 1890 "host memory", 2040 "KV cache pool"
+  const timelineIn = ramp(f, 80, 36);
+  const asyncOn = ramp(f, 1020, 40);
+  const faultOn = span(f, 1440, 1525);
+  const rollbackT = span(f, 1545, 1690);
+  const eqWrite = span(f, 1500, 1580); // completes well before stableFrames[1] = 1825!
+  const recycleT = span(f, 1785, 2025);
 
-  // ── Top Comparison Band: Pre-Training vs Agentic RL (y = 122..314) ─────────
-  glassBox(g, [140, 122, 770, 192], P.lightCyan, skel * 0.85, {fillA: 0.14, st: 1.6});
-  ink(g, 'Pre-Training Fault Recovery', 174, 158, 24, skel, P.lightCyan, 'left', 'anchor', 700);
-  ink(g, '预训练容错 · 静态确定性数据流', 174, 192, 20, skel, P.gloss, 'left');
-  pill(g, [174, 224, 340, 64], P.blue, 'Stateless Data Batches', skel, {sub: '无状态静态样本可重放', size: 20, subSize: 20, fillA: 0.28});
-  pill(g, [536, 224, 340, 64], P.blue, 'Simple Checkpoint Resume', skel, {sub: '常规断点即可恢复', size: 20, subSize: 20, fillA: 0.28});
+  // Top centered mathematical bound (floating cleanly on #000000)
+  const preTopA = a * (1 - span(f, 1440, 1495));
+  if (preTopA > 0.004) {
+    tex(
+      g,
+      `${col(P.cyan, '\\theta_k \\to \\theta_{k+1} \\to \\theta_{k+2}')}\\qquad\\bigl(${col(P.gloss, '\\text{Per-Iteration Async Snapshots}')}\\bigr)`,
+      960,
+      84,
+      30,
+      {a: preTopA},
+    );
+  }
+  const boundFade = ramp(f, 1485, 24);
+  if (boundFade > 0.004) {
+    tex(
+      g,
+      `\\text{Worst-Case Progress Loss}\\;\\le\\;${col(P.gold, '1\\;\\text{Iteration}')}`,
+      960,
+      84,
+      34,
+      {a: a * boundFade, write: eqWrite},
+    );
+  }
 
-  const ha = Math.max(skel * 0.45, rlHardA);
-  glassBox(g, [960, 122, 820, 192], P.coral, ha, {fillA: 0.18, glow: 8 * rlHardA, st: 1.9});
-  ink(g, 'Agentic RL Fault Recovery (Harder)', 994, 158, 24, ha, P.coral, 'left', 'anchor', 700);
-  ink(g, '强化学习容错 · 动态权重与昂贵长程轨迹', 994, 192, 20, ha, P.gloss, 'left');
-  glassBox(g, [994, 224, 362, 66], P.orange, Math.max(ha * 0.6, ramp(f, 360, 28)), {fillA: 0.3, st: 1.5});
-  tex(g, `${col(P.gold, '\\theta_{k}')} \\to ${col(P.coral, '\\theta_{k+1}')} \\;\\text{every iter}`, 1175, 257, 23, {
-    a: ramp(f, 360, 28),
-    write: thetaWrite,
-  });
-  pill(g, [1378, 224, 370, 66], P.coral, 'Long-Horizon Trajectories', Math.max(ha * 0.5, trajA), {
-    sub: '长程有状态轨迹算力极难重来',
-    size: 20,
-    subSize: 20,
-    fillA: 0.32,
-  });
+  // ── Hero Iteration Timeline (x: 170..1750 -> 82.3% width, y: 230..740 -> 57.3% height) ──
+  const x0 = 185;
+  const iterW = 280;
+  const iterGap = 32;
+  const iterStep = iterW + iterGap;
+  const iterY = 250;
+  const iterH = 78;
 
-  // ── Middle Dual-Track Async Timeline (y = 352..646) ────────────────────────
-  const ta = Math.max(skel * 0.45, asyncA);
-  glassBox(g, [140, 352, 1640, 294], P.cyan, ta, {fillA: 0.14, glow: 6 * snapA, st: 1.8});
-  ink(g, 'Per-Iteration Asynchronous Snapshots · 逐迭代无阻塞异步快照', 174, 386, 24, ta, P.white, 'left', 'anchor', 700);
-  ink(g, 'Zero Training Compute Stall · 零计算阻塞', 1746, 386, 21, snapA, P.green, 'right', 'anchor', 700);
+  ink(g, 'RL Training Compute', x0, iterY - 46, 22, a * timelineIn, P.white, 'left', 'anchor', 700);
+  ink(g, '训练主算力连续推进 · 零阻塞', x0 + 245, iterY - 46, 20, a * timelineIn, P.gloss, 'left', 'gloss');
 
-  const TX = 438;
-  const TW = 1280;
-  const IW = 300;
-  const IGAP = 20;
+  const iters = ['k', 'k+1', 'k+2', 'k+3', 'k+4'] as const;
+  for (let i = 0; i < 5; i++) {
+    const ix = x0 + i * iterStep;
+    const enter = ramp(f, 150 + i * 95, 34);
+    if (enter <= 0.004) continue;
 
-  // Track 1: GPU Compute (continuous unbroken iterations!)
-  ink(g, 'GPU Compute', 414, 464, 22, ta, P.cyan, 'right', 'anchor', 700);
-  ink(g, '主算力流', 414, 492, 20, ta, P.gloss, 'right');
-  rail(g, TX, TX + TW + 16, 514, ta * 0.75, P.axis);
+    // Weight mutation label above each iteration
+    tex(g, col(P.cyan, `\\theta_{${iters[i]}}`), ix + iterW / 2, iterY - 18, 22, {a: a * enter * 0.85});
 
-  for (let i = 0; i < 4; i++) {
-    const ix = TX + i * (IW + IGAP);
-    const labelStr = i === 0 ? 'Iter k' : `Iter k+${i}`;
-    const isHit = i === 2;
-    if (isHit) {
-      glassMorph(g, [ix, 434, IW, 66], P.cyan, P.coral, faultA * 0.8, ta, {fillA: 0.4, glow0: 4, glow1: 10, st: 1.7});
+    if (i === 2 && faultOn > 0.005) {
+      // Split Iter k+2 at fault point (58% along block): partial slice turns coral, then resumes cleanly!
+      const splitW = iterW * 0.56;
+      const remW = iterW - splitW;
+      // Left partial slice: lost compute (<= 1 Iter)
+      matteMorph(g, [ix, iterY, splitW, iterH], P.blue, P.coral, faultOn, a * enter, {
+        fillA: 0.82,
+        line: P.white,
+        st: 1.3,
+        main: true,
+      });
+      // Right resumed slice: replays smoothly after rollback
+      const resumeA = span(f, 1660, 1755);
+      matteRect(g, [ix + splitW, iterY, remW, iterH], P.green, a * enter * mix(0.28, 1, resumeA), {
+        fillA: 0.84,
+        line: P.white,
+        st: 1.3,
+        main: true,
+      });
+      mono(g, 'Iter k+2', ix + iterW / 2, iterY + iterH / 2, 22, a * enter, P.bg);
     } else {
-      glassBox(g, [ix, 434, IW, 66], P.cyan, ta, {fillA: 0.38, glow: 5 * asyncA, st: 1.7});
+      const colBlock = i >= 3 ? P.green : P.blue;
+      const blkVis = i >= 3 ? mix(0.32, 1, span(f, 1680 + (i - 3) * 80, 1760 + (i - 3) * 80)) : 1;
+      matteRect(g, [ix, iterY, iterW, iterH], colBlock, a * enter * blkVis, {
+        fillA: 0.84,
+        line: P.white,
+        st: 1.3,
+        main: true,
+      });
+      mono(g, `Iter ${iters[i]}`, ix + iterW / 2, iterY + iterH / 2, 22, a * enter * blkVis, P.bg);
     }
-    ink(g, labelStr, ix + IW / 2, 467, 22, ta, P.white, 'center', 'number', 700);
+
+    // Crisp forward arrow between iterations
+    if (i < 4) {
+      g.line([ix + iterW + 4, iterY + iterH / 2, ix + iterStep - 4, iterY + iterH / 2], P.axis, 1.8, a * enter * 0.85, true);
+    }
   }
 
-  // Track 2: Background Async Snapshots (overlapped in host DRAM)
-  ink(g, 'Async Snap', 414, 574, 22, Math.max(ta * 0.5, snapA), P.green, 'right', 'anchor', 700);
-  ink(g, '后台异步落盘', 414, 602, 20, Math.max(ta * 0.5, snapA), P.gloss, 'right');
+  // ── Async Snapshot Rail dipping cleanly underneath (y = 472..534) ──
+  const railY = 502;
+  const railVis = mix(0.26, 1, asyncOn);
+  g.line([x0, railY, x0 + 4 * iterStep + iterW, railY], P.axis, 1.3, a * timelineIn * railVis * 0.75, false, true, true);
+  ink(g, 'Async Snapshots (Background)', x0, railY + 34, 21, a * timelineIn * railVis, P.cyan, 'left', 'anchor', 700);
+  ink(g, '后台异步落盘', x0 + 336, railY + 34, 20, a * timelineIn * railVis, P.gloss, 'left', 'gloss');
 
-  for (let i = 0; i < 3; i++) {
-    const sx = TX + i * (IW + IGAP) + 120;
-    const sw = 240;
-    const sa = Math.max(ta * 0.35, ramp(f, 920 + i * 70, 32));
-    // Diagonal handoff arrow from Iter end into background async snapshot
-    const handoff = vPath([TX + i * (IW + IGAP) + IW - 40, 500], [sx + 30, 548], 16);
-    g.path(handoff, P.green, 2.2, sa * 0.85, false, true);
-    glassBox(g, [sx, 550, sw, 64], P.green, sa, {fillA: 0.38, glow: 6 * sa, st: 1.7});
-    const sLbl = i === 0 ? 'Snap k (Done)' : `Snap k+${i} (Async)`;
-    ink(g, sLbl, sx + sw / 2, 582, 20, sa, P.white, 'center', 'number', 700);
+  // Snapshot arcs dipping gently from Iter k, k+1, k+2, k+3 into the async snapshot rail
+  for (let i = 0; i < 4; i++) {
+    const startX = x0 + i * iterStep + iterW - 14;
+    const landX = startX + 74;
+    const arcIn = ramp(f, 1050 + i * 75, 42);
+    if (arcIn <= 0.004) continue;
+    const p0: XY = [startX, iterY + iterH];
+    const p1: XY = [landX, railY - 18];
+    const c1: XY = [startX, iterY + iterH + 74];
+    const c2: XY = [landX, railY - 82];
+    g.bezier(p0, c1, c2, p1, P.cyan, {st: 2.0, a: a * arcIn * 0.9, t: arcIn, arrow: true});
+    // Matte snapshot pill on the rail
+    const landed = ramp(f, 1085 + i * 75, 28);
+    if (landed > 0.004) {
+      matteRect(g, [landX - 46, railY - 18, 92, 36], P.cyan, a * landed, {
+        fillA: 0.84,
+        line: P.white,
+        st: 1.2,
+        main: true,
+      });
+      mono(g, `S(${iters[i]})`, landX, railY, 20, a * landed, P.bg);
+    }
   }
 
-  // Fault Marker on Iter k+2 + Gold Recovery Rollback Arc to Snap k+1 (<= 1 Iter lost!)
-  if (faultA > 0.01) {
-    const fx = TX + 2 * (IW + IGAP) + 185;
-    g.line([fx, 412, fx, 514], P.coral, 3.2, faultA, false, true, false, 10);
-    ink(g, 'Node Fault!', fx, 404, 20, faultA, P.coral, 'center', 'anchor', 700);
-    const snapSafeX = TX + (IW + IGAP) + 240;
-    const rollArc = bezPts([fx, 432], [mix(fx, snapSafeX, 0.5), 392], [mix(fx, snapSafeX, 0.5), 392], [snapSafeX, 548], 24);
-    g.path(rollArc, P.gold, 3.2, faultA, true, true, 10);
-    stream(g, f, 1280, rollArc, 54, 2, P.gold, faultA, 5.5);
+  // ── Fault Marker & <= 1 Iter Rollback Arc ──
+  if (faultOn > 0.004) {
+    const fx = x0 + 2 * iterStep + iterW * 0.56;
+    // Crisp coral fault cross & vertical indicator
+    g.line([fx, iterY - 38, fx, iterY + iterH + 14], P.coral, 2.2, a * faultOn, false, false, true);
+    g.line([fx - 9, iterY - 32, fx + 9, iterY - 14], P.coral, 2.6, a * faultOn);
+    g.line([fx + 9, iterY - 32, fx - 9, iterY - 14], P.coral, 2.6, a * faultOn);
+    ink(g, 'Node Fault', fx + 16, iterY - 24, 21, a * faultOn, P.coral, 'left', 'anchor', 700);
+
+    // Golden rollback arc snapping back to Snapshot S(k+1)
+    if (rollbackT > 0.004) {
+      const snapX = x0 + 1 * iterStep + iterW - 14 + 74;
+      const p0: XY = [fx, iterY + iterH + 8];
+      const p1: XY = [snapX + 46, railY - 6];
+      g.bezier(p0, [fx - 30, iterY + iterH + 92], [snapX + 110, railY - 10], p1, P.gold, {
+        st: 2.8,
+        a: a * rollbackT,
+        t: rollbackT,
+        arrow: true,
+      });
+      hBrace(g, x0 + 2 * iterStep, fx, iterY + iterH + 10, 1, P.gold, a * rollbackT, 12);
+      ink(g, 'Lost <= 1 Iter', x0 + 2 * iterStep + iterW * 0.28, iterY + iterH + 42, 21, a * rollbackT, P.gold, 'center', 'number', 700);
+    }
   }
 
-  // ── Bottom Band: Max Loss Cap + Instant Host RAM Recycle to KV Pool (y = 684..840) ──
-  glassBox(g, [140, 684, 510, 156], P.gold, Math.max(ta * 0.4, capA), {fillA: 0.24, glow: 10 * capA, st: 2.0});
-  ink(g, '1 Iter', 265, 762, 52, Math.max(ta * 0.4, capA), P.gold, 'center', 'number', 700);
-  ink(g, 'Worst-Case Loss Cap', 385, 738, 22, Math.max(ta * 0.4, capA), P.white, 'left', 'anchor', 700);
-  ink(g, '单次故障损失硬性封顶', 385, 778, 20, Math.max(ta * 0.4, capA), P.gloss, 'left');
+  // ── Bottom Strip: Host Memory Immediately Recycled to Distributed KV Cache Pool (y = 640..735) ──
+  const memY = 650;
+  const memH = 62;
+  const memVis = mix(0.24, 1, ramp(f, 1740, 38));
 
-  // Host Memory Instant Recycle -> Distributed KV Cache Pool
-  const ra = Math.max(ta * 0.3, recA);
-  glassBox(g, [685, 684, 1095, 156], P.cyan, ra, {fillA: 0.16, glow: 8 * recA, st: 1.8});
-  pill(g, [715, 714, 296, 96], P.gold, 'Host Snapshot DRAM', ra, {
-    sub: '快照落盘后立即释放',
-    size: 21,
-    subSize: 20,
-    fillA: 0.34,
+  // Left: Host Snapshot Buffer shrinking smoothly as it drains into KV Cache Pool
+  const hostX = 240;
+  const hostMaxW = 420;
+  const hostCurW = mix(hostMaxW, 84, recycleT);
+  g.rect([hostX, memY, hostMaxW, memH], P.axis, 1.2, a * timelineIn * memVis * 0.7, true, true);
+  matteRect(g, [hostX, memY, hostCurW, memH], P.cyan, a * timelineIn * memVis, {
+    fillA: 0.80,
+    line: P.white,
+    st: 1.25,
+    main: true,
   });
+  ink(g, 'Host Snapshot RAM', hostX + hostMaxW / 2, memY - 22, 21, a * timelineIn * memVis, P.cyan, 'center', 'anchor', 700);
+  ink(g, '落盘即释放主机内存', hostX + hostMaxW / 2, memY + memH + 26, 20, a * timelineIn * memVis, P.gloss);
 
-  const recPath = hPath([1011, 762], [1192, 762], 20);
-  g.path(recPath, P.green, 3.4, recA, true, false, 8 * recA);
-  stream(g, f, 1550, recPath, 42, 2, P.green, recA, 6);
-  ink(g, 'Instant Recycle', 1102, 732, 20, recA, P.green, 'center', 'anchor', 700);
-  ink(g, '即时归还', 1102, 792, 20, recA, P.gloss);
+  // Curved recycling path carrying freed host RAM -> Distributed KV Cache Pool
+  const kvX = 1040;
+  const kvMaxW = 640;
+  const recPath = hPath([hostX + hostMaxW + 14, memY + memH / 2], [kvX - 14, memY + memH / 2], 24);
+  g.path(recPath, P.green, 2.2, a * memVis * 0.85);
+  matteStream(g, f, 1790, recPath, 68, 3, P.green, a * ramp(f, 1790, 28), 5.2);
+  ink(g, 'Recycle RAM', (hostX + hostMaxW + kvX) * 0.5, memY + memH / 2 - 22, 21, a * ramp(f, 1790, 32), P.green, 'center', 'anchor', 700);
 
-  glassBox(g, [1198, 708, 550, 108], P.cyan, ra, {fillA: 0.26, glow: 8 * recA, st: 1.7});
-  ink(g, 'Distributed KV Cache Pool · 分布式 KV 缓存池', 1473, 738, 21, ra, P.white, 'center', 'anchor', 700);
-  intervals(g, [1226, 762, 494, 36], 12, ra, {
-    c1: P.blue,
-    c2: P.cyan,
-    hi1: P.cyan,
-    hi2: P.green,
-    base: 0.34,
-    lit: i => recA * clamp(ramp(f, 1550, 54) * 12 - i),
-    glow: 8,
+  // Right: Distributed KV Cache Pool expanding smoothly as host memory returns
+  g.rect([kvX, memY, kvMaxW, memH], P.green, 1.3, a * timelineIn * memVis * 0.75, true);
+  const kvBaseW = kvMaxW * 0.45;
+  const kvAddedW = kvMaxW * 0.55 * recycleT;
+  matteRect(g, [kvX, memY, kvBaseW, memH], P.blue, a * timelineIn * memVis, {
+    fillA: 0.78,
+    line: P.white,
+    st: 1.1,
+    main: true,
   });
+  if (kvAddedW > 2) {
+    matteRect(g, [kvX + kvBaseW, memY, kvAddedW, memH], P.green, a * ramp(f, 1785, 30), {
+      fillA: 0.86,
+      line: P.white,
+      st: 1.25,
+      main: true,
+    });
+  }
+  ink(g, 'Distributed KV Cache Pool', kvX + kvMaxW / 2, memY - 22, 22, a * timelineIn * memVis, P.green, 'center', 'anchor', 700);
+  ink(g, '主机内存归还分布式 KV 缓存池', kvX + kvMaxW / 2, memY + memH + 26, 20, a * timelineIn * memVis, P.gloss);
 }
 
-// ── 5.8 · HBM-Resident ~7 s Recovery & Preemptible Standby Pool ─────────────
+// ── Scene 8: HBM-Resident 7s Recovery & Preemptible Standby Hot-Swap (1959f, stableFrames: [916, 1666]) ──
 export function hbmResident7sRecovery(g: Stage, b: Clock) {
   const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const crashA = ramp(f, 70, 30);
-  const stallA = ramp(f, 175, 32);
-  const holderA = ramp(f, 360, 34);
-  const reclaimT = span(f, 585, 745);
-  const fallbackA = ramp(f, 795, 32);
-  const intactA = ramp(f, 945, 34);
-  const eccA = ramp(f, 1135, 34);
-  const swapT = span(f, 1285, 1420);
-  const standbyUtilA = ramp(f, 1445, 34);
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
 
-  header(g, 'Tiered Online Recovery · ~7 s HBM Reclaim & Standby', '本地常驻句柄秒级收回与可抢占备用池热顶替', skel);
+  // Word frames: 90 "crashes", 252 "terabytes from storage", 468 "HBM weight handles",
+  // 612 "holder daemon", 714 "replacement process", 834 "7 seconds",
+  // 1146 "sandboxes", 1356 "ECC or NIC faults", 1482 "hot-swaps", 1578 "standby pool"
+  const switchRight = span(f, 1280, 1365);
+  const leftSpot = dimTo(1 - switchRight, 0.34);
+  const rightSpot = dimTo(switchRight, 0.32);
 
-  // ── Left Track: Transient Process Crash (~7 s Local HBM Reclaim) (x = 135..930) ──
-  glassBox(g, [135, 124, 795, 718], P.cyan, skel * 0.92, {fillA: 0.14, glow: 6 * reclaimT, st: 1.8});
-  ink(g, 'Track 1 · Transient Process Crash', 168, 160, 24, skel, P.cyan, 'left', 'anchor', 700);
-  ink(g, '瞬时进程崩溃：本地 HBM 句柄 7 秒收回', 168, 192, 20, skel, P.gloss, 'left');
+  // Top centered recovery contrast formula
+  tex(
+    g,
+    `${col(P.green, '\\text{HBM Holder Reclaim} \\approx 7\\,\\mathrm{s}')}\\quad\\ll\\quad${col(P.coral, '\\text{Storage Reload (Minutes)}')}`,
+    960,
+    84,
+    30,
+    {a},
+  );
 
-  // Worker box smoothly morphing from Crash (coral) -> Replacement Reclaimed (green)
-  glassMorph(g, [168, 224, 412, 92], P.coral, P.green, reclaimT, Math.max(skel * 0.6, crashA), {
-    fillA: 0.36,
-    glow0: 8 * crashA,
-    glow1: 10,
-    st: 1.8,
-  });
-  ink(g, 'Inference Worker Crash', 374, 256, 22, Math.max(skel * 0.5, crashA) * (1 - reclaimT), P.coral, 'center', 'anchor', 700);
-  ink(g, '进程意外退出', 374, 290, 20, Math.max(skel * 0.5, crashA) * (1 - reclaimT), P.gloss);
-  ink(g, 'Replacement Worker Active', 374, 256, 22, reclaimT, P.green, 'center', 'anchor', 700);
-  ink(g, '新进程秒级接管常驻权重', 374, 290, 20, reclaimT, P.white);
+  // Single quiet vertical divider hairline separating Left (Process Crash) and Right (Machine Fault)
+  g.line([960, 178, 960, 818], P.axis, 1.1, a * ramp(f, 90, 35) * 0.55);
 
-  // Local Holder Daemon preserving HBM handles by reference
-  const hA = Math.max(skel * 0.4, holderA);
-  pill(g, [168, 366, 412, 102], P.gold, 'Local Holder Daemon (By Ref)', hA, {
-    sub: '常驻守护进程持有 HBM 权重句柄',
-    size: 21,
-    subSize: 20,
-    fillA: 0.34,
-    glow: 8 * holderA,
-  });
+  // ── LEFT SIDE: Transient Process Crash & ~7 s HBM Handle Reclaim (x: 120..900) ──
+  const lA = a * ramp(f, 65, 34) * leftSpot;
+  ink(g, 'Transient Process Crash', 510, 186, 24, lA, P.white, 'center', 'anchor', 700);
 
-  // Bidirectional handle-passing arrows
-  const refDown = vPath([300, 316], [300, 366], 14);
-  const refUp = vPath([448, 366], [448, 316], 14);
-  g.path(refDown, P.gold, 2.6, hA, true);
-  g.path(refUp, P.green, 3.0, reclaimT, true, false, 8 * reclaimT);
-  stream(g, f, 600, refUp, 38, 2, P.green, reclaimT, 5.5);
+  // Process slot (x: 145..385, y: 242..334)
+  const wX = 145;
+  const wY = 242;
+  const wW = 240;
+  const wH = 92;
+  const crashMorph = span(f, 85, 165);
+  const crashFade = 1 - span(f, 210, 330);
+  const respawnT = span(f, 675, 805);
 
-  // Glowing ~7 s Dial Gauge (cx = 760, cy = 342, r = 80)
-  dial(g, 760, 342, 80, reclaimT, P.green, Math.max(skel * 0.45, holderA), reclaimT);
-  ink(g, '~7 s', 760, 328, 42, Math.max(skel * 0.4, reclaimT), P.green, 'center', 'number', 700);
-  ink(g, 'HBM Reclaim', 760, 372, 20, Math.max(skel * 0.4, reclaimT), P.white, 'center', 'anchor', 700);
+  // Old worker crashes and fades out
+  if (crashFade > 0.004) {
+    matteMorph(g, [wX, wY, wW, wH], P.cyan, P.coral, crashMorph, lA * crashFade, {
+      fillA: 0.84,
+      line: P.white,
+      st: 1.3,
+      main: true,
+    });
+    mono(g, 'Worker #1', wX + wW / 2, wY + 34, 22, lA * crashFade, P.bg);
+    ink(g, 'Crash', wX + wW / 2, wY + 66, 20, lA * crashFade * crashMorph, P.bg, 'center', 'anchor', 700);
+  } else {
+    // Empty dashed slot while restarting
+    g.rect([wX, wY, wW, wH], P.axis, 1.3, lA * (1 - respawnT) * 0.7, true, true);
+  }
 
-  // Speed Contrast Bars (y = 502..616): Naive TB Reload (Minutes) vs Local HBM (~7 s)
-  glassBox(g, [168, 502, 728, 118], P.axis, Math.max(skel * 0.45, stallA), {fillA: 0.14, st: 1.4});
-  ink(g, 'Naive TB Storage Reload', 192, 536, 20, stallA, P.coral, 'left', 'anchor', 700);
-  g.gradRect([448, 520, 420, 30], P.coral, P.orange, {a: stallA * 0.85, line: P.white, st: 1.2});
-  ink(g, 'Minutes Stall', 658, 535, 20, stallA, P.white, 'center', 'anchor', 700);
+  // Fresh Replacement Worker glides smoothly into slot and snaps onto HBM handle!
+  if (respawnT > 0.004) {
+    const ry = mix(wY - 46, wY, respawnT);
+    matteRect(g, [wX, ry, wW, wH], P.green, lA * respawnT, {fillA: 0.86, line: P.white, st: 1.35, main: true});
+    ink(g, 'New Worker', wX + wW / 2, ry + 34, 22, lA * respawnT, P.bg, 'center', 'anchor', 700);
+    ink(g, 'Reclaimed ~7 s', wX + wW / 2, ry + 66, 20, lA * respawnT, P.bg);
+  }
 
-  ink(g, 'Local HBM Reclaim', 192, 586, 20, reclaimT, P.green, 'left', 'anchor', 700);
-  g.gradRect([448, 570, 56, 30], P.green, P.cyan, {a: reclaimT, line: P.white, st: 1.4, glow: 8 * reclaimT});
-  ink(g, '~7 s (Zero Storage I/O)', 520, 585, 20, reclaimT, P.green, 'left', 'number', 700);
+  // Persistent HBM Weights Slab (x: 545..860, y: 242..334) — NEVER CLEARS!
+  const hX = 545;
+  const hY = 242;
+  const hW = 315;
+  const hH = 92;
+  matteRect(g, [hX, hY, hW, hH], P.cyan, lA, {fillA: 0.84, line: P.white, st: 1.4, main: true});
+  ink(g, 'HBM Weights', hX + hW / 2, hY + 34, 24, lA, P.bg, 'center', 'anchor', 700);
+  ink(g, '常驻显存权重 · 零重载', hX + hW / 2, hY + 66, 20, lA, P.bg);
 
-  // Fallback & Intact State Cards (y = 642..814)
-  pill(g, [168, 642, 728, 64], P.lightCyan, 'Cross-Node Rebuild → Checkpoint Service Fallback', fallbackA, {
-    size: 20,
-    fillA: 0.24,
-    dashed: true,
-  });
-  glassBox(g, [168, 724, 728, 92], P.green, intactA, {fillA: 0.24, glow: 6 * intactA, st: 1.8});
-  check(g, 206, 756, 15, P.green, intactA);
-  ink(g, 'AFlow Sandboxes Intact · 沙箱常驻不掉线', 232, 756, 20, intactA, P.white, 'left', 'anchor', 700);
-  check(g, 206, 792, 15, P.green, intactA);
-  ink(g, 'In-Flight Prefixes Preserved · 在途前缀零丢失', 232, 792, 20, intactA, P.gloss, 'left');
+  // Worker <-> HBM handle line (breaks on crash, reconnects on respawn)
+  const oldLinkA = lA * (1 - span(f, 115, 190));
+  if (oldLinkA > 0.004) {
+    g.line([wX + wW, wY + wH / 2, hX, hY + hH / 2], P.cyan, 2.2, oldLinkA, true);
+  }
+  if (respawnT > 0.004) {
+    const reclaimLink = hPath([wX + wW, wY + wH / 2], [hX, hY + hH / 2], 18);
+    g.path(reclaimLink, P.green, 2.6, lA * respawnT);
+    matteStream(g, f, 760, reclaimLink, 55, 2, P.green, lA * respawnT, 4.8);
+    ink(g, 'Handle', (wX + wW + hX) * 0.5, wY + wH / 2 - 20, 20, lA * respawnT, P.green, 'center', 'anchor', 700);
+  }
 
-  // ── Right Track: Machine ECC / NIC Fault -> Preemptible Standby Hot-Swap (x = 975..1785) ──
-  const ea = Math.max(skel * 0.35, eccA);
-  glassBox(g, [975, 124, 810, 718], P.purple, ea, {fillA: 0.14, glow: 6 * swapT, st: 1.8});
-  ink(g, 'Track 2 · Machine ECC / NIC Fault', 1008, 160, 24, ea, P.purple, 'left', 'anchor', 700);
-  ink(g, '硬件级故障：可抢占备用池无重启热顶替', 1008, 192, 20, ea, P.gloss, 'left');
+  // Local Holder Daemon Anchor (x: 545..860, y: 422..502) holding HBM reference handle intact!
+  const hdIn = ramp(f, 415, 38);
+  const hdY = 422;
+  const hdH = 82;
+  const hdA = lA * mix(0.24, 1, hdIn);
+  matteRect(g, [hX, hdY, hW, hdH], P.gold, hdA, {fillA: 0.84, line: P.white, st: 1.35, main: true});
+  ink(g, 'Holder Daemon', hX + hW / 2, hdY + 29, 23, hdA, P.bg, 'center', 'anchor', 700);
+  ink(g, '本地句柄守护 · 按引用持有', hX + hW / 2, hdY + 60, 20, hdA, P.bg);
+  g.line([hX + hW / 2, hdY, hX + hW / 2, hY + hH + 4], P.gold, 2.4, hdA, true);
+  ink(g, 'Ref Handle', hX + hW / 2 + 16, (hdY + hY + hH) * 0.5, 20, lA * hdIn, P.gold, 'left');
 
-  // Active Cluster Row (4 nodes N0..N3)
-  ink(g, 'Active Rollout Cluster · 活跃集群节点', 1008, 232, 21, ea, P.white, 'left', 'anchor', 700);
-  for (let i = 0; i < 4; i++) {
-    const nx = 1008 + i * 192;
-    const isFault = i === 2;
-    if (isFault) {
-      // N2: starts blue -> flashes coral ECC/NIC fault -> smoothly replaced by emerald Standby S1!
-      const faultOnly = eccA * (1 - swapT);
-      const baseBlue = ea * (1 - eccA);
-      if (baseBlue > 0.005) glassBox(g, [nx, 256, 170, 120], P.blue, baseBlue, {fillA: 0.34, st: 1.6});
-      if (faultOnly > 0.005) glassBox(g, [nx, 256, 170, 120], P.coral, faultOnly, {fillA: 0.42, glow: 10, st: 2.0});
-      if (swapT > 0.005) glassBox(g, [nx, 256, 170, 120], P.green, swapT, {fillA: 0.4, glow: 12, st: 2.0});
+  // Shared-axis recovery time comparison bars (y: 590..710)
+  const cmpX = 165;
+  const cmpIn = ramp(f, 210, 35);
+  const fastIn = span(f, 765, 845);
+  g.line([cmpX, 575, cmpX, 718], P.white, 1.3, lA * cmpIn * 0.8, false, true);
 
-      ink(g, 'Node 2', nx + 85, 290, 21, Math.max(baseBlue, faultOnly), P.white, 'center', 'number', 700);
-      ink(g, 'ECC / NIC!', nx + 85, 336, 20, faultOnly, P.coral, 'center', 'anchor', 700);
-      ink(g, 'Standby S1', nx + 85, 290, 21, swapT, P.green, 'center', 'anchor', 700);
-      ink(g, 'Hot-Swapped', nx + 85, 336, 20, swapT, P.white, 'center', 'anchor', 700);
+  // Bar 1: Holder Reclaim (~7 s)
+  const fastW = 54 * fastIn;
+  if (fastIn > 0.004) {
+    matteRect(g, [cmpX + 2, 590, fastW, 42], P.green, lA * fastIn, {fillA: 0.88, line: P.white, st: 1.25, main: true});
+    ink(g, '~7 s  HBM Reclaim', cmpX + fastW + 16, 611, 24, lA * fastIn, P.green, 'left', 'number', 700);
+  }
+  // Bar 2: Storage Reload (Minutes)
+  const slowW = 535 * cmpIn;
+  matteRect(g, [cmpX + 2, 658, slowW, 42], P.coral, lA * cmpIn, {fillA: 0.82, line: P.white, st: 1.25, main: true});
+  ink(g, 'Minutes', cmpX + slowW + 16, 679, 24, lA * cmpIn, P.coral, 'left', 'anchor', 700);
+  ink(g, 'TB Storage Reload', cmpX + 14, 679, 20, lA * cmpIn, P.bg, 'left', 'anchor', 700);
+
+  // Intact sandboxes & prefixes confirmation (y: 772)
+  const intactA = lA * ramp(f, 1085, 35);
+  if (intactA > 0.004) {
+    g.dot(182, 772, 6, P.green, intactA);
+    ink(g, 'AFlow Sandboxes & Prefixes Intact · 沙箱与前缀零丢失', 202, 772, 21, intactA, P.green, 'left');
+  }
+
+  // ── RIGHT SIDE: 5-Node Cluster Grid + Preemptible Standby Hot-Swap (x: 1020..1800) ──
+  const rA = a * ramp(f, 120, 38) * rightSpot;
+  ink(g, 'Machine ECC / NIC Fault', 1410, 186, 24, rA, P.white, 'center', 'anchor', 700);
+
+  const nX0 = 1042;
+  const nW = 122;
+  const nH = 110;
+  const nGap = 28;
+  const nStep = nW + nGap;
+  const activeY = 258;
+  const standbyY = 556;
+
+  const eccMorph = span(f, 1320, 1410);
+  const slideOut = span(f, 1405, 1495);
+  const swapGlide = span(f, 1465, 1635);
+
+  ink(g, 'Active Rollout Cluster', 1410, activeY - 26, 21, rA, P.gloss);
+
+  // Draw 5 active cluster slots N0..N4
+  for (let i = 0; i < 5; i++) {
+    const nx = nX0 + i * nStep;
+    if (i === 2) {
+      // Slot N2: empty dashed frame visible during transition
+      g.rect([nx, activeY, nW, nH], P.axis, 1.3, rA * 0.75, true, true);
+      // Failing node N2 turns coral and slides cleanly up & fades out
+      const failVis = 1 - slideOut;
+      if (failVis > 0.004) {
+        const fy = mix(activeY, activeY - 62, slideOut);
+        matteMorph(g, [nx, fy, nW, nH], P.cyan, P.coral, eccMorph, rA * failVis, {
+          fillA: 0.84,
+          line: P.white,
+          st: 1.3,
+          main: true,
+        });
+        mono(g, 'N2', nx + nW / 2, fy + 38, 24, rA * failVis, P.bg);
+        ink(g, 'ECC/NIC', nx + nW / 2, fy + 74, 20, rA * failVis * eccMorph, P.bg, 'center', 'anchor', 700);
+      }
     } else {
-      glassBox(g, [nx, 256, 170, 120], P.cyan, ea, {fillA: 0.32, st: 1.6});
-      ink(g, `Node ${i}`, nx + 85, 292, 21, ea, P.white, 'center', 'number', 700);
-      ink(g, 'Healthy', nx + 85, 336, 20, ea, P.green, 'center', 'anchor', 700);
+      matteRect(g, [nx, activeY, nW, nH], P.cyan, rA, {fillA: 0.82, line: P.white, st: 1.3, main: true});
+      mono(g, `N${i}`, nx + nW / 2, activeY + nH / 2, 24, rA, P.bg);
     }
   }
 
-  // Hot-swap curved conduit from Standby S1 into Node 2 slot
-  const swapPath = bezPts([1155, 514], [1155, 434], [1477, 456], [1477, 380], 24);
-  g.path(swapPath, P.green, 3.4, swapT, true, false, 10 * swapT);
-  stream(g, f, 1295, swapPath, 42, 2, P.green, swapT, 6);
-  ink(g, 'Hot-Swap · 无重启顶替', 1318, 436, 20, swapT, P.green, 'center', 'anchor', 700);
+  // Quiet horizontal dashed separator for Preemptible Standby Pool
+  g.line([1042, 488, 1764, 488], P.axis, 1.1, rA * 0.55, false, false, true);
+  ink(g, 'Preemptible Standby Pool · 可抢占备用池', 1410, 522, 22, rA, P.gold, 'center', 'anchor', 700);
 
-  // Preemptible Standby Pool Box (y = 486..690)
-  glassBox(g, [1008, 486, 744, 204], P.lightCyan, ea, {fillA: 0.18, glow: 6 * standbyUtilA, st: 1.8});
-  ink(g, 'Preemptible Standby Pool · 可抢占备用池', 1036, 520, 22, ea, P.lightCyan, 'left', 'anchor', 700);
+  // Standby Node S0 glides smoothly from (s0X, standbyY) straight into active slot N2 (n2X, activeY)!
+  const s0X = 1220;
+  const s1X = 1470;
+  const n2X = nX0 + 2 * nStep;
 
-  const standbys = ['Standby S1', 'Standby S2', 'Standby S3'];
-  standbys.forEach((lbl, i) => {
-    const sx = 1036 + i * 238;
-    const isPromoted = i === 0;
-    const a = isPromoted ? ea * mix(1, 0.35, swapT) : ea;
-    pill(g, [sx, 548, 214, 64], isPromoted ? P.green : P.purple, lbl, a, {
-      sub: isPromoted ? '已热切换顶替' : '低优采样 + DRAM/SSD',
-      size: 20,
-      subSize: 20,
-      fillA: 0.32,
+  // Empty standby slot outline left behind by S0
+  g.rect([s0X, standbyY, nW, nH], P.gold, 1.2, rA * 0.55, true, true);
+
+  // Curved path trace from Standby S0 -> Active N2
+  if (swapGlide > 0.004) {
+    const glideCurve: XY[] = [
+      [s0X + nW / 2, standbyY],
+      [s0X + nW / 2, 460],
+      [n2X + nW / 2, 420],
+      [n2X + nW / 2, activeY + nH],
+    ];
+    g.bezier(glideCurve[0], glideCurve[1], glideCurve[2], glideCurve[3], P.green, {
+      st: 2.2,
+      a: rA * swapGlide * 0.85,
+      t: swapGlide,
+      arrow: true,
+      dashed: true,
     });
-  });
+  }
 
-  ink(
-    g,
-    'Normal Time: Contributes Low-Priority Rollout + DRAM / SSD Storage',
-    1380,
-    654,
-    20,
-    Math.max(ea * 0.5, standbyUtilA),
-    P.white,
-    'center',
-    'anchor',
-    700,
-  );
-
-  // Bottom Summary Pill (y = 724..816)
-  pill(g, [1008, 724, 744, 92], P.green, 'Zero Cluster Restart · Zero Idle Standby Tax', Math.max(swapT, standbyUtilA), {
-    sub: '硬件故障无感热替 · 闲时零算力浪费',
-    size: 22,
-    subSize: 20,
-    fillA: 0.3,
-    glow: 8 * standbyUtilA,
+  // Animated S0 node gliding into N2 slot and cross-fading gold -> green
+  const curS0X = mix(s0X, n2X, swapGlide);
+  const curS0Y = mix(standbyY, activeY, swapGlide);
+  matteMorph(g, [curS0X, curS0Y, nW, nH], P.gold, P.green, swapGlide, rA, {
+    fillA: 0.86,
+    line: P.white,
+    st: 1.4,
+    main: true,
   });
+  mono(g, 'S0', curS0X + nW / 2, curS0Y + 38, 24, rA, P.bg);
+  ink(g, 'Hot-Swap', curS0X + nW / 2, curS0Y + 74, 20, rA * swapGlide, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Standby', curS0X + nW / 2, curS0Y + 74, 20, rA * (1 - swapGlide), P.bg);
+
+  // Standby Node S1 stays contributing low-priority rollout + DRAM/SSD storage
+  matteRect(g, [s1X, standbyY, nW, nH], P.gold, rA * 0.9, {fillA: 0.82, line: P.white, st: 1.3, main: true});
+  mono(g, 'S1', s1X + nW / 2, standbyY + 38, 24, rA, P.bg);
+  ink(g, 'Standby', s1X + nW / 2, standbyY + 74, 20, rA, P.bg);
+
+  // Dual-use standby annotation below (f = 1620..1959)
+  const dualA = rA * ramp(f, 1610, 35);
+  ink(g, 'Idle Duty: Low-Priority Rollout + DRAM / SSD Storage', 1410, 712, 21, dualA, P.gold);
+  ink(g, '平日贡献低优采样与内存/固态存储 · 无重启热替', 1410, 748, 20, dualA, P.gloss);
 }

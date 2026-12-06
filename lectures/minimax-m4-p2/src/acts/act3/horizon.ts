@@ -1,897 +1,767 @@
-// Act 3.7–3.12 · Long-horizon OOD context bias, staged horizon expansion, Fig 19, adaptive workflow, flywheel, Forge bridge.
-import {drawCurve3D, drawGrid3D, makeCam3D, type Vec3} from '../../cinema3d';
+// MOPD Scenes 7-12: Long-Horizon OOD Bias, Staged Horizon Expansion, Fig 19,
+// Adaptive Workflow, RL-Distill Flywheel, and Causal Algorithms → Forge Bridge.
+// Pure 3Blue1Brown aesthetic: razor-sharp matte vectors on #000000, glow=0, zero cards/headers.
 import {
-  Clock, Stage, P, arc, bezPath, card, check, clamp, cycle, dial, header, ink, intervals,
-  lin, mix, packet, plotCurve, ramp, sCtlH, trace, type XY,
+  Clock,
+  P,
+  Stage,
+  XY,
+  along,
+  arc,
+  axisL,
+  bezPath,
+  braceH,
+  cite,
+  clamp,
+  col,
+  cycle,
+  dimTo,
+  ease,
+  ink,
+  matteBox,
+  matteDot,
+  miniDial,
+  mix,
+  mono,
+  plotCurve,
+  pulseDot,
+  ramp,
+  sCtlH,
+  surround,
+  trace,
 } from './kit';
 
-// ── 3.7 long_horizon_ood_context_bias (2327f, stableFrames: [1090, 1978]) ───
+// ── s07: long_horizon_ood_context_bias (2250f, stableFrames=[1054, 1913]) ───
 export function longHorizonOodBias(g: Stage, b: Clock) {
   const f = b.frame;
-  const intro = ramp(f, 0, 32);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
+  const intro = b.intro(0.45);
 
-  header(
-    g,
-    'The Long-Horizon Trap · Out-of-Distribution Context Bias',
-    '长程蒸馏陷阱：早期微小分叉滚雪球，长尾打分退化为系统上下文偏置',
-    'p. 42 · OOD TAIL',
-    P.coral,
-    intro,
-  );
+  const prefixT = ramp(f, 320, 260);
+  const branchT = ramp(f, 1008, 380);
+  const biasT = ramp(f, 1566, 220);
+  const wasteT = ramp(f, 1940, 120);
 
-  const prefT = ramp(f, 486, 120);
-  const driftT = ramp(f, 1080, 260);
-  const biasT = ramp(f, 1572, 120);
-  const barT = ramp(f, 1878, 80);
+  // Subtle camera pan drifting gently rightward into the OOD tail.
+  g.camera(mix(1, 1.018, branchT * 0.6), mix(0, -14, branchT), 0, [960, 450]);
 
-  // Main Trajectory Tree Container (x=112..1808, y=154..640)
-  card(g, [112, 154, 1696, 486], P.cyan, intro, {accent2: P.coral, glassAlpha: 0.12, glow: 6});
+  // Top centered concise concept (no header bar, no pill).
+  ink(g, 'Aligned Prefix', 780, 96, 30, intro * dimTo(1 - 0.55 * branchT, 0.45), P.green, 'right', 'anchor', 700);
+  ink(g, '→', 824, 96, 28, intro * 0.65, P.gloss, 'center', 'anchor');
+  ink(g, 'OOD Tail Context Bias', 868, 96, 30, intro * dimTo(branchT, 0.36), P.coral, 'left', 'anchor', 700);
+  ink(g, '前段对齐 · 长尾分布外偏置', 960, 138, 21, intro * 0.66, P.gloss, 'center', 'gloss');
 
-  // Left Zone: Aligned Prefix Steps (x=130..730, y=172..620)
-  g.glass([130, 174, 598, 444], P.cyan, 0.14 * Math.max(intro * 0.5, prefT));
-  ink(g, 'Aligned Prefix Steps · 前缀轨迹对齐', 156, 206, 23, Math.max(intro * 0.6, prefT), P.cyan, 'left', 'anchor', 700);
-  ink(g, 'Crisp, actionable log-prob gap', 156, 236, 20, 0.85 * prefT, P.green, 'left');
+  const x0 = 200;
+  const xSplit = 710;
+  const x1 = 1710;
+  const yMid = 468;
 
-  // Right Zone: Long Tail OOD Manifold (x=742..1790, y=174..618)
-  if (driftT > 0.005) {
-    g.glass([742, 174, 1048, 444], P.coral, 0.14 * driftT);
-    ink(g, 'Long Tail · Out-of-Distribution Contexts · 分布外陌生上下文', 770, 206, 23, driftT, P.coral, 'left', 'anchor', 700);
-    ink(g, 'Frozen expert would never generate these histories', 770, 236, 20, 0.86 * driftT, P.gloss, 'left');
-  }
+  // Quiet horizontal time axis & subtle OOD divergence cone outline (visible softly early so apparatus spans nicely).
+  g.line([x0, yMid, x1, yMid], P.axis, 1.2, intro * 0.32, true, true);
+  ink(g, 't = 0', x0, yMid + 32, 20, intro * 0.62, P.gloss, 'left', 'gloss');
+  ink(g, 'Long Horizon (T)', x1, yMid + 32, 20, intro * 0.62, P.gloss, 'right', 'gloss');
 
-  // Vertical Drift Boundary line at x=734
-  g.line([734, 174, 734, 618], P.gold, 2.2, 0.72 * Math.max(intro * 0.4, driftT), false, true, true, 6 * driftT);
+  // Vertical dashed horizon split between aligned prefix & compounding OOD tail.
+  g.line([xSplit, 204, xSplit, 728], P.gold, 1.4, intro * 0.52, false, true, true);
 
-  // Expert manifold trajectory (upper green track + healthy branching counterfactuals)
-  const expPrefix: XY[] = Array.from({length: 25}, (_, i) => {
-    const u = i / 24;
-    return [mix(160, 734, u), 382 - 14 * Math.sin(u * Math.PI)];
+  // Subtle OOD envelope cone boundaries (quiet coral hairlines).
+  const coneA = intro * mix(0.20, 0.42, branchT);
+  g.line([xSplit, yMid - 28, x1, 212], P.coral, 1.2, coneA, false, true, true);
+  g.line([xSplit, yMid + 28, x1, 724], P.coral, 1.2, coneA, false, true, true);
+  ink(g, 'OOD Contexts', x1 - 12, 232, 22, intro * branchT * 0.86, P.coral, 'right', 'anchor', 700);
+
+  // Expert reference manifold (narrow crisp dashed green corridor along yMid).
+  const expertPts: XY[] = Array.from({length: 56}, (_, i) => {
+    const u = i / 55;
+    const x = mix(x0, x1, u);
+    const y = yMid + 14 * Math.sin(u * 6.4) * (0.4 + 0.6 * u);
+    return [x, y];
   });
-  const expTail: XY[] = Array.from({length: 36}, (_, i) => {
-    const u = i / 35;
-    return [mix(734, 1756, u), 382 - 74 * Math.pow(u, 0.85) + 12 * Math.sin(u * 5)];
-  });
-  const expAll = [...expPrefix, ...expTail.slice(1)];
+  g.path(trace(expertPts, mix(0.35, 1, ramp(f, 520, 420))), P.green, 2.4, intro * 0.85, true, true);
+  ink(g, 'Frozen Expert Manifold', 440, yMid - 72, 21, intro * prefixT * 0.9, P.green, 'center', 'gloss');
 
-  // Student trajectory: tightly parallel in prefix, then compounds downward into alien OOD zone
-  const stuPrefix: XY[] = Array.from({length: 25}, (_, i) => {
-    const u = i / 24;
-    return [mix(160, 734, u), 406 - 12 * Math.sin(u * Math.PI) + 10 * u * u];
+  // Aligned prefix segment (x0 -> xSplit): crisp cyan student path closely tracking green expert.
+  const prefixPts: XY[] = Array.from({length: 32}, (_, i) => {
+    const u = i / 31;
+    const x = mix(x0, xSplit, u);
+    const y = yMid + 14 * Math.sin(u * 2.1) - 10 * Math.sin(u * Math.PI);
+    return [x, y];
   });
-  const stuTail: XY[] = Array.from({length: 36}, (_, i) => {
-    const u = i / 35;
-    return [mix(734, 1756, u), 416 + 148 * Math.pow(u, 1.15) + 14 * Math.sin(u * 7)];
-  });
-
-  // Draw Prefix parallel tracks & clean vertical supervision markers
-  const ePrefShown = trace(expPrefix, Math.max(0.35 * intro, prefT));
-  const sPrefShown = trace(stuPrefix, Math.max(0.35 * intro, prefT));
-  if (ePrefShown.length >= 2) g.path(ePrefShown, P.green, 3.8, Math.max(intro * 0.5, prefT), true, false, 8 * prefT);
-  if (sPrefShown.length >= 2) g.path(sPrefShown, P.cyan, 3.8, Math.max(intro * 0.5, prefT), true, false, 8 * prefT);
-
-  if (prefT > 0.25) {
-    const gA = clamp((prefT - 0.25) / 0.45);
+  const prefDrawn = trace(prefixPts, prefixT);
+  if (prefDrawn.length >= 2) {
+    g.path(prefDrawn, P.cyan, 3.2, intro, true);
+    // Crisp green vertical supervision ticks along aligned prefix (clean gradients!).
     for (let k = 1; k <= 5; k++) {
-      const idx = k * 4;
-      const [ex, ey] = expPrefix[idx];
-      const [sx, sy] = stuPrefix[idx];
-      g.line([sx, sy - 4, ex, ey + 4], P.gold, 2.2, gA, true, false, false, 6 * gA);
-    }
-    ink(g, 'Expert E', 164, 344, 20, gA, P.green, 'left', 'anchor', 700);
-    ink(g, 'Student π', 164, 444, 20, gA, P.cyan, 'left', 'anchor', 700);
-  }
-
-  // Draw compounding branching tree in Long Tail
-  if (driftT > 0.005) {
-    const eTailShown = trace(expTail, driftT);
-    const sTailShown = trace(stuTail, driftT);
-    if (eTailShown.length >= 2) g.path(eTailShown, P.green, 3.2, 0.85 * driftT, true, true);
-    if (sTailShown.length >= 2) {
-      // Smooth dual-layer color cross-fade from cyan to coral on tail
-      g.path(sTailShown, P.cyan, 4.2, driftT * (1 - biasT), true, false, 8 * driftT * (1 - biasT));
-      g.path(sTailShown, P.coral, 4.4, driftT * biasT, true, false, 12 * driftT * biasT);
-    }
-
-    // Compounding counterfactual trajectory fan branches (showing exponential state divergence)
-    const branchOffsets = [-115, -55, 24, 72, 118];
-    branchOffsets.forEach((dyOff, k) => {
-      const bStart = 0.14 + k * 0.12;
-      const bt = clamp((driftT - bStart) / 0.55);
-      if (bt <= 0.005) return;
-      const sx = mix(734, 1756, bStart);
-      const sy = 416 + 148 * Math.pow(bStart, 1.15);
-      const ex = Math.min(1760, sx + 480);
-      const ey = clamp((sy + dyOff - 250) / 340) * 340 + 250;
-      const [p0, c1, c2, p1] = sCtlH([sx, sy], [ex, ey]);
-      g.bezier(p0, c1, c2, p1, dyOff < 0 ? P.green : P.orange, {
-        st: 1.5,
-        a: 0.42 * bt,
-        t: bt,
-        dashed: true,
-      });
-    });
-
-    // OOD gap shading & noisy red context-bias arrows along alien tail
-    if (biasT > 0.005) {
-      for (let k = 0; k < 5; k++) {
-        const idx = 8 + k * 6;
-        const [ex, ey] = expTail[idx];
-        const [sx, sy] = stuTail[idx];
-        g.dot(sx, sy, 6.5, P.coral, biasT, false, 10 * biasT);
-        g.line([sx, sy - 8, sx + (k % 2 ? 26 : -26), sy - 58], P.coral, 2.4, 0.85 * biasT, true, false, false, 6 * biasT);
-        g.line([sx, sy, ex, ey], P.coral, 1.2, 0.32 * biasT, false, false, true);
-      }
-      card(g, [1294, 412, 468, 92], P.coral, biasT, {glassAlpha: 0.30, glow: 10, strip: false});
-      ink(g, 'Systematic Context Bias', 1528, 444, 24, biasT, P.coral, 'center', 'anchor', 700);
-      ink(g, '陌生历史触发系统偏置 · 淹没前缀梯度', 1528, 480, 20, 0.92 * biasT, P.white);
-    }
-
-    // Moving rollout token packet along full trajectory
-    packet(g, expAll, cycle(f, 120, 0.1), P.green, 0.75 * driftT, 5);
-  }
-
-  // Bottom Gradient Composition & Wasted Compute Strip (x=112..1808, y=664..844)
-  card(g, [112, 664, 1696, 180], P.coral, Math.max(intro * 0.35, barT), {
-    accent2: P.orange,
-    glassAlpha: mix(0.10, 0.22, barT),
-    glow: 8 * barT,
-  });
-  ink(
-    g,
-    'Naive Full-Length Rollout Gradient Composition · 全长蒸馏词元梯度与算力占比',
-    144,
-    702,
-    22,
-    Math.max(intro * 0.5, barT),
-    P.white,
-    'left',
-    'anchor',
-    700,
-  );
-
-  const bw = 1632;
-  const cleanW = bw * 0.22;
-  const noisyW = bw * 0.78 * Math.max(0.02, barT);
-  g.gradRect([144, 730, cleanW, 56], P.cyan, P.green, {
-    a: 0.92 * Math.max(intro * 0.5, barT),
-    line: P.white,
-    st: 1.4,
-    glow: 8 * barT,
-  });
-  ink(g, 'Clean Prefix Signal', 144 + cleanW / 2, 758, 21, Math.max(intro * 0.5, barT), P.white, 'center', 'anchor', 700);
-
-  if (barT > 0.01) {
-    g.gradRect([144 + cleanW + 6, 730, Math.max(10, noisyW - 6), 56], P.orange, P.coral, {
-      a: 0.9 * barT,
-      line: P.coral,
-      st: 1.4,
-      glow: 10 * barT,
-    });
-    if (noisyW > 460) {
-      ink(
-        g,
-        'OOD Tail Context Bias · Vast Wasted Rollout Compute · 噪声长尾吞噬大量算力',
-        144 + cleanW + noisyW / 2,
-        758,
-        22,
-        barT,
-        P.white,
-        'center',
-        'anchor',
-        700,
-      );
+      const u = k / 6;
+      if (prefixT < u) continue;
+      const pt = along(prefixPts, u);
+      const ey = yMid + 14 * Math.sin((u * (xSplit - x0) / (x1 - x0)) * 6.4) * (0.4 + 0.6 * u * 0.34);
+      g.line([pt[0], pt[1], pt[0], ey + (pt[1] < ey ? 18 : -18)], P.green, 2.0, intro * dimTo(1 - 0.45 * biasT, 0.45), true);
+      matteDot(g, pt[0], pt[1], 4.5, P.green, intro * dimTo(1 - 0.45 * biasT, 0.45));
     }
   }
-  ink(g, 'Early aligned supervision is drowned out by noisy out-of-distribution tails', 960, 816, 20, 0.88 * barT, P.gloss);
-}
+  ink(g, 'Clean Prefix Gradient', 455, yMid + 84, 21, intro * prefixT * dimTo(1 - 0.5 * biasT, 0.42), P.green, 'center', 'gloss');
 
-// ── 3.8 staged_horizon_expansion_mechanism (2113f, stableFrames: [994, 1796]) ──
-export function stagedHorizonExpansion(g: Stage, b: Clock) {
-  const f = b.frame;
-  const intro = ramp(f, 0, 32);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
-
-  header(
-    g,
-    'Staged Horizon Expansion · Prefix First, Selective Tail',
-    '分阶段视界扩展：先聚焦高信噪截断前缀，再按领域需求选择性放开长尾',
-    'pp. 42–43 · HORIZON',
-    P.gold,
-    intro,
-  );
-
-  const prefGateT = ramp(f, 438, 60);
-  const densityT = ramp(f, 954, 80);
-  const expandT = ramp(f, 1512, 110);
-
-  // Main Horizon Gate Arena (x=112..1808, y=154..626)
-  card(g, [112, 154, 1696, 472], P.gold, intro, {accent2: P.cyan, glassAlpha: 0.14, glow: 6});
-
-  const laneX = 368;
-  const laneW = 1396;
-  const prefixFrac = 0.36;
-  const prefixX = laneX + laneW * prefixFrac;
-
-  // Top zone labels cleanly above lanes (y=194)
-  ink(g, 'Truncated Prefix Zone · 高信噪前缀区', laneX + (laneW * prefixFrac) / 2, 194, 22, Math.max(intro * 0.6, prefGateT), P.cyan, 'center', 'anchor', 700);
-  ink(
-    g,
-    'Selective End-of-Trajectory Expansion · 按域按需放开终局验证',
-    prefixX + (laneW * (1 - prefixFrac)) / 2,
-    194,
-    22,
-    Math.max(intro * 0.35, expandT),
-    P.gold,
-    'center',
-    'anchor',
-    700,
-  );
-
-  // Reference vertical prefix boundary line
-  g.line([prefixX, 218, prefixX, 598], P.cyan, 2, 0.55 * prefGateT, false, false, true);
-
-  // 4 Domain Horizon Lanes
-  const lanesSpec: readonly [string, string, string, boolean, string][] = [
-    ['Coding / SWE', '代码与终局测试', P.cyan, true, 'Final Test Verification'],
-    ['Automation', '多步自动化校验', P.gold, true, 'End-State Verification'],
-    ['Math & Logic', '核心逻辑推理', P.green, false, 'Prefix-Sufficient'],
-    ['General QA', '通用指令任务', P.purple, false, 'Prefix-Sufficient'],
+  // Branching OOD trajectory tree fanning out from xSplit -> x1!
+  const branches = [
+    {y1: 236, yMidOff: -68, col: P.coral, errAngle: -1.18},
+    {y1: 314, yMidOff: -42, col: P.orange, errAngle: 0.94},
+    {y1: 388, yMidOff: -18, col: P.coral, errAngle: -2.25},
+    {y1: 546, yMidOff: 22, col: P.coral, errAngle: 1.82},
+    {y1: 626, yMidOff: 48, col: P.orange, errAngle: -0.68},
+    {y1: 702, yMidOff: 74, col: P.coral, errAngle: 2.38},
   ];
 
-  lanesSpec.forEach(([en, zh, c, expands, tag], i) => {
-    const ly = 232 + i * 94;
-    const lh = 64;
-    const laneA = ramp(f, 60 + i * 24, 30);
+  const startPt = prefixPts[prefixPts.length - 1];
+  for (let i = 0; i < branches.length; i++) {
+    const br = branches[i];
+    const bT = ease((branchT * 1.25 - i * 0.04) / 0.8);
+    if (bT <= 0.005) continue;
+    const c1: XY = [mix(xSplit, x1, 0.36), startPt[1] + br.yMidOff];
+    const c2: XY = [mix(xSplit, x1, 0.72), mix(startPt[1], br.y1, 0.78)];
+    const p1: XY = [x1 - 14, br.y1];
+    g.bezier(startPt, c1, c2, p1, br.col, {st: 2.4, a: intro * 0.88, t: bT, main: i === 0 || i === 5});
 
-    // Left domain label column (x=134..346, zero overlap with laneX=368)
-    ink(g, en, 344, ly + 22, 22, laneA, c, 'right', 'anchor', 700);
-    ink(g, zh, 344, ly + 48, 20, 0.84 * laneA, P.gloss, 'right');
+    // Secondary sub-branch splitting off halfway through the tail.
+    const midPt = along(bezPath(startPt, c1, c2, p1, 24), 0.52);
+    const subEnd: XY = [x1 - 76, br.y1 + (i % 2 === 0 ? -24 : 24)];
+    const subT = ease((bT - 0.45) / 0.55);
+    if (subT > 0.01) {
+      g.bezier(midPt, [mix(midPt[0], subEnd[0], 0.5), midPt[1]], [mix(midPt[0], subEnd[0], 0.5), subEnd[1]], subEnd, br.col, {
+        st: 1.6,
+        a: intro * 0.56,
+        t: subT,
+      });
+    }
 
-    // Full background track (dark dimmed tail when gated)
-    g.rect([laneX, ly, laneW, lh], P.axis, 1.4, 0.5 * laneA, true, true);
+    // Sideways chaotic frozen-expert context-bias arrows at alien tail nodes!
+    if (biasT > 0.01 && bT > 0.6) {
+      for (const frac of [0.58, 0.86]) {
+        const node = along(bezPath(startPt, c1, c2, p1, 24), frac);
+        const ang = br.errAngle + (frac > 0.7 ? 0.52 : 0) + 0.12 * Math.sin(f * 0.03 + i);
+        const len = 44 * biasT;
+        g.line([node[0], node[1], node[0] + len * Math.cos(ang), node[1] + len * Math.sin(ang)], P.coral, 2.3, intro * biasT * 0.92, true);
+        matteDot(g, node[0], node[1], 4.2, P.coral, intro * biasT);
+      }
+    }
+  }
 
-    // Active horizon width smoothly driven by prefix gate + selective expansion
-    const domExpand = expands ? ramp(f, 1536 + i * 72, 96) : 0;
-    const activeFrac = mix(prefixFrac, 0.94, domExpand);
-    const activeW = laneW * mix(1.0, activeFrac, prefGateT);
-    const gateX = laneX + activeW;
+  // Bottom minimal compute-budget proportion strip: tiny clean prefix drowned by massive noisy tail!
+  if (wasteT > 0.005) {
+    const barX = 360;
+    const barW = 1200;
+    const barY = 786;
+    const prefW = barW * 0.22;
+    matteBox(g, [barX, barY, prefW, 28], P.green, intro * wasteT, {line: P.white, st: 1.2, fillAlpha: 0.86, main: false});
+    matteBox(g, [barX + prefW, barY, (barW - prefW) * wasteT, 28], P.coral, intro * wasteT, {
+      line: P.white,
+      st: 1.2,
+      fillAlpha: 0.78,
+      main: false,
+    });
+    ink(g, 'Clean Prefix', barX + prefW * 0.5, barY + 52, 20, intro * wasteT, P.green, 'center', 'gloss');
+    ink(g, 'Noisy Tail Compute & Context Bias', barX + prefW + (barW - prefW) * 0.5, barY + 52, 20, intro * wasteT, P.coral, 'center', 'gloss');
+  }
+}
 
-    // Active high-SNR token interval cells
-    intervals(g, [laneX, ly, activeW, lh], Math.max(6, Math.round(activeFrac * 18)), laneA, {
-      c1: P.blue,
-      c2: c,
-      hi1: c,
-      hi2: P.lightCyan,
-      base: 0.45,
-      lit: j => prefGateT * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(f / 14 - j * 0.6 - i), 2)),
-      glow: 8,
+// ── s08: staged_horizon_expansion_mechanism (2075f, stableFrames=[976, 1764]) ─
+export function stagedHorizonExpansion(g: Stage, b: Clock) {
+  const f = b.frame;
+  const intro = b.intro(0.45);
+
+  const ribbonsIn = ramp(f, 36, 56);
+  const lockPrefix = ramp(f, 440, 170); // golden curtain slides left from full to prefix
+  const fastUpdates = ramp(f, 790, 80); // clean rapid prefix updates
+  const expandSelective = ramp(f, 1510, 210); // selectively slides right ONLY on lanes 0 & 1!
+
+  // Top centered concise heading floating on pure black (no header bar, no "Stage 1/2" banned words!).
+  ink(g, 'Staged Horizon Expansion', 960, 96, 34, intro, P.white, 'center', 'anchor', 700);
+  ink(g, '分阶段视界扩展 · 前缀高信噪优先，按需选择性放开', 960, 140, 21, intro * 0.68, P.gloss, 'center', 'gloss');
+
+  const x0 = 380;
+  const xFull = 1660;
+  const xPrefix = 760;
+
+  const lanes = [
+    {y: 258, label: 'SWE / Code', note: 'Final Test Verification', color: P.cyan, expand: true, targetX: 1620},
+    {y: 384, label: 'Automation', note: 'End-State Check', color: P.green, expand: true, targetX: 1520},
+    {y: 510, label: 'Math Reasoning', note: 'Prefix Sufficient', color: P.gold, expand: false, targetX: 830},
+    {y: 636, label: 'Tool / Search', note: 'Prefix Sufficient', color: P.purple, expand: false, targetX: 800},
+  ];
+  const barH = 44;
+
+  // Compute each lane's current horizon gate x smoothly in float space.
+  for (let i = 0; i < lanes.length; i++) {
+    const lane = lanes[i];
+    const baseGate = mix(xFull, xPrefix, lockPrefix);
+    const gateX = mix(baseGate, lane.targetX, expandSelective);
+    const activeW = Math.max(8, gateX - x0);
+    const tailW = Math.max(0, xFull - gateX);
+
+    // Domain anchor on left.
+    ink(g, lane.label, x0 - 24, lane.y + barH * 0.5, 23, intro * ribbonsIn, P.white, 'right', 'anchor', 700);
+
+    // Dimmed inactive tail ribbon (silenced OOD tail, zero glow).
+    if (tailW > 2) {
+      g.rect([gateX, lane.y, tailW, barH], P.axis, 1.1, intro * ribbonsIn * 0.34, true, true);
+    }
+
+    // Active crisp matte horizon ribbon.
+    matteBox(g, [x0, lane.y, activeW, barH], lane.color, intro * ribbonsIn, {
+      line: P.white,
+      st: 1.5,
+      fillAlpha: 0.78,
+      main: true,
     });
 
-    // Luminous vertical Horizon Gate blade
-    if (prefGateT > 0.005) {
-      g.gradRect([gateX - 4, ly - 6, 8, lh + 12], P.gold, P.white, {
-        dir: 'y',
-        a: 0.96 * prefGateT,
+    // Rapid clean gradient-update ticks firing along the active prefix/expanded ribbon!
+    const numPulses = lane.expand && expandSelective > 0.5 ? 5 : 3;
+    const speed = mix(115, 58, fastUpdates * (1 - 0.35 * expandSelective));
+    const trackPath: XY[] = [[x0 + 10, lane.y + barH * 0.5], [gateX - 10, lane.y + barH * 0.5]];
+    for (let k = 0; k < numPulses; k++) {
+      const u = cycle(f, speed, (k / numPulses) + i * 0.17);
+      pulseDot(g, trackPath, u, P.white, intro * ribbonsIn * 0.88, 4.4);
+    }
+
+    // Golden scissor/curtain segment on this lane.
+    g.line([gateX, lane.y - 16, gateX, lane.y + barH + 16], P.gold, 3.0, intro * ribbonsIn * mix(0.4, 1, lockPrefix), false, true);
+    matteDot(g, gateX, lane.y - 16, 4.5, P.gold, intro * ribbonsIn * lockPrefix);
+    matteDot(g, gateX, lane.y + barH + 16, 4.5, P.gold, intro * ribbonsIn * lockPrefix);
+
+    // Selective expansion annotation on right of each lane once gates diverge.
+    if (expandSelective > 0.05) {
+      const a = intro * expandSelective * (lane.expand ? 0.96 : 0.62);
+      const nx = lane.expand ? gateX - 18 : gateX + 22;
+      const align = lane.expand ? 'right' : 'left';
+      ink(g, lane.note, nx, lane.y - 26, 20, a, lane.expand ? P.gold : P.gloss, align, 'gloss');
+    }
+  }
+
+  // Unified golden vertical curtain guide connecting all 4 lanes while locked in prefix mode.
+  const unifiedCurtainA = intro * lockPrefix * (1 - expandSelective);
+  if (unifiedCurtainA > 0.005) {
+    const cx = mix(xFull, xPrefix, lockPrefix);
+    g.line([cx, 224, cx, 712], P.gold, 2.2, unifiedCurtainA * 0.88, false, true);
+    ink(g, 'Truncated Prefix Horizon', cx, 202, 22, unifiedCurtainA, P.gold, 'center', 'anchor', 700);
+  }
+
+  // Bottom clean gradient-update density indicator (no outer box, pure 3B1B meter!).
+  const meterA = intro * fastUpdates;
+  if (meterA > 0.005) {
+    const mx = 380;
+    const my = 768;
+    ink(g, 'Clean Updates / GPU-hr', mx, my + 14, 21, meterA * 0.88, P.gold, 'left', 'anchor', 700);
+    // Animated tick ticks showing high update density during prefix horizon.
+    const tickStart = 668;
+    const tickEnd = 1660;
+    g.line([tickStart, my + 14, tickEnd, my + 14], P.axis, 1.2, meterA * 0.36);
+    const nTicks = 26;
+    for (let k = 0; k < nTicks; k++) {
+      const phase = cycle(f, 66, k / nTicks);
+      const tx = mix(tickStart, tickEnd, phase);
+      const env = clamp(phase / 0.08) * clamp((1 - phase) / 0.08);
+      g.line([tx, my + 2, tx, my + 26], P.gold, 2.4, meterA * env * 0.92);
+    }
+    ink(g, 'Prefix Horizon packs high-signal updates; expand tail only where needed', 960, 826, 20, meterA * 0.72, P.gloss, 'center', 'gloss');
+  }
+}
+
+// ── s09: staged_vs_full_mopd_fig19 (2259f, stableFrames=[1072, 1920]) ────────
+export function stagedVsFullFig19(g: Stage, b: Clock) {
+  const f = b.frame;
+  const intro = b.intro(0.45);
+  cite(g, 'Fig 19', intro, 1810, 72);
+
+  const plotsIn = ramp(f, 32, 56);
+  const prefixDraw = ramp(f, 540, 340); // 10-15% budget closes ~80%+ gap
+  const expandDraw = ramp(f, 1060, 320); // reaches/surpasses expert ceiling within 40%
+  const fullDraw = ramp(f, 1500, 480); // full-length lags even at >2.5× compute
+
+  // Clean centered legend floating directly on pure black (zero boxes!).
+  ink(g, 'Staged Horizon MOPD', 580, 98, 24, intro, P.gold, 'center', 'anchor', 700);
+  g.line([430, 98, 466, 98], P.gold, 3.2, intro);
+  ink(g, 'Full-Length MOPD', 980, 98, 24, intro * dimTo(fullDraw, 0.45), P.lightCyan, 'center', 'anchor', 700);
+  g.line([838, 98, 874, 98], P.lightCyan, 2.8, intro * dimTo(fullDraw, 0.45), false, false, true);
+  ink(g, 'Expert Ceiling', 1365, 98, 24, intro, P.green, 'center', 'anchor', 700);
+  g.line([1242, 98, 1278, 98], P.green, 2.2, intro, false, false, true);
+
+  // Three side-by-side minimal matte plots (zero outer borders!).
+  const benches = [
+    {
+      name: 'DeepSWE v1.1',
+      x: 130,
+      ceil: 0.78,
+      stagedEnd: 0.82, // surpasses ceiling within 40%
+      stagedPref: 0.68, // ~80%+ gap closed in 10-15%
+      fullEnd: 0.64, // still noticeably below ceiling at >2.5×
+    },
+    {
+      name: 'ProgramBench',
+      x: 720,
+      ceil: 0.78,
+      stagedEnd: 0.80,
+      stagedPref: 0.67,
+      fullEnd: 0.67,
+    },
+    {
+      name: 'AutomationBench',
+      x: 1310,
+      ceil: 0.78,
+      stagedEnd: 0.83,
+      stagedPref: 0.70,
+      fullEnd: 0.76,
+    },
+  ];
+  const pw = 480;
+  const ph = 396;
+  const py = 250;
+
+  // Budget x-coordinates in normalized u ∈ [0, 1]:
+  // u = 0.16 → 15%, u = 0.38 → 40%, u = 0.64 → 100%, u = 0.96 → 2.5×
+  const uPref = 0.17;
+  const u40 = 0.39;
+  const uFullEnd = 0.96;
+
+  for (let i = 0; i < benches.length; i++) {
+    const bm = benches[i];
+    const box = [bm.x, py, pw, ph] as const;
+
+    // Quiet plot title centered above axes (p2_05.png style).
+    ink(g, bm.name, bm.x + pw * 0.5, py - 34, 26, intro * plotsIn, P.white, 'center', 'anchor', 700);
+    axisL(g, box, intro * plotsIn, {gridY: 4, main: true});
+
+    // Subtle shaded prefix budget band (0..15%).
+    if (prefixDraw > 0.01) {
+      matteBox(g, [bm.x, py, pw * uPref, ph], P.gold, intro * prefixDraw * 0.12, {
         line: P.gold,
         st: 0,
-        glow: 14 * prefGateT,
+        fillAlpha: 1,
         main: false,
       });
     }
 
-    // Status tag cleanly placed inside the unused right track (or inside expanded tail end)
-    if (expands) {
-      ink(g, 'Tail Muted · 前缀对齐', prefixX + 28, ly + 32, 20, prefGateT * (1 - domExpand), P.gloss, 'left');
-      ink(g, `${tag} · 放开长尾验证`, gateX - 24, ly + 32, 21, domExpand, P.white, 'right', 'anchor', 700);
-    } else {
-      ink(g, `${tag} · 保持轻装前缀`, prefixX + 28, ly + 32, 20, Math.max(prefGateT * 0.7, expandT), P.green, 'left', 'anchor', 700);
-    }
-  });
+    // Dashed green horizontal Expert Ceiling hairline.
+    const ceilY = py + (1 - bm.ceil) * ph;
+    g.line([bm.x, ceilY, bm.x + pw, ceilY], P.green, 1.8, intro * plotsIn * 0.82, false, false, true);
 
-  // Bottom Row: Two Paired Mechanism Telemetry Cards (y=652..844)
-  // Left: Clean Gradient Update Density per GPU-Hour
-  card(g, [112, 652, 830, 192], P.green, Math.max(intro * 0.35, densityT), {
-    accent2: P.cyan,
-    glassAlpha: mix(0.12, 0.24, densityT),
-    glow: 10 * densityT,
-  });
-  ink(g, 'Clean Gradient Updates per GPU-Hour · 单位算力干净更新密度', 142, 688, 22, Math.max(intro * 0.5, densityT), P.green, 'left', 'anchor', 700);
-
-  // Comparison bars inside left card
-  ink(g, 'Full-Length', 284, 738, 20, densityT, P.gloss, 'right');
-  g.gradRect([302, 720, 180, 34], P.axis, P.coral, {a: 0.72 * densityT, line: P.coral, st: 1.2});
-  ink(g, 'Low Density + OOD Tail Bias', 498, 738, 20, 0.88 * densityT, P.coral, 'left');
-
-  ink(g, 'Prefix Gate', 284, 792, 21, densityT, P.cyan, 'right', 'anchor', 700);
-  const densW = 540 * densityT;
-  g.gradRect([302, 774, Math.max(8, densW), 36], P.cyan, P.green, {a: 0.94 * densityT, line: P.white, st: 1.4, glow: 12 * densityT});
-  if (densW > 320) {
-    ink(g, 'High Signal Density · Zero Tail Bias', 302 + densW / 2, 792, 20, densityT, P.white, 'center', 'anchor', 700);
-  }
-
-  // Right: Selective Tail Expansion Rule Card
-  card(g, [978, 652, 830, 192], P.gold, Math.max(intro * 0.35, expandT), {
-    accent2: P.orange,
-    glassAlpha: mix(0.12, 0.24, expandT),
-    glow: 10 * expandT,
-  });
-  ink(g, 'Selective Expansion Policy · 选择性扩展准则', 1008, 688, 22, Math.max(intro * 0.5, expandT), P.gold, 'left', 'anchor', 700);
-  const bullets: readonly [string, string, string][] = [
-    ['Prefix absorbs core policy alignment first · 先吸收核心前缀对齐', P.cyan, '1'],
-    ['Expand only where structured end-of-trajectory checks matter · 仅按终局验证需求放开', P.gold, '2'],
-  ];
-  bullets.forEach(([txt, c], idx) => {
-    const by = 740 + idx * 54;
-    g.dot(1020, by, 5.5, c, expandT, false, 6 * expandT);
-    ink(g, txt, 1040, by, 20, expandT, P.white, 'left');
-  });
-}
-
-// ── 3.9 staged_vs_full_mopd_fig19 (2360f, stableFrames: [1120, 2006]) ────────
-export function stagedVsFullFig19(g: Stage, b: Clock) {
-  const f = b.frame;
-  const intro = ramp(f, 0, 32);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
-
-  header(
-    g,
-    'Staged Horizon vs Full-Length MOPD · Figure 19',
-    'Fig 19 三大基准实测：10%–15% 算力弥合 ~80%+ 差距，40% 预算内追平/超越专家',
-    'p. 43 · FIG 19',
-    P.gold,
-    intro,
-  );
-
-  const p1T = ramp(f, 570, 240); // Prefix stage (10-15% GPU hours -> ~80%+ gap closed)
-  const p2T = ramp(f, 1140, 240); // Selective expansion (within 40% budget -> reaches/surpasses ceiling)
-  const fullT = ramp(f, 1620, 320); // Naive full-length baseline (>2.5x still below ceiling)
-
-  // Three Equal Panels across x=112..1808 (width=546, gap=29, height=524, y=156..680)
-  const panels: readonly {
-    title: string;
-    zh: string;
-    startF: number;
-    stagedPeak: number;
-    fullEnd: number;
-    verdict: string;
-  }[] = [
-    {
-      title: 'DeepSWE v1.1',
-      zh: '软件工程代理基准',
-      startF: 220,
-      stagedPeak: 0.84,
-      fullEnd: 0.64,
-      verdict: 'Full-Length Below Ceiling @ >2.5×',
-    },
-    {
-      title: 'ProgramBench',
-      zh: '程序合成与调试基准',
-      startF: 360,
-      stagedPeak: 0.85,
-      fullEnd: 0.68,
-      verdict: 'Full-Length Below Ceiling @ >2.5×',
-    },
-    {
-      title: 'AutomationBench',
-      zh: '自动化工作流基准',
-      startF: 440,
-      stagedPeak: 0.88,
-      fullEnd: 0.77,
-      verdict: 'Surpasses Expert Within 40%',
-    },
-  ];
-
-  const ceilV = 0.80;
-
-  panels.forEach((p, idx) => {
-    const px = 112 + idx * 575;
-    const py = 156;
-    const pw = 546;
-    const ph = 524;
-    const pa = Math.max(intro * 0.45, ramp(f, p.startF, 36));
-
-    card(g, [px, py, pw, ph], P.cyan, pa, {accent2: P.gold, glassAlpha: 0.14, glow: 6});
-    ink(g, p.title, px + 26, py + 38, 25, pa, P.white, 'left', 'anchor', 700);
-    ink(g, p.zh, px + pw - 26, py + 38, 20, 0.82 * pa, P.gloss, 'right');
-
-    // Inner Plot Box
-    const bx = px + 56;
-    const by = py + 82;
-    const bw = pw - 86;
-    const bh = 320;
-    const box: [number, number, number, number] = [bx, by, bw, bh];
-
-    // Shaded 10%-15% Prefix Zone band (u in [0, 0.15])
-    if (p1T > 0.005) {
-      g.glass([bx, by, bw * 0.15, bh], P.cyan, 0.18 * p1T);
-      ink(g, '10–15%', bx + bw * 0.075, by + bh - 18, 18, 0.9 * p1T, P.cyan, 'center', 'source', 700);
+    // X-axis relative GPU-hour budget ticks.
+    for (const [uTick, lbl, colLbl] of [
+      [uPref, '15%', P.gold],
+      [u40, '40%', P.gold],
+      [0.66, '100%', P.gloss],
+      [uFullEnd, '2.5×', P.coral],
+    ] as const) {
+      const tx = bm.x + uTick * pw;
+      g.line([tx, py + ph, tx, py + ph + 7], P.white, 1.4, intro * plotsIn * 0.7);
+      mono(g, lbl, tx, py + ph + 28, 20, intro * plotsIn * 0.85, colLbl);
     }
 
-    // Axes & subtle grid
-    g.line([bx, by, bx, by + bh], P.axis, 1.8, pa, false, true);
-    g.line([bx, by + bh, bx + bw, by + bh], P.axis, 1.8, pa, false, true);
-    for (let k = 1; k <= 3; k++) {
-      const gy = by + (bh * k) / 4;
-      g.line([bx, gy, bx + bw, gy], P.axis, 1, 0.32 * pa, false, false, true);
+    // Staged Horizon MOPD curve (gold solid): rapid prefix surge to uPref, then surpasses ceiling by u40.
+    const stagedFn = (s: number) => {
+      const u = s * u40;
+      if (u <= uPref) {
+        const k = u / uPref;
+        return 0.14 + (bm.stagedPref - 0.14) * (1 - Math.exp(-3.4 * k)) / (1 - Math.exp(-3.4));
+      }
+      const k = (u - uPref) / (u40 - uPref);
+      return bm.stagedPref + (bm.stagedEnd - bm.stagedPref) * ease(k);
+    };
+    const stagedPts: XY[] = Array.from({length: 61}, (_, k) => {
+      const s = k / 60;
+      const u = s * u40;
+      return [bm.x + u * pw, py + (1 - stagedFn(s)) * ph];
+    });
+    const stagedT = mix(0, uPref / u40, prefixDraw) + mix(0, 1 - uPref / u40, expandDraw);
+    const sDrawn = trace(stagedPts, stagedT);
+    if (sDrawn.length >= 2) {
+      g.path(sDrawn, P.gold, 3.4, intro, true);
+      const tip = sDrawn[sDrawn.length - 1];
+      matteDot(g, tip[0], tip[1], 5.5, P.gold, intro, {ring: P.white, ringSt: 1.3});
     }
 
-    // X-axis budget ticks (0, 40%, 100%, >2.5x)
-    for (const [uf, lbl] of [[0.0, '0'], [0.32, '40%'], [0.64, '100%'], [0.96, '>2.5×']] as const) {
-      const tx = bx + bw * uf;
-      g.line([tx, by + bh, tx, by + bh + 6], P.axis, 1.5, pa);
-      ink(g, lbl, tx, by + bh + 26, 20, 0.85 * pa, uf === 0.32 ? P.gold : P.gloss, 'center', 'number', uf === 0.32 ? 700 : 400);
-    }
-    ink(g, 'Relative GPU-Hours', bx + bw / 2, by + bh + 58, 20, 0.78 * pa, P.gloss);
-
-    // Horizontal Green Expert Ceiling line
-    const ceilY = by + (1 - ceilV) * bh;
-    g.line([bx, ceilY, bx + bw, ceilY], P.green, 2.2, pa, false, false, true, 6 * pa);
-    ink(g, 'Expert Ceiling · 专家上限', bx + bw - 4, ceilY - 18, 20, 0.92 * pa, P.green, 'right', 'anchor', 700);
-
-    // Gold Curve: Staged Horizon MOPD (u in [0, 0.36])
-    const stagedFullPts = plotCurve(
-      [bx, by, bw * 0.36, bh],
-      u => {
-        // u=0 -> 0.14, u=0.40 (~14% total compute) -> ~0.68 (~80%+ gap closed), u=1.0 (40% total) -> stagedPeak
-        const pref = 0.14 + 0.55 * (1 - Math.exp(-5.2 * u));
-        const lift = (p.stagedPeak - 0.69) * Math.pow(u, 1.25);
-        return clamp(pref + lift);
-      },
-      48,
-    );
-    const stagedProgress = clamp(0.42 * p1T + 0.58 * p2T);
-    const stagedShown = trace(stagedFullPts, stagedProgress);
-    if (stagedShown.length >= 2) {
-      g.path(stagedShown, P.gold, 4.4, Math.max(p1T, p2T), true, false, 12 * Math.max(p1T, p2T));
-      const tip = stagedShown[stagedShown.length - 1];
-      g.dot(tip[0], tip[1], 7.5, P.gold, Math.max(p1T, p2T), false, 12 * Math.max(p1T, p2T));
-      g.dot(tip[0], tip[1], 3.2, P.white, Math.max(p1T, p2T));
-    }
-
-    // Coral/Gloss Dashed Curve: Naive Full-Length MOPD (u in [0, 0.98] -> >2.5x compute)
-    if (fullT > 0.005) {
-      const fullPts = plotCurve(
-        box,
-        u => {
-          const base = 0.14 + (p.fullEnd - 0.14) * (1 - Math.exp(-2.3 * u));
-          return clamp(base);
-        },
-        64,
-      );
-      const fullShown = trace(fullPts, fullT);
-      if (fullShown.length >= 2) {
-        g.path(fullShown, P.coral, 3.2, fullT, true, true, 6 * fullT);
-        const tip = fullShown[fullShown.length - 1];
-        g.dot(tip[0], tip[1], 6, P.coral, fullT);
+    // Naive Full-Length MOPD curve (dashed lightCyan/coral): creeps slowly across 0..2.5× and lags!
+    const fullPts: XY[] = Array.from({length: 72}, (_, k) => {
+      const s = k / 71;
+      const u = s * uFullEnd;
+      const v = 0.14 + (bm.fullEnd - 0.14) * (1 - Math.exp(-2.4 * s)) / (1 - Math.exp(-2.4));
+      return [bm.x + u * pw, py + (1 - v) * ph];
+    });
+    const fDrawn = trace(fullPts, fullDraw);
+    if (fDrawn.length >= 2) {
+      g.path(fDrawn, P.lightCyan, 2.8, intro * 0.9, true, true);
+      const tip = fDrawn[fDrawn.length - 1];
+      matteDot(g, tip[0], tip[1], 5, P.coral, intro * ramp(f, 1820, 48), {ring: P.white, ringSt: 1.2});
+      // Vertical gap indicator showing Full-Length still below Expert Ceiling on DeepSWE & ProgramBench.
+      if (i < 2 && fullDraw > 0.85) {
+        const gapA = intro * ease((fullDraw - 0.85) / 0.15);
+        g.line([tip[0], tip[1], tip[0], ceilY], P.coral, 2.0, gapA * 0.88, true);
       }
     }
+  }
 
-    // Panel verdict footer
-    ink(g, p.verdict, px + pw / 2, py + ph - 26, 20, fullT, idx < 2 ? P.coral : P.gold, 'center', 'anchor', 700);
-  });
-
-  // Bottom Row: 3 Key Takeaway Metric Cards (y=706..846)
-  const kpis: readonly [number, string, string, string, string][] = [
-    [654, '10%–15% GPU-Hours', 'Closes ~80%+ of Gap', '前缀阶段高效弥合 80%+ 差距', P.cyan],
-    [1188, '≤ 40% Budget', 'Matches / Surpasses Ceiling', '四成预算内追平或超越专家上限', P.gold],
-    [1668, 'Full-Length >2.5×', 'Still Below Ceiling', '全长蒸馏耗尽 2.5× 仍难触顶', P.coral],
-  ];
-  kpis.forEach(([start, top, mid, zh, c], i) => {
-    const a = ramp(f, start, 36);
-    const x = 112 + i * 575;
-    card(g, [x, 706, 546, 138], c, Math.max(intro * 0.25, a), {
-      glassAlpha: mix(0.08, 0.24, a),
-      glow: 10 * a,
-    });
-    ink(g, top, x + 273, 744, 24, a, c, 'center', 'number', 700);
-    ink(g, mid, x + 273, 780, 22, a, P.white, 'center', 'anchor', 700);
-    ink(g, zh, x + 273, 816, 20, 0.88 * a, P.gloss);
-  });
+  // Bottom clean quantitative callouts (zero boxes, aligned to narration beats!).
+  const c1 = intro * ramp(f, 660, 44);
+  const c2 = intro * ramp(f, 1200, 44);
+  const c3 = intro * ramp(f, 1740, 44);
+  ink(g, '10%–15% GPU-hrs → ~80%+ Gap Closed', 370, 764, 22, c1, P.gold, 'center', 'anchor', 700);
+  ink(g, '≤ 40% Budget → Matches / Surpasses Expert', 960, 764, 22, c2, P.green, 'center', 'anchor', 700);
+  ink(g, '> 2.5× Full-Length → Still Below Ceiling', 1550, 764, 22, c3, P.coral, 'center', 'anchor', 700);
+  ink(g, '相对算力预算 (GPU-Hours) · 专家上限对照', 960, 816, 20, intro * 0.65, P.gloss, 'center', 'gloss');
 }
 
-// ── 3.10 adaptive_mopd_workflow (2081f, stableFrames: [964, 1769]) ──────────
+// ── s10: adaptive_mopd_workflow (2102f, stableFrames=[974, 1787]) ────────────
 export function adaptiveMopdWorkflow(g: Stage, b: Clock) {
   const f = b.frame;
-  const intro = ramp(f, 0, 32);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
+  const intro = b.intro(0.45);
 
-  header(
-    g,
-    'Adaptive Multi-Stage MOPD & Zero-Restart Hot-Swap',
-    '四维实时遥测驱动自适应调度，支持中途热插拔升级专家无需重启',
-    'p. 43 · ADAPTIVE',
-    P.cyan,
-    intro,
-  );
+  const dialsIn = ramp(f, 36, 54);
+  const t1 = ramp(f, 510, 38);
+  const t2 = ramp(f, 630, 38);
+  const t3 = ramp(f, 750, 38);
+  const t4 = ramp(f, 850, 38);
+  const schedT = ramp(f, 1080, 64);
+  const swapT = ramp(f, 1640, 140); // finishes at 1780 < stableFrame 1787!
 
-  // Top Row: 4 Live Telemetry Dials (x=112..1808, y=154..438, width=405, gap=25)
-  const dials: readonly [number, string, string, string, number, string][] = [
-    [480, 'Benchmarks', '各域基准分', '84%', 0.84, P.green],
-    [576, 'Log-Prob Gap', '专家学生差', '-0.048', 0.78, P.cyan],
-    [690, 'Retention Rate', '轨迹留存率', '91%', 0.91, P.gold],
-    [804, 'Token Share', '有效梯度比', 'Balanced', 0.86, P.purple],
+  // Top centered concise heading floating cleanly on pure black.
+  ink(g, 'Adaptive MOPD Workflow', 960, 90, 32, intro, P.white, 'center', 'anchor', 700);
+  ink(g, '四维遥测自适应调度 · 中途热插拔升级专家', 960, 130, 21, intro * 0.65, P.gloss, 'center', 'gloss');
+
+  // ── Top row: 4 minimalist line-art telemetry gauges (zero cards!).
+  const gauges = [
+    {
+      x: 350,
+      en: 'Benchmarks',
+      val: mix(0.62, 0.88, ramp(f, 400, 1400)),
+      txt: (v: number) => `${Math.round(v * 100)}%`,
+      color: P.cyan,
+      active: t1 * (1 - 0.7 * t2) + 0.6 * schedT,
+    },
+    {
+      x: 756,
+      en: 'Log-Prob Gap',
+      val: mix(0.84, 0.24, ramp(f, 420, 1400)),
+      txt: (v: number) => `-${(0.03 + 0.06 * v).toFixed(3)}`,
+      color: P.gold,
+      active: t2 * (1 - 0.7 * t3) + 0.6 * schedT,
+    },
+    {
+      x: 1164,
+      en: 'Retention',
+      val: mix(0.76, 0.94, ramp(f, 440, 1400)),
+      txt: (v: number) => `${Math.round(v * 100)}%`,
+      color: P.green,
+      active: t3 * (1 - 0.7 * t4) + 0.6 * schedT,
+    },
+    {
+      x: 1570,
+      en: 'Token Share',
+      val: mix(0.55, 0.86, ramp(f, 460, 1400)),
+      txt: (v: number) => `${Math.round(v * 100)}%`,
+      color: P.purple,
+      active: t4,
+    },
   ];
-  dials.forEach(([start, en, zh, valTxt, frac, c], i) => {
-    const x = 112 + i * 430;
-    const a = ramp(f, start, 36);
-    const baseA = Math.max(intro * 0.42, a);
-    card(g, [x, 154, 406, 284], c, baseA, {glassAlpha: mix(0.12, 0.24, a), glow: 10 * a});
-    const cx = x + 203;
-    const cy = 256;
-    const liveFrac = frac * baseA * (0.95 + 0.05 * Math.sin(f / 26 + i * 1.3));
-    dial(g, cx, cy, 56, liveFrac, c, baseA, a);
-    ink(g, valTxt, cx, cy, valTxt.length > 6 ? 20 : 24, baseA, P.white, 'center', 'number', 700);
-    // Labels cleanly below dial ticks (256 + 56 + 16 = 328 -> text at 360 & 396)
-    ink(g, en, cx, 360, 23, baseA, c, 'center', 'anchor', 700);
-    ink(g, zh, cx, 398, 21, 0.88 * baseA, P.gloss);
-  });
 
-  // Bottom Left: Closed-Loop Adaptive Scheduler (x=112..910, y=474..844)
-  const schedT = ramp(f, 1020, 44);
-  const actT = ramp(f, 1180, 44);
+  const railY = 564;
+  const railX0 = 200;
+  const railX1 = 1720;
 
-  card(g, [112, 474, 798, 370], P.gold, Math.max(intro * 0.35, schedT), {
-    accent2: P.cyan,
-    glassAlpha: mix(0.10, 0.22, schedT),
-    glow: 8 * schedT,
-  });
-  ink(g, 'Adaptive Closed-Loop Scheduler · 自适应调控闭环', 142, 514, 24, Math.max(intro * 0.5, schedT), P.gold, 'left', 'anchor', 700);
+  for (const gd of gauges) {
+    const a = intro * dialsIn * dimTo(gd.active, 0.36);
+    miniDial(g, gd.x, 266, 52, gd.val, gd.color, a, {main: true});
+    mono(g, gd.txt(gd.val), gd.x, 266, 20, a, P.white, 'center', 700);
+    ink(g, gd.en, gd.x, 344, 22, a, gd.color, 'center', 'anchor', 700);
 
-  // Left trigger box -> 2 right action boxes connected by glowing Bezier rails + packets
-  card(g, [142, 576, 276, 210], P.orange, Math.max(intro * 0.3, schedT), {glassAlpha: 0.24, glow: 8 * schedT, strip: false});
-  ink(g, 'Saturation / Drift', 280, 640, 23, schedT, P.orange, 'center', 'anchor', 700);
-  ink(g, 'Monitor · 饱和漂移监测', 280, 676, 20, 0.9 * schedT, P.white);
-  ink(g, 'Live per-domain alerts', 280, 720, 20, 0.82 * schedT, P.gloss);
-
-  const actions: readonly [string, string, string, number][] = [
-    ['Transition Horizon', '动态切换视界阶段', P.cyan, 564],
-    ['Refresh Mixture', '实时更新领域配比', P.green, 704],
-  ];
-  actions.forEach(([en, zh, c, ay], k) => {
-    const [p0, c1, c2, p1] = sCtlH([422, 680], [526, ay + 52]);
-    g.bezier(p0, c1, c2, p1, c, {st: 2.6, a: 0.85 * actT, t: actT, arrow: true, glow: 8 * actT});
-    packet(g, bezPath(p0, c1, c2, p1, 20), cycle(f, 54, k * 0.5), c, actT, 5);
-    card(g, [532, ay, 348, 104], c, Math.max(schedT * 0.35, actT), {glassAlpha: 0.24, glow: 8 * actT, strip: false});
-    ink(g, en, 706, ay + 38, 23, actT, c, 'center', 'anchor', 700);
-    ink(g, zh, 706, ay + 74, 20, 0.92 * actT, P.white);
-  });
-
-  // Bottom Right: Decoupled Zero-Restart Expert Hot-Swap Dock (x=940..1808, y=474..844)
-  const dockT = ramp(f, 1440, 44);
-  const swapT = ramp(f, 1668, 110);
-
-  card(g, [940, 474, 868, 370], P.green, Math.max(intro * 0.35, dockT), {
-    accent2: P.gold,
-    glassAlpha: mix(0.10, 0.22, dockT),
-    glow: 10 * swapT,
-  });
-  ink(g, 'Zero-Restart Expert Hot-Swap · 零重启专家热插拔', 970, 514, 24, Math.max(intro * 0.5, dockT), P.green, 'left', 'anchor', 700);
-
-  // 4 Decoupled Expert Slots (y=558..668)
-  const slotColors = [P.cyan, P.purple, P.gold, P.blue];
-  for (let s = 0; s < 4; s++) {
-    const sx = 974 + s * 204;
-    const sy = 564;
-    const sw = 184;
-    const sh = 98;
-    if (s !== 2) {
-      card(g, [sx, sy, sw, sh], slotColors[s], dockT, {glassAlpha: 0.24, glow: 6, strip: false});
-      ink(g, `Expert ${s + 1}`, sx + sw / 2, sy + 36, 22, dockT, P.white, 'center', 'anchor', 700);
-      ink(g, 'Active · 在线', sx + sw / 2, sy + 70, 20, 0.82 * dockT, slotColors[s]);
-      g.line([sx + sw / 2, sy + sh + 4, sx + sw / 2, 728], slotColors[s], 2, 0.72 * dockT, true);
-    } else {
-      // Slot 3: smooth hot-swap of v1 -> upgraded v2 without breaking training rail!
-      const oldA = dockT * (1 - swapT);
-      const oldDy = mix(0, -34, swapT);
-      if (oldA > 0.005) {
-        card(g, [sx, sy + oldDy, sw, sh], P.axis, oldA, {glassAlpha: 0.20, glow: 0, strip: false, dashed: true});
-        ink(g, 'Expert 3 v1', sx + sw / 2, sy + oldDy + 36, 21, oldA, P.gloss, 'center', 'anchor', 700);
-        ink(g, 'Retiring', sx + sw / 2, sy + oldDy + 70, 20, 0.8 * oldA, P.gloss);
-      }
-      const newDy = mix(-42, 0, swapT);
-      if (swapT > 0.005) {
-        card(g, [sx, sy + newDy, sw, sh], P.gold, swapT, {accent2: P.green, glassAlpha: 0.34, glow: 14});
-        ink(g, 'Expert 3 v2', sx + sw / 2, sy + newDy + 36, 22, swapT, P.gold, 'center', 'anchor', 700);
-        ink(g, 'Hot-Swapped!', sx + sw / 2, sy + newDy + 70, 20, swapT, P.green, 'center', 'anchor', 700);
-      }
-      g.line([sx + sw / 2, sy + sh + 4, sx + sw / 2, 728], P.gold, 2.6, Math.max(dockT * 0.4, swapT), true, false, false, 8 * swapT);
+    // Subtle telemetry control stem dropping down toward the continuous training rail.
+    g.line([gd.x, 368, gd.x, railY - 18], gd.color, 1.2, a * 0.32, false, false, true);
+    if (schedT > 0.05) {
+      const stemPath: XY[] = [[gd.x, 368], [gd.x, railY - 18]];
+      pulseDot(g, stemPath, cycle(f, 96, gd.x / 1920), gd.color, a * schedT * 0.85, 3.8);
     }
   }
 
-  // Continuous unbroken Student Consolidation Progress Rail (y=734..786)
-  const railW = 804;
-  g.rect([974, 734, railW, 44], P.axis, 1.5, dockT, true);
-  const progFrac = clamp(0.28 + 0.68 * lin(f, 0, b.row.frames));
-  g.gradRect([974, 734, railW * progFrac, 44], P.cyan, P.green, {
-    a: 0.92 * dockT,
-    line: P.white,
-    st: 1.4,
-    glow: 10 * dockT,
+  // ── Center: Unbroken continuous student training rail (NEVER resets!).
+  g.line([railX0, railY, railX1, railY], P.axis, 2.2, intro * 0.45, false, true);
+  // Continuously advancing progress along the unbroken rail.
+  const prog = clamp(0.14 + (f / 2102) * 0.78);
+  const headX = mix(railX0, railX1, prog);
+  g.line([railX0, railY, headX, railY], P.cyan, 4.4, intro, false, true);
+  matteDot(g, headX, railY, 8.5, P.cyan, intro, {ring: P.white, ringSt: 1.8, main: true});
+  ink(g, 'Continuous Student Run', railX0, railY - 30, 22, intro * 0.9, P.cyan, 'left', 'anchor', 700);
+
+  // Mid-run scheduler horizon & weight refresh marker at x = 860.
+  const shiftX = 860;
+  g.line([shiftX, railY - 26, shiftX, railY + 26], P.gold, 2.0, intro * schedT * 0.9);
+  ink(g, 'Horizon + Weight Refresh', shiftX, railY - 46, 20, intro * schedT * 0.92, P.gold, 'center', 'gloss');
+
+  // ── Bottom-right: Decoupled Expert Hot-Swap Slot (Expert v1 → Expert v2 mid-run, zero restart!).
+  const slotX = 1260;
+  const slotW = 240;
+  const slotH = 58;
+  const slotY = 648;
+
+  // Vertical decoupled scoring link connecting slot to unbroken student rail.
+  g.line([slotX, railY + 10, slotX, slotY - 6], P.green, 2.0, intro * mix(0.45, 0.95, swapT), true, true);
+  surround(g, [slotX - slotW / 2 - 8, slotY - 8, slotW + 16, slotH + 16], P.gold, intro * ramp(f, 1460, 48) * 0.75, {
+    st: 1.5,
+    dashed: true,
+    main: true,
   });
-  ink(g, 'Ongoing Consolidation Run · 持续蒸馏不断线 (Zero Restart)', 1376, 808, 21, dockT, P.white, 'center', 'anchor', 700);
+
+  // Old Expert v1 slides cleanly downward & dims as Expert v2 slots in from below-right!
+  const v1Y = mix(slotY, slotY + 114, swapT);
+  const v1A = intro * mix(0.88, 0.24, swapT);
+  matteBox(g, [slotX - slotW / 2, v1Y, slotW, slotH], P.blue, v1A, {
+    line: P.white,
+    st: 1.3,
+    fillAlpha: 0.72,
+    main: false,
+  });
+  ink(g, 'Expert v1', slotX, v1Y + slotH * 0.5, 22, v1A, P.white, 'center', 'anchor', 700);
+
+  if (swapT > 0.005) {
+    const v2X = mix(slotX + 260, slotX, swapT);
+    const v2Y = mix(slotY + 96, slotY, swapT);
+    matteBox(g, [v2X - slotW / 2, v2Y, slotW, slotH], P.green, intro * swapT, {
+      line: P.white,
+      st: 1.6,
+      fillAlpha: 0.86,
+      main: true,
+    });
+    ink(g, 'Expert v2 (Hot-Swap)', v2X, v2Y + slotH * 0.5, 21, intro * swapT, P.bg, 'center', 'anchor', 700);
+  }
+
+  // Quiet decoupled status text along bottom-left (zero boxes, plenty of pure black!).
+  const noRestartA = intro * ramp(f, 1820, 48);
+  ink(g, 'Decoupled Scoring · Zero Restart', 560, 704, 24, noRestartA, P.green, 'center', 'anchor', 700);
+  ink(g, '无需从零重启整轮蒸馏', 560, 740, 20, noRestartA * 0.78, P.gloss, 'center', 'gloss');
 }
 
-// ── 3.11 continuous_rl_distill_flywheel (1751f, stableFrames: [826, 1488]) ───
+// ── s11: continuous_rl_distill_flywheel (1763f, stableFrames=[832, 1498]) ───
 export function continuousRlFlywheel(g: Stage, b: Clock) {
   const f = b.frame;
-  const intro = ramp(f, 0, 32);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
+  const intro = b.intro(0.45);
 
-  header(
-    g,
-    'Continuous Scale-Out ↔ Scale-In Flywheel',
-    '多轮先扩后收飞轮：从 28 专家迈向数百专精轨，周期反哺抬升全局底座',
-    'pp. 30, 39, 43 · FLYWHEEL',
-    P.green,
-    intro,
-  );
+  const outT = ramp(f, 340, 120); // Scale-Out (28 -> Hundreds)
+  const inT = ramp(f, 740, 120); // Scale-In (Adaptive MOPD)
+  const stairT = ramp(f, 1140, 80); // Lifting floor staircase
+  const cyc1 = ramp(f, 1160, 90);
+  const cyc2 = ramp(f, 1340, 90);
+  const cyc3 = ramp(f, 1520, 90);
 
-  const outT = ramp(f, 336, 54);
-  const inT = ramp(f, 696, 54);
-  const cycleT = ramp(f, 1146, 70);
+  // Top centered concise heading floating on pure black.
+  ink(g, 'RL – Distillation Flywheel', 960, 94, 34, intro, P.white, 'center', 'anchor', 700);
+  ink(g, '先扩后收飞轮 · 更强底座反哺下一轮专精', 960, 136, 21, intro * 0.66, P.gloss, 'center', 'gloss');
 
-  // Left-Center Grand Orbital Flywheel Chamber (x=112..1234, y=154..844)
-  card(g, [112, 154, 1122, 690], P.cyan, intro, {accent2: P.green, glassAlpha: 0.12, glow: 6});
+  // ── Left: Iconic minimalist cyclic flywheel on pure black.
+  const cx = 568;
+  const cy = 486;
+  const R = 198;
 
-  const cx = 672;
-  const cy = 506;
-  const rOut = 236;
-  const rIn = 152;
+  // Quiet base circle track.
+  g.path(arc(cx, cy, R, 0, Math.PI * 2, 72), P.axis, 1.4, intro * 0.34, true);
 
-  // 3D Ascending Capability Helix inside the center (subtle depth grid + glowing rising spiral)
-  const cam = makeCam3D({
-    yaw: -0.45 + f * 0.004,
-    pitch: 0.42,
-    dist: 5.8,
-    cx,
-    cy: cy + 10,
-    scale: 430,
-  });
-  drawGrid3D(g, cam, {
-    xRange: [-1.4, 1.4],
-    yRange: [-1.4, 1.4],
-    z: -0.95,
-    stepX: 0.7,
-    stepY: 0.7,
-    color: P.blue,
-    borderColor: P.cyan,
-    a: 0.18 * intro,
-    borderAlpha: 0.36 * intro,
-  });
-  if (cycleT > 0.005) {
-    const helix: Vec3[] = Array.from({length: 72}, (_, k) => {
-      const u = (k / 71) * cycleT;
-      const ang = u * 4.5 * Math.PI;
-      const rad = mix(1.05, 0.72, u);
-      return [rad * Math.cos(ang), rad * Math.sin(ang), mix(-0.85, 0.95, u)];
-    });
-    drawCurve3D(g, cam, helix, P.green, {st: 3.0, a: 0.72 * cycleT, glow: 10 * cycleT});
+  // Upper half arc: Scale-Out (28 → Hundreds of Specialists), gold.
+  const topArc = arc(cx, cy, R, Math.PI * 1.04, Math.PI * 1.96, 48);
+  g.path(trace(topArc, Math.max(0.25, outT)), P.gold, 4.2, intro * dimTo(outT, 0.45), true);
+  // Crisp arrow tip at right of top arc.
+  if (outT > 0.8) {
+    const tip = topArc[topArc.length - 1];
+    g.line([tip[0] - 8, tip[1] - 12, tip[0], tip[1]], P.gold, 3.2, intro);
+    g.line([tip[0] + 10, tip[1] - 10, tip[0], tip[1]], P.gold, 3.2, intro);
   }
 
-  // Outer Scale-Out Ring (left-top half arc)
-  const outArcPts = arc(cx, cy, rOut, Math.PI * 0.58, Math.PI * 1.92, 64);
-  const outShown = trace(outArcPts, Math.max(0.25 * intro, outT));
-  if (outShown.length >= 2) {
-    g.path(outShown, P.cyan, 6.5, Math.max(intro * 0.5, outT), true, false, 12 * outT);
-    for (let k = 0; k < 3; k++) {
-      packet(g, outArcPts, cycle(f, 96, k / 3), P.lightCyan, outT, 6.5);
-    }
+  // Lower half arc: Scale-In (Adaptive MOPD), cyan.
+  const botArc = arc(cx, cy, R, Math.PI * 0.04, Math.PI * 0.96, 48);
+  g.path(trace(botArc, Math.max(0.25, inT)), P.cyan, 4.2, intro * dimTo(inT, 0.45), true);
+  if (inT > 0.8) {
+    const tip = botArc[botArc.length - 1];
+    g.line([tip[0] + 8, tip[1] + 12, tip[0], tip[1]], P.cyan, 3.2, intro);
+    g.line([tip[0] - 10, tip[1] + 10, tip[0], tip[1]], P.cyan, 3.2, intro);
   }
 
-  // Orbiting specialist satellites along outer ring (expanding from 28 toward hundreds)
-  const satColors = [P.cyan, P.green, P.pink, P.orange, P.purple, P.lightCyan, P.magenta];
-  for (let i = 0; i < 14; i++) {
-    const ang = Math.PI * 0.65 + (i / 13) * Math.PI * 1.2 + Math.sin(f / 90 + i) * 0.04;
-    const sx = cx + (rOut + 26) * Math.cos(ang);
-    const sy = cy + (rOut + 26) * Math.sin(ang);
-    const sa = ramp(f, 360 + i * 16, 26);
-    if (sa > 0.005) {
-      g.dot(sx, sy, 6.5, satColors[i % satColors.length], sa, false, 8 * sa);
-      g.dot(sx, sy, 2.5, P.white, sa);
-    }
+  // Outward radiating fan of specialist dots along top-right rim (28 → Hundreds).
+  const nFan = 16;
+  for (let i = 0; i < nFan; i++) {
+    const q = mix(-Math.PI * 0.82, -Math.PI * 0.14, i / (nFan - 1));
+    const rOuter = R + mix(18, 58, outT) * (0.72 + 0.28 * Math.sin(i * 1.7 + f * 0.02));
+    const p0: XY = [cx + R * Math.cos(q), cy + R * Math.sin(q)];
+    const p1: XY = [cx + rOuter * Math.cos(q), cy + rOuter * Math.sin(q)];
+    g.line([p0[0], p0[1], p1[0], p1[1]], P.gold, 1.2, intro * outT * 0.45);
+    matteDot(g, p1[0], p1[1], 4.2, i % 2 === 0 ? P.gold : P.green, intro * outT * 0.92);
   }
 
-  // Inner Scale-In Ring (right-bottom half arc)
-  const inArcPts = arc(cx, cy, rIn, -Math.PI * 0.42, Math.PI * 0.92, 64);
-  const inShown = trace(inArcPts, Math.max(0.15 * intro, inT));
-  if (inShown.length >= 2) {
-    g.path(inShown, P.gold, 6.5, Math.max(intro * 0.35, inT), true, false, 12 * inT);
-    for (let k = 0; k < 3; k++) {
-      packet(g, inArcPts, cycle(f, 88, k / 3), P.gold, inT, 6.5);
-    }
+  // Continuous matte pulses orbiting the flywheel smoothly.
+  for (let k = 0; k < 3; k++) {
+    pulseDot(g, topArc, cycle(f, 110, k / 3), P.gold, intro * outT * 0.9, 5);
+    pulseDot(g, botArc, cycle(f, 110, k / 3 + 0.16), P.cyan, intro * inT * 0.9, 5);
   }
 
-  // Central Unified Checkpoint Core Badge (clean glass card centered in flywheel)
-  card(g, [cx - 126, cy - 52, 252, 104], P.green, Math.max(intro * 0.5, inT), {
-    accent2: P.gold,
-    glassAlpha: 0.34,
-    glow: 14 * Math.max(inT, cycleT),
-  });
-  ink(g, 'Unified Base', cx, cy - 12, 26, Math.max(intro * 0.6, inT), P.white, 'center', 'anchor', 700);
-  ink(g, '统一通用基座检查点', cx, cy + 24, 20, 0.92 * Math.max(intro * 0.6, inT), P.green);
+  // Left unified base hub node & right specialists node.
+  matteDot(g, cx - R, cy, 13, P.cyan, intro, {ring: P.white, ringSt: 2.0, main: true});
+  matteDot(g, cx + R, cy, 13, P.gold, intro, {ring: P.white, ringSt: 2.0, main: true});
+  ink(g, 'Unified Base', cx - R - 20, cy, 22, intro, P.cyan, 'right', 'anchor', 700);
+  ink(g, '28 → 100s', cx, cy - R - 76, 26, intro * outT, P.gold, 'center', 'anchor', 700);
+  ink(g, 'Scale-Out Specialists', cx, cy - R - 44, 20, intro * outT * 0.78, P.gloss, 'center', 'gloss');
+  ink(g, 'Scale-In · Adaptive MOPD', cx, cy + R + 42, 23, intro * inT, P.cyan, 'center', 'anchor', 700);
 
-  // Corner Flywheel Quadrant Labels (generously outside the rings, zero ring overlap!)
-  ink(g, 'SCALE-OUT · 先扩', 148, 210, 26, outT, P.cyan, 'left', 'anchor', 700);
-  ink(g, '28 → Hundreds of Specialists', 148, 244, 21, 0.92 * outT, P.white, 'left');
-  ink(g, '跨多样沙箱并行专精 RL', 148, 276, 20, 0.84 * outT, P.gloss, 'left');
+  // ── Right: Clean minimalist rising staircase (Cycle 1 → Cycle 2 → Cycle 3).
+  const sBox = [1040, 268, 670, 412] as const;
+  const sDim = dimTo(stairT, 0.28);
+  axisL(g, sBox, intro * sDim, {gridY: 4, main: true});
+  ink(g, 'All-Domain Floor', sBox[0], sBox[1] - 26, 22, intro * sDim * 0.88, P.white, 'left', 'anchor', 700);
 
-  ink(g, 'SCALE-IN · 后收', 1200, 740, 26, inT, P.gold, 'right', 'anchor', 700);
-  ink(g, 'Adaptive MOPD Consolidation', 1200, 774, 21, 0.92 * inT, P.white, 'right');
-  ink(g, '跨领域迁移压缩合一', 1200, 806, 20, 0.84 * inT, P.gloss, 'right');
-
-  ink(g, 'Next RL Cycle · 反哺下一轮', 1200, 210, 24, cycleT, P.green, 'right', 'anchor', 700);
-  ink(g, 'Fresh starting point every cycle', 1200, 244, 20, 0.88 * cycleT, P.gloss, 'right');
-
-  // Right Column: Rising Floor Staircase across Cycles (x=1266..1808, y=154..844)
-  card(g, [1266, 154, 542, 690], P.green, Math.max(intro * 0.38, cycleT), {
-    accent2: P.gold,
-    glassAlpha: mix(0.10, 0.22, cycleT),
-    glow: 10 * cycleT,
-  });
-  ink(g, 'Lifting Every Domain Floor', 1537, 198, 25, Math.max(intro * 0.55, cycleT), P.white, 'center', 'anchor', 700);
-  ink(g, '每一轮飞轮同步抬升全域能力底线', 1537, 232, 20, 0.86 * Math.max(intro * 0.55, cycleT), P.gloss);
-
-  // Three rising cycle floor bars (bottom baseline y=680)
-  const cycles: readonly [string, string, number, string, number][] = [
-    ['Cycle I', '28 Experts', 176, P.cyan, 1180],
-    ['Cycle II', '50+ Experts', 274, P.gold, 1340],
-    ['Cycle III', '100+ Experts', 372, P.green, 1500],
+  const steps = [
+    {label: 'Cycle 1', x: 1090, w: 160, h: 124, color: P.blue, t: cyc1},
+    {label: 'Cycle 2', x: 1295, w: 160, h: 232, color: P.cyan, t: cyc2},
+    {label: 'Cycle 3', x: 1500, w: 160, h: 344, color: P.green, t: cyc3},
   ];
-  const baseY = 696;
-  g.line([1306, baseY, 1768, baseY], P.axis, 2, Math.max(intro * 0.45, cycleT));
-  cycles.forEach(([lbl, sub, h, c, startF], i) => {
-    const ca = ramp(f, startF, 48);
-    const bx = 1326 + i * 148;
-    const bw = 116;
-    const bh = h * Math.max(0.06, ca);
-    g.gradRect([bx, baseY - bh, bw, bh], c, P.blue, {
-      dir: 'y',
-      a: 0.88 * ca,
-      line: P.white,
-      st: 1.4,
-      glow: 10 * ca,
-    });
-    ink(g, lbl, bx + bw / 2, baseY + 28, 21, Math.max(cycleT * 0.45, ca), c, 'center', 'anchor', 700);
-    ink(g, sub, bx + bw / 2, baseY + 58, 20, 0.88 * ca, P.gloss, 'center', 'number');
-  });
+  const baseY = sBox[1] + sBox[3];
 
-  // Rising trajectory arrow above bars
-  if (cycleT > 0.2) {
-    const arrA = clamp((cycleT - 0.2) / 0.5);
-    g.line([1370, 482, 1694, 294], P.gold, 3.2, arrA, true, false, false, 10 * arrA);
-    ink(g, 'Floor Rises Cycle After Cycle · 螺旋持续跃升', 1537, 804, 21, arrA, P.gold, 'center', 'anchor', 700);
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i];
+    const hh = st.h * Math.max(0.08, st.t);
+    const a = intro * sDim * dimTo(st.t, 0.35);
+    matteBox(g, [st.x, baseY - hh, st.w, hh], st.color, a, {
+      line: P.white,
+      st: 1.5,
+      fillAlpha: 0.82,
+      main: true,
+    });
+    ink(g, st.label, st.x + st.w * 0.5, baseY + 30, 22, a, P.white, 'center', 'anchor', 700);
+    // Dashed floor line extending from top of step to show rising capability floor.
+    if (st.t > 0.3 && i < steps.length - 1) {
+      const next = steps[i + 1];
+      g.line([st.x + st.w, baseY - hh, next.x, baseY - hh], st.color, 1.4, a * 0.72, false, false, true);
+    }
+  }
+
+  // Smooth upward trend arrow floating above the rising staircase.
+  if (cyc2 > 0.1) {
+    g.line([1160, baseY - 160, 1590, baseY - 376], P.gold, 2.6, intro * cyc2 * 0.9, true);
+    ink(g, '每轮抬升全领域能力底座', 1375, baseY + 72, 20, intro * cyc2 * 0.78, P.gloss, 'center', 'gloss');
   }
 }
 
-// ── 3.12 algorithms_to_forge_infra_bridge (1890f, stableFrames: [898, 1606]) ─
+// ── s12: algorithms_to_forge_infra_bridge (1745f, stableFrames=[829, 1483]) ─
+// Pure causal engineering evolution into Forge (zero meta-transition text).
 export function algorithmsToForgeBridge(g: Stage, b: Clock) {
   const f = b.frame;
-  const intro = ramp(f, 0, 32);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
+  const intro = b.intro(0.45);
 
-  header(
-    g,
-    'When Algorithmic Scale Breaks Conventional RL Stacks',
-    '2.74T 权重 + 百万程有状态沙箱 + 40+ MOPD 专家 → 引出第四幕 Forge 底座',
-    'pp. 43–44 · BRIDGE',
-    P.coral,
-    intro,
-  );
+  const slabIn = ramp(f, 462, 110); // 2.74T model slab
+  const trajIn = ramp(f, 690, 110); // 1M stateful sandboxes
+  const expIn = ramp(f, 890, 110); // >40 vertical MOPD experts
+  const collideT = ramp(f, 1080, 140); // hits naive sync RL barrier & fractures
+  const forgeIn = ramp(f, 1340, 140); // barrier opens → Forge stack emerges! (done at 1480 < 1483!)
 
-  const w1 = ramp(f, 534, 38);
-  const w2 = ramp(f, 714, 38);
-  const w3 = ramp(f, 936, 38);
-  const overloadT = ramp(f, 318, 48);
-  const surgeT = ramp(f, 1140, 80);
-  const forgeT = ramp(f, 1392, 64);
-  const act4T = ramp(f, 1722, 46);
+  // ── Left: The 3 massive physical workloads pushing rightward (x = 180..720).
+  const leftX = 190;
+  const barrierX = 1140;
 
-  // Top Row: 3 Massive Physical Workload Pillars (x=112..1808, y=154..316, width=546, gap=29)
-  const loads: readonly [number, string, string, string, string][] = [
-    [w1, '2.74T Policy Weights', '2.74T 参数每步热更新', 'Mutating across heterogeneous clusters', P.cyan],
-    [w2, '1M-Token Sandboxes', '数千并发百万词元沙箱', 'Long-horizon stateful multi-turn rollouts', P.purple],
-    [w3, '>40 MOPD Experts', '同时挂接 40+ 垂直专家', 'Skewed parallel prefill scoring load', P.gold],
-  ];
-  loads.forEach(([a, en, zh, sub, c], i) => {
-    const x = 112 + i * 575;
-    const baseA = Math.max(intro * 0.4, a);
-    card(g, [x, 154, 546, 162], c, baseA, {glassAlpha: mix(0.12, 0.28, a), glow: 12 * a});
-    ink(g, en, x + 273, 200, 26, baseA, c, 'center', 'anchor', 700);
-    ink(g, zh, x + 273, 238, 22, 0.94 * baseA, P.white);
-    ink(g, sub, x + 273, 278, 20, 0.84 * a, P.gloss);
+  // 1) Crisp 2.74T Weight Slab (y = 204..294)
+  const slabPush = mix(0, 110, slabIn * (1 - 0.35 * forgeIn));
+  const slabX = leftX + slabPush;
+  matteBox(g, [slabX, 204, 340, 88], P.cyan, intro * Math.max(0.26, slabIn), {
+    line: P.white,
+    st: 1.8,
+    fillAlpha: 0.80,
+    main: true,
+  });
+  mono(g, '2.74T', slabX + 170, 238, 32, intro * Math.max(0.3, slabIn), P.bg, 'center', 700);
+  ink(g, 'Live Mutating Weights', slabX + 170, 272, 20, intro * Math.max(0.3, slabIn), P.bg, 'center', 'anchor', 700);
 
-    // Vertical load Zoom Ribbon descending onto the bottom infrastructure layer
-    const rx0 = x + 210;
-    const rx1 = x + 336;
-    const dstX0 = i < 2 ? 250 + i * 260 : 1290;
-    const dstX1 = dstX0 + 126;
-    const ribA = i < 2 ? Math.max(intro * 0.3, a) : Math.max(a * 0.5, forgeT);
-    if (ribA > 0.005) {
-      g.zoomRibbon([rx0, rx1, 320], [dstX0, dstX1, 438], c, {
-        fill2: i < 2 ? P.coral : P.gold,
-        line: c,
-        st: 1.6,
-        a: ribA,
-        fillAlpha: 0.24,
-        t: ribA,
-        glow: 6,
+  // 2) Branching 1M Stateful Sandbox Trajectories (y = 396..524)
+  const trajBaseX = leftX + mix(0, 80, trajIn * (1 - 0.35 * forgeIn));
+  const trajA = intro * Math.max(0.24, trajIn);
+  for (let k = -2; k <= 2; k++) {
+    const p0: XY = [trajBaseX, 460];
+    const p1: XY = [trajBaseX + 360, 460 + k * 28];
+    const [s0, c1, c2, s3] = sCtlH(p0, p1);
+    g.bezier(s0, c1, c2, s3, P.gold, {st: 2.0, a: trajA * 0.85, main: k === -2 || k === 2});
+    if (trajIn > 0.3) {
+      pulseDot(g, bezPath(s0, c1, c2, s3, 20), cycle(f, 88, (k + 2) * 0.19), P.gold, trajA, 4);
+    }
+  }
+  ink(g, '1M-Token Stateful Sandboxes', trajBaseX + 180, 368, 22, trajA, P.gold, 'center', 'anchor', 700);
+
+  // 3) >40 Vertical-Domain Expert Silhouettes (8 × 5 crisp matte grid, y = 606..718)
+  const expBaseX = leftX + mix(0, 80, expIn * (1 - 0.35 * forgeIn));
+  const expA = intro * Math.max(0.24, expIn);
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 8; c++) {
+      const ex = expBaseX + c * 42;
+      const ey = 610 + r * 22;
+      matteBox(g, [ex, ey, 28, 14], (r + c) % 3 === 0 ? P.green : P.purple, expA * 0.86, {
+        line: P.white,
+        st: 0.9,
+        fillAlpha: 0.84,
+        main: r === 4 && c === 0,
       });
     }
-  });
+  }
+  ink(g, '> 40 MOPD Experts', expBaseX + 164, 582, 22, expA, P.green, 'center', 'anchor', 700);
 
-  // Bottom Left: Conventional Sync RL Stack Breaking Under Load (x=112..930, y=444..844)
-  const leftDim = mix(1, 0.52, forgeT);
-  card(g, [112, 444, 818, 400], P.coral, Math.max(intro * 0.45, overloadT) * leftDim, {
-    accent2: P.orange,
-    glassAlpha: 0.22,
-    glow: 12 * Math.max(overloadT, surgeT) * leftDim,
-    dashed: true,
-  });
-  ink(g, 'Conventional Sync RL Stack · 传统同步框架过载', 142, 488, 24, Math.max(intro * 0.6, overloadT) * leftDim, P.coral, 'left', 'anchor', 700);
-
-  const stressBars: readonly [string, string, number, number][] = [
-    ['HBM Memory Wall · 显存墙告警', '98%', 0.98, 554],
-    ['3T Weight Sync Stall · 权重同步阻塞', '94%', 0.94, 650],
-    ['Long-Tail Stragglers · 长尾拉低吞吐', '96%', 0.96, 746],
-  ];
-  stressBars.forEach(([lbl, pct, val, sy], i) => {
-    const ba = ramp(f, 380 + i * 160, 44);
-    const fillFrac = val * clamp(0.45 + 0.55 * Math.max(ba, surgeT));
-    ink(g, lbl, 142, sy, 21, ba * leftDim, P.white, 'left', 'anchor', 700);
-    ink(g, pct, 898, sy, 21, ba * leftDim, P.coral, 'right', 'number', 700);
-    g.rect([142, sy + 20, 756, 30], P.axis, 1.3, 0.65 * ba * leftDim);
-    g.gradRect([142, sy + 20, 756 * fillFrac, 30], P.orange, P.coral, {
-      a: 0.9 * ba * leftDim,
-      line: P.coral,
-      st: 1.2,
-      glow: 10 * surgeT * leftDim,
-    });
-  });
-
-  // Bottom Right: Luminous Gateway to Act 4 — FORGE Post-Training Stack (x=964..1808, y=444..844)
-  const forgeBase = Math.max(intro * 0.25, forgeT);
-  card(g, [964, 444, 844, 400], P.gold, forgeBase, {
-    accent2: P.cyan,
-    glassAlpha: mix(0.08, 0.30, forgeT),
-    glow: 18 * forgeT,
-  });
-
-  // Glowing horizontal architectural rails inside Forge gateway
-  if (forgeT > 0.005) {
-    for (let r = 0; r < 3; r++) {
-      const ry = 490 + r * 140;
-      g.line([994, ry, 1778, ry], P.cyan, 1.2, 0.25 * forgeT, false, false, true);
+  // Connecting pressure streams from the 3 workloads into the barrier (or smoothly through into Forge!).
+  const streamTargetX = mix(barrierX - 18, 1216, forgeIn);
+  for (const [sy, ty, colLine] of [
+    [248, 276, P.cyan],
+    [460, 460, P.gold],
+    [662, 644, P.green],
+  ] as const) {
+    const p0: XY = [leftX + 465, sy];
+    const p1: XY = [streamTargetX, ty];
+    const [s0, c1, c2, s3] = sCtlH(p0, p1);
+    g.bezier(s0, c1, c2, s3, colLine, {st: 2.2, a: intro * mix(0.45, 0.88, forgeIn), arrow: true, main: false});
+    if (forgeIn > 0.25) {
+      pulseDot(g, bezPath(s0, c1, c2, s3, 20), cycle(f, 74, sy / 900), colLine, intro * forgeIn, 4.8);
     }
   }
 
-  ink(g, 'FORGE', 1386, 530, 52, forgeT, P.gold, 'center', 'anchor', 700);
-  ink(g, 'Dedicated Post-Training Infrastructure Stack', 1386, 584, 24, forgeT, P.white, 'center', 'anchor', 700);
-  ink(g, '专为 2.74T 参数、百万程沙箱与 40+ 专家打造的底层引擎', 1386, 620, 21, 0.9 * forgeT, P.lightCyan);
+  // ── Center: Naive Synchronous RL Barrier (collides → fractures cleanly → dissolves as Forge opens!).
+  const barrierVis = intro * (1 - forgeIn);
+  if (barrierVis > 0.005) {
+    // Smooth dual-layer crossfade: neutral white/axis → coral fracture segments (zero hard cut!).
+    const baseLayer = barrierVis * (1 - collideT);
+    const fractureLayer = barrierVis * collideT;
+    if (baseLayer > 0.005) {
+      g.line([barrierX, 188, barrierX, 742], P.white, 2.6, baseLayer * 0.78, false, true, true);
+    }
+    if (fractureLayer > 0.005) {
+      // Fractured coral barrier segments bending outward under workload stress.
+      g.line([barrierX, 188, barrierX + 18 * collideT, 344], P.coral, 3.2, fractureLayer, false, true);
+      g.line([barrierX - 16 * collideT, 376, barrierX + 22 * collideT, 540], P.coral, 3.2, fractureLayer, false, true);
+      g.line([barrierX - 14 * collideT, 574, barrierX + 16 * collideT, 742], P.coral, 3.2, fractureLayer, false, true);
+      ink(g, 'Memory · Comms · Tail Latency', barrierX, 780, 21, fractureLayer, P.coral, 'center', 'gloss');
+    }
+    ink(g, 'Sync RL Barrier', barrierX, 152, 23, baseLayer * 0.9, P.gloss, 'center', 'anchor', 700);
+    ink(g, 'Sync RL Barrier', barrierX, 152, 23, fractureLayer * 0.95, P.coral, 'center', 'anchor', 700);
+    ink(g, '传统同步框架过载', barrierX, 118, 20, fractureLayer * 0.78, P.coral, 'center', 'gloss');
+  }
 
-  // Three crisp preview badges for Act 4 Forge capabilities (y=658..738)
-  const previews: readonly [string, string][] = [
-    ['Predictive Rollout', P.cyan],
-    ['Delta Hot-Swap', P.gold],
-    ['Tree-MSA & AFlow', P.green],
-  ];
-  previews.forEach(([lbl, c], i) => {
-    const bx = 994 + i * 268;
-    const pa = ramp(f, 1520 + i * 50, 32);
-    if (pa <= 0.005) return;
-    card(g, [bx, 662, 248, 66], c, pa, {glassAlpha: 0.26, glow: 8, strip: false});
-    ink(g, lbl, bx + 124, 695, 21, pa, P.white, 'center', 'anchor', 700);
-  });
+  // ── Right: Forge Dedicated Post-Training Stack emerging smoothly on pure black!
+  if (forgeIn > 0.005) {
+    const fx = 1226;
+    const fw = 504;
+    const layers = [
+      {y: 224, h: 104, name: 'Streaming Weight Sync', color: P.cyan},
+      {y: 408, h: 104, name: 'Async Rollout Sandboxes', color: P.gold},
+      {y: 592, h: 104, name: 'Decoupled 40+ Expert Prefill', color: P.green},
+    ];
+    ink(g, 'Forge', fx + fw * 0.5, 134, 46, intro * forgeIn, P.white, 'center', 'anchor', 700);
+    ink(g, 'Dedicated Post-Training Stack · 后训练底座', fx + fw * 0.5, 180, 20, intro * forgeIn * 0.74, P.gloss, 'center', 'gloss');
 
-  // Luminous Next: Act 4 transition callout (y=762..822)
-  if (act4T > 0.005) {
-    g.gradRect([1136, 762, 500, 56], P.cyan, P.gold, {
-      a: 0.34 * act4T,
-      line: P.gold,
-      st: 1.8,
-      glow: 14 * act4T,
-    });
-    check(g, 1172, 790, 20, P.gold, act4T);
-    ink(g, 'Next: Act 4 · Forge Infrastructure →', 1396, 790, 24, act4T, P.white, 'center', 'anchor', 700);
+    for (let i = 0; i < layers.length; i++) {
+      const ly = layers[i];
+      const slideX = mix(fx + 56, fx, forgeIn);
+      matteBox(g, [slideX, ly.y, fw, ly.h], ly.color, intro * forgeIn, {
+        line: P.white,
+        st: 1.6,
+        fillAlpha: 0.78,
+        main: true,
+      });
+      ink(g, ly.name, slideX + fw * 0.5, ly.y + ly.h * 0.5, 23, intro * forgeIn, P.bg, 'center', 'anchor', 700);
+    }
+    braceH(g, fx, fx + fw, 728, 1, P.white, intro * forgeIn * 0.65, {depth: 14, st: 1.4});
+    ink(g, 'Built from the ground up for trillion-scale RL', fx + fw * 0.5, 774, 21, intro * forgeIn * 0.82, P.gloss, 'center', 'gloss');
   }
 }

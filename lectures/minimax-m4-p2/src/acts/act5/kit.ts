@@ -1,4 +1,5 @@
-// Act 5 · Cinema v3 kit. Every coordinate is a 1080p pixel; every motion is a float ease.
+// Act 5 · Pure 3Blue1Brown (Compression is Intelligence, 2026) matte vector kit.
+// Strict visual laws: glow = 0 ALWAYS, zero slide headers, zero glass cards, 55-75% velvet #000000 black.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -14,12 +15,16 @@ export const ramp = (f: number, start: number, len = 30) => ease((f - start) / l
 export const down = (f: number, end: number, len = 26) => 1 - ease((f - (end - len)) / len);
 export const span = (f: number, start: number, end: number) => ease((f - start) / Math.max(1, end - start));
 export const lin = (f: number, start: number, len: number) => clamp((f - start) / len);
-export const dimTo = (active: number, low = 0.28) => mix(low, 1, clamp(active));
+export const dimTo = (active: number, low = 0.26) => mix(low, 1, clamp(active));
 export const cycle = (frame: number, period: number, offset = 0) => ((frame / period + offset) % 1 + 1) % 1;
+
+/** Smooth spotlight window: ramps to 1 during [s0, s1], settles back to 0 during [e0, e1]. */
+export const spotWin = (f: number, s0: number, s1: number, e0: number, e1: number) =>
+  clamp(span(f, s0, s1) * (1 - span(f, e0, e1)));
 
 const HAN = /\p{Script=Han}/u;
 
-/** Bilingual label: Latin Modern for Latin, Noto Serif SC for Han; Han glyphs rise in. */
+/** Crisp 3B1B label: Latin Modern for Latin, Noto Serif SC for Han; Han glyphs rise in. */
 export function ink(
   g: Stage,
   s: string,
@@ -43,7 +48,7 @@ export function ink(
   });
 }
 
-/** Monospace digits / identifiers. */
+/** Monospace numerals / compact identifiers. */
 export function mono(
   g: Stage,
   s: string,
@@ -58,7 +63,7 @@ export function mono(
   g.text(s, x, y, size, 'number', {a: clamp(a), color, align, font: 'mono'});
 }
 
-/** LaTeX with 3B1B Write animation (stroke-then-fill, zero static floor). */
+/** Crisp LaTeX formula with 3B1B Write animation (glow strictly 0). */
 export function tex(
   g: Stage,
   latex: string,
@@ -70,7 +75,6 @@ export function tex(
     write = 1,
     color = P.white as Ink,
     align = 'center' as 'left' | 'center' | 'right',
-    glow = 0,
     role = 'formula' as TextRole,
   } = {},
 ) {
@@ -80,104 +84,148 @@ export function tex(
     write: clamp(write),
     color,
     align,
-    glow: write >= 1 ? glow : 0,
   });
 }
 
 export const texW = (latex: string, size: number) => measureTex(latex, size).width;
 export const col = (c: Ink, s: string) => `\\textcolor{${c}}{${s}}`;
 
-// ── Act 5 consistent top header ─────────────────────────────────────────────
-export function header(g: Stage, title: string, zh: string, a: number) {
+/** Quiet empirical figure/table citation (18px, alpha 0.42, P.gloss, ZERO border). */
+export function cite(g: Stage, label: string, x: number, y: number, a: number, align: 'left' | 'center' | 'right' = 'right') {
   if (a <= 0.002) return;
-  ink(g, title, 140, 64, 32, a, P.white, 'left', 'anchor', 700);
-  ink(g, zh, 1780, 64, 24, a, P.gloss, 'right', 'gloss', 400);
-  g.line([140, 94, 1780, 94], P.axis, 1.4, a * 0.55);
+  g.text(label, x, y, 18, 'source', {a: clamp(a * 0.42), color: P.gloss, align, font: 'math'});
 }
 
-// ── Dark-tinted Cinema v3 glass card (high contrast for bold white ink) ─────
-export function glassBox(
+// ── Matte 3B1B Data Primitives (ZERO glow, ZERO gradient sheen) ─────────────
+export function rectPts([x, y, w, h]: Bounds): XY[] {
+  return [
+    [x, y],
+    [x + w, y],
+    [x + w, y + h],
+    [x, y + h],
+  ];
+}
+
+/** Crisp flat matte rectangle (data bar, KV block, matrix cell, token tile, node). */
+export function matteRect(
   g: Stage,
-  [x, y, w, h]: Bounds,
-  color: Ink,
+  box: Bounds,
+  fill: Ink | undefined,
   a: number,
-  {fillA = 0.36, glow = 0, st = 1.8, dashed = false, main = true} = {},
+  {
+    fillA = 0.84,
+    line = P.white as Ink | undefined,
+    st = 1.25,
+    main = true,
+  } = {},
 ) {
-  if (a <= 0.002) return;
-  g.gradRect([x, y, w, h], color, P.bg, {
-    dir: 'y',
-    a: clamp(a * fillA),
-    line: color,
-    st: 0,
+  if (a <= 0.002 || box[2] <= 0 || box[3] <= 0) return;
+  g.poly(rectPts(box), {
+    fill,
+    fillAlpha: clamp(fillA),
+    line,
+    st: line ? st : 0,
+    a: clamp(a),
     main,
   });
-  g.rect([x, y, w, h], color, st, clamp(a), main, dashed, glow);
 }
 
-/** Dual-layer smooth cross-fading glass card (never uses threshold color ternaries). */
-export function glassMorph(
+/** Smooth dual-layer cross-fading matte rectangle (zero threshold ternaries -> zero hard cuts). */
+export function matteMorph(
   g: Stage,
   box: Bounds,
   c0: Ink,
   c1: Ink,
   t: number,
   a: number,
-  {fillA = 0.36, glow0 = 0, glow1 = 8, st = 1.8, main = true} = {},
+  {fillA = 0.84, line = P.white as Ink, st = 1.25, main = true} = {},
 ) {
   const u = clamp(t);
-  if (a * (1 - u) > 0.004) glassBox(g, box, c0, a * (1 - u), {fillA, glow: glow0, st, main});
-  if (a * u > 0.004) glassBox(g, box, c1, a * u, {fillA, glow: glow1, st, main});
+  if (a * (1 - u) > 0.004) matteRect(g, box, c0, a * (1 - u), {fillA, line, st, main});
+  if (a * u > 0.004) matteRect(g, box, c1, a * u, {fillA, line, st, main});
 }
 
-/** Generously padded single- or two-line glowing glass pill. */
-export function pill(
+/** Thin 1.5px Manim SurroundingRectangle spotlighting one key cell, group, or term (fill: none). */
+export function surroundRect(
   g: Stage,
-  [x, y, w, h]: Bounds,
+  box: Bounds,
   color: Ink,
-  label: string,
   a: number,
-  {
-    sub = '',
-    size = 22,
-    subSize = 20,
-    textColor = P.white as Ink,
-    subColor = P.gloss as Ink,
-    fillA = 0.38,
-    glow = 0,
-    st = 1.7,
-    dashed = false,
-    main = true,
-  } = {},
+  {st = 1.6, dashed = false, main = false} = {},
 ) {
   if (a <= 0.002) return;
-  glassBox(g, [x, y, w, h], color, a, {fillA, glow, st, dashed, main});
-  if (sub) {
-    ink(g, label, x + w / 2, y + h * 0.34, size, a, textColor, 'center', 'anchor', 700);
-    ink(g, sub, x + w / 2, y + h * 0.72, subSize, a, subColor, 'center', 'gloss', 400);
-  } else {
-    ink(g, label, x + w / 2, y + h / 2, size, a, textColor, 'center', 'anchor', 700);
+  g.rect(box, color, st, clamp(a), main, dashed);
+}
+
+/** Quiet 3B1B horizontal grid hairlines directly on #000000 (like p1_10.png & p2_10.png). */
+export function hGrid(
+  g: Stage,
+  x0: number,
+  x1: number,
+  ys: readonly number[],
+  a: number,
+  {color = P.axis as Ink, st = 1.0, alpha = 0.28, main = false} = {},
+) {
+  if (a <= 0.002) return;
+  for (const y of ys) {
+    g.line([x0, y, x1, y], color, st, clamp(a * alpha), false, main);
   }
 }
 
-/** Glowing KPI monument tile with hero number + English & Chinese labels. */
-export function metricTile(
+/** Crisp 3B1B circular matte pie gauge (inspired by p1_10.png bottom row). */
+export function pieGauge(
   g: Stage,
-  [x, y, w, h]: Bounds,
-  num: string,
-  en: string,
-  zh: string,
-  color: Ink,
+  cx: number,
+  cy: number,
+  r: number,
+  frac: number,
+  fill: Ink,
   a: number,
-  glow = 10,
+  {ring = P.white as Ink, bgA = 0.16, fillA = 0.85, main = false} = {},
 ) {
-  if (a <= 0.002) return;
-  glassBox(g, [x, y, w, h], color, a, {fillA: 0.4, glow, st: 2.2, main: true});
-  ink(g, num, x + w / 2, y + h * 0.34, 42, a, color, 'center', 'number', 700);
-  ink(g, en, x + w / 2, y + h * 0.66, 22, a, P.white, 'center', 'anchor', 700);
-  ink(g, zh, x + w / 2, y + h * 0.86, 20, a, P.gloss, 'center', 'gloss', 400);
+  if (a <= 0.002 || r <= 0) return;
+  const full = arc(cx, cy, r, 0, Math.PI * 2, 36);
+  g.poly(full, {fill: P.axis, fillAlpha: bgA, line: ring, st: 1.2, a: clamp(a), main});
+  const f = clamp(frac);
+  if (f > 0.005) {
+    const segs = Math.max(4, Math.ceil(36 * f));
+    const wedge: XY[] = [[cx, cy], ...arc(cx, cy, r - 0.8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f, segs)];
+    g.poly(wedge, {fill, fillAlpha: fillA, a: clamp(a), main: false});
+  }
 }
 
-// ── Geometry & Curves ───────────────────────────────────────────────────────
+/** Crisp Manim-style curly brace spanning [x0, x1] at baseline y (dir: 1 opens down, -1 opens up). */
+export function hBrace(
+  g: Stage,
+  x0: number,
+  x1: number,
+  y: number,
+  dir: 1 | -1,
+  color: Ink,
+  a: number,
+  depth = 14,
+) {
+  if (a <= 0.002 || x1 - x0 < 20) return;
+  const xm = (x0 + x1) * 0.5;
+  const d = dir * depth;
+  const r = Math.min(18, (x1 - x0) * 0.18);
+  const p: XY[] = [
+    [x0, y],
+    [x0 + r * 0.25, y + d * 0.45],
+    [x0 + r, y + d * 0.5],
+    [xm - r, y + d * 0.5],
+    [xm - r * 0.25, y + d * 0.58],
+    [xm, y + d],
+    [xm + r * 0.25, y + d * 0.58],
+    [xm + r, y + d * 0.5],
+    [x1 - r, y + d * 0.5],
+    [x1 - r * 0.25, y + d * 0.45],
+    [x1, y],
+  ];
+  g.path(p, color, 1.5, clamp(a));
+}
+
+// ── Geometry & Curves (100% continuous float, ZERO glow) ────────────────────
 export function arc(cx: number, cy: number, r: number, a0: number, a1: number, n = 48): XY[] {
   return Array.from({length: n + 1}, (_, i) => {
     const q = mix(a0, a1, i / n);
@@ -231,25 +279,18 @@ export function vPath(p0: XY, p1: XY, n = 28): XY[] {
   return bezPts(p0, [p0[0], ym], [p1[0], ym], p1, n);
 }
 
-/** Travelling luminous packet with short afterimage. */
-export function packet(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 6.5) {
+/** Crisp matte travelling data dot (zero glow, zero blurred halo). */
+export function mattePulse(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5.2) {
   if (a <= 0.002 || u <= 0 || u >= 1) return;
-  for (const [lag, rad, op] of [
-    [0.05, 0.55, 0.28],
-    [0.025, 0.78, 0.5],
-    [0, 1, 1],
-  ]) {
-    const t = u - lag;
-    const env = clamp(t / 0.06) * clamp((1 - u) / 0.06) * a;
-    if (env <= 0.002) continue;
-    const [x, y] = along(path, t);
-    g.dot(x, y, r * rad, color, env * op);
-    if (!lag) g.dot(x, y, r * 0.38, P.white, env);
-  }
+  const env = clamp(u / 0.08) * clamp((1 - u) / 0.08) * a;
+  if (env <= 0.002) return;
+  const [x, y] = along(path, u);
+  g.dot(x, y, r, color, clamp(env));
+  g.dot(x, y, r * 0.36, P.white, clamp(env));
 }
 
-/** Looping packet stream along a sampled path. */
-export function stream(
+/** Looping stream of crisp matte dots along a curve. */
+export function matteStream(
   g: Stage,
   f: number,
   start: number,
@@ -258,98 +299,13 @@ export function stream(
   count: number,
   color: Ink,
   a: number,
-  r = 6,
+  r = 5.0,
 ) {
   if (f < start || a <= 0.002) return;
   const env = clamp((f - start) / 24) * a;
   for (let k = 0; k < count; k++) {
     const age = f - start - (k * period) / count;
     if (age < 0) continue;
-    packet(g, path, cycle(age, period), color, env, r);
+    mattePulse(g, path, cycle(age, period), color, env, r);
   }
-}
-
-/** Segmented gradient interval bar (dividers never slice labels). */
-export function intervals(
-  g: Stage,
-  [x, y, w, h]: Bounds,
-  n: number,
-  a: number,
-  {
-    c1 = P.blue as Ink,
-    c2 = P.cyan as Ink,
-    hi1 = P.cyan as Ink,
-    hi2 = P.green as Ink,
-    base = 0.34,
-    lit = ((_: number) => 0) as (i: number) => number,
-    glow = 10,
-    edge = P.white as Ink,
-  } = {},
-) {
-  if (a <= 0.002) return;
-  const cw = w / n;
-  g.gradRect([x, y, w, h], c1, c2, {a: clamp(a * base), line: edge, st: 1.25});
-  for (let i = 1; i < n; i++) g.line([x + i * cw, y, x + i * cw, y + h], edge, 1, 0.48 * a);
-  for (let i = 0; i < n; i++) {
-    const l = clamp(lit(i));
-    if (l > 0.01) {
-      g.gradRect([x + i * cw, y, cw, h], hi1, hi2, {
-        a: clamp(a * l),
-        line: P.white,
-        st: 1.4,
-        glow: glow * l,
-      });
-    }
-  }
-}
-
-/** Circular progress dial with tick ring & glowing sweep. */
-export function dial(g: Stage, cx: number, cy: number, r: number, t: number, color: Ink, a: number, lit: number) {
-  if (a <= 0.002) return;
-  g.path(arc(cx, cy, r, 0, 2 * Math.PI, 72), P.axis, 5, 0.7 * a, true);
-  for (let i = 0; i < 24; i++) {
-    const q = -Math.PI / 2 + (i * Math.PI) / 12;
-    const r0 = r + 7;
-    const r1 = r + (i % 6 ? 12 : 17);
-    g.line(
-      [cx + r0 * Math.cos(q), cy + r0 * Math.sin(q), cx + r1 * Math.cos(q), cy + r1 * Math.sin(q)],
-      P.gloss,
-      1.5,
-      0.5 * a,
-    );
-  }
-  if (t > 0.002) {
-    const q1 = -Math.PI / 2 + 2 * Math.PI * 0.9 * clamp(t);
-    g.path(arc(cx, cy, r, -Math.PI / 2, q1, 64), color, 7.5, a * mix(0.58, 1, lit), true, false, 12 * lit);
-    g.dot(cx + r * Math.cos(q1), cy + r * Math.sin(q1), 8.5, color, a, true, 10 * lit);
-    g.dot(cx + r * Math.cos(q1), cy + r * Math.sin(q1), 3.2, P.white, a);
-  }
-}
-
-/** Small glowing check mark. */
-export function check(g: Stage, x: number, y: number, s: number, color: Ink, a: number) {
-  if (a <= 0.002) return;
-  g.path(
-    [
-      [x - s * 0.48, y],
-      [x - s * 0.12, y + s * 0.36],
-      [x + s * 0.52, y - s * 0.42],
-    ],
-    color,
-    3,
-    a,
-    true,
-  );
-}
-
-/** Timeline axis rail with arrowhead. */
-export function rail(g: Stage, x0: number, x1: number, y: number, a: number, color: Ink = P.axis) {
-  if (a <= 0.002) return;
-  g.line([x0, y, x1, y], color, 2, a, true, true);
-}
-
-/** Deterministic pseudo-random in [0, 1). */
-export function hash(i: number, j = 0) {
-  const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
-  return ((s % 1) + 1) % 1;
 }

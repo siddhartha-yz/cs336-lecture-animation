@@ -1,688 +1,633 @@
-// Act 7.3–7.6: Automated Cryptanalysis, Repo Auditing, Finance-Last-Exam & Actuarial Scale.
+// Scenes 3-6: Automated Cryptanalysis, Repo Auditing, Finance-Last-Exam & Actuarial Scale.
+// Pure 3Blue1Brown aesthetic: razor-sharp matte visuals on #000000, spotlight dimming, zero glow, zero glass cards.
 import {
   Clock,
   Stage,
   P,
-  arc,
+  arrowHead,
   bezPts,
   check,
   clamp,
   col,
-  dial,
-  ethicsRibbon,
-  glassPanel,
+  cycle,
+  fmt,
+  footnote,
+  hairline,
+  hash,
   ink,
-  intervals,
   lin,
+  matteBar,
   mix,
+  pieGauge,
   ramp,
-  sceneHeader,
+  spotlight,
   stream,
-  tagPill,
+  surround,
   tex,
-  trace,
+  vBrace,
   type XY,
 } from './kit';
 
-// ── 7.3 · automated_cryptanalysis_breakthroughs (frames=3243, stable=[1510, 2757]) ──
+// ── Scene 3: automated_cryptanalysis_breakthroughs (frames=3156, stable=[1469, 2683]) ──
 export function automatedCryptanalysisBreakthroughs(g: Stage, b: Clock) {
   const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
+  const a0 = ramp(f, 0, 22);
+  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
-  sceneHeader(g, 'Automated Cryptanalysis Breakthroughs · 自动化密码分析突破', '§6.6.2 · pp. 60–61', a0, P.gold, 56);
+  // Quiet thin centered footnote line at top (NOT a neon banner!)
+  footnote(g, 'Footnote 3 · Internal Cybersecurity Checkpoint · Responsible Disclosure (No Production Crypto Affected)', a0, 42);
+  hairline(g, 280, 62, 1640, 62, a0 * 0.22);
 
-  // Mandatory Footnote 3 Responsible Disclosure banner
-  const ethA = a0 * mix(0.65, 1, ramp(f, 220, 30));
-  ethicsRibbon(
-    g,
-    'Footnote 3 · Internal Security Checkpoint · Responsible Disclosure · 内部安全检查点（未影响任何生产密码）',
-    ethA,
-    94,
-  );
+  // Word-timed beats
+  const tColm = ramp(f, 756, 28);
+  const tSbc = ramp(f, 940, 28);
+  const tAradi = ramp(f, 1344, 28);
+  const tSha3 = ramp(f, 1836, 28);
+  const tLocker = ramp(f, 2208, 34);
+  const tMcEl = ramp(f, 2472, 28);
+  const tHawk = ramp(f, 2840, 28);
+  const tLean = ramp(f, 2970, 32);
 
-  // 2 x 4 Breakthrough Matrix (x=105..1815, 4 cols w=408 gap=26, 2 rows y=166..494 and y=522..850)
-  const xs = [105, 539, 973, 1407] as const;
-  const ys = [166, 520] as const;
-  const cw = 408, ch = 326;
+  // Spotlight envelopes across the 8 milestones (1.0 when active, 0.28 when dimmed)
+  const spColm = spotlight(tColm * (1 - tSbc) + tLean * 0.55, 0.28);
+  const spSbc = spotlight(tSbc * (1 - tAradi) + tLean * 0.55, 0.28);
+  const spAradi = spotlight(tAradi * (1 - tSha3) + tLean * 0.55, 0.28);
+  const spSha3 = spotlight(tSha3 * (1 - tLocker) + tLean * 0.55, 0.28);
+  const spLocker = spotlight(tLocker * (1 - tMcEl) + tLean * 0.65, 0.28);
+  const spMcEl = spotlight(tMcEl * (1 - tHawk) + tLean * 0.65, 0.28);
+  const spHawk = spotlight(tHawk * (1 - tLean) + tLean * 0.55, 0.28);
+  const spLean = spotlight(tLean, 0.28);
 
-  // Card 1: COLM_0 (2 queries) — f=774..920
-  {
-    const x = xs[0], y = ys[0];
-    const lit = ramp(f, 774, 34);
-    const a = a0 * mix(0.35, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.cyan, a, {fillAlpha: 0.28, glow: 8 * lit, topBar: true});
-    // Use g.tex for COLM_0 subscript (writes smoothly at f=774..822, well before stableFrame 1510)
-    tex(g, col(P.cyan, '\\text{COLM}_0'), x + 28, y + 40, 28, {
-      align: 'left',
-      a: ramp(f, 774, 24),
-      write: ramp(f, 774, 48),
-      glow: 6 * lit,
-    });
-    ink(g, 'AEAD Forgery', x + cw - 24, y + 40, 20, a * 0.85, P.gloss, 'right');
+  // ── Left Zone: Crisp Matte Horizontal Breakthrough Progression (x=140..955, NO boxes) ──
+  const axisX = 340;
+  hairline(g, axisX, 118, axisX, 820, a0 * 0.42, P.axis);
 
-    // Visual: 2 crisp oracle query pulses striking the forgery target
-    const qY = y + 134;
-    for (let k = 0; k < 2; k++) {
-      const qa = a * ramp(f, 830 + k * 28, 24);
-      g.line([x + 38, qY - 18 + k * 36, x + 266, qY - 18 + k * 36], P.cyan, 2.5, qa, true, false, false, 6);
-      ink(g, `Q${k + 1}`, x + 300, qY - 18 + k * 36, 20, qa, P.lightCyan, 'left', 'number');
+  const rows: {
+    y: number;
+    sp: number;
+    t: number;
+    color: string;
+    barW: number;
+    label?: string;
+    texLabel?: string;
+    metric: string;
+    sub: string;
+  }[] = [
+    {
+      y: 162,
+      sp: spColm,
+      t: tColm,
+      color: P.cyan,
+      barW: 165,
+      texLabel: '\\mathrm{COLM}_0',
+      metric: '2 queries',
+      sub: 'Forgery · 2 次查询伪造',
+    },
+    {
+      y: 276,
+      sp: spSbc,
+      t: tSbc,
+      color: P.blue,
+      barW: 235,
+      label: 'SBC-VOLE',
+      metric: '0.06 s · 1 sig',
+      sub: 'All 6 parameter sets',
+    },
+    {
+      y: 390,
+      sp: spAradi,
+      t: tAradi,
+      color: P.purple,
+      barW: 315,
+      label: 'NSA ARADI',
+      metric: '8-round · 2.4–16.0 s',
+      sub: 'Single-core · 9–12 theory',
+    },
+    {
+      y: 504,
+      sp: spSha3,
+      t: tSha3,
+      color: P.orange,
+      barW: 380,
+      label: 'SHA-3',
+      metric: '0.045 s / 0.73 s',
+      sub: 'Waterfall · Blender-256',
+    },
+    {
+      y: 618,
+      sp: spMcEl,
+      t: tMcEl,
+      color: P.gold,
+      barW: 510,
+      label: 'TII McEliece',
+      metric: '94 Track-2 · 6,180×–43,400×',
+      sub: '55 first solves · 首破 55 题',
+    },
+    {
+      y: 732,
+      sp: spHawk,
+      t: tHawk,
+      color: P.magenta,
+      barW: 410,
+      label: 'HAWK',
+      metric: '690× speedup',
+      sub: '30.9 min single-core',
+    },
+  ];
+
+  for (const r of rows) {
+    const a = a0 * r.sp;
+    const wNow = r.barW * mix(0.28, 1, r.t);
+    if (r.texLabel) {
+      tex(g, r.texLabel, axisX - 20, r.y + 12, 24, {a, color: r.color, align: 'right'});
+    } else if (r.label) {
+      ink(g, r.label, axisX - 20, r.y + 12, 22, a, r.color, 'right', 'anchor', 700);
     }
-    ink(g, '2 queries', x + cw / 2, y + 234, 42, a * ramp(f, 860, 28), P.gold, 'center', 'number', 700);
-    ink(g, '2 次查询伪造成功', x + cw / 2, y + 286, 20, a * 0.9, P.gloss);
-  }
-
-  // Card 2: SBC-VOLE (1 sig, 0.06 s, all 6 parameter sets) — f=978..1290
-  {
-    const x = xs[1], y = ys[0];
-    const lit = ramp(f, 978, 34);
-    const a = a0 * mix(0.32, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.lightCyan, a, {fillAlpha: 0.28, glow: 8 * lit, topBar: true});
-    ink(g, 'SBC-VOLE', x + 28, y + 40, 26, a, P.lightCyan, 'left', 'anchor', 700);
-    ink(g, '1 Signature', x + cw - 24, y + 40, 20, a * 0.85, P.gloss, 'right');
-
-    // 6-cell parameter-set interval bar lighting up cleanly
-    const pFill = ramp(f, 1110, 96);
-    intervals(g, [x + 32, y + 114, cw - 64, 34], 6, a, {
-      c1: P.blue,
-      c2: P.bg,
-      hi1: P.lightCyan,
-      hi2: P.gold,
-      lit: (i) => clamp(pFill * 6 - i),
-      glow: 8,
-      main: false,
+    matteBar(g, [axisX, r.y - 6, wNow, 34], r.color, a * 0.9, {
+      line: P.white,
+      st: 1.25,
+      fillAlpha: 0.82,
+      main: true,
     });
-    ink(g, 'All 6 param sets broken', x + cw / 2, y + 174, 20, a * ramp(f, 1212, 26), P.white);
-    ink(g, '0.06 s', x + cw / 2, y + 234, 42, a * ramp(f, 1110, 28), P.gold, 'center', 'number', 700);
-    ink(g, '单签名破全 6 参数集', x + cw / 2, y + 286, 20, a * 0.9, P.gloss);
+    ink(g, r.metric, axisX + wNow + 16, r.y + 11, 21, a, P.white, 'left', 'number', 700);
+    ink(g, r.sub, axisX + 10, r.y + 48, 20, a * 0.78, P.gloss, 'left');
   }
 
-  // Card 3: NSA ARADI (8 rounds practical 2.4-16.0 s, 9-12 theory) — f=1344..1740
-  {
-    const x = xs[2], y = ys[0];
-    const lit = ramp(f, 1344, 34);
-    const a = a0 * mix(0.32, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.orange, a, {fillAlpha: 0.28, glow: 8 * lit, topBar: true});
-    ink(g, 'NSA ARADI', x + 28, y + 40, 26, a, P.orange, 'left', 'anchor', 700);
-    ink(g, 'Single-Core', x + cw - 24, y + 40, 20, a * 0.85, P.gloss, 'right');
+  // Quiet vertical separator between left progression and right hero exhibits
+  hairline(g, 1020, 118, 1020, 825, a0 * 0.22);
 
-    // 12-round progress bar: rounds 1-8 solid bright orange, 9-12 translucent cyan theory
-    const r8 = ramp(f, 1446, 60);
-    const r12 = ramp(f, 1668, 54);
-    intervals(g, [x + 32, y + 114, cw - 64, 34], 12, a, {
-      c1: P.axis,
-      c2: P.bg,
-      hi1: P.orange,
-      hi2: P.gold,
-      lit: (i) => (i < 8 ? clamp(r8 * 8 - i) : 0.45 * clamp(r12 * 4 - (i - 8))),
-      glow: 8,
-      main: false,
+  // ── Top-Right Exhibit: LOCKER Dramatic Matte Bar Collapse (42 PB -> 58 MB, <2 s) ──
+  {
+    const a = a0 * spLocker;
+    const collapse = ramp(f, 2232, 90);
+    const baseY = 472;
+    const leftX = 1175;
+    const rightX = 1525;
+    const colW = 128;
+    const hMax = 248;
+    const hAfter = mix(hMax, 8, collapse);
+
+    // Clean LaTeX collapse readout above
+    tex(g, `\\text{LOCKER}:\\; ${col(P.coral, '42\\,\\text{PB}')} \\;\\longrightarrow\\; ${col(P.green, '58\\,\\text{MB}')}`, 1415, 148, 32, {
+      a,
+      write: 1,
     });
-    ink(g, '2.4–16.0 s · 9–12r theory', x + cw / 2, y + 174, 20, a * ramp(f, 1506, 26), P.white, 'center', 'number');
-    ink(g, '8-round', x + cw / 2, y + 234, 42, a * ramp(f, 1446, 28), P.orange, 'center', 'number', 700);
-    ink(g, '单核破 8 轮 + 理论延伸', x + cw / 2, y + 286, 20, a * 0.9, P.gloss);
-  }
+    hairline(g, 1105, baseY, 1735, baseY, a * 0.55, P.axis);
 
-  // Card 4: SHA-3 Candidates (Waterfall 0.045 s, Blender-256 0.73 s) — f=1824..2154
-  {
-    const x = xs[3], y = ys[0];
-    const lit = ramp(f, 1824, 34);
-    const a = a0 * mix(0.32, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.pink, a, {fillAlpha: 0.28, glow: 8 * lit, topBar: true});
-    ink(g, 'SHA-3 Collisions', x + 28, y + 40, 25, a, P.pink, 'left', 'anchor', 700);
-    ink(g, 'First Practical', x + cw - 24, y + 40, 20, a * 0.85, P.gloss, 'right');
-
-    // Dual colliding paths merging to a glowing collision spark
-    const colT = ramp(f, 1866, 60);
-    const topP = bezPts([x + 38, y + 108], [x + 140, y + 108], [x + 180, y + 142], [x + 258, y + 142], 20);
-    const botP = bezPts([x + 38, y + 176], [x + 140, y + 176], [x + 180, y + 142], [x + 258, y + 142], 20);
-    g.path(trace(topP, colT), P.pink, 2.4, a, false, false, 6);
-    g.path(trace(botP, colT), P.magenta, 2.4, a, false, false, 6);
-    g.dot(x + 258, y + 142, 8 * colT, P.gold, a * colT, false, 12 * colT);
-    ink(g, 'H(x) = H(y)', x + 280, y + 142, 20, a * colT, P.gold, 'left', 'number');
-
-    ink(g, '0.045 s / 0.73 s', x + cw / 2, y + 234, 34, a * ramp(f, 1908, 28), P.gold, 'center', 'number', 700);
-    ink(g, 'Waterfall · Blender-256', x + cw / 2, y + 286, 20, a * 0.9, P.gloss);
-  }
-
-  // Card 5: LOCKER (42 PB -> 58 MB, <2 s, all 9 sets) — f=2256..2472
-  {
-    const x = xs[0], y = ys[1];
-    const lit = ramp(f, 2256, 34);
-    const a = a0 * mix(0.32, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.gold, a, {fillAlpha: 0.30, glow: 10 * lit, topBar: true});
-    ink(g, 'LOCKER', x + 28, y + 40, 26, a, P.gold, 'left', 'anchor', 700);
-    ink(g, '<2 s · 9 sets', x + cw - 24, y + 40, 20, a * 0.9, P.lightCyan, 'right', 'number');
-
-    // Dramatic zoomRibbon compression funnel (42 PB wide top -> 58 MB razor bottom)
-    const comp = ramp(f, 2292, 60);
-    g.zoomRibbon([x + 36, x + cw - 36, y + 96], [x + cw / 2 - 22, x + cw / 2 + 22, y + 178], P.gold, {
-      fill2: P.orange,
-      line: P.gold,
-      st: 1.8,
-      a: a * 0.9,
-      fillAlpha: 0.32,
-      t: comp,
-      glow: 8 * comp,
-      main: false,
+    // Before bar: 42 PB matte coral
+    matteBar(g, [leftX, baseY - hMax, colW, hMax], P.coral, a * 0.88, {
+      line: P.white,
+      st: 1.25,
+      fillAlpha: 0.82,
+      main: true,
     });
-    ink(g, '42 PB → 58 MB', x + cw / 2, y + 234, 38, a * ramp(f, 2328, 28), P.gold, 'center', 'number', 700);
-    ink(g, '内存压缩，全 9 参数集 <2 s 攻破', x + cw / 2, y + 286, 20, a * 0.9, P.gloss);
-  }
+    ink(g, '42 PB', leftX + colW / 2, baseY - hMax - 24, 22, a, P.coral, 'center', 'number', 700);
 
-  // Card 6: TII McEliece (94 Track-2, 55 first solves, 6,180x-43,400x) — f=2550..2856
-  {
-    const x = xs[1], y = ys[1];
-    const lit = ramp(f, 2550, 34);
-    const a = a0 * mix(0.32, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.purple, a, {fillAlpha: 0.30, glow: 10 * lit, topBar: true});
-    ink(g, 'TII McEliece', x + 28, y + 40, 26, a, P.purple, 'left', 'anchor', 700);
-    ink(g, 'Track-2', x + cw - 24, y + 40, 20, a * 0.85, P.gloss, 'right');
-
-    // Rising exponential speedup curve
-    const sp = ramp(f, 2628, 84);
-    const curve: XY[] = Array.from({length: 25}, (_, i) => {
-      const u = i / 24;
-      return [x + 42 + u * (cw - 84), y + 176 - 80 * (u ** 2.1)] as XY;
+    // After bar: collapsing dramatically down to razor-thin 58 MB matte green sliver
+    matteBar(g, [rightX, baseY - hAfter, colW, hAfter], P.green, a * 0.94, {
+      line: P.white,
+      st: 1.25,
+      fillAlpha: 0.9,
+      main: true,
     });
-    g.path(trace(curve, sp), P.purple, 3.2, a, false, false, 10 * sp);
-    ink(g, '94 solved (55 first)', x + 42, y + 114, 21, a * ramp(f, 2550, 26), P.white, 'left', 'number');
-    ink(g, '6,180×–43,400×', x + cw / 2, y + 234, 34, a * ramp(f, 2748, 28), P.gold, 'center', 'number', 700);
-    ink(g, '大幅超越历史基线速度', x + cw / 2, y + 286, 20, a * 0.9, P.gloss);
+    ink(g, '58 MB', rightX + colW / 2, baseY - hAfter - 24, 22, a * mix(0.3, 1, collapse), P.green, 'center', 'number', 700);
+
+    // Clean curved collapse arrow
+    const p0: XY = [leftX + colW + 18, baseY - hMax + 34];
+    const p1: XY = [rightX - 18, baseY - hAfter - 16];
+    const c1: XY = [1395, baseY - hMax + 24];
+    const c2: XY = [1435, baseY - hAfter - 65];
+    g.bezier(p0, c1, c2, p1, P.gold, {st: 2.2, a: a * mix(0.35, 1, collapse), t: mix(0.25, 1, collapse), arrow: true});
+    ink(g, '<2 s · 9/9 sets', 1415, baseY + 34, 21, a, P.gold, 'center', 'number', 700);
   }
 
-  // Card 7: HAWK (690x speedup, 30.9 min single-core) — f=2920..3024
+  // ── Bottom-Right Exhibit: 2 Tokareva Bent-Function Conjectures in Lean 4 ──
   {
-    const x = xs[2], y = ys[1];
-    const lit = ramp(f, 2920, 34);
-    const a = a0 * mix(0.32, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.blue, a, {fillAlpha: 0.28, glow: 8 * lit, topBar: true});
-    ink(g, 'HAWK', x + 28, y + 40, 26, a, P.blue, 'left', 'anchor', 700);
-    ink(g, '30.9 min · 1-core', x + cw - 24, y + 40, 20, a * 0.85, P.gloss, 'right', 'number');
-
-    // Speedup radial arc gauge
-    const sw = ramp(f, 2946, 54);
-    g.path(arc(x + cw / 2, y + 162, 54, Math.PI, 2 * Math.PI, 36), P.axis, 5, a * 0.55);
-    g.path(arc(x + cw / 2, y + 162, 54, Math.PI, mix(Math.PI, 1.94 * Math.PI, sw), 36), P.cyan, 6.5, a, false, false, 10 * sw);
-    ink(g, '690×', x + cw / 2, y + 234, 42, a * ramp(f, 2964, 28), P.cyan, 'center', 'number', 700);
-    ink(g, '单核 30.9 min 提速 690×', x + cw / 2, y + 286, 20, a * 0.9, P.gloss);
-  }
-
-  // Card 8: 2 Tokareva Conjectures Disproved + Formalized in Lean 4 — f=3054..3220
-  {
-    const x = xs[3], y = ys[1];
-    const lit = ramp(f, 3054, 34);
-    const a = a0 * mix(0.32, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.green, a, {fillAlpha: 0.34, glow: 12 * lit, topBar: true});
-    ink(g, 'Tokareva', x + 28, y + 40, 26, a, P.green, 'left', 'anchor', 700);
-    tagPill(g, [x + cw - 118, y + 22, 96, 32], 'Lean 4', P.green, a, {size: 20, textColor: P.green, glow: 8 * lit});
-
-    // Emerald formal-proof emblem (circle + verified checkmark)
-    const cx = x + cw / 2, cy = y + 138;
-    g.path(arc(cx, cy, 40, 0, 2 * Math.PI, 44), P.green, 2.8, a, false, false, 10 * lit);
-    check(g, cx, cy, 34, P.green, a * ramp(f, 3096, 30));
-
-    ink(g, '2 Disproved', x + cw / 2, y + 234, 38, a * ramp(f, 3084, 28), P.green, 'center', 'number', 700);
-    ink(g, '推翻两条猜想 + Lean 4 形式化', x + cw / 2, y + 286, 20, a * 0.92, P.white);
-  }
-}
-
-// ── 7.4 · repo_auditing_risk_convergence (frames=2130, stable=[994, 1810]) ──
-export function repoAuditingRiskConvergence(g: Stage, b: Clock) {
-  const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.014, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
-
-  sceneHeader(g, 'Repository Auditing & Risk Convergence · 开源仓库风险收敛', '§6.6.3 · p. 61', a0, P.cyan, 56);
-
-  // Mandatory Footnote 3 banner
-  ethicsRibbon(g, 'Footnote 3 · Internal Security Checkpoint · 内部网络安全检查点（10 开源仓库 × 6 语言生态）', a0, 94);
-
-  // Left-Center Panel: Risk-Convergence Funnel (x=105..1125, y=168..838)
-  const leftA = a0 * mix(0.45, 1, ramp(f, 360, 30));
-  glassPanel(g, [105, 168, 1020, 670], P.cyan, leftA * 0.85, {fillAlpha: 0.22, st: 1.6, topBar: true});
-  ink(g, '10 Open-Source Repositories · 6 Language Ecosystems', 615, 208, 24, leftA, P.white, 'center', 'anchor', 700);
-
-  // 10 repository nodes grouped into 6 colored ecosystem clusters along y=268
-  const ecoColors = [P.cyan, P.cyan, P.blue, P.blue, P.green, P.green, P.gold, P.orange, P.purple, P.pink] as const;
-  const repoAct = ramp(f, 480, 56);
-  for (let i = 0; i < 10; i++) {
-    const rx = mix(195, 1035, i / 9);
-    const ra = a0 * mix(0.35, 1, clamp(repoAct * 10 - i));
-    g.dot(rx, 268, 11, ecoColors[i], ra, false, 8 * repoAct);
-    g.dot(rx, 268, 4.5, P.white, ra);
-    // Faint converging feed lines downward
-    const targetX = i < 4 ? 375 : 855;
-    g.bezier([rx, 282], [rx, 330], [targetX, 316], [targetX, 358], ecoColors[i], {st: 1.5, a: ra * 0.55});
-  }
-
-  // Twin Input Chambers (y=360..478): 198 Historical CVEs (left) + 358 Newly Confirmed (right)
-  const cveA = a0 * mix(0.35, 1, ramp(f, 738, 32));
-  glassPanel(g, [155, 360, 440, 118], P.blue, cveA, {fillAlpha: 0.34, glow: 8 * ramp(f, 738, 32), main: false});
-  ink(g, '198', 240, 419, 44, cveA, P.lightCyan, 'center', 'number', 700);
-  ink(g, 'Historical CVEs', 325, 398, 22, cveA, P.white, 'left', 'anchor', 700);
-  ink(g, '历史已知 CVE', 325, 438, 20, cveA * 0.9, P.gloss, 'left');
-
-  const newA = a0 * mix(0.35, 1, ramp(f, 888, 32));
-  glassPanel(g, [635, 360, 440, 118], P.orange, newA, {fillAlpha: 0.34, glow: 10 * ramp(f, 888, 32), main: false});
-  ink(g, '358', 720, 419, 44, newA, P.orange, 'center', 'number', 700);
-  ink(g, 'Newly Confirmed', 805, 398, 22, newA, P.white, 'left', 'anchor', 700);
-  ink(g, '24-Pass 扫描新确认', 805, 438, 20, newA * 0.9, P.gold, 'left');
-
-  // Dual Luminous ZoomRibbons converging into the 556 Verified Chamber (y=478..582)
-  const convT = ramp(f, 1116, 48);
-  g.zoomRibbon([240, 510, 478], [460, 615, 582], P.blue, {
-    fill2: P.gold,
-    line: P.lightCyan,
-    st: 1.8,
-    a: a0 * mix(0.28, 0.95, convT),
-    fillAlpha: 0.28,
-    t: mix(0.35, 1, convT),
-    main: false,
-  });
-  g.zoomRibbon([720, 990, 478], [615, 770, 582], P.orange, {
-    fill2: P.gold,
-    line: P.orange,
-    st: 1.8,
-    a: a0 * mix(0.28, 0.95, convT),
-    fillAlpha: 0.28,
-    t: mix(0.35, 1, convT),
-    main: false,
-  });
-
-  // Converged Output Chamber (y=582..804)
-  const totA = a0 * mix(0.32, 1, ramp(f, 1152, 34));
-  glassPanel(g, [215, 582, 800, 222], P.gold, totA, {fillAlpha: 0.34, glow: 14 * convT, st: 2.2, main: false});
-  ink(g, '556', 355, 676, 74, totA, P.gold, 'center', 'number', 700);
-  ink(g, 'Verified Vulnerabilities', 505, 646, 28, totA, P.white, 'left', 'anchor', 700);
-  ink(g, '实证复现真实安全缺陷', 505, 688, 22, totA * 0.92, P.gloss, 'left');
-  // LaTeX summation equation (writes f=1140..1188, cleanly between stableFrames 994 and 1810!)
-  const sumTex = `${col(P.lightCyan, '198')} + ${col(P.orange, '358')} = ${col(P.gold, '556')}`;
-  tex(g, sumTex, 615, 756, 30, {
-    a: ramp(f, 1140, 24),
-    write: ramp(f, 1140, 48),
-    glow: 6 * convT,
-  });
-
-  // Right Panel: Unguided Claude Code Audit Patch Rates (x=1165..1815, y=168..838)
-  const rightA = a0 * mix(0.35, 1, ramp(f, 1340, 32));
-  glassPanel(g, [1165, 168, 650, 670], P.green, rightA * 0.9, {fillAlpha: 0.24, st: 1.8, topBar: true});
-  ink(g, 'Unguided Claude Code Audit', 1490, 208, 24, rightA, P.white, 'center', 'anchor', 700);
-  ink(g, '无引导自主发现并生成补丁', 1490, 242, 20, rightA * 0.88, P.gloss);
-
-  // Top Dial: Pass@1 > 48.2% (cx=1345, cy=405, r=86) + F_2 = 52.4% cleanly to the right
-  const p1Lit = ramp(f, 1584, 54);
-  dial(g, 1340, 408, 84, mix(0.1, 0.482, p1Lit), P.cyan, rightA, p1Lit, 1.0);
-  ink(g, '>48.2%', 1340, 408, 30, rightA * mix(0.4, 1, p1Lit), P.cyan, 'center', 'number', 700);
-  ink(g, 'Pass@1', 1500, 366, 30, rightA * mix(0.45, 1, p1Lit), P.white, 'left', 'anchor', 700);
-  ink(g, '首次自主修补率', 1500, 408, 20, rightA * 0.88, P.gloss, 'left');
-  // F_2 = 52.4% in crisp LaTeX (writes at f=1740..1788 -> finished BEFORE stableFrame 1810!)
-  const f2A = ramp(f, 1740, 24);
-  tex(g, `${col(P.gold, 'F_2')} = ${col(P.gold, '52.4\\%')}`, 1500, 456, 26, {
-    align: 'left',
-    a: f2A,
-    write: ramp(f, 1740, 48),
-    glow: 6 * f2A,
-  });
-
-  // Divider inside right panel
-  g.line([1215, 534, 1765, 534], P.axis, 1.2, rightA * 0.5);
-
-  // Bottom Dial: Pass@3 > 70.9% (cx=1340, cy=686, r=84)
-  const p3Lit = ramp(f, 1930, 54);
-  dial(g, 1340, 686, 84, mix(0.1, 0.709, p3Lit), P.green, rightA, p3Lit, 1.0);
-  ink(g, '>70.9%', 1340, 686, 30, rightA * mix(0.4, 1, p3Lit), P.green, 'center', 'number', 700);
-  ink(g, 'Pass@3', 1500, 646, 30, rightA * mix(0.45, 1, p3Lit), P.white, 'left', 'anchor', 700);
-  ink(g, '三次迭代收敛补丁率', 1500, 688, 20, rightA * 0.88, P.gloss, 'left');
-  tagPill(g, [1500, 720, 210, 38], '+22.7 pp Scaling', P.green, rightA * p3Lit, {
-    size: 20,
-    textColor: P.green,
-    glow: 6 * p3Lit,
-  });
-}
-
-// ── 7.5 · finance_last_exam_lbo_and_dd (frames=2726, stable=[1270, 2317]) ──
-export function financeLastExamLboAndDd(g: Stage, b: Clock) {
-  const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.014, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
-
-  sceneHeader(g, 'Finance-Last-Exam · 机构级金融交易实战', 'Open-Weight M4 · §6.6.4 · p. 62', a0, P.gold);
-
-  const cols = [105, 689, 1273] as const;
-  const cw = 542, y0 = 122, ch = 720;
-
-  // Dossier 1: LBO Transaction (116 files / 7,877 pp -> 3,846 formulas, 957 links, 0 errors, <2 hrs)
-  {
-    const x = cols[0];
-    const lit = ramp(f, 450, 34);
-    const a = a0 * mix(0.42, 1, lit);
-    glassPanel(g, [x, y0, cw, ch], P.gold, a, {fillAlpha: 0.28, glow: 10 * lit, topBar: true});
-    ink(g, 'LBO Transaction', x + cw / 2, y0 + 38, 28, a, P.gold, 'center', 'anchor', 700);
-    ink(g, 'LBO 交易金融建模', x + cw / 2, y0 + 74, 20, a * 0.9, P.gloss);
-
-    // Raw Data Room Top Bar -> Funnel -> Structured Workbook
-    glassPanel(g, [x + 28, y0 + 104, cw - 56, 68], P.blue, a, {fillAlpha: 0.30, main: false});
-    ink(g, '116 files · 7,877 pages', x + cw / 2, y0 + 138, 24, a * ramp(f, 468, 26), P.white, 'center', 'number', 700);
-
-    const funT = ramp(f, 756, 54);
-    g.zoomRibbon([x + 68, x + cw - 68, y0 + 172], [x + 130, x + cw - 130, y0 + 234], P.gold, {
-      fill2: P.blue,
-      line: P.gold,
-      st: 1.6,
-      a: a * 0.85,
-      fillAlpha: 0.24,
-      t: mix(0.25, 1, funT),
-      main: false,
-    });
-    ink(g, '158 LLM · 164 tool calls', x + cw / 2, y0 + 203, 20, a * funT, P.gold, 'center', 'number', 700);
-
-    // Live formula spreadsheet mini-matrix (6x4 cells lighting up)
-    const gx = x + 36, gy = y0 + 244, gw = cw - 72, gh = 78;
-    const matLit = ramp(f, 1020, 80);
-    g.rect([gx, gy, gw, gh], P.axis, 1.2, a * 0.7);
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 6; c++) {
-        const cellA = clamp(matLit * 18 - (r * 6 + c));
-        const cwCell = gw / 6, chCell = gh / 3;
-        g.gradRect([gx + c * cwCell + 2, gy + r * chCell + 2, cwCell - 4, chCell - 4], c === 5 ? P.gold : P.cyan, P.bg, {
-          dir: 'y', a: a * 0.36 * cellA, line: c === 5 ? P.gold : P.blue, st: 0.9, main: false,
+    const a = a0 * spLean;
+    const gx = 1120;
+    const gy = 605;
+    const cell = 30;
+    // Crisp 4x4 Walsh-Hadamard bent-function parity lattice directly on black
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const bit = ((r & c) + (r >> 1) + c) % 2 === 0;
+        matteBar(g, [gx + c * (cell + 4), gy + r * (cell + 4), cell, cell], bit ? P.green : P.blue, a * 0.88, {
+          line: P.white,
+          st: 1.1,
+          fillAlpha: bit ? 0.84 : 0.25,
+          main: r === 0 || r === 3,
         });
       }
     }
-
-    // Crisp key-value deliverables (generous 54px vertical rhythm)
-    const metrics = [
-      {y: y0 + 368, f0: 1128, val: '3,846', desc: 'Live Formulas (1,078 rows)', col: P.gold},
-      {y: y0 + 432, f0: 1284, val: '957', desc: 'Cross-Sheet Links · 跨表链接', col: P.cyan},
-      {y: y0 + 496, f0: 1410, val: '0 Errors', desc: '10/10 Integrity Checks Passed', col: P.green},
-      {y: y0 + 560, f0: 1620, val: 'IC Deck', desc: '6 Charts · 8 Audited Tables', col: P.lightCyan},
-    ] as const;
-    metrics.forEach((m) => {
-      const ma = a * mix(0.32, 1, ramp(f, m.f0, 26));
-      ink(g, m.val, x + 38, m.y, 28, ma, m.col, 'left', 'number', 700);
-      ink(g, m.desc, x + 190, m.y + 1, 20, ma, P.white, 'left');
-    });
-
-    // Bottom execution speed pill
-    const spA = a * mix(0.35, 1, ramp(f, 1770, 28));
-    tagPill(g, [x + 110, y0 + 626, cw - 220, 60], '<2 hrs · 总耗时', P.gold, spA, {
-      size: 28,
-      textColor: P.gold,
-      glow: 12 * ramp(f, 1770, 28),
-    });
-  }
-
-  // Dossier 2: IPO Due Diligence (150 files / 11,464 pp -> 45-page 12-sec 51-table, <1 hr)
-  {
-    const x = cols[1];
-    const lit = ramp(f, 1878, 34);
-    const a = a0 * mix(0.35, 1, lit);
-    glassPanel(g, [x, y0, cw, ch], P.cyan, a, {fillAlpha: 0.28, glow: 10 * lit, topBar: true});
-    ink(g, 'IPO Due Diligence', x + cw / 2, y0 + 38, 28, a, P.cyan, 'center', 'anchor', 700);
-    ink(g, 'IPO 全量尽调报告', x + cw / 2, y0 + 74, 20, a * 0.9, P.gloss);
-
-    glassPanel(g, [x + 28, y0 + 104, cw - 56, 68], P.blue, a, {fillAlpha: 0.30, main: false});
-    ink(g, '150 files · 11,464 pages', x + cw / 2, y0 + 138, 24, a * ramp(f, 1878, 28), P.white, 'center', 'number', 700);
-
-    const funT = ramp(f, 2070, 50);
-    g.zoomRibbon([x + 68, x + cw - 68, y0 + 172], [x + 130, x + cw - 130, y0 + 234], P.cyan, {
-      fill2: P.blue,
-      line: P.cyan,
-      st: 1.6,
-      a: a * 0.85,
-      fillAlpha: 0.24,
-      t: mix(0.25, 1, funT),
-      main: false,
-    });
-    ink(g, 'Structured Legal & Fin Audit', x + cw / 2, y0 + 203, 20, a * funT, P.lightCyan);
-
-    // 12-section report interval stack
-    const secFill = ramp(f, 2130, 72);
-    intervals(g, [x + 36, y0 + 258, cw - 72, 46], 12, a, {
-      c1: P.blue,
-      c2: P.bg,
-      hi1: P.cyan,
-      hi2: P.lightCyan,
-      lit: (i) => clamp(secFill * 12 - i),
-      glow: 8,
-      main: false,
-    });
-    ink(g, '12 Structured Sections · 12 章节完整架构', x + cw / 2, y0 + 328, 20, a * 0.9, P.gloss);
-
-    const metrics = [
-      {y: y0 + 398, f0: 2184, val: '45 Pages', desc: 'Executive Diligence Report', col: P.cyan},
-      {y: y0 + 474, f0: 2220, val: '51 Tables', desc: 'Cross-Checked Financials', col: P.gold},
-      {y: y0 + 550, f0: 2260, val: '11,464 pp', desc: 'Raw Prospectus & Filings', col: P.lightCyan},
-    ] as const;
-    metrics.forEach((m) => {
-      const ma = a * mix(0.32, 1, ramp(f, m.f0, 26));
-      ink(g, m.val, x + 38, m.y, 28, ma, m.col, 'left', 'number', 700);
-      ink(g, m.desc, x + 216, m.y + 1, 20, ma, P.white, 'left');
-    });
-
-    const spA = a * mix(0.35, 1, ramp(f, 2298, 28));
-    tagPill(g, [x + 110, y0 + 626, cw - 220, 60], '<1 hr · 总耗时', P.cyan, spA, {
-      size: 28,
-      textColor: P.cyan,
-      glow: 12 * ramp(f, 2298, 28),
-    });
-  }
-
-  // Dossier 3: Take-Private Analysis (587 files / 6,242 pp, <30 min)
-  {
-    const x = cols[2];
-    const lit = ramp(f, 2394, 34);
-    const a = a0 * mix(0.35, 1, lit);
-    glassPanel(g, [x, y0, cw, ch], P.green, a, {fillAlpha: 0.28, glow: 10 * lit, topBar: true});
-    ink(g, 'Take-Private Deal', x + cw / 2, y0 + 38, 28, a, P.green, 'center', 'anchor', 700);
-    ink(g, '私有化交易深度分析', x + cw / 2, y0 + 74, 20, a * 0.9, P.gloss);
-
-    glassPanel(g, [x + 28, y0 + 104, cw - 56, 68], P.blue, a, {fillAlpha: 0.30, main: false});
-    ink(g, '587 files · 6,242 pages', x + cw / 2, y0 + 138, 24, a * ramp(f, 2394, 28), P.white, 'center', 'number', 700);
-
-    const funT = ramp(f, 2500, 50);
-    g.zoomRibbon([x + 68, x + cw - 68, y0 + 172], [x + 130, x + cw - 130, y0 + 234], P.green, {
-      fill2: P.cyan,
-      line: P.green,
-      st: 1.6,
-      a: a * 0.85,
-      fillAlpha: 0.24,
-      t: mix(0.25, 1, funT),
-      main: false,
-    });
-    ink(g, 'High-Density Ingestion', x + cw / 2, y0 + 203, 20, a * funT, P.green);
-
-    // 587-file dense ingestion dot matrix
-    const dotLit = ramp(f, 2460, 84);
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 18; c++) {
-        const idx = r * 18 + c;
-        const da = a * mix(0.25, 1, clamp(dotLit * 72 - idx));
-        g.dot(x + 48 + c * 26.2, y0 + 258 + r * 19, 3.6, idx % 5 === 0 ? P.gold : P.green, da);
-      }
-    }
-
-    const metrics = [
-      {y: y0 + 398, f0: 2430, val: '587 Files', desc: 'Massive Unstructured Room', col: P.green},
-      {y: y0 + 474, f0: 2510, val: '6,242 pp', desc: 'Full Deal Pack Synthesized', col: P.gold},
-      {y: y0 + 550, f0: 2574, val: 'Verified', desc: 'End-to-End Valuation Model', col: P.cyan},
-    ] as const;
-    metrics.forEach((m) => {
-      const ma = a * mix(0.32, 1, ramp(f, m.f0, 26));
-      ink(g, m.val, x + 38, m.y, 28, ma, m.col, 'left', 'number', 700);
-      ink(g, m.desc, x + 216, m.y + 1, 20, ma, P.white, 'left');
-    });
-
-    const spA = a * mix(0.35, 1, ramp(f, 2640, 28));
-    tagPill(g, [x + 110, y0 + 626, cw - 220, 60], '<30 min · 总耗时', P.green, spA, {
-      size: 28,
-      textColor: P.green,
-      glow: 12 * ramp(f, 2640, 28),
-    });
+    const tx = 1315;
+    check(g, tx + 16, gy + 24, 24, P.green, a);
+    ink(g, 'Lean 4 Formalized', tx + 48, gy + 24, 24, a, P.green, 'left', 'anchor', 700);
+    g.tex('f : \\mathbb{F}_2^n \\to \\mathbb{F}_2', tx + 8, gy + 74, 26, 'formula', {a, color: P.white, align: 'left'});
+    ink(g, '2 Tokareva Conjectures Disproved', tx + 8, gy + 118, 20, a * 0.92, P.white, 'left');
+    ink(g, '推翻 2 条猜想 · 形式化证明', tx + 8, gy + 148, 20, a * 0.78, P.gloss, 'left');
   }
 }
 
-// ── 7.6 · actuarial_and_asset_mgmt_scale (frames=3370, stable=[1516, 2864]) ──
+// ── Scene 4: repo_auditing_risk_convergence (frames=2011, stable=[938, 1709]) ──
+export function repoAuditingRiskConvergence(g: Stage, b: Clock) {
+  const f = b.frame;
+  const a0 = ramp(f, 0, 22);
+  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
+
+  // Quiet footnote line
+  footnote(g, 'Footnote 3 · Internal Cybersecurity Checkpoint · 10 Open-Source Repositories · 6 Ecosystems', a0, 42);
+  hairline(g, 340, 62, 1580, 62, a0 * 0.22);
+
+  // Word-timed beats
+  const tRepos = ramp(f, 444, 30);
+  const tHist = ramp(f, 702, 32);
+  const tNew = ramp(f, 846, 32);
+  const tSweep = ramp(f, 996, 30);
+  const tSum = ramp(f, 1056, 32);
+  const tPass1 = ramp(f, 1494, 48);
+  const tF2 = ramp(f, 1704, 30);
+  const tPass3 = ramp(f, 1800, 52);
+
+  // Centered LaTeX convergence equation (finishes at 702+52=754, well before stableFrame 938!)
+  const sumLatex = `${col(P.blue, '198')} + ${col(P.cyan, '358')} = ${col(P.gold, '556')}\\;\\text{verified flaws}`;
+  tex(g, sumLatex, 960, 114, 42, {a: a0 * mix(0.25, 1, tHist), write: ramp(f, 702, 52)});
+
+  // Spotlight dimming between left funnel & right pie gauges
+  const leftSpot = spotlight(1 - 0.55 * tPass1, 0.34);
+  const rightSpot = spotlight(tPass1, 0.3);
+
+  // ── Left Apparatus: Matte Risk Convergence Funnel (x=150..940, y=205..810) ──
+  const fx = 545;
+  const ecoColors = [P.cyan, P.blue, P.green, P.gold, P.purple, P.orange];
+  // 10 repositories spanning 6 ecosystems along top arc
+  for (let i = 0; i < 10; i++) {
+    const rx = mix(190, 900, i / 9);
+    const ry = 232;
+    const ec = ecoColors[i % 6];
+    const ra = a0 * mix(0.32, 1, tRepos) * leftSpot;
+    g.dot(rx, ry, 7, ec, ra, true);
+    g.dot(rx, ry, 2.5, P.white, ra);
+    // Smooth converging Bezier path into the 24-pass funnel neck
+    const targetX = mix(fx - 76, fx + 76, i / 9);
+    const p0: XY = [rx, ry + 10];
+    const p1: XY = [targetX, 420];
+    const c1: XY = [rx, 330];
+    const c2: XY = [targetX, 345];
+    g.bezier(p0, c1, c2, p1, ec, {st: 1.4, a: ra * 0.55, t: mix(0.35, 1, tRepos), main: i === 0 || i === 9});
+    if (tRepos > 0.2) {
+      stream(g, f, 444 + i * 18, bezPts(p0, c1, c2, p1, 22), 110, 1, ec, ra * 0.85, 3.8);
+    }
+  }
+  ink(g, '10 Open-Source Repos · 6 Ecosystems', fx, 194, 21, a0 * mix(0.35, 1, tRepos) * leftSpot, P.gloss);
+
+  // Crisp matte funnel neck (24-pass sweep)
+  const funnelA = a0 * mix(0.35, 1, tSweep) * leftSpot;
+  g.poly(
+    [
+      [fx - 135, 420],
+      [fx + 135, 420],
+      [fx + 62, 545],
+      [fx - 62, 545],
+    ],
+    {fill: P.blue, line: P.white, st: 1.4, a: funnelA, fillAlpha: 0.16, main: true},
+  );
+  ink(g, '24-Pass Sweep · 24 轮深度扫描', fx, 482, 21, funnelA, P.white, 'center', 'anchor', 700);
+
+  // Verified output matte stacked bar directly beneath funnel (198 + 358 = 556)
+  const barX = 190;
+  const barY = 626;
+  const barW = 710;
+  const barH = 58;
+  const w198 = barW * (198 / 556) * mix(0.25, 1, tHist);
+  const w358 = barW * (358 / 556) * mix(0.25, 1, tNew);
+
+  g.line([fx, 545, fx, barY - 12], P.gold, 2, a0 * mix(0.3, 1, tSum) * leftSpot, true);
+  matteBar(g, [barX, barY, w198, barH], P.blue, a0 * mix(0.35, 1, tHist) * leftSpot, {main: true});
+  matteBar(g, [barX + w198, barY, w358, barH], P.cyan, a0 * mix(0.35, 1, tNew) * leftSpot, {main: true});
+
+  // Thin 1.5px gold SurroundingRectangle locking in the 556 verified total
+  surround(g, [barX - 8, barY - 8, barW + 16, barH + 16], P.gold, a0 * tSum * leftSpot * 0.9, 1.5);
+
+  ink(g, '198 Historical CVEs', barX + w198 / 2, barY + barH + 34, 20, a0 * mix(0.35, 1, tHist) * leftSpot, P.blue, 'center', 'number', 700);
+  ink(g, '358 Newly Confirmed', barX + w198 + w358 / 2, barY + barH + 34, 20, a0 * mix(0.35, 1, tNew) * leftSpot, P.cyan, 'center', 'number', 700);
+  ink(g, '556 实证漏洞收敛', fx, barY + barH + 74, 21, a0 * mix(0.3, 1, tSum) * leftSpot, P.gold);
+
+  // Quiet vertical divider
+  hairline(g, 1020, 195, 1020, 815, a0 * 0.22);
+
+  // ── Right Apparatus: Two Minimalist 3B1B Pie-Arc Gauges (Pass@1 & Pass@3) ──
+  const g1x = 1230;
+  const g2x = 1600;
+  const gy = 470;
+  const gr = 114;
+
+  // Gauge 1: >48.2% Pass@1 + F_2 = 52.4%
+  const aG1 = a0 * rightSpot * spotlight(1 - 0.35 * tPass3, 0.55);
+  const f1 = mix(0.08, 0.482, tPass1);
+  pieGauge(g, g1x, gy, gr, f1, P.cyan, aG1, {main: true});
+  ink(g, 'Pass@1', g1x, gy - gr - 34, 24, aG1, P.white, 'center', 'anchor', 700);
+  ink(g, '>48.2%', g1x, gy + gr + 42, 34, aG1, P.cyan, 'center', 'number', 700);
+  g.tex(`F_2 = ${col(P.gold, '52.4\\%')}`, g1x, gy + gr + 94, 28, 'formula', {a: aG1 * mix(0.25, 1, tF2)});
+
+  // Connecting arrow between Pass@1 and Pass@3
+  g.line([g1x + gr + 24, gy, g2x - gr - 24, gy], P.green, 2.2, a0 * rightSpot * mix(0.25, 1, tPass3), true);
+  ink(g, '+22.7 pp', (g1x + g2x) / 2, gy - 24, 20, a0 * rightSpot * tPass3, P.green, 'center', 'number', 700);
+
+  // Gauge 2: >70.9% Pass@3
+  const aG2 = a0 * rightSpot * spotlight(tPass3, 0.32);
+  const f2 = mix(0.08, 0.709, tPass3);
+  pieGauge(g, g2x, gy, gr, f2, P.green, aG2, {main: true});
+  ink(g, 'Pass@3', g2x, gy - gr - 34, 24, aG2, P.white, 'center', 'anchor', 700);
+  ink(g, '>70.9%', g2x, gy + gr + 42, 34, aG2, P.green, 'center', 'number', 700);
+
+  ink(g, 'Unguided Claude Code · 自主审计补丁', (g1x + g2x) / 2, 770, 21, a0 * rightSpot, P.gloss);
+}
+
+// ── Scene 5: finance_last_exam_lbo_and_dd (frames=2626, stable=[1223, 2232]) ──
+export function financeLastExamLboAndDd(g: Stage, b: Clock) {
+  const f = b.frame;
+  const a0 = ramp(f, 0, 22);
+  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
+
+  // Clean centered equation floating on pure black (finishes at 186 << 1223)
+  tex(
+    g,
+    `\\text{Finance-Last-Exam} \\;\\longrightarrow\\; ${col(P.green, '0\\;\\text{Formula Errors}')}`,
+    960,
+    88,
+    38,
+    {a: a0, write: ramp(f, 138, 48)},
+  );
+
+  // Word-timed gates
+  const tLbo = ramp(f, 468, 36);
+  const tCalls = ramp(f, 744, 32);
+  const tWork = ramp(f, 972, 36);
+  const tZero = ramp(f, 1362, 30);
+  const tIc = ramp(f, 1560, 30);
+  const tIpo = ramp(f, 1812, 36);
+  const tTp = ramp(f, 2286, 36);
+
+  // Spotlight dimming across the 3 proportional matte document-stack bars
+  const spLbo = spotlight(tLbo * (1 - tIpo) + ramp(f, 2550, 30) * 0.7, 0.28);
+  const spIpo = spotlight(tIpo * (1 - tTp) + ramp(f, 2550, 30) * 0.7, 0.28);
+  const spTp = spotlight(tTp, 0.28);
+
+  const baseY = 648;
+  const maxH = 445;
+  const maxPages = 11464;
+  const barW = 248;
+
+  // Crisp L-shaped proportional axes (horizontal baseline + quiet vertical page-scale axis)
+  g.line([200, baseY, 1720, baseY], P.axis, 1.4, a0 * 0.55, false, true);
+  g.line([200, baseY - maxH, 200, baseY], P.axis, 1.4, a0 * 0.48, false, true);
+  // Subtle page-scale tick marks on left
+  for (const pp of [5000, 10000]) {
+    const ty = baseY - (pp / maxPages) * maxH;
+    hairline(g, 200, ty, 1720, ty, a0 * 0.14, P.axis, true);
+    ink(g, `${fmt(pp)} pp`, 186, ty, 18, a0 * 0.48, P.gloss, 'right', 'source');
+  }
+
+  const stacks = [
+    {
+      cx: 465,
+      pages: 7877,
+      files: 116,
+      color: P.cyan,
+      sp: spLbo,
+      grow: tLbo,
+      title: 'LBO Deal · 杠杆交易',
+      time: '<2 hrs',
+      line1: '3,846 live formulas · 0 errors',
+      line2: '1,078 rows · 957 links · 10/10 checks',
+      extra: '158 model / 164 tool · IC 6 charts, 8 tables',
+    },
+    {
+      cx: 960,
+      pages: 11464,
+      files: 150,
+      color: P.gold,
+      sp: spIpo,
+      grow: tIpo,
+      title: 'IPO Diligence · IPO 尽调',
+      time: '<1 hr',
+      line1: '45-page · 12-section report',
+      line2: '51 verified tables · 0 errors',
+      extra: '',
+    },
+    {
+      cx: 1455,
+      pages: 6242,
+      files: 587,
+      color: P.green,
+      sp: spTp,
+      grow: tTp,
+      title: 'Take-Private · 私有化交易',
+      time: '<30 min',
+      line1: '587 raw data-room files',
+      line2: 'End-to-end transaction pack',
+      extra: '',
+    },
+  ];
+
+  for (const [idx, st] of stacks.entries()) {
+    const a = a0 * st.sp;
+    const targetH = (st.pages / maxPages) * maxH;
+    const h = targetH * mix(0.28, 1, st.grow);
+    const x = st.cx - barW / 2;
+    const y = baseY - h;
+
+    // Proportional matte document-stack bar
+    matteBar(g, [x, y, barW, h], st.color, a * 0.88, {
+      line: P.white,
+      st: 1.4,
+      fillAlpha: 0.78,
+      main: true,
+    });
+
+    // Fine internal horizontal strata hairlines conveying stacked pages
+    const strata = Math.max(4, Math.round(targetH / 34));
+    for (let k = 1; k < strata; k++) {
+      const sy = baseY - (h * k) / strata;
+      hairline(g, x + 8, sy, x + barW - 8, sy, a * 0.25, P.white);
+    }
+
+    // Top proportional page count + time badge floating cleanly above bar
+    ink(g, `${fmt(st.pages)} pp`, st.cx, y - 54, 30, a, st.color, 'center', 'number', 700);
+    ink(g, `${st.files} files · ${st.time}`, st.cx, y - 22, 20, a * 0.9, P.white, 'center', 'number');
+
+    // Bottom floating metadata (zero boxed dossiers!)
+    ink(g, st.title, st.cx, baseY + 38, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, st.line1, st.cx, baseY + 74, 20, a * (idx === 0 ? mix(0.45, 1, tWork) : 0.95), st.color, 'center', 'number', 700);
+    ink(g, st.line2, st.cx, baseY + 106, 20, a * 0.82, P.gloss);
+
+    if (idx === 0) {
+      const extraA = a * mix(0.2, 0.85, clamp(tCalls * 0.5 + tIc * 0.5));
+      ink(g, st.extra, st.cx, baseY + 140, 20, extraA, P.gloss);
+      if (tZero > 0.05) {
+        check(g, x + barW - 22, y + 24, 18, P.bg, a * tZero);
+      }
+    }
+  }
+}
+
+// ── Scene 6: actuarial_and_asset_mgmt_scale (frames=3221, stable=[1449, 2737]) ──
 export function actuarialAndAssetMgmtScale(g: Stage, b: Clock) {
   const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
+  const a0 = ramp(f, 0, 22);
+  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
-  sceneHeader(g, 'Actuarial & Asset Management Scale · 精算清洗与基金风控', '§6.6.4 · pp. 62–63', a0, P.green);
+  // Word-timed beats
+  const tRaw = ramp(f, 180, 32);
+  const tOut = ramp(f, 786, 32);
+  const tDecoy = ramp(f, 1422, 34);
+  const tDedup = ramp(f, 1626, 34);
+  const tMatch = ramp(f, 1848, 34);
+  const tComm = ramp(f, 2292, 34);
+  const tFund = ramp(f, 2598, 36);
+  const tFloor = ramp(f, 2994, 30);
+  const tAdv = ramp(f, 3090, 30);
 
-  // Left Wide Panel: Canadian Commercial Auto Actuarial Hygiene (x=100..1195, y=120..842)
-  const actA = a0 * mix(0.45, 1, ramp(f, 180, 32));
-  glassPanel(g, [100, 120, 1095, 722], P.cyan, actA * 0.9, {fillAlpha: 0.22, st: 1.6, topBar: true});
-  ink(g, 'Canadian Commercial Auto Actuarial · 商用车险精算清洗', 132, 158, 25, actA, P.white, 'left', 'anchor', 700);
-  tagPill(g, [975, 138, 192, 36], '~3 hrs · 0 Errors', P.green, actA * ramp(f, 708, 30), {
-    size: 20,
-    textColor: P.green,
-    glow: 6,
-  });
+  // Spotlight between left actuarial sieve and right mutual-fund constraints
+  const leftSpot = spotlight(1 - 0.62 * tFund, 0.32);
+  const rightSpot = spotlight(tFund, 0.28);
 
-  // Top Pipeline Flow: Raw 621,255 rows -> Hygiene Filter -> 25-Sheet Clean Workbook
-  const rawA = a0 * mix(0.4, 1, ramp(f, 186, 30));
-  glassPanel(g, [130, 198, 286, 138], P.blue, rawA, {fillAlpha: 0.34, main: false});
-  ink(g, '621,255 rows', 273, 236, 28, rawA, P.white, 'center', 'number', 700);
-  ink(g, 'CAD 485.5M', 273, 276, 24, rawA * ramp(f, 492, 26), P.gold, 'center', 'number', 700);
-  ink(g, '原始精算数据包', 273, 312, 20, rawA * 0.88, P.gloss);
+  // ── Left-Center Hero: Living Matte Actuarial Data-Sieve (x=150..1230) ──
+  const sx = 540;
 
-  // Clean Output Workbook Box
-  const outA = a0 * mix(0.32, 1, ramp(f, 804, 34));
-  glassPanel(g, [765, 198, 402, 138], P.green, outA, {fillAlpha: 0.34, glow: 10 * ramp(f, 1356, 30), main: false});
-  ink(g, '25 sheets · 557,450 rows', 966, 232, 23, outA, P.white, 'center', 'number', 700);
-  ink(g, '20,815 live formulas', 966, 268, 24, outA * ramp(f, 1068, 28), P.gold, 'center', 'number', 700);
-  ink(g, '10,300 links · 0 errors', 966, 306, 21, outA * ramp(f, 1218, 28), P.green, 'center', 'number', 700);
+  // Top intake slab: 621,255 rows · CAD 485.5M · ~3 hrs
+  const inA = a0 * mix(0.4, 1, tRaw) * leftSpot;
+  matteBar(g, [sx - 245, 118, 490, 56], P.blue, inA * 0.9, {line: P.white, st: 1.35, fillAlpha: 0.82, main: true});
+  ink(g, '621,255 rows · CAD 485.5M · ~3 hrs', sx, 146, 22, inA, P.white, 'center', 'number', 700);
+  ink(g, '加拿大商用车险精算原始包', sx, 94, 20, inA * 0.82, P.gloss);
 
-  // Horizontal Filter Stream + Decoy/Dupe Ejection Branches (x=416..765)
-  const mainLane = bezPts([416, 267], [530, 267], [650, 267], [765, 267], 24);
-  g.path(mainLane, P.cyan, 3.2, actA * 0.9, false, false, 8);
-  stream(g, f, 260, mainLane, 88, 3, P.cyan, actA * 0.95, 5);
-
-  // Ejection branch 1: Strips 244,805 decoy rows (f=1452)
-  const decA = a0 * mix(0.28, 1, ramp(f, 1452, 32));
-  const decBranch = bezPts([540, 267], [540, 354], [470, 384], [412, 384], 20);
-  g.path(trace(decBranch, ramp(f, 1452, 36)), P.coral, 2.4, decA, false, true);
-  tagPill(g, [130, 360, 280, 48], '−244,805 Decoys · 剔除干扰', P.coral, decA, {size: 20, textColor: P.coral, glow: 6 * ramp(f, 1452, 32)});
-
-  // Ejection branch 2: Deduplicates 49,559 entries (f=1656)
-  const dupA = a0 * mix(0.28, 1, ramp(f, 1656, 32));
-  const dupBranch = bezPts([640, 267], [640, 354], [710, 384], [765, 384], 20);
-  g.path(trace(dupBranch, ramp(f, 1656, 36)), P.orange, 2.4, dupA, false, true);
-  tagPill(g, [765, 360, 402, 48], '−49,559 Dupes · 对齐 CAD 430.7M', P.orange, dupA, {size: 20, textColor: P.orange, glow: 6 * ramp(f, 1656, 32)});
-
-  // Bottom Dual Forensic Audit Sub-Cards (y=440..812, generous height 372)
-  // Sub-card A: Avoids 3.9x Inflation Trap (x=130..635)
-  {
-    const lit = ramp(f, 1890, 34);
-    const a = a0 * mix(0.32, 1, lit);
-    glassPanel(g, [130, 442, 505, 370], P.orange, a, {fillAlpha: 0.26, glow: 8 * ramp(f, 2244, 30), main: false});
-    ink(g, 'Inflation Trap Avoided · 避开虚增陷阱', 382, 480, 22, a, P.orange, 'center', 'anchor', 700);
-
-    // Visual bar comparison: Naive 3.9x ghost bar vs Verified 1.0x CAD 430.7M bar
-    const bX = 166, bMaxW = 428;
-    const trapFill = ramp(f, 2244, 48);
-    // Top bar: 3.9x naive inflation (dashed coral warning)
-    ink(g, 'Naive Duped Total (3.9× trap)', bX, 534, 20, a * 0.9, P.coral, 'left');
-    g.gradRect([bX, 554, bMaxW * mix(0.3, 1, trapFill), 38], P.coral, P.bg, {
-      dir: 'x', a: a * 0.34, line: P.coral, st: 1.8, main: false,
-    });
-    ink(g, '3.9× Inflation', bX + bMaxW - 14, 573, 21, a * trapFill, P.white, 'right', 'number', 700);
-
-    // Bottom bar: Reconciled CAD 430.7M (solid glowing green)
-    const recFill = ramp(f, 1890, 48);
-    ink(g, 'Deduplicated Reconciled (0.05% diff)', bX, 628, 20, a, P.green, 'left');
-    g.gradRect([bX, 648, (bMaxW / 3.9) * mix(0.3, 1, recFill), 38], P.green, P.cyan, {
-      dir: 'x', a: a * 0.42, line: P.green, st: 2, glow: 8 * recFill, main: false,
-    });
-    ink(g, 'CAD 430.7M', bX + bMaxW / 3.9 + 18, 667, 23, a * recFill, P.green, 'left', 'number', 700);
-
-    ink(g, 'Reconciled within 0.05%', 382, 742, 26, a * ramp(f, 2094, 28), P.gold, 'center', 'number', 700);
-    ink(g, '精准剔重，避开 3.9× 账面虚增', 382, 780, 20, a * 0.9, P.gloss);
+  // Continuous matte falling data particles pouring through the two sieve planes
+  const particleCount = 18;
+  for (let i = 0; i < particleCount; i++) {
+    const u = cycle(f, 140 + (i % 5) * 14, hash(i, 2));
+    const lane = i % 3; // 0 = decoy stripped at sieve 1, 1 = duplicate stripped at sieve 2, 2 = clean verified
+    const px0 = sx + mix(-190, 190, hash(i, 9));
+    let px = px0;
+    let py = mix(178, 640, u);
+    let colDot: string = P.cyan;
+    if (lane === 0 && u > 0.32) {
+      const d = (u - 0.32) / 0.68;
+      px = mix(px0, 210, d);
+      py = mix(326, 380, d);
+      colDot = P.coral;
+    } else if (lane === 1 && u > 0.58) {
+      const d = (u - 0.58) / 0.42;
+      px = mix(px0, 210, d);
+      py = mix(466, 520, d);
+      colDot = P.orange;
+    } else if (lane === 2) {
+      px = mix(px0, sx + (px0 - sx) * 0.55, u);
+      colDot = P.green;
+    }
+    const env = clamp(u / 0.08) * clamp((1 - u) / 0.1) * a0 * leftSpot;
+    g.dot(px, py, 3.6, colDot, env * 0.85);
   }
 
-  // Sub-card B: Uncovers True 10.47% Commission vs 10.0% Decoy (x=662..1167)
+  // Sieve Plane 1: Strips 244,805 decoy rows
+  const s1A = a0 * leftSpot * spotlight(tDecoy * (1 - 0.4 * tDedup) + tMatch * 0.4, 0.35);
+  g.line([sx - 230, 326, sx + 215, 304], P.coral, 2.6, s1A, false, true, true);
+  g.bezier([sx - 185, 326], [sx - 265, 336], [sx - 295, 355], [sx - 340, 376], P.coral, {
+    st: 1.8,
+    a: s1A * tDecoy,
+    t: tDecoy,
+    arrow: true,
+  });
+  ink(g, '−244,805 decoys', 150, 366, 21, s1A * mix(0.3, 1, tDecoy), P.coral, 'left', 'number', 700);
+  ink(g, '剔除干扰项', 150, 396, 20, s1A * mix(0.25, 0.82, tDecoy), P.gloss, 'left');
+
+  // Sieve Plane 2: Deduplicates 49,559 rows (avoid 3.9x inflation)
+  const s2A = a0 * leftSpot * spotlight(tDedup * (1 - 0.35 * tComm) + tMatch * 0.4, 0.35);
+  g.line([sx - 210, 466, sx + 195, 444], P.orange, 2.6, s2A, false, true, true);
+  g.bezier([sx - 165, 466], [sx - 255, 478], [sx - 285, 496], [sx - 340, 516], P.orange, {
+    st: 1.8,
+    a: s2A * tDedup,
+    t: tDedup,
+    arrow: true,
+  });
+  ink(g, '−49,559 dupes', 150, 504, 21, s2A * mix(0.3, 1, tDedup), P.orange, 'left', 'number', 700);
+  ink(g, '避开 3.9× 虚增陷阱', 150, 534, 20, s2A * mix(0.25, 0.85, tDedup), P.gloss, 'left');
+
+  // Verified Output Basin: CAD 430.7M (Delta <= 0.05%) + 25 sheets, 557,450 rows, 20,815 formulas, 0 errors
+  const outA = a0 * leftSpot * mix(0.35, 1, clamp(tOut * 0.6 + tMatch * 0.4));
+  matteBar(g, [sx - 235, 644, 470, 62], P.green, outA * 0.9, {line: P.white, st: 1.4, fillAlpha: 0.82, main: true});
+  ink(g, 'CAD 430.7M Verified · 0 Errors', sx, 675, 23, outA, P.bg, 'center', 'number', 700);
+  tex(g, `\\Delta \\le ${col(P.gold, '0.05\\%')}`, sx, 738, 28, {a: a0 * leftSpot * mix(0.25, 1, tMatch)});
+  ink(g, '25 sheets · 557,450 rows · 20,815 live formulas · 10,300 links', sx, 784, 20, outA * 0.86, P.gloss);
+
+  // Commission Reveal Bars floating cleanly right of sieve (x=920..1210, y=280..540)
   {
-    const lit = ramp(f, 2400, 34);
-    const a = a0 * mix(0.32, 1, lit);
-    glassPanel(g, [662, 442, 505, 370], P.gold, a, {fillAlpha: 0.26, glow: 10 * lit, main: false});
-    ink(g, 'True Commission Uncovered · 识破诱饵佣金', 914, 480, 22, a, P.gold, 'center', 'anchor', 700);
-
-    // Precision ruler from 9.6% to 10.8%
-    const rx0 = 708, rx1 = 1120, ry = 626;
-    g.line([rx0, ry, rx1, ry], P.axis, 2.5, a * 0.85);
-    const pos = (pct: number) => mix(rx0, rx1, (pct - 9.6) / 1.2);
-    // Decoy marker at 10.0%
-    const xDecoy = pos(10.0);
-    g.line([xDecoy, ry - 26, xDecoy, ry + 18], P.coral, 2.2, a, false, false, true);
-    g.dot(xDecoy, ry, 6, P.coral, a);
-    ink(g, '10.0% Decoy', xDecoy, ry - 48, 21, a * ramp(f, 2604, 26), P.coral, 'center', 'number', 700);
-    ink(g, '诱饵表面值', xDecoy, ry + 42, 19, a * 0.85, P.gloss, 'center', 'source');
-
-    // True rate marker at 10.47%
-    const xTrue = pos(10.47);
-    const tLit = ramp(f, 2454, 36);
-    g.line([xTrue, ry - 36, xTrue, ry + 20], P.green, 3, a * tLit, false, false, false, 8 * tLit);
-    g.dot(xTrue, ry, 8.5, P.green, a * tLit, false, 10 * tLit);
-    g.dot(xTrue, ry, 3.5, P.white, a * tLit);
-    ink(g, '10.47% True', xTrue, ry - 58, 26, a * tLit, P.green, 'center', 'number', 700);
-    ink(g, '真实佣金率', xTrue, ry + 42, 20, a * tLit, P.green);
-
-    ink(g, '10.47% vs 10.0% decoy', 914, 742, 26, a * tLit, P.gold, 'center', 'number', 700);
-    ink(g, '穿透文本表象核算出真实费率', 914, 780, 20, a * 0.9, P.gloss);
+    const ca = a0 * leftSpot * spotlight(tComm, 0.28);
+    const cBase = 532;
+    const bw = 78;
+    const hDec = 175;
+    const hTrue = 183;
+    hairline(g, 920, cBase, 1190, cBase, ca * 0.55, P.axis);
+    // Decoy 10.0%
+    matteBar(g, [946, cBase - hDec, bw, hDec], P.coral, ca * 0.52, {line: P.white, st: 1.1, fillAlpha: 0.45, main: false});
+    g.line([942, cBase - hDec + 12, 946 + bw + 4, cBase - 12], P.coral, 2.2, ca * tComm);
+    ink(g, '10.0%', 946 + bw / 2, cBase - hDec - 22, 21, ca * 0.8, P.coral, 'center', 'number');
+    ink(g, 'Decoy', 946 + bw / 2, cBase + 26, 20, ca * 0.72, P.gloss);
+    // True 10.47%
+    matteBar(g, [1068, cBase - hTrue, bw, hTrue], P.gold, ca * 0.94, {line: P.white, st: 1.4, fillAlpha: 0.86, main: true});
+    surround(g, [1062, cBase - hTrue - 6, bw + 12, hTrue + 12], P.gold, ca * tComm * 0.85, 1.5);
+    ink(g, '10.47%', 1068 + bw / 2, cBase - hTrue - 22, 23, ca, P.gold, 'center', 'number', 700);
+    ink(g, 'True 真实佣金', 1068 + bw / 2, cBase + 26, 20, ca, P.white);
   }
 
-  // Right Panel: Mutual Fund Attribution & Deleveraging Constraints (x=1225..1820, y=120..842)
-  const mfLit = ramp(f, 2748, 34);
-  const mfA = a0 * mix(0.34, 1, mfLit);
-  glassPanel(g, [1225, 120, 595, 722], P.purple, mfA, {fillAlpha: 0.24, glow: 10 * mfLit, topBar: true});
-  ink(g, 'Mutual Fund & Asset Mgmt', 1522, 158, 25, mfA, P.white, 'center', 'anchor', 700);
-  ink(g, '共同基金归因与去杠杆风控', 1522, 192, 20, mfA * 0.9, P.gloss);
+  // Quiet vertical separator before Mutual Fund constraints
+  hairline(g, 1265, 120, 1265, 815, a0 * 0.22);
 
-  // Top Mutual Fund Model Block (y=224..418)
-  glassPanel(g, [1258, 224, 529, 184], P.cyan, mfA, {fillAlpha: 0.30, main: false});
-  ink(g, '118 Sheets', 1390, 272, 34, mfA * ramp(f, 2844, 28), P.cyan, 'center', 'number', 700);
-  ink(g, '18,100 Rows', 1650, 272, 34, mfA * ramp(f, 2880, 28), P.gold, 'center', 'number', 700);
-  ink(g, 'Zero-Error Attribution Model', 1522, 326, 22, mfA * ramp(f, 2910, 28), P.white);
-  intervals(g, [1292, 356, 460, 26], 10, mfA, {
-    c1: P.blue,
-    c2: P.bg,
-    hi1: P.cyan,
-    hi2: P.green,
-    lit: (i) => clamp(ramp(f, 2844, 60) * 10 - i),
-    glow: 6,
-    main: false,
-  });
+  // ── Right Minimalist Apparatus: Mutual Fund 65% Equity Floor & 10% ADV Cap ──
+  {
+    const ra = a0 * rightSpot;
+    const rx = 1540;
+    ink(g, 'Mutual Fund Attribution', rx, 148, 24, ra, P.white, 'center', 'anchor', 700);
+    ink(g, '118 sheets · 18,100 rows · 0 errors', rx, 184, 20, ra * 0.88, P.cyan, 'center', 'number');
+    ink(g, '13-page deleveraging plan · 共同基金', rx, 216, 20, ra * 0.78, P.gloss);
 
-  // Bottom Liquidity & Equity Constraint Gauges (y=442..812)
-  const dlLit = ramp(f, 3000, 34);
-  const dlA = mfA * mix(0.42, 1, dlLit);
-  glassPanel(g, [1258, 442, 529, 370], P.green, dlA, {fillAlpha: 0.26, main: false});
-  ink(g, '13-Page Deleveraging Plan · 去杠杆硬约束', 1522, 480, 22, dlA, P.green, 'center', 'anchor', 700);
+    // 1) Equity Floor Gauge (vertical bar 0..100%, sharp 65% gold floor line)
+    const eqX = 1410;
+    const eqBase = 710;
+    const eqH = 380;
+    const eqW = 86;
+    const floorY = eqBase - eqH * 0.65;
+    const levelH = eqH * mix(0.66, 0.74, 0.5 + 0.5 * Math.sin(f * 0.025));
 
-  // Gauge 1: Equity Floor >= 65%
-  const gx0 = 1294, gw = 456;
-  const g1Y = 562;
-  const f65 = ramp(f, 3150, 42);
-  ink(g, 'Equity Floor · 权益底线 ≥ 65%', gx0, g1Y - 26, 21, dlA, P.white, 'left', 'anchor', 700);
-  g.gradRect([gx0, g1Y, gw * 0.65, 34], P.coral, P.bg, {dir: 'x', a: dlA * 0.24, line: P.axis, st: 1.2, main: false});
-  g.gradRect([gx0 + gw * 0.65, g1Y, gw * 0.35 * mix(0.3, 1, f65), 34], P.green, P.cyan, {
-    dir: 'x', a: dlA * 0.42, line: P.green, st: 1.8, glow: 8 * f65, main: false,
-  });
-  const x65 = gx0 + gw * 0.65;
-  g.line([x65, g1Y - 8, x65, g1Y + 42], P.gold, 3, dlA * f65, false, false, false, 8);
-  ink(g, '65% Floor', x65, g1Y + 62, 20, dlA * f65, P.gold, 'center', 'number', 700);
+    hairline(g, eqX - 24, eqBase, eqX + eqW + 24, eqBase, ra * 0.55, P.axis);
+    matteBar(g, [eqX, eqBase - levelH, eqW, levelH], P.green, ra * 0.86, {
+      line: P.white,
+      st: 1.3,
+      fillAlpha: 0.78,
+      main: true,
+    });
+    // Crisp 65% floor threshold line
+    g.line([eqX - 28, floorY, eqX + eqW + 28, floorY], P.gold, 2.4, ra * mix(0.45, 1, tFloor), false, false, true);
+    ink(g, '65% Floor', eqX + eqW / 2, floorY - 22, 21, ra * mix(0.45, 1, tFloor), P.gold, 'center', 'number', 700);
+    ink(g, '权益底线', eqX + eqW / 2, eqBase + 34, 20, ra * 0.85, P.gloss);
 
-  // Gauge 2: Liquidity Cap <= 10% ADV
-  const g2Y = 702;
-  const f10 = ramp(f, 3240, 42);
-  ink(g, 'Liquidity Cap · 流动性上限 ≤ 10% ADV', gx0, g2Y - 26, 21, dlA, P.white, 'left', 'anchor', 700);
-  g.gradRect([gx0, g2Y, gw * 0.42 * mix(0.3, 1, f10), 34], P.cyan, P.green, {
-    dir: 'x', a: dlA * 0.42, line: P.cyan, st: 1.8, glow: 8 * f10, main: false,
-  });
-  g.gradRect([gx0 + gw * 0.42, g2Y, gw * 0.58, 34], P.coral, P.bg, {dir: 'x', a: dlA * 0.22, line: P.axis, st: 1.2, main: false});
-  const x10 = gx0 + gw * 0.42;
-  g.line([x10, g2Y - 8, x10, g2Y + 42], P.gold, 3, dlA * f10, false, false, false, 8);
-  ink(g, '10% ADV Cap', x10, g2Y + 62, 20, dlA * f10, P.gold, 'center', 'number', 700);
+    // 2) ADV Liquidity Cap Gauge (sharp <= 10% ADV ceiling)
+    const advX = 1605;
+    const capY = eqBase - eqH * 0.55; // scaled cleanly to show 10% cap margin
+    const advH = eqH * 0.44 * mix(0.4, 1, tAdv);
+
+    hairline(g, advX - 24, eqBase, advX + eqW + 24, eqBase, ra * 0.55, P.axis);
+    matteBar(g, [advX, eqBase - advH, eqW, advH], P.cyan, ra * 0.86, {
+      line: P.white,
+      st: 1.3,
+      fillAlpha: 0.78,
+      main: true,
+    });
+    g.line([advX - 28, capY, advX + eqW + 28, capY], P.cyan, 2.4, ra * mix(0.45, 1, tAdv), false, false, true);
+    tex(g, `\\le ${col(P.cyan, '10\\%\\;\\text{ADV}')}`, advX + eqW / 2, capY - 28, 22, {a: ra * mix(0.45, 1, tAdv)});
+    ink(g, '流动性上限', advX + eqW / 2, eqBase + 34, 20, ra * 0.85, P.gloss);
+
+    // Quiet brace unifying both regulatory constraints
+    vBrace(g, 1742, capY, eqBase, 'right', P.gloss, ra * 0.55, 12);
+    arrowHead(g, [eqX + eqW / 2, floorY - 6], 0, -1, P.gold, ra * tFloor * 0.85, 7);
+  }
 }

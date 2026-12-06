@@ -1,501 +1,515 @@
-// Act 5.4–5.6: Fig 27 DSpark Drift Question, Fig 27 Rollout Anchor Replay (RAR) Reveal, Shared Vision Encoder EPD.
+// Act 5 · Scenes 4–6: DSpark Drift Question (Fig 27), RAR Entropy Spectrum + Reveal (Fig 27), Shared Vision Encoder (EPD).
+// Pure 3Blue1Brown (Compression is Intelligence, 2026) matte aesthetic: glow = 0, zero headers, zero glass boxes.
 import {
   Clock,
-  Stage,
   P,
-  bezPts,
-  check,
+  Stage,
+  cite,
   clamp,
   col,
-  glassBox,
+  dimTo,
+  down,
+  hBrace,
+  hGrid,
   hPath,
-  header,
   ink,
-  intervals,
-  metricTile,
+  matteMorph,
+  matteRect,
+  matteStream,
   mix,
-  pill,
+  mono,
+  pieGauge,
   ramp,
   span,
-  stream,
+  spotWin,
+  surroundRect,
   tex,
   trace,
+  type Ink,
   type XY,
 } from './kit';
 
-// Shared Fig 27 EAL trajectories across RL iterations 0..50 (matches report: 4.42 -> 4.23, RAR 4.4–4.6).
-const STEPS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50] as const;
-const EAL_FROZEN = [4.42, 4.39, 4.36, 4.34, 4.31, 4.29, 4.28, 4.26, 4.25, 4.24, 4.23] as const;
-const EAL_UNIFORM = [4.42, 4.4, 4.37, 4.33, 4.32, 4.3, 4.27, 4.26, 4.26, 4.25, 4.24] as const;
-const EAL_RAR = [4.42, 4.46, 4.49, 4.52, 4.5, 4.54, 4.56, 4.53, 4.57, 4.55, 4.58] as const;
+// Shared empirical Fig 27 trajectory curves (RL Steps 0..50, EAL 4.10..4.70)
+const FIG27_STEPS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50] as const;
+const FIG27_FROZEN = [4.42, 4.40, 4.38, 4.35, 4.33, 4.31, 4.29, 4.28, 4.26, 4.24, 4.23] as const;
+const FIG27_UNIFORM = [4.42, 4.43, 4.39, 4.36, 4.34, 4.32, 4.30, 4.28, 4.27, 4.25, 4.24] as const;
+const FIG27_RAR = [4.42, 4.46, 4.49, 4.52, 4.50, 4.55, 4.53, 4.56, 4.54, 4.58, 4.57] as const;
 
-function mapCurve(
+function mapFig27(
   vals: readonly number[],
   x0: number,
-  w: number,
-  y0: number,
-  h: number,
-  yMin = 4.15,
-  yMax = 4.65,
+  x1: number,
+  yBot: number,
+  yTop: number,
 ): XY[] {
-  return vals.map((v, i) => {
-    const px = x0 + (STEPS[i] / 50) * w;
-    const py = y0 + h - ((v - yMin) / (yMax - yMin)) * h;
-    return [px, py] as XY;
-  });
+  const yMin = 4.1;
+  const yMax = 4.7;
+  return FIG27_STEPS.map((s, i) => [
+    mix(x0, x1, s / 50),
+    mix(yBot, yTop, (vals[i] - yMin) / (yMax - yMin)),
+  ]);
 }
 
-// ── 5.4 · Fig 27 DSpark Drift Question (kind = question, holdFrames = 180) ──
-// CRITICAL: Keep (960, 831) / (960, 843) and y >= 765 completely open for the 3.0s gold countdown arc!
+// ── Scene 4: DSpark Draft Drift Question (Fig 27, kind=question, 1864f + 180f hold, stableFrames: [876, 1584]) ──
 export function dsparkDraftDriftQuestion(g: Stage, b: Clock) {
   const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const headA = ramp(f, 130, 32);
-  const chartA = ramp(f, 360, 34);
-  const shiftWrite = ramp(f, 620, 44);
-  const frozenT = span(f, 550, 960);
-  const lossBadgeA = ramp(f, 920, 32);
-  const unifA = ramp(f, 1140, 30);
-  const unifT = span(f, 1180, 1520);
-  const askA = ramp(f, 1560, 36);
+  // Question scene: NO down() fade-out so frame (frames - 1) stays crisp during the 180f automatic countdown hold!
+  const a = b.intro(0.45);
+  if (a <= 0.002) return;
 
-  header(g, 'Fig 27 · DSpark Speculative Drift Puzzle', '在线均匀共训为何仍救不回草稿接受长度？', skel);
+  // Word frames: 162 "DSpark", 402 "Figure 27", 450 "50 RL steps", 612 "frozen",
+  // 804 "4.42", 888 "4.23", 1152 "co-training", 1200 "uniform", 1440 "collapses", 1572 "Why"
+  const axisIn = ramp(f, 80, 38);
+  const frozenT = span(f, 575, 920);
+  const unifT = span(f, 1135, 1500);
+  const qIn = ramp(f, 1555, 36);
 
-  // ── Left Compact DSpark Architecture Panel (x = 135..495, y = 128..732) ────
-  glassBox(g, [135, 128, 360, 604], P.cyan, skel * 0.9, {fillA: 0.15, st: 1.7});
-  ink(g, 'Speculative Decoding', 315, 166, 24, skel, P.white, 'center', 'anchor', 700);
-  ink(g, '投机解码草稿头', 315, 200, 20, skel, P.gloss);
+  // Top centered intrinsic formula (NO slide header bar)
+  tex(
+    g,
+    `${col(P.cyan, '\\text{DSpark (5-Layer Draft Head)}')}\\;:\\;\\mathrm{EAL}(t)\\;\\text{over }50\\text{ RL Steps}`,
+    960,
+    84,
+    30,
+    {a},
+  );
 
-  // Backbone -> hidden states -> 5-Layer DSpark Head -> Draft tokens
-  pill(g, [172, 232, 286, 82], P.blue, 'MiniMax-M4 Backbone', skel, {
-    sub: '主干模型隐藏状态',
-    size: 21,
-    subSize: 20,
-    fillA: 0.36,
-  });
-  const hPath1 = bezPts([315, 314], [315, 354], [315, 354], [315, 392], 14);
-  g.path(hPath1, P.cyan, 2.8, headA, true, false, 6 * headA);
-  stream(g, f, 200, hPath1, 46, 2, P.cyan, headA, 5.5);
+  // Single ultra-clean matte Fig 27 coordinate plot on pure #000000
+  // Bounds x: 280..1620 (69.8% width), y: 185..700 (57.9% height).
+  // Leaves (960, 831) & y=745..890 completely open for the automatic 180f #FFD43B countdown arc!
+  const x0 = 280;
+  const x1 = 1620;
+  const yTop = 185;
+  const yBot = 700;
+  const yMin = 4.1;
+  const yMax = 4.7;
+  const toY = (v: number) => mix(yBot, yTop, (v - yMin) / (yMax - yMin));
+  const toX = (s: number) => mix(x0, x1, s / 50);
 
-  pill(g, [172, 396, 286, 92], P.cyan, '5-Layer DSpark Head', headA, {
-    sub: '复用主干特征预测草稿词',
-    size: 21,
-    subSize: 20,
-    fillA: 0.42,
-    glow: 8 * headA,
-  });
+  // Ultra-quiet horizontal hairlines (like p2_10.png)
+  const yTicks = [4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7];
+  hGrid(g, x0, x1, yTicks.map(toY), a * axisIn, {alpha: 0.26});
 
-  // Draft token tiles
-  const tokX = 172;
-  for (let i = 0; i < 4; i++) {
-    pill(g, [tokX + i * 73, 520, 66, 46], P.lightCyan, `d${i + 1}`, headA, {size: 20, fillA: 0.34});
+  // Crisp axes (main: true)
+  g.line([x0, yBot, x1, yBot], P.white, 1.5, a * axisIn * 0.85, false, true);
+  g.line([x0, yTop, x0, yBot], P.white, 1.5, a * axisIn * 0.85, false, true);
+
+  for (const yt of yTicks) {
+    mono(g, yt.toFixed(1), x0 - 16, toY(yt), 20, a * axisIn * 0.78, P.gloss, 'right');
   }
-  ink(g, 'Draft Block · 投机块', 315, 592, 20, headA, P.lightCyan);
+  ink(g, 'EAL (Tokens)', x0 - 16, yTop - 32, 21, a * axisIn * 0.85, P.gloss, 'right', 'gloss');
 
-  // Policy Shift Formula Card
-  glassBox(g, [172, 622, 286, 84], P.coral, ramp(f, 600, 30), {fillA: 0.24, st: 1.6});
-  ink(g, 'RL Policy Distribution Shift', 315, 648, 20, ramp(f, 600, 30), P.coral, 'center', 'anchor', 700);
-  tex(g, `${col(P.coral, '\\Delta\\pi_{\\theta}')} \\;\\text{drifts over 50 iters}`, 315, 684, 22, {
-    a: ramp(f, 600, 30),
-    write: shiftWrite,
-  });
-
-  // ── Right Hero Fig 27 Chart (x = 545..1780, y = 128..732) ──────────────────
-  glassBox(g, [545, 128, 1235, 604], P.axis, Math.max(skel * 0.45, chartA), {fillA: 0.12, st: 1.6});
-  ink(g, 'Expected Acceptance Length (EAL) · 期望接受长度', 580, 162, 24, Math.max(skel * 0.5, chartA), P.white, 'left', 'anchor', 700);
-
-  const PX = 660;
-  const PY = 204;
-  const PW = 1060;
-  const PH = 446;
-
-  // Horizontal gridlines (4.20 to 4.60)
-  const yTicks = [4.2, 4.3, 4.4, 4.5, 4.6];
-  const ca = Math.max(skel * 0.45, chartA);
-  yTicks.forEach(yv => {
-    const gy = PY + PH - ((yv - 4.15) / 0.5) * PH;
-    g.line([PX, gy, PX + PW, gy], P.axis, 1.2, ca * 0.55, false, false, true);
-    ink(g, yv.toFixed(2), PX - 16, gy, 20, ca, P.gloss, 'right', 'number');
-  });
-
-  // Axes
-  g.line([PX, PY, PX, PY + PH], P.white, 2.2, ca, false, true);
-  g.line([PX, PY + PH, PX + PW, PY + PH], P.white, 2.2, ca, true, true);
-
-  // X-axis labels (0, 10, 20, 30, 40, 50 — never write "Step 50"!)
-  for (let s = 0; s <= 50; s += 10) {
-    const tx = PX + (s / 50) * PW;
-    g.line([tx, PY + PH, tx, PY + PH + 8], P.white, 1.8, ca);
-    ink(g, String(s), tx, PY + PH + 28, 20, ca, P.gloss, 'center', 'number');
+  for (const s of [0, 10, 20, 30, 40, 50]) {
+    const sx = toX(s);
+    g.line([sx, yBot, sx, yBot + 8], P.white, 1.2, a * axisIn * 0.75);
+    mono(g, String(s), sx, yBot + 26, 20, a * axisIn * 0.78, P.gloss);
   }
-  ink(g, 'RL Iterations (0 → 50)', PX + PW / 2, PY + PH + 60, 21, ca, P.white, 'center', 'anchor', 700);
+  ink(g, 'RL Steps', x1, yBot + 26, 21, a * axisIn * 0.82, P.gloss, 'right', 'gloss');
 
-  // Curve 1: Frozen 5-Layer DSpark (4.42 -> 4.23, P.coral)
-  const frozenPts = mapCurve(EAL_FROZEN, PX, PW, PY, PH);
-  const fPart = trace(frozenPts, frozenT);
-  if (fPart.length >= 2) {
-    g.path(fPart, P.coral, 4.2, ca, true, false, 10);
-    const tip = fPart[fPart.length - 1];
-    g.dot(tip[0], tip[1], 7, P.coral, ca, true, 10);
-    g.dot(tip[0], tip[1], 3, P.white, ca);
+  // Subtle horizontal reference hairline at initial EAL = 4.42
+  const refY = toY(4.42);
+  g.line([x0, refY, x1, refY], P.axis, 1.2, a * ramp(f, 550, 35) * 0.65, false, false, true);
+
+  // Curve 1: Frozen DSpark (4.42 -> 4.23, matte coral)
+  const frozenPts = mapFig27(FIG27_FROZEN, x0, x1, yBot, yTop);
+  const frozenPart = trace(frozenPts, frozenT);
+  if (frozenPart.length >= 2) {
+    g.path(frozenPart, P.coral, 3.6, a, true);
+    const tip = frozenPart[frozenPart.length - 1];
+    g.dot(tip[0], tip[1], 5.5, P.coral, a);
+    g.dot(tip[0], tip[1], 2.2, P.white, a);
   }
-  // Start marker 4.42
-  if (frozenT > 0.05) {
-    g.dot(frozenPts[0][0], frozenPts[0][1], 6, P.coral, ca);
-    ink(g, '4.42', frozenPts[0][0] + 16, frozenPts[0][1] - 18, 21, ca, P.coral, 'left', 'number', 700);
+  // Start dot at (0, 4.42)
+  const startDotA = a * ramp(f, 580, 25);
+  g.dot(toX(0), toY(4.42), 5.5, P.coral, startDotA);
+  mono(g, '4.42', toX(0) + 16, toY(4.42) - 18, 22, startDotA, P.coral, 'left');
+
+  // Frozen endpoint & -0.2 drop bracket
+  const frozEndA = a * ramp(f, 880, 35);
+  if (frozEndA > 0.004) {
+    const ex = toX(50);
+    const ey = toY(4.23);
+    g.line([ex + 22, refY, ex + 22, ey], P.coral, 1.5, frozEndA, true);
+    mono(g, '4.23', ex + 36, ey, 24, frozEndA, P.coral, 'left');
+    ink(g, 'Frozen DSpark', ex + 36, ey + 28, 20, frozEndA, P.coral, 'left', 'anchor', 700);
+    mono(g, '-0.2', ex + 36, (refY + ey) * 0.5, 22, frozEndA * 0.9, P.coral, 'left');
   }
 
-  // Crisp Frozen callout positioned cleanly below curve end (zero overlap!)
-  pill(g, [1270, 586, 430, 54], P.coral, 'Frozen DSpark: 4.42 → 4.23 (-0.2)', lossBadgeA, {
-    size: 20,
-    fillA: 0.34,
-    glow: 6 * lossBadgeA,
-  });
-
-  // Curve 2: Online Joint Co-Training with Uniform Anchors (P.purple dashed — still collapses!)
-  const unifPts = mapCurve(EAL_UNIFORM, PX, PW, PY, PH);
-  const uPart = trace(unifPts, unifT);
-  if (uPart.length >= 2) {
-    g.path(uPart, P.purple, 3.8, unifA, true, true, 10);
-    const tip = uPart[uPart.length - 1];
-    g.dot(tip[0], tip[1], 7, P.purple, unifA, true, 10);
-    g.dot(tip[0], tip[1], 3, P.white, unifA);
+  // Curve 2: Online Joint Co-Training with Uniform Anchor Sampling (dashed matte purple, collapses right on top!)
+  const unifPts = mapFig27(FIG27_UNIFORM, x0, x1, yBot, yTop);
+  const unifPart = trace(unifPts, unifT);
+  if (unifPart.length >= 2) {
+    g.path(unifPart, P.purple, 3.2, a, true, true);
+    const tip = unifPart[unifPart.length - 1];
+    g.dot(tip[0], tip[1], 5.2, P.purple, a);
   }
-  pill(g, [1205, 454, 495, 64], P.purple, 'Online Co-Training (Uniform Anchors)', unifA * ramp(f, 1380, 32), {
-    sub: '均匀锚点在线共训 · 依然同步塌陷',
-    size: 20,
-    subSize: 20,
-    fillA: 0.34,
-    dashed: true,
-    glow: 6 * unifA,
-  });
-
-  // Luminous Gold Question Zone in open upper-right sky (y = 224..376, far above y = 765!)
-  if (askA > 0.005) {
-    const pulse = 0.86 + 0.14 * Math.sin(f * 0.08);
-    glassBox(g, [1120, 224, 580, 154], P.gold, askA, {fillA: 0.24, glow: 14 * pulse, st: 2.2, dashed: true});
-    ink(g, '?', 1192, 300, 74, askA, P.gold, 'center', 'question', 700);
-    ink(g, 'Why Does Uniform Co-Training Fail?', 1254, 274, 24, askA, P.gold, 'left', 'question', 700);
-    ink(g, '持续在线训练为何救不回接受长度？', 1254, 324, 22, askA, P.white, 'left', 'question', 400);
+  const unifEndA = a * ramp(f, 1450, 35);
+  if (unifEndA > 0.004) {
+    const ex = toX(50);
+    const ey = toY(4.24);
+    ink(g, 'Uniform Co-Training', ex - 18, ey - 54, 22, unifEndA, P.purple, 'right', 'anchor', 700);
+    ink(g, '均匀锚点共训照样下滑', ex - 18, ey - 24, 20, unifEndA, P.gloss, 'right', 'gloss');
   }
-  // Bottom y = 740..890 left 100% open black for automatic countdown arc at (960, 831)/(960, 843)!
+
+  // Quiet floating golden `?` in the spacious upper-right empty black quadrant (zero collision with curves or (960, 831)!)
+  if (qIn > 0.004) {
+    const hoverY = 278 + 6 * Math.sin((f - 1555) / 28);
+    ink(g, '?', 1290, hoverY, 82, a * qIn, P.gold, 'center', 'question', 700);
+    ink(g, 'Why does online co-training fail?', 1290, 354, 24, a * qIn, P.gold, 'center', 'question', 700);
+    ink(g, '为何持续在线共训也救不回接受长度？', 1290, 388, 21, a * qIn, P.gloss, 'center', 'gloss');
+  }
+
+  cite(g, 'Fig 27', 1620, 756, a * ramp(f, 380, 40));
 }
 
-// ── 5.5 · Fig 27 Rollout Anchor Replay (RAR) Reveal ─────────────────────────
+// ── Scene 5: Rollout Anchor Replay (RAR) Entropy Spectrum + Fig 27 Reveal (1996f, stableFrames: [941, 1697]) ──
 export function rolloutAnchorReplayReveal(g: Stage, b: Clock) {
   const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const lowA = ramp(f, 220, 32);
-  const spikeA = ramp(f, 520, 36);
-  const anchorA = ramp(f, 740, 34);
-  const unifWasteA = ramp(f, 920, 34);
-  const rarA = ramp(f, 1320, 36);
-  const rarWrite = ramp(f, 1410, 46);
-  const rarCurveT = span(f, 1380, 1870);
-  const rescueA = ramp(f, 1790, 34);
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
 
-  header(g, 'Fig 27 · Rollout Anchor Replay (RAR)', '回放真实高熵拒收锚点，接受长度重回 4.4–4.6', skel);
+  // Word frames: 276 "low-entropy", 534 "rejections", 594 "high-entropy", 768 "anchor",
+  // 912 "Uniform sampling", 1404 "RAR", 1506 "rejection positions", 1860 "4.4 to 4.6"
+  const rejMorph = span(f, 465, 625);
+  const unifShow = spotWin(f, 905, 965, 1265, 1340);
+  const rarLock = span(f, 1310, 1465);
+  const rarCurveT = span(f, 1545, 1860);
 
-  // ── Left Panel: Token Entropy Microscope & Sampling Contrast (x = 135..915, y = 124..838) ──
-  glassBox(g, [135, 124, 780, 714], P.cyan, skel * 0.9, {fillA: 0.14, st: 1.7});
-  ink(g, 'Trajectory Token Entropy · 轨迹逐词熵分布', 165, 158, 24, skel, P.white, 'left', 'anchor', 700);
+  // Top centered formula floating on #000000
+  tex(
+    g,
+    `${col(P.green, '\\text{RAR}')}\\;:\\; a \\sim ${col(P.coral, '\\mathcal{D}_{\\mathrm{reject}}(\\text{High-Entropy})')}\\;\\Longrightarrow\\;\\mathrm{EAL}\\in ${col(P.green, '[4.4,\\,4.6]')}`,
+    960,
+    82,
+    30,
+    {a},
+  );
 
-  // 24 tokens with 5 sharp high-entropy branching spikes (indices 4, 9, 14, 19, 22)
-  const spikes = new Set([4, 9, 14, 19, 22]);
-  const entropies = [
-    0.16, 0.12, 0.2, 0.14, 0.92, 0.18, 0.13, 0.22, 0.15, 0.88, 0.17, 0.14,
-    0.19, 0.13, 0.95, 0.16, 0.15, 0.21, 0.14, 0.86, 0.18, 0.15, 0.9, 0.17,
+  // ── Left Hero: Token Entropy Spectrum (direct homage to 3B1B p1_10.png!) ──
+  // x: 115..925, y: 215..780
+  const ex0 = 135;
+  const ex1 = 925;
+  const eyTop = 230;
+  const eyBot = 595;
+  const eH = eyBot - eyTop;
+  const leftIn = ramp(f, 70, 35);
+
+  // Ultra-quiet horizontal entropy hairlines (0..8 bits)
+  for (let bits = 0; bits <= 8; bits += 2) {
+    const gy = eyBot - (bits / 8) * eH;
+    g.line([ex0, gy, ex1, gy], P.axis, 1.0, a * leftIn * 0.28);
+    mono(g, `${bits}b`, ex0 - 12, gy, 20, a * leftIn * 0.68, P.gloss, 'right');
+  }
+  g.line([ex0, eyBot, ex1, eyBot], P.white, 1.3, a * leftIn * 0.85, false, true);
+
+  type Tok = {txt: string; bits: number; acc: number; hard: boolean};
+  const toks: readonly Tok[] = [
+    {txt: 'def', bits: 0.6, acc: 0.98, hard: false},
+    {txt: 'solve', bits: 6.5, acc: 0.14, hard: true},
+    {txt: '(', bits: 0.4, acc: 0.99, hard: false},
+    {txt: 'x', bits: 1.1, acc: 0.92, hard: false},
+    {txt: '):', bits: 0.5, acc: 0.97, hard: false},
+    {txt: 'if', bits: 5.9, acc: 0.19, hard: true},
+    {txt: 'mode', bits: 7.0, acc: 0.11, hard: true},
+    {txt: '==', bits: 0.5, acc: 0.98, hard: false},
+    {txt: 'k:', bits: 1.3, acc: 0.89, hard: false},
+    {txt: 'ret', bits: 0.9, acc: 0.94, hard: false},
+    {txt: 'cache', bits: 6.3, acc: 0.16, hard: true},
+    {txt: ']', bits: 0.4, acc: 0.99, hard: false},
   ];
-  const barX0 = 172;
-  const barW = 708;
-  const baseY = 396;
-  const maxBarH = 190;
-  const bw = barW / entropies.length - 4;
+  const nTok = toks.length;
+  const step = (ex1 - ex0) / nTok;
+  const barW = step * 0.58;
+  const tileY = eyBot + 12;
+  const tileH = 54;
+  const pieY = tileY + tileH + 34;
 
-  g.line([barX0 - 8, baseY, barX0 + barW + 8, baseY], P.white, 1.8, skel * 0.8);
-  ink(g, 'Low-Entropy Boilerplate (Easy)', barX0, 424, 20, lowA, P.lightCyan, 'left');
-  ink(g, 'High-Entropy Rejections (Anchors)', barX0 + barW, 424, 20, spikeA, P.coral, 'right', 'anchor', 700);
+  // Dim low-entropy boilerplate slightly once high-entropy rejections or RAR lock in (classic 3B1B spotlight!)
+  const focusHard = clamp(Math.max(rejMorph * 0.7, rarLock));
+  const uniformPicked = new Set([0, 3, 6, 9, 11]);
 
-  entropies.forEach((ev, i) => {
-    const isSpike = spikes.has(i);
-    const bx = barX0 + i * (bw + 4);
-    const hVal = isSpike ? mix(0.22, ev, spikeA) : ev;
-    const bh = hVal * maxBarH;
-    const by = baseY - bh;
-    const c = isSpike ? P.coral : P.blue;
-    const a = isSpike ? Math.max(skel * 0.4, spikeA) : Math.max(skel * 0.45, lowA);
-    glassBox(g, [bx, by, bw, bh], c, a, {fillA: isSpike ? 0.55 : 0.34, glow: isSpike ? 10 * spikeA : 0, st: 1.4});
-    if (isSpike && anchorA > 0.01) {
-      // Gold anchor diamond above each high-entropy rejection spike
-      const cx = bx + bw / 2;
-      const cy = by - 14;
-      g.dot(cx, cy, 6.5, P.gold, anchorA, true, 10 * anchorA);
-      g.dot(cx, cy, 2.8, P.white, anchorA);
+  toks.forEach((tk, i) => {
+    const cx = ex0 + (i + 0.5) * step;
+    const tx = ex0 + i * step;
+    const grow = ramp(f, 110 + i * 18, 28);
+    const barAlpha = a * leftIn * grow * (tk.hard ? 1 : dimTo(1 - focusHard, 0.28));
+    const bh = (tk.bits / 8) * eH * grow;
+    const by = eyBot - bh;
+
+    // Matte entropy bar (high-entropy spikes smoothly morph cyan -> coral)
+    if (tk.hard && rejMorph > 0.005) {
+      matteMorph(g, [cx - barW / 2, by, barW, bh], P.cyan, P.coral, rejMorph, barAlpha, {fillA: 0.86, st: 1.25, main: true});
+    } else {
+      matteRect(g, [cx - barW / 2, by, barW, bh], P.cyan, barAlpha, {fillA: 0.84, st: 1.2, main: true});
+    }
+
+    // Crisp matte white-bordered token tile below bar (like I N F O R M A T in p1_10.png!)
+    const tileAlpha = a * leftIn * grow * (tk.hard ? 1 : dimTo(1 - focusHard, 0.30));
+    if (tk.hard && rarLock > 0.005) {
+      g.rect([tx + 2, tileY, step - 4, tileH], P.white, 1.25, tileAlpha * (1 - rarLock), true);
+      g.rect([tx + 2, tileY, step - 4, tileH], P.green, 1.4, tileAlpha * rarLock, true);
+    } else {
+      g.rect([tx + 2, tileY, step - 4, tileH], P.white, 1.25, tileAlpha, true);
+    }
+    mono(g, tk.txt, cx, tileY + tileH / 2, 20, tileAlpha, tk.hard ? P.white : P.gloss);
+
+    // Tiny 3B1B acceptance probability pie gauge below each token tile
+    pieGauge(g, cx, pieY, 17, tk.acc, tk.hard ? P.coral : P.green, tileAlpha * 0.92);
+
+    // Rejection cross above high-entropy spikes
+    if (tk.hard && rejMorph > 0.01) {
+      const ra = a * rejMorph * (1 - rarLock * 0.25);
+      g.line([cx - 7, by - 22, cx + 7, by - 8], P.coral, 2.2, ra);
+      g.line([cx + 7, by - 22, cx - 7, by - 8], P.coral, 2.2, ra);
+    }
+
+    // Uniform sampling arrows (purple, mostly hitting low-entropy boilerplate!)
+    if (unifShow > 0.004 && uniformPicked.has(i)) {
+      g.line([cx, eyTop - 36, cx, by - 28], P.purple, 2.2, a * unifShow, true);
+    }
+
+    // RAR locked target frames & emerald anchor arrows straight onto every rejection spike!
+    if (tk.hard && rarLock > 0.004) {
+      g.line([cx, eyTop - 36, cx, by - 28], P.green, 2.5, a * rarLock, true);
+      surroundRect(g, [cx - barW / 2 - 4, by - 4, barW + 8, bh + 8], P.green, a * rarLock * 0.92, {st: 1.6});
     }
   });
 
-  // Middle Strip: Uniform Sampling (Wasted on easy tokens!)
-  glassBox(g, [165, 466, 720, 146], P.purple, unifWasteA, {fillA: 0.2, st: 1.6, dashed: true});
-  ink(g, 'Uniform Anchor Sampling · 均匀采样（浪费更新）', 190, 498, 22, unifWasteA, P.purple, 'left', 'anchor', 700);
-  // Purple sampling markers spread uniformly across easy tokens (mostly missing spikes!)
-  const unifIdx = [1, 3, 6, 8, 11, 13, 16, 18, 20, 23];
-  unifIdx.forEach(idx => {
-    const sx = barX0 + idx * (bw + 4) + bw / 2;
-    g.line([sx, 526, sx, 566], P.purple, 3.2, unifWasteA, true);
-    g.dot(sx, 526, 4.5, P.purple, unifWasteA);
-  });
-  ink(g, 'Updates Starve Real Drafting Block Starts · 漏掉真实高熵起点', 525, 592, 20, unifWasteA, P.gloss);
-
-  // Bottom Strip: RAR Sampling (100% locked onto real rollout rejection anchors!)
-  glassBox(g, [165, 642, 720, 168], P.green, rarA, {fillA: 0.24, glow: 10 * rarA, st: 2.0});
-  ink(g, 'Rollout Anchor Replay (RAR) · 真实拒收锚点回放', 190, 676, 22, rarA, P.green, 'left', 'anchor', 700);
-  for (const idx of spikes) {
-    const sx = barX0 + idx * (bw + 4) + bw / 2;
-    g.line([sx, 706, sx, 756], P.green, 4, rarA, true, false, false, 10 * rarA);
-    g.dot(sx, 706, 6.5, P.gold, rarA, true, 10 * rarA);
-    g.dot(sx, 706, 2.8, P.white, rarA);
+  // Clean floating status caption below pie gauges (NO box)
+  const capY = pieY + 46;
+  if (unifShow > 0.004) {
+    ink(g, 'Uniform Sampling: Wastes Updates on Low Entropy', (ex0 + ex1) * 0.5, capY, 21, a * unifShow, P.purple, 'center', 'anchor', 700);
   }
-  check(g, 206, 784, 15, P.green, rarA);
-  ink(g, '100% Aligned With Real Rollout Rejection Anchors', 230, 784, 20, rarA, P.white, 'left', 'anchor', 700);
-
-  // ── Right Panel: Complete Fig 27 Chart with Emerald RAR Rescue (x = 955..1785, y = 124..838) ──
-  glassBox(g, [955, 124, 830, 714], P.green, Math.max(skel * 0.5, rarA), {fillA: 0.14, glow: 6 * rescueA, st: 1.8});
-  ink(g, 'Fig 27 · EAL Rescued to 4.4–4.6', 985, 158, 24, skel, P.white, 'left', 'anchor', 700);
-
-  const PX = 1055;
-  const PY = 216;
-  const PW = 685;
-  const PH = 436;
-
-  // Soft emerald highlight band for target EAL range [4.40, 4.60]
-  const y460 = PY + PH - ((4.6 - 4.15) / 0.5) * PH;
-  const y440 = PY + PH - ((4.4 - 4.15) / 0.5) * PH;
-  g.gradRect([PX, y460, PW, y440 - y460], P.green, P.bg, {
-    dir: 'y',
-    a: rarA * 0.24,
-    line: P.green,
-    st: 0,
-    main: false,
-  });
-
-  [4.2, 4.3, 4.4, 4.5, 4.6].forEach(yv => {
-    const gy = PY + PH - ((yv - 4.15) / 0.5) * PH;
-    g.line([PX, gy, PX + PW, gy], P.axis, 1.2, skel * 0.55, false, false, true);
-    ink(g, yv.toFixed(2), PX - 14, gy, 20, skel, P.gloss, 'right', 'number');
-  });
-  g.line([PX, PY, PX, PY + PH], P.white, 2.2, skel, false, true);
-  g.line([PX, PY + PH, PX + PW, PY + PH], P.white, 2.2, skel, true, true);
-  for (let s = 0; s <= 50; s += 10) {
-    const tx = PX + (s / 50) * PW;
-    g.line([tx, PY + PH, tx, PY + PH + 8], P.white, 1.8, skel);
-    ink(g, String(s), tx, PY + PH + 26, 20, skel, P.gloss, 'center', 'number');
-  }
-  ink(g, 'RL Iterations (0 → 50)', PX + PW / 2, PY + PH + 56, 20, skel, P.gloss);
-
-  // Reference dimmed baselines (Frozen + Uniform)
-  const frozenPts = mapCurve(EAL_FROZEN, PX, PW, PY, PH);
-  const unifPts = mapCurve(EAL_UNIFORM, PX, PW, PY, PH);
-  const rarPts = mapCurve(EAL_RAR, PX, PW, PY, PH);
-  g.path(frozenPts, P.coral, 3.0, skel * 0.55, true);
-  g.path(unifPts, P.purple, 3.0, skel * 0.55, true, true);
-  ink(g, 'Frozen / Uniform (4.23)', PX + PW - 12, frozenPts[frozenPts.length - 1][1] + 24, 20, skel * 0.8, P.coral, 'right');
-
-  // Hero Emerald RAR Curve soaring into 4.4–4.6!
-  const rPart = trace(rarPts, rarCurveT);
-  if (rPart.length >= 2) {
-    g.path(rPart, P.green, 4.6, rarA, true, false, 14);
-    const tip = rPart[rPart.length - 1];
-    g.dot(tip[0], tip[1], 8, P.green, rarA, true, 12);
-    g.dot(tip[0], tip[1], 3.2, P.white, rarA);
+  const rarCapA = a * span(f, 1340, 1430);
+  if (rarCapA > 0.004) {
+    ink(g, 'RAR Locks Straight onto High-Entropy Rejection Anchors', (ex0 + ex1) * 0.5, capY, 21, rarCapA, P.green, 'center', 'anchor', 700);
+    ink(g, '回放真实拒收锚点 · 精准对准高熵分叉词元', (ex0 + ex1) * 0.5, capY + 30, 20, rarCapA, P.gloss);
+  } else if (unifShow < 0.02) {
+    const brA = a * span(f, 520, 620) * (1 - span(f, 880, 930));
+    if (brA > 0.004) {
+      ink(g, 'Rejections Cluster at High-Entropy Branching Tokens', (ex0 + ex1) * 0.5, capY, 21, brA, P.coral, 'center', 'anchor', 700);
+    }
   }
 
-  // Glowing rescue readout + LaTeX equation at bottom of Right Panel (y = 730..816)
-  pill(g, [1415, 226, 315, 62], P.green, 'RAR: 4.4–4.6 EAL', rescueA, {
-    sub: '全程稳守高位接受长度',
-    size: 22,
-    subSize: 20,
-    glow: 10 * rescueA,
-  });
+  // ── Right Hero: Fig 27 Emerald Curve Reveal (x: 1060..1785, y: 225..700) ──
+  const rx0 = 1065;
+  const rx1 = 1785;
+  const ryTop = 225;
+  const ryBot = 700;
+  const rToY = (v: number) => mix(ryBot, ryTop, (v - 4.1) / 0.6);
+  const rToX = (s: number) => mix(rx0, rx1, s / 50);
+  const rightVis = ramp(f, 160, 40) * mix(0.42, 1, span(f, 1340, 1460));
 
-  glassBox(g, [985, 738, 770, 74], P.green, rarA, {fillA: 0.22, st: 1.6});
-  tex(
-    g,
-    `${col(P.gold, 'a')} \\sim ${col(P.green, '\\mathcal{D}_{\\text{reject}}')} \\;\\Longrightarrow\\; ${col(P.green, '\\text{EAL} \\in [4.4,\\, 4.6]')}`,
-    1370,
-    775,
-    28,
-    {a: rarA, write: rarWrite, glow: 8 * rarWrite},
-  );
+  // Quiet horizontal hairlines
+  const ryTicks = [4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7];
+  hGrid(g, rx0, rx1, ryTicks.map(rToY), a * rightVis, {alpha: 0.25});
+  g.line([rx0, ryBot, rx1, ryBot], P.white, 1.4, a * rightVis * 0.85, false, true);
+  g.line([rx0, ryTop, rx0, ryBot], P.white, 1.4, a * rightVis * 0.85, false, true);
+
+  for (const yt of [4.1, 4.2, 4.4, 4.6]) {
+    mono(g, yt.toFixed(1), rx0 - 12, rToY(yt), 20, a * rightVis * 0.78, P.gloss, 'right');
+  }
+  for (const s of [0, 25, 50]) {
+    mono(g, String(s), rToX(s), ryBot + 24, 20, a * rightVis * 0.78, P.gloss);
+  }
+  ink(g, 'RL Steps', rx1, ryBot + 24, 20, a * rightVis * 0.78, P.gloss, 'right', 'gloss');
+
+  // Target emerald [4.4, 4.6] band
+  const bandA = a * span(f, 1480, 1580);
+  if (bandA > 0.004) {
+    matteRect(g, [rx0 + 1, rToY(4.6), rx1 - rx0 - 2, rToY(4.4) - rToY(4.6)], P.green, bandA, {
+      fillA: 0.14,
+      line: undefined,
+      main: false,
+    });
+    g.line([rx0, rToY(4.6), rx1, rToY(4.6)], P.green, 1.1, bandA * 0.55, false, false, true);
+    g.line([rx0, rToY(4.4), rx1, rToY(4.4)], P.green, 1.1, bandA * 0.55, false, false, true);
+  }
+
+  // Dimmed Frozen & Uniform baselines
+  const baseA = a * rightVis * mix(0.65, 0.34, rarCurveT);
+  g.path(mapFig27(FIG27_FROZEN, rx0, rx1, ryBot, ryTop), P.coral, 2.4, baseA, true);
+  g.path(mapFig27(FIG27_UNIFORM, rx0, rx1, ryBot, ryTop), P.purple, 2.2, baseA, false, true);
+  ink(g, 'Frozen / Uniform', rx1 - 6, rToY(4.23) + 24, 20, baseA * 1.1, P.gloss, 'right', 'gloss');
+
+  // Emerald RAR curve springing back up into 4.4-4.6!
+  if (rarCurveT > 0.004) {
+    const rarPts = mapFig27(FIG27_RAR, rx0, rx1, ryBot, ryTop);
+    const rarPart = trace(rarPts, rarCurveT);
+    if (rarPart.length >= 2) {
+      g.path(rarPart, P.green, 3.8, a, true);
+      const tip = rarPart[rarPart.length - 1];
+      g.dot(tip[0], tip[1], 6, P.green, a);
+      g.dot(tip[0], tip[1], 2.4, P.white, a);
+    }
+    const rarEndA = a * span(f, 1740, 1850);
+    if (rarEndA > 0.004) {
+      ink(g, 'RAR: 4.4–4.6', rx1 - 8, rToY(4.61) - 14, 26, rarEndA, P.green, 'right', 'number', 700);
+      ink(g, '接受长度强势回归', rx1 - 8, rToY(4.61) + 18, 20, rarEndA, P.gloss, 'right', 'gloss');
+    }
+  }
+
+  cite(g, 'Fig 27', 1785, 862, a * ramp(f, 200, 40));
 }
 
-// ── 5.6 · Shared Vision Encoder (EPD Multimodal Pipeline) ───────────────────
+// ── Scene 6: Shared Vision Encoder EPD (2602f, stableFrames: [1223, 2212]) ──
 export function sharedVisionEncoderEpd(g: Stage, b: Clock) {
   const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const screenA = ramp(f, 340, 34);
-  const frozenA = ramp(f, 690, 34);
-  const vitWrite = ramp(f, 720, 44);
-  const bitA = ramp(f, 825, 32);
-  const epdA = ramp(f, 1020, 34);
-  const poolA = ramp(f, 1260, 34);
-  const reuseA = ramp(f, 1410, 34);
-  const rdmaA = ramp(f, 1700, 36);
-  const hbmA = ramp(f, 2060, 32);
-  const gainA = ramp(f, 2240, 36);
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
 
-  header(g, 'Shared Vision Encoder · EPD Multimodal Pipeline', '冻结 ViT 全局特征缓存与 RDMA 零阻塞补齐', skel);
+  // Word frames: 384 "screenshots", 786 "frozen", 906 "bitwise aligned",
+  // 1128 "Encoder", 1380 "Storage Pool", 1506 "Prefill", 1572 "Trainer",
+  // 1764 "cache miss", 2064 "stage zero", 2106 "RDMA", 2226 "HBM", 2460 "4.6 percent"
+  const eqWrite = span(f, 690, 780); // completes well before stableFrames[0] = 1223!
+  const vitIn = ramp(f, 700, 40);
+  const cacheIn = ramp(f, 1180, 40);
+  const downIn = ramp(f, 1440, 40);
+  const rdmaIn = ramp(f, 1730, 45);
+  const hbmFree = span(f, 2140, 2260);
+  const gainIn = span(f, 2290, 2450);
 
-  // ── Left Column: Multi-Turn Screenshots + Bitwise Alignment (x = 135..445, y = 132..648) ──
-  glassBox(g, [135, 132, 310, 516], P.lightCyan, Math.max(skel * 0.6, screenA), {fillA: 0.14, st: 1.7});
-  ink(g, 'Multi-Turn Screenshots', 290, 168, 23, skel, P.white, 'center', 'anchor', 700);
-  ink(g, '计算机操控与视觉设计截图', 290, 198, 20, skel, P.gloss);
+  // Top centered mathematical invariant (floating on #000000)
+  tex(
+    g,
+    `${col(P.cyan, '\\nabla W_{\\mathrm{ViT}} = 0')}\\;\\land\\;${col(P.gold, '\\mathrm{Preproc}_{\\mathrm{rollout}} \\equiv_{\\mathrm{bit}} \\mathrm{Preproc}_{\\mathrm{train}}')}`,
+    960,
+    84,
+    30,
+    {a: a * ramp(f, 660, 30), write: eqWrite},
+  );
+  // Subtle opening concept line before invariant writes
+  const preTitleA = a * (1 - span(f, 630, 680));
+  if (preTitleA > 0.004) {
+    ink(g, 'Shared Vision Encoder · 视觉特征全局复用', 960, 84, 28, preTitleA, P.white, 'center', 'anchor', 700);
+  }
 
-  // 3 layered GUI screenshot mockups
-  const turns = ['Turn 1 · Browser UI', 'Turn 2 · Code IDE', 'Turn 3 · Design Canvas'];
-  turns.forEach((lbl, i) => {
-    const sy = 228 + i * 102;
-    const a = Math.max(skel * 0.45, ramp(f, 360 + i * 50, 28));
-    glassBox(g, [162, sy, 256, 84], P.cyan, a, {fillA: 0.28, st: 1.5});
-    // Mini window chrome dots
-    g.dot(180, sy + 18, 4, P.coral, a);
-    g.dot(194, sy + 18, 4, P.gold, a);
-    g.dot(208, sy + 18, 4, P.green, a);
-    g.line([162, sy + 32, 418, sy + 32], P.axis, 1, a * 0.7);
-    ink(g, lbl, 290, sy + 58, 20, a, P.white, 'center', 'anchor', 700);
+  // ── Column 1: Multi-Turn Screenshots (x: 135..315, y: 255..625) ──
+  const scrIn = ramp(f, 180, 36);
+  const scrYs = [255, 390, 525];
+  const scrW = 172;
+  const scrH = 102;
+  scrYs.forEach((sy, idx) => {
+    const si = ramp(f, 190 + idx * 65, 32);
+    const sa = a * scrIn * si;
+    if (sa <= 0.004) return;
+    matteRect(g, [140, sy, scrW, scrH], P.blue, sa, {fillA: 0.24, line: P.white, st: 1.3, main: true});
+    // Minimalist UI window geometry inside screenshot frame
+    g.line([140, sy + 22, 140 + scrW, sy + 22], P.axis, 1.0, sa * 0.75);
+    g.dot(154, sy + 11, 3.2, P.coral, sa * 0.8);
+    g.dot(166, sy + 11, 3.2, P.gold, sa * 0.8);
+    g.dot(178, sy + 11, 3.2, P.green, sa * 0.8);
+    g.rect([154, sy + 34, 62, 52], P.cyan, 1.0, sa * 0.65);
+    g.line([228, sy + 42, 296, sy + 42], P.gloss, 1.2, sa * 0.55);
+    g.line([228, sy + 58, 282, sy + 58], P.gloss, 1.2, sa * 0.45);
+    mono(g, `Turn ${idx + 1}`, 226, sy + scrH - 15, 20, sa * 0.9, P.white);
   });
+  ink(g, 'Screenshots', 226, 224, 22, a * scrIn, P.gloss);
+  ink(g, '多回合截图', 226, 654, 20, a * scrIn, P.gloss);
 
-  pill(g, [162, 548, 256, 76], P.lightCyan, 'Bitwise-Aligned Preproc', bitA, {
-    sub: '跨引擎逐位一致预处理',
-    size: 20,
-    subSize: 20,
-    glow: 6 * bitA,
-  });
+  // Converging curves from all 3 screenshots into ONE Frozen ViT
+  const vitX = 435;
+  const vitY = 365;
+  const vitW = 215;
+  const vitH = 152;
+  for (let i = 0; i < 3; i++) {
+    const p0: XY = [140 + scrW, scrYs[i] + scrH / 2];
+    const p1: XY = [vitX, vitY + vitH / 2];
+    const pts = hPath(p0, p1, 24);
+    g.path(pts, P.cyan, 1.6, a * vitIn * 0.65);
+    matteStream(g, f, 960 + i * 22, pts, 96, 2, P.cyan, a * vitIn * 0.9, 4.6);
+  }
 
-  // ── Center-Left: Dedicated EPD Vision Encoder Nodes (x = 505..875, y = 132..450) ──
-  const eA = Math.max(skel * 0.35, epdA);
-  glassBox(g, [505, 132, 370, 318], P.cyan, eA, {fillA: 0.2, glow: 10 * epdA, st: 2.0});
-  ink(g, 'EPD Vision Encoder', 690, 170, 25, eA, P.cyan, 'center', 'anchor', 700);
-  ink(g, '专用视觉编码节点 · 仅编码一次', 690, 202, 20, eA, P.gloss);
+  // ── Column 2: Single Dedicated EPD Frozen ViT (x: 435..650, y: 365..517) ──
+  const vitShow = mix(0.28, 1, vitIn);
+  matteRect(g, [vitX, vitY, vitW, vitH], P.cyan, a * scrIn * vitShow, {fillA: 0.82, line: P.white, st: 1.4, main: true});
+  ink(g, 'EPD ViT', vitX + vitW / 2, vitY + 46, 26, a * scrIn * vitShow, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Frozen · Encode 1×', vitX + vitW / 2, vitY + 84, 20, a * scrIn * vitShow, P.bg, 'center', 'anchor', 700);
+  ink(g, '按位对齐预处理', vitX + vitW / 2, vitY + 118, 20, a * scrIn * vitShow, P.bg);
+  ink(g, 'Compute Once', vitX + vitW / 2, vitY - 24, 21, a * vitIn, P.cyan, 'center', 'anchor', 700);
 
-  pill(g, [535, 232, 310, 82], P.blue, 'Frozen ViT Backbone', Math.max(eA, frozenA), {
-    sub: '冻结视觉编码器权重',
-    size: 22,
-    subSize: 20,
-    glow: 6 * frozenA,
-  });
-  tex(g, `${col(P.lightCyan, '\\nabla W_{\\text{ViT}}')} = ${col(P.green, '0')}`, 690, 356, 30, {
-    a: frozenA,
-    write: vitWrite,
-    glow: 6 * vitWrite,
-  });
-  ink(g, 'Compute Embeddings Once', 690, 412, 20, epdA, P.green, 'center', 'anchor', 700);
+  // ── Column 3: Global Embedding Cache / Storage Pool (x: 770..1030, y: 318..564) ──
+  const cX = 775;
+  const cY = 325;
+  const cW = 250;
+  const cH = 232;
+  const cacheVis = mix(0.24, 1, cacheIn);
+  const vitToCache = hPath([vitX + vitW, vitY + vitH / 2], [cX, cY + cH / 2], 20);
+  g.path(vitToCache, P.gold, 2.0, a * cacheVis * 0.78);
+  matteStream(g, f, 1210, vitToCache, 74, 2, P.gold, a * cacheIn, 5.0);
 
-  // Flow: Screenshots -> EPD Vision Encoder
-  const l1 = hPath([445, 308], [505, 308], 16);
-  g.path(l1, P.cyan, 3, eA, true, false, 6 * epdA);
-  stream(g, f, 1020, l1, 44, 2, P.cyan, epdA, 5.5);
+  // Outer thin frame of cache pool + 6 crisp matte cached embedding slots
+  g.rect([cX, cY, cW, cH], P.gold, 1.5, a * scrIn * cacheVis, true);
+  ink(g, 'Embedding Cache', cX + cW / 2, cY - 24, 23, a * scrIn * cacheVis, P.gold, 'center', 'anchor', 700);
+  ink(g, '全局视觉特征池', cX + cW / 2, cY + cH + 26, 20, a * scrIn * cacheVis, P.gloss);
+  for (let s = 0; s < 6; s++) {
+    const sy = cY + 14 + s * 35;
+    const slotFill = ramp(f, 1220 + s * 28, 26);
+    matteRect(g, [cX + 14, sy, cW - 28, 26], P.gold, a * scrIn * cacheVis * mix(0.2, 0.95, slotFill), {
+      fillA: 0.78,
+      line: P.white,
+      st: 1.0,
+      main: false,
+    });
+    mono(g, `emb[${s}]`, cX + cW / 2, sy + 13, 20, a * cacheIn * slotFill, P.bg);
+  }
 
-  // ── Center-Right: Global Storage Pool (x = 945..1315, y = 132..450) ────────
-  const pA = Math.max(skel * 0.3, poolA);
-  glassBox(g, [945, 132, 370, 318], P.gold, pA, {fillA: 0.18, glow: 8 * poolA, st: 2.0});
-  ink(g, 'Global Storage Pool', 1130, 170, 25, pA, P.gold, 'center', 'anchor', 700);
-  ink(g, '全局视觉特征缓存池', 1130, 202, 20, pA, P.gloss);
+  // ── Column 4: Multi-Turn Prefill + RL Trainer (x: 1180..1495) ──
+  const dX = 1185;
+  const dW = 295;
+  const preY = 248;
+  const preH = 122;
+  const trY = 508;
+  const trH = 132;
+  const downVis = mix(0.24, 1, downIn);
 
-  // 2 rows of 6 cached visual embedding slots
-  intervals(g, [975, 240, 310, 52], 6, pA, {
-    c1: P.blue,
-    c2: P.cyan,
-    hi1: P.gold,
-    hi2: P.green,
-    base: 0.35,
-    lit: i => poolA * clamp(ramp(f, 1270, 48) * 6 - i),
-    glow: 8,
-  });
-  intervals(g, [975, 310, 310, 52], 6, pA, {
-    c1: P.blue,
-    c2: P.cyan,
-    hi1: P.cyan,
-    hi2: P.green,
-    base: 0.35,
-    lit: i => poolA * clamp(ramp(f, 1310, 48) * 6 - i),
-    glow: 8,
-  });
-  ink(g, 'Cached Visual Embeddings (Shared)', 1130, 404, 20, poolA, P.white, 'center', 'anchor', 700);
+  const pToPre = hPath([cX + cW, cY + cH * 0.35], [dX, preY + preH / 2], 24);
+  const pToTr = hPath([cX + cW, cY + cH * 0.65], [dX, trY + trH / 2], 24);
+  g.path(pToPre, P.green, 2.0, a * downVis * 0.82);
+  g.path(pToTr, P.blue, 2.0, a * downVis * 0.82);
+  matteStream(g, f, 1465, pToPre, 78, 2, P.green, a * downIn, 5.0);
+  matteStream(g, f, 1530, pToTr, 78, 2, P.blue, a * downIn, 5.0);
 
-  // Flow: EPD Vision Encoder -> Global Storage Pool
-  const l2 = hPath([875, 294], [945, 294], 16);
-  g.path(l2, P.gold, 3, pA, true, false, 6 * poolA);
-  stream(g, f, 1260, l2, 42, 2, P.gold, poolA, 5.5);
+  // Upper consumer: Multi-Turn Prefill
+  matteRect(g, [dX, preY, dW, preH], P.green, a * scrIn * downVis, {fillA: 0.82, line: P.white, st: 1.35, main: true});
+  ink(g, 'Multi-Turn Prefill', dX + dW / 2, preY + 42, 24, a * scrIn * downVis, P.bg, 'center', 'anchor', 700);
+  ink(g, '零重复视觉编码', dX + dW / 2, preY + 82, 20, a * scrIn * downVis, P.bg);
 
-  // ── Right Column: Dual Consumers (x = 1385..1780, y = 132..648) ────────────
-  const rA = Math.max(skel * 0.3, reuseA);
-  // Consumer 1: Multi-Turn Prefill Workers (y = 132..366)
-  glassBox(g, [1385, 132, 395, 234], P.green, rA, {fillA: 0.2, glow: 8 * reuseA, st: 1.9});
-  ink(g, 'Multi-Turn Prefill Workers', 1582, 174, 23, rA, P.green, 'center', 'anchor', 700);
-  ink(g, '多回合采样 Prefill 节点', 1582, 206, 20, rA, P.gloss);
-  pill(g, [1418, 240, 330, 96], P.green, 'Direct Cache Hit Reuse', reuseA, {
-    sub: '零重复编码 · 直接复用嵌入',
-    size: 21,
-    subSize: 20,
-    fillA: 0.34,
-  });
+  // Lower consumer: RL Trainer (with HBM freed dashed cutout!)
+  matteRect(g, [dX, trY, dW, trH], P.blue, a * scrIn * downVis, {fillA: 0.82, line: P.white, st: 1.35, main: true});
+  ink(g, 'RL Trainer', dX + dW / 2, trY + 38, 24, a * scrIn * downVis, P.bg, 'center', 'anchor', 700);
+  ink(g, '复用特征 · 释放 HBM', dX + dW / 2, trY + 74, 20, a * scrIn * downVis, P.bg);
+  if (hbmFree > 0.004) {
+    // Clean dashed slot showing removed ViT weights -> freed Trainer HBM
+    g.rect([dX + 22, trY + 94, dW - 44, 28], P.gold, 1.3, a * hbmFree, false, true);
+    ink(g, 'ViT Weights Offloaded → HBM Freed', dX + dW / 2, trY + trH + 24, 20, a * hbmFree, P.gold);
+  }
 
-  // Consumer 2: RL Trainer (y = 408..648)
-  glassBox(g, [1385, 408, 395, 240], P.purple, rA, {fillA: 0.2, glow: 8 * hbmA, st: 1.9});
-  ink(g, 'RL Trainer (PP-0 .. PP-N)', 1582, 448, 23, rA, P.purple, 'center', 'anchor', 700);
-  ink(g, '训练节点免存 ViT 显存', 1582, 480, 20, rA, P.gloss);
-  pill(g, [1418, 514, 330, 102], P.green, 'Trainer HBM Freed', Math.max(reuseA * 0.7, hbmA), {
-    sub: '释放训练端宝贵 HBM 空间',
-    size: 21,
-    subSize: 20,
-    fillA: 0.34,
-    glow: 8 * hbmA,
-  });
+  // ── Cache-Miss Remote RDMA Bypass (y: 705..775, ZERO "Stage 0"!) ──
+  if (rdmaIn > 0.004) {
+    const missPath: XY[] = [
+      [cX + cW / 2, cY + cH + 46],
+      [cX + cW / 2, 745],
+      [dX + dW / 2, 745],
+      [dX + dW / 2, trY + trH + 46],
+    ];
+    g.path(missPath, P.purple, 2.0, a * rdmaIn * 0.88, false, true);
+    matteStream(g, f, 1790, missPath, 90, 2, P.purple, a * rdmaIn, 4.8);
+    ink(g, 'Cache Miss → Remote ViT → Pre-PP0 (RDMA Pipelined)', (cX + cW / 2 + dX + dW / 2) * 0.5, 774, 21, a * rdmaIn, P.purple, 'center', 'anchor', 700);
+    ink(g, '偶发未命中经远程 RDMA 无缝流水补齐', (cX + cW / 2 + dX + dW / 2) * 0.5, 804, 20, a * rdmaIn, P.gloss);
+  }
 
-  // Flows from Storage Pool -> Prefill (top) & Trainer (bottom)
-  const hitPrefill = hPath([1315, 248], [1385, 248], 18);
-  const hitTrainer = hPath([1315, 366], [1385, 492], 22);
-  g.path(hitPrefill, P.green, 3, rA, true, false, 6 * reuseA);
-  g.path(hitTrainer, P.purple, 3, rA, true, false, 6 * reuseA);
-  stream(g, f, 1430, hitPrefill, 48, 2, P.green, reuseA, 5.5);
-  stream(g, f, 1480, hitTrainer, 52, 2, P.purple, reuseA, 5.5);
-
-  // ── Lower Center: RDMA Cache-Miss Pipelined Fallback (x = 505..1315, y = 492..648) ──
-  const mA = Math.max(skel * 0.2, rdmaA);
-  glassBox(g, [505, 492, 810, 156], P.orange, mA, {fillA: 0.16, glow: 6 * rdmaA, st: 1.8, dashed: true});
-  ink(g, 'Cache Miss → Transparent Remote RDMA Pipeline', 536, 528, 22, mA, P.orange, 'left', 'anchor', 700);
-  ink(g, '偶发未命中由前置远程节点经 RDMA 无缝流水线补齐', 536, 560, 20, mA, P.gloss, 'left');
-
-  pill(g, [536, 584, 244, 48], P.orange, 'Remote Pre-PP-0', rdmaA, {size: 20, fillA: 0.34});
-  pill(g, [850, 584, 200, 48], P.gold, 'RDMA Pipe', rdmaA, {size: 20, fillA: 0.34});
-  pill(g, [1112, 584, 178, 48], P.purple, 'PP-0 Input', rdmaA, {size: 20, fillA: 0.34});
-
-  const rd1 = hPath([780, 608], [850, 608], 12);
-  const rd2 = hPath([1050, 608], [1112, 608], 12);
-  const rd3 = hPath([1290, 608], [1385, 580], 18);
-  g.path(rd1, P.orange, 2.5, rdmaA, true);
-  g.path(rd2, P.gold, 2.5, rdmaA, true);
-  g.path(rd3, P.orange, 2.8, rdmaA, true, true, 6 * rdmaA);
-  stream(g, f, 1750, rd3, 44, 2, P.orange, rdmaA, 5.5);
-
-  // ── Bottom KPI Banner (x = 135..1780, y = 692..842) ────────────────────────
-  pill(g, [135, 706, 375, 118], P.cyan, 'Zero Duplicate ViT', Math.max(epdA, gainA), {
-    sub: '单次编码全链路共享复用',
-    size: 23,
-    subSize: 20,
-    fillA: 0.3,
-  });
-  pill(g, [535, 706, 375, 118], P.lightCyan, 'Bitwise Deterministic', Math.max(bitA, gainA), {
-    sub: '跨引擎像素预处理逐位一致',
-    size: 23,
-    subSize: 20,
-    fillA: 0.3,
-  });
-  pill(g, [935, 706, 375, 118], P.purple, 'Zero Trainer ViT HBM', Math.max(hbmA, gainA), {
-    sub: '彻底腾空训练器视觉模型显存',
-    size: 23,
-    subSize: 20,
-    fillA: 0.3,
-  });
-  metricTile(g, [1340, 692, 440, 148], '+4.6%', 'Multimodal RL Throughput', '端到端多模态 RL 吞吐提升', P.green, gainA, 14);
+  // ── Right Hero Readout: +4.6% Multimodal RL Throughput Bar (x: 1585..1780) ──
+  if (gainIn > 0.004) {
+    const gx = 1625;
+    const gyBot = 595;
+    const gBarH = 265 * gainIn;
+    g.line([gx - 28, gyBot, gx + 108, gyBot], P.white, 1.4, a * gainIn * 0.8);
+    matteRect(g, [gx + 10, gyBot - gBarH, 62, gBarH], P.green, a * gainIn, {fillA: 0.86, line: P.white, st: 1.3, main: true});
+    ink(g, '+4.6%', gx + 41, gyBot - gBarH - 34, 42, a * gainIn, P.green, 'center', 'number', 700);
+    ink(g, 'Multimodal RL', gx + 41, gyBot + 26, 21, a * gainIn, P.white, 'center', 'anchor', 700);
+    ink(g, '多模态吞吐增益', gx + 41, gyBot + 54, 20, a * gainIn, P.gloss);
+  }
 }

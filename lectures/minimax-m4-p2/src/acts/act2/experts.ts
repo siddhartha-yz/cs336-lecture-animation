@@ -1,869 +1,631 @@
-// Act 2 · Scenes 1–4: 28 Scale-Out RL Experts (Table 1), CISPO + FP4 (Eq 21–22),
-// LM Head Softmax Drift Question (Eq 23), and AdamW Epsilon Damping Reveal (Eq 24).
-import {makeCam3D, drawGrid3D} from '../../cinema3d';
+// Act 2 · Scenes 1–4 (Pure 3Blue1Brown Aesthetic):
+// 1. Scale-Out 28 Parallel RL Specialists (Table 1)
+// 2. CISPO Clipped IS Objective & FP4 Alignment (Eq 21–22)
+// 3. LM Head Softmax Residual Drift Question (Eq 23)
+// 4. AdamW Selective Epsilon Damping & FP4 Stability Toggles (Eq 24)
 import {
-  P, card, check, clamp, col, cycle, dimTo, ease, fall, hash, header, hPath, ink,
-  intervals, mix, mono, packet, ramp, sPath, tex, trace, type Draw, type Ink, type XY,
+  P, axes2D, cite, clamp, col, cycle, dimTo, fall, hash, hBrace, ink,
+  matteBox, mix, mono, pulseDot, ramp, sPath, surround, tex, texW, trace,
+  type Draw, type Ink, type XY,
 } from './kit';
 
-// ── Scene 1: Scale-Out 28 Parallel RL Experts (Table 1) ─────────────────────
-const EXPERT_DOMAINS: readonly {
-  name: string;
-  zh: string;
-  count: number;
-  c1: Ink;
-  c2: Ink;
-  beat: number;
-}[] = [
-  {name: 'Coding', zh: '代码工程', count: 9, c1: P.cyan, c2: P.blue, beat: 1446},
-  {name: 'Terminal & Agent', zh: '终端与智能体', count: 6, c1: P.green, c2: P.cyan, beat: 1530},
-  {name: 'Computer Use', zh: '桌面操作 CUA', count: 4, c1: P.gold, c2: P.orange, beat: 1686},
-  {name: 'Design & Artifacts', zh: '设计与代码产物', count: 2, c1: P.purple, c2: P.magenta, beat: 1770},
-  {name: 'Science', zh: '科学计算', count: 2, c1: P.lightCyan, c2: P.blue, beat: 1872},
-  {name: 'Finance', zh: '金融分析', count: 2, c1: P.gold, c2: P.green, beat: 1932},
-  {name: 'Cybersecurity', zh: '网络安全', count: 1, c1: P.coral, c2: P.orange, beat: 1998},
-  {name: 'Legal · Circuit', zh: '法务与电路工程', count: 2, c1: P.pink, c2: P.purple, beat: 2106},
+// ── Scene 1: Scale-Out 28 Parallel RL Specialists (Table 1) ─────────────────
+type DomainSpec = {
+  readonly name: string;
+  readonly zh: string;
+  readonly count: number;
+  readonly color: Ink;
+  readonly row: 0 | 1;
+  readonly start: number;
+  readonly end: number;
+};
+
+// Exact Table 1 counts: 9 + 6 + 4 + 2 + 2 + 2 + 1 + 2 = 28 experts across 7+ domains.
+const DOMAINS: readonly DomainSpec[] = [
+  {name: 'Coding', zh: '代码工程', count: 9, color: P.cyan, row: 0, start: 1584, end: 1662},
+  {name: 'Terminal & Agent', zh: '终端与智能体', count: 6, color: P.green, row: 0, start: 1662, end: 1806},
+  {name: 'Computer Use', zh: '桌面操作', count: 4, color: P.gold, row: 0, start: 1806, end: 1902},
+  {name: 'Design & Artifacts', zh: '设计与产物', count: 2, color: P.purple, row: 1, start: 1902, end: 2022},
+  {name: 'Science', zh: '科学计算', count: 2, color: P.lightCyan, row: 1, start: 2022, end: 2094},
+  {name: 'Finance', zh: '金融分析', count: 2, color: P.blue, row: 1, start: 2094, end: 2166},
+  {name: 'Cybersecurity', zh: '网络安全', count: 1, color: P.coral, row: 1, start: 2166, end: 2280},
+  {name: 'Legal · Circuit', zh: '法务与电路', count: 2, color: P.pink, row: 1, start: 2280, end: 2410},
 ];
+
+function computeTilePositions(): {
+  domainIdx: number;
+  localIdx: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  groupX0: number;
+  groupX1: number;
+}[] {
+  const out: {
+    domainIdx: number;
+    localIdx: number;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    groupX0: number;
+    groupX1: number;
+  }[] = [];
+
+  // Row 0: 9 + 6 + 4 = 19 tiles
+  const r0W = 58, r0H = 98, r0Gap = 6, r0GroupGap = 62;
+  const r0Specs = DOMAINS.map((d, idx) => ({d, idx})).filter(e => e.d.row === 0);
+  const r0Widths = r0Specs.map(({d}) => d.count * r0W + (d.count - 1) * r0Gap);
+  const r0Total = r0Widths.reduce((a, b) => a + b, 0) + (r0Specs.length - 1) * r0GroupGap;
+  let curX = 960 - r0Total * 0.5;
+  r0Specs.forEach(({d, idx}, gIdx) => {
+    const gx0 = curX;
+    const gx1 = curX + r0Widths[gIdx];
+    for (let k = 0; k < d.count; k++) {
+      out.push({
+        domainIdx: idx,
+        localIdx: k,
+        x: curX + k * (r0W + r0Gap),
+        y: 348,
+        w: r0W,
+        h: r0H,
+        groupX0: gx0,
+        groupX1: gx1,
+      });
+    }
+    curX = gx1 + r0GroupGap;
+  });
+
+  // Row 1: 2 + 2 + 2 + 1 + 2 = 9 tiles
+  const r1W = 76, r1H = 98, r1Gap = 8, r1GroupGap = 70;
+  const r1Specs = DOMAINS.map((d, idx) => ({d, idx})).filter(e => e.d.row === 1);
+  const r1Widths = r1Specs.map(({d}) => d.count * r1W + (d.count - 1) * r1Gap);
+  const r1Total = r1Widths.reduce((a, b) => a + b, 0) + (r1Specs.length - 1) * r1GroupGap;
+  curX = 960 - r1Total * 0.5;
+  r1Specs.forEach(({d, idx}, gIdx) => {
+    const gx0 = curX;
+    const gx1 = curX + r1Widths[gIdx];
+    for (let k = 0; k < d.count; k++) {
+      out.push({
+        domainIdx: idx,
+        localIdx: k,
+        x: curX + k * (r1W + r1Gap),
+        y: 604,
+        w: r1W,
+        h: r1H,
+        groupX0: gx0,
+        groupX1: gx1,
+      });
+    }
+    curX = gx1 + r1GroupGap;
+  });
+
+  return out;
+}
+
+const TILES = computeTilePositions();
 
 export const scaleOut28Experts: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.015, ramp(f, 954, 900)), 0, 0, [960, 460]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.012, ramp(f, 1100, 1200)), 0, 0, [960, 460]);
 
-  header(
-    g,
-    'Table 1 · 28 并行领域专精 RL 专家 · 28 Parallel RL Specialists',
-    '7+ Domains · 28 Experts',
-    base,
-    P.cyan,
-  );
+  // Phase 1 (f = 0..1060): Monolithic generalist pulled apart by 3 opposing forces
+  const monoFade = base * fall(f, 1020, 48);
+  const splitT = ramp(f, 1056, 110); // reaches 1.0 at f = 1166 (before stableFrames[0]=1176)
+  const sftA = ramp(f, 1044, 46);
 
-  // Beats
-  const conflictOn = ramp(f, 180, 38);
-  const sparkOn = ramp(f, 680, 44);
-  const sftOn = ramp(f, 954, 42);
-  const fanOn = ramp(f, 1140, 48);
-  const tableOn = ramp(f, 1380, 40);
-  const conflictDim = dimTo(1 - sftOn * 0.72, 0.28);
+  if (monoFade > 0.005) {
+    const tug1 = ramp(f, 560, 44); // horizon@612
+    const tug2 = ramp(f, 640, 44); // protocol@696
+    const tug3 = ramp(f, 720, 44); // sparsity@774
+    const clash = ramp(f, 860, 68); // interference@972
 
-  // ── Upper Left: Monolithic Generalist Interference ──
-  const MLX = 108, MLY = 114, MLW = 768, MLH = 208;
-  card(g, [MLX, MLY, MLW, MLH], P.coral, Math.max(base * 0.55, conflictOn) * conflictDim, {
-    fillAlpha: 0.14,
-    borderAlpha: 0.72,
-    accentBar: true,
-    glow: 8 * sparkOn * conflictDim,
-  });
-  ink(g, 'Monolithic Generalist · 单一通才梯度冲突', MLX + 24, MLY + 30, 22, conflictOn * conflictDim, P.coral, 'left', 'anchor', 700);
+    const cx = 960 + Math.sin(f * 0.24) * 10 * clash;
+    const cy = 442 + Math.cos(f * 0.19) * 8 * clash;
 
-  const clashX = MLX + 540, clashY = MLY + 124;
-  const sources: readonly [string, number, Ink, number][] = [
-    ['Long Horizon · 长视界', MLY + 74, P.cyan, 520],
-    ['Tool Protocol · 工具协议', MLY + 124, P.gold, 576],
-    ['Reward Sparsity · 奖励稀疏', MLY + 174, P.purple, 648],
-  ];
-  for (const [idx, [lbl, sy, c, stF]] of sources.entries()) {
-    const t = Math.max(base * 0.35, ramp(f, stF - 180, 36));
-    ink(g, lbl, MLX + 26, sy, 20, t * conflictDim, c, 'left');
-    const p = hPath([MLX + 286, sy], [clashX - 36, clashY], 22);
-    g.path(trace(p, Math.max(0.25, ramp(f, stF - 100, 44))), c, 2.4, t * conflictDim * 0.85);
-    packet(g, p, cycle(f, 72, idx * 0.33), c, t * conflictDim, 5.5);
-  }
-  // Colliding core + interference sparks
-  const pulse = 1 + 0.14 * Math.sin(f * 0.16);
-  g.dot(clashX, clashY, 26 * pulse, P.coral, conflictOn * conflictDim * 0.26, false, 16 * sparkOn);
-  g.dot(clashX, clashY, 15, P.orange, conflictOn * conflictDim * 0.9, false, 10 * sparkOn);
-  ink(g, 'Interference', clashX + 124, clashY - 16, 20, sparkOn * conflictDim, P.coral);
-  ink(g, '跨域干扰', clashX + 124, clashY + 14, 20, sparkOn * conflictDim, P.gloss);
+    // 3 opposing force vectors pulling the monolithic policy apart
+    const forces: readonly [number, string, string, Ink, number][] = [
+      [-Math.PI * 0.82, 'Horizon', '长视界差异', P.cyan, tug1],
+      [-Math.PI * 0.18, 'Tool Protocol', '工具协议', P.gold, tug2],
+      [Math.PI * 0.5, 'Reward Sparsity', '奖励稀疏', P.purple, tug3],
+    ];
 
-  // ── Upper Right: Shared SFT Cold-Start Hub ──
-  const SRX = 916, SRY = 114, SRW = 896, SRH = 208;
-  const hubA = Math.max(base * 0.45, sftOn);
-  card(g, [SRX, SRY, SRW, SRH], P.cyan, hubA, {
-    fillAlpha: 0.20,
-    borderAlpha: 0.92,
-    accentBar: true,
-    glow: 14 * sftOn,
-    fill2: P.blue,
-  });
-  ink(g, 'Shared SFT Cold-Start Checkpoint · 共享冷启动基座', SRX + 26, SRY + 32, 23, hubA, P.white, 'left', 'anchor', 700);
-  ink(g, 'Heterogeneous Accelerators · 异构集群独立并行扩展', SRX + 26, SRY + 66, 20, Math.max(hubA * 0.6, ramp(f, 1270, 36)), P.lightCyan, 'left');
-
-  // Luminous SFT Core pill inside hub
-  const coreX = SRX + 26, coreY = SRY + 96, coreW = 410, coreH = 88;
-  g.gradRect([coreX, coreY, coreW, coreH], P.cyan, P.blue, {
-    a: hubA * 0.34,
-    line: P.cyan,
-    st: 1.8,
-    glow: 10 * sftOn,
-  });
-  ink(g, '2.74T Total · 66B Active · 1M Context', coreX + coreW * 0.5, coreY + 30, 20, hubA, P.white, 'center', 'number', 700);
-  ink(g, 'Zero Cross-Domain Interference · 零干扰', coreX + coreW * 0.5, coreY + 62, 20, hubA, P.gold);
-
-  // Live specialist counter readout inside hub right
-  const litCount = EXPERT_DOMAINS.reduce((acc, d) => acc + d.count * ramp(f, d.beat, 24), 0);
-  const shownCount = Math.max(0, Math.min(28, Math.round(litCount)));
-  const cntBoxX = SRX + 464, cntBoxY = SRY + 96, cntBoxW = 404, cntBoxH = 88;
-  g.gradRect([cntBoxX, cntBoxY, cntBoxW, cntBoxH], P.green, P.bg, {
-    dir: 'y',
-    a: hubA * 0.24,
-    line: P.green,
-    st: 1.6,
-    glow: 10 * tableOn,
-  });
-  ink(g, 'Parallel RL Experts · 并行专家计数', cntBoxX + cntBoxW * 0.5, cntBoxY + 26, 20, hubA, P.gloss);
-  mono(g, `${shownCount} / 28`, cntBoxX + cntBoxW * 0.5, cntBoxY + 62, 30, Math.max(hubA * 0.6, fanOn), P.gold);
-
-  // ── Fan-Out Cables from SFT Hub down to the 8 Domain Cards ──
-  const GRID_X = 108, GRID_Y = 386, COL_W = 404, COL_GAP = 28, ROW_H = 200, ROW_GAP = 26;
-  const hubOutY = SRY + SRH;
-  for (let i = 0; i < 4; i++) {
-    const d = EXPERT_DOMAINS[i];
-    const cx = GRID_X + i * (COL_W + COL_GAP) + COL_W * 0.5;
-    const sx = mix(SRX + 120, SRX + SRW - 120, i / 3);
-    const cableT = Math.max(base * 0.25, ramp(f, 1140 + i * 24, 48));
-    const lit = ramp(f, d.beat, 30);
-    const p = sPath([sx, hubOutY], [cx, GRID_Y]);
-    g.path(trace(p, cableT), d.c1, mix(1.6, 2.8, lit), Math.max(base * 0.2, fanOn) * mix(0.45, 0.95, lit), false, false, 8 * lit);
-    if (fanOn > 0.2) {
-      packet(g, p, cycle(f, 84, i * 0.21), d.c1, fanOn * mix(0.4, 1, lit), 5.5);
+    for (const [ang, en, zh, color, t] of forces) {
+      if (t <= 0.01) continue;
+      const len = mix(110, 278, t) + 26 * clash * Math.sin(f * 0.16 + ang);
+      const x0 = cx + Math.cos(ang) * 44;
+      const y0 = cy + Math.sin(ang) * 44;
+      const x1 = cx + Math.cos(ang) * len;
+      const y1 = cy + Math.sin(ang) * len;
+      g.line([x0, y0, x1, y1], color, 2.8, monoFade * t, true, true);
+      const lx = cx + Math.cos(ang) * (len + 46);
+      const ly = cy + Math.sin(ang) * (len + 42);
+      const align = Math.cos(ang) < -0.2 ? 'right' : Math.cos(ang) > 0.2 ? 'left' : 'center';
+      ink(g, en, lx, ly - 12, 24, monoFade * t, color, align, 'anchor', 700);
+      ink(g, zh, lx, ly + 18, 20, monoFade * t * 0.82, P.gloss, align);
     }
+
+    // Center monolithic dot + tension ring
+    g.dot(cx, cy, 34, P.coral, monoFade * mix(0.25, 0.88, clash), true);
+    g.dot(cx, cy, 24, P.bg, monoFade);
+    g.dot(cx, cy, 18, P.white, monoFade * (1 - clash * 0.65));
+    g.dot(cx, cy, 18, P.coral, monoFade * clash);
+    ink(g, '1 Monolithic Policy', cx, cy - 64, 24, monoFade * (1 - clash * 0.5), P.white, 'center', 'anchor', 700);
+    ink(g, 'Cross-Domain Interference · 跨域干扰', cx, cy - 64, 24, monoFade * clash, P.coral, 'center', 'anchor', 700);
   }
 
-  // ── Lower 2×4 Luminous Specialist Mosaic (Table 1 Exact Counts) ──
-  EXPERT_DOMAINS.forEach((d, idx) => {
-    const colIdx = idx % 4;
-    const rowIdx = Math.floor(idx / 4);
-    const x = GRID_X + colIdx * (COL_W + COL_GAP);
-    const y = GRID_Y + rowIdx * (ROW_H + ROW_GAP);
-    const lit = ramp(f, d.beat, 34);
-    const cardA = Math.max(base * 0.36, sftOn * 0.52, lit);
+  // Phase 2 (f >= 1044): Clean split from shared SFT origin into 28 crisp matte tiles
+  if (sftA > 0.005) {
+    const sftX = 960;
+    const sftY = mix(442, 134, splitT);
 
-    card(g, [x, y, COL_W, ROW_H], d.c1, cardA, {
-      fillAlpha: mix(0.08, 0.22, lit),
-      borderAlpha: mix(0.45, 0.95, lit),
-      st: mix(1.4, 2.4, lit),
-      glow: 14 * lit,
-      fill2: P.bg,
+    // Subtle SFT origin node (clean matte ring, zero neon glow)
+    g.dot(sftX, sftY, 34, P.cyan, sftA * 0.9, true);
+    g.dot(sftX, sftY, 29, P.bg, sftA);
+    ink(g, 'SFT', sftX, sftY + 1, 22, sftA, P.white, 'center', 'anchor', 700);
+    ink(g, 'Shared Cold-Start · 2.74T / 66B', sftX, sftY - 52, 21, sftA * 0.85, P.gloss);
+
+    // Spotlight envelope: during domain callouts (1570..2410), active family = 1.0, others = 0.25
+    const spotlightActive = ramp(f, 1560, 32) * fall(f, 2410, 38);
+
+    // Group stems from SFT origin to each of the 8 domain groups
+    const drawnGroup = new Set<number>();
+    for (const tile of TILES) {
+      const d = DOMAINS[tile.domainIdx];
+      const isLit = ramp(f, d.start - 14, 24) * fall(f, d.end - 10, 24);
+      const groupAlpha = sftA * mix(1, dimTo(isLit, 0.25), spotlightActive);
+
+      if (!drawnGroup.has(tile.domainIdx)) {
+        drawnGroup.add(tile.domainIdx);
+        const gx = (tile.groupX0 + tile.groupX1) * 0.5;
+        const gy = tile.y - 12;
+        const stem = sPath([sftX, sftY + 34], [gx, gy], 28);
+        const stemT = ramp(f, 1086 + tile.domainIdx * 10, 56);
+        g.path(trace(stem, stemT), d.color, mix(1.2, 2.0, isLit * spotlightActive), groupAlpha * 0.55);
+        if (splitT > 0.8) {
+          pulseDot(g, stem, cycle(f, 96, tile.domainIdx * 0.13), d.color, groupAlpha * 0.85, 4.5);
+        }
+
+        // Crisp Manim under-brace + domain label + exact Table 1 count
+        const braceA = ramp(f, 1140 + tile.domainIdx * 8, 36) * groupAlpha;
+        const by = tile.y + tile.h + 10;
+        hBrace(g, tile.groupX0, tile.groupX1, by, 1, d.color, braceA * 0.85, 11, 1.4);
+        ink(g, d.name, gx, by + 32, 20, braceA, P.white, 'center', 'anchor', 700);
+        ink(g, `${d.count} · ${d.zh}`, gx, by + 58, 20, braceA * 0.88, d.color);
+      }
+
+      // Tile glides smoothly out from SFT origin into its exact Table 1 slot
+      const delay = tile.domainIdx * 7 + tile.localIdx * 2.5;
+      const moveT = ramp(f, 1072 + delay, 62);
+      const tx = mix(sftX - tile.w * 0.5, tile.x, moveT);
+      const ty = mix(sftY - tile.h * 0.5, tile.y, moveT);
+      const tw = mix(10, tile.w, moveT);
+      const th = mix(10, tile.h, moveT);
+
+      matteBox(g, [tx, ty, tw, th], d.color, groupAlpha * moveT, {
+        fillAlpha: mix(0.76, 0.90, isLit * spotlightActive),
+        line: P.white,
+        st: mix(1.0, 1.5, isLit * spotlightActive),
+        main: true,
+      });
+    }
+
+    // Clean top-right live total counter once all 28 land
+    const sumA = ramp(f, 1300, 36);
+    tex(g, `9 + 6 + 4 + 2 + 2 + 2 + 1 + 2 = ${col(P.gold, '28')}`, 960, 266, 26, {
+      a: sumA * mix(0.78, 1, 1 - spotlightActive),
     });
 
-    // Header row inside card
-    ink(g, d.name, x + 20, y + 32, 22, cardA, P.white, 'left', 'anchor', 700);
-    mono(g, `${d.count}`, x + COL_W - 22, y + 32, 26, cardA, P.gold, 'right');
-    ink(g, d.zh, x + 20, y + 64, 20, cardA * 0.88, P.gloss, 'left');
-
-    // Exact count of luminous specialist blocks inside lower area (y+88..y+180)
-    const bx0 = x + 20, by0 = y + 92, bw = COL_W - 40, bh = 86;
-    const cols = d.count === 9 ? 9 : d.count === 6 ? 6 : d.count === 4 ? 4 : d.count;
-    const gap = cols >= 6 ? 6 : 10;
-    const cellW = (bw - gap * (cols - 1)) / cols;
-    for (let k = 0; k < d.count; k++) {
-      const kLit = ramp(f, d.beat + k * 6, 22);
-      const cellA = Math.max(cardA * 0.32, kLit);
-      const cx = bx0 + k * (cellW + gap);
-      g.gradRect([cx, by0, cellW, bh], d.c1, d.c2, {
-        dir: 'y',
-        a: cellA * mix(0.42, 0.92, kLit),
-        line: P.white,
-        st: 1.1,
-        glow: 10 * kLit,
-      });
-      if (cols <= 4) {
-        mono(g, `E${k + 1}`, cx + cellW * 0.5, by0 + bh * 0.5, 20, cellA, P.bg);
-      }
-    }
-  });
-
-  // Bottom exact Table 1 ledger
-  ink(
-    g,
-    'Table 1: 9 + 6 + 4 + 2 + 2 + 2 + 1 + 2 = 28 Experts · 独立专精并行训练',
-    960,
-    854,
-    22,
-    Math.max(base * 0.4, tableOn),
-    P.gold,
-    'center',
-    'number',
-    700,
-  );
+    cite(g, 'Table 1 · 28 Parallel RL Specialists', sumA);
+  }
 };
 
-// ── Scene 2: CISPO Objective & FP4 Precision Alignment (Eq 21–22) ───────────
+// ── Scene 2: CISPO Objective & FP4 Alignment (Eq 21–22) ─────────────────────
 export const cispoObjective: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.015, ramp(f, 640, 900)), 0, 0, [960, 450]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.012, ramp(f, 700, 1100)), 0, 0, [960, 450]);
 
-  header(
-    g,
-    'Eq 21–22 · CISPO 截断重要性采样目标 · Clipped IS Objective',
-    'FP4 RL ↔ FP4 Inference',
-    base,
-    P.cyan,
-  );
+  // Beat timings (stableFrames = [985, 1789] — ZERO half-written tex on either!)
+  const eq21W = ramp(f, 320, 52); // done at f = 372
+  const eq22W = ramp(f, 400, 44); // done at f = 444
+  const clipT = ramp(f, 720, 140); // upper-clips@720 -> threshold c@1014
+  const sgSpot = ramp(f, 1080, 32) * fall(f, 1380, 32); // stop-gradient@1158
+  const normSpot = ramp(f, 1410, 34) * fall(f, 1740, 36); // normalizes@1422
+  const fp4On = ramp(f, 1810, 44); // FP4@1872
 
-  // Beat timings (ensuring ZERO half-written tex at stableFrames 946 & 1718!)
-  const eq21W = ramp(f, 320, 52); // done at f=372
-  const eq22W = ramp(f, 400, 46); // done at f=446
-  const clipOn = ramp(f, 642, 42);
-  const sgOn = ramp(f, 1100, 38);
-  const advOn = ramp(f, 1220, 38);
-  const normOn = ramp(f, 1368, 42);
-  const fp4On = ramp(f, 1730, 42);
-
-  // ── Left-Top Hero Equation Card (Eq 21 & Eq 22) ──
-  const EX = 108, EY = 120, EW = 1084, EH = 344;
-  card(g, [EX, EY, EW, EH], P.cyan, Math.max(base * 0.65, eq21W), {
-    fillAlpha: 0.16,
-    borderAlpha: 0.85,
-    accentBar: true,
-    glow: 10 * clipOn,
-  });
-
-  ink(g, 'Eq 21 · CISPO Objective', EX + 26, EY + 30, 22, Math.max(base * 0.7, eq21W), P.cyan, 'left', 'anchor', 700);
-  ink(g, '上界截断 + 止梯度 + 跨轨迹词元归一化', EX + EW - 24, EY + 30, 20, Math.max(base * 0.5, eq21W), P.gloss, 'right');
-
+  // ── Top Floating Hero LaTeX: Eq 21 & Eq 22 (ZERO headers or cards!) ──
+  const eq21Prefix = `\\mathcal{J}_{\\mathrm{CISPO}}(\\theta) = \\mathbb{E}\\!\\left[`;
+  const eq21Norm = `\\frac{1}{\\sum_{i=1}^{G} |y_{i}|}`;
+  const eq21Mid = `\\sum_{i=1}^{G} \\sum_{t=1}^{|y_{i}|} `;
+  const eq21Sg = `\\mathrm{sg}[\\min(r_{i,t}(\\theta),\\, c)]`;
   const eq21 =
-    `\\mathcal{J}_{\\mathrm{CISPO}}(\\theta) = \\mathbb{E}\\!\\left[` +
-    `${col(P.gold, '\\frac{1}{\\sum_{i=1}^{G} |y_{i}|}')}` +
-    `\\sum_{i=1}^{G} \\sum_{t=1}^{|y_{i}|} ` +
-    `${col(P.cyan, '\\mathrm{sg}[\\min(r_{i,t}(\\theta),\\, c)]')}\\,` +
-    `${col(P.green, '\\hat{A}_{i,t}')}\\,` +
-    `${col(P.purple, '\\log \\pi_{\\theta}(y_{i,t} \\mid x, y_{i,<t})')}` +
-    `\\right]`;
+    `${eq21Prefix}${col(P.gold, eq21Norm)}${eq21Mid}` +
+    `${col(P.cyan, eq21Sg)}\\,${col(P.green, '\\hat{A}_{i,t}')}\\,` +
+    `${col(P.purple, '\\log \\pi_{\\theta}(y_{i,t} \\mid x, y_{i,<t})')}\\right]`;
 
-  tex(g, eq21, EX + EW * 0.5, EY + 148, 28, {
-    a: Math.max(0.01, eq21W),
-    write: eq21W,
-    glow: 8 * sgOn,
-  });
+  const eq21Size = 31;
+  const eq21Y = 108;
+  tex(g, eq21, 960, eq21Y, eq21Size, {a: clamp(eq21W), write: eq21W});
 
-  g.line([EX + 28, EY + 232, EX + EW - 28, EY + 232], P.axis, 1.1, Math.max(base * 0.4, eq22W) * 0.55);
+  // Thin 1.5px yellow SurroundingRectangle precisely snapping onto focal terms
+  const fullW21 = texW(eq21, eq21Size);
+  const left21 = 960 - fullW21 * 0.5;
+  const wPref = texW(`\\mathcal{J}_{\\mathrm{CISPO}}(\\theta) = \\mathbb{E}[`, eq21Size);
+  const wNorm = texW(eq21Norm, eq21Size);
+  const wMid = texW(eq21Mid, eq21Size);
+  const wSg = texW(eq21Sg, eq21Size);
 
-  ink(g, 'Eq 22 · IS Ratio', EX + 26, EY + 286, 22, Math.max(base * 0.5, eq22W), P.lightCyan, 'left', 'anchor', 700);
-  const eq22 =
-    `${col(P.cyan, 'r_{i,t}(\\theta)')} = \\frac{\\pi_{\\theta}(y_{i,t} \\mid x, y_{i,<t})}{\\pi_{\\mathrm{old}}(y_{i,t} \\mid x, y_{i,<t})}`;
-  tex(g, eq22, EX + 640, EY + 288, 28, {
-    a: Math.max(0.01, eq22W),
-    write: eq22W,
-    glow: 6 * clipOn,
-  });
-
-  // ── Left-Bottom: 3 Color-Coded Mechanism Pills + Token-Level Length Norm Visual ──
-  const NX = 108, NY = 492, NW = 1084, NH = 346;
-  card(g, [NX, NY, NW, NH], P.gold, Math.max(base * 0.48, sgOn * 0.7, normOn), {
-    fillAlpha: 0.12,
-    borderAlpha: 0.75,
-    accentBar: true,
-    glow: 10 * normOn,
-  });
-
-  // Three top chips inside lower card
-  const chips: readonly [string, string, Ink, number][] = [
-    ['Stop-Gradient Lock', '截断权止梯度', P.cyan, sgOn],
-    ['Token Advantage × Log-Prob', '保留全词元梯度', P.green, advOn],
-    ['Total-Token Norm', '跨轨迹总词元归一', P.gold, normOn],
-  ];
-  chips.forEach(([en, zh, c, active], idx) => {
-    const cx = NX + 24 + idx * 352;
-    const cw = 332;
-    const ca = Math.max(base * 0.4, active);
-    g.gradRect([cx, NY + 20, cw, 82], c, P.bg, {
-      dir: 'y',
-      a: ca * mix(0.14, 0.34, active),
-      line: c,
-      st: mix(1.2, 2.2, active),
-      glow: 10 * active,
-    });
-    ink(g, en, cx + cw * 0.5, NY + 48, 20, ca, P.white, 'center', 'anchor', 700);
-    ink(g, zh, cx + cw * 0.5, NY + 78, 20, ca * 0.9, c);
-  });
-
-  // Proportional rollout bars showing long vs concise rollouts weighted evenly per token
-  ink(g, 'Equal Per-Token Weight · 长轨迹不淹没精简解', NX + 26, NY + 136, 21, Math.max(base * 0.45, normOn), P.white, 'left', 'anchor', 700);
-  const barX = NX + 220, barW = 790;
-  // Long rollout (16 tokens)
-  ink(g, 'Long Rollout', NX + 26, NY + 194, 20, Math.max(base * 0.45, normOn), P.gloss, 'left');
-  intervals(g, [barX, NY + 170, barW, 46], 16, Math.max(base * 0.4, normOn), {
-    c1: P.blue,
-    c2: P.cyan,
-    hi1: P.gold,
-    hi2: P.cyan,
-    base: 0.45,
-    lit: i => normOn * (0.28 + 0.52 * Math.max(0, Math.sin((f * 0.06) - i * 0.35))),
-  });
-  // Concise rollout (5 tokens)
-  ink(g, 'Concise Rollout', NX + 26, NY + 268, 20, Math.max(base * 0.45, normOn), P.green, 'left');
-  intervals(g, [barX, NY + 244, barW * (5 / 16), 46], 5, Math.max(base * 0.4, normOn), {
-    c1: P.green,
-    c2: P.cyan,
-    hi1: P.gold,
-    hi2: P.green,
-    base: 0.52,
-    lit: i => normOn * (0.45 + 0.55 * Math.max(0, Math.sin((f * 0.06) - i * 0.4))),
-  });
-  ink(g, 'Every token shares 1 / Σ|y| · 逐词元公平加权', barX + barW * (5 / 16) + 26, NY + 268, 20, Math.max(base * 0.35, normOn), P.gold, 'left');
-
-  // ── Right-Top: Upper-Clipping Curve min(r, c) ──
-  const PX = 1224, PY = 120, PW = 588, PH = 436;
-  card(g, [PX, PY, PW, PH], P.cyan, Math.max(base * 0.55, clipOn), {
-    fillAlpha: 0.14,
-    borderAlpha: 0.85,
-    glow: 10 * clipOn,
-  });
-  ink(g, 'Upper-Clipped IS Weight · 上界截断曲线', PX + 24, PY + 32, 22, Math.max(base * 0.65, clipOn), P.white, 'left', 'anchor', 700);
-
-  const ox = PX + 76, oy = PY + 368, axW = 468, axH = 266;
-  // Grid
-  for (let i = 1; i <= 3; i++) {
-    const gy = oy - axH * (i / 3);
-    g.line([ox, gy, ox + axW, gy], P.axis, 1, 0.3 * base);
+  if (sgSpot > 0.01) {
+    const sx = left21 + wPref + wNorm + wMid - 8;
+    surround(g, [sx, eq21Y - 34, wSg + 16, 66], P.yellow, sgSpot, 1.6);
+    ink(g, 'Stop-Gradient Clipped Weight · 截断止梯度权重', sx + wSg * 0.5, eq21Y + 54, 20, sgSpot, P.cyan);
   }
-  g.line([ox, oy, ox + axW, oy], P.white, 2.2, base, true);
-  g.line([ox, oy, ox, oy - axH - 12], P.white, 2.2, base, true);
-  tex(g, 'r_{i,t}(\\theta)', ox + axW - 36, oy + 32, 22, {a: base, color: P.gloss});
-  tex(g, '\\min(r, c)', ox + 64, oy - axH - 12, 22, {a: base, color: P.cyan});
+  if (normSpot > 0.01) {
+    const nx = left21 + wPref - 8;
+    surround(g, [nx, eq21Y - 46, wNorm + 16, 92], P.yellow, normSpot, 1.6);
+    ink(g, 'Total-Token Normalization · 跨轨迹总词元归一化', nx + wNorm * 0.5 + 80, eq21Y + 62, 20, normSpot, P.gold);
+  }
 
-  // Unclipped diagonal reference y = r (dashed)
-  const capU = 0.52;
-  const capX = ox + axW * capU;
-  const capY = oy - axH * 0.68;
-  g.line([ox, oy, ox + axW * 0.78, oy - axH * 1.02], P.axis, 1.8, base * 0.65, false, false, true);
+  // Eq 22 cleanly centered below Eq 21
+  const eq22 = `${col(P.cyan, 'r_{i,t}(\\theta)')} = \\frac{\\pi_{\\theta}(y_{i,t} \\mid x, y_{i,<t})}{\\pi_{\\mathrm{old}}(y_{i,t} \\mid x, y_{i,<t})}`;
+  tex(g, eq22, 960, 232, 26, {a: clamp(eq22W) * mix(1, 0.35, fp4On * 0.5), write: eq22W});
 
-  // Dashed gold threshold c line
-  g.line([ox, capY, ox + axW - 14, capY], P.gold, 2.0, Math.max(base * 0.4, clipOn), false, false, true);
-  tex(g, col(P.gold, 'c'), ox - 24, capY, 24, {a: Math.max(base * 0.4, clipOn)});
-  ink(g, 'Clip Ceiling · 上界 c', ox + axW - 16, capY - 22, 20, Math.max(base * 0.35, clipOn), P.gold, 'right');
+  // ── Bottom-Left: Clean Matte Clipped Importance-Ratio Plot ──
+  const plotDim = dimTo(1 - fp4On * 0.65, 0.32);
+  const ox = 216, oy = 758, pw = 768, ph = 390;
+  axes2D(g, ox, oy, pw, ph, base * plotDim, {gridY: 4, gridAlpha: 0.26});
 
-  // Clipped response polyline: rising cyan ramp + flat glowing plateau
+  const rMax = 2.4;
+  const cVal = 1.45;
+  const xOfR = (r: number) => ox + (r / rMax) * pw;
+  const yOfW = (w: number) => oy - (w / rMax) * ph;
+
+  // Axis labels
+  tex(g, col(P.cyan, 'r_{i,t}(\\theta)'), ox + pw - 16, oy + 38, 22, {a: base * plotDim, align: 'right'});
+  ink(g, 'Weight', ox + 16, oy - ph - 14, 20, base * plotDim, P.gloss, 'left');
+
+  // Unclipped diagonal y = r (quiet dashed line)
+  g.line([xOfR(0), yOfW(0), xOfR(rMax), yOfW(rMax)], P.axis, 1.6, base * plotDim * 0.55, false, false, true);
+
+  // Horizontal threshold hairline c
+  const cy = yOfW(cVal);
+  const cxClip = xOfR(cVal);
+  g.line([ox, cy, ox + pw, cy], P.gold, 1.8, base * plotDim * 0.85, false, false, true);
+  tex(g, col(P.gold, 'c'), ox - 20, cy, 24, {a: base * plotDim, align: 'right'});
+  tex(g, col(P.gold, 'c'), cxClip, oy + 28, 22, {a: base * plotDim});
+  g.line([cxClip, oy, cxClip, cy], P.gold, 1.2, base * plotDim * 0.45, false, false, true);
+
+  // Crisp matte cyan clipped curve min(r, c)
   const curvePts: XY[] = [
-    [ox, oy],
-    [capX, capY],
-    [ox + axW - 16, capY],
+    [xOfR(0), yOfW(0)],
+    [cxClip, cy],
+    [xOfR(rMax), cy],
   ];
-  const curveT = Math.max(base * 0.45, ramp(f, 620, 60));
-  g.path(trace(curvePts, curveT), P.cyan, 4.2, Math.max(base * 0.6, clipOn), true, false, 12 * clipOn);
+  g.path(trace(curvePts, Math.max(0.35, clipT)), P.cyan, 3.6, base * plotDim, true);
 
-  // Animated probe gliding along r and locking at ceiling c
-  const probeU = cycle(f, 180, 0.12);
-  const prX = mix(ox + 22, ox + axW - 26, probeU);
-  const prY = prX <= capX ? mix(oy, capY, (prX - ox) / (capX - ox)) : capY;
-  g.dot(prX, prY, 9, P.gold, Math.max(base * 0.4, clipOn), false, 12);
-  g.dot(prX, prY, 3.8, P.white, Math.max(base * 0.4, clipOn));
+  // Travelling ratio dot climbing r and physically clamping flat along c
+  const probeU = mix(0.18, 0.92, ramp(f, 740, 560));
+  const probeR = probeU * rMax;
+  const probeW = Math.min(probeR, cVal);
+  const px = xOfR(probeR);
+  const pyClip = yOfW(probeW);
+  const pyRaw = yOfW(probeR);
 
-  // Stop-gradient badge above plateau
-  if (sgOn > 0.02) {
-    g.gradRect([capX + 18, capY + 26, 204, 62], P.cyan, P.bg, {
-      dir: 'y',
-      a: sgOn * 0.32,
-      line: P.cyan,
-      st: 1.6,
-      glow: 10 * sgOn,
-    });
-    tex(g, col(P.cyan, '\\mathrm{sg}[\\cdot]'), capX + 120, capY + 58, 24, {a: sgOn});
+  if (probeR > cVal + 0.02) {
+    // Show clipped excess above c with crisp coral hairline
+    g.line([px, pyRaw, px, pyClip], P.coral, 2.0, base * plotDim * 0.85, false, false, true);
+    g.dot(px, pyRaw, 5, P.coral, base * plotDim * 0.75);
+    ink(g, 'Upper-Clipped · 上界截断', Math.min(ox + pw - 110, px + 18), (pyRaw + pyClip) * 0.5, 20, base * plotDim, P.coral, 'left');
   }
+  g.dot(px, pyClip, 8.5, P.cyan, base * plotDim, true);
+  g.dot(px, pyClip, 3.5, P.white, base * plotDim);
 
-  // ── Right-Bottom: FP4 RL Training ↔ FP4 Inference Precision Lock ──
-  const FX = 1224, FY = 584, FW = 588, FH = 254;
-  const fA = Math.max(base * 0.45, fp4On);
-  card(g, [FX, FY, FW, FH], P.green, fA, {
-    fillAlpha: mix(0.10, 0.24, fp4On),
-    borderAlpha: mix(0.5, 0.95, fp4On),
-    accentBar: true,
-    glow: 14 * fp4On,
-  });
-  ink(g, 'Native FP4 Precision Alignment · 原生 FP4 对齐', FX + 26, FY + 32, 22, fA, P.white, 'left', 'anchor', 700);
+  // ── Bottom-Right: Minimalist FP4 Precision Tick Alignment ──
+  const fpA = base * dimTo(fp4On, 0.26);
+  const rx0 = 1140, rx1 = 1710;
+  const trainY = 508, inferY = 648;
+  const alignT = ramp(f, 1850, 96);
 
-  const boxW = 224, boxH = 104, boxY = FY + 70;
-  g.gradRect([FX + 26, boxY, boxW, boxH], P.cyan, P.blue, {
-    dir: 'y',
-    a: fA * mix(0.24, 0.46, fp4On),
-    line: P.cyan,
-    st: 2,
-    glow: 10 * fp4On,
-  });
-  ink(g, 'FP4 RL Train', FX + 26 + boxW * 0.5, boxY + 38, 22, fA, P.white, 'center', 'anchor', 700);
-  ink(g, '在线策略训练', FX + 26 + boxW * 0.5, boxY + 72, 20, fA, P.lightCyan);
+  ink(g, 'FP4 RL Training', rx0, trainY - 40, 22, fpA, P.cyan, 'left', 'anchor', 700);
+  ink(g, 'FP4 Online Inference', rx0, inferY + 46, 22, fpA, P.green, 'left', 'anchor', 700);
 
-  g.gradRect([FX + FW - 26 - boxW, boxY, boxW, boxH], P.green, P.blue, {
-    dir: 'y',
-    a: fA * mix(0.24, 0.46, fp4On),
-    line: P.green,
-    st: 2,
-    glow: 10 * fp4On,
-  });
-  ink(g, 'FP4 Inference', FX + FW - 26 - boxW * 0.5, boxY + 38, 22, fA, P.white, 'center', 'anchor', 700);
-  ink(g, '线上部署推理', FX + FW - 26 - boxW * 0.5, boxY + 72, 20, fA, P.green);
+  g.line([rx0, trainY, rx1, trainY], P.cyan, 2.2, fpA, false, true);
+  g.line([rx0, inferY, rx1, inferY], P.green, 2.2, fpA, false, true);
 
-  // Bidirectional lock bridge
-  const brX0 = FX + 26 + boxW + 10, brX1 = FX + FW - 26 - boxW - 10, brY = boxY + boxH * 0.5;
-  g.line([brX0, brY - 10, brX1, brY - 10], P.gold, 2.8, fA, true, false, false, 10 * fp4On);
-  g.line([brX1, brY + 10, brX0, brY + 10], P.green, 2.8, fA, true, false, false, 10 * fp4On);
-  ink(g, 'Zero Precision Mismatch · 消除训练推理失配', FX + FW * 0.5, FY + 216, 20, Math.max(fA * 0.5, fp4On), P.green);
+  // 9 discrete FP4 quantization ticks gliding into exact 1-to-1 vertical alignment
+  const N_TICKS = 9;
+  for (let i = 0; i < N_TICKS; i++) {
+    const u = (i + 0.5) / N_TICKS;
+    const txInfer = mix(rx0 + 24, rx1 - 24, u);
+    const drift = (i % 2 === 0 ? 1 : -1) * 18 * (1 - alignT);
+    const txTrain = txInfer + drift;
+
+    g.line([txTrain, trainY - 14, txTrain, trainY + 14], P.cyan, 2.2, fpA);
+    g.line([txInfer, inferY - 14, txInfer, inferY + 14], P.green, 2.2, fpA);
+    g.line([txTrain, trainY + 18, txInfer, inferY - 18], P.gold, 1.2, fpA * mix(0.25, 0.8, alignT), false, false, true);
+  }
+  ink(g, 'Zero Precision Mismatch · 训练推理同精度', (rx0 + rx1) * 0.5, (trainY + inferY) * 0.5, 20, fpA * alignT, P.gold);
+
+  cite(g, 'Eq 21–22 · CISPO + FP4', base);
 };
 
 // ── Scene 3: LM Head Softmax Residual Drift Question (Eq 23 · QUESTION) ─────
-// CRITICAL: Leave (960, 831..843) and y=770..890 100% CLEAR for the 3.0s golden countdown arc!
 export const lmHeadDriftQuestion: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.012, ramp(f, 880, 900)), 0, 0, [960, 420]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.01, ramp(f, 900, 1200)), 0, 0, [960, 440]);
 
-  header(
-    g,
-    'Eq 23 · LM Head 词表残差梯度漂移 · Softmax Residual Drift',
-    'Hybrid Optimizers · Question',
-    base,
-    P.gold,
-  );
+  // Beat timings (stableFrames = [1093, 1956], holdFrames = 180 after f = 2301)
+  const optDim = dimTo(1 - ramp(f, 860, 40) * 0.65, 0.35);
+  const muonOn = ramp(f, 408, 36);
+  const adamOn = ramp(f, 612, 36);
+  const eq23W = ramp(f, 860, 48); // done at f = 908 (well before 1093)
+  const unsampW = ramp(f, 1400, 46); // done at f = 1446 (well before 1956)
+  const blowUp = ramp(f, 1974, 170); // why@1974 -> blow up@2010 -> drift@2184
+  const askOn = ramp(f, 2010, 42);
 
-  // Beat timings (stableFrames = [1096, 1961])
-  const muonOn = ramp(f, 460, 38);
-  const adamOn = ramp(f, 600, 38);
-  const eq23W = ramp(f, 870, 48); // done at f=918 (well before 1096)
-  const sampW = ramp(f, 1130, 42); // done at f=1172
-  const unsampW = ramp(f, 1440, 44); // done at f=1484 (well before 1961)
-  const blowUp = ramp(f, 1920, 120); // smooth amplification of residuals
-  const askOn = ramp(f, 1980, 44);
+  // ── Top Quiet Inline Optimizer Assignment (ZERO boxes!) ──
+  ink(g, '2D Backbone → Muon', 890, 64, 22, Math.max(base * 0.3, muonOn) * optDim, P.cyan, 'right', 'anchor', 700);
+  g.line([920, 50, 920, 78], P.axis, 1.4, base * optDim * 0.65);
+  ink(g, 'Emb · Norm · LM Head → AdamW', 950, 64, 22, Math.max(base * 0.3, adamOn) * optDim, P.coral, 'left', 'anchor', 700);
 
-  // ── Top-Left: Hybrid Optimizer Split Panel ──
-  const OX = 108, OY = 116, OW = 474, OH = 296;
-  card(g, [OX, OY, OW, OH], P.blue, Math.max(base * 0.65, muonOn), {
-    fillAlpha: 0.14,
-    borderAlpha: 0.8,
-    accentBar: true,
-  });
-  ink(g, 'Hybrid Optimizers · 混合优化器分工', OX + 24, OY + 30, 22, base, P.white, 'left', 'anchor', 700);
-
-  // Muon block
-  g.gradRect([OX + 22, OY + 64, OW - 44, 92], P.cyan, P.blue, {
-    dir: 'x',
-    a: Math.max(base * 0.4, muonOn) * 0.34,
-    line: P.cyan,
-    st: 1.8,
-    glow: 8 * muonOn,
-  });
-  ink(g, '2D Backbone Matrices', OX + 40, OY + 96, 21, Math.max(base * 0.5, muonOn), P.white, 'left', 'anchor', 700);
-  ink(g, '二维主干权重矩阵', OX + 40, OY + 128, 20, Math.max(base * 0.5, muonOn), P.gloss, 'left');
-  ink(g, '→ Muon', OX + OW - 40, OY + 110, 24, Math.max(base * 0.5, muonOn), P.cyan, 'right', 'anchor', 700);
-
-  // AdamW block (LM Head highlighted)
-  g.gradRect([OX + 22, OY + 178, OW - 44, 98], P.coral, P.orange, {
-    dir: 'x',
-    a: Math.max(base * 0.4, adamOn) * 0.36,
-    line: P.coral,
-    st: 2.0,
-    glow: 12 * adamOn,
-  });
-  ink(g, 'Emb · Norm · LM Head', OX + 40, OY + 210, 21, Math.max(base * 0.5, adamOn), P.white, 'left', 'anchor', 700);
-  ink(g, '词表输出层行权重', OX + 40, OY + 244, 20, Math.max(base * 0.5, adamOn), P.gold, 'left');
-  ink(g, '→ AdamW', OX + OW - 40, OY + 226, 24, Math.max(base * 0.5, adamOn), P.coral, 'right', 'anchor', 700);
-
-  // ── Top-Right: Eq 23 LM Head Row Gradient & Split Cases ──
-  const EX = 614, EY = 116, EW = 1198, EH = 296;
-  card(g, [EX, EY, EW, EH], P.cyan, Math.max(base * 0.65, eq23W), {
-    fillAlpha: 0.14,
-    borderAlpha: 0.85,
-    accentBar: true,
-    glow: 8 * unsampW,
-  });
-  ink(g, 'Eq 23 · LM Head Row Gradient · 输出层行梯度', EX + 26, EY + 30, 22, Math.max(base * 0.65, eq23W), P.cyan, 'left', 'anchor', 700);
-
+  // ── Centered Hero Floating LaTeX Eq 23 (y = 154) ──
   const eq23 =
-    `g_{t,k} = -A_{t} \\Big(${col(P.cyan, '\\mathbf{1}[y_{t} = k]')} - ${col(P.coral, '\\pi_{\\theta}(k \\mid x, y_{<t})')}\\Big) h_{t}`;
-  tex(g, eq23, EX + EW * 0.5, EY + 114, 34, {
-    a: Math.max(0.01, eq23W),
-    write: eq23W,
-    glow: 8 * unsampW,
-  });
+    `g_{t,k} = -A_{t}\\!\\left(${col(P.cyan, '\\mathbf{1}[y_{t} = k]')} - ` +
+    `${col(P.coral, '\\pi_{\\theta}(k \\mid x, y_{<t})')}\\right) h_{t}`;
+  tex(g, eq23, 960, 154, 38, {a: clamp(eq23W), write: eq23W});
 
-  // Two split derivation boxes underneath Eq 23
-  const splitY = EY + 186, splitH = 88, halfW = (EW - 68) * 0.5;
-  g.gradRect([EX + 24, splitY, halfW, splitH], P.cyan, P.bg, {
-    dir: 'y',
-    a: Math.max(base * 0.25, sampW) * 0.26,
-    line: P.cyan,
-    st: 1.5,
+  // Clean unboxed two-case split right below Eq 23 (y = 242)
+  const sampA = ramp(f, 1140, 36);
+  tex(g, `${col(P.cyan, 'k = y_{t}')}:\\; -A_{t}(1 - \\pi_{\\theta})h_{t}`, 560, 244, 24, {
+    a: sampA * dimTo(1 - unsampW * 0.55, 0.45),
   });
-  ink(g, 'Sampled (1 token)', EX + 42, splitY + 26, 20, Math.max(base * 0.35, sampW), P.cyan, 'left', 'anchor', 700);
-  tex(g, `k = y_{t} :\\; -A_{t}(1 - \\pi_{\\theta})h_{t}`, EX + 42, splitY + 60, 22, {
-    a: Math.max(0.01, sampW),
-    write: sampW,
-    align: 'left',
-  });
-
-  const rightSplitX = EX + 44 + halfW;
-  g.gradRect([rightSplitX, splitY, halfW, splitH], P.coral, P.bg, {
-    dir: 'y',
-    a: Math.max(base * 0.25, unsampW) * 0.30,
-    line: P.coral,
-    st: 1.8,
-    glow: 10 * blowUp,
-  });
-  ink(g, 'Unsampled (Almost Full Vocab)', rightSplitX + 18, splitY + 26, 20, Math.max(base * 0.35, unsampW), P.coral, 'left', 'anchor', 700);
-  tex(g, `k \\neq y_{t} :\\; +A_{t}\\,${col(P.coral, '\\pi_{\\theta}(k)')}\\,h_{t}`, rightSplitX + 18, splitY + 60, 22, {
-    a: Math.max(0.01, unsampW),
+  tex(g, `${col(P.coral, 'k \\neq y_{t}')}:\\; +A_{t}\\,${col(P.coral, '\\pi_{\\theta}(k)')}\\,h_{t}`, 1340, 244, 24, {
+    a: clamp(unsampW),
     write: unsampW,
-    align: 'left',
   });
 
-  // ── Lower Panorama: 3D Vocabulary Probability Ribbon & Residual Drift Skyline (y=438..752) ──
-  // STRICTLY ends at y=752 so (960, 831) countdown arc has 138px clear space below!
-  const VX = 108, VY = 438, VW = 1704, VH = 314;
-  card(g, [VX, VY, VW, VH], P.axis, base * 0.92, {
-    fillAlpha: 0.10,
-    borderAlpha: 0.72,
-  });
+  // ── Centerpiece: ONE Dramatic 3B1B Bar Spectrum (y = 336..712, strictly clear of (960, 831)!) ──
+  const BX0 = 188, BX1 = 1732, BY_TOP = 336, BY_BASE = 712;
+  const BW = BX1 - BX0;
+  const BH = BY_BASE - BY_TOP;
 
-  // Subtle 3D perspective floor grid receding into the vocabulary horizon
-  const cam = makeCam3D({
-    yaw: -0.06,
-    pitch: 0.36,
-    dist: 6.2,
-    cx: 960,
-    cy: 642,
-    scale: 880,
-    target: [0, 0, 0],
-  });
-  drawGrid3D(g, cam, {
-    xRange: [-3.8, 3.8],
-    yRange: [-1.1, 1.1],
-    z: 0,
-    stepX: 0.76,
-    stepY: 0.55,
-    color: P.blue,
-    borderColor: P.cyan,
-    a: 0.24 * base,
-    borderAlpha: 0.45 * base,
-    st: 1.1,
-  });
+  // Ultra-quiet 1px horizontal hairlines (like p1_10.png!)
+  for (let i = 1; i <= 5; i++) {
+    const hy = BY_BASE - (BH * i) / 5;
+    g.line([BX0, hy, BX1, hy], P.axis, 1, base * 0.28, false, i === 5);
+  }
+  // Crisp white baseline
+  g.line([BX0, BY_BASE, BX1, BY_BASE], P.white, 1.8, base * 0.92, false, true);
 
-  const floorY = VY + VH - 46; // 706
-  g.line([VX + 32, floorY, VX + VW - 32, floorY], P.white, 2.0, base * 0.9);
-  ink(g, 'Vocabulary Token Index k · 全词表维度', VX + 36, floorY + 26, 20, base * 0.85, P.gloss, 'left');
-  ink(g, 'Almost Entire Vocabulary Unsampled · 未采样词元占比近全词表', VX + VW - 36, floorY + 26, 20, Math.max(base * 0.45, unsampW), P.coral, 'right');
-
-  // 46 bars across vocabulary: index 7 is the single sampled token y_t; all others are unsampled k != y_t
-  const N_BARS = 46;
-  const SAMP_IDX = 7;
-  const spanW = VW - 84;
-  const barStep = spanW / N_BARS;
-  const barW = Math.max(12, barStep - 8);
+  // 44 crisp matte bars across vocabulary (index 5 = sampled token y_t; 43 others = unsampled)
+  const N_BARS = 44;
+  const SAMP_IDX = 5;
+  const step = BW / N_BARS;
+  const barW = step - 7;
 
   for (let i = 0; i < N_BARS; i++) {
-    const bx = VX + 42 + i * barStep;
+    const x = BX0 + i * step + 3.5;
     if (i === SAMP_IDX) {
-      const h = 192 * Math.max(base * 0.5, sampW);
-      g.gradRect([bx - 2, floorY - h, barW + 4, h], P.cyan, P.blue, {
-        dir: 'y',
-        a: Math.max(base * 0.6, sampW),
+      const h = 296 * Math.max(base * 0.5, sampA);
+      // Spotlight dimming gently lowers sampled bar once coral drift explodes
+      const aSamp = base * mix(1, 0.55, blowUp);
+      matteBox(g, [x - 1, BY_BASE - h, barW + 2, h], P.cyan, aSamp, {
+        fillAlpha: 0.90,
         line: P.white,
-        st: 1.6,
-        glow: 14,
+        st: 1.4,
+        main: true,
       });
-      ink(g, 'Sampled', bx + barW * 0.5, floorY - h - 42, 20, Math.max(base * 0.55, sampW), P.cyan, 'center', 'anchor', 700);
-      tex(g, 'y_{t}', bx + barW * 0.5, floorY - h - 18, 22, {a: Math.max(base * 0.55, sampW), color: P.white});
+      tex(g, col(P.cyan, 'y_{t}'), x + barW * 0.5, BY_BASE - h - 24, 24, {a: aSamp});
+      ink(g, 'Sampled', x + barW * 0.5, BY_BASE - h - 54, 20, aSamp * 0.85, P.gloss);
     } else {
       const tinyH = 4 + 5 * hash(i, 3);
-      const wave = 0.72 + 0.28 * Math.sin(f * 0.08 + i * 0.45);
-      const driftH = (58 + 38 * hash(i, 7)) * wave;
-      const h = mix(tinyH, driftH, blowUp);
-      // Smooth dual-layer cross-fade from dim cyan/gloss microscopic ticks to glowing coral drift bars!
-      const tinyA = base * (1 - blowUp * 0.85);
-      if (tinyA > 0.01) {
-        g.data([bx, floorY - h, barW, h], P.lightCyan, tinyA * 0.55);
+      const wave = 0.78 + 0.22 * Math.sin(f * 0.065 + i * 0.42);
+      const tallH = (118 + 68 * hash(i, 7)) * wave;
+      const h = mix(tinyH, tallH, blowUp);
+
+      // Smooth dual-layer alpha cross-fade from faint muted ripples to vivid matte coral bars
+      const restA = base * (1 - blowUp * 0.8);
+      if (restA > 0.01) {
+        matteBox(g, [x, BY_BASE - h, barW, h], P.coral, restA * 0.55, {
+          fillAlpha: 0.65,
+          line: P.coral,
+          st: 0.8,
+          main: false,
+        });
       }
       if (blowUp > 0.01) {
-        g.gradRect([bx, floorY - h, barW, h], P.coral, P.orange, {
-          dir: 'y',
-          a: blowUp * 0.88,
-          line: P.gold,
-          st: 0.9,
-          glow: 10 * blowUp,
+        matteBox(g, [x, BY_BASE - h, barW, h], P.coral, blowUp * 0.90, {
+          fillAlpha: 0.84,
+          line: P.white,
+          st: 1.0,
+          main: true,
         });
       }
     }
   }
 
-  // Callout floating cleanly over the right half of the panorama (y=470..568)
-  const quietA = unsampW * fall(f, 1890, 42);
-  if (quietA > 0.01) {
-    ink(g, 'Microscopic Residuals · 微小残差贴近零线', VX + 1080, VY + 62, 24, quietA, P.lightCyan, 'center', 'anchor', 700);
+  // Axis caption right under baseline (y = 740, leaving y = 760..890 wide open for (960, 831) ring!)
+  ink(g, 'Vocabulary Tokens · 全词表维度', BX0, BY_BASE + 28, 20, base * 0.75, P.gloss, 'left');
+  ink(g, 'Unsampled Tokens · 近全词表未采样', BX1, BY_BASE + 28, 20, Math.max(base * 0.35, unsampW), P.coral, 'right');
+
+  // Floating quiet label before blow-up, smoothly cross-fading to the Gold Question prompt
+  const microA = unsampW * fall(f, 1940, 36);
+  if (microA > 0.01) {
+    ink(g, 'Microscopic Residuals · 微小残差', 1180, 488, 24, microA, P.gloss);
   }
   if (askOn > 0.01) {
-    g.gradRect([VX + 640, VY + 26, 1020, 96], P.gold, P.bg, {
-      dir: 'x',
-      a: askOn * 0.24,
-      line: P.gold,
-      st: 2.2,
-      glow: 14 * askOn,
-    });
-    ink(
-      g,
-      'Why Do Microscopic Residuals Blow Up Under AdamW?',
-      VX + 1150,
-      VY + 58,
-      25,
-      askOn,
-      P.gold,
-      'center',
-      'question',
-      700,
-    );
-    ink(
-      g,
-      '微小残差为何在 AdamW 下引发全词表参数漂移？',
-      VX + 1150,
-      VY + 94,
-      22,
-      askOn,
-      P.white,
-      'center',
-      'question',
-    );
+    ink(g, 'Why Do Tiny Residuals Blow Up Under AdamW?', 1170, 392, 28, askOn, P.gold, 'center', 'question', 700);
+    ink(g, '微小残差为何在 AdamW 下放大为全词表漂移？', 1170, 434, 22, askOn * 0.92, P.white, 'center', 'question');
   }
 };
 
-// ── Scene 4: AdamW Epsilon Damping Reveal & FP4 Stability (Eq 24) ───────────
+// ── Scene 4: AdamW Selective Epsilon Damping & FP4 Stability (Eq 24) ────────
 export const adamwEpsilonReveal: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.014, ramp(f, 1320, 1000)), 0, 0, [960, 460]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.01, ramp(f, 1272, 1000)), 0, 0, [960, 450]);
 
-  header(
-    g,
-    'Eq 24 · AdamW ε 择频阻尼与 FP4 稳定性 · Selective ε Damping',
-    'Residual ≪ ε ≪ Signal',
-    base,
-    P.gold,
-  );
+  // Beat timings (stableFrames = [1136, 2079] — ZERO half-written tex!)
+  const eq24W = ramp(f, 150, 48); // done at f = 198 (far before 1136)
+  const trapOn = ramp(f, 438, 40);
+  const fixT = ramp(f, 1272, 160); // epsilon glides smoothly right: 10^-8.3 -> 10^-5.0
+  const dampOn = ramp(f, 1660, 44);
+  const fp4On = ramp(f, 2004, 44);
+  const masterOn = ramp(f, 2214, 40);
+  const stochOn = ramp(f, 2340, 40);
 
-  // Beat timings (stableFrames = [1234, 2258])
-  const eq24W = ramp(f, 340, 48); // done at f=388 (well before 1234)
-  const trapOn = ramp(f, 520, 44);
-  const fixT = ramp(f, 1340, 140); // smooth epsilon glide from 10^-8.2 -> 10^-5.0
-  const dampOn = ramp(f, 1760, 44);
-  const fp4On = ramp(f, 2140, 44);
-  const masterOn = ramp(f, 2400, 42);
-  const stochOn = ramp(f, 2520, 42);
-
-  // ── Top-Left: Eq 24 Hero Equation Card ──
-  const EX = 108, EY = 118, EW = 1112, EH = 224;
-  card(g, [EX, EY, EW, EH], P.gold, Math.max(base * 0.65, eq24W), {
-    fillAlpha: 0.14,
-    borderAlpha: 0.85,
-    accentBar: true,
-    glow: 12 * fixT,
-  });
-  ink(g, 'Eq 24 · AdamW Parameter Update', EX + 26, EY + 30, 22, Math.max(base * 0.7, eq24W), P.gold, 'left', 'anchor', 700);
-
-  // EXACT Eq 24: \varepsilon strictly OUTSIDE \sqrt{\hat{v}_k^{(s)}}!
+  // ── Top Floating Hero LaTeX Eq 24 (ε strictly OUTSIDE \sqrt{\hat{v}_k^{(s)}}!) ──
   const eq24 =
-    `\\Delta w_{k}^{(s)} = -\\eta_{s} \\frac{\\hat{m}_{k}^{(s)}}{\\sqrt{\\hat{v}_{k}^{(s)}} + ${col(P.gold, '\\varepsilon')}}`;
-  tex(g, eq24, EX + 350, EY + 130, 38, {
-    a: Math.max(0.01, eq24W),
-    write: eq24W,
-    glow: 10 * fixT,
-  });
+    `\\Delta w_{k}^{(s)} = -\\eta_{s}\\,\\frac{\\hat{m}_{k}^{(s)}}{\\sqrt{\\hat{v}_{k}^{(s)}} + ${col(P.gold, '\\varepsilon')}}`;
+  const eq24Y = 122;
+  tex(g, eq24, 960, eq24Y, 44, {a: clamp(eq24W), write: eq24W});
 
-  // Right status callout inside Eq 24 card: smooth dual-layer cross-fade from Trap -> Cure
-  const stX = EX + 696, stY = EY + 64, stW = 392, stH = 132;
-  const trapLayer = trapOn * (1 - fixT);
-  if (trapLayer > 0.01) {
-    g.gradRect([stX, stY, stW, stH], P.coral, P.bg, {
-      dir: 'y',
-      a: trapLayer * 0.28,
-      line: P.coral,
-      st: 1.8,
-      glow: 10 * trapLayer,
-    });
-    ink(g, 'Too-Small ε Trap · ε 过小陷阱', stX + stW * 0.5, stY + 34, 21, trapLayer, P.coral, 'center', 'anchor', 700);
-    tex(g, `\\frac{\\hat{m}}{\\sqrt{\\hat{v}} + \\varepsilon} \\approx \\pm 1`, stX + stW * 0.5, stY + 86, 26, {
-      a: trapLayer,
-      color: P.white,
+  // Thin 1.5px yellow SurroundingRectangle spotlighting \varepsilon as the fix arrives
+  const epsSpot = ramp(f, 1240, 32) * fall(f, 1980, 40);
+  if (epsSpot > 0.01) {
+    const w24 = texW(eq24, 44);
+    surround(g, [960 + w24 * 0.5 - 52, eq24Y + 6, 56, 56], P.yellow, epsSpot, 1.6);
+  }
+
+  // Concise floating regime equation directly under Eq 24 (y = 224)
+  const trapA = trapOn * (1 - fixT);
+  if (trapA > 0.01) {
+    tex(g, `\\varepsilon \\ll \\sqrt{\\hat{v}} \\implies \\frac{\\hat{m}}{\\sqrt{\\hat{v}} + \\varepsilon} \\approx ${col(P.coral, '\\pm 1')}`, 960, 224, 24, {
+      a: trapA,
     });
   }
   if (fixT > 0.01) {
-    g.gradRect([stX, stY, stW, stH], P.green, P.bg, {
-      dir: 'y',
-      a: fixT * 0.26,
-      line: P.green,
-      st: 2.0,
-      glow: 12 * fixT,
-    });
-    ink(g, 'Selective Damping · 择频阻尼', stX + stW * 0.5, stY + 34, 21, fixT, P.green, 'center', 'anchor', 700);
-    tex(g, `\\text{Residual} \\ll ${col(P.gold, '\\varepsilon')} \\ll \\text{Signal}`, stX + stW * 0.5, stY + 86, 24, {
+    tex(g, `${col(P.coral, '\\mathrm{Residual}')} \\ll ${col(P.gold, '\\varepsilon')} \\ll ${col(P.green, '\\mathrm{Signal}')}`, 960, 224, 26, {
       a: fixT,
-      color: P.white,
     });
   }
 
-  // ── Bottom-Left: Interactive Log-Scale Damping Filter (10^-9 to 10^-1) ──
-  const GX = 108, GY = 368, GW = 1112, GH = 474;
-  card(g, [GX, GY, GW, GH], P.cyan, base * 0.94, {
-    fillAlpha: 0.12,
-    borderAlpha: 0.80,
-  });
-  ink(g, 'Log-Scale Adaptive Gain Filter · 对数尺度择频阻尼曲线', GX + 26, GY + 32, 22, base, P.white, 'left', 'anchor', 700);
+  // ── Left/Center: Living Log-Scale Gain Curve + Collapsing Coral Bars ──
+  const plotDim = dimTo(1 - fp4On * 0.55, 0.38);
+  const ox = 186, oy = 748, pw = 1030, ph = 408;
+  axes2D(g, ox, oy, pw, ph, base * plotDim, {gridY: 4, gridAlpha: 0.25});
 
-  const ox = GX + 90, oy = GY + 382, axW = 970, axH = 278;
-  // Horizontal grid lines (gain = 0, 0.5, 1.0)
-  for (const [val, lbl] of [
-    [0.5, '0.5'],
-    [1.0, '1.0'],
-  ] as const) {
-    const gy = oy - axH * val;
-    g.line([ox, gy, ox + axW, gy], P.axis, 1.1, 0.35 * base, false, false, true);
-    mono(g, lbl, ox - 16, gy, 20, base * 0.8, P.gloss, 'right');
-  }
-  g.line([ox, oy, ox + axW, oy], P.white, 2.2, base, true);
-  g.line([ox, oy, ox, oy - axH - 16], P.white, 2.2, base, true);
-  ink(g, 'Effective Gain', ox + 14, oy - axH - 28, 20, base, P.cyan, 'left');
+  mono(g, '1.0', ox - 18, oy - ph, 20, base * plotDim * 0.8, P.gloss, 'right');
+  mono(g, '0.5', ox - 18, oy - ph * 0.5, 20, base * plotDim * 0.8, P.gloss, 'right');
+  ink(g, 'Effective Gain', ox + 14, oy - ph - 22, 20, base * plotDim, P.cyan, 'left');
 
-  // Log10 x mapping: log10(sqrt(v)) in [-9, -1]
   const logMin = -9, logMax = -1;
-  const xAtLog = (lg: number) => ox + axW * ((lg - logMin) / (logMax - logMin));
+  const xAtLog = (lg: number) => ox + pw * ((lg - logMin) / (logMax - logMin));
 
-  // Tick labels 10^-9 .. 10^-1
   for (let exp = -9; exp <= -1; exp += 2) {
     const tx = xAtLog(exp);
-    g.line([tx, oy - 5, tx, oy + 6], P.white, 1.8, base * 0.8);
-    tex(g, `10^{${exp}}`, tx, oy + 32, 20, {a: base * 0.85, color: P.gloss});
+    g.line([tx, oy - 5, tx, oy + 5], P.white, 1.5, base * plotDim * 0.8);
+    tex(g, `10^{${exp}}`, tx, oy + 32, 20, {a: base * plotDim * 0.85, color: P.gloss});
   }
-  tex(g, `\\sqrt{\\hat{v}_{k}^{(s)}}`, ox + axW - 24, oy + 62, 22, {a: base, color: P.white, align: 'right'});
+  tex(g, `\\sqrt{\\hat{v}_{k}^{(s)}}`, ox + pw + 18, oy + 4, 22, {a: base * plotDim, align: 'left'});
 
-  // Current epsilon exponent smoothly gliding from -8.3 (too small!) -> -5.0 (sweet spot!)
+  // Current epsilon glides continuously from 10^-8.3 (trap) -> 10^-5.0 (selective damping)
   const epsLog = mix(-8.3, -5.0, fixT);
   const epsVal = Math.pow(10, epsLog);
   const epsX = xAtLog(epsLog);
 
-  // Shaded zones: Left Residual band (-8.2..-6.6), Right Informative band (-3.4..-1.8)
-  const resX0 = xAtLog(-8.2), resX1 = xAtLog(-6.6);
-  const sigX0 = xAtLog(-3.4), sigX1 = xAtLog(-1.8);
-  g.gradRect([resX0, oy - axH, resX1 - resX0, axH], P.coral, P.bg, {
-    dir: 'y',
-    a: base * mix(0.24, 0.14, fixT),
-    line: P.coral,
-    st: 0,
-  });
-  g.gradRect([sigX0, oy - axH, sigX1 - sigX0, axH], P.green, P.bg, {
-    dir: 'y',
-    a: base * mix(0.14, 0.24, fixT),
-    line: P.green,
-    st: 0,
-  });
+  // 10 coral residual bars (10^-8.2 .. 10^-6.6) physically flattening as ε glides right!
+  for (let i = 0; i < 10; i++) {
+    const lg = mix(-8.2, -6.6, i / 9);
+    const s = Math.pow(10, lg);
+    const gain = s / (s + epsVal);
+    const bx = xAtLog(lg) - 8;
+    const bh = Math.max(3, ph * gain);
+    matteBox(g, [bx, oy - bh, 16, bh], P.coral, base * plotDim * 0.86, {
+      fillAlpha: 0.78,
+      line: P.white,
+      st: 0.9,
+      main: true,
+    });
+  }
 
-  // Gain curve G(s) = s / (s + eps)
+  // 8 bright green signal bars (10^-3.4 .. 10^-1.8) staying completely untouched at 1.0!
+  for (let i = 0; i < 8; i++) {
+    const lg = mix(-3.4, -1.8, i / 7);
+    const s = Math.pow(10, lg);
+    const gain = s / (s + epsVal);
+    const bx = xAtLog(lg) - 9;
+    const bh = ph * gain;
+    matteBox(g, [bx, oy - bh, 18, bh], P.green, base * plotDim * 0.90, {
+      fillAlpha: 0.82,
+      line: P.white,
+      st: 1.0,
+      main: true,
+    });
+  }
+
+  // Smooth matte cyan transfer curve G(s) = s / (s + ε)
   const curvePts: XY[] = Array.from({length: 65}, (_, i) => {
     const lg = mix(logMin, logMax, i / 64);
     const s = Math.pow(10, lg);
     const gain = s / (s + epsVal);
-    return [xAtLog(lg), oy - axH * gain] as XY;
+    return [xAtLog(lg), oy - ph * gain] as XY;
   });
-  g.path(curvePts, P.cyan, 4.0, base, true, false, 12);
+  g.path(curvePts, P.cyan, 3.4, base * plotDim, true);
 
-  // Scatter dots riding right on the transfer curve!
-  for (let i = 0; i < 9; i++) {
-    const lgR = mix(-8.05, -6.75, i / 8);
-    const sR = Math.pow(10, lgR);
-    const gR = sR / (sR + epsVal);
-    g.dot(xAtLog(lgR), oy - axH * gR, 6.5, P.coral, base * 0.95, false, 10 * (1 - fixT * 0.6));
+  // Crisp vertical golden gate line ε
+  g.line([epsX, oy, epsX, oy - ph - 8], P.gold, 2.8, base * plotDim, false, true);
+  g.dot(epsX, oy - ph * 0.5, 7.5, P.gold, base * plotDim);
+  g.dot(epsX, oy - ph * 0.5, 3, P.white, base * plotDim);
+  tex(g, col(P.gold, '\\varepsilon'), epsX + 20, oy - ph * 0.5 - 22, 28, {a: base * plotDim});
 
-    const lgS = mix(-3.25, -1.95, i / 8);
-    const sS = Math.pow(10, lgS);
-    const gS = sS / (sS + epsVal);
-    g.dot(xAtLog(lgS), oy - axH * gS, 6.5, P.green, base * 0.95, false, 10 * fixT);
-  }
+  // Clean direct annotations
+  ink(g, 'Residuals', xAtLog(-7.4), oy - ph - 18, 20, base * plotDim, P.coral, 'center', 'anchor', 700);
+  ink(g, 'Damped → 0 · 阻尼归零', xAtLog(-7.4), oy - 64, 20, dampOn * plotDim, P.green, 'center', 'anchor', 700);
+  ink(g, 'Informative Signal', xAtLog(-2.6), oy - ph - 18, 20, base * plotDim, P.green, 'center', 'anchor', 700);
 
-  // Labels for the two regimes
-  ink(g, 'Unsampled Residuals', (resX0 + resX1) * 0.5, oy - axH + 22, 20, base, P.coral, 'center', 'anchor', 700);
-  ink(g, 'Damped ↓', (resX0 + resX1) * 0.5, oy - 54, 21, dampOn, P.green, 'center', 'anchor', 700);
-  ink(g, 'Informative Signal', (sigX0 + sigX1) * 0.5, oy - axH + 22, 20, base, P.green, 'center', 'anchor', 700);
-  ink(g, 'Full Adaptive Step', (sigX0 + sigX1) * 0.5, oy - axH + 54, 20, Math.max(base * 0.4, dampOn), P.white);
+  // ── Right: Two Clean Matte FP4 Stability Toggles (ZERO outer container walls!) ──
+  const tx = 1368;
+  const fpA = base * dimTo(fp4On, 0.24);
+  ink(g, 'FP4 Update Stability', tx, 344, 22, fpA, P.white, 'left', 'anchor', 700);
+  ink(g, '低精度更新稳定开关', tx, 376, 20, fpA * 0.78, P.gloss, 'left');
 
-  // Glowing vertical Gold Threshold Gate ε
-  g.line([epsX, oy, epsX, oy - axH - 6], P.gold, 3.6, base, false, true, false, 16);
-  g.dot(epsX, oy - axH * 0.5, 9, P.gold, base, false, 14);
-  g.dot(epsX, oy - axH * 0.5, 4, P.white, base);
-  tex(g, col(P.gold, '\\varepsilon'), epsX + 24, oy - axH * 0.5 - 22, 30, {a: base, glow: 10});
+  // Toggle 1: High-Precision SFT Master Weights
+  const drawToggle = (y: number, active: number, en: string, zh: string) => {
+    const ta = fpA * dimTo(active, 0.65);
+    const trackW = 54, trackH = 26;
+    g.rect([tx, y - trackH * 0.5, trackW, trackH], P.axis, 1.5, ta * (1 - active * 0.6), true);
+    if (active > 0.01) {
+      matteBox(g, [tx, y - trackH * 0.5, trackW, trackH], P.green, ta * active, {
+        fillAlpha: 0.78,
+        line: P.white,
+        st: 1.2,
+        main: true,
+      });
+    }
+    const knobX = mix(tx + 13, tx + trackW - 13, active);
+    g.dot(knobX, y, 9, P.white, ta);
+    ink(g, en, tx + 72, y - 10, 21, ta, P.white, 'left', 'anchor', 700);
+    ink(g, zh, tx + 72, y + 18, 20, ta * 0.85, P.gloss, 'left');
+  };
 
-  // ── Right Column: FP4 Update Quantization Sensitivity Fixes ──
-  const RX = 1252, RY = 118, RW = 560, RH = 724;
-  const rA = Math.max(base * 0.52, fp4On);
-  card(g, [RX, RY, RW, RH], P.purple, rA, {
-    fillAlpha: 0.12,
-    borderAlpha: mix(0.55, 0.92, fp4On),
-    accentBar: true,
-    glow: 12 * fp4On,
-  });
-  ink(g, 'FP4 Update Sensitivity', RX + 26, RY + 34, 24, rA, P.white, 'left', 'anchor', 700);
-  ink(g, '低精度更新敏感度双稳定开关', RX + 26, RY + 68, 20, rA * 0.88, P.gloss, 'left');
+  drawToggle(458, masterOn, 'High-Precision SFT Master', '高精度主权重承接更新');
+  // Subtle micro-diagram beneath Toggle 1
+  const mA = fpA * Math.max(0.35, masterOn);
+  mono(g, 'BF16 / FP32', tx + 72, 514, 20, mA, P.cyan, 'left');
+  g.line([tx + 216, 514, tx + 266, 514], P.gold, 2.0, mA, true);
+  mono(g, 'FP4', tx + 280, 514, 20, mA, P.green, 'left');
 
-  // Card A: High-Precision SFT Master Weights
-  const c1Y = RY + 108, c1H = 280;
-  const mA = Math.max(rA * 0.65, masterOn);
-  g.gradRect([RX + 24, c1Y, RW - 48, c1H], P.cyan, P.bg, {
-    dir: 'y',
-    a: mA * mix(0.14, 0.30, masterOn),
-    line: P.cyan,
-    st: mix(1.4, 2.2, masterOn),
-    glow: 12 * masterOn,
-  });
-  check(g, RX + 52, c1Y + 34, 18, P.green, Math.max(0.25, masterOn));
-  ink(g, 'High-Precision SFT Master Weights', RX + 76, c1Y + 34, 21, mA, P.white, 'left', 'anchor', 700);
-  ink(g, '高精度 SFT 主权重承接微小更新', RX + 44, c1Y + 68, 20, mA * 0.9, P.lightCyan, 'left');
-
-  // Visual: High-Precision Master -> FP4 Online Sync
-  g.gradRect([RX + 48, c1Y + 108, 200, 128], P.blue, P.cyan, {
-    dir: 'y',
-    a: mA * 0.44,
-    line: P.white,
-    st: 1.4,
-  });
-  ink(g, 'BF16 / FP32', RX + 148, c1Y + 152, 22, mA, P.white, 'center', 'number', 700);
-  ink(g, 'Master Weights', RX + 148, c1Y + 188, 20, mA, P.gold);
-
-  g.line([RX + 258, c1Y + 172, RX + 320, c1Y + 172], P.gold, 2.8, mA, true, false, false, 8 * masterOn);
-
-  g.gradRect([RX + 330, c1Y + 126, 162, 92], P.green, P.blue, {
-    dir: 'y',
-    a: mA * 0.44,
-    line: P.green,
-    st: 1.6,
-  });
-  ink(g, 'FP4 Cast', RX + 411, c1Y + 162, 22, mA, P.white, 'center', 'number', 700);
-  ink(g, 'Active Policy', RX + 411, c1Y + 194, 20, mA, P.green);
-
-  // Card B: Stochastic Rounding
-  const c2Y = RY + 414, c2H = 282;
-  const sA = Math.max(rA * 0.65, stochOn);
-  g.gradRect([RX + 24, c2Y, RW - 48, c2H], P.green, P.bg, {
-    dir: 'y',
-    a: sA * mix(0.14, 0.30, stochOn),
-    line: P.green,
-    st: mix(1.4, 2.2, stochOn),
-    glow: 12 * stochOn,
-  });
-  check(g, RX + 52, c2Y + 34, 18, P.green, Math.max(0.25, stochOn));
-  ink(g, 'Stochastic Rounding · 随机舍入', RX + 76, c2Y + 34, 21, sA, P.white, 'left', 'anchor', 700);
-  ink(g, '无偏保留微小梯度更新步长', RX + 44, c2Y + 68, 20, sA * 0.9, P.green, 'left');
-
-  // Quantization grid diagram showing sub-step update rounding probabilistically up vs down
-  const qX0 = RX + 64, qX1 = RX + RW - 64, qY = c2Y + 166;
-  g.line([qX0, qY, qX1, qY], P.white, 2.2, sA);
-  g.line([qX0, qY - 22, qX0, qY + 22], P.cyan, 3.0, sA);
-  g.line([qX1, qY - 22, qX1, qY + 22], P.green, 3.0, sA);
-  ink(g, 'FP4 Grid k', qX0, qY + 46, 20, sA, P.cyan, 'left');
-  ink(g, 'FP4 Grid k+1', qX1, qY + 46, 20, sA, P.green, 'right');
-
-  const uPos = mix(qX0 + 68, qX0 + 148, 0.5 + 0.5 * Math.sin(f * 0.04));
-  g.dot(uPos, qY, 9, P.gold, sA, false, 12 * stochOn);
-  g.bezier([uPos, qY - 12], [uPos + 40, qY - 68], [qX1 - 48, qY - 68], [qX1 - 4, qY - 18], P.green, {
-    st: 2.4,
+  drawToggle(614, stochOn, 'Stochastic Rounding', '随机舍入无偏进位');
+  // Subtle micro-diagram beneath Toggle 2: quantization grid ticks + probabilistic arc
+  const sA = fpA * Math.max(0.35, stochOn);
+  const qx0 = tx + 72, qx1 = tx + 332, qy = 694;
+  g.line([qx0, qy, qx1, qy], P.white, 1.6, sA * 0.85);
+  g.line([qx0, qy - 12, qx0, qy + 12], P.cyan, 2.2, sA);
+  g.line([qx1, qy - 12, qx1, qy + 12], P.green, 2.2, sA);
+  const uPos = mix(qx0 + 54, qx0 + 116, 0.5 + 0.5 * Math.sin(f * 0.045));
+  g.dot(uPos, qy, 6, P.gold, sA);
+  g.bezier([uPos, qy - 8], [uPos + 40, qy - 48], [qx1 - 42, qy - 48], [qx1 - 2, qy - 12], P.green, {
+    st: 2.0,
     a: sA,
     arrow: true,
-    glow: 8 * stochOn,
   });
-  ink(g, 'Unbiased Up-Round · 概率进位', (uPos + qX1) * 0.5 - 12, qY - 56, 20, sA, P.gold);
+  ink(g, 'k', qx0, qy + 26, 20, sA * 0.8, P.cyan);
+  ink(g, 'k + 1', qx1, qy + 26, 20, sA * 0.8, P.green);
+
+  cite(g, 'Eq 24 · AdamW ε Damping', base);
 };

@@ -1,4 +1,5 @@
-// Act 2 · Cinema v3 toolkit. Every coordinate is a 1080p pixel; every motion is a float ease.
+// Act 2 · Pure 3Blue1Brown toolkit (Compression is Intelligence aesthetic).
+// Razor-sharp matte vector graphics on #000000 black: ZERO glow, ZERO outer cards, ZERO slide headers.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -15,12 +16,12 @@ export const ramp = (f: number, start: number, dur = 30) => ease((f - start) / d
 export const lin = (f: number, start: number, dur = 30) => clamp((f - start) / dur);
 /** Smooth 1 -> 0 fade-out over `dur` frames starting at frame `start`. */
 export const fall = (f: number, start: number, dur = 26) => 1 - ease((f - start) / dur);
-/** Focus envelope: full ink while active, dimmed context level otherwise. */
-export const dimTo = (active: number, low = 0.28) => mix(low, 1, clamp(active));
+/** 3B1B spotlight dimming: 1.0 when active, quietly dimmed to `low` otherwise. */
+export const dimTo = (active: number, low = 0.25) => mix(low, 1, clamp(active));
 
 const HAN = /\p{Script=Han}/u;
 
-/** Bilingual label: Latin Modern for Latin, Noto Serif SC for Han; Han glyphs rise in. */
+/** Crisp typography: Latin Modern for Latin, Noto Serif SC for Han; Han glyphs rise gently. */
 export function ink(
   g: Stage,
   s: string,
@@ -44,7 +45,7 @@ export function ink(
   });
 }
 
-/** Monospace numbers / identifiers. */
+/** Monospace numbers and identifiers. */
 export function mono(
   g: Stage,
   s: string,
@@ -59,7 +60,7 @@ export function mono(
   g.text(s, x, y, size, 'number', {a: clamp(a), color, align, font: 'mono'});
 }
 
-/** LaTeX with 3B1B Write stroke-then-fill animation. */
+/** LaTeX with 3B1B Write animation (strictly glow = 0). */
 export function tex(
   g: Stage,
   latex: string,
@@ -71,7 +72,6 @@ export function tex(
     write = 1,
     color = P.white as Ink,
     align = 'center' as 'left' | 'center' | 'right',
-    glow = 0,
     role = 'formula' as TextRole,
   } = {},
 ) {
@@ -81,7 +81,6 @@ export function tex(
     write: clamp(write),
     color,
     align,
-    glow: write >= 0.99 ? glow : 0,
   });
 }
 
@@ -91,66 +90,152 @@ export const texW = (latex: string, size: number) => measureTex(latex, size).wid
 /** Color-linked LaTeX macro using palette tokens. */
 export const col = (c: Ink, s: string) => `\\textcolor{${c}}{${s}}`;
 
-/** Dark-tinted Cinema v3 glass card with crisp border and optional left accent bar. */
-export function card(
+/** Quiet unframed empirical citation (18px, muted alpha, bottom-right) — never a pill. */
+export function cite(g: Stage, label: string, a: number, x = 1812, y = 858, color: Ink = P.gloss) {
+  if (a <= 0.002) return;
+  ink(g, label, x, y, 18, a * 0.42, color, 'right', 'source');
+}
+
+/** Flat matte solid data rectangle with crisp 1px–1.25px border (zero gradient sheen, zero glow). */
+export function matteBox(
   g: Stage,
   [x, y, w, h]: Bounds,
-  accent: Ink,
+  fill: Ink,
   a = 1,
   {
-    fillAlpha = 0.20,
-    borderAlpha = 0.85,
-    st = 1.8,
-    glow = 0,
-    accentBar = false,
-    fill2,
+    fillAlpha = 0.86,
+    line = P.white as Ink | undefined,
+    st = 1.2,
     main = true,
-  }: {
-    fillAlpha?: number;
-    borderAlpha?: number;
-    st?: number;
-    glow?: number;
-    accentBar?: boolean;
-    fill2?: Ink;
-    main?: boolean;
+  }: {fillAlpha?: number; line?: Ink; st?: number; main?: boolean} = {},
+) {
+  if (a <= 0.002 || w <= 0 || h <= 0) return;
+  g.poly(
+    [
+      [x, y],
+      [x + w, y],
+      [x + w, y + h],
+      [x, y + h],
+    ],
+    {
+      fill,
+      line,
+      st: line ? st : 0,
+      a: clamp(a),
+      fillAlpha: clamp(fillAlpha),
+      main,
+    },
+  );
+}
+
+/** Thin 1.5px Manim SurroundingRectangle spotlighting one key formula term or cell. */
+export function surround(
+  g: Stage,
+  box: Bounds,
+  color: Ink = P.yellow,
+  a = 1,
+  st = 1.6,
+  main = false,
+) {
+  if (a <= 0.002) return;
+  g.rect(box, color, st, clamp(a), main, false);
+}
+
+/** Clean horizontal Manim curly brace (dir = 1 points down, dir = -1 points up). */
+export function hBrace(
+  g: Stage,
+  x0: number,
+  x1: number,
+  y: number,
+  dir: 1 | -1,
+  color: Ink,
+  a: number,
+  depth = 14,
+  st = 1.6,
+) {
+  if (a <= 0.002 || x1 <= x0 + 16) return;
+  const xm = (x0 + x1) * 0.5;
+  const r = Math.min(depth, (x1 - x0) * 0.16);
+  const ym = y + dir * r * 0.52;
+  const yt = y + dir * depth;
+  const pts: XY[] = [
+    [x0, y],
+    [x0 + r * 0.25, ym],
+    [x0 + r * 0.85, ym],
+    [xm - r * 0.75, ym],
+    [xm - r * 0.18, ym + dir * r * 0.18],
+    [xm, yt],
+    [xm + r * 0.18, ym + dir * r * 0.18],
+    [xm + r * 0.75, ym],
+    [x1 - r * 0.85, ym],
+    [x1 - r * 0.25, ym],
+    [x1, y],
+  ];
+  g.path(pts, color, st, clamp(a));
+}
+
+/** Clean vertical Manim curly brace (dir = -1 points left, dir = 1 points right). */
+export function vBrace(
+  g: Stage,
+  y0: number,
+  y1: number,
+  x: number,
+  dir: 1 | -1,
+  color: Ink,
+  a: number,
+  depth = 14,
+  st = 1.6,
+) {
+  if (a <= 0.002 || y1 <= y0 + 16) return;
+  const ym = (y0 + y1) * 0.5;
+  const r = Math.min(depth, (y1 - y0) * 0.16);
+  const xm = x + dir * r * 0.52;
+  const xt = x + dir * depth;
+  const pts: XY[] = [
+    [x, y0],
+    [xm, y0 + r * 0.25],
+    [xm, y0 + r * 0.85],
+    [xm, ym - r * 0.75],
+    [xm + dir * r * 0.18, ym - r * 0.18],
+    [xt, ym],
+    [xm + dir * r * 0.18, ym + r * 0.18],
+    [xm, ym + r * 0.75],
+    [xm, y1 - r * 0.85],
+    [xm, y1 - r * 0.25],
+    [x, y1],
+  ];
+  g.path(pts, color, st, clamp(a));
+}
+
+/** Ultra-clean 3B1B axes with quiet 1px horizontal hairlines. */
+export function axes2D(
+  g: Stage,
+  ox: number,
+  oy: number,
+  pw: number,
+  ph: number,
+  a: number,
+  {
+    gridY = 4,
+    gridX = 0,
+    axisColor = P.white as Ink,
+    gridColor = P.axis as Ink,
+    gridAlpha = 0.28,
+    arrow = true,
+    main = true,
   } = {},
 ) {
   if (a <= 0.002) return;
-  g.gradRect([x, y, w, h], accent, fill2 ?? P.bg, {
-    dir: 'y',
-    a: clamp(a * fillAlpha),
-    line: accent,
-    st: 0,
-    main,
-  });
-  g.rect([x, y, w, h], accent, st, clamp(a * borderAlpha), main, false, glow);
-  if (accentBar) {
-    g.data([x, y + 6, 5, Math.max(8, h - 12)], accent, clamp(a), glow);
+  for (let i = 1; i <= gridY; i++) {
+    const gy = oy - (ph * i) / gridY;
+    g.line([ox, gy, ox + pw, gy], gridColor, 1, a * gridAlpha);
   }
-}
-
-/** Consistent top scene header bar (y = 66, strictly inside safe top zone). */
-export function header(
-  g: Stage,
-  title: string,
-  rightTag: string,
-  a: number,
-  tagColor: Ink = P.gold,
-) {
-  if (a <= 0.002) return;
-  ink(g, title, 108, 64, 30, a, P.white, 'left', 'anchor', 700);
-  if (rightTag) {
-    ink(g, rightTag, 1812, 64, 23, a * 0.92, tagColor, 'right', 'anchor', 700);
+  for (let i = 1; i <= gridX; i++) {
+    const gx = ox + (pw * i) / gridX;
+    g.line([gx, oy, gx, oy - ph], gridColor, 1, a * gridAlpha * 0.75);
   }
-  g.line([108, 94, 1812, 94], P.axis, 1.2, a * 0.55);
-}
-
-/** Circular arc polyline (radians, 0 = +x, clockwise on screen). */
-export function arc(cx: number, cy: number, r: number, a0: number, a1: number, n = 48): XY[] {
-  return Array.from({length: n + 1}, (_, i) => {
-    const q = mix(a0, a1, i / n);
-    return [cx + r * Math.cos(q), cy + r * Math.sin(q)] as XY;
-  });
+  g.line([ox, oy, ox + pw + (arrow ? 10 : 0), oy], axisColor, 1.8, a, arrow, main);
+  g.line([ox, oy, ox, oy - ph - (arrow ? 12 : 0)], axisColor, 1.8, a, arrow, main);
 }
 
 /** Partial polyline: first fraction `t` of the path by arc length. */
@@ -203,21 +288,14 @@ export function hPath(p0: XY, p1: XY, n = 28): XY[] {
 export const cycle = (frame: number, period: number, offset = 0) =>
   (((frame / period + offset) % 1) + 1) % 1;
 
-/** Luminous travelling packet along a polyline. */
-export function packet(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 6.5) {
+/** Crisp matte travelling dot along a polyline (zero glow). */
+export function pulseDot(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5.5) {
   if (a <= 0.002 || u <= 0 || u >= 1) return;
-  for (const [lag, rad, op] of [
-    [0.05, 0.52, 0.25],
-    [0.024, 0.78, 0.52],
-    [0, 1, 1],
-  ]) {
-    const t = u - lag;
-    const env = clamp(t / 0.07) * clamp((1 - u) / 0.07) * a;
-    if (env <= 0.002) continue;
-    const [x, y] = along(path, t);
-    g.dot(x, y, r * rad, color, env * op, false, lag ? 0 : 8);
-    if (!lag) g.dot(x, y, r * 0.38, P.white, env);
-  }
+  const env = clamp(u / 0.08) * clamp((1 - u) / 0.08) * a;
+  if (env <= 0.002) return;
+  const [x, y] = along(path, u);
+  g.dot(x, y, r, color, env);
+  g.dot(x, y, r * 0.4, P.white, env);
 }
 
 /** Deterministic pseudo-random in [0, 1). */
@@ -226,43 +304,7 @@ export function hash(i: number, j = 0) {
   return ((s % 1) + 1) % 1;
 }
 
-/** Gradient interval bar split into `n` cells. */
-export function intervals(
-  g: Stage,
-  [x, y, w, h]: Bounds,
-  n: number,
-  a: number,
-  {
-    c1 = P.blue as Ink,
-    c2 = P.green as Ink,
-    hi1 = P.cyan as Ink,
-    hi2 = P.green as Ink,
-    base = 0.34,
-    lit = ((_: number) => 0) as (i: number) => number,
-    glow = 10,
-    edge = P.white as Ink,
-  } = {},
-) {
-  if (a <= 0.002) return;
-  const cw = w / n;
-  g.gradRect([x, y, w, h], c1, c2, {a: a * base, line: edge, st: 1.25});
-  for (let i = 1; i < n; i++) {
-    g.line([x + i * cw, y, x + i * cw, y + h], edge, 1, 0.5 * a);
-  }
-  for (let i = 0; i < n; i++) {
-    const l = clamp(lit(i));
-    if (l > 0.01) {
-      g.gradRect([x + i * cw, y, cw, h], hi1, hi2, {
-        a: a * l,
-        line: P.white,
-        st: 1.4,
-        glow: glow * l,
-      });
-    }
-  }
-}
-
-/** Small crisp checkmark. */
+/** Crisp matte checkmark (zero glow). */
 export function check(g: Stage, x: number, y: number, s: number, color: Ink, a: number) {
   if (a <= 0.002) return;
   g.path(
@@ -272,18 +314,15 @@ export function check(g: Stage, x: number, y: number, s: number, color: Ink, a: 
       [x + s * 0.54, y - s * 0.42],
     ],
     color,
-    3.2,
-    a,
-    false,
-    false,
-    6,
+    2.8,
+    clamp(a),
   );
 }
 
-/** Small crisp cross mark. */
+/** Crisp matte cross mark (zero glow). */
 export function cross(g: Stage, x: number, y: number, s: number, color: Ink, a: number) {
   if (a <= 0.002) return;
   const r = s * 0.42;
-  g.line([x - r, y - r, x + r, y + r], color, 3.0, a);
-  g.line([x - r, y + r, x + r, y - r], color, 3.0, a);
+  g.line([x - r, y - r, x + r, y + r], color, 2.6, clamp(a));
+  g.line([x - r, y + r, x + r, y - r], color, 2.6, clamp(a));
 }

@@ -1,4 +1,4 @@
-// Act 6 · Standard Benchmarks & Effort Scaling (12 scenes, 27,728 frames @ 60fps).
+// Standard Benchmarks & Effort Scaling (12 scenes, 27,089 frames @ 60fps).
 import {Clock, Stage} from '../../stage';
 import type {Draw} from './kit';
 import {evalSetup, table2Paper} from './scoreboard';

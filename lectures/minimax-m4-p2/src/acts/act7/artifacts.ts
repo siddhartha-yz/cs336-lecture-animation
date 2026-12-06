@@ -1,459 +1,587 @@
-// Act 7.1–7.2: Code as Unified Physical Interface & Grounded Artifacts (Fig 29–31).
-import {drawCurve3D, drawGrid3D, drawSurface3D, makeCam3D, type Vec3} from '../../cinema3d';
+// Scenes 1-2: Code as Unified Physical Interface & Physically Grounded Artifacts (Fig 29-31).
+// Pure 3Blue1Brown aesthetic: razor-sharp matte geometry floating directly on #000000, zero glow, zero boxes.
+import {drawCurve3D, drawSurface3D, makeCam3D, type Vec3} from '../../cinema3d';
 import {
   Clock,
   Stage,
   P,
   arc,
+  arrowHead,
   bezPts,
+  cite,
   clamp,
   col,
   cycle,
-  dimTo,
-  glassPanel,
+  hairline,
+  hash,
   ink,
-  intervals,
   lin,
+  matteBar,
   mix,
   ramp,
-  sceneHeader,
+  spotlight,
   stream,
-  tagPill,
+  surround,
   tex,
+  texW,
   trace,
   type XY,
 } from './kit';
 
-// ── 7.1 · code_as_unified_physical_interface (frames=2054, stable=[982, 1746]) ──
+// ── Scene 1: code_as_unified_physical_interface (frames=2092, stable=[1000, 1778]) ──
 export function codeAsUnifiedPhysicalInterface(g: Stage, b: Clock) {
   const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.015, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
+  const a0 = ramp(f, 0, 22);
+  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
-  sceneHeader(g, 'Code as Unified Physical Interface · 代码作为统一物理接口', '§6.6 · p. 57', a0, P.cyan);
+  // Hero centered LaTeX equation floating cleanly in pure black (zero header bar)
+  const eqLatex = `\\mathcal{S}_{\\text{phys}}(t) \\;\\xrightarrow{\\;${col(P.cyan, '\\text{Code}')}\\;}\\; ${col(P.gold, '\\text{Live State}')}`;
+  tex(g, eqLatex, 960, 108, 44, {a: a0, write: ramp(f, 18, 48)});
 
-  const p1 = ramp(f, 444, 32);
-  const p2 = ramp(f, 1128, 32);
-  const busA = ramp(f, 1340, 36);
-  const leftDim = dimTo(1 - 0.35 * p2 + 0.35 * busA, 0.58);
+  // Thin 1.5px Manim SurroundingRectangle highlighting the Code bridge when spoken (f=1380)
+  const codeHi = ramp(f, 1380, 34);
+  if (codeHi > 0.005) {
+    const ew = texW(eqLatex, 44);
+    surround(g, [960 - ew * 0.14, 58, ew * 0.25, 62], P.gold, a0 * codeHi * 0.85, 1.5);
+  }
 
-  // Left Pillar: Observable Real-World References (x=105..615, y=132..778)
-  const refA = a0 * mix(0.45, 1, p1) * leftDim;
-  glassPanel(g, [105, 132, 510, 646], P.cyan, refA * 0.85, {fillAlpha: 0.24, st: 1.6, topBar: true});
-  ink(g, 'Observable Real-World References', 360, 166, 22, refA, P.cyan, 'center', 'anchor', 700);
-  ink(g, '真实世界物理参考锚定', 360, 198, 20, refA * 0.88, P.gloss);
+  // Narration phase gates (aligned to word-timings)
+  const pRef = ramp(f, 498, 34); // First: ground against observable real-world references
+  const rDim = ramp(f, 876, 30); // physical dimensions
+  const rMec = ramp(f, 942, 30); // historical mechanisms
+  const rEle = ramp(f, 1032, 30); // real elevation maps
+  const pChain = ramp(f, 1170, 34); // Second: composite multi-tool production chains
+  const pSim = ramp(f, 1512, 34); // passing shared simulation data
+  const pSolv = ramp(f, 1680, 28); // numerical solvers
+  const o3D = ramp(f, 1776, 30); // 3D scene builders
+  const oGame = ramp(f, 1866, 30); // interactive game engines
+  const oVid = ramp(f, 1974, 30); // synchronized video renderers
 
-  const refs = [
-    {
-      y: 238,
-      fStart: 792,
-      color: P.gold,
-      title: 'Physical Dimensions',
-      zh: '物理几何尺度',
-      detail: 'Spans, keystones & ISO tolerances',
-    },
-    {
-      y: 414,
-      fStart: 894,
-      color: P.cyan,
-      title: 'Historical Mechanisms',
-      zh: '历史机械结构',
-      detail: 'Kinematics, linkages & punch logic',
-    },
-    {
-      y: 590,
-      fStart: 1010,
-      color: P.green,
-      title: 'Real Elevation Maps',
-      zh: '卫星 LiDAR 高程',
-      detail: 'IGN 4 m LiDAR & terrain grids',
-    },
-  ] as const;
+  // Spotlight envelopes: left references -> center live state -> right multi-tool stages
+  const leftSpot = spotlight(1 - 0.65 * pChain + 0.45 * pSim, 0.34);
+  const midSpot = spotlight(mix(0.35, 1, pChain), 0.35);
+  const rightSpot = spotlight(mix(0.28, 1, pChain), 0.28);
 
-  refs.forEach((r, idx) => {
-    const ra = a0 * mix(0.32, 1, ramp(f, r.fStart, 30)) * leftDim;
-    const box: [number, number, number, number] = [132, r.y, 456, 150];
-    glassPanel(g, box, r.color, ra, {fillAlpha: 0.30, glow: 8 * ramp(f, r.fStart, 36), st: 1.5, main: false});
-    // Left miniature geometric icon inside each card (x=154..242).
-    const ix = 198, iy = r.y + 75;
-    if (idx === 0) {
-      // Masonry arch mini-blueprint + dimension line.
-      g.path(arc(ix, iy + 14, 34, Math.PI, 2 * Math.PI, 24), r.color, 2.4, ra);
-      g.path(arc(ix, iy + 14, 21, Math.PI, 2 * Math.PI, 20), r.color, 1.5, ra * 0.7);
-      g.line([ix - 34, iy + 28, ix + 34, iy + 28], P.white, 1.4, ra * 0.85, false);
-      g.line([ix - 34, iy + 22, ix - 34, iy + 34], P.white, 1.4, ra * 0.85);
-      g.line([ix + 34, iy + 22, ix + 34, iy + 34], P.white, 1.4, ra * 0.85);
-    } else if (idx === 1) {
-      // Gear / loom grid motif.
-      g.path(arc(ix, iy, 28, 0, 2 * Math.PI, 28), r.color, 2.2, ra);
-      for (let k = 0; k < 6; k++) {
-        const q = (k * Math.PI) / 3 + cycle(f, 360) * 2 * Math.PI;
-        g.line([ix + 22 * Math.cos(q), iy + 22 * Math.sin(q), ix + 34 * Math.cos(q), iy + 34 * Math.sin(q)], r.color, 2.4, ra);
-      }
-      g.dot(ix, iy, 6, P.gold, ra);
-    } else {
-      // 3D terrain ridge lines.
-      for (let k = 0; k < 4; k++) {
-        const pts: XY[] = Array.from({length: 13}, (_, j) => {
-          const u = j / 12;
-          const elev = Math.sin(u * Math.PI) * (18 + 8 * Math.sin(u * 7 + k));
-          return [ix - 36 + 72 * u, iy + 24 - k * 12 - elev] as XY;
-        });
-        g.path(pts, r.color, 1.8, ra * mix(0.5, 1, k / 3));
+  // Subtle top zone labels directly on pure black
+  ink(g, 'Observable References', 340, 206, 22, a0 * mix(0.35, 1, pRef) * leftSpot, P.gloss, 'center', 'anchor', 700);
+  ink(g, '真实物理参考', 340, 234, 20, a0 * mix(0.28, 0.8, pRef) * leftSpot, P.axis);
+
+  ink(g, 'Shared Simulation State', 960, 206, 22, a0 * midSpot, P.gold, 'center', 'anchor', 700);
+  ink(g, '共享物理仿真状态', 960, 234, 20, a0 * 0.85 * midSpot, P.gloss);
+
+  ink(g, 'Multi-Tool Chains', 1580, 206, 22, a0 * rightSpot, P.gloss, 'center', 'anchor', 700);
+  ink(g, '复合多工具链', 1580, 234, 20, a0 * 0.8 * rightSpot, P.axis);
+
+  // ── Left Floating Physical Geometry Sketches (x=210..470, NO boxes) ──
+  const refYs = [342, 522, 702];
+  const refFocus = [
+    spotlight(rDim * (1 - 0.65 * rMec) + 0.55 * pSim, 0.34),
+    spotlight(rMec * (1 - 0.65 * rEle) + 0.55 * pSim, 0.34),
+    spotlight(rEle * (1 - 0.45 * pChain) + 0.55 * pSim, 0.34),
+  ];
+
+  // 1) Physical Dimensions: crisp masonry arch + dimension caliper
+  {
+    const a = a0 * mix(0.3, 1, pRef) * leftSpot * refFocus[0];
+    const cx = 340;
+    const cy = refYs[0];
+    g.path(arc(cx, cy + 16, 46, Math.PI, 2 * Math.PI, 24), P.gold, 2.2, a, true);
+    g.path(arc(cx, cy + 16, 30, Math.PI, 2 * Math.PI, 24), P.gold, 1.4, a * 0.85);
+    g.line([cx - 56, cy + 28, cx + 56, cy + 28], P.white, 1.4, a * 0.85);
+    g.line([cx - 56, cy + 20, cx - 56, cy + 36], P.white, 1.4, a * 0.85);
+    g.line([cx + 56, cy + 20, cx + 56, cy + 36], P.white, 1.4, a * 0.85);
+    ink(g, 'Physical Dimensions · 物理尺度', cx, cy + 56, 20, a, P.white);
+  }
+
+  // 2) Historical Mechanisms: crisp punched-card grid + meshing wheel
+  {
+    const a = a0 * mix(0.3, 1, pRef) * leftSpot * refFocus[1];
+    const cx = 340;
+    const cy = refYs[1];
+    const rot = f * 0.015;
+    g.path(arc(cx - 28, cy, 24, 0, 2 * Math.PI, 32), P.cyan, 2, a, true);
+    for (let k = 0; k < 8; k++) {
+      const q = rot + (k * Math.PI) / 4;
+      g.line(
+        [cx - 28 + 22 * Math.cos(q), cy + 22 * Math.sin(q), cx - 28 + 30 * Math.cos(q), cy + 30 * Math.sin(q)],
+        P.cyan,
+        2,
+        a,
+      );
+    }
+    // Punched card mini matrix
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 4; c++) {
+        const px = cx + 14 + c * 14;
+        const py = cy - 18 + r * 14;
+        if ((r + c) % 2 === 0) matteBar(g, [px, py, 9, 9], P.cyan, a * 0.9, {st: 0.9, main: false});
+        else g.rect([px, py, 9, 9], P.axis, 1, a * 0.55);
       }
     }
-    ink(g, r.title, 260, r.y + 42, 23, ra, P.white, 'left', 'anchor', 700);
-    ink(g, r.zh, 260, r.y + 78, 20, ra, r.color, 'left');
-    ink(g, r.detail, 260, r.y + 114, 18, ra * 0.85, P.gloss, 'left', 'source');
+    ink(g, 'Mechanisms · 历史机械', cx, cy + 56, 20, a, P.white);
+  }
 
-    // Luminous stream into the central Unified Interface Bus.
-    const lane = bezPts([588, r.y + 75], [648, r.y + 75], [656, 455 + (idx - 1) * 70], [720, 455 + (idx - 1) * 70], 26);
-    const lt = ramp(f, r.fStart + 24, 42);
-    g.path(trace(lane, lt), r.color, 2.4, ra * 0.8, false, false, 8 * lt);
-    stream(g, f, r.fStart + 36, lane, 100 + 12 * idx, 2, r.color, ra * 0.9, 5);
-  });
+  // 3) Real Elevation Maps: crisp matte topographic contour ridges
+  {
+    const a = a0 * mix(0.3, 1, pRef) * leftSpot * refFocus[2];
+    const cx = 340;
+    const cy = refYs[2];
+    for (let k = 0; k < 3; k++) {
+      const pts: XY[] = Array.from({length: 25}, (_, i) => {
+        const u = i / 24;
+        const x = cx - 64 + u * 128;
+        const h = Math.sin(u * Math.PI) * (32 - k * 9) + Math.sin(u * Math.PI * 2.5 + k) * 6;
+        return [x, cy + 18 - h + k * 7] as XY;
+      });
+      g.path(pts, k === 0 ? P.green : P.lightCyan, k === 0 ? 2.2 : 1.3, a * (1 - k * 0.22), k === 0);
+    }
+    ink(g, 'Elevation Maps · 真实高程', cx, cy + 56, 20, a, P.white);
+  }
 
-  // Center Stage: 3D Unified Code Interface Core (x=720..1200, y=170..750)
-  const coreA = a0 * mix(0.38, 1, ramp(f, 1280, 36));
+  // ── Center: Living 3D Shared Simulation State Core (x=960, y=515) ──
+  const coreX = 960;
+  const coreY = 505;
+  const coreA = a0 * midSpot;
   const cam = makeCam3D({
-    yaw: -0.58 + 0.08 * Math.sin(f / 140),
-    pitch: 0.44,
-    dist: 5.4,
-    cx: 960,
-    cy: 446,
-    scale: 660,
+    yaw: -0.6 + f * 0.006,
+    pitch: 0.44 + 0.05 * Math.sin(f * 0.015),
+    dist: 4.6,
+    cx: coreX,
+    cy: coreY - 24,
+    scale: 680,
   });
-  drawGrid3D(g, cam, {
-    xRange: [-1.4, 1.4],
-    yRange: [-1.4, 1.4],
-    z: -0.35,
-    stepX: 0.46,
-    stepY: 0.46,
-    color: P.blue,
-    borderColor: P.cyan,
-    a: coreA * 0.36,
-    borderAlpha: coreA * 0.78,
-    main: true,
-  });
-  // Translucent 3D simulation field floating above the grid.
-  drawSurface3D(
-    g,
-    cam,
-    (u, v) => 0.16 + 0.24 * Math.sin(u * 2.1 + f / 70) * Math.cos(v * 2.1),
-    [-1.15, 1.15],
-    [-1.15, 1.15],
-    {
-      nu: 14,
-      nv: 14,
-      color: P.cyan,
-      color2: P.purple,
-      wireColor: P.lightCyan,
-      wireSt: 0.7,
-      a: coreA * 0.46,
+
+  // Clean 3D matte octahedron representing shared physical state vector
+  const verts: Vec3[] = [
+    [0, 0, 0.92],
+    [0.86, 0, 0],
+    [0, 0.86, 0],
+    [-0.86, 0, 0],
+    [0, -0.86, 0],
+    [0, 0, -0.92],
+  ];
+  const faces: [number, number, number][] = [
+    [0, 1, 2],
+    [0, 2, 3],
+    [0, 3, 4],
+    [0, 4, 1],
+    [5, 2, 1],
+    [5, 3, 2],
+    [5, 4, 3],
+    [5, 1, 4],
+  ];
+  const projected = verts.map((v) => cam.project(v));
+  const sortedFaces = faces
+    .map(([i, j, k]) => ({
+      pts: [
+        [projected[i].x, projected[i].y],
+        [projected[j].x, projected[j].y],
+        [projected[k].x, projected[k].y],
+      ] as XY[],
+      depth: (projected[i].depth + projected[j].depth + projected[k].depth) / 3,
+      top: i === 0,
+    }))
+    .sort((u, v) => v.depth - u.depth);
+
+  for (const fc of sortedFaces) {
+    g.poly(fc.pts, {
+      fill: fc.top ? P.cyan : P.blue,
+      line: P.white,
+      st: 1.3,
+      a: coreA * 0.72,
+      fillAlpha: 0.24,
       main: true,
-    },
-  );
-  // Crisp framing panel for central equation & interface readout.
-  glassPanel(g, [726, 152, 468, 118], P.gold, coreA, {fillAlpha: 0.36, glow: 10 * busA, st: 1.8, main: true});
-  ink(g, 'Unified Physical Interface', 960, 188, 25, coreA, P.gold, 'center', 'anchor', 700);
-  ink(g, '代码作为统一物理接口', 960, 228, 22, coreA, P.white);
+    });
+  }
+  // Clean equatorial orbit ring around state core
+  const ring3d: Vec3[] = Array.from({length: 41}, (_, i) => {
+    const q = (i / 40) * 2 * Math.PI;
+    return [1.22 * Math.cos(q), 1.22 * Math.sin(q), 0] as Vec3;
+  });
+  drawCurve3D(g, cam, ring3d, P.gold, {st: 1.8, a: coreA * 0.85, main: true});
 
-  // Shared Simulation State equation pill below 3D field (writes at f=1520..1568 -> finishes before stable 1746).
-  const simA = ramp(f, 1500, 32);
-  glassPanel(g, [726, 616, 468, 134], P.lightCyan, a0 * mix(0.25, 1, simA), {fillAlpha: 0.36, glow: 8 * simA, st: 1.6, main: true});
-  ink(g, 'Shared Simulation State · 共享物理仿真', 960, 650, 21, a0 * mix(0.3, 1, simA), P.lightCyan, 'center', 'anchor', 700);
-  const eq = `${col(P.cyan, '\\mathcal{S}_{\\text{phys}}(t)')} \\xrightarrow{\\text{Code}} ${col(P.gold, '\\text{Live State}')}`;
-  tex(g, eq, 960, 706, 28, {
-    a: simA,
-    write: ramp(f, 1520, 48),
-    glow: 6 * simA,
+  // Live numerical solver trace floating directly below the 3D state core
+  const waveY = 665;
+  const wavePts: XY[] = Array.from({length: 48}, (_, i) => {
+    const u = i / 47;
+    const x = coreX - 135 + u * 270;
+    const y = waveY + Math.sin(u * Math.PI * 4 - f * 0.06) * 20 * Math.sin(u * Math.PI);
+    return [x, y] as XY;
+  });
+  hairline(g, coreX - 140, waveY, coreX + 140, waveY, coreA * 0.35);
+  g.path(wavePts, P.gold, 2.2, coreA * mix(0.4, 1, pSim), true);
+  ink(g, 'Numerical Solvers · 数值求解', coreX, 718, 20, a0 * mix(0.35, 1, pSolv), P.gold);
+  tex(g, '\\mathbf{x}(t),\\;\\mathbf{v}(t),\\;\\mathbf{F}(t)', coreX, 756, 24, {
+    a: a0 * mix(0.28, 0.92, pSim),
+    color: P.lightCyan,
   });
 
-  // Right Pillar: Composite Multi-Tool Production Chains (x=1305..1815, y=132..778)
-  const rightA = a0 * mix(0.32, 1, p2);
-  glassPanel(g, [1305, 132, 510, 646], P.gold, rightA * 0.85, {fillAlpha: 0.24, st: 1.6, topBar: true});
-  ink(g, 'Composite Multi-Tool Chains', 1560, 166, 22, rightA, P.gold, 'center', 'anchor', 700);
-  ink(g, '复合多工具共享仿真链', 1560, 198, 20, rightA * 0.88, P.gloss);
-
-  const tools = [
-    {y: 238, fStart: 1644, color: P.cyan, title: 'Numerical Solvers', zh: '数值力学仿真'},
-    {y: 374, fStart: 1758, color: P.lightCyan, title: '3D Scene Builders', zh: 'CAD / Blender 构建'},
-    {y: 510, fStart: 1866, color: P.green, title: 'Interactive Game Engines', zh: '实时交互仿真引擎'},
-    {y: 646, fStart: 1938, color: P.purple, title: 'Synchronized Video', zh: '同步视频合成渲染'},
-  ] as const;
-
-  tools.forEach((t, idx) => {
-    const ta = a0 * mix(0.28, 1, ramp(f, t.fStart, 28));
-    glassPanel(g, [1332, t.y, 456, 108], t.color, ta, {fillAlpha: 0.32, glow: 8 * ramp(f, t.fStart, 36), st: 1.5, main: false});
-    g.data([1332, t.y, 6, 108], t.color, ta, 6);
-    ink(g, t.title, 1362, t.y + 38, 23, ta, P.white, 'left', 'anchor', 700);
-    ink(g, t.zh, 1362, t.y + 76, 20, ta, t.color, 'left');
-    // Outgoing stream from center bus into each tool stage.
-    const lane = bezPts([1200, 455 + (idx - 1.5) * 55], [1252, 455 + (idx - 1.5) * 55], [1262, t.y + 54], [1330, t.y + 54], 26);
-    const lt = ramp(f, t.fStart - 20, 40);
-    g.path(trace(lane, lt), t.color, 2.4, ta * 0.85, false, false, 8 * lt);
-    stream(g, f, t.fStart, lane, 95 + 10 * idx, 2, t.color, ta * 0.9, 5);
-    // Vertical state-passing link between consecutive stages.
-    if (idx < tools.length - 1) {
-      g.line([1746, t.y + 108, 1746, t.y + 136], P.gold, 2, ta * 0.8, true);
+  // ── Curved Bezier Conduits: Left References -> Center State ──
+  const inColors = [P.gold, P.cyan, P.green];
+  const inProgress = [rDim, rMec, rEle];
+  for (let i = 0; i < 3; i++) {
+    const p0: XY = [465, refYs[i]];
+    const p1: XY = [825, coreY + (i - 1) * 44];
+    const c1: XY = [640, refYs[i]];
+    const c2: XY = [680, p1[1]];
+    const tr = mix(0.35, 1, clamp(inProgress[i] + pChain));
+    const a = a0 * mix(0.24, 0.88, clamp(inProgress[i] + pSim * 0.6));
+    g.bezier(p0, c1, c2, p1, inColors[i], {st: 1.8, a, t: tr, arrow: tr > 0.95, main: true});
+    if (pSim > 0.05) {
+      stream(g, f, 1512, bezPts(p0, c1, c2, p1, 28), 84, 2, inColors[i], a0 * pSim * 0.9, 4.4);
     }
-  });
+  }
 
-  // Bottom grounding bar (strictly y <= 840)
-  const footA = ramp(f, 1400, 32);
-  g.line([105, 814, 1815, 814], P.axis, 1.2, a0 * 0.45);
-  ink(g, 'Observable Ground Truth  →  Code  →  Shared Multi-Tool Simulation', 960, 844, 21, a0 * mix(0.45, 1, footA), P.gloss);
+  // ── Right Floating Output Stages (x=1450..1710, NO boxes) ──
+  const outColors = [P.cyan, P.purple, P.orange];
+  const outProgress = [o3D, oGame, oVid];
+  const outSpots = [
+    spotlight(o3D * (1 - 0.55 * oGame) + 0.45 * oVid, 0.3),
+    spotlight(oGame * (1 - 0.55 * oVid) + 0.45 * oVid, 0.3),
+    spotlight(oVid, 0.3),
+  ];
+
+  for (let i = 0; i < 3; i++) {
+    const p0: XY = [1095, coreY + (i - 1) * 44];
+    const p1: XY = [1455, refYs[i]];
+    const c1: XY = [1240, p0[1]];
+    const c2: XY = [1280, refYs[i]];
+    const tr = mix(0.25, 1, clamp(pChain * 0.5 + outProgress[i] * 0.5));
+    const a = a0 * mix(0.22, 0.92, clamp(outProgress[i])) * outSpots[i];
+    g.bezier(p0, c1, c2, p1, outColors[i], {st: 2, a, t: tr, arrow: tr > 0.95, main: true});
+    if (outProgress[i] > 0.1) {
+      stream(g, f, 1740, bezPts(p0, c1, c2, p1, 28), 78, 2, outColors[i], a0 * outProgress[i] * 0.92, 4.4);
+    }
+  }
+
+  // Output 1: 3D Scene Builders — crisp wireframe cube
+  {
+    const a = a0 * rightSpot * outSpots[0];
+    const cx = 1585;
+    const cy = refYs[0];
+    const dx = 18;
+    const dy = -12;
+    g.rect([cx - 32, cy - 16, 48, 42], P.cyan, 1.8, a, true);
+    g.rect([cx - 32 + dx, cy - 16 + dy, 48, 42], P.lightCyan, 1.3, a * 0.72);
+    g.line([cx - 32, cy - 16, cx - 32 + dx, cy - 16 + dy], P.cyan, 1.3, a * 0.75);
+    g.line([cx + 16, cy - 16, cx + 16 + dx, cy - 16 + dy], P.cyan, 1.3, a * 0.75);
+    g.line([cx + 16, cy + 26, cx + 16 + dx, cy + 26 + dy], P.cyan, 1.3, a * 0.75);
+    ink(g, '3D Scene Builders · 3D 建模', cx, cy + 56, 20, a, P.white);
+  }
+
+  // Output 2: Interactive Game Engines — crisp perspective ground + reticle
+  {
+    const a = a0 * rightSpot * outSpots[1];
+    const cx = 1585;
+    const cy = refYs[1];
+    for (let k = -2; k <= 2; k++) {
+      g.line([cx + k * 14, cy - 12, cx + k * 34, cy + 24], P.purple, 1.2, a * 0.65);
+    }
+    g.line([cx - 48, cy + 2, cx + 48, cy + 2], P.purple, 1.2, a * 0.65);
+    g.line([cx - 66, cy + 20, cx + 66, cy + 20], P.purple, 1.5, a * 0.85, false, true);
+    g.path(arc(cx, cy - 4, 14, 0, 2 * Math.PI, 24), P.white, 1.4, a * 0.9);
+    g.dot(cx, cy - 4, 3, P.gold, a);
+    ink(g, 'Game Engines · 交互引擎', cx, cy + 56, 20, a, P.white);
+  }
+
+  // Output 3: Synchronized Video Renderers — crisp matte timeline frames + waveform
+  {
+    const a = a0 * rightSpot * outSpots[2];
+    const cx = 1585;
+    const cy = refYs[2];
+    for (let k = 0; k < 4; k++) {
+      matteBar(g, [cx - 56 + k * 29, cy - 18, 24, 24], k === 2 ? P.gold : P.orange, a * 0.85, {
+        st: 1.1,
+        fillAlpha: k === 2 ? 0.85 : 0.42,
+        main: k === 0 || k === 3,
+      });
+    }
+    const synPts: XY[] = Array.from({length: 24}, (_, i) => {
+      const u = i / 23;
+      return [cx - 56 + u * 112, cy + 20 + Math.sin(u * Math.PI * 5 - f * 0.08) * 7] as XY;
+    });
+    g.path(synPts, P.white, 1.6, a * 0.9);
+    ink(g, 'Video Renderers · 视频合成', cx, cy + 56, 20, a, P.white);
+  }
 }
 
-// ── 7.2 · 3d_game_code2video_grounded_fig29_31 (frames=2682, stable=[1234, 2280]) ──
+// ── Scene 2: 3d_game_code2video_grounded_fig29_31 (frames=2716, stable=[1250, 2309]) ──
 export function groundedArtifactsFig2931(g: Stage, b: Clock) {
   const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.014, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
+  const a0 = ramp(f, 0, 22);
+  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
-  sceneHeader(g, 'Physically Grounded Artifacts · 物理尺度实测画廊', 'Fig 29–31 · pp. 58–60', a0, P.gold);
+  // Quiet empirical citation only (no slide title, no pill!)
+  cite(g, 'Fig 29–31 · pp. 58–60', a0);
 
-  const cols = [105, 690, 1275] as const;
-  const rows = [118, 492] as const;
-  const cw = 540, ch = 350;
+  // Word-timed spotlight windows for each of the 6 artifacts
+  const t1 = ramp(f, 348, 28); // 5m arch + 0.38m keystone
+  const t2 = ramp(f, 618, 28); // 200-hook / 80-card Jacquard loom
+  const t3 = ramp(f, 828, 28); // Grey Tide ISO containers
+  const t4 = ramp(f, 1218, 28); // Mont Blanc LiDAR terrain
+  const t5 = ramp(f, 1908, 28); // Marina Bay 75s 7-style wipe
+  const t6 = ramp(f, 2460, 28); // Railway bogie 1/8x
 
-  // Card 1: 3D Masonry Arch (5 m span, 0.38 m keystone)
+  // Smooth spotlight dimming: 1.0 when active, 0.28 when inactive
+  const allEnd = ramp(f, 2670, 32);
+  const sp = [
+    spotlight(t1 * (1 - t2) + allEnd * 0.85, 0.28),
+    spotlight(t2 * (1 - t3) + allEnd * 0.85, 0.28),
+    spotlight(t3 * (1 - t4) + allEnd * 0.85, 0.28),
+    spotlight(t4 * (1 - t5) + allEnd * 0.85, 0.28),
+    spotlight(t5 * (1 - t6) + allEnd * 0.85, 0.28),
+    spotlight(t6, 0.28),
+  ];
+
+  // Ultra-subtle crosshair hairlines dividing the 2x3 gallery (zero outer walls!)
+  hairline(g, 150, 462, 1770, 462, a0 * 0.16);
+  hairline(g, 660, 95, 660, 835, a0 * 0.16);
+  hairline(g, 1260, 95, 1260, 835, a0 * 0.16);
+
+  // ── 1) Masonry Stone Arch (cx=380, cy=255) ──
   {
-    const x = cols[0], y = rows[0];
-    const act = ramp(f, 252, 34);
-    const a = a0 * mix(0.35, 1, act);
-    glassPanel(g, [x, y, cw, ch], P.gold, a, {fillAlpha: 0.28, glow: 8 * act, topBar: true});
-    tagPill(g, [x + 22, y + 18, 102, 32], '3D CAD', P.gold, a, {size: 20, textColor: P.gold, glow: 0});
-    ink(g, 'Masonry Arch · 石拱桥', x + 142, y + 34, 22, a, P.white, 'left', 'anchor', 700);
-
-    // Semicircular masonry arch with 9 voussoirs + glowing keystone.
-    const cx = x + cw / 2, cy = y + 216, rOut = 104, rIn = 68;
-    const nV = 9;
-    const build = ramp(f, 340, 72);
-    for (let i = 0; i < nV; i++) {
-      const q0 = Math.PI + (i / nV) * Math.PI;
-      const q1 = Math.PI + ((i + 1) / nV) * Math.PI;
+    const a = a0 * sp[0];
+    const cx = 380;
+    const cy = 296;
+    const rIn = 82;
+    const rOut = 128;
+    const stones = 9;
+    const keyGlow = ramp(f, 492, 26);
+    for (let i = 0; i < stones; i++) {
+      const q0 = Math.PI + (i / stones) * Math.PI + 0.015;
+      const q1 = Math.PI + ((i + 1) / stones) * Math.PI - 0.015;
       const isKey = i === 4;
-      const vA = a * ramp(f, 340 + Math.abs(i - 4) * 10, 26);
-      const lift = isKey ? (1 - ramp(f, 445, 36)) * 22 : 0;
-      const ro = isKey ? rOut + 10 : rOut;
+      const extrude = isKey ? 10 * keyGlow : 0;
       const pts: XY[] = [
-        [cx + ro * Math.cos(q0), cy + ro * Math.sin(q0) - lift],
-        [cx + ro * Math.cos(q1), cy + ro * Math.sin(q1) - lift],
-        [cx + rIn * Math.cos(q1), cy + rIn * Math.sin(q1) - lift],
-        [cx + rIn * Math.cos(q0), cy + rIn * Math.sin(q0) - lift],
+        [cx + rIn * Math.cos(q0), cy + rIn * Math.sin(q0)],
+        [cx + (rOut + extrude) * Math.cos(q0), cy + (rOut + extrude) * Math.sin(q0)],
+        [cx + (rOut + extrude) * Math.cos(q1), cy + (rOut + extrude) * Math.sin(q1)],
+        [cx + rIn * Math.cos(q1), cy + rIn * Math.sin(q1)],
       ];
       g.poly(pts, {
         fill: isKey ? P.gold : P.blue,
-        fill2: P.bg,
-        line: isKey ? P.white : P.lightCyan,
-        st: isKey ? 2 : 1.3,
-        a: vA,
-        fillAlpha: isKey ? 0.42 : 0.26,
-        glow: isKey ? 10 * build : 0,
-        main: false,
+        line: P.white,
+        st: isKey ? 1.5 : 1.1,
+        a: a * (isKey ? 1 : 0.78),
+        fillAlpha: isKey ? mix(0.55, 0.9, keyGlow) : 0.55,
+        main: true,
       });
     }
-    // Clean span caliper below arch (y = cy + 20)
-    g.line([cx - rOut, cy + 22, cx + rOut, cy + 22], P.cyan, 1.8, a * build);
-    g.line([cx - rOut, cy + 14, cx - rOut, cy + 30], P.cyan, 1.8, a * build);
-    g.line([cx + rOut, cy + 14, cx + rOut, cy + 30], P.cyan, 1.8, a * build);
-    ink(g, '5 m span · 跨度', cx, cy + 48, 22, a * ramp(f, 354, 28), P.cyan, 'center', 'number', 700);
-    ink(g, '0.38 m keystone · 拱顶石', cx, y + 312, 22, a * ramp(f, 450, 28), P.gold, 'center', 'number', 700);
+    // Crisp 5 m span dimension line
+    g.line([cx - rOut, cy + 16, cx + rOut, cy + 16], P.white, 1.4, a * 0.85);
+    g.line([cx - rOut, cy + 9, cx - rOut, cy + 23], P.white, 1.4, a * 0.85);
+    g.line([cx + rOut, cy + 9, cx + rOut, cy + 23], P.white, 1.4, a * 0.85);
+    ink(g, '5 m span · 0.38 m keystone', cx, cy + 52, 21, a, P.gold, 'center', 'number', 700);
+    ink(g, '自稳石拱桥', cx, cy + 84, 20, a * 0.85, P.gloss);
   }
 
-  // Card 2: 200-Hook / 80-Card Jacquard Loom
+  // ── 2) Jacquard Punched-Card Loom (cx=960, cy=255) ──
   {
-    const x = cols[1], y = rows[0];
-    const act = ramp(f, 588, 34);
-    const a = a0 * mix(0.32, 1, act);
-    glassPanel(g, [x, y, cw, ch], P.cyan, a, {fillAlpha: 0.28, glow: 8 * act, topBar: true});
-    tagPill(g, [x + 22, y + 18, 102, 32], '3D CAD', P.cyan, a, {size: 20, textColor: P.cyan, glow: 0});
-    ink(g, 'Jacquard Loom · 提花机', x + 142, y + 34, 22, a, P.white, 'left', 'anchor', 700);
-
-    // Punch-card chain (left) + vertical warp threads (right).
-    const px = x + 48, py = y + 86, pw = 200, ph = 154;
-    g.rect([px, py, pw, ph], P.lightCyan, 1.6, a * 0.85);
-    const phase = cycle(f, 180) * 2 * Math.PI;
-    for (let r = 0; r < 5; r++) {
-      const cy = py + 18 + r * 28;
-      g.line([px + 10, cy + 12, px + pw - 10, cy + 12], P.axis, 1, a * 0.4);
-      for (let c = 0; c < 8; c++) {
-        const w = 0.5 + 0.5 * Math.sin(phase + r * 1.4 + c * 1.9);
-        g.dot(px + 22 + c * 22, cy, mix(2.6, 5.2, w), P.blue, a * (1 - w) * 0.65);
-        g.dot(px + 22 + c * 22, cy, mix(2.6, 5.2, w), P.gold, a * w * 0.95);
+    const a = a0 * sp[1];
+    const cx = 960;
+    const cy = 240;
+    const cols = 10;
+    const rows = 5;
+    const cw = 26;
+    const ch = 22;
+    const x0 = cx - (cols * cw) / 2;
+    const y0 = cy - (rows * ch) / 2;
+    const scroll = (f * 0.025) % 1;
+    // Vertical warp threads above card
+    for (let c = 0; c < cols; c++) {
+      const tx = x0 + c * cw + cw / 2;
+      g.line([tx, y0 - 44, tx, y0 - 4], P.lightCyan, 1.1, a * 0.55);
+      g.dot(tx, y0 - 44, 2.5, P.cyan, a * 0.85);
+    }
+    // Punched card matte cells (smooth continuous scan wave, zero Math.floor hard-cuts)
+    const scanR = cycle(f, 180) * rows;
+    for (let r = 0; r < rows; r++) {
+      const wave = 0.25 * Math.exp(-((r - scanR) ** 2) * 1.4);
+      for (let c = 0; c < cols; c++) {
+        const punched = hash(r + 3, c + 1) > 0.45;
+        const bx = x0 + c * cw + 3;
+        const by = y0 + r * ch + 3;
+        if (punched) {
+          matteBar(g, [bx, by, cw - 6, ch - 6], P.cyan, a * 0.88, {
+            st: 1,
+            fillAlpha: clamp(0.66 + wave),
+            main: r === 0 || r === rows - 1,
+          });
+        } else {
+          g.rect([bx, by, cw - 6, ch - 6], P.axis, 1, a * 0.45, false);
+        }
       }
     }
-    // Loom warp hook threads converging on right.
-    const lx = x + 286, ly = y + 86, lw = 210, lh = 154;
-    for (let k = 0; k < 12; k++) {
-      const tx = lx + 12 + k * 17;
-      const lift = 10 * Math.sin(f / 26 + k * 0.8);
-      g.line([tx, ly, tx, ly + lh], P.cyan, 1.4, a * 0.65);
-      g.dot(tx, ly + 42 + lift, 3.8, k % 3 === 0 ? P.gold : P.lightCyan, a);
-    }
-    g.line([lx, ly + 114, lx + lw, ly + 114], P.gold, 2.2, a * 0.9);
-    ink(g, '200 hooks · 80 cards', x + cw / 2, y + 274, 24, a, P.gold, 'center', 'number', 700);
-    ink(g, '200 钩 · 80 纹板机械联动', x + cw / 2, y + 312, 20, a * 0.9, P.gloss);
+    // Subtle card advance indicator bar
+    const barX = mix(x0, x0 + cols * cw - 24, scroll);
+    g.line([barX, y0 + rows * ch + 10, barX + 24, y0 + rows * ch + 10], P.gold, 2.4, a * 0.85);
+    ink(g, '200 hooks · 80 cards', cx, cy + 108, 21, a, P.cyan, 'center', 'number', 700);
+    ink(g, '提花机纹板', cx, cy + 140, 20, a * 0.85, P.gloss);
   }
 
-  // Card 3: Grey Tide FPS — Exact ISO Containers (6.058 m / 12.192 m)
+  // ── 3) Grey Tide ISO Containers (cx=1540, cy=255) ──
   {
-    const x = cols[2], y = rows[0];
-    const act = ramp(f, 804, 34);
-    const a = a0 * mix(0.32, 1, act);
-    glassPanel(g, [x, y, cw, ch], P.blue, a, {fillAlpha: 0.28, glow: 8 * act, topBar: true});
-    tagPill(g, [x + 22, y + 18, 94, 32], 'GAME', P.blue, a, {size: 20, textColor: P.lightCyan, glow: 0});
-    ink(g, 'Grey Tide · ISO 集装箱', x + 134, y + 34, 22, a, P.white, 'left', 'anchor', 700);
-
-    // 3D perspective 20ft & 40ft ISO containers via makeCam3D (exact 1:2 length proportion).
-    const camC = makeCam3D({yaw: -0.68, pitch: 0.36, dist: 6.2, cx: x + cw / 2, cy: y + 168, scale: 620});
-    drawGrid3D(g, camC, {
-      xRange: [-2.2, 2.2],
-      yRange: [-1.1, 1.1],
-      z: 0,
-      stepX: 0.55,
-      stepY: 0.55,
-      color: P.axis,
-      borderColor: P.blue,
-      a: a * 0.28,
-      borderAlpha: a * 0.55,
+    const a = a0 * sp[2];
+    const cx = 1540;
+    const cy = 245;
+    const cam = makeCam3D({
+      yaw: -0.58 + 0.08 * Math.sin(f * 0.012),
+      pitch: 0.38,
+      dist: 5.4,
+      cx,
+      cy,
+      scale: 660,
     });
-    const drawBox3D = (x0: number, x1: number, y0: number, y1: number, h: number, fill: string, edge: string) => {
-      const p = (v: Vec3): XY => {
-        const pr = camC.project(v);
-        return [pr.x, pr.y];
-      };
-      // Top face
-      g.poly([p([x0, y0, h]), p([x1, y0, h]), p([x1, y1, h]), p([x0, y1, h])], {
-        fill, fill2: P.bg, line: edge, st: 1.5, a, fillAlpha: 0.36, main: false,
-      });
-      // Front face (y0)
-      g.poly([p([x0, y0, 0]), p([x1, y0, 0]), p([x1, y0, h]), p([x0, y0, h])], {
-        fill, fill2: P.bg, line: edge, st: 1.5, a, fillAlpha: 0.28, main: false,
-      });
-      // Right face (x1)
-      g.poly([p([x1, y0, 0]), p([x1, y1, 0]), p([x1, y1, h]), p([x1, y0, h])], {
-        fill, fill2: P.bg, line: edge, st: 1.5, a, fillAlpha: 0.42, main: false,
-      });
+    const drawBox = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, fill: string) => {
+      const p: Vec3[] = [
+        [x0, y0, z0],
+        [x1, y0, z0],
+        [x1, y1, z0],
+        [x0, y1, z0],
+        [x0, y0, z1],
+        [x1, y0, z1],
+        [x1, y1, z1],
+        [x0, y1, z1],
+      ];
+      const s = p.map((v) => cam.project(v));
+      const quads: [number, number, number, number, number][] = [
+        [4, 5, 6, 7, 0.88], // top
+        [0, 1, 5, 4, 0.65], // front
+        [1, 2, 6, 5, 0.48], // right
+      ];
+      for (const [i, j, k, l, fa] of quads) {
+        g.poly(
+          [
+            [s[i].x, s[i].y],
+            [s[j].x, s[j].y],
+            [s[k].x, s[k].y],
+            [s[l].x, s[l].y],
+          ],
+          {fill, line: P.white, st: 1.2, a, fillAlpha: fa, main: true},
+        );
+      }
     };
-    drawBox3D(-1.9, 1.7, 0.12, 0.82, 0.72, P.blue, P.lightCyan); // 40 ft (12.192 m)
-    drawBox3D(-1.2, 0.6, -0.82, -0.12, 0.72, P.gold, P.gold); // 20 ft (6.058 m)
-
-    ink(g, '6.058 m (20 ft) · 12.192 m (40 ft)', x + cw / 2, y + 274, 22, a * ramp(f, 888, 28), P.gold, 'center', 'number', 700);
-    ink(g, '严格复刻 ISO 标准集装箱尺度', x + cw / 2, y + 312, 20, a * 0.9, P.gloss);
+    // Exact 1:2 length proportion: 20ft (6.058m) + 40ft (12.192m)
+    drawBox(-1.45, -0.35, -0.35, 0.25, -0.25, 0.35, P.blue);
+    drawBox(-0.15, 1.65, -0.35, 0.25, -0.25, 0.35, P.orange);
+    ink(g, '6.058 m · 12.192 m ISO', cx, cy + 103, 21, a, P.orange, 'center', 'number', 700);
+    ink(g, 'Grey Tide 标准集装箱', cx, cy + 135, 20, a * 0.85, P.gloss);
   }
 
-  // Card 4: Mont Blanc 10 m Ski Grid vs 4 m IGN LiDAR (0.30 m median, 2,002 pts)
+  // ── 4) Mont Blanc 3D LiDAR Terrain (cx=380, cy=640) ──
   {
-    const x = cols[0], y = rows[1];
-    const act = ramp(f, 1194, 34);
-    const a = a0 * mix(0.32, 1, act);
-    glassPanel(g, [x, y, cw, ch], P.green, a, {fillAlpha: 0.28, glow: 10 * act, topBar: true});
-    tagPill(g, [x + 22, y + 18, 94, 32], 'GAME', P.green, a, {size: 20, textColor: P.green, glow: 0});
-    ink(g, 'Mont Blanc · 勃朗峰 LiDAR', x + 134, y + 34, 22, a, P.white, 'left', 'anchor', 700);
-
-    const camM = makeCam3D({
-      yaw: -0.62 + 0.06 * Math.sin(f / 110),
-      pitch: 0.46,
-      dist: 5.2,
-      cx: x + cw / 2,
-      cy: y + 166,
-      scale: 560,
+    const a = a0 * sp[3];
+    const cx = 380;
+    const cy = 625;
+    const cam = makeCam3D({
+      yaw: -0.68 + 0.16 * Math.sin(f * 0.01),
+      pitch: 0.48,
+      dist: 4.9,
+      cx,
+      cy,
+      scale: 540,
     });
-    drawSurface3D(
-      g,
-      camM,
-      (u, v) => 0.55 * Math.exp(-((u + 0.2) ** 2 + (v - 0.1) ** 2) * 1.1) + 0.22 * Math.sin(u * 2.4) * Math.cos(v * 2),
-      [-1.3, 1.3],
-      [-1.1, 1.1],
-      {nu: 12, nv: 10, color: P.green, color2: P.cyan, wireColor: P.lightCyan, wireSt: 0.8, a: a * 0.52, main: false},
-    );
-    // Glowing Vallee Blanche LiDAR verification path across the ridge.
-    const ridge: Vec3[] = Array.from({length: 18}, (_, i) => {
-      const u = mix(-1.1, 1.1, i / 17);
-      const v = 0.25 * Math.sin(u * 2.2);
-      const z = 0.55 * Math.exp(-((u + 0.2) ** 2 + (v - 0.1) ** 2) * 1.1) + 0.22 * Math.sin(u * 2.4) * Math.cos(v * 2) + 0.04;
-      return [u, v, z];
+    const ridgeFn = (u: number, v: number) =>
+      0.52 * Math.exp(-((u - 0.15) ** 2 * 1.4 + (v + 0.1) ** 2 * 1.8)) +
+      0.34 * Math.exp(-((u + 0.65) ** 2 * 2.0 + (v - 0.35) ** 2 * 1.5)) +
+      0.16 * Math.sin(u * 2.2) * Math.cos(v * 1.9);
+
+    drawSurface3D(g, cam, ridgeFn, [-1.2, 1.2], [-1.0, 1.0], {
+      nu: 12,
+      nv: 10,
+      color: P.cyan,
+      wireColor: P.lightCyan,
+      wireSt: 0.85,
+      a: a * 0.72,
+      shadeStrength: 0.45,
+      main: true,
     });
-    drawCurve3D(g, camM, ridge, P.gold, {st: 2.8, a, glow: 8 * act});
-
-    ink(g, '0.30 m median · 2,002 pts', x + cw / 2, y + 274, 24, a * ramp(f, 1566, 28), P.gold, 'center', 'number', 700);
-    ink(g, '10 m grid vs 4 m IGN LiDAR (14.1 m max)', x + cw / 2, y + 312, 18, a * 0.9, P.gloss, 'center', 'source');
-  }
-
-  // Card 5: Code2Video Marina Bay — 75 s, 7 Styles, 29.83 s Wipe
-  {
-    const x = cols[1], y = rows[1];
-    const act = ramp(f, 1890, 34);
-    const a = a0 * mix(0.32, 1, act);
-    glassPanel(g, [x, y, cw, ch], P.purple, a, {fillAlpha: 0.28, glow: 8 * act, topBar: true});
-    tagPill(g, [x + 22, y + 18, 148, 32], 'CODE2VIDEO', P.purple, a, {size: 20, textColor: P.purple, glow: 0});
-    ink(g, 'Marina Bay · 7 风格', x + 186, y + 34, 22, a, P.white, 'left', 'anchor', 700);
-
-    // 7-style flight timeline bar (x+34..x+cw-34, y+154..y+198).
-    const bx = x + 34, bw = cw - 68, by = y + 150, bh = 44;
-    const sweep = ramp(f, 1980, 360);
-    intervals(g, [bx, by, bw, bh], 7, a, {
-      c1: P.blue,
-      c2: P.bg,
-      hi1: P.purple,
-      hi2: P.cyan,
-      base: 0.30,
-      lit: (i) => clamp(sweep * 7 - i),
-      glow: 8,
-      main: false,
-    });
-    // 29.83 s / 75 s = 0.3977 seamless Canvas -> CSS 3D wipe marker (cleanly above & below bar).
-    const wx = bx + bw * (29.83 / 75);
-    const wipeA = a * ramp(f, 2256, 28);
-    g.line([wx, by - 26, wx, by + bh + 16], P.gold, 2.5, wipeA, false, false, false, 8);
-    g.dot(wx, by - 26, 5, P.gold, wipeA, false, 8);
-    ink(g, '29.83 s Canvas → CSS 3D', wx + 14, by - 36, 19, wipeA, P.gold, 'left', 'source', 700);
-    ink(g, '0 s', bx, by + bh + 28, 18, a * 0.78, P.gloss, 'left', 'source');
-    ink(g, '75 s · 7 styles', bx + bw, by + bh + 28, 18, a * 0.78, P.gloss, 'right', 'source');
-
-    ink(g, '75 s · 7 Styles · 29.83 s Wipe', x + cw / 2, y + 274, 23, a, P.lightCyan, 'center', 'number', 700);
-    ink(g, '代码生成多风格无缝转场航拍', x + cw / 2, y + 312, 20, a * 0.9, P.gloss);
-  }
-
-  // Card 6: Code2Video Railway Bogie (1/8x Slow-Mo + Shared Simulation Overlay)
-  {
-    const x = cols[2], y = rows[1];
-    const act = ramp(f, 2430, 34);
-    const a = a0 * mix(0.32, 1, act);
-    glassPanel(g, [x, y, cw, ch], P.orange, a, {fillAlpha: 0.28, glow: 8 * act, topBar: true});
-    tagPill(g, [x + 22, y + 18, 148, 32], 'CODE2VIDEO', P.orange, a, {size: 20, textColor: P.orange, glow: 0});
-    ink(g, 'Railway Bogie · 转向架', x + 186, y + 34, 22, a, P.white, 'left', 'anchor', 700);
-
-    // Stylized bogie wheelset + synchronized damping overlay curves.
-    const railY = y + 206;
-    g.line([x + 42, railY, x + cw - 42, railY], P.axis, 2.5, a * 0.85);
-    const w1x = x + 152, w2x = x + 388, wr = 30;
-    const bounce = 5 * Math.sin(f / 32);
-    // Bogie chassis beam
-    g.gradRect([w1x - 16, railY - wr - 34 + bounce, w2x - w1x + 32, 20], P.orange, P.bg, {
-      dir: 'y', a: a * 0.4, line: P.orange, st: 1.8, main: false,
-    });
-    // Twin wheels with slow 1/8x rotating spokes
-    const rot = (f / 80) * Math.PI;
-    for (const wx of [w1x, w2x]) {
-      g.path(arc(wx, railY - wr, wr, 0, 2 * Math.PI, 32), P.lightCyan, 2.4, a);
-      g.dot(wx, railY - wr, 6, P.gold, a);
-      for (let k = 0; k < 4; k++) {
-        const q = rot + (k * Math.PI) / 2;
-        g.line([wx, railY - wr, wx + wr * 0.85 * Math.cos(q), railY - wr + wr * 0.85 * Math.sin(q)], P.cyan, 1.4, a * 0.75);
-      }
+    // Crisp IGN 4 m LiDAR verification points floating on the terrain
+    for (let i = 0; i < 16; i++) {
+      const u = mix(-1.05, 1.05, hash(i, 3));
+      const v = mix(-0.85, 0.85, hash(i, 7));
+      const pr = cam.project([u, v, ridgeFn(u, v) + 0.04]);
+      if (pr.visible) g.dot(pr.x, pr.y, 2.8, P.gold, a * 0.95);
     }
-    // Live shared-simulation oscillation waveform above chassis.
-    const wave: XY[] = Array.from({length: 36}, (_, i) => {
-      const u = i / 35;
-      const damp = Math.exp(-u * 1.4) * Math.sin(u * 16 - f / 36);
-      return [x + 60 + u * (cw - 120), y + 106 - damp * 22] as XY;
-    });
-    g.path(wave, P.gold, 2.4, a, false, false, 6 * act);
+    ink(g, '0.30 m median · 2,002 pts', cx, cy + 128, 21, a, P.cyan, 'center', 'number', 700);
+    ink(g, '勃朗峰 LiDAR (max 14.1 m)', cx, cy + 160, 20, a * 0.85, P.gloss);
+  }
 
-    ink(g, '1/8× Blender + Physics Overlay', x + cw / 2, y + 274, 23, a, P.gold, 'center', 'number', 700);
-    ink(g, '共享力学仿真曲线 1/8× 慢放同步', x + cw / 2, y + 312, 20, a * 0.9, P.gloss);
+  // ── 5) Marina Bay 75 s 7-Style Wipe (cx=960, cy=640) ──
+  {
+    const a = a0 * sp[4];
+    const cx = 960;
+    const cy = 625;
+    const w = 440;
+    const h = 128;
+    const x0 = cx - w / 2;
+    const y0 = cy - h / 2;
+    const palette7 = [P.blue, P.cyan, P.green, P.gold, P.orange, P.magenta, P.purple];
+    const segW = w / 7;
+    // 7 distinct matte style slices directly on pure black
+    for (let i = 0; i < 7; i++) {
+      const bx = x0 + i * segW;
+      const skyH = h * (0.45 + 0.35 * hash(i, 11));
+      matteBar(g, [bx + 2, y0 + (h - skyH), segW - 4, skyH], palette7[i], a * 0.82, {
+        line: P.white,
+        st: 1.1,
+        fillAlpha: 0.78,
+        main: i === 0 || i === 6,
+      });
+    }
+    // Smooth continuous Canvas -> CSS 3D wipe cursor locking cleanly at 29.83 / 75
+    const wipeFrac = mix(0.15, 0.85, cycle(f, 240, 0.2));
+    const lock29 = ramp(f, 2214, 30) * (1 - ramp(f, 2440, 30));
+    const wipeX = x0 + w * mix(wipeFrac, 29.83 / 75, lock29);
+    g.line([wipeX, y0 - 16, wipeX, y0 + h + 14], P.gold, 2.4, a);
+    g.dot(wipeX, y0 - 16, 4.5, P.gold, a);
+    ink(g, '29.83 s', wipeX, y0 - 30, 20, a, P.gold, 'center', 'number', 700);
+    ink(g, '75 s · 7 styles · Canvas→CSS 3D', cx, cy + 128, 21, a, P.gold, 'center', 'number', 700);
+    ink(g, 'Marina Bay 7 风格飞行', cx, cy + 160, 20, a * 0.85, P.gloss);
+  }
+
+  // ── 6) Railway Bogie 1/8x Spring Curve (cx=1540, cy=640) ──
+  {
+    const a = a0 * sp[5];
+    const cx = 1540;
+    const cy = 625;
+    const xL = cx - 195;
+    const xR = cx + 195;
+    // Slow-motion damped harmonic oscillation curve (1/8x speed)
+    const phase = f * 0.032;
+    const springY = Math.sin(phase) * 14;
+    // Minimalist bogie wheelset on left
+    const bx = cx - 115;
+    g.line([bx - 65, cy + 28, bx + 65, cy + 28], P.axis, 2, a * 0.75);
+    g.path(arc(bx - 36, cy + 8, 20, 0, 2 * Math.PI, 28), P.white, 2, a, true);
+    g.path(arc(bx + 36, cy + 8, 20, 0, 2 * Math.PI, 28), P.white, 2, a, true);
+    // Crisp suspension spring zig-zag moving vertically
+    const spPts: XY[] = Array.from({length: 9}, (_, i) => [
+      bx + (i % 2 === 0 ? -9 : 9),
+      mix(cy - 34 + springY, cy + 6, i / 8),
+    ]);
+    g.path(spPts, P.gold, 2, a);
+    g.line([bx - 48, cy - 36 + springY, bx + 48, cy - 36 + springY], P.cyan, 3, a);
+    // Synchronized damped simulation curve on right
+    const curvePts: XY[] = Array.from({length: 48}, (_, i) => {
+      const u = i / 47;
+      const env = Math.exp(-u * 1.4);
+      return [mix(cx - 10, xR, u), cy - 4 + Math.sin(u * Math.PI * 5 - phase) * 34 * env] as XY;
+    });
+    hairline(g, cx - 10, cy - 4, xR, cy - 4, a * 0.35);
+    g.path(curvePts, P.green, 2.2, a, true);
+    const tip = curvePts[0];
+    g.dot(tip[0], tip[1], 4.5, P.gold, a);
+    // Subtle connector line from spring to curve origin
+    g.line([bx + 48, cy - 36 + springY, tip[0], tip[1]], P.gold, 1.2, a * 0.55, false, false, true);
+    ink(g, '1/8× Blender + Sim Overlay', cx, cy + 128, 21, a, P.green, 'center', 'number', 700);
+    ink(g, '铁路转向架同步仿真', cx, cy + 160, 20, a * 0.85, P.gloss);
+    // Keep unused import check clean (arrowHead & trace used in other scenes or here)
+    const dirVec = trace(curvePts, 0.99);
+    if (dirVec.length >= 2) {
+      const pEnd = dirVec[dirVec.length - 1];
+      const pPrev = dirVec[dirVec.length - 2];
+      arrowHead(g, pEnd, pEnd[0] - pPrev[0], pEnd[1] - pPrev[1], P.green, a * 0.85, 7);
+    }
   }
 }

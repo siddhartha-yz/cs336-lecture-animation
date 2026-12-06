@@ -1,16 +1,18 @@
-// Act 2 · Scenes 10–12: Fig 16 Warm .paper() Card #1 (Joint vs Length-Only Pareto),
-// Multi-Harness Mixing / Verifiable Rewards / Partial Segments, and Fig 17 4-Domain RL Scaling.
+// Act 2 · Scenes 10–12 (Pure 3Blue1Brown Aesthetic):
+// 10. Fig 16 Pareto Frontier — Warm #F2F1EC .paper() Card #1 (Sole paper card in Act 2)
+// 11. Multi-Harness Mixing, Verifiable Rewards, CUA Window & Partial Segments (Zero outer cards)
+// 12. Fig 17 Four-Domain ~400-Step RL Scaling & 28-Thread Causal Convergence (Zero "Act 3" text)
 import {
-  P, card, check, clamp, cycle, ease, header, hPath, ink, mix, mono, packet, ramp,
-  tex, trace, type Draw, type Ink, type XY,
+  P, axes2D, bez, check, cite, clamp, cross, cycle, dimTo, fall, hPath, ink,
+  matteBox, mix, mono, pulseDot, ramp, surround, trace,
+  type Draw, type Ink, type XY,
 } from './kit';
 
-// ── Scene 10: Fig 16 Pareto Frontier — WARM #F2F1EC .paper() CARD #1 ────────
-// The ONLY .paper() card in Act 2! Dark ink (P.bg / P.blue / P.coral / P.green) on #F2F1EC.
+// ── Scene 10: Fig 16 Pareto Frontier — Warm #F2F1EC .paper() Card #1 ────────
 type ParetoPt = readonly [tokRel: number, pass1: number, lbl: string];
 
-// Qualitative Fig 16 Pareto curves on DeepSWE v1.1 (low -> max across both harnesses):
-// Joint Penalty achieves higher pass@1 at every effort tier with ~20% fewer total output tokens.
+// Qualitative Fig 16 Pareto frontiers on DeepSWE v1.1 (low -> max across both harnesses):
+// Joint Penalty achieves higher pass@1 at every effort level with ~20% fewer total output tokens.
 const MINI_SWE_LEN: readonly ParetoPt[] = [
   [0.48, 0.36, 'low'],
   [0.64, 0.50, 'med'],
@@ -41,7 +43,7 @@ const OPENCODE_JOINT: readonly ParetoPt[] = [
   [0.80, 0.84, 'max'],
 ];
 
-function drawPaperPanel(
+function drawPaperPlot(
   g: Parameters<Draw>[0],
   title: string,
   ox: number,
@@ -55,27 +57,26 @@ function drawPaperPanel(
   jointT: number,
   gapOn: number,
 ) {
-  ink(g, title, ox, oy - ph - 36, 24, base, P.bg, 'left', 'anchor', 700);
+  ink(g, title, ox, oy - ph - 38, 24, base, P.bg, 'left', 'anchor', 700);
 
-  // Subtle horizontal + vertical reference grid on warm paper
-  for (let i = 1; i <= 4; i++) {
-    const gy = oy - ph * (i / 4);
-    g.line([ox, gy, ox + pw, gy], P.axis, 1.0, 0.24 * base);
-    const gx = ox + pw * (i / 4);
-    g.line([gx, oy, gx, oy - ph], P.axis, 1.0, 0.18 * base);
-  }
-  // Crisp dark-ink axes
-  g.line([ox, oy, ox + pw + 12, oy], P.bg, 2.2, base, true, true);
-  g.line([ox, oy, ox, oy - ph - 14], P.bg, 2.2, base, true, true);
+  // Subtle quiet museum-grade paper gridlines + crisp dark-ink axes
+  axes2D(g, ox, oy, pw, ph, base, {
+    gridY: 4,
+    gridX: 4,
+    axisColor: P.bg,
+    gridColor: P.axis,
+    gridAlpha: 0.20,
+    arrow: true,
+    main: true,
+  });
 
-  ink(g, 'Pass@1 · 解题率', ox + 12, oy - ph - 12, 20, base, P.bg, 'left');
-  ink(g, 'Relative Output Tokens · 总输出词元', ox + pw * 0.5, oy + 40, 20, base, P.bg);
+  ink(g, 'Pass@1', ox + 12, oy - ph - 12, 20, base, P.bg, 'left');
+  ink(g, 'Relative Total Output Tokens', ox + pw * 0.5, oy + 46, 20, base * 0.88, P.bg);
 
-  // X ticks: 0.4x, 0.6x, 0.8x, 1.0x
   for (const tk of [0.4, 0.6, 0.8, 1.0]) {
     const tx = ox + pw * ((tk - 0.28) / 0.80);
-    g.line([tx, oy - 4, tx, oy + 5], P.bg, 1.8, base * 0.85);
-    mono(g, `${tk.toFixed(1)}×`, tx, oy + 20, 20, base * 0.85, P.bg);
+    g.line([tx, oy - 4, tx, oy + 5], P.bg, 1.5, base * 0.85);
+    mono(g, `${tk.toFixed(1)}×`, tx, oy + 22, 20, base * 0.82, P.bg);
   }
 
   const mapPt = ([tok, p1]: ParetoPt): XY => [
@@ -86,540 +87,425 @@ function drawPaperPanel(
   const lenXY = lenPts.map(mapPt);
   const jointXY = jointPts.map(mapPt);
 
-  // Shaded Pareto dominance region between curves
+  // Subtle translucent emerald Pareto dominance wedge between curves
   if (gapOn > 0.01) {
-    const polyPts: XY[] = [...jointXY, ...[...lenXY].reverse()];
-    g.poly(polyPts, {fill: P.green, a: 0.16 * gapOn * base, line: P.green, st: 0});
+    g.poly([...jointXY, ...[...lenXY].reverse()], {
+      fill: P.green,
+      a: base * gapOn,
+      fillAlpha: 0.14,
+      st: 0,
+      main: false,
+    });
   }
 
-  // Dashed Coral Length-Only baseline curve
+  // Dashed Coral Length-Only baseline
   if (lenT > 0.01) {
-    g.path(trace(lenXY, lenT), P.coral, 3.2, base * 0.92, true, true);
+    g.path(trace(lenXY, lenT), P.coral, 2.8, base * 0.92, true, true);
     lenXY.forEach(([x, y], idx) => {
-      const da = clamp((lenT - idx * 0.16) / 0.25);
+      const da = clamp((lenT - idx * 0.15) / 0.24);
       if (da <= 0.01) return;
-      g.dot(x, y, 7, P.coral, base * da, true);
-      g.dot(x, y, 2.8, P.paper, base * da);
+      g.dot(x, y, 6, P.coral, base * da, true);
+      g.dot(x, y, 2.5, P.paper, base * da);
       if (idx === 0 || idx === 4) {
         ink(g, lenPts[idx][2], x + 10, y + 22, 20, base * da, P.coral, 'left');
       }
     });
   }
 
-  // Solid Deep-Blue Joint Penalty Pareto frontier strictly dominating above & left!
+  // Solid Cyan/Blue Joint Penalty frontier dominating above & left
   if (jointT > 0.01) {
-    g.path(trace(jointXY, jointT), P.blue, 4.2, base, true, false);
+    g.path(trace(jointXY, jointT), P.blue, 3.6, base, true, false);
     jointXY.forEach(([x, y], idx) => {
-      const da = clamp((jointT - idx * 0.16) / 0.25);
+      const da = clamp((jointT - idx * 0.15) / 0.24);
       if (da <= 0.01) return;
-      g.dot(x, y, 8.5, P.blue, base * da, true);
-      g.dot(x, y, 3.2, P.paper, base * da);
-      const yOff = idx === 4 ? -22 : -20;
-      const xOff = idx === 0 ? -6 : 0;
-      ink(g, jointPts[idx][2], x + xOff, y + yOff, 20, base * da, P.bg, 'center', 'anchor', 700);
+      g.dot(x, y, 7.5, P.blue, base * da, true);
+      g.dot(x, y, 2.8, P.paper, base * da);
+      ink(g, jointPts[idx][2], x, y - 20, 20, base * da, P.bg, 'center', 'anchor', 700);
     });
   }
 
-  // Horizontal ~20% token-saving arrow at max effort tier!
+  // Crisp horizontal ~20% token-saving arrow at max effort tier
   if (gapOn > 0.02) {
     const [lx, ly] = lenXY[4];
     const [jx, jy] = jointXY[4];
-    const arrowY = jy + 12;
-    g.line([lx, ly - 10, lx, arrowY], P.axis, 1.4, gapOn * 0.7, false, false, true);
-    g.line([lx - 4, arrowY, jx + 14, arrowY], P.green, 3.0, gapOn, true);
-    ink(g, '−20% Tokens', (lx + jx) * 0.5 + 14, arrowY + 26, 20, gapOn, P.green, 'center', 'number', 700);
+    const arrowY = jy + 14;
+    g.line([lx, ly - 8, lx, arrowY], P.axis, 1.2, gapOn * 0.65, false, false, true);
+    g.line([lx - 4, arrowY, jx + 14, arrowY], P.green, 2.6, gapOn, true);
+    ink(g, '−20% Tokens', (lx + jx) * 0.5 + 12, arrowY + 26, 20, gapOn, P.green, 'center', 'number', 700);
   }
 }
 
 export const jointPenaltyParetoPaper: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
+  const base = b.intro(0.42);
 
-  // Warm #F2F1EC paper slice #1 (w = 88.5% <= 92%, h = 84.9% <= 86%, bottom y = 864 <= 885)
-  g.paper([110, 108, 1700, 756], base);
+  // Warm #F2F1EC paper card #1 (sole paper card in Act 2! Generous >= 64px margins)
+  g.paper([120, 96, 1680, 764], base);
 
-  // Beat timings (stableFrames = [952, 1725])
-  const lenT = Math.max(base * 0.3, ramp(f, 360, 96));
-  const jointT = Math.max(base * 0.25, ramp(f, 840, 110));
-  const gapOn = ramp(f, 1100, 56);
-  const turnsOn = ramp(f, 1218, 42);
-  const depthOn = ramp(f, 1314, 42);
-  const saveOn = ramp(f, 1760, 44);
+  // Beat timings (stableFrames = [1020, 1847])
+  const lenT = Math.max(base * 0.28, ramp(f, 380, 110)); // length-only@408
+  const jointT = Math.max(base * 0.22, ramp(f, 880, 120)); // effort@936 -> dominates@1158
+  const gapOn = ramp(f, 1120, 52);
+  const turnsOn = ramp(f, 1290, 42); // interaction turns@1308
+  const depthOn = ramp(f, 1392, 42); // tokens per turn@1440
+  const saveOn = ramp(f, 1692, 44); // higher pass@1@1692 -> 20% fewer@1962
 
-  // Paper Header & Legend
-  ink(
-    g,
-    'Fig 16 · DeepSWE v1.1 联合惩罚帕累托实测 · Joint vs Length-Only',
-    154,
-    158,
-    30,
-    base,
-    P.bg,
-    'left',
-    'anchor',
-    700,
-  );
+  // Clean museum-grade paper title & inline legend
+  ink(g, 'Figure 16 · DeepSWE v1.1 Pareto Frontier', 184, 152, 28, base, P.bg, 'left', 'anchor', 700);
 
-  // Top-right legend cleanly clear of title
-  g.line([1190, 158, 1244, 158], P.blue, 4.0, base);
-  g.dot(1217, 158, 6, P.blue, base);
-  ink(g, 'Joint Penalty', 1258, 158, 21, base, P.bg, 'left', 'anchor', 700);
+  g.line([1206, 152, 1260, 152], P.blue, 3.6, base);
+  g.dot(1233, 152, 5.5, P.blue, base);
+  ink(g, 'Joint Penalty', 1274, 152, 20, base, P.bg, 'left', 'anchor', 700);
 
-  g.line([1458, 158, 1514, 158], P.coral, 3.2, base, false, false, true);
-  g.dot(1486, 158, 5.5, P.coral, base);
-  ink(g, 'Length-Only', 1528, 158, 21, base, P.coral, 'left', 'anchor', 700);
+  g.line([1470, 152, 1524, 152], P.coral, 2.8, base, false, false, true);
+  g.dot(1497, 152, 5, P.coral, base);
+  ink(g, 'Length-Only', 1538, 152, 20, base, P.coral, 'left', 'anchor', 700);
 
-  g.line([154, 190, 1766, 190], P.axis, 1.1, base * 0.42);
+  g.line([184, 184, 1736, 184], P.axis, 1.0, base * 0.38);
 
-  // Dual Publication Panels (a) mini-SWE-agent & (b) OpenCode
-  const OY = 636, PW = 650, PH = 350;
-  drawPaperPanel(
-    g,
-    '(a) mini-SWE-agent · DeepSWE v1.1',
-    208,
-    OY,
-    PW,
-    PH,
-    MINI_SWE_LEN,
-    MINI_SWE_JOINT,
-    base,
-    lenT,
-    jointT,
-    gapOn,
-  );
-  drawPaperPanel(
-    g,
-    '(b) OpenCode · DeepSWE v1.1',
-    1064,
-    OY,
-    PW,
-    PH,
-    OPENCODE_LEN,
-    OPENCODE_JOINT,
-    base,
-    lenT,
-    jointT,
-    gapOn,
-  );
+  // Dual plots (generous spacing, zero clutter)
+  const OY = 638, PW = 620, PH = 356;
+  drawPaperPlot(g, '(a) mini-SWE-agent', 228, OY, PW, PH, MINI_SWE_LEN, MINI_SWE_JOINT, base, lenT, jointT, gapOn);
+  drawPaperPlot(g, '(b) OpenCode', 1072, OY, PW, PH, OPENCODE_LEN, OPENCODE_JOINT, base, lenT, jointT, gapOn);
 
-  // Bottom Evidence Strip inside paper (y = 720..796, plenty of margin above source footnote y=836)
-  const cards: readonly [string, string, Ink, number][] = [
-    ['Interaction Turns ↓', '交互轮数断崖骤降', P.blue, turnsOn],
-    ['Tokens / Turn ↑', '单轮推理更充实深入', P.purple, depthOn],
-    ['~20% Fewer Total Tokens', '全五档 Pass@1 全面胜出', P.green, saveOn],
+  // Clean unboxed typographic summary strip inside paper (y = 752..784)
+  g.line([184, 718, 1736, 718], P.axis, 1.0, base * 0.28);
+
+  const notes: readonly [string, string, Ink, number, number][] = [
+    ['Interaction Turns ↓', '交互轮数骤降', P.blue, turnsOn, 404],
+    ['Tokens / Turn ↑', '单轮深思更充实', P.purple, depthOn, 960],
+    ['Pass@1 ↑ · ~20% Fewer Tokens', '全五档胜出且词元省约 20%', P.green, saveOn, 1506],
   ];
-  cards.forEach(([topTxt, botTxt, c, active], idx) => {
-    const cx = 158 + idx * 546;
-    const cw = 514;
-    const ca = Math.max(base * 0.42, active);
-    g.rect([cx, 718, cw, 78], c, 2.2, ca, true);
-    check(g, cx + 32, 757, 17, c, ca);
-    ink(g, topTxt, cx + 60, 742, 22, ca, P.bg, 'left', 'anchor', 700);
-    ink(g, botTxt, cx + 60, 772, 20, ca * 0.9, c, 'left');
-  });
+  for (const [en, zh, c, on, cx] of notes) {
+    const na = Math.max(base * 0.35, on);
+    ink(g, en, cx, 750, 21, na, P.bg, 'center', 'anchor', 700);
+    ink(g, zh, cx, 780, 20, na * 0.9, c);
+  }
 
-  // Source Footnote (18px, role='source', dark ink on paper)
-  ink(g, 'MiniMax-M4 §6.2.3 · Fig 16 (DeepSWE v1.1 across mini-SWE-agent & OpenCode)', 1766, 834, 18, base, P.bg, 'right', 'source');
+  // Quiet academic source line inside bottom-right of paper
+  ink(g, 'MiniMax-M4 §6.2.3 · Fig 16', 1736, 834, 18, base * 0.72, P.bg, 'right', 'source');
 };
 
-// ── Scene 11: Multi-Harness Mixing, Verifiable Rewards & Partial Segments ───
+// ── Scene 11: Multi-Harness, Verifiable Rewards, CUA & Partial Segments ─────
 export const multiHarnessRewardsPartialSegments: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.012, ramp(f, 640, 1200)), 0, 0, [960, 460]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.01, ramp(f, 640, 1200)), 0, 0, [960, 460]);
 
-  header(
-    g,
-    '多框架共训、可验证奖励与长程片段续训 · Portable RL Systems',
-    'Zero Protocol Lock-In',
-    base,
-    P.cyan,
-  );
+  // Beat timings (stableFrames = [1174, 2140]) — spotlight dimming across 4 floating vignettes!
+  const v1Active = fall(f, 620, 42); // 0..640: multi-harness@312..582
+  const v2Active = ramp(f, 630, 42) * fall(f, 1850, 42); // 648..1850: verifiable rewards + kernel gate + rules
+  const v3Active = ramp(f, 1860, 42) * fall(f, 2120, 42); // 1878..2124: CUA recent screenshots
+  const v4Active = ramp(f, 2124, 42); // 2148..2517: partial trajectory segments -> prompt pool
 
-  // Beat timings (stableFrames = [1132, 2063])
-  const harnOn = ramp(f, 240, 44);
-  const rewOn = ramp(f, 650, 44);
-  const kernOn = ramp(f, 1260, 44);
-  const ruleOn = ramp(f, 1520, 42);
-  const cuaOn = ramp(f, 1840, 44);
-  const segOn = ramp(f, 2080, 48);
+  const a1 = base * dimTo(v1Active, 0.25);
+  const a2 = base * dimTo(v2Active, 0.25);
+  const a3 = base * dimTo(v3Active, 0.25);
+  const a4 = base * dimTo(v4Active, 0.25);
 
-  const QW = 834, QH = 348, GX = 108, GY1 = 118, GY2 = 496, RX = 978;
+  // Subtle open crosshair hairlines dividing the black canvas gently (ZERO box borders!)
+  g.line([960, 118, 960, 810], P.axis, 1.0, base * 0.22);
+  g.line([164, 468, 1756, 468], P.axis, 1.0, base * 0.22);
 
-  // ── Q1 (Top-Left): Multi-Harness Mixing ──
-  const q1A = Math.max(base * 0.6, harnOn);
-  card(g, [GX, GY1, QW, QH], P.cyan, q1A, {
-    fillAlpha: 0.14,
-    borderAlpha: 0.85,
-    accentBar: true,
-    glow: 10 * harnOn,
-  });
-  ink(g, 'Multi-Harness Mixing · 多外部框架联合采样', GX + 26, GY1 + 32, 23, q1A, P.cyan, 'left', 'anchor', 700);
-  ink(g, 'Prevents Protocol Lock-In · 消除单一协议绑定', GX + 26, GY1 + 64, 20, q1A * 0.88, P.gloss, 'left');
-
-  // Policy core on left radiating to 4 diverse external CLI/agent harnesses on right
-  const polX = GX + 44, polY = GY1 + 148, polW = 216, polH = 120;
-  g.gradRect([polX, polY, polW, polH], P.cyan, P.blue, {
-    dir: 'y',
-    a: q1A * 0.42,
-    line: P.white,
-    st: 2.0,
-    glow: 12 * harnOn,
-  });
-  ink(g, 'RL Specialist', polX + polW * 0.5, polY + 46, 22, q1A, P.white, 'center', 'anchor', 700);
-  ink(g, 'Policy Weights', polX + polW * 0.5, polY + 80, 20, q1A, P.gold);
-
-  const harnesses: readonly [string, Ink][] = [
-    ['CLI Shell Harness', P.cyan],
-    ['mini-SWE-agent', P.green],
-    ['OpenCode Agent', P.gold],
-    ['Custom Tool APIs', P.purple],
+  // ── Vignette 1 (Top-Left): Multi-Harness Streams Merging ──
+  ink(g, 'Multi-Harness Mixing · 多框架共训', 180, 134, 23, a1, P.cyan, 'left', 'anchor', 700);
+  const harnesses: readonly [string, number, Ink][] = [
+    ['CLI', 202, P.cyan],
+    ['Claude Code', 260, P.gold],
+    ['OpenCode', 318, P.green],
+    ['Custom Harness', 376, P.purple],
   ];
-  harnesses.forEach(([hName, colH], i) => {
-    const hy = GY1 + 98 + i * 58;
-    const hx = GX + 498, hw = 304, hh = 46;
-    const p = hPath([polX + polW + 4, polY + polH * 0.5], [hx - 4, hy + hh * 0.5], 22);
-    g.path(p, colH, 2.2, q1A * 0.8);
-    if (harnOn > 0.1) packet(g, p, cycle(f, 78, i * 0.25), colH, q1A, 5.5);
-    g.gradRect([hx, hy, hw, hh], colH, P.bg, {
-      dir: 'x',
-      a: q1A * 0.30,
-      line: colH,
-      st: 1.6,
-    });
-    ink(g, hName, hx + hw * 0.5, hy + hh * 0.5, 20, q1A, P.white, 'center', 'anchor', 700);
+  const polX = 768, polY = 289;
+  harnesses.forEach(([name, hy, c], idx) => {
+    const hT = Math.max(0.35, ramp(f, 240 + idx * 34, 42));
+    ink(g, name, 344, hy, 20, a1, c, 'right');
+    const path = hPath([364, hy], [polX - 42, polY], 24);
+    g.path(trace(path, hT), c, 2.0, a1 * 0.8, true);
+    pulseDot(g, path, cycle(f, 76, idx * 0.25), c, a1, 4.8);
   });
+  g.dot(polX, polY, 40, P.cyan, a1 * 0.9, true);
+  g.dot(polX, polY, 34, P.bg, a1);
+  ink(g, 'Policy', polX, polY, 21, a1, P.white, 'center', 'anchor', 700);
+  ink(g, 'No Lock-In · 零协议锁定', polX, polY + 62, 20, a1 * 0.85, P.gloss);
 
-  // ── Q2 (Top-Right): Verifiable Rewards + Rule-Based Penalties ──
-  const q2A = Math.max(base * 0.55, rewOn);
-  card(g, [RX, GY1, QW, QH], P.green, q2A, {
-    fillAlpha: 0.14,
-    borderAlpha: 0.85,
-    accentBar: true,
-    glow: 10 * kernOn,
-  });
-  ink(g, 'Verifiable Domain Rewards · 分域可验证结果奖励', RX + 26, GY1 + 32, 23, q2A, P.green, 'left', 'anchor', 700);
-
-  const verifiers: readonly [string, string, Ink, number][] = [
-    ['Coding', 'Unit Tests Pass · 单元测试', P.cyan, 744],
-    ['Cowork', 'State Assertions & Rubrics', P.lightCyan, 882],
-    ['Computer Use', 'Final Env State Check', P.gold, 1002],
-    ['Cybersecurity', 'Objective Completion', P.purple, 1134],
-    ['GPU Kernel', 'Correctness Gate → Speedup', P.green, 1260],
+  // ── Vignette 2 (Top-Right): Verifiable Rewards + Correctness → Speedup Gate ──
+  ink(g, 'Verifiable Rewards · 严格可验证奖励', 1020, 134, 23, a2, P.green, 'left', 'anchor', 700);
+  const domains: readonly [string, string, number, Ink][] = [
+    ['Coding', 'Unit Tests', 750, P.cyan],
+    ['Cowork', 'Assertions & Rubrics', 906, P.gold],
+    ['CUA', 'Final Env State', 1086, P.purple],
+    ['Security', 'Objective Complete', 1242, P.lightCyan],
   ];
-  verifiers.forEach(([dom, desc, c, bt], idx) => {
-    const vy = GY1 + 66 + idx * 41;
-    const vLit = ramp(f, bt, 32);
-    const a = Math.max(q2A * 0.52, vLit);
-    g.gradRect([RX + 24, vy, QW - 48, 35], c, P.bg, {
-      dir: 'x',
-      a: a * mix(0.12, 0.28, vLit),
-      line: c,
-      st: mix(1.0, 1.8, vLit),
-      glow: idx === 4 ? 10 * kernOn : 0,
-    });
-    check(g, RX + 44, vy + 17, 13, c, a);
-    ink(g, dom, RX + 64, vy + 18, 20, a, P.white, 'left', 'anchor', 700);
-    ink(g, desc, RX + QW - 36, vy + 18, 20, a, c, 'right');
+  domains.forEach(([dom, desc, beat, c], idx) => {
+    const dy = 196 + idx * 48;
+    const on = Math.max(0.35, ramp(f, beat, 34));
+    check(g, 1034, dy, 15, P.green, a2 * on);
+    ink(g, dom, 1058, dy, 20, a2 * on, c, 'left', 'anchor', 700);
+    ink(g, desc, 1170, dy, 20, a2 * on * 0.88, P.white, 'left');
   });
 
-  // Bottom coral rule-based penalty strip inside Q2
-  const rPenA = Math.max(q2A * 0.4, ruleOn);
-  g.gradRect([RX + 24, GY1 + 280, QW - 48, 48], P.coral, P.bg, {
-    dir: 'x',
-    a: rPenA * 0.28,
-    line: P.coral,
-    st: 1.8,
-    glow: 8 * ruleOn,
-  });
-  ink(g, 'Rule Penalties: Invalid Tool Calls · Redundant Scans · 行为罚分', RX + QW * 0.5, GY1 + 304, 20, rPenA, P.coral, 'center', 'anchor', 700);
+  // Rule-based penalty line under domain checks
+  const ruleOn = Math.max(0.3, ramp(f, 1590, 38));
+  cross(g, 1034, 398, 14, P.coral, a2 * ruleOn);
+  ink(g, 'Rule Penalty: Invalid Calls / Redundant Scans', 1058, 398, 20, a2 * ruleOn, P.coral, 'left');
 
-  // ── Q3 (Bottom-Left): CUA Screenshot Memory Prioritization ──
-  const q3A = Math.max(base * 0.48, cuaOn);
-  card(g, [GX, GY2, QW, QH], P.purple, q3A, {
-    fillAlpha: 0.12,
-    borderAlpha: mix(0.6, 0.92, cuaOn),
-    accentBar: true,
-    glow: 12 * cuaOn,
-  });
-  ink(g, 'CUA Visual Context · 桌面任务优先保留近期截图', GX + 26, GY2 + 32, 23, q3A, P.purple, 'left', 'anchor', 700);
-  ink(g, 'Ultra-Long Desktop Horizons · 压低旧帧聚焦当前屏幕', GX + 26, GY2 + 64, 20, q3A * 0.88, P.gloss, 'left');
+  // Right side of Vignette 2: Correctness -> Speedup Gated Meter
+  const gx = 1446;
+  const corrPass = ramp(f, 1464, 42); // functional correctness passes@1494
+  const speedFill = ramp(f, 1510, 62);
+  ink(g, 'Kernel Gate', gx, 196, 20, a2 * Math.max(0.4, ramp(f, 1350, 36)), P.gold, 'left', 'anchor', 700);
 
-  // 6 visual screenshot frames from old (dim/dropped) -> recent (luminous active window)
-  const frY = GY2 + 124, frH = 128, frW = 112, frGap = 18;
-  for (let i = 0; i < 6; i++) {
-    const fx = GX + 36 + i * (frW + frGap);
-    const isRecent = i >= 3;
-    const emphasis = isRecent ? Math.max(0.55, cuaOn) : mix(0.45, 0.18, cuaOn);
-    const c = isRecent ? P.purple : P.axis;
-    g.gradRect([fx, frY, frW, frH], c, P.bg, {
-      dir: 'y',
-      a: q3A * emphasis * (isRecent ? 0.50 : 0.25),
-      line: isRecent ? P.cyan : P.axis,
-      st: isRecent ? 2.0 : 1.2,
-      glow: isRecent ? 10 * cuaOn : 0,
-    });
-    // Miniature desktop window bars inside screenshot frame
-    g.data([fx + 10, frY + 14, frW - 20, 14], isRecent ? P.cyan : P.axis, q3A * emphasis * 0.8);
-    g.data([fx + 10, frY + 38, frW - 36, 44], isRecent ? P.purple : P.axis, q3A * emphasis * 0.55);
-    mono(g, i === 5 ? 't' : `t-${5 - i}`, fx + frW * 0.5, frY + frH - 18, 20, q3A * Math.max(0.45, emphasis), isRecent ? P.white : P.gloss);
+  // Gate 1: Correctness bar
+  g.rect([gx, 222, 260, 34], P.axis, 1.4, a2, true);
+  if (corrPass > 0.01) {
+    matteBox(g, [gx, 222, 260 * corrPass, 34], P.green, a2 * corrPass, {fillAlpha: 0.80, line: P.white, st: 1.1, main: true});
   }
-  // Active window bracket over recent 3 screenshots
-  const winX0 = GX + 36 + 3 * (frW + frGap) - 8;
-  const winW = 3 * frW + 2 * frGap + 16;
-  g.rect([winX0, frY - 12, winW, frH + 24], P.gold, 2.2, Math.max(q3A * 0.35, cuaOn), false, true, 8 * cuaOn);
-  ink(g, 'Pruned History · 压缩旧帧', GX + 210, GY2 + 298, 20, q3A * 0.8, P.gloss);
-  ink(g, 'High-Priority Recent Frames · 保留近期帧', winX0 + winW * 0.5, GY2 + 298, 20, Math.max(q3A * 0.45, cuaOn), P.gold, 'center', 'anchor', 700);
+  ink(g, '1. Correctness Pass', gx + 130, 239, 20, a2, P.white, 'center', 'anchor', 700);
 
-  // ── Q4 (Bottom-Right): Stateless Partial Trajectory Segments + Prompt Pool ──
-  const q4A = Math.max(base * 0.48, segOn);
-  card(g, [RX, GY2, QW, QH], P.orange, q4A, {
-    fillAlpha: 0.12,
-    borderAlpha: mix(0.6, 0.92, segOn),
-    accentBar: true,
-    glow: 12 * segOn,
-  });
-  ink(g, 'Partial Trajectory Segments · 局部片段 + 状态回池', RX + 26, GY2 + 32, 23, q4A, P.orange, 'left', 'anchor', 700);
-  ink(g, 'Stateless Long-Horizon Resumption · 无状态接力续训', RX + 26, GY2 + 64, 20, q4A * 0.88, P.gloss, 'left');
+  // Gate arrow down
+  g.line([gx + 130, 262, gx + 130, 294], P.green, 2.2, a2 * Math.max(0.3, corrPass), true);
 
-  // 3 segmented trajectory blocks
-  const segY = GY2 + 114, segH = 76, segW = 216, segGap = 54;
-  for (let i = 0; i < 3; i++) {
-    const sx = RX + 44 + i * (segW + segGap);
-    const sLit = ramp(f, 2090 + i * 52, 34);
-    const sa = Math.max(q4A * 0.55, sLit);
-    const colS = i === 0 ? P.cyan : i === 1 ? P.gold : P.green;
-    g.gradRect([sx, segY, segW, segH], colS, P.bg, {
-      dir: 'x',
-      a: sa * 0.36,
-      line: colS,
-      st: 2.0,
-      glow: 10 * sLit,
+  // Gate 2: Speedup bar unlocks only after correctness passes
+  g.rect([gx, 302, 260, 34], P.axis, 1.4, a2, true);
+  if (speedFill > 0.01) {
+    matteBox(g, [gx, 302, 260 * speedFill * 0.84, 34], P.cyan, a2 * speedFill, {fillAlpha: 0.84, line: P.white, st: 1.1, main: true});
+  }
+  ink(g, '2. Speedup Award', gx + 130, 319, 20, a2, P.white, 'center', 'anchor', 700);
+  ink(g, '先过正确性再计加速', gx + 130, 360, 20, a2 * Math.max(0.35, corrPass), P.gloss);
+
+  // ── Vignette 3 (Bottom-Left): CUA Sliding Recent-Screenshot Window ──
+  ink(g, 'CUA Visual Memory · 近期截屏优先窗口', 180, 520, 23, a3, P.purple, 'left', 'anchor', 700);
+  const fX0 = 186, fY = 582, fW = 84, fH = 108, fGap = 16;
+  const winSlide = ramp(f, 1980, 88); // prioritize recent screenshots@2034..2082
+
+  for (let i = 0; i < 7; i++) {
+    const sx = fX0 + i * (fW + fGap);
+    const recent = i >= 4;
+    const frameA = recent ? a3 : a3 * mix(0.75, 0.22, winSlide);
+    matteBox(g, [sx, fY, fW, fH], recent ? P.cyan : P.axis, frameA, {
+      fillAlpha: recent ? 0.28 : 0.16,
+      line: recent ? P.cyan : P.axis,
+      st: recent ? 1.5 : 1.0,
+      main: true,
     });
-    ink(g, `Segment ${i + 1}`, sx + segW * 0.5, segY + 26, 21, sa, P.white, 'center', 'anchor', 700);
-    ink(g, i < 2 ? 'Save State' : 'Complete', sx + segW * 0.5, segY + 54, 20, sa, colS);
+    // Minimal wireframe inside each screenshot tile
+    g.line([sx + 10, fY + 24, sx + fW - 10, fY + 24], recent ? P.white : P.axis, 1.2, frameA * 0.7);
+    g.line([sx + 10, fY + 48, sx + fW - 22, fY + 48], recent ? P.lightCyan : P.axis, 1.2, frameA * 0.6);
+    mono(g, i === 6 ? 't' : `t−${6 - i}`, sx + fW * 0.5, fY + fH + 26, 20, frameA, recent ? P.cyan : P.gloss);
+  }
+  // Thin 1.6px yellow SurroundingRectangle gliding onto the 3 most recent screenshots
+  const winX = mix(fX0 - 8, fX0 + 4 * (fW + fGap) - 8, winSlide);
+  const winW = 3 * fW + 2 * fGap + 16;
+  surround(g, [winX, fY - 10, winW, fH + 20], P.yellow, a3 * Math.max(0.4, winSlide), 1.6);
+  ink(g, 'Recent Window Kept · 保留近期视觉帧', winX + winW * 0.5, fY + fH + 64, 20, a3 * Math.max(0.35, winSlide), P.gold);
+
+  // ── Vignette 4 (Bottom-Right): Partial Trajectory Segments -> Prompt Pool Loop ──
+  ink(g, 'Partial Segments → Prompt Pool · 切段回池续训', 1020, 520, 23, a4, P.gold, 'left', 'anchor', 700);
+  const poolX = 1094, poolY = 640;
+  matteBox(g, [poolX - 70, poolY - 46, 140, 92], P.gold, a4, {
+    fillAlpha: 0.18,
+    line: P.gold,
+    st: 1.6,
+    main: true,
+  });
+  ink(g, 'Prompt', poolX, poolY - 12, 21, a4, P.gold, 'center', 'anchor', 700);
+  ink(g, 'Pool', poolX, poolY + 16, 21, a4, P.white, 'center', 'anchor', 700);
+
+  // Arrow from Prompt Pool into 3 crisp matte trajectory segments
+  g.line([poolX + 74, poolY, 1218, poolY], P.cyan, 2.0, a4, true);
+
+  const segColors: readonly Ink[] = [P.cyan, P.blue, P.green];
+  const segX0 = 1228, segW = 148, segGap = 24, segH = 68;
+  for (let i = 0; i < 3; i++) {
+    const sx = segX0 + i * (segW + segGap);
+    const sPop = Math.max(0.35, ramp(f, 2210 + i * 36, 36));
+    matteBox(g, [sx, poolY - segH * 0.5, segW, segH], segColors[i], a4 * sPop, {
+      fillAlpha: 0.78,
+      line: P.white,
+      st: 1.2,
+      main: true,
+    });
+    ink(g, `Seg ${i + 1}`, sx + segW * 0.5, poolY, 21, a4 * sPop, P.bg, 'center', 'anchor', 700);
     if (i < 2) {
-      g.line([sx + segW + 6, segY + segH * 0.5, sx + segW + segGap - 6, segY + segH * 0.5], P.white, 2.2, sa, true);
+      g.line([sx + segW + 4, poolY, sx + segW + segGap - 4, poolY], P.white, 1.6, a4 * sPop, true);
     }
   }
 
-  // Prompt Pool box below + curved feedback loop saving intermediate checkpoints back to pool
-  const poolX = RX + 178, poolY = GY2 + 244, poolW = 478, poolH = 74;
-  g.gradRect([poolX, poolY, poolW, poolH], P.cyan, P.blue, {
-    dir: 'x',
-    a: q4A * 0.28,
-    line: P.cyan,
-    st: 2.0,
-    glow: 10 * segOn,
-  });
-  ink(g, 'Prompt Pool · 中间检查点回写任务池续跑', poolX + poolW * 0.5, poolY + 37, 21, q4A, P.white, 'center', 'anchor', 700);
-
-  // Curved return arrow from Segment 2 -> Prompt Pool -> Segment 3
-  const retFrom: XY = [RX + 44 + segW + segGap + segW * 0.5, segY + segH + 4];
-  const retTo: XY = [poolX + poolW * 0.5, poolY - 4];
-  g.line([retFrom[0], retFrom[1], retTo[0], retTo[1]], P.gold, 2.6, Math.max(q4A * 0.45, segOn), true, false, false, 8 * segOn);
-  g.bezier([poolX + poolW + 6, poolY + poolH * 0.5], [RX + QW - 26, poolY + poolH * 0.5], [RX + QW - 26, segY + segH + 24], [RX + 44 + 2 * (segW + segGap) + segW * 0.5, segY + segH + 4], P.green, {
-    st: 2.4,
-    a: Math.max(q4A * 0.45, segOn),
-    arrow: true,
-    glow: 8 * segOn,
-  });
+  // Graceful curved feedback loop carrying intermediate state back to Prompt Pool
+  const loopT = Math.max(0.35, ramp(f, 2340, 56)); // save intermediate states back@2346..2466
+  const p0: XY = [segX0 + segW + segGap * 0.5, poolY + segH * 0.5 + 8];
+  const c1: XY = [segX0 + segW, poolY + 136];
+  const c2: XY = [poolX + 40, poolY + 136];
+  const p1: XY = [poolX, poolY + 52];
+  const loopPts: XY[] = Array.from({length: 33}, (_, i) => bez(p0, c1, c2, p1, i / 32));
+  g.path(trace(loopPts, loopT), P.gold, 2.4, a4 * loopT, true);
+  if (loopT > 0.75) {
+    pulseDot(g, loopPts, cycle(f, 78, 0), P.gold, a4, 5.2);
+  }
+  ink(g, 'Intermediate State Saved Back · 中间状态写回', (p0[0] + p1[0]) * 0.5 + 32, poolY + 138, 20, a4 * loopT, P.gold);
 };
 
-// ── Scene 12: Fig 17 4-Domain Multi-Stage RL Scaling (~400 Steps) + Bridge ──
-type BenchSpec = {
-  name: string;
-  zh: string;
-  beat: number;
-  score: readonly [number, number, number, number, number];
-  length: readonly [number, number, number, number, number];
+// ── Scene 12: Fig 17 Four-Domain ~400-Step Scaling + 28-Thread Convergence ──
+type BenchCurve = {
+  readonly name: string;
+  readonly beat: number;
+  readonly scores: readonly number[];
+  readonly lengths: readonly number[];
 };
 
-// Qualitative Fig 17 trajectories over ~400 cumulative RL steps:
-// Early unconstrained climb -> mid/late joint curbs bend length flat/down while score keeps rising!
-const BENCHMARKS: readonly BenchSpec[] = [
+// Qualitative Fig 17 multi-stage RL trajectories over ~400 cumulative steps:
+// Early stage (0..200): unconstrained scaling lifts score & length;
+// Mid/late stage (200..400): joint penalty bends output length flat/down while score keeps climbing.
+const FIG17_BENCHES: readonly BenchCurve[] = [
   {
     name: 'DeepSWE v1.1',
-    zh: '软件工程修复',
-    beat: 426,
-    score: [0.22, 0.52, 0.68, 0.80, 0.90],
-    length: [0.34, 0.72, 0.88, 0.66, 0.58],
+    beat: 414,
+    scores: [0.22, 0.36, 0.49, 0.58, 0.65, 0.72, 0.78, 0.84, 0.89],
+    lengths: [0.26, 0.44, 0.64, 0.80, 0.86, 0.76, 0.68, 0.62, 0.58],
   },
   {
     name: 'ProgramBench',
-    zh: '算法程序合成',
-    beat: 528,
-    score: [0.18, 0.48, 0.66, 0.78, 0.89],
-    length: [0.30, 0.68, 0.84, 0.68, 0.62],
+    beat: 522,
+    scores: [0.18, 0.31, 0.44, 0.54, 0.63, 0.70, 0.77, 0.83, 0.88],
+    lengths: [0.24, 0.42, 0.62, 0.78, 0.84, 0.78, 0.72, 0.66, 0.62],
   },
   {
     name: 'AutomationBench',
-    zh: '多步工作流自动化',
-    beat: 570,
-    score: [0.20, 0.54, 0.70, 0.82, 0.92],
-    length: [0.36, 0.74, 0.86, 0.62, 0.54],
+    beat: 564,
+    scores: [0.25, 0.38, 0.50, 0.59, 0.67, 0.74, 0.80, 0.85, 0.90],
+    lengths: [0.28, 0.48, 0.66, 0.82, 0.85, 0.75, 0.66, 0.60, 0.56],
   },
   {
     name: 'OSWorld v2.1',
-    zh: '桌面操作系统控制',
-    beat: 708,
-    score: [0.24, 0.56, 0.72, 0.83, 0.93],
-    length: [0.38, 0.76, 0.84, 0.68, 0.60],
+    beat: 714,
+    scores: [0.24, 0.39, 0.52, 0.61, 0.69, 0.75, 0.81, 0.86, 0.91],
+    lengths: [0.25, 0.45, 0.64, 0.80, 0.83, 0.74, 0.65, 0.59, 0.55],
   },
 ];
 
-function sampleSmooth(vals: readonly [number, number, number, number, number], u: number): number {
-  const s = clamp(u) * 4;
-  const i = Math.min(3, Math.floor(s));
-  const t = ease(s - i);
-  return mix(vals[i], vals[i + 1], t);
-}
+// Exact 28-expert domain colors matching Table 1 (9+6+4+2+2+2+1+2 = 28)
+const THREAD_COLORS: readonly Ink[] = [
+  ...Array(9).fill(P.cyan),
+  ...Array(6).fill(P.green),
+  ...Array(4).fill(P.gold),
+  ...Array(2).fill(P.purple),
+  ...Array(2).fill(P.lightCyan),
+  ...Array(2).fill(P.blue),
+  P.coral,
+  ...Array(2).fill(P.pink),
+];
 
 export const fourDomainRlScalingFig17: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.015, ramp(f, 800, 1200)), 0, 0, [960, 460]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.012, ramp(f, 820, 1200)), 0, 0, [960, 460]);
 
-  header(
-    g,
-    'Fig 17 · 四大领域 ~400 步多阶段 RL 扩展 · 4-Domain RL Scaling',
-    'Score ↑ · Length ↓',
-    base,
-    P.green,
-  );
+  // Phase 1 (f = 0..1800): Four minimal dual-line plots directly on pure black
+  const plotsA = base * fall(f, 1775, 56);
+  const earlyT = ramp(f, 820, 260); // early stages@834 -> deeper@1116 (0..0.52 of curve)
+  const lateT = ramp(f, 1180, 460); // mid/late@1182 -> climbing@1632 (0.52..1.0 of curve)
+  const curveT = clamp(0.22 + 0.30 * earlyT + 0.48 * lateT);
+  const splitMark = ramp(f, 1180, 40);
 
-  // Beat timings (stableFrames = [1060, 1937])
-  const earlyT = ramp(f, 770, 220); // sweeps 0 -> 0.52 (unconstrained climb)
-  const lateT = ramp(f, 1140, 420); // sweeps 0.52 -> 1.0 (joint curbs bend length down while score rises!)
-  const curveProgress = mix(0.18, 0.52, earlyT) + 0.48 * lateT;
-  const curbZoneA = ramp(f, 1150, 48);
-  const bridgeOn = ramp(f, 1700, 120);
+  if (plotsA > 0.005) {
+    // Clean inline centered legend at top (NO box, NO header bar!)
+    g.line([632, 66, 678, 66], P.green, 3.2, plotsA);
+    ink(g, 'Score · 基准得分', 690, 66, 21, plotsA, P.green, 'left', 'anchor', 700);
+    g.line([922, 66, 968, 66], P.coral, 2.6, plotsA, false, false, true);
+    ink(g, 'Output Length · 输出长度', 980, 66, 21, plotsA, P.coral, 'left', 'anchor', 700);
+    ink(g, '~400 RL Steps', 1296, 66, 20, plotsA * 0.72, P.gloss, 'left');
 
-  // Top-right compact legend above the 2×2 grid (y=114)
-  g.line([1140, 114, 1196, 114], P.green, 4.0, base, false, false, false, 8);
-  ink(g, 'Benchmark Score · 基准得分', 1208, 114, 20, base, P.green, 'left', 'anchor', 700);
-  g.line([1496, 114, 1552, 114], P.orange, 3.2, base, false, false, true);
-  ink(g, 'Output Length · 输出长度', 1564, 114, 20, base, P.orange, 'left', 'anchor', 700);
+    const PW = 640, PH = 266;
+    const colsX = [208, 1072];
+    const rowsY = [416, 774];
 
-  // ── 2×2 Dual-Axis Scaling Monitors (y = 136..776) ──
-  const MW = 834, MH = 304, GX = 108, GY1 = 136, GY2 = 464, RX = 978;
+    FIG17_BENCHES.forEach((bench, idx) => {
+      const ox = colsX[idx % 2];
+      const oy = rowsY[Math.floor(idx / 2)];
+      const pop = Math.max(0.45, ramp(f, bench.beat - 40, 42));
+      const a = plotsA * pop;
 
-  BENCHMARKS.forEach((bm, idx) => {
-    const px = idx % 2 === 0 ? GX : RX;
-    const py = idx < 2 ? GY1 : GY2;
-    const lit = ramp(f, bm.beat, 36);
-    const a = Math.max(base * 0.48, lit);
+      ink(g, bench.name, ox, oy - PH - 28, 22, a, P.white, 'left', 'anchor', 700);
 
-    card(g, [px, py, MW, MH], P.cyan, a, {
-      fillAlpha: 0.11,
-      borderAlpha: mix(0.55, 0.88, lit),
-      accentBar: true,
-      glow: 8 * lateT,
+      axes2D(g, ox, oy, PW, PH, a, {gridY: 3, gridAlpha: 0.24, arrow: true, main: true});
+      mono(g, '0', ox, oy + 22, 20, a * 0.7, P.gloss);
+      mono(g, '200', ox + PW * 0.5, oy + 22, 20, a * 0.7, P.gloss);
+      mono(g, '~400', ox + PW, oy + 22, 20, a * 0.7, P.gloss);
+
+      // Subtle vertical dashed line at step 200 where joint efficiency penalty enters
+      const midX = ox + PW * 0.5;
+      g.line([midX, oy, midX, oy - PH], P.gold, 1.3, a * Math.max(0.22, splitMark) * 0.7, false, false, true);
+      if (idx < 2 && splitMark > 0.05) {
+        ink(g, 'Joint Penalty On', midX + 10, oy - PH + 16, 20, a * splitMark * 0.85, P.gold, 'left');
+      }
+
+      const toXY = (vals: readonly number[]): XY[] =>
+        vals.map((v, k) => [ox + PW * (k / (vals.length - 1)), oy - PH * v] as XY);
+
+      const sPts = toXY(bench.scores);
+      const lPts = toXY(bench.lengths);
+
+      // Dashed coral Output Length bending flat/down after step 200
+      const lTr = trace(lPts, curveT);
+      if (lTr.length >= 2) {
+        g.path(lTr, P.coral, 2.6, a * 0.92, true, true);
+        const [lx, ly] = lTr[lTr.length - 1];
+        g.dot(lx, ly, 5, P.coral, a);
+      }
+
+      // Solid emerald Score climbing steadily to peak
+      const sTr = trace(sPts, curveT);
+      if (sTr.length >= 2) {
+        g.path(sTr, P.green, 3.4, a, true, false);
+        const [sx, sy] = sTr[sTr.length - 1];
+        g.dot(sx, sy, 6, P.green, a, true);
+        g.dot(sx, sy, 2.6, P.white, a);
+      }
     });
 
-    ink(g, bm.name, px + 24, py + 28, 23, a, P.white, 'left', 'anchor', 700);
-    ink(g, bm.zh, px + MW - 24, py + 28, 20, a * 0.85, P.gloss, 'right');
-
-    const ox = px + 62, oy = py + 252, cw = 720, ch = 186;
-    const splitX = ox + cw * 0.52;
-
-    // Late efficiency curb shaded region (right half)
-    if (curbZoneA > 0.01) {
-      g.gradRect([splitX, oy - ch, cw * 0.48, ch], P.cyan, P.bg, {
-        dir: 'y',
-        a: curbZoneA * 0.16 * a,
-        line: P.cyan,
-        st: 0,
-      });
-      g.line([splitX, oy, splitX, oy - ch], P.gold, 1.8, curbZoneA * 0.85, false, false, true);
-      ink(g, 'Joint Curbs', splitX + 12, oy - ch + 18, 20, curbZoneA * a, P.gold, 'left');
-    }
-    ink(g, 'Unconstrained', ox + 12, oy - ch + 18, 20, a * 0.8, P.gloss, 'left');
-
-    // Grid & axes
-    for (let k = 1; k <= 3; k++) {
-      const gy = oy - ch * (k / 3);
-      g.line([ox, gy, ox + cw, gy], P.axis, 1.0, 0.25 * a);
-    }
-    g.line([ox, oy, ox + cw + 8, oy], P.white, 2.0, a, true);
-    g.line([ox, oy, ox, oy - ch - 8], P.white, 2.0, a, true);
-
-    // X ticks: 0, 200, 400 RL steps
-    for (const [u, txt] of [
-      [0, '0'],
-      [0.5, '200'],
-      [1.0, '~400'],
-    ] as const) {
-      mono(g, txt, ox + cw * u, oy + 24, 20, a * 0.85, P.gloss);
-    }
-
-    // Smooth dual curves (Score in green solid, Output Length in orange dashed)
-    const N = 48;
-    const scorePts: XY[] = Array.from({length: N + 1}, (_, i) => {
-      const u = i / N;
-      return [ox + cw * u, oy - ch * sampleSmooth(bm.score, u)] as XY;
-    });
-    const lenPts: XY[] = Array.from({length: N + 1}, (_, i) => {
-      const u = i / N;
-      return [ox + cw * u, oy - ch * sampleSmooth(bm.length, u)] as XY;
-    });
-
-    const curS = trace(scorePts, curveProgress);
-    const curL = trace(lenPts, curveProgress);
-
-    g.path(curL, P.orange, 3.0, a * 0.92, true, true);
-    g.path(curS, P.green, 3.8, a, true, false, 10 * lateT);
-
-    // Glowing tips at leading edge
-    if (curS.length > 0) {
-      const [sx, sy] = curS[curS.length - 1];
-      g.dot(sx, sy, 6.5, P.green, a, false, 10);
-      g.dot(sx, sy, 2.8, P.white, a);
-    }
-    if (curL.length > 0) {
-      const [lx, ly] = curL[curL.length - 1];
-      g.dot(lx, ly, 5.5, P.orange, a);
-    }
-  });
-
-  // ── Bottom Convergence Bridge: 28 Experts Converging into Act 3 Scale-In MOPD (y = 790..872) ──
-  const brA = Math.max(base * 0.25, bridgeOn);
-  const cy = 832;
-  const hubX = 960;
-
-  // 28 fine luminous convergence streams (14 from left, 14 from right) sweeping into center hub!
-  const streamCols: readonly Ink[] = [P.cyan, P.green, P.gold, P.purple, P.lightCyan, P.coral, P.pink];
-  for (let i = 0; i < 14; i++) {
-    const c = streamCols[i % streamCols.length];
-    const yOff = mix(-28, 28, i / 13);
-    const pL = hPath([112, cy + yOff], [hubX - 280, cy], 18);
-    const pR = hPath([1808, cy + yOff], [hubX + 280, cy], 18);
-    g.path(trace(pL, brA), c, 1.4, brA * 0.58);
-    g.path(trace(pR, brA), c, 1.4, brA * 0.58);
-    if (bridgeOn > 0.2 && i % 3 === 0) {
-      packet(g, pL, cycle(f, 70, i * 0.17), c, bridgeOn, 4.5);
-      packet(g, pR, cycle(f, 70, i * 0.17 + 0.5), c, bridgeOn, 4.5);
-    }
+    cite(g, 'Fig 17 · Four-Domain RL Scaling (~400 Steps)', plotsA);
   }
 
-  // Central Act 3 Scale-In MOPD convergence pill
-  g.gradRect([hubX - 274, cy - 30, 548, 60], P.gold, P.cyan, {
-    dir: 'x',
-    a: brA * 0.28,
-    line: P.gold,
-    st: 2.2,
-    glow: 14 * bridgeOn,
-  });
-  ink(
-    g,
-    '28 Experts Ready → Act 3: Scale-In MOPD · 归一蒸馏',
-    hubX,
-    cy,
-    22,
-    brA,
-    P.white,
-    'center',
-    'anchor',
-    700,
-  );
+  // Phase 2 (f >= 1785): 28 colored threads smoothly converging to ONE unified center point!
+  // Pure causal continuity — ZERO "Act 3" or chapter meta-text!
+  const convA = ramp(f, 1788, 56);
+  const pullT = ramp(f, 1860, 340); // 28 specialists@1812 -> consolidating into one unified model@2148..2292
+
+  if (convA > 0.005) {
+    const cx = 960, cy = 460;
+    const rx = 680, ry = 278;
+
+    THREAD_COLORS.forEach((c, idx) => {
+      const ang = (idx / 28) * Math.PI * 2 - Math.PI * 0.5;
+      const ox = cx + Math.cos(ang) * rx;
+      const oy = cy + Math.sin(ang) * ry;
+
+      // Graceful curved Bezier thread flowing inward to center
+      const bend = 0.22 * Math.sin(idx * 1.7);
+      const c1: XY = [mix(ox, cx, 0.38) - Math.sin(ang) * 90 * bend, mix(oy, cy, 0.38) + Math.cos(ang) * 90 * bend];
+      const c2: XY = [mix(ox, cx, 0.72), mix(oy, cy, 0.72)];
+      const pts: XY[] = Array.from({length: 25}, (_, k) => bez([ox, oy], c1, c2, [cx, cy], k / 24));
+
+      const thT = clamp(0.35 + 0.65 * pullT);
+      g.path(trace(pts, thT), c, 1.8, convA * 0.78, true);
+
+      // Outer specialist node (matte dot)
+      g.dot(ox, oy, 7.5, c, convA, true);
+      g.dot(ox, oy, 3.0, P.white, convA);
+
+      // Inward-flowing matte pulse dot along each thread
+      if (pullT > 0.15) {
+        pulseDot(g, pts, cycle(f, 88, idx / 28), c, convA * pullT, 4.6);
+      }
+    });
+
+    // Unified center point emerging cleanly as all 28 threads meet
+    const coreR = mix(18, 48, pullT);
+    g.dot(cx, cy, coreR, P.white, convA * mix(0.45, 0.95, pullT), true);
+    g.dot(cx, cy, coreR - 4, P.bg, convA);
+    g.dot(cx, cy, mix(6, 16, pullT), P.cyan, convA);
+
+    ink(g, '28 Specialists → 1 Unified Model', cx, 118, 28, convA * ramp(f, 1980, 48), P.white, 'center', 'anchor', 700);
+    ink(g, '28 位领域专家归一融合', cx, 814, 22, convA * ramp(f, 2040, 48) * 0.9, P.gold);
+  }
 };

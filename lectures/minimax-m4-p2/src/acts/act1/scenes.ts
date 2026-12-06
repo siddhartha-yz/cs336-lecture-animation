@@ -1,4 +1,4 @@
-// Act 1 · Post-Training Overview & MSynth Automated Task Factory — 12 Cinema v3 scenes.
+// Post-Training Overview & MSynth Automated Task Factory — 12 pure 3B1B matte scenes.
 import type {Shot} from '../../timeline';
 import {Clock, Stage} from './kit';
 import {harborTripletStandard, openingFromColdStart, threeCoupledRlPillars} from './pillars';

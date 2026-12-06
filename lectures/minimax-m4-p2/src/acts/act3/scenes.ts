@@ -1,4 +1,4 @@
-// Act 3 · MOPD Multi-Teacher On-Policy Distillation (12 scenes, 26715f @ 60fps).
+// MOPD Multi-Teacher On-Policy Distillation (12 scenes, 25726f @ 60fps).
 import {Clock, Stage} from '../../stage';
 import {
   algorithmsToForgeBridge,

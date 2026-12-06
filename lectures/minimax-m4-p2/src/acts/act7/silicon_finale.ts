@@ -1,6 +1,7 @@
-// Act 7.7–7.12: 7 nm EDA, Full-Circle Silicon Question, FPGA + MiniMax-H3 Climax,
-// §7 Candid Limitations (1–8), and the Epic Two-Part Grand Synthesis Finale.
-import {drawCurve3D, drawGrid3D, drawSurfaces3D, makeCam3D, type Vec3} from '../../cinema3d';
+// Scenes 7-12: 7 nm EDA, Self-Designed Silicon Question, FPGA Running MiniMax-H3 Reveal,
+// Candid Limitations (Section 7), and the Poetic Two-Part Grand Synthesis.
+// Pure 3Blue1Brown aesthetic: razor-sharp matte geometry on #000000, ZERO glow, ZERO glass cards.
+import {drawCurve3D, drawGrid3D, makeCam3D, type Vec3} from '../../cinema3d';
 import {
   Clock,
   Stage,
@@ -9,756 +10,946 @@ import {
   arrowHead,
   bezPts,
   check,
+  cite,
   clamp,
+  col,
   cycle,
-  dial,
   fmt,
-  glassPanel,
-  hash,
+  hairline,
   ink,
-  intervals,
   lin,
+  matteBar,
   mix,
   ramp,
-  sceneHeader,
+  spotlight,
   stream,
-  tagPill,
+  surround,
+  tex,
   trace,
   type XY,
 } from './kit';
 
-// ── 7.7 · eda_analog_and_digital_7nm (frames=2296, stable=[1072, 1952]) ──────
+// ── Scene 7: eda_analog_and_digital_7nm (frames=2296, stable=[1072, 1952]) ──
 export function edaAnalogAndDigital7nm(g: Stage, b: Clock) {
   const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.014, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
+  const a0 = ramp(f, 0, 22);
+  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
-  sceneHeader(g, 'Analog & Digital 7 nm EDA · 模拟迁移与 7 nm 数字全流程', '§6.6.5 · pp. 63–64', a0, P.cyan);
+  // Word-timed beats
+  const tAnalog = ramp(f, 474, 30);
+  const tPyaether = ramp(f, 648, 30);
+  const tMig = ramp(f, 882, 120); // smooth 0 -> 200 migration fill
+  const tDigital = ramp(f, 1182, 32);
+  const toolStarts = [1460, 1502, 1548, 1614, 1700, 1768, 1818];
+  const tAsap7 = ramp(f, 1914, 34);
+  const tMulti = ramp(f, 2100, 32);
 
-  // ── Upper Highway: Analog IC Migration via PyAether (Aether + ALPS) ────────
-  const anLit = ramp(f, 474, 34);
-  const anA = a0 * mix(0.42, 1, anLit);
-  glassPanel(g, [105, 118, 1710, 314], P.cyan, anA, {fillAlpha: 0.24, glow: 8 * anLit, topBar: true});
-  ink(g, 'Analog IC Highway · 模拟电路自动迁移', 138, 156, 25, anA, P.cyan, 'left', 'anchor', 700);
-  ink(g, 'Empyrean PyAether (Aether + ALPS)', 1782, 156, 21, anA * ramp(f, 576, 28), P.lightCyan, 'right', 'anchor', 700);
+  // Spotlight dimming between top analog track and bottom digital track
+  const topSpot = spotlight(1 - 0.62 * tDigital, 0.36);
+  const botSpot = spotlight(tDigital, 0.38);
 
-  // Left: Stylized analog differential amplifier schematic (x=148..460, y=196..396)
+  // ── Top Horizontal Engineering Track: Analog Silicon (PyAether = Aether + ALPS) ──
   {
-    const sx = 148, sy = 200;
-    glassPanel(g, [sx, sy, 300, 196], P.blue, anA, {fillAlpha: 0.26, main: false});
-    const cx = sx + 150, cy = sy + 98;
-    // Supply rail & ground rail
-    g.line([cx - 88, cy - 62, cx + 88, cy - 62], P.gold, 2, anA * 0.9);
-    g.line([cx - 48, cy + 64, cx + 48, cy + 64], P.axis, 2, anA * 0.85);
-    // Differential transistor branches
-    for (const side of [-1, 1]) {
-      const bx = cx + side * 46;
-      g.line([bx, cy - 62, bx, cy - 22], P.cyan, 2, anA);
-      g.rect([bx - 12, cy - 22, 24, 34], P.lightCyan, 1.8, anA);
-      g.line([bx, cy + 12, bx, cy + 40], P.cyan, 2, anA);
-      g.line([bx, cy + 40, cx, cy + 40], P.cyan, 2, anA);
-      // Gate lead
-      g.line([bx + side * 12, cy - 5, bx + side * 44, cy - 5], P.gold, 2, anA);
-      g.dot(bx + side * 44, cy - 5, 4, P.gold, anA);
+    const a = a0 * topSpot;
+    const ty = 250;
+    ink(g, 'Analog Silicon · PyAether (Aether + ALPS)', 180, 116, 24, a, P.cyan, 'left', 'anchor', 700);
+    ink(g, '模拟电路自动化迁移', 180, 148, 20, a * 0.82, P.gloss, 'left');
+
+    // Clean razor-sharp schematic transistor differential pair on left (x=265, y=ty)
+    const sx = 265;
+    g.path(arc(sx, ty, 52, 0, 2 * Math.PI, 48), P.cyan, 1.8, a * 0.85, true);
+    // Gate & channel lines (pure schematic, zero glow)
+    g.line([sx - 34, ty, sx - 12, ty], P.white, 2, a);
+    g.line([sx - 12, ty - 22, sx - 12, ty + 22], P.white, 2.2, a);
+    g.line([sx - 4, ty - 24, sx - 4, ty + 24], P.cyan, 2, a);
+    g.line([sx - 4, ty - 16, sx + 22, ty - 16], P.white, 2, a);
+    g.line([sx - 4, ty + 16, sx + 22, ty + 16], P.white, 2, a);
+    g.line([sx + 22, ty - 16, sx + 22, ty - 38], P.white, 2, a);
+    g.line([sx + 22, ty + 16, sx + 22, ty + 38], P.white, 2, a);
+
+    // Crisp horizontal conduit from PyAether schematic into 200-topology grid
+    const cPath: XY[] = [
+      [330, ty],
+      [620, ty],
+    ];
+    g.line([330, ty, 610, ty], P.cyan, 2.2, a * mix(0.4, 1, tPyaether), true, true);
+    if (tPyaether > 0.1) {
+      stream(g, f, 648, cPath, 76, 3, P.cyan, a * tPyaether, 4.4);
     }
-    g.line([cx, cy + 40, cx, cy + 64], P.cyan, 2, anA);
-    ink(g, 'Open-Source Schematic', cx, sy + 174, 19, anA * 0.88, P.gloss, 'center', 'source');
-  }
+    ink(g, 'Aether + ALPS', 470, ty - 26, 20, a * mix(0.35, 1, tPyaether), P.lightCyan, 'center', 'anchor', 700);
+    ink(g, 'Process Migration', 470, ty + 28, 20, a * 0.78, P.gloss);
 
-  // Center: PyAether Bridge (x=548..958, y=218..378)
-  {
-    const pyLit = ramp(f, 642, 34);
-    const laneIn = bezPts([448, 298], [490, 298], [510, 298], [548, 298], 20);
-    g.path(laneIn, P.cyan, 2.8, anA, false, false, 6);
-    stream(g, f, 540, laneIn, 75, 2, P.cyan, anA * 0.95, 5);
-
-    glassPanel(g, [548, 214, 408, 168], P.gold, anA * mix(0.5, 1, pyLit), {
-      fillAlpha: 0.30, glow: 10 * pyLit, main: false,
-    });
-    ink(g, 'PyAether Engine', 752, 256, 28, anA, P.gold, 'center', 'anchor', 700);
-    tagPill(g, [584, 292, 152, 42], 'Aether', P.cyan, anA * ramp(f, 708, 24), {size: 21, textColor: P.cyan, glow: 4});
-    ink(g, '+', 752, 313, 24, anA, P.white, 'center', 'anchor', 700);
-    tagPill(g, [768, 292, 152, 42], 'ALPS', P.green, anA * ramp(f, 750, 24), {size: 21, textColor: P.green, glow: 4});
-    ink(g, 'Cross-Process Migration · 跨工艺迁移', 752, 356, 19, anA * 0.88, P.gloss, 'center', 'source');
-
-    const laneOut = bezPts([956, 298], [1002, 298], [1024, 298], [1068, 298], 20);
-    g.path(laneOut, P.gold, 2.8, anA * pyLit, false, false, 8 * pyLit);
-    stream(g, f, 780, laneOut, 75, 2, P.gold, anA * pyLit, 5);
-  }
-
-  // Right: 200 Migrated Topologies + 10x20 Micro-Grid (x=1068..1782, y=200..396)
-  {
-    const mLit = ramp(f, 888, 60);
-    glassPanel(g, [1068, 200, 714, 196], P.green, anA * mix(0.45, 1, mLit), {
-      fillAlpha: 0.28, glow: 8 * mLit, main: false,
-    });
-    const countVal = Math.round(mix(0, 200, ramp(f, 888, 72)));
-    ink(g, fmt(countVal), 1200, 266, 62, anA, P.gold, 'center', 'number', 700);
-    ink(g, 'Analog Topologies', 1200, 326, 22, anA, P.white, 'center', 'anchor', 700);
-    ink(g, '开源模拟拓扑迁移', 1200, 360, 20, anA * 0.9, P.green);
-
-    // 10x20 matrix = 200 cells smoothly illuminating
-    const gx = 1356, gy = 224, gw = 400, gh = 152;
-    const colsN = 20, rowsN = 10;
-    const cellW = gw / colsN, cellH = gh / rowsN;
-    for (let r = 0; r < rowsN; r++) {
-      for (let c = 0; c < colsN; c++) {
-        const idx = r * colsN + c;
-        const lit = clamp(mLit * 200 - idx);
-        g.dot(
-          gx + (c + 0.5) * cellW,
-          gy + (r + 0.5) * cellH,
-          mix(2.2, 4.2, lit),
-          idx % 7 === 0 ? P.gold : P.green,
-          anA * mix(0.22, 0.95, lit),
-        );
+    // 20 x 10 = 200 minimalist matte topology cells filling progressively on pure black
+    const gx0 = 640;
+    const gy0 = ty - 78;
+    const cols = 20;
+    const rows = 10;
+    const cw = 26;
+    const ch = 15;
+    const litCount = mix(35, 200, tMig);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const fillT = clamp(litCount - idx);
+        const bx = gx0 + c * (cw + 4);
+        const by = gy0 + r * (ch + 3);
+        if (fillT > 0.02) {
+          matteBar(g, [bx, by, cw, ch], P.cyan, a * mix(0.35, 0.92, fillT), {
+            line: P.white,
+            st: 0.75,
+            fillAlpha: 0.78 * fillT,
+            main: (r === 0 || r === rows - 1) && (c === 0 || c === cols - 1),
+          });
+        } else {
+          g.rect([bx, by, cw, ch], P.axis, 0.8, a * 0.35, false);
+        }
       }
     }
+
+    // Live counter right of 200-cell matrix
+    const countVal = Math.round(mix(0, 200, tMig));
+    ink(g, `${countVal}`, 1440, ty - 14, 54, a * mix(0.35, 1, tAnalog), P.cyan, 'center', 'number', 700);
+    ink(g, 'Analog Topologies', 1440, ty + 32, 22, a, P.white, 'center', 'anchor', 700);
+    ink(g, '200 个开源模拟拓扑', 1440, ty + 64, 20, a * 0.82, P.gloss);
   }
 
-  // ── Lower Highway: Digital 7-Tool RTL-to-GDS Suite on ASAP7 7 nm PDK ───────
-  const dgLit = ramp(f, 1194, 34);
-  const dgA = a0 * mix(0.38, 1, dgLit);
-  glassPanel(g, [105, 462, 1710, 384], P.purple, dgA, {fillAlpha: 0.24, glow: 10 * dgLit, topBar: true});
-  ink(g, 'Digital 7 nm RTL-to-GDS Highway · 华大九天 7 工具数字全流程', 138, 502, 25, dgA, P.purple, 'left', 'anchor', 700);
-  ink(g, 'Empyrean 7-Tool Suite', 1782, 502, 21, dgA * ramp(f, 1362, 28), P.gold, 'right', 'anchor', 700);
+  // Quiet horizontal divider between Analog and Digital tracks
+  hairline(g, 160, 442, 1760, 442, a0 * 0.25);
 
-  const edaTools = [
-    {name: 'HimaSim', role: 'Simulation', f0: 1452, col: P.cyan},
-    {name: 'HimaSyn', role: 'Synthesis', f0: 1506, col: P.lightCyan},
-    {name: 'HimaPDX', role: 'Place & Route', f0: 1596, col: P.blue},
-    {name: 'HimaFormal', role: 'Formal Verif', f0: 1620, col: P.purple},
-    {name: 'HimaTime', role: 'Static Timing', f0: 1668, col: P.gold},
-    {name: 'RCExplorer', role: 'RC Extract', f0: 1776, col: P.orange},
-    {name: 'Argus', role: 'DRC Signoff', f0: 1818, col: P.green},
-  ] as const;
+  // ── Bottom Horizontal Engineering Track: Digital Silicon (ASAP7 7 nm PDK · 7 Empyrean EDA Tools) ──
+  {
+    const a = a0 * botSpot;
+    const by = 640;
+    ink(g, 'Digital Silicon · ASAP7 7 nm PDK · Multi-Million-Gate RTL → GDS', 180, 502, 24, a, P.gold, 'left', 'anchor', 700);
+    ink(g, '华大九天 7 工具数字芯片全流程', 180, 534, 20, a * 0.82, P.gloss, 'left');
 
-  const nodeW = 212, nodeH = 128, nodeGap = 24, startX = 140, nodeY = 550;
-  edaTools.forEach((tool, idx) => {
-    const nx = startX + idx * (nodeW + nodeGap);
-    const tl = ramp(f, tool.f0, 30);
-    const na = dgA * mix(0.36, 1, tl);
-    glassPanel(g, [nx, nodeY, nodeW, nodeH], tool.col, na, {
-      fillAlpha: 0.34, glow: 10 * tl, st: 1.8, main: false,
-    });
-    g.data([nx, nodeY, nodeW, 4], tool.col, na, 6 * tl);
-    ink(g, `0${idx + 1}`, nx + 18, nodeY + 28, 20, na * 0.85, tool.col, 'left', 'number', 700);
-    ink(g, tool.name, nx + nodeW / 2, nodeY + 66, 23, na, P.white, 'center', 'anchor', 700);
-    ink(g, tool.role, nx + nodeW / 2, nodeY + 102, 19, na * 0.9, P.gloss, 'center', 'source');
+    const tools = [
+      {name: 'HimaSim', sub: 'Sim'},
+      {name: 'HimaSyn', sub: 'Synth'},
+      {name: 'HimaPDX', sub: 'P&R'},
+      {name: 'HimaFormal', sub: 'Formal'},
+      {name: 'HimaTime', sub: 'Timing'},
+      {name: 'RCExplorer', sub: 'RC'},
+      {name: 'Argus', sub: 'Signoff'},
+    ];
 
-    if (idx < edaTools.length - 1) {
-      const cA = dgA * mix(0.3, 1, tl);
-      g.line([nx + nodeW, nodeY + nodeH / 2, nx + nodeW + nodeGap, nodeY + nodeH / 2], tool.col, 2.4, cA, true);
+    const spineStart = 180;
+    const spineEnd = 1740;
+    // Quiet full spine + lit progression line
+    hairline(g, spineStart, by, spineEnd, by, a * 0.45, P.axis);
+    const chainProgress = clamp(lin(f, 1440, 460));
+    if (chainProgress > 0.01) {
+      const litEnd = mix(spineStart, spineEnd, chainProgress);
+      g.line([spineStart, by, litEnd, by], P.green, 2.6, a * mix(0.45, 1, tAsap7), false, true);
     }
-  });
 
-  // Bottom Target PDK Strip: ASAP7 7 nm PDK · Multi-Million-Gate RTL-to-GDS (y=720..812)
-  const pdkLit = ramp(f, 1914, 34);
-  const pdkA = dgA * mix(0.38, 1, pdkLit);
-  glassPanel(g, [140, 718, 1640, 96], P.gold, pdkA, {fillAlpha: 0.30, glow: 12 * pdkLit, main: false});
-  ink(g, 'ASAP7 7 nm PDK', 200, 766, 30, pdkA, P.gold, 'left', 'number', 700);
-  ink(g, 'Multi-Million-Gate RTL-to-GDS · 7 nm 工艺数百万门级芯片全流程', 520, 766, 24, pdkA, P.white, 'left', 'anchor', 700);
-  check(g, 1732, 766, 26, P.green, pdkA * ramp(f, 2112, 28));
+    // RTL & GDS endpoints
+    ink(g, 'RTL', spineStart - 16, by, 22, a, P.cyan, 'right', 'number', 700);
+    ink(g, 'GDS', spineEnd + 16, by, 22, a * mix(0.35, 1, tMulti), P.green, 'left', 'number', 700);
+
+    // 7 crisp matte diamond nodes lighting up sequentially via spotlight dimming
+    for (let i = 0; i < tools.length; i++) {
+      const nx = mix(300, 1620, i / (tools.length - 1));
+      const tOn = ramp(f, toolStarts[i], 28);
+      const tNext = i < tools.length - 1 ? ramp(f, toolStarts[i + 1], 24) : 0;
+      const isLit = clamp(tOn * (1 - 0.65 * tNext) + tAsap7 * 0.9);
+      const nodeA = a * spotlight(isLit, 0.44);
+      const nodeColor = i < 6 ? P.gold : P.green;
+      const r = 18;
+
+      // Matte diamond node on the spine (smooth dual-layer cross-fade, zero threshold color ternary!)
+      const diamondPts: XY[] = [
+        [nx, by - r],
+        [nx + r, by],
+        [nx, by + r],
+        [nx - r, by],
+      ];
+      if (nodeA * (1 - tAsap7) > 0.005) {
+        g.poly(diamondPts, {
+          fill: nodeColor,
+          line: P.white,
+          st: 1.4,
+          a: nodeA * (1 - tAsap7),
+          fillAlpha: mix(0.22, 0.9, tOn),
+          main: true,
+        });
+      }
+      if (nodeA * tAsap7 > 0.005) {
+        g.poly(diamondPts, {
+          fill: P.green,
+          line: P.white,
+          st: 1.4,
+          a: nodeA * tAsap7,
+          fillAlpha: 0.9,
+          main: true,
+        });
+      }
+      // Thin Manim spotlight ring on active node while spoken
+      const ringA = a * tOn * (1 - tNext) * (1 - tAsap7);
+      if (ringA > 0.01) {
+        surround(g, [nx - 88, by - 64, 176, 128], P.gold, ringA * 0.82, 1.5);
+      }
+
+      ink(g, tools[i].name, nx, by - 42, 21, nodeA, P.white, 'center', 'anchor', 700);
+      ink(g, tools[i].sub, nx, by + 44, 20, nodeA * 0.85, P.gloss);
+    }
+
+    // Continuous signal pulse once ASAP7 7 nm chain closes
+    if (tAsap7 > 0.1) {
+      stream(g, f, 1914, [[spineStart, by], [spineEnd, by]], 120, 4, P.green, a * tAsap7, 4.8);
+    }
+    ink(g, 'ASAP7 7 nm · 数百万门级硬件流', 960, 775, 22, a * mix(0.3, 1, tAsap7), P.green, 'center', 'number', 700);
+  }
 }
 
-// ── 7.8 · model_designs_own_hardware_question (kind=question, frames=1709, hold=180) ──
-// CRITICAL: story.ts paints countdown arc at (960, 831) r=34 -> leave center y=780..890 100% CLEAR!
+// ── Scene 8: model_designs_own_hardware_question (kind=question, frames=1800, holdFrames=180, stable=[864, 1530]) ──
 export function modelDesignsOwnHardwareQuestion(g: Stage, b: Clock) {
   const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 420]);
+  const a0 = ramp(f, 0, 24);
+  g.camera(mix(1, 1.01, lin(f, 0, b.row.frames)), 0, 0, [960, 420]);
 
-  sceneHeader(g, 'Full-Circle Silicon Question · 终极闭环之问', 'Part 1 ↔ Part 2 · p. 64', a0, P.gold);
+  // Word-timed beats
+  const tTop = ramp(f, 390, 140); // Silicon -> MSA (Part 1 co-design)
+  const tMsa = ramp(f, 792, 36); // MiniMax Sparse Attention
+  const tBot = ramp(f, 960, 160); // 7 nm EDA -> Self-designed silicon loop closing
+  const tDie = ramp(f, 1200, 48); // Minimalist silicon die wireframe at heart
+  const tQ = ramp(f, 1380, 42); // Quiet golden ? at heart
 
-  // Left Anchor: Part 1 Silicon-Aware Architecture (x=115..555, y=240..560)
-  const p1A = a0 * mix(0.45, 1, ramp(f, 306, 32));
-  glassPanel(g, [115, 246, 430, 310], P.cyan, p1A, {fillAlpha: 0.30, glow: 8 * ramp(f, 480, 36), topBar: true});
-  tagPill(g, [148, 272, 130, 34], 'PART 1', P.cyan, p1A, {size: 20, textColor: P.cyan, glow: 0});
-  ink(g, 'Silicon-Aware', 148, 342, 32, p1A, P.white, 'left', 'anchor', 700);
-  ink(g, '为硅片约束而生的架构', 148, 384, 21, p1A, P.cyan, 'left');
-  ink(g, '· MiniMax Sparse Attention', 148, 438, 21, p1A * ramp(f, 696, 28), P.white, 'left');
-  ink(g, '· HBM & Power Wall Co-Design', 148, 478, 20, p1A * 0.9, P.gloss, 'left');
-  ink(g, '· 适配底层算力与显存墙', 148, 518, 20, p1A * 0.88, P.gloss, 'left');
+  // Poetic full-circle symmetry centered at (960, 412), keeping y > 740 completely clear for countdown ring!
+  const cx = 960;
+  const cy = 412;
+  const rx = 490;
+  const ry = 232;
 
-  // Right Anchor: Part 2 7 nm Autonomous EDA (x=1375..1805, y=246..556)
-  const p2Lit = ramp(f, 864, 34);
-  const p2A = a0 * mix(0.35, 1, p2Lit);
-  glassPanel(g, [1375, 246, 430, 310], P.purple, p2A, {fillAlpha: 0.30, glow: 8 * p2Lit, topBar: true});
-  tagPill(g, [1408, 272, 130, 34], 'PART 2', P.purple, p2A, {size: 20, textColor: P.purple, glow: 0});
-  ink(g, 'Silicon-Design', 1408, 342, 32, p2A, P.white, 'left', 'anchor', 700);
-  ink(g, '反过来自主设计芯片', 1408, 384, 21, p2A, P.purple, 'left');
-  ink(g, '· 7-Tool 7 nm EDA Flow', 1408, 438, 21, p2A * ramp(f, 948, 28), P.white, 'left');
-  ink(g, '· Formal Verify & Tapeout', 1408, 478, 20, p2A * 0.9, P.gloss, 'left');
-  ink(g, '· 驱动工业级数字后端全链', 1408, 518, 20, p2A * 0.88, P.gloss, 'left');
-
-  // Golden Full-Circle Symmetry Loops (Upper arc: Part 1 -> Part 2, Lower arc: Part 2 -> Center Die)
-  const loopT = ramp(f, 162, 120);
-  const upperArc = bezPts([330, 246], [560, 118], [1360, 118], [1590, 246], 48);
-  g.path(trace(upperArc, loopT), P.gold, 3, a0 * 0.85, true, false, 10 * loopT);
-  stream(g, f, 260, upperArc, 130, 2, P.gold, a0 * 0.9, 5.5);
-
-  // Connecting beams into Center Glowing Silicon Die
-  const inLeft = bezPts([545, 401], [660, 401], [720, 401], [812, 401], 24);
-  const inRight = bezPts([1375, 401], [1260, 401], [1200, 401], [1108, 401], 24);
-  const beamT = ramp(f, 1080, 48);
-  g.path(trace(inLeft, beamT), P.cyan, 2.8, a0 * 0.85, false, false, 8 * beamT);
-  g.path(trace(inRight, beamT), P.purple, 2.8, p2A * 0.9, false, false, 8 * beamT);
-  stream(g, f, 1120, inLeft, 80, 2, P.cyan, a0 * beamT, 5);
-  stream(g, f, 1120, inRight, 80, 2, P.purple, p2A * beamT, 5);
-
-  // Center Hero: Glowing MSA Accelerator Silicon Die with Hovering Golden "?" (cx=960, cy=401)
-  const dieLit = ramp(f, 1128, 42);
-  const dieA = a0 * mix(0.45, 1, dieLit);
-  const dieS = 268;
-  const dx = 960 - dieS / 2, dy = 401 - dieS / 2;
-  // Die perimeter bond pins (4 sides)
-  for (let k = 0; k < 7; k++) {
-    const off = 32 + k * 34;
-    g.line([dx + off, dy - 18, dx + off, dy], P.gold, 2.4, dieA * 0.85);
-    g.line([dx + off, dy + dieS, dx + off, dy + dieS + 18], P.gold, 2.4, dieA * 0.85);
-    g.line([dx - 18, dy + off, dx, dy + off], P.gold, 2.4, dieA * 0.85);
-    g.line([dx + dieS, dy + off, dx + dieS + 18, dy + off], P.gold, 2.4, dieA * 0.85);
+  // Top sweeping arc: Silicon Constraints (left) -> MSA (right)
+  const topArcPts: XY[] = Array.from({length: 56}, (_, i) => {
+    const q = mix(Math.PI, 0, i / 55);
+    return [cx + rx * Math.cos(q), cy - ry * Math.sin(q)] as XY;
+  });
+  const topDrawn = trace(topArcPts, mix(0.2, 1, tTop));
+  if (topDrawn.length >= 2) {
+    g.path(topDrawn, P.cyan, 2.8, a0 * 0.92, true);
+    const tip = topDrawn[topDrawn.length - 1];
+    const prev = topDrawn[topDrawn.length - 2];
+    arrowHead(g, tip, tip[0] - prev[0], tip[1] - prev[1], P.cyan, a0 * tTop, 11);
   }
-  glassPanel(g, [dx, dy, dieS, dieS], P.gold, dieA, {fillAlpha: 0.30, glow: 14 * dieLit, st: 2.4, main: true});
-  // Subtle internal MSA sparse matrix grid inside the silicon die
-  for (let i = 1; i < 4; i++) {
-    g.line([dx + (dieS * i) / 4, dy + 16, dx + (dieS * i) / 4, dy + dieS - 16], P.axis, 1, dieA * 0.32);
-    g.line([dx + 16, dy + (dieS * i) / 4, dx + dieS - 16, dy + (dieS * i) / 4], P.axis, 1, dieA * 0.32);
+  if (tTop > 0.3) {
+    stream(g, f, 420, topArcPts, 140, 2, P.cyan, a0 * tTop * 0.85, 4.5);
   }
-  const qPulse = 0.85 + 0.15 * Math.sin(f / 18);
-  ink(g, '?', 960, 396, 116, dieA * qPulse, P.gold, 'center', 'question', 700);
-  ink(g, 'MSA Accelerator', 960, dy + dieS - 28, 22, dieA, P.white, 'center', 'anchor', 700);
 
-  // Two crisp bilingual question lines placed strictly ABOVE y=745 (leaving y=780..890 completely clear for countdown arc!)
-  const q1A = ramp(f, 1146, 32);
-  const q2A = ramp(f, 1480, 32);
+  // Bottom sweeping arc: MSA (right) -> Self-Designed Silicon (left)
+  const botArcPts: XY[] = Array.from({length: 56}, (_, i) => {
+    const q = mix(0, Math.PI, i / 55);
+    return [cx + rx * Math.cos(q), cy + ry * Math.sin(q)] as XY;
+  });
+  // Quiet dashed symmetry silhouette showing the unclosed half of the circle before it traces
+  g.path(botArcPts, P.axis, 1.5, a0 * 0.32 * (1 - 0.5 * tBot), true, true);
+  const botDrawn = trace(botArcPts, mix(0.08, 1, tBot));
+  if (botDrawn.length >= 2) {
+    g.path(botDrawn, P.gold, 2.8, a0 * mix(0.25, 1, tBot), true, false);
+    if (tBot > 0.25) {
+      const tip = botDrawn[botDrawn.length - 1];
+      const prev = botDrawn[botDrawn.length - 2];
+      arrowHead(g, tip, tip[0] - prev[0], tip[1] - prev[1], P.gold, a0 * tBot, 11);
+    }
+  }
+  if (tBot > 0.6) {
+    stream(g, f, 1080, botArcPts, 145, 2, P.gold, a0 * tBot * 0.85, 4.5);
+  }
+
+  // Left Pole: Silicon Constraints (x = cx - rx = 470, y = cy)
+  {
+    const lx = cx - rx;
+    g.rect([lx - 42, cy - 42, 84, 84], P.cyan, 2, a0 * 0.92, true);
+    for (let k = -1; k <= 1; k++) {
+      g.line([lx - 52, cy + k * 20, lx - 42, cy + k * 20], P.cyan, 1.8, a0 * 0.8);
+      g.line([lx + 42, cy + k * 20, lx + 52, cy + k * 20], P.cyan, 1.8, a0 * 0.8);
+    }
+    ink(g, 'Silicon', lx, cy, 20, a0, P.white, 'center', 'anchor', 700);
+    ink(g, '硅片约束', lx, cy + 68, 20, a0 * 0.82, P.gloss);
+  }
+
+  // Right Pole: MSA (x = cx + rx = 1450, y = cy)
+  {
+    const rpx = cx + rx;
+    const msaA = a0 * mix(0.45, 1, tMsa);
+    g.rect([rpx - 42, cy - 42, 84, 84], P.gold, 2, msaA, true);
+    // Crisp sparse-attention top-k mini pattern inside
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if ((r + c) % 2 === 0) {
+          matteBar(g, [rpx - 28 + c * 20, cy - 28 + r * 20, 14, 14], P.cyan, msaA * 0.85, {st: 0.8, main: false});
+        }
+      }
+    }
+    ink(g, 'MSA', rpx, cy + 68, 21, msaA, P.gold, 'center', 'anchor', 700);
+    ink(g, '稀疏注意力', rpx, cy + 98, 20, msaA * 0.82, P.gloss);
+  }
+
+  // Top & Bottom Arc Labels
+  ink(g, 'Silicon-Aware Co-Design · 为芯片约束而生', cx, cy - ry - 40, 23, a0 * mix(0.45, 1, tTop), P.cyan, 'center', 'anchor', 700);
   ink(
     g,
-    'Can M4 design & bring up a real MSA hardware accelerator? · 能否自造 MSA 硬件加速器？',
-    960,
-    672,
-    25,
-    a0 * mix(0.35, 1, q1A),
-    P.white,
-    'center',
-    'question',
-    700,
-  );
-  ink(
-    g,
-    'And execute a live foundation model on its own silicon? · 并在实卡跑通基础大模型？',
-    960,
-    724,
-    25,
-    a0 * mix(0.28, 1, q2A),
+    '7 nm EDA → Self-Designed MSA Accelerator?',
+    cx,
+    cy + ry + 40,
+    24,
+    a0 * mix(0.28, 1, tBot),
     P.gold,
     'center',
     'question',
     700,
   );
+  ink(g, '能否自造 MSA 芯片并实跑大模型？', cx, cy + ry + 76, 21, a0 * mix(0.25, 0.92, tBot), P.white, 'center', 'question');
+
+  // Center Heart: Minimalist Silicon Die Wireframe + Quiet Golden '?'
+  {
+    const dieA = a0 * mix(0.25, 1, tDie);
+    const s = 166;
+    g.rect([cx - s / 2, cy - s / 2, s, s], P.white, 1.8, dieA, true);
+    g.rect([cx - s / 2 + 12, cy - s / 2 + 12, s - 24, s - 24], P.gold, 1.1, dieA * 0.55, false, true);
+    // Clean IC pin leads around all 4 edges
+    for (let k = -3; k <= 3; k++) {
+      const off = k * 20;
+      g.line([cx + off, cy - s / 2 - 14, cx + off, cy - s / 2], P.gloss, 1.5, dieA * 0.72);
+      g.line([cx + off, cy + s / 2, cx + off, cy + s / 2 + 14], P.gloss, 1.5, dieA * 0.72);
+      g.line([cx - s / 2 - 14, cy + off, cx - s / 2, cy + off], P.gloss, 1.5, dieA * 0.72);
+      g.line([cx + s / 2, cy + off, cx + s / 2 + 14, cy + off], P.gloss, 1.5, dieA * 0.72);
+    }
+    // Quiet golden '?' at the very heart of the silicon die
+    tex(g, col(P.gold, '?'), cx, cy + 4, 88, {a: a0 * mix(0.22, 1, tQ), role: 'question'});
+  }
 }
 
-// ── 7.9 · msa_fpga_runs_minimax_h3_reveal (frames=2787, stable=[1294, 2369]) ──
-// GRAND CLIMAX REVEAL: 3D Glowing FPGA Silicon Die + Live MiniMax-H3 (33.1B DiT, BF16) Video & Stereo Audio
+// ── Scene 9: msa_fpga_runs_minimax_h3_reveal (frames=2827, stable=[1313, 2403]) ──
 export function msaFpgaRunsMinimaxH3Reveal(g: Stage, b: Clock) {
   const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.015, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
+  const a0 = ramp(f, 0, 22);
+  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
-  sceneHeader(g, 'Self-Designed MSA Silicon · 自造芯片实卡跑通大模型', '§6.6.5 Climax · p. 64', a0, P.gold);
+  // Word-timed beats
+  const tFpga = ramp(f, 444, 34);
+  const tBoards = ramp(f, 714, 32);
+  const tClock = ramp(f, 1026, 32);
+  const tVec = ramp(f, 1116, 120); // 0 -> 49.2M bit-exact counter
+  const tLat = ramp(f, 1386, 36); // 136 us / 32K layer
+  const tGpu = ramp(f, 1608, 36); // Paired alongside GPU
+  const tH3 = ramp(f, 1920, 40); // MiniMax-H3 (33.1B DiT, BF16)
+  const tVid = ramp(f, 2358, 120); // 960x544, 5.17 s video playback
+  const tAud = ramp(f, 2682, 34); // Synchronized stereo audio
 
-  // ── Left–Center Hero: 3D Glowing FPGA Silicon Board & Die ──────────────────
-  const fpgaLit = ramp(f, 324, 48);
-  const fpgaA = a0 * mix(0.45, 1, fpgaLit);
-  const camF = makeCam3D({
-    yaw: -0.62 + 0.09 * Math.sin(f / 140),
-    pitch: 0.44,
-    dist: 5.3,
-    cx: 560,
-    cy: 368,
-    scale: 680,
+  // ── Left-Center: Crisp Matte 3D cinema3d.ts FPGA Die (ZERO glow!) ──
+  const dieCx = 515;
+  const dieCy = 418;
+  const cam = makeCam3D({
+    yaw: -0.62 + 0.14 * Math.sin(f * 0.009),
+    pitch: 0.46 + 0.03 * Math.cos(f * 0.011),
+    dist: 5.0,
+    cx: dieCx,
+    cy: dieCy,
+    scale: 660,
   });
 
-  // 3D PCB Carrier Grid
-  drawGrid3D(g, camF, {
-    xRange: [-2.1, 2.1],
-    yRange: [-1.45, 1.45],
-    z: 0,
-    stepX: 0.42,
-    stepY: 0.48,
-    color: P.green,
+  // 3D PCB substrate grid (clean matte lines, zero glow)
+  drawGrid3D(g, cam, {
+    xRange: [-1.55, 1.55],
+    yRange: [-1.25, 1.25],
+    z: -0.22,
+    stepX: 0.31,
+    stepY: 0.25,
+    color: P.blue,
     borderColor: P.cyan,
-    a: fpgaA * 0.34,
-    borderAlpha: fpgaA * 0.85,
+    a: a0 * 0.28,
+    borderAlpha: a0 * 0.72,
+    st: 1.1,
     main: true,
   });
 
-  // 3D Extruded Silicon Die Package + Glowing MSA Compute Core via drawSurfaces3D
-  drawSurfaces3D(g, camF, [
-    // Substrate layer
-    {
-      fn: (u, v) => [u, v, 0.16] as Vec3,
-      uRange: [-1.25, 1.25],
-      vRange: [-0.95, 0.95],
-      opts: {nu: 6, nv: 6, color: P.blue, color2: P.bg, wireColor: P.cyan, wireSt: 0.9, a: fpgaA * 0.58, main: true},
-    },
-    // Top glowing MSA Silicon Die with subtle live compute ripple
-    {
-      fn: (u, v) => [u, v, 0.38 + 0.04 * Math.sin(u * 4 + f / 18) * Math.cos(v * 4)] as Vec3,
-      uRange: [-0.78, 0.78],
-      vRange: [-0.62, 0.62],
-      opts: {nu: 8, nv: 8, color: P.gold, color2: P.cyan, wireColor: P.gold, wireSt: 1.0, a: fpgaA * 0.76, main: true},
-    },
-  ]);
-
-  // Glowing 3D signal traces radiating from the silicon die to PCB edge connectors
-  for (let k = -2; k <= 2; k++) {
-    const v = k * 0.24;
-    const tracePts: Vec3[] = [
-      [0.78, v, 0.36],
-      [1.25, v * 1.1, 0.16],
-      [2.05, v * 1.35, 0.02],
-    ];
-    drawCurve3D(g, camF, tracePts, P.gold, {st: 2.2, a: fpgaA * 0.85, glow: 8 * fpgaLit});
+  // 3D Raised Matte Silicon Die Slab
+  const dx = 0.92;
+  const dy = 0.78;
+  const z0 = -0.18;
+  const z1 = 0.24;
+  const diePts3: Vec3[] = [
+    [-dx, -dy, z0],
+    [dx, -dy, z0],
+    [dx, dy, z0],
+    [-dx, dy, z0],
+    [-dx, -dy, z1],
+    [dx, -dy, z1],
+    [dx, dy, z1],
+    [-dx, dy, z1],
+  ];
+  const dp = diePts3.map((v) => cam.project(v));
+  const slabFaces: [number, number, number, number, string, number][] = [
+    [0, 1, 5, 4, P.blue, 0.58],
+    [1, 2, 6, 5, P.blue, 0.42],
+    [4, 5, 6, 7, P.cyan, 0.32],
+  ];
+  for (const [i, j, k, l, fill, fa] of slabFaces) {
+    g.poly(
+      [
+        [dp[i].x, dp[i].y],
+        [dp[j].x, dp[j].y],
+        [dp[k].x, dp[k].y],
+        [dp[l].x, dp[l].y],
+      ],
+      {fill, line: P.white, st: 1.35, a: a0 * mix(0.45, 1, tFpga), fillAlpha: fa, main: true},
+    );
   }
 
-  // Hardware Platform Pills cleanly below the 3D board (y=588..636)
-  const brdA = a0 * mix(0.35, 1, ramp(f, 642, 32));
-  tagPill(g, [130, 588, 396, 46], 'AMD Alveo V80 FPGA', P.gold, brdA, {
-    size: 22, textColor: P.gold, glow: 8 * ramp(f, 666, 28),
-  });
-  tagPill(g, [554, 588, 436, 46], 'VeriTiger-QV19P FPGA', P.cyan, brdA * ramp(f, 756, 28), {
-    size: 22, textColor: P.cyan, glow: 8 * ramp(f, 798, 28),
-  });
-
-  // Three Locked Physical Silicon Metrics along bottom-left (y=668..838, 3 cards w=282 gap=21)
-  const siliconMetrics = [
-    {x: 110, f0: 996, val: '100 MHz', en: 'Timing Closed', zh: '物理时序闭合', col: P.gold},
-    {x: 413, f0: 1134, val: '49.2M', en: 'Bit-Exact Vectors', zh: '比特精确测试向量', col: P.green},
-    {x: 716, f0: 1362, val: '136 μs', en: '32K Attn Layer', zh: '单层稀疏注意力', col: P.cyan},
-  ] as const;
-  siliconMetrics.forEach((m) => {
-    const ml = ramp(f, m.f0, 32);
-    const ma = a0 * mix(0.32, 1, ml);
-    glassPanel(g, [m.x, 668, 282, 168], m.col, ma, {fillAlpha: 0.30, glow: 10 * ml, topBar: true});
-    ink(g, m.val, m.x + 141, 722, 38, ma, m.col, 'center', 'number', 700);
-    ink(g, m.en, m.x + 141, 768, 21, ma, P.white, 'center', 'anchor', 700);
-    ink(g, m.zh, m.x + 141, 804, 19, ma * 0.9, P.gloss, 'center', 'source');
-  });
-
-  // ── High-Speed PCIe / Interconnect Bus to Live GPU + MiniMax-H3 Rig ────────
-  const gpuLit = ramp(f, 1632, 36);
-  const busTop = bezPts([896, 336], [1005, 336], [1035, 250], [1136, 250], 28);
-  const busBot = bezPts([896, 390], [1005, 390], [1035, 300], [1136, 300], 28);
-  g.path(trace(busTop, gpuLit), P.gold, 3, a0 * mix(0.25, 1, gpuLit), false, false, 10 * gpuLit);
-  g.path(trace(busBot, gpuLit), P.cyan, 3, a0 * mix(0.25, 1, gpuLit), false, false, 10 * gpuLit);
-  stream(g, f, 1660, busTop, 68, 3, P.gold, a0 * gpuLit, 5.5);
-  stream(g, f, 1680, busBot, 68, 3, P.cyan, a0 * gpuLit, 5.5);
-
-  // ── Right Panel: Live GPU Co-Execution -> MiniMax-H3 (33.1B DiT, BF16) ─────
-  const h3Lit = ramp(f, 1920, 36);
-  const rigA = a0 * mix(0.32, 1, gpuLit);
-  glassPanel(g, [1138, 126, 677, 212], P.purple, rigA, {fillAlpha: 0.30, glow: 12 * h3Lit, topBar: true});
-  tagPill(g, [1166, 152, 236, 34], 'FPGA + GPU LIVE', P.gold, rigA, {size: 20, textColor: P.gold, glow: 6 * gpuLit});
-  ink(g, 'Open-Weight Inference', 1786, 169, 20, rigA * 0.88, P.gloss, 'right');
-  ink(g, 'MiniMax-H3', 1476, 232, 42, rigA * mix(0.45, 1, h3Lit), P.white, 'center', 'anchor', 700);
-  ink(g, '33.1B DiT · BF16 · Diffusion Transformer', 1476, 282, 24, rigA * ramp(f, 2076, 30), P.purple, 'center', 'number', 700);
-  ink(g, '自研 FPGA 与 GPU 联调实跑开源大模型', 1476, 316, 19, rigA * 0.9, P.gloss, 'center', 'source');
-
-  // Vertical Data Ribbon from MiniMax-H3 into Verified Multimodal Video Viewport
-  const vidLit = ramp(f, 2310, 38);
-  g.zoomRibbon([1360, 1592, 338], [1310, 1642, 390], P.purple, {
-    fill2: P.cyan, line: P.gold, st: 1.8, a: rigA * mix(0.3, 1, vidLit), fillAlpha: 0.28, t: mix(0.3, 1, vidLit), main: false,
-  });
-
-  // Lower Right Monitor: Verified 960x544, 5.17 s Video + Synchronized Stereo Audio (y=390..836)
-  const monA = a0 * mix(0.30, 1, vidLit);
-  glassPanel(g, [1138, 390, 677, 446], P.cyan, monA, {fillAlpha: 0.28, glow: 12 * vidLit, topBar: true});
-  ink(g, 'Verified Live Output · 实测校验音视频输出', 1168, 426, 22, monA, P.cyan, 'left', 'anchor', 700);
-  check(g, 1780, 426, 24, P.green, monA * ramp(f, 2364, 28));
-
-  // Stylized 16:9 Cinema Frame Viewport (960x544 ratio: 448x252 -> scaled cleanly to 416x234)
-  const vx = 1268, vy = 456, vw = 416, vh = 200;
-  g.gradRect([vx, vy, vw, vh], P.purple, P.bg, {dir: 'y', a: monA * 0.36, line: P.gold, st: 2, glow: 8 * vidLit, main: false});
-  // Animated luminous harmonic video frame inside the viewport
-  for (let layer = 0; layer < 3; layer++) {
-    const pts: XY[] = Array.from({length: 32}, (_, i) => {
-      const u = i / 31;
-      const yWave = vy + vh * 0.56 - (26 + layer * 14) * Math.sin(u * Math.PI) * (0.65 + 0.35 * Math.sin(u * 8 - f / 24 + layer));
-      return [vx + 16 + u * (vw - 32), yWave] as XY;
-    });
-    g.path(pts, layer === 0 ? P.gold : layer === 1 ? P.cyan : P.pink, 2.2, monA * 0.85, false, false, 6);
+  // Sparse-attention top-k compute tiles ticking cleanly across the 3D FPGA top face
+  const tileN = 4;
+  const tickPhase = cycle(f, 48) * tileN;
+  for (let r = 0; r < tileN; r++) {
+    for (let c = 0; c < tileN; c++) {
+      const activeWave = Math.exp(-(((r + c) % tileN - tickPhase) ** 2) * 1.8);
+      const u0 = mix(-dx * 0.82, dx * 0.82, c / tileN);
+      const u1 = mix(-dx * 0.82, dx * 0.82, (c + 0.82) / tileN);
+      const v0 = mix(-dy * 0.82, dy * 0.82, r / tileN);
+      const v1 = mix(-dy * 0.82, dy * 0.82, (r + 0.82) / tileN);
+      const q = [
+        cam.project([u0, v0, z1 + 0.02]),
+        cam.project([u1, v0, z1 + 0.02]),
+        cam.project([u1, v1, z1 + 0.02]),
+        cam.project([u0, v1, z1 + 0.02]),
+      ];
+      const isTopK = (r + c) % 3 === 0;
+      g.poly(
+        q.map((pt) => [pt.x, pt.y] as XY),
+        {
+          fill: isTopK ? P.gold : P.cyan,
+          line: P.white,
+          st: 0.85,
+          a: clamp(a0 * mix(0.35, 0.95, clamp(tClock * activeWave + 0.3))),
+          fillAlpha: isTopK ? mix(0.45, 0.9, activeWave) : 0.35,
+          main: false,
+        },
+      );
+    }
   }
-  // Crisp playback progress rail along bottom of viewport
-  const playU = lin(f, 2350, 410);
-  g.line([vx + 18, vy + vh - 18, vx + vw - 18, vy + vh - 18], P.axis, 3, monA * 0.65);
-  g.line([vx + 18, vy + vh - 18, mix(vx + 18, vx + vw - 18, playU), vy + vh - 18], P.gold, 3.5, monA);
 
-  // Resolution & Duration Readout (y=692)
-  ink(g, '960×544 · 5.17 s Video', 1476, 692, 30, monA * ramp(f, 2406, 28), P.gold, 'center', 'number', 700);
-
-  // Synchronized Stereo Audio Waveforms (L & R channels at y=744 and y=776)
-  const audA = monA * ramp(f, 2652, 28);
-  for (const [chIdx, chCol, chLbl, chY] of [
-    [0, P.cyan, 'L', 742],
-    [1, P.gold, 'R', 776],
-  ] as const) {
-    ink(g, chLbl, 1178, chY, 19, audA, chCol, 'center', 'source', 700);
-    const wPts: XY[] = Array.from({length: 44}, (_, i) => {
-      const u = i / 43;
-      const env = Math.sin(u * Math.PI);
-      const amp = env * 11 * Math.sin(u * 28 - f / 10 + chIdx * 1.4);
-      return [1206 + u * 572, chY + amp] as XY;
-    });
-    g.path(wPts, chCol, 2, audA * 0.9, false, false, 4);
+  // Crisp 3D pin leads descending from die onto PCB
+  for (let k = -3; k <= 3; k++) {
+    const u = k * 0.24;
+    drawCurve3D(
+      g,
+      cam,
+      [
+        [u, -dy, z0 + 0.04],
+        [u, -dy - 0.28, -0.22],
+      ],
+      P.gloss,
+      {st: 1.4, a: a0 * 0.72},
+    );
+    drawCurve3D(
+      g,
+      cam,
+      [
+        [dx, u, z0 + 0.04],
+        [dx + 0.28, u, -0.22],
+      ],
+      P.gloss,
+      {st: 1.4, a: a0 * 0.72},
+    );
   }
-  ink(g, 'Synchronized Stereo Audio · 同步立体声', 1476, 812, 20, audA, P.white);
+
+  // Clean hardware header floating above 3D FPGA (zero banner!)
+  ink(g, 'AMD Alveo V80 · VeriTiger-QV19P', dieCx, 108, 26, a0 * mix(0.4, 1, tBoards), P.white, 'center', 'anchor', 700);
+  ink(g, 'Self-Designed MSA Hardware Accelerator · 自研稀疏注意力芯片', dieCx, 142, 20, a0 * mix(0.35, 0.9, tFpga), P.cyan);
+
+  // ── 3 Crisp Verification Metrics floating cleanly below FPGA (NO boxes!) ──
+  const mY = 735;
+  hairline(g, 145, 682, 885, 682, a0 * 0.28);
+  hairline(g, 390, 700, 390, 818, a0 * 0.22);
+  hairline(g, 640, 700, 640, 818, a0 * 0.22);
+
+  // Metric 1: 100 MHz + crisp live square clock wave
+  {
+    const ma = a0 * mix(0.3, 1, tClock);
+    const clkPts: XY[] = [];
+    const shift = cycle(f, 36) * 28;
+    for (let i = 0; i <= 16; i++) {
+      const x = 185 + i * 10;
+      const hi = Math.sin((x + shift) * 0.22) >= 0 ? -8 : 8;
+      clkPts.push([x, 708 + hi]);
+    }
+    g.path(clkPts, P.cyan, 1.8, ma * 0.9);
+    ink(g, '100 MHz', 265, mY + 18, 30, ma, P.cyan, 'center', 'number', 700);
+    ink(g, 'Timing Closed · 时序闭合', 265, mY + 54, 20, ma * 0.82, P.gloss);
+  }
+
+  // Metric 2: 49.2M Bit-Exact Vectors
+  {
+    const ma = a0 * mix(0.3, 1, tVec);
+    const vecNum = (49.2 * mix(0.05, 1, tVec)).toFixed(1);
+    check(g, 442, mY + 16, 18, P.green, ma * tVec);
+    ink(g, `${vecNum}M`, 528, mY + 18, 30, ma, P.green, 'center', 'number', 700);
+    ink(g, 'Bit-Exact Vectors · 零偏差', 515, mY + 54, 20, ma * 0.82, P.gloss);
+  }
+
+  // Metric 3: 136 us / 32K Layer
+  {
+    const ma = a0 * mix(0.3, 1, tLat);
+    tex(g, col(P.gold, '136\\,\\mu\\text{s}'), 765, mY + 18, 34, {a: ma});
+    ink(g, '32K Sparse Attention Layer', 765, mY + 54, 20, ma * 0.82, P.gloss);
+  }
+
+  // ── Interconnect Bus: FPGA + GPU -> MiniMax-H3 ──
+  const busA = a0 * mix(0.25, 1, tGpu);
+  const busP0: XY = [825, 412];
+  const busP1: XY = [1165, 368];
+  const busC1: XY = [960, 412];
+  const busC2: XY = [1030, 368];
+  g.bezier(busP0, busC1, busC2, busP1, P.gold, {st: 2.6, a: busA, t: mix(0.25, 1, tGpu), arrow: true, main: true});
+  if (tGpu > 0.1) {
+    stream(g, f, 1608, bezPts(busP0, busC1, busC2, busP1, 28), 66, 3, P.gold, busA, 5);
+  }
+  ink(g, 'FPGA + GPU', 995, 356, 21, busA, P.gold, 'center', 'anchor', 700);
+  ink(g, 'Attention Stream', 995, 424, 20, busA * 0.8, P.gloss);
+
+  // ── Right Side: Matte MiniMax-H3 (33.1B DiT, BF16) Live Output Frame & Stereo Waves ──
+  {
+    const ha = a0 * mix(0.26, 1, tH3);
+    const vx = 1190;
+    const vy = 206;
+    const vw = 544;
+    const vh = 308; // exact 960:544 aspect ratio!
+
+    ink(g, 'MiniMax-H3 · 33.1B DiT (BF16)', vx + vw / 2, 146, 25, ha, P.white, 'center', 'anchor', 700);
+    ink(g, '开源多模态扩散模型实卡运行', vx + vw / 2, 178, 20, ha * 0.82, P.gloss);
+
+    // Crisp matte 960x544 video viewport frame (zero glow!)
+    g.rect([vx, vy, vw, vh], P.white, 1.8, ha, true);
+
+    // Living diffusion-to-coherent harmonic visual inside viewport
+    const denoise = tVid;
+    const phase = f * 0.045;
+    for (let w = 0; w < 5; w++) {
+      const waveCol = [P.cyan, P.lightCyan, P.gold, P.green, P.purple][w];
+      const baseLineY = vy + 62 + w * 48;
+      const pts: XY[] = Array.from({length: 44}, (_, i) => {
+        const u = i / 43;
+        const x = vx + 18 + u * (vw - 36);
+        const harmonic = Math.sin(u * Math.PI * (2.5 + w * 0.4) - phase + w) * (20 - w * 2);
+        const jitter = (1 - denoise) * Math.sin(i * 17.3 + w * 9.1 + f * 0.15) * 14;
+        return [x, baseLineY + harmonic * mix(0.3, 1, denoise) + jitter] as XY;
+      });
+      g.path(pts, waveCol, 2, ha * mix(0.35, 0.92, denoise));
+    }
+
+    // Playhead bar beneath viewport: 960 x 544 · 0.00 s -> 5.17 s
+    const pbY = vy + vh + 26;
+    hairline(g, vx, pbY, vx + vw, pbY, ha * 0.45, P.axis);
+    const playT = mix(0.08, 1, tVid);
+    g.line([vx, pbY, vx + vw * playT, pbY], P.gold, 3, ha);
+    g.dot(vx + vw * playT, pbY, 5, P.gold, ha);
+    const secStr = (5.17 * playT).toFixed(2);
+    ink(g, `960 × 544 · ${secStr} s / 5.17 s`, vx + vw / 2, pbY + 32, 22, ha * mix(0.4, 1, tVid), P.gold, 'center', 'number', 700);
+
+    // Synchronized Stereo Sine Waves (L in P.cyan, R in P.green, zero glow!)
+    const audA = a0 * mix(0.24, 1, tAud);
+    const ly = 668;
+    const ry = 744;
+    hairline(g, vx + 36, ly, vx + vw, ly, audA * 0.25);
+    hairline(g, vx + 36, ry, vx + vw, ry, audA * 0.25);
+    ink(g, 'L', vx + 12, ly, 20, audA, P.cyan, 'center', 'number', 700);
+    ink(g, 'R', vx + 12, ry, 20, audA, P.green, 'center', 'number', 700);
+
+    const makeStereo = (yc: number, freq: number, ph: number): XY[] =>
+      Array.from({length: 56}, (_, i) => {
+        const u = i / 55;
+        const env = Math.sin(u * Math.PI);
+        const y = yc + Math.sin(u * Math.PI * freq - f * 0.09 + ph) * 24 * env;
+        return [vx + 36 + u * (vw - 36), y] as XY;
+      });
+    g.path(makeStereo(ly, 8, 0), P.cyan, 2.1, audA, true);
+    g.path(makeStereo(ry, 8, 0.7), P.green, 2.1, audA, true);
+    ink(g, 'Synchronized Stereo Audio · 同步立体声', vx + vw / 2, 796, 20, audA * 0.85, P.gloss);
+  }
 }
 
-// ── 7.10 · limitations_scaling_and_gaps (frames=2009, stable=[940, 1708]) ────
+// ── Scene 10: limitations_scaling_and_gaps (frames=1956, stable=[915, 1663]) ──
 export function limitationsScalingAndGaps(g: Stage, b: Clock) {
   const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
+  const a0 = ramp(f, 0, 22);
+  g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
 
-  sceneHeader(g, '§7 Candid Limitations (1–4) · 坦诚局限（上）', 'pp. 64–65', a0, P.blue);
+  cite(g, '§7 · pp. 64–65', a0);
 
-  const xs = [110, 985] as const;
-  const ys = [126, 496] as const;
-  const cw = 825, ch = 342;
+  // Word-timed spotlights for limitations 1-4
+  const t1 = ramp(f, 198, 28);
+  const t2 = ramp(f, 534, 28);
+  const t3 = ramp(f, 822, 28);
+  const t4 = ramp(f, 1248, 28);
 
-  // Card 1: Pre-Training Scale & Domain Coverage (f=198)
+  const sp1 = spotlight(t1 * (1 - t2), 0.26);
+  const sp2 = spotlight(t2 * (1 - t3), 0.26);
+  const sp3 = spotlight(t3 * (1 - t4), 0.26);
+  const sp4 = spotlight(t4, 0.26);
+
+  // Ultra-quiet crosshair hairlines dividing 4 floating minimalist sketches directly on #000000
+  hairline(g, 160, 456, 1760, 456, a0 * 0.16);
+  hairline(g, 960, 96, 960, 822, a0 * 0.16);
+
+  // ── 1) Pre-Training Scale & Coverage Headroom (Top-Left, cx=520, cy=268) ──
   {
-    const x = xs[0], y = ys[0];
-    const lit = ramp(f, 198, 34);
-    const a = a0 * mix(0.42, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.blue, a, {fillAlpha: 0.26, glow: 6 * lit, topBar: true});
-    tagPill(g, [x + 26, y + 24, 62, 36], '01', P.blue, a, {size: 22, textColor: P.lightCyan, glow: 0});
-    ink(g, 'Pre-Training Scale & Coverage', x + 108, y + 42, 26, a, P.white, 'left', 'anchor', 700);
-    ink(g, '预训练规模与领域覆盖缺口', x + 108, y + 78, 20, a * 0.9, P.lightCyan, 'left');
-
-    // Visual: Corpus scale headroom gauge (M4 vs larger frontier corpora)
-    const bx = x + 36, bw = cw - 72, by = y + 132;
-    g.gradRect([bx, by, bw * 0.62 * mix(0.3, 1, lit), 34], P.blue, P.cyan, {dir: 'x', a: a * 0.40, line: P.cyan, st: 1.6, main: false});
-    g.rect([bx + bw * 0.62, by, bw * 0.38, 34], P.gold, 1.6, a * 0.78, false, true);
-    ink(g, 'Current Corpus', bx + 16, by + 17, 19, a, P.white, 'left', 'source', 700);
-    ink(g, 'Frontier Headroom →', bx + bw - 14, by + 17, 19, a, P.gold, 'right', 'source', 700);
-
-    ink(g, 'Headroom remains versus larger frontier pre-training corpora', x + 36, y + 236, 21, a, P.white, 'left');
-    ink(g, '对比更大规模前沿数据，预训练体量与领域覆盖仍有空间', x + 36, y + 282, 20, a * 0.88, P.gloss, 'left');
+    const a = a0 * sp1;
+    const x0 = 260;
+    const y0 = 248;
+    const wFull = 500;
+    const wM4 = 335 * mix(0.4, 1, t1);
+    // Dashed frontier outline
+    g.rect([x0, y0, wFull, 44], P.gloss, 1.4, a * 0.65, true, true);
+    // Matte M4 coverage bar inside
+    matteBar(g, [x0, y0, wM4, 44], P.blue, a * 0.88, {line: P.white, st: 1.25, fillAlpha: 0.82, main: true});
+    // Headroom bracket in gold
+    g.line([x0 + wM4 + 6, y0 - 16, x0 + wFull, y0 - 16], P.gold, 2, a, true);
+    ink(g, 'Headroom', x0 + (wM4 + wFull) / 2, y0 - 34, 20, a, P.gold, 'center', 'anchor', 700);
+    ink(g, 'M4', x0 + wM4 / 2, y0 + 22, 20, a, P.white, 'center', 'anchor', 700);
+    ink(g, '1 · Pre-Training Scale & Coverage', 510, 338, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '预训练规模与领域覆盖缺口', 510, 372, 20, a * 0.82, P.gloss);
   }
 
-  // Card 2: Mid-Training Data & Stage Eval Gaps (f=546)
+  // ── 2) Mid-Training Data & Stage Eval Coverage (Top-Right, cx=1410, cy=268) ──
   {
-    const x = xs[1], y = ys[0];
-    const lit = ramp(f, 546, 34);
-    const a = a0 * mix(0.35, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.lightCyan, a, {fillAlpha: 0.26, glow: 6 * lit, topBar: true});
-    tagPill(g, [x + 26, y + 24, 62, 36], '02', P.lightCyan, a, {size: 22, textColor: P.lightCyan, glow: 0});
-    ink(g, 'Mid-Training Data & Stage Evals', x + 108, y + 42, 26, a, P.white, 'left', 'anchor', 700);
-    ink(g, '中训数据体量与分阶段评估覆盖不足', x + 108, y + 78, 20, a * 0.9, P.lightCyan, 'left');
-
-    // Visual: 4-stage pipeline where mid-training eval checkpoints show dashed incomplete boxes
-    const stages = ['Pre-Train', 'Mid-Train', 'SFT', 'RL'] as const;
-    for (let i = 0; i < 4; i++) {
-      const sx = x + 36 + i * 194, sy = y + 128;
-      const incomplete = i === 1 || i === 2;
-      g.rect([sx, sy, 166, 48], incomplete ? P.gold : P.lightCyan, 1.8, a * (incomplete ? 0.9 : 0.7), false, incomplete);
-      ink(g, stages[i], sx + 83, sy + 24, 20, a, incomplete ? P.gold : P.white, 'center', 'anchor', 700);
-      if (i < 3) g.line([sx + 166, sy + 24, sx + 194, sy + 24], P.axis, 2, a * 0.75, true);
+    const a = a0 * sp2;
+    const cy = 270;
+    const xs = [1155, 1282, 1410, 1538, 1665];
+    hairline(g, xs[0], cy, xs[4], cy, a * 0.45, P.axis);
+    for (let i = 0; i < 5; i++) {
+      const covered = i < 3;
+      if (covered) {
+        g.dot(xs[i], cy, 20, P.cyan, a * 0.85, true);
+        g.path(arc(xs[i], cy, 20, 0, 2 * Math.PI, 32), P.white, 1.3, a);
+        check(g, xs[i], cy, 16, P.bg, a);
+      } else {
+        g.path(arc(xs[i], cy, 20, 0, 2 * Math.PI, 32), P.gold, 1.8, a * 0.88, true, true);
+        ink(g, '?', xs[i], cy, 22, a * 0.9, P.gold, 'center', 'anchor', 700);
+      }
     }
-
-    ink(g, 'Mid-training data scale & pipeline-stage evals remain incomplete', x + 36, y + 236, 21, a, P.white, 'left');
-    ink(g, '中训阶段数据扩张与逐阶段消融评测仍有缺口', x + 36, y + 282, 20, a * 0.88, P.gloss, 'left');
+    ink(g, '2 · Mid-Training Data & Stage Evals', 1410, 338, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '中训数据体量与分阶段评测不足', 1410, 372, 20, a * 0.82, P.gloss);
   }
 
-  // Card 3: Proprietary Coding Frontier Gap (f=900)
+  // ── 3) Proprietary SWE Gap (Bottom-Left, cx=520, cy=620) ──
   {
-    const x = xs[0], y = ys[1];
-    const lit = ramp(f, 900, 34);
-    const a = a0 * mix(0.35, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.gold, a, {fillAlpha: 0.26, glow: 8 * lit, topBar: true});
-    tagPill(g, [x + 26, y + 24, 62, 36], '03', P.gold, a, {size: 22, textColor: P.gold, glow: 0});
-    ink(g, 'Proprietary Coding Frontier Gap', x + 108, y + 42, 26, a, P.white, 'left', 'anchor', 700);
-    ink(g, '软件工程距顶尖闭源前沿仍有剩余差距', x + 108, y + 78, 20, a * 0.9, P.gold, 'left');
+    const a = a0 * sp3;
+    const x0 = 260;
+    const wTop = 490;
+    const wM4 = 408 * mix(0.45, 1, t3);
+    // Top proprietary bar
+    matteBar(g, [x0, 560, wTop, 32], P.gloss, a * 0.55, {line: P.white, st: 1.1, fillAlpha: 0.45, main: true});
+    ink(g, 'Top Proprietary', x0 + 12, 542, 20, a * 0.82, P.gloss, 'left');
+    // M4 SWE bar
+    matteBar(g, [x0, 616, wM4, 32], P.cyan, a * 0.9, {line: P.white, st: 1.25, fillAlpha: 0.85, main: true});
+    ink(g, 'MiniMax-M4', x0 + 12, 668, 20, a, P.cyan, 'left', 'anchor', 700);
+    // Honest coral gap bracket
+    g.line([x0 + wM4 + 4, 632, x0 + wTop, 632], P.coral, 2.4, a, true);
+    g.line([x0 + wTop, 594, x0 + wTop, 646], P.coral, 1.6, a * 0.8, false, false, true);
+    tex(g, col(P.coral, '\\Delta'), x0 + (wM4 + wTop) / 2, 608, 24, {a});
 
-    // Visual: Table 2 open M4 vs top proprietary SWE ceiling bar with explicit delta arrow
-    const bx = x + 36, bw = cw - 72;
-    g.gradRect([bx, y + 124, bw * 0.84 * mix(0.35, 1, lit), 26], P.axis, P.bg, {dir: 'x', a: a * 0.34, line: P.gloss, st: 1.4, main: false});
-    ink(g, 'Top Proprietary SWE', bx + 14, y + 137, 18, a * 0.9, P.gloss, 'left', 'source');
-    g.gradRect([bx, y + 162, bw * 0.72 * mix(0.35, 1, lit), 26], P.gold, P.blue, {dir: 'x', a: a * 0.42, line: P.gold, st: 1.8, main: false});
-    ink(g, 'MiniMax-M4 (Table 2)', bx + 14, y + 175, 18, a, P.white, 'left', 'source', 700);
-    g.line([bx + bw * 0.72, y + 175, bx + bw * 0.84, y + 175], P.orange, 2.5, a * lit, true);
-    ink(g, 'Gap', bx + bw * 0.86, y + 175, 19, a * lit, P.orange, 'left', 'source', 700);
-
-    ink(g, 'Table 2 confirms a real remaining gap in complex SWE', x + 36, y + 242, 21, a, P.white, 'left');
-    ink(g, '复杂仓库级软件工程与顶尖闭源模型仍存在真实差距', x + 36, y + 286, 20, a * 0.88, P.gloss, 'left');
+    ink(g, '3 · Proprietary SWE Gap (Table 2)', 510, 728, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '复杂软件工程距闭源前沿仍有差距', 510, 762, 20, a * 0.82, P.gloss);
   }
 
-  // Card 4: Effort Allocation & Claim–Artifact Consistency (f=1308)
+  // ── 4) Effort Allocation & Claim-Artifact Consistency (Bottom-Right, cx=1410, cy=620) ──
   {
-    const x = xs[1], y = ys[1];
-    const lit = ramp(f, 1308, 34);
-    const a = a0 * mix(0.35, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.orange, a, {fillAlpha: 0.26, glow: 8 * lit, topBar: true});
-    tagPill(g, [x + 26, y + 24, 62, 36], '04', P.orange, a, {size: 22, textColor: P.orange, glow: 0});
-    ink(g, 'Effort Allocation & Consistency', x + 108, y + 42, 26, a, P.white, 'left', 'anchor', 700);
-    ink(g, '力度自适应与「声明–产物」一致性', x + 108, y + 78, 20, a * 0.9, P.orange, 'left');
+    const a = a0 * sp4;
+    const x0 = 1175;
+    const wBar = 470;
+    const wobble = Math.sin(f * 0.045) * 28;
+    // Effort slider
+    hairline(g, x0, 564, x0 + wBar, 564, a * 0.5, P.axis);
+    const sliderX = x0 + wBar * 0.52 + wobble;
+    g.dot(sliderX, 564, 9, P.gold, a, true);
+    g.dot(sliderX, 564, 3.5, P.white, a);
+    ink(g, 'Adaptive Effort · 力度自适应', 1410, 534, 20, a * 0.88, P.gold);
 
-    // Visual: Claim <-> Artifact verification bridge + Adaptive Effort meter
-    tagPill(g, [x + 42, y + 132, 208, 46], 'Agent Claim', P.cyan, a, {size: 20, textColor: P.white, glow: 0});
-    tagPill(g, [x + 332, y + 132, 220, 46], 'Actual Artifact', P.gold, a, {size: 20, textColor: P.gold, glow: 0});
-    g.line([x + 250, y + 155, x + 330, y + 155], P.orange, 2.5, a, true, false, true);
-    tagPill(g, [x + 584, y + 132, 204, 46], 'Adaptive Effort', P.orange, a * ramp(f, 1420, 28), {size: 20, textColor: P.orange, glow: 0});
+    // Claim vs Artifact alignment gate
+    const claimEnd = x0 + 380;
+    const artEnd = x0 + 310 + 22 * Math.sin(f * 0.03);
+    matteBar(g, [x0, 604, claimEnd - x0, 22], P.purple, a * 0.82, {line: P.white, st: 1, fillAlpha: 0.72, main: false});
+    matteBar(g, [x0, 644, artEnd - x0, 22], P.green, a * 0.88, {line: P.white, st: 1, fillAlpha: 0.82, main: true});
+    ink(g, 'Claim', x0 - 12, 615, 20, a * 0.88, P.purple, 'right');
+    ink(g, 'Artifact', x0 - 12, 655, 20, a * 0.88, P.green, 'right');
+    // Vertical consistency check tick
+    g.line([artEnd, 598, artEnd, 672], P.gold, 1.8, a * 0.85, false, false, true);
+    g.line([claimEnd, 598, claimEnd, 672], P.coral, 1.8, a * 0.85, false, false, true);
 
-    ink(g, 'Strict claim–artifact verification & proactive goal formulation', x + 36, y + 242, 21, a, P.white, 'left');
-    ink(g, '需要更可靠的推理算力分配、主动目标规划与结果核验', x + 36, y + 286, 20, a * 0.88, P.gloss, 'left');
+    ink(g, '4 · Effort & Claim–Artifact Consistency', 1410, 728, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '声明与实际产物严格一致性', 1410, 762, 20, a * 0.82, P.gloss);
   }
 }
 
-// ── 7.11 · limitations_cua_design_science_mopd (frames=2086, stable=[988, 1773]) ──
+// ── Scene 11: limitations_cua_design_science_mopd (frames=2013, stable=[953, 1711]) ──
 export function limitationsCuaDesignScienceMopd(g: Stage, b: Clock) {
   const f = b.frame;
-  const a0 = ramp(f, 0, 20);
-  g.camera(mix(1, 1.012, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
+  const a0 = ramp(f, 0, 22);
+  g.camera(mix(1, 1.008, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
 
-  sceneHeader(g, '§7 Candid Limitations (5–8) · 坦诚局限（下）', 'p. 65', a0, P.purple);
+  cite(g, '§7 · p. 65', a0);
 
-  const xs = [110, 985] as const;
-  const ys = [126, 496] as const;
-  const cw = 825, ch = 342;
+  // Word-timed spotlights for limitations 5-8
+  const t5 = ramp(f, 228, 28);
+  const t6 = ramp(f, 690, 28);
+  const t7 = ramp(f, 1104, 28);
+  const t8 = ramp(f, 1350, 28);
 
-  // Card 5: Desktop CUA Latency & Windows Focus Contention (f=258)
+  const sp5 = spotlight(t5 * (1 - t6), 0.26);
+  const sp6 = spotlight(t6 * (1 - t7), 0.26);
+  const sp7 = spotlight(t7 * (1 - t8), 0.26);
+  const sp8 = spotlight(t8, 0.26);
+
+  hairline(g, 160, 456, 1760, 456, a0 * 0.16);
+  hairline(g, 960, 96, 960, 822, a0 * 0.16);
+
+  // ── 5) Desktop CUA Latency vs Human & Windows Focus (Top-Left, cx=510) ──
   {
-    const x = xs[0], y = ys[0];
-    const lit = ramp(f, 258, 34);
-    const a = a0 * mix(0.42, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.blue, a, {fillAlpha: 0.26, glow: 6 * lit, topBar: true});
-    tagPill(g, [x + 26, y + 24, 62, 36], '05', P.blue, a, {size: 22, textColor: P.lightCyan, glow: 0});
-    ink(g, 'Desktop CUA Overhead & Focus', x + 108, y + 42, 26, a, P.white, 'left', 'anchor', 700);
-    ink(g, '桌面 CUA 效率开销与 Windows 焦点冲突', x + 108, y + 78, 20, a * 0.9, P.lightCyan, 'left');
-
-    // Visual: Overlapping human & agent desktop windows competing for input focus
-    g.rect([x + 48, y + 122, 200, 74], P.cyan, 1.8, a * 0.85);
-    ink(g, 'Human Input', x + 148, y + 159, 19, a, P.cyan, 'center', 'source', 700);
-    g.rect([x + 206, y + 140, 200, 74], P.orange, 1.8, a * 0.9, false, true);
-    ink(g, 'Agent Focus', x + 306, y + 177, 19, a, P.orange, 'center', 'source', 700);
-    ink(g, 'Latency vs Skilled Human', x + 448, y + 164, 21, a * 0.92, P.gold, 'left', 'anchor', 700);
-
-    ink(g, 'Lags skilled humans on routine work; Windows focus contention', x + 36, y + 248, 21, a, P.white, 'left');
-    ink(g, '日常桌面操作耗时与人机协作时的窗口焦点冲突仍待攻克', x + 36, y + 290, 20, a * 0.88, P.gloss, 'left');
-  }
-
-  // Card 6: Organic Realism & AAA Scale in Code-Driven Design (f=726)
-  {
-    const x = xs[1], y = ys[0];
-    const lit = ramp(f, 726, 34);
-    const a = a0 * mix(0.35, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.lightCyan, a, {fillAlpha: 0.26, glow: 6 * lit, topBar: true});
-    tagPill(g, [x + 26, y + 24, 62, 36], '06', P.lightCyan, a, {size: 22, textColor: P.lightCyan, glow: 0});
-    ink(g, 'Organic Realism & AAA Scale', x + 108, y + 42, 26, a, P.white, 'left', 'anchor', 700);
-    ink(g, '代码驱动设计面对有机体与 AAA 级局限', x + 108, y + 78, 20, a * 0.9, P.lightCyan, 'left');
-
-    // Visual: Geometric rigid wireframe (solved) -> dashed organic wave (open challenge)
-    g.rect([x + 56, y + 128, 128, 66], P.cyan, 2, a * 0.9);
-    ink(g, 'Rigid CAD', x + 120, y + 161, 19, a, P.white, 'center', 'source', 700);
-    g.line([x + 200, y + 161, x + 286, y + 161], P.gold, 2.2, a, true, false, true);
-    const orgPts: XY[] = Array.from({length: 28}, (_, i) => {
-      const u = i / 27;
-      return [x + 306 + u * 210, y + 161 + 22 * Math.sin(u * 9 + f / 45)] as XY;
-    });
-    g.path(orgPts, P.orange, 2.4, a * 0.9, false, true);
-    ink(g, 'Organic + AAA Physics', x + 536, y + 161, 20, a, P.orange, 'left', 'anchor', 700);
-
-    ink(g, 'Struggles with organic subjects, rich physics & AAA scale', x + 36, y + 248, 21, a, P.white, 'left');
-    ink(g, '复杂有机生物形态、高精度物理交互与 AAA 工业规模受限', x + 36, y + 290, 20, a * 0.88, P.gloss, 'left');
-  }
-
-  // Card 7: Early-Stage Scientific Breadth & Depth (f=1146)
-  {
-    const x = xs[0], y = ys[1];
-    const lit = ramp(f, 1146, 34);
-    const a = a0 * mix(0.35, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.gold, a, {fillAlpha: 0.26, glow: 6 * lit, topBar: true});
-    tagPill(g, [x + 26, y + 24, 62, 36], '07', P.gold, a, {size: 22, textColor: P.gold, glow: 0});
-    ink(g, 'Early-Stage Scientific Discovery', x + 108, y + 42, 26, a, P.white, 'left', 'anchor', 700);
-    ink(g, '科学探索的广度与深度尚处早期', x + 108, y + 78, 20, a * 0.9, P.gold, 'left');
-
-    // Visual: Illuminated early-stage wedge inside vast scientific frontier arc
-    const cx = x + 148, cy = y + 206;
-    g.path(arc(cx, cy, 74, Math.PI, 2 * Math.PI, 36), P.axis, 2, a * 0.65, false, true);
-    g.path(arc(cx, cy, 74, Math.PI, Math.PI + 0.95 * lit, 24), P.gold, 5, a, false, false, 8 * lit);
-    ink(g, 'Early Wedge vs Vast Scientific Frontier', x + 262, y + 168, 22, a, P.gold, 'left', 'anchor', 700);
-
-    ink(g, 'Scientific breadth and deep discovery remain early-stage', x + 36, y + 248, 21, a, P.white, 'left');
-    ink(g, '跨学科科学发现的广度与深度仍处于起步探索期', x + 36, y + 290, 20, a * 0.88, P.gloss, 'left');
-  }
-
-  // Card 8: Hero Run Scaling & MOPD Multi-Teacher Conflicts (f=1392)
-  {
-    const x = xs[1], y = ys[1];
-    const lit = ramp(f, 1392, 34);
-    const a = a0 * mix(0.35, 1, lit);
-    glassPanel(g, [x, y, cw, ch], P.purple, a, {fillAlpha: 0.28, glow: 10 * lit, topBar: true});
-    tagPill(g, [x + 26, y + 24, 62, 36], '08', P.purple, a, {size: 22, textColor: P.purple, glow: 0});
-    ink(g, 'Hero Run & MOPD Teacher Conflicts', x + 108, y + 42, 26, a, P.white, 'left', 'anchor', 700);
-    ink(g, 'Hero Run 扩展与 MOPD 多师行为冲突', x + 108, y + 78, 20, a * 0.9, P.purple, 'left');
-
-    // Visual: 28 Specialist peaks (gold dots) vs single unified M4 envelope curve
-    const gx0 = x + 48, gx1 = x + 460, gyBase = y + 196;
-    g.line([gx0, gyBase, gx1, gyBase], P.axis, 1.4, a * 0.7);
-    const envPts: XY[] = [];
-    for (let i = 0; i < 14; i++) {
-      const u = i / 13;
-      const px = mix(gx0 + 10, gx1 - 10, u);
-      const peakY = gyBase - 42 - 34 * hash(i, 7);
-      const uniY = peakY + 14 + 8 * hash(i, 3);
-      g.dot(px, peakY, 4.2, P.gold, a * 0.9);
-      envPts.push([px, uniY]);
+    const a = a0 * sp5;
+    const x0 = 285;
+    // Skilled Human fast track
+    matteBar(g, [x0, 204, 210, 28], P.green, a * 0.88, {line: P.white, st: 1.2, fillAlpha: 0.82, main: true});
+    ink(g, 'Human', x0 - 16, 218, 20, a, P.green, 'right', 'anchor', 700);
+    // Desktop CUA slower track with Windows input/focus contention ticks
+    const cuaW = 425 * mix(0.45, 1, t5);
+    matteBar(g, [x0, 260, cuaW, 28], P.orange, a * 0.86, {line: P.white, st: 1.2, fillAlpha: 0.78, main: true});
+    ink(g, 'CUA', x0 - 16, 274, 20, a, P.orange, 'right', 'anchor', 700);
+    // Focus contention notches
+    for (const fx of [x0 + 165, x0 + 305]) {
+      g.line([fx, 252, fx, 296], P.coral, 2.6, a);
+      g.dot(fx, 250, 3.8, P.coral, a);
     }
-    g.path(envPts, P.purple, 2.8, a, false, false, 6 * lit);
-    ink(g, '28 Specialist Peaks', x + 486, y + 144, 20, a, P.gold, 'left', 'anchor', 700);
-    ink(g, 'Unified M4 Envelope', x + 486, y + 182, 20, a, P.purple, 'left', 'anchor', 700);
+    ink(g, 'Windows Focus Contention', x0 + 235, 306, 18, a * 0.85, P.coral, 'center', 'source');
+    ink(g, '5 · Desktop CUA Latency & Focus', 510, 348, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '桌面操作效率与焦点冲突', 510, 382, 20, a * 0.82, P.gloss);
+  }
 
-    ink(g, 'Unified M4 does not yet match every specialist peak & efficiency', x + 36, y + 248, 21, a, P.white, 'left');
-    ink(g, '合一模型暂未在全部 28 专长上同时追平单科峰值与词元效率', x + 36, y + 290, 20, a * 0.88, P.gloss, 'left');
+  // ── 6) Organic Realism & AAA Scale (Top-Right, cx=1410) ──
+  {
+    const a = a0 * sp6;
+    // Left crisp geometric hexagon (Code-driven rigid)
+    const hx = 1265;
+    const hy = 248;
+    const hexPts: XY[] = Array.from({length: 6}, (_, i) => {
+      const q = (i * Math.PI) / 3 - Math.PI / 6;
+      return [hx + 52 * Math.cos(q), hy + 52 * Math.sin(q)] as XY;
+    });
+    g.poly(hexPts, {fill: P.cyan, line: P.white, st: 1.4, a: a * 0.88, fillAlpha: 0.32, main: true});
+    ink(g, 'Rigid', hx, hy, 20, a, P.cyan, 'center', 'anchor', 700);
+
+    // Arrow toward organic flowing spline curve (AAA scale)
+    g.line([1335, hy, 1415, hy], P.gloss, 1.8, a * 0.72, true, false, true);
+
+    const ox = 1545;
+    const orgPts: XY[] = Array.from({length: 49}, (_, i) => {
+      const q = (i / 48) * 2 * Math.PI;
+      const r = 46 + 11 * Math.sin(q * 3 + f * 0.03) + 6 * Math.cos(q * 5 - f * 0.02);
+      return [ox + r * Math.cos(q), hy + r * Math.sin(q)] as XY;
+    });
+    g.path(orgPts, P.purple, 2.2, a * 0.9, true, true);
+    ink(g, 'Organic', ox, hy, 20, a, P.purple, 'center', 'anchor', 700);
+
+    ink(g, '6 · Organic Realism & AAA Scale', 1410, 348, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '有机体写实与 AAA 物理规模局限', 1410, 382, 20, a * 0.82, P.gloss);
+  }
+
+  // ── 7) Scientific Breadth & Depth Wedge (Bottom-Left, cx=510) ──
+  {
+    const a = a0 * sp7;
+    const cx = 510;
+    const cy = 626;
+    const rOut = 92;
+    const rIn = 46 * mix(0.5, 1, t7);
+    // Dashed frontier science horizon circle
+    g.path(arc(cx, cy, rOut, 0, 2 * Math.PI, 64), P.gloss, 1.4, a * 0.48, true, true);
+    // Early-stage matte blue wedge inside
+    const wPts: XY[] = [[cx, cy], ...arc(cx, cy, rIn, -Math.PI * 0.75, -Math.PI * 0.15, 24)];
+    g.poly(wPts, {fill: P.blue, line: P.white, st: 1.35, a: a * 0.9, fillAlpha: 0.78, main: true});
+    ink(g, 'Early-Stage', cx + 122, cy - 26, 20, a, P.cyan, 'left', 'anchor', 700);
+    ink(g, 'Frontier Horizon', cx + 122, cy + 12, 20, a * 0.72, P.gloss, 'left');
+
+    ink(g, '7 · Scientific Breadth & Depth', 510, 748, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '科学探索广度与深度尚处早期', 510, 782, 20, a * 0.82, P.gloss);
+  }
+
+  // ── 8) Consolidated M4 vs Individual Specialist Peaks under MOPD (Bottom-Right, cx=1410) ──
+  {
+    const a = a0 * sp8;
+    const x0 = 1175;
+    const baseY = 678;
+    const peaks = [148, 162, 138, 168, 152, 144];
+    const m4Vals = [126, 132, 128, 134, 130, 124];
+    const step = 92;
+
+    hairline(g, x0 - 16, baseY, x0 + (peaks.length - 1) * step + 28, baseY, a * 0.5, P.axis);
+    const peakPts: XY[] = [];
+    const m4Pts: XY[] = [];
+
+    for (let i = 0; i < peaks.length; i++) {
+      const x = x0 + i * step;
+      const py = baseY - peaks[i];
+      const my = baseY - m4Vals[i] * mix(0.45, 1, t8);
+      peakPts.push([x, py]);
+      m4Pts.push([x, my]);
+      hairline(g, x, py, x, baseY, a * 0.22, P.axis);
+      g.dot(x, py, 5.5, P.gold, a, true);
+      g.dot(x, my, 5.5, P.cyan, a, true);
+    }
+    g.path(peakPts, P.gold, 1.8, a * 0.85, false, true);
+    g.path(m4Pts, P.cyan, 2.4, a, true);
+
+    ink(g, '28 Specialist Peaks', 1290, 500, 20, a, P.gold, 'center', 'anchor', 700);
+    ink(g, 'Unified M4 (MOPD)', 1545, 500, 20, a, P.cyan, 'center', 'anchor', 700);
+
+    ink(g, '8 · Hero Run Scale & MOPD Conflicts', 1410, 748, 23, a, P.white, 'center', 'anchor', 700);
+    ink(g, '合一模型暂未全项追平单科峰值', 1410, 782, 20, a * 0.82, P.gloss);
   }
 }
 
-// ── 7.12 · two_part_grand_synthesis (frames=2217, holdFrames=90, stable=[1018, 1884]) ──
-// EPIC TWO-PART FINALE: Part 1 Silicon-Aware Foundation x Part 2 Continuous RL -> Unexplored Compute Regime
+// ── Scene 12: two_part_grand_synthesis (frames=2240, holdFrames=90, stable=[1029, 1904]) ──
 export function twoPartGrandSynthesis(g: Stage, b: Clock) {
   const f = b.frame;
-  const a0 = ramp(f, 0, 22);
-  g.camera(mix(1, 1.016, lin(f, 0, b.row.frames)), 0, 0, [960, 450]);
+  const a0 = ramp(f, 0, 24);
+  g.camera(mix(1, 1.015, lin(f, 0, b.row.frames)), 0, 0, [960, 460]);
 
-  sceneHeader(g, 'MiniMax-M4 · Two-Part Grand Synthesis · 全栈协同双集终章', 'Part 1 + Part 2 · pp. 1, 4, 30, 65', a0, P.gold, 56);
+  // Word-timed beats
+  const tP1 = ramp(f, 150, 48);
+  const tMsa = ramp(f, 324, 34);
+  const tPower = ramp(f, 534, 34);
+  const tScale = ramp(f, 876, 34);
 
-  // Background subtle 3D perspective compute-regime floor grid (kept comfortably inside y <= 760)
-  const camBg = makeCam3D({
-    yaw: -0.52 + 0.05 * Math.sin(f / 200),
-    pitch: 0.36,
-    dist: 6.8,
-    cx: 960,
-    cy: 490,
-    scale: 620,
-  });
-  drawGrid3D(g, camBg, {
-    xRange: [-2.6, 2.6],
-    yRange: [-1.6, 1.6],
-    z: -0.4,
-    stepX: 0.65,
-    stepY: 0.53,
-    color: P.blue,
-    borderColor: P.axis,
-    a: a0 * 0.16,
-    borderAlpha: a0 * 0.28,
-    main: false,
-  });
+  const tP2 = ramp(f, 1038, 48);
+  const tMsynth = ramp(f, 1200, 34);
+  const tMopd = ramp(f, 1356, 34);
+  const tForge = ramp(f, 1728, 34);
 
-  // ── Left Luminous Arc: Part 1 — Silicon-Aware Foundation (x=105..620) ──────
-  const p1A = a0 * mix(0.45, 1, ramp(f, 138, 36));
-  ink(g, 'Part 1 · Silicon-Aware Foundation', 355, 128, 24, p1A, P.cyan, 'center', 'anchor', 700);
-  ink(g, '上集：硬件约束下的极限底座', 355, 160, 20, p1A * 0.88, P.gloss);
+  const tRegime = ramp(f, 1848, 140); // Rising dashed trajectory into Unexplored Compute Regime
 
-  const p1Cards = [
-    {y: 196, f0: 306, title: 'MSA2 · MFlashKV', sub: 'HBM Wall · 突破显存墙', col: P.cyan},
-    {y: 344, f0: 522, title: 'MagiSparse · AFD', sub: 'Heterogeneous Chips · 异构调度', col: P.blue},
-    {y: 492, f0: 630, title: 'Fast MegaEngine', sub: 'Power Wall · 功耗墙极限', col: P.lightCyan},
-    {y: 640, f0: 858, title: '24K → 1M Context', sub: 'Sparse Scaling · 百万上下文', col: P.gold},
-  ] as const;
+  // Spotlight envelopes: Part 1 -> Part 2 -> Unified Finale
+  const leftSpot = spotlight(1 - 0.55 * tP2 + 0.55 * tRegime, 0.36);
+  const rightSpot = spotlight(tP2, 0.3);
 
-  p1Cards.forEach((c, idx) => {
-    const cl = ramp(f, c.f0, 32);
-    const ca = p1A * mix(0.35, 1, cl);
-    glassPanel(g, [105, c.y, 492, 114], c.col, ca, {fillAlpha: 0.28, glow: 8 * cl, main: true});
-    g.data([105, c.y, 6, 114], c.col, ca, 6 * cl);
-    ink(g, c.title, 136, c.y + 40, 25, ca, P.white, 'left', 'anchor', 700);
-    ink(g, c.sub, 136, c.y + 80, 20, ca * 0.92, c.col, 'left');
+  const cx = 960;
+  const cy = 535;
 
-    const lane = bezPts([597, c.y + 57], [690, c.y + 57], [730, 446 + (idx - 1.5) * 44], [830, 446 + (idx - 1.5) * 44], 26);
-    g.path(trace(lane, cl), c.col, 2.4, ca * 0.82, false, false, 8 * cl);
-    stream(g, f, c.f0 + 18, lane, 95 + idx * 10, 2, c.col, ca * 0.9, 5);
-  });
+  // ── Left Sweeping Arc: Part 1 · Silicon-Aware Foundation ──
+  const leftArc = bezPts([200, 742], [290, 420], [540, 460], [cx - 148, cy], 56);
+  {
+    const a = a0 * leftSpot;
+    const drawn = trace(leftArc, mix(0.25, 1, tP1));
+    if (drawn.length >= 2) {
+      g.path(drawn, P.cyan, 3.2, a, true);
+    }
+    if (tP1 > 0.3) {
+      stream(g, f, 240, leftArc, 130, 3, P.cyan, a * 0.9, 4.6);
+    }
+    ink(g, 'Part 1 · Silicon-Aware Foundation', 390, 290, 24, a * mix(0.4, 1, tP1), P.cyan, 'center', 'anchor', 700);
+    ink(g, '硬件约束下的极限底座', 390, 322, 20, a * 0.82, P.gloss);
 
-  // ── Right Luminous Arc: Part 2 — Continuous RL Scaling (x=1323..1815) ──────
-  const p2Lit = ramp(f, 978, 36);
-  const p2A = a0 * mix(0.35, 1, p2Lit);
-  ink(g, 'Part 2 · Continuous RL Scaling', 1565, 128, 24, p2A, P.purple, 'center', 'anchor', 700);
-  ink(g, '下集：21% 算力的持续 RL 飞轮', 1565, 160, 20, p2A * 0.88, P.gloss);
-
-  const p2Cards = [
-    {y: 196, f0: 1170, title: 'MSynth · Mill', sub: 'Verifiable Tasks · 可验证合成', col: P.purple},
-    {y: 344, f0: 1326, title: '28 Specialists', sub: 'Domain RL · 28 领域专家', col: P.green},
-    {y: 492, f0: 1458, title: 'Stabilized MOPD', sub: '21% RL Compute · 多师合一', col: P.gold},
-    {y: 640, f0: 1704, title: 'Forge · MSA Silicon', sub: 'Diverse Clusters + 7 nm FPGA', col: P.orange},
-  ] as const;
-
-  p2Cards.forEach((c, idx) => {
-    const cl = ramp(f, c.f0, 32);
-    const ca = p2A * mix(0.32, 1, cl);
-    glassPanel(g, [1323, c.y, 492, 114], c.col, ca, {fillAlpha: 0.28, glow: 8 * cl, main: true});
-    g.data([1809, c.y, 6, 114], c.col, ca, 6 * cl);
-    ink(g, c.title, 1352, c.y + 40, 25, ca, P.white, 'left', 'anchor', 700);
-    ink(g, c.sub, 1352, c.y + 80, 20, ca * 0.92, c.col, 'left');
-
-    const lane = bezPts([1323, c.y + 57], [1230, c.y + 57], [1190, 446 + (idx - 1.5) * 44], [1090, 446 + (idx - 1.5) * 44], 26);
-    g.path(trace(lane, cl), c.col, 2.4, ca * 0.82, false, false, 8 * cl);
-    stream(g, f, c.f0 + 18, lane, 95 + idx * 10, 2, c.col, ca * 0.9, 5);
-  });
-
-  // ── Center Hero Core: MiniMax-M4 (cx=960, cy=446) ──────────────────────────
-  const coreLit = ramp(f, 1818, 48);
-  const cx = 960, cy = 446;
-  // Counter-rotating orbital glow rings
-  const rot = cycle(f, 320) * 2 * Math.PI;
-  g.path(arc(cx, cy, 148, rot, rot + 1.45, 32), P.cyan, 2.2, a0 * 0.65, false, false, 10);
-  g.path(arc(cx, cy, 148, rot + Math.PI, rot + Math.PI + 1.45, 32), P.purple, 2.2, a0 * 0.65, false, false, 10);
-  g.path(arc(cx, cy, 166, -rot * 0.7, -rot * 0.7 + 1.1, 28), P.gold, 2.4, a0 * mix(0.35, 0.9, coreLit), false, false, 12 * coreLit);
-
-  // Main golden dial core
-  const dialT = mix(0.28, 1, lin(f, 0, 2000));
-  dial(g, cx, cy, 122, dialT, P.gold, a0, mix(0.55, 1, coreLit), 1.0);
-  ink(g, 'MiniMax-M4', cx, cy - 30, 34, a0, P.gold, 'center', 'anchor', 700);
-  ink(g, '2.74T · 66B · 1M', cx, cy + 16, 22, a0, P.lightCyan, 'center', 'number', 700);
-  ink(g, 'Open Intelligence', cx, cy + 54, 20, a0 * 0.9, P.white);
-
-  // ── Ascending Golden Trajectory into Unexplored Compute Regime (y=120..780) ─
-  const regLit = ramp(f, 1944, 60);
-  const trajPts = bezPts([680, 742], [810, 620], [1070, 320], [1264, 152], 40);
-  const drawnTraj = trace(trajPts, mix(0.12, 1, regLit));
-  if (drawnTraj.length >= 2) {
-    g.path(drawnTraj, P.gold, 4.2, a0 * mix(0.25, 1, regLit), false, false, 16 * regLit);
-    const tip = drawnTraj[drawnTraj.length - 1];
-    const prev = drawnTraj[drawnTraj.length - 2];
-    arrowHead(g, tip, tip[0] - prev[0], tip[1] - prev[1], P.gold, a0 * regLit, 14);
-    g.dot(tip[0], tip[1], 8, P.gold, a0 * regLit, false, 16 * regLit);
-    g.dot(tip[0], tip[1], 3.5, P.white, a0 * regLit);
+    const leftNodes = [
+      {u: 0.14, t: tMsa, label: 'MSA2 · MFlashKV', sub: 'HBM Wall', ox: -16, oy: 44, align: 'left' as const},
+      {u: 0.50, t: tPower, label: 'MagiSparse · AFD · MegaEngine', sub: 'Power Wall', ox: -12, oy: -48, align: 'center' as const},
+      {u: 0.80, t: tScale, label: '24K → 1M Sparse', sub: 'Context Scaling', ox: -22, oy: 52, align: 'center' as const},
+    ];
+    for (const nd of leftNodes) {
+      const pt = trace(leftArc, nd.u);
+      const [nx, ny] = pt[pt.length - 1];
+      const na = a * mix(0.32, 1, nd.t);
+      g.dot(nx, ny, 7, P.cyan, na, true);
+      g.dot(nx, ny, 2.8, P.white, na);
+      ink(g, nd.label, nx + nd.ox, ny + nd.oy, 20, na, P.white, nd.align, 'anchor', 700);
+      ink(g, nd.sub, nx + nd.ox, ny + nd.oy + 28, 20, na * 0.78, P.lightCyan, nd.align);
+    }
   }
-  // Subtle starfield constellation near the Unexplored Compute Regime upper center-right
-  for (let i = 0; i < 14; i++) {
-    const sx = mix(710, 1230, hash(i, 11));
-    const sy = mix(118, 240, hash(i, 23));
-    const tw = 0.5 + 0.5 * Math.sin(f / 22 + i * 1.7);
-    g.dot(sx, sy, mix(1.8, 3.6, tw), i % 3 === 0 ? P.gold : P.lightCyan, a0 * regLit * mix(0.35, 0.9, tw));
-  }
-  tagPill(g, [752, 194, 416, 46], 'Unexplored Compute Regime', P.gold, a0 * regLit, {
-    size: 22, textColor: P.gold, glow: 12 * regLit,
-  });
 
-  // ── Bottom Closing Inscription (strictly y <= 848) ─────────────────────────
-  g.line([105, 796, 1815, 796], P.axis, 1.2, a0 * 0.45);
-  g.line([105, 796, mix(105, 1815, lin(f, 0, b.row.frames)), 796], P.gold, 2.4, a0 * 0.9, false, false, false, 8);
+  // ── Right Sweeping Arc: Part 2 · Continuous RL Scaling ──
+  const rightArc = bezPts([1720, 742], [1630, 420], [1380, 460], [cx + 148, cy], 56);
+  {
+    const a = a0 * rightSpot;
+    const drawn = trace(rightArc, mix(0.22, 1, tP2));
+    if (drawn.length >= 2) {
+      g.path(drawn, P.gold, 3.2, a, true);
+    }
+    if (tP2 > 0.3) {
+      stream(g, f, 1080, rightArc, 130, 3, P.gold, a * 0.9, 4.6);
+    }
+    ink(g, 'Part 2 · Continuous RL Engine', 1530, 290, 24, a * mix(0.35, 1, tP2), P.gold, 'center', 'anchor', 700);
+    ink(g, '21% 算力的持续 RL 飞轮', 1530, 322, 20, a * 0.82, P.gloss);
+
+    const rightNodes = [
+      {u: 0.14, t: tMsynth, label: 'MSynth · Mill', sub: 'Verifiable Tasks', ox: 16, oy: 44, align: 'right' as const},
+      {u: 0.50, t: tMopd, label: '28 Specialists · MOPD', sub: '21% RL Compute', ox: 12, oy: -48, align: 'center' as const},
+      {u: 0.80, t: tForge, label: 'Forge · MSA Chip', sub: 'End-to-End Co-Design', ox: 22, oy: 52, align: 'center' as const},
+    ];
+    for (const nd of rightNodes) {
+      const pt = trace(rightArc, nd.u);
+      const [nx, ny] = pt[pt.length - 1];
+      const na = a * mix(0.32, 1, nd.t);
+      g.dot(nx, ny, 7, P.gold, na, true);
+      g.dot(nx, ny, 2.8, P.white, na);
+      ink(g, nd.label, nx + nd.ox, ny + nd.oy, 20, na, P.white, nd.align, 'anchor', 700);
+      ink(g, nd.sub, nx + nd.ox, ny + nd.oy + 28, 20, na * 0.78, P.gold, nd.align);
+    }
+  }
+
+  // ── Center Crisp White-Bordered MiniMax-M4 Emblem (ZERO glow!) ──
+  {
+    const ew = 284;
+    const eh = 122;
+    const ex = cx - ew / 2;
+    const ey = cy - eh / 2;
+    // Matte pure black core + crisp 2px white border + thin inner gold hairline
+    g.poly(
+      [
+        [ex, ey],
+        [ex + ew, ey],
+        [ex + ew, ey + eh],
+        [ex, ey + eh],
+      ],
+      {fill: P.bg, line: P.white, st: 2.2, a: a0, fillAlpha: 1, main: true},
+    );
+    surround(g, [ex + 7, ey + 7, ew - 14, eh - 14], P.gold, a0 * mix(0.45, 0.95, tRegime), 1.2);
+    ink(g, 'MiniMax-M4', cx, cy - 16, 34, a0, P.white, 'center', 'anchor', 700);
+    ink(g, '2.74T · 66B · 1M', cx, cy + 28, 23, a0, P.gold, 'center', 'number', 700);
+  }
+
+  // ── Rising Dashed Trajectory into the Unexplored Compute Regime ──
+  {
+    const solidCurve = bezPts([cx, cy - 61], [cx + 25, 340], [cx + 150, 260], [cx + 290, 212], 32);
+    const dashedCurve = bezPts([cx + 290, 212], [cx + 435, 162], [cx + 585, 134], [cx + 735, 118], 36);
+
+    const ra = a0 * mix(0.18, 1, tRegime);
+    const sDrawn = trace(solidCurve, clamp(tRegime * 1.8));
+    if (sDrawn.length >= 2) {
+      g.path(sDrawn, P.gold, 2.8, ra, true);
+    }
+    const dProgress = clamp((tRegime - 0.35) / 0.65);
+    const dDrawn = trace(dashedCurve, mix(0.12, 1, dProgress));
+    if (dDrawn.length >= 2) {
+      g.path(dDrawn, P.gold, 2.6, ra, true, true);
+      if (dProgress > 0.2) {
+        const tip = dDrawn[dDrawn.length - 1];
+        const prev = dDrawn[dDrawn.length - 2];
+        arrowHead(g, tip, tip[0] - prev[0], tip[1] - prev[1], P.gold, ra, 11);
+      }
+    }
+    // Clean coordinate horizon hairlines hinting at the compute frontier
+    hairline(g, cx + 290, 212, cx + 740, 212, a0 * tRegime * 0.24, P.axis, true);
+    ink(g, 'Unexplored Compute Regime', cx + 490, 82, 26, a0 * mix(0.2, 1, tRegime), P.gold, 'center', 'anchor', 700);
+    ink(g, '迈向未探索算力前沿', cx + 490, 116, 21, a0 * mix(0.18, 0.88, tRegime), P.white);
+  }
+
+  // Quiet bottom synthesis line (well above y=890 subtitle safety zone)
   ink(
     g,
-    'End-to-End Co-Design · 硬件约束下的全栈协同，迈向未探索算力前沿',
-    960,
-    834,
-    24,
-    a0 * mix(0.55, 1, coreLit),
-    P.gold,
-    'center',
-    'anchor',
-    700,
+    'End-to-End Co-Design under Real Compute Constraints',
+    cx,
+    826,
+    22,
+    a0 * mix(0.28, 0.92, tRegime),
+    P.gloss,
   );
+  // Keep fmt referenced cleanly if needed
+  void fmt;
 }

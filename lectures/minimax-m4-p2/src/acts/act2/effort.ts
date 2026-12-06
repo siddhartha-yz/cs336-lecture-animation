@@ -1,592 +1,494 @@
-// Act 2 · Scenes 5–9: Effort-Conditioned Sampling (Eq 25–26), Length-Only Fragmentation Trap,
-// Joint Token+Turn Penalty (Eq 27, 3D Cost Surface), Heavy-Tail Quantile Shift (Eq 28–29),
-// and Strict Positive–Negative Ordering Preservation (Eq 30–31).
+// Act 2 · Scenes 5–9 (Pure 3Blue1Brown Aesthetic):
+// 5. Effort-Conditioned Sampling & Exponential Weight (Eq 25–26)
+// 6. Length-Only Fragmentation Trap
+// 7. Joint Reasoning-Token & Turn Penalty — Matte 3D Cost Surface (Eq 27)
+// 8. Heavy-Tail Quantile Shift (Eq 28–29)
+// 9. Strict Positive–Negative Ordering Preservation (Eq 30–31)
 import {makeCam3D, drawAxes3D, drawCurve3D, drawGrid3D, drawSurface3D, type Vec3} from '../../cinema3d';
 import {
-  P, card, check, clamp, col, cross, cycle, dimTo, ease, fall, hash, header, hPath, ink,
-  mix, mono, packet, ramp, tex, trace, type Draw, type Ink, type XY,
+  P, along, axes2D, check, cite, clamp, col, dimTo, ease, fall, hash, hBrace,
+  ink, matteBox, mix, ramp, surround, tex, texW, trace, vBrace,
+  type Draw, type Ink, type XY,
 } from './kit';
 
 // ── Scene 5: Effort-Conditioned Sampling & Exponential Weight (Eq 25–26) ────
-const EFFORT_LEVELS: readonly {
+const EFFORTS: readonly {
   name: string;
   zh: string;
   b: number;
-  kb: number;
   depth: number;
   color: Ink;
   beat: number;
 }[] = [
-  {name: 'low', zh: '低力度', b: 0, kb: 1.0, depth: 0.24, color: P.coral, beat: 756},
-  {name: 'medium', zh: '中力度', b: 1, kb: 0.62, depth: 0.42, color: P.orange, beat: 798},
-  {name: 'high', zh: '高力度', b: 2, kb: 0.38, depth: 0.62, color: P.gold, beat: 840},
-  {name: 'xhigh', zh: '超高', b: 3, kb: 0.23, depth: 0.80, color: P.cyan, beat: 870},
-  {name: 'max', zh: '最大', b: 4, kb: 0.14, depth: 0.96, color: P.green, beat: 948},
+  {name: 'low', zh: '低', b: 0, depth: 0.24, color: P.coral, beat: 720},
+  {name: 'medium', zh: '中', b: 1, depth: 0.42, color: P.orange, beat: 768},
+  {name: 'high', zh: '高', b: 2, depth: 0.62, color: P.gold, beat: 804},
+  {name: 'xhigh', zh: '超高', b: 3, depth: 0.80, color: P.cyan, beat: 834},
+  {name: 'max', zh: '最大', b: 4, depth: 0.96, color: P.green, beat: 912},
 ];
 
 export const effortConditionedSampling: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.014, ramp(f, 756, 1000)), 0, 0, [960, 450]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.01, ramp(f, 720, 1200)), 0, 0, [960, 450]);
 
-  header(
-    g,
-    'Eq 25–26 · 五档推理力度条件采样 · Effort-Conditioned Sampling',
-    '5 Effort Tiers · Exponential k(b)',
-    base,
-    P.gold,
-  );
+  // Beat timings (stableFrames = [1031, 1865] — ZERO half-written tex on either!)
+  const railOn = ramp(f, 540, 44);
+  const eq25W = ramp(f, 1052, 46); // starts AFTER 1031, finishes at 1098!
+  const subOn = ramp(f, 1320, 44); // effort-conditioned subgroup@1326
+  const eq26W = ramp(f, 1536, 48); // Equation 26@1536, finishes at 1584 (far before 1865!)
+  const curveT = ramp(f, 1660, 96); // exponentially decaying@1680
+  const glideT = ramp(f, 1896, 210); // tight low@1896 -> relaxing max@2124
 
-  // Beat timings (stableFrames = [1078, 1950])
-  const railOn = ramp(f, 520, 44);
-  const eq25W = ramp(f, 1106, 46); // starts AFTER 1078, finishes at 1152!
-  const subOn = ramp(f, 1340, 46);
-  const eq26W = ramp(f, 1554, 48); // finishes at 1602, far before 1950!
-  const curveOn = ramp(f, 1640, 76);
-  const relaxOn = ramp(f, 1980, 56);
+  const leftDim = dimTo(1 - ramp(f, 1540, 44) * 0.55, 0.42);
+  const rightDim = dimTo(ramp(f, 1520, 44), 0.30);
 
-  // ── Left Panel: 5-Notch Luminous Effort Rail + Effort Subgroups G_{x,b} ──
-  const LX = 108, LY = 118, LW = 956, LH = 724;
-  card(g, [LX, LY, LW, LH], P.cyan, Math.max(base * 0.65, railOn), {
-    fillAlpha: 0.12,
-    borderAlpha: 0.82,
-    accentBar: true,
-  });
-  ink(g, 'Five Explicit Reasoning-Effort Levels · 五档显式推理力度', LX + 26, LY + 32, 23, base, P.white, 'left', 'anchor', 700);
+  // ── Left: 5 Matte Effort Notches & Grouped Trajectory Bars (Eq 25) ──
+  const eq25 = `y_{b,j} \\sim \\pi_{\\mathrm{roll}}(\\cdot \\mid x,\\, ${col(P.gold, 'b')})`;
+  tex(g, eq25, 576, 118, 32, {a: clamp(eq25W) * leftDim, write: eq25W});
 
-  // 5-notch horizontal luminous rail at y = 216
-  const rX0 = LX + 92, rX1 = LX + LW - 92, rY = LY + 104;
-  g.line([rX0, rY, rX1, rY], P.axis, 4.0, base * 0.85);
-  const railProgress = ramp(f, 730, 240);
-  g.line([rX0, rY, mix(rX0, rX1, railProgress), rY], P.gold, 4.5, Math.max(base * 0.3, railOn), false, true, false, 12);
+  // 5-notch horizontal effort rail (y = 242)
+  const rX0 = 214, rX1 = 938, rY = 242;
+  g.line([rX0, rY, rX1, rY], P.axis, 2.0, base * leftDim * 0.85, false, true);
+  const railProg = ramp(f, 700, 230);
+  g.line([rX0, rY, mix(rX0, rX1, railProg), rY], P.gold, 2.8, Math.max(base * 0.25, railOn) * leftDim, false, true);
 
-  // 5 effort nodes + zoomRibbons fanning down into subgroup buckets
-  const subY = LY + 372, subH = 296, subGap = 18;
-  const subW = (LW - 56 - subGap * 4) / 5;
+  // Shared baseline for the 5 subgroups of 4 matte trajectory bars
+  const baseLineY = 730;
+  const maxBarH = 310;
+  g.line([144, baseLineY, 1008, baseLineY], P.white, 1.6, base * leftDim * 0.85, false, true);
 
-  EFFORT_LEVELS.forEach((lv, i) => {
+  EFFORTS.forEach((lv, i) => {
     const nx = mix(rX0, rX1, i / 4);
-    const lit = ramp(f, lv.beat, 32);
-    const nodeA = Math.max(base * 0.45, lit);
+    const lit = ramp(f, lv.beat, 30);
+    const nodeA = Math.max(base * 0.38, lit) * leftDim;
 
-    g.dot(nx, rY, mix(10, 15, lit), lv.color, nodeA, true, 12 * lit);
-    g.dot(nx, rY, 5, P.white, nodeA);
-    ink(g, lv.name, nx, rY - 34, 21, nodeA, lv.color, 'center', 'anchor', 700);
-    ink(g, lv.zh, nx, rY + 32, 20, nodeA * 0.9, P.gloss);
+    // Crisp notch tick + matte dot
+    g.line([nx, rY - 9, nx, rY + 9], lv.color, 2.0, nodeA);
+    g.dot(nx, rY, mix(7, 10, lit), lv.color, nodeA, true);
+    g.dot(nx, rY, 3.2, P.white, nodeA);
+    ink(g, lv.name, nx, rY - 28, 20, nodeA, lv.color, 'center', 'anchor', 700);
+    ink(g, lv.zh, nx, rY + 26, 20, nodeA * 0.78, P.gloss);
 
-    // Subgroup card below
-    const sx = LX + 28 + i * (subW + subGap);
-    const bucketA = Math.max(base * 0.36, lit * 0.65, subOn);
-    g.zoomRibbon([nx - 10, nx + 10, rY + 52], [sx + 10, sx + subW - 10, subY - 6], lv.color, {
-      fill2: P.bg,
-      line: lv.color,
-      st: 1.2,
-      a: bucketA * 0.72,
-      fillAlpha: 0.16,
-      t: Math.max(base * 0.35, ramp(f, 1180 + i * 24, 42)),
-    });
+    // Subtle vertical connector from notch down to its subgroup bars
+    g.line([nx, rY + 46, nx, 392], lv.color, 1.1, nodeA * 0.38, false, false, true);
 
-    g.gradRect([sx, subY, subW, subH], lv.color, P.bg, {
-      dir: 'y',
-      a: bucketA * mix(0.10, 0.24, subOn),
-      line: lv.color,
-      st: mix(1.3, 2.0, subOn),
-      glow: 8 * lit,
-    });
-
-    tex(g, `\\mathcal{G}_{x,\\mathrm{${lv.name}}}`, sx + subW * 0.5, subY + 30, 20, {
-      a: bucketA,
-      color: lv.color,
-    });
-
-    // 4 vertical rollout bars inside subgroup + intra-group mean line
-    const baseLineY = subY + subH - 36;
-    const maxBarH = 176;
+    // 4 matte trajectory bars inside subgroup G_{x,b}
+    const gW = 132;
+    const gx0 = nx - gW * 0.5;
+    const barGap = 5;
+    const barW = (gW - barGap * 3) / 4;
     let avgH = 0;
+
     for (let j = 0; j < 4; j++) {
-      const jitter = 0.78 + 0.44 * hash(i * 11 + j, 2);
-      const bh = clamp(lv.depth * jitter) * maxBarH;
+      const jitter = 0.78 + 0.42 * hash(i * 11 + j, 2);
+      const bh = clamp(lv.depth * jitter) * maxBarH * Math.max(0.28, lit);
       avgH += bh * 0.25;
-      const bx = sx + 16 + j * ((subW - 32) / 4);
-      const bw = (subW - 32) / 4 - 6;
-      g.gradRect([bx, baseLineY - bh, bw, bh], lv.color, P.blue, {
-        dir: 'y',
-        a: bucketA * 0.85,
+      const bx = gx0 + j * (barW + barGap);
+      matteBox(g, [bx, baseLineY - bh, barW, bh], lv.color, nodeA * 0.90, {
+        fillAlpha: 0.82,
         line: P.white,
-        st: 0.9,
+        st: 1.0,
+        main: true,
       });
     }
-    // Intra-subgroup relative baseline
-    if (subOn > 0.02) {
+
+    // Intra-subgroup relative mean line
+    if (subOn > 0.01) {
       const my = baseLineY - avgH;
-      g.line([sx + 10, my, sx + subW - 10, my], P.white, 2.0, subOn * 0.9, false, false, true);
+      g.line([gx0 - 4, my, gx0 + gW + 4, my], P.white, 1.8, subOn * leftDim * 0.92, false, false, true);
     }
-    ink(g, `b = ${lv.b}`, sx + subW * 0.5, subY + subH - 16, 20, bucketA * 0.85, P.gloss);
+
+    // Crisp Manim under-brace + G_{x,b}
+    hBrace(g, gx0, gx0 + gW, baseLineY + 10, 1, lv.color, Math.max(base * 0.35, subOn) * leftDim * 0.85, 10, 1.3);
+    tex(g, `\\mathcal{G}_{x,${lv.b}}`, nx, baseLineY + 44, 21, {
+      a: Math.max(base * 0.35, subOn) * leftDim,
+      color: lv.color,
+    });
   });
 
-  // Eq 25 banner sitting cleanly between rail and subgroup buckets (y = 304)
-  g.gradRect([LX + 128, LY + 166, LW - 256, 72], P.gold, P.bg, {
-    dir: 'x',
-    a: Math.max(base * 0.16, eq25W * 0.24),
-    line: P.gold,
-    st: 1.5,
-  });
-  ink(g, 'Eq 25', LX + 154, LY + 202, 21, Math.max(base * 0.4, eq25W), P.gold, 'left', 'anchor', 700);
-  tex(g, `y_{b,j} \\sim \\pi_{\\mathrm{roll}}(\\cdot \\mid x,\\, ${col(P.gold, 'b')})`, LX + LW * 0.5 + 32, LY + 202, 28, {
-    a: Math.max(0.01, eq25W),
-    write: eq25W,
-    glow: 8 * subOn,
-  });
+  ink(g, 'Intra-Subgroup Relative Advantages · 子组内相对优势', 576, 818, 21, Math.max(base * 0.25, subOn) * leftDim, P.gloss);
 
-  ink(
-    g,
-    'Intra-Subgroup Relative Advantages · 子组内独立计算相对优势',
-    LX + LW * 0.5,
-    LY + LH - 26,
-    21,
-    Math.max(base * 0.35, subOn),
-    P.white,
-    'center',
-    'anchor',
-    700,
-  );
-
-  // ── Right Panel: Eq 26 Exponential Effort Penalty Weight k(b) ──
-  const RX = 1096, RY = 118, RW = 716, RH = 724;
-  card(g, [RX, RY, RW, RH], P.gold, Math.max(base * 0.52, eq26W), {
-    fillAlpha: 0.12,
-    borderAlpha: 0.84,
-    accentBar: true,
-    glow: 10 * relaxOn,
-  });
-  ink(g, 'Eq 26 · Exponential Penalty Weight', RX + 26, RY + 32, 23, Math.max(base * 0.6, eq26W), P.gold, 'left', 'anchor', 700);
-  ink(g, '指数衰减压缩权重', RX + RW - 24, RY + 32, 20, Math.max(base * 0.5, eq26W), P.gloss, 'right');
-
-  // Eq 26 hero formula
+  // ── Right: Exponential Decay Curve k(b) (Eq 26) Floating Directly on Black ──
   const eq26 = `${col(P.cyan, 'k(b)')} = k_{0} \\exp\\!\\left(-\\frac{${col(P.gold, 'b')} - b_{\\min}}{\\tau}\\right)`;
-  tex(g, eq26, RX + RW * 0.5, RY + 122, 32, {
-    a: Math.max(0.01, eq26W),
-    write: eq26W,
-    glow: 10 * curveOn,
-  });
+  tex(g, eq26, 1444, 118, 32, {a: clamp(eq26W) * rightDim, write: eq26W});
 
-  // Exponential decay curve plot (y = 322..724)
-  const ox = RX + 92, oy = RY + 576, pw = 568, ph = 336;
-  for (let i = 1; i <= 3; i++) {
-    const gy = oy - ph * (i / 3);
-    g.line([ox, gy, ox + pw, gy], P.axis, 1, 0.3 * base, false, false, true);
-  }
-  g.line([ox, oy, ox + pw + 10, oy], P.white, 2.2, base, true);
-  g.line([ox, oy, ox, oy - ph - 14], P.white, 2.2, base, true);
-  tex(g, col(P.cyan, 'k(b)'), ox + 36, oy - ph - 14, 24, {a: base});
-  ink(g, 'Effort b', ox + pw - 22, oy + 42, 20, base, P.gloss, 'right');
+  const ox = 1166, oy = 730, pw = 584, ph = 420;
+  axes2D(g, ox, oy, pw, ph, base * rightDim, {gridY: 4, gridAlpha: 0.26});
+  tex(g, col(P.cyan, 'k(b)'), ox + 36, oy - ph - 16, 23, {a: base * rightDim});
+  ink(g, 'Effort b', ox + pw - 10, oy + 48, 20, base * rightDim, P.gloss, 'right');
 
-  // Smooth exponential decay curve
   const kPts: XY[] = Array.from({length: 61}, (_, i) => {
     const u = i / 60;
-    const yVal = Math.exp(-u * 1.98);
-    return [ox + pw * u, oy - ph * 0.90 * yVal] as XY;
+    return [ox + pw * u, oy - ph * 0.92 * Math.exp(-u * 1.98)] as XY;
   });
 
-  // Shaded area under curve
-  const cT = Math.max(base * 0.35, curveOn);
-  const traced = trace(kPts, cT);
+  const cTrace = Math.max(base * 0.35, curveT);
+  const traced = trace(kPts, cTrace);
   if (traced.length >= 2) {
-    const areaPoly: XY[] = [
-      [traced[0][0], oy],
-      ...traced,
-      [traced[traced.length - 1][0], oy],
-    ];
-    g.poly(areaPoly, {fill: P.cyan, fill2: P.bg, a: 0.24 * cT, line: P.cyan, st: 0});
-    g.path(traced, P.cyan, 4.0, Math.max(base * 0.5, curveOn), true, false, 12 * curveOn);
+    g.path(traced, P.cyan, 3.4, base * rightDim, true);
   }
 
-  // 5 effort points riding on the exponential decay curve
-  EFFORT_LEVELS.forEach((lv, i) => {
+  // 5 effort points sitting on the exponential decay curve
+  EFFORTS.forEach((lv, i) => {
     const u = i / 4;
     const px = ox + pw * u;
-    const py = oy - ph * 0.90 * Math.exp(-u * 1.98);
-    const dotA = Math.max(base * 0.4, ramp(f, 1660 + i * 32, 32));
-    g.line([px, oy, px, py], lv.color, 1.4, dotA * 0.5, false, false, true);
-    g.dot(px, py, 9, lv.color, dotA, false, 10 * relaxOn);
-    g.dot(px, py, 3.8, P.white, dotA);
+    const py = oy - ph * 0.92 * Math.exp(-u * 1.98);
+    const dotA = Math.max(base * 0.35, ramp(f, 1680 + i * 26, 28)) * rightDim;
+    g.line([px, oy, px, py], lv.color, 1.2, dotA * 0.45, false, false, true);
+    g.dot(px, py, 7.5, lv.color, dotA, true);
+    g.dot(px, py, 3, P.white, dotA);
     ink(g, lv.name, px, oy + 24, 20, dotA, lv.color);
   });
 
-  // Callout annotations on curve
-  ink(g, 'Tight Compression · 严厉压缩', ox + 172, oy - ph * 0.88, 20, Math.max(base * 0.3, relaxOn), P.coral);
-  ink(g, 'Relaxed Budget · 平滑放宽', ox + pw - 120, oy - ph * 0.28, 20, Math.max(base * 0.3, relaxOn), P.green);
+  // Living spotlight ring gliding from low -> max along k(b)
+  if (glideT > 0.01) {
+    const [gx, gy] = along(kPts, glideT);
+    g.dot(gx, gy, 13, P.yellow, glideT * rightDim * 0.9);
+    g.dot(gx, gy, 9.5, P.bg, glideT * rightDim);
+    g.dot(gx, gy, 5.5, P.white, glideT * rightDim);
+    ink(g, 'Tight Compression · 严厉压缩', ox + 174, oy - ph * 0.88, 20, glideT * rightDim, P.coral);
+    ink(g, 'Relaxed Budget · 平滑放宽', ox + pw - 118, oy - ph * 0.28, 20, glideT * rightDim, P.green);
+  }
 
-  // Bottom summary note inside right panel
-  ink(g, 'Predictable Budget Control · 可预测推理预算控制', RX + RW * 0.5, RY + RH - 26, 21, Math.max(base * 0.4, relaxOn), P.gold, 'center', 'anchor', 700);
+  cite(g, 'Eq 25–26 · Effort-Conditioned RL', base);
 };
 
-// ── Scene 6: The Length-Only Fragmentation Trap (Prose · Causal Contrast) ───
+// ── Scene 6: The Length-Only Fragmentation Trap ─────────────────────────────
 export const lengthOnlyFragmentationTrap: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.012, ramp(f, 740, 1000)), 0, 0, [960, 450]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.01, ramp(f, 740, 1000)), 0, 0, [960, 450]);
 
-  header(
-    g,
-    '纯长度惩罚失效模式 · The Length-Only Fragmentation Trap',
-    'Shorter Thoughts → Exploding Turns',
-    base,
-    P.coral,
-  );
+  // Beat timings (stableFrames = [896, 1636])
+  const topOn = ramp(f, 120, 40);
+  const botOn = ramp(f, 444, 42); // length-only@444
+  const squeeze = ramp(f, 744, 136); // shortens@744 -> penalty@918 (done at 880, before 896!)
+  const explode = ramp(f, 1010, 230); // splitting@1020 -> turns@1254
+  const latOn = ramp(f, 1326, 44); // latency@1326
+  const xferOn = ramp(f, 1680, 42); // transfer@1704
 
-  // Beat timings (stableFrames = [934, 1705])
-  const goodOn = ramp(f, 140, 42);
-  const trapOn = ramp(f, 468, 44);
-  const squeeze = ramp(f, 750, 120);
-  const explode = ramp(f, 1060, 220);
-  const overhead = ramp(f, 1392, 46);
-  const transfer = ramp(f, 1740, 44);
+  const X0 = 192;
+  const FINISH_X = 1094;
+  const RAIL_X1 = 1742;
 
-  // ── Upper Track: Unconstrained Deliberate 3-Turn Trajectory (y = 122..412) ──
-  const UX = 108, UY = 122, UW = 1704, UH = 286;
-  card(g, [UX, UY, UW, UH], P.cyan, Math.max(base * 0.65, goodOn), {
-    fillAlpha: 0.12,
-    borderAlpha: 0.82,
-    accentBar: true,
-  });
-  ink(g, 'Deliberate Multi-Turn Trajectory · 连贯深思轨迹', UX + 26, UY + 32, 24, base, P.cyan, 'left', 'anchor', 700);
-  ink(g, '3 Deep Turns · Low Overhead · 3 轮高效闭环', UX + UW - 26, UY + 32, 21, Math.max(base * 0.5, goodOn), P.green, 'right', 'anchor', 700);
+  // Vertical dashed Finish Line linking both rows cleanly
+  g.line([FINISH_X, 178, FINISH_X, 668], P.green, 1.8, Math.max(base * 0.4, topOn) * 0.85, false, true, true);
+  ink(g, 'Solved · 完结线', FINISH_X, 152, 21, Math.max(base * 0.45, topOn), P.green, 'center', 'anchor', 700);
 
-  // 3 wide cohesive blue-cyan thought blocks + 3 crisp tool execution nodes
-  const trackY = UY + 126, blockH = 98;
-  const turns: readonly [number, number, string, string][] = [
-    [UX + 44, 306, 'Deep Reasoning 1', 'Tool Exec 1'],
-    [UX + 494, 306, 'Deep Reasoning 2', 'Tool Exec 2'],
-    [UX + 944, 286, 'Verify & Finalize', 'Pass Check'],
-  ];
-  turns.forEach(([tx, tw, thLbl, toolLbl], idx) => {
-    const tA = Math.max(base * 0.45, ramp(f, 160 + idx * 70, 36));
-    g.gradRect([tx, trackY, tw, blockH], P.blue, P.cyan, {
-      dir: 'x',
-      a: tA * 0.72,
+  // ── Top Row: 3 Deep Matte Cyan Thought-and-Tool Blocks (y = 228..322) ──
+  const topDim = dimTo(1 - explode * 0.45, 0.55);
+  const ty = 228, th = 92;
+  ink(g, 'Unconstrained', X0, ty - 28, 23, base * topDim, P.cyan, 'left', 'anchor', 700);
+  ink(g, '3 Deep Turns · 连贯深思 3 轮完结', X0 + 178, ty - 28, 20, base * topDim * 0.85, P.gloss, 'left');
+  g.line([X0, ty + th * 0.5, RAIL_X1, ty + th * 0.5], P.axis, 1.2, base * topDim * 0.35, false, true);
+
+  const deepW = 242, toolW = 40, gap = 14;
+  for (let i = 0; i < 3; i++) {
+    const tA = Math.max(base * 0.5, ramp(f, 140 + i * 36, 36)) * topDim;
+    const bx = X0 + i * (deepW + toolW + gap * 2);
+    matteBox(g, [bx, ty, deepW, th], P.cyan, tA, {
+      fillAlpha: 0.82,
       line: P.white,
-      st: 1.5,
-      glow: 8 * goodOn,
+      st: 1.25,
+      main: true,
     });
-    ink(g, thLbl, tx + tw * 0.5, trackY + 36, 21, tA, P.white, 'center', 'anchor', 700);
-    ink(g, 'Complete Plan · 推理想透', tx + tw * 0.5, trackY + 68, 20, tA * 0.9, P.bg);
+    ink(g, `Think ${i + 1}`, bx + deepW * 0.5, ty + th * 0.5, 21, tA, P.bg, 'center', 'anchor', 700);
 
-    // Arrow to tool chip
-    const toolX = tx + tw + 24;
-    g.line([tx + tw + 4, trackY + blockH * 0.5, toolX - 4, trackY + blockH * 0.5], P.green, 2.4, tA, true);
-    g.gradRect([toolX, trackY + 16, 104, blockH - 32], P.green, P.bg, {
-      dir: 'y',
-      a: tA * 0.34,
-      line: P.green,
-      st: 1.8,
+    const toolX = bx + deepW + gap;
+    matteBox(g, [toolX, ty + 14, toolW, th - 28], P.green, tA, {
+      fillAlpha: 0.86,
+      line: P.white,
+      st: 1.1,
+      main: true,
     });
-    ink(g, toolLbl, toolX + 52, trackY + blockH * 0.5, 20, tA, P.white);
-  });
+    ink(g, 'T', toolX + toolW * 0.5, ty + th * 0.5, 20, tA, P.bg, 'center', 'anchor', 700);
+  }
+  check(g, FINISH_X + 34, ty + th * 0.5, 22, P.green, Math.max(base * 0.5, topOn) * topDim);
 
-  // Clean early finish marker
-  const doneX = UX + 1408;
-  g.dot(doneX, trackY + blockH * 0.5, 26, P.green, Math.max(base * 0.45, goodOn) * 0.25, false, 12);
-  check(g, doneX, trackY + blockH * 0.5, 24, P.green, Math.max(base * 0.55, goodOn));
-  ink(g, 'Clean Pass', doneX + 92, trackY + blockH * 0.5 - 14, 22, Math.max(base * 0.55, goodOn), P.green, 'center', 'anchor', 700);
-  ink(g, '低延迟收敛', doneX + 92, trackY + blockH * 0.5 + 18, 20, Math.max(base * 0.55, goodOn), P.gloss);
+  // ── Bottom Row: Compressed Thoughts Bursting into 12 Frantic Coral Turns (y = 516..610) ──
+  const by = 516, bh = 92;
+  const botA = Math.max(base * 0.45, botOn);
+  ink(g, 'Length-Only Penalty', X0, by - 28, 23, botA, P.coral, 'left', 'anchor', 700);
+  ink(g, '只压单轮字数 · 拆出 12 轮碎片试错', X0 + 244, by - 28, 20, Math.max(botA * 0.4, explode), P.gloss, 'left');
+  g.line([X0, by + bh * 0.5, RAIL_X1, by + bh * 0.5], P.axis, 1.2, botA * 0.35, false, true);
 
-  // ── Lower Track: Length-Only Penalty -> Fragmented 12+ Turn Explosion (y = 438..782) ──
-  const LX = 108, LY = 438, LW = 1704, LH = 342;
-  const lowA = Math.max(base * 0.52, trapOn);
-  card(g, [LX, LY, LW, LH], P.coral, lowA, {
-    fillAlpha: mix(0.10, 0.18, explode),
-    borderAlpha: 0.88,
-    accentBar: true,
-    glow: 12 * explode,
-  });
-  ink(g, 'Length-Only Penalty · 纯长度惩罚引发轮次碎片化暴增', LX + 26, LY + 32, 24, lowA, P.coral, 'left', 'anchor', 700);
-  ink(g, '12+ Hasty Tool Calls & Retries · 试错与返工剧增', LX + LW - 26, LY + 32, 21, Math.max(lowA * 0.4, explode), P.orange, 'right', 'anchor', 700);
+  // First 3 blocks smoothly compress from 242px -> 76px and cross-fade cyan -> coral!
+  const fragThoughtW = 76;
+  const fragToolW = 34;
+  const fragStep = fragThoughtW + fragToolW + 18; // 128px per turn -> 12 turns = 1536px (X0=192..1728!)
 
-  // 12 fragmented micro-thought slivers + 12 coral tool-call retries stretching across the entire width!
-  const fragY = LY + 124, fragH = 96;
-  const N_FRAG = 12;
-  const startX = LX + 34;
-  const totalSpan = LW - 68;
-  const pairW = totalSpan / N_FRAG;
+  for (let i = 0; i < 3; i++) {
+    const startX = X0 + i * (deepW + toolW + gap * 2);
+    const endX = X0 + i * fragStep;
+    const x = mix(startX, endX, squeeze);
+    const w = mix(deepW, fragThoughtW, squeeze);
 
-  for (let i = 0; i < N_FRAG; i++) {
-    const appear = i < 3 ? Math.max(lowA * 0.65, squeeze) : ramp(f, 1050 + (i - 3) * 28, 34);
-    if (appear <= 0.01) continue;
-    const px = startX + i * pairW;
-    // Thought block gets squeezed skinny by length-only clamp
-    const thW = mix(46, 26, squeeze);
-    g.gradRect([px, fragY + 12, thW, fragH - 24], P.blue, P.lightCyan, {
-      dir: 'y',
-      a: appear * 0.72,
-      line: P.cyan,
-      st: 1.2,
-    });
-    // Oversized coral/orange hasty tool call + retry spike!
-    const toolX = px + thW + 8;
-    const toolW = Math.max(44, pairW - thW - 18);
-    const spikeH = fragH * (0.72 + 0.28 * hash(i, 5));
-    g.gradRect([toolX, fragY + (fragH - spikeH) * 0.5, toolW, spikeH], P.coral, P.orange, {
-      dir: 'y',
-      a: appear * 0.82,
-      line: P.gold,
-      st: 1.3,
-      glow: 8 * explode,
-    });
-    mono(g, `T${i + 1}`, toolX + toolW * 0.5, fragY + fragH * 0.5, 20, appear, P.white);
+    // Smooth dual-layer alpha cross-fade cyan -> coral (ZERO threshold color switch!)
+    if (1 - squeeze > 0.01) {
+      matteBox(g, [x, by, w, bh], P.cyan, botA * (1 - squeeze), {
+        fillAlpha: 0.80,
+        line: P.white,
+        st: 1.2,
+        main: true,
+      });
+    }
+    if (squeeze > 0.01) {
+      matteBox(g, [x, by, w, bh], P.coral, botA * squeeze, {
+        fillAlpha: 0.84,
+        line: P.white,
+        st: 1.2,
+        main: true,
+      });
+    }
+    ink(g, `${i + 1}`, x + w * 0.5, by + bh * 0.5, 20, botA, P.bg, 'center', 'anchor', 700);
 
-    // Retry arc looping back on every other step
-    if (i > 0 && i % 2 === 1 && explode > 0.1) {
-      g.bezier(
-        [toolX + toolW * 0.5, fragY - 4],
-        [toolX + toolW * 0.5, fragY - 36],
-        [px - pairW * 0.4, fragY - 36],
-        [px - pairW * 0.4, fragY - 4],
-        P.orange,
-        {st: 1.8, a: appear * explode * 0.8, arrow: true, dashed: true},
-      );
+    const tx = x + w + mix(gap, 8, squeeze);
+    const tw = mix(toolW, fragToolW, squeeze);
+    if (1 - squeeze > 0.01) {
+      matteBox(g, [tx, by + 14, tw, bh - 28], P.green, botA * (1 - squeeze), {
+        fillAlpha: 0.82,
+        line: P.white,
+        st: 1.1,
+        main: true,
+      });
+    }
+    if (squeeze > 0.01) {
+      matteBox(g, [tx, by + 14, tw, bh - 28], P.orange, botA * squeeze, {
+        fillAlpha: 0.86,
+        line: P.white,
+        st: 1.1,
+        main: true,
+      });
     }
   }
 
-  // Compression clamp callout on first thought sliver
-  if (squeeze > 0.05) {
-    ink(g, 'Squeezed Thought · 单轮被压扁', LX + 186, LY + 82, 20, squeeze, P.gold);
-    ink(g, 'Trial-and-Error Retry Cascade · 琐碎工具试错级联', LX + 980, LY + 82, 20, explode, P.coral, 'center', 'anchor', 700);
+  // Compression arrows while squeezing (f = 744..1020)
+  const sqCue = ramp(f, 750, 30) * fall(f, 990, 32);
+  if (sqCue > 0.01) {
+    ink(g, 'Shortened Thoughts · 单轮被压短', 580, by - 64, 21, sqCue, P.gold, 'center', 'anchor', 700);
   }
 
-  // Latency / Overhead meter climbing inside lower card (y = 682..754)
-  const mX = LX + 34, mY = LY + 252, mW = LW - 68, mH = 58;
-  g.gradRect([mX, mY, mW, mH], P.bg, P.bg, {a: lowA * 0.6, line: P.axis, st: 1.2});
-  const barFillW = mW * mix(0.24, 0.94, Math.max(squeeze * 0.4, explode));
-  g.gradRect([mX + 4, mY + 6, barFillW - 8, mH - 12], P.orange, P.coral, {
-    dir: 'x',
-    a: Math.max(lowA * 0.35, overhead) * 0.72,
-    line: P.gold,
-    st: 1.2,
-    glow: 10 * overhead,
-  });
-  ink(g, 'Total Wall-Clock Latency & Environment Overhead · 总耗时与环境开销飙升 ↑', mX + 22, mY + 29, 21, Math.max(lowA * 0.5, overhead), P.white, 'left', 'anchor', 700);
-
-  // ── Bottom 3-Pill Diagnostic Strip (y = 804..868) ──
-  const pills: readonly [string, Ink, number][] = [
-    ['Turns Explode: 3 → 12+', P.coral, explode],
-    ['Environment Overhead ↑', P.orange, overhead],
-    ['Poor Cross-Harness Transfer · 难迁移', P.gold, transfer],
-  ];
-  pills.forEach(([txt, c, pA], idx) => {
-    const px = 108 + idx * 580;
-    const pw = 544;
-    const a = Math.max(base * 0.3, pA);
-    g.gradRect([px, 804, pw, 62], c, P.bg, {
-      dir: 'x',
-      a: a * 0.24,
-      line: c,
-      st: 1.6,
-      glow: 8 * pA,
+  // Turns 4..12 burst outward sequentially past the Finish Line!
+  for (let i = 3; i < 12; i++) {
+    const tPop = clamp((explode - (i - 3) * 0.085) / 0.22);
+    if (tPop <= 0.01) continue;
+    const x = X0 + i * fragStep;
+    const jitterY = Math.sin(f * 0.14 + i * 1.1) * 3 * (1 - tPop * 0.5);
+    const w = fragThoughtW * tPop;
+    matteBox(g, [x, by + jitterY, w, bh], P.coral, tPop * 0.88, {
+      fillAlpha: 0.82,
+      line: P.white,
+      st: 1.1,
+      main: true,
     });
-    cross(g, px + 34, 835, 16, c, a);
-    ink(g, txt, px + 60, 835, 21, a, P.white, 'left', 'anchor', 700);
-  });
+    if (tPop > 0.55) {
+      ink(g, `${i + 1}`, x + w * 0.5, by + bh * 0.5 + jitterY, 20, tPop, P.bg, 'center', 'anchor', 700);
+    }
+    const tx = x + fragThoughtW + 8;
+    matteBox(g, [tx, by + 14 + jitterY, fragToolW * tPop, bh - 28], P.orange, tPop * 0.90, {
+      fillAlpha: 0.84,
+      line: P.white,
+      st: 1.0,
+      main: true,
+    });
+  }
+
+  // Manim horizontal brace highlighting the massive overshoot past the Finish Line
+  if (latOn > 0.01) {
+    hBrace(g, FINISH_X, 1720, by + bh + 18, 1, P.coral, latOn, 14, 1.8);
+    ink(g, '+9 Retry Turns · Higher Latency & Overhead', (FINISH_X + 1720) * 0.5, by + bh + 60, 22, latOn, P.coral, 'center', 'anchor', 700);
+  }
+  if (xferOn > 0.01) {
+    ink(g, 'Fragmented Habits Transfer Poorly Across Harnesses · 跨框架迁移差', 960, 796, 22, xferOn, P.gold);
+  }
 };
 
-// ── Scene 7: Joint Reasoning-Token & Interaction-Turn Penalty (Eq 27 · 3D) ──
+// ── Scene 7: Joint Reasoning-Token & Turn Penalty (Eq 27 · Matte 3D Surface) ──
 export const jointTurnPenalty: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.015, ramp(f, 540, 1000)), 0, 0, [960, 460]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.01, ramp(f, 500, 1200)), 0, 0, [960, 460]);
 
-  header(
-    g,
-    'Eq 27 · 词元与轮次联合效率惩罚 · Joint Token + Turn Penalty',
-    'Complete Thinking per Turn',
-    base,
-    P.cyan,
-  );
+  // Beat timings (stableFrames = [943, 1736] — ZERO half-written tex!)
+  const eq27W = ramp(f, 220, 52); // done at f = 272 (far before 943!)
+  const lenSpot = ramp(f, 680, 32) * fall(f, 845, 32); // l over L_norm@720..798
+  const turnSpot = ramp(f, 865, 32) * fall(f, 1060, 32); // gamma n over N_norm@846..1020
+  const capOn = ramp(f, 520, 42);
+  const flowT = ramp(f, 1240, 520); // Penalizing both@1206 -> cleaner interactions@1974
 
-  // Beat timings (stableFrames = [910, 1675])
-  const eq27W = ramp(f, 36, 48); // finishes at f=84 (far before 910!)
-  const capOn = ramp(f, 540, 38);
-  const lenOn = ramp(f, 696, 38);
-  const turnOn = ramp(f, 828, 38);
-  const kbOn = ramp(f, 1044, 38);
-  const flowOn = ramp(f, 1240, 68);
-
-  // ── Top Hero Eq 27 Card (y = 118..296) ──
-  const EX = 108, EY = 118, EW = 1704, EH = 178;
-  card(g, [EX, EY, EW, EH], P.cyan, Math.max(base * 0.7, eq27W), {
-    fillAlpha: 0.14,
-    borderAlpha: 0.88,
-    accentBar: true,
-    glow: 10 * turnOn,
-  });
-  ink(g, 'Eq 27 · Joint Efficiency Penalty', EX + 26, EY + 30, 22, base, P.cyan, 'left', 'anchor', 700);
-  ink(g, '同时约束推理词元与交互轮次', EX + EW - 26, EY + 30, 20, base, P.gloss, 'right');
-
+  // ── Centered Floating Hero LaTeX Eq 27 (y = 104, ZERO cards/headers!) ──
+  const p0 = `r_{b,j}^{\\mathrm{eff}} = -\\min\\!\\left\\{`;
+  const pCap = `C_{\\max}`;
+  const pMid = `,\\; k(b)\\!\\left(`;
+  const pLen = `\\frac{\\ell_{b,j}}{L_{\\mathrm{norm}}}`;
+  const pPlus = ` + `;
+  const pTurn = `\\gamma\\,\\frac{n_{b,j}}{N_{\\mathrm{norm}}}`;
   const eq27 =
-    `r_{b,j}^{\\mathrm{eff}} = -\\min\\!\\left\\{${col(P.coral, 'C_{\\max}')},\\; ` +
-    `${col(P.purple, 'k(b)')}\\!\\left(` +
-    `${col(P.cyan, '\\frac{\\ell_{b,j}}{L_{\\mathrm{norm}}}')} + ` +
-    `${col(P.gold, '\\gamma\\,\\frac{n_{b,j}}{N_{\\mathrm{norm}}}')}` +
-    `\\right)\\right\\}`;
+    `${p0}${col(P.coral, pCap)},\\; ${col(P.purple, 'k(b)')}\\!\\left(` +
+    `${col(P.cyan, pLen)} + ${col(P.gold, pTurn)}\\right)\\right\\}`;
 
-  tex(g, eq27, EX + EW * 0.5, EY + 106, 36, {
-    a: Math.max(0.01, eq27W),
-    write: eq27W,
-    glow: 8 * kbOn,
-  });
+  const eq27Size = 36;
+  const eq27Y = 108;
+  tex(g, eq27, 960, eq27Y, eq27Size, {a: clamp(eq27W), write: eq27W});
 
-  // ── Lower-Left: 3D Capped Joint Cost Surface via cinema3d.ts (y = 322..846) ──
-  const SX = 108, SY = 322, SW = 1020, SH = 524;
-  card(g, [SX, SY, SW, SH], P.blue, base * 0.92, {
-    fillAlpha: 0.10,
-    borderAlpha: 0.80,
-  });
-  ink(g, '3D Joint Cost Surface · 联合惩罚 3D 曲面', SX + 26, SY + 32, 22, base, P.white, 'left', 'anchor', 700);
-  ink(g, 'Flat Plateau = Cap', SX + SW - 26, SY + 32, 20, Math.max(base * 0.45, capOn), P.coral, 'right');
+  // Thin 1.5px yellow SurroundingRectangle spotlighting token term then turn term
+  const wFull = texW(eq27, eq27Size);
+  const left27 = 960 - wFull * 0.5;
+  const wLead = texW(`r_{b,j}^{\\mathrm{eff}} = -\\min\\{C_{\\max},\\; k(b)(`, eq27Size);
+  const wLen = texW(pLen, eq27Size);
+  const wPlus = texW(pPlus, eq27Size);
+  const wTurn = texW(pTurn, eq27Size);
 
-  // Slowly orbiting 3D perspective camera (strictly confined inside SY+60..SY+SH-28)
-  const yaw = -0.68 + 0.12 * Math.sin(f * 0.008);
+  if (lenSpot > 0.01) {
+    surround(g, [left27 + wLead - 8, eq27Y - 42, wLen + 16, 84], P.yellow, lenSpot, 1.6);
+  }
+  if (turnSpot > 0.01) {
+    surround(g, [left27 + wLead + wLen + wPlus - 8, eq27Y - 42, wTurn + 16, 84], P.yellow, turnSpot, 1.6);
+  }
+
+  // ── Left: ONE Crisp Matte 3D Capped Cost Surface via cinema3d.ts ──
+  // Pure matte facets + crisp thin wireframe, ZERO neon glow!
+  const yaw = -0.66 + 0.12 * Math.sin(f * 0.006);
   const cam = makeCam3D({
     yaw,
-    pitch: 0.46,
-    dist: 6.0,
-    cx: SX + SW * 0.5,
-    cy: SY + SH * 0.51,
-    scale: 760,
-    target: [0, 0, 0.42],
+    pitch: 0.44,
+    dist: 5.6,
+    cx: 618,
+    cy: 516,
+    scale: 940,
+    target: [0, 0, 0.44],
   });
 
   drawGrid3D(g, cam, {
-    xRange: [-1.2, 1.2],
-    yRange: [-1.2, 1.2],
+    xRange: [-1.35, 1.35],
+    yRange: [-1.35, 1.35],
     z: 0,
-    stepX: 0.48,
-    stepY: 0.48,
-    color: P.blue,
-    borderColor: P.cyan,
+    stepX: 0.45,
+    stepY: 0.45,
+    color: P.axis,
+    borderColor: P.blue,
     a: 0.28 * base,
-    borderAlpha: 0.65 * base,
-  });
-  drawAxes3D(g, cam, {
-    xRange: [-1.2, 1.2],
-    yRange: [-1.2, 1.2],
-    zRange: [0, 1.15],
-    origin: [-1.2, -1.2, 0],
-    ticks: 4,
-    color: P.white,
-    a: 0.85 * base,
+    borderAlpha: 0.60 * base,
+    st: 1.0,
+    main: true,
   });
 
-  // 3D Cost Surface z = min(0.92, 0.78 * u_norm + 0.86 * v_norm)
+  drawAxes3D(g, cam, {
+    xRange: [-1.35, 1.35],
+    yRange: [-1.35, 1.35],
+    zRange: [0, 1.18],
+    origin: [-1.35, -1.35, 0],
+    ticks: 4,
+    color: P.white,
+    a: 0.88 * base,
+    st: 1.9,
+    main: true,
+  });
+
+  // Capped joint cost surface: z = min(0.92, 0.78 * l_norm + 0.86 * n_norm)
   const CAP = 0.92;
   const costFn = (u: number, v: number) => {
-    const un = (u + 1.2) / 2.4;
-    const vn = (v + 1.2) / 2.4;
+    const un = (u + 1.35) / 2.7;
+    const vn = (v + 1.35) / 2.7;
     return Math.min(CAP, 0.78 * un + 0.86 * vn);
   };
 
-  drawSurface3D(g, cam, costFn, [-1.2, 1.2], [-1.2, 1.2], {
+  drawSurface3D(g, cam, costFn, [-1.35, 1.35], [-1.35, 1.35], {
     nu: 16,
     nv: 16,
-    color: P.cyan,
-    color2: P.gold,
+    color: P.blue,
+    color2: P.cyan,
     wireColor: P.white,
     wireSt: 0.65,
-    a: 0.74 * base,
-    yMaxScreen: 830,
-    opacityFn: (_u, _v, z, shade) => base * shade * (z >= CAP - 0.02 ? 0.56 : 0.78),
+    a: 0.70 * base,
+    yMaxScreen: 848,
+    opacityFn: (_u, _v, z, shade) => base * shade * (z >= CAP - 0.015 ? 0.50 : 0.74),
+    main: true,
   });
 
-  // Highlight cap contour ridge where 0.78*un + 0.86*vn = CAP
+  // Crisp coral ridge marking the cap ceiling C_max (glow = 0!)
   const ridgePts: Vec3[] = [];
   for (let i = 0; i <= 24; i++) {
     const un = i / 24;
     const vn = (CAP - 0.78 * un) / 0.86;
     if (vn >= 0 && vn <= 1) {
-      ridgePts.push([-1.2 + un * 2.4, -1.2 + vn * 2.4, CAP + 0.015]);
+      ridgePts.push([-1.35 + un * 2.7, -1.35 + vn * 2.7, CAP + 0.018]);
     }
   }
   if (ridgePts.length >= 2) {
-    drawCurve3D(g, cam, ridgePts, P.coral, {st: 3.4, a: Math.max(base * 0.45, capOn), glow: 12 * capOn});
+    drawCurve3D(g, cam, ridgePts, P.coral, {st: 2.8, a: Math.max(base * 0.4, capOn), main: true});
+    const midRidge = cam.project(ridgePts[Math.floor(ridgePts.length * 0.5)]);
+    if (midRidge.visible) {
+      tex(g, col(P.coral, 'C_{\\max}'), midRidge.x + 36, midRidge.y - 24, 24, {a: Math.max(base * 0.4, capOn)});
+    }
   }
 
-  // Animated descent trajectory on the 3D surface: from high-turn fragmented point -> deep low-turn sweet spot!
-  const traj3D: Vec3[] = Array.from({length: 29}, (_, i) => {
-    const t = i / 28;
-    const u = mix(0.18, -0.48, t);
-    const v = mix(1.02, -0.80, ease(t));
-    return [u, v, costFn(u, v) + 0.03];
-  });
-  const trajCount = Math.max(2, Math.floor(2 + 27 * Math.max(base * 0.25, flowOn)));
-  drawCurve3D(g, cam, traj3D.slice(0, trajCount), P.green, {st: 4.0, a: Math.max(base * 0.4, flowOn), glow: 12 * flowOn});
-  const tip3D = traj3D[trajCount - 1];
-  const tipProj = cam.project(tip3D);
-  if (tipProj.visible) {
-    g.dot(tipProj.x, tipProj.y, 9, P.green, Math.max(base * 0.5, flowOn), false, 14);
-    g.dot(tipProj.x, tipProj.y, 4, P.white, Math.max(base * 0.5, flowOn));
+  // Smooth continuous emerald descent path rolling toward complete thinking per turn!
+  const traj2D: XY[] = [];
+  for (let i = 0; i <= 36; i++) {
+    const t = i / 36;
+    const u = mix(0.24, -0.56, t);
+    const v = mix(1.16, -0.92, ease(t));
+    const pr = cam.project([u, v, costFn(u, v) + 0.032]);
+    if (pr.visible) traj2D.push([pr.x, pr.y]);
+  }
+  const pathA = Math.max(base * 0.35, ramp(f, 1200, 44));
+  if (traj2D.length >= 2) {
+    const part = trace(traj2D, Math.max(0.08, flowT));
+    if (part.length >= 2) {
+      g.path(part, P.green, 3.8, pathA, true);
+    }
+    const [bx, by] = along(traj2D, Math.max(0.08, flowT));
+    g.dot(bx, by, 9, P.green, pathA, true);
+    g.dot(bx, by, 3.8, P.white, pathA);
+
+    // Direct clean endpoint annotation floating quietly below the 3D surface
+    ink(g, 'Complete Thinking per Turn · 单轮深思少走弯路', 618, 834, 21, ramp(f, 1580, 44), P.green, 'center', 'anchor', 700);
   }
 
-  // Clean 3D axis labels pinned safely around the perimeter
-  const pxEnd = cam.project([1.32, -1.2, 0]);
-  const pyEnd = cam.project([-1.2, 1.32, 0]);
-  const pzEnd = cam.project([-1.2, -1.2, 1.24]);
-  if (pxEnd.visible) tex(g, col(P.cyan, '\\ell_{b,j}'), pxEnd.x + 12, Math.min(820, pxEnd.y + 8), 24, {a: Math.max(base * 0.6, lenOn)});
-  if (pyEnd.visible) tex(g, col(P.gold, 'n_{b,j}'), pyEnd.x - 16, Math.min(820, pyEnd.y + 8), 24, {a: Math.max(base * 0.6, turnOn)});
-  if (pzEnd.visible) tex(g, '|r^{\\mathrm{eff}}|', pzEnd.x, Math.max(SY + 64, pzEnd.y - 12), 22, {a: base, color: P.white});
+  // 3D Axis LaTeX labels
+  const pxEnd = cam.project([1.48, -1.35, 0]);
+  const pyEnd = cam.project([-1.35, 1.48, 0]);
+  const pzEnd = cam.project([-1.35, -1.35, 1.28]);
+  if (pxEnd.visible) tex(g, col(P.cyan, '\\ell_{b,j}'), pxEnd.x + 14, Math.min(830, pxEnd.y + 8), 25, {a: base});
+  if (pyEnd.visible) tex(g, col(P.gold, 'n_{b,j}'), pyEnd.x - 18, Math.min(830, pyEnd.y + 8), 25, {a: base});
+  if (pzEnd.visible) tex(g, '|r_{b,j}^{\\mathrm{eff}}|', pzEnd.x, Math.max(210, pzEnd.y - 14), 23, {a: base});
 
-  // ── Lower-Right: Dual-Incentive Compass (y = 322..846) ──
-  const CX = 1160, CY = 322, CW = 652, CH = 524;
-  card(g, [CX, CY, CW, CH], P.green, Math.max(base * 0.55, flowOn), {
-    fillAlpha: 0.12,
-    borderAlpha: 0.84,
-    accentBar: true,
-    glow: 10 * flowOn,
+  // ── Right: Minimal Top-Down 2D Incentive Plane (Zero outer cards!) ──
+  const qx = 1152, qy = 744, qw = 536, qh = 408;
+  axes2D(g, qx, qy, qw, qh, base * 0.92, {gridY: 4, gridX: 4, gridAlpha: 0.20, arrow: true, main: true});
+  ink(g, 'Reasoning Depth / Turn · 单轮深度', qx + qw * 0.5, qy + 38, 20, base * 0.88, P.cyan);
+  ink(g, 'Turns', qx - 14, qy - qh + 6, 20, base * 0.88, P.gold, 'right');
+
+  // Diagonal cap contour line across the 2D plane
+  g.line([qx + qw * 0.14, qy - qh * 0.94, qx + qw * 0.94, qy - qh * 0.22], P.coral, 2.0, Math.max(base * 0.4, capOn), false, true, true);
+  tex(g, col(P.coral, 'C_{\\max}'), qx + qw * 0.82, qy - qh * 0.48, 22, {a: Math.max(base * 0.4, capOn)});
+
+  // Smooth policy-gradient vector pulling from upper-left (Shallow & Many Turns) -> lower-right (Deep & Few Turns)
+  const pStart: XY = [qx + qw * 0.24, qy - qh * 0.78];
+  const pEnd: XY = [qx + qw * 0.78, qy - qh * 0.22];
+  const pullPts: XY[] = Array.from({length: 25}, (_, k) => {
+    const t = k / 24;
+    return [mix(pStart[0], pEnd[0], t), mix(pStart[1], pEnd[1], ease(t))] as XY;
   });
-  ink(g, 'Dual-Incentive Compass · 双向效率罗盘', CX + 26, CY + 32, 22, base, P.white, 'left', 'anchor', 700);
-
-  // 2D coordinate quadrant inside compass card
-  const qx = CX + 84, qy = CY + 414, qw = 508, qh = 310;
-  g.line([qx, qy, qx + qw, qy], P.white, 2.0, base, true);
-  g.line([qx, qy, qx, qy - qh], P.white, 2.0, base, true);
-  ink(g, 'Reasoning Depth / Turn · 单轮推理深度', qx + qw * 0.5, qy + 34, 20, base, P.cyan);
-  ink(g, 'Turns', qx - 12, qy - qh + 6, 20, base, P.gold, 'right');
-
-  // Upper-left red danger zone: Fragmented & Hasty
-  g.gradRect([qx + 10, qy - qh + 12, qw * 0.45, qh * 0.44], P.coral, P.bg, {
-    dir: 'y',
-    a: base * 0.24,
-    line: P.coral,
-    st: 1.4,
-  });
-  ink(g, 'Shallow & Fragmented', qx + 10 + qw * 0.225, qy - qh + 52, 20, base, P.coral, 'center', 'anchor', 700);
-  ink(g, '浅思多轮试错', qx + 10 + qw * 0.225, qy - qh + 84, 20, base, P.gloss);
-
-  // Lower-right green target zone: Complete Thinking, Fewer Turns
-  g.gradRect([qx + qw * 0.52, qy - qh * 0.46, qw * 0.46, qh * 0.42], P.green, P.bg, {
-    dir: 'y',
-    a: Math.max(base * 0.2, flowOn * 0.36),
-    line: P.green,
-    st: 2.0,
-    glow: 12 * flowOn,
-  });
-  check(g, qx + qw * 0.56, qy - qh * 0.34, 16, P.green, Math.max(base * 0.4, flowOn));
-  ink(g, 'Deep & Concise', qx + qw * 0.77, qy - qh * 0.34, 21, Math.max(base * 0.5, flowOn), P.green, 'center', 'anchor', 700);
-  ink(g, '单轮深思 · 少走弯路', qx + qw * 0.75, qy - qh * 0.16, 20, Math.max(base * 0.5, flowOn), P.white);
-
-  // Diagonal policy gradient pull arrow from top-left -> bottom-right
-  const pullPath = hPath([qx + qw * 0.28, qy - qh * 0.64], [qx + qw * 0.70, qy - qh * 0.26], 24);
-  g.path(trace(pullPath, Math.max(0.25, flowOn)), P.gold, 3.6, Math.max(base * 0.45, flowOn), true, false, 10 * flowOn);
-  if (flowOn > 0.2) {
-    packet(g, pullPath, cycle(f, 84, 0), P.gold, flowOn, 6.5);
+  const pullPart = trace(pullPts, Math.max(0.15, flowT));
+  if (pullPart.length >= 2) {
+    g.path(pullPart, P.green, 3.2, pathA, true);
   }
+  g.dot(pStart[0], pStart[1], 7, P.coral, base * 0.9);
+  const [tipX, tipY] = along(pullPts, Math.max(0.15, flowT));
+  g.dot(tipX, tipY, 8, P.green, pathA, true);
+  g.dot(tipX, tipY, 3.2, P.white, pathA);
 
-  // Bottom callout
-  ink(g, 'Capped Penalty Protects Long Solves · 封顶护航', CX + CW * 0.5, CY + CH - 24, 20, Math.max(base * 0.4, capOn), P.gloss);
+  ink(g, 'Shallow · Hasty', pStart[0] + 16, pStart[1] - 26, 20, base * 0.85, P.coral, 'left');
+  ink(g, 'Deep · Fewer Turns', pEnd[0], pEnd[1] + 34, 21, Math.max(base * 0.35, ramp(f, 1580, 44)), P.green, 'center', 'anchor', 700);
+
+  cite(g, 'Eq 27 · Joint Efficiency Penalty', base);
 };
 
 // ── Scene 8: Heavy-Tail Distribution & Subgroup Quantile Shift (Eq 28–29) ───
 function heavyTailPdf(u: number): number {
-  // Smooth right-skewed log-normal shape over u in [0, 1]
   const x = Math.max(0.02, u * 4.4);
   const mu = 0.28, sig = 0.68;
   const z = (Math.log(x) - mu) / sig;
@@ -595,38 +497,36 @@ function heavyTailPdf(u: number): number {
 
 export const heavyTailQuantile: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.014, ramp(f, 990, 900)), 0, 0, [960, 440]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.01, ramp(f, 980, 900)), 0, 0, [960, 450]);
 
-  header(
-    g,
-    'Eq 28–29 · 重尾轨迹与子组下分位数截断 · Heavy-Tail Quantile Shift',
-    'Restores Upper-Tail Gradient',
-    base,
-    P.green,
-  );
+  // Beat timings (stableFrames = [922, 1679] — ZERO half-written tex!)
+  const warnOn = ramp(f, 560, 44); // cap C_max@570..615 -> wiping out gradient@834
+  const eq28W = ramp(f, 990, 44); // starts AFTER 922, finishes at 1034!
+  const shiftT = ramp(f, 1210, 165); // quantiles@1272 -> excess@1506
+  const eq29W = ramp(f, 1410, 48); // penalizing@1416, finishes at 1458 (far before 1679!)
+  const restoreOn = ramp(f, 1600, 46); // sharp relative gradient@1740
 
-  // Beat timings (stableFrames = [910, 1657])
-  const flatWarn = ramp(f, 560, 46);
-  const eq28W = ramp(f, 990, 48); // starts AFTER 910, finishes at 1038!
-  const shiftT = ramp(f, 1180, 140); // smooth float slide of penalty ramp to quantile q_{x,b}!
-  const eq29W = ramp(f, 1360, 50); // finishes at 1410, far before 1657!
-  const restoreOn = ramp(f, 1580, 48);
+  // ── Top Floating Hero LaTeX: Eq 28 & Eq 29 (ZERO boxes!) ──
+  const eq28 =
+    `${col(P.green, 'q_{x,b}^{\\ell}')} = \\mathrm{Quantile}_{\\alpha}(\\{\\ell_{b,j}\\}),\\quad ` +
+    `${col(P.green, 'q_{x,b}^{n}')} = \\mathrm{Quantile}_{\\alpha}(\\{n_{b,j}\\})`;
+  tex(g, eq28, 960, 82, 24, {a: clamp(eq28W), write: eq28W});
 
-  // ── Main Stage: Heavy-Tail Density + Shifting Penalty Ramp (y = 118..612) ──
-  const MX = 108, MY = 118, MW = 1704, MH = 492;
-  card(g, [MX, MY, MW, MH], P.cyan, base * 0.94, {
-    fillAlpha: 0.10,
-    borderAlpha: 0.80,
-  });
+  const eq29 =
+    `r_{b,j}^{\\mathrm{eff}} = -\\min\\!\\left\\{C_{\\max},\\; k(b)\\!\\left(` +
+    `\\frac{[\\ell_{b,j} - ${col(P.green, 'q_{x,b}^{\\ell}')}]_+}{L_{\\mathrm{norm}}} + ` +
+    `\\gamma\\frac{[n_{b,j} - ${col(P.green, 'q_{x,b}^{n}')}]_+}{N_{\\mathrm{norm}}}` +
+    `\\right)\\right\\}`;
+  tex(g, eq29, 960, 174, 28, {a: clamp(eq29W), write: eq29W});
 
-  const ox = MX + 98, oy = MY + 422, pw = 1520, ph = 326;
-  g.line([ox, oy, ox + pw + 12, oy], P.white, 2.2, base, true);
-  g.line([ox, oy, ox, oy - ph - 14], P.white, 2.2, base, true);
-  ink(g, 'Trajectory Length & Turns · 长程轨迹分布', ox + pw - 16, oy + 36, 21, base, P.gloss, 'right');
-  ink(g, 'Penalty / Density', ox + 16, oy - ph - 24, 20, base, P.white, 'left');
+  // ── Centerpiece: Heavy-Tail Distribution + Shifting Penalty Ramp ──
+  const ox = 224, oy = 774, pw = 1472, ph = 466;
+  axes2D(g, ox, oy, pw, ph, base, {gridY: 4, gridAlpha: 0.24});
+  ink(g, 'Trajectory Length & Turns · 长程重尾轨迹', ox + pw - 8, oy + 40, 21, base * 0.85, P.gloss, 'right');
+  ink(g, 'Penalty / Density', ox + 14, oy - ph - 18, 20, base * 0.85, P.gloss, 'left');
 
-  // Heavy-tail density mountain (soft translucent cyan-blue filled curve)
+  // Heavy-tailed density curve (matte flat fill, crisp lightCyan outline)
   const pdfPts: XY[] = Array.from({length: 81}, (_, i) => {
     const u = i / 80;
     const h = clamp(heavyTailPdf(u) * 1.15);
@@ -634,23 +534,22 @@ export const heavyTailQuantile: Draw = (g, b) => {
   });
   g.poly([[ox, oy], ...pdfPts, [ox + pw, oy]], {
     fill: P.blue,
-    fill2: P.bg,
-    a: 0.34 * base,
+    a: base * 0.85,
+    fillAlpha: 0.22,
     line: P.lightCyan,
-    st: 2.0,
+    st: 1.8,
+    main: true,
   });
-  ink(g, 'Heavy-Tail Rollout Density · 重尾分布', ox + pw * 0.26, oy - ph * 0.66, 20, base * 0.9, P.lightCyan);
 
-  // Cap ceiling line C_max
+  // Horizontal cap ceiling C_max
   const capY = oy - ph * 0.84;
-  g.line([ox, capY, ox + pw, capY], P.coral, 2.2, base * 0.9, false, false, true);
-  tex(g, col(P.coral, 'C_{\\max}'), ox - 18, capY, 24, {a: base, align: 'right'});
+  g.line([ox, capY, ox + pw, capY], P.coral, 2.0, base * 0.85, false, true, true);
+  tex(g, col(P.coral, 'C_{\\max}'), ox - 20, capY, 24, {a: base, align: 'right'});
 
-  // Shifting penalty curve: origin slides continuously from u=0 -> u=Q_U (0.34)!
+  // Penalty ramp whose zero-origin glides smoothly from u = 0 -> u = Q_U (0.34)
   const Q_U = 0.34;
   const origU = mix(0.0, Q_U, shiftT);
-  const rampSpan = 0.42; // hits C_max over 0.42 of axis width
-  const hitU = origU + rampSpan;
+  const rampSpan = 0.44;
 
   const penPts: XY[] = Array.from({length: 81}, (_, i) => {
     const u = i / 80;
@@ -658,142 +557,70 @@ export const heavyTailQuantile: Draw = (g, b) => {
     return [ox + pw * u, oy - ph * 0.84 * pen] as XY;
   });
 
-  // Dual-layer smooth cross-fade of penalty curve color (coral saturated -> green active!)
+  // Smooth dual-layer cross-fade: coral (saturated flat cap) -> emerald (active slope!)
   if (1 - shiftT > 0.01) {
-    g.path(penPts, P.coral, 4.4, base * (1 - shiftT), true, false, 12 * flatWarn * (1 - shiftT));
+    g.path(penPts, P.coral, 3.8, base * (1 - shiftT), true);
   }
   if (shiftT > 0.01) {
-    g.path(penPts, P.green, 4.4, base * shiftT, true, false, 14 * shiftT);
+    g.path(penPts, P.green, 3.8, base * shiftT, true);
   }
 
-  // Sample hard-problem rollouts riding in the heavy upper tail (u = 0.44 .. 0.84)
-  const tailUs = [0.44, 0.52, 0.60, 0.68, 0.76, 0.84];
+  // 7 hard-problem rollouts in the upper tail (u = 0.44 .. 0.84)
+  const tailUs = [0.44, 0.50, 0.57, 0.64, 0.71, 0.78, 0.84];
   for (const u of tailUs) {
     const px = ox + pw * u;
     const pen = clamp((u - origU) / rampSpan);
     const py = oy - ph * 0.84 * pen;
-    // Cross-fade coral trapped dots -> glowing green differentiated dots!
-    if (1 - shiftT > 0.01) g.dot(px, py, 8.5, P.coral, base * (1 - shiftT), false, 10);
-    if (shiftT > 0.01) g.dot(px, py, 8.5, P.green, base * shiftT, false, 12);
-    g.dot(px, py, 3.5, P.white, base);
+    // Vertical dashed stem down to baseline showing distinct penalties once shifted
+    g.line([px, oy, px, py], P.green, 1.1, shiftT * 0.38, false, false, true);
+    if (1 - shiftT > 0.01) g.dot(px, py, 8, P.coral, base * (1 - shiftT), true);
+    if (shiftT > 0.01) g.dot(px, py, 8, P.green, base * shiftT, true);
+    g.dot(px, py, 3.2, P.white, base);
   }
 
-  // Phase 1 Callout: Zero Upper-Tail Gradient (fades out cleanly as shiftT rises)
-  const warnA = flatWarn * (1 - shiftT);
-  if (warnA > 0.01) {
-    const wx = ox + pw * 0.66;
-    g.gradRect([wx - 230, capY - 62, 460, 50], P.coral, P.bg, {
-      dir: 'x',
-      a: warnA * 0.32,
-      line: P.coral,
-      st: 1.6,
-    });
-    ink(g, 'Zero Upper-Tail Gradient · 上尾撞顶失梯度', wx, capY - 37, 21, warnA, P.coral, 'center', 'anchor', 700);
+  // Phase 1 Callout: Zero slope = dead gradient (fades cleanly before quantile arrives)
+  const deadA = warnOn * (1 - shiftT);
+  if (deadA > 0.01) {
+    ink(g, 'Zero Slope = Dead Upper-Tail Gradient', ox + pw * 0.65, capY - 46, 23, deadA, P.coral, 'center', 'anchor', 700);
+    ink(g, '上尾撞顶 · 相对梯度归零', ox + pw * 0.65, capY - 16, 20, deadA * 0.88, P.gloss);
   }
 
-  // Phase 2 Quantile Laser Line + Restored Slope Callout
-  if (shiftT > 0.02) {
-    const qx = ox + pw * Q_U;
-    g.line([qx, oy, qx, oy - ph - 4], P.green, 3.2, shiftT, false, true, false, 12);
-    tex(g, col(P.green, 'q_{x,b}^{\\ell},\\, q_{x,b}^{n}'), qx + 18, oy - ph + 16, 24, {
-      a: shiftT,
-      align: 'left',
-    });
-    ink(g, 'Subgroup Lower Quantile · 子组下分位数', qx + 18, oy - ph + 50, 20, shiftT, P.gloss, 'left');
+  // Phase 2 Emerald vertical quantile line + restored slope annotation
+  if (shiftT > 0.01) {
+    const qx = ox + pw * origU;
+    g.line([qx, oy, qx, oy - ph - 6], P.green, 2.6, shiftT, false, true);
+    tex(g, col(P.green, 'q_{x,b}^{\\ell},\\, q_{x,b}^{n}'), qx + 16, oy - ph + 14, 24, {a: shiftT, align: 'left'});
+    ink(g, 'Subgroup Lower Quantile · 子组下分位数', qx + 16, oy - ph + 46, 20, shiftT * 0.85, P.gloss, 'left');
 
-    const sx = ox + pw * (origU + rampSpan * 0.56);
-    const sy = oy - ph * 0.42;
-    g.gradRect([sx + 38, sy - 26, 444, 54], P.green, P.bg, {
-      dir: 'x',
-      a: restoreOn * 0.30,
-      line: P.green,
-      st: 1.8,
-      glow: 10 * restoreOn,
-    });
-    ink(g, 'Sharp Relative Gradient Restored · 恢复压缩斜率', sx + 260, sy + 1, 20, restoreOn, P.green, 'center', 'anchor', 700);
-    // Keep hitU subtly marked
-    g.dot(ox + pw * Math.min(1, hitU), capY, 6, P.gold, shiftT * 0.9);
+    if (restoreOn > 0.01) {
+      ink(g, 'Active Relative Slope Restored · 恢复上尾有效梯度', ox + pw * 0.69, oy - ph * 0.38, 22, restoreOn, P.green, 'center', 'anchor', 700);
+    }
   }
 
-  // ── Bottom Equation Deck: Eq 28 & Eq 29 (y = 638..846) ──
-  const BY = 638, BH = 208;
-  // Left: Eq 28
-  const L28W = 684;
-  card(g, [108, BY, L28W, BH], P.green, Math.max(base * 0.35, eq28W), {
-    fillAlpha: 0.12,
-    borderAlpha: 0.82,
-    accentBar: true,
-    glow: 8 * shiftT,
-  });
-  ink(g, 'Eq 28 · Subgroup Empirical Lower Quantiles', 134, BY + 30, 21, Math.max(base * 0.4, eq28W), P.green, 'left', 'anchor', 700);
-  const eq28 =
-    `${col(P.green, 'q_{x,b}^{\\ell}')} = \\mathrm{Quantile}_{\\alpha}(\\{\\ell_{b,j}\\}),\\quad ` +
-    `${col(P.green, 'q_{x,b}^{n}')} = \\mathrm{Quantile}_{\\alpha}(\\{n_{b,j}\\})`;
-  tex(g, eq28, 108 + L28W * 0.5, BY + 124, 24, {
-    a: Math.max(0.01, eq28W),
-    write: eq28W,
-  });
-
-  // Right: Eq 29
-  const R29X = 824, R29W = 988;
-  card(g, [R29X, BY, R29W, BH], P.cyan, Math.max(base * 0.35, eq29W), {
-    fillAlpha: 0.14,
-    borderAlpha: 0.86,
-    accentBar: true,
-    glow: 10 * restoreOn,
-  });
-  ink(g, 'Eq 29 · Quantile-Shifted Excess Penalty (Only Excess > 0 Penalized)', R29X + 26, BY + 30, 21, Math.max(base * 0.4, eq29W), P.cyan, 'left', 'anchor', 700);
-  const eq29 =
-    `r_{b,j}^{\\mathrm{eff}} = -\\min\\!\\left\\{C_{\\max},\\; k(b)\\!\\left(` +
-    `\\frac{[\\ell_{b,j} - ${col(P.green, 'q_{x,b}^{\\ell}')}]_+}{L_{\\mathrm{norm}}} + ` +
-    `\\gamma\\frac{[n_{b,j} - ${col(P.green, 'q_{x,b}^{n}')}]_+}{N_{\\mathrm{norm}}}` +
-    `\\right)\\right\\}`;
-  tex(g, eq29, R29X + R29W * 0.5, BY + 124, 26, {
-    a: Math.max(0.01, eq29W),
-    write: eq29W,
-    glow: 8 * restoreOn,
-  });
+  cite(g, 'Eq 28–29 · Quantile-Shifted Excess', base);
 };
 
 // ── Scene 9: Strict Positive–Negative Ordering Preservation (Eq 30–31) ──────
 export const orderingPreservation: Draw = (g, b) => {
   const f = b.frame;
-  const base = clamp(f / 20);
-  g.camera(mix(1, 1.014, ramp(f, 860, 900)), 0, 0, [960, 460]);
+  const base = b.intro(0.42);
+  g.camera(mix(1, 1.01, ramp(f, 860, 900)), 0, 0, [960, 460]);
 
-  header(
-    g,
-    'Eq 30–31 · 正负样本严格保序不变式 · Positive–Negative Ordering',
-    'Correctness Always First',
-    base,
-    P.green,
-  );
+  // Beat timings (stableFrames = [934, 1694] — ZERO half-written tex!)
+  const eq30W = ramp(f, 432, 48); // Equation 30@432, finishes at 480 (far before 934!)
+  const shiftOn = ramp(f, 680, 110); // dots smoothly slide within their bands
+  const gapOn = ramp(f, 1044, 52); // choosing C_max < 1@1044..1158
+  const eq31W = ramp(f, 1150, 50); // starts AFTER 934, finishes at 1200 (far before 1694!)
+  const ruleOn = ramp(f, 1596, 48); // Correctness always comes first@1596
 
-  // Beat timings (stableFrames = [916, 1662])
-  const eq30W = ramp(f, 470, 48); // finishes at f=518 (far before 916!)
-  const shiftOn = ramp(f, 700, 96); // trajectories shift down within their bands
-  const gapOn = ramp(f, 1056, 56);
-  const eq31W = ramp(f, 1140, 50); // starts AFTER 916, finishes at 1190 (far before 1662!)
-  const ruleOn = ramp(f, 1554, 48);
+  // ── Left: Super-Clean Vertical Number Line (x = 220..800, y = 148..792) ──
+  const axisX = 396;
+  const yTop = 176, yBot = 776;
+  const C_MAX = 0.60; // C_max < 1 -> unmistakable golden margin 1 - C_max = 0.40
+  const yOf = (val: number) => mix(yBot, yTop, (val + 0.68) / 1.72);
 
-  // ── Left-Center: Vertical Reward Ruler & Separated Positive/Negative Bands ──
-  const RX = 108, RY = 118, RW = 840, RH = 728;
-  card(g, [RX, RY, RW, RH], P.cyan, base * 0.94, {
-    fillAlpha: 0.10,
-    borderAlpha: 0.80,
-  });
-  ink(g, 'Shaped Reward Spectrum · 综合奖励严格隔离带', RX + 26, RY + 32, 23, base, P.white, 'left', 'anchor', 700);
+  g.line([axisX, yBot + 14, axisX, yTop - 24], P.white, 2.0, base, true, true);
 
-  // Calibrated vertical scale mapping reward R in [-0.75, +1.05] -> screen y in [794, 186]
-  const yTop = RY + 84; // +1.0 -> y = 202
-  const yBot = RY + RH - 52; // -0.7 -> y = 794
-  const C_MAX = 0.62; // illustrative C_max < 1 -> gap [0, 0.38]
-  const yOf = (val: number) => mix(yBot, yTop, (val + 0.72) / 1.72);
-
-  const axisX = RX + 162;
-  g.line([axisX, yBot + 8, axisX, yTop - 22], P.white, 2.4, base, true);
-
-  // Key tick marks: +1, 1 - C_max, 0, -C_max
   const ticks: readonly [number, string, Ink][] = [
     [1.0, '1', P.green],
     [1.0 - C_MAX, '1 - C_{\\max}', P.gold],
@@ -802,117 +629,92 @@ export const orderingPreservation: Draw = (g, b) => {
   ];
   for (const [val, lbl, c] of ticks) {
     const ty = yOf(val);
-    g.line([axisX - 8, ty, RX + RW - 36, ty], c, 1.5, base * 0.55, false, false, true);
+    g.line([axisX - 8, ty, 780, ty], c, 1.2, base * 0.48, false, false, true);
     tex(g, col(c, lbl), axisX - 18, ty, 22, {a: base, align: 'right'});
   }
 
-  const bandX = axisX + 26, bandW = RW - 224;
-
-  // Upper Emerald Band: Successful Trajectories [1 - C_max, 1]
+  const bandX = axisX + 24, bandW = 360;
   const yPosTop = yOf(1.0), yPosBot = yOf(1.0 - C_MAX);
-  g.gradRect([bandX, yPosTop, bandW, yPosBot - yPosTop], P.green, P.cyan, {
-    dir: 'y',
-    a: base * 0.24,
-    line: P.green,
-    st: 2.0,
-    glow: 10 * gapOn,
-  });
-  ink(g, 'Successful Rollouts · 成功轨迹', bandX + 18, yPosTop + 26, 21, base, P.green, 'left', 'anchor', 700);
-  tex(g, `R = 1`, bandX + bandW - 18, yPosTop + 26, 22, {a: base, color: P.white, align: 'right'});
+  const yZero = yOf(0.0), yNegBot = yOf(-C_MAX);
 
-  // 7 successful trajectory dots smoothly shifting by their individual efficiency penalty
-  const posPenalties = [0.06, 0.14, 0.22, 0.31, 0.40, 0.51, 0.59];
-  posPenalties.forEach((pen, i) => {
-    const val = 1.0 - pen * shiftOn;
-    const dx = mix(bandX + 52, bandX + bandW - 52, i / 6);
-    const dy = yOf(val);
-    g.dot(dx, dy, 8.5, P.green, base, false, 10);
-    g.dot(dx, dy, 3.5, P.white, base);
-  });
-  ink(g, 'Concise Pass ↑ · 精简优先', bandX + 132, yPosTop + 62, 20, Math.max(base * 0.35, shiftOn), P.lightCyan);
-  ink(g, 'Longest Pass ≥ Floor · 最低成功保底', bandX + bandW - 180, yPosBot - 22, 20, Math.max(base * 0.35, gapOn), P.gold);
-
-  // Impenetrable Glowing Gold Margin Band: (0, 1 - C_max)
-  const yZero = yOf(0.0);
-  g.gradRect([bandX, yPosBot + 2, bandW, yZero - yPosBot - 4], P.gold, P.bg, {
-    dir: 'x',
-    a: Math.max(base * 0.12, gapOn * 0.28),
-    line: P.gold,
-    st: 2.2,
-    glow: 14 * gapOn,
-  });
-  const midGapY = (yPosBot + yZero) * 0.5;
-  ink(g, 'Impenetrable Safety Margin · 安全鸿沟', bandX + bandW * 0.5, midGapY - 16, 22, Math.max(base * 0.45, gapOn), P.gold, 'center', 'anchor', 700);
-  tex(g, `${col(P.gold, '1 - C_{\\max} > 0')}`, bandX + bandW * 0.5, midGapY + 22, 26, {
-    a: Math.max(base * 0.45, gapOn),
-    glow: 10 * gapOn,
-  });
-
-  // Lower Coral Band: Failed Trajectories [-C_max, 0]
-  const yNegBot = yOf(-C_MAX);
-  g.gradRect([bandX, yZero, bandW, yNegBot - yZero], P.coral, P.orange, {
-    dir: 'y',
-    a: base * 0.22,
-    line: P.coral,
-    st: 2.0,
-  });
-  ink(g, 'Failed Rollouts · 失败轨迹', bandX + 18, yNegBot - 24, 21, base, P.coral, 'left', 'anchor', 700);
-  tex(g, `R = 0`, bandX + bandW - 18, yNegBot - 24, 22, {a: base, color: P.white, align: 'right'});
-
-  const negPenalties = [0.04, 0.12, 0.21, 0.30, 0.42, 0.52, 0.60];
-  negPenalties.forEach((pen, i) => {
-    const val = 0.0 - pen * shiftOn;
-    const dx = mix(bandX + 52, bandX + bandW - 52, i / 6);
-    const dy = yOf(val);
-    g.dot(dx, dy, 8.5, P.coral, base, false, 8);
-    g.dot(dx, dy, 3.5, P.white, base);
-  });
-
-  // ── Right Column: Eq 30, Eq 31, and Invariant Takeaways ──
-  const PX = 980, PW = 832;
-
-  // Card 1: Eq 30 (y = 118..336)
-  card(g, [PX, 118, PW, 218], P.cyan, Math.max(base * 0.6, eq30W), {
+  // Upper emerald band [1 - C_max, 1] (matte solid fill, thin crisp border)
+  matteBox(g, [bandX, yPosTop, bandW, yPosBot - yPosTop], P.green, base, {
     fillAlpha: 0.14,
-    borderAlpha: 0.85,
-    accentBar: true,
+    line: P.green,
+    st: 1.4,
+    main: true,
   });
-  ink(g, 'Eq 30 · Shaped Reward · 合成总奖励', PX + 26, 150, 22, Math.max(base * 0.65, eq30W), P.cyan, 'left', 'anchor', 700);
+  ink(g, 'Success', bandX + 16, yPosTop + 26, 20, base, P.green, 'left', 'anchor', 700);
+  tex(g, 'R = 1', bandX + bandW - 14, yPosTop + 26, 20, {a: base, color: P.white, align: 'right'});
+
+  const posPens = [0.06, 0.15, 0.24, 0.34, 0.43, 0.51, 0.58];
+  posPens.forEach((pen, i) => {
+    const dx = mix(bandX + 42, bandX + bandW - 42, i / 6);
+    const dy = yOf(1.0 - pen * shiftOn);
+    g.dot(dx, dy, 7.5, P.green, base, true);
+    g.dot(dx, dy, 3, P.white, base);
+  });
+
+  // Lower coral band [-C_max, 0]
+  matteBox(g, [bandX, yZero, bandW, yNegBot - yZero], P.coral, base, {
+    fillAlpha: 0.14,
+    line: P.coral,
+    st: 1.4,
+    main: true,
+  });
+  ink(g, 'Failure', bandX + 16, yNegBot - 24, 20, base, P.coral, 'left', 'anchor', 700);
+  tex(g, 'R = 0', bandX + bandW - 14, yNegBot - 24, 20, {a: base, color: P.white, align: 'right'});
+
+  const negPens = [0.05, 0.14, 0.22, 0.32, 0.42, 0.50, 0.58];
+  negPens.forEach((pen, i) => {
+    const dx = mix(bandX + 42, bandX + bandW - 42, i / 6);
+    const dy = yOf(0.0 - pen * shiftOn);
+    g.dot(dx, dy, 7.5, P.coral, base, true);
+    g.dot(dx, dy, 3, P.white, base);
+  });
+
+  // Unmistakable open pure-black Golden Gap (0, 1 - C_max) with crisp vertical brace
+  const gapA = Math.max(base * 0.3, gapOn);
+  const midGapY = (yPosBot + yZero) * 0.5;
+  vBrace(g, yPosBot + 4, yZero - 4, bandX + bandW + 10, 1, P.gold, gapA, 14, 1.8);
+  g.line([bandX + bandW * 0.5, yPosBot + 6, bandX + bandW * 0.5, yZero - 6], P.gold, 2.0, gapA, false, true, true);
+  tex(g, col(P.gold, '1 - C_{\\max} > 0'), bandX + bandW * 0.5, midGapY, 26, {a: gapA});
+  ink(g, 'Open Margin · 安全鸿沟', bandX + bandW + 34, midGapY, 20, gapA, P.gold, 'left');
+
+  // ── Right: Centered Floating Eq 30 & Eq 31 + Minimal Horizontal Separation Bar ──
+  const rx = 1344;
   const eq30 =
     `\\widetilde{R}_{b,j} = ${col(P.green, 'R_{b,j}')} + ${col(P.cyan, 'r_{b,j}^{\\mathrm{eff}}')},\\quad ` +
     `r_{b,j}^{\\mathrm{eff}} \\in [-C_{\\max},\\, 0]`;
-  tex(g, eq30, PX + PW * 0.5, 242, 30, {
-    a: Math.max(0.01, eq30W),
-    write: eq30W,
-  });
+  tex(g, eq30, rx, 262, 29, {a: clamp(eq30W), write: eq30W});
 
-  // Card 2: Eq 31 (y = 364..606)
-  card(g, [PX, 364, PW, 242], P.gold, Math.max(base * 0.45, eq31W), {
-    fillAlpha: 0.14,
-    borderAlpha: 0.88,
-    accentBar: true,
-    glow: 12 * gapOn,
-  });
-  ink(g, 'Eq 31 · Strict Ordering Invariant · 严格保序不等式', PX + 26, 396, 22, Math.max(base * 0.5, eq31W), P.gold, 'left', 'anchor', 700);
+  const eq31Prefix = `C_{\\max} < 1`;
   const eq31 =
-    `${col(P.gold, 'C_{\\max} < 1')} \\implies ` +
+    `${col(P.gold, eq31Prefix)} \\implies ` +
     `\\min_{R=1}\\widetilde{R}_{b,j} \\ge ${col(P.green, '1 - C_{\\max}')} > ${col(P.coral, '0')} \\ge \\max_{R=0}\\widetilde{R}_{b,j}`;
-  tex(g, eq31, PX + PW * 0.5, 496, 28, {
-    a: Math.max(0.01, eq31W),
-    write: eq31W,
-    glow: 8 * ruleOn,
-  });
-  ink(g, 'Every Success Strictly Outranks Every Failure · 成功严格高于失败', PX + PW * 0.5, 570, 20, Math.max(base * 0.35, eq31W), P.gloss);
+  const eq31Size = 26;
+  tex(g, eq31, rx, 444, eq31Size, {a: clamp(eq31W), write: eq31W});
 
-  // Card 3: Two crisp invariant guarantees (y = 634..846)
-  card(g, [PX, 634, PW, 212], P.green, Math.max(base * 0.45, ruleOn), {
-    fillAlpha: 0.14,
-    borderAlpha: 0.86,
-    accentBar: true,
-    glow: 10 * ruleOn,
-  });
-  check(g, PX + 46, 696, 20, P.green, Math.max(base * 0.45, ruleOn));
-  ink(g, 'Correctness Always Comes First · 绝不牺牲正确率换精简', PX + 76, 696, 23, Math.max(base * 0.45, ruleOn), P.white, 'left', 'anchor', 700);
-  check(g, PX + 46, 774, 20, P.cyan, Math.max(base * 0.45, ruleOn));
-  ink(g, 'Efficiency Breaks Ties Only Within Same Class · 类内精简排序', PX + 76, 774, 22, Math.max(base * 0.45, ruleOn), P.lightCyan, 'left', 'anchor', 700);
+  // Thin 1.5px yellow SurroundingRectangle on C_max < 1
+  if (eq31W > 0.99) {
+    const w31 = texW(eq31, eq31Size);
+    const wC = texW(eq31Prefix, eq31Size);
+    surround(g, [rx - w31 * 0.5 - 8, 444 - 28, wC + 16, 56], P.yellow, gapOn, 1.6, true);
+  }
+
+  // Minimal horizontal separation bar (x = 972..1716, y = 626..668) reinforcing the strict invariant
+  const barA = Math.max(base * 0.4, ruleOn);
+  const bx0 = 972, by0 = 636, segW = 248, gapW = 248, bh = 28;
+  matteBox(g, [bx0, by0, segW, bh], P.coral, barA, {fillAlpha: 0.72, line: P.white, st: 1.1, main: true});
+  g.line([bx0 + segW + 8, by0 + bh * 0.5, bx0 + segW + gapW - 8, by0 + bh * 0.5], P.gold, 2.2, barA, true, true);
+  matteBox(g, [bx0 + segW + gapW, by0, segW, bh], P.green, barA, {fillAlpha: 0.78, line: P.white, st: 1.1, main: true});
+
+  ink(g, 'All Failures', bx0 + segW * 0.5, by0 - 20, 20, barA, P.coral);
+  ink(g, 'Strict Gap', bx0 + segW + gapW * 0.5, by0 - 20, 20, barA, P.gold, 'center', 'anchor', 700);
+  ink(g, 'All Successes', bx0 + segW + gapW + segW * 0.5, by0 - 20, 20, barA, P.green);
+
+  ink(g, 'Correctness First · Efficiency Breaks Ties Only Within Same Class', rx, 736, 22, Math.max(base * 0.3, ruleOn), P.white, 'center', 'anchor', 700);
+  ink(g, '正确率永远优先 · 绝不牺牲解题率换精简', rx, 772, 20, Math.max(base * 0.25, ruleOn) * 0.88, P.gloss);
+
+  cite(g, 'Eq 30–31 · Ordering Invariant', base);
 };

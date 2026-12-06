@@ -1,507 +1,646 @@
-// Act 5.9–5.12: AFlow Zero-Intrusion Gateway, AFlow 3-Tier Architecture (3D), Forge Full-Stack Recap (3D), Infra -> Benchmarks Bridge.
-import {drawCurve3D, drawGrid3D, drawSurfaces3D, makeCam3D, type Vec3} from '../../cinema3d';
+// Act 5 · Scenes 9–12: AFlow Zero-Intrusion Gateway, AFlow 3-Tier 3D Architecture, Forge+AFlow Ring Recap, Infra-to-Benchmarks Bridge.
+// Pure 3Blue1Brown (Compression is Intelligence, 2026) matte aesthetic: glow = 0, zero headers, zero glass boxes, zero "Act N" meta-text.
+import {drawCurve3D, drawGrid3D, makeCam3D, type Vec3} from '../../cinema3d';
 import {
   Clock,
-  Stage,
   P,
+  Stage,
   arc,
-  check,
   clamp,
   col,
-  glassBox,
+  dimTo,
+  down,
   hPath,
-  header,
   ink,
-  intervals,
-  lin,
+  matteRect,
+  matteStream,
   mix,
-  pill,
+  mono,
   ramp,
-  stream,
+  span,
+  spotWin,
+  surroundRect,
   tex,
+  type Ink,
+  type XY,
 } from './kit';
 
-// ── 5.9 · AFlow Zero-Intrusion Inference Gateway ────────────────────────────
+// ── Scene 9: AFlow Zero-Intrusion Inference Gateway (2513f, stableFrames: [1187, 2136]) ──
 export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
   const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const gwA = ramp(f, 570, 36);
-  const bindA = ramp(f, 940, 34);
-  const logpWrite = ramp(f, 1010, 44);
-  const untouchA = ramp(f, 1265, 34);
-  const injA = ramp(f, 1465, 34);
-  const mainA = ramp(f, 1810, 32);
-  const compA = ramp(f, 1925, 32);
-  const auxA = ramp(f, 2035, 32);
-  const maskA = ramp(f, 2150, 34);
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
 
-  header(g, 'AFlow · Zero-Intrusion Inference Gateway', '模型边界零侵入截流与选择性梯度掩码', skel);
+  // Word frames: 276 "external agent frameworks", 582 "gateway-level decoupling",
+  // 900 "Inference Gateway", 1206 "IDs", 1272 "log-probabilities", 1404 "metadata",
+  // 1572 "untouched", 1722 "parameters", 2052 "turns", 2148 "compactions", 2250 "utility calls", 2394 "gradient masking"
+  const leftIn = ramp(f, 80, 36);
+  const gwIn = ramp(f, 580, 42);
+  const bindIn = ramp(f, 1080, 42);
+  const tracksIn = ramp(f, 1890, 42);
 
-  // ── Left Column: Unmodified External Black-Box Harnesses (x = 135..495, y = 132..768) ──
-  glassBox(g, [135, 132, 360, 636], P.cyan, skel * 0.9, {fillA: 0.14, st: 1.7});
-  ink(g, 'External Agent Harnesses', 315, 168, 23, skel, P.white, 'center', 'anchor', 700);
-  ink(g, '黑盒外部框架（零源码改造）', 315, 200, 20, skel, P.gloss);
-
-  const harnesses: readonly [string, string][] = [
-    ['Claude Code', P.cyan],
-    ['Codex', P.lightCyan],
-    ['OpenCode', P.purple],
-    ['MiniMax Code', P.gold],
-  ];
-  harnesses.forEach(([name, c], i) => {
-    const hy = 234 + i * 102;
-    const ha = Math.max(skel * 0.55, ramp(f, 140 + i * 35, 28));
-    pill(g, [168, hy, 294, 80], c, name, ha, {sub: 'Black-Box Client', size: 22, subSize: 20, fillA: 0.34});
-    // Outgoing request stream into Gateway
-    const p = hPath([462, hy + 40], [565, mix(310, 610, i / 3)], 20);
-    g.path(p, c, 2.4, Math.max(skel * 0.3, gwA) * 0.85, true);
-    stream(g, f, 600 + i * 24, p, 58, 2, c, gwA, 5);
-  });
-
-  // Zero-source-edit emerald seal at bottom of left column
-  glassBox(g, [168, 656, 294, 84], P.green, Math.max(skel * 0.3, untouchA), {fillA: 0.28, glow: 8 * untouchA, st: 1.9});
-  check(g, 202, 686, 15, P.green, untouchA);
-  ink(g, '0 Source Edits', 330, 686, 22, Math.max(skel * 0.3, untouchA), P.green, 'center', 'anchor', 700);
-  ink(g, '源码一字不改 · 免分叉', 315, 720, 20, Math.max(skel * 0.3, untouchA), P.white);
-
-  // ── Center Translucent Gold Bridge: OpenAI / Anthropic-Compatible Gateway (x = 565..1125) ──
-  const ga = Math.max(skel * 0.45, gwA);
-  glassBox(g, [565, 132, 560, 636], P.gold, ga, {fillA: 0.18, glow: 12 * gwA, st: 2.2});
-  ink(g, 'Inference Gateway', 845, 168, 26, ga, P.gold, 'center', 'anchor', 700);
-  ink(g, 'OpenAI / Anthropic-Compatible · 模型边界截流桥', 845, 202, 20, ga, P.white);
-
-  // Telemetry binding cards inside Gateway
-  const ba = Math.max(ga * 0.45, bindA);
-  pill(g, [598, 238, 494, 84], P.cyan, 'Exact Token IDs Binding', ba, {
-    sub: '精确绑定输入与生成词元序列',
-    size: 21,
-    subSize: 20,
-    fillA: 0.32,
-    glow: 6 * bindA,
-  });
-
-  glassBox(g, [598, 342, 494, 108], P.lightCyan, ba, {fillA: 0.3, glow: 6 * bindA, st: 1.7});
-  ink(g, 'Behavior Log-Probabilities', 845, 372, 21, ba, P.lightCyan, 'center', 'anchor', 700);
-  tex(g, `${col(P.gold, '\\log \\pi_{\\text{old}}(a_{t} \\mid s_{t})')}`, 845, 418, 28, {
-    a: bindA,
-    write: logpWrite,
-    glow: 6 * logpWrite,
-  });
-
-  pill(g, [598, 470, 494, 84], P.green, 'Trajectory Metadata Binding', ba, {
-    sub: '自动关联轨迹状态与回合上下文',
-    size: 21,
-    subSize: 20,
-    fillA: 0.3,
-  });
-
-  // Transparent injection strip at lower section of Gateway
-  pill(g, [598, 578, 494, 162], P.purple, 'Transparent Parameter Injection', Math.max(ga * 0.35, injA), {
-    sub: 'Sampling Params · Token Budgets · Session IDs',
-    size: 21,
-    subSize: 20,
-    fillA: 0.3,
-    glow: 6 * injA,
-  });
-  ink(g, '透明注入采样参数、预算上限与会话标识', 845, 712, 20, injA, P.gloss);
-
-  // ── Right Column: 3-Track Request Classifier -> Selective Gradient Masking (x = 1205..1785) ──
-  const ra = Math.max(skel * 0.3, mainA);
-  glassBox(g, [1205, 132, 580, 636], P.green, ra, {fillA: 0.14, glow: 6 * maskA, st: 1.8});
-  ink(g, 'Request Classifier & Gradient Mask', 1495, 168, 23, ra, P.white, 'center', 'anchor', 700);
-  ink(g, '自动打标分流与选择性梯度掩码', 1495, 200, 20, ra, P.gloss);
-
-  const tracks: readonly [string, string, string, string, number, number][] = [
-    ['Main Dialogue Turns', '主对话推理回合', 'Mask = 1 · Train', P.green, 248, mainA],
-    ['Context Compactions', '上下文压缩整理', 'Selective Mask', P.gold, 422, compA],
-    ['Auxiliary Utility Calls', '辅助工具调用', 'Mask = 0 · Ignored', P.coral, 596, auxA],
-  ];
-  tracks.forEach(([en, zh, badge, c, ty, ta], i) => {
-    const a = Math.max(skel * 0.25, ta);
-    const lane = hPath([1125, mix(330, 610, i / 2)], [1238, ty + 62], 22);
-    g.path(lane, c, 3.0, a, true, i === 2, 6 * ta);
-    stream(g, f, 1820 + i * 95, lane, 52, 2, c, ta, 5.5);
-
-    glassBox(g, [1242, ty, 510, 128], c, a, {fillA: 0.28, glow: 8 * ta, st: 1.8, dashed: i === 2});
-    ink(g, en, 1268, ty + 34, 22, a, P.white, 'left', 'anchor', 700);
-    ink(g, zh, 1268, ty + 68, 20, a, P.gloss, 'left');
-    pill(g, [1268, ty + 84, 250, 34], c, badge, a, {size: 20, fillA: 0.42});
-  });
-
-  // Bottom Summary Bar (y = 788..846)
-  pill(g, [135, 788, 1650, 56], P.gold, 'Gateway-Level Decoupling · Exact Token/Log-Prob Alignment Across Any External Harness', Math.max(gwA * 0.5, maskA), {
-    size: 21,
-    fillA: 0.26,
-    glow: 6 * maskA,
-  });
-}
-
-// ── 5.10 · AFlow Three-Tier Architecture (Cinema v3 3D Translucent Stack) ───
-export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
-  const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const t1A = ramp(f, 204, 36);
-  const t2A = ramp(f, 700, 36);
-  const agentA = ramp(f, 875, 34);
-  const servA = ramp(f, 1380, 34);
-  const t3A = ramp(f, 1720, 36);
-  const topoA = ramp(f, 2030, 34);
-
-  header(g, 'AFlow · Three-Tier Decoupled Architecture', '声明式任务表示 · 双原语抽象 · 有状态运行时', skel);
-
-  // ── Left Cinema v3 3D Perspective Translucent Tier Stack (x = 135..745) ────
-  const yaw = mix(-0.68, -0.52, lin(f, 0, 2273));
-  const cam = makeCam3D({yaw, pitch: 0.38, cx: 445, cy: 486, scale: 760, dist: 5.8});
-
-  // Subtle 3D floor grid beneath the stack
-  drawGrid3D(g, cam, {
-    xRange: [-1.45, 1.45],
-    yRange: [-1.45, 1.45],
-    z: -1.55,
-    stepX: 0.58,
-    stepY: 0.58,
-    color: P.blue,
-    borderColor: P.cyan,
-    a: skel * 0.28,
-    borderAlpha: skel * 0.55,
-  });
-
-  // Painter-sorted 3 stacked translucent glass decks (z = -1.1, 0.0, +1.1)
-  const decks = [
-    {z: -1.1, c1: P.cyan, c2: P.blue, wire: P.cyan, a: Math.max(skel * 0.4, t1A)},
-    {z: 0.0, c1: P.gold, c2: P.orange, wire: P.gold, a: Math.max(skel * 0.35, t2A)},
-    {z: 1.1, c1: P.green, c2: P.cyan, wire: P.green, a: Math.max(skel * 0.3, t3A)},
-  ];
-  drawSurfaces3D(
+  // Top centered gateway decoupling mapping (floating cleanly on #000000)
+  tex(
     g,
-    cam,
-    decks.map(d => ({
-      fn: (u: number, v: number): Vec3 => [u, v, d.z],
-      uRange: [-1.2, 1.2] as const,
-      vRange: [-1.2, 1.2] as const,
-      opts: {
-        nu: 6,
-        nv: 6,
-        color: d.c1,
-        color2: d.c2,
-        wireColor: d.wire,
-        wireSt: 0.9,
-        a: d.a * 0.52,
-        yMaxScreen: 860,
-      },
-    })),
+    `\\text{Black-Box Harness}\\;\\xrightarrow{\\;${col(P.gold, '\\text{Inference Gateway}')}\\;}\\;\\bigl(${col(P.cyan, 'x_{1:T}')},\\;${col(P.gold, '\\log\\pi_{\\mathrm{old}}')},\\;${col(P.green, '\\text{mask}\\in\\{0,1\\}')}\\bigr)`,
+    960,
+    82,
+    29,
+    {a},
   );
 
-  // 4 glowing vertical 3D data pillars linking Tier 1 -> Tier 2 -> Tier 3
-  const corners: readonly [number, number][] = [
-    [-0.95, -0.95],
-    [0.95, -0.95],
-    [0.95, 0.95],
-    [-0.95, 0.95],
+  // ── One Crisp Vertical Dashed Boundary Line (x = 760, y = 175..810) ──
+  const gwX = 760;
+  const gwVis = mix(0.28, 1, gwIn);
+  g.line([gwX, 195, gwX, 795], P.gold, 2.2, a * leftIn * gwVis, false, true, true);
+  ink(g, 'Inference Gateway', gwX, 166, 23, a * leftIn * gwVis, P.gold, 'center', 'anchor', 700);
+  ink(g, 'OpenAI / Anthropic 兼容边界', gwX, 822, 20, a * leftIn * gwVis, P.gloss);
+
+  // ── Left of Boundary: 4 Unmodified Black-Box Agent Harnesses (x: 140..475) ──
+  const harnesses: readonly [string, Ink][] = [
+    ['Claude Code', P.cyan],
+    ['Codex', P.blue],
+    ['OpenCode', P.lightCyan],
+    ['MiniMax Code', P.purple],
   ];
-  corners.forEach(([cx3, cy3]) => {
-    drawCurve3D(
-      g,
-      cam,
-      [
-        [cx3, cy3, -1.1],
-        [cx3, cy3, 0.0],
-        [cx3, cy3, 1.1],
-      ],
-      P.lightCyan,
-      {st: 2.0, a: skel * 0.7, dashed: true, glow: 4},
-    );
+  const hX = 145;
+  const hW = 290;
+  const hH = 74;
+  const hYs = [240, 372, 504, 636];
+
+  ink(g, '0 Source Edits · 黑盒源码零修改', hX + hW / 2, 204, 21, a * ramp(f, 240, 36), P.gloss);
+
+  harnesses.forEach(([name, colH], i) => {
+    const enter = ramp(f, 120 + i * 55, 32);
+    const ha = a * leftIn * enter;
+    if (ha <= 0.004) return;
+    const hy = hYs[i];
+    // Clean dark matte box with crisp colored outline (literally a "black box"!)
+    matteRect(g, [hX, hy, hW, hH], P.bg, ha, {fillA: 0.9, line: colH, st: 1.6, main: true});
+    ink(g, name, hX + hW / 2, hy + hH / 2, 24, ha, P.white, 'center', 'anchor', 700);
+
+    // Clean horizontal stream crossing right through the gateway boundary
+    const cy = hy + hH / 2;
+    const crossPath = hPath([hX + hW, cy], [gwX, cy], 16);
+    g.path(crossPath, colH, 1.8, ha * 0.72);
+    matteStream(g, f, 300 + i * 30, crossPath, 88, 2, colH, ha * 0.9, 4.8);
+    // Crisp matte binding dot right on the boundary line
+    g.dot(gwX, cy, 5.5, P.gold, ha * gwVis);
   });
 
-  // Crisp labels anchored to the front edge of each 3D deck
-  const deckLabels: readonly [string, number, string, number][] = [
-    ['Tier 3 · Runtime', 1.1, P.green, Math.max(skel * 0.45, t3A)],
-    ['Tier 2 · Abstraction', 0.0, P.gold, Math.max(skel * 0.45, t2A)],
-    ['Tier 1 · Task Spec', -1.1, P.cyan, Math.max(skel * 0.5, t1A)],
+  // Boundary metadata bindings (floating cleanly beside x = 760, zero box clutter)
+  if (bindIn > 0.004) {
+    const b1 = ramp(f, 1120, 32);
+    const b2 = ramp(f, 1245, 32);
+    const b3 = ramp(f, 1365, 32);
+    const b4 = ramp(f, 1650, 32);
+    mono(g, 'Token IDs', gwX + 20, 224, 20, a * b1, P.cyan, 'left');
+    tex(g, col(P.gold, '\\log\\pi_{\\mathrm{old}}'), gwX + 20, 336, 22, {a: a * b2, align: 'left'});
+    mono(g, 'Metadata', gwX + 20, 622, 20, a * b3, P.purple, 'left');
+    mono(g, 'Budget · Session', gwX + 20, 742, 20, a * b4, P.gloss, 'left');
+  }
+
+  // ── Right of Boundary: 3 Color-Coded Selective Gradient Mask Tracks (x: 1030..1780) ──
+  type MaskTrack = {
+    en: string;
+    zh: string;
+    maskTex: string;
+    color: Ink;
+    y: number;
+    hollow?: boolean;
+    spot: number;
+    enterF: number;
+  };
+  const allOn = span(f, 2320, 2400);
+  const tracks: readonly MaskTrack[] = [
+    {
+      en: 'Main Dialogue Turns',
+      zh: '主对话轮次',
+      maskTex: '\\mathrm{mask} = 1',
+      color: P.green,
+      y: 256,
+      spot: clamp(spotWin(f, 1985, 2040, 2110, 2165) + allOn),
+      enterF: 1940,
+    },
+    {
+      en: 'Context Compactions',
+      zh: '上下文压缩',
+      maskTex: '\\mathrm{mask} \\in \\{0,1\\}',
+      color: P.gold,
+      y: 444,
+      spot: clamp(spotWin(f, 2100, 2155, 2220, 2270) + allOn),
+      enterF: 2040,
+    },
+    {
+      en: 'Auxiliary Utility Calls',
+      zh: '辅助工具调用 · 屏蔽梯度',
+      maskTex: '\\mathrm{mask} = 0',
+      color: P.coral,
+      y: 632,
+      hollow: true,
+      spot: clamp(spotWin(f, 2205, 2260, 2330, 2370) + allOn),
+      enterF: 2140,
+    },
   ];
-  deckLabels.forEach(([lbl, z, c, a]) => {
-    const pr = cam.project([0, -1.25, z]);
-    if (pr.visible) {
-      ink(g, lbl, pr.x, pr.y + 8, 22, a, c, 'center', 'anchor', 700);
+
+  const tX = 1045;
+  const tW = 720;
+  const tH = 74;
+
+  // Faint standby rails before tracks activate (keeps composition balanced at stableFrames[0] = 1187)
+  const rightStandby = a * ramp(f, 640, 40) * (1 - tracksIn * 0.72);
+  tracks.forEach((tr, idx) => {
+    const midY = tr.y + tH / 2;
+    const fanPath = hPath([gwX, hYs[idx === 0 ? 0 : idx === 1 ? 1 : 3] + hH / 2], [tX, midY], 24);
+    const trEnter = ramp(f, tr.enterF, 36);
+    const activeAlpha = a * mix(0.24, dimTo(tr.spot, 0.34), trEnter);
+
+    g.path(fanPath, tr.color, 2.0, Math.max(rightStandby * 0.45, activeAlpha * 0.85), false, !!tr.hollow);
+    if (trEnter > 0.1) {
+      matteStream(g, f, tr.enterF + 20, fanPath, 76, 2, tr.color, activeAlpha, 4.8);
     }
-  });
 
-  // ── Right Structural Detail Cards (x = 790..1785) ──────────────────────────
-  // Connector beams from 3D stack right edge -> Right tier panels
-  const connTargets: readonly [number, number, string, number][] = [
-    [1.1, 228, P.green, Math.max(skel * 0.3, t3A)],
-    [0.0, 474, P.gold, Math.max(skel * 0.35, t2A)],
-    [-1.1, 728, P.cyan, Math.max(skel * 0.4, t1A)],
-  ];
-  connTargets.forEach(([z, ty, c, a], i) => {
-    const pr = cam.project([1.2, 0.2, z]);
-    if (pr.visible) {
-      const p = hPath([pr.x, pr.y], [790, ty], 20);
-      g.path(p, c, 2.6, a * 0.9, true, false, 6 * a);
-      stream(g, f, 300 + i * 450, p, 52, 2, c, a, 5.5);
+    // Track header & LaTeX mask readout
+    ink(g, tr.en, tX, tr.y - 22, 22, Math.max(rightStandby * 0.7, activeAlpha), tr.color, 'left', 'anchor', 700);
+    ink(g, tr.zh, tX + 275, tr.y - 22, 20, Math.max(rightStandby * 0.5, activeAlpha * 0.9), P.gloss, 'left', 'gloss');
+    tex(g, col(tr.color, tr.maskTex), tX + tW, tr.y - 22, 23, {
+      a: Math.max(rightStandby * 0.6, activeAlpha),
+      align: 'right',
+    });
+
+    // 8 crisp matte token slots along each track
+    const nSlots = 8;
+    const sw = (tW - (nSlots - 1) * 10) / nSlots;
+    for (let s = 0; s < nSlots; s++) {
+      const sx = tX + s * (sw + 10);
+      const isMasked = tr.hollow || (idx === 1 && s >= 5);
+      if (isMasked) {
+        g.rect([sx, tr.y, sw, tH], tr.color, 1.3, Math.max(rightStandby * 0.4, activeAlpha * 0.65), true, true);
+        mono(g, '0', sx + sw / 2, tr.y + tH / 2, 20, activeAlpha * 0.75, tr.color);
+      } else {
+        matteRect(g, [sx, tr.y, sw, tH], tr.color, Math.max(rightStandby * 0.35, activeAlpha), {
+          fillA: 0.82,
+          line: P.white,
+          st: 1.2,
+          main: true,
+        });
+        mono(g, '1', sx + sw / 2, tr.y + tH / 2, 20, activeAlpha, P.bg);
+      }
     }
-  });
-
-  // Tier 3: Runtime (top right, y = 128..330)
-  const a3 = Math.max(skel * 0.32, t3A);
-  glassBox(g, [790, 128, 995, 202], P.green, a3, {fillA: 0.16, glow: 8 * t3A, st: 1.9});
-  ink(g, 'Tier 3 · Multi-Worker Stateful Runtime', 822, 162, 24, a3, P.green, 'left', 'anchor', 700);
-  ink(g, '高并发有状态协同运行时', 1754, 162, 20, a3, P.gloss, 'right');
-  pill(g, [822, 198, 452, 108], P.cyan, '1,000s Isolated Long-Horizon Sessions', a3, {
-    sub: '数千隔离长程有状态会话并行调度',
-    size: 20,
-    subSize: 20,
-    fillA: 0.3,
-  });
-  pill(g, [1298, 198, 456, 108], P.green, 'Dual-Agent & Multi-Worker Topologies', Math.max(a3 * 0.6, topoA), {
-    sub: '双智能体与多工位协同拓扑',
-    size: 20,
-    subSize: 20,
-    fillA: 0.32,
-    glow: 8 * topoA,
-  });
-
-  // Tier 2: Abstraction (middle right, y = 358..592)
-  const a2 = Math.max(skel * 0.38, t2A);
-  glassBox(g, [790, 358, 995, 234], P.gold, a2, {fillA: 0.16, glow: 8 * t2A, st: 1.9});
-  ink(g, 'Tier 2 · Agent & Service Abstraction', 822, 392, 24, a2, P.gold, 'left', 'anchor', 700);
-  ink(g, '智能体与环境服务双原语抽象', 1754, 392, 20, a2, P.gloss, 'right');
-
-  // Agent Primitive sub-box
-  glassBox(g, [822, 424, 480, 146], P.cyan, Math.max(a2 * 0.6, agentA), {fillA: 0.24, glow: 6 * agentA, st: 1.6});
-  ink(g, 'Agent Primitive · 智能体原语', 1062, 454, 21, Math.max(a2 * 0.6, agentA), P.cyan, 'center', 'anchor', 700);
-  ink(g, 'White-Box Policies + 4 External Harnesses', 1062, 492, 20, Math.max(a2 * 0.6, agentA), P.white);
-  ink(g, 'Claude Code · Codex · OpenCode · MiniMax Code', 1062, 534, 20, agentA, P.lightCyan);
-
-  // Service Primitive sub-box
-  glassBox(g, [1324, 424, 430, 146], P.purple, Math.max(a2 * 0.5, servA), {fillA: 0.24, glow: 6 * servA, st: 1.6});
-  ink(g, 'Service Primitive · 服务原语', 1539, 454, 21, Math.max(a2 * 0.5, servA), P.purple, 'center', 'anchor', 700);
-  ink(g, 'Sandboxes · Redis Caches', 1539, 492, 20, Math.max(a2 * 0.5, servA), P.white);
-  ink(g, 'Composite Reward Evaluators · 复合奖励', 1539, 534, 20, servA, P.gloss);
-
-  // Tier 1: Declarative Task Representation (bottom right, y = 620..836)
-  const a1 = Math.max(skel * 0.45, t1A);
-  glassBox(g, [790, 620, 995, 216], P.cyan, a1, {fillA: 0.16, glow: 8 * t1A, st: 1.9});
-  ink(g, 'Tier 1 · Declarative Task Representation', 822, 656, 24, a1, P.cyan, 'left', 'anchor', 700);
-  ink(g, '声明式数据层原生通吃三大任务规范', 1754, 656, 20, a1, P.gloss, 'right');
-
-  const specs: readonly [string, string, string][] = [
-    ['AFlow Format', '原生智能体任务流', P.cyan],
-    ['Harbor Format', '容器化评测规范', P.lightCyan],
-    ['Uni-Agent Format', '统一多框架接口', P.gold],
-  ];
-  specs.forEach(([en, zh, c], i) => {
-    const sx = 822 + i * 318;
-    pill(g, [sx, 696, 296, 112], c, en, a1, {sub: zh, size: 22, subSize: 20, fillA: 0.32, glow: 6 * t1A});
   });
 }
 
-// ── 5.11 · Forge + AFlow Full-Stack Interlocking Recap (3D Core Hub) ────────
+// ── Scene 10: AFlow Three-Tier Perspective Architecture (2277f, stableFrames: [1062, 1935]) ──
+export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
+  const f = b.frame;
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
+
+  // Word frames: 222 "Tier 1", 288 "Task Representation", 552 "AFlow Harbor Uni-Agent",
+  // 720 "Tier 2", 780 "Abstraction", 888 "Agent", 1176 "Claude Code...", 1392 "Service",
+  // 1734 "Tier 3", 1764 "Runtime", 1998 "stateful sessions", 2112 "dual-agent"
+  const allVis = span(f, 2080, 2165);
+  const t1Spot = clamp(spotWin(f, 215, 275, 685, 745) + allVis);
+  const t2Spot = clamp(spotWin(f, 715, 775, 1690, 1745) + allVis);
+  const t3Spot = clamp(spotWin(f, 1720, 1780, 2090, 2145) + allVis);
+
+  const t1A = a * ramp(f, 95, 36) * dimTo(t1Spot, 0.28);
+  const t2A = a * ramp(f, 145, 36) * dimTo(t2Spot, 0.28);
+  const t3A = a * ramp(f, 195, 36) * dimTo(t3Spot, 0.28);
+
+  // Top centered formula floating directly on #000000
+  tex(
+    g,
+    `\\text{AFlow} = ${col(P.blue, '\\text{Task Representation}')}\\;\\oplus\\;${col(P.gold, '\\text{Agent \\& Service Abstraction}')}\\;\\oplus\\;${col(P.green, '\\text{Stateful Runtime}')}`,
+    960,
+    82,
+    27,
+    {a},
+  );
+
+  // Clean matte 3D perspective camera (cinema3d.ts, glow = 0 ALWAYS!)
+  const cam = makeCam3D({
+    yaw: -0.58 + 0.04 * Math.sin(f / 320),
+    pitch: 0.42,
+    dist: 6.4,
+    cx: 505,
+    cy: 468,
+    scale: 910,
+  });
+
+  const drawPlane = (z: number, color: Ink, pa: number, gridA: number) => {
+    const corners: Vec3[] = [
+      [-1.85, -1.35, z],
+      [1.85, -1.35, z],
+      [1.85, 1.35, z],
+      [-1.85, 1.35, z],
+    ];
+    const pts = corners.map(c => cam.project(c)).filter(p => p.visible).map(p => [p.x, p.y] as XY);
+    if (pts.length === 4) {
+      g.poly(pts, {fill: color, fillAlpha: 0.16, line: color, st: 1.8, a: pa, main: true});
+    }
+    drawGrid3D(g, cam, {
+      xRange: [-1.85, 1.85],
+      yRange: [-1.35, 1.35],
+      z,
+      stepX: 0.925,
+      stepY: 0.675,
+      color,
+      borderColor: color,
+      a: pa * gridA,
+      borderAlpha: pa * 0.92,
+      st: 1.0,
+      main: true,
+    });
+  };
+
+  const drawPad3D = (x0: number, x1: number, y0: number, y1: number, z: number, color: Ink, pa: number) => {
+    const cs: Vec3[] = [
+      [x0, y0, z],
+      [x1, y0, z],
+      [x1, y1, z],
+      [x0, y1, z],
+    ];
+    const pts = cs.map(c => cam.project(c)).filter(p => p.visible).map(p => [p.x, p.y] as XY);
+    if (pts.length === 4) {
+      g.poly(pts, {fill: color, fillAlpha: 0.72, line: P.white, st: 1.1, a: pa, main: false});
+    }
+  };
+
+  // Painter order: Bottom (z = -0.95) -> Middle (z = 0.0) -> Top (z = +0.95)
+  // ── Tier 1 (Bottom): Task Representation ──
+  const z1 = -0.95;
+  drawPlane(z1, P.blue, t1A, 0.28);
+  // 3 matte schema tiles on Tier 1 plane: AFlow, Harbor, Uni-Agent
+  drawPad3D(-1.3, -0.55, -0.55, 0.55, z1 + 0.02, P.cyan, t1A * ramp(f, 520, 32));
+  drawPad3D(-0.38, 0.38, -0.55, 0.55, z1 + 0.02, P.blue, t1A * ramp(f, 565, 32));
+  drawPad3D(0.55, 1.3, -0.55, 0.55, z1 + 0.02, P.lightCyan, t1A * ramp(f, 600, 32));
+
+  // Vertical crisp 3D flow arrows Tier 1 -> Tier 2
+  const flow12A = a * ramp(f, 680, 38) * dimTo(Math.max(t1Spot, t2Spot), 0.32);
+  for (const [vx, vy] of [
+    [-0.9, 0],
+    [0, 0],
+    [0.9, 0],
+  ]) {
+    const p0 = cam.project([vx, vy, z1 + 0.06]);
+    const p1 = cam.project([vx, vy, -0.06]);
+    if (p0.visible && p1.visible) {
+      g.line([p0.x, p0.y, p1.x, p1.y], P.cyan, 1.8, flow12A, true);
+    }
+  }
+
+  // ── Tier 2 (Middle): Agent & Service Abstraction ──
+  const z2 = 0.0;
+  drawPlane(z2, P.gold, t2A, 0.28);
+  // Left zone on Tier 2: Agent primitive (White-Box + 4 external harnesses)
+  drawPad3D(-1.35, -0.12, -0.82, 0.82, z2 + 0.02, P.gold, t2A * ramp(f, 860, 32));
+  // Right zone on Tier 2: Service primitive (Sandboxes, Redis, Composite Rewards)
+  drawPad3D(0.12, 1.35, -0.82, 0.82, z2 + 0.02, P.orange, t2A * ramp(f, 1365, 32));
+
+  // Vertical crisp 3D flow arrows Tier 2 -> Tier 3
+  const flow23A = a * ramp(f, 1680, 38) * dimTo(Math.max(t2Spot, t3Spot), 0.32);
+  for (const [vx, vy] of [
+    [-0.75, 0],
+    [0.75, 0],
+  ]) {
+    const p0 = cam.project([vx, vy, z2 + 0.06]);
+    const p1 = cam.project([vx, vy, 0.89]);
+    if (p0.visible && p1.visible) {
+      g.line([p0.x, p0.y, p1.x, p1.y], P.gold, 1.8, flow23A, true);
+    }
+  }
+
+  // ── Tier 3 (Top): Stateful Runtime ──
+  const z3 = 0.95;
+  drawPlane(z3, P.green, t3A, 0.28);
+  // Projected matte session cluster & collaborative multi-worker edges on Tier 3 plane
+  const sessNodes: readonly Vec3[] = [
+    [-1.0, -0.55, z3 + 0.03],
+    [-0.25, -0.65, z3 + 0.03],
+    [0.65, -0.45, z3 + 0.03],
+    [-0.75, 0.50, z3 + 0.03],
+    [0.15, 0.55, z3 + 0.03],
+    [0.95, 0.45, z3 + 0.03],
+  ];
+  const sessEdges: readonly [number, number][] = [
+    [0, 1],
+    [1, 2],
+    [3, 4],
+    [4, 5],
+    [1, 4],
+    [2, 5],
+  ];
+  const topoA = t3A * ramp(f, 1820, 35);
+  for (const [u, v] of sessEdges) {
+    drawCurve3D(g, cam, [sessNodes[u], sessNodes[v]], P.green, {st: 1.8, a: topoA * 0.85});
+  }
+  for (const sn of sessNodes) {
+    const pr = cam.project(sn);
+    if (pr.visible) {
+      g.dot(pr.x, pr.y, 7.5, P.green, topoA);
+      g.dot(pr.x, pr.y, 2.8, P.white, topoA);
+    }
+  }
+
+  // ── Right-Side Clean Floating Typography Callouts (ZERO outer card boxes!) ──
+  type Callout = {
+    z: number;
+    y: number;
+    title: string;
+    zh: string;
+    line1: string;
+    line2: string;
+    color: Ink;
+    alpha: number;
+  };
+  const callouts: readonly Callout[] = [
+    {
+      z: z3,
+      y: 256,
+      title: 'Tier 3 · Stateful Runtime',
+      zh: '有状态长程运行时',
+      line1: '1,000s Isolated Long-Horizon Sessions',
+      line2: 'Dual-Agent & Multi-Worker Topologies',
+      color: P.green,
+      alpha: t3A,
+    },
+    {
+      z: z2,
+      y: 472,
+      title: 'Tier 2 · Abstraction',
+      zh: '智能体与服务原语抽象',
+      line1: 'Agent: White-Box · Claude Code · Codex · OpenCode · MiniMax Code',
+      line2: 'Service: Sandboxes · Redis · Composite Reward Evaluators',
+      color: P.gold,
+      alpha: t2A,
+    },
+    {
+      z: z1,
+      y: 688,
+      title: 'Tier 1 · Task Representation',
+      zh: '声明式任务数据层',
+      line1: 'Native Declarative Schema Ingestion',
+      line2: 'AFlow · Harbor · Uni-Agent Formats',
+      color: P.blue,
+      alpha: t1A,
+    },
+  ];
+
+  const textX = 1175;
+  for (const c of callouts) {
+    const anchor3 = cam.project([1.85, 0.25, c.z]);
+    if (anchor3.visible) {
+      g.line([anchor3.x + 8, anchor3.y, textX - 24, c.y], c.color, 1.4, c.alpha * 0.72, false, true, true);
+      g.dot(anchor3.x + 8, anchor3.y, 4.2, c.color, c.alpha);
+    }
+    ink(g, c.title, textX, c.y - 24, 26, c.alpha, c.color, 'left', 'anchor', 700);
+    ink(g, c.zh, textX, c.y + 8, 20, c.alpha * 0.9, P.gloss, 'left', 'gloss');
+    ink(g, c.line1, textX, c.y + 38, 20, c.alpha, P.white, 'left');
+    ink(g, c.line2, textX, c.y + 66, 20, c.alpha * 0.86, P.gloss, 'left', 'gloss');
+  }
+}
+
+// ── Scene 11: Forge + AFlow Full-Stack 8-Mechanism Ring Recap (2056f, stableFrames: [947, 1747]) ──
 export function forgeFullStackRecap(g: Stage, b: Clock) {
   const f = b.frame;
-  const skel = ramp(f, -6, 26);
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
 
-  // Cloud STT beat envelopes for all 8 subsystems
-  const bEpd = ramp(f, 300, 34);
-  const bMega = ramp(f, 775, 34);
-  const bDelta = ramp(f, 1015, 34);
-  const bTree = ramp(f, 1300, 32);
-  const bEplb = ramp(f, 1385, 32);
-  const bRar = ramp(f, 1460, 32);
-  const bVit = ramp(f, 1585, 32);
-  const bRec = ramp(f, 1875, 34);
+  // Word frames: 390 "session tracker", 642 "+51%", 804 "Fast MegaEngine", 930 "68%",
+  // 1044 "Delta hot-switching", 1200 "10s", 1236 "Tree-MSA", 1368 "EPLB",
+  // 1476 "RAR", 1560 "Shared Vision", 1848 "7-second HBM recovery"
+  const ringIn = ramp(f, 0, 26);
+  const finale = span(f, 1895, 1980);
 
-  header(g, 'Forge + AFlow · Complete Interlocking Stack', '全栈精密啮合：异构集群化为持续 RL 引擎', skel);
+  const cx = 960;
+  const cy = 462;
+  const rx = 490; // spans x: 470..1450 (51% width -> safely inside [48%, 92%])
+  const ry = 258; // spans y: 204..720 (58% height -> safely inside [38%, 86%])
 
-  // ── Center Cinema v3 3D Perspective Orbital Reactor (cx = 960, cy = 468) ───
-  const yaw = mix(-0.78, -0.34, lin(f, 0, 2172));
-  const cam = makeCam3D({yaw, pitch: 0.44, cx: 960, cy: 472, scale: 620, dist: 5.5});
-
-  drawGrid3D(g, cam, {
-    xRange: [-2.1, 2.1],
-    yRange: [-2.1, 2.1],
-    z: -0.75,
-    stepX: 0.7,
-    stepY: 0.7,
-    color: P.blue,
-    borderColor: P.cyan,
-    a: skel * 0.25,
-    borderAlpha: skel * 0.5,
+  // Quiet elliptical orbit track directly on #000000
+  const orbitPts: XY[] = Array.from({length: 97}, (_, i) => {
+    const q = (i / 96) * Math.PI * 2;
+    return [cx + rx * Math.cos(q), cy + ry * Math.sin(q)];
   });
+  g.path(orbitPts, P.axis, 1.2, a * ringIn * 0.36, true);
+  // Subtle orbiting matte pulse circulating around the full-stack ring
+  matteStream(g, f, 260, orbitPts, 240, 2, P.gold, a * ringIn * 0.78, 4.8);
 
-  // Two concentric 3D orbital energy rings around central reactor
-  const ringPts = (rad: number, z: number): Vec3[] =>
-    Array.from({length: 49}, (_, i) => {
-      const q = (i / 48) * 2 * Math.PI;
-      return [rad * Math.cos(q), rad * Math.sin(q), z] as Vec3;
-    });
-  drawCurve3D(g, cam, ringPts(1.85, -0.35), P.cyan, {st: 2.2, a: skel * 0.72, glow: 8});
-  drawCurve3D(g, cam, ringPts(1.35, 0.35), P.gold, {st: 2.4, a: skel * 0.85, glow: 10});
+  // Central Matte Hub: Forge + AFlow (zero glow, crisp gold border on pure black)
+  const hubPts = arc(cx, cy, 98, 0, Math.PI * 2, 60);
+  g.poly(hubPts, {fill: P.bg, fillAlpha: 1, line: P.gold, st: 2.0, a: a * ringIn, main: true});
+  const innerHub = arc(cx, cy, 86, 0, Math.PI * 2, 48);
+  g.path(innerHub, P.axis, 1.0, a * ringIn * 0.45);
+  ink(g, 'Forge + AFlow', cx, cy - 16, 26, a * ringIn, P.gold, 'center', 'anchor', 700);
+  ink(g, '全栈 RL 闭环', cx, cy + 20, 21, a * ringIn, P.white);
 
-  // Central Reactor Core Glass Emblem
-  glassBox(g, [715, 358, 490, 218], P.gold, skel, {fillA: 0.24, glow: 14 * Math.max(0.5, bRec), st: 2.3});
-  ink(g, 'Forge × AFlow', 960, 412, 38, skel, P.gold, 'center', 'anchor', 700);
-  ink(g, 'Unified Post-Training Engine', 960, 464, 23, skel, P.white, 'center', 'anchor', 700);
-  ink(g, '异构集群全天候强化学习底座', 960, 504, 21, skel, P.gloss);
-  ink(g, '8 Interlocking Subsystems', 960, 544, 20, skel, P.cyan, 'center', 'number', 700);
-
-  // ── 8 Interlocking Subsystem Cards (4 Left, 4 Right) ───────────────────────
-  type SubSpec = readonly [string, string, string, number, number];
-  const leftSubs: readonly SubSpec[] = [
-    ['Predictive EPD Hot-Switch', '+51% Rollout · 5 s Forecast', P.cyan, 124, bEpd],
-    ['Delta Expert Hot-Switch', '1–10% Diffs · < 10 s Sync', P.gold, 304, bDelta],
-    ['Rollout-Driven EPLB', '~15% Train · +18% Decode', P.green, 484, bEplb],
-    ['Shared Vision Encoder', '+4.6% Multimodal · RDMA', P.orange, 664, bVit],
-  ];
-  const rightSubs: readonly SubSpec[] = [
-    ['Fast MegaEngine', '-68% P99 Staleness', P.purple, 124, bMega],
-    ['Tree-MSA & Main-Path Pack', '0× Prefix Copy · Exact Grad', P.lightCyan, 304, bTree],
-    ['DSpark RAR Speculative', 'EAL Rescued to 4.4–4.6', P.green, 484, bRar],
-    ['Tiered HBM Recovery', '~7 s Reclaim · Standby Swap', P.gold, 664, bRec],
+  type Spoke = {
+    name: string;
+    metric: string;
+    angle: number;
+    color: Ink;
+    s0: number;
+    e0: number;
+  };
+  const spokes: readonly Spoke[] = [
+    {name: 'Predictive EPD', metric: '+51% Rollout', angle: -Math.PI / 2, color: P.cyan, s0: 320, e0: 735},
+    {name: 'Fast MegaEngine', metric: '-68% P99', angle: -Math.PI / 4, color: P.blue, s0: 735, e0: 965},
+    {name: 'Delta Hot-Swap', metric: '< 10 s', angle: 0, color: P.gold, s0: 965, e0: 1225},
+    {name: 'Tree-MSA', metric: 'Exact Grad', angle: Math.PI / 4, color: P.lightCyan, s0: 1225, e0: 1315},
+    {name: 'Rollout EPLB', metric: '+18% Decode', angle: Math.PI / 2, color: P.purple, s0: 1315, e0: 1400},
+    {name: 'DSpark RAR', metric: '4.4–4.6 EAL', angle: (3 * Math.PI) / 4, color: P.green, s0: 1400, e0: 1525},
+    {name: 'Shared ViT', metric: '+4.6% MM', angle: Math.PI, color: P.orange, s0: 1525, e0: 1765},
+    {name: 'HBM Recovery', metric: '~7 s Reclaim', angle: -(3 * Math.PI) / 4, color: P.coral, s0: 1765, e0: 1930},
   ];
 
-  leftSubs.forEach(([title, stat, c, y, active], i) => {
-    const a = Math.max(skel * 0.34, active);
-    pill(g, [135, y, 445, 134], c, title, a, {
-      sub: stat,
-      size: 22,
-      subSize: 21,
-      subColor: c,
-      fillA: mix(0.18, 0.38, active),
-      glow: 10 * active,
-    });
-    const conduit = hPath([580, y + 67], [715, mix(392, 542, i / 3)], 22);
-    g.path(conduit, c, 2.6, a * 0.9, true, false, 6 * active);
-    stream(g, f, 320 + i * 320, conduit, 56, 2, c, active, 5.5);
-  });
+  // Slow graceful angular drift (+0.04 rad over scene) so the ring feels subtly alive without crowding
+  const drift = 0.03 * Math.sin(f / 460);
 
-  rightSubs.forEach(([title, stat, c, y, active], i) => {
-    const a = Math.max(skel * 0.34, active);
-    pill(g, [1340, y, 445, 134], c, title, a, {
-      sub: stat,
-      size: 22,
-      subSize: 21,
-      subColor: c,
-      fillA: mix(0.18, 0.38, active),
-      glow: 10 * active,
-    });
-    const conduit = hPath([1340, y + 67], [1205, mix(392, 542, i / 3)], 22);
-    g.path(conduit, c, 2.6, a * 0.9, true, false, 6 * active);
-    stream(g, f, 780 + i * 280, conduit, 56, 2, c, active, 5.5);
-  });
+  spokes.forEach((sp, idx) => {
+    const enter = ramp(f, 110 + idx * 24, 30);
+    const active = clamp(spotWin(f, sp.s0, sp.s0 + 38, sp.e0, sp.e0 + 42) + finale);
+    // Before first spotlight (f < 320), keep all 8 gently visible at 0.72; once tour begins, spotlight-dim inactive to 0.28!
+    const tourOn = span(f, 300, 360);
+    const sa = a * ringIn * enter * mix(0.75, dimTo(active, 0.28), tourOn);
+    if (sa <= 0.004) return;
 
-  // Bottom Continuous Scaling Ribbon (x = 635..1285, y = 716..816)
-  pill(g, [635, 716, 650, 96], P.green, 'Heterogeneous Clusters → Continuous RL Engine', Math.max(skel * 0.35, bRec), {
-    sub: '+51% 吞吐 · -68% 陈旧度 · ~7 s 秒级恢复',
-    size: 22,
-    subSize: 20,
-    fillA: 0.3,
-    glow: 10 * bRec,
+    const ang = sp.angle + drift;
+    const cosA = Math.cos(ang);
+    const sinA = Math.sin(ang);
+    const nx = cx + rx * cosA;
+    const ny = cy + ry * sinA;
+    const hx = cx + 104 * cosA;
+    const hy = cy + 104 * sinA;
+
+    // Crisp radial spoke connecting central hub to satellite node
+    g.line([hx, hy, nx, ny], sp.color, mix(1.3, 2.4, active), sa * mix(0.55, 0.95, active));
+    if (active > 0.25) {
+      matteStream(g, f, sp.s0, [[hx, hy], [nx, ny]], 54, 1, sp.color, sa * active, 4.6);
+    }
+
+    // Crisp matte satellite node
+    const nodeR = mix(20, 25, active);
+    g.poly(arc(nx, ny, nodeR, 0, Math.PI * 2, 32), {
+      fill: sp.color,
+      fillAlpha: 0.86,
+      line: P.white,
+      st: 1.4,
+      a: sa,
+      main: true,
+    });
+    mono(g, String(idx + 1), nx, ny, 20, sa, P.bg);
+
+    // Clean outward-aligned typography (ZERO overlapping, strictly inside x: 60..1860, y: 75..855)
+    let lx = nx;
+    let ly = ny;
+    let align: 'left' | 'center' | 'right' = 'center';
+    if (idx === 0) {
+      // Top
+      lx = nx;
+      ly = ny - 64;
+      align = 'center';
+    } else if (idx === 4) {
+      // Bottom
+      lx = nx;
+      ly = ny + 48;
+      align = 'center';
+    } else if (cosA > 0.25) {
+      // Right hemisphere
+      lx = nx + 38;
+      ly = ny - 12;
+      align = 'left';
+    } else {
+      // Left hemisphere
+      lx = nx - 38;
+      ly = ny - 12;
+      align = 'right';
+    }
+
+    ink(g, sp.name, lx, ly, 23, sa, P.white, align, 'anchor', 700);
+    ink(g, sp.metric, lx, ly + 28, 22, sa, sp.color, align, 'number', 700);
   });
 }
 
-// ── 5.12 · End-to-End Post-Training Engine -> 30 Benchmarks Bridge ──────────
+// ── Scene 12: Post-Training Engine Converging into 30 Benchmarks (1962f, stableFrames: [934, 1668]) ──
+// Pure causal visual continuity with zero chapter meta-text.
 export function infraToBenchmarksBridge(g: Stage, b: Clock) {
   const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const p1A = ramp(f, 200, 34);
-  const p2A = ramp(f, 388, 34);
-  const p3A = ramp(f, 680, 34);
-  const p4A = ramp(f, 1008, 34);
-  const coreA = ramp(f, 1180, 36);
-  const bridgeA = ramp(f, 1380, 38);
-  const benchA = ramp(f, 1510, 38);
-  const peerA = ramp(f, 1765, 34);
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
 
-  header(g, 'End-to-End Post-Training Engine → Act 6 Benchmarks', '全栈后训练成型，迈向 30 项标准基准大考', skel);
+  // Word frames: 204 "MSynth and Mill", 396 "28 specialists", 708 "adaptive MOPD",
+  // 942 "momentum", 1056 "Forge", 1464 "MiniMax-M4", 1590 "30 standardized benchmarks",
+  // 1734 "open-weight peers", 1848 "proprietary frontier"
+  const convergeAll = span(f, 1215, 1340);
+  const ckptIn = ramp(f, 1260, 42);
+  const benchIn = span(f, 1490, 1650);
 
-  // ── Left 4-Pillar Post-Training Stack (x = 135..635, y = 132..828) ─────────
-  const pillars: readonly [string, string, string, number][] = [
-    ['MSynth & Mill', 'Verifiable Task Synthesis · 可验证任务合成', P.cyan, p1A],
-    ['28 Specialists · FP4 CISPO', 'Joint Efficiency Penalties · 联合效率惩罚', P.purple, p2A],
-    ['Adaptive MOPD', 'Stabilized Muon · Staged Horizons', P.green, p3A],
-    ['Forge + AFlow Infra', 'Full-Cluster Execution · 全集群底座', P.gold, p4A],
+  // ── Left: 4 Clean Parallel Matte Post-Training Streams (x: 135..510, y: 205..695) ──
+  type StreamSpec = {
+    name: string;
+    sub: string;
+    color: Ink;
+    y: number;
+    s0: number;
+    e0: number;
+  };
+  const streams: readonly StreamSpec[] = [
+    {name: 'MSynth + Mill', sub: 'Verifiable Tasks · 任务合成', color: P.cyan, y: 215, s0: 185, e0: 385},
+    {name: '28 Specialists', sub: 'FP4 CISPO + Joint Penalty', color: P.gold, y: 365, s0: 385, e0: 695},
+    {name: 'Adaptive MOPD', sub: 'Muon + Staged Horizons', color: P.purple, y: 515, s0: 695, e0: 1015},
+    {name: 'Forge + AFlow', sub: 'Full-Stack RL Infra', color: P.green, y: 665, s0: 1015, e0: 1215},
   ];
 
-  pillars.forEach(([title, sub, c, pa], i) => {
-    const py = 134 + i * 176;
-    const a = Math.max(skel * 0.38, pa);
-    pill(g, [135, py, 495, 146], c, title, a, {
-      sub,
-      size: 25,
-      subSize: 20,
-      fillA: mix(0.2, 0.4, pa),
-      glow: 10 * pa,
-    });
-    // Converging energy conduit into Unified MiniMax-M4 core
-    const beam = hPath([630, py + 73], [750, 480], 26);
-    g.path(beam, c, 3.0, a * 0.9, true, false, 8 * pa);
-    stream(g, f, 230 + i * 240, beam, 54, 2, c, pa, 6);
+  const sX = 135;
+  const sW = 365;
+  const sH = 78;
+  const mX = 790;
+  const mY = 398;
+  const mW = 290;
+  const mH = 112;
+  const tourOn = span(f, 175, 225);
+
+  streams.forEach((st, i) => {
+    const enter = ramp(f, 70 + i * 32, 32);
+    const active = clamp(spotWin(f, st.s0, st.s0 + 36, st.e0, st.e0 + 42) + convergeAll);
+    const sa = a * enter * mix(0.65, dimTo(active, 0.30), tourOn);
+    if (sa <= 0.004) return;
+
+    matteRect(g, [sX, st.y, sW, sH], st.color, sa, {fillA: 0.82, line: P.white, st: 1.35, main: true});
+    ink(g, st.name, sX + sW / 2, st.y + 27, 23, sa, P.bg, 'center', 'anchor', 700);
+    ink(g, st.sub, sX + sW / 2, st.y + 56, 20, sa, P.bg);
+
+    // Smooth converging cubic path into the unified MiniMax-M4 checkpoint tile
+    const p0: XY = [sX + sW, st.y + sH / 2];
+    const p1: XY = [mX, mY + mH * (0.22 + i * 0.185)];
+    const curve = hPath(p0, p1, 28);
+    g.path(curve, st.color, mix(1.6, 2.6, active), sa * 0.88);
+    if (active > 0.2) {
+      matteStream(g, f, st.s0, curve, 76, 2, st.color, sa * active, 5.0);
+    }
   });
 
-  // ── Center Unified MiniMax-M4 Checkpoint Core (cx = 935, cy = 480) ─────────
-  const ca = Math.max(skel * 0.45, coreA);
-  const pulse = 0.88 + 0.12 * Math.sin(f * 0.07);
-  g.path(arc(935, 480, 178, 0, 2 * Math.PI, 72), P.gold, 2.2, ca * 0.55, true, true, 8 * coreA);
-  g.path(arc(935, 480, 152, 0, 2 * Math.PI, 72), P.cyan, 2.6, ca * 0.72, true, false, 10 * coreA);
+  // ── Center: Unified MiniMax-M4 Checkpoint Tile (x: 790..1080, y: 398..510) ──
+  const ckptVis = mix(0.42, 1, ckptIn);
+  const ckptA = a * ckptVis;
+  matteRect(g, [mX, mY, mW, mH], P.bg, ckptA, {fillA: 0.94, line: P.white, st: 2.0, main: true});
+  surroundRect(g, [mX + 6, mY + 6, mW - 12, mH - 12], P.gold, ckptA * 0.9, {st: 1.4});
+  ink(g, 'MiniMax-M4', mX + mW / 2, mY + 42, 30, ckptA, P.white, 'center', 'anchor', 700);
+  ink(g, 'Unified Checkpoint · 统一权重', mX + mW / 2, mY + 80, 20, ckptA, P.gold);
 
-  glassBox(g, [752, 366, 366, 228], P.gold, ca, {fillA: 0.28, glow: 16 * coreA * pulse, st: 2.4});
-  ink(g, 'Unified', 935, 412, 24, ca, P.lightCyan, 'center', 'anchor', 700);
-  ink(g, 'MiniMax-M4', 935, 466, 40, ca, P.gold, 'center', 'anchor', 700);
-  ink(g, '2.74T / 66B · 1M Context', 935, 518, 21, ca, P.white, 'center', 'number', 700);
-  ink(g, '统一通用多模态模型成型', 935, 558, 20, ca, P.gloss);
-
-  // Golden energy bridge from Core -> Act 6 Benchmark Arena
-  const bridgePath = hPath([1118, 480], [1222, 480], 18);
-  g.path(bridgePath, P.gold, 4.4, Math.max(skel * 0.25, bridgeA), true, false, 12 * bridgeA);
-  stream(g, f, 1390, bridgePath, 34, 2, P.gold, bridgeA, 7);
-
-  // ── Right 30-Benchmark Evaluation Arena (x = 1225..1785, y = 132..828) ─────
-  const ba = Math.max(skel * 0.3, bridgeA);
-  glassBox(g, [1225, 132, 560, 696], P.gold, ba, {fillA: 0.14, glow: 10 * benchA, st: 2.0});
-  ink(g, 'Act 6 · Empirical Showdown', 1505, 168, 23, ba, P.lightCyan, 'center', 'anchor', 700);
-
-  // Big 30 Benchmarks Hero Header
-  glassBox(g, [1258, 198, 494, 114], P.gold, Math.max(ba * 0.6, benchA), {fillA: 0.26, glow: 12 * benchA, st: 2.0});
-  ink(g, '30', 1335, 256, 62, Math.max(ba * 0.6, benchA), P.gold, 'center', 'number', 700);
-  ink(g, 'Standardized Benchmarks', 1405, 236, 24, Math.max(ba * 0.6, benchA), P.white, 'left', 'anchor', 700);
-  ink(g, '跨越五大领域的 30 项标准基准大考', 1405, 276, 20, Math.max(ba * 0.6, benchA), P.gloss, 'left');
-
-  // 5 Domain Tracks × 6 benchmark tiles = 30 glowing benchmarks!
-  const domains: readonly [string, string][] = [
-    ['Coding & Software Engineering', P.cyan],
-    ['Agentic Search & Tool Use', P.green],
-    ['Math & Deep Reasoning', P.purple],
-    ['Multimodal & Vision Design', P.orange],
-    ['Long-Context & General', P.gold],
+  // ── Right: 30 Quiet Standardized Benchmark Tick Marks (5 Domains × 6 Ticks, x: 1320..1785) ──
+  const domains: readonly [string, Ink][] = [
+    ['Code', P.cyan],
+    ['Math', P.gold],
+    ['Agent', P.green],
+    ['Vision', P.orange],
+    ['General', P.purple],
   ];
-  domains.forEach(([dom, c], i) => {
-    const dy = 338 + i * 74;
-    const da = Math.max(ba * 0.45, ramp(f, 1520 + i * 38, 30));
-    ink(g, dom, 1262, dy, 20, da, P.white, 'left', 'anchor', 700);
-    intervals(g, [1262, dy + 18, 486, 30], 6, da, {
-      c1: P.blue,
-      c2: c,
-      hi1: c,
-      hi2: P.white,
-      base: 0.34,
-      lit: j => benchA * clamp(ramp(f, 1540 + i * 34, 46) * 6 - j),
-      glow: 8,
-    });
+  const bX0 = 1340;
+  const bX1 = 1775;
+  const bYs = [242, 348, 454, 560, 666];
+  const benchVis = a * mix(0.20, 1, benchIn) * ramp(f, 180, 40);
+
+  if (benchIn > 0.01) {
+    ink(g, '30 Benchmarks', (bX0 + bX1) * 0.5, 166, 30, a * benchIn, P.white, 'center', 'number', 700);
+    ink(g, '30 项标准基准检验', (bX0 + bX1) * 0.5, 200, 20, a * benchIn, P.gloss);
+  }
+
+  domains.forEach(([dom, colD], row) => {
+    const ry = bYs[row];
+    const fan = hPath([mX + mW, mY + mH / 2], [bX0 - 110, ry], 24);
+    g.path(fan, colD, 1.4, benchVis * 0.62);
+    if (benchIn > 0.15) {
+      matteStream(g, f, 1510 + row * 18, fan, 80, 1, colD, a * benchIn * 0.85, 4.4);
+    }
+
+    // Quiet domain label & horizontal rail
+    ink(g, dom, bX0 - 20, ry, 21, benchVis, colD, 'right', 'anchor', 700);
+    g.line([bX0, ry, bX1, ry], P.axis, 1.1, benchVis * 0.55, false, true);
+
+    // 6 crisp matte vertical benchmark tick marks along each domain rail (5 × 6 = 30!)
+    for (let k = 0; k < 6; k++) {
+      const tx = mix(bX0 + 24, bX1 - 24, k / 5);
+      const tickWave = ramp(f, 1505 + (row * 6 + k) * 9, 24);
+      const tH = mix(10, 32, tickWave);
+      matteRect(g, [tx - 5, ry - tH / 2, 10, tH], colD, benchVis * mix(0.35, 1, tickWave), {
+        fillA: 0.86,
+        line: P.white,
+        st: 0.9,
+        main: true,
+      });
+    }
   });
 
-  // Bottom Showdown Badges: Open-Weight Peers vs Proprietary Frontier
-  pill(g, [1258, 720, 236, 86], P.lightCyan, 'Open-Weight Peers', Math.max(ba * 0.4, peerA), {
-    sub: '开源模型同台对决',
-    size: 20,
-    subSize: 20,
-    fillA: 0.32,
-  });
-  pill(g, [1516, 720, 236, 86], P.coral, 'Proprietary Frontier', Math.max(ba * 0.4, peerA), {
-    sub: '闭源前沿正面检验',
-    size: 20,
-    subSize: 20,
-    fillA: 0.32,
-    glow: 8 * peerA,
-  });
+  // Quiet empirical comparison footer (pure causal handoff, zero meta-text)
+  const peerA = a * ramp(f, 1710, 38);
+  if (peerA > 0.004) {
+    ink(g, 'Open-Weight Peers  vs  Proprietary Frontier', (bX0 + bX1) * 0.5, 742, 21, peerA, P.white);
+    ink(g, '开源与闭源同台直面检验', (bX0 + bX1) * 0.5, 774, 20, peerA, P.gloss);
+  }
 }

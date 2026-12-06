@@ -1,685 +1,543 @@
-// Act 1.1–1.3 · Cinema v3: Cold-start 3D monolith -> 21% RL scaling, 3 coupled pillars, Harbor triplet standard.
-import {drawCurve3D, drawGrid3D, makeCam3D, type Vec3} from '../../cinema3d';
+// Scenes 1-3: Cold-Start Compute Ledger, Three Interlocking RL Pillars, and Harbor Triplet.
 import {
   Clock,
-  Stage,
   P,
+  Stage,
   clamp,
   col,
   cycle,
-  dimTo,
-  gearRing,
-  glassCard,
-  hash,
-  hCtl,
-  header,
-  hPath,
+  ease,
+  frameBox,
+  hBrace,
   ink,
-  lin,
-  lockIcon,
+  matteBox,
+  matteGear,
   mix,
   mono,
-  packet,
-  pill,
-  plaque,
-  proj,
+  padlock,
   ramp,
+  sCtl,
+  sPath,
+  span,
+  spot,
   tex,
+  tokenDot,
   trace,
+  type Ink,
   type XY,
 } from './kit';
 
-// ── s01 · p2_opening_from_cold_start ────────────────────────────────────────
-// 3D translucent 2.74T/66B/1M cold-start monolith handing off to Fig 2 1x->100x non-saturating RL curve
-// plus 3-segment compute ledger highlighting Post-Training RL + MOPD = 21% with 0 Loss Spikes.
-const LAYERS = 20;
-
+// ── Scene 1: p2_opening_from_cold_start (frames=2276, stable=[1064, 1935]) ──────────────────
 export function openingFromColdStart(g: Stage, b: Clock) {
   const f = b.frame;
-  const intro = ramp(f, 0, 38);
-  g.camera(mix(1, 1.016, lin(f, 0, b.row.frames)), 0, 0, [960, 470]);
+  const intro = b.intro(0.45);
+  const morph = ramp(f, 1180, 72); // Column smoothly compresses into compute bar origin
+  const actBandPhase = cycle(f, 180);
 
-  header(
+  // Subtle breathing camera drift
+  g.camera(1 + 0.012 * ramp(f, 1150, 900), 0, 0, [960, 450]);
+
+  // Top floating concept formulas (zero header bars or boxes)
+  const leftEqWrite = ramp(f, 138, 46);
+  const leftEqAlpha = intro * mix(1, 0.34, ramp(f, 1490, 40));
+  tex(
     g,
-    'From Cold-Start Base to Frontier Agent',
-    '从 2.74T 冷启动基座到非饱和强化学习规模化',
-    intro,
-    P.gold,
-    {label: 'Part 2 · §6–§7 Overview', color: P.gold},
+    `2.74\\text{T}\\;\\cdot\\;${col(P.cyan, '66\\text{B}')}\\;\\text{Active}\\;\\cdot\\;${col(P.green, '1\\text{M}')}`,
+    500,
+    98,
+    34,
+    {a: leftEqAlpha, write: leftEqWrite},
   );
 
-  // Left: 3D translucent 2.74T / 66B / 1M cold-start monolith.
-  const yaw = mix(-0.66, -0.44, lin(f, 0, b.row.frames));
-  const cam = makeCam3D({yaw, pitch: 0.34, dist: 7.4, cx: 405, cy: 405, scale: 810, target: [0, 0, 1.1]});
+  const rightEqWrite = ramp(f, 1550, 46);
+  tex(
+    g,
+    `\\text{Post-Training RL} \\;=\\; ${col(P.gold, '21\\%')}\\;\\text{Pre-Train}`,
+    1370,
+    98,
+    34,
+    {a: intro * ramp(f, 1545, 22), write: rightEqWrite},
+  );
 
-  drawGrid3D(g, cam, {
-    xRange: [-1.55, 1.55],
-    yRange: [-1.05, 1.05],
-    z: 0,
-    stepX: 0.62,
-    stepY: 0.52,
-    color: P.blue,
-    borderColor: P.cyan,
-    a: 0.28 * intro,
-    borderAlpha: 0.72 * intro,
-    st: 1.1,
-    main: true,
-  });
+  // ── Left Apparatus 1: 68-layer matte MoE column (morphs smoothly left/up when compute bar arrives)
+  const colX = mix(240, 168, morph);
+  const colW = mix(128, 72, morph);
+  const colTop = mix(186, 206, morph);
+  const colH = mix(496, 272, morph);
+  const layers = 17; // 17 visual strata representing 68 layers (4 layers per slab)
+  const slabH = colH / layers;
+  const colVis = intro * mix(1, 0.44, morph);
+  const activeReveal = ramp(f, 372, 34);
+  const activeCenter = 2.5 + 11.5 * (0.5 - 0.5 * Math.cos(actBandPhase * 2 * Math.PI));
 
-  const XW = 1.16,
-    YW = 0.54,
-    ZTOP = 2.15;
-  const corners: readonly [number, number][] = [
-    [-XW, -YW],
-    [XW, -YW],
-    [XW, YW],
-    [-XW, YW],
-  ];
-  for (const [cx, cy] of corners) {
-    drawCurve3D(g, cam, [[cx, cy, 0], [cx, cy, ZTOP]], P.cyan, {st: 1.2, a: 0.42 * intro, dashed: true});
-  }
-
-  const totLit = ramp(f, 120, 44);
-  const actLit = ramp(f, 350, 44);
-  const sweepU = cycle(f, 150, 0);
-
-  for (let r = 0; r < LAYERS; r++) {
-    const z = 0.08 + (r * (ZTOP - 0.16)) / (LAYERS - 1);
-    const appear = ramp(f, 2 * r, 26);
-    if (appear <= 0.002) continue;
-    const p00 = proj(cam, [-XW, -YW, z]);
-    const p10 = proj(cam, [XW, -YW, z]);
-    const p11 = proj(cam, [XW, YW, z]);
-    const p01 = proj(cam, [-XW, YW, z]);
-
-    const waveDist = Math.abs(r / (LAYERS - 1) - sweepU);
-    const wave = clamp(1 - waveDist * 5.2) * actLit;
-
-    g.poly([p00, p10, p11, p01], {
-      fill: P.blue,
-      fill2: P.bg,
-      line: P.cyan,
+  for (let i = 0; i < layers; i++) {
+    const sy = colTop + i * slabH;
+    const dist = Math.abs(i - activeCenter);
+    const activeW = clamp(1 - dist / 2.2) * activeReveal;
+    const baseA = colVis * mix(0.32, 0.24, activeReveal);
+    matteBox(g, [colX, sy + 1.2, colW, slabH - 2.4], P.blue, baseA, {
+      line: P.white,
       st: 0.9,
-      a: appear * (0.55 + 0.45 * totLit),
-      fillAlpha: mix(0.09, 0.22, totLit * 0.65),
-      main: r === 0 || r === LAYERS - 1,
+      fillAlpha: 0.82,
+      main: i === 0 || i === layers - 1,
     });
-    if (wave > 0.02) {
-      g.poly([p00, p10, p11, p01], {
-        fill: P.gold,
-        fill2: P.cyan,
-        line: P.gold,
-        st: 1.4,
-        a: appear * wave * 0.85,
-        fillAlpha: 0.28 * wave,
-        glow: 10 * wave,
+    if (activeW > 0.01) {
+      matteBox(g, [colX, sy + 1.2, colW, slabH - 2.4], P.cyan, colVis * activeW * 0.92, {
+        line: P.white,
+        st: 1.25,
+        fillAlpha: 0.88,
         main: false,
       });
-      // Active sparse expert dots riding the stratum
-      const sh = proj(cam, [-XW * 0.68, -YW * 0.3, z]);
-      g.dot(sh[0], sh[1], 4.8, P.gold, wave, false, 10 * wave);
-      for (let k = 0; k < 3; k++) {
-        const uSlot = mix(-0.35, 0.82, hash(r * 13 + k * 29, 7));
-        const ySlot = (hash(r * 19 + k * 11, 3) - 0.5) * YW * 1.1;
-        const pt = proj(cam, [uSlot * XW, ySlot, z]);
-        g.dot(pt[0], pt[1], 4.2, P.coral, wave, false, 9 * wave);
-      }
+    }
+  }
+  // Crisp outer 1.5px frame of the 68-layer tower
+  frameBox(g, [colX, colTop, colW, colH], P.white, colVis * 0.85, {st: 1.4, main: true});
+
+  // Annotations beside the column (gracefully fade as compute bar unfolds)
+  const colNotes = intro * (1 - morph);
+  if (colNotes > 0.004) {
+    const a274 = colNotes * ramp(f, 138, 30);
+    const a66 = colNotes * ramp(f, 384, 30);
+    const a1m = colNotes * ramp(f, 552, 30);
+    const aSft = colNotes * ramp(f, 702, 30);
+
+    // 2.74T total params pointer
+    g.line([colX + colW + 14, colTop + 62, colX + colW + 84, colTop + 62], P.white, 1.4, a274 * 0.75);
+    mono(g, '2.74T', colX + colW + 96, colTop + 56, 30, a274, P.white, 'left', 700);
+    ink(g, '68-Layer MoE · 总参数', colX + colW + 96, colTop + 88, 20, a274 * 0.88, P.gloss, 'left', 'gloss');
+
+    // 66B active pointer tracking the live active window gently
+    const py66 = colTop + colH * 0.48;
+    g.line([colX + colW + 14, py66, colX + colW + 84, py66], P.cyan, 1.6, a66 * 0.9);
+    mono(g, '66B', colX + colW + 96, py66 - 6, 30, a66, P.cyan, 'left', 700);
+    ink(g, 'Active · 激活参数', colX + colW + 96, py66 + 26, 20, a66 * 0.88, P.gloss, 'left', 'gloss');
+
+    // 1M context horizontal rail
+    const py1m = colTop + colH - 44;
+    g.line([colX + colW + 14, py1m, colX + colW + 290 * a1m, py1m], P.green, 2.2, a1m, true);
+    mono(g, '1M', colX + colW + 96, py1m - 30, 28, a1m, P.green, 'left', 700);
+    ink(g, 'Context Window · 上下文', colX + colW + 150, py1m - 30, 20, a1m * 0.88, P.gloss, 'left', 'gloss');
+
+    // Cold-start base caption beneath column
+    ink(g, 'SFT Cold-Start', colX + colW / 2, colTop + colH + 34, 23, aSft, P.white, 'center', 'anchor', 700);
+    ink(g, '冷启动基座', colX + colW / 2, colTop + colH + 64, 20, aSft * 0.88, P.gloss, 'center', 'gloss');
+  } else {
+    // Compact label under shrunken tower during compute ledger phase
+    ink(g, '68L MoE', colX + colW / 2, colTop + colH + 26, 20, intro * morph * 0.72, P.gloss, 'center', 'gloss');
+  }
+
+  // ── Left Apparatus 2: Proportional 3-Segment Matte Compute Bar (100% / 20% / 21%)
+  const barIn = ramp(f, 1460, 42);
+  if (barIn > 0.004) {
+    const bx = 168;
+    const by = 562;
+    const bw = 688;
+    const bh = 86;
+    const totalPct = 141; // 100 + 20 + 21
+    const wPre = bw * (100 / totalPct);
+    const wMid = bw * (20 / totalPct);
+    const wRl = bw * (21 / totalPct);
+
+    // Spotlight envelopes synced to narration (21% at 1620, Pre at 1680, Mid 20% at 1794)
+    const rlPeak = span(f, 1595, 1775, 28, 30);
+    const midPeak = span(f, 1775, 1900, 26, 30);
+    const allSettle = ramp(f, 1890, 36);
+
+    const aPre = barIn * mix(spot(0, 0.34), 0.88, clamp(allSettle + (1 - rlPeak) * (1 - midPeak) * 0.5));
+    const aMid = barIn * mix(spot(midPeak, 0.32), 0.94, allSettle);
+    const aRl = barIn * mix(spot(rlPeak, 0.42), 1.0, clamp(allSettle + rlPeak));
+
+    // Pre-Training 100%
+    matteBox(g, [bx, by, wPre * barIn, bh], P.blue, aPre, {
+      line: P.white,
+      st: 1.25,
+      fillAlpha: 0.84,
+      main: true,
+    });
+    mono(g, '100%', bx + wPre / 2, by + bh / 2 - 2, 28, aPre, P.bg, 'center', 700);
+    ink(g, 'Pre-Train · 预训练', bx + wPre / 2, by + bh + 32, 20, aPre, P.gloss, 'center', 'gloss');
+
+    // Mid-Training 20%
+    const xMid = bx + wPre;
+    matteBox(g, [xMid, by, wMid * barIn, bh], P.lightCyan, aMid, {
+      line: P.white,
+      st: 1.25,
+      fillAlpha: 0.84,
+      main: true,
+    });
+    mono(g, '20%', xMid + wMid / 2, by + bh / 2 - 2, 22, aMid, P.bg, 'center', 700);
+    ink(g, 'Mid', xMid + wMid / 2, by - 26, 20, aMid, P.lightCyan, 'center', 'anchor', 700);
+
+    // Post-Training RL + MOPD 21%
+    const xRl = xMid + wMid;
+    matteBox(g, [xRl, by, wRl * barIn, bh], P.gold, aRl, {
+      line: P.white,
+      st: 1.5,
+      fillAlpha: 0.9,
+      main: true,
+    });
+    mono(g, '21%', xRl + wRl / 2, by + bh / 2 - 2, 24, aRl, P.bg, 'center', 700);
+    ink(g, 'RL + MOPD', xRl + wRl / 2, by + bh + 32, 20, aRl, P.gold, 'center', 'anchor', 700);
+
+    // Crisp Manim SurroundingRectangle on 21% RL segment
+    frameBox(g, [xRl - 6, by - 6, wRl + 12, bh + 12], P.gold, barIn * clamp(rlPeak + allSettle * 0.85), {
+      st: 1.6,
+      main: false,
+    });
+
+    // Subtle compute ledger caption
+    ink(g, 'Compute Ledger · 算力账本', bx, by - 68, 22, barIn * 0.9, P.white, 'left', 'anchor', 700);
+  }
+
+  // ── Right Apparatus: Matte Fig 2 Non-Saturating RL Scaling Curve (1x -> 100x)
+  const plotIn = intro * ramp(f, 880, 40);
+  const px0 = 1010;
+  const px1 = 1750;
+  const py0 = 212;
+  const py1 = 668;
+  const pw = px1 - px0;
+  const ph = py1 - py0;
+
+  // Quiet matte horizontal gridlines (authentic p1_10 / p1_14 hairlines)
+  for (let k = 1; k <= 4; k++) {
+    const gy = mix(py1, py0, k / 4);
+    g.line([px0, gy, px1, gy], P.axis, 1, plotIn * 0.28);
+  }
+  // Crisp L-axes
+  g.line([px0, py1, px1, py1], P.white, 1.6, plotIn * 0.92, true, true);
+  g.line([px0, py1, px0, py0], P.white, 1.6, plotIn * 0.92, true, true);
+
+  // Quiet source citation (no pill, no border)
+  ink(g, 'Fig 2', px1 - 6, py0 + 18, 18, plotIn * 0.42, P.gloss, 'right', 'source');
+
+  // Axis labels
+  ink(g, 'Composite Index', px0 + 14, py0 - 18, 20, plotIn * 0.88, P.gloss, 'left', 'gloss');
+  ink(g, 'Relative RL Compute (log)', (px0 + px1) / 2, py1 + 66, 20, plotIn * 0.88, P.gloss, 'center', 'gloss');
+
+  // Log-scale ticks: 1x, 10x, 100x
+  const ticks: readonly [number, string, number][] = [
+    [0.06, '1×', 2070],
+    [0.5, '10×', 2100],
+    [0.94, '100×', 2136],
+  ];
+  for (const [u, lbl, beat] of ticks) {
+    const tx = px0 + pw * u;
+    const hi = ramp(f, beat, 24);
+    g.line([tx, py1, tx, py1 + 9], P.white, 1.5, plotIn * 0.85);
+    mono(g, lbl, tx, py1 + 32, 22, plotIn * mix(0.75, 1, hi), P.white, 'center', 700);
+    if (hi > 0.01) {
+      mono(g, lbl, tx, py1 + 32, 22, plotIn * hi, P.gold, 'center', 700);
     }
   }
 
-  // Context 1M ruler above the monolith (y = 186)
-  const ctxA = ramp(f, 520, 48);
-  const rx0 = 152,
-    rx1 = 626,
-    ry = 196;
-  g.rect([rx0, ry - 7, rx1 - rx0, 14], P.axis, 1.2, 0.72 * intro);
-  g.gradRect([rx0, ry - 7, mix(26, rx1 - rx0, ctxA), 14], P.blue, P.lightCyan, {
-    a: 0.92 * intro,
-    line: P.lightCyan,
-    st: 1.1,
-    glow: 10 * ctxA,
-    main: false,
+  // Smooth non-saturating log curve with sample checkpoints
+  const curvePts: XY[] = Array.from({length: 61}, (_, i) => {
+    const u = i / 60; // 0..1 corresponding to 1x..100x
+    const yNorm = 0.12 + 0.78 * Math.pow(u, 0.86) + 0.05 * Math.sin(u * Math.PI);
+    return [px0 + pw * mix(0.06, 0.94, u), py1 - ph * yNorm];
   });
-  mono(g, '0', rx0 - 12, ry + 1, 20, intro, P.lightCyan, 'right', 700);
-  mono(g, '1M', rx1 + 12, ry + 1, 22, mix(0.5, 1, ctxA), P.lightCyan, 'left', 700);
-  ink(g, '1M 上下文 · Context Window', (rx0 + rx1) / 2, 168, 20, mix(0.55, 1, ctxA), P.lightCyan);
-
-  // Cold-start checkpoint plaque & colour-linked LaTeX telemetry below monolith (y = 556..670)
-  const baseA = ramp(f, 680, 42);
-  glassCard(g, [118, 560, 574, 118], P.cyan, intro, {
-    fillAlpha: 0.36,
-    stripe: 'top',
-    accent2: P.lightCyan,
-    glow: 8 * baseA,
-  });
-  ink(g, 'SFT Cold-Start Base · 冷启动基座', 405, 592, 22, intro, P.white, 'center', 'anchor', 700);
-  tex(g, col(P.cyan, '2.74\\,\\text{T}'), 218, 636, 32, {a: intro, write: ramp(f, 126, 48), glow: 8});
-  tex(g, col(P.gold, '66\\,\\text{B}'), 405, 636, 32, {a: ramp(f, 350, 24), write: ramp(f, 360, 48), glow: 8});
-  tex(g, col(P.lightCyan, '1\\,\\text{M}'), 592, 636, 32, {a: ramp(f, 520, 24), write: ramp(f, 546, 48), glow: 8});
-  g.line([310, 622, 310, 650], P.axis, 1.5, 0.7 * intro);
-  g.line([498, 622, 498, 650], P.axis, 1.5, 0.7 * intro);
-
-  // Center luminous handoff conduit from cold-start base to RL scaling chart.
-  const handoff = ramp(f, 840, 44);
-  if (handoff > 0.005) {
-    const [p0, c1, c2, p1] = hCtl([696, 425], [826, 425]);
-    g.bezier(p0, c1, c2, p1, P.gold, {st: 3.2, a: 0.9 * handoff, t: handoff, arrow: true, glow: 12});
-    const pth = hPath([696, 425], [820, 425], 24);
-    for (let k = 0; k < 2; k++) packet(g, pth, cycle(f - 840, 56, k / 2), P.gold, handoff, 6);
-    ink(g, 'RL + MOPD', 761, 392, 20, handoff, P.gold, 'center', 'anchor', 700);
+  const curveDraw = clamp(ramp(f, 1060, 140) * 0.35 + ramp(f, 1965, 195) * 0.65);
+  const shownCurve = trace(curvePts, curveDraw);
+  if (shownCurve.length >= 2) {
+    g.path(shownCurve, P.gold, 3.2, plotIn, true);
   }
 
-  // Right: Fig 2 Non-Saturating 1x -> 100x RL Compute Scaling Curve (x = 840..1810, y = 178..678).
-  const plotA = ramp(f, 820, 46);
-  const px0 = 930,
-    px1 = 1776,
-    py0 = 236,
-    py1 = 594;
-  glassCard(g, [840, 174, 976, 504], P.gold, plotA, {
-    fillAlpha: 0.16,
-    stripe: 'top',
-    accent2: P.orange,
-    glow: 6,
-  });
-  ink(g, 'Non-Saturating RL Compute Scaling · 非饱和扩展曲线', 1328, 206, 23, plotA, P.white, 'center', 'anchor', 700);
-
-  // Grid lines inside plot
-  for (let i = 1; i <= 4; i++) {
-    const gy = mix(py1, py0, i / 4);
-    g.line([px0, gy, px1, gy], P.axis, 1, 0.36 * plotA, false, false, true);
-  }
-  const xTicks: readonly [number, string][] = [
-    [0, '1×'],
-    [0.5, '10×'],
-    [1, '100×'],
-  ];
-  for (const [u, lbl] of xTicks) {
-    const gx = mix(px0, px1, u);
-    g.line([gx, py0, gx, py1], P.axis, 1, 0.36 * plotA, false, false, true);
-    mono(g, lbl, gx, py1 + 24, 21, plotA, u === 1 ? P.gold : P.gloss, 'center', 700);
-  }
-  // Axes
-  g.line([px0, py1, px1 + 10, py1], P.white, 2.2, 0.85 * plotA, true);
-  g.line([px0, py1, px0, py0 - 10], P.white, 2.2, 0.85 * plotA, true);
-  ink(g, 'Relative RL Compute (log) · 相对强化学习算力', (px0 + px1) / 2, py1 + 56, 20, plotA, P.gloss);
-  ink(g, 'Index', px0 - 16, py0 + 8, 20, plotA, P.gloss, 'right');
-
-  // Non-saturating steep logarithmic-scaling curve (smooth power-linear rise, zero plateau)
-  const curvePts: XY[] = Array.from({length: 65}, (_, i) => {
-    const u = i / 64;
-    // Continues rising steeply all the way to 100x with slight positive concavity
-    const val = 0.08 + 0.82 * Math.pow(u, 0.88) + 0.06 * Math.sin(u * Math.PI * 0.5);
-    return [mix(px0, px1, u), mix(py1 - 12, py0 + 18, val)];
-  });
-  const grow = ramp(f, 920, 120) * 0.42 + ramp(f, 1980, 160) * 0.58;
-  const shown = trace(curvePts, Math.max(0.02, grow));
-  if (plotA > 0.01 && shown.length >= 2) {
-    const last = shown[shown.length - 1];
-    const area: XY[] = [...shown, [last[0], py1], [px0, py1]];
-    g.poly(area, {fill: P.gold, fill2: P.bg, a: 0.42 * plotA, fillAlpha: 0.52, main: false});
-    g.path(shown, P.gold, 4.5, plotA, true, false, 14 * plotA);
-    g.dot(last[0], last[1], 8, P.gold, plotA, false, 14);
-    g.dot(last[0], last[1], 3.2, P.white, plotA);
+  // Crisp matte sample dots along the curve
+  const samples = [0.0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.84, 1.0];
+  for (const su of samples) {
+    const dotIn = clamp((curveDraw - su) / 0.06);
+    if (dotIn <= 0.01) continue;
+    const idx = Math.min(curvePts.length - 1, Math.round(su * (curvePts.length - 1)));
+    const [dx, dy] = curvePts[idx];
+    g.dot(dx, dy, 6.5 * dotIn, P.white, plotIn * dotIn);
+    g.dot(dx, dy, 4.4 * dotIn, P.gold, plotIn * dotIn);
   }
 
-  // Callout pills inside top-left of plot (never intersecting the curve which stays below top-left)
-  const spikeA = ramp(f, 1900, 36);
-  pill(g, [956, 256, 254, 46], P.green, '0 Loss Spikes · 零尖峰', spikeA, {size: 20, fillAlpha: 0.42, glow: 10});
-  const scaleBadgeA = ramp(f, 2020, 40);
-  pill(g, [956, 316, 312, 46], P.gold, '1× → 100× Non-Saturating', scaleBadgeA, {size: 20, fillAlpha: 0.4, glow: 10});
-
-  // Bottom Compute Ledger Strip (x = 118..1816, y = 716..854)
-  const ledA = ramp(f, 1480, 44);
-  const postHi = ramp(f, 1590, 42);
-  const midHi = ramp(f, 1790, 42);
-  const lx = 118,
-    lw = 1698,
-    ly = 746,
-    lh = 72;
-
-  ink(g, 'Total Compute Budget Breakdown · 全链路算力账本（相对预训练 100%）', lx, 718, 22, ledA, P.white, 'left', 'anchor', 700);
-  // Proportional widths: 100 / 141, 20 / 141, 21 / 141 -> guarantee roomy text padding by clamping min width
-  const wPre = 960;
-  const wMid = 340;
-  const wPost = lw - wPre - wMid - 24;
-
-  // Segment 1: Pre-Training 100%
-  glassCard(g, [lx, ly, wPre, lh], P.blue, ledA, {fillAlpha: 0.36, stripe: 'left', accent2: P.cyan});
-  ink(g, 'Pre-Training · 预训练基准', lx + 28, ly + 36, 22, ledA, P.white, 'left', 'anchor', 700);
-  mono(g, '100%', lx + wPre - 26, ly + 36, 26, ledA, P.lightCyan, 'right', 700);
-
-  // Segment 2: Mid-Training 20%
-  const mx = lx + wPre + 12;
-  glassCard(g, [mx, ly, wMid, lh], P.lightCyan, ledA * dimTo(midHi, 0.62), {
-    fillAlpha: mix(0.28, 0.42, midHi),
-    stripe: 'left',
-    accent2: P.cyan,
-    glow: 10 * midHi,
-  });
-  ink(g, 'Mid-Training · 中训', mx + 22, ly + 25, 20, ledA, P.white, 'left', 'anchor', 700);
-  mono(g, '20%', mx + 22, ly + 53, 22, ledA, P.lightCyan, 'left', 700);
-
-  // Segment 3: Post-Training RL + MOPD 21%
-  const px = mx + wMid + 12;
-  glassCard(g, [px, ly, wPost, lh], P.gold, ledA * dimTo(postHi, 0.62), {
-    fillAlpha: mix(0.32, 0.46, postHi),
-    stripe: 'left',
-    accent2: P.orange,
-    glow: 14 * postHi,
-  });
-  ink(g, 'Post-Training RL + MOPD', px + 22, ly + 25, 20, ledA, P.white, 'left', 'anchor', 700);
-  ink(g, '后训练仅占', px + 22, ly + 53, 20, ledA, P.gloss, 'left');
-  mono(g, '21%', px + wPost - 22, ly + 51, 25, ledA, P.gold, 'right', 700);
-
-  // Subtle footer citation
-  ink(g, 'MiniMax-M4 · 28 Specialized RL Tracks + Multi-Teacher Consolidation', 960, 848, 20, ledA, P.gloss, 'center', 'source');
+  // Zero Loss Spikes + Non-saturating callout
+  const zeroIn = plotIn * ramp(f, 1908, 32);
+  if (zeroIn > 0.004) {
+    const zx = px0 + pw * 0.32;
+    const zy = py0 + 78;
+    g.dot(zx, zy, 5.5, P.green, zeroIn);
+    mono(g, '0 Loss Spikes', zx + 18, zy, 22, zeroIn, P.green, 'left', 700);
+    ink(g, '零损失尖峰 · 持续爬坡', zx + 18, zy + 30, 20, zeroIn * 0.88, P.gloss, 'left', 'gloss');
+  }
 }
 
-// ── s02 · three_coupled_rl_pillars ──────────────────────────────────────────
-// 3D perspective floor supporting 3 coupled architectural pillars with meshing gears and closed flow loop.
+// ── Scene 2: three_coupled_rl_pillars (frames=2347, stable=[1068, 1995]) ────────────────────
 export function threeCoupledRlPillars(g: Stage, b: Clock) {
   const f = b.frame;
-  const intro = ramp(f, 0, 36);
-  g.camera(mix(1, 1.015, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
+  const intro = b.intro(0.45);
 
-  header(
-    g,
-    'Three Tightly Coupled RL Pillars',
-    '持续强化学习规模化的三大协同支柱',
-    intro,
-    P.cyan,
-    {label: 'Co-Evolving Architecture', color: P.cyan},
-  );
+  // Spotlight envelopes synced to First (666), Second (960), Third (1692), All (2160)
+  const w1 = span(f, 640, 960, 28, 30);
+  const w2 = span(f, 960, 1690, 28, 30);
+  const w3 = span(f, 1690, 2170, 28, 30);
+  const introAll = 1 - ramp(f, 640, 28);
+  const outroAll = ramp(f, 2150, 36);
+  const unison = clamp(introAll + outroAll);
 
-  // 3D perspective stage floor beneath the three pillars
-  const cam = makeCam3D({yaw: 0, pitch: 0.48, dist: 5.8, cx: 960, cy: 675, scale: 880, target: [0, 0, 0]});
-  drawGrid3D(g, cam, {
-    xRange: [-3.4, 3.4],
-    yRange: [-1.1, 1.1],
-    z: 0,
-    stepX: 0.85,
-    stepY: 0.55,
-    color: P.blue,
-    borderColor: P.lightCyan,
-    a: 0.28 * intro,
-    borderAlpha: 0.65 * intro,
-    st: 1.1,
+  const a1 = intro * spot(clamp(w1 + unison), 0.24);
+  const a2 = intro * spot(clamp(w2 + unison), 0.24);
+  const a3 = intro * spot(clamp(w3 + unison), 0.24);
+
+  // Exact interlocking mechanical gear geometry (teeth kiss & turn in opposite phase!)
+  const r2Pitch = 186;
+  const r1Pitch = 148.8; // ratio 20:16 = 5:4
+  const d12 = r1Pitch + r2Pitch; // 334.8
+  const tilt = 0.22; // gentle natural triangle offset
+  const c2: XY = [960, 412];
+  const c1: XY = [c2[0] - d12 * Math.cos(tilt), c2[1] + d12 * Math.sin(tilt)];
+  const c3: XY = [c2[0] + d12 * Math.cos(tilt), c2[1] + d12 * Math.sin(tilt)];
+
+  // Smooth continuous rotation
+  const baseAngle = f * 0.0085;
+  const ang2 = baseAngle;
+  const ang1 = -baseAngle * (20 / 16) + 0.16;
+  const ang3 = -baseAngle * (20 / 16) + 0.16;
+
+  // Draw the three meshed matte gears (zero bloom!)
+  matteGear(g, c1[0], c1[1], 160, 90, 16, ang1, P.green, a1, {fillAlpha: 0.2, spokes: 4, main: true});
+  matteGear(g, c3[0], c3[1], 160, 90, 16, ang3, P.cyan, a3, {fillAlpha: 0.2, spokes: 4, main: true});
+  matteGear(g, c2[0], c2[1], 198, 114, 20, ang2, P.gold, a2, {fillAlpha: 0.22, spokes: 5, main: true});
+
+  // Clean hub labels inside each gear
+  ink(g, 'MSynth', c1[0], c1[1] - 10, 26, a1, P.white, 'center', 'anchor', 700);
+  ink(g, '任务工厂', c1[0], c1[1] + 22, 20, a1 * 0.9, P.green, 'center', 'gloss');
+
+  ink(g, '28 Experts', c2[0], c2[1] - 20, 27, a2, P.white, 'center', 'anchor', 700);
+  ink(g, '+ MOPD', c2[0], c2[1] + 12, 24, a2, P.gold, 'center', 'anchor', 700);
+  ink(g, '多师蒸馏', c2[0], c2[1] + 44, 20, a2 * 0.88, P.gloss, 'center', 'gloss');
+
+  ink(g, 'Forge', c3[0], c3[1] - 18, 26, a3, P.white, 'center', 'anchor', 700);
+  ink(g, '+ AFlow', c3[0], c3[1] + 14, 23, a3, P.cyan, 'center', 'anchor', 700);
+  ink(g, '执行底座', c3[0], c3[1] + 44, 20, a3 * 0.88, P.gloss, 'center', 'gloss');
+
+  // Co-evolution closed feedback arc beneath the three gears
+  const loopIn = intro * ramp(f, 520, 44);
+  const pLoop0: XY = [c3[0] + 24, c3[1] + 178];
+  const pLoop1: XY = [c1[0] - 24, c1[1] + 178];
+  const loopPts: XY[] = Array.from({length: 41}, (_, i) => {
+    const t = i / 40;
+    const x = mix(pLoop0[0], pLoop1[0], t);
+    const y = mix(pLoop0[1], pLoop1[1], t) + 74 * Math.sin(t * Math.PI);
+    return [x, y];
+  });
+  g.bezier(pLoop0, [1180, 768], [740, 768], pLoop1, P.lightCyan, {
+    st: 2.0,
+    a: loopIn * 0.72,
+    t: loopIn,
+    arrow: true,
     main: true,
   });
-
-  // Activation windows aligned to narration beats
-  const p1On = ramp(f, 606, 40);
-  const p2On = ramp(f, 966, 40);
-  const p3On = ramp(f, 1740, 40);
-  const loopOn = ramp(f, 440, 48);
-
-  // Focus emphasis per pillar (never unreadable dim, stays >= 0.65 once revealed)
-  const f1 = ramp(f, 606, 30) * (1 - 0.25 * ramp(f, 966, 30)) + 0.25 * ramp(f, 2050, 40);
-  const f2 = ramp(f, 966, 30) * (1 - 0.25 * ramp(f, 1740, 30)) + 0.25 * ramp(f, 2050, 40);
-  const f3 = ramp(f, 1740, 30);
-
-  const pillars: readonly {
-    cx: number;
-    color: string;
-    c2: string;
-    tag: string;
-    title: string;
-    zh: string;
-    bullets: readonly [string, string][];
-    on: number;
-    focus: number;
-    spinDir: number;
-  }[] = [
-    {
-      cx: 342,
-      color: P.green,
-      c2: P.cyan,
-      tag: 'PILLAR 1 · DATA',
-      title: 'MSynth',
-      zh: '自动化可验证任务工厂',
-      bullets: [
-        ['Harbor Triplet', '标准三元组接口'],
-        ['Broad + Targeted', '宽池与靶向合成'],
-        ['Mill Verified', '攻防防作弊精炼'],
-      ],
-      on: p1On,
-      focus: f1,
-      spinDir: 1,
-    },
-    {
-      cx: 960,
-      color: P.gold,
-      c2: P.orange,
-      tag: 'PILLAR 2 · ALGORITHMS',
-      title: '28 Experts + MOPD',
-      zh: '领域专家与多师在线蒸馏',
-      bullets: [
-        ['28 → 100s Experts', '可扩展至数百专家'],
-        ['On-Policy Distill', '多师在线策略蒸馏'],
-        ['RL–Distill Flywheel', '多轮强化蒸馏飞轮'],
-      ],
-      on: p2On,
-      focus: f2,
-      spinDir: -1,
-    },
-    {
-      cx: 1578,
-      color: P.cyan,
-      c2: P.lightCyan,
-      tag: 'PILLAR 3 · INFRA',
-      title: 'Forge + AFlow',
-      zh: '异构高稳长程执行底座',
-      bullets: [
-        ['Heterogeneous Pool', '异构集群弹性调度'],
-        ['Long-Horizon Rollout', '超长轨迹高速采样'],
-        ['External Harnesses', '原生兼容外部框架'],
-      ],
-      on: p3On,
-      focus: f3,
-      spinDir: 1,
-    },
-  ];
-
-  // Draw meshing mechanical gear halos behind the pillar crowns (y = 248)
-  const spin = f * 0.008;
-  pillars.forEach((p, idx) => {
-    const a = mix(0.28, 0.95, p.on) * intro;
-    gearRing(g, p.cx, 232, 62, 34, 12, spin * p.spinDir + idx * 0.25, p.color, a * 0.72, 10 * p.focus);
-  });
-
-  // Draw the three tall Cinema v3 glass pillars (w = 456, h = 428, y = 248..676)
-  const PW = 456,
-    PH = 428,
-    PY = 248;
-  pillars.forEach((p) => {
-    const baseVis = mix(0.45, 1, p.on) * intro;
-    const x0 = p.cx - PW / 2;
-    glassCard(g, [x0, PY, PW, PH], p.color, baseVis, {
-      fillAlpha: mix(0.24, 0.42, p.focus),
-      stripe: 'top',
-      accent2: p.c2,
-      glow: 14 * p.focus,
-    });
-
-    // Top tag pill
-    pill(g, [p.cx - 154, PY + 24, 308, 40], p.color, p.tag, baseVis, {size: 20, fillAlpha: 0.42, useMono: true});
-    // Pillar Title & Chinese subtitle
-    ink(g, p.title, p.cx, PY + 96, 32, baseVis, P.white, 'center', 'anchor', 700);
-    ink(g, p.zh, p.cx, PY + 136, 22, baseVis, P.gloss);
-    g.line([x0 + 30, PY + 162, x0 + PW - 30, PY + 162], p.color, 1.4, 0.55 * baseVis);
-
-    // 3 structured sub-feature glass rows inside pillar
-    p.bullets.forEach(([en, zh], j) => {
-      const ry = PY + 182 + j * 76;
-      g.gradRect([x0 + 26, ry, PW - 52, 62], p.color, P.bg, {
-        dir: 'x',
-        a: 0.28 * baseVis,
-        line: p.color,
-        st: 1.1,
-        main: false,
-      });
-      g.dot(x0 + 48, ry + 31, 5, p.color, baseVis, false, 8 * p.focus);
-      ink(g, en, x0 + 68, ry + 20, 21, baseVis, P.white, 'left', 'anchor', 700);
-      ink(g, zh, x0 + 68, ry + 47, 20, 0.92 * baseVis, P.gloss, 'left');
-    });
-  });
-
-  // Inter-pillar bi-directional luminous conduits (between pillar edges: 570->732 and 1188->1350)
-  const link12 = ramp(f, 520, 44);
-  const link23 = ramp(f, 1680, 44) * 0.55 + ramp(f, 520, 44) * 0.45;
-
-  const drawBridge = (xL: number, xR: number, a: number, cTop: string, cBot: string) => {
-    if (a <= 0.005) return;
-    // Upper forward stream
-    g.bezier([xL + 6, 405], [mix(xL, xR, 0.5), 375], [mix(xL, xR, 0.5), 375], [xR - 6, 405], cTop, {
-      st: 3.2,
-      a: 0.92 * a,
-      t: a,
-      arrow: true,
-      glow: 10,
-    });
-    const topPath: XY[] = [
-      [xL + 8, 405],
-      [mix(xL, xR, 0.5), 382],
-      [xR - 10, 405],
-    ];
-    packet(g, topPath, cycle(f, 64, 0), cTop, a, 5.5);
-
-    // Lower reverse feedback stream
-    g.bezier([xR - 6, 488], [mix(xL, xR, 0.5), 518], [mix(xL, xR, 0.5), 518], [xL + 6, 488], cBot, {
-      st: 2.8,
-      a: 0.85 * a,
-      t: a,
-      arrow: true,
-      glow: 8,
-    });
-    const botPath: XY[] = [
-      [xR - 8, 488],
-      [mix(xL, xR, 0.5), 511],
-      [xL + 10, 488],
-    ];
-    packet(g, botPath, cycle(f, 64, 0.5), cBot, a, 5);
-  };
-
-  drawBridge(570, 732, link12 * loopOn, P.green, P.gold);
-  drawBridge(1188, 1350, link23 * loopOn, P.gold, P.cyan);
-
-  // Bottom closed co-evolution return loop (Pillar 3 -> Pillar 1) staying cleanly above footer pill
-  const retA = ramp(f, 540, 52);
-  if (retA > 0.005) {
-    const p0: XY = [1578, 682];
-    const c1: XY = [1578, 774];
-    const c2: XY = [342, 774];
-    const p1: XY = [342, 682];
-    g.bezier(p0, c1, c2, p1, P.lightCyan, {st: 3.4, a: 0.88 * retA, t: retA, arrow: true, glow: 12});
-    const retPts: XY[] = Array.from({length: 37}, (_, i) => {
-      const t = i / 36,
-        u = 1 - t;
-      return [
-        u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0],
-        u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1],
-      ];
-    });
-    for (let k = 0; k < 3; k++) packet(g, retPts, cycle(f, 110, k / 3), P.lightCyan, retA, 6);
+  for (let k = 0; k < 3; k++) {
+    tokenDot(g, loopPts, cycle(f, 210, k / 3), P.lightCyan, loopIn * 0.9, 5);
   }
+  ink(g, 'Co-Evolving RL Loop · 闭环协同演进', 960, 782, 21, loopIn * 0.86, P.gloss, 'center', 'gloss');
 
-  // Bottom centered caption plaque (well below the return curve apex y ≈ 751)
-  pill(g, [612, 804, 696, 52], P.lightCyan, 'Tightly Coupled Co-Evolution · 三大支柱闭环协同演化', retA, {
-    size: 22,
-    fillAlpha: 0.36,
-    glow: 8,
+  // Clean unboxed side/top focus callouts (zero cards, zero borders)
+  // Pillar 1 callout on far left
+  const call1 = intro * clamp(w1 + outroAll * 0.6);
+  ink(g, 'Verifiable', 246, 444, 25, call1, P.green, 'center', 'anchor', 700);
+  ink(g, 'Hack-Resistant', 246, 478, 22, call1 * 0.92, P.white, 'center', 'anchor');
+  ink(g, '可验证 · 防作弊', 246, 512, 20, call1 * 0.85, P.gloss, 'center', 'gloss');
+  g.line([362, 478, c1[0] - 178, 478], P.green, 1.4, call1 * 0.75);
+
+  // Pillar 2 centered formula floating above center gear (writes 1400..1446, clean on stableFrames)
+  const eq2Write = ramp(f, 1400, 46);
+  tex(g, `${col(P.gold, '28')}\\;\\text{Experts} \\;\\xrightarrow{\\;\\text{MOPD}\\;}\\; ${col(P.gold, '100\\text{s}')}`, 960, 102, 36, {
+    a: intro * clamp(ramp(f, 1396, 20)),
+    write: eq2Write,
   });
+  ink(g, 'Multi-Cycle RL & Distillation · 多轮专家扩展', 960, 152, 20, intro * ramp(f, 1490, 32) * 0.85, P.gloss, 'center', 'gloss');
+
+  // Pillar 3 callout on far right
+  const call3 = intro * clamp(w3 + outroAll * 0.6);
+  ink(g, 'Long-Horizon', 1674, 444, 25, call3, P.cyan, 'center', 'anchor', 700);
+  ink(g, 'Fast · Stable', 1674, 478, 22, call3 * 0.92, P.white, 'center', 'anchor');
+  ink(g, '高吞吐 · 异构集群', 1674, 512, 20, call3 * 0.85, P.gloss, 'center', 'gloss');
+  g.line([c3[0] + 178, 478, 1558, 478], P.cyan, 1.4, call3 * 0.75);
 }
 
-// ── s03 · harbor_triplet_standard ───────────────────────────────────────────
-// 3D-framed Harbor capsule splitting into (Query, World, Verifier [Hidden]) feeding 4 glowing domain tracks.
+// ── Scene 3: harbor_triplet_standard (frames=2367, stable=[1098, 2012]) ─────────────────────
 export function harborTripletStandard(g: Stage, b: Clock) {
   const f = b.frame;
-  const intro = ramp(f, 0, 36);
-  g.camera(mix(1, 1.015, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
+  const intro = b.intro(0.45);
+  const split = ramp(f, 340, 72); // Single Harbor block physically opens into 3 matte tiles
 
-  header(
-    g,
-    'Harbor Standard · Self-Contained Task Triplet',
-    '标准化 Harbor 任务接口：统一三联舱与四大智能体场景',
-    intro,
-    P.cyan,
-    {label: 'Fig 14 · Harbor Interface', color: P.lightCyan},
-  );
-
-  // Beat activations from word timings
-  const qOn = ramp(f, 456, 36);
-  const wOn = ramp(f, 468, 36);
-  const vOn = ramp(f, 522, 36);
-  const qFocus = ramp(f, 600, 32) * (1 - 0.3 * ramp(f, 864, 32)) + 0.3 * ramp(f, 1980, 40);
-  const wFocus = ramp(f, 864, 32) * (1 - 0.3 * ramp(f, 1332, 32)) + 0.3 * ramp(f, 1980, 40);
-  const vFocus = ramp(f, 1332, 32);
-  const lockOn = ramp(f, 1680, 36);
-
-  const domains: readonly {
-    x: number;
-    en: string;
-    zh: string;
-    sub: string;
-    color: string;
-    c2: string;
-    beat: number;
-  }[] = [
-    {x: 118, en: 'Coding', zh: '代码工程', sub: 'Repos & PR Suites', color: P.cyan, c2: P.lightCyan, beat: 2070},
-    {x: 554, en: 'Cowork', zh: '办公协同', sub: 'Docs & Workflows', color: P.green, c2: P.cyan, beat: 2130},
-    {x: 990, en: 'Computer Use', zh: '桌面操控', sub: 'Virtual Desktops', color: P.gold, c2: P.orange, beat: 2190},
-    {x: 1426, en: 'Cybersecurity', zh: '网络安全', sub: 'Multi-Service Nets', color: P.purple, c2: P.magenta, beat: 2260},
-  ];
-
-  // Top 4 Agentic Domain Cards (y = 166..288) + 4 zoomRibbons down to Harbor top manifold (y = 288..410)
-  const DW = 376,
-    DH = 122,
-    DY = 166;
-  const manifoldY = 414;
-
-  domains.forEach((d, idx) => {
-    const baseA = ramp(f, 220 + idx * 32, 36) * 0.62;
-    const hi = ramp(f, d.beat, 36);
-    const a = mix(baseA, 1, hi) * intro;
-    // zoomRibbon from domain bottom [xL, xR, y0] to Harbor manifold [X0, X1, y1]
-    const mx0 = 260 + idx * 365;
-    g.zoomRibbon([d.x + 86, d.x + DW - 86, DY + DH], [mx0, mx0 + 305, manifoldY], d.color, {
-      fill2: d.c2,
-      line: d.color,
-      st: mix(1.4, 2.4, hi),
-      a: a * mix(0.55, 0.96, hi),
-      fillAlpha: mix(0.16, 0.34, hi),
-      t: ramp(f, 260 + idx * 30, 42),
-      glow: 10 * hi,
-      main: false,
-    });
-    glassCard(g, [d.x, DY, DW, DH], d.color, a, {
-      fillAlpha: mix(0.28, 0.44, hi),
-      stripe: 'top',
-      accent2: d.c2,
-      glow: 12 * hi,
-      main: true,
-    });
-    ink(g, d.en, d.x + DW / 2, DY + 34, 25, a, P.white, 'center', 'anchor', 700);
-    ink(g, d.zh, d.x + DW / 2, DY + 67, 21, 0.94 * a, P.gloss);
-    mono(g, d.sub, d.x + DW / 2, DY + 100, 20, 0.92 * a, d.color, 'center');
-  });
-
-  // 3D perspective platform rail grounding the Harbor container capsule
-  const cam = makeCam3D({yaw: 0, pitch: 0.52, dist: 6.2, cx: 960, cy: 762, scale: 900, target: [0, 0, 0]});
-  drawGrid3D(g, cam, {
-    xRange: [-3.4, 3.4],
-    yRange: [-0.65, 0.65],
-    z: 0,
-    stepX: 0.85,
-    stepY: 0.65,
-    color: P.blue,
-    borderColor: P.cyan,
-    a: 0.25 * intro,
-    borderAlpha: 0.65 * intro,
-    st: 1.1,
-    main: false,
-  });
-
-  // Unified Harbor outer shell (x = 118..1802, y = 414..786)
-  const hx = 118,
-    hw = 1684,
-    hy = 414,
-    hh = 372;
-  g.gradRect([hx, hy, hw, hh], P.blue, P.bg, {dir: 'y', a: 0.16 * intro, line: P.lightCyan, st: 0, main: true});
-  g.rect([hx, hy, hw, hh], P.lightCyan, 2.2, 0.85 * intro, true, false, 8 * intro);
-  pill(g, [hx + 22, hy - 20, 340, 40], P.lightCyan, 'HARBOR CONTAINER CAPSULE', intro, {
-    size: 20,
-    fillAlpha: 0.44,
-    useMono: true,
-  });
-
-  // Three chambers inside Harbor capsule
-  const cy = 456,
-    ch = 308,
-    cw = 510;
-  // Chamber 1: Query (instruction.md)
-  const x1 = 148;
-  glassCard(g, [x1, cy, cw, ch], P.cyan, mix(0.5, 1, qOn) * intro, {
-    fillAlpha: mix(0.28, 0.42, qFocus),
-    stripe: 'top',
-    accent2: P.lightCyan,
-    glow: 12 * qFocus,
-  });
-  ink(g, 'Query · 任务题面', x1 + cw / 2, cy + 40, 26, intro, P.white, 'center', 'anchor', 700);
-  pill(g, [x1 + 125, cy + 68, 260, 40], P.cyan, 'instruction.md', intro, {size: 21, fillAlpha: 0.4, useMono: true});
-  ink(g, 'Natural User Objective', x1 + cw / 2, cy + 148, 22, intro, P.white, 'center', 'anchor', 700);
-  ink(g, '自然语言表达目标需求', x1 + cw / 2, cy + 180, 20, 0.92 * intro, P.gloss);
-  ink(g, 'Solution-Agnostic Spec', x1 + cw / 2, cy + 234, 22, intro, P.lightCyan, 'center', 'anchor', 700);
-  ink(g, '不绑定具体实现与解法', x1 + cw / 2, cy + 266, 20, 0.92 * intro, P.gloss);
-
-  // Chamber 2: World (environment/)
-  const x2 = 696;
-  glassCard(g, [x2, cy, cw, ch], P.green, mix(0.5, 1, wOn) * intro, {
-    fillAlpha: mix(0.28, 0.42, wFocus),
-    stripe: 'top',
-    accent2: P.cyan,
-    glow: 12 * wFocus,
-  });
-  ink(g, 'World · 运行环境', x2 + cw / 2, cy + 40, 26, intro, P.white, 'center', 'anchor', 700);
-  pill(g, [x2 + 125, cy + 68, 260, 40], P.green, 'environment/', intro, {size: 21, fillAlpha: 0.4, useMono: true});
-
-  const envTiles: readonly [string, string, number, number, number][] = [
-    ['Container', '隔离容器', 0, 0, 972],
-    ['Snapshot', '工作区快照', 1, 0, 1092],
-    ['Desktop', '虚拟桌面', 0, 1, 1182],
-    ['Multi-Net', '多服务网络', 1, 1, 1266],
-  ];
-  envTiles.forEach(([en, zh, c, r, beat]) => {
-    const lit = ramp(f, beat, 34);
-    const tx = x2 + 24 + c * 238;
-    const ty = cy + 128 + r * 84;
-    plaque(g, [tx, ty, 224, 72], P.green, en, zh, mix(0.62, 1, lit) * intro, {
-      sizes: [20, 20],
-      fillAlpha: mix(0.24, 0.42, lit),
-      stripe: 'left',
-      glow: 8 * lit,
-      main: false,
-    });
-  });
-
-  // Strict Policy Sightline Barrier between World and Verifier (x = 1230)
-  const barX = 1230;
-  g.line([barX, cy - 10, barX, cy + ch + 10], P.coral, 3.2, mix(0.45, 1, lockOn) * intro, false, false, true, 12 * lockOn);
-
-  // Chamber 3: Verifier (tests/) [STRICTLY HIDDEN]
-  const x3 = 1262;
-  glassCard(g, [x3, cy, cw, ch], P.coral, mix(0.5, 1, vOn) * intro, {
-    fillAlpha: mix(0.3, 0.44, vFocus),
-    stripe: 'top',
-    accent2: P.orange,
-    glow: 14 * vFocus,
-    dashed: true,
-  });
-  ink(g, 'Verifier · 隐藏验证器', x3 + cw / 2 - 22, cy + 40, 26, intro, P.white, 'center', 'anchor', 700);
-  lockIcon(g, x3 + cw - 44, cy + 44, 24, P.coral, mix(0.55, 1, lockOn) * intro, 12 * lockOn);
-  pill(g, [x3 + 125, cy + 68, 260, 40], P.coral, 'tests/', intro, {size: 21, fillAlpha: 0.42, useMono: true});
-
-  ink(g, 'Assertions · Suites · Rubrics', x3 + cw / 2, cy + 146, 21, intro, P.white, 'center', 'anchor', 700);
-  ink(g, '可执行断言 · 测试套件 · 细粒度评分', x3 + cw / 2, cy + 178, 20, 0.92 * intro, P.gloss);
-
-  // Highlighted hidden warning pill
-  pill(
-    g,
-    [x3 + 42, cy + 220, cw - 84, 60],
-    P.coral,
-    'Hidden During Rollout · 采样期不可见',
-    mix(0.65, 1, lockOn) * intro,
-    {size: 20, fillAlpha: 0.44, glow: 12 * lockOn},
-  );
-
-  // Colour-linked LaTeX triplet formula at bottom (write finishes at f = 410, well before stableFrame 1102)
+  // Top centered tuple equation (writes 355..402, complete well before stableFrames[0]=1098)
   tex(
     g,
-    `\\text{Harbor} = \\bigl(${col(P.cyan, '\\text{Query}')},\\; ${col(P.green, '\\text{World}')},\\; ${col(P.coral, '\\text{Verifier}')}\\bigr)`,
+    `\\text{Harbor} \\;=\\; \\bigl(${col(P.cyan, '\\text{Query}')},\\;${col(P.green, '\\text{World}')},\\;${col(P.coral, '\\text{Verifier}')}\\bigr)`,
     960,
-    836,
-    30,
-    {a: ramp(f, 340, 26), write: ramp(f, 360, 48), glow: 8},
+    96,
+    38,
+    {a: intro * ramp(f, 345, 22), write: ramp(f, 355, 46)},
   );
+
+  // Spotlight envelopes: Query (560..860), World (860..1360), Verifier (1360..1870), Domains (1880..)
+  const wQ = span(f, 560, 860, 26, 28);
+  const wW = span(f, 860, 1360, 26, 28);
+  const wV = span(f, 1360, 1880, 26, 28);
+  const preSpot = 1 - ramp(f, 560, 26);
+  const postSpot = ramp(f, 1870, 34);
+  const allOn = clamp(preSpot + postSpot);
+
+  const aQ = intro * spot(clamp(wQ + allOn), 0.26);
+  const aW = intro * spot(clamp(wW + allOn), 0.26);
+  const aV = intro * spot(clamp(wV + allOn), 0.26);
+
+  // Physical horizontal split of the 3 crisp matte tiles (y = 204..430)
+  const tileW = 344;
+  const tileH = 226;
+  const tileY = 204;
+  const xCenter = 960 - tileW / 2; // 788
+  const xQ = mix(xCenter, 344, split);
+  const xW = xCenter;
+  const xV = mix(xCenter, 1232, split);
+
+  // Before split finishes, crisp unified Harbor block fades smoothly out as 3 tiles emerge
+  const unifiedA = intro * (1 - split);
+  if (unifiedA > 0.004) {
+    matteBox(g, [xCenter, tileY, tileW, tileH], P.blue, unifiedA, {
+      line: P.white,
+      st: 1.5,
+      fillAlpha: 0.82,
+      main: true,
+    });
+    ink(g, 'Harbor', 960, tileY + tileH / 2 - 10, 34, unifiedA, P.bg, 'center', 'anchor', 700);
+    ink(g, '统一任务接口', 960, tileY + tileH / 2 + 28, 21, unifiedA * 0.9, P.bg, 'center', 'gloss');
+  }
+
+  if (split > 0.004) {
+    // Tile 1: Query
+    matteBox(g, [xQ, tileY, tileW, tileH], P.cyan, aQ * split, {
+      line: P.white,
+      st: 1.4,
+      fillAlpha: 0.2,
+      main: true,
+    });
+    matteBox(g, [xQ, tileY, tileW, 44], P.cyan, aQ * split, {
+      line: P.white,
+      st: 1.25,
+      fillAlpha: 0.88,
+      main: false,
+    });
+    ink(g, 'Query', xQ + tileW / 2, tileY + 23, 24, aQ * split, P.bg, 'center', 'anchor', 700);
+    mono(g, 'instruction.md', xQ + tileW / 2, tileY + 102, 23, aQ * split, P.white, 'center', 700);
+    ink(g, 'Solution-Agnostic', xQ + tileW / 2, tileY + 148, 20, aQ * split * 0.92, P.lightCyan, 'center', 'anchor');
+    ink(g, '自然语言目标', xQ + tileW / 2, tileY + 184, 20, aQ * split * 0.88, P.gloss, 'center', 'gloss');
+
+    // Tile 2: World
+    matteBox(g, [xW, tileY, tileW, tileH], P.green, aW * split, {
+      line: P.white,
+      st: 1.4,
+      fillAlpha: 0.2,
+      main: true,
+    });
+    matteBox(g, [xW, tileY, tileW, 44], P.green, aW * split, {
+      line: P.white,
+      st: 1.25,
+      fillAlpha: 0.88,
+      main: false,
+    });
+    ink(g, 'World', xW + tileW / 2, tileY + 23, 24, aW * split, P.bg, 'center', 'anchor', 700);
+    mono(g, 'environment/', xW + tileW / 2, tileY + 102, 23, aW * split, P.white, 'center', 700);
+    ink(g, 'Isolated Reproducible', xW + tileW / 2, tileY + 148, 20, aW * split * 0.92, P.green, 'center', 'anchor');
+    ink(g, '隔离可复现环境', xW + tileW / 2, tileY + 184, 20, aW * split * 0.88, P.gloss, 'center', 'gloss');
+
+    // Tile 3: Verifier
+    matteBox(g, [xV, tileY, tileW, tileH], P.coral, aV * split, {
+      line: P.white,
+      st: 1.4,
+      fillAlpha: 0.2,
+      main: true,
+    });
+    matteBox(g, [xV, tileY, tileW, 44], P.coral, aV * split, {
+      line: P.white,
+      st: 1.25,
+      fillAlpha: 0.88,
+      main: false,
+    });
+    ink(g, 'Verifier', xV + tileW / 2, tileY + 23, 24, aV * split, P.bg, 'center', 'anchor', 700);
+    mono(g, 'tests/', xV + tileW / 2, tileY + 102, 23, aV * split, P.white, 'center', 700);
+    ink(g, 'Assertions & Rubrics', xV + tileW / 2, tileY + 148, 20, aV * split * 0.92, P.coral, 'center', 'anchor');
+    ink(g, '可执行断言与评分', xV + tileW / 2, tileY + 184, 20, aV * split * 0.88, P.gloss, 'center', 'gloss');
+
+    // Strictly Hidden dashed veil + padlock sliding shut at 1690
+    const veil = ramp(f, 1690, 38);
+    if (veil > 0.004) {
+      const vx = xV - 34;
+      const vy1 = mix(tileY - 14, tileY + tileH + 18, veil);
+      g.line([vx, tileY - 14, vx, vy1], P.coral, 2.4, aV * veil, false, false, true);
+      padlock(g, vx, tileY + tileH / 2, 24, P.coral, aV * veil);
+      frameBox(g, [xV - 8, tileY - 8, tileW + 16, tileH + 16], P.coral, aV * veil * 0.88, {st: 1.5, dashed: true});
+      ink(g, 'Hidden During Rollout · 采样隐藏', xV + tileW / 2, tileY + tileH + 40, 20, aV * veil, P.coral, 'center', 'anchor', 700);
+    }
+  }
+
+  // ── Middle-Lower Detail Rail: World Packaging Forms (visible during World beat & guarantees stableFrames[0] height!)
+  const worldStrip = intro * span(f, 920, 1870, 30, 34);
+  if (worldStrip > 0.004) {
+    const forms: readonly [string, number][] = [
+      ['Container', 1030],
+      ['Snapshot', 1080],
+      ['Desktop', 1176],
+      ['Network', 1272],
+    ];
+    const fw = 190;
+    const fg = 24;
+    const totalW = forms.length * fw + (forms.length - 1) * fg;
+    const sx = 960 - totalW / 2;
+    const sy = 532;
+    hBrace(g, xW + 24, xW + tileW - 24, tileY + tileH + 18, 1, P.green, worldStrip * 0.72, 12);
+    for (let i = 0; i < forms.length; i++) {
+      const [name, beat] = forms[i];
+      const fx = sx + i * (fw + fg);
+      const itemOn = ramp(f, beat, 26);
+      const a = worldStrip * spot(itemOn, 0.28);
+      matteBox(g, [fx, sy, fw, 62], P.green, a, {line: P.white, st: 1.25, fillAlpha: mix(0.12, 0.28, itemOn), main: true});
+      ink(g, name, fx + fw / 2, sy + 32, 22, a, P.white, 'center', 'anchor', 700);
+    }
+  }
+
+  // ── Lower Apparatus: 4 Floating Agentic Domain Tracks (1880..2367)
+  const domIn = intro * ramp(f, 1880, 44);
+  if (domIn > 0.004) {
+    const domains: readonly [string, string, Ink, number][] = [
+      ['Coding', '代码工程', P.cyan, 2094],
+      ['Cowork', '办公协同', P.green, 2148],
+      ['Computer Use', '桌面操作', P.gold, 2196],
+      ['Cybersecurity', '网络安全', P.purple, 2280],
+    ];
+    const dw = 310;
+    const dh = 76;
+    const dgap = 46;
+    const totalDw = domains.length * dw + (domains.length - 1) * dgap;
+    const dx0 = 960 - totalDw / 2;
+    const dy = 668;
+    const originX = 960;
+    const originY = tileY + tileH + 10;
+
+    for (let i = 0; i < domains.length; i++) {
+      const [en, zh, color, beat] = domains[i];
+      const dx = dx0 + i * (dw + dgap);
+      const dcx = dx + dw / 2;
+      const hi = ramp(f, beat, 26);
+      const a = domIn * spot(hi, 0.34);
+
+      const [p0, c1, c2, p1] = sCtl([originX, originY], [dcx, dy - 6]);
+      g.bezier(p0, c1, c2, p1, color, {st: 2, a: a * 0.85, t: domIn, arrow: true, main: false});
+      tokenDot(g, sPath([originX, originY], [dcx, dy - 6]), cycle(f, 110, i * 0.25), color, a, 5.5);
+
+      matteBox(g, [dx, dy, dw, dh], color, a, {
+        line: P.white,
+        st: 1.4,
+        fillAlpha: mix(0.18, 0.32, hi),
+        main: true,
+      });
+      ink(g, en, dcx, dy + 28, 24, a, P.white, 'center', 'anchor', 700);
+      ink(g, zh, dcx, dy + 56, 20, a * 0.88, P.gloss, 'center', 'gloss');
+    }
+  }
 }

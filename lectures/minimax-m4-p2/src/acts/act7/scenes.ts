@@ -1,4 +1,4 @@
-// Act 7 · Real-World Feats, Self-Designed Silicon & Grand Two-Part Finale (12 scenes).
+// Real-World Feats, Self-Designed Silicon & Grand Two-Part Finale (12 scenes).
 import {Clock, Stage} from '../../stage';
 import {codeAsUnifiedPhysicalInterface, groundedArtifactsFig2931} from './artifacts';
 import {

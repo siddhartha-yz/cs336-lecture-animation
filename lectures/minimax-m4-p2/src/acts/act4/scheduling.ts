@@ -1,877 +1,824 @@
-// Act 4.4–4.8: Open vs Closed-World question, Fig 22 Predictive Scheduling, 5–10s In-Place P/D Hot-Switch,
-// Windowed FIFO straggler dilemma, and Fast MegaEngine semi-async fast lane.
+// Forge Post-Training Infra (Part 1) · Scenes 4–8:
+// 4. open_vs_closed_world_scheduling_question (question + 180f hold, y=755..890 strictly clear!)
+// 5. predictive_rollout_scheduling_fig22_reveal
+// 6. inplace_pd_hot_switch_5_10s
+// 7. windowed_fifo_straggler_dilemma
+// 8. fast_lane_semi_async_megaengine
+// Pure 3Blue1Brown matte vector aesthetic on #000000: zero glow, zero headers, zero glass walls.
 import {
   P,
+  axesGrid,
+  blendBox,
+  braceH,
   check,
+  cite,
   clamp,
+  col,
   cycle,
-  dial,
-  glassBar,
-  glassPanel,
+  fall,
   hPath,
-  header,
   ink,
-  intervals,
   lin,
+  matteBox,
+  matteDot,
   mix,
   mono,
-  packet,
+  ortho,
   pulse,
   ramp,
+  spot,
+  surround,
   tex,
   trace,
   type Draw,
   type XY,
 } from './kit';
 
-// ── 4.4 · open_vs_closed_world_scheduling_question (1843f + 180f hold, stable=[874, 1567]) ──
-// CRITICAL: Keep (960, 843) and y = 780..890 COMPLETELY CLEAR for the 180f #FFD43B countdown arc!
+// ── Scene 4 · open_vs_closed_world_scheduling_question (1984f + 180f hold, stable=[941, 1687]) ──
+// CRITICAL: NO b.exit() (stays crisp through 180f hold!), keep (960, 831/843) & y=745..890 COMPLETELY CLEAR!
 export const openVsClosedQuestion: Draw = (g, b) => {
   const f = b.frame;
-  const a0 = clamp(f / 18);
+  const env = b.intro(0.45);
+  if (env <= 0.002) return;
 
-  header(
-    g,
-    '动态 P/D 调度的真正难题 · Dynamic P/D Scheduling',
-    '为何响应式自动扩缩容在智能体强化学习中总是慢半拍？',
-    'QUESTION · §6.4',
-    a0,
-    P.gold,
-  );
+  // Beat-locked spotlight dimming (modeled on p2_05.png side-by-side layout on pure black!):
+  // Open-world serving: @378..942
+  // RL rollout cluster: @1008..1542
+  // Final question (both active): @1580..1984
+  const openSpot = ramp(f, 360, 36) * fall(f, 990, 38);
+  const rlSpot = ramp(f, 995, 36) * fall(f, 1560, 38);
+  const bothOn = Math.max(fall(f, 355, 36) * 0.72, ramp(f, 1565, 38));
 
-  const openOn = Math.max(a0 * 0.45, ramp(f, 360, 36));
-  const reactOn = ramp(f, 582, 36);
-  const rlOn = Math.max(a0 * 0.45, ramp(f, 900, 36));
-  const lagOn = ramp(f, 1068, 36);
-  const qOn = ramp(f, 1470, 36);
+  const aOpen = env * spot(Math.max(bothOn, openSpot), 0.28);
+  const aRL = env * spot(Math.max(bothOn, rlSpot), 0.28);
+  const lagOn = ramp(f, 680, 44);
+  const rlLagOn = ramp(f, 1120, 44);
+  const qOn = ramp(f, 1590, 38);
 
-  // Two balanced panels strictly in y = 152 .. 668 (leaving huge bottom room for question banner + countdown arc).
-  const PY = 152;
-  const PH = 516;
-  const PW = 824;
-  const LX = 96;
-  const RX = 1000;
+  const gY0 = 590;
+  const gH = 345;
+  const gW = 720;
 
-  // ── LEFT PANEL: RL Rollout Cluster (x=96..920) ──
-  glassPanel(g, [LX, PY, PW, PH], P.cyan, rlOn, {fillA: 0.22, line: P.cyan, st: 2.2, glow: 8 * rlOn});
-  ink(g, 'RL Rollout Cluster · 强化学习集群', LX + PW / 2, PY + 38, 26, rlOn, P.white, 'center', 'anchor', 700);
-  ink(g, 'Bursty Tool-Return Waves · 突发工具返回波峰', LX + PW / 2, PY + 72, 20, rlOn * 0.88, P.lightCyan);
+  // ── LEFT PLOT: Open-World LLM Serving (x = 140..860) ────────────────────
+  const lx0 = 140;
+  const lCx = lx0 + gW * 0.5;
+  ink(g, 'Open-World Serving', lCx, 138, 30, aOpen, P.white, 'center', 'anchor', 700);
+  ink(g, '开放世界随机请求 · Unpredictable Arrivals', lCx, 178, 20, aOpen * 0.85, P.coral);
 
-  // Active sandbox wave indicator strip at top of RL panel (hinting at internal structure!).
-  intervals(g, [LX + 42, PY + 96, PW - 84, 34], 16, rlOn * 0.9, {
-    c1: P.blue,
-    c2: P.bg,
-    hi1: P.cyan,
-    hi2: P.lightCyan,
-    lit: (i) => pulse(f, 76, i * 0.14),
-    glow: 6,
+  axesGrid(g, lx0, gY0, gW, gH, 4, aOpen);
+  ink(g, 'Load', lx0 + 12, gY0 - gH - 18, 20, aOpen * 0.75, P.gloss, 'left');
+
+  // Chaotic irregular external user arrivals + lagging reactive curve.
+  const openWave = (u: number) =>
+    0.18 +
+    0.44 * Math.exp(-Math.pow((u - 0.17) / 0.055, 2)) +
+    0.72 * Math.exp(-Math.pow((u - 0.44) / 0.068, 2)) +
+    0.34 * Math.exp(-Math.pow((u - 0.67) / 0.045, 2)) +
+    0.66 * Math.exp(-Math.pow((u - 0.86) / 0.062, 2));
+  const openReact = (u: number) => openWave(Math.max(0, u - 0.13));
+
+  const nPts = 64;
+  const openPts: XY[] = Array.from({length: nPts + 1}, (_, i) => {
+    const u = i / nPts;
+    return [lx0 + gW * u, gY0 - gH * openWave(u)];
   });
-  ink(g, 'Thousands of Active Sandbox Sessions · 数千条并发沙箱会话', LX + PW / 2, PY + 150, 20, rlOn * 0.82, P.gloss);
+  const openReactPts: XY[] = Array.from({length: nPts + 1}, (_, i) => {
+    const u = i / nPts;
+    return [lx0 + gW * u, gY0 - gH * openReact(u)];
+  });
 
-  // RL Burst Demand vs Lagging Reactive Scaling plot (y = 330..570).
-  const gX0 = LX + 68;
-  const gX1 = LX + PW - 48;
-  const gY0 = PY + 426; // floor (578)
-  const gY1 = PY + 216; // ceiling (368)
-  const gW = gX1 - gX0;
-  const gH = gY0 - gY1;
+  // Subtle matte fill under demand + lag starvation band.
+  g.poly([[lx0, gY0], ...openPts, [lx0 + gW, gY0]], {
+    fill: P.coral,
+    a: aOpen * 0.16,
+    fillAlpha: 1,
+    st: 0,
+    main: false,
+  });
+  if (lagOn > 0.01) {
+    g.poly([...openPts, ...[...openReactPts].reverse()], {
+      fill: P.orange,
+      a: aOpen * lagOn * 0.2,
+      fillAlpha: 1,
+      st: 0,
+      main: false,
+    });
+  }
+  g.path(trace(openPts, Math.max(0.35, ramp(f, 400, 60))), P.coral, 3.0, aOpen, true);
+  if (lagOn > 0.01) {
+    g.path(trace(openReactPts, lagOn), P.orange, 2.4, aOpen * lagOn * 0.92, false, true);
+  }
+  ink(g, 'Random Traffic', lx0 + gW * 0.44, gY0 - gH * 0.94, 20, aOpen * 0.9, P.coral);
+  ink(g, 'Reactive Lag', lx0 + gW * 0.72, gY0 - gH * 0.56, 20, aOpen * lagOn * 0.9, P.orange);
 
-  g.line([gX0, gY0, gX1, gY0], P.axis, 1.8, rlOn, true);
-  g.line([gX0, gY0, gX0, gY1 - 14], P.axis, 1.8, rlOn, true);
-  ink(g, 'Prefill Load', gX0 + 8, gY1 - 24, 20, rlOn * 0.85, P.gloss, 'left');
+  // Quiet bottom cue beneath left axis (well above y=745!).
+  ink(g, 'Trailing Queue Metrics Only', lCx, 628, 20, aOpen * 0.74, P.gloss);
+
+  // ── RIGHT PLOT: RL Rollout Cluster (x = 1060..1780) ─────────────────────
+  const rx0 = 1060;
+  const rCx = rx0 + gW * 0.5;
+  ink(g, 'RL Rollout Cluster', rCx, 138, 30, aRL, P.white, 'center', 'anchor', 700);
+  ink(g, '工具返回波峰 · Bursty Tool-Return Waves', rCx, 178, 20, aRL * 0.85, P.cyan);
+
+  axesGrid(g, rx0, gY0, gW, gH, 4, aRL);
+  ink(g, 'Prefill Load', rx0 + 12, gY0 - gH - 18, 20, aRL * 0.75, P.gloss, 'left');
 
   const rlWave = (u: number) =>
-    0.18 +
-    0.66 * Math.exp(-Math.pow((u - 0.28) / 0.085, 2)) +
-    0.72 * Math.exp(-Math.pow((u - 0.72) / 0.095, 2));
-  const rlLag = (u: number) => rlWave(Math.max(0, u - 0.14));
+    0.16 +
+    0.72 * Math.exp(-Math.pow((u - 0.27) / 0.075, 2)) +
+    0.78 * Math.exp(-Math.pow((u - 0.72) / 0.082, 2));
+  const rlReact = (u: number) => rlWave(Math.max(0, u - 0.14));
 
-  const rlDemandPts: XY[] = Array.from({length: 61}, (_, i) => {
-    const u = i / 60;
-    return [gX0 + gW * u, gY0 - gH * rlWave(u)];
+  const rlPts: XY[] = Array.from({length: nPts + 1}, (_, i) => {
+    const u = i / nPts;
+    return [rx0 + gW * u, gY0 - gH * rlWave(u)];
   });
-  const rlLagPts: XY[] = Array.from({length: 61}, (_, i) => {
-    const u = i / 60;
-    return [gX0 + gW * u, gY0 - gH * rlLag(u)];
+  const rlReactPts: XY[] = Array.from({length: nPts + 1}, (_, i) => {
+    const u = i / nPts;
+    return [rx0 + gW * u, gY0 - gH * rlReact(u)];
   });
 
-  // Shaded starvation / mismatch zone between demand and lagging capacity.
-  if (lagOn > 0.01) {
-    const polyPts: XY[] = [...rlDemandPts, ...[...rlLagPts].reverse()];
-    g.poly(polyPts, {fill: P.coral, a: 0.24 * lagOn * rlOn, line: P.coral, st: 0, main: false});
-  }
-  g.path(trace(rlDemandPts, Math.max(0.25, ramp(f, 940, 64))), P.cyan, 3.6, rlOn, true, false, 10 * rlOn);
-  if (lagOn > 0.01) {
-    g.path(trace(rlLagPts, lagOn), P.orange, 3, lagOn * rlOn, false, true, 6 * lagOn);
-  }
-  ink(g, 'Demand Spike', gX0 + gW * 0.28, gY1 + 14, 20, rlOn, P.cyan);
-  ink(g, 'Reactive Lag · 滞后空转', gX0 + gW * 0.74, gY1 + 14, 20, lagOn * rlOn, P.coral);
-
-  // Bottom readout inside RL panel.
-  ink(g, 'P/D Nodes Starved While Switching Catches Up', LX + PW / 2, PY + PH - 34, 21, Math.max(rlOn * 0.35, lagOn), P.orange);
-
-  // ── RIGHT PANEL: Open-World LLM Serving (x=1000..1824) ──
-  glassPanel(g, [RX, PY, PW, PH], P.coral, openOn, {fillA: 0.22, line: P.coral, st: 2.2, glow: 8 * openOn});
-  ink(g, 'Open-World LLM Serving · 开放世界在线服务', RX + PW / 2, PY + 38, 26, openOn, P.white, 'center', 'anchor', 700);
-  ink(g, 'Unpredictable External Users · 外部请求随机空降', RX + PW / 2, PY + 72, 20, openOn * 0.88, P.coral);
-
-  // Opaque fog strip representing unknown future user arrivals.
-  glassPanel(g, [RX + 42, PY + 96, PW - 84, 54], P.axis, openOn * 0.85, {
-    fillA: 0.26,
-    line: P.axis,
-    st: 1.4,
-    dashed: true,
-    glow: 0,
+  g.poly([[rx0, gY0], ...rlPts, [rx0 + gW, gY0]], {
+    fill: P.cyan,
+    a: aRL * 0.18,
+    fillAlpha: 1,
+    st: 0,
     main: false,
   });
-  ink(g, '?  ?  ?   Unobservable External Traffic · 未来流量完全不可见   ?  ?  ?', RX + PW / 2, PY + 124, 20, openOn * 0.9, P.gloss);
-
-  // Open-world erratic demand & trailing step autoscaler plot.
-  const rX0 = RX + 68;
-  const rX1 = RX + PW - 48;
-  const rW = rX1 - rX0;
-  g.line([rX0, gY0, rX1, gY0], P.axis, 1.8, openOn, true);
-  g.line([rX0, gY0, rX0, gY1 - 14], P.axis, 1.8, openOn, true);
-  ink(g, 'Queue Load', rX0 + 8, gY1 - 24, 20, openOn * 0.85, P.gloss, 'left');
-
-  const openWave = (u: number) =>
-    0.22 +
-    0.58 * Math.exp(-Math.pow((u - 0.24) / 0.06, 2)) +
-    0.42 * Math.exp(-Math.pow((u - 0.54) / 0.07, 2)) +
-    0.66 * Math.exp(-Math.pow((u - 0.8) / 0.075, 2));
-  const openStep = (u: number) => {
-    const delayed = Math.max(0, u - 0.13);
-    return Math.round(openWave(delayed) * 5) / 5;
-  };
-
-  const openPts: XY[] = Array.from({length: 61}, (_, i) => {
-    const u = i / 60;
-    return [rX0 + rW * u, gY0 - gH * openWave(u)];
-  });
-  const stepPts: XY[] = Array.from({length: 61}, (_, i) => {
-    const u = i / 60;
-    return [rX0 + rW * u, gY0 - gH * openStep(u)];
-  });
-  g.path(trace(openPts, Math.max(0.25, ramp(f, 440, 64))), P.coral, 3.4, openOn, true, false, 8 * openOn);
-  if (reactOn > 0.01) {
-    g.path(trace(stepPts, reactOn), P.gold, 2.8, reactOn * openOn, false, true);
-  }
-  ink(g, 'Random User Bursts', rX0 + rW * 0.24, gY1 + 14, 20, openOn, P.coral);
-  ink(g, 'Trailing Autoscaler', rX0 + rW * 0.72, gY1 + 14, 20, reactOn * openOn, P.gold);
-  ink(g, 'Only Reacts After Trailing Queue Metrics Spike', RX + PW / 2, PY + PH - 34, 21, Math.max(openOn * 0.35, reactOn), P.gloss);
-
-  // ── CENTER-LOWER QUESTION BANNER (y = 690 .. 766; >= 31px CLEAR above countdown top at y=797!) ──
-  if (qOn > 0.01) {
-    glassPanel(g, [180, 690, 1560, 76], P.gold, qOn, {
-      fillA: 0.32,
-      line: P.gold,
-      st: 2.4,
-      glow: 14 * qOn,
+  if (rlLagOn > 0.01) {
+    g.poly([...rlPts, ...[...rlReactPts].reverse()], {
+      fill: P.coral,
+      a: aRL * rlLagOn * 0.24,
+      fillAlpha: 1,
+      st: 0,
+      main: false,
     });
-    ink(
-      g,
-      'RL 集群具备何种结构特性，使 Forge 能事前预判需求波峰？',
-      960,
-      716,
-      25,
-      qOn,
-      P.gold,
-      'center',
-      'question',
-      700,
-    );
-    ink(
-      g,
-      'What structural property lets Forge predict RL demand waves before they arrive?',
-      960,
-      746,
-      21,
-      qOn * 0.94,
-      P.white,
-      'center',
-      'question',
-    );
   }
+  g.path(trace(rlPts, Math.max(0.35, ramp(f, 1020, 60))), P.cyan, 3.0, aRL, true);
+  if (rlLagOn > 0.01) {
+    g.path(trace(rlReactPts, rlLagOn), P.orange, 2.4, aRL * rlLagOn * 0.92, false, true);
+  }
+  ink(g, 'Tool-Return Wave', rx0 + gW * 0.27, gY0 - gH * 0.94, 20, aRL * 0.95, P.cyan);
+  ink(g, 'Starved While Switching', rx0 + gW * 0.72, gY0 - gH * 0.96, 20, aRL * rlLagOn * 0.95, P.coral);
+
+  // Subtle internal sandbox ticks beneath the right axis hinting at hidden structure!
+  for (let i = 0; i < 12; i++) {
+    const tx = rx0 + 48 + i * 56;
+    const hTick = 12 + 10 * pulse(f, 88, i * 0.16);
+    matteBox(g, [tx, 606, 24, hTick * 0.65], P.cyan, aRL * 0.55, {fillA: 0.78, line: P.white, st: 0.9, main: false});
+  }
+  ink(g, 'Reactive Always Chases Behind', rCx, 636, 20, aRL * 0.78, P.orange);
+
+  // ── Centered Gold Question floating cleanly at y = 700 (leaving y=745..890 & (960,831/843) 100% open!) ──
+  ink(
+    g,
+    'What structural property lets Forge predict waves before they arrive?',
+    960,
+    702,
+    27,
+    env * qOn,
+    P.gold,
+    'center',
+    'question',
+    700,
+  );
 };
 
-// ── 4.5 · predictive_rollout_scheduling_fig22_reveal (2001f, stable=[946, 1701]) ──
+// ── Scene 5 · predictive_rollout_scheduling_fig22_reveal (2159f, stable=[1021, 1835]) ──
 export const predictiveSchedulingFig22: Draw = (g, b) => {
   const f = b.frame;
-  const a0 = clamp(f / 18);
-  g.camera(mix(1, 1.016, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
+  const env = b.intro(0.45);
+  if (env <= 0.002) return;
 
-  header(
-    g,
-    'Fig 22 · 封闭系统确定性与预测式 Rollout 调度',
-    'AFlow 全局会话表 + 统一轨迹预测器（每 5 s 上报）→ Forge 前瞻成本调度',
-    'FIG 22 · REVEAL',
-    a0,
-    P.gold,
-  );
+  cite(g, 'Fig 22', env);
 
-  // Beat-synced reveals.
-  const closedOn = Math.max(a0 * 0.45, ramp(f, 174, 34));
-  const pill1 = Math.max(closedOn * 0.4, ramp(f, 282, 28));
-  const pill2 = Math.max(closedOn * 0.4, ramp(f, 360, 28));
-  const pill3 = Math.max(closedOn * 0.4, ramp(f, 474, 28));
-  const tblOn = Math.max(a0 * 0.36, ramp(f, 666, 36));
-  const predOn = Math.max(a0 * 0.34, ramp(f, 822, 36));
-  const rep5sOn = ramp(f, 1248, 34);
-  const costOn = Math.max(a0 * 0.34, ramp(f, 1374, 36));
-  const profOn = Math.max(costOn * 0.5, ramp(f, 1470, 32));
-  const act1On = Math.max(a0 * 0.25, ramp(f, 1548, 32));
-  const act2On = Math.max(a0 * 0.25, ramp(f, 1680, 32));
-  const act3On = Math.max(a0 * 0.25, ramp(f, 1794, 32));
+  // Beats:
+  // Closed globally controlled system: @192..570
+  // Global Session Table + Unified Trajectory Predictor + every 5s: @780..1386
+  // Lookahead cost model + proactive switching + queue-absorb + Top-K fast lane: @1452..2100
+  const stage1 = ramp(f, 180, 36) * fall(f, 760, 36);
+  const stage2 = ramp(f, 760, 36) * fall(f, 1435, 36);
+  const stage3 = ramp(f, 1435, 36);
 
-  // ── TOP REVEAL STRIP: Closed-World Determinism (y=146..226) ──
-  glassPanel(g, [96, 146, 1728, 78], P.gold, closedOn, {fillA: 0.26, line: P.gold, st: 2, glow: 10 * closedOn});
-  ink(g, 'Closed-World Determinism · 封闭全局可控系统', 132, 185, 25, closedOn, P.gold, 'left', 'anchor', 700);
+  const aLeft = env * spot(Math.max(stage1, stage2 * 0.92, stage3 * 0.72), 0.32);
+  const aMid = env * spot(Math.max(stage2, stage3 * 0.85), 0.28);
+  const aRight = env * spot(Math.max(stage3, stage1 * 0.45), 0.28);
 
-  const pills = [
-    {x: 730, w: 320, a: pill1, txt: 'Bounded Concurrency · 有界并发'},
-    {x: 1072, w: 356, a: pill2, txt: 'Tracked Turns & Tools · 全局追踪'},
-    {x: 1450, w: 352, a: pill3, txt: 'Deterministic Arrivals · 确定到达'},
-  ] as const;
-  pills.forEach((p) => {
-    glassPanel(g, [p.x, 162, p.w, 46], P.cyan, p.a, {fillA: 0.28, line: P.cyan, st: 1.4, glow: 0, main: false});
-    ink(g, p.txt, p.x + p.w / 2, 186, 20, p.a, P.white);
+  // ── TOP HERO EQUATION floating cleanly on pure #000000 (NO header bar!) ──
+  const eqWrite = ramp(f, 1445, 50); // writes 1445..1495: 0 at stable=1021, 1 at stable=1835!
+  const introTitleA = env * fall(f, 1420, 34);
+  if (introTitleA > 0.01) {
+    ink(g, 'Closed-World Determinism · 封闭系统全局可观测', 960, 108, 32, introTitleA, P.white, 'center', 'anchor', 700);
+    ink(g, 'Bounded Concurrency  ·  Tracked Turns & Tools  ·  Deterministic Arrivals', 960, 148, 21, introTitleA * 0.78, P.lightCyan);
+  }
+  if (eqWrite > 0.004) {
+    tex(
+      g,
+      `\\min_{\\pi} \\sum_{t} \\left(${col(P.coral, 'C_{\\text{queue}}(t)')} + ${col(P.gold, 'C_{\\text{switch}}(t)')}\\right)`,
+      960,
+      116,
+      42,
+      {a: env, write: eqWrite},
+    );
+    // Subtle Manim SurroundingRectangle on the lookahead formula once written.
+    const rectA = ramp(f, 1520, 36);
+    surround(g, [618, 72, 684, 88], P.gold, env * rectA * 0.55, 1.4, false);
+  }
+
+  // ── LEFT: Live Compact Session Countdown Bars (AFlow Global Session Table, x=115..555) ──
+  const sx0 = 125;
+  const sw = 420;
+  ink(g, 'Global Session Table', sx0 + sw * 0.5, 240, 24, aLeft, P.white, 'center', 'anchor', 700);
+  ink(g, 'Active Tool Countdowns', sx0 + sw * 0.5, 274, 20, aLeft * 0.78, P.lightCyan);
+
+  const sessions: readonly [string, number, number, string][] = [
+    ['S-01', 0.84, 0.24, P.cyan],
+    ['S-02', 0.62, 0.42, P.cyan],
+    ['S-03', 0.94, 0.14, P.gold], // predicted Top-K long tail!
+    ['S-04', 0.45, 0.64, P.green],
+    ['S-05', 0.78, 0.31, P.cyan],
+    ['S-06', 0.34, 0.76, P.green],
+  ];
+  sessions.forEach(([id, baseFrac, speed, colBar], idx) => {
+    const ry = 312 + idx * 54;
+    // Live shrinking countdown bar (smooth continuous float!).
+    const rem = 0.18 + 0.82 * (1 - cycle(f, 240 / speed, baseFrac));
+    mono(g, id, sx0 + 48, ry + 16, 20, aLeft * 0.85, P.gloss, 'right');
+    // Subtle track hairline
+    g.line([sx0 + 62, ry + 32, sx0 + sw, ry + 32], P.axis, 1.0, aLeft * 0.4);
+    matteBox(g, [sx0 + 62, ry, (sw - 62) * rem, 30], colBar, aLeft, {
+      fillA: 0.84,
+      line: P.white,
+      st: 1.15,
+      main: true,
+    });
   });
 
-  // ── LEFT COLUMN (x=96..636): AFlow Session Table + Unified Trajectory Predictor ──
-  glassPanel(g, [96, 258, 540, 260], P.cyan, tblOn, {fillA: 0.28, line: P.cyan, st: 2, glow: 8 * tblOn});
-  ink(g, 'AFlow Global Session Table · 全局会话表', 366, 290, 23, tblOn, P.white, 'center', 'anchor', 700);
-  // Table header + 4 clean monospace rows.
-  g.line([118, 344, 614, 344], P.cyan, 1.2, tblOn * 0.6);
-  ink(g, 'Session', 166, 326, 20, tblOn * 0.85, P.lightCyan);
-  ink(g, 'Tool ETA', 290, 326, 20, tblOn * 0.85, P.lightCyan);
-  ink(g, 'Out Tok', 420, 326, 20, tblOn * 0.85, P.lightCyan);
-  ink(g, 'Rem Turns', 550, 326, 20, tblOn * 0.85, P.lightCyan);
+  // Crisp "Every 5 s" telemetry tick badge (floating text + moving dot, NO box pill!).
+  const pulse5s = cycle(f, 90, 0);
+  const arrowL2M: XY[] = [
+    [sx0 + sw + 14, 465],
+    [658, 465],
+  ];
+  g.line([arrowL2M[0][0], arrowL2M[0][1], arrowL2M[1][0], arrowL2M[1][1]], P.cyan, 2.0, aMid, true);
+  matteDot(g, arrowL2M, pulse5s, P.gold, aMid, 5.2);
+  ink(g, 'Every 5 s', 600, 434, 21, aMid, P.gold, 'center', 'anchor', 700);
 
-  const rows = [
-    ['S-104', '2.1 s', '1,240', '3', P.white],
-    ['S-287', '4.8 s', '3,810', '5', P.white],
-    ['S-412', '1.4 s', '890', '2', P.white],
-    ['S-891', '14.2 s', '9,420', '18', P.gold],
-  ] as const;
-  rows.forEach(([id, eta, tok, turns, color], i) => {
-    const ry = 372 + i * 34;
-    if (i === 3) {
-      g.gradRect([118, ry - 15, 496, 30], P.gold, P.bg, {dir: 'x', line: P.gold, st: 1, a: tblOn * 0.34, main: false});
-    }
-    mono(g, id, 166, ry, 20, tblOn, color);
-    mono(g, eta, 290, ry, 20, tblOn, color);
-    mono(g, tok, 420, ry, 20, tblOn, color);
-    mono(g, turns, 550, ry, 20, tblOn, color);
+  // ── CENTER: Unified Trajectory Predictor (x = 665..1075) ────────────────
+  const mx = 665;
+  const mw = 400;
+  matteBox(g, [mx, 326, mw, 276], P.blue, aMid, {fillA: 0.24, line: P.cyan, st: 1.8, main: true});
+  ink(g, 'Unified Trajectory', mx + mw * 0.5, 368, 24, aMid, P.white, 'center', 'anchor', 700);
+  ink(g, 'Predictor', mx + mw * 0.5, 400, 24, aMid, P.cyan, 'center', 'anchor', 700);
+
+  // 4 predicted structural quantities lighting up cleanly with narration (@1020..1266).
+  const preds: readonly [string, number, string][] = [
+    ['Remaining Tool Time', 1015, P.lightCyan],
+    ['Tool-Output Tokens', 1074, P.cyan],
+    ['Remaining Turns', 1152, P.green],
+    ['Generation Length', 1218, P.gold],
+  ];
+  preds.forEach(([lbl, beatF, colP], idx) => {
+    const py = 446 + idx * 36;
+    const on = ramp(f, beatF, 30);
+    g.dot(mx + 38, py, 5.5, colP, aMid * mix(0.35, 1, on));
+    ink(g, lbl, mx + 58, py + 1, 21, aMid * mix(0.42, 1, on), P.white, 'left');
   });
 
-  // Vertical zoomRibbon feeding Session Table -> Predictor (y=518..564).
-  g.zoomRibbon([246, 486, 518], [216, 516, 564], P.cyan, {
-    fill2: P.lightCyan,
-    line: P.cyan,
-    st: 1.6,
-    a: predOn * 0.85,
-    fillAlpha: 0.28,
+  // Predictor -> Lookahead Scheduler arrow
+  const arrowM2R: XY[] = [
+    [mx + mw + 10, 465],
+    [1180, 465],
+  ];
+  g.line([arrowM2R[0][0], arrowM2R[0][1], arrowM2R[1][0], arrowM2R[1][1]], P.gold, 2.0, aRight, true);
+  matteDot(g, arrowM2R, cycle(f, 90, 0.5), P.cyan, aRight, 5.2);
+
+  // ── RIGHT: Proactive Lookahead Wave + Pre-Switched P/D Node Strip (x=1195..1805) ──
+  const rx0 = 1195;
+  const rw = 605;
+  const ry0 = 540;
+  const rh = 285;
+  axesGrid(g, rx0, ry0, rw, rh, 4, aRight);
+  ink(g, 'Proactive Lookahead Wave · 前瞻波形', rx0 + rw * 0.5, 232, 23, aRight, P.white, 'center', 'anchor', 700);
+
+  const nW = 60;
+  // Sustained wave + brief spike that is queue-absorbed!
+  const predWave = (u: number) =>
+    0.18 +
+    0.42 * Math.exp(-Math.pow((u - 0.24) / 0.032, 2)) + // brief spike (queue-absorbed!)
+    0.68 * Math.exp(-Math.pow((u - 0.68) / 0.11, 2)); // sustained wave (proactively pre-switched!)
+  // Proactive capacity steps up AHEAD of the sustained wave (lead time ~0.12) and ignores the brief spike!
+  const proCap = (u: number) => 0.28 + 0.56 * ramp(u, 0.46, 0.08) * fall(u, 0.86, 0.08);
+
+  const predPts: XY[] = Array.from({length: nW + 1}, (_, i) => {
+    const u = i / nW;
+    return [rx0 + rw * u, ry0 - rh * predWave(u)];
+  });
+  const proCapPts: XY[] = Array.from({length: nW + 1}, (_, i) => {
+    const u = i / nW;
+    return [rx0 + rw * u, ry0 - rh * proCap(u)];
   });
 
-  // Unified Trajectory Predictor (x=96..636, y=564..836).
-  glassPanel(g, [96, 564, 540, 272], P.lightCyan, predOn, {fillA: 0.3, line: P.lightCyan, st: 2.2, glow: 10 * predOn});
-  ink(g, 'Unified Trajectory Predictor', 366, 598, 24, predOn, P.white, 'center', 'anchor', 700);
-  ink(g, '统一轨迹预测器 · Model-Based', 366, 628, 20, predOn * 0.88, P.lightCyan);
-
-  // Predicted demand waveform inside Predictor card (y=660..766).
-  const px0 = 132;
-  const pw = 468;
-  const pyBase = 758;
-  const pCurve: XY[] = Array.from({length: 41}, (_, i) => {
-    const u = i / 40;
-    const h = 18 + 68 * Math.exp(-Math.pow((u - 0.36) / 0.16, 2)) + 38 * Math.exp(-Math.pow((u - 0.78) / 0.08, 2));
-    return [px0 + pw * u, pyBase - h];
-  });
-  g.poly([[px0, pyBase], ...pCurve, [px0 + pw, pyBase]], {
+  g.poly([[rx0, ry0], ...predPts, [rx0 + rw, ry0]], {
     fill: P.cyan,
-    fill2: P.bg,
-    a: predOn * 0.32,
-    line: P.cyan,
+    a: aRight * 0.18,
+    fillAlpha: 1,
     st: 0,
     main: false,
   });
-  g.path(pCurve, P.cyan, 3, predOn, false, false, 8 * predOn);
-  g.line([px0, pyBase, px0 + pw, pyBase], P.axis, 1.4, predOn * 0.75);
-  ink(g, 'Tool Time · Output Tokens · Turns · Gen Len', 366, 804, 20, predOn * 0.9, P.gloss);
+  g.path(predPts, P.cyan, 2.8, aRight, true);
+  g.path(trace(proCapPts, Math.max(0.25, ramp(f, 1620, 60))), P.green, 3.0, aRight, true);
 
-  // ── 5 s REPORTING BRIDGE (x=636..752) ──
-  const bridgePath = hPath([636, 590], [752, 540]);
-  g.path(bridgePath, P.gold, 3, Math.max(predOn * 0.4, rep5sOn), false, false, 8 * rep5sOn);
-  packet(g, bridgePath, cycle(f, 60, 0), P.gold, Math.max(predOn * 0.3, rep5sOn), 6);
-  packet(g, bridgePath, cycle(f, 60, 0.5), P.white, Math.max(predOn * 0.3, rep5sOn), 5);
-  ink(g, 'Every 5 s', 694, 514, 22, Math.max(predOn * 0.35, rep5sOn), P.gold, 'center', 'anchor', 700);
-  ink(g, '每 5 s 上报', 694, 622, 20, Math.max(predOn * 0.35, rep5sOn), P.gloss);
+  // Brief spike callout (@1812) & Lead-time proactive flip callout (@1668)
+  const briefOn = ramp(f, 1805, 34);
+  const proOn = ramp(f, 1660, 34);
+  const tailOn = ramp(f, 1930, 34);
+  ink(g, 'Queue-Absorbed', rx0 + rw * 0.24, ry0 - rh * 0.68, 20, aRight * briefOn, P.coral);
+  ink(g, 'Switch Ahead', rx0 + rw * 0.64, ry0 - rh * 0.94, 21, aRight * proOn, P.green, 'center', 'anchor', 700);
 
-  // ── CENTER HERO: Forge Lookahead Cost Model (x=752..1264, y=258..836) ──
-  glassPanel(g, [752, 258, 512, 578], P.gold, costOn, {fillA: 0.28, line: P.gold, st: 2.4, glow: 12 * costOn});
-  ink(g, 'Forge Lookahead Cost Model', 1008, 294, 25, costOn, P.white, 'center', 'anchor', 700);
-  ink(g, '前瞻成本优化求解器', 1008, 326, 20, costOn * 0.88, P.gold);
-
-  // Crisp LaTeX cost objective: write starts at 1390, ends at 1438 (well between stableFrames 946 & 1701).
-  glassPanel(g, [782, 356, 452, 92], P.bg, costOn, {fillA: 0.6, line: P.axis, st: 1.4, glow: 0, main: false});
-  tex(g, '\\min_{\\pi} \\sum_{t} \\big( C_{\\text{queue}}(t) + C_{\\text{switch}}(t) \\big)', 1008, 402, 27, {
-    a: costOn,
-    color: P.white,
-    write: ramp(f, 1390, 48),
-    glow: 6 * costOn,
-  });
-
-  // Mini lookahead horizon plot comparing Sustained Wave vs Brief Spike (y=486..654).
-  const hx0 = 796;
-  const hw = 424;
-  const hyBase = 636;
-  g.line([hx0, hyBase, hx0 + hw, hyBase], P.axis, 1.5, costOn * 0.8);
-  const horizonWave: XY[] = Array.from({length: 41}, (_, i) => {
-    const u = i / 40;
-    const sustained = 96 * Math.exp(-Math.pow((u - 0.34) / 0.16, 2));
-    const brief = 72 * Math.exp(-Math.pow((u - 0.78) / 0.045, 2));
-    return [hx0 + hw * u, hyBase - Math.max(sustained, brief)];
-  });
-  g.path(horizonWave, P.green, 3, costOn, false, false, 8 * costOn);
-  // Pre-switch lead line ahead of sustained wave!
-  const leadX = hx0 + hw * 0.15;
-  g.line([leadX, hyBase, leadX, 502], P.gold, 2, costOn, false, true);
-  ink(g, 'Switch Early', leadX + 8, 504, 20, costOn, P.gold, 'left');
-  ink(g, 'Sustained', hx0 + hw * 0.38, 660, 20, costOn, P.green);
-  ink(g, 'Brief Spike', hx0 + hw * 0.78, 660, 20, costOn, P.cyan);
-
-  // Embedded Live P/D Profiles & HBM KV Capacity sub-card (y=694..812).
-  glassPanel(g, [782, 694, 452, 118], P.blue, profOn, {fillA: 0.32, line: P.blue, st: 1.8, glow: 6 * profOn, main: false});
-  ink(g, 'Live P/D Profile Tables · 实时画像', 1008, 732, 22, profOn, P.white, 'center', 'anchor', 700);
-  ink(g, 'HBM KV Capacity & Switch Overhead', 1008, 774, 20, profOn * 0.9, P.lightCyan);
-
-  // ── RIGHT COLUMN: 3 Proactive Scheduling Actions (x=1356..1824) ──
-  const actions = [
-    {y: 258, c: P.green, a: act1On, title: 'Sustained Wave · 持续波峰', sub: 'Proactive P/D Hot-Switch · 提前切换'},
-    {y: 462, c: P.cyan, a: act2On, title: 'Brief Spike · 短暂毛刺', sub: 'Queue Absorb · 队列平滑吸收'},
-    {y: 666, c: P.gold, a: act3On, title: 'Top-K Long Tail · 预测长尾', sub: 'Early Route → Fast MegaEngine'},
-  ] as const;
-
-  actions.forEach((act, idx) => {
-    const cy = act.y + 85;
-    const pCurveOut = hPath([1264, 420 + idx * 120], [1356, cy]);
-    g.path(pCurveOut, act.c, 2.6, act.a * costOn * 0.9, false, false, 6 * act.a);
-    packet(g, pCurveOut, cycle(f, 72, idx * 0.33), act.c, act.a * costOn, 5.5);
-
-    glassPanel(g, [1356, act.y, 468, 170], act.c, act.a, {fillA: 0.32, line: act.c, st: 2.2, glow: 10 * act.a});
-    ink(g, act.title, 1590, act.y + 62, 23, act.a, P.white, 'center', 'anchor', 700);
-    ink(g, act.sub, 1590, act.y + 114, 20, act.a * 0.92, act.c);
-  });
+  // Proactive P/D Node Strip below wave (y = 635..710): nodes smoothly cross-fade Decode -> Prefill BEFORE wave hits!
+  const flipU = ramp(f, 1680, 70);
+  const tileW = 54;
+  const tileGap = 10;
+  for (let i = 0; i < 9; i++) {
+    const tx = rx0 + 18 + i * (tileW + tileGap);
+    const ty = 635;
+    if (i >= 7) {
+      // Top-K long tails routed early to Fast MegaEngine!
+      matteBox(g, [tx, ty, tileW, 56], P.gold, aRight * mix(0.45, 1, tailOn), {
+        fillA: 0.86,
+        line: P.white,
+        st: 1.25,
+        main: true,
+      });
+      ink(g, 'F', tx + tileW * 0.5, ty + 29, 22, aRight * mix(0.45, 1, tailOn), P.bg, 'center', 'anchor', 700);
+    } else if (i >= 3) {
+      // Proactively flipping from Decode (green) -> Prefill (cyan) smoothly!
+      blendBox(g, [tx, ty, tileW, 56], P.green, P.cyan, flipU, aRight, {
+        fillA: 0.84,
+        line: P.white,
+        st: 1.25,
+        main: true,
+      });
+      ink(g, 'D', tx + tileW * 0.5, ty + 29, 22, aRight * (1 - flipU), P.bg, 'center', 'anchor', 700);
+      ink(g, 'P', tx + tileW * 0.5, ty + 29, 22, aRight * flipU, P.bg, 'center', 'anchor', 700);
+    } else {
+      matteBox(g, [tx, ty, tileW, 56], P.cyan, aRight, {fillA: 0.84, line: P.white, st: 1.25, main: true});
+      ink(g, 'P', tx + tileW * 0.5, ty + 29, 22, aRight, P.bg, 'center', 'anchor', 700);
+    }
+  }
+  braceH(g, rx0 + 18 + 7 * (tileW + tileGap), rx0 + 18 + 9 * (tileW + tileGap) - tileGap, 702, 1, P.gold, aRight * tailOn, 10);
+  ink(g, 'Top-K Fast', rx0 + 18 + 8 * (tileW + tileGap) - 5, 738, 20, aRight * tailOn, P.gold);
+  ink(g, 'Proactive P/D Flip', rx0 + 210, 732, 20, aRight * mix(0.5, 1, flipU), P.lightCyan);
 };
 
-// ── 4.6 · inplace_pd_hot_switch_5_10s (2272f, stable=[1054, 1931]) ──────────
+// ── Scene 6 · inplace_pd_hot_switch_5_10s (2291f, stable=[1063, 1947]) ──────
 export const inplaceHotSwitch: Draw = (g, b) => {
   const f = b.frame;
-  const a0 = clamp(f / 18);
-  g.camera(mix(1, 1.016, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
+  const env = b.intro(0.45);
+  if (env <= 0.002) return;
 
-  header(
-    g,
-    '5–10 s 原地 P/D 热切换与吞吐跃升',
-    '预捕获虚拟地址图 + 按需物理显存映射 → +51% 对比固定切分 · +13% 对比滞后响应',
-    'HOT-SWITCH · 5–10 s',
-    a0,
-    P.green,
-  );
+  // Beats:
+  // 5–10 s in-place hot-switch: @366..540
+  // Pre-capturing runtime states & execution graphs in reserved virtual address space: @600..882
+  // Mapping physical accelerator memory on demand: @936..1050
+  // Interrupted requests resume with prefixes intact: @1332..1506
+  // +51% vs Fixed P/D: @1746..2015; +13% vs Reactive: @2052..2238
+  const barPhase = ramp(f, 1610, 42);
+  const aLeft = env * spot(fall(f, 1610, 42), 0.38);
+  const aRight = env * spot(barPhase, 0.34);
 
-  // Beat-synced reveals.
-  const dialOn = Math.max(a0 * 0.38, ramp(f, 318, 36));
-  const vMemOn = Math.max(a0 * 0.45, ramp(f, 600, 36));
-  const pMemOn = Math.max(a0 * 0.4, ramp(f, 940, 38));
-  const swProgress = ramp(f, 1080, 180); // smooth 0 -> 1 cross-fade from Prefill to Decode (no hard cuts!)
-  const prefixOn = Math.max(a0 * 0.3, ramp(f, 1422, 36));
-  const chartOn = Math.max(a0 * 0.35, ramp(f, 1620, 38));
-  const lift51On = ramp(f, 1764, 40);
-  const lift13On = ramp(f, 2064, 40);
+  // ── LEFT APPARATUS: Virtual-to-Physical Memory Remap (x = 120..1010) ────
+  const vx0 = 130;
+  const vW = 860;
+  const vCx = vx0 + vW * 0.5;
+  ink(g, 'In-Place P/D Hot-Switch · 原地热切换', vCx, 114, 28, aLeft, P.white, 'center', 'anchor', 700);
 
-  // ── LEFT HALF (x=96..980): Virtual-to-Physical Memory Map ──
-  glassPanel(g, [96, 154, 884, 686], P.blue, Math.max(a0 * 0.4, vMemOn), {
-    fillA: 0.14,
-    line: P.blue,
-    st: 2,
-    glow: 4 * vMemOn,
+  // Top: Two thin dashed virtual address lanes (Pre-Captured Execution Graphs)
+  const vY = 205;
+  const vLaneW = 390;
+  const vLaneH = 104;
+  const pVirtX = vx0;
+  const dVirtX = vx0 + vW - vLaneW;
+  const remapU = ramp(f, 920, 95); // smooth remap Prefill -> Decode!
+
+  surround(g, [pVirtX, vY, vLaneW, vLaneH], P.cyan, aLeft * mix(1, 0.38, remapU), 1.8, true, true);
+  ink(g, 'Prefill Virtual Graph', pVirtX + vLaneW * 0.5, vY + 38, 22, aLeft * mix(1, 0.45, remapU), P.cyan, 'center', 'anchor', 700);
+  ink(g, 'Pre-Captured · 虚拟地址段', pVirtX + vLaneW * 0.5, vY + 72, 20, aLeft * mix(0.82, 0.38, remapU), P.gloss);
+
+  surround(g, [dVirtX, vY, vLaneW, vLaneH], P.green, aLeft * mix(0.42, 1, remapU), 1.8, true, true);
+  ink(g, 'Decode Virtual Graph', dVirtX + vLaneW * 0.5, vY + 38, 22, aLeft * mix(0.45, 1, remapU), P.green, 'center', 'anchor', 700);
+  ink(g, 'Pre-Captured · 虚拟地址段', dVirtX + vLaneW * 0.5, vY + 72, 20, aLeft * mix(0.38, 0.85, remapU), P.gloss);
+
+  // Center floating latency readout: 5–10 s
+  const timerOn = ramp(f, 355, 36);
+  ink(g, '5–10 s', vCx, 405, 42, aLeft * mix(0.45, 1, timerOn), P.gold, 'center', 'anchor', 700);
+  ink(g, 'Weight Resharding Only', vCx, 446, 20, aLeft * ramp(f, 1150, 36), P.gloss);
+
+  // Bottom: Physical HBM Slabs (y = 530..646)
+  // Left half: 4 Intact Green KV Prefix Slabs (NEVER dropped!)
+  // Right half: Active Compute Physical Memory smoothly remapped from Prefill -> Decode!
+  const hbmY = 532;
+  const hbmH = 112;
+  const kvW = 92;
+  const kvGap = 12;
+  const kvIntactOn = ramp(f, 1320, 38);
+
+  for (let i = 0; i < 4; i++) {
+    const kx = vx0 + i * (kvW + kvGap);
+    matteBox(g, [kx, hbmY, kvW, hbmH], P.green, aLeft, {fillA: 0.82, line: P.white, st: 1.25, main: true});
+    ink(g, `KV`, kx + kvW * 0.5, hbmY + 42, 21, aLeft, P.bg, 'center', 'anchor', 700);
+    check(g, kx + kvW * 0.5, hbmY + 78, 20, P.bg, aLeft * mix(0.5, 1, kvIntactOn));
+  }
+  braceH(g, vx0, vx0 + 4 * kvW + 3 * kvGap, hbmY + hbmH + 14, 1, P.green, aLeft * mix(0.6, 1, kvIntactOn), 12);
+  ink(g, 'KV Prefixes Intact · 前缀零丢失', vx0 + 2 * kvW + 1.5 * kvGap, hbmY + hbmH + 54, 21, aLeft * mix(0.65, 1, kvIntactOn), P.green);
+
+  // Active compute HBM slab (right half of physical HBM)
+  const compX = vx0 + 4 * (kvW + kvGap) + 28;
+  const compW = vx0 + vW - compX;
+  blendBox(g, [compX, hbmY, compW, hbmH], P.cyan, P.green, remapU, aLeft, {
+    fillA: 0.84,
+    line: P.white,
+    st: 1.25,
+    main: true,
   });
-  ink(g, 'In-Place Memory Map · 原地虚拟/物理映射', 538, 190, 25, vMemOn, P.white, 'center', 'anchor', 700);
+  ink(g, 'Physical HBM Slab', compX + compW * 0.5, hbmY + 42, 22, aLeft, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Mapped: Prefill', compX + compW * 0.5, hbmY + 78, 20, aLeft * (1 - remapU), P.bg);
+  ink(g, 'Mapped: Decode', compX + compW * 0.5, hbmY + 78, 20, aLeft * remapU, P.bg);
 
-  // Upper: Reserved Virtual Address Ranges (y=222..388).
-  g.rect([126, 222, 824, 166], P.axis, 1.6, vMemOn * 0.8, true, true);
-  ink(g, 'Reserved Virtual Address Ranges · 保留虚拟地址段', 538, 248, 20, vMemOn * 0.9, P.gloss);
-
-  // Prefill pre-captured graph chamber (fades smoothly from bright to standby via 1 - swProgress).
-  const preA = mix(1, 0.42, swProgress) * vMemOn;
-  glassPanel(g, [152, 274, 360, 96], P.cyan, preA, {
-    fillA: 0.38,
-    line: P.cyan,
-    st: 2.2,
-    glow: 12 * (1 - swProgress) * vMemOn,
-    main: false,
-  });
-  ink(g, 'Prefill Runtime & Graph', 332, 310, 22, preA, P.white, 'center', 'anchor', 700);
-  mono(g, 'VA: 0x1000..0x4FFF', 332, 344, 20, preA * 0.9, P.lightCyan);
-
-  // Decode pre-captured graph chamber (brightens smoothly via swProgress).
-  const decA = mix(0.42, 1, swProgress) * vMemOn;
-  glassPanel(g, [564, 274, 360, 96], P.green, decA, {
-    fillA: 0.38,
-    line: P.green,
-    st: 2.2,
-    glow: 12 * swProgress * vMemOn,
-    main: false,
-  });
-  ink(g, 'Decode Runtime & Graph', 744, 310, 22, decA, P.white, 'center', 'anchor', 700);
-  mono(g, 'VA: 0x5000..0x8FFF', 744, 344, 20, decA * 0.9, P.green);
-
-  // Dual-layer smooth zoomRibbons mapping VA -> Physical HBM (ZERO threshold ternaries!).
-  g.zoomRibbon([192, 472, 388], [156, 604, 526], P.cyan, {
-    fill2: P.bg,
-    line: P.cyan,
-    st: 2,
-    a: pMemOn * (1 - swProgress * 0.78),
-    fillAlpha: 0.36,
-    glow: 8 * (1 - swProgress),
-  });
-  g.zoomRibbon([604, 884, 388], [156, 604, 526], P.green, {
-    fill2: P.bg,
-    line: P.green,
-    st: 2,
-    a: pMemOn * mix(0.18, 1, swProgress),
-    fillAlpha: 0.36,
-    glow: 8 * swProgress,
-  });
-  ink(g, 'On-Demand Physical Mapping · 按需映射物理显存', 538, 456, 20, pMemOn, P.gold);
-
-  // Lower: Physical Accelerator HBM Pool (y=526..682).
-  glassPanel(g, [126, 526, 824, 156], P.purple, pMemOn, {fillA: 0.2, line: P.purple, st: 2, glow: 6 * pMemOn});
-  ink(g, 'Physical Accelerator HBM · 物理加速卡显存', 538, 554, 21, pMemOn, P.white, 'center', 'anchor', 700);
-
-  // Active Weight Shards chamber (dual-layer cross-fade cyan -> green).
-  glassPanel(g, [152, 582, 456, 80], P.cyan, pMemOn * (1 - swProgress), {
-    fillA: 0.42,
-    line: P.cyan,
-    st: 2,
-    glow: 8,
-    main: false,
-  });
-  glassPanel(g, [152, 582, 456, 80], P.green, pMemOn * swProgress, {
-    fillA: 0.42,
-    line: P.green,
-    st: 2,
-    glow: 10,
-    main: false,
-  });
-  ink(g, 'Prefill Weights Active', 380, 622, 22, pMemOn * (1 - swProgress), P.white, 'center', 'anchor', 700);
-  ink(g, 'Decode Weights Resharded', 380, 622, 22, pMemOn * swProgress, P.white, 'center', 'anchor', 700);
-
-  // Protected KV Prefix Vault (never wiped!).
-  glassPanel(g, [628, 582, 296, 80], P.gold, prefixOn, {
-    fillA: 0.36,
-    line: P.gold,
-    st: 2.2,
-    glow: 10 * prefixOn,
-    main: false,
-  });
-  ink(g, 'Prefixes Intact · 前缀零丢', 776, 610, 21, prefixOn, P.white, 'center', 'anchor', 700);
-  ink(g, 'Seamless Resume', 776, 642, 20, prefixOn * 0.9, P.gold);
-
-  // Stopwatch Dial Strip (y=710..820).
-  dial(g, 208, 766, 36, mix(0.18, 0.92, swProgress), P.gold, dialOn, 1);
-  ink(g, '5–10 s', 274, 750, 38, dialOn, P.gold, 'left', 'number', 700);
-  ink(g, 'In-Place P/D Hot-Switch · 原地热切换', 426, 748, 22, dialOn, P.white, 'left', 'anchor', 700);
-  ink(g, 'Zero Extra Overhead Beyond Weight Resharding', 274, 796, 20, dialOn * 0.88, P.gloss, 'left');
-
-  // ── RIGHT HALF (x=1036..1824): End-to-End Throughput Lift Bar Chart ──
-  glassPanel(g, [1036, 154, 788, 686], P.green, chartOn, {fillA: 0.14, line: P.green, st: 2, glow: 6 * chartOn});
-  ink(g, 'Effective Rollout Throughput · 有效采样吞吐', 1430, 192, 25, chartOn, P.white, 'center', 'anchor', 700);
-  ink(g, 'End-to-End Measured Cluster Throughput', 1430, 224, 20, chartOn * 0.85, P.gloss);
-
-  const floorY = 720;
-  const maxBarH = 390; // top = 330
-  g.line([1088, floorY, 1776, floorY], P.white, 2, chartOn);
-
-  // Proportional bar heights: Fixed = 1.00, Reactive = 1.51/1.13 = 1.336, Predictive = 1.51
-  const hFix = maxBarH * (1.0 / 1.55) * chartOn;
-  const hRea = maxBarH * (1.336 / 1.55) * Math.max(chartOn * 0.35, lift13On);
-  const hPre = maxBarH * (1.51 / 1.55) * Math.max(chartOn * 0.4, lift51On);
-
-  const bx1 = 1126;
-  const bx2 = 1352;
-  const bx3 = 1578;
-  const bw = 156;
-
-  // Bar 1: Fixed P/D Split
-  glassBar(g, [bx1, floorY - hFix, bw, hFix], P.blue, chartOn, {fillA: 0.34, glow: 0});
-  ink(g, 'Fixed P/D', bx1 + bw / 2, floorY + 34, 22, chartOn, P.white, 'center', 'anchor', 700);
-  ink(g, '固定切分', bx1 + bw / 2, floorY + 64, 20, chartOn * 0.85, P.gloss);
-
-  // Bar 2: Reactive Lagging P/D
-  const aRea = Math.max(chartOn * 0.35, lift13On);
-  glassBar(g, [bx2, floorY - hRea, bw, hRea], P.orange, aRea, {fillA: 0.38, glow: 6 * lift13On});
-  ink(g, 'Reactive P/D', bx2 + bw / 2, floorY + 34, 22, aRea, P.white, 'center', 'anchor', 700);
-  ink(g, '滞后响应', bx2 + bw / 2, floorY + 64, 20, aRea * 0.85, P.gloss);
-
-  // Bar 3: Forge Predictive P/D (Hero Bar)
-  const aPre = Math.max(chartOn * 0.4, lift51On);
-  glassBar(g, [bx3, floorY - hPre, bw, hPre], P.green, aPre, {fillA: 0.44, glow: 14 * lift51On});
-  ink(g, 'Forge Predictive', bx3 + bw / 2, floorY + 34, 22, aPre, P.green, 'center', 'anchor', 700);
-  ink(g, '预测式热切换', bx3 + bw / 2, floorY + 64, 20, aPre * 0.92, P.white);
-
-  // Clean horizontal reference lines & Hero Lift Badges cleanly above bars (y = 260..326).
-  if (lift51On > 0.01) {
-    const yFixTop = floorY - hFix;
-    const yPreTop = floorY - hPre;
-    g.line([bx1 + bw, yFixTop, bx3, yFixTop], P.green, 1.8, lift51On * 0.72, false, false, true);
-    g.line([bx1 + bw / 2, yFixTop - 8, bx1 + bw / 2, yPreTop - 36], P.green, 2.2, lift51On, true);
-    glassPanel(g, [1096, 258, 300, 64], P.green, lift51On, {fillA: 0.36, line: P.green, st: 2, glow: 12 * lift51On, main: false});
-    ink(g, '+51%', 1172, 290, 36, lift51On, P.green, 'center', 'number', 700);
-    ink(g, 'vs Fixed P/D', 1304, 290, 21, lift51On, P.white);
+  // Smoothly swinging virtual-to-physical mapping bezier lines (Prefill -> Decode)!
+  const mapTopX = mix(pVirtX + vLaneW * 0.55, dVirtX + vLaneW * 0.5, remapU);
+  for (let k = -1; k <= 1; k++) {
+    const p0: XY = [mapTopX + k * 52, vY + vLaneH];
+    const p1: XY = [compX + compW * 0.5 + k * 64, hbmY];
+    const ym = (p0[1] + p1[1]) * 0.5;
+    if (1 - remapU > 0.01) {
+      g.bezier(p0, [p0[0], ym], [p1[0], ym], p1, P.cyan, {st: 2.0, a: aLeft * (1 - remapU), arrow: true});
+    }
+    if (remapU > 0.01) {
+      g.bezier(p0, [p0[0], ym], [p1[0], ym], p1, P.green, {st: 2.0, a: aLeft * remapU, arrow: true});
+    }
   }
 
-  if (lift13On > 0.01) {
-    const yReaTop = floorY - hRea;
-    g.line([bx2 + bw, yReaTop, bx3, yReaTop], P.gold, 1.8, lift13On * 0.8, false, false, true);
-    glassPanel(g, [1458, 258, 326, 64], P.gold, lift13On, {fillA: 0.36, line: P.gold, st: 2, glow: 12 * lift13On, main: false});
-    ink(g, '+13%', 1532, 290, 36, lift13On, P.gold, 'center', 'number', 700);
-    ink(g, 'vs Reactive P/D', 1680, 290, 21, lift13On, P.white);
+  // ── RIGHT APPARATUS: 3 Crisp Matte Throughput Bars (x = 1150..1800) ─────
+  const bx0 = 1150;
+  const bW = 640;
+  const bY0 = 660;
+  const bH = 440;
+  const bCx = bx0 + bW * 0.5;
+
+  ink(g, 'Effective Rollout Throughput', bCx, 114, 28, aRight, P.white, 'center', 'anchor', 700);
+  ink(g, '端到端有效采样吞吐', bCx, 152, 20, aRight * 0.78, P.gloss);
+
+  axesGrid(g, bx0, bY0, bW, bH, 4, aRight);
+
+  const growBars = Math.max(0.18, ramp(f, 1630, 68));
+  const plus51On = ramp(f, 1745, 38);
+  const plus13On = ramp(f, 2045, 38);
+
+  // Normalized heights: Fixed = 1.00 (250px), Reactive = 1.336 (334px), Predictive = 1.51 (378px)
+  const bars: readonly [string, number, string, string, number][] = [
+    ['Fixed', 250, '1.00×', P.axis, aRight * mix(0.85, 0.48, plus51On)],
+    ['Reactive', 334, '1.34×', P.orange, aRight * mix(0.85, 0.72, plus13On)],
+    ['Predictive', 378, '1.51×', P.green, aRight],
+  ];
+  const barW = 132;
+  const barGap = 62;
+  const startX = bx0 + 58;
+
+  bars.forEach(([lbl, fullH, val, colBar, ba], idx) => {
+    const x = startX + idx * (barW + barGap);
+    const h = fullH * growBars;
+    matteBox(g, [x, bY0 - h, barW, h], colBar, ba, {fillA: 0.84, line: P.white, st: 1.3, main: true});
+    ink(g, lbl, x + barW * 0.5, bY0 + 34, 22, ba, P.white, 'center', 'anchor', 700);
+    mono(g, val, x + barW * 0.5, bY0 - h - 22, 22, ba * growBars, idx === 2 ? P.gold : P.gloss);
+  });
+
+  // Crisp 3B1B delta callouts: +51% vs Fixed, +13% vs Reactive
+  const xFix = startX + barW * 0.5;
+  const xRea = startX + (barW + barGap) + barW * 0.5;
+  const xPre = startX + 2 * (barW + barGap) + barW * 0.5;
+  const yFix = bY0 - 250 * growBars;
+  const yRea = bY0 - 334 * growBars;
+  const yPre = bY0 - 378 * growBars;
+
+  if (plus51On > 0.01) {
+    g.line([xFix, yFix, xPre - barW * 0.5 - 6, yFix], P.gold, 1.3, aRight * plus51On * 0.65, false, false, true);
+    g.bezier([xFix, yFix - 42], [xFix + 70, yPre - 70], [xPre - 80, yPre - 70], [xPre - 16, yPre - 42], P.gold, {
+      st: 2.0,
+      a: aRight * plus51On,
+      t: plus51On,
+      arrow: true,
+    });
+    ink(g, '+51%', (xFix + xPre) * 0.5 - 30, yPre - 82, 32, aRight * plus51On, P.gold, 'center', 'anchor', 700);
+  }
+  if (plus13On > 0.01) {
+    g.line([xRea + barW * 0.5, yRea, xPre - barW * 0.5, yRea], P.cyan, 1.3, aRight * plus13On * 0.7, false, false, true);
+    ink(g, '+13%', xPre + 46, (yRea + yPre) * 0.5 - 4, 28, aRight * plus13On, P.cyan, 'left', 'anchor', 700);
   }
 };
 
-// ── 4.7 · windowed_fifo_straggler_dilemma (1952f, stable=[910, 1659]) ───────
+// ── Scene 7 · windowed_fifo_straggler_dilemma (1998f, stable=[931, 1698]) ──
 export const windowedFifoDilemma: Draw = (g, b) => {
   const f = b.frame;
-  const a0 = clamp(f / 18);
-  g.camera(mix(1, 1.015, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
+  const env = b.intro(0.45);
+  if (env <= 0.002) return;
 
-  header(
-    g,
-    'Windowed FIFO 长尾拖尾两难 · The Straggler Bind',
-    '极少数超长尾轨迹卡死队首：死等则准入窒息，放任则离策略陈旧度飙升',
-    'WINDOWED FIFO · DILEMMA',
-    a0,
-    P.coral,
-  );
+  // Beats:
+  // Windowed FIFO queue: @408..480
+  // Short & medium finish quickly: @498..672
+  // Massive multi-turn straggler hanging open at head: @714..906
+  // Option A (Wait -> GPUs idle + admission starved): @930..1428
+  // Option B (Pure Async -> staleness skyrockets): @1452..1932
+  const waitOn = ramp(f, 940, 36);
+  const asyncOn = ramp(f, 1460, 36);
+  const waitSpot = waitOn * fall(f, 1450, 36);
+  const asyncSpot = asyncOn;
 
-  const fifoOn = Math.max(a0 * 0.5, ramp(f, 204, 34));
-  const fastDone = ramp(f, 504, 150);
-  const stragOn = Math.max(a0 * 0.35, ramp(f, 708, 42));
-  const waitOn = Math.max(a0 * 0.25, ramp(f, 942, 38));
-  const starveOn = ramp(f, 1224, 38);
-  const asyncOn = Math.max(a0 * 0.25, ramp(f, 1452, 38));
-  const staleGrow = ramp(f, 1520, 240);
+  const aQueue = env;
+  const aWait = env * mix(0.24, spot(waitSpot, 0.34), ramp(f, 935, 34));
+  const aAsync = env * mix(0.24, spot(asyncSpot, 0.34), ramp(f, 1455, 34));
 
-  // ── UPPER APPARATUS: Windowed FIFO Conveyor (y=154..472) ──
-  // Left Admission Queue (x=96..350)
-  glassPanel(g, [96, 178, 254, 286], P.blue, fifoOn, {fillA: 0.22, line: P.blue, st: 1.8, glow: 0});
-  ink(g, 'Prompt Queue', 223, 210, 22, fifoOn, P.white, 'center', 'anchor', 700);
-  ink(g, '待准入新任务', 223, 238, 20, fifoOn * 0.85, P.gloss);
+  // ── LEFT/CENTER HERO: Animated Windowed FIFO Queue (12 bars, x = 230..1180) ──
+  const qx0 = 240;
+  const qW = 920;
+  const qy0 = 152;
+  const barH = 34;
+  const rowStep = 48;
+  const nRows = 12;
+
+  ink(g, 'Windowed FIFO Rollout Queue · 窗口队列', qx0 + qW * 0.5, 108, 28, aQueue, P.white, 'center', 'anchor', 700);
+
+  // Thin 1.5px Manim SurroundingRectangle framing the active FIFO window.
+  surround(g, [qx0 - 12, qy0 - 12, qW + 24, nRows * rowStep + 14], P.gold, aQueue * 0.72, 1.5, true);
+
+  // Crisp FIFO Head Gate vertical wall on left edge.
+  g.line([qx0 - 12, qy0 - 20, qx0 - 12, qy0 + nRows * rowStep + 8], P.coral, 2.8, aQueue * ramp(f, 700, 36), false, false);
+  ink(g, 'Head Gate', qx0 - 12, qy0 + nRows * rowStep + 36, 20, aQueue * 0.88, P.coral);
+
+  // Waiting new prompts stalled outside the left gate (gently nudging against the locked gate!).
+  const nudge = 7 * Math.sin(f / 18) * waitOn;
   for (let i = 0; i < 4; i++) {
-    const py = 264 + i * 44;
-    glassPanel(g, [120, py, 206, 34], P.orange, fifoOn * Math.max(0.35, starveOn), {
-      fillA: 0.3,
-      line: P.orange,
-      st: 1.4,
-      glow: 6 * starveOn,
+    const py = qy0 + 18 + i * 74;
+    matteBox(g, [108 + nudge, py, 94, 42], P.purple, aQueue * mix(0.45, 0.92, waitOn), {
+      fillA: 0.72,
+      line: P.white,
+      st: 1.15,
       main: false,
     });
-    mono(g, `Prompt P${901 + i}`, 223, py + 17, 20, fifoOn * Math.max(0.45, starveOn), P.white);
+  }
+  ink(g, 'New Prompts', 154, qy0 + 332, 20, aQueue * mix(0.5, 0.95, waitOn), P.purple);
+  ink(g, 'Starved', 154, qy0 + 362, 20, aQueue * waitOn, P.orange);
+
+  // 12 horizontal trajectory bars: row 0 = deep-coral Head Straggler; rows 1..11 finish green!
+  const lengths = [1.0, 0.42, 0.56, 0.35, 0.64, 0.48, 0.38, 0.58, 0.44, 0.52, 0.36, 0.49];
+  for (let r = 0; r < nRows; r++) {
+    const ry = qy0 + r * rowStep;
+    const targetW = qW * lengths[r];
+    if (r === 0) {
+      // Head straggler crawling painfully slowly from 22% -> 52%!
+      const crawl = 0.22 + 0.3 * lin(f, 180, 1780);
+      // Unfinished outline
+      g.rect([qx0, ry, targetW, barH], P.coral, 1.4, aQueue * 0.72, true, true);
+      matteBox(g, [qx0, ry, targetW * crawl, barH], P.coral, aQueue, {
+        fillA: 0.88,
+        line: P.white,
+        st: 1.35,
+        main: true,
+      });
+      ink(g, 'Head Straggler · 队首超长尾', qx0 + targetW * crawl + 16, ry + 18, 20, aQueue, P.coral, 'left', 'anchor', 700);
+    } else {
+      // Short/medium trajectories race smoothly to completion (@480..720) and cross-fade cyan -> green!
+      const prog = ramp(f, 340 + r * 26, 120);
+      const doneBlend = ramp(f, 470 + r * 26, 38);
+      const curW = Math.max(24, targetW * mix(0.18, 1, prog));
+      blendBox(g, [qx0, ry, curW, barH], P.cyan, P.green, doneBlend, aQueue * mix(0.92, 0.65, ramp(f, 820, 40)), {
+        fillA: 0.8,
+        line: P.white,
+        st: 1.15,
+        main: true,
+      });
+      if (doneBlend > 0.02) {
+        check(g, qx0 + curW + 22, ry + 17, 16, P.green, aQueue * doneBlend);
+      }
+    }
   }
 
-  // Head-of-Line Barrier Gate (x=366)
-  g.line([366, 174, 366, 468], P.coral, 4, Math.max(fifoOn * 0.35, starveOn), false, false, false, 14 * starveOn);
+  // ── RIGHT SIDE: Two Floating Tension Poles (NO outer glass cards!) ──────
+  const rx = 1280;
+  const rW = 500;
+  const rCx = rx + rW * 0.5;
 
-  // Active Windowed FIFO Frame (x=384..1612, y=164..472)
-  glassPanel(g, [384, 164, 1228, 308], P.cyan, fifoOn, {fillA: 0.14, line: P.cyan, st: 2.2, glow: 6 * fifoOn});
-  ink(g, 'Windowed FIFO Active Rollout Window · 滑动窗口采样队列', 998, 194, 23, fifoOn, P.white, 'center', 'anchor', 700);
-
-  // Lane 0 (HEAD OF WINDOW): Massive Deep-Red Straggler blocking advancement!
-  const stragW = mix(240, 1080, lin(f, 340, 1100));
-  glassBar(g, [412, 222, stragW, 48], P.coral, stragOn, {
-    label: 'HEAD STRAGGLER · 超长尾轨迹（卡死窗口前沿）',
-    fillA: 0.44,
-    glow: 14 * stragOn,
-    size: 21,
+  // Clean branching arrows from blocked FIFO window to both dilemma horns.
+  g.bezier([qx0 + qW + 14, 330], [1225, 330], [1225, 255], [rx - 10, 255], P.orange, {
+    st: 2.0,
+    a: aWait,
+    arrow: true,
+  });
+  g.bezier([qx0 + qW + 14, 520], [1225, 520], [1225, 585], [rx - 10, 585], P.coral, {
+    st: 2.0,
+    a: aAsync,
+    arrow: true,
   });
 
-  // Lanes 1–4: Short & Medium Trajectories finishing rapidly!
-  const shortLens = [380, 520, 310, 460];
-  shortLens.forEach((len, i) => {
-    const ly = 282 + i * 44;
-    const prog = clamp(fastDone * (1.28 - i * 0.1));
-    const done = clamp((prog - 0.82) / 0.18);
-    // Smooth cross-fade cyan -> green as each short trajectory completes.
-    glassBar(g, [412, ly, len * prog, 34], P.cyan, fifoOn * (1 - done), {fillA: 0.36, glow: 0, main: false});
-    glassBar(g, [412, ly, len * prog, 34], P.green, fifoOn * done, {fillA: 0.4, glow: 6 * done, main: false});
-    if (done > 0.2) {
-      check(g, 412 + len + 24, ly + 17, 15, P.green, done * fifoOn);
-      ink(g, 'Done · 完工', 412 + len + 54, ly + 17, 20, done * fifoOn, P.green, 'left');
+  // Upper Pole: Option A — Wait for Straggler -> Idle Trainer GPUs
+  ink(g, 'Wait for Straggler · 强等拖尾', rCx, 185, 24, aWait, P.orange, 'center', 'anchor', 700);
+  const idleFade = ramp(f, 1140, 48);
+  for (let row = 0; row < 2; row++) {
+    for (let colI = 0; colI < 6; colI++) {
+      const gx = rx + 36 + colI * 72;
+      const gy = 224 + row * 56;
+      blendBox(g, [gx, gy, 58, 42], P.green, P.axis, idleFade, aWait, {
+        fillA: mix(0.82, 0.28, idleFade),
+        line: P.white,
+        st: 1.1,
+        main: true,
+      });
     }
+  }
+  ink(g, 'Trainer GPUs Sit Idle', rCx, 362, 22, aWait * mix(0.5, 1, idleFade), P.orange);
+
+  // Subtle horizontal divider hairline between the two tension horns.
+  g.line([rx + 40, 422, rx + rW - 40, 422], P.axis, 1.0, env * 0.35);
+
+  // Lower Pole: Option B — Pure Async Drift -> Skyrocketing Staleness
+  ink(g, 'Drift Async · 纯异步漂移', rCx, 478, 24, aAsync, P.coral, 'center', 'anchor', 700);
+  tex(g, `${col(P.cyan, 'v_t')} \\to ${col(P.orange, 'v_{t+2}')} \\to ${col(P.coral, 'v_{t+k}')}`, rCx, 536, 30, {
+    a: aAsync,
+    write: 1,
   });
 
-  // Right Completed Sink (x=1642..1824)
-  glassPanel(g, [1642, 178, 182, 286], P.green, Math.max(fifoOn * 0.4, fastDone), {fillA: 0.24, line: P.green, st: 1.8});
-  ink(g, '99% Done', 1733, 288, 26, Math.max(fifoOn * 0.4, fastDone), P.green, 'center', 'number', 700);
-  ink(g, '短中程迅速完工', 1733, 330, 20, Math.max(fifoOn * 0.4, fastDone), P.white);
-  ink(g, 'Waiting on Head', 1733, 386, 20, stragOn, P.coral);
-
-  // ── LOWER SPLIT DOUBLE-BIND (y=518..840) ──
-  // Left Card: Wait Synchronously -> GPU Idle & Admission Starved (x=96..900)
-  glassPanel(g, [96, 518, 804, 322], P.orange, waitOn, {fillA: 0.26, line: P.orange, st: 2.2, glow: 10 * waitOn});
-  ink(g, 'Bind A: Synchronous Wait · 同步死等拖尾', 498, 558, 25, waitOn, P.white, 'center', 'anchor', 700);
-  ink(g, 'Training GPUs Sit Idle · 训练卡大面积空转', 498, 600, 21, waitOn * 0.92, P.orange);
-
-  // GPU Utilization collapse meter inside Left Card (y=638..696).
-  const gpuActiveCells = mix(15, 2.2, ramp(f, 1080, 120));
-  intervals(g, [152, 636, 692, 54], 16, waitOn, {
-    c1: P.axis,
-    c2: P.bg,
-    hi1: P.orange,
-    hi2: P.coral,
-    lit: (i) => clamp(gpuActiveCells - i),
-    glow: 8,
+  // Rising staleness bar (smooth float growth!).
+  const staleGrow = Math.max(0.18, ramp(f, 1620, 72));
+  const stBarW = 420;
+  g.line([rx + 40, 646, rx + 40 + stBarW, 646], P.axis, 1.2, aAsync * 0.6);
+  matteBox(g, [rx + 40, 594, stBarW * staleGrow, 42], P.coral, aAsync, {
+    fillA: 0.86,
+    line: P.white,
+    st: 1.25,
+    main: true,
   });
-  ink(g, 'GPU Util Drops · 算力空转', 152, 720, 20, waitOn * 0.88, P.gloss, 'left');
-  ink(g, 'Head Stalled · 队首窒息', 844, 720, 20, Math.max(waitOn * 0.4, starveOn), P.coral, 'right', 'anchor', 700);
-
-  glassPanel(g, [152, 754, 692, 58], P.coral, Math.max(waitOn * 0.35, starveOn), {
-    fillA: 0.3,
-    line: P.coral,
-    st: 1.6,
-    glow: 6 * starveOn,
-    main: false,
-  });
-  ink(g, 'Prompt Admission Starved · 新任务无法入窗', 498, 783, 22, Math.max(waitOn * 0.4, starveOn), P.white, 'center', 'anchor', 700);
-
-  // Center tension connector (x=960, y=678, well inside 120px gutter x=900..1020).
-  ink(g, '⇄', 960, 660, 44, Math.max(waitOn * 0.4, asyncOn), P.gold, 'center', 'anchor', 700);
-  ink(g, '两难死结', 960, 710, 22, Math.max(waitOn * 0.4, asyncOn), P.gold);
-
-  // Right Card: Pure Async Drift -> Off-Policy Staleness Skyrockets (x=1020..1824)
-  glassPanel(g, [1020, 518, 804, 322], P.coral, asyncOn, {fillA: 0.26, line: P.coral, st: 2.2, glow: 10 * asyncOn});
-  ink(g, 'Bind B: Pure Async Drift · 纯异步放任跨步', 1422, 558, 25, asyncOn, P.white, 'center', 'anchor', 700);
-
-  // Rising staleness curve + LaTeX formula Δv = v_train - v_rollout (write finishes at 1568 < stableFrame 1659!).
-  const sx0 = 1084;
-  const sw = 340;
-  const sy0 = 758;
-  const sy1 = 620;
-  g.line([sx0, sy0, sx0 + sw, sy0], P.axis, 1.6, asyncOn, true);
-  g.line([sx0, sy0, sx0, sy1 - 10], P.axis, 1.6, asyncOn, true);
-  const staleCurve: XY[] = Array.from({length: 33}, (_, i) => {
-    const u = i / 32;
-    return [sx0 + sw * u, sy0 - (sy0 - sy1) * u * u];
-  });
-  g.poly([[sx0, sy0], ...trace(staleCurve, Math.max(0.2, staleGrow)), [sx0 + sw * Math.max(0.2, staleGrow), sy0]], {
-    fill: P.coral,
-    fill2: P.bg,
-    a: asyncOn * 0.34,
-    line: P.coral,
-    st: 0,
-    main: false,
-  });
-  g.path(trace(staleCurve, Math.max(0.2, staleGrow)), P.coral, 3.6, asyncOn, false, false, 10 * asyncOn);
-  ink(g, 'Gradient Steps →', sx0 + sw / 2, sy0 + 28, 20, asyncOn * 0.85, P.gloss);
-
-  // Right-side formula & diagnosis inside Card B (zero curve overlap!).
-  tex(g, '\\Delta v = v_{\\text{train}} - v_{\\text{rollout}}', 1620, 650, 26, {
-    a: asyncOn,
-    color: P.coral,
-    write: ramp(f, 1520, 48),
-    glow: 6 * asyncOn,
-  });
-  ink(g, 'Off-Policy Staleness Skyrockets', 1620, 712, 21, asyncOn, P.white, 'center', 'anchor', 700);
-  ink(g, '陈旧样本污染策略梯度', 1620, 750, 20, asyncOn * 0.9, P.coral);
+  ink(g, 'Off-Policy Staleness', rCx, 682, 22, aAsync, P.coral);
 };
 
-// ── 4.8 · fast_lane_semi_async_megaengine (2144f, stable=[1006, 1822]) ──────
+// ── Scene 8 · fast_lane_semi_async_megaengine (2213f, stable=[1038, 1881]) ──
 export const fastLaneSemiAsync: Draw = (g, b) => {
   const f = b.frame;
-  const a0 = clamp(f / 18);
-  g.camera(mix(1, 1.016, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
+  const env = b.intro(0.45);
+  if (env <= 0.002) return;
 
-  header(
-    g,
-    'Fast MegaEngine 半异步快车道 · Semi-Async Fast Lane',
-    '利用训练扩展边际递减划出极小快车道：P90 陈旧度直降 37% · P99 直降 68%',
-    'FAST MEGAENGINE · §6.4',
-    a0,
-    P.gold,
-  );
+  // Beats:
+  // Diminishing returns in trainer scaling + carving small slice: @156..552
+  // Fast MegaEngine semi-async fast lane + direct KV migration (0 reprefill): @684..1236
+  // Tagging each segment (v_s, log pi_beh): @1404..1614
+  // P90 staleness -37%: @1734..1926; P99 staleness -68%, 0 throughput loss: @1956..2172
+  const sCurve = ramp(f, 120, 34) * fall(f, 880, 38);
+  const sMigrate = ramp(f, 880, 36) * fall(f, 1680, 38);
+  const sBars = ramp(f, 1680, 38);
 
-  const curveOn = Math.max(a0 * 0.45, ramp(f, 114, 38));
-  const sliceOn = ramp(f, 246, 40);
-  const laneOn = Math.max(a0 * 0.4, ramp(f, 564, 38));
-  const migOn = ramp(f, 924, 42);
-  const tagOn = ramp(f, 1362, 36);
-  const p90On = Math.max(a0 * 0.25, ramp(f, 1692, 42));
-  const p99On = Math.max(a0 * 0.25, ramp(f, 1890, 42));
-  const zeroLossOn = ramp(f, 2010, 34);
+  const aCurve = env * spot(Math.max(sCurve, sMigrate * 0.55, sBars * 0.45), 0.34);
+  const aMigrate = env * spot(Math.max(sMigrate, sBars * 0.65), 0.34);
+  const aBars = env * spot(sBars, 0.32);
 
-  // ── UPPER-LEFT: Trainer Diminishing Scaling Curve (x=96..920, y=150..526) ──
-  glassPanel(g, [96, 150, 824, 376], P.purple, curveOn, {fillA: 0.2, line: P.purple, st: 2, glow: 6 * curveOn});
-  ink(g, 'Trainer Scaling Curve · 训练节点边际收益递减', 508, 188, 24, curveOn, P.white, 'center', 'anchor', 700);
+  // ── LEFT-TOP: Trainer Scaling Diminishing-Returns Curve (x=140..940, y=135..410) ──
+  const cx0 = 150;
+  const cW = 760;
+  const cy0 = 405;
+  const cH = 245;
 
-  const cx0 = 166;
-  const cx1 = 860;
-  const cy0 = 464;
-  const cy1 = 236;
-  const cw = cx1 - cx0;
-  const ch = cy0 - cy1;
+  axesGrid(g, cx0, cy0, cW, cH, 4, aCurve);
+  ink(g, 'Trainer Scaling · 边际收益递减', cx0 + cW * 0.5, 118, 25, aCurve, P.white, 'center', 'anchor', 700);
+  ink(g, 'Speed', cx0 + 12, cy0 - cH - 16, 20, aCurve * 0.72, P.gloss, 'left');
+  ink(g, 'Nodes', cx0 + cW - 10, cy0 + 28, 20, aCurve * 0.72, P.gloss, 'right');
 
-  g.line([cx0, cy0, cx1 + 12, cy0], P.white, 1.8, curveOn, true);
-  g.line([cx0, cy0, cx0, cy1 - 12], P.white, 1.8, curveOn, true);
-  ink(g, 'Step Speed', cx0 + 10, cy1 - 16, 20, curveOn * 0.88, P.gloss, 'left');
-  ink(g, 'Trainer Nodes · 训练节点规模 →', (cx0 + cx1) / 2, cy0 + 34, 20, curveOn * 0.88, P.gloss);
-
-  const scaleFn = (u: number) => (1 - Math.exp(-4.2 * u)) / (1 - Math.exp(-4.2));
-  const scalePts: XY[] = Array.from({length: 49}, (_, i) => {
-    const u = i / 48;
-    return [cx0 + cw * u, cy0 - ch * scaleFn(u)];
+  // Concave scaling curve y = 1 - exp(-3.4 * u)
+  const scaleFn = (u: number) => (1 - Math.exp(-3.6 * u)) / (1 - Math.exp(-3.6));
+  const curvePts: XY[] = Array.from({length: 56}, (_, i) => {
+    const u = i / 55;
+    return [cx0 + cW * u, cy0 - cH * scaleFn(u)];
   });
-  g.path(trace(scalePts, Math.max(0.25, curveOn)), P.purple, 3.8, curveOn, true, false, 10 * curveOn);
+  g.path(trace(curvePts, Math.max(0.35, ramp(f, 140, 56))), P.orange, 3.0, aCurve, true);
 
-  // Carved-off right slice (u ∈ [0.84, 1.0]) highlighted in P.gold!
-  const uCut = 0.84;
-  const xCut = cx0 + cw * uCut;
-  const yCut = cy0 - ch * scaleFn(uCut);
-  const yFull = cy0 - ch * scaleFn(1);
+  // Carving off a small golden Fast MegaEngine slice from right edge (u: 0.88..1.00)
+  const carveOn = ramp(f, 280, 54);
+  const uCut = mix(1.0, 0.86, carveOn);
+  const xCut = cx0 + cW * uCut;
+  const yCut = cy0 - cH * scaleFn(uCut);
+  const yFull = cy0 - cH * scaleFn(1.0);
 
-  if (sliceOn > 0.01) {
-    g.gradRect([xCut, cy1, cx1 - xCut, cy0 - cy1], P.gold, P.bg, {
-      dir: 'y',
+  if (carveOn > 0.01) {
+    // Golden carved slice on the right end of the node pool
+    matteBox(g, [xCut, cy0 - cH * 0.96, cx0 + cW - xCut, cH * 0.96], P.gold, aCurve * carveOn * 0.45, {
+      fillA: 0.55,
       line: P.gold,
-      st: 1.8,
-      a: 0.34 * sliceOn,
-      glow: 8 * sliceOn,
-      main: false,
+      st: 1.5,
+      main: true,
     });
-    g.dot(xCut, yCut, 8, P.gold, sliceOn, false, 10);
-    g.dot(cx1, yFull, 7, P.white, sliceOn);
-    // Horizontal reference showing negligible step-time loss.
-    g.line([cx0, yCut, xCut, yCut], P.gold, 1.4, sliceOn * 0.65, false, false, true);
-    ink(g, 'Small Slice → Fast Lane', xCut - 14, cy1 + 42, 21, sliceOn, P.gold, 'right', 'anchor', 700);
-    ink(g, 'Barely Slows Step · 步长几乎无损', xCut - 14, cy1 + 76, 20, sliceOn * 0.92, P.white, 'right');
+    g.dot(xCut, yCut, 6.0, P.gold, aCurve * carveOn);
+    g.dot(cx0 + cW, yFull, 5.5, P.orange, aCurve * carveOn);
+    // Tiny vertical drop callout: barely slows a gradient step!
+    g.line([xCut, yCut, cx0 + cW, yCut], P.white, 1.2, aCurve * carveOn * 0.75, false, false, true);
+    ink(g, 'Fast Slice', (xCut + cx0 + cW) * 0.5, cy0 - 24, 20, aCurve * carveOn, P.gold, 'center', 'anchor', 700);
+    ink(g, 'Step Loss ≈ 0', xCut - 18, yCut - 18, 20, aCurve * ramp(f, 460, 34), P.lightCyan, 'right');
   }
 
-  // ── UPPER-RIGHT: Semi-Async Fast MegaEngine Pipeline (x=976..1824, y=150..526) ──
-  glassPanel(g, [976, 150, 848, 376], P.gold, laneOn, {fillA: 0.18, line: P.gold, st: 2, glow: 8 * laneOn});
-  ink(g, 'Semi-Async Overlap · 零重填 KV 直迁冲线', 1400, 188, 24, laneOn, P.white, 'center', 'anchor', 700);
+  // ── LEFT-BOTTOM: Zero-Reprefill Direct KV Migration (x=150..910, y=500..770) ──
+  const my = 560;
+  const slideU = ramp(f, 960, 88); // straggler KV smoothly slides directly into Fast MegaEngine!
 
-  // Main Trainer track running in parallel (y=224..304).
-  glassBar(g, [1014, 224, 772, 76], P.purple, laneOn, {
-    label: 'Trainer Pool · 主训练池持续梯度更新',
-    size: 22,
-    fillA: 0.38,
-    glow: 8 * laneOn,
+  ink(g, 'Direct KV Migration · 零重填直迁', cx0 + cW * 0.5, 488, 25, aMigrate, P.white, 'center', 'anchor', 700);
+
+  // Source slot (Regular Pool) and Target slot (Fast MegaEngine)
+  surround(g, [cx0, my - 10, 270, 72], P.axis, aMigrate * 0.7, 1.4, true, true);
+  ink(g, 'Regular Pool', cx0 + 135, my - 30, 20, aMigrate * 0.75, P.gloss);
+
+  surround(g, [cx0 + 420, my - 10, 340, 72], P.gold, aMigrate, 1.7, true, false);
+  ink(g, 'Fast MegaEngine', cx0 + 590, my - 30, 21, aMigrate, P.gold, 'center', 'anchor', 700);
+
+  // Clean transfer arrow between pools
+  g.line([cx0 + 278, my + 26, cx0 + 412, my + 26], P.gold, 2.2, aMigrate, true);
+  ink(g, '0 Reprefill', cx0 + 345, my + 4, 20, aMigrate * ramp(f, 1180, 36), P.green);
+
+  // Moving KV Bar: intact green prefix + golden fast-decode continuation growing as it lands!
+  const kvX = mix(cx0 + 16, cx0 + 436, slideU);
+  const preW = 148;
+  const decW = 46 + 106 * ramp(f, 1180, 70);
+  matteBox(g, [kvX, my + 4, preW, 44], P.green, aMigrate, {fillA: 0.86, line: P.white, st: 1.25, main: true});
+  ink(g, 'Live KV', kvX + preW * 0.5, my + 27, 20, aMigrate, P.bg, 'center', 'anchor', 700);
+
+  matteBox(g, [kvX + preW, my + 4, decW, 44], P.gold, aMigrate * mix(0.65, 1, slideU), {
+    fillA: 0.86,
+    line: P.white,
+    st: 1.25,
+    main: true,
   });
 
-  // Fast MegaEngine lane directly beneath (y=330..418).
-  glassBar(g, [1186, 330, 600, 84], P.gold, Math.max(laneOn * 0.45, migOn), {
-    label: 'Fast MegaEngine · Top-K 长尾快车道',
-    sub: 'Direct KV Migration · 0 Reprefill',
-    size: 22,
-    subSize: 20,
-    fillA: 0.42,
-    glow: 12 * migOn,
-  });
-
-  // Top-K long tail KV migration packet arrow entering Fast MegaEngine from left.
-  glassPanel(g, [1014, 336, 122, 72], P.cyan, Math.max(laneOn * 0.45, migOn), {
-    fillA: 0.34,
-    line: P.cyan,
-    st: 1.8,
-    main: false,
-  });
-  ink(g, 'Top-K', 1075, 362, 20, Math.max(laneOn * 0.45, migOn), P.white, 'center', 'anchor', 700);
-  ink(g, 'Live KV', 1075, 388, 20, Math.max(laneOn * 0.45, migOn), P.lightCyan);
-
-  const migPath: XY[] = [
-    [1136, 372],
-    [1186, 372],
-  ];
-  g.line([1136, 372, 1186, 372], P.gold, 3, Math.max(laneOn * 0.4, migOn), true, false, false, 10);
-  packet(g, migPath, cycle(f, 44, 0), P.white, migOn, 5);
-
-  // Per-segment policy version & behavior log-prob tag strip (y=440..502).
-  if (tagOn > 0.01) {
-    glassPanel(g, [1014, 440, 772, 62], P.lightCyan, tagOn, {fillA: 0.22, line: P.lightCyan, st: 1.5, main: false});
-    ink(g, 'Per-Segment Tag · 分段记录:', 1044, 471, 21, tagOn, P.white, 'left', 'anchor', 700);
-    // write finishes at 1420+48 = 1468 (well before stableFrame 1822!).
-    tex(g, '(v_{s},\\; \\log \\pi_{\\text{beh}})', 1356, 471, 25, {
-      a: tagOn,
-      color: P.gold,
-      align: 'left',
-      write: ramp(f, 1420, 48),
-    });
-    ink(g, 'Exact Off-Policy Correction', 1762, 471, 20, tagOn * 0.88, P.lightCyan, 'right');
+  // Per-segment policy version & behavior log-prob tag (write 1410..1460 — done long before stable=1881!)
+  const tagWrite = ramp(f, 1410, 50);
+  if (tagWrite > 0.005) {
+    tex(
+      g,
+      `\\left(${col(P.cyan, 'v_s')},\\; ${col(P.gold, '\\log \\pi_{\\text{beh}}')}\\right)`,
+      cx0 + 590,
+      my + 108,
+      30,
+      {a: aMigrate, write: tagWrite},
+    );
   }
 
-  // ── LOWER HERO GAUGES: -37% P90 & -68% P99 Off-Policy Staleness (y=560..842) ──
-  const gauges = [
-    {
-      x: 96,
-      w: 836,
-      a: p90On,
-      shrink: ramp(f, 1740, 96),
-      remain: 0.63,
-      pct: '-37%',
-      title: 'P90 Off-Policy Staleness · P90 陈旧度',
-      c: P.cyan,
-    },
-    {
-      x: 988,
-      w: 836,
-      a: p99On,
-      shrink: ramp(f, 1920, 96),
-      remain: 0.32,
-      pct: '-68%',
-      title: 'P99 Off-Policy Staleness · P99 陈旧度',
-      c: P.green,
-    },
-  ] as const;
+  // ── RIGHT APPARATUS: Two Crisp Shrinking Matte Staleness Bars (x=1120..1800) ──
+  const bx0 = 1130;
+  const bW = 650;
+  const bY0 = 670;
+  const bH = 440;
+  const bCx = bx0 + bW * 0.5;
 
-  gauges.forEach((gm) => {
-    const gy = 562;
-    const gh = 212;
-    glassPanel(g, [gm.x, gy, gm.w, gh], gm.c, gm.a, {fillA: 0.22, line: gm.c, st: 2.2, glow: 10 * gm.a});
-    ink(g, gm.title, gm.x + 34, gy + 38, 24, gm.a, P.white, 'left', 'anchor', 700);
+  ink(g, 'Off-Policy Staleness Reduction', bCx, 118, 26, aBars, P.white, 'center', 'anchor', 700);
+  ink(g, '离策略陈旧度大幅压缩', bCx, 154, 20, aBars * 0.78, P.gloss);
 
-    // Big glowing percentage drop on top-right of gauge card.
-    ink(g, gm.pct, gm.x + gm.w - 36, gy + 44, 44, gm.a, P.green, 'right', 'number', 700);
+  axesGrid(g, bx0, bY0, bW, bH, 4, aBars);
 
-    // Baseline ghost bar (100% before) vs Shrunk active bar (after Fast MegaEngine).
-    const bx = gm.x + 36;
-    const by = gy + 92;
-    const bwFull = gm.w - 72;
-    const bh = 54;
-    g.rect([bx, by, bwFull, bh], P.coral, 1.8, gm.a * 0.65, false, true);
-    ink(g, 'Baseline 100%', bx + bwFull - 14, by + 27, 20, gm.a * 0.72, P.coral, 'right');
+  const p90Shrink = ramp(f, 1740, 66); // shrinks 1.00 -> 0.63 (-37%)
+  const p99Shrink = ramp(f, 1950, 66); // shrinks 1.00 -> 0.32 (-68%)
+  const fullBarH = 380;
+  const barW = 165;
+  const p90X = bx0 + 105;
+  const p99X = bx0 + 385;
 
-    const curFrac = mix(1.0, gm.remain, gm.shrink);
-    const curW = bwFull * curFrac;
-    glassBar(g, [bx, by, curW, bh], gm.c, gm.a, {
-      fillA: 0.44,
-      glow: 12 * gm.a,
-      size: 21,
-    });
-    ink(g, `Fast Lane · ${Math.round(gm.remain * 100)}%`, bx + curW / 2, by + bh / 2, 21, gm.a * clamp((gm.shrink - 0.3) / 0.35), P.white, 'center', 'anchor', 700);
+  // Baseline ghost outlines (100% dashed coral)
+  surround(g, [p90X, bY0 - fullBarH, barW, fullBarH], P.coral, aBars * 0.7, 1.5, true, true);
+  surround(g, [p99X, bY0 - fullBarH, barW, fullBarH], P.coral, aBars * 0.7, 1.5, true, true);
 
-    ink(g, 'Staleness Slashed · 离策略陈旧度大幅收敛', gm.x + 36, gy + 178, 20, gm.a * 0.88, P.gloss, 'left');
+  // Shrinking solid matte bars (smoothly cross-fading coral -> cyan/green as they plunge!)
+  const h90 = fullBarH * mix(1.0, 0.63, p90Shrink);
+  const h99 = fullBarH * mix(1.0, 0.32, p99Shrink);
+
+  blendBox(g, [p90X, bY0 - h90, barW, h90], P.coral, P.cyan, p90Shrink, aBars, {
+    fillA: 0.84,
+    line: P.white,
+    st: 1.3,
+    main: true,
+  });
+  blendBox(g, [p99X, bY0 - h99, barW, h99], P.coral, P.green, p99Shrink, aBars, {
+    fillA: 0.84,
+    line: P.white,
+    st: 1.3,
+    main: true,
   });
 
-  // Zero throughput loss pill cleanly centered below gauges (y=792..846, <= 890).
-  if (zeroLossOn > 0.01) {
-    glassPanel(g, [676, 792, 568, 52], P.green, zeroLossOn, {
-      fillA: 0.34,
-      line: P.green,
-      st: 2,
-      glow: 12 * zeroLossOn,
-      main: false,
-    });
-    check(g, 722, 818, 18, P.green, zeroLossOn);
-    ink(g, '0 Throughput Loss · 采样与训练吞吐零损失', 976, 818, 23, zeroLossOn, P.white, 'center', 'anchor', 700);
+  // Downward drop arrows inside the ghost region!
+  if (p90Shrink > 0.05) {
+    g.line([p90X + barW * 0.5, bY0 - fullBarH + 10, p90X + barW * 0.5, bY0 - h90 - 10], P.gold, 2.2, aBars * p90Shrink, true);
+    ink(g, '-37%', p90X + barW * 0.5, bY0 - fullBarH - 28, 36, aBars * p90Shrink, P.gold, 'center', 'anchor', 700);
   }
+  if (p99Shrink > 0.05) {
+    g.line([p99X + barW * 0.5, bY0 - fullBarH + 10, p99X + barW * 0.5, bY0 - h99 - 10], P.gold, 2.2, aBars * p99Shrink, true);
+    ink(g, '-68%', p99X + barW * 0.5, bY0 - fullBarH - 28, 36, aBars * p99Shrink, P.gold, 'center', 'anchor', 700);
+  }
+
+  ink(g, 'P90 Staleness', p90X + barW * 0.5, bY0 + 34, 23, aBars, P.white, 'center', 'anchor', 700);
+  ink(g, 'P99 Staleness', p99X + barW * 0.5, bY0 + 34, 23, aBars, P.white, 'center', 'anchor', 700);
+
+  // Zero throughput loss confirmation below bars
+  ink(g, '0% Throughput Loss · 吞吐零损失', bCx, 760, 24, aBars * ramp(f, 2090, 36), P.green, 'center', 'anchor', 700);
 };

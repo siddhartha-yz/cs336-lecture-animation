@@ -1,541 +1,690 @@
-// Act 5.1–5.3: Fig 25a Tree-MSA Prefix Sharing, Fig 25b Main-Path-First Packing, Fig 26 Rollout-Driven EPLB.
+// Act 5 · Scenes 1–3: Tree-MSA Prefix Sharing (Fig 25a), Main-Path-First Packing (Fig 25b), Rollout-Driven EPLB (Fig 26).
+// Pure 3Blue1Brown (Compression is Intelligence, 2026) matte aesthetic: glow = 0, zero headers, zero glass boxes.
 import {
   Clock,
-  Stage,
   P,
-  bezPts,
-  check,
+  Stage,
+  cite,
   clamp,
   col,
   dimTo,
   down,
-  glassBox,
-  glassMorph,
+  ease,
+  hBrace,
+  hGrid,
   hPath,
-  header,
   ink,
-  intervals,
-  metricTile,
+  matteMorph,
+  matteRect,
+  matteStream,
   mix,
-  pill,
+  mono,
   ramp,
   span,
-  stream,
+  spotWin,
+  surroundRect,
   tex,
+  trace,
+  type Ink,
   type XY,
 } from './kit';
 
-// ── 5.1 · Fig 25a Tree-MSA Prefix Sharing ───────────────────────────────────
+// ── Scene 1: Tree-MSA Prefix Sharing (Fig 25a, 2559f, stableFrames: [1203, 2175]) ──
 export function treeMsaPrefixSharing(g: Stage, b: Clock) {
   const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const branchA = ramp(f, 440, 34);
-  const compA = ramp(f, 610, 30);
-  const rewA = ramp(f, 708, 30);
-  const subA = ramp(f, 808, 30);
-  const shareA = ramp(f, 1020, 34);
-  const wasteA = ramp(f, 1090, 36);
-  const mergeA = ramp(f, 1540, 38);
-  const kvA = ramp(f, 1820, 34);
-  const treeA = ramp(f, 1960, 34);
-  const maskA = ramp(f, 2080, 34);
-  const eqA = ramp(f, 2200, 30);
-  const eqWrite = ramp(f, 2200, 46);
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
 
-  const upperDim = dimTo(1 - mergeA * 0.56, 0.44);
-  const ledgerFade = wasteA * down(f, 1555, 40);
+  // Timeline phases bound to Cloud STT word frames:
+  // 1152 "prefixes", 1224 "Flattening", 1644 "Tree-MSA", 1878 "MSA2 KV-block", 2142 "tree attention", 2310 "exact loss & gradient"
+  const dupHi = spotWin(f, 1060, 1155, 1610, 1710);
+  const mergeT = span(f, 1650, 1965);
+  const maskA = span(f, 1930, 2065);
+  const eqWrite = span(f, 2040, 2125); // completes before stableFrames[1] = 2175
+  const eqFadeIn = span(f, 2010, 2050);
 
-  header(g, 'Fig 25a · Tree-MSA Prefix Sharing', '沿 MSA2 KV 块边界折叠共享前缀', skel);
+  // Subtle camera breath
+  g.camera(1 + 0.008 * Math.sin(f / 420), 0, 0, [960, 460]);
 
-  // ── Upper Panel: Flattened Multi-Turn Trajectories (y = 118..410) ──────────
-  glassBox(g, [140, 118, 1640, 290], P.axis, skel * upperDim * 0.85, {fillA: 0.14, st: 1.4});
-  ink(g, 'Flattened Agentic Sequences · 扁平展开序列', 168, 148, 24, skel * upperDim, P.white, 'left', 'anchor', 700);
-  ink(g, '3× Redundant Prefix FLOPs · 重复前向计算浪费', 1350, 148, 22, wasteA * upperDim, P.coral, 'right', 'anchor', 700);
-
-  const rows: readonly [string, string, string, number][] = [
-    ['Seq 1', 'Main Turn', P.cyan, skel],
-    ['Seq 2', 'Compaction', P.green, compA],
-    ['Seq 3', 'Rewrite', P.purple, rewA],
-    ['Seq 4', 'Sub-Agent', P.gold, subA],
-  ];
-
-  // Shared KV blocks B0..B2 (repeated 4x!) + unique suffix T1..T4
-  const blockX = 278;
-  const blockW = 200;
-  const blockH = 44;
-  const rowGap = 58;
-  rows.forEach(([tag, kind, tailCol, rA], i) => {
-    const a = Math.max(skel * 0.35, rA) * upperDim;
-    const ry = 176 + i * rowGap;
-    ink(g, tag, 168, ry + blockH / 2, 22, a, P.gloss, 'left', 'number', 700);
-
-    // 3 identical shared prefix KV-blocks (morphing blue -> coral on redundant rows 1..3)
-    for (let k = 0; k < 3; k++) {
-      const bx = blockX + k * (blockW + 10);
-      const isDup = i > 0;
-      if (isDup) {
-        glassMorph(g, [bx, ry, blockW, blockH], P.blue, P.coral, wasteA, a, {
-          fillA: 0.4,
-          glow0: 2,
-          glow1: 8,
-          st: 1.5,
-        });
-      } else {
-        glassBox(g, [bx, ry, blockW, blockH], P.cyan, a, {fillA: 0.4, glow: shareA * 6, st: 1.6});
-      }
-      ink(g, `KV Block ${k + 1}`, bx + blockW / 2, ry + blockH / 2, 20, a, P.white, 'center', 'number', 700);
-    }
-
-    // Unique tail block
-    const tx = blockX + 3 * (blockW + 10) + 12;
-    const tw = 220 + (i === 0 ? 110 : i === 2 ? 40 : 0);
-    glassBox(g, [tx, ry, tw, blockH], tailCol, a, {fillA: 0.42, glow: branchA * 5, st: 1.6});
-    ink(g, kind, tx + tw / 2, ry + blockH / 2, 20, a, P.white, 'center', 'anchor', 700);
-  });
-
-  // Dashed highlight box wrapping the 3x duplicated prefix rows (rows 1..3)
-  if (wasteA * upperDim > 0.01) {
-    g.rect([blockX - 8, 176 + rowGap - 6, 3 * (blockW + 10) + 6, 3 * rowGap - 2], P.coral, 2.2, wasteA * upperDim, false, true, 10);
-  }
-
-  // Right-side branch causes legend inside upper panel (x = 1415..1755)
-  const causes: readonly [string, string, string, number][] = [
-    ['Context Compaction', '上下文压缩分叉', P.green, compA],
-    ['History Rewrites', '历史重写分叉', P.purple, rewA],
-    ['Sub-Agent Calls', '子代理并发调用', P.gold, subA],
-  ];
-  causes.forEach(([en, zh, c, ca], i) => {
-    const cy = 180 + i * 72;
-    pill(g, [1418, cy, 336, 58], c, en, ca * upperDim, {sub: zh, size: 20, subSize: 20, fillA: 0.34});
-  });
-
-  // ── Phase 1 Lower Zone (before merge): Redundant Compute Breakdown Ledger ──
-  if (ledgerFade > 0.005) {
-    glassBox(g, [140, 468, 1640, 366], P.coral, ledgerFade * 0.85, {fillA: 0.16, st: 1.6});
-    ink(g, 'Naive Flattening Cost · 扁平化重复前向开销', 176, 506, 26, ledgerFade, P.coral, 'left', 'anchor', 700);
-    ink(g, '12 Shared KV Blocks Computed Instead of 3', 1744, 506, 22, ledgerFade, P.gloss, 'right', 'number');
-
-    // Segmented bar showing 9 wasted duplicate blocks vs 3 needed + 4 unique tails
-    ink(g, 'Flattened Forward Tokens', 176, 578, 22, ledgerFade, P.white, 'left', 'anchor', 700);
-    intervals(g, [176, 604, 1568, 56], 16, ledgerFade, {
-      c1: P.blue,
-      c2: P.cyan,
-      hi1: P.coral,
-      hi2: P.orange,
-      base: 0.42,
-      lit: idx => (idx >= 3 && idx < 12 ? 0.92 : 0),
-      glow: 10,
-    });
-    ink(g, '3 Useful Prefix', 322, 686, 20, ledgerFade, P.cyan, 'center', 'number', 700);
-    ink(g, '9 Redundant Prefix Copies (Wasted FLOPs · 冗余前向)', 910, 686, 22, ledgerFade, P.coral, 'center', 'anchor', 700);
-    ink(g, '4 Unique Tails', 1548, 686, 20, ledgerFade, P.green, 'center', 'number', 700);
-
-    // Subtle preview callout at bottom
-    pill(g, [480, 738, 960, 68], P.gold, 'Solution: Merge Shared Prefixes Into a Prefix Tree', ledgerFade * 0.92, {
-      sub: '破局思路：沿 KV 块边界将共享前缀折叠为前缀树',
-      size: 22,
-      subSize: 20,
-      fillA: 0.3,
-    });
-  }
-
-  // ── Glowing S-Ribbon funneling Upper Prefix into Tree-MSA Trunk ────────────
-  if (mergeA > 0.01) {
-    g.zoomRibbon([blockX, blockX + 3 * (blockW + 10) - 10, 408], [176, 650, 474], P.cyan, {
-      fill2: P.blue,
-      line: P.cyan,
-      st: 1.6,
-      a: mergeA * 0.72,
-      fillAlpha: 0.16,
-      t: mergeA,
-    });
-  }
-
-  // ── Phase 2 Lower-Left: Tree-MSA Compact Prefix Tree (x = 140..1155, y = 474..838) ──
-  if (mergeA > 0.005) {
-    glassBox(g, [140, 474, 1015, 364], P.cyan, mergeA, {fillA: 0.18, glow: 6 * treeA, st: 1.8});
-    ink(g, 'Tree-MSA Compact Prefix Tree · 前缀树折叠', 168, 508, 25, mergeA, P.cyan, 'left', 'anchor', 700);
-    ink(g, 'Aligned to MSA2 KV-Block Boundaries', 1128, 508, 20, kvA, P.lightCyan, 'right');
-
-    // Shared root trunk KV blocks (computed ONCE!)
-    const trunkY = 636;
-    const tW = 136;
-    const tH = 54;
-    for (let k = 0; k < 3; k++) {
-      const tx = 176 + k * (tW + 18);
-      glassBox(g, [tx, trunkY, tW, tH], P.cyan, mergeA, {fillA: 0.44, glow: 10 * kvA, st: 1.8});
-      ink(g, `KV ${k + 1}`, tx + tW / 2, trunkY + tH / 2, 22, mergeA, P.white, 'center', 'number', 700);
-      // KV-block boundary tick markers
-      if (kvA > 0.01) {
-        g.line([tx + tW + 9, 558, tx + tW + 9, 774], P.lightCyan, 1.5, kvA * 0.65, false, false, true);
-      }
-    }
-    ink(g, 'Computed Once · 仅计算一次', 398, 738, 21, mergeA, P.green, 'center', 'anchor', 700);
-    ink(g, 'MSA2 KV Block Cuts', 398, 772, 20, kvA, P.lightCyan, 'center');
-
-    // 4 smooth cubic bezier branches forking off trunk end (x = 620, y = 663)
-    const forkX = 626;
-    const forkY = trunkY + tH / 2;
-    const leaves: readonly [string, string, number][] = [
-      ['T1 · Main Turn', P.cyan, 558],
-      ['T2 · Compaction', P.green, 628],
-      ['T3 · Rewrite', P.purple, 698],
-      ['T4 · Sub-Agent', P.gold, 768],
-    ];
-    leaves.forEach(([lbl, c, ly], i) => {
-      const p0: XY = [forkX, forkY];
-      const p1: XY = [820, ly + 22];
-      const path = hPath(p0, p1, 24);
-      g.path(path, c, 2.8, mergeA * 0.9, true, false, 6 * treeA);
-      stream(g, f, 1600 + i * 18, path, 68, 2, c, treeA, 5.5);
-      pill(g, [826, ly, 298, 46], c, lbl, mergeA, {size: 20, fillA: 0.4, glow: 5 * treeA});
-    });
-  }
-
-  // ── Phase 2 Lower-Right: Tree Attention Mask + Exact Equivalence (x = 1185..1780) ──
-  if (maskA > 0.005) {
-    glassBox(g, [1185, 474, 595, 364], P.green, maskA, {fillA: 0.16, glow: 6 * eqA, st: 1.8});
-    ink(g, 'Tree Attention Mask · 树形掩码', 1212, 508, 24, maskA, P.white, 'left', 'anchor', 700);
-
-    // 7x7 block-causal tree mask (cols 0..2 = shared trunk; 3..6 = 4 independent branches)
-    const mx = 1220;
-    const my = 544;
-    const cell = 33;
-    const bCols = [P.cyan, P.cyan, P.cyan, P.cyan, P.green, P.purple, P.gold];
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        const allow = c <= r && (c < 3 || r === c);
-        const cx = mx + c * (cell + 3);
-        const cy = my + r * (cell + 3);
-        if (allow) {
-          const colCell = c < 3 ? P.cyan : bCols[r];
-          g.data([cx, cy, cell, cell], colCell, maskA * (c < 3 ? 0.78 : 0.92), c === r ? 4 * eqA : 0);
-        } else {
-          g.rect([cx, cy, cell, cell], P.axis, 1, maskA * 0.32);
-        }
-      }
-    }
-    ink(g, 'Trunk KV', mx + 52, my + 7 * (cell + 3) + 14, 18, maskA, P.cyan, 'center', 'source');
-    ink(g, 'Branches', mx + 184, my + 7 * (cell + 3) + 14, 18, maskA, P.gold, 'center', 'source');
-
-    // Exact Loss & Gradient Equivalence LaTeX (write finishes at f=2246, after stable=2122)
-    const eqX = 1626;
-    ink(g, 'Exact Equivalence', eqX, 558, 22, eqA, P.green, 'center', 'anchor', 700);
-    ink(g, '精确损失与梯度等价', eqX, 592, 20, eqA, P.gloss);
+  // Top centered intrinsic mathematical equation (NO slide title, NO border bar)
+  const introEqA = a * (1 - span(f, 1960, 2040));
+  if (introEqA > 0.004) {
     tex(
       g,
-      `${col(P.cyan, '\\mathcal{L}_{\\text{tree}}')} = ${col(P.white, '\\mathcal{L}_{\\text{flat}}')}`,
-      eqX,
-      656,
+      `${col(P.cyan, '\\text{MSA2 KV-Block Prefix Sharing}')}\\;:\\;\\text{Flat Trajectories}\\;\\longrightarrow\\;${col(P.green, '\\text{Compact Prefix Tree}')}`,
+      960,
+      86,
       30,
-      {a: eqA, write: eqWrite, glow: 6 * eqWrite},
+      {a: introEqA},
     );
+  }
+  if (eqFadeIn > 0.004) {
     tex(
       g,
-      `${col(P.green, '\\nabla_{\\theta}\\mathcal{L}_{\\text{tree}}')} = ${col(P.white, '\\nabla_{\\theta}\\mathcal{L}_{\\text{flat}}')}`,
-      eqX,
-      726,
-      28,
-      {a: eqA, write: eqWrite, glow: 6 * eqWrite},
+      `${col(P.cyan, '\\mathcal{L}_{\\mathrm{Tree}}(\\theta)')} = ${col(P.gloss, '\\mathcal{L}_{\\mathrm{Flat}}(\\theta)')},\\qquad ${col(P.green, '\\nabla_{\\theta}\\mathcal{L}_{\\mathrm{Tree}}')} \\equiv ${col(P.gloss, '\\nabla_{\\theta}\\mathcal{L}_{\\mathrm{Flat}}')}`,
+      960,
+      86,
+      32,
+      {a: a * eqFadeIn, write: eqWrite},
     );
-    check(g, eqX - 96, 788, 16, P.green, eqA);
-    ink(g, 'Zero Approximation', eqX + 12, 788, 20, eqA, P.green, 'center', 'anchor', 700);
   }
-}
 
-// ── 5.2 · Fig 25b Main-Path-First Packing ───────────────────────────────────
-export function mainPathFirstPacking(g: Stage, b: Clock) {
-  const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const capWrite = ramp(f, 210, 42);
-  const naiveA = ramp(f, 510, 34);
-  const dupA = ramp(f, 840, 36);
-  const mpfA = ramp(f, 1180, 38);
-  const trunkFly = span(f, 1300, 1460);
-  const sibFly = span(f, 1480, 1640);
-  const idxA = ramp(f, 1810, 32);
-  const cpA = ramp(f, 1910, 32);
-  const zeroA = ramp(f, 2120, 32);
+  // Block geometry morph: flat layout spans x=210..1240 (w=53.6%) at stableFrames[0]=1203,
+  // then folds cleanly into compact prefix tree on left x=130..940 while mask opens at x=1160..1700.
+  const flatX0 = 230;
+  const flatW = 148;
+  const flatGap = 18;
+  const flatStep = flatW + flatGap;
+  const flatYs = [235, 375, 515, 655];
+  const blockH = 60;
 
-  const naiveDim = dimTo(1 - mpfA * 0.44, 0.56);
+  const treeW = 104;
+  const treeH = 52;
+  const curW = mix(flatW, treeW, mergeT);
+  const curH = mix(blockH, treeH, mergeT);
 
-  header(g, 'Fig 25b · Main-Path-First Packing', '主路径优先打包消除深前缀复制', skel);
-
-  // ── Left Reference Prefix Tree (x = 135..445, y = 128..708) ────────────────
-  glassBox(g, [135, 128, 310, 580], P.cyan, skel * 0.9, {fillA: 0.16, st: 1.6});
-  ink(g, 'Variable Prefix Tree', 290, 164, 24, skel, P.white, 'center', 'anchor', 700);
-  ink(g, '变长前缀树结构', 290, 196, 20, skel, P.gloss);
-
-  // Root-to-leaf vertical glowing trunk + 3 shorter sibling branches
-  const nodes: readonly [string, number, number, string][] = [
-    ['R0', 228, 262, P.cyan],
-    ['R1', 228, 364, P.cyan],
-    ['R2', 228, 466, P.cyan],
-    ['Main Leaf', 228, 578, P.lightCyan],
-    ['S1', 368, 364, P.green],
-    ['S2', 368, 466, P.gold],
-    ['S3', 368, 578, P.purple],
-  ];
-  const edges: readonly [number, number, string][] = [
-    [0, 1, P.cyan],
-    [1, 2, P.cyan],
-    [2, 3, P.cyan],
-    [0, 4, P.green],
-    [1, 5, P.gold],
-    [1, 6, P.purple],
-  ];
-  edges.forEach(([u, v, c]) => {
-    const p0: XY = [nodes[u][1], nodes[u][2] + 22];
-    const p1: XY = [nodes[v][1], nodes[v][2] - 22];
-    const path = bezPts(p0, [p0[0], (p0[1] + p1[1]) / 2], [p1[0], (p0[1] + p1[1]) / 2], p1, 20);
-    g.path(path, c, u < 3 && v < 4 ? 3.5 : 2.2, skel * 0.9, true, false, u < 3 && v < 4 ? 8 * mpfA : 0);
-  });
-  nodes.forEach(([lbl, nx, ny, c], i) => {
-    const bw = i === 3 ? 132 : 84;
-    pill(g, [nx - bw / 2, ny - 22, bw, 44], c, lbl, skel, {
-      size: 20,
-      fillA: 0.42,
-      glow: i < 4 ? 8 * mpfA : 0,
-    });
-  });
-
-  ink(g, 'Longest Trunk · 最长主干', 290, 650, 20, skel, P.cyan, 'center', 'anchor', 700);
-  tex(g, `\\text{Row Capacity } ${col(P.gold, 'M')}`, 290, 684, 24, {
-    a: ramp(f, 195, 25),
-    write: capWrite,
-  });
-
-  // ── Right Packing Panels (x = 485..1780) ───────────────────────────────────
-  const RX = 485;
-  const RW = 1295;
-  const SLOT_X = 605;
-  const SLOT_W = 1110; // represents fixed row capacity M
-
-  const drawTile = (x: number, y: number, w: number, h: number, c: string, lbl: string, a: number, glow = 0, dashed = false) => {
-    if (a <= 0.004) return;
-    glassBox(g, [x, y, w, h], c, a, {fillA: 0.42, glow, st: 1.6, dashed});
-    ink(g, lbl, x + w / 2, y + h / 2, 20, a, P.white, 'center', 'number', 700);
+  // Tree target coordinates for the 12 unique KV blocks
+  const T: Record<string, XY> = {
+    P0: [130, 458],
+    P1: [256, 458],
+    P2: [392, 342],
+    A1: [534, 240],
+    A2: [656, 240],
+    A3: [778, 240],
+    B1: [534, 392],
+    B2: [656, 392],
+    C1: [392, 578],
+    C2: [534, 524],
+    C3: [656, 524],
+    D1: [534, 672],
+    D2: [656, 672],
   };
 
-  // Upper-Right: Naive Insertion-Order Packing (y = 128..398)
-  const na = Math.max(skel * 0.45, naiveA) * naiveDim;
-  glassBox(g, [RX, 128, RW, 270], P.coral, na, {fillA: 0.14, st: 1.7});
-  ink(g, 'Naive Insertion-Order Packing · 按插入顺序直接打包', RX + 28, 162, 24, na, P.coral, 'left', 'anchor', 700);
-  ink(g, 'Duplicated Deep Prefixes · 深前缀跨行重复拷贝', RX + RW - 28, 162, 21, dupA * naiveDim, P.coral, 'right', 'anchor', 700);
+  // Vertical dashed MSA2 KV-block boundary hairlines (glide smoothly with mergeT)
+  const boundaryCols = [0, 1, 2, 3];
+  for (let c = 0; c < boundaryCols.length; c++) {
+    const bxFlat = flatX0 + c * flatStep - 9;
+    const bxTree = c === 0 ? 122 : c === 1 ? 246 : c === 2 ? 380 : 522;
+    const bx = mix(bxFlat, bxTree, mergeT);
+    const ba = a * ramp(f, 120 + c * 25, 30) * mix(0.28, 0.42, mergeT);
+    g.line([bx, 200, bx, 745], P.axis, 1.1, ba, false, false, true);
+  }
+  const boundLabelA = a * ramp(f, 1800, 35);
+  ink(g, 'MSA2 KV-Block Boundaries · 沿 KV 块边界折叠', 330, 772, 20, boundLabelA, P.gloss, 'center', 'gloss');
 
-  // Capacity M dashed vertical wall
-  g.line([SLOT_X + SLOT_W, 192, SLOT_X + SLOT_W, 382], P.gold, 2, na * 0.85, false, false, true);
-  ink(g, 'Cap M', SLOT_X + SLOT_W - 6, 188, 20, na, P.gold, 'right', 'number');
+  // Row labels on the left during flat phase (fade gracefully as rows merge)
+  const seqNames = ['Seq 1', 'Seq 2', 'Seq 3', 'Seq 4'];
+  const seqSubs = ['Main', 'Compact', 'Rewrite', 'Sub-Agent'];
+  for (let r = 0; r < 4; r++) {
+    const rowIn = ramp(f, 80 + r * 55, 30);
+    const la = a * rowIn * (1 - mergeT);
+    if (la > 0.004) {
+      mono(g, seqNames[r], 188, flatYs[r] + 20, 22, la, P.white, 'right');
+      ink(g, seqSubs[r], 188, flatYs[r] + 46, 20, la * 0.72, P.gloss, 'right', 'gloss');
+    }
+  }
 
-  // Row 1 Naive: [R0][R1][S1] + [R0_dup][R1_dup][S2]
-  const r1y = 208;
-  const r2y = 296;
-  const th = 56;
-  ink(g, 'Row 1', RX + 28, r1y + th / 2, 22, na, P.gloss, 'left', 'number', 700);
-  ink(g, 'Row 2', RX + 28, r2y + th / 2, 22, na, P.gloss, 'left', 'number', 700);
-  g.rect([SLOT_X, r1y, SLOT_W, th], P.axis, 1.2, na * 0.55);
-  g.rect([SLOT_X, r2y, SLOT_W, th], P.axis, 1.2, na * 0.55);
+  // Tree edges (emerge smoothly as blocks fold into prefix tree)
+  const edgeA = a * span(f, 1790, 1980);
+  if (edgeA > 0.004) {
+    const edgePairs: readonly [string, string, Ink][] = [
+      ['P0', 'P1', P.cyan],
+      ['P1', 'P2', P.cyan],
+      ['P2', 'A1', P.gold],
+      ['A1', 'A2', P.gold],
+      ['A2', 'A3', P.gold],
+      ['P2', 'B1', P.green],
+      ['B1', 'B2', P.green],
+      ['P1', 'C1', P.purple],
+      ['C1', 'C2', P.purple],
+      ['C2', 'C3', P.purple],
+      ['C1', 'D1', P.orange],
+      ['D1', 'D2', P.orange],
+    ];
+    for (const [u, v, colEdge] of edgePairs) {
+      const p0: XY = [T[u][0] + treeW, T[u][1] + treeH * 0.5];
+      const p1: XY = [T[v][0], T[v][1] + treeH * 0.5];
+      const pts = hPath(p0, p1, 20);
+      g.path(pts, colEdge, 2.0, edgeA * 0.85, false);
+    }
+  }
 
-  const u = 132;
-  drawTile(SLOT_X + 4, r1y + 4, u, th - 8, P.blue, 'R0', na);
-  drawTile(SLOT_X + u + 10, r1y + 4, u, th - 8, P.blue, 'R1', na);
-  drawTile(SLOT_X + 2 * u + 16, r1y + 4, 150, th - 8, P.green, 'S1', na);
-  // Duplicated prefix in Row 1!
-  drawTile(SLOT_X + 2 * u + 178, r1y + 4, u, th - 8, P.coral, 'R0 (Dup)', dupA * naiveDim, 6, true);
-  drawTile(SLOT_X + 3 * u + 184, r1y + 4, u, th - 8, P.coral, 'R1 (Dup)', dupA * naiveDim, 6, true);
-  drawTile(SLOT_X + 4 * u + 190, r1y + 4, 150, th - 8, P.gold, 'S2', dupA * naiveDim);
+  // Define all 21 flat blocks (13 unique targets? Wait: let's keep 12 unique blocks: P0,P1,P2, A1..A2, B1..B2, C1..C3, D1..D2 = 12!)
+  // Let's keep A1,A2,A3 (3) + B1,B2 (2) + C1,C2 (2) + D1,D2 (2) + P0,P1,P2 (3) = 12 unique blocks total!
+  const treeBlocks12: Record<string, XY> = {
+    P0: [130, 458],
+    P1: [256, 458],
+    P2: [392, 340],
+    A1: [534, 240],
+    A2: [656, 240],
+    A3: [778, 240],
+    B1: [534, 392],
+    B2: [656, 392],
+    C1: [392, 578],
+    C2: [534, 524],
+    D1: [534, 672],
+    D2: [656, 672],
+  };
 
-  // Row 2 Naive: [R0_dup][R1_dup][R2][Main Leaf] + [R0_dup][S3]
-  drawTile(SLOT_X + 4, r2y + 4, u, th - 8, P.coral, 'R0 (Dup)', dupA * naiveDim, 8, true);
-  drawTile(SLOT_X + u + 10, r2y + 4, u, th - 8, P.coral, 'R1 (Dup)', dupA * naiveDim, 8, true);
-  drawTile(SLOT_X + 2 * u + 16, r2y + 4, u, th - 8, P.cyan, 'R2', na);
-  drawTile(SLOT_X + 3 * u + 22, r2y + 4, 210, th - 8, P.lightCyan, 'Main Leaf', na);
-  drawTile(SLOT_X + 3 * u + 244, r2y + 4, u, th - 8, P.coral, 'R0 (Dup)', dupA * naiveDim, 8, true);
-  drawTile(SLOT_X + 4 * u + 250, r2y + 4, 156, th - 8, P.purple, 'S3', na);
+  type FlatItem = {
+    row: number;
+    colIdx: number;
+    id: string;
+    color: Ink;
+    isDup: boolean; // duplicate copy that collapses into canonical node
+    isSharedPrefix: boolean;
+  };
+  const items: FlatItem[] = [
+    // Seq 1: P0, P1, P2, A1, A2, A3
+    {row: 0, colIdx: 0, id: 'P0', color: P.cyan, isDup: false, isSharedPrefix: true},
+    {row: 0, colIdx: 1, id: 'P1', color: P.cyan, isDup: false, isSharedPrefix: true},
+    {row: 0, colIdx: 2, id: 'P2', color: P.cyan, isDup: false, isSharedPrefix: true},
+    {row: 0, colIdx: 3, id: 'A1', color: P.gold, isDup: false, isSharedPrefix: false},
+    {row: 0, colIdx: 4, id: 'A2', color: P.gold, isDup: false, isSharedPrefix: false},
+    {row: 0, colIdx: 5, id: 'A3', color: P.gold, isDup: false, isSharedPrefix: false},
+    // Seq 2: P0(dup), P1(dup), P2(dup), B1, B2
+    {row: 1, colIdx: 0, id: 'P0', color: P.cyan, isDup: true, isSharedPrefix: true},
+    {row: 1, colIdx: 1, id: 'P1', color: P.cyan, isDup: true, isSharedPrefix: true},
+    {row: 1, colIdx: 2, id: 'P2', color: P.cyan, isDup: true, isSharedPrefix: true},
+    {row: 1, colIdx: 3, id: 'B1', color: P.green, isDup: false, isSharedPrefix: false},
+    {row: 1, colIdx: 4, id: 'B2', color: P.green, isDup: false, isSharedPrefix: false},
+    // Seq 3: P0(dup), P1(dup), C1, C2
+    {row: 2, colIdx: 0, id: 'P0', color: P.cyan, isDup: true, isSharedPrefix: true},
+    {row: 2, colIdx: 1, id: 'P1', color: P.cyan, isDup: true, isSharedPrefix: true},
+    {row: 2, colIdx: 2, id: 'C1', color: P.purple, isDup: false, isSharedPrefix: true},
+    {row: 2, colIdx: 3, id: 'C2', color: P.purple, isDup: false, isSharedPrefix: false},
+    // Seq 4: P0(dup), P1(dup), C1(dup), D1, D2
+    {row: 3, colIdx: 0, id: 'P0', color: P.cyan, isDup: true, isSharedPrefix: true},
+    {row: 3, colIdx: 1, id: 'P1', color: P.cyan, isDup: true, isSharedPrefix: true},
+    {row: 3, colIdx: 2, id: 'C1', color: P.purple, isDup: true, isSharedPrefix: true},
+    {row: 3, colIdx: 3, id: 'D1', color: P.orange, isDup: false, isSharedPrefix: false},
+    {row: 3, colIdx: 4, id: 'D2', color: P.orange, isDup: false, isSharedPrefix: false},
+  ];
 
-  // Lower-Right: Main-Path-First Packing (y = 434..708)
-  const ma = Math.max(skel * 0.25, mpfA);
-  glassBox(g, [RX, 434, RW, 274], P.green, ma, {fillA: 0.16, glow: 8 * mpfA, st: 1.9});
-  ink(g, 'Main-Path-First Packing · 主路径优先打包', RX + 28, 468, 24, ma, P.green, 'left', 'anchor', 700);
-  ink(g, '0× Cross-Row Prefix Duplication · 零深前缀复制', RX + RW - 28, 468, 21, sibFly, P.green, 'right', 'anchor', 700);
+  // Draw flat-to-tree connecting horizontal lines during flat phase
+  for (let r = 0; r < 4; r++) {
+    const rowIn = ramp(f, 80 + r * 55, 30);
+    const len = r === 0 ? 6 : r === 2 ? 4 : 5;
+    const lineA = a * rowIn * (1 - mergeT) * 0.45;
+    if (lineA > 0.004) {
+      g.line(
+        [flatX0, flatYs[r] + blockH / 2, flatX0 + (len - 1) * flatStep + flatW, flatYs[r] + blockH / 2],
+        P.axis,
+        1.5,
+        lineA,
+      );
+    }
+  }
 
-  g.line([SLOT_X + SLOT_W, 498, SLOT_X + SLOT_W, 690], P.gold, 2, ma * 0.85, false, false, true);
-  ink(g, 'Cap M', SLOT_X + SLOT_W - 6, 494, 20, ma, P.gold, 'right', 'number');
+  // Draw duplicate copies first so canonical blocks always stay crisp on top
+  const ordered = [...items.filter(it => it.isDup), ...items.filter(it => !it.isDup)];
+  for (const it of ordered) {
+    const rowIn = ramp(f, 80 + it.row * 55 + it.colIdx * 16, 28);
+    const collapseA = it.isDup ? 1 - ease(clamp(mergeT * 1.15)) : 1;
+    const itemA = a * rowIn * collapseA;
+    if (itemA <= 0.004) continue;
 
-  const m1y = 516;
-  const m2y = 604;
-  ink(g, 'Row 1', RX + 28, m1y + th / 2, 22, ma, P.white, 'left', 'number', 700);
-  ink(g, 'Row 2', RX + 28, m2y + th / 2, 22, ma, P.white, 'left', 'number', 700);
-  g.rect([SLOT_X, m1y, SLOT_W, th], P.axis, 1.2, ma * 0.55);
-  g.rect([SLOT_X, m2y, SLOT_W, th], P.axis, 1.2, ma * 0.55);
+    const fx = flatX0 + it.colIdx * flatStep;
+    const fy = flatYs[it.row];
+    const [tx, ty] = treeBlocks12[it.id];
+    const x = mix(fx, tx, mergeT);
+    const y = mix(fy, ty, mergeT);
 
-  // Row 1 Main-Path-First: intact longest trunk [R0][R1][R2][Main] slides in first, then siblings [S1][S2] tuck cleanly!
-  const flyX = (targetX: number, p: number) => mix(targetX - 80, targetX, p);
-  const tA = mpfA * clamp(trunkFly * 1.4 + 0.15);
-  drawTile(flyX(SLOT_X + 4, trunkFly), m1y + 4, u, th - 8, P.cyan, 'R0', tA, 6);
-  drawTile(flyX(SLOT_X + u + 10, trunkFly), m1y + 4, u, th - 8, P.cyan, 'R1', tA, 6);
-  drawTile(flyX(SLOT_X + 2 * u + 16, trunkFly), m1y + 4, u, th - 8, P.cyan, 'R2', tA, 6);
-  drawTile(flyX(SLOT_X + 3 * u + 22, trunkFly), m1y + 4, 210, th - 8, P.lightCyan, 'Main Leaf', tA, 8);
+    // When dupHi is active, redundant duplicate blocks cross-fade smoothly to coral
+    const coralMix = it.isDup ? dupHi : 0;
+    const dim = dupHi > 0.01 && !it.isSharedPrefix ? dimTo(1 - dupHi, 0.34) : 1;
+    const finalA = itemA * dim;
 
-  const sA = mpfA * sibFly;
-  drawTile(flyX(SLOT_X + 3 * u + 244, sibFly), m1y + 4, 150, th - 8, P.green, 'S1 (Tucked)', sA, 6);
-  drawTile(flyX(SLOT_X + 3 * u + 400, sibFly), m1y + 4, 150, th - 8, P.gold, 'S2 (Tucked)', sA, 6);
-  drawTile(flyX(SLOT_X + 3 * u + 556, sibFly), m1y + 4, 146, th - 8, P.purple, 'S3 (Tucked)', sA, 6);
+    if (coralMix > 0.005) {
+      matteMorph(g, [x, y, curW, curH], it.color, P.coral, coralMix, finalA, {fillA: 0.82, st: 1.3, main: true});
+    } else {
+      matteRect(g, [x, y, curW, curH], it.color, finalA, {fillA: 0.82, st: 1.3, main: true});
+    }
+    mono(g, it.id, x + curW / 2, y + curH / 2, 22, finalA, P.bg);
+  }
 
-  // Row 2 Main-Path-First: next independent tree packed cleanly with zero overlap!
-  drawTile(SLOT_X + 4, m2y + 4, 480, th - 8, P.blue, 'Next Tree Main Trunk · 下一条独立前缀树主干', sA * 0.92);
-  drawTile(SLOT_X + 492, m2y + 4, 290, th - 8, P.green, 'Sibling Branches', sA * 0.92);
-  drawTile(SLOT_X + 790, m2y + 4, 314, th - 8, P.lightCyan, 'High Row Utilization', sA * 0.92, 6);
+  // Redundant prefix spotlight box & brace during flattening critique (f = 1080..1650)
+  if (dupHi > 0.004) {
+    const bx = flatX0 - 10;
+    const bw = 3 * flatStep - 6;
+    surroundRect(g, [bx, 222, bw, 508], P.coral, a * dupHi * 0.9, {st: 1.8, dashed: true});
+    hBrace(g, bx, bx + bw, 742, 1, P.coral, a * dupHi, 14);
+    ink(g, '8 Redundant Prefix Blocks · 重复前向计算', bx + bw / 2, 782, 22, a * dupHi, P.coral);
+  }
 
-  // ── Bottom Companion Cards (y = 738..842) ──────────────────────────────────
-  pill(g, [135, 740, 525, 96], P.lightCyan, 'Tree-Aware MSA2 Indexer', idxA, {
-    sub: '树感知索引器 · 复用共享前缀块索引',
-    size: 23,
-    subSize: 20,
-    glow: 6 * idxA,
-  });
-  pill(g, [685, 740, 560, 96], P.green, 'Scan-Workload-Balanced CP', cpA, {
-    sub: '按扫描工作量均衡切分上下文并行',
-    size: 23,
-    subSize: 20,
-    glow: 6 * cpA,
-  });
-  pill(g, [1270, 740, 510, 96], P.gold, 'Zero Mathematical Approximation', zeroA, {
-    sub: '数学精确等价 · 训练吞吐跃升',
-    size: 23,
-    subSize: 20,
-    glow: 8 * zeroA,
-  });
+  // Merged savings callout below prefix tree
+  const savedA = a * span(f, 1910, 2020);
+  if (savedA > 0.004) {
+    ink(g, '20 → 12 Unique KV Blocks (−40% FLOPs)', 490, 816, 24, savedA, P.green, 'center', 'number', 700);
+  }
+
+  // ── Right Hero: Crisp 12×12 Matte Tree-Attention Mask Matrix ──
+  if (maskA > 0.004) {
+    const nodes = ['P0', 'P1', 'P2', 'A1', 'A2', 'A3', 'B1', 'B2', 'C1', 'C2', 'D1', 'D2'] as const;
+    const nodeColors: Ink[] = [
+      P.cyan, P.cyan, P.cyan,
+      P.gold, P.gold, P.gold,
+      P.green, P.green,
+      P.purple, P.purple,
+      P.orange, P.orange,
+    ];
+    // Ancestor index lists (inclusive) for exact tree causal mask
+    const ancestors: number[][] = [
+      [0],
+      [0, 1],
+      [0, 1, 2],
+      [0, 1, 2, 3],
+      [0, 1, 2, 3, 4],
+      [0, 1, 2, 3, 4, 5],
+      [0, 1, 2, 6],
+      [0, 1, 2, 6, 7],
+      [0, 1, 8],
+      [0, 1, 8, 9],
+      [0, 1, 8, 10],
+      [0, 1, 8, 10, 11],
+    ];
+
+    const mx0 = 1170;
+    const my0 = 232;
+    const cell = 42;
+    const mSize = 12 * cell;
+
+    // Subtle sweeping row spotlight after mask settles (f = 2130..2480)
+    const sweepActive = spotWin(f, 2120, 2170, 2440, 2500);
+    const activeRowF = mix(0, 11, span(f, 2140, 2470));
+
+    // Crisp outer matrix frame
+    g.rect([mx0 - 2, my0 - 2, mSize + 4, mSize + 4], P.axis, 1.2, a * maskA * 0.7, true);
+
+    for (let r = 0; r < 12; r++) {
+      const rowFocus = sweepActive > 0.01 ? Math.exp(-Math.pow((r - activeRowF) * 1.4, 2)) : 0;
+      const rowAlpha = mix(1, mix(0.36, 1, rowFocus), sweepActive);
+      const ancSet = ancestors[r];
+      for (let c = 0; c <= r; c++) {
+        const cx = mx0 + c * cell + 2;
+        const cy = my0 + r * cell + 2;
+        const cw = cell - 4;
+        const allowed = ancSet.includes(c);
+        if (allowed) {
+          matteRect(g, [cx, cy, cw, cw], nodeColors[r], a * maskA * rowAlpha, {
+            fillA: 0.84,
+            line: P.white,
+            st: 0.9,
+            main: false,
+          });
+        } else {
+          // Cross-branch masked out cell (shows sparse tree structure!)
+          g.rect([cx, cy, cw, cw], P.axis, 0.8, a * maskA * 0.22 * rowAlpha);
+        }
+      }
+      // Quiet row labels on left of matrix
+      mono(g, nodes[r], mx0 - 12, my0 + r * cell + cell / 2, 20, a * maskA * rowAlpha, nodeColors[r], 'right');
+    }
+
+    // Column labels along top (every 2nd or compact subset? Let's show key trunk & branch headers)
+    mono(g, 'P0..P2', mx0 + 1.5 * cell, my0 - 18, 20, a * maskA, P.cyan);
+    mono(g, 'A', mx0 + 4.5 * cell, my0 - 18, 20, a * maskA, P.gold);
+    mono(g, 'B', mx0 + 7.0 * cell, my0 - 18, 20, a * maskA, P.green);
+    mono(g, 'C', mx0 + 9.0 * cell, my0 - 18, 20, a * maskA, P.purple);
+    mono(g, 'D', mx0 + 11.0 * cell, my0 - 18, 20, a * maskA, P.orange);
+
+    // Mask caption below
+    ink(g, 'Tree-Attention Mask · 树形注意力掩码', mx0 + mSize / 2, my0 + mSize + 32, 22, a * maskA, P.white);
+    ink(g, 'Exact Gradient Equivalence', mx0 + mSize / 2, my0 + mSize + 64, 22, a * span(f, 2200, 2290), P.green, 'center', 'anchor', 700);
+  }
+
+  cite(g, 'Fig 25a', 1800, 862, a * ramp(f, 1520, 40));
 }
 
-// ── 5.3 · Fig 26 Rollout-Driven 3-Stage EPLB ────────────────────────────────
+// ── Scene 2: Main-Path-First Packing (Fig 25b, 2350f, stableFrames: [1094, 1998]) ──
+export function mainPathFirstPacking(g: Stage, b: Clock) {
+  const f = b.frame;
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
+
+  // Word frames: 270 "M", 576 "insertion-order", 918 "duplicated", 1038 "eroding",
+  // 1230 "Main-Path-First", 1380 "root-to-leaf trunk", 1572 "sibling branches",
+  // 1878 "MSA2 indexer", 2028 "context parallelism"
+  const dupSpot = spotWin(f, 840, 930, 1180, 1270);
+  const mpfOn = span(f, 1210, 1300);
+  const topDim = dimTo(1 - mpfOn, 0.28);
+  const botVis = mix(0.28, 1, mpfOn);
+
+  // Top centered capacity equation (floating directly on #000000)
+  tex(
+    g,
+    `\\text{Fixed Training Row Capacity} = ${col(P.gold, 'M')} \\qquad\\bigl(${col(P.cyan, '12\\;\\text{KV Blocks}')}\\bigr)`,
+    960,
+    82,
+    30,
+    {a},
+  );
+
+  // Shared horizontal coordinate system for both packing tracks (x: 260..1640, W=1380 -> 71.9% width!)
+  const rx0 = 260;
+  const unitW = 115; // 12 * 115 = 1380
+  const rx1 = rx0 + 12 * unitW;
+  const rowH = 58;
+
+  // Vertical capacity limit hairline M spanning both tracks
+  const mLineA = a * ramp(f, 160, 35);
+  g.line([rx1, 186, rx1, 668], P.gold, 1.5, mLineA * 0.65, false, true, true);
+  tex(g, col(P.gold, 'M'), rx1, 166, 26, {a: mLineA});
+
+  type PackSeg = {u0: number; len: number; label: string; color: Ink; dup?: boolean};
+
+  // ── TOP TRACK: Insertion-Order Packing (y = 212..362) ──
+  const topY1 = 212;
+  const topY2 = 294;
+  const topIn = ramp(f, 90, 35);
+  ink(g, 'Insertion-Order Packing', rx0, 184, 24, a * topIn * topDim, P.white, 'left', 'anchor', 700);
+  ink(g, '按插入顺序打包', rx0 + 292, 184, 22, a * topIn * topDim, P.gloss, 'left', 'gloss');
+
+  // Quiet row baseline rails (main: true)
+  for (let r = 0; r < 2; r++) {
+    const ry = r === 0 ? topY1 : topY2;
+    g.line([rx0, ry + rowH + 2, rx1, ry + rowH + 2], P.axis, 1.2, a * topIn * topDim * 0.55, false, true);
+    mono(g, `Row ${r + 1}`, rx0 - 18, ry + rowH / 2, 21, a * topIn * topDim, P.gloss, 'right');
+  }
+
+  const insRow1: PackSeg[] = [
+    {u0: 0, len: 3, label: 'P0..P2', color: P.cyan},
+    {u0: 3, len: 2, label: 'B1..B2', color: P.green},
+    {u0: 5, len: 2, label: 'P0..P1', color: P.cyan, dup: true},
+    {u0: 7, len: 3, label: 'C1..C3', color: P.purple},
+  ];
+  const insRow2: PackSeg[] = [
+    {u0: 0, len: 3, label: 'P0..P2', color: P.cyan, dup: true},
+    {u0: 3, len: 4, label: 'A1..A4', color: P.gold},
+    {u0: 7, len: 3, label: 'P0..P1,C1', color: P.cyan, dup: true},
+    {u0: 10, len: 2, label: 'D1..D2', color: P.orange},
+  ];
+
+  const drawPackSeg = (seg: PackSeg, ry: number, enterT: number, trackA: number, dupT: number, slideFromX = 0) => {
+    const sa = a * enterT * trackA;
+    if (sa <= 0.004) return;
+    const x = rx0 + seg.u0 * unitW + 2 + mix(slideFromX, 0, enterT);
+    const w = seg.len * unitW - 4;
+    if (seg.dup && dupT > 0.005) {
+      matteMorph(g, [x, ry, w, rowH], seg.color, P.coral, dupT, sa, {fillA: 0.84, st: 1.3, main: true});
+    } else {
+      matteRect(g, [x, ry, w, rowH], seg.color, sa, {fillA: 0.84, st: 1.3, main: true});
+    }
+    mono(g, seg.label, x + w / 2, ry + rowH / 2, 21, sa, P.bg);
+    if (seg.dup && dupT > 0.005) {
+      surroundRect(g, [x - 3, ry - 3, w + 6, rowH + 6], P.coral, sa * dupT, {st: 1.8});
+    }
+  };
+
+  insRow1.forEach((s, i) => drawPackSeg(s, topY1, ramp(f, 520 + i * 55, 34), topDim, dupSpot, 80));
+  insRow2.forEach((s, i) => drawPackSeg(s, topY2, ramp(f, 640 + i * 55, 34), topDim, dupSpot, 80));
+
+  // Duplication callout on right of top track
+  const dupNoteA = a * ramp(f, 900, 35) * topDim;
+  if (dupNoteA > 0.004) {
+    ink(g, '3× Duplicated', rx1 + 22, topY1 + 52, 22, dupNoteA, P.coral, 'left', 'anchor', 700);
+    ink(g, '深前缀跨行复制', rx1 + 22, topY1 + 84, 20, dupNoteA, P.gloss, 'left', 'gloss');
+  }
+
+  // ── BOTTOM TRACK: Main-Path-First Packing (y = 480..630) ──
+  const botY1 = 482;
+  const botY2 = 564;
+  ink(g, 'Main-Path-First Packing', rx0, 454, 24, a * topIn * botVis, P.green, 'left', 'anchor', 700);
+  ink(g, '主路径优先打包', rx0 + 300, 454, 22, a * topIn * botVis, P.gloss, 'left', 'gloss');
+
+  // Empty capacity-M rails visible from start (guarantees balanced vertical extent at stableFrames[0]=1094)
+  for (let r = 0; r < 2; r++) {
+    const ry = r === 0 ? botY1 : botY2;
+    g.line([rx0, ry + rowH + 2, rx1, ry + rowH + 2], P.axis, 1.2, a * topIn * botVis * 0.65, false, true);
+    mono(g, `Row ${r + 1}`, rx0 - 18, ry + rowH / 2, 21, a * topIn * botVis, P.gloss, 'right');
+  }
+
+  // Main trunk slides intact onto Row 1 first (f = 1310..1460)
+  const trunkT = span(f, 1310, 1455);
+  const sib1T = span(f, 1495, 1595);
+  const sib2T = span(f, 1580, 1715);
+
+  const mpfRow1: readonly [PackSeg, number][] = [
+    [{u0: 0, len: 3, label: 'P0..P2', color: P.cyan}, trunkT],
+    [{u0: 3, len: 4, label: 'A1..A4 (Longest Trunk)', color: P.gold}, trunkT],
+    [{u0: 7, len: 2, label: 'B1..B2', color: P.green}, sib1T],
+  ];
+  const mpfRow2: readonly [PackSeg, number][] = [
+    [{u0: 0, len: 2, label: 'P0..P1', color: P.cyan}, sib2T],
+    [{u0: 2, len: 3, label: 'C1..C3', color: P.purple}, sib2T],
+    [{u0: 5, len: 2, label: 'D1..D2', color: P.orange}, sib2T],
+  ];
+
+  for (const [seg, t] of mpfRow1) drawPackSeg(seg, botY1, t, 1, 0, -110);
+  for (const [seg, t] of mpfRow2) drawPackSeg(seg, botY2, t, 1, 0, -90);
+
+  // Subtle green bracket highlighting the longest intact trunk on Row 1
+  const trunkBraceA = a * span(f, 1440, 1510);
+  if (trunkBraceA > 0.004) {
+    surroundRect(g, [rx0 - 2, botY1 - 4, 7 * unitW + 4, rowH + 8], P.gold, trunkBraceA * 0.85, {st: 1.6});
+  }
+
+  // Zero-duplication readout on right of bottom track
+  const zeroA = a * span(f, 1660, 1760);
+  if (zeroA > 0.004) {
+    ink(g, '0× Deep Dup', rx1 + 22, botY1 + 52, 22, zeroA, P.green, 'left', 'anchor', 700);
+    ink(g, '消除深前缀复制', rx1 + 22, botY1 + 84, 20, zeroA, P.gloss, 'left', 'gloss');
+  }
+
+  // Quiet saved-compute empty slack indicator on Row 2
+  const slackA = a * span(f, 1700, 1790);
+  if (slackA > 0.004) {
+    g.rect([rx0 + 7 * unitW + 4, botY2 + 4, 5 * unitW - 8, rowH - 8], P.green, 1.3, slackA * 0.65, false, true);
+    ink(g, 'Reclaimed Capacity · 释放算力', rx0 + 9.5 * unitW, botY2 + rowH / 2, 20, slackA, P.green);
+  }
+
+  // ── Quiet bottom companion icons (NO boxes, floating cleanly at y = 740..845) ──
+  const idxA = a * ramp(f, 1830, 35);
+  if (idxA > 0.004) {
+    // Miniature matte tree-aware indexer glyph
+    const ix = 390;
+    const iy = 785;
+    g.line([ix - 48, iy, ix - 16, iy - 18], P.cyan, 1.6, idxA);
+    g.line([ix - 48, iy, ix - 16, iy + 18], P.cyan, 1.6, idxA);
+    g.dot(ix - 48, iy, 5.5, P.cyan, idxA);
+    g.dot(ix - 16, iy - 18, 5.5, P.gold, idxA);
+    g.dot(ix - 16, iy + 18, 5.5, P.green, idxA);
+    ink(g, 'Tree-Aware MSA2 Indexer', ix + 10, iy - 12, 22, idxA, P.white, 'left', 'anchor', 700);
+    ink(g, '树感知 MSA2 索引器', ix + 10, iy + 18, 20, idxA, P.gloss, 'left', 'gloss');
+  }
+
+  const cpA = a * ramp(f, 1935, 35);
+  if (cpA > 0.004) {
+    // 4 equal-height matte cyan balance bars
+    const cx = 1230;
+    const cy = 785;
+    for (let k = 0; k < 4; k++) {
+      matteRect(g, [cx - 72 + k * 14, cy - 16, 10, 32], P.cyan, cpA, {fillA: 0.85, line: P.white, st: 0.9, main: false});
+    }
+    ink(g, 'Scan-Balanced CP', cx + 4, cy - 12, 22, cpA, P.white, 'left', 'anchor', 700);
+    ink(g, '扫描工作量均衡切分', cx + 4, cy + 18, 20, cpA, P.gloss, 'left', 'gloss');
+  }
+
+  const zeroApproxA = a * ramp(f, 2170, 35);
+  if (zeroApproxA > 0.004) {
+    tex(g, `${col(P.green, '\\Delta\\mathcal{L} = 0')}`, 955, 785, 28, {a: zeroApproxA});
+  }
+
+  cite(g, 'Fig 25b', 1800, 862, a * ramp(f, 450, 40));
+}
+
+// ── Scene 3: Rollout-Driven EPLB Three Stages (Fig 26, 2331f, stableFrames: [1092, 1981]) ──
 export function rolloutDrivenEplb(g: Stage, b: Clock) {
   const f = b.frame;
-  const skel = ramp(f, -6, 26);
-  const heatA = ramp(f, 300, 34);
-  const n1Write = ramp(f, 456, 44);
-  const s1A = ramp(f, 650, 34);
-  const shufFlow = span(f, 740, 920);
-  const s2A = ramp(f, 940, 34);
-  const dupFlow = span(f, 1060, 1280);
-  const s3A = ramp(f, 1390, 34);
-  const nWrite = ramp(f, 1410, 44);
-  const flatT = span(f, 1440, 1620);
-  const m1A = ramp(f, 1690, 32);
-  const m2A = ramp(f, 1835, 32);
-  const m3A = ramp(f, 1990, 32);
+  const end = b.row.frames;
+  const a = b.intro(0.45) * down(f, end, 26);
+  if (a <= 0.002) return;
 
-  header(g, 'Fig 26 · Rollout-Driven EPLB', '采样路由统计驱动三级专家均衡', skel);
+  // Word frames: 468 "step n minus 1", 798 "Expert Shuffle", 1026 "intra-node",
+  // 1086 "Duplication", 1242 "zero resident", 1548 "replica placement",
+  // 1782 "15 percent", 1926 "18 percent", 2106 "6 percent"
+  const shufT = span(f, 770, 940);
+  const dupT = span(f, 1030, 1290);
+  const statT = span(f, 1465, 1645);
 
-  // ── Top Source Strip: Exact Per-Token MoE Routing Heatmap (y = 114..236) ───
-  glassBox(g, [140, 114, 1640, 122], P.lightCyan, skel, {fillA: 0.16, glow: 4 * heatA, st: 1.7});
-  ink(g, 'Exact Per-Token MoE Routing Stats', 172, 148, 24, skel, P.white, 'left', 'anchor', 700);
-  tex(g, `\\text{Rollout Iter } ${col(P.gold, 'n - 1')}`, 172, 196, 26, {
-    a: ramp(f, 430, 26),
-    write: n1Write,
-    align: 'left',
-  });
+  // Top centered feedback equation (floating cleanly on #000000)
+  tex(
+    g,
+    `${col(P.coral, '\\text{Rollout}_{n-1}')}\\;\\xrightarrow{\\;${col(P.cyan, '\\text{EPLB}')}\\;}\\;${col(P.blue, '\\text{Train}_{n-1}')}\\;\\longrightarrow\\;${col(P.green, '\\text{Rollout}_{n}')}`,
+    960,
+    84,
+    30,
+    {a},
+  );
 
-  // 16-expert heatmap bar with 3 glowing hot-spot experts (indices 3, 9, 13)
-  const hotSet = new Set([3, 9, 13]);
-  intervals(g, [615, 138, 1130, 48], 16, Math.max(skel * 0.45, heatA), {
-    c1: P.blue,
-    c2: P.cyan,
-    hi1: P.coral,
-    hi2: P.orange,
-    base: 0.34,
-    lit: i => (hotSet.has(i) ? heatA * 0.96 : 0),
-    glow: 12,
-  });
-  ink(g, '16 MoE Expert Loads · Red = Skewed Hot Experts (热点专家过载)', 1180, 212, 20, Math.max(skel * 0.5, heatA), P.gloss);
+  // ── Left Hero: 16-Expert Living Load Histogram (x: 130..1130 -> 52.1% width, y: 220..700 -> 53.9% height) ──
+  const gx0 = 140;
+  const gx1 = 1140;
+  const gyTop = 230;
+  const gyBot = 680;
+  const gH = gyBot - gyTop;
+  const chartIn = ramp(f, 90, 36);
 
-  // ── 3 Coordinated Stage Cards (y = 286..654) ───────────────────────────────
-  const CW = 524;
-  const CH = 368;
-  const CY = 286;
-  const CX = [140, 698, 1256] as const;
+  // Quiet horizontal gridlines directly on pure black
+  const gridFracs = [0, 0.25, 0.5, 0.75, 1.0];
+  hGrid(
+    g,
+    gx0,
+    gx1,
+    gridFracs.map(v => gyBot - v * gH),
+    a * chartIn,
+    {alpha: 0.26},
+  );
+  // Crisp axes
+  g.line([gx0, gyBot, gx1, gyBot], P.white, 1.4, a * chartIn * 0.8, false, true);
+  g.line([gx0, gyTop, gx0, gyBot], P.white, 1.4, a * chartIn * 0.8, false, true);
+  ink(g, '100%', gx0 - 14, gyTop, 20, a * chartIn * 0.7, P.gloss, 'right', 'number');
+  ink(g, '50%', gx0 - 14, gyBot - gH * 0.5, 20, a * chartIn * 0.7, P.gloss, 'right', 'number');
+  ink(g, '0%', gx0 - 14, gyBot, 20, a * chartIn * 0.7, P.gloss, 'right', 'number');
 
-  // Connecting feed arrows from top routing strip into all 3 cards
-  CX.forEach((cx, i) => {
-    const a = i === 0 ? s1A : i === 1 ? s2A : s3A;
-    const c = i === 0 ? P.cyan : i === 1 ? P.gold : P.green;
-    const p = bezPts([cx + CW / 2, 236], [cx + CW / 2, 260], [cx + CW / 2, 262], [cx + CW / 2, CY - 4], 16);
-    g.path(p, c, 2.6, Math.max(skel * 0.25, a), true, false, 6 * a);
-    stream(g, f, 660 + i * 320, p, 42, 1, c, a, 5.5);
-  });
+  // Target balanced mean hairline
+  const meanY = gyBot - 0.48 * gH;
+  g.line([gx0, meanY, gx1, meanY], P.gold, 1.4, a * chartIn * 0.75, false, false, true);
+  ink(g, 'Balanced Mean', gx1 - 6, meanY - 16, 20, a * chartIn * 0.85, P.gold, 'right', 'gloss');
 
-  // Card (1): Mini-Batch Cross-Node Expert Shuffle
-  const a1 = Math.max(skel * 0.3, s1A);
-  glassBox(g, [CX[0], CY, CW, CH], P.cyan, a1, {fillA: 0.18, glow: 6 * s1A, st: 1.8});
-  ink(g, '(1) Cross-Node Expert Shuffle', CX[0] + CW / 2, CY + 36, 24, a1, P.cyan, 'center', 'anchor', 700);
-  ink(g, '小批次跨节点专家重排', CX[0] + CW / 2, CY + 68, 20, a1, P.gloss);
+  // Vertical dashed node boundary separating Node 0 (slots 0..7) and Node 1 (slots 8..15)
+  const midX = (gx0 + gx1) * 0.5;
+  g.line([midX, gyTop - 22, midX, gyBot + 16], P.axis, 1.4, a * chartIn * 0.75, false, false, true);
+  ink(g, 'Node 0', (gx0 + midX) * 0.5, gyTop - 26, 22, a * chartIn, P.gloss);
+  ink(g, 'Node 1', (midX + gx1) * 0.5, gyTop - 26, 22, a * chartIn, P.gloss);
 
-  // Node A & Node B with paired [W + Opt] migration arc
-  glassBox(g, [CX[0] + 28, CY + 104, 196, 174], P.blue, a1, {fillA: 0.26, st: 1.5});
-  ink(g, 'Node A', CX[0] + 126, CY + 128, 20, a1, P.lightCyan, 'center', 'number', 700);
-  glassBox(g, [CX[0] + 300, CY + 104, 196, 174], P.blue, a1, {fillA: 0.26, st: 1.5});
-  ink(g, 'Node B', CX[0] + 398, CY + 128, 20, a1, P.lightCyan, 'center', 'number', 700);
+  // 16 experts: initial skewed loads (Node 0 overloaded, Node 1 underloaded)
+  const initLoads = [0.60, 0.94, 0.88, 0.50, 0.46, 0.82, 0.42, 0.38, 0.24, 0.28, 0.20, 0.34, 0.26, 0.30, 0.22, 0.28];
+  // Expert swap mapping during Cross-Node Shuffle: 2 <-> 10, 5 <-> 14
+  const slotAfterShuffle = [0, 1, 10, 3, 4, 14, 6, 7, 8, 9, 2, 11, 12, 13, 5, 15];
+  // Loads after Intra-Node Temp-Buffer Duplication (hot experts 1, 2, 5 split cleanly!)
+  const dupLoads = [0.54, 0.49, 0.46, 0.48, 0.46, 0.44, 0.45, 0.44, 0.42, 0.44, 0.42, 0.45, 0.43, 0.44, 0.42, 0.44];
+  // Final Step-n Static Resident Placement loads
+  const statLoads = [0.48, 0.49, 0.47, 0.48, 0.47, 0.48, 0.46, 0.47, 0.47, 0.48, 0.46, 0.48, 0.47, 0.47, 0.46, 0.48];
 
-  // Migrating paired block (Weights + Optimizer States)
-  const mx = mix(CX[0] + 54, CX[0] + 326, shufFlow);
-  const my = CY + 178 - Math.sin(Math.PI * shufFlow) * 34;
-  pill(g, [mx, my, 144, 64], P.cyan, 'W + Opt', a1, {sub: '权重与优化器', size: 20, subSize: 20, glow: 8 * s1A});
-  const arc1 = bezPts([CX[0] + 126, CY + 168], [CX[0] + 262, CY + 114], [CX[0] + 262, CY + 114], [CX[0] + 398, CY + 168], 24);
-  g.path(arc1, P.cyan, 2.4, s1A * 0.85, false, true, 5 * s1A);
-  pill(g, [CX[0] + 28, CY + 298, CW - 56, 48], P.lightCyan, 'Weights + Optimizer States Together', s1A, {size: 20, fillA: 0.28});
+  const slotStep = (gx1 - gx0 - 24) / 16;
+  const barW = slotStep - 10;
+  const slotX = (s: number) => gx0 + 14 + s * slotStep + (s >= 8 ? 6 : -4);
 
-  // Card (2): Per-Layer Intra-Node Expert Duplication
-  const a2 = Math.max(skel * 0.28, s2A);
-  glassBox(g, [CX[1], CY, CW, CH], P.gold, a2, {fillA: 0.18, glow: 6 * s2A, st: 1.8});
-  ink(g, '(2) Intra-Node Duplication', CX[1] + CW / 2, CY + 36, 24, a2, P.gold, 'center', 'anchor', 700);
-  ink(g, '逐层节点内临时缓冲复制', CX[1] + CW / 2, CY + 68, 20, a2, P.gloss);
+  for (let i = 0; i < 16; i++) {
+    const isHot = i === 1 || i === 2 || i === 5;
+    const isSwapped = i === 2 || i === 5 || i === 10 || i === 14;
+    const x0 = slotX(i);
+    const x1 = slotX(slotAfterShuffle[i]);
+    // Smooth parabolic arc lift only for swapped bars (visual clarity, stays well inside y bounds)
+    const cx = mix(x0, x1, shufT);
 
-  // 4 intra-node GPUs + shared Reused Temp Buffer below
-  for (let k = 0; k < 4; k++) {
-    const gx = CX[1] + 30 + k * 120;
-    const isHot = k === 0;
-    const isDupTarget = k === 2 || k === 3;
-    const colG = isHot ? P.coral : isDupTarget ? P.gold : P.blue;
-    glassBox(g, [gx, CY + 106, 102, 92], colG, a2, {fillA: 0.34, glow: isHot || isDupTarget ? 6 * dupFlow : 0, st: 1.5});
-    ink(g, `GPU ${k}`, gx + 51, CY + 132, 20, a2, P.white, 'center', 'number', 700);
-    ink(g, isHot ? 'Hot E' : isDupTarget ? 'E Copy' : 'Norm', gx + 51, CY + 170, 20, a2, isHot ? P.coral : isDupTarget ? P.gold : P.gloss, 'center', 'anchor', 700);
+    const hInit = initLoads[i];
+    const hAfterDup = mix(hInit, dupLoads[i], dupT);
+    const hNow = mix(hAfterDup, statLoads[i], statT);
+    const bh = hNow * gH * ramp(f, 130 + i * 14, 30);
+    const by = gyBot - bh;
+
+    const baseCol = isHot ? P.coral : i < 8 ? P.blue : P.lightCyan;
+    const midCol = isHot ? P.cyan : baseCol;
+
+    // Smooth two-phase color transition: baseCol -> midCol (on dupT) -> P.green (on statT)
+    if (statT > 0.005) {
+      matteMorph(g, [cx, by, barW, bh], midCol, P.green, statT, a * chartIn, {fillA: 0.84, st: 1.2, main: true});
+    } else if (dupT > 0.005 && isHot) {
+      matteMorph(g, [cx, by, barW, bh], baseCol, midCol, dupT, a * chartIn, {fillA: 0.84, st: 1.2, main: true});
+    } else {
+      matteRect(g, [cx, by, barW, bh], baseCol, a * chartIn, {fillA: 0.84, st: 1.2, main: true});
+    }
+
+    // During Temp-Buffer Duplication, draw crisp dashed temp-buffer replica outline above split hot bar
+    if (isHot && dupT > 0.01 && statT < 0.99) {
+      const ghostA = a * dupT * (1 - statT);
+      const ghostH = (hInit - dupLoads[i]) * gH;
+      g.rect([cx, by - ghostH, barW, ghostH], P.cyan, 1.3, ghostA * 0.72, false, true);
+    }
+
+    // Subtle bar index along bottom
+    if (i % 2 === 0 || isHot) {
+      mono(g, `E${i}`, cx + barW / 2, gyBot + 20, 20, a * chartIn * (isSwapped ? mix(0.75, 0.45, Math.sin(shufT * Math.PI)) : 0.75), P.gloss);
+    }
   }
-  // Reused temporary buffer bar
-  pill(g, [CX[1] + 30, CY + 216, CW - 60, 62], P.gold, 'Reused Per-Layer Temp Buffer', s2A, {
-    sub: '逐层复用临时缓冲区 · 用完即释',
-    size: 20,
-    subSize: 20,
-    glow: 8 * dupFlow,
-  });
-  pill(g, [CX[1] + 28, CY + 298, CW - 56, 48], P.green, '0 Resident Param / Opt Memory', s2A, {size: 20, fillA: 0.32});
 
-  // Card (3): Static Resident Replica Placement (Iter n Rollout)
-  const a3 = Math.max(skel * 0.25, s3A);
-  glassBox(g, [CX[2], CY, CW, CH], P.green, a3, {fillA: 0.18, glow: 6 * s3A, st: 1.8});
-  ink(g, '(3) Static Resident Placement', CX[2] + CW / 2, CY + 36, 24, a3, P.green, 'center', 'anchor', 700);
-  tex(g, `\\text{Iter } ${col(P.green, 'n')} \\text{ Rollout Replicas}`, CX[2] + CW / 2, CY + 70, 22, {
-    a: s3A,
-    write: nWrite,
+  // Curved Shuffle swap arcs above the histogram during Cross-Node Shuffle
+  const swapArcA = a * spotWin(f, 755, 815, 960, 1025);
+  if (swapArcA > 0.004) {
+    const pA: XY = [slotX(2) + barW / 2, gyTop + 18];
+    const pB: XY = [slotX(10) + barW / 2, gyTop + 18];
+    g.bezier(pA, [pA[0], gyTop - 58], [pB[0], gyTop - 58], pB, P.gold, {st: 2.2, a: swapArcA, arrow: true});
+    ink(g, 'W + Optimizer States', (pA[0] + pB[0]) / 2, gyTop - 54, 21, swapArcA, P.gold, 'center', 'anchor', 700);
+  }
+
+  // Zero-resident-memory annotation during Temp-Buffer Duplication
+  const dupNoteA = a * spotWin(f, 1040, 1110, 1410, 1475);
+  if (dupNoteA > 0.004) {
+    ink(g, 'Temp-Buffer Replica · 0 Resident Mem', midX, gyTop + 34, 22, dupNoteA, P.cyan, 'center', 'anchor', 700);
+    ink(g, '复用逐层临时缓冲 · 零常驻显存开销', midX, gyTop + 64, 20, dupNoteA, P.gloss);
+  }
+
+  // 3 Minimalist phase ticks below histogram (ZERO "Stage 1/2/3" text!)
+  const phases: readonly [string, string, Ink, number][] = [
+    ['Cross-Node Shuffle', '跨节点迁移', P.gold, spotWin(f, 740, 800, 990, 1040)],
+    ['Temp-Buffer Dup', '零常驻复制', P.cyan, spotWin(f, 1005, 1065, 1425, 1475)],
+    ['Static EPLB', '静态驻留部署', P.green, ramp(f, 1455, 35)],
+  ];
+  phases.forEach(([en, zh, colP, active], idx) => {
+    const px = 290 + idx * 345;
+    const py = 768;
+    const pa = a * ramp(f, 580 + idx * 40, 30) * dimTo(active, 0.34);
+    g.dot(px - 108, py, 6, colP, pa);
+    ink(g, en, px - 92, py - 10, 22, pa, colP, 'left', 'anchor', 700);
+    ink(g, zh, px - 92, py + 18, 20, pa, P.gloss, 'left', 'gloss');
   });
 
-  // Animated load bars flattening from skewed [1.0, 0.35, 0.88, 0.32] -> uniform [0.64, 0.64, 0.64, 0.64]
-  const rawLoads = [1.0, 0.36, 0.9, 0.34];
-  const baseY = CY + 266;
-  const maxH = 142;
-  g.line([CX[2] + 34, baseY, CX[2] + CW - 34, baseY], P.white, 1.8, a3 * 0.8);
-  g.line([CX[2] + 34, baseY - 0.65 * maxH, CX[2] + CW - 34, baseY - 0.65 * maxH], P.green, 1.5, a3 * 0.75, false, false, true);
-  rawLoads.forEach((lv, k) => {
-    const cur = mix(lv, 0.65, flatT);
-    const bh = cur * maxH;
-    const bx = CX[2] + 54 + k * 112;
-    const by = baseY - bh;
-    glassMorph(g, [bx, by, 76, bh], P.coral, P.green, flatT, a3, {fillA: 0.44, glow0: 4, glow1: 8, st: 1.6});
-    ink(g, `R${k}`, bx + 38, baseY + 18, 20, a3, P.gloss, 'center', 'number');
+  // ── Right Hero: 3 Crisp Matte Measured Gain Bars (x: 1245..1765) ──
+  const bx0 = 1265;
+  const maxBarW = 370;
+  const gains: readonly [string, string, number, string, Ink, number][] = [
+    ['Train Efficiency', '训练效率', 15, '~15%', P.cyan, 1745],
+    ['Rollout Decode', '采样解码', 18, '+18%', P.green, 1885],
+    ['Rollout Prefill', '小 EP 预填充', 6, '+6%', P.gold, 2065],
+  ];
+  const rightAxisA = a * ramp(f, 1700, 35);
+  if (rightAxisA > 0.004) {
+    g.line([bx0, 270, bx0, 680], P.axis, 1.4, rightAxisA * 0.85, false, true);
+  }
+  gains.forEach(([en, zh, val, numStr, colG, tStart], idx) => {
+    const gt = span(f, tStart, tStart + 65);
+    if (gt <= 0.004) return;
+    const gy = 305 + idx * 135;
+    const bw = (val / 20) * maxBarW * gt;
+    matteRect(g, [bx0 + 2, gy, bw, 46], colG, a * gt, {fillA: 0.86, line: P.white, st: 1.25, main: true});
+    ink(g, numStr, bx0 + bw + 18, gy + 22, 34, a * gt, colG, 'left', 'number', 700);
+    ink(g, en, bx0 + 6, gy - 22, 22, a * gt, P.white, 'left', 'anchor', 700);
+    ink(g, zh, bx0 + 206, gy - 22, 20, a * gt, P.gloss, 'left', 'gloss');
   });
-  pill(g, [CX[2] + 28, CY + 298, CW - 56, 48], P.green, 'Balanced Static Replicas · 均衡常驻', s3A, {size: 20, fillA: 0.32});
 
-  // ── Bottom 3 Glowing Measured Gain Tiles (y = 696..844) ────────────────────
-  metricTile(g, [140, 696, 524, 148], '~15%', 'Training Efficiency', '训练端整体效率提升', P.cyan, m1A, 10);
-  metricTile(g, [698, 696, 524, 148], '+18%', 'Rollout Decode Throughput', '采样解码吞吐跃升', P.green, m2A, 12);
-  metricTile(g, [1256, 696, 524, 148], '+6%', 'Rollout Prefill (Small-EP)', '小专家并行预填充增益', P.lightCyan, m3A, 10);
+  // Subtle matte data pulse from histogram into gain axis once gains unlock
+  if (f >= 1740) {
+    matteStream(g, f, 1740, hPath([gx1 + 12, meanY], [bx0 - 12, meanY], 20), 85, 2, P.green, a * ramp(f, 1740, 30) * 0.85, 4.8);
+  }
+
+  cite(g, 'Fig 26', 1800, 862, a * ramp(f, 180, 40));
 }

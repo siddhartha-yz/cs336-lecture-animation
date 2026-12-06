@@ -1,13 +1,6 @@
-// Act 4 · Forge Post-Training Infra Part 1 (12 scenes, 26,772f including 180f question hold).
+// Forge Post-Training Infra (Part 1) — 12 scenes in pure 3Blue1Brown matte vector aesthetic.
 import {Clock, Stage} from '../../stage';
 import {forgeArchitectureFig20, iterationTimelineFig21, threeChallenges} from './arch';
-import {
-  fastLaneSemiAsync,
-  inplaceHotSwitch,
-  openVsClosedQuestion,
-  predictiveSchedulingFig22,
-  windowedFifoDilemma,
-} from './scheduling';
 import {
   bidirectionalCooptBridge,
   checkpointServicePlane,
@@ -15,6 +8,13 @@ import {
   mopd40ExpertsFig23,
 } from './experts';
 import type {Draw} from './kit';
+import {
+  fastLaneSemiAsync,
+  inplaceHotSwitch,
+  openVsClosedQuestion,
+  predictiveSchedulingFig22,
+  windowedFifoDilemma,
+} from './scheduling';
 
 const scenes: Record<string, Draw> = {
   three_rl_infra_challenges: threeChallenges,
