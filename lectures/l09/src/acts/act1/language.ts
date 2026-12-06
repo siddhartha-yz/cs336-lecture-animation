@@ -99,7 +99,7 @@ export function translation(g:Stage,b:Clock) {
     text(g,value,x,536,36,three*color,'left',ink,'formula');
   }
   text(g,'Pow4',226,613,34,four,'left',P.purple);
-  text(g,'y = c − (−ax + b)⁻ᵅ',379,613,36,four,'left',P.white,'formula');
+  g.tex('y = c - (-ax + b)^{-\\alpha}',379,613,34,'formula',{a:four,align:'left',color:P.white,write:appear(b,'four',42)});
   const terms=[
     {symbol:'c',ink:P.green,key:'c'},{symbol:'a',ink:P.cyan,key:'a'},
     {symbol:'α',ink:P.gold,key:'alpha'},{symbol:'b',ink:P.purple,key:'shift'},

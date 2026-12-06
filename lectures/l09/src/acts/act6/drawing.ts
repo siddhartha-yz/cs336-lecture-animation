@@ -85,8 +85,6 @@ export function through(pts:readonly XY[]) {
 }
 // In Nᵅ and Dᵝ the base and exponent have fixed baselines in both rendering engines.
 export function fraction(g:Stage,x:number,y:number,top:string,base:string,exponent:string,c:Ink,a:number) {
-  ink(g,top,x,y-45,41,a,'center',c);
-  g.line([x-45,y,x+45,y],c,2.6,a);
-  ink(g,base,x-12,y+47,38,a,'center',c);
-  ink(g,exponent,x+32,y+31,22,a,'center',c);
+  const expTex = exponent.replace(/α/g,'\\alpha').replace(/β/g,'\\beta');
+  g.tex(`\\frac{${top}}{${base}^{${expTex}}}`,x,y,38,'formula',{a,color:c});
 }

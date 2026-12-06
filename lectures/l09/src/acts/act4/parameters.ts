@@ -81,9 +81,9 @@ export function embeddings(g: Stage, b: Clock) {
 }
 
 const segments = [
-  { x: 206, w: 605, ink: P.cyan, name: 'Non-Embedding Body', symbol: 'N_body' },
-  { x: 831, w: 355, ink: P.purple, name: 'Input Embedding Table', symbol: 'V × d' },
-  { x: 1206, w: 505, ink: P.gold, name: 'Output Unembedding Projection', symbol: 'd × V' },
+  { x: 206, w: 605, ink: P.cyan, name: 'Non-Embedding Body', symbol: 'N_{\\text{body}}' },
+  { x: 831, w: 355, ink: P.purple, name: 'Input Embedding Table', symbol: 'V \\times d' },
+  { x: 1206, w: 505, ink: P.gold, name: 'Output Unembedding Projection', symbol: 'd \\times V' },
 ];
 export function ledger(g: Stage, b: Clock) {
   const a = on(b, 'open'), body = on(b, 'predict'), remind = on(b, 'keep'), output = on(b, 'output');
@@ -104,7 +104,7 @@ export function ledger(g: Stage, b: Clock) {
     // and output, so this diagram does not add two tied matrices as storage.
     g.glass([s.x, 202, s.w, 137], s.ink, a);
     label(g, s.name, s.x + s.w / 2, 238, 29, active);
-    label(g, s.symbol, s.x + 38, 297, 27, active, 'left');
+    g.tex(s.symbol, s.x + 38, 297, 27, 'formula', {color: P.white, a: active, align: 'left'});
     // In the input vocabulary table a token gathers one row. The output
     // projection produces a logit for every vocabulary column.
     const x0 = s.x + s.w - 166;

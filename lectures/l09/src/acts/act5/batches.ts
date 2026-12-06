@@ -1,5 +1,6 @@
 import {Clock, Stage, P, type Point, on, span, before, phase, mix, ink, ring, point,
   star, arrow, ruler, curve} from './geometry';
+import {texWithGloss} from '../../instruments';
 
 export function dial(g:Stage,x:number,y:number,angle:number,a:number){
   ring(g,x,y,80,P.gold,a,3.7);
@@ -154,6 +155,6 @@ export function question(g:Stage,b:Clock){
   g.path([[937,728],[959,682],[982,728],[937,728]],P.gold,3,start,true);
   for(const [x,y] of [[698,670-lift],[1220,670+lift]]){ring(g,x,y,8,P.gold,start);}
   ink(g,'?',959,609,50,last,'center',P.gold,'question');
-  ink(g,'Operational Bcrit = ?',960,764,32,on(b,'operational'),'center',P.gold,'question');
-  ink(g,'兼顾双成本的定义？ · Operational B_crit?',237,126,31,last,'left');
+  g.tex('\\text{Operational } B_{\\text{crit}} = ?',960,764,31,'question',{a:on(b,'operational'),color:P.gold});
+  texWithGloss(g,'兼顾双成本的定义？ ·','\\text{Operational } B_{\\text{crit}}\\,?',237,126,30,{align:'left',glossColor:P.white,texColor:P.white,a:last});
 }

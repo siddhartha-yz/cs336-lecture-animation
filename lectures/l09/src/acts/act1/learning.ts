@@ -105,7 +105,7 @@ const threshold=[.15,.32,.46,.67,.85];
 function labeledSamples(g:Stage,b:Clock) {
   const a=appear(b,'opening',18), model=appear(b,'model'), unseen=appear(b,'unseen');
   const selected=appear(b,'best'), samples=travel(b,'sample','grows');
-  text(g,'H = {h₁, h₂, …, hₖ}',225,171,43,appear(b,'math'),'left',P.white,'formula');
+  g.tex('\\mathcal{H} = \\{h_1, h_2, \\dots, h_k\\}',225,171,40,'formula',{a:appear(b,'math'),align:'left',color:P.white});
   const boxes=['h₁','h₂','h₃','h₄','hₖ'];
   boxes.forEach((name,j)=>{
     const left=232+j*122;
@@ -261,7 +261,7 @@ export function bellLabs(g:Stage,b:Clock) {
   g.rect([fx-41,yTop+34,82,y0-yTop-65],P.coral,2+appear(b,'full'),cost,true,true);
   ring(g,fx,fy,14,P.gold,appear(b,'target'));
   text(g,'Full Dataset (Expensive)',1688,204,26,cost,'right');
-  text(g,'e(n) = e∞ + a · n⁻ᵅ',1695,135,36,fit,'right',P.white,'formula');
+  g.tex('e(n) = e_\\infty + a \\cdot n^{-\\alpha}',1695,135,34,'formula',{a:fit,align:'right',color:P.white,write:appear(b,'fit',44)});
   const floor=appear(b,'floor');
   g.line([x0+25,yy(.0255),fx+18,yy(.0255)],P.gold,1.9,floor,false,true,true);
   text(g,'渐近误差底线 · Asymptotic Floor e∞',x1+25,798,29,floor,'right');

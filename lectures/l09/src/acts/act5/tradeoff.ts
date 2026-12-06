@@ -1,5 +1,6 @@
 import {Clock, Stage, P, type Point, mix, clamp, on, span, before, phase, point, ring, axes,
   arrow, curve, stroke, ink, cite} from './geometry';
+import {texWithGloss} from '../../instruments';
 import {runs,errors,eMin,sMin,web} from './measurements';
 
 const costX=(steps:number,left:number)=>left+603*Math.log2(steps/.71)/Math.log2(9/.71);
@@ -14,7 +15,8 @@ function limits(g:Stage,left:number,s:number,e:number){
   g.line([x,698,x,248],P.axis,2,s,false,true,true);
   g.line([left,y,left+625,y],P.axis,2,e,false,true,true);
   ring(g,x,698,6,P.cyan,s);ring(g,left,y,6,P.green,e);
-  ink(g,'Sₘᵢₙ',x,746,24,s);ink(g,'Eₘᵢₙ',left+623,y+32,24,e,'right');
+  g.tex('S_{\\min}',x,746,24,'formula',{a:s,color:P.white});
+  g.tex('E_{\\min}',left+623,y+32,24,'formula',{a:e,align:'right',color:P.white});
 }
 const costPoint=(i:number,left:number):Point=>[costX(runs[i].hit/sMin,left),costY(runs[i].examples/eMin)];
 const indexLabels=['B₁','B₂','B₃','B₄','B₅'];
@@ -70,7 +72,7 @@ export function hitting(g:Stage,b:Clock){
   ink(g,'Huge B',left+187,746,23,s,'left');
   ink(g,'Tiny B',left+477,costY(1)+32,23,e,'right');
   ink(g,'McCandlish et al., 2018 · SVHN',1700,869,18,on(b,'measure'),'right',P.white,'source');
-  ink(g,'双渐近极限 S_min/E_min · Dual Asymptotes',1680,815,29,s,'right');
+  texWithGloss(g,'双渐近极限 ·','S_{\\min} / E_{\\min}',1680,815,28,{align:'right',glossColor:P.white,texColor:P.lightCyan,a:s});
 }
 
 function rulerForExcess(g:Stage,a:number){
@@ -95,32 +97,32 @@ export function hyperbola(g:Stage,b:Clock){
   g.line([sx,cy,cx,cy],P.gold,2,divide,false,true,true);
   g.line([cx,cy,cx,ey],P.gold,2,examples,false,true,true);
   ring(g,cx,cy,12,P.gold,divide,3.1);
-  ink(g,'(S / Sₘᵢₙ − 1)',1058,239,40,divide,'left');
-  ink(g,'× (E / Eₘᵢₙ − 1)',1058,310,40,examples,'left');
-  ink(g,'= 1',1589,310,45,product,'left',P.gold);
+  g.tex('\\left(\\frac{S}{S_{\\min}} - 1\\right)',1058,239,30,'formula',{a:divide,align:'left',color:P.white});
+  g.tex('\\times\\left(\\frac{E}{E_{\\min}} - 1\\right)',1058,314,30,'formula',{a:examples,align:'left',color:P.white});
+  g.tex('= 1',1589,314,42,'formula',{a:product,align:'left',color:P.gold});
   // Unit-height strips encode the *normalized* excesses on a common linear scale.
   // Their areas are equal at (2, 2), independently of the logarithmic plot axes.
   rulerForExcess(g,slide);
   const unit=77,ws=unit*(cursor-1),we=unit/(cursor-1);
-  ink(g,'S / Sₘᵢₙ − 1',1058,413,26,divide,'left');
-  ink(g,'E / Eₘᵢₙ − 1',1058,483,26,examples,'left');
+  g.tex('S / S_{\\min} - 1',1058,413,25,'formula',{a:divide,align:'left',color:P.white});
+  g.tex('E / E_{\\min} - 1',1058,483,25,'formula',{a:examples,align:'left',color:P.white});
   g.data([1267,397,ws,33],P.cyan,.84*divide);
   g.data([1267,467,we,33],P.purple,.84*examples);
   const double=on(b,'twiceS'),doubleE=on(b,'twiceE');
-  ink(g,'两倍步数两倍样本 · (2 S_min, 2 E_min)',233,815,29,double,'left');
-  ink(g,'Bcrit = E / S',1058,581,37,ratio,'left');
+  texWithGloss(g,'两倍步数两倍样本 ·','(2S_{\\min},\\; 2E_{\\min})',233,815,28,{align:'left',glossColor:P.white,texColor:P.gold,a:double});
+  g.tex('B_{\\text{crit}} = \\frac{E}{S}',1058,581,31,'formula',{a:ratio,align:'left',color:P.white});
   // Digits and variables occupy separate columns, so the cancellation strokes
   // cross just the two factors of 2. Retire that fraction before the quotient lands.
   const frac=ratio*before(b,'batch');
-  ink(g,'=',1311,581,35,ratio);
-  ink(g,'2',1374,546,32,frac);ink(g,'Eₘᵢₙ',1455,546,33,frac);
+  g.tex('=',1311,581,34,'formula',{a:ratio,color:P.white});
+  ink(g,'2',1374,546,32,frac);g.tex('E_{\\min}',1455,546,31,'formula',{a:frac,color:P.white});
   g.line([1348,581,1511,581],P.white,2.4,frac);
-  ink(g,'2',1374,617,32,frac);ink(g,'Sₘᵢₙ',1455,617,33,frac);
+  ink(g,'2',1374,617,32,frac);g.tex('S_{\\min}',1455,617,31,'formula',{a:frac,color:P.white});
   for(const yy of [546,617])g.line([1356,yy+16,1391,yy-16],P.coral,3.2,frac*cancel);
-  ink(g,'(2 Sₘᵢₙ, 2 Eₘᵢₙ)',1080,131,32,doubleE*before(b,'batch'),'left',P.gold);
-  ink(g,'Eₘᵢₙ / Sₘᵢₙ',1350,581,44,finish,'left',P.gold);
+  g.tex('(2S_{\\min},\\; 2E_{\\min})',1080,131,30,'formula',{a:doubleE*before(b,'batch'),align:'left',color:P.gold});
+  g.tex('\\frac{E_{\\min}}{S_{\\min}}',1350,581,36,'formula',{a:finish,align:'left',color:P.gold,write:on(b,'batch',40)});
   ink(g,'Examples / Update',1060,685,33,on(b,'numerator'),'left');
-  ink(g,'约去系数得临界批 · B_crit = E_min / S_min',1698,784,29,on(b,'crit'),'right');
+  texWithGloss(g,'约去系数得临界批 ·','B_{\\text{crit}} = E_{\\min} / S_{\\min}',1698,784,28,{align:'right',glossColor:P.white,texColor:P.gold,a:on(b,'crit')});
 }
 
 export function noiseScale(g:Stage,b:Clock){
@@ -143,10 +145,7 @@ export function noiseScale(g:Stage,b:Clock){
   arrow(g,origin,[gx,gy],P.cyan,mean,6.2);
   point(g,...origin,7,P.cyan,a);
   ink(g,'Mean Gradient g',239,524,27,mean,'left',P.cyan);
-  ink(g,'Bₙₒᵢₛₑ =',236,666,44,on(b,'proxy'),'left');
-  ink(g,'Tr(Σ)',579,616,45,cov,'center',P.orange);
-  g.line([474,668,681,668],P.white,2.5,on(b,'divide'),false,true);
-  ink(g,'‖g‖²',579,721,43,mean,'center',P.cyan);
+  g.tex(`B_{\\text{noise}} = \\frac{\\textcolor{${P.orange}}{\\operatorname{Tr}(\\Sigma)}}{\\textcolor{${P.cyan}}{\\|g\\|^2}}`,236,668,40,'formula',{a:on(b,'proxy'),align:'left',color:P.white,write:on(b,'divide',42)});
 
   const x0=1031,right=1678,top=223,base=704;
   axes(g,x0,base,right,top,a);
@@ -180,8 +179,7 @@ export function noiseScale(g:Stage,b:Clock){
   const cursor=333+324*clamp(sweep*8/7);
   g.line([781,cursor,861,cursor],P.green,4,on(b,'repeat'),false,true);
   curve(g,t=>{const l=10*.352**t;return [x(l),y(2.1e8*l**-4.8)];},P.gold,law,law,3.5,true);
-  ink(g,'Bcrit ≈ 2.1 × 10⁸ · L',1625,120,35,law,'right',P.gold);
-  ink(g,'−4.8',1627,98,23,law,'left',P.gold);
+  g.tex('B_{\\text{crit}} \\approx 2.1 \\times 10^8 \\cdot L^{-4.8}',1670,120,33,'formula',{a:law,align:'right',color:P.gold,write:on(b,'power',44)});
   ink(g,'目标越低批量越大 · Lower Loss → Larger B',238,813,30,on(b,'lower')*before(b,'climbs'),'left');
   ink(g,'WebText2 干净幂律 · Clean Power-Law Growth',237,813,30,on(b,'climbs'),'left');
   cite(g,'Kaplan et al., 2020 · WebText2',on(b,'web'));

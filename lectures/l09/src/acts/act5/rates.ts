@@ -92,7 +92,7 @@ export function trackRate(g:Stage,b:Clock){
     g.line([xx,740,xx+24,740],s.color,4,a*mix(.40,1,active[i]),false,true);
     ink(g,String(s.width),xx+43,740,24,a*mix(.70,1,active[i]),'left');
   });
-  ink(g,'ηₒₚₜ ∝ 1 / w',241,823,40,rule,'left',P.gold);
+  g.tex('\\eta_{\\text{opt}} \\propto \\frac{1}{w}',241,820,34,'formula',{a:rule,align:'left',color:P.gold,write:on(b,'rule',42)});
   ink(g,'预测旋钮落点外推 · Extrapolate LR Knob',1683,818,31,on(b,'extrapolate'),'right');
 }
 

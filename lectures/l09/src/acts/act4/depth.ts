@@ -99,10 +99,10 @@ export function aspect(g: Stage, b: Clock) {
     g.line([start + unit, y + 31, start + unit, y + 55], P.white, 2, setup);
   }
   bracket(g, box.left, box.right, 687, -15, P.gold, setup);
-  label(g, 'd′ / L′ = (s d) / (s L)', box.right, 755, 29, setup, 'right');
+  g.tex('\\frac{d\'}{L\'} = \\frac{s\\,d}{s\\,L}', box.right, 750, 24, 'formula', {color: P.white, a: setup, align: 'right'});
   axes(g, box, plotted);
-  label(g, 'ΔLoss', box.left, 149, 37, plotted, 'left');
-  label(g, 'Aspect Ratio (d_model / n_layer)', box.right, 781, 28, plotted, 'right');
+  g.tex('\\Delta\\,\\text{Loss}', box.left, 149, 34, 'formula', {color: P.white, a: plotted, align: 'left'});
+  g.tex('\\text{Aspect Ratio }\\left(d_{\\text{model}} / n_{\\text{layer}}\\right)', box.right, 781, 26, 'formula', {color: P.white, a: plotted, align: 'right'});
   for (const v of [10, 100, 1000]) xTick(g, px(v), box.bottom, String(v), plotted);
   for (const v of [0, 2, 4, 6, 8]) yTick(g, box.left, py(v), v + '%', plotted);
   label(g, 'Width / depth', 203, 113, 34, a * shape, 'left');
@@ -140,7 +140,7 @@ export function aspect(g: Stage, b: Clock) {
   const hData = headValley.map(([d, v]): Point => [258 + 108 * Math.log2(d / 16), 589 - 133 * v]);
   series(g, hData, P.green, head, between(b, 'head', 'confidence'));
   for (const v of [16, 64, 256]) xTick(g, 258 + 108 * Math.log2(v / 16), 627, String(v), head);
-  label(g, 'd_model / n_head', 710, 733, 27, head, 'right');
+  g.tex('d_{\\text{model}} / n_{\\text{head}}', 710, 733, 26, 'formula', {color: P.white, a: head, align: 'right'});
   anchor(g, b, '尺度不变宽深比 · Aspect Ratio (d / L)', 'invariant', 'fifty');
   anchor(g, b, '三档规模宽谷重合 · Broad Valleys (50M–1.5B)', 'fifty', 'hundred');
   anchor(g, b, '约百单位平缓最优 · ~100 Width/Layer Zone', 'hundred', undefined);

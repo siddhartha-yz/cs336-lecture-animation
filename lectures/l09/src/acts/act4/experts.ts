@@ -42,7 +42,7 @@ function router(g: Stage, route: Route, a: number, store: number, count: number,
     label(g, 'Expert ' + (i + 1), x, 495, 21, named);
   }
   bracket(g, bankX, jaw, 559, -11, P.green, store);
-  label(g, 'Active Parameters (N_active)', jaw + 31, 557, 26, store, 'left');
+  g.tex('\\text{Active Parameters } (N_{\\text{active}})', jaw + 31, 557, 25, 'formula', {color: P.white, a: store, align: 'left'});
   label(g, '2 per token', 956, 557, 24, store, 'right');
   for (let i = 0; i < 32; i++) {
     const visible = clamp(count - i), lit = activeWeight(i), x = bankX + pitch * i;
@@ -108,7 +108,7 @@ export function experts(g: Stage, b: Clock) {
   router(g, { gain: [lit, 0, 0], names: [lit, 0, 0], travel: [route, 0, 0], landed: [landed, 0, 0] },
     devices, store, count, open, devices, devices, open * until(b, 'experts', 24));
   label(g, 'Each token', 208, 133, 30, on(b, 'because'), 'left');
-  label(g, 'Total Parameters (N_total)', 208, 770, 26, devices, 'left');
+  g.tex('\\text{Total Parameters } (N_{\\text{total}})', 208, 770, 25, 'formula', {color: P.white, a: devices, align: 'left'});
   const counts = [['8 experts', devices * until(b, 'total')], ['16 experts', on(b, 'grow') * until(b, 'optimal')],
   ['32 experts', on(b, 'sparse')]] as const;
   for (const [word, amount] of counts) label(g, word, 956, 770, 26, amount, 'right');
@@ -205,7 +205,7 @@ export function idle(g: Stage, b: Clock) {
   router(g, { gain, names, travel: pulses, landed: [1 - next, next - last, last] }, 1, 1, 32, 1, 1);
   label(g, 'Each token', 208, 133, 30, 1, 'left');
   label(g, 'Fixed training compute', 956, 133, 28, on(b, 'fixed'), 'right');
-  label(g, 'Total Parameters (N_total)', 208, 770, 26, until(b, 'hardware'), 'left');
+  g.tex('\\text{Total Parameters } (N_{\\text{total}})', 208, 770, 25, 'formula', {color: P.white, a: until(b, 'hardware'), align: 'left'});
   label(g, '32 experts', 956, 770, 26, until(b, 'hardware'), 'right');
   const exit = on(b, 'hardware');
   g.line([210, 773, 969, 773], P.axis, 1.8, exit, true, true);

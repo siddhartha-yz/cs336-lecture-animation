@@ -191,7 +191,7 @@ export function minimizeBudget(g:Stage,b:Clock) {
   const t=motion(b,'trace','frontier');
   curve(g,u=>{const v=mix(budgets[0],sum,u),c=tangent(v);return xy(c,v-c);},P.green,enter(b,'trace'),5,t);
   bead(g,p,P.gold,line);
-  ink(g,'log N + log D = log(C / 6)',1123,227,34,fix,'left');
+  g.tex('\\log N + \\log D = \\log(C / 6)',1123,227,32,'formula',{a:fix,align:'left',color:P.white,write:enter(b,'fix',42)});
   // Independent loss readout uses the very same point on the constraint, not a decorative parabola.
   const f={left:1136,right:1675,top:354,bottom:695};
   axes(g,f);
