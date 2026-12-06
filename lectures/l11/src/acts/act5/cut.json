@@ -997,207 +997,207 @@
       "kind": "body",
       "title": "ratio check did not reverse",
       "apparatus": "Endpoint-loss order across budgets",
-      "frames": 1935,
+      "frames": 1821,
       "stableFrames": [
-        245,
-        577,
-        854,
-        1100,
-        1510,
-        1840
+        231,
+        543,
+        804,
+        1035,
+        1421,
+        1732
       ],
       "cues": {
-        "open": 22,
-        "test": 32,
-        "fixed": 227,
-        "model": 258,
-        "sweep": 404,
-        "one": 440,
-        "two": 460,
-        "four": 471,
-        "eight": 495,
-        "rank": 764,
-        "steady": 821,
-        "all": 886,
-        "flip": 1040,
-        "caution": 1175,
-        "track": 1497,
-        "compute": 1554,
-        "ratio": 1606,
-        "shift": 1780,
-        "flagship": 1880,
-        "speechEnd": 1935
+        "open": 12,
+        "test": 36,
+        "fixed": 228,
+        "model": 259,
+        "sweep": 384,
+        "one": 408,
+        "two": 432,
+        "four": 468,
+        "eight": 528,
+        "rank": 756,
+        "steady": 810,
+        "all": 870,
+        "flip": 1050,
+        "caution": 1140,
+        "track": 1416,
+        "compute": 1494,
+        "ratio": 1530,
+        "shift": 1668,
+        "flagship": 1752,
+        "speechEnd": 1794
       },
       "beats": [
         {
           "cue": "open",
           "word": "To",
-          "wordFrame": 22,
+          "wordFrame": 12,
           "kind": "highlight"
         },
         {
           "cue": "test",
           "word": "test",
-          "wordFrame": 32,
+          "wordFrame": 36,
           "kind": "highlight"
         },
         {
           "cue": "fixed",
           "word": "fixed",
-          "wordFrame": 227,
+          "wordFrame": 228,
           "kind": "highlight"
         },
         {
           "cue": "model",
           "word": "five-hundred-twenty",
-          "wordFrame": 258,
+          "wordFrame": 259,
           "kind": "number"
         },
         {
           "cue": "sweep",
           "word": "swept",
-          "wordFrame": 404,
+          "wordFrame": 384,
           "kind": "highlight"
         },
         {
           "cue": "one",
           "word": "one",
-          "wordFrame": 440,
+          "wordFrame": 408,
           "kind": "number"
         },
         {
           "cue": "two",
           "word": "two",
-          "wordFrame": 460,
+          "wordFrame": 432,
           "kind": "number"
         },
         {
           "cue": "four",
           "word": "four",
-          "wordFrame": 471,
+          "wordFrame": 468,
           "kind": "number"
         },
         {
           "cue": "eight",
           "word": "eight",
-          "wordFrame": 495,
+          "wordFrame": 528,
           "kind": "number"
         },
         {
           "cue": "rank",
           "word": "ranking",
-          "wordFrame": 764,
+          "wordFrame": 756,
           "kind": "highlight"
         },
         {
           "cue": "steady",
           "word": "consistent",
-          "wordFrame": 821,
+          "wordFrame": 810,
           "kind": "highlight"
         },
         {
           "cue": "all",
           "word": "four",
-          "wordFrame": 886,
+          "wordFrame": 870,
           "kind": "highlight"
         },
         {
           "cue": "flip",
           "word": "flip",
-          "wordFrame": 1040,
+          "wordFrame": 1050,
           "kind": "highlight"
         },
         {
           "cue": "caution",
           "word": "Still",
-          "wordFrame": 1175,
+          "wordFrame": 1140,
           "kind": "highlight"
         },
         {
           "cue": "track",
           "word": "track",
-          "wordFrame": 1497,
+          "wordFrame": 1416,
           "kind": "highlight"
         },
         {
           "cue": "compute",
           "word": "compute",
-          "wordFrame": 1554,
+          "wordFrame": 1494,
           "kind": "highlight"
         },
         {
           "cue": "ratio",
           "word": "token-to-parameter",
-          "wordFrame": 1606,
+          "wordFrame": 1530,
           "kind": "highlight"
         },
         {
           "cue": "shift",
           "word": "shift",
-          "wordFrame": 1780,
+          "wordFrame": 1668,
           "kind": "highlight"
         },
         {
           "cue": "flagship",
           "word": "flagship",
-          "wordFrame": 1880,
+          "wordFrame": 1752,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          114,
+          10,
+          119,
           "为了实测这一混淆变量，"
         ],
         [
-          114,
-          248,
+          119,
+          246,
           "Wen 等人固定模型规模"
         ],
         [
-          248,
-          393,
+          246,
+          365,
           "在五亿两千万参数，"
         ],
         [
-          393,
-          663,
+          365,
+          641,
           "横向扫描了一倍、两倍、四倍和八倍 Chinchilla 数据预算。"
         ],
         [
-          663,
-          725,
+          641,
+          708,
           "好在这组实验里，"
         ],
         [
-          725,
+          708,
           986,
           "各优化器的相对排位跨越全部四档词元参数比都保持得相当稳定，"
         ],
         [
           986,
-          1175,
+          1159,
           "并没有因为数据越来越厚重就突然发生名次倒挂。"
         ],
         [
-          1175,
-          1320,
+          1159,
+          1306,
           "但千万别把这次运气当成理所当然。"
         ],
         [
-          1320,
-          1497,
+          1306,
+          1432,
           "以后只要评估任何新优化器，"
         ],
         [
-          1497,
-          1721,
+          1432,
+          1630,
           "都必须同时盯死总算力与词元参数比这两条轴，"
         ],
         [
-          1721,
-          1935,
+          1630,
+          1821,
           "以免区间切换在旗舰训练里给你当头一棒。"
         ]
       ]
@@ -1207,210 +1207,210 @@
       "kind": "body",
       "title": "marin publishes the miss",
       "apparatus": "Delphi fit and held-out residual",
-      "frames": 1923,
+      "frames": 2037,
       "stableFrames": [
-        233,
-        624,
-        898,
-        1165,
-        1363,
-        1778
+        247,
+        661,
+        951,
+        1234,
+        1444,
+        1883
       ],
       "cues": {
-        "open": 10,
-        "praise": 116,
-        "author": 144,
-        "marin": 216,
-        "public": 324,
-        "miss": 379,
-        "delphi": 493,
-        "cautious": 548,
-        "batch": 615,
-        "traced": 700,
-        "boundary": 844,
-        "held": 1018,
-        "drift": 1122,
-        "prediction": 1187,
-        "diverge": 1254,
-        "fix": 1454,
-        "muP": 1511,
-        "swap": 1741,
-        "speechEnd": 1923
+        "open": 6,
+        "praise": 138,
+        "author": 180,
+        "marin": 264,
+        "public": 396,
+        "miss": 480,
+        "delphi": 588,
+        "cautious": 648,
+        "batch": 726,
+        "traced": 810,
+        "boundary": 954,
+        "held": 1128,
+        "drift": 1272,
+        "prediction": 1338,
+        "diverge": 1386,
+        "fix": 1554,
+        "muP": 1614,
+        "swap": 1812,
+        "speechEnd": 2016
       },
       "beats": [
         {
           "cue": "open",
           "word": "Before",
-          "wordFrame": 10,
+          "wordFrame": 6,
           "kind": "highlight"
         },
         {
           "cue": "praise",
           "word": "praise",
-          "wordFrame": 116,
+          "wordFrame": 138,
           "kind": "highlight"
         },
         {
           "cue": "author",
           "word": "Held",
-          "wordFrame": 144,
+          "wordFrame": 180,
           "kind": "highlight"
         },
         {
           "cue": "marin",
           "word": "Marin",
-          "wordFrame": 216,
+          "wordFrame": 264,
           "kind": "highlight"
         },
         {
           "cue": "public",
           "word": "publishing",
-          "wordFrame": 324,
+          "wordFrame": 396,
           "kind": "highlight"
         },
         {
           "cue": "miss",
           "word": "failure",
-          "wordFrame": 379,
+          "wordFrame": 480,
           "kind": "highlight"
         },
         {
           "cue": "delphi",
           "word": "Delphi",
-          "wordFrame": 493,
+          "wordFrame": 588,
           "kind": "highlight"
         },
         {
           "cue": "cautious",
           "word": "Cautious",
-          "wordFrame": 548,
+          "wordFrame": 648,
           "kind": "highlight"
         },
         {
           "cue": "batch",
           "word": "square-root",
-          "wordFrame": 615,
+          "wordFrame": 726,
           "kind": "highlight"
         },
         {
           "cue": "traced",
           "word": "traced",
-          "wordFrame": 700,
+          "wordFrame": 810,
           "kind": "highlight"
         },
         {
           "cue": "boundary",
           "word": "ten",
-          "wordFrame": 844,
+          "wordFrame": 954,
           "kind": "number"
         },
         {
           "cue": "held",
           "word": "held-out",
-          "wordFrame": 1018,
+          "wordFrame": 1128,
           "kind": "highlight"
         },
         {
           "cue": "drift",
           "word": "drifted",
-          "wordFrame": 1122,
+          "wordFrame": 1272,
           "kind": "highlight"
         },
         {
           "cue": "prediction",
           "word": "prediction",
-          "wordFrame": 1187,
+          "wordFrame": 1338,
           "kind": "highlight"
         },
         {
           "cue": "diverge",
           "word": "diverging",
-          "wordFrame": 1254,
+          "wordFrame": 1386,
           "kind": "highlight"
         },
         {
           "cue": "fix",
           "word": "fix",
-          "wordFrame": 1454,
+          "wordFrame": 1554,
           "kind": "highlight"
         },
         {
           "cue": "muP",
           "word": "maximal",
-          "wordFrame": 1511,
+          "wordFrame": 1614,
           "kind": "highlight"
         },
         {
           "cue": "swap",
           "word": "swap",
-          "wordFrame": 1741,
+          "wordFrame": 1812,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          10,
-          90,
+          4,
+          114,
           "在深入拆解 Muon 数学之前，"
         ],
         [
-          90,
-          244,
+          114,
+          300,
           "我想郑重表扬 Will Held 与 Percy 领衔的开源 Marin 团队，"
         ],
         [
-          244,
-          324,
+          300,
+          407,
           "因为他们做了 AI 界极其稀缺的一件事，"
         ],
         [
-          324,
-          465,
+          407,
+          534,
           "公开发表了一次缩放翻车实录。"
         ],
         [
-          465,
-          548,
+          534,
+          648,
           "在他们的 Delphi 博客里，"
         ],
         [
-          548,
-          795,
+          648,
+          1054,
           "搭配平方根批量缩放的谨慎型 Adam 在十的二十次方算力前"
         ],
         [
-          795,
-          955,
+          1054,
+          1074,
           "一路画出极其迷人的下降曲线。"
         ],
         [
-          955,
-          1097,
+          1074,
+          1227,
           "可等真正启动留出规模的大模型实战，"
         ],
         [
-          1097,
-          1232,
+          1227,
+          1368,
           "损失先是远远偏离预测线，"
         ],
         [
-          1232,
-          1385,
+          1368,
+          1473,
           "随后彻底发散崩盘。"
         ],
         [
-          1385,
-          1600,
+          1473,
+          1741,
           "后来团队结合 μP 参数化"
         ],
         [
-          1600,
-          1754,
+          1741,
+          1850,
           "并更换更稳健的优化器才化解危机，"
         ],
         [
-          1754,
-          1923,
+          1850,
+          2037,
           "再次印证了缩放外推何等凶险。"
         ]
       ]
