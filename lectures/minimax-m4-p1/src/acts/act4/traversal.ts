@@ -1,183 +1,252 @@
-// Act 4.4–4.6: two backward traversals, the exact 8× read ratio (Eq 14–16), and the Shared-KV atomic cut (Eq 17).
-import {Clock, Stage, P, at, check, clamp, cycle, ink, mix, on, packet, ramp, tex, type XY} from './kit';
+// Act 4.4–4.6: the backward traversal question, the Eq 14–16 reveal (8×), Shared-KV atomics (Eq 17).
+import {
+  Clock, Stage, P, along, at, bez, clamp, col, cycle, dimTo, ink, intervals, mix, off, on, packet, ramp, sPath, tex, texW,
+  vB, vD, vDk, vDv, vG, vIO, vT, type XY,
+} from './kit';
+
+/** Rectangular block riding a path. */
+function rider(g:Stage, path:XY[], u:number, color:string, a:number, w=28, h=18) {
+  if (a <= 0 || u <= 0 || u >= 1) return;
+  const env = clamp(u/.08)*clamp((1-u)/.08)*a;
+  const [x, y] = along(path, u);
+  g.data([x-w/2, y-h/2, w, h], color, env, 6*env);
+}
+/** A looping stream of packets along `path`, starting on frame `start`. */
+function stream(g:Stage, f:number, start:number, path:XY[], period:number, count:number, color:string, a:number,
+    kind:'dot'|'block'='dot', r=7) {
+  if (f < start || a <= 0) return;
+  const env = clamp((f-start)/24)*a;
+  for (let k = 0; k < count; k++) {
+    const age = f-start-k*period/count;
+    if (age < 0) continue;
+    const u = cycle(age, period);
+    if (kind === 'dot') packet(g, path, u, color, env, r);
+    else rider(g, path, u, color, env);
+  }
+}
+const line = (p0:XY, p1:XY, n=24):XY[] => Array.from({length:n+1}, (_, i) => [mix(p0[0], p1[0], i/n), mix(p0[1], p1[1], i/n)] as XY);
 
 // ── 4.4 ─────────────────────────────────────────────────────────────────────
-// Two mirrored panels. The centre column stays clear of the HOLD countdown at (960, 831).
-type Side = {x:number; title:string; zh:string; wg:string; wgLabel:string; held:string; stream:string;
-  streamColor:string; alt:string; local:string; atomic:string; tint:string};
-const LEFT:Side = {x:115, title:'Q-Outer / KV-Inner', zh:'外层查询 · 内层流过 KV 块', wg:P.gold,
-  wgLabel:'1 Query · 128 Heads', held:'qouter', stream:'Selected KV · 选中 KV 块', streamColor:P.lightCyan,
-  alt:P.lightCyan, local:'dQ · 片上累加', atomic:'dK, dV · 全局原子写', tint:P.gold};
-const RIGHT:Side = {x:1055, title:'KV-Outer / Q-Inner', zh:'外层 KV 块 · 内层重读 Q', wg:P.lightCyan,
-  wgLabel:'1 KV Block · B_k = 16', held:'kvouter', stream:'Q, dO Reload · 重读', streamColor:P.gold,
-  alt:P.purple, local:'dK, dV · 片上累加', atomic:'dQ · 全局原子写', tint:P.lightCyan};
-function panel(g:Stage, b:Clock, s:Side, a:number, flow:number, out:number) {
-  const x = s.x, f = b.frame;
-  g.rect([x, 246, 750, 446], s.tint, 1.5, .8*a, true, true);
-  ink(g, s.title, x+375, 283, 30, a, s.tint);
-  ink(g, s.zh, x+375, 330, 24, a, P.gloss);
-  // The workgroup and what it holds on chip.
-  g.glass([x+40, 378, 330, 210], s.wg, .32*a);
-  ink(g, 'Workgroup · 工作组', x+205, 412, 24, a);
-  const cells = s === LEFT ? 16 : 16;
-  for (let i = 0; i < cells; i++) {
-    const cw = s === LEFT ? 28 : 15, gap = s === LEFT ? 6 : 3, cols = s === LEFT ? 8 : 16;
-    const r = Math.trunc(i/cols), c = i%cols, w0 = cols*(cw+gap)-gap;
-    g.data([x+205-w0/2+c*(cw+gap), 448+r*40, cw, s === LEFT ? 34 : 74], s.wg, .85*a);
-  }
-  ink(g, s.wgLabel, x+205, 554, 24, a, P.white);
-  // Streamed operands on the inner loop.
-  ink(g, s.stream, x+560, 382, 22, a, s.streamColor);
-  for (let i = 0; i < 4; i++) {
-    const y = 424+47*i;
-    g.data([x+590, y, 80, 36], i%2 && s === RIGHT ? s.alt : s.streamColor, .85*a);
-    const path:XY[] = [[x+586, y+18], [x+372, y+18]];
-    const u = cycle(f, 96, i*.25);
-    packet(g, path, u, i%2 && s === RIGHT ? s.alt : s.streamColor, flow, 6);
-  }
-  // Accumulated on chip vs written through global atomics.
-  g.glass([x+40, 606, 330, 68], P.green, .4*out);
-  tex(g, [s.local], x+205, 640, 24, out);
-  g.glass([x+430, 606, 280, 68], P.coral, .45*out);
-  tex(g, [s.atomic], x+570, 640, 24, out);
-  g.line([x+372, 560, x+520, 606], P.coral, 2.5, out, true);
-}
+const LB = [250, 280, 420, 290] as const, RB = [1250, 280, 420, 290] as const;
 export function question(g:Stage, b:Clock) {
-  const f = b.frame;
-  ink(g, 'Backward Traversal Order · 反向遍历顺序', 960, 140, 34, b.intro(.45));
-  ink(g, 'G = 128  ·  B_k = 16', 960, 200, 32, on(b, 'g128'), P.gold);
-  const L = on(b, 'qouter'), R = on(b, 'kvouter');
-  // Establish both alternative loop nests before following the first workgroup.
-  g.rect([RIGHT.x, 246, 750, 446], RIGHT.tint, 1.5, .65*L*(1-R), true, true);
-  ink(g, RIGHT.title, RIGHT.x+375, 283, 30, L*(1-R)*.7, RIGHT.tint);
-  panel(g, b, LEFT, L, on(b, 'streams'), on(b, 'writes'));
-  panel(g, b, RIGHT, R, on(b, 'reloads'), on(b, 'updates'));
-  // Centre: a balance with the open ratio.
-  const bal = on(b, 'loops'), tilt = .08*Math.sin((f-at(b, 'loops'))/40)*bal, cx = 960, cy = 330;
-  const dx = 46*Math.cos(tilt), dy = 46*Math.sin(tilt);
-  g.line([cx-dx, cy+dy, cx+dx, cy-dy], P.white, 3, bal, false, true);
-  g.line([cx, cy, cx, 426], P.white, 3, bal, false, true);
-  g.path([[cx-14, cy+20], [cx, cy], [cx+14, cy+20]], P.gold, 3, bal);
-  g.line([cx-dx, cy+dy, cx-dx, cy+dy+36], P.gold, 1.5, bal);
-  g.line([cx+dx, cy-dy, cx+dx, cy-dy+36], P.gold, 1.5, bal);
-  g.line([cx-dx-14, cy+dy+36, cx-dx+14, cy+dy+36], P.gold, 3, bal);
-  g.line([cx+dx-14, cy-dy+36, cx+dx+14, cy-dy+36], P.gold, 3, bal);
-  const q = on(b, 'inner');
-  g.path([[cx, 430], [cx+50, 480], [cx, 530], [cx-50, 480], [cx, 430]], P.gold, 2, q, true);
-  ink(g, '?', cx, 480, 40, q, P.gold, 'center', 'question');
-  ink(g, 'Inner Read Ratio = ?  ·  内循环读流量差几倍', 960, 730, 30, on(b, 'wrong'));
+  const f = b.frame, top = clamp(f/18);
+  ink(g, 'Backward Traversal Order · 反向遍历顺序', 960, 84, 34, on(b, 'backward', 30), P.white);
+  g.gradRect([120, 128, 1680, 46], P.blue, P.purple, {a:.5*top, line:P.lightCyan, st:1.5});
+  ink(g, 'Global Memory (HBM) · 全局显存', 960, 151, 24, top, P.white);
+  const boxes = on(b, 'gpu', 30);
+  const lf = dimTo(1-on(b, 'kvouter', 40)+on(b, 'gq', 40), .32);
+  const rf = dimTo(on(b, 'kvouter', 40), .42);
+  // Left · Q-outer: the workgroup keeps all 128 query heads on chip.
+  const [lx, ly, lw, lh] = LB;
+  g.rect([lx, ly, lw, lh], P.white, 1.5, boxes*lf, true);
+  ink(g, 'Workgroup · 工作组', lx+18, ly+22, 20, boxes*lf, P.gloss, 'left');
+  for (let i = 0; i < 8; i++) {
+    const a = ramp(f, at(b, 'g128')+5*i, 22)*lf;
+    g.gradRect([lx+34, ly+44+25*i, 170, 19], P.cyan, P.green, {a, glow:4});
+  }
+  tex(g, `${vG} = 128`, lx+119, ly+262, 26, {a:on(b, 'g128', 24)*lf});
+  const acc = ramp(f, at(b, 'accum'), 260);
+  g.rect([lx+300, ly+44, 60, 194], P.gold, 1.5, on(b, 'accum', 24)*lf);
+  g.gradRect([lx+304, ly+48+186*(1-acc), 52, 186*acc], P.gold, P.orange, {dir:'y', a:on(b, 'accum', 24)*lf, glow:8});
+  tex(g, 'dQ', lx+330, ly+262, 26, {a:on(b, 'accum', 24)*lf, color:P.gold});
+  // KV blocks stream in from HBM and past the query heads; dK, dV leave as global atomics.
+  const kvLane = [...sPath([180, 176], [lx, ly+150], 18), ...line([lx, ly+150], [lx+230, ly+150], 10).slice(1)];
+  g.path(kvLane, P.purple, 1.5, .35*on(b, 'streams', 30)*lf, false, true);
+  stream(g, f, at(b, 'streams'), kvLane, 72, 3, P.purple, lf, 'block');
+  const atomL = sPath([lx+330, ly], [760, 176], 18);
+  g.path(atomL, P.coral, 1.5, .4*on(b, 'writes', 30)*lf, false, true);
+  stream(g, f, at(b, 'writes'), atomL, 66, 2, P.coral, lf);
+  ink(g, 'Q-outer · KV-inner', lx+lw/2, 612, 34, on(b, 'loops', 30)*lf, P.cyan);
+  ink(g, 'Hold Queries · 外层固定查询', lx+lw/2, 652, 22, on(b, 'qouter', 30)*lf, P.gloss);
+  const ld = (cue:string) => on(b, cue, 30)*lf;
+  tex(g, 'dQ', lx+40, 712, 30, {a:ld('accum'), color:P.gold, align:'left'});
+  ink(g, '片上累加 · On-Chip', lx+40+texW('dQ', 30)+20, 712, 24, ld('accum'), P.white, 'left');
+  tex(g, 'dK,\\,dV', lx+40, 758, 30, {a:ld('atomics'), color:P.coral, align:'left'});
+  ink(g, '全局原子写 · Atomics', lx+40+texW('dK,\\,dV', 30)+20, 758, 24, ld('atomics'), P.white, 'left');
+
+  // Right · KV-outer: one 16-token block is held; Q and dO reload for every block.
+  const [rx, ry, rw, rh] = RB;
+  g.rect([rx, ry, rw, rh], P.white, 1.5, boxes*rf, true);
+  ink(g, 'Workgroup · 工作组', rx+18, ry+22, 20, boxes*rf, P.gloss, 'left');
+  const blk = on(b, 'blocks', 30);
+  g.data([rx+230, ry+110, 120, 70], P.purple, blk*rf, 10);
+  tex(g, `${vB} = 16`, rx+290, ry+262, 26, {a:blk*rf});
+  const qLane = [...sPath([1180, 176], [rx, ry+145], 18), ...line([rx, ry+145], [rx+222, ry+145], 10).slice(1)];
+  g.path(qLane, P.cyan, 1.5, .35*on(b, 'reloads', 30)*rf, false, true);
+  stream(g, f, at(b, 'reloads'), qLane, 60, 6, P.cyan, rf, 'dot', 8);
+  const atomR = sPath([rx+330, ry], [1760, 176], 18);
+  g.path(atomR, P.coral, 1.5, .4*on(b, 'updates', 30)*rf, false, true);
+  stream(g, f, at(b, 'updates'), atomR, 54, 4, P.coral, rf);
+  ink(g, 'KV-outer · Q-inner', rx+rw/2, 612, 34, on(b, 'loops', 30)*rf, P.magenta);
+  ink(g, 'Hold a KV Block · 外层固定 KV 块', rx+rw/2, 652, 22, on(b, 'kvouter', 30)*rf, P.gloss);
+  const rd = (cue:string) => on(b, cue, 30)*rf;
+  tex(g, 'Q,\\,dO', rx+40, 712, 30, {a:rd('reloads'), color:P.cyan, align:'left'});
+  ink(g, '每块重读 · Reload per Block', rx+40+texW('Q,\\,dO', 30)+20, 712, 24, rd('reloads'), P.white, 'left');
+  tex(g, 'dQ', rx+40, 758, 30, {a:rd('updates'), color:P.coral, align:'left'});
+  ink(g, '全局原子写 · Atomics', rx+40+texW('dQ', 30)+20, 758, 24, rd('updates'), P.white, 'left');
+
+  // Centre: the balance point and the question (clear of the countdown below y = 765).
+  const hot = (cue:string) => mix(.55, 1, on(b, cue, 30));
+  ink(g, 'vs', 960, 425, 40, boxes, P.gloss);
+  tex(g, `${vG} = 128`, 960, 500, 40, {a:on(b, 'g128', 24)*hot('gq'), glow:10*on(b, 'gq', 30)});
+  tex(g, `${vB} = 16`, 960, 560, 40, {a:on(b, 'blocks', 24)*hot('bk'), glow:10*on(b, 'bk', 30)});
+  tex(g, '\\frac{\\text{read}_{\\,\\text{KV-outer}}}{\\text{read}_{\\,\\text{Q-outer}}} = \\;?', 960, 668, 38,
+    {a:on(b, 'inner', 16), write:on(b, 'inner', 48), color:P.gold, glow:12*on(b, 'wrong', 30)});
 }
 
 // ── 4.5 ─────────────────────────────────────────────────────────────────────
-const BX = 400, UNIT = 70;
+const QX = 200, UNIT = 150;
 export function reveal(g:Stage, b:Clock) {
-  const f = b.frame;
-  ink(g, 'T = k B_k  ·  每个查询选中的词元数', 960, 150, 30, b.intro(.45), P.white);
-  // Eq 14: Q-outer inner-loop K/V reads do not depend on B_k.
-  const A = on(b, 'eq14'), B = on(b, 'eq15');
-  g.rect([120, 194, 875, 566], P.axis, 1.5, A, true);
-  ink(g, 'Eq 14 · Q-Outer', 150, 230, 28, A, P.green, 'left');
-  ink(g, 'Read K, V · 读键值', 150, 302, 22, A, P.gloss, 'left');
-  g.data([BX, 274, UNIT*A, 56], P.green, .88*A);
-  ink(g, '1×', BX+UNIT/2, 302, 24, A, P.bg, 'center', 'number');
-  ink(g, 'B_k-free · 与 B_k 无关', BX+UNIT+28, 302, 24, on(b, 'depend'), P.green, 'left');
-  // Eq 15: KV-outer re-reads Q, dO once per block → × T / B_k; the slider walks B_k from 128 to 16.
-  ink(g, 'Eq 15 · KV-Outer', 150, 410, 28, B, P.coral, 'left');
-  ink(g, 'Re-read Q, dO · 重读', 150, 482, 22, B, P.gloss, 'left');
-  const walk = ramp(f, at(b, 'scaling')-60, 200);
-  const lg = mix(7, 4, walk), bk = Math.pow(2, lg), ratio = 128/bk;
-  g.data([BX, 454, UNIT*ratio*B, 56], P.coral, .88*B);
-  for (let i = 1; i < 8; i++) if (i !== 4 && i < ratio-.05) g.line([BX+UNIT*i, 456, BX+UNIT*i, 508], P.bg, 2, B*clamp(ratio-i));
-  ink(g, '∝ T / B_k  ·  块越小越暴涨', BX, 548, 24, on(b, 'reloads'), P.coral, 'left');
-  ink(g, '+ atomic dQ × T / B_k  ·  原子写同样放大', BX, 594, 22, on(b, 'atomically'), P.gloss, 'left');
-  // B_k slider (MSA used 128; MSA2 uses 16).
-  const S0 = BX, S1 = BX+UNIT*8, sl = on(b, 'scaling', 40);
-  g.line([S0, 680, S1, 680], P.axis, 3, sl);
-  [128, 64, 32, 16].forEach((v, i) => {
-    const x = mix(S0, S1, i/3);
-    g.line([x, 670, x, 690], P.white, 1.5, sl);
-    ink(g, String(v), x, 724, 22, sl, v === 16 ? P.gold : P.gloss, 'center', 'number');
-  });
-  ink(g, 'B_k', S0-38, 680, 28, sl, P.white, 'right');
-  g.dot(mix(S0, S1, (7-lg)/3), 680, 11, P.gold, sl, true);
-  const eight = ramp(f, at(b, 'full'), 30);
-  ink(g, '8×', BX+UNIT*4, 482, 26, eight, P.bg, 'center', 'number', 700);
-  // Eq 16 on the right.
-  const e = on(b, 'eq16', 36), r1 = on(b, 'ratio'), r2 = on(b, 'n128');
-  g.rect([1030, 220, 760, 350], P.gold, 1.5, .65*B*(1-e), true, true);
-  g.glass([1030, 220, 760, 350], P.gold, .28*e);
-  ink(g, 'Eq 16', 1060, 254, 24, e, P.gloss, 'left');
-  const fx = 1260;
-  ink(g, 'KV-outer · Read Q, dO', fx, 318, 30, B);
-  g.line([fx-174, 362, fx+174, 362], P.white, 2, B);
-  ink(g, 'Q-outer · Read K, V', fx, 404, 30, B);
-  ink(g, '= G / B_k', 1468, 362, 42, r1, P.white, 'left');
-  ink(g, '= 128 / 16 = 8×', 1410, 490, 56, r2, P.gold);
-  // Q-outer frees the tile size; KV-outer stays locked to one 16-token block.
-  const pk = on(b, 'packs', 40), cut = on(b, 'cuts');
-  ink(g, 'KV-Outer · 单块锁死', 1150, 640, 24, cut, P.coral);
-  g.data([1060, 680, 180, 64], P.coral, .85*cut);
-  ink(g, '16', 1150, 712, 24, cut, P.bg, 'center', 'number');
-  ink(g, 'Q-Outer · 稀疏聚合成大瓦片', 1590, 640, 24, cut, P.green);
-  g.rect([1450, 676, 280, 190], P.green, 2, cut, true);
-  for (let i = 0; i < 4; i++) {
-    const t = clamp(pk*1.3-i*.1);
-    const x = mix(1300+((i*37)%60), 1464, t), y = mix(700+i*44, 688+i*44, t);
-    g.data([x, y, mix(100, 252, t), 36], P.lightCyan, .85*cut);
+  const f = b.frame, L = 150;
+  const put = clamp(f/18);
+  const accent = (y:number, c:string, a:number) => g.data([L-26, y-24, 6, 48], c, put*mix(.4, 1, a));
+  // T = k·B_k.
+  const tA = on(b, 'let', 16);
+  tex(g, `${vT} = k\\,${vB}`, L, 100, 40, {align:'left', a:tA, write:on(b, 'let', 40)});
+  ink(g, '每个查询选中的总词元数 · Selected Tokens', L+texW(`${vT} = k\\,${vB}`, 40)+24, 100, 24, tA, P.gloss, 'left');
+  // Eq 14: Q-outer reads do not depend on B_k.
+  const e14 = on(b, 'eq14', 16);
+  accent(196, P.cyan, e14);
+  ink(g, 'Eq 14', L-40, 196, 22, put, P.gloss, 'right');
+  const q14 = `${vIO}^{\\text{Q-outer}}_{\\text{read}\\,K,V} = 2\\,H_{kv}\\,N\\,${vT}\\,${vD}`;
+  tex(g, q14, L, 196, 42, {align:'left', a:e14, write:on(b, 'eq14', 48)});
+  const dp = on(b, 'depend', 30), dx = L+texW(q14, 42)+44;
+  ink(g, '与', dx, 196, 26, dp, P.green, 'left');
+  tex(g, vB, dx+46, 196, 32, {a:dp, align:'left'});
+  ink(g, '完全无关 · Independent', dx+46+texW(vB, 32)+22, 196, 26, dp, P.green, 'left');
+  // Eq 15: KV-outer reloads Q, dO and updates dQ once per block → T / B_k.
+  const e15 = on(b, 'eq15', 16);
+  accent(300, P.magenta, e15);
+  ink(g, 'Eq 15', L-40, 300, 22, put, P.gloss, 'right');
+  const tb = `\\frac{${vT}}{${vB}}`;
+  const k15 = `${vIO}^{\\text{KV-outer}}_{\\text{read}\\,Q,dO} = 2\\,H_{q}\\,N\\,${tb}\\,${vD}`;
+  tex(g, k15, L, 300, 42, {align:'left', a:e15, write:on(b, 'eq15', 48), glow:10*on(b, 'scaling', 30)*off(b, 'dividing', 30)});
+  tex(g, `+\\;\\text{atomic } dQ \\propto ${tb}`, L+texW(k15, 42)+30, 300, 36,
+    {align:'left', a:on(b, 'atomically', 16), write:on(b, 'atomically', 40)});
+  // Eq 16: the ratio, then the numbers.
+  const e16 = on(b, 'eq16', 16);
+  const r16 = `\\frac{${vIO}^{\\text{KV-outer}}_{\\text{read}\\,Q,dO}}{${vIO}^{\\text{Q-outer}}_{\\text{read}\\,K,V}} = \\frac{${vG}}{${vB}}`;
+  const n16 = `= \\frac{128}{16} = ${col(P.gold, '8\\times')}`;
+  const w1 = texW(r16, 50), w2 = texW(n16, 50), x16 = 960-(w1+18+w2)/2;
+  ink(g, 'Eq 16', x16-24, 470, 22, e16, P.gloss, 'right');
+  tex(g, r16, x16, 470, 50, {align:'left', a:e16, write:on(b, 'eq16', 56)});
+  tex(g, n16, x16+w1+18, 470, 50, {align:'left', a:on(b, 'n128', 16), write:on(b, 'n128', 48), glow:14*on(b, 'full', 30)});
+  // Part-3 traffic bars: the KV-outer bar stretches as B_k shrinks, until it is 8 Q-outer units long.
+  const lb = mix(7, 4, ramp(f, at(b, 'scaling'), 170)), ratio = 2**(7-lb);
+  const qa = on(b, 'eq14', 30), ka = on(b, 'eq15', 30);
+  g.line([QX, 760, QX+8*UNIT+30, 760], P.axis, 1.5, put, false, true);
+  intervals(g, [QX, 590, UNIT, 40], 1, qa, {base:1, c1:P.cyan, c2:P.green});
+  ink(g, 'Q-outer', QX-16, 610, 26, qa, P.cyan, 'right');
+  g.gradRect([QX, 700, UNIT*ratio, 40], P.coral, P.magenta, {a:ka, glow:8*on(b, 'full', 30)});
+  for (let k = 1; k < 8; k++) if (k < ratio-.02) g.line([QX+k*UNIT, 700, QX+k*UNIT, 740], P.white, 1.5, ka*clamp(ratio-k));
+  ink(g, 'KV-outer', QX-16, 720, 26, ka, P.magenta, 'right');
+  const kk = 8*ramp(f, at(b, 'ratio'), 250);
+  for (let j = 0; j < 8; j++) {
+    const lj = clamp(kk-j);
+    if (lj <= 0) continue;
+    g.zoomRibbon([QX, QX+UNIT, 630], [QX+j*UNIT, QX+(j+1)*UNIT, 700], P.lightCyan,
+      {fill2:P.cyan, line:P.white, st:1.2, a:.55*lj, fillAlpha:.12, t:lj});
+    ink(g, String(j+1)+'×', QX+(j+.5)*UNIT, 720, 22, lj, P.white, 'center', 'number');
   }
-  check(g, 1752, 690, 22, P.green, pk);
+  tex(g, '8\\times', QX+8*UNIT+30, 720, 48, {align:'left', a:on(b, 'full', 16), write:on(b, 'full', 40), color:P.gold, glow:14});
+  // B_k slider (log₂ scale, 128 → 16).
+  const sl = on(b, 'kvouter', 30), SX0 = 1500, SX1 = 1780, SY = 616;
+  g.line([SX0, SY, SX1, SY], P.white, 2.5, sl, false, true);
+  [128, 64, 32, 16].forEach((v, i) => {
+    const x = mix(SX0, SX1, i/3);
+    g.line([x, SY-10, x, SY+10], P.white, 1.5, sl);
+    ink(g, String(v), x, SY+38, 22, sl, v === 16 ? P.purple : P.gloss, 'center', 'number');
+  });
+  const kx = mix(SX0, SX1, (7-lb)/3);
+  g.dot(kx, SY, 11, P.purple, sl, true, 10);
+  tex(g, `${vB} =`, SX0, SY-46, 32, {a:sl, align:'left'});
+  ink(g, String(Math.round(2**lb)), SX0+texW(`${vB} =`, 32)+20, SY-46, 32, sl, P.purple, 'left', 'number');
+  tex(g, `\\propto 1/${vB}`, QX, 800, 34, {align:'left', a:on(b, 'scaling', 24), color:P.coral});
+  ink(g, '随块缩小反比暴涨 · Grows as Blocks Shrink', QX+texW(`\\propto 1/${vB}`, 34)+20, 800, 24, on(b, 'scaling', 30), P.coral, 'left');
+  // Q-outer packs scattered small blocks into one large MMA tile.
+  const pk = on(b, 'packs', 30);
+  if (pk > 0) {
+    const TX = 1500, TY = 780, TW = 280, TH = 84;
+    ink(g, 'Large MMA Tile · 大瓦片', TX-20, TY+TH/2, 22, pk, P.green, 'right');
+    g.rect([TX, TY, TW, TH], P.green, 2, pk, true, false, 10);
+    for (let i = 0; i < 4; i++) {
+      const t = ramp(f, at(b, 'packs')+12*i, 60);
+      const p0:XY = [QX+(1.5+2*i)*UNIT, 720], p1:XY = [TX+TW/2, TY+10.5+21*i];
+      const [x, y] = bez(p0, [p0[0], p0[1]+120], [p1[0]-260, p1[1]], p1, t);
+      g.gradRect([x-mix(30, TW/2-4, t), y-8, mix(60, TW-8, t), 16], P.purple, P.cyan, {a:pk, glow:6});
+    }
+  }
 }
 
 // ── 4.6 ─────────────────────────────────────────────────────────────────────
-const TILES = [260, 490, 720];
+const AX = 300, AL = 280;
 export function atomics(g:Stage, b:Clock) {
   const f = b.frame;
-  ink(g, "Q-Outer's One Catch · 唯一代价", 130, 140, 30, b.intro(.45), P.white, 'left');
-  // Left: concurrent query tiles push dK/dV into one shared KV position.
-  const t = on(b, 'concurrent'), m = on(b, 'kernel', 40), buf = on(b, 'atomics');
-  TILES.forEach((cx, i) => {
-    g.glass([cx-85, 206, 170, 60], P.gold, .4*t);
-    ink(g, 'Q Tile '+String(i+1), cx, 236, 24, t);
+  // Bars: inner-loop K/V reads vs FP32 dK, dV atomics (4×), later split d_k | d_v and cut to d_k.
+  const rd = clamp(f/18), grow = ramp(f, at(b, 'eq14'), 70);
+  g.gradRect([AX, 150, AL, 40], P.cyan, P.blue, {a:rd});
+  ink(g, 'K/V Read · 内循环读', AX-16, 170, 24, rd, P.cyan, 'right');
+  ink(g, 'FP32 Atomics · 原子写', AX-16, 250, 24, rd, P.coral, 'right');
+  const split = on(b, 'traffic', 40), dn = ramp(f, at(b, 'down'), 90);
+  const W4 = 4*AL, WK = W4*256/448, WV = W4-WK;
+  g.gradRect([AX, 230, W4*grow, 40], P.coral, P.magenta, {a:rd*(1-split), glow:6});
+  for (let k = 1; k < 4; k++) g.line([AX+k*AL, 230, AX+k*AL, 270], P.white, 1.5, rd*clamp(grow*4-k)*(1-split));
+  g.gradRect([AX, 230, WK, 40], P.green, P.cyan, {a:split, glow:10*dn});
+  g.gradRect([AX+WK, 230, WV*(1-dn), 40], P.magenta, P.coral, {a:split*(1-.3*dn)});
+  tex(g, `${vDk} = 256`, AX+WK/2, 250, 26, {a:split, color:P.white});
+  tex(g, `${vDv} = 192`, AX+WK+WV/2, 250, 26, {a:split*(1-on(b, 'down', 30))});
+  tex(g, '4\\times', AX+W4+24, 250, 44, {align:'left', a:on(b, 'four', 16)*(1-split), write:on(b, 'four', 36), color:P.gold, glow:10});
+  tex(g, '57.1\\%', AX+WK+24, 250, 44, {align:'left', a:on(b, 'p571', 16), write:on(b, 'p571', 36), color:P.gold, glow:12});
+  tex(g, `8\\,H_{kv}\\,N\\,${vT}\\,${vD}`, AX+W4, 308, 32, {align:'right', a:on(b, 'eq14', 16)*(1-split), write:on(b, 'eq14', 48)});
+  // Merge diagram: three concurrent query tiles push dK and dV toward global memory.
+  const md = clamp(f/18), merged = on(b, 'atomic', 50), lit = on(b, 'chip', 40);
+  const NX = 900, NY = 510, SKX = 1500;
+  ink(g, 'Query Tiles · 查询瓦片', 250, 368, 22, md, P.gloss);
+  [422, 510, 598].forEach((cy, i) => {
+    g.rect([200, cy-22, 100, 44], P.cyan, 2, md, true);
+    tex(g, `Q_{${i+1}}`, 250, cy, 26, {a:md, color:P.cyan});
+    for (const [dy, c] of [[-7, P.coral], [7, P.magenta]] as const) {
+      const p0:XY = [300, cy+dy], p1:XY = [NX-46, NY+dy];
+      const pts = Array.from({length:21}, (_, k) => bez(p0, [560, cy+dy], [700, NY+dy], p1, k/20));
+      g.path(pts, c, 2, .45*md, false);
+      stream_(g, f, at(b, 'concurrent')+10*i, pts, 80, 2, c, md);
+    }
   });
-  g.glass([150, 400, 680, 96], P.purple, .3*m);
-  ink(g, 'On-Chip Merge · 片上寄存器合并', 490, 796, 24, m, P.purple);
-  g.glass([150, 640, 680, 84], P.coral, .4*buf);
-  tex(g, ['Global FP32 Atomics · 全局原子累加'], 490, 682, 26, buf);
-  TILES.forEach((cx, i) => {
-    const lanes:[number, string][] = [[-30, P.coral], [30, P.pink]];
-    lanes.forEach(([o, c], j) => {
-      const before:XY[] = [[cx+o, 268], [cx+o, 636]];
-      const merged:XY[] = [[cx+o, 268], [cx+o, 410], [cx, 486]];
-      g.path(before, c, 2, .5*t*(1-m));
-      g.path(merged, c, 2, .5*t*m);
-      packet(g, before, cycle(f, 110, i*.31+j*.5), c, t*(1-m), 6);
-      packet(g, merged, cycle(f, 80, i*.31+j*.5), c, t*m, 6);
-    });
-    const single:XY[] = [[cx, 496], [cx, 636]];
-    g.path(single, P.green, 3, .7*m);
-    packet(g, single, cycle(f, 80, i*.31), P.green, m, 7);
-  });
-  ink(g, 'dK', TILES[0]-63, 330, 24, t*(1-m), P.coral, 'right');
-  ink(g, 'dV', TILES[0]+63, 330, 24, t*(1-m), P.pink, 'left');
-  ink(g, 'dK + dV', TILES[0]+44, 580, 24, m, P.green, 'left');
-  // Right: one origin, one scale. Inner-loop K/V reads = 1 unit.
-  const Y0 = 760, H1 = 116, cols = [1110, 1390, 1670], bw = 150;
-  const ax = on(b, 'eq14');
-  g.line([1010, Y0, 1790, Y0], P.white, 2, ax, false, true);
-  const read = on(b, 'eq14', 30), four = on(b, 'four', 50), cut = ramp(f, at(b, 'down'), at(b, 'shrinking')+60-at(b, 'down'));
-  g.data([cols[0]-bw/2, Y0-H1*read, bw, H1*read], P.cyan, .88*read);
-  g.data([cols[1]-bw/2, Y0-4*H1*four, bw, 4*H1*four], P.coral, .88*four);
-  ink(g, '1×', cols[0], Y0-H1-30, 28, read, P.white, 'center', 'number');
-  ink(g, '4×', cols[1], Y0-4*H1-30, 30, four, P.gold, 'center', 'number');
-  ink(g, '8 H_kv N T (d_k + d_v)', cols[1], Y0-4*H1-82, 28, on(b, 'four', 40), P.coral);
-  const e17 = on(b, 'eq17');
-  const hk = mix(4*H1, 4*H1*256/448, cut);
-  g.rect([cols[2]-bw/2, Y0-4*H1, bw, 4*H1], P.coral, 1.5, .8*e17*cut, false, true);
-  g.data([cols[2]-bw/2, Y0-hk*e17, bw, hk*e17], cut > .5 ? P.green : P.coral, .88*e17);
-  ink(g, '8 H_kv N T d_k', cols[2]+12, Y0-4*H1-82, 28, on(b, 'shrinking'), P.green);
-  ink(g, '57.1%', cols[2], Y0-4*H1*256/448-36, 30, on(b, 'p571'), P.gold, 'center', 'number');
-  ink(g, 'K/V Read · 读键值', cols[0], Y0+34, 22, read, P.gloss);
-  ink(g, 'Separate · 分离原子写', cols[1], Y0+34, 22, four, P.gloss);
-  ink(g, 'Shared-KV · 合并原子写', cols[2], Y0+34, 22, e17, P.gloss);
-  ink(g, 'Eq 17   d_k / (d_k + d_v) = 256 / 448 ≈ 57.1%', 1400, 846, 30, on(b, 'shrinking', 40));
+  g.path(arcPts(NX, NY, 44), P.gold, 3, md*mix(.4, 1, lit), true, false, 16*lit);
+  tex(g, '+', NX, NY, 40, {a:lit, color:P.gold});
+  ink(g, 'On-Chip Merge · 片上合并', NX, 590, 26, lit, P.gold);
+  const tA = on(b, 'tensor', 30);
+  tex(g, 'K \\equiv V', NX, 410, 34, {a:on(b, 'because', 16)*1, write:on(b, 'because', 40), color:P.lightCyan});
+  ink(g, 'Shared Tensor · 共享张量', NX, 362, 22, tA, P.lightCyan);
+  // Out of the node: two atomic streams before the merge, one after.
+  const outK = Array.from({length:21}, (_, k) => bez([NX+44, NY-8], [1150, NY-8], [1250, 460], [SKX, 460], k/20));
+  const outV = Array.from({length:21}, (_, k) => bez([NX+44, NY+8], [1150, NY+8], [1250, 560], [SKX, 560], k/20));
+  const outM = Array.from({length:21}, (_, k) => bez([NX+44, NY], [1150, NY], [1250, 510], [SKX, 510], k/20));
+  g.path(outK, P.coral, 2, .5*md*(1-merged));
+  g.path(outV, P.magenta, 2, .5*md*(1-merged));
+  g.path(outM, P.green, 3, .7*merged, false, false, 8);
+  stream_(g, f, at(b, 'concurrent')+30, outK, 70, 3, P.coral, md*(1-merged));
+  stream_(g, f, at(b, 'concurrent')+30, outV, 70, 3, P.magenta, md*(1-merged));
+  stream_(g, f, at(b, 'atomic'), outM, 70, 3, P.green, merged, 10);
+  g.rect([SKX, 420, 280, 180], P.lightCyan, 1.5, md, true);
+  tex(g, 'dK', SKX+140, 460, 30, {a:md*(1-merged), color:P.coral});
+  tex(g, 'dV', SKX+140, 560, 30, {a:md*(1-merged), color:P.magenta});
+  tex(g, 'dK + dV', SKX+140, 510, 32, {a:merged, color:P.green, glow:8});
+  ink(g, 'Global Atomic · 全局原子累加', SKX+140, 630, 22, md, P.gloss);
+  // Eq 17 and the exact cut.
+  const e17 = on(b, 'eq17', 16);
+  ink(g, 'Eq 17', 190, 712, 22, e17, P.gloss, 'right');
+  const lhs = `8\\,H_{kv}\\,N\\,${vT}\\,(${vDk}+${vDv})`;
+  tex(g, lhs, 214, 712, 40, {align:'left', a:e17, write:on(b, 'eq17', 48)});
+  tex(g, `\\longrightarrow\\; 8\\,H_{kv}\\,N\\,${vT}\\,${vDk}`, 214+texW(lhs, 40)+20, 712, 40,
+    {align:'left', a:on(b, 'down', 16), write:on(b, 'down', 48), glow:8*on(b, 'shrinking', 30)});
+  const fr = `\\frac{${vDk}}{${vDk}+${vDv}} = \\frac{256}{448} \\approx ${col(P.gold, '57.1\\%')}`;
+  tex(g, fr, 214, 820, 44, {align:'left', a:on(b, 'shrinking', 16), write:on(b, 'shrinking', 56), glow:12*on(b, 'p571', 30)});
+  ink(g, '−42.9% 原子争用 · Atomic Contention', 1780, 820, 28, on(b, 'p571', 30), P.coral, 'right');
+}
+function stream_(g:Stage, f:number, start:number, path:XY[], period:number, count:number, color:string, a:number, r=7) {
+  stream(g, f, start, path, period, count, color, a, 'dot', r);
+}
+function arcPts(cx:number, cy:number, r:number):XY[] {
+  return Array.from({length:61}, (_, i) => [cx+r*Math.cos(i/60*2*Math.PI), cy+r*Math.sin(i/60*2*Math.PI)] as XY);
 }
