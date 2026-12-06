@@ -1,0 +1,2699 @@
+{
+  "title": "一万张卡，该训多大的模型？从学习曲线到 Chinchilla",
+  "lecture": 9,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "l09-40m-act3",
+  "scenes": [
+    {
+      "id": "which_data_to_buy",
+      "kind": "body",
+      "title": "有限算力的三条数据路径",
+      "apparatus": "three-way-corpus-switch",
+      "frames": 1951,
+      "stableFrames": [
+        180,
+        637,
+        1064,
+        1270,
+        1594,
+        1880
+      ],
+      "cues": {
+        "open": 5,
+        "single": 69,
+        "data": 171,
+        "speed": 337,
+        "forecast": 423,
+        "engineering": 573,
+        "build": 669,
+        "corpus": 747,
+        "choices": 843,
+        "choose": 930,
+        "mix": 987,
+        "sources": 1071,
+        "repeat": 1146,
+        "quality": 1185,
+        "compute": 1311,
+        "loosen": 1425,
+        "noisy": 1515,
+        "fresh": 1569,
+        "decisions": 1696,
+        "guide": 1785,
+        "close": 1875,
+        "speechEnd": 1951
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 5,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single-source",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "speed",
+          "word": "learning",
+          "wordFrame": 337,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forecast",
+          "word": "forecasting",
+          "wordFrame": 423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engineering",
+          "word": "engineering",
+          "wordFrame": 573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "build",
+          "word": "building",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corpus",
+          "word": "corpus",
+          "wordFrame": 747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choices",
+          "word": "concrete",
+          "wordFrame": 843,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choose",
+          "word": "optimal",
+          "wordFrame": 930,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mix",
+          "word": "mixture",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sources",
+          "word": "sources",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "repeating",
+          "wordFrame": 1146,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quality",
+          "word": "high-quality",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loosen",
+          "word": "loosen",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noisy",
+          "word": "noisier",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decisions",
+          "word": "scaling",
+          "wordFrame": 1696,
+          "kind": "highlight"
+        },
+        {
+          "cue": "guide",
+          "word": "guide",
+          "wordFrame": 1785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "close",
+          "word": "data",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          5,
+          152,
+          "现在我们跳出单一来源曲线，"
+        ],
+        [
+          152,
+          292,
+          "看看更实用的数据缩放定律，"
+        ],
+        [
+          292,
+          483,
+          "因为单凭学习速度虽然能做预测，"
+        ],
+        [
+          483,
+          669,
+          "却回答不了日常的工程权衡。"
+        ],
+        [
+          669,
+          930,
+          "动手构建预训练语料时，你每天都面临实打实的抉择。"
+        ],
+        [
+          930,
+          1145,
+          "你要确定不同来源的最优数据配比，"
+        ],
+        [
+          1145,
+          1407,
+          "判断重读高质量文本是否比把算力花在别处更划算，"
+        ],
+        [
+          1407,
+          1511,
+          "或者权衡何时该放宽门槛"
+        ],
+        [
+          1511,
+          1695,
+          "引入质量稍低的新文本。"
+        ],
+        [
+          1695,
+          1951,
+          "接下来看看缩放定律究竟如何指导这些真实的数据工程抉择。"
+        ]
+      ]
+    },
+    {
+      "id": "offset_of_a_mixture",
+      "kind": "body",
+      "title": "沿平行误差线读取截距",
+      "apparatus": "linked-regression-intercepts",
+      "frames": 1867,
+      "stableFrames": [
+        210,
+        658,
+        1009,
+        1371,
+        1672,
+        1824
+      ],
+      "cues": {
+        "open": 27,
+        "bounds": 67,
+        "pattern": 171,
+        "models": 265,
+        "dataset": 339,
+        "composition": 375,
+        "vertical": 441,
+        "offset": 477,
+        "slope": 588,
+        "locked": 639,
+        "linear": 801,
+        "blend": 879,
+        "share": 987,
+        "sampling": 1047,
+        "high": 1185,
+        "interior": 1233,
+        "parallel": 1359,
+        "down": 1431,
+        "plot": 1486,
+        "height": 1557,
+        "fraction": 1653,
+        "quantify": 1719,
+        "diversity": 1791,
+        "speechEnd": 1867
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Thinking",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bounds",
+          "word": "generalization",
+          "wordFrame": 67,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pattern",
+          "word": "striking",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "models",
+          "word": "many",
+          "wordFrame": 265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dataset",
+          "word": "dataset",
+          "wordFrame": 339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "composition",
+          "word": "composition",
+          "wordFrame": 375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vertical",
+          "word": "vertical",
+          "wordFrame": 441,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offset",
+          "word": "offset",
+          "wordFrame": 477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slope",
+          "word": "slope",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "locked",
+          "word": "locked",
+          "wordFrame": 639,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 801,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blend",
+          "word": "blending",
+          "wordFrame": 879,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "word": "q",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sampling",
+          "word": "Sampling",
+          "wordFrame": 1047,
+          "kind": "highlight"
+        },
+        {
+          "cue": "high",
+          "word": "error",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interior",
+          "word": "interior",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "downward",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plot",
+          "word": "Plotting",
+          "wordFrame": 1486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "height",
+          "word": "height",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fraction",
+          "word": "q",
+          "wordFrame": 1653,
+          "kind": "number"
+        },
+        {
+          "cue": "quantify",
+          "word": "quantifies",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diversity",
+          "word": "diversity",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          263,
+          "回想经典的泛化界思想，会浮现出一个惊人普遍的规律。"
+        ],
+        [
+          263,
+          322,
+          "对许多模型而言，"
+        ],
+        [
+          322,
+          577,
+          "改变数据集组成主要只平移缩放定律的纵向截距，"
+        ],
+        [
+          577,
+          776,
+          "而斜率则牢牢绑定在模型类上几乎不动。"
+        ],
+        [
+          776,
+          1046,
+          "看一个按比例 q 混合两种来源的线性回归玩具模型，"
+        ],
+        [
+          1046,
+          1222,
+          "单靠任一来源都会让误差居高不下，"
+        ],
+        [
+          1222,
+          1486,
+          "适中的内部配比却能把整条平行线大幅下拉。"
+        ],
+        [
+          1486,
+          1684,
+          "把截距高度对着混合比例 q 画出来，"
+        ],
+        [
+          1684,
+          1867,
+          "就能直接量化数据多样性究竟值多少钱。"
+        ]
+      ]
+    },
+    {
+      "id": "news_and_wikipedia",
+      "kind": "body",
+      "title": "固定评测上的配比扫描",
+      "apparatus": "binary-mixture-sweep",
+      "frames": 1779,
+      "stableFrames": [
+        211,
+        597,
+        921,
+        1190,
+        1487,
+        1742
+      ],
+      "cues": {
+        "open": 19,
+        "insight": 75,
+        "fit": 149,
+        "mix": 239,
+        "suppose": 401,
+        "news": 511,
+        "wiki": 567,
+        "blend": 661,
+        "start": 763,
+        "train": 789,
+        "model": 843,
+        "budget": 909,
+        "sweep": 975,
+        "eval": 1095,
+        "fixed": 1193,
+        "measured": 1254,
+        "ratio": 1367,
+        "small": 1463,
+        "debate": 1537,
+        "clean": 1659,
+        "done": 1731,
+        "speechEnd": 1779
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Practically",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "insight",
+          "word": "insight",
+          "wordFrame": 75,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "scaling",
+          "wordFrame": 149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mix",
+          "word": "mixtures",
+          "wordFrame": 239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "suppose",
+          "word": "Suppose",
+          "wordFrame": 401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "news",
+          "word": "news",
+          "wordFrame": 511,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wiki",
+          "word": "Wikipedia",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blend",
+          "word": "blend",
+          "wordFrame": 661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "start",
+          "word": "Start",
+          "wordFrame": 763,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "models",
+          "wordFrame": 843,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budgets",
+          "wordFrame": 909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "mixture",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eval",
+          "word": "evaluation",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "fixed",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measured",
+          "word": "measured",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ratio",
+          "word": "ratio",
+          "wordFrame": 1367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "scale",
+          "wordFrame": 1463,
+          "kind": "highlight"
+        },
+        {
+          "cue": "debate",
+          "word": "debates",
+          "wordFrame": 1537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "clean",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "done",
+          "word": "measurements",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          288,
+          "落到工程实战里，这条规律让我们能够对着数据混合比例拟合缩放定律，"
+        ],
+        [
+          288,
+          401,
+          "用来优化预训练语料。"
+        ],
+        [
+          401,
+          619,
+          "为简单起见，假设你手里只有新闻报道与维基百科两种来源，"
+        ],
+        [
+          619,
+          763,
+          "想找出两者的最佳配比。"
+        ],
+        [
+          763,
+          952,
+          "你先在极小数据量上训练一批极小模型，"
+        ],
+        [
+          952,
+          1062,
+          "扫过几组不同比例，"
+        ],
+        [
+          1062,
+          1254,
+          "同时把评测目标牢牢锁死。"
+        ],
+        [
+          1254,
+          1495,
+          "每个实测损失点都刻画了对应配比在小规模下的表现，"
+        ],
+        [
+          1495,
+          1642,
+          "把关于语料好坏的空口争论"
+        ],
+        [
+          1642,
+          1779,
+          "转化成清晰的定量测量。"
+        ]
+      ]
+    },
+    {
+      "id": "scale_the_mixture_minimum",
+      "kind": "body",
+      "title": "沿着谷底走向目标规模",
+      "apparatus": "nested-mixture-minima",
+      "frames": 1608,
+      "stableFrames": [
+        208,
+        480,
+        779,
+        1023,
+        1355,
+        1559
+      ],
+      "cues": {
+        "open": 25,
+        "paper": 85,
+        "sweep": 195,
+        "multi": 243,
+        "fit": 334,
+        "loss": 435,
+        "weights": 513,
+        "repeat": 559,
+        "scale": 615,
+        "size": 681,
+        "tokens": 759,
+        "track": 856,
+        "shift": 927,
+        "project": 967,
+        "target": 1059,
+        "law": 1185,
+        "read": 1253,
+        "minimum": 1329,
+        "lock": 1431,
+        "burn": 1509,
+        "last": 1583,
+        "speechEnd": 1608
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "The",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "paper",
+          "wordFrame": 85,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "sweep",
+          "wordFrame": 195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multi",
+          "word": "multiple",
+          "wordFrame": 243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "fit",
+          "wordFrame": 334,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "loss",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "repeat",
+          "wordFrame": 559,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling",
+          "wordFrame": 615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "word": "size",
+          "wordFrame": 681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "track",
+          "word": "Tracking",
+          "wordFrame": 856,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shift",
+          "word": "shifts",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "project",
+          "word": "extrapolate",
+          "wordFrame": 967,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "law",
+          "word": "law",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "Reading",
+          "wordFrame": 1253,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minimum",
+          "word": "minimum",
+          "wordFrame": 1329,
+          "kind": "number"
+        },
+        {
+          "cue": "lock",
+          "word": "locks",
+          "wordFrame": 1431,
+          "kind": "highlight"
+        },
+        {
+          "cue": "burn",
+          "word": "burning",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "last",
+          "word": "mix",
+          "wordFrame": 1583,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          133,
+          "Data Mixing Laws 论文"
+        ],
+        [
+          133,
+          334,
+          "把这套简单扫描一路推向了多尺度外推。"
+        ],
+        [
+          334,
+          551,
+          "你先拟合出损失随混合比例变化的函数形式，"
+        ],
+        [
+          551,
+          754,
+          "再一边逐步放大模型规模与训练词元数，"
+        ],
+        [
+          754,
+          856,
+          "一边重复这组配比扫描。"
+        ],
+        [
+          856,
+          965,
+          "追踪曲线随尺度的演变规律后，"
+        ],
+        [
+          965,
+          1092,
+          "你就能像外推普通数据定律一样"
+        ],
+        [
+          1092,
+          1253,
+          "把它投射到完整目标训练上。"
+        ],
+        [
+          1253,
+          1425,
+          "直接读出目标尺度预测曲线的谷底，"
+        ],
+        [
+          1425,
+          1501,
+          "就能锁定最优配比，"
+        ],
+        [
+          1501,
+          1608,
+          "无需为每套候选方案都烧一次大训练。"
+        ]
+      ]
+    },
+    {
+      "id": "small_scale_ranking",
+      "kind": "body",
+      "title": "小模型选出的配方",
+      "apparatus": "paired-recipe-rulers",
+      "frames": 1818,
+      "stableFrames": [
+        251,
+        743,
+        967,
+        1289,
+        1518,
+        1760
+      ],
+      "cues": {
+        "open": 24,
+        "tune": 95,
+        "reality": 231,
+        "noise": 289,
+        "practice": 454,
+        "skip": 529,
+        "train": 687,
+        "candidate": 765,
+        "pick": 843,
+        "winner": 867,
+        "scale": 907,
+        "study": 1035,
+        "evidence": 1155,
+        "ranking": 1269,
+        "strong": 1371,
+        "theory": 1440,
+        "slopes": 1551,
+        "parallel": 1617,
+        "small": 1707,
+        "large": 1793,
+        "speechEnd": 1818
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Ask",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tune",
+          "word": "tunes",
+          "wordFrame": 95,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reality",
+          "word": "reality",
+          "wordFrame": 231,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noise",
+          "word": "noisier",
+          "wordFrame": 289,
+          "kind": "highlight"
+        },
+        {
+          "cue": "practice",
+          "word": "In",
+          "wordFrame": 454,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skip",
+          "word": "skip",
+          "wordFrame": 529,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "train",
+          "wordFrame": 687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "candidate",
+          "word": "candidate",
+          "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pick",
+          "word": "pick",
+          "wordFrame": 843,
+          "kind": "highlight"
+        },
+        {
+          "cue": "winner",
+          "word": "winner",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scale",
+          "wordFrame": 907,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "word": "DataDecide",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evidence",
+          "word": "study",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ranking",
+          "word": "ranking",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strong",
+          "word": "hard",
+          "wordFrame": 1371,
+          "kind": "highlight"
+        },
+        {
+          "cue": "theory",
+          "word": "That",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slopes",
+          "word": "scaling",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "winner",
+          "wordFrame": 1707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "word": "winner",
+          "wordFrame": 1793,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          206,
+          "不过只要问问真正调过预训练配比的工程师，"
+        ],
+        [
+          206,
+          454,
+          "他们都会告诉你现实比这套理想图景嘈杂得多。"
+        ],
+        [
+          454,
+          674,
+          "实战里许多团队干脆省去混合定律拟合，"
+        ],
+        [
+          674,
+          842,
+          "直接拿小模型试跑各套配方，"
+        ],
+        [
+          842,
+          1026,
+          "挑出小规模冠军一路放大上去。"
+        ],
+        [
+          1026,
+          1187,
+          "DataDecide 做了大规模实证研究，"
+        ],
+        [
+          1187,
+          1440,
+          "发现这种朴素的小规模直接排序竟出人意料地难以超越。"
+        ],
+        [
+          1440,
+          1537,
+          "这其实与我们的理论严丝合缝，"
+        ],
+        [
+          1537,
+          1652,
+          "只要缩放斜率保持平行，"
+        ],
+        [
+          1652,
+          1818,
+          "小规模冠军到了大规模依然稳居第一。"
+        ]
+      ]
+    },
+    {
+      "id": "unique_and_seen_tokens",
+      "kind": "body",
+      "title": "一份语料的两本账",
+      "apparatus": "document-tape-and-counters",
+      "frames": 1762,
+      "stableFrames": [
+        208,
+        533,
+        796,
+        1006,
+        1412,
+        1697
+      ],
+      "cues": {
+        "open": 25,
+        "repeat": 129,
+        "compute": 184,
+        "fresh": 277,
+        "fix": 438,
+        "corpus": 495,
+        "unique": 537,
+        "positions": 603,
+        "second": 675,
+        "exact": 759,
+        "total": 844,
+        "double": 939,
+        "same": 1016,
+        "cap": 1125,
+        "standard": 1263,
+        "stream": 1377,
+        "equate": 1461,
+        "track": 1531,
+        "separate": 1581,
+        "scarce": 1689,
+        "speechEnd": 1762
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Another",
+          "wordFrame": 25,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "repetition",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 184,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 277,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fix",
+          "word": "Fix",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "corpus",
+          "word": "corpus",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unique",
+          "word": "U",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positions",
+          "word": "positions",
+          "wordFrame": 603,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "second",
+          "wordFrame": 675,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "exact",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "Total",
+          "wordFrame": 844,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "word": "doubles",
+          "wordFrame": 939,
+          "kind": "number"
+        },
+        {
+          "cue": "same",
+          "word": "unique",
+          "wordFrame": 1016,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cap",
+          "word": "never",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "standard",
+          "word": "Standard",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "fresh",
+          "wordFrame": 1377,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equate",
+          "word": "equate",
+          "wordFrame": 1461,
+          "kind": "highlight"
+        },
+        {
+          "cue": "track",
+          "word": "tracking",
+          "wordFrame": 1531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "separate",
+          "word": "separately",
+          "wordFrame": 1581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scarce",
+          "word": "text",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          171,
+          "数据缩放里另一道迫在眉睫的难题是重复训练，"
+        ],
+        [
+          171,
+          271,
+          "因为可用算力一路狂飙，"
+        ],
+        [
+          271,
+          435,
+          "而新鲜人类文本的存量却没有同步增长。"
+        ],
+        [
+          435,
+          647,
+          "固定一份包含 U 个独有词元位置的有限语料库，"
+        ],
+        [
+          647,
+          844,
+          "对同一批文档再跑第二遍。"
+        ],
+        [
+          844,
+          1001,
+          "已读词元总数 D 立刻翻倍，"
+        ],
+        [
+          1001,
+          1263,
+          "但语料库里的独有词元位置数 U 却纹丝未动。"
+        ],
+        [
+          1263,
+          1426,
+          "对着全新文本拟合的常规缩放曲线暗地里"
+        ],
+        [
+          1426,
+          1522,
+          "把这两个计数混为一谈，"
+        ],
+        [
+          1522,
+          1762,
+          "一旦文本稀缺，分开记账就成了必修课。"
+        ]
+      ]
+    },
+    {
+      "id": "four_passes_then_discount",
+      "kind": "body",
+      "title": "第四遍以后的增量",
+      "apparatus": "repeated-data-loss-section",
+      "frames": 1870,
+      "stableFrames": [
+        137,
+        453,
+        786,
+        1121,
+        1301,
+        1808
+      ],
+      "cues": {
+        "open": 19,
+        "study": 101,
+        "paper": 169,
+        "compare": 283,
+        "repeat": 309,
+        "fresh": 387,
+        "matched": 441,
+        "recipe": 530,
+        "train": 609,
+        "four": 681,
+        "near": 751,
+        "penalty": 883,
+        "past": 969,
+        "solid": 1089,
+        "behind": 1191,
+        "dashed": 1269,
+        "weight": 1395,
+        "decay": 1479,
+        "passes": 1557,
+        "gap": 1629,
+        "effective": 1687,
+        "fifth": 1723,
+        "helps": 1809,
+        "speechEnd": 1870
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Muennighoff",
+          "wordFrame": 19,
+          "kind": "highlight"
+        },
+        {
+          "cue": "study",
+          "word": "studied",
+          "wordFrame": 101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "Data-Constrained",
+          "wordFrame": 169,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compare",
+          "word": "pitting",
+          "wordFrame": 283,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "repeated",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matched",
+          "word": "matched",
+          "wordFrame": 441,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recipe",
+          "word": "With",
+          "wordFrame": 530,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 681,
+          "kind": "number"
+        },
+        {
+          "cue": "near",
+          "word": "fresh",
+          "wordFrame": 751,
+          "kind": "highlight"
+        },
+        {
+          "cue": "penalty",
+          "word": "visible",
+          "wordFrame": 883,
+          "kind": "highlight"
+        },
+        {
+          "cue": "past",
+          "word": "Go",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solid",
+          "word": "solid",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "behind",
+          "word": "noticeably",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dashed",
+          "word": "dashed",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "Assigning",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decay",
+          "word": "diminishing",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passes",
+          "word": "passes",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gap",
+          "word": "gap",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "effective",
+          "word": "data",
+          "wordFrame": 1687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fifth",
+          "word": "fifth",
+          "wordFrame": 1723,
+          "kind": "number"
+        },
+        {
+          "cue": "helps",
+          "word": "help",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          282,
+          "Muennighoff 等人在数据受限语言模型缩放研究里正面拆解了这个问题，"
+        ],
+        [
+          282,
+          528,
+          "在同等算力下把重复数据与新鲜词元直接对照。"
+        ],
+        [
+          528,
+          721,
+          "采用常规训练配方时，重读到大约四个 epoch 以内，"
+        ],
+        [
+          721,
+          969,
+          "效果与全新词元几乎不分上下，看不到明显惩罚。"
+        ],
+        [
+          969,
+          1165,
+          "可一旦跨过四遍门槛，实测曲线"
+        ],
+        [
+          1165,
+          1393,
+          "便明显落后于虚线标出的全新数据外推轨迹。"
+        ],
+        [
+          1393,
+          1580,
+          "给额外重读赋予指数衰减权重"
+        ],
+        [
+          1580,
+          1715,
+          "就能用有效数据量精准拟合这一落差，"
+        ],
+        [
+          1715,
+          1870,
+          "尽管第五遍仍能带来些许增益。"
+        ]
+      ],
+      "paper": {
+        "source": "Muennighoff et al., 2023",
+        "ref": "Scaling Data-Constrained Language Models, Figure 1 (left)"
+      }
+    },
+    {
+      "id": "unlimited_compute_fixed_text",
+      "kind": "body",
+      "title": "锁住语料，松开算力",
+      "apparatus": "fixed-corpus-epoch-sweep",
+      "frames": 1651,
+      "stableFrames": [
+        245,
+        638,
+        981,
+        1234,
+        1382,
+        1593
+      ],
+      "cues": {
+        "open": 28,
+        "data": 57,
+        "extreme": 162,
+        "stanford": 223,
+        "percy": 328,
+        "students": 451,
+        "ask": 503,
+        "fixed": 573,
+        "infinite": 678,
+        "epochs": 748,
+        "models": 871,
+        "single": 891,
+        "grow": 1022,
+        "overfit": 1190,
+        "spare": 1236,
+        "scarce": 1306,
+        "budget": 1448,
+        "explore": 1599,
+        "speechEnd": 1651
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Now",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "word": "data",
+          "wordFrame": 57,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extreme",
+          "word": "extreme",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stanford",
+          "word": "Stanford",
+          "wordFrame": 223,
+          "kind": "highlight"
+        },
+        {
+          "cue": "percy",
+          "word": "Percy",
+          "wordFrame": 328,
+          "kind": "highlight"
+        },
+        {
+          "cue": "students",
+          "word": "students",
+          "wordFrame": 451,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "asked",
+          "wordFrame": 503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "word": "strictly",
+          "wordFrame": 573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "infinite",
+          "word": "infinite",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "epochs",
+          "word": "epochs",
+          "wordFrame": 748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "models",
+          "word": "models",
+          "wordFrame": 871,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "Merely",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grow",
+          "word": "growing",
+          "wordFrame": 1022,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overfit",
+          "word": "overfitting",
+          "wordFrame": 1190,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spare",
+          "word": "Once",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scarce",
+          "word": "scarce",
+          "wordFrame": 1306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "budget",
+          "wordFrame": 1448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explore",
+          "word": "exploring",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          210,
+          "现在把数据约束一路推到逻辑极致。"
+        ],
+        [
+          210,
+          455,
+          "在斯坦福我与 Percy 以及共同指导的学生近期的一项研究里，"
+        ],
+        [
+          455,
+          650,
+          "我们追问如果文本语料严格固定而算力近乎无限，"
+        ],
+        [
+          650,
+          891,
+          "允许任意多遍重读与任意大规模的模型，极限究竟在哪里。"
+        ],
+        [
+          891,
+          1065,
+          "光靠不断加遍数或把单个模型做大"
+        ],
+        [
+          1065,
+          1236,
+          "很快会遭遇收益递减并引发过拟合。"
+        ],
+        [
+          1236,
+          1320,
+          "一旦算力不再稀缺，"
+        ],
+        [
+          1320,
+          1508,
+          "那些在紧凑预算下原本因太贵而被否决的招数，"
+        ],
+        [
+          1508,
+          1651,
+          "立刻变得非常值得深入探索。"
+        ]
+      ]
+    },
+    {
+      "id": "ensemble_changes_the_offset",
+      "kind": "body",
+      "title": "同一份文本的集成收益",
+      "apparatus": "logit-bank-and-seed-loss",
+      "frames": 1768,
+      "stableFrames": [
+        270,
+        504,
+        734,
+        1004,
+        1393,
+        1701
+      ],
+      "cues": {
+        "open": 24,
+        "tools": 132,
+        "regularize": 228,
+        "train": 318,
+        "independent": 348,
+        "same": 408,
+        "text": 450,
+        "ensemble": 468,
+        "logits": 492,
+        "plot": 546,
+        "baseline": 630,
+        "unique": 690,
+        "grow": 738,
+        "each": 792,
+        "tuned": 870,
+        "combined": 960,
+        "measure": 1056,
+        "drop": 1092,
+        "look": 1134,
+        "slopes": 1236,
+        "parallel": 1320,
+        "lesson": 1416,
+        "change": 1590,
+        "offset": 1656,
+        "exponent": 1722,
+        "speechEnd": 1768
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Under",
+          "wordFrame": 24,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tools",
+          "word": "reach",
+          "wordFrame": 132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regularize",
+          "word": "regularization",
+          "wordFrame": 228,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "training",
+          "wordFrame": 318,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independent",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "same",
+          "wordFrame": 408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "word": "text",
+          "wordFrame": 450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ensemble",
+          "word": "ensembling",
+          "wordFrame": 468,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logits",
+          "word": "logits",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plot",
+          "word": "Plot",
+          "wordFrame": 546,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseline",
+          "word": "standard",
+          "wordFrame": 630,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unique",
+          "word": "unique",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grow",
+          "word": "grow",
+          "wordFrame": 738,
+          "kind": "highlight"
+        },
+        {
+          "cue": "each",
+          "word": "At",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tuned",
+          "word": "regularization",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "combined",
+          "word": "ensembling",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measure",
+          "word": "measurable",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "loss",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "look",
+          "word": "Yet",
+          "wordFrame": 1134,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slopes",
+          "word": "slopes",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lesson",
+          "word": "lesson",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "change",
+          "word": "interventions",
+          "wordFrame": 1590,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offset",
+          "word": "intercept",
+          "wordFrame": 1656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exponent",
+          "word": "exponent",
+          "wordFrame": 1722,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          285,
+          "在算力不受限的设定下，你就会掏出更强正则化，"
+        ],
+        [
+          285,
+          460,
+          "或者在同一批种子文本上独立训练多个模型"
+        ],
+        [
+          460,
+          538,
+          "并对其 logits 做集成。"
+        ],
+        [
+          538,
+          794,
+          "随着独有种子词元数逐步扩大，把这些新配方与常规基线并排对照。"
+        ],
+        [
+          794,
+          869,
+          "在每个语料规模上，"
+        ],
+        [
+          869,
+          1128,
+          "正则化与多模型集成都换来了实打实的损失下降。"
+        ],
+        [
+          1128,
+          1360,
+          "可再看所有曲线的斜率，它们竟然出奇地平行，"
+        ],
+        [
+          1360,
+          1554,
+          "印证了你拟合缩放定律时会反复撞见的铁律，"
+        ],
+        [
+          1554,
+          1768,
+          "大多数工程改动只移动截距，极少改变指数。"
+        ]
+      ]
+    },
+    {
+      "id": "filter_moves_with_budget",
+      "kind": "body",
+      "title": "随预算滑动的筛选线",
+      "apparatus": "quality-gates",
+      "frames": 1618,
+      "stableFrames": [
+        185,
+        543,
+        773,
+        1090,
+        1389,
+        1567
+      ],
+      "cues": {
+        "open": 28,
+        "paper": 69,
+        "scale": 171,
+        "filter": 229,
+        "small": 316,
+        "modest": 411,
+        "select": 487,
+        "clean": 575,
+        "read": 689,
+        "frontier": 785,
+        "budget": 867,
+        "strict": 939,
+        "repeat": 1041,
+        "pool": 1107,
+        "more": 1175,
+        "optimal": 1245,
+        "loose": 1311,
+        "trade": 1389,
+        "fresh": 1477,
+        "discount": 1563,
+        "speechEnd": 1618
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "One",
+          "wordFrame": 28,
+          "kind": "highlight"
+        },
+        {
+          "cue": "paper",
+          "word": "paper",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scale-dependent",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "word": "filtering",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "If",
+          "wordFrame": 316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modest",
+          "word": "modest",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "select",
+          "word": "filter",
+          "wordFrame": 487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "cleanest",
+          "wordFrame": 575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "read",
+          "wordFrame": 689,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "Hand",
+          "wordFrame": 785,
+          "kind": "highlight"
+        },
+        {
+          "cue": "budget",
+          "word": "compute",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "strict",
+          "word": "strict",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "repeat",
+          "word": "repeating",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pool",
+          "word": "pool",
+          "wordFrame": 1107,
+          "kind": "highlight"
+        },
+        {
+          "cue": "more",
+          "word": "As",
+          "wordFrame": 1175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "optimal",
+          "word": "optimal",
+          "wordFrame": 1245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loose",
+          "word": "looser",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trade",
+          "word": "trading",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 1477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discount",
+          "word": "discounted",
+          "wordFrame": 1563,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          126,
+          "最后还有一篇我很喜欢的论文，"
+        ],
+        [
+          126,
+          316,
+          "彻底揭示了数据筛选有多强的尺度依赖性。"
+        ],
+        [
+          316,
+          480,
+          "如果你我明天用有限的学术算力筛数据，"
+        ],
+        [
+          480,
+          646,
+          "肯定会把门槛拉得极高，只留最顶尖的语料，"
+        ],
+        [
+          646,
+          784,
+          "反正我们也读不完整个互联网。"
+        ],
+        [
+          784,
+          913,
+          "可一旦手握前沿级别的庞大算力，"
+        ],
+        [
+          913,
+          1035,
+          "死守同一道严苛门槛反而会逼着我们"
+        ],
+        [
+          1035,
+          1175,
+          "把那一小池精品反复重读。"
+        ],
+        [
+          1175,
+          1346,
+          "随着算力增长，最优筛选门槛必须越放越宽，"
+        ],
+        [
+          1346,
+          1535,
+          "动态权衡稍逊一筹的新鲜文档"
+        ],
+        [
+          1535,
+          1618,
+          "与大打折扣的旧数据重读。"
+        ]
+      ]
+    },
+    {
+      "id": "linear_looking_axes",
+      "kind": "question",
+      "title": "直线藏在什么坐标里？",
+      "apparatus": "seed-axis-inspection",
+      "frames": 1761,
+      "stableFrames": [
+        238,
+        588,
+        909,
+        1149,
+        1390,
+        1718
+      ],
+      "cues": {
+        "open": 22,
+        "section": 99,
+        "student": 265,
+        "recall": 339,
+        "earlier": 462,
+        "logs": 513,
+        "power": 614,
+        "graph": 707,
+        "horizontal": 805,
+        "tokens": 908,
+        "vertical": 973,
+        "loss": 1044,
+        "curves": 1098,
+        "straight": 1170,
+        "before": 1219,
+        "inspect": 1328,
+        "closely": 1413,
+        "ask": 1450,
+        "linear": 1509,
+        "axes": 1611,
+        "disguise": 1647,
+        "speechEnd": 1761
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Data",
+          "wordFrame": 22,
+          "kind": "highlight"
+        },
+        {
+          "cue": "section",
+          "word": "intuitive",
+          "wordFrame": 99,
+          "kind": "highlight"
+        },
+        {
+          "cue": "student",
+          "word": "student",
+          "wordFrame": 265,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recall",
+          "word": "infinite-compute",
+          "wordFrame": 339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "earlier",
+          "word": "Earlier",
+          "wordFrame": 462,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logs",
+          "word": "logs",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "power",
+          "wordFrame": 614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "graph",
+          "word": "On",
+          "wordFrame": 707,
+          "kind": "highlight"
+        },
+        {
+          "cue": "horizontal",
+          "word": "horizontal",
+          "wordFrame": 805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "token",
+          "wordFrame": 908,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vertical",
+          "word": "vertical",
+          "wordFrame": 973,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "losses",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "curves",
+          "word": "curves",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "straight",
+          "word": "straight",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "before",
+          "word": "Before",
+          "wordFrame": 1219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspect",
+          "wordFrame": 1328,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closely",
+          "word": "closely",
+          "wordFrame": 1413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "Are",
+          "wordFrame": 1450,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axes",
+          "word": "axes",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disguise",
+          "word": "disguising",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          180,
+          "数据缩放通常是这堂课最直观的部分，"
+        ],
+        [
+          180,
+          260,
+          "可就在我准备收尾时，"
+        ],
+        [
+          260,
+          462,
+          "有位同学盯住无限算力那张图发现了蹊跷。"
+        ],
+        [
+          462,
+          707,
+          "前面我们明明把横纵两轴全取了对数，才把幂律曲线拉直。"
+        ],
+        [
+          707,
+          945,
+          "然而这张新图里，横轴标着普通词元数，"
+        ],
+        [
+          945,
+          1082,
+          "纵轴标着普通损失值，"
+        ],
+        [
+          1082,
+          1217,
+          "趋势线看起来却依然笔直如尺。"
+        ],
+        [
+          1217,
+          1332,
+          "在断定底层规律变了之前，"
+        ],
+        [
+          1332,
+          1450,
+          "先仔细检查横轴上每一段间隔。"
+        ],
+        [
+          1450,
+          1761,
+          "眼前真是原始数值的线性关系，还是这套坐标轴暗中伪装了一条幂律曲线？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "doubling_ticks_taylor_window",
+      "kind": "body",
+      "title": "翻倍刻度与局部切线",
+      "apparatus": "doubling-ruler-and-tangent",
+      "frames": 2003,
+      "stableFrames": [
+        168,
+        603,
+        888,
+        1327,
+        1769,
+        1970
+      ],
+      "cues": {
+        "open": 21,
+        "explain": 98,
+        "fix": 187,
+        "axis": 259,
+        "read": 372,
+        "ticks": 427,
+        "two": 499,
+        "four": 531,
+        "eight": 573,
+        "sixteen": 635,
+        "equal": 727,
+        "double": 797,
+        "hidden": 921,
+        "plain": 1027,
+        "other": 1141,
+        "loss": 1207,
+        "narrow": 1267,
+        "log": 1341,
+        "same": 1413,
+        "fit": 1467,
+        "zoom": 1588,
+        "tiny": 1641,
+        "taylor": 1731,
+        "linear": 1851,
+        "widen": 1901,
+        "doubt": 1959,
+        "speechEnd": 2003
+      },
+      "beats": [
+        {
+          "cue": "open",
+          "word": "Caught",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "explain",
+          "word": "because",
+          "wordFrame": 98,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fix",
+          "word": "fixing",
+          "wordFrame": 187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "axis",
+          "word": "axis",
+          "wordFrame": 259,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "Read",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ticks",
+          "word": "ticks",
+          "wordFrame": 427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "word": "two",
+          "wordFrame": 499,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 531,
+          "kind": "number"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 573,
+          "kind": "number"
+        },
+        {
+          "cue": "sixteen",
+          "word": "six",
+          "wordFrame": 635,
+          "kind": "number"
+        },
+        {
+          "cue": "equal",
+          "word": "equal",
+          "wordFrame": 727,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "word": "doubles",
+          "wordFrame": 797,
+          "kind": "number"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plain",
+          "word": "plain",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "other",
+          "word": "Meanwhile",
+          "wordFrame": 1141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "loss",
+          "wordFrame": 1207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "narrow",
+          "word": "narrow",
+          "wordFrame": 1267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "log",
+          "word": "log",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "same",
+          "word": "identical",
+          "wordFrame": 1413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "fits",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zoom",
+          "word": "Zoom",
+          "wordFrame": 1588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tiny",
+          "word": "tiny",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "taylor",
+          "word": "Taylor",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "word": "linear",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "widen",
+          "word": "always",
+          "wordFrame": 1901,
+          "kind": "highlight"
+        },
+        {
+          "cue": "doubt",
+          "word": "skeptical",
+          "wordFrame": 1959,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          102,
+          "被当场抓包了，"
+        ],
+        [
+          102,
+          372,
+          "课前我们刚讨论过要改掉这张容易误导人的坐标轴。"
+        ],
+        [
+          372,
+          490,
+          "仔细读横轴刻度，"
+        ],
+        [
+          490,
+          711,
+          "从两亿词元到四亿、八亿再到十六亿，"
+        ],
+        [
+          711,
+          904,
+          "视觉上每一等格其实都在翻倍，"
+        ],
+        [
+          904,
+          1141,
+          "它骨子里就是写着普通数字的隐藏对数轴。"
+        ],
+        [
+          1141,
+          1304,
+          "与此同时，纵轴损失区间极窄，"
+        ],
+        [
+          1304,
+          1467,
+          "取不取对数肉眼毫无差别，"
+        ],
+        [
+          1467,
+          1588,
+          "拟合的依然是幂律方程。"
+        ],
+        [
+          1588,
+          1731,
+          "只要把算力窗口缩得足够窄，"
+        ],
+        [
+          1731,
+          1892,
+          "Taylor 近似会让所有曲线都显得像直线，"
+        ],
+        [
+          1892,
+          2003,
+          "所以读缩放图永远要保持警惕与怀疑。"
+        ]
+      ]
+    }
+  ]
+}
