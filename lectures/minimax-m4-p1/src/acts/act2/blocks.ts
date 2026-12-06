@@ -1,147 +1,190 @@
-// Act 2.6–2.7: Eq 2's fine-grained block sparsity (same 2,048-token budget, 8× finer) and why 16 beats 1.
-import {Clock, Stage, P, at, check, clamp, cross, hash, ink, mix, off, on, plaque, ramp} from './kit';
+// Act 2.6–2.7: fine-grained block-sparse attention (Eq 2, 8× finer) and why B_k = 16 beats B_k = 1.
+import {
+  Clock, Stage, P, at, check, clamp, col, cross, dimTo, hash, ink, intervals, mix, on, ramp, tex,
+  vAi, vBk, vHq, vK,
+} from './kit';
 
 // ── 2.6 ─────────────────────────────────────────────────────────────────────
-// One 6,144-token context drawn at 0.25 px/token. Upper: 48 blocks of 128, keep 16.
-// Lower: 384 blocks of 16, keep 128. Both keep exactly 2,048 tokens.
-const TX = 192, TW = 1536, NTOK = 6144, PX = TW/NTOK;
-const UY = 270, LY = 610, TH = 60;
-const CLUSTERS = Array.from({length:24}, (_, c) => {
-  const centre = Math.trunc((c+.5)/24*NTOK+(hash(c, 1)-.5)*150);
-  const n = 1+Math.trunc(hash(c, 2)*4);
-  return Array.from({length:n}, (_, j) => centre+3*j);
-});
-const REL = CLUSTERS.flat();
-const bigOf = (t:number) => Math.trunc(t/128), smallOf = (t:number) => Math.trunc(t/16);
-const BIG = (() => {
-  const count = new Array(48).fill(0);
-  for (const t of REL) count[bigOf(t)]++;
-  return count.map((n, i) => [n+hash(i, 9)*.01, i] as const).sort((p, q) => q[0]-p[0]).slice(0, 16).map(p => p[1]);
-})();
-const SMALL = (() => {
-  const pick = new Set<number>();
-  const seeds = CLUSTERS.map(cl => smallOf(cl[0]));
-  for (const cl of CLUSTERS) for (const t of cl) pick.add(smallOf(t));
-  for (let r = 1; pick.size < 128 && r < 40; r++)
-    for (const s of seeds) {
-      for (const d of [r, -r]) if (pick.size < 128 && s+d >= 0 && s+d < 384) pick.add(s+d);
-    }
-  return [...pick].sort((p, q) => p-q);
-})();
-const MISSED = CLUSTERS.filter(cl => !BIG.includes(bigOf(cl[0])));
+// 12 dispersed relevant token spikes along the 64-slot context strip.
+const SIGNALS = [3, 9, 14, 19, 24, 30, 35, 41, 46, 51, 56, 61];
+// Coarse MSA v1 (16 big blocks of 4 fine slots) can only afford 3 bulky blocks (slots 8..11, 28..31, 44..47).
+const COARSE_PICK = [2, 7, 11];
+
 export function blockSparse(g:Stage, b:Clock) {
-  const f = b.frame;
-  ink(g, 'Eq 2 · 细粒度块稀疏 · Fine-Grained Block Sparsity', 960, 150, 30, ramp(f, 0, 30)*mix(.6, 1, on(b, 'eq2')), P.white);
-  // Upper track: MSA v1.
-  const up = on(b, 'original', 40), upSel = on(b, 'k16', 40);
-  ink(g, 'MSA (v1) · B_k = 128, k = 16', TX, 204, 26, up, P.gloss, 'left', 'formula');
-  g.rect([TX, UY, TW, TH], P.axis, 1.5, up, true);
-  for (let i = 0; i < 48; i++) {
-    const x = TX+i*128*PX, picked = BIG.includes(i), a = ramp(f, at(b, 'bulky')+i*1.2, 18);
-    g.rect([x+1.5, UY+4, 128*PX-3, TH-8], P.gloss, 1, a*.7);
-    if (picked) g.data([x+1.5, UY+4, 128*PX-3, TH-8], P.gloss, .5*upSel);
-  }
-  const ticks = ramp(f, at(b, 'fine'), 50), miss = on(b, 'dispersed', 30);
-  for (const t of REL) {
-    const x = TX+t*PX, lost = !BIG.includes(bigOf(t));
-    g.line([x, UY+8, x, UY+TH-8], lost ? P.coral : P.gold, 2, ticks*(lost ? mix(.9, 1, miss) : mix(.9, .55+.45*upSel, upSel)));
-  }
-  MISSED.forEach(cl => {
-    const x = TX+cl[0]*PX;
-    cross(g, x+3, UY-16, 7, P.coral, miss, 2.5);
+  const f = b.frame, base = clamp(f/18);
+  g.camera(mix(1, 1.025, ramp(f, at(b, 'decoupling'), 700)), 0, 0, [960, 460]);
+
+  const X0 = 160, W = 1600, CW16 = W/16, CW64 = W/64;
+  const fineOn = on(b, 'bk16', 40);
+  const topDim = dimTo(1-fineOn*.55, .42);
+
+  // Header & Eq 2.
+  ink(g, 'Fine-Grained Block-Sparse Attention · 细粒度块稀疏注意力', X0, 86, 30, Math.max(base*.85, on(b, 'fine', 30)), P.white, 'left');
+  const eq2 = `${vAi} = \\bigcup_{b\\in\\operatorname{TopK}(i,\\,${vK})} \\mathcal{B}_{b}`;
+  tex(g, eq2, X0+W, 92, 34, {align:'right', a:on(b, 'eq2', 16), write:on(b, 'eq2', 48), glow:8*on(b, 'eq2', 40)});
+
+  // Upper track: MSA v1 bulky blocks (B_k = 128, k = 16).
+  const Y1 = 204, H1 = 58;
+  const origA = Math.max(base*.5, on(b, 'original', 30))*topDim;
+  const b128A = on(b, 'b128', 30)*topDim;
+  intervals(g, [X0, Y1, W, H1], 16, origA, {
+    c1:P.axis, c2:P.blue, hi1:P.orange, hi2:P.coral, base:.28,
+    lit:i => COARSE_PICK.includes(i) ? on(b, 'bulky', 36) : 0, glow:8,
   });
-  ink(g, 'k × B_k = 16 × 128 = 2,048', TX+TW, 364, 26, on(b, 'k16'), P.gloss, 'right', 'number');
-  // Centre, phase A: block size used to be chained to arithmetic intensity.
-  const A = on(b, 'sustain', 36)*off(b, 'budget', 36), dec = on(b, 'decoupling', 40);
-  plaque(g, [520, 401, 320, 118], P.gloss, 'B_k = 128', '粗大块', A, [30, 22], .45);
-  plaque(g, [1080, 401, 320, 118], P.cyan, 'Arithmetic Intensity', '核函数算术强度', A, [26, 22], .45);
-  const gap = 34*dec;
-  g.line([844, 460, 960-gap, 460], P.gold, 3, A*mix(1, .5, dec));
-  g.line([960+gap, 460, 1076, 460], P.gold, 3, A*mix(1, .5, dec));
-  ink(g, 'Shared-KV MQA · 128 Query Heads', 1240, 552, 22, A*on(b, 'q128'), P.cyan);
-  ink(g, '解耦 · Decoupled', 960, 418, 22, A*dec, P.gold);
-  // Centre, phase B: same budget, eight times finer.
-  const B = on(b, 'budget', 36);
-  ink(g, 'Same 2,048-Token Budget · 维持 2,048 预算', 960, 432, 30, B, P.white);
-  ink(g, '8× Finer Granularity · 粒度细化 8×', 960, 496, 36, on(b, 'x8'), P.gold);
-  // Lower track: MSA2.
-  const lo = on(b, 'bk16', 40), loSel = ramp(f, at(b, 'k128'), 60);
-  ink(g, 'MSA2 · B_k = 16, k = 128', TX, 550, 26, lo, P.green, 'left', 'formula');
-  g.rect([TX, LY, TW, TH], P.axis, 1.5, lo, true);
-  SMALL.forEach((s, i) => {
-    const x = TX+s*16*PX, a = ramp(f, at(b, 'k128')+i*.35, 14);
-    g.data([x+.5, LY+4, 16*PX-1, TH-8], P.gold, .9*a*clamp(loSel*4));
+  // Dispersed gold needles along the context strip (some missed by bulky blocks!).
+  SIGNALS.forEach((s, idx) => {
+    const sx = X0+(s+.5)*CW64;
+    const hit = COARSE_PICK.includes(Math.floor(s/4));
+    const na = Math.max(base*.4, on(b, 'original', 30))*ramp(f, 10+idx*3, 24);
+    g.line([sx, Y1-16, sx, Y1+H1+8], P.gold, 2.5, na*(hit ? 1 : .85), false, false, false, hit ? 8 : 4);
+    g.dot(sx, Y1-18, 4.5, P.gold, na, false, 6);
   });
-  for (const t of REL) {
-    const x = TX+t*PX;
-    g.line([x, LY+TH+6, x, LY+TH+20], P.gold, 2, lo*ticks);
-  }
-  CLUSTERS.forEach(cl => check(g, TX+cl[0]*PX-7, LY-14, 14, P.green, on(b, 'precisely', 30)));
-  ink(g, 'k × B_k = 128 × 16 = 2,048', TX+TW, 730, 26, on(b, 'k128'), P.green, 'right', 'number');
-  ink(g, '关键词元 · Relevant Tokens', TX, 730, 22, lo*ticks, P.gold, 'left');
-  ink(g, 'MiniMax-M4 §2.1 · Eq 2', 1728, 830, 20, ramp(f, 0, 30), P.gloss, 'right', 'source');
+  ink(g, 'MSA v1 · Bulky Blocks', X0, Y1-40, 24, origA, P.coral, 'left');
+  tex(g, `${vBk} = 128,\\; ${vK} = 16`, X0+W, Y1-40, 30, {align:'right', a:b128A, write:on(b, 'b128', 40)});
+  ink(g, 'Wasted Irrelevant Tokens Inside Bulky Blocks · 巨块包含大量无关词元', X0+W/2, Y1+H1+28, 22,
+    on(b, 'bulky', 30)*topDim, P.coral);
+
+  // Center bridge: S-shaped Part-3 zoomRibbon splitting 1 bulky block (B_k=128) into 8 sleek blocks (B_k=16) + Decoupling note.
+  const Y2 = 556, H2 = 58;
+  const decA = on(b, 'sharedkv', 30);
+  const zm = on(b, 'bk16', 48);
+  // Highlight block #7 in top bar zooming out into 8 fine blocks (slots 24..31 in bottom bar) via Part-3 zoomRibbon!
+  g.zoomRibbon([X0+7*CW16, X0+8*CW16, Y1+H1], [X0+24*CW64, X0+36*CW64, Y2], P.cyan, {
+    fill2:P.green, line:P.lightCyan, st:1.8, a:.65*zm, fillAlpha:.16, t:ramp(f, at(b, 'bk16'), 55), glow:8,
+  });
+
+  // Left of zoomRibbon: Shared-KV decoupling badge.
+  tex(g, `${vHq} = 128`, 380, 392, 40, {a:on(b, 'q128', 16), write:on(b, 'q128', 40), glow:8});
+  ink(g, 'Compute Density Decoupled from Block Size', 380, 440, 22, decA, P.cyan);
+  ink(g, '查询头拉满算力密度 · 与块大小解耦', 380, 482, 22, on(b, 'indep', 30), P.gloss);
+
+  // Right of zoomRibbon: 2,048-token budget identity!
+  const budA = on(b, 'budget', 16);
+  const budTex = `16 \\times 128 = 128 \\times 16 = ${col(P.gold, '2{,}048')}`;
+  tex(g, budTex, 1440, 404, 38, {a:budA, write:on(b, 'budget', 50), glow:10*on(b, 'x8', 30)});
+  ink(g, 'Exact Same 2,048-Token Attention Budget · 完全相同预算', 1440, 456, 22, budA, P.gloss);
+
+  // Lower track: MSA2 fine-grained blocks (B_k = 16, k = 128).
+  const k128A = on(b, 'k128', 30);
+  intervals(g, [X0, Y2, W, H2], 64, Math.max(base*.25, fineOn), {
+    c1:P.blue, c2:P.green, hi1:P.cyan, hi2:P.green, base:.22,
+    lit:i => {
+      const idx = SIGNALS.indexOf(i);
+      return idx < 0 ? 0 : ramp(f, at(b, 'bk16')+10*idx, 28);
+    }, glow:14,
+  });
+  // Precision golden pins clicking onto every single dispersed signal.
+  SIGNALS.forEach((s, idx) => {
+    const sx = X0+(s+.5)*CW64;
+    const hitA = ramp(f, at(b, 'capture')+8*idx, 24);
+    g.dot(sx, Y2+H2/2, 5.5, P.gold, hitA, false, 8);
+  });
+  ink(g, 'MSA2 · Fine-Grained Blocks', X0, Y2+H2+36, 24, fineOn, P.green, 'left');
+  tex(g, `${vBk} = 16,\\; ${vK} = 128`, X0+W, Y2+H2+38, 34, {
+    align:'right', a:k128A, write:on(b, 'k128', 44), glow:10*on(b, 'x8', 30),
+  });
+
+  // Bottom centerpiece victory readout: 8× Finer Selection Granularity.
+  const x8A = on(b, 'x8', 16);
+  tex(g, `8\\times`, 640, 774, 68, {a:x8A, write:on(b, 'x8', 44), color:P.gold, glow:16});
+  ink(g, 'Finer Selection Granularity · 选择粒度整整细化 8×', 750, 756, 28, on(b, 'gran', 30), P.white, 'left');
+  ink(g, 'Captures Dispersed Long-Context Clues Precisely · 精准捞起离散线索', 750, 800, 22, on(b, 'dispersed', 30), P.green, 'left');
 }
 
 // ── 2.7 ─────────────────────────────────────────────────────────────────────
-// One 64-token window per column at 7 px/token; the same 8 relevant tokens in each.
-const CX = [150, 730, 1310], CW = 460, SY = 312, SH = 48, TP = 7;
-const HOT = [3, 5, 6, 9, 40, 41, 43, 46];
 export function granularity(g:Stage, b:Clock) {
-  const f = b.frame;
-  const heads:[string, string, string, string, number][] = [
-    [P.gloss, 'B_k = 128', 'Coarse · 粗粒度浪费', 'one', 0],
-    [P.green, 'B_k = 16', 'Sweet Spot · 甜点', 'at16', 1],
-    [P.coral, 'B_k = 1', 'Token-Level · 逐词元碎片', 'token', 2],
-  ];
-  for (const [color, en, zh, cue, i] of heads) {
-    const a = i === 0 ? ramp(f, 0, 30) : on(b, cue, 36);
-    plaque(g, [CX[i], 160, CW, 122], color, en, zh, a, [32, 24], .5);
-    const x0 = CX[i]+(CW-64*TP)/2;
-    g.rect([x0, SY, 64*TP, SH], P.axis, 1.5, a, true);
-    for (const t of HOT) g.line([x0+(t+.5)*TP, SY+6, x0+(t+.5)*TP, SY+SH-6], P.gold, 2, a);
-    if (i === 0) g.data([x0+2, SY+3, 64*TP-4, SH-6], P.gloss, .4*a);
-    if (i === 1) for (const blk of [0, 2]) {
-      g.data([x0+blk*16*TP+1.5, SY+3, 16*TP-3, SH-6], P.green, .45*a);
-      for (let k = 1; k < 4; k++) g.line([x0+k*16*TP, SY-6, x0+k*16*TP, SY+SH+6], P.white, 1, .5*a);
-    }
-    if (i === 2) for (const t of HOT) g.dot(x0+(t+.5)*TP, SY+SH+22, 5, P.coral, a);
-  }
-  const x0 = CX[0]+(CW-64*TP)/2;
-  ink(g, 'Wasted Tokens · 整块吞下无关词元', CX[0]+CW/2, 418, 22, ramp(f, 0, 30), P.gloss);
-  ink(g, '2 Contiguous Blocks · 2 段连续块', CX[1]+CW/2, 418, 22, on(b, 'at16'), P.green);
-  ink(g, '8 Scattered Reads · 8 次零散读取', CX[2]+CW/2, 418, 22, on(b, 'frag'), P.coral);
-  void x0;
-  // Token-level red flags.
-  const flags:[string, string, string][] = [
-    ['shrinks', '16× Candidate Explosion', '候选池膨胀 16×'],
-    ['bits', 'Wide Index Bits', '索引位宽膨胀'],
-    ['frag', 'Random I/O Fragmentation', '随机 I/O 碎片化'],
-  ];
-  flags.forEach(([cue, en, zh], i) => {
-    const a = on(b, cue, 30);
-    const top = 452+i*128;
-    g.glass([CX[2], top, CW, 114], P.coral, .45*a);
-    cross(g, CX[2]+36, top+57, 9, P.coral, a, 3);
-    ink(g, en, CX[2]+76, top+33, 26, a, P.white, 'left');
-    ink(g, zh, CX[2]+76, top+81, 22, a, P.gloss, 'left');
+  const f = b.frame, base = clamp(f/18);
+
+  // Top granularity spectrum ruler: B_k = 128 ← B_k = 16 (sweet spot) → B_k = 1.
+  const RX0 = 260, RX1 = 1660, RY = 136;
+  const x128 = RX0, x16 = 960, x1 = RX1;
+  g.line([RX0, RY, RX1, RY], P.axis, 3, base, false, true);
+  // Sweet spot glow zone around B_k = 16.
+  const at16 = on(b, 'at16', 36);
+  g.gradRect([x16-140, RY-8, 280, 16], P.cyan, P.green, {a:.75*at16, line:P.white, st:0, glow:14});
+  ([[x128, '128', P.gloss], [x16, '16', P.gold], [x1, '1', P.coral]] as const).forEach(([x, s, c]) => {
+    g.line([x, RY-14, x, RY+14], c, 2.5, base);
+    tex(g, `${vBk} = ${s}`, x, RY-36, s === '16' ? 34 : 28, {a:base, color:c, glow:s === '16' ? 10*at16 : 0});
   });
-  // The sweet spot.
-  const pool = on(b, 'x16', 30);
-  plaque(g, [CX[1], 452, CW, 112], P.green, '16× Smaller Candidate Pool', '候选池缩小 16×', pool, [26, 22], .5);
-  check(g, CX[1]+28, 508, 20, P.green, pool);
-  ink(g, 'Compact Top-k Index Bits · 索引位宽紧凑', CX[1]+CW/2, 595, 22, on(b, 'bits'), P.white);
-  const cont = on(b, 'contiguous', 36), page = on(b, 'ssd', 30);
-  ink(g, '连续对齐 HBM 与 SSD · Contiguous HBM & SSD', CX[1]+CW/2, 639, 22, cont, P.white);
-  const bx = CX[1]+30, bw = (CW-60)/16;
-  for (let k = 0; k < 16; k++) {
-    const a = ramp(f, at(b, 'contiguous')+3*k, 16);
-    g.data([bx+k*bw+1, 688, bw-2, 40], P.green, .88*a);
+  // Sliding pointer: probes right to B_k = 1 on bk1, then locks cleanly at B_k = 16 on stops/at16.
+  const go1 = ramp(f, at(b, 'token'), 90), back16 = ramp(f, at(b, 'stops'), 75);
+  const px = mix(mix(x16, x1, go1), x16, back16);
+  g.dot(px, RY, 12, back16 > .5 ? P.green : P.coral, base, true, 14);
+  g.dot(px, RY, 4.5, P.white, base);
+
+  // Left zone (x = 110..480, dim): B_k = 128 coarse block.
+  const lDim = base*dimTo(1-at16, .35);
+  ink(g, 'Coarse · 粗粒度浪费', 290, 240, 24, lDim, P.gloss);
+  g.gradRect([140, 282, 300, 74], P.axis, P.blue, {a:.45*lDim, line:P.gloss, st:1.5});
+  ink(g, '128 Tokens / Block', 290, 319, 22, lDim, P.white);
+  ink(g, 'Too Bulky · 选块粒度过粗', 290, 396, 22, lDim, P.gloss);
+
+  // Right zone (x = 1410..1810, coral warning): B_k = 1 token-level fragmentation storm.
+  const rA = on(b, 'bk1', 36);
+  const rDim = rA*dimTo(1-on(b, 'retain', 40), .44);
+  ink(g, 'Token-Level Fragmentation', 1610, 232, 24, rDim, P.coral);
+  ink(g, '逐词元碎片化风暴', 1610, 274, 22, rDim, P.coral);
+  // 48 scattered coral token fragments + jagged random-access lines.
+  const FX = 1430, FY = 310, FW = 360, FH = 170;
+  g.rect([FX, FY, FW, FH], P.coral, 1.5, .6*rDim, true, true);
+  for (let i = 0; i < 48; i++) {
+    const ux = hash(i*13+1, 2), uy = hash(i*17+3, 5);
+    const dx = FX+16+ux*(FW-32), dy = FY+16+uy*(FH-32);
+    g.dot(dx, dy, 4.2, P.coral, rDim*(.55+.45*Math.sin(f*.12+i)), false, 6);
+    if (i > 0 && i%6 === 0) {
+      const px0 = FX+16+hash((i-1)*13+1, 2)*(FW-32), py0 = FY+16+hash((i-1)*17+3, 5)*(FH-32);
+      g.line([px0, py0, dx, dy], P.coral, 1, .35*rDim, false, false, true);
+    }
   }
-  const burst = on(b, 'hbm', 30);
-  g.line([bx, 708, mix(bx, bx+16*bw, ramp(f, at(b, 'hbm'), 40)), 708], P.white, 2.5, burst, true);
-  g.rect([bx-10, 678, 16*bw+20, 60], P.gold, 2, page, true, true);
-  ink(g, '4 KiB SSD Page · 页粒度对齐', CX[1]+CW/2, 773, 22, page, P.gold);
-  ink(g, '→ Act 4 · 第 4 幕字节账', CX[1]+CW/2, 823, 22, on(b, 'act4'), P.gloss);
-  // The coarse column's own note.
-  plaque(g, [CX[0], 452, CW, 112], P.gloss, 'Original MSA Selection', '粗块：选中即整块读取', on(b, 'stops', 36)*.9, [26, 22], .4);
+  const fragA = on(b, 'frag', 30)*rDim;
+  cross(g, 1444, 526, 11, P.coral, fragA);
+  ink(g, '16× Larger Candidate Pool', 1470, 526, 22, fragA, P.coral, 'left');
+  cross(g, 1444, 570, 11, P.coral, fragA);
+  ink(g, 'Wider Index Bit-Width', 1470, 570, 22, fragA, P.coral, 'left');
+  cross(g, 1444, 614, 11, P.coral, fragA);
+  ink(g, 'Random I/O Thrashing · 随机访存', 1470, 614, 22, fragA, P.coral, 'left');
+
+  // Center hero theater (x = 540..1360): B_k = 16 Sweet Spot!
+  const cA = Math.max(base*.4, on(b, 'at16', 36));
+  const CX = 560, CW = 780;
+  // 1) Candidate pool shrink bar: 1M → 16× smaller (65,536) via Part-3 zoomRibbon.
+  const shT = ramp(f, at(b, 'shrinks'), 85);
+  const shA = on(b, 'retain', 30);
+  ink(g, 'Candidate Pool Shrinkage · 候选池缩小 16×', CX+CW/2, 238, 26, shA, P.white);
+  intervals(g, [CX, 270, CW, 36], 32, shA*dimTo(1-shT*.6, .4), {c1:P.coral, c2:P.orange, base:.5});
+  const smW = mix(CW, CW*.26, shT);
+  const smX = CX+(CW-smW)/2;
+  g.zoomRibbon([CX, CX+CW, 306], [smX, smX+smW, 368], P.green, {
+    fill2:P.cyan, line:P.green, st:1.6, a:.65*on(b, 'shrinks', 30), fillAlpha:.16, t:on(b, 'shrinks', 45),
+  });
+  g.gradRect([smX, 368, smW, 44], P.cyan, P.green, {a:on(b, 'shrinks', 30), line:P.white, st:1.6, glow:14});
+  tex(g, `16\\times\\;\\text{Smaller}`, CX+CW/2, 390, 28, {a:on(b, 'x16', 20), color:P.bg});
+  ink(g, 'Compact TopK Bit-Width · 压缩百万上下文排序位宽', CX+CW/2, 448, 22, on(b, 'bits', 30), P.gold);
+
+  // 2) Contiguous 16-token memory segment aligning 1:1 with HBM burst & 4 KiB SSD Page!
+  const memA = on(b, 'contiguous', 36);
+  const segX = 640, segY = 516, segW = 620, segH = 54;
+  intervals(g, [segX, segY, segW, segH], 16, Math.max(cA*.35, memA), {
+    c1:P.cyan, c2:P.green, hi1:P.cyan, hi2:P.green, base:.85, glow:12*memA,
+  });
+  ink(g, 'Contiguous 16-Token Segment · 工整连续字节切片', 950, segY-26, 24, memA, P.lightCyan);
+
+  // Two S-ribbons down to HBM Burst (left) and 4 KiB SSD Page (right).
+  const hbmA = on(b, 'hbm', 36), ssdA = on(b, 'ssd', 36);
+  g.zoomRibbon([segX, segX+segW/2-12, segY+segH], [580, 910, 690], P.cyan, {
+    fill2:P.blue, line:P.cyan, st:1.5, a:.6*hbmA, fillAlpha:.15, t:hbmA,
+  });
+  g.gradRect([580, 690, 330, 56], P.blue, P.cyan, {a:hbmA*.9, line:P.white, st:1.5, glow:10});
+  ink(g, 'HBM Burst Transfer', 745, 718, 24, hbmA, P.bg, 'center', 'anchor', 700);
+  ink(g, '连续突发传输', 745, 774, 22, hbmA, P.cyan);
+
+  g.zoomRibbon([segX+segW/2+12, segX+segW, segY+segH], [990, 1320, 690], P.green, {
+    fill2:P.cyan, line:P.green, st:1.5, a:.6*ssdA, fillAlpha:.15, t:ssdA,
+  });
+  g.gradRect([990, 690, 330, 56], P.green, P.cyan, {a:ssdA*.9, line:P.white, st:1.5, glow:12});
+  ink(g, '4 KiB SSD Page', 1155, 718, 24, ssdA, P.bg, 'center', 'anchor', 700);
+  ink(g, '单页物理对齐', 1155, 774, 22, ssdA, P.green);
+
+  check(g, 710, 842, 22, P.gold, on(b, 'byte', 30));
+  ink(g, 'Byte-Exact Alignment · 第四幕精确计算字节账', 742, 842, 24, on(b, 'byte', 30), P.gold, 'left');
 }

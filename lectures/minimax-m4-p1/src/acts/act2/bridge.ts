@@ -1,119 +1,203 @@
-import {Clock, Stage, P, arrow, at, between, gear, ink, mix, on, packet, ramp, trace, vbrace, type XY} from './kit';
+// Act 2.11–2.12: 2-layer indexer lookahead (Eq 6) and the bridge from MSA2 into Act 3's multimodal architecture.
+import {
+  Clock, Stage, P, arc, at, bez, check, clamp, col, dial, hPath, hRibbon, ink, mix, off, on,
+  ramp, stream, tex, vBk, vXp, type XY,
+} from './kit';
 
+// ── 2.11 ────────────────────────────────────────────────────────────────────
 export function lookahead(g:Stage, b:Clock) {
-  const f = b.frame, intro = ramp(f, 0, 30);
-  ink(g, 'm = 2 · 索引前瞻 · Indexer Lookahead', 960, 150, 32, intro);
-  ink(g, 'Eq 6 · x^I_n = RMSNorm_n(x′_(n−2))', 376, 258, 29, on(b, 'eq6'), P.purple, 'center', 'formula');
+  const f = b.frame, base = clamp(f/18);
 
-  // Time runs down the residual stream. The tap is strictly between the
-  // attention and MoE ports of layer n−2; the return reaches attention in n.
-  const steps = [
-    ['n−2', 'Attn', 251], ['n−2', 'MoE', 359],
-    ['n−1', 'Attn', 467], ['n−1', 'MoE', 575], ['n', 'Attn', 725],
-  ] as const;
-  for (const [i, [layer, name, y]] of steps.entries()) {
-    const a = ramp(f, 12*i, 35);
-    g.glass([890, y-32, 222, 64], name === 'Attn' ? P.cyan : P.green, .52*a);
-    ink(g, name, 1001, y, 27, a);
-    if (i%2 === 0) ink(g, 'Layer '+layer, 860, y, 27, a, P.white, 'right');
-    if (i+1 < steps.length) arrow(g, 1001, y+34, 1001, steps[i+1][2]-35, P.axis, 2, a);
+  // Top-left: Eq 6 colour-linked LaTeX Write.
+  const eqA = on(b, 'eq6', 16);
+  ink(g, 'Eq 6 · 2-Layer Indexer Lookahead · 两层索引前瞻', 110, 74, 28, Math.max(base*.85, on(b, 'lookahead', 30)), P.white, 'left');
+  tex(g, `x^{I}_{n} = \\operatorname{RMSNorm}_{n}\\!\\left(${vXp}\\right), \\quad n \\ge 2 \\;\\;(${col(P.gold, 'm = 2')})`, 110, 134, 38, {
+    align:'left', a:Math.max(base*.0, eqA), write:on(b, 'eq6', 54), glow:8*on(b, 'rmsnorm', 30),
+  });
+  const l01 = on(b, 'layers01', 30);
+  ink(g, 'Layers 0, 1: Direct Input · 前两层直接索引', 1800, 74, 22, l01, P.gloss, 'right');
+
+  // Horizontal 3-layer spine: Layer n-2 → Layer n-1 → Layer n.
+  const PY = 394, PH = 78;
+  const blocks = [
+    {x:120, w:206, name:'Attn', sub:'n-2', c1:P.blue, c2:P.cyan, isWin:false},
+    {x:424, w:236, name:'MoE', sub:'n-2', c1:P.orange, c2:P.coral, isWin:true},
+    {x:692, w:206, name:'Attn', sub:'n-1', c1:P.blue, c2:P.cyan, isWin:true},
+    {x:930, w:236, name:'MoE', sub:'n-1', c1:P.orange, c2:P.coral, isWin:true},
+    {x:1304, w:236, name:'Attn', sub:'n', c1:P.cyan, c2:P.green, isWin:false},
+    {x:1572, w:206, name:'MoE', sub:'n', c1:P.orange, c2:P.coral, isWin:false},
+  ];
+  const winA = on(b, 'window', 36);
+  const layDim = (idx:number) => idx === 4 ? 1 : (winA > .05 && blocks[idx].isWin ? 1 : .82);
+
+  // Layer group headers above spine.
+  ink(g, 'Layer n − 2', 390, 356, 22, base, P.gloss);
+  ink(g, 'Layer n − 1', 928, 356, 22, base, P.gloss);
+  ink(g, 'Layer n', 1540, 356, 24, base, P.green);
+
+  // Spine connecting lines.
+  g.line([112, PY+PH/2, 1788, PY+PH/2], P.axis, 3, base*.75, false, true);
+  blocks.forEach((bl, idx) => {
+    const a = base*layDim(idx);
+    const glow = idx === 4 ? 14*on(b, 'runs', 30) : (bl.isWin ? 10*winA : 0);
+    g.gradRect([bl.x, PY, bl.w, PH], bl.c1, bl.c2, {a:a*.88, line:P.white, st:1.6, glow});
+    tex(g, `\\text{${bl.name}}_{${bl.sub}}`, bl.x+bl.w/2, PY+PH/2, 28, {a, color:P.bg});
+  });
+
+  // Glowing Pre-MoE tap point x'_{n-2} right between Attn_{n-2} and MoE_{n-2}!
+  const tapX = 374, tapY = PY+PH/2;
+  const tapA = on(b, 'taps', 30);
+  g.dot(tapX, tapY, 12, P.gold, tapA, true, 16);
+  g.dot(tapX, tapY, 4.5, P.white, tapA);
+  tex(g, vXp, tapX-12, PY+PH+36, 30, {align:'right', a:on(b, 'xprime', 16), write:on(b, 'xprime', 36), glow:10});
+  ink(g, 'Pre-MoE Tap', tapX-12, PY+PH+84, 20, on(b, 'premoe', 24), P.gold, 'right');
+
+  // Sweeping Lookahead Flyover Arc: taps x'_{n-2} → RMSNorm_n → Layer n Indexer → Attn_n!
+  const arcT = ramp(f, at(b, 'taps'), 80);
+  const rmsX = 810, rmsY = 232;
+  const idxX = 1136, idxY = 232, idxW = 224, idxH = 74;
+  const leg1:XY[] = Array.from({length:28}, (_, i) => bez([tapX, tapY-10], [tapX, 232], [580, rmsY], [rmsX-94, rmsY], i/27));
+  const leg2:XY[] = Array.from({length:20}, (_, i) => [mix(rmsX+94, idxX, i/19), rmsY]);
+  const leg3:XY[] = Array.from({length:22}, (_, i) => bez([idxX+idxW, rmsY], [1422, rmsY], [1422, 310], [1422, PY-6], i/21));
+
+  if (tapA > 0) {
+    g.bezier([tapX, tapY-10], [tapX, 232], [580, rmsY], [rmsX-94, rmsY], P.purple, {
+      st:4, a:tapA, t:clamp(arcT*1.6), arrow:true, glow:14, main:true,
+    });
+    stream(g, f, at(b, 'taps')+16, leg1, 80, 2, P.gold, tapA, 6.5);
   }
-  const tap = on(b, 'taps');
-  const flight:XY[] = [[1001, 304], [390, 304], [390, 440]];
-  g.dot(1001, 304, 7, P.gold, tap);
-  g.path(trace(flight, between(b, 'taps', 'rmsnorm')), P.purple, 3, tap);
-  ink(g, 'x′_(n−2) · Pre-MoE Residual', 646, 359, 25, on(b, 'xprime'), P.gold);
-  const norm = on(b, 'rmsnorm');
-  g.glass([210, 440, 360, 70], P.purple, .55*norm);
-  ink(g, 'RMSNorm_n', 390, 475, 30, norm, P.white, 'center', 'formula');
-  arrow(g, 390, 513, 390, 590, P.purple, 3, norm, on(b, 'runs'));
-  g.glass([210, 594, 360, 76], P.purple, .55*on(b, 'runs'));
-  ink(g, '第 n 层索引器 · Indexer', 390, 632, 25, on(b, 'runs'));
-  const back:XY[] = [[571, 632], [705, 632], [705, 676], [935, 676], [935, 690]];
-  g.path(trace(back, on(b, 'params', 50)), P.purple, 3, on(b, 'params'));
-  ink(g, '第 0、1 层 · No Lookahead', 390, 812, 24, on(b, 'layers01'), P.gloss);
-  const slack = between(b, 'opens', 'window');
-  vbrace(g, 1150, 305, mix(306, 675, slack), 28, P.gold, slack, 1, 3);
-  ink(g, '调度窗口 · Scheduling Window', 1480, 332, 28, on(b, 'window'), P.gold);
-  ink(g, '2 MoE + 1 Attn', 1480, 408, 36, on(b, 'twomoe'), P.gold, 'center', 'formula');
-  // Concurrent work both fits between the same start and finish markers.
-  for (const [i, [cue, label, color]] of ([
-    ['overlap', '索引与专家通信 · Index + EP', P.purple],
-    ['async', '异步预取 · DRAM / SSD', P.green],
-  ] as const).entries()) {
-    const y = 485+i*120, a = on(b, cue);
-    ink(g, label, 1480, y, 24, a, color);
-    g.rect([1260, y+35, 440, 20], P.axis, 1.5, a, true);
-    g.data([1260, y+35, 440*between(b, cue, i ? 'ssds' : 'comm'), 20], color, .9*a);
+  const rmsA = on(b, 'rmsnorm', 30);
+  if (rmsA > 0) {
+    g.gradRect([rmsX-90, rmsY-28, 180, 56], P.purple, P.blue, {a:rmsA*.92, line:P.white, st:1.6, glow:12});
+    tex(g, '\\text{RMSNorm}_{n}', rmsX, rmsY, 24, {a:rmsA, color:P.white});
+    g.line([rmsX+92, rmsY, mix(rmsX+92, idxX-6, on(b, 'runs', 36)), rmsY], P.gold, 3.5, on(b, 'runs', 24), true, false, false, 10);
+    stream(g, f, at(b, 'runs')+10, leg2, 54, 1, P.gold, on(b, 'runs', 30), 6);
   }
-  ink(g, '移出解码关键路径 · Off Critical Path', 1480, 783, 25, on(b, 'prefetch'), P.green);
+  const runA = on(b, 'runs', 30);
+  if (runA > 0) {
+    g.gradRect([idxX, idxY-idxH/2, idxW, idxH], P.purple, P.magenta, {a:runA*.92, line:P.white, st:1.8, glow:14});
+    ink(g, 'Layer n Indexer', idxX+idxW/2, idxY-18, 22, runA, P.white, 'center', 'anchor', 700);
+    ink(g, '第 n 层专属索引器', idxX+idxW/2, idxY+20, 20, runA, P.white);
+    g.bezier([idxX+idxW, rmsY], [1422, rmsY], [1422, 310], [1422, PY-6], P.gold, {
+      st:3.5, a:runA, t:ramp(f, at(b, 'runs')+12, 48), arrow:true, glow:12,
+    });
+    stream(g, f, at(b, 'runs')+24, leg3, 66, 2, P.gold, runA, 6);
+  }
+
+  // Bottom theater: the wide 2 MoE + 1 Attn Scheduling Window (x = 424..1166)!
+  const WX0 = 424, WX1 = 1166, WW = WX1-WX0;
+  if (winA > 0) {
+    // Golden bracket under MoE_{n-2} + Attn_{n-1} + MoE_{n-1}.
+    g.path([[WX0, 494], [WX0, 514], [WX1, 514], [WX1, 494]], P.gold, 2.5, winA, true, false, 10);
+    ink(g, 'Scheduling Window = 2 MoE + 1 Attn · 宽裕重叠调度窗', (WX0+WX1)/2, 550, 26,
+      Math.max(winA, on(b, 'twomoe', 30)), P.gold);
+
+    // Parallel overlapped track 1: Indexing + EP Comm.
+    const ovA = on(b, 'overlap', 36);
+    g.gradRect([WX0, 594, WW, 48], P.purple, P.cyan, {a:ovA*.85, line:P.white, st:1.4, glow:10});
+    ink(g, 'Indexer Compute + EP Comm Overlap · 索引与专家通信并行重叠', (WX0+WX1)/2, 618, 22, ovA, P.bg, 'center', 'anchor', 700);
+
+    // Parallel overlapped track 2: Async KV Prefetch from Host DRAM / NVMe SSD!
+    const preA = on(b, 'async', 36);
+    g.gradRect([WX0, 672, WW, 54], P.cyan, P.green, {a:preA*.9, line:P.white, st:1.6, glow:14*on(b, 'ssds', 30)});
+    ink(g, 'Async KV Prefetch (Host DRAM / NVMe SSD) · 异步预取', (WX0+WX1)/2, 699, 22, preA, P.bg, 'center', 'anchor', 700);
+
+    // Delivery arc from Async Prefetch arriving BEFORE Attn_n starts!
+    const delA = on(b, 'prefetch', 36);
+    const delP:XY[] = Array.from({length:24}, (_, i) => bez([WX1+6, 699], [1422, 699], [1422, 580], [1422, PY+PH+8], i/23));
+    g.bezier([WX1+6, 699], [1422, 699], [1422, 580], [1422, PY+PH+8], P.green, {
+      st:3.5, a:delA, t:ramp(f, at(b, 'prefetch'), 48), arrow:true, glow:14, main:true,
+    });
+    stream(g, f, at(b, 'prefetch')+16, delP, 76, 2, P.green, delA, 6.5);
+    check(g, 1468, 686, 24, P.green, on(b, 'ssds', 30));
+    ink(g, 'Off Critical Path', 1502, 686, 24, on(b, 'ssds', 30), P.green, 'left');
+    ink(g, '移出解码关键路径', 1502, 728, 22, on(b, 'ssds', 30), P.gloss, 'left');
+  }
+
+  // Bottom summary line.
+  ink(g, 'Welds Sparse Attention Directly to Storage · 把算法与存储层彻底焊死', 960, 822, 24,
+    on(b, 'ssds', 30), P.gloss);
 }
 
-const advances = [
-  ['shared', 'Shared KV', '192 维去旋转 Value', P.green],
-  ['blocks16', '16-Token Blocks', '检索粒度细化 8×', P.cyan],
-  ['comp', '4× Indexer', '0 指数运算', P.purple],
-  ['look', 'm = 2 Lookahead', '检索移出关键路径', P.gold],
-] as const;
-
+// ── 2.12 ────────────────────────────────────────────────────────────────────
 export function multimodal(g:Stage, b:Clock) {
-  const f = b.frame, intro = ramp(f, 0, 30), fold = between(b, 'built', 'native');
-  const chipX = 1160, chipY = 498;
-  ink(g, 'MSA2 · 4 项革新', 960, 185, 34, intro*(1-fold));
-  ink(g, 'Act 3 · 原生多模态 · Native Multimodal Architecture', 960, 172, 32, fold);
-  for (const [i, [cue, en, zh, color]] of advances.entries()) {
-    const col = i%2, row = i < 2 ? 0 : 1;
-    const x = mix(220+col*820, chipX-72+col*80, fold);
-    const y = mix(286+row*285, chipY-59+row*66, fold);
-    const w = mix(640, 64, fold), h = mix(184, 52, fold), cx = x+w/2;
-    const a = ramp(f, at(b, 'four')+i*9, 30), lit = on(b, cue);
-    g.glass([x, y, w, h], color, a*mix(.28, .62, lit));
-    // Retire the lettering while the plates still have room for full words.
-    const lettering = a*(1-ramp(f, at(b, 'built')-30, 30));
-    ink(g, en, cx, y+59, 35, lettering, color);
-    ink(g, zh, cx, y+128, 27, lettering*lit);
-  }
+  const f = b.frame, base = clamp(f/18);
+  const act3 = on(b, 'act3', 50);
+  // Core drifts smoothly left as Act 3's 4 multimodal pathways fan out on the right!
+  const cx = mix(960, 470, act3), cy = 468;
 
-  const board = on(b, 'act3', 70);
-  g.rect([1040, 396, 240, 204], P.cyan, 4, fold, true);
-  for (let n = 0; n < 8; n++) {
-    const x = 1056+n*30;
-    g.line([x, 376, x, 395], P.cyan, 3, fold);
-    g.line([x, 602, x, 621], P.cyan, 3, fold);
-  }
-  ink(g, 'MSA2', chipX, 688, 36, fold, P.cyan);
-  // One active layer connects the attention die to the full 68-layer stack.
-  for (let i = 0; i < 68; i++) {
-    const y = 264+i*7, active = i === 33;
-    g.data([1528, y, 164, 3.7], active ? P.gold : P.cyan, board*(active ? .92 : .55));
-  }
-  arrow(g, 1282, chipY, 1520, chipY, P.cyan, 3, board, fold);
-  ink(g, '68 层主干 · Backbone', 1610, 796, 25, board, P.cyan);
+  // Header transition.
+  ink(g, 'MSA2 · Four-Part Interlocking Synergy · 四项革新严丝合缝', 960, 86, 34,
+    base*off(b, 'act3', 36), P.white);
+  ink(g, 'Act 3 → Native Multimodal Architecture · 扩展至整座多模态模型', 960, 86, 36,
+    on(b, 'act3', 36), P.gold);
 
-  // Vision patches merge into visual tokens before block-wise MoE routing.
-  const vision = on(b, 'native', 36);
-  ink(g, '原生视觉 · Native Vision', 367, 284, 27, vision, P.green);
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-    g.data([206+c*23, 352+r*23, 18, 18], P.green, (.48+.1*((c+r)%4))*vision);
-  }
-  for (let k = 0; k < 4; k++) {
-    const y = 359+23*k;
-    g.line([300, y, 458, 395], P.green, 1.8, vision);
-  }
-  g.data([462, 377, 54, 36], P.green, .9*on(b, 'vision'));
-  const inlet:XY[] = [[519, 395], [637, 395], [730, 498], [1036, 498]];
-  g.path(trace(inlet, on(b, 'vision', 50)), P.green, 3, vision);
-  packet(g, inlet, between(b, 'vision', 'muon'), P.green, vision);
+  // The MSA2 Heart: glowing cyan→green nucleus + 4 orbital satellite dials!
+  // Wide cinema ellipse before act3 (fills >60% screen width), then smoothly contracts into a circle on the left!
+  const R_CORE = 86;
+  const R_ORBX = mix(540, 210, act3), R_ORBY = mix(228, 210, act3);
+  const orbPts:XY[] = Array.from({length:81}, (_, i) => {
+    const q = i/80*2*Math.PI;
+    return [cx+R_ORBX*Math.cos(q), cy+R_ORBY*Math.sin(q)];
+  });
+  g.path(orbPts, P.axis, 2, .55*base, true, true);
+  g.path(arc(cx, cy, R_CORE, 0, 2*Math.PI, 64), P.cyan, 4, base, true, false, 18);
+  g.dot(cx, cy, R_CORE-6, P.blue, .42*base);
+  ink(g, 'MSA2', cx, cy-12, 40, base, P.white, 'center', 'anchor', 700);
+  ink(g, '68-Layer Core', cx, cy+26, 20, base, P.lightCyan);
 
-  const muon = on(b, 'muon');
-  gear(g, 320, 632, 62, 10, (f-at(b, 'muon'))*.006, P.purple, muon, 3);
-  ink(g, '10 步 Muon · 优化器', 320, 762, 25, muon, P.purple);
-  const route = on(b, 'routing');
-  g.dot(730, 498, 7, P.gold, route);
-  for (const dy of [-30, 0, 30]) {
-    g.path([[730, 505], [730, 648], [817, 648+dy], [867, 648+dy]], P.purple, 2.5, route);
-    g.data([876, 638+dy, 46, 20], P.purple, .88*route);
-  }
-  ink(g, '块级视觉路由 · MoE Routing', 772, 762, 24, route, P.purple);
-  ink(g, '1M · FP4 量化感知训练', 1170, 825, 26, on(b, 'fp4'), P.white);
+  const sats = [
+    {ang:-Math.PI*.75, cue:'shared', color:P.cyan, title:'Shared-KV · 4×', sub:'192-D Value', isTex:false},
+    {ang:-Math.PI*.25, cue:'blocks16', color:P.purple, title:'Fine Blocks · 8×', sub:'Fine Sparsity', isTex:true},
+    {ang:Math.PI*.25, cue:'comp', color:P.lightCyan, title:'4× Indexer', sub:'Zero exp()', isTex:false},
+    {ang:Math.PI*.75, cue:'look', color:P.gold, title:'m = 2 Lookahead', sub:'Off Critical Path', isTex:false},
+  ];
+  sats.forEach((st, i) => {
+    const sx = cx+R_ORBX*Math.cos(st.ang), sy = cy+R_ORBY*Math.sin(st.ang);
+    const dx = sx-cx, dy = sy-cy, len = Math.hypot(dx, dy) || 1;
+    const ux = dx/len, uy = dy/len;
+    const lit = on(b, st.cue, 36);
+    const t = ramp(f, at(b, st.cue), 60);
+    const sa = Math.max(base*.35, lit);
+    g.line([cx+R_CORE*ux, cy+R_CORE*uy, sx-52*ux, sy-52*uy],
+      st.color, 2.5, sa, false, false, false, 8*lit);
+    dial(g, sx, sy, 48, t, st.color, sa, lit);
+    if (st.isTex) {
+      tex(g, `${vBk}=16`, sx, sy-2, 22, {a:sa, color:P.white});
+    } else {
+      ink(g, i === 0 ? '4×' : i === 2 ? '0 exp' : 'm=2', sx, sy, 24, sa, P.white, 'center', 'number', 700);
+    }
+    const ly = sy+(st.ang < 0 ? -78 : 78);
+    ink(g, st.title, sx, ly, 22, sa, st.color);
+    ink(g, st.sub, sx, ly+(st.ang < 0 ? -38 : 38), 20, sa, P.gloss);
+  });
+
+  // Right: Four luminous Act 3 pathways branching out via horizontal S-ribbons!
+  if (act3 <= .01) return;
+  const targets = [
+    {cue:'vision', y:232, color:P.green, en:'Native Multimodal Vision', zh:'原生视觉时空压缩'},
+    {cue:'muon', y:392, color:P.purple, en:'10-Step Muon Orthogonalization', zh:'自研 10 步 Muon 优化器'},
+    {cue:'routing', y:552, color:P.orange, en:'Block-Wise Visual Routing', zh:'块级视觉路由与负载均衡'},
+    {cue:'fp4', y:712, color:P.gold, en:'Unified FP4 QAT (1M Context)', zh:'1M 阶段全链路 FP4 量化感知训练'},
+  ];
+  const RX = 1120, RW = 660, RH = 98;
+  targets.forEach((tg, i) => {
+    const a = on(b, tg.cue, 36);
+    const t = ramp(f, at(b, tg.cue), 50);
+    if (a <= 0) return;
+    const x0 = cx+R_ORBX+64;
+    const y0 = cy+(-1.5+i)*26;
+    hRibbon(g, x0, [y0-10, y0+10], RX, [tg.y-30, tg.y+30], tg.color, {
+      fill2:P.cyan, a:.55*a, fillAlpha:.14, line:tg.color, st:1.8, t, glow:10,
+    });
+    const p = hPath([x0, y0], [RX, tg.y], 28);
+    stream(g, f, at(b, tg.cue)+14, p, 84, 2, tg.color, a, 6);
+
+    g.gradRect([RX, tg.y-RH/2, RW, RH], tg.color, P.bg, {a:a*.52, line:tg.color, st:2, glow:12});
+    g.data([RX, tg.y-RH/2, 8, RH], tg.color, a, 10);
+    ink(g, tg.en, RX+34, tg.y-20, 26, a, P.white, 'left', 'anchor', 700);
+    ink(g, tg.zh, RX+34, tg.y+24, 22, a, P.gloss, 'left');
+  });
+
+  ink(g, 'Next: Act 3 · §2.2–§2.4 Architecture & Optimization', 960, 846, 24, on(b, 'training', 30), P.gold);
 }
