@@ -142,7 +142,9 @@ export async function loadNativeAssets(projectRoot,rt){
 
 async function runWorkerJob(){
   const {projectRoot,bundlePath,jobs,table,actNo,clock,showCaps,width,height,fps,bitrate,crf,useNvenc,useMjpegPipe,ffmpegBin}=workerData;
-  const {createCanvas}=require('@napi-rs/canvas'),rt=require(bundlePath);
+  const canvasPkg=require('@napi-rs/canvas'),{createCanvas}=canvasPkg;
+  if(!globalThis.Path2D&&canvasPkg.Path2D)globalThis.Path2D=canvasPkg.Path2D;
+  const rt=require(bundlePath);
   await loadNativeAssets(projectRoot,rt);
   const bilingual=clock==='english'||clock==='fullAct';
   const canvas=createCanvas(width,height);

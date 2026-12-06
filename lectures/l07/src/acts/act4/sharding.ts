@@ -43,7 +43,7 @@ export const question: Scene = (g,b) => {
   text(g,'+',1304,483,42,P.gold,after);
   knife(g,405+33*blade,blade);
   text(g,'1/W ?',1128,711,44,P.gold,fraction);
-  text(g,'Δ bytes = 0 ?',1516,711,39,P.gold,on(b,'traffic')*(.68+.32*on(b,'byte')));
+  g.tex('\\Delta\\,\\text{bytes} = 0\\,?',1516,711,36,'formula',{color:P.gold,a:on(b,'traffic')*(.68+.32*on(b,'byte'))});
   // The shared story compositor freezes this exact pose and owns the timer.
 };
 
@@ -62,7 +62,7 @@ export const zeroTwo: Scene = (g,b) => {
   text(g,'=',1304,357,40,P.white,outgoing);
   text(g,'+',1304,483,42,P.gold,1-ease(drop/.12));
   text(g,'1/W ?',1128,711,44,P.gold,labels);
-  text(g,'Δ bytes = 0 ?',1516,711,39,P.gold,labels);
+  g.tex('\\Delta\\,\\text{bytes} = 0\\,?',1516,711,36,'formula',{color:P.gold,a:labels});
   knife(g,mix(438,560,drop),outgoing);
   const y=mix(475,253,open), leftX=mix(1061,centers[0],open), rightX=mix(1547,centers[2],open);
   operator(g,'Reduce-Scatter',leftX,y,P.green,1);

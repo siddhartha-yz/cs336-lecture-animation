@@ -27,7 +27,7 @@ export function question(g:Stage,b:Clock){
   arrow(g,[[1282,231],[1282,74]],P.axis,naive,2);
   term(g,'发送量','Sent',1248,95,25,naive,'right',P.coral);
   text(g,'W',1697,228,27,P.white,naive);
-  text(g,'O(W · M)',1381,102,30,P.coral,naive);
+  g.tex('O(W \\cdot M)',1381,102,30,'formula',{color:P.coral,a:naive});
   const t=between(b,'naive','linear');
   const slope:XY[]=[[1304,213],at([1304,213],[1607,91],t)];
   g.path(slope,P.coral,3.4,naive,true);
@@ -40,7 +40,7 @@ export function question(g:Stage,b:Clock){
   }
   arrow(g,[[907,524],[946,524]],P.gold,.42+.58*pair,3);
   term(g,'每卡发送','Sent / GPU',930,652,29,bound,'center',P.lightCyan);
-  text(g,'< 2M ?',930,715,54,P.gold,bound);
+  g.tex('< 2M\\,?',930,715,50,'formula',{color:P.gold,a:bound});
   // y=836 is owned by story.ts; this pose also remains valid in its hold.
 }
 
@@ -60,13 +60,13 @@ export function identity(g:Stage,b:Clock){
   const ag=hops(b,'gather',['ag0','ag1','ag2','ag3']);
   const rounds=[...rs,...ag],sharded=rs[2].land;
   ring(g,503,492,192,rounds);
-  text(g,'W − 1 = 3 hops',503,226,33,P.lightCyan,on(b,'rs2',28));
+  g.tex('W - 1 = 3\\text{ hops}',503,226,31,'formula',{color:P.lightCyan,a:on(b,'rs2',28)});
   const sent=on(b,'total',27),chunk=on(b,'rs0',30);
-  text(g,'W = 4',503,486,46,P.white,outgoing(chunk));
-  text(g,'M / 4',503,470,54,P.gold,incoming(chunk)*outgoing(sent));
-  term(g,'每跳','Per hop',503,539,25,incoming(chunk)*outgoing(sent));
-  text(g,'3M / 2',503,470,50,P.gold,incoming(sent));
-  text(g,'W = 4',503,539,30,P.white,incoming(sent));
+  g.tex('W = 4',503,486,44,'formula',{color:P.white,a:outgoing(chunk)});
+  g.tex('\\frac{M}{4}',503,465,42,'formula',{color:P.gold,a:incoming(chunk)*outgoing(sent)});
+  term(g,'每跳','Per hop',503,544,25,incoming(chunk)*outgoing(sent));
+  g.tex('\\frac{3M}{2}',503,465,42,'formula',{color:P.gold,a:incoming(sent)});
+  g.tex('W = 4',503,544,30,'formula',{color:P.white,a:incoming(sent)});
   const X=(j:number)=>1046+159*j, Y=(r:number)=>308+108*r, w=129,h=65;
   for(const r of four){
     labelBox(g,885,Y(r),132,h,'Rank '+r,P.cyan,1,29);
@@ -100,6 +100,6 @@ export function identity(g:Stage,b:Clock){
   text(g,'ZeRO / FSDP',1239,696,29,P.lightCyan,hook);
   // Total bytes SENT. The exact expression depends on W; its ceiling does not.
   term(g,'每卡发送','Sent / GPU',488,835,33,cost,'center',P.lightCyan);
-  text(g,'= 2 (W − 1) / W  ·  M',1058,832,51,P.gold,on(b,'twice',42));
-  text(g,'< 2M',1511,832,55,P.gold,on(b,'bound',32));
+  g.tex('= 2\\,\\frac{W - 1}{W}\\cdot M',1058,832,38,'formula',{color:P.gold,a:on(b,'twice',22),write:on(b,'twice',48)});
+  g.tex('< 2M',1511,832,50,'formula',{color:P.gold,a:on(b,'bound',32)});
 }

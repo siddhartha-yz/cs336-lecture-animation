@@ -86,6 +86,6 @@ export const loop: Scene = (g,b) => {
   const status=enter(setup);
   code(g,'D = 1024',241,830,25,status,P.lightCyan);
   code(g,'W = 4',515,830,25,status,P.lightCyan);
-  text(g,'D² / W',860,830,28,P.gold,quarter,'left');
+  g.tex('\\frac{D^2}{W}',860,828,25,'formula',{color:P.gold,a:quarter,align:'left'});
   g.rect([x-5,localY-5,size+10,h+10],P.gold,2,step);
 };

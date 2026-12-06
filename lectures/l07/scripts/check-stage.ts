@@ -7,6 +7,7 @@ import {ART_BOTTOM,W,type Cut} from '../src/timeline';
 import {pictureFrames,forPlayback} from '../src/edits.mjs';
 import {PALETTE as P,PAPER_EDGE} from '../src/theme/palette';
 import type {Pose} from '../src/stage';
+import {compileTex,texBounds} from '../src/tex';
 import {checkHardCuts} from './check-hard-cuts';
 
 const inks=new Set<string>(Object.values(P));
@@ -50,6 +51,20 @@ export function inspectAct(signed:Cut,act:number){
             add(m.value);assert.ok(inks.has(m.color)&&!banned.test(m.value),at+': invalid on-screen text: '+m.value);
             assert.ok(m.size>=(m.role==='source'?18:20),at+': text too small');
             if(m.a>.13)bounds(m.x,m.y,m.x,m.y+m.size*.6,false);
+          }else if(m.kind==='tex'){
+            assert.ok(!/\p{Script=Han}/u.test(m.latex),at+': CJK forbidden in g.tex: '+m.latex);
+            assert.ok(inks.has(m.color),at+': unknown tex color');
+            assert.ok(m.size>=(m.role==='source'?18:20),at+': tex too small');
+            assert.ok(Number.isFinite(m.write)&&m.write>=0&&m.write<=1,at+': invalid tex write');
+            const compiled=compileTex(m.latex);
+            assert.ok(compiled.glyphs.length>0,at+': empty tex glyphs');
+            for(const gl of compiled.glyphs){
+              if(gl.color)assert.ok(inks.has(gl.color)||inks.has(gl.color.toUpperCase()),at+': non-palette tex \\color: '+gl.color);
+            }
+            if(m.a>.13){
+              const [tx0,ty0,tx1,ty1]=texBounds(m.latex,m.x,m.y,m.size,m.align);
+              bounds(tx0,ty0,tx1,ty1,false);
+            }
           }else if(m.kind==='rect'){
             if(m.fill)assert.ok(inks.has(m.fill),at+': unknown fill');
             if(m.line)assert.ok(inks.has(m.line)||(m.material==='paper'&&m.line===PAPER_EDGE),at+': unknown stroke');

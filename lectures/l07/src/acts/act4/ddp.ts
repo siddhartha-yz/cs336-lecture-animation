@@ -69,7 +69,7 @@ export const boundaries: Scene = (g, b) => {
   heading(g,b,'批大小与模型接口','Batch size & model interface');
   const minimum = on(b,'minimum',50), multiples = on(b,'multiple',80);
   const swap = span(b,'swap','transformer'), grad = on(b,'grad',42);
-  text(g,'B ≥ W',552,231,55,P.gold,on(b,'bound'));
+  g.tex('B \\ge W',552,231,52,'formula',{color:P.gold,a:on(b,'bound'),write:on(b,'bound',36)});
   const xs = [279, 457, 635, 813];
   const marker = mix(418,480,minimum) + 307*multiples;
   g.line([253,389,850,389],P.white,2,1,true,true);

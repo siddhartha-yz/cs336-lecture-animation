@@ -22,7 +22,7 @@ export function sequence(g: Stage, b: Clock) {
     }
   }
   g.path([[227, 303], [227, 566], [489, 566]], P.axis, 2, .85, true);
-  label(g, 'O(S²)', 358, 610, 45, P.lightCyan, on(b, 'quadratic'));
+  g.tex('O(S^2)', 358, 610, 42, 'formula', {color: P.lightCyan, a: on(b, 'quadratic'), write: on(b, 'quadratic', 36)});
   label(g, 'B = 1', 358, 686, 30, P.gloss, on(b, 'batch'));
   // A fixed HBM ceiling. Cutting S reduces the local footprint, not S itself.
   const overflow = on(b, 'overflow', 47), used = mix(105 + 173 * grow, 95, split);

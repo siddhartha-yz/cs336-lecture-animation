@@ -41,7 +41,7 @@ function tokenDispatch(g:Stage,b:Clock,alpha:number){
 export function transpose(g:Stage,b:Clock){
   title(g,b,'全对全','All-to-All');
   const size=on(b,'slot',46,-48)*(1-on(b,'balanced',46,-55)),moe=on(b,'moe',51);
-  text(g,'(r, j) → (j, r)',1690,124,41,P.lightCyan,outgoing(moe),'right');
+  g.tex('(r, j) \\to (j, r)',1690,124,38,'formula',{color:P.lightCyan,a:outgoing(moe),align:'right'});
   term(g,'专家路由','MoE dispatch',1690,124,38,incoming(moe),'right',P.lightCyan);
   const scale=1-.56*size, w=106*scale,h=82*scale;
   const axis=on(b,'dest',40);

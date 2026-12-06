@@ -20,7 +20,7 @@ function benchmark(g: Stage, a: number, elapsed: number) {
   g.data([x1 + 3, y - 19, 301, 38], P.blue, a * .34);
   if (elapsed > 0) g.data([x1 + 3, y - 19, 301 * elapsed, 38], P.cyan, a);
   light(g, [mix(x1, x2, elapsed), y], P.lightCyan, a);
-  label(g, 'Δt = end − start', 449, 592, 31, P.white, a);
+  g.tex('\\Delta t = \\text{end} - \\text{start}', 449, 592, 29, 'formula', {color: P.white, a});
   label(g, 'torch.compile', 449, 662, 24, P.lightCyan, a, 'center', 'mono');
 }
 function gradients(g: Stage, b: Clock, a: number, bucket: number) {

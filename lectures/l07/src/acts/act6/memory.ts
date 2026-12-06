@@ -80,7 +80,7 @@ function scheduleDiagram(g: Stage, lanes: Event[][], time: number, paper: boolea
     g.data([left + offset, 195, 24, 19], ink);
     label(g, name, left + offset + 43, 205, 26, color, 1, 'left');
   }
-  label(g, 't(B) = 2 t(F)', right, 205, 27, color, 1, 'right');
+  g.tex('t(B) = 2\\,t(F)', right, 205, 26, 'formula', {color, a: 1, align: 'right'});
   for (const r of ranks) {
     const y = 254 + r * 55;
     label(g, 'Rank ' + r, left - 29, y + 18, 28, color, 1, 'right');
@@ -123,7 +123,7 @@ export const gpipe: Scene = (g, b) => {
     ['gradient', 15], ['return', 19], ['peak', 24], ['end', 33]]);
   const cap = appear(b, 'buffers', 42);
   scheduleDiagram(g, allForward, t, true, cap);
-  label(g, 'O(M)', left, 760, 32, P.bg, appear(b, 'peak'), 'left');
+  g.tex('O(M)', left, 760, 30, 'formula', {color: P.bg, a: appear(b, 'peak'), align: 'left'});
   label(g, 'A = bytes / micro-batch', 492, 760, 24, P.bg, cap, 'left');
   // Compare demand as M grows at fixed activation size A. The threshold is
   // symbolic; the trace above it measures live buffers, not hardware bytes.
@@ -144,6 +144,6 @@ export const oneForwardOneBackward: Scene = (g, b) => {
   scheduleDiagram(g, interleavedPasses, t, false, appear(b, 'full', 44));
   const same = appear(b, 'same');
   term(g, '气泡占比', 'Idle fraction', left, 775, 28, P.white, same);
-  label(g, '(W − 1) / (M + W − 1)', 947, 775, 33, P.gold, same);
-  label(g, 'O(W)', right, 775, 38, P.green, appear(b, 'bound'), 'right');
+  g.tex('\\frac{W - 1}{M + W - 1}', 947, 775, 29, 'formula', {color: P.gold, a: same});
+  g.tex('O(W)', right, 775, 36, 'formula', {color: P.green, a: appear(b, 'bound'), align: 'right'});
 };

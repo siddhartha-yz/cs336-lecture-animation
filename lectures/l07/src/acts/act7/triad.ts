@@ -104,6 +104,6 @@ export function trades(g: Stage, b: Clock) {
   g.path([[t[0] + 24, t[1]], [1293, t[1]], [1343, 650], [1390, 650]], P.green, 2, tp, true);
   pin(g, t, P.green, tp);
   tensor(g, 960, 548, 21, P.lightCyan, .85);
-  label(g, '3F → 4F', 960, 657, 28, P.gold, cp * (1 - tp));
+  g.tex('3F \\to 4F', 960, 657, 28, 'formula', {color: P.gold, a: cp * (1 - tp)});
   label(g, 'shard / device', 960, 657, 27, P.green, on(b, 'nvlink'));
 }

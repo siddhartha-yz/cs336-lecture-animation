@@ -12,7 +12,7 @@ export const criticalPath: Scene = (g,b) => {
   for(let i=0;i<8;i++) {
     const left=x+stepWidth*i;
     g.glass([left,220,stepWidth-9,53],P.green,.40+.6*ddp);
-    math(g,'∇W',left+(stepWidth-9)/2,247,26,P.white,.52+.48*ddp);
+    g.tex('\\nabla W',left+(stepWidth-9)/2,247,25,'formula',{color:P.white,a:.52+.48*ddp});
     if(i<7) {
       const start=left+stepWidth+4;
       g.data([start,290,(stepWidth-16)*.82,18],P.lightCyan,.2+.68*ddp);

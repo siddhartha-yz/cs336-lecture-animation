@@ -15,7 +15,7 @@ export const syncQuestion:Scene=(g,b)=>{
   heading(g,b,'谁在等谁？','Two asynchronous clocks');
   const size=on(b,'size'),mib=on(b,'mib'),nested=on(b,'nested'),gpu=on(b,'cuda');
   const cpu=on(b,'processes'),gate=on(b,'barrier'),local=on(b,'sync'),question=on(b,'question');
-  label(g,'100 × 1024² FP32',1165,95,32,P.white,.34+.18*on(b,'bench')+.48*size);
+  g.tex('100 \\times 1024^2\\text{ FP32}',1165,95,30,'formula',{color:P.white,a:.34+.18*on(b,'bench')+.48*size});
   label(g,'400 MiB / rank',1600,95,38,P.gold,mib);
   const start=343,end=1288,w=end-start,gateX=start+.40*w;
   term(g,'主机','Python',180,260,32,P.lightCyan,.58+.42*nested,'left');
@@ -50,7 +50,7 @@ export const syncQuestion:Scene=(g,b)=>{
   label(g,'dist.barrier()',codeX,343,28,P.gold,gate,'left','mono');
   label(g,'↓',codeX+147,411,35,P.gloss,local);
   label(g,'cuda.synchronize()',codeX,481,28,P.lightCyan,local,'left','mono');
-  label(g,'Δt = ?',codeX+140,641,67,P.coral,question);
+  g.tex('\\Delta t = ?',codeX+140,641,60,'formula',{color:P.coral,a:question});
   // Keep the centre of the lower margin clear for the compositor's post-roll ring.
 };
 

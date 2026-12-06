@@ -1,10 +1,9 @@
 import {P, Stage, arriving, bracket, heading, label, leaving, mix, on, ranks, span, term,
   trace, type Point, type Scene} from './drawing';
 
-function fraction(g:Stage,numerator:string,denominator:string,x:number,y:number,w:number,size:number,a:number){
-  label(g,numerator,x,y-42,size,P.bg,a);
-  g.line([x-w/2,y,x+w/2,y],P.bg,2.5,a);
-  label(g,denominator,x,y+42,size,P.bg,a);
+function fraction(g:Stage,numerator:string,denominator:string,x:number,y:number,_w:number,size:number,a:number){
+  const toTex=(s:string)=>s.replace(/·/g,'\\cdot ').replace(/−/g,'-');
+  g.tex(`\\frac{${toTex(numerator)}}{${toTex(denominator)}}`,x,y,Math.round(size*0.92),'formula',{color:P.bg,a});
 }
 const correction=(world:number)=>2*(world-1)/world;
 const factorX=(world:number)=>665+(world-1)*385/15;
@@ -20,15 +19,12 @@ export const busBandwidth:Scene=(g,b)=>{
   const four=on(b,'world'),result=on(b,'result'),limit=on(b,'limit',18);
   g.paper([173,217,970,589]);
   label(g,'busbw',236,282,25,P.axis,.54+.46*source,'left','mono');
-  label(g,'B  =',237,360,47,P.bg,.67+.33*on(b,'bus'),'left');
+  g.tex('B =',237,360,44,'formula',{color:P.bg,a:.67+.33*on(b,'bus'),align:'left'});
   const knownTime=on(b,'time');
-  label(g,'?',505,361,56,P.axis,leaving(knownTime));
+  g.tex('?',505,361,50,'formula',{color:P.axis,a:leaving(knownTime)});
   fraction(g,'?','t',509,362,180,39,knownTime*leaving(sum));
   fraction(g,'S · 2(W − 1)','W · t',509,362,277,39,arriving(sum));
-  label(g,'=',710,362,46,P.bg,simple);
-  fraction(g,'2(W − 1)','W',853,362,185,38,simple);
-  label(g,'·',977,360,42,P.bg,simple);
-  fraction(g,'S','t',1039,362,65,38,simple);
+  g.tex('= \\frac{2(W - 1)}{W} \\cdot \\frac{S}{t}',890,362,36,'formula',{color:P.bg,a:simple,write:on(b,'simplify',42)});
 
   // Three of the four chunks leave each rank in each phase. Their areas
   // account for the numerator, independently of the clock on the right.
@@ -41,21 +37,21 @@ export const busBandwidth:Scene=(g,b)=>{
       if(j<3)g.data([x,y+32,66,35],ink,on(b,cue,26,7*j)*.94);
     }
   }
-  label(g,'S / W',337,716,24,P.bg,on(b,'steps'));
+  g.tex('S / W',337,716,24,'formula',{color:P.bg,a:on(b,'steps')});
   const graph=.24+.76*simple;
   g.line([665,687,1079,687],P.axis,2,graph,true,true);
   g.line([665,687,665,473],P.axis,2,graph,true,true);
   label(g,'B',630,453,25,P.bg,graph);
   label(g,'W',1096,720,25,P.bg,graph);
   g.line([675,498,1062,498],P.axis,1.6,simple,false,false,true);
-  label(g,'2S/t',1028,465,27,P.bg,on(b,'rate'));
+  g.tex('2S / t',1028,465,26,'formula',{color:P.bg,a:on(b,'rate')});
   g.path(factorCurve,P.axis,1.6,.42*graph);
   trace(g,factorCurve,span(b,'simplify','limit'),P.bg,simple,2.8);
   const x=factorX(4),y=factorY(4);
   g.line([x,680,x,y+9],P.axis,1.5,four,false,false,true);
   label(g,'4',x,716,24,P.bg,four);
   g.dot(x,y,7,P.green,four);
-  label(g,'W → ∞',977,589,32,P.bg,limit);
+  g.tex('W \\to \\infty',977,589,30,'formula',{color:P.bg,a:limit});
   g.text('NVIDIA nccl-tests · PERFORMANCE.md  /  lecture_08.py L203–207',1107,774,18,'source',
     {color:P.bg,font:'serif',align:'right',a:.55+.45*source});
 
@@ -110,7 +106,7 @@ export const halfTime:Scene=(g,b)=>{
     g.line([start,755,tip,755],P.lightCyan,3,timed);
     g.line([x,748,x,762],P.lightCyan,1.6,on(b,'halfTime'));
     g.dot(tip,755,5,P.lightCyan,timed);
-    label(g,ar?'2 · (W − 1)/W · S':'(W − 1)/W · S',x,801,35,P.lightCyan,ar?1:on(b,'factor'));
+    g.tex(ar?'2 \\cdot \\frac{W - 1}{W} \\cdot S':'\\frac{W - 1}{W} \\cdot S',x,806,28,'formula',{color:P.lightCyan,a:ar?1:on(b,'factor')});
   }
   g.line([281,baseline+1,1640,baseline+1],P.axis,2,1,false,true);
   g.line([290,baseline-full,1630,baseline-full],P.gold,2.3,same,false,true,true);
@@ -173,7 +169,7 @@ export const roofline:Scene=(g,b)=>{
   // Each fragment pays its own launch. The same payload joins into one bucket.
   const y=806,start=530,w=57,number=8;
   const segmented=sweep*(1-pack),payload=on(b,'contiguous');
-  label(g,'τ + S/B',445,y+7,34,P.lightCyan,latency,'right');
+  g.tex('\\tau + \\frac{S}{B}',445,y+7,29,'formula',{color:P.lightCyan,a:latency,align:'right'});
   for(let j=0;j<number;j++){
     const x=mix(start+24+j*w,start+j*111,segmented);
     g.data([x,y-11,w-2,25],P.green,payload*(.74+.26*pack));

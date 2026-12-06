@@ -114,7 +114,7 @@ export function broadcast(g:Stage,b:Clock){
   }
   const note=on(b,'copies',36);
   bracket(g,X(0)-CW/2,X(3)+CW/2,801,-12,P.gold,note);
-  text(g,'x[r] = x[0]',(X(0)+X(3))/2,845,33,P.gold,note);
+  g.tex('x[r] = x[0]',(X(0)+X(3))/2,845,32,'formula',{color:P.gold,a:note});
 }
 
 const shardNames=['keep','one','two','three'] as const;

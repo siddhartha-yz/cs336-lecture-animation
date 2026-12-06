@@ -10,14 +10,14 @@ function barrier(g: Stage, x: number, y: number, a: number) {
 }
 export const pairingQuestion: Scene = (g,b) => {
   heading(g,b,'两层前馈网络','Transformer MLP');
-  math(g,'Y = GELU(X W1) W2',960,215,50);
+  g.tex('Y = \\operatorname{GELU}(X W_1)\\,W_2',960,215,46,'formula',{color:P.white,a:1,write:b.intro(0.75)});
   const naive=on(b,'naive',60), first=on(b,'gather',36), two=on(b,'two',36);
   const y=384, choice=on(b,'how',55);
   term(g,'按列','Columns',407,276,32,depart(naive));
   term(g,'按行','Rows',1174,276,32,depart(naive));
-  math(g,'W1',407,276,36,P.white,arrive(naive));
+  g.tex('W_1',407,276,34,'formula',{color:P.white,a:arrive(naive)});
   pieces(g,[317,y-57,180,114],'column');
-  math(g,'W2',1174,276,36,P.white,arrive(naive));
+  g.tex('W_2',1174,276,34,'formula',{color:P.white,a:arrive(naive)});
   // Show unassigned axis choices first. Only the all-column baseline is wired.
   pieces(g,[1108,y-62,132,124],'row',depart(naive));
   pieces(g,[1108,y-62,132,124],'column',arrive(naive));
@@ -39,7 +39,7 @@ export const pairingQuestion: Scene = (g,b) => {
   const blueprint=.28+.72*choice;
   [433,1136].forEach((x,i)=>{
     g.rect([x-127,595,254,122],P.lightCyan,2,blueprint,true,true);
-    math(g,'W'+(i+1)+'  [ ? ]',x,654,44,P.white,blueprint);
+    g.tex(`W_${i+1}\\;[\\,?\\;]`,x,654,40,'formula',{color:P.white,a:blueprint});
     const focus=span(b,'pair','middle'), brightness=i===0?1-focus:focus;
     g.rect([x-127,595,254,122],P.gold,2.6,on(b,'pair')*(1-on(b,'halve'))*brightness,false,true);
   });
@@ -73,10 +73,10 @@ export const megatronPair: Scene = (g,b) => {
   const rows=[310,404,498,592];
   const col=on(b,'column',48), row=on(b,'row',52), local=on(b,'local',84);
   const nonlinear=on(b,'gelu',50), end=on(b,'reduce',52);
-  math(g,'W1',W1,220,36,P.bg);
-  math(g,'GELU',F,220,32,P.bg);
-  math(g,'Z[r]',Z,220,32,P.bg);
-  math(g,'W2',W2,220,36,P.bg);
+  g.tex('W_1',W1,220,34,'formula',{color:P.bg});
+  g.tex('\\operatorname{GELU}',F,220,30,'formula',{color:P.bg});
+  g.tex('Z[r]',Z,220,30,'formula',{color:P.bg});
+  g.tex('W_2',W2,220,34,'formula',{color:P.bg});
   math(g,'SUM',S,220,32,P.bg,.42+.58*end);
   matrix(g,[X-53,431,106,26],P.blue,4,1);
   math(g,'X',X,395,34,P.bg);

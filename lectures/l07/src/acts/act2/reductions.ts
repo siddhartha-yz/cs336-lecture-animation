@@ -38,8 +38,8 @@ export function reduce(g:Stage,b:Clock){
   term(g,'拼接','Concat',1460,605,32,comp,'center',P.lightCyan);
   for(const j of four)tile(g,1352+72*j,682,72,54,j,ink[j],cat,29);
   const laws=op*(1-on(b,'fold',32,-32));
-  text(g,'(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)',738,823,36,P.gold,laws);
-  text(g,'a ⊕ b = b ⊕ a',1402,823,36,P.gold,laws);
+  g.tex('(a \\oplus b) \\oplus c = a \\oplus (b \\oplus c)',738,823,34,'formula',{color:P.gold,a:laws,write:laws});
+  g.tex('a \\oplus b = b \\oplus a',1402,823,34,'formula',{color:P.gold,a:laws,write:laws});
   const xs=[643,736,829,922];
   for(const j of four){
     const show=on(b,'v'+j,15);

@@ -38,8 +38,8 @@ export function chip(g: Stage, center: Point, w: number, h: number, ink: Ink,
 // joint is the right edge of the base symbol, e.g. the S in S with index 3.
 export function indexed(g: Stage, base: string, index: string, joint: number,
                         y: number, size: number, color: Ink, a: number) {
-  g.text(base, joint, y, size, 'formula', {font: 'math', color, a, align: 'right'});
-  g.text(index, joint + 2, y + 8, 20, 'formula', {font: 'math', color, a, align: 'left'});
+  const bTex = base.replace(/Σ/g, '\\sum ');
+  g.tex(`${bTex}_{${index}}`, joint, y, size, 'formula', {color, a, align: 'center'});
 }
 export function light(g: Stage, [x, y]: Point, ink: Ink, a = 1, r = 7) {
   g.dot(x, y, r + 5, ink, a * .18);

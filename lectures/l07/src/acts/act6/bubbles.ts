@@ -91,7 +91,7 @@ export const idleArea: Scene = (g, b) => {
     if (i === 0) g.data([px, 636, 47, 41], P.cyan, a);
     else hatch(g, px, 636, 47, 41, a);
   }
-  label(g, '7 / 8 = 87.5%', 1466, 740, 46, P.coral, appear(b, 'percent'));
+  g.tex('\\frac{7}{8} = 87.5\\%', 1466, 740, 38, 'formula', {color: P.coral, a: appear(b, 'percent')});
   label(g, Math.round(idle) + ' / 32 stage-steps', x + width / 2, 808, 34, P.coral, show);
 };
 
@@ -113,7 +113,7 @@ export const sliceQuestion: Scene = (g, b) => {
     if (r > 0) g.line([x - 6 * separate, 266, x - 6 * separate, 399], P.gold, 2.5, cut, false, false, true);
   }
   bracket(g, 300, 904, 406, -10, P.gold, 1 - separate);
-  label(g, 'b = B / M', 607, 443, 38, P.gold, separate);
+  g.tex('b = \\frac{B}{M}', 607, 446, 33, 'formula', {color: P.gold, a: separate});
   const ys = [552, 653], start = 401, step = 165;
   for (const [r, y] of ys.entries()) {
     label(g, 'Rank ' + r, start - 32, y + 31, 30, P.white, 1, 'right');
@@ -197,9 +197,9 @@ export const microBatches: Scene = (g, b) => {
   }
   label(g, Math.round(active) + ' / 4', 1464, 553, 45, P.gold, before);
   label(g, 'Bubble fraction', 1464, 224, 37, P.white, formula);
-  label(g, 'W − 1', 1464, 303, 43, P.gold, formula);
-  g.line([1320, 341, 1608, 341], P.gold, 2, formula, false, true);
-  label(g, 'M + W − 1', 1464, 379, 43, P.gold, denominator);
+  g.tex('W - 1', 1464, 303, 38, 'formula', {color: P.gold, a: formula * (1 - denominator)});
+  g.line([1320, 341, 1608, 341], P.gold, 2, formula * (1 - denominator), false, true);
+  g.tex('\\frac{W - 1}{M + W - 1}', 1464, 341, 39, 'formula', {color: P.gold, a: denominator, write: appear(b, 'denom', 44)});
   g.line([chartX, chartBase, chartX + chartWidth + 22, chartBase], P.axis, 2, denominator, true, true);
   g.line([chartX, chartBase, chartX, chartBase - chartHeight], P.axis, 2, denominator, true, true);
   g.path(curve, P.coral, 3.4, denominator);

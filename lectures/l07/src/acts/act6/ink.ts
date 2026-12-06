@@ -40,8 +40,7 @@ export function bracket(g: Stage, left: number, right: number, y: number, tick: 
 }
 
 export function fraction(g: Stage, top: string, bottom: string, x: number, y: number,
-  width: number, size: number, color: Ink, alpha = 1) {
-  label(g, top, x, y - size * .85, size, color, alpha);
-  g.line([x - width / 2, y, x + width / 2, y], color, 2, alpha, false, true);
-  label(g, bottom, x, y + size * .85, size, color, alpha);
+  _width: number, size: number, color: Ink, alpha = 1) {
+  const toTex = (s: string) => s.replace(/−/g, '-').replace(/·/g, '\\cdot ');
+  g.tex(`\\frac{${toTex(top)}}{${toTex(bottom)}}`, x, y, Math.round(size * 0.92), 'formula', {color, a: alpha});
 }

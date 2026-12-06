@@ -32,7 +32,7 @@ export const criticalBatch: Scene = (g,b) => {
   g.dot(x,y,9,P.green,1-clamp((x-knee)/30));
   g.dot(x,y,9,P.coral,clamp((x-knee)/30));
   text(g,'Global batch   B = W · b',762,774,37);
-  text(g,'Δ speedup ≈ 0',1032,293,29,P.coral,waste);
+  g.tex('\\Delta\\,\\text{speedup} \\approx 0',1032,293,28,'formula',{color:P.coral,a:waste});
   const doubled=start+2*(knee-start), atDouble=on(b,'flat',40);
   g.dot(knee,gainY(knee),5,P.gold,on(b,'double',35));
   g.line([doubled,base-7,doubled,base+9],P.white,2,atDouble);
