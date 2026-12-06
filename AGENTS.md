@@ -1,47 +1,47 @@
-# 通用多学科 3Blue1Brown 金标课程动画流水线 · ChatGPT / Codex 执行规范（v4 Gold）
+# 通用多学科 3Blue1Brown 金标课程动画流水线 · 动画实现 Agent 执行规范（v5 Gold）
 
-本仓库为 **通用多学科 3Blue1Brown 金标课程动画生产流水线**（支持数学、物理、计算机、生物、经济、化学、工程、人文等任意学科与可变分幕规格，同时 **100% 原样向后兼容 Stanford CS336 全系列 `l01..l17`**）：
-- **Gemini Agent**（见 [GEMINI.md](GEMINI.md)）负责顶层规划（一手课堂原录或经典教材/论文精编）、声音全链路（跨学科自适应 Gemini 原生 TTS、整幕连录静音谷切分 `act_audio.py`、Lyria 3 克制配乐与词级对齐 `intake/<slug>/word-timings.json`）、分幕简报切片（`slice_act_brief.py`）与多模态像素/实耳审片。
-- **ChatGPT / Codex（本地 CLI 默认离线省额快车道，或可选 Codex Cloud，你）** 专注负责 **Remotion Canvas 2D 动画实现与帧钟门禁**：基于预切片单幕简报 `act<k>-brief.md` 编写 3B1B 视觉装置、绑定 60fps 整数帧表与逐词节拍、跑通配色与 `--strict-gold` 金标门禁；完成后由宿主机经 `pipeline/render_host.py` 执行单路原生 Skia + RTX NVENC 轻载渲染。
+本仓库为 **通用多学科 3Blue1Brown 金标课程动画生产流水线**（支持数学、物理、计算机、生物、经济、化学、工程、人文等任意学科与可变分幕规格；Stanford CS336 全 17 讲 `l01..l17` 已全部定版合入 `main`）：
+- **主控导演与审片 Agent**（见 [GEMINI.md](GEMINI.md)）负责顶层规划（一手课堂原录或经典教材/论文精编）、声音全链路（跨学科自适应 Gemini 原生 TTS、整幕连录与 Cloud STT 精确词钟对齐 `intake/<slug>/word-timings.json`、Lyria 3 克制配乐）、单幕简报切片（`slice_act_brief.py`）、后置外挂双语字幕与多模态像素/实耳审片。
+- **动画实现 Agent（你：原生 Cinema v3 Agent，推荐 `Opus 5.5` 立样板 + `gemini-4-neon-high` 并行承接各幕；已正式弃用 ChatGPT / Codex 派单）** 专注负责 **Remotion Canvas 2D / Cinema v3 电影级动画实现、视觉精修与帧钟门禁**：基于预切片单幕简报 `act<k>-brief.md` 编写 3B1B Cinema v3 视觉装置、绑定 60fps 整数帧表与逐词节拍、跑通配色与 `--strict-gold` 金标门禁，并在宿主机经 `pipeline/render_host.py` 原生 Skia 渲染后完成实拍抽帧微调。
 
-动手前可参阅：[新课程快速上手指南](docs/new-course-quickstart.md)、[制作流程](docs/production-flow.md)、[视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) 与 [cs336-lecture-animation Skill](production/cs336-lecture-animation/SKILL.md)。**在单幕预切片任务中，直接以 `act<k>-brief.md` 为唯一真源即可，无需重复通读全部大文档。**
+动手前可参阅：[新课程快速上手指南](docs/new-course-quickstart.md)、[制作流程 v5](docs/production-flow.md)、[视觉宪法 v2](production/cs336-lecture-animation/references/VISUAL_CONSTITUTION_v2.md) 与 [cs336-lecture-animation Skill](production/cs336-lecture-animation/SKILL.md)。**在单幕预切片任务中，直接以 `act<k>-brief.md` 与本集 Cinema v3 样板幕为真源即可，无需重复通读全部大文档。**
 
 ---
 
 ## 1. 目录架构、课程命名与职责边界（严禁越界）
 
 仓库采用 **扁平前缀式 `<slug>` 目录架构**：
-- 新课程统一使用 `<course>-<ep>`（如 `cs229-l01`、`mit1806-l01`、`phys101-l01`、`econ-gt-01`、`bio-cell-intro`）；
-- 既有 Stanford CS336 保持 `l01..l17`（及历史封存 `l15-upper/lower`）100% 原样兼容。
+- 新课程统一使用 `<course>-<ep>`（如 `minimax-m4-p2`、`cs229-l01`、`mit1806-l01`、`phys101-l01`、`econ-gt-01`）；
+- 已定版的 Stanford CS336 `l01..l17`（及历史封存 `l15-upper`）全部位于 `main` 保护区。
 
 | 路径 | 归属 | 你的权限 |
 | :--- | :--- | :--- |
-| `intake/<slug>/` | Gemini Agent | **只读**。严禁擅自改写定稿的 `brief.json`、`narration.json`、`storyboard.md`、`sources.md`、`transcript.md`、`voice-manifest.json` 或 `word-timings.json`。 |
-| `local/voice/<slug>/` | Gemini Agent | **只读**。存放已签核的 Gemini TTS 音频、整幕母带 `acts/act*.wav` 与时长清单（不进 Git）。不得自行重新生成或替换配音。 |
-| `lectures/<slug>/` | **Codex（你）** | **读写主战场**。由 `pipeline/scaffold_40m.py scaffold <slug>`（支持任意幕数 `1..K` 与自定义每幕镜数）或 `pipeline/lecture.py bootstrap <slug>` 初始化。 |
-| `local/renders/<slug>/` | **宿主编排 / `render_host.py`** | **读写输出区（不进 Git）**。存放单幕与全片母片 MP4；Google Drive 按课程独立目录 `<COURSE>-Renders`（CS336 固定为 `CS336-Renders` `17UN4mgMmmyzFvIYs8JWVDMlMGSO3P-Uj`）仅交付带配乐终版 `*-full-bgm.mp4`。 |
-| `editions/`、`film/`、`lectures/l01..l03/`、`lectures/l15-upper/` 及 **CS336 L04–L17 14 个终版 OPEN PR**（`#80, #100, #106, #139–#144, #185–#189`） | **历史定版 / 待人工审看保护区** | **严禁触碰、覆盖或自动合并**。所有 CS336 既有成果与终版 PR 保持 100% 零冲突封存保护。 |
+| `intake/<slug>/` | 主控导演 Agent | **只读**。严禁擅自改写定稿的 `brief.json`、`narration.json`、`storyboard.md`、`sources.md`、`transcript.md`、`voice-manifest.json` 或 `word-timings.json`。 |
+| `local/voice/<slug>/` | 主控导演 Agent | **只读**。存放已签核的 Gemini TTS 音频、整幕母带 `acts/act*.wav` 与时长清单（不进 Git）。不得自行重新生成或替换配音。 |
+| `lectures/<slug>/` | **动画实现 Agent（你）** | **读写主战场**。由 `pipeline/scaffold_40m.py scaffold <slug>` 初始化；单幕开发仅修改授权分幕目录 `lectures/<slug>/src/acts/act<k>/`（及总装刷新子集字体 `public/fonts/`）。 |
+| `local/renders/<slug>/` | **宿主编排 / `render_host.py`** | **读写输出区（不进 Git）**。存放单幕与全片母片 MP4 及外挂字幕；Google Drive 按课程独立目录 `<COURSE>-Renders` 仅交付带配乐终版无硬字幕母片 `*-full-bgm.mp4` + `.zh.srt`/`.en.srt`/`.zh.vtt`。 |
+| `editions/`、`film/`、`lectures/l01..l17/`、`lectures/l15-upper/` 及所有其他课程的 OPEN PR | **已定版 / 独立工作流保护区** | **严禁触碰、覆盖或未经用户指令自动合并**。 |
 
 ---
 
-## 2. 领单、省额离线铁律与金标防复发红线
+## 2. 仓库协作纪律、Cinema v3 质感标准与防复发红线
 
-1. **隔离分支与零浪费执行（`-75%` 省额快车道）**：
-   - 从最新 `main`（或该讲 `scaffold` 基线分支）切出独立 worktree 分支（如 `feat/<slug>-40m-act1`），仅修改授权分幕目录 `lectures/<slug>/src/acts/act<k>/`，绝不直接向 `main` 强推。
-   - **彻底离线禁搜（默认 `network_access=false`）**：**严禁调用任何 web / search / arXiv / GitHub 工具查论文或截图**！一切数值、公式与事实以预切片 `act<k>-brief.md` 与 `intake/<slug>/sources.md` 为唯一真源。
-   - **禁止末尾自写 PIL 拼图或 `view_image` 循环看图脚本**：几何净空（`>= 18px`）与排版边界（`y <= 885`）直接通过数学坐标保证，跑完下方确定性门禁即干净退出（29 帧实拍多模态像素审片由 `@reviewer` 专职完成）。
-2. **严格遵守声画帧钟契约与零本地 ASR 红线**：
-   - 画面动作、转场、数值演化与字幕全部绑定到 **60 fps 整数帧表**（单集 `src/data/cut.json` 与分幕 `src/acts/act1..K/cut.json`，支持任意 `K` 幕 × 每幕可变镜数），以 `voice-manifest.json` 实际锁帧为准，禁止写死估算秒数。
-   - **逐词/分句节拍直接读取 `intake/<slug>/word-timings.json`（或 `act<k>-brief.md`）**；**严禁运行、下载或加载任何本地 Whisper / PyTorch ASR 模型**。
-   - `kind: "question"` 提问镜在口播结束前严禁提前旋转金色倒计时圆弧；口播结束后定格画面并挂载 `holdFrames: 180`（`3.0s`）`#FFD43B` 倒计时圆弧（非提问镜严禁挂圆弧，且 `narration.json` 非提问镜严禁含 `?`/`？`）。
-3. **L02–L17 金标防复发硬红线（`#345` / `#346` / `#449`）**：
-   - **`#345` 画面自然阿拉伯数字铁律（Blocking）**：`src/acts/**/*.ts` 画面内一切中英文双语锚点、图表标签、小数、百分比、参数规模与容量单位，**一律使用自然阿拉伯数字**（如 `0.98`、`7B`、`67B`、`64.7%`、`25%`、`372 TB`、`80.2%`、`10⁻²`），**严禁把数字拼写为汉字**（如 `零点九八`、`七 B`、`六十七 B`、`百分之二十五`、`八成零二`，即使分镜原稿写了汉字拼数也必须直接转为阿拉伯数字！）；严禁截断中文残词，严禁使用 Unicode 组合帽号（`\u0302`）。
-   - **LaTeX 矢量公式与 3B1B `Write` / Cinema v3 原语规范（`[TEX-RAW]` / `[TEX-CJK]`）**：新课程画面内一切数学公式、分数、上下标、求和与根号必须通过 `g.tex(latex, x, y, size, 'formula', { color, a, align, write, glow })`（基于 `src/tex.ts` MathJax 矢量路径）渲染，支持 `\textcolor{${P.cyan}}{...}` 3B1B 分色联动与 `write: on(b, '<cue>', 48)` 描边→填色书写动画；中英混排使用 `src/instruments.ts` 的 `texWithGloss` / `texRow`（**严禁把中文塞进 `g.tex()`**，亦严禁在非 `mono` `g.text()` 中残留裸 ASCII 公式如 `N_exp`、`H_I = 16`、`P_dyn ∝ f^κ`）；高级表现可复用 `gradRect`、`zoomRibbon`、`bezier`/`ribbon`、`poly`、`glow` 与 `src/cinema3d.ts`（100% 合规 16+1 色板）。
-   - **严禁旧版 `story.ts` 误判硬切逻辑**：必须复用 `src/hard-cuts.ts` 相邻帧 `f-1 → f` 真硬切检测（`0 unexpected hard cuts`），严禁 24px 网格分桶 / `m.a >= 0.45` / `|ΔsumA| >= 9.0` 误判导致 18 帧冻帧重影；多幕终幕判断统一用 `act !== actCuts.length`（严禁写死 `act !== 7`）。
-   - **严禁对平滑移动/扫描元素使用 `Math.round` / `Math.floor` 导致离散跳格**：连续位移、扫描指针与插值一律走浮点 `mix` / `ease`。
-   - **跨幕暖纸卡节制**：跨幕 `.paper()`（`#F2F1EC`）间距必须 `>= 5 分钟`（不足者改纯黑 `#000000` 暗底琉璃，无 `paper` 字段）。
-   - **字幕解耦与外挂交付（推荐 `subtitle_mode: "external"`）**：新课程支持视频与字幕彻底解耦（`brief.json` 设 `"subtitle_mode": "external"` 时 `narration.json` 可省略预写 `sub`、`cut.json` 允许 `captions: []`；底部 `y=890..1080` 仍须留空给外挂字幕）。宿主机渲染加 `--no-subtitles`（`ANIM_BURN_SUBTITLES=0`）产出干净无硬字幕母片，再由 `pipeline/subtitles.py build <slug> --soft-mux <mp4>` 基于真实 Cloud STT 词钟与波形停顿后置顺译生成 `.zh.srt` / `.en.srt` / `.zh.vtt` / `.ass` 并 1 秒无损 `mov_text` 软封装；若沿用内嵌硬字幕，须保持 `captions.join('') === sub`、`txt === txt.trim()`、`tail_gap == 0` 且单行宽 `< 1689.6px`。
-   - **低负载原生渲染器与 `/tmp` 内存盘红线**：`scripts/render-native-canvas.mjs` 同时支持 `ANIM_NATIVE_WORKERS` 与 `CS336_NATIVE_WORKERS` 环境变量限流及 `nice 19 / ionice -c 3` 后台低优先级；本机 `/tmp` 为内存盘（tmpfs），**一切抽帧/切片/渲染临时目录必须放在 NVMe 磁盘 `local/tmp/`** 并在结束时清理。
+1. **严格隔离分支与 worktree 协作**：
+   - 从最新 `main`（或该讲 `feat/<slug>-40m-scaffold` 基线分支）切出独立 worktree 分支（如 `feat/<slug>-40m-act<k>`），仅修改授权分幕目录，**绝不直接向 `main` 强推或未经用户确认自动合并终版 PR**。
+   - **一切事实与数据以 `act<k>-brief.md` 与 `intake/<slug>/sources.md` 为唯一真源**，严禁无依据编造公式或实验数字。
+   - 写完代码并跑通全部确定性门禁后，务必对单幕做原生渲染并抽取代表性稳定帧（放入 NVMe `local/tmp/`，审毕即删）亲眼核验排布、对比度与净空，确保 0 撞字、0 裁边、0 低对比度。
+2. **声画帧钟契约与零本地 ASR 红线**：
+   - 画面动作、转场、数值演化全部绑定到 **60 fps 整数帧表**（`src/acts/act1..K/cut.json` 与 `src/data/cut.json`），以 `voice-manifest.json` 实际锁帧为准，禁止写死估算秒数。
+   - **逐词/分句节拍直接读取 `intake/<slug>/word-timings.json`（Cloud STT `0.05s` 对齐）或 `act<k>-brief.md`**；**严禁运行、下载或加载任何本地 Whisper / PyTorch ASR 模型**。
+   - `kind: "question"` 提问镜在口播结束前严禁提前旋转金色倒计时圆弧；口播结束后定格画面并挂载 `holdFrames: 180`（`3.0s`）`#FFD43B` 倒计时圆弧（位于 `(960, 843)`，画面需为该区域留足净空；非提问镜严禁挂圆弧，且 `narration.json` 非提问镜严禁含 `?`/`？`）。
+3. **Cinema v3 电影级画质与全量金标防复发硬红线**：
+   - **Cinema v3 视觉原语默认开启**：全面善用 `src/cinema3d.ts`（3D 透视相机、网格、坐标轴、画家排序半透明曲面与曲线）、`g.gradRect`（双色渐变材质）、`g.zoomRibbon`（注意坐标签名严格为 `[xLeft, xRight, y]`）、`g.bezier` / `g.poly`、原生 `glow` 辉光、`intervals` 分段仪表、`dial` 环形表盘与轻微呼吸感 `g.camera(...)`，告别枯燥扁平纯色框。
+   - **颜色切换平滑渐变铁律**：严禁使用阈值三元式（如 `t > 0.05 ? P.cyan : P.blue`）在同一帧让多个图形同时换色导致 `check-hard-cuts` 误报硬切；所有变色必须采用 `1 - t` 与 `t` 双层透明度平滑交叉渐变。
+   - **`[TEX-RAW]` / `[TEX-CJK]` / `[TEX-WRITE-FLOOR]` LaTeX 矢量公式红线**：一切数学公式、分数、上下标、求和与根号必须通过 `g.tex(latex, x, y, size, 'formula', { color, a, align, write, glow })` 渲染，支持 `\textcolor{${P.cyan}}{...}` 3B1B 分色联动与 `write: on(b, '<cue>', 48)` 描边→填色书写动画；**严禁给 `write` 设非零静止底值（如 `mix(0.45, 1, t)`）造成公式长时间停滞在半写态轮廓**；**严禁把中文塞进 `g.tex()`**，亦严禁在非 `mono` `g.text()` 中残留裸 ASCII 公式。
+   - **`#345` 画面自然阿拉伯数字铁律（Blocking）**：画面内一切中英文双语锚点、图表标签、小数、百分比、参数规模与容量单位，**一律使用自然阿拉伯数字**（如 `0.98`、`2.74T`、`66B`、`64.7%`、`372 TB`），严禁汉字拼数、截断残词或 Unicode 组合帽号（`\u0302`）。
+   - **硬切与连续运动红线**：复用 `src/hard-cuts.ts`（`0 unexpected hard cuts`）；连续位移/扫描/插值一律走浮点 `mix`/`ease`，严禁 `Math.round`/`Math.floor` 跳格；跨幕暖纸卡 `.paper()` 间距须 `>= 5 分钟`。
+   - **字幕解耦与外挂交付（默认 `subtitle_mode: "external"`）**：底部 `y=890..1080` 始终留空给外挂字幕；宿主机渲染统一加 `--no-subtitles`（`ANIM_BURN_SUBTITLES=0`），由 `pipeline/subtitles.py build <slug> --soft-mux <mp4>` 后置顺译并 1 秒无损软封装 `mov_text`（并核查平台跨词敏感拼接）。
+   - **低负载原生渲染器与 `/tmp` 内存盘红线**：本机 `/tmp` 为内存盘（tmpfs），**一切抽帧/切片/渲染临时目录必须放在 NVMe 磁盘 `local/tmp/`** 并在结束时清理。
 
 ---
 
@@ -56,34 +56,27 @@ python3 pipeline/check_palette.py lectures/<slug>
 python3 pipeline/check_guardrails.py --strict-sub-coverage --strict-gold lectures/<slug>
 python3 -m unittest discover -s pipeline/tests
 
-# 2. Remotion 工程类型、视觉与多幕帧钟校验
+# 2. 刷新子集字体（若新增画面汉字）+ Remotion 工程类型、视觉与多幕帧钟校验
 cd lectures/<slug>
+python3 scripts/rebuild-font.py
 npm run typecheck
 npm run check:frames
 ```
 
-### 离线省额派单 + 宿主机单路原生 Skia 直渲
+### 宿主机单路原生 Skia 出片、后置字幕与 Drive 交付
 
-- **分幕精准切片 + 本地离线 `high` 档 Codex 派单**：
-  ```bash
-  # 1) 生成单幕或全幕自包含简报（免读整讲大文件，直省 ~75% token）
-  python3 pipeline/slice_act_brief.py <slug> <act_no> --worktree <wt_path>
+```bash
+python3 pipeline/render_host.py <slug> --act <k> --worktree local/worktrees/feat__<slug>-40m-act<k> --engine native --no-subtitles
+python3 pipeline/render_host.py <slug> --script render:full --worktree local/worktrees/feat__<slug>-40m-scaffold --engine native --no-subtitles
+python3 pipeline/subtitles.py build <slug> --worktree local/worktrees/feat__<slug>-40m-scaffold --backend vertex --soft-mux local/renders/<slug>/<slug>-40m-full-bgm.mp4 --soft-mux-out local/renders/<slug>/<slug>-40m-full-bgm.mp4
+python3 pipeline/drive_folder.py <slug> --upload local/renders/<slug>/<slug>-40m-full-bgm.mp4 --sidecars local/renders/<slug>/<slug>-40m-full-bgm.{zh.srt,en.srt,zh.vtt}
+```
 
-  # 2) 默认模型 gpt-6.2-astra、推理档位 high、默认断网 network_access=false（需联网时显式加 --allow-network，复杂返工加 --effort max）
-  python3 pipeline/dispatch_codex.py --issue <num> --worktree feat/<slug>-40m-act<k> --local --engine native
-  python3 pipeline/orchestrate_40m.py <slug> --issues <n1..nK> --local --engine native
-  ```
-- **宿主机渲染、后置外挂字幕与 Google Drive 课程目录交付**：
-  ```bash
-  python3 pipeline/render_host.py <slug> --act <k> --worktree feat/<slug>-40m-act<k> --engine native --no-subtitles
-  python3 pipeline/render_host.py <slug> --script render:full --worktree feat/<slug>-40m-scaffold --engine native --no-subtitles
-  python3 pipeline/subtitles.py build <slug> --worktree feat/<slug>-40m-scaffold --soft-mux local/renders/<slug>/<slug>-40m-full-bgm.mp4
-  python3 pipeline/drive_folder.py <slug> --upload local/renders/<slug>/<slug>-40m-full-bgm.mp4 --sidecars local/renders/<slug>/<slug>-40m-full-bgm.{zh.srt,en.srt,zh.vtt}
-  ```
+> 注：`pipeline/dispatch_codex.py`、`pipeline/orchestrate_40m.py` 与 `docs/codex-cloud-setup.md` 已标记为历史归档工具（仅为兼容既有单测保留，不再用于日常生产派单）。
 
 ---
 
 ## 4. 安全与仓库卫生红线
 
-- **大文件与密钥绝不进 Git**：禁止提交 `.mp4`、`.mp3`、`.wav`、`.flac`、`.zip`、模型权重、`.env`（且 `.env` 严禁写入 `CODEX_CLOUD_ENV`）或任何 API Key / SSH / GCP 凭据。
-- **保护既有 CS336 OPEN PR**：`#80 (L04)`, `#100 (L05)`, `#106 (L06)`, `#139 (L07)`, `#140 (L08)`, `#141 (L09)`, `#142 (L10)`, `#143 (L11)`, `#144 (L12)`, `#185 (L13)`, `#186 (L14)`, `#187 (L15)`, `#188 (L17)`, `#189 (L16)` 及所有整集终版 PR 始终保持 **OPEN**，由用户本人最终确认合并与发布。
+- **大文件与密钥绝不进 Git**：禁止提交 `.mp4`、`.mp3`、`.wav`、`.flac`、`.zip`、模型权重、`.env` 或任何 API Key / SSH / GCP 凭据。
+- **终版 PR 人工确认红线**：所有整集最终 PR 始终保持 **OPEN** 并标 `stage:approved`，由用户本人最终审看确认后再合并。
