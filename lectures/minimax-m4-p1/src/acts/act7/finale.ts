@@ -1,251 +1,342 @@
-// Act 7.11–7.12: full-stack co-design synthesis and the bridge to Part 2 RL scaling.
+// Act 7 · Scenes s11–s12 (Part 1 Full-Stack Synthesis & Bridge to Part 2 RL Scaling).
+// Pure 3Blue1Brown poetic matte geometry on #000000 black. Zero neon, zero glass cards, zero "Act N".
 import {
-  Clock, Stage, P, arc, at, bezPts, clamp, cycle, dial, dimTo, ink, intervals, lin, mix, on, packet, ramp,
-  stream, tex, texW, trace, type XY,
+  P,
+  arc,
+  at,
+  bezPts,
+  clamp,
+  col,
+  dimTo,
+  gridH,
+  ink,
+  matte,
+  mix,
+  on,
+  stream,
+  surround,
+  tex,
+  trace,
+  type Scene,
+  type XY,
 } from './kit';
 
-function arrowHead(g:Stage, tip:XY, dx:number, dy:number, color:string, a:number, s=11) {
-  if (a <= 0) return;
-  const l = Math.hypot(dx, dy) || 1, ux = dx/l, uy = dy/l;
-  g.path([[tip[0]-s*ux-s*.5*uy, tip[1]-s*uy+s*.5*ux], tip, [tip[0]-s*ux+s*.5*uy, tip[1]-s*uy-s*.5*ux]], color, 2, a);
-}
+// ── s11: Part 1 Full-Stack Co-Design Causal Chain ──────────────────────────
+export const synthesis: Scene = (g, b) => {
+  const f = b.frame;
+  const intro = b.intro(0.5);
+  const pChain = on(b, 'chain', 34);
+  const pSil = on(b, 'silicon', 34);
+  const pHbm = on(b, 'hbm', 28);
+  const pFp4 = on(b, 'fp4', 28);
+  const pKv = on(b, 'kv', 30);
+  const pBlock = on(b, 'block', 30);
+  const pBack = on(b, 'backward', 30);
+  const pMuon = on(b, 'muon', 30);
+  const pSparse = on(b, 'sparse', 30);
+  const pFlash = on(b, 'flash', 30);
+  const pPower = on(b, 'power', 30);
+  const pReady = on(b, 'ready', 42);
+  const pTotal = on(b, 'total', 30);
+  const pActive = on(b, 'active', 30);
+  const pCtx = on(b, 'context', 30);
 
-// ── 7.11 ────────────────────────────────────────────────────────────────────
-// One continuous golden causal spine from silicon physics to the 2.74T / 66B / 1M cold-start core.
-const NODES: readonly XY[] = [[190, 620], [520, 530], [870, 440], [1220, 350], [1620, 410]];
+  // Top centered mathematical thesis floating cleanly on pure black
+  tex(
+    g,
+    `${col(P.coral, '\\text{Silicon Constraints}')} \\;\\longrightarrow\\; ${col(P.cyan, '\\text{Math \\& Systems}')} \\;\\longrightarrow\\; ${col(P.gold, '\\text{MiniMax-M4 Base}')}`,
+    960,
+    82,
+    33,
+    {a: clamp(0.45 * intro + 0.55 * pChain), color: P.white},
+  );
+  ink(g, '第 1 至第 5 章全栈因果长链 · Hardware Constraints Drive Co-Design', 960, 128, 21, intro * 0.85, P.gloss, 'center', 'gloss');
 
-export function synthesis(g:Stage, b:Clock) {
-  const f = b.frame, a0 = clamp(f/18);
-  g.camera(mix(1, 1.02, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
-  // Header.
-  ink(g, 'Full-Stack Co-Design · 硬件约束驱动全栈重构', 960, 86, 34, a0, P.white);
-  ink(g, 'Part 1 · §1–5', 1800, 86, 22, on(b, 'part', 30), P.gold, 'right');
+  // Column X anchors (4 open floating tiers, zero enclosing cards)
+  const c1x = 145;
+  const c1w = 225;
+  const c2x = 490;
+  const c2w = 325;
+  const c3x = 945;
+  const c3w = 380;
+  const c4x = 1465;
+  const c4w = 315;
 
-  // Faint skeleton spine visible from frame 0, then lit segment by segment in gold.
-  const segPts = [0, 1, 2, 3].map(i => {
-    const p0 = NODES[i], p1 = NODES[i+1], xm = (p0[0]+p1[0])/2;
-    return bezPts(p0, [xm, p0[1]], [xm, p1[1]], p1, 32);
-  });
-  const spineBase = on(b, 'chain', 36);
-  segPts.forEach(pts => g.path(pts, P.axis, 2, .35*a0+.35*spineBase, true, true));
+  // Quiet column header captions floating directly on black
+  ink(g, 'Silicon Physics', c1x + c1w * 0.5, 184, 20, clamp(0.35 * intro + 0.65 * pSil) * 0.82, P.coral);
+  ink(g, 'Attention & Kernels', c2x + c2w * 0.5, 184, 20, clamp(0.25 * intro + 0.75 * pKv) * 0.82, P.cyan);
+  ink(g, 'Training & Serving', c3x + c3w * 0.5, 184, 20, clamp(0.25 * intro + 0.75 * pMuon) * 0.82, P.green);
+  ink(g, 'Cold-Start Engine', c4x + c4w * 0.5, 184, 20, clamp(0.25 * intro + 0.75 * pReady) * 0.9, P.gold);
 
-  const stageCues = ['silicon', 'kv', 'muon', 'flash', 'ready'] as const;
-  const segColors = [P.coral, P.cyan, P.lightCyan, P.gold] as const;
-  segPts.forEach((pts, i) => {
-    const t = ramp(f, at(b, stageCues[i]), 90);
-    if (t > 0) {
-      g.path(trace(pts, t), P.gold, 4.5, t > 0 ? 1 : 0, true, false, 12);
-      packet(g, pts, t, P.gold, 4*t*(1-t), 8);
-    }
-    const flowA = on(b, stageCues[i+1], 30);
-    stream(g, f, at(b, stageCues[i+1]), pts, 110, 2, segColors[i], .85*flowA, 'dot', 5.5);
-  });
-
-  // Station 0 · Silicon Physics Floor (coral / orange).
-  {
-    const [cx, cy] = NODES[0], sa = on(b, 'silicon', 30), act = a0*mix(.35, 1, sa);
-    const dim = dimTo(1-on(b, 'muon', 50)+on(b, 'ready', 40), .52);
-    ink(g, 'Silicon · 硅片约束', cx, cy-78, 24, act*dim, P.coral);
-    g.gradRect([cx-108, cy-36, 216, 72], P.coral, P.orange, {a:act*dim*.88, line:P.white, st:1.5, glow:12*sa*dim});
-    ink(g, 'TDP · HBM · FP4', cx, cy, 20, act*dim, P.bg, 'center', 'anchor', 700);
-    ink(g, '0.50× HBM', cx, cy+78, 24, on(b, 'hbm', 26)*dim, P.coral, 'center', 'number');
-    ink(g, '0.13× FP4', cx, cy+126, 24, on(b, 'fp4', 26)*dim, P.orange, 'center', 'number');
-    ink(g, 'Power Wall · 功耗墙', cx, cy+172, 20, ramp(f, at(b, 'fp4')+50, 30)*dim, P.gloss);
+  // Column 1: 3 Silicon Constraints
+  const col1 = [
+    {y: 255, title: '0.50× HBM', sub: '显存带宽约束', a: clamp(0.32 * intro + 0.68 * pHbm)},
+    {y: 445, title: '0.13× FP4', sub: '峰值算力约束', a: clamp(0.32 * intro + 0.68 * pFp4)},
+    {y: 635, title: 'Power Wall', sub: '芯片功耗墙', a: clamp(0.32 * intro + 0.68 * pSil)},
+  ];
+  for (const n of col1) {
+    matte(g, [c1x, n.y, c1w, 92], P.coral, n.a, {fillAlpha: 0.8, st: 1.25});
+    ink(g, n.title, c1x + c1w * 0.5, n.y + 34, 25, n.a, P.white, 'center', 'number', 700);
+    ink(g, n.sub, c1x + c1w * 0.5, n.y + 66, 20, n.a * 0.9, P.white, 'center', 'gloss');
   }
 
-  // Station 1 · Attention & Storage Math (cyan).
-  {
-    const [cx, cy] = NODES[1], sa = on(b, 'kv', 30), act = a0*mix(.28, 1, sa);
-    const dim = dimTo(1-on(b, 'flash', 50)+on(b, 'ready', 40), .52);
-    const dec = ramp(f, at(b, 'decode')+130, 30);
-    const lits = [on(b, 'dim', 24), on(b, 'block', 24), on(b, 'backward', 24), dec];
-    ink(g, 'MSA2 & Storage · 数学', cx, cy-58, 24, act*dim, P.cyan);
-    intervals(g, [cx-108, cy-18, 216, 36], 4, act*dim, {
-      c1:P.blue, c2:P.cyan, hi1:P.cyan, hi2:P.lightCyan, base:.28, lit:i => lits[i], glow:10,
-    });
-    const rows: readonly [string, number, string][] = [
-      ['Shared-KV · 192-D', on(b, 'dim', 26), P.white],
-      ['16 tok · 4 KiB SSD', on(b, 'block', 26), P.lightCyan],
-      ['8× Q-Outer Bwd', on(b, 'backward', 26), P.white],
-      ['8.00× Decode Kernel', dec, P.gold],
-    ];
-    rows.forEach(([txt, a, col], i) => ink(g, txt, cx, cy+58+i*46, 22, a*dim, col));
+  // Column 2: 3 Attention & Kernel Foundations
+  const col2 = [
+    {y: 245, title: 'Shared-KV · 192-D', sub: '去旋转共享键值', color: P.cyan, a: clamp(0.2 * intro + 0.8 * pKv)},
+    {y: 445, title: '16-Token = 4 KiB', sub: '精确对齐 SSD 物理页', color: P.blue, a: clamp(0.2 * intro + 0.8 * pBlock)},
+    {y: 645, title: '8× Q-Outer · 8.00×', sub: '反向与解码核加速', color: P.lightCyan, a: clamp(0.2 * intro + 0.8 * pBack)},
+  ];
+  for (const n of col2) {
+    matte(g, [c2x, n.y, c2w, 94], n.color, n.a, {fillAlpha: 0.82, st: 1.25});
+    ink(g, n.title, c2x + c2w * 0.5, n.y + 34, 23, n.a, P.bg, 'center', 'anchor', 700);
+    ink(g, n.sub, c2x + c2w * 0.5, n.y + 66, 20, n.a, P.bg, 'center', 'gloss', 700);
   }
 
-  // Station 2 · Training Stack (lightCyan).
-  {
-    const [cx, cy] = NODES[2], sa = on(b, 'muon', 30), act = a0*mix(.28, 1, sa);
-    const dim = dimTo(1-on(b, 'kernels', 50)+on(b, 'ready', 40), .52);
-    const lits = [on(b, 'muon', 24), on(b, 'route', 24), on(b, 'sparse', 24), on(b, 'graph', 24)];
-    ink(g, 'Training · 训练体系', cx, cy-58, 24, act*dim, P.lightCyan);
-    intervals(g, [cx-108, cy-18, 216, 36], 4, act*dim, {
-      c1:P.blue, c2:P.purple, hi1:P.lightCyan, hi2:P.cyan, base:.28, lit:i => lits[i], glow:10,
-    });
-    const rows: readonly [string, number, string][] = [
-      ['10-Step Muon', lits[0], P.white],
-      ['Block-Wise EC', lits[1], P.white],
-      ['MagiSparse Prefetch', lits[2], P.lightCyan],
-      ['MGraph Diagnosis', lits[3], P.white],
-    ];
-    rows.forEach(([txt, a, col], i) => ink(g, txt, cx, cy+58+i*46, 22, a*dim, col));
+  // Column 3: 4 Training & Serving Systems
+  const col3 = [
+    {y: 225, title: '10-Step Muon · Block EC', sub: '优化与块级视觉路由', color: P.purple, a: clamp(0.18 * intro + 0.82 * pMuon)},
+    {y: 372, title: 'MagiSparse · MGraph', sub: 'KL 预取与稀疏诊断', color: P.cyan, a: clamp(0.18 * intro + 0.82 * pSparse)},
+    {y: 519, title: 'MFlashKV · EP16 AFD', sub: '零轮询存储与解耦服务', color: P.green, a: clamp(0.18 * intro + 0.82 * pFlash)},
+    {y: 666, title: 'Power-Aware · 136 Kernels', sub: '功耗调优与持久巨核链', color: P.orange, a: clamp(0.18 * intro + 0.82 * pPower)},
+  ];
+  for (const n of col3) {
+    matte(g, [c3x, n.y, c3w, 90], n.color, n.a, {fillAlpha: 0.82, st: 1.25});
+    ink(g, n.title, c3x + c3w * 0.5, n.y + 32, 22, n.a, P.bg, 'center', 'anchor', 700);
+    ink(g, n.sub, c3x + c3w * 0.5, n.y + 64, 20, n.a, P.bg, 'center', 'gloss', 700);
   }
 
-  // Station 3 · Serving & Power Stack (green).
-  {
-    const [cx, cy] = NODES[3], sa = on(b, 'flash', 30), act = a0*mix(.28, 1, sa);
-    const lits = [on(b, 'flash', 24), on(b, 'ep', 24), on(b, 'power', 24), on(b, 'kernels', 24)];
-    ink(g, 'Serving · 极限推理', cx, cy-58, 24, act, P.green);
-    intervals(g, [cx-108, cy-18, 216, 36], 4, act, {
-      c1:P.blue, c2:P.green, hi1:P.green, hi2:P.gold, base:.28, lit:i => lits[i], glow:10,
-    });
-    const rows: readonly [string, number, string][] = [
-      ['MFlashKV · Async', lits[0], P.white],
-      ['EP16 AFD', lits[1], P.white],
-      ['Power-Aware Tuning', lits[2], P.lightCyan],
-      ['136-Kernel MegaEngine', on(b, 'kernels', 24), on(b, 'engine', 20) > .5 ? P.gold : P.green],
-    ];
-    rows.forEach(([txt, a, col], i) => ink(g, txt, cx, cy+58+i*46, 22, a, col));
+  // Clean cubic Bézier causal filaments linking Col 1 -> Col 2 -> Col 3 -> Col 4
+  const c1to2: Array<[number, number, number]> = [
+    [0, 0, pKv],
+    [0, 1, pBlock],
+    [1, 2, pBack],
+    [2, 2, pBack],
+  ];
+  for (const [i, j, prog] of c1to2) {
+    const p0: XY = [c1x + c1w + 4, col1[i].y + 46];
+    const p1: XY = [c2x - 6, col2[j].y + 47];
+    const pts = bezPts(p0, [mix(p0[0], p1[0], 0.5), p0[1]], [mix(p0[0], p1[0], 0.5), p1[1]], p1, 24);
+    g.path(trace(pts, clamp(0.2 * intro + 0.8 * prog)), P.axis, 1.8, clamp(0.25 * intro + 0.75 * prog) * 0.78);
+    if (prog > 0.15) stream(g, f, at(b, 'kv'), pts, 92 + i * 14, 1, P.gold, prog * 0.85, 4.2);
   }
 
-  // Station 4 · M4 Cold-Start Core (gold).
-  {
-    const [cx, cy] = NODES[4], rd = on(b, 'ready', 40), tot = on(b, 'total', 30);
-    const act = a0*mix(.25, 1, rd), sweep = ramp(f, at(b, 'ready'), 160);
-    // Expanding golden ribbon funneling the entire stack into the M4 core.
-    g.zoomRibbon([NODES[3][0]+108, NODES[3][0]+108, NODES[3][1]], [cx-106, cx-106, cy], P.gold,
-      {fill2:P.green, line:P.gold, st:1.2, a:.45*rd, fillAlpha:.16, t:rd, main:false});
-    // Outer rotating pulse arc + main golden dial (spacious radius so interior label has clean margin).
-    const q = cycle(f, 280)*2*Math.PI;
-    g.path(arc(cx, cy, 130, q, q+1.3, 28), P.gold, 2, .5*rd, false, false, 10);
-    g.path(arc(cx, cy, 130, q+Math.PI, q+Math.PI+1.3, 28), P.cyan, 2, .45*rd, false, false, 8);
-    dial(g, cx, cy, 108, mix(.15, 1, sweep), P.gold, act, rd);
-    ink(g, 'M4', cx, cy-22, 58, act, P.gold, 'center', 'anchor', 700);
-    ink(g, 'Cold-Start', cx, cy+30, 21, rd, P.white);
-    ink(g, '冷启动基座', cx, cy+58, 20, rd, P.gloss);
-    ink(g, 'Engine Ready · 基座就位', cx, cy-156, 24, rd, P.gold);
-    // Hero scale readouts.
-    ink(g, '2.74T Total · 总参数', cx, cy+168, 28, tot, P.gold, 'center', 'number', 700);
-    ink(g, '66B Active · 激活参数', cx, cy+226, 28, on(b, 'active', 30), P.cyan, 'center', 'number');
-    ink(g, '1M Context · 百万上下文', cx, cy+284, 28, on(b, 'context', 30), P.green, 'center', 'number');
+  const c2to3: Array<[number, number, number]> = [
+    [0, 0, pMuon],
+    [0, 1, pSparse],
+    [1, 2, pFlash],
+    [2, 3, pPower],
+  ];
+  for (const [i, j, prog] of c2to3) {
+    const p0: XY = [c2x + c2w + 4, col2[i].y + 47];
+    const p1: XY = [c3x - 6, col3[j].y + 45];
+    const pts = bezPts(p0, [mix(p0[0], p1[0], 0.5), p0[1]], [mix(p0[0], p1[0], 0.5), p1[1]], p1, 24);
+    g.path(trace(pts, clamp(0.15 * intro + 0.85 * prog)), P.axis, 1.8, clamp(0.2 * intro + 0.8 * prog) * 0.78);
+    if (prog > 0.15) stream(g, f, at(b, 'muon'), pts, 96 + j * 11, 1, P.cyan, prog * 0.85, 4.2);
   }
 
-  // Bottom golden foundation rail.
-  const rail = on(b, 'chain', 40);
-  g.line([110, 810, 1810, 810], P.axis, 1.5, .45*a0, false, true);
-  g.line([110, 810, mix(110, 1810, ramp(f, at(b, 'silicon'), 2100)), 810], P.gold, 2.5, rail, false, false, false, 10);
-  ink(g, 'From Equations to Silicon Power Wall · 从数学公式到硅片功耗墙', 960, 846, 22, rail, P.gold);
-}
-
-// ── 7.12 ────────────────────────────────────────────────────────────────────
-// The cold-start engine opens the portal into Part 2: four RL scaling pillars + 21% RL compute curve.
-const PORTAL:XY = [255, 470];
-
-export function bridge(g:Stage, b:Clock) {
-  const f = b.frame, a0 = clamp(f/18);
-  g.camera(mix(1, 1.02, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
-  // Title.
-  ink(g, 'Next in Part 2 · 下集预告：后训练强化学习扩展 (§6)', 960, 84, 32, a0, P.white);
-
-  // Left · Cold-Start Engine at the starting line & opening golden-purple portal.
-  const eng = a0*mix(.45, 1, on(b, 'engine', 30)), open = ramp(f, at(b, 'part'), 130);
-  const px0 = 135, px1 = 375, py0 = 240, py1 = 636;
-  const leafX = mix(px1-14, px0+68, open);
-  // Warm-to-violet doorway glow expanding as the door swings open.
-  g.gradRect([px0+12, py0+12, px1-px0-24, py1-py0-24], P.gold, P.purple,
-    {dir:'x', a:.16*eng+.24*open, line:P.purple, st:0, main:false, glow:14*open});
-  // Portal outer jamb & swinging perspective leaf.
-  g.path([[px0, py1], [px0, py0], [px1, py0], [px1, py1]], P.gold, 3.5, eng, true, false, 10*open);
-  g.path([[px0+14, py1-12], [px0+14, py0+12], [leafX, py0+12-30*open], [leafX, py1-12+28*open], [px0+14, py1-12]],
-    P.purple, 2.5, eng, true, false, 8*open);
-  // Idling M4 SFT core sitting inside the starting gate.
-  const pulse = .8+.2*Math.sin(f/16);
-  for (let i = 0; i < 4; i++) {
-    const w = 112-16*i, y = 516-i*26;
-    g.gradRect([PORTAL[0]-w/2, y, w, 14], i === 3 ? P.gold : P.cyan, P.purple,
-      {a:eng*mix(.7, 1, pulse), line:P.white, st:1, glow:i === 3 ? 12 : 4});
+  // Converging gold strands from Col 3 into Column 4 Ready Engine
+  const readyCenterY = 490;
+  for (let i = 0; i < col3.length; i++) {
+    const p0: XY = [c3x + c3w + 4, col3[i].y + 45];
+    const p1: XY = [c4x - 10, readyCenterY + (i - 1.5) * 32];
+    const pts = bezPts(p0, [mix(p0[0], p1[0], 0.55), p0[1]], [mix(p0[0], p1[0], 0.45), p1[1]], p1, 26);
+    g.path(trace(pts, clamp(0.15 * intro + 0.85 * pReady)), P.gold, 2.2, clamp(0.18 * intro + 0.82 * pReady) * 0.88);
+    if (pReady > 0.1) stream(g, f, at(b, 'ready'), pts, 78 + i * 9, 1, P.gold, pReady * 0.92, 4.6);
   }
-  ink(g, 'M4 SFT', PORTAL[0], 392, 34, eng, P.gold, 'center', 'anchor', 700);
-  // Starting line beneath the portal.
-  const st = on(b, 'start', 30);
-  g.line([110, 660, 405, 660], P.gold, 3.5, a0*mix(.4, 1, st), false, true, false, 8*st);
-  ink(g, 'Starting Line · 起跑线就位', PORTAL[0], 702, 22, on(b, 'ready', 30), P.gloss);
-  ink(g, '2.74T · 66B · 1M', PORTAL[0], 744, 22, on(b, 'ready', 30), P.lightCyan, 'center', 'number');
-  ink(g, 'See You in Part 2 · 下集不见不散', PORTAL[0], 818, 24, on(b, 'bye', 34), P.gold, 'center', 'anchor', 700);
 
-  // Center · Four Part 2 protagonist pillars fed from the portal via glowing bezier streams.
-  const pillars = [
-    {y:236, cue:'synth', sub:'harbor', hi:'mill', color:P.cyan, title:'MSynth · 任务合成', detail:'Harbor + Mill · Hack-Resistant'},
-    {y:392, cue:'experts', sub:'cispo', hi:'penalty', color:P.green, title:'28 Domain RL Experts', detail:'CISPO · Length–Turn Penalty'},
-    {y:548, cue:'mopd', sub:'beta', hi:'horizon', color:P.purple, title:'MOPD · 28 师合一', detail:''},
-    {y:704, cue:'forge', sub:'switch', hi:'eplb', color:P.orange, title:'Forge + AFlow', detail:'Hot-Switch · Tree-MSA · EPLB'},
-  ] as const;
+  // Column 4: Ready MiniMax-M4 Cold-Start Checkpoint framed by crisp Manim SurroundingRectangle
+  const rA = clamp(0.22 * intro + 0.78 * pReady);
+  const bx = c4x;
+  const by = 335;
+  const bw = c4w;
+  const bh = 310;
+  surround(g, [bx, by, bw, bh], P.gold, rA, 2.0, false, true);
+  ink(g, 'MiniMax-M4', bx + bw * 0.5, by + 50, 32, rA, P.gold, 'center', 'anchor', 700);
+  g.line([bx + 36, by + 84, bx + bw - 36, by + 84], P.axis, 1.2, rA * 0.65);
 
-  pillars.forEach((p, i) => {
-    const a = on(b, p.cue, 34), subA = on(b, p.sub, 30), hiA = on(b, p.hi, 30);
-    const lane = bezPts([px1+4, 440], [445, 440], [455, p.y], [516, p.y], 28);
-    g.path(trace(lane, ramp(f, at(b, p.cue), 50)), p.color, 2.5, .75*a, false, false, 8*a);
-    stream(g, f, at(b, p.cue)+20, lane, 95+10*i, 2, p.color, .9*a, 'dot', 5);
-    // Custom geometric emblem for each pillar (no flat cards).
-    const gx = 556, cy = p.y;
-    g.path(arc(gx, cy, 34, 0, 2*Math.PI, 48), p.color, 2, .7*a, true, false, 8*hiA);
-    if (i === 0) {
-      for (let j = 0; j < 3; j++) g.line([gx-18, cy-16+16*j, gx+16, cy], p.color, 2, a, false, false, false, 6*hiA);
-      g.dot(gx+16, cy, 5, P.gold, a, false, 8);
-    } else if (i === 1) {
-      for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++)
-        g.dot(gx-21+7*c, cy-12+8*r, 2.2, p.color, a, false, 4*hiA);
-    } else if (i === 2) {
-      for (let j = 0; j < 5; j++) g.line([gx-20, cy-20+10*j, gx+16, cy], p.color, 1.8, a);
-      g.dot(gx+16, cy, 6, P.gold, a, false, 10*hiA);
+  ink(g, '2.74T Total', bx + bw * 0.5, by + 126, 26, rA * clamp(0.35 + 0.65 * pTotal), P.white, 'center', 'number', 700);
+  ink(g, '66B Active', bx + bw * 0.5, by + 174, 26, rA * clamp(0.35 + 0.65 * pActive), P.cyan, 'center', 'number', 700);
+  ink(g, '1M Context', bx + bw * 0.5, by + 222, 26, rA * clamp(0.35 + 0.65 * pCtx), P.green, 'center', 'number', 700);
+  ink(g, '冷启动基座就位', bx + bw * 0.5, by + 272, 21, rA * pReady, P.gloss, 'center', 'gloss');
+};
+
+// ── s12: Bridge to Part 2 — Non-Saturating Post-Training RL Scaling ───────
+export const bridge: Scene = (g, b) => {
+  const f = b.frame;
+  const intro = b.intro(0.55);
+  const pStart = on(b, 'start', 34);
+  const pPart = on(b, 'part', 36);
+  const pRl = on(b, 'rl', 38);
+  const pSynth = on(b, 'synth', 36);
+  const pExp = on(b, 'experts', 36);
+  const pCispo = on(b, 'cispo', 30);
+  const pMopd = on(b, 'mopd', 36);
+  const pBeta = on(b, 'beta', 30);
+  const pForge = on(b, 'forge', 36);
+  const pTree = on(b, 'tree', 30);
+  const pBud = on(b, 'budget', 42);
+  const pFin = on(b, 'finance', 30);
+  const pCry = on(b, 'crypto', 30);
+  const pEda = on(b, 'eda', 32);
+  const pBye = on(b, 'bye', 48);
+
+  // Subtle serene closing camera breath (all marks <= 820 -> 450 + 370 * 1.016 = 826 << 890)
+  if (pBye > 0.005) {
+    g.camera(mix(1, 1.016, pBye), 0, 0, [960, 450]);
+  }
+
+  // Top centered closing horizon title floating cleanly on pure black
+  ink(g, 'Part 2 · Post-Training RL Scaling', 960, 80, 36, clamp(0.35 * intro + 0.65 * pPart), P.gold, 'center', 'anchor', 700);
+  ink(g, '后训练强化学习扩展 · Turning 21% RL Compute into Frontier Agency', 960, 124, 22, clamp(0.25 * intro + 0.75 * pRl) * 0.88, P.gloss, 'center', 'gloss');
+
+  // ── Left Anchor: Cold-Start Checkpoint at the Starting Line (x: 135..365) ──
+  const startX = 415;
+  const baseY = 720;
+  const topY = 205;
+
+  surround(g, [145, 515, 228, 178], P.gold, intro, 1.8, false, true);
+  ink(g, 'MiniMax-M4', 259, 558, 25, intro, P.gold, 'center', 'anchor', 700);
+  ink(g, '2.74T · 66B · 1M', 259, 598, 21, intro * 0.92, P.white, 'center', 'number');
+  ink(g, 'SFT Cold-Start', 259, 634, 20, intro * 0.88, P.cyan);
+  ink(g, '起跑线就位', 259, 666, 20, intro * clamp(0.4 + 0.6 * pStart) * 0.85, P.gloss, 'center', 'gloss');
+
+  // Crisp vertical white starting line + quiet horizontal gridlines
+  g.line([startX, topY, startX, baseY], P.white, 1.6, intro * 0.82, false, true);
+  g.line([startX, baseY, 1755, baseY], P.white, 1.5, intro * 0.82, false, true);
+  gridH(g, startX, 1755, [280, 390, 500, 610], intro, 0.25);
+  ink(g, 'Starting Line', startX, baseY + 26, 20, clamp(0.35 * intro + 0.65 * pStart) * 0.82, P.gloss);
+  ink(g, 'RL Compute Scale →', 1755, baseY + 26, 20, clamp(0.25 * intro + 0.75 * pBud) * 0.88, P.gold, 'right');
+
+  // Connector from Cold-Start checkpoint onto the curve origin
+  g.line([378, 635, startX, 668], P.gold, 2.0, intro * 0.85);
+
+  // ── Non-Saturating Ascending RL Scaling Curve (x: 415 -> 1560) ──────────
+  const curveEnd = 1560;
+  const curvePts: XY[] = [];
+  const N = 56;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const x = mix(startX, curveEnd, u);
+    // Smooth concave-up / steady non-saturating ascent from y=668 up to y=248
+    const y = mix(668, 248, Math.pow(u, 0.84));
+    curvePts.push([x, y]);
+  }
+  const curveProg = clamp(0.12 * intro + 0.22 * pSynth + 0.22 * pExp + 0.22 * pMopd + 0.22 * pForge);
+  const shownCurve = trace(curvePts, curveProg);
+
+  // Subtle matte gold area under curve for 21% RL Compute (zero glow!)
+  if (pBud > 0.01 && shownCurve.length >= 2) {
+    const lastPt = shownCurve[shownCurve.length - 1];
+    const polyPts: XY[] = [...shownCurve, [lastPt[0], baseY], [startX, baseY]];
+    g.poly(polyPts, {fill: P.gold, a: pBud, fillAlpha: 0.12, main: false});
+    ink(g, '21% RL Compute', 1295, 650, 28, pBud, P.gold, 'center', 'number', 700);
+    ink(g, '非饱和强化学习算力攀升', 1295, 686, 20, pBud * 0.9, P.white, 'center', 'gloss');
+  }
+
+  if (shownCurve.length >= 2) {
+    g.path(shownCurve, P.gold, 3.4, clamp(0.35 * intro + 0.65 * pRl), true);
+  }
+
+  // ── 4 Milestone Nodes Along the RL Scaling Curve (spotlight dimming -> unified finale) ──
+  const milestones: Array<{
+    u: number;
+    title: string;
+    sub: string;
+    texSub?: string;
+    color: string;
+    cue: number;
+    above: boolean;
+  }> = [
+    {
+      u: 0.18,
+      title: 'MSynth',
+      sub: 'Harbor + Mill · 可验证任务',
+      color: P.cyan,
+      cue: pSynth,
+      above: true,
+    },
+    {
+      u: 0.44,
+      title: '28 Domain Specialists',
+      sub: 'CISPO · 联合长度回合惩罚',
+      color: P.green,
+      cue: clamp(pExp * 0.55 + pCispo * 0.45),
+      above: false,
+    },
+    {
+      u: 0.69,
+      title: 'MOPD Consolidation',
+      sub: '28 师合一 · 分阶段视野',
+      texSub: '\\text{Muon } \\beta = 0.80',
+      color: P.purple,
+      cue: clamp(pMopd * 0.6 + pBeta * 0.4),
+      above: true,
+    },
+    {
+      u: 0.92,
+      title: 'Forge + AFlow',
+      sub: 'Hot-Switch · Tree-MSA · EPLB',
+      color: P.gold,
+      cue: clamp(pForge * 0.6 + pTree * 0.4),
+      above: false,
+    },
+  ];
+
+  for (let i = 0; i < milestones.length; i++) {
+    const m = milestones[i];
+    if (m.cue <= 0.01) continue;
+    const idx = Math.min(N, Math.round(m.u * N));
+    const [mx, my] = curvePts[idx];
+    // Spotlight active milestone, then bring all 4 into harmonious full brightness by pBud!
+    const nextCue = i < milestones.length - 1 ? milestones[i + 1].cue : 0;
+    const focus = dimTo(clamp(1 - nextCue * 0.65 + pBud * 0.65), 0.38);
+    const ma = m.cue * focus;
+
+    g.path(arc(mx, my, 12, 0, Math.PI * 2, 32), m.color, 2.4, ma);
+    g.dot(mx, my, 6.5, m.color, ma, true);
+    g.dot(mx, my, 2.8, P.white, ma);
+
+    // Clean vertical leader stem + floating text (zero cards!)
+    const stemDir = m.above ? -1 : 1;
+    const stemY = my + stemDir * 52;
+    g.line([mx, my + stemDir * 14, mx, stemY], m.color, 1.5, ma * 0.78);
+
+    const textY1 = m.above ? stemY - 54 : stemY + 24;
+    const textY2 = m.above ? stemY - 22 : stemY + 56;
+    ink(g, m.title, mx, textY1, 23, ma, m.color, 'center', 'anchor', 700);
+    if (m.texSub) {
+      tex(g, m.texSub, mx, textY2, 22, {a: ma, color: P.white});
+      ink(g, m.sub, mx, textY2 - 64, 20, ma * 0.85, P.gloss, 'center', 'gloss');
     } else {
-      g.bezier([gx-20, cy-12], [gx-2, cy-12], [gx+2, cy+12], [gx+20, cy+12], p.color, {st:2.5, a, glow:6*hiA});
-      g.bezier([gx-20, cy+12], [gx-2, cy+12], [gx+2, cy-12], [gx+20, cy-12], P.gold, {st:2.5, a:on(b, 'flow', 30), glow:6*hiA});
+      ink(g, m.sub, mx, textY2, 20, ma * 0.9, P.white, 'center', 'gloss');
     }
-    // Vertical glowing accent bar + title & detail.
-    g.data([606, cy-34, 5, 68], p.color, a, 8*hiA);
-    ink(g, p.title, 628, cy-18, 28, a, p.color, 'left', 'anchor', 700);
-    if (i === 2) {
-      const lx = `\\text{Muon }\\textcolor{${P.purple}}{\\beta = 0.80}`;
-      tex(g, lx, 628, cy+26, 26, {align:'left', a:subA, write:on(b, 'beta', 36), glow:6*hiA});
-      ink(g, '· Staged Horizon · 分阶段视野', 628+texW(lx, 26)+24, cy+26, 22, on(b, 'horizon', 30), P.gloss, 'left');
-    } else {
-      ink(g, p.detail, 628, cy+26, 22, subA, P.gloss, 'left');
-    }
-  });
-
-  // Right · Non-Saturating RL Scaling Horizon & 21% RL Compute.
-  const rl = on(b, 'rl', 34), bud = on(b, 'budget', 36), grow = ramp(f, at(b, 'budget'), 160);
-  const RX0 = 1270, RX1 = 1800, RYB = 600, RYT = 250;
-  ink(g, 'RL Scaling Horizon · 非饱和攀升', (RX0+RX1)/2, 200, 24, rl, P.white);
-  g.line([RX0, RYB, RX1+12, RYB], P.white, 2, rl, false, true);
-  g.line([RX0, RYB, RX0, RYT-10], P.white, 2, rl, false, true);
-  arrowHead(g, [RX1+14, RYB], 1, 0, P.white, rl);
-  arrowHead(g, [RX0, RYT-12], 0, -1, P.white, rl);
-  // Subtle horizontal guide lines.
-  for (let k = 1; k <= 3; k++) g.line([RX0, mix(RYB, RYT, k/4), RX1, mix(RYB, RYT, k/4)], P.axis, 1, .28*rl, false, false, true);
-  // Sweeping non-saturating curve (shape only, no invented numeric y-values).
-  const curvePts:XY[] = Array.from({length:49}, (_, i) => {
-    const u = i/48;
-    return [mix(RX0+12, RX1-12, u), RYB-18-315*(.42*u+.58*u**1.55)] as XY;
-  });
-  const drawn = trace(curvePts, mix(.18, 1, grow));
-  if (drawn.length > 1 && rl > 0) {
-    const tip = drawn[drawn.length-1];
-    g.poly([...drawn, [tip[0], RYB], [drawn[0][0], RYB]],
-      {fill:P.gold, fill2:P.purple, a:rl*mix(.3, .95, bud), fillAlpha:.24, main:false});
-    g.path(drawn, P.gold, 5, rl, true, false, 14*mix(.4, 1, bud));
-    g.dot(tip[0], tip[1], 10, P.gold, rl, true, 16);
-    g.dot(tip[0], tip[1], 4, P.white, rl);
   }
-  // 21% RL Compute visual budget bar (10 intervals, 2.1 lit in blazing gold).
-  ink(g, '21% RL Compute · 21% RL 算力', (RX0+RX1)/2, 654, 26, bud, P.gold, 'center', 'number', 700);
-  intervals(g, [RX0, 690, RX1-RX0, 28], 10, bud, {
-    c1:P.blue, c2:P.purple, hi1:P.gold, hi2:P.orange, base:.28,
-    lit:i => clamp(2.1*grow-i), glow:10,
-  });
-  // Frontier battlefields below the budget bar (clean horizontal margins).
-  ink(g, 'Finance · 金融', 1320, 774, 20, on(b, 'finance', 28), P.cyan);
-  ink(g, 'Cryptanalysis · 密码', 1545, 774, 20, on(b, 'crypto', 28), P.purple);
-  ink(g, '7 nm EDA · 芯片', 1765, 774, 20, on(b, 'eda', 28), P.gold);
-  ink(g, 'Frontier Agency · 前沿智能实战', (RX0+RX1)/2, 826, 22, on(b, 'eda', 34), P.gloss);
-}
+
+  // Travelling matte gold pulse climbing the RL scaling frontier
+  if (pRl > 0.2) {
+    stream(g, f, at(b, 'rl'), curvePts, 130, 1, P.gold, clamp(pRl * (1 - pBye * 0.5)), 5.2);
+  }
+
+  // ── Frontier Breakthrough Rays (Finance · Cryptanalysis · 7 nm EDA) ────
+  const tip = curvePts[N];
+  const rays: Array<{dy: number; label: string; zh: string; color: string; a: number}> = [
+    {dy: -68, label: 'Finance', zh: '金融', color: P.cyan, a: pFin},
+    {dy: 0, label: 'Cryptanalysis', zh: '密码分析', color: P.purple, a: pCry},
+    {dy: 68, label: '7 nm EDA', zh: '7 纳米芯片', color: P.gold, a: pEda},
+  ];
+  for (const r of rays) {
+    if (r.a <= 0.01) continue;
+    const ex = 1662;
+    const ey = tip[1] + r.dy;
+    const rPts = bezPts([tip[0] + 10, tip[1]], [tip[0] + 48, tip[1]], [ex - 42, ey], [ex, ey], 20);
+    g.path(trace(rPts, r.a), r.color, 2.2, r.a, true);
+    g.dot(ex, ey, 4.5, r.color, r.a);
+    ink(g, r.label, ex + 14, ey - 10, 21, r.a, r.color, 'left', 'anchor', 700);
+    ink(g, r.zh, ex + 14, ey + 16, 18, r.a * 0.88, P.gloss, 'left', 'source');
+  }
+
+  // Serene closing sign-off floating cleanly on pure black
+  if (pBye > 0.01) {
+    ink(g, 'See you in Part 2 · 下集不见不散', 960, 796, 26, pBye * 0.95, P.white);
+  }
+};

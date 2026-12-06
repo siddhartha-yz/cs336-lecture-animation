@@ -1,4 +1,5 @@
-// Act 5 · Cinema v3 kit. Every coordinate is a 1080p pixel; every motion is a float ease.
+// Act 5 · Pure 3Blue1Brown (Compression is Intelligence, 2026) matte vector kit.
+// Every coordinate is a 1080p pixel; glow is strictly 0 everywhere; every motion is float-eased.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -15,7 +16,7 @@ export const at = (b:Clock, cue:string) => {
   return f;
 };
 /** 0 → 1 over `frames`, starting on the cue frame. */
-export const on = (b:Clock, cue:string, frames=27) => ease((b.frame-at(b, cue))/frames);
+export const on = (b:Clock, cue:string, frames=28) => ease((b.frame-at(b, cue))/frames);
 /** 1 → 0 over `frames`, finishing on the cue frame. */
 export const off = (b:Clock, cue:string, frames=24) => 1-ease((b.frame-at(b, cue)+frames)/frames);
 export const ramp = (f:number, start:number, length:number) => ease((f-start)/length);
@@ -24,33 +25,39 @@ export const between = (b:Clock, startCue:string, endCue:string) => {
   const s = at(b, startCue), e = at(b, endCue);
   return ease((b.frame-s)/Math.max(1, e-s));
 };
-/** Focus envelope: full ink while active, a dim context level otherwise. */
+/** Spotlight envelope: full ink while active, gracefully dimmed context otherwise. */
 export const dimTo = (active:number, low=.26) => mix(low, 1, clamp(active));
 
 const HAN = /\p{Script=Han}/u;
-/** Bilingual label: Latin Modern for Latin, Noto Serif SC for Han; Han glyphs rise in. */
+/** Clean serif/math ink (Latin Modern + Noto Serif SC; Han glyphs rise gently). */
 export function ink(g:Stage, s:string, x:number, y:number, size:number, a=1, color:Ink=P.white,
     align:'left'|'center'|'right'='center', role:TextRole='anchor', weight:400|700=400) {
   if (a <= .002) return;
   g.text(s, x, y, size, role, {a:clamp(a), color, align, font:'math', weight,
     rise:HAN.test(s) ? clamp(4*a) : 1});
 }
-/** Monospace digits / paths (e.g. /dev/shm, IDs). */
+/** Crisp monospace for system paths (/dev/shm, py-spy, IDs). */
 export function mono(g:Stage, s:string, x:number, y:number, size:number, a=1, color:Ink=P.white,
     align:'left'|'center'|'right'='center') {
   if (a <= .002) return;
   g.text(s, x, y, size, 'number', {a:clamp(a), color, align, font:'mono'});
 }
-/** LaTeX with a 3B1B Write: stroke-then-fill over `frames`, fading in so nothing pops. */
+/** Pure matte LaTeX with 3B1B Write stroke-then-fill animation (glow strictly 0). */
 export function tex(g:Stage, latex:string, x:number, y:number, size:number,
-    {a=1, write=1, color=P.white as Ink, align='center' as 'left'|'center'|'right', glow=0, role='formula' as TextRole}={}) {
+    {a=1, write=1, color=P.white as Ink, align='center' as 'left'|'center'|'right', role='formula' as TextRole}={}) {
   if (a <= .002 || write <= 0) return;
-  g.tex(latex, x, y, size, role, {a:clamp(a), write:clamp(write), color, align, glow:write >= 1 ? glow : 0});
+  g.tex(latex, x, y, size, role, {a:clamp(a), write:clamp(write), color, align});
 }
 /** Width of a LaTeX string at `size`. */
 export const texW = (latex:string, size:number) => measureTex(latex, size).width;
 
-// ── Act 5 colour-linked LaTeX vocabulary (braced sub/superscripts everywhere) ──
+/** Quiet empirical figure/equation citation (no border, no pill, alpha <= 0.40). */
+export function cite(g:Stage, label:string, a:number) {
+  if (a <= .002) return;
+  g.text(label, 1825, 58, 18, 'source', {a:clamp(a)*.40, color:P.gloss, align:'right', font:'math'});
+}
+
+// ── Act 5 colour-linked LaTeX vocabulary ────────────────────────────────────
 export const col = (c:Ink, s:string) => `\\textcolor{${c}}{${s}}`;
 export const vTlost = col(P.white, 'T_{\\text{lost}}');
 export const vTdet = col(P.coral, 'T_{\\text{detect}}');
@@ -61,15 +68,99 @@ export const vCost = col(P.lightCyan, 'p + \\alpha\\,p^{2}');
 export const vRatio = col(P.gold, '\\frac{\\max}{\\text{mean}} > 1.5');
 export const vKL = col(P.purple, '\\text{KL}_{\\text{bwd}}');
 
-// ── Geometry ────────────────────────────────────────────────────────────────
-/** Polyline of a circular arc (radians, 0 = +x, clockwise on screen). */
+// ── Pure 3B1B Matte Primitives (zero glow, zero gradient sheen) ─────────────
+/** Flat matte data block with crisp 1.25px white stroke (Manim Rectangle). */
+export function matte(g:Stage, [x, y, w, h]:Bounds, fill:Ink, a:number,
+    {line=P.white as Ink, st=1.25, fillAlpha=.86, main=true}={}) {
+  if (a <= .002 || w <= .5 || h <= .5) return;
+  g.poly([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], {fill, line, st, a:clamp(a), fillAlpha, main});
+}
+/** Smooth dual-layer color crossfade between two flat matte fills (zero hard cuts). */
+export function crossMatte(g:Stage, box:Bounds, fillA:Ink, fillB:Ink, t:number, a:number,
+    {line=P.white as Ink, st=1.25, fillAlpha=.86, main=true}={}) {
+  const u = clamp(t);
+  if (1-u > .004) matte(g, box, fillA, a*(1-u), {line, st, fillAlpha, main});
+  if (u > .004) matte(g, box, fillB, a*u, {line, st, fillAlpha, main});
+}
+/** Hollow black-interior vector cell (like Compression is Intelligence letter/token boxes). */
+export function cell(g:Stage, box:Bounds, a:number,
+    {line=P.white as Ink, st=1.35, main=true, dashed=false}={}) {
+  if (a <= .002 || box[2] <= .5 || box[3] <= .5) return;
+  g.rect(box, line, st, clamp(a), main, dashed);
+}
+/** Single thin Manim SurroundingRectangle spotlighting ONE key formula term or cell. */
+export function surround(g:Stage, box:Bounds, color:Ink, a:number, st=1.6) {
+  if (a <= .002) return;
+  g.rect(box, color, st, clamp(a), false, false);
+}
+/** Smooth dual-layer color crossfade for matte dots (zero hard cuts). */
+export function crossDot(g:Stage, x:number, y:number, r:number, colA:Ink, colB:Ink, t:number, a:number, main=true) {
+  const u = clamp(t);
+  if (1-u > .004) g.dot(x, y, r, colA, clamp(a*(1-u)), main);
+  if (u > .004) g.dot(x, y, r, colB, clamp(a*u), main);
+}
+/** Ultra-quiet 1px horizontal reference hairlines. */
+export function hGrid(g:Stage, x0:number, x1:number, ys:number[], a:number, color:Ink=P.axis) {
+  if (a <= .002) return;
+  for (const y of ys) g.line([x0, y, x1, y], color, 1, clamp(a)*.30);
+}
+/** Crisp timeline rail with arrowhead. */
+export function rail(g:Stage, x0:number, x1:number, y:number, a:number, color:Ink=P.axis) {
+  if (a <= .002) return;
+  g.line([x0, y, x1, y], color, 1.5, clamp(a), true, true);
+}
+/** Authentic 3B1B circular pie gauge (matte sector inside crisp 1.3px white ring). */
+export function pieGauge(g:Stage, cx:number, cy:number, r:number, frac:number, fill:Ink, a:number,
+    {bgFill=P.axis as Ink, bgAlpha=.18, ring=P.white as Ink, main=true}={}) {
+  if (a <= .002) return;
+  const al = clamp(a), f = clamp(frac);
+  // Subtle dark interior disk + full ring
+  const fullPts = arc(cx, cy, r, 0, 2*Math.PI, 48);
+  g.poly(fullPts, {fill:bgFill, st:0, a:al, fillAlpha:bgAlpha, main});
+  if (f > .004) {
+    const segs = Math.max(8, Math.ceil(48*f));
+    const wedge:XY[] = [[cx, cy], ...arc(cx, cy, r, -Math.PI/2, -Math.PI/2+2*Math.PI*f, segs)];
+    g.poly(wedge, {fill, st:0, a:al, fillAlpha:.88, main});
+  }
+  g.path(fullPts, ring, 1.4, al, main);
+}
+/** Clean mathematical horizontal curly brace (dir = +1 points down, -1 points up). */
+export function braceH(g:Stage, x0:number, x1:number, y:number, dir:1|-1, color:Ink, a:number, st=1.6) {
+  if (a <= .002 || x1-x0 < 24) return;
+  const xm = (x0+x1)/2, d = 10*dir, r = Math.min(14, (x1-x0)/6);
+  const pts:XY[] = [
+    [x0, y], [x0+r*.3, y+d*.72], [x0+r, y+d],
+    [xm-r, y+d], [xm-r*.3, y+d*1.28], [xm, y+d*2],
+    [xm+r*.3, y+d*1.28], [xm+r, y+d],
+    [x1-r, y+d], [x1-r*.3, y+d*.72], [x1, y],
+  ];
+  g.path(pts, color, st, clamp(a));
+}
+/** Clean mathematical vertical curly brace (dir = +1 points right, -1 points left). */
+export function braceV(g:Stage, x:number, y0:number, y1:number, dir:1|-1, color:Ink, a:number, st=1.6) {
+  if (a <= .002 || y1-y0 < 24) return;
+  const ym = (y0+y1)/2, d = 10*dir, r = Math.min(14, (y1-y0)/6);
+  const pts:XY[] = [
+    [x, y0], [x+d*.72, y0+r*.3], [x+d, y0+r],
+    [x+d, ym-r], [x+d*1.28, ym-r*.3], [x+d*2, ym],
+    [x+d*1.28, ym+r*.3], [x+d, ym+r],
+    [x+d, y1-r], [x+d*.72, y1-r*.3], [x, y1],
+  ];
+  g.path(pts, color, st, clamp(a));
+}
+/** Small matte check mark. */
+export function check(g:Stage, x:number, y:number, s:number, color:Ink, a:number) {
+  if (a <= .002) return;
+  g.path([[x-s*.5, y], [x-s*.12, y+s*.38], [x+s*.55, y-s*.42]], color, 2.5, clamp(a), true);
+}
+
+// ── Curves & Crisp Matte Travelling Dots ────────────────────────────────────
 export function arc(cx:number, cy:number, r:number, a0:number, a1:number, n=48):XY[] {
   return Array.from({length:n+1}, (_, i) => {
     const q = mix(a0, a1, i/n);
     return [cx+r*Math.cos(q), cy+r*Math.sin(q)] as XY;
   });
 }
-/** Partial polyline: the first fraction `t` of the path, by arc length. */
 export function trace(points:XY[], t:number):XY[] {
   if (t >= 1) return points;
   if (t <= 0 || points.length < 2) return [];
@@ -88,98 +179,44 @@ export function along(points:XY[], t:number):XY {
   const part = trace(points, clamp(t));
   return part.length ? part[part.length-1] : points[0];
 }
-/** Point on a cubic Bézier. */
 export function bez(p0:XY, c1:XY, c2:XY, p1:XY, t:number):XY {
   const u = 1-t;
   return [u*u*u*p0[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*p1[0],
     u*u*u*p0[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*p1[1]];
 }
-/** Sampled cubic Bézier polyline. */
 export function bezPts(p0:XY, c1:XY, c2:XY, p1:XY, n=28):XY[] {
   return Array.from({length:n+1}, (_, i) => bez(p0, c1, c2, p1, i/n));
 }
-/** Horizontal S-curve polyline between two points. */
 export function hPath(p0:XY, p1:XY, n=28):XY[] {
   const xm = (p0[0]+p1[0])/2;
   return bezPts(p0, [xm, p0[1]], [xm, p1[1]], p1, n);
 }
-/** Vertical S-curve control points (the 3B1B zoom-ribbon shape). */
 export function sCtl(p0:XY, p1:XY):[XY, XY, XY, XY] {
   const ym = (p0[1]+p1[1])/2;
   return [p0, [p0[0], ym], [p1[0], ym], p1];
 }
-/** Sampled vertical S-curve as a polyline. */
 export function sPath(p0:XY, p1:XY, n=28):XY[] {
   const [a, c1, c2, d] = sCtl(p0, p1);
   return bezPts(a, c1, c2, d, n);
 }
-/** A travelling packet: bright core plus a short afterimage, fading at both ports. */
-export function packet(g:Stage, path:XY[], u:number, color:Ink, a=1, r=7) {
-  if (a <= 0 || u <= 0 || u >= 1) return;
-  for (const [lag, rad, op] of [[.05, .55, .28], [.025, .78, .5], [0, 1, 1]]) {
-    const t = u-lag, env = clamp(t/.06)*clamp((1-u)/.06)*a;
-    if (env <= 0) continue;
-    const [x, y] = along(path, t);
-    g.dot(x, y, r*rad, color, env*op);
-    if (!lag) g.dot(x, y, r*.38, P.white, env);
-  }
-}
-/** Periodic phase in [0,1). */
 export const cycle = (frame:number, period:number, offset=0) => ((frame/period+offset)%1+1)%1;
-/** Looping stream of glowing packets along a path. */
-export function stream(g:Stage, f:number, start:number, path:XY[], period:number, count:number,
-    color:Ink, a:number, r=7) {
+/** Crisp matte travelling dot (glow = 0, no outer halo rings). */
+export function pulseDot(g:Stage, path:XY[], u:number, color:Ink, a=1, r=5.5) {
+  if (a <= .002 || u <= 0 || u >= 1) return;
+  const env = clamp(u/.08)*clamp((1-u)/.08)*clamp(a);
+  if (env <= .002) return;
+  const [x, y] = along(path, u);
+  g.dot(x, y, r, color, env);
+  g.dot(x, y, r*.38, P.white, env);
+}
+/** Looping stream of crisp matte dots along a path. */
+export function streamDots(g:Stage, f:number, start:number, path:XY[], period:number, count:number,
+    color:Ink, a:number, r=5.5) {
   if (f < start || a <= .002) return;
   const env = clamp((f-start)/24)*a;
   for (let k = 0; k < count; k++) {
     const age = f-start-k*period/count;
     if (age < 0) continue;
-    packet(g, path, cycle(age, period), color, env, r);
+    pulseDot(g, path, cycle(age, period), color, env, r);
   }
-}
-
-// ── Part 3 interval bars & dials ────────────────────────────────────────────
-export function intervals(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
-    {c1=P.blue as Ink, c2=P.green as Ink, hi1=P.cyan as Ink, hi2=P.green as Ink, base=.34,
-      lit=((_:number) => 0) as (i:number) => number, glow=12, edge=P.white as Ink}={}) {
-  if (a <= 0) return;
-  const cw = w/n;
-  g.gradRect([x, y, w, h], c1, c2, {a:a*base, line:edge, st:1.25});
-  for (let i = 1; i < n; i++) g.line([x+i*cw, y, x+i*cw, y+h], edge, 1, .55*a);
-  for (let i = 0; i < n; i++) {
-    const l = clamp(lit(i));
-    if (l > .01) g.gradRect([x+i*cw, y, cw, h], hi1, hi2, {a:a*l, line:P.white, st:1.5, glow:glow*l});
-  }
-}
-/** A circular progress dial (track + glowing arc + ticks). */
-export function dial(g:Stage, cx:number, cy:number, r:number, t:number, color:Ink, a:number, lit:number) {
-  if (a <= 0) return;
-  g.path(arc(cx, cy, r, 0, 2*Math.PI, 72), P.axis, 5, .7*a, true);
-  for (let i = 0; i < 24; i++) {
-    const q = -Math.PI/2+i*Math.PI/12, r0 = r+8, r1 = r+(i%6 ? 13 : 18);
-    g.line([cx+r0*Math.cos(q), cy+r0*Math.sin(q), cx+r1*Math.cos(q), cy+r1*Math.sin(q)], P.gloss, 1.5, .45*a);
-  }
-  if (t > .002) {
-    const q1 = -Math.PI/2+2*Math.PI*.86*clamp(t);
-    g.path(arc(cx, cy, r, -Math.PI/2, q1, 64), color, 8, a*mix(.55, 1, lit), true, false, 14*lit);
-    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 9, color, a, true, 10*lit);
-    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 3.5, P.white, a);
-  }
-}
-/** Small check mark. */
-export function check(g:Stage, x:number, y:number, s:number, color:Ink, a:number) {
-  if (a <= 0) return;
-  g.path([[x-s*.5, y], [x-s*.12, y+s*.38], [x+s*.55, y-s*.42]], color, 3, a, true);
-}
-/** Crisp glowing pill bar with dark-tinted gradient so white ink always pops. */
-export function brick(g:Stage, [x, y, w, h]:Bounds, c1:Ink, c2:Ink, label:string, a:number,
-    {size=24, textColor=P.white as Ink, border=c1, glow=0, weight=400 as 400|700}={}) {
-  if (a <= .002) return;
-  g.gradRect([x, y, w, h], c1, c2, {a, line:border, st:1.5, glow});
-  if (label) ink(g, label, x+w/2, y+h/2, size, a, textColor, 'center', 'anchor', weight);
-}
-/** Clean timeline axis rail with arrowhead. */
-export function rail(g:Stage, x0:number, x1:number, y:number, a:number, color:Ink=P.axis) {
-  if (a <= .002) return;
-  g.line([x0, y, x1, y], color, 2, a, true, true);
 }

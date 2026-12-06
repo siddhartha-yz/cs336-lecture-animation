@@ -18,159 +18,159 @@
       "kind": "body",
       "title": "国产超节点的关键路径",
       "apparatus": "supernode-fabric",
-      "frames": 2353,
+      "frames": 2157,
       "stableFrames": [
-        2040,
-        2310
+        1870,
+        2118
       ],
       "cues": {
-        "opening": 6,
-        "section": 276,
-        "zhenwu": 564,
-        "ascend": 720,
-        "link": 936,
-        "compute": 1158,
-        "memory": 1194,
-        "balanced": 1296,
-        "three": 1554,
-        "soft": 1704,
-        "idx": 1776,
-        "tp": 1956,
-        "speechEnd": 2353
+        "opening": 180,
+        "section": 234,
+        "zhenwu": 498,
+        "ascend": 654,
+        "link": 834,
+        "compute": 1044,
+        "memory": 1098,
+        "balanced": 1170,
+        "three": 1404,
+        "soft": 1530,
+        "idx": 1602,
+        "tp": 1782,
+        "speechEnd": 2157
       },
       "beats": [
         {
           "cue": "opening",
-          "word": "Opening",
-          "wordFrame": 6,
+          "word": "opening",
+          "wordFrame": 180,
           "kind": "highlight"
         },
         {
           "cue": "section",
           "word": "Section",
-          "wordFrame": 276,
+          "wordFrame": 234,
           "kind": "highlight"
         },
         {
           "cue": "zhenwu",
           "word": "Zhenwu",
-          "wordFrame": 564,
+          "wordFrame": 498,
           "kind": "highlight"
         },
         {
           "cue": "ascend",
           "word": "Ascend",
-          "wordFrame": 720,
+          "wordFrame": 654,
           "kind": "highlight"
         },
         {
           "cue": "link",
           "word": "inter-device",
-          "wordFrame": 936,
+          "wordFrame": 834,
           "kind": "highlight"
         },
         {
           "cue": "compute",
           "word": "compute",
-          "wordFrame": 1158,
+          "wordFrame": 1044,
           "kind": "highlight"
         },
         {
           "cue": "memory",
           "word": "memory",
-          "wordFrame": 1194,
+          "wordFrame": 1098,
           "kind": "highlight"
         },
         {
           "cue": "balanced",
           "word": "balanced",
-          "wordFrame": 1296,
+          "wordFrame": 1170,
           "kind": "highlight"
         },
         {
           "cue": "three",
           "word": "three",
-          "wordFrame": 1554,
+          "wordFrame": 1404,
           "kind": "highlight"
         },
         {
           "cue": "soft",
           "word": "sparse-attention",
-          "wordFrame": 1704,
+          "wordFrame": 1530,
           "kind": "highlight"
         },
         {
           "cue": "idx",
           "word": "2-layer",
-          "wordFrame": 1776,
+          "wordFrame": 1602,
           "kind": "number"
         },
         {
           "cue": "tp",
           "word": "tensor-parallel",
-          "wordFrame": 1956,
+          "wordFrame": 1782,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          4,
-          228,
-          "进入第六幕，我们直奔第一幕揭晓的焦点战场："
+          0,
+          247,
+          "进入我们直奔揭晓的焦点战场："
         ],
         [
-          228,
-          298,
+          247,
+          361,
           "第 3.3.1 节"
         ],
         [
-          298,
-          600,
+          361,
+          598,
           "在真武 M890 与华为昇腾 950DT 国产超节点上"
         ],
         [
-          600,
-          883,
+          598,
+          744,
           "的极限核函数与部署优化。"
         ],
         [
-          883,
-          1145,
+          744,
+          1026,
           "这类国产超节点的鲜明特征是卡间通信极快，"
         ],
         [
-          1145,
-          1351,
+          1026,
+          1217,
           "同时计算算力与显存带宽配比咬合极紧。"
         ],
         [
-          1351,
-          1452,
+          1217,
+          1349,
           "为了把硬件带宽与算力榨干到最后一滴，"
         ],
         [
-          1452,
-          1572,
+          1349,
+          1618,
           "团队针对稀疏注意力核、"
         ],
         [
-          1572,
-          1758,
+          1618,
+          1728,
           "两层前瞻索引器调度以及小批"
         ],
         [
-          1758,
-          1967,
+          1728,
+          1875,
           "张量并行访存三个关键路径环节，"
         ],
         [
-          1967,
-          2161,
+          1875,
+          1979,
           "打造了三把环环相扣的手术刀，把冗余计算、"
         ],
         [
-          2161,
-          2353,
+          1979,
+          2157,
           "串行等待与中间显存往返连根拔起。"
         ]
       ]
@@ -180,173 +180,173 @@
       "kind": "body",
       "title": "首块的参考最大值",
       "apparatus": "softmax-skip-path",
-      "frames": 2338,
+      "frames": 2137,
       "stableFrames": [
-        2040,
-        2325
+        1865,
+        2125
       ],
       "cues": {
-        "scores": 252,
-        "top": 570,
-        "sort": 702,
-        "first": 762,
-        "max": 930,
-        "invariant": 1158,
-        "denom": 1320,
-        "exp": 1512,
-        "skip": 1644,
-        "rescale": 1788,
-        "fallback": 1824,
-        "exact": 2076,
-        "speed": 2160,
-        "percent": 2292,
-        "speechEnd": 2338
+        "scores": 222,
+        "top": 504,
+        "sort": 630,
+        "first": 684,
+        "max": 840,
+        "invariant": 1038,
+        "denom": 1188,
+        "exp": 1368,
+        "skip": 1482,
+        "rescale": 1632,
+        "fallback": 1668,
+        "exact": 1902,
+        "speed": 1974,
+        "percent": 2100,
+        "speechEnd": 2137
       },
       "beats": [
         {
           "cue": "scores",
           "word": "High",
-          "wordFrame": 252,
+          "wordFrame": 222,
           "kind": "highlight"
         },
         {
           "cue": "top",
           "word": "TopK",
-          "wordFrame": 570,
+          "wordFrame": 504,
           "kind": "highlight"
         },
         {
           "cue": "sort",
           "word": "descending",
-          "wordFrame": 702,
+          "wordFrame": 630,
           "kind": "highlight"
         },
         {
           "cue": "first",
           "word": "very",
-          "wordFrame": 762,
+          "wordFrame": 684,
           "kind": "highlight"
         },
         {
           "cue": "max",
           "word": "maximum",
-          "wordFrame": 930,
+          "wordFrame": 840,
           "kind": "highlight"
         },
         {
           "cue": "invariant",
           "word": "invariant",
-          "wordFrame": 1158,
+          "wordFrame": 1038,
           "kind": "highlight"
         },
         {
           "cue": "denom",
           "word": "denominator",
-          "wordFrame": 1320,
+          "wordFrame": 1188,
           "kind": "highlight"
         },
         {
           "cue": "exp",
           "word": "exp",
-          "wordFrame": 1512,
+          "wordFrame": 1368,
           "kind": "highlight"
         },
         {
           "cue": "skip",
           "word": "per-block",
-          "wordFrame": 1644,
+          "wordFrame": 1482,
           "kind": "highlight"
         },
         {
           "cue": "rescale",
           "word": "rescaling",
-          "wordFrame": 1788,
+          "wordFrame": 1632,
           "kind": "highlight"
         },
         {
           "cue": "fallback",
           "word": "falling",
-          "wordFrame": 1824,
+          "wordFrame": 1668,
           "kind": "highlight"
         },
         {
           "cue": "exact",
           "word": "exact",
-          "wordFrame": 2076,
+          "wordFrame": 1902,
           "kind": "highlight"
         },
         {
           "cue": "speed",
           "word": "speeding",
-          "wordFrame": 2160,
+          "wordFrame": 1974,
           "kind": "highlight"
         },
         {
           "cue": "percent",
           "word": "percent",
-          "wordFrame": 2292,
+          "wordFrame": 2100,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          10,
-          252,
+          4,
+          222,
           "第一把手术刀叫作 MSA2 投机在线 Softmax，"
         ],
         [
-          252,
-          412,
+          222,
+          360,
           "它抓住了索引器一条漂亮的经验与代数规律。"
         ],
         [
-          412,
-          572,
+          360,
+          475,
           "实战中索引高分块高度重合主注意力高分块，"
         ],
         [
-          572,
-          748,
+          475,
+          673,
           "且 TopK 本就按索引分数降序吐出选中块，"
         ],
         [
-          748,
-          978,
+          673,
+          909,
           "因此遍历的第 1 块几乎每次就已握住全局真实最大值 m！"
         ],
         [
-          978,
-          1088,
+          909,
+          972,
           "而在代数上，"
         ],
         [
-          1088,
-          1368,
+          972,
+          1122,
           "在线 Softmax 只要分子和分母共用同一参考值 m，"
         ],
         [
-          1368,
-          1397,
+          1122,
+          1252,
           "结果与 m 是否严格为最大值完全无关！"
         ],
         [
-          1397,
-          1623,
+          1252,
+          1459,
           "于是核函数直接投机累加 P = exp(S - m)，"
         ],
         [
-          1623,
-          1845,
+          1459,
+          1683,
           "省去后续全部逐块最大值归约与昂贵的输出重缩放，"
         ],
         [
-          1845,
-          2124,
+          1683,
+          1962,
           "仅在极少数违例时回退完整更新——精度无损，"
         ],
         [
-          2124,
-          2338,
+          1962,
+          2137,
           "MSA2 核提速约 10%！"
         ]
       ]
@@ -356,197 +356,197 @@
       "kind": "body",
       "title": "前瞻索引与矩阵乘融合",
       "apparatus": "parallel-indexer-gemm",
-      "frames": 2559,
+      "frames": 2417,
       "stableFrames": [
-        2210,
-        2545
+        2087,
+        2404
       ],
       "cues": {
-        "serial": 120,
-        "fast": 450,
-        "look": 528,
-        "standalone": 960,
-        "lat": 1140,
-        "cost": 1206,
-        "small": 1380,
-        "dp": 1530,
-        "norm": 1872,
-        "rope": 1896,
-        "fp8": 1932,
-        "kv": 2052,
-        "qk": 2130,
-        "out": 2220,
-        "rs": 2256,
-        "gain": 2484,
-        "speechEnd": 2559
+        "serial": 96,
+        "fast": 408,
+        "look": 480,
+        "standalone": 870,
+        "lat": 1044,
+        "cost": 1134,
+        "small": 1290,
+        "dp": 1434,
+        "norm": 1740,
+        "rope": 1758,
+        "fp8": 1806,
+        "kv": 1914,
+        "qk": 1992,
+        "out": 2082,
+        "rs": 2118,
+        "gain": 2346,
+        "speechEnd": 2417
       },
       "beats": [
         {
           "cue": "serial",
           "word": "serialized",
-          "wordFrame": 120,
+          "wordFrame": 96,
           "kind": "highlight"
         },
         {
           "cue": "fast",
           "word": "fast",
-          "wordFrame": 450,
+          "wordFrame": 408,
           "kind": "highlight"
         },
         {
           "cue": "look",
           "word": "2-layer",
-          "wordFrame": 528,
+          "wordFrame": 480,
           "kind": "number"
         },
         {
           "cue": "standalone",
           "word": "standalone",
-          "wordFrame": 960,
+          "wordFrame": 870,
           "kind": "highlight"
         },
         {
           "cue": "lat",
           "word": "10",
-          "wordFrame": 1140,
+          "wordFrame": 1044,
           "kind": "number"
         },
         {
           "cue": "cost",
           "word": "under",
-          "wordFrame": 1206,
+          "wordFrame": 1134,
           "kind": "highlight"
         },
         {
           "cue": "small",
           "word": "small-batch",
-          "wordFrame": 1380,
+          "wordFrame": 1290,
           "kind": "highlight"
         },
         {
           "cue": "dp",
           "word": "DP-to-TP",
-          "wordFrame": 1530,
+          "wordFrame": 1434,
           "kind": "highlight"
         },
         {
           "cue": "norm",
           "word": "RMSNorm",
-          "wordFrame": 1872,
+          "wordFrame": 1740,
           "kind": "highlight"
         },
         {
           "cue": "rope",
           "word": "RoPE",
-          "wordFrame": 1896,
+          "wordFrame": 1758,
           "kind": "highlight"
         },
         {
           "cue": "fp8",
           "word": "FP8",
-          "wordFrame": 1932,
+          "wordFrame": 1806,
           "kind": "number"
         },
         {
           "cue": "kv",
           "word": "KV",
-          "wordFrame": 2052,
+          "wordFrame": 1914,
           "kind": "highlight"
         },
         {
           "cue": "qk",
           "word": "QK",
-          "wordFrame": 2130,
+          "wordFrame": 1992,
           "kind": "highlight"
         },
         {
           "cue": "out",
           "word": "O",
-          "wordFrame": 2220,
+          "wordFrame": 2082,
           "kind": "highlight"
         },
         {
           "cue": "rs",
           "word": "reduce-scatter",
-          "wordFrame": 2256,
+          "wordFrame": 2118,
           "kind": "highlight"
         },
         {
           "cue": "gain",
           "word": "8",
-          "wordFrame": 2484,
+          "wordFrame": 2346,
           "kind": "number"
         }
       ],
       "captions": [
         [
-          16,
-          298,
+          10,
+          268,
           "再看第二与第三把手术刀。"
         ],
         [
-          298,
-          487,
+          268,
+          440,
           "首先，国产超节点的卡间通信已经极快，"
         ],
         [
-          487,
-          694,
+          440,
+          624,
           "把 2 层前瞻索引器与通信重叠收益甚微，"
         ],
         [
-          694,
-          844,
+          624,
+          770,
           "反而让索引器沦为主干关键路径上的串行累赘。"
         ],
         [
-          844,
-          1032,
-          "于是团队干脆把索引器剥离到独立专用设备组"
+          770,
+          912,
+          "于是团队干脆把索引器剥离到独立专"
         ],
         [
-          1032,
-          1182,
-          "与主模型并行前跑，端到端延迟直降约 10%，"
+          912,
+          1146,
+          "用设备组与主模型并行前跑，端到端延迟直降约 10%，"
         ],
         [
-          1182,
-          1329,
+          1146,
+          1239,
           "吞吐代价不到 2%！"
         ],
         [
-          1329,
-          1468,
+          1239,
+          1434,
           "其次针对内存受限的小批解码 QK 与 O 矩阵乘："
         ],
         [
-          1468,
-          1656,
+          1434,
+          1644,
           "系统先把不同 DP 组的布局重排"
         ],
         [
-          1656,
-          1731,
+          1644,
+          1820,
           "与输入量化和跨卡通信重叠，"
         ],
         [
-          1731,
-          1950,
+          1820,
+          1992,
           "再把等待跨卡写齐的逐头 RMSNorm、RoPE、"
         ],
         [
-          1950,
-          2179,
+          1992,
+          2112,
           "FP8 量化和 KV 写入焊入 QK 矩阵乘，"
         ],
         [
-          2179,
-          2420,
+          2112,
+          2328,
           "并把 O 矩阵乘与 Reduce-Scatter 融合省去 HBM 往返，"
         ],
         [
-          2420,
-          2559,
+          2328,
+          2417,
           "端到端延迟再降约 8%！"
         ]
       ]
@@ -556,29 +556,29 @@
       "kind": "body",
       "title": "热工作集与完整历史",
       "apparatus": "kv-storage-hierarchy",
-      "frames": 2203,
+      "frames": 2119,
       "stableFrames": [
-        1780,
-        2160
+        1712,
+        2078
       ],
       "cues": {
-        "pressure": 216,
+        "pressure": 210,
         "overflow": 396,
-        "tier": 600,
-        "cold": 888,
-        "ssd": 1068,
-        "hot": 1140,
-        "index": 1350,
-        "pin": 1488,
-        "cache": 1662,
-        "scale": 2052,
-        "speechEnd": 2203
+        "tier": 588,
+        "cold": 822,
+        "ssd": 1020,
+        "hot": 1080,
+        "index": 1290,
+        "pin": 1428,
+        "cache": 1596,
+        "scale": 1974,
+        "speechEnd": 2119
       },
       "beats": [
         {
           "cue": "pressure",
           "word": "concurrency",
-          "wordFrame": 216,
+          "wordFrame": 210,
           "kind": "highlight"
         },
         {
@@ -590,106 +590,106 @@
         {
           "cue": "tier",
           "word": "MFlashKV",
-          "wordFrame": 600,
+          "wordFrame": 588,
           "kind": "highlight"
         },
         {
           "cue": "cold",
           "word": "Complete",
-          "wordFrame": 888,
+          "wordFrame": 822,
           "kind": "highlight"
         },
         {
           "cue": "ssd",
           "word": "SSDs",
-          "wordFrame": 1068,
+          "wordFrame": 1020,
           "kind": "highlight"
         },
         {
           "cue": "hot",
           "word": "precious",
-          "wordFrame": 1140,
+          "wordFrame": 1080,
           "kind": "highlight"
         },
         {
           "cue": "index",
           "word": "4",
-          "wordFrame": 1350,
+          "wordFrame": 1290,
           "kind": "number"
         },
         {
           "cue": "pin",
           "word": "pinned",
-          "wordFrame": 1488,
+          "wordFrame": 1428,
           "kind": "highlight"
         },
         {
           "cue": "cache",
           "word": "cache",
-          "wordFrame": 1662,
+          "wordFrame": 1596,
           "kind": "highlight"
         },
         {
           "cue": "scale",
           "word": "effortlessly",
-          "wordFrame": 2052,
+          "wordFrame": 1974,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           10,
-          90,
+          84,
           "算子再快，"
         ],
         [
-          90,
-          339,
+          84,
+          320,
           "如果长程多回合会话的完整历史 KV 塞不进 HBM，"
         ],
         [
-          339,
-          454,
+          320,
+          426,
           "高并发依然无从谈起。"
         ],
         [
-          454,
-          689,
+          426,
+          648,
           "第 3.3.2 节图 11 的 MFlashKV 正是通过模型"
         ],
         [
-          689,
-          869,
+          648,
+          842,
           "与存储联合设计彻底破壁：在固态硬盘支撑配置下，"
         ],
         [
-          869,
-          1126,
+          842,
+          1068,
           "所有会话的完整冷历史全部安放在本地或远端 SSD 上；"
         ],
         [
-          1126,
-          1302,
+          1068,
+          1280,
           "而寸土寸金的加速卡 HBM 里只驻留三样热状态——"
         ],
         [
-          1302,
-          1513,
+          1280,
+          1454,
           "已经压缩 4× 的活跃会话索引、"
         ],
         [
-          1513,
-          1819,
+          1454,
+          1759,
           "常驻不换出的首块与局部块，以及热点历史 KV 缓存。"
         ],
         [
-          1819,
-          2028,
+          1759,
+          1950,
           "高频热态贴身紧靠计算，庞大冷历史安心驻扎 SSD，"
         ],
         [
-          2028,
-          2203,
+          1950,
+          2119,
           "并发容量从此与 HBM 体积彻底脱钩。"
         ]
       ]
@@ -699,152 +699,152 @@
       "kind": "body",
       "title": "提前为缺页留位",
       "apparatus": "kv-page-planner",
-      "frames": 1972,
+      "frames": 1856,
       "stableFrames": [
-        1450,
-        1910
+        1365,
+        1798
       ],
       "cues": {
-        "look": 342,
-        "eq": 450,
-        "ids": 714,
-        "dedup": 738,
-        "hit": 870,
-        "reserve": 996,
-        "page": 1284,
-        "warm": 1476,
-        "late": 1692,
-        "wait": 1746,
-        "exact": 1902,
-        "speechEnd": 1972
+        "look": 294,
+        "eq": 390,
+        "ids": 642,
+        "dedup": 684,
+        "hit": 804,
+        "reserve": 912,
+        "page": 1188,
+        "warm": 1332,
+        "late": 1590,
+        "wait": 1644,
+        "exact": 1812,
+        "speechEnd": 1856
       },
       "beats": [
         {
           "cue": "look",
           "word": "2-layer",
-          "wordFrame": 342,
+          "wordFrame": 294,
           "kind": "number"
         },
         {
           "cue": "eq",
           "word": "Equation",
-          "wordFrame": 450,
+          "wordFrame": 390,
           "kind": "highlight"
         },
         {
           "cue": "ids",
           "word": "planner",
-          "wordFrame": 714,
+          "wordFrame": 642,
           "kind": "highlight"
         },
         {
           "cue": "dedup",
           "word": "deduplicates",
-          "wordFrame": 738,
+          "wordFrame": 684,
           "kind": "highlight"
         },
         {
           "cue": "hit",
           "word": "resolves",
-          "wordFrame": 870,
+          "wordFrame": 804,
           "kind": "highlight"
         },
         {
           "cue": "reserve",
           "word": "reserves",
-          "wordFrame": 996,
+          "wordFrame": 912,
           "kind": "highlight"
         },
         {
           "cue": "page",
           "word": "4",
-          "wordFrame": 1284,
+          "wordFrame": 1188,
           "kind": "number"
         },
         {
           "cue": "warm",
           "word": "Prefill",
-          "wordFrame": 1476,
+          "wordFrame": 1332,
           "kind": "highlight"
         },
         {
           "cue": "late",
           "word": "late",
-          "wordFrame": 1692,
+          "wordFrame": 1590,
           "kind": "highlight"
         },
         {
           "cue": "wait",
           "word": "waits",
-          "wordFrame": 1746,
+          "wordFrame": 1644,
           "kind": "highlight"
         },
         {
           "cue": "exact",
           "word": "exact",
-          "wordFrame": 1902,
+          "wordFrame": 1812,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          205,
+          10,
+          276,
           "为了让远慢于 HBM 的固态硬盘读取毫不拖慢推理，"
         ],
         [
-          205,
-          336,
+          276,
+          384,
           "MFlashKV 直接接住了"
         ],
         [
-          336,
-          504,
+          384,
+          541,
           "第二幕公式 6 传来的两层前瞻选块表。"
         ],
         [
-          504,
-          598,
+          541,
+          631,
           "早在第 n-2 层末尾，"
         ],
         [
-          598,
-          738,
+          631,
+          714,
           "规划器便拿到第 n 层真实要用的块号，"
         ],
         [
-          738,
-          822,
+          714,
+          846,
           "在每条请求与每层内立刻完成三步调度："
         ],
         [
-          822,
-          986,
+          846,
+          1014,
           "跨多查询位置合并去重、查表解析 HBM 缓存命中，"
         ],
         [
-          986,
-          1231,
+          1014,
+          1158,
           "再仅为缺失的历史块在 HBM 里预留受保护的槽位，"
         ],
         [
-          1231,
-          1356,
+          1158,
+          1278,
           "统一以第四幕算出的 4 KiB 物理页作为读写"
         ],
         [
-          1356,
-          1454,
+          1278,
+          1332,
           "与缓存分配单位。"
         ],
         [
-          1454,
-          1728,
+          1332,
+          1576,
           "预填充选块还会预先温热解码缓存；即便偶发迟到，"
         ],
         [
-          1728,
-          1972,
+          1576,
+          1856,
           "目标层也只安全等待而绝不篡改选块，保持数学无损。"
         ]
       ]
@@ -854,171 +854,171 @@
       "kind": "body",
       "title": "无轮询的异步读取",
       "apparatus": "four-stream-io",
-      "frames": 2200,
+      "frames": 2103,
       "stableFrames": [
-        1530,
-        2110
+        1463,
+        2017
       ],
       "cues": {
-        "gpu": 264,
-        "cpu": 456,
-        "poll": 630,
-        "split": 882,
-        "idx": 1110,
-        "submit": 1170,
-        "read": 1206,
-        "exit": 1362,
-        "model": 1410,
-        "attn": 1626,
-        "complete": 1710,
-        "visible": 1836,
-        "zero": 2088,
-        "speechEnd": 2200
+        "gpu": 240,
+        "cpu": 432,
+        "poll": 618,
+        "split": 864,
+        "idx": 1092,
+        "submit": 1146,
+        "read": 1182,
+        "exit": 1338,
+        "model": 1380,
+        "attn": 1578,
+        "complete": 1662,
+        "visible": 1776,
+        "zero": 1992,
+        "speechEnd": 2103
       },
       "beats": [
         {
           "cue": "gpu",
           "word": "GPU-driven",
-          "wordFrame": 264,
+          "wordFrame": 240,
           "kind": "highlight"
         },
         {
           "cue": "cpu",
           "word": "CPU",
-          "wordFrame": 456,
+          "wordFrame": 432,
           "kind": "highlight"
         },
         {
           "cue": "poll",
           "word": "polling",
-          "wordFrame": 630,
+          "wordFrame": 618,
           "kind": "highlight"
         },
         {
           "cue": "split",
           "word": "splits",
-          "wordFrame": 882,
+          "wordFrame": 864,
           "kind": "highlight"
         },
         {
           "cue": "idx",
           "word": "indexing",
-          "wordFrame": 1110,
+          "wordFrame": 1092,
           "kind": "highlight"
         },
         {
           "cue": "submit",
           "word": "submission",
-          "wordFrame": 1170,
+          "wordFrame": 1146,
           "kind": "highlight"
         },
         {
           "cue": "read",
           "word": "batches",
-          "wordFrame": 1206,
+          "wordFrame": 1182,
           "kind": "highlight"
         },
         {
           "cue": "exit",
           "word": "exits",
-          "wordFrame": 1362,
+          "wordFrame": 1338,
           "kind": "highlight"
         },
         {
           "cue": "model",
           "word": "model",
-          "wordFrame": 1410,
+          "wordFrame": 1380,
           "kind": "highlight"
         },
         {
           "cue": "attn",
           "word": "attention",
-          "wordFrame": 1626,
+          "wordFrame": 1578,
           "kind": "highlight"
         },
         {
           "cue": "complete",
           "word": "completion",
-          "wordFrame": 1710,
+          "wordFrame": 1662,
           "kind": "highlight"
         },
         {
           "cue": "visible",
           "word": "visibility",
-          "wordFrame": 1836,
+          "wordFrame": 1776,
           "kind": "highlight"
         },
         {
           "cue": "zero",
           "word": "zero",
-          "wordFrame": 2088,
+          "wordFrame": 1992,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          226,
-          "MFlashKV 最令人叫绝的工程细节藏在图 11 的四条执行轨里："
+          10,
+          42,
+          "MFlashKV 最令人叫绝的工程细节藏"
         ],
         [
-          226,
-          372,
-          "这是一套彻底由 GPU 驱动、"
+          42,
+          348,
+          "在图 11 的四条执行轨里：这是一套彻底由 GPU 驱动、"
         ],
         [
-          372,
-          548,
+          348,
+          533,
           "两端零逐次 CPU 处理的异步存储引擎！"
         ],
         [
-          548,
-          720,
+          533,
+          708,
           "如果按老办法在 GPU 上常驻轮询核死等 SSD 返回，"
         ],
         [
-          720,
-          811,
+          708,
+          794,
           "会白白霸占算力干扰主干运行。"
         ],
         [
-          811,
-          1013,
+          794,
+          994,
           "MFlashKV 把存储控制干净拆成两枚短小核函数："
         ],
         [
-          1013,
-          1151,
+          994,
+          1124,
           "第 n-2 层索引刚出炉，"
         ],
         [
-          1151,
-          1254,
+          1124,
+          1224,
           "提交核 Submit 批量发出本地"
         ],
         [
-          1254,
-          1406,
+          1224,
+          1368,
           "与远端 SSD 读请求后立刻退出交还算力，"
         ],
         [
-          1406,
-          1532,
+          1368,
+          1499,
           "异步 I/O 安静滑行在中间两层计算正下方；"
         ],
         [
-          1532,
-          1678,
+          1499,
+          1629,
           "直到第 n 层注意力启动前一刹那，"
         ],
         [
-          1678,
-          1983,
+          1629,
+          1913,
           "再由独立完成核 Complete 校验落盘并建立槽位可见性，"
         ],
         [
-          1983,
-          2200,
+          1913,
+          2103,
           "全程零常驻轮询核、零 CPU 瓶颈！"
         ]
       ]
@@ -1028,178 +1028,183 @@
       "kind": "body",
       "title": "共享批尺寸的矛盾",
       "apparatus": "ffn-intensity-curve",
-      "frames": 2639,
+      "frames": 2547,
       "stableFrames": [
-        2100,
-        2560
+        2027,
+        2471
       ],
       "cues": {
-        "afd": 510,
-        "co": 606,
-        "batch": 768,
-        "opp": 852,
-        "eq": 978,
-        "fp4": 1074,
-        "h": 1260,
-        "f": 1422,
-        "intensity": 1548,
-        "max": 1665,
-        "half": 1812,
-        "below": 1998,
-        "larger": 2286,
-        "small": 2538,
-        "speechEnd": 2639
+        "afd": 474,
+        "co": 552,
+        "batch": 708,
+        "opp": 792,
+        "eq": 870,
+        "fp4": 984,
+        "h": 1176,
+        "f": 1344,
+        "intensity": 1428,
+        "max": 1569,
+        "half": 1722,
+        "below": 1848,
+        "larger": 2172,
+        "small": 2448,
+        "speechEnd": 2547
       },
       "beats": [
         {
           "cue": "afd",
           "word": "AFD",
-          "wordFrame": 510,
+          "wordFrame": 474,
           "kind": "highlight"
         },
         {
           "cue": "co",
           "word": "Colocating",
-          "wordFrame": 606,
+          "wordFrame": 552,
           "kind": "highlight"
         },
         {
           "cue": "batch",
           "word": "batch",
-          "wordFrame": 768,
+          "wordFrame": 708,
           "kind": "highlight"
         },
         {
           "cue": "opp",
           "word": "opposite",
-          "wordFrame": 852,
+          "wordFrame": 792,
           "kind": "highlight"
         },
         {
           "cue": "eq",
           "word": "Equation",
-          "wordFrame": 978,
+          "wordFrame": 870,
           "kind": "highlight"
         },
         {
           "cue": "fp4",
           "word": "FP4",
-          "wordFrame": 1074,
+          "wordFrame": 984,
           "kind": "number"
         },
         {
           "cue": "h",
           "word": "7",
-          "wordFrame": 1260,
+          "wordFrame": 1176,
           "kind": "number"
         },
         {
           "cue": "f",
           "word": "5",
-          "wordFrame": 1422,
+          "wordFrame": 1344,
           "kind": "number"
         },
         {
           "cue": "intensity",
           "word": "arithmetic",
-          "wordFrame": 1548,
+          "wordFrame": 1428,
           "kind": "highlight"
         },
         {
           "cue": "max",
           "word": "max",
-          "wordFrame": 1665,
+          "wordFrame": 1569,
           "kind": "highlight"
         },
         {
           "cue": "half",
           "word": "half-saturation",
-          "wordFrame": 1812,
+          "wordFrame": 1722,
           "kind": "highlight"
         },
         {
           "cue": "below",
           "word": "Below",
-          "wordFrame": 1998,
+          "wordFrame": 1848,
           "kind": "highlight"
         },
         {
           "cue": "larger",
           "word": "larger",
-          "wordFrame": 2286,
+          "wordFrame": 2172,
           "kind": "highlight"
         },
         {
           "cue": "small",
           "word": "small",
-          "wordFrame": 2538,
+          "wordFrame": 2448,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          28,
-          66,
+          16,
+          54,
           "说完超节点与 SSD，"
         ],
         [
-          66,
-          354,
+          54,
+          324,
           "第 3.3.3 节转向非超节点通用集群的高并发解码挑战："
         ],
         [
-          354,
-          580,
+          324,
+          540,
           "注意力与前馈网络解耦 AFD。"
         ],
         [
-          580,
-          852,
+          540,
+          786,
           "合置部署把注意力与 MoE 绑在同批尺寸上，"
         ],
         [
-          852,
-          966,
+          786,
+          895,
           "可两者最优区间截然相反！"
         ],
         [
-          966,
-          1093,
+          895,
+          984,
           "看公式 19 的路由专家算术强度建模："
         ],
         [
-          1093,
-          1537,
+          984,
+          1454,
           "每个 FP4 SwiGLU 专家隐藏维 7,168、中间维 5,120，"
         ],
         [
-          1537,
-          1620,
+          1454,
+          1530,
           "处理 n_e 词元做 6 h f n_e 次运算，"
         ],
         [
-          1620,
-          1638,
+          1530,
+          1548,
           "搬运 3 β_4 h f 字节权重与 c n_e 字节激活，"
         ],
         [
-          1638,
-          1977,
-          "比值给出饱和曲线 I_FFN(n_e) = I_max · n_e / (n_e + n_{1/2})。"
+          1548,
+          1590,
+          "比值给出饱和曲线 I_FFN(n_e) = I_"
         ],
         [
-          1977,
-          2204,
+          1590,
+          1848,
+          "max · n_e / (n_e + n_{1/2})。"
+        ],
+        [
+          1848,
+          2088,
           "在半饱和尺度 n_{1/2} 之下权重读取占主导，"
         ],
         [
-          2204,
-          2438,
+          2088,
+          2337,
           "FFN 渴望大批量且延迟几乎平直，"
         ],
         [
-          2438,
-          2639,
+          2337,
+          2547,
           "注意力却为保低延迟渴望小微批！"
         ]
       ]
@@ -1209,33 +1214,33 @@
       "kind": "body",
       "title": "固定 EP16 的聚合负载",
       "apparatus": "afd-token-aggregation",
-      "frames": 2539,
+      "frames": 2405,
       "stableFrames": [
-        1910,
-        2500
+        1809,
+        2368
       ],
       "cues": {
-        "co": 42,
+        "co": 36,
         "k": 90,
         "e": 222,
-        "mean": 258,
-        "slo": 678,
-        "fan": 984,
-        "afd": 1074,
-        "rank": 1464,
-        "group": 1542,
-        "ep": 1602,
-        "eq": 1764,
-        "ratio": 2118,
-        "steady": 2280,
-        "max": 2358,
-        "speechEnd": 2539
+        "mean": 270,
+        "slo": 618,
+        "fan": 924,
+        "afd": 972,
+        "rank": 1386,
+        "group": 1440,
+        "ep": 1500,
+        "eq": 1620,
+        "ratio": 2004,
+        "steady": 2160,
+        "max": 2232,
+        "speechEnd": 2405
       },
       "beats": [
         {
           "cue": "co",
           "word": "colocation",
-          "wordFrame": 42,
+          "wordFrame": 36,
           "kind": "highlight"
         },
         {
@@ -1253,149 +1258,154 @@
         {
           "cue": "mean",
           "word": "mean",
-          "wordFrame": 258,
+          "wordFrame": 270,
           "kind": "highlight"
         },
         {
           "cue": "slo",
           "word": "breaks",
-          "wordFrame": 678,
+          "wordFrame": 618,
           "kind": "highlight"
         },
         {
           "cue": "fan",
           "word": "combine",
-          "wordFrame": 984,
+          "wordFrame": 924,
           "kind": "highlight"
         },
         {
           "cue": "afd",
           "word": "AFD",
-          "wordFrame": 1074,
+          "wordFrame": 972,
           "kind": "highlight"
         },
         {
           "cue": "rank",
           "word": "attention",
-          "wordFrame": 1464,
+          "wordFrame": 1386,
           "kind": "highlight"
         },
         {
           "cue": "group",
           "word": "g",
-          "wordFrame": 1542,
+          "wordFrame": 1440,
           "kind": "highlight"
         },
         {
           "cue": "ep",
           "word": "EP16",
-          "wordFrame": 1602,
+          "wordFrame": 1500,
           "kind": "number"
         },
         {
           "cue": "eq",
           "word": "Equation",
-          "wordFrame": 1764,
+          "wordFrame": 1620,
           "kind": "number"
         },
         {
           "cue": "ratio",
           "word": "roughly",
-          "wordFrame": 2118,
+          "wordFrame": 2004,
           "kind": "highlight"
         },
         {
           "cue": "steady",
           "word": "steady-state",
-          "wordFrame": 2280,
+          "wordFrame": 2160,
           "kind": "highlight"
         },
         {
           "cue": "max",
           "word": "max",
-          "wordFrame": 2358,
+          "wordFrame": 2232,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          97,
+          10,
+          90,
           "在合置模式下，"
         ],
         [
-          97,
-          283,
+          90,
+          292,
           "E = 384 个路由专家每词元激活 K = 4 个，"
         ],
         [
-          283,
-          559,
+          292,
+          515,
           "单专家平均负载为 n^{co}_e = s K D B_{co} / E。"
         ],
         [
-          559,
-          612,
+          515,
+          558,
           "想把专家推向算力受限区无非两条笨路："
         ],
         [
-          612,
-          761,
+          558,
+          704,
           "增大单卡并发 B_{co} 会直接撞穿延迟红线，"
         ],
         [
-          761,
-          894,
+          704,
+          834,
           "拉宽专家并行度 D 又"
         ],
         [
-          894,
-          1052,
+          834,
+          989,
           "会引爆跨节点 Dispatch 与 Combine 通信扇出。"
         ],
         [
-          1052,
-          1212,
+          989,
+          1140,
           "AFD 干脆把注意力"
         ],
         [
-          1212,
-          1380,
+          1140,
+          1294,
           "与 MoE 拆进两组独立 GPU 池并用微批流水线相连："
         ],
         [
-          1380,
-          1534,
-          "让 R_A 张小批注意力卡把词元汇聚"
+          1294,
+          1440,
+          "让 R_A 张小批注意力卡把词元汇聚喂"
         ],
         [
-          1534,
-          1744,
-          "喂给 g 组固定宽度的 EP16 FFN 组，"
+          1440,
+          1644,
+          "给 g 组固定宽度的 EP16 FFN 组，"
         ],
         [
-          1744,
-          1788,
+          1644,
+          1680,
           "总计 16 g 张 FFN 卡！"
         ],
         [
+          1680,
           1788,
-          1936,
           "公式 20 给出聚合后的"
         ],
         [
-          1936,
-          2267,
-          "单专家负载 n^{AFD}_e = s K b (R_A / g) / E ≈ b R_A / (12 g)，"
+          1788,
+          1920,
+          "单专家负载 n^{AFD}_e = s K b (R"
         ],
         [
-          2267,
-          2434,
+          1920,
+          2153,
+          "_A / g) / E ≈ b R_A / (12 g)，"
+        ],
+        [
+          2153,
+          2311,
           "稳态流水节拍则精准锁定在注意力、"
         ],
         [
-          2434,
-          2539,
+          2311,
+          2405,
           "FFN 与通信三段耗时的最大值 max(T_A, T_F, T_C)！"
         ]
       ]
@@ -1405,28 +1415,28 @@
       "kind": "question",
       "title": "为什么止于 EP16",
       "apparatus": "ep-read-time-stairs",
-      "frames": 1866,
+      "frames": 1789,
       "stableFrames": [
-        1530,
-        1840
+        1467,
+        1764
       ],
       "cues": {
-        "fix": 258,
+        "fix": 246,
         "ep16": 384,
-        "rule": 624,
-        "double": 768,
-        "read": 978,
-        "halve": 1368,
-        "why": 1542,
-        "ep32": 1656,
-        "again": 1824,
-        "speechEnd": 1866
+        "rule": 540,
+        "double": 720,
+        "read": 918,
+        "halve": 1314,
+        "why": 1494,
+        "ep32": 1602,
+        "again": 1740,
+        "speechEnd": 1789
       },
       "beats": [
         {
           "cue": "fix",
           "word": "fixes",
-          "wordFrame": 258,
+          "wordFrame": 246,
           "kind": "highlight"
         },
         {
@@ -1438,95 +1448,95 @@
         {
           "cue": "rule",
           "word": "Ruling",
-          "wordFrame": 624,
+          "wordFrame": 540,
           "kind": "highlight"
         },
         {
           "cue": "double",
           "word": "doubles",
-          "wordFrame": 768,
+          "wordFrame": 720,
           "kind": "highlight"
         },
         {
           "cue": "read",
           "word": "weight-read",
-          "wordFrame": 978,
+          "wordFrame": 918,
           "kind": "highlight"
         },
         {
           "cue": "halve",
           "word": "halves",
-          "wordFrame": 1368,
+          "wordFrame": 1314,
           "kind": "highlight"
         },
         {
           "cue": "why",
           "word": "why",
-          "wordFrame": 1542,
+          "wordFrame": 1494,
           "kind": "highlight"
         },
         {
           "cue": "ep32",
           "word": "EP32",
-          "wordFrame": 1656,
+          "wordFrame": 1602,
           "kind": "number"
         },
         {
           "cue": "again",
           "word": "again",
-          "wordFrame": 1824,
+          "wordFrame": 1740,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          22,
-          211,
+          10,
+          201,
           "注意刚才公式 20 里团队精准锁定了一个关键参数："
         ],
         [
-          211,
-          610,
+          201,
+          540,
           "FFN 池选择固定宽度的 EP16，既不用 EP8 也不用 EP32。"
         ],
         [
-          610,
-          720,
+          540,
+          672,
           "淘汰 EP8 很容易理解："
         ],
         [
-          720,
-          911,
+          672,
+          856,
           "EP8 让每张 FFN 卡背负两倍本地专家，"
         ],
         [
-          911,
-          1044,
+          856,
+          1002,
           "权重读取时间翻倍，直接拉长单层延迟、"
         ],
         [
-          1044,
-          1141,
+          1002,
+          1076,
           "锁死解码速度上限。"
         ],
         [
-          1141,
-          1243,
+          1076,
+          1181,
           "那么顺着这条逻辑继续推演，"
         ],
         [
-          1243,
-          1562,
+          1181,
+          1512,
           "既然从 EP8 加倍到 EP16 可以把 FFN 单层延迟砍半，"
         ],
         [
-          1562,
-          1729,
+          1512,
+          1644,
           "为什么不乘胜追击继续拉宽到 EP32 再"
         ],
         [
-          1729,
-          1866,
+          1644,
+          1789,
           "把 FFN 耗时砍掉一半呢？"
         ]
       ],
@@ -1537,28 +1547,28 @@
       "kind": "body",
       "title": "通信交叉点与 EP16 甜点",
       "apparatus": "combine-crossover-plots",
-      "frames": 2358,
+      "frames": 2409,
       "stableFrames": [
-        1580,
-        2342
+        1614,
+        2393
       ],
       "cues": {
         "paper": 18,
-        "a": 312,
+        "a": 306,
         "width": 438,
         "ep32": 540,
-        "cross": 654,
-        "combine": 726,
-        "norm": 906,
-        "tokens": 1056,
-        "collapse": 1296,
-        "same": 1404,
-        "roof": 1548,
-        "zero": 1680,
-        "half": 1896,
-        "smaller": 1962,
-        "sweet": 2172,
-        "speechEnd": 2358
+        "cross": 624,
+        "combine": 690,
+        "norm": 864,
+        "tokens": 1026,
+        "collapse": 1284,
+        "same": 1386,
+        "roof": 1536,
+        "zero": 1692,
+        "half": 1926,
+        "smaller": 1992,
+        "sweet": 2196,
+        "speechEnd": 2409
       },
       "beats": [
         {
@@ -1570,7 +1580,7 @@
         {
           "cue": "a",
           "word": "In",
-          "wordFrame": 312,
+          "wordFrame": 306,
           "kind": "highlight"
         },
         {
@@ -1588,144 +1598,144 @@
         {
           "cue": "cross",
           "word": "crossover",
-          "wordFrame": 654,
+          "wordFrame": 624,
           "kind": "highlight"
         },
         {
           "cue": "combine",
           "word": "INT8",
-          "wordFrame": 726,
+          "wordFrame": 690,
           "kind": "number"
         },
         {
           "cue": "norm",
           "word": "normalize",
-          "wordFrame": 906,
+          "wordFrame": 864,
           "kind": "highlight"
         },
         {
           "cue": "tokens",
           "word": "mean",
-          "wordFrame": 1056,
+          "wordFrame": 1026,
           "kind": "highlight"
         },
         {
           "cue": "collapse",
           "word": "collapse",
-          "wordFrame": 1296,
+          "wordFrame": 1284,
           "kind": "highlight"
         },
         {
           "cue": "same",
           "word": "crossover",
-          "wordFrame": 1404,
+          "wordFrame": 1386,
           "kind": "highlight"
         },
         {
           "cue": "roof",
           "word": "compute",
-          "wordFrame": 1548,
+          "wordFrame": 1536,
           "kind": "highlight"
         },
         {
           "cue": "zero",
           "word": "zero",
-          "wordFrame": 1680,
+          "wordFrame": 1692,
           "kind": "highlight"
         },
         {
           "cue": "half",
           "word": "halving",
-          "wordFrame": 1896,
+          "wordFrame": 1926,
           "kind": "highlight"
         },
         {
           "cue": "smaller",
           "word": "forcing",
-          "wordFrame": 1962,
+          "wordFrame": 1992,
           "kind": "highlight"
         },
         {
           "cue": "sweet",
           "word": "EP16",
-          "wordFrame": 2172,
+          "wordFrame": 2196,
           "kind": "number"
         }
       ],
       "captions": [
         [
           16,
-          182,
+          181,
           "翻开全片第 3 张也是最后一张文献切面——"
         ],
         [
-          182,
-          330,
+          181,
+          325,
           "报告图 12 揭晓了令人拍案的通信屋顶真相！"
         ],
         [
-          330,
-          608,
+          325,
+          576,
           "看图 12a，随 EP8 扩到 EP16 再到 EP32，"
         ],
         [
-          608,
-          867,
+          576,
+          823,
           "FFN 实线与 INT8 Combine 虚线的交叉点确实左下移、"
         ],
         [
-          867,
-          966,
+          823,
+          942,
           "单层时间确实变短。"
         ],
         [
-          966,
-          1032,
+          942,
+          1171,
           "可一旦像图 12b 那样把纵轴除以本地专家数、"
         ],
         [
-          1032,
-          1201,
+          1171,
+          1422,
           "横轴归一化为单专家词元负载，三条曲线瞬间合二为一："
         ],
         [
-          1201,
-          1305,
+          1422,
+          1452,
           "跨全部 EP 宽度，"
         ],
         [
-          1305,
-          1344,
+          1452,
+          1497,
           "INT8 Combine 通信都"
         ],
         [
-          1344,
-          1613,
+          1497,
+          1604,
           "在 FFN 触及算力屋顶前就率先撞线称王，"
         ],
         [
-          1613,
-          1883,
+          1604,
+          1915,
           "锁死了完全相同的单专家有效词元上限！"
         ],
         [
-          1883,
-          1976,
+          1915,
+          2011,
           "因此 EP32 毫不增加每专家批次，却把交叉时间折半，"
         ],
         [
-          1976,
+          2011,
           2112,
           "倒逼注意力侧缩减微批规模以压低 T_A，"
         ],
         [
           2112,
-          2189,
+          2218,
           "直接把注意力推跌出高效饱和区、拉垮全局吞吐！"
         ],
         [
-          2189,
-          2358,
+          2218,
+          2409,
           "EP16 正是唯一甜点！"
         ]
       ],
@@ -1739,182 +1749,182 @@
       "kind": "body",
       "title": "跨微批摊薄权重读取",
       "apparatus": "shared-expert-rendezvous",
-      "frames": 2117,
+      "frames": 2161,
       "stableFrames": [
-        1610,
-        2065
+        1643,
+        2108
       ],
       "cues": {
-        "fusion": 330,
-        "local": 537,
-        "remote": 765,
-        "dispatch": 765,
-        "ffn": 1152,
-        "combine": 1440,
-        "next": 1440,
-        "inputs": 1440,
-        "fuse": 1440,
-        "gemm": 1440,
-        "reads": 1440,
-        "small": 1440,
-        "int8": 1440,
-        "halve": 1470,
-        "balance": 1698,
-        "runtime": 1860,
-        "speechEnd": 2117
+        "fusion": 366,
+        "local": 576,
+        "remote": 786,
+        "dispatch": 786,
+        "ffn": 1164,
+        "combine": 1458,
+        "next": 1458,
+        "inputs": 1458,
+        "fuse": 1458,
+        "gemm": 1458,
+        "reads": 1458,
+        "small": 1458,
+        "int8": 1458,
+        "halve": 1494,
+        "balance": 1716,
+        "runtime": 1902,
+        "speechEnd": 2161
       },
       "beats": [
         {
           "cue": "fusion",
           "word": "cross-micro-batch",
-          "wordFrame": 330,
+          "wordFrame": 366,
           "kind": "highlight"
         },
         {
           "cue": "local",
           "word": "local",
-          "wordFrame": 537,
+          "wordFrame": 576,
           "kind": "highlight"
         },
         {
           "cue": "remote",
           "word": "remote",
-          "wordFrame": 765,
+          "wordFrame": 786,
           "kind": "highlight"
         },
         {
           "cue": "dispatch",
           "word": "remote",
-          "wordFrame": 765,
+          "wordFrame": 786,
           "kind": "highlight"
         },
         {
           "cue": "ffn",
           "word": "amortizing",
-          "wordFrame": 1152,
+          "wordFrame": 1164,
           "kind": "highlight"
         },
         {
           "cue": "combine",
           "word": "combine",
-          "wordFrame": 1440,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "next",
           "word": "combine",
-          "wordFrame": 1440,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "inputs",
           "word": "combine",
-          "wordFrame": 1440,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "fuse",
           "word": "combine",
-          "wordFrame": 1440,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "gemm",
           "word": "combine",
-          "wordFrame": 1440,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "reads",
           "word": "combine",
-          "wordFrame": 1440,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "small",
           "word": "combine",
-          "wordFrame": 1440,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "int8",
           "word": "combine",
-          "wordFrame": 1440,
+          "wordFrame": 1458,
           "kind": "number"
         },
         {
           "cue": "halve",
           "word": "halving",
-          "wordFrame": 1470,
+          "wordFrame": 1494,
           "kind": "highlight"
         },
         {
           "cue": "balance",
           "word": "two-level",
-          "wordFrame": 1698,
+          "wordFrame": 1716,
           "kind": "highlight"
         },
         {
           "cue": "runtime",
           "word": "runtime",
-          "wordFrame": 1860,
+          "wordFrame": 1902,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          10,
-          187,
+          16,
+          217,
           "为了把 AFD 提升的专家利用率真正兑现为端到端净吞吐，"
         ],
         [
-          187,
-          292,
+          217,
+          333,
           "团队还配齐了三项协同绝招。"
         ],
         [
-          292,
-          470,
+          333,
+          509,
           "第一是跨微批共享专家融合："
         ],
         [
-          470,
-          659,
+          509,
+          697,
           "M4 在每张注意力卡本地常驻 1 个共享专家，"
         ],
         [
-          659,
-          777,
+          697,
+          916,
           "而它的输出要等远端路由经历分发、"
         ],
         [
-          777,
-          966,
+          916,
+          983,
           "FFN 计算与汇聚归来才被下层使用，"
         ],
         [
-          966,
-          1159,
+          983,
+          1177,
           "因此可把多个微批的共享专家输入合并为单次大矩阵乘，"
         ],
         [
-          1159,
-          1255,
+          1177,
+          1264,
           "大幅摊薄权重读取！"
         ],
         [
-          1255,
-          1481,
+          1264,
+          1505,
           "第二是小批饱和调优的 MSA2 核函数搭配 INT8 Combine，"
         ],
         [
-          1481,
-          1638,
+          1505,
+          1691,
           "把汇聚通信相对 16 位直接砍半！"
         ],
         [
-          1638,
-          2117,
+          1691,
+          2161,
           "第三是粗粒度池配比加运行时平缓延迟区微调的两级均衡。"
         ]
       ]
@@ -1924,159 +1934,159 @@
       "kind": "body",
       "title": "算力屋顶前的功耗墙",
       "apparatus": "utilization-power-envelope",
-      "frames": 1774,
+      "frames": 1739,
       "stableFrames": [
-        1190,
-        1700
+        1167,
+        1666
       ],
       "cues": {
-        "stalls": 270,
-        "ssd": 330,
-        "bubbles": 654,
-        "busy": 696,
-        "sustain": 846,
-        "barrier": 936,
-        "roof": 1044,
-        "power": 1116,
-        "act": 1152,
-        "external": 1332,
-        "chain": 1458,
-        "train": 1620,
-        "speechEnd": 1774
+        "stalls": 300,
+        "ssd": 324,
+        "bubbles": 684,
+        "busy": 714,
+        "sustain": 870,
+        "barrier": 990,
+        "roof": 1098,
+        "power": 1170,
+        "act": 1170,
+        "external": 1302,
+        "chain": 1416,
+        "train": 1584,
+        "speechEnd": 1739
       },
       "beats": [
         {
           "cue": "stalls",
           "word": "stalls",
-          "wordFrame": 270,
+          "wordFrame": 300,
           "kind": "highlight"
         },
         {
           "cue": "ssd",
           "word": "MFlashKV",
-          "wordFrame": 330,
+          "wordFrame": 324,
           "kind": "highlight"
         },
         {
           "cue": "bubbles",
           "word": "bubbles",
-          "wordFrame": 654,
+          "wordFrame": 684,
           "kind": "highlight"
         },
         {
           "cue": "busy",
           "word": "accelerators",
-          "wordFrame": 696,
+          "wordFrame": 714,
           "kind": "highlight"
         },
         {
           "cue": "sustain",
           "word": "sustained",
-          "wordFrame": 846,
+          "wordFrame": 870,
           "kind": "highlight"
         },
         {
           "cue": "barrier",
           "word": "barrier",
-          "wordFrame": 936,
+          "wordFrame": 990,
           "kind": "highlight"
         },
         {
           "cue": "roof",
           "word": "roofline",
-          "wordFrame": 1044,
+          "wordFrame": 1098,
           "kind": "highlight"
         },
         {
           "cue": "power",
           "word": "power",
-          "wordFrame": 1116,
+          "wordFrame": 1170,
           "kind": "highlight"
         },
         {
           "cue": "act",
-          "word": "Act",
-          "wordFrame": 1152,
+          "word": "power",
+          "wordFrame": 1170,
           "kind": "highlight"
         },
         {
           "cue": "external",
           "word": "cross-operator",
-          "wordFrame": 1332,
+          "wordFrame": 1302,
           "kind": "highlight"
         },
         {
           "cue": "chain",
           "word": "136-kernel",
-          "wordFrame": 1458,
+          "wordFrame": 1416,
           "kind": "number"
         },
         {
           "cue": "train",
           "word": "24K",
-          "wordFrame": 1620,
+          "wordFrame": 1584,
           "kind": "number"
         }
       ],
       "captions": [
         [
           4,
-          175,
+          201,
           "回头看我们一路清理过的障碍："
         ],
         [
-          175,
-          306,
+          201,
+          330,
           "MSA2 Roofline 清掉了显存带宽停顿，"
         ],
         [
-          306,
-          452,
+          330,
+          472,
           "MFlashKV 拆掉了 HBM 容量天花板，"
         ],
         [
-          452,
-          680,
+          472,
+          702,
           "AFD 与超节点融合核扫光了流水气泡与 HBM 往返。"
         ],
         [
-          680,
-          814,
+          702,
+          835,
           "于是加速卡终于进入了近乎 100% 持续满转的理想状态——"
         ],
         [
-          814,
-          977,
+          835,
+          1014,
           "可就在抵达算力屋顶的前一秒，"
         ],
         [
-          977,
-          1084,
+          1014,
+          1131,
           "一堵过去少有人直面的物理铁墙轰然横在面前："
         ],
         [
-          1084,
-          1169,
+          1131,
+          1225,
           "芯片热设计功耗墙！"
         ],
         [
-          1169,
-          1300,
+          1225,
+          1302,
           "下一幕也就是本集的压轴终章，"
         ],
         [
-          1300,
-          1455,
+          1302,
+          1409,
           "我们将揭示跨算子功耗外部性的奇妙物理、"
         ],
         [
-          1455,
-          1607,
+          1409,
+          1571,
           "Fast MegaEngine 136 核零同步链，"
         ],
         [
-          1607,
-          1774,
+          1571,
+          1739,
           "以及 24K 到 1M 预训中训全貌！"
         ]
       ]

@@ -18,186 +18,191 @@
       "kind": "body",
       "title": "持续预填充的共享时钟",
       "apparatus": "clock-traces-and-control-loops",
-      "frames": 2510,
+      "frames": 2355,
       "stableFrames": [
-        2480
+        2327
       ],
       "cues": {
         "act": 36,
-        "tuning": 324,
-        "prefill": 594,
-        "wall": 699,
-        "isolated": 822,
-        "micro": 966,
-        "loops": 1224,
-        "fast": 1278,
-        "spikes": 1362,
-        "slow": 1488,
-        "windows": 1656,
-        "shared": 1836,
-        "qkv": 1950,
-        "layer": 2130,
-        "drift": 2244,
-        "msa": 2352,
-        "speechEnd": 2510
+        "tuning": 276,
+        "prefill": 558,
+        "wall": 645,
+        "isolated": 768,
+        "micro": 924,
+        "loops": 1152,
+        "fast": 1212,
+        "spikes": 1284,
+        "slow": 1404,
+        "windows": 1578,
+        "shared": 1746,
+        "qkv": 1842,
+        "layer": 2004,
+        "drift": 2130,
+        "msa": 2226,
+        "speechEnd": 2355
       },
       "beats": [
         {
           "cue": "act",
-          "word": "Act",
+          "word": "3.3.4",
           "wordFrame": 36,
           "kind": "highlight"
         },
         {
           "cue": "tuning",
           "word": "power-aware",
-          "wordFrame": 324,
+          "wordFrame": 276,
           "kind": "highlight"
         },
         {
           "cue": "prefill",
           "word": "prefill",
-          "wordFrame": 594,
+          "wordFrame": 558,
           "kind": "highlight"
         },
         {
           "cue": "wall",
           "word": "wall",
-          "wordFrame": 699,
+          "wordFrame": 645,
           "kind": "highlight"
         },
         {
           "cue": "isolated",
           "word": "isolated",
-          "wordFrame": 822,
+          "wordFrame": 768,
           "kind": "highlight"
         },
         {
           "cue": "micro",
           "word": "Microbenchmarks",
-          "wordFrame": 966,
+          "wordFrame": 924,
           "kind": "highlight"
         },
         {
           "cue": "loops",
           "word": "loops",
-          "wordFrame": 1224,
+          "wordFrame": 1152,
           "kind": "highlight"
         },
         {
           "cue": "fast",
           "word": "fast",
-          "wordFrame": 1278,
+          "wordFrame": 1212,
           "kind": "highlight"
         },
         {
           "cue": "spikes",
           "word": "instantaneous",
-          "wordFrame": 1362,
+          "wordFrame": 1284,
           "kind": "highlight"
         },
         {
           "cue": "slow",
           "word": "slower",
-          "wordFrame": 1488,
+          "wordFrame": 1404,
           "kind": "highlight"
         },
         {
           "cue": "windows",
           "word": "multi-window",
-          "wordFrame": 1656,
+          "wordFrame": 1578,
           "kind": "highlight"
         },
         {
           "cue": "shared",
           "word": "shared",
-          "wordFrame": 1836,
+          "wordFrame": 1746,
           "kind": "highlight"
         },
         {
           "cue": "qkv",
           "word": "QKV",
-          "wordFrame": 1950,
+          "wordFrame": 1842,
           "kind": "highlight"
         },
         {
           "cue": "layer",
           "word": "1",
-          "wordFrame": 2130,
+          "wordFrame": 2004,
           "kind": "number"
         },
         {
           "cue": "drift",
           "word": "progressively",
-          "wordFrame": 2244,
+          "wordFrame": 2130,
           "kind": "highlight"
         },
         {
           "cue": "msa",
           "word": "MSA2",
-          "wordFrame": 2352,
+          "wordFrame": 2226,
           "kind": "number"
         }
       ],
       "captions": [
         [
-          4,
-          102,
-          "欢迎进入上集压轴第七幕，"
+          16,
+          135,
+          "欢迎进入上集压轴先看第 3."
         ],
         [
-          102,
-          334,
-          "先看第 3.3.4 节极为罕见的底层硬件洞见："
+          135,
+          289,
+          "3.4 节极为罕见的底层硬件洞见："
         ],
         [
-          334,
-          480,
+          289,
+          482,
           "功耗感知核函数与流水线优化。"
         ],
         [
-          480,
-          832,
+          482,
+          784,
           "当持续预填充 Prefill 跑满芯片先撞上功耗墙时，"
         ],
         [
-          832,
-          987,
+          784,
+          950,
           "单看孤立算子耗时的老方法彻底失效，延迟不再简单相加！"
         ],
         [
-          987,
-          1110,
+          950,
+          1074,
           "微基准测试揪出了幕后推手："
         ],
         [
-          1110,
-          1251,
+          1074,
+          1184,
           "现代加速卡内部存在双时间尺度功耗控制——"
         ],
         [
-          1251,
-          1454,
+          1184,
+          1369,
           "快速保护环拦截瞬时功耗尖峰，"
         ],
         [
-          1454,
-          1728,
+          1369,
+          1667,
           "慢速自适应环按多窗累积功耗动态调频。"
         ],
         [
-          1728,
-          2168,
+          1667,
+          2042,
           "高功耗的 QKV 与输出投影从第 1 层起就被压频，"
         ],
         [
-          2168,
-          2238,
-          "而中等功耗的 MSA2 与 MoE 分组矩阵乘虽以标称睿频起跑，"
+          2042,
+          2118,
+          "而中等功耗的 MSA2 与 MoE 分"
         ],
         [
-          2238,
-          2510,
+          2118,
+          2196,
+          "组矩阵乘虽以标称睿频起跑，"
+        ],
+        [
+          2196,
+          2355,
           "却因共享芯片频率状态而被逐层拖慢！"
         ]
       ]
@@ -207,170 +212,180 @@
       "kind": "body",
       "title": "等时占位与跨算子功耗外部性",
       "apparatus": "duration-matched-ablation",
-      "frames": 2151,
+      "frames": 2026,
       "stableFrames": [
-        2108
+        1985
       ],
       "cues": {
-        "coupling": 108,
-        "baseline": 234,
-        "projection": 432,
-        "matched": 486,
-        "placeholder": 510,
-        "threshold": 774,
-        "unchanged": 924,
-        "msa": 1008,
-        "moe": 1062,
-        "gain": 1164,
-        "clock": 1296,
-        "skip": 1404,
-        "upstream": 1602,
-        "successors": 1746,
-        "externality": 1974,
-        "speechEnd": 2151
+        "coupling": 102,
+        "baseline": 228,
+        "projection": 414,
+        "matched": 468,
+        "placeholder": 498,
+        "threshold": 732,
+        "unchanged": 888,
+        "msa": 966,
+        "moe": 1020,
+        "gain": 1104,
+        "clock": 1242,
+        "skip": 1338,
+        "upstream": 1524,
+        "successors": 1638,
+        "externality": 1860,
+        "speechEnd": 2026
       },
       "beats": [
         {
           "cue": "coupling",
           "word": "coupling",
-          "wordFrame": 108,
+          "wordFrame": 102,
           "kind": "highlight"
         },
         {
           "cue": "baseline",
           "word": "multi-layer",
-          "wordFrame": 234,
+          "wordFrame": 228,
           "kind": "highlight"
         },
         {
           "cue": "projection",
           "word": "projections",
-          "wordFrame": 432,
+          "wordFrame": 414,
           "kind": "highlight"
         },
         {
           "cue": "matched",
           "word": "duration-matched",
-          "wordFrame": 486,
+          "wordFrame": 468,
           "kind": "highlight"
         },
         {
           "cue": "placeholder",
           "word": "placeholders",
-          "wordFrame": 510,
+          "wordFrame": 498,
           "kind": "highlight"
         },
         {
           "cue": "threshold",
           "word": "power",
-          "wordFrame": 774,
+          "wordFrame": 732,
           "kind": "highlight"
         },
         {
           "cue": "unchanged",
           "word": "unchanged",
-          "wordFrame": 924,
+          "wordFrame": 888,
           "kind": "highlight"
         },
         {
           "cue": "msa",
           "word": "MSA2",
-          "wordFrame": 1008,
+          "wordFrame": 966,
           "kind": "number"
         },
         {
           "cue": "moe",
           "word": "MoE",
-          "wordFrame": 1062,
+          "wordFrame": 1020,
           "kind": "highlight"
         },
         {
           "cue": "gain",
           "word": "10",
-          "wordFrame": 1164,
+          "wordFrame": 1104,
           "kind": "number"
         },
         {
           "cue": "clock",
           "word": "clock",
-          "wordFrame": 1296,
+          "wordFrame": 1242,
           "kind": "highlight"
         },
         {
           "cue": "skip",
           "word": "bypassing",
-          "wordFrame": 1404,
+          "wordFrame": 1338,
           "kind": "highlight"
         },
         {
           "cue": "upstream",
           "word": "upstream",
-          "wordFrame": 1602,
+          "wordFrame": 1524,
           "kind": "highlight"
         },
         {
           "cue": "successors",
           "word": "successors",
-          "wordFrame": 1746,
+          "wordFrame": 1638,
           "kind": "highlight"
         },
         {
           "cue": "externality",
           "word": "externality",
-          "wordFrame": 1974,
+          "wordFrame": 1860,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          16,
-          145,
+          10,
+          136,
           "为了精准隔离这种跨算子耦合，"
         ],
         [
-          145,
-          312,
+          136,
+          294,
           "团队做了一项极具说服力的多层预填充消融实验："
         ],
         [
-          312,
-          490,
+          294,
+          574,
           "把高功耗投影算子替换成时长完全相同、"
         ],
         [
-          490,
-          835,
+          574,
+          787,
           "但张量计算与访存维持在功耗阈值以下的低功耗占位核。"
         ],
         [
-          835,
-          1136,
-          "奇迹发生了——下游那些一行代码都没动的原样 MSA2 与 MoE 算子，"
+          787,
+          966,
+          "奇迹发生了——下游那些一行代码"
         ],
         [
-          1136,
-          1369,
+          966,
+          1075,
+          "都没动的原样 MSA2 与 MoE 算子，"
+        ],
+        [
+          1075,
+          1304,
           "仅凭继承更高的工作时钟频率就凭空提速了约 10%，"
         ],
         [
-          1369,
-          1546,
+          1304,
+          1468,
           "收益甚至超过直接把投影算子整个跳过！"
         ],
         [
-          1546,
-          1692,
+          1468,
+          1590,
           "这说明在功耗墙下，"
         ],
         [
-          1692,
-          2022,
+          1590,
+          1915,
           "每个算子的真实流水成本都带着一项隐形账单："
         ],
         [
-          2022,
-          2151,
-          "经由共享时钟频率传导给后续算子的「跨算子功耗外部性」。"
+          1915,
+          1968,
+          "经由共享时钟频率传导"
+        ],
+        [
+          1968,
+          2026,
+          "给后续算子的「跨算子功耗外部性」。"
         ]
       ]
     },
@@ -379,41 +394,41 @@
       "kind": "question",
       "title": "降频与限核的延迟岔路",
       "apparatus": "latency-fork",
-      "frames": 1545,
+      "frames": 1439,
       "stableFrames": [
-        1529
+        1424
       ],
       "cues": {
-        "wall": 42,
-        "clock": 108,
-        "loss": 276,
+        "wall": 48,
+        "clock": 114,
+        "loss": 288,
         "reflex": 378,
-        "cap": 486,
-        "serial": 612,
-        "boost": 810,
-        "accept": 942,
-        "energy": 1080,
-        "which": 1230,
-        "wins": 1440,
-        "speechEnd": 1545
+        "cap": 462,
+        "serial": 582,
+        "boost": 762,
+        "accept": 852,
+        "energy": 978,
+        "which": 1116,
+        "wins": 1332,
+        "speechEnd": 1439
       },
       "beats": [
         {
           "cue": "wall",
           "word": "power",
-          "wordFrame": 42,
+          "wordFrame": 48,
           "kind": "highlight"
         },
         {
           "cue": "clock",
           "word": "clock",
-          "wordFrame": 108,
+          "wordFrame": 114,
           "kind": "highlight"
         },
         {
           "cue": "loss",
           "word": "10",
-          "wordFrame": 276,
+          "wordFrame": 288,
           "kind": "number"
         },
         {
@@ -425,100 +440,100 @@
         {
           "cue": "cap",
           "word": "cap",
-          "wordFrame": 486,
+          "wordFrame": 462,
           "kind": "highlight"
         },
         {
           "cue": "serial",
           "word": "serialize",
-          "wordFrame": 612,
+          "wordFrame": 582,
           "kind": "highlight"
         },
         {
           "cue": "boost",
           "word": "peak",
-          "wordFrame": 810,
+          "wordFrame": 762,
           "kind": "highlight"
         },
         {
           "cue": "accept",
           "word": "accept",
-          "wordFrame": 942,
+          "wordFrame": 852,
           "kind": "highlight"
         },
         {
           "cue": "energy",
           "word": "cut",
-          "wordFrame": 1080,
+          "wordFrame": 978,
           "kind": "highlight"
         },
         {
           "cue": "which",
           "word": "Which",
-          "wordFrame": 1230,
+          "wordFrame": 1116,
           "kind": "highlight"
         },
         {
           "cue": "wins",
           "word": "actually",
-          "wordFrame": 1440,
+          "wordFrame": 1332,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           4,
-          130,
+          180,
           "既然撞上功耗墙会让高功耗投影压低全芯片频率、"
         ],
         [
-          130,
-          300,
+          180,
+          336,
           "把下游算子拖慢约 10%，"
         ],
         [
-          300,
-          454,
+          336,
+          442,
           "一个看似顺理成章的工程直觉立刻冒了出来："
         ],
         [
-          454,
-          604,
+          442,
+          552,
           "我们是不是应该主动限制活跃计算单元数量，"
         ],
         [
-          604,
-          690,
+          552,
+          642,
           "或者把流水线串行化，"
         ],
         [
-          690,
-          809,
+          642,
+          762,
           "让芯片舒舒服服地留在功耗红线以下、"
         ],
         [
-          809,
-          884,
+          762,
+          820,
           "始终保住最高睿频呢？"
         ],
         [
-          884,
-          1044,
+          820,
+          960,
           "或者反过来顺应硬件自动降频、"
         ],
         [
-          1044,
-          1256,
+          960,
+          1131,
           "转而从算子内部压低单次运算能耗才是正解？"
         ],
         [
-          1256,
-          1368,
+          1131,
+          1242,
           "这两条南辕北辙的路线，"
         ],
         [
-          1368,
-          1545,
+          1242,
+          1439,
           "究竟哪一条才符合物理定律并能在端到端跑得更快呢？"
         ]
       ],
@@ -529,29 +544,29 @@
       "kind": "body",
       "title": "硬件降频与能效调优",
       "apparatus": "cmos-curves-and-energy-budget",
-      "frames": 2399,
+      "frames": 2291,
       "stableFrames": [
-        2358
+        2252
       ],
       "cues": {
         "physics": 54,
-        "dynamic": 132,
-        "exponent": 288,
-        "energy": 414,
-        "accept": 606,
-        "cap": 888,
-        "regression": 1050,
-        "strict": 1182,
-        "tile": 1344,
-        "layout": 1422,
-        "reuse": 1542,
-        "traffic": 1590,
-        "boost": 1818,
-        "latency": 2040,
-        "half": 2118,
-        "validate": 2226,
-        "abba": 2310,
-        "speechEnd": 2399
+        "dynamic": 138,
+        "exponent": 294,
+        "energy": 402,
+        "accept": 594,
+        "cap": 846,
+        "regression": 996,
+        "strict": 1134,
+        "tile": 1272,
+        "layout": 1344,
+        "reuse": 1458,
+        "traffic": 1506,
+        "boost": 1722,
+        "latency": 1932,
+        "half": 2010,
+        "validate": 2118,
+        "abba": 2208,
+        "speechEnd": 2291
       },
       "beats": [
         {
@@ -563,169 +578,179 @@
         {
           "cue": "dynamic",
           "word": "Dynamic",
-          "wordFrame": 132,
+          "wordFrame": 138,
           "kind": "highlight"
         },
         {
           "cue": "exponent",
           "word": "kappa",
-          "wordFrame": 288,
+          "wordFrame": 294,
           "kind": "highlight"
         },
         {
           "cue": "energy",
           "word": "energy",
-          "wordFrame": 414,
+          "wordFrame": 402,
           "kind": "highlight"
         },
         {
           "cue": "accept",
           "word": "Accepting",
-          "wordFrame": 606,
+          "wordFrame": 594,
           "kind": "highlight"
         },
         {
           "cue": "cap",
           "word": "caps",
-          "wordFrame": 888,
+          "wordFrame": 846,
           "kind": "highlight"
         },
         {
           "cue": "regression",
           "word": "60",
-          "wordFrame": 1050,
+          "wordFrame": 996,
           "kind": "number"
         },
         {
           "cue": "strict",
           "word": "strict",
-          "wordFrame": 1182,
+          "wordFrame": 1134,
           "kind": "highlight"
         },
         {
           "cue": "tile",
           "word": "tile",
-          "wordFrame": 1344,
+          "wordFrame": 1272,
           "kind": "highlight"
         },
         {
           "cue": "layout",
           "word": "layout",
-          "wordFrame": 1422,
+          "wordFrame": 1344,
           "kind": "highlight"
         },
         {
           "cue": "reuse",
           "word": "reuse",
-          "wordFrame": 1542,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "traffic",
           "word": "off-chip",
-          "wordFrame": 1590,
+          "wordFrame": 1506,
           "kind": "highlight"
         },
         {
           "cue": "boost",
           "word": "boosts",
-          "wordFrame": 1818,
+          "wordFrame": 1722,
           "kind": "highlight"
         },
         {
           "cue": "latency",
           "word": "6",
-          "wordFrame": 2040,
+          "wordFrame": 1932,
           "kind": "number"
         },
         {
           "cue": "half",
           "word": "half",
-          "wordFrame": 2118,
+          "wordFrame": 2010,
           "kind": "highlight"
         },
         {
           "cue": "validate",
           "word": "validated",
-          "wordFrame": 2226,
+          "wordFrame": 2118,
           "kind": "highlight"
         },
         {
           "cue": "abba",
           "word": "ABBA",
-          "wordFrame": 2310,
+          "wordFrame": 2208,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          10,
-          154,
+          4,
+          160,
           "半导体物理公式一锤定音！"
         ],
         [
-          154,
-          399,
+          160,
+          392,
           "动态功耗满足 P_dyn ∝ f_clk^κ（有效指数 κ > 2），"
         ],
         [
-          399,
-          620,
-          "因此每次运算能耗按 E_op ∝ P_dyn / f_clk ∝ f_clk^{κ-1} 随降频超线性陡降！"
+          392,
+          510,
+          "因此每次运算能耗按 E_op ∝ P_dyn / f_"
         ],
         [
-          620,
-          825,
+          510,
+          614,
+          "clk ∝ f_clk^{κ-1} 随降频超线性陡降！"
+        ],
+        [
+          614,
+          793,
           "顺应硬件自动降频才是最高效的省电之道；"
         ],
         [
-          825,
-          978,
+          793,
+          918,
           "反观主动限核或串行化，"
         ],
         [
-          978,
-          1163,
+          918,
+          1113,
           "竟把受限核自身拖慢了惊人的 60%–150%，"
         ],
         [
-          1163,
-          1267,
+          1113,
+          1212,
           "空闲气泡损算力远超下游所获，实测全是严格负优化！"
         ],
         [
-          1267,
-          1435,
+          1212,
+          1344,
           "真正的赢法是能效优先调优：固定算术量，靠瓦片排序、"
         ],
         [
-          1435,
-          1754,
-          "数据布局变换与协同复用砍掉注意力 O 投影的片外访存与能耗，"
+          1344,
+          1458,
+          "数据布局变换与协同复"
         ],
         [
-          1754,
-          1923,
+          1458,
+          1672,
+          "用砍掉注意力 O 投影的片外访存与能耗，"
+        ],
+        [
+          1672,
+          1818,
           "把功耗预算让渡给下游提频，"
         ],
         [
-          1923,
-          2101,
+          1818,
+          1991,
           "硬生生把多层预填充延迟压低近 6%，"
         ],
         [
-          2101,
-          2236,
+          1991,
+          2138,
           "且过半收益来自更快的下游算子！"
         ],
         [
-          2236,
-          2310,
+          2138,
+          2166,
           "同时通信居关键路径时主动收紧并发计算流，"
         ],
         [
-          2310,
-          2399,
+          2166,
+          2291,
           "并用 ABBA 交替顺序端到端测频评测！"
         ]
       ]
@@ -735,33 +760,33 @@
       "kind": "body",
       "title": "持久巨核的工作组交接",
       "apparatus": "persistent-kernel-relay",
-      "frames": 2052,
+      "frames": 2083,
       "stableFrames": [
-        1987
+        2017
       ],
       "cues": {
         "decode": 90,
-        "batch": 126,
-        "mega": 306,
-        "tp": 366,
+        "batch": 114,
+        "mega": 300,
+        "tp": 360,
         "pair": 540,
-        "attn": 648,
-        "moe": 726,
-        "group": 780,
-        "consumer": 906,
-        "producer": 1014,
-        "weights": 1068,
-        "kv": 1122,
-        "ring": 1230,
-        "layers": 1266,
-        "kernels": 1368,
-        "index": 1494,
-        "early": 1644,
-        "relay": 1710,
-        "next": 1836,
-        "graphs": 1908,
-        "sync": 1980,
-        "speechEnd": 2052
+        "attn": 654,
+        "moe": 720,
+        "group": 786,
+        "consumer": 918,
+        "producer": 1026,
+        "weights": 1080,
+        "kv": 1134,
+        "ring": 1260,
+        "layers": 1284,
+        "kernels": 1374,
+        "index": 1524,
+        "early": 1674,
+        "relay": 1746,
+        "next": 1860,
+        "graphs": 1938,
+        "sync": 2004,
+        "speechEnd": 2083
       },
       "beats": [
         {
@@ -773,19 +798,19 @@
         {
           "cue": "batch",
           "word": "B",
-          "wordFrame": 126,
+          "wordFrame": 114,
           "kind": "number"
         },
         {
           "cue": "mega",
           "word": "Fast",
-          "wordFrame": 306,
+          "wordFrame": 300,
           "kind": "highlight"
         },
         {
           "cue": "tp",
           "word": "8-way",
-          "wordFrame": 366,
+          "wordFrame": 360,
           "kind": "number"
         },
         {
@@ -797,164 +822,164 @@
         {
           "cue": "attn",
           "word": "attention-side",
-          "wordFrame": 648,
+          "wordFrame": 654,
           "kind": "highlight"
         },
         {
           "cue": "moe",
           "word": "MoE-side",
-          "wordFrame": 726,
+          "wordFrame": 720,
           "kind": "highlight"
         },
         {
           "cue": "group",
           "word": "one",
-          "wordFrame": 780,
+          "wordFrame": 786,
           "kind": "highlight"
         },
         {
           "cue": "consumer",
           "word": "consumer",
-          "wordFrame": 906,
+          "wordFrame": 918,
           "kind": "highlight"
         },
         {
           "cue": "producer",
           "word": "producer",
-          "wordFrame": 1014,
+          "wordFrame": 1026,
           "kind": "highlight"
         },
         {
           "cue": "weights",
           "word": "streaming",
-          "wordFrame": 1068,
+          "wordFrame": 1080,
           "kind": "highlight"
         },
         {
           "cue": "kv",
           "word": "KV",
-          "wordFrame": 1122,
+          "wordFrame": 1134,
           "kind": "highlight"
         },
         {
           "cue": "ring",
           "word": "barrier",
-          "wordFrame": 1230,
+          "wordFrame": 1260,
           "kind": "highlight"
         },
         {
           "cue": "layers",
           "word": "Across",
-          "wordFrame": 1266,
+          "wordFrame": 1284,
           "kind": "number"
         },
         {
           "cue": "kernels",
           "word": "136",
-          "wordFrame": 1368,
+          "wordFrame": 1374,
           "kind": "number"
         },
         {
           "cue": "index",
           "word": "137",
-          "wordFrame": 1494,
+          "wordFrame": 1524,
           "kind": "number"
         },
         {
           "cue": "early",
           "word": "early-dependent",
-          "wordFrame": 1644,
+          "wordFrame": 1674,
           "kind": "highlight"
         },
         {
           "cue": "relay",
           "word": "handing",
-          "wordFrame": 1710,
+          "wordFrame": 1746,
           "kind": "highlight"
         },
         {
           "cue": "next",
           "word": "successor",
-          "wordFrame": 1836,
+          "wordFrame": 1860,
           "kind": "highlight"
         },
         {
           "cue": "graphs",
           "word": "two",
-          "wordFrame": 1908,
+          "wordFrame": 1938,
           "kind": "highlight"
         },
         {
           "cue": "sync",
           "word": "zero",
-          "wordFrame": 1980,
+          "wordFrame": 2004,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           4,
-          132,
+          108,
           "攻克了高吞吐预填充与批量解码后，"
         ],
         [
-          132,
-          174,
-          "第 3.3.5 节转向交互式智能体"
+          108,
+          258,
+          "第 3.3.5 节转向交互式智"
         ],
         [
-          174,
-          270,
-          "渴求的极限低延迟小批解码（如单请求 B = 1），"
+          258,
+          300,
+          "能体渴求的极限低延迟小批解码（如单请求 B = 1），"
         ],
         [
-          270,
-          351,
+          300,
+          348,
           "祭出终极引擎 Fast MegaEngine。"
         ],
         [
-          351,
-          658,
+          348,
+          664,
           "它在 8 路张量并行上把每层拆成恰好 2 个持久巨核——"
         ],
         [
-          658,
-          870,
+          664,
+          876,
           "注意力侧与 MoE 侧，每计算单元常驻 1 个工作组，"
         ],
         [
-          870,
-          1011,
+          876,
+          1021,
           "内部分裂为驱动矩阵乘加的消费者线程组，"
         ],
         [
-          1011,
-          1122,
+          1021,
+          1134,
           "以及经异步块拷贝把权重页"
         ],
         [
-          1122,
-          1283,
+          1134,
+          1301,
           "与 KV 行送入栅栏环并搬运跨卡记录的生产者线程组。"
         ],
         [
-          1283,
-          1613,
+          1301,
+          1645,
           "68 层串成 136 个持久巨核（索引卡为 137 个），"
         ],
         [
-          1613,
-          1800,
-          "采用早启动依赖链让先完工工作组"
+          1645,
+          1746,
+          "采用早启动依赖链让先完工工作组不等整核排空即"
         ],
         [
-          1800,
-          1879,
-          "不等整核排空即把计算单元移交下一核，"
+          1746,
+          1906,
+          "把计算单元移交下一核，"
         ],
         [
-          1879,
-          2052,
+          1906,
+          2083,
           "整步化作 2 个捕获执行图零主机同步重放！"
         ]
       ]
@@ -964,188 +989,203 @@
       "kind": "body",
       "title": "16B 纪元记录与核内归约",
       "apparatus": "peer-mapped-record",
-      "frames": 1935,
+      "frames": 1925,
       "stableFrames": [
-        1875
+        1865
       ],
       "cues": {
-        "chain": 102,
-        "ar": 300,
-        "output": 396,
-        "scatter": 564,
-        "gather": 612,
-        "barrier": 774,
-        "collective": 846,
-        "sender": 894,
-        "record": 960,
-        "epoch": 1026,
-        "push": 1092,
-        "arena": 1212,
-        "receive": 1338,
-        "poll": 1398,
-        "tag": 1464,
-        "atomic": 1608,
-        "norm": 1770,
-        "speechEnd": 1935
+        "chain": 120,
+        "ar": 324,
+        "output": 414,
+        "scatter": 582,
+        "gather": 630,
+        "barrier": 780,
+        "collective": 852,
+        "sender": 936,
+        "record": 978,
+        "epoch": 1032,
+        "push": 1098,
+        "arena": 1218,
+        "receive": 1314,
+        "poll": 1410,
+        "tag": 1470,
+        "atomic": 1620,
+        "norm": 1776,
+        "speechEnd": 1925
       },
       "beats": [
         {
           "cue": "chain",
           "word": "chain",
-          "wordFrame": 102,
+          "wordFrame": 120,
           "kind": "highlight"
         },
         {
           "cue": "ar",
           "word": "all-reduce",
-          "wordFrame": 300,
+          "wordFrame": 324,
           "kind": "highlight"
         },
         {
           "cue": "output",
           "word": "Output",
-          "wordFrame": 396,
+          "wordFrame": 414,
           "kind": "highlight"
         },
         {
           "cue": "scatter",
           "word": "reduce-scatter",
-          "wordFrame": 564,
+          "wordFrame": 582,
           "kind": "highlight"
         },
         {
           "cue": "gather",
           "word": "all-gather",
-          "wordFrame": 612,
+          "wordFrame": 630,
           "kind": "highlight"
         },
         {
           "cue": "barrier",
           "word": "grid",
-          "wordFrame": 774,
+          "wordFrame": 780,
           "kind": "highlight"
         },
         {
           "cue": "collective",
           "word": "collective",
-          "wordFrame": 846,
+          "wordFrame": 852,
           "kind": "highlight"
         },
         {
           "cue": "sender",
           "word": "Senders",
-          "wordFrame": 894,
+          "wordFrame": 936,
           "kind": "highlight"
         },
         {
           "cue": "record",
           "word": "16-byte",
-          "wordFrame": 960,
+          "wordFrame": 978,
           "kind": "number"
         },
         {
           "cue": "epoch",
           "word": "epoch-tagged",
-          "wordFrame": 1026,
+          "wordFrame": 1032,
           "kind": "highlight"
         },
         {
           "cue": "push",
           "word": "directly",
-          "wordFrame": 1092,
+          "wordFrame": 1098,
           "kind": "highlight"
         },
         {
           "cue": "arena",
           "word": "peer-mapped",
-          "wordFrame": 1212,
+          "wordFrame": 1218,
           "kind": "highlight"
         },
         {
           "cue": "receive",
           "word": "Receiving",
-          "wordFrame": 1338,
+          "wordFrame": 1314,
           "kind": "highlight"
         },
         {
           "cue": "poll",
           "word": "poll",
-          "wordFrame": 1398,
+          "wordFrame": 1410,
           "kind": "highlight"
         },
         {
           "cue": "tag",
           "word": "tags",
-          "wordFrame": 1464,
+          "wordFrame": 1470,
           "kind": "highlight"
         },
         {
           "cue": "atomic",
           "word": "single-copy-atomic",
-          "wordFrame": 1608,
+          "wordFrame": 1620,
           "kind": "highlight"
         },
         {
           "cue": "norm",
           "word": "normalization",
-          "wordFrame": 1770,
+          "wordFrame": 1776,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           4,
-          189,
+          209,
           "为了让 136 个巨核链丝毫不被通信启动开销打断，"
         ],
         [
-          189,
-          252,
+          209,
+          288,
           "Fast MegaEngine 干脆"
         ],
         [
-          252,
-          415,
-          "把整个张量并行 All-Reduce 彻底融化进了巨核指令流内部！"
+          288,
+          366,
+          "把整个张量并行 All-"
         ],
         [
-          415,
-          564,
-          "注意力输出投影与 MoE 输出的 All-Reduce 都分解为"
+          366,
+          433,
+          "Reduce 彻底融化进了巨核指令流内部！"
         ],
         [
-          564,
-          731,
-          "各卡自有切片上的 Reduce-Scatter 与 All-Gather，"
+          433,
+          552,
+          "注意力输出投影与 MoE 输出的 All"
         ],
         [
-          731,
-          911,
-          "零全局网格栅栏、零外部集合通信库。"
+          552,
+          739,
+          "-Reduce 都分解为各卡自有切片上"
         ],
         [
-          911,
-          960,
-          "发送卡直接向目标卡映射进全网地址空间的对等内存区 arena 推送"
+          739,
+          816,
+          "的 Reduce-Scatter 与 All-Gather，零全局网格栅栏、"
         ],
         [
-          960,
-          1324,
-          "精巧的 16 字节带纪元标记记录 epoch-tagged record；"
+          816,
+          914,
+          "零外部集合通信库。"
         ],
         [
-          1324,
-          1488,
+          914,
+          1242,
+          "发送卡直接向目标卡映射进全网地址空间的"
+        ],
+        [
+          1242,
+          1281,
+          "对等内存区 arena 推送精巧的 16 字节带纪"
+        ],
+        [
+          1281,
+          1339,
+          "元标记记录 epoch-tagged record；"
+        ],
+        [
+          1339,
+          1518,
           "接收端工作组仅轮询所需标签，"
         ],
         [
-          1488,
-          1706,
+          1518,
+          1720,
           "用单条单拷贝原子加载指令同步取回数据与标签，"
         ],
         [
-          1706,
-          1935,
+          1720,
+          1925,
           "下一层归一化随即就地拼回输入！"
         ]
       ]
@@ -1155,32 +1195,32 @@
       "kind": "body",
       "title": "Rank 0 提前推送索引",
       "apparatus": "fig13-two-rank-timeline",
-      "frames": 2346,
+      "frames": 2481,
       "stableFrames": [
-        2328
+        2462
       ],
       "cues": {
         "fig": 18,
-        "batch": 252,
-        "index": 486,
-        "main": 570,
-        "heads": 666,
-        "layers": 864,
-        "cache": 978,
-        "inside": 1098,
-        "residual": 1236,
-        "ring": 1344,
-        "scores": 1392,
-        "top": 1560,
-        "idle": 1650,
-        "push": 1812,
-        "block": 1836,
-        "producer": 2016,
-        "prefetch": 2040,
-        "tokens": 2082,
-        "consumer": 2226,
-        "norm": 2256,
-        "speechEnd": 2346
+        "batch": 270,
+        "index": 516,
+        "main": 588,
+        "heads": 690,
+        "layers": 894,
+        "cache": 1038,
+        "inside": 1116,
+        "residual": 1308,
+        "ring": 1404,
+        "scores": 1458,
+        "top": 1638,
+        "idle": 1740,
+        "push": 1920,
+        "block": 1938,
+        "producer": 2124,
+        "prefetch": 2154,
+        "tokens": 2208,
+        "consumer": 2346,
+        "norm": 2376,
+        "speechEnd": 2481
       },
       "beats": [
         {
@@ -1192,183 +1232,193 @@
         {
           "cue": "batch",
           "word": "1",
-          "wordFrame": 252,
+          "wordFrame": 270,
           "kind": "number"
         },
         {
           "cue": "index",
           "word": "Index",
-          "wordFrame": 486,
+          "wordFrame": 516,
           "kind": "highlight"
         },
         {
           "cue": "main",
           "word": "Ranks",
-          "wordFrame": 570,
+          "wordFrame": 588,
           "kind": "highlight"
         },
         {
           "cue": "heads",
           "word": "128",
-          "wordFrame": 666,
+          "wordFrame": 690,
           "kind": "number"
         },
         {
           "cue": "layers",
           "word": "68",
-          "wordFrame": 864,
+          "wordFrame": 894,
           "kind": "number"
         },
         {
           "cue": "cache",
           "word": "compressed",
-          "wordFrame": 978,
+          "wordFrame": 1038,
           "kind": "highlight"
         },
         {
           "cue": "inside",
           "word": "Inside",
-          "wordFrame": 1098,
+          "wordFrame": 1116,
           "kind": "highlight"
         },
         {
           "cue": "residual",
           "word": "x",
-          "wordFrame": 1236,
+          "wordFrame": 1308,
           "kind": "highlight"
         },
         {
           "cue": "ring",
           "word": "three-slot",
-          "wordFrame": 1344,
+          "wordFrame": 1404,
           "kind": "highlight"
         },
         {
           "cue": "scores",
           "word": "scores",
-          "wordFrame": 1392,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "top",
           "word": "top-128",
-          "wordFrame": 1560,
+          "wordFrame": 1638,
           "kind": "number"
         },
         {
           "cue": "idle",
           "word": "idle",
-          "wordFrame": 1650,
+          "wordFrame": 1740,
           "kind": "highlight"
         },
         {
           "cue": "push",
           "word": "pushes",
-          "wordFrame": 1812,
+          "wordFrame": 1920,
           "kind": "highlight"
         },
         {
           "cue": "block",
           "word": "block",
-          "wordFrame": 1836,
+          "wordFrame": 1938,
           "kind": "highlight"
         },
         {
           "cue": "producer",
           "word": "producers",
-          "wordFrame": 2016,
+          "wordFrame": 2124,
           "kind": "highlight"
         },
         {
           "cue": "prefetch",
           "word": "prefetch",
-          "wordFrame": 2040,
+          "wordFrame": 2154,
           "kind": "highlight"
         },
         {
           "cue": "tokens",
           "word": "2",
-          "wordFrame": 2082,
+          "wordFrame": 2208,
           "kind": "number"
         },
         {
           "cue": "consumer",
           "word": "consumers",
-          "wordFrame": 2226,
+          "wordFrame": 2346,
           "kind": "highlight"
         },
         {
           "cue": "norm",
           "word": "normalize",
-          "wordFrame": 2256,
+          "wordFrame": 2376,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           16,
-          280,
+          306,
           "看图 13 的 B = 1 解码时间轴，"
         ],
         [
-          280,
-          552,
-          "Fast MegaEngine 还将 8 卡里的 Rank 0 专职设为独立索引卡，"
+          306,
+          462,
+          "Fast MegaEngine 还将 8 卡里"
         ],
         [
-          552,
-          570,
+          462,
+          574,
+          "的 Rank 0 专职设为独立索引卡，"
+        ],
+        [
+          574,
+          588,
           "把 MSA2 的 2 层前瞻发挥到极致！"
         ],
         [
-          570,
-          831,
+          588,
+          859,
           "Rank 0 独占全部 68 层索引投影与压缩索引缓存，"
         ],
         [
-          831,
-          1084,
+          859,
+          1139,
           "Ranks 1 至 7 共同分担主分支 128 个查询头。"
         ],
         [
-          1084,
-          1189,
+          1139,
+          1250,
           "在第 n 层巨核内，"
         ],
         [
-          1189,
-          1411,
-          "Rank 0 从三槽残差环读入已定型的 x'_{n-1} 抢先"
+          1250,
+          1477,
+          "Rank 0 从三槽残差环读入已定型的 x'_"
         ],
         [
-          1411,
-          1517,
-          "算完第 n+1 层索引，"
+          1477,
+          1592,
+          "{n-1} 抢先算完第 n+1 层索引，"
         ],
         [
-          1517,
-          1597,
+          1592,
+          1680,
           "再借用无路由专家活干的"
         ],
         [
-          1597,
-          1804,
+          1680,
+          1909,
           "空闲 MoE 工作组跑完精确 Top-128 选块，"
         ],
         [
-          1804,
-          1944,
+          1909,
+          2063,
           "直接把块号推入 Ranks 1 至 7 第 n+1 层的内存区！"
         ],
         [
-          1944,
-          2052,
+          2063,
+          2154,
           "主干第 n+1 层注意力刚启动，生产者见块号早已就位，"
         ],
         [
-          2052,
-          2346,
-          "趁消费者归一化与投影的空档即把全部 2,048 个召回词元预取到位！"
+          2154,
+          2285,
+          "趁消费者归一化与投影的空档即"
+        ],
+        [
+          2285,
+          2481,
+          "把全部 2,048 个召回词元预取到位！"
         ]
       ]
     },
@@ -1377,96 +1427,96 @@
       "kind": "body",
       "title": "68 层骨干与 WSD 调度",
       "apparatus": "corpus-backbone-wsd",
-      "frames": 2632,
+      "frames": 2616,
       "stableFrames": [
-        2610
+        2594
       ],
       "cues": {
-        "section": 90,
-        "blueprint": 234,
-        "corpus": 306,
-        "web": 360,
-        "books": 402,
-        "papers": 432,
-        "pdf": 462,
-        "code": 522,
-        "video": 570,
+        "section": 96,
+        "blueprint": 246,
+        "corpus": 312,
+        "web": 366,
+        "books": 408,
+        "papers": 438,
+        "pdf": 480,
+        "code": 528,
+        "video": 552,
         "ocr": 600,
         "gui": 642,
         "visual": 708,
-        "day": 768,
-        "backbone": 852,
-        "hidden": 936,
-        "layers": 1050,
+        "day": 774,
+        "backbone": 858,
+        "hidden": 954,
+        "layers": 1056,
         "dense": 1164,
-        "moe": 1200,
+        "moe": 1212,
         "experts": 1320,
         "top": 1380,
-        "shared": 1494,
+        "shared": 1488,
         "size": 1554,
-        "msa": 1674,
-        "norm": 1812,
-        "decay": 1878,
-        "wsd": 2112,
-        "peak": 2196,
-        "transfer": 2394,
-        "vit": 2466,
-        "context": 2532,
-        "speechEnd": 2632
+        "msa": 1668,
+        "norm": 1806,
+        "decay": 1896,
+        "wsd": 2100,
+        "peak": 2172,
+        "transfer": 2382,
+        "vit": 2454,
+        "context": 2520,
+        "speechEnd": 2616
       },
       "beats": [
         {
           "cue": "section",
           "word": "Section",
-          "wordFrame": 90,
+          "wordFrame": 96,
           "kind": "highlight"
         },
         {
           "cue": "blueprint",
           "word": "blueprint",
-          "wordFrame": 234,
+          "wordFrame": 246,
           "kind": "highlight"
         },
         {
           "cue": "corpus",
           "word": "corpus",
-          "wordFrame": 306,
+          "wordFrame": 312,
           "kind": "highlight"
         },
         {
           "cue": "web",
           "word": "web",
-          "wordFrame": 360,
+          "wordFrame": 366,
           "kind": "highlight"
         },
         {
           "cue": "books",
           "word": "books",
-          "wordFrame": 402,
+          "wordFrame": 408,
           "kind": "highlight"
         },
         {
           "cue": "papers",
           "word": "papers",
-          "wordFrame": 432,
+          "wordFrame": 438,
           "kind": "highlight"
         },
         {
           "cue": "pdf",
           "word": "PDFs",
-          "wordFrame": 462,
+          "wordFrame": 480,
           "kind": "highlight"
         },
         {
           "cue": "code",
           "word": "code",
-          "wordFrame": 522,
+          "wordFrame": 528,
           "kind": "highlight"
         },
         {
           "cue": "video",
           "word": "video",
-          "wordFrame": 570,
+          "wordFrame": 552,
           "kind": "highlight"
         },
         {
@@ -1490,25 +1540,25 @@
         {
           "cue": "day",
           "word": "day",
-          "wordFrame": 768,
+          "wordFrame": 774,
           "kind": "highlight"
         },
         {
           "cue": "backbone",
           "word": "backbone",
-          "wordFrame": 852,
+          "wordFrame": 858,
           "kind": "highlight"
         },
         {
           "cue": "hidden",
           "word": "7",
-          "wordFrame": 936,
+          "wordFrame": 954,
           "kind": "number"
         },
         {
           "cue": "layers",
           "word": "68",
-          "wordFrame": 1050,
+          "wordFrame": 1056,
           "kind": "number"
         },
         {
@@ -1520,7 +1570,7 @@
         {
           "cue": "moe",
           "word": "64",
-          "wordFrame": 1200,
+          "wordFrame": 1212,
           "kind": "number"
         },
         {
@@ -1538,7 +1588,7 @@
         {
           "cue": "shared",
           "word": "shared",
-          "wordFrame": 1494,
+          "wordFrame": 1488,
           "kind": "highlight"
         },
         {
@@ -1550,90 +1600,95 @@
         {
           "cue": "msa",
           "word": "MSA2",
-          "wordFrame": 1674,
+          "wordFrame": 1668,
           "kind": "number"
         },
         {
           "cue": "norm",
           "word": "zero-centered",
-          "wordFrame": 1812,
+          "wordFrame": 1806,
           "kind": "highlight"
         },
         {
           "cue": "decay",
           "word": "0.1",
-          "wordFrame": 1878,
+          "wordFrame": 1896,
           "kind": "number"
         },
         {
           "cue": "wsd",
           "word": "WSD",
-          "wordFrame": 2112,
+          "wordFrame": 2100,
           "kind": "highlight"
         },
         {
           "cue": "peak",
           "word": "2",
-          "wordFrame": 2196,
+          "wordFrame": 2172,
           "kind": "number"
         },
         {
           "cue": "transfer",
           "word": "CoCa-VLM",
-          "wordFrame": 2394,
+          "wordFrame": 2382,
           "kind": "highlight"
         },
         {
           "cue": "vit",
           "word": "one-tenth",
-          "wordFrame": 2466,
+          "wordFrame": 2454,
           "kind": "highlight"
         },
         {
           "cue": "context",
           "word": "24K",
-          "wordFrame": 2532,
+          "wordFrame": 2520,
           "kind": "number"
         }
       ],
       "captions": [
         [
-          10,
-          101,
+          16,
+          106,
           "看完底层基础设施，"
         ],
         [
-          101,
-          283,
-          "我们翻开第 4 章预训练核对整座 2.74T 模型的完整规格与配方。"
+          106,
+          246,
+          "我们翻开第 4 章预训练核"
         ],
         [
-          283,
-          533,
+          246,
+          291,
+          "对整座 2.74T 模型的完整规格与配方。"
+        ],
+        [
+          291,
+          528,
           "预训练语料自第一天起融合网页、书籍、学术文献、PDF、"
         ],
         [
-          533,
-          762,
+          528,
+          768,
           "代码、视频及 OCR、定位、GUI 交互与视觉编程数据，"
         ],
         [
-          762,
-          824,
+          768,
+          836,
           "配以图像感知过滤去重与质量打分。"
         ],
         [
-          824,
-          1044,
+          836,
+          1052,
           "主干精确规格为隐藏维 7,168、"
         ],
         [
-          1044,
-          1303,
+          1052,
+          1306,
           "共 68 层（4 层稠密加 64 层 MoE），"
         ],
         [
-          1303,
+          1306,
           1320,
           "全层 MSA2（前 2 层无前瞻），"
         ],
@@ -1644,32 +1699,32 @@
         ],
         [
           1536,
-          1761,
+          1722,
           "中间维 5,120。"
         ],
         [
-          1761,
-          1878,
+          1722,
+          1909,
           "优化采用零中心 RMSNorm、"
         ],
         [
-          1878,
-          2087,
+          1909,
+          2075,
           "给 QK-Norm 同施 0.1 权重衰减、"
         ],
         [
-          2087,
-          2308,
+          2075,
+          2291,
           "WSD 调度（峰值 LR 2 × 10⁻⁵），"
         ],
         [
-          2308,
-          2520,
+          2291,
+          2508,
           "CoCa 到 VLM 迁移 ViT 权重并以 0.1× 主干学习率"
         ],
         [
-          2520,
-          2632,
+          2508,
+          2616,
           "在 24K 上下文稀疏起步！"
         ]
       ]
@@ -1679,43 +1734,43 @@
       "kind": "body",
       "title": "轨迹精炼、环境与推理力度",
       "apparatus": "trajectory-turns-and-environments",
-      "frames": 2540,
+      "frames": 2572,
       "stableFrames": [
-        2495
+        2526
       ],
       "cues": {
         "inject": 108,
         "trace": 198,
-        "bridge": 288,
-        "filter": 504,
-        "dedup": 600,
-        "clean": 684,
-        "turn": 780,
-        "rewrite": 834,
-        "mask": 912,
-        "env": 1014,
-        "task": 1164,
-        "file": 1182,
-        "os": 1248,
-        "verticals": 1326,
-        "coding": 1356,
-        "cowork": 1410,
-        "cua": 1452,
-        "design": 1536,
-        "rsi": 1566,
-        "cyber": 1680,
-        "expert": 1752,
+        "bridge": 294,
+        "filter": 510,
+        "dedup": 606,
+        "clean": 702,
+        "turn": 774,
+        "rewrite": 852,
+        "mask": 930,
+        "env": 1062,
+        "task": 1176,
+        "file": 1200,
+        "os": 1272,
+        "verticals": 1344,
+        "coding": 1374,
+        "cowork": 1434,
+        "cua": 1482,
+        "design": 1560,
+        "rsi": 1596,
+        "cyber": 1710,
+        "expert": 1788,
         "harness": 1938,
         "claude": 2010,
-        "codex": 2046,
+        "codex": 2058,
         "open": 2106,
-        "pi": 2154,
-        "buddy": 2172,
-        "native": 2244,
-        "efforts": 2334,
-        "low": 2454,
-        "max": 2490,
-        "speechEnd": 2540
+        "pi": 2142,
+        "buddy": 2184,
+        "native": 2262,
+        "efforts": 2364,
+        "low": 2460,
+        "max": 2508,
+        "speechEnd": 2572
       },
       "beats": [
         {
@@ -1733,115 +1788,115 @@
         {
           "cue": "bridge",
           "word": "bridge",
-          "wordFrame": 288,
+          "wordFrame": 294,
           "kind": "highlight"
         },
         {
           "cue": "filter",
           "word": "filtering",
-          "wordFrame": 504,
+          "wordFrame": 510,
           "kind": "highlight"
         },
         {
           "cue": "dedup",
           "word": "deduplication",
-          "wordFrame": 600,
+          "wordFrame": 606,
           "kind": "highlight"
         },
         {
           "cue": "clean",
           "word": "decontamination",
-          "wordFrame": 684,
+          "wordFrame": 702,
           "kind": "highlight"
         },
         {
           "cue": "turn",
           "word": "turn-level",
-          "wordFrame": 780,
+          "wordFrame": 774,
           "kind": "highlight"
         },
         {
           "cue": "rewrite",
           "word": "rewrites",
-          "wordFrame": 834,
+          "wordFrame": 852,
           "kind": "highlight"
         },
         {
           "cue": "mask",
           "word": "masks",
-          "wordFrame": 912,
+          "wordFrame": 930,
           "kind": "highlight"
         },
         {
           "cue": "env",
           "word": "Executable",
-          "wordFrame": 1014,
+          "wordFrame": 1062,
           "kind": "highlight"
         },
         {
           "cue": "task",
           "word": "task",
-          "wordFrame": 1164,
+          "wordFrame": 1176,
           "kind": "highlight"
         },
         {
           "cue": "file",
           "word": "file",
-          "wordFrame": 1182,
+          "wordFrame": 1200,
           "kind": "highlight"
         },
         {
           "cue": "os",
           "word": "OS",
-          "wordFrame": 1248,
+          "wordFrame": 1272,
           "kind": "highlight"
         },
         {
           "cue": "verticals",
           "word": "verticals",
-          "wordFrame": 1326,
+          "wordFrame": 1344,
           "kind": "highlight"
         },
         {
           "cue": "coding",
           "word": "Coding",
-          "wordFrame": 1356,
+          "wordFrame": 1374,
           "kind": "highlight"
         },
         {
           "cue": "cowork",
           "word": "Cowork",
-          "wordFrame": 1410,
+          "wordFrame": 1434,
           "kind": "highlight"
         },
         {
           "cue": "cua",
           "word": "Computer-Use",
-          "wordFrame": 1452,
+          "wordFrame": 1482,
           "kind": "highlight"
         },
         {
           "cue": "design",
           "word": "Design",
-          "wordFrame": 1536,
+          "wordFrame": 1560,
           "kind": "highlight"
         },
         {
           "cue": "rsi",
           "word": "Recursive",
-          "wordFrame": 1566,
+          "wordFrame": 1596,
           "kind": "highlight"
         },
         {
           "cue": "cyber",
           "word": "Cyber",
-          "wordFrame": 1680,
+          "wordFrame": 1710,
           "kind": "highlight"
         },
         {
           "cue": "expert",
           "word": "multi-hundred-turn",
-          "wordFrame": 1752,
+          "wordFrame": 1788,
           "kind": "highlight"
         },
         {
@@ -1859,7 +1914,7 @@
         {
           "cue": "codex",
           "word": "Codex",
-          "wordFrame": 2046,
+          "wordFrame": 2058,
           "kind": "highlight"
         },
         {
@@ -1871,110 +1926,120 @@
         {
           "cue": "pi",
           "word": "Pi",
-          "wordFrame": 2154,
+          "wordFrame": 2142,
           "kind": "highlight"
         },
         {
           "cue": "buddy",
           "word": "WorkBuddy",
-          "wordFrame": 2172,
+          "wordFrame": 2184,
           "kind": "highlight"
         },
         {
           "cue": "native",
           "word": "MiniMax",
-          "wordFrame": 2244,
+          "wordFrame": 2262,
           "kind": "highlight"
         },
         {
           "cue": "efforts",
           "word": "five",
-          "wordFrame": 2334,
+          "wordFrame": 2364,
           "kind": "highlight"
         },
         {
           "cue": "low",
           "word": "low",
-          "wordFrame": 2454,
+          "wordFrame": 2460,
           "kind": "highlight"
         },
         {
           "cue": "max",
           "word": "max",
-          "wordFrame": 2490,
+          "wordFrame": 2508,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          4,
+          10,
           30,
           "预训练筑牢基座后，"
         ],
         [
           30,
-          264,
+          287,
           "第 5.1 节中训数据引擎大规模注入智能体轨迹，"
         ],
         [
-          264,
-          420,
+          287,
+          431,
           "平滑桥接预训练与后训练分布。"
         ],
         [
-          420,
-          654,
+          431,
+          664,
           "每条轨迹均经敏感低质过滤、精确模糊去重、"
         ],
         [
-          654,
-          822,
+          664,
+          852,
           "评测去污染以及精细的轨迹级与回合级精炼——"
         ],
         [
-          822,
-          1034,
-          "改写低质片段或把出错回合直接掩码排除出损失而非整条丢弃。"
+          852,
+          930,
+          "改写低质片段或"
         ],
         [
-          1034,
-          1320,
-          "沿任务、文件系统与操作系统三轴搭建的"
+          930,
+          1052,
+          "把出错回合直接掩码排除出损失而非整条丢弃。"
         ],
         [
-          1320,
-          1425,
-          "可执行环境覆盖编程、"
+          1052,
+          1218,
+          "沿任务、"
         ],
         [
-          1425,
-          1546,
+          1218,
+          1397,
+          "文件系统与操作系统三轴搭建的可执行环境覆盖编程、"
+        ],
+        [
+          1397,
+          1575,
           "Cowork 协作、电脑操作 CUA、设计、"
         ],
         [
-          1546,
-          1720,
+          1575,
+          1754,
           "递归自改进 RSI 与网络安全 Cyber 6 大垂类，"
         ],
         [
-          1720,
-          1987,
+          1754,
+          1884,
           "联手领域专家精编数百回合长程规划，"
         ],
         [
-          1987,
-          2191,
+          1884,
+          2203,
           "覆盖 Claude Code、Codex、OpenCode、Pi、"
         ],
         [
-          2191,
-          2320,
+          2203,
+          2342,
           "WorkBuddy 与原生 MiniMax Code 等数十套脚手架，"
         ],
         [
-          2320,
-          2540,
-          "并原生训出 low、medium、high、xhigh、max 5 档推理力度！"
+          2342,
+          2496,
+          "并原生训出 low、medium、high、xhigh、"
+        ],
+        [
+          2496,
+          2572,
+          "max 5 档推理力度！"
         ]
       ]
     },
@@ -1983,32 +2048,32 @@
       "kind": "body",
       "title": "相对 24K 的上下文扩展",
       "apparatus": "context-stair-and-lr",
-      "frames": 2541,
+      "frames": 2474,
       "stableFrames": [
-        2490
+        2424
       ],
       "cues": {
         "mid": 108,
         "stages": 198,
-        "reset": 228,
+        "reset": 222,
         "yarn": 408,
-        "base": 552,
+        "base": 534,
         "first": 714,
-        "k192": 870,
-        "linear": 954,
-        "natural": 1152,
-        "second": 1326,
-        "m1": 1380,
-        "rate": 1506,
-        "buckets": 1626,
-        "qat": 1692,
-        "draft": 1842,
-        "third": 1968,
-        "sft": 2082,
-        "fixed": 2178,
-        "cosine": 2310,
-        "cold": 2430,
-        "speechEnd": 2541
+        "k192": 864,
+        "linear": 948,
+        "natural": 1128,
+        "second": 1296,
+        "m1": 1344,
+        "rate": 1458,
+        "buckets": 1578,
+        "qat": 1662,
+        "draft": 1818,
+        "third": 1926,
+        "sft": 2040,
+        "fixed": 2148,
+        "cosine": 2268,
+        "cold": 2376,
+        "speechEnd": 2474
       },
       "beats": [
         {
@@ -2026,7 +2091,7 @@
         {
           "cue": "reset",
           "word": "resetting",
-          "wordFrame": 228,
+          "wordFrame": 222,
           "kind": "highlight"
         },
         {
@@ -2038,7 +2103,7 @@
         {
           "cue": "base",
           "word": "24K",
-          "wordFrame": 552,
+          "wordFrame": 534,
           "kind": "number"
         },
         {
@@ -2050,157 +2115,157 @@
         {
           "cue": "k192",
           "word": "192K",
-          "wordFrame": 870,
+          "wordFrame": 864,
           "kind": "number"
         },
         {
           "cue": "linear",
           "word": "linear",
-          "wordFrame": 954,
+          "wordFrame": 948,
           "kind": "highlight"
         },
         {
           "cue": "natural",
           "word": "natural",
-          "wordFrame": 1152,
+          "wordFrame": 1128,
           "kind": "highlight"
         },
         {
           "cue": "second",
           "word": "Stage",
-          "wordFrame": 1326,
+          "wordFrame": 1296,
           "kind": "number"
         },
         {
           "cue": "m1",
           "word": "1M",
-          "wordFrame": 1380,
+          "wordFrame": 1344,
           "kind": "number"
         },
         {
           "cue": "rate",
           "word": "learning",
-          "wordFrame": 1506,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "buckets",
           "word": "buckets",
-          "wordFrame": 1626,
+          "wordFrame": 1578,
           "kind": "highlight"
         },
         {
           "cue": "qat",
           "word": "FP4",
-          "wordFrame": 1692,
+          "wordFrame": 1662,
           "kind": "number"
         },
         {
           "cue": "draft",
           "word": "5-layer",
-          "wordFrame": 1842,
+          "wordFrame": 1818,
           "kind": "number"
         },
         {
           "cue": "third",
           "word": "Stage",
-          "wordFrame": 1968,
+          "wordFrame": 1926,
           "kind": "number"
         },
         {
           "cue": "sft",
           "word": "ChatML",
-          "wordFrame": 2082,
+          "wordFrame": 2040,
           "kind": "highlight"
         },
         {
           "cue": "fixed",
           "word": "1M",
-          "wordFrame": 2178,
+          "wordFrame": 2148,
           "kind": "number"
         },
         {
           "cue": "cosine",
           "word": "cosine",
-          "wordFrame": 2310,
+          "wordFrame": 2268,
           "kind": "highlight"
         },
         {
           "cue": "cold",
           "word": "cold-start",
-          "wordFrame": 2430,
+          "wordFrame": 2376,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
           16,
-          245,
+          246,
           "第 5.2 节的中训配方分为井然有序的三阶段，"
         ],
         [
-          245,
+          246,
           381,
           "每阶段均重置优化器状态，"
         ],
         [
           381,
-          624,
-          "且 YaRN 缩放因子始终相对原始 24K 预训练基线设定"
+          504,
+          "且 YaRN 缩放因子始终相"
         ],
         [
-          624,
-          698,
-          "而绝不逐阶叠乘，"
+          504,
+          694,
+          "对原始 24K 预训练基线设定而绝不逐阶叠乘，"
         ],
         [
-          698,
-          744,
+          694,
+          732,
           "同时按新解锁长度区重调长度桶采样比。"
         ],
         [
-          744,
-          945,
+          732,
+          937,
           "第 1 阶段将上下文从 24K 扩至 192K，"
         ],
         [
-          945,
-          1060,
+          937,
+          1042,
           "学习率升温后线性衰减，"
         ],
         [
-          1060,
-          1311,
+          1042,
+          1277,
           "保留高比例自然长文档既稳长程依赖又防通用遗忘；"
         ],
         [
-          1311,
-          1434,
+          1277,
+          1398,
           "第 2 阶段跨入 1M 百万上下文，"
         ],
         [
-          1434,
-          1658,
+          1398,
+          1627,
           "保持第 1 阶段末期恒定学习率并重调 1M 长度桶，"
         ],
         [
-          1658,
-          1949,
+          1627,
+          1915,
           "同步启动 FP4/FP8 QAT 与 5 层 DSpark 草稿模型；"
         ],
         [
-          1949,
-          2154,
-          "第 3 阶段则在轨迹主导的 ChatML 监督微调上"
+          1915,
+          2137,
+          "第 3 阶段则在轨迹主导的 ChatML 监督微调上沿"
         ],
         [
-          2154,
-          2374,
-          "沿用 1M YaRN、经短升温与余弦衰减，"
+          2137,
+          2330,
+          "用 1M YaRN、经短升温与余弦衰减，"
         ],
         [
-          2374,
-          2541,
+          2330,
+          2474,
           "锻造出强韧全能的后训练冷启动策略！"
         ]
       ]
@@ -2210,252 +2275,262 @@
       "kind": "body",
       "title": "从硅片约束到冷启动基座",
       "apparatus": "silicon-causal-chain",
-      "frames": 2858,
+      "frames": 2731,
       "stableFrames": [
-        2828
+        2702
       ],
       "cues": {
-        "part": 102,
-        "chain": 318,
-        "silicon": 414,
-        "hbm": 528,
-        "fp4": 666,
-        "kv": 822,
-        "dim": 870,
-        "block": 966,
-        "ssd": 1104,
-        "backward": 1212,
-        "decode": 1212,
-        "muon": 1650,
-        "route": 1716,
-        "sparse": 1758,
-        "graph": 1878,
-        "flash": 2016,
-        "ep": 2052,
-        "power": 2178,
-        "kernels": 2286,
-        "engine": 2376,
-        "ready": 2496,
-        "total": 2520,
-        "active": 2616,
-        "context": 2730,
-        "speechEnd": 2858
+        "part": 84,
+        "chain": 294,
+        "silicon": 396,
+        "hbm": 522,
+        "fp4": 648,
+        "kv": 780,
+        "dim": 822,
+        "block": 918,
+        "ssd": 1044,
+        "backward": 1152,
+        "decode": 1152,
+        "muon": 1584,
+        "route": 1650,
+        "sparse": 1698,
+        "graph": 1824,
+        "flash": 1986,
+        "ep": 2028,
+        "power": 2130,
+        "kernels": 2250,
+        "engine": 2310,
+        "ready": 2442,
+        "total": 2448,
+        "active": 2532,
+        "context": 2616,
+        "speechEnd": 2731
       },
       "beats": [
         {
           "cue": "part",
           "word": "Part",
-          "wordFrame": 102,
+          "wordFrame": 84,
           "kind": "number"
         },
         {
           "cue": "chain",
           "word": "causal",
-          "wordFrame": 318,
+          "wordFrame": 294,
           "kind": "highlight"
         },
         {
           "cue": "silicon",
           "word": "silicon",
-          "wordFrame": 414,
+          "wordFrame": 396,
           "kind": "highlight"
         },
         {
           "cue": "hbm",
           "word": "0.50",
-          "wordFrame": 528,
+          "wordFrame": 522,
           "kind": "number"
         },
         {
           "cue": "fp4",
           "word": "0.13",
-          "wordFrame": 666,
+          "wordFrame": 648,
           "kind": "number"
         },
         {
           "cue": "kv",
           "word": "shared-KV",
-          "wordFrame": 822,
+          "wordFrame": 780,
           "kind": "highlight"
         },
         {
           "cue": "dim",
           "word": "192-dimensional",
-          "wordFrame": 870,
+          "wordFrame": 822,
           "kind": "number"
         },
         {
           "cue": "block",
           "word": "16-token",
-          "wordFrame": 966,
+          "wordFrame": 918,
           "kind": "number"
         },
         {
           "cue": "ssd",
           "word": "4",
-          "wordFrame": 1104,
+          "wordFrame": 1044,
           "kind": "number"
         },
         {
           "cue": "backward",
           "word": "8",
-          "wordFrame": 1212,
+          "wordFrame": 1152,
           "kind": "number"
         },
         {
           "cue": "decode",
           "word": "8",
-          "wordFrame": 1212,
+          "wordFrame": 1152,
           "kind": "number"
         },
         {
           "cue": "muon",
           "word": "Muon",
-          "wordFrame": 1650,
+          "wordFrame": 1584,
           "kind": "number"
         },
         {
           "cue": "route",
           "word": "visual",
-          "wordFrame": 1716,
+          "wordFrame": 1650,
           "kind": "highlight"
         },
         {
           "cue": "sparse",
           "word": "MagiSparse",
-          "wordFrame": 1758,
+          "wordFrame": 1698,
           "kind": "highlight"
         },
         {
           "cue": "graph",
           "word": "MGraph",
-          "wordFrame": 1878,
+          "wordFrame": 1824,
           "kind": "highlight"
         },
         {
           "cue": "flash",
           "word": "MFlashKV",
-          "wordFrame": 2016,
+          "wordFrame": 1986,
           "kind": "highlight"
         },
         {
           "cue": "ep",
           "word": "EP16",
-          "wordFrame": 2052,
+          "wordFrame": 2028,
           "kind": "number"
         },
         {
           "cue": "power",
           "word": "power-aware",
-          "wordFrame": 2178,
+          "wordFrame": 2130,
           "kind": "highlight"
         },
         {
           "cue": "kernels",
           "word": "136-kernel",
-          "wordFrame": 2286,
+          "wordFrame": 2250,
           "kind": "number"
         },
         {
           "cue": "engine",
           "word": "Fast",
-          "wordFrame": 2376,
+          "wordFrame": 2310,
           "kind": "highlight"
         },
         {
           "cue": "ready",
           "word": "ready",
-          "wordFrame": 2496,
+          "wordFrame": 2442,
           "kind": "highlight"
         },
         {
           "cue": "total",
           "word": "2.74",
-          "wordFrame": 2520,
+          "wordFrame": 2448,
           "kind": "number"
         },
         {
           "cue": "active",
           "word": "66",
-          "wordFrame": 2616,
+          "wordFrame": 2532,
           "kind": "number"
         },
         {
           "cue": "context",
           "word": "1",
-          "wordFrame": 2730,
+          "wordFrame": 2616,
           "kind": "number"
         }
       ],
       "captions": [
         [
           22,
-          102,
+          84,
           "停在这里回望整部上集的漫长推导，"
         ],
         [
-          102,
-          246,
-          "你会发现 MiniMax-M4 第 1 至第 5 章绝非零散工程技巧的拼盘，"
+          84,
+          210,
+          "你会发现 MiniMax-M4 第 1 至"
         ],
         [
-          246,
-          494,
+          210,
+          222,
+          "第 5 章绝非零散工程技巧的拼盘，"
+        ],
+        [
+          222,
+          482,
           "而是一条由底层硅片物理约束一气贯通的严密因果长链。"
         ],
         [
-          494,
-          658,
+          482,
+          629,
           "正是因为直面 0.50× 显存"
         ],
         [
-          658,
-          802,
+          629,
+          714,
           "与 0.13× 峰值算力的硬件约束，"
         ],
         [
-          802,
-          982,
+          714,
+          929,
           "团队才自底向上倒推出共享键值 192 维去旋转 Value、"
         ],
         [
-          982,
-          1207,
+          929,
+          1141,
           "16 词元精确对齐 4 KiB 固态硬盘物理页、"
         ],
         [
-          1207,
-          1520,
-          "8× 优势的 Q-outer 反向遍历与 8.00× 解码核函数加速；"
+          1141,
+          1254,
+          "8× 优势的 Q-outer 反"
         ],
         [
-          1520,
-          1777,
+          1254,
+          1460,
+          "向遍历与 8.00× 解码核函数加速；"
+        ],
+        [
+          1460,
+          1721,
           "再顺势向上托出 10 步 Muon、块级视觉路由、"
         ],
         [
-          1777,
-          1978,
+          1721,
+          1926,
           "MagiSparse 预取、MGraph 诊断、"
         ],
         [
-          1978,
-          2203,
+          1926,
+          2130,
           "零轮询异步存储 MFlashKV、EP16 解耦、"
         ],
         [
-          2203,
-          2424,
+          2130,
+          2355,
           "功耗墙外部性调优以及 136 核持久巨核链，"
         ],
         [
-          2424,
-          2744,
+          2355,
+          2616,
           "最终锻造出一台随时待命的 2.74T、66B 激活、"
         ],
         [
-          2744,
-          2858,
+          2616,
+          2731,
           "1M 上下文冷启动引擎。"
         ]
       ]
@@ -2465,252 +2540,272 @@
       "kind": "body",
       "title": "冷启动基座通向下集 RL 扩展",
       "apparatus": "cold-start-doorway-and-rl-curve",
-      "frames": 2530,
+      "frames": 2408,
       "stableFrames": [
-        2415
+        2299
       ],
       "cues": {
-        "engine": 138,
-        "start": 216,
-        "ready": 240,
-        "part": 408,
-        "rl": 540,
-        "synth": 648,
-        "harbor": 750,
-        "mill": 834,
-        "experts": 864,
-        "cispo": 1020,
-        "penalty": 1110,
-        "mopd": 1230,
-        "beta": 1452,
-        "horizon": 1578,
-        "forge": 1686,
-        "flow": 1740,
-        "switch": 1806,
-        "tree": 1842,
-        "eplb": 1962,
-        "budget": 2052,
-        "finance": 2238,
-        "crypto": 2310,
-        "eda": 2352,
-        "bye": 2430,
-        "speechEnd": 2530
+        "engine": 102,
+        "start": 174,
+        "ready": 198,
+        "part": 366,
+        "rl": 504,
+        "synth": 600,
+        "harbor": 696,
+        "mill": 768,
+        "experts": 822,
+        "cispo": 942,
+        "penalty": 1032,
+        "mopd": 1152,
+        "beta": 1368,
+        "horizon": 1458,
+        "forge": 1572,
+        "flow": 1608,
+        "switch": 1686,
+        "tree": 1716,
+        "eplb": 1836,
+        "budget": 1932,
+        "finance": 2088,
+        "crypto": 2166,
+        "eda": 2208,
+        "bye": 2334,
+        "speechEnd": 2408
       },
       "beats": [
         {
           "cue": "engine",
           "word": "engine",
-          "wordFrame": 138,
+          "wordFrame": 102,
           "kind": "highlight"
         },
         {
           "cue": "start",
           "word": "starting",
-          "wordFrame": 216,
+          "wordFrame": 174,
           "kind": "highlight"
         },
         {
           "cue": "ready",
           "word": "ready",
-          "wordFrame": 240,
+          "wordFrame": 198,
           "kind": "highlight"
         },
         {
           "cue": "part",
           "word": "Part",
-          "wordFrame": 408,
+          "wordFrame": 366,
           "kind": "number"
         },
         {
           "cue": "rl",
           "word": "RL",
-          "wordFrame": 540,
+          "wordFrame": 504,
           "kind": "highlight"
         },
         {
           "cue": "synth",
           "word": "MSynth",
-          "wordFrame": 648,
+          "wordFrame": 600,
           "kind": "highlight"
         },
         {
           "cue": "harbor",
           "word": "Harbor",
-          "wordFrame": 750,
+          "wordFrame": 696,
           "kind": "highlight"
         },
         {
           "cue": "mill",
           "word": "Mill",
-          "wordFrame": 834,
+          "wordFrame": 768,
           "kind": "highlight"
         },
         {
           "cue": "experts",
           "word": "28",
-          "wordFrame": 864,
+          "wordFrame": 822,
           "kind": "number"
         },
         {
           "cue": "cispo",
           "word": "CISPO",
-          "wordFrame": 1020,
+          "wordFrame": 942,
           "kind": "highlight"
         },
         {
           "cue": "penalty",
           "word": "length-turn",
-          "wordFrame": 1110,
+          "wordFrame": 1032,
           "kind": "highlight"
         },
         {
           "cue": "mopd",
           "word": "MOPD",
-          "wordFrame": 1230,
+          "wordFrame": 1152,
           "kind": "highlight"
         },
         {
           "cue": "beta",
           "word": "0.80",
-          "wordFrame": 1452,
+          "wordFrame": 1368,
           "kind": "number"
         },
         {
           "cue": "horizon",
           "word": "horizon",
-          "wordFrame": 1578,
+          "wordFrame": 1458,
           "kind": "highlight"
         },
         {
           "cue": "forge",
           "word": "Forge",
-          "wordFrame": 1686,
+          "wordFrame": 1572,
           "kind": "highlight"
         },
         {
           "cue": "flow",
           "word": "AFlow",
-          "wordFrame": 1740,
+          "wordFrame": 1608,
           "kind": "highlight"
         },
         {
           "cue": "switch",
           "word": "hot-switching",
-          "wordFrame": 1806,
+          "wordFrame": 1686,
           "kind": "highlight"
         },
         {
           "cue": "tree",
           "word": "Tree-MSA",
-          "wordFrame": 1842,
+          "wordFrame": 1716,
           "kind": "highlight"
         },
         {
           "cue": "eplb",
           "word": "EPLB",
-          "wordFrame": 1962,
+          "wordFrame": 1836,
           "kind": "highlight"
         },
         {
           "cue": "budget",
           "word": "21",
-          "wordFrame": 2052,
+          "wordFrame": 1932,
           "kind": "number"
         },
         {
           "cue": "finance",
           "word": "finance",
-          "wordFrame": 2238,
+          "wordFrame": 2088,
           "kind": "highlight"
         },
         {
           "cue": "crypto",
           "word": "cryptanalysis",
-          "wordFrame": 2310,
+          "wordFrame": 2166,
           "kind": "highlight"
         },
         {
           "cue": "eda",
           "word": "7-nanometer",
-          "wordFrame": 2352,
+          "wordFrame": 2208,
           "kind": "number"
         },
         {
           "cue": "bye",
           "word": "See",
-          "wordFrame": 2430,
+          "wordFrame": 2334,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          28,
-          186,
+          16,
+          144,
           "如今，底座已经锻造完毕、"
         ],
         [
-          186,
-          250,
+          144,
+          209,
           "百万上下文冷启动策略正在起跑线上蓄势待发，"
         ],
         [
-          250,
-          372,
+          209,
+          300,
           "真正点燃前沿智能跃迁的下半场即将开幕。"
         ],
         [
-          372,
-          420,
+          300,
+          378,
           "在下集 Part 2 里，"
         ],
         [
-          420,
-          613,
-          "我们将深入 MiniMax-M4 第 6 章后训练强化学习扩展的壮阔版图："
+          378,
+          466,
+          "我们将深入 MiniMax-M4 第 6 章后"
         ],
         [
-          613,
-          851,
-          "看 MSynth 如何借 Harbor 与 Mill 自动化提炼防钻空子的可验证任务，"
+          466,
+          572,
+          "训练强化学习扩展的壮阔版图："
         ],
         [
-          851,
-          972,
+          572,
+          732,
+          "看 MSynth 如何借 Harbor 与 Mill 自"
+        ],
+        [
+          732,
+          799,
+          "动化提炼防钻空子的可验证任务，"
+        ],
+        [
+          799,
+          918,
           "看 28 个领域专精 RL 专家如何"
         ],
         [
-          972,
-          1208,
+          918,
+          1121,
           "靠 CISPO 与联合长度回合惩罚一路冲刺，"
         ],
         [
-          1208,
-          1651,
-          "看 MOPD 如何借 Muon β = 0.80 与分阶段视野扩展"
+          1121,
+          1404,
+          "看 MOPD 如何借 Muon β = 0."
         ],
         [
-          1651,
-          1686,
-          "将 28 师合一，"
+          1404,
+          1580,
+          "80 与分阶段视野扩展将 28 师合一，"
         ],
         [
-          1686,
-          1859,
+          1580,
+          1739,
           "看 Forge 与 AFlow 如何用预测式热切换、"
         ],
         [
-          1859,
-          2171,
-          "Tree-MSA 与 Rollout-Driven EPLB 撑起 21% RL 算力的非饱和攀升，"
+          1739,
+          1804,
+          "Tree-MSA 与 Rollout-"
         ],
         [
-          2171,
-          2454,
-          "并见证它在金融、密码分析与 7 纳米芯片 EDA 实战中的真实战果。"
+          1804,
+          2076,
+          "Driven EPLB 撑起 21% RL 算力的非饱和攀升，"
         ],
         [
-          2454,
-          2530,
+          2076,
+          2140,
+          "并见证它在金融、"
+        ],
+        [
+          2140,
+          2320,
+          "密码分析与 7 纳米芯片 EDA 实战中的真实战果。"
+        ],
+        [
+          2320,
+          2408,
           "我们下集不见不散。"
         ]
       ],

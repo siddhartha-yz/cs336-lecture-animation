@@ -1,453 +1,521 @@
-// Act 5.1–5.3: Fig 7a Decoupled ViT & Combined-1F1B, Selective Recompute vs Offload, Fig 7b UltraEP + DMA.
+// Act 5.1–5.3 · Pure 3B1B Matte Vector Implementation:
+// s01: Fig 7a Decoupled ViT & Interleaved Combined-1F1B (PP=4, VPP=2, 8 micro-batches)
+// s02: Selective Recomputation vs Activation Offloading (PCIe/RDMA contention & immediate free)
+// s03: Fig 7b UltraEP Async Replica Weights & DMA Copy-Engine Gradient Reduction
 import {
-  Clock, Stage, P, at, between, bezPts, check, clamp, col, cycle, dimTo, ease, hPath, ink, intervals,
-  mix, off, on, packet, rail, ramp, sPath, stream, tex, texW, trace, type XY,
+  Clock, Stage, P, at, braceH, cell, cite, clamp, col, dimTo, ease,
+  hGrid, hPath, ink, matte, mix, on, rail, streamDots, surround, tex, type XY,
 } from './kit';
 
-// ── 5.1 · Fig 7a Decoupled ViT + Interleaved Combined-1F1B ─────────────────
+// ── s01 · decoupled_vit_combined_1f1b_fig7a ──────────────────────────────────
 export function schedule(g:Stage, b:Clock) {
   const f = b.frame;
-  g.camera(mix(1, 1.018, ramp(f, at(b, 'pipeline'), 1100)), 0, 0, [960, 450]);
+  const intro = b.intro(.5);
+  const figA = on(b, 'fig', 30);
+  const decA = on(b, 'decouple', 32);
+  const repA = on(b, 'replicate', 30);
+  const visA = on(b, 'vision', 34);
+  const batA = on(b, 'batch', 28);
+  const pipA = on(b, 'pipeline', 36);
+  const recA = on(b, 'recompute', 32);
+  const bwdA = on(b, 'backward', 30);
+  const ovlA = on(b, 'overlap', 32);
+  const gatA = on(b, 'gather', 28);
+  const redA = on(b, 'reduce', 28);
+  const intA = on(b, 'interleave', 32);
+  const cmbA = on(b, 'combined', 32);
+  const ppA = on(b, 'pp', 28);
+  const epA = on(b, 'ep', 28);
+  const cpA = on(b, 'cp', 28);
 
-  // A · Act 5 chapter card (matches Act 4.1 typography + expanding gold rule).
-  const card = clamp(f/16)*off(b, 'fig', 34);
-  if (card > 0) {
-    const L = 440*ramp(f, 0, 52);
-    g.line([960-L, 468, 960+L, 468], P.gold, 2.5, card, false, true, false, 10);
-    ink(g, 'ACT 5', 960, 326, 104, card*ramp(f, 4, 30), P.white, 'center', 'anchor');
-    ink(g, '§3.2 · pp. 14–20', 960, 408, 28, card*on(b, 'chapter', 28), P.gold, 'center', 'source');
-    ink(g, '大规模训练底座 · 千卡多模态流水编排', 960, 532, 42, card*on(b, 'chapter', 32), P.white);
-    ink(g, 'Large-Scale Training Infrastructure', 960, 598, 28, card*on(b, 'chapter', 40), P.gloss);
-  }
+  // Subtle breathing camera
+  g.camera(mix(1.0, 1.018, ease(f/2332)), 0, 0, [960, 470]);
 
-  // B · Fig 7a Cluster-Scale Scheduler.
-  const a = on(b, 'fig', 32);
-  if (a <= .002) return;
+  // Quiet empirical citation (no pill, no border)
+  cite(g, 'Fig 7a', figA);
 
-  ink(g, 'Fig 7a · Decoupled ViT & Interleaved Combined-1F1B', 190, 96, 32, a, P.white, 'left');
-  ink(g, '视觉编码与语言主干解耦调度', 1730, 96, 26, a, P.gloss, 'right');
+  // Centered floating concept equation directly on pure black
+  const eqMain = `${col(P.green, '\\text{ViT}_{\\text{fwd}}')}\\;\\longrightarrow\\;${col(P.cyan, '\\text{Combined-1F1B}')}\\;\\longrightarrow\\;${col(P.green, '\\text{ViT}_{\\text{bwd}}')}\\;\\parallel\\;${col(P.gold, '\\text{DP}')}`;
+  tex(g, eqMain, 960, 88, 38, {a:Math.max(intro*.85, decA), write:on(b, 'chapter', 48)});
 
-  const vitOn = on(b, 'decouple', 28);
-  const vitFill = between(b, 'vision', 'batch');
-  const pipe = on(b, 'pipeline', 28);
-  const recomp = on(b, 'recompute', 28);
-  const bwd = on(b, 'backward', 28);
-  const ovl = on(b, 'overlap', 28);
-  const gather = on(b, 'gather', 28);
-  const reduce = on(b, 'reduce', 28);
-  const comb = on(b, 'combined', 28);
+  // Spotlight envelopes across the 3 phases of the step
+  // 1) ViT Fwd active during replicate..pipeline
+  const inVitFwd = repA*(1-pipA*.65) + (1-repA)*.65;
+  // 2) ViT Bwd + DP Overlap active during recompute..interleave
+  const inTail = recA*(1-intA*.72);
+  // 3) LLM Combined-1F1B active during pipeline..recompute and again from interleave onward
+  const inLlm = Math.max(pipA*(1-recA*.72), intA);
 
-  // Focus dimming: dim earlier zones softly while highlighting the active phrase, then all bright at end.
-  const allFull = on(b, 'pp', 36);
-  const fVit = dimTo(Math.max(1-pipe, allFull), .52);
-  const fPipe = dimTo(Math.max(pipe*(1-recomp), comb, allFull), .48);
-  const fTail = dimTo(Math.max(recomp, bwd, ovl, allFull), .55);
+  const aVit = dimTo(Math.max(inVitFwd, 1-decA*.3), .34);
+  const aLlm = dimTo(inLlm, .30);
+  const aTail = dimTo(Math.max(inTail, intA*.45), .30);
 
-  // Phase headers & clean overhead brackets (y = 148..178).
-  const phases:readonly [number, number, string, string, number][] = [
-    [250, 444, 'ViT Fwd', P.green, vitOn*fVit],
-    [474, 1318, 'LLM Combined-1F1B', P.white, Math.max(pipe*.7, comb)*fPipe],
-    [1346, 1582, 'ViT Recomp + Bwd', P.green, Math.max(recomp, bwd)*fTail],
-    [1610, 1736, 'Opt Step', P.gold, bwd*fTail],
-  ];
-  for (const [x0, x1, label, color, al] of phases) {
-    g.path([[x0, 184], [x0, 170], [x1, 170], [x1, 184]], color, 1.8, al*.85);
-    ink(g, label, (x0+x1)/2, 146, 24, al, color);
-  }
+  // Layout for 4 Rank timelines (Rank 0..3)
+  const X0 = 230, X1 = 1755;
+  const Y0 = 225, ROW_STEP = 122, RH = 74;
+  const rankY = (r:number) => Y0 + r*ROW_STEP;
 
-  // 4 Physical Ranks (PP=4, VPP=2, 8 micro-batches).
-  const R0Y = 224, RSTEP = 114, RH = 52;
-  const rep = on(b, 'replicate', 28);
+  // Quiet horizontal guide hairlines + Rank labels
   for (let r = 0; r < 4; r++) {
-    const y = R0Y+RSTEP*r;
-    ink(g, 'Rank '+String(r), 226, y+RH/2, 24, a, P.gloss, 'right');
-    g.line([248, y+RH/2, 1738, y+RH/2], P.axis, 1.2, .42*a, false, true);
+    const y = rankY(r);
+    const ra = intro*clamp((f-r*5)/24);
+    g.line([X0, y+RH+6, X1, y+RH+6], P.axis, 1, ra*.32, false, true);
+    ink(g, `Rank ${r}`, X0-24, y+RH/2, 24, ra*.92, P.gloss, 'right', 'number');
+  }
+  // Time axis rail at bottom of timelines
+  rail(g, X0, X1, Y0+3*ROW_STEP+RH+28, intro*.75, P.axis);
+  ink(g, 'Time', X1-8, Y0+3*ROW_STEP+RH+52, 20, intro*.65, P.gloss, 'right');
 
-    // 1) Replicated ViT forward across all ranks before LLM starts.
-    g.rect([250, y, 194, RH], P.green, 1.8, rep*fVit, true);
-    if (vitFill > .005) {
-      g.gradRect([252, y+2, 190*vitFill, RH-4], P.cyan, P.green,
-        {a:rep*fVit, line:P.white, st:1, glow:8*vitFill*fVit});
-    }
-    ink(g, 'ViT', 347, y+RH/2, 22, vitFill*fVit, P.bg, 'center', 'anchor', 700);
-
-    // 2) LLM Interleaved Combined-1F1B (warm-up -> merged F&B steady -> cooldown).
-    const warm = 2*(3-r)+4, pairs = 16-warm, pitch = 30.2, sx = 476+r*pitch;
-    for (let i = 0; i < warm+pairs+warm; i++) {
-      const x = sx+i*pitch, isFwd = i < 16, isBwd = i >= warm, paired = isFwd && isBwd;
-      const enter = pipe*ease((f-at(b, 'pipeline')-1.8*i-3*r)/22)*fPipe;
-      if (enter <= .005) continue;
-      if (isFwd) {
-        g.gradRect([x, y, pitch-3, paired ? RH/2-1 : RH], P.coral, P.orange,
-          {a:enter*.94, line:P.white, st:.8, glow:paired ? 4*comb : 0});
-      }
-      if (isBwd) {
-        g.gradRect([x, y+(paired ? RH/2+1 : 0), pitch-3, paired ? RH/2-1 : RH], P.blue, P.cyan,
-          {a:enter*.94, line:P.white, st:.8, glow:paired ? 4*comb : 0});
-      }
-      if (paired && comb > .05) {
-        g.line([x, y+RH/2, x+pitch-3, y+RH/2], P.gold, 1.5, enter*comb);
-      }
-    }
-
-    // 3) ViT activation recompute + backward on all ranks.
-    g.gradRect([1346, y, 76, RH], P.lightCyan, P.cyan, {a:recomp*fTail, line:P.white, st:1});
-    g.gradRect([1428, y, 154, RH], P.cyan, P.green, {a:bwd*fTail, line:P.white, st:1, glow:8*ovl});
-    ink(g, 'Bwd', 1505, y+RH/2, 20, bwd*fTail, P.bg, 'center', 'anchor', 700);
-
-    // 4) Overlapped LLM DP Collectives directly underneath ViT Recompute + Bwd.
-    const cy = y+RH+10, ch = 16;
-    g.rect([1346, cy, 236, ch], P.axis, 1, ovl*fTail*.7);
-    if (gather > .01) {
-      g.gradRect([1346, cy, 114, ch], P.gold, P.orange, {a:gather*fTail, line:P.white, st:.8, glow:6*gather});
-    }
-    if (reduce > .01) {
-      g.gradRect([1466, cy, 116, ch], P.purple, P.magenta, {a:reduce*fTail, line:P.white, st:.8, glow:6*reduce});
-    }
-    // Subtle vertical overlap ribbon connecting ViT Bwd to DP Collectives on Rank 3.
-    if (r === 3 && ovl > .01) {
-      g.zoomRibbon([1346, 1582, y+RH], [1346, 1582, cy], P.gold,
-        {fill2:P.purple, line:P.gold, st:1, a:ovl*.8, fillAlpha:.22});
-    }
-
-    // 5) Optimizer step.
-    g.gradRect([1610, y, 126, RH], P.gold, P.bg, {a:bwd*fTail*.85, line:P.gold, st:1.6});
-    ink(g, 'Opt', 1673, y+RH/2, 22, bwd*fTail, P.gold);
+  // ── Zone 1: Replicated ViT Forward across all 4 ranks (x = 242..396) ──────
+  const VX = 242, VW = 154;
+  for (let r = 0; r < 4; r++) {
+    const y = rankY(r);
+    const sweep = ease((f - at(b, 'vision') - r*4)/30);
+    const w = mix(VW*.35, VW, Math.max(sweep, repA*.35));
+    const al = Math.max(intro*.28, repA)*aVit;
+    matte(g, [VX, y, w, RH], P.green, al, {fillAlpha:.84});
+    if (w > 110) ink(g, 'ViT fwd', VX+w/2, y+RH/2, 22, al*clamp((w-100)/40), P.bg, 'center', 'anchor', 700);
+  }
+  // Vertical decoupling seam between ViT and LLM
+  if (decA > .01) {
+    const sx = 412;
+    g.line([sx, Y0-28, sx, Y0+3*ROW_STEP+RH+14], P.gold, 1.5, decA*.72, false, false, true);
+    ink(g, '解耦边界 · Decoupled', sx, Y0-46, 20, decA*.90, P.gold);
+  }
+  // Global batch callout under ViT Fwd
+  if (batA > .01 && intA < .95) {
+    const ba = batA*(1-intA*.75);
+    braceH(g, VX, VX+VW, Y0+3*ROW_STEP+RH+14, 1, P.green, ba);
+    ink(g, 'Global Batch', VX+VW/2, Y0+3*ROW_STEP+RH+54, 21, ba, P.green);
   }
 
-  // Time rail & legend.
-  rail(g, 248, 1742, 686, a);
-  ink(g, 'Time · 训练步时间轴', 1738, 666, 20, a, P.gloss, 'right');
-
-  // Compact colour legend at y = 744.
-  const leg:readonly [number, string, string, number][] = [
-    [260, P.coral, 'Fwd 前向', pipe],
-    [455, P.blue, 'Bwd 反向', pipe],
-    [650, P.gold, 'F&B 合并', comb],
-    [850, P.lightCyan, 'Recompute 重算', recomp],
-    [1120, P.gold, 'All-Gather 参数全收集', gather],
-    [1440, P.purple, 'Grad-Reduce 梯度归约', reduce],
-  ];
-  for (const [lx, lc, ls, la] of leg) {
-    g.data([lx, 736, 16, 16], lc, la);
-    ink(g, ls, lx+26, 744, 22, la, P.gloss, 'left');
+  // ── Zone 2: LLM Interleaved Combined-1F1B (x = 430..1310) ────────────────
+  const LX = 430, CW = 56, GAP = 4, STEP = CW+GAP; // 14 slots => 836px -> x=1266
+  // Authentic PP=4, VPP=2 staggered pattern: warmup F (coral), steady F&B (split coral/cyan), cooldown B (cyan)
+  for (let r = 0; r < 4; r++) {
+    const y = rankY(r);
+    const warmStart = r;
+    const warmLen = 4 - r; // Rank 0: 4 warmup slots, Rank 3: 1 warmup slot
+    const steadyLen = 6;
+    const coolLen = r + 1;
+    for (let s = 0; s < 14; s++) {
+      const slotA = pipA*clamp((f - at(b, 'pipeline') - (s*4 + r*3))/22);
+      if (slotA <= .005) continue;
+      const bx = LX + s*STEP;
+      const al = slotA*aLlm;
+      if (s >= warmStart && s < warmStart+warmLen) {
+        // Warmup Forward (matte coral)
+        matte(g, [bx, y, CW, RH], P.coral, al, {fillAlpha:.84});
+        ink(g, 'F', bx+CW/2, y+RH/2, 22, al, P.white, 'center', 'anchor', 700);
+      } else if (s >= warmStart+warmLen && s < warmStart+warmLen+steadyLen) {
+        // Steady-state Combined F&B (upper coral F, lower cyan B, crisp 1px white horizontal divider)
+        const hh = RH/2;
+        matte(g, [bx, y, CW, hh], P.coral, al, {fillAlpha:.86});
+        matte(g, [bx, y+hh, CW, hh], P.cyan, al, {fillAlpha:.86});
+        ink(g, 'F', bx+CW/2, y+hh/2, 20, al, P.white, 'center', 'anchor', 700);
+        ink(g, 'B', bx+CW/2, y+hh+hh/2, 20, al, P.bg, 'center', 'anchor', 700);
+      } else if (s >= warmStart+warmLen+steadyLen && s < warmStart+warmLen+steadyLen+coolLen) {
+        // Cooldown Backward (matte cyan)
+        matte(g, [bx, y, CW, RH], P.cyan, al, {fillAlpha:.84});
+        ink(g, 'B', bx+CW/2, y+RH/2, 22, al, P.bg, 'center', 'anchor', 700);
+      }
+    }
   }
 
-  // Parallelism specification in crisp colour-linked LaTeX at y = 808.
-  const specPieces:readonly [string, string][] = [
-    [col(P.cyan, '\\text{PP} = 4'), 'pp'],
-    ['\\;\\cdot\\;'+col(P.lightCyan, '\\text{VPP} = 2'), 'vpp'],
-    ['\\;\\cdot\\;'+col(P.white, '8\\;\\text{Micro-Batches}'), 'micro'],
-    ['\\;\\cdot\\;'+col(P.gold, '\\text{EP}'), 'ep'],
-    ['\\;\\cdot\\;'+col(P.purple, '\\text{CP}'), 'cp'],
-  ];
-  const sizes = specPieces.map(([s]) => texW(s, 32));
-  const totalW = sizes.reduce((acc, w) => acc+w, 0)+24*(specPieces.length-1);
-  let cx = 960-totalW/2;
-  specPieces.forEach(([s, cue], i) => {
-    tex(g, s, cx, 810, 32, {align:'left', a:on(b, cue, 16), write:on(b, cue, 34)});
-    cx += sizes[i]+24;
-  });
+  // SurroundingRectangle spotlighting one merged F&B brick when combined-1F1B is explained
+  if (cmbA > .01) {
+    const hiX = LX + 5*STEP, hiY = rankY(1);
+    surround(g, [hiX-5, hiY-5, CW+10, RH+10], P.gold, cmbA*.95, 1.8);
+    ink(g, '合并 F&B', hiX+CW/2, Y0-46, 22, cmbA, P.gold);
+    g.line([hiX+CW/2, Y0-30, hiX+CW/2, hiY-8], P.gold, 1.4, cmbA*.85, true);
+  }
+
+  // ── Zone 3: ViT Recomp + Bwd overlapping DP All-Gather & Grad-Reduce ─────
+  const TX = 1308, TW = 290;
+  for (let r = 0; r < 4; r++) {
+    const y = rankY(r);
+    const al = recA*aTail;
+    if (al <= .004) continue;
+    // Upper half: ViT Recompute + Backward (matte green)
+    const uh = 35;
+    matte(g, [TX, y, TW, uh], P.green, al, {fillAlpha:.85});
+    ink(g, 'ViT Recomp', TX+TW/2, y+uh/2, 20, al*(1-bwdA), P.bg, 'center', 'anchor', 700);
+    ink(g, 'ViT Recomp + Bwd', TX+TW/2, y+uh/2, 20, al*bwdA, P.bg, 'center', 'anchor', 700);
+
+    // Lower half: Concurrent LLM DP All-Gather (gold) + Grad-Reduce (purple)
+    const lh = 35, ly = y+uh+4;
+    const gA = gatA*aTail;
+    const rA = redA*aTail;
+    if (gA > .004) {
+      matte(g, [TX, ly, 138, lh], P.gold, gA, {fillAlpha:.86});
+      ink(g, 'All-Gather', TX+69, ly+lh/2, 20, gA, P.bg, 'center', 'anchor', 700);
+    }
+    if (rA > .004) {
+      matte(g, [TX+144, ly, 146, lh], P.purple, rA, {fillAlpha:.86});
+      ink(g, 'Grad-Reduce', TX+144+73, ly+lh/2, 20, rA, P.white, 'center', 'anchor', 700);
+    }
+
+    // Optimizer step at far right (crisp hollow cell on pure black)
+    const optA = bwdA*aTail*.85;
+    if (optA > .004) {
+      cell(g, [1620, y, 114, RH], optA, {line:P.gold, st:1.4});
+      ink(g, 'Opt', 1620+57, y+RH/2, 22, optA, P.gold);
+    }
+  }
+  if (ovlA > .01) {
+    ink(g, '重叠通信 · DP Overlap', TX+TW/2, Y0-46, 21, ovlA*aTail, P.gold);
+  }
+
+  // Bottom clean LaTeX summary under LLM zone (PP=4, VPP=2, 8 micro-batches + EP, CP)
+  if (ppA > .01) {
+    braceH(g, LX, LX+14*STEP-GAP, Y0+3*ROW_STEP+RH+14, 1, P.cyan, ppA*.9);
+    const paramTex = `\\text{PP}=4,\\;\\text{VPP}=2,\\;8\\text{ micro-batches}` +
+      (epA > .01 ? `\\;+\\;${col(P.gold, '\\text{EP}')}` : '') +
+      (cpA > .01 ? `\\;+\\;${col(P.green, '\\text{CP}')}` : '');
+    tex(g, paramTex, (LX+LX+14*STEP)/2, Y0+3*ROW_STEP+RH+62, 28, {a:ppA, color:P.white});
+  }
 }
 
-// ── 5.2 · Selective Recomputation vs Activation Offloading ──────────────────
+// ── s02 · selective_recompute_over_offload ───────────────────────────────────
 export function memory(g:Stage, b:Clock) {
   const f = b.frame;
-  const skel = clamp(f/18);
-  const offA = on(b, 'offload', 28);
-  const recA = on(b, 'recompute', 28);
-  const choose = on(b, 'choose', 28);
-  const pcie = on(b, 'pcie', 28);
-  const fight = on(b, 'fight', 28);
-  const rdma = on(b, 'rdma', 28);
-  const comb = on(b, 'combine', 28);
-  const rel = on(b, 'release', 28);
-  const peak = on(b, 'peak', 48);
-  const bound = on(b, 'bound', 64);
-  const cool = on(b, 'cool', 28);
+  const intro = b.intro(.5);
+  const offA = on(b, 'offload', 30);
+  const recA = on(b, 'recompute', 30);
+  const choA = on(b, 'choose', 32);
+  const pcieA = on(b, 'pcie', 28);
+  const fightA = on(b, 'fight', 28);
+  const rdmaA = on(b, 'rdma', 28);
+  const bwA = on(b, 'bandwidth', 28);
+  const peakA = on(b, 'peak', 30);
+  const relA = on(b, 'release', 30);
+  const moeA = on(b, 'moe', 26);
+  const fc1A = on(b, 'fc1', 26);
+  const epA = on(b, 'ep', 26);
+  const permA = on(b, 'perm', 26);
+  const lastA = on(b, 'last', 26);
+  const bndA = on(b, 'bound', 30);
+  const coolA = on(b, 'cool', 28);
 
-  // Subtle focus shift: left hot during PCIe/RDMA fight, right hot during immediate free + cooldown.
-  const lf = dimTo(1-.55*rel, .42);
-  const rf = dimTo(Math.max(choose, rel), .52);
+  // Centered floating comparison equation on pure black
+  const topTex = `${col(P.green, '\\text{Selective Recompute}')}\\;\\succ\\;${col(P.coral, '\\text{Activation Offload}')}`;
+  tex(g, topTex, 960, 86, 40, {a:Math.max(intro*.75, choA), write:on(b, 'memory', 44)});
 
-  // Center spine.
-  g.line([960, 124, 960, 824], P.axis, 1.5, skel*.65, false, true);
+  // Spotlight: left side active during offload..bandwidth, then dims cleanly when peak/release takes over
+  const leftFocus = Math.max(offA*(1-peakA*.72), fightA*(1-peakA*.72));
+  const rightFocus = Math.max(recA*(1-pcieA*.65), peakA);
+  const aL = intro*dimTo(leftFocus, .28);
+  const aR = intro*dimTo(rightFocus, .30);
 
-  // Column titles.
-  ink(g, 'Activation Offloading · 激活卸载', 520, 96, 30, Math.max(skel*.45, offA)*lf,
-    fight > .2 ? P.coral : P.white);
-  ink(g, 'Selective Recomputation · 选择性重算', 1400, 96, 30, Math.max(skel*.45, recA)*rf, P.green);
+  // Quiet single vertical hairline divider (NO boxes!)
+  g.line([960, 175, 960, 815], P.axis, 1, intro*.35);
 
-  // ── LEFT SIDE: PCIe Offload collides with RDMA MoE Dispatch/Combine ──
-  const gpuBox = [165, 174, 210, 74] as const;
-  const hostBox = [665, 174, 210, 74] as const;
-  const nicBox = [415, 420, 210, 62] as const;
-  const choke:XY = [520, 318];
+  // ── LEFT SIDE: Host Offload Fighting MoE RDMA on Shared PCIe/HBM ─────────
+  ink(g, '激活卸载 · Host Offload', 520, 178, 28, aL, P.coral);
 
-  g.gradRect([gpuBox[0], gpuBox[1], gpuBox[2], gpuBox[3]], P.blue, P.bg, {a:skel*lf, line:P.cyan, st:2});
-  ink(g, 'GPU HBM', gpuBox[0]+gpuBox[2]/2, gpuBox[1]+gpuBox[3]/2, 26, skel*lf, P.white);
-  g.gradRect([hostBox[0], hostBox[1], hostBox[2], hostBox[3]], P.axis, P.bg, {a:skel*lf*.85, line:P.gloss, st:1.8});
-  ink(g, 'Host RAM', hostBox[0]+hostBox[2]/2, hostBox[1]+hostBox[3]/2, 26, skel*lf, P.gloss);
+  // Three clean hollow vector nodes directly on pure black
+  const hostBox:[number,number,number,number] = [235, 240, 210, 74];
+  const gpuBox:[number,number,number,number] = [235, 595, 210, 78];
+  const nicBox:[number,number,number,number] = [660, 595, 210, 78];
 
-  // PCIe highway routed down through the shared interconnect choke.
-  const pcieLane = bezPts([270, 248], [270, 340], [430, 318], choke, 20)
-    .concat(bezPts(choke, [610, 318], [770, 340], [770, 248], 20).slice(1));
-  g.path(pcieLane, P.cyan, 3, Math.max(skel*.4, pcie)*lf, true, false, 6*pcie);
-  ink(g, 'PCIe Offload', 520, 210, 24, pcie*lf, P.cyan);
-  stream(g, f, at(b, 'pcie'), pcieLane, 96, 4, P.cyan, pcie*lf, 7);
+  cell(g, hostBox, aL, {line:P.gloss, st:1.4});
+  ink(g, 'Host DRAM', hostBox[0]+105, hostBox[1]+37, 23, aL, P.white);
 
-  // RDMA MoE Dispatch / Combine crossing the exact same shared interconnect!
-  const rdmaA = Math.max(rdma, fight*.6)*lf;
-  if (rdmaA > .005) {
-    g.gradRect([nicBox[0], nicBox[1], nicBox[2], nicBox[3]], P.coral, P.bg, {a:rdmaA, line:P.coral, st:2, glow:8*fight});
-    ink(g, 'RDMA NIC', nicBox[0]+nicBox[2]/2, nicBox[1]+nicBox[3]/2, 24, rdmaA, P.white);
-    const rdmaL = bezPts([230, 248], [230, 400], [360, 318], choke, 18)
-      .concat(bezPts(choke, [520, 368], [520, 392], [520, 420], 12).slice(1));
-    const rdmaR = bezPts([520, 420], [520, 370], [640, 340], [830, 396], 20);
-    g.path(rdmaL, P.coral, 3.2, rdmaA, true, false, 8*fight);
-    g.path(rdmaR, P.coral, 2.8, comb*lf, false, true, 6*comb);
-    stream(g, f, at(b, 'rdma'), rdmaL, 76, 4, P.coral, rdmaA, 8);
-    if (comb > .01) stream(g, f, at(b, 'combine'), rdmaR, 82, 3, P.coral, comb*lf, 7);
+  cell(g, gpuBox, aL, {line:P.cyan, st:1.6});
+  ink(g, 'GPU HBM', gpuBox[0]+105, gpuBox[1]+39, 24, aL, P.cyan);
+
+  cell(g, nicBox, aL*Math.max(.35, rdmaA), {line:P.coral, st:1.6});
+  ink(g, 'RDMA NIC', nicBox[0]+105, nicBox[1]+39, 24, aL*Math.max(.35, rdmaA), P.coral);
+
+  // Shared PCIe / Interconnect bus paths
+  const pOffload:XY[] = hPath([340, 595], [340, 314]);
+
+  // Draw crisp PCIe vertical lane (GPU <-> Host)
+  g.line([340, 595, 340, 314], P.blue, 2.5, aL*Math.max(.35, pcieA), true, true);
+  ink(g, 'PCIe Offload', 230, 455, 21, aL*pcieA, P.lightCyan, 'center');
+
+  // Shared interconnect horizontal bar
+  g.line([340, 455, 765, 455], P.axis, 2.5, aL*Math.max(.3, rdmaA), false, true);
+  g.line([765, 455, 765, 595], P.coral, 2.5, aL*rdmaA, true, true);
+
+  // Travelling matte dots: offload stream vs RDMA MoE dispatch/combine stream
+  if (pcieA > .05) {
+    streamDots(g, f, at(b, 'pcie'), pOffload, 52, 3, P.lightCyan, aL*pcieA, 5.5);
+  }
+  if (rdmaA > .05) {
+    const rdmaLine:XY[] = [[340, 595], [340, 455], [765, 455], [765, 595]];
+    streamDots(g, f, at(b, 'rdma'), rdmaLine, 48, 4, P.coral, aL*rdmaA, 5.5);
+    ink(g, 'MoE Dispatch / Combine', 710, 420, 21, aL*rdmaA, P.coral);
   }
 
-  // Contention shockwave rings at choke point.
-  if (fight > .01) {
-    const pulse = .5+.5*Math.sin(f/8);
-    g.dot(choke[0], choke[1], 18+10*pulse, P.coral, fight*lf*.38, false, 14);
-    g.dot(choke[0], choke[1], 10, P.gold, fight*lf, true, 12);
-    ink(g, 'Shared PCIe / HBM Contention · 争抢互连带宽', 520, 520, 24, on(b, 'bandwidth', 28)*lf, P.coral);
+  // Contention clash marker at the shared bus junction
+  if (fightA > .01) {
+    const jx = 340, jy = 455;
+    const pulse = 1 + .12*Math.sin(f*.14);
+    const sz = 16*pulse;
+    g.line([jx-sz, jy-sz, jx+sz, jy+sz], P.coral, 3.2, aL*fightA);
+    g.line([jx-sz, jy+sz, jx+sz, jy-sz], P.coral, 3.2, aL*fightA);
+    surround(g, [jx-34, jy-34, 68, 68], P.coral, aL*fightA*.9, 1.6);
+    ink(g, '带宽争抢 · Contention', 525, 365, 22, aL*fightA, P.coral);
+  }
+  if (bwA > .01) {
+    // Simple matte utilization choke bar beneath left diagram
+    const bx = 235, by = 735, bw = 635, bh = 28;
+    cell(g, [bx, by, bw, bh], aL*bwA, {line:P.axis, st:1.2});
+    matte(g, [bx, by, bw*.52, bh], P.lightCyan, aL*bwA, {fillAlpha:.82});
+    matte(g, [bx+bw*.52, by, bw*.48, bh], P.coral, aL*bwA, {fillAlpha:.82});
+    ink(g, 'Shared Interconnect + HBM BW', bx+bw/2, by+52, 21, aL*bwA, P.gloss);
   }
 
-  // Left bottom: rising activation peak curve under contention.
-  const gx0 = 175, gx1 = 865, gyBase = 770, gyTop = 582;
-  g.line([gx0, gyBase, gx1, gyBase], P.axis, 1.5, skel*lf, false, true);
-  g.line([gx0, gyBase, gx0, gyTop], P.axis, 1.5, skel*lf, false, true);
-  const peakPts:XY[] = [
-    [gx0, gyBase-10], [270, gyBase-38], [365, gyBase-86], [460, gyBase-72],
-    [560, gyBase-142], [655, gyBase-126], [760, gyBase-178], [gx1-12, gyBase-184],
+  // ── RIGHT SIDE: Selective Recomputation + Immediate Free + Bounded Lookahead
+  ink(g, '选择性重算 · Selective Recompute', 1410, 178, 28, aR, P.green);
+
+  // Live Peak HBM Curve directly on clean matte axes (x = 1055..1765, y = 235..465)
+  const GX0 = 1055, GX1 = 1765, GY0 = 235, GY1 = 465;
+  hGrid(g, GX0, GX1, [275, 325, 375, 425], aR);
+  g.line([GX0, GY0, GX0, GY1], P.white, 1.5, aR*.85, false, true);
+  g.line([GX0, GY1, GX1, GY1], P.white, 1.5, aR*.85, false, true);
+  ink(g, 'HBM', GX0-14, GY0+12, 20, aR*.85, P.gloss, 'right');
+
+  // Dashed reference peak without immediate free
+  g.line([GX0, 268, GX1, 268], P.coral, 1.4, aR*Math.max(.3, peakA)*.7, false, false, true);
+  ink(g, 'Naive Peak', GX1-8, 250, 20, aR*Math.max(.3, peakA)*.8, P.coral, 'right');
+
+  // Progressive memory curve that visibly drops as the 4 tensors are freed + cooldown bounded
+  const dropFactor = .25*moeA + .25*fc1A + .25*epA + .25*permA;
+  const curvePts:XY[] = [];
+  const N = 48;
+  for (let i = 0; i <= N; i++) {
+    const u = i/N;
+    const x = mix(GX0, GX1, u);
+    // Warmup rise -> steady plateau -> cooldown tail
+    const baseRise = Math.min(1, u/.22);
+    const coolZone = clamp((u-.72)/.28);
+    // Without bounded lookahead, cooldown has a pending-allocation bump; with bound, it drops flat!
+    const bump = Math.sin(coolZone*Math.PI)*.28*(1-bndA);
+    const naiveLevel = .78*baseRise + bump - .16*coolZone*bndA;
+    const freedLevel = naiveLevel*(1 - .42*dropFactor*clamp((u-.15)/.35));
+    const y = mix(GY1-10, GY0+24, clamp(freedLevel));
+    curvePts.push([x, y]);
+  }
+  const curveDraw = Math.max(recA, peakA);
+  if (curveDraw > .01) {
+    // Matte translucent area fill under curve + crisp green stroke
+    const polyPts:XY[] = [[GX0, GY1], ...curvePts, [GX1, GY1]];
+    g.poly(polyPts, {fill:P.green, st:0, a:aR*curveDraw, fillAlpha:.22, main:true});
+    g.path(curvePts, P.green, 2.8, aR*curveDraw, true);
+  }
+
+  // Cooldown Bounded Host Submission Lookahead gate at right end of curve
+  if (bndA > .01) {
+    const gx = mix(GX0, GX1, .72);
+    g.line([gx, GY0+14, gx, GY1], P.gold, 1.8, aR*bndA, false, false, true);
+    ink(g, 'Bounded Lookahead', (gx+GX1)/2, GY0+30, 20, aR*bndA, P.gold);
+    if (coolA > .01) {
+      ink(g, '冷却限流 · 0 Queue Pileup', (gx+GX1)/2, GY1-26, 20, aR*coolA, P.green);
+    }
+  }
+
+  // 4 Immediate-Free Tensor Lifetime Bars below the curve (y = 525..785)
+  const tensors:readonly [string, number, string][] = [
+    ['MoE Activations', moeA, P.cyan],
+    ['FC1 Outputs', fc1A, P.blue],
+    ['EP Comm Buffers', epA, P.lightCyan],
+    ['Permutation Grads', permA, P.green],
   ];
-  const trPeak = trace(peakPts, peak);
-  if (trPeak.length >= 2) {
-    g.poly([...trPeak, [trPeak[trPeak.length-1][0], gyBase], [gx0, gyBase]],
-      {fill:P.coral, fill2:P.bg, a:lf, fillAlpha:.26, main:false});
-    g.path(trPeak, P.coral, 4, lf, true, false, 10);
-  }
-  ink(g, 'High Peak Memory · 显存峰值飙升', 520, 816, 24, peak*lf, P.coral);
-
-  // ── RIGHT SIDE: Phase 1 (On-chip recompute loop) -> Phase 2 (4-resource immediate free) ──
-  const ph1 = Math.max(skel*.4, choose)*off(b, 'release', 28)*rf;
-  if (ph1 > .005) {
-    g.gradRect([1060, 260, 220, 82], P.blue, P.bg, {a:ph1, line:P.cyan, st:2});
-    ink(g, 'Saved Input', 1170, 301, 24, ph1, P.white);
-    g.gradRect([1510, 260, 230, 82], P.cyan, P.green, {a:ph1, line:P.white, st:1.6, glow:8*choose});
-    ink(g, 'Activation', 1625, 301, 24, ph1, P.bg, 'center', 'anchor', 700);
-    const arcPath = bezPts([1280, 301], [1360, 228], [1430, 228], [1510, 301], 24);
-    g.path(arcPath, P.green, 3.2, ph1, true, false, 10*choose);
-    stream(g, f, at(b, 'choose'), arcPath, 68, 3, P.green, ph1, 7);
-    ink(g, 'Recompute On-Chip · 零主机搬运', 1400, 410, 26, ph1*choose, P.green);
-  }
-
-  // Phase 2: 4 Part-3 gradient lifetime tracks with instant-free gold sparks.
-  if (rel > .005) {
-    const items:readonly [string, string, number][] = [
-      ['MoE Acts', 'moe', 310],
-      ['FC1 Outputs', 'fc1', 268],
-      ['EP Buffers', 'ep', 226],
-      ['Perm Grads', 'perm', 184],
-    ];
-    items.forEach(([label, cue, len], i) => {
-      const y = 198+i*76, q = on(b, cue, 34);
-      const x0 = 1270, xEnd = x0+len;
-      ink(g, label, x0-20, y, 24, rel*mix(.45, 1, q), P.white, 'right');
-      g.line([x0, y, 1750, y], P.axis, 1.5, rel*.45, false, true);
-      if (q > .01) {
-        g.gradRect([x0, y-13, len*q, 26], P.cyan, P.green, {a:rel*q, line:P.white, st:1.2, glow:6*q});
-        // Gold instant-free spark burst at last-use point.
-        const burst = Math.sin(Math.PI*clamp((f-at(b, cue)-22)/34));
-        if (burst > .01) {
-          for (let j = 0; j < 6; j++) {
-            const ang = j*Math.PI/3;
-            g.line([xEnd+8*Math.cos(ang), y+8*Math.sin(ang),
-              xEnd+(14+18*burst)*Math.cos(ang), y+(14+18*burst)*Math.sin(ang)], P.gold, 2.2, burst*rel);
-          }
-        }
-        g.dot(xEnd, y, 6, P.gold, on(b, cue, 20)*rel, true, 8);
+  const BX0 = 1295, BMAX = 445, BH = 36, BGAP = 62;
+  if (relA > .01) {
+    ink(g, '用毕即释 · Immediate Free', GX0, 504, 22, aR*relA, P.white, 'left');
+    tensors.forEach(([label, tA, colFill], i) => {
+      const y = 532 + i*BGAP;
+      const al = aR*relA*dimTo(tA, .32);
+      ink(g, label, BX0-18, y+BH/2, 21, al, P.gloss, 'right');
+      // Dashed ghost showing old long lifetime
+      cell(g, [BX0, y, BMAX, BH], al*.42, {line:P.axis, st:1, dashed:true});
+      // Active matte bar shrinks cleanly right after last use
+      const liveW = mix(BMAX, BMAX*(.32 + .05*i), tA*Math.max(.55, lastA));
+      matte(g, [BX0, y, liveW, BH], colFill, al, {fillAlpha:.84});
+      // Crisp white release tick at exact right edge of shortened bar
+      if (tA > .2) {
+        const rx = BX0+liveW;
+        g.line([rx, y-6, rx, y+BH+6], P.gold, 2, al*tA);
+        ink(g, 'Free', rx+14, y+BH/2, 20, al*tA, P.gold, 'left');
       }
     });
-    ink(g, 'Immediate Free at Last Use · 用毕即释', 1400, 520, 24, on(b, 'last', 28)*rf, P.green);
   }
-
-  // Right bottom: flat bounded activation profile + gold cooldown lookahead gate.
-  const rx0 = 1055, rx1 = 1755;
-  g.line([rx0, gyBase, rx1, gyBase], P.axis, 1.5, skel*rf, false, true);
-  g.line([rx0, gyBase, rx0, gyTop], P.axis, 1.5, skel*rf, false, true);
-  const flatPts:XY[] = [
-    [rx0, gyBase-10], [1135, gyBase-48], [1205, gyBase-16], [1285, gyBase-52],
-    [1355, gyBase-18], [1435, gyBase-50], [1505, gyBase-20], [1585, gyBase-46], [rx1-12, gyBase-46],
-  ];
-  const trFlat = trace(flatPts, Math.max(skel*.25, bound));
-  if (trFlat.length >= 2) {
-    g.poly([...trFlat, [trFlat[trFlat.length-1][0], gyBase], [rx0, gyBase]],
-      {fill:P.green, fill2:P.bg, a:rf, fillAlpha:.24, main:false});
-    g.path(trFlat, P.green, 4, rf, true, false, 10*bound);
-  }
-  // Gold bounded lookahead ceiling + vertical cooldown gate.
-  if (cool > .01) {
-    const gateX = 1585;
-    g.line([rx0, gyBase-58, rx1-12, gyBase-58], P.gold, 2, cool*.75, false, false, true);
-    g.line([gateX, gyTop+24, gateX, gyBase], P.gold, 3, cool, false, true, false, 10);
-    ink(g, 'Lookahead Gate', gateX-12, gyTop+36, 20, cool, P.gold, 'right');
-    // Pending host submissions pause cleanly behind the gold gate.
-    for (let i = 0; i < 4; i++) {
-      const pq = on(b, 'pending', 36+i*12);
-      const px = mix(1420+i*28, gateX-24-i*26, pq);
-      g.dot(px, gyBase-82, 6, P.gold, pq, true, 8);
-    }
-  }
-  ink(g, 'Bounded Cooldown Lookahead · 冷却期前瞻限流', 1400, 816, 24, cool*rf, P.gold);
 }
 
-// ── 5.3 · Fig 7b UltraEP Async Replica Weights & DMA Copy Engines ───────────
+// ── s03 · ultraep_async_weight_and_dma_fig7b ─────────────────────────────────
 export function ultra(g:Stage, b:Clock) {
   const f = b.frame;
-  const skel = clamp(f/18);
-  const comb = on(b, 'combined', 28);
-  const fig = on(b, 'figure', 28);
-  const deep = on(b, 'deep', 28);
-  const wA = on(b, 'weights', 28);
-  const peer = on(b, 'peer', 28);
-  const gemm = on(b, 'gemm', 28);
-  const chunk = on(b, 'chunk', 28);
-  const grad = on(b, 'grad', 28);
-  const dma = on(b, 'dma', 28);
-  const bulk = on(b, 'bulk', 28);
-  const delayed = on(b, 'delayed', 28);
-  const drop = on(b, 'drop', 28);
+  const intro = b.intro(.5);
+  const figA = on(b, 'figure', 28);
+  const ultA = on(b, 'ultra', 30);
+  const repA = on(b, 'replicate', 30);
+  const syncA = on(b, 'sync', 28);
+  const confA = on(b, 'conflict', 28);
+  const deepA = on(b, 'deep', 30);
+  const resA = on(b, 'restructure', 34);
+  const wgtA = on(b, 'weights', 30);
+  const asyA = on(b, 'async', 28);
+  const peerA = on(b, 'peer', 30);
+  const gemmA = on(b, 'gemm', 28);
+  const chkA = on(b, 'chunk', 30);
+  const grdA = on(b, 'grad', 30);
+  const dmaA = on(b, 'dma', 28);
+  const bulkA = on(b, 'bulk', 28);
+  const delA = on(b, 'delayed', 28);
+  const dropA = on(b, 'drop', 32);
 
-  ink(g, 'Fig 7b · UltraEP Inside Combined F&B', 180, 88, 32, skel, P.white, 'left');
-  ink(g, '热专家异步权重与 DMA 拷贝引擎归约', 1740, 88, 26, skel, P.gloss, 'right');
+  cite(g, 'Fig 7b', figA);
 
-  // Top micro-batch pairing brackets.
-  const X0 = 330, PITCH = 235, BW = 225, BH = 78;
-  g.path([[X0, 174], [X0, 160], [X0+3*PITCH-10, 160], [X0+3*PITCH-10, 174]], P.coral, 1.8, Math.max(skel*.6, comb));
-  ink(g, 'Micro-Batch 6 · Forward', X0+1.5*PITCH-5, 138, 24, Math.max(skel*.6, comb), P.coral);
-  g.path([[X0+3*PITCH, 174], [X0+3*PITCH, 160], [X0+6*PITCH-10, 160], [X0+6*PITCH-10, 174]], P.lightCyan, 1.8, Math.max(skel*.6, fig));
-  ink(g, 'Micro-Batch 1 · Backward', X0+4.5*PITCH-5, 138, 24, Math.max(skel*.6, fig), P.lightCyan);
+  // Centered floating concept title on pure black
+  const topTex = `\\text{UltraEP}\\;:\\;${col(P.gold, '\\text{Async Weights}')}\\;+\\;${col(P.green, '\\text{DMA Bulk-Copy Reduce}')}`;
+  tex(g, topTex, 960, 86, 38, {a:Math.max(intro*.8, ultA), write:on(b, 'combined', 44)});
 
-  // Track 1: Compute Stream (always visible from fast skeleton).
-  const Y1 = 200;
-  ink(g, 'Compute', X0-24, Y1+BH/2, 26, skel, P.white, 'right');
-  const ops:readonly [string, string, string, boolean][] = [
-    ['Attn Fwd', P.coral, P.orange, true],
-    ['MLP Bwd', P.blue, P.cyan, false],
-    ['MLP Wgrad', P.blue, P.purple, false],
-    ['MLP Fwd', P.coral, P.orange, true],
-    ['Attn Bwd', P.blue, P.cyan, false],
-    ['Attn Wgrad', P.blue, P.purple, false],
+  // 3 Clean Horizontal Stream Timelines (x = 285..1745)
+  const X0 = 285, X1 = 1745;
+  const Y1 = 235, H1 = 84;   // Compute Stream
+  const Y2 = 415, H2 = 74;   // DeepEP Comm Stream
+  const Y3 = 585, H3 = 80;   // UltraEP Stream (Copy Engines)
+
+  // Quiet track hairlines + left track labels
+  const tracks:readonly [string, number, number, string, number][] = [
+    ['Compute', Y1, H1, P.white, intro],
+    ['DeepEP Comm', Y2, H2, P.lightCyan, Math.max(intro*.35, deepA)],
+    ['UltraEP · DMA', Y3, H3, P.gold, Math.max(intro*.35, ultA)],
   ];
-  ops.forEach(([name, c1, c2, isFwd], i) => {
-    const x = X0+i*PITCH;
-    const hiGemm = i === 3 && gemm > .05 ? 10*gemm : 0;
-    const hiWgrad = i === 5 && delayed > .05 ? 10*delayed : 0;
-    g.gradRect([x, Y1, BW, BH], c1, c2, {a:Math.max(skel*.82, comb), line:P.white, st:1.2, glow:Math.max(hiGemm, hiWgrad)});
-    ink(g, name, x+BW/2, Y1+BH/2, 24, Math.max(skel*.82, comb), isFwd ? P.bg : P.white, 'center', 'anchor', 700);
+  for (const [label, ty, th, colInk, ta] of tracks) {
+    g.line([X0, ty+th+8, X1, ty+th+8], P.axis, 1, ta*.32, false, true);
+    ink(g, label, X0-24, ty+th/2, 23, ta*.92, colInk, 'right');
+  }
+  rail(g, X0, X1, Y3+H3+34, intro*.75, P.axis);
+
+  // ── Track 1: 6 Combined F&B Compute Blocks (MB6 Fwd + MB1 Bwd) ───────────
+  const BW = 232, GAP = 12, BSTEP = BW+GAP;
+  const compBlocks:readonly [string, string, string, string][] = [
+    ['Attn Fwd', 'MB 6', P.blue, P.white],
+    ['MLP Bwd', 'MB 1', P.cyan, P.bg],
+    ['MLP Wgrad', 'MB 1', P.lightCyan, P.bg],
+    ['MLP Fwd', 'Expert GEMM', P.coral, P.white],
+    ['Attn Bwd', 'MB 1', P.blue, P.white],
+    ['Attn Wgrad', 'MB 1', P.lightCyan, P.bg],
+  ];
+  // Compute blocks dim gracefully when DMA track is spotlighted, except Expert GEMM during peer/gemm
+  const compBaseA = dimTo(1 - resA*.55, .44);
+  compBlocks.forEach(([title, sub, fill, fg], i) => {
+    const bx = X0 + i*BSTEP;
+    const isGemm = i === 3;
+    const isAttnFwd = i === 0;
+    const isAttnBwd = i >= 4;
+    const spot = isGemm ? Math.max(compBaseA, gemmA*(1-chkA*.65))
+      : isAttnFwd ? Math.max(compBaseA, asyA*(1-chkA*.65))
+      : isAttnBwd ? Math.max(compBaseA, dmaA)
+      : compBaseA;
+    const al = intro*clamp((f - i*8)/26)*spot;
+    matte(g, [bx, Y1, BW, H1], fill, al, {fillAlpha:.86});
+    ink(g, title, bx+BW/2, Y1+29, 23, al, fg, 'center', 'anchor', 700);
+    ink(g, sub, bx+BW/2, Y1+60, 20, al*.88, fg);
   });
 
-  // Mid-scene Phase A: Post-gating hot-expert fan-out & why original sync UltraEP conflicts with 1F1B.
-  const fan = on(b, 'replicate', 28)*off(b, 'deep', 30);
-  if (fan > .005) {
-    const src:XY = [540, 486];
-    const spread = between(b, 'replicate', 'gating');
-    const syncA = on(b, 'sync', 28)*fan;
-    const confA = on(b, 'conflict', 28)*fan;
-    g.gradRect([360, 446, 180, 80], P.purple, P.magenta, {a:fan, line:P.white, st:1.5, glow:10*fan});
-    ink(g, 'Hot Expert', 450, 486, 24, fan, P.bg, 'center', 'anchor', 700);
-    for (let i = 0; i < 3; i++) {
-      const ry = 382+104*i;
-      const lane = hPath(src, [1110, ry], 26);
-      g.path(trace(lane, Math.max(.2, spread)), P.purple, 2.8, fan, true, false, 6*fan);
-      stream(g, f, at(b, 'gating')+10*i, lane, 84, 3, P.gold, on(b, 'gating', 24)*fan, 7);
-      g.gradRect([1115, ry-30, 195, 60], P.purple, P.bg, {a:fan, line:P.purple, st:1.8});
-      ink(g, 'Replica '+String(i+1), 1212, ry, 22, fan, P.white);
-    }
-    if (syncA > .01) {
-      g.line([835, 344, 835, 636], P.coral, 4, syncA, false, true, true, 12*confA);
-      ink(g, 'Sync Copy Blocks 1F1B · 同步拷贝阻塞关键路径', 835, 676, 26, Math.max(syncA, confA), P.coral);
+  // Spotlight SurroundingRectangle around Expert GEMM when release/acquire arrives
+  if (gemmA > .01) {
+    const gx = X0 + 3*BSTEP;
+    const ga = gemmA*(1-chkA*.75);
+    surround(g, [gx-5, Y1-5, BW+10, H1+10], P.gold, ga, 1.8);
+  }
+
+  // ── Early Phase: Original Synchronous UltraEP Conflict (before restructure) ─
+  const conflictEnv = syncA*(1-resA);
+  if (conflictEnv > .01) {
+    // Show synchronous stall blocking MLP Fwd on Track 3
+    const sx = X0 + 2*BSTEP + 80, sw = 270;
+    cell(g, [sx, Y3, sw, H3], conflictEnv*.95, {line:P.coral, st:1.8, dashed:true});
+    ink(g, 'Sync Copy Conflict', sx+sw/2, Y3+H3/2, 22, conflictEnv, P.coral);
+    // Dashed conflict line hitting MLP Fwd
+    const mx = X0 + 3*BSTEP + BW/2;
+    g.line([sx+sw/2, Y3, mx, Y1+H1], P.coral, 2, conflictEnv*confA, true, false, true);
+    ink(g, '卡住关键路径 · Stalls 1F1B', mx, Y2+H2/2, 22, conflictEnv*confA, P.coral);
+  }
+
+  // Hot-expert replication visual cue (dynamic post-gating load -> replica)
+  if (repA > .01 && resA < .95) {
+    const ra = repA*(1-resA);
+    const ex = X0 + 40, ey = Y3+12;
+    matte(g, [ex, ey, 165, 56], P.purple, ra, {fillAlpha:.84});
+    ink(g, 'Hot Expert', ex+82, ey+28, 21, ra, P.white, 'center', 'anchor', 700);
+    g.bezier([ex+165, ey+28], [ex+245, ey+8], [ex+245, ey+48], [ex+320, ey+28], P.gold, {st:2, a:ra, arrow:true});
+    matte(g, [ex+325, ey, 165, 56], P.gold, ra, {fillAlpha:.86});
+    ink(g, 'Replica', ex+325+82, ey+28, 21, ra, P.bg, 'center', 'anchor', 700);
+  }
+
+  // ── Track 2: DeepEP Comm Stream (Combine / Dispatch) ─────────────────────
+  if (deepA > .01) {
+    const dSpot = dimTo(deepA*(1-wgtA*.55) + wgtA*.35, .42);
+    const c1x = X0 + 30, c1w = 340;
+    const c2x = X0 + 2*BSTEP + 70, c2w = 340;
+    const c3x = X0 + 4*BSTEP + 20, c3w = 330;
+    matte(g, [c1x, Y2, c1w, H2], P.purple, deepA*dSpot, {fillAlpha:.80});
+    ink(g, 'DeepEP Dispatch / Combine', c1x+c1w/2, Y2+H2/2, 20, deepA*dSpot, P.white);
+    matte(g, [c2x, Y2, c2w, H2], P.magenta, deepA*dSpot, {fillAlpha:.80});
+    ink(g, 'DeepEP Dispatch', c2x+c2w/2, Y2+H2/2, 20, deepA*dSpot, P.white);
+    matte(g, [c3x, Y2, c3w, H2], P.purple, deepA*dSpot, {fillAlpha:.80});
+    ink(g, 'DeepEP Combine', c3x+c3w/2, Y2+H2/2, 20, deepA*dSpot, P.white);
+  }
+
+  // ── Track 3 (Restructured): Async Replica Weights + DMA Bulk-Copy Reduce ─
+  if (wgtA > .01) {
+    const wSpot = dimTo(wgtA*(1-chkA*.45) + chkA*.35, .48);
+    // Async replica weights stream under Attn Fwd
+    const wx = X0, ww = BW;
+    matte(g, [wx, Y3, ww, H3], P.gold, wgtA*wSpot, {fillAlpha:.88});
+    ink(g, 'Replica Weights', wx+ww/2, Y3+27, 21, wgtA*wSpot, P.bg, 'center', 'anchor', 700);
+    ink(g, '异步权重 · Async', wx+ww/2, Y3+57, 20, wgtA*wSpot, P.bg);
+
+    // Per-peer release/acquire curve from end of Replica Weights to start of Expert GEMM
+    if (peerA > .01) {
+      const p0:XY = [wx+ww, Y3+H3/2];
+      const p1:XY = [X0+3*BSTEP, Y1+H1];
+      const c1:XY = [wx+ww+150, Y3+H3/2];
+      const c2:XY = [X0+3*BSTEP-60, Y1+H1+130];
+      g.bezier(p0, c1, c2, p1, P.gold, {st:2.4, a:peerA*wSpot, t:peerA, arrow:true});
+      // Crisp small release/acquire diamond at midpoint
+      const mid:XY = [X0+2*BSTEP-18, Y2+H2+48];
+      g.poly([[mid[0], mid[1]-9], [mid[0]+9, mid[1]], [mid[0], mid[1]+9], [mid[0]-9, mid[1]]],
+        {fill:P.gold, line:P.white, st:1.2, a:peerA*wSpot, main:false});
+      ink(g, 'Per-Peer Release / Acquire', mid[0]+18, mid[1], 20, peerA*wSpot, P.gold, 'left');
+      // Travelling matte pulse along the release-acquire arc
+      streamDots(g, f, at(b, 'peer'), [p0, [mix(p0[0], p1[0], .35), mix(p0[1], p1[1], .2)], [mix(p0[0], p1[0], .72), mix(p0[1], p1[1], .55)], p1], 64, 2, P.gold, peerA*wSpot, 5);
     }
   }
 
-  // Track 2: DeepEP Comm Stream (from `deep`).
-  const Y2 = 354, H2 = 66;
-  if (deep > .005) {
-    ink(g, 'DeepEP', X0-24, Y2+H2/2, 26, deep, P.lightCyan, 'right');
-    const comms:readonly [number, number, string][] = [
-      [X0+110, 210, 'Combine'],
-      [X0+430, 220, 'Dispatch'],
-      [X0+820, 210, 'Combine'],
-      [X0+1140, 220, 'Dispatch'],
-    ];
-    for (const [cx, cw, label] of comms) {
-      g.gradRect([cx, Y2, cw, H2], P.blue, P.bg, {a:deep*.9, line:P.lightCyan, st:1.6});
-      ink(g, label, cx+cw/2, Y2+H2/2, 23, deep, P.lightCyan);
+  // Chunked DMA Copy-Engine Replica Gradient Reduction under Attn Bwd + Attn Wgrad
+  if (chkA > .01) {
+    const dx0 = X0 + 4*BSTEP;
+    const totalW = 2*BW + GAP;
+    const chunks = 5;
+    const cw = (totalW - (chunks-1)*6)/chunks;
+    for (let k = 0; k < chunks; k++) {
+      const ca = chkA*clamp((f - at(b, 'chunk') - k*7)/22);
+      const cx = dx0 + k*(cw+6);
+      matte(g, [cx, Y3, cw, H3], P.green, ca, {fillAlpha:.86});
+      ink(g, `C${k+1}`, cx+cw/2, Y3+H3/2, 20, ca, P.bg, 'center', 'anchor', 700);
+    }
+    if (dmaA > .01) {
+      braceH(g, dx0, dx0+totalW, Y3+H3+10, 1, P.green, dmaA);
+      ink(g, 'GPU DMA Copy Engines · Async Bulk-Copy', dx0+totalW/2, Y3+H3+52, 21, dmaA*(1-delA), P.green);
+      ink(g, 'DMA Bulk-Copy Reduce · Delayed wgrad OK', dx0+totalW/2, Y3+H3+52, 21, dmaA*delA, P.green);
+    }
+    // Zero cross-rank clear wait at the far right
+    if (bulkA > .01) {
+      const tx = dx0 + totalW + 14;
+      const tailW = mix(76, 0, dropA);
+      if (tailW > 2) {
+        cell(g, [tx, Y3+10, tailW, H3-20], bulkA*(1-dropA), {line:P.coral, st:1.6, dashed:true});
+      }
+      if (dropA > .15) {
+        ink(g, '0 Clear Wait', dx0+totalW, Y3-24, 21, dropA, P.gold, 'right');
+      }
     }
   }
-
-  // Track 3: UltraEP Copy-Engine Stream (from `restructure` / `weights`).
-  const Y3 = 502, H3 = 76;
-  const u3 = Math.max(on(b, 'restructure', 28), wA);
-  if (u3 > .005) {
-    ink(g, 'UltraEP', X0-24, Y3+H3/2-21, 25, u3, P.gold, 'right');
-    ink(g, 'Copy Engines', X0-24, Y3+H3/2+23, 20, u3, P.gloss, 'right');
-
-    // 1) Async replica weight transfer directly underneath Attn Fwd.
-    if (wA > .005) {
-      g.gradRect([X0, Y3, BW, H3], P.gold, P.orange, {a:wA, line:P.white, st:1.5, glow:10*on(b, 'async', 24)});
-      ink(g, 'Async Weights', X0+BW/2, Y3+H3/2, 23, wA, P.bg, 'center', 'anchor', 700);
-      const wLane:XY[] = [[X0+10, Y3+H3+16], [X0+BW-10, Y3+H3+16]];
-      g.path(wLane, P.gold, 2, wA*.7);
-      stream(g, f, at(b, 'async'), wLane, 68, 3, P.gold, on(b, 'async', 24), 6);
-    }
-
-    // Per-peer release / acquire gate + glowing S-ribbon linking weights to Expert GEMM (MLP Fwd).
-    if (peer > .005) {
-      const gx = X0+BW+8;
-      g.line([gx, Y3-24, gx, Y3+H3+20], P.gold, 3, peer, false, true, true, 10);
-      if (gemm > .005) {
-        g.zoomRibbon([X0, X0+BW, Y3], [X0+3*PITCH, X0+3*PITCH+BW, Y1+BH], P.gold,
-          {fill2:P.orange, line:P.gold, st:1.4, a:gemm*.72, fillAlpha:.12, t:gemm});
-      }
-      ink(g, 'Per-Peer Release / Acquire → Expert GEMM', X0+240, 728, 24, peer, P.gold);
-    }
-
-    // 2) Chunked replica gradient reduction via GPU DMA copy engines under Attn Bwd + Attn Wgrad.
-    const rX = X0+4*PITCH, rW = 2*PITCH-10;
-    if (chunk > .005) {
-      intervals(g, [rX, Y3, rW, H3], 6, chunk, {
-        c1:P.gold, c2:P.orange, hi1:P.gold, hi2:P.green, base:.35,
-        lit:i => grad*clamp(on(b, 'grad', 36)*6-i), glow:10*dma,
-      });
-      ink(g, 'Chunked Replica Grad Reduction', rX+rW/2, Y3+H3/2, 23, grad, P.bg, 'center', 'anchor', 700);
-      if (bulk > .005) {
-        const dmaLane:XY[] = [[rX+10, Y3+H3+16], [rX+rW-10, Y3+H3+16]];
-        g.path(dmaLane, P.green, 2, bulk*.75);
-        stream(g, f, at(b, 'bulk'), dmaLane, 64, 5, P.gold, bulk, 6);
-      }
-      if (delayed > .005) {
-        g.zoomRibbon([rX, rX+rW, Y3], [rX, rX+rW, Y1+BH], P.green,
-          {fill2:P.cyan, line:P.green, st:1.2, a:delayed*.65, fillAlpha:.11, t:delayed});
-      }
-      ink(g, 'GPU DMA Copy Engines · Async Bulk-Copy', rX+rW/2, 728, 24, dma, P.lightCyan);
-    }
-
-    // 3) Cross-rank clear wait eliminated at far right.
-    if (drop > .005) {
-      const dx = X0+6*PITCH+12;
-      g.line([dx, Y3+10, dx, Y3+H3-10], P.coral, 2.5, drop*.5, false, false, true);
-      check(g, dx+26, Y3+H3/2, 26, P.green, drop);
-      ink(g, 'Compatible with Delayed Wgrad · 消除跨卡清空长尾等待', 960, 804, 26, drop, P.green);
-    }
-  }
-
-  // Shared timeline rail (always keeps main bbox tall and anchored).
-  rail(g, X0, X0+6*PITCH-10, 654, Math.max(skel*.6, deep, u3));
 }

@@ -1,100 +1,115 @@
-// Act 1.6 · Cinema v3: six agentic benchmarks — glowing FrontierCode-AA 2.0 leader bars, 5 telemetry tiles, and 6/6 SOTA dial.
-import {Clock, Stage, P, at, check, clamp, col, counted, dial, ink, intervals, lin, mix, on, ramp, tex} from './kit';
+// Act 1.6 · Pure 3B1B Matte: 2×3 minimalist bar groups floating directly on pure black with spotlight dimming.
+import {
+  Clock, Stage, P, at, cite, clamp, counted, ink, lin, matteBar, mix, on, ramp, surround,
+} from './kit';
 
-// FrontierCode-AA 2.0 is the featured panel whose peer scores are printed in Fig 1a.
-const PEERS:readonly [string, number, string, string][] = [
-  ['MiniMax-M4', 33.0, P.coral, P.gold],
-  ['DS V4.1', 28.2, P.blue, P.lightCyan],
-  ['Kimi K3.1', 25.5, P.blue, P.cyan],
-  ['GLM 5.3', 21.6, P.blue, P.gloss],
-];
-const BASE = 758, UNIT = 385/33;
+// Exact Fig 1a open-weight SOTA scores for all 6 core agentic benchmarks.
+// Peer bars represent open-weight peer heights relative to M4 (FrontierCode-AA 2.0 prints exact peer scores).
+type Bench = {
+  cue:string;
+  en:string;
+  zh:string;
+  score:number;
+  decimals:number;
+  peerFracs:[number, number, number];
+  peerScores?:[number, number, number];
+  colIdx:number;
+  rowIdx:number;
+};
 
-type Tile = [cue:string, en:string, zh:string, value:number, decimals:number, fillFrac:number, c1:string, c2:string, x:number, y:number];
-const TILES:Tile[] = [
-  ['code', 'Code Arena · WebDev', '代码竞技场', 1725, 0, .94, P.cyan, P.lightCyan, 800, 176],
-  ['agent', 'Agent Arena', '智能体竞技场', 1194, 0, .90, P.lightCyan, P.green, 1282, 176],
-  ['post', 'Posttrain Bench v1.2', '后训练基准', 38.2, 1, .86, P.green, P.cyan, 800, 404],
-  ['fin', 'Finance Agent v2.1', '金融智能体', 66.7, 1, .92, P.gold, P.orange, 1282, 404],
-  ['design', 'Design Arena · HTML', '设计竞技场', 1440, 0, .88, P.purple, P.pink, 800, 632],
+const BENCHES:readonly Bench[] = [
+  {cue:'fc', en:'FrontierCode-AA 2.0', zh:'前沿代码评测', score:33.0, decimals:1,
+    peerFracs:[28.2/33.0, 25.5/33.0, 21.6/33.0], peerScores:[28.2, 25.5, 21.6], colIdx:0, rowIdx:0},
+  {cue:'code', en:'Code Arena (WebDev)', zh:'代码竞技场', score:1725, decimals:0,
+    peerFracs:[.93, .89, .85], colIdx:1, rowIdx:0},
+  {cue:'agent', en:'Agent Arena', zh:'智能体竞技场', score:1194, decimals:0,
+    peerFracs:[.92, .87, .82], colIdx:2, rowIdx:0},
+  {cue:'post', en:'Posttrain Bench v1.2', zh:'后训练基准', score:38.2, decimals:1,
+    peerFracs:[.88, .82, .75], colIdx:0, rowIdx:1},
+  {cue:'fin', en:'Finance Agent v2.1', zh:'金融智能体', score:66.7, decimals:1,
+    peerFracs:[.91, .84, .78], colIdx:1, rowIdx:1},
+  {cue:'design', en:'Design Arena (HTML)', zh:'设计竞技场', score:1440, decimals:0,
+    peerFracs:[.93, .88, .83], colIdx:2, rowIdx:1},
 ];
+
+const COL_X = [390, 960, 1530];
+const ROW_BASE = [446, 804];
+const MAX_H = 166;
+const BAR_W = 54, BAR_GAP = 16;
 
 export function benchmarks(g:Stage, b:Clock) {
-  const f = b.frame, frame = ramp(f, 10, 40), hand = on(b, 'arch', 42);
-  g.camera(mix(1, 1.018, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
+  const f = b.frame, intro = ramp(f, 8, 36);
+  const six = on(b, 'six'), sota = on(b, 'sota'), arch = on(b, 'arch', 42);
+  g.camera(mix(1, 1.014, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
 
-  ink(g, 'Figure 1a · 6 项核心智能体基准全面领先', 960, 118, 32, on(b, 'fig'), P.white);
-  const barW = 300*on(b, 'fig', 42);
-  g.line([960-barW, 146, 960+barW, 146], P.gold, 2, .75*on(b, 'fig'), false, false, false, 8);
+  // Clean centered concept header floating directly on pure black (zero frame, zero divider bar).
+  ink(g, 'Open-Weight SOTA · 6 项智能体基准全面领先', 960, 86, 30, on(b, 'fig'), P.white);
+  // Minimal inline legend swatches directly under concept title.
+  matteBar(g, [778, 122, 20, 16], P.coral, sota, {line:P.white, st:1, fillAlpha:.9, main:false});
+  ink(g, 'MiniMax-M4', 808, 130, 21, sota, P.white, 'left');
+  matteBar(g, [978, 122, 20, 16], P.blue, sota, {line:P.gloss, st:1, fillAlpha:.55, main:false});
+  ink(g, 'Open-Weight Peers', 1008, 130, 21, sota, P.gloss, 'left');
 
-  // Left Featured Panel · FrontierCode-AA 2.0 volumetric bar chart.
-  const six = on(b, 'six'), fc = on(b, 'fc', 42), peers = on(b, 'sota', 42);
-  g.glass([180, 176, 584, 658], P.coral, .42*frame, 10*frame);
-  g.gradRect([182, 178, 580, 5], P.coral, P.gold, {a:.9*frame, line:P.coral, st:0});
-  ink(g, 'FrontierCode-AA 2.0', 472, 224, 34, frame, P.white);
-  ink(g, '前沿代码评测 · 开源第一', 472, 266, 23, frame, P.gloss);
+  // Determine continuous spotlight envelope for each of the 6 groups:
+  // Once 'fc' starts, the currently spoken group stays at 1.0 and neighbors dim to 0.28;
+  // at 'arch', all 6 return smoothly to 1.0 together.
+  const anyNamed = on(b, 'fc', 24);
+  const cues = BENCHES.map(item => at(b, item.cue));
 
-  // Subtle horizontal reference gridlines (10, 20, 30).
-  for (const v of [10, 20, 30]) {
-    const yy = BASE-v*UNIT;
-    g.line([218, yy, 728, yy], P.axis, 1, .35*frame, false, false, true);
-    ink(g, String(v), 208, yy, 20, .7*frame, P.gloss, 'right', 'number');
-  }
-  g.line([218, BASE, 732, BASE], P.white, 2, frame, false, true);
+  BENCHES.forEach((item, idx) => {
+    const cx = COL_X[item.colIdx], baseY = ROW_BASE[item.rowIdx];
+    const startF = cues[idx], nextF = idx < 5 ? cues[idx+1] : at(b, 'arch');
+    const enter = on(b, item.cue, 32);
+    const activeWin = ramp(f, startF, 22)*(1-ramp(f, nextF-14, 24));
+    const spotlight = mix(1, mix(.28, 1, clamp(activeWin+arch)), anyNamed);
+    const groupA = intro*mix(.42, 1, six)*spotlight;
 
-  PEERS.forEach(([name, v, c1, c2], i) => {
-    const cx = 286+124*i, grow = i ? peers : fc;
-    const h = v*UNIT*grow;
-    if (h > 1) {
-      g.gradRect([cx-40, BASE-h, 80, h], c1, c2, {
-        dir:'y', a:(i ? .78 : .96)*grow, line:i ? P.lightCyan : P.gold, st:i ? 1.2 : 2, glow:i ? 4*grow : 16*grow,
+    // Group title floating cleanly above the bars (zero outer box!).
+    ink(g, item.en, cx, baseY-MAX_H-68, 24, groupA, P.white);
+    ink(g, item.zh, cx, baseY-MAX_H-38, 20, groupA, P.gloss);
+
+    // Subtle 1px baseline + faint top reference hairline.
+    const x0 = cx-148, x1 = cx+148;
+    g.line([x0, baseY, x1, baseY], P.axis, 1.4, groupA, false, true);
+    g.line([x0, baseY-MAX_H, x1, baseY-MAX_H], P.axis, 1, .26*groupA, false, false, true);
+
+    // 4 crisp matte vertical bars (Bar 0 = MiniMax-M4 solid matte coral; Bars 1..3 = quiet matte blue peers).
+    const grow = mix(.18*sota, 1, ramp(f, startF, 42));
+    const peerGrow = mix(.2*sota, 1, Math.max(sota, enter));
+    const leftEdge = cx-(4*BAR_W+3*BAR_GAP)/2;
+
+    // M4 hero bar (Bar 0) — flat matte coral with crisp 1.25px white edge.
+    const m4H = MAX_H*grow;
+    if (m4H > 1) {
+      matteBar(g, [leftEdge, baseY-m4H, BAR_W, m4H], P.coral, groupA, {
+        line:P.white, st:1.25, fillAlpha:.92, main:true,
       });
     }
-    ink(g, counted(v, grow, 1), cx, BASE-h-26, i ? 24 : 28, grow, i ? P.white : P.gold, 'center', 'number');
-    ink(g, name, cx, 792, 20, six, i ? P.gloss : P.white, 'center', 'number');
+    // Exact published score floating directly above M4 bar, with thin 1.5px gold SurroundingRectangle while spotlighted.
+    const scoreA = enter*spotlight;
+    const scoreText = counted(item.score, ramp(f, startF, 42), item.decimals);
+    const scoreY = baseY-m4H-20;
+    if (scoreA > .005) {
+      ink(g, scoreText, leftEdge+BAR_W/2, scoreY, 24, scoreA, P.gold, 'center', 'number');
+      if (activeWin > .005) {
+        surround(g, [leftEdge-14, scoreY-18, BAR_W+28, 36], P.gold, activeWin, 1.5);
+      }
+    }
+
+    // 3 quiet open-weight peer bars.
+    item.peerFracs.forEach((frac, p) => {
+      const bx = leftEdge+(p+1)*(BAR_W+BAR_GAP);
+      const bh = MAX_H*frac*peerGrow;
+      if (bh > 1) {
+        matteBar(g, [bx, baseY-bh, BAR_W, bh], P.blue, groupA*.68, {
+          line:P.gloss, st:1, fillAlpha:.52, main:p === 2,
+        });
+      }
+      if (item.peerScores && sota > .005) {
+        ink(g, item.peerScores[p].toFixed(1), bx+BAR_W/2, baseY-bh-16, 20, groupA*.75*sota, P.gloss, 'center', 'number');
+      }
+    });
   });
 
-  // Glowing +4.8 lead bracket placed cleanly in the gap between DS V4.1 (right=450) and Kimi K3.1 (left=494).
-  if (peers > .01) {
-    const yTop = BASE-33.0*UNIT, y2 = BASE-28.2*UNIT;
-    g.line([330, yTop, 472, yTop], P.gold, 1.8, peers, false, false, true);
-    g.line([452, y2, 478, y2], P.gold, 1.5, .75*peers, false, false, true);
-    g.line([472, yTop, 472, y2-2], P.gold, 2.2, peers, true, true, false, 8);
-    tex(g, `${col(P.gold, '+4.8')}`, 472, yTop-24, 26, {a:on(b, 'sota', 18), write:on(b, 'sota', 44), glow:8});
-  }
-
-  // Right · 5 Luminous Benchmark Telemetry Cards.
-  let lit = on(b, 'fc') > .5 ? 1 : 0;
-  for (const [cue, en, zh, v, d, fillFrac, c1, c2, x, y] of TILES) {
-    const a = on(b, cue), t = ramp(f, at(b, cue), 44);
-    if (a > .5) lit++;
-    g.rect([x, y, 444, 202], P.axis, 1.4, frame*(1-a), true, true);
-    if (a > .005) {
-      g.glass([x, y, 444, 202], c1, .42*a*(1-hand), 10*a*(1-hand));
-      g.glass([x, y, 444, 202], P.gold, .42*a*hand, 10*a*hand);
-      g.gradRect([x+2, y+2, 440, 5], c1, c2, {a:.92*a*(1-hand), line:c1, st:0, glow:6*a*(1-hand)});
-      g.gradRect([x+2, y+2, 440, 5], P.gold, P.orange, {a:.92*a*hand, line:P.gold, st:0, glow:6*a*hand});
-    }
-    ink(g, en, x+24, y+38, 26, mix(.4, 1, a)*frame, P.white, 'left');
-    ink(g, zh, x+24, y+76, 21, mix(.4, 1, a)*frame, P.gloss, 'left');
-    ink(g, counted(v, t, d), x+24, y+134, 58, a, P.gold, 'left', 'number');
-    check(g, x+256, y+134, 18, P.green, a, 8);
-    ink(g, 'Open SOTA', x+292, y+134, 22, a, P.green, 'left');
-    // Subtle 10-cell interval telemetry gauge along the card floor.
-    intervals(g, [x+24, y+174, 396, 12], 10, a, {
-      c1:P.axis, c2:P.axis, hi1:c1, hi2:c2, base:.25,
-      lit:i => clamp(t*10*fillFrac-i), glow:6,
-    });
-  }
-
-  // Bottom-Right · 6 / 6 Open-Weight SOTA Trophy Dial Tile.
-  const tx = 1282, ty = 632, sota = on(b, 'sota');
-  if (sota > .005) {
-    g.glass([tx, ty, 444, 202], P.green, .46*sota, 12*sota);
-    g.gradRect([tx+2, ty+2, 440, 5], P.green, P.gold, {a:.95*sota, line:P.green, st:0});
-    dial(g, tx+102, ty+104, 52, lit/6, P.gold, sota, sota);
-    ink(g, lit+'/6', tx+102, ty+104, 34, sota, P.gold, 'center', 'number');
-    ink(g, 'Open-Weight SOTA', tx+296, ty+84, 26, sota, P.white);
-    ink(g, '6 项全满贯 · 开源最佳', tx+296, ty+128, 23, sota, P.green);
-  }
+  cite(g, 'Fig 1a', intro);
 }

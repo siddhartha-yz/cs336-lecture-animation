@@ -1,292 +1,369 @@
-// Act 5.4–5.5: Fig 8 Three-Tier Cascaded ViT Load Balancing, Fig 9 MagiSparse Dual-Branch Overlap.
+// Act 5.4–5.5 · Pure 3B1B Matte Vector Implementation:
+// s04: Fig 8 Three-Tier Cascaded ViT Load Balancing (DP metadata -> Image LPT -> Adaptive Token ViT-CP)
+// s05: Fig 9 MagiSparse Padding-Free CP & Dual-Branch Forward/Backward Communication Overlap
 import {
-  Clock, Stage, P, at, between, bezPts, clamp, col, dimTo, hPath, ink, intervals,
-  mix, off, on, rail, ramp, stream, tex, texW, vCost, vRatio, type XY,
+  Clock, Stage, P, braceH, cell, cite, clamp, col, dimTo,
+  hGrid, ink, matte, mix, on, rail, surround, tex, vCost, vRatio,
 } from './kit';
 
-// ── 5.4 · Fig 8 Three-Tier Cascaded ViT Load Balancer ──────────────────────
+// ── s04 · vit_three_tier_load_balance_fig8 ───────────────────────────────────
 export function balance(g:Stage, b:Clock) {
   const f = b.frame;
-  const skel = clamp(f/18);
-  const huge = on(b, 'huge', 28);
-  const stall = on(b, 'stall', 28);
-  const casc = on(b, 'cascade', 28);
-  const dpA = on(b, 'dp', 28);
-  const rot = on(b, 'rotate', 28);
-  const imgA = on(b, 'images', 28);
-  const lptA = on(b, 'lpt', 28);
-  const quadA = on(b, 'quadratic', 20);
-  const tokA = on(b, 'token', 28);
-  const virtA = on(b, 'virtual', 28);
-  const cpA = on(b, 'cp', 28);
-  const maxA = on(b, 'max', 20);
-  const thresh = on(b, 'threshold', 44);
-  const statA = on(b, 'static', 28);
+  const intro = b.intro(.5);
+  const hugeA = on(b, 'huge', 30);
+  const stallA = on(b, 'stall', 28);
+  const casA = on(b, 'cascade', 32);
+  const dpA = on(b, 'dp', 30);
+  const assA = on(b, 'assign', 34);
+  const rotA = on(b, 'rotate', 28);
+  const imgA = on(b, 'images', 32);
+  const lptA = on(b, 'lpt', 34);
+  const quadA = on(b, 'quadratic', 36);
+  const tokA = on(b, 'token', 32);
+  const cpA = on(b, 'cp', 32);
+  const maxA = on(b, 'max', 30);
+  const thrA = on(b, 'threshold', 32);
+  const staA = on(b, 'static', 28);
 
-  ink(g, 'Fig 8 · Three-Tier Cascaded ViT Load Balancer', 165, 88, 32, skel, P.white, 'left');
-  ink(g, '整样本、单图与词元三级级联均衡', 1755, 88, 26, skel, P.gloss, 'right');
+  cite(g, 'Fig 8', casA);
 
-  const BASE = 640, UNIT = 22, COLW = 64, GAP = 96;
-  const ORIGINS = [180, 750, 1320] as const;
-  const tierAlphas = [skel, imgA, tokA];
-  const meanY = BASE-4*UNIT;      // 552
-  const threshY = BASE-6*UNIT;    // 508 (1.5 × mean)
-
-  // S-ribbons bridging Tier 1 -> Tier 2 -> Tier 3 along the mean level.
-  if (imgA > .01) {
-    const p0:XY = [ORIGINS[0]+3*GAP+COLW+14, meanY], p1:XY = [ORIGINS[1]-22, meanY];
-    g.path(hPath(p0, p1, 24), P.lightCyan, 2.5, imgA*.7, false, true);
-    g.dot(p1[0], p1[1], 5, P.lightCyan, imgA);
+  // Floating top formulas directly on pure black (NO header bar, NO cards)
+  if (quadA > .01) {
+    tex(g, `\\text{Cost}(p) \\approx ${vCost}`, 560, 86, 34, {a:quadA, write:on(b, 'quadratic', 44)});
   }
-  if (tokA > .01) {
-    const p0:XY = [ORIGINS[1]+3*GAP+COLW+14, meanY], p1:XY = [ORIGINS[2]-22, meanY];
-    g.path(hPath(p0, p1, 24), P.gold, 2.5, tokA*.7, false, true);
-    g.dot(p1[0], p1[1], 5, P.gold, tokA);
+  if (maxA > .01) {
+    tex(g, `${vRatio}\\;\\Longrightarrow\\;${col(P.green, '\\text{ViT-CP} = 2')}`, 1320, 86, 34,
+      {a:maxA, write:on(b, 'max', 44)});
   }
 
-  for (let tier = 0; tier < 3; tier++) {
-    const ox = ORIGINS[tier], ta = tierAlphas[tier];
-    if (ta <= .002) continue;
+  // Spotlight envelopes across the 3 cascaded tiers (all visible cleanly at stableFrames)
+  const f1 = Math.max(1-imgA*.62, staA*.45);
+  const f2 = Math.max(imgA*(1-tokA*.62), staA*.52);
+  const f3 = tokA;
 
-    // Soft focus dimming on earlier tiers when later tiers activate, then all bright at the end.
-    const active = tier === 0 ? Math.max(1-imgA, statA)
-      : tier === 1 ? Math.max(imgA*(1-tokA), statA)
-      : Math.max(tokA, statA);
-    const dim = dimTo(active, .58);
-    const al = ta*dim;
+  // Shared chart vertical geometry (baseline Y_BASE = 720, mean line Y_MEAN = 515)
+  const Y_TOP = 240, Y_BASE = 720, Y_MEAN = 515, Y_THRESH = 412; // 1.5x mean = 308px above base -> y=412
+  const COLW = 74, COL_STEP = 92;
 
-    // Tier titles & subtitles (y = 152, 194 — well clear of max tower top y = 640 - 16*22 = 288).
-    const titles = ['Tier 1 · DP Level', 'Tier 2 · Image Level', 'Tier 3 · Token Level'];
-    const subs = ['元数据整样本重分', '最小堆 LPT 迁移', '按需激活虚拟 CP'];
-    const tCols = [P.cyan, P.lightCyan, P.gold];
-    const tAlpha = tier === 0 ? Math.max(dpA, skel*.5) : ta;
-    ink(g, titles[tier], ox+176, 152, 28, tAlpha*dim, tCols[tier]);
-    const subA = tier === 0 ? on(b, 'metadata', 28) : tier === 1 ? lptA : virtA;
-    ink(g, subs[tier], ox+176, 194, 22, subA*dim, P.gloss);
+  // Quiet horizontal gridlines spanning full apparatus width
+  hGrid(g, 170, 1750, [295, 355, 412, 465, 515, 580, 650], intro*.9);
 
-    // Axes + dashed mean line.
-    g.line([ox-20, BASE, ox-20, 262], P.axis, 1.8, al, true, true);
-    g.line([ox-20, BASE, ox+3*GAP+COLW+16, BASE], P.white, 2, al, false, true);
-    g.line([ox-20, meanY, ox+3*GAP+COLW+16, meanY], P.green, 1.8, Math.max(casc, tier > 0 ? 1 : 0)*al*.8, false, false, true);
-    if (tier === 2 && maxA > .01) {
-      g.line([ox-20, threshY, ox+3*GAP+COLW+16, threshY], P.gold, 2, maxA*al*.9, false, false, true);
-      ink(g, '1.5×', ox-28, threshY, 20, maxA*al, P.gold, 'right', 'number');
-    }
-    if (tier === 0 && casc > .01) {
-      ink(g, 'mean', ox-28, meanY, 20, casc*al, P.green, 'right');
-    }
+  // Dashed gold Mean reference hairline across the entire stage
+  g.line([170, Y_MEAN, 1750, Y_MEAN], P.gold, 1.4, intro*.72, false, true, true);
+  ink(g, 'Mean', 156, Y_MEAN, 20, intro*.85, P.gold, 'right');
 
-    for (let r = 0; r < 4; r++) {
-      ink(g, 'R'+String(r), ox+r*GAP+COLW/2, BASE+28, 22, al, P.gloss, 'center', 'number');
-    }
-
-    // Helper to paint a crisp gradient workload block with high-contrast ink.
-    const drawBlock = (rankF:number, levelF:number, hUnits:number, c1:string, c2:string,
-        label:string, op:number, glow=0) => {
-      if (op <= .005) return;
-      const bx = ox+rankF*GAP, bh = hUnits*UNIT-3, by = BASE-(levelF+hUnits)*UNIT;
-      g.gradRect([bx, by, COLW, bh], c1, c2, {a:al*op, line:P.white, st:1.2, glow});
-      if (label && bh >= 32) {
-        ink(g, label, bx+COLW/2, by+bh/2, 22, al*op, P.bg, 'center', 'anchor', 700);
-      }
-    };
-
-    if (tier === 0) {
-      // Initial overload on Rank 0 -> Sample A moves as a whole unit to Rank 1.
-      const move = between(b, 'assign', 'metadata');
-      const arcLift = Math.sin(Math.PI*move)*2.2;
-      drawBlock(0, 0, 8, P.purple, P.magenta, 'B', huge, stall*(1-move)*12);
-      drawBlock(move, 8*(1-move)+arcLift, 4, P.cyan, P.green, 'A1', huge);
-      drawBlock(move, 8*(1-move)+4+arcLift, 4, P.cyan, P.green, 'A2', huge);
-
-      // Overload alert before DP reassignment.
-      const ov = stall*off(b, 'dp', 26);
-      if (ov > .01) {
-        g.rect([ox-5, BASE-16*UNIT-5, COLW+10, 16*UNIT+8], P.coral, 2.5, ov, false, true, 10);
-        ink(g, 'Rank 0 Stalls Peers · 拖慢全组', ox+220, 242, 24, ov, P.coral);
-      }
-      // Step-rotating tie-break indicator across idle peers.
-      const rotShow = rot*off(b, 'images', 26);
-      if (rotShow > .01) {
-        const arcP = bezPts([ox+GAP+COLW/2, 428], [ox+2*GAP+COLW/2, 378], [ox+2.5*GAP+COLW/2, 378], [ox+3*GAP+COLW/2, 428], 20);
-        g.path(arcP, P.gold, 2.4, rotShow, false, true, 6);
-        ink(g, 'Step-Rotate · 步间轮转破平', ox+2.1*GAP+COLW/2, 360, 22, rotShow, P.gold);
-      }
-    } else if (tier === 1) {
-      // Tier 2: LPT splits Sample A's images across Rank 2 and Rank 3.
-      const mv = between(b, 'images', 'lpt');
-      const lift1 = Math.sin(Math.PI*mv)*1.8;
-      const lift2 = Math.sin(Math.PI*mv)*3.2;
-      drawBlock(0, 0, 8, P.purple, P.magenta, 'B', 1);
-      drawBlock(mix(1, 2, mv), lift1, 4, P.cyan, P.green, 'A1', 1);
-      drawBlock(mix(1, 3, mv), 4*(1-mv)+lift2, 4, P.cyan, P.green, 'A2', 1);
-    } else {
-      // Tier 3: Giant image B exceeds 1.5x mean -> laser slice along tokens into ViT-CP = 2!
-      const lift = Math.sin(Math.PI*thresh)*2.0;
-      drawBlock(0, 0, 4, P.purple, P.magenta, 'B', 1, thresh*10);
-      drawBlock(thresh, 4*(1-thresh)+lift, 4, P.purple, P.magenta, 'B', 1, thresh*10);
-      drawBlock(2, 0, 4, P.cyan, P.green, 'A1', 1, statA*8);
-      drawBlock(3, 0, 4, P.cyan, P.green, 'A2', 1, statA*8);
-
-      // Gold laser slice flash across Rank 0 at y = meanY when splitting.
-      const cutFlash = Math.sin(Math.PI*thresh);
-      if (cutFlash > .02) {
-        g.line([ox-14, meanY, ox+COLW+14, meanY], P.gold, 4, cutFlash, false, false, false, 14);
-      }
-
-      // Group brackets below ranks.
-      if (cpA > .01) {
-        g.path([[ox, 682], [ox, 694], [ox+GAP+COLW, 694], [ox+GAP+COLW, 682]], P.purple, 2, cpA);
-        ink(g, 'ViT-CP = 2', ox+(GAP+COLW)/2, 718, 22, cpA, P.purple);
-      }
-      if (statA > .01) {
-        g.path([[ox+2*GAP, 682], [ox+2*GAP, 694], [ox+3*GAP+COLW, 694], [ox+3*GAP+COLW, 682]], P.green, 2, statA);
-        ink(g, 'No CP · 零常驻', ox+2*GAP+(GAP+COLW)/2, 718, 22, statA, P.green);
-      }
-    }
+  // 1.5x Mean activation threshold hairline (lights up on max/threshold)
+  if (maxA > .01) {
+    g.line([170, Y_THRESH, 1750, Y_THRESH], P.coral, 1.5, maxA*.82, false, false, true);
+    ink(g, '1.5×', 156, Y_THRESH, 20, maxA*.95, P.coral, 'right', 'number');
   }
 
-  // Bottom Formula & Legend Band (y = 776..842 — cleanly below rank brackets).
-  g.data([180, 780, 18, 18], P.purple, huge);
-  ink(g, 'B · 巨图', 208, 789, 24, huge, P.purple, 'left');
-  g.data([356, 780, 18, 18], P.green, huge);
-  ink(g, 'A · 多图', 384, 789, 24, huge, P.green, 'left');
+  // Helper to paint one 4-rank stacked matte histogram directly on pure black
+  type Seg = {h:number; fill:string; label:string; fg:string};
+  const drawChart = (x0:number, title:string, sub:string, accent:string, cols:Seg[][], a:number) => {
+    if (a <= .004) return;
+    const w = 3*COL_STEP + COLW;
+    // Crisp axis baseline & left tick spine (exact p1_14.png / p2_10.png feel)
+    g.line([x0-10, Y_BASE, x0+w+10, Y_BASE], P.white, 1.5, a*.9, false, true);
+    g.line([x0-10, Y_TOP, x0-10, Y_BASE], P.white, 1.2, a*.55, false, true);
+    ink(g, title, x0+w/2, 180, 26, a, accent, 'center', 'anchor', 700);
+    ink(g, sub, x0+w/2, 212, 20, a*.82, P.gloss);
 
-  // Colour-linked LaTeX Write for quadratic patch cost model and adaptive CP threshold.
-  tex(g, `\\text{Cost}(p) \\approx ${vCost}`, 935, 792, 36,
-    {a:quadA, write:on(b, 'quadratic', 48), glow:6*lptA});
-  tex(g, vRatio, 1520, 792, 38,
-    {a:maxA, write:on(b, 'max', 44), glow:10*thresh});
-}
-
-// ── 5.5 · Fig 9 MagiSparse Padding-Free CP & Dual-Branch Overlap ───────────
-export function branchOverlap(g:Stage, b:Clock) {
-  const f = b.frame;
-  const skel = clamp(f/18);
-  const intro = off(b, 'fig', 32);
-
-  // ── PHASE A (0..918f): Padding-Free 1M Context Bar + MagiSparse Architecture Flow ──
-  if (intro > .005) {
-    ink(g, 'MagiSparse · Padding-Free Context Parallelism', 180, 92, 32, skel*intro, P.white, 'left');
-    ink(g, '百万上下文无填充均衡并行', 1740, 92, 26, skel*intro, P.gloss, 'right');
-
-    const ctxA = Math.max(skel*.7, on(b, 'context', 28))*intro;
-    const balA = on(b, 'balanced', 28)*intro;
-    const zeroA = on(b, 'zero', 28)*intro;
-    const magiA = on(b, 'magi', 28)*intro;
-    const topoA = on(b, 'topology', 28)*intro;
-
-    // Part-3 glowing 1M-token sequence bar partitioned cleanly across CP ranks (zero red padding!).
-    const SX = 180, SW = 1560, SY = 176, SH = 48;
-    intervals(g, [SX, SY, SW, SH], 24, ctxA, {
-      c1:P.blue, c2:P.cyan, hi1:P.cyan, hi2:P.green, base:.35,
-      lit:i => balA*clamp(on(b, 'balanced', 44)*24-i), glow:8*balA,
+    cols.forEach((segs, r) => {
+      const rx = x0 + r*COL_STEP;
+      ink(g, `R${r}`, rx+COLW/2, Y_BASE+28, 21, a*.88, P.gloss, 'center', 'number');
+      let curY = Y_BASE;
+      for (const s of segs) {
+        if (s.h <= 1) continue;
+        curY -= s.h;
+        matte(g, [rx, curY, COLW, s.h], s.fill, a, {fillAlpha:.86});
+        if (s.label && s.h >= 28) {
+          ink(g, s.label, rx+COLW/2, curY+s.h/2, 20, a, s.fg, 'center', 'anchor', 700);
+        }
+      }
     });
-    ink(g, '1M-Token Context · 百万长序列', SX, 148, 24, ctxA, P.lightCyan, 'left');
-    ink(g, 'Padding Tokens = 0 · 零填充词元', SX+SW, 148, 24, zeroA, P.green, 'right');
-
-    // S-ribbon funneling balanced sequence into MagiAttention -> MagiSparse.
-    if (magiA > .01) {
-      g.zoomRibbon([SX, SX+SW, SY+SH], [210, 560, 412], P.cyan,
-        {fill2:P.blue, line:P.cyan, st:1.4, a:magiA*.68, fillAlpha:.14, t:magiA});
-    }
-    const baseA = on(b, 'base', 28)*intro;
-    ink(g, 'Built on MagiAttention', 385, 368, 24, baseA, P.gloss);
-    g.gradRect([210, 412, 350, 96], P.cyan, P.blue, {a:Math.max(skel*.5, magiA)*intro, line:P.white, st:1.6, glow:10*magiA});
-    ink(g, 'MagiSparse CP', 385, 460, 32, Math.max(skel*.5, magiA)*intro, P.bg, 'center', 'anchor', 700);
-
-    // 3 MSA2 stages fed via glowing bezier packet lanes.
-    const stages:readonly [string, string, string, string, string][] = [
-      ['Index Branch', '索引打分', 'index', P.purple, P.magenta],
-      ['Sparse Attn', '稀疏注意力', 'sparse', P.cyan, P.green],
-      ['KL Align', 'KL 散度对齐', 'kl', P.gold, P.orange],
-    ];
-    stages.forEach(([en, zh, cue, c1, c2], i) => {
-      const bx = 735+i*355, bw = 275, by = 408, bh = 104;
-      const va = on(b, cue, 28)*intro;
-      const prevEnd = i === 0 ? 560 : 735+(i-1)*355+bw;
-      const lane = hPath([prevEnd, 460], [bx, 460], 20);
-      g.path(lane, c1, 2.8, va, true, false, 6*va);
-      stream(g, f, at(b, cue), lane, 66, 2, c1, va, 6);
-      g.gradRect([bx, by, bw, bh], c1, c2, {a:va, line:P.white, st:1.4, glow:8*va});
-      ink(g, en, bx+bw/2, by+29, 25, va, P.bg, 'center', 'anchor', 700);
-      ink(g, zh, bx+bw/2, by+75, 21, va, P.bg, 'center', 'anchor', 400);
-    });
-
-    // Bottom topology-aware collective ring indicator.
-    if (topoA > .01) {
-      g.gradRect([360, 622, 1200, 56], P.blue, P.bg, {a:topoA*.85, line:P.lightCyan, st:1.6});
-      ink(g, 'Balanced CP Compute  ·  Topology-Aware Collectives · 拓扑感知通信', 960, 650, 26, topoA, P.lightCyan);
-    }
-  }
-
-  // ── PHASE B (918..2049f): Fig 9 Dual-Branch Cross-Overlap Timeline ──
-  const fig = on(b, 'fig', 30);
-  if (fig <= .002) return;
-
-  ink(g, 'Fig 9 · MagiSparse Dual-Branch Overlap', 180, 88, 32, fig, P.white, 'left');
-  ink(g, '双分支跨轨通信完全掩盖', 1740, 88, 26, fig, P.gloss, 'right');
-
-  const fwd = on(b, 'forward', 28);
-  const bw = on(b, 'backward', 28);
-  const X0 = 365, W = 1375, BH = 64;
-
-  // Focus dimming: Forward bright first, then Backward bright, then both bright on overlap.
-  const ovl = on(b, 'overlap', 28);
-  const fFwd = dimTo(Math.max(1-bw, ovl), .52);
-  const fBwd = dimTo(Math.max(bw, ovl), .52);
-
-  // Helper to paint an overlapped Compute + Transfer pair joined by a translucent hiding veil.
-  const pair = (yTop:number, s:number, e:number, compTxt:string, tranTxt:string,
-      cComp1:string, cComp2:string, cTran1:string, cTran2:string,
-      aComp:number, aTran:number, cueStart:number, dim:number) => {
-    const px = X0+W*s, pw = W*(e-s)-12;
-    const yBot = yTop+92;
-    const ac = aComp*dim, atA = aTran*dim;
-    if (ac > .005 && atA > .005) {
-      g.zoomRibbon([px+4, px+pw-4, yTop+BH], [px+4, px+pw-4, yBot], cTran1,
-        {fill2:cComp1, line:cTran1, st:1, a:Math.min(ac, atA)*.55, fillAlpha:.13});
-    }
-    if (ac > .005) {
-      g.gradRect([px, yTop, pw, BH], cComp1, cComp2, {a:ac, line:P.white, st:1.3, glow:6*ac});
-      ink(g, compTxt, px+pw/2, yTop+BH/2, pw < 350 ? 22 : 25, ac, P.bg, 'center', 'anchor', 700);
-    }
-    if (atA > .005) {
-      g.gradRect([px, yBot, pw, BH], cTran1, P.bg, {dir:'y', a:atA*.42, line:cTran1, st:0});
-      g.rect([px, yBot, pw, BH], cTran1, 1.8, atA, false, false, 4*atA);
-      ink(g, tranTxt, px+pw/2, yBot+BH/2, pw < 350 ? 21 : 24, atA, P.white, 'center', 'anchor', 700);
-      const pLine:XY[] = [[px+14, yBot+BH+10], [px+pw-14, yBot+BH+10]];
-      stream(g, f, cueStart, pLine, 74, 3, cTran1, atA, 5.5);
-    }
   };
 
-  // Upper Panel: Forward (y = 186..395).
-  ink(g, 'Forward · 前向', 180, 162, 28, fig*fFwd, P.white, 'left');
-  ink(g, 'Compute', X0-24, 198+BH/2, 24, Math.max(fig*.6, fwd)*fFwd, P.white, 'right');
-  ink(g, 'Transfer', X0-24, 290+BH/2, 24, Math.max(fig*.6, fwd)*fFwd, P.gloss, 'right');
-  rail(g, X0, X0+W, 386, fig*fFwd);
+  // ── Column 1 (x = 205..555): Skewed -> Tier 1 · DP Sample Reassignment ───
+  const a1 = intro*dimTo(f1, .34);
+  const t1 = assA;
+  // Before Tier 1: R0 holds Giant B (310) + multi-img A (125) = 435! Peers R1..R3 nearly idle.
+  // After Tier 1: Whole sample A moves to R1, small samples D/E balance R2/R3; Giant B stays on R0.
+  const c1:Seg[][] = [
+    [
+      {h:308*Math.max(.35, hugeA), fill:P.coral, label:'B', fg:P.white},
+      {h:mix(120, 0, t1)*Math.max(.35, hugeA), fill:P.cyan, label:'A', fg:P.bg},
+    ],
+    [
+      {h:mix(48, 86, t1), fill:P.blue, label:'C', fg:P.white},
+      {h:mix(0, 185, t1), fill:P.cyan, label:'A', fg:P.bg},
+    ],
+    [
+      {h:mix(56, 118, t1), fill:P.blue, label:'D', fg:P.white},
+    ],
+    [
+      {h:mix(44, 108, t1), fill:P.blue, label:'E', fg:P.white},
+    ],
+  ];
+  drawChart(205, 'Tier 1 · DP Level', '', P.cyan, c1, a1);
+  ink(g, 'Metadata Sample Reassign', 205+(3*COL_STEP+COLW)/2, 212, 20, a1*.82*(1-rotA), P.gloss);
+  ink(g, '元数据整样本重分 · 步间轮转', 205+(3*COL_STEP+COLW)/2, 212, 20, a1*.82*rotA, P.gloss);
 
-  pair(198, 0, .5, 'Main Q / K / V Projection', 'Index K Exchange',
-    P.blue, P.cyan, P.purple, P.magenta, on(b, 'main', 26), on(b, 'ik', 26), at(b, 'ik'), fFwd);
-  pair(198, .5, 1, 'Index Scoring + TopK', 'Main KV Exchange',
-    P.purple, P.magenta, P.cyan, P.blue, on(b, 'score', 26), on(b, 'kv', 26), at(b, 'kv'), fFwd);
+  // Stall annotation on R0 before cascade starts
+  if (stallA > .01 && dpA < .95) {
+    const sa = stallA*(1-dpA);
+    surround(g, [200, Y_BASE-434, COLW+10, 440], P.coral, sa, 1.8);
+    ink(g, 'Peer Stall', 205+COLW/2, Y_TOP-10, 20, sa, P.coral);
+  }
 
-  // Lower Panel: Backward (y = 480..705).
-  ink(g, 'Backward · 反向', 180, 466, 28, bw*fBwd, P.white, 'left');
-  ink(g, 'Compute', X0-24, 502+BH/2, 24, bw*fBwd, P.white, 'right');
-  ink(g, 'Transfer', X0-24, 594+BH/2, 24, bw*fBwd, P.gloss, 'right');
-  rail(g, X0, X0+W, 690, bw*fBwd);
+  // ── Column 2 (x = 765..1115): Tier 2 · Image-Level Min-Heap LPT ──────────
+  const a2 = Math.max(casA*.28, imgA)*dimTo(f2, .34);
+  const t2 = lptA;
+  // Sample A's individual images migrate from R1 onto R2 & R3 via LPT, flattening R1..R3 to Mean (205px)!
+  // Only Giant single image B (308px) remains towering on R0 (> 1.5x mean).
+  const c2:Seg[][] = [
+    [
+      {h:308, fill:P.coral, label:'B', fg:P.white},
+    ],
+    [
+      {h:86, fill:P.blue, label:'C', fg:P.white},
+      {h:mix(185, 86, t2), fill:P.cyan, label:'A1', fg:P.bg},
+    ],
+    [
+      {h:118, fill:P.blue, label:'D', fg:P.white},
+      {h:mix(0, 56, t2), fill:P.lightCyan, label:'A2', fg:P.bg},
+    ],
+    [
+      {h:108, fill:P.blue, label:'E', fg:P.white},
+      {h:mix(0, 62, t2), fill:P.lightCyan, label:'A3', fg:P.bg},
+    ],
+  ];
+  drawChart(765, 'Tier 2 · Image LPT', '最小堆单图迁移 · Min-Heap LPT', P.lightCyan, c2, a2);
 
-  const hist = on(b, 'history', 26), dk = on(b, 'dk', 26), dkv = on(b, 'dkv', 26);
-  pair(502, 0, .25, 'Main Recomp', 'Index K Exch', P.blue, P.cyan, P.purple, P.magenta, hist, hist, at(b, 'history'), fBwd);
-  pair(502, .25, .5, 'Index Recomp', 'Main KV Exch', P.purple, P.magenta, P.cyan, P.blue, hist, hist, at(b, 'history')+12, fBwd);
-  pair(502, .5, .75, 'Main Bwd', 'Index dK Reduce', P.blue, P.cyan, P.purple, P.magenta, dk, dk, at(b, 'dk'), fBwd);
-  pair(502, .75, 1, 'Index Bwd', 'Main dKV Reduce', P.purple, P.magenta, P.cyan, P.blue, dkv, dkv, at(b, 'dkv'), fBwd);
+  // Curved matte transfer arcs showing images A2, A3 migrating from R1 -> R2, R3
+  if (t2 > .05) {
+    const arcA = a2*t2;
+    const xR1 = 765+COL_STEP+COLW/2;
+    const xR2 = 765+2*COL_STEP+COLW/2;
+    const xR3 = 765+3*COL_STEP+COLW/2;
+    g.bezier([xR1, 485], [xR1+20, 425], [xR2-20, 425], [xR2, 535], P.lightCyan, {st:2, a:arcA, t:t2, arrow:true});
+    g.bezier([xR1, 465], [xR1+45, 385], [xR3-45, 385], [xR3, 535], P.lightCyan, {st:2, a:arcA, t:t2, arrow:true});
+  }
 
-  // Bottom colour-key & cross-branch summary (y = 782).
-  g.data([240, 774, 18, 18], P.cyan, fig);
-  ink(g, 'Main Branch · 主干分支', 270, 783, 24, fig, P.cyan, 'left');
-  g.data([620, 774, 18, 18], P.purple, fig);
-  ink(g, 'Index Branch · 索引分支', 650, 783, 24, fig, P.purple, 'left');
-  ink(g, 'Cross-Branch Comm Hidden Under Compute · 跨分支全掩盖', 1735, 783, 24, ovl, P.green, 'right');
+  // ── Column 3 (x = 1325..1675): Tier 3 · Token-Level Virtual ViT-CP ───────
+  const a3 = Math.max(casA*.25, tokA)*dimTo(f3, .30);
+  const t3 = Math.max(cpA*.45, thrA);
+  // Giant image B (308px on R0) physically splits along tokens into B1 (154px on R0) + B2 (154px on R3)!
+  // All 4 ranks level dead-flat right at Mean (~205px)!
+  const splitH = mix(308, 154, t3);
+  const movedH = mix(0, 154, t3);
+  const c3:Seg[][] = [
+    [
+      {h:mix(0, 52, t3), fill:P.blue, label:'', fg:P.white},
+      {h:splitH, fill:P.coral, label:'', fg:P.white},
+    ],
+    [
+      {h:86, fill:P.blue, label:'C', fg:P.white},
+      {h:119, fill:P.cyan, label:'A1', fg:P.bg},
+    ],
+    [
+      {h:118, fill:P.blue, label:'D', fg:P.white},
+      {h:87, fill:P.lightCyan, label:'A2', fg:P.bg},
+    ],
+    [
+      {h:mix(108, 51, t3), fill:P.blue, label:'', fg:P.white},
+      {h:movedH, fill:P.green, label:'B2', fg:P.bg},
+    ],
+  ];
+  drawChart(1325, 'Tier 3 · Token ViT-CP', '按需词元切分 · On-Demand CP', P.green, c3, a3);
+  const b1Y = Y_BASE - mix(0, 52, t3) - splitH/2;
+  ink(g, 'B', 1325+COLW/2, b1Y, 20, a3*(1-t3), P.white, 'center', 'anchor', 700);
+  ink(g, 'B1', 1325+COLW/2, b1Y, 20, a3*t3, P.white, 'center', 'anchor', 700);
+
+  // Crisp gold split scissor line & transfer arc from B1 (R0) -> B2 (R3)
+  if (t3 > .05) {
+    const x0 = 1325 + COLW/2;
+    const x3 = 1325 + 3*COL_STEP + COLW/2;
+    g.bezier([x0, Y_BASE-210], [x0+70, 330], [x3-70, 330], [x3, Y_BASE-185], P.gold, {st:2.2, a:a3*t3, t:t3, arrow:true});
+    ink(g, 'Token Split (ViT-CP = 2)', (x0+x3)/2, 355, 20, a3*t3, P.gold);
+  }
+
+  // Quiet bottom brace under Tier 3 noting zero static CP overhead for balanced groups
+  if (staA > .01) {
+    braceH(g, 1325, 1325+3*COL_STEP+COLW, Y_BASE+46, 1, P.green, staA*.9);
+    ink(g, '均衡组 No CP · 0 常驻通信开销', 1325+(3*COL_STEP+COLW)/2, Y_BASE+90, 21, staA, P.green);
+  }
+
+  // Clean horizontal progression arrows connecting Tier 1 -> Tier 2 -> Tier 3
+  if (imgA > .05) g.line([595, 490, 720, 490], P.gloss, 2, imgA*.65, true);
+  if (tokA > .05) g.line([1155, 490, 1280, 490], P.gloss, 2, tokA*.65, true);
+}
+
+// ── s05 · magisparse_cp_dual_branch_overlap_fig9 ─────────────────────────────
+export function branchOverlap(g:Stage, b:Clock) {
+  const f = b.frame;
+  const intro = b.intro(.5);
+  const magiA = on(b, 'magi', 30);
+  const idxA = on(b, 'index', 28);
+  const sprA = on(b, 'sparse', 28);
+  const klA = on(b, 'kl', 28);
+  const balA = on(b, 'balanced', 32);
+  const zeroA = on(b, 'zero', 28);
+  const topoA = on(b, 'topology', 28);
+  const figA = on(b, 'fig', 38);
+  const fwdA = on(b, 'forward', 30);
+  const ikA = on(b, 'ik', 30);
+  const mainA = on(b, 'main', 28);
+  const kvA = on(b, 'kv', 30);
+  const scA = on(b, 'score', 28);
+  const bwdA = on(b, 'backward', 32);
+  const hisA = on(b, 'history', 28);
+  const dkA = on(b, 'dk', 28);
+  const dkvA = on(b, 'dkv', 28);
+  const ovlA = on(b, 'overlap', 30);
+
+  cite(g, 'Fig 9', figA);
+
+  // Top centered floating concept equation directly on pure black
+  const topTex = `\\text{MagiSparse CP}\\;:\\;${col(P.cyan, '\\text{Main Branch}')}\\;\\parallel\\;${col(P.purple, '\\text{Index Branch}')}`;
+  tex(g, topTex, 960, 82, 38, {a:Math.max(intro*.82, magiA), write:on(b, 'context', 44)});
+
+  // ── Phase 1 (0 .. fig@1008): Padding-Free 1M-Token CP Partition ───────────
+  const p1A = intro*(1-figA);
+  if (p1A > .005) {
+    const SX = 210, SW = 1500, SY = 320, SH = 78;
+    // 16 variable-length document tokens packed seamlessly across 4 CP ranks (ZERO red padding!)
+    const segs = [92, 118, 84, 81, 108, 76, 114, 77, 98, 92, 95, 90, 122, 74, 88, 91];
+    const paletteSeq = [P.cyan, P.blue, P.green, P.lightCyan];
+    let cx = SX;
+    segs.forEach((w, i) => {
+      const rankIdx = Math.floor(i/4);
+      const sa = p1A*clamp((f - i*4)/24);
+      matte(g, [cx, SY, w-2, SH], paletteSeq[rankIdx], sa, {fillAlpha:.84});
+      cx += w;
+    });
+    // 4 CP Rank brackets underneath
+    for (let r = 0; r < 4; r++) {
+      const rx0 = SX + r*375, rx1 = rx0 + 373;
+      braceH(g, rx0+4, rx1-4, SY+SH+10, 1, paletteSeq[r], p1A*Math.max(.35, balA));
+      ink(g, `CP Rank ${r}`, (rx0+rx1)/2, SY+SH+50, 21, p1A*Math.max(.35, balA), paletteSeq[r]);
+    }
+    if (zeroA > .01) {
+      ink(g, 'Zero Padding Tokens · 无填充负载均衡', 960, SY-36, 26, p1A*zeroA, P.green);
+    }
+
+    // 3 MSA2 Stage callouts cleanly floating below (Indexer -> Sparse Attn -> KL)
+    const stages:readonly [string, string, number, number][] = [
+      ['Indexer', P.purple, idxA, 480],
+      ['Sparse Attn', P.cyan, sprA, 960],
+      ['KL Divergence', P.gold, klA, 1440],
+    ];
+    for (const [label, cFill, sa, cxPos] of stages) {
+      if (sa <= .01) continue;
+      cell(g, [cxPos-155, 540, 310, 64], p1A*sa, {line:cFill, st:1.6});
+      ink(g, label, cxPos, 572, 24, p1A*sa, cFill);
+    }
+    if (sprA > .05) g.line([642, 572, 795, 572], P.gloss, 1.8, p1A*sprA, true);
+    if (klA > .05) g.line([1122, 572, 1275, 572], P.gloss, 1.8, p1A*klA, true);
+    if (topoA > .01) {
+      ink(g, 'Topology-Aware Collectives · 拓扑感知通信', 960, 675, 23, p1A*topoA, P.lightCyan);
+    }
+  }
+
+  // ── Phase 2 (fig@1008 .. end): Fig 9 Forward & Backward Dual-Branch Overlap ─
+  if (figA > .005) {
+    const X0 = 300, X1 = 1720;
+    const BH = 68;
+    // Spotlight: Forward at 1.0 during forward..backward, then Backward at 1.0 while Forward sits at 0.56
+    const aFwd = figA*dimTo(1 - bwdA*.48, .52);
+    const aBwd = Math.max(figA*.24, bwdA)*dimTo(bwdA, .32);
+
+    // ── UPPER SECTION: Forward Dual-Branch Overlap (y = 205..425) ──────────
+    const YFC = 215, YFT = 315;
+    ink(g, 'Forward', 155, (YFC+YFT+BH)/2, 27, aFwd, P.white, 'right', 'anchor', 700);
+    ink(g, 'Compute', X0-20, YFC+BH/2, 20, aFwd*.85, P.gloss, 'right');
+    ink(g, 'Transfer', X0-20, YFT+BH/2, 20, aFwd*.85, P.gloss, 'right');
+    g.line([X0, YFC+BH+8, X1, YFC+BH+8], P.axis, 1, aFwd*.32, false, true);
+    g.line([X0, YFT+BH+8, X1, YFT+BH+8], P.axis, 1, aFwd*.32, false, true);
+
+    // Pair 1: Main Q/K/V Proj hides Index K Exchange
+    const w1 = 440, x1 = X0;
+    const p1F = Math.max(fwdA*.6, mainA, ikA);
+    matte(g, [x1, YFC, w1, BH], P.blue, aFwd*Math.max(.45, p1F), {fillAlpha:.86});
+    ink(g, 'Main Q/K/V Proj', x1+w1/2, YFC+BH/2, 22, aFwd*Math.max(.45, p1F), P.white, 'center', 'anchor', 700);
+    if (ikA > .01) {
+      matte(g, [x1, YFT, w1, BH], P.magenta, aFwd*ikA, {fillAlpha:.82});
+      ink(g, 'Index K Exchange', x1+w1/2, YFT+BH/2, 22, aFwd*ikA, P.white, 'center', 'anchor', 700);
+      // Crisp vertical dashed alignment hairlines showing exact hiding window
+      g.line([x1, YFC+BH, x1, YFT], P.gold, 1.4, aFwd*ikA*.75, false, false, true);
+      g.line([x1+w1, YFC+BH, x1+w1, YFT], P.gold, 1.4, aFwd*ikA*.75, false, false, true);
+    }
+
+    // Pair 2: Index Scoring + TopK hides Main KV Exchange
+    const w2 = 450, x2 = x1 + w1 + 16;
+    const p2F = Math.max(fwdA*.5, kvA, scA);
+    matte(g, [x2, YFC, w2, BH], P.purple, aFwd*Math.max(.45, p2F), {fillAlpha:.86});
+    ink(g, 'Index Scoring + TopK', x2+w2/2, YFC+BH/2, 22, aFwd*Math.max(.45, p2F), P.white, 'center', 'anchor', 700);
+    if (kvA > .01) {
+      matte(g, [x2, YFT, w2, BH], P.lightCyan, aFwd*kvA, {fillAlpha:.86});
+      ink(g, 'Main KV Exchange', x2+w2/2, YFT+BH/2, 22, aFwd*kvA, P.bg, 'center', 'anchor', 700);
+      g.line([x2, YFC+BH, x2, YFT], P.gold, 1.4, aFwd*kvA*.75, false, false, true);
+      g.line([x2+w2, YFC+BH, x2+w2, YFT], P.gold, 1.4, aFwd*kvA*.75, false, false, true);
+    }
+
+    // Stage 3: Main Sparse Attn + KL Loss
+    const w3 = X1 - (x2 + w2 + 16), x3 = x2 + w2 + 16;
+    matte(g, [x3, YFC, w3, BH], P.cyan, aFwd*Math.max(.45, scA), {fillAlpha:.86});
+    ink(g, 'Main Sparse Attn + KL', x3+w3/2, YFC+BH/2, 22, aFwd*Math.max(.45, scA), P.bg, 'center', 'anchor', 700);
+
+    // Quiet single horizontal hairline between Forward & Backward
+    g.line([170, 456, 1750, 456], P.axis, 1, figA*.38);
+
+    // ── LOWER SECTION: Backward Cross-Branch Overlap (y = 510..730) ────────
+    const YBC = 510, YBT = 610;
+    ink(g, 'Backward', 155, (YBC+YBT+BH)/2, 27, aBwd, P.white, 'right', 'anchor', 700);
+    ink(g, 'Compute', X0-20, YBC+BH/2, 20, aBwd*.85, P.gloss, 'right');
+    ink(g, 'Transfer', X0-20, YBT+BH/2, 20, aBwd*.85, P.gloss, 'right');
+    g.line([X0, YBC+BH+8, X1, YBC+BH+8], P.axis, 1, aBwd*.32, false, true);
+    g.line([X0, YBT+BH+8, X1, YBT+BH+8], P.axis, 1, aBwd*.32, false, true);
+
+    // Bwd Pair 1: Main Sparse Bwd hides Index History Exchange
+    const bw1 = 440, bx1 = X0;
+    matte(g, [bx1, YBC, bw1, BH], P.cyan, aBwd*Math.max(.4, hisA), {fillAlpha:.86});
+    ink(g, 'Main Sparse Bwd', bx1+bw1/2, YBC+BH/2, 22, aBwd*Math.max(.4, hisA), P.bg, 'center', 'anchor', 700);
+    if (hisA > .01) {
+      matte(g, [bx1, YBT, bw1, BH], P.magenta, aBwd*hisA, {fillAlpha:.82});
+      ink(g, 'Index History Exchange', bx1+bw1/2, YBT+BH/2, 22, aBwd*hisA, P.white, 'center', 'anchor', 700);
+      g.line([bx1, YBC+BH, bx1, YBT], P.gold, 1.4, aBwd*hisA*.75, false, false, true);
+      g.line([bx1+bw1, YBC+BH, bx1+bw1, YBT], P.gold, 1.4, aBwd*hisA*.75, false, false, true);
+    }
+
+    // Bwd Pair 2: Index KL Bwd hides Main dKV Reduce
+    const bw2 = 450, bx2 = bx1 + bw1 + 16;
+    matte(g, [bx2, YBC, bw2, BH], P.purple, aBwd*Math.max(.4, dkvA), {fillAlpha:.86});
+    ink(g, 'Index KL Bwd', bx2+bw2/2, YBC+BH/2, 22, aBwd*Math.max(.4, dkvA), P.white, 'center', 'anchor', 700);
+    if (dkvA > .01) {
+      matte(g, [bx2, YBT, bw2, BH], P.gold, aBwd*dkvA, {fillAlpha:.88});
+      ink(g, 'Main dKV Reduce', bx2+bw2/2, YBT+BH/2, 22, aBwd*dkvA, P.bg, 'center', 'anchor', 700);
+      g.line([bx2, YBC+BH, bx2, YBT], P.gold, 1.4, aBwd*dkvA*.75, false, false, true);
+      g.line([bx2+bw2, YBC+BH, bx2+bw2, YBT], P.gold, 1.4, aBwd*dkvA*.75, false, false, true);
+    }
+
+    // Bwd Pair 3: Main QKV Bwd hides Index dK Reduce
+    const bw3 = X1 - (bx2 + bw2 + 16), bx3 = bx2 + bw2 + 16;
+    matte(g, [bx3, YBC, bw3, BH], P.blue, aBwd*Math.max(.4, dkA), {fillAlpha:.86});
+    ink(g, 'Main QKV Bwd', bx3+bw3/2, YBC+BH/2, 22, aBwd*Math.max(.4, dkA), P.white, 'center', 'anchor', 700);
+    if (dkA > .01) {
+      matte(g, [bx3, YBT, bw3, BH], P.green, aBwd*dkA, {fillAlpha:.86});
+      ink(g, 'Index dK Reduce', bx3+bw3/2, YBT+BH/2, 22, aBwd*dkA, P.bg, 'center', 'anchor', 700);
+      g.line([bx3, YBC+BH, bx3, YBT], P.gold, 1.4, aBwd*dkA*.75, false, false, true);
+      g.line([bx3+bw3, YBC+BH, bx3+bw3, YBT], P.gold, 1.4, aBwd*dkA*.75, false, false, true);
+    }
+
+    rail(g, X0, X1, YBT+BH+28, figA*.75, P.axis);
+    if (ovlA > .01) {
+      braceH(g, X0, X1, YBT+BH+36, 1, P.gold, ovlA*.9);
+      ink(g, '跨分支双向掩盖 · Cross-Branch Hidden Comm', (X0+X1)/2, YBT+BH+76, 22, ovlA, P.gold);
+    }
+  }
 }

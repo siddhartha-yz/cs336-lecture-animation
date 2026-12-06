@@ -1,4 +1,4 @@
-// Act 3 · Cinema v3 kit (copied from the approved Act 4 kit). Every coordinate is a 1080p pixel; every motion is a float ease.
+// Act 3 · Pure 3Blue1Brown matte vector kit (zero glow, crisp 1px-1.5px strokes, 16+1 palette only).
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -22,41 +22,58 @@ export const lin = (f:number, start:number, length:number) => clamp((f-start)/le
 /** Ease between two cues. */
 export const between = (b:Clock, first:string, last:string) =>
   ease((b.frame-at(b, first))/Math.max(1, at(b, last)-at(b, first)));
-/** Focus envelope: full ink while active, a dim context level otherwise. */
+/** Spotlight dimming envelope: active = 1.0, inactive neighbors = 0.24..0.30. */
 export const dimTo = (active:number, low=.26) => mix(low, 1, clamp(active));
+/** Smooth staircase: integer plateaus joined by eased steps (continuous, no rounding). */
+export const stairs = (u:number) => u-Math.sin(2*Math.PI*u)/(2*Math.PI);
 
 const HAN = /\p{Script=Han}/u;
-/** Bilingual label: Latin Modern for Latin, Noto Serif SC for Han; Han glyphs rise in. */
+/** Crisp bilingual label: Latin Modern for Latin, Noto Serif SC for Han. */
 export function ink(g:Stage, s:string, x:number, y:number, size:number, a=1, color:Ink=P.white,
     align:'left'|'center'|'right'='center', role:TextRole='anchor', weight:400|700=400) {
   if (a <= .002) return;
   g.text(s, x, y, size, role, {a:clamp(a), color, align, font:'math', weight,
     rise:HAN.test(s) ? clamp(4*a) : 1});
 }
-/** Monospace digits (bit strings, block IDs). */
+/** Smooth two-layer color crossfade for text (zero threshold jumps). */
+export function crossInk(g:Stage, s:string, x:number, y:number, size:number, a:number,
+    cFrom:Ink, cTo:Ink, t:number, align:'left'|'center'|'right'='center', role:TextRole='anchor', weight:400|700=400) {
+  if (a <= .002) return;
+  const u = clamp(t);
+  if (1-u > .003) ink(g, s, x, y, size, a*(1-u), cFrom, align, role, weight);
+  if (u > .003) ink(g, s, x, y, size, a*u, cTo, align, role, weight);
+}
+/** Monospace digits & identifiers. */
 export function mono(g:Stage, s:string, x:number, y:number, size:number, a=1, color:Ink=P.white,
     align:'left'|'center'|'right'='center') {
   if (a <= .002) return;
   g.text(s, x, y, size, 'number', {a:clamp(a), color, align, font:'mono'});
 }
-/** LaTeX with a 3B1B Write: stroke-then-fill over `frames`, fading in so nothing pops. */
+/** Smooth two-layer color crossfade for monospace labels. */
+export function crossMono(g:Stage, s:string, x:number, y:number, size:number, a:number,
+    cFrom:Ink, cTo:Ink, t:number, align:'left'|'center'|'right'='center') {
+  if (a <= .002) return;
+  const u = clamp(t);
+  if (1-u > .003) mono(g, s, x, y, size, a*(1-u), cFrom, align);
+  if (u > .003) mono(g, s, x, y, size, a*u, cTo, align);
+}
+/** Crisp matte LaTeX with 3B1B Write animation (zero glow). */
 export function tex(g:Stage, latex:string, x:number, y:number, size:number,
-    {a=1, write=1, color=P.white as Ink, align='center' as 'left'|'center'|'right', glow=0, role='formula' as TextRole}={}) {
+    {a=1, write=1, color=P.white as Ink, align='center' as 'left'|'center'|'right', role='formula' as TextRole}={}) {
   if (a <= .002 || write <= 0) return;
-  g.tex(latex, x, y, size, role, {a:clamp(a), write:clamp(write), color, align, glow:write >= 1 ? glow : 0});
+  g.tex(latex, x, y, size, role, {a:clamp(a), write:clamp(write), color, align});
 }
 /** Width of a LaTeX string at `size`. */
 export const texW = (latex:string, size:number) => measureTex(latex, size).width;
-/** Thousands separators with a fixed number of decimals (natural Arabic numerals only). */
+/** Thousands separators with fixed decimals (natural Arabic numerals only). */
 export function fmt(v:number, decimals=0) {
   const s = Math.abs(v).toFixed(decimals);
   const [whole, frac] = s.split('.');
   return (v < 0 ? '−' : '')+whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')+(frac ? '.'+frac : '');
 }
 
-// ── LaTeX colour vocabulary: every symbol keeps its colour across the whole act ──
+// ── Semantic LaTeX color vocabulary (consistent across all 12 scenes) ────────
 export const col = (c:Ink, s:string) => `\\textcolor{${c}}{${s}}`;
-// 3.1–3.4 vision: the three RoPE axes keep their colours from the head bar to the lattice.
 export const vT = col(P.purple, 't');
 export const vH = col(P.cyan, 'h');
 export const vW = col(P.green, 'w');
@@ -64,19 +81,79 @@ export const vTheta = col(P.gold, '\\theta_{j}');
 export const vHi = col(P.blue, 'h_{i}');
 export const vZ = col(P.lightCyan, 'z_{i}');
 export const vEm = col(P.gold, 'e_{m}');
-// 3.5–3.6 optimiser: Muon gold, AdamW light cyan, singular values light cyan, M4 coral.
 export const vMuon = col(P.gold, '\\text{Muon}');
 export const vAdam = col(P.lightCyan, '\\text{AdamW}');
 export const vSigma = col(P.lightCyan, '\\sigma');
-// 3.7–3.9 routing: affinity cyan, bias orange, gate gold, visual block green.
 export const vS = col(P.cyan, 's_{i,e}');
 export const vBe = col(P.orange, 'b_{e}');
 export const vGate = col(P.gold, 'g_{i,e}');
 export const vBlk = col(P.green, 'B');
 export const vCB = col(P.green, 'c_{B}');
-// 3.10–3.11 precision & drafting: FP4 gold, FP8 cyan, BF16 light cyan, DSpark green, MTP light cyan.
 
-// ── Geometry ────────────────────────────────────────────────────────────────
+// ── Pure 3B1B Matte Vector Primitives (zero glow, zero gradient sheen) ───────
+/** Flat matte solid data rectangle with crisp 1px-1.5px stroke (Manim / 3B1B block). */
+export function matteBox(g:Stage, [x, y, w, h]:Bounds, fill:Ink, a=1,
+    {line=P.white as Ink, st=1.25, fillAlpha=.86, main=true}={}) {
+  if (a <= .002 || w <= .2 || h <= .2) return;
+  g.poly([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], {fill, line, st, a:clamp(a), fillAlpha, main});
+}
+/** Smooth two-layer color crossfade between two matte data boxes. */
+export function crossMatteBox(g:Stage, box:Bounds, fillFrom:Ink, fillTo:Ink, t:number, a=1,
+    {line=P.white as Ink, st=1.25, fillAlpha=.86, main=true}={}) {
+  if (a <= .002) return;
+  const u = clamp(t);
+  if (1-u > .003) matteBox(g, box, fillFrom, a*(1-u), {line, st, fillAlpha, main});
+  if (u > .003) matteBox(g, box, fillTo, a*u, {line, st, fillAlpha, main});
+}
+/** Thin 1.5px Manim SurroundingRectangle lightly spotlighting one key cell or formula term. */
+export function surround(g:Stage, box:Bounds, color:Ink=P.gold, a=1, {st=1.6, dashed=false, main=false}={}) {
+  if (a <= .002) return;
+  g.rect(box, color, st, clamp(a), main, dashed);
+}
+/** Matte segmented bar (like 3B1B entropy & token strips): dim inactive cells, crisp active cells. */
+export function matteIntervals(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
+    {baseFill=P.blue as Ink, hiFill=P.cyan as Ink, baseAlpha=.24, hiAlpha=.88,
+      lit=((_:number) => 0) as (i:number) => number, edge=P.white as Ink, main=true}={}) {
+  if (a <= .002 || n <= 0) return;
+  const cw = w/n;
+  for (let i = 0; i < n; i++) {
+    const l = clamp(lit(i));
+    const cell:Bounds = [x+i*cw, y, cw, h];
+    if (1-l > .003) matteBox(g, cell, baseFill, a*(1-l), {line:edge, st:1, fillAlpha:baseAlpha, main});
+    if (l > .003) matteBox(g, cell, hiFill, a*l, {line:edge, st:1.25, fillAlpha:hiAlpha, main});
+  }
+}
+/** Minimalist circular pie gauge (3B1B p1_10.png style: matte sector + crisp 1.2px white rim). */
+export function pieGauge(g:Stage, cx:number, cy:number, r:number, frac:number, fill:Ink, a:number,
+    {rim=P.white as Ink, main=false}={}) {
+  if (a <= .002) return;
+  const u = clamp(frac);
+  // Subtle dark-axis base disk + crisp circular rim.
+  const circle = arc(cx, cy, r, 0, 2*Math.PI, 48);
+  g.poly(circle.slice(0, -1), {fill:P.axis, a:a*.22, fillAlpha:1, main:false});
+  if (u > .005) {
+    const segs = Math.max(8, Math.ceil(36*u));
+    const wedge:XY[] = [[cx, cy], ...arc(cx, cy, r, -Math.PI/2, -Math.PI/2+2*Math.PI*u, segs)];
+    g.poly(wedge, {fill, a, fillAlpha:.88, main});
+  }
+  g.path(circle, rim, 1.35, a, main);
+}
+/** Smooth Manim horizontal curly brace below (dir=1) or above (dir=-1) a span [x0, x1] at y. */
+export function hBrace(g:Stage, x0:number, x1:number, y:number, dir:1|-1, depth:number, color:Ink, a=1, st=1.6) {
+  if (a <= .002 || x1-x0 < 12) return;
+  const xm = (x0+x1)/2, d = dir*depth, yMid = y+d*.55, yTip = y+d;
+  g.bezier([x0, y], [x0, yMid], [xm, yMid*.5+y*.5], [xm, yTip], color, {st, a});
+  g.bezier([x1, y], [x1, yMid], [xm, yMid*.5+y*.5], [xm, yTip], color, {st, a});
+}
+/** Smooth Manim vertical curly brace left (dir=-1) or right (dir=1) of span [y0, y1] at x. */
+export function vBrace(g:Stage, x:number, y0:number, y1:number, dir:1|-1, depth:number, color:Ink, a=1, st=1.6) {
+  if (a <= .002 || y1-y0 < 12) return;
+  const ym = (y0+y1)/2, d = dir*depth, xMid = x+d*.55, xTip = x+d;
+  g.bezier([x, y0], [xMid, y0], [xMid*.5+x*.5, ym], [xTip, ym], color, {st, a});
+  g.bezier([x, y1], [xMid, y1], [xMid*.5+x*.5, ym], [xTip, ym], color, {st, a});
+}
+
+// ── Curves & Motion ─────────────────────────────────────────────────────────
 /** Polyline of a circular arc (radians, 0 = +x, clockwise on screen). */
 export function arc(cx:number, cy:number, r:number, a0:number, a1:number, n=48):XY[] {
   return Array.from({length:n+1}, (_, i) => {
@@ -109,17 +186,17 @@ export function bez(p0:XY, c1:XY, c2:XY, p1:XY, t:number):XY {
   return [u*u*u*p0[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*p1[0],
     u*u*u*p0[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*p1[1]];
 }
-/** Vertical S-curve control points (the 3B1B zoom-ribbon shape). */
+/** Vertical S-curve control points. */
 export function sCtl(p0:XY, p1:XY):[XY, XY, XY, XY] {
   const ym = (p0[1]+p1[1])/2;
   return [p0, [p0[0], ym], [p1[0], ym], p1];
 }
-/** Horizontal S-curve control points (lanes that flow left → right). */
+/** Horizontal S-curve control points. */
 export function hCtl(p0:XY, p1:XY):[XY, XY, XY, XY] {
   const xm = (p0[0]+p1[0])/2;
   return [p0, [xm, p0[1]], [xm, p1[1]], p1];
 }
-/** Sampled S-curve as a polyline. */
+/** Sampled vertical S-curve as a polyline. */
 export function sPath(p0:XY, p1:XY, n=28):XY[] {
   const [a, c1, c2, d] = sCtl(p0, p1);
   return Array.from({length:n+1}, (_, i) => bez(a, c1, c2, d, i/n));
@@ -129,76 +206,42 @@ export function hPath(p0:XY, p1:XY, n=28):XY[] {
   const [a, c1, c2, d] = hCtl(p0, p1);
   return Array.from({length:n+1}, (_, i) => bez(a, c1, c2, d, i/n));
 }
-/** A travelling packet: bright core plus a short afterimage, fading at both ports. */
-export function packet(g:Stage, path:XY[], u:number, color:Ink, a=1, r=7) {
-  if (a <= 0 || u <= 0 || u >= 1) return;
-  for (const [lag, rad, op] of [[.05, .55, .28], [.025, .78, .5], [0, 1, 1]]) {
-    const t = u-lag, env = clamp(t/.06)*clamp((1-u)/.06)*a;
-    if (env <= 0) continue;
-    const [x, y] = along(path, t);
-    g.dot(x, y, r*rad, color, env*op);
-    if (!lag) g.dot(x, y, r*.38, P.white, env);
-  }
+/** Crisp matte travelling data pulse (zero glow). */
+export function packet(g:Stage, path:XY[], u:number, color:Ink, a=1, r=5.5) {
+  if (a <= .002 || u <= 0 || u >= 1) return;
+  const env = clamp(u/.07)*clamp((1-u)/.07)*a;
+  if (env <= .002) return;
+  const [x, y] = along(path, u);
+  g.dot(x, y, r, color, env);
+  g.dot(x, y, r*.36, P.white, env);
 }
-/** Periodic phase in [0,1). */
+/** Periodic phase in [0, 1). */
 export const cycle = (frame:number, period:number, offset=0) => ((frame/period+offset)%1+1)%1;
-/** Deterministic pseudo-random in [0,1) for layout choices (never for motion). */
+/** Deterministic pseudo-random in [0, 1) for static layout choices (never for motion). */
 export function hash(i:number, j=0) {
   const s = Math.sin(i*127.1+j*311.7)*43758.5453;
   return ((s%1)+1)%1;
 }
-
-// ── Part 3 interval bars ────────────────────────────────────────────────────
-/**
- * A gradient interval bar split into `n` cells. `lit(i)` ∈ [0,1] raises a cell from the
- * dim teal base to a bright glowing focus; `a` scales everything.
- */
-export function intervals(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
-    {c1=P.blue as Ink, c2=P.green as Ink, hi1=P.cyan as Ink, hi2=P.green as Ink, base=.34, lit=((_:number) => 0) as (i:number) => number, glow=12, edge=P.white as Ink}={}) {
-  if (a <= 0) return;
-  const cw = w/n;
-  g.gradRect([x, y, w, h], c1, c2, {a:a*base, line:edge, st:1.25});
-  for (let i = 1; i < n; i++) g.line([x+i*cw, y, x+i*cw, y+h], edge, 1, .55*a);
-  for (let i = 0; i < n; i++) {
-    const l = clamp(lit(i));
-    if (l > .01) g.gradRect([x+i*cw, y, cw, h], hi1, hi2, {a:a*l, line:P.white, st:1.5, glow:glow*l});
-  }
-}
-/** A circular progress dial (track + glowing arc + ticks). */
-export function dial(g:Stage, cx:number, cy:number, r:number, t:number, color:Ink, a:number, lit:number) {
-  if (a <= 0) return;
-  g.path(arc(cx, cy, r, 0, 2*Math.PI, 72), P.axis, 5, .7*a, true);
-  for (let i = 0; i < 24; i++) {
-    const q = -Math.PI/2+i*Math.PI/12, r0 = r+8, r1 = r+(i%6 ? 13 : 18);
-    g.line([cx+r0*Math.cos(q), cy+r0*Math.sin(q), cx+r1*Math.cos(q), cy+r1*Math.sin(q)], P.gloss, 1.5, .45*a);
-  }
-  if (t > .002) {
-    const q1 = -Math.PI/2+2*Math.PI*.86*clamp(t);
-    g.path(arc(cx, cy, r, -Math.PI/2, q1, 64), color, 8, a*mix(.55, 1, lit), true, false, 14*lit);
-    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 9, color, a, true, 10*lit);
-    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 3.5, P.white, a);
-  }
-}
-/** Small check mark. */
+/** Clean vector check mark. */
 export function check(g:Stage, x:number, y:number, s:number, color:Ink, a:number) {
-  if (a <= 0) return;
-  g.path([[x-s*.5, y], [x-s*.12, y+s*.38], [x+s*.55, y-s*.42]], color, 3, a, true);
+  if (a <= .002) return;
+  g.path([[x-s*.48, y], [x-s*.12, y+s*.36], [x+s*.52, y-s*.4]], color, 2.6, a, true);
 }
-/** Vector X mark centred on (x, y), drawn stroke by stroke over `t`. */
+/** Vector X mark drawn stroke by stroke over `t`. */
 export function cross(g:Stage, x:number, y:number, s:number, color:Ink, a=1, t=1) {
-  if (a <= 0 || t <= 0) return;
+  if (a <= .002 || t <= 0) return;
   const u = clamp(2*t), v = clamp(2*t-1);
-  g.line([x-s, y-s, mix(x-s, x+s, u), mix(y-s, y+s, u)], color, 4, a);
-  if (v > 0) g.line([x+s, y-s, mix(x+s, x-s, v), mix(y-s, y+s, v)], color, 4, a);
+  g.line([x-s, y-s, mix(x-s, x+s, u), mix(y-s, y+s, u)], color, 3, a);
+  if (v > 0) g.line([x+s, y-s, mix(x+s, x-s, v), mix(y-s, y+s, v)], color, 3, a);
 }
-/** A strike-through drawn left → right over `t`. */
+/** Crisp strike-through drawn left → right over `t`. */
 export function strike(g:Stage, x0:number, x1:number, y:number, t:number, a=1, color:Ink=P.coral) {
-  if (t <= 0 || a <= 0) return;
-  g.line([x0, y, mix(x0, x1, clamp(t)), y], color, 3.5, a);
+  if (t <= 0 || a <= .002) return;
+  g.line([x0, y, mix(x0, x1, clamp(t)), y], color, 2.8, a);
 }
-/** Straight arrow from p to q drawn progressively over `t` (head only once complete). */
-export function arrow(g:Stage, p:XY, q:XY, t:number, color:Ink, a=1, st=2.5, dashed=false) {
-  if (t <= 0 || a <= 0) return;
+/** Straight arrow drawn progressively over `t` (head appears cleanly at completion). */
+export function arrow(g:Stage, p:XY, q:XY, t:number, color:Ink, a=1, st=2.2, dashed=false) {
+  if (t <= 0 || a <= .002) return;
   const u = clamp(t);
   g.line([p[0], p[1], mix(p[0], q[0], u), mix(p[1], q[1], u)], color, st, a, u > .98, false, dashed);
 }

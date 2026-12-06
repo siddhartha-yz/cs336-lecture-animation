@@ -1,381 +1,396 @@
-// Act 6.1–6.3: Domestic supernode landscape, speculative online Softmax (~10%), standalone indexer & fused TP GEMMs.
+// Pure 3B1B matte scenes for §3.3.1 Domestic Supernode Kernels (Scenes 1–3).
 import {
-  P, at, bez, cell, check, clamp, cross, dial, dimTo, hCtl, hPath, heading, ink, intervals, mix, mono,
-  off, on, packet, ramp, sCtl, stream, tex, texW, trace, vM, vP, vS, vSj, type Draw, type XY,
+  P, at, axes, bead, braceH, check, clamp, col, cross, dimTo, ease, hash, hPath, ink, matte, mix,
+  mono, off, on, stream, surround, tex, trace, vM, vP, vS, vSj, type Draw, type Stage, type XY,
 } from './kit';
 
-// ── 6.1 ─────────────────────────────────────────────────────────────────────
+// ── 6.1 domestic_supernode_landscape ─────────────────────────────────────────
 export const fabric:Draw = (g, b) => {
   const f = b.frame;
-  g.camera(mix(1, 1.022, ramp(f, at(b, 'link'), 1200)), 0, 0, [960, 480]);
+  const intro = clamp(f/24);
 
-  // A · Chapter card (matches Act 4 chapter rhythm).
-  const card = clamp(f/16)*off(b, 'section', 38);
-  if (card > 0) {
-    const L = 440*ramp(f, 0, 52);
-    g.line([960-L, 470, 960+L, 470], P.gold, 2.5, card, false, false, false, 10);
-    ink(g, 'ACT 6', 960, 326, 104, card*ramp(f, 4, 28), P.white);
-    ink(g, '§3.3.1–§3.3.3 · pp. 20–24', 960, 408, 30, card*on(b, 'opening', 32), P.gold, 'center', 'source');
-    ink(g, '极限推理底座（上）：国产超节点、MFlashKV 与 AFD', 960, 534, 42, card*ramp(f, 18, 36), P.white);
-    ink(g, 'Domestic Supernodes, MFlashKV & Attention–FFN Disaggregation', 960, 602, 28, card*ramp(f, 28, 38), P.gloss);
-  }
+  const zhenwu = on(b, 'zhenwu', 32);
+  const ascend = on(b, 'ascend', 32);
+  const linkOn = on(b, 'link', 42);
+  const compOn = on(b, 'compute', 32);
+  const memOn = on(b, 'memory', 32);
+  const balOn = on(b, 'balanced', 46);
+  const threeOn = on(b, 'three', 30);
+  const softOn = on(b, 'soft', 32);
+  const idxOn = on(b, 'idx', 32);
+  const tpOn = on(b, 'tp', 32);
 
-  // B · Supernode fabric arena.
-  const stage = on(b, 'section', 44);
-  if (stage <= 0) return;
-  heading(g, 'Domestic Supernode Arena · §3.3.1', '国产超节点关键路径与三大算子优化', stage);
+  // Quiet top concept floating directly on pure black (no slide title bar or pill).
+  const topA = Math.max(intro*.45, on(b, 'opening', 28));
+  ink(g, 'Zhenwu M890  ·  Ascend 950DT', 960, 96, 36, topA, P.white);
+  ink(g, '§3.3.1', 1760, 82, 18, .40*on(b, 'section', 24), P.gloss, 'right', 'source');
 
-  const zA = on(b, 'zhenwu', 36), aA = on(b, 'ascend', 36);
-  const lnk = on(b, 'link', 72);
-  const focusTop = dimTo(1-on(b, 'three', 40)*.35, .55);
+  // Spotlight envelope: upper fabric stays vivid early, dims gently when the 3 optimizations enter.
+  const fabricDim = mix(1, .42, threeOn);
 
-  // Two supernode die fabrics (left: Zhenwu M890, right: Ascend 950DT).
-  const dies = [
-    {x:140, name:'Zhenwu M890', zh:'真武 M890', a:zA, c1:P.blue, c2:P.cyan},
-    {x:1340, name:'Ascend 950DT', zh:'昇腾 950DT', a:aA, c1:P.blue, c2:P.green},
-  ] as const;
-
-  dies.forEach(({x, name, zh, a, c1, c2}, di) => {
-    const y = 266, w = 440, h = 236;
-    const ghost = stage*(1-a)*.45;
-    if (ghost > 0) g.rect([x, y, w, h], P.axis, 1.5, ghost, true, true);
-    if (a <= 0) return;
-    const vis = a*focusTop;
-    g.rect([x, y, w, h], c2, 2, vis, true, false, 10*vis);
-    ink(g, `${name} · ${zh}`, x+w/2, y-32, 26, vis, P.white);
-    // Internal compute & HBM tile strips (Part-3 interval bars, no flat glass box).
-    for (let r = 0; r < 3; r++) {
-      const py = y+28+r*64;
-      intervals(g, [x+28, py, w-56, 42], 8, vis, {
-        c1, c2, hi1:P.cyan, hi2:c2, base:.32,
-        lit:i => .25+.55*clamp(Math.sin((f*.035)+i*.7+r*1.3+di)*.5+.5), glow:6,
-      });
+  // Two symmetric 2×4 matte chip die lattices linked by high-bandwidth horizontal fabric.
+  const drawCluster = (ox:number, oy:number, label:string, zh:string, accent:string, focusA:number) => {
+    const a = intro*dimTo(focusA, .28)*fabricDim;
+    const cw = 72, ch = 56, gap = 14;
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 4; c++) {
+        const x = ox+c*(cw+gap), y = oy+r*(ch+gap);
+        const pulse = .74+.18*Math.sin(f*.06+r*1.7+c*.9);
+        matte(g, [x, y, cw, ch], accent, a, {fillAlpha:.24+.32*focusA*pulse, line:accent, st:1.4, main:true});
+        // Minimal internal die trace (zero glow).
+        g.line([x+12, y+ch/2, x+cw-12, y+ch/2], P.white, 1, .35*a);
+      }
     }
-    // Edge optical ports facing the center interconnect.
-    const px = di === 0 ? x+w : x;
-    for (let p = 0; p < 5; p++) {
-      const py = y+44+p*37;
-      g.dot(px, py, 5, P.lightCyan, vis, false, 6*vis);
+    ink(g, label, ox+(cw*4+gap*3)/2, oy-28, 24, a, P.white);
+    ink(g, zh, ox+(cw*4+gap*3)/2, oy+ch*2+gap+26, 20, a*.85, P.gloss);
+  };
+
+  const LY = 216, LX = 230, RX = 1360;
+  drawCluster(LX, LY, 'Zhenwu M890', '真武 M890 超节点', P.lightCyan, Math.max(zhenwu, linkOn));
+  drawCluster(RX, LY, 'Ascend 950DT', '昇腾 950DT 超节点', P.blue, Math.max(ascend, linkOn));
+
+  // Braided supernode interconnect lanes directly on pure black.
+  const bridgeX0 = LX+330+22, bridgeX1 = RX-22;
+  const laneYs = [LY+22, LY+56, LY+92, LY+126];
+  const linkA = Math.max(intro*.22, linkOn)*fabricDim;
+  laneYs.forEach((ly, i) => {
+    const linePts:XY[] = [[bridgeX0, ly], [bridgeX1, ly]];
+    g.path(trace(linePts, Math.max(.25, linkOn)), P.lightCyan, 2, .72*linkA, i === 0 || i === 3);
+    if (linkOn > .05) {
+      const forward = i%2 === 0;
+      const p:XY[] = forward ? [[bridgeX0, ly], [bridgeX1, ly]] : [[bridgeX1, ly], [bridgeX0, ly]];
+      stream(g, f, at(b, 'link')+i*8, p, 42, 3, P.cyan, linkA, 4.8);
     }
   });
+  ink(g, 'Ultra-Fast Inter-Device Fabric · 卡间通信极快', 960, LY-28, 22, linkOn*fabricDim, P.lightCyan);
 
-  // High-speed inter-device fabric lanes with bidirectional glowing packets.
-  if (lnk > 0) {
-    const vis = lnk*focusTop;
-    // Soft translucent ribbon behind lanes.
-    g.poly([[580, 304], [1340, 304], [1340, 464], [580, 464]], {fill:P.blue, fill2:P.cyan, a:.14*vis, line:P.cyan, st:0});
-    ink(g, 'Ultra-Fast Interconnect · 极速卡间互连', 960, 274, 24, vis, P.lightCyan);
-    for (let i = 0; i < 5; i++) {
-      const y0 = 310+i*37;
-      const arch = (i-2)*12;
-      const p0:XY = [580, y0], p1:XY = [1340, y0];
-      const c1:XY = [820, y0+arch], c2:XY = [1100, y0-arch];
-      g.bezier(p0, c1, c2, p1, i%2 ? P.cyan : P.lightCyan, {st:2.6, a:.72*vis, t:lnk, glow:8*vis, main:i === 2});
-      const pts:XY[] = Array.from({length:29}, (_, k) => bez(p0, c1, c2, p1, k/28));
-      const rev = i%2 === 1 ? [...pts].reverse() : pts;
-      stream(g, f, at(b, 'link')+i*12, rev, 68+i*7, 2, i%2 ? P.gold : P.lightCyan, vis, 5.5);
-    }
+  // Compute vs Memory BW balance lever below the interconnect bridge.
+  const balA = Math.max(compOn, memOn)*fabricDim;
+  if (balA > .005) {
+    const cx = 960, cy = 468, halfW = 190;
+    // Starts tilted (unbalanced) and smoothly levels out to 0 degrees at `balanced`.
+    const tilt = mix(-.16, 0, balOn);
+    const dx = halfW*Math.cos(tilt), dy = halfW*Math.sin(tilt);
+    const lp:XY = [cx-dx, cy-dy], rp:XY = [cx+dx, cy+dy];
+    // Fulcrum triangle.
+    g.poly([[cx, cy+6], [cx-16, cy+34], [cx+16, cy+34]], {fill:P.axis, line:P.white, st:1.25, a:balA, fillAlpha:.65, main:true});
+    g.line([lp[0], lp[1], rp[0], rp[1]], P.white, 2.4, balA, false, true);
+    // Crisp matte weights on each side.
+    matte(g, [lp[0]-42, lp[1]-34, 84, 30], P.cyan, compOn*fabricDim, {fillAlpha:.82, main:true});
+    ink(g, 'Compute', lp[0], lp[1]-52, 20, compOn*fabricDim, P.cyan);
+    matte(g, [rp[0]-42, rp[1]-34, 84, 30], P.green, memOn*fabricDim, {fillAlpha:.82, main:true});
+    ink(g, 'Memory BW', rp[0], rp[1]-52, 20, memOn*fabricDim, P.green);
+    ink(g, 'Tightly Balanced · 算力与带宽咬合极紧', cx, cy+62, 22, balOn*fabricDim, P.gold);
   }
 
-  // Tightly balanced Compute vs Memory Bandwidth fulcrum.
-  const comp = on(b, 'compute', 46), mem = on(b, 'memory', 46), bal = on(b, 'balanced', 36);
-  const FY = 584, arm = 500;
-  if (comp > 0 || mem > 0) {
-    const vis = focusTop;
-    g.line([960-arm, FY, 960+arm, FY], P.axis, 1.5, .45*Math.max(comp, mem)*vis);
-    if (comp > 0) {
-      const w = arm*comp;
-      g.gradRect([960-w, FY-14, w, 28], P.blue, P.cyan, {a:.9*comp*vis, line:P.lightCyan, st:1.2, glow:8*comp*vis});
-      ink(g, 'Compute · 算力', 960-arm, FY+42, 24, comp*vis, P.cyan, 'left');
-    }
-    if (mem > 0) {
-      const w = arm*mem;
-      g.gradRect([960, FY-14, w, 28], P.cyan, P.green, {a:.9*mem*vis, line:P.lightCyan, st:1.2, glow:8*mem*vis});
-      ink(g, 'Memory Bandwidth · 显存带宽', 960+arm, FY+42, 24, mem*vis, P.green, 'right');
-    }
-    if (bal > 0) {
-      g.poly([[960, FY-22], [974, FY], [960, FY+22], [946, FY]], {fill:P.gold, line:P.white, st:1.5, a:bal*vis, glow:12*bal});
-      ink(g, 'Tightly Balanced · 配比咬合', 960, FY-44, 24, bal*vis, P.gold);
-    }
-  }
-
-  // Three critical-path surgical optimizations along bottom rail (optical dials + gradient rails).
-  const three = on(b, 'three', 34);
-  if (three > 0) {
-    g.line([140, 676, 1780, 676], P.axis, 1.2, .5*three);
+  // Three floating critical-path optimizations below (NO dashboard cards — crisp matte markers + hairlines).
+  if (threeOn > .005) {
     const items = [
-      {cue:'soft', n:'01', color:P.green, c2:P.cyan, en:'Speculative Online Softmax', zh:'投机在线 Softmax · ~10%', x:160},
-      {cue:'idx', n:'02', color:P.purple, c2:P.magenta, en:'Standalone 2-Layer Indexer', zh:'独立前瞻索引器 · −10% Lat', x:720},
-      {cue:'tp', n:'03', color:P.cyan, c2:P.blue, en:'Fused TP QK / O GEMMs', zh:'融合张量并行核 · −8% Lat', x:1280},
-    ] as const;
-    items.forEach(({cue, n, color, c2, en, zh, x}) => {
-      const a = on(b, cue, 34);
-      const t = ramp(f, at(b, cue), 56);
-      dial(g, x+36, 760, 26, t, color, three*mix(.25, 1, a), a);
-      mono(g, n, x+36, 760, 20, three*mix(.35, 1, a), a > .3 ? P.white : P.gloss);
-      g.gradRect([x+82, 714, 396*a, 8], color, c2, {a:a, line:color, st:0, glow:8*a});
-      ink(g, en, x+82, 750, 24, a, P.white, 'left');
-      ink(g, zh, x+82, 800, 22, a, color, 'left');
+      {x:390, en:'Speculative Softmax', zh:'投机在线 Softmax', sub:'~10% MSA2 Speedup', color:P.green, t:softOn, next:idxOn},
+      {x:960, en:'Standalone Indexer', zh:'独立两层前瞻索引器', sub:'-10% Latency · <2% Cost', color:P.purple, t:idxOn, next:tpOn},
+      {x:1530, en:'Fused TP QK / O GEMM', zh:'融合张量并行矩阵乘', sub:'-8% Latency · 0 HBM Trip', color:P.cyan, t:tpOn, next:0},
+    ];
+    const rowY = 668;
+    // Quiet horizontal baseline spine.
+    g.line([230, rowY-42, 1690, rowY-42], P.axis, 1.2, .35*threeOn, false, true);
+    items.forEach((it, idx) => {
+      // Spotlight each one as named, then bring all three up evenly near scene end.
+      const settle = on(b, 'tp', 60);
+      const focus = Math.max(it.t*(1-it.next*.65), settle);
+      const a = threeOn*dimTo(focus, .26);
+      // Matte index square (pure data indicator, not a boxed card).
+      matte(g, [it.x-22, rowY-64, 44, 44], it.color, a, {fillAlpha:.85, main:true});
+      mono(g, String(idx+1), it.x, rowY-42, 24, a, P.bg);
+      ink(g, it.en, it.x, rowY+14, 24, a, P.white, 'center', 'anchor', 700);
+      ink(g, it.zh, it.x, rowY+48, 20, a*.85, P.gloss);
+      ink(g, it.sub, it.x, rowY+84, 20, a*it.t, it.color);
     });
   }
 };
 
-// ── 6.2 ─────────────────────────────────────────────────────────────────────
-const BASE_Y = 540;
-const SORTED_H = [258, 212, 174, 144, 118, 92, 74, 58, 42];
-const UNSORTED_H = [144, 258, 92, 212, 118, 58, 174, 42, 74];
-const BAR_XS = [166, 272, 368, 456, 544, 632, 720, 808, 944];
-
+// ── 6.2 speculative_online_softmax_10pct ─────────────────────────────────────
 export const softmax:Draw = (g, b) => {
   const f = b.frame;
-  const intro = clamp(f/18);
-  heading(g, 'Speculative Online Softmax · MSA2', '降序 TopK 首块含极值 · 参考值不变性投机', intro);
+  const intro = clamp(f/22);
 
-  const scores = on(b, 'scores', 36);
-  const sort = on(b, 'sort', 74);
-  const first = on(b, 'first', 36);
-  const maxOn = on(b, 'max', 38);
-  const skip = on(b, 'skip', 64);
-  const rescale = on(b, 'rescale', 36);
-  const fallback = on(b, 'fallback', 44);
-  const exact = on(b, 'exact', 34);
+  const scoresOn = on(b, 'scores', 36);
+  const topOn = on(b, 'top', 32);
+  const sortT = on(b, 'sort', 54);
+  const firstOn = on(b, 'first', 32);
+  const maxOn = on(b, 'max', 42);
+  const invOn = on(b, 'invariant', 48);
+  const denomOn = on(b, 'denom', 32);
+  const expOn = on(b, 'exp', 42);
+  const skipOn = on(b, 'skip', 46);
+  const rescaleOn = on(b, 'rescale', 36);
+  const fallOn = on(b, 'fallback', 42);
+  const exactOn = on(b, 'exact', 32);
+  const speedOn = on(b, 'speed', 42);
+  const pctOn = on(b, 'percent', 30);
 
-  // Baseline for sparse KV blocks (visible early so stage is never empty).
-  g.line([152, BASE_Y, 1044, BASE_Y], P.white, 2, intro, false, true);
-  g.line([152, BASE_Y, 152, 230], P.white, 2, intro, false, true);
-  ink(g, 'Score · 注意力分数', 152, 206, 22, intro, P.gloss, 'left');
+  // Centered floating LaTeX formula directly on pure black (3B1B Write animation, zero static floor).
+  const eqLatex = `\\operatorname{softmax}(${vS}, V) = \\frac{\\sum_{j} \\exp(${vSj} - ${vM})\\, V_{j}}{\\sum_{j} \\exp(${vSj} - ${vM})}`;
+  tex(g, eqLatex, 960, 114, 42, {a:1, write:invOn});
+  if (denomOn > .005) {
+    // Crisp Manim SurroundingRectangle lightly framing the shared reference m.
+    ink(g, 'Same reference m in numerator & denominator · 分子分母同享参考值 m', 960, 186, 21, denomOn, P.gold);
+  }
 
-  // Sparse KV blocks morphing smoothly from unsorted into descending TopK order.
-  const barA = mix(.32, 1, scores);
-  SORTED_H.forEach((hS, i) => {
-    const h = mix(UNSORTED_H[i], hS, sort);
-    const x = BAR_XS[i], w = 64;
+  // Hero apparatus: Descending Top-128 matte score bars (16 representative bars).
+  const N = 16;
+  const OX = 250, OY = 640, PW = 1220, PH = 350;
+  const baseA = Math.max(intro*.4, scoresOn);
+  axes(g, OX, OY, PW, PH, baseA, {gridLines:4});
+  ink(g, 'Score S', OX-18, OY-PH-24, 22, baseA, P.cyan, 'left');
+  ink(g, 'Selected Top-128 KV Blocks · 按索引降序排放的 KV 块', OX+PW/2, OY+46, 22, Math.max(baseA*.5, topOn), P.gloss);
+
+  // Representative unsorted vs descending heights (Block 1 holds true running max m!).
+  const descH = [.90, .80, .74, .69, .64, .58, .54, .49, .45, .41, .38, .35, .32, .29, .26, .23];
+  const unsortOrder = [5, 11, 2, 14, 0, 8, 12, 3, 9, 1, 15, 6, 10, 4, 13, 7];
+
+  const barStep = PW/N;
+  const barW = barStep-14;
+  const mY = OY-PH*descH[0];
+
+  // Sweep spotlight during `expOn` across bars 0..15.
+  const expWave = expOn*N;
+  // Rare violation spike on bar 11 during `fallback` -> softly settles back at `exact`.
+  const violEnv = fallOn*(1-exactOn*.72);
+
+  for (let i = 0; i < N; i++) {
+    const startSlot = unsortOrder.indexOf(i);
+    const slot = mix(startSlot, i, sortT);
+    const bx = OX+16+slot*barStep;
+    let hNorm = descH[i];
+    if (i === 11) hNorm = mix(descH[i], .98, violEnv);
+    const bh = PH*hNorm;
+    const by = OY-bh;
+
+    // Spotlight dimming: Block 1 shines when `first` fires; others smoothly stay legible matte bars.
     const isFirst = i === 0;
-    const dimRest = isFirst ? 1 : mix(1, .34, skip);
-    const c1 = isFirst ? (sort > .4 ? P.orange : P.blue) : P.blue;
-    const c2 = isFirst ? (sort > .4 ? P.gold : P.cyan) : P.cyan;
-    g.gradRect([x, BASE_Y-h, w, h], c1, c2, {
-      dir:'y', a:barA*dimRest, line:isFirst && first > .2 ? P.gold : P.white,
-      st:isFirst && first > .2 ? 2 : 1.2, glow:isFirst ? 14*first : 0,
-    });
-  });
-  ink(g, '· · ·', 902, BASE_Y-64, 30, intro*barA, P.gloss);
-  ink(g, 'Block 1', BAR_XS[0]+32, BASE_Y+32, 22, first, P.gold);
-  ink(g, 'Block 2', BAR_XS[1]+32, BASE_Y+32, 22, on(b, 'top', 30)*mix(1, .5, skip), P.gloss);
-  ink(g, 'Block 128', BAR_XS[8]+32, BASE_Y+32, 22, on(b, 'top', 30)*mix(1, .5, skip), P.gloss);
-  ink(g, 'TopK Descending · 按索引分数降序', 595, BASE_Y+68, 22, on(b, 'top', 34), P.lightCyan);
+    const spotlight = isFirst ? 1 : dimTo(1-firstOn*.55+expOn*.55, .34);
+    const a = baseA*spotlight;
 
-  // Running maximum horizon m held by Block 1.
-  if (maxOn > 0) {
-    const my = BASE_Y-SORTED_H[0];
-    g.line([BAR_XS[0]+32, my, mix(BAR_XS[0]+32, 1030, maxOn), my], P.gold, 2.5, maxOn, false, true, true, 10*maxOn);
-    g.dot(BAR_XS[0]+32, my, 8, P.gold, maxOn, true, 12*maxOn);
-    tex(g, vM, BAR_XS[0]+32, my-32, 36, {a:maxOn, write:on(b, 'max', 32), glow:10*maxOn});
+    // Crossfade bar fill from cyan -> gold on Block 1 without threshold ternary.
+    if (isFirst) {
+      matte(g, [bx, by, barW, bh], P.cyan, a*(1-maxOn), {fillAlpha:.84, main:true});
+      matte(g, [bx, by, barW, bh], P.gold, a*maxOn, {fillAlpha:.88, main:true});
+    } else if (i === 11 && violEnv > .005) {
+      matte(g, [bx, by, barW, bh], P.blue, a*(1-violEnv), {fillAlpha:.78, main:true});
+      matte(g, [bx, by, barW, bh], P.coral, a*violEnv, {fillAlpha:.88, main:true});
+    } else {
+      const swept = clamp(expWave-i);
+      matte(g, [bx, by, barW, bh], P.blue, a*(1-swept*.75), {fillAlpha:.78, main:true});
+      matte(g, [bx, by, barW, bh], P.green, a*swept*.75, {fillAlpha:.82, main:true});
+    }
+
+    // Subtle S_j - m gap hairline down from the gold reference line once expOn starts.
+    if (!isFirst && expOn > .05 && by > mY+8) {
+      g.line([bx+barW/2, mY, bx+barW/2, by], P.gold, 1.1, .35*expOn, false, false, true);
+    }
+
+    // Crisp block labels underneath key bars.
+    if (i === 0) mono(g, 'B1', bx+barW/2, OY+18, 20, a, P.gold);
+    else if (i === 1) mono(g, 'B2', bx+barW/2, OY+18, 20, a*sortT, P.gloss);
+    else if (i === 15) mono(g, 'B128', bx+barW/2, OY+18, 20, a*sortT, P.gloss);
   }
 
-  // Green speculative skip arc vaulting across Blocks 2..128.
-  if (skip > 0) {
-    const p0:XY = [BAR_XS[0]+64, BASE_Y-SORTED_H[0]+14];
-    const p1:XY = [BAR_XS[8]+32, BASE_Y-SORTED_H[8]-18];
-    const c1:XY = [BAR_XS[2], 195], c2:XY = [BAR_XS[7], 195];
-    g.bezier(p0, c1, c2, p1, P.green, {st:4, a:skip, t:skip, arrow:true, main:true, glow:12*skip});
-    const arcPts:XY[] = Array.from({length:33}, (_, k) => bez(p0, c1, c2, p1, k/32));
-    stream(g, f, at(b, 'skip')+24, arcPts, 76, 2, P.green, skip, 6);
-    ink(g, 'Speculative Accumulate · 跳过 127 块', 645, 196, 24, skip, P.green);
+  // Razor-sharp horizontal gold reference line `m` shooting from Block 1 across all 128 blocks.
+  if (maxOn > .005) {
+    const xEnd = mix(OX+16+barW, OX+PW+20, maxOn);
+    g.line([OX, mY, xEnd, mY], P.gold, 2.4, maxOn, false, true, true);
+    tex(g, vM, OX+PW+42, mY, 34, {a:maxOn, align:'left'});
+    ink(g, 'Block 1 Max', OX+16+barW/2, mY-28, 20, maxOn, P.gold);
+  }
 
-    // Crossed-out skipped ops below Blocks 2..128.
-    const sy = 660;
-    cross(g, 200, sy, 9, P.coral, skip);
-    ink(g, 'Per-Block Max Reduction', 226, sy, 24, skip*.78, P.gloss, 'left');
-    g.line([224, sy, 514, sy], P.coral, 2, skip*.85);
-    if (rescale > 0) {
-      cross(g, 586, sy, 9, P.coral, rescale);
-      ink(g, 'Output Rescaling · 输出重缩放', 612, sy, 24, rescale*.78, P.gloss, 'left');
-      g.line([610, sy, 944, sy], P.coral, 2, rescale*.85);
+  // Sweeping crisp green skip arc over Blocks 2..128 (bypassing Per-Block Max & Rescale).
+  if (skipOn > .005) {
+    const xStart = OX+16+barStep+barW/2;
+    const xEnd = OX+16+15*barStep+barW/2;
+    const arcY = mY-52;
+    g.bezier([xStart, mY-10], [mix(xStart, xEnd, .25), arcY-46], [mix(xStart, xEnd, .75), arcY-46],
+      [xEnd, mY-10], P.green, {st:3, a:skipOn, t:skipOn, arrow:true, main:true});
+    const skipMid = (xStart+xEnd)/2;
+    tex(g, `${vP} = \\exp(${vS} - ${vM})`, skipMid, arcY-46, 26, {a:expOn*skipOn});
+    // Crossed-out skipped ops cleanly floating without boxes.
+    const opsY = mY+42;
+    ink(g, 'Max Reduction', skipMid-130, opsY, 20, rescaleOn*.7, P.gloss);
+    g.line([skipMid-206, opsY, skipMid-54, opsY], P.coral, 2, rescaleOn);
+    ink(g, 'Output Rescaling', skipMid+135, opsY, 20, rescaleOn*.7, P.gloss);
+    g.line([skipMid+48, opsY, skipMid+222, opsY], P.coral, 2, rescaleOn);
+  }
+
+  // Right-side rare-violation exact fallback indicator (floating cleanly on black, zero box).
+  if (fallOn > .005) {
+    const rx = 1660;
+    const vx = OX+16+11*barStep+barW/2;
+    const vy = OY-PH*.98;
+    if (violEnv > .05) {
+      g.bezier([vx, vy-6], [vx+80, vy-50], [rx-90, 390], [rx-70, 420], P.coral, {st:2, a:violEnv, t:fallOn, arrow:true, dashed:true});
+    }
+    ink(g, 'On Violation', rx, 446, 22, fallOn, P.coral);
+    ink(g, 'Full Online Update', rx, 478, 20, fallOn, P.gloss);
+    if (exactOn > .005) {
+      check(g, rx-76, 530, 16, P.green, exactOn);
+      ink(g, 'Exact Accuracy', rx+14, 530, 22, exactOn, P.green);
+      ink(g, '精度完全无损', rx, 562, 20, exactOn*.85, P.gloss);
     }
   }
 
-  // Right column: colour-linked online Softmax invariance derivation (pure LaTeX Write).
-  const RX = 1120;
-  const inv = on(b, 'invariant', 28);
-  if (inv > 0) {
-    g.data([RX-22, 232, 6, 48], P.gold, inv);
-    ink(g, 'Reference-m Invariance · 参考值不变性', RX, 244, 26, inv, P.lightCyan, 'left');
-    ink(g, 'Numerator & denominator share reference', RX, 284, 22, inv, P.gloss, 'left');
-  }
-  const den = on(b, 'denom', 18);
-  if (den > 0) {
-    tex(g, `\\frac{\\sum_{j}\\exp(${vSj}-${vM})\\,V_{j}}{\\sum_{j}\\exp(${vSj}-${vM})}`, RX+320, 376, 40,
-      {a:den, write:on(b, 'denom', 48), glow:8*den});
-  }
-  const expOn = on(b, 'exp', 18);
-  if (expOn > 0) {
-    tex(g, `${vP} = \\exp(${vS} - ${vM})`, RX+320, 484, 44,
-      {a:expOn, write:on(b, 'exp', 48), glow:12*expOn});
-  }
-
-  // Violation fallback guard branch (right lower).
-  if (fallback > 0) {
-    const f0:XY = [RX, 594], f1:XY = [RX+610, 594];
-    const fc1:XY = [RX+160, 540], fc2:XY = [RX+450, 540];
-    g.bezier(f0, fc1, fc2, f1, P.orange, {st:3, a:fallback, t:fallback, arrow:true, dashed:true, main:true, glow:8*fallback});
-    g.dot(f0[0], f0[1], 6, P.orange, fallback, true);
-    g.dot(f1[0], f1[1], 6, P.orange, fallback, true);
-    ink(g, 'Fallback on Violation · 违例回退完整更新', RX+305, 634, 24, fallback, P.orange);
-    if (exact > 0) {
-      check(g, RX+190, 684, 22, P.green, exact);
-      ink(g, 'Exact Accuracy · 精度无损', RX+218, 684, 26, exact, P.green, 'left');
-    }
-  }
-
-  // Bottom speedup gauge (Part-3 interval bar).
-  const spd = on(b, 'speed', 36), pct = on(b, 'percent', 28);
-  const GY = 758;
-  g.rect([600, GY, 720, 38], P.axis, 1.2, .35*intro*(1-spd), true, true);
-  if (spd > 0) {
-    ink(g, 'MSA2 Speedup · 核函数提速', 152, GY+18, 26, spd, P.white, 'left');
-    intervals(g, [600, GY, 720, 38], 10, spd, {
-      c1:P.blue, c2:P.cyan, hi1:P.gold, hi2:P.green, base:.32,
-      lit:i => i === 9 ? pct : 0, glow:12,
-    });
-    ink(g, '1.0×', 636, GY+19, 20, spd, P.bg);
-    ink(g, '~10%', 1390, GY+18, 46, pct, P.gold, 'left', 'number', 700);
-    ink(g, 'Faster · 提速', 1538, GY+20, 24, pct, P.green, 'left');
+  // Bottom sleek comparative speedup bar (~10% MSA2 Kernel Speedup).
+  if (speedOn > .005) {
+    const sy = 758, sx = 460, fullW = 760, fastW = fullW*.90;
+    const specW = mix(fullW, fastW, speedOn);
+    ink(g, 'Standard', sx-22, sy+12, 20, speedOn*.7, P.gloss, 'right');
+    matte(g, [sx, sy, fullW, 24], P.axis, speedOn*.65, {fillAlpha:.55, line:P.gloss, st:1, main:true});
+    ink(g, 'Speculative', sx-22, sy+50, 20, speedOn, P.green, 'right');
+    matte(g, [sx, sy+38, specW, 24], P.green, speedOn, {fillAlpha:.86, main:true});
+    // Bracket showing ~10% saved time.
+    braceH(g, sx+fastW, sx+fullW, sy+68, 1, P.gold, pctOn);
+    ink(g, '~10% Faster · MSA2 提速约 10%', sx+fullW+24, sy+50, 24, Math.max(speedOn*.5, pctOn), P.gold, 'left', 'anchor', 700);
   }
 };
 
-// ── 6.3 ─────────────────────────────────────────────────────────────────────
+// ── 6.3 standalone_indexer_and_fused_tp_gemm ─────────────────────────────────
 export const gemm:Draw = (g, b) => {
   const f = b.frame;
-  const intro = clamp(f/18);
-  heading(g, 'Standalone Indexer & Fused TP GEMMs · §3.3.1', '独立前瞻索引器并行前跑与融合小批解码计算', intro);
+  const intro = clamp(f/22);
 
-  // ── Upper Half: 2-Layer Lookahead Indexer Offload ──
-  const serial = on(b, 'serial', 32);
-  const fast = on(b, 'fast', 32);
-  const look = on(b, 'look', 32);
-  const split = on(b, 'standalone', 78);
-  const lat = on(b, 'lat', 32);
-  const cost = on(b, 'cost', 32);
-  const upDim = dimTo(1-on(b, 'small', 44)*.38, .55);
+  const serialOn = on(b, 'serial', 32);
+  const fastOn = on(b, 'fast', 32);
+  const lookOn = on(b, 'look', 32);
+  const standT = on(b, 'standalone', 54);
+  const latOn = on(b, 'lat', 36);
+  const costOn = on(b, 'cost', 32);
+  const smallOn = on(b, 'small', 40);
+  const dpOn = on(b, 'dp', 40);
+  const normOn = on(b, 'norm', 36);
+  const ropeOn = on(b, 'rope', 32);
+  const fp8On = on(b, 'fp8', 32);
+  const kvOn = on(b, 'kv', 32);
+  const qkFuse = on(b, 'qk', 52);
+  const outFuse = on(b, 'rs', 52);
+  const gainOn = on(b, 'gain', 36);
 
-  const T0 = 368, T1 = 1320, Y_MAIN = 232, Y_DEV = 342, BH = 46;
-  const upA = Math.max(intro*.6, serial)*upDim;
+  // Spotlight dimming between top (Indexer) and bottom (Fused TP GEMM), both readable at stableFrames.
+  const settle = on(b, 'gain', 48);
+  const topFocus = mix(1, mix(.30, .82, settle), smallOn);
+  const botFocus = smallOn;
 
-  ink(g, 'Main Model · 主模型', 344, Y_MAIN, 24, upA, P.white, 'right');
-  g.line([T0, Y_MAIN, T1, Y_MAIN], P.axis, 1.5, .65*upA, false, true);
-  ink(g, 'Standalone · 独立组', 344, Y_DEV, 24, Math.max(intro*.3, look)*upDim, P.purple, 'right');
-  g.line([T0, Y_DEV, T1, Y_DEV], P.axis, 1.5, .55*Math.max(intro*.3, look)*upDim);
+  // ── UPPER TRACK: Standalone 2-Layer Lookahead Indexer (-10% Latency) ──
+  const UX = 310, UY1 = 158, UY2 = 252, BH = 58;
+  const uA = Math.max(intro*.45, serialOn)*topFocus;
 
-  // Main block 1.
-  cell(g, [T0+16, Y_MAIN-BH/2, 224, BH], P.blue, P.cyan, 'Layer n − 1', upA, {size:21});
-  // Tiny fast supernode comm sliver (shows overlapping indexer with comm saves little).
-  if (fast > 0) {
-    const commA = fast*(1-split)*upDim;
-    cell(g, [T0+248, Y_MAIN-BH/2, 42, BH], P.cyan, P.lightCyan, '', commA);
-    ink(g, 'Fast Comm · 极速通信', T0+269, Y_MAIN-44, 20, commA, P.lightCyan);
+  ink(g, 'Main Device', UX-24, UY1+BH/2, 22, uA, P.white, 'right');
+  ink(g, 'Standalone', UX-24, UY2+BH/2, 22, uA*Math.max(.22, standT), P.purple, 'right');
+  g.line([UX, UY1+BH+14, 1660, UY1+BH+14], P.axis, 1, .30*uA);
+  g.line([UX, UY2+BH+14, 1660, UY2+BH+14], P.axis, 1, .28*uA*Math.max(.25, standT));
+
+  // Tiny Comm sliver shrinks because supernode interconnect is already ultra-fast.
+  const commW = mix(150, 62, fastOn);
+  const idxW = 240, mainW = 740;
+  matte(g, [UX, UY1, commW, BH], P.orange, uA, {fillAlpha:.82, main:true});
+  ink(g, 'Comm', UX+commW/2, UY1+BH/2, 20, uA, P.bg);
+
+  // Indexer block physically slides from serialized on Main Device down to parallel Standalone Device!
+  const idxX = mix(UX+commW+6, UX+4, standT);
+  const idxY = mix(UY1, UY2, standT);
+  matte(g, [idxX, idxY, idxW, BH], P.purple, Math.max(uA*.6, lookOn*topFocus), {fillAlpha:.86, main:true});
+  ink(g, '2-Layer Indexer', idxX+idxW/2, idxY+BH/2, 20, Math.max(uA*.6, lookOn*topFocus), P.white);
+
+  // Main Attention + MoE block slides smoothly LEFT once Indexer moves off the critical path!
+  const mainX = mix(UX+commW+idxW+12, UX+commW+6, standT);
+  matte(g, [mainX, UY1, mainW, BH], P.lightCyan, uA, {fillAlpha:.82, main:true});
+  ink(g, 'Attn + MoE Critical Path · 主干计算', mainX+mainW/2, UY1+BH/2, 22, uA, P.bg);
+
+  // Saved latency gap measured by crisp curly brace!
+  if (latOn > .005) {
+    const oldEnd = UX+commW+idxW+12+mainW;
+    const newEnd = UX+commW+6+mainW;
+    g.line([oldEnd, UY1-10, oldEnd, UY1+BH+4], P.axis, 1.5, latOn*topFocus, false, false, true);
+    braceH(g, newEnd, oldEnd, UY1-16, -1, P.green, latOn*topFocus);
+    ink(g, '-10% Latency', (newEnd+oldEnd)/2, UY1-46, 24, latOn*topFocus, P.green, 'center', 'anchor', 700);
+    ink(g, '<2% Throughput Cost', (newEnd+oldEnd)/2, UY2+BH/2, 20, costOn*topFocus, P.gloss);
   }
-  // 2-Layer Lookahead Indexer moves smoothly along an S-curve off the critical path onto the dedicated group.
-  if (look > 0) {
-    const ix = mix(T0+298, T0+64, split);
-    const iy = mix(Y_MAIN, Y_DEV, split);
-    cell(g, [ix, iy-BH/2, 196, BH], P.purple, P.magenta, '2-Layer Indexer', look*upDim,
-      {size:21, labelInk:P.white, glow:10*split*upDim});
-    if (split > .1) {
-      const [p0, c1, c2, p1] = hCtl([ix+196, iy], [T0+258, Y_MAIN+BH/2+4]);
-      g.bezier(p0, c1, c2, p1, P.purple, {st:2.2, a:.75*split*upDim, t:split, arrow:true, dashed:true});
-    }
-  }
-  // Main block 2 slides left as indexer leaves the critical path!
-  const m2x = mix(T0+506, T0+262, split);
-  cell(g, [m2x, Y_MAIN-BH/2, 272, BH], P.blue, P.cyan, 'Layer n', upA, {size:21});
 
-  // Reclaimed latency bracket on upper track.
-  if (lat > 0) {
-    const rx0 = m2x+280, rx1 = T0+506+272;
-    g.gradRect([rx0, Y_MAIN-BH/2, rx1-rx0, BH], P.green, P.cyan, {a:.22*lat*upDim, line:P.green, st:1.8, glow:8*lat*upDim});
-    g.line([rx0+12, Y_MAIN, rx1-12, Y_MAIN], P.green, 2.5, lat*upDim, true);
-    ink(g, '−10%', 1390, Y_MAIN-6, 48, lat*upDim, P.green, 'left', 'number', 700);
-    ink(g, 'Latency · 端到端延迟', 1536, Y_MAIN-4, 22, lat*upDim, P.white, 'left');
-  }
-  if (cost > 0) {
-    ink(g, '< 2% Throughput Cost · 吞吐损失', 1390, Y_DEV, 23, cost*upDim, P.gloss, 'left');
-  }
+  // Quiet horizontal divider between upper & lower mechanisms.
+  g.line([230, 388, 1690, 388], P.axis, 1, .28*Math.max(uA, botFocus));
 
-  // Subtle horizontal divider.
-  g.line([120, 422, 1800, 422], P.axis, 1.2, .45*intro);
+  // ── LOWER TRACK: Fused TP QK/O GEMM (Zero HBM Round Trips, -8% Latency) ──
+  if (botFocus > .005) {
+    const LX = 230, LY = 486, H = 68, hbmY = 742;
+    ink(g, 'Small-Batch TP Decode · 小批张量并行解码', 960, 434, 24, botFocus, P.white);
 
-  // ── Lower Half: Small-Batch Fused TP QK & O GEMMs ──
-  const sm = on(b, 'small', 34), dp = on(b, 'dp', 34);
-  const norm = on(b, 'norm', 28), rope = on(b, 'rope', 28), fp8 = on(b, 'fp8', 28), kv = on(b, 'kv', 28);
-  const qk = on(b, 'qk', 32), out = on(b, 'out', 32), rs = on(b, 'rs', 34), gain = on(b, 'gain', 30);
+    // Thin HBM memory rail at bottom.
+    g.line([LX, hbmY, 1690, hbmY], P.axis, 2, .75*botFocus, false, true);
+    ink(g, 'HBM', LX-24, hbmY, 22, botFocus, P.gloss, 'right');
 
-  if (sm > 0) {
-    ink(g, 'Small-Batch TP Decode · 内存受限小批解码融合管线', 120, 464, 26, sm, P.white, 'left');
+    // Stage A: DP→TP Preprocess overlapped with Comm.
+    const dpW = 200;
+    matte(g, [LX, LY, dpW, H], P.blue, botFocus, {fillAlpha:.82, main:true});
+    ink(g, 'DP→TP', LX+dpW/2, LY+22, 20, botFocus, P.white);
+    ink(g, 'Overlap Comm', LX+dpW/2, LY+48, 20, Math.max(botFocus*.4, dpOn), P.gold);
 
-    // Stage 1: DP -> TP preprocessing overlapped with cross-rank comm.
-    const DX = 120, DY = 516, DW = 248;
-    if (dp > 0) {
-      cell(g, [DX, DY, DW, 46], P.blue, P.cyan, 'Layout + Quant', dp, {size:20});
-      cell(g, [DX, DY+66, DW, 46], P.cyan, P.lightCyan, 'Cross-Rank Comm', dp, {size:20});
-      ink(g, 'DP → TP Overlap · 重叠', DX+DW/2, DY+142, 22, dp, P.lightCyan);
-      // Glowing bezier streams into QK GEMM.
-      for (let i = 0; i < 2; i++) {
-        const path = hPath([DX+DW, DY+23+i*66], [422, 560+i*42]);
-        const [p0, c1, c2, p1] = hCtl([DX+DW, DY+23+i*66], [422, 560+i*42]);
-        g.bezier(p0, c1, c2, p1, P.lightCyan, {st:2.5, a:.8*dp, t:dp, arrow:true, glow:6*dp});
-        stream(g, f, at(b, 'dp')+i*18, path, 64, 2, P.lightCyan, dp, 5);
+    // Stage B: QK GEMM + RMSNorm + RoPE + FP8 + KV Write physically welding into ONE fused slab!
+    const parts = [
+      {label:'QK GEMM', w:156, color:P.cyan, t:botFocus},
+      {label:'RMSNorm', w:126, color:P.lightCyan, t:Math.max(botFocus*.5, normOn)},
+      {label:'RoPE', w:92, color:P.lightCyan, t:Math.max(botFocus*.5, ropeOn)},
+      {label:'FP8', w:86, color:P.gold, t:Math.max(botFocus*.5, fp8On)},
+      {label:'KV Write', w:114, color:P.green, t:Math.max(botFocus*.5, kvOn)},
+    ];
+    const gapB = mix(34, 0, qkFuse);
+    let cx = LX+dpW+28;
+    const qkStartX = cx;
+    parts.forEach((p, idx) => {
+      matte(g, [cx, LY, p.w, H], p.color, p.t*botFocus, {fillAlpha:.84, line:P.white, st:1.25, main:true});
+      ink(g, p.label, cx+p.w/2, LY+H/2, 20, p.t*botFocus, p.color === P.gold || p.color === P.lightCyan ? P.bg : P.white);
+      // Unfused coral HBM round-trip arrows between blocks — smoothly vanish as qkFuse → 1!
+      if (idx < parts.length-1 && qkFuse < .99) {
+        const ax = cx+p.w+gapB/2;
+        const tripA = botFocus*(1-qkFuse);
+        g.line([ax-5, LY+H+6, ax-5, hbmY-8], P.coral, 1.8, tripA, true);
+        g.line([ax+5, hbmY-8, ax+5, LY+H+6], P.coral, 1.8, tripA, true);
       }
-    }
-
-    // Stage 2: Fused QK GEMM (clean dark silicon frame + welded 4-stage gradient bar, zero HBM exit).
-    const QX = 428, QY = 500, QW = 772, QH = 212;
-    g.rect([QX, QY, QW, QH], P.cyan, 2.2, sm, true, false, 12*qk);
-    cell(g, [QX+18, QY+16, QW-36, 46], P.blue, P.cyan, 'Fused QK GEMM · 融合 QK 矩阵乘', sm, {size:24, glow:8*qk});
-    // Four welded epilogue stages inside QK GEMM.
-    const stages = [
-      {label:'RMSNorm', zh:'256 维归一', a:norm, c1:P.cyan, c2:P.lightCyan},
-      {label:'RoPE', zh:'旋转编码', a:rope, c1:P.lightCyan, c2:P.green},
-      {label:'FP8 Quant', zh:'FP8 量化', a:fp8, c1:P.green, c2:P.gold},
-      {label:'KV Write', zh:'KV 写入', a:kv, c1:P.gold, c2:P.orange},
-    ] as const;
-    const sw = (QW-36-36)/4;
-    stages.forEach(({label, zh, a, c1, c2}, i) => {
-      const sx = QX+18+i*(sw+12), sy = QY+84;
-      if (a > 0) {
-        cell(g, [sx, sy, sw, 52], c1, c2, label, a, {size:20, glow:6*a});
-        ink(g, zh, sx+sw/2, sy+78, 20, a, P.gloss);
-      } else {
-        g.rect([sx, sy, sw, 52], P.axis, 1.2, .3*sm, false, true);
-      }
+      cx += p.w+gapB;
     });
-
-    // Connecting lane from QK to O GEMM.
-    if (out > 0) {
-      const [p0, c1, c2, p1] = hCtl([QX+QW, QY+106], [1254, QY+106]);
-      g.bezier(p0, c1, c2, p1, P.green, {st:3, a:out, t:out, arrow:true, glow:8*out});
+    const qkEndX = cx-gapB;
+    if (qkFuse > .05) {
+      surround(g, [qkStartX-4, LY-4, qkEndX-qkStartX+8, H+8], P.cyan, qkFuse*botFocus, {st:2});
+      ink(g, 'Fused QK Kernel · 零中间访存', (qkStartX+qkEndX)/2, LY+H+34, 20, qkFuse*botFocus, P.cyan);
     }
 
-    // Stage 3: Fused O GEMM + Reduce-Scatter (twin-stage welded gradient bar).
-    const OX = 1260, OY = 500, OW = 540, OH = 212;
-    if (out > 0) {
-      g.rect([OX, OY, OW, OH], P.green, 2.2, out, true, false, 12*rs);
-      cell(g, [OX+16, OY+44, 234, 76], P.green, P.cyan, 'O GEMM', out, {size:28, glow:8*out});
-      if (rs > 0) {
-        cell(g, [OX+258, OY+44, 266, 76], P.cyan, P.lightCyan, 'Reduce-Scatter', rs, {size:26, glow:10*rs});
-        // Glowing seam welding O GEMM + Reduce-Scatter with zero HBM trip.
-        g.line([OX+254, OY+36, OX+254, OY+128], P.gold, 3.5, rs, false, false, false, 12*rs);
-        check(g, OX+92, OY+164, 20, P.green, rs);
-        ink(g, 'Zero HBM Round Trip · 省去显存往返', OX+118, OY+164, 22, rs, P.green, 'left');
+    // Stage C: O GEMM + Reduce-Scatter welding together!
+    const oGap = mix(38, 0, outFuse);
+    const oX = mix(1270, qkEndX+42, qkFuse);
+    const oW = 148, rsW = 180;
+    matte(g, [oX, LY, oW, H], P.purple, botFocus, {fillAlpha:.84, main:true});
+    ink(g, 'O GEMM', oX+oW/2, LY+H/2, 20, botFocus, P.white);
+    if (outFuse < .99) {
+      const ax = oX+oW+oGap/2;
+      const tripA = botFocus*(1-outFuse);
+      g.line([ax-5, LY+H+6, ax-5, hbmY-8], P.coral, 1.8, tripA, true);
+      g.line([ax+5, hbmY-8, ax+5, LY+H+6], P.coral, 1.8, tripA, true);
+    }
+    const rsX = oX+oW+oGap;
+    matte(g, [rsX, LY, rsW, H], P.orange, botFocus, {fillAlpha:.84, main:true});
+    ink(g, 'Reduce-Scatter', rsX+rsW/2, LY+H/2, 20, botFocus, P.bg);
+    if (outFuse > .05) {
+      surround(g, [oX-4, LY-4, oW+oGap+rsW+8, H+8], P.purple, outFuse*botFocus, {st:2});
+      ink(g, 'Fused O + RS', oX+(oW+oGap+rsW)/2, LY+H+34, 20, outFuse*botFocus, P.purple);
+    }
+
+    // Final saved latency brace & HBM zero-trip confirmation.
+    if (gainOn > .005) {
+      const fusedEnd = rsX+rsW;
+      const unfusedEnd = 1660;
+      g.line([unfusedEnd, LY-8, unfusedEnd, LY+H+4], P.axis, 1.5, gainOn*botFocus, false, false, true);
+      if (unfusedEnd > fusedEnd+24) {
+        braceH(g, fusedEnd, unfusedEnd, LY-14, -1, P.green, gainOn*botFocus);
+        ink(g, '-8% Latency', (fusedEnd+unfusedEnd)/2, LY-42, 24, gainOn*botFocus, P.green, 'center', 'anchor', 700);
       }
-    }
-
-    // Bottom readout: -8% End-to-End Latency.
-    if (gain > 0) {
-      g.line([120, 756, 1790, 756], P.axis, 1.2, .45*gain);
-      ink(g, 'Eliminated Intermediate HBM Traffic · 彻底消除中间显存往返', 120, 810, 26, gain, P.gloss, 'left');
-      ink(g, '−8%', 1360, 808, 52, gain, P.green, 'left', 'number', 700);
-      ink(g, 'End-to-End Latency · 延迟再降', 1480, 810, 26, gain, P.white, 'left');
+      check(g, 770, hbmY+44, 15, P.green, gainOn*botFocus);
+      ink(g, 'Zero HBM Round Trips · 消除 HBM 往返再降 ~8%', 980, hbmY+44, 24, gainOn*botFocus, P.green);
     }
   }
 };

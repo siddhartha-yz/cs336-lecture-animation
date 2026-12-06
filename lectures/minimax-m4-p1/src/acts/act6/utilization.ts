@@ -1,286 +1,274 @@
-// Act 6.11–6.12: AFD companion optimizations (cross-micro-batch shared expert fusion, INT8 combine, two-level balance)
-// and eliminated stalls hitting the 3D TDP power wall bridging into Act 7.
-import {drawAxes3D, drawCurve3D, drawGrid3D, drawSurfaces3D, makeCam3D, type Cam3D, type Vec3} from '../../cinema3d';
+// Pure 3B1B matte scenes (Scenes 11–12): AFD Shared-Expert Fusion & Utilization Hitting the Device Power Limit.
 import {
-  C_ATT, C_COMM, C_FFN, P, at, cell, check, clamp, dial, hCtl, hPath, heading, ink, intervals,
-  lin, mix, on, ramp, sCtl, stream, type Draw, type XY,
+  P, at, axes, braceH, check, clamp, dimTo, hPath, ink, matte, mix, on, stream, surround, tex,
+  trace, vGg, vRA, type Draw, type XY,
 } from './kit';
 
-const proj = (cam:Cam3D, p:Vec3):XY => { const q = cam.project(p); return [q.x, q.y]; };
-
-// ── 6.11 ────────────────────────────────────────────────────────────────────
+// ── 6.11 afd_shared_expert_fusion_int8 ───────────────────────────────────────
 export const sharedExpert:Draw = (g, b) => {
   const f = b.frame;
-  const intro = clamp(f/18);
-  heading(g, 'AFD Companion Optimizations · §3.3.3', '跨微批共享专家融合、INT8 Combine 与两级均衡', intro);
+  const intro = clamp(f/22);
 
-  // Stagger ramps cleanly along spoken beats (several cut.json cues share frame 1440).
-  const fusion = on(b, 'fusion', 36);
-  const local = on(b, 'local', 42);
-  const remote = on(b, 'remote', 38);
-  const disp = on(b, 'dispatch', 38);
-  const ffn = ramp(f, at(b, 'dispatch')+64, 42);
-  const comb = ramp(f, at(b, 'dispatch')+124, 42);
-  const next = ramp(f, at(b, 'dispatch')+165, 42);
-  const inputs = ramp(f, at(b, 'dispatch')+190, 40);
-  const fuse = ramp(f, at(b, 'dispatch')+310, 66);
-  const gemm = ramp(f, at(b, 'ffn')-24, 46);
-  const reads = ramp(f, at(b, 'ffn')+24, 44);
-  const small = ramp(f, at(b, 'ffn')+138, 44);
-  const int8 = ramp(f, at(b, 'int8')-36, 44);
-  const halve = on(b, 'halve', 56);
-  const bal = on(b, 'balance', 44);
-  const run = on(b, 'runtime', 44);
+  const fusOn = on(b, 'fusion', 34);
+  const locOn = on(b, 'local', 34);
+  const remOn = on(b, 'remote', 42);
+  const ffnOn = on(b, 'ffn', 46);
+  const combOn = on(b, 'combine', 42);
+  const int8On = on(b, 'int8', 36);
+  const halveOn = on(b, 'halve', 46);
+  const balOn = on(b, 'balance', 42);
+  const runOn = on(b, 'runtime', 42);
 
-  // ── Upper Arch: Remote Routed Expert Path (Dispatch -> EP16 FFN -> INT8 Combine) ──
-  const UY = 248, NODE_W = 248, NODE_H = 54;
-  const UX = [520, 960, 1400];
-  ink(g, 'Remote Routed Path · 远端路由专家', 120, 184, 24, Math.max(intro*.35, remote), C_FFN, 'left');
+  // Quiet top concept floating directly on pure black (zero slide header bar).
+  ink(g, 'AFD Net Throughput  ·  Cross-Micro-Batch Fusion & INT8 Combine', 960, 92, 30,
+    Math.max(intro*.5, fusOn), P.white);
 
-  const routeNodes = [
-    {label:'Dispatch · 分发', a:disp, c1:P.purple, c2:P.magenta},
-    {label:'EP16 FFN · 计算', a:ffn, c1:P.purple, c2:P.magenta},
-    {label:'INT8 Combine · 汇聚', a:comb, c1:P.orange, c2:P.gold},
-  ] as const;
+  // Spotlight balance: upper rendezvous leads early; lower companions join cleanly for stableFrames.
+  const topA = Math.max(intro*.55, fusOn);
 
-  routeNodes.forEach(({label, a, c1, c2}, i) => {
-    const x = UX[i]-NODE_W/2;
-    if (a > 0) {
-      cell(g, [x, UY-NODE_H/2, NODE_W, NODE_H], c1, c2, label, a,
-        {size:21, labelInk:i === 2 ? P.bg : P.white, glow:8*a});
-    } else {
-      g.rect([x, UY-NODE_H/2, NODE_W, NODE_H], P.axis, 1.4, .28*intro, false, true);
-    }
-    if (i < 2 && routeNodes[i+1].a > 0) {
-      const aL = routeNodes[i+1].a;
-      const p0:XY = [UX[i]+NODE_W/2+4, UY], p1:XY = [UX[i+1]-NODE_W/2-4, UY];
-      const [a0, c01, c02, a1] = hCtl(p0, p1);
-      g.bezier(a0, c01, c02, a1, C_FFN, {st:2.8, a:aL, t:aL, arrow:true, glow:6*aL});
-      stream(g, f, at(b, 'dispatch')+40+i*50, hPath(p0, p1, 20), 66, 2, P.magenta, aL, 5);
+  // ── UPPER HERO APPARATUS: Remote Routed Path vs Local Shared-Expert Fusion (y=165..545) ──
+  const SX = 240, RX = 1620;
+  const topY = 236, botY = 446;
+  const mbLabels = ['MB 1', 'MB 2', 'MB 3', 'MB 4'];
+  const mbW = 92, mbH = 44, mbGap = 14;
+
+  // Source staggered micro-batches on left (Attention Rank output).
+  const srcX = SX;
+  ink(g, 'Attention Rank', srcX+mbW/2, 166, 22, topA, P.lightCyan, 'center', 'anchor', 700);
+  mbLabels.forEach((lbl, i) => {
+    const my = 204+i*(mbH+mbGap);
+    matte(g, [srcX, my, mbW, mbH], P.lightCyan, topA, {fillAlpha:.84, main:true});
+    ink(g, lbl, srcX+mbW/2, my+mbH/2, 20, topA, P.bg, 'center', 'anchor', 700);
+  });
+
+  // Upper track: Remote Dispatch -> FFN -> INT8 Combine (longer latency loop!).
+  const remA = Math.max(topA*.35, remOn);
+  const dispX = 480, dispW = 200;
+  const ffnX = 760, ffnW = 250;
+  const cmbX = 1090, cmbW = 230;
+  const sumX = 1440, sumW = 190;
+  const trackH = 62;
+
+  ink(g, 'Remote Routed Path · 远端路由路径', 900, topY-54, 22, remA, P.purple);
+  // Crisp connections from Attention Rank -> Dispatch -> FFN -> Combine -> Next Layer Sum.
+  g.line([srcX+mbW+8, 226, dispX-8, topY], P.orange, 2, remA, true);
+  matte(g, [dispX, topY-trackH/2, dispW, trackH], P.orange, remA, {fillAlpha:.82, main:true});
+  ink(g, 'Dispatch', dispX+dispW/2, topY, 22, remA, P.bg, 'center', 'anchor', 700);
+
+  g.line([dispX+dispW+6, topY, ffnX-6, topY], P.purple, 2, remA, true);
+  matte(g, [ffnX, topY-trackH/2, ffnW, trackH], P.purple, remA, {fillAlpha:.84, main:true});
+  ink(g, 'Remote EP16 FFN', ffnX+ffnW/2, topY, 22, remA, P.white, 'center', 'anchor', 700);
+
+  g.line([ffnX+ffnW+6, topY, cmbX-6, topY], P.orange, 2, Math.max(remA*.6, combOn), true);
+  matte(g, [cmbX, topY-trackH/2, cmbW, trackH], P.orange, Math.max(remA*.6, combOn), {fillAlpha:.84, main:true});
+  ink(g, 'INT8 Combine', cmbX+cmbW/2, topY, 22, Math.max(remA*.6, combOn), P.bg, 'center', 'anchor', 700);
+
+  // Rendezvous point (Next Layer Input = Remote Routed + Local Shared).
+  const rendY = 340;
+  const pRemEnd = hPath([cmbX+cmbW+6, topY], [sumX-8, rendY-12], 24);
+  g.path(trace(pRemEnd, Math.max(remA*.5, combOn)), P.orange, 2.2, Math.max(remA*.5, combOn));
+  matte(g, [sumX, rendY-36, sumW, 72], P.blue, Math.max(topA*.4, combOn), {fillAlpha:.84, main:true});
+  ink(g, 'Next Layer', sumX+sumW/2, rendY-10, 22, Math.max(topA*.4, combOn), P.white, 'center', 'anchor', 700);
+  ink(g, '汇合相加', sumX+sumW/2, rendY+18, 20, Math.max(topA*.4, combOn), P.gold);
+
+  // Lower track: Local Shared Expert on Attention Rank — 4 micro-batches physically merge into ONE wide GEMM!
+  const locA = Math.max(topA*.45, locOn);
+  const fuseT = ffnOn; // smooth merge progress 0 -> 1
+  const fusedX = 760, fusedW = 360, fusedH = 74;
+
+  // Individual micro-batch inputs converge along crisp S-curves into ONE fused GEMM slab!
+  mbLabels.forEach((_, i) => {
+    const startY = 204+i*(mbH+mbGap)+mbH/2;
+    const endY = botY+(i-1.5)*mix(24, 10, fuseT);
+    const p = hPath([srcX+mbW+8, startY], [fusedX-8, endY], 26);
+    g.path(trace(p, locA), P.green, 1.8, .72*locA);
+    if (locOn > .1) {
+      stream(g, f, at(b, 'local')+i*14, p, 64, 2, P.green, locA, 4.6);
     }
   });
 
-  // Upper path sweeps down into the golden Next-Layer sync node.
-  const SYNC:XY = [1696, 444];
-  if (next > 0) {
-    const [p0, c1, c2, p1] = sCtl([UX[2]+NODE_W/2+4, UY], [SYNC[0], SYNC[1]-18]);
-    g.bezier(p0, c1, c2, p1, C_COMM, {st:3, a:next, t:next, arrow:true, glow:8*next, main:true});
-    stream(g, f, at(b, 'dispatch')+180, [p0, [1640, UY], [SYNC[0], 310], [SYNC[0], SYNC[1]-18]], 78, 2, P.gold, next, 5);
-    g.dot(SYNC[0], SYNC[1], 13, P.gold, next, true, 16*next);
-    g.dot(SYNC[0], SYNC[1], 4.5, P.white, next);
-    ink(g, 'Next Layer', SYNC[0], SYNC[1]+42, 22, next, P.gold);
-    ink(g, '下一层汇合', SYNC[0], SYNC[1]+84, 20, next, P.gloss);
-  }
-
-  // ── Lower Hero Stage: Local Shared Expert Cross-Micro-Batch Fusion ──
-  const MX = 120, MY_LIST = [368, 444, 520];
-  const LX = 600, LY = 348, LW = 860, LH = 192;
-
-  // Attention rank local shared-expert frame (skeleton visible early!).
-  g.rect([LX, LY, LW, LH], local > .1 ? P.green : P.axis, 2.2, Math.max(intro*.5, local), true, local < .1, 12*gemm);
-  ink(g, 'Local Shared Expert (On Attention Rank) · 本地常驻共享专家', LX+26, LY+30, 24, Math.max(intro*.5, local), P.green, 'left');
-
-  // Three micro-batch inputs converge via glowing S-lanes + zoomRibbon into ONE fused GEMM!
-  const inA = Math.max(intro*.35, Math.max(fusion*.6, inputs));
-  MY_LIST.forEach((my, i) => {
-    cell(g, [MX, my-20, 176, 40], P.blue, C_ATT, `Micro-Batch ${i+1}`, inA, {size:20});
-    const laneA = Math.max(inA*.4, fuse);
-    const [p0, c1, c2, p1] = hCtl([MX+180, my], [LX-6, 444+(i-1)*18]);
-    g.bezier(p0, c1, c2, p1, C_ATT, {st:2.5, a:laneA, t:Math.max(.35, fuse), arrow:i === 1, glow:8*fuse});
-    if (fuse > .1) {
-      stream(g, f, at(b, 'dispatch')+310+i*18, hPath([MX+180, my], [LX-6, 444+(i-1)*18], 24), 66, 2, C_ATT, fuse, 5);
+  // Unfused 4 small weight reads morphing smoothly into 1 big fused GEMM!
+  if (fuseT < .99) {
+    const uA = locA*(1-fuseT);
+    for (let i = 0; i < 4; i++) {
+      const bx = fusedX+i*92;
+      matte(g, [bx, botY-30, 78, 60], P.green, uA, {fillAlpha:.70, main:true});
+      ink(g, `W×1`, bx+39, botY, 20, uA, P.bg);
     }
-  });
-  ink(g, 'Fuse Across Micro-Batches · 跨微批汇聚', 450, 566, 22, Math.max(fusion*.5, fuse), C_ATT);
-
-  // Single fused GEMM bar inside the local shared expert (dark ink on bright green->cyan gradient).
-  if (gemm > 0) {
-    intervals(g, [LX+26, LY+68, LW-52, 64], 6, gemm, {
-      c1:P.green, c2:P.cyan, hi1:P.green, hi2:P.lightCyan, base:.45, lit:() => .92, glow:12,
-    });
-    ink(g, '1 Fused Large GEMM · 合并为单次大矩阵乘', LX+LW/2, LY+100, 24, gemm, P.bg, 'center', 'anchor', 700);
-    // Handoff to Next Layer sync node.
-    const [p0, c1, c2, p1] = hCtl([LX+LW+6, 444], [SYNC[0]-18, SYNC[1]]);
-    g.bezier(p0, c1, c2, p1, P.green, {st:3.2, a:gemm, t:gemm, arrow:true, glow:10*gemm, main:true});
   }
-  if (reads > 0) {
-    check(g, LX+240, LY+162, 18, P.green, reads);
-    ink(g, 'Amortizes Weight Reads · 大幅摊薄权重读取', LX+268, LY+162, 22, reads, P.green, 'left');
+  if (fuseT > .005) {
+    matte(g, [fusedX, botY-fusedH/2, fusedW, fusedH], P.green, locA*fuseT, {fillAlpha:.88, main:true});
+    surround(g, [fusedX-5, botY-fusedH/2-5, fusedW+10, fusedH+10], P.gold, locA*fuseT, {st:1.8});
+    ink(g, '1 Fused Shared-Expert GEMM', fusedX+fusedW/2, botY-12, 22, locA*fuseT, P.bg, 'center', 'anchor', 700);
+    ink(g, '4 微批合一 · 摊薄权重读取', fusedX+fusedW/2, botY+18, 20, locA*fuseT, P.bg);
   }
+  ink(g, 'Local Shared Expert (Waits for Remote Path)', fusedX+fusedW/2, botY+fusedH/2+32, 20, locA, P.green);
 
-  // ── Bottom Rail: Three Companion Levers (optical bars, zero flat glass cards) ──
-  g.line([120, 620, 1800, 620], P.axis, 1.2, .5*Math.max(intro*.3, small));
+  // Output from Local Shared Expert joins Next Layer rendezvous.
+  const pLocEnd = hPath([fusedX+fusedW+8, botY], [sumX-8, rendY+12], 24);
+  g.path(trace(pLocEnd, Math.max(locA*.5, ffnOn)), P.green, 2.2, Math.max(locA*.5, ffnOn));
 
-  // Lever 1: Small-Batch MSA2 Kernels.
-  const YL = 690;
-  if (small > 0) {
-    ink(g, '01 · Small-Batch MSA2', 120, YL-26, 24, small, C_ATT, 'left');
-    intervals(g, [120, YL, 460, 34], 8, small, {c1:P.blue, c2:C_ATT, hi1:P.cyan, hi2:P.green, base:.35, lit:i => i < 6 ? .88 : .3, glow:8});
-    ink(g, '小批饱和调优注意力核', 120, YL+62, 21, small, P.gloss, 'left');
-  }
+  // Quiet horizontal separator before bottom companion mechanisms (zero boxed cards!).
+  g.line([240, 566, 1680, 566], P.axis, 1, .30*Math.max(int8On, balOn));
 
-  // Lever 2: INT8 Combine halving traffic from 16-bit -> 0.5×!
-  if (int8 > 0) {
-    const CX = 700, CW = 480;
-    ink(g, '02 · INT8 Combine', CX, YL-26, 24, int8, C_COMM, 'left');
-    // 16-bit ghost frame vs shrinking INT8 gradient bar (physically halves on `halve`!).
-    g.rect([CX, YL, CW, 34], P.axis, 1.5, int8*.75, true, true);
-    const wInt = CW*mix(1, .5, halve);
-    cell(g, [CX, YL, wInt, 34], P.orange, P.green, halve > .35 ? 'INT8 · 0.5×' : '16-bit', int8, {size:20, glow:10*halve});
-    ink(g, '16-bit → 0.5× 通信减半', CX, YL+62, 21, Math.max(int8*.5, halve), P.green, 'left');
+  // ── LOWER LEFT: INT8 Combine (0.5× Traffic) + Small-Batch MSA2 (x=240..900, y=610..820) ──
+  if (int8On > .005) {
+    const lx = 260, ly = 640, fullW = 460;
+    const barW = mix(fullW, fullW*.5, halveOn);
+    ink(g, 'Small-Batch MSA2  +  INT8 Combine', lx, ly-30, 24, int8On, P.white, 'left', 'anchor', 700);
+
+    ink(g, '16-bit', lx, ly+18, 20, int8On*.75, P.gloss, 'left');
+    matte(g, [lx+90, ly+4, fullW, 28], P.axis, int8On*.65, {fillAlpha:.55, line:P.gloss, st:1, main:true});
+
+    ink(g, 'INT8', lx, ly+64, 20, int8On, P.orange, 'left', 'anchor', 700);
+    matte(g, [lx+90, ly+50, barW, 28], P.orange, int8On, {fillAlpha:.86, main:true});
+
+    braceH(g, lx+90+fullW*.5, lx+90+fullW, ly+86, 1, P.green, halveOn);
+    ink(g, '0.5× Traffic · 通信减半', lx+90+fullW*.75, ly+122, 22, halveOn, P.green, 'center', 'anchor', 700);
   }
 
-  // Lever 3: Two-Level Balancing (coarse pool ratio + runtime flat-regime tuning).
-  if (bal > 0) {
-    const BX = 1300, BW = 480;
-    ink(g, '03 · Two-Level Balancing', BX, YL-26, 24, bal, P.lightCyan, 'left');
-    // Coarse pool split bar + runtime tuning slider glowing in the center.
-    g.gradRect([BX, YL, BW*.48, 34], P.blue, C_ATT, {a:.85*bal, line:P.white, st:1.2});
-    g.gradRect([BX+BW*.52, YL, BW*.48, 34], P.purple, P.magenta, {a:.85*bal, line:P.white, st:1.2});
-    const slide = BX+BW*.5+42*Math.sin(f*.06)*run;
-    if (run > 0) {
-      g.line([slide, YL-8, slide, YL+42], P.gold, 3, run, false, false, false, 10*run);
-      g.dot(slide, YL+17, 7, P.gold, run, false, 10*run);
-    }
-    ink(g, '粗粒度池配比 + 运行时平缓区微调', BX, YL+62, 21, Math.max(bal*.6, run), P.gloss, 'left');
+  // Quiet vertical separator between bottom left & bottom right.
+  g.line([960, 594, 960, 818], P.axis, 1, .28*balOn);
+
+  // ── LOWER RIGHT: Two-Level Balancing (x=1010..1680, y=610..820) ──
+  if (balOn > .005) {
+    const rx = 1020, ry = 640, rw = 620;
+    ink(g, 'Two-Level Balancing · 两级均衡', rx, ry-30, 24, balOn, P.white, 'left', 'anchor', 700);
+
+    // Coarse level: pool ratio R_A : 16g.
+    ink(g, 'Coarse Pool Ratio', rx, ry+22, 20, balOn, P.lightCyan, 'left');
+    tex(g, `${vRA} : 16${vGg}`, rx+220, ry+22, 24, {a:balOn, color:P.white, align:'left'});
+
+    // Fine level: runtime micro-batch slider gently oscillating inside the flat weight-bound region!
+    const railY = ry+88;
+    const flatX0 = rx+120, flatX1 = rx+rw-140;
+    g.line([rx, railY, rx+rw, railY], P.axis, 2, .75*balOn);
+    matte(g, [flatX0, railY-12, flatX1-flatX0, 24], P.blue, Math.max(balOn*.5, runOn),
+      {fillAlpha:.28, line:P.blue, st:1.2, main:true});
+    const knobX = mix(flatX0+30, flatX1-30, .5+.38*Math.sin(f*.055));
+    g.dot(knobX, railY, 9, P.gold, Math.max(balOn*.6, runOn), true);
+    g.dot(knobX, railY, 3.5, P.bg, Math.max(balOn*.6, runOn));
+    ink(g, 'Runtime Micro-Batch Tuning (Flat FFN Regime)', rx+rw/2, railY+42, 20,
+      Math.max(balOn*.5, runOn), P.gold);
   }
 };
 
-// ── 6.12 ────────────────────────────────────────────────────────────────────
-// 3D Roofline + Crimson TDP Power Wall plane.
-const Z_ROOF = 1.48;
-const Z_TDP = 1.00;
-const gX = (u:number) => -2.0+4.0*u;
-const gY = (v:number) => -1.3+2.6*v;
-
+// ── 6.12 eliminated_stalls_hit_power_wall_bridge ─────────────────────────────
+// Pure causal continuity into cross-operator power physics (zero chapter meta-labels).
 export const powerWall:Draw = (g, b) => {
   const f = b.frame;
-  const intro = clamp(f/18);
-  heading(g, 'Stalls Eliminated → The Power Wall', '三大障碍清零逼近满载，未及算力屋顶先撞芯片功耗墙', intro);
+  const intro = clamp(f/22);
 
-  const stalls = on(b, 'stalls', 62);
-  const ssd = on(b, 'ssd', 72);
-  const bubbles = on(b, 'bubbles', 68);
-  const busy = on(b, 'busy', 78);
-  const sustain = on(b, 'sustain', 76);
-  const barrier = on(b, 'barrier', 72);
-  const roof = on(b, 'roof', 46);
-  const power = on(b, 'power', 46);
-  const act7 = on(b, 'act', 36);
-  const ext = on(b, 'external', 34);
-  const chain = on(b, 'chain', 34);
-  const train = on(b, 'train', 34);
+  const stallT = on(b, 'stalls', 48);
+  const ssdT = on(b, 'ssd', 48);
+  const bubT = on(b, 'bubbles', 50);
+  const busyT = on(b, 'busy', 48);
+  const sustT = on(b, 'sustain', 44);
+  const barOn = on(b, 'barrier', 42);
+  const roofOn = on(b, 'roof', 36);
+  const powOn = on(b, 'power', 46);
+  const extOn = on(b, 'external', 36);
+  const chnOn = on(b, 'chain', 36);
+  const trnOn = on(b, 'train', 36);
 
-  // ── Left Column: Three Bottleneck Tracks Collapsing Smoothly to Zero Bubbles ──
-  const rows = [
-    {en:'Memory Stalls', zh:'显存停顿', fix:'MSA2', t:stalls, y:214},
-    {en:'HBM Ceiling', zh:'显存容量', fix:'MFlashKV', t:ssd, y:336},
-    {en:'Pipeline Bubbles', zh:'流水气泡', fix:'AFD + Fused', t:bubbles, y:458},
-  ] as const;
+  // Quiet top conceptual anchor (zero chapter announcements).
+  ink(g, 'Sustained Utilization  vs  Device Power Limit', 960, 92, 32, Math.max(intro*.5, busyT), P.white);
 
-  const TX = 340, CW = 56, GAP = 8, HOLE = 94;
-  rows.forEach(({en, zh, fix, t, y}) => {
-    ink(g, en, 110, y-20, 23, intro, P.white, 'left');
-    ink(g, zh, 110, y+22, 20, intro, P.gloss, 'left');
-    // 6 compute cells; the red idle hole between cell 2 & 3 collapses smoothly to 0 via float mix!
-    const hole = HOLE*(1-t);
-    for (let j = 0; j < 6; j++) {
-      const cx = TX+j*(CW+GAP)+(j >= 3 ? hole : 0);
-      g.gradRect([cx, y-18, CW, 36], t > .5 ? P.cyan : P.blue, t > .5 ? P.green : P.cyan,
-        {a:.9*intro, line:P.white, st:1.2, glow:6*t});
+  // Hero chart: Accelerator Utilization climbing as stalls disappear, colliding with coral TDP ceiling!
+  const OX = 270, OY = 690, PW = 1380, PH = 490;
+  const axA = Math.max(intro*.65, stallT);
+  axes(g, OX, OY, PW, PH, axA, {gridLines:4});
+
+  ink(g, 'Utilization · 利用率', OX-16, OY-PH-26, 22, axA, P.white, 'left');
+  ink(g, 'Execution Timeline · 运行时间', OX+PW/2, OY+44, 22, axA, P.gloss);
+
+  // Top Compute Roofline (100% dashed white ceiling at y = OY - PH).
+  const roofY = OY-PH;
+  g.line([OX, roofY, OX+PW, roofY], P.white, 2, .75*Math.max(axA*.45, roofOn), false, true, true);
+  ink(g, 'Compute Roofline · 算力屋顶', OX+PW-12, roofY-24, 22, Math.max(axA*.45, roofOn), P.white, 'right');
+
+  // Coral Device Power Limit (TDP) ceiling cutting across BELOW Compute Roofline!
+  const powerFrac = .76;
+  const powerY = OY-PH*powerFrac;
+
+  // Dynamic utilization curve: starts with 3 deep bottleneck dips; each vanishes smoothly on cue!
+  // Dip 1 (u ≈ 0.22): Memory Stalls -> cleared by MSA2 (`stallT`)
+  // Dip 2 (u ≈ 0.48): HBM / SSD Ceiling -> cleared by MFlashKV (`ssdT`)
+  // Dip 3 (u ≈ 0.74): Pipeline Bubbles -> cleared by AFD + Fused Kernels (`bubT`)
+  const N = 120;
+  const gauss = (u:number, mu:number, sig:number) => Math.exp(-((u-mu)*(u-mu))/(2*sig*sig));
+  const targetBase = mix(.62, .94, busyT);
+
+  const curvePts:XY[] = [];
+  const capActive = Math.max(barOn*.35, powOn);
+  for (let i = 0; i <= N; i++) {
+    const u = i/N;
+    let util = targetBase;
+    util -= .36*(1-stallT)*gauss(u, .22, .055);
+    util -= .34*(1-ssdT)*gauss(u, .48, .055);
+    util -= .30*(1-bubT)*gauss(u, .74, .055);
+    // Subtle alive ripple in sustained workload.
+    util += .012*Math.sin(u*28-f*.08);
+    // When the coral Device Power Limit activates, the sustained curve slams flat against powerFrac!
+    const clamped = Math.min(util, powerFrac);
+    const finalUtil = clamp(mix(util, clamped, capActive));
+    curvePts.push([OX+PW*u, OY-PH*finalUtil]);
+  }
+
+  // Flat matte fill beneath utilization curve.
+  const areaPts:XY[] = [[OX, OY], ...curvePts, [OX+PW, OY]];
+  g.poly(areaPts, {fill:P.cyan, a:axA*(1-powOn*.45), fillAlpha:.16, line:P.cyan, st:0, main:true});
+  g.poly(areaPts, {fill:P.coral, a:axA*powOn*.55, fillAlpha:.12, line:P.coral, st:0, main:false});
+
+  // Utilization trace smoothly crossfading from Cyan -> Gold/Coral as it strikes the Power Wall.
+  g.path(curvePts, P.cyan, 3.8, axA*(1-powOn), true);
+  g.path(curvePts, P.gold, 3.8, axA*powOn, true);
+
+  // Label the 3 eliminated stalls cleanly above/inside each dip as they fade out & get checked off!
+  const stalls = [
+    {u:.22, en:'Memory Stalls', fix:'MSA2', c:P.cyan, t:stallT},
+    {u:.48, en:'HBM / SSD Wait', fix:'MFlashKV', c:P.green, t:ssdT},
+    {u:.74, en:'Pipeline Bubbles', fix:'AFD + Fused', c:P.purple, t:bubT},
+  ];
+  stalls.forEach(s => {
+    const sx = OX+PW*s.u;
+    const dipA = axA*(1-s.t);
+    if (dipA > .01) {
+      ink(g, s.en, sx, OY-124, 20, dipA, s.c);
     }
-    if (hole > 2) {
-      g.rect([TX+3*(CW+GAP)-GAP+2, y-18, hole-4, 36], P.coral, 1.6, intro*(1-t), true, true);
-    }
-    if (t > .15) {
-      const endX = TX+6*(CW+GAP)+hole+16;
-      check(g, endX+10, y, 18, P.green, t);
-      ink(g, fix, endX+34, y, 21, t, P.green, 'left');
+    const doneA = s.t*(1-powOn*.45);
+    if (doneA > .01) {
+      check(g, sx-64, OY-82, 13, P.green, doneA);
+      ink(g, `${s.fix} Cleared`, sx+14, OY-82, 20, doneA, s.c);
     }
   });
 
-  // Left-Lower Utilization Dial + Progress Track climbing toward ~100%.
-  const util = clamp(.20+.20*stalls+.20*ssd+.22*bubbles+.18*busy);
-  const DY = 602;
-  dial(g, 176, DY, 46, util, util > .85 ? P.green : P.cyan, intro, busy);
-  ink(g, `${Math.round(util*100)}%`, 176, DY, 26, intro, P.white, 'center', 'number', 700);
-  ink(g, 'Sustained Utilization · 持续满转利用率', 256, DY-20, 24, intro, P.white, 'left');
-  intervals(g, [256, DY+6, 480, 30], 12, intro, {
-    c1:P.blue, c2:P.cyan, hi1:P.cyan, hi2:P.green, base:.28,
-    lit:i => clamp(util*12-i), glow:8,
-  });
-
-  // ── Right Hero Stage: 3D Roofline + Crimson TDP Power Wall Plane ──
-  const yaw = mix(-.68, -.42, lin(f, 0, b.row.frames));
-  const cam = makeCam3D({yaw, pitch:.38, dist:7.6, cx:1310, cy:438, scale:980, target:[0, 0, .68]});
-
-  drawGrid3D(g, cam, {xRange:[-2, 2], yRange:[-1.3, 1.3], stepX:.8, stepY:.65, a:.28*intro, borderAlpha:.72*intro});
-  drawAxes3D(g, cam, {xRange:[-2, 2.2], yRange:[-1.3, 1.5], zRange:[0, 1.72], origin:[-2, -1.3, 0], ticks:0, a:.85*intro});
-
-  // Translucent 3D ceiling planes: green Compute Roofline (top) & crimson TDP Power Wall (slicing below it!).
-  drawSurfaces3D(g, cam, [
-    {
-      fn:(u, v) => [gX(u), gY(v), Z_ROOF], uRange:[0, 1], vRange:[0, 1],
-      opts:{nu:14, nv:12, color:P.green, wireColor:P.green, wireSt:.6, yMaxScreen:720, a:.45*roof},
-    },
-    {
-      fn:(u, v) => [gX(u), gY(v), Z_TDP], uRange:[0, 1], vRange:[0, 1],
-      opts:{nu:14, nv:12, color:P.coral, wireColor:P.coral, wireSt:.75, yMaxScreen:720, a:.58*power},
-    },
-  ]);
-
-  // 3D climbing utilization curve: rises steeply, then hits Z_TDP and clamps flat along the power wall!
-  const climb = clamp(.15+.16*stalls+.16*ssd+.16*bubbles+.18*busy+.10*sustain+.09*barrier);
-  const N_PTS = 48;
-  const traj:Vec3[] = [];
-  for (let i = 0; i <= N_PTS; i++) {
-    const s = climb*(i/N_PTS);
-    const zRaw = .12+1.32*s;
-    const zClamped = Math.min(Z_TDP, zRaw);
-    traj.push([gX(s), gY(.5), zClamped]);
-  }
-  if (traj.length >= 2) {
-    drawCurve3D(g, cam, traj, power > .3 ? P.gold : P.cyan, {st:4.5, a:intro, glow:12, main:true});
-    // Floor shadow projection.
-    drawCurve3D(g, cam, traj.map(([x, y]) => [x, y, 0] as Vec3), P.cyan, {st:1.6, a:.45*intro, dashed:true});
-    const head = traj[traj.length-1];
-    const [hx, hy] = proj(cam, head);
-    const [fx, fy] = proj(cam, [head[0], head[1], 0]);
-    g.line([hx, hy, fx, fy], P.gold, 1.5, .65*intro, false, false, true);
-    g.dot(hx, hy, 12, power > .3 ? P.coral : P.cyan, intro, true, 16);
-    g.dot(hx, hy, 4, P.white, intro);
+  // Unreachable coral shaded band between Device Power Limit and Compute Roofline!
+  if (barOn > .005) {
+    const bandA = Math.max(barOn*.6, powOn);
+    g.poly([[OX, roofY], [OX+PW, roofY], [OX+PW, powerY], [OX, powerY]],
+      {fill:P.coral, a:bandA, fillAlpha:.16, line:P.coral, st:0, main:true});
+    // Razor-sharp horizontal coral Device Power Limit ceiling slicing across the canvas!
+    const wallX1 = OX+PW*Math.max(barOn, powOn);
+    g.line([OX, powerY, wallX1, powerY], P.coral, 4.2, bandA, false, true);
+    ink(g, 'Device Power Limit (TDP) · 芯片功耗墙', OX+PW/2, (roofY+powerY)/2, 28,
+      Math.max(barOn*.5, powOn), P.coral, 'center', 'anchor', 700);
+    ink(g, 'Blocked Before Compute Roofline', OX+PW-12, powerY+30, 20, powOn, P.coral, 'right');
   }
 
-  // Clean margin call-outs with thin leader lines (never colliding with the 3D mesh!).
-  if (roof > 0) {
-    const anchor = proj(cam, [gX(1), gY(.85), Z_ROOF]);
-    g.line([anchor[0], anchor[1], 1490, 186], P.green, 1.6, roof, false, false, true);
-    g.dot(anchor[0], anchor[1], 5, P.green, roof);
-    ink(g, 'Compute Roofline · 算力屋顶', 1502, 186, 23, roof, P.green, 'left');
-  }
-  if (power > 0) {
-    const hitPt = proj(cam, [gX(.67), gY(.5), Z_TDP]);
-    g.dot(hitPt[0], hitPt[1], 10, P.coral, power, true, 16*power);
-    g.line([hitPt[0], hitPt[1], 1470, 356], P.coral, 2, power, false, false, true);
-    ink(g, 'Hardware Power Limit (TDP)', 1482, 336, 24, power, P.coral, 'left', 'anchor', 700);
-    ink(g, '芯片热设计功耗墙 · 先于屋顶拦路', 1482, 382, 20, power, P.orange, 'left');
-  }
-
-  // ── Bottom Bridge into Act 7 Finale ──
-  if (act7 > 0) {
-    const BY = 782;
-    g.line([110, 720, 1810, 720], P.gold, 1.6, .65*act7, false, true, false, 8*act7);
-    cell(g, [110, BY-24, 152, 48], P.gold, P.orange, 'ACT 7', act7, {size:26, glow:12*act7});
-    const nextItems = [
-      {a:ext, x:340, c:P.coral, en:'Power Externalities', zh:'跨算子功耗外部性'},
-      {a:chain, x:840, c:P.cyan, en:'136-Kernel Fast MegaEngine', zh:'136 核零同步链'},
-      {a:train, x:1390, c:P.green, en:'24K → 1M Training', zh:'预训中训全貌'},
-    ] as const;
-    nextItems.forEach(({a, x, c, en, zh}) => {
-      if (a <= 0) return;
-      g.dot(x, BY, 8, c, a, true, 10*a);
-      ink(g, en, x+24, BY-22, 23, a, P.white, 'left');
-      ink(g, zh, x+24, BY+22, 20, a, c, 'left');
+  // Three quiet causal forward pointers below the axis (zero chapter meta-labels).
+  if (extOn > .005) {
+    const cy = 796;
+    const items = [
+      {x:430, en:'Cross-Operator Power Externalities', zh:'跨算子功耗外部性', c:P.coral, t:extOn},
+      {x:960, en:'136-Kernel Fast MegaEngine', zh:'136 核零同步链', c:P.gold, t:chnOn},
+      {x:1490, en:'24K → 1M Training Evolution', zh:'预训中训全貌', c:P.cyan, t:trnOn},
+    ];
+    items.forEach(it => {
+      if (it.t <= .005) return;
+      g.dot(it.x-172, cy, 5.5, it.c, it.t);
+      ink(g, it.en, it.x+8, cy, 21, it.t, P.white, 'center', 'anchor', 700);
+      ink(g, it.zh, it.x+8, cy+34, 20, it.t*.85, P.gloss);
     });
   }
 };

@@ -1,4 +1,4 @@
-// Act 4 · Cinema v3 kit. Every coordinate is a 1080p pixel; every motion is a float ease.
+// Act 2 · Pure 3Blue1Brown matte vector kit (zero glow, zero glass cards, float eases).
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -19,11 +19,11 @@ export const on = (b:Clock, cue:string, frames=27) => ease((b.frame-at(b, cue))/
 export const off = (b:Clock, cue:string, frames=24) => 1-ease((b.frame-at(b, cue)+frames)/frames);
 export const ramp = (f:number, start:number, length:number) => ease((f-start)/length);
 export const lin = (f:number, start:number, length:number) => clamp((f-start)/length);
-/** Focus envelope: full ink while active, a dim context level otherwise. */
+/** Spotlight dimming envelope: full ink while active, quiet context level otherwise. */
 export const dimTo = (active:number, low=.26) => mix(low, 1, clamp(active));
 
 const HAN = /\p{Script=Han}/u;
-/** Bilingual label: Latin Modern for Latin, Noto Serif SC for Han; Han glyphs rise in. */
+/** Crisp bilingual label: Latin Modern for Latin, Noto Serif SC for Han; Han glyphs rise in. */
 export function ink(g:Stage, s:string, x:number, y:number, size:number, a=1, color:Ink=P.white,
     align:'left'|'center'|'right'='center', role:TextRole='anchor', weight:400|700=400) {
   if (a <= .002) return;
@@ -36,22 +36,16 @@ export function mono(g:Stage, s:string, x:number, y:number, size:number, a=1, co
   if (a <= .002) return;
   g.text(s, x, y, size, 'number', {a:clamp(a), color, align, font:'mono'});
 }
-/** LaTeX with a 3B1B Write: stroke-then-fill over `frames`, fading in so nothing pops. */
+/** Crisp matte LaTeX with 3B1B Write stroke-then-fill animation (zero glow). */
 export function tex(g:Stage, latex:string, x:number, y:number, size:number,
-    {a=1, write=1, color=P.white as Ink, align='center' as 'left'|'center'|'right', glow=0, role='formula' as TextRole}={}) {
+    {a=1, write=1, color=P.white as Ink, align='center' as 'left'|'center'|'right', role='formula' as TextRole}={}) {
   if (a <= .002 || write <= 0) return;
-  g.tex(latex, x, y, size, role, {a:clamp(a), write:clamp(write), color, align, glow:write >= 1 ? glow : 0});
+  g.tex(latex, x, y, size, role, {a:clamp(a), write:clamp(write), color, align});
 }
 /** Width of a LaTeX string at `size`. */
 export const texW = (latex:string, size:number) => measureTex(latex, size).width;
-/** Thousands separators with a fixed number of decimals (natural Arabic numerals only). */
-export function fmt(v:number, decimals=0) {
-  const s = Math.abs(v).toFixed(decimals);
-  const [whole, frac] = s.split('.');
-  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')+(frac ? '.'+frac : '');
-}
 
-// ── LaTeX colour vocabulary: every symbol keeps its colour across the whole act ──
+// ── Semantic LaTeX colour vocabulary: 1 variable = 1 colour across Act 2 ────
 export const col = (c:Ink, s:string) => `\\textcolor{${c}}{${s}}`;
 export const vHq = col(P.cyan, 'H_{q}');
 export const vHkv = col(P.green, 'H_{kv}');
@@ -73,7 +67,7 @@ export const vKI = col(P.lightCyan, 'k^{I}_{j}');
 export const vQI = col(P.purple, 'q^{I}');
 export const vXp = col(P.gold, "x'_{n-2}");
 
-// ── Geometry ────────────────────────────────────────────────────────────────
+// ── Geometry & Curves ───────────────────────────────────────────────────────
 /** Polyline of a circular arc (radians, 0 = +x, clockwise on screen). */
 export function arc(cx:number, cy:number, r:number, a0:number, a1:number, n=48):XY[] {
   return Array.from({length:n+1}, (_, i) => {
@@ -81,7 +75,7 @@ export function arc(cx:number, cy:number, r:number, a0:number, a1:number, n=48):
     return [cx+r*Math.cos(q), cy+r*Math.sin(q)] as XY;
   });
 }
-/** Partial polyline: the first fraction `t` of the path, by arc length. */
+/** Partial polyline: the first fraction `t` of the path, by continuous arc length (zero jitter). */
 export function trace(points:XY[], t:number):XY[] {
   if (t >= 1) return points;
   if (t <= 0 || points.length < 2) return [];
@@ -106,114 +100,162 @@ export function bez(p0:XY, c1:XY, c2:XY, p1:XY, t:number):XY {
   return [u*u*u*p0[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*p1[0],
     u*u*u*p0[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*p1[1]];
 }
-/** Vertical S-curve control points (the 3B1B zoom-ribbon shape). */
+/** Vertical S-curve control points. */
 export function sCtl(p0:XY, p1:XY):[XY, XY, XY, XY] {
   const ym = (p0[1]+p1[1])/2;
   return [p0, [p0[0], ym], [p1[0], ym], p1];
 }
-/** Sampled S-curve as a polyline. */
+/** Sampled vertical S-curve as a polyline. */
 export function sPath(p0:XY, p1:XY, n=28):XY[] {
   const [a, c1, c2, d] = sCtl(p0, p1);
   return Array.from({length:n+1}, (_, i) => bez(a, c1, c2, d, i/n));
-}
-/** A travelling packet: bright core plus a short afterimage, fading at both ports. */
-export function packet(g:Stage, path:XY[], u:number, color:Ink, a=1, r=7) {
-  if (a <= 0 || u <= 0 || u >= 1) return;
-  for (const [lag, rad, op] of [[.05, .55, .28], [.025, .78, .5], [0, 1, 1]]) {
-    const t = u-lag, env = clamp(t/.06)*clamp((1-u)/.06)*a;
-    if (env <= 0) continue;
-    const [x, y] = along(path, t);
-    g.dot(x, y, r*rad, color, env*op);
-    if (!lag) g.dot(x, y, r*.38, P.white, env);
-  }
-}
-/** Periodic phase in [0,1). */
-export const cycle = (frame:number, period:number, offset=0) => ((frame/period+offset)%1+1)%1;
-/** Deterministic pseudo-random in [0,1) for layout choices (never for motion). */
-export function hash(i:number, j=0) {
-  const s = Math.sin(i*127.1+j*311.7)*43758.5453;
-  return ((s%1)+1)%1;
-}
-
-// ── Part 3 interval bars ────────────────────────────────────────────────────
-/**
- * A gradient interval bar split into `n` cells. `lit(i)` ∈ [0,1] raises a cell from the
- * dim teal base to a bright glowing focus; `a` scales everything.
- */
-export function intervals(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
-    {c1=P.blue as Ink, c2=P.green as Ink, hi1=P.cyan as Ink, hi2=P.green as Ink, base=.34, lit=((_:number) => 0) as (i:number) => number, glow=12, edge=P.white as Ink}={}) {
-  if (a <= 0) return;
-  const cw = w/n;
-  g.gradRect([x, y, w, h], c1, c2, {a:a*base, line:edge, st:1.25});
-  for (let i = 1; i < n; i++) g.line([x+i*cw, y, x+i*cw, y+h], edge, 1, .55*a);
-  for (let i = 0; i < n; i++) {
-    const l = clamp(lit(i));
-    if (l > .01) g.gradRect([x+i*cw, y, cw, h], hi1, hi2, {a:a*l, line:P.white, st:1.5, glow:glow*l});
-  }
-}
-/** A circular progress dial (track + glowing arc + ticks). */
-export function dial(g:Stage, cx:number, cy:number, r:number, t:number, color:Ink, a:number, lit:number) {
-  if (a <= 0) return;
-  g.path(arc(cx, cy, r, 0, 2*Math.PI, 72), P.axis, 5, .7*a, true);
-  for (let i = 0; i < 24; i++) {
-    const q = -Math.PI/2+i*Math.PI/12, r0 = r+8, r1 = r+(i%6 ? 13 : 18);
-    g.line([cx+r0*Math.cos(q), cy+r0*Math.sin(q), cx+r1*Math.cos(q), cy+r1*Math.sin(q)], P.gloss, 1.5, .45*a);
-  }
-  if (t > .002) {
-    const q1 = -Math.PI/2+2*Math.PI*.86*clamp(t);
-    g.path(arc(cx, cy, r, -Math.PI/2, q1, 64), color, 8, a*mix(.55, 1, lit), true, false, 14*lit);
-    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 9, color, a, true, 10*lit);
-    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 3.5, P.white, a);
-  }
-}
-/** Small check mark. */
-export function check(g:Stage, x:number, y:number, s:number, color:Ink, a:number) {
-  if (a <= 0) return;
-  g.path([[x-s*.5, y], [x-s*.12, y+s*.38], [x+s*.55, y-s*.42]], color, 3, a, true);
-}
-/** Small X cross. */
-export function cross(g:Stage, x:number, y:number, s:number, color:Ink, a:number) {
-  if (a <= 0) return;
-  g.line([x-s, y-s, x+s, y+s], color, 3, a, false, false, false, 8);
-  g.line([x-s, y+s, x+s, y-s], color, 3, a, false, false, false, 8);
-}
-/** Periodic stream of glowing packets along a polyline. */
-export function stream(g:Stage, f:number, start:number, path:XY[], period:number, count:number, color:Ink, a:number, r=7) {
-  if (f < start || a <= 0) return;
-  const env = clamp((f-start)/24)*a;
-  for (let k = 0; k < count; k++) {
-    const age = f-start-k*period/count;
-    if (age < 0) continue;
-    packet(g, path, cycle(age, period), color, env, r);
-  }
-}
-
-// ── Act 2 extras ────────────────────────────────────────────────────────────
-/** Horizontal S-ribbon: a filled band from span [y0a,y0b] at x0 to span [y1a,y1b] at x1. */
-export function hRibbon(g:Stage, x0:number, [y0a, y0b]:[number, number], x1:number, [y1a, y1b]:[number, number],
-    color:Ink, {a=1, fillAlpha=.22, line=color as Ink, st=1.2, t=1, glow=0, fill2}:{a?:number; fillAlpha?:number; line?:Ink; st?:number; t?:number; glow?:number; fill2?:Ink}={}) {
-  if (a <= 0 || t <= 0) return;
-  const xm = (x0+x1)/2, n = 20, top:XY[] = [], bot:XY[] = [];
-  for (let i = 0; i <= n; i++) {
-    const u = t*i/n;
-    top.push(bez([x0, y0a], [xm, y0a], [xm, y1a], [x1, y1a], u));
-    bot.push(bez([x0, y0b], [xm, y0b], [xm, y1b], [x1, y1b], u));
-  }
-  g.poly([...top, ...bot.reverse()], {fill:color, fill2, a, fillAlpha, glow});
-  if (st > 0) { g.path(top, line, st, a, false, false, glow); g.path(bot.reverse(), line, st, a, false, false, glow); }
 }
 /** Horizontal S-curve polyline. */
 export function hPath(p0:XY, p1:XY, n=24):XY[] {
   const xm = (p0[0]+p1[0])/2;
   return Array.from({length:n+1}, (_, i) => bez(p0, [xm, p0[1]], [xm, p1[1]], p1, i/n));
 }
-/** Chapter card shared by act openers. */
-export function chapter(g:Stage, f:number, a:number, act:string, zh:string, en:string, ref:string) {
-  if (a <= 0) return;
-  const L = 430*ramp(f, 0, 50);
-  g.line([960-L, 470, 960+L, 470], P.gold, 2.5, a, false, false, false, 10);
-  ink(g, act, 960, 330, 104, a*ramp(f, 4, 30), P.white, 'center', 'anchor');
-  ink(g, ref, 960, 410, 30, a*ramp(f, 20, 30), P.gold, 'center', 'source');
-  ink(g, zh, 960, 530, 44, a*ramp(f, 30, 30), P.white);
-  ink(g, en, 960, 600, 30, a*ramp(f, 40, 30), P.gloss);
+/** Periodic phase in [0,1). */
+export const cycle = (frame:number, period:number, offset=0) => ((frame/period+offset)%1+1)%1;
+/** Deterministic pseudo-random in [0,1) for layout positions (never for motion). */
+export function hash(i:number, j=0) {
+  const s = Math.sin(i*127.1+j*311.7)*43758.5453;
+  return ((s%1)+1)%1;
+}
+
+// ── Pure 3Blue1Brown Matte Primitives (ZERO glow, ZERO gradient) ────────────
+/** Flat matte data block with crisp 1px–1.5px white (or custom) border. */
+export function matteBox(g:Stage, [x, y, w, h]:Bounds, fill:Ink, a:number,
+    {fillAlpha=.86, edge=P.white as Ink, st=1.25, main=true}={}) {
+  if (a <= .002 || w <= 0 || h <= 0) return;
+  g.poly([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], {fill, line:st > 0 ? edge : undefined, st, a:clamp(a), fillAlpha, main});
+}
+/** Smooth dual-layer colour cross-fade for a matte box (zero hard-cut threshold flips). */
+export function crossBox(g:Stage, box:Bounds, c0:Ink, c1:Ink, t:number, a:number,
+    {fillAlpha=.86, edge=P.white as Ink, st=1.25, main=true}={}) {
+  const u = clamp(t);
+  if (a <= .002) return;
+  if (1-u > .005) matteBox(g, box, c0, a*(1-u), {fillAlpha, edge, st, main});
+  if (u > .005) matteBox(g, box, c1, a*u, {fillAlpha, edge, st, main});
+}
+/** Smooth dual-layer colour cross-fade for a matte dot. */
+export function crossDot(g:Stage, x:number, y:number, r:number, c0:Ink, c1:Ink, t:number, a:number, main=false) {
+  const u = clamp(t);
+  if (a <= .002) return;
+  if (1-u > .005) g.dot(x, y, r, c0, a*(1-u), main);
+  if (u > .005) g.dot(x, y, r, c1, a*u, main);
+}
+/** Thin 1.5px Manim SurroundingRectangle framing one key formula term or cell. */
+export function surroundingRect(g:Stage, [x, y, w, h]:Bounds, color:Ink, a:number, st=1.6, main=false) {
+  if (a <= .002) return;
+  g.rect([x, y, w, h], color, st, clamp(a), main);
+}
+/** Flat matte segmented token/block strip with smooth dual-layer spotlight cross-fading. */
+export function matteStrip(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
+    {baseFill=P.blue as Ink, hiFill=P.gold as Ink, baseAlpha=.24, hiAlpha=.90,
+      lit=((_:number) => 0) as (i:number) => number, edge=P.white as Ink, main=true}={}) {
+  if (a <= .002) return;
+  const cw = w/n;
+  for (let i = 0; i < n; i++) {
+    const cx = x+i*cw;
+    const l = clamp(lit(i));
+    if (1-l > .005) matteBox(g, [cx, y, cw, h], baseFill, a*(1-l), {fillAlpha:baseAlpha, edge, st:1, main});
+    if (l > .005) matteBox(g, [cx, y, cw, h], hiFill, a*l, {fillAlpha:hiAlpha, edge:P.white, st:1.4, main});
+  }
+}
+/** Crisp Manim-style horizontal curly brace (dir = +1 points down, -1 points up). */
+export function braceH(g:Stage, x0:number, x1:number, y:number, dir:1|-1, color:Ink, a:number, depth=18) {
+  if (a <= .002 || Math.abs(x1-x0) < 12) return;
+  const xm = (x0+x1)/2, d = depth*dir, r = Math.min(14, Math.abs(x1-x0)*.18);
+  const left:XY[] = [
+    ...Array.from({length:8}, (_, i) => bez([x0, y], [x0, y+d*.55], [x0+r*.4, y+d*.55], [x0+r, y+d*.55], i/7)),
+    [xm-r, y+d*.55],
+    ...Array.from({length:8}, (_, i) => bez([xm-r, y+d*.55], [xm-r*.3, y+d*.55], [xm, y+d*.7], [xm, y+d], i/7)),
+  ];
+  const right:XY[] = [
+    ...Array.from({length:8}, (_, i) => bez([xm, y+d], [xm, y+d*.7], [xm+r*.3, y+d*.55], [xm+r, y+d*.55], i/7)),
+    [x1-r, y+d*.55],
+    ...Array.from({length:8}, (_, i) => bez([x1-r, y+d*.55], [x1-r*.4, y+d*.55], [x1, y+d*.55], [x1, y], i/7)),
+  ];
+  g.path([...left, ...right], color, 1.8, clamp(a), false);
+}
+/** Crisp Manim-style vertical curly brace (dir = +1 points right, -1 points left). */
+export function braceV(g:Stage, y0:number, y1:number, x:number, dir:1|-1, color:Ink, a:number, depth=16) {
+  if (a <= .002 || Math.abs(y1-y0) < 12) return;
+  const ym = (y0+y1)/2, d = depth*dir, r = Math.min(12, Math.abs(y1-y0)*.18);
+  const top:XY[] = [
+    ...Array.from({length:8}, (_, i) => bez([x, y0], [x+d*.55, y0], [x+d*.55, y0+r*.4], [x+d*.55, y0+r], i/7)),
+    [x+d*.55, ym-r],
+    ...Array.from({length:8}, (_, i) => bez([x+d*.55, ym-r], [x+d*.55, ym-r*.3], [x+d*.7, ym], [x+d, ym], i/7)),
+  ];
+  const bot:XY[] = [
+    ...Array.from({length:8}, (_, i) => bez([x+d, ym], [x+d*.7, ym], [x+d*.55, ym+r*.3], [x+d*.55, ym+r], i/7)),
+    [x+d*.55, y1-r],
+    ...Array.from({length:8}, (_, i) => bez([x+d*.55, y1-r], [x+d*.55, y1-r*.4], [x+d*.55, y1], [x, y1], i/7)),
+  ];
+  g.path([...top, ...bot], color, 1.8, clamp(a), false);
+}
+/** Tiny 3Blue1Brown pie gauge (thin crisp ring + flat matte wedge). */
+export function pieGauge(g:Stage, cx:number, cy:number, r:number, frac:number, fill:Ink, a:number, edge:Ink=P.white) {
+  if (a <= .002) return;
+  const f = clamp(frac);
+  if (f > .005) {
+    const n = Math.max(8, Math.ceil(36*f));
+    const pts:XY[] = [[cx, cy], ...arc(cx, cy, r-.5, -Math.PI/2, -Math.PI/2+2*Math.PI*f, n)];
+    g.poly(pts, {fill, a:clamp(a), fillAlpha:.88, main:false});
+  }
+  g.path(arc(cx, cy, r, 0, 2*Math.PI, 40), edge, 1.4, clamp(a), false);
+}
+/** Crisp matte geometric ring (no glow, no heavy bezel). */
+export function matteRing(g:Stage, cx:number, cy:number, r:number, t:number, color:Ink, a:number, trackAlpha=.32) {
+  if (a <= .002) return;
+  g.path(arc(cx, cy, r, 0, 2*Math.PI, 64), P.axis, 1.6, clamp(a)*trackAlpha, true);
+  if (t > .003) {
+    const q1 = -Math.PI/2+2*Math.PI*clamp(t);
+    g.path(arc(cx, cy, r, -Math.PI/2, q1, 64), color, 3.2, clamp(a), true);
+    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 5, color, clamp(a), true);
+  }
+}
+/** Crisp matte travelling dot along a polyline (zero glow). */
+export function pulse(g:Stage, path:XY[], u:number, color:Ink, a=1, r=5.5) {
+  if (a <= .002 || u <= 0 || u >= 1) return;
+  const env = clamp(u/.08)*clamp((1-u)/.08)*clamp(a);
+  if (env <= .002) return;
+  const [x, y] = along(path, u);
+  g.dot(x, y, r, color, env);
+  g.dot(x, y, r*.38, P.white, env);
+}
+/** Periodic stream of crisp matte pulses along a polyline. */
+export function stream(g:Stage, f:number, start:number, path:XY[], period:number, count:number, color:Ink, a:number, r=5.5) {
+  if (f < start || a <= .002) return;
+  const env = clamp((f-start)/24)*a;
+  for (let k = 0; k < count; k++) {
+    const age = f-start-k*period/count;
+    if (age < 0) continue;
+    pulse(g, path, cycle(age, period), color, env, r);
+  }
+}
+/** Flat matte horizontal S-ribbon connecting vertical span [y0a,y0b] at x0 to [y1a,y1b] at x1. */
+export function hRibbon(g:Stage, x0:number, [y0a, y0b]:[number, number], x1:number, [y1a, y1b]:[number, number],
+    color:Ink, {a=1, fillAlpha=.16, line=color as Ink, st=1.1, t=1}:{a?:number; fillAlpha?:number; line?:Ink; st?:number; t?:number}={}) {
+  if (a <= .002 || t <= 0) return;
+  const xm = (x0+x1)/2, n = 20, top:XY[] = [], bot:XY[] = [];
+  for (let i = 0; i <= n; i++) {
+    const u = clamp(t)*i/n;
+    top.push(bez([x0, y0a], [xm, y0a], [xm, y1a], [x1, y1a], u));
+    bot.push(bez([x0, y0b], [xm, y0b], [xm, y1b], [x1, y1b], u));
+  }
+  g.poly([...top, ...bot.reverse()], {fill:color, a:clamp(a), fillAlpha, main:false});
+  if (st > 0) { g.path(top, line, st, clamp(a), false); g.path(bot.reverse(), line, st, clamp(a), false); }
+}
+/** Crisp matte check mark. */
+export function check(g:Stage, x:number, y:number, s:number, color:Ink, a:number) {
+  if (a <= .002) return;
+  g.path([[x-s*.48, y], [x-s*.12, y+s*.36], [x+s*.54, y-s*.40]], color, 2.6, clamp(a), false);
+}
+/** Crisp matte X cross. */
+export function cross(g:Stage, x:number, y:number, s:number, color:Ink, a:number) {
+  if (a <= .002) return;
+  g.line([x-s, y-s, x+s, y+s], color, 2.4, clamp(a));
+  g.line([x-s, y+s, x+s, y-s], color, 2.4, clamp(a));
 }

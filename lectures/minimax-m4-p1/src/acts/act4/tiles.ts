@@ -1,190 +1,256 @@
-// Act 4.7–4.9: logical blocks vs compute tiles, the 4 KiB page coincidence, 65,536 blocks and 32-bit keys.
+// Act 4.7–4.9: Pure 3Blue1Brown Logical vs Compute Tiles, 16×256×1B = 4 KiB Tetris Lock, 32-Bit Packed TopK Keys.
 import {
-  Clock, Stage, P, at, bez, check, clamp, col, ink, intervals, mix, mono, off, on, ramp, sCtl, tex, texW,
-  vB, vDh, type XY,
+  Clock, Stage, P, at, bez, braceH, braceV, check, clamp, col, ink, intervals, matte, mix, mono, off, on, ramp, sCtl,
+  surround, tex, texW, vB, vDh, type XY,
 } from './kit';
 
-// ── 4.7 ─────────────────────────────────────────────────────────────────────
+// ── 4.7: Decoupled 16-Token Logical Blocks → Large Matte MMA Compute Tile ───
 const SEL = [7, 16, 29, 38, 47, 58, 66, 75];
 export function gatherTile(g:Stage, b:Clock) {
   const f = b.frame;
-  g.camera(mix(1, 1.03, ramp(f, at(b, 'qouter'), 600)), 0, 0, [960, 450]);
-  const SX = 140, SW = 1640, SY = 150, SH = 50, N = 82, CW = SW/N;
-  const TX = 600, TW = 720, TY = 560, RH = 36;
-  // The million-token sequence; tiny 16-token blocks light up wherever evidence is.
+  g.camera(mix(1, 1.025, ramp(f, at(b, 'qouter'), 600)), 0, 0, [960, 450]);
+
+  const SX = 160, SW = 1600, SY = 148, SH = 48, N = 80, CW = SW/N;
+  const TX = 600, TW = 720, TY = 540, RH = 35;
+
+  // Million-token sequence strip: quiet matte blue base, 8 scattered 16-token blocks spotlighted in flat cyan.
   const seq = clamp(f/18);
   const pick = (i:number) => { const k = SEL.indexOf(i); return k < 0 ? 0 : ramp(f, at(b, 'tiny')+14*k, 24); };
-  intervals(g, [SX, SY, SW, SH], N, seq, {base:.24, lit:pick, glow:10});
-  ink(g, '1M-Token Context · 百万词元上下文', SX, 112, 26, seq, P.white, 'left');
-  ink(g, '16-Token Logical Blocks · 逻辑块', SX+SW, 112, 26, on(b, 'tiny', 30), P.cyan, 'right');
+  intervals(g, [SX, SY, SW, SH], N, seq, {baseColor:P.blue, hiColor:P.cyan, base:.18, lit:pick});
+  ink(g, '1M-Token Context · 百万词元上下文', SX, 112, 24, seq, P.white, 'left');
+  ink(g, '16-Token Logical Blocks · 逻辑块', SX+SW, 112, 24, on(b, 'tiny', 30), P.cyan, 'right');
+
   const fine = on(b, 'finer', 30);
-  tex(g, `8\\times`, SX, 250, 36, {align:'left', a:fine, write:on(b, 'finer', 36), color:P.cyan});
-  ink(g, 'Finer Selection · 更细粒度选择', SX+texW('8\\times', 36)+22, 250, 26, fine, P.cyan, 'left');
-  // The principle, stated once, then the funnel takes its place.
-  const title = on(b, 'decouple', 36)*off(b, 'gather', 40);
-  ink(g, 'Logical Blocks ≠ Compute Tiles', 960, 384, 46, title, P.white);
-  ink(g, '逻辑选择块与硬件计算瓦片彻底解耦', 960, 446, 30, title, P.gloss);
-  // The compute tile: a ghost first, then large and regular.
+  tex(g, '8\\times', SX, 242, 34, {align:'left', a:fine, write:on(b, 'finer', 36), color:P.cyan});
+  ink(g, 'Finer Selection · 更细粒度选择', SX+texW('8\\times', 34)+18, 242, 24, fine, P.cyan, 'left');
+
+  // Centered systems principle floating cleanly on black before the gather ribbons sweep in.
+  const principleA = on(b, 'decouple', 34)*off(b, 'gather', 38);
+  ink(g, 'Logical Blocks ≠ Compute Tiles', 960, 366, 44, principleA, P.white);
+  ink(g, '逻辑选择块与硬件计算瓦片彻底解耦', 960, 424, 28, principleA, P.gloss);
+
+  // Lower MMA compute tile: smooth dual-layer cross-fade from dashed wireframe to solid crisp green frame (zero threshold ternary!).
   const ghost = on(b, 'compute', 30), big = on(b, 'large', 40);
-  g.rect([TX, TY, TW, 8*RH], P.green, 2, ghost*mix(.4, 1, big), true, big < .5);
-  for (let c = 1; c < 16; c++) g.line([TX+c*TW/16, TY, TX+c*TW/16, TY+8*RH], P.green, 1, .16*ghost);
-  ink(g, 'Large MMA Compute Tile', TX-24, 680, 26, big, P.green, 'right');
-  ink(g, '大计算瓦片 · Tensor Cores', TX-24, 718, 24, big, P.gloss, 'right');
-  ink(g, 'Saturate Peak · 跑满吞吐', TX+TW+24, 680, 26, on(b, 'saturate', 30), P.gloss, 'left');
-  // Sparse gather: a gold funnel and S-shaped lanes from each selected block to a tile row.
-  const fn = on(b, 'gather', 50);
-  g.zoomRibbon([SX, SX+SW, SY+SH], [TX, TX+TW, TY], P.gold, {fill2:P.orange, line:P.gold, st:1.5, a:.55*fn, fillAlpha:.07, t:fn});
-  // Labels sit right of the funnel mouth, clear of every falling block.
-  ink(g, 'Sparse Gather · 稀疏聚合', TX+TW+24, 588, 30, fn, P.gold, 'left');
-  ink(g, 'Q-outer Traversal', TX+TW+24, 636, 24, on(b, 'qouter', 30)*fn, P.cyan, 'left');
+  g.rect([TX, TY, TW, 8*RH], P.green, 1.8, ghost*(1-big)*.55, true, true);
+  g.rect([TX, TY, TW, 8*RH], P.green, 2, ghost*big, true, false);
+  for (let c = 1; c < 16; c++) g.line([TX+c*TW/16, TY, TX+c*TW/16, TY+8*RH], P.axis, 1, .26*ghost);
+  ink(g, 'Large MMA Compute Tile', TX-24, TY+120, 24, big, P.green, 'right');
+  ink(g, '大计算瓦片 · Tensor Cores', TX-24, TY+156, 22, big, P.gloss, 'right');
+  ink(g, 'Saturate Peak · 跑满吞吐', TX+TW+24, TY+130, 24, on(b, 'saturate', 30), P.gloss, 'left');
+
+  // Sparse Gather: delicate matte gold funnel + thin white S-curves; each logical block flies down and fills one row!
+  const fn = on(b, 'gather', 48);
+  g.zoomRibbon([SX, SX+SW, SY+SH], [TX, TX+TW, TY], P.gold, {line:P.gold, st:1.25, a:.5*fn, fillAlpha:.05, t:fn});
+  ink(g, 'Sparse Gather · 稀疏聚合', TX+TW+24, TY+38, 26, fn, P.gold, 'left');
+  ink(g, 'Q-outer Traversal', TX+TW+24, TY+80, 22, on(b, 'qouter', 30)*fn, P.cyan, 'left');
+
   SEL.forEach((s, i) => {
     const p0:XY = [SX+(s+.5)*CW, SY+SH], p1:XY = [TX+TW/2, TY+RH*i+RH/2];
-    const [a, c1, c2, d] = sCtl(p0, [p1[0], TY-8]);
-    g.bezier(a, c1, c2, d, P.white, {st:1.6, a:.42*fn, t:ramp(f, at(b, 'gather')+6*i, 50), glow:5});
-    const t = ramp(f, at(b, 'assembles')+22*i, 70);
-    if (t <= 0) return;
+    const [a, c1, c2, d] = sCtl(p0, [p1[0], TY-6]);
+    g.bezier(a, c1, c2, d, P.white, {st:1.4, a:.36*fn, t:ramp(f, at(b, 'gather')+6*i, 48)});
+    const t = ramp(f, at(b, 'assembles')+22*i, 68);
+    if (t <= .002) return;
     const [x, y] = t < .82 ? bez(a, c1, c2, d, t/.82) : [mix(d[0], p1[0], (t-.82)/.18), mix(d[1], p1[1], (t-.82)/.18)];
-    const w = mix(CW, TW-8, ramp(t, .55, .45)), h = mix(SH, RH-8, ramp(t, .55, .45));
-    g.gradRect([x-w/2, y-h/2, w, h], P.cyan, P.green, {a:1, glow:8});
+    const w = mix(CW, TW-6, ramp(t, .52, .48)), h = mix(SH, RH-6, ramp(t, .52, .48));
+    const settled = ramp(t, .75, .25);
+    matte(g, [x-w/2, y-h/2, w, h], P.cyan, 1-settled, {fillAlpha:.9, line:P.white, st:1.1, main:false});
+    matte(g, [x-w/2, y-h/2, w, h], P.green, settled, {fillAlpha:.88, line:P.white, st:1.1, main:false});
   });
-  const full = on(b, 'roomy', 40);
-  g.rect([TX-5, TY-5, TW+10, 8*RH+10], P.green, 3, full, true, false, 18);
+
+  // Clean Manim SurroundingRectangle on saturated tile.
+  const full = on(b, 'roomy', 36);
+  surround(g, [TX-6, TY-6, TW+12, 8*RH+12], P.gold, full, 1.8, true);
   const win = on(b, 'full', 30);
-  check(g, TX+TW+40, 740, 26, P.green, win);
-  ink(g, 'Full Utilization · 满载', TX+TW+70, 740, 28, win, P.green, 'left');
+  check(g, TX+TW+38, TY+210, 24, P.green, win);
+  ink(g, 'Full Utilization · 满载', TX+TW+66, TY+210, 26, win, P.green, 'left');
 }
 
-// ── 4.8 ─────────────────────────────────────────────────────────────────────
-const KX = 448, KW = 1024, KY = 240, KR = 13, PY = 620;
+// ── 4.8: 16 × 256 × 1 B = 4,096 B = 4 KiB Geometric Tetris Lock ─────────────
+const KX = 448, KW = 1024, KY = 248, KR = 13, PY = 588;
 export function pageFit(g:Stage, b:Clock) {
   const f = b.frame, KH = 16*KR;
-  // The product, written factor by factor.
+
+  // Top centered hero byte equation built factor by factor directly on pure black.
   const parts = [
     {l:col(P.purple, '16'), cue:'tok16'},
-    {l:`\\times ${col(P.green, '256')}`, cue:'dim256'},
-    {l:`\\times ${col(P.gold, '1\\,\\text{B}')}`, cue:'byte1'},
+    {l:`\\times\\,${col(P.green, '256')}`, cue:'dim256'},
+    {l:`\\times\\,${col(P.gold, '1\\,\\text{B}')}`, cue:'byte1'},
     {l:'= 4{,}096\\,\\text{B}', cue:'b4096'},
     {l:`= ${col(P.cyan, '4\\,\\text{KiB}')}`, cue:'kib4'},
   ];
-  const ws = parts.map(p => texW(p.l, 56)), total = ws.reduce((s, w) => s+w, 0)+16*(parts.length-1);
-  let x = 960-total/2;
+  const ws = parts.map(p => texW(p.l, 52)), total = ws.reduce((s, w) => s+w, 0)+16*(parts.length-1);
+  let ex = 960-total/2;
   parts.forEach((p, i) => {
-    tex(g, p.l, x, 120, 56, {align:'left', a:on(b, p.cue, 16), write:on(b, p.cue, 40), glow:i === 4 ? 14*on(b, 'page', 30) : 0});
-    x += ws[i]+16;
+    tex(g, p.l, ex, 110, 52, {align:'left', a:on(b, p.cue, 16), write:on(b, p.cue, 38)});
+    if (i === 4) surround(g, [ex-8, 74, ws[i]+20, 72], P.gold, on(b, 'page', 30), 1.6);
+    ex += ws[i]+16;
   });
-  // The slab: 16 tokens × 256 dims × 1 byte; it drops into the SSD page.
-  const drop = 380*ramp(f, at(b, 'every'), 150), y0 = KY+drop;
+
+  // The matte 16×256×1B slab physically descends 340px and Tetris-locks 1:1 into the 4 KiB SSD page slot!
+  const drop = (PY-KY)*ramp(f, at(b, 'every'), 145), y0 = KY+drop;
   const slab = clamp(f/18), ann = slab*off(b, 'every', 30);
-  g.rect([KX, KY, KW, KH], P.lightCyan, 1.5, .32*on(b, 'every', 40), true, true);
-  g.rect([KX, y0, KW, KH], P.white, 1.5, slab, true);
-  for (let r = 0; r < 16; r++)
-    g.gradRect([KX+3, y0+2+KR*r, KW-6, KR-4], P.blue, P.green, {a:ramp(f, at(b, 'tok16')+5*r, 20), line:P.white, st:0});
+
+  // Dashed origin ghost left behind once the slab drops.
+  g.rect([KX, KY, KW, KH], P.axis, 1.4, .4*on(b, 'every', 36), true, true);
+
+  // Crisp flat matte slab (16 rows, subtle alternating blue/cyan matte fill, crisp 1px white row & column grid).
   const dims = on(b, 'dim256', 30);
-  for (let c = 1; c < 16; c++) g.line([KX+c*KW/16, y0, KX+c*KW/16, y0+KH], P.white, 1, .4*dims);
-  const sw = ramp(f, at(b, 'dim256'), 100);
-  if (sw > 0 && sw < 1) g.gradRect([KX+KW*sw-8, y0, 16, KH], P.lightCyan, P.white, {a:clamp(4*sw)*clamp(4*(1-sw)), line:P.white, st:0, glow:12});
-  // Annotations on the slab.
-  g.line([424, KY, 424, KY+KH], P.purple, 2, ann*on(b, 'tok16', 30));
-  g.line([416, KY, 432, KY], P.purple, 2, ann*on(b, 'tok16', 30));
-  g.line([416, KY+KH, 432, KY+KH], P.purple, 2, ann*on(b, 'tok16', 30));
-  tex(g, `${vB} = 16`, 404, KY+86, 32, {align:'right', a:ann*on(b, 'tok16', 16), write:on(b, 'tok16', 36)});
-  ink(g, '词元 · Tokens', 404, KY+130, 22, ann*on(b, 'tok16', 30), P.gloss, 'right');
-  g.line([KX, 222, KX+KW, 222], P.green, 2, ann*dims);
-  tex(g, `${vDh} = 256`, 960, 188, 32, {a:ann*on(b, 'dim256', 16), write:on(b, 'dim256', 36)});
-  ink(g, '1 B · 8-bit KV', KX+KW+24, KY+84, 28, ann*on(b, 'byte1', 30), P.gold, 'left');
-  ink(g, '每元素 1 字节', KX+KW+24, KY+126, 22, ann*on(b, 'eightbit', 30), P.gloss, 'left');
-  // The SSD page: a ghost slot from the start, exact and gold once 4 KiB is said.
-  const pg = clamp(f/18), lit = on(b, 'kib4', 30);
-  g.rect([KX, PY, KW, KH], P.gold, 2, mix(.34, 0, lit)*pg, true, true);
-  g.rect([KX, PY, KW, KH], P.gold, 2, lit, true);
-  ink(g, 'NVMe SSD Page', 424, PY+76, 26, pg*mix(.5, 1, lit), P.gold, 'right');
-  tex(g, '4\\,\\text{KiB}', 424, PY+124, 36, {align:'right', a:lit, color:P.gold});
-  const click = on(b, 'aligns', 20), pulse = click*(1-ramp(f, at(b, 'aligns')+20, 80)*.6);
-  g.rect([KX-6, PY-6, KW+12, KH+12], P.green, 3, click, true, false, 20*pulse);
-  ink(g, '1:1 Exact Fit', KX+KW+24, PY+40, 28, click, P.green, 'left');
-  ink(g, '严丝合缝 · 单页整读', KX+KW+24, PY+80, 24, click, P.green, 'left');
-  // Read amplification falls to exactly 1.0×.
-  const m = on(b, 'eliminating', 30), v = 1-ramp(f, at(b, 'amplification'), 80);
-  ink(g, 'Read Amplification · 读放大', 1496, 752, 22, m, P.gloss, 'left');
-  g.rect([1496, 772, 300, 22], P.axis, 1.5, m, true);
-  g.gradRect([1496, 772, 300*v, 22], P.coral, P.orange, {a:m*clamp(v*20), line:P.white, st:0});
-  g.dot(1496+300*v, 783, 9, v < .02 ? P.green : P.gold, m, true, 10);
-  ink(g, '1.0× · Zero Waste', 1796, 830, 26, on(b, 'amplification', 30)*ramp(f, at(b, 'amplification')+50, 30), P.green, 'right');
+  for (let r = 0; r < 16; r++) {
+    const ra = ramp(f, at(b, 'tok16')+4*r, 20);
+    if (ra > .005) {
+      matte(g, [KX+1, y0+KR*r+1, KW-2, KR-2], r%2 ? P.blue : P.cyan, ra, {fillAlpha:.84, line:P.white, st:.75, main:false});
+    }
+  }
+  for (let c = 1; c < 16; c++) g.line([KX+c*KW/16, y0, KX+c*KW/16, y0+KH], P.white, .9, .38*dims);
+  g.rect([KX, y0, KW, KH], P.white, 1.6, slab, true);
+
+  // Clean crisp 2px white scanline sweeping across the 256 dims (zero glow).
+  const sw = ramp(f, at(b, 'dim256'), 95);
+  if (sw > .01 && sw < .99) {
+    const sa = clamp(5*sw)*clamp(5*(1-sw));
+    g.line([KX+KW*sw, y0, KX+KW*sw, y0+KH], P.white, 3, sa);
+  }
+
+  // Clean Manim curly braces annotating the slab dimensions before drop.
+  braceV(g, KX-14, KY, KY+KH, -1, P.purple, ann*on(b, 'tok16', 28), 14, 1.6);
+  tex(g, `${vB} = 16`, KX-38, KY+86, 30, {align:'right', a:ann*on(b, 'tok16', 16), write:on(b, 'tok16', 34)});
+  ink(g, '词元 · Tokens', KX-38, KY+128, 22, ann*on(b, 'tok16', 28), P.gloss, 'right');
+
+  braceH(g, KX, KX+KW, KY-12, -1, P.green, ann*dims, 14, 1.6);
+  tex(g, `${vDh} = 256`, 960, KY-56, 30, {a:ann*on(b, 'dim256', 16), write:on(b, 'dim256', 34)});
+
+  ink(g, '1 B · 8-bit KV', KX+KW+24, KY+84, 26, ann*on(b, 'byte1', 28), P.gold, 'left');
+  ink(g, '每元素 1 字节', KX+KW+24, KY+124, 22, ann*on(b, 'eightbit', 28), P.gloss, 'left');
+
+  // Target NVMe 4 KiB SSD Page slot (exact 1024×208px match!) + byte-address ruler ticks underneath.
+  const lit = on(b, 'kib4', 30), click = on(b, 'aligns', 24);
+  g.rect([KX, PY, KW, KH], P.gold, 1.6, slab*(1-lit)*.42, true, true);
+  g.rect([KX, PY, KW, KH], P.gold, 2, lit*(1-click), true);
+  g.rect([KX-4, PY-4, KW+8, KH+8], P.green, 2.4, click, true);
+
+  // Byte ruler ticks: 0 B, 1 KiB, 2 KiB, 3 KiB, 4 KiB.
+  const rulerA = slab*mix(.35, .9, lit);
+  (['0 B', '1 KiB', '2 KiB', '3 KiB', '4 KiB'] as const).forEach((lbl, i) => {
+    const rx = KX+KW*i/4;
+    g.line([rx, PY+KH+4, rx, PY+KH+14], P.axis, 1.4, rulerA);
+    ink(g, lbl, rx, PY+KH+32, 20, rulerA, i === 4 ? P.cyan : P.gloss, 'center', 'number');
+  });
+
+  ink(g, 'NVMe SSD Page', KX-26, PY+74, 24, slab*mix(.48, 1, lit), P.gold, 'right');
+  tex(g, '4\\,\\text{KiB}', KX-26, PY+122, 34, {align:'right', a:lit, color:P.gold});
+
+  check(g, KX+KW+36, PY+44, 22, P.green, click);
+  ink(g, '1:1 Exact Fit', KX+KW+62, PY+44, 26, click, P.green, 'left');
+  ink(g, '严丝合缝 · 单页整读', KX+KW+24, PY+86, 22, click, P.green, 'left');
+
+  // Minimalist Read Amplification gauge (smooth dual-layer alpha cross-fade from coral → green, ZERO threshold ternary!).
+  const m = on(b, 'eliminating', 30), done = ramp(f, at(b, 'amplification'), 85), v = 1-done;
+  const GX = 1500, GW = 284, GY = 744;
+  ink(g, 'Read Amplification · 读放大', GX, GY-26, 20, m, P.gloss, 'left');
+  g.rect([GX, GY, GW, 20], P.axis, 1.4, m);
+  if (v > .005) matte(g, [GX+1, GY+1, (GW-2)*v, 18], P.coral, m*clamp(v*12), {fillAlpha:.86, line:P.white, st:.8, main:false});
+  const dx = GX+GW*v;
+  g.dot(dx, GY+10, 7.5, P.gold, m*(1-done), true);
+  g.dot(dx, GY+10, 7.5, P.green, m*done, true);
+  g.dot(dx, GY+10, 3, P.white, m);
+  ink(g, '1.0× · Zero Waste', GX+GW, GY+48, 24, on(b, 'amplification', 30)*ramp(f, at(b, 'amplification')+50, 30), P.green, 'right');
+
   ink(g, 'HBM & Offloaded SSD · 显存与外置 SSD 同样对齐', 960, 862, 22, on(b, 'hbm', 30), P.gloss);
 }
 
-// ── 4.9 ─────────────────────────────────────────────────────────────────────
-const ID = 41225; // 0b1010000100001001: one example block among the 65,536.
+// ── 4.9: 65,536 Blocks = 2¹⁶ & 32-Bit Order-Preserving Packed Keys ──────────
+const ID = 41225; // 0b1010000100001001: one candidate block among 65,536.
 const SCORE = 0xBA80; // order-preserving 16-bit encoding of a positive FP16 score.
 const bits = (v:number) => Array.from({length:16}, (_, i) => (v >> (15-i)) & 1);
+const fmt5 = (v:number) => v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
 export function packedKeys(g:Stage, b:Clock) {
-  const f = b.frame;
-  // Opening lines give way to the division.
-  const intro = off(b, 'dividing', 30);
-  ink(g, 'Bit-Level Win at 1M Scale · 位级魔术', 960, 84, 34, clamp(f/18)*off(b, 'compression', 30), P.white);
-  ink(g, '4× Key Compression Shrinks Indexer GEMMs · 索引键压缩', 960, 84, 30, on(b, 'compression', 30)*intro, P.gloss);
-  ink(g, 'TopK Still Ranks Every Block · TopK 仍需全量排序', 960, 136, 30, on(b, 'topk', 30)*intro, P.coral);
+  const f = b.frame, top = clamp(f/18);
+
+  // Top floating concept → cleanly yields to exact 1,048,576 / 16 = 65,536 = 2¹⁶ division (no slide header!).
+  const pre = off(b, 'dividing', 30);
+  ink(g, '4× Key Compression · 索引键压缩', 960, 82, 28, on(b, 'compression', 30)*pre, P.gloss);
+  ink(g, 'TopK Still Ranks Every Block · 仍需全量排序', 960, 126, 26, on(b, 'topk', 30)*pre, P.coral);
+
   const parts = [
-    {l:`\\frac{1{,}048{,}576}{16}`, cue:'dividing'},
+    {l:'\\frac{1{,}048{,}576}{16}', cue:'dividing'},
     {l:`= ${col(P.gold, '65{,}536')}`, cue:'k65536'},
     {l:`= ${col(P.cyan, '2^{16}')}`, cue:'fits'},
   ];
-  const ws = parts.map(p => texW(p.l, 46)), total = ws.reduce((s, w) => s+w, 0)+16*(parts.length-1);
-  let x = 960-total/2;
+  const ws = parts.map(p => texW(p.l, 44)), total = ws.reduce((s, w) => s+w, 0)+16*(parts.length-1);
+  let ex = 960-total/2;
   parts.forEach((p, i) => {
-    tex(g, p.l, x, 104, 46, {align:'left', a:on(b, p.cue, 16), write:on(b, p.cue, 44), glow:i ? 12*on(b, p.cue, 40) : 0});
-    x += ws[i]+16;
+    tex(g, p.l, ex, 102, 44, {align:'left', a:on(b, p.cue, 16), write:on(b, p.cue, 42)});
+    ex += ws[i]+16;
   });
-  // 1M tokens, zoomed into 16-token blocks with their IDs.
-  const top = clamp(f/18);
-  intervals(g, [160, 200, 1600, 36], 32, top, {base:.3});
-  mono(g, '0', 160, 262, 22, top, P.gloss, 'left');
-  ink(g, '1,048,576 Tokens', 1760, 262, 22, top, P.gloss, 'right');
-  const zm = on(b, 'by16', 40), HI = 12;
-  g.zoomRibbon([1290, 1340, 236], [160, 1760, 320], P.cyan, {fill2:P.blue, line:P.lightCyan, st:1.2, a:.6*zm, fillAlpha:.1, t:zm});
-  intervals(g, [160, 320, 1600, 40], 16, zm, {base:.3, lit:i => i === HI ? on(b, 'fits', 30) : 0, hi1:P.gold, hi2:P.orange});
-  for (let i = 0; i < 16; i++) mono(g, fmt5(ID-HI+i), 160+100*i+50, 340, 20, zm*(i === HI ? 1 : .8), i === HI ? P.white : P.gloss);
-  ink(g, '65,536 Candidate Blocks · 候选块', 960, 396, 26, on(b, 'k65536', 30), P.gold);
-  // The 32-bit key: high 16 bits = order-preserving FP16 score, low 16 bits = block ID.
-  const KX0 = 360, CW = 37.5, KY0 = 520, KH = 50;
-  const shell = on(b, 'k65536', 30), lo = on(b, 'fits', 40), hi = on(b, 'fp16', 40);
-  g.zoomRibbon([160+100*HI, 160+100*(HI+1), 360], [960, 1560, KY0], P.cyan, {fill2:P.blue, line:P.cyan, st:1.2, a:.5*lo*off(b, 'key32', 40), fillAlpha:.14, t:ramp(f, at(b, 'fits'), 50)});
-  for (let i = 0; i < 32; i++) g.rect([KX0+CW*i, KY0, CW, KH], P.white, 1, .4*shell, true);
+
+  // 1M-token context strip zooming cleanly into 16 labeled 16-token candidate blocks.
+  intervals(g, [180, 186, 1560, 34], 32, top, {baseColor:P.blue, hiColor:P.cyan, base:.24});
+  mono(g, '0', 180, 242, 20, top, P.gloss, 'left');
+  ink(g, '1,048,576 Tokens', 1740, 242, 20, top, P.gloss, 'right');
+
+  const zm = on(b, 'by16', 38), HI = 11, fitA = on(b, 'fits', 30);
+  g.zoomRibbon([1240, 1290, 220], [180, 1740, 294], P.cyan, {line:P.lightCyan, st:1.1, a:.55*zm, fillAlpha:.08, t:zm});
+  intervals(g, [180, 294, 1560, 38], 16, zm, {
+    baseColor:P.blue, hiColor:P.gold, base:.22, lit:i => i === HI ? fitA : 0,
+  });
+  for (let i = 0; i < 16; i++) {
+    const isHi = i === HI;
+    const cellA = zm*(isHi ? 1 : mix(.75, .28, fitA));
+    mono(g, fmt5(ID-HI+i), 180+97.5*(i+.5), 313, 20, cellA, isHi ? P.bg : P.gloss);
+  }
+  ink(g, '65,536 Candidate Blocks · 候选块', 960, 366, 24, on(b, 'k65536', 30), P.gold);
+
+  // 32-Bit Native Key: 16-bit order-preserving FP16 score (gold) + 16-bit block ID (cyan) with crisp curly braces.
+  const KX0 = 360, CW = 37.5, KY0 = 492, KH = 52;
+  const shell = top*mix(.28, 1, on(b, 'k65536', 30)), lo = on(b, 'fits', 36), hi = on(b, 'fp16', 36);
+  g.zoomRibbon([180+97.5*HI, 180+97.5*(HI+1), 332], [960, 1560, KY0], P.cyan,
+    {line:P.cyan, st:1.1, a:.48*lo*off(b, 'key32', 36), fillAlpha:.1, t:ramp(f, at(b, 'fits'), 48)});
+
+  g.rect([KX0, KY0, 32*CW, KH], P.white, 1.2, .45*shell, true);
+  for (let i = 1; i < 32; i++) g.line([KX0+CW*i, KY0, KX0+CW*i, KY0+KH], P.white, .8, .28*shell);
+
   const sb = bits(SCORE), ib = bits(ID);
   for (let i = 0; i < 16; i++) {
     const ah = hi*ramp(f, at(b, 'fp16')+3*i, 16), al = lo*ramp(f, at(b, 'fits')+3*i, 16);
-    g.gradRect([KX0+CW*i+2, KY0+2, CW-4, KH-4], P.gold, P.orange, {dir:'y', a:ah*.85, line:P.white, st:0});
-    mono(g, String(sb[i]), KX0+CW*(i+.5), KY0+KH/2, 24, ah, P.bg);
-    g.gradRect([KX0+CW*(16+i)+2, KY0+2, CW-4, KH-4], P.cyan, P.blue, {dir:'y', a:al*.85, line:P.white, st:0});
-    mono(g, String(ib[i]), KX0+CW*(16.5+i), KY0+KH/2, 24, al, P.bg);
+    matte(g, [KX0+CW*i+1, KY0+1, CW-2, KH-2], P.gold, ah, {fillAlpha:.88, line:P.white, st:.8, main:false});
+    mono(g, String(sb[i]), KX0+CW*(i+.5), KY0+KH/2, 22, ah, P.bg);
+    matte(g, [KX0+CW*(16+i)+1, KY0+1, CW-2, KH-2], P.cyan, al, {fillAlpha:.88, line:P.white, st:.8, main:false});
+    mono(g, String(ib[i]), KX0+CW*(16.5+i), KY0+KH/2, 22, al, P.bg);
   }
-  ink(g, 'FP16 Score · 保序分数', KX0+300, 488, 24, on(b, 'order', 30), P.gold);
-  ink(g, 'Block ID · 16-bit 块号', KX0+900, 488, 24, lo, P.cyan);
+  braceH(g, KX0, KX0+16*CW, KY0-10, -1, P.gold, on(b, 'order', 30), 12, 1.5);
+  ink(g, '16-bit FP16 Score · 保序分数', KX0+8*CW, KY0-44, 22, on(b, 'order', 30), P.gold);
+  braceH(g, KX0+16*CW, KX0+32*CW, KY0-10, -1, P.cyan, lo, 12, 1.5);
+  ink(g, '16-bit Block ID (0..65,535) · 块号', KX0+24*CW, KY0-44, 22, lo, P.cyan);
+
   const k32 = on(b, 'key32', 30);
-  g.rect([KX0-6, KY0-6, 32*CW+12, KH+12], P.white, 2.5, k32, true, false, 12);
-  ink(g, '32-bit Native Key · 32 位原生键', 960, 604, 26, k32, P.white);
-  // Native 32-bit compares and a subgroup reduction tree sort scores and carry IDs together.
-  const tr = on(b, 'letting', 40);
-  if (tr > 0) {
-    const levels = [[660, 8], [730, 4], [795, 2], [852, 1]] as const;
+  surround(g, [KX0-6, KY0-6, 32*CW+12, KH+12], P.white, k32, 1.8, true);
+  ink(g, '32-bit Native Key · 32 位原生键', 960, 578, 24, k32, P.white);
+
+  // Native 32-bit GPU subgroup reduction tree (spotlight dimming on winning branch, zero glow, zero threshold ternaries).
+  const tr = on(b, 'letting', 38);
+  if (tr > .002) {
+    const levels = [[638, 8], [708, 4], [776, 2], [842, 1]] as const;
     const xs = (n:number, i:number) => 300+1320*(i+.5)/n;
     const win = [5, 2, 1, 0];
     const cues = ['letting', 'comparisons', 'subgroup', 'sort'];
+    const sortA = on(b, 'sort', 34);
     levels.forEach(([y, n], L) => {
-      const a = tr*on(b, cues[L], 30);
+      const a = tr*on(b, cues[L], 28);
       for (let i = 0; i < n; i++) {
-        const cx = xs(n, i), w = 120, glowOn = i === win[L];
-        g.data([cx-w/2, y-9, w/2, 18], P.gold, a*(glowOn ? 1 : .55), glowOn ? 8*on(b, 'sort', 30) : 0);
-        g.data([cx, y-9, w/2, 18], P.cyan, a*(glowOn ? 1 : .55), glowOn ? 8*on(b, 'sort', 30) : 0);
+        const cx = xs(n, i), w = 112, isWin = i === win[L];
+        const nodeA = a*(isWin ? 1 : mix(.55, .24, sortA));
+        matte(g, [cx-w/2, y-9, w/2, 18], P.gold, nodeA, {fillAlpha:.88, line:P.white, st:.9});
+        matte(g, [cx, y-9, w/2, 18], P.cyan, nodeA, {fillAlpha:.88, line:P.white, st:.9});
         if (L > 0) for (const c of [2*i, 2*i+1]) {
           const px = xs(levels[L-1][1], c), py = levels[L-1][0];
-          const hot = c === win[L-1] && glowOn;
-          g.line([px, py+11, cx, y-11], hot ? P.gold : P.axis, hot ? 2.5 : 1.5, a, false, false, false, hot ? 8 : 0);
+          const hot = c === win[L-1] && isWin;
+          g.line([px, py+10, cx, y-10], P.axis, 1.3, a*(hot ? 1-sortA : mix(.5, .24, sortA)));
+          if (hot) g.line([px, py+10, cx, y-10], P.gold, 2.4, a*sortA);
         }
       }
     });
-    ink(g, '32-bit Compare · 子组归约', 600, 852, 24, on(b, 'subgroup', 30)*tr, P.gloss, 'right');
-    ink(g, 'TopK · Scores + IDs', 1320, 852, 24, on(b, 'sort', 30), P.gold, 'left');
+    ink(g, '32-bit Compare · 子组归约', 640, 842, 22, on(b, 'subgroup', 30)*tr, P.gloss, 'right');
+    ink(g, 'TopK · Scores + IDs', 1280, 842, 24, sortA, P.gold, 'left');
   }
 }
-const fmt5 = (v:number) => v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');

@@ -1,98 +1,108 @@
-// Act 1.10–1.12 · Cinema v3: volumetric compute ledger with glowing loss ribbon, non-saturating RL scaling cone, and 3D isometric roadmap.
-import {drawCurve3D, drawGrid3D, makeCam3D, type Cam3D, type Vec3} from '../../cinema3d';
+// Act 1.10–1.12 · Pure 3B1B Matte: p1_14-style proportional compute ledger, Fig 2 RL curve, and 5-layer stack.
 import {
-  Clock, Stage, P, along, at, check, clamp, col, ink, lin, mix, on, ramp, sCtl, tex, trace, type XY,
+  Clock, Stage, P, at, brace, check, cite, clamp, col, ink, lin, matteBar, mix, on, ramp, sCtl,
+  surround, tex, trace, type XY,
 } from './kit';
 
-const proj = (cam:Cam3D, p:Vec3):XY => { const q = cam.project(p); return [q.x, q.y]; };
+// ── 1.10: compute_budget_20_21_percent ──────────────────────────────────────
+// Directly modeled on p1_14.png: centered LaTeX equation floating cleanly over a single
+// proportional matte 3-block horizontal bar (100% + 20% + 21%) under a silky flat matte loss curve.
+const LX = 230, LY = 486, LH = 96, UNIT = 10.2;
+const W_PRE = 100*UNIT, W_MID = 20*UNIT, W_POST = 21*UNIT; // 1020 + 204 + 214.2 = 1438.2px
+const X_MID = LX+W_PRE, X_POST = X_MID+W_MID, X_END = X_POST+W_POST;
 
-// ── 1.10 ────────────────────────────────────────────────────────────────────
-// Unified compute scale: Pre-Training = 980 px (100%), Mid-Training = 196 px (20%), Post-Training = 206 px (21%).
-const LX = 230, LY = 514, LH = 84, UNIT = 9.8, SEP = 8;
-const PRE = 100*UNIT, MID = 20*UNIT, POST = 21*UNIT;
-const MIDX = LX+PRE+SEP, POSTX = MIDX+MID+SEP, LEND = POSTX+POST;
-function loss(u:number) { return .25+.75*Math.pow(1+12*u, -.55); }
+function smoothLoss(u:number) { return .24+.76*Math.pow(1+13*u, -.56); }
 
 export function ledger(g:Stage, b:Clock) {
-  const f = b.frame, frame = ramp(f, 10, 40);
-  g.camera(mix(1, 1.018, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
+  const f = b.frame, intro = ramp(f, 8, 36);
+  g.camera(mix(1, 1.014, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
 
-  const pre = ramp(f, at(b, 'pre'), 195);
-  const mid = ramp(f, at(b, 'p20')-40, 70);
-  const post = ramp(f, at(b, 'p21')-40, 70);
+  const pre = ramp(f, at(b, 'pre'), 188);
+  const mid = ramp(f, at(b, 'p20')-38, 68);
+  const post = ramp(f, at(b, 'p21')-38, 68);
 
-  // Dashed empty slots before each compute phase fills.
-  g.rect([LX, LY, PRE, LH], P.axis, 1.5, frame*(1-pre), true, true);
-  g.rect([MIDX, LY, MID, LH], P.axis, 1.5, on(b, 'mid')*(1-mid), true, true);
-  g.rect([POSTX, LY, POST, LH], P.axis, 1.5, on(b, 'post')*(1-post), true, true);
+  // Centered pure-3B1B equation floating cleanly at top (exact p1_14.png feel, zero box/rule).
+  tex(g, `\\text{Compute} \\;=\\; ${col(P.cyan, '100\\%')} \\;+\\; ${col(P.green, '20\\%')} \\;+\\; ${col(P.gold, '21\\%')}`,
+    960, 96, 40, {a:on(b, 'ledger', 20), write:on(b, 'ledger', 50)});
 
-  // Volumetric gradient ledger bars.
-  if (pre > .005) g.gradRect([LX, LY, PRE*pre, LH], P.blue, P.cyan, {a:.9*clamp(pre*4), line:P.lightCyan, st:1.4, glow:8*pre});
-  if (mid > .005) g.gradRect([MIDX, LY, MID*mid, LH], P.cyan, P.green, {a:.92*clamp(mid*4), line:P.white, st:1.4, glow:10*mid});
-  if (post > .005) g.gradRect([POSTX, LY, POST*post, LH], P.gold, P.orange, {a:.94*clamp(post*4), line:P.white, st:1.5, glow:12*post});
+  // Upper region: Silky flat matte Training Loss curve over quiet 1px horizontal hairlines.
+  const yBot = 396, yTop = 196;
+  for (let i = 0; i <= 4; i++) {
+    const yy = mix(yBot, yTop, i/4);
+    g.line([LX, yy, X_END, yy], P.axis, 1, (i ? .26 : .55)*intro);
+  }
+  g.line([LX, yBot, LX, yTop-8], P.white, 1.6, intro);
+  ink(g, 'Training Loss · 训练损失', LX+14, yTop-18, 22, on(b, 'ledger'), P.lightCyan, 'left');
 
-  ink(g, 'Pre-Training · 预训练 · 100%', LX+PRE/2, LY+LH/2, 30, clamp((pre-.7)/.3), P.white);
-  ink(g, '24K Sparse Attention from Scratch · 24K 稀疏注意力从零起步', LX+PRE/2, 636, 24, on(b, 'k24'), P.cyan);
+  const u = clamp((W_PRE*pre+W_MID*mid+W_POST*post)/(X_END-LX));
+  const pts:XY[] = [];
+  for (let i = 0; i <= 88; i++) {
+    const t = i/88;
+    pts.push([LX+(X_END-LX)*t, yBot-(smoothLoss(t)-.24)/.76*(yBot-yTop-12)]);
+  }
+  const vis = trace(pts, u);
+  if (vis.length >= 2) {
+    const last = vis[vis.length-1];
+    g.path(vis, P.lightCyan, 3, intro, true, false);
+    g.dot(last[0], last[1], 5.5, P.lightCyan, intro);
+    g.dot(last[0], last[1], 2.2, P.white, intro);
+  }
 
-  ink(g, 'Mid-Training · 中训', MIDX+MID/2, 636, 25, on(b, 'mid'), P.white);
-  tex(g, `${col(P.green, '20\\%')}`, MIDX+MID/2, 686, 40, {a:on(b, 'p20', 18), write:on(b, 'p20', 44), glow:8});
+  // Clean zero-loss-spikes verification directly above the flat tail (zero glass box!).
+  const z = on(b, 'zero', 26);
+  if (z > .005) {
+    check(g, 1300, 260, 16, P.green, z);
+    ink(g, '0 Loss Spikes · 全程零损失尖峰', 1328, 260, 23, z, P.green, 'left');
+  }
 
-  ink(g, 'Post-Training RL + MOPD · 后训练', POSTX+POST/2, 466, 25, on(b, 'post'), P.white);
-  tex(g, `${col(P.gold, '21\\%')}`, POSTX+POST/2, 418, 40, {a:on(b, 'p21', 18), write:on(b, 'p21', 44), glow:10});
+  // Hero: Single proportional matte 3-block horizontal bar (flush white edges, just like p1_14.png!).
+  g.rect([LX, LY, X_END-LX, LH], P.axis, 1.2, .35*intro, false, true);
 
-  // Sweeping zoom-ribbon dropping from Mid-Training bar into its 3 stage pills.
-  const stg = on(b, 'stages');
-  if (stg > .005) {
-    g.zoomRibbon([MIDX+20, MIDX+MID-20, LY+LH+2], [MIDX+MID/2-210, MIDX+MID/2+210, 738], P.green, {
-      fill2:P.cyan, a:stg, fillAlpha:.18, t:stg,
+  if (pre > .005) {
+    matteBar(g, [LX, LY, W_PRE*pre, LH], P.blue, clamp(pre*4), {
+      line:P.white, st:1.5, fillAlpha:.86, main:true,
     });
   }
-  ([['k192', '192K'], ['m1', '1M'], ['sft', 'SFT']] as const).forEach(([cue, s], i) => {
-    const a = on(b, cue), x = MIDX+MID/2-210+150*i;
-    if (a <= .002) return;
-    g.glass([x, 740, 120, 56], P.green, .48*a, 8*a);
-    g.gradRect([x+2, 742, 116, 4], P.green, P.lightCyan, {a:.9*a, line:P.green, st:0});
-    ink(g, s, x+60, 768, 26, a, P.white, 'center', 'number');
-    if (i < 2) g.line([x+124, 768, x+146, 768], P.green, 2, a, true);
-  });
-  ink(g, '3 Stages · 3 个阶段', MIDX+MID/2-238, 768, 23, stg, P.green, 'right');
-
-  // Top · Dual-layer glowing Training Loss curve with shaded area polygon riding above the ledger.
-  const u = clamp((PRE*pre+(MID+SEP)*mid+(POST+SEP)*post)/(LEND-LX));
-  const pts:XY[] = [];
-  for (let i = 0; i <= 84; i++) {
-    const t = i/84;
-    pts.push([LX+(LEND-LX)*t, 376-(loss(t)-.25)/.75*184]);
+  if (mid > .005) {
+    matteBar(g, [X_MID, LY, W_MID*mid, LH], P.green, clamp(mid*4), {
+      line:P.white, st:1.5, fillAlpha:.86, main:true,
+    });
   }
-  g.line([LX, 376, LEND, 376], P.axis, 1.2, .65*frame);
-  g.line([LX, 376, LX, 174], P.axis, 1.2, .65*frame);
-  const led = on(b, 'ledger');
-  ink(g, 'Training Loss · 全程平滑训练损失', LX+16, 168, 24, led, P.lightCyan, 'left');
-
-  const vis = trace(pts, u);
-  if (vis.length >= 2 && led > .005) {
-    const last = vis[vis.length-1];
-    g.poly([[LX, 376], ...vis, [last[0], 376]], {fill:P.lightCyan, fill2:P.bg, a:led, fillAlpha:.18});
-    g.path(vis, P.lightCyan, 3.6, led, true, false, 12);
-    g.dot(last[0], last[1], 7.5, P.lightCyan, led, true, 14);
-    g.dot(last[0], last[1], 3, P.white, led);
+  if (post > .005) {
+    matteBar(g, [X_POST, LY, W_POST*post, LH], P.gold, clamp(post*4), {
+      line:P.white, st:1.5, fillAlpha:.90, main:true,
+    });
   }
 
-  // Zero loss spikes verification plaque (wide padding so right edge has generous clearance).
-  const z = on(b, 'zero');
-  if (z > .005) {
-    g.glass([1236, 152, 404, 72], P.green, .48*z, 12*z);
-    g.gradRect([1238, 154, 400, 4], P.green, P.gold, {a:.92*z, line:P.green, st:0});
-    check(g, 1262, 188, 20, P.green, z, 10);
-    ink(g, '0 Loss Spikes · 0 次损失尖峰', 1300, 188, 23, z, P.white, 'left');
+  // Labels cleanly attached directly to each proportional block.
+  ink(g, 'Pre-Training · 100%', LX+W_PRE/2, LY+LH/2, 28, clamp((pre-.65)/.35), P.white);
+  ink(g, '24K Sparse Attention from Scratch · 24K 稀疏预训练', LX+W_PRE/2, LY+LH+38, 23, on(b, 'k24'), P.cyan);
+
+  ink(g, '20%', X_MID+W_MID/2, LY+LH/2, 28, clamp((mid-.6)/.4), P.bg, 'center', 'number', 700);
+  ink(g, 'Mid-Training · 中训', X_MID+W_MID/2, LY-26, 22, on(b, 'mid'), P.green);
+
+  // Clean Manim brace under Mid-Training expanding into its 3 stages (zero glass boxes!).
+  const stg = on(b, 'stages');
+  if (stg > .005) {
+    brace(g, X_MID+6, X_MID+W_MID-6, LY+LH+10, 1, P.green, stg);
+    const sx = X_MID+W_MID/2;
+    ink(g, '192K', sx-82, LY+LH+56, 22, on(b, 'k192'), P.white, 'center', 'number');
+    ink(g, '→', sx-38, LY+LH+56, 21, on(b, 'm1'), P.green);
+    ink(g, '1M', sx+2, LY+LH+56, 22, on(b, 'm1'), P.white, 'center', 'number');
+    ink(g, '→', sx+42, LY+LH+56, 21, on(b, 'sft'), P.green);
+    ink(g, 'SFT', sx+82, LY+LH+56, 22, on(b, 'sft'), P.green);
+    ink(g, '3 Stages · 3 个阶段', sx, LY+LH+92, 20, stg, P.gloss);
   }
-  // Summary compute ratio formula at bottom-left.
-  tex(g, `${col(P.cyan, '100\\%')} + ${col(P.green, '20\\%')} + ${col(P.gold, '21\\%')}`,
-    450, 768, 34, {a:on(b, 'p21', 18), write:on(b, 'p21', 46), glow:10});
+
+  ink(g, '21%', X_POST+W_POST/2, LY+LH/2, 28, clamp((post-.6)/.4), P.bg, 'center', 'number', 700);
+  ink(g, 'Post-Training RL', X_POST+W_POST/2, LY-26, 22, on(b, 'post'), P.gold);
+  ink(g, '28 Experts + MOPD', X_POST+W_POST/2+12, LY+LH+38, 20, on(b, 'p21'), P.gold);
 }
 
-// ── 1.11 ────────────────────────────────────────────────────────────────────
-const SX0 = 270, SX1 = 1480, SY0 = 754, SY1 = 212;
+// ── 1.11: non_saturating_rl_scaling_curve ───────────────────────────────────
+// Clean Fig 2 right plot (1× → 100× relative RL compute vs Composite Index 50 → 70) climbing
+// steadily in solid coral and extending smoothly as a dashed gold trajectory into Unexplored Regime.
+const SX0 = 280, SX1 = 1380, SX_MAX = 1690, SY0 = 740, SY1 = 192;
 const sx = (v:number) => SX0+v/100*(SX1-SX0);
 const sy = (v:number) => SY0-(v-50)/20*(SY0-SY1);
 const RUNS:readonly [number, number][] = [
@@ -101,33 +111,33 @@ const RUNS:readonly [number, number][] = [
 ];
 
 export function scaling(g:Stage, b:Clock) {
-  const f = b.frame, axes = ramp(f, 10, 40);
-  g.camera(mix(1, 1.02, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
+  const f = b.frame, axes = ramp(f, 8, 36);
+  g.camera(mix(1, 1.015, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
 
-  // Axes with crisp arrowheads and subtle gridlines.
-  g.line([SX0, SY0, SX1+248, SY0], P.white, 2.2, axes, false, true);
-  g.line([SX0, SY0, SX0, SY1-14], P.white, 2.2, axes, false, true);
-  g.path([[SX1+248, SY0], [SX1+234, SY0-7], [SX1+234, SY0+7], [SX1+248, SY0]], P.white, 2, axes);
-  g.path([[SX0, SY1-14], [SX0-7, SY1], [SX0+7, SY1], [SX0, SY1-14]], P.white, 2, axes);
-
+  // Quiet horizontal gridlines (1px P.axis at alpha 0.28).
   [50, 55, 60, 65, 70].forEach(v => {
     const yy = sy(v);
-    if (v > 50) g.line([SX0+1, yy, SX1, yy], P.axis, 1, .3*axes);
-    g.line([SX0-8, yy, SX0, yy], P.white, 1.5, axes);
-    ink(g, String(v), SX0-20, yy, 22, axes, P.gloss, 'right', 'number');
+    if (v > 50) g.line([SX0+1, yy, SX_MAX, yy], P.axis, 1, .28*axes);
+    g.line([SX0-7, yy, SX0, yy], P.white, 1.5, axes);
+    ink(g, String(v), SX0-18, yy, 21, axes, P.gloss, 'right', 'number');
   });
-  if (on(b, 'past60') > .005) {
-    g.line([SX0+1, sy(60), SX1, sy(60)], P.gold, 2.2, on(b, 'past60'), false, true, true, 8);
-  }
+  // Crisp matte axes with minimal arrowheads.
+  g.line([SX0, SY0, SX_MAX+16, SY0], P.white, 2, axes, true, true);
+  g.line([SX0, SY0, SX0, SY1-16], P.white, 2, axes, true, true);
+
+  // Subtle gold reference hairline at index 60 when crossed.
+  const past60 = on(b, 'past60', 30);
+  if (past60 > .005) g.line([SX0+1, sy(60), SX1, sy(60)], P.gold, 1.6, .7*past60, false, false, true);
+
   const ticks:readonly [number, string][] = [[1, 'x1'], [20, 'x20'], [40, 'x40'], [60, 'x60'], [80, 'x100'], [100, 'x100']];
   ticks.forEach(([v, cue]) => {
-    g.line([sx(v), SY0, sx(v), SY0+8], P.white, 1.5, axes);
-    ink(g, v+'×', sx(v), SY0+34, 22, mix(.45, 1, on(b, cue))*axes, P.white, 'center', 'number');
+    g.line([sx(v), SY0, sx(v), SY0+7], P.white, 1.5, axes);
+    ink(g, v+'×', sx(v), SY0+30, 21, mix(.45, 1, on(b, cue))*axes, P.white, 'center', 'number');
   });
-  ink(g, 'Relative RL Compute · 相对 RL 算力倍数', (SX0+SX1)/2, 834, 24, on(b, 'rel'), P.white);
-  ink(g, 'Composite Benchmark Index · 综合基准指数', SX0, 166, 25, on(b, 'index'), P.white, 'left');
+  ink(g, 'Relative RL Compute · 相对 RL 算力', (SX0+SX1)/2, 816, 23, on(b, 'rel'), P.white);
+  ink(g, 'Composite Index · 综合基准指数', SX0, 140, 24, on(b, 'index'), P.white, 'left');
 
-  // Pen position advances smoothly through the spoken multiples.
+  // Smoothly advance pen position through exact spoken compute milestones.
   const keys:readonly [string, number][] = [['x1', 1], ['x20', 20], ['x40', 40], ['x60', 60], ['x100', 100]];
   let pen = 0;
   for (let i = 0; i < keys.length; i++) {
@@ -148,163 +158,131 @@ export function scaling(g:Stage, b:Clock) {
     }
   }
 
-  // Shaded coral area ribbon + glowing curve + radiant nodes.
+  // Solid matte coral scaling curve + crisp matte dots (zero glow, zero area sheen).
   if (visible.length >= 2) {
-    const last = visible[visible.length-1];
-    g.poly([[visible[0][0], SY0], ...visible, [last[0], SY0]], {fill:P.coral, fill2:P.bg, a:1, fillAlpha:.22});
-    g.path(visible, P.coral, 4.2, 1, true, false, 14);
-    g.dot(last[0], last[1], 8, P.gold, 1, true, 16);
-    g.dot(last[0], last[1], 3.2, P.white, 1);
+    g.path(visible, P.coral, 3.6, 1, true, false);
   }
   RUNS.forEach(([x], i) => {
     const a = clamp((pen-x)/3+1);
     if (a <= .005) return;
-    g.dot(pts[i][0], pts[i][1], 7, P.coral, a, true, 8*a);
-    g.dot(pts[i][0], pts[i][1], 2.8, P.white, a);
+    g.dot(pts[i][0], pts[i][1], 5.8, P.coral, a, true);
+    g.dot(pts[i][0], pts[i][1], 2.2, P.white, a);
   });
 
-  ink(g, 'Small Scale · 小规模', 420, 694, 22, on(b, 'x20'), P.gloss, 'left');
-  ink(g, 'Large Scale · 大规模', 1200, 536, 22, on(b, 'x60'), P.gloss, 'center');
-  ink(g, 'No Saturation · 尚无饱和迹象', 1460, 290, 25, on(b, 'sat'), P.gold, 'right');
-  tex(g, `${col(P.coral, '1\\times')} \\longrightarrow ${col(P.gold, '100\\times')}`,
-    540, 258, 36, {a:on(b, 'x100', 18), write:on(b, 'x100', 46), glow:10});
+  ink(g, 'Small Scale · 小规模', sx(14), 686, 21, on(b, 'x20'), P.gloss, 'left');
+  ink(g, 'Large Scale · 大规模', sx(74), 516, 21, on(b, 'x60'), P.gloss, 'center');
+  ink(g, 'No Saturation · 尚无饱和', sx(96), sy(66.5), 24, on(b, 'sat'), P.gold, 'right');
 
-  // Unexplored golden compute frontier band & glowing dashed projection cone.
-  const band = on(b, 'unexplored'), dash = on(b, 'dashed'), buy = on(b, 'buying');
-  if (band > .005) {
-    g.gradRect([1502, SY1, 222, SY0-SY1], P.gold, P.bg, {dir:'y', a:.22*band, line:P.gold, st:1.4, glow:8*band});
-    ink(g, 'Unexplored', 1613, 668, 25, band, P.gold);
-    ink(g, '未探索算力区', 1613, 710, 22, band, P.white);
+  // Vertical dashed divider at 100× + dashed gold trajectory extending into Unexplored Compute Regime.
+  const unexp = on(b, 'unexplored'), dash = on(b, 'dashed'), buy = on(b, 'buying');
+  if (unexp > .005) {
+    g.line([SX1, SY1, SX1, SY0], P.axis, 1.4, .65*unexp, false, false, true);
+    ink(g, 'Unexplored', (SX1+SX_MAX)/2, 650, 23, unexp, P.gold);
+    ink(g, 'Compute Regime', (SX1+SX_MAX)/2, 682, 21, unexp, P.gold);
+    ink(g, '未探索算力区', (SX1+SX_MAX)/2, 714, 20, unexp, P.gloss);
   }
+
   const projPts:XY[] = [];
-  const projUpper:XY[] = [], projLower:XY[] = [];
   for (let i = 0; i <= 20; i++) {
-    const v = 100+17.5*i/20;
-    const baseY = 65+.12*(v-100);
-    projPts.push([sx(v), sy(baseY)]);
-    projUpper.push([sx(v), sy(baseY+.045*(v-100))]);
-    projLower.push([sx(v), sy(baseY-.035*(v-100))]);
+    const v = 100+26*i/20;
+    projPts.push([sx(v), sy(65+.13*(v-100))]);
   }
-  const tDash = ramp(f, at(b, 'dashed'), 62);
+  const tDash = ramp(f, at(b, 'dashed'), 60);
   if (tDash > .01) {
     const shown = trace(projPts, tDash);
-    const up = trace(projUpper, tDash), lo = trace(projLower, tDash).slice().reverse();
-    if (up.length >= 2 && lo.length >= 2) {
-      g.poly([...up, ...lo], {fill:P.gold, fill2:P.orange, a:dash, fillAlpha:.18});
-    }
-    g.path(shown, P.gold, mix(3.4, 5, buy), dash, true, true, 14*mix(.5, 1, buy));
+    g.path(shown, P.gold, mix(3.2, 4.2, buy), dash, true, true);
     if (shown.length >= 2) {
       const [x1, y1] = shown[shown.length-2], [x2, y2] = shown[shown.length-1];
-      g.line([x1, y1, x2, y2], P.gold, mix(3.4, 5, buy), dash*ramp(f, at(b, 'dashed')+40, 20), true, true, false, 12);
+      g.line([x1, y1, x2, y2], P.gold, mix(3.2, 4.2, buy), dash*ramp(f, at(b, 'dashed')+40, 20), true, true);
     }
   }
 
-  // Two levers buying extra frontier compute, connected via glowing Bézier curves.
-  ([
-    ['serving', 'Serving Efficiency · 推理效率', 588, P.cyan],
-    ['synth', 'Task Synthesis · 任务合成', 670, P.lightCyan],
-  ] as const).forEach(([cue, s, y, c]) => {
-    const a = on(b, cue);
-    if (a <= .002) return;
-    g.glass([1018, y, 424, 64], c, .44*a, 8*a);
-    g.gradRect([1018, y, 7, 64], c, P.gold, {a:.92*a, line:c, st:0});
-    ink(g, s, 1234, y+32, 24, a, P.white);
-  });
-  const ext = on(b, 'extra');
-  if (ext > .005) {
-    const [p0, c1, c2, p1] = sCtl([1446, 650], [1602, 412]);
-    g.bezier(p0, c1, c2, p1, P.gold, {st:2.8, a:.9*ext, t:ext, arrow:true, glow:12});
+  // Two clean minimal levers floating directly on pure black (zero boxes!) feeding upward.
+  const srv = on(b, 'serving'), syn = on(b, 'synth'), ext = on(b, 'extra');
+  if (srv > .005) {
+    g.dot(1020, 610, 5, P.cyan, srv);
+    ink(g, 'Serving Efficiency · 推理效率', 1038, 610, 22, srv, P.white, 'left');
   }
+  if (syn > .005) {
+    g.dot(1020, 656, 5, P.lightCyan, syn);
+    ink(g, 'Task Synthesis · 任务合成', 1038, 656, 22, syn, P.white, 'left');
+  }
+  if (ext > .005) {
+    const [p0, c1, c2, p1] = sCtl([1330, 632], [1510, 354]);
+    g.bezier(p0, c1, c2, p1, P.gold, {st:2.2, a:.9*ext, t:ext, arrow:true});
+  }
+
+  cite(g, 'Fig 2 (right)', axes);
 }
 
-// ── 1.12 ────────────────────────────────────────────────────────────────────
-// 3D isometric architectural ascent + 6 glowing Cinema v3 stage plaques + Part 2 portal, pushing into Act 2 at 'enter'.
-const STEPS:readonly [string, string, string, string, string][] = [
-  ['a2', 'Act 2 · MSA2', '稀疏注意力四大机制', P.cyan, P.blue],
-  ['a3', 'Act 3 · Vision · Muon · FP4 QAT', '原生多模态 · 10 步 Muon · 视觉路由', P.lightCyan, P.cyan],
-  ['a4', 'Act 4 · Roofline · 4 KiB SSD', '硬件 Roofline 与 4 KiB 页对齐', P.green, P.cyan],
-  ['a5', 'Act 5 · Training Infrastructure', '大规模稀疏训练底座与容错', P.gold, P.green],
-  ['a67', 'Act 6 · Supernode · MFlashKV', '国产超节点 · AFD 解耦与异步卸载', P.orange, P.gold],
-  ['a67', 'Act 7 · Power Wall · MegaEngine', '直抵功耗墙 · 24K→1M 全景演进', P.coral, P.orange],
+// ── 1.12: part1_roadmap_five_layers ─────────────────────────────────────────
+// Clean minimalist vertical 5-layer architectural cross-section (MSA2 → Multimodal & Muon →
+// Hardware Roofline → Cluster Training → Serving & 1M) gently spotlighting the bottom MSA2
+// layer as we zoom into attention — ZERO "Act 2..7" text anywhere!
+type Layer = [cue:string, en:string, zh:string, color:string];
+const STACK:readonly Layer[] = [
+  ['a2', 'MSA2 · Sparse Attention', '稀疏注意力与键值压缩', P.cyan],
+  ['a3', 'Multimodal & 10-Step Muon', '原生多模态 · 视觉路由 · FP4 QAT', P.lightCyan],
+  ['a4', 'Hardware Roofline & 4 KiB SSD', '硬件 Roofline 与固态页对齐', P.green],
+  ['a5', 'Cluster-Scale Training', '大规模稀疏训练底座', P.gold],
+  ['a67', 'Serving, Supernodes & 1M', '国产超节点 · MFlashKV · AFD · 功耗墙', P.orange],
 ];
 
-const SW = 492, SH = 82;
-const stepX = (i:number) => 758+82*i;
-const stepY = (i:number) => 756-94*i;
+const LX0 = 430, LW = 1060, LH_LAYER = 84, LGAP = 24;
+const layerY = (i:number) => 672-i*(LH_LAYER+LGAP);
 
 export function roadmap(g:Stage, b:Clock) {
-  const f = b.frame, intro = ramp(f, 0, 40);
-  const push = ramp(f, at(b, 'enter')-56, 74);
-  if (push > 0) g.camera(1+.16*push, 0, 0, [stepX(0)+SW/2, stepY(0)+SH/2]);
+  const f = b.frame, intro = ramp(f, 0, 36);
+  const enter = ramp(f, at(b, 'enter')-48, 68);
 
-  // Left · 3D Perspective Five-Layer Architectural Tower mirroring the 6 Part 1 acts.
-  const yaw = mix(-.76, -.44, lin(f, 0, b.row.frames));
-  const cam = makeCam3D({yaw, pitch:.34, dist:6.7, cx:410, cy:560, scale:860, target:[0, 0, 1.15]});
-  drawGrid3D(g, cam, {
-    xRange:[-1.5, 1.5], yRange:[-1.5, 1.5], z:0, stepX:.5, stepY:.5,
-    color:P.blue, borderColor:P.cyan, a:.26*intro, borderAlpha:.72*intro,
-  });
+  // Gentle camera zoom into the bottom MSA2 layer as we transition naturally into attention.
+  if (enter > 0) g.camera(1+.13*enter, 0, 0, [960, layerY(0)+LH_LAYER/2]);
 
-  // Left title header above the 3D architectural stack.
-  ink(g, 'Part 1 · 上集全景路线', 130, 146, 44, on(b, 'part1'), P.white, 'left');
-  ink(g, 'Sections 1–5 · 技术报告第 1 至第 5 章（78 Pages）', 130, 202, 24, on(b, 'sections'), P.gloss, 'left');
-  const ruleW = 360*on(b, 'report', 44);
-  g.line([130, 232, 130+ruleW, 232], P.gold, 2.2, on(b, 'report'), false, true, false, 10);
+  // Clean centered architectural heading floating on pure black (ZERO "Act N" or "7 Acts").
+  ink(g, 'MiniMax-M4 Full-Stack Architecture', 960, 102, 32, on(b, 'part1')*(1-.65*enter), P.white);
+  ink(g, '底层全栈协同架构 · Sections 1–5', 960, 140, 21, on(b, 'sections')*(1-.65*enter), P.gloss);
 
-  // Render the 6 3D glowing translucent slabs + right-hand architectural plaques + Bézier tethers.
-  STEPS.forEach(([cue, en, zh, c1, c2], i) => {
-    const a = ramp(f, at(b, cue)+(i === 5 ? 36 : 0), 28);
-    const z = .18+i*.34;
-    const hw = 1.08-.05*i, hd = .86-.04*i;
-    const p00 = proj(cam, [-hw, -hd, z]), p10 = proj(cam, [hw, -hd, z]);
-    const p11 = proj(cam, [hw, hd, z]), p01 = proj(cam, [-hw, hd, z]);
-    g.poly([p00, p10, p11, p01], {
-      fill:P.blue,
-      fill2:P.bg,
-      line:P.axis,
-      st:1,
-      a:.34*(1-a)*intro,
-      fillAlpha:.1,
-    });
-    if (a > .005) {
-      g.poly([p00, p10, p11, p01], {
-        fill:c1,
-        fill2:P.bg,
-        line:c1,
-        st:2,
-        a:a*intro,
-        fillAlpha:.36,
-        glow:10*a,
-      });
+  // Render the 5 vertical architectural cross-section layers (bottom = MSA2, top = Serving & 1M).
+  STACK.forEach(([cue, en, zh, color], i) => {
+    const a = ramp(f, at(b, cue), 30);
+    const y = layerY(i);
+    // Spotlight dimming on 'enter': bottom MSA2 layer stays at 1.0, upper 4 layers gracefully dim to 0.24!
+    const dim = i === 0 ? 1 : mix(1, .24, enter);
+    const slotA = ramp(f, 8+10*i, 24)*(1-a)*dim;
+    if (slotA > .005) {
+      g.rect([LX0, y, LW, LH_LAYER], P.axis, 1.2, .45*slotA, true, true);
     }
 
-    // Right-hand plaque & glowing Bézier tether from the 3D slab's right corner.
-    const x = stepX(i), y = stepY(i);
     if (a > .005) {
-      const anchor = proj(cam, [hw, 0, z]);
-      g.bezier(anchor, [mix(anchor[0], x, .45), anchor[1]], [mix(anchor[0], x, .6), y+SH/2], [x-8, y+SH/2], c1, {
-        st:1.8, a:.72*a, t:a, glow:6,
+      const layerA = a*dim;
+      // Flat matte cross-section slab + solid left color key bar (zero glass sheen, zero glow).
+      matteBar(g, [LX0, y, LW, LH_LAYER], color, layerA, {
+        line:color, st:1.6, fillAlpha:i === 0 ? mix(.18, .30, enter) : .16, main:true,
       });
-    }
-    g.rect([x, y, SW, SH], P.axis, 1.4, ramp(f, 4+10*i, 28)*(1-a), true, true);
-    if (a > .005) {
-      g.glass([x, y, SW, SH], c1, .46*a, 10*a);
-      g.gradRect([x, y, 8, SH], c1, c2, {a:.95*a, line:c1, st:0});
-      ink(g, en, x+24, y+28, 22, a, P.white, 'left');
-      ink(g, zh, x+24, y+61, 20, a, P.gloss, 'left');
+      matteBar(g, [LX0, y, 16, LH_LAYER], color, layerA, {
+        line:P.white, st:0, fillAlpha:.92, main:false,
+      });
+      ink(g, en, LX0+44, y+LH_LAYER/2, 26, layerA, P.white, 'left');
+      ink(g, zh, LX0+LW-32, y+LH_LAYER/2, 21, layerA, P.gloss, 'right');
+
+      // Subtle vertical causal connectors linking consecutive layers upward.
+      if (i > 0) {
+        const yBelow = layerY(i-1);
+        g.line([960, yBelow-3, 960, y+LH_LAYER+3], P.axis, 1.4, .6*layerA, true);
+      }
     }
   });
 
-  // Top dashed purple Part 2 portal floating above Act 7.
-  const gate = on(b, 'part2');
-  if (gate > .005) {
-    const zTop = .18+6*.34;
-    const ring:Vec3[] = [[-.76, -.6, zTop], [.76, -.6, zTop], [.76, .6, zTop], [-.76, .6, zTop], [-.76, -.6, zTop]];
-    drawCurve3D(g, cam, ring, P.purple, {st:2.2, a:.9*gate, dashed:true, glow:10});
-    const gx = stepX(5), gy = stepY(6);
-    g.glass([gx, gy, SW, SH], P.purple, .32*gate, 10*gate);
-    g.rect([gx, gy, SW, SH], P.purple, 2, gate, true, true);
-    ink(g, 'Part 2 · 下集预告', gx+24, gy+28, 22, gate, P.purple, 'left');
-    ink(g, 'MSynth · 28 Experts · MOPD · Forge', gx+24, gy+61, 20, gate, P.white, 'left');
+  // Thin 1.5px yellow SurroundingRectangle gently spotlighting the bottom MSA2 layer on 'enter'.
+  if (enter > .005) {
+    surround(g, [LX0-10, layerY(0)-8, LW+20, LH_LAYER+16], P.gold, enter, 1.5);
+  }
+
+  // Quiet purple dashed horizon above the stack hinting at RL Scaling ahead (zero "Act" text).
+  const p2 = on(b, 'part2')*(1-.75*enter);
+  if (p2 > .005) {
+    const yTopLine = layerY(4)-42;
+    g.line([LX0+120, yTopLine, LX0+LW-120, yTopLine], P.purple, 1.6, p2, false, false, true);
+    ink(g, 'RL Scaling · 28 Specialists & MOPD', 960, yTopLine-22, 21, p2, P.purple);
   }
 }

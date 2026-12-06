@@ -1,344 +1,407 @@
-// Act 6.4–6.6: MFlashKV two-tier HBM/SSD hierarchy (Fig 11), Eq 6 early-fetch dedup & 4 KiB slots, GPU-driven async I/O.
+// Pure 3B1B matte scenes for §3.3.2 MFlashKV SSD Offloading (Fig 11, Scenes 4–6).
 import {
-  P, at, bez, cell, check, clamp, cross, hCtl, hPath, heading, ink, intervals, mix, mono,
-  off, on, ramp, sCtl, sPath, stream, tex, texW, type Draw, type XY,
+  P, at, bead, braceH, check, clamp, cross, cycle, dimTo, hPath, ink, matte, mix, mono, off, on,
+  sPath, stream, surround, tex, trace, type Draw, type XY,
 } from './kit';
 
-// ── 6.4 ─────────────────────────────────────────────────────────────────────
+// ── 6.4 mflashkv_ssd_hierarchy_fig11 ─────────────────────────────────────────
 export const hierarchy:Draw = (g, b) => {
   const f = b.frame;
-  const intro = clamp(f/18);
-  heading(g, 'MFlashKV · Two-Tier Memory Hierarchy (Fig 11)', '模型与存储联合设计 · 热态贴身计算，冷历史直落 SSD', intro);
+  const intro = clamp(f/22);
 
-  const pressure = on(b, 'pressure', 36);
-  const spill = on(b, 'overflow', 72);
-  const tier = on(b, 'tier', 72);
-  const cold = on(b, 'cold', 86);
-  const ssd = on(b, 'ssd', 56);
-  const hot = on(b, 'hot', 36);
-  const idx = on(b, 'index', 34);
-  const pin = on(b, 'pin', 34);
-  const cache = on(b, 'cache', 34);
-  const scale = on(b, 'scale', 36);
+  const pressOn = on(b, 'pressure', 36);
+  const overOn = on(b, 'overflow', 38);
+  const tierOn = on(b, 'tier', 44);
+  const coldOn = on(b, 'cold', 44);
+  const ssdOn = on(b, 'ssd', 40);
+  const hotOn = on(b, 'hot', 36);
+  const idxOn = on(b, 'index', 34);
+  const pinOn = on(b, 'pin', 34);
+  const cacheOn = on(b, 'cache', 34);
+  const scaleOn = on(b, 'scale', 42);
 
-  // Top compute proximity rail.
-  const HX = 340, HY = 186, HW = 1240, HH = 220;
-  g.gradRect([560, 146, 800, 14], P.cyan, P.lightCyan, {a:.55*intro, line:P.white, st:0, glow:8*intro});
-  ink(g, 'Compute Cores · 算力核心', 1384, 152, 20, intro, P.lightCyan, 'left');
+  // Quiet top concept + faint empirical citation (no box, no pill).
+  ink(g, 'MFlashKV  ·  Model–Storage Co-Design', 960, 92, 34, Math.max(intro*.5, tierOn), P.white);
+  ink(g, 'Fig 11 · §3.3.2', 1760, 82, 18, .40*Math.max(intro*.4, tierOn), P.gloss, 'right', 'source');
 
-  // Top Tier: Accelerator HBM frame.
-  const hbmA = Math.max(intro*.65, pressure);
-  g.rect([HX, HY, HW, HH], P.cyan, 2.4, hbmA, true, false, 12*hot);
-  ink(g, 'Accelerator HBM · 加速卡高带宽显存', HX+24, HY+30, 26, hbmA, P.lightCyan, 'left');
+  // ── UPPER TIER: Compact Accelerator HBM Slab (x=540..1380, y=190..310) ──
+  const HX = 540, HY = 194, HW = 840, HH = 112;
+  const hbmA = Math.max(intro*.6, pressOn);
+  ink(g, 'Accelerator HBM', HX-26, HY+HH/2-14, 24, hbmA, P.cyan, 'right', 'anchor', 700);
+  ink(g, '紧俏高带宽显存', HX-26, HY+HH/2+20, 20, hbmA*.8, P.gloss, 'right');
 
-  // Overflowing multi-turn KV blocks before MFlashKV disaggregates cold history to SSD.
-  if (spill > 0) {
-    const outA = spill*(1-cold);
-    if (outA > .005) {
-      for (let i = 0; i < 11; i++) {
-        const bx = HX+28+i*122;
-        const overflow = i >= 9;
-        const by = mix(HY+92, 624+(i%2)*44, cold);
-        g.gradRect([bx, by, 102, 56], overflow ? P.coral : P.blue, overflow ? P.orange : P.cyan,
-          {a:.88*outA, line:overflow ? P.coral : P.white, st:1.4, glow:overflow ? 10*outA : 0});
+  // Early overflow state: cold KV blocks crowd past HBM right edge before MFlashKV offloads them!
+  const spillA = pressOn*(1-tierOn);
+  if (spillA > .005) {
+    const numBlocks = 11;
+    const bw = 92;
+    for (let i = 0; i < numBlocks; i++) {
+      const bx = HX+12+i*(bw+6);
+      const isSpill = bx+bw > HX+HW;
+      const colFill = isSpill ? P.coral : P.blue;
+      const ba = spillA*clamp((pressOn*1.3)-i*.08)*(isSpill ? overOn : 1);
+      matte(g, [bx, HY+16, bw, HH-32], colFill, ba, {fillAlpha:.80, main:true});
+    }
+    if (overOn > .05) {
+      g.line([HX+HW, HY-18, HX+HW, HY+HH+22], P.coral, 2.5, overOn*spillA, false, false, true);
+      ink(g, 'HBM Capacity Overflow · 显存溢出', HX+HW+20, HY-26, 22, overOn*spillA, P.coral, 'left');
+    }
+  }
+
+  // Crisp HBM outer boundary.
+  surround(g, [HX, HY, HW, HH], P.cyan, hbmA, {st:2, main:true});
+
+  // Three compact hot structures inside HBM once MFlashKV engages.
+  if (tierOn > .005) {
+    const settle = on(b, 'scale', 48);
+    const wIdx = 220, wPin = 270, wCache = HW-wIdx-wPin-24;
+    const x0 = HX+6, x1 = x0+wIdx+6, x2 = x1+wPin+6;
+    const by = HY+10, bh = HH-20;
+
+    // Spotlight dimming across the 3 hot tiers, settling cleanly together at `scale`.
+    const fIdx = Math.max(idxOn*(1-pinOn*.65), settle);
+    const fPin = Math.max(pinOn*(1-cacheOn*.65), settle);
+    const fCache = Math.max(cacheOn, settle);
+
+    const aIdx = tierOn*dimTo(fIdx, .30);
+    const aPin = tierOn*dimTo(fPin, .30);
+    const aCache = tierOn*dimTo(fCache, .30);
+
+    matte(g, [x0, by, wIdx, bh], P.gold, aIdx, {fillAlpha:.86, main:true});
+    ink(g, '4× Indices', x0+wIdx/2, by+bh/2-12, 22, aIdx, P.bg, 'center', 'anchor', 700);
+    ink(g, '压缩 4× 索引', x0+wIdx/2, by+bh/2+18, 20, aIdx, P.bg);
+
+    matte(g, [x1, by, wPin, bh], P.cyan, aPin, {fillAlpha:.84, main:true});
+    ink(g, 'Sink + Local', x1+wPin/2, by+bh/2-12, 22, aPin, P.bg, 'center', 'anchor', 700);
+    ink(g, '常驻首块与局部块', x1+wPin/2, by+bh/2+18, 20, aPin, P.bg);
+
+    matte(g, [x2, by, wCache, bh], P.blue, aCache, {fillAlpha:.84, main:true});
+    ink(g, 'Hot KV Cache', x2+wCache/2, by+bh/2-12, 22, aCache, P.white, 'center', 'anchor', 700);
+    ink(g, '热点历史缓存', x2+wCache/2, by+bh/2+18, 20, aCache, P.white);
+
+    // Top curly brace summarizing HBM working set.
+    braceH(g, HX, HX+HW, HY-10, -1, P.cyan, hotOn);
+    ink(g, 'Compact Hot Working State · 仅驻三样热态', 960, HY-44, 22, hotOn, P.lightCyan);
+  }
+
+  // ── VERTICAL ASYNC PREFETCH & OFFLOAD LANES (y=310..560) ──
+  const SY = 556, SH = 188, SX = 230, SW = 1460;
+  if (coldOn > .005) {
+    const laneXs = [640, 820, 1020, 1200, 1320];
+    // Subtle matte flow ribbon connecting SSD expanse up into HBM Hot KV Cache.
+    g.zoomRibbon([SX+120, SX+SW-120, SY-4], [HX+HW-340, HX+HW-16, HY+HH+4], P.green,
+      {line:P.green, st:1.2, a:.75*Math.max(coldOn, ssdOn), fillAlpha:.12, t:Math.max(coldOn, ssdOn), main:true});
+
+    laneXs.forEach((lx, i) => {
+      const topX = mix(HX+510, HX+HW-44, i/(laneXs.length-1));
+      const botX = mix(SX+240, SX+SW-240, i/(laneXs.length-1));
+      const upPath = sPath([botX, SY-6], [topX, HY+HH+8], 24);
+      g.path(trace(upPath, ssdOn), P.green, 1.5, .45*ssdOn);
+      // Lively matte prefetch beads gliding UP from SSD into HBM just before attention fires!
+      if (ssdOn > .1) {
+        stream(g, f, at(b, 'ssd')+i*14, upPath, 76, 2, P.green, ssdOn, 5.2);
       }
-      ink(g, 'HBM Overflow · 多回合历史爆仓', HX+HW-16, HY+30, 24, outA, P.coral, 'right');
+    });
+    ink(g, 'Async 4 KiB Prefetch · 异步预取', 1520, 428, 22, Math.max(ssdOn*.7, scaleOn), P.green);
+    ink(g, '2-Layer Lookahead · 零延迟损耗', 1520, 462, 20, scaleOn, P.gloss);
+  }
+
+  // ── LOWER TIER: Vast Local / Remote SSD Pool (x=230..1690, y=556..744) ──
+  if (coldOn > .005) {
+    const cols = 12, rows = 3, pad = 10;
+    const cw = (SW-pad*(cols+1))/cols;
+    const ch = (SH-pad*(rows+1))/rows;
+    const ssdA = Math.max(coldOn*.75, ssdOn);
+
+    surround(g, [SX, SY, SW, SH], P.green, ssdA, {st:2, main:true});
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const bx = SX+pad+c*(cw+pad);
+        const by = SY+pad+r*(ch+pad);
+        const reveal = clamp(coldOn*1.4-(c*.04+r*.08));
+        // Subtle wave of active cold-block fetches across the SSD pool.
+        const activePulse = .5+.5*Math.sin(f*.05+c*.7+r*1.9);
+        const isFetched = (c+r*5)%7 === 0 && ssdOn > .2;
+        matte(g, [bx, by, cw, ch], P.green, ssdA*reveal,
+          {fillAlpha:isFetched ? mix(.26, .74, activePulse*ssdOn) : .22+.10*activePulse, line:P.green, st:1, main:true});
+      }
     }
-  }
 
-  // Three compact hot working states inside HBM.
-  const hotSlots = [
-    {x:HX+26, w:376, c1:P.cyan, c2:P.lightCyan, en:'4× Compressed Indices', zh:'4× 压缩活跃索引', a:idx},
-    {x:HX+432, w:376, c1:P.gold, c2:P.orange, en:'Pinned Sink & Local', zh:'常驻首块与局部块', a:pin},
-    {x:HX+838, w:376, c1:P.green, c2:P.cyan, en:'Hot Historical KV Cache', zh:'热点历史 KV 缓存', a:cache},
-  ] as const;
-  hotSlots.forEach(({x, w, c1, c2, en, zh, a}) => {
-    if (a <= 0) return;
-    intervals(g, [x, HY+66, w, 46], 6, a, {c1, c2, hi1:c1, hi2:c2, base:.38, lit:i => i < 4 ? .92 : .35, glow:8});
-    ink(g, en, x+w/2, HY+138, 22, a, P.white);
-    ink(g, zh, x+w/2, HY+184, 20, a, c1);
-  });
-
-  // Sweeping Part-3 S-zoomRibbon opening from compact HBM into vast SSD pool.
-  if (tier > 0) {
-    g.zoomRibbon([HX+20, HX+HW-20, HY+HH+2], [140, 1780, 520], P.green,
-      {fill2:P.cyan, line:P.green, st:2, a:.85*tier, fillAlpha:.16, t:tier, glow:10*tier});
-    // Animated hot/cold paging streams inside the funnel.
-    for (let k = 0; k < 4; k++) {
-      const p0:XY = [HX+240+k*260, HY+HH+4];
-      const p1:XY = [280+k*440, 518];
-      const lane = sPath(p0, p1, 24);
-      g.path(lane, P.cyan, 1.4, .32*tier, false, true);
-      stream(g, f, at(b, 'tier')+k*16, k%2 ? [...lane].reverse() : lane, 82, 2, k%2 ? P.cyan : P.green, tier, 5);
-    }
-    ink(g, 'Hot Working Set in HBM · 高频热态贴近计算', 960, 462, 26, hot, P.lightCyan);
-  }
-
-  // Bottom Tier: Vast Local / Remote SSD Pool.
-  const SX = 140, SY = 522, SW = 1640, SH = 248;
-  if (cold > 0) {
-    g.rect([SX, SY, SW, SH], P.green, 2.4, cold, true, false, 10*ssd);
-    ink(g, 'Local / Remote SSD Pool · 本地与远端固态硬盘池', SX+28, SY+34, 28, Math.max(cold*.7, ssd), P.green, 'left');
-    // Three deep rows of cold multi-turn session KV histories.
-    for (let r = 0; r < 3; r++) {
-      const rowA = ramp(f, at(b, 'cold')+r*18, 50);
-      intervals(g, [SX+28, SY+68+r*54, SW-56, 38], 24, rowA, {
-        c1:P.blue, c2:P.green, hi1:P.green, hi2:P.cyan, base:.32,
-        lit:i => ((i+r*5)%7 === 0 ? .82*ssd : .2*ssd), glow:6,
-      });
-    }
-  }
-
-  // Bottom takeaways.
-  if (ssd > 0) {
-    ink(g, 'Complete Multi-Turn Histories on SSD · 完整冷历史直落 SSD', 140, 824, 24, ssd, P.green, 'left');
-  }
-  if (scale > 0) {
-    check(g, 1140, 824, 22, P.lightCyan, scale);
-    ink(g, 'Concurrency Decoupled from HBM · 并发突破 HBM 上限', 1170, 824, 24, scale, P.lightCyan, 'left');
+    ink(g, 'Local / Remote SSD Pool · 本地与远端 SSD 池', 960, SY+SH+36, 26, ssdA, P.green, 'center', 'anchor', 700);
+    ink(g, 'Complete Multi-Turn Cold Histories  ·  Up to 372 TB  ·  突破 HBM 并发上限', 960, SY+SH+72, 22,
+      Math.max(ssdA*.55, scaleOn), P.gloss);
   }
 };
 
-// ── 6.5 ─────────────────────────────────────────────────────────────────────
+// ── 6.5 mflashkv_early_fetch_dedup_4kib ──────────────────────────────────────
 export const planner:Draw = (g, b) => {
   const f = b.frame;
-  const intro = clamp(f/18);
-  heading(g, 'MFlashKV · Early-Fetch Dedup & 4 KiB Slots', '基于 Eq 6 提前两层去重规划与统一 4 KiB 受保护槽位', intro);
+  const intro = clamp(f/22);
 
-  const look = on(b, 'look', 34);
-  const eq = on(b, 'eq', 36);
-  const ids = on(b, 'ids', 34);
-  const dedup = on(b, 'dedup', 66);
-  const hit = on(b, 'hit', 36);
-  const reserve = on(b, 'reserve', 44);
-  const page = on(b, 'page', 42);
-  const warm = on(b, 'warm', 36);
-  const late = on(b, 'late', 32);
-  const wait = on(b, 'wait', 32);
-  const exact = on(b, 'exact', 32);
+  const lookOn = on(b, 'look', 32);
+  const eqOn = on(b, 'eq', 34);
+  const idsOn = on(b, 'ids', 36);
+  const dedupT = on(b, 'dedup', 54);
+  const hitOn = on(b, 'hit', 42);
+  const resOn = on(b, 'reserve', 46);
+  const pageOn = on(b, 'page', 40);
+  const warmOn = on(b, 'warm', 38);
+  const lateOn = on(b, 'late', 38);
+  const waitOn = on(b, 'wait', 36);
+  const exactOn = on(b, 'exact', 32);
 
-  // Top 2-layer lookahead arc rail: Layer n-2 -> Layer n-1 -> Layer n.
-  const RY = 172, X_L0 = 260, X_L1 = 960, X_L2 = 1660;
-  g.line([160, RY, 1760, RY], P.axis, 2, intro, false, true);
-  [[X_L0, 'n - 2', P.gold], [X_L1, 'n - 1', P.gloss], [X_L2, 'n', P.cyan]].forEach(([x, lx, c]) => {
-    g.dot(x as number, RY, 8, c as string, intro, true, 8*look);
-    tex(g, `\\text{Layer } ${lx}`, x as number, RY+30, 24, {a:intro, color:c as string});
-  });
-  if (look > 0) {
-    g.bezier([X_L0+10, RY-8], [X_L0+360, 128], [X_L2-360, 128], [X_L2-10, RY-8], P.gold,
-      {st:3, a:look, t:look, arrow:true, glow:10*look, main:true});
-    ink(g, 'Eq 6 · 2-Layer Lookahead · 两层前瞻选块', 1760, 96, 24, Math.max(look*.6, eq), P.gold, 'right');
-  }
+  // Floating centered LaTeX lookahead equation at top (zero header bar).
+  const topTex = `\\text{Layer } n-2 \\;\\xrightarrow{\\text{Eq (6) Lookahead}}\\; \\text{Layer } n`;
+  tex(g, topTex, 960, 108, 34, {a:1, write:Math.max(intro*.01, lookOn)});
+  ink(g, '两层前瞻选块规划器', 960, 160, 22, eqOn, P.gloss);
 
-  // Left: Multi-query selected block IDs flowing through deduplication S-lanes.
-  const Q_YS = [302, 396, 490, 584];
-  const Q_IDS = ['12', '27', '12', '41'];
-  const TARGET_Y = [334, 450, 334, 566]; // both 12s merge into row 0 (HBM Hit), 27->row 1, 41->row 2
-  const QX0 = 156, QX1 = 560;
+  // Horizontal transformation flow directly on pure black:
+  // Col 1 (x=210): Raw Multi-Query Block IDs
+  // Col 2 (x=640): Deduplicated Unique IDs
+  // Col 3 (x=1040): HBM Cache Hit / Miss Resolver
+  // Col 4 (x=1440): Protected 4 KiB HBM Slots (for Misses only)
+  const rawIds = [
+    {id:'#14', y:260, uniq:1, col:P.cyan},
+    {id:'#07', y:330, uniq:0, col:P.cyan},
+    {id:'#14', y:400, uniq:1, col:P.cyan},
+    {id:'#29', y:470, uniq:2, col:P.gold},
+    {id:'#07', y:540, uniq:0, col:P.cyan},
+    {id:'#42', y:610, uniq:3, col:P.gold},
+  ];
+  const uniqY = [290, 385, 480, 575];
+  const uniqLabels = ['#07', '#14', '#29', '#42'];
+  const isHit = [true, true, false, false];
 
-  ink(g, 'Multi-Query IDs · 多查询选块', QX0+72, 254, 22, Math.max(intro*.4, ids), P.gloss);
-  ink(g, 'Deduplicate & Resolve · 去重判命中', QX1+72, 254, 22, Math.max(intro*.25, dedup), P.lightCyan);
+  const col1X = 240, col2X = 630, col3X = 1010, col4X = 1430;
+  const tw = 112, th = 48;
 
-  Q_IDS.forEach((val, i) => {
-    const isHit = val === '12';
-    const qA = Math.max(intro*.35, ids);
-    const y0 = Q_YS[i], y1 = TARGET_Y[i];
-    // Source ID chip.
-    cell(g, [QX0, y0-24, 144, 48], isHit ? P.blue : P.purple, isHit ? P.cyan : P.magenta, '', qA, {glow:4*qA});
-    mono(g, `Blk ${val}`, QX0+72, y0, 22, qA, P.bg);
+  // Stage 1: Raw Query IDs.
+  const aIds = Math.max(intro*.45, idsOn);
+  ink(g, 'Query Selections', col1X+tw/2, 214, 22, aIds, P.white);
+  rawIds.forEach((r, idx) => {
+    const ra = aIds*clamp(aIds*1.5-idx*.10)*dimTo(1-dedupT*.45, .42);
+    matte(g, [col1X, r.y-th/2, tw, th], P.blue, ra, {fillAlpha:.78, main:true});
+    mono(g, r.id, col1X+tw/2, r.y, 22, ra, P.white);
 
-    // S-curve merge lane into deduplicated column.
-    if (dedup > 0) {
-      const [p0, c1, c2, p1] = hCtl([QX0+146, y0], [QX1, y1]);
-      const colLane = isHit ? P.green : P.gold;
-      g.bezier(p0, c1, c2, p1, colLane, {st:2.6, a:.85*dedup, t:dedup, arrow:i !== 2, glow:8*dedup});
-      const lanePts = hPath([QX0+146, y0], [QX1, y1], 24);
-      stream(g, f, at(b, 'dedup')+i*14, lanePts, 70, 2, colLane, dedup, 5);
+    // Smooth S-curve merging duplicate IDs into unique column!
+    if (dedupT > .005) {
+      const p = hPath([col1X+tw+4, r.y], [col2X-6, uniqY[r.uniq]], 24);
+      g.path(trace(p, dedupT), P.lightCyan, 1.8, .70*dedupT);
+      if (dedupT < .95) bead(g, p, dedupT, P.cyan, dedupT, 5);
     }
   });
 
-  // Deduplicated unique block nodes (3 distinct IDs: 12 Hit, 27 Miss, 41 Miss).
-  if (dedup > 0) {
-    // 12 -> HBM Hit
-    const hA = Math.max(dedup*.6, hit);
-    cell(g, [QX1+4, TARGET_Y[0]-26, 144, 52], P.green, P.cyan, '', hA, {glow:10*hit});
-    mono(g, 'Blk 12', QX1+76, TARGET_Y[0], 22, hA, P.bg);
-    if (hit > 0) {
-      check(g, QX1+184, TARGET_Y[0], 20, P.green, hit);
-      ink(g, 'HBM Hit · 缓存命中', QX1+212, TARGET_Y[0], 22, hit, P.green, 'left');
-    }
-    // 27 & 41 -> Distinct Misses routed to Protected HBM Slots.
-    [[TARGET_Y[1], '27', 0], [TARGET_Y[3], '41', 1]].forEach(([ty, val, idxMiss]) => {
-      const y = ty as number;
-      cell(g, [QX1+4, y-26, 144, 52], P.gold, P.orange, '', dedup, {glow:8*reserve});
-      mono(g, `Blk ${val}`, QX1+76, y, 22, dedup, P.bg);
-      if (reserve > 0) {
-        const destY = 396+(idxMiss as number)*116;
-        const [p0, c1, c2, p1] = hCtl([QX1+150, y], [1110, destY]);
-        g.bezier(p0, c1, c2, p1, P.gold, {st:3, a:reserve, t:reserve, arrow:true, glow:10*reserve, main:true});
-        const lane = hPath([QX1+150, y], [1110, destY], 24);
-        stream(g, f, at(b, 'reserve')+(idxMiss as number)*20, lane, 66, 2, P.gold, reserve, 5.5);
+  // Stage 2: Deduplicated Unique IDs.
+  if (dedupT > .005) {
+    ink(g, 'Deduplicate · 去重', col2X+tw/2, 214, 22, dedupT, P.lightCyan);
+    uniqLabels.forEach((lbl, j) => {
+      const y = uniqY[j];
+      const a = dedupT*dimTo(1-hitOn*.35, .48);
+      matte(g, [col2X, y-th/2, tw, th], P.lightCyan, a, {fillAlpha:.82, main:true});
+      mono(g, lbl, col2X+tw/2, y, 22, a, P.bg);
+
+      if (hitOn > .005) {
+        const p = hPath([col2X+tw+4, y], [col3X-6, y], 20);
+        const c = isHit[j] ? P.cyan : P.gold;
+        g.path(trace(p, hitOn), c, 2, .85*hitOn, false);
       }
     });
-    if (reserve > 0) {
-      ink(g, 'Distinct Misses · 仅缺页分配', QX1+310, 646, 22, reserve, P.gold);
-    }
   }
 
-  // Right: Protected 4 KiB HBM Slot Bank.
-  const SX = 1116, SY = 266, SW = 664, SH = 328;
-  g.rect([SX, SY, SW, SH], P.cyan, 2.2, Math.max(intro*.35, reserve), true, false, 12*reserve);
-  ink(g, 'Protected HBM Slots · 受保护显存槽位', SX+SW/2, SY+34, 26, Math.max(intro*.35, reserve), P.white);
+  // Stage 3: HBM Lookup (Hits short-circuit in Cyan; Misses reserve 4 KiB slots in Gold).
+  if (hitOn > .005) {
+    ink(g, 'HBM Lookup · 查表', col3X+84, 214, 22, hitOn, P.cyan);
+    uniqLabels.forEach((lbl, j) => {
+      const y = uniqY[j];
+      const hit = isHit[j];
+      const boxW = 168;
+      if (hit) {
+        matte(g, [col3X, y-th/2, boxW, th], P.cyan, hitOn, {fillAlpha:.84, main:true});
+        ink(g, `${lbl}  HBM Hit`, col3X+boxW/2, y, 20, hitOn, P.bg, 'center', 'anchor', 700);
+        check(g, col3X+boxW+24, y, 13, P.green, hitOn);
+      } else {
+        matte(g, [col3X, y-th/2, boxW, th], P.orange, hitOn, {fillAlpha:.84, main:true});
+        ink(g, `${lbl}  SSD Miss`, col3X+boxW/2, y, 20, hitOn, P.bg, 'center', 'anchor', 700);
 
-  if (reserve > 0) {
-    ['27', '41'].forEach((val, i) => {
-      const sy = 362+i*116;
-      intervals(g, [SX+36, sy, SW-72, 68], 8, reserve, {
-        c1:P.gold, c2:P.orange, hi1:P.gold, hi2:P.yellow, base:.36, lit:() => .85, glow:10,
-      });
-      mono(g, `Reserved Slot · Blk ${val}`, SX+SW/2, sy+34, 24, reserve, P.bg);
+        // Route misses cleanly to Protected 4 KiB HBM Slots!
+        if (resOn > .005) {
+          const p = hPath([col3X+boxW+6, y], [col4X-8, y], 20);
+          g.path(trace(p, resOn), P.gold, 2.2, resOn);
+          stream(g, f, at(b, 'reserve')+j*16, p, 56, 2, P.gold, resOn, 4.8);
+        }
+      }
     });
   }
 
-  // 4 KiB page zoomRibbon below the slot bank.
-  if (page > 0) {
-    g.zoomRibbon([SX+36, SX+SW-36, SY+SH+2], [1116, 1780, 662], P.gold,
-      {fill2:P.orange, line:P.gold, st:1.8, a:.82*page, fillAlpha:.14, t:page});
-    intervals(g, [1116, 662, 664, 42], 16, page, {c1:P.cyan, c2:P.green, hi1:P.gold, hi2:P.green, base:.42, lit:i => i%4 === 0 ? .9 : .25, glow:8});
-    ink(g, '4 KiB Unified Read & Cache Page · 统一 4 KiB 读写缓存页', 1448, 734, 22, page, P.gold);
+  // Stage 4: Protected 4 KiB Page-Aligned HBM Slots.
+  if (resOn > .005) {
+    const slotW = 240, slotH = 56;
+    ink(g, 'Protected HBM Slots', col4X+slotW/2, 424, 22, resOn, P.gold, 'center', 'anchor', 700);
+    [2, 3].forEach((j, k) => {
+      const y = uniqY[j];
+      matte(g, [col4X, y-slotH/2, slotW, slotH], P.green, resOn, {fillAlpha:.82, main:true});
+      surround(g, [col4X-5, y-slotH/2-5, slotW+10, slotH+10], P.gold, Math.max(resOn*.4, pageOn), {st:1.8});
+      ink(g, `${uniqLabels[j]} · 4 KiB Page`, col4X+slotW/2, y, 22, resOn, P.bg, 'center', 'anchor', 700);
+      if (k === 1 && pageOn > .005) {
+        braceH(g, col4X, col4X+slotW, y+slotH/2+14, 1, P.gold, pageOn);
+        ink(g, 'Unified 4 KiB Unit · 统一 4 KiB 页', col4X+slotW/2, y+slotH/2+48, 20, pageOn, P.gold);
+      }
+    });
   }
 
-  // Bottom guarantees: Prefill warms decode cache + Late read safely waits (exact accuracy).
-  if (warm > 0) {
-    g.dot(168, 816, 7, P.green, warm, false, 8*warm);
-    ink(g, 'Prefill Warms Decode Cache · 预填充预热解码缓存', 190, 816, 24, warm, P.green, 'left');
+  // Bottom companion mechanisms floating cleanly without cards (y=730..820).
+  g.line([240, 706, 1680, 706], P.axis, 1, .28*Math.max(warmOn, lateOn));
+  if (warmOn > .005) {
+    const wx = 260, wy = 768;
+    matte(g, [wx, wy-22, 168, 44], P.purple, warmOn, {fillAlpha:.80, main:true});
+    ink(g, 'Prefill', wx+84, wy, 20, warmOn, P.white);
+    g.line([wx+176, wy, wx+276, wy], P.cyan, 2.2, warmOn, true);
+    matte(g, [wx+284, wy-22, 210, 44], P.blue, warmOn, {fillAlpha:.80, main:true});
+    ink(g, 'Warm Decode Cache', wx+389, wy, 20, warmOn, P.white);
+    ink(g, '预填充预热解码缓存', wx+245, wy+46, 20, warmOn*.85, P.gloss);
   }
-  if (late > 0) {
-    ink(g, 'Late Read →', 990, 816, 24, late, P.gloss, 'left');
-  }
-  if (wait > 0) {
-    ink(g, 'Safe Wait · 安全等待', 1170, 816, 24, wait, P.gold, 'left');
-  }
-  if (exact > 0) {
-    check(g, 1466, 816, 22, P.green, exact);
-    ink(g, 'Exact Selection · 选块无损', 1496, 816, 24, exact, P.green, 'left');
+  if (lateOn > .005) {
+    const lx = 1020, ly = 768;
+    matte(g, [lx, ly-22, 186, 44], P.orange, lateOn, {fillAlpha:.80, main:true});
+    ink(g, 'Late SSD Read', lx+93, ly, 20, lateOn, P.bg);
+    g.line([lx+194, ly, lx+294, ly], P.gold, 2.2, waitOn, true);
+    matte(g, [lx+302, ly-22, 236, 44], P.green, Math.max(lateOn*.4, waitOn), {fillAlpha:.84, main:true});
+    ink(g, 'Safe Wait · Exact', lx+420, ly, 20, Math.max(lateOn*.4, waitOn), P.bg, 'center', 'anchor', 700);
+    check(g, lx+562, ly, 15, P.green, exactOn);
+    ink(g, '只等不改选块 · 数学无损', lx+278, ly+46, 20, Math.max(waitOn*.6, exactOn), P.green);
   }
 };
 
-// ── 6.6 ─────────────────────────────────────────────────────────────────────
+// ── 6.6 mflashkv_gpu_driven_async_io ─────────────────────────────────────────
 export const asyncIO:Draw = (g, b) => {
   const f = b.frame;
-  const intro = clamp(f/18);
-  heading(g, 'MFlashKV · GPU-Driven Async I/O (Fig 11)', '四轨并行异步存储引擎 · 提交核发读即退、完成核验明可见', intro);
+  const intro = clamp(f/22);
 
-  const gpu = on(b, 'gpu', 34);
-  const cpu = on(b, 'cpu', 32)*off(b, 'split', 34);
-  const poll = on(b, 'poll', 32)*off(b, 'split', 34);
-  const split = on(b, 'split', 36);
-  const idx = on(b, 'idx', 36);
-  const submit = on(b, 'submit', 34);
-  const read = on(b, 'read', 92);
-  const exit = on(b, 'exit', 34);
-  const model = on(b, 'model', 72);
-  const attn = on(b, 'attn', 38);
-  const complete = on(b, 'complete', 34);
-  const visible = on(b, 'visible', 34);
-  const zero = on(b, 'zero', 36);
+  const gpuOn = on(b, 'gpu', 32);
+  const cpuOn = on(b, 'cpu', 34);
+  const pollOn = on(b, 'poll', 38);
+  const splitT = on(b, 'split', 52);
+  const idxOn = on(b, 'idx', 34);
+  const subOn = on(b, 'submit', 36);
+  const readOn = on(b, 'read', 44);
+  const exitOn = on(b, 'exit', 34);
+  const modOn = on(b, 'model', 40);
+  const attnOn = on(b, 'attn', 36);
+  const compOn = on(b, 'complete', 36);
+  const visOn = on(b, 'visible', 34);
+  const zeroOn = on(b, 'zero', 34);
 
-  // Four horizontal execution lanes.
-  const X0 = 420, X1 = 1790;
-  const YS = [258, 386, 514, 650];
-  const NAMES = [
-    ['Main Stream · 主计算流', P.white],
-    ['Indexer Stream · 索引流', P.purple],
-    ['I/O Stream · 异步控制流', P.gold],
-    ['Async SSD I/O · 异步盘读', P.green],
-  ] as const;
+  // Quiet top conceptual anchor + subtle citation (zero slide header bar).
+  ink(g, 'GPU-Driven Async I/O  ·  Zero Per-I/O CPU Work', 960, 96, 32, Math.max(intro*.5, gpuOn), P.white);
+  ink(g, 'Fig 11 · §3.3.2', 1760, 82, 18, .40*Math.max(intro*.4, gpuOn), P.gloss, 'right', 'source');
 
-  NAMES.forEach(([label, col], i) => {
-    ink(g, label, X0-26, YS[i], 24, intro, col, 'right');
-    g.line([X0, YS[i], X1, YS[i]], P.axis, 1.8, .65*intro, false, i === 0 || i === 3);
+  // Four crisp horizontal execution tracks directly on pure black.
+  const X0 = 360, X1 = 1710, TW = X1-X0;
+  const ys = [232, 376, 520, 664];
+  const labels = [
+    {en:'Main Stream', zh:'主计算流', c:P.lightCyan},
+    {en:'Indexer Stream', zh:'索引流', c:P.purple},
+    {en:'I/O Stream', zh:'控制流', c:P.gold},
+    {en:'Async SSD I/O', zh:'异步 SSD 读', c:P.green},
+  ];
+  const trackA = Math.max(intro*.55, gpuOn);
+  ys.forEach((y, i) => {
+    g.line([X0, y, X1, y], P.axis, 1.4, .42*trackA, false, i === 0 || i === 3);
+    ink(g, labels[i].en, X0-26, y-12, 22, trackA, labels[i].c, 'right', 'anchor', 700);
+    ink(g, labels[i].zh, X0-26, y+18, 20, trackA*.8, P.gloss, 'right');
   });
 
-  // Old design ghost: CPU per-I/O polling & resident GPU polling kernel (crossed out cleanly before split).
-  if (cpu > 0) {
-    g.rect([770, YS[2]-24, 660, 48], P.coral, 2, cpu, false, true);
-    ink(g, 'Resident Polling Kernel · 常驻轮询核占用算力', 1100, YS[2], 22, cpu, P.coral);
-    ink(g, 'CPU Per-I/O Polling · 两端 CPU 轮询瓶颈', 1100, 742, 26, cpu, P.coral);
-    if (poll > 0) {
-      g.line([770, YS[2]-24, 1430, YS[2]+24], P.coral, 3.5, poll);
-      g.line([770, YS[2]+24, 1430, YS[2]-24], P.coral, 3.5, poll);
-      cross(g, 830, 742, 11, P.coral, poll);
-      cross(g, 1370, 742, 11, P.coral, poll);
+  // Track 1: Main Stream (Attn n-2, MoE n-2, Attn n-1, MoE n-1, Attn n).
+  const BH = 64;
+  const mainBlocks = [
+    {x:X0+16, w:210, label:'Attn', sub:'n-2', c:P.lightCyan},
+    {x:X0+236, w:210, label:'MoE', sub:'n-2', c:P.purple},
+    {x:X0+462, w:270, label:'Attn', sub:'n-1', c:P.lightCyan},
+    {x:X0+742, w:270, label:'MoE', sub:'n-1', c:P.purple},
+    {x:X0+1124, w:210, label:'Attn', sub:'n', c:P.lightCyan},
+  ];
+  mainBlocks.forEach((mb, idx) => {
+    const isTarget = idx === 4;
+    const isMid = idx === 2 || idx === 3;
+    const boost = isTarget ? Math.max(.55, attnOn) : isMid ? Math.max(.65, modOn) : .85;
+    const a = trackA*boost;
+    matte(g, [mb.x, ys[0]-BH/2, mb.w, BH], mb.c, a, {fillAlpha:.84, main:true});
+    ink(g, mb.label, mb.x+mb.w/2-24, ys[0], 22, a, mb.c === P.lightCyan ? P.bg : P.white, 'right', 'anchor', 700);
+    tex(g, mb.sub, mb.x+mb.w/2-14, ys[0], 22, {a, color:mb.c === P.lightCyan ? P.bg : P.white, align:'left'});
+  });
+
+  // Track 2: Indexer Stream (Idx n completes at end of Layer n-2).
+  const idxX = X0+240, idxW = 206;
+  const aIdx = Math.max(trackA*.5, idxOn);
+  matte(g, [idxX, ys[1]-BH/2, idxW, BH], P.purple, aIdx, {fillAlpha:.86, main:true});
+  ink(g, 'Idx', idxX+idxW/2-14, ys[1], 22, aIdx, P.white, 'right', 'anchor', 700);
+  tex(g, 'n', idxX+idxW/2-4, ys[1], 24, {a:aIdx, color:P.gold, align:'left'});
+
+  // Crossed-out legacy CPU & Resident Polling antipattern (visible at `cpu`/`poll`, dissolves cleanly at `split`!).
+  const oldPollA = Math.max(cpuOn*.6, pollOn)*(1-splitT);
+  const subX = X0+452, subW = 104;
+  const compX = X0+998, compW = 116;
+  if (oldPollA > .005) {
+    matte(g, [subX, ys[2]-BH/2, compX+compW-subX, BH], P.coral, oldPollA, {fillAlpha:.38, line:P.coral, st:1.8, main:true});
+    ink(g, 'Resident Polling Kernel (Burns Compute) · 常驻轮询占算力', (subX+compX+compW)/2, ys[2], 22, oldPollA, P.coral);
+    cross(g, X0+220, ys[2], 14, P.coral, cpuOn*(1-splitT));
+    ink(g, 'CPU Polling', X0+250, ys[2], 20, cpuOn*(1-splitT), P.coral, 'left');
+  }
+
+  // Track 3 (MFlashKV Split): Two brief kernels — Submit (exits immediately) & Complete (verifies visibility).
+  if (splitT > .005) {
+    const aSub = Math.max(splitT*.55, subOn);
+    const aComp = Math.max(splitT*.45, compOn);
+
+    // Brief Submit kernel right after Idx n!
+    matte(g, [subX, ys[2]-BH/2, subW, BH], P.gold, aSub, {fillAlpha:.90, main:true});
+    ink(g, 'Submit', subX+subW/2, ys[2], 20, aSub, P.bg, 'center', 'anchor', 700);
+    // Vertical dashed trigger from Idx n -> Submit.
+    g.line([idxX+idxW, ys[1]+BH/2+4, subX+10, ys[2]-BH/2-4], P.gold, 2, aSub, true, false, true);
+
+    // Immediate Exit indicator!
+    if (exitOn > .005) {
+      g.bezier([subX+subW, ys[2]-16], [subX+subW+34, ys[2]-58], [subX+subW+72, ys[2]-58], [subX+subW+104, ys[2]-50],
+        P.gold, {st:2, a:exitOn, t:exitOn, arrow:true});
+      ink(g, 'Exits Immediately · 发完即退', subX+subW+116, ys[2]-50, 20, exitOn, P.gold, 'left');
+    }
+
+    // Vast empty idle stretch on I/O Stream proving zero resident polling!
+    ink(g, 'Zero Resident Polling · 零常驻轮询核', (subX+subW+compX)/2, ys[2]+10, 22,
+      Math.max(exitOn*.7, zeroOn), P.gloss);
+
+    // Brief Complete kernel right before Attn n!
+    matte(g, [compX, ys[2]-BH/2, compW, BH], P.green, aComp, {fillAlpha:.90, main:true});
+    ink(g, 'Complete', compX+compW/2, ys[2], 20, aComp, P.bg, 'center', 'anchor', 700);
+    // Vertical dashed trigger from Complete -> Attn n!
+    g.line([compX+compW, ys[2]-BH/2-4, X0+1124, ys[0]+BH/2+4], P.green, 2.2, Math.max(aComp*.6, visOn), true, false, true);
+    if (visOn > .005) {
+      ink(g, 'Visible in HBM', compX+compW/2, ys[2]+52, 20, visOn, P.green);
     }
   }
 
-  // Track 1 · Main Stream: Layer n-2, Attn n-1, MoE n-1, Attn n.
-  const mainA = Math.max(intro*.45, gpu);
-  cell(g, [444, YS[0]-24, 306, 48], P.blue, P.cyan, 'Layer n − 2', mainA, {size:22});
+  // Track 4: Async SSD I/O gliding cleanly under Layer n-1 (Attn n-1 + MoE n-1)!
+  if (readOn > .005) {
+    const ioX = subX+subW-10;
+    const ioW = compX-ioX+10;
+    const growW = ioW*readOn;
+    matte(g, [ioX, ys[3]-BH/2, growW, BH], P.green, readOn, {fillAlpha:.80, main:true});
+    ink(g, 'Async SSD Read (Local / Remote KV)', ioX+growW/2, ys[3], 22, clamp((readOn-.35)/.4), P.bg, 'center', 'anchor', 700);
 
-  if (model > 0) {
-    cell(g, [844, YS[0]-24, 242*model, 48], P.blue, P.cyan, model > .55 ? 'Attn n − 1' : '', model, {size:21});
-    cell(g, [1110, YS[0]-24, 266*model, 48], P.blue, P.cyan, model > .55 ? 'MoE n − 1' : '', model, {size:21});
-  }
-  if (attn > 0) {
-    cell(g, [1476, YS[0]-24, 276, 48], P.cyan, P.green, 'Attn n', attn, {size:24, glow:14*visible});
-  }
+    // Vertical handoff arrows: Submit -> Async SSD Read, Async SSD Read -> Complete.
+    g.line([subX+subW/2, ys[2]+BH/2+4, ioX+18, ys[3]-BH/2-4], P.gold, 2, readOn, true);
+    g.line([ioX+ioW-18, ys[3]-BH/2-4, compX+compW/2, ys[2]+BH/2+4], P.green, 2, compOn, true);
 
-  // Track 2 · Indexer Stream: Idx n completes right at end of Layer n-2.
-  if (idx > 0) {
-    cell(g, [568, YS[1]-24, 182*idx, 48], P.purple, P.magenta, idx > .5 ? 'Idx n' : '', idx, {size:22, labelInk:P.white, glow:8*idx});
-    // Trigger bezier down to Submit kernel on I/O stream.
-    const [p0, c1, c2, p1] = sCtl([750, YS[1]+24], [786, YS[2]-26]);
-    g.bezier(p0, c1, c2, p1, P.purple, {st:2.6, a:idx, t:idx, arrow:true, glow:8*idx});
-  }
-
-  // Track 3 · I/O Stream: Two brief kernels (Submit & Complete), empty zero-polling gap between them!
-  if (submit > 0) {
-    cell(g, [756, YS[2]-24, 80, 48], P.gold, P.orange, 'Sub', submit, {size:20, glow:12*submit});
-    ink(g, 'Submit Load KV', 796, YS[2]-46, 22, Math.max(split*.5, submit), P.gold);
-    // Launch arc down to Async SSD I/O track.
-    const [p0, c1, c2, p1] = sCtl([836, YS[2]+24], [848, YS[3]-24]);
-    g.bezier(p0, c1, c2, p1, P.gold, {st:2.6, a:submit, t:submit, arrow:true, glow:8*submit});
-  }
-  if (exit > 0) {
-    // Clean empty open gap between Submit and Complete proving zero resident polling!
-    g.line([856, YS[2], 1368, YS[2]], P.green, 2, .65*exit, false, false, true);
-    ink(g, 'Exits Immediately · 发读即退（零常驻轮询核）', 1112, YS[2]+48, 22, exit, P.gold);
-  }
-  if (complete > 0) {
-    cell(g, [1380, YS[2]-24, 84, 48], P.green, P.cyan, 'Cmp', complete, {size:20, glow:12*complete});
-    ink(g, 'Complete Load KV', 1422, YS[2]-46, 22, complete, P.green);
-    // Completion arc from Async SSD up to Complete kernel.
-    const [p0, c1, c2, p1] = sCtl([1380, YS[3]-24], [1406, YS[2]+26]);
-    g.bezier(p0, c1, c2, p1, P.green, {st:2.6, a:complete, t:complete, arrow:true, glow:8*complete});
-  }
-  if (visible > 0) {
-    // Visibility handoff straight up to Attn n.
-    const [p0, c1, c2, p1] = sCtl([1464, YS[2]-24], [1476, YS[0]+26]);
-    g.bezier(p0, c1, c2, p1, P.green, {st:3, a:visible, t:visible, arrow:true, glow:12*visible});
-    ink(g, 'Visible · 槽位可见', 1554, YS[1], 22, visible, P.green, 'left');
-  }
-
-  // Track 4 · Async SSD I/O gliding cleanly under Attn n-1 & MoE n-1 + translucent zoomRibbon overlap.
-  if (read > 0) {
-    const rw = 536*read;
-    // Soft vertical ribbon showing SSD read hidden right beneath Attn n-1 & MoE n-1!
-    if (model > .1) {
-      g.zoomRibbon([844, 844+rw, YS[0]+26], [844, 844+rw, YS[3]-24], P.green,
-        {fill2:P.cyan, line:P.green, st:1, a:.55*model*read, fillAlpha:.08, t:1});
+    // Crisp matte data beads gliding smoothly across the Async SSD I/O lane!
+    if (readOn > .5) {
+      const ioPath:XY[] = [[ioX+16, ys[3]+BH/2+14], [ioX+ioW-16, ys[3]+BH/2+14]];
+      g.path(ioPath, P.green, 1.5, .45*readOn);
+      stream(g, f, at(b, 'read')+20, ioPath, 64, 3, P.green, readOn, 4.8);
     }
-    cell(g, [844, YS[3]-22, rw, 44], P.green, P.cyan, read > .5 ? 'Async SSD I/O · KV n' : '', read, {size:22, glow:10*read});
-    const ssdPath:XY[] = [[848, YS[3]], [844+rw-6, YS[3]]];
-    if (rw > 40) stream(g, f, at(b, 'read')+12, ssdPath, 76, 3, P.white, read, 4.5);
-    ink(g, 'Local / Remote SSD Read Hidden Behind 2 Layers · 异步盘读隐藏于两层计算之下', 1112, YS[3]+52, 22, read, P.green);
-  }
 
-  // Bottom zero-overhead confirmation strip.
-  if (zero > 0) {
-    check(g, 460, 814, 22, P.green, zero);
-    ink(g, 'Zero Per-I/O CPU Overhead · 零逐次 CPU 处理', 490, 814, 24, zero, P.green, 'left');
-    check(g, 1180, 814, 22, P.cyan, zero);
-    ink(g, 'Zero Resident Polling · 零常驻轮询核', 1210, 814, 24, zero, P.cyan, 'left');
+    // Quiet bottom brace summarizing hidden latency under Layer n-1 compute.
+    braceH(g, ioX, ioX+ioW, ys[3]+BH/2+26, 1, P.green, Math.max(modOn*.5, zeroOn));
+    ink(g, 'Hidden Under Layer n-1 · Zero Polling · Zero CPU Overhead', (ioX+ioX+ioW)/2, ys[3]+BH/2+66, 22,
+      Math.max(modOn*.4, zeroOn), P.green);
   }
 };

@@ -1,124 +1,146 @@
-// Act 2.8–2.10: Eq 3 128→16→1 multi-head indexer, Eq 4 4× key compression, Eq 5 exp-free scoring & KL alignment.
+// Act 2.8–2.10: Eq 3 128→16→1 multi-head indexer, Eq 4 4× key pooling, Eq 5 exp-free scoring & detached KL alignment.
 import {
-  Clock, Stage, P, at, check, clamp, col, dimTo, hPath, hRibbon, hash, ink, intervals, mix, on,
-  ramp, stream, tex, texW, vAi, vDI, vDR, vHI, vHq, vKI, vKbar, vQhat, type XY,
+  Clock, Stage, P, at, braceH, check, clamp, col, crossBox, dimTo, hPath, hRibbon, hash, ink,
+  matteBox, matteStrip, mix, on, ramp, stream, surroundingRect, tex, texW, vAi, vDI, vDR, vHI,
+  vHq, vKI, vKbar, vQhat, type XY,
 } from './kit';
 
-// ── 2.8 (SCREENSHOT #3: Eq 3 INDEXER) ───────────────────────────────────────
+// ── 2.8 · Eq 3: 128 → 16 → 1 Compressed Multi-Head Indexer ──────────────────
 export function indexHeads(g:Stage, b:Clock) {
-  const f = b.frame, base = clamp(f/18);
-  g.camera(mix(1, 1.02, ramp(f, at(b, 'eq3'), 900)), 0, 0, [960, 500]);
+  const f = b.frame, base = clamp(f/20);
+  g.camera(mix(1, 1.02, ramp(f, at(b, 'eq3'), 950)), 0, 0, [960, 500]);
 
-  // Top hero: Eq 3 colour-linked LaTeX Write.
-  const eqA = on(b, 'eq3', 16);
+  // Top centered floating Eq 3 directly on pure black (ZERO slide header, ZERO accent bar!).
+  const eqA = Math.max(base*.8, on(b, 'eq3', 20));
   const qEq = `[\\,${col(P.purple, 'q^{I}_{(1,i)}')};\\,\\dots;\\,${col(P.purple, 'q^{I}_{(16,i)}')}\\,] = ${col(P.orange, '\\operatorname{RoPE}')}(\\operatorname{Norm}(W^{IQ} x^{I}_{i}))`;
   const kEq = `${col(P.lightCyan, 'k^{I}_{j}')} = ${col(P.orange, '\\operatorname{RoPE}')}(\\operatorname{Norm}(W^{IK} x^{I}_{j}))`;
-  ink(g, 'Eq 3 · Compressed Multi-Head Indexer · 压缩多头索引器', 110, 74, 26, Math.max(base*.85, on(b, 'index', 30)), P.white, 'left');
-  g.data([86, 118, 6, 134], P.purple, Math.max(base*.35, eqA), 10);
-  tex(g, qEq, 110, 146, 38, {align:'left', a:Math.max(base*.0, eqA), write:on(b, 'eq3', 52), glow:8*on(b, 'h16', 30)});
-  tex(g, kEq, 110, 224, 38, {align:'left', a:on(b, 'single', 16), write:on(b, 'single', 46), glow:8*on(b, 'd128', 30)});
+  tex(g, qEq, 960, 78, 34, {a:eqA, write:Math.max(clamp(f/45), on(b, 'eq3', 50))});
+  tex(g, kEq, 960, 146, 34, {a:on(b, 'single', 18), write:on(b, 'single', 46)});
+  ink(g, 'Eq 3', 1760, 78, 18, .40*eqA, P.gloss, 'right', 'source');
 
-  // Right-top parameter telemetry strip (H_I = 16, d_I = 128, d_R = 64, A_i).
-  const pY = 148;
-  tex(g, `${vHI} = 16`, 1440, pY, 34, {align:'left', a:on(b, 'h16', 16), write:on(b, 'h16', 36), glow:8});
-  tex(g, `${vDI} = 128`, 1630, pY, 34, {align:'left', a:on(b, 'd128', 16), write:on(b, 'd128', 36), glow:8});
-  tex(g, `${vDR} = 64\\;(\\text{RoPE})`, 1440, 224, 30, {align:'left', a:on(b, 'd64', 16), write:on(b, 'd64', 36), color:P.orange});
-  tex(g, `${vAi}`, 1768, 74, 34, {align:'right', a:on(b, 'set', 16), write:on(b, 'set', 36), glow:8});
-  ink(g, 'Shared Block Set · 共享选块集合', 1710, 74, 22, on(b, 'set', 24), P.gold, 'right');
+  // Quiet shared block set badge floating cleanly on left margin.
+  const setA = on(b, 'set', 24);
+  tex(g, `${vAi}`, 236, 146, 30, {a:setA, write:on(b, 'set', 36)});
+  ink(g, 'Shared Block Set · 共享选块', 236, 186, 20, setA, P.gloss);
 
-  // Main architectural showcase: 128 Main Query Heads → 16 Index Query Heads (8:1) → 1 Index Key Head.
-  const Y0 = 336, Y1 = 758, H = Y1-Y0;
-  const MX = 120, MW = 170;
-  const IX = 790, IW = 170;
-  const KX = 1460, KW = 300, KY = 468, KH = 188;
+  // Main architectural diagram: 128 Main Query Heads → 16 Index Query Heads (8:1) → 1 Index Key Head.
+  const Y0 = 278, Y1 = 744, H = Y1-Y0;
+  const MX = 156, MW = 164;
+  const IX = 860, IW = 164;
+  const KX = 1466, KW = 294, KY = 434, KH = 154;
 
   const q128A = Math.max(base*.55, on(b, 'q128', 36));
-  const h16A = Math.max(base*.3, on(b, 'h16', 36));
+  const h16A = Math.max(base*.30, on(b, 'h16', 36));
   const k1A = Math.max(base*.25, on(b, 'single', 36));
-  const mapA = on(b, 'map', 40);
-  const FOCUS = 5; // Highlight bundle #5 (8 Main heads → 1 Index head) cleanly!
+  const mapA = on(b, 'map', 42);
+  const FOCUS = 5;
 
-  // Column 1: 128 Main Branch Query Heads in 16 groups of 8.
-  ink(g, 'Main Query Heads', MX+MW/2, Y0-30, 22, q128A, P.cyan);
-  tex(g, `${vHq} = 128`, MX+MW/2, Y1+34, 30, {a:q128A});
+  // Column 1: 128 Main Branch Query Heads in 16 matte stacked groups of 8.
+  ink(g, 'Main Query Heads', MX+MW/2, Y0-28, 22, q128A, P.cyan);
+  tex(g, `${vHq} = 128`, MX+MW/2, Y1+34, 28, {a:q128A});
   for (let i = 0; i < 16; i++) {
     const gy = Y0+i*(H/16), gh = H/16-4;
-    const isHot = i === FOCUS && mapA > .05;
-    const dim = mapA > .05 ? (isHot ? 1 : mix(1, .34, mapA)) : 1;
-    g.gradRect([MX, gy, MW, gh], i%2 === 0 ? P.cyan : P.blue, P.green, {
-      a:q128A*dim*.85, line:isHot ? P.gold : P.white, st:isHot ? 2 : .8, glow:isHot ? 12 : 0,
+    const isFocus = i === FOCUS;
+    const spot = isFocus ? 1 : mix(1, .24, mapA);
+    const fill0 = i%2 === 0 ? P.cyan : P.blue;
+    crossBox(g, [MX, gy, MW, gh], fill0, P.gold, isFocus ? mapA : 0, q128A*spot, {
+      fillAlpha:.86, edge:P.white, st:.9, main:true,
     });
-    // 8 subtle sub-ticks inside each bundle showing the 8 heads.
-    if (isHot) {
-      for (let t = 1; t < 8; t++) g.line([MX+t*(MW/8), gy, MX+t*(MW/8), gy+gh], P.bg, 1, .6*mapA);
+    if (isFocus && mapA > .02) {
+      for (let t = 1; t < 8; t++) g.line([MX+t*(MW/8), gy, MX+t*(MW/8), gy+gh], P.bg, 1, .65*mapA);
+      surroundingRect(g, [MX-6, gy-4, MW+12, gh+8], P.gold, mapA*.9, 1.5);
     }
   }
 
-  // S-shaped horizontal Bézier fan-in ribbons: 128 (16×8) → 16 Index Heads!
+  // Smooth dual-layer horizontal S-ribbons: 128 (16×8) → 16 Index Heads!
   for (let i = 0; i < 16; i++) {
     const y0a = Y0+i*(H/16)+2, y0b = y0a+H/16-6;
     const iy = Y0+(i+.5)*(H/16);
-    const isHot = i === FOCUS && mapA > .05;
-    const dim = mapA > .05 ? (isHot ? 1 : mix(1, .20, mapA)) : .75;
+    const isFocus = i === FOCUS;
+    const spot = isFocus ? 1 : mix(.75, .18, mapA);
     const t = ramp(f, at(b, 'share')+i*5, 42);
-    hRibbon(g, MX+MW, [y0a, y0b], IX, [iy-8, iy+8], isHot ? P.gold : P.purple, {
-      fill2:P.cyan, a:Math.max(base*.2, h16A)*dim, fillAlpha:isHot ? .36 : .14,
-      line:isHot ? P.gold : P.lightCyan, st:isHot ? 2 : .9, t:Math.max(base*.35, t), glow:isHot ? 12 : 0,
-    });
-    if (isHot || i%4 === 0) {
+    const baseRibA = Math.max(base*.22, h16A)*spot;
+    if (isFocus) {
+      hRibbon(g, MX+MW, [y0a, y0b], IX, [iy-8, iy+8], P.purple, {
+        a:baseRibA*(1-mapA), fillAlpha:.14, line:P.lightCyan, st:.9, t:Math.max(base*.35, t),
+      });
+      hRibbon(g, MX+MW, [y0a, y0b], IX, [iy-8, iy+8], P.gold, {
+        a:baseRibA*mapA, fillAlpha:.26, line:P.gold, st:1.8, t:Math.max(base*.35, t),
+      });
+    } else {
+      hRibbon(g, MX+MW, [y0a, y0b], IX, [iy-8, iy+8], P.purple, {
+        a:baseRibA, fillAlpha:.12, line:P.lightCyan, st:.85, t:Math.max(base*.35, t),
+      });
+    }
+    if (isFocus || i%4 === 0) {
       const p = hPath([MX+MW, (y0a+y0b)/2], [IX, iy], 24);
-      stream(g, f, at(b, 'h16')+i*7, p, 84, 1, isHot ? P.gold : P.cyan, h16A*dim, isHot ? 6.5 : 4.5);
+      if (isFocus) {
+        stream(g, f, at(b, 'h16')+i*7, p, 88, 1, P.cyan, h16A*spot*(1-mapA), 4.5);
+        stream(g, f, at(b, 'h16')+i*7, p, 88, 1, P.gold, h16A*spot*mapA, 5.5);
+      } else {
+        stream(g, f, at(b, 'h16')+i*7, p, 88, 1, P.cyan, h16A*spot, 4);
+      }
     }
   }
-  if (mapA > .05) {
+  const eightA = on(b, 'eight', 30);
+  if (eightA > .005) {
     const fy = Y0+(FOCUS+.5)*(H/16);
-    ink(g, '8 : 1 Group · 每 8 头一组', (MX+MW+IX)/2, fy-30, 24, on(b, 'eight', 30), P.gold);
+    ink(g, '8 : 1 Group · 每 8 头一组', (MX+MW+IX)/2, fy-28, 22, eightA, P.gold);
   }
 
   // Column 2: 16 Index Query Heads (H_I = 16).
-  ink(g, 'Index Query Heads', IX+IW/2, Y0-30, 22, h16A, P.purple);
-  tex(g, `${vHI} = 16`, IX+IW/2, Y1+34, 30, {a:h16A});
+  ink(g, 'Index Query Heads', IX+IW/2, Y0-28, 22, h16A, P.purple);
+  tex(g, `${vHI} = 16`, IX+IW/2, Y1+34, 28, {a:h16A});
   for (let i = 0; i < 16; i++) {
     const gy = Y0+i*(H/16)+2, gh = H/16-6;
-    const isHot = i === FOCUS && mapA > .05;
-    const dim = mapA > .05 ? (isHot ? 1 : mix(1, .35, mapA)) : 1;
-    g.gradRect([IX, gy, IW, gh], P.purple, P.magenta, {
-      a:h16A*dim*.9, line:isHot ? P.gold : P.white, st:isHot ? 2 : 1, glow:isHot ? 14 : 4,
+    const isFocus = i === FOCUS;
+    const spot = isFocus ? 1 : mix(1, .24, mapA);
+    crossBox(g, [IX, gy, IW, gh], P.purple, P.gold, isFocus ? mapA : 0, h16A*spot, {
+      fillAlpha:.86, edge:P.white, st:.95, main:true,
     });
+    if (isFocus && mapA > .02) surroundingRect(g, [IX-6, gy-4, IW+12, gh+8], P.gold, mapA*.9, 1.5);
   }
 
-  // 16 → 1 luminous S-curves sweeping into the Single Index Key Head!
+  // 16 → 1 crisp matte S-curves sweeping into the Single Index Key Head!
   for (let i = 0; i < 16; i++) {
     const iy = Y0+(i+.5)*(H/16);
-    const ky = mix(KY+14, KY+KH-14, i/15);
-    const isHot = i === FOCUS && mapA > .05;
+    const ky = mix(KY+10, KY+KH-10, i/15);
+    const isFocus = i === FOCUS;
     const t = ramp(f, at(b, 'single')+i*4, 42);
-    g.bezier([IX+IW, iy], [1160, iy], [1260, ky], [KX-6, ky], isHot ? P.gold : P.lightCyan, {
-      st:isHot ? 2.8 : 1.5, a:k1A*(isHot ? 1 : .52), t:Math.max(base*.25, t), glow:isHot ? 12 : 4,
-    });
-    if (i%3 === 0 || isHot) {
+    const spot = isFocus ? 1 : mix(.55, .20, mapA);
+    if (isFocus) {
+      g.bezier([IX+IW, iy], [1220, iy], [1300, ky], [KX-6, ky], P.lightCyan, {
+        st:1.4, a:k1A*spot*(1-mapA), t:Math.max(base*.25, t),
+      });
+      g.bezier([IX+IW, iy], [1220, iy], [1300, ky], [KX-6, ky], P.gold, {
+        st:2.4, a:k1A*spot*mapA, t:Math.max(base*.25, t),
+      });
+    } else {
+      g.bezier([IX+IW, iy], [1220, iy], [1300, ky], [KX-6, ky], P.lightCyan, {
+        st:1.2, a:k1A*spot, t:Math.max(base*.25, t),
+      });
+    }
+    if (isFocus || i%4 === 0) {
       const p = hPath([IX+IW, iy], [KX-6, ky], 24);
-      stream(g, f, at(b, 'single')+i*9, p, 90, 1, isHot ? P.gold : P.lightCyan, k1A, isHot ? 6 : 4.5);
+      stream(g, f, at(b, 'single')+i*9, p, 94, 1, isFocus ? P.gold : P.lightCyan, k1A*spot, isFocus ? 5 : 4);
     }
   }
 
-  // Column 3: Single Index Key Head (d_I = 128, split into 64 RoPE + 64 Non-RoPE).
+  // Column 3: Single Index Key Head (d_I = 128, crisp flat matte split: 64 RoPE + 64 Non-RoPE, NO card box!).
   const ropeA = on(b, 'rope', 30);
-  ink(g, '1 Index Key Head · 唯一索引键头', KX+KW/2, KY-34, 24, k1A, P.lightCyan);
-  g.gradRect([KX, KY, KW, KH], P.lightCyan, P.blue, {a:k1A*.35, line:P.lightCyan, st:2, glow:12});
-  // Left half: d_R = 64 RoPE (orange glow); Right half: 64 Non-RoPE (cyan).
-  g.gradRect([KX+10, KY+54, KW/2-14, KH-70], P.orange, P.gold, {a:k1A*mix(.35, .88, ropeA), line:P.white, st:1.2, glow:10*ropeA});
-  g.gradRect([KX+KW/2+4, KY+54, KW/2-14, KH-70], P.blue, P.lightCyan, {a:k1A*.85, line:P.white, st:1.2});
-  tex(g, 'd_{R}=64', KX+KW*.25, KY+54+(KH-70)/2, 24, {a:k1A*mix(.5, 1, ropeA), color:P.bg});
-  tex(g, '64\\;\\text{No-RoPE}', KX+KW*.75, KY+54+(KH-70)/2, 20, {a:k1A, color:P.bg});
-  ink(g, 'Per-Head Norm + RoPE', KX+KW/2, KY+28, 20, on(b, 'norm', 30), P.white);
-  tex(g, `${vDI} = 128`, KX+KW/2, KY+KH+34, 30, {a:on(b, 'd128', 24)});
+  ink(g, '1 Index Key Head · 唯一索引键头', KX+KW/2, KY-28, 22, k1A, P.lightCyan);
+  matteBox(g, [KX, KY, KW/2, KH], P.orange, k1A*mix(.40, 1, ropeA), {fillAlpha:.86, edge:P.white, st:1.3, main:true});
+  matteBox(g, [KX+KW/2, KY, KW/2, KH], P.lightCyan, k1A, {fillAlpha:.84, edge:P.white, st:1.3, main:true});
+  tex(g, `${vDR}=64`, KX+KW*.25, KY+KH/2, 24, {a:k1A*mix(.55, 1, ropeA), color:P.bg});
+  tex(g, '64\\;\\text{No-RoPE}', KX+KW*.75, KY+KH/2, 20, {a:k1A, color:P.bg});
+  ink(g, 'Per-Head Norm + RoPE', KX+KW/2, KY+KH+28, 20, on(b, 'norm', 30), P.gloss);
+  tex(g, `${vDI} = 128`, KX+KW/2, KY+KH+66, 28, {a:on(b, 'd128', 24)});
 
-  // Bottom synthesis caption.
-  ink(g, 'Lightweight Indexing · Diverse Retrieval Coverage · 轻量高效与多元检索兼得', 960, 856, 24, on(b, 'balancing', 30), P.green);
+  // Concise bottom synthesis directly on pure black.
+  ink(g, 'Lightweight Indexing · Diverse Retrieval · 轻量高效与多元检索', 960, 846, 22, on(b, 'balancing', 30), P.green);
 }
 
-// ── 2.9 ─────────────────────────────────────────────────────────────────────
+// ── 2.9 · Eq 4: 4× Key-Sequence Compression Pooling ─────────────────────────
 const POOL_W = [
   [.15, .52, .23, .10],
   [.08, .18, .61, .13],
@@ -127,212 +149,229 @@ const POOL_W = [
 ];
 
 export function poolKeys(g:Stage, b:Clock) {
-  const f = b.frame, base = clamp(f/18);
+  const f = b.frame, base = clamp(f/20);
   const X0 = 160, W = 1600, CW = W/16;
 
-  // Header & quadratic warning fading into Eq 4 cure.
-  ink(g, '4× Index Key-Sequence Compression · 4× 索引键序列压缩', X0, 74, 30, Math.max(base*.85, on(b, 'eq4', 30)), P.white, 'left');
-  ink(g, '1M Raw Keys → Quadratic Scan', X0+W, 74, 24, on(b, 'million', 30)*dimTo(1-on(b, 'cuts', 40), .35), P.coral, 'right');
+  // Top centered floating Eq 4 directly on pure black (NO slide header!).
+  const eq4A = Math.max(base*.85, on(b, 'eq4', 20));
+  const wEq = `w_{j} = \\operatorname{softmax}_{j\\in W}\\!\\left(${vQhat}^{\\top} ${vKI}\\right)`;
+  const kEq = `${vKbar} = \\sum_{j\\in W} w_{j}\\,${vKI}`;
+  const fullEq4 = `${wEq}, \\qquad ${kEq}`;
+  tex(g, fullEq4, 960, 84, 34, {a:eq4A, write:Math.max(clamp(f/45), on(b, 'eq4', 52))});
+  ink(g, 'Eq 4', 1760, 84, 18, .40*eq4A, P.gloss, 'right', 'source');
 
-  // Top Part-3 bar: 16 raw index keys in one 16-token block, grouped into 4 document-aligned windows W_1..W_4.
-  const Y0 = 148, H0 = 56;
+  // Quiet quadratic note before `cuts`, fading softly once 4× compression takes over.
+  ink(g, '1M Raw Keys · Quadratic Scan', 160, 146, 20, on(b, 'million', 30)*dimTo(1-on(b, 'cuts', 40), .24), P.coral, 'left');
+
+  // Row 1: 16 raw matte index keys grouped into 4 document-aligned windows W_1..W_4.
+  const Y0 = 212, H0 = 64;
   const winA = on(b, 'window', 36);
   const softA = on(b, 'softmax', 36);
-  const sweep = ramp(f, at(b, 'learned'), 120);
-  intervals(g, [X0, Y0, W, H0], 16, Math.max(base*.55, on(b, 'keyseq', 30)), {
-    c1:P.blue, c2:P.lightCyan, hi1:P.gold, hi2:P.orange, base:.42,
-    lit:i => {
-      const wi = Math.floor(i/4), j = i%4;
-      const wVal = POOL_W[wi][j];
-      return softA*wVal*1.35;
-    }, glow:10,
+  const sweep = ramp(f, at(b, 'learned'), 115);
+
+  matteStrip(g, [X0, Y0, W, H0], 16, Math.max(base*.55, on(b, 'keyseq', 30)), {
+    baseFill:P.lightCyan, hiFill:P.lightCyan, baseAlpha:.28, edge:P.white, main:true,
   });
-  // Inside each cell, show softmax weight proportional fill bar on softmax cue!
-  if (softA > .02) {
+  // Inside each cell, flat matte gold softmax weight bar rises smoothly proportional to w_j!
+  if (softA > .005) {
     for (let wi = 0; wi < 4; wi++) {
       for (let j = 0; j < 4; j++) {
         const idx = wi*4+j, wv = POOL_W[wi][j];
-        const bh = (H0-8)*wv*softA;
-        g.data([X0+idx*CW+6, Y0+H0-4-bh, CW-12, Math.max(2, bh)], P.gold, .9*softA);
+        const bh = Math.max(3, (H0-8)*wv*softA);
+        matteBox(g, [X0+idx*CW+5, Y0+H0-4-bh, CW-10, bh], P.gold, softA, {
+          fillAlpha:.88, edge:P.white, st:.8, main:false,
+        });
       }
     }
   }
-  // 4 window brackets W_1..W_4.
+  // 4 clean Manim top curly braces marking W_1..W_4.
   for (let wi = 0; wi < 4; wi++) {
-    const wx0 = X0+wi*4*CW+3, wx1 = X0+(wi+1)*4*CW-3;
-    g.rect([wx0, Y0-4, wx1-wx0, H0+8], P.gold, 2, winA, true);
-    tex(g, `W_{${wi+1}}`, (wx0+wx1)/2, Y0-28, 26, {a:winA, color:P.gold});
+    const wx0 = X0+wi*4*CW+4, wx1 = X0+(wi+1)*4*CW-4;
+    braceH(g, wx0, wx1, Y0-8, -1, P.gold, winA, 14);
+    tex(g, `W_{${wi+1}}`, (wx0+wx1)/2, Y0-38, 24, {a:winA, color:P.gold});
   }
-  // Sweeping learned query beam q_hat scanning the 4 windows.
+  // Crisp matte learned query beam q_hat sweeping across the 4 windows.
   if (sweep > 0 && sweep < 1) {
     const qx = X0+W*sweep;
-    g.line([qx, Y0-12, qx, Y0+H0+18], P.gold, 3.5, clamp(5*sweep)*clamp(5*(1-sweep)), false, false, false, 14);
+    const env = clamp(6*sweep)*clamp(6*(1-sweep));
+    g.line([qx, Y0-12, qx, Y0+H0+16], P.gold, 2.8, env);
+    g.dot(qx, Y0+H0+18, 4.5, P.gold, env);
   }
-  tex(g, `${vQhat} \\in \\mathbb{R}^{128}`, X0+W/2, Y0+H0+34, 30, {
-    a:on(b, 'qhat', 16), write:on(b, 'qhat', 36), glow:10,
+  tex(g, `${vQhat} \\in \\mathbb{R}^{128}`, 1760, 146, 26, {
+    align:'right', a:on(b, 'qhat', 18), write:on(b, 'qhat', 36),
   });
 
-  // 4 Part-3 S-shaped zoomRibbons collapsing 4 raw keys → 1 glowing emerald representative key!
-  const Y1 = 368, H1 = 56, RW = 220;
+  // 4 crisp matte funnels compressing 4 raw keys → 1 emerald representative key!
+  const Y1 = 410, H1 = 56, RW = 224;
   const poolA = on(b, 'pooled', 40);
   const repA = on(b, 'rep', 36);
   for (let wi = 0; wi < 4; wi++) {
     const wx0 = X0+wi*4*CW+6, wx1 = X0+(wi+1)*4*CW-6;
     const cx = (wx0+wx1)/2;
     const t = ramp(f, at(b, 'pooled')+14*wi, 46);
-    g.zoomRibbon([wx0, wx1, Y0+H0], [cx-RW/2, cx+RW/2, Y1], P.green, {
-      fill2:P.lightCyan, line:P.green, st:1.6, a:.62*poolA, fillAlpha:.16, t, glow:6,
+    g.zoomRibbon([wx0, wx1, Y0+H0+2], [cx-RW/2, cx+RW/2, Y1-2], P.green, {
+      line:P.green, st:1.3, a:.62*poolA, fillAlpha:.14, t, main:false,
     });
-    g.gradRect([cx-RW/2, Y1, RW, H1], P.cyan, P.green, {
-      a:Math.max(base*.25, repA)*t, line:P.white, st:1.6, glow:12*repA,
+    matteBox(g, [cx-RW/2, Y1, RW, H1], P.green, Math.max(base*.25, repA)*t, {
+      fillAlpha:.88, edge:P.white, st:1.4, main:true,
     });
-    tex(g, `\\bar{k}^{I}_{W_{${wi+1}}}`, cx, Y1+H1/2, 28, {a:repA*t, color:P.bg});
+    tex(g, `\\bar{k}^{I}_{W_{${wi+1}}}`, cx, Y1+H1/2, 26, {a:repA*t, color:P.bg});
   }
-  ink(g, '4 Compressed Keys per 16-Token Block · 每 16 词元块仅留 4 压缩键', 960, Y1+H1+32, 24,
+  ink(g, '4 Compressed Keys per 16-Token Block · 每 16 词元块仅留 4 压缩键', 960, Y1+H1+32, 22,
     on(b, 'leaving', 30), P.green);
 
-  // Lower-Left: Eq 4 colour-linked LaTeX Write.
-  const EX = 160;
-  const eq4A = on(b, 'eq4', 16);
-  g.data([EX-24, 526, 6, 178], P.gold, Math.max(base*.3, eq4A), 8);
-  ink(g, 'Eq 4 · Learned Softmax Key Pooling', EX, 514, 24, eq4A, P.gloss, 'left');
-  tex(g, `w_{j} = \\operatorname{softmax}_{j\\in W}\\!\\left(${vQhat}^{\\top} ${vKI}\\right)`, EX, 574, 38, {
-    align:'left', a:on(b, 'softmax', 16), write:on(b, 'softmax', 48), glow:8*on(b, 'qhat', 30),
-  });
-  tex(g, `${vKbar} = \\sum_{j\\in W} w_{j}\\,${vKI}`, EX, 686, 44, {
-    align:'left', a:on(b, 'rep', 16), write:on(b, 'rep', 48), glow:10*on(b, 'x4', 30),
-  });
-
-  // Lower-Right: Twin 4× Compression Bars (Indexer Compute ÷ 4 & Index Cache ÷ 4).
-  const RX = 1090, BW = 540;
-  const cutA = on(b, 'cuts', 30), cT = ramp(f, at(b, 'compute'), 75), sT = ramp(f, at(b, 'storage'), 75);
-  const drawBar = (y:number, label:string, t:number, color:string) => {
+  // Lower-Left: Twin 4× Compression Bars (Indexer Compute ÷ 4 & Index Cache ÷ 4) on hairline tracks!
+  const LX = 180, BW = 640;
+  const cutA = on(b, 'cuts', 30), cT = ramp(f, at(b, 'compute'), 78), sT = ramp(f, at(b, 'storage'), 78);
+  const x4A = on(b, 'x4', 24);
+  const drawCutBar = (y:number, label:string, t:number, color:string) => {
     const wNow = mix(BW, BW/4, t);
-    ink(g, label, RX, y-26, 22, cutA, P.white, 'left');
-    g.rect([RX, y, BW, 34], P.axis, 1.5, cutA, true);
-    g.gradRect([RX+2, y+2, wNow-4, 30], color, P.green, {a:cutA, line:P.white, st:0, glow:10*t});
-    tex(g, `4\\times\\;\\text{Cut}`, RX+BW/4+28, y+17, 30, {align:'left', a:on(b, 'x4', 20)*t, color:P.gold, glow:8});
+    ink(g, label, LX, y-22, 22, cutA, P.white, 'left');
+    g.line([LX, y+34, LX+BW, y+34], P.axis, 1.2, cutA, false, true);
+    g.rect([LX, y, BW, 34], P.axis, 1, cutA*.45, false, true);
+    matteBox(g, [LX, y, wNow, 34], color, cutA, {fillAlpha:.86, edge:P.white, st:1.25, main:true});
+    tex(g, `4\\times\\;\\text{Cut}`, LX+BW/4+28, y+17, 28, {align:'left', a:x4A*t, color:P.gold});
   };
-  drawBar(560, 'Indexer Compute · 索引器算力', cT, P.cyan);
-  drawBar(668, 'Index Key Cache · 索引键缓存', sT, P.purple);
+  drawCutBar(604, 'Indexer Compute · 索引器算力', cT, P.cyan);
+  drawCutBar(710, 'Index Key Cache · 索引键缓存', sT, P.purple);
 
-  // Bottom safeguard: Main Branch KV stays 100% uncompressed!
-  const mainA = on(b, 'main', 30);
-  check(g, 520, 822, 24, P.green, mainA);
-  ink(g, 'Main Branch KV = 100% Uncompressed · 主干仍读完全无损原始键值', 554, 822, 26, mainA, P.green, 'left');
+  // Lower-Right: Main Branch KV remains 100% uncompressed!
+  const RX = 1080, RBW = 660;
+  const mainA = on(b, 'main', 32);
+  if (mainA > .005) {
+    ink(g, 'Main Branch KV · 主干原始键值', RX, 626, 22, mainA, P.cyan, 'left');
+    matteBox(g, [RX, 650, RBW, 44], P.cyan, mainA, {fillAlpha:.86, edge:P.white, st:1.4, main:true});
+    ink(g, '100% Uncompressed', RX+RBW/2, 672, 22, mainA, P.bg, 'center', 'anchor', 700);
+    check(g, RX+12, 738, 20, P.green, on(b, 'uncompressed', 30));
+    ink(g, 'Main Branch attends to lossless K & V · 主干读取无损键值', RX+42, 738, 22,
+      on(b, 'uncompressed', 30), P.green, 'left');
+  }
 }
 
-// ── 2.10 ────────────────────────────────────────────────────────────────────
+// ── 2.10 · Eq 5: Exp-Free Inference Scoring + Detached 8:1 KL Alignment ─────
 export function scoreBlocks(g:Stage, b:Clock) {
-  const f = b.frame, base = clamp(f/18);
-  const trA = on(b, 'training', 36);
-  const leftDim = dimTo(1-trA*.55, .44);
+  const f = b.frame, base = clamp(f/20);
+  const trA = on(b, 'training', 40);
+  const leftDim = dimTo(1-trA*.68, .28);
 
-  // Left half (x = 96..1010): Eq 5 Exp-Free Inference Scoring.
-  const LX = 104;
-  ink(g, 'Inference · Exp-Free Block Scoring (Eq 5)', LX, 62, 26, Math.max(base*.85, on(b, 'eq5', 30))*leftDim, P.white, 'left');
+  // Top centered floating Eq 5 directly on pure black (NO slide header!).
+  const eqA = Math.max(base*.85, on(b, 'eq5', 20));
   const eq5 = `S_{i,b} = \\max_{h\\in[1,${vHI}]}\\; \\max_{W\\in\\mathcal{B}_{b}} \\frac{${col(P.purple, 'q^{I}_{(h,i)}')}^{\\top} ${vKbar}}{\\sqrt{${vDI}}}`;
-  tex(g, eq5, LX, 146, 30, {
-    align:'left', a:Math.max(base*.0, on(b, 'eq5', 16))*leftDim, write:on(b, 'eq5', 52), glow:8*on(b, 'max', 30)*leftDim,
-  });
+  tex(g, eq5, 960, 88, 34, {a:eqA*dimTo(1-trA*.45, .48), write:Math.max(clamp(f/45), on(b, 'eq5', 52))});
+  ink(g, 'Eq 5', 1760, 88, 18, .40*eqA, P.gloss, 'right', 'source');
 
-  // 16 Heads × 4 Compressed Windows Dot-Product Heat-Grid.
-  const GX = 136, GY = 266, GW = 420, GH = 236;
-  const cols = 4, rows = 8; // 8 paired rows = 16 index heads, 4 compressed windows.
+  // ── LEFT ZONE (x = 136..950): Inference — Pure GEMM + Max, Zero exp() ──
+  const GX = 148, GY = 246, GW = 400, GH = 240;
+  const cols = 4, rows = 8;
   const cw = GW/cols, rh = GH/rows;
-  const gridA = Math.max(base*.5, on(b, 'scores', 30))*leftDim;
-  const maxA = on(b, 'max', 36)*leftDim;
+  const gridA = Math.max(base*.55, on(b, 'scores', 30))*leftDim;
+  const maxA = on(b, 'max', 38);
   const PEAK_R = 2, PEAK_C = 2;
-  g.rect([GX, GY, GW, GH], P.lightCyan, 1.5, gridA, true);
+
+  ink(g, '4 Compressed Windows · 4 压缩窗', GX+GW/2, GY-24, 20, on(b, 'four', 30)*leftDim, P.lightCyan);
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const peak = r === PEAK_R && c === PEAK_C;
-      const v = peak ? 1 : .18+.48*hash(r*11+c*7, 3);
-      const cellA = gridA*(peak ? mix(.5, 1, maxA) : v*mix(1, .45, maxA));
-      g.data([GX+c*cw+3, GY+r*rh+3, cw-6, rh-6], peak ? P.gold : P.purple, cellA, peak ? 14*maxA : 0);
+      const v = .20+.46*hash(r*11+c*7, 3);
+      const cellA = gridA*(peak ? 1 : v*mix(1, .32, maxA));
+      crossBox(g, [GX+c*cw+2, GY+r*rh+2, cw-4, rh-4], P.purple, P.gold, peak ? maxA : 0, cellA, {
+        fillAlpha:.86, edge:P.white, st:.9, main:true,
+      });
     }
   }
+  if (maxA > .02) {
+    surroundingRect(g, [GX+PEAK_C*cw-2, GY+PEAK_R*rh-2, cw+4, rh+4], P.gold, maxA*leftDim, 1.8);
+  }
   ink(g, '16 Index Heads · 16 索引头', GX+GW/2, GY+GH+28, 20, on(b, 'h16', 30)*leftDim, P.purple);
-  ink(g, '4 Compressed Windows · 4 压缩窗', GX+GW/2, GY-22, 20, on(b, 'four', 30)*leftDim, P.lightCyan);
 
-  // Max reduction arrow from peak cell → Block Score S_{i,b} → TopK selector strip!
+  // Max reduction arrow from peak cell → matte S_{i,b} block!
   const px = GX+(PEAK_C+.5)*cw, py = GY+(PEAK_R+.5)*rh;
-  const sx = 760, sy = 374;
-  g.bezier([px+cw/2, py], [640, py], [650, sy], [sx-62, sy], P.gold, {
-    st:3, a:maxA, t:ramp(f, at(b, 'max'), 44), arrow:true, glow:12, main:true,
-  });
-  ink(g, 'max', 650, py-24, 24, maxA, P.gold);
-  g.gradRect([sx-56, sy-44, 184, 88], P.gold, P.orange, {a:maxA*.92, line:P.white, st:1.8, glow:14});
-  tex(g, 'S_{i,b}', sx+36, sy, 38, {a:maxA, color:P.bg});
-  ink(g, 'Pure GEMM + Max', sx+36, sy+68, 22, on(b, 'matrix', 30)*leftDim, P.green);
+  const sx = 768, sy = 366;
+  const maxVis = maxA*leftDim;
+  if (maxVis > .005) {
+    g.bezier([px+cw/2+4, py], [626, py], [642, sy], [sx-68, sy], P.gold, {
+      st:2.4, a:maxVis, t:ramp(f, at(b, 'max'), 44), arrow:true, main:true,
+    });
+    ink(g, 'max', 636, py-22, 22, maxVis, P.gold);
+    matteBox(g, [sx-62, sy-42, 168, 84], P.gold, maxVis, {fillAlpha:.90, edge:P.white, st:1.5, main:true});
+    tex(g, 'S_{i,b}', sx+22, sy, 36, {a:maxVis, color:P.bg});
+    ink(g, 'Pure GEMM + Max', sx+22, sy+66, 20, on(b, 'matrix', 30)*leftDim, P.green);
+  }
 
-  // TopK Block Selection Strip with Pinned Sink (block 0) + Pinned Local (last 2 blocks) + TopK winners!
-  const TX = 136, TY = 588, TW = 840, TH = 48;
-  const tkA = on(b, 'topk', 30)*leftDim;
-  const pinA = on(b, 'sink', 30)*leftDim;
+  // TopK Block Selection Strip with Pinned Sink (block 0) + Pinned Local (blocks 18..19) + TopK winners!
+  const TX = 148, TY = 576, TW = 796, TH = 46;
+  const tkA = on(b, 'topk', 32)*leftDim;
+  const pinA = on(b, 'sink', 32)*leftDim;
   const WINNERS = [4, 9, 13];
-  intervals(g, [TX, TY, TW, TH], 20, Math.max(base*.3, tkA), {
-    c1:P.blue, c2:P.purple, hi1:P.green, hi2:P.cyan, base:.25,
-    lit:i => WINNERS.includes(i) ? tkA : 0, glow:10,
+  matteStrip(g, [TX, TY, TW, TH], 20, Math.max(base*.30, tkA), {
+    baseFill:P.blue, hiFill:P.green, baseAlpha:.20, hiAlpha:.88,
+    lit:i => WINNERS.includes(i) ? tkA : 0, edge:P.white, main:true,
   });
-  // Pinned Sink (block 0, gold) and Pinned Local (blocks 18, 19, cyan).
-  if (pinA > 0) {
-    g.gradRect([TX, TY, TW/20, TH], P.gold, P.orange, {a:pinA, line:P.white, st:1.5, glow:12});
-    g.gradRect([TX+18*TW/20, TY, 2*TW/20, TH], P.cyan, P.green, {a:pinA, line:P.white, st:1.5, glow:12});
+  if (pinA > .005) {
+    matteBox(g, [TX, TY, TW/20, TH], P.gold, pinA, {fillAlpha:.90, edge:P.white, st:1.4, main:true});
+    matteBox(g, [TX+18*TW/20, TY, 2*TW/20, TH], P.cyan, pinA, {fillAlpha:.88, edge:P.white, st:1.4, main:true});
   }
-  ink(g, 'Sink · 首块', TX+22, TY+TH+28, 20, pinA, P.gold, 'left');
-  ink(g, 'TopK Selected · 最高分块', TX+TW*.46, TY+TH+28, 22, tkA, P.green);
-  ink(g, 'Local · 局部块', TX+TW, TY+TH+28, 20, on(b, 'local', 30)*leftDim, P.cyan, 'right');
+  ink(g, 'Sink · 首块', TX+12, TY+TH+26, 20, pinA, P.gold, 'left');
+  ink(g, 'TopK Selected · 最高分块', TX+TW*.46, TY+TH+26, 20, tkA, P.green);
+  ink(g, 'Local · 局部块', TX+TW, TY+TH+26, 20, on(b, 'local', 30)*leftDim, P.cyan, 'right');
 
-  // Zero Exponentials badge (crossed-out exp).
+  // Crossed-out exp(·) floating cleanly on pure black.
   const zA = on(b, 'zero', 24)*leftDim;
-  const expW = texW('\\exp(\\cdot)', 42);
-  tex(g, '\\exp(\\cdot)', 240, 774, 42, {a:zA, color:P.coral});
-  if (zA > 0) {
-    g.line([240-expW/2-8, 790, 240+expW/2+8, 758], P.coral, 3.5, zA, false, false, false, 8);
+  if (zA > .005) {
+    const expW = texW('\\exp(\\cdot)', 38);
+    tex(g, '\\exp(\\cdot)', 250, 766, 38, {a:zA, color:P.coral});
+    g.line([250-expW/2-8, 780, 250+expW/2+8, 752], P.coral, 3, zA);
+    ink(g, 'Zero Exponentials · 推理零指数运算', 348, 766, 24, on(b, 'exps', 24)*leftDim, P.green, 'left');
   }
-  ink(g, 'Zero Exponentials · 推理零指数运算', 350, 774, 26, on(b, 'exps', 24)*leftDim, P.green, 'left');
 
-  // Vertical Stop-Grad Shear Wall between Inference (left) and Training KL Alignment (right).
+  // ── CENTER DIVIDER: Crisp Dashed Stop-Grad Boundary ──
   const detA = on(b, 'detach', 36);
-  g.line([1044, 150, 1044, 830], P.coral, 2.5, Math.max(base*.18, detA), false, true, true, 10*detA);
-  ink(g, 'Stop-Grad · Detached', 1044, 122, 22, detA, P.coral);
+  g.line([1018, 198, 1018, 804], P.coral, 2, Math.max(base*.20, detA), false, true, true);
+  ink(g, 'Stop-Grad · 断开梯度', 1018, 174, 20, detA, P.coral);
 
-  // Right half (x = 1100..1810): Training Detached 8:1 KL Alignment.
-  const RX = 1120, RW = 660;
-  ink(g, 'Training · Detached KL Alignment', RX+RW/2, 76, 28, Math.max(base*.25, trA), P.purple);
-
-  // Top: 8 Main Branch Query Heads averaging their exact attention distribution.
+  // ── RIGHT ZONE (x = 1094..1760): Training — Detached 8:1 KL Alignment ──
+  const RX = 1096, RW = 656;
   const klA = on(b, 'kl', 36);
-  const alA = on(b, 'aligning', 36);
-  ink(g, '8 Main Branch Query Heads · 主干 8 头平均分布', RX+RW/2, 224, 22, trA, P.cyan);
-  intervals(g, [RX, 254, RW, 52], 8, Math.max(base*.2, trA), {
-    c1:P.cyan, c2:P.green, hi1:P.cyan, hi2:P.green, base:.85, glow:10*alA,
-  });
-  // Average distribution curve below the 8 heads.
-  const avgP:XY[] = Array.from({length:28}, (_, i) => {
-    const u = i/27;
-    const peak = Math.exp(-((u-.28)**2)/.012)+.75*Math.exp(-((u-.72)**2)/.018);
-    return [RX+u*RW, 398-64*peak];
-  });
-  g.path(avgP, P.cyan, 3, trA, true, false, 8);
+  const alT = ramp(f, at(b, 'aligning'), 96);
 
-  // Glowing KL Alignment S-ribbon pushing the 1 Index Head distribution to match the 8-head average!
-  g.zoomRibbon([RX+110, RX+RW-110, 412], [RX+170, RX+RW-170, 560], P.purple, {
-    fill2:P.cyan, line:P.gold, st:1.8, a:.62*klA, fillAlpha:.16, t:ramp(f, at(b, 'kl'), 48), glow:10,
-  });
-  tex(g, `\\mathcal{L}_{\\text{KL}} = D_{\\text{KL}}\\!\\left(${col(P.cyan, '\\bar{p}_{8}')}\\;\\|\\;${col(P.purple, 'p^{I}_{h}')}\\right)`,
-    RX+RW/2, 486, 36, {a:klA, write:on(b, 'kl', 48), glow:10*alA});
+  if (Math.max(base*.20, trA) > .005) {
+    ink(g, '8 Main Branch Query Heads · 主干 8 头', RX+RW/2, 218, 22, trA, P.cyan);
+    matteStrip(g, [RX, 246, RW, 48], 8, Math.max(base*.20, trA), {
+      baseFill:P.cyan, hiFill:P.cyan, baseAlpha:.84, edge:P.white, main:true,
+    });
+    // Smooth averaged attention distribution curve \bar{p}_8 on quiet baseline.
+    g.line([RX, 392, RX+RW, 392], P.axis, 1.2, trA, false, true);
+    const avgP:XY[] = Array.from({length:36}, (_, i) => {
+      const u = i/35;
+      const pk = Math.exp(-((u-.28)**2)/.012)+.75*Math.exp(-((u-.72)**2)/.018);
+      return [RX+u*RW, 392-68*pk];
+    });
+    g.poly([...avgP, [RX+RW, 392], [RX, 392]], {fill:P.cyan, a:trA, fillAlpha:.18, main:false});
+    g.path(avgP, P.cyan, 2.8, trA, true);
 
-  // Bottom: 1 Corresponding Index Head.
-  const idxP:XY[] = Array.from({length:28}, (_, i) => {
-    const u = i/27;
-    const raw = .5*Math.exp(-((u-.45)**2)/.06)+.4*Math.exp(-((u-.82)**2)/.04);
-    const target = Math.exp(-((u-.28)**2)/.012)+.75*Math.exp(-((u-.72)**2)/.018);
-    return [RX+u*RW, 650-64*mix(raw, target, ramp(f, at(b, 'aligning'), 90))];
-  });
-  g.path(idxP, P.purple, 3.5, Math.max(base*.2, klA), true, false, 10);
-  g.gradRect([RX+170, 672, RW-340, 52], P.purple, P.magenta, {a:Math.max(base*.2, trA)*.92, line:P.white, st:1.6, glow:12*alA});
-  ink(g, '1 Index Head · 1 个索引头', RX+RW/2, 698, 24, trA, P.white, 'center', 'anchor', 700);
-  ink(g, 'Detached Backbone · 主干梯度完全解耦', RX+RW/2, 776, 24, on(b, 'eight', 30), P.gold);
+    // Clean KL formula & vertical alignment arrow.
+    if (klA > .005) {
+      g.line([RX+RW/2, 412, RX+RW/2, 444], P.purple, 2, klA, true);
+      tex(g, `\\mathcal{L}_{\\text{KL}} = D_{\\text{KL}}\\!\\left(${col(P.cyan, '\\bar{p}_{8}')}\\;\\|\\;${col(P.purple, 'p^{I}_{h}')}\\right)`,
+        RX+RW/2, 482, 34, {a:klA, write:on(b, 'kl', 48)});
+      g.line([RX+RW/2, 518, RX+RW/2, 550], P.purple, 2, klA, true);
+    }
+
+    // Bottom: 1 Index Head whose distribution curve p^I_h physically morphs to match \bar{p}_8!
+    g.line([RX, 650, RX+RW, 650], P.axis, 1.2, Math.max(base*.20, klA), false, true);
+    const idxP:XY[] = Array.from({length:36}, (_, i) => {
+      const u = i/35;
+      const raw = .50*Math.exp(-((u-.45)**2)/.06)+.40*Math.exp(-((u-.82)**2)/.04);
+      const tgt = Math.exp(-((u-.28)**2)/.012)+.75*Math.exp(-((u-.72)**2)/.018);
+      return [RX+u*RW, 650-68*mix(raw, tgt, alT)];
+    });
+    g.poly([...idxP, [RX+RW, 650], [RX, 650]], {fill:P.purple, a:Math.max(base*.18, klA), fillAlpha:.18, main:false});
+    g.path(idxP, P.purple, 3, Math.max(base*.20, klA), true);
+
+    matteBox(g, [RX+176, 676, RW-352, 48], P.purple, Math.max(base*.20, trA), {
+      fillAlpha:.88, edge:P.white, st:1.4, main:true,
+    });
+    ink(g, '1 Index Head · 1 索引头', RX+RW/2, 700, 22, trA, P.white, 'center', 'anchor', 700);
+    ink(g, 'Detached Backbone · 主干梯度解耦', RX+RW/2, 766, 22, on(b, 'eight', 30), P.gold);
+  }
 }

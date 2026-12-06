@@ -1,280 +1,304 @@
-// Act 5.6–5.7: Fig 10a MoE Stall Question (holdFrames=180), Fig 10b KL Backward Prefetch Reveal.
+// Act 5.6–5.7 · Pure 3B1B Matte Vector Implementation:
+// s06: Fig 10a MoE Dispatch-Backward Stall Question (kind=question, holdFrames=180; y <= 750 strictly!)
+// s07: Fig 10b KL Backward Prefetch Reveal (Forward-Only Dependency -> Physical Glide Erasing Both Stalls)
 import {
-  Clock, Stage, P, at, between, bezPts, check, clamp, col, hPath, ink, mix, off, on,
-  rail, ramp, stream, tex, trace, vKL, type XY,
+  Clock, Stage, P, braceH, cell, cite, col, dimTo, ink, matte, mix, on, rail, surround, tex, vKL,
 } from './kit';
 
-const X0 = 330, X1 = 1740;
-const Y_COMP = 262, Y_KV = 402, Y_MOE = 542, BH = 82;
-
-function lanes(g:Stage, a:number) {
-  ink(g, 'Compute', X0-24, Y_COMP+BH/2, 26, a, P.white, 'right');
-  ink(g, 'KV Exchange', X0-24, Y_KV+BH/2, 24, a, P.lightCyan, 'right');
-  ink(g, 'MoE Comm', X0-24, Y_MOE+BH/2, 25, a, P.coral, 'right');
-  rail(g, X0, X1, 668, a);
-}
-
-function bubbleBox(g:Stage, x:number, y:number, w:number, label:string, a:number) {
-  if (a <= .005) return;
-  g.rect([x, y, w, BH], P.gloss, 2, a, true, true);
-  // Subtle diagonal hatch inside exposed idle bubble.
-  const step = 34;
-  for (let hx = x+18; hx < x+w-8; hx += step) {
-    const xEnd = Math.min(x+w-4, hx+22);
-    g.line([hx, y+BH-6, xEnd, y+6], P.axis, 1.2, a*.35);
-  }
-  ink(g, label, x+w/2, y+BH/2, 24, a, P.gloss);
-}
-
-// ── 5.6 · Fig 10a Exposed MoE Stall (QUESTION: keep x∈[850,1070], y>740 empty!) ──
+// ── s06 · moe_stall_kl_prefetch_question (kind=question, holdFrames=180) ─────
+// IMPORTANT: Countdown arc renders automatically at (960, 831) during holdFrames!
+// All artwork stays strictly above y = 745 so (960, 831) and y = 890..1080 breathe in pure black.
 export function stall(g:Stage, b:Clock) {
-  const f = b.frame;
-  const skel = clamp(f/18);
-  const fig = Math.max(skel*.75, on(b, 'figure', 26));
-  const comb = on(b, 'combined', 28);
-  const disp = on(b, 'dispatch', 28);
-  const stalls = on(b, 'stalls', 28);
-  const wait = on(b, 'wait', 28);
-  const kv = on(b, 'kv', 28);
-  const attn = on(b, 'attn', 28);
-  const kl = on(b, 'kl', 28);
-  const insp = on(b, 'inspect', 28);
-  const hid = on(b, 'hidden', 28);
-  const exch = on(b, 'exchange', 28);
-  const bar = on(b, 'barrier', 28);
-  const idle = on(b, 'idle', 28);
+  const intro = b.intro(.5);
+  const figA = on(b, 'figure', 28);
+  const combA = on(b, 'combined', 30);
+  const dispA = on(b, 'dispatch', 34);
+  const stalA = on(b, 'stalls', 30);
+  const waitA = on(b, 'wait', 30);
+  const mlpA = on(b, 'mlp', 28);
+  const kvA = on(b, 'kv', 30);
+  const attnA = on(b, 'attn', 28);
+  const klA = on(b, 'kl', 30);
+  const inspA = on(b, 'inspect', 32);
+  const hidA = on(b, 'hidden', 34);
+  const exchA = on(b, 'exchange', 32);
+  const barA = on(b, 'barrier', 30);
+  const idleA = on(b, 'idle', 28);
 
-  ink(g, 'Fig 10a · Exposed MoE Dispatch Barrier', 180, 84, 32, skel, P.white, 'left');
-  ink(g, '跨节点反向分发暴露算力空洞', 1740, 84, 26, skel, P.gloss, 'right');
+  cite(g, 'Fig 10a', figA);
 
-  // Context banner above the chart (crossfades cleanly into the gold question hook).
-  const qAsk = hid;
-  ink(g, 'Core-Attention Recomputation · 核心注意力重算', 960, 140, 26,
-    on(b, 'recompute', 28)*off(b, 'load', 26), P.lightCyan);
-  ink(g, 'Inter-Node MoE Load Imbalance · 跨节点负载不均', 960, 140, 26,
-    on(b, 'load', 28)*off(b, 'hidden', 26), P.coral);
-  ink(g, 'Why Must KL Backward Wait for MoE? · KL 反向非得等 MoE 吗？', 960, 134, 30, qAsk, P.gold);
-
-  lanes(g, fig);
-
-  // MLP Forward brick on Compute stream.
-  g.gradRect([X0, Y_COMP, 240, BH], P.blue, P.cyan, {a:Math.max(skel*.6, comb), line:P.white, st:1.3});
-  ink(g, 'MLP Fwd', X0+120, Y_COMP+BH/2, 24, Math.max(skel*.6, comb), P.bg, 'center', 'anchor', 700);
-
-  // Long stalled MoE Dispatch Backward brick on MoE Comm stream.
-  const moeW = 685;
-  if (disp > .005) {
-    g.gradRect([X0, Y_MOE, moeW, BH], P.coral, P.orange, {a:disp, line:P.white, st:1.4, glow:10*bar});
-    ink(g, 'MoE Dispatch Backward', X0+moeW/2, Y_MOE+BH/2, 25, disp, P.bg, 'center', 'anchor', 700);
-    const moeLane:XY[] = [[X0+16, Y_MOE+BH+14], [X0+moeW-16, Y_MOE+BH+14]];
-    stream(g, f, at(b, 'dispatch'), moeLane, 108, 4, P.coral, disp, 6);
+  // Top centered floating question equation on pure black (NO slide title, NO card)
+  const preTex = `${col(P.coral, '\\text{Inter-Node MoE Load Imbalance}')}\\;\\longrightarrow\\;\\text{Exposed Bubbles}`;
+  tex(g, preTex, 960, 88, 34, {a:intro*(1-hidA)});
+  if (hidA > .005) {
+    const qTex = `\\text{Why must }\\;${vKL}\\;\\text{ wait for }\\;${col(P.coral, '\\text{MoE Dispatch-Bwd}')}\\;?`;
+    tex(g, qTex, 960, 88, 36, {a:hidA, write:on(b, 'hidden', 44), role:'question'});
   }
 
-  // Barrier guide line rising from MoE Dispatch end up to Compute.
-  if (stalls > .005) {
-    g.line([X0+moeW, Y_COMP+BH+8, X0+moeW, Y_MOE-8], P.coral, 2.5, stalls, false, true, true, 8*bar);
+  // 3 Clean Horizontal Matte Tracks (x = 265..1735, y = 265..675 — plenty of clear black below!)
+  const X0 = 265, X1 = 1735;
+  const Y_COMP = 275, BH = 78;
+  const Y_KV = 435, KH = 68;
+  const Y_MOE = 580, MH = 72;
+
+  // Quiet horizontal track hairlines & right-aligned track labels
+  const trackList:readonly [string, number, number, string][] = [
+    ['Compute', Y_COMP, BH, P.white],
+    ['KV Comm', Y_KV, KH, P.lightCyan],
+    ['MoE Comm', Y_MOE, MH, P.coral],
+  ];
+  for (const [label, ty, th, inkCol] of trackList) {
+    g.line([X0, ty+th+8, X1, ty+th+8], P.axis, 1, intro*.32, false, true);
+    ink(g, label, X0-24, ty+th/2, 23, intro*.90, inkCol, 'right');
+  }
+  rail(g, X0, X1, Y_MOE+MH+30, intro*.75, P.axis);
+
+  // Subtle dimming of non-KL compute blocks when spotlight moves onto Indexer KL Bwd
+  const otherA = dimTo(1 - inspA*.45, .52);
+
+  // 1) MLP Forward (Compute track)
+  const mlpW = 232;
+  matte(g, [X0, Y_COMP, mlpW, BH], P.blue, Math.max(intro*.55, combA, mlpA)*otherA, {fillAlpha:.86});
+  ink(g, 'MLP Fwd', X0+mlpW/2, Y_COMP+BH/2, 23, Math.max(intro*.55, combA, mlpA)*otherA, P.white, 'center', 'anchor', 700);
+
+  // 2) Long Inter-Node MoE Dispatch Backward bar (MoE Comm track)
+  const moeW = 684;
+  if (dispA > .01) {
+    const curW = mix(140, moeW, dispA);
+    matte(g, [X0, Y_MOE, curW, MH], P.coral, dispA*Math.max(otherA, barA*.85), {fillAlpha:.86});
+    if (curW > 360) {
+      ink(g, 'MoE Dispatch Backward (Inter-Node)', X0+curW/2, Y_MOE+MH/2, 22, dispA*Math.max(otherA, barA*.85), P.white, 'center', 'anchor', 700);
+    }
+    // Vertical dashed MoE barrier line rising from right edge of MoE Dispatch-Bwd
+    const bx = X0 + moeW;
+    g.line([bx, Y_COMP-20, bx, Y_MOE+MH], P.coral, 1.6, stalA*.85, false, false, true);
+    ink(g, 'MoE Barrier', bx, Y_COMP-36, 20, Math.max(stalA, barA)*.90, P.coral);
   }
 
-  // Exposed idle bubbles #1 and #2.
-  bubbleBox(g, X0+252, Y_COMP, 433, 'Wait for MoE', wait);
-  bubbleBox(g, X0+697, Y_COMP, 192, 'Wait KV', kv);
-
-  // Main KV Exchange running after MoE finishes.
-  if (kv > .005) {
-    g.gradRect([X0+697, Y_KV, 192, BH], P.cyan, P.bg, {a:kv*.92, line:P.lightCyan, st:1.8, glow:8*exch});
-    ink(g, 'Main KV', X0+697+96, Y_KV+BH/2, 23, kv, P.lightCyan);
-    g.line([X0+889, Y_COMP+BH+8, X0+889, Y_KV-8], P.lightCyan, 2, kv*.8, false, false, true);
+  // 3) Idle Bubble 1: Wait for MoE (clean dashed hollow gap with subtle diagonal hatch)
+  const gap1X = X0 + mlpW + 12, gap1W = moeW - mlpW - 12; // 440px wide!
+  if (waitA > .01) {
+    const wa = waitA*Math.max(otherA, idleA);
+    cell(g, [gap1X, Y_COMP, gap1W, BH], wa, {line:P.coral, st:1.6, dashed:true});
+    // Quiet diagonal hatch strokes inside the dashed bubble
+    for (let hx = gap1X+28; hx < gap1X+gap1W-14; hx += 44) {
+      g.line([hx, Y_COMP+BH-8, hx+22, Y_COMP+8], P.coral, 1, wa*.22);
+    }
+    ink(g, 'Wait for MoE', gap1X+gap1W/2, Y_COMP+BH/2, 24, wa, P.coral, 'center', 'anchor', 700);
   }
 
-  // Downstream Attention Recompute & Indexer KL Backward.
-  if (attn > .005) {
-    g.gradRect([X0+901, Y_COMP, 224, BH], P.blue, P.cyan, {a:attn, line:P.white, st:1.3});
-    ink(g, 'Attn Recomp', X0+901+112, Y_COMP+BH/2, 22, attn, P.bg, 'center', 'anchor', 700);
-  }
-  if (kl > .005) {
-    const klX = X0+1137, klW = 273;
-    g.gradRect([klX, Y_COMP, klW, BH], P.purple, P.magenta,
-      {a:kl, line:insp > .2 ? P.gold : P.white, st:mix(1.4, 2.8, insp), glow:14*insp});
-    ink(g, 'Indexer KL Bwd', klX+klW/2, Y_COMP+BH/2, 24, kl, P.bg, 'center', 'anchor', 700);
+  // 4) Idle Bubble 2: Wait KV + Main KV Exchange below it
+  const kvX = X0 + moeW + 12, kvW = 196;
+  if (kvA > .01) {
+    const ka = kvA*Math.max(otherA, exchA);
+    cell(g, [kvX, Y_COMP, kvW, BH], ka, {line:P.lightCyan, st:1.6, dashed:true});
+    ink(g, 'Wait KV', kvX+kvW/2, Y_COMP+BH/2, 22, ka, P.lightCyan, 'center', 'anchor', 700);
+
+    matte(g, [kvX, Y_KV, kvW, KH], P.lightCyan, ka, {fillAlpha:.86});
+    ink(g, 'Main KV Exch', kvX+kvW/2, Y_KV+KH/2, 20, ka, P.bg, 'center', 'anchor', 700);
+    g.line([kvX+kvW, Y_COMP+BH, kvX+kvW, Y_KV], P.lightCyan, 1.3, ka*.65, false, false, true);
   }
 
-  // Question arcs: can we pull BOTH Indexer KL Backward and Main KV ahead of the MoE barrier?
-  if (hid > .01) {
-    const klArc = bezPts([X0+1210, Y_COMP-6], [X0+1060, 204], [X0+640, 204], [X0+480, 244], 30);
-    g.path(trace(klArc, hid), P.gold, 3, hid, false, true, 10);
-    g.dot(X0+480, 244, 6, P.gold, hid, false, 8);
-    tex(g, `${vKL}\\;\\xrightarrow{\\;?\\;}`, X0+1295, 206, 34, {a:hid, write:on(b, 'hidden', 36), color:P.gold, glow:10});
-  }
-  if (exch > .01) {
-    const kvArc = bezPts([X0+793, Y_KV+BH+6], [X0+680, 520], [X0+540, 520], [X0+450, Y_KV+BH+6], 24);
-    g.path(trace(kvArc, exch), P.gold, 2.8, exch, false, true, 8);
-    g.dot(X0+450, Y_KV+BH+6, 5.5, P.gold, exch, false, 6);
-  }
-  // Idle bubble emphasis bracket hugging Y_COMP, with label cleanly above the gold arc apex.
-  if (idle > .01) {
-    g.path([[X0+252, 256], [X0+252, 248], [X0+889, 248], [X0+889, 256]], P.gold, 2.2, idle);
-    ink(g, 'Erase Idle Gaps? · 填平空洞？', X0+570, 182, 22, idle, P.gold);
+  // 5) Sparse Attn Recomp
+  const attnX = kvX + kvW + 12, attnW = 240;
+  if (attnA > .01) {
+    matte(g, [attnX, Y_COMP, attnW, BH], P.cyan, attnA*otherA, {fillAlpha:.86});
+    ink(g, 'Sparse Attn Recomp', attnX+attnW/2, Y_COMP+BH/2, 21, attnA*otherA, P.bg, 'center', 'anchor', 700);
   }
 
-  // Note: y > 710 is intentionally 100% empty so the gold countdown ring at (960, 831) sits in clean black space!
+  // 6) Indexer KL Backward (Spotlighted hero block!)
+  const klX = attnX + attnW + 12, klW = X1 - klX; // ~298px
+  if (klA > .01) {
+    matte(g, [klX, Y_COMP, klW, BH], P.purple, klA, {fillAlpha:.88});
+    ink(g, 'Indexer KL Bwd', klX+klW/2, Y_COMP+BH/2, 22, klA, P.white, 'center', 'anchor', 700);
+    // Crisp Manim SurroundingRectangle on inspect (no threshold color ternary!)
+    if (inspA > .01) {
+      surround(g, [klX-6, Y_COMP-6, klW+12, BH+12], P.gold, inspA, 2.0);
+    }
+  }
+
+  // 7) Crisp Dashed Question Curves asking: Can KV Exchange + KL Backward slide ahead of MoE Barrier?
+  if (exchA > .01) {
+    // Upper dashed gold arc from Indexer KL Bwd -> right into the Wait for MoE gap!
+    const p0:[number,number] = [klX+klW/2, Y_COMP-8];
+    const p1:[number,number] = [gap1X+gap1W/2, Y_COMP-8];
+    g.bezier(p0, [klX-60, 150], [gap1X+gap1W+80, 150], p1, P.gold,
+      {st:2.4, a:exchA, t:exchA, arrow:true, dashed:true});
+    ink(g, '?', (p0[0]+p1[0])/2, 165, 36, exchA, P.gold, 'center', 'question', 700);
+
+    // Lower dashed light-cyan arc from Main KV Exchange -> underneath MLP Fwd!
+    const q0:[number,number] = [kvX+kvW/2, Y_KV+KH+6];
+    const q1:[number,number] = [X0+mlpW/2, Y_KV+KH+6];
+    g.bezier(q0, [kvX-80, 548], [X0+mlpW+80, 548], q1, P.gold,
+      {st:2.0, a:exchA*.9, t:exchA, arrow:true, dashed:true});
+  }
 }
 
-// ── 5.7 · Fig 10b Forward-Only KL Dependency & Prefetch Schedule Reveal ───────
+// ── s07 · kl_backward_prefetch_fig10_reveal ──────────────────────────────────
 export function prefetch(g:Stage, b:Clock) {
-  const f = b.frame;
-  const skel = clamp(f/18);
-  const dep = off(b, 'fig', 34);
+  const intro = b.intro(.45);
+  const idxA = on(b, 'index', 28);
+  const detA = on(b, 'detach', 32);
+  const depA = on(b, 'depends', 32);
+  const fwdA = on(b, 'forward', 28);
+  const staA = on(b, 'stats', 28);
+  const dwnA = on(b, 'downstream', 30);
+  const figA = on(b, 'fig', 40);
+  const preA = on(b, 'prefetch', 34);
+  const prjA = on(b, 'proj', 32);
+  const kA = on(b, 'k', 32);
+  const mlpA = on(b, 'mlp', 30);
+  const sprA = on(b, 'sparse', 34);
+  const indA = on(b, 'indexer', 34);
+  const fillA = on(b, 'fill', 34);
+  const mainA = on(b, 'main', 30);
+  const dkA = on(b, 'dk', 30);
+  const ovlA = on(b, 'overlap', 30);
 
-  // ── PHASE A (0..750f): Causal Dependency Graph — Severing Downstream Gradient Link ──
-  if (dep > .005) {
-    ink(g, 'Detached Index Branch · 索引分支梯度解耦', 180, 92, 32, skel*dep, P.white, 'left');
-    ink(g, 'Fig 10b · Insight', 1740, 92, 24, skel*dep, P.gold, 'right', 'source');
+  cite(g, 'Fig 10b', figA);
 
-    const fwdIn = Math.max(skel*.45, on(b, 'forward', 26))*dep;
-    const stats = Math.max(skel*.45, on(b, 'stats', 26))*dep;
-    const klA = Math.max(skel*.65, on(b, 'kl', 26))*dep;
-    const det = on(b, 'detach', 40);
-    const depA = on(b, 'depends', 26)*dep;
+  // Top centered reveal formula directly on pure black
+  const revTex = `${vKL}\\;=\\;f\\!\\left(${col(P.cyan, '\\text{Fwd Tensors}')},\\;${col(P.green, '\\text{Saved Stats}')}\\right)\\;\\;\\;${col(P.gold, '\\perp\\;\\nabla_{\\text{attn}}')}`;
+  tex(g, revTex, 960, 82, 36, {a:Math.max(intro*.7, depA), write:on(b, 'kl', 44)});
 
-    // Left inputs: Forward Tensors (green) & Saved Statistics (gold).
-    g.gradRect([200, 226, 360, 86], P.cyan, P.green, {a:fwdIn, line:P.white, st:1.4, glow:8*on(b, 'forward', 24)});
-    ink(g, 'Forward Tensors · 前向张量', 380, 269, 24, fwdIn, P.bg, 'center', 'anchor', 700);
+  // ── Causal Independence Diagram floating cleanly above timeline (y = 148..228)
+  const causA = Math.max(intro*.75, idxA)*dimTo(1 - figA*.45, .52);
+  if (causA > .01) {
+    // Left: Forward Tensors + Saved Stats -> (solid green arrow) -> Indexer KL Bwd
+    cell(g, [295, 148, 340, 56], causA*Math.max(.4, fwdA), {line:P.green, st:1.5});
+    ink(g, 'Fwd Tensors + Saved Stats', 465, 176, 21, causA*Math.max(.4, fwdA), P.green);
 
-    g.gradRect([200, 440, 360, 86], P.gold, P.orange, {a:stats, line:P.white, st:1.4, glow:8*on(b, 'stats', 24)});
-    ink(g, 'Saved Statistics · 保存统计量', 380, 483, 24, stats, P.bg, 'center', 'anchor', 700);
+    matte(g, [790, 148, 250, 56], P.purple, causA, {fillAlpha:.86});
+    ink(g, 'Indexer KL Bwd', 915, 176, 22, causA, P.white, 'center', 'anchor', 700);
 
-    // Center focus node: Indexer KL Backward.
-    g.gradRect([810, 314, 350, 124], P.purple, P.magenta, {a:klA, line:P.white, st:1.8, glow:12*klA});
-    ink(g, 'Indexer KL Backward', 985, 350, 26, klA, P.bg, 'center', 'anchor', 700);
-    ink(g, '索引器 KL 反向计算', 985, 404, 21, klA, P.bg, 'center', 'anchor', 400);
+    // Solid causal arrow (Forward -> KL Bwd)
+    g.line([640, 176, 782, 176], P.green, 2.4, causA*Math.max(.4, staA), true);
 
-    // Glowing bezier data lanes from Forward Tensors & Stats -> KL Backward.
-    const laneTop = hPath([560, 269], [810, 352], 24);
-    const laneBot = hPath([560, 483], [810, 400], 24);
-    g.path(laneTop, P.green, 3.2, Math.max(fwdIn*.6, depA), true, false, 8*depA);
-    g.path(laneBot, P.gold, 3.2, Math.max(stats*.6, depA), true, false, 8*depA);
-    stream(g, f, at(b, 'forward'), laneTop, 72, 3, P.green, fwdIn, 6.5);
-    stream(g, f, at(b, 'stats'), laneBot, 72, 3, P.gold, stats, 6.5);
+    // Right: Downstream Attn Grad -> (severed by gold Stop-Grad slash on detach!)
+    const rightNodeA = causA*dimTo(1 - detA*.72, .24);
+    cell(g, [1205, 148, 355, 56], rightNodeA*Math.max(.35, dwnA), {line:P.coral, st:1.4, dashed:true});
+    ink(g, 'Downstream Attn Grad', 1382, 176, 21, rightNodeA*Math.max(.35, dwnA), P.coral);
+    g.line([1198, 176, 1048, 176], P.coral, 2, rightNodeA, true, false, true);
 
-    // Right node: Downstream Attention Gradient — dims as the fake dependency snaps!
-    const downDim = mix(1, .28, det)*dep;
-    g.gradRect([1400, 318, 320, 116], P.blue, P.bg, {a:Math.max(skel*.6, 1)*downDim, line:P.blue, st:1.8});
-    ink(g, 'Downstream Attn Grad', 1560, 352, 22, downDim, P.gloss);
-    ink(g, '下游注意力反向梯度', 1560, 402, 20, downDim, P.gloss);
-
-    // Snapping link + glowing gold causal shear.
-    g.line([1166, 376, mix(1394, 1228, det), 376], P.axis, 3, dep*.85, false, true, true);
-    g.line([1394, 376, mix(1394, 1332, det), 376], P.axis, 3, dep*.85, false, true, true);
-    if (det > .02) {
-      const sx = 1280, sy = 376;
-      g.line([sx-24, sy-30, sx+24, sy+30], P.gold, 4.5, dep*det, false, false, false, 14);
-      g.line([sx-24, sy+30, sx+24, sy-30], P.gold, 4.5, dep*det, false, false, false, 14);
-      ink(g, 'Detached · 梯度断开', sx, sy-56, 22, dep*det, P.gold);
+    // Crisp gold Stop-Grad scissors severing the false dependency
+    if (detA > .01) {
+      const sx = 1122, sy = 176;
+      g.line([sx-14, sy-22, sx+14, sy+22], P.gold, 3.2, causA*detA);
+      g.line([sx+14, sy-22, sx-14, sy+22], P.gold, 3.2, causA*detA);
+      ink(g, 'Detached · 无依赖', sx, sy-34, 20, causA*detA, P.gold);
     }
-
-    // Colour-linked LaTeX Write expressing exact forward-only causal independence!
-    const eqLatex = `${vKL} = f(${col(P.green, 'X_{\\text{fwd}}')},\\,${col(P.gold, '\\text{Stats}')}) \\;\\perp\\; ${col(P.axis, '\\nabla\\text{Attn}_{\\text{down}}')}`;
-    tex(g, eqLatex, 960, 646, 44, {a:on(b, 'depends', 16)*dep, write:on(b, 'depends', 52), glow:10*on(b, 'downstream', 24)});
-    ink(g, 'Needs Zero Downstream Attention Gradients · 无需等待下游梯度', 960, 728, 26,
-      on(b, 'downstream', 28)*dep, P.gold);
   }
 
-  // ── PHASE B (750..2075f): Fig 10b Live Morph Schedule — Erasing Both Stalls ──
-  const fig = on(b, 'fig', 30);
-  if (fig <= .002) return;
+  // ── Physical Morph Timeline: Fig 10a -> Fig 10b (x = 265..1735, y = 295..715)
+  const X0 = 265, X1 = 1735;
+  const Y_COMP = 310, BH = 82;
+  const Y_KV = 472, KH = 72;
+  const Y_MOE = 618, MH = 74;
 
-  ink(g, 'Fig 10b · KL Backward Prefetch Schedule', 180, 88, 32, fig, P.white, 'left');
-  ink(g, '前移投影重算与 KL 反向，彻底填平空洞', 1740, 88, 26, fig, P.gloss, 'right');
+  // Quiet track hairlines & left labels
+  for (const [label, ty, th, cInk] of [
+    ['Compute', Y_COMP, BH, P.white],
+    ['KV Comm', Y_KV, KH, P.lightCyan],
+    ['MoE Comm', Y_MOE, MH, P.coral],
+  ] as const) {
+    g.line([X0, ty+th+8, X1, ty+th+8], P.axis, 1, intro*.32, false, true);
+    ink(g, label, X0-24, ty+th/2, 23, intro*.90, cInk, 'right');
+  }
+  rail(g, X0, X1, Y_MOE+MH+30, intro*.75, P.axis);
 
-  lanes(g, fig);
+  // Morph progress parameters synced to exact speech beats!
+  const mProj = prjA;                       // Projection recomputation slides to front
+  const mKv = Math.max(kA, mlpA);           // K & KV Exchange glides under MLP Fwd
+  const mKl = Math.max(sprA, indA, fillA);  // Sparse Attn Recomp + KL Bwd glide into MoE gap!
 
-  const shift = between(b, 'proj', 'front');
-  const kvMove = between(b, 'k', 'mlp');
-  const slide = between(b, 'sparse', 'fill');
-  const oldBub = fig*off(b, 'proj', 26);
-  const oldBub2 = fig*off(b, 'sparse', 24);
-
-  // Fading ghosts of the two old exposed stalls.
-  bubbleBox(g, X0+252, Y_COMP, 433, 'Wait for MoE', oldBub);
-  bubbleBox(g, X0+697, Y_COMP, 192, 'Wait KV', oldBub2);
-
-  // 1) Projection Recompute glides straight to the front!
-  const projA = on(b, 'proj', 24);
-  if (projA > .005) {
-    const px = mix(X0+900, X0, shift);
-    const py = mix(172, Y_COMP, between(b, 'front', 'mlp'));
-    g.gradRect([px, py, 206, BH], P.lightCyan, P.cyan, {a:projA, line:P.white, st:1.3, glow:6*shift});
-    ink(g, 'QKV Recomp', px+103, py+BH/2, 22, projA, P.bg, 'center', 'anchor', 700);
+  // ── 1) Projection Recompute glides in at very front [265..430] ───────────
+  const projW = 164;
+  if (mProj > .01) {
+    const px = mix(X0-40, X0, mProj);
+    matte(g, [px, Y_COMP, projW, BH], P.green, mProj, {fillAlpha:.86});
+    ink(g, 'Proj Recomp', px+projW/2, Y_COMP+BH/2, 20, mProj, P.bg, 'center', 'anchor', 700);
   }
 
-  // 2) MLP Forward slides right behind QKV Recompute.
-  const mlpX = mix(X0, X0+218, shift), mlpW = 242;
-  g.gradRect([mlpX, Y_COMP, mlpW, BH], P.blue, P.cyan, {a:fig, line:P.white, st:1.3});
-  ink(g, 'MLP Fwd', mlpX+mlpW/2, Y_COMP+BH/2, 24, fig, P.bg, 'center', 'anchor', 700);
+  // ── 2) MLP Fwd shifts cleanly rightward to make room for Proj Recomp ─────
+  const mlpX = mix(X0, X0+projW+10, mProj);
+  const mlpW = 232;
+  matte(g, [mlpX, Y_COMP, mlpW, BH], P.blue, intro, {fillAlpha:.86});
+  ink(g, 'MLP Fwd', mlpX+mlpW/2, Y_COMP+BH/2, 22, intro, P.white, 'center', 'anchor', 700);
 
-  // 3) K + KV Exchange glides directly underneath MLP Forward, connected by glowing overlap ribbon!
-  const kA = on(b, 'k', 24);
-  if (kA > .005) {
-    const kx = mix(X0+697, X0+218, kvMove);
-    if (kvMove > .15) {
-      g.zoomRibbon([mlpX+4, mlpX+mlpW-4, Y_COMP+BH], [kx+4, kx+mlpW-4, Y_KV], P.lightCyan,
-        {fill2:P.cyan, line:P.lightCyan, st:1, a:kA*kvMove*.65, fillAlpha:.14});
+  // ── 3) MoE Dispatch-Backward (anchored beneath MLP Fwd -> Sparse/KL window)
+  const moeX = mlpX;
+  const moeW = 708;
+  matte(g, [moeX, Y_MOE, moeW, MH], P.coral, intro, {fillAlpha:.84});
+  ink(g, 'MoE Dispatch Backward (Inter-Node)', moeX+moeW/2, Y_MOE+MH/2, 22, intro, P.white, 'center', 'anchor', 700);
+
+  // ── 4) Old Idle Gaps smoothly collapse to 0 width as KL prefetch fills them!
+  const gapCollapse = mKl;
+  if (1-gapCollapse > .02) {
+    const ga = intro*(1-gapCollapse);
+    const gx1 = mlpX + mlpW + 10;
+    const gw1 = Math.max(0, (moeX + moeW - gx1)*(1-gapCollapse));
+    if (gw1 > 18) {
+      cell(g, [gx1, Y_COMP, gw1, BH], ga, {line:P.coral, st:1.5, dashed:true});
+      if (gw1 > 140) ink(g, 'Wait for MoE', gx1+gw1/2, Y_COMP+BH/2, 21, ga, P.coral);
     }
-    g.gradRect([kx, Y_KV, mlpW, BH], P.cyan, P.bg, {a:kA*.92, line:P.lightCyan, st:1.8});
-    ink(g, 'K + KV Exch', kx+mlpW/2, Y_KV+BH/2, 23, kA, P.lightCyan);
   }
 
-  // 4) MoE Dispatch Backward sits at X0+472..X0+1040 (width 568).
-  const moeX = X0+472, moeW = 568;
-  const dispA = Math.max(fig*.75, on(b, 'dispatch', 24));
-  g.gradRect([moeX, Y_MOE, moeW, BH], P.coral, P.orange, {a:dispA, line:P.white, st:1.4});
-  ink(g, 'MoE Dispatch Backward', moeX+moeW/2, Y_MOE+BH/2, 24, dispA, P.bg, 'center', 'anchor', 700);
-
-  // 5) Sparse Attn Recompute + Indexer KL Backward slide cleanly over the entire MoE window!
-  const spA = on(b, 'sparse', 24);
-  const idxA = on(b, 'indexer', 24);
-  const spX = mix(X0+901, moeX, slide), spW = 266;
-  const klX = mix(X0+1137, moeX+spW+12, slide), klW = moeW-spW-12;
-
-  if (slide > .15 && Math.max(spA, idxA) > .01) {
-    g.zoomRibbon([moeX+4, moeX+moeW-4, Y_COMP+BH], [moeX+4, moeX+moeW-4, Y_MOE], P.green,
-      {fill2:P.purple, line:P.green, st:1.2, a:slide*Math.max(spA, idxA)*.55, fillAlpha:.11});
-  }
-  if (spA > .005) {
-    g.gradRect([spX, Y_COMP, spW, BH], P.blue, P.cyan, {a:spA, line:P.white, st:1.3, glow:6*slide});
-    ink(g, 'Sparse Recomp', spX+spW/2, Y_COMP+BH/2, 22, spA, P.bg, 'center', 'anchor', 700);
-  }
-  if (idxA > .005) {
-    g.gradRect([klX, Y_COMP, klW, BH], P.purple, P.magenta, {a:idxA, line:P.white, st:1.5, glow:12*slide});
-    ink(g, 'Indexer KL Bwd', klX+klW/2, Y_COMP+BH/2, 23, idxA, P.bg, 'center', 'anchor', 700);
+  // ── 5) K & KV Exchange physically glides left underneath MLP Fwd! ────────
+  const kvX0 = X0 + 696;
+  const kvX1 = mlpX;
+  const kvX = mix(kvX0, kvX1, mKv);
+  const kvW = mix(196, mlpW, mKv);
+  matte(g, [kvX, Y_KV, kvW, KH], P.lightCyan, Math.max(intro*.8, mKv), {fillAlpha:.86});
+  ink(g, 'K & KV Exchange', kvX+kvW/2, Y_KV+KH/2, 20, Math.max(intro*.8, mKv), P.bg, 'center', 'anchor', 700);
+  if (mKv > .2) {
+    // Crisp dashed vertical overlap lines linking K&KV Exchange to MLP Fwd above
+    g.line([kvX, Y_COMP+BH, kvX, Y_KV], P.gold, 1.4, mKv*.75, false, false, true);
+    g.line([kvX+kvW, Y_COMP+BH, kvX+kvW, Y_KV], P.gold, 1.4, mKv*.75, false, false, true);
   }
 
-  // 6) Right segment: Main Attn Backward + overlapped dK/dKV Reduction (prefetched tensors ready!).
-  const mX = moeX+moeW+12, mW = X1-mX;
-  const mainA = on(b, 'main', 26);
-  const readyA = on(b, 'ready', 26);
-  const dkA = on(b, 'dk', 24);
-  const dkvA = on(b, 'dkv', 24);
+  // ── 6) Sparse Attn Recomp + Indexer KL Bwd physically glide into MoE gap! ─
+  const spTargetX = mlpX + mlpW + 10;
+  const spW = 224;
+  const spX = mix(X0+904, spTargetX, mKl);
+  matte(g, [spX, Y_COMP, spW, BH], P.cyan, Math.max(intro*.85, sprA), {fillAlpha:.86});
+  ink(g, 'Sparse Attn Recomp', spX+spW/2, Y_COMP+BH/2, 20, Math.max(intro*.85, sprA), P.bg, 'center', 'anchor', 700);
 
-  if (mainA > .005) {
-    g.gradRect([mX, Y_COMP, mW, BH], P.blue, P.cyan, {a:mainA, line:P.white, st:1.4, glow:8*readyA});
-    ink(g, 'Main Attn Bwd', mX+mW/2, Y_COMP+BH/2, 23, mainA, P.bg, 'center', 'anchor', 700);
-  }
-  if (Math.max(dkA, dkvA) > .005) {
-    const redA = Math.max(dkA, dkvA);
-    g.zoomRibbon([mX+4, mX+mW-4, Y_COMP+BH], [mX+4, mX+mW-4, Y_KV], P.green,
-      {fill2:P.cyan, line:P.green, st:1, a:redA*.6, fillAlpha:.13});
-    g.gradRect([mX, Y_KV, mW, BH], P.cyan, P.green, {a:redA, line:P.white, st:1.4, glow:8*dkvA});
-    ink(g, 'dK + dKV Reduce', mX+mW/2, Y_KV+BH/2, 23, redA, P.bg, 'center', 'anchor', 700);
-  }
-  if (readyA > .01) {
-    check(g, mX+26, Y_MOE+BH/2, 22, P.green, readyA);
-    ink(g, 'Prefetched Ready · 预取就位', mX+52, Y_MOE+BH/2, 22, readyA, P.green, 'left');
+  const klTargetX = spTargetX + spW + 10;
+  const klW = (moeX + moeW) - klTargetX; // Exact flush fit to right edge of MoE Dispatch-Bwd!
+  const klX = mix(X0+1140, klTargetX, mKl);
+  matte(g, [klX, Y_COMP, klW, BH], P.purple, Math.max(intro*.9, indA), {fillAlpha:.88});
+  ink(g, 'Indexer KL Bwd', klX+klW/2, Y_COMP+BH/2, 21, Math.max(intro*.9, indA), P.white, 'center', 'anchor', 700);
+
+  // Subtle gold SurroundingRectangle hugging the filled window once seated
+  if (fillA > .01) {
+    surround(g, [spTargetX-5, Y_COMP-5, (moeX+moeW)-spTargetX+10, BH+10], P.gold, fillA*.92, 1.8);
+    g.line([moeX+moeW, Y_COMP+BH, moeX+moeW, Y_MOE], P.gold, 1.4, fillA*.75, false, false, true);
   }
 
-  // Bottom payoff equation: Exposed Wait = 0!
-  const ovl = on(b, 'overlap', 24);
-  tex(g, `\\text{Exposed Wait} = ${col(P.green, '0')}`, 960, 756, 44,
-    {a:ovl, write:on(b, 'overlap', 42), glow:14*ovl});
-  ink(g, '两处阻塞空洞彻底归零 · Both MoE & KV Stalls Erased', 960, 826, 25, ovl, P.green);
+  // ── 7) Main Attention Backward starts immediately + dK/dKV Reduce underneath
+  const mainX = moeX + moeW + 12;
+  const mainW = 304;
+  if (mainA > .01) {
+    matte(g, [mainX, Y_COMP, mainW, BH], P.blue, mainA, {fillAlpha:.86});
+    ink(g, 'Main Attn Bwd', mainX+mainW/2, Y_COMP+BH/2, 22, mainA, P.white, 'center', 'anchor', 700);
+    // Remaining MLP Bwd right after
+    const tailX = mainX + mainW + 10, tailW = Math.max(120, X1 - tailX);
+    matte(g, [tailX, Y_COMP, tailW, BH], P.cyan, mainA*.9, {fillAlpha:.82});
+    ink(g, 'MLP Bwd', tailX+tailW/2, Y_COMP+BH/2, 21, mainA*.9, P.bg, 'center', 'anchor', 700);
+  }
+  if (dkA > .01) {
+    const rW = X1 - mainX;
+    matte(g, [mainX, Y_KV, rW, KH], P.gold, dkA, {fillAlpha:.88});
+    ink(g, 'dK + dKV Reduce (Overlapped)', mainX+rW/2, Y_KV+KH/2, 20, dkA, P.bg, 'center', 'anchor', 700);
+    g.line([mainX, Y_COMP+BH, mainX, Y_KV], P.gold, 1.4, dkA*.75, false, false, true);
+  }
+
+  // Bottom payoff brace: Zero Exposed MoE / KV Stalls!
+  if (ovlA > .01) {
+    braceH(g, spTargetX, moeX+moeW, Y_MOE+MH+36, 1, P.green, ovlA);
+    ink(g, '0 Exposed Stalls · 空洞清零', (spTargetX+moeX+moeW)/2, Y_MOE+MH+78, 23, ovlA, P.green, 'center', 'anchor', 700);
+  }
+  if (preA > .01 && ovlA < .95) {
+    ink(g, 'KL Backward Prefetch', (spTargetX+moeX+moeW)/2, Y_COMP-28, 22, preA*(1-ovlA*.5), P.gold);
+  }
 }
