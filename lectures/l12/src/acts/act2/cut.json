@@ -1,0 +1,2042 @@
+{
+  "title": "怎样才算好模型：从困惑度到考题污染",
+  "lecture": 12,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "l12-40m-act2",
+  "scenes": [
+    {
+      "id": "believers_objective",
+      "kind": "body",
+      "title": "困惑度的长坡",
+      "apparatus": "pretraining-loss-trace",
+      "frames": 1878,
+      "stableFrames": [
+        532,
+        1207,
+        1681,
+        1825
+      ],
+      "cues": {
+        "thesis": 149,
+        "scale": 307,
+        "ppl": 399,
+        "faith": 475,
+        "believers": 851,
+        "era": 915,
+        "murky": 1133,
+        "pioneers": 1195,
+        "drive": 1441,
+        "text": 1547,
+        "ability": 1663,
+        "emerge": 1749,
+        "bottom": 1833,
+        "speechEnd": 1878
+      },
+      "beats": [
+        {
+          "cue": "thesis",
+          "word": "famous mindset",
+          "wordFrame": 149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "LLM scaling",
+          "wordFrame": 307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ppl",
+          "word": "perplexity",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "faith",
+          "word": "all you need",
+          "wordFrame": 475,
+          "kind": "highlight"
+        },
+        {
+          "cue": "believers",
+          "word": "true believers",
+          "wordFrame": 851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "era",
+          "word": "GPT-3",
+          "wordFrame": 915,
+          "kind": "highlight"
+        },
+        {
+          "cue": "murky",
+          "word": "murky",
+          "wordFrame": 1133,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pioneers",
+          "word": "scaling pioneers",
+          "wordFrame": 1195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drive",
+          "word": "driving down",
+          "wordFrame": 1441,
+          "kind": "highlight"
+        },
+        {
+          "cue": "text",
+          "word": "human text",
+          "wordFrame": 1547,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ability",
+          "word": "general capabilities",
+          "wordFrame": 1663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "emerge",
+          "word": "inevitably emerge",
+          "wordFrame": 1749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bottom",
+          "word": "loss curve",
+          "wordFrame": 1833,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          13,
+          129,
+          "现在我来充当一次反方辩手，"
+        ],
+        [
+          129,
+          371,
+          "聊聊早期大模型缩放浪潮背后一个极具影响力的信念，"
+        ],
+        [
+          371,
+          559,
+          "也就是所谓困惑度就是你所需要的一切。"
+        ],
+        [
+          559,
+          707,
+          "不必把它当成绝对教条，"
+        ],
+        [
+          707,
+          1035,
+          "但很值得体会它在 GPT-3 震撼世人之前为何能支撑起一批死忠信徒。"
+        ],
+        [
+          1035,
+          1171,
+          "在早期缩放红利还远远不够显眼的岁月里，"
+        ],
+        [
+          1171,
+          1409,
+          "先驱们死死守着一条简洁的数学信仰，"
+        ],
+        [
+          1409,
+          1589,
+          "只要不断把真实人类文本上的困惑度往下压，"
+        ],
+        [
+          1589,
+          1878,
+          "通用的惊人能力终将在损失曲线的尽头破土而出。"
+        ]
+      ]
+    },
+    {
+      "id": "entropy_floor",
+      "kind": "body",
+      "title": "熵与困惑度的两个下界",
+      "apparatus": "normalized-distributions-and-loss-ruler",
+      "frames": 1873,
+      "stableFrames": [
+        770,
+        1163,
+        1422,
+        1756
+      ],
+      "cues": {
+        "argument": 84,
+        "truth": 384,
+        "train": 528,
+        "model": 606,
+        "logs": 690,
+        "expected": 768,
+        "entropy": 924,
+        "divergence": 1038,
+        "floor": 1218,
+        "lowest": 1314,
+        "exponent": 1368,
+        "equality": 1524,
+        "matched": 1704,
+        "speechEnd": 1854
+      },
+      "beats": [
+        {
+          "cue": "argument",
+          "word": "information-theoretic",
+          "wordFrame": 84,
+          "kind": "highlight"
+        },
+        {
+          "cue": "truth",
+          "word": "true",
+          "wordFrame": 384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "train",
+          "wordFrame": 528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "P",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logs",
+          "word": "natural",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expected",
+          "word": "expected",
+          "wordFrame": 768,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entropy",
+          "word": "entropy",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divergence",
+          "word": "KL",
+          "wordFrame": 1038,
+          "kind": "highlight"
+        },
+        {
+          "cue": "floor",
+          "word": "floor",
+          "wordFrame": 1218,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lowest",
+          "word": "lowest",
+          "wordFrame": 1314,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exponent",
+          "word": "exp",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equality",
+          "word": "T",
+          "wordFrame": 1524,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matched",
+          "word": "perfectly",
+          "wordFrame": 1704,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          244,
+          "支撑这份信仰的信息论推演非常硬核。"
+        ],
+        [
+          244,
+          505,
+          "假设真实文本出自某个真实底层分布 T，"
+        ],
+        [
+          505,
+          658,
+          "而我们在训练模型分布 P。"
+        ],
+        [
+          658,
+          763,
+          "在自然对数尺度下，"
+        ],
+        [
+          763,
+          1154,
+          "期望交叉熵对数损失恰好等于真实分布的熵加上 T 到 P 的 KL 散度，"
+        ],
+        [
+          1154,
+          1306,
+          "它的唯一全局下界就是真实熵本身，"
+        ],
+        [
+          1306,
+          1448,
+          "换算回困惑度则是熵的自然指数，"
+        ],
+        [
+          1448,
+          1573,
+          "且有且仅有当模型分布 P 严格等于真实分布 T 时才能触底。"
+        ],
+        [
+          1573,
+          1749,
+          "一旦你的模型完美复刻了真实分布，"
+        ],
+        [
+          1749,
+          1873,
+          "你就等于从根本上通关了语言建模。"
+        ]
+      ]
+    },
+    {
+      "id": "condition_on_problem",
+      "kind": "body",
+      "title": "真分布上的条件采样",
+      "apparatus": "conditional-sampling-branches",
+      "frames": 1666,
+      "stableFrames": [
+        605,
+        794,
+        951,
+        1405
+      ],
+      "cues": {
+        "ideal": 72,
+        "exact": 264,
+        "truth": 324,
+        "condition": 576,
+        "problem": 666,
+        "sample": 702,
+        "solution": 720,
+        "question": 816,
+        "answer": 852,
+        "floor": 1032,
+        "idealPath": 1062,
+        "agi": 1152,
+        "doubt": 1272,
+        "scale": 1482,
+        "downstream": 1548,
+        "speechEnd": 1626
+      },
+      "beats": [
+        {
+          "cue": "ideal",
+          "word": "idealized",
+          "wordFrame": 72,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "exact",
+          "wordFrame": 264,
+          "kind": "highlight"
+        },
+        {
+          "cue": "truth",
+          "word": "T",
+          "wordFrame": 324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "condition",
+          "word": "conditioning",
+          "wordFrame": 576,
+          "kind": "highlight"
+        },
+        {
+          "cue": "problem",
+          "word": "math",
+          "wordFrame": 666,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "solution",
+          "word": "solution",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "question",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "answer",
+          "wordFrame": 852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "floor",
+          "word": "floor",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idealPath",
+          "word": "theoretically",
+          "wordFrame": 1062,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agi",
+          "word": "general",
+          "wordFrame": 1152,
+          "kind": "highlight"
+        },
+        {
+          "cue": "doubt",
+          "word": "fantastical",
+          "wordFrame": 1272,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "downstream",
+          "word": "downstream",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          34,
+          187,
+          "顺着这条理想化逻辑再往前推一步。"
+        ],
+        [
+          187,
+          451,
+          "如果你手里真的握着覆盖人类全部思考与书写的精确真实分布 T，"
+        ],
+        [
+          451,
+          612,
+          "那么解决世界上任何任务都可以退化为简单的条件生成，"
+        ],
+        [
+          612,
+          748,
+          "给它输入一道数学题就能采样出严谨解答，"
+        ],
+        [
+          748,
+          892,
+          "输入一个问题就能采样出正确答案。"
+        ],
+        [
+          892,
+          1067,
+          "把困惑度一路压到熵的下界，"
+        ],
+        [
+          1067,
+          1194,
+          "理论上就会把我们直接送抵通用人工智能。"
+        ],
+        [
+          1194,
+          1334,
+          "听起来或许带着几分浪漫幻想，"
+        ],
+        [
+          1334,
+          1428,
+          "但它确实解释了为什么在下游跑分爆发之前，"
+        ],
+        [
+          1428,
+          1666,
+          "研究团队就敢义无反顾地狂堆算力。"
+        ]
+      ]
+    },
+    {
+      "id": "stanford_year",
+      "kind": "body",
+      "title": "全句里谁在付分",
+      "apparatus": "sentence-and-token-weights",
+      "frames": 2092,
+      "stableFrames": [
+        577,
+        905,
+        1340,
+        2010
+      ],
+      "cues": {
+        "flip": 43,
+        "ppl": 145,
+        "sentence": 420,
+        "stanford": 445,
+        "founded": 489,
+        "year": 523,
+        "score": 691,
+        "all": 789,
+        "whole": 865,
+        "predict": 934,
+        "fact": 1137,
+        "syntax": 1573,
+        "unconditional": 1750,
+        "charge": 1851,
+        "equally": 2049,
+        "speechEnd": 2092
+      },
+      "beats": [
+        {
+          "cue": "flip",
+          "word": "flip",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ppl",
+          "word": "perplexity",
+          "wordFrame": 145,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sentence",
+          "word": "sentence",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stanford",
+          "word": "Stanford",
+          "wordFrame": 445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "founded",
+          "word": "founded",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "eighteen",
+          "wordFrame": 523,
+          "kind": "number"
+        },
+        {
+          "cue": "score",
+          "word": "scores",
+          "wordFrame": 691,
+          "kind": "highlight"
+        },
+        {
+          "cue": "all",
+          "word": "every",
+          "wordFrame": 789,
+          "kind": "highlight"
+        },
+        {
+          "cue": "whole",
+          "word": "whole",
+          "wordFrame": 865,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predict",
+          "word": "Predicting",
+          "wordFrame": 934,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fact",
+          "word": "valuable",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "syntax",
+          "word": "syntax",
+          "wordFrame": 1573,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unconditional",
+          "word": "unconditional",
+          "wordFrame": 1750,
+          "kind": "highlight"
+        },
+        {
+          "cue": "charge",
+          "word": "charges",
+          "wordFrame": 1851,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equally",
+          "word": "equally",
+          "wordFrame": 2049,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          32,
+          90,
+          "现在翻过硬币另一面，"
+        ],
+        [
+          90,
+          315,
+          "看看为什么纯困惑度反倒可能超出了你的实际需要。"
+        ],
+        [
+          315,
+          587,
+          "拿一句很朴素的句子举例，斯坦福大学创办于 1885 年。"
+        ],
+        [
+          587,
+          913,
+          "标准困惑度会对整句话里的每一个词元一视同仁地打分并施加惩罚。"
+        ],
+        [
+          913,
+          1172,
+          "给定前半句去精准预测 1885 这个年份当然极其宝贵，"
+        ],
+        [
+          1172,
+          1423,
+          "它本质上就是藏在自然语句里的事实问答测试。"
+        ],
+        [
+          1423,
+          1715,
+          "可去猜句子开头的词或普通语法词实在没那么要紧，"
+        ],
+        [
+          1715,
+          2092,
+          "然而无条件困惑度照样会为每个无关痛痒的词元偏差逐比特扣分。"
+        ]
+      ]
+    },
+    {
+      "id": "score_only_answer",
+      "kind": "body",
+      "title": "只给后续词元计分",
+      "apparatus": "prefix-cut-and-answer-bracket",
+      "frames": 1681,
+      "stableFrames": [
+        337,
+        683,
+        994,
+        1435
+      ],
+      "cues": {
+        "scalpel": 183,
+        "conditional": 244,
+        "entire": 429,
+        "prefix": 597,
+        "context": 651,
+        "measure": 741,
+        "target": 855,
+        "tokens": 903,
+        "semantic": 985,
+        "focus": 1160,
+        "spot": 1251,
+        "exact": 1311,
+        "weight": 1533,
+        "speechEnd": 1681
+      },
+      "beats": [
+        {
+          "cue": "scalpel",
+          "word": "scalpel",
+          "wordFrame": 183,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conditional",
+          "word": "conditional",
+          "wordFrame": 244,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entire",
+          "word": "entire",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "word": "prefix",
+          "wordFrame": 597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "context",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "measure",
+          "word": "measure",
+          "wordFrame": 741,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "target",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 903,
+          "kind": "highlight"
+        },
+        {
+          "cue": "semantic",
+          "word": "semantic",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "focus",
+          "word": "focusing",
+          "wordFrame": 1160,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spot",
+          "word": "spotlight",
+          "wordFrame": 1251,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "exact",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "weight",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          228,
+          "好在概率论立刻递给了我们一把精准的手术刀，"
+        ],
+        [
+          228,
+          334,
+          "那就是条件困惑度。"
+        ],
+        [
+          334,
+          529,
+          "我们不再从头到尾给整条序列统统记账，"
+        ],
+        [
+          529,
+          731,
+          "而是把提示词前缀锁定为已知条件，"
+        ],
+        [
+          731,
+          965,
+          "只针对紧随其后的目标回答词元计算困惑度。"
+        ],
+        [
+          965,
+          1150,
+          "这样既完整保留了前缀铺垫的全部语境信息，"
+        ],
+        [
+          1150,
+          1416,
+          "又像聚光灯一样把评测焦点死死打在真正要紧的答案词元上，"
+        ],
+        [
+          1416,
+          1681,
+          "再也不必把宝贵的统计权重浪费在句首那些无关紧要的铺垫字眼上。"
+        ]
+      ]
+    },
+    {
+      "id": "lambada_missing_word",
+      "kind": "body",
+      "title": "缺失的末词",
+      "apparatus": "cloze-passage-and-exact-match-reader",
+      "frames": 1752,
+      "stableFrames": [
+        600,
+        1109,
+        1433,
+        1718
+      ],
+      "cues": {
+        "bench": 159,
+        "accuracy": 213,
+        "disguise": 411,
+        "lambada": 489,
+        "year": 537,
+        "cloze": 627,
+        "passage": 831,
+        "sentence": 891,
+        "blank": 1089,
+        "predict": 1149,
+        "word": 1221,
+        "exact": 1347,
+        "hood": 1557,
+        "target": 1629,
+        "next": 1665,
+        "speechEnd": 1752
+      },
+      "beats": [
+        {
+          "cue": "bench",
+          "word": "benchmarks",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "accuracy",
+          "word": "accuracy",
+          "wordFrame": 213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disguise",
+          "word": "disguise",
+          "wordFrame": 411,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lambada",
+          "word": "LAMBADA",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "twenty-sixteen",
+          "wordFrame": 537,
+          "kind": "number"
+        },
+        {
+          "cue": "cloze",
+          "word": "cloze",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "passage",
+          "word": "passage",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sentence",
+          "word": "sentence",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blank",
+          "word": "blank",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "predict",
+          "word": "predict",
+          "wordFrame": 1149,
+          "kind": "highlight"
+        },
+        {
+          "cue": "word",
+          "word": "word",
+          "wordFrame": 1221,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "exact-match",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hood",
+          "word": "hood",
+          "wordFrame": 1557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "target",
+          "word": "targeted",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next-token",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          16,
+          117,
+          "细看之下你会恍然大悟，"
+        ],
+        [
+          117,
+          280,
+          "许多表面上汇报正确率的经典基准，"
+        ],
+        [
+          280,
+          457,
+          "骨子里其实都是乔装改扮的精准困惑度测试。"
+        ],
+        [
+          457,
+          743,
+          "拿 2016 年的经典完形填空基准 LAMBADA 来说。"
+        ],
+        [
+          743,
+          861,
+          "模型先通读一整段铺垫丰富的短文，"
+        ],
+        [
+          861,
+          1123,
+          "读到末尾一句挖空了最后一个词的句子，"
+        ],
+        [
+          1123,
+          1253,
+          "然后必须把那个缺失的尾词精准填出来。"
+        ],
+        [
+          1253,
+          1523,
+          "哪怕榜单表面上按精确命中率算分而不写对数损失，"
+        ],
+        [
+          1523,
+          1585,
+          "剥开外衣一看，"
+        ],
+        [
+          1585,
+          1752,
+          "它本质上依然是一道定向聚焦的下一词元预测题。"
+        ]
+      ]
+    },
+    {
+      "id": "distant_context",
+      "kind": "body",
+      "title": "跨段寻找线索",
+      "apparatus": "discourse-bridge-and-target-slot",
+      "frames": 1894,
+      "stableFrames": [
+        482,
+        778,
+        1106,
+        1685
+      ],
+      "cues": {
+        "lambada": 55,
+        "selection": 423,
+        "filter": 523,
+        "blank": 625,
+        "local": 723,
+        "alone": 759,
+        "track": 849,
+        "clue": 939,
+        "earlier": 1027,
+        "positions": 1209,
+        "distant": 1299,
+        "lens": 1587,
+        "long": 1629,
+        "reasoning": 1867,
+        "speechEnd": 1894
+      },
+      "beats": [
+        {
+          "cue": "lambada",
+          "word": "LAMBADA",
+          "wordFrame": 55,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selection",
+          "word": "selected",
+          "wordFrame": 423,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "word": "hand-filtered",
+          "wordFrame": 523,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blank",
+          "word": "blank",
+          "wordFrame": 625,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "local",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alone",
+          "word": "alone",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "track",
+          "word": "tracking",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clue",
+          "word": "clues",
+          "wordFrame": 939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "earlier",
+          "word": "earlier",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positions",
+          "word": "positions",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distant",
+          "word": "distant",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lens",
+          "word": "lens",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "long",
+          "word": "long-context",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reasoning",
+          "word": "reasoning",
+          "wordFrame": 1867,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          106,
+          "让 LAMBADA 显得格外特别、"
+        ],
+        [
+          106,
+          304,
+          "也让早期 GPT 论文趋之若鹜的秘诀，"
+        ],
+        [
+          304,
+          467,
+          "在于作者挑选挖空尾词的严苛标准。"
+        ],
+        [
+          467,
+          781,
+          "论文团队煞费苦心筛出那些光靠本句局部语法根本猜不出来的句子，"
+        ],
+        [
+          781,
+          1054,
+          "必须跨越大段前文把远处的语篇线索串起来才能答对。"
+        ],
+        [
+          1054,
+          1381,
+          "通过把评测火力集中轰向需要长程依赖才能解开的特定位置，"
+        ],
+        [
+          1381,
+          1709,
+          "LAMBADA 把笼统的全文困惑度磨成了一面透视长上下文建模能力的放大镜，"
+        ],
+        [
+          1709,
+          1894,
+          "而早期团队正是把这视作通往推理的关键钥匙。"
+        ]
+      ]
+    },
+    {
+      "id": "hellaswag_continuation",
+      "kind": "body",
+      "title": "哪段续文得分最高",
+      "apparatus": "four-continuations-and-likelihood-ruler",
+      "frames": 1978,
+      "stableFrames": [
+        549,
+        1016,
+        1420,
+        1932
+      ],
+      "cues": {
+        "bench": 301,
+        "year": 363,
+        "prompt": 495,
+        "pug": 633,
+        "blank": 801,
+        "four": 892,
+        "choices": 969,
+        "plausible": 1113,
+        "commonsense": 1341,
+        "score": 1593,
+        "likelihood": 1701,
+        "conditional": 1875,
+        "speechEnd": 1978
+      },
+      "beats": [
+        {
+          "cue": "bench",
+          "word": "HellaSwag",
+          "wordFrame": 301,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "twenty-nineteen",
+          "wordFrame": 363,
+          "kind": "number"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pug",
+          "word": "pug",
+          "wordFrame": 633,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blank",
+          "word": "blank",
+          "wordFrame": 801,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 892,
+          "kind": "number"
+        },
+        {
+          "cue": "choices",
+          "word": "continuations",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "plausible",
+          "word": "plausible",
+          "wordFrame": 1113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "commonsense",
+          "word": "commonsense",
+          "wordFrame": 1341,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "score",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "likelihood",
+          "word": "likelihood",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "conditional",
+          "word": "conditional",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          293,
+          "早期大模型评测表里紧挨着 LAMBADA 的另一块金字招牌，"
+        ],
+        [
+          293,
+          436,
+          "是 2019 年发布的 HellaSwag。"
+        ],
+        [
+          436,
+          536,
+          "想象这样一道题，"
+        ],
+        [
+          536,
+          691,
+          "一位女士带着一只巴哥犬和另一条狗在户外，"
+        ],
+        [
+          691,
+          827,
+          "狗正在四处奔跑，她接下来干了什么，"
+        ],
+        [
+          827,
+          1049,
+          "后面跟着四个候选续写句子，"
+        ],
+        [
+          1049,
+          1202,
+          "要求模型选出最合乎常理的结尾。"
+        ],
+        [
+          1202,
+          1420,
+          "形式上看它是一道常识推理选择题，"
+        ],
+        [
+          1420,
+          1741,
+          "但实战中基座模型往往正是比较各候选续写的条件似然高低来作答，"
+        ],
+        [
+          1741,
+          1978,
+          "因此 HellaSwag 骨子里仍是条件困惑度的近亲。"
+        ]
+      ]
+    },
+    {
+      "id": "blackbox_scores_question",
+      "kind": "question",
+      "title": "黑箱只交回了什么",
+      "apparatus": "held-out-text-and-log-receipt",
+      "frames": 1706,
+      "stableFrames": [
+        510,
+        1052,
+        1310,
+        1701
+      ],
+      "cues": {
+        "warning": 117,
+        "public": 393,
+        "leaderboard": 445,
+        "box": 591,
+        "api": 681,
+        "send": 734,
+        "held": 765,
+        "endpoint": 859,
+        "logs": 927,
+        "tokens": 1041,
+        "compute": 1086,
+        "rank": 1137,
+        "trust": 1269,
+        "ask": 1394,
+        "vulnerable": 1569,
+        "cheating": 1659,
+        "speechEnd": 1706
+      },
+      "beats": [
+        {
+          "cue": "warning",
+          "word": "warning",
+          "wordFrame": 117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "public",
+          "word": "public",
+          "wordFrame": 393,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leaderboard",
+          "word": "leaderboard",
+          "wordFrame": 445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "box",
+          "word": "black-box",
+          "wordFrame": 591,
+          "kind": "highlight"
+        },
+        {
+          "cue": "api",
+          "word": "API",
+          "wordFrame": 681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "word": "send",
+          "wordFrame": 734,
+          "kind": "highlight"
+        },
+        {
+          "cue": "held",
+          "word": "held-out",
+          "wordFrame": 765,
+          "kind": "highlight"
+        },
+        {
+          "cue": "endpoint",
+          "word": "endpoint",
+          "wordFrame": 859,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logs",
+          "word": "log-probability",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "token",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "word": "rank",
+          "wordFrame": 1137,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trust",
+          "word": "trust",
+          "wordFrame": 1269,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "what",
+          "wordFrame": 1394,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vulnerable",
+          "word": "vulnerable",
+          "wordFrame": 1569,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cheating",
+          "word": "cheating",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          158,
+          "现在停下来拉响一记严厉的安全警报。"
+        ],
+        [
+          158,
+          334,
+          "假设你成了困惑度的忠实信徒，"
+        ],
+        [
+          334,
+          503,
+          "决定创办一个公开的困惑度排行榜。"
+        ],
+        [
+          503,
+          719,
+          "参赛者只需接入一个黑箱语言模型接口，"
+        ],
+        [
+          719,
+          849,
+          "你把留出测试文本发过去，"
+        ],
+        [
+          849,
+          1076,
+          "对方接口返回每个测试词元的对数概率，"
+        ],
+        [
+          1076,
+          1214,
+          "你据此算出困惑度排定座次。"
+        ],
+        [
+          1214,
+          1394,
+          "在你轻信榜首那个耀眼低分之前，"
+        ],
+        [
+          1394,
+          1569,
+          "究竟是什么底层漏洞，"
+        ],
+        [
+          1569,
+          1706,
+          "让这种黑箱困惑度榜单几乎不费吹灰之力就能被轻松作弊？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "always_one",
+      "kind": "body",
+      "title": "概率归一化的反例",
+      "apparatus": "opened-api-and-normalization-comparison",
+      "frames": 1937,
+      "stableFrames": [
+        535,
+        1075,
+        1429,
+        1822
+      ],
+      "cues": {
+        "catch": 27,
+        "normalize": 67,
+        "valid": 193,
+        "one": 317,
+        "vocab": 489,
+        "box": 607,
+        "logs": 729,
+        "observed": 797,
+        "unseen": 895,
+        "alternatives": 1046,
+        "code": 1277,
+        "dummy": 1311,
+        "ignore": 1357,
+        "always": 1473,
+        "pOne": 1525,
+        "logZero": 1599,
+        "ppl": 1729,
+        "fake": 1779,
+        "invalid": 1869,
+        "speechEnd": 1937
+      },
+      "beats": [
+        {
+          "cue": "catch",
+          "word": "The catch",
+          "wordFrame": 27,
+          "kind": "highlight"
+        },
+        {
+          "cue": "normalize",
+          "word": "normalization",
+          "wordFrame": 67,
+          "kind": "highlight"
+        },
+        {
+          "cue": "valid",
+          "word": "A valid",
+          "wordFrame": 193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "sum to one",
+          "wordFrame": 317,
+          "kind": "number"
+        },
+        {
+          "cue": "vocab",
+          "word": "vocabulary",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "box",
+          "word": "black-box",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logs",
+          "word": "log-probability",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "observed",
+          "word": "single observed",
+          "wordFrame": 797,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unseen",
+          "word": "you never",
+          "wordFrame": 895,
+          "kind": "highlight"
+        },
+        {
+          "cue": "alternatives",
+          "word": "mutually exclusive",
+          "wordFrame": 1046,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "three-line",
+          "wordFrame": 1277,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dummy",
+          "word": "dummy model",
+          "wordFrame": 1311,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ignore",
+          "word": "ignores",
+          "wordFrame": 1357,
+          "kind": "highlight"
+        },
+        {
+          "cue": "always",
+          "word": "always returns",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pOne",
+          "word": "probability one",
+          "wordFrame": 1525,
+          "kind": "number"
+        },
+        {
+          "cue": "logZero",
+          "word": "log-prob zero",
+          "wordFrame": 1599,
+          "kind": "number"
+        },
+        {
+          "cue": "ppl",
+          "word": "perplexity",
+          "wordFrame": 1729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fake",
+          "word": "of one",
+          "wordFrame": 1779,
+          "kind": "number"
+        },
+        {
+          "cue": "invalid",
+          "word": "valid distribution",
+          "wordFrame": 1869,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          173,
+          "死穴就出在概率归一化信任上。"
+        ],
+        [
+          173,
+          556,
+          "一个合法的概率分布必须保证词表里所有可能下一词元的概率之和严格等于一，"
+        ],
+        [
+          556,
+          883,
+          "可黑箱接口只把测试集里实际出现那一个词元的对数概率交给你，"
+        ],
+        [
+          883,
+          1209,
+          "你根本看不见它给其他所有互斥候选词分了多少质量。"
+        ],
+        [
+          1209,
+          1464,
+          "我只需写三行假代码，根本不看文本，"
+        ],
+        [
+          1464,
+          1670,
+          "每次都无脑返回概率一也就是对数概率零，"
+        ],
+        [
+          1670,
+          1817,
+          "账面上立刻刷出完美的一点零困惑度，"
+        ],
+        [
+          1817,
+          1937,
+          "可它压根连合法概率分布都不是。"
+        ]
+      ]
+    },
+    {
+      "id": "outputs_vs_bounds",
+      "kind": "body",
+      "title": "核查下界与判读回答",
+      "apparatus": "audit-locks-and-output-grader",
+      "frames": 1795,
+      "stableFrames": [
+        349,
+        1015,
+        1465,
+        1710
+      ],
+      "cues": {
+        "normalize": 103,
+        "inspect": 147,
+        "code": 261,
+        "vae": 625,
+        "bound": 803,
+        "math": 909,
+        "proof": 963,
+        "downstream": 1085,
+        "hand": 1268,
+        "api": 1299,
+        "prompt": 1361,
+        "response": 1507,
+        "grade": 1541,
+        "direct": 1597,
+        "trust": 1695,
+        "speechEnd": 1795
+      },
+      "beats": [
+        {
+          "cue": "normalize",
+          "word": "normalizes",
+          "wordFrame": 103,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspecting",
+          "wordFrame": 147,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "code",
+          "wordFrame": 261,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vae",
+          "word": "VAEs",
+          "wordFrame": 625,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "bound",
+          "wordFrame": 803,
+          "kind": "highlight"
+        },
+        {
+          "cue": "math",
+          "word": "mathematical",
+          "wordFrame": 909,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proof",
+          "word": "proof",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "downstream",
+          "word": "Downstream",
+          "wordFrame": 1085,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hand",
+          "word": "hand",
+          "wordFrame": 1268,
+          "kind": "highlight"
+        },
+        {
+          "cue": "api",
+          "word": "black-box",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 1361,
+          "kind": "highlight"
+        },
+        {
+          "cue": "response",
+          "word": "response",
+          "wordFrame": 1507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grade",
+          "word": "grade",
+          "wordFrame": 1541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "directly",
+          "wordFrame": 1597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trust",
+          "word": "internal",
+          "wordFrame": 1695,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          141,
+          "要核实模型到底有没有乖乖做归一化，"
+        ],
+        [
+          141,
+          320,
+          "你往往得翻看对方代码甚至内部实现，"
+        ],
+        [
+          320,
+          467,
+          "根本没法把它当纯黑箱评测。"
+        ],
+        [
+          467,
+          688,
+          "至于像变分自编码器那样连精确似然都算不出来、"
+        ],
+        [
+          688,
+          866,
+          "只能报一个变分下界的模型，"
+        ],
+        [
+          866,
+          1064,
+          "你还得额外审查它背后那套下界数学推导有没有写错。"
+        ],
+        [
+          1064,
+          1391,
+          "相比之下，下游任务就干脆得多，丢给黑箱模型一道提示，"
+        ],
+        [
+          1391,
+          1620,
+          "拿回它实打实生成的回答，直接对着结果批改判分，"
+        ],
+        [
+          1620,
+          1795,
+          "完全不必去赌它内部概率老不老实。"
+        ]
+      ]
+    },
+    {
+      "id": "smooth_signal",
+      "kind": "body",
+      "title": "缩放曲线通向考卷",
+      "apparatus": "compute-loss-curve-and-exam-folio",
+      "frames": 1878,
+      "stableFrames": [
+        528,
+        971,
+        1518,
+        1853
+      ],
+      "cues": {
+        "engineering": 189,
+        "dev": 372,
+        "scale": 429,
+        "loss": 561,
+        "smooth": 627,
+        "compute": 723,
+        "power": 819,
+        "fit": 855,
+        "task": 927,
+        "skeptic": 1143,
+        "low": 1323,
+        "users": 1455,
+        "convince": 1575,
+        "real": 1658,
+        "bench": 1725,
+        "next": 1815,
+        "exams": 1845,
+        "speechEnd": 1878
+      },
+      "beats": [
+        {
+          "cue": "engineering",
+          "word": "engineering",
+          "wordFrame": 189,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dev",
+          "word": "development",
+          "wordFrame": 372,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "word": "scaling-law",
+          "wordFrame": 429,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "word": "log",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "smooth",
+          "word": "smoothly",
+          "wordFrame": 627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 723,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "power-law",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "word": "fits",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "task",
+          "word": "discrete",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "skeptic",
+          "word": "audience",
+          "wordFrame": 1143,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "low",
+          "wordFrame": 1323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "users",
+          "word": "users",
+          "wordFrame": 1455,
+          "kind": "highlight"
+        },
+        {
+          "cue": "convince",
+          "word": "convince",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "real",
+          "word": "realistic",
+          "wordFrame": 1658,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bench",
+          "word": "benchmarks",
+          "wordFrame": 1725,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 1815,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exams",
+          "word": "exams",
+          "wordFrame": 1845,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          245,
+          "让我们看清困惑度在现代大模型工程里的真实定位。"
+        ],
+        [
+          245,
+          507,
+          "它在模型内部研发与缩放定律研究里依然无可替代，"
+        ],
+        [
+          507,
+          754,
+          "正是因为对数损失随算力平滑且可预测地变化，"
+        ],
+        [
+          754,
+          1027,
+          "在离散任务分数还纹丝不动时就能拟合出极漂亮的幂律直线。"
+        ],
+        [
+          1027,
+          1312,
+          "但归根结底，除非你的听众全是困惑度铁杆信徒，"
+        ],
+        [
+          1312,
+          1561,
+          "单靠一个漂亮的低损失数字很难说服真实用户相信模型够强。"
+        ],
+        [
+          1561,
+          1649,
+          "为了赢得更广泛世界的信服，"
+        ],
+        [
+          1649,
+          1774,
+          "我们需要直面真实能力的任务基准，"
+        ],
+        [
+          1774,
+          1878,
+          "下一幕先从标准考卷看起。"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1973 @@
+{
+  "title": "怎样才算好模型：从困惑度到考题污染",
+  "lecture": 12,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "l12-40m-act3",
+  "scenes": [
+    {
+      "id": "exam_sets_subject",
+      "kind": "body",
+      "title": "What an exam controls",
+      "apparatus": "exam-controls-and-answer-key",
+      "frames": 1896,
+      "stableFrames": [
+        810,
+        1195,
+        1320,
+        1650
+      ],
+      "cues": {
+        "exams": 72,
+        "human": 600,
+        "toolkit": 714,
+        "model": 786,
+        "three": 942,
+        "subject": 1140,
+        "difficulty": 1278,
+        "key": 1458,
+        "grade": 1518,
+        "culture": 1758,
+        "speechEnd": 1896
+      },
+      "beats": [
+        {
+          "cue": "exams",
+          "word": "exam",
+          "wordFrame": 72,
+          "kind": "highlight"
+        },
+        {
+          "cue": "human",
+          "word": "humans",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "toolkit",
+          "word": "toolkit",
+          "wordFrame": 714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "models",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "three",
+          "word": "three",
+          "wordFrame": 942,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subject",
+          "word": "subject",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "difficulty",
+          "word": "difficulty",
+          "wordFrame": 1278,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "keys",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grade",
+          "word": "automated",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "culture",
+          "word": "culture",
+          "wordFrame": 1758,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          10,
+          132,
+          "这就把我们直接带进了现代大模型评测的一大支柱，"
+        ],
+        [
+          132,
+          326,
+          "也就是标准考卷类基准。"
+        ],
+        [
+          326,
+          480,
+          "每一位斯坦福学生都深有体会，"
+        ],
+        [
+          480,
+          612,
+          "考试本就是人类社会检验能力的老办法，"
+        ],
+        [
+          612,
+          882,
+          "把这套现成工具箱搬来考语言模型显得顺理成章。"
+        ],
+        [
+          882,
+          1202,
+          "考卷具备三大工程甜头，能够精准圈定学科覆盖面，"
+        ],
+        [
+          1202,
+          1470,
+          "可以按需调节题目难度，并且自带毫不含糊的标准答案键，"
+        ],
+        [
+          1470,
+          1576,
+          "让自动批改轻而易举。"
+        ],
+        [
+          1576,
+          1788,
+          "难怪早期大模型评测文化有相当大一块"
+        ],
+        [
+          1788,
+          1896,
+          "直接脱胎于标准化考试。"
+        ]
+      ]
+    },
+    {
+      "id": "mmlu_few_shot",
+      "kind": "body",
+      "title": "The MMLU prompt",
+      "apparatus": "subject-fan-and-prompt-stack",
+      "frames": 2159,
+      "stableFrames": [
+        709,
+        1312,
+        1700,
+        2022,
+        2120
+      ],
+      "cues": {
+        "mmlu": 123,
+        "year": 411,
+        "model": 519,
+        "fluent": 805,
+        "sources": 1173,
+        "subjects": 1227,
+        "prompt": 1419,
+        "header": 1551,
+        "example": 1617,
+        "context": 1701,
+        "fresh": 1779,
+        "choices": 1809,
+        "knowledge": 2079,
+        "speechEnd": 2159
+      },
+      "beats": [
+        {
+          "cue": "mmlu",
+          "word": "MMLU",
+          "wordFrame": 123,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "twenty-twenty",
+          "wordFrame": 411,
+          "kind": "number"
+        },
+        {
+          "cue": "model",
+          "word": "GPT-3's",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fluent",
+          "word": "fluent",
+          "wordFrame": 805,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sources",
+          "word": "sources",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subjects",
+          "word": "fifty-seven",
+          "wordFrame": 1227,
+          "kind": "number"
+        },
+        {
+          "cue": "prompt",
+          "word": "few-shot",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "header",
+          "word": "subject",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "example",
+          "word": "question-answer",
+          "wordFrame": 1617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "context",
+          "word": "context",
+          "wordFrame": 1701,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fresh",
+          "word": "fresh",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choices",
+          "word": "four-choice",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "knowledge",
+          "word": "knowledge",
+          "wordFrame": 2079,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          25,
+          108,
+          "这一路线的破冰里程碑"
+        ],
+        [
+          108,
+          399,
+          "当属 2020 年 Dan Hendrycks 等人打造的 MMLU，"
+        ],
+        [
+          399,
+          596,
+          "即大规模多任务语言理解，恰好诞生在 GPT-3 问世前后。"
+        ],
+        [
+          596,
+          790,
+          "那会儿大多数人眼里语言模型"
+        ],
+        [
+          790,
+          902,
+          "还只是吐出流畅英文的续写机器，"
+        ],
+        [
+          902,
+          1019,
+          "压根没指望它当通用解题手。"
+        ],
+        [
+          1019,
+          1324,
+          "Hendrycks 团队发动学生搜罗公开资料凑出五十七门学科，"
+        ],
+        [
+          1324,
+          1577,
+          "采用少样本提示考 GPT-3，先标明科目，"
+        ],
+        [
+          1577,
+          1883,
+          "再在上下文里示范几道问答，最后抛出新四选题。"
+        ],
+        [
+          1883,
+          1959,
+          "别看名字叫语言理解，"
+        ],
+        [
+          1959,
+          2159,
+          "它考的其实是广博的世界知识与推理。"
+        ]
+      ]
+    },
+    {
+      "id": "mmlu_ceiling",
+      "kind": "body",
+      "title": "From chance to the ceiling",
+      "apparatus": "mmlu-trajectory-and-item-lens",
+      "frames": 2060,
+      "stableFrames": [
+        635,
+        933,
+        1610,
+        1955
+      ],
+      "cues": {
+        "prompt": 195,
+        "small": 477,
+        "chance": 579,
+        "large": 717,
+        "turbo": 1095,
+        "four": 1173,
+        "frontier": 1239,
+        "nineties": 1515,
+        "inspect": 1755,
+        "helm": 1863,
+        "speechEnd": 2060
+      },
+      "beats": [
+        {
+          "cue": "prompt",
+          "word": "few-shot",
+          "wordFrame": 195,
+          "kind": "highlight"
+        },
+        {
+          "cue": "small",
+          "word": "small",
+          "wordFrame": 477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chance",
+          "word": "twenty-five",
+          "wordFrame": 579,
+          "kind": "number"
+        },
+        {
+          "cue": "large",
+          "word": "GPT-3",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turbo",
+          "word": "GPT-3.5",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "GPT-4",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 1239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nineties",
+          "word": "nineties",
+          "wordFrame": 1515,
+          "kind": "number"
+        },
+        {
+          "cue": "inspect",
+          "word": "per-question",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "helm",
+          "word": "HELM",
+          "wordFrame": 1863,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          27,
+          81,
+          "放在 2020 年，"
+        ],
+        [
+          81,
+          277,
+          "给一个原始语言模型塞进复杂的少样本考题"
+        ],
+        [
+          277,
+          442,
+          "并指望它认真答题，听起来相当激进。"
+        ],
+        [
+          442,
+          677,
+          "早期小模型成绩几乎贴着百分之二十五的四选一蒙题线徘徊，"
+        ],
+        [
+          677,
+          879,
+          "而庞大的 GPT-3 却明显跃升到远超随机猜测的水平，"
+        ],
+        [
+          879,
+          973,
+          "瞬间点燃了整个社区的热情。"
+        ],
+        [
+          973,
+          1095,
+          "快进短短几年，"
+        ],
+        [
+          1095,
+          1331,
+          "从 GPT-3.5 Turbo 到 GPT-4 再到今日前沿模型，"
+        ],
+        [
+          1331,
+          1545,
+          "原版 MMLU 分数一路飙进九十分大关，"
+        ],
+        [
+          1545,
+          1653,
+          "实质上已经饱和见顶。"
+        ],
+        [
+          1653,
+          1718,
+          "即便如此，"
+        ],
+        [
+          1718,
+          2060,
+          "去 HELM 页面逐题翻看模型错题依然很有意思。"
+        ]
+      ]
+    },
+    {
+      "id": "pro_changes_test",
+      "kind": "body",
+      "title": "Changing the test",
+      "apparatus": "item-sieve-options-and-score-caliper",
+      "frames": 2254,
+      "stableFrames": [
+        962,
+        1480,
+        1713,
+        2158
+      ],
+      "cues": {
+        "year": 27,
+        "easy": 397,
+        "harden": 527,
+        "pro": 667,
+        "scrub": 853,
+        "noisy": 885,
+        "trivial": 927,
+        "four": 1153,
+        "ten": 1245,
+        "oldChance": 1389,
+        "chance": 1447,
+        "chain": 1575,
+        "steps": 1833,
+        "drop": 1933,
+        "low": 2019,
+        "high": 2061,
+        "speechEnd": 2254
+      },
+      "beats": [
+        {
+          "cue": "year",
+          "word": "twenty-twenty-four",
+          "wordFrame": 27,
+          "kind": "number"
+        },
+        {
+          "cue": "easy",
+          "word": "easy",
+          "wordFrame": 397,
+          "kind": "highlight"
+        },
+        {
+          "cue": "harden",
+          "word": "harden",
+          "wordFrame": 527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pro",
+          "word": "MMLU-Pro",
+          "wordFrame": 667,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scrub",
+          "word": "scrubbed",
+          "wordFrame": 853,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noisy",
+          "word": "noisy",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trivial",
+          "word": "trivial",
+          "wordFrame": 927,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1153,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "ten",
+          "wordFrame": 1245,
+          "kind": "number"
+        },
+        {
+          "cue": "oldChance",
+          "word": "twenty-five",
+          "wordFrame": 1389,
+          "kind": "number"
+        },
+        {
+          "cue": "chance",
+          "word": "ten",
+          "wordFrame": 1447,
+          "kind": "number"
+        },
+        {
+          "cue": "chain",
+          "word": "chain-of-thought",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "steps",
+          "word": "step",
+          "wordFrame": 1833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "drop",
+          "word": "dropping",
+          "wordFrame": 1933,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "sixteen",
+          "wordFrame": 2019,
+          "kind": "number"
+        },
+        {
+          "cue": "high",
+          "word": "thirty-three",
+          "wordFrame": 2061,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          19,
+          83,
+          "到了 2024 年，"
+        ],
+        [
+          83,
+          280,
+          "大家会开始频繁目睹贯穿本讲的一套熟悉循环，"
+        ],
+        [
+          280,
+          576,
+          "眼看招牌基准越变越简单，研究者只好赶紧把它升级加难。"
+        ],
+        [
+          576,
+          749,
+          "MMLU-Pro 就此登场。"
+        ],
+        [
+          749,
+          802,
+          "首先，"
+        ],
+        [
+          802,
+          1039,
+          "作者把原版 MMLU 里带噪声和过于送分的题目清理干净。"
+        ],
+        [
+          1039,
+          1273,
+          "其次，把四选一猛扩成最多十选一，"
+        ],
+        [
+          1273,
+          1489,
+          "纯靠蒙对的概率从百分之二十五骤降到百分之十。"
+        ],
+        [
+          1489,
+          1761,
+          "第三，既然 2024 年思维链早已成标配，"
+        ],
+        [
+          1761,
+          1919,
+          "评测也允许模型先分步推演再落笔，跨卷一比，"
+        ],
+        [
+          1919,
+          2254,
+          "模型正确率直接比原版掉下了十六到三十三个百分点。"
+        ]
+      ]
+    },
+    {
+      "id": "moving_exam_target",
+      "kind": "body",
+      "title": "Two MMLU-Pro snapshots",
+      "apparatus": "endpoints-and-exam-stair",
+      "frames": 1870,
+      "stableFrames": [
+        655,
+        1100,
+        1490,
+        1838
+      ],
+      "cues": {
+        "exam": 99,
+        "pro": 263,
+        "launch": 339,
+        "start": 549,
+        "headroom": 675,
+        "years": 849,
+        "climb": 981,
+        "live": 1047,
+        "ninety": 1161,
+        "ceiling": 1376,
+        "stairs": 1671,
+        "undergrad": 1719,
+        "phd": 1791,
+        "speechEnd": 1870
+      },
+      "beats": [
+        {
+          "cue": "exam",
+          "word": "exam",
+          "wordFrame": 99,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pro",
+          "word": "When",
+          "wordFrame": 263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "word": "launched",
+          "wordFrame": 339,
+          "kind": "highlight"
+        },
+        {
+          "cue": "start",
+          "word": "thirty-three",
+          "wordFrame": 549,
+          "kind": "number"
+        },
+        {
+          "cue": "headroom",
+          "word": "headroom",
+          "wordFrame": 675,
+          "kind": "highlight"
+        },
+        {
+          "cue": "years",
+          "word": "years",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "climb",
+          "word": "marched",
+          "wordFrame": 981,
+          "kind": "highlight"
+        },
+        {
+          "cue": "live",
+          "word": "eighty-eight",
+          "wordFrame": 1047,
+          "kind": "number"
+        },
+        {
+          "cue": "ninety",
+          "word": "ninety",
+          "wordFrame": 1161,
+          "kind": "number"
+        },
+        {
+          "cue": "ceiling",
+          "word": "ceiling",
+          "wordFrame": 1376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stairs",
+          "word": "climb",
+          "wordFrame": 1671,
+          "kind": "highlight"
+        },
+        {
+          "cue": "undergrad",
+          "word": "undergraduate",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phd",
+          "word": "doctoral-level",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          123,
+          "可一旦各大实验室瞄准这套加难考卷发力，"
+        ],
+        [
+          123,
+          242,
+          "分数蹿升的速度照样令人咋舌。"
+        ],
+        [
+          242,
+          382,
+          "MMLU-Pro 刚发布时，"
+        ],
+        [
+          382,
+          618,
+          "前沿模型正确率一度被打回约百分之三十三，"
+        ],
+        [
+          618,
+          769,
+          "重新给榜单腾出了宽裕的拉分空间。"
+        ],
+        [
+          769,
+          880,
+          "然而短短一两年过去，"
+        ],
+        [
+          880,
+          1101,
+          "顶尖模型又一路狂奔回大约百分之八十八，"
+        ],
+        [
+          1101,
+          1220,
+          "眼看再次逼近九十分线。"
+        ],
+        [
+          1220,
+          1365,
+          "就跟当年原版 MMLU 的命运如出一辙，"
+        ],
+        [
+          1365,
+          1537,
+          "MMLU-Pro 的天花板也在迅速逼近，"
+        ],
+        [
+          1537,
+          1870,
+          "逼着出题人不得不从本科考场一路攀向博士级高地。"
+        ]
+      ]
+    },
+    {
+      "id": "google_proof_question",
+      "kind": "question",
+      "title": "How do you vet a Google-proof question?",
+      "apparatus": "shared-web-and-uncut-stone",
+      "frames": 1866,
+      "stableFrames": [
+        580,
+        960,
+        1362,
+        1861
+      ],
+      "cues": {
+        "gpqa": 69,
+        "search": 435,
+        "web": 489,
+        "train": 567,
+        "shared": 618,
+        "found": 759,
+        "easy": 897,
+        "phd": 1089,
+        "key": 1215,
+        "proof": 1299,
+        "ask": 1421,
+        "vet": 1599,
+        "deserves": 1791,
+        "diamond": 1821,
+        "speechEnd": 1866
+      },
+      "beats": [
+        {
+          "cue": "gpqa",
+          "word": "GPQA",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "search",
+          "word": "indexes",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "web",
+          "word": "internet",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "train",
+          "wordFrame": 567,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "internet",
+          "wordFrame": 618,
+          "kind": "highlight"
+        },
+        {
+          "cue": "found",
+          "word": "searching",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "easy",
+          "word": "easy",
+          "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "phd",
+          "word": "PhD-level",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "unambiguous",
+          "wordFrame": 1215,
+          "kind": "highlight"
+        },
+        {
+          "cue": "proof",
+          "word": "un-Googleable",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "What",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vet",
+          "word": "validation",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deserves",
+          "word": "deserves",
+          "wordFrame": 1791,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diamond",
+          "word": "Diamond",
+          "wordFrame": 1821,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          274,
+          "这便引出了大名鼎鼎的 GPQA，全称防谷歌搜索问答基准。"
+        ],
+        [
+          274,
+          508,
+          "背后的核心洞见非常犀利，谷歌索引着整个公开互联网，"
+        ],
+        [
+          508,
+          644,
+          "而大模型恰恰就在公开互联网上训练，"
+        ],
+        [
+          644,
+          915,
+          "因此凡是靠搜谷歌就能轻易解开的题，多半都太浅，"
+        ],
+        [
+          915,
+          986,
+          "测不出真功夫。"
+        ],
+        [
+          986,
+          1275,
+          "可要想命制出既达到博士级深水区、答案毫不含糊、"
+        ],
+        [
+          1275,
+          1400,
+          "又连搜索引擎都查不到答案的硬核考题，难度简直登天。"
+        ],
+        [
+          1400,
+          1720,
+          "究竟要搭起怎样一套多阶段人工出题与核验流水线，"
+        ],
+        [
+          1720,
+          1866,
+          "才能保证一道题配得上 GPQA Diamond 的钻石标签？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "diamond_review",
+      "kind": "body",
+      "title": "Inside a Diamond review",
+      "apparatus": "gpqa-paper-review-record",
+      "frames": 2040,
+      "stableFrames": [
+        578,
+        1040,
+        1442,
+        1652,
+        1998
+      ],
+      "cues": {
+        "labor": 175,
+        "authors": 225,
+        "write": 477,
+        "first": 557,
+        "attempt": 631,
+        "feedback": 711,
+        "revise": 787,
+        "second": 874,
+        "validate": 993,
+        "outsiders": 1179,
+        "google": 1279,
+        "both": 1525,
+        "agree": 1597,
+        "one": 1687,
+        "entry": 1863,
+        "diamond": 1977,
+        "speechEnd": 2040
+      },
+      "beats": [
+        {
+          "cue": "labor",
+          "word": "labor",
+          "wordFrame": 175,
+          "kind": "highlight"
+        },
+        {
+          "cue": "authors",
+          "word": "sixty-one",
+          "wordFrame": 225,
+          "kind": "number"
+        },
+        {
+          "cue": "write",
+          "word": "original",
+          "wordFrame": 477,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "first",
+          "wordFrame": 557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attempt",
+          "word": "attempts",
+          "wordFrame": 631,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feedback",
+          "word": "feedback",
+          "wordFrame": 711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "revise",
+          "word": "revises",
+          "wordFrame": 787,
+          "kind": "highlight"
+        },
+        {
+          "cue": "second",
+          "word": "second",
+          "wordFrame": 874,
+          "kind": "highlight"
+        },
+        {
+          "cue": "validate",
+          "word": "validates",
+          "wordFrame": 993,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outsiders",
+          "word": "non-experts",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "google",
+          "word": "thirty",
+          "wordFrame": 1279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "both",
+          "wordFrame": 1525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agree",
+          "word": "agree",
+          "wordFrame": 1597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1687,
+          "kind": "number"
+        },
+        {
+          "cue": "entry",
+          "word": "entry",
+          "wordFrame": 1863,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diamond",
+          "word": "Diamond",
+          "wordFrame": 1977,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          20,
+          210,
+          "GPQA 给出的答案是极其严谨的重人力打磨，"
+        ],
+        [
+          210,
+          407,
+          "团队专门从 Upwork 雇了六十一位博士级承包专家。"
+        ],
+        [
+          407,
+          547,
+          "先由一位博士原创出题，"
+        ],
+        [
+          547,
+          865,
+          "交第一位同领域专家试答并写反馈，出题人据此反复修订，"
+        ],
+        [
+          865,
+          1087,
+          "再送第二位领域专家复核把关，"
+        ],
+        [
+          1087,
+          1230,
+          "最后交给一批非本专业高材生，"
+        ],
+        [
+          1230,
+          1444,
+          "允许他们敞开用谷歌搜索大约半小时来硬刚。"
+        ],
+        [
+          1444,
+          1639,
+          "唯有经过两位专家看了作者解析后共同认可、"
+        ],
+        [
+          1639,
+          1826,
+          "且手握谷歌的外行里至多一人蒙对的题目，"
+        ],
+        [
+          1826,
+          2040,
+          "才能入选著名的 GPQA Diamond 钻石子集。"
+        ]
+      ]
+    },
+    {
+      "id": "gpqa_baselines",
+      "kind": "body",
+      "title": "GPQA results in context",
+      "apparatus": "historical-rulers-and-later-reading",
+      "frames": 1943,
+      "stableFrames": [
+        535,
+        1007,
+        1229,
+        1524,
+        1851
+      ],
+      "cues": {
+        "gpqa": 117,
+        "year": 201,
+        "expert": 319,
+        "expertScore": 409,
+        "outside": 703,
+        "search": 819,
+        "outsideScore": 865,
+        "chance": 985,
+        "model": 1055,
+        "modelScore": 1137,
+        "today": 1263,
+        "top": 1479,
+        "small": 1671,
+        "scaling": 1753,
+        "speechEnd": 1943
+      },
+      "beats": [
+        {
+          "cue": "gpqa",
+          "word": "GPQA",
+          "wordFrame": 117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "2023",
+          "wordFrame": 201,
+          "kind": "number"
+        },
+        {
+          "cue": "expert",
+          "word": "PhD",
+          "wordFrame": 319,
+          "kind": "highlight"
+        },
+        {
+          "cue": "expertScore",
+          "word": "65%",
+          "wordFrame": 409,
+          "kind": "number"
+        },
+        {
+          "cue": "outside",
+          "word": "Non-experts",
+          "wordFrame": 703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "search",
+          "word": "Google",
+          "wordFrame": 819,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outsideScore",
+          "word": "34%",
+          "wordFrame": 865,
+          "kind": "number"
+        },
+        {
+          "cue": "chance",
+          "word": "25%",
+          "wordFrame": 985,
+          "kind": "number"
+        },
+        {
+          "cue": "model",
+          "word": "GPT-4",
+          "wordFrame": 1055,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modelScore",
+          "word": "39%",
+          "wordFrame": 1137,
+          "kind": "number"
+        },
+        {
+          "cue": "today",
+          "word": "today",
+          "wordFrame": 1263,
+          "kind": "highlight"
+        },
+        {
+          "cue": "top",
+          "word": "94%",
+          "wordFrame": 1479,
+          "kind": "number"
+        },
+        {
+          "cue": "small",
+          "word": "small-model",
+          "wordFrame": 1671,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling",
+          "wordFrame": 1753,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          252,
+          "看看 2023 年 GPQA 初版测出的基准线有多惨烈。"
+        ],
+        [
+          252,
+          372,
+          "哪怕是本专业博士专家，"
+        ],
+        [
+          372,
+          554,
+          "在这套四选一考卷上也只拿到百分之六十五，"
+        ],
+        [
+          554,
+          683,
+          "放到斯坦福考场可算不上好成绩。"
+        ],
+        [
+          683,
+          911,
+          "手握半小时谷歌搜索权限的外行只拿到百分之三十四，"
+        ],
+        [
+          911,
+          1044,
+          "堪堪高出百分之二十五的蒙题线一点，"
+        ],
+        [
+          1044,
+          1190,
+          "而当时的王者 GPT-4 也不过百分之三十九。"
+        ],
+        [
+          1190,
+          1287,
+          "可快进到今天课堂现场，"
+        ],
+        [
+          1287,
+          1531,
+          "GPQA 榜首成绩已经飙到约百分之九十四。"
+        ],
+        [
+          1531,
+          1798,
+          "饱和基准用来迭代小模型和画缩放曲线依然趁手，"
+        ],
+        [
+          1798,
+          1943,
+          "只是前沿保质期越来越短。"
+        ]
+      ]
+    },
+    {
+      "id": "question_in_training",
+      "kind": "body",
+      "title": "Two routes into training data",
+      "apparatus": "sealed-corpus-and-shared-sources",
+      "frames": 1743,
+      "stableFrames": [
+        554,
+        883,
+        1247,
+        1514,
+        1709
+      ],
+      "cues": {
+        "students": 90,
+        "exam": 399,
+        "leak": 501,
+        "unknown": 705,
+        "opaque": 837,
+        "contamination": 963,
+        "csv": 1158,
+        "derived": 1299,
+        "books": 1335,
+        "papers": 1390,
+        "upstream": 1509,
+        "caution": 1611,
+        "speechEnd": 1743
+      },
+      "beats": [
+        {
+          "cue": "students",
+          "word": "students",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exam",
+          "word": "exam",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leak",
+          "word": "leaked",
+          "wordFrame": 501,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unknown",
+          "word": "know",
+          "wordFrame": 705,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opaque",
+          "word": "proprietary",
+          "wordFrame": 837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contamination",
+          "word": "contamination",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "csv",
+          "word": "CSV",
+          "wordFrame": 1158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derived",
+          "word": "derived",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "books",
+          "word": "textbooks",
+          "wordFrame": 1335,
+          "kind": "highlight"
+        },
+        {
+          "cue": "papers",
+          "word": "papers",
+          "wordFrame": 1390,
+          "kind": "highlight"
+        },
+        {
+          "cue": "upstream",
+          "word": "upstream",
+          "wordFrame": 1509,
+          "kind": "highlight"
+        },
+        {
+          "cue": "caution",
+          "word": "headline",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          72,
+          "课堂刚讲到这儿，"
+        ],
+        [
+          72,
+          156,
+          "立刻有两位同学"
+        ],
+        [
+          156,
+          332,
+          "不约而同抛出了每位严谨科研人员都该发出的质疑，"
+        ],
+        [
+          332,
+          581,
+          "追问我们凭什么确定这些考题没有悄悄混进训练集。"
+        ],
+        [
+          581,
+          722,
+          "坦诚的短答案是我们确实无从得知，"
+        ],
+        [
+          722,
+          907,
+          "因为外界根本看不见闭源模型的训练语料清单。"
+        ],
+        [
+          907,
+          960,
+          "更棘手的是，"
+        ],
+        [
+          960,
+          1219,
+          "污染很少蠢到直接把整张考卷原封不动塞进训练集，"
+        ],
+        [
+          1219,
+          1381,
+          "考题往往脱胎于某些教材或论文，"
+        ],
+        [
+          1381,
+          1541,
+          "而模型早就在上游合法读过那些原出处。"
+        ],
+        [
+          1541,
+          1743,
+          "所以看待任何耀眼的榜单数字，心里都得留一分审慎怀疑。"
+        ]
+      ]
+    },
+    {
+      "id": "last_exam_incentives",
+      "kind": "body",
+      "title": "Building Humanity’s Last Exam",
+      "apparatus": "item-lattice-and-submission-filter",
+      "frames": 1992,
+      "stableFrames": [
+        669,
+        965,
+        1375,
+        1642,
+        1940
+      ],
+      "cues": {
+        "hle": 299,
+        "fields": 507,
+        "modal": 579,
+        "choices": 681,
+        "short": 770,
+        "count": 879,
+        "experts": 1041,
+        "pool": 1215,
+        "credit": 1479,
+        "review": 1661,
+        "filter": 1807,
+        "frontier": 1875,
+        "speechEnd": 1992
+      },
+      "beats": [
+        {
+          "cue": "hle",
+          "word": "Humanity's",
+          "wordFrame": 299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fields",
+          "word": "disciplines",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "modal",
+          "word": "multimodal",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choices",
+          "word": "multiple-choice",
+          "wordFrame": 681,
+          "kind": "highlight"
+        },
+        {
+          "cue": "short",
+          "word": "short-answer",
+          "wordFrame": 770,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "word": "twenty-five hundred",
+          "wordFrame": 879,
+          "kind": "number"
+        },
+        {
+          "cue": "experts",
+          "word": "human experts",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pool",
+          "word": "five-hundred-thousand",
+          "wordFrame": 1215,
+          "kind": "number"
+        },
+        {
+          "cue": "credit",
+          "word": "co-authorship",
+          "wordFrame": 1479,
+          "kind": "highlight"
+        },
+        {
+          "cue": "review",
+          "word": "multi-stage",
+          "wordFrame": 1661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "filter",
+          "word": "filtered",
+          "wordFrame": 1807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "frontier",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          24,
+          226,
+          "这场停不下来的军备竞赛催生了本幕最后一套考卷，"
+        ],
+        [
+          226,
+          392,
+          "名字起得颇具压迫感，叫做人类终极考试 HLE。"
+        ],
+        [
+          392,
+          651,
+          "它横跨数十门学科，融合图文多模态输入，"
+        ],
+        [
+          651,
+          974,
+          "并兼收选择题与简答题，一共集结了两千五百道极难考题。"
+        ],
+        [
+          974,
+          1094,
+          "为了吸引全球顶尖专家贡献脑力，组织者双管齐下，"
+        ],
+        [
+          1094,
+          1432,
+          "既拿出五十万美元总奖金池吸引冲着赏金来的人，"
+        ],
+        [
+          1432,
+          1644,
+          "又给出论文共同署名吸引看重学术荣誉的学者，"
+        ],
+        [
+          1644,
+          1798,
+          "再叠加多轮专家评审，"
+        ],
+        [
+          1798,
+          1992,
+          "并拿现有前沿模型筛掉一切能被轻松做对的题目。"
+        ]
+      ]
+    },
+    {
+      "id": "private_exam_snapshot",
+      "kind": "body",
+      "title": "Private questions, moving scores",
+      "apparatus": "held-out-vault-and-hle-scores",
+      "frames": 1811,
+      "stableFrames": [
+        380,
+        730,
+        1101,
+        1479,
+        1618
+      ],
+      "cues": {
+        "hle": 21,
+        "private": 255,
+        "unseen": 325,
+        "trust": 535,
+        "api": 579,
+        "queries": 711,
+        "launch": 835,
+        "digits": 1069,
+        "live": 1227,
+        "climb": 1375,
+        "score": 1407,
+        "headroom": 1539,
+        "speechEnd": 1811
+      },
+      "beats": [
+        {
+          "cue": "hle",
+          "word": "HLE",
+          "wordFrame": 21,
+          "kind": "highlight"
+        },
+        {
+          "cue": "private",
+          "word": "private",
+          "wordFrame": 255,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unseen",
+          "word": "published",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trust",
+          "word": "trusting",
+          "wordFrame": 535,
+          "kind": "highlight"
+        },
+        {
+          "cue": "api",
+          "word": "API",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "queries",
+          "word": "queries",
+          "wordFrame": 711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "word": "launch",
+          "wordFrame": 835,
+          "kind": "highlight"
+        },
+        {
+          "cue": "digits",
+          "word": "single",
+          "wordFrame": 1069,
+          "kind": "number"
+        },
+        {
+          "cue": "live",
+          "word": "twenty-twenty-six",
+          "wordFrame": 1227,
+          "kind": "number"
+        },
+        {
+          "cue": "climb",
+          "word": "climbed",
+          "wordFrame": 1375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "sixty-four",
+          "wordFrame": 1407,
+          "kind": "number"
+        },
+        {
+          "cue": "headroom",
+          "word": "headroom",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          206,
+          "HLE 还正面回应了刚才的污染隐忧，"
+        ],
+        [
+          206,
+          407,
+          "专门扣下一份永不公开发布到网上的私有留出测试集，"
+        ],
+        [
+          407,
+          639,
+          "不过哪怕私有题库最终依然得发给模型接口测试，"
+        ],
+        [
+          639,
+          743,
+          "仍需寄望接口服务商不会把评测请求反手送进训练。"
+        ],
+        [
+          743,
+          883,
+          "跟所有新基准论文的经典剧本一样，"
+        ],
+        [
+          883,
+          1029,
+          "首批前沿模型在 HLE 上惨遭痛击，"
+        ],
+        [
+          1029,
+          1121,
+          "得分跌进惨淡的个位数。"
+        ],
+        [
+          1121,
+          1276,
+          "不过打开 2026 年课堂实时榜单，"
+        ],
+        [
+          1276,
+          1469,
+          "顶尖模型已经爬升到百分之六十四点七，"
+        ],
+        [
+          1469,
+          1575,
+          "既说明它还留有真实拉分空间，"
+        ],
+        [
+          1575,
+          1811,
+          "也印证了再难的考卷也难以永远稳坐神坛。"
+        ]
+      ]
+    },
+    {
+      "id": "grade_a_letter",
+      "kind": "body",
+      "title": "What counts as a letter?",
+      "apparatus": "answer-form-and-extraction-comparator",
+      "frames": 1915,
+      "stableFrames": [
+        524,
+        1022,
+        1460,
+        1718,
+        1875
+      ],
+      "cues": {
+        "exam": 63,
+        "choice": 213,
+        "hard": 453,
+        "scope": 669,
+        "user": 951,
+        "open": 1095,
+        "grade": 1275,
+        "single": 1425,
+        "token": 1587,
+        "chain": 1665,
+        "parser": 1803,
+        "extract": 1827,
+        "speechEnd": 1915
+      },
+      "beats": [
+        {
+          "cue": "exam",
+          "word": "exams",
+          "wordFrame": 63,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choice",
+          "word": "Multiple",
+          "wordFrame": 213,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hard",
+          "word": "hard",
+          "wordFrame": 453,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scope",
+          "word": "narrows",
+          "wordFrame": 669,
+          "kind": "highlight"
+        },
+        {
+          "cue": "user",
+          "word": "assistant",
+          "wordFrame": 951,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "open-ended",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grade",
+          "word": "accuracy",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "letter",
+          "wordFrame": 1425,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "token",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chain",
+          "word": "chain",
+          "wordFrame": 1665,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parser",
+          "word": "parser",
+          "wordFrame": 1803,
+          "kind": "highlight"
+        },
+        {
+          "cue": "extract",
+          "word": "extracts",
+          "wordFrame": 1827,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          190,
+          "给考卷类基准做个收尾，先看清一个容易误解的点。"
+        ],
+        [
+          190,
+          347,
+          "选择题天生并不等于简单题，只要肯花心思，"
+        ],
+        [
+          347,
+          559,
+          "四选一照样能出到让人类博士怀疑人生。"
+        ],
+        [
+          559,
+          787,
+          "考卷真正的硬伤在于它极大地框死了你能提的问题类型，"
+        ],
+        [
+          787,
+          1021,
+          "现实生活里没人天天拿 HLE 考题去问 AI 助手，"
+        ],
+        [
+          1021,
+          1166,
+          "真实需求大多开放而松散。"
+        ],
+        [
+          1166,
+          1334,
+          "另外回应课堂上同学关于准确率判分的追问，"
+        ],
+        [
+          1334,
+          1517,
+          "哪怕批改一个选项字母也暗藏门道，"
+        ],
+        [
+          1517,
+          1720,
+          "无论直接采样单字母还是先跑思维链再抽答案，"
+        ],
+        [
+          1720,
+          1915,
+          "评测结果对抽取逻辑往往高度敏感。"
+        ]
+      ]
+    }
+  ]
+}
