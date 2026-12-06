@@ -1,0 +1,2115 @@
+{
+  "title": "下一个词元要等多久？从显存带宽到推测解码",
+  "lecture": 10,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "l10-40m-act2",
+  "scenes": [
+    {
+      "id": "one_weight_matrix",
+      "kind": "body",
+      "title": "矩阵的一次点积",
+      "apparatus": "contracting matrix edges and dot-product register",
+      "frames": 1827,
+      "stableFrames": [
+        1135,
+        1729,
+        1794
+      ],
+      "cues": {
+        "warm": 171,
+        "product": 399,
+        "activation": 519,
+        "weight": 729,
+        "output": 884,
+        "batch": 1113,
+        "model": 1207,
+        "feed": 1281,
+        "shared": 1519,
+        "sweep": 1641,
+        "dot": 1687,
+        "write": 1747,
+        "entry": 1801,
+        "speechEnd": 1827
+      },
+      "beats": [
+        {
+          "cue": "warm",
+          "word": "let's",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "word": "matrix",
+          "wordFrame": 399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "activation",
+          "word": "activation",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "weight",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 884,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch",
+          "wordFrame": 1113,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 1207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feed",
+          "word": "MLP",
+          "wordFrame": 1281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "share",
+          "wordFrame": 1519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sweep",
+          "word": "row-column",
+          "wordFrame": 1641,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dot",
+          "word": "dot",
+          "wordFrame": 1687,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "writes",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entry",
+          "word": "entry",
+          "wordFrame": 1801,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          11,
+          165,
+          "在解剖完整 Transformer 模块之前，"
+        ],
+        [
+          165,
+          315,
+          "我们先拿一道干净的矩阵乘法热身，"
+        ],
+        [
+          315,
+          461,
+          "复习第二讲讲过的算术强度。"
+        ],
+        [
+          461,
+          717,
+          "把形状为批量乘模型宽度的激活矩阵 X，"
+        ],
+        [
+          717,
+          868,
+          "乘上一张模型宽度乘前馈宽度的权重矩阵 W，"
+        ],
+        [
+          868,
+          1036,
+          "得到批量乘前馈宽度的输出矩阵 Y。"
+        ],
+        [
+          1036,
+          1237,
+          "这里字母 B 代表批量大小，字母 D 代表模型隐藏宽度，"
+        ],
+        [
+          1237,
+          1424,
+          "字母 F 代表 MLP 的升维宽度。"
+        ],
+        [
+          1424,
+          1597,
+          "两张矩阵共享等长的收缩边 D，"
+        ],
+        [
+          1597,
+          1827,
+          "每做一次行列点积就在输出里落下一个元素。"
+        ]
+      ]
+    },
+    {
+      "id": "multiply_add_and_write",
+      "kind": "body",
+      "title": "一次乘加，三次搬运",
+      "apparatus": "three matrix ports on the HBM bus",
+      "frames": 1699,
+      "stableFrames": [
+        795,
+        1334,
+        1688
+      ],
+      "cues": {
+        "count": 39,
+        "traffic": 101,
+        "precision": 313,
+        "unit": 351,
+        "readX": 495,
+        "readW": 671,
+        "dots": 855,
+        "work": 993,
+        "multiply": 1129,
+        "add": 1187,
+        "write": 1293,
+        "quadratic": 1581,
+        "cubic": 1673,
+        "speechEnd": 1699
+      },
+      "beats": [
+        {
+          "cue": "count",
+          "word": "count",
+          "wordFrame": 39,
+          "kind": "highlight"
+        },
+        {
+          "cue": "traffic",
+          "word": "bytes",
+          "wordFrame": 101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "precision",
+          "word": "BF16",
+          "wordFrame": 313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "two",
+          "wordFrame": 351,
+          "kind": "number"
+        },
+        {
+          "cue": "readX",
+          "word": "read",
+          "wordFrame": 495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "readW",
+          "word": "read",
+          "wordFrame": 671,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dots",
+          "word": "dot",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "work",
+          "word": "two",
+          "wordFrame": 993,
+          "kind": "number"
+        },
+        {
+          "cue": "multiply",
+          "word": "multiply",
+          "wordFrame": 1129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "add",
+          "word": "add",
+          "wordFrame": 1187,
+          "kind": "highlight"
+        },
+        {
+          "cue": "write",
+          "word": "write",
+          "wordFrame": 1293,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratic",
+          "wordFrame": 1581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cubic",
+          "word": "cubic",
+          "wordFrame": 1673,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          93,
+          "现在逐项清点浮点运算次数，"
+        ],
+        [
+          93,
+          261,
+          "以及在 GPU 高带宽显存 HBM 之间搬运的每一个字节，"
+        ],
+        [
+          261,
+          445,
+          "按推理标配 BF16 每个数值占两字节来算。"
+        ],
+        [
+          445,
+          531,
+          "为了算出输出矩阵，"
+        ],
+        [
+          531,
+          658,
+          "先从 HBM 读入输入矩阵耗费两倍的 B 乘 D 字节，"
+        ],
+        [
+          658,
+          805,
+          "读入权重矩阵耗费两倍的 D 乘 F 字节。"
+        ],
+        [
+          805,
+          956,
+          "接着算出全部长度为 D 的点积，"
+        ],
+        [
+          956,
+          1237,
+          "按一乘一加共需两倍的 B 乘 D 乘 F 次浮点运算。"
+        ],
+        [
+          1237,
+          1470,
+          "最后把结果写回显存还要花两倍的 B 乘 F 字节。"
+        ],
+        [
+          1470,
+          1699,
+          "注意内存搬运是二次项，计算量则是三次项。"
+        ]
+      ]
+    },
+    {
+      "id": "three_rectangles_one_ratio",
+      "kind": "body",
+      "title": "三块面积，一个比值",
+      "apparatus": "area fraction and square-matrix proof",
+      "frames": 1560,
+      "stableFrames": [
+        804,
+        1052,
+        1468
+      ],
+      "cues": {
+        "divide": 26,
+        "intensity": 176,
+        "unit": 327,
+        "symbols": 507,
+        "numerator": 633,
+        "denominator": 765,
+        "cancel": 924,
+        "reduced": 988,
+        "square": 1233,
+        "side": 1317,
+        "third": 1389,
+        "size": 1515,
+        "speechEnd": 1560
+      },
+      "beats": [
+        {
+          "cue": "divide",
+          "word": "Divide",
+          "wordFrame": 26,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intensity",
+          "word": "arithmetic",
+          "wordFrame": 176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unit",
+          "word": "FLOPs",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "symbols",
+          "word": "symbolically",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numerator",
+          "word": "two",
+          "wordFrame": 633,
+          "kind": "number"
+        },
+        {
+          "cue": "denominator",
+          "word": "two",
+          "wordFrame": 765,
+          "kind": "number"
+        },
+        {
+          "cue": "cancel",
+          "word": "cancel",
+          "wordFrame": 924,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduced",
+          "word": "leaving",
+          "wordFrame": 988,
+          "kind": "highlight"
+        },
+        {
+          "cue": "square",
+          "word": "square",
+          "wordFrame": 1233,
+          "kind": "highlight"
+        },
+        {
+          "cue": "side",
+          "word": "n",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "third",
+          "word": "n",
+          "wordFrame": 1389,
+          "kind": "number"
+        },
+        {
+          "cue": "size",
+          "word": "matrix",
+          "wordFrame": 1515,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          262,
+          "用总浮点运算量除以总搬运字节数，就得到了算术强度，"
+        ],
+        [
+          262,
+          451,
+          "它衡量的正是每从显存搬来一字节数据能榨出多少次计算。"
+        ],
+        [
+          451,
+          711,
+          "保留符号表达式能让结构一目了然，即两倍的 B、D、"
+        ],
+        [
+          711,
+          884,
+          "F 之积，除以两倍的 BD 加 DF 再加 BF。"
+        ],
+        [
+          884,
+          978,
+          "分子分母的系数二干脆约掉，"
+        ],
+        [
+          978,
+          1193,
+          "剩下 BDF 除以三项面积之和。"
+        ],
+        [
+          1193,
+          1337,
+          "如果三个维度都是边长为 n 的大方阵，"
+        ],
+        [
+          1337,
+          1560,
+          "整条式子化简为边长除以三，矩阵越大算术强度越高。"
+        ]
+      ]
+    },
+    {
+      "id": "thin_batch_limit",
+      "kind": "body",
+      "title": "薄批量的极限",
+      "apparatus": "normalized operand areas and intensity curve",
+      "frames": 1942,
+      "stableFrames": [
+        802,
+        1230,
+        1850
+      ],
+      "cues": {
+        "square": 141,
+        "widthD": 285,
+        "widthF": 369,
+        "thin": 561,
+        "shape": 663,
+        "grow": 891,
+        "denominator": 1005,
+        "dominates": 1185,
+        "divide": 1354,
+        "divisor": 1473,
+        "limit": 1659,
+        "reuse": 1809,
+        "speechEnd": 1942
+      },
+      "beats": [
+        {
+          "cue": "square",
+          "word": "square",
+          "wordFrame": 141,
+          "kind": "highlight"
+        },
+        {
+          "cue": "widthD",
+          "word": "width D",
+          "wordFrame": 285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "widthF",
+          "word": "width F",
+          "wordFrame": 369,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thin",
+          "word": "thinner",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "c times B",
+          "wordFrame": 663,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grow",
+          "word": "grow large",
+          "wordFrame": 891,
+          "kind": "highlight"
+        },
+        {
+          "cue": "denominator",
+          "word": "denominator",
+          "wordFrame": 1005,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dominates",
+          "word": "dominates",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "Divide",
+          "wordFrame": 1354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divisor",
+          "word": "DF",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "word": "B",
+          "wordFrame": 1659,
+          "kind": "number"
+        },
+        {
+          "cue": "reuse",
+          "word": "reused",
+          "wordFrame": 1809,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          206,
+          "然而推理几乎从不给你方方正正的大矩阵，相反，"
+        ],
+        [
+          206,
+          457,
+          "模型宽度 D 与前馈宽度 F 极其庞大，"
+        ],
+        [
+          457,
+          604,
+          "而批量维度 B 却薄得多。"
+        ],
+        [
+          604,
+          836,
+          "令 D 等于 c 乘 B、F 也等于 c 乘 B，"
+        ],
+        [
+          836,
+          950,
+          "并让 c 趋于无穷大。"
+        ],
+        [
+          950,
+          1065,
+          "在分母三项里，"
+        ],
+        [
+          1065,
+          1330,
+          "庞大的权重矩阵面积 DF 彻底压倒了输入 BD 与输出 BF。"
+        ],
+        [
+          1330,
+          1688,
+          "分子分母同除以 DF 后，算术强度瞬间化简为区区一个 B，"
+        ],
+        [
+          1688,
+          1791,
+          "意味着权重矩阵每读进一字节，"
+        ],
+        [
+          1791,
+          1942,
+          "恰好能被批次里的每个样本复用一次。"
+        ]
+      ]
+    },
+    {
+      "id": "hardware_balance",
+      "kind": "body",
+      "title": "H100 的硬件平衡点",
+      "apparatus": "H100 specification excerpt, quotient and balance ruler",
+      "frames": 1858,
+      "stableFrames": [
+        937,
+        1186,
+        1487,
+        1790
+      ],
+      "cues": {
+        "compare": 229,
+        "balance": 309,
+        "spec": 579,
+        "dense": 704,
+        "peak": 849,
+        "bandwidth": 1029,
+        "rate": 1119,
+        "divide": 1254,
+        "result": 1407,
+        "perByte": 1467,
+        "bound": 1629,
+        "exceeds": 1761,
+        "speechEnd": 1858
+      },
+      "beats": [
+        {
+          "cue": "compare",
+          "word": "compare",
+          "wordFrame": 229,
+          "kind": "highlight"
+        },
+        {
+          "cue": "balance",
+          "word": "hardware balance",
+          "wordFrame": 309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "spec",
+          "word": "H100 SXM",
+          "wordFrame": 579,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dense",
+          "word": "peak dense",
+          "wordFrame": 704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "peak",
+          "word": "989",
+          "wordFrame": 849,
+          "kind": "number"
+        },
+        {
+          "cue": "bandwidth",
+          "word": "HBM bandwidth",
+          "wordFrame": 1029,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rate",
+          "word": "3.35",
+          "wordFrame": 1119,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "word": "Divide compute",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "295",
+          "wordFrame": 1407,
+          "kind": "number"
+        },
+        {
+          "cue": "perByte",
+          "word": "FLOPs per byte",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "compute-bound",
+          "wordFrame": 1629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exceeds",
+          "word": "exceeds",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          214,
+          "要判断大小为 B 的算术强度究竟够不够看，"
+        ],
+        [
+          214,
+          383,
+          "必须拿它直接对标 GPU 自身的硬件平衡点，"
+        ],
+        [
+          383,
+          495,
+          "也就是加速器的算力带宽比。"
+        ],
+        [
+          495,
+          685,
+          "翻开 NVIDIA H100 SXM 规格表，"
+        ],
+        [
+          685,
+          987,
+          "密集 BF16 算力峰值为每秒九百八十九万亿次浮点运算，"
+        ],
+        [
+          987,
+          1228,
+          "而高带宽显存吞吐速率为每秒三点三五太字节。"
+        ],
+        [
+          1228,
+          1348,
+          "拿算力速率除以显存带宽，"
+        ],
+        [
+          1348,
+          1529,
+          "得出大约每字节二百九十五次浮点运算。"
+        ],
+        [
+          1529,
+          1679,
+          "只有当你的算术强度真正跨过二百九十五这道红线，"
+        ],
+        [
+          1679,
+          1858,
+          "矩阵乘法才能吃满算力变成计算受限。"
+        ]
+      ]
+    },
+    {
+      "id": "one_row_against_hbm",
+      "kind": "body",
+      "title": "一行向量与整张权重",
+      "apparatus": "HBM-to-SRAM weight transfer and log intensity ruler",
+      "frames": 1935,
+      "stableFrames": [
+        878,
+        1303,
+        1670
+      ],
+      "cues": {
+        "single": 144,
+        "batch": 285,
+        "haul": 327,
+        "matrix": 606,
+        "hbm": 732,
+        "sram": 813,
+        "vector": 906,
+        "work": 1014,
+        "fall": 1122,
+        "byte": 1179,
+        "gap": 1224,
+        "memory": 1482,
+        "cores": 1521,
+        "idle": 1614,
+        "stream": 1821,
+        "speechEnd": 1935
+      },
+      "beats": [
+        {
+          "cue": "single",
+          "word": "case",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "one",
+          "wordFrame": 285,
+          "kind": "number"
+        },
+        {
+          "cue": "haul",
+          "word": "haul",
+          "wordFrame": 327,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "weight",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sram",
+          "word": "SRAM",
+          "wordFrame": 813,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vector",
+          "word": "skinny",
+          "wordFrame": 906,
+          "kind": "highlight"
+        },
+        {
+          "cue": "work",
+          "word": "two",
+          "wordFrame": 1014,
+          "kind": "number"
+        },
+        {
+          "cue": "fall",
+          "word": "plummets",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byte",
+          "word": "byte",
+          "wordFrame": 1179,
+          "kind": "number"
+        },
+        {
+          "cue": "gap",
+          "word": "three",
+          "wordFrame": 1224,
+          "kind": "number"
+        },
+        {
+          "cue": "memory",
+          "word": "memory-bound",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cores",
+          "word": "tensor",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idle",
+          "word": "idle",
+          "wordFrame": 1614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "reality",
+          "wordFrame": 1821,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          29,
+          301,
+          "现在代入最极端的单请求场景，令批量大小 B 等于 1。"
+        ],
+        [
+          301,
+          680,
+          "你不得不把整张庞大厚重的 D 乘 F 权重矩阵"
+        ],
+        [
+          680,
+          833,
+          "从 HBM 一路搬进片上 SRAM，"
+        ],
+        [
+          833,
+          968,
+          "结果只为了和区区一行瘦长向量相乘，"
+        ],
+        [
+          968,
+          1069,
+          "仅仅做了 2DF 次浮点运算。"
+        ],
+        [
+          1069,
+          1194,
+          "此时算术强度暴跌至每字节约 1 次运算，"
+        ],
+        [
+          1194,
+          1396,
+          "比 H100 的硬件平衡点低了将近三百倍。"
+        ],
+        [
+          1396,
+          1628,
+          "整个过程惨遭显存带宽死死卡住，张量核心大片闲置，"
+        ],
+        [
+          1628,
+          1935,
+          "而这种瘦长矩阵向量乘正是单流推理的残酷真相。"
+        ]
+      ]
+    },
+    {
+      "id": "heads_per_group",
+      "kind": "body",
+      "title": "每组有几个查询头",
+      "apparatus": "query fan-in and paired KV terminals",
+      "frames": 1715,
+      "stableFrames": [
+        832,
+        1435,
+        1698
+      ],
+      "cues": {
+        "fix": 159,
+        "grouped": 375,
+        "swapped": 557,
+        "groups": 651,
+        "heads": 685,
+        "thanks": 760,
+        "clean": 1071,
+        "k": 1200,
+        "kv": 1267,
+        "g": 1367,
+        "query": 1413,
+        "total": 1532,
+        "n": 1599,
+        "equals": 1627,
+        "factorK": 1659,
+        "factorG": 1691,
+        "speechEnd": 1715
+      },
+      "beats": [
+        {
+          "cue": "fix",
+          "word": "fix",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grouped",
+          "word": "grouped-query",
+          "wordFrame": 375,
+          "kind": "highlight"
+        },
+        {
+          "cue": "swapped",
+          "word": "swapped",
+          "wordFrame": 557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "groups",
+          "word": "groups",
+          "wordFrame": 651,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "heads",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thanks",
+          "word": "Thanks",
+          "wordFrame": 760,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clean",
+          "word": "clean",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "k",
+          "word": "K",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "key-value",
+          "wordFrame": 1267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "g",
+          "word": "G",
+          "wordFrame": 1367,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "query",
+          "wordFrame": 1413,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 1532,
+          "kind": "highlight"
+        },
+        {
+          "cue": "n",
+          "word": "N",
+          "wordFrame": 1599,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equals",
+          "word": "equals",
+          "wordFrame": 1627,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factorK",
+          "word": "K",
+          "wordFrame": 1659,
+          "kind": "highlight"
+        },
+        {
+          "cue": "factorG",
+          "word": "G",
+          "wordFrame": 1691,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          22,
+          134,
+          "在继续深入推理数学之前，"
+        ],
+        [
+          134,
+          363,
+          "先修正刚才课堂上有位敏锐同学当场揪出的"
+        ],
+        [
+          363,
+          457,
+          "分组查询注意力记号口误。"
+        ],
+        [
+          457,
+          744,
+          "前面我不小心把表示组数和每组头数的两个字母说反了。"
+        ],
+        [
+          744,
+          843,
+          "非常感谢这位同学及时纠偏，"
+        ],
+        [
+          843,
+          1015,
+          "因为后面算缓存字节全靠这几个字母严丝合缝。"
+        ],
+        [
+          1015,
+          1180,
+          "从现在起我们统一清晰口径，"
+        ],
+        [
+          1180,
+          1352,
+          "K 表示键值头数也就是分组数，"
+        ],
+        [
+          1352,
+          1519,
+          "G 表示共享同一组键值的查询头数，"
+        ],
+        [
+          1519,
+          1715,
+          "而总查询头数 N 严格等于 K 乘 G。"
+        ]
+      ]
+    },
+    {
+      "id": "rerunning_the_prefix",
+      "kind": "body",
+      "title": "把整个前缀再算一次",
+      "apparatus": "two causal attention triangles and cumulative work",
+      "frames": 1926,
+      "stableFrames": [
+        846,
+        1447,
+        1834
+      ],
+      "cues": {
+        "trace": 43,
+        "naive": 217,
+        "model": 303,
+        "feed": 419,
+        "prompt": 481,
+        "compute": 568,
+        "logits": 693,
+        "sample": 740,
+        "up": 795,
+        "append": 880,
+        "full": 999,
+        "again": 1131,
+        "scratch": 1257,
+        "quadratic": 1419,
+        "redo": 1511,
+        "generated": 1647,
+        "cubed": 1791,
+        "speechEnd": 1926
+      },
+      "beats": [
+        {
+          "cue": "trace",
+          "word": "trace",
+          "wordFrame": 43,
+          "kind": "highlight"
+        },
+        {
+          "cue": "naive",
+          "word": "naively",
+          "wordFrame": 217,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "Transformer",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "feed",
+          "word": "Feed",
+          "wordFrame": 419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "Never",
+          "wordFrame": 481,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 568,
+          "kind": "highlight"
+        },
+        {
+          "cue": "logits",
+          "word": "logits",
+          "wordFrame": 693,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "up",
+          "wordFrame": 795,
+          "kind": "highlight"
+        },
+        {
+          "cue": "append",
+          "word": "concatenate",
+          "wordFrame": 880,
+          "kind": "highlight"
+        },
+        {
+          "cue": "full",
+          "word": "entire",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "again",
+          "word": "Transformer",
+          "wordFrame": 1131,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scratch",
+          "word": "scratch",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "quadratically",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "redo",
+          "word": "redoing",
+          "wordFrame": 1511,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generated",
+          "word": "generating",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cubed",
+          "word": "cubed",
+          "wordFrame": 1791,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          261,
+          "现在看看如果把 Transformer 当黑箱、"
+        ],
+        [
+          261,
+          397,
+          "用最朴素的方式跑自回归推理会发生什么。"
+        ],
+        [
+          397,
+          554,
+          "把提示词 Never going to give you 送进模型，"
+        ],
+        [
+          554,
+          814,
+          "算出所有键值和输出 logits，采样出下一个词元 up。"
+        ],
+        [
+          814,
+          981,
+          "接着把 up 拼回原提示末尾，"
+        ],
+        [
+          981,
+          1300,
+          "把越来越长的整串文本从头再送进模型重算一遍。"
+        ],
+        [
+          1300,
+          1498,
+          "由于注意力本身已是序列长度的平方级开销，"
+        ],
+        [
+          1498,
+          1635,
+          "每步都把整段前缀从头算一遍，"
+        ],
+        [
+          1635,
+          1855,
+          "会让生成 T 个词元的总代价飙升到 T 的三次方量级，"
+        ],
+        [
+          1855,
+          1926,
+          "简直惨不忍睹。"
+        ]
+      ]
+    },
+    {
+      "id": "which_prefix_entries_change",
+      "kind": "question",
+      "title": "旧前缀的键值会变吗？",
+      "apparatus": "aligned prefix passes and bidirectional attention inset",
+      "frames": 2088,
+      "stableFrames": [
+        905,
+        1480,
+        2083
+      ],
+      "cues": {
+        "passes": 155,
+        "first": 242,
+        "up": 288,
+        "append": 396,
+        "prefix": 466,
+        "duplicate": 643,
+        "encoder": 874,
+        "newWord": 961,
+        "forward": 1194,
+        "shifts": 1238,
+        "causal": 1657,
+        "newToken": 1808,
+        "old": 1913,
+        "keys": 1939,
+        "values": 1966,
+        "ask": 2029,
+        "speechEnd": 2088
+      },
+      "beats": [
+        {
+          "cue": "passes",
+          "word": "naive",
+          "wordFrame": 155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "generated",
+          "wordFrame": 242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "up",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "append",
+          "word": "appending",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefix",
+          "word": "Never",
+          "wordFrame": 466,
+          "kind": "highlight"
+        },
+        {
+          "cue": "duplicate",
+          "word": "duplicated",
+          "wordFrame": 643,
+          "kind": "highlight"
+        },
+        {
+          "cue": "encoder",
+          "word": "bidirectional",
+          "wordFrame": 874,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newWord",
+          "word": "appending",
+          "wordFrame": 961,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shifts",
+          "word": "shifting",
+          "wordFrame": 1238,
+          "kind": "highlight"
+        },
+        {
+          "cue": "causal",
+          "word": "causal",
+          "wordFrame": 1657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "newToken",
+          "word": "token",
+          "wordFrame": 1808,
+          "kind": "highlight"
+        },
+        {
+          "cue": "old",
+          "word": "prefix",
+          "wordFrame": 1913,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "keys",
+          "wordFrame": 1939,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "values",
+          "wordFrame": 1966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ask",
+          "word": "change",
+          "wordFrame": 2029,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          126,
+          "紧盯刚才连续两次朴素前向传播，"
+        ],
+        [
+          126,
+          233,
+          "一次是刚生成出 up 那一步，"
+        ],
+        [
+          233,
+          590,
+          "另一次是把 up 拼到 Never going to give you 末尾后的下一步。"
+        ],
+        [
+          590,
+          823,
+          "屏幕上密密麻麻全是重复劳动。"
+        ],
+        [
+          823,
+          945,
+          "在通用的双向编码器里，"
+        ],
+        [
+          945,
+          1201,
+          "末尾新添一个词会让前面所有位置都能向后关注它，"
+        ],
+        [
+          1201,
+          1392,
+          "从而牵动全部旧表征重新洗牌。"
+        ],
+        [
+          1392,
+          1720,
+          "但在我们的自回归语言模型里，注意力严格遵循因果掩码。"
+        ],
+        [
+          1720,
+          1854,
+          "当你在末尾追加一个新词元时，"
+        ],
+        [
+          1854,
+          2088,
+          "前面既有前缀的键和值究竟有哪些会发生变化？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "causal_prefix_is_immutable",
+      "kind": "body",
+      "title": "因果前缀的键值不变",
+      "apparatus": "causal mask and reusable HBM vector pairs",
+      "frames": 1904,
+      "stableFrames": [
+        842,
+        1489,
+        1851
+      ],
+      "cues": {
+        "none": 34,
+        "causal": 171,
+        "forbids": 243,
+        "future": 381,
+        "keys": 438,
+        "values": 471,
+        "hidden": 531,
+        "identical": 807,
+        "append": 921,
+        "unlock": 1089,
+        "cache": 1285,
+        "recompute": 1407,
+        "save": 1581,
+        "vectors": 1713,
+        "hbm": 1779,
+        "reuse": 1819,
+        "speechEnd": 1904
+      },
+      "beats": [
+        {
+          "cue": "none",
+          "word": "None",
+          "wordFrame": 34,
+          "kind": "highlight"
+        },
+        {
+          "cue": "causal",
+          "word": "causal",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forbids",
+          "word": "forbids",
+          "wordFrame": 243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "future",
+          "word": "future",
+          "wordFrame": 381,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "keys",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "values",
+          "wordFrame": 471,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hidden",
+          "word": "hidden",
+          "wordFrame": 531,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "word": "identical",
+          "wordFrame": 807,
+          "kind": "highlight"
+        },
+        {
+          "cue": "append",
+          "word": "append",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "unlock",
+          "word": "unlocks",
+          "wordFrame": 1089,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "KV",
+          "wordFrame": 1285,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recompute",
+          "word": "recomputing",
+          "wordFrame": 1407,
+          "kind": "highlight"
+        },
+        {
+          "cue": "save",
+          "word": "save",
+          "wordFrame": 1581,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vectors",
+          "word": "vectors",
+          "wordFrame": 1713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 1779,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reuse",
+          "word": "reuse",
+          "wordFrame": 1819,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          34,
+          120,
+          "一个都不会变。"
+        ],
+        [
+          120,
+          431,
+          "正因为因果 Transformer 严禁靠前的位置偷看未来词元，"
+        ],
+        [
+          431,
+          524,
+          "无论你在末尾追加什么新词元，"
+        ],
+        [
+          524,
+          726,
+          "前面 Never going to give you 算出的键、"
+        ],
+        [
+          726,
+          970,
+          "值与隐藏激活都百分之百原封不动。"
+        ],
+        [
+          970,
+          1080,
+          "这条看似朴素的观察，"
+        ],
+        [
+          1080,
+          1357,
+          "直接解锁了大模型推理最基石的优化，KV Cache。"
+        ],
+        [
+          1357,
+          1570,
+          "我们再也不必每步从头重算整段旧前缀，"
+        ],
+        [
+          1570,
+          1720,
+          "只需把这些永不改变的键向量与值向量"
+        ],
+        [
+          1720,
+          1811,
+          "稳稳存进 GPU 的 HBM 显存里，"
+        ],
+        [
+          1811,
+          1904,
+          "后续每一步直接复用即可。"
+        ]
+      ]
+    },
+    {
+      "id": "prefill_then_append",
+      "kind": "body",
+      "title": "预填充与单步追加",
+      "apparatus": "parallel prefill, serial decode and shared cache rail",
+      "frames": 1763,
+      "stableFrames": [
+        839,
+        1550,
+        1716,
+        1749
+      ],
+      "cues": {
+        "cache": 51,
+        "split": 117,
+        "prefill": 271,
+        "generation": 316,
+        "prompt": 474,
+        "process": 564,
+        "parallel": 657,
+        "populate": 742,
+        "initial": 783,
+        "first": 885,
+        "up": 945,
+        "decode": 1050,
+        "single": 1125,
+        "input": 1191,
+        "transformer": 1239,
+        "read": 1295,
+        "append": 1399,
+        "slice": 1521,
+        "sample": 1582,
+        "next": 1611,
+        "sequential": 1647,
+        "step": 1731,
+        "speechEnd": 1763
+      },
+      "beats": [
+        {
+          "cue": "cache",
+          "word": "KV cache",
+          "wordFrame": 51,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "word": "splits",
+          "wordFrame": 117,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefill",
+          "word": "prefill",
+          "wordFrame": 271,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generation",
+          "word": "generation",
+          "wordFrame": 316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "entire",
+          "wordFrame": 474,
+          "kind": "highlight"
+        },
+        {
+          "cue": "process",
+          "word": "process",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 657,
+          "kind": "highlight"
+        },
+        {
+          "cue": "populate",
+          "word": "populate",
+          "wordFrame": 742,
+          "kind": "highlight"
+        },
+        {
+          "cue": "initial",
+          "word": "initial",
+          "wordFrame": 783,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "first",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "up",
+          "wordFrame": 945,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decode",
+          "word": "generation",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single",
+          "wordFrame": 1125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "up",
+          "wordFrame": 1191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transformer",
+          "word": "Transformer",
+          "wordFrame": 1239,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "read",
+          "wordFrame": 1295,
+          "kind": "highlight"
+        },
+        {
+          "cue": "append",
+          "word": "append",
+          "wordFrame": 1399,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "word": "slice",
+          "wordFrame": 1521,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 1582,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "next",
+          "wordFrame": 1611,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequential",
+          "word": "sequentially",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "step",
+          "wordFrame": 1731,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          91,
+          "引入 KV Cache 后，"
+        ],
+        [
+          91,
+          259,
+          "推理干净利落地切分成了两个截然不同的阶段，"
+        ],
+        [
+          259,
+          372,
+          "预填充与生成解码。"
+        ],
+        [
+          372,
+          552,
+          "在预填充阶段，整段提示词一次性就位，"
+        ],
+        [
+          552,
+          730,
+          "你像训练一样把所有提示词元并行算完，"
+        ],
+        [
+          730,
+          994,
+          "填好初始 KV Cache 并采出第一个回答词元 up。"
+        ],
+        [
+          994,
+          1081,
+          "进入生成阶段后，"
+        ],
+        [
+          1081,
+          1283,
+          "每一步只把刚采出的单个新词元 up 送进 Transformer，"
+        ],
+        [
+          1283,
+          1389,
+          "读取已存的 KV Cache，"
+        ],
+        [
+          1389,
+          1571,
+          "把 up 对应的新键值切片追加到缓存末尾，"
+        ],
+        [
+          1571,
+          1763,
+          "再逐词顺次采样下一词元。"
+        ]
+      ]
+    },
+    {
+      "id": "what_one_cache_slot_holds",
+      "kind": "body",
+      "title": "一个缓存位置存了什么",
+      "apparatus": "five tensor dimensions and cache read sweep",
+      "frames": 1883,
+      "stableFrames": [
+        897,
+        1221,
+        1708,
+        1858
+      ],
+      "cues": {
+        "cache": 171,
+        "hbm": 217,
+        "bytes": 308,
+        "sequence": 438,
+        "batch": 519,
+        "position": 597,
+        "history": 685,
+        "layer": 774,
+        "head": 855,
+        "pair": 999,
+        "key": 1132,
+        "value": 1174,
+        "eliminated": 1299,
+        "cubic": 1389,
+        "catch": 1527,
+        "read": 1596,
+        "entire": 1671,
+        "memory": 1767,
+        "step": 1839,
+        "speechEnd": 1883
+      },
+      "beats": [
+        {
+          "cue": "cache",
+          "word": "KV cache",
+          "wordFrame": 171,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 217,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bytes",
+          "word": "every byte",
+          "wordFrame": 308,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "every sequence",
+          "wordFrame": 438,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "batch size B",
+          "wordFrame": 519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "position",
+          "word": "token position",
+          "wordFrame": 597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "history",
+          "word": "history length S",
+          "wordFrame": 685,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "word": "every layer L",
+          "wordFrame": 774,
+          "kind": "highlight"
+        },
+        {
+          "cue": "head",
+          "word": "key-value head K",
+          "wordFrame": 855,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "two H-dimensional",
+          "wordFrame": 999,
+          "kind": "highlight"
+        },
+        {
+          "cue": "key",
+          "word": "one key",
+          "wordFrame": 1132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "one value",
+          "wordFrame": 1174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eliminated",
+          "word": "eliminates",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cubic",
+          "word": "T-cubed",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "catch",
+          "word": "hidden catch",
+          "wordFrame": 1527,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "read",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "entire",
+          "word": "entire growing",
+          "wordFrame": 1671,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "word": "HBM",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "word": "decoding step",
+          "wordFrame": 1839,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          292,
+          "最后我们精确写清 HBM 里这块 KV Cache 到底装着什么，"
+        ],
+        [
+          292,
+          415,
+          "因为稍后每一个字节都要拿来算账。"
+        ],
+        [
+          415,
+          749,
+          "对批次中全部 B 条序列、每条序列里全部 S 个历史位置、"
+        ],
+        [
+          749,
+          977,
+          "全部 L 层以及全部 K 个键值头，"
+        ],
+        [
+          977,
+          1233,
+          "你都要存下一对宽度为 H 的向量，一份是键，一份是值。"
+        ],
+        [
+          1233,
+          1452,
+          "缓存机制固然彻底消灭了灾难性的三次方重算，"
+        ],
+        [
+          1452,
+          1567,
+          "但请留心暗藏的代价，在接下来的每一步解码里，"
+        ],
+        [
+          1567,
+          1883,
+          "你依然得把这块越滚越大的缓存整块从 HBM 里读出来。"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2081 @@
+{
+  "title": "下一个词元要等多久？从显存带宽到推测解码",
+  "lecture": 10,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "l10-40m-act1",
+  "scenes": [
+    {
+      "id": "prompt_waits_for_an_answer",
+      "kind": "body",
+      "title": "一次训练，每日推理",
+      "apparatus": "course-strip-frozen-weights-cost-ledger",
+      "frames": 1836,
+      "stableFrames": [
+        274,
+        1009,
+        1400,
+        1813
+      ],
+      "cues": {
+        "lecture": 92,
+        "scaling": 379,
+        "today": 430,
+        "inference": 572,
+        "trained": 766,
+        "weights": 833,
+        "frozen": 869,
+        "prompt": 936,
+        "response": 1027,
+        "fast": 1071,
+        "importance": 1333,
+        "training": 1454,
+        "once": 1542,
+        "daily": 1679,
+        "day": 1800,
+        "speechEnd": 1836
+      },
+      "beats": [
+        {
+          "cue": "lecture",
+          "word": "Lecture",
+          "wordFrame": 92,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scaling",
+          "word": "scaling",
+          "wordFrame": 379,
+          "kind": "highlight"
+        },
+        {
+          "cue": "today",
+          "word": "today",
+          "wordFrame": 430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "inference",
+          "wordFrame": 572,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trained",
+          "word": "trained",
+          "wordFrame": 766,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frozen",
+          "word": "frozen",
+          "wordFrame": 869,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "response",
+          "word": "response",
+          "wordFrame": 1027,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fast",
+          "word": "fast",
+          "wordFrame": 1071,
+          "kind": "highlight"
+        },
+        {
+          "cue": "importance",
+          "word": "importance",
+          "wordFrame": 1333,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "Training",
+          "wordFrame": 1454,
+          "kind": "highlight"
+        },
+        {
+          "cue": "once",
+          "word": "one-time",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "daily",
+          "word": "repeated",
+          "wordFrame": 1679,
+          "kind": "number"
+        },
+        {
+          "cue": "day",
+          "word": "day",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          18,
+          244,
+          "欢迎回到斯坦福 CS336 第十讲。"
+        ],
+        [
+          244,
+          427,
+          "上一讲 Tatsu 带大家梳理了缩放定律，"
+        ],
+        [
+          427,
+          637,
+          "今天我们暂别缩放专题，深入剖析语言模型推理。"
+        ],
+        [
+          637,
+          888,
+          "推理问题听上去简单直白，模型已经训好且权重固定，"
+        ],
+        [
+          888,
+          1154,
+          "给定一段提示，你要又快又准地生成回答。"
+        ],
+        [
+          1154,
+          1300,
+          "尽管这门课只给推理安排了一讲，"
+        ],
+        [
+          1300,
+          1440,
+          "它的重要性却在急剧飙升。"
+        ],
+        [
+          1440,
+          1612,
+          "训练固然昂贵却只是一次性开销，"
+        ],
+        [
+          1612,
+          1836,
+          "而推理是你每天都得重复支付的长期账单。"
+        ]
+      ]
+    },
+    {
+      "id": "generation_inside_training",
+      "kind": "body",
+      "title": "推理走进训练回路",
+      "apparatus": "workload-tracks-rollout-verifier",
+      "frames": 1940,
+      "stableFrames": [
+        500,
+        980,
+        1540,
+        1810
+      ],
+      "cues": {
+        "model": 97,
+        "work": 373,
+        "inference": 615,
+        "chat": 699,
+        "code": 717,
+        "agents": 809,
+        "offline": 888,
+        "evaluation": 1068,
+        "answers": 1193,
+        "training": 1309,
+        "reinforcement": 1354,
+        "rollouts": 1481,
+        "score": 1589,
+        "update": 1674,
+        "weights": 1703,
+        "stack": 1892,
+        "speechEnd": 1940
+      },
+      "beats": [
+        {
+          "cue": "model",
+          "word": "model",
+          "wordFrame": 97,
+          "kind": "highlight"
+        },
+        {
+          "cue": "work",
+          "word": "people",
+          "wordFrame": 373,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "Inference",
+          "wordFrame": 615,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chat",
+          "word": "chatbots",
+          "wordFrame": 699,
+          "kind": "highlight"
+        },
+        {
+          "cue": "code",
+          "word": "code",
+          "wordFrame": 717,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agents",
+          "word": "autonomous",
+          "wordFrame": 809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offline",
+          "word": "offline",
+          "wordFrame": 888,
+          "kind": "highlight"
+        },
+        {
+          "cue": "evaluation",
+          "word": "evaluation",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answers",
+          "word": "answers",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 1309,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reinforcement",
+          "word": "reinforcement",
+          "wordFrame": 1354,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rollouts",
+          "word": "rollouts",
+          "wordFrame": 1481,
+          "kind": "highlight"
+        },
+        {
+          "cue": "score",
+          "word": "trajectories",
+          "wordFrame": 1589,
+          "kind": "highlight"
+        },
+        {
+          "cue": "update",
+          "word": "update",
+          "wordFrame": 1674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weights",
+          "wordFrame": 1703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stack",
+          "word": "stack",
+          "wordFrame": 1892,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          26,
+          90,
+          "模型训练完毕后，"
+        ],
+        [
+          90,
+          287,
+          "研究者绝不只是往论文里贴张曲线图就完事，"
+        ],
+        [
+          287,
+          452,
+          "人们会在无数真实场景里把模型用起来。"
+        ],
+        [
+          452,
+          731,
+          "推理驱动着交互式聊天助手、编辑器里的代码补全、"
+        ],
+        [
+          731,
+          983,
+          "自主智能体以及海量离线批处理任务。"
+        ],
+        [
+          983,
+          1237,
+          "凡是需要模型生成完整回答的评测，同样离不开推理。"
+        ],
+        [
+          1237,
+          1350,
+          "甚至在训练内部，"
+        ],
+        [
+          1350,
+          1631,
+          "强化学习也必须先跑推理采样出多条轨迹，"
+        ],
+        [
+          1631,
+          1940,
+          "打完分再去更新权重，因此推理效率牵动着整条技术栈。"
+        ]
+      ]
+    },
+    {
+      "id": "four_days_of_tokens",
+      "kind": "body",
+      "title": "四天的词元量",
+      "apparatus": "daily-token-staircase-and-intersection",
+      "frames": 1735,
+      "stableFrames": [
+        480,
+        852,
+        1278,
+        1717
+      ],
+      "cues": {
+        "scale": 69,
+        "numbers": 183,
+        "provider": 249,
+        "daily": 401,
+        "day": 525,
+        "reference": 647,
+        "total": 787,
+        "rate": 943,
+        "matches": 1053,
+        "four": 1247,
+        "raw": 1371,
+        "flops": 1539,
+        "tomorrow": 1574,
+        "again": 1711,
+        "speechEnd": 1735
+      },
+      "beats": [
+        {
+          "cue": "scale",
+          "word": "scale",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "numbers",
+          "word": "numbers",
+          "wordFrame": 183,
+          "kind": "highlight"
+        },
+        {
+          "cue": "provider",
+          "word": "OpenAI",
+          "wordFrame": 249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "daily",
+          "word": "eight",
+          "wordFrame": 401,
+          "kind": "number"
+        },
+        {
+          "cue": "day",
+          "word": "day",
+          "wordFrame": 525,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reference",
+          "word": "DeepSeek",
+          "wordFrame": 647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "thirty-two",
+          "wordFrame": 787,
+          "kind": "number"
+        },
+        {
+          "cue": "rate",
+          "word": "serving",
+          "wordFrame": 943,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matches",
+          "word": "matches",
+          "wordFrame": 1053,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1247,
+          "kind": "number"
+        },
+        {
+          "cue": "raw",
+          "word": "raw",
+          "wordFrame": 1371,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "word": "FLOPs",
+          "wordFrame": 1539,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tomorrow",
+          "word": "tomorrow",
+          "wordFrame": 1574,
+          "kind": "highlight"
+        },
+        {
+          "cue": "again",
+          "word": "again",
+          "wordFrame": 1711,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          34,
+          230,
+          "用两个具体数字就能直观感受这个体量。"
+        ],
+        [
+          230,
+          561,
+          "据估算，OpenAI 每天处理的词元高达约八点六万亿个。"
+        ],
+        [
+          561,
+          635,
+          "拿来做个参照，"
+        ],
+        [
+          635,
+          897,
+          "DeepSeek-V4 整次训练总共消耗了约三十二万亿个词元。"
+        ],
+        [
+          897,
+          1000,
+          "按这个日服务速度，"
+        ],
+        [
+          1000,
+          1101,
+          "不到四天推理产出的词元量就"
+        ],
+        [
+          1101,
+          1290,
+          "会追平一次前沿大模型的全部训练词元数。"
+        ],
+        [
+          1290,
+          1411,
+          "这里比较的是词元数量，"
+        ],
+        [
+          1411,
+          1559,
+          "并不假定训练与解码的单词元 FLOPs 相等，"
+        ],
+        [
+          1559,
+          1735,
+          "真正震撼的是明天集群还得把这笔活再干一遍。"
+        ]
+      ]
+    },
+    {
+      "id": "reader_and_agent",
+      "kind": "body",
+      "title": "人眼与智能体",
+      "apparatus": "visible-output-hidden-token-trace",
+      "frames": 1823,
+      "stableFrames": [
+        510,
+        810,
+        1410,
+        1796
+      ],
+      "cues": {
+        "chatbot": 376,
+        "agentic": 436,
+        "generation": 619,
+        "pace": 739,
+        "reading": 804,
+        "ceiling": 1105,
+        "query": 1230,
+        "reason": 1261,
+        "call": 1299,
+        "inspect": 1359,
+        "loop": 1419,
+        "answer": 1495,
+        "tokens": 1613,
+        "compute": 1682,
+        "bound": 1790,
+        "speechEnd": 1823
+      },
+      "beats": [
+        {
+          "cue": "chatbot",
+          "word": "chatbots",
+          "wordFrame": 376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "agentic",
+          "word": "agentic",
+          "wordFrame": 436,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generation",
+          "word": "generation",
+          "wordFrame": 619,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pace",
+          "word": "pace",
+          "wordFrame": 739,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reading",
+          "word": "reading",
+          "wordFrame": 804,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ceiling",
+          "word": "shatters",
+          "wordFrame": 1105,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "query",
+          "wordFrame": 1230,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reason",
+          "word": "thinks",
+          "wordFrame": 1261,
+          "kind": "highlight"
+        },
+        {
+          "cue": "call",
+          "word": "calls",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "inspects",
+          "wordFrame": 1359,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loop",
+          "word": "loops",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "human",
+          "wordFrame": 1495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tokens",
+          "word": "tokens",
+          "wordFrame": 1613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "compute",
+          "wordFrame": 1682,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bound",
+          "word": "bound",
+          "wordFrame": 1790,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          23,
+          150,
+          "过去一年里，"
+        ],
+        [
+          150,
+          300,
+          "随着行业从单纯的聊天机器人迈向智能体时代，"
+        ],
+        [
+          300,
+          404,
+          "推理的重要性更是成倍放大。"
+        ],
+        [
+          404,
+          505,
+          "在传统聊天场景下，"
+        ],
+        [
+          505,
+          704,
+          "生成速度只要跟得上人类阅读节奏就足够了，"
+        ],
+        [
+          704,
+          878,
+          "毕竟人眼每秒读不了几个字。"
+        ],
+        [
+          878,
+          1046,
+          "智能体则彻底打破了这道上限。"
+        ],
+        [
+          1046,
+          1251,
+          "面对一道高难度请求，它会先长时间思考推理、"
+        ],
+        [
+          1251,
+          1452,
+          "调用外部工具、核查返回结果再循环推进，"
+        ],
+        [
+          1452,
+          1541,
+          "最后才给人类展示结论，"
+        ],
+        [
+          1541,
+          1823,
+          "生成的海量词元就是实打实的算力投入，几乎没有封顶。"
+        ]
+      ]
+    },
+    {
+      "id": "where_inference_runs",
+      "kind": "body",
+      "title": "请求在哪里运行",
+      "apparatus": "provider-ports-and-engine-clock",
+      "frames": 1939,
+      "stableFrames": [
+        496,
+        950,
+        1510,
+        1908
+      ],
+      "cues": {
+        "ecosystem": 125,
+        "closed": 358,
+        "fleet": 427,
+        "provider": 557,
+        "open": 711,
+        "engines": 849,
+        "vllm": 966,
+        "sglang": 1166,
+        "nvidia": 1302,
+        "tensorrt": 1347,
+        "llama": 1600,
+        "cpu": 1767,
+        "ten": 1807,
+        "speed": 1857,
+        "speechEnd": 1939
+      },
+      "beats": [
+        {
+          "cue": "ecosystem",
+          "word": "huge ecosystem",
+          "wordFrame": 125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "closed",
+          "word": "Closed",
+          "wordFrame": 358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fleet",
+          "word": "massive fleets",
+          "wordFrame": 427,
+          "kind": "highlight"
+        },
+        {
+          "cue": "provider",
+          "word": "dedicated",
+          "wordFrame": 557,
+          "kind": "highlight"
+        },
+        {
+          "cue": "open",
+          "word": "open-weight",
+          "wordFrame": 711,
+          "kind": "highlight"
+        },
+        {
+          "cue": "engines",
+          "word": "different engines",
+          "wordFrame": 849,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vllm",
+          "word": "vLLM",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sglang",
+          "word": "SGLang",
+          "wordFrame": 1166,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nvidia",
+          "word": "NVIDIA",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensorrt",
+          "word": "TensorRT-LLM",
+          "wordFrame": 1347,
+          "kind": "highlight"
+        },
+        {
+          "cue": "llama",
+          "word": "llama dot C P P",
+          "wordFrame": 1600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cpu",
+          "word": "CPU",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ten",
+          "word": "Even",
+          "wordFrame": 1807,
+          "kind": "number"
+        },
+        {
+          "cue": "speed",
+          "word": "speedup",
+          "wordFrame": 1857,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          115,
+          "纵观工业界与开源社区，"
+        ],
+        [
+          115,
+          345,
+          "如今已经长出庞大的推理服务生态。"
+        ],
+        [
+          345,
+          547,
+          "闭源 API 厂商靠庞大集群服务自家模型，"
+        ],
+        [
+          547,
+          780,
+          "也有专门的服务商围绕开放权重模型打造推理业务。"
+        ],
+        [
+          780,
+          956,
+          "开源工具则针对不同负载各显神通，"
+        ],
+        [
+          956,
+          1155,
+          "vLLM 已成为通用服务的首选引擎，"
+        ],
+        [
+          1155,
+          1291,
+          "SGLang 在智能体负载上表现尤为亮眼，"
+        ],
+        [
+          1291,
+          1590,
+          "NVIDIA TensorRT-LLM 在特定 GPU 场景里速度极快，"
+        ],
+        [
+          1590,
+          1793,
+          "而 llama.cpp 则适合在本机 CPU 上轻快运行。"
+        ],
+        [
+          1793,
+          1939,
+          "在这里哪怕提速百分之十都是巨大红利。"
+        ]
+      ]
+    },
+    {
+      "id": "first_visible_token",
+      "kind": "body",
+      "title": "第一枚可读的词元",
+      "apparatus": "first-token-caliper-and-reader",
+      "frames": 1497,
+      "stableFrames": [
+        612,
+        857,
+        1000,
+        1473
+      ],
+      "cues": {
+        "fast": 116,
+        "define": 313,
+        "metric": 470,
+        "ttft": 580,
+        "wait": 680,
+        "send": 715,
+        "query": 748,
+        "first": 868,
+        "interactive": 937,
+        "blank": 1095,
+        "stream": 1275,
+        "read": 1340,
+        "generate": 1414,
+        "speechEnd": 1497
+      },
+      "beats": [
+        {
+          "cue": "fast",
+          "word": "fast",
+          "wordFrame": 116,
+          "kind": "highlight"
+        },
+        {
+          "cue": "define",
+          "word": "define",
+          "wordFrame": 313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "metric",
+          "word": "metric",
+          "wordFrame": 470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ttft",
+          "word": "TTFT",
+          "wordFrame": 580,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "waits",
+          "wordFrame": 680,
+          "kind": "highlight"
+        },
+        {
+          "cue": "send",
+          "word": "sending",
+          "wordFrame": 715,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "query",
+          "wordFrame": 748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "first",
+          "word": "appears",
+          "wordFrame": 868,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interactive",
+          "word": "interactive",
+          "wordFrame": 937,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blank",
+          "word": "blank",
+          "wordFrame": 1095,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "streaming",
+          "wordFrame": 1275,
+          "kind": "highlight"
+        },
+        {
+          "cue": "read",
+          "word": "reading",
+          "wordFrame": 1340,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generate",
+          "word": "generating",
+          "wordFrame": 1414,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          257,
+          "既然把推理提速一倍甚至提速百分之十都意义重大，"
+        ],
+        [
+          257,
+          427,
+          "我们首先得把快这个字定义清楚。"
+        ],
+        [
+          427,
+          635,
+          "第一个核心指标是首词元延迟 TTFT，"
+        ],
+        [
+          635,
+          760,
+          "量的是用户发出请求后，"
+        ],
+        [
+          760,
+          914,
+          "直到屏幕上蹦出第一个词元所熬过的等待时间。"
+        ],
+        [
+          914,
+          1005,
+          "对于交互式应用，"
+        ],
+        [
+          1005,
+          1225,
+          "盯着一片空白什么也读不到的死寂最伤体验。"
+        ],
+        [
+          1225,
+          1340,
+          "只要第一个词元开始往外冒，"
+        ],
+        [
+          1340,
+          1497,
+          "你就能边读前文边让模型在后台接着往下写。"
+        ]
+      ]
+    },
+    {
+      "id": "two_rates_one_stream",
+      "kind": "body",
+      "title": "两种分母",
+      "apparatus": "inter-token-caliper-and-concurrent-window",
+      "frames": 1776,
+      "stableFrames": [
+        450,
+        874,
+        1325,
+        1754
+      ],
+      "cues": {
+        "latency": 267,
+        "throughput": 321,
+        "seconds": 414,
+        "individual": 486,
+        "stream": 684,
+        "total": 840,
+        "concurrent": 960,
+        "server": 1009,
+        "offline": 1086,
+        "petabyte": 1230,
+        "finish": 1416,
+        "reader": 1518,
+        "answer": 1621,
+        "low": 1747,
+        "speechEnd": 1776
+      },
+      "beats": [
+        {
+          "cue": "latency",
+          "word": "latency",
+          "wordFrame": 267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "throughput",
+          "word": "throughput",
+          "wordFrame": 321,
+          "kind": "highlight"
+        },
+        {
+          "cue": "seconds",
+          "word": "seconds",
+          "wordFrame": 414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "individual",
+          "word": "individual",
+          "wordFrame": 486,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stream",
+          "word": "tokens",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "total",
+          "word": "total",
+          "wordFrame": 840,
+          "kind": "number"
+        },
+        {
+          "cue": "concurrent",
+          "word": "concurrent",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "server",
+          "word": "server",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offline",
+          "word": "running",
+          "wordFrame": 1086,
+          "kind": "highlight"
+        },
+        {
+          "cue": "petabyte",
+          "word": "petabyte",
+          "wordFrame": 1230,
+          "kind": "number"
+        },
+        {
+          "cue": "finish",
+          "word": "throughput",
+          "wordFrame": 1416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reader",
+          "word": "interactive",
+          "wordFrame": 1518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "answer",
+          "word": "answer",
+          "wordFrame": 1621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "low",
+          "word": "latency",
+          "wordFrame": 1747,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          245,
+          "接下来是两个紧密相连、稍后却会彼此拉扯的核心指标，"
+        ],
+        [
+          245,
+          338,
+          "延迟与吞吐量。"
+        ],
+        [
+          338,
+          456,
+          "延迟站在单个用户的视角，"
+        ],
+        [
+          456,
+          575,
+          "衡量每吐出一个词元需要多少秒，"
+        ],
+        [
+          575,
+          749,
+          "直接决定文字在屏幕上流淌得多顺滑。"
+        ],
+        [
+          749,
+          900,
+          "吞吐量则站在整台服务器的视角，"
+        ],
+        [
+          900,
+          1028,
+          "统计所有并发请求每秒合计产出多少词元。"
+        ],
+        [
+          1028,
+          1360,
+          "如果你要离线批处理 1 PB 海量文档，"
+        ],
+        [
+          1360,
+          1459,
+          "只在乎吞吐量尽快跑完这堆活，"
+        ],
+        [
+          1459,
+          1630,
+          "而守在屏幕前等一条回答的交互用户，"
+        ],
+        [
+          1630,
+          1776,
+          "最在乎的却是极低延迟。"
+        ]
+      ]
+    },
+    {
+      "id": "missing_sequence_axis",
+      "kind": "question",
+      "title": "同一模型，为何不能并行生成？",
+      "apparatus": "paired-transformers-and-unknown-slots",
+      "frames": 1913,
+      "stableFrames": [
+        490,
+        926,
+        1400,
+        1908
+      ],
+      "cues": {
+        "puzzle": 129,
+        "train": 297,
+        "sequence": 465,
+        "model": 561,
+        "parallel": 606,
+        "matmul": 749,
+        "gpu": 897,
+        "inference": 990,
+        "weights": 1207,
+        "shape": 1299,
+        "prompt": 1473,
+        "question": 1661,
+        "positions": 1845,
+        "speechEnd": 1913
+      },
+      "beats": [
+        {
+          "cue": "puzzle",
+          "word": "puzzle",
+          "wordFrame": 129,
+          "kind": "highlight"
+        },
+        {
+          "cue": "train",
+          "word": "supervised",
+          "wordFrame": 297,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "sequences",
+          "wordFrame": 465,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "word": "Transformer",
+          "wordFrame": 561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "word": "matrix",
+          "wordFrame": 749,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gpu",
+          "word": "GPU",
+          "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "At",
+          "wordFrame": 990,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "word": "weight",
+          "wordFrame": 1207,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "word": "shape",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prompt",
+          "word": "prompt",
+          "wordFrame": 1473,
+          "kind": "highlight"
+        },
+        {
+          "cue": "question",
+          "word": "What",
+          "wordFrame": 1661,
+          "kind": "highlight"
+        },
+        {
+          "cue": "positions",
+          "word": "positions",
+          "wordFrame": 1845,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          253,
+          "现在停下来看清这三个指标背后最核心的症结。"
+        ],
+        [
+          253,
+          381,
+          "在监督训练阶段，"
+        ],
+        [
+          381,
+          521,
+          "我们明明能把整条长序列一次性并行送进同一"
+        ],
+        [
+          521,
+          619,
+          "个 Transformer，"
+        ],
+        [
+          619,
+          972,
+          "让序列维度化作宏大的矩阵乘法直接跑满 GPU 算力。"
+        ],
+        [
+          972,
+          1191,
+          "到了推理阶段，模型架构丝毫未变，"
+        ],
+        [
+          1191,
+          1332,
+          "每张权重矩阵的形状也分毫不差。"
+        ],
+        [
+          1332,
+          1499,
+          "假设现在你需要给单条提示生成一段长回答，"
+        ],
+        [
+          1499,
+          1646,
+          "而不是同时给许多提示写短句。"
+        ],
+        [
+          1646,
+          1719,
+          "究竟是什么挡住了去路，"
+        ],
+        [
+          1719,
+          1913,
+          "让我们无法再把所有待生成位置并在一起计算？"
+        ]
+      ],
+      "holdFrames": 180
+    },
+    {
+      "id": "known_text_unknown_text",
+      "kind": "body",
+      "title": "已知输入与尚未采出的输入",
+      "apparatus": "causal-mask-and-sample-feedback",
+      "frames": 1791,
+      "stableFrames": [
+        568,
+        1005,
+        1352,
+        1759
+      ],
+      "cues": {
+        "training": 273,
+        "known": 315,
+        "disk": 435,
+        "mask": 537,
+        "together": 759,
+        "forward": 867,
+        "parallel": 987,
+        "generation": 1046,
+        "autoregressive": 1179,
+        "sample": 1287,
+        "input": 1389,
+        "next": 1467,
+        "resample": 1533,
+        "needed": 1587,
+        "sequential": 1719,
+        "speechEnd": 1791
+      },
+      "beats": [
+        {
+          "cue": "training",
+          "word": "training",
+          "wordFrame": 273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "known",
+          "word": "token",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disk",
+          "word": "disk",
+          "wordFrame": 435,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mask",
+          "word": "mask",
+          "wordFrame": 537,
+          "kind": "highlight"
+        },
+        {
+          "cue": "together",
+          "word": "simultaneously",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "forward",
+          "wordFrame": 867,
+          "kind": "highlight"
+        },
+        {
+          "cue": "parallel",
+          "word": "parallel",
+          "wordFrame": 987,
+          "kind": "highlight"
+        },
+        {
+          "cue": "generation",
+          "word": "During",
+          "wordFrame": 1046,
+          "kind": "highlight"
+        },
+        {
+          "cue": "autoregressive",
+          "word": "autoregressive",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "word": "sample",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "input",
+          "wordFrame": 1389,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "word": "one",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resample",
+          "word": "sample",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "needed",
+          "word": "input",
+          "wordFrame": 1587,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequential",
+          "word": "sequential",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          199,
+          "这就是今天整堂课最核心的底层洞察。"
+        ],
+        [
+          199,
+          290,
+          "在监督训练里，"
+        ],
+        [
+          290,
+          499,
+          "整条序列的所有词元早已原封不动地摆在你面前。"
+        ],
+        [
+          499,
+          689,
+          "因果掩码虽然禁止每个位置偷看未来，"
+        ],
+        [
+          689,
+          833,
+          "但所有位置的输入同时就位，"
+        ],
+        [
+          833,
+          1027,
+          "因此一次前向传播就能把整条序列全部并行算完。"
+        ],
+        [
+          1027,
+          1234,
+          "而到了推理生成阶段，过程是严格自回归的，"
+        ],
+        [
+          1234,
+          1359,
+          "你在第 t 步刚采出来的词元，"
+        ],
+        [
+          1359,
+          1489,
+          "转瞬就成了第 t 加 1 步的必备输入。"
+        ],
+        [
+          1489,
+          1654,
+          "在它被真正采样出来之前，下一步输入压根不存在，"
+        ],
+        [
+          1654,
+          1791,
+          "迫使生成只能逐词串行。"
+        ]
+      ]
+    },
+    {
+      "id": "red_dimension_disappears",
+      "kind": "body",
+      "title": "消失的红色维度",
+      "apparatus": "indexed-dot-product-and-retained-axes",
+      "frames": 1931,
+      "stableFrames": [
+        545,
+        885,
+        1370,
+        1891
+      ],
+      "cues": {
+        "notation": 178,
+        "book": 284,
+        "input": 563,
+        "d": 743,
+        "weight": 802,
+        "sharedD": 743,
+        "output": 907,
+        "red": 1075,
+        "both": 1225,
+        "sum": 1287,
+        "dot": 1358,
+        "vanishes": 1409,
+        "black": 1528,
+        "intact": 1756,
+        "sharing": 1839,
+        "speechEnd": 1931
+      },
+      "beats": [
+        {
+          "cue": "notation",
+          "word": "notation",
+          "wordFrame": 178,
+          "kind": "highlight"
+        },
+        {
+          "cue": "book",
+          "word": "Scaling",
+          "wordFrame": 284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "word": "batch-by-sequence-by-model",
+          "wordFrame": 563,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d",
+          "word": "D",
+          "wordFrame": 743,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "word": "weight",
+          "wordFrame": 802,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharedD",
+          "word": "D",
+          "wordFrame": 743,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "produce",
+          "wordFrame": 907,
+          "kind": "highlight"
+        },
+        {
+          "cue": "red",
+          "word": "red",
+          "wordFrame": 1075,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "both",
+          "wordFrame": 1225,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "word": "summed",
+          "wordFrame": 1287,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dot",
+          "word": "dot",
+          "wordFrame": 1358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vanishes",
+          "word": "vanishes",
+          "wordFrame": 1409,
+          "kind": "highlight"
+        },
+        {
+          "cue": "black",
+          "word": "Black",
+          "wordFrame": 1528,
+          "kind": "highlight"
+        },
+        {
+          "cue": "intact",
+          "word": "intact",
+          "wordFrame": 1756,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharing",
+          "word": "sharing",
+          "wordFrame": 1839,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          21,
+          150,
+          "为了把这道瓶颈算得明明白白，"
+        ],
+        [
+          150,
+          360,
+          "我们先统一一套借自谷歌 Scaling Book 经"
+        ],
+        [
+          360,
+          433,
+          "典章节的张量记号。"
+        ],
+        [
+          433,
+          680,
+          "想象把形状为 B、T、D 的批次序列模型张量，"
+        ],
+        [
+          680,
+          1008,
+          "乘上一张 D 乘 H 的权重矩阵，得到 B、T、H 的输出。"
+        ],
+        [
+          1008,
+          1170,
+          "在这套图解里，红色标出收缩维，"
+        ],
+        [
+          1170,
+          1300,
+          "D 同时出现在两个输入里，"
+        ],
+        [
+          1300,
+          1511,
+          "在点积求和中被消去并从结果消失。"
+        ],
+        [
+          1511,
+          1777,
+          "黑色标出普通维，只出现在单边输入里并原样保留，"
+        ],
+        [
+          1777,
+          1931,
+          "让你光凭张量形状就能看透权重复用。"
+        ]
+      ]
+    },
+    {
+      "id": "blue_dimension_survives",
+      "kind": "body",
+      "title": "保留下来的蓝色维度",
+      "apparatus": "four-independent-batch-pairs",
+      "frames": 1718,
+      "stableFrames": [
+        454,
+        854,
+        1305,
+        1699
+      ],
+      "cues": {
+        "color": 69,
+        "blue": 219,
+        "batch": 387,
+        "operands": 507,
+        "pair": 554,
+        "survives": 729,
+        "output": 831,
+        "shared": 1035,
+        "independent": 1155,
+        "dot": 1209,
+        "sequence": 1329,
+        "remember": 1467,
+        "attention": 1551,
+        "bottleneck": 1689,
+        "speechEnd": 1718
+      },
+      "beats": [
+        {
+          "cue": "color",
+          "word": "color",
+          "wordFrame": 69,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blue",
+          "word": "blue",
+          "wordFrame": 219,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "word": "B",
+          "wordFrame": 387,
+          "kind": "highlight"
+        },
+        {
+          "cue": "operands",
+          "word": "operands",
+          "wordFrame": 507,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "paired",
+          "wordFrame": 554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "survives",
+          "word": "survives",
+          "wordFrame": 729,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "output",
+          "wordFrame": 831,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 1035,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "word": "independent",
+          "wordFrame": 1155,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dot",
+          "word": "dot",
+          "wordFrame": 1209,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sequence",
+          "word": "sequence",
+          "wordFrame": 1329,
+          "kind": "highlight"
+        },
+        {
+          "cue": "remember",
+          "word": "blue",
+          "wordFrame": 1467,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 1551,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bottleneck",
+          "word": "bottleneck",
+          "wordFrame": 1689,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [
+        [
+          17,
+          93,
+          "现在盯紧第三种颜色，"
+        ],
+        [
+          93,
+          208,
+          "它很快就会成为推理阶段的头号反派，"
+        ],
+        [
+          208,
+          310,
+          "那就是蓝色的配对批处理维。"
+        ],
+        [
+          310,
+          545,
+          "当批次维度 B 以蓝色同时出现在两个输入张量里时，"
+        ],
+        [
+          545,
+          705,
+          "它并不会被点积求和消掉，"
+        ],
+        [
+          705,
+          868,
+          "而是逐对配对并原样保留在输出中。"
+        ],
+        [
+          868,
+          1082,
+          "这意味着你不再是拿所有向量去乘同一张共享权重，"
+        ],
+        [
+          1082,
+          1394,
+          "而是把批次里每条序列各自独立地做点积。"
+        ],
+        [
+          1394,
+          1515,
+          "请牢牢记住这个蓝色 B，等会儿算到注意力解码时，"
+        ],
+        [
+          1515,
+          1718,
+          "它正是卡死性能的罪魁祸首。"
+        ]
+      ]
+    },
+    {
+      "id": "block_shapes_set_the_stage",
+      "kind": "body",
+      "title": "一个 Transformer 块的形状",
+      "apparatus": "attention-and-gated-mlp-circuit",
+      "frames": 1982,
+      "stableFrames": [
+        560,
+        925,
+        1534,
+        1929
+      ],
+      "cues": {
+        "circuit": 150,
+        "block": 312,
+        "x": 510,
+        "attention": 606,
+        "mlp": 696,
+        "up": 744,
+        "gate": 792,
+        "down": 828,
+        "width": 1008,
+        "heads": 1140,
+        "kv": 1200,
+        "inner": 1452,
+        "four": 1512,
+        "history": 1620,
+        "query": 1800,
+        "one": 1908,
+        "speechEnd": 1982
+      },
+      "beats": [
+        {
+          "cue": "circuit",
+          "word": "circuit",
+          "wordFrame": 150,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "Transformer",
+          "wordFrame": 312,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x",
+          "word": "X",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attention",
+          "word": "attention",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "word": "MLP",
+          "wordFrame": 696,
+          "kind": "highlight"
+        },
+        {
+          "cue": "up",
+          "word": "up",
+          "wordFrame": 744,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gate",
+          "word": "gate",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "down",
+          "word": "down",
+          "wordFrame": 828,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "D",
+          "wordFrame": 1008,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "word": "heads",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "K",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inner",
+          "word": "F",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "four",
+          "word": "four",
+          "wordFrame": 1512,
+          "kind": "number"
+        },
+        {
+          "cue": "history",
+          "word": "S",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "query",
+          "word": "T",
+          "wordFrame": 1800,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "one",
+          "wordFrame": 1908,
+          "kind": "number"
+        }
+      ],
+      "captions": [
+        [
+          28,
+          124,
+          "有了红黑蓝三色规则，"
+        ],
+        [
+          124,
+          252,
+          "这张宛如电路图般的张量流图就能"
+        ],
+        [
+          252,
+          440,
+          "把整个 Transformer 模块刻画得一清二楚。"
+        ],
+        [
+          440,
+          768,
+          "激活张量 X 先流经注意力层，再进入包含上投影、"
+        ],
+        [
+          768,
+          887,
+          "门控与下投影的门控 MLP。"
+        ],
+        [
+          887,
+          1185,
+          "按常规约定，模型宽度 D 拆成 N 个宽度为 H 的查询头，"
+        ],
+        [
+          1185,
+          1551,
+          "K 表示键值头数，MLP 内部宽度 F 约等于 4D。"
+        ],
+        [
+          1551,
+          1770,
+          "最后，S 代表当前可关注的历史词元数，"
+        ],
+        [
+          1770,
+          1862,
+          "T 代表本步要计算输出的新查询词元数，"
+        ],
+        [
+          1862,
+          1982,
+          "在逐词解码阶段 T 就等于 1。"
+        ]
+      ]
+    }
+  ]
+}
