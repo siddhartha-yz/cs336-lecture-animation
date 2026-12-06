@@ -31,9 +31,9 @@ export function momentum(g:Stage,b:Clock) {
   const packed=ease(flat/.46),lower=ease((flat-.46)/.27),stretch=ease((flat-.73)/.27);
   const joined=ease((stretch-.50)/.50);
   write(g,'Muon',213,126,44,on(b,'muon'),'left');
-  write(g,'Bₜ',904,126,53,old,'right',P.white,'formula');
-  write(g,'=  μ Bₜ₋₁',945,126,51,on(b,'mu'),'left',P.white,'formula');
-  write(g,'+  Gₜ',1251,126,51,gradient,'left',P.white,'formula');
+  g.tex('B_t',904,126,46,'formula',{a:old,align:'right',color:P.white});
+  g.tex('= \\mu\\,B_{t-1}',945,126,44,'formula',{a:on(b,'mu'),align:'left',color:P.white});
+  g.tex('+ G_t',1251,126,44,'formula',{a:gradient,align:'left',color:P.white});
   const axisY=421,x0=272,x1=842;
   g.line([x0,axisY,x1,axisY],P.white,2,.74*a,true,true);
   g.line([x0,537,x0,164],P.white,1.8,.74*a,true,true);
@@ -73,7 +73,7 @@ export function momentum(g:Stage,b:Clock) {
   matrixBracket(g,matrixL,matrixR,mix(top-sy*.8,625,lower),mix(top+sy*4.8,706,lower),P.purple,a*(1-joined));
   matrixBracket(g,vectorL,matrixR,vectorT,vectorB,P.cyan,a*joined);
   write(g,'Attention / MLP',1342,199,34,on(b,'attention'));
-  write(g,'W ∈ ℝᵐˣⁿ',1335,687,35,on(b,'twoD'),'center',P.white,'formula');
+  g.tex('W \\in \\mathbb{R}^{m \\times n}',1335,687,32,'formula',{a:on(b,'twoD'),color:P.white});
   write(g,'2D Weights → Muon',1342,745,32,on(b,'geometry'));
   const spectralX=1400, B=603;
   g.line([1328,467,1361,467],P.purple,2.6,spec,true,true);
@@ -113,7 +113,7 @@ export function normalizeQuestion(g:Stage,b:Clock) {
   write(g,'AdaGrad',220,148,43,on(b,'adagrad'),'left');
   write(g,'/  Adam',420,148,43,on(b,'adam'),'left');
   const formula=on(b,'divide');
-  write(g,'gᵢ / |gᵢ|  →  ±1',539,242,43,formula,'center',P.white,'formula');
+  g.tex('\\frac{g_i}{|g_i|} \\to \\pm 1',539,242,34,'formula',{a:formula,color:P.white,write:on(b,'divide',42)});
   g.line([244,y,839,y],P.white,1.9,.78*a,true,true);
   g.line([244,665,244,285],P.white,1.8,.78*a,true,true);
   for(const sign of [-1,1]){
@@ -139,11 +139,11 @@ export function normalizeQuestion(g:Stage,b:Clock) {
     g.rect([x-23,y0-17,46,34],P.purple,1.4,.50*preview,true);
     if(v!==0)g.data([x-14,y0-10,28,20],v>0?P.purple:P.blue,.86*preview);
   }
-  write(g,'Bₜ',1159,148,49,right,'right',P.white,'formula');
-  write(g,'=',1209,148,49,decomp,'center',P.white,'formula');
-  write(g,'U',1278,148,49,on(b,'u'),'center',P.white,'formula');
-  write(g,'Σ',1348,148,49,sigma,'center',P.white,'formula');
-  write(g,'Vᵀ',1450,148,49,on(b,'v'),'center',P.white,'formula');
+  g.tex('B_t',1159,148,44,'formula',{a:right,align:'right',color:P.white});
+  g.tex('=',1209,148,44,'formula',{a:decomp,color:P.white});
+  g.tex('U',1278,148,44,'formula',{a:on(b,'u'),color:P.white});
+  g.tex('\\Sigma',1348,148,44,'formula',{a:sigma,color:P.white});
+  g.tex('V^\\top',1450,148,44,'formula',{a:on(b,'v'),color:P.white});
   spectrum(g,questionX,questionPitch,0,decomp,0,0);
   // This lane is above the tallest column. The shared timer occupies (960,831) for the hold.
   write(g,'?',1632,157,75,on(b,'ask'),'center',P.gold,'question');
@@ -185,12 +185,12 @@ export function polar(g:Stage,b:Clock) {
   const initial=until(b,'replace',20), formulaY=mix(148,140,move);
   // Start in exact register with the frozen question. Relocate the complete factorization
   // first; only then remove Σ and close the gap between the surviving factors.
-  write(g,'Bₜ',mix(1159,803,move),formulaY,49,initial,'right',P.white,'formula');
-  write(g,'=',mix(1209,870,move),formulaY,49,initial,'center',P.white,'formula');
+  g.tex('B_t',mix(1159,803,move),formulaY,44,'formula',{a:initial,align:'right',color:P.white});
+  g.tex('=',mix(1209,870,move),formulaY,44,'formula',{a:initial,color:P.white});
   write(g,'Polar Factor =',878,formulaY,47,on(b,'polar'),'right',P.gold,'formula');
-  write(g,'U',mix(1278,947,move),formulaY,49,1,'center',P.white,'formula');
-  write(g,'Σ',mix(1348,1035,move),formulaY,49,initial,'center',P.white,'formula');
-  write(g,'Vᵀ',mix(1450,1137,move)-92*close,formulaY,49,1,'center',P.white,'formula');
+  g.tex('U',mix(1278,947,move),formulaY,44,'formula',{color:P.white});
+  g.tex('\\Sigma',mix(1348,1035,move),formulaY,44,'formula',{a:initial,color:P.white});
+  g.tex('V^\\top',mix(1450,1137,move)-92*close,formulaY,44,'formula',{color:P.white});
   const theta=-.2+1.15*span(b,'open','ortho')-.95*span(b,'ortho','replace')
     +1.15*span(b,'polar','nonzero')-1.15*span(b,'one','huge')
     +Math.PI/2*span(b,'shrink','tiny')+.65*span(b,'keep','intact')+.55*span(b,'intact','entries')
@@ -198,13 +198,13 @@ export function polar(g:Stage,b:Clock) {
   const leftX=411, targetX=1503;
   section(g,leftX,rightAngle,1,1,theta,P.cyan,sides,on(b,'left'));
   section(g,targetX,leftAngle,mix(singular[0],1,flat),mix(singular[1],1,flat),theta,P.green,output,on(b,'right'));
-  write(g,'Vᵀ',leftX,241,47,on(b,'ortho'),'center',P.white,'formula');
-  write(g,'U',targetX,241,47,on(b,'strip'),'center',P.white,'formula');
+  g.tex('V^\\top',leftX,241,42,'formula',{a:on(b,'ortho'),color:P.white});
+  g.tex('U',targetX,241,42,'formula',{a:on(b,'strip'),color:P.white});
   write(g,'Input Directions',leftX,711,29,on(b,'ortho'));
   write(g,'Output Directions',targetX,711,29,output);
   spectrum(g,x,pitch,flat,1,gold,on(b,'nonzero'));
   // U Vᵀ denotes the compact factors, even though the chart keeps the null slot in view.
-  write(g,'U, V  for  σᵢ > 0',960,278,28,on(b,'nonzero'),'center',P.white,'formula');
+  g.tex('U, V \\quad\\text{for}\\; \\sigma_i > 0',960,278,27,'formula',{a:on(b,'nonzero'),color:P.white});
   const unit=on(b,'one',17);
   g.line([x-26,baseY-unitH,x+3*pitch+32,baseY-unitH],P.gold,2,unit,false,false,true);
   write(g,'1.0',x+4*pitch,baseY-unitH,31,unit,'center',P.gold,'number');

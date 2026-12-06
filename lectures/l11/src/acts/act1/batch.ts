@@ -1,5 +1,6 @@
 import {Clock, Stage, P, axes, bead, credit, ease, ink, mix,
   on, retire, ring, trace, travel, type Plot, type XY} from './ink';
+import {texWithGloss} from '../../instruments';
 import {batchPanels, batchOptima} from './measurements';
 import {colorKey, heatmap, heatTicks, lawBox, lawSite, lossAt, lossInk, lossRange, modelInks, optimalBatch,
   panels, rateSeal, sampleSite, sectionFit, sectionHeight, sectionLoss, sectionOptimum} from './heat';
@@ -81,7 +82,7 @@ export function readColumns(g:Stage,b:Clock) {
   const [,sliceY]=site(0,sectionHeight);
   const across=travel(b,'slice','count'),sliceEnd=mix(expand.left+12,expand.right-6,across);
   g.line([expand.left+12,sliceY,sliceEnd,sliceY],P.gold,3.2,horizontal,false,true);
-  ink(g,'D₀',expand.left-28,sliceY,29,horizontal,'right','formula');
+  g.tex('D_0',expand.left-28,sliceY,27,'formula',{a:horizontal,align:'right',color:P.white});
   ink(g,'Batch B',profile.right,180,29,fixed,'right','formula');
   for(const L of [4.0,4.2,4.3]){
     const yy=plotLoss(L);
@@ -89,10 +90,10 @@ export function readColumns(g:Stage,b:Clock) {
     g.line([profile.left-8,yy,profile.left,yy],P.white,1.45,settled);
     ink(g,L.toFixed(1),profile.left-31,yy,23,settled,'right','number');
   }
-  for(const [v,tick] of [[5,'10⁵'],[6,'10⁶']] as const){
+  for(const [v,tick] of [[5,'10^5'],[6,'10^6']] as const){
     const x=plotX(v);
     g.line([x,profile.bottom,x,profile.bottom+8],P.white,1.45,fixed);
-    ink(g,tick,x,748,23,fixed,'center','number');
+    g.tex(tick,x,748,22,'number',{a:fixed,color:P.white});
   }
   for(const [i,logB] of domain.entries()){
     const depart=site(i,sectionHeight),land:XY=[plotX(logB),plotLoss(sectionLoss[i])];
@@ -111,16 +112,16 @@ export function readColumns(g:Stage,b:Clock) {
   const opt=on(b,'pinpoint',34),vx=plotX(sectionOptimum),vy=plotLoss(sectionFit(sectionOptimum));
   g.line([vx,vy+14,vx,profile.bottom],P.gold,2,opt,false,true,true);
   ring(g,vx,vy,12,P.gold,opt);
-  ink(g,'B_opt(D₀)',vx+18,750,31,opt,'center','formula');
+  g.tex('B_{\\text{opt}}(D_0)',vx+18,750,28,'formula',{a:opt,color:P.white});
   ink(g,'水平切片等词元比拼 · Horizontal Slice = Fixed D',207,823,29,horizontal);
-  ink(g,'二次拟合锁定最优批 · Quadratic Min → B_opt',1706,823,29,on(b,'quadratic'),'right');
+  texWithGloss(g,'二次拟合锁定最优批 · Quadratic Min →','B_{\\text{opt}}',1706,823,28,{a:on(b,'quadratic'),align:'right',glossColor:P.white,texColor:P.white,gap:10});
 }
 
 const logLoss=(u:number)=>lossRange[0]*(lossRange[1]/lossRange[0])**u;
 export function batchByLoss(g:Stage,b:Clock) {
   const a=on(b,'collect'),merge=on(b,'replot',85);
   const oldAxes=a*(1-on(b,'replot',29)),unit=ease((merge-.28)/.58);
-  ink(g,'最优批量对目标损失 · B_opt vs Target Loss',207,105,36,a);
+  texWithGloss(g,'最优批量对目标损失 ·','B_{\\text{opt}}\\text{ vs Target Loss}',207,105,32,{a,align:'left',glossColor:P.white,texColor:P.white,gap:10});
   for(const [i,box] of panels.entries()){
     axes(g,box,oldAxes);
     ink(g,batchPanels[i].name,(box.left+box.right)/2,165,31,a*retire(b,'replot'),'center','number');
@@ -153,7 +154,7 @@ export function batchByLoss(g:Stage,b:Clock) {
   const show=on(b,'power',53);
   const fit=(u:number):XY=>{const L=logLoss(mix(.016,.985,u));return lawSite(L,optimalBatch(L));};
   trace(g,fit,P.gold,show,1-show,1,4);
-  ink(g,'log B = −6.24 log L + 20.91',1698,104,37,show,'right','formula');
+  g.tex('\\log B = -6.24\\,\\log L + 20.91',1698,104,34,'formula',{a:show,align:'right',color:P.white,write:on(b,'power',42)});
   ink(g,'L09 · Critical Batch Size',352,611,29,on(b,'critical')*retire(b,'lower'));
   const lower=on(b,'lower');
   ink(g,'Lower Target Loss',352,583,28,lower);

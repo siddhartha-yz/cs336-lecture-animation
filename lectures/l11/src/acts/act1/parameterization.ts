@@ -1,5 +1,6 @@
 import {Clock, Stage, P, bead, bracket, ink, mix, on, plaque, retire,
   ring, travel, type Ink, type XY} from './ink';
+import {texWithGloss} from '../../instruments';
 
 function control(g:Stage,x:number,y:number,color:Ink,turned:number,a:number) {
   g.dot(x,y,19,P.bg,a,true);
@@ -14,8 +15,9 @@ export function whatMuPChanges(g:Stage,b:Clock) {
   const step=on(b,'rates',18), head=on(b,'logits',12);
   ink(g,'MiniCPM',207,103,41,a*retire(b,'five'));
   ink(g,'五处精密 μP 缩放 · 5 Concrete μP Rules',207,103,35,on(b,'five'));
-  ink(g,'宽度比 r 统领全局 · Width Ratio r = d/d_base',1710,101,29,on(b,'ratio'),'right');
-  plaque(g,[1240,158,470,72],P.blue,'r = d_model / d_base',30,on(b,'base'));
+  texWithGloss(g,'宽度比 r 统领全局 · Width Ratio','r = d / d_{\\text{base}}',1710,101,27,{a:on(b,'ratio'),align:'right',glossColor:P.white,texColor:P.white,gap:10});
+  g.glass([1240,158,470,72],P.blue,on(b,'base'));
+  g.tex('r = \\frac{d_{\\text{model}}}{d_{\\text{base}}}',1475,194,25,'formula',{a:on(b,'base'),color:P.white,write:on(b,'base',42)});
   // Forward path goes upwards. The identity and the residual increment meet at the sum.
   const sx=830, bx=1071, join=312, fork=600, bottom=721;
   g.line([sx,bottom-24,sx,fork],P.cyan,3.1,a,true,true);
@@ -60,24 +62,24 @@ export function whatMuPChanges(g:Stage,b:Clock) {
   control(g,658,252,P.orange,head,a);
   control(g,658,680,P.cyan,on(b,'twelve'),a);
   ink(g,'LM Head',210,197,34,a);
-  ink(g,'Logits / r',210,297,37,head,'left','formula');
+  g.tex('\\text{Logits} / r',210,297,34,'formula',{a:head,align:'left',color:P.white});
   g.line([355,343,mix(355,538,head),343],P.orange,3.4,head);
   ink(g,'Embedding Output',210,624,32,a);
   ink(g,'× 12',210,734,45,on(b,'twelve',20),'left','number');
   ink(g,'Residual Branch',210,406,32,named);
-  ink(g,'× 1.4 / √L',210,466,39,on(b,'strength',20),'left','formula');
+  g.tex('\\times\\,\\frac{1.4}{\\sqrt{L}}',210,466,30,'formula',{a:on(b,'strength',20),align:'left',color:P.white});
   const gate=on(b,'root');
   ink(g,'残差支路除根号层数 · Residual × 1.4/√L',210,531,27,on(b,'root'));
   g.path([[609,406],[683,406],[718,360],[bx-24,360]],P.green,2.3,gate,true);
   control(g,683,406,P.green,on(b,'strength'),named);
   g.line([1209,398,1709,398],P.gold,1.9,a,false,true);
   ink(g,'Matrix initialization',1240,349,30,a);
-  ink(g,'Init Std = 0.1 / √r',1240,449,36,on(b,'tenth',19),'left','formula');
+  g.tex('\\text{Init Std} = \\frac{0.1}{\\sqrt{r}}',1240,449,28,'formula',{a:on(b,'tenth',19),align:'left',color:P.white});
   g.line([1209,555,1709,555],P.purple,1.9,a,false,true);
   control(g,1655,398,P.gold,on(b,'tenth'),a);
   control(g,1655,555,P.purple,step,a);
   ink(g,'Matrix step',1240,508,30,a);
-  ink(g,'LR = η₀ / r',1240,609,38,step,'left','formula');
+  g.tex('\\text{LR} = \\frac{\\eta_0}{r}',1240,609,30,'formula',{a:step,align:'left',color:P.white});
   g.line([bx+w/2+10,430,1200,400],P.gold,2.1,sd);
   g.path([[bx+w/2+10,483],[1199,509],[1199,552]],P.purple,2.1,step);
   // Width and depth are named independently at their actual spoken beats.
@@ -109,8 +111,8 @@ export function oneBaseManySteps(g:Stage,b:Clock) {
   g.line([1403,332,1403,359],P.purple,2.7,a,true);
   ink(g,'Matrix Weights',512,399,37,a,'center');
   ink(g,'Output Logits',1403,399,37,a,'center');
-  ink(g,'η₀ / r',512,474,49,matrix,'center','formula');
-  ink(g,'Logits / r',1403,474,46,output,'center','formula');
+  g.tex('\\frac{\\eta_0}{r}',512,474,38,'formula',{a:matrix,color:P.white,write:on(b,'hidden',42)});
+  g.tex('\\frac{\\text{Logits}}{r}',1403,474,36,'formula',{a:output,color:P.white,write:on(b,'output',42)});
   const r=1+1.35*travel(b,'width','byR')+.48*travel(b,'rescale','base');
   // Same origin and direction before and after changing r; length is the update norm.
   const from:XY=[259,646],to:XY=[809,555];

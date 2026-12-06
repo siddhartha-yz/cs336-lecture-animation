@@ -1,5 +1,6 @@
 import {Clock, Stage, P, anchor, axes, batchLaw, between, ease, label, logUnit, mix, modelNames,
   models, on, point, power, rateLaw, ring, sample, source, trace, until, xTick, yTick, type Plot, type XY} from './geometry';
+import {texWithGloss} from '../../instruments';
 import {batchOptima} from './measurements';
 
 const graph:Plot={left:311,right:1354,top:250,bottom:723};
@@ -34,7 +35,7 @@ export function batch(g:Stage,b:Clock) {
   label(g,'Optimal batch B   (log)',graph.left,207,29,scale,'left');
   anchor(g,'多规模批量一线合流 · All Sizes Collapse to Line',216,126,on(b,'collapse')*until(b,'growing'));
   anchor(g,'数据总量主导批量 · Driven Almost Purely by D',1691,211,on(b,'driven'),'right',27);
-  anchor(g,'近似跟随词元平方根 · B_opt = 0.58 D⁰·⁵⁷¹ (≈√D)',216,126,on(b,'growing'));
+  texWithGloss(g,'近似跟随词元平方根 ·','B_{\\text{opt}} = 0.58\\,D^{0.571}\\;(\\approx \\sqrt{D})',216,126,28,{a:on(b,'growing'),align:'left',glossColor:P.white,texColor:P.gold,gap:10});
   const fitAt=(u:number):XY=>[xD(atD(u)),yB(batchLaw(atD(u)))];
   trace(g,fitAt,fit,P.gold,.18,14);
   trace(g,fitAt,fit,P.gold,1,4.6);
@@ -55,10 +56,8 @@ export function batch(g:Stage,b:Clock) {
     }
   }
   const formula=on(b,'formula'),factor=on(b,'factor'),exp=on(b,'power'),root=on(b,'root');
-  label(g,'B(D) =',1162,139,43,formula,'right',P.gold);
-  label(g,'0.58',1195,139,43,factor,'left',P.gold);
-  power(g,'D','0.571',1312,139,46,exp,P.gold);
-  label(g,'≈ √D',1525,139,44,root,'left',P.gold);
+  g.tex('B(D) = 0.58\\,D^{0.571}',1260,139,38,'formula',{a:formula,color:P.gold,write:on(b,'formula',48)});
+  g.tex('\\approx \\sqrt{D}',1525,139,38,'formula',{a:root,align:'left',color:P.gold});
   source(g,'Li et al., 2025 · Step Law',a);
 }
 
@@ -73,10 +72,7 @@ export function rates(g:Stage,b:Clock) {
   anchor(g,'模型与数据异号驱动 · Opposite Exponents on N & D',206,108,a*until(b,'bigger'));
   anchor(g,'参数越大步长越低 · Larger N → Lower LR (−0.713)',206,108,on(b,'bigger')*until(b,'fixed'));
   anchor(g,'固定模型多数据微升 · More D → Higher LR (+0.307)',206,108,on(b,'fixed'));
-  label(g,'η(N, D) =',1047,140,45,on(b,'formula'),'left');
-  label(g,'1.79',1290,140,45,on(b,'factor'),'left');
-  power(g,'N','−0.713',1422,140,48,on(b,'modelTerm'),P.cyan);
-  power(g,'D','+0.307',1590,140,48,on(b,'tokenTerm'),P.orange);
+  g.tex(`\\eta(N, D) = 1.79\\,\\textcolor{${P.cyan}}{N^{-0.713}}\\,\\textcolor{${P.orange}}{D^{+0.307}}`,1047,140,38,'formula',{a:on(b,'formula'),align:'left',color:P.white,write:on(b,'formula',48)});
   const minus=on(b,'minus'),plus=on(b,'plus');
   g.line([1470,185,1470,mix(185,225,minus)],P.cyan,3.1,minus,true,true);
   g.line([1648,225,1648,mix(225,185,plus)],P.orange,3.1,plus,true,true);

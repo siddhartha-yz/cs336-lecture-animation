@@ -28,14 +28,11 @@ export function coordinates(g:Stage,b:Clock) {
   // The square at the right has the exact summed area of the six squares at the left.
   const total=entries.reduce((s,v)=>s+v*v,0),side=50*Math.sqrt(total);
   brackets(g,rx,261,rr-rx,390,P.gold,a);
-  type(g,'hᵢ = Θ(1)',rx+48,314,46,a,P.white,'left');
-  const adding=enter(b,'sum'),sigX=rx+79;
-  type(g,'∑',sigX,420,47,adding);
-  type(g,'q',sigX,370,21,adding);
-  type(g,'i = 1',sigX,469,20,adding);
-  type(g,'hᵢ² = Θ(q)',sigX+49,419,42,adding,P.white,'left');
-  type(g,'‖h‖₂ = Θ(√q)',rx+48,525,46,enter(b,'euclidean'),P.white,'left');
-  type(g,'‖Δh‖₂ = Θ(√q)',rx+48,599,39,enter(b,'rootQ'),P.white,'left');
+  g.tex('h_i = \\Theta(1)',rx+48,314,40,'formula',{a,align:'left',color:P.white});
+  const adding=enter(b,'sum');
+  g.tex('\\sum_{i=1}^{q} h_i^2 = \\Theta(q)',rx+48,419,36,'formula',{a:adding,align:'left',color:P.white,write:enter(b,'sum',42)});
+  g.tex('\\|h\\|_2 = \\Theta(\\sqrt{q})',rx+48,525,40,'formula',{a:enter(b,'euclidean'),align:'left',color:P.white,write:enter(b,'euclidean',42)});
+  g.tex('\\|\\Delta h\\|_2 = \\Theta(\\sqrt{q})',rx+48,599,35,'formula',{a:enter(b,'rootQ'),align:'left',color:P.white});
   const sx=1480,sy=539;
   g.rect([sx,sy-side,side,side],P.gold,2,a,true);
   let yy=sy;
@@ -45,7 +42,7 @@ export function coordinates(g:Stage,b:Clock) {
     g.data([sx,yy,side*sum,height],entries[i]>0?P.blue:P.purple,.86*sum);
   }
   g.line([sx,sy+29,sx+side*root,sy+29],P.gold,3,root,false,true);
-  type(g,'√Σ hᵢ²',sx+side/2,sy+82,29,root);
+  g.tex('\\sqrt{\\sum h_i^2}',sx+side/2,sy+82,28,'formula',{a:root,color:P.white});
   g.path([[left,734],[left,749],[right,749],[right,734]],P.lightCyan,2.2,a,true);
   const distinct=enter(b,'compare');
   g.glass([302,766,1316,80],P.gold,distinct);
@@ -124,7 +121,7 @@ export function operator(g:Stage,b:Clock) {
   const cx=955,cy=450;
   matrixSection(g,723,318,58,44,a,draw,gain*(.66+.34*variance));
   type(g,'W',cx,223,53,a);
-  type(g,'Wᵢⱼ ∼ N(0, σ²)',cx,652,39,enter(b,'gaussian'));
+  g.tex('W_{ij} \\sim \\mathcal{N}(0, \\sigma^2)',cx,652,34,'formula',{a:enter(b,'gaussian'),color:P.white});
   const unit=96,sigma=.30*gain,out=unit*sigma*s1;
   singularPlane(g,390,cy,unit,unit,angle,a,show,false);
   curve(g,t=>[1516+out*Math.cos(tau*t),cy+out*Math.sin(tau*t)],P.gold,
@@ -138,9 +135,9 @@ export function operator(g:Stage,b:Clock) {
   g.line([1227,cy,1321,cy],P.green,2.7,a,true,true);
   const math=enter(b,'typical'),bound=enter(b,'bound');
   g.path([[220,733],[220,765],[1700,765],[1700,733]],P.gold,2.3,a,true);
-  type(g,'hₗ = Wₗ hₗ₋₁',960,819,44,enter(b,'init')*until(b,'theory'));
-  type(g,'‖W‖ₒₚ ≈ σ (√p + √q)',565,819,41,math,P.gold);
-  type(g,'‖Wh‖₂ ≤ ‖W‖ₒₚ ‖h‖₂',1372,819,41,bound);
+  g.tex('h_\\ell = W_\\ell\\, h_{\\ell-1}',960,819,38,'formula',{a:enter(b,'init')*until(b,'theory'),color:P.white});
+  g.tex('\\|W\\|_{\\text{op}} \\approx \\sigma(\\sqrt{p} + \\sqrt{q})',565,819,36,'formula',{a:math,color:P.gold,write:enter(b,'typical',42)});
+  g.tex('\\|Wh\\|_2 \\le \\|W\\|_{\\text{op}}\\,\\|h\\|_2',1372,819,36,'formula',{a:bound,color:P.white,write:enter(b,'bound',42)});
   // Skia measures the 38px prefix at 548.15px. Typeset q×p as one superscript.
   const shape=a*until(b,'theory');
   type(g,'q 乘 p 独立高斯权重阵 · W ∈ ℝ',220,98,38,shape,P.white,'left','anchor');

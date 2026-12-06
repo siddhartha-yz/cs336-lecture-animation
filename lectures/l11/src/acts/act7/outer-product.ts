@@ -149,9 +149,9 @@ export function expandActivation(g: Stage, b: Clock) {
 
 export function updateQuestion(g: Stage, b: Clock) {
   const a=enter(b,'open'), ask=enter(b,'ask');
-  math(g,'‖h‖₂ = Θ(√p)',250,198,38,enter(b,'input'),P.white,'left');
-  math(g,'‖Δh‖₂ = Θ(√p)',250,267,38,enter(b,'shift'),P.white,'left');
-  math(g,'What ‖ΔW‖ₒₚ hits Θ(√q)?',1464,210,39,ask,P.gold);
+  g.tex('\\|h\\|_2 = \\Theta(\\sqrt{p})',250,198,34,'formula',{a:enter(b,'input'),align:'left',color:P.white});
+  g.tex('\\|\\Delta h\\|_2 = \\Theta(\\sqrt{p})',250,267,34,'formula',{a:enter(b,'shift'),align:'left',color:P.white});
+  g.tex('\\text{What } \\|\\Delta W\\|_{\\text{op}} \\text{ hits } \\Theta(\\sqrt{q})?',1464,210,33,'formula',{a:ask,color:P.gold});
   const effective=travel(b,'hypothesis','rootP'), balanced=travel(b,'assume','ask');
   const slope=.038*(1-balanced)-.022*(1-effective);
   const beam=(x:number)=>630+(x-960)*slope;

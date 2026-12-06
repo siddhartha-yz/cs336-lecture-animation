@@ -1,4 +1,5 @@
 import {clamp,type Mark,type Pose} from './stage';
+import {texBounds} from './tex';
 import {ART_BOTTOM,W} from './timeline';
 
 const STEP_ALPHA=.35, NEAR_SQ=36**2;
@@ -27,19 +28,38 @@ function poseStats(poses:Pose[]):Snapshot {
           if(!/\p{L}/u.test(label))continue;
           key='text:'+label;x=X=m.x;y=Y=m.y;break;
         }
+        case 'tex':{
+          key='tex:'+m.latex;
+          [x,y,X,Y]=texBounds(m.latex,m.x,m.y,m.size,m.align);
+          break;
+        }
         case 'rect':case 'plate':{
           key=m.kind==='plate'?'plate:'+m.id:m.fill?'fill':'outline';
           const [left,top,w,h]=m.box;
           x=left;y=top;X=x+w;Y=y+h;break;
         }
         case 'line':[x,y,X,Y]=m.dots;break;
-        case 'path':{
-          // A trace can grow a steep last segment while the rest stays put.
-          // Follow the trace's bounds, not the current tip of the pen.
+        case 'path':case 'poly':{
+          // Follow bounds rather than pen tip.
           [x,y]=m.points[0];X=x;Y=y;
           for(const [px,py] of m.points){
             x=Math.min(x,px);X=Math.max(X,px);y=Math.min(y,py);Y=Math.max(Y,py);
           }
+          if(m.kind==='poly')key='poly:'+(m.fill??m.line??'');
+          break;
+        }
+        case 'bezier':{
+          x=Math.min(m.p0[0],m.c1[0],m.c2[0],m.p1[0]);
+          X=Math.max(m.p0[0],m.c1[0],m.c2[0],m.p1[0]);
+          y=Math.min(m.p0[1],m.c1[1],m.c2[1],m.p1[1]);
+          Y=Math.max(m.p0[1],m.c1[1],m.c2[1],m.p1[1]);
+          break;
+        }
+        case 'ribbon':{
+          const [x0,x1,y0]=m.from,[X0,X1,y1]=m.to;
+          key='ribbon:'+m.fill;
+          x=Math.min(x0,x1,X0,X1);X=Math.max(x0,x1,X0,X1);
+          y=Math.min(y0,y1);Y=Math.max(y0,y1);
           break;
         }
         case 'dot':case 'arc':x=m.x-m.r;y=m.y-m.r;X=m.x+m.r;Y=m.y+m.r;break;
@@ -70,6 +90,30 @@ function inkArea({m,scale}:Sample):number{
       for(let i=1;i<m.points.length;i++){
         const [x,y]=m.points[i-1],[X,Y]=m.points[i];area+=m.st*Math.hypot(X-x,Y-y);
       }
+      break;
+    case 'poly':{
+      if(m.fill){
+        let shoelace=0;
+        for(let i=0;i<m.points.length;i++){
+          const [x1,y1]=m.points[i],[x2,y2]=m.points[(i+1)%m.points.length];
+          shoelace+=x1*y2-x2*y1;
+        }
+        area+=Math.abs(shoelace)*0.5*m.fillAlpha;
+      }
+      if(m.line&&m.st>0){
+        for(let i=0;i<m.points.length;i++){
+          const [x1,y1]=m.points[i],[x2,y2]=m.points[(i+1)%m.points.length];
+          area+=m.st*Math.hypot(x2-x1,y2-y1);
+        }
+      }
+      break;
+    }
+    case 'bezier':
+      area=m.st*Math.hypot(m.p1[0]-m.p0[0],m.p1[1]-m.p0[1])*m.t;break;
+    case 'ribbon':{
+      const [x0,x1,y0]=m.from,[X0,X1,y1]=m.to;
+      area=0.5*(Math.abs(x1-x0)+Math.abs(X1-X0))*Math.abs(y1-y0)*m.fillAlpha*m.t;break;
+    }
   }
   return area*scale**2;
 }
@@ -80,7 +124,7 @@ function isHardStep(before:Snapshot,after:Snapshot):boolean{
     const delta=clamp(next?.m.a??0)-clamp(prev?.m.a??0);
     if(Math.abs(delta)<STEP_ALPHA)return;
     const side=delta>0?gained:lost, mark=(delta>0?next:prev)!;
-    if(mark.m.kind==='text')side.labels++;else side.ink+=inkArea(mark);
+    if(mark.m.kind==='text'||mark.m.kind==='tex')side.labels++;else side.ink+=inkArea(mark);
   }
   for(const [key,now] of after){
     const old=before.get(key);

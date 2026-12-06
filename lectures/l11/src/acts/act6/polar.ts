@@ -113,7 +113,7 @@ export function multiply(g:Stage,b:Clock) {
   const base=[288,497,706,915,1124];
   const xAt=(i:number)=>mix(825+69*i,base[i],split);
   const aperture=mix(24,77,split);
-  type(g,'X₀ ∝ Bₜ',from+4,293,34,ready,P.white,'left');
+  g.tex('X_0 \\propto B_t',from+4,293,30,'formula',{a:ready,align:'left',color:P.white});
   for(let i=0;i<5;i++){
     const x=xAt(i),lit=ease((live-i*.15)/.37);
     ellipse(g,x,yy,aperture,aperture,P.lightCyan,rings,2.8);
@@ -132,8 +132,8 @@ export function multiply(g:Stage,b:Clock) {
       packet(g,[x+dx,yy],[next-dx,yy],clock+i*.25,P.green,five,5);
     }
   }
-  type(g,'A = X Xᵀ',390,672,38,poly);
-  type(g,'X′ = aX + bAX + cA²X',873,672,38,poly);
+  g.tex('A = X X^\\top',390,672,34,'formula',{a:poly,color:P.white});
+  g.tex("X' = aX + bAX + cA^2X",873,672,34,'formula',{a:poly,color:P.white,write:poly});
   g.path([[from,722],[from,740],[to,740],[to,722]],P.green,2.4,ready,true);
   type(g,'5 pure matmul iterations',705,802,32,pure,P.green);
   const xs=1271,w=420,stack=enter(b,'three',40);

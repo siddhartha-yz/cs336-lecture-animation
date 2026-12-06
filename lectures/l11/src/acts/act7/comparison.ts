@@ -17,11 +17,11 @@ export function parameterizations(g: Stage, b: Clock) {
     line(g,x+35,289,x+w-35,289,color,col.a*.75,1.4);
     line(g,x+35,506,x+w-35,506,color,col.a*.75,1.4);
   }
-  math(g,'1 / √p',665,344,43,enter(b,'init'));
-  math(g,'constant η₀',665,443,41,enter(b,'fixed'));
-  math(g,'1 / √p',1456,344,43,enter(b,'mup')*leave(b,'minimum'));
-  math(g,'min(1, √(q/p)) / √p',1456,344,41,enter(b,'minimum'));
-  math(g,'η₀ / p   (Adam)',1456,443,41,enter(b,'layerRate'));
+  g.tex('\\frac{1}{\\sqrt{p}}',665,344,32,'formula',{a:enter(b,'init'),color:P.white});
+  g.tex('\\text{constant } \\eta_0',665,443,34,'formula',{a:enter(b,'fixed'),color:P.white});
+  g.tex('\\frac{1}{\\sqrt{p}}',1456,344,32,'formula',{a:enter(b,'mup')*leave(b,'minimum'),color:P.white});
+  g.tex('\\frac{\\min(1,\\, \\sqrt{q/p})}{\\sqrt{p}}',1456,344,30,'formula',{a:enter(b,'minimum'),color:P.white,write:enter(b,'minimum',42)});
+  g.tex('\\frac{\\eta_0}{p}\\;\\text{(Adam)}',1456,443,30,'formula',{a:enter(b,'layerRate'),color:P.white});
   // The left graph locates an optimum on the base-rate axis. The right arrows measure
   // actual per-layer steps under a *fixed* base rate. Their units are deliberately separate.
   const cx=692, center=mix(cx,469,widen), baseline=659;

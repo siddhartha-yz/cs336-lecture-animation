@@ -29,10 +29,10 @@ export function twoKnobs(g:Stage,b:Clock) {
   const [optX,optY]=Q(mix(.70,.24,travel(b,'loss','optimum')));
   g.path([[optX,bBox.bottom],[optX,optY],[bBox.left+3,optY]],P.gold,2.1,right,true,true);
   ring(g,optX,optY,10,P.gold,right);
-  for(const [cx,color,label,lit] of [[540,P.green,'η₀ = 10⁻²',on(b,'eta')],
-    [1369,P.green,'B_opt',on(b,'batch')]] as const){
+  for(const [cx,color,latex,lit] of [[540,P.green,'\\eta_0 = 10^{-2}',on(b,'eta')],
+    [1369,P.green,'B_{\\text{opt}}',on(b,'batch')]] as const){
     g.glass([cx-159,573,318,72],color,lit);
-    ink(g,label,cx-14,609,34,lit,'center','formula');
+    g.tex(latex,cx-14,609,32,'formula',{a:lit,color:P.white});
     check(g,cx+108,609,lit);
   }
   const horizon=on(b,'trick',38);

@@ -17,7 +17,7 @@ export function gain(g:Stage,b:Clock) {
     const end=rulerY-height*.86*mix(.26,1,lit);
     g.data([x-34,end,68,rulerY-end],col,.87*a);
     g.line([x+64,rulerY,x+64,end],col,2.4,lit,true);
-    type(g,i?'‖hₗ‖₂ = Θ(√q)':'‖hₗ₋₁‖₂ = Θ(√p)',x,649,40,enter(b,i?'q':'p'));
+    g.tex(i?'\\|h_\\ell\\|_2 = \\Theta(\\sqrt{q})':'\\|h_{\\ell-1}\\|_2 = \\Theta(\\sqrt{p})',x,649,35,'formula',{a:enter(b,i?'q':'p'),color:P.white});
   }
   g.line([658,436,741,436],P.lightCyan,3.6,a,true,true);
   g.line([1174,436,1266,436],P.green,3.6,a,true,true);
@@ -35,19 +35,16 @@ export function gain(g:Stage,b:Clock) {
   g.path([[l,top-22],[l-13,top-22],[l-13,bottom+22],[l,bottom+22]],P.gold,2.6,aperture,true);
   g.path([[r,upper-22],[r+13,upper-22],[r+13,lower+22],[r,lower+22]],P.gold,2.6,aperture,true);
   type(g,'W',mix(955,960,unwrap),mix(223,234,unwrap),49,a);
-  type(g,'‖W‖ₒₚ',960,649,39,enter(b,'operator')*until(b,'ratio'),P.gold);
-  type(g,'‖W‖ₒₚ = Θ(√(q/p))',960,649,39,enter(b,'ratio'),P.gold);
+  g.tex('\\|W\\|_{\\text{op}}',960,649,34,'formula',{a:enter(b,'operator')*until(b,'ratio'),color:P.gold});
+  g.tex('\\|W\\|_{\\text{op}} = \\Theta\\!\\left(\\sqrt{\\frac{q}{p}}\\right)',960,649,30,'formula',{a:enter(b,'ratio'),color:P.gold,write:enter(b,'ratio',42)});
   g.line([223,697,1697,697],P.gold,2,a,false,true);
   const known=until(b,'solve');
-  type(g,'σ (√p + √q)',695,772,44,enter(b,'sigma')*known);
-  type(g,'≍  √(q/p)',1112,772,44,enter(b,'target')*known);
+  g.tex('\\sigma(\\sqrt{p} + \\sqrt{q})',695,772,38,'formula',{a:enter(b,'sigma')*known,color:P.white});
+  g.tex('\\asymp \\sqrt{q/p}',1112,772,38,'formula',{a:enter(b,'target')*known,color:P.white});
   const solved=enter(b,'solve',33),same=enter(b,'same',40);
   // The fraction is one choice of gain. Only order equivalence holds for the minimum form.
-  type(g,'σ =',446,776,53,solved,P.gold);
-  type(g,'√(q/p)',718,736,39,enter(b,'std'),P.gold);
-  g.line([575,777,861,777],P.gold,2.3,enter(b,'divide'));
-  type(g,'√p + √q',718,819,39,enter(b,'divide'),P.gold);
-  type(g,'= Θ(p⁻¹⁄² · min(1, √(q/p)))',1268,776,44,same,P.gold);
+  g.tex('\\sigma = \\frac{\\sqrt{q/p}}{\\sqrt{p} + \\sqrt{q}}',620,776,34,'formula',{a:solved,color:P.gold,write:enter(b,'solve',42)});
+  g.tex('= \\Theta\\!\\left(p^{-1/2}\\,\\min\\!\\left(1,\\,\\sqrt{q/p}\\right)\\right)',1268,776,34,'formula',{a:same,color:P.gold,write:enter(b,'same',42)});
   inscription(g,b,['open','match','solve'],[
     '输入根号 p 映射输出根号 q · √p In → √q Out',
     '锁定算子范数根号 q 除 p · ‖W‖ₒₚ = Θ(√(q/p))',
@@ -59,7 +56,7 @@ export function verify(g:Stage,b:Clock) {
   const grow=.30*span(b,'automatic','width')+.70*span(b,'width','grow');
   const scale=2**(4*grow),x0=280,x1=1064,sy=246;
   type(g,'Width',218,184,35,a,P.white,'left');
-  type(g,'σ = √(q/p) / (√p + √q)',1092,179,35,plug,P.gold,'right');
+  g.tex('\\sigma = \\frac{\\sqrt{q/p}}{\\sqrt{p} + \\sqrt{q}}',1092,179,28,'formula',{a:plug,align:'right',color:P.gold});
   g.line([x0,sy,x1,sy],P.white,2,a,false,true);
   const ticks=['1×','2×','4×','8×','16×'];
   ticks.forEach((label,i)=>{

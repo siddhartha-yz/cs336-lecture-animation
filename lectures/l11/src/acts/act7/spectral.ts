@@ -34,20 +34,20 @@ export function matchUpdate(g: Stage, b: Clock) {
   // The two notches separate to show operator and input length, then close at equality.
   bracket(g,977,202,702,27,P.blue,a);
   bracket(g,1704,202,702,-27,P.gold,a);
-  math(g,'ΔW = −η g hᵀ',1340,261,47,a*leave(b,'equality'));
-  math(g,'‖ΔW h‖₂ = ‖ΔW‖ₒₚ · ‖h‖₂',1340,261,42,enter(b,'equality'));
+  g.tex('\\Delta W = -\\eta\\, g\\, h^\\top',1340,261,40,'formula',{a:a*leave(b,'equality'),color:P.white});
+  g.tex('\\|\\Delta W\\, h\\|_2 = \\|\\Delta W\\|_{\\text{op}} \\cdot \\|h\\|_2',1340,261,36,'formula',{a:enter(b,'equality'),color:P.white,write:enter(b,'equality',42)});
   line(g,1045,330,1635,330,P.gloss,a*.70,1.5);
   const latch=travel(b,'rank','input');
   g.path([[1102,451],[1102,397],[mix(1194,1325,latch),397],[mix(1208,1340,latch),412]],
     P.cyan,4.4,a,true);
   g.path([[1578,373],[1578,427],[mix(1486,1355,latch),427],[mix(1472,1340,latch),412]],
     P.gold,4.4,a,true);
-  math(g,'‖ΔW‖ₒₚ · Θ(√p)',1340,501,41,enter(b,'rootP')*leave(b,'solve'));
-  math(g,'= Θ(√q)',1340,575,40,enter(b,'rootQ')*leave(b,'solve'));
-  math(g,'‖ΔW‖ₒₚ = Θ(√(q/p))',1340,511,49,enter(b,'ratio'),P.gold);
+  g.tex('\\|\\Delta W\\|_{\\text{op}} \\cdot \\Theta(\\sqrt{p})',1340,501,36,'formula',{a:enter(b,'rootP')*leave(b,'solve'),color:P.white});
+  g.tex('= \\Theta(\\sqrt{q})',1340,575,36,'formula',{a:enter(b,'rootQ')*leave(b,'solve'),color:P.white});
+  g.tex('\\|\\Delta W\\|_{\\text{op}} = \\Theta\\!\\left(\\sqrt{\\frac{q}{p}}\\right)',1340,511,36,'formula',{a:enter(b,'ratio'),color:P.gold,write:enter(b,'ratio',42)});
   const tie=mix(511,636,travel(b,'same','init'));
   g.path([[1634,511],[1660,511],[1660,tie],[1634,tie]],P.gold,2.5,enter(b,'same'),true);
-  math(g,'‖W‖ₒₚ = Θ(√(q/p))',1340,636,42,enter(b,'same'));
+  g.tex('\\|W\\|_{\\text{op}} = \\Theta\\!\\left(\\sqrt{\\frac{q}{p}}\\right)',1340,636,34,'formula',{a:enter(b,'same'),color:P.white});
   inscription(g,b,[['aligns','秩一对齐吃满全部拉伸 · ‖ΔW h‖₂ = ‖ΔW‖ₒₚ ‖h‖₂'],
     ['forced','锁死更新算子范数条件 · ‖ΔW‖ₒₚ = Θ(√(q/p))'],
     ['same','与初始化谱条件完全同形 · Matches Init Spectral Condition']]);
@@ -74,10 +74,10 @@ export function lossProgress(g: Stage, b: Clock) {
   math(g,'step η',886,659,30,a,P.white,'right');
 
   g.glass([991,187,717,122],P.blue,a);
-  math(g,'‖ΔW‖ₒₚ = Θ(√(q/p))',1349,242,43,a*leave(b,'assumption'));
+  g.tex('\\|\\Delta W\\|_{\\text{op}} = \\Theta\\!\\left(\\sqrt{\\frac{q}{p}}\\right)',1349,242,32,'formula',{a:a*leave(b,'assumption'),color:P.white});
   math(g,'Physicist Step',1349,223,34,conjecture);
   math(g,'Least Airtight Assumption',1349,272,23,enter(b,'airtight'));
-  math(g,'−Δℓ ≈ −⟨G, ΔW⟩',1346,361,44,enter(b,'projection'));
+  g.tex('-\\Delta \\ell \\approx -\\langle G,\\, \\Delta W \\rangle',1346,361,38,'formula',{a:enter(b,'projection'),color:P.white});
   const length=travel(b,'because','opposed'), right=130+67*length, left=105+52*length;
   const center:XY=[1344,456];
   arrow(g,center,[1344+right,456],P.cyan,enter(b,'gradient'),4.5);
@@ -85,14 +85,14 @@ export function lossProgress(g: Stage, b: Clock) {
   point(g,...center,6,P.white,enter(b,'gradient'));
   math(g,'G',1613,456,33,enter(b,'gradient'),P.cyan);
   math(g,'ΔW',1088,456,33,enter(b,'update'),P.gold);
-  math(g,'−Δℓ = Θ(1)',1349,552,44,enter(b,'order')*leave(b,'product'));
-  math(g,'‖G‖ₒₚ · ‖ΔW‖ₒₚ = Θ(1)',1349,552,42,enter(b,'product'));
+  g.tex('-\\Delta \\ell = \\Theta(1)',1349,552,38,'formula',{a:enter(b,'order')*leave(b,'product'),color:P.white});
+  g.tex('\\|G\\|_{\\text{op}} \\cdot \\|\\Delta W\\|_{\\text{op}} = \\Theta(1)',1349,552,36,'formula',{a:enter(b,'product'),color:P.white});
   bracket(g,992,611,711,27,P.cyan,a);
   bracket(g,1708,611,711,-27,P.cyan,a);
-  math(g,'‖ΔW‖ₒₚ  →  η',1349,661,44,enter(b,'norm')*leave(b,'demand'));
-  math(g,'‖G‖ₒₚ = ?',1349,661,49,enter(b,'demand')*leave(b,'reciprocal'));
-  math(g,'‖G‖ₒₚ ≍ 1 / ‖ΔW‖ₒₚ',1349,661,43,enter(b,'reciprocal')*leave(b,'root'));
-  math(g,'‖G‖ₒₚ = Θ(√(p/q))',1349,661,49,enter(b,'root',18),P.cyan);
+  g.tex('\\|\\Delta W\\|_{\\text{op}} \\to \\eta',1349,661,38,'formula',{a:enter(b,'norm')*leave(b,'demand'),color:P.white});
+  g.tex('\\|G\\|_{\\text{op}} = ?',1349,661,42,'formula',{a:enter(b,'demand')*leave(b,'reciprocal'),color:P.white});
+  g.tex('\\|G\\|_{\\text{op}} \\asymp \\frac{1}{\\|\\Delta W\\|_{\\text{op}}}',1349,661,30,'formula',{a:enter(b,'reciprocal')*leave(b,'root'),color:P.white});
+  g.tex('\\|G\\|_{\\text{op}} = \\Theta\\!\\left(\\sqrt{\\frac{p}{q}}\\right)',1349,661,34,'formula',{a:enter(b,'root',18),color:P.cyan,write:enter(b,'root',42)});
   inscription(g,b,[['demand','要求单步损失一阶进展 · Demand Δℓ = Θ(1)'],
     ['frobenius','秩一内积等于范数乘积 · ‖G‖ₒₚ · ‖ΔW‖ₒₚ = Θ(1)'],
     ['root','倒推梯度算子范数量级 · ‖G‖ₒₚ = Θ(√(p/q))']]);
@@ -111,22 +111,22 @@ export function layerRate(g: Stage, b: Clock) {
   const a=enter(b,'open'), algebra=enter(b,'solve'), ratio=enter(b,'ratio'), adam=enter(b,'adam');
   const radical=travel(b,'radical','reciprocal'), coord=travel(b,'coordinate','shifts');
   math(g,'Layer learning rate η',230,182,43,a*leave(b,'since'),P.white,'left');
-  math(g,'ΔW = −η G',230,182,49,enter(b,'since'),P.white,'left');
+  g.tex('\\Delta W = -\\eta\\, G',230,182,42,'formula',{a:enter(b,'since'),align:'left',color:P.white});
   math(g,'Fan-Out / Fan-In',1007,207,30,enter(b,'fanOut'),P.gold,'right');
   bracket(g,220,237,717,34,P.gold,a);
   bracket(g,1055,237,717,-34,P.gold,a);
-  math(g,'η  =',365,469,67,a*leave(b,'radical'),P.gold);
-  math(g,'η  ≍',365,469,67,enter(b,'radical'),P.gold);
+  g.tex('\\eta =',365,469,56,'formula',{a:a*leave(b,'radical'),color:P.gold});
+  g.tex('\\eta \\asymp',365,469,56,'formula',{a:enter(b,'radical'),color:P.gold});
   line(g,498,469,983,469,P.gold,a,4.7);
   const norms=a*leave(b,'radical',26);
-  math(g,'‖ΔW‖ₒₚ',739,361,62,norms*enter(b,'numerator'));
-  math(g,'‖G‖ₒₚ',739,571,62,norms*enter(b,'denominator'));
+  g.tex('\\|\\Delta W\\|_{\\text{op}}',739,361,48,'formula',{a:norms*enter(b,'numerator'),color:P.white});
+  g.tex('\\|G\\|_{\\text{op}}',739,571,48,'formula',{a:norms*enter(b,'denominator'),color:P.white});
   // The denominator follows on its own word, even when the numerator is already typeset.
-  rootFraction(g,745,361,'q','p',enter(b,'radical')*leave(b,'ratio'));
-  rootFraction(g,745,573,'p','q',enter(b,'reciprocal')*leave(b,'ratio'));
+  g.tex('\\sqrt{\\frac{q}{p}}',745,361,44,'formula',{a:enter(b,'radical')*leave(b,'ratio'),color:P.gold});
+  g.tex('\\sqrt{\\frac{p}{q}}',745,573,44,'formula',{a:enter(b,'reciprocal')*leave(b,'ratio'),color:P.gold});
   math(g,'q',740,359,83,ratio,P.gold);
   math(g,'p',740,569,83,ratio,P.gold);
-  math(g,'SGD   η = Θ(q / p)',648,659,43,enter(b,'sgd')*ratio);
+  g.tex('\\text{SGD}\\quad \\eta = \\Theta\\!\\left(\\frac{q}{p}\\right)',648,659,32,'formula',{a:enter(b,'sgd')*ratio,color:P.white,write:enter(b,'sgd',42)});
   const replay=leave(b,'adam',34);
   math(g,'Operator norms',1438,206,34,a*replay);
   const ledgerX=1190, right=1699;
@@ -138,9 +138,9 @@ export function layerRate(g: Stage, b: Clock) {
   line(g,mid,514,mid,612,P.gloss,a*replay,1.6,true);
   arrow(g,[mid,372],[mid+mix(55,158,radical),372],P.gold,a*replay,4);
   arrow(g,[mid,563],[mid-mix(55,158,radical),563],P.cyan,a*replay,4);
-  math(g,'‖ΔW‖ₒₚ',1252,372,32,a*replay);
-  math(g,'‖G‖ₒₚ',1602,562,32,a*replay);
-  math(g,'√(q/p)  ×  √(p/q) = 1',1438,467,31,algebra*replay);
+  g.tex('\\|\\Delta W\\|_{\\text{op}}',1252,372,28,'formula',{a:a*replay,color:P.white});
+  g.tex('\\|G\\|_{\\text{op}}',1602,562,28,'formula',{a:a*replay,color:P.white});
+  g.tex('\\sqrt{\\frac{q}{p}} \\times \\sqrt{\\frac{p}{q}} = 1',1438,467,26,'formula',{a:algebra*replay,color:P.white});
 
   g.glass([1154,195,550,512],P.green,adam);
   math(g,'Adam',1429,246,42,adam);
@@ -151,7 +151,7 @@ export function layerRate(g: Stage, b: Clock) {
     g.data([x,443-(v>0?height:0),26,height],P.green,.88*adam);
   }
   line(g,1225,443,1639,443,P.white,adam,1.6);
-  math(g,'η ∝ 1 / p',1429,589,53,enter(b,'adamRate',23));
+  g.tex('\\eta \\propto \\frac{1}{p}',1429,589,40,'formula',{a:enter(b,'adamRate',23),color:P.white,write:enter(b,'adamRate',42)});
   math(g,'1 / Fan-In',1429,662,29,enter(b,'fanIn'));
   inscription(g,b,[['divide','两范数相除立得步长律 · η = ‖ΔW‖ₒₚ / ‖G‖ₒₚ'],
     ['yield','SGD 学习率正比扇出除扇入 · η(SGD) = Θ(q / p)'],
