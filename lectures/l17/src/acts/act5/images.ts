@@ -1,4 +1,4 @@
-import {type Painter, type Point, Stage, P, mix, motion, anchor, arrow, caption,
+import {type Painter, type Point, Stage, P, ease, mix, motion, anchor, arrow, caption,
   formula, grid, landscape, line, register} from './drawing';
 
 type Hero = {name: string; bounds: [number,number,number,number]};
@@ -110,9 +110,10 @@ export const resolution: Painter = (g,b) => {
   formula(g,'~11,000 tokens',675,716,48,P.gold,motion(b,'dense'));
   formula(g,'~8 tokens',1440,716,48,P.gold,eq);
   caption(g,'课堂读数随输入而变',675,796,27);
-  const prior=motion(b,'prior');
-  caption(g,'ViT   675M',1440,796,31,P.white,motion(b,'tower')*(1-prior));
-  caption(g,'ViT   1.9B  →  675M',1440,796,31,P.white,prior);
+  const priorOut=motion(b,'prior',22);
+  const priorIn=ease((b.frame-(b.row.cues.prior+26))/24);
+  caption(g,'ViT   675M',1440,796,31,P.white,motion(b,'tower')*(1-priorOut));
+  caption(g,'ViT   1.9B  →  675M',1440,796,31,P.white,priorIn);
 };
 
 export const question: Painter = (g,b) => {
