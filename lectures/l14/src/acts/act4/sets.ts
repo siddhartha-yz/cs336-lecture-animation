@@ -38,7 +38,7 @@ export const threeOfFive: Scene = (g,b) => {
   g.tex(
     `J(A, B) = \\frac{\\textcolor{${P.gold}}{|A \\cap B|}}{\\textcolor{${P.lightCyan}}{|A \\cup B|}}`,
     1344, 408, 46, 'formula',
-    {color: P.white, a: mix(.68, 1, Math.max(on(b, 'intersection'), on(b, 'union'))), write: mix(.55, 1, Math.max(on(b, 'intersection'), on(b, 'union')))},
+    {color: P.white, a: mix(.68, 1, Math.max(on(b, 'intersection'), on(b, 'union')))},
   );
   g.tex('\\frac{3}{5} = 0.6', 1344, 565, 42, 'number', {color: P.gold, a: ratio, write: ratio});
 

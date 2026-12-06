@@ -89,7 +89,7 @@ export function implicitEpochs(g: Stage, b: Clock) {
   g.tex('T', 693, 653, 42, 'formula', {color: P.green});
   g.tex('D_i', 820, 653, 42, 'formula', {color: P.gold});
   g.line([907,651,1001,651],P.gloss,3,1,true);
-  g.tex(`E_i = \\frac{\\textcolor{${P.lightCyan}}{p_i}\\,\\textcolor{${P.green}}{T}}{\\textcolor{${P.gold}}{D_i}}`, 1224, 650, 42, 'formula', {color: P.white, a: mix(.57, 1, at(b, 'check')), write: mix(.45, 1, at(b, 'check'))});
+  g.tex(`E_i = \\frac{\\textcolor{${P.lightCyan}}{p_i}\\,\\textcolor{${P.green}}{T}}{\\textcolor{${P.gold}}{D_i}}`, 1224, 650, 42, 'formula', {color: P.white, a: mix(.57, 1, at(b, 'check'))});
   anchor(g,'开训前核算隐含轮数 · Always Audit Implied Epochs',960,781,32,P.gold,audit);
 }
 

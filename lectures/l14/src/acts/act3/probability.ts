@@ -39,8 +39,8 @@ export function rate(g: Stage,b: Clock) {
   g.glass([263,217,614,137],P.blue);
   g.glass([1041,217,598,137],P.gold);
   g.tex('P(\\text{bit} = 0) = \\left(1 - \\frac{1}{m}\\right)^{kn}', 570, 255, 28, 'formula', {color: P.lightCyan});
-  g.tex('\\approx e^{-kn/m}', 570, 322, 31, 'formula', {color: P.gold, a: mix(.53, 1, empty), write: mix(.45, 1, empty)});
-  g.tex('F \\approx \\left(1 - e^{-kn/m}\\right)^k', 1340, 282, 35, 'formula', {color: P.gold, a: mix(.60, 1, joint), write: mix(.42, 1, joint)});
+  g.tex('\\approx e^{-kn/m}', 570, 322, 31, 'formula', {color: P.gold, a: mix(.53, 1, empty)});
+  g.tex('F \\approx \\left(1 - e^{-kn/m}\\right)^k', 1340, 282, 35, 'formula', {color: P.gold, a: mix(.60, 1, joint)});
   // Stratified thresholds give a spatial view of the expected population.
   // The partial cell interpolates through the threshold instead of popping on.
   const total=48;
@@ -68,7 +68,7 @@ export function sweetSpot(g: Stage,b: Clock) {
     if(i%2===0)tile(g,x,628.5,24,33,P.blue,mix(.42,1,half));
   }
   text(g,'50% occupied',485,687,28,P.lightCyan,mix(.56,1,half));
-  g.tex('F \\approx \\left(\\frac{1}{2}\\right)^k', 795, 687, 29, 'formula', {color: P.gold, a: mix(.56, 1, on(b, 'power')), write: mix(.45, 1, on(b, 'power'))});
+  g.tex('F \\approx \\left(\\frac{1}{2}\\right)^k', 795, 687, 29, 'formula', {color: P.gold, a: mix(.56, 1, on(b, 'power'))});
   g.glass([1045,214,581,385],P.blue);
   anchor(g,'算例 · 1000 Bits for 100 Items',1335,273,33);
   g.tex('m = 1000, \\qquad n = 100', 1335, 357, 34, 'formula', {color: P.white, a: mix(.55, 1, sample)});

@@ -50,7 +50,7 @@ export function kenlm(g:Stage,b:Clock){
   g.tex(
     `P(\\text{in} \\mid \\text{the cat}) = \\frac{\\textcolor{${P.green}}{\\operatorname{count}(\\text{the cat in})}}{\\textcolor{${P.lightCyan}}{\\operatorname{count}(\\text{the cat})}}`,
     1279, 363, 33, 'formula',
-    {color: P.white, a: mix(.72, 1, Math.max(joint, prefix)), write: mix(.55, 1, Math.max(joint, prefix))},
+    {color: P.white, a: mix(.72, 1, Math.max(joint, prefix))},
   );
   const smooth=cue(b,'smooth');
   label(g,'平滑为未见词组留概率 · Kneser-Ney Back-Off Smoothing',620,588,28,P.gold,.52+.48*smooth);
