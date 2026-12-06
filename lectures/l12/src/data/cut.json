@@ -1874,158 +1874,158 @@
       "kind": "body",
       "title": "熵与困惑度的两个下界",
       "apparatus": "normalized-distributions-and-loss-ruler",
-      "frames": 1749,
+      "frames": 1873,
       "stableFrames": [
-        719,
-        1086,
-        1328,
-        1640
+        770,
+        1163,
+        1422,
+        1756
       ],
       "cues": {
-        "argument": 86,
-        "truth": 382,
-        "train": 518,
-        "model": 619,
-        "logs": 708,
-        "expected": 784,
-        "entropy": 929,
-        "divergence": 1011,
-        "floor": 1189,
-        "lowest": 1249,
-        "exponent": 1313,
-        "equality": 1429,
-        "matched": 1583,
-        "speechEnd": 1749
+        "argument": 84,
+        "truth": 384,
+        "train": 528,
+        "model": 606,
+        "logs": 690,
+        "expected": 768,
+        "entropy": 924,
+        "divergence": 1038,
+        "floor": 1218,
+        "lowest": 1314,
+        "exponent": 1368,
+        "equality": 1524,
+        "matched": 1704,
+        "speechEnd": 1854
       },
       "beats": [
         {
           "cue": "argument",
           "word": "information-theoretic",
-          "wordFrame": 86,
+          "wordFrame": 84,
           "kind": "highlight"
         },
         {
           "cue": "truth",
           "word": "true",
-          "wordFrame": 382,
+          "wordFrame": 384,
           "kind": "highlight"
         },
         {
           "cue": "train",
           "word": "train",
-          "wordFrame": 518,
+          "wordFrame": 528,
           "kind": "highlight"
         },
         {
           "cue": "model",
           "word": "P",
-          "wordFrame": 619,
+          "wordFrame": 606,
           "kind": "highlight"
         },
         {
           "cue": "logs",
           "word": "natural",
-          "wordFrame": 708,
+          "wordFrame": 690,
           "kind": "highlight"
         },
         {
           "cue": "expected",
           "word": "expected",
-          "wordFrame": 784,
+          "wordFrame": 768,
           "kind": "highlight"
         },
         {
           "cue": "entropy",
           "word": "entropy",
-          "wordFrame": 929,
+          "wordFrame": 924,
           "kind": "highlight"
         },
         {
           "cue": "divergence",
           "word": "KL",
-          "wordFrame": 1011,
+          "wordFrame": 1038,
           "kind": "highlight"
         },
         {
           "cue": "floor",
           "word": "floor",
-          "wordFrame": 1189,
+          "wordFrame": 1218,
           "kind": "highlight"
         },
         {
           "cue": "lowest",
           "word": "lowest",
-          "wordFrame": 1249,
+          "wordFrame": 1314,
           "kind": "highlight"
         },
         {
           "cue": "exponent",
           "word": "exp",
-          "wordFrame": 1313,
+          "wordFrame": 1368,
           "kind": "highlight"
         },
         {
           "cue": "equality",
           "word": "T",
-          "wordFrame": 1429,
+          "wordFrame": 1524,
           "kind": "highlight"
         },
         {
           "cue": "matched",
           "word": "perfectly",
-          "wordFrame": 1583,
+          "wordFrame": 1704,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          30,
-          260,
+          16,
+          244,
           "支撑这份信仰的信息论推演非常硬核。"
         ],
         [
-          260,
-          494,
+          244,
+          505,
           "假设真实文本出自某个真实底层分布 T，"
         ],
         [
-          494,
-          645,
+          505,
+          658,
           "而我们在训练模型分布 P。"
         ],
         [
-          645,
-          773,
+          658,
+          763,
           "在自然对数尺度下，"
         ],
         [
-          773,
-          1102,
+          763,
+          1154,
           "期望交叉熵对数损失恰好等于真实分布的熵加上 T 到 P 的 KL 散度，"
         ],
         [
-          1102,
-          1239,
+          1154,
+          1306,
           "它的唯一全局下界就是真实熵本身，"
         ],
         [
-          1239,
-          1362,
+          1306,
+          1448,
           "换算回困惑度则是熵的自然指数，"
         ],
         [
-          1362,
-          1459,
+          1448,
+          1573,
           "且有且仅有当模型分布 P 严格等于真实分布 T 时才能触底。"
         ],
         [
-          1459,
-          1600,
+          1573,
+          1749,
           "一旦你的模型完美复刻了真实分布，"
         ],
         [
-          1600,
           1749,
+          1873,
           "你就等于从根本上通关了语言建模。"
         ]
       ]
@@ -2035,172 +2035,172 @@
       "kind": "body",
       "title": "真分布上的条件采样",
       "apparatus": "conditional-sampling-branches",
-      "frames": 1790,
+      "frames": 1666,
       "stableFrames": [
-        650,
-        853,
-        1022,
-        1510
+        605,
+        794,
+        951,
+        1405
       ],
       "cues": {
-        "ideal": 29,
-        "exact": 276,
-        "truth": 353,
-        "condition": 613,
-        "problem": 702,
-        "sample": 758,
-        "solution": 797,
-        "question": 884,
-        "answer": 966,
-        "floor": 1157,
-        "idealPath": 1178,
-        "agi": 1265,
-        "doubt": 1413,
-        "scale": 1577,
-        "downstream": 1672,
-        "speechEnd": 1790
+        "ideal": 72,
+        "exact": 264,
+        "truth": 324,
+        "condition": 576,
+        "problem": 666,
+        "sample": 702,
+        "solution": 720,
+        "question": 816,
+        "answer": 852,
+        "floor": 1032,
+        "idealPath": 1062,
+        "agi": 1152,
+        "doubt": 1272,
+        "scale": 1482,
+        "downstream": 1548,
+        "speechEnd": 1626
       },
       "beats": [
         {
           "cue": "ideal",
           "word": "idealized",
-          "wordFrame": 29,
+          "wordFrame": 72,
           "kind": "highlight"
         },
         {
           "cue": "exact",
           "word": "exact",
-          "wordFrame": 276,
+          "wordFrame": 264,
           "kind": "highlight"
         },
         {
           "cue": "truth",
           "word": "T",
-          "wordFrame": 353,
+          "wordFrame": 324,
           "kind": "highlight"
         },
         {
           "cue": "condition",
           "word": "conditioning",
-          "wordFrame": 613,
+          "wordFrame": 576,
           "kind": "highlight"
         },
         {
           "cue": "problem",
           "word": "math",
-          "wordFrame": 702,
+          "wordFrame": 666,
           "kind": "highlight"
         },
         {
           "cue": "sample",
           "word": "sample",
-          "wordFrame": 758,
+          "wordFrame": 702,
           "kind": "highlight"
         },
         {
           "cue": "solution",
           "word": "solution",
-          "wordFrame": 797,
+          "wordFrame": 720,
           "kind": "highlight"
         },
         {
           "cue": "question",
           "word": "question",
-          "wordFrame": 884,
+          "wordFrame": 816,
           "kind": "highlight"
         },
         {
           "cue": "answer",
           "word": "answer",
-          "wordFrame": 966,
+          "wordFrame": 852,
           "kind": "highlight"
         },
         {
           "cue": "floor",
           "word": "floor",
-          "wordFrame": 1157,
+          "wordFrame": 1032,
           "kind": "highlight"
         },
         {
           "cue": "idealPath",
           "word": "theoretically",
-          "wordFrame": 1178,
+          "wordFrame": 1062,
           "kind": "highlight"
         },
         {
           "cue": "agi",
           "word": "general",
-          "wordFrame": 1265,
+          "wordFrame": 1152,
           "kind": "highlight"
         },
         {
           "cue": "doubt",
           "word": "fantastical",
-          "wordFrame": 1413,
+          "wordFrame": 1272,
           "kind": "highlight"
         },
         {
           "cue": "scale",
           "word": "scaling",
-          "wordFrame": 1577,
+          "wordFrame": 1482,
           "kind": "highlight"
         },
         {
           "cue": "downstream",
           "word": "downstream",
-          "wordFrame": 1672,
+          "wordFrame": 1548,
           "kind": "highlight"
         }
       ],
       "captions": [
         [
-          6,
-          173,
+          34,
+          187,
           "顺着这条理想化逻辑再往前推一步。"
         ],
         [
-          173,
-          446,
+          187,
+          451,
           "如果你手里真的握着覆盖人类全部思考与书写的精确真实分布 T，"
         ],
         [
-          446,
-          674,
+          451,
+          612,
           "那么解决世界上任何任务都可以退化为简单的条件生成，"
         ],
         [
-          674,
-          846,
+          612,
+          748,
           "给它输入一道数学题就能采样出严谨解答，"
         ],
         [
-          846,
-          1007,
+          748,
+          892,
           "输入一个问题就能采样出正确答案。"
         ],
         [
-          1007,
-          1157,
+          892,
+          1067,
           "把困惑度一路压到熵的下界，"
         ],
         [
-          1157,
-          1367,
+          1067,
+          1194,
           "理论上就会把我们直接送抵通用人工智能。"
         ],
         [
-          1367,
-          1476,
+          1194,
+          1334,
           "听起来或许带着几分浪漫幻想，"
         ],
         [
-          1476,
-          1632,
+          1334,
+          1428,
           "但它确实解释了为什么在下游跑分爆发之前，"
         ],
         [
-          1632,
-          1790,
+          1428,
+          1666,
           "研究团队就敢义无反顾地狂堆算力。"
         ]
       ]
