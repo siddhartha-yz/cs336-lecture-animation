@@ -45,14 +45,12 @@ export function synthesis(g:Stage, b:Clock) {
   {
     const [cx, cy] = NODES[0], sa = on(b, 'silicon', 30), act = a0*mix(.35, 1, sa);
     const dim = dimTo(1-on(b, 'muon', 50)+on(b, 'ready', 40), .52);
-    ink(g, 'Silicon · 硅片约束', cx, cy-82, 24, act*dim, P.coral);
-    g.gradRect([cx-86, cy-42, 172, 84], P.coral, P.orange, {a:act*dim*.85, line:P.white, st:1.5, glow:12*sa*dim});
-    for (let k = 1; k < 4; k++) g.line([cx-86+43*k, cy-42, cx-86+43*k, cy+42], P.bg, 1.2, .45*act*dim);
-    g.line([cx-86, cy, cx+86, cy], P.bg, 1.2, .45*act*dim);
+    ink(g, 'Silicon · 硅片约束', cx, cy-78, 24, act*dim, P.coral);
+    g.gradRect([cx-108, cy-36, 216, 72], P.coral, P.orange, {a:act*dim*.88, line:P.white, st:1.5, glow:12*sa*dim});
     ink(g, 'TDP · HBM · FP4', cx, cy, 20, act*dim, P.bg, 'center', 'anchor', 700);
-    ink(g, '0.50× HBM', cx, cy+84, 24, on(b, 'hbm', 26)*dim, P.coral, 'center', 'number');
-    ink(g, '0.13× FP4', cx, cy+132, 24, on(b, 'fp4', 26)*dim, P.orange, 'center', 'number');
-    ink(g, 'Power Wall · 功耗墙', cx, cy+178, 20, ramp(f, at(b, 'fp4')+50, 30)*dim, P.gloss);
+    ink(g, '0.50× HBM', cx, cy+78, 24, on(b, 'hbm', 26)*dim, P.coral, 'center', 'number');
+    ink(g, '0.13× FP4', cx, cy+126, 24, on(b, 'fp4', 26)*dim, P.orange, 'center', 'number');
+    ink(g, 'Power Wall · 功耗墙', cx, cy+172, 20, ramp(f, at(b, 'fp4')+50, 30)*dim, P.gloss);
   }
 
   // Station 1 · Attention & Storage Math (cyan).
@@ -116,14 +114,15 @@ export function synthesis(g:Stage, b:Clock) {
     // Expanding golden ribbon funneling the entire stack into the M4 core.
     g.zoomRibbon([NODES[3][0]+108, NODES[3][0]+108, NODES[3][1]], [cx-106, cx-106, cy], P.gold,
       {fill2:P.green, line:P.gold, st:1.2, a:.45*rd, fillAlpha:.16, t:rd, main:false});
-    // Outer rotating pulse arc + main golden dial.
+    // Outer rotating pulse arc + main golden dial (spacious radius so interior label has clean margin).
     const q = cycle(f, 280)*2*Math.PI;
-    g.path(arc(cx, cy, 122, q, q+1.3, 28), P.gold, 2, .5*rd, false, false, 10);
-    g.path(arc(cx, cy, 122, q+Math.PI, q+Math.PI+1.3, 28), P.cyan, 2, .45*rd, false, false, 8);
-    dial(g, cx, cy, 98, mix(.15, 1, sweep), P.gold, act, rd);
-    ink(g, 'M4', cx, cy-18, 58, act, P.gold, 'center', 'anchor', 700);
-    ink(g, 'Cold-Start · 冷启动', cx, cy+40, 20, rd, P.white);
-    ink(g, 'Engine Ready · 基座就位', cx, cy-148, 24, rd, P.gold);
+    g.path(arc(cx, cy, 130, q, q+1.3, 28), P.gold, 2, .5*rd, false, false, 10);
+    g.path(arc(cx, cy, 130, q+Math.PI, q+Math.PI+1.3, 28), P.cyan, 2, .45*rd, false, false, 8);
+    dial(g, cx, cy, 108, mix(.15, 1, sweep), P.gold, act, rd);
+    ink(g, 'M4', cx, cy-22, 58, act, P.gold, 'center', 'anchor', 700);
+    ink(g, 'Cold-Start', cx, cy+30, 21, rd, P.white);
+    ink(g, '冷启动基座', cx, cy+58, 20, rd, P.gloss);
+    ink(g, 'Engine Ready · 基座就位', cx, cy-156, 24, rd, P.gold);
     // Hero scale readouts.
     ink(g, '2.74T Total · 总参数', cx, cy+168, 28, tot, P.gold, 'center', 'number', 700);
     ink(g, '66B Active · 激活参数', cx, cy+226, 28, on(b, 'active', 30), P.cyan, 'center', 'number');

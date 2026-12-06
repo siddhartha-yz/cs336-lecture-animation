@@ -242,11 +242,12 @@ export function hotspot(g:Stage, b:Clock) {
 
   // Left-upper: Token-Choice Router manifold fed by S zoom-ribbon from the 8 visual patches.
   const rtA = on(b, 'router', 32);
-  const RX = 160, RY = 258, RW = 340, RH = 52;
+  const RX = 148, RY = 244, RW = 368, RH = 74;
   g.zoomRibbon([TX(2), TX(9)+TW, 148], [RX, RX+RW, RY], P.cyan,
     {fill2:P.blue, line:P.cyan, st:1.4, a:.55*rtA, fillAlpha:.12, t:rtA});
   g.gradRect([RX, RY, RW, RH], P.blue, P.cyan, {a:.88*rtA, line:P.white, st:1.5, glow:8*rtA});
-  ink(g, 'Token-Choice Router · 词元选专家', RX+RW/2, RY+RH/2, 22, rtA, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Token-Choice Router', RX+RW/2, RY+24, 22, rtA, P.bg, 'center', 'anchor', 700);
+  ink(g, '词元选专家', RX+RW/2, RY+52, 20, rtA, P.bg, 'center', 'anchor', 700);
 
   // Right: 8-expert plane — starts smooth, then visual herding drives E2 & E5 through the roof.
   const ld = on(b, 'tc', 48), hot = on(b, 'hot', 64), balA = on(b, 'balance', 28);
@@ -275,7 +276,7 @@ export function hotspot(g:Stage, b:Clock) {
   const herd = on(b, 'hot', 34);
   if (herd > .005) {
     for (const e of [1, 4]) {
-      const p0:XY = [RX+RW, RY+RH/2], p1:XY = [EX(e)-30, 344];
+      const p0:XY = [RX+RW+2, RY+RH/2], p1:XY = [EX(e)-30, 344];
       const [ha, hc1, hc2, hd] = hCtl(p0, p1);
       g.bezier(ha, hc1, hc2, hd, P.coral, {st:2.5, a:.82*herd, t:herd, arrow:true, glow:10});
       const hp = hPath(p0, p1, 28);

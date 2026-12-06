@@ -70,7 +70,7 @@ export function lostTime(g:Stage, b:Clock) {
   // ── BOTTOM-LEFT: 3D GPU Cluster Lattice with 4 Routine Fault Beacons ──
   const clA = Math.max(skel*.8, on(b, 'cluster', 28));
   const yaw = mix(-.62, -.38, lin(f, 0, b.row.frames));
-  const cam = makeCam3D({yaw, pitch:.58, dist:9.2, cx:520, cy:580, scale:980, target:[0, 0, 0]});
+  const cam = makeCam3D({yaw, pitch:.58, dist:9.2, cx:520, cy:570, scale:980, target:[0, 0, 0]});
   drawGrid3D(g, cam, {
     xRange:[-2.6, 2.6], yRange:[-2.2, 2.2], stepX:.65, stepY:.55,
     color:P.blue, borderColor:P.cyan, a:.26*clA, borderAlpha:.7*clA, main:true,
@@ -109,7 +109,7 @@ export function lostTime(g:Stage, b:Clock) {
     ink(g, zh, 972, ly+23, 20, va, P.gloss, 'left');
   });
 
-  ink(g, 'Thousand-GPU Cluster · 千卡集群', 520, 814, 24, clA, P.gloss);
+  ink(g, 'Thousand-GPU Cluster · 千卡集群', 520, 840, 24, clA, P.gloss);
   ink(g, 'Routine Faults Interrupt Runs · 常规故障打断训练', 1105, 356, 23,
     on(b, 'routine', 28)*off(b, 'ettr', 30), P.coral);
 

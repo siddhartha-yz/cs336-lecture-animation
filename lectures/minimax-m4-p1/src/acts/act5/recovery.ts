@@ -75,33 +75,35 @@ export function recovery(g:Stage, b:Clock) {
   ink(g, 'Training Resumes Immediately · 瞬间恢复训练', pX+pW+6+(RW-(pX+pW+6-RX0))/2, TY+TH/2, 20, handA, P.bg, 'center', 'anchor', 700);
 
   // 2) S-Ribbon funneling Weights + Optimizer State into Pinned /dev/shm!
-  const SHMY = 424, SHMH = 86;
+  const SHMY = 442, SHMH = 84;
   if (Math.max(pauseA, shmA) > .01) {
     g.zoomRibbon([pX, pX+pW, TY+TH], [RX0+40, RX0+RW-40, SHMY], P.gold,
       {fill2:P.cyan, line:P.gold, st:1.4, a:Math.max(pauseA*.7, shmA)*.72, fillAlpha:.18, t:Math.max(pauseA, shmA)});
-    const copyPath = sPath([pX+pW/2, TY+TH], [RX0+RW/2, SHMY], 24);
+    const copyPath = sPath([pX+pW/2, TY+TH], [RX0+80, SHMY], 24);
     stream(g, f, at(b, 'weights'), copyPath, 62, 3, P.gold, wA, 6);
   }
-  ink(g, 'Weights + Optimizer State · 权重与优化器状态', RX0+RW/2, 362, 22,
+  ink(g, 'Weights + Optimizer State · 权重与优化器状态', RX0+372, 412, 20,
     Math.max(wA*.7, optA), P.white);
 
   // Pinned /dev/shm local RAM checkpoint tier.
   g.gradRect([RX0+40, SHMY, RW-80, SHMH], P.cyan, P.blue, {a:Math.max(relA*.4, shmA), line:P.white, st:1.6, glow:10*shmA});
   mono(g, 'Pinned  /dev/shm', RX0+RW/2, SHMY+22, 24, Math.max(relA*.4, shmA), P.bg);
-  ink(g, '本地固定内存检查点层', RX0+RW/2, SHMY+65, 20, shmA, P.bg);
+  ink(g, '本地固定内存检查点层', RX0+RW/2, SHMY+63, 20, shmA, P.bg);
 
   // 3) Background Async Flusher + Avoids Expensive Cross-Process GPU IPC!
-  const flY = 574, flH = 78;
+  const flY = 582, flH = 78;
   if (Math.max(handA, flushA) > .01) {
     const flLane = sPath([RX0+RW*.68, SHMY+SHMH], [RX0+RW-120, flY], 22);
     g.path(flLane, P.lightCyan, 3, Math.max(handA, flushA), true, false, 8*flushA);
     stream(g, f, at(b, 'hand'), flLane, 66, 3, P.lightCyan, handA, 6);
-    g.gradRect([RX0+RW-240, flY, 220, flH], P.blue, P.bg, {a:flushA, line:P.cyan, st:1.8, glow:8*flushA});
-    ink(g, 'Async Flush · 刷盘', RX0+RW-130, flY+flH/2, 22, flushA, P.cyan);
+    g.gradRect([RX0+RW-240, flY, 220, flH], P.blue, P.bg, {dir:'y', a:flushA*.42, line:P.cyan, st:0});
+    g.rect([RX0+RW-240, flY, 220, flH], P.cyan, 1.8, flushA, false, false, 8*flushA);
+    ink(g, 'Async Flush · 刷盘', RX0+RW-130, flY+flH/2, 22, flushA, P.white, 'center', 'anchor', 700);
   }
   if (ipcA > .01) {
-    g.gradRect([RX0+20, flY, 410, flH], P.coral, P.bg, {a:ipcA*.75, line:P.coral, st:1.6});
-    ink(g, 'No Cross-Process GPU IPC', RX0+225, flY+20, 20, ipcA, P.coral);
+    g.gradRect([RX0+20, flY, 410, flH], P.coral, P.bg, {dir:'y', a:ipcA*.40, line:P.coral, st:0});
+    g.rect([RX0+20, flY, 410, flH], P.coral, 1.8, ipcA);
+    ink(g, 'No Cross-Process GPU IPC', RX0+225, flY+20, 20, ipcA, P.white, 'center', 'anchor', 700);
     ink(g, '绕开可扩展分配器 GPU 共享开销', RX0+225, flY+58, 18, ipcA, P.gloss, 'center', 'source');
   }
 

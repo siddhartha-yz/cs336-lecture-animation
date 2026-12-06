@@ -178,27 +178,27 @@ export const aggregate:Draw = (g, b) => {
 
   // Left Column: Colocation Dilemma (dims slightly once AFD takes center stage).
   const coDim = dimTo(1-afd*.45, .48);
-  const LX = 104, LY = 186, LW = 516, LH = 428;
+  const LX = 92, LY = 186, LW = 568, LH = 428;
   const coA = Math.max(intro*.45, co)*coDim;
   g.rect([LX, LY, LW, LH], P.axis, 2, coA, true);
   g.data([LX, LY, 6, 48], P.coral, coA);
   ink(g, 'Colocation · 合置部署', LX+26, LY+30, 30, coA, P.white, 'left');
 
-  if (kOn > 0) tex(g, 'K = 4', LX+96, LY+100, 30, {a:kOn*coDim, write:on(b, 'k', 28), color:C_ATT});
-  if (eOn > 0) tex(g, 'E = 384', LX+340, LY+100, 30, {a:eOn*coDim, write:on(b, 'e', 28), color:C_ATT});
+  if (kOn > 0) tex(g, 'K = 4', LX+140, LY+100, 30, {a:kOn*coDim, write:on(b, 'k', 28), color:C_ATT});
+  if (eOn > 0) tex(g, 'E = 384', LX+412, LY+100, 30, {a:eOn*coDim, write:on(b, 'e', 28), color:C_ATT});
   if (mean > 0) {
     tex(g, `n_{e}^{\\text{co}} = \\frac{s\\,K\\,${vDD}\\,${vBco}}{E}`, LX+LW/2, LY+196, 40,
       {a:mean*coDim, write:on(b, 'mean', 48)});
   }
   if (slo > 0) {
-    cross(g, LX+40, LY+306, 8, P.coral, slo*coDim);
-    tex(g, `${vBco} \\uparrow`, LX+72, LY+306, 28, {a:slo*coDim, align:'left'});
-    ink(g, 'Breaks Latency SLO · 撞穿延迟红线', LX+166, LY+306, 22, slo*coDim, P.coral, 'left');
+    cross(g, LX+32, LY+306, 8, P.coral, slo*coDim);
+    tex(g, `${vBco} \\uparrow`, LX+58, LY+306, 28, {a:slo*coDim, align:'left'});
+    ink(g, 'Breaks Latency SLO · 撞穿延迟红线', LX+146, LY+306, 22, slo*coDim, P.coral, 'left');
   }
   if (fan > 0) {
-    cross(g, LX+40, LY+370, 8, C_COMM, fan*coDim);
-    tex(g, `${vDD} \\uparrow`, LX+72, LY+370, 28, {a:fan*coDim, align:'left'});
-    ink(g, 'Explodes Fan-Out · 引爆通信扇出', LX+166, LY+370, 22, fan*coDim, C_COMM, 'left');
+    cross(g, LX+32, LY+370, 8, C_COMM, fan*coDim);
+    tex(g, `${vDD} \\uparrow`, LX+58, LY+370, 28, {a:fan*coDim, align:'left'});
+    ink(g, 'Explodes Fan-Out · 引爆通信扇出', LX+146, LY+370, 22, fan*coDim, C_COMM, 'left');
   }
 
   // Bottom-Left: Steady-State Pipeline Interval max(T_A, T_F, T_C).

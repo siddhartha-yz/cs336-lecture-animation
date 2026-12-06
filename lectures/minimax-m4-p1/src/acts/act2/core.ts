@@ -128,7 +128,7 @@ export function overview(g:Stage, b:Clock) {
   const f = b.frame;
   const base = clamp(f/18);
   const brk = on(b, 'brk', 40);
-  const bDim = dimTo(1-brk, .30);
+  const bDim = dimTo(1-brk, .44);
 
   // Top header & 1M context ruler establishing the frontier scale.
   ink(g, 'MSA v1 Bottlenecks at 1M Context · 百万上下文三大顽疾', 960, 86, 30,
@@ -152,7 +152,7 @@ export function overview(g:Stage, b:Clock) {
   bots.forEach((bt, i) => {
     const cx = BX_POS[i], y = 212, w = 420;
     const a = (i === 0 ? Math.max(base*.35, on(b, bt.cue, 30)) : on(b, bt.cue, 30))*bDim;
-    const fill = ramp(f, at(b, bt.cue), 50)*bt.lvl*(1-.55*brk);
+    const fill = ramp(f, at(b, bt.cue), 50)*bt.lvl*(1-.45*brk);
     g.rect([cx-w/2, y, w, 24], P.axis, 1.5, a, true);
     if (fill > .01) g.gradRect([cx-w/2+2, y+2, (w-4)*fill, 20], P.orange, P.coral, {a, line:P.white, st:0, glow:10*(1-brk)});
     ink(g, bt.en, cx, y-26, 22, a, P.coral);
@@ -162,13 +162,13 @@ export function overview(g:Stage, b:Clock) {
 
   // Four interlocking advances: glowing cinema dials across the main stage + closed feedback loop!
   const advs = [
-    {cue:'shared', color:P.cyan, en:'Shared-KV MQA', zh:'共享 KV + 去旋转 Value', sym:`${vHq}=128,\\;${vVj}\\in\\mathbb{R}^{192}`, from:0},
-    {cue:'fine', color:P.purple, en:'Fine Block Sparsity', zh:'细粒度 16 词元块稀疏', sym:`${vBk}=16,\\;k=128`, from:1},
-    {cue:'idx', color:P.lightCyan, en:'Compressed Indexer', zh:'4× 压缩多头索引器', sym:`${vHI}=16,\\;4\\times`, from:2},
-    {cue:'look', color:P.gold, en:'2-Layer Lookahead', zh:'提前 2 层索引前瞻', sym:'m = 2', from:2},
+    {cue:'shared', color:P.cyan, en:'Shared-KV MQA', zh:'共享 KV + 去旋转 Value', sym1:`${vHq}=128`, sym2:`${vVj}\\in\\mathbb{R}^{192}`, sz1:24, sz2:22, from:0},
+    {cue:'fine', color:P.purple, en:'Fine Block Sparsity', zh:'细粒度 16 词元块稀疏', sym1:`${vBk}=16`, sym2:'k=128', sz1:24, sz2:24, from:1},
+    {cue:'idx', color:P.lightCyan, en:'Compressed Indexer', zh:'4× 压缩多头索引器', sym1:`${vHI}=16`, sym2:'4\\times', sz1:24, sz2:24, from:2},
+    {cue:'look', color:P.gold, en:'2-Layer Lookahead', zh:'提前 2 层索引前瞻', sym1:'m = 2', sym2:'', sz1:30, sz2:24, from:2},
   ];
   const fourA = on(b, 'four', 40);
-  const DY = 516, DR = 88;
+  const DY = 512, DR = 102;
 
   // S-ribbons connecting broken bottlenecks down to the 4 advances.
   advs.forEach((ad, i) => {
@@ -183,7 +183,7 @@ export function overview(g:Stage, b:Clock) {
   // Interlocking horizontal links + bottom return loop.
   for (let i = 0; i < 3; i++) {
     const a = on(b, advs[i+1].cue, 36);
-    const x0 = ADV_X[i]+DR+18, x1 = ADV_X[i+1]-DR-18;
+    const x0 = ADV_X[i]+DR+24, x1 = ADV_X[i+1]-DR-24;
     g.line([x0, DY, mix(x0, x1, a), DY], P.gold, 2.5, a, true, false, false, 8);
   }
   const loopA = on(b, 'derive', 45);
@@ -198,18 +198,27 @@ export function overview(g:Stage, b:Clock) {
     ink(g, 'Model–System–Hardware Interlock · 四维闭环协同', 960, 850, 24, loopA, P.gold);
   }
 
-  // Paint the 4 glowing dials & LaTeX badges.
+  // Paint the 4 glowing dials & LaTeX badges (compact 2-line stacks inside generous rings).
   advs.forEach((ad, i) => {
     const cx = ADV_X[i];
     const lit = on(b, ad.cue, 42);
     const t = ramp(f, at(b, ad.cue), 64);
     const da = Math.max(fourA*.45, lit);
     dial(g, cx, DY, DR, t, ad.color, da, lit);
-    ink(g, '0'+String(i+1), cx, DY-36, 22, da, P.gloss, 'center', 'number');
-    tex(g, ad.sym, cx, DY+14, i === 0 ? 22 : 28, {
-      a:lit, write:on(b, ad.cue, 48), color:P.white, glow:8*lit,
-    });
-    ink(g, ad.en, cx, DY+DR+46, 24, da, ad.color);
+    ink(g, '0'+String(i+1), cx, DY-52, 22, da, P.gloss, 'center', 'number');
+    if (ad.sym2) {
+      tex(g, ad.sym1, cx, DY-8, ad.sz1, {
+        a:lit, write:on(b, ad.cue, 44), color:P.white, glow:8*lit,
+      });
+      tex(g, ad.sym2, cx, DY+32, ad.sz2, {
+        a:lit, write:on(b, ad.cue, 48), color:P.white, glow:8*lit,
+      });
+    } else {
+      tex(g, ad.sym1, cx, DY+12, ad.sz1, {
+        a:lit, write:on(b, ad.cue, 48), color:P.white, glow:8*lit,
+      });
+    }
+    ink(g, ad.en, cx, DY+DR+48, 24, da, ad.color);
     ink(g, ad.zh, cx, DY+DR+90, 22, da, P.white);
   });
 }

@@ -93,17 +93,17 @@ export function pathway(g:Stage, b:Clock) {
   for (const m of [LAND, PORT, VID]) g.rect([m.x, m.y, m.w, m.h], P.gold, 1.6, tgt, false, true);
 
   ink(g, 'Dynamic 28px Alignment · 动态分辨率对齐', 150, 214, 26, on(b, 'align', 30), P.white, 'left');
-  ink(g, 'Keep Aspect · 保持长宽比', 672, 530, 22, on(b, 'aspect', 28), P.gloss, 'left');
-  ink(g, 'Pixel Budget · 像素预算', 672, 574, 22, on(b, 'budget', 28), P.gloss, 'left');
+  ink(g, 'Keep Aspect · 保持长宽比', 672, 526, 22, on(b, 'aspect', 28), P.gloss, 'left');
+  ink(g, 'Pixel Budget · 像素预算', 672, 564, 22, on(b, 'budget', 28), P.gloss, 'left');
 
-  // LaTeX alignment rule + patch/merge product.
-  tex(g, `H,\\,W = n \\times ${col(P.gold, '28\\,\\text{px}')}`, 516, 650, 34, {
+  // LaTeX alignment rule + patch/merge product (placed cleanly below the video intake lane with wide clearance).
+  tex(g, `H,\\,W = n \\times ${col(P.gold, '28\\,\\text{px}')}`, 532, 700, 34, {
     align:'left', a:on(b, 'px28', 16), write:on(b, 'px28', 48), glow:8*g28,
   });
-  tex(g, `14\\times 14\\;\\text{Patch} \\;\\cdot\\; ${col(P.cyan, '2\\times 2\\;\\text{Merge}')}`, 516, 718, 28, {
+  tex(g, `14\\times 14\\;\\text{Patch} \\;\\cdot\\; ${col(P.cyan, '2\\times 2\\;\\text{Merge}')}`, 532, 760, 28, {
     align:'left', a:on(b, 'p14', 16), write:on(b, 'p14', 44),
   });
-  ink(g, '图像块 14×14 · 空域合并窗 2×2', 516, 766, 22, on(b, 'm22', 28), P.gloss, 'left');
+  ink(g, '图像块 14×14 · 空域合并窗 2×2', 532, 808, 22, on(b, 'm22', 28), P.gloss, 'left');
 
   // Smooth gliding 2×2 merge window scanning one row of the landscape image.
   const mw = on(b, 'm22', 30);
@@ -134,7 +134,7 @@ export function pathway(g:Stage, b:Clock) {
   const lanes:[XY, XY, string][] = [
     [[LAND.x+LAND.w+4, LAND.y+LAND.h/2], [VX-6, 430], P.cyan],
     [[PORT.x+PORT.w+4, PORT.y+PORT.h/2], [VX-6, 480], P.lightCyan],
-    [[VID.x+VID.w+4, VID.y+VID.h/2], [VX-6, 560], P.purple],
+    [[VID.x+VID.w+36, VID.y+32], [VX-6, 604], P.purple],
   ];
   lanes.forEach(([p0, p1, color], i) => {
     const [a0, c1, c2, d0] = hCtl(p0, p1);
@@ -335,7 +335,7 @@ export function rope(g:Stage, b:Clock) {
 
   // A · Top-left 3D (t, h, w) spacetime patch lattice.
   const yaw = mix(-.76, -.48, lin(f, 0, b.row.frames));
-  const cam = makeCam3D({yaw, pitch:.38, dist:6.6, cx:390, cy:262, scale:720, target:[0, 0, .55]});
+  const cam = makeCam3D({yaw, pitch:.38, dist:6.6, cx:356, cy:262, scale:720, target:[0, 0, .55]});
   const lat = Math.max(intro*.45, on(b, 'each', 36));
   const wide = on(b, 'variable', 64);
   const xSpan = mix(1.35, 1.9, wide);
@@ -381,23 +381,23 @@ export function rope(g:Stage, b:Clock) {
   { const [x, y] = proj(cam, [-xSpan, 1.72, 0]); tex(g, vT, x-4, Math.min(395, y-6), 28, {a:lat, align:'right'}); }
   { const [x, y] = proj(cam, [-xSpan, -1.2, 1.62]); tex(g, vH, x, Math.max(76, y-12), 28, {a:lat}); }
 
-  // B · Center-top coordinate readout & time-index segment reset track.
+  // B · Center-top coordinate readout & time-index segment reset track (cleanly separated from 3D prism).
   const coordA = on(b, 'coord', 24);
-  tex(g, `(${vT},\\, ${vH},\\, ${vW})`, 736, 134, 42, {align:'left', a:coordA, write:on(b, 'coord', 40)});
-  ink(g, 'Patch Coordinate · 块时空坐标', 736, 188, 22, coordA, P.gloss, 'left');
+  tex(g, `(${vT},\\, ${vH},\\, ${vW})`, 764, 134, 42, {align:'left', a:coordA, write:on(b, 'coord', 40)});
+  ink(g, 'Patch Coordinate · 块时空坐标', 764, 188, 22, coordA, P.gloss, 'left');
 
   const tr = on(b, 'images', 36), rs = on(b, 'restart', 36), bd = on(b, 'boundary', 30);
-  g.line([736, 266, 1084, 266], P.axis, 2, tr);
+  g.line([764, 266, 1112, 266], P.axis, 2, tr);
   const ticks:[number, string, number][] = [
-    [762, '0', 0], [824, '1', 1], [886, '2', 1], [948, '3', 1], [1014, '0', 2], [1068, '1', 2],
+    [790, '0', 0], [852, '1', 1], [914, '2', 1], [976, '3', 1], [1042, '0', 2], [1096, '1', 2],
   ];
   for (const [x, s, grp] of ticks) {
     const a = grp === 0 ? tr : grp === 1 ? rs : bd;
     g.dot(x, 266, 6, grp === 2 ? P.coral : P.purple, a, true, 6*a);
     ink(g, s, x, 232, 22, a, P.white, 'center', 'number');
   }
-  g.line([982, 226, 982, 290], P.coral, 2.8, on(b, 'segment', 30), false, true, false, 8);
-  ink(g, 'Image t=0 · 段边界归零重启', 736, 314, 22, bd, P.gloss, 'left');
+  g.line([1010, 226, 1010, 290], P.coral, 2.8, on(b, 'segment', 30), false, true, false, 8);
+  ink(g, 'Image t=0 · 段边界归零重启', 764, 320, 22, bd, P.gloss, 'left');
 
   // C · Top-right Eq (7) in colour-linked LaTeX (no glass box).
   const eqTitle = on(b, 'eq', 28);

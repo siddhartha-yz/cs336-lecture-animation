@@ -136,8 +136,8 @@ export const crossover:Draw = (g, b) => {
     if (roof > 0) {
       g.poly([[xCross, OY], [xCross, yCross], [xKnee, yKnee], [xKnee, OY]],
         {fill:P.orange, a:.16*roof*norm, line:P.orange, st:0});
-      g.line([xKnee, OY, xKnee, OY-PH+12], P.bg, 2, roof*norm, false, false, true);
-      ink(g, 'Compute Roofline · 算力屋顶', xKnee+12, OY-PH+26, 20, roof*norm, P.bg, 'left');
+      g.line([xKnee, OY, xKnee, OY-PH+8], P.bg, 2, roof*norm, false, false, true);
+      ink(g, 'Compute Roofline · 算力屋顶', OX_B+PW+30, OY-PH-28, 20, roof*norm, P.bg, 'right');
       ink(g, 'Combine Hits First', (xCross+xKnee)/2, OY-42, 20, roof*norm, P.coral);
     }
 

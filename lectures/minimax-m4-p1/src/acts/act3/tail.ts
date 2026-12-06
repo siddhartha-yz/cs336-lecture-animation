@@ -205,8 +205,14 @@ export function dspark(g:Stage, b:Clock) {
     c1:P.blue, c2:P.green, hi1:P.cyan, hi2:P.green, base:.26, glow:10,
     lit:i => i === 0 ? preOn*(1-m1On*.65) : m1On,
   });
-  ink(g, 'Pre-Training · 预训练', 340, 176, 21, base*leftFocus*dimTo(preOn*(1-m1On), .4), preOn > .4 && m1On < .5 ? P.lightCyan : P.gloss);
-  ink(g, '1M → Post-Training · 后训练', 680, 176, 21, base*leftFocus*dimTo(m1On, .35), m1On > .4 ? P.green : P.gloss);
+  const preAct = preOn*(1-m1On);
+  const preA = base*mix(.48, 1, preAct*leftFocus);
+  ink(g, 'Pre-Training · 预训练', 340, 176, 21, preA*(1-preAct), P.gloss);
+  ink(g, 'Pre-Training · 预训练', 340, 176, 21, preA*preAct, P.lightCyan);
+  const postAct = m1On;
+  const postA = base*mix(.48, 1, postAct*leftFocus);
+  ink(g, '1M → Post-Training · 后训练', 680, 176, 21, postA*(1-postAct), P.gloss);
+  ink(g, '1M → Post-Training · 后训练', 680, 176, 21, postA*postAct, P.green);
 
   // M4 Backbone column (gradient slab with subtle layer ribs).
   const bbX = 148, bbY = 256, bbW = 196, bbH = 384;
@@ -321,9 +327,9 @@ export function dspark(g:Stage, b:Clock) {
   g.line([cX0, cY1, cX1+10, cY1], P.white, 2, Math.max(.28*rBase, msa), true, true);
   g.line([cX0, cY1, cX0, cY0-8], P.white, 2, Math.max(.28*rBase, msa), true, true);
   ink(g, 'Context Length N → · 序列长度增长', (cX0+cX1)/2, cY1+32, 21, Math.max(.28*rBase, msa), P.gloss);
-  // Dense linear growth reference (dim coral dashed).
+  // Dense linear growth reference (dim coral dashed) with label cleanly above-left of the line.
   g.line([cX0, cY1-14, cX1-20, cY0+8], P.coral, 1.8, .55*msa, false, false, true);
-  ink(g, 'Dense O(N)', cX1-26, cY0+20, 20, .65*msa, P.coral, 'right');
+  ink(g, 'Dense O(N)', cX1-112, cY0-2, 20, .85*msa, P.coral, 'right');
   // Flat constant MSA2 line at 2,048 tokens!
   const flatY = 682;
   const flatPts:XY[] = [[cX0, flatY], [mix(cX0+80, cX1-16, Math.max(n20*.5, grow)), flatY]];
@@ -331,7 +337,7 @@ export function dspark(g:Stage, b:Clock) {
   const dotX = flatPts[1][0];
   g.dot(dotX, flatY, 10, P.gold, n20, true, 14*n20);
   g.dot(dotX, flatY, 3.5, P.white, n20);
-  tex(g, `${col(P.gold, '2{,}048')}\\;\\text{Selected}`, 1320, 628, 34,
+  tex(g, `${col(P.gold, '2{,}048')}\\;\\text{Selected}`, 1320, 624, 34,
     {a:n20, write:on(b, 'n2048', 44), glow:10*n20});
   ink(g, '序列变长，选取数恒定', 1435, 728, 22, on(b, 'never2', 30)*rightFocus, P.gold);
 

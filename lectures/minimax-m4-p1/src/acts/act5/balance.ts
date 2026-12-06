@@ -252,8 +252,9 @@ export function branchOverlap(g:Stage, b:Clock) {
       ink(g, compTxt, px+pw/2, yTop+BH/2, pw < 350 ? 22 : 25, ac, P.bg, 'center', 'anchor', 700);
     }
     if (atA > .005) {
-      g.gradRect([px, yBot, pw, BH], cTran1, P.bg, {a:atA*.92, line:cTran1, st:1.8, glow:4*atA});
-      ink(g, tranTxt, px+pw/2, yBot+BH/2, pw < 350 ? 21 : 24, atA, cTran1);
+      g.gradRect([px, yBot, pw, BH], cTran1, P.bg, {dir:'y', a:atA*.42, line:cTran1, st:0});
+      g.rect([px, yBot, pw, BH], cTran1, 1.8, atA, false, false, 4*atA);
+      ink(g, tranTxt, px+pw/2, yBot+BH/2, pw < 350 ? 21 : 24, atA, P.white, 'center', 'anchor', 700);
       const pLine:XY[] = [[px+14, yBot+BH+10], [px+pw-14, yBot+BH+10]];
       stream(g, f, cueStart, pLine, 74, 3, cTran1, atA, 5.5);
     }

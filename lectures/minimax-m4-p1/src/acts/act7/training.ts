@@ -84,20 +84,20 @@ export function pretraining(g:Stage, b:Clock) {
       }
     }
   }
-  ink(g, '4 Dense · 稠密', 648, 514, 22, denseOn*stackDim, P.cyan, 'left');
-  ink(g, '64 MoE · 混合专家', 1166, 514, 22, on(b, 'moe', 26)*stackDim, P.gold, 'right');
+  ink(g, '4 Dense · 稠密', 648, 504, 22, denseOn*stackDim, P.cyan, 'left');
+  ink(g, '64 MoE · 混合专家', 1166, 504, 22, on(b, 'moe', 26)*stackDim, P.gold, 'right');
 
-  // Zoom-ribbon expanding one MoE layer into 384 routed (top-4) + 1 shared.
+  // Zoom-ribbon expanding one MoE layer into 384 routed (top-4) + 1 shared (starts cleanly below labels).
   const expA = on(b, 'experts', 28), topA = on(b, 'top', 28), shA = on(b, 'shared', 28);
   if (expA > 0) {
-    g.zoomRibbon([860, 948, 484], [648, 1166, 558], P.gold,
+    g.zoomRibbon([860, 948, 520], [648, 1166, 562], P.gold,
       {fill2:P.bg, line:P.gold, st:1.2, a:.65*expA*stackDim, fillAlpha:.12, t:ramp(f, at(b, 'experts'), 44)});
-    intervals(g, [648, 558, 392, 36], 24, expA*stackDim, {
+    intervals(g, [648, 562, 392, 36], 24, expA*stackDim, {
       c1:P.blue, c2:P.purple, hi1:P.gold, hi2:P.orange, base:.28,
       lit:i => (i === 3 || i === 9 || i === 15 || i === 20) ? topA : 0, glow:10,
     });
-    g.gradRect([1056, 558, 110, 36], P.green, P.cyan, {a:shA*stackDim*.92, line:P.white, st:1.4, glow:10*shA});
-    ink(g, '1 Shared', 1111, 576, 20, shA*stackDim, P.bg, 'center', 'anchor', 700);
+    g.gradRect([1056, 562, 110, 36], P.green, P.cyan, {a:shA*stackDim*.92, line:P.white, st:1.4, glow:10*shA});
+    ink(g, '1 Shared', 1111, 580, 20, shA*stackDim, P.bg, 'center', 'anchor', 700);
   }
   ink(g, '384 Routed · Top-4 路由', 648, 626, 22, expA*mix(.6, 1, topA)*stackDim, P.gold, 'left');
   ink(g, '1 共享专家', 1166, 626, 22, shA*stackDim, P.green, 'right');
@@ -141,12 +141,12 @@ export function pretraining(g:Stage, b:Clock) {
     {a:on(b, 'peak', 16), write:on(b, 'peak', 46), glow:8*peakA});
   ink(g, 'Warmup · Stable · Decay', 1536, 474, 21, wsdA, P.gloss);
 
-  // ViT 0.1× LR lower trace on CoCa → VLM transfer.
+  // ViT 0.1× LR lower trace on CoCa → VLM transfer (label centered cleanly over flat plateau, clear of green decay).
   const vitA = on(b, 'vit', 26);
   if (vitA > 0) {
     g.path(trace(VIT_PTS, ramp(f, at(b, 'vit'), 54)), P.purple, 3, vitA, true, false, 10);
-    tex(g, `\\text{ViT } ${col(P.purple, '0.1\\times')}`, 1784, 386, 26,
-      {a:on(b, 'vit', 16), align:'right', write:on(b, 'vit', 36)});
+    tex(g, `\\text{ViT } ${col(P.purple, '0.1\\times')}`, 1498, 390, 26,
+      {a:on(b, 'vit', 16), align:'center', write:on(b, 'vit', 36)});
   }
 
   // Optimization & VLM rules (clean accent-bar anchors, zero heavy card grid).
@@ -430,12 +430,13 @@ export function contextExtension(g:Stage, b:Clock) {
         {fill2:P.bg, line:P.green, st:1, a:.45*sa, fillAlpha:.10, t:ramp(f, at(b, 'second'), 54)});
     }
 
-    // Part-3 gradient interval bar.
+    // Smooth volumetric gradient bar (no vertical cell lines slicing through centered stage labels).
     const litProg = ramp(f, at(b, st.lenCue), 52);
-    intervals(g, [st.x, st.y, BAR_W, BAR_H], st.cells, intro*mix(.16, 1, sa), {
-      c1:st.c1, c2:st.c2, hi1:st.hi1, hi2:st.hi2, base:.32,
-      lit:idx => clamp(litProg*st.cells-idx), glow:10*la,
-    });
+    const barBaseA = intro*mix(.16, 1, sa);
+    g.gradRect([st.x, st.y, BAR_W, BAR_H], st.c1, st.c2, {a:barBaseA*.36, line:P.white, st:1.2});
+    if (litProg > .005) {
+      g.gradRect([st.x, st.y, BAR_W*litProg, BAR_H], st.hi1, st.hi2, {a:barBaseA*.94, line:P.white, st:1.5, glow:10*la});
+    }
     ink(g, st.label, st.x+BAR_W/2, st.y+BAR_H/2, 22, sa, P.bg, 'center', 'anchor', 700);
   });
 

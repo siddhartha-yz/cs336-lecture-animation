@@ -181,7 +181,7 @@ export const softmax:Draw = (g, b) => {
     g.bezier(p0, c1, c2, p1, P.green, {st:4, a:skip, t:skip, arrow:true, main:true, glow:12*skip});
     const arcPts:XY[] = Array.from({length:33}, (_, k) => bez(p0, c1, c2, p1, k/32));
     stream(g, f, at(b, 'skip')+24, arcPts, 76, 2, P.green, skip, 6);
-    ink(g, 'Speculative Accumulate · 跳过 127 块', 645, 226, 24, skip, P.green);
+    ink(g, 'Speculative Accumulate · 跳过 127 块', 645, 196, 24, skip, P.green);
 
     // Crossed-out skipped ops below Blocks 2..128.
     const sy = 660;
@@ -314,24 +314,24 @@ export const gemm:Draw = (g, b) => {
     ink(g, 'Small-Batch TP Decode · 内存受限小批解码融合管线', 120, 464, 26, sm, P.white, 'left');
 
     // Stage 1: DP -> TP preprocessing overlapped with cross-rank comm.
-    const DX = 120, DY = 516, DW = 264;
+    const DX = 120, DY = 516, DW = 248;
     if (dp > 0) {
       cell(g, [DX, DY, DW, 46], P.blue, P.cyan, 'Layout + Quant', dp, {size:20});
       cell(g, [DX, DY+66, DW, 46], P.cyan, P.lightCyan, 'Cross-Rank Comm', dp, {size:20});
       ink(g, 'DP → TP Overlap · 重叠', DX+DW/2, DY+142, 22, dp, P.lightCyan);
       // Glowing bezier streams into QK GEMM.
       for (let i = 0; i < 2; i++) {
-        const path = hPath([DX+DW, DY+23+i*66], [468, 560+i*42]);
-        const [p0, c1, c2, p1] = hCtl([DX+DW, DY+23+i*66], [468, 560+i*42]);
+        const path = hPath([DX+DW, DY+23+i*66], [422, 560+i*42]);
+        const [p0, c1, c2, p1] = hCtl([DX+DW, DY+23+i*66], [422, 560+i*42]);
         g.bezier(p0, c1, c2, p1, P.lightCyan, {st:2.5, a:.8*dp, t:dp, arrow:true, glow:6*dp});
         stream(g, f, at(b, 'dp')+i*18, path, 64, 2, P.lightCyan, dp, 5);
       }
     }
 
     // Stage 2: Fused QK GEMM (clean dark silicon frame + welded 4-stage gradient bar, zero HBM exit).
-    const QX = 474, QY = 500, QW = 640, QH = 212;
+    const QX = 428, QY = 500, QW = 772, QH = 212;
     g.rect([QX, QY, QW, QH], P.cyan, 2.2, sm, true, false, 12*qk);
-    cell(g, [QX+16, QY+16, QW-32, 46], P.blue, P.cyan, 'Fused QK GEMM · 融合 QK 矩阵乘', sm, {size:24, glow:8*qk});
+    cell(g, [QX+18, QY+16, QW-36, 46], P.blue, P.cyan, 'Fused QK GEMM · 融合 QK 矩阵乘', sm, {size:24, glow:8*qk});
     // Four welded epilogue stages inside QK GEMM.
     const stages = [
       {label:'RMSNorm', zh:'256 维归一', a:norm, c1:P.cyan, c2:P.lightCyan},
@@ -339,9 +339,9 @@ export const gemm:Draw = (g, b) => {
       {label:'FP8 Quant', zh:'FP8 量化', a:fp8, c1:P.green, c2:P.gold},
       {label:'KV Write', zh:'KV 写入', a:kv, c1:P.gold, c2:P.orange},
     ] as const;
-    const sw = (QW-32-24)/4;
+    const sw = (QW-36-36)/4;
     stages.forEach(({label, zh, a, c1, c2}, i) => {
-      const sx = QX+16+i*(sw+8), sy = QY+84;
+      const sx = QX+18+i*(sw+12), sy = QY+84;
       if (a > 0) {
         cell(g, [sx, sy, sw, 52], c1, c2, label, a, {size:20, glow:6*a});
         ink(g, zh, sx+sw/2, sy+78, 20, a, P.gloss);
@@ -352,21 +352,21 @@ export const gemm:Draw = (g, b) => {
 
     // Connecting lane from QK to O GEMM.
     if (out > 0) {
-      const [p0, c1, c2, p1] = hCtl([QX+QW, QY+106], [1204, QY+106]);
+      const [p0, c1, c2, p1] = hCtl([QX+QW, QY+106], [1254, QY+106]);
       g.bezier(p0, c1, c2, p1, P.green, {st:3, a:out, t:out, arrow:true, glow:8*out});
     }
 
     // Stage 3: Fused O GEMM + Reduce-Scatter (twin-stage welded gradient bar).
-    const OX = 1210, OY = 500, OW = 580, OH = 212;
+    const OX = 1260, OY = 500, OW = 540, OH = 212;
     if (out > 0) {
       g.rect([OX, OY, OW, OH], P.green, 2.2, out, true, false, 12*rs);
-      cell(g, [OX+16, OY+44, 256, 76], P.green, P.cyan, 'O GEMM', out, {size:28, glow:8*out});
+      cell(g, [OX+16, OY+44, 234, 76], P.green, P.cyan, 'O GEMM', out, {size:28, glow:8*out});
       if (rs > 0) {
-        cell(g, [OX+280, OY+44, 284, 76], P.cyan, P.lightCyan, 'Reduce-Scatter', rs, {size:26, glow:10*rs});
+        cell(g, [OX+258, OY+44, 266, 76], P.cyan, P.lightCyan, 'Reduce-Scatter', rs, {size:26, glow:10*rs});
         // Glowing seam welding O GEMM + Reduce-Scatter with zero HBM trip.
-        g.line([OX+276, OY+36, OX+276, OY+128], P.gold, 3.5, rs, false, false, false, 12*rs);
-        check(g, OX+148, OY+164, 20, P.green, rs);
-        ink(g, 'Zero HBM Round Trip · 省去显存往返', OX+174, OY+164, 22, rs, P.green, 'left');
+        g.line([OX+254, OY+36, OX+254, OY+128], P.gold, 3.5, rs, false, false, false, 12*rs);
+        check(g, OX+92, OY+164, 20, P.green, rs);
+        ink(g, 'Zero HBM Round Trip · 省去显存往返', OX+118, OY+164, 22, rs, P.green, 'left');
       }
     }
 

@@ -161,7 +161,7 @@ export function voRope(g:Stage, b:Clock) {
       const q = mix(ang, 0, invT*i/27);
       return [1.22*Math.cos(q), 1.22*Math.sin(q), .04] as Vec3;
     });
-    drawCurve3D(g, cam, iArc, P.purple, {st:3, a:invA*dimTo(1-brkA, .35), dashed:true, glow:8});
+    drawCurve3D(g, cam, iArc, P.purple, {st:3, a:invA*dimTo(1-brkA, .45), dashed:true, glow:8});
   }
 
   // BF16 / FP8 Quantization snap grid + giant vertical Outlier Channel spike + missed inverse landing!
@@ -215,8 +215,8 @@ export function voRope(g:Stage, b:Clock) {
     g.dot(tx, ty, 4, color, a);
   };
   call('Original Vector · 原向量', 150, 686, 220, 666, [rLen, 0, 0], base, P.green, 'left');
-  call('Rotated Key · 旋转键', 150, 210, 260, 226, rEnd3, ropeA, P.cyan, 'left');
-  call('Outlier + Quantization · 离群舍入', 540, 166, 540, 188, [rEnd3[0], rEnd3[1], 1.38], qSnap, P.coral, 'center');
+  call('Rotated Key · 旋转键', 150, 214, 260, 230, rEnd3, ropeA, P.cyan, 'left');
+  call('Outlier + Quantization · 离群舍入', 540, 144, 540, 168, [rEnd3[0], rEnd3[1], 1.38], qSnap, P.coral, 'center');
   call('Residual Error · 残差失真', 150, 742, 340, 730, [1.68, -.46, 0], on(b, 'fp8', 36), P.gold, 'left');
 
   // Right derivation column (x = 1040..1800, safely clear of bottom-center countdown!).
@@ -229,7 +229,7 @@ export function voRope(g:Stage, b:Clock) {
   ink(g, 'Position Leakage in V · 位置相位泄漏', RX, 268, 24, leakA, P.coral, 'left');
 
   // Step 2: Ideal VO-RoPE cancellation.
-  const exactA = on(b, 'exact', 16), exactDim = dimTo(1-brkA, .36);
+  const exactA = on(b, 'exact', 16), exactDim = dimTo(1-brkA, .48);
   g.data([RX-22, 330, 6, 114], P.purple, on(b, 'vorope', 24)*exactDim, 8);
   ink(g, 'VO-RoPE · Exact Arithmetic (精确算术)', RX, 348, 24, on(b, 'vorope', 30)*exactDim, P.purple, 'left');
   tex(g, `${vRj}^{-1}\\,${vRj}\\,${vCj} = ${vCj}`, RX, 412, 46, {

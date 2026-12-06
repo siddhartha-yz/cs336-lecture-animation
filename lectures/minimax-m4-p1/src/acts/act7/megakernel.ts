@@ -147,11 +147,11 @@ export function persistentChain(g:Stage, b:Clock) {
   g.dot(moeTop[0], moeTop[1], 4, P.orange, moeOn);
 
   const farTop = proj(cam, [xEnd-.35, .78, .22]);
-  ink(g, '68 Layers · 68 层持久链', 1756, 190, 23, layersOn, P.gold, 'right');
-  g.line([1514, 198, farTop[0], farTop[1]], P.gold, 1.4, .72*layersOn);
+  ink(g, '68 Layers · 68 层持久链', 1816, 174, 23, layersOn, P.gold, 'right');
+  g.line([1560, 184, farTop[0], farTop[1]], P.gold, 1.4, .72*layersOn);
   g.dot(farTop[0], farTop[1], 4, P.gold, layersOn);
 
-  ink(g, 'Early Dependent Launch · 早启动依赖链', 1796, 248, 22, earlyOn, P.gold, 'right');
+  ink(g, 'Early Dependent Launch · 早启动依赖链', 1816, 286, 22, earlyOn, P.gold, 'right');
 
   // ── Zoom Ribbon from foreground Layer 1 slab into Zoomed Kernel Chamber (lower left) ──
   const zRibbonT = ramp(f, at(b, 'group')-10, 56);
@@ -174,7 +174,7 @@ export function persistentChain(g:Stage, b:Clock) {
   ink(g, 'Inside 1 Persistent Kernel · 单巨核内部工作组', ZX+18, ZY+24, 20, groupOn, P.gloss, 'left');
 
   // Left: Consumer Warps -> MMA systolic block.
-  const CX = ZX+26, CY = ZY+52, CW = 240, CH = 112;
+  const CX = ZX+48, CY = ZY+52, CW = 232, CH = 112;
   g.gradRect([CX, CY, CW, CH], P.blue, P.cyan, {a:.45*consOn, line:P.cyan, st:1.8, glow:10*consOn});
   intervals(g, [CX+16, CY+20, CW-32, 32], 4, consOn, {
     c1:P.blue, c2:P.cyan, hi1:P.cyan, hi2:P.green, base:.42,
@@ -184,7 +184,7 @@ export function persistentChain(g:Stage, b:Clock) {
     c1:P.blue, c2:P.cyan, hi1:P.cyan, hi2:P.green, base:.42,
     lit:i => .4+.6*(.5+.5*Math.sin(f/14-i*.9-1.4)),
   });
-  ink(g, 'Consumer → MMA · 消费矩阵', CX+CW/2, ZY+192, 21, consOn, P.cyan);
+  ink(g, 'Consumer → MMA · 消费矩阵', CX+CW/2, ZY+192, 20, consOn, P.cyan);
 
   // Center: Barrier Ring (circular 4-slot synchronization ring).
   const RX = ZX+455, RY = ZY+108, RR = 52;
@@ -375,17 +375,17 @@ export function allReduce(g:Stage, b:Clock) {
   const rx = mix(668, 1134, flight);
   const capA = recOn;
   // Data half (cyan) + Epoch Tag half (purple), fused in one 16-byte record.
-  g.gradRect([rx-146, HY-52, 174, 104], P.cyan, P.blue, {a:capA, line:P.lightCyan, st:2, glow:10*capA});
+  g.gradRect([rx-162, HY-52, 180, 104], P.cyan, P.blue, {a:capA, line:P.lightCyan, st:2, glow:10*capA});
   for (let j = 0; j < 4; j++) {
-    g.data([rx-130+j*38, HY-24, 24, 48], P.lightCyan, .42*capA);
+    g.data([rx-146+j*39, HY-24, 24, 48], P.lightCyan, .36*capA);
   }
-  ink(g, 'Data · 数据', rx-59, HY, 23, capA, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Data · 数据', rx-72, HY, 22, capA, P.bg, 'center', 'anchor', 700);
 
-  g.gradRect([rx+28, HY-52, 118, 104], P.purple, P.magenta, {a:epOn, line:P.white, st:2, glow:10*epOn});
-  ink(g, 'Tag · 纪元', rx+87, HY, 22, epOn, P.white, 'center', 'anchor', 700);
+  g.gradRect([rx+18, HY-52, 144, 104], P.purple, P.magenta, {a:epOn, line:P.white, st:2, glow:10*epOn});
+  ink(g, 'Tag · 纪元', rx+90, HY, 21, epOn, P.white, 'center', 'anchor', 700);
 
   // Unified golden atomic halo embracing both fields on single-copy-atomic load.
-  g.rect([rx-154, HY-60, 308, 120], P.gold, 2.5, atomOn, false, false, 14*atomOn);
+  g.rect([rx-170, HY-60, 340, 120], P.gold, 2.5, atomOn, false, false, 14*atomOn);
 
   ink(g, '16-Byte Record · 16 字节记录', rx, HY-86, 24, capA, P.gold, 'center', 'anchor', 700);
   ink(g, 'Epoch-Tagged · 携带纪元标签', rx, HY+86, 22, epOn, P.purple);
@@ -496,7 +496,7 @@ export function dedicatedIndexer(g:Stage, b:Clock) {
   // Left sub-chamber: Idx n+1 scoring.
   g.gradRect([COLS[1]+10, R0Y+12, 192, R0H-24], P.gold, P.orange, {a:.22*r0A+.36*scoreOn, line:P.gold, st:1.6, glow:10*scoreOn, main:false});
   tex(g, '\\text{Idx}\\; n+1', COLS[1]+106, R0Y+62, 30, {a:on(b, 'scores', 16), write:on(b, 'scores', 44), color:P.gold, glow:8*scoreOn});
-  ink(g, 'Score · 提前打分', COLS[1]+106, R0Y+116, 20, scoreOn, P.white);
+  ink(g, '提前打分', COLS[1]+106, R0Y+116, 21, scoreOn, P.white);
   // Right sub-chamber: Exact Top-128 on idle MoE workgroups.
   g.gradRect([COLS[1]+214, R0Y+12, 192, R0H-24], P.orange, P.coral, {a:.22*r0A+.38*topOn, line:P.gold, st:1.6, glow:10*topOn, main:false});
   ink(g, 'Exact Top-128', COLS[1]+310, R0Y+62, 24, topOn, P.white, 'center', 'anchor', 700);

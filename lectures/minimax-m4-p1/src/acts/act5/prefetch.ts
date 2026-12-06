@@ -49,11 +49,11 @@ export function stall(g:Stage, b:Clock) {
 
   // Context banner above the chart (crossfades cleanly into the gold question hook).
   const qAsk = hid;
-  ink(g, 'Core-Attention Recomputation · 核心注意力重算', 960, 152, 26,
+  ink(g, 'Core-Attention Recomputation · 核心注意力重算', 960, 140, 26,
     on(b, 'recompute', 28)*off(b, 'load', 26), P.lightCyan);
-  ink(g, 'Inter-Node MoE Load Imbalance · 跨节点负载不均', 960, 152, 26,
+  ink(g, 'Inter-Node MoE Load Imbalance · 跨节点负载不均', 960, 140, 26,
     on(b, 'load', 28)*off(b, 'hidden', 26), P.coral);
-  ink(g, 'Why Must KL Backward Wait for MoE? · KL 反向非得等 MoE 吗？', 960, 148, 30, qAsk, P.gold);
+  ink(g, 'Why Must KL Backward Wait for MoE? · KL 反向非得等 MoE 吗？', 960, 134, 30, qAsk, P.gold);
 
   lanes(g, fig);
 
@@ -100,20 +100,20 @@ export function stall(g:Stage, b:Clock) {
 
   // Question arcs: can we pull BOTH Indexer KL Backward and Main KV ahead of the MoE barrier?
   if (hid > .01) {
-    const klArc = bezPts([X0+1273, Y_COMP-6], [X0+1150, 178], [X0+760, 178], [X0+480, Y_COMP-10], 30);
+    const klArc = bezPts([X0+1210, Y_COMP-6], [X0+1060, 204], [X0+640, 204], [X0+480, 244], 30);
     g.path(trace(klArc, hid), P.gold, 3, hid, false, true, 10);
-    g.dot(X0+480, Y_COMP-10, 6, P.gold, hid, false, 8);
-    tex(g, `${vKL}\\;\\xrightarrow{\\;?\\;}`, X0+1273, 214, 34, {a:hid, write:on(b, 'hidden', 36), color:P.gold, glow:10});
+    g.dot(X0+480, 244, 6, P.gold, hid, false, 8);
+    tex(g, `${vKL}\\;\\xrightarrow{\\;?\\;}`, X0+1295, 206, 34, {a:hid, write:on(b, 'hidden', 36), color:P.gold, glow:10});
   }
   if (exch > .01) {
     const kvArc = bezPts([X0+793, Y_KV+BH+6], [X0+680, 520], [X0+540, 520], [X0+450, Y_KV+BH+6], 24);
     g.path(trace(kvArc, exch), P.gold, 2.8, exch, false, true, 8);
     g.dot(X0+450, Y_KV+BH+6, 5.5, P.gold, exch, false, 6);
   }
-  // Idle bubble emphasis bracket above the two gaps (y = 244, zero overlap with anything).
+  // Idle bubble emphasis bracket hugging Y_COMP, with label cleanly above the gold arc apex.
   if (idle > .01) {
-    g.path([[X0+252, 248], [X0+252, 236], [X0+889, 236], [X0+889, 248]], P.gold, 2.2, idle);
-    ink(g, 'Erase Idle Gaps? · 填平空洞？', X0+570, 216, 22, idle, P.gold);
+    g.path([[X0+252, 256], [X0+252, 248], [X0+889, 248], [X0+889, 256]], P.gold, 2.2, idle);
+    ink(g, 'Erase Idle Gaps? · 填平空洞？', X0+570, 182, 22, idle, P.gold);
   }
 
   // Note: y > 710 is intentionally 100% empty so the gold countdown ring at (960, 831) sits in clean black space!

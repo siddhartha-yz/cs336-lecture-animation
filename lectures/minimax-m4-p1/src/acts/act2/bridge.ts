@@ -30,8 +30,8 @@ export function lookahead(g:Stage, b:Clock) {
   const winA = on(b, 'window', 36);
   const layDim = (idx:number) => idx === 4 ? 1 : (winA > .05 && blocks[idx].isWin ? 1 : .82);
 
-  // Layer group headers above spine.
-  ink(g, 'Layer n − 2', 390, 356, 22, base, P.gloss);
+  // Layer group headers above spine (Layer n - 2 centered cleanly over Attn_{n-2}, clear of purple tap arc).
+  ink(g, 'Layer n − 2', 223, 356, 22, base, P.gloss);
   ink(g, 'Layer n − 1', 928, 356, 22, base, P.gloss);
   ink(g, 'Layer n', 1540, 356, 24, base, P.green);
 
@@ -109,14 +109,15 @@ export function lookahead(g:Stage, b:Clock) {
       st:3.5, a:delA, t:ramp(f, at(b, 'prefetch'), 48), arrow:true, glow:14, main:true,
     });
     stream(g, f, at(b, 'prefetch')+16, delP, 76, 2, P.green, delA, 6.5);
-    check(g, 1468, 686, 24, P.green, on(b, 'ssds', 30));
-    ink(g, 'Off Critical Path', 1502, 686, 24, on(b, 'ssds', 30), P.green, 'left');
-    ink(g, '移出解码关键路径', 1502, 728, 22, on(b, 'ssds', 30), P.gloss, 'left');
+    const offA = on(b, 'kv', 24);
+    check(g, 1468, 686, 24, P.green, offA);
+    ink(g, 'Off Critical Path', 1502, 686, 24, offA, P.green, 'left');
+    ink(g, '移出解码关键路径', 1502, 728, 22, offA, P.gloss, 'left');
   }
 
-  // Bottom summary line.
+  // Bottom summary line (reaches full visibility well before speechEnd).
   ink(g, 'Welds Sparse Attention Directly to Storage · 把算法与存储层彻底焊死', 960, 822, 24,
-    on(b, 'ssds', 30), P.gloss);
+    on(b, 'kv', 28), P.white);
 }
 
 // ── 2.12 ────────────────────────────────────────────────────────────────────
@@ -124,7 +125,7 @@ export function multimodal(g:Stage, b:Clock) {
   const f = b.frame, base = clamp(f/18);
   const act3 = on(b, 'act3', 50);
   // Core drifts smoothly left as Act 3's 4 multimodal pathways fan out on the right!
-  const cx = mix(960, 470, act3), cy = 468;
+  const cx = mix(960, 456, act3), cy = 466;
 
   // Header transition.
   ink(g, 'MSA2 · Four-Part Interlocking Synergy · 四项革新严丝合缝', 960, 86, 34,
@@ -134,8 +135,9 @@ export function multimodal(g:Stage, b:Clock) {
 
   // The MSA2 Heart: glowing cyan→green nucleus + 4 orbital satellite dials!
   // Wide cinema ellipse before act3 (fills >60% screen width), then smoothly contracts into a circle on the left!
-  const R_CORE = 86;
-  const R_ORBX = mix(540, 210, act3), R_ORBY = mix(228, 210, act3);
+  const R_CORE = 84;
+  const R_SAT = 56;
+  const R_ORBX = mix(540, 224, act3), R_ORBY = mix(208, 206, act3);
   const orbPts:XY[] = Array.from({length:81}, (_, i) => {
     const q = i/80*2*Math.PI;
     return [cx+R_ORBX*Math.cos(q), cy+R_ORBY*Math.sin(q)];
@@ -159,17 +161,17 @@ export function multimodal(g:Stage, b:Clock) {
     const lit = on(b, st.cue, 36);
     const t = ramp(f, at(b, st.cue), 60);
     const sa = Math.max(base*.35, lit);
-    g.line([cx+R_CORE*ux, cy+R_CORE*uy, sx-52*ux, sy-52*uy],
+    g.line([cx+R_CORE*ux, cy+R_CORE*uy, sx-(R_SAT+20)*ux, sy-(R_SAT+20)*uy],
       st.color, 2.5, sa, false, false, false, 8*lit);
-    dial(g, sx, sy, 48, t, st.color, sa, lit);
+    dial(g, sx, sy, R_SAT, t, st.color, sa, lit);
     if (st.isTex) {
-      tex(g, `${vBk}=16`, sx, sy-2, 22, {a:sa, color:P.white});
+      tex(g, `${vBk}=16`, sx, sy-2, 20, {a:sa, color:P.white});
     } else {
-      ink(g, i === 0 ? '4×' : i === 2 ? '0 exp' : 'm=2', sx, sy, 24, sa, P.white, 'center', 'number', 700);
+      ink(g, i === 0 ? '4×' : i === 2 ? '0 exp' : 'm=2', sx, sy, i === 0 ? 24 : 20, sa, P.white, 'center', 'number', 700);
     }
-    const ly = sy+(st.ang < 0 ? -78 : 78);
+    const ly = sy+(st.ang < 0 ? -102 : 102);
     ink(g, st.title, sx, ly, 22, sa, st.color);
-    ink(g, st.sub, sx, ly+(st.ang < 0 ? -38 : 38), 20, sa, P.gloss);
+    ink(g, st.sub, sx, ly+(st.ang < 0 ? -34 : 34), 20, sa, P.gloss);
   });
 
   // Right: Four luminous Act 3 pathways branching out via horizontal S-ribbons!
@@ -185,7 +187,7 @@ export function multimodal(g:Stage, b:Clock) {
     const a = on(b, tg.cue, 36);
     const t = ramp(f, at(b, tg.cue), 50);
     if (a <= 0) return;
-    const x0 = cx+R_ORBX+64;
+    const x0 = cx+R_ORBX+72;
     const y0 = cy+(-1.5+i)*26;
     hRibbon(g, x0, [y0-10, y0+10], RX, [tg.y-30, tg.y+30], tg.color, {
       fill2:P.cyan, a:.55*a, fillAlpha:.14, line:tg.color, st:1.8, t, glow:10,
