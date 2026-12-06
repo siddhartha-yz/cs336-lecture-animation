@@ -25,6 +25,7 @@ DEFAULT_SEVERE_FREEZE_CPS = 1.9
 DEFAULT_STRETCH_DUR_S = 5.0    # >=5.0s with >=15 English words & zh/en < 0.72 signals omitted clause
 DEFAULT_STRETCH_EN_WORDS = 15
 DEFAULT_STRETCH_ZH_EN_RATIO = 0.72
+DEFAULT_STT_SENTENCE_DRIFT_S = 0.75  # >0.75s sentence-end drift vs stt:gcp word-timings is a blocking error
 
 LEGACY_TEXT_GRID_BUCKET_RE = re.compile(r"m\.value[^;\n]*Math\.round\(\s*[^)]*\bm\.[xy]\s*/\s*24\b")
 LEGACY_ANY_GRID_BUCKET_RE = re.compile(r"Math\.round\(\s*[^)]*\bm\.[xy]\s*/\s*24\b")
@@ -238,15 +239,22 @@ def check_cut_caption_coverage(
 
     nar_map: dict[str, dict] = {}
     wt_map: dict[str, list[dict]] = {}
+    wt_sub_map: dict[str, list] = {}
+    wt_is_stt = False
     if intake_dir is not None and (intake_dir / "narration.json").is_file():
         nar_rows = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
         nar_map = {row["id"]: row for row in nar_rows if isinstance(row, dict) and "id" in row}
     if intake_dir is not None and (intake_dir / "word-timings.json").is_file():
         wt_raw = json.loads((intake_dir / "word-timings.json").read_text(encoding="utf-8"))
+        if isinstance(wt_raw, dict):
+            wt_is_stt = str(wt_raw.get("aligner") or "").startswith("stt:gcp")
         wt_cues = wt_raw.get("cues", []) if isinstance(wt_raw, dict) else wt_raw
         for cue in wt_cues:
-            if isinstance(cue, dict) and "id" in cue and isinstance(cue.get("words"), list):
-                wt_map[cue["id"]] = cue["words"]
+            if isinstance(cue, dict) and "id" in cue:
+                if isinstance(cue.get("words"), list):
+                    wt_map[cue["id"]] = cue["words"]
+                if isinstance(cue.get("sub_windows"), list):
+                    wt_sub_map[cue["id"]] = cue["sub_windows"]
 
     errors: list[str] = []
     warnings: list[str] = []
@@ -328,6 +336,36 @@ def check_cut_caption_coverage(
                         errors.append(msg)
                     else:
                         warnings.append(msg)
+
+            # Deterministic STT sentence-end sync gate (--strict-gold + aligner == stt:gcp)
+            if strict_gold and wt_is_stt and sid in wt_sub_map:
+                wt_wins = wt_sub_map[sid]
+                wt_sent_end_by_offset: dict[int, int] = {}
+                wt_off = 0
+                for w_idx, w_item in enumerate(wt_wins):
+                    if len(w_item) < 3:
+                        continue
+                    w_txt = str(w_item[2])
+                    wt_off += len(w_txt)
+                    if w_idx < len(wt_wins) - 1 and w_txt.rstrip().endswith(("。", "！", "？")):
+                        wt_sent_end_by_offset[wt_off] = int(w_item[1])
+                if wt_sent_end_by_offset:
+                    cap_off = 0
+                    for idx, cap in enumerate(caps):
+                        c_txt = str(cap[2])
+                        cap_off += len(c_txt)
+                        if idx < len(caps) - 1 and c_txt.rstrip().endswith(("。", "！", "？")):
+                            ref_end = wt_sent_end_by_offset.get(cap_off)
+                            if ref_end is not None:
+                                cut_end = int(cap[1])
+                                drift_s = abs(cut_end - ref_end) / float(fps)
+                                if drift_s > DEFAULT_STT_SENTENCE_DRIFT_S:
+                                    snippet = c_txt.strip()[-18:]
+                                    errors.append(
+                                        f"{cut_path} ({sid} cap[{idx}]): [STT-SYNC] 句末字幕时间与 stt:gcp 基准偏离 "
+                                        f"{drift_s:.2f}s (> {DEFAULT_STT_SENTENCE_DRIFT_S:.2f}s; "
+                                        f"cut={cut_end / fps:.2f}s vs stt={ref_end / fps:.2f}s，句尾「{snippet}」)"
+                                    )
     return errors, warnings
 
 

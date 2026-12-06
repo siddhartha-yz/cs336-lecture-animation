@@ -6,15 +6,19 @@ so Codex Cloud containers and local Codex workers can align animation cues and C
 to exact 60fps frames without EVER loading multi-GB local Whisper / PyTorch ASR models.
 
 Modes:
+  - `stt`: 3-stage decoupled Cloud Speech-to-Text (`speech.googleapis.com`) word-clock + pure-text
+    Gemini EN->ZH semantic interval mapping + real WAV silence-valley snapping (<=0.05s precision).
   - `gemini`: Uses Gemini Cloud multimodal audio API (`GEMINI_API_KEY`) for exact word timestamps.
   - `energy`: Zero-RAM (<15 MB) stdlib WAV speech-energy pause detector + syllable-weighted alignment.
   - `proportional`: Pure-text fallback when local WAVs are unavailable (CI / cloud-only checks).
-  - `auto` (default): Uses `gemini` when `GEMINI_API_KEY` is set and WAVs exist, else `energy`
-    when local WAVs exist, else `proportional`.
+  - `auto` (default): Uses `stt` when `--backend vertex` with GCP auth and WAVs exist (fallback `gemini`),
+    else `gemini` when `GEMINI_API_KEY` is set and WAVs exist, else `energy` when WAVs exist, else `proportional`.
 """
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
+import difflib
+import io
 import json
 import math
 import os
@@ -42,9 +46,13 @@ from gemini_tts import (
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 DEFAULT_VERTEX_GEMINI_MODEL = "gemini-3-flash-preview"
+STT_RECOGNIZE_URL = "https://speech.googleapis.com/v1/speech:recognize"
+DEFAULT_STT_MODEL = "latest_long"
 EN_CLAUSE_SPLIT_RE = re.compile(r"(?<=[.!?;:,\u2014])\s+")
 ZH_CLAUSE_SPLIT_RE = re.compile(r"(?<=[。！？；，：、])(?!\s)")
 WORD_RE = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
+STT_WORD_RE = re.compile(r"[A-Za-z0-9]+(?:[.'’-][A-Za-z0-9]+)*")
+STT_WORD_WITH_PUNCT_RE = re.compile(r"([A-Za-z0-9]+(?:[.'’-][A-Za-z0-9]+)*)([.,!?;:\u2014]*)")
 
 
 def load_dotenv_var(name: str, root: Path = ROOT) -> str:
@@ -699,6 +707,1226 @@ def align_cue_gemini_cloud(
     return best
 
 
+_DIGIT_TO_WORD = {
+    "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four",
+    "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
+    "10": "ten", "11": "eleven", "12": "twelve", "13": "thirteen", "14": "fourteen",
+    "15": "fifteen", "16": "sixteen", "17": "seventeen", "18": "eighteen", "19": "nineteen",
+    "20": "twenty", "30": "thirty", "40": "forty", "50": "fifty",
+    "60": "sixty", "70": "seventy", "80": "eighty", "90": "ninety",
+    "100": "hundred", "1000": "thousand",
+}
+_WORD_TO_DIGIT = {v: k for k, v in _DIGIT_TO_WORD.items()}
+_UNIT_SUFFIX_MAP = {
+    "k": "thousand",
+    "m": "million",
+    "b": "billion",
+    "t": "trillion",
+    "x": "times",
+}
+
+
+def tokenize_tts_words_with_punct(tts_text: str) -> list[tuple[str, str]]:
+    """Extract (word, trailing_punct) pairs preserving decimals/hyphens like 0.13, 2.74T, open-weight."""
+    out: list[tuple[str, str]] = []
+    for m in STT_WORD_WITH_PUNCT_RE.finditer(tts_text or ""):
+        word = m.group(1)
+        punct = m.group(2) or ""
+        out.append((word, punct))
+    return out
+
+
+def _norm_stt_token(tok: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", (tok or "").lower())
+
+
+def _expand_spoken_forms(tok: str) -> list[list[str]]:
+    """Generate normalized multi-word spoken forms for technical tokens, decimals, and acronyms."""
+    raw = (tok or "").strip()
+    norm = _norm_stt_token(raw)
+    if not norm:
+        return []
+    forms: list[list[str]] = [[norm]]
+
+    if norm in _DIGIT_TO_WORD:
+        forms.append([_DIGIT_TO_WORD[norm]])
+    elif norm in _WORD_TO_DIGIT:
+        forms.append([_WORD_TO_DIGIT[norm]])
+
+    if "-" in raw or "’" in raw or "'" in raw:
+        parts = [_norm_stt_token(p) for p in re.split(r"[-'’]+", raw) if _norm_stt_token(p)]
+        if len(parts) > 1:
+            forms.append(parts)
+
+    # Decimal + optional unit suffix (e.g. 0.13, 2.74T, 64.7)
+    m_dec = re.fullmatch(r"(\d+)\.(\d+)([A-Za-z]*)", raw)
+    if m_dec:
+        whole, frac, suffix = m_dec.group(1), m_dec.group(2), m_dec.group(3).lower()
+        base_dec = [whole, "point", frac]
+        digit_dec = [whole, "point"] + list(frac)
+        word_dec = [_DIGIT_TO_WORD.get(whole, whole), "point"] + [_DIGIT_TO_WORD.get(d, d) for d in frac]
+        if suffix:
+            suf_word = _UNIT_SUFFIX_MAP.get(suffix, suffix)
+            forms.append([f"{whole}{frac}", suffix])
+            forms.append([f"{whole}{frac}", suf_word])
+            forms.append(base_dec + [suffix])
+            forms.append(base_dec + [suf_word])
+            forms.append(digit_dec + [suf_word])
+            forms.append(word_dec + [suf_word])
+        else:
+            forms.append(base_dec)
+            forms.append(digit_dec)
+            forms.append(word_dec)
+        return forms
+
+    # Alphanumeric compounds (e.g. 950DT, FP4, MSA2, 10x, 67B)
+    alnum_parts = re.findall(r"\d+|[a-z]+", raw.lower())
+    if len(alnum_parts) >= 2:
+        forms.append(alnum_parts)
+        if len(alnum_parts) == 2:
+            a, b = alnum_parts
+            if a.isdigit() and b in _UNIT_SUFFIX_MAP:
+                forms.append([a, _UNIT_SUFFIX_MAP[b]])
+                if a in _DIGIT_TO_WORD:
+                    forms.append([_DIGIT_TO_WORD[a], _UNIT_SUFFIX_MAP[b]])
+            elif a.isalpha() and b.isdigit() and b in _DIGIT_TO_WORD:
+                forms.append([a, _DIGIT_TO_WORD[b]])
+            if b.isalpha() and 2 <= len(b) <= 3:
+                forms.append([a] + list(b))
+            if a.isalpha() and 2 <= len(a) <= 3:
+                forms.append(list(a) + [b])
+    return forms
+
+
+def _parse_gcp_duration_s(val) -> float:
+    """Parse GCP protobuf Duration string ('12.300s') or dict ({seconds, nanos}) into float seconds."""
+    if val is None:
+        return 0.0
+    if isinstance(val, (int, float)):
+        return float(val)
+    if isinstance(val, dict):
+        sec = float(val.get("seconds") or 0.0)
+        nanos = float(val.get("nanos") or 0.0)
+        return sec + nanos * 1e-9
+    s = str(val).strip()
+    if s.endswith("s"):
+        s = s[:-1]
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
+def _extract_speech_context_phrases(tts_text: str, max_phrases: int = 120) -> list[str]:
+    """Extract technical terms, numbers, acronyms, and compounds from tts_text for Cloud STT speechContexts."""
+    seen: set[str] = set()
+    phrases: list[str] = []
+
+    def _add(p: str) -> None:
+        clean = p.strip()
+        if not clean or len(clean) > 80:
+            return
+        key = clean.lower()
+        if key not in seen:
+            seen.add(key)
+            phrases.append(clean)
+
+    tokens = STT_WORD_RE.findall(tts_text or "")
+    for i, tok in enumerate(tokens):
+        is_special = (
+            any(ch.isdigit() for ch in tok)
+            or "-" in tok
+            or (len(tok) >= 2 and any(ch.isupper() for ch in tok[1:]))
+            or (tok.isupper() and len(tok) >= 2)
+            or (i > 0 and tok[0].isupper())
+            or len(tok) >= 9
+        )
+        if is_special:
+            _add(tok)
+            if i + 1 < len(tokens) and len(phrases) < max_phrases:
+                nxt = tokens[i + 1]
+                if any(ch.isdigit() for ch in nxt) or nxt[0].isupper() or "-" in nxt:
+                    _add(f"{tok} {nxt}")
+        if len(phrases) >= max_phrases:
+            break
+    return phrases[:max_phrases]
+
+
+def _wav_duration_and_slice_16k_linear16(
+    wav_path: Path,
+    start_s: float = 0.0,
+    end_s: float | None = None,
+    *,
+    ffmpeg: str = "ffmpeg",
+) -> tuple[bytes, int, float]:
+    """Slice [start_s, end_s] from wav_path as 16kHz mono 16-bit LINEAR16 PCM bytes; returns (pcm, 16000, total_dur_s)."""
+    with wave.open(str(wav_path), "rb") as wf:
+        ch = wf.getnchannels()
+        sw = wf.getsampwidth()
+        sr = wf.getframerate()
+        n_frames = wf.getnframes()
+        total_dur_s = n_frames / float(max(1, sr))
+        s0 = max(0.0, float(start_s))
+        s1 = total_dur_s if end_s is None else min(total_dur_s, float(end_s))
+        if s1 <= s0:
+            return b"", 16000, total_dur_s
+        if ch == 1 and sw == 2 and sr == 16000:
+            f0 = max(0, min(n_frames, int(round(s0 * sr))))
+            f1 = max(f0, min(n_frames, int(round(s1 * sr))))
+            wf.setpos(f0)
+            return wf.readframes(f1 - f0), 16000, total_dur_s
+
+    span_s = max(0.01, s1 - s0)
+    try:
+        pcm = subprocess.check_output(
+            [
+                ffmpeg,
+                "-v", "error",
+                "-nostdin",
+                "-ss", f"{s0:.4f}",
+                "-t", f"{span_s:.4f}",
+                "-i", str(wav_path),
+                "-ar", "16000",
+                "-ac", "1",
+                "-f", "s16le",
+                "-c:a", "pcm_s16le",
+                "pipe:1",
+            ]
+        )
+        return pcm, 16000, total_dur_s
+    except Exception:
+        # Pure-stdlib fallback when ffmpeg is unavailable in minimal test environments
+        with wave.open(str(wav_path), "rb") as wf:
+            ch = wf.getnchannels()
+            sw = wf.getsampwidth()
+            sr = wf.getframerate()
+            n_frames = wf.getnframes()
+            if sw != 2:
+                raise ValueError(f"仅支持 16-bit PCM WAV，收到 sampwidth={sw}: {wav_path}")
+            f0 = max(0, min(n_frames, int(round(s0 * sr))))
+            f1 = max(f0, min(n_frames, int(round(s1 * sr))))
+            wf.setpos(f0)
+            raw = wf.readframes(f1 - f0)
+        samples = struct.unpack(f"<{len(raw) // 2}h", raw)
+        mono = samples[::ch] if ch > 1 else samples
+        if sr == 16000:
+            out_samples = mono
+        else:
+            ratio = sr / 16000.0
+            out_len = max(1, int(round(len(mono) / ratio)))
+            out_samples = [mono[min(len(mono) - 1, int(round(i * ratio)))] for i in range(out_len)]
+        return struct.pack(f"<{len(out_samples)}h", *out_samples), 16000, total_dur_s
+
+
+def call_gcp_stt_recognize(
+    pcm_16k: bytes,
+    *,
+    sample_rate_hz: int = 16000,
+    phrases: list[str] | None = None,
+    project: str | None = None,
+    token_provider=None,
+    language_code: str = "en-US",
+    model: str = DEFAULT_STT_MODEL,
+    retries: int = 4,
+    timeout: int = 90,
+    http_post_fn=None,
+) -> list[dict]:
+    """Call Google Cloud Speech-to-Text v1 speech:recognize with word timestamps and cached OAuth token."""
+    if not pcm_16k:
+        return []
+    cfg: dict = {
+        "encoding": "LINEAR16",
+        "sampleRateHertz": int(sample_rate_hz),
+        "languageCode": language_code,
+        "model": model,
+        "enableWordTimeOffsets": True,
+        "enableAutomaticPunctuation": True,
+    }
+    if phrases:
+        cfg["speechContexts"] = [{"phrases": list(phrases)[:500], "boost": 10.0}]
+    payload = {
+        "config": cfg,
+        "audio": {"content": base64.b64encode(pcm_16k).decode("ascii")},
+    }
+    body = json.dumps(payload).encode("utf-8")
+
+    data = None
+    force_refresh = False
+    last_err = None
+    for attempt in range(1, retries + 1):
+        headers = {"Content-Type": "application/json"}
+        if token_provider is not None:
+            headers["Authorization"] = f"Bearer {token_provider.get(force_refresh=force_refresh)}"
+        if project:
+            headers["x-goog-user-project"] = str(project).strip()
+        force_refresh = False
+        try:
+            if http_post_fn is not None:
+                data = http_post_fn(STT_RECOGNIZE_URL, payload, headers)
+            else:
+                req = urllib.request.Request(STT_RECOGNIZE_URL, data=body, headers=headers, method="POST")
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+            break
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+            last_err = e
+            detail = ""
+            wait_s = 1.5 * attempt
+            if isinstance(e, urllib.error.HTTPError):
+                try:
+                    detail = e.read().decode("utf-8", errors="replace")[:400]
+                except Exception:
+                    detail = ""
+                if e.code == 401 and token_provider is not None and attempt < retries:
+                    force_refresh = True
+                    wait_s = 0.5
+                elif e.code in (400, 401, 402, 403, 404):
+                    raise RuntimeError(f"Cloud STT API error ({e.code}): {detail}") from e
+                elif e.code == 429:
+                    wait_s = parse_retry_delay(detail)
+            if attempt < retries:
+                time.sleep(wait_s)
+            else:
+                raise RuntimeError(f"Cloud STT failed after {retries} retries: {last_err} {detail}") from last_err
+
+    words_out: list[dict] = []
+    for result in (data or {}).get("results") or []:
+        alts = result.get("alternatives") or []
+        if not alts:
+            continue
+        for w in alts[0].get("words") or []:
+            tok = str(w.get("word") or "").strip()
+            if not tok:
+                continue
+            t0 = _parse_gcp_duration_s(w.get("startTime"))
+            t1 = _parse_gcp_duration_s(w.get("endTime"))
+            if t1 < t0:
+                t1 = t0
+            words_out.append({"word": tok, "start_s": t0, "end_s": t1})
+    return words_out
+
+
+def _merge_stt_word_streams(existing: list[dict], incoming: list[dict]) -> list[dict]:
+    """Merge chronologically overlapping STT word lists, deduplicating overlap boundaries cleanly."""
+    if not existing:
+        return list(incoming)
+    if not incoming:
+        return list(existing)
+    merged = list(existing)
+    prev_last_end = merged[-1]["end_s"]
+    tail_window = merged[-6:]
+    for item in incoming:
+        mid = 0.5 * (item["start_s"] + item["end_s"])
+        if mid <= prev_last_end - 0.08:
+            continue
+        norm_in = _norm_stt_token(item["word"])
+        is_dup = False
+        for prev in tail_window:
+            if (
+                norm_in
+                and norm_in == _norm_stt_token(prev["word"])
+                and abs(item["start_s"] - prev["start_s"]) <= 0.35
+            ):
+                is_dup = True
+                break
+        if is_dup:
+            continue
+        rec = dict(item)
+        if rec["start_s"] < merged[-1]["start_s"]:
+            rec["start_s"] = merged[-1]["start_s"]
+            rec["end_s"] = max(rec["start_s"], rec["end_s"])
+        merged.append(rec)
+        tail_window = merged[-6:]
+    return merged
+
+
+def _find_next_speech_onset_s(env: list[float], after_s: float, fps: int = 60, thresh: float = 0.045) -> float | None:
+    if not env:
+        return None
+    start_f = max(0, int(round(after_s * fps)))
+    for f in range(start_f, len(env)):
+        if env[f] >= thresh:
+            return f / float(fps)
+    return None
+
+
+def transcribe_wav_gcp_stt(
+    wav_path: Path,
+    *,
+    phrases: list[str] | None = None,
+    project: str | None = None,
+    token_provider=None,
+    env: list[float] | None = None,
+    fps: int = 60,
+    max_chunk_s: float = 54.0,
+    overlap_s: float = 0.40,
+    start_s: float = 0.0,
+    end_s: float | None = None,
+    language_code: str = "en-US",
+    model: str = DEFAULT_STT_MODEL,
+    stt_call_fn=None,
+) -> list[dict]:
+    """Transcribe WAV (or [start_s, end_s] subrange) via Cloud STT with automatic tail continuation past pauses."""
+    with wave.open(str(wav_path), "rb") as wf:
+        total_dur_s = wf.getnframes() / float(max(1, wf.getframerate()))
+    range_start = max(0.0, float(start_s))
+    range_end = total_dur_s if end_s is None else min(total_dur_s, float(end_s))
+    if range_end <= range_start + 0.02:
+        return []
+
+    if env is None:
+        env = extract_speech_envelope(wav_path, fps=fps)
+    if env:
+        end_idx_cap = min(len(env), int(round(range_end * fps)))
+        start_idx_cap = max(0, int(round(range_start * fps)))
+        sub_env = env[start_idx_cap:end_idx_cap]
+        local_end_f = detect_speech_end_frame(sub_env, fps=fps) if sub_env else 0
+        acoustic_end_s = min(range_end, range_start + (local_end_f / float(fps))) if any(v >= 0.045 for v in sub_env) else range_start
+    else:
+        acoustic_end_s = range_end
+
+    if acoustic_end_s <= range_start + 0.05:
+        return []
+
+    def _call(pcm: bytes, sr_hz: int) -> list[dict]:
+        if stt_call_fn is not None:
+            return stt_call_fn(pcm, sr_hz, phrases=phrases)
+        return call_gcp_stt_recognize(
+            pcm,
+            sample_rate_hz=sr_hz,
+            phrases=phrases,
+            project=project,
+            token_provider=token_provider,
+            language_code=language_code,
+            model=model,
+        )
+
+    collected: list[dict] = []
+    cursor_s = range_start
+    max_iters = max(6, int(math.ceil((range_end - range_start) / 8.0)) + 4)
+
+    for _ in range(max_iters):
+        if cursor_s >= acoustic_end_s - 0.25 or cursor_s >= range_end - 0.15:
+            break
+        win_end_s = min(range_end, cursor_s + max_chunk_s)
+        pcm, sr_hz, _ = _wav_duration_and_slice_16k_linear16(wav_path, cursor_s, win_end_s)
+        if not pcm:
+            break
+        raw_words = _call(pcm, sr_hz)
+        shifted = [
+            {
+                "word": w["word"],
+                "start_s": round(float(w["start_s"]) + cursor_s, 4),
+                "end_s": round(float(w["end_s"]) + cursor_s, 4),
+            }
+            for w in raw_words
+            if str(w.get("word") or "").strip()
+        ]
+        prev_last_end = collected[-1]["end_s"] if collected else range_start
+        collected = _merge_stt_word_streams(collected, shifted)
+        new_last_end = collected[-1]["end_s"] if collected else prev_last_end
+
+        # Full coverage check: reached end of requested range AND within 1.8s of acoustic_end_s
+        if win_end_s >= range_end - 0.05 and new_last_end >= acoustic_end_s - 1.8:
+            break
+
+        if new_last_end > prev_last_end + 0.15:
+            # Advance to overlap right before last heard word (handles both >54s chunking and early pause stop)
+            next_cursor = max(cursor_s + 0.5, new_last_end - overlap_s)
+            if win_end_s < range_end - 0.05 and new_last_end >= win_end_s - 1.2:
+                next_cursor = max(cursor_s + 1.0, win_end_s - overlap_s)
+            cursor_s = next_cursor
+        else:
+            # STT stalled (e.g., long silence pause at start of window): jump to next real speech onset in envelope
+            search_from = max(cursor_s + 1.2, prev_last_end + 0.35)
+            nxt_onset = _find_next_speech_onset_s(env, search_from, fps=fps)
+            if nxt_onset is None or nxt_onset >= acoustic_end_s - 0.2:
+                break
+            next_cursor = max(cursor_s + 1.0, nxt_onset - 0.25)
+            if next_cursor <= cursor_s + 0.05:
+                break
+            cursor_s = next_cursor
+
+    return collected
+
+
+def transcribe_long_wav_gcp_stt(
+    wav_path: Path,
+    *,
+    phrases: list[str] | None = None,
+    project: str | None = None,
+    token_provider=None,
+    env: list[float] | None = None,
+    fps: int = 60,
+    window_s: float = 50.0,
+    overlap_s: float = 2.0,
+    workers: int = 4,
+    language_code: str = "en-US",
+    model: str = DEFAULT_STT_MODEL,
+    stt_call_fn=None,
+) -> list[dict]:
+    """Transcribe a multi-minute act WAV concurrently in overlapping <=50s windows with per-window tail continuation."""
+    with wave.open(str(wav_path), "rb") as wf:
+        total_dur_s = wf.getnframes() / float(max(1, wf.getframerate()))
+    if env is None:
+        env = extract_speech_envelope(wav_path, fps=fps)
+    if total_dur_s <= window_s + 2.0:
+        return transcribe_wav_gcp_stt(
+            wav_path,
+            phrases=phrases,
+            project=project,
+            token_provider=token_provider,
+            env=env,
+            fps=fps,
+            max_chunk_s=window_s,
+            overlap_s=min(overlap_s, 0.5),
+            language_code=language_code,
+            model=model,
+            stt_call_fn=stt_call_fn,
+        )
+
+    step_s = max(10.0, window_s - overlap_s)
+    windows: list[tuple[float, float]] = []
+    cur = 0.0
+    while cur < total_dur_s - 0.1:
+        end = min(total_dur_s, cur + window_s)
+        windows.append((cur, end))
+        if end >= total_dur_s - 0.05:
+            break
+        cur += step_s
+
+    def _run_win(bounds: tuple[float, float]) -> list[dict]:
+        w0, w1 = bounds
+        return transcribe_wav_gcp_stt(
+            wav_path,
+            phrases=phrases,
+            project=project,
+            token_provider=token_provider,
+            env=env,
+            fps=fps,
+            max_chunk_s=window_s,
+            overlap_s=0.45,
+            start_s=w0,
+            end_s=w1,
+            language_code=language_code,
+            model=model,
+            stt_call_fn=stt_call_fn,
+        )
+
+    pool_n = max(1, min(int(workers or 1), len(windows)))
+    if pool_n > 1 and stt_call_fn is None:
+        with ThreadPoolExecutor(max_workers=pool_n) as pool:
+            win_results = list(pool.map(_run_win, windows))
+    else:
+        win_results = [_run_win(w) for w in windows]
+
+    merged: list[dict] = []
+    for chunk_words in win_results:
+        merged = _merge_stt_word_streams(merged, chunk_words)
+    return merged
+
+
+def _word_pair_score(t_norm: str, s_norm: str) -> float:
+    if not t_norm or not s_norm:
+        return -1.0
+    if t_norm == s_norm:
+        return 3.0
+    if _DIGIT_TO_WORD.get(t_norm) == s_norm or _WORD_TO_DIGIT.get(t_norm) == s_norm:
+        return 2.8
+    lt, ls = len(t_norm), len(s_norm)
+    if lt >= 3 and ls >= 3 and (t_norm in s_norm or s_norm in t_norm):
+        return 2.0
+    # Fast reject before SequenceMatcher for whole-act DP speed
+    max_len = lt if lt >= ls else ls
+    if abs(lt - ls) > max(2, int(max_len * 0.45)):
+        return -1.2
+    if lt >= 3 and ls >= 3 and t_norm[0] != s_norm[0] and t_norm[-1] != s_norm[-1]:
+        return -1.2
+    ratio = difflib.SequenceMatcher(None, t_norm, s_norm).ratio()
+    if ratio >= 0.72:
+        return 2.5 * ratio
+    if ratio >= 0.55 and t_norm[0] == s_norm[0]:
+        return 1.0 * ratio
+    return -1.2
+
+
+def _multi_stt_match_score(tts_tok: str, tts_forms: list[list[str]], stt_norms: list[str]) -> float | None:
+    """Return alignment reward if one tts token matches 2..4 consecutive STT tokens, else None."""
+    k = len(stt_norms)
+    if k < 2:
+        return None
+    for form in tts_forms:
+        if len(form) == k:
+            pair_scores = [_word_pair_score(f, s) for f, s in zip(form, stt_norms)]
+            if all(sc >= 1.4 for sc in pair_scores):
+                return 2.8 + 0.85 * (k - 1)
+    joined_s = "".join(stt_norms)
+    t_norm = _norm_stt_token(tts_tok)
+    if joined_s and t_norm:
+        if joined_s == t_norm:
+            return 2.9 + 0.85 * (k - 1)
+        ratio = difflib.SequenceMatcher(None, t_norm, joined_s).ratio()
+        if ratio >= 0.80:
+            return 2.4 * ratio + 0.75 * (k - 1)
+    return None
+
+
+def align_stt_words_to_tts(
+    tts_words: list[str],
+    stt_words: list[dict],
+    frames: int,
+    *,
+    env: list[float] | None = None,
+    fps: int = 60,
+) -> list[dict]:
+    """Monotonically align STT word timestamps to every TTS word via Needleman-Wunsch DP + energy interpolation."""
+    n = len(tts_words)
+    if n == 0:
+        return []
+    frames = max(1, int(frames))
+    dur_s = frames / float(fps)
+
+    # Cumulative speech-energy map for high-accuracy interpolation of unanchored transition words
+    if env:
+        eff_env = (env + [0.0] * frames)[:frames] if len(env) < frames else env[:frames]
+        onset_f = detect_speech_onset_frame(eff_env, fps=fps)
+        acoustic_end_f = detect_speech_end_frame(eff_env, fps=fps)
+    else:
+        eff_env = []
+        onset_f = 0
+        acoustic_end_f = frames - 1
+
+    if eff_env and any(v > 0.02 for v in eff_env):
+        e_weights = [0.05 + (min(1.0, v * 2.5) ** 0.7) for v in eff_env]
+    else:
+        e_weights = [1.0] * frames
+    cum_e = [0.0]
+    for w in e_weights:
+        cum_e.append(cum_e[-1] + w)
+
+    def _interp_frame(f_lo: int, f_hi: int, frac: float) -> int:
+        lo = max(0, min(frames - 1, int(f_lo)))
+        hi = max(lo, min(frames, int(f_hi)))
+        if hi <= lo:
+            return lo
+        e0 = cum_e[lo]
+        e1 = cum_e[hi]
+        span = e1 - e0
+        if span <= 1e-9:
+            return max(lo, min(hi, int(round(lo + (hi - lo) * frac))))
+        target = e0 + max(0.0, min(1.0, frac)) * span
+        a, b = lo, hi
+        while a < b:
+            mid = (a + b) // 2
+            if cum_e[mid] < target:
+                a = mid + 1
+            else:
+                b = mid
+        return max(lo, min(hi, a))
+
+    m = len(stt_words)
+    anchors: list[tuple[float, float] | None] = [None] * n
+
+    if m > 0:
+        tts_norm = [_norm_stt_token(w) for w in tts_words]
+        tts_forms = [_expand_spoken_forms(w) for w in tts_words]
+        stt_norm = [_norm_stt_token(w.get("word", "")) for w in stt_words]
+
+        gap_tts = -0.55
+        gap_stt = -0.50
+        neg_inf = -1e18
+        dp = [[neg_inf] * (m + 1) for _ in range(n + 1)]
+        bt = [[(0, 0)] * (m + 1) for _ in range(n + 1)]
+        dp[0][0] = 0.0
+        for i in range(1, n + 1):
+            dp[i][0] = i * gap_tts
+            bt[i][0] = (1, 0)
+        for j in range(1, m + 1):
+            dp[0][j] = j * gap_stt
+            bt[0][j] = (0, 1)
+
+        use_band = (n > 200 and m > 200)
+        band = max(160, abs(n - m) + int(0.30 * max(n, m))) if use_band else m + 1
+        ratio_nm = m / float(max(1, n))
+
+        for i in range(1, n + 1):
+            ti = tts_norm[i - 1]
+            t_raw = tts_words[i - 1]
+            t_f = tts_forms[i - 1]
+            row_dp = dp[i]
+            prev_dp = dp[i - 1]
+            row_bt = bt[i]
+            if use_band:
+                center = int(round(i * ratio_nm))
+                j_lo = max(1, center - band)
+                j_hi = min(m, center + band)
+            else:
+                j_lo, j_hi = 1, m
+            for j in range(j_lo, j_hi + 1):
+                # 1) Skip TTS word
+                best = prev_dp[j] + gap_tts
+                move = (1, 0)
+                # 2) Skip STT word
+                cand = row_dp[j - 1] + gap_stt
+                if cand > best:
+                    best = cand
+                    move = (0, 1)
+                # 3) 1-to-1 match/sub
+                sc11 = _word_pair_score(ti, stt_norm[j - 1])
+                cand = prev_dp[j - 1] + sc11
+                if cand > best:
+                    best = cand
+                    move = (1, 1)
+                # 4) 1 TTS token -> 2..4 STT tokens (e.g., 950DT -> "950" "DT", 0.13 -> "zero" "point" "one" "three")
+                max_k = min(4, j)
+                if max_k >= 2 and (len(t_f) > 1 or any(ch.isdigit() for ch in t_raw) or "-" in t_raw):
+                    for k in range(2, max_k + 1):
+                        sc1k = _multi_stt_match_score(t_raw, t_f, stt_norm[j - k : j])
+                        if sc1k is not None:
+                            cand = prev_dp[j - k] + sc1k
+                            if cand > best:
+                                best = cand
+                                move = (1, k)
+                # 5) 2 TTS tokens -> 1 STT token (e.g., "MiniMax" + "M4" -> "minimaxm4")
+                if i >= 2:
+                    joined_t = tts_norm[i - 2] + ti
+                    if joined_t and joined_t == stt_norm[j - 1]:
+                        cand = dp[i - 2][j - 1] + 3.4
+                        if cand > best:
+                            best = cand
+                            move = (2, 1)
+                row_dp[j] = best
+                row_bt[j] = move
+
+        # Traceback
+        i, j = n, m
+        while i > 0 or j > 0:
+            di, dj = bt[i][j]
+            if di == 1 and dj >= 1:
+                if dj == 1:
+                    sc = _word_pair_score(tts_norm[i - 1], stt_norm[j - 1])
+                    if sc > 0.0:
+                        anchors[i - 1] = (float(stt_words[j - 1]["start_s"]), float(stt_words[j - 1]["end_s"]))
+                else:
+                    s0 = float(stt_words[j - dj]["start_s"])
+                    s1 = float(stt_words[j - 1]["end_s"])
+                    anchors[i - 1] = (s0, max(s0, s1))
+            elif di == 2 and dj == 1:
+                s0 = float(stt_words[j - 1]["start_s"])
+                s1 = float(stt_words[j - 1]["end_s"])
+                sm = 0.5 * (s0 + s1)
+                anchors[i - 2] = (s0, sm)
+                anchors[i - 1] = (sm, max(sm, s1))
+            i -= di
+            j -= dj
+
+    # Convert anchors to 60fps frames and interpolate unanchored spans via speech energy
+    spans_f: list[tuple[int, int] | None] = []
+    for anc in anchors:
+        if anc is None:
+            spans_f.append(None)
+        else:
+            f0 = max(0, min(frames - 1, int(round(anc[0] * fps))))
+            f1 = max(f0, min(frames, int(round(anc[1] * fps))))
+            spans_f.append((f0, f1))
+
+    # Fill missing intervals between anchored words
+    idx = 0
+    while idx < n:
+        if spans_f[idx] is not None:
+            idx += 1
+            continue
+        run_start = idx
+        while idx < n and spans_f[idx] is None:
+            idx += 1
+        run_end = idx  # exclusive
+        if run_start == 0:
+            lo_f = onset_f
+        else:
+            prev_pair = spans_f[run_start - 1]
+            lo_f = prev_pair[1] if prev_pair is not None else onset_f
+        if run_end == n:
+            hi_f = max(lo_f, acoustic_end_f if acoustic_end_f > lo_f else frames)
+        else:
+            next_pair = spans_f[run_end]
+            hi_f = max(lo_f, next_pair[0] if next_pair is not None else frames)
+
+        weights = [_syllable_weight(tts_words[k]) for k in range(run_start, run_end)]
+        w_sum = sum(weights) or 1.0
+        acc = 0.0
+        for k, wt in zip(range(run_start, run_end), weights):
+            f0 = _interp_frame(lo_f, hi_f, acc / w_sum)
+            acc += wt
+            f1 = _interp_frame(lo_f, hi_f, acc / w_sum)
+            spans_f[k] = (f0, max(f0, f1))
+
+    # Enforce strict monotonicity and build output records
+    out: list[dict] = []
+    prev_start = 0
+    for k, word in enumerate(tts_words):
+        f0, f1 = spans_f[k] or (prev_start, prev_start)
+        if f0 < prev_start:
+            f0 = prev_start
+        f0 = max(0, min(frames - 1, f0))
+        f1 = max(f0, min(frames, f1))
+        out.append({
+            "word": word,
+            "frame": f0,
+            "end_frame": f1,
+            "anchored": anchors[k] is not None,
+        })
+        prev_start = f0
+    return out
+
+
+def _fallback_map_zh_chunks_to_en_words(
+    tts_words_with_punct: list[tuple[str, str]],
+    zh_chunks: list[str],
+) -> list[tuple[int, int]]:
+    """Deterministic text-only EN->ZH word-span mapper locked to sentence boundaries when LLM is unavailable."""
+    n = len(tts_words_with_punct)
+    m = len(zh_chunks)
+    if m == 0:
+        return []
+    if n <= 1:
+        return [(0, 0)] * m
+    if m == 1:
+        return [(0, n - 1)]
+
+    # Group English words into sentence spans [(w0, w1), ...]
+    en_sents: list[tuple[int, int]] = []
+    s_start = 0
+    for i, (_, punct) in enumerate(tts_words_with_punct):
+        if any(ch in punct for ch in ".!?"):
+            en_sents.append((s_start, i))
+            s_start = i + 1
+    if s_start < n:
+        en_sents.append((s_start, n - 1))
+
+    # Group Chinese chunks into sentence spans [(c0, c1), ...]
+    zh_sents: list[tuple[int, int]] = []
+    c_start = 0
+    for j, ch in enumerate(zh_chunks):
+        if ch.rstrip().endswith(("。", "！", "？")):
+            zh_sents.append((c_start, j))
+            c_start = j + 1
+    if c_start < m:
+        zh_sents.append((c_start, m - 1))
+
+    def _distribute_range(c_lo: int, c_hi: int, w_lo: int, w_hi: int) -> list[tuple[int, int]]:
+        k_chunks = c_hi - c_lo + 1
+        n_words = w_hi - w_lo + 1
+        if k_chunks == 1:
+            return [(w_lo, w_hi)]
+        weights = [max(1.0, display_width_units(zh_chunks[idx])) for idx in range(c_lo, c_hi + 1)]
+        w_sum = sum(weights) or 1.0
+        res: list[tuple[int, int]] = []
+        acc = 0.0
+        cur_w = w_lo
+        for step_i, wt in enumerate(weights):
+            acc += wt
+            if step_i == k_chunks - 1:
+                end_w = w_hi
+            else:
+                target_end = w_lo + int(round(n_words * (acc / w_sum))) - 1
+                rem_chunks = k_chunks - 1 - step_i
+                max_end = max(cur_w, w_hi - rem_chunks) if n_words >= k_chunks else w_hi
+                end_w = max(cur_w, min(max_end, target_end))
+            res.append((cur_w, end_w))
+            cur_w = min(w_hi, end_w + 1) if end_w < w_hi else w_hi
+        return res
+
+    if len(en_sents) == len(zh_sents) and len(en_sents) > 0:
+        out: list[tuple[int, int]] = []
+        for (c0, c1), (w0, w1) in zip(zh_sents, en_sents):
+            out.extend(_distribute_range(c0, c1, w0, w1))
+        return out
+    return _distribute_range(0, m - 1, 0, n - 1)
+
+
+def map_zh_chunks_to_en_words(
+    tts_text: str,
+    tts_words_with_punct: list[tuple[str, str]],
+    zh_chunks: list[str],
+    *,
+    api_key: str | None = None,
+    model: str | None = None,
+    backend: str = DEFAULT_BACKEND,
+    project: str | None = None,
+    location: str = DEFAULT_VERTEX_LOCATION,
+    token_provider=None,
+    retries: int = 4,
+    text_call_fn=None,
+) -> tuple[list[tuple[int, int]], bool]:
+    """Stage 2: Pure-text EN->ZH semantic word-index mapping (zero audio, zero stopwatch drift).
+
+    Returns (word_spans, used_llm).
+    """
+    n = len(tts_words_with_punct)
+    m = len(zh_chunks)
+    if m == 0:
+        return [], False
+    if m == 1:
+        return [(0, max(0, n - 1))], False
+    if n <= 1:
+        return [(0, 0)] * m, False
+
+    has_auth = bool(text_call_fn is not None or token_provider is not None or api_key)
+    if not has_auth:
+        return _fallback_map_zh_chunks_to_en_words(tts_words_with_punct, zh_chunks), False
+
+    eff_model = resolve_default_gemini_model(backend, model)
+    indexed_en = " ".join(f"[{i}]{w}{p}" for i, (w, p) in enumerate(tts_words_with_punct))
+    indexed_zh = "\n".join(f"  {j}: {ch}" for j, ch in enumerate(zh_chunks))
+    prompt = (
+        "You are a precision English-to-Chinese bilingual subtitle aligner.\n"
+        "You are given ONLY text (no audio). Map each Chinese subtitle chunk to the exact contiguous "
+        f"inclusive range of English word indices [start_en_word, end_en_word] within 0..{n - 1}.\n\n"
+        f"Indexed English words (0..{n - 1}):\n{indexed_en}\n\n"
+        f"Verbatim Chinese subtitle chunks (0..{m - 1}):\n{indexed_zh}\n\n"
+        "STRICT RULES:\n"
+        f"1. Output JSON ONLY: {{\"segments\": [{{\"idx\": 0, \"start_en_word\": 0, \"end_en_word\": ...}}, ...]}} for EVERY idx 0..{m - 1}.\n"
+        f"2. Ranges must be strictly monotonic and cover 0..{n - 1} completely: "
+        f"segments[0].start_en_word == 0, segments[{m - 1}].end_en_word == {n - 1}, "
+        "and for each i > 0: segments[i].start_en_word == segments[i-1].end_en_word + 1 "
+        "(only if a single English phrase is split across 2 Chinese chunks may start_en_word == prev end_en_word).\n"
+        "3. If one Chinese chunk translates TWO English comma clauses combined, set end_en_word to the LAST word "
+        "of the SECOND English clause — NEVER stop at the first comma.\n"
+        "4. If Chinese reverses local clause order inside a single English sentence, keep those Chinese chunks "
+        "aligned strictly within that same English sentence without bleeding into the next English sentence.\n"
+        "5. Every sentence boundary (. ? ! <-> 。 ？ ！) must align strictly to its matching sentence's final word.\n"
+        "Return strict valid JSON only, no markdown fences."
+    )
+
+    try:
+        if text_call_fn is not None:
+            parsed = text_call_fn(prompt)
+        else:
+            url = build_generate_content_url(eff_model, backend=backend, project=project, location=location)
+            gen_cfg: dict = {"responseMimeType": "application/json", "temperature": 0.0}
+            if str(eff_model or "").startswith("gemini-3"):
+                gen_cfg["thinkingConfig"] = {"thinkingLevel": "LOW"}
+            payload = {
+                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                "generationConfig": gen_cfg,
+            }
+            body = json.dumps(payload).encode("utf-8")
+            data = None
+            force_refresh = False
+            last_err = None
+            for attempt in range(1, retries + 1):
+                headers = build_auth_headers(
+                    backend=backend,
+                    api_key=api_key,
+                    token_provider=token_provider,
+                    force_refresh=force_refresh,
+                )
+                force_refresh = False
+                req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+                try:
+                    with urllib.request.urlopen(req, timeout=60) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    break
+                except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+                    last_err = e
+                    detail = ""
+                    wait_s = 1.5 * attempt
+                    if isinstance(e, urllib.error.HTTPError):
+                        try:
+                            detail = e.read().decode("utf-8", errors="replace")[:400]
+                        except Exception:
+                            detail = ""
+                        if e.code == 401 and backend == "vertex" and token_provider is not None and attempt < retries:
+                            force_refresh = True
+                            wait_s = 0.5
+                        elif e.code in (400, 401, 402, 403, 404):
+                            raise RuntimeError(f"Gemini text map API error ({e.code}): {detail}") from e
+                        elif e.code == 429:
+                            wait_s = parse_retry_delay(detail)
+                    if attempt < retries:
+                        time.sleep(wait_s)
+                    else:
+                        raise RuntimeError(f"Gemini text map failed: {last_err} {detail}") from last_err
+
+            parts = data["candidates"][0]["content"].get("parts", [])
+            text_parts = [p.get("text", "") for p in parts if not p.get("thought") and p.get("text")]
+            raw_txt = (text_parts[-1] if text_parts else parts[0]["text"]).strip()
+            if raw_txt.startswith("```"):
+                raw_txt = re.sub(r"^```[a-zA-Z]*\n|\n```$", "", raw_txt).strip()
+            parsed = json.loads(raw_txt)
+
+        if isinstance(parsed, list):
+            segs = parsed
+        elif isinstance(parsed, dict):
+            segs = parsed.get("segments") or []
+        else:
+            segs = []
+
+        by_idx: dict[int, tuple[int, int]] = {}
+        for item in segs:
+            if not isinstance(item, dict):
+                continue
+            try:
+                idx = int(item["idx"])
+                s_w = int(item["start_en_word"])
+                e_w = int(item["end_en_word"])
+                if 0 <= idx < m:
+                    s_w = max(0, min(n - 1, s_w))
+                    e_w = max(s_w, min(n - 1, e_w))
+                    by_idx[idx] = (s_w, e_w)
+            except (KeyError, TypeError, ValueError):
+                continue
+
+        if len(by_idx) != m:
+            raise ValueError(f"LLM returned {len(by_idx)}/{m} segments")
+
+        # Enforce strict monotonic contiguous coverage over 0..N-1
+        spans: list[tuple[int, int]] = []
+        prev_end = -1
+        for i in range(m):
+            s_w, e_w = by_idx[i]
+            if i == 0:
+                s_w = 0
+            else:
+                if s_w < prev_end:
+                    s_w = min(n - 1, prev_end)
+                elif s_w > prev_end + 1:
+                    s_w = min(n - 1, prev_end + 1)
+            if e_w < s_w:
+                e_w = s_w
+            if i == m - 1:
+                e_w = n - 1
+            spans.append((s_w, e_w))
+            prev_end = e_w
+        return spans, True
+    except Exception as exc:
+        print(f"[cloud_align] Stage-2 text map fallback to deterministic sentence map: {exc}", file=sys.stderr)
+        return _fallback_map_zh_chunks_to_en_words(tts_words_with_punct, zh_chunks), False
+
+
+def build_sub_windows_from_word_map(
+    sub_text: str,
+    zh_chunks: list[str],
+    word_spans: list[tuple[int, int]],
+    aligned_words: list[dict],
+    frames: int,
+    *,
+    env: list[float] | None = None,
+    fps: int = 60,
+    snap_window_s: float = 0.45,
+) -> tuple[list[list], int]:
+    """Stage 3: Convert EN->ZH word spans + STT word frames into silence-valley-snapped 60fps sub_windows."""
+    frames = max(1, int(frames))
+    m = len(zh_chunks)
+    if m == 0:
+        return [], 0
+
+    acoustic_onset_f = detect_speech_onset_frame(env, fps=fps) if env else 0
+    if aligned_words:
+        first_w_f = int(aligned_words[0].get("frame", 0))
+        if acoustic_onset_f > 0 and abs(first_w_f - acoustic_onset_f) > int(0.45 * fps):
+            onset_f = acoustic_onset_f
+        else:
+            onset_f = max(0, min(int(1.2 * fps), max(0, first_w_f - 2)))
+    else:
+        onset_f = acoustic_onset_f
+    onset_f = max(0, min(max(0, frames - m), onset_f))
+
+    if m == 1:
+        return [[onset_f, frames, zh_chunks[0]]], onset_f
+
+    acoustic_pauses = extract_acoustic_pauses(env, fps=fps, min_pause_s=0.14) if env else []
+    pause_mids_f = [int(round(sm * fps)) for _, _, sm in acoustic_pauses]
+    snap_max_f = int(round(snap_window_s * fps))
+    n_words = len(aligned_words)
+
+    def _word_start(idx: int) -> int:
+        if not aligned_words:
+            return onset_f
+        w = aligned_words[max(0, min(n_words - 1, idx))]
+        return int(w.get("frame", 0))
+
+    def _word_end(idx: int) -> int:
+        if not aligned_words:
+            return frames
+        w = aligned_words[max(0, min(n_words - 1, idx))]
+        return int(w.get("end_frame", w.get("frame", 0)))
+
+    # Compute raw boundary frames for boundaries i = 0..m-2
+    raw_boundaries: list[int] = [0] * (m - 1)
+    i = 0
+    while i < m - 1:
+        s_i, e_i = word_spans[i]
+        s_next, _ = word_spans[i + 1]
+        if e_i < s_next:
+            w_end_f = _word_end(e_i)
+            w_next_f = _word_start(s_next)
+            raw_boundaries[i] = int(round(0.5 * (w_end_f + w_next_f)))
+            i += 1
+        else:
+            # Group contiguous chunks sharing overlapping English word spans and split proportionally by display width
+            g_start = i
+            g_end = i + 1
+            while g_end < m - 1 and word_spans[g_end][1] >= word_spans[g_end + 1][0]:
+                g_end += 1
+            f_lo = _word_start(word_spans[g_start][0])
+            f_hi = _word_end(word_spans[g_end][1])
+            if g_end < m - 1 and word_spans[g_end][1] < word_spans[g_end + 1][0]:
+                f_hi = int(round(0.5 * (f_hi + _word_start(word_spans[g_end + 1][0]))))
+            weights = [max(1.0, display_width_units(zh_chunks[k])) for k in range(g_start, g_end + 1)]
+            w_sum = sum(weights) or 1.0
+            acc = 0.0
+            for k in range(g_start, g_end):
+                acc += weights[k - g_start]
+                raw_boundaries[k] = int(round(f_lo + (f_hi - f_lo) * (acc / w_sum)))
+            if g_end < m - 1:
+                raw_boundaries[g_end] = f_hi
+            i = g_end + 1
+
+    # Snap each boundary within ±snap_window_s to nearest real acoustic pause midpoint
+    used_pauses: set[int] = set()
+    sub_windows: list[list] = []
+    cursor = onset_f
+    for b_idx in range(m - 1):
+        f0 = cursor
+        raw_end = raw_boundaries[b_idx]
+        s_i, e_i = word_spans[b_idx]
+        s_next, _ = word_spans[b_idx + 1]
+        if pause_mids_f and e_i < s_next:
+            # Prefer silence valleys lying near the exact word gap, bounded by neighboring words
+            guard_lo = max(f0 + 12, _word_start(e_i))
+            guard_hi = min(frames - (m - 1 - b_idx) * 12, max(raw_end + snap_max_f, _word_end(s_next)))
+            cands = [
+                pf for pf in pause_mids_f
+                if pf not in used_pauses
+                and abs(pf - raw_end) <= snap_max_f
+                and guard_lo <= pf <= guard_hi
+            ]
+            if cands:
+                best_pf = min(cands, key=lambda pf: abs(pf - raw_end))
+                raw_end = best_pf
+                used_pauses.add(best_pf)
+        min_step = 12 if (frames - f0) >= (m - b_idx) * 12 else 1
+        min_end = f0 + min_step
+        max_end = frames - (m - 1 - b_idx) * min_step
+        if max_end < min_end:
+            min_end = f0 + 1
+            max_end = frames - (m - 1 - b_idx)
+        f1 = max(min_end, min(max_end, raw_end))
+        sub_windows.append([f0, f1, zh_chunks[b_idx]])
+        cursor = f1
+    sub_windows.append([cursor, frames, zh_chunks[-1]])
+
+    if "".join(w[2] for w in sub_windows) != sub_text:
+        raise ValueError("build_sub_windows_from_word_map: verbatim subtitle invariant violated")
+    return sub_windows, onset_f
+
+
+def align_cue_stt(
+    cue_id: str,
+    tts_text: str,
+    sub_text: str,
+    frames: int,
+    wav_path: Path,
+    fps: int = 60,
+    *,
+    project: str | None = None,
+    location: str = DEFAULT_VERTEX_LOCATION,
+    backend: str = "vertex",
+    api_key: str | None = None,
+    model: str | None = None,
+    token_provider=None,
+    custom_zh_chunks: list[str] | None = None,
+    stt_call_fn=None,
+    text_call_fn=None,
+) -> dict:
+    """3-stage decoupled STT forced aligner: Cloud STT word clock + pure-text EN->ZH map + WAV pause snap."""
+    frames = max(1, int(frames))
+    env = extract_speech_envelope(wav_path, fps=fps)
+    tts_pairs = tokenize_tts_words_with_punct(tts_text or "")
+    tts_words = [w for w, _ in tts_pairs]
+    phrases = _extract_speech_context_phrases(tts_text or "")
+
+    # Stage 1: Real acoustic word-level clock via Cloud Speech-to-Text with automatic tail continuation
+    stt_words = transcribe_wav_gcp_stt(
+        wav_path,
+        phrases=phrases,
+        project=project,
+        token_provider=token_provider,
+        env=env,
+        fps=fps,
+        stt_call_fn=stt_call_fn,
+    )
+    if not stt_words and any(v >= 0.045 for v in env):
+        raise RuntimeError(f"Cloud STT returned 0 words for non-silent WAV {wav_path}")
+
+    aligned_words = align_stt_words_to_tts(tts_words, stt_words, frames, env=env, fps=fps)
+
+    # Build English clause spans directly from aligned words
+    clauses_out: list[dict] = []
+    if tts_pairs:
+        c_start = 0
+        c_idx = 0
+        for wi, (_, punct) in enumerate(tts_pairs):
+            is_break = any(ch in punct for ch in ".!?;:,\u2014") or wi == len(tts_pairs) - 1
+            if is_break:
+                cl_text = " ".join(f"{tts_pairs[k][0]}{tts_pairs[k][1]}" for k in range(c_start, wi + 1))
+                f0 = aligned_words[c_start]["frame"]
+                f1 = frames if wi == len(tts_pairs) - 1 else max(f0 + 1, aligned_words[wi]["end_frame"])
+                clauses_out.append({"index": c_idx, "text": cl_text, "start_frame": f0, "end_frame": f1})
+                c_idx += 1
+                c_start = wi + 1
+
+    # Choose verbatim Chinese subtitle chunks (preserving custom chunks if valid)
+    if (
+        custom_zh_chunks
+        and "".join(custom_zh_chunks) == (sub_text or "")
+        and all(ch == ch.strip() and ch for ch in custom_zh_chunks)
+    ):
+        zh_chunks = list(custom_zh_chunks)
+    else:
+        zh_chunks = _split_zh_sub_chunks(sub_text or "")
+
+    # Stage 2: Pure-text EN->ZH semantic word-interval mapping (zero audio stopwatch hallucination)
+    word_spans, _ = map_zh_chunks_to_en_words(
+        tts_text or "",
+        tts_pairs,
+        zh_chunks,
+        api_key=api_key,
+        model=model,
+        backend=backend,
+        project=project,
+        location=location,
+        token_provider=token_provider,
+        text_call_fn=text_call_fn,
+    )
+
+    # Stage 3: Silence-valley snapping & strict packaging
+    sub_windows, onset_f = build_sub_windows_from_word_map(
+        sub_text or "",
+        zh_chunks,
+        word_spans,
+        aligned_words,
+        frames,
+        env=env,
+        fps=fps,
+    )
+
+    # Strip internal 'anchored' flag for compact JSON output while preserving exact word, frame, end_frame
+    words_compact = [
+        {"word": w["word"], "frame": w["frame"], "end_frame": w["end_frame"]}
+        for w in aligned_words
+    ]
+    return {
+        "id": cue_id,
+        "frames": frames,
+        "speech_start_frame": onset_f,
+        "words": words_compact,
+        "clauses": clauses_out,
+        "sub_windows": sub_windows,
+    }
+
+
 def resolve_default_gemini_model(backend: str, model: str | None = None) -> str:
     if model:
         return model
@@ -717,7 +1945,10 @@ def build_word_timings(
     intake_override: Path | None = None,
     manifest_override: Path | None = None,
     voice_dir_override: Path | None = None,
-    workers: int = 4,
+    workers: int = 6,
+    custom_zh_chunks_by_id: dict[str, list[str]] | None = None,
+    stt_call_fn=None,
+    text_call_fn=None,
 ) -> dict:
     lec = lecture_id.lower()
     intake_dir = Path(intake_override).resolve() if intake_override is not None else (root / "intake" / lec)
@@ -747,26 +1978,44 @@ def build_word_timings(
     else:
         cand_local = root / "local" / "voice" / lec
         voice_dir = cand_local if (cand_local / "cues").is_dir() else (ROOT / "local" / "voice" / lec)
-    effective_model = resolve_default_gemini_model(backend, model)
+
+    effective_backend = "vertex" if (mode == "stt" and backend == DEFAULT_BACKEND and not load_dotenv_var("GEMINI_API_KEY", root=root)) else backend
+    effective_model = resolve_default_gemini_model(effective_backend, model)
     api_key = load_dotenv_var("GEMINI_API_KEY", root=root) or load_dotenv_var("GEMINI_API_KEY", root=ROOT)
     token_provider = None
     vertex_project = None
     vertex_location = resolve_vertex_location(location)
-    if backend == "vertex":
-        vertex_project = resolve_vertex_project(project)
+
+    if effective_backend == "vertex" or mode == "stt":
+        if stt_call_fn is None:
+            try:
+                vertex_project = resolve_vertex_project(project)
+            except ValueError:
+                if mode == "stt" or effective_backend == "vertex":
+                    raise
+        else:
+            vertex_project = project
         v_key = load_dotenv_var("VERTEX_API_KEY", root=root)
-        if v_key:
+        if effective_backend == "vertex" and v_key and mode != "stt":
             api_key = v_key
         else:
-            api_key = None
-            token_provider = VertexTokenProvider()
+            if effective_backend == "vertex":
+                api_key = None
+            if stt_call_fn is None:
+                token_provider = VertexTokenProvider()
 
-    has_gemini_auth = bool(token_provider or api_key)
+    has_gemini_auth = bool(token_provider or api_key or text_call_fn is not None)
+    has_stt_auth = bool(stt_call_fn is not None or (token_provider is not None and vertex_project))
+    has_cues_dir = (voice_dir / "cues").is_dir()
+
+    requested_auto = (mode == "auto")
     effective_mode = mode
     if effective_mode == "auto":
-        if has_gemini_auth and (voice_dir / "cues").is_dir():
+        if effective_backend == "vertex" and has_stt_auth and has_cues_dir:
+            effective_mode = "stt"
+        elif has_gemini_auth and has_cues_dir:
             effective_mode = "gemini"
-        elif (voice_dir / "cues").is_dir():
+        elif has_cues_dir:
             effective_mode = "energy"
         else:
             effective_mode = "proportional"
@@ -785,30 +2034,72 @@ def build_word_timings(
         if not wav_path.is_file():
             alt = voice_dir / "cues" / f"{cid}.wav"
             wav_path = alt if alt.is_file() else None
+        custom_chunks = (custom_zh_chunks_by_id or {}).get(cid)
 
-        used_gemini = False
-        if effective_mode == "gemini" and has_gemini_auth and wav_path is not None:
+        used_engine = "energy" if wav_path is not None else "proportional"
+        if effective_mode == "stt" and has_stt_auth and wav_path is not None:
+            try:
+                aligned = align_cue_stt(
+                    cid,
+                    tts_text,
+                    sub_text,
+                    frames,
+                    wav_path,
+                    fps=fps,
+                    project=vertex_project,
+                    location=vertex_location,
+                    backend=effective_backend,
+                    api_key=api_key,
+                    model=effective_model,
+                    token_provider=token_provider,
+                    custom_zh_chunks=custom_chunks,
+                    stt_call_fn=stt_call_fn,
+                    text_call_fn=text_call_fn,
+                )
+                used_engine = "stt"
+            except Exception as exc:
+                if requested_auto and has_gemini_auth:
+                    print(f"[cloud_align] STT fallback to gemini for {cid}: {exc}", file=sys.stderr)
+                    try:
+                        aligned = align_cue_gemini_cloud(
+                            api_key, effective_model, cid, tts_text, sub_text, frames, wav_path, fps=fps,
+                            backend=effective_backend, project=vertex_project, location=vertex_location,
+                            token_provider=token_provider,
+                        )
+                        used_engine = "gemini"
+                    except Exception as exc2:
+                        print(f"[cloud_align] Gemini fallback to energy for {cid}: {exc2}", file=sys.stderr)
+                        aligned = align_cue_energy(cid, tts_text, sub_text, frames, wav_path=wav_path, fps=fps)
+                        used_engine = "energy"
+                else:
+                    print(f"[cloud_align] STT fallback to energy for {cid}: {exc}", file=sys.stderr)
+                    aligned = align_cue_energy(cid, tts_text, sub_text, frames, wav_path=wav_path, fps=fps)
+                    used_engine = "energy"
+        elif effective_mode == "gemini" and has_gemini_auth and wav_path is not None:
             try:
                 aligned = align_cue_gemini_cloud(
                     api_key, effective_model, cid, tts_text, sub_text, frames, wav_path, fps=fps,
-                    backend=backend, project=vertex_project, location=vertex_location,
+                    backend=effective_backend, project=vertex_project, location=vertex_location,
                     token_provider=token_provider,
                 )
-                used_gemini = True
+                used_engine = "gemini"
             except Exception as exc:
                 print(f"[cloud_align] Gemini cloud fallback to energy for {cid}: {exc}", file=sys.stderr)
                 aligned = align_cue_energy(cid, tts_text, sub_text, frames, wav_path=wav_path, fps=fps)
+                used_engine = "energy"
         elif effective_mode == "energy" and wav_path is not None:
             aligned = align_cue_energy(cid, tts_text, sub_text, frames, wav_path=wav_path, fps=fps)
+            used_engine = "energy"
         else:
             aligned = align_cue_energy(cid, tts_text, sub_text, frames, wav_path=None, fps=fps)
+            used_engine = "proportional"
 
         if act is not None:
             aligned["act"] = int(act)
         aligned["seconds"] = round(frames / float(fps), 3)
-        return aligned, used_gemini
+        return aligned, used_engine
 
-    pool_size = max(1, min(int(workers or 1), len(items) or 1)) if effective_mode == "gemini" else 1
+    pool_size = max(1, min(int(workers or 1), len(items) or 1)) if effective_mode in ("stt", "gemini") else 1
     if pool_size > 1:
         with ThreadPoolExecutor(max_workers=pool_size) as pool:
             pairs = list(pool.map(_align_one, items))
@@ -816,14 +2107,25 @@ def build_word_timings(
         pairs = [_align_one(item) for item in items]
 
     cues_out = [p[0] for p in pairs]
-    gemini_hits = sum(1 for _, used in pairs if used)
-    energy_fallbacks = len(pairs) - gemini_hits
+    stt_hits = sum(1 for _, eng in pairs if eng == "stt")
+    gemini_hits = sum(1 for _, eng in pairs if eng == "gemini")
 
-    if effective_mode == "gemini":
-        if gemini_hits == len(cues_out) and len(cues_out) > 0:
-            aligner_label = f"gemini:{backend}"
+    if effective_mode == "stt":
+        if stt_hits == len(cues_out) and len(cues_out) > 0:
+            aligner_label = "stt:gcp"
+        elif stt_hits > 0:
+            aligner_label = f"stt:gcp+fallback({len(cues_out) - stt_hits})"
+        elif gemini_hits == len(cues_out) and len(cues_out) > 0:
+            aligner_label = f"gemini:{effective_backend}"
         elif gemini_hits > 0:
-            aligner_label = f"gemini:{backend}+energy-fallback({energy_fallbacks})"
+            aligner_label = f"gemini:{effective_backend}+energy-fallback({len(cues_out) - gemini_hits})"
+        else:
+            aligner_label = "energy"
+    elif effective_mode == "gemini":
+        if gemini_hits == len(cues_out) and len(cues_out) > 0:
+            aligner_label = f"gemini:{effective_backend}"
+        elif gemini_hits > 0:
+            aligner_label = f"gemini:{effective_backend}+energy-fallback({len(cues_out) - gemini_hits})"
         else:
             aligner_label = "energy"
     else:
@@ -843,7 +2145,11 @@ def build_word_timings(
         "total_frames": sum(c["frames"] for c in cues_out),
         "cues": cues_out,
     }
-    if effective_mode == "gemini" and gemini_hits > 0:
+    if effective_mode == "stt" and stt_hits > 0:
+        out_doc["stt_model"] = DEFAULT_STT_MODEL
+        if has_gemini_auth:
+            out_doc["model"] = effective_model
+    elif effective_mode == "gemini" and gemini_hits > 0:
         out_doc["model"] = effective_model
     return out_doc
 
@@ -851,19 +2157,19 @@ def build_word_timings(
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("lecture", help="讲次 ID（如 l01、l02、l03）")
-    p.add_argument("--mode", choices=("auto", "gemini", "energy", "proportional"), default="auto")
+    p.add_argument("--mode", choices=("auto", "stt", "gemini", "energy", "proportional"), default="auto")
     p.add_argument(
         "--model",
         default=None,
-        help=f"Gemini 云端音频对齐模型（aistudio 默认 {DEFAULT_GEMINI_MODEL}，vertex 默认 {DEFAULT_VERTEX_GEMINI_MODEL}）",
+        help=f"Gemini 云端音频/文本对齐模型（aistudio 默认 {DEFAULT_GEMINI_MODEL}，vertex 默认 {DEFAULT_VERTEX_GEMINI_MODEL}）",
     )
     p.add_argument("--backend", choices=("aistudio", "vertex"), default=DEFAULT_BACKEND, help="Gemini API 后端：aistudio 或 vertex")
-    p.add_argument("--project", default=None, help="Vertex AI GCP Project ID")
+    p.add_argument("--project", default=None, help="Vertex AI / Cloud STT GCP Project ID")
     p.add_argument("--location", default=DEFAULT_VERTEX_LOCATION, help=f"Vertex AI 区域（默认 {DEFAULT_VERTEX_LOCATION}）")
     p.add_argument("--intake", type=Path, default=None, help="可选：覆盖 intake/<id> 目录（如独立 worktree 内重写后的 narration.json）")
     p.add_argument("--manifest", type=Path, default=None, help="可选：覆盖 voice-manifest.json 路径（如隔离样片目录）")
     p.add_argument("--voice-dir", type=Path, default=None, help="可选：覆盖 WAV 根目录（默认与 --manifest 同级）")
-    p.add_argument("--workers", type=int, default=4, help="Gemini 云端对齐并发线程数（默认 4）")
+    p.add_argument("--workers", type=int, default=6, help="云端对齐并发线程数（默认 6）")
     p.add_argument("--out", type=Path, help="输出路径（默认 intake/<id>/word-timings.json）")
     a = p.parse_args()
 

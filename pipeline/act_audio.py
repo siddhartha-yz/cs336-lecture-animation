@@ -17,6 +17,7 @@ import urllib.error
 import urllib.request
 import wave
 
+import cloud_align
 import gemini_tts
 import lecture as lecture_mod
 import scaffold_40m
@@ -407,6 +408,239 @@ def split_act_wav_acoustic(
     return records, warnings
 
 
+def split_act_wav_stt(
+    act_wav_path: Path,
+    act_cues: list[dict],
+    out_dir: Path,
+    *,
+    act_no: int = 1,
+    project: str | None = None,
+    token_provider=None,
+    stt_call_fn=None,
+    thresh_db: float = -36.0,
+    min_valley_s: float = 0.14,
+    min_cue_s: float = 0.8,
+) -> tuple[list[dict], list[str]]:
+    """Split a continuous whole-act WAV using Cloud STT word-level forced alignment + silence valley snapping."""
+    samples, sr = read_mono_wav_samples(act_wav_path)
+    samples_per_frame = sr // FPS
+    if sr % FPS != 0:
+        raise ValueError(f"采样率 {sr} 必须可被 {FPS} 整除（推荐 48000 Hz）")
+    rem = len(samples) % samples_per_frame
+    if rem != 0:
+        samples = samples + [0] * (samples_per_frame - rem)
+
+    total_frames = len(samples) // samples_per_frame
+    total_dur_s = len(samples) / float(sr)
+    valleys = detect_rms_valleys(samples, sr=sr, thresh_db=thresh_db, min_dur_s=min_valley_s)
+
+    if len(act_cues) <= 1:
+        return split_act_wav_acoustic(
+            act_wav_path, act_cues, out_dir, act_no=act_no,
+            thresh_db=thresh_db, min_valley_s=min_valley_s, min_cue_s=min_cue_s,
+        )
+
+    eff_project = project
+    eff_tp = token_provider
+    if stt_call_fn is None:
+        if eff_project is None:
+            eff_project = gemini_tts.resolve_vertex_project(None)
+        if eff_tp is None:
+            eff_tp = gemini_tts.VertexTokenProvider()
+
+    # Build concatenated act word sequence with per-cue word index bounds
+    all_words: list[str] = []
+    cue_word_bounds: list[tuple[int, int]] = []
+    merged_tts_parts: list[str] = []
+    for cue in act_cues:
+        tts = str(cue.get("tts") or "")
+        merged_tts_parts.append(tts)
+        toks = [w for w, _ in cloud_align.tokenize_tts_words_with_punct(tts)]
+        start_w = len(all_words)
+        if not toks:
+            toks = ["word"]
+        all_words.extend(toks)
+        cue_word_bounds.append((start_w, len(all_words) - 1))
+
+    phrases = cloud_align._extract_speech_context_phrases(" ".join(merged_tts_parts), max_phrases=200)
+    env = cloud_align.extract_speech_envelope(act_wav_path, fps=FPS)
+    stt_words = cloud_align.transcribe_long_wav_gcp_stt(
+        act_wav_path,
+        phrases=phrases,
+        project=eff_project,
+        token_provider=eff_tp,
+        env=env,
+        fps=FPS,
+        stt_call_fn=stt_call_fn,
+    )
+    if not stt_words:
+        raise RuntimeError(f"Cloud STT 对整幕音频 {act_wav_path} 返回 0 个词，无法执行 STT 切分")
+
+    aligned = cloud_align.align_stt_words_to_tts(all_words, stt_words, total_frames, env=env, fps=FPS)
+
+    warnings: list[str] = []
+    cut_samples = [0]
+    chosen_valleys: list[dict | None] = []
+    min_step = max(samples_per_frame, int(round(min_cue_s * sr)))
+
+    for i in range(len(act_cues) - 1):
+        prev_last_idx = cue_word_bounds[i][1]
+        next_first_idx = cue_word_bounds[i + 1][0]
+        prev_end_s = aligned[prev_last_idx]["end_frame"] / float(FPS)
+        next_start_s = aligned[next_first_idx]["frame"] / float(FPS)
+        if next_start_s < prev_end_s:
+            next_start_s = prev_end_s
+        target_s = 0.5 * (prev_end_s + next_start_s)
+
+        # Priority 1: silence valley overlapping the exact [prev_end_s, next_start_s] word gap
+        gap_valleys = [
+            v for v in valleys
+            if v["end"] >= prev_end_s - 0.12 and v["start"] <= next_start_s + 0.12
+        ]
+        chosen: dict | None = None
+        if gap_valleys:
+            strict_inside = [
+                v for v in gap_valleys
+                if prev_end_s - 0.05 <= v["mid"] <= next_start_s + 0.05
+            ]
+            pool = strict_inside or gap_valleys
+            chosen = min(pool, key=lambda v: abs(v["mid"] - target_s) - min(0.5, v["dur"]) * 0.2)
+        else:
+            near_valleys = [v for v in valleys if abs(v["mid"] - target_s) <= 0.85]
+            if near_valleys:
+                chosen = min(near_valleys, key=lambda v: abs(v["mid"] - target_s))
+
+        t_cut = chosen["mid"] if chosen is not None else target_s
+        if chosen is None:
+            warnings.append(
+                f"Act {act_no} B{i:02d} ({act_cues[i]['id']}->{act_cues[i+1]['id']}): "
+                f"STT 词缝 {prev_end_s:.2f}s..{next_start_s:.2f}s 附近无显著静音谷，直接使用词缝中点 {t_cut:.2f}s"
+            )
+        frame_idx = int(round(t_cut * FPS))
+        cs = frame_idx * samples_per_frame
+        cs = max(cut_samples[-1] + min_step, min(len(samples) - (len(act_cues) - 1 - i) * min_step, cs))
+        cs = (cs // samples_per_frame) * samples_per_frame
+        cut_samples.append(cs)
+        chosen_valleys.append(chosen)
+    cut_samples.append(len(samples))
+
+    cues_dir = out_dir / "cues"
+    acts_dir = out_dir / "acts"
+    cues_dir.mkdir(parents=True, exist_ok=True)
+    acts_dir.mkdir(parents=True, exist_ok=True)
+    fade_len = max(1, int(round(sr * 0.005)))
+
+    records: list[dict] = []
+    rebuilt_pcm: list[int] = []
+    for i, cue in enumerate(act_cues):
+        s0, s1 = cut_samples[i], cut_samples[i + 1]
+        seg = apply_edge_fades(samples[s0:s1], fade_in=(i > 0), fade_out=(i < len(act_cues) - 1), fade_len=fade_len)
+        cue_wav = cues_dir / f"{cue['id']}.wav"
+        write_mono_wav_samples(seg, cue_wav, sr=sr)
+        rebuilt_pcm.extend(seg)
+        frames = len(seg) // samples_per_frame
+        sec = frames / float(FPS)
+        wcnt = count_words(cue.get("tts", ""))
+        wpm = round(wcnt / max(0.01, sec / 60.0), 1) if wcnt else 0.0
+        v_after = chosen_valleys[i] if i < len(chosen_valleys) else None
+        records.append({
+            "id": cue["id"],
+            "act": act_no,
+            "kind": cue.get("kind", "prose"),
+            "wav": f"cues/{cue['id']}.wav",
+            "seconds": round(sec, 4),
+            "frames": frames,
+            "words": wcnt,
+            "wpm": wpm,
+            "cut_valley_dur_s": v_after["dur"] if v_after else None,
+            "splitter": "stt:gcp",
+        })
+
+    write_mono_wav_samples(rebuilt_pcm, acts_dir / f"act{act_no}.wav", sr=sr)
+    return records, warnings
+
+
+def _tokens_match_fuzzy(a: str, b: str) -> bool:
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if cloud_align._DIGIT_TO_WORD.get(a) == b or cloud_align._WORD_TO_DIGIT.get(a) == b:
+        return True
+    if len(a) >= 4 and len(b) >= 4 and (a in b or b in a):
+        return True
+    return cloud_align._word_pair_score(a, b) >= 1.8
+
+
+def _edge_match_stats(spoken_words: list[dict], target_tokens: list[str]) -> tuple[int, float]:
+    """Count how many of spoken_words match target_tokens (with normalized + digit/word fuzzy matching)."""
+    spoken_norms = [cloud_align._norm_stt_token(w.get("word", "")) for w in spoken_words]
+    spoken_norms = [t for t in spoken_norms if t]
+    if not spoken_norms or not target_tokens:
+        return 0, 0.0
+    hits = sum(1 for st in spoken_norms if any(_tokens_match_fuzzy(st, tt) for tt in target_tokens))
+    return hits, hits / float(len(spoken_norms))
+
+
+def _find_target_phrase_start_s(spoken_words: list[dict], target_head: list[str]) -> float | None:
+    """Locate earliest timestamp in spoken_words where >=2 words of target_head[:5] appear consecutively."""
+    if not spoken_words or not target_head:
+        return None
+    norms = [cloud_align._norm_stt_token(w.get("word", "")) for w in spoken_words]
+    head = target_head[:5]
+    for idx in range(len(norms)):
+        if _tokens_match_fuzzy(norms[idx], head[0]):
+            if len(head) == 1:
+                prev_end = spoken_words[idx - 1]["end_s"] if idx > 0 else 0.0
+                return 0.5 * (prev_end + spoken_words[idx]["start_s"])
+            look = norms[idx + 1 : idx + 4]
+            if any(_tokens_match_fuzzy(t, h) for t in look for h in head[1:3]):
+                prev_end = spoken_words[idx - 1]["end_s"] if idx > 0 else 0.0
+                return 0.5 * (prev_end + spoken_words[idx]["start_s"])
+    return None
+
+
+def _stt_transcribe_cue_edges(
+    wav_path: Path,
+    dur_s: float,
+    phrases: list[str],
+    *,
+    project: str | None = None,
+    token_provider=None,
+    stt_call_fn=None,
+    edge_win_s: float = 11.0,
+) -> tuple[list[dict], list[dict]]:
+    """Return (head_words, tail_words) for a single cue WAV via Cloud STT."""
+    if dur_s <= edge_win_s * 1.8:
+        words = cloud_align.transcribe_wav_gcp_stt(
+            wav_path,
+            phrases=phrases,
+            project=project,
+            token_provider=token_provider,
+            stt_call_fn=stt_call_fn,
+        )
+        return words, words
+    head_words = cloud_align.transcribe_wav_gcp_stt(
+        wav_path,
+        phrases=phrases,
+        project=project,
+        token_provider=token_provider,
+        start_s=0.0,
+        end_s=min(dur_s, edge_win_s),
+        stt_call_fn=stt_call_fn,
+    )
+    tail_words = cloud_align.transcribe_wav_gcp_stt(
+        wav_path,
+        phrases=phrases,
+        project=project,
+        token_provider=token_provider,
+        start_s=max(0.0, dur_s - edge_win_s),
+        end_s=dur_s,
+        stt_call_fn=stt_call_fn,
+    )
+    return head_words, tail_words
+
+
 def verify_act_boundaries(
     lecture_id: str,
     *,
@@ -417,8 +651,13 @@ def verify_act_boundaries(
     min_boundary_s: float = 0.10,
     min_question_trail_s: float = 0.10,
     thresh_db: float = -35.0,
+    verify_stt: bool = False,
+    project: str | None = None,
+    token_provider=None,
+    stt_call_fn=None,
+    stt_workers: int = 6,
 ) -> dict:
-    """Verify inter-cue silence margins and enforce the #449 Question-Hold anti-truncation gate."""
+    """Verify inter-cue silence margins, #449 Question-Hold anti-truncation gate, and optional STT edge verification."""
     slug = lecture_id.strip().lower()
     idir = Path(intake_dir).resolve() if intake_dir is not None else (root / "intake" / slug)
     vdir = Path(voice_dir).resolve() if voice_dir is not None else (root / "local" / "voice" / slug)
@@ -432,9 +671,18 @@ def verify_act_boundaries(
     total_acts = len(act_counts)
     target_acts = list(acts) if acts else list(range(1, total_acts + 1))
 
+    eff_project = project
+    eff_tp = token_provider
+    if verify_stt and stt_call_fn is None:
+        if eff_project is None:
+            eff_project = gemini_tts.resolve_vertex_project(None)
+        if eff_tp is None:
+            eff_tp = gemini_tts.VertexTokenProvider()
+
     errors: list[str] = []
     warnings: list[str] = []
     act_reports: dict[str, list[dict]] = {}
+    stt_reports: dict[str, list[dict]] = {}
 
     for act_no in target_acts:
         s0, s1 = scaffold_40m.act_slice_bounds(act_counts, act_no)
@@ -461,6 +709,8 @@ def verify_act_boundaries(
             m["id"] = cid
             m["kind"] = cue.get("kind", "prose")
             m["frames"] = int(vm_row["frames"])
+            m["wav_path"] = wav_p
+            m["tts"] = str(cue.get("tts") or "")
             metrics.append(m)
 
         cum_s = 0.0
@@ -547,13 +797,148 @@ def verify_act_boundaries(
                     )
         act_reports[f"act{act_no}"] = boundaries_info
 
-    return {
+        if verify_stt and metrics:
+            # Concurrently transcribe head/tail edges of every cue WAV in this act via Cloud STT
+            def _probe_cue(idx_and_m: tuple[int, dict]) -> tuple[int, list[dict], list[dict]]:
+                idx_m, m_item = idx_and_m
+                ctx_texts = [m_item["tts"]]
+                if idx_m > 0:
+                    ctx_texts.append(metrics[idx_m - 1]["tts"])
+                if idx_m + 1 < len(metrics):
+                    ctx_texts.append(metrics[idx_m + 1]["tts"])
+                phrases = cloud_align._extract_speech_context_phrases(" ".join(ctx_texts), max_phrases=120)
+                hw, tw = _stt_transcribe_cue_edges(
+                    m_item["wav_path"],
+                    m_item["duration_s"],
+                    phrases,
+                    project=eff_project,
+                    token_provider=eff_tp,
+                    stt_call_fn=stt_call_fn,
+                )
+                return idx_m, hw, tw
+
+            indexed = list(enumerate(metrics))
+            pool_n = max(1, min(int(stt_workers or 1), len(indexed)))
+            if pool_n > 1 and stt_call_fn is None:
+                with ThreadPoolExecutor(max_workers=pool_n) as pool:
+                    probed = list(pool.map(_probe_cue, indexed))
+            else:
+                probed = [_probe_cue(it) for it in indexed]
+            edges_by_idx = {idx_m: (hw, tw) for idx_m, hw, tw in probed}
+
+            cue_starts_s: list[float] = []
+            acc_t = 0.0
+            for m_item in metrics:
+                cue_starts_s.append(acc_t)
+                acc_t += m_item["duration_s"]
+
+            norm_lists = [
+                [cloud_align._norm_stt_token(w) for w, _ in cloud_align.tokenize_tts_words_with_punct(m_item["tts"]) if cloud_align._norm_stt_token(w)]
+                for m_item in metrics
+            ]
+            act_stt_rows: list[dict] = []
+            flagged_boundaries: set[int] = set()
+
+            for i, cur in enumerate(metrics):
+                hw, tw = edges_by_idx[i]
+                head_5 = hw[:5]
+                tail_5 = tw[-5:] if tw else []
+                own_head = norm_lists[i][:10]
+                own_tail = norm_lists[i][-10:]
+                own_h_hits, own_h_ratio = _edge_match_stats(head_5, own_head)
+                own_t_hits, own_t_ratio = _edge_match_stats(tail_5, own_tail)
+                row_diag: dict = {
+                    "id": cur["id"],
+                    "head_spoken": " ".join(w["word"] for w in head_5),
+                    "tail_spoken": " ".join(w["word"] for w in tail_5),
+                    "own_head_ratio": round(own_h_ratio, 3),
+                    "own_tail_ratio": round(own_t_ratio, 3),
+                }
+
+                # Check head against previous cue's tail (catches prev tail stolen into cur head, e.g. #03 -> #04 6s bug)
+                if i > 0 and head_5:
+                    prev_tail = norm_lists[i - 1][-18:]
+                    prev_hits, prev_ratio = _edge_match_stats(head_5, prev_tail)
+                    row_diag["prev_tail_overlap"] = round(prev_ratio, 3)
+                    if (prev_hits >= 2 and own_h_hits == 0) or (
+                        prev_hits >= 3 and prev_ratio >= own_h_ratio + 0.30 and own_h_ratio < 0.35
+                    ):
+                        # Locate true onset of cur's own head inside cur WAV to suggest exact shift
+                        delta_s = _find_target_phrase_start_s(hw, own_head)
+                        if delta_s is None and cur["duration_s"] > 11.0:
+                            full_w = cloud_align.transcribe_wav_gcp_stt(
+                                cur["wav_path"],
+                                phrases=cloud_align._extract_speech_context_phrases(cur["tts"], max_phrases=80),
+                                project=eff_project,
+                                token_provider=eff_tp,
+                                stt_call_fn=stt_call_fn,
+                            )
+                            delta_s = _find_target_phrase_start_s(full_w, own_head)
+                        raw_new_cut = cue_starts_s[i] + (delta_s if delta_s is not None else 0.0)
+                        snapped_cut = raw_new_cut
+                        if delta_s is not None and act_valleys:
+                            near_v = [v for v in act_valleys if abs(v["mid"] - raw_new_cut) <= 1.2]
+                            if near_v:
+                                snapped_cut = min(near_v, key=lambda v: abs(v["mid"] - raw_new_cut))["mid"]
+                                delta_s = snapped_cut - cue_starts_s[i]
+                        shift_hint = (
+                            f"；建议将 {metrics[i-1]['id']}->{cur['id']} 切点平移 {delta_s:+.2f}s 至 {snapped_cut:.3f}s"
+                            if delta_s is not None
+                            else ""
+                        )
+                        row_diag["suggested_shift_s"] = round(delta_s, 3) if delta_s is not None else None
+                        row_diag["suggested_cut_sec"] = round(snapped_cut, 3) if delta_s is not None else None
+                        flagged_boundaries.add(i - 1)
+                        errors.append(
+                            f"[STT-MISCUT] Act {act_no} s{i+1:02d} {cur['id']} 开头混入上镜 {metrics[i-1]['id']} 尾句"
+                            f"（实听开头: {row_diag['head_spoken']!r}, prev_hit={prev_hits}/{len(head_5)}, "
+                            f"own_hit={own_h_hits}/{len(head_5)}{shift_hint}）"
+                        )
+
+                # Check tail against next cue's head (catches next head stolen into cur tail)
+                if i + 1 < len(metrics) and tail_5:
+                    next_head = norm_lists[i + 1][:18]
+                    next_hits, next_ratio = _edge_match_stats(tail_5, next_head)
+                    row_diag["next_head_overlap"] = round(next_ratio, 3)
+                    if (next_hits >= 2 and own_t_hits == 0) or (
+                        next_hits >= 3 and next_ratio >= own_t_ratio + 0.30 and own_t_ratio < 0.35
+                    ):
+                        # Find where next cue's head begins inside cur's tail window
+                        local_cut = _find_target_phrase_start_s(tw, next_head)
+                        delta_s = (local_cut - cur["duration_s"]) if local_cut is not None else None
+                        boundary_s = cue_starts_s[i] + cur["duration_s"]
+                        snapped_cut = boundary_s + (delta_s if delta_s is not None else 0.0)
+                        if delta_s is not None and act_valleys:
+                            near_v = [v for v in act_valleys if abs(v["mid"] - snapped_cut) <= 1.2]
+                            if near_v:
+                                snapped_cut = min(near_v, key=lambda v: abs(v["mid"] - snapped_cut))["mid"]
+                                delta_s = snapped_cut - boundary_s
+                        shift_hint = (
+                            f"；建议将 {cur['id']}->{metrics[i+1]['id']} 切点平移 {delta_s:+.2f}s 至 {snapped_cut:.3f}s"
+                            if delta_s is not None
+                            else ""
+                        )
+                        row_diag["suggested_shift_s"] = round(delta_s, 3) if delta_s is not None else None
+                        row_diag["suggested_cut_sec"] = round(snapped_cut, 3) if delta_s is not None else None
+                        flagged_boundaries.add(i)
+                        errors.append(
+                            f"[STT-MISCUT] Act {act_no} s{i+1:02d} {cur['id']} 结尾混入下镜 {metrics[i+1]['id']} 开头"
+                            f"（实听结尾: {row_diag['tail_spoken']!r}, next_hit={next_hits}/{len(tail_5)}, "
+                            f"own_hit={own_t_hits}/{len(tail_5)}{shift_hint}）"
+                        )
+                act_stt_rows.append(row_diag)
+            stt_reports[f"act{act_no}"] = act_stt_rows
+
+    result_doc = {
         "lecture": slug,
         "ok": len(errors) == 0,
         "errors": errors,
         "warnings": warnings,
         "acts": act_reports,
     }
+    if verify_stt:
+        result_doc["stt_checks"] = stt_reports
+    return result_doc
 
 
 def reslice_boundary(
@@ -679,8 +1064,9 @@ def synth_whole_act_continuous(
     project: str | None = None,
     location: str = "global",
     force: bool = False,
+    use_stt: bool = False,
 ) -> tuple[list[dict], list[str]]:
-    """Synthesize a continuous whole-act take via Gemini TTS and split cleanly along silence valleys."""
+    """Synthesize a continuous whole-act take via Gemini TTS and split cleanly along silence valleys or STT word boundaries."""
     gemini_tts.load_dotenv(ROOT / ".env")
     brief = json.loads((intake_dir / "brief.json").read_text(encoding="utf-8"))
     narration = json.loads((intake_dir / "narration.json").read_text(encoding="utf-8"))
@@ -720,6 +1106,8 @@ def synth_whole_act_continuous(
             codec_args=["-c:a", "pcm_s16le"],
         )
 
+    if use_stt:
+        return split_act_wav_stt(raw_wav, act_cues, voice_dir, act_no=act_no, project=project)
     return split_act_wav_acoustic(raw_wav, act_cues, voice_dir, act_no=act_no)
 
 
@@ -771,7 +1159,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    sp_ver = sub.add_parser("verify-boundaries", help="核验每镜首尾静音余量与 #449 提问镜思考窗前防截断门禁")
+    sp_ver = sub.add_parser("verify-boundaries", help="核验每镜首尾静音余量、#449 提问镜防截断与可选 STT 跨镜错切门禁")
     sp_ver.add_argument("lecture", help="讲次 slug（如 l16、phys101-l01）")
     sp_ver.add_argument("--root", type=Path, default=None, help="可选：worktree / 仓库根目录")
     sp_ver.add_argument("--voice-dir", type=Path, default=None, help="可选：覆盖 local/voice/<slug> 目录")
@@ -779,12 +1167,16 @@ def main(argv: list[str] | None = None) -> int:
     sp_ver.add_argument("--acts", type=int, nargs="+", default=None, help="可选：仅检查指定幕号")
     sp_ver.add_argument("--min-boundary-s", type=float, default=0.10, help="常规镜间最小合计静音秒数（默认 0.10s）")
     sp_ver.add_argument("--min-question-trail-s", type=float, default=0.10, help="提问镜句尾进入 3s 思考窗前最小静音秒数（默认 0.10s）")
+    sp_ver.add_argument("--verify-stt", action="store_true", help="启用 Cloud STT 核验每镜首 5 词与尾 5 词是否属于本镜，拦截跨镜错切")
+    sp_ver.add_argument("--project", default=None, help="GCP Project ID（配合 --verify-stt）")
     sp_ver.add_argument("--json", action="store_true", help="输出完整 JSON 诊断报告")
 
-    sp_spl = sub.add_parser("split-wav", help="将连续整幕 WAV 按静音谷 DP 切分为逐镜 60fps 帧对齐 WAV 并更新清单")
+    sp_spl = sub.add_parser("split-wav", help="将连续整幕 WAV 按静音谷 DP 或 Cloud STT 词级对齐切分为逐镜 60fps WAV 并更新清单")
     sp_spl.add_argument("lecture", help="讲次 slug")
     sp_spl.add_argument("--act", type=int, required=True, help="幕号（1..K）")
     sp_spl.add_argument("--wav", type=Path, required=True, help="连续整幕原始 WAV 路径")
+    sp_spl.add_argument("--use-stt", action="store_true", help="使用 Cloud STT 全幕词级强制对齐 + 静音谷下刀（杜绝跨镜错切）")
+    sp_spl.add_argument("--project", default=None, help="GCP Project ID（配合 --use-stt）")
     sp_spl.add_argument("--root", type=Path, default=None)
     sp_spl.add_argument("--voice-dir", type=Path, default=None)
     sp_spl.add_argument("--intake-dir", type=Path, default=None)
@@ -798,7 +1190,7 @@ def main(argv: list[str] | None = None) -> int:
     sp_res.add_argument("--voice-dir", type=Path, default=None)
     sp_res.add_argument("--intake-dir", type=Path, default=None)
 
-    sp_syn = sub.add_parser("synth-acts", help="整幕连录 Gemini TTS + 静音谷切分 + #449 边界自检")
+    sp_syn = sub.add_parser("synth-acts", help="整幕连录 Gemini TTS + 静音谷/STT 切分 + #449 边界自检")
     sp_syn.add_argument("lecture", help="讲次 slug")
     sp_syn.add_argument("--acts", type=int, nargs="+", default=None, help="指定分幕列表（默认全幕）")
     sp_syn.add_argument("--voice", default="Orus")
@@ -806,6 +1198,7 @@ def main(argv: list[str] | None = None) -> int:
     sp_syn.add_argument("--backend", choices=("vertex", "aistudio"), default="vertex")
     sp_syn.add_argument("--project", default=None)
     sp_syn.add_argument("--location", default="global")
+    sp_syn.add_argument("--use-stt", action="store_true", help="使用 Cloud STT 词级精准切分并自动跑 STT 边界核验")
     sp_syn.add_argument("--force", action="store_true")
     sp_syn.add_argument("--root", type=Path, default=None)
     sp_syn.add_argument("--voice-dir", type=Path, default=None)
@@ -826,6 +1219,8 @@ def main(argv: list[str] | None = None) -> int:
             acts=a.acts,
             min_boundary_s=a.min_boundary_s,
             min_question_trail_s=a.min_question_trail_s,
+            verify_stt=a.verify_stt,
+            project=a.project,
         )
         if a.json:
             print(json.dumps(rep, ensure_ascii=False, indent=2))
@@ -836,7 +1231,8 @@ def main(argv: list[str] | None = None) -> int:
                 for e in rep["errors"]:
                     print(f"[ERROR] {e}", file=sys.stderr)
                 return 1
-            print(f"[verify-boundaries] {slug}: PASS ({len(rep['acts'])} acts checked, 0 boundary clips, #449 clean)")
+            mode_tag = " + STT edge-verified" if a.verify_stt else ""
+            print(f"[verify-boundaries] {slug}: PASS ({len(rep['acts'])} acts checked, 0 boundary clips, #449 clean{mode_tag})")
         return 0 if rep["ok"] else 1
 
     if a.cmd == "split-wav":
@@ -844,11 +1240,17 @@ def main(argv: list[str] | None = None) -> int:
         narration = json.loads((idir / "narration.json").read_text(encoding="utf-8"))
         act_counts = scaffold_40m.resolve_act_scene_counts(brief, len(narration))
         s0, s1 = scaffold_40m.act_slice_bounds(act_counts, a.act)
-        recs, warns = split_act_wav_acoustic(a.wav, narration[s0:s1], vdir, act_no=a.act)
+        if a.use_stt:
+            recs, warns = split_act_wav_stt(a.wav, narration[s0:s1], vdir, act_no=a.act, project=a.project)
+        else:
+            recs, warns = split_act_wav_acoustic(a.wav, narration[s0:s1], vdir, act_no=a.act)
         mp = _update_voice_manifest(vdir, narration, recs, slug=slug)
         for w in warns:
             print(f"[WARN] {w}", file=sys.stderr)
-        rep = verify_act_boundaries(slug, voice_dir=vdir, intake_dir=idir, root=repo_root, acts=[a.act])
+        rep = verify_act_boundaries(
+            slug, voice_dir=vdir, intake_dir=idir, root=repo_root, acts=[a.act],
+            verify_stt=a.use_stt, project=a.project,
+        )
         if not rep["ok"]:
             for e in rep["errors"]:
                 print(f"[ERROR] {e}", file=sys.stderr)
@@ -881,12 +1283,16 @@ def main(argv: list[str] | None = None) -> int:
                 project=a.project,
                 location=a.location,
                 force=a.force,
+                use_stt=a.use_stt,
             )
             for w in warns:
                 print(f"[WARN] {w}", file=sys.stderr)
             all_recs.extend(recs)
             _update_voice_manifest(vdir, narration, all_recs, slug=slug, model=a.model, voice=a.voice)
-        rep = verify_act_boundaries(slug, voice_dir=vdir, intake_dir=idir, root=repo_root, acts=target_acts)
+        rep = verify_act_boundaries(
+            slug, voice_dir=vdir, intake_dir=idir, root=repo_root, acts=target_acts,
+            verify_stt=a.use_stt, project=a.project,
+        )
         if not rep["ok"]:
             for e in rep["errors"]:
                 print(f"[ERROR] {e}", file=sys.stderr)

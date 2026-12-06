@@ -56,13 +56,57 @@ def folder_name_for_course(course: str) -> str:
     return f"{c.upper()}-Renders"
 
 
+_PLAIN_ID_RE = re.compile(
+    r"(?:uploaded|updated|created(?:\s+folder)?|folder(?:\s+id)?|file(?:\s+id)?|id)\s*[:=]\s*([A-Za-z0-9_-]{10,})",
+    re.IGNORECASE,
+)
+_DRIVE_URL_ID_RE = re.compile(r"drive\.google\.com/(?:file/d|drive/folders)/([A-Za-z0-9_-]{10,})")
+_DRIVE_URL_RE = re.compile(r"https://drive\.google\.com/\S+")
+_BARE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{15,}$")
+
+
+def _parse_gdrive_output(text: str) -> object:
+    """Parse gdrive CLI stdout, supporting both JSON and plain-text outputs (e.g. 'Uploaded: <id>')."""
+    stripped = (text or "").strip()
+    if not stripped:
+        return {}
+    try:
+        return json.loads(stripped)
+    except json.JSONDecodeError:
+        pass
+
+    matched_id: str | None = None
+    m = _PLAIN_ID_RE.search(stripped)
+    if m:
+        matched_id = m.group(1)
+    else:
+        m_url = _DRIVE_URL_ID_RE.search(stripped)
+        if m_url:
+            matched_id = m_url.group(1)
+        else:
+            for line in stripped.splitlines():
+                tok = line.strip()
+                if _BARE_ID_RE.fullmatch(tok):
+                    matched_id = tok
+                    break
+
+    result: dict[str, str] = {"raw_output": stripped}
+    if matched_id:
+        result["id"] = matched_id
+    m_link = _DRIVE_URL_RE.search(stripped)
+    if m_link:
+        result["webViewLink"] = m_link.group(0).rstrip(").,;")
+    return result
+
+
 def _default_run_json(cmd: list[str]) -> object:
     out = subprocess.check_output(cmd, text=True)
-    text = (out or "").strip()
-    return json.loads(text) if text else {}
+    return _parse_gdrive_output(out)
 
 
 def _extract_items(payload: object) -> list[dict]:
+    if isinstance(payload, str):
+        payload = _parse_gdrive_output(payload)
     if isinstance(payload, list):
         return [x for x in payload if isinstance(x, dict)]
     if isinstance(payload, dict):
