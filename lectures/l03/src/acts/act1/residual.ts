@@ -69,7 +69,7 @@ export function rig(g:Stage,x:number,f:number,gates:Gate[],options:{
   const bt=cycle(f-27,270);
   signal(brPath,bt,P.lightCyan,flow*a*light(bt));
   for(const s of gates)block(g,s.x,s.y,s.width??178,55,s.ink,s.label,26,s.a*a);
-  if(labelIO){formula(g,'xₗ',x,R.bottom+39,36,a);formula(g,'xₗ₊₁',x-66,R.top,29,a);}
+  if(labelIO){g.tex('x_\\ell',x,R.bottom+39,35,'formula',{color:P.white,a});g.tex('x_{\\ell+1}',x-66,R.top,29,'formula',{color:P.white,a});}
 }
 export function postAnatomy(g:Stage,b:Clock){
   const x=378,f=b.frame,n=beat(b,'norm'),a=beat(b,'attn'),add=beat(b,'add'),rec=beat(b,'recenter',28);
@@ -78,7 +78,7 @@ export function postAnatomy(g:Stage,b:Clock){
   const firstRig=g.items.length;
   rig(g,x,f,[slot(x,'post',P.coral,.62+.38*n)],{op:'Attn(xₗ)',flow:.55+.45*a});
   const endRig=g.items.length;
-  text(g,'Δxₗ',x+202,R.join-34,31,P.lightCyan,add);
+  g.tex('\\Delta x_\\ell',x+202,R.join-34,30,'formula',{color:P.lightCyan,a:add});
   // Track one token all the way through this exact operation. Both children
   // of the fork reach the same plus on "adds"; only their sum enters LN.
   const br=x+branchOffset,branchRun=travel(b,'attn','add');
@@ -99,8 +99,8 @@ export function postAnatomy(g:Stage,b:Clock){
   // actual RMS of those centered coordinates. There is no second signal.
   const px=1078,w=564,mid=px+w/2,y=615;
   text(g,'残差更新 · Residual update',px,185,29,P.lightCyan,1,'left');
-  formula(g,'u = xₗ + fₗ(xₗ)',mid,270,50,.7+.30*add);
-  formula(g,'xₗ₊₁ = LN(xₗ + fₗ(xₗ))',mid,359,42,.48+.52*n);
+  g.tex('u = x_\\ell + f_\\ell(x_\\ell)',mid,270,46,'formula',{color:P.white,a:.7+.30*add});
+  g.tex('x_{\\ell+1} = \\operatorname{LN}(x_\\ell + f_\\ell(x_\\ell))',mid,359,39,'formula',{color:P.white,a:.48+.52*n});
   g.line([px,420,px+w,420],P.axis,1.3,1,false,true);
   text(g,'逐层重缩放 · Rescaling',px,478,30,P.coral,.82+.18*rec,'left');
   const input=[-1.45,-.52,.30,.91,1.69,2.25],mu=input.reduce((v,z)=>v+z,0)/input.length;
@@ -118,7 +118,7 @@ export function postAnatomy(g:Stage,b:Clock){
   }
   const cx=origin+(1-u)*mu*106;
   g.line([cx,yy+4,cx,yy+19],P.gold,3);text(g,'μ',cx,yy+69,26,P.gold);
-  formula(g,'(u − μ) / √(σ² + ε)',mid,783,36,.45+.55*rec);
+  g.tex('\\frac{u - \\mu}{\\sqrt{\\sigma^2 + \\varepsilon}}',mid,780,34,'formula',{color:P.white,a:.45+.55*rec});
   fadeExcept(g,tail(b),(m,i)=>i>=firstRig&&i<endRig&&!(m.kind==='text'&&m.value==='Attn(xₗ)'));
 }
 

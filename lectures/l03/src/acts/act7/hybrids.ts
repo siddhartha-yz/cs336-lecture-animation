@@ -7,7 +7,7 @@ export function alternatives(g:Stage,b:Clock){
   txt(g,'DeepSeek-V2',539,132,47,P.white,mlaIn);
   anchor(g,'潜在注意力','MLA',539,204,32,mlaIn,'center',P.gold);
   txt(g,'KV / token',539,158,47,P.lightCyan,1-ease(titleFrame/13));
-  txt(g,'hₜ',x+60,y-46,33,P.white,1,'center','formula');
+  g.tex('h_t',x+60,y-46,33,'formula',{color:P.white,a:1,align:'center'});
   mesh(g,[x,y,120,272],2,9,P.lightCyan,.7+.3*mla);
   // Down-project the hidden state once; expand the cached joint latent into K and V separately.
   const zHeight=mix(160,40,pack);
@@ -16,8 +16,8 @@ export function alternatives(g:Stage,b:Clock){
     line(g,x+124,py,latentX-38,fy,P.lightCyan,1.5,.32+.55*mla);
   }
   mesh(g,[latentX-34,459-zHeight/2,68,zHeight],2,2,P.gold,.48+.52*mla);
-  txt(g,'cᴷⱽ',latentX,343,41,P.gold,mla,'center','formula');
-  txt(g,'Wᴰ',441,584,29,P.white,mla,'center','formula');
+  g.tex('c^{KV}',latentX,343,41,'formula',{color:P.gold,a:mla,align:'center'});
+  g.tex('W^D',441,584,29,'formula',{color:P.white,a:mla,align:'center'});
   for(let j=0;j<2;j++){
     const by=293+j*200, col=j?P.lightCyan:P.blue;
     for(let i=0;i<4;i++)line(g,latentX+37,452+i*4,750,by+16+i*26,col,1.8,.22+.78*pack);
@@ -124,13 +124,13 @@ export function windowMask(g:Stage,b:Clock){
   }
   g.rect([x,y,s,s],P.axis,1.5,1,true);
   line(g,x-17,queryY,x-3,queryY,P.gold,2,1,true);
-  txt(g,'qₜ',x-61,queryY,32,P.gold);
+  g.tex('q_t',x-61,queryY,32,'formula',{color:P.gold,a:1,align:'center'});
   const span=mix(s,w*pitch,narrow),right=x+s;
   bracket(g,right-span,y+s+32,span,P.white);
   txt(g,'N keys',right-span/2,y+s+66,31,P.white,oldLabel);
   txt(g,'w keys',right-span/2,y+s+66,31,P.lightCyan,newLabel);
-  txt(g,'N²',x+s/2,814,45,P.coral,oldLabel,'center','formula');
-  txt(g,'t − w < j ≤ t',x+s/2,814,39,P.lightCyan,newLabel,'center','formula');
+  g.tex('N^2',x+s/2,814,45,'formula',{color:P.coral,a:oldLabel,align:'center'});
+  g.tex('t - w < j \\le t',x+s/2,814,39,'formula',{color:P.lightCyan,a:newLabel,align:'center'});
   dimFrom(g,0,tail(b)); // The causal matrix falls away; the layer tower stays on screen.
   const tx=1095,tw=516;
   txt(g,'Cohere Command A',tx+tw/2,127,42,P.white,co);
@@ -150,8 +150,8 @@ function lookup(g:Stage,b:Clock,a:number){
     line(g,x,y,xx,yy,c,3,a,true);
     txt(g,s,xx+(s==='k'?-14:16),yy-(s==='k'?14:9),30,c,a);
   }
-  txt(g,'qᵀR(∆)k',x+285,y,46,P.white,a*swapOut(remove),'center','formula');
-  txt(g,'qᵀk',x+285,y,48,P.purple,a*swapIn(remove),'center','formula');
+  g.tex('q^\\top R(\\Delta) k',x+285,y,46,'formula',{color:P.white,a:a*swapOut(remove),align:'center'});
+  g.tex('q^\\top k',x+285,y,48,'formula',{color:P.purple,a:a*swapIn(remove),align:'center'});
   anchor(g,'全局检索','Global lookup',x+120,663,32,a);
 }
 export function hybrids(g:Stage,b:Clock){

@@ -66,6 +66,7 @@ function camSig(c?:Camera):string{
 function baseMarkKey(m:Mark,cam?:Camera):string{
   const cs=camSig(cam);
   if(m.kind==='text')return `T:${cs}:${m.value}@${Math.round(m.x/18)},${Math.round(m.y/18)}`;
+  if(m.kind==='tex')return `X:${cs}:${m.latex}@${Math.round(m.x/18)},${Math.round(m.y/18)}`;
   if(m.kind==='rect')return `R:${cs}:${m.material??''}:${m.fill??''}:${m.line??''}:${Math.round(m.box[0]/24)},${Math.round(m.box[1]/24)},${Math.round(m.box[2]/24)},${Math.round(m.box[3]/24)}`;
   if(m.kind==='line')return `L:${cs}:${m.color}:${Math.round(m.dots[0]/24)},${Math.round(m.dots[1]/24)},${Math.round(m.dots[2]/24)},${Math.round(m.dots[3]/24)}`;
   if(m.kind==='dot')return `D:${cs}:${m.color}:${Math.round(m.x/24)},${Math.round(m.y/24)},${Math.round(m.r/5)}`;
@@ -108,7 +109,7 @@ function crossDissolvePoses(before:Pose[],after:Pose[],u:number,allowCameraSettl
       const bA=beforeMap.get(k);
       if(bA!==undefined){
         matchedKeys.add(k);
-        if(m.kind==='text'&&bA>0.4&&m.a>0.4)sharedAnchors++;
+        if((m.kind==='text'||m.kind==='tex')&&bA>0.4&&m.a>0.4)sharedAnchors++;
         m.a=clamp(mix(bA,m.a,u));
       }else{
         m.a=clamp(m.a*u);
@@ -227,6 +228,7 @@ function poseStats(poses:Pose[]){
       if(m.a<=0.02)continue;
       sumA+=m.a;
       if(m.kind==='text'&&m.a>=0.45)texts.add(`${m.value}@${Math.round(m.x/24)},${Math.round(m.y/24)}`);
+      else if(m.kind==='tex'&&m.a>=0.45)texts.add(`X:${m.latex}@${Math.round(m.x/24)},${Math.round(m.y/24)}`);
     }
   }
   return {sumA,texts};

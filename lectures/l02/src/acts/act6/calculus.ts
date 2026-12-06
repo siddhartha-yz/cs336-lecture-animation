@@ -6,16 +6,16 @@ export const chainRule:Painter=(g,b)=>{
   const up=beat(b,'upstream',17), fork=beat(b,'fork'), top=beat(b,'first'), bot=beat(b,'second');
   const sumO=beat(b,'contractOut',14),sumB=beat(b,'contractBatch',14);
   name(g,'链式法则','Chain rule',184,107,39);
-  math(g,'h₂ = h₁ @ W₂',1736,107,40,P.lightCyan,beat(b,'equation'), 'right');
+  g.tex('h_2 = h_1 W_2',1736,107,40,'formula',{color:P.lightCyan,a:beat(b,'equation'),align:'right'});
   const forward=1-ease((b.frame-b.row.cues.upstream+25)/28);
   if(forward>0){
     // See the forward operands before the adjoint arrives from the right.
     axisGrid(g,[214,401,163,120],2,3,P.lightCyan,forward);
-    math(g,'h₁',295,343,50,P.lightCyan,forward);
+    g.tex('h_1',295,343,50,'formula',{color:P.lightCyan,a:forward,align:'center'});
     g.glass([503,383,170,156],P.cyan,forward);
-    math(g,'W₂',588,461,56,P.white,forward);
+    g.tex('W_2',588,461,56,'formula',{color:P.white,a:forward,align:'center'});
     axisGrid(g,[792,401,185,120],2,4,P.blue,forward);
-    math(g,'h₂',885,343,50,P.lightCyan,forward);
+    g.tex('h_2',885,343,50,'formula',{color:P.lightCyan,a:forward,align:'center'});
     line(g,383,461,493,461,P.cyan,forward,3,true);
     line(g,679,461,782,461,P.cyan,forward,3,true);
     pulse(g,[[383,461],[493,461]],between(b,'layer','equation'),P.lightCyan,forward);
@@ -36,14 +36,14 @@ export const chainRule:Painter=(g,b)=>{
   g.path(input,P.gold,3,.38+.62*up,true);
   pulse(g,input,between(b,'upstream','fork'),P.gold);
   g.dot(...junction,10,P.gold,.5+.5*up,true);
-  math(g,'G = h₂.grad',743,395,36,P.gold,up);
+  g.tex('G = \\nabla h_2',743,395,36,'formula',{color:P.gold,a:up,align:'center'});
   math(g,'(batch, out)',743,516,29,P.white,beat(b,'shape'));
   for(const [i,pts] of [topWay,botWay].entries()){
     const c=i?cB:cT,on=i?bot:top, y=i?645:294;
     g.path(pts,c,3,.16+.30*fork+.54*on,true);
     line(g,457,y,401,y,c,.35+.65*on,3,true);
     axisGrid(g,[206,y-52,180,104],i?3:2,i?4:3,c,.18+.82*on);
-    math(g,i?'W₂.grad':'h₁.grad',296,y-100,39,c,.35+.65*on);
+    g.tex(i?'\\nabla W_2':'\\nabla h_1',296,y-100,39,'formula',{color:c,a:.35+.65*on,align:'center'});
     math(g,i?'(in, out)':'(batch, in)',296,y+92,28,P.white,.32+.68*on);
     pulse(g,pts,i?between(b,'second','wgrad'):between(b,'first','hgrad'),c);
   }
@@ -99,26 +99,26 @@ export const proof:Painter=(g,b)=>{
   for(let i=0;i<3;i++){
     const x=left+i*(W+gap), a=.18+.82*beat(b,phase[i],17), detail=1-merge;
     const active=between(b,['visit','scanA','scanW'][i],costs[i]);
-    math(g,['h₁ @ W₂','h₁.grad','W₂.grad'][i],x+W/2,mix(259,228,merge),46,colors[i],a);
-    math(g,['Σ in','Σ out','Σ batch'][i],x+W/2,y-27,27,P.white,beat(b,sums[i],12)*oldLabels);
+    g.tex(['h_1 W_2','\\nabla h_1','\\nabla W_2'][i],x+W/2,mix(259,228,merge),44,'formula',{color:colors[i],a,align:'center'});
+    g.tex(['\\sum_{\\text{in}}','\\sum_{\\text{out}}','\\sum_{\\text{batch}}'][i],x+W/2,y-30,26,'formula',{color:P.white,a:beat(b,sums[i],12)*oldLabels,align:'center'});
     indexTile(g,x,y,W,h,colors[i],a,i,active,detail);
     line(g,x+W/2,276,x+W/2,y-16,colors[i],joined,2.5,true);
     if(counted)g.data([x,y,W,h],P.gold,.88*counted);
-    math(g,'2 B dᵢₙ dₒᵤₜ',x+W/2,y+h+75,41,colors[i],beat(b,costs[i],14)*oldLabels);
+    g.tex('2 B d_{\\mathrm{in}} d_{\\mathrm{out}}',x+W/2,y+h+75,40,'formula',{color:colors[i],a:beat(b,costs[i],14)*oldLabels,align:'center'});
     if(!i)brace(g,x,x+W,y+h+20,11,P.cyan,joined);
   }
   brace(g,left+W,left+3*W,527,11,P.purple,joined);
   // Growing numerical equalities share a baseline; no digit appears before its spoken factor.
   const two=beat(b,'two',12),four=beat(b,'four',12);
-  math(g,'2ND',left+W/2,610,57,P.cyan,two);
-  math(g,'4ND',left+2*W,610,57,P.purple,four);
+  g.tex('2 N D',left+W/2,610,55,'formula',{color:P.cyan,a:two,align:'center'});
+  g.tex('4 N D',left+2*W,610,55,'formula',{color:P.purple,a:four,align:'center'});
   name(g,'前向','Forward',left+W/2,666,28,two,'center');
   name(g,'反向','Backward',left+2*W,666,28,four,'center');
   if(four) {
     g.path([[left+W/2,692],[left+W/2,709],[960,709],[960,734]],P.gold,2,four,true);
     g.path([[left+2*W,692],[left+2*W,709],[960,709]],P.gold,2,four,true);
   }
-  math(g,'2ND + 4ND = 6ND',960,772,62,P.gold,counted);
+  g.tex(`\\textcolor{${P.cyan}}{2 N D} + \\textcolor{${P.purple}}{4 N D} = \\textcolor{${P.gold}}{6 N D}`,960,772,58,'formula',{color:P.white,a:counted,align:'center',write:beat(b,'six',36)});
   cite(g,'Bahdanau, 2022',1738,823,P.white,.28+.72*counted);
   // Under each grid, name the coordinates that survive its sum. In the
   // forward tile it is the two i rows within a single b-band that combine.
@@ -135,18 +135,18 @@ export const context:Painter=(g,b)=>{
     move128=between(b,'k32','k128'), quadratic=beat(b,'scores',62), add=beat(b,'add',22);
   const S=2+30*move32+96*move128,z=S/128;
   name(g,'上下文','Context length',185,109,39);
-  math(g,'D = B · S',1736,109,38,P.lightCyan,beat(b,'sequence'),'right');
+  g.tex('D = B \\cdot S',1736,109,38,'formula',{color:P.lightCyan,a:beat(b,'sequence'),align:'right'});
   const x0=802,y0=722,dx=885;
   line(g,x0,y0,x0,y0-503,P.axis,1,2,true);
   line(g,x0,y0,x0+dx+45,y0,P.axis,1,2,true);
   math(g,'FLOPs / batch',x0,177,28,P.white,1,'left');
-  math(g,'S',1755,722,28,P.white);
+  g.tex('S',1755,722,28,'formula',{color:P.white,a:1,align:'center'});
   // Fixed B, L and d: the dense bill is linear in S (D = B*S); the extra
   // work rides above it as S². Vertical units are relative, not hardware measurements.
   const dense=(q:number)=>y0-205*q, extra=(q:number)=>232*q*q;
   const X=(q:number)=>x0+dx*q;
   line(g,x0,y0,X(1),dense(1),P.gold,1,4.5);
-  math(g,'6ND',X(1)+18,dense(1)+38,39,P.gold,beat(b,'base',15),'left');
+  g.tex('6 N D',X(1)+18,dense(1)+38,39,'formula',{color:P.gold,a:beat(b,'base',15),align:'left'});
   const att:Pt[]=Array.from({length:73},(_,i)=>{const q=i/72;return [X(q),dense(q)-extra(q)*quadratic];});
   g.path(att,P.orange,5,quadratic,true);
   const xp=X(z),yd=dense(z),yt=yd-extra(z)*quadratic;
@@ -159,17 +159,17 @@ export const context:Painter=(g,b)=>{
     line(g,x,yt+2,x,yd-2,P.orange,add,2.5);
     for(const yy of [yt,yd])line(g,x-7,yy,x+7,yy,P.orange,add,2);
   }
-  math(g,'6ND + O(B L S² d)',1271,249,39,P.orange,beat(b,'square'));
+  g.tex('6 N D + O(B L S^2 d)',1271,249,39,'formula',{color:P.orange,a:beat(b,'square'),align:'center'});
   // The square is the S-by-S score array. The paired QKV/MLP rail denotes
   // learned weights; the score matrix contains no additional parameters.
   const size=mix(104,292,.43*move32+.57*move128),sx=341-size/2,sy=278;
-  math(g,'QKᵀ',341,sy-54,42,P.lightCyan,.6+.4*quadratic);
+  g.tex('Q K^\\top',341,sy-54,42,'formula',{color:P.lightCyan,a:.6+.4*quadratic,align:'center'});
   axisGrid(g,[sx,sy,size,size],6,6,P.orange,.32+.68*quadratic);
   brace(g,sx,sx+size,sy+size+10,9,P.lightCyan,.8);
-  math(g,'S',sx+size+27,sy+size/2,28,P.lightCyan);
-  math(g,'S',341,sy+size+59,28,P.lightCyan);
+  g.tex('S',sx+size+27,sy+size/2,28,'formula',{color:P.lightCyan,a:1,align:'center'});
+  g.tex('S',341,sy+size+59,28,'formula',{color:P.lightCyan,a:1,align:'center'});
   math(g,'Attn @ V',186,687,32,P.orange,quadratic,'left');
-  math(g,'S ≪ d',188,751,42,P.gold,short*(1-move32),'left');
+  g.tex('S \\ll d',188,751,42,'formula',{color:P.gold,a:short*(1-move32),align:'left'});
   math(g,'S = '+Math.round(S)+'K',188,751,41,P.lightCyan,move32,'left');
   code(g,'QKV / MLP',1070,565,24,P.gold,beat(b,'projections')*(1-quadratic),'left');
 };

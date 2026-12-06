@@ -48,8 +48,8 @@ export function byteCost(g:Stage,b:Clock){
     if(v>0)g.data([mx+k*step,my+j*step,step-1.7,step-1.7],k<4&&j<4?P.cyan:P.coral,v);
   }
   const tx=x+358;
-  formula(g,'N × N',tx,my+35,39,P.cyan,1,'left');
-  formula(g,'4N × 4N',tx,my+113,39,P.coral,expand,'left');
+  g.tex('N \\times N',tx,my+35,39,'formula',{color:P.cyan,a:1,align:'left'});
+  g.tex('4N \\times 4N',tx,my+113,39,'formula',{color:P.coral,a:expand,align:'left'});
   formula(g,'16×',tx,my+217,72,P.gold,hit(b,'sixteen'),'left');
 
   const fx=x+772,fly=785,fl=hit(b,'flops',28);

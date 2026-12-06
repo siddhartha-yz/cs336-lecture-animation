@@ -13,8 +13,7 @@ function network(g: Stage, y: number, input: number, layers: number[], weights: 
   stations.forEach((x,i)=>{
     const a=layers[i];
     g.glass([x,y,270,h],P.cyan,a);
-    math(g,identities[i],x+(i===2?73:77),y+43,40,P.white,a);
-    if(i===2)math(g,'L',x+103,y+55,23,P.white,a);
+    g.tex(['W_1','W_2','W_L'][i],x+77,y+43,40,'formula',{color:P.white,a,align:'center'});
     for(let r=0;r<3;r++)for(let c=0;c<4;c++){
       // The cells are addresses of the weight matrix, not invented weight values.
       g.data([x+27+c*25,y+86+r*19,23,17],P.blue,a*(.46+.42*weights));
@@ -37,7 +36,7 @@ export const testbed:Painter=(g,b)=>{
   name(g,'第六幕','Act VI',184,119,40,intro);
   name(g,'深度测试网','Deep MLP',184,119,40,1-intro);
   const params=beat(b,'params',16), shape=beat(b,'shape',14);
-  math(g,'N = L · D²',1660,119,52,P.gold,params,'right');
+  g.tex('N = L \\cdot D^2',1660,119,50,'formula',{color:P.gold,a:params,align:'right'});
   const layers=stations.map((_,i)=>i===0?1:.20+.80*ease(grow*1.6-i*.30));
   network(g,309,.65+.35*input,layers,beat(b,'weights'),beat(b,'relu'),between(b,'traverse','layers'),0);
   if(!grow){
@@ -60,9 +59,9 @@ export const testbed:Painter=(g,b)=>{
     g.rect([x,y-15,270,30],P.cyan,1.5,.24+.76*beat(b,'layers'),true);
     if(sweep>0)g.data([x,y-15,270*sweep,30],P.cyan,.86);
   }
-  math(g,'2 B D²',620,756,42,P.lightCyan,beat(b,'sweep',14));
+  g.tex('2 B D^2',620,756,42,'formula',{color:P.lightCyan,a:beat(b,'sweep',14),align:'center'});
   name(g,'前向','Forward',1035,756,33,total);
-  math(g,'2BN FLOPs',1658,756,52,P.cyan,total,'right');
+  g.tex('2 B N\\text{ FLOPs}',1658,756,48,'formula',{color:P.cyan,a:total,align:'right'});
 };
 
 export const tape:Painter=(g,b)=>{
@@ -92,7 +91,7 @@ export const tape:Painter=(g,b)=>{
   pulse(g,[[1093,yp],[1268,yp]],between(b,'target','loss'),P.cyan);
   g.glass([1280,yp-77,450,154],P.blue,.54+.46*loss);
   code(g,'loss',1505,yp-39,27,P.white,1,'center');
-  math(g,'½ (6 − 5)² = 0.5',1505,yp+26,39,P.white,loss);
+  g.tex('\\tfrac{1}{2}(6 - 5)^2 = 0.5',1505,yp+26,38,'formula',{color:P.white,a:loss,align:'center'});
   const route:Pt[]=[[1505,483],[1505,683],[377,683],[377,624]];
   g.path(route,P.green,2.5,.19+.81*back,true);
   pulse(g,route,between(b,'backward','g1'),P.green);
@@ -101,7 +100,7 @@ export const tape:Painter=(g,b)=>{
   ['g1','g2','g3'].forEach((k,i)=>vector(g,356+64*i,768,[String(i+1)],P.green,64,beat(b,k,10)));
   code(g,'leaf  ·  .grad = None',x+194,186,23,P.lightCyan,none,'center');
   for(const X of [943,1505])code(g,'non-leaf  ·  .grad = None',X,288,23,P.lightCyan,none,'center');
-  math(g,'∂loss / ∂pred_y = 6 − 5 = 1',998,588,30,P.green,back);
+  g.tex('\\frac{\\partial\\,\\text{loss}}{\\partial\\,\\hat{y}} = 6 - 5 = 1',998,588,30,'formula',{color:P.green,a:back,align:'center'});
 };
 
 export const doubleQuestion:Painter=(g,b)=>{
@@ -120,8 +119,8 @@ export const doubleQuestion:Painter=(g,b)=>{
   if(forward)g.data([x,543,unit*forward,58],P.cyan,.88);
   if(rev)g.data([x,667,unit*(rev+twice),58],P.coral,.88);
   line(g,x+unit,610,x+unit,748,P.white,.65*rev,1.5,false,true);
-  math(g,'2ND',x+unit+46,572,46,P.cyan,two,'left');
-  math(g,'4ND',x+2*unit+36,695,49,P.coral,four,'left');
+  g.tex('2 N D',x+unit+46,572,46,'formula',{color:P.cyan,a:two,align:'left'});
+  g.tex('4 N D',x+2*unit+36,695,49,'formula',{color:P.coral,a:four,align:'left'});
   math(g,'?',x+2*unit+184,693,70,P.gold,beat(b,'symmetric'),'center');
   // The shared director keeps this pose and adds its own arc at y=836 after the voice.
 };

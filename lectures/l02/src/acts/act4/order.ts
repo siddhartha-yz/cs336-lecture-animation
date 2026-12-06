@@ -39,8 +39,8 @@ function costQuestion(g:Stage,py:number,parse:number,gpu:number,a=1){
   g.glass([1070,678,534,63],P.green,(.18+.82*gpu)*a);
   mono(g,'matmul',1337,709,30,P.white,(.18+.82*gpu)*a);
   brace(g,1070,1604,757,10,P.green,gpu*a);
-  math(g,'t₀',1070,795,29,P.white,gpu*a);
-  math(g,'t₁',1604,795,29,P.white,gpu*a);
+  g.tex('t_0',1070,795,29,'formula',{color:P.white,a:gpu*a,align:'center'});
+  g.tex('t_1',1604,795,29,'formula',{color:P.white,a:gpu*a,align:'center'});
 }
 export function ask(g:Stage,b:Clock){
   const grid=u(b,'flatten'),rows=u(b,'row',37),cols=u(b,'col',37),q=u(b,'ambiguity');
@@ -142,6 +142,6 @@ export function synthesis(g:Stage,b:Clock){
   }
   elbow(g,[[rx+8*64+13,645],[1648,645],[1648,708],[1564,708]],P.gold,chain);
   anchor(g,'链式法则','Act VI',1026,765,chain,P.gold,32);
-  math(g,'∂L/∂h₁     ∂L/∂W₂',1482,765,38,P.white,derive);
-  math(g,'6ND',1482,832,44,P.gold,six);
+  g.tex('\\frac{\\partial L}{\\partial h_1} \\qquad \\frac{\\partial L}{\\partial W_2}',1482,762,32,'formula',{color:P.white,a:derive,align:'center'});
+  g.tex('6 N D',1482,832,44,'formula',{color:P.gold,a:six,align:'center'});
 }

@@ -65,14 +65,14 @@ export function operators(g:Stage,b:Clock) {
   opRail(g,247,false,active,0,bench*mix(1,.42,strip));
   // Calculated, not independent keyframes. Before affine gain/bias, let
   // γ=1, β=0 for the numeric column; the rail retains the learned operators.
-  txt(g,'μ = 0.25',780,389,32,P.white,bench*F(b,'mean')*(1-.78*rms),'left');
-  txt(g,'γ = 1,  β = 0,  ε = 10⁻⁶',1108,389,28,P.white,bench*F(b,'gain')*(1-.76*rms),'left');
+  g.tex('\\mu = 0.25',780,389,31,'formula',{color:P.white,a:bench*F(b,'mean')*(1-.78*rms),align:'left'});
+  g.tex('\\gamma = 1,\\; \\beta = 0,\\; \\varepsilon = 10^{-6}',1108,389,27,'formula',{color:P.white,a:bench*F(b,'gain')*(1-.76*rms),align:'left'});
   const y=510;
   term(g,'均方根归一化','RMSNorm',780,y-70,43,rms,'left',P.green);
   opRail(g,y,true,[1,1,1,1],strip,rms);
   credit(g,'Zhang & Sennrich, 2019',1710,y-69,rms);
-  txt(g,'mean(x²) = 4',975,665,39,P.green,F(b,'rmsDivide'),'left');
-  txt(g,'y ≈ x / 2',1330,664,44,P.white,F(b,'rescale'),'left');
+  g.tex('\\operatorname{mean}(x^2) = 4',975,665,36,'formula',{color:P.green,a:F(b,'rmsDivide'),align:'left'});
+  g.tex('y \\approx x / 2',1330,664,42,'formula',{color:P.white,a:F(b,'rescale'),align:'left'});
   const switchA=F(b,'strip',28)*(1-F(b,'rmsDivide',26));
   term(g,'去均值与偏置','Drop μ & β',975,667,29,switchA,'left',P.gold);
 }
@@ -112,7 +112,7 @@ export function geometry(g:Stage,b:Clock) {
   const classic=F(b,'classic'),center=F(b,'center',70),shift=F(b,'shift',110),rad=F(b,'radial',163);
   term(g,'特征平面','Feature plane',213,146,36);
   g.line([220,cy,811,cy],P.axis,2,1,true,true);g.line([cx,696,cx,199],P.axis,2,1,true,true);
-  txt(g,'x₁ / √d',796,cy+36,22);txt(g,'x₂ / √d',cx-19,198,22,P.white,1,'right');
+  g.tex('x_1 / \\sqrt{d}',796,cy+36,22,'formula');g.tex('x_2 / \\sqrt{d}',cx-19,198,22,'formula',{color:P.white,align:'right'});
   ring(g,cx,cy,R,P.cyan,.64,2,true);
   const cost=F(b,'cost',52);
   txt(g,'γ = 1',230,703,24,P.white,1-cost,'left');
@@ -144,12 +144,12 @@ export function geometry(g:Stage,b:Clock) {
     const a=1-emp;
     g.line([1026,265,1669,265],P.purple,2,a,true,true);
     term(g,'平移','Recenter + shift',1030,217,33,a,'left',P.purple);
-    txt(g,'x − μ1',1050,323,44,P.white,a,'left');
+    g.tex('x - \\mu\\mathbf{1}',1050,323,42,'formula',{color:P.white,a,align:'left'});
     txt(g,'→',1287,323,37,P.white,classic*a);
-    txt(g,'z + β',1431,323,44,P.white,classic*a,'left');
+    g.tex('z + \\beta',1431,323,42,'formula',{color:P.white,a:classic*a,align:'left'});
     g.line([1026,514,1669,514],P.cyan,2,a,true,true);
     term(g,'径向缩放','Radial scaling',1030,464,33,a,'left',P.lightCyan);
-    txt(g,'x  →  x / rms(x)',1046,575,45,P.white,a,'left');
+    g.tex('x \\to \\frac{x}{\\operatorname{rms}(x)}',1046,575,38,'formula',{color:P.white,a,align:'left'});
   }
   if(emp>0)checkpointPlot(g,b,emp);
   const design=F(b,'design',45);

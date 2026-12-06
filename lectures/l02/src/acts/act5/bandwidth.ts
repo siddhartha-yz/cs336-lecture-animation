@@ -32,21 +32,13 @@ export const anatomy: Painter=(g,b)=>{
   }
   const xx=1003, overlap=on(b,'overlap'), max=on(b,'max'), divide=on(b,'divide'), ridgeOn=on(b,'ridge');
   text(g,'理想重叠 · Ideal overlap',xx,221,32,P.white,overlap);
-  eq(g,'T = max(',xx,309,49,P.white,max);
-  eq(g,'T',xx+207,309,49,P.coral,max);
-  eq(g,'move',xx+242,326,24,P.coral,max);
-  eq(g,',',xx+306,320,43,P.white,max);
-  eq(g,'T',xx+342,309,49,P.green,max);
-  eq(g,'math',xx+377,326,24,P.green,max);
-  eq(g,')',xx+449,309,49,P.white,max);
+  g.tex(`T = \\max\\!\\left(\\textcolor{${P.coral}}{T_{\\text{move}}},\\; \\textcolor{${P.green}}{T_{\\text{math}}}\\right)`,xx,309,46,'formula',{color:P.white,a:max,align:'left'});
   // Same starting instant, two endpoints: the longer interval sets elapsed time.
   rule(g,xx,396,xx+489,396,P.coral,9,overlap);rule(g,xx,424,xx+205,424,P.green,9,overlap);
   tick(g,xx+489,396,38,P.coral,max);
-  eq(g,'989.5 TFLOP/s',xx+245,524,45,P.gold,divide,'center');
-  rule(g,xx+37,564,xx+455,564,P.white,2,divide);
-  eq(g,'3.35 TB/s',xx+245,604,43,P.lightCyan,divide,'center');
+  g.tex(`\\frac{\\textcolor{${P.gold}}{989.5\\text{ TFLOP/s}}}{\\textcolor{${P.lightCyan}}{3.35\\text{ TB/s}}}`,xx+245,564,46,'formula',{color:P.white,a:divide,align:'center'});
   text(g,'脊点 · Ridge',xx,708,29,P.white,ridgeOn);
-  eq(g,'≈ 295 FLOPs/B',xx,789,56,P.gold,on(b,'intensity',13));
+  g.tex('\\approx 295\\text{ FLOPs/B}',xx,789,52,'formula',{color:P.gold,a:on(b,'intensity',13),align:'left'});
 };
 
 export const activations: Painter=(g,b)=>{
@@ -56,7 +48,7 @@ export const activations: Painter=(g,b)=>{
   const times=1+19*between(b,'grow','ns20'), ns=times*nsReLU;
   const math=on(b,'nano'), length=1132, xx=418, endpoint=xx+length;
   text(g,'搬运与计算 · Elapsed time',193,133,43,P.white,open);
-  eq(g,'N = 10⁶    BF16',1684,138,33,P.lightCyan,vec,'right');
+  g.tex('N = 10^6 \\quad \\text{BF16}',1684,138,33,'formula',{color:P.lightCyan,a:vec,align:'right'});
   text(g,'HBM',192,289,36,P.coral,open);
   text(g,'Compute',192,439,33,P.green,open);
   // The same two intervals lift out of the GPU section and unfold into measuring rails.
@@ -125,13 +117,13 @@ export const dotToMatvec: Painter=(g,b)=>{
   text(g,'矩阵乘向量 · MatVec',xx,584,35,P.white,on(b,'matvec'));
   const left=1117, q=on(b,'matvec',26), dbytes=on(b,'dotbytes'), dwork=on(b,'dotwork');
   text(g,'Bytes',left,246,30,P.lightCyan,open);
-  eq(g,'≈ 4N',left,328,60,P.white,dbytes*(1-q));
-  eq(g,'2N² + 4N',left,328,58,P.white,on(b,'bytes'));
+  g.tex('\\approx 4N',left,328,58,'formula',{color:P.white,a:dbytes*(1-q),align:'left'});
+  g.tex('2N^2 + 4N',left,328,56,'formula',{color:P.white,a:on(b,'bytes'),align:'left'});
   text(g,'FLOPs',left,427,30,P.gold,open);
-  eq(g,'2N − 1',left,504,59,P.white,dwork*(1-q));
-  eq(g,'≈ 2N²',left,504,60,P.white,on(b,'work'));
-  eq(g,'AI ≈ 0.5',left,622,63,P.coral,on(b,'half')*(1-q));
-  eq(g,'AI ≈ 1',left,622,63,P.coral,on(b,'one'));
+  g.tex('2N - 1',left,504,58,'formula',{color:P.white,a:dwork*(1-q),align:'left'});
+  g.tex('\\approx 2N^2',left,504,58,'formula',{color:P.white,a:on(b,'work'),align:'left'});
+  g.tex('\\text{AI} \\approx 0.5',left,622,58,'formula',{color:P.coral,a:on(b,'half')*(1-q),align:'left'});
+  g.tex('\\text{AI} \\approx 1',left,622,58,'formula',{color:P.coral,a:on(b,'one'),align:'left'});
   const ruler=(v:number)=>left+509*Math.log(v/.25)/Math.log(ridge/.25);
   const axis=on(b,'dotwork');
   rule(g,ruler(.25),689,ruler(ridge),689,P.axis,2,axis);

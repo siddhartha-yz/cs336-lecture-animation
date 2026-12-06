@@ -19,7 +19,7 @@ export const supervision:Painter=(g,b)=>{
   if(pred){const q=x+182+263*pred;seg(g,q,562,q+23,562,P.gold,3,l*pred);}
   const loss=at(b,'loss',34);
   bracket(g,x+176,x+w-26,610,P.green,l*loss);
-  math(g,'p(y | x)',x+w/2,689,60,P.white,l*loss,'center');
+  g.tex('p(y \\mid x)',x+w/2,689,58,'formula',{color:P.white,a:l*loss,align:'center'});
   label(g,'LIMA',x+w-25,765,28,P.lightCyan,l*at(b,'lima'),'right');
 
   const r=1021, xx=1640, cy=421;
@@ -60,8 +60,7 @@ export const feedback:Painter=(g,b)=>{
   term(g,'候选','Policy Samples',px,177,36,P.lightCyan,a);
   code(g,'1 + 1?',px,318,34,P.white,a);
   g.glass([px,py,189,104],P.cyan,a);
-  math(g,'π',px+94,py+50,60,P.white,a,'center');
-  math(g,'θ',px+122,py+73,26,P.white,a,'center');
+  g.tex('\\pi_\\theta',px+95,py+52,58,'formula',{color:P.white,a,align:'center'});
   const answers=[2,1,2,3];
   answers.forEach((val,i)=>{
     const y=299+i*99,u=clamp(sample*5-i*.32),alive=val===2,op=a*(.28+.72*u)*(alive?1:1-.50*shift);
@@ -69,7 +68,7 @@ export const feedback:Painter=(g,b)=>{
     g.glass([xs,y-27,xe-xs,54],alive&&score?P.green:P.blue,op);
     code(g,String(val),xs+56,y,29,P.white,op,'center');
   });
-  label(g,'π(2 | x)',px,668,29,P.white,a*score);
+  g.tex('\\pi(2 \\mid x)',px,668,29,'formula',{color:P.white,a:a*score,align:'left'});
   g.rect([px,704,391,20],P.axis,1.5,a*score);
   g.data([px,704,149+159*shift,20],P.green,a*score);
   // Feedback labels are centered on their own anchors, never on connecting arrows.
@@ -90,7 +89,7 @@ export const feedback:Painter=(g,b)=>{
   label(g,'Offline pairs',X,183,27,P.gold,a*at(b,'offline'));
   g.path([[mx+mw+5,295],[X-43,295],[X-43,258],[X-7,258]],P.gold,2.6,a*dpo);
   term(g,'直接偏好优化','DPO',X,258,39,P.gold,a*dpo);
-  math(g,'log π(A) − log π(B)  ↑',X,339,32,P.white,a*dpo);
+  g.tex('\\log \\pi(A) - \\log \\pi(B) \\;\\uparrow',X,339,32,'formula',{color:P.white,a:a*dpo,align:'left'});
   seg(g,X,410,R,410,P.axis,1.4,a*(.35+.65*dpo),true);
   label(g,'Live rollouts',X,470,27,P.green,a*at(b,'live'));
   const gone=at(b,'grpo',24), critic=a*at(b,'critic',20)*(1-gone);
@@ -100,7 +99,7 @@ export const feedback:Painter=(g,b)=>{
   label(g,'Critic   V(x)',X+308,539,30,P.white,critic,'center');
   for(let j=0;j<3;j++)g.data([X+145,590+j*11,326,7],P.coral,critic);
   g.rect([X+143,500,330,123],P.gold,2.2,a*gone*(1-at(b,'normalize',20)),false,true);
-  math(g,'Aᵢ = (rᵢ − μ) / σ',X+26,557,39,P.white,a*norm);
+  g.tex('A_i = \\frac{r_i - \\mu}{\\sigma}',X+26,557,38,'formula',{color:P.white,a:a*norm,align:'left'});
   term(g,'组相对优化','GRPO',X,690,36,P.gold,a*remove);
   const xx=X+22,base=776;
   seg(g,xx-10,base,R-31,base,P.axis,1.5,a*remove,true);
@@ -108,7 +107,7 @@ export const feedback:Painter=(g,b)=>{
     const h=(v===2?-1:1)*44*norm;
     if(h)g.data([xx+i*111,base+Math.min(0,h),70,Math.abs(h)],v===2?P.green:P.coral,a);
   });
-  label(g,'Aᵢ',X-15,base,24,P.white,a*norm,'right');
+  g.tex('A_i',X-15,base,24,'formula',{color:P.white,a:a*norm,align:'right'});
 };
 
 const jobs=[
@@ -161,7 +160,7 @@ export const systems:Painter=(g,b)=>{
       g.glass([x,698,width,42],P.gold,a);
       seg(g,x,743,x+width,743,P.gold,3,a*at(b,'throughput',15));
     }
-    if(width>64)math(g,['θ₁','θ₂','θ₃','θ₄'][j],x+17,720,29,P.white,a);
+    if(width>64)g.tex(`\\theta_${j+1}`,x+17,720,29,'formula',{color:P.white,a,align:'left'});
   }
   const now=xx(play);
   seg(g,now,191,now,636,P.white,1.5,a*.55);
@@ -174,7 +173,7 @@ export const systems:Painter=(g,b)=>{
   bracket(g,start,end,662,P.gold,a*barrier);
   label(g,'Barrier wait',start-18,661,25,P.gold,a*ease((barrier-.48)/.52),'right');
   term(g,'异策略陈旧度','Off-Policy Lag',l,811,31,P.coral,a*stale);
-  math(g,'θ₁  →  θ₄',r,812,42,P.gold,a*stale,'right');
+  g.tex('\\theta_1 \\to \\theta_4',r,812,42,'formula',{color:P.gold,a:a*stale,align:'right'});
 };
 
 const pillarColors=[P.lightCyan,P.cyan,P.gold,P.purple,P.green];

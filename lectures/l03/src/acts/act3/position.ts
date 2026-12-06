@@ -47,7 +47,7 @@ export const positions:Draw=(g,b)=>{
   const labels:[string,string,number][]=[
     ['残差外置','Outer norm',outer],['均方根归一化','RMSNorm',rms],['无偏置','No bias',bias],['等参数门控','2/3 SwiGLU',glu],
   ];
-  const defs=['r + f(N(r))','x / RMS(x)','b = 0','3 d h′ = 8 d²'];
+  const defs=['r + f(N(r))','x / \\operatorname{RMS}(x)','b = 0',"3 d h' = 8 d^2"];
   if(blind<1){
     const hold=1-blind;
     for(let i=0;i<4;i++){
@@ -78,7 +78,7 @@ export const positions:Draw=(g,b)=>{
         for(let j=0;j<3;j++)g.data([1494,y-23+j*13,84,13],P.green,a*.9);
         text(g,'=',1454,y,32,P.white,a);
       }
-      text(g,defs[i],1445,y+63,26,P.green,a);
+      g.tex(defs[i],1445,y+63,25,'formula',{color:P.green,a});
     }
   }
   if(blind&&on){
@@ -95,8 +95,8 @@ export const positions:Draw=(g,b)=>{
       token(g,i,x,538+travel,a*focus(through),through);
     });
     if(permute>.99)g.rect([893,473,829,131],P.gold,2.4,warn*a*(1-.65*next),true,true);
-    text(g,'F(PX) = P F(X)',1306,744,50,P.gold,a*warn);
-    text(g,'F(x) = SiLU(x) ⊙ x',1306,823,29,P.white,a*through);
+    g.tex('F(PX) = P F(X)',1306,744,46,'formula',{color:P.gold,a:a*warn});
+    g.tex('F(x) = \\operatorname{SiLU}(x) \\odot x',1306,823,28,'formula',{color:P.white,a:a*through});
   }
   if(rotation){
     term(g,'第四幕','RoPE',916,164,44,rotation,'left',P.gold,rotation);
@@ -110,10 +110,10 @@ export const positions:Draw=(g,b)=>{
       const labelRadius=r+64; // Clears the vertical axis tip as k crosses it.
       g.line([cx,cy,x,y],color,3.8,rotation,true,true);
       g.dot(x,y,6,color,rotation,true);
-      text(g,name,cx+labelRadius*dx,cy+labelRadius*dy,30,color,rotation);
+      g.tex(name,cx+labelRadius*dx,cy+labelRadius*dy,30,'formula',{color,a:rotation});
     };
-    drawRay(angle,P.cyan,'qᵢ');drawRay(angle+.77,P.gold,'kⱼ');
+    drawRay(angle,P.cyan,'q_i');drawRay(angle+.77,P.gold,'k_j');
     g.path(samples(t=>[cx+82*Math.cos(t),cy-82*Math.sin(t)],angle,angle+.77,25),P.green,4,more,true);
-    text(g,'(j − i) θ',1311,768,48,P.green,more);
+    g.tex('(j - i)\\theta',1311,768,46,'formula',{color:P.green,a:more});
   }
 };

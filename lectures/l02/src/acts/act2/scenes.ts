@@ -39,9 +39,9 @@ export function paintAct2(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
     const textIn=ease((f-10)/27),bodyIn=ease((f-4)/24);
     for(const m of g.items){
       if((id===half||id===question)&&onRibbon(m,211) || id===question&&onRibbon(m,dilemmaLowY(f)))continue;
-      if(m.kind==='text'){
+      if(m.kind==='text'||m.kind==='tex'){
         m.a*=textIn;
-        if(/\p{Script=Han}/u.test(m.value))m.rise=Math.min(m.rise,textIn);
+        if(m.kind==='text'&&/\p{Script=Han}/u.test(m.value))m.rise=Math.min(m.rise,textIn);
       }else m.a*=bodyIn;
     }
   }
@@ -50,7 +50,7 @@ export function paintAct2(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
     for(const m of g.items){
       if((id===single||id===half)&&onRibbon(m,211) || id===half&&onRibbon(m,378))continue;
       // Retain a physical silhouette; the next apparatus has something to replace.
-      m.a*=m.kind==='text'?release:.43+.57*release;
+      m.a*=m.kind==='text'||m.kind==='tex'?release:.43+.57*release;
     }
   }
   return [g.pose];

@@ -24,7 +24,7 @@ export function heads(g:Stage,b:Clock) {
     txt(g,'d / H',X+dx/2,527,33,P.gold,each,'center','formula');
   }
   txt(g,'H = 32',x,355,32,P.white,slices,'left','formula');
-  txt(g,'H × (d / H) = d',x+w,527,42,P.white,fold,'right','formula');
+  g.tex('H \\times (d / H) = d',x+w,527,39,'formula',{color:P.white,a:fold,align:'right'});
   const Y=716,c=960;
   line(g,311,Y,1609,Y,P.axis,a);
   // In this categorical strip the exceptions are named, not assigned invented ratios.
@@ -40,10 +40,7 @@ export function heads(g:Stage,b:Clock) {
   txt(g,'T5',424,650,33,P.white,exc);txt(g,'LaMDA',1449,650,33,P.white,exc);
   dot(g,424,Y,7,P.orange,exc); dot(g,1449,Y,7,P.purple,exc);
   // Anchor each subscript to the right edge of its base on both renderers.
-  for(const [base,sub,x] of [['H × d','head',1358],['/ d','model',1460]] as const) {
-    txt(g,base,x,790,30,P.white,one,'right','formula');
-    txt(g,sub,x+3,804,20,P.white,one,'left','formula');
-  }
+  g.tex('H \\times d_{\\text{head}} / d_{\\text{model}}',1420,790,29,'formula',{color:P.white,a:one});
   if(basin>0)span(g,c-155,c+155,Y+24,P.green,basin,7);
 }
 
@@ -64,17 +61,14 @@ export function aspect(g:Stage,b:Clock) {
     sweep=at(b,'sweep',90), middle=at(b,'hundred',36), layers=at(b,'perLayer',40);
   txt(g,'深宽纵横比 · Aspect ratio',204,113,36,P.white,a,'left','anchor',a);
   txt(g,'width / depth',208,191,42,P.lightCyan,a*(1-ratio),'left','formula');
-  txt(g,'d',208,190,48,P.white,ratio,'left','formula');
-  txt(g,'model',235,207,22,P.white,ratio,'left','formula');
-  txt(g,'/ n',316,190,43,P.white,ratio,'left','formula');
-  txt(g,'layers',380,207,22,P.white,ratio,'left','formula');
+  g.tex('d_{\\text{model}} / n_{\\text{layers}}',208,190,40,'formula',{color:P.white,a:ratio,align:'left'});
   const base=655, sc=mix(.81,1,grow);
   const dim=a*(1-.81*middle);
   silhouette(g,326,base,.76,P.cyan,dim,sc);
   silhouette(g,544,base,1,P.gold,a,sc);
   silhouette(g,755,base,1.65,P.blue,dim,sc);
   line(g,204,base+1,855,base+1,P.axis,a);
-  txt(g,'N ∝ L × d²',205,755,37,P.white,ratio,'left','formula');
+  g.tex('N \\propto L \\times d^2',205,755,36,'formula',{color:P.white,a:ratio,align:'left'});
   txt(g,'≈ 100',592,755,56,P.gold,middle);
   // The percent-loss curves belong to Kaplan's three parameter budgets;
   // the larger production models below the axis are architecture observations,
@@ -130,7 +124,7 @@ export function parallel(g:Stage,b:Clock) {
   levels.forEach(([x,y],i)=>dot(g,x,y,6,P.lightCyan,ease(k*1.7-i*.12)));
   span(g,568,1429,261,P.green,flat);
   txt(g,'深 · Deep',249,324,24,P.white,a,'left');txt(g,'宽 · Wide',1675,324,24,P.white,a,'right');
-  txt(g,'d / L ≈ 100',960,323,32,P.gold,flat);
+  g.tex('d / L \\approx 100',960,323,31,'formula',{color:P.gold,a:flat});
   const latent=.22+.78*hw;
   const y0=476, dy=33, h=24, cols=11, x1=307, cell=49;
   txt(g,'流水线 · Pipeline parallel',240,414,33,P.white,latent*a,'left');

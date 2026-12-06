@@ -74,7 +74,7 @@ export function metrics(g: Stage, b: Clock) {
   for(let r=0;r<L;r++)for(let c=0;c<L;c++)
     g.data([gx+c*cell,gy-(r+1)*cell,cell-1.6,cell-1.6],P.gold,ra*.86);
   g.rect([gx,gy-fruitBytes*cell,fruitBytes*cell,fruitBytes*cell],P.gold,1.2,ra*.52,true,true);
-  math(g, 'L²', 1633, 705, 50, ra, P.gold);
+  g.tex('L^2',1633,705,50,'formula',{color:P.gold,a:ra,align:'center'});
   mono(g, String(L*L), 1633, 757, 31, ra*at(b,'quadratic'), P.gold);
 }
 
@@ -112,7 +112,7 @@ export function liveSpecimen(g: Stage, b: Clock) {
   g.path([[left+12,486],[left-9,486],[left-9,567],[left+12,567]],P.lightCyan,2.4,a*enc,true);
   g.path([[right-12,486],[right+9,486],[right+9,567],[right-12,567]],P.lightCyan,2.4,a*enc,true);
   term(g, 'o200k_base', left, 593, 29,a*enc,P.lightCyan);
-  math(g, 'V ≈ 200,000', right, 593, 29, a*scale,P.white,'right');
+  g.tex('V \\approx 200{,}000',right,593,29,'formula',{color:P.white,a:a*scale,align:'right'});
   modernIds.forEach((id,i)=>{
     const x0=left+byteEdges[i]*bp,x1=left+byteEdges[i+1]*bp;
     const tx=left+i*tp;

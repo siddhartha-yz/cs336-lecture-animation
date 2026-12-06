@@ -28,11 +28,11 @@ export const assignment: Painter=(g,b)=>{
   }
   label(g,'Pre-Norm Transformer',215,218,34,P.white,arch);
   const parts=[
-    ['Embed / LM head','2Vd','embed',P.lightCyan],
-    ['RMSNorm','(2L + 1)d','norm',P.green],
+    ['Embed / LM head','2 V d','embed',P.lightCyan],
+    ['RMSNorm','(2L + 1) d','norm',P.green],
     ['RoPE','0','rope',P.gold],
-    ['MHA','4Ld²','mha',P.cyan],
-    ['SwiGLU','3Ldf','ffn',P.purple],
+    ['MHA','4 L d^2','mha',P.cyan],
+    ['SwiGLU','3 L d f','ffn',P.purple],
   ] as const;
   parts.forEach(([name,value,cue,col],i)=>{
     const y=325+i*82,a=at(b,cue,15);
@@ -51,7 +51,7 @@ export const assignment: Painter=(g,b)=>{
         g.data([217+k*17,y-(i===3?14:23),12,i===3?28:46],col,(.18+.7*a)*arch);
     }
     label(g,name,307,y,29,P.white,(.18+.82*a)*arch);
-    formula(g,value,687,y,33,col,a,'right');
+    g.tex(value,687,y,33,'formula',{color:col,a,align:'right'});
   });
   line(g,214,704,693,704,P.axis,.8*arch,1.6);
   label(g,'d: model width',216,756,26,P.white,count);
@@ -61,20 +61,20 @@ export const assignment: Painter=(g,b)=>{
   label(g,'CS336',xx+ww-43,194,31,P.lightCyan,ready,'right');
   line(g,xx+41,248,xx+ww-41,248,P.lightCyan,.72,1.4);
   const p=at(b,'ffn'),c=at(b,'six'),attn=at(b,'attn'),m=at(b,'moments'),solve=at(b,'solve'),cap=at(b,'capacity');
-  formula(g,'P',xx+41,315,47,P.lightCyan,.25+.75*count);
-  formula(g,'= 2Vd + (2L + 1)d',xx+145,300,38,P.white,at(b,'embed'));
-  formula(g,'+ L(4d² + 3df)',xx+145,356,38,P.white,p);
-  formula(g,'C',xx+41,451,47,P.cyan,.25+.75*c);
-  formula(g,'≈ 6ND',xx+145,449,40,P.white,c);
-  formula(g,'+ O(BLS²d)',xx+319,449,40,P.cyan,attn);
-  label(g,'D = BS',xx+ww-42,450,27,P.white,c,'right');
-  formula(g,'H',xx+41,555,47,P.green,.25+.75*m);
-  formula(g,'= 16P + B·A₁',xx+145,548,40,P.white,m);
+  g.tex('P',xx+41,315,47,'formula',{color:P.lightCyan,a:.25+.75*count,align:'left'});
+  g.tex('= 2 V d + (2L + 1) d',xx+145,300,36,'formula',{color:P.white,a:at(b,'embed'),align:'left'});
+  g.tex('+\\; L(4d^2 + 3df)',xx+145,356,36,'formula',{color:P.white,a:p,align:'left'});
+  g.tex('C',xx+41,451,47,'formula',{color:P.cyan,a:.25+.75*c,align:'left'});
+  g.tex('\\approx 6 N D',xx+145,449,38,'formula',{color:P.white,a:c,align:'left'});
+  g.tex('+\\; O(B L S^2 d)',xx+319,449,38,'formula',{color:P.cyan,a:attn,align:'left'});
+  g.tex('D = B S',xx+ww-42,450,27,'formula',{color:P.white,a:c,align:'right'});
+  g.tex('H',xx+41,555,47,'formula',{color:P.green,a:.25+.75*m,align:'left'});
+  g.tex('= 16 P + B \\cdot A_1',xx+145,548,38,'formula',{color:P.white,a:m,align:'left'});
   label(g,'FP32 · 4P + 4P + 8P',xx+ww-42,548,26,P.green,m,'right');
   label(g,'A₁: activation bytes / sample',xx+145,601,27,P.white,solve);
   line(g,xx+41,645,xx+ww-41,645,P.lightCyan,.72,1.4);
-  formula(g,'Bₘₐₓ',xx+41,715,46,P.gold,.24+.76*solve);
-  formula(g,'= ⌊(80 GB − 16P) / A₁⌋',xx+194,715,43,P.white,cap);
+  g.tex('B_{\\max}',xx+41,715,44,'formula',{color:P.gold,a:.24+.76*solve,align:'left'});
+  g.tex('= \\left\\lfloor \\frac{80\\text{ GB} - 16 P}{A_1} \\right\\rfloor',xx+194,715,38,'formula',{color:P.white,a:cap,align:'left'});
 };
 
 // Match the Act 1 fold and its eight H100 sockets without importing another
@@ -116,8 +116,8 @@ function napkin(g:Stage,b:Parameters<Painter>[1]){
     formula(g,'?',1709,yy+29,67,i?P.gold:P.lightCyan,1-activated,'right');
   });
   const micro=on('micro'),root=on('root');
-  formula(g,'b = B / K',1126,738,36,P.orange,micro);
-  formula(g,'Mₐ ∝ √L',1718,738,38,P.gold,root,'right');
+  g.tex('b = B / K',1126,738,36,'formula',{color:P.orange,a:micro,align:'left'});
+  g.tex('M_a \\propto \\sqrt{L}',1718,738,38,'formula',{color:P.gold,a:root,align:'right'});
 }
 
 export const homecoming: Painter=(g,b)=>{

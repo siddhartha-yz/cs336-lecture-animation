@@ -28,7 +28,7 @@ export function paintAct6(g: Stage, b: Clock, row: Shot, _table: Record<string, 
   // The two variance shots inherit the same axes and endpoint instead.
   if (row.id !== 'deep_mlp_testbed_setup' && row.id !== 'xavier_scaling_and_trunc_normal' && b.frame < 36) {
     for (const m of g.items) {
-      m.a *= m.kind === 'text' ? ease((b.frame-17)/18) : ease((b.frame-10)/17);
+      m.a *= (m.kind === 'text' || m.kind === 'tex') ? ease((b.frame-17)/18) : ease((b.frame-10)/17);
     }
   }
   // The director reuses the outgoing last pose. Clear it before either change of paper polarity.

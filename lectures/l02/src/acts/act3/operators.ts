@@ -36,7 +36,7 @@ export function elementwise(g:Stage,b:Clock){
     }
   }
   const norm=fader(b,'rms',24);
-  math(g,'1 / √x',913,709,40,P.gold,norm);
+  g.tex('\\frac{1}{\\sqrt{x}}',913,709,38,'formula',{color:P.gold,a:norm,align:'center'});
   g.text('RMSNorm · 倒数平方根',1205,714,27,'gloss',{color:P.gloss,font:'math',align:'left',a:norm,rise:norm});
   code(g,'out.shape == x.shape',190,802,31,P.green,paid);
 }
@@ -61,16 +61,16 @@ export function mask(g:Stage,b:Clock){
     const d=3*s*(1-cut);
     g.line([x,y+d,x+3*s-d,y+3*s],P.gold,4,1);
   }
-  math(g,'M[i, j] = 1    (i ≤ j)',x,685,36,P.white,fader(b,'keep'),'left');
+  g.tex('M[i, j] = 1 \\quad (i \\le j)',x,685,36,'formula',{color:P.white,a:fader(b,'keep'),align:'left'});
   const X=[1188,1419,1650],Y=[312,451,590];
   term(g,'因果掩码 · Causal mask',1046,138,38,P.lightCyan,right);
   term(g,'去向 j · To',1678,207,27,P.lightCyan,right,'right');
   term(g,'来源 i · From',979,237,26,P.lightCyan,right,'right');
   // A crossbar: rows are SOURCES, columns are DESTINATIONS (the lecture convention).
   for(let i=0;i<3;i++){
-    math(g,tokens[i],966,Y[i],37,P.white,right);
+    g.tex(`t_${i}`,966,Y[i],37,'formula',{color:P.white,a:right,align:'center'});
     g.line([1003,Y[i],1690,Y[i]],P.axis,2,scaffold,false,true);
-    math(g,tokens[i],X[i],245,36,P.white,right);
+    g.tex(`t_${i}`,X[i],245,36,'formula',{color:P.white,a:right,align:'center'});
     g.line([X[i],Y[2]+29,X[i],277],P.axis,2,scaffold,true,true);
     for(let j=0;j<3;j++){
       if(i<=j)g.dot(X[j],Y[i],8,P.green,scaffold*cut,true);
@@ -116,7 +116,7 @@ export function matmul(g:Stage,b:Clock){
   // Magnifying the two streams of 32 numbers makes a contraction visible
   // before the same instrument is replicated on a 4×8 field of slices.
   const detail=1-batch;
-  math(g,'y[r, c] = ∑ₖ x[r, k] w[k, c]',1115,247,43,P.white,detail,'left');
+  g.tex('y[r, c] = \\sum_k x[r, k]\\, w[k, c]',1115,247,40,'formula',{color:P.white,a:detail,align:'left'});
   ['x[r, :]','w[:, c]'].forEach((name,j)=>{
     const yy=350+94*j;code(g,name,1090,yy-32,24,P.lightCyan,detail);
     lattice(g,[1090,yy,600,38],1,32,P.blue,detail);

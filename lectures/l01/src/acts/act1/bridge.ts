@@ -106,7 +106,7 @@ function memoryTraffic(g:Stage,b:Clock){
   const back:Point[]=[[x1+95,y+40],[x1+95,y+108],[x0+95,y+108],[x0+95,y+42]];
   trace(g,back,1,P.magenta,2.6,a*(1-fused),5);
   label(g,'intermediate → HBM',x1+121,y+110,27,P.magenta,a*(1-fused));
-  label(g,'t ≥ bytes / bandwidth',1250,y,39,P.green,a);
+  g.tex('t \\ge \\frac{\\text{bytes}}{\\text{bandwidth}}',1250,y,36,'formula',{color:P.green,a,align:'left'});
   if(fused>0){
     const r=phase(b,'traffic');
     g.path([[x1-10,y+50],[x1-10,y+65],[x2+201,y+65],[x2+201,y+50]],P.green,2,a*fused,true);
@@ -134,18 +134,18 @@ export function paper(g:Stage,b:Clock){
   if(words<1){
     const k=face*leaving(b,'quote');
     const xx=951, yy=y+247;
-    label(g,'xW',xx,yy-27,34,P.bg,k,'left','formula');
-    label(g,'xV',xx,yy+76,34,P.bg,k,'left','formula');
+    g.tex('x W',xx,yy-27,34,'formula',{color:P.bg,a:k,align:'left'});
+    g.tex('x V',xx,yy+76,34,'formula',{color:P.bg,a:k,align:'left'});
     g.line([xx+67,yy-27,xx+130,yy-27],P.bg,2,k,true);
-    label(g,'Swish₁',xx+149,yy-27,32,P.bg,k,'left','formula');
+    g.tex('\\operatorname{Swish}_1',xx+149,yy-27,32,'formula',{color:P.bg,a:k,align:'left'});
     g.path([[xx+265,yy-27],[xx+302,yy-27],[xx+354,yy+22]],P.bg,2,k,true);
     g.path([[xx+70,yy+76],[xx+297,yy+76],[xx+354,yy+30]],P.bg,2,k,true);
-    label(g,'⊗',xx+374,yy+26,48,P.bg,k,'left','formula');
+    g.tex('\\otimes',xx+374,yy+26,44,'formula',{color:P.bg,a:k,align:'left'});
     g.line([xx+433,yy+25,xx+563,yy+25],P.bg,2,k,true);
   }
   label(g,'SwiGLU 门控 · SwiGLU gating',270,y+206,30,P.bg,face*gate);
-  label(g,'SwiGLU(x, W, V)',270,y+273,43,P.bg,face*gate,'left','formula');
-  label(g,'= Swish₁(xW) ⊗ xV',270,y+330,43,P.bg,face*gate,'left','formula');
+  g.tex('\\operatorname{SwiGLU}(x, W, V)',270,y+273,40,'formula',{color:P.bg,a:face*gate,align:'left'});
+  g.tex('= \\operatorname{Swish}_1(xW) \\otimes xV',270,y+330,40,'formula',{color:P.bg,a:face*gate,align:'left'});
   label(g,'GLU  /  ReGLU  /  GEGLU  /  SwiGLU',271,y+389,24,P.bg,face*variety*leaving(b,'divine'));
   label(g,'神明仁慈 · Divine benevolence',271,y+389,24,P.bg,face*divine);
   // Verbatim fragments from the last paragraph of §5. The voice compresses

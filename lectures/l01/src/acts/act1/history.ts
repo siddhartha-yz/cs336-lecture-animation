@@ -52,7 +52,7 @@ export function history(g:Stage,b:Clock){
       const k=before*leaving(b,'bengio');
       label(g,'香农英语熵 · Shannon',250,189,38,P.lightCyan,k*leaving(b,'ngram'));
       label(g,'N-gram',250,189,40,P.lightCyan,k*ngram);
-      label(g,'P(next letter | context)',252,297,54,P.white,k,'left','formula');
+      g.tex('P(\\text{next letter} \\mid \\text{context})',252,297,46,'formula',{color:P.white,a:k,align:'left'});
       // Overlapping context windows, not fabricated Shannon probabilities.
       const letters='LANGUAGE',pos=Math.floor(ngram*4);
       letters.split('').forEach((s,i)=>{
@@ -64,7 +64,7 @@ export function history(g:Stage,b:Clock){
     if(model>0&&pre<1){
       const k=before*model*leaving(b,'pretrain');
       label(g,attention>.5?'注意力 · Attention':'神经语言模型 · Neural LM',250,187,37,P.lightCyan,k);
-      label(g,attention>.5?'softmax(QKᵀ / √d) V':'P(w | context)',250,297,53,P.white,k,'left','formula');
+      g.tex(attention>.5?'\\operatorname{softmax}\\!\\left(\\frac{Q K^\\top}{\\sqrt{d}}\\right) V':'P(w \\mid \\text{context})',250,297,44,'formula',{color:P.white,a:k,align:'left'});
       // Causal access to successively longer prefixes.
       for(let j=0;j<5;j++)grid(g,1185,155+46*j,attention>.5?j+1:5,1,45*(attention>.5?j+1:5),41,P.cyan,k*.85);
       label(g,'Adam',860,366,32,P.green,k*phase(b,'adam'));

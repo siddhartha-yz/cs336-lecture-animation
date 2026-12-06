@@ -28,14 +28,14 @@ function opening(g:Stage,b:Clock){
           mark.value='词元编号 · Token IDs';
           incoming=true;
         }
-        if(incoming&&((mark.kind==='text'&&mark.y>460)||(mark.kind==='line'&&mark.dots[1]>460)||
+        if(incoming&&(((mark.kind==='text'||mark.kind==='tex')&&mark.y>460)||(mark.kind==='line'&&mark.dots[1]>460)||
           (mark.kind==='rect'&&mark.box[1]>460)))mark.a*=tableIn;
       }
     }else{
       // Stage the approved short-cut poses to Orus's longer clauses: first the
       // first operand, then 677, then the result; first two positions, then six.
       for(const mark of g.items){
-        const [x,y]=mark.kind==='text'||mark.kind==='dot'||mark.kind==='arc'?[mark.x,mark.y]:
+        const [x,y]=mark.kind==='text'||mark.kind==='tex'||mark.kind==='dot'||mark.kind==='arc'?[mark.x,mark.y]:
           mark.kind==='rect'||mark.kind==='plate'?[mark.box[0]+mark.box[2]/2,mark.box[1]+mark.box[3]/2]:
           mark.kind==='line'?[mark.dots[0],mark.dots[1]]:mark.points[0];
         if(b.frame<c.language&&y>190&&y<675){
@@ -91,7 +91,7 @@ function atom(g:Stage,b:Clock){
   // Before the encode trip, the model's domain is a sequence of integers.
   // Place the symbolic distribution above the ID register, not on the arrows.
   const probability=at(b,'distribution',23)*(1-at(b,'encode',17));
-  math(g,'p(i₁, …, iₙ)',1396,232,34,probability,P.lightCyan);
+  g.tex('p(i_1, \\dots, i_n)',1396,232,34,'formula',{color:P.lightCyan,a:probability,align:'center'});
   for(const m of g.items){
     if(m.kind==='text'&&m.value==='Token IDs')m.value='词元编号 · Token IDs';
   }

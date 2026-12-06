@@ -48,5 +48,5 @@ export function evolution(g:Stage,b:Clock){
   const z=on(b,'zloss',23);
   wire(g,[[x,192],[x,180],[1091,180],[1091,128],[1235,128]],P.gold,2.4,a*z,true);
   text(g,'Z-Loss',1275,128,44,P.gold,a*z,'left','anchor');
-  text(g,'α (log Z)²',1492,128,32,P.gold,a*z);
+  g.tex('\\alpha (\\log Z)^2',1492,128,34,'formula',{color:P.gold,a:a*z,align:'left'});
 }

@@ -33,10 +33,10 @@ export const lineage: Painter=(g,b)=>{
     label(g,'显存账本 · Memory per parameter',223,145,42,P.white,specimen);
     const state=at(b,'state',29),span=99,xx=352,yy=419;
     let ix=0;
-    for(const [name,n,c] of [['W',2,P.cyan],['∇W',2,P.green],['m',4,P.purple],['v',4,P.purple]] as const){
+    for(const [name,n,c] of [['W',2,P.cyan],['\\nabla W',2,P.green],['m',4,P.purple],['v',4,P.purple]] as const){
       const gleam=(name==='m'||name==='v')?(.46+.54*state):1;
       byteStrip(g,xx+ix*span,yy,n,span,82,c,gleam*specimen);
-      formula(g,name,xx+(ix+n/2)*span,yy-60,55,P.white,specimen,'center');
+      g.tex(name,xx+(ix+n/2)*span,yy-60,54,'formula',{color:P.white,a:specimen,align:'center'});
       ix+=n;
     }
     brace(g,xx+4*span,xx+12*span-2,565,P.purple,state*specimen,19);
@@ -65,11 +65,11 @@ export const lineage: Painter=(g,b)=>{
     else {line(g,px-16,y+72,px+16,y+72,c,a(bytes),1.5);}
     formula(g,n+' B',px,y+111,37,c,a(bytes),'center');
   });
-  formula(g,'m = EMA(g)',701,193,32,P.cyan,a(at(b,'first')),'center');
-  formula(g,'Σ g²',694,752,40,P.green,a(at(b,'square')),'center');
+  g.tex('m = \\operatorname{EMA}(g)',701,193,32,'formula',{color:P.cyan,a:a(at(b,'first')),align:'center'});
+  g.tex('\\sum g^2',694,752,38,'formula',{color:P.green,a:a(at(b,'square')),align:'center'});
   label(g,'2011',694,485,25,P.green,a(at(b,'year')),'center');
-  formula(g,'v = EMA(g²)',1073,752,34,P.gold,a(at(b,'ema')),'center');
-  formula(g,'m  +  v',1523,343,42,P.white,a(at(b,'m')),'center');
+  g.tex('v = \\operatorname{EMA}(g^2)',1073,752,34,'formula',{color:P.gold,a:a(at(b,'ema')),align:'center'});
+  g.tex('m + v',1523,343,42,'formula',{color:P.white,a:a(at(b,'m')),align:'center'});
   const decay=at(b,'decay',12);
   line(g,1523,640,1523,566,P.purple,a(decay),2,true);
   label(g,'解耦衰减 · Weight decay',1523,677,29,P.white,a(decay),'center');
@@ -126,8 +126,8 @@ export const adagrad: Painter=(g,b)=>{
     if(sum>0)g.data([xx,base-h*sum,85,h*sum],P.green,.88*sum*show);
     formula(g,String(v),xx+42,base+32,29,P.green,sum*show,'center');
   });
-  formula(g,'g²   =   [1, 4, 9]',x,541,34,P.white,sum*show);
-  formula(g,'Δp  =  −η g / √(g2 + ε)',x,604,33,P.gold,div*show);
+  g.tex('g^2 = [1, 4, 9]',x,541,34,'formula',{color:P.white,a:sum*show,align:'left'});
+  g.tex('\\Delta p = -\\frac{\\eta g}{\\sqrt{g^2 + \\varepsilon}}',x,612,32,'formula',{color:P.gold,a:div*show,align:'left'});
   code(g,'p.grad',x,703,27,P.white,group*show);
   [1,2,3].forEach((v,i)=>{
     const xx=x+133+i*68;
@@ -154,12 +154,12 @@ const bf=additions(bf16),fp=additions(Math.fround);
 export const precision: Painter=(g,b)=>{
   const on=(cue:string,n=16)=>at(b,cue,n);
   label(g,'矩累加器 · Moment accumulator',210,111,43);
-  const xs=[329,884,1439], captions=['g','g²','δ = (1 − β₂) g²'];
-  const vals=['10⁻⁴','10⁻⁸','10⁻¹¹'],cs=[P.lightCyan,P.green,P.gold];
+  const xs=[329,884,1439], captions=['g','g^2','\\delta = (1 - \\beta_2) g^2'];
+  const vals=['10^{-4}','10^{-8}','10^{-11}'],cs=[P.lightCyan,P.green,P.gold];
   captions.forEach((s,i)=>{
     const a=[on('gradient'),on('squared'),on('blend')][i];
-    formula(g,s,xs[i],198,i===2?34:43,P.white,.28+.72*a,'center');
-    formula(g,vals[i],xs[i],268,62,cs[i],a,'center');
+    g.tex(s,xs[i],198,i===2?34:43,'formula',{color:P.white,a:.28+.72*a,align:'center'});
+    g.tex(vals[i],xs[i],268,58,'formula',{color:cs[i],a,align:'center'});
     if(i<2)line(g,xs[i]+140,252,xs[i+1]-144,252,cs[i],.2+.8*a,2,true);
   });
   // Two operations, one narrowing pulse. The moving crest encodes the
@@ -169,9 +169,9 @@ export const precision: Painter=(g,b)=>{
     const x=mix(xs[i]+152,xs[i+1]-154,t),h=i?12:30,visible=Math.sin(Math.PI*t);
     g.path([[x-19,252],[x-5,252],[x,252-h],[x+5,252],[x+19,252]],cs[i],3.3,visible,true);
   }
-  formula(g,'1 − β₂ = 0.001',1439,332,27,P.gold,on('blend'),'center');
+  g.tex('1 - \\beta_2 = 0.001',1439,332,27,'formula',{color:P.gold,a:on('blend'),align:'center'});
   const station=on('add'),quant=on('bf'),fine=on('fp');
-  formula(g,'x = β₂v ≈ 10⁻⁸',215,371,38,P.white,.22+.78*station);
+  g.tex('x = \\beta_2 v \\approx 10^{-8}',215,371,36,'formula',{color:P.white,a:.22+.78*station,align:'left'});
   label(g,'反复相加 · x + δ',631,370,30,P.white,.18+.82*station);
   label(g,'增量 · Δx',1660,369,29,P.white,.18+.82*station,'right');
   const left=606,right=1675;
@@ -193,7 +193,7 @@ export const precision: Painter=(g,b)=>{
   }
   track(495,bf,clamp(interval(b,'tiny','vanish')+.005),P.coral,'BF16','7-bit mantissa',quant);
   track(681,fp,interval(b,'fp','eight'),P.cyan,'FP32','23-bit mantissa',fine);
-  formula(g,'Δx = 0',1667,473,36,P.coral,on('vanish'),'right');
+  g.tex('\\Delta x = 0',1667,473,36,'formula',{color:P.coral,a:on('vanish'),align:'right'});
   const e=on('eight'),four=on('four');
   byteStrip(g,609,787,4,34,26,P.cyan,four);byteStrip(g,765,787,4,34,26,P.purple,four);
   label(g,'m',587,801,31,P.cyan,four,'right');label(g,'v',926,801,31,P.purple,four);

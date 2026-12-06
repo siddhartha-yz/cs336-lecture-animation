@@ -115,7 +115,7 @@ export function batched(g:Stage,b:Clock){
       }
     }
   }
-  math(g,'b, i, d    ·    b, j, d    →    b, i, j',975,817,34,P.white,match);
+  g.tex('b, i, d \\;\\cdot\\; b, j, d \\;\\to\\; b, i, j',975,817,34,'formula',{color:P.white,a:match,align:'center'});
 }
 
 // The three prefix slots physically narrow together. The word is replaced by
@@ -145,7 +145,8 @@ export function ellipsis(g:Stage,b:Clock){
   anchor(g,'省略号广播','Ellipsis broadcast',224,114,arriving(dots)*departing(rank));
   anchor(g,'阶数无关','Rank-agnostic layer',224,114,arriving(rank));
   foldedPattern(g,fold);
-  math(g,'x, y',572,329,38);math(g,'∑',1028,326,45,P.gold);math(g,'d',1053,349,24,P.gold);
+  g.tex('x, y',572,329,38,'formula',{color:P.white,a:1,align:'center'});
+  g.tex('\\sum_d',1038,332,42,'formula',{color:P.gold,a:1,align:'center'});
   math(g,'z',1516,329,38,P.green);
   g.line([999,383,999,780],P.green,2,.85,false,true);
   g.line([1079,383,1079,780],P.green,2,.85,false,true);

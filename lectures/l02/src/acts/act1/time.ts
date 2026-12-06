@@ -82,9 +82,9 @@ export const riddleWork: Painter = (g,b) => {
   idleMemory(g,.17*(1-on(b,'sheet',20)));
   const six=on(b,'six',16), sub=on(b,'substitute',25), result=on(b,'work',15);
   ink(g,'work(N, D)',664,416,40,P.white,1-six,'center');
-  ink(g,'6 N D',670,416,56,P.gold,six*(1-sub),'center');
-  ink(g,'6 × 70×10⁹ × 15×10¹²',670,401,43,P.gold,sub*(1-result),'center');
-  ink(g,'6.30 × 10²⁴ FLOPs',670,416,53,P.gold,result,'center');
+  g.tex('6 N D',670,416,56,'formula',{color:P.gold,a:six*(1-sub),align:'center'});
+  g.tex('6 \\times 70 \\times 10^9 \\times 15 \\times 10^{12}',670,401,40,'formula',{color:P.gold,a:sub*(1-result),align:'center'});
+  g.tex('6.30 \\times 10^{24}\\text{ FLOPs}',670,416,50,'formula',{color:P.gold,a:result,align:'center'});
   const transfer=between(b,'substitute','work');
   for(let i=0;i<2;i++){
     const pulse=Math.sin(Math.PI*transfer);
@@ -112,7 +112,7 @@ export const resultDays = (6*70e9*15e12)/(1024*989.5e12*.5*86400);
 
 export const riddleDays: Painter = (g,b) => {
   fold(g); inputs(g,[1,1,1]); timeLine(g);
-  ink(g,'6.30 × 10²⁴ FLOPs',670,416,53,P.gold,1,'center');
+  g.tex('6.30 \\times 10^{24}\\text{ FLOPs}',670,416,50,'formula',{color:P.gold,a:1,align:'center'});
   const mfu=on(b,'mfu',22), half=on(b,'half',18), c=on(b,'cards',18), peak=on(b,'rate',18),
     factor=on(b,'factor',18), sec=on(b,'seconds',18), daily=on(b,'daily',18), div=on(b,'divide',32);
   const stages:[string,string,number,string,number][]=[
@@ -130,7 +130,7 @@ export const riddleDays: Painter = (g,b) => {
   g.rect([x,y,w,40],P.white,1.5,1,true);
   g.data([x,y,w*util,40],P.green,.84);
   for(let i=1;i<8;i++)line(g,x+w*i/8,y+42,x+w*i/8,y+53,P.axis,1,1.5);
-  ink(g,'4.38 × 10²² FLOPs/day',x+w,649,31,P.green,daily,'right');
+  g.tex('4.38 \\times 10^{22}\\text{ FLOPs/day}',x+w,649,30,'formula',{color:P.green,a:daily,align:'right'});
   const answer=on(b,'days',16), month=on(b,'months',40);
   term(g,'稠密峰值','Dense peak',1124,138,30,P.lightCyan);
   ink(g,'989.5 TFLOP/s',1124,217,51,P.lightCyan);

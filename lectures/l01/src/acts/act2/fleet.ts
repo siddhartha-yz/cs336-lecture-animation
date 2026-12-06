@@ -68,7 +68,7 @@ export function parallelisms(g:Stage,b:Clock) {
         g.data([xx,Y+72,40,88],lanes[s],a);
         g.line([xx,Y+172,xx+40,Y+172],lanes[s],3,a,false,true);
       }
-      math(g,'t₁  …  tₙ',X+332,804,34,a);
+      g.tex('t_1 \\;\\dots\\; t_n',X+332,804,34,'formula',{color:P.white,a,align:'center'});
     }else{
       for(let j=0;j<8;j++){
         const col=j%4,xx=X+col*166,yy=Y+Math.floor(j/4)*112;
@@ -114,9 +114,8 @@ function shard(g:Stage,col:number,row:number,kind:Shards,a:number,textAlpha=a,so
   const x=1132+col*122,y=301+row*91;
   const c=kind==='sum'?P.gold:shardInk[col];
   g.glass([x,y,105,62],c,a);
-  const rank=['⁰','¹','²','³'][sourceRank];
-  const sym=kind==='weights'?'W'+sub[col]:kind==='local'?'g'+sub[col]+'⁽'+rank+'⁾':'Σg'+sub[col];
-  math(g,sym,x+52,y+31,30,textAlpha);
+  const sym=kind==='weights'?`W_${col}`:kind==='local'?`g_${col}^{(${sourceRank})}`:`\\sum g_${col}`;
+  g.tex(sym,x+52,y+31,28,'formula',{color:P.white,a:textAlpha,align:'center'});
 }
 export function collectives(g:Stage,b:Clock){
   const node=beat(b,'node'),eight=beat(b,'eight'),link=beat(b,'nvlink'),across=beat(b,'across'),
@@ -143,7 +142,7 @@ export function collectives(g:Stage,b:Clock){
       shard(g,c,c,'weights',ts);
       for(let r=0;r<4;r++)if(r!==c)shard(g,c,mix(c,r,gather),'weights',gather,ease((gather-.93)/.07));
     }
-    label(g,'[ W₀   W₁   W₂   W₃ ]',1360,758,38,gather,P.lightCyan);
+    g.tex('[\\, W_0 \\quad W_1 \\quad W_2 \\quad W_3 \\,]',1360,758,36,'formula',{color:P.lightCyan,a:gather,align:'center'});
   }else{
     // During All-Reduce we explicitly start again from the local gradients.
     const age=b.frame-b.row.cues.allreduce;
@@ -157,7 +156,7 @@ export function collectives(g:Stage,b:Clock){
       }
       shard(g,c,c,'sum',rs);
     }
-    if(stage===1)math(g,'Σᵣ gᵣ  →  shards',1360,758,34,sum,P.gold);
+    if(stage===1)g.tex('\\sum_r g_r \\to \\text{shards}',1360,758,34,'formula',{color:P.gold,a:sum,align:'center'});
     else label(g,'Reduce-Scatter  →  All-Gather',1360,758,30,all,P.gold);
   }
 }

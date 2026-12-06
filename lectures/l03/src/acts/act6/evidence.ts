@@ -67,7 +67,7 @@ export function softcap(g:Stage,b:Clock){
     const x=cx+Math.cos(q)*87*magn,y=cy-Math.sin(q)*87*magn;
     g.line([cx,cy,x,y],col,4,a,true,true);text(g,s,x+9,y-11,33,col,a);
   }
-  text(g,'QKᵀ / √d',cx,546,41,P.white,a,'center');
+  g.tex('\\frac{Q K^\\top}{\\sqrt{d}}',cx,546,38,'formula',{color:P.white,a,align:'center'});
   wire(g,[[611,385],[736,385]],P.white,2.4,a,true);
   const models=[['Gemma 2','Attention cap','g2'],['Gemma 3','QK-Norm','g3'],['Gemma 4 E2B','Output cap','g4']] as const;
   models.forEach(([model,loc,k],i)=>{
@@ -77,14 +77,14 @@ export function softcap(g:Stage,b:Clock){
   });
   const x0=1245,y0=470,w=412,h=173,xmax=3.35;
   term(g,'控打分','Soft-capping',813,139,43,P.purple,a*(.26+.74*cap));
-  text(g,'y = c · tanh(x / c)',1694,222,46,P.white,a*(.20+.80*cap),'right');
+  g.tex('y = c \\cdot \\tanh(x / c)',1694,222,46,'formula',{color:P.white,a:a*(.20+.80*cap),align:'right',write:on(b,'tanh',36)});
   g.line([x0-w-20,y0,x0+w+34,y0],P.axis,2,a,true,true);
   g.line([x0,y0+h+64,x0,y0-h-34],P.axis,2,a,true,true);
-  text(g,'x',x0+w+24,y0+29,31,P.white,a,'center');
+  g.tex('x',x0+w+24,y0+29,31,'formula',{color:P.white,a,align:'center'});
   for(const side of [-1,1]){
     const y=y0-side*h;
     g.line([x0-w,y,x0+w+13,y],P.coral,2.3,a*(.18+.82*strict),false,false,true);
-    text(g,side>0?'+c':'−c',x0-w-13,y,28,P.coral,a,'right');
+    g.tex(side>0?'+c':'-c',x0-w-13,y,28,'formula',{color:P.coral,a,align:'right'});
   }
   g.path(plot(96,t=>{const z=mix(-xmax,xmax,t);return [x0+w*z/xmax,y0-h*Math.tanh(z)]}),P.purple,4.6,a*(.30+.70*cap),true);
   const z=.12+1.25*between(b,'cap','input')-4.37*between(b,'input','divide')+6*between(b,'divide','bounds');
@@ -92,9 +92,9 @@ export function softcap(g:Stage,b:Clock){
   g.line([px,y0,px,py],P.gold,2.2,a*cap,false,false,true);
   g.line([x0,py,px,py],P.lightCyan,1.5,a*cap,false,false,true);
   g.dot(px,y0,5,P.white,a*cap,true);g.dot(px,py,9,P.gold,a*cap,true);
-  text(g,'x/c = '+signed(z,2),949,755,35,P.gold,a*cap);
-  text(g,'y/c = '+signed(value,3),1363,755,35,P.lightCyan,a*cap);
-  text(g,'−c < y < +c',1308,835,35,P.purple,a*bounds*formula,'center');
+  g.tex('x/c = '+signed(z,2).replace('−','-'),949,755,35,'formula',{color:P.gold,a:a*cap,align:'left'});
+  g.tex('y/c = '+signed(value,3).replace('−','-'),1363,755,35,'formula',{color:P.lightCyan,a:a*cap,align:'left'});
+  g.tex('-c < y < +c',1308,835,35,'formula',{color:P.purple,a:a*bounds*formula,align:'center'});
 }
 
 // Rybakov et al., arXiv:2410.16682, Tables 3 & 4. The LR stress test and
@@ -110,7 +110,7 @@ export function ablation(g:Stage,b:Clock){
   const pre=a*plate.out,paper=plate.into;
   term(g,'对照实验','Ablation',225,305,52,P.white,pre);
   text(g,'QK-Norm',229,415,53,P.green,pre);
-  text(g,'c · tanh(x/c)',229,511,53,P.purple,pre);
+  g.tex('c \\cdot \\tanh(x/c)',229,511,50,'formula',{color:P.purple,a:pre,align:'left'});
   if(paper>0){
     g.paper([200,175,708,515],paper);
     const px=237,inner=872;
@@ -145,6 +145,6 @@ export function ablation(g:Stage,b:Clock){
     text(g,m.lr,xx,809,30,P.white,a*lr,'center','number');
   });
   term(g,'最高收敛学习率','Max tested LR',898,809,28,P.white,a*lr,'right');
-  text(g,'|sᵢ − sⱼ| < 2c',548,784,42,P.purple,paper*ceiling,'center');
-  text(g,'γq , γk',550,784,43,P.green,paper*swap.into*(1-lr),'center');
+  g.tex('|s_i - s_j| < 2c',548,784,42,'formula',{color:P.purple,a:paper*ceiling,align:'center'});
+  g.tex('\\gamma_q ,\\; \\gamma_k',550,784,43,'formula',{color:P.green,a:paper*swap.into*(1-lr),align:'center'});
 }

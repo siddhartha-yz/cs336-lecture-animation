@@ -104,18 +104,18 @@ export const blowup:Painter=(g,b)=>{
   const width=beat(b,'width',13), init=beat(b,'randn'), op=beat(b,'product');
   const exp=between(b,'variance','sigma'), sigma=Math.pow(128,exp);
   code(g,'d_in = 16,384',188,223,40,P.gold,width);
-  math(g,'x, w ∼ N(0, 1)',193,323,39,P.lightCyan,.36+.64*init,'left');
+  g.tex('x, w \\sim \\mathcal{N}(0, 1)',193,323,38,'formula',{color:P.lightCyan,a:.36+.64*init,align:'left'});
   inputBell(g,.32+.68*init);
   multiply(g,op);
-  math(g,'Σᵢ  xᵢ wᵢ',cx,326,46,P.lightCyan,op*(1-beat(b,'variance',15)));
+  g.tex('\\sum_i x_i w_i',cx,326,44,'formula',{color:P.lightCyan,a:op*(1-beat(b,'variance',15)),align:'center'});
   const variance=beat(b,'variance',15);
-  math(g,'Var = 16,384',cx,324,44,P.coral,variance);
+  g.tex('\\operatorname{Var} = 16{,}384',cx,324,42,'formula',{color:P.coral,a:variance,align:'center'});
   outputBell(g,sigma,P.coral,.17+.83*op,op);
-  math(g,'σ = √16,384 = 128',cx,432,46,P.coral,beat(b,'sigma',13));
+  g.tex('\\sigma = \\sqrt{16{,}384} = 128',cx,432,44,'formula',{color:P.coral,a:beat(b,'sigma',13),align:'center'});
   const deep=beat(b,'deep',27),risk=beat(b,'risk',14);
   line(g,190,781,679,781,P.axis,.5+.5*width,1.5);
-  math(g,'Var(xᵢ wᵢ) = 1',423,741,31,P.white,beat(b,'independent'));
-  math(g,'128  →  128²  →  128³',982,781,34,P.coral,deep);
+  g.tex('\\operatorname{Var}(x_i w_i) = 1',423,741,31,'formula',{color:P.white,a:beat(b,'independent'),align:'center'});
+  g.tex('128 \\to 128^2 \\to 128^3',982,781,34,'formula',{color:P.coral,a:deep,align:'center'});
   math(g,'⋯   Inf / NaN',1519,781,34,P.coral,risk);
 };
 
@@ -131,20 +131,20 @@ export const scaling:Painter=(g,b)=>{
     if(shifting)line(tmp,191,cy,676,cy,P.axis,1,2,true); else benchAxes(tmp);
     inputBell(tmp,1);
     code(tmp,'d_in = 16,384',188,223,40,P.gold);
-    math(tmp,'x, w ∼ N(0, 1)',193,323,39,P.lightCyan,1-beat(b,'divide'),'left');
-    math(tmp,'w = z / √dᵢₙ',193,323,43,P.gold,beat(b,'divide'),'left');
-    math(tmp,'× 1/128',715,420,34,P.gold,beat(b,'fraction'));
+    tmp.tex('x, w \\sim \\mathcal{N}(0, 1)',193,323,38,'formula',{color:P.lightCyan,a:1-beat(b,'divide'),align:'left'});
+    tmp.tex('w = \\frac{z}{\\sqrt{d_{\\mathrm{in}}}}',193,323,40,'formula',{color:P.gold,a:beat(b,'divide'),align:'left'});
+    tmp.tex('\\times \\frac{1}{128}',715,420,32,'formula',{color:P.gold,a:beat(b,'fraction'),align:'center'});
     line(tmp,654,482,780,482,P.gold,beat(b,'divide'),3,true);
     multiply(tmp,1);
-    math(tmp,'Var = 16,384',cx,324,44,P.coral,1-beat(b,'divide'));
-    math(tmp,'σ = √16,384 = 128',cx,432,46,P.coral,1-scaled);
-    math(tmp,'σ ≈ 1',cx,364,54,P.green,unit);
+    tmp.tex('\\operatorname{Var} = 16{,}384',cx,324,42,'formula',{color:P.coral,a:1-beat(b,'divide'),align:'center'});
+    tmp.tex('\\sigma = \\sqrt{16{,}384} = 128',cx,432,44,'formula',{color:P.coral,a:1-scaled,align:'center'});
+    tmp.tex('\\sigma \\approx 1',cx,364,52,'formula',{color:P.green,a:unit,align:'center'});
     // Cross color at fixed coordinates as the distribution itself contracts.
     if(!shifting) {
       outputBell(tmp,sigma,P.coral,1-scaled,1);
       outputBell(tmp,sigma,P.green,scaled,1);
     }
-    math(tmp,'z ∼ N(0, 1)',423,744,33,P.lightCyan,beat(b,'divide'));
+    tmp.tex('z \\sim \\mathcal{N}(0, 1)',423,744,33,'formula',{color:P.lightCyan,a:beat(b,'divide'),align:'center'});
     cite(tmp,'Glorot & Bengio, 2010',1732,790,P.white,beat(b,'cite'));
     for(const m of tmp.items)g.items.push({...m,a:m.a*working});
   }
@@ -154,8 +154,8 @@ export const scaling:Painter=(g,b)=>{
   const a=lettering,x=mix(cx,1182,tail),base=mix(cy,634,tail);
   const sd=mix(68,131,tail),h=mix(202,273,tail),from=-4.25,to=4.25;
   name(g,'截断采样','Truncated normal',185,110,38,a);
-  math(g,'z ∼ N(0, 1)',187,278,48,P.lightCyan,a,'left');
-  math(g,'w = z / √dᵢₙ',187,371,42,P.gold,a,'left');
+  g.tex('z \\sim \\mathcal{N}(0, 1)',187,278,44,'formula',{color:P.lightCyan,a,align:'left'});
+  g.tex('w = \\frac{z}{\\sqrt{d_{\\mathrm{in}}}}',187,376,38,'formula',{color:P.gold,a,align:'left'});
   code(g,'trunc_normal_(z,',190,492,30,P.white,cuts);
   code(g,'  a=-3, b=3)',190,538,30,P.white,cuts);
   line(g,mix(797,x+sd*from-12,tail),base,mix(1747,x+sd*to+20,tail),base,P.axis,1,2,true);
@@ -170,9 +170,9 @@ export const scaling:Painter=(g,b)=>{
     const pts=sign<0?curvePts(x,base,sd,h,from,-3,30):curvePts(x,base,sd,h,3,to,30);
     g.path(pts,P.coral,4,a*(1-blade),true);
     line(g,xCut,mix(399,base-162,blade),xCut,mix(452,base+5,blade),P.cyan,a*cuts,3.5);
-    math(g,sign<0?'−3σ':'+3σ',xCut,base+47,32,P.lightCyan,a*cuts);
+    g.tex(sign<0?'-3\\sigma':'+3\\sigma',xCut,base+47,32,'formula',{color:P.lightCyan,a:a*cuts,align:'center'});
   }
   brace(g,x-3*sd,x+3*sd,745,12,P.green,a*cuts);
-  math(g,'−3 ≤ z ≤ 3',x,813,37,P.green,beat(b,'plus',15));
+  g.tex('-3 \\le z \\le 3',x,813,37,'formula',{color:P.green,a:beat(b,'plus',15),align:'center'});
   cite(g,'Glorot & Bengio, 2010',546,790,P.white,a);
 };

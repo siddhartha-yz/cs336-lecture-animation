@@ -20,10 +20,10 @@ export const squared:Draw=(g,b)=>{
     text(g,String(v),486,Y(v),23,P.white,1,'right');
   }
   text(g,'z',854,621,28);
-  text(g,'ReLU(z)',228,262,33,P.gloss,1-square*.82,'left');
+  g.tex('\\operatorname{ReLU}(z)',228,262,33,'formula',{color:P.gloss,a:1-square*.82,align:'left'});
   g.path(samples(z=>[X(z),Y(relu(z))],-2,2),P.gloss,3.4,1-.82*square,true);
   g.path(samples(z=>[X(z),Y(relu(z)**2)],-2,mix(-2,2,square)),P.magenta,5,square,true);
-  text(g,'max(0, z)²',233,334,40,P.magenta,square,'left');
+  g.tex('\\max(0, z)^2',233,334,40,'formula',{color:P.magenta,a:square,align:'left'});
   for(const z of [-1.8,-1.35,-.9,-.45]){
     g.line([X(z),577,X(z),594],P.magenta,1.6,zero,true);
     g.dot(X(z),Y(0),5.4,P.magenta,zero,true);
@@ -31,12 +31,12 @@ export const squared:Draw=(g,b)=>{
   const z=mix(.1,1.85,pos);
   g.line([X(z),Y(0),X(z),Y(z*z)],P.magenta,1.3,pos,false,false,true);
   g.dot(X(z),Y(z*z),6.6,P.white,pos,true);
-  text(g,'z ≤ 0  ⇒  f(z) = 0',483,734,35,P.magenta,sparse);
+  g.tex('z \\le 0 \\implies f(z) = 0',483,734,35,'formula',{color:P.magenta,a:sparse,align:'center'});
   // W2 is drawn transposed: each column of W1 then aligns with the
   // corresponding row of W2 on the SAME device. No third projection.
   const x=1073,w=555,ys=[286,510],h=100;
-  text(g,'W₁',x-33,ys[0]+50,31,P.white,1,'right');
-  text(g,'W₂ᵀ',x-33,ys[1]+50,31,P.white,1,'right');
+  g.tex('W_1',x-33,ys[0]+50,31,'formula',{color:P.white,a:1,align:'right'});
+  g.tex('W_2^\\top',x-33,ys[1]+50,31,'formula',{color:P.white,a:1,align:'right'});
   ys.forEach((y,i)=>{
     g.data([x,y,w,h],P.cyan,focus(twin)*.88);
     const n=i===0?parts:tween(b,'sharding',65,10);
@@ -90,7 +90,7 @@ export const assignment:Draw=(g,b)=>{
   const marginY=mix(mix(mix(350,262,width),554,go),665,gate);
   g.line([196,marginY-17,196,marginY+17],P.gold,3.5,focus(weights));
   term(g,'对齐','Alignment',190,797,27,align,'left',P.lightCyan);
-  text(g,'d_ff  ∈  64ℕ',520,799,31,P.white,align);
+  g.tex('d_{\\mathrm{ff}} \\in 64\\mathbb{N}',520,799,31,'formula',{color:P.white,a:align,align:'center'});
   const left=1060,mid=1320,right=1644;
   const pipe=(pts:Pt[],p:number,c:string)=>{g.path(pts,c,2,.18,true);trace(g,pts,p,c,3.1,1,true,4.5);};
   // x is the normalized FFN input. r is a separate, untouched residual.

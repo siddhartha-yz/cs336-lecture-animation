@@ -54,7 +54,7 @@ export function mqa(g:Stage,b:Clock){
     if(i===0)g.data(box,P.gold,arrival);
   }
   txt(g,'1 / 8',x,546,40,P.gold,a,'center','number');
-  fraction(g,'N','d · H',x,658,154,45,P.gold,on(b,'denom',28));
+  g.tex('\\frac{N}{d \\cdot H}',x,658,52,'formula',{color:P.gold,a:on(b,'denom',28),align:'center'});
   txt(g,'Shazeer, 2019',285,764,25,P.white,arrival,'left','source');
   txt(g,'Expressive power ↓',x,788,30,P.orange,on(b,'loss',20));
   dimFrom(g,budget,tail(b)); // Keep the two completed topologies exactly registered into GQA.

@@ -115,8 +115,9 @@ export function computeSceneHash(rt,{row,table,prevRow,actNo,clock='fullAct',sho
     sampleSet.add(row.frames);
     sampleSet.add(Math.min(total-1,row.frames+Math.floor(row.holdFrames/2)));
   }
+  const effectiveShowCaps=showCaps&&process.env.ANIM_BURN_SUBTITLES!=='0';
   const h=crypto.createHash('sha256');
-  h.update(JSON.stringify({engineTag,actNo:actNo??null,clock,showCaps,row,prev:prevRow?{id:prevRow.id,frames:prevRow.frames}:null}));
+  h.update(JSON.stringify({engineTag,actNo:actNo??null,clock,showCaps:effectiveShowCaps,row,prev:prevRow?{id:prevRow.id,frames:prevRow.frames}:null}));
   for(const f of [...sampleSet].sort((a,b)=>a-b)){
     const cf=Math.max(0,Math.min(f,total-1));
     h.update(`@${cf}:`);
@@ -210,7 +211,9 @@ async function runWorkerJob(){
     projectRoot,bundlePath,jobs,table,actNo,clock,showCaps,
     width,height,fps,bitrate,crf,useNvenc,useMjpegPipe,ffmpegBin,
   }=workerData;
-  const {createCanvas,GlobalFonts,loadImage}=require('@napi-rs/canvas');
+  const canvasPkg=require('@napi-rs/canvas');
+  const {createCanvas,GlobalFonts,loadImage}=canvasPkg;
+  if(!globalThis.Path2D&&canvasPkg.Path2D)globalThis.Path2D=canvasPkg.Path2D;
   const rt=require(bundlePath);
 
   // Register all bundled project fonts
@@ -314,6 +317,7 @@ export async function renderScenesNative({
     loads[best]+=item.frames;
   }
 
+  const effectiveShowCaps=showCaps&&process.env.ANIM_BURN_SUBTITLES!=='0';
   const encLabel=`${useMjpegPipe?'mjpeg':'raw-rgba'}->${useNvenc?'h264_nvenc':'libx264'}`;
   console.log(`[native-canvas] Rendering ${scenes.length} scene(s) across ${poolSize} Skia worker(s) (${encLabel})...`);
 
@@ -321,7 +325,7 @@ export async function renderScenesNative({
     const w=new Worker(__filename,{
       execArgv:[],
       workerData:{
-        projectRoot,bundlePath,jobs:bucket,table,actNo,clock,showCaps,
+        projectRoot,bundlePath,jobs:bucket,table,actNo,clock,showCaps:effectiveShowCaps,
         width,height,fps,bitrate,crf,useNvenc,useMjpegPipe,ffmpegBin,
       },
     });

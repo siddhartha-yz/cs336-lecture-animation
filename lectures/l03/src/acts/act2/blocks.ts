@@ -231,10 +231,9 @@ export function backbone(g:Stage,b:Clock) {
   const x=xs[3]+ws[3]/2,edge=xs[3]+ws[3]+10,mid=(ys+pitch+base)/2;
   g.path([[edge,ys+pitch],[edge+16,ys+pitch],[edge+16,base],[edge,base]],P.gold,2.4,gate,true);
   g.path([[edge+16,mid],[edge+42,mid],[edge+42,751],[1200,751]],P.gold,2.5,gate,true);
-  txt(g,'φ(xW₁) ⊙ (xV)',1175,751,41,P.gold,gate,'right');
-  txt(g,'φ ∈ {SiLU, GELU}',712,812,30,P.lightCyan,gate);
+  g.tex('\\varphi(x W_1) \\odot (x V)',1175,751,38,'formula',{color:P.gold,a:gate,align:'right'});
+  g.tex('\\varphi \\in \\{\\operatorname{SiLU}, \\operatorname{GELU}\\}',712,812,28,'formula',{color:P.lightCyan,a:gate});
   term(g,'门控前馈','Gated FFN',x,813,30,next,'center',P.gold);
   const d=F(b,'glu',35);
-  txt(g,'d′',978,812,32,P.white,d);txt(g,'ff',995,823,20,P.white,d);
-  txt(g,'= ⅔ d',1071,812,32,P.white,d);txt(g,'ff',1123,823,20,P.white,d);
+  g.tex("d'_{\\text{ff}} = \\tfrac{2}{3}\\, d_{\\text{ff}}",1050,812,30,'formula',{color:P.white,a:d});
 }

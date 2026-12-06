@@ -8,7 +8,7 @@ export function computeLedger(g:Stage,b:Clock) {
         total=beat(b,'total'),wait=beat(b,'wait',55),ask=beat(b,'question');
   const x=253,w=467,y=271;
   label(g,'系统 · Systems',x,146,46,1,P.green,'left');
-  math(g,'FLOPs ≈ 6ND',x+w*3,143,52,six,P.gold,'right');
+  g.tex('\\text{FLOPs} \\approx 6 N D',x+w*3,143,50,'formula',{color:P.gold,a:six,align:'right'});
   for(const [i,[name,ink,on]] of ([
     ['Forward',P.cyan,forward],['Backward · dX',P.gold,dx],['Backward · dW',P.green,dw]
   ] as const).entries()){
@@ -16,7 +16,7 @@ export function computeLedger(g:Stage,b:Clock) {
     g.rect([xx,y,w-3,91],ink,1.5,.38+.62*account,true);
     g.data([xx,y,(w-3)*(.02+.98*on),91],ink,spot(silicon));
     label(g,name,xx+w/2,y-39,32,spot(account));
-    math(g,'2ND',xx+w/2,y+139,36,spot(on),ink);
+    g.tex('2 N D',xx+w/2,y+139,36,'formula',{color:ink,a:spot(on),align:'center'});
   }
   // Before substituting the numbers, identity matters: D counts tokens, N counts weights.
   const before=1-six;
@@ -24,7 +24,7 @@ export function computeLedger(g:Stage,b:Clock) {
     const xx=384,yy=515;
     for(let i=0;i<8;i++){
       g.glass([xx+i*57,yy,51,70],P.lightCyan,before);
-      math(g,['x₁','x₂','x₃','x₄','…','…','…','xᴅ'][i],xx+i*57+25,yy+34,28,before);
+      g.tex(['x_1','x_2','x_3','x_4','\\dots','\\dots','\\dots','x_D'][i],xx+i*57+25,yy+34,28,'formula',{color:P.white,a:before,align:'center'});
     }
     math(g,'D tokens',xx+221,631,39,before);
     math(g,'×',925,551,47,before,P.white);
@@ -34,9 +34,9 @@ export function computeLedger(g:Stage,b:Clock) {
   }
   // Brace over all three equal products: backwards costs two multiplies, not one.
   wire(g,[[x,444],[x,459],[x+1.5*w-16,459],[x+1.5*w,475],[x+1.5*w+16,459],[x+3*w,459],[x+3*w,444]],P.white,six,2);
-  math(g,'N = 7B',x+15,539,43,params,P.cyan,'left');
-  math(g,'D = 1T',x+285,539,43,tokens,P.green,'left');
-  math(g,'4.2 × 10²² FLOPs',x+3*w,536,67,total,P.gold,'right');
+  g.tex('N = 7\\text{B}',x+15,539,43,'formula',{color:P.cyan,a:params,align:'left'});
+  g.tex('D = 1\\text{T}',x+285,539,43,'formula',{color:P.green,a:tokens,align:'left'});
+  g.tex('4.2 \\times 10^{22}\\text{ FLOPs}',x+3*w,536,60,'formula',{color:P.gold,a:total,align:'right'});
   const sy=707,run=180;
   label(g,'耗时 · Wall time',x,648,34,spot(wait),P.white,'left');
   wire(g,[[x,sy+64],[x+3*w,sy+64]],P.axis,spot(account),2);
@@ -159,20 +159,20 @@ export function fusionTiling(g:Stage,b:Clock,table:Record<string,Shot>){
     const cx=x+n*cell/2, cols=[x+3,x+112,x+221,x+330], subs=['₁','₂','₃','₄'];
     cols.forEach((xx,i)=>{
       g.glass([xx-39,245,78,68],P.lightCyan,rr);
-      math(g,'x'+subs[i],xx,279,32,rr);
+      g.tex(`x_${i+1}`,xx,279,32,'formula',{color:P.white,a:rr,align:'center'});
       wire(g,[[xx,313],[xx,348],[cx,405]],P.lightCyan,rr,2.6);
       wire(g,[[cx,539],[xx,596],[xx,625]],P.green,reg*ops,2.6);
       g.glass([xx-42,627,84,62],P.green,reg*ops);
-      math(g,'rx'+subs[i],xx,658,28,reg*ops);
+      g.tex(`r x_${i+1}`,xx,658,28,'formula',{color:P.white,a:reg*ops,align:'center'});
     });
     g.glass([cx-137,407,274,128],P.gold,reg*spot(ops));
-    math(g,'r',cx,443,34,reg*spot(ops),P.gold);
-    math(g,'1 / √(mean(x²) + ε)',cx,493,26,reg*spot(ops));
+    g.tex('r',cx,438,32,'formula',{color:P.gold,a:reg*spot(ops),align:'center'});
+    g.tex('\\frac{1}{\\sqrt{\\operatorname{mean}(x^2) + \\varepsilon}}',cx,492,24,'formula',{color:P.white,a:reg*spot(ops),align:'center'});
     label(g,'片上归约 · Reduction',cx,754,29,reg*ops,P.green);
   }
   const field=ease((tile-.46)/.54);
   label(g,'FlashAttention',x+n*cell/2,149,46,field*(.64+.36*flash),P.gold);
-  label(g,'QKᵀ  ·  N × N',x+n*cell/2,y-34,30,field,P.lightCyan);
+  g.tex('Q K^\\top \\;\\cdot\\; N \\times N',x+n*cell/2,y-34,30,'formula',{color:P.lightCyan,a:field,align:'center'});
   g.rect([x,y,n*cell,n*cell],P.lightCyan,2,field*(.70+.30*omit),true,true);
   // Its empty interior is the memory saving.
   // The dashed footprint is never allocated. Only the tile in SRAM is solid.

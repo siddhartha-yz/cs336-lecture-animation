@@ -49,7 +49,7 @@ function plotToBudget(g:Stage,b:Clock,prev:Shot): Pose[]{
   const old=new Stage(g.bilingual); marin(old,new Clock(prev,prev.frames-1));
   const f=b.frame,pan=ease((f-49)/47);
   if(pan>0)old.camera(1-.06*pan,-166*pan,0);
-  for(const m of old.items)m.a*=1-ease((f-(m.kind==='text'?12:24))/(m.kind==='text'?34:62));
+  for(const m of old.items)m.a*=1-ease((f-(m.kind==='text'||m.kind==='tex'?12:24))/(m.kind==='text'||m.kind==='tex'?34:62));
   for(const m of g.items)m.a*=ease((f-46)/48);
   return [old.pose,g.pose];
 }

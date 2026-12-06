@@ -27,9 +27,10 @@ export const marin: Painter = (g,b) => {
   axes(g,208,852); axes(g,941,1720);
   term(g,'等算力','IsoFLOP curves',208,134,39,P.lightCyan);
   term(g,'预注册','Live forecast',941,134,39,P.gold);
-  ink(g,'log L',208,177,25); ink(g,'log L',941,177,25);
-  ink(g,'log D  (tokens)',850,753,30,P.white,1,'right');
-  ink(g,'log C  (FLOPs)',1720,753,30,P.white,1,'right');
+  g.tex('\\log L',208,177,25,'formula',{color:P.white,a:1,align:'left'});
+  g.tex('\\log L',941,177,25,'formula',{color:P.white,a:1,align:'left'});
+  g.tex('\\log D\\;\\text{(tokens)}',850,753,30,'formula',{color:P.white,a:1,align:'right'});
+  g.tex('\\log C\\;\\text{(FLOPs)}',1720,753,30,'formula',{color:P.white,a:1,align:'right'});
 
   const lift = between(b,'pilots','frontier');
   buckets.forEach((q,i) => {
@@ -68,7 +69,7 @@ export const marin: Painter = (g,b) => {
     g.dot(mx,y,8.5,P.green,arrival,true);
   }
   ink(g,'Marin',mx-9,fy-48,31,P.green,aim,'right');
-  ink(g,'ΔL ≤ 0.05',1224,259,65,P.green,bound);
+  g.tex('\\Delta L \\le 0.05',1224,259,62,'formula',{color:P.green,a:bound,align:'left'});
   term(g,'实测误差','Forecast error',1225,314,23,P.white,bound);
   // Broken axis: GPT-5 is an extrapolation, not a measured compute/loss pair.
   if(projection>0){
@@ -79,7 +80,7 @@ export const marin: Painter = (g,b) => {
     ink(g,'GPT-5 ?',1711,ey-51,27,P.gold,projection,'right');
   }
   // A second reading of the same plot: from fit to independent outcome.
-  ink(g,'L(C)',1067,297,27,P.gold,lookup);
+  g.tex('L(C)',1067,297,27,'formula',{color:P.gold,a:lookup,align:'left'});
 };
 
 const webLines = ['<!doctype html>', '<html lang="en">', '<head>', '  <meta charset="utf-8" />',
@@ -93,7 +94,7 @@ export const budget: Painter = (g,b) => {
   line(g,220,base,x1,base,P.axis,1,2);
   term(g,'有限预算','Finite resources',218,160,40,P.white,opening);
   term(g,'训练效率','Efficiency',985,161,30,P.gold,eq);
-  ink(g,'=  Capability / (FLOPs · Bytes)',985,222,46,P.white,eq);
+  g.tex('= \\frac{\\text{Capability}}{\\text{FLOPs} \\cdot \\text{Bytes}}',985,232,42,'formula',{color:P.white,a:eq,align:'left'});
   const scroll=between(b,'open','web');
   const streamAlpha=mix(.83,.18,Math.max(web,cf));
   webLines.forEach((v,i)=>mono(g,v,224,317+i*45-35*scroll,24,P.white,opening*streamAlpha));
@@ -110,8 +111,8 @@ export const budget: Painter = (g,b) => {
   }
   const textA=op;
   mono(g,'y = x @ w',224,566,36,P.white,textA);
-  ink(g,'2 B D K',1110,792,27,P.gold,on(b,'flops',18),'center');
-  ink(g,'out:  B K · sizeof(dtype)',1470,792,27,P.lightCyan,on(b,'bytes',18),'center');
+  g.tex('2 B D K',1110,792,29,'formula',{color:P.gold,a:on(b,'flops',18),align:'center'});
+  g.tex('\\text{out: } B K \\cdot \\operatorname{sizeof}(\\text{dtype})',1470,792,27,'formula',{color:P.lightCyan,a:on(b,'bytes',18),align:'center'});
   // Let the gauges settle to black before the cut into the two-column ledger.
   const tail=1-ease((b.frame-(b.row.frames-27))/24);
   g.items.forEach(m=>m.a*=tail);

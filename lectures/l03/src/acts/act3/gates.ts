@@ -45,11 +45,11 @@ export const architecture:Draw=(g,b)=>{
   const dau=at(b,'dauphin',22),sh=at(b,'shazeer',22);
   text(g,'Dauphin et al., 2017',933,164,25,P.lightCyan,dau*(1-.82*active),'left');
   text(g,'→   Shazeer, 2020',1234,164,25,P.green,sh*(1-.82*active),'left');
-  text(g,'φ(x W₁)',871,353,28,P.cyan,active*(1-mul));
-  text(g,'d → h',686,728,28,P.gold,at(b,'width',25));
-  text(g,'h → d',1434,621,28,P.green,down);
+  g.tex('\\varphi(x W_1)',871,353,27,'formula',{color:P.cyan,a:active*(1-mul)});
+  g.tex('d \\to h',686,728,28,'formula',{color:P.gold,a:at(b,'width',25)});
+  g.tex('h \\to d',1434,621,28,'formula',{color:P.green,a:down});
   term(g,'逐元素乘','Entrywise product',1189,763,30,mul,'center',P.green,mul);
-  text(g,'y = (φ(x W₁) ⊙ x V) W₂',910,836,35,P.white,down);
+  g.tex('y = (\\varphi(x W_1) \\odot x V) W_2',910,836,34,'formula',{color:P.white,a:down});
 };
 
 const gatesA=[.05,.28,.81,.96,.13,.64],gatesB=[.92,.08,.41,.22,.96,.05];
@@ -80,12 +80,12 @@ export const valves:Draw=(g,b)=>{
   text(g,'↔',1498,126,31,P.white,a);
   text(g,'“man”',1590,126,32,P.gold,a*focus(t),'center','sample','mono');
   const [thresholdOut,gateIn]=swap(gates),plain=a*thresholdOut,dual=a*gateIn;
-  term(g,'硬阈值','Threshold',206,292,31,plain);text(g,'z > 0',207,344,31,P.cyan,plain,'left');
-  term(g,'投影','Projection',206,477,31,plain);text(g,'z = x W₁',207,524,31,P.gold,plain,'left');
-  term(g,'输出','ReLU',206,665,31,plain);text(g,'max(0, z)',207,712,32,P.green,plain,'left');
-  term(g,'门值','Gate',206,292,31,dual);text(g,'g = σ(x W₁)',207,344,31,P.cyan,dual,'left');
-  term(g,'线性支路','Value',206,477,31,dual);text(g,'v = x V',207,524,33,P.gold,dual,'left');
-  term(g,'乘积','Product',206,665,31,dual*focus(product));text(g,'h = g ⊙ v',207,712,32,P.green,dual*focus(product),'left');
+  term(g,'硬阈值','Threshold',206,292,31,plain);g.tex('z > 0',207,344,30,'formula',{color:P.cyan,a:plain,align:'left'});
+  term(g,'投影','Projection',206,477,31,plain);g.tex('z = x W_1',207,524,30,'formula',{color:P.gold,a:plain,align:'left'});
+  term(g,'输出','ReLU',206,665,31,plain);g.tex('\\max(0, z)',207,712,30,'formula',{color:P.green,a:plain,align:'left'});
+  term(g,'门值','Gate',206,292,31,dual);g.tex('g = \\sigma(x W_1)',207,344,30,'formula',{color:P.cyan,a:dual,align:'left'});
+  term(g,'线性支路','Value',206,477,31,dual);g.tex('v = x V',207,524,31,'formula',{color:P.gold,a:dual,align:'left'});
+  term(g,'乘积','Product',206,665,31,dual*focus(product));g.tex('h = g \\odot v',207,712,30,'formula',{color:P.green,a:dual*focus(product),align:'left'});
   for(let i=0;i<6;i++){
     const x=579+i*208,gate=sigmoid(mix(logit(gatesA[i]),logit(gatesB[i]),t));
     const v=mix(valsA[i],valsB[i],t),openness=mix(v>0?1:0,gate,gates);
@@ -100,14 +100,14 @@ export const valves:Draw=(g,b)=>{
   }
   const [productOut,gradientIn]=swap(back);
   const front=a*productOut*at(b,'coupling',30);
-  text(g,'hᵢ = σ(aᵢ) vᵢ',965,807,40,P.green,front);
+  g.tex('h_i = \\sigma(a_i)\\, v_i',965,807,38,'formula',{color:P.green,a:front});
   // Adjoint signal from h to v. The derivative is the gate value, not 1:
   // there is no σ′ here, but a closed gate still attenuates this gradient.
   const x4=579+3*208,dx=52*gatesA[3]*valsA[3];
   const path:Pt[]=[[x4+dx,697],[x4-93,697],[x4-93,414],[335,414],[335,449]];
   trace(g,path,back,P.green,2.8,a);
   trace(g,path,ray,P.white,3.4,a*(1-.6*tween(b,'flat',43)),false,6);
-  text(g,'∂h₄ / ∂v₄ = g₄ = 0.96',966,804,38,P.green,a*gradientIn);
+  g.tex('\\frac{\\partial h_4}{\\partial v_4} = g_4 = 0.96',966,804,34,'formula',{color:P.green,a:a*gradientIn});
 };
 
 const familyNames=['ReGLU','GeGLU','SwiGLU'],familyColors=[P.lightCyan,P.purple,P.gold];
@@ -118,7 +118,7 @@ export const families:Draw=(g,b)=>{
   const weights=[(1-ge),(ge*(1-sw)),sw];
   const h=[rr*(1-ge),Math.max(ge*(1-sw),compare),sw];
   term(g,'门控命名','Gate functions',192,127,39);
-  text(g,'h = φ(a) ⊙ v',762,236,43,P.white);
+  g.tex('h = \\varphi(a) \\odot v',762,236,41,'formula',{color:P.white});
   const ys=[361,511,661],slotX=644,slotY=358,slotW=302,slotH=271;
   // All three activations fit the very same socket and retain the same linear branch.
   const named=['reglu','geglu','swiglu'].map(k=>at(b,k,18));
@@ -163,5 +163,5 @@ export const families:Draw=(g,b)=>{
   group(1275,284,memberNames[1],[at(b,'t5'),at(b,'gemma')],G,P.purple,57);
   g.path([[1027,489],[1102,489],[1102,451],[1210,451],[1210,723]],P.gold,2.6,S,true);
   group(1275,451,memberNames[2],['palm','llama','qwen','olmo','a1'].map(k=>at(b,k)),S,P.gold,68);
-  text(g,'φ(a) · v',793,779,36,P.gold,won);
+  g.tex('\\varphi(a) \\cdot v',793,779,35,'formula',{color:P.gold,a:won});
 };

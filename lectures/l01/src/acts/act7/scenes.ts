@@ -48,7 +48,7 @@ export function paintAct7(g:Stage,b:Clock,row:Shot,table:Record<string,Shot>):Po
     evidence(g,new Clock(board,board.frames-22));
     const y=202+105*sample;
     for(const m of g.items){
-      const yy=m.kind==='text'||m.kind==='dot'||m.kind==='arc'?m.y:m.kind==='line'?m.dots[1]:
+      const yy=m.kind==='text'||m.kind==='tex'||m.kind==='dot'||m.kind==='arc'?m.y:m.kind==='line'?m.dots[1]:
         m.kind==='path'?m.points[0][1]:m.box[1];
       if(yy<y-44||yy>y+51)m.a*=.18;
     }

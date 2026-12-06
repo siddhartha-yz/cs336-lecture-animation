@@ -75,8 +75,8 @@ export function ffn(g:Stage,b:Clock) {
     const X=start+i*(unit*mix(1,2/3,budget)+gap);
     if(w>0)g.data([X,184,w,h],strips[i],a*(i===2?gate:1));
   }
-  txt(g,'2 × 4d²',start,121,32,P.white,a*(1-budget),'left','formula');
-  txt(g,'2 × 4d²  =  3 × (8/3)d²',start,121,32,P.white,budget,'left','formula');
+  g.tex('2 \\times 4d^2',start,121,31,'formula',{color:P.white,a:a*(1-budget),align:'left'});
+  g.tex('2 \\times 4d^2 = 3 \\times \\tfrac{8}{3} d^2',start,121,31,'formula',{color:P.white,a:budget,align:'left'});
   post(g,lin(4),242,40,P.cyan,base);
   txt(g,'4.0×',lin(4),373,66,P.cyan,base);
   txt(g,'Vaswani · GPT-3',lin(4),435-20,24,P.white,base);

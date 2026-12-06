@@ -57,27 +57,27 @@ export function rotation(g:Stage,b:Clock){
   needle(g,cx,cy,r,ay,P.gold,geo,5);
   arc(g,cx,cy,r*.43,ax,ay,P.green,dim(angle)*geo,5);
   g.dot(cx,cy,5,P.white,geo);
-  text(g,'R(iθ)x',cx-88,281,32,P.cyan,replace);
-  text(g,'R(jθ)y',cx+95,281,32,P.gold,replace);
-  text(g,'‖x‖ = ‖y‖ = 1',cx,698,30,P.white,length);
-  text(g,'⟨q, k⟩ = '+readout.toFixed(3),cx,764,42,P.green,angle);
+  g.tex('R(i\\theta)x',cx-88,281,31,'formula',{color:P.cyan,a:replace});
+  g.tex('R(j\\theta)y',cx+95,281,31,'formula',{color:P.gold,a:replace});
+  g.tex('\\|x\\| = \\|y\\| = 1',cx,698,29,'formula',{color:P.white,a:length});
+  g.tex('\\langle q, k \\rangle = '+readout.toFixed(3),cx,764,38,'formula',{color:P.green,a:angle});
 
   const x=226,y=349,w=255,h=117,matA=.28+.72*add;
   term(g,'加法交叉项','Additive cross-terms',x,120,34,P.coral,dim(add));
-  text(g,'(x + pᵢ)ᵀ (y + pⱼ)',536,222,53,P.white,dim(add));
-  const entries=['xᵀy','xᵀpⱼ','pᵢᵀy','pᵢᵀpⱼ'];
-  ['y','pⱼ'].forEach((s,i)=>text(g,s,x+(i+.5)*w+63,y-44,32,P.white,matA));
-  ['x','pᵢ'].forEach((s,i)=>text(g,s,x-8,y+(i+.5)*h,33,P.white,matA));
+  g.tex('(x + p_i)^\\top (y + p_j)',536,222,48,'formula',{color:P.white,a:dim(add)});
+  const entries=['x^\\top y','x^\\top p_j','p_i^\\top y','p_i^\\top p_j'];
+  ['y','p_j'].forEach((s,i)=>g.tex(s,x+(i+.5)*w+63,y-44,31,'formula',{color:P.white,a:matA}));
+  ['x','p_i'].forEach((s,i)=>g.tex(s,x-8,y+(i+.5)*h,32,'formula',{color:P.white,a:matA}));
   entries.forEach((v,i)=>{
     const isCross=i===1||i===2,X=x+64+(i%2)*w,Y=y+Math.floor(i/2)*h;
     const fill=isCross?P.coral:P.blue;
     const a=matA*mix(isCross?.32:1,isCross?1:.20,cross)*(1-(isCross?.80:.36)*replace);
     g.glass([X,Y,w-9,h-8],fill,a);
-    text(g,v,X+(w-9)/2,Y+(h-8)/2,43,P.white,a*dim(four));
+    g.tex(v,X+(w-9)/2,Y+(h-8)/2,40,'formula',{color:P.white,a:a*dim(four)});
   });
-  text(g,'xᵀ R(iθ)ᵀ R(jθ) y',551,685,43,P.white,replace*(1-.65*collapse));
+  g.tex('x^\\top R(i\\theta)^\\top R(j\\theta) y',551,685,40,'formula',{color:P.white,a:replace*(1-.65*collapse)});
   g.rect([437,651,253,66],P.gold,2.1,on(b,'transpose')*(1-collapse),true,true);
-  text(g,'= xᵀ R((j − i)θ) y',550,780,46,P.green,collapse);
+  g.tex('= x^\\top R((j - i)\\theta) y',550,780,42,'formula',{color:P.green,a:collapse});
   // The empty plane survives the question. The new lettering waits for the
   // held question to leave it, rather than printing two equations on one line.
   if(b.frame<46){
@@ -125,11 +125,11 @@ export function handTrace(g:Stage,b:Clock){
   phasePair(g,X,bot,R,handsTheta*2*shift,handsTheta*(1+2*shift),low,low);
   needle(g,X,bot,R,0,P.cyan,.25*shift,2,true);
   needle(g,X,bot,R,handsTheta,P.gold,.25*shift,2,true);
-  text(g,'0θ',tokenX(0),top+127,29,P.cyan,on(b,'zero'));
-  text(g,'1θ',tokenX(1),top+127,29,P.gold,on(b,'one'));
-  text(g,'2θ',tokenX(2),bot+126,29,P.cyan,on(b,'two'));
-  text(g,'3θ',tokenX(3),bot+126,29,P.gold,on(b,'three'));
-  text(g,'1θ − 0θ',1595,top+78,30,P.white,on(b,'gap'));
-  text(g,'3θ − 2θ',1595,bot+78,30,P.white,eq);
-  text(g,'⟨q₀, k₁⟩ = ⟨q₂, k₃⟩',1327,828,34,P.green,eq);
+  g.tex('0\\theta',tokenX(0),top+127,29,'formula',{color:P.cyan,a:on(b,'zero')});
+  g.tex('1\\theta',tokenX(1),top+127,29,'formula',{color:P.gold,a:on(b,'one')});
+  g.tex('2\\theta',tokenX(2),bot+126,29,'formula',{color:P.cyan,a:on(b,'two')});
+  g.tex('3\\theta',tokenX(3),bot+126,29,'formula',{color:P.gold,a:on(b,'three')});
+  g.tex('1\\theta - 0\\theta',1595,top+78,29,'formula',{color:P.white,a:on(b,'gap')});
+  g.tex('3\\theta - 2\\theta',1595,bot+78,29,'formula',{color:P.white,a:eq});
+  g.tex('\\langle q_0, k_1 \\rangle = \\langle q_2, k_3 \\rangle',1327,828,33,'formula',{color:P.green,a:eq});
 }

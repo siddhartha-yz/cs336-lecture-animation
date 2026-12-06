@@ -73,7 +73,7 @@ type Ruler={sum:number;bytes:number;merges:number;extra:number;id:number};
 function slots(g:Stage,v:Ruler){
   const y=333,w=R-L,x1=L+w*base/total,x2=R-w/total;
   term(g,'GPT-2',L,115,46);
-  math(g,'|V| = 50,257',R,115,57,spot(v.sum),P.gold,'right');
+  g.tex('|V| = 50{,}257',R,115,54,'formula',{color:P.gold,a:spot(v.sum),align:'right'});
   const values=[['256',L+103,x1-3,P.cyan,v.bytes],['50,000',936,(x1+x2)/2,P.purple,v.merges],['1',R-89,x2,P.gold,v.extra]] as const;
   for(const [s,cx,pin,col,lit] of values){
     term(g,s==='256'?'Bytes':s==='1'?'Special':'Merges',cx,177,25,spot(lit),col,'center');

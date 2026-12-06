@@ -31,6 +31,6 @@ export function paintAct5(g:Stage,b:Clock,row:Shot,_table:Record<string,Shot>):P
   const typeIn=b.frame<34&&!carryIn&&row.id!=='flops_odometer_vs_speedometer'
     ?ease((b.frame-12)/22):1;
   const exit=paperEdge?ease((row.frames-1-b.frame)/19):1;
-  for(const mark of g.items)mark.a*=exit*(mark.kind==='text'?typeIn:1);
+  for(const mark of g.items)mark.a*=exit*(mark.kind==='text'||mark.kind==='tex'?typeIn:1);
   return [g.pose];
 }
