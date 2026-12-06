@@ -1,125 +1,277 @@
-import {Stage, Clock, P, at, on, off, ease, ink, heading, rail, block, packet, between, stroke, type XY} from './kit';
+// Act 5.11–5.12: Fast Restart & Pinned /dev/shm Async Checkpointing, Training-to-Inference Act 6 Bridge.
+import {drawGrid3D, makeCam3D, type Vec3} from '../../cinema3d';
+import {
+  Clock, Stage, P, at, between, bezPts, check, clamp, col, dial, hPath, ink, intervals,
+  lin, mix, mono, off, on, rail, ramp, sPath, stream, tex, vTrel, vTrest, type XY,
+} from './kit';
 
-export function recovery(g:Stage,b:Clock) {
-  const a=b.intro(.4), restart=on(b,'restart'), reload=on(b,'reload');
-  heading(g,'Restart fast, checkpoint often','缩短作业重启与进度回滚','§ 3.2.4',a);
-  ink(g,'T_restart',542,265,37,restart,P.gold);
-  ink(g,'T_reload',1338,265,37,reload,P.cyan);
-  const setup=[
-    ['cpp','Prebuilt C++ extensions','容器预编译'],
-    ['triton','Triton + autotune cache','共享缓存'],
-    ['index','Dataset index','每节点取用 1 次'],
-    ['cache','Checkpoint prefetch','预取至页缓存'],
-    ['warm','Collective + JIT warm-up','预热内核']
+// ── 5.11 · Fast Restart (T_restart) & Pinned /dev/shm Async Checkpoint (T_reload) ──
+export function recovery(g:Stage, b:Clock) {
+  const f = b.frame;
+  const skel = clamp(f/18);
+  const restA = Math.max(skel*.75, on(b, 'restart', 28));
+  const relA = Math.max(skel*.75, on(b, 'reload', 28));
+
+  ink(g, 'Fast Recovery & Async Checkpointing', 165, 84, 32, skel, P.white, 'left');
+  ink(g, '极速重启五连招与 /dev/shm 异步存盘', 1755, 84, 26, skel, P.gloss, 'right');
+
+  // Center architectural divider.
+  g.line([960, 146, 960, 824], P.axis, 1.5, skel*.65, false, true);
+
+  // ── LEFT COLUMN: Crushing T_restart via 5 Cold-Start Optimizations ──
+  tex(g, `\\downarrow\\;${vTrest}`, 540, 166, 46,
+    {a:restA, write:on(b, 'restart', 42), glow:10*on(b, 'warm', 28)});
+
+  const stages:readonly [string, string, string, number][] = [
+    ['cpp', 'Prebuilt C++ in Container', '容器预编译', .28],
+    ['triton', 'Shared Triton & Autotune Cache', '共享核缓存', .24],
+    ['index', 'Once-Per-Node Dataset Index', '单节点索引', .20],
+    ['cache', 'Page-Cache Checkpoint Prefetch', '页缓存预取', .26],
+    ['warm', 'Collective & JIT Warm-Up', '集合与核预热', .22],
   ];
-  g.line([241,326,241,755],P.axis,2,restart,false,true);
-  setup.forEach(([cue,label,zh],i)=>{
-    const y=355+92*i,v=on(b,cue);
-    g.dot(241,y,8,P.gold,v,true);
-    ink(g,label,279,y,27,v,P.white,'left');
-    ink(g,zh,864,y,24,v,P.gloss,'right');
+  const LX0 = 165, LW = 720, BH = 28;
+  stages.forEach(([cue, en, zh, targetFrac], i) => {
+    const y = 248+i*104;
+    const va = on(b, cue, 36);
+    const baseA = Math.max(restA*.38, va);
+    ink(g, en, LX0, y-22, 23, baseA, va > .1 ? P.white : P.gloss, 'left');
+    ink(g, zh, LX0+LW, y-22, 20, baseA, P.gloss, 'right');
+    // Dim cold-start bar compresses smoothly into a glowing cached bar on cue!
+    g.rect([LX0, y, LW, BH], P.axis, 1.4, baseA*.8, true);
+    const frac = mix(1, targetFrac, va);
+    g.gradRect([LX0, y, LW*frac, BH], va > .1 ? P.gold : P.coral, va > .1 ? P.green : P.orange,
+      {a:baseA*mix(.45, 1, va), line:P.white, st:1.1, glow:8*va});
+    if (va > .2) {
+      check(g, LX0+LW*frac+24, y+BH/2, 18, P.green, va);
+    }
   });
-  g.line([935,255,935,785],P.axis,1,a,false,true);
-  const async=on(b,'async'), pause=on(b,'pause');
-  ink(g,'Training',1079,359,25,async,P.gloss,'right');
-  g.data([1120,345,148,27],P.green,async);
-  g.data([1273,345,37,27],P.gold,pause);
-  g.data([1316,345,349,27],P.green,on(b,'hand'));
-  ink(g,'Copy',1291,402,23,pause,P.gold);
-  const hand=on(b,'hand'), shm=on(b,'shm'), flush=on(b,'flush');
-  ink(g,'Weights',1380,489,27,on(b,'weights')*off(b,'optim'));
-  ink(g,'Weights + optimizer state',1380,489,27,on(b,'optim'));
-  g.line([1291,439,1291,447],P.gold,2,pause,true);
-  block(g,1130,539,528,94,'Pinned  /dev/shm',P.cyan,shm,32);
-  const route:XY[]=[[1410,648],[1410,696],[1560,696]];
-  stroke(g,route,hand,P.cyan);
-  packet(g,route,between(b,'hand','flush'),P.white,hand);
-  ink(g,'Background flush',1234,693,24,flush,P.gloss);
-  g.glass([1587,664,110,65],P.blue,flush);
-  ink(g,'Disk',1642,697,23,flush);
-  const checkpoints=on(b,'loss',44);
-  rail(g,1086,1701,784,flush);
-  for(let i=0;i<7;i++) {
-    const x=1107+88*i;
-    g.line([x,772,x,793],P.green,3,checkpoints);
+  ink(g, '5 Cold-Start Accelerators · 五连招压扁重启耗时', 525, 804, 23, on(b, 'warm', 28), P.gold);
+
+  // ── RIGHT COLUMN: Crushing T_reload via Pinned /dev/shm Async Checkpointing ──
+  tex(g, `\\downarrow\\;${vTrel}`, 1380, 166, 46,
+    {a:relA, write:on(b, 'reload', 42), glow:10*on(b, 'loss', 28)});
+
+  const RX0 = 1025, RW = 730;
+  const asyncA = Math.max(relA*.5, on(b, 'async', 28));
+  const pauseA = on(b, 'pause', 28);
+  const wA = on(b, 'weights', 28);
+  const optA = on(b, 'optim', 28);
+  const shmA = on(b, 'shm', 28);
+  const handA = on(b, 'hand', 28);
+  const flushA = on(b, 'flush', 28);
+  const ipcA = on(b, 'ipc', 28);
+  const lossA = on(b, 'loss', 36);
+
+  // 1) Top Training Timeline: tiny gold Copy Pause inside continuous green Training!
+  const TY = 258, TH = 44;
+  ink(g, 'Training', RX0, TY-24, 22, asyncA, P.green, 'left');
+  g.gradRect([RX0, TY, 218, TH], P.cyan, P.green, {a:asyncA, line:P.white, st:1.2});
+  ink(g, 'Train', RX0+109, TY+TH/2, 22, asyncA, P.bg, 'center', 'anchor', 700);
+  // Razor-thin gold pause slice (width 44px!).
+  const pX = RX0+224, pW = 44;
+  g.gradRect([pX, TY, pW, TH], P.gold, P.orange, {a:Math.max(asyncA*.5, pauseA), line:P.white, st:1.5, glow:12*pauseA});
+  ink(g, 'Copy', pX+pW/2, TY-24, 21, pauseA, P.gold);
+  g.gradRect([pX+pW+6, TY, RW-(pX+pW+6-RX0), TH], P.cyan, P.green, {a:Math.max(asyncA*.4, handA), line:P.white, st:1.2, glow:6*handA});
+  ink(g, 'Training Resumes Immediately · 瞬间恢复训练', pX+pW+6+(RW-(pX+pW+6-RX0))/2, TY+TH/2, 20, handA, P.bg, 'center', 'anchor', 700);
+
+  // 2) S-Ribbon funneling Weights + Optimizer State into Pinned /dev/shm!
+  const SHMY = 424, SHMH = 86;
+  if (Math.max(pauseA, shmA) > .01) {
+    g.zoomRibbon([pX, pX+pW, TY+TH], [RX0+40, RX0+RW-40, SHMY], P.gold,
+      {fill2:P.cyan, line:P.gold, st:1.4, a:Math.max(pauseA*.7, shmA)*.72, fillAlpha:.18, t:Math.max(pauseA, shmA)});
+    const copyPath = sPath([pX+pW/2, TY+TH], [RX0+RW/2, SHMY], 24);
+    stream(g, f, at(b, 'weights'), copyPath, 62, 3, P.gold, wA, 6);
   }
-  ink(g,'传递主机缓冲句柄，绕开 GPU IPC',1380,839,25,on(b,'ipc')*off(b,'loss'),P.lightCyan);
-  ink(g,'高频存盘，减少回滚',1390,839,26,checkpoints,P.green);
+  ink(g, 'Weights + Optimizer State · 权重与优化器状态', RX0+RW/2, 362, 22,
+    Math.max(wA*.7, optA), P.white);
+
+  // Pinned /dev/shm local RAM checkpoint tier.
+  g.gradRect([RX0+40, SHMY, RW-80, SHMH], P.cyan, P.blue, {a:Math.max(relA*.4, shmA), line:P.white, st:1.6, glow:10*shmA});
+  mono(g, 'Pinned  /dev/shm', RX0+RW/2, SHMY+22, 24, Math.max(relA*.4, shmA), P.bg);
+  ink(g, '本地固定内存检查点层', RX0+RW/2, SHMY+65, 20, shmA, P.bg);
+
+  // 3) Background Async Flusher + Avoids Expensive Cross-Process GPU IPC!
+  const flY = 574, flH = 78;
+  if (Math.max(handA, flushA) > .01) {
+    const flLane = sPath([RX0+RW*.68, SHMY+SHMH], [RX0+RW-120, flY], 22);
+    g.path(flLane, P.lightCyan, 3, Math.max(handA, flushA), true, false, 8*flushA);
+    stream(g, f, at(b, 'hand'), flLane, 66, 3, P.lightCyan, handA, 6);
+    g.gradRect([RX0+RW-240, flY, 220, flH], P.blue, P.bg, {a:flushA, line:P.cyan, st:1.8, glow:8*flushA});
+    ink(g, 'Async Flush · 刷盘', RX0+RW-130, flY+flH/2, 22, flushA, P.cyan);
+  }
+  if (ipcA > .01) {
+    g.gradRect([RX0+20, flY, 410, flH], P.coral, P.bg, {a:ipcA*.75, line:P.coral, st:1.6});
+    ink(g, 'No Cross-Process GPU IPC', RX0+225, flY+20, 20, ipcA, P.coral);
+    ink(g, '绕开可扩展分配器 GPU 共享开销', RX0+225, flY+58, 18, ipcA, P.gloss, 'center', 'source');
+  }
+
+  // 4) Bottom High-Frequency Checkpoint Density Ruler.
+  const CY = 720, CH = 30;
+  intervals(g, [RX0, CY, RW, CH], 12, Math.max(flushA*.5, lossA), {
+    c1:P.blue, c2:P.green, hi1:P.cyan, hi2:P.green, base:.32,
+    lit:i => lossA*clamp(on(b, 'loss', 46)*12-i), glow:8*lossA,
+  });
+  ink(g, 'Higher Frequency · Less Lost Progress · 高频存盘减少回退', RX0+RW/2, 804, 23, lossA, P.green);
 }
 
-export function bridge(g:Stage,b:Clock) {
-  // A horizontal half-turn around the centre line. Type retires before edge-on.
-  const turn=between(b,'pivot','inference');
-  const scale=Math.cos(Math.PI*turn);
-  const train=off(b,'pivot'), infer=on(b,'inference');
-  heading(g,'The training foundation','大规模训练的计算利用率与有效工时','Act 5',b.intro(.4)*train);
-  heading(g,'The inference stack','国产超节点、缓存卸载与计算解耦','',infer);
-  ink(g,'Act 6  ·  § 3.3',1726,127,24,on(b,'act'),P.gold,'right','source');
-  const points=[389,769,1149,1529];
-  const specs=[
-    ['vit','Combined-1F1B','UltraEP',P.blue],
-    ['balance','3-tier ViT','级联均衡',P.green],
-    ['magi','MagiSparse','KL prefetch',P.purple],
-    ['graph','MGraph','/dev/shm',P.gold]
-  ];
-  const px=(x:number)=>960+(x-960)*Math.abs(scale);
-  const beam=(x:number,y:number,w:number,h:number,color:string,a:number)=>{
-    g.data([px(x),y,w*Math.abs(scale),h],color,a);
-  };
-  const front=ease(scale*4);
-  specs.forEach(([cue,s,t,color],i)=>{
-    const v=on(b,cue,46)*front;
-    const x=points[i];
-    beam(x-137,688,274,16,color,v);
-    beam(x-37,467,74,217,color,v);
-    beam(x-117,439,234,24,color,v);
-    ink(g,s,x,761,29,v*train);
-    ink(g,t,x,821,25,(i===0?on(b,'ultra'):1)*v*train,P.gloss);
-  });
-  beam(216,408,1488,21,P.gloss,on(b,'stack')*front);
-  for(const [x,c] of [[675,'mfu'],[1265,'ettr']] as const) {
-    const sign=on(b,c)*train;
-    g.glass([x-190,265,380,116],P.green,sign);
-    g.line([x,382,x,408],P.gloss,3,sign,false,true);
-  }
-  ink(g,'High MFU',675,324,45,on(b,'mfu')*train,P.green);
-  ink(g,'High ETTR',1265,324,45,on(b,'ettr')*train,P.gold);
+// ── 5.12 · Act 5 Training Stack -> Compute Share Shift -> Act 6 Inference Pivot ──
+export function bridge(g:Stage, b:Clock) {
+  const f = b.frame;
+  const skel = clamp(f/18);
 
-  // The same beam opens onto three distinct pieces of inference hardware.
-  const back=ease(-scale*4);
-  beam(216,408,1488,21,P.cyan,back);
-  for(const [x,c] of [[632,'serving'],[1280,'rl']] as const) {
-    const request=on(b,c);
-    g.glass([x-190,257,380,116],P.blue,request);
-    g.line([x,380,x,405],P.lightCyan,2,request,true,true);
+  // Smooth three-act arc inside s12:
+  //   Phase 1 (0..920f, stable=780): Act 5 Training Stack (4 pillars + High MFU / High ETTR dials)
+  //   Phase 2 (860..1420f): Total Compute Budget shifting from Training -> Inference (Serving + RL Rollouts)
+  //   Phase 3 (1340..1988f, stable=1950): Act 6 Extreme Inference Horizon (3D floor + Supernodes, MFlashKV, AFD)
+  const p1 = 1-ramp(f, at(b, 'pivot')-10, 40);
+  const p2In = ramp(f, at(b, 'pivot')-14, 40);
+  const p2Out = 1-ramp(f, 1312, 36);
+  const p2 = p2In*p2Out;
+  const p3 = ramp(f, 1346, 46);
+
+  // ── PHASE 1: Act 5 Training Stack (stableFrame = 780) ──
+  if (p1 > .005) {
+    ink(g, 'Act 5 · Large-Scale Training Foundation', 180, 88, 32, skel*p1, P.white, 'left');
+    ink(g, '千卡多模态训练底座全景', 1740, 88, 26, skel*p1, P.gloss, 'right');
+
+    const mfuA = on(b, 'mfu', 32)*p1;
+    const ettrA = on(b, 'ettr', 32)*p1;
+    const stackA = on(b, 'stack', 28)*p1;
+
+    // Two grand glowing dials crowning the training stack (y = 266, r = 84).
+    dial(g, 620, 266, 84, .92*on(b, 'mfu', 56), P.green, Math.max(skel*.3, mfuA)*p1, mfuA);
+    ink(g, 'High MFU', 620, 246, 28, Math.max(skel*.3, mfuA)*p1, P.green, 'center', 'anchor', 700);
+    ink(g, '高算力利用率', 620, 296, 20, mfuA, P.gloss);
+
+    dial(g, 1300, 266, 84, .95*on(b, 'ettr', 56), P.gold, Math.max(skel*.3, ettrA)*p1, ettrA);
+    ink(g, 'High ETTR', 1300, 246, 28, Math.max(skel*.3, ettrA)*p1, P.gold, 'center', 'anchor', 700);
+    ink(g, '高有效工时', 1300, 296, 20, ettrA, P.gloss);
+
+    // Structural horizontal tie-beam (y = 432, x = 200..1720).
+    g.gradRect([200, 432, 1520, 18], P.cyan, P.green, {a:Math.max(skel*.4, stackA)*p1, line:P.white, st:1, glow:8*stackA});
+
+    // Four Act 5 Pillars rising into the beam with glowing S-ribbons!
+    const pillars:readonly [string, string, string, string, string, number][] = [
+      ['vit', 'Combined-1F1B', 'UltraEP', P.blue, P.cyan, 620],
+      ['balance', '3-Tier ViT', '级联均衡', P.cyan, P.green, 620],
+      ['magi', 'MagiSparse', 'KL Prefetch', P.purple, P.magenta, 1300],
+      ['graph', 'MGraph', '/dev/shm', P.gold, P.orange, 1300],
+    ];
+    pillars.forEach(([cue, topTxt, subTxt, c1, c2, dialX], i) => {
+      const px = 210+i*385, pw = 340, py = 584, ph = 98;
+      const va = Math.max(skel*.55, on(b, cue, 30))*p1;
+      g.zoomRibbon([px+48, px+pw-48, py], [dialX-66, dialX+66, 450], c1,
+        {fill2:c2, line:c1, st:1.2, a:va*.55, fillAlpha:.16});
+      g.gradRect([px, py, pw, ph], c1, c2, {a:va, line:P.white, st:1.4, glow:8*va});
+      ink(g, topTxt, px+pw/2, py+26, 24, va, P.bg, 'center', 'anchor', 700);
+      const subA = i === 0 ? Math.max(va*.5, on(b, 'ultra', 28)*p1) : va;
+      ink(g, subTxt, px+pw/2, py+74, 20, subA, P.bg);
+    });
+    ink(g, 'Million-Token Training Stack · 百万上下文训练基座', 960, 766, 26, stackA, P.lightCyan);
   }
-  ink(g,'Online serving',632,315,32,on(b,'serving'),P.white);
-  ink(g,'RL rollouts',1280,315,32,on(b,'rl'),P.white);
-  const demand=on(b,'share')*off(b,'domestic');
-  ink(g,'推理占用更多总算力',960,578,35,demand);
-  for(let i=0;i<11;i++) {
-    const q=ease((b.frame-at(b,'share')-i*12)/32);
-    g.data([594+i*68,653,54,24],P.cyan,q*demand);
+
+  // ── PHASE 2: Total Compute Share Shifting Toward Inference (f = 844..1388) ──
+  if (p2 > .005) {
+    ink(g, 'The Other Half of Compute · 算力格局转向推理', 960, 148, 36, p2, P.white);
+    ink(g, 'Online Serving & Large-Scale RL Rollouts', 960, 206, 26, p2*ramp(f, 1110, 40), P.lightCyan);
+
+    const shareT = ramp(f, 940, 260);
+    const BX = 200, BW = 1520, BY = 394, BH = 78;
+    const trainW = BW*mix(.66, .30, shareT);
+    const infW = BW-trainW-10;
+
+    g.gradRect([BX, BY, trainW, BH], P.blue, P.green, {a:p2*.82, line:P.white, st:1.3});
+    ink(g, 'Training · 训练', BX+trainW/2, BY+BH/2, 26, p2, P.bg, 'center', 'anchor', 700);
+
+    g.gradRect([BX+trainW+10, BY, infW, BH], P.cyan, P.purple, {a:p2, line:P.white, st:1.8, glow:14*shareT});
+    ink(g, 'Inference · Serving & RL Rollouts · 推理算力扩张', BX+trainW+10+infW/2, BY+BH/2, 26, p2, P.bg, 'center', 'anchor', 700);
+
+    // Split sub-ribbons showing Serving and RL Rollouts feeding the inference demand.
+    const subA = ramp(f, 1120, 44)*p2;
+    if (subA > .01) {
+      const ix0 = BX+trainW+10, ixMid = ix0+infW/2;
+      g.zoomRibbon([ix0+20, ixMid-16, BY+BH], [560, 880, 624], P.cyan,
+        {fill2:P.blue, line:P.cyan, st:1.2, a:subA*.65, fillAlpha:.16});
+      g.zoomRibbon([ixMid+16, BX+BW-20, BY+BH], [1040, 1360, 624], P.purple,
+        {fill2:P.magenta, line:P.purple, st:1.2, a:subA*.65, fillAlpha:.16});
+      g.gradRect([560, 624, 320, 68], P.blue, P.bg, {a:subA, line:P.cyan, st:1.8});
+      ink(g, 'Online Serving · 在线服务', 720, 658, 24, subA, P.cyan);
+      g.gradRect([1040, 624, 320, 68], P.purple, P.bg, {a:subA, line:P.purple, st:1.8});
+      ink(g, 'RL Rollouts · 强化学习采样', 1200, 658, 24, subA, P.purple);
+    }
   }
-  const domestic=on(b,'domestic'), flash=on(b,'flash'), afd=on(b,'afd',20);
-  const supernodes:XY[]=[[352,498],[521,498],[352,642],[521,642]];
-  for(const [i,j] of [[0,1],[0,2],[1,3],[2,3],[0,3],[1,2]]) {
-    g.line([...supernodes[i],...supernodes[j]],P.blue,3,domestic,false,true);
+
+  // ── PHASE 3: Act 6 Extreme Inference Preview (stableFrame = 1950) ──
+  if (p3 > .005) {
+    // Subtle 3D horizon grid welcoming the viewer into Act 6.
+    const cam = makeCam3D({
+      yaw:mix(-.24, -.08, lin(f, 1348, b.row.frames-1348)),
+      pitch:.34, dist:8.0, cx:960, cy:625, scale:1050, target:[0, 0, 0],
+    });
+    drawGrid3D(g, cam, {
+      xRange:[-4.5, 4.5], yRange:[-2.2, 2.2], stepX:.9, stepY:.55,
+      color:P.blue, borderColor:P.cyan, a:.22*p3, borderAlpha:.55*p3, main:true,
+    });
+
+    ink(g, 'Act 6 → Extreme Inference Architecture', 960, 88, 38, p3, P.white);
+    ink(g, '下一幕 · 第 3.3 节极限推理框架上半场', 960, 140, 25, p3*ramp(f, 1420, 36), P.gold);
+
+    const domA = Math.max(p3*.5, on(b, 'domestic', 28))*p3;
+    const flA = Math.max(p3*.5, on(b, 'flash', 28))*p3;
+    const afdA = Math.max(p3*.5, on(b, 'afd', 28))*p3;
+
+    // 1) Left Apparatus: Domestic Supernode All-to-All Kernel Mesh (x = 220..600, y = 260..590).
+    const meshPts:XY[] = [
+      [310, 316], [510, 316], [575, 434], [510, 552], [310, 552], [245, 434],
+    ];
+    for (let i = 0; i < meshPts.length; i++) {
+      for (let j = i+1; j < meshPts.length; j++) {
+        g.line([meshPts[i][0], meshPts[i][1], meshPts[j][0], meshPts[j][1]], P.blue, 1.8, domA*.68, false, true);
+      }
+    }
+    stream(g, f, 1580, [meshPts[0], meshPts[3]], 54, 2, P.gold, domA, 5.5);
+    stream(g, f, 1595, [meshPts[1], meshPts[4]], 58, 2, P.cyan, domA, 5.5);
+    meshPts.forEach(([mx, my]) => {
+      g.dot(mx, my, 14, P.cyan, domA, true, 10*domA);
+      g.dot(mx, my, 5, P.white, domA);
+    });
+    ink(g, 'Supernode Kernels', 410, 736, 26, domA, P.white);
+    ink(g, '国产超节点算子', 410, 788, 22, domA, P.cyan);
+
+    // 2) Center Apparatus: MFlashKV HBM <-> 4 KiB SSD Offload Waterfall (x = 760..1160).
+    g.gradRect([810, 278, 300, 72], P.purple, P.magenta, {a:flA, line:P.white, st:1.5, glow:10*flA});
+    ink(g, 'HBM KV Cache', 960, 314, 24, flA, P.bg, 'center', 'anchor', 700);
+    g.zoomRibbon([840, 1080, 350], [790, 1130, 496], P.purple,
+      {fill2:P.cyan, line:P.lightCyan, st:1.4, a:flA*.72, fillAlpha:.18});
+    const kvDown:XY[] = [[960, 350], [960, 496]];
+    stream(g, f, 1680, kvDown, 56, 3, P.gold, flA, 6);
+    intervals(g, [790, 496, 340, 72], 8, flA, {
+      c1:P.blue, c2:P.green, hi1:P.cyan, hi2:P.green, base:.42, lit:i => (i%2 === 0 ? .85 : .45), glow:8*flA,
+    });
+    ink(g, '4 KiB SSD Pool', 960, 532, 24, flA, P.bg, 'center', 'anchor', 700);
+    ink(g, 'MFlashKV', 960, 736, 26, flA, P.white);
+    ink(g, 'SSD 缓存卸载', 960, 788, 22, flA, P.lightCyan);
+
+    // 3) Right Apparatus: AFD (Attention-FFN Disaggregation) (x = 1320..1720).
+    g.gradRect([1320, 348, 164, 152], P.orange, P.coral, {a:afdA, line:P.white, st:1.5, glow:10*afdA});
+    ink(g, 'Attn', 1402, 398, 26, afdA, P.bg, 'center', 'anchor', 700);
+    ink(g, 'Pool', 1402, 452, 21, afdA, P.bg);
+
+    g.gradRect([1566, 348, 164, 152], P.gold, P.green, {a:afdA, line:P.white, st:1.5, glow:10*afdA});
+    ink(g, 'FFN', 1648, 398, 26, afdA, P.bg, 'center', 'anchor', 700);
+    ink(g, 'Pool', 1648, 452, 21, afdA, P.bg);
+
+    const afdTop = bezPts([1484, 392], [1515, 368], [1535, 368], [1566, 392], 18);
+    const afdBot = bezPts([1566, 456], [1535, 480], [1515, 480], [1484, 456], 18);
+    g.path(afdTop, P.gold, 2.8, afdA, true, false, 6*afdA);
+    g.path(afdBot, P.cyan, 2.8, afdA, true, false, 6*afdA);
+    stream(g, f, 1800, afdTop, 48, 2, P.gold, afdA, 5.5);
+    stream(g, f, 1812, afdBot, 48, 2, P.cyan, afdA, 5.5);
+
+    ink(g, 'AFD Disaggregation', 1525, 736, 26, afdA, P.white);
+    ink(g, '注意力与前馈解耦', 1525, 788, 22, afdA, P.gold);
+
+    // Bottom anchor rail unifying the 3 inference pillars.
+    rail(g, 220, 1720, 686, p3, P.cyan);
   }
-  supernodes.forEach(([x,y])=>{
-    g.glass([x-21,y-21,42,42],P.blue,domestic);
-    g.data([x-7,y-7,14,14],P.cyan,domestic);
-  });
-  ink(g,'Supernode kernels',437,751,29,domestic);
-  ink(g,'国产超节点算子',437,815,24,domestic,P.gloss);
-  block(g,838,477,244,72,'HBM',P.purple,flash);
-  g.line([960,559,960,592],P.purple,3,flash,true,true);
-  block(g,838,609,244,72,'SSD',P.blue,flash);
-  ink(g,'MFlashKV',960,751,29,flash);
-  ink(g,'KV 缓存卸载',960,815,24,flash,P.gloss);
-  block(g,1270,534,153,86,'Attention',P.orange,afd,24);
-  g.line([1441,577,1491,577],P.gold,3,afd,true,true);
-  block(g,1508,534,141,86,'FFN',P.gold,afd);
-  ink(g,'AFD',1460,751,29,afd);
-  ink(g,'注意力与前馈解耦',1460,815,24,afd,P.gloss);
 }
