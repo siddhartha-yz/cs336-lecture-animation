@@ -108,6 +108,18 @@ export function arc(cx:number, cy:number, r:number, a0:number, a1:number, n=48):
     return [cx+r*Math.cos(q), cy+r*Math.sin(q)] as XY;
   });
 }
+/** Minimalist matte proportion pie-circle (pure 3B1B geometric budget gauge, zero glow). */
+export function pieCircle(g:Stage, cx:number, cy:number, r:number, frac:number, color:Ink, a=1) {
+  if (a <= .002 || r <= 1) return;
+  const f = clamp(frac);
+  g.path(arc(cx, cy, r, 0, 2*Math.PI, 48), P.axis, 1.3, .55*a, false);
+  if (f > .003) {
+    const start = -Math.PI/2, end = start+2*Math.PI*f;
+    const pts:XY[] = [[cx, cy], ...arc(cx, cy, r, start, end, 36)];
+    g.poly(pts, {fill:color, line:P.white, st:1.25, a:clamp(a), fillAlpha:.88, main:false});
+  }
+  g.dot(cx, cy, 2.2, P.white, a);
+}
 /** Partial polyline: first fraction `t` by arc length. */
 export function trace(points:XY[], t:number):XY[] {
   if (t >= 1) return points;

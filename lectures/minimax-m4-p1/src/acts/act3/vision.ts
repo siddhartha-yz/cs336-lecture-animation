@@ -44,14 +44,14 @@ export function pathway(g:Stage, b:Clock) {
   if (topA > .002) {
     const bolt = on(b, 'bolt', 28)*topRetire;
     if (bolt > .002) {
-      ink(g, 'Bolt-On Vision · 外挂视觉', 1480, 114, 24, bolt, P.coral);
-      strike(g, 1326, 1634, 114, on(b, 'm4', 32), bolt, P.coral);
-      cross(g, 1666, 114, 11, P.coral, bolt, on(b, 'm4', 32));
+      ink(g, 'Bolt-On Vision', 1480, 114, 24, bolt, P.coral);
+      strike(g, 1396, 1564, 114, on(b, 'm4', 32), bolt, P.coral);
+      cross(g, 1592, 114, 11, P.coral, bolt, on(b, 'm4', 32));
     }
     const mods:[string, string, string, number][] = [
-      ['text', 'Text · 文本', P.gloss, 76],
-      ['images', 'Image · 图像', P.cyan, 114],
-      ['videos', 'Video · 视频', P.purple, 152],
+      ['text', 'Text', P.gloss, 76],
+      ['images', 'Image', P.cyan, 114],
+      ['videos', 'Video', P.purple, 152],
     ];
     mods.forEach(([cue, label, color, y]) => {
       const m = on(b, cue, 28)*topRetire;
@@ -66,7 +66,7 @@ export function pathway(g:Stage, b:Clock) {
       baseFill:P.blue, hiFill:P.green, baseAlpha:.32, hiAlpha:.82,
       lit:i => clamp(ramp(f, at(b, 'videos')+4*i, 26))*.85, main:true,
     });
-    ink(g, 'Unified Pre-Training · 统一时空联合训练', 840, 70, 23, barOn, P.white);
+    ink(g, 'Unified Pre-Training · 联合预训练', 840, 70, 23, barOn, P.white);
   }
 
   // B · Centered floating mathematical alignment formula (pure black void, zero frame).
@@ -93,8 +93,8 @@ export function pathway(g:Stage, b:Clock) {
   const tgt = on(b, 'align', 20)*(1-.75*snap);
   for (const m of [LAND, PORT, VID]) surround(g, [m.x, m.y, m.w, m.h], P.gold, tgt, {st:1.4, dashed:true});
 
-  ink(g, 'Aspect Ratio · 保持长宽比', 656, 558, 22, on(b, 'aspect', 28), P.gloss, 'left');
-  ink(g, 'Pixel Budget · 像素预算', 656, 598, 22, on(b, 'budget', 28), P.gloss, 'left');
+  ink(g, '保持长宽比', 656, 558, 22, on(b, 'aspect', 28), P.gloss, 'left');
+  ink(g, '像素预算', 656, 598, 22, on(b, 'budget', 28), P.gloss, 'left');
   ink(g, '28 px Grid · 28 像素网格', 164, 774, 22, g28, P.gold, 'left');
 
   // Crisp 1.5px Manim gold SurroundingRectangle gliding over 2×2 patch cells (= 28×28 px).
@@ -142,9 +142,9 @@ export function pathway(g:Stage, b:Clock) {
   ink(g, 'ViT-H', SX+texW('631\\mathrm{M}\\;\\text{Params}', 36)+22, 344, 23, on(b, 'vith', 26), P.gloss, 'left');
 
   const kept:[string, string, number][] = [
-    ['preln', 'Pre-LN · 预归一化', 436],
+    ['preln', 'Pre-LN', 436],
     ['gelu', 'GELU', 494],
-    ['biased', 'Biased Linear · 带偏置线性层', 552],
+    ['biased', 'Biased Linear', 552],
   ];
   for (const [cue, label, y] of kept) {
     const a = on(b, cue, 28);
@@ -152,15 +152,15 @@ export function pathway(g:Stage, b:Clock) {
     ink(g, label, SX+34, y, 23, a, P.white, 'left');
   }
 
-  const dropped:[string, string, number][] = [
-    ['absolute', 'Abs Pos · 绝对位置编码', 640],
-    ['cls', 'CLS Token · 分类词元', 698],
+  const dropped:[string, string, number, number][] = [
+    ['absolute', 'Abs Pos', 640, 88],
+    ['cls', 'CLS Token', 698, 118],
   ];
-  for (const [cue, label, y] of dropped) {
+  for (const [cue, label, y, w] of dropped) {
     const a = on(b, cue, 28), xT = ramp(f, at(b, cue)+22, 30);
     cross(g, SX+4, y, 10, P.coral, a, xT);
     ink(g, label, SX+34, y, 23, a*mix(1, .45, xT), P.gloss, 'left');
-    strike(g, SX+30, SX+324, y, xT, a*.9, P.coral);
+    strike(g, SX+28, SX+34+w+6, y, xT, a*.9, P.coral);
   }
 
   ink(g, 'Fig 4', 1840, 856, 18, fig*.4, P.gloss, 'right', 'source');
@@ -177,10 +177,10 @@ export function segments(g:Stage, b:Clock) {
 
   // Centered floating capacity equation at top-right over pure black (no frame).
   tex(g, `F_{\\max} = ${col(P.gold, '4')}`, 1608, 128, 46, {a:on(b, 'c4', 18), write:on(b, 'c4', 44)});
-  ink(g, '≤ 4 压缩帧 · ≤ 8 采样帧', 1608, 184, 21, s8, P.gloss);
+  ink(g, '≤ 4 压缩帧 (8 采样帧)', 1608, 184, 21, s8, P.gloss);
 
   // Upper strip: 12 sampled frames → subtle matte ribbons → 6 compressed frames (Seg 1: 4, Seg 2: 2).
-  ink(g, 'Sampled · 采样帧', FX-18, 92, 21, vid, P.gloss, 'right');
+  ink(g, 'Sampled', FX-18, 92, 21, vid, P.gloss, 'right');
   matteIntervals(g, [FX, 74, FW, 34], 12, vid, {
     baseFill:P.cyan, hiFill:P.coral, baseAlpha:.58, hiAlpha:.78,
     lit:i => i >= 8 ? 1 : 0, main:true,
@@ -203,7 +203,7 @@ export function segments(g:Stage, b:Clock) {
 
   const img = on(b, 'static', 30);
   matteBox(g, [296, 176, 152, 40], P.lightCyan, img, {line:P.white, st:1.25, fillAlpha:.84, main:true});
-  ink(g, 'Image · 单图', 372, 246, 20, img, P.lightCyan);
+  ink(g, 'Image', 372, 246, 20, img, P.lightCyan);
 
   // Explicit gold boundary walls (never cross text or image boundaries).
   const nv = on(b, 'never', 30);
@@ -213,9 +213,9 @@ export function segments(g:Stage, b:Clock) {
 
   // Clean Manim curly braces beneath Segment 1 and Segment 2.
   hBrace(g, FX+4, FX+4*CW-4, 226, 1, 18, P.cyan, c4);
-  ink(g, 'Segment 1 · 4 压缩帧 (8 采样帧)', FX+2*CW, 272, 22, c4, P.cyan);
+  ink(g, 'Segment 1 (4 帧)', FX+2*CW, 272, 22, c4, P.cyan);
   hBrace(g, FX+4*CW+4, FX+6*CW-4, 226, 1, 18, P.coral, c4);
-  ink(g, 'Segment 2 · 2 帧', FX+5*CW, 272, 22, c4, P.coral);
+  ink(g, 'Segment 2 (2 帧)', FX+5*CW, 272, 22, c4, P.coral);
 
   // Hero Apparatus 1 (Left): 6×6 Cross-Frame Attention Block-Diagonal Mask on pure black.
   const mk = Math.max(intro*.35, on(b, 'vit', 36)), bi = on(b, 'bidir', 36);
@@ -249,14 +249,14 @@ export function segments(g:Stage, b:Clock) {
   // Hero Apparatus 2 (Right): Living Padded → Packed Variable-Length Compaction (blocks physically slide together!).
   const RX = 920;
   ink(g, 'Within-Segment Bidirectional · 段内跨帧双向', RX, 412, 26, on(b, 'within', 30), P.white, 'left');
-  ink(g, 'Zero Cross-Boundary · 段间严格零关注', RX, 462, 23, on(b, 'cross', 30), P.coral, 'left');
+  ink(g, '段间严格零关注', RX, 462, 23, on(b, 'cross', 30), P.coral, 'left');
 
   const pk = on(b, 'packed', 34), vl = on(b, 'varlen', 48), zp = on(b, 'zero', 30);
   const seqs:[string, number][] = [[P.cyan, 4], [P.coral, 2], [P.lightCyan, 1]];
   const PX = 1090, U = 44, PAD_GAP = 22;
 
   // Ghost padded slots stay faintly behind with dashed wasted cells cleanly crossed out.
-  ink(g, 'Padded · 补 0', PX-20, 588, 22, pk*mix(1, .38, vl), P.gloss, 'right');
+  ink(g, 'Padded', PX-20, 588, 22, pk*mix(1, .38, vl), P.gloss, 'right');
   seqs.forEach(([fill, n], s) => {
     const sx = PX+s*(4*U+PAD_GAP);
     for (let i = 0; i < 4; i++) {
@@ -268,7 +268,7 @@ export function segments(g:Stage, b:Clock) {
   strike(g, PX-6, PX+3*(4*U+PAD_GAP)-PAD_GAP, 588, vl, pk*.85, P.coral);
 
   // Active segments physically compact downward & leftward into edge-to-edge packed varlen sequence!
-  ink(g, 'Packed Varlen · 变长打包', PX-20, 718, 22, vl, P.white, 'right');
+  ink(g, 'Packed Varlen', PX-20, 718, 22, vl, P.white, 'right');
   let cursor = PX;
   seqs.forEach(([fill, n], s) => {
     const sx = PX+s*(4*U+PAD_GAP);
@@ -281,6 +281,7 @@ export function segments(g:Stage, b:Clock) {
     cursor += n*U;
     if (s < 2) g.line([cursor-3, 690, cursor-3, 746], P.gold, 2.4, vl*slide);
   });
+  surround(g, [PX-6, 692, cursor-PX+6, 52], P.green, zp, {st:1.6});
 
   check(g, cursor+26, 718, 20, P.green, zp);
   ink(g, 'Zero Padding · 无填充', cursor+54, 718, 23, zp, P.green, 'left');
@@ -290,16 +291,16 @@ export function segments(g:Stage, b:Clock) {
 // ── 3.3 · 3D RoPE: 26t + 26h + 26w + 2 & Eq (7) ────────────────────────────
 const HX = 180, DPX = 19.5, HY = 588;
 const BANDS:[string, string, number, number, string][] = [
-  ['t (Time) · 时间', 'n26t', 0, 26, P.purple],
-  ['h (Height) · 高度', 'n26h', 26, 26, P.cyan],
-  ['w (Width) · 宽度', 'n26w', 52, 26, P.green],
-  ['Unchanged · 不变', 'two', 78, 2, P.gloss],
+  ['Time', 'n26t', 0, 26, P.purple],
+  ['Height', 'n26h', 26, 26, P.cyan],
+  ['Width', 'n26w', 52, 26, P.green],
+  ['Unchanged', 'two', 78, 2, P.gloss],
 ];
 
 export function rope(g:Stage, b:Clock) {
   const f = b.frame, intro = clamp(f/20);
 
-  // A · Top-left matte 3D (t, h, w) coordinate prism (zero glow).
+  // A · Top-left matte 3D (t, h, w) coordinate prism (zero glow, crisp color-linked triad axes).
   const yaw = mix(-.76, -.48, lin(f, 0, b.row.frames));
   const cam = makeCam3D({yaw, pitch:.38, dist:6.6, cx:384, cy:266, scale:720, target:[0, 0, .55]});
   const lat = Math.max(intro*.45, on(b, 'each', 36));
@@ -308,12 +309,22 @@ export function rope(g:Stage, b:Clock) {
 
   drawGrid3D(g, cam, {
     xRange:[-xSpan, xSpan], yRange:[-1.2, 1.2], stepX:xSpan/2, stepY:.6,
-    color:P.axis, borderColor:P.gloss, a:.26*lat, borderAlpha:.62*lat,
+    color:P.axis, borderColor:P.gloss, a:.24*lat, borderAlpha:.58*lat,
   });
   drawAxes3D(g, cam, {
     xRange:[-xSpan, xSpan+.35], yRange:[-1.2, 1.55], zRange:[0, 1.45],
-    origin:[-xSpan, -1.2, 0], ticks:0, color:P.white, a:.85*lat, st:1.8,
+    origin:[-xSpan, -1.2, 0], ticks:3, color:P.white, a:.85*lat, st:1.8,
   });
+  // Color-linked triad arrows from origin matching the 26t + 26h + 26w bar below.
+  {
+    const o = proj(cam, [-xSpan, -1.2, 0]);
+    const pw = proj(cam, [xSpan+.35, -1.2, 0]);
+    const pt = proj(cam, [-xSpan, 1.55, 0]);
+    const ph = proj(cam, [-xSpan, -1.2, 1.45]);
+    g.line([o[0], o[1], pw[0], pw[1]], P.green, 2.2, .9*lat, true);
+    g.line([o[0], o[1], pt[0], pt[1]], P.purple, 2.2, .9*lat, true);
+    g.line([o[0], o[1], ph[0], ph[1]], P.cyan, 2.2, .9*lat, true);
+  }
 
   const sliceA = on(b, 'each', 36);
   const tSlices = [
@@ -365,7 +376,7 @@ export function rope(g:Stage, b:Clock) {
     ink(g, s, x, 214, 21, a, P.white, 'center', 'number');
   }
   g.line([1016, 208, 1016, 274], P.coral, 2.4, on(b, 'segment', 30), false, true);
-  ink(g, 't = 0 · 段边界归零重启', 780, 304, 21, bd, P.gloss, 'left');
+  ink(g, '段边界归零重启', 780, 304, 21, bd, P.gloss, 'left');
 
   // C · Top-right Eq (7) floating cleanly directly on black (zero box, zero bar).
   tex(g, `${vTheta} = 10000^{-2j/26}`, 1216, 178, 50, {
@@ -409,6 +420,7 @@ export function rope(g:Stage, b:Clock) {
     matteIntervals(g, [x, HY, w*a, 64], i < 3 ? 13 : 2, a, {
       baseFill:fill, hiFill:fill, baseAlpha:.86*spot, hiAlpha:.86*spot, lit:() => 0, edge:P.white, main:true,
     });
+    if (activeBand[i] > .02) surround(g, [x-3, HY-3, w+6, 70], P.gold, activeBand[i], {st:1.6});
     if (i < 3) {
       ink(g, String(n), x+w/2, HY+32, 30, a*spot, P.bg, 'center', 'number', 700);
       ink(g, label, x+w/2, HY+92, 22, a*spot, fill);
@@ -421,8 +433,8 @@ export function rope(g:Stage, b:Clock) {
   // F · Centered color-linked sum equation + arbitrary aspect ratio note.
   tex(g, `${col(P.purple, '26')} + ${col(P.cyan, '26')} + ${col(P.green, '26')} + ${col(P.gloss, '2')} = ${col(P.gold, '80')}`,
     960, 748, 44, {a:on(b, 'unchanged', 16), write:on(b, 'unchanged', 48)});
-  ink(g, 'Arbitrary Aspect Ratios · No Interpolation · 任意长宽比免插值', 960, 814, 24, on(b, 'variable', 30), P.green);
-  ink(g, 'Fig 4 · Eq 7', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
+  ink(g, 'Arbitrary Aspect Ratios · 任意长宽比免插值', 960, 814, 24, on(b, 'variable', 30), P.green);
+  ink(g, 'Fig 4, Eq 7', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
 }
 
 // ── 3.4 · Spatio-Temporal 4× Image / 8× Video Compression (Eq 8) ────────────
@@ -463,11 +475,11 @@ export function compress(g:Stage, b:Clock) {
 
   // Subtle static-image / odd-frame duplication note below Stage 1.
   const dupA = on(b, 'dup', 28);
-  ink(g, 'Static / Odd → Copy Frame · 静图与奇数帧自复制', 164, 520, 21, dupA, P.gloss, 'left');
+  ink(g, '静图与奇数帧自复制', 164, 520, 21, dupA, P.gloss, 'left');
   tex(g, `${col(P.orange, '2\\times 14\\times 14')}\\;\\text{Bias-Free 3D Conv}`, 164, 586, 28, {
     align:'left', a:on(b, 'vol', 20), write:on(b, 'vol', 44),
   });
-  ink(g, '2× Temporal Cut · 时域 2 倍压缩', 164, 636, 22, convA, P.purple, 'left');
+  ink(g, '时域 2× 压缩', 164, 636, 22, convA, P.purple, 'left');
 
   // Stage 2 (Center-Left, x = 708..796): Slender 32-Layer ViT matte pillar.
   const vit = Math.max(intro*.3, on(b, 'ends', 36));
@@ -519,16 +531,17 @@ export function compress(g:Stage, b:Clock) {
   surround(g, [emX-36, emY-32, 72, 64], P.gold, fuse*.45, {st:1.3, dashed:true, main:true});
   const emA = ramp(f, at(b, 'merge')+20, 28);
   matteBox(g, [emX-36, emY-32, 72, 64], P.gold, emA, {line:P.white, st:1.6, fillAlpha:.92, main:true});
+  surround(g, [emX-42, emY-38, 84, 76], P.gold, emA*off(b, 'interleave', 24), {st:1.6});
   tex(g, 'e_{m}', emX, emY, 28, {a:emA, color:P.bg});
-  ink(g, '1 Token · 单词元', emX, emY+56, 21, emA, P.gold);
+  ink(g, '1 Token', emX, emY+56, 21, emA, P.gold);
 
   // Stage 4 (Right, x = 1520..1800): Clean 4× Image / 8× Video counters + 1D-RoPE backbone stream.
   const RX = 1664;
   tex(g, col(P.cyan, '4\\times'), RX, 260, 58, {a:on(b, 'x4', 18), write:on(b, 'x4', 40)});
-  ink(g, 'Image · 图像 4×', RX, 316, 22, on(b, 'x4', 28), P.gloss);
+  ink(g, 'Image 图像', RX, 316, 22, on(b, 'x4', 28), P.gloss);
 
   tex(g, col(P.gold, '8\\times'), RX, 416, 58, {a:on(b, 'x8', 18), write:on(b, 'x8', 40)});
-  ink(g, 'Video · 视频 8× (2×4)', RX, 472, 22, on(b, 'pairs', 28), P.gloss);
+  ink(g, 'Video 视频 (2×4)', RX, 472, 22, on(b, 'pairs', 28), P.gloss);
 
   // Bottom interleaved 1D-RoPE backbone ribbon (spaciously clear of Eq 8 and Stage 1–3).
   const il = on(b, 'interleave', 34), r1 = on(b, 'rope1d', 34);
@@ -541,7 +554,7 @@ export function compress(g:Stage, b:Clock) {
     });
   });
   hBrace(g, SX, SX+12*(SW+SG)-SG, 732, 1, 16, P.lightCyan, r1);
-  ink(g, 'Interleaved Unified 1D-RoPE Backbone · 交错并入统一 1D-RoPE 主干', SX+6*(SW+SG), 776, 23, r1, P.lightCyan);
+  ink(g, 'Unified 1D-RoPE Backbone · 统一 1D-RoPE 主干', SX+6*(SW+SG), 776, 23, r1, P.lightCyan);
 
-  ink(g, 'Fig 4 · Eq 8', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
+  ink(g, 'Fig 4, Eq 8', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
 }

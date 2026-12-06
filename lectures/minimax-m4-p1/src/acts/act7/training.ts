@@ -47,7 +47,7 @@ export const pretraining: Scene = (g, b) => {
   // Top centered mathematical specification floating cleanly on pure black
   const specEq = `68\\;\\text{Layers} = ${col(P.cyan, '4\\;\\text{Dense}')} + ${col(P.gold, '64\\;\\text{MoE}')} \\quad\\cdot\\quad h = 7{,}168,\\; f = 5{,}120`;
   tex(g, specEq, 960, 82, 34, {a: clamp(0.45 * intro + 0.55 * pHidden), color: P.white});
-  ink(g, '预训练全景蓝图 · 384 路由专家 (Top-4) + 1 共享专家 · 24K 稀疏起步', 960, 128, 21, intro * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, '384 路由专家 (Top-4) + 1 共享专家，24K 上下文起步', 960, 128, 21, intro * 0.85, P.gloss, 'center', 'gloss');
 
   // ── Left Zone: Day-1 Unified Multimodal Corpus Streams (x: 145..520) ────
   const modalities: Array<{label: string; cue: string; color: string}> = [
@@ -62,7 +62,7 @@ export const pretraining: Scene = (g, b) => {
     {label: 'Visual Coding', cue: 'visual', color: P.magenta},
   ];
   const corpDim = dimTo(1 - pWsd * 0.52, 0.38);
-  ink(g, 'Day-1 Corpus · 多模态语料', 310, 186, 22, clamp(0.35 * intro + 0.65 * pCorp) * corpDim, P.white);
+  ink(g, 'Day-1 多模态语料', 310, 186, 22, clamp(0.35 * intro + 0.65 * pCorp) * corpDim, P.white);
 
   for (let i = 0; i < modalities.length; i++) {
     const m = modalities[i];
@@ -106,7 +106,7 @@ export const pretraining: Scene = (g, b) => {
   ink(g, '4 Dense', towerX - 24, towerBot - 29, 20, towerA * pDense, P.cyan, 'right');
   braceV(g, towerX - 10, moeBaseY - 32 * 14.8, moeBaseY - 4, -1, P.gold, towerA * pMoe, 10);
   ink(g, '64 MoE', towerX - 24, moeBaseY - 235, 21, towerA * pMoe, P.gold, 'right');
-  ink(g, 'All-Layer MSA2 · 全层稀疏注意力', towerX + towerW * 0.5, towerBot + 32, 20, towerA * pMsa * 0.95, P.lightCyan);
+  ink(g, '全层 MSA2 稀疏注意力', towerX + towerW * 0.5, towerBot + 32, 20, towerA * pMsa * 0.95, P.lightCyan);
 
   // 384-Expert 24x16 Matte Micro-Lattice right of highlighted MoE layer (x: 785..1125, y: 270..540)
   const gx0 = 795;
@@ -121,7 +121,7 @@ export const pretraining: Scene = (g, b) => {
   // Clean connector from highlighted MoE layer (i=18) into the 384-expert lattice
   const hiY = moeBaseY - 19 * 14.8 + 5;
   g.line([towerX + towerW + 4, hiY, gx0 - 12, gy0 + 110], P.gold, 1.5, expA * 0.78);
-  ink(g, '384 Routed Experts · Top-4', gx0 + (cols * dx) * 0.5 - 6, gy0 - 26, 21, expA, P.gold);
+  ink(g, '384 Routed Experts (Top-4)', gx0 + (cols * dx) * 0.5 - 6, gy0 - 26, 21, expA, P.gold);
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -154,25 +154,33 @@ export const pretraining: Scene = (g, b) => {
   gridH(g, wx0, wx1, [305, 385, 465, 545], wsdA, 0.3);
   g.line([wx0, wyTop, wx0, wyBot], P.white, 1.5, wsdA * 0.88, false, true);
   g.line([wx0, wyBot, wx1, wyBot], P.white, 1.5, wsdA * 0.88, false, true);
-  ink(g, 'WSD Schedule · 学习率调度', (wx0 + wx1) * 0.5, wyTop - 26, 22, wsdA, P.white);
+  ink(g, 'WSD Learning Rate', (wx0 + wx1) * 0.5, wyTop - 26, 22, wsdA, P.white);
   ink(g, 'LR', wx0 - 16, wyTop + 12, 20, wsdA * 0.85, P.gloss, 'right');
 
-  // Peak LR horizontal dashed reference (2 x 10^-5)
+  // Peak LR horizontal dashed reference (2 x 10^-5) + crisp knee coordinate projection drop-lines
   const yPeak = 305;
+  const knee1X = wx0 + 68;
+  const knee2X = wx1 - 120;
   g.line([wx0, yPeak, wx1, yPeak], P.gold, 1.3, wsdA * pPeak * 0.78, false, false, true);
-  tex(g, '2 \\times 10^{-5}', wx1 - 6, yPeak - 22, 24, {a: wsdA * pPeak, color: P.gold, align: 'right'});
+  g.line([knee1X, yPeak, knee1X, wyBot], P.axis, 1.3, wsdA * pWsd * 0.55, false, false, true);
+  g.line([knee2X, yPeak, knee2X, wyBot], P.axis, 1.3, wsdA * pWsd * 0.55, false, false, true);
+  tex(g, '2 \\times 10^{-5}', wx1 - 12, yPeak - 22, 24, {a: wsdA * pPeak, color: P.gold, align: 'right'});
 
   // Main WSD trapezoid path
   const wsdPts: XY[] = [
     [wx0, wyBot],
-    [wx0 + 68, yPeak],
-    [wx1 - 120, yPeak],
+    [knee1X, yPeak],
+    [knee2X, yPeak],
     [wx1 - 12, wyBot - 24],
   ];
   const wsdTr = trace(wsdPts, clamp(0.2 * intro + 0.8 * pWsd));
   if (wsdTr.length >= 2) g.path(wsdTr, P.cyan, 3.2, wsdA, true);
+  if (pWsd > 0.2) {
+    g.dot(knee1X, yPeak, 4.5, P.gold, wsdA * pWsd);
+    g.dot(knee2X, yPeak, 4.5, P.gold, wsdA * pWsd);
+  }
   ink(g, 'Warmup', wx0 + 34, wyBot + 24, 18, wsdA * 0.78, P.gloss, 'center', 'source');
-  ink(g, 'Stable', (wx0 + wx1) * 0.5 - 24, wyBot + 24, 20, wsdA * 0.85, P.cyan);
+  ink(g, 'Stable', (knee1X + knee2X) * 0.5, wyBot + 24, 20, wsdA * 0.85, P.cyan);
   ink(g, 'Decay', wx1 - 66, wyBot + 24, 18, wsdA * 0.78, P.gloss, 'center', 'source');
 
   // Parallel 0.1x LR curve for CoCa -> VLM transferred ViT
@@ -180,17 +188,27 @@ export const pretraining: Scene = (g, b) => {
   if (pTrans > 0.01) {
     const vitPts: XY[] = [
       [wx0, wyBot],
-      [wx0 + 68, vitY],
-      [wx1 - 120, vitY],
+      [knee1X, vitY],
+      [knee2X, vitY],
       [wx1 - 12, wyBot - 6],
     ];
     g.path(trace(vitPts, pTrans), P.purple, 2.4, wsdA * pTrans, false, true);
-    ink(g, 'CoCa → VLM ViT (0.1× LR)', wx0 + 255, vitY - 20, 20, wsdA * pVit, P.purple);
+    mono(g, '0.1×', wx0 - 14, vitY, 20, wsdA * pVit, P.purple, 'right');
+    ink(g, 'CoCa → VLM ViT (0.1× LR)', (knee1X + knee2X) * 0.5, vitY - 22, 20, wsdA * pVit, P.purple);
   }
 
   // Quiet optimization & 24K base notes floating cleanly below axes
-  ink(g, 'Zero-Centered RMSNorm · QK-Norm WD 0.1', wx0, 694, 20, clamp(pNorm * 0.5 + pDecay * 0.5) * 0.92, P.white, 'left');
-  ink(g, '24K Sparse Pre-Training · 24K 上下文起步', wx0, 738, 21, pCtx * 0.96, P.gold, 'left');
+  ink(g, 'Zero-Centered RMSNorm, QK-Norm WD 0.1', wx0, 694, 20, clamp(pNorm * 0.5 + pDecay * 0.5) * 0.92, P.white, 'left');
+  ink(g, '24K Sparse Pre-Training', wx0, 738, 21, pCtx * 0.96, P.gold, 'left');
+
+  // Gliding 1.5px gold SurroundingRectangle: Peak LR (2x10^-5) -> 24K Sparse Pre-Training
+  if (pPeak > 0.01) {
+    const sx = mix(wx1 - 134, wx0 - 10, pCtx);
+    const sy = mix(yPeak - 42, 718, pCtx);
+    const sw = mix(132, 266, pCtx);
+    const sh = mix(38, 40, pCtx);
+    surround(g, [sx, sy, sw, sh], P.gold, wsdA * pPeak * 0.92, 1.5);
+  }
 };
 
 // ── s09: Mid-Training Trajectory Refinement, 6 Verticals & 5 Reasoning Efforts ──
@@ -215,24 +233,24 @@ export const trajectories: Scene = (g, b) => {
 
   // Top centered concept floating cleanly on pure black
   ink(g, 'Mid-Training Agentic Trajectory Engine', 960, 78, 33, intro, P.white);
-  ink(g, '智能体轨迹精炼 · 6 大垂类 · 5 档显式推理力度', 960, 120, 22, intro * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, '智能体轨迹精炼  6 大垂类  5 档显式推理力度', 960, 120, 22, intro * 0.85, P.gloss, 'center', 'gloss');
 
   // ── Upper Apparatus: 4 Purification Gates + 10-Turn Trajectory Strip (y: 168..355) ──
   const stripDim = dimTo(1 - pEnv * 0.38, 0.56);
   const gates: Array<[string, number, number]> = [
-    ['1. Filter · 过滤', 290, pFilt],
-    ['2. Dedup · 去重', 670, pDedup],
-    ['3. Decontam · 去污染', 1075, pClean],
-    ['4. Turn Refine · 回合精炼', 1495, pTurn],
+    ['1. Filter', 290, pFilt],
+    ['2. Dedup', 670, pDedup],
+    ['3. Decontam', 1075, pClean],
+    ['4. Turn Refine', 1495, pTurn],
   ];
   for (let i = 0; i < gates.length; i++) {
     const [lbl, gx, ga] = gates[i];
     const vis = clamp(0.28 * intro + 0.72 * ga) * stripDim;
     ink(g, lbl, gx, 178, 21, vis, i === 3 ? P.gold : P.lightCyan);
-    if (i < 3) g.line([gx + 135, 178, gates[i + 1][1] - 140, 178], P.axis, 1.4, vis * 0.7, true);
+    if (i < 3) g.line([gx + 105, 178, gates[i + 1][1] - 110, 178], P.axis, 1.4, vis * 0.7, true);
   }
 
-  // 10 crisp matte conversation turns T1..T10
+  // 10 crisp matte conversation turns T1..T10 (label anchors T1, T4, T7, T10 for spacious focus)
   const tx0 = 205;
   const tw = 138;
   const tGap = 14;
@@ -248,20 +266,19 @@ export const trajectories: Scene = (g, b) => {
       matte(g, [x, ty, tw, th], P.green, intro * stripDim * pRew, {fillAlpha: 0.86, st: 1.3});
       ink(g, 'T4', x + tw * 0.5, ty + 26, 20, intro * stripDim, P.white);
       ink(g, 'Rewrite', x + tw * 0.5, ty + 52, 18, intro * stripDim * pRew, P.bg, 'center', 'source', 700);
-      if (pRew > 0.05) {
-        ink(g, '改写低质片段', x + tw * 0.5, ty + th + 24, 18, pRew * stripDim, P.green, 'center', 'source');
-      }
     } else if (isMasked) {
       const mAlpha = intro * stripDim * mix(0.82, 0.24, pMask);
       matte(g, [x, ty, tw, th], P.coral, mAlpha, {fillAlpha: 0.65, st: 1.15});
       ink(g, 'T7', x + tw * 0.5, ty + 26, 20, intro * stripDim * mix(1, 0.45, pMask), P.white);
       if (pMask > 0.02) {
         g.line([x + 12, ty + th - 10, x + tw - 12, ty + 10], P.coral, 2.4, pMask * stripDim);
-        ink(g, 'Loss = 0 · 掩码', x + tw * 0.5, ty + th + 24, 18, pMask * stripDim, P.coral, 'center', 'source');
+        ink(g, 'Loss = 0', x + tw * 0.5, ty + th + 24, 18, pMask * stripDim, P.coral, 'center', 'source');
       }
     } else {
       matte(g, [x, ty, tw, th], P.cyan, intro * stripDim * 0.82, {fillAlpha: 0.72, st: 1.15});
-      mono(g, `T${i + 1}`, x + tw * 0.5, ty + th * 0.5 + 1, 20, intro * stripDim, P.white);
+      if (i === 0 || i === 9) {
+        mono(g, `T${i + 1}`, x + tw * 0.5, ty + th * 0.5 + 1, 20, intro * stripDim, P.white);
+      }
     }
   }
 
@@ -274,9 +291,9 @@ export const trajectories: Scene = (g, b) => {
   g.line([envOrigin[0], envOrigin[1], envOrigin[0] - 96, envOrigin[1] + 66], P.gold, 2.4, envA * clamp(0.35 + 0.65 * pOs), true, true);
   g.dot(envOrigin[0], envOrigin[1], 5, P.white, envA);
 
-  ink(g, 'Task · 任务', envOrigin[0], envOrigin[1] - 152, 21, envA * pTask, P.cyan);
+  ink(g, 'Task', envOrigin[0], envOrigin[1] - 152, 21, envA * pTask, P.cyan);
   ink(g, 'File System', envOrigin[0] + 162, envOrigin[1] + 2, 21, envA * pFile, P.green, 'left');
-  ink(g, 'OS · 操作系统', envOrigin[0] - 102, envOrigin[1] + 88, 20, envA * pOs, P.gold);
+  ink(g, 'OS', envOrigin[0] - 102, envOrigin[1] + 88, 20, envA * pOs, P.gold);
 
   // 6 Verticals in clean open 3x2 matte tile grid (NO outer card!)
   const verticals: Array<{name: string; zh: string; cue: string; color: string}> = [
@@ -307,7 +324,7 @@ export const trajectories: Scene = (g, b) => {
     ink(g, v.name, x + vw * 0.5, y + 32, 25, aTile, P.bg, 'center', 'anchor', 700);
     ink(g, v.zh, x + vw * 0.5, y + 64, 20, aTile, P.bg, 'center', 'gloss', 700);
   }
-  ink(g, 'Multi-Hundred-Turn Expert Traces · 数百回合专家长程规划', vx0 + (3 * vw + 2 * vGapX) * 0.5, 648, 21, pExp * 0.94, P.white);
+  ink(g, '数百回合专家长程规划轨迹', vx0 + (3 * vw + 2 * vGapX) * 0.5, 648, 21, pExp * 0.94, P.white);
 
   // ── Bottom Strip: External Harnesses + 5 Explicit Reasoning Efforts (y: 705..825) ──
   const hY = 768;
@@ -320,7 +337,7 @@ export const trajectories: Scene = (g, b) => {
     ['MiniMax Code', 'native'],
   ];
   if (pHarn > 0.01) {
-    ink(g, 'Dozens of Agent Harnesses · 多脚手架覆盖', 190, 722, 20, pHarn * 0.82, P.gloss, 'left', 'gloss');
+    ink(g, 'Agent Harnesses', 190, 722, 20, pHarn * 0.82, P.gloss, 'left', 'gloss');
     const hXs = [190, 385, 510, 680, 755, 938];
     for (let i = 0; i < harnesses.length; i++) {
       const [label, cue] = harnesses[i];
@@ -341,7 +358,7 @@ export const trajectories: Scene = (g, b) => {
       ['xhigh', 74, P.gold],
       ['max', 92, P.orange],
     ];
-    ink(g, '5 Reasoning Efforts · 5 档推理力度', ex0 + 255, 696, 20, pEff * 0.9, P.white);
+    ink(g, '5 Reasoning Efforts', ex0 + 255, 696, 20, pEff * 0.9, P.white);
     for (let i = 0; i < levels.length; i++) {
       const [lbl, bh, c] = levels[i];
       const stepOn = ramp(b.frame, at(b, 'low') + i * 11, 22);
@@ -377,7 +394,7 @@ export const contextExtension: Scene = (g, b) => {
   // Top centered identity floating cleanly on pure black (NO Stage N banned copy!)
   const topEq = `\\text{YaRN}(L)\\;\\text{relative to}\\;${col(P.gold, '24\\text{K Base}')}\\;(\\text{no compounding}) \\quad\\cdot\\quad \\text{Optimizer Reset}`;
   tex(g, topEq, 960, 84, 33, {a: clamp(0.4 * intro + 0.6 * pYarn), color: P.white});
-  ink(g, '始终相对 24K 预训练基线缩放 · 每阶段重置优化器状态', 960, 128, 21, clamp(0.35 * intro + 0.65 * pBase) * 0.88, P.gloss, 'center', 'gloss');
+  ink(g, '始终相对 24K 预训练基线缩放，每阶段重置优化器状态', 960, 128, 21, clamp(0.35 * intro + 0.65 * pBase) * 0.88, P.gloss, 'center', 'gloss');
 
   // ── Upper Apparatus: Context Length Staircase (x: 180..1745, y: 195..530) ──
   const xAxis = 185;
@@ -398,15 +415,15 @@ export const contextExtension: Scene = (g, b) => {
   const s1A = clamp(0.24 * intro + 0.76 * p1);
   matte(g, [475, yFloor - s1H, 380, s1H], P.cyan, s1A, {fillAlpha: 0.82, st: 1.25});
   ink(g, '192K', 665, yFloor - s1H + 42, 34, s1A * p192, P.bg, 'center', 'number', 700);
-  ink(g, '第 1 阶段 · 24K → 192K', 665, yFloor - s1H + 84, 21, s1A * p1, P.bg, 'center', 'anchor', 700);
-  ink(g, 'Long Docs + Traces · 防遗忘', 665, yFloor - s1H + 118, 20, s1A * pNat, P.bg, 'center', 'gloss', 700);
+  ink(g, '24K → 192K', 665, yFloor - s1H + 84, 21, s1A * p1, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Long Docs + Traces', 665, yFloor - s1H + 118, 20, s1A * pNat, P.bg, 'center', 'gloss', 700);
 
   // Phase II: 192K -> 1M + FP4/FP8 QAT + 5-Layer DSpark (x: 910..1295)
   const s2H = 262 * clamp(0.14 * intro + 0.86 * p1m);
   const s2A = clamp(0.2 * intro + 0.8 * p2);
   matte(g, [910, yFloor - s2H, 385, s2H], P.green, s2A, {fillAlpha: 0.82, st: 1.25});
   ink(g, '1M Context', 1102, yFloor - s2H + 46, 34, s2A * p1m, P.bg, 'center', 'number', 700);
-  ink(g, '第 2 阶段 · 1M 长度桶', 1102, yFloor - s2H + 92, 21, s2A * pBuck, P.bg, 'center', 'anchor', 700);
+  ink(g, '1M 长度桶', 1102, yFloor - s2H + 92, 21, s2A * pBuck, P.bg, 'center', 'anchor', 700);
   ink(g, 'FP4 / FP8 QAT', 1102, yFloor - s2H + 134, 22, s2A * pQat, P.bg, 'center', 'anchor', 700);
   ink(g, '5-Layer DSpark', 1102, yFloor - s2H + 170, 22, s2A * pDraft, P.bg, 'center', 'anchor', 700);
 
@@ -415,28 +432,29 @@ export const contextExtension: Scene = (g, b) => {
   const s3A = clamp(0.2 * intro + 0.8 * p3);
   matte(g, [1350, yFloor - s3H, 385, s3H], P.gold, s3A, {fillAlpha: 0.86, st: 1.3});
   ink(g, '1M ChatML SFT', 1542, yFloor - s3H + 46, 30, s3A * pSft, P.bg, 'center', 'anchor', 700);
-  ink(g, '第 3 阶段 · 轨迹主导微调', 1542, yFloor - s3H + 92, 21, s3A * pSft, P.bg, 'center', 'gloss', 700);
+  ink(g, '轨迹主导微调', 1542, yFloor - s3H + 92, 21, s3A * pSft, P.bg, 'center', 'gloss', 700);
   ink(g, 'Cold-Start Policy', 1542, yFloor - s3H + 140, 23, s3A * pCold, P.bg, 'center', 'anchor', 700);
   ink(g, '后训练冷启动策略就位', 1542, yFloor - s3H + 174, 20, s3A * pCold, P.bg, 'center', 'gloss', 700);
 
-  // Non-Compounding YaRN Arcs BOTH anchored at 24K Base (312, 444)!
+  // Non-Compounding YaRN Arcs BOTH anchored at 24K Base (312, 441)!
   const arc1 = bezPts([312, yFloor - baseH - 6], [360, 290], [520, 285], [625, yFloor - 166 - 10], 30);
   const arc2 = bezPts([312, yFloor - baseH - 6], [340, 175], [870, 165], [1075, yFloor - 262 - 10], 36);
   if (pYarn > 0.01) {
     const a1Prog = clamp(pYarn * 0.55 + p192 * 0.45);
     g.path(trace(arc1, a1Prog), P.gold, 2.2, a1Prog * 0.92);
-    ink(g, 'YaRN ×8 (from 24K)', 468, 294, 20, a1Prog * 0.95, P.gold);
+    // Cleanly right of x=448 boundary (20px clearance) and above arc1
+    ink(g, 'YaRN ×8 (from 24K)', 468, 270, 20, a1Prog * 0.95, P.gold, 'left');
   }
   if (p1m > 0.01) {
     g.path(trace(arc2, p1m), P.gold, 2.5, p1m * 0.95);
-    ink(g, 'YaRN ×42 (from 24K · 不叠乘)', 760, 192, 20, p1m, P.gold);
+    ink(g, 'YaRN ×42 (from 24K)', 760, 192, 20, p1m, P.gold);
   }
 
-  // Vertical dashed Optimizer Reset boundaries
+  // Vertical dashed Optimizer Reset boundaries (labels cleanly offset right by 18px)
   if (pReset > 0.01) {
     for (const rx of [448, 882, 1322]) {
       g.line([rx, 245, rx, 752], P.gold, 1.4, pReset * 0.65, false, false, true);
-      ink(g, 'Opt Reset', rx, 544, 18, pReset * 0.85, P.gold, 'center', 'source');
+      ink(g, 'Opt Reset', rx + 18, 544, 18, pReset * 0.88, P.gold, 'left', 'source');
     }
   }
 
@@ -448,24 +466,29 @@ export const contextExtension: Scene = (g, b) => {
   g.line([xAxis, lrBot, 1745, lrBot], P.white, 1.5, intro * 0.85, false, true);
   ink(g, 'LR', xAxis - 16, lrTop + 14, 20, intro * 0.85, P.gloss, 'right');
 
-  // Phase I LR: Linear warmup + linear decay (475..855)
+  // Phase I LR: Linear warmup + linear decay (475..855) + peak coordinate projection drop-line
   const lr1Pts: XY[] = [
     [475, lrBot],
     [535, lrTop + 16],
     [855, lrTop + 82],
   ];
-  g.path(trace(lr1Pts, clamp(0.15 * intro + 0.85 * pLin)), P.cyan, 3.0, clamp(0.25 * intro + 0.75 * pLin), true);
+  const lr1A = clamp(0.25 * intro + 0.75 * pLin);
+  g.line([535, lrTop + 16, 535, lrBot], P.cyan, 1.2, lr1A * pLin * 0.55, false, false, true);
+  g.path(trace(lr1Pts, clamp(0.15 * intro + 0.85 * pLin)), P.cyan, 3.0, lr1A, true);
+  g.dot(535, lrTop + 16, 4.5, P.cyan, lr1A * pLin);
   ink(g, 'Linear Warmup → Decay', 665, lrBot + 26, 20, pLin * 0.92, P.cyan);
 
-  // Phase II LR: Constant hold at Phase I final LR (910..1295)
+  // Phase II LR: Constant hold at Phase I final LR (910..1295) + horizontal continuation projection
   const lr2Pts: XY[] = [
     [910, lrTop + 82],
     [1295, lrTop + 82],
   ];
+  g.line([855, lrTop + 82, 910, lrTop + 82], P.green, 1.3, pRate * 0.65, false, false, true);
   g.path(trace(lr2Pts, pRate), P.green, 3.0, pRate, true);
-  ink(g, 'Constant Final LR · 恒定学习率', 1102, lrBot + 26, 20, pRate * 0.94, P.green);
+  g.dot(910, lrTop + 82, 4.2, P.green, pRate);
+  ink(g, 'Constant Final LR', 1102, lrBot + 26, 20, pRate * 0.94, P.green);
 
-  // Phase III LR: Short warmup + smooth cosine decay (1350..1735)
+  // Phase III LR: Short warmup + smooth cosine decay (1350..1735) + warmup peak projection drop-line
   const lr3Pts: XY[] = [[1350, lrBot], [1395, lrTop + 42]];
   for (let i = 1; i <= 24; i++) {
     const u = i / 24;
@@ -473,9 +496,18 @@ export const contextExtension: Scene = (g, b) => {
     const y = mix(lrTop + 42, lrBot - 6, 0.5 * (1 - Math.cos(Math.PI * u)));
     lr3Pts.push([x, y]);
   }
+  g.line([1395, lrTop + 42, 1395, lrBot], P.gold, 1.2, pCos * 0.55, false, false, true);
   g.path(trace(lr3Pts, pCos), P.gold, 3.0, pCos, true);
+  g.dot(1395, lrTop + 42, 4.5, P.gold, pCos);
   ink(g, 'Short Warmup + Cosine', 1542, lrBot + 26, 20, pCos * 0.95, P.gold);
 
-  // Subtle gold SurroundingRectangle around Cold-Start peak on pCold
-  surround(g, [1344, yFloor - 268, 397, 274], P.gold, pCold * 0.9, 1.6);
+  // Gliding 1.5px gold SurroundingRectangle tracking active phase: 24K -> 192K -> 1M -> 1M ChatML SFT
+  const frameA = clamp(pBase * 0.72 + pCold * 0.28);
+  if (frameA > 0.01) {
+    const gx = mix(mix(mix(199, 469, p1), 904, p2), 1344, p3);
+    const gy = mix(mix(mix(yFloor - baseH - 6, yFloor - 166 - 6, p1), yFloor - 262 - 6, p2), yFloor - 262 - 6, p3);
+    const gw = mix(mix(mix(227, 392, p1), 397, p2), 397, p3);
+    const gh = mix(mix(mix(baseH + 12, 166 + 12, p1), 262 + 12, p2), 262 + 12, p3);
+    surround(g, [gx, gy, gw, gh], P.gold, frameA * 0.92, mix(1.5, 1.75, pCold));
+  }
 };

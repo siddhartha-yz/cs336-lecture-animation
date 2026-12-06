@@ -43,7 +43,7 @@ export function benchmarks(g:Stage, b:Clock) {
   g.camera(mix(1, 1.014, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
 
   // Clean centered concept header floating directly on pure black (zero frame, zero divider bar).
-  ink(g, 'Open-Weight SOTA · 6 项智能体基准全面领先', 960, 86, 30, on(b, 'fig'), P.white);
+  ink(g, '6 项智能体基准全面领先', 960, 86, 30, on(b, 'fig'), P.white);
   // Minimal inline legend swatches directly under concept title.
   matteBar(g, [778, 122, 20, 16], P.coral, sota, {line:P.white, st:1, fillAlpha:.9, main:false});
   ink(g, 'MiniMax-M4', 808, 130, 21, sota, P.white, 'left');
@@ -51,7 +51,7 @@ export function benchmarks(g:Stage, b:Clock) {
   ink(g, 'Open-Weight Peers', 1008, 130, 21, sota, P.gloss, 'left');
 
   // Determine continuous spotlight envelope for each of the 6 groups:
-  // Once 'fc' starts, the currently spoken group stays at 1.0 and neighbors dim to 0.28;
+  // Once 'fc' starts, the currently spoken group stays at 1.0 and neighbors dim cleanly to 0.24;
   // at 'arch', all 6 return smoothly to 1.0 together.
   const anyNamed = on(b, 'fc', 24);
   const cues = BENCHES.map(item => at(b, item.cue));
@@ -61,17 +61,15 @@ export function benchmarks(g:Stage, b:Clock) {
     const startF = cues[idx], nextF = idx < 5 ? cues[idx+1] : at(b, 'arch');
     const enter = on(b, item.cue, 32);
     const activeWin = ramp(f, startF, 22)*(1-ramp(f, nextF-14, 24));
-    const spotlight = mix(1, mix(.28, 1, clamp(activeWin+arch)), anyNamed);
+    const spotlight = mix(1, mix(.24, 1, clamp(activeWin+arch)), anyNamed);
     const groupA = intro*mix(.42, 1, six)*spotlight;
 
-    // Group title floating cleanly above the bars (zero outer box!).
-    ink(g, item.en, cx, baseY-MAX_H-68, 24, groupA, P.white);
-    ink(g, item.zh, cx, baseY-MAX_H-38, 20, groupA, P.gloss);
+    // Single crisp canonical benchmark title floating cleanly above the bars (zero duplicate translation clutter).
+    ink(g, item.en, cx, baseY-MAX_H-60, 24, groupA, P.white);
 
-    // Subtle 1px baseline + faint top reference hairline.
+    // Subtle 1px baseline (no distracting top reference line so rising scores always float in pure black).
     const x0 = cx-148, x1 = cx+148;
     g.line([x0, baseY, x1, baseY], P.axis, 1.4, groupA, false, true);
-    g.line([x0, baseY-MAX_H, x1, baseY-MAX_H], P.axis, 1, .26*groupA, false, false, true);
 
     // 4 crisp matte vertical bars (Bar 0 = MiniMax-M4 solid matte coral; Bars 1..3 = quiet matte blue peers).
     const grow = mix(.18*sota, 1, ramp(f, startF, 42));
@@ -85,10 +83,10 @@ export function benchmarks(g:Stage, b:Clock) {
         line:P.white, st:1.25, fillAlpha:.92, main:true,
       });
     }
-    // Exact published score floating directly above M4 bar, with thin 1.5px gold SurroundingRectangle while spotlighted.
+    // Exact published score floating directly above M4 bar, framed with 1.5px gold SurroundingRectangle while spotlighted.
     const scoreA = enter*spotlight;
     const scoreText = counted(item.score, ramp(f, startF, 42), item.decimals);
-    const scoreY = baseY-m4H-20;
+    const scoreY = baseY-m4H-22;
     if (scoreA > .005) {
       ink(g, scoreText, leftEdge+BAR_W/2, scoreY, 24, scoreA, P.gold, 'center', 'number');
       if (activeWin > .005) {

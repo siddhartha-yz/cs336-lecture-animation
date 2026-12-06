@@ -1,7 +1,7 @@
 // Pure 3B1B matte scenes (Scenes 11–12): AFD Shared-Expert Fusion & Utilization Hitting the Device Power Limit.
 import {
-  P, at, axes, braceH, check, clamp, dimTo, hPath, ink, matte, mix, on, stream, surround, tex,
-  trace, vGg, vRA, type Draw, type XY,
+  P, at, axes, braceH, check, clamp, dimTo, ease, hPath, ink, matte, mix, on, stream, surround,
+  tex, trace, vGg, vRA, type Draw, type XY,
 } from './kit';
 
 // ── 6.11 afd_shared_expert_fusion_int8 ───────────────────────────────────────
@@ -20,7 +20,7 @@ export const sharedExpert:Draw = (g, b) => {
   const runOn = on(b, 'runtime', 42);
 
   // Quiet top concept floating directly on pure black (zero slide header bar).
-  ink(g, 'AFD Net Throughput  ·  Cross-Micro-Batch Fusion & INT8 Combine', 960, 92, 30,
+  ink(g, 'AFD Net Throughput: Micro-Batch Fusion & INT8 Combine', 960, 92, 30,
     Math.max(intro*.5, fusOn), P.white);
 
   // Spotlight balance: upper rendezvous leads early; lower companions join cleanly for stableFrames.
@@ -49,7 +49,7 @@ export const sharedExpert:Draw = (g, b) => {
   const sumX = 1440, sumW = 190;
   const trackH = 62;
 
-  ink(g, 'Remote Routed Path · 远端路由路径', 900, topY-54, 22, remA, P.purple);
+  ink(g, 'Remote Routed Path (远端路由路径)', 900, topY-54, 22, remA, P.purple);
   // Crisp connections from Attention Rank -> Dispatch -> FFN -> Combine -> Next Layer Sum.
   g.line([srcX+mbW+8, 226, dispX-8, topY], P.orange, 2, remA, true);
   matte(g, [dispX, topY-trackH/2, dispW, trackH], P.orange, remA, {fillAlpha:.82, main:true});
@@ -87,20 +87,24 @@ export const sharedExpert:Draw = (g, b) => {
     }
   });
 
-  // Unfused 4 small weight reads morphing smoothly into 1 big fused GEMM!
-  if (fuseT < .99) {
-    const uA = locA*(1-fuseT);
+  // Unfused 4 small weight reads strictly finish fading out >= 10f BEFORE 1 big fused GEMM label enters!
+  const ffnF = at(b, 'ffn');
+  const unfusedOut = clamp(1-(f-ffnF)/16);
+  const fusedIn = ease((f-(ffnF+26))/24);
+  if (unfusedOut > .005) {
+    const uA = locA*unfusedOut;
     for (let i = 0; i < 4; i++) {
       const bx = fusedX+i*92;
       matte(g, [bx, botY-30, 78, 60], P.green, uA, {fillAlpha:.70, main:true});
       ink(g, `W×1`, bx+39, botY, 20, uA, P.bg);
     }
   }
-  if (fuseT > .005) {
-    matte(g, [fusedX, botY-fusedH/2, fusedW, fusedH], P.green, locA*fuseT, {fillAlpha:.88, main:true});
-    surround(g, [fusedX-5, botY-fusedH/2-5, fusedW+10, fusedH+10], P.gold, locA*fuseT, {st:1.8});
-    ink(g, '1 Fused Shared-Expert GEMM', fusedX+fusedW/2, botY-12, 22, locA*fuseT, P.bg, 'center', 'anchor', 700);
-    ink(g, '4 微批合一 · 摊薄权重读取', fusedX+fusedW/2, botY+18, 20, locA*fuseT, P.bg);
+  if (fusedIn > .005) {
+    const fA = locA*fusedIn;
+    matte(g, [fusedX, botY-fusedH/2, fusedW, fusedH], P.green, fA, {fillAlpha:.88, main:true});
+    surround(g, [fusedX-5, botY-fusedH/2-5, fusedW+10, fusedH+10], P.gold, fA, {st:1.5});
+    ink(g, '1 Fused Shared-Expert GEMM', fusedX+fusedW/2, botY-12, 22, fA, P.bg, 'center', 'anchor', 700);
+    ink(g, '4 微批合一  摊薄权重读取', fusedX+fusedW/2, botY+18, 20, fA, P.bg);
   }
   ink(g, 'Local Shared Expert (Waits for Remote Path)', fusedX+fusedW/2, botY+fusedH/2+32, 20, locA, P.green);
 
@@ -124,7 +128,7 @@ export const sharedExpert:Draw = (g, b) => {
     matte(g, [lx+90, ly+50, barW, 28], P.orange, int8On, {fillAlpha:.86, main:true});
 
     braceH(g, lx+90+fullW*.5, lx+90+fullW, ly+86, 1, P.green, halveOn);
-    ink(g, '0.5× Traffic · 通信减半', lx+90+fullW*.75, ly+122, 22, halveOn, P.green, 'center', 'anchor', 700);
+    ink(g, '0.5× Traffic (通信减半)', lx+90+fullW*.75, ly+122, 22, halveOn, P.green, 'center', 'anchor', 700);
   }
 
   // Quiet vertical separator between bottom left & bottom right.
@@ -133,7 +137,7 @@ export const sharedExpert:Draw = (g, b) => {
   // ── LOWER RIGHT: Two-Level Balancing (x=1010..1680, y=610..820) ──
   if (balOn > .005) {
     const rx = 1020, ry = 640, rw = 620;
-    ink(g, 'Two-Level Balancing · 两级均衡', rx, ry-30, 24, balOn, P.white, 'left', 'anchor', 700);
+    ink(g, 'Two-Level Balancing (两级均衡)', rx, ry-30, 24, balOn, P.white, 'left', 'anchor', 700);
 
     // Coarse level: pool ratio R_A : 16g.
     ink(g, 'Coarse Pool Ratio', rx, ry+22, 20, balOn, P.lightCyan, 'left');
@@ -179,13 +183,13 @@ export const powerWall:Draw = (g, b) => {
   const axA = Math.max(intro*.65, stallT);
   axes(g, OX, OY, PW, PH, axA, {gridLines:4});
 
-  ink(g, 'Utilization · 利用率', OX-16, OY-PH-26, 22, axA, P.white, 'left');
-  ink(g, 'Execution Timeline · 运行时间', OX+PW/2, OY+44, 22, axA, P.gloss);
+  ink(g, 'Utilization', OX-16, OY-PH-26, 22, axA, P.white, 'left');
+  ink(g, 'Execution Timeline', OX+PW/2, OY+44, 22, axA, P.gloss);
 
   // Top Compute Roofline (100% dashed white ceiling at y = OY - PH).
   const roofY = OY-PH;
   g.line([OX, roofY, OX+PW, roofY], P.white, 2, .75*Math.max(axA*.45, roofOn), false, true, true);
-  ink(g, 'Compute Roofline · 算力屋顶', OX+PW-12, roofY-24, 22, Math.max(axA*.45, roofOn), P.white, 'right');
+  ink(g, 'Compute Roofline (算力屋顶)', OX+PW-12, roofY-24, 22, Math.max(axA*.45, roofOn), P.white, 'right');
 
   // Coral Device Power Limit (TDP) ceiling cutting across BELOW Compute Roofline!
   const powerFrac = .76;
@@ -232,14 +236,15 @@ export const powerWall:Draw = (g, b) => {
   ];
   stalls.forEach(s => {
     const sx = OX+PW*s.u;
-    const dipA = axA*(1-s.t);
+    // Positioned cleanly ABOVE gridline y=568 (at y=536) and BELOW y=568 (at y=618) with decoupled fades!
+    const dipA = axA*clamp(1-s.t*2.2);
     if (dipA > .01) {
-      ink(g, s.en, sx, OY-124, 20, dipA, s.c);
+      ink(g, s.en, sx, OY-154, 20, dipA, s.c);
     }
-    const doneA = s.t*(1-powOn*.45);
+    const doneA = clamp((s.t-.55)/.35)*(1-powOn*.45);
     if (doneA > .01) {
-      check(g, sx-64, OY-82, 13, P.green, doneA);
-      ink(g, `${s.fix} Cleared`, sx+14, OY-82, 20, doneA, s.c);
+      check(g, sx-64, OY-72, 13, P.green, doneA);
+      ink(g, `${s.fix} Cleared`, sx+14, OY-72, 20, doneA, s.c);
     }
   });
 
@@ -251,7 +256,7 @@ export const powerWall:Draw = (g, b) => {
     // Razor-sharp horizontal coral Device Power Limit ceiling slicing across the canvas!
     const wallX1 = OX+PW*Math.max(barOn, powOn);
     g.line([OX, powerY, wallX1, powerY], P.coral, 4.2, bandA, false, true);
-    ink(g, 'Device Power Limit (TDP) · 芯片功耗墙', OX+PW/2, (roofY+powerY)/2, 28,
+    ink(g, 'Device Power Limit (芯片功耗墙)', OX+PW/2, (roofY+powerY)/2, 28,
       Math.max(barOn*.5, powOn), P.coral, 'center', 'anchor', 700);
     ink(g, 'Blocked Before Compute Roofline', OX+PW-12, powerY+30, 20, powOn, P.coral, 'right');
   }

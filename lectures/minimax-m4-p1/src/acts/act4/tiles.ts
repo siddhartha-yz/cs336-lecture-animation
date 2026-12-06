@@ -17,12 +17,12 @@ export function gatherTile(g:Stage, b:Clock) {
   const seq = clamp(f/18);
   const pick = (i:number) => { const k = SEL.indexOf(i); return k < 0 ? 0 : ramp(f, at(b, 'tiny')+14*k, 24); };
   intervals(g, [SX, SY, SW, SH], N, seq, {baseColor:P.blue, hiColor:P.cyan, base:.18, lit:pick});
-  ink(g, '1M-Token Context · 百万词元上下文', SX, 112, 24, seq, P.white, 'left');
-  ink(g, '16-Token Logical Blocks · 逻辑块', SX+SW, 112, 24, on(b, 'tiny', 30), P.cyan, 'right');
+  ink(g, '1M-Token Context', SX, 112, 24, seq, P.white, 'left');
+  ink(g, '16-Token Logical Blocks', SX+SW, 112, 24, on(b, 'tiny', 30), P.cyan, 'right');
 
   const fine = on(b, 'finer', 30);
   tex(g, '8\\times', SX, 242, 34, {align:'left', a:fine, write:on(b, 'finer', 36), color:P.cyan});
-  ink(g, 'Finer Selection · 更细粒度选择', SX+texW('8\\times', 34)+18, 242, 24, fine, P.cyan, 'left');
+  ink(g, '更细粒度选择', SX+texW('8\\times', 34)+18, 242, 24, fine, P.cyan, 'left');
 
   // Centered systems principle floating cleanly on black before the gather ribbons sweep in.
   const principleA = on(b, 'decouple', 34)*off(b, 'gather', 38);
@@ -33,15 +33,15 @@ export function gatherTile(g:Stage, b:Clock) {
   const ghost = on(b, 'compute', 30), big = on(b, 'large', 40);
   g.rect([TX, TY, TW, 8*RH], P.green, 1.8, ghost*(1-big)*.55, true, true);
   g.rect([TX, TY, TW, 8*RH], P.green, 2, ghost*big, true, false);
-  for (let c = 1; c < 16; c++) g.line([TX+c*TW/16, TY, TX+c*TW/16, TY+8*RH], P.axis, 1, .26*ghost);
+  for (let c = 1; c < 16; c++) g.line([TX+c*TW/16, TY, TX+c*TW/16, TY+8*RH], P.axis, 1, .20*ghost);
   ink(g, 'Large MMA Compute Tile', TX-24, TY+120, 24, big, P.green, 'right');
-  ink(g, '大计算瓦片 · Tensor Cores', TX-24, TY+156, 22, big, P.gloss, 'right');
-  ink(g, 'Saturate Peak · 跑满吞吐', TX+TW+24, TY+130, 24, on(b, 'saturate', 30), P.gloss, 'left');
+  ink(g, 'Tensor Cores 大计算瓦片', TX-24, TY+156, 22, big, P.gloss, 'right');
+  ink(g, '跑满吞吐', TX+TW+24, TY+130, 24, on(b, 'saturate', 30), P.gloss, 'left');
 
   // Sparse Gather: delicate matte gold funnel + thin white S-curves; each logical block flies down and fills one row!
   const fn = on(b, 'gather', 48);
   g.zoomRibbon([SX, SX+SW, SY+SH], [TX, TX+TW, TY], P.gold, {line:P.gold, st:1.25, a:.5*fn, fillAlpha:.05, t:fn});
-  ink(g, 'Sparse Gather · 稀疏聚合', TX+TW+24, TY+38, 26, fn, P.gold, 'left');
+  ink(g, 'Sparse Gather', TX+TW+24, TY+38, 26, fn, P.gold, 'left');
   ink(g, 'Q-outer Traversal', TX+TW+24, TY+80, 22, on(b, 'qouter', 30)*fn, P.cyan, 'left');
 
   SEL.forEach((s, i) => {
@@ -62,7 +62,7 @@ export function gatherTile(g:Stage, b:Clock) {
   surround(g, [TX-6, TY-6, TW+12, 8*RH+12], P.gold, full, 1.8, true);
   const win = on(b, 'full', 30);
   check(g, TX+TW+38, TY+210, 24, P.green, win);
-  ink(g, 'Full Utilization · 满载', TX+TW+66, TY+210, 26, win, P.green, 'left');
+  ink(g, 'Full Utilization', TX+TW+66, TY+210, 26, win, P.green, 'left');
 }
 
 // ── 4.8: 16 × 256 × 1 B = 4,096 B = 4 KiB Geometric Tetris Lock ─────────────
@@ -114,12 +114,12 @@ export function pageFit(g:Stage, b:Clock) {
   // Clean Manim curly braces annotating the slab dimensions before drop.
   braceV(g, KX-14, KY, KY+KH, -1, P.purple, ann*on(b, 'tok16', 28), 14, 1.6);
   tex(g, `${vB} = 16`, KX-38, KY+86, 30, {align:'right', a:ann*on(b, 'tok16', 16), write:on(b, 'tok16', 34)});
-  ink(g, '词元 · Tokens', KX-38, KY+128, 22, ann*on(b, 'tok16', 28), P.gloss, 'right');
+  ink(g, 'Tokens', KX-38, KY+128, 22, ann*on(b, 'tok16', 28), P.gloss, 'right');
 
   braceH(g, KX, KX+KW, KY-12, -1, P.green, ann*dims, 14, 1.6);
   tex(g, `${vDh} = 256`, 960, KY-56, 30, {a:ann*on(b, 'dim256', 16), write:on(b, 'dim256', 34)});
 
-  ink(g, '1 B · 8-bit KV', KX+KW+24, KY+84, 26, ann*on(b, 'byte1', 28), P.gold, 'left');
+  ink(g, '8-bit KV (1 B)', KX+KW+24, KY+84, 26, ann*on(b, 'byte1', 28), P.gold, 'left');
   ink(g, '每元素 1 字节', KX+KW+24, KY+124, 22, ann*on(b, 'eightbit', 28), P.gloss, 'left');
 
   // Target NVMe 4 KiB SSD Page slot (exact 1024×208px match!) + byte-address ruler ticks underneath.
@@ -141,27 +141,27 @@ export function pageFit(g:Stage, b:Clock) {
 
   check(g, KX+KW+36, PY+44, 22, P.green, click);
   ink(g, '1:1 Exact Fit', KX+KW+62, PY+44, 26, click, P.green, 'left');
-  ink(g, '严丝合缝 · 单页整读', KX+KW+24, PY+86, 22, click, P.green, 'left');
+  ink(g, '单页整读', KX+KW+24, PY+86, 22, click, P.green, 'left');
 
   // Minimalist Read Amplification gauge (smooth dual-layer alpha cross-fade from coral → green, ZERO threshold ternary!).
   const m = on(b, 'eliminating', 30), done = ramp(f, at(b, 'amplification'), 85), v = 1-done;
   const GX = 1500, GW = 284, GY = 744;
-  ink(g, 'Read Amplification · 读放大', GX, GY-26, 20, m, P.gloss, 'left');
+  ink(g, 'Read Amplification', GX, GY-26, 20, m, P.gloss, 'left');
   g.rect([GX, GY, GW, 20], P.axis, 1.4, m);
   if (v > .005) matte(g, [GX+1, GY+1, (GW-2)*v, 18], P.coral, m*clamp(v*12), {fillAlpha:.86, line:P.white, st:.8, main:false});
   const dx = GX+GW*v;
   g.dot(dx, GY+10, 7.5, P.gold, m*(1-done), true);
   g.dot(dx, GY+10, 7.5, P.green, m*done, true);
   g.dot(dx, GY+10, 3, P.white, m);
-  ink(g, '1.0× · Zero Waste', GX+GW, GY+48, 24, on(b, 'amplification', 30)*ramp(f, at(b, 'amplification')+50, 30), P.green, 'right');
+  ink(g, '1.0× Zero Waste', GX+GW, GY+48, 24, on(b, 'amplification', 30)*ramp(f, at(b, 'amplification')+50, 30), P.green, 'right');
 
-  ink(g, 'HBM & Offloaded SSD · 显存与外置 SSD 同样对齐', 960, 862, 22, on(b, 'hbm', 30), P.gloss);
+  ink(g, '显存与外置 SSD 同样对齐', 960, 862, 22, on(b, 'hbm', 30), P.gloss);
 }
 
 // ── 4.9: 65,536 Blocks = 2¹⁶ & 32-Bit Order-Preserving Packed Keys ──────────
 const ID = 41225; // 0b1010000100001001: one candidate block among 65,536.
 const SCORE = 0xBA80; // order-preserving 16-bit encoding of a positive FP16 score.
-const bits = (v:number) => Array.from({length:16}, (_, i) => (v >> (15-i)) & 1);
+const nibbles = (v:number) => Array.from({length:4}, (_, i) => ((v >> (12-4*i)) & 0xF).toString(2).padStart(4, '0'));
 const fmt5 = (v:number) => v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 export function packedKeys(g:Stage, b:Clock) {
@@ -169,8 +169,8 @@ export function packedKeys(g:Stage, b:Clock) {
 
   // Top floating concept → cleanly yields to exact 1,048,576 / 16 = 65,536 = 2¹⁶ division (no slide header!).
   const pre = off(b, 'dividing', 30);
-  ink(g, '4× Key Compression · 索引键压缩', 960, 82, 28, on(b, 'compression', 30)*pre, P.gloss);
-  ink(g, 'TopK Still Ranks Every Block · 仍需全量排序', 960, 126, 26, on(b, 'topk', 30)*pre, P.coral);
+  ink(g, '4× Key Compression', 960, 82, 28, on(b, 'compression', 30)*pre, P.gloss);
+  ink(g, 'TopK 仍需全量排序', 960, 126, 26, on(b, 'topk', 30)*pre, P.coral);
 
   const parts = [
     {l:'\\frac{1{,}048{,}576}{16}', cue:'dividing'},
@@ -184,7 +184,7 @@ export function packedKeys(g:Stage, b:Clock) {
     ex += ws[i]+16;
   });
 
-  // 1M-token context strip zooming cleanly into 16 labeled 16-token candidate blocks.
+  // 1M-token context strip zooming cleanly into 16 candidate 16-token blocks (clean sparse ID labels).
   intervals(g, [180, 186, 1560, 34], 32, top, {baseColor:P.blue, hiColor:P.cyan, base:.24});
   mono(g, '0', 180, 242, 20, top, P.gloss, 'left');
   ink(g, '1,048,576 Tokens', 1740, 242, 20, top, P.gloss, 'right');
@@ -194,38 +194,43 @@ export function packedKeys(g:Stage, b:Clock) {
   intervals(g, [180, 294, 1560, 38], 16, zm, {
     baseColor:P.blue, hiColor:P.gold, base:.22, lit:i => i === HI ? fitA : 0,
   });
-  for (let i = 0; i < 16; i++) {
+  for (const i of [0, 5, 10, HI, 12, 15]) {
     const isHi = i === HI;
-    const cellA = zm*(isHi ? 1 : mix(.75, .28, fitA));
+    const cellA = zm*(isHi ? 1 : mix(.75, .32, fitA));
     mono(g, fmt5(ID-HI+i), 180+97.5*(i+.5), 313, 20, cellA, isHi ? P.bg : P.gloss);
   }
-  ink(g, '65,536 Candidate Blocks · 候选块', 960, 366, 24, on(b, 'k65536', 30), P.gold);
+  ink(g, '65,536 Candidate Blocks', 960, 366, 24, on(b, 'k65536', 30), P.gold);
 
-  // 32-Bit Native Key: 16-bit order-preserving FP16 score (gold) + 16-bit block ID (cyan) with crisp curly braces.
-  const KX0 = 360, CW = 37.5, KY0 = 492, KH = 52;
+  // 32-Bit Native Key: 4×4-bit FP16 score nibbles (gold) + 4×4-bit block ID nibbles (cyan) with crisp bit ticks.
+  const KX0 = 360, NW = 150, KY0 = 492, KH = 52;
   const shell = top*mix(.28, 1, on(b, 'k65536', 30)), lo = on(b, 'fits', 36), hi = on(b, 'fp16', 36);
   g.zoomRibbon([180+97.5*HI, 180+97.5*(HI+1), 332], [960, 1560, KY0], P.cyan,
     {line:P.cyan, st:1.1, a:.48*lo*off(b, 'key32', 36), fillAlpha:.1, t:ramp(f, at(b, 'fits'), 48)});
 
-  g.rect([KX0, KY0, 32*CW, KH], P.white, 1.2, .45*shell, true);
-  for (let i = 1; i < 32; i++) g.line([KX0+CW*i, KY0, KX0+CW*i, KY0+KH], P.white, .8, .28*shell);
-
-  const sb = bits(SCORE), ib = bits(ID);
-  for (let i = 0; i < 16; i++) {
-    const ah = hi*ramp(f, at(b, 'fp16')+3*i, 16), al = lo*ramp(f, at(b, 'fits')+3*i, 16);
-    matte(g, [KX0+CW*i+1, KY0+1, CW-2, KH-2], P.gold, ah, {fillAlpha:.88, line:P.white, st:.8, main:false});
-    mono(g, String(sb[i]), KX0+CW*(i+.5), KY0+KH/2, 22, ah, P.bg);
-    matte(g, [KX0+CW*(16+i)+1, KY0+1, CW-2, KH-2], P.cyan, al, {fillAlpha:.88, line:P.white, st:.8, main:false});
-    mono(g, String(ib[i]), KX0+CW*(16.5+i), KY0+KH/2, 22, al, P.bg);
+  g.rect([KX0, KY0, 8*NW, KH], P.white, 1.2, .45*shell, true);
+  for (let i = 1; i < 8; i++) g.line([KX0+NW*i, KY0, KX0+NW*i, KY0+KH], P.white, i === 4 ? 1.8 : .9, .38*shell);
+  // Subtle 7px inner bit-boundary ticks along bottom of register showing all 32 individual bits cleanly.
+  for (let i = 1; i < 32; i++) {
+    if (i%4 === 0) continue;
+    g.line([KX0+37.5*i, KY0+KH-7, KX0+37.5*i, KY0+KH], P.white, .8, .35*shell);
   }
-  braceH(g, KX0, KX0+16*CW, KY0-10, -1, P.gold, on(b, 'order', 30), 12, 1.5);
-  ink(g, '16-bit FP16 Score · 保序分数', KX0+8*CW, KY0-44, 22, on(b, 'order', 30), P.gold);
-  braceH(g, KX0+16*CW, KX0+32*CW, KY0-10, -1, P.cyan, lo, 12, 1.5);
-  ink(g, '16-bit Block ID (0..65,535) · 块号', KX0+24*CW, KY0-44, 22, lo, P.cyan);
+
+  const sn = nibbles(SCORE), ibn = nibbles(ID);
+  for (let i = 0; i < 4; i++) {
+    const ah = hi*ramp(f, at(b, 'fp16')+9*i, 20), al = lo*ramp(f, at(b, 'fits')+9*i, 20);
+    matte(g, [KX0+NW*i+1, KY0+1, NW-2, KH-2], P.gold, ah, {fillAlpha:.88, line:P.white, st:.9, main:false});
+    mono(g, sn[i], KX0+NW*(i+.5), KY0+KH/2-2, 24, ah, P.bg);
+    matte(g, [KX0+NW*(4+i)+1, KY0+1, NW-2, KH-2], P.cyan, al, {fillAlpha:.88, line:P.white, st:.9, main:false});
+    mono(g, ibn[i], KX0+NW*(4.5+i), KY0+KH/2-2, 24, al, P.bg);
+  }
+  braceH(g, KX0, KX0+4*NW, KY0-10, -1, P.gold, on(b, 'order', 30), 12, 1.5);
+  ink(g, '16-bit FP16 Score', KX0+2*NW, KY0-44, 22, on(b, 'order', 30), P.gold);
+  braceH(g, KX0+4*NW, KX0+8*NW, KY0-10, -1, P.cyan, lo, 12, 1.5);
+  ink(g, '16-bit Block ID (0..65,535)', KX0+6*NW, KY0-44, 22, lo, P.cyan);
 
   const k32 = on(b, 'key32', 30);
-  surround(g, [KX0-6, KY0-6, 32*CW+12, KH+12], P.white, k32, 1.8, true);
-  ink(g, '32-bit Native Key · 32 位原生键', 960, 578, 24, k32, P.white);
+  surround(g, [KX0-6, KY0-6, 8*NW+12, KH+12], P.white, k32, 1.8, true);
+  ink(g, '32-bit Native Key', 960, 578, 24, k32, P.white);
 
   // Native 32-bit GPU subgroup reduction tree (spotlight dimming on winning branch, zero glow, zero threshold ternaries).
   const tr = on(b, 'letting', 38);
@@ -250,7 +255,7 @@ export function packedKeys(g:Stage, b:Clock) {
         }
       }
     });
-    ink(g, '32-bit Compare · 子组归约', 640, 842, 22, on(b, 'subgroup', 30)*tr, P.gloss, 'right');
-    ink(g, 'TopK · Scores + IDs', 1280, 842, 24, sortA, P.gold, 'left');
+    ink(g, '32-bit 子组归约', 640, 842, 22, on(b, 'subgroup', 30)*tr, P.gloss, 'right');
+    ink(g, 'TopK (Scores + IDs)', 1280, 842, 24, sortA, P.gold, 'left');
   }
 }

@@ -36,30 +36,30 @@ export function myth(g:Stage, b:Clock) {
     baseColor:P.blue, hiColor:P.cyan, base:.16, lit:i => i === 12 ? 1 : 1-prune,
   });
 
-  // Main 2D Roofline plot (crisp white axes, quiet P.axis horizontal gridlines, flat matte slope & plateau).
+  // Main 2D Roofline plot (crisp white axes, whisper-quiet P.axis horizontal gridlines, flat matte slope & plateau).
   const ax = clamp(f/24)*mix(.45, 1, ramp(f, 444, 48));
   const slope = ramp(f, 680, 75), roof = ramp(f, 762, 75);
-  for (let k = 1; k <= 4; k++) {
+  for (let k = 1; k <= 3; k++) {
     const gy = mix(RFLOOR, RTOP, k/4);
-    g.line([RX0, gy, RX1, gy], P.axis, 1, .26*ax);
+    g.line([RX0, gy, RX1, gy], P.axis, 1, .18*ax);
   }
   g.line([RX0, RFLOOR, RX1+18, RFLOOR], P.white, 2, ax, true, true);
   g.line([RX0, RFLOOR, RX0, 276], P.white, 2, ax, true, true);
-  ink(g, 'Achieved TFLOP/s · 实测吞吐', RX0, 254, 22, ax, P.gloss, 'left');
-  ink(g, 'Arithmetic Intensity · 算术强度 (FLOPs/Byte)', (RX0+RX1)/2, 828, 22, ax, P.gloss);
+  ink(g, 'Achieved TFLOP/s', RX0, 254, 22, ax, P.gloss, 'left');
+  ink(g, 'Arithmetic Intensity (FLOPs/Byte)', (RX0+RX1)/2, 828, 22, ax, P.gloss);
 
   g.poly([[RX0, RFLOOR], [RX0, RLOW], [rX(RU), RTOP], [rX(RU), RFLOOR]], {fill:P.coral, a:slope, fillAlpha:.10, main:true});
   g.poly([[rX(RU), RFLOOR], [rX(RU), RTOP], [RX1, RTOP], [RX1, RFLOOR]], {fill:P.green, a:roof, fillAlpha:.08, main:true});
   g.path(trace(roofPts(0, RU, 10), slope), P.coral, 4, slope > 0 ? 1 : 0, true);
   g.path(trace(roofPts(RU, 1, 10), roof), P.green, 4, roof > 0 ? 1 : 0, true);
   g.line([rX(RU), RTOP, rX(RU), RFLOOR], P.axis, 1.4, .55*roof, false, false, true);
-  ink(g, 'Memory-Bound · 内存受限', RX0+220, 744, 24, ramp(f, 762, 30), P.coral, 'left');
-  ink(g, 'Compute Roof · 算力平台', RX1, 308, 24, ramp(f, 816, 30)*(1-ramp(f, 1494, 30)), P.green, 'right');
+  ink(g, 'Memory-Bound', RX0+22, 308, 24, ramp(f, 762, 30), P.coral, 'left');
+  ink(g, 'Compute Roof', RX1, 308, 24, ramp(f, 816, 30)*(1-ramp(f, 1494, 30)), P.green, 'right');
 
   // Dense reference point resting calmly on the green compute roof.
   const dense = ramp(f, 648, 30);
   g.dot(rX(.82), RTOP, 8.5, P.white, dense, true);
-  ink(g, 'Dense · 稠密', rX(.82), 382, 22, dense*(1-ramp(f, 1494, 30)), P.white);
+  ink(g, 'Dense', rX(.82)-18, RTOP-28, 22, dense*(1-ramp(f, 1494, 30)), P.white, 'right');
 
   // Sparse point drops physically down the slope (weak KV reuse), then climbs back step by step with the 4 knobs.
   const fall = ramp(f, 888, 220);
@@ -70,14 +70,18 @@ export function myth(g:Stage, b:Clock) {
   if (sp > 0) {
     g.path(roofPts(Math.min(u, .82), .82, 30), P.coral, 2, .5*sp*(1-healed), false, true);
     if (sy > RTOP+26) g.line([sx, RTOP+8, sx, sy-16], P.gold, 2.2, sp*(1-healed), true, false, true);
+    // Crisp 3B1B dashed coordinate projection lines onto both axes (strictly clear of labels).
+    g.line([sx, sy+14, sx, RFLOOR], P.axis, 1.3, .55*sp, false, false, true);
+    if (sy > RTOP+12) g.line([RX0, sy, sx-14, sy], P.axis, 1.2, .42*sp*(1-healed), false, false, true);
     g.dot(sx, sy, 11, P.coral, sp*(1-healed), true);
     g.dot(sx, sy, 11, P.green, sp*healed, true);
     g.dot(sx, sy, 4, P.white, sp);
-    ink(g, 'Sparse · 稀疏', sx+20, sy+34, 24, sp*clamp((.52-u)/.08)*clamp(1-4*healed), P.coral, 'left');
-    ink(g, 'MSA2', sx+20, sy+34, 24, sp*clamp(4*healed-1), P.green, 'left');
+    // Offset labels cleanly into pure open black space (never touching drop-lines or ridge line).
+    ink(g, 'Sparse', sx-20, sy-26, 24, sp*clamp((.50-u)/.08)*clamp(1-4*healed), P.coral, 'right');
+    ink(g, 'MSA2', sx, RTOP-32, 24, sp*clamp((u-.62)/.06)*clamp(4*healed-1), P.green, 'center');
   }
-  ink(g, 'Low KV Reuse → Low Intensity · 复用不足拖垮算术强度', (RX0+RX1)/2, 254, 22,
-    ramp(f, 960, 30)*(1-ramp(f, 1494, 30)), P.gold);
+  ink(g, 'Low KV Reuse → Low Intensity', RX1, 254, 22,
+    ramp(f, 960, 30)*(1-ramp(f, 1494, 30)), P.gold, 'right');
 
   // Right side Phase 1: Clean matte MMA Tile showing wasted padding & causal mask.
   const ins = ramp(f, 1230, 36)*(1-ramp(f, 1494, 36));
@@ -85,7 +89,7 @@ export function myth(g:Stage, b:Clock) {
     const TX = 1300, TY = 330, TW = 270, rows = 8, rh = 34;
     g.bezier([sx+16, sy-4], [sx+220, sy-140], [TX-180, TY+260], [TX-8, TY+136], P.lightCyan,
       {st:1.6, a:.65*ins, t:ramp(f, 1230, 42), dashed:true, arrow:true});
-    ink(g, 'MMA Tile · 矩阵瓦片', TX+TW/2, 296, 24, ins, P.white);
+    ink(g, 'MMA Tile', TX+TW/2, 296, 24, ins, P.white);
     g.rect([TX, TY, TW, rows*rh], P.white, 1.5, ins, true);
     const padA = ramp(f, 1314, 26);
     for (let r = 0; r < rows; r++) {
@@ -95,25 +99,25 @@ export function myth(g:Stage, b:Clock) {
     }
     const maskA = ramp(f, 1362, 30)*ins;
     g.poly([[TX+TW*.36, TY], [TX+TW, TY], [TX+TW, TY+rows*rh*.64]], {fill:P.purple, a:maskA, fillAlpha:.34, line:P.purple, st:1.5});
-    ink(g, 'Mask · 掩码', TX+TW+18, TY+48, 22, maskA, P.purple, 'left');
-    ink(g, 'Padding · 填充', TX+TW+18, TY+196, 22, ins*padA, P.coral, 'left');
+    ink(g, 'Mask', TX+TW+18, TY+48, 22, maskA, P.purple, 'left');
+    ink(g, 'Padding', TX+TW+18, TY+196, 22, ins*padA, P.coral, 'left');
     const gain = mix(1, .12, ramp(f, 1416, 65));
     matte(g, [TX, 656, TW*gain, 24], P.green, ins, {fillAlpha:.85, line:P.white, st:1});
     g.rect([TX, 656, TW, 24], P.axis, 1.2, ins);
-    ink(g, 'Sparse Gain · 稀疏红利', TX+TW/2, 706, 22, ins, P.gloss);
+    ink(g, '稀疏红利', TX+TW/2, 706, 22, ins, P.gloss);
   }
 
   // Right side Phase 2: MSA2 calibrates 4 minimalist matte hardware knobs in sequence.
   const kn = ramp(f, 1510, 36);
   if (kn > .002) {
-    ink(g, 'MSA2 · 4 Hardware Knobs', 1530, 296, 24, kn*mix(.55, 1, ramp(f, 1620, 30)), P.white);
+    ink(g, 'MSA2 4 Hardware Knobs', 1530, 296, 24, kn*mix(.55, 1, ramp(f, 1620, 30)), P.white);
     const labels = [
       () => tex(g, `${vG} = H_{q}/H_{kv}`, 1384, 374-14, 30, {a:kn, align:'left', write:on(b, 'ratio', 42)}),
       () => tex(g, `${vDh}`, 1384, 486-14, 34, {a:kn, align:'left', write:on(b, 'head', 42)}),
-      () => ink(g, 'Shared-KV · Q-outer', 1384, 598-14, 28, kn*on(b, 'shared', 28), P.cyan, 'left'),
+      () => ink(g, 'Shared-KV / Q-outer', 1384, 598-14, 28, kn*on(b, 'shared', 28), P.cyan, 'left'),
       () => tex(g, `${vB}`, 1384, 710-14, 34, {a:kn, align:'left', write:on(b, 'block', 42)}),
     ];
-    const gloss = ['Q/KV 头比 · Head Ratio', '头维度 · Head Dimension', '反向遍历 · Traversal', 'KV 块大小 · Block Size'];
+    const gloss = ['Q/KV 头比', '头维度', '反向遍历', 'KV 块大小'];
     KNOBS.forEach(({cue, color}, i) => {
       const y = 374+112*i, t = on(b, cue, 46);
       dial(g, 1330, y, 22, t, color, kn, t);
@@ -136,8 +140,10 @@ export function intensity(g:Stage, b:Clock) {
   // Left half: crisp floating blackboard algebra on pure #000000 (zero boxes, zero cards).
   const L = 118;
   const rA = on(b, 'ratio', 20);
-  tex(g, `${vG} = \\frac{H_{q}}{H_{kv}}`, L, 146, 48, {align:'left', a:rA, write:on(b, 'ratio', 48)});
-  ink(g, 'Q/KV 头比 · Head Ratio', L+texW(`${vG} = \\frac{H_{q}}{H_{kv}}`, 48)+26, 146, 24, on(b, 'ratio', 30), P.gloss, 'left');
+  const gDef = `${vG} = \\frac{H_{q}}{H_{kv}}`, gW = texW(gDef, 48);
+  tex(g, gDef, L, 146, 48, {align:'left', a:rA, write:on(b, 'ratio', 48)});
+  surround(g, [L-12, 92, gW+24, 108], P.gold, on(b, 'ratio', 36)*(1-on(b, 'eq11', 28)), 1.5);
+  ink(g, 'Q/KV 头比', L+gW+26, 146, 24, on(b, 'ratio', 30), P.gloss, 'left');
 
   // Compact symbol definitions.
   tex(g, 'N', L, 244, 34, {align:'left', a:on(b, 'seq', 16), write:on(b, 'seq', 30)});
@@ -148,7 +154,11 @@ export function intensity(g:Stage, b:Clock) {
   ink(g, '键/值维度', 536+texW(vD, 34)+16, 244, 22, on(b, 'dims', 24), P.gloss, 'left');
 
   // Quiet vertical Manim brace tying Eq 11 & Eq 12 together.
-  const e11 = on(b, 'eq11', 16), e12 = on(b, 'eq12', 16), dom = on(b, 'dominate', 36);
+  const e11 = on(b, 'eq11', 16), e12 = on(b, 'eq12', 16);
+  const domF = at(b, 'dominate');
+  // Strictly complete old formula fade-out >= 8f BEFORE new formula fades in (zero dual-equation overlap).
+  const domOut = 1-ramp(f, domF, 12);
+  const domIn = ramp(f, domF+20, 16);
   braceV(g, L-26, 332, 536, -1, P.axis, base*mix(.35, .85, e11), 14, 1.5, true);
 
   ink(g, 'Eq 11', L, 326, 18, e11*.65, P.gloss, 'left', 'source');
@@ -159,23 +169,23 @@ export function intensity(g:Stage, b:Clock) {
 
   ink(g, 'Eq 12', L, 456, 18, e12*.65, P.gloss, 'left', 'source');
   tex(g, `${vIO} = H_{q}N(s_{Q}+s_{O}) + H_{kv}\\,N\\,k\\,${vB}\\,${vS}`, L, 512, 36,
-    {align:'left', a:e12*(1-dom), write:on(b, 'eq12', 48)});
+    {align:'left', a:e12*domOut, write:on(b, 'eq12', 48)});
   tex(g, `${vIO} \\approx \\textcolor{${P.axis}}{H_{q}N(s_{Q}+s_{O})} + H_{kv}\\,N\\,k\\,${vB}\\,${vS}`, L, 512, 36,
-    {align:'left', a:e12*dom});
-  ink(g, 'Query Heads Pack Along Rows · 查询头沿行打包复用 KV', L, 566, 20, on(b, 'rows', 30), P.gloss, 'left');
+    {align:'left', a:e12*domIn});
+  ink(g, '查询头沿行打包复用 KV', L, 566, 20, on(b, 'rows', 30), P.gloss, 'left');
 
   // Cancellation → clean hero arithmetic intensity framed by a thin gold SurroundingRectangle.
   const res = on(b, 'simplify', 16), resLit = on(b, 'result', 30);
   const heroTex = `\\frac{${vF}}{${vIO}} \\approx \\frac{2\\,${vG}\\,${vD}}{${vS}}`;
   const heroW = texW(heroTex, 52);
   tex(g, heroTex, L+16, 686, 52, {align:'left', a:res, write:on(b, 'simplify', 56)});
-  surround(g, [L-4, 618, heroW+40, 134], P.gold, resLit, 1.6, true);
-  ink(g, 'Arithmetic Intensity · 算术强度', L+16, 786, 22, resLit, P.gold, 'left');
+  surround(g, [L-4, 618, heroW+40, 134], P.gold, resLit, 1.5, true);
+  ink(g, '算术强度', L+16, 786, 22, resLit, P.gold, 'left');
 
   // Right upper: Living 2D Roofline where arithmetic intensity slides up the ramp as G scales 1 → 16 → 128.
-  for (let k = 1; k <= 3; k++) {
+  for (let k = 1; k <= 2; k++) {
     const gy = mix(R2BOT, R2TOP, k/3);
-    g.line([R2X0, gy, R2X1, gy], P.axis, 1, .24*base);
+    g.line([R2X0, gy, R2X1, gy], P.axis, 1, .18*base);
   }
   g.line([R2X0, R2BOT, R2X1+16, R2BOT], P.white, 1.8, base, true, true);
   g.line([R2X0, R2BOT, R2X0, R2TOP-36], P.white, 1.8, base, true, true);
@@ -186,7 +196,7 @@ export function intensity(g:Stage, b:Clock) {
   g.path(roof2Pts(0, R2U, 10), P.coral, 3.5, base, true);
   g.path(roof2Pts(R2U, 1, 10), P.green, 3.5, base, true);
   g.line([r2X(R2U), R2TOP, r2X(R2U), R2BOT], P.axis, 1.2, .5*base, false, false, true);
-  ink(g, 'Ridge', r2X(R2U), R2TOP-24, 20, base*.75, P.gloss);
+  ink(g, 'Ridge', r2X(R2U), R2TOP-66, 20, base*.75, P.gloss);
 
   // Log₂ G ticks directly beneath Roofline axis.
   ([[1, .06], [8, .36], [16, .48], [64, .70], [128, .86]] as const).forEach(([n, u]) => {
@@ -201,17 +211,21 @@ export function intensity(g:Stage, b:Clock) {
   const uG = mix(.06, .86, lg/7), pa = on(b, 'ratio', 36);
   const px = r2X(uG), py = r2Y(uG);
   g.path(roof2Pts(.06, uG, 28), P.gold, 3.5, pa, true);
-  g.line([px, py, px, R2BOT], P.gold, 1.4, .65*pa, false, false, true);
+  g.line([px, py+12, px, R2BOT], P.gold, 1.4, .65*pa, false, false, true);
+  if (py > R2TOP+6) g.line([R2X0, py, px-12, py], P.gold, 1.1, .38*pa, false, false, true);
   g.dot(px, py, 9.5, P.gold, pa, true);
   g.dot(px, py, 3.6, P.white, pa);
-  ink(g, 'G = '+String(Math.round(2**lg)), Math.min(R2X1-30, px+18), py-28, 26, pa, P.gold, 'left', 'number');
+  // Smoothly shift G readout offset so it stays strictly clear of Y-axis, ridge line, ceiling, and drop-line.
+  const gOx = mix(mix(56, -58, ramp(uG, .22, .14)), 0, ramp(uG, .62, .10));
+  const gY = py-30;
+  ink(g, 'G = '+String(Math.round(2**lg)), px+gOx, gY, 26, pa, P.gold, 'center', 'number');
 
   // Right lower: Living MMA Tile Matrix (8 groups of 16 query heads = 128 rows) sharing 1 KV strip!
   const MX = 1040, MY = 588, MW = 700, MH = 192;
   const rowsA = base*mix(.32, 1, on(b, 'rows', 30)), fill = 2**lg/128;
   // Shared KV vector bar on top of the tile.
   matte(g, [MX, MY-38, MW, 22], P.lightCyan, rowsA, {fillAlpha:.85, line:P.white, st:1.1});
-  ink(g, '1 Shared KV Read · 复用同一份 KV', MX+MW/2, MY-60, 20, rowsA, P.lightCyan);
+  ink(g, '复用同一份 KV', MX+MW/2, MY-60, 20, rowsA, P.lightCyan);
 
   // Tile frame + 8 row-groups smoothly filling with crisp matte cyan, pushing out dashed coral padding.
   g.rect([MX, MY, MW, MH], P.white, 1.5, rowsA, true);
@@ -224,8 +238,8 @@ export function intensity(g:Stage, b:Clock) {
   }
   braceV(g, MX-14, MY, MY+MH, -1, P.gold, rowsA, 12, 1.5);
   ink(g, 'G = '+String(Math.round(2**lg)), MX-34, MY+MH/2, 24, rowsA, P.gold, 'right', 'number');
-  ink(g, 'MMA Tile Rows · 矩阵瓦片行', MX, MY+MH+30, 22, rowsA, P.gloss, 'left');
-  ink(g, 'Zero Padding · 零填充', MX+MW, MY+MH+30, 24, on(b, 'padding', 30), P.green, 'right');
+  ink(g, 'MMA Tile Rows', MX, MY+MH+30, 22, rowsA, P.gloss, 'left');
+  ink(g, '零填充', MX+MW, MY+MH+30, 24, on(b, 'padding', 30), P.green, 'right');
 }
 
 // ── 4.3: SFU Exponential Wall & d_h = 256 Golden Sweet Spot (Eq 13) ─────────
@@ -248,12 +262,12 @@ export function sfuWall(g:Stage, b:Clock) {
     const CX = 160, CY = 180, CW = 820, CH = 430, ax = clamp(f/18)*A;
     for (let k = 1; k <= 4; k++) {
       const gy = mix(CY+CH, CY, k/4);
-      g.line([CX, gy, CX+CW, gy], P.axis, 1, .24*ax);
+      g.line([CX, gy, CX+CW, gy], P.axis, 1, .18*ax);
     }
     g.line([CX, CY+CH, CX+CW+16, CY+CH], P.white, 2, ax, true, true);
     g.line([CX, CY+CH, CX, CY-24], P.white, 2, ax, true, true);
-    ink(g, 'Throughput · 吞吐', CX, CY-46, 22, ax, P.gloss, 'left');
-    ink(g, 'GPU Generations · 硬件世代', CX+CW/2-60, CY+CH+36, 22, ax, P.gloss);
+    ink(g, 'Throughput', CX, CY-46, 22, ax, P.gloss, 'left');
+    ink(g, 'GPU Generations', CX+CW/2-60, CY+CH+36, 22, ax, P.gloss);
     ink(g, 'Zadouri et al., 2026', CX+CW, CY+CH+36, 18, ax*.55, P.gloss, 'right', 'source');
 
     const mma:XY[] = [], sf:XY[] = [];
@@ -289,12 +303,12 @@ export function sfuWall(g:Stage, b:Clock) {
     g.line([gx, botY-6, gx, mix(botY-6, topY+6, gap)], P.gold, 2.5, gap, true, true);
     ink(g, 'Gap Widens', gx+16, (topY+botY)/2-14, 20, gap, P.gold, 'left');
     ink(g, '差距扩大', gx+16, (topY+botY)/2+16, 20, gap, P.gloss, 'left');
-    ink(g, 'Bottleneck → Softmax exp() · 瓶颈转向指数', CX+CW/2, 700, 26, on(b, 'shifting', 36)*A, P.coral);
+    ink(g, 'Bottleneck → Softmax exp()', CX+CW/2, 700, 26, on(b, 'shifting', 36)*A, P.coral);
 
     // Eq 13 right column.
     ink(g, 'Eq 13', 1420, 210, 18, on(b, 'eq13', 24)*A*.65, P.gloss, 'center', 'source');
     tex(g, `${vNexp} = H_{q}\\,N\\,k\\,${vB}`, 1420, 272, 42, {a:on(b, 'eq13', 16)*A, write:on(b, 'eq13', 48)});
-    ink(g, 'MMA FLOPs per exp() · 每次指数分摊算力', 1420, 474, 22, on(b, 'ratio', 30)*A, P.gloss);
+    ink(g, '每次指数分摊算力', 1420, 474, 22, on(b, 'ratio', 30)*A, P.gloss);
 
     // Subtle d_h preview ruler along bottom of Phase A.
     const RU0 = 260, RU1 = 1660, RY = 790;
@@ -316,11 +330,11 @@ export function sfuWall(g:Stage, b:Clock) {
 
   for (let k = 1; k <= 4; k++) {
     const gy = mix(GBOT, GTOP, k/4);
-    g.line([GX0, gy, GX1, gy], P.axis, 1, .24*B);
+    g.line([GX0, gy, GX1, gy], P.axis, 1, .18*B);
   }
   g.line([GX0, GBOT, GX1+20, GBOT], P.white, 2, B, true, true);
   g.line([GX0, GBOT, GX0, GTOP-28], P.white, 2, B, true, true);
-  ink(g, 'Bottleneck Pressure · 瓶颈开销', GX0, GTOP-46, 22, B, P.gloss, 'left');
+  ink(g, 'Bottleneck Pressure', GX0, GTOP-46, 22, B, P.gloss, 'left');
 
   ([[64, 0], [128, 1/3], [256, 2/3], [512, 1]] as const).forEach(([v, u]) => {
     const x = xU(u);
@@ -336,15 +350,15 @@ export function sfuWall(g:Stage, b:Clock) {
   // Coral curve: SFU Softmax Wall falls steeply with wider heads.
   g.poly([...sfuPts, [GX1, GBOT], [GX0, GBOT]], {fill:P.coral, a:B, fillAlpha:.09, main:true});
   g.path(sfuPts, P.coral, 4, B, true);
-  ink(g, 'SFU Softmax Wall · 指数墙', xU(.04), yZ(.88)-26, 24, B, P.coral, 'left');
+  ink(g, 'SFU Softmax Wall', xU(.04), yZ(.88)-26, 24, B, P.coral, 'left');
 
-  // Purple curve: Backward on-chip SRAM / register overflow spikes past 256.
+  // Purple curve: Backward on-chip SRAM / register overflow spikes past 256 (label cleanly >= 20px above GTOP!).
   const chipOn = on(b, 'backward', 55);
   if (chipOn > .002) {
     const cTrace = trace(sramPts, chipOn);
     g.poly([...cTrace, [cTrace[cTrace.length-1][0], GBOT], [GX0, GBOT]], {fill:P.purple, a:B*chipOn, fillAlpha:.10, main:true});
     g.path(cTrace, P.purple, 4, B*chipOn, true);
-    ink(g, 'Backward On-Chip SRAM · 片上反向缓存', xU(.98), yZ(.96)-26, 24, B*chipOn, P.purple, 'right');
+    ink(g, 'Backward On-Chip SRAM', xU(.98), GTOP-34, 24, B*chipOn, P.purple, 'right');
 
     // Minimalist on-chip buffer stack beside x = 1600 showing operands + intermediates + accumulators overflowing.
     const BX = 1580, BW = 180, BY0 = 660;
@@ -360,7 +374,7 @@ export function sfuWall(g:Stage, b:Clock) {
     ink(g, 'P, S', BX+BW/2, BY0-segH*1.5, 20, B*chipOn, P.bg);
     ink(g, 'dQ, dK, dV', BX+BW/2, BY0-segH*2.5, 20, B*chipOn, P.bg);
     const over = shrink*(1-settle);
-    ink(g, 'Tiles Shrink · 缩瓦片', BX+BW/2, 694, 20, B*over, P.coral);
+    ink(g, 'Tiles Shrink', BX+BW/2, 694, 20, B*over, P.coral);
   }
 
   // Operating bead sweeps right from 64 → 512 (hits backward overflow) → settles cleanly in the valley at d_h = 256!
@@ -374,6 +388,7 @@ export function sfuWall(g:Stage, b:Clock) {
   const set = on(b, 'setting', 40), d256 = on(b, 'd256', 30);
   const vx = xU(2/3), vy = yZ(sfuCost(2/3));
   g.line([vx, vy, vx, GBOT], P.gold, 1.8, set, false, false, true);
+  g.line([GX0, vy, vx-14, vy], P.gold, 1.2, .45*set, false, false, true);
   g.line([px, py, px, GBOT], P.gold, 1.4, .55*B, false, false, true);
   g.dot(px, py, 10, P.gold, B, true);
   g.dot(px, py, 3.8, P.white, B);
@@ -381,6 +396,6 @@ export function sfuWall(g:Stage, b:Clock) {
   // Sweet-spot callout framed by a thin Manim SurroundingRectangle.
   const tag = `${vDh} = 256`, tw = texW(tag, 46);
   tex(g, tag, vx, vy-132, 46, {a:on(b, 'setting', 16), write:on(b, 'setting', 48)});
-  surround(g, [vx-tw/2-18, vy-166, tw+36, 68], P.gold, d256, 1.6);
-  ink(g, 'Sweet Spot · 双向甜点', vx, vy-68, 24, d256, P.gold);
+  surround(g, [vx-tw/2-18, vy-166, tw+36, 68], P.gold, d256, 1.5);
+  ink(g, '双向甜点', vx, vy-68, 24, d256, P.gold);
 }

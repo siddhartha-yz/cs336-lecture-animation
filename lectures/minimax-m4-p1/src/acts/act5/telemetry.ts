@@ -4,7 +4,7 @@
 // s10: Diagnostic LLM Agent + MGraph All-Rank Dependency Graph & Counterfactual What-If Replay
 import {
   Clock, Stage, P, arc, at, braceH, cell, cite, clamp, col, crossDot, dimTo,
-  ink, matte, mix, mono, on, pieGauge, streamDots, surround, tex,
+  ink, matte, mix, mono, on, pieGauge, streamDots, surround, swapIn, swapOut, tex,
   vTdet, vTdiag, vTlost, vTrel, vTrest, type XY,
 } from './kit';
 
@@ -18,6 +18,8 @@ export function lostTime(g:Stage, b:Clock) {
   const nanA = on(b, 'nan', 28);
   const sdcA = on(b, 'sdc', 28);
   const stopA = on(b, 'stop', 30);
+  const eqOut = swapOut(b, 'eq', 24, 12);
+  const eqIn = swapIn(b, 'eq', 28);
   const eqA = on(b, 'eq', 34);
   const detA = on(b, 'detect', 30);
   const diaA = on(b, 'diagnose', 30);
@@ -28,20 +30,21 @@ export function lostTime(g:Stage, b:Clock) {
 
   cite(g, 'Eq 18', eqA);
 
-  // ── Hero Top Equation (Eq 18) floating cleanly on pure black (homage to p1_14.png)
-  const eqFull = `${vTlost}\\;=\\;${vTdet}\\;+\\;${vTdiag}\\;+\\;${vTrest}\\;+\\;${vTrel}`;
-  tex(g, eqFull, 960, 102, 44, {a:Math.max(intro*.25, eqA), write:on(b, 'eq', 50)});
-  if (eqA < .95) {
-    ink(g, '大规模集群日常故障 · Routine Cluster Failures', 960, 102, 34, intro*(1-eqA), P.white);
+  // ── Hero Top Equation (Eq 18) — strictly separated 12f title -> Eq swap! ──
+  if (eqOut > .005) {
+    ink(g, '大规模集群日常故障', 960, 102, 36, intro*eqOut, P.white);
+  }
+  if (eqIn > .005) {
+    const eqFull = `${vTlost}\\;=\\;${vTdet}\\;+\\;${vTdiag}\\;+\\;${vTrest}\\;+\\;${vTrel}`;
+    tex(g, eqFull, 960, 102, 44, {a:eqIn, write:on(b, 'eq', 50)});
   }
 
   // Spotlight: cluster grid active before Eq 18, then gracefully dims while Eq 18 bar + ETTR lead
-  const gridSpot = dimTo(1 - eqA*.55, .42);
+  const gridSpot = dimTo(1 - eqA*.62, .34);
 
   // ── Upper-Left: Clean 16×6 Matte Cluster Dot Grid (x = 190..1180, y = 215..455)
   const COLS = 16, ROWS = 6;
   const GX0 = 205, GY0 = 235, DX = 64, DY = 42;
-  // Deterministic faulty nodes for the 4 routine failure modes
   const faultMap = new Map<number, {col:string; a:number}>([
     [19, {col:P.coral, a:timA}], [20, {col:P.coral, a:timA}], [35, {col:P.coral, a:timA}],
     [54, {col:P.orange, a:eccA}], [55, {col:P.orange, a:eccA}],
@@ -62,7 +65,6 @@ export function lostTime(g:Stage, b:Clock) {
       }
     }
   }
-  // Minimal inline legend along the top of the dot grid (zero cards, zero pills!)
   const legendItems:readonly [string, string, number, number][] = [
     ['EP Timeout', P.coral, timA, 220],
     ['ECC Error', P.orange, eccA, 480],
@@ -86,35 +88,41 @@ export function lostTime(g:Stage, b:Clock) {
 
   // ── Lower Hero Apparatus: 4-Segment Proportional T_lost Bar (y = 575..670) ─
   const BX0 = 190, TOTAL_W = 1540, BY = 575, BH = 86;
-  // On compress, all 4 segments visibly contract leftward showing lost time shrinking!
   const shrink = mix(1, .56, cmpA);
   const wDet = 330*shrink, wDia = 450*shrink, wRes = 390*shrink, wRel = 370*shrink;
   const barW = wDet + wDia + wRes + wRel;
 
-  // Quiet ghost outline of full unoptimized T_lost when compressing
   if (cmpA > .01) {
     cell(g, [BX0, BY, TOTAL_W, BH], cmpA*.42, {line:P.axis, st:1.2, dashed:true});
     g.line([BX0+TOTAL_W-10, BY+BH/2, BX0+barW+16, BY+BH/2], P.green, 2.2, cmpA, true);
     ink(g, 'Compress All 4 Terms', (BX0+barW+BX0+TOTAL_W)/2, BY-24, 21, cmpA, P.green);
   }
 
-  // Spotlight per term as narrated, then all 4 full ink on ettr/compress
+  // Spotlight per term as narrated, then all 4 full ink on ettr/compress (Chinese inside + English LaTeX below!)
   const allFull = Math.max(ettrA, cmpA);
   const segs:readonly [number, number, string, string, string, string, number, number][] = [
-    [BX0, wDet, P.coral, P.white, 'Detect · 发现', vTdet, detA, Math.max(detA*(1-diaA*.65), allFull)],
-    [BX0+wDet, wDia, P.orange, P.white, 'Diagnose · 定位', vTdiag, diaA, Math.max(diaA*(1-resA*.65), allFull)],
-    [BX0+wDet+wDia, wRes, P.gold, P.bg, 'Restart · 重启', vTrest, resA, Math.max(resA*(1-relA*.65), allFull)],
-    [BX0+wDet+wDia+wRes, wRel, P.cyan, P.bg, 'Reload · 重载', vTrel, relA, Math.max(relA*(1-ettrA*.4), allFull)],
+    [BX0, wDet, P.coral, P.white, '发现', vTdet, detA, Math.max(detA*(1-diaA*.76), allFull)],
+    [BX0+wDet, wDia, P.orange, P.white, '定位', vTdiag, diaA, Math.max(diaA*(1-resA*.76), allFull)],
+    [BX0+wDet+wDia, wRes, P.gold, P.bg, '重启', vTrest, resA, Math.max(resA*(1-relA*.76), allFull)],
+    [BX0+wDet+wDia+wRes, wRel, P.cyan, P.bg, '重载', vTrel, relA, Math.max(relA*(1-ettrA*.4), allFull)],
   ];
   for (const [sx, sw, fill, fg, lbl, texSym, enterA, spot] of segs) {
     if (enterA <= .005) continue;
-    const al = enterA*dimTo(spot, .34);
+    const al = enterA*dimTo(spot, .26);
     matte(g, [sx, BY, sw, BH], fill, al, {fillAlpha:.88});
-    if (sw > 145) ink(g, lbl, sx+sw/2, BY+BH/2, 22, al, fg, 'center', 'anchor', 700);
+    if (sw > 120) ink(g, lbl, sx+sw/2, BY+BH/2, 24, al, fg, 'center', 'anchor', 700);
     tex(g, texSym, sx+sw/2, BY+BH+42, 28, {a:al});
   }
 
-  // Total T_lost bottom brace
+  // Gliding 1.5px gold SurroundingRectangle tracking each narrated term of Eq 18
+  if (detA > .01 && ettrA < .95) {
+    let hx = BX0, hw = wDet;
+    hx = mix(hx, BX0+wDet, diaA); hw = mix(hw, wDia, diaA);
+    hx = mix(hx, BX0+wDet+wDia, resA); hw = mix(hw, wRes, resA);
+    hx = mix(hx, BX0+wDet+wDia+wRes, relA); hw = mix(hw, wRel, relA);
+    surround(g, [hx-5, BY-5, hw+10, BH+10], P.gold, detA*(1-ettrA)*.95, 1.5);
+  }
+
   if (detA > .01) {
     braceH(g, BX0, BX0+barW, BY+BH+68, 1, P.white, Math.max(detA*.5, relA)*.85);
     tex(g, vTlost, BX0+barW/2, BY+BH+112, 28, {a:Math.max(detA*.5, relA)});
@@ -142,13 +150,12 @@ export function telemetry(g:Stage, b:Clock) {
   const topTex = `\\text{Shrinking }\\;${vTdet}\\;:\\;\\text{3-Layer Full-Stack Telemetry}`;
   tex(g, topTex, 960, 82, 36, {a:Math.max(intro*.85, detA), write:on(b, 'detect', 44)});
 
-  // Spotlight envelopes across the 3 horizontal strata (built bottom -> top)
-  const aHw = Math.max(intro*.22, hwA)*dimTo(Math.max(hwA*(1-midA*.65), gloA*.68), .34);
-  const aMid = Math.max(intro*.14, midA)*dimTo(Math.max(midA*(1-appA*.65), gloA*.68), .32);
-  const aApp = Math.max(intro*.14, appA)*dimTo(Math.max(appA, gloA), .30);
+  // Spotlight envelopes across the 3 horizontal strata (1.0 active vs 0.24 dimmed context)
+  const aHw = Math.max(intro*.22, hwA)*dimTo(Math.max(hwA*(1-midA*.76), gloA*.72), .26);
+  const aMid = Math.max(intro*.14, midA)*dimTo(Math.max(midA*(1-appA*.76), gloA*.72), .26);
+  const aApp = Math.max(intro*.14, appA)*dimTo(Math.max(appA, gloA), .26);
 
   const X0 = 210, X1 = 1730;
-  // Quiet horizontal hairlines dividing the 3 open-black strata (NO outer box cards!)
   g.line([X0, 398, X1, 398], P.axis, 1, intro*.35, false, true);
   g.line([X0, 602, X1, 602], P.axis, 1, intro*.35, false, true);
 
@@ -156,10 +163,9 @@ export function telemetry(g:Stage, b:Clock) {
   const Y_HW = 635;
   matte(g, [X0, Y_HW, 12, 126], P.blue, aHw, {line:P.blue, st:0, fillAlpha:.92});
   ink(g, 'Hardware Layer', X0+28, Y_HW+28, 26, aHw, P.blue, 'left', 'anchor', 700);
-  ink(g, '硬件巡检 · 网络诊断 · 节点监控', X0+28, Y_HW+62, 20, aHw*.85, P.gloss, 'left');
+  ink(g, '硬件巡检 / 网络诊断 / 节点监控', X0+28, Y_HW+62, 20, aHw*.85, P.gloss, 'left');
   ink(g, 'GPU / Link / Node', X0+28, Y_HW+98, 20, aHw*.72, P.lightCyan, 'left');
 
-  // 8 matte GPU latency bars across the right side; GPU 5 lags as a Fail-Slow outlier!
   const HX = 650, HW_STEP = 128;
   const hwBaseY = Y_HW + 122;
   g.line([HX-12, hwBaseY, HX+8*HW_STEP-20, hwBaseY], P.axis, 1.2, aHw*.5, false, true);
@@ -172,7 +178,7 @@ export function telemetry(g:Stage, b:Clock) {
     if (isSlow && slowA > .01) {
       matte(g, [bx, hwBaseY-barH, 64, barH], P.blue, aHw*(1-slowA), {fillAlpha:.84});
       matte(g, [bx, hwBaseY-barH, 64, barH], P.coral, aHw*slowA, {fillAlpha:.88});
-      surround(g, [bx-6, hwBaseY-barH-6, 76, barH+12], P.coral, aHw*slowA, 1.6);
+      surround(g, [bx-6, hwBaseY-barH-6, 76, barH+12], P.coral, aHw*slowA, 1.5);
       ink(g, 'Fail-Slow', bx+32, hwBaseY-barH-22, 20, aHw*slowA, P.coral, 'center', 'anchor', 700);
     } else {
       matte(g, [bx, hwBaseY-barH, 64, barH], barCol, aHw, {fillAlpha:.82});
@@ -184,9 +190,8 @@ export function telemetry(g:Stage, b:Clock) {
   const Y_MID = 434;
   matte(g, [X0, Y_MID, 12, 134], P.lightCyan, aMid, {line:P.lightCyan, st:0, fillAlpha:.92});
   ink(g, 'Middleware Layer', X0+28, Y_MID+28, 26, aMid, P.lightCyan, 'left', 'anchor', 700);
-  ink(g, '通信探针 · 核调试 · 飞行记录仪', X0+28, Y_MID+62, 20, aMid*.85, P.gloss, 'left');
+  ink(g, '通信探针 / 核调试 / 飞行记录仪', X0+28, Y_MID+62, 20, aMid*.85, P.gloss, 'left');
 
-  // 3 clean inline probe nodes (hollow crisp cells, NO dashboard bloat)
   const probes:readonly [string, number, boolean][] = [
     ['Collective / EP', 650, false],
     ['py-spy', 895, true],
@@ -200,7 +205,6 @@ export function telemetry(g:Stage, b:Clock) {
     else ink(g, label, px+pw/2, Y_MID+67, 20, pa, P.white);
   });
 
-  // PyTorch Flight Recorder Ring Buffer (x = 1465, y = 502, r = 54) — freezes hang state after job exit!
   if (fliA > .01) {
     const cx = 1465, cy = Y_MID+68, r = 54;
     const cellsN = 12;
@@ -220,10 +224,9 @@ export function telemetry(g:Stage, b:Clock) {
   const Y_APP = 228;
   matte(g, [X0, Y_APP, 12, 134], P.green, aApp, {line:P.green, st:0, fillAlpha:.92});
   ink(g, 'Application Layer', X0+28, Y_APP+28, 26, aApp, P.green, 'left', 'anchor', 700);
-  ink(g, '结构化日志 · 逐卡算子剖析', X0+28, Y_APP+62, 20, aApp*.85, P.gloss, 'left');
+  ink(g, '结构化日志 / 逐卡算子剖析', X0+28, Y_APP+62, 20, aApp*.85, P.gloss, 'left');
   ink(g, 'Structured Logs + GPU Events', X0+28, Y_APP+98, 20, aApp*.75*Math.max(.4, logA), P.green, 'left');
 
-  // 4 micro rank event lanes showing per-op GPU profiling bars
   const AX0 = 650, AX1 = 1690;
   for (let r = 0; r < 4; r++) {
     const ry = Y_APP + 12 + r*31;
@@ -239,13 +242,17 @@ export function telemetry(g:Stage, b:Clock) {
     }
   }
 
-  // ── UNIFIED GLOBAL CLOCK SWEEP LINE tying all 3 layers together! ─────────
+  // ── UNIFIED GLOBAL CLOCK VERTICAL LOCK BEAM in the open x=1388 corridor (0 text hits!) ─
   if (gloA > .01) {
-    const sweepX = mix(AX0+40, AX0+690, gloA);
-    g.line([sweepX, 208, sweepX, 775], P.gold, 2.2, gloA*.92, false, true);
-    g.dot(sweepX, 208, 6, P.gold, gloA);
-    g.dot(sweepX, 775, 6, P.gold, gloA);
-    ink(g, 'Global Aligned Clock · 全局统一时钟', sweepX+16, 196, 22, gloA, P.gold, 'left', 'anchor', 700);
+    const beamX = 1388; // Strictly clear of GPU Kernel Debug (..1290), Fail-Slow (..1362), Flight Recorder (1411..), G6 (1418..)
+    const yEnd = mix(208, 775, gloA);
+    g.line([beamX, 208, beamX, yEnd], P.gold, 2.2, gloA*.92, false, true);
+    g.dot(beamX, 208, 6, P.gold, gloA);
+    if (yEnd > 295) g.dot(beamX, 295, 5.5, P.gold, gloA);
+    if (yEnd > 502) g.dot(beamX, 502, 5.5, P.gold, gloA);
+    if (yEnd > 700) g.dot(beamX, 700, 5.5, P.gold, gloA);
+    if (yEnd > 760) g.dot(beamX, 775, 6, P.gold, gloA);
+    ink(g, 'Global Aligned Clock', beamX, 188, 22, gloA, P.gold, 'center', 'anchor', 700);
   }
 }
 
@@ -263,6 +270,8 @@ export function replay(g:Stage, b:Clock) {
   const resA = on(b, 'reset', 34);
   const heaA = on(b, 'healthy', 32);
   const recA = on(b, 'recover', 34);
+  const isoOut = swapOut(b, 'isolate', 20, 10);
+  const isoIn = swapIn(b, 'isolate', 24);
   const isoA = on(b, 'isolate', 32);
   const rootA = on(b, 'root', 30);
 
@@ -280,9 +289,8 @@ export function replay(g:Stage, b:Clock) {
   g.poly(hexPts, {fill:P.purple, line:P.white, st:1.6, a:agA, fillAlpha:.22, main:true});
   ink(g, 'LLM', ax, ay-12, 24, agA, P.white, 'center', 'anchor', 700);
   ink(g, 'Agent', ax, ay+16, 22, agA, P.purple, 'center', 'anchor', 700);
-  ink(g, '诊断技能库 · Skills', ax, ay+104, 20, agA*.85, P.gloss);
+  ink(g, '诊断技能库', ax, ay+104, 21, agA*.85, P.gloss);
 
-  // 3 quiet telemetry input ticks feeding the LLM Agent from left
   const inputs = ['HW', 'MW', 'App'];
   inputs.forEach((lbl, i) => {
     const iy = ay - 56 + i*56;
@@ -290,7 +298,6 @@ export function replay(g:Stage, b:Clock) {
     ink(g, lbl, 152, iy, 20, agA*.8, P.gloss, 'right');
   });
 
-  // Clean arrow from LLM Agent -> MGraph
   g.line([ax+ar+12, ay, 535, ay], P.purple, 2.2, agA*Math.max(.35, grpA), true);
   if (grpA > .1) {
     streamDots(g, f, at(b, 'graph'), [[ax+ar+12, ay], [535, ay]], 56, 2, P.purple, agA*grpA, 5);
@@ -301,21 +308,17 @@ export function replay(g:Stage, b:Clock) {
   const GX0 = 620, GY0 = 235, DX = 262, DY = 135;
   const pos = (r:number, c:number):XY => [GX0 + c*DX, GY0 + r*DY];
 
-  // Quiet rank rails & labels
   for (let r = 0; r < R; r++) {
     const ry = GY0 + r*DY;
     g.line([GX0-32, ry, GX0+(C-1)*DX+36, ry], P.axis, 1, intro*.28, false, true);
     ink(g, `R${r}`, GX0-54, ry, 21, intro*.85, P.gloss, 'right', 'number');
   }
   if (tplA > .01) {
-    ink(g, 'Shared Execution Graph Template · 共享拓扑模板', GX0+2*DX, 180, 21, tplA*.85, P.lightCyan);
+    ink(g, 'Shared Execution Graph Template', GX0+2*DX, 180, 21, tplA*.85, P.lightCyan);
   }
 
-  // DAG intra-rank + cross-rank collective edges
   const edges:readonly [number, number, number, number][] = [
-    // Horizontal stage progression
     ...[0, 1, 2, 3].flatMap(r => [0, 1, 2, 3].map(c => [r, c, r, c+1] as [number, number, number, number])),
-    // Cross-rank collective sync dependencies (why 1 slow GPU stalls every peer!)
     [1, 1, 0, 2], [1, 1, 2, 2], [1, 1, 3, 2],
     [0, 2, 1, 3], [2, 2, 3, 3], [2, 2, 1, 3],
     [1, 3, 0, 4], [1, 3, 2, 4], [3, 3, 2, 4],
@@ -325,7 +328,6 @@ export function replay(g:Stage, b:Clock) {
     const dx = x1-x0, dy = y1-y0, d = Math.hypot(dx, dy);
     const pad = 22;
     const isCross = r0 !== r1;
-    // Highlight cascading stall edges from root (1,1) when victims flare, then calm on replay!
     const fromRoot = (r0 === 1 && c0 === 1) || (c0 >= 2 && c1 > c0);
     const redEdge = fromRoot ? vicA*(1-resA) : 0;
     const baseA = intro*Math.max(.35, grpA)*(isCross ? .45 : .55);
@@ -335,13 +337,11 @@ export function replay(g:Stage, b:Clock) {
     }
   }
 
-  // Critical Path polyline through the stalled chain: (1,0)->(1,1)->(2,2)->(1,3)->(0,4)
   if (pthA > .01) {
     const critPts:XY[] = [pos(1, 0), pos(1, 1), pos(2, 2), pos(1, 3), pos(0, 4)];
     g.path(critPts, P.gold, 3.0, pthA*(1-isoA*.45));
   }
 
-  // Nodes: Root cause = (1, 1); Innocent stalled victims = all nodes at c >= 2!
   for (let r = 0; r < R; r++) {
     for (let c = 0; c < C; c++) {
       const [nx, ny] = pos(r, c);
@@ -349,7 +349,6 @@ export function replay(g:Stage, b:Clock) {
       const isVictim = c >= 2;
       const enter = intro*clamp((f - (c*6 + r*4))/24);
       if (isRoot) {
-        // Root cause: blue -> coral (degraded) -> briefly green during What-If counterfactual test -> locked coral + gold box on isolate!
         const testGreen = resA*(1-isoA);
         const stayCoral = clamp(degA*(1-testGreen));
         const baseBlue = clamp(1 - degA);
@@ -357,48 +356,47 @@ export function replay(g:Stage, b:Clock) {
         if (stayCoral > .005) g.dot(nx, ny, mix(18, 22, degA), P.coral, enter*stayCoral, true);
         if (testGreen > .005) g.dot(nx, ny, 21, P.green, enter*testGreen, true);
         g.path(arc(nx, ny, 22, 0, 2*Math.PI, 36), P.white, 1.5, enter*.9);
-        // Gold SurroundingRectangle isolating the TRUE root-cause GPU!
         if (isoA > .01) {
-          surround(g, [nx-34, ny-34, 68, 68], P.gold, isoA, 2.2);
-          ink(g, 'Root-Cause GPU', nx, ny-52, 21, isoA*Math.max(.5, rootA), P.gold, 'center', 'anchor', 700);
-        } else if (resA > .05) {
-          ink(g, 'What-If Reset', nx, ny-44, 20, resA*(1-isoA), P.green, 'center', 'anchor', 700);
+          surround(g, [nx-34, ny-34, 68, 68], P.gold, isoA, 1.5);
+        }
+        // Strictly separated What-If Reset -> Root-Cause GPU label swap (zero overlap, 35px clear of edges)
+        if (resA > .01 && isoOut > .01) {
+          ink(g, 'What-If Reset', nx, ny-56, 20, resA*isoOut, P.green, 'center', 'anchor', 700);
+        }
+        if (isoIn > .01) {
+          ink(g, 'Root-Cause GPU', nx, ny-56, 21, isoIn*Math.max(.6, rootA), P.gold, 'center', 'anchor', 700);
         }
       } else if (isVictim) {
-        // Innocent victims flare red identically to root cause, then smoothly clear back to calm dim blue/green on What-If replay!
         const flare = vicA*(1-heaA);
-        const calmA = dimTo(1 - isoA*.62, .30);
+        const calmA = dimTo(1 - isoA*.70, .24);
         crossDot(g, nx, ny, mix(15, 18, flare), P.blue, P.coral, flare, enter*calmA, true);
         g.path(arc(nx, ny, 16, 0, 2*Math.PI, 32), P.white, 1.1, enter*calmA*.65);
       } else {
-        const calmA = dimTo(1 - isoA*.68, .28);
+        const calmA = dimTo(1 - isoA*.74, .24);
         g.dot(nx, ny, 15, P.blue, enter*calmA, true);
         g.path(arc(nx, ny, 15, 0, 2*Math.PI, 32), P.white, 1.1, enter*calmA*.55);
       }
     }
   }
-  // Victim label before What-If clears them
   if (vicA > .05 && heaA < .95) {
-    ink(g, 'Stalled Victims · 无辜连坐卡', GX0+3*DX, GY0+3*DY+48, 22, vicA*(1-heaA), P.coral);
+    ink(g, 'Stalled Victims', GX0+3*DX, GY0+3*DY+48, 22, vicA*(1-heaA), P.coral);
   }
   if (isoA > .05) {
-    ink(g, 'Victims Cleared · 受害者排除', GX0+3*DX, GY0+3*DY+48, 22, isoA, P.green);
+    ink(g, 'Victims Cleared', GX0+3*DX, GY0+3*DY+48, 22, isoA, P.green);
   }
 
   // ── BOTTOM: Recoverable Step-Time Counterfactual Bar (y = 755..820) ──────
   const BX = 590, BW = 1090, BY = 755, BH = 34;
   if (repA > .01) {
     const rec = Math.max(heaA*.5, recA);
-    // Ghost outline of stalled step time
     cell(g, [BX, BY, BW, BH], repA*.55, {line:P.coral, st:1.3, dashed:true});
-    // Recovered healthy step time shrinks cleanly!
     const liveW = mix(BW, BW*.56, rec);
     matte(g, [BX, BY, liveW, BH], P.coral, repA*(1-rec), {fillAlpha:.82});
     matte(g, [BX, BY, liveW, BH], P.green, repA*rec, {fillAlpha:.86});
     ink(g, 'Step Time', BX-20, BY+BH/2, 20, repA*.9, P.gloss, 'right');
     if (rec > .15) {
       braceH(g, BX+liveW, BX+BW, BY+BH+8, 1, P.gold, repA*rec);
-      ink(g, 'Recoverable Δt · 可挽回步时', BX+(liveW+BW)/2, BY+BH+48, 21, repA*rec, P.gold);
+      ink(g, 'Recoverable Δt', BX+(liveW+BW)/2, BY+BH+48, 21, repA*rec, P.gold);
     }
   }
 }

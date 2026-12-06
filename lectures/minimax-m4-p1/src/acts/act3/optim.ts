@@ -1,17 +1,17 @@
 // Act 3.5–3.6 · Pure 3Blue1Brown matte redesign:
 // Muon scaling & semantic matrix boundaries; 10-step quintic Newton–Schulz live march + Eq 37, Table 3 & Fig 5.
 import {
-  Clock, Stage, P, at, clamp, col, crossInk, crossMatteBox, dimTo, hBrace, ink, lin,
+  Clock, Stage, P, at, clamp, col, dimTo, hBrace, ink, lin,
   matteBox, mix, off, on, ramp, surround, tex, trace, vAdam, vMuon, vSigma, type XY,
 } from './kit';
 
 // ── 3.5 · Muon Scaling & Semantic Matrix Boundaries ─────────────────────────
-type SplitRow = {label:string; zh:string; cue:string; parts:string[]; isTex:boolean; fill:string};
+type SplitRow = {label:string; cue:string; nextCue:string; parts:string[]; isTex:boolean; fill:string};
 const SPLIT_ROWS:SplitRow[] = [
-  {label:'QKV → by Head', zh:'按头切分', cue:'qkv', parts:['h_{1}', 'h_{2}', 'h_{3}', 'h_{4}', 'h_{5}', 'h_{6}'], isTex:true, fill:P.cyan},
-  {label:'MLP fc1 → gate | up', zh:'拆成 gate 与 up', cue:'fc1', parts:['gate', 'up'], isTex:false, fill:P.green},
-  {label:'MTP Fusion → embed | hidden', zh:'拆成嵌入与隐藏', cue:'mtp', parts:['embed', 'hidden'], isTex:false, fill:P.purple},
-  {label:'MSA2 Index-Q → by Head', zh:'索引查询按头切分', cue:'msa2', parts:['h_{1}', 'h_{2}', 'h_{3}', 'h_{4}'], isTex:true, fill:P.gold},
+  {label:'QKV → by Head', cue:'qkv', nextCue:'fc1', parts:['h_{1}', 'h_{2}', 'h_{3}', 'h_{4}', 'h_{5}', 'h_{6}'], isTex:true, fill:P.cyan},
+  {label:'MLP fc1 → gate | up', cue:'fc1', nextCue:'mtp', parts:['gate', 'up'], isTex:false, fill:P.green},
+  {label:'MTP Fusion → embed | hidden', cue:'mtp', nextCue:'msa2', parts:['embed', 'hidden'], isTex:false, fill:P.purple},
+  {label:'MSA2 Index-Q → by Head', cue:'msa2', nextCue:'orth', parts:['h_{1}', 'h_{2}', 'h_{3}', 'h_{4}'], isTex:true, fill:P.gold},
 ];
 const RX = 920, RW = 840;
 
@@ -26,7 +26,7 @@ export function muon(g:Stage, b:Clock) {
   const LX0 = 156, LX1 = 768, LY0 = 336, LY1 = 176;
   g.line([LX0, LY0, LX1+10, LY0], P.white, 1.5, intro*.82, true, true);
   g.line([LX0, LY0, LX0, LY1-8], P.white, 1.5, intro*.82, true, true);
-  ink(g, 'Training Loss · 训练损失', LX0+16, LY1-10, 21, intro, P.gloss, 'left');
+  ink(g, 'Training Loss', LX0+16, LY1-10, 21, intro, P.gloss, 'left');
 
   const loss:XY[] = Array.from({length:61}, (_, i) => {
     const u = i/60, x = mix(LX0+6, LX1, u);
@@ -50,7 +50,7 @@ export function muon(g:Stage, b:Clock) {
   }
   tex(g, `${vMuon}\\;\\cdot\\;m\\times n`, gx+gw+28, gy+30, 30, {align:'left', a:mu, write:on(b, 'twod', 36)});
   ink(g, '主干二维权重正交更新', gx+gw+28, gy+72, 21, on(b, 'twod', 28), P.gloss, 'left');
-  ink(g, 'Per-Head QK-Norm · 逐头归一化', gx+gw+28, gy+110, 21, on(b, 'qk', 28), P.cyan, 'left');
+  ink(g, 'Per-Head QK-Norm', gx+gw+28, gy+110, 21, on(b, 'qk', 28), P.cyan, 'left');
 
   // C · Bottom-left: AdamW exceptions (flat matte structural blocks, dark crisp ink).
   const ad = on(b, 'emb', 34);
@@ -65,26 +65,28 @@ export function muon(g:Stage, b:Clock) {
     matteBox(g, [x, 654, w, 44], P.lightCyan, a, {line:P.white, st:1.25, fillAlpha:.86, main:true});
     ink(g, label, x+w/2, 676, 21, a, P.bg, 'center', 'anchor', 700);
   });
-  ink(g, '词嵌入 · 输出头 · 预训练 ViT 保留 AdamW', 156, 736, 21, on(b, 'vit', 28), P.gloss, 'left');
 
   // D · Right column: Semantic Matrix Boundaries — fused matte matrices split cleanly, orthogonalize, rejoin.
   const sem = on(b, 'semantic', 34);
   const ghost = Math.max(intro*.16, sem);
   const rejoin = ramp(f, at(b, 'orth')+44, 72);
+  const allLit = on(b, 'orth', 30);
+  const anyCut = on(b, 'qkv', 24);
   ink(g, 'Semantic Matrix Boundaries · 语义矩阵边界', RX+RW/2, 162, 25, sem, P.white);
 
   SPLIT_ROWS.forEach((row, r) => {
     const y = 236+138*r;
     const show = Math.max(ghost*.22, sem*ramp(f, at(b, 'semantic')+10*r, 28));
     const cut = on(b, row.cue, 38);
-    ink(g, row.label, RX, y-30, 22, sem*ramp(f, at(b, 'semantic')+10*r, 28), P.white, 'left');
-    ink(g, row.zh, RX+RW, y-30, 20, sem*cut, P.gloss, 'right');
+    const active = cut*off(b, row.nextCue, 24);
+    const rowSpot = mix(1, dimTo(Math.max(active, allLit), .36), anyCut);
+    ink(g, row.label, RX, y-30, 22, sem*ramp(f, at(b, 'semantic')+10*r, 28)*rowSpot, P.white, 'left');
 
     const gap = 18*cut*(1-rejoin), n = row.parts.length, w = (RW-(n-1)*gap)/n;
     row.parts.forEach((part, i) => {
       const x = RX+i*(w+gap);
-      matteBox(g, [x, y, w, 56], row.fill, show, {line:P.white, st:1.25, fillAlpha:.86, main:true});
-      const labelA = sem*mix(.52, 1, cut);
+      matteBox(g, [x, y, w, 56], row.fill, show*rowSpot, {line:P.white, st:1.25, fillAlpha:.86, main:true});
+      const labelA = sem*mix(.52, 1, cut)*rowSpot;
       if (row.isTex) tex(g, part, x+w/2, y+28, 23, {a:labelA, color:P.bg});
       else ink(g, part, x+w/2, y+28, 22, labelA, P.bg, 'center', 'anchor', 700);
 
@@ -102,7 +104,7 @@ export function muon(g:Stage, b:Clock) {
     }
   });
 
-  ink(g, 'Orthogonalize Each Block by Own Dims → Rejoin · 逐块正交再拼回', RX+RW/2, 774, 22, on(b, 'eachblock', 30), P.gold);
+  ink(g, '逐块正交再拼回', RX+RW/2, 774, 22, on(b, 'eachblock', 30), P.gold);
   ink(g, '§2.3', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
 }
 
@@ -179,9 +181,11 @@ const POLAR_STALL = polarStallPath(1e-5);
 
 export function schulz(g:Stage, b:Clock) {
   const f = b.frame, intro = clamp(f/20);
-  const cust = on(b, 'custom', 38), figIn = on(b, 'fig', 48);
-  const phaseA = 1-cust;
-  const phaseB = cust*(1-figIn);
+  // Strict non-overlapping phase fade-out-before-fade-in (0 cross-phase collisions!).
+  const custOut = off(b, 'custom', 24), custIn = on(b, 'custom', 28);
+  const figOut = off(b, 'fig', 24), figIn = on(b, 'fig', 30);
+  const phaseA = custOut;
+  const phaseB = custIn*figOut;
 
   // Centered floating Eq (37) at top from `quintic` onward (zero frame, pure black).
   const eqA = on(b, 'quintic', 20);
@@ -190,7 +194,7 @@ export function schulz(g:Stage, b:Clock) {
 
   // ── Phase A (upper stage, 0 → custom): Per-layer update RMS under 10 Polar Express steps in TF32 ──
   if (phaseA > .004) {
-    ink(g, 'Update RMS per Layer · TF32 (10 Polar Express Steps)', 1760, 128, 22, Math.max(intro*.4, on(b, 'update', 28))*phaseA, P.gloss, 'right');
+    ink(g, 'Update RMS per Layer (TF32)', 1760, 128, 22, Math.max(intro*.4, on(b, 'update', 28))*phaseA, P.gloss, 'right');
     g.line([186, PY0, 1760, PY0], P.white, 1.5, intro*phaseA, true, true);
     const targetY = PY0-228;
     g.line([186, targetY, 1760, targetY], P.gold, 1.8, on(b, 'p2', 28)*phaseA, false, false, true);
@@ -205,8 +209,8 @@ export function schulz(g:Stage, b:Clock) {
         });
       }
     });
-    ink(g, 'Early Layers · 浅层偏低', 360, 506, 22, on(b, 'early', 28)*phaseA, P.coral);
-    ink(g, 'Late Layers · 深层偏低', 1590, 506, 22, on(b, 'layers', 28)*phaseA, P.coral);
+    ink(g, 'Early Layers 浅层偏低', 360, 510, 22, on(b, 'early', 28)*phaseA, P.coral);
+    ink(g, 'Late Layers 深层偏低', 1590, 510, 22, on(b, 'layers', 28)*phaseA, P.coral);
 
     // Pre-fix diagnosis in lower stage.
     const pol = on(b, 'polar', 28)*phaseA;
@@ -238,26 +242,29 @@ export function schulz(g:Stage, b:Clock) {
     ink(g, '1.0', mx0-20, y1, 22, phaseB, P.gold, 'right', 'number');
     for (let k = 0; k <= 10; k++) {
       const x = sx(k);
-      if (k > 0) g.line([x, myTop, x, myBot], P.axis, 1, .28*phaseB);
-      ink(g, k === 0 ? 'k = 0' : String(k), x, myBot+28, 20, phaseB, P.gloss, 'center', 'number');
+      if (k > 0) g.line([x, myTop, x, myBot], P.axis, 1, .16*phaseB);
+      if (k%2 === 0) ink(g, k === 0 ? 'k = 0' : String(k), x, myBot+28, 20, phaseB, P.gloss, 'center', 'number');
     }
-    for (let e = -5; e <= -1; e++) {
+    for (let e = -5; e <= -1; e += 2) {
       const y = sy(Math.pow(10, e));
       g.line([mx0-6, y, mx0, y], P.white, 1.2, phaseB*.7);
       tex(g, `10^{${e}}`, mx0-18, y, 20, {align:'right', a:phaseB, color:e === -5 ? P.coral : P.gloss});
     }
 
     // Continuous lively progression across all 10 iteration steps (k = 0 → 10).
-    const marchK = 10*lin(f, at(b, 'c1')-20, at(b, 'fig')-at(b, 'c1')-20);
+    const marchK = 10*lin(f, at(b, 'c1')-20, at(b, 'fig')-at(b, 'c1')-40);
 
     // Dim dashed Polar Express ghost trajectory stuck far below 1.0.
     const polarPts:XY[] = POLAR_STALL.map((v, k) => [sx(k), sy(v)] as XY);
     const polarDrawn = trace(polarPts, marchK/10);
     if (polarDrawn.length >= 2) {
-      g.path(polarDrawn, P.gold, 1.8, .48*phaseB, false, true);
+      g.path(polarDrawn, P.gold, 1.8, .52*phaseB, false, true);
       const last = polarDrawn[polarDrawn.length-1];
-      g.dot(last[0], last[1], 4.5, P.gold, .6*phaseB);
-      ink(g, 'Polar Express', last[0]+14, last[1]+4, 20, .65*phaseB, P.gold, 'left');
+      g.dot(last[0], last[1], 4.5, P.gold, .65*phaseB);
+    }
+    if (marchK > 6.5) {
+      const pLabA = clamp((marchK-6.5)/1.5)*.78*phaseB;
+      ink(g, 'Polar Express', mx1+18, sy(POLAR_STALL[10]), 20, pLabA, P.gold, 'left');
     }
 
     // 5 live singular value beads visibly marching across k = 0..10 straight up to 1.0!
@@ -269,6 +276,11 @@ export function schulz(g:Stage, b:Clock) {
       if (drawn.length >= 2) {
         g.path(drawn, color, isHero ? 3.2 : 2, phaseB*(isHero ? 1 : .78), isHero);
         const head = drawn[drawn.length-1];
+        if (isHero) {
+          // Crisp 3B1B dashed coordinate drop-lines tracking the hero 10^-5 trajectory.
+          g.line([mx0, head[1], head[0]-8, head[1]], P.coral, 1.2, .45*phaseB, false, false, true);
+          g.line([head[0], head[1]+8, head[0], myBot], P.coral, 1.2, .45*phaseB, false, false, true);
+        }
         g.dot(head[0], head[1], isHero ? 7.5 : 5, color, phaseB, isHero);
         if (isHero) g.dot(head[0], head[1], 2.8, P.white, phaseB);
       } else {
@@ -292,13 +304,13 @@ export function schulz(g:Stage, b:Clock) {
     tex(g, `F(${vSigma})`, RX0+18, 128, 26, {align:'left', a:ax});
     ink(g, 'TF32 Zoom 0.996–1.004', RX0+104, 128, 21, ax, P.gloss, 'left');
 
-    for (let i = 0; i < 6; i++) {
-      const exp = -8+i, x = lx(exp);
+    for (const exp of [-8, -6, -5, -3]) {
+      const x = lx(exp);
       g.line([x, PY0, x, PY0+7], P.white, 1.3, ax);
       tex(g, `10^{${exp}}`, x, 502, 21, {a:ax, color:exp === -5 ? P.gold : P.gloss});
     }
-    for (let i = 0; i < 6; i++) {
-      const exp = -5+i, x = rx(exp);
+    for (const exp of [-5, -3, -1, 0]) {
+      const x = rx(exp);
       g.line([x, PY0, x, PY0+7], P.white, 1.3, ax);
       tex(g, exp === 0 ? '1' : `10^{${exp}}`, x, 502, 21, {a:ax, color:P.gloss});
     }
@@ -332,18 +344,21 @@ export function schulz(g:Stage, b:Clock) {
 
     const e5 = on(b, 'e5', 28);
     const y5 = ly(sig((-5+5.55)/.13));
-    g.line([lx(-5), PY0, lx(-5), y5+8], P.gold, 1.8, e5*ax, false, false, true);
+    // Crisp 3B1B dashed coordinate drop-lines to both axes at 10^-5.
+    g.line([lx(-5), PY0, lx(-5), y5+8], P.gold, 1.6, e5*ax, false, false, true);
+    g.line([LX0, y5, lx(-5)-8, y5], P.gold, 1.6, e5*ax, false, false, true);
     g.dot(lx(-5), y5, 7, P.gold, e5*ax, true);
     g.dot(lx(-5), y5, 2.8, P.white, e5*ax);
     tex(g, `\\approx 1\\;@\\;${col(P.gold, '10^{-5}')}`, lx(-5)+16, 294, 25, {align:'left', a:e5*ax});
 
-    const doneA = on(b, 'acc', 28);
-    crossInk(g, 'Input Singular Value · 输入奇异值', 960, 542, 21, ax*(1-doneA), P.gloss, P.gloss, 0);
+    // Strict fade-out-before-fade-in so the axis title and final conclusion NEVER collide!
+    const svOut = off(b, 'acc', 18), doneA = on(b, 'acc', 24);
+    ink(g, 'Input Singular Value · 输入奇异值', 960, 542, 21, ax*svOut, P.gloss);
     ink(g, 'All Muon Layers Restore 0.2 RMS · 全层恢复 0.2 更新尺度', 960, 542, 24, ax*doneA, P.gold, 'center', 'number');
   }
 
   // ── Lower Stage (custom → end): Table 3 Published Coefficients & 10-Bar a_k Profile ──
-  if (cust > .004) {
+  if (custIn > .004) {
     ink(g, 'k = 1:   (4.7325, −12.3350, 8.7963)', 148, 634, 22, on(b, 'c1', 28), P.gold, 'left', 'number');
     ink(g, 'k = 4–7: (3.6404, −4.5833, 1.7338)', 148, 686, 22, on(b, 'c4', 28), P.cyan, 'left', 'number');
     ink(g, 'k = 10:  (2.0, −1.5, 0.5)', 148, 738, 22, on(b, 'c10', 28), P.green, 'left', 'number');
@@ -361,7 +376,9 @@ export function schulz(g:Stage, b:Clock) {
     };
     for (let k = 0; k < 10; k++) {
       const x = 924+k*84, kn = known[k];
-      ink(g, String(k+1), x+30, 808, 20, tb, P.gloss, 'center', 'number');
+      if (k === 0 || k === 3 || k === 6 || k === 9) {
+        ink(g, String(k+1), x+30, 808, 20, tb, P.gloss, 'center', 'number');
+      }
       if (!kn) {
         g.rect([x, 756, 60, 26], P.axis, 1.2, .55*tb, false, true);
         continue;
@@ -377,5 +394,5 @@ export function schulz(g:Stage, b:Clock) {
     ink(g, '3.6404 × 4', 924+4.5*84+30, 616, 21, c4A, P.cyan, 'center', 'number');
   }
 
-  ink(g, 'Fig 5 · Table 3 · Eq 37', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
+  ink(g, 'Fig 5, Table 3, Eq 37', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
 }

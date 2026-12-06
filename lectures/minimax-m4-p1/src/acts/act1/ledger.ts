@@ -1,7 +1,7 @@
 // Act 1.10–1.12 · Pure 3B1B Matte: p1_14-style proportional compute ledger, Fig 2 RL curve, and 5-layer stack.
 import {
-  Clock, Stage, P, at, brace, check, cite, clamp, col, ink, lin, matteBar, mix, on, ramp, sCtl,
-  surround, tex, trace, type XY,
+  Clock, Stage, P, at, brace, check, cite, clamp, col, ink, lin, matteBar, mix, on, pieCircle,
+  ramp, sCtl, surround, tex, trace, type XY,
 } from './kit';
 
 // ── 1.10: compute_budget_20_21_percent ──────────────────────────────────────
@@ -32,7 +32,7 @@ export function ledger(g:Stage, b:Clock) {
     g.line([LX, yy, X_END, yy], P.axis, 1, (i ? .26 : .55)*intro);
   }
   g.line([LX, yBot, LX, yTop-8], P.white, 1.6, intro);
-  ink(g, 'Training Loss · 训练损失', LX+14, yTop-18, 22, on(b, 'ledger'), P.lightCyan, 'left');
+  ink(g, '训练损失', LX+14, yTop-18, 22, on(b, 'ledger'), P.lightCyan, 'left');
 
   const u = clamp((W_PRE*pre+W_MID*mid+W_POST*post)/(X_END-LX));
   const pts:XY[] = [];
@@ -52,7 +52,7 @@ export function ledger(g:Stage, b:Clock) {
   const z = on(b, 'zero', 26);
   if (z > .005) {
     check(g, 1300, 260, 16, P.green, z);
-    ink(g, '0 Loss Spikes · 全程零损失尖峰', 1328, 260, 23, z, P.green, 'left');
+    ink(g, '全程零损失尖峰', 1328, 260, 23, z, P.green, 'left');
   }
 
   // Hero: Single proportional matte 3-block horizontal bar (flush white edges, just like p1_14.png!).
@@ -75,11 +75,11 @@ export function ledger(g:Stage, b:Clock) {
   }
 
   // Labels cleanly attached directly to each proportional block.
-  ink(g, 'Pre-Training · 100%', LX+W_PRE/2, LY+LH/2, 28, clamp((pre-.65)/.35), P.white);
-  ink(g, '24K Sparse Attention from Scratch · 24K 稀疏预训练', LX+W_PRE/2, LY+LH+38, 23, on(b, 'k24'), P.cyan);
+  ink(g, 'Pre-Training (100%)', LX+W_PRE/2, LY+LH/2, 28, clamp((pre-.65)/.35), P.white);
+  ink(g, '24K 稀疏预训练', LX+W_PRE/2, LY+LH+38, 23, on(b, 'k24'), P.cyan);
 
   ink(g, '20%', X_MID+W_MID/2, LY+LH/2, 28, clamp((mid-.6)/.4), P.bg, 'center', 'number', 700);
-  ink(g, 'Mid-Training · 中训', X_MID+W_MID/2, LY-26, 22, on(b, 'mid'), P.green);
+  ink(g, '中训', X_MID+W_MID/2, LY-26, 22, on(b, 'mid'), P.green);
 
   // Clean Manim brace under Mid-Training expanding into its 3 stages (zero glass boxes!).
   const stg = on(b, 'stages');
@@ -91,12 +91,16 @@ export function ledger(g:Stage, b:Clock) {
     ink(g, '1M', sx+2, LY+LH+56, 22, on(b, 'm1'), P.white, 'center', 'number');
     ink(g, '→', sx+42, LY+LH+56, 21, on(b, 'sft'), P.green);
     ink(g, 'SFT', sx+82, LY+LH+56, 22, on(b, 'sft'), P.green);
-    ink(g, '3 Stages · 3 个阶段', sx, LY+LH+92, 20, stg, P.gloss);
+    ink(g, '3 个阶段', sx, LY+LH+92, 20, stg, P.gloss);
   }
 
   ink(g, '21%', X_POST+W_POST/2, LY+LH/2, 28, clamp((post-.6)/.4), P.bg, 'center', 'number', 700);
   ink(g, 'Post-Training RL', X_POST+W_POST/2, LY-26, 22, on(b, 'post'), P.gold);
   ink(g, '28 Experts + MOPD', X_POST+W_POST/2+12, LY+LH+38, 20, on(b, 'p21'), P.gold);
+
+  // Minimalist 3B1B ticking proportion pie-circles visualizing 20% and 21% of pre-training budget.
+  if (mid > .02) pieCircle(g, X_MID+W_MID/2, 768, 28, .20*mid, P.green, clamp(mid*3));
+  if (post > .02) pieCircle(g, X_POST+W_POST/2, 768, 28, .21*post, P.gold, clamp(post*3));
 }
 
 // ── 1.11: non_saturating_rl_scaling_curve ───────────────────────────────────
@@ -134,8 +138,8 @@ export function scaling(g:Stage, b:Clock) {
     g.line([sx(v), SY0, sx(v), SY0+7], P.white, 1.5, axes);
     ink(g, v+'×', sx(v), SY0+30, 21, mix(.45, 1, on(b, cue))*axes, P.white, 'center', 'number');
   });
-  ink(g, 'Relative RL Compute · 相对 RL 算力', (SX0+SX1)/2, 816, 23, on(b, 'rel'), P.white);
-  ink(g, 'Composite Index · 综合基准指数', SX0, 140, 24, on(b, 'index'), P.white, 'left');
+  ink(g, '相对 RL 算力', (SX0+SX1)/2, 816, 23, on(b, 'rel'), P.white);
+  ink(g, '综合基准指数', SX0, 140, 24, on(b, 'index'), P.white, 'left');
 
   // Smoothly advance pen position through exact spoken compute milestones.
   const keys:readonly [string, number][] = [['x1', 1], ['x20', 20], ['x40', 40], ['x60', 60], ['x100', 100]];
@@ -158,8 +162,17 @@ export function scaling(g:Stage, b:Clock) {
     }
   }
 
-  // Solid matte coral scaling curve + crisp matte dots (zero glow, zero area sheen).
+  // Crisp 1px dashed coordinate projection hairlines tracking the live pen tip onto both axes.
+  const unexp = on(b, 'unexplored'), dash = on(b, 'dashed'), buy = on(b, 'buying');
   if (visible.length >= 2) {
+    const tip = visible[visible.length-1];
+    const trackA = clamp((pen-1)/6)*mix(.58, .30, unexp);
+    if (trackA > .01) {
+      g.line([tip[0], tip[1]+8, tip[0], SY0], P.coral, 1, trackA, false, false, true);
+      g.line([SX0, tip[1], tip[0]-8, tip[1]], P.coral, 1, trackA, false, false, true);
+      g.dot(tip[0], SY0, 3.2, P.coral, trackA);
+      g.dot(SX0, tip[1], 3.2, P.coral, trackA);
+    }
     g.path(visible, P.coral, 3.6, 1, true, false);
   }
   RUNS.forEach(([x], i) => {
@@ -169,12 +182,12 @@ export function scaling(g:Stage, b:Clock) {
     g.dot(pts[i][0], pts[i][1], 2.2, P.white, a);
   });
 
-  ink(g, 'Small Scale · 小规模', sx(14), 686, 21, on(b, 'x20'), P.gloss, 'left');
-  ink(g, 'Large Scale · 大规模', sx(74), 516, 21, on(b, 'x60'), P.gloss, 'center');
-  ink(g, 'No Saturation · 尚无饱和', sx(96), sy(66.5), 24, on(b, 'sat'), P.gold, 'right');
+  // Labels placed cleanly behind the active tracking hairlines at their entrance cues (zero line intersections).
+  ink(g, '小规模', sx(10), 686, 21, on(b, 'x20'), P.gloss, 'center');
+  ink(g, '大规模', sx(46), 530, 21, on(b, 'x60'), P.gloss, 'center');
+  ink(g, '尚无饱和', sx(96), sy(66.5), 24, on(b, 'sat'), P.gold, 'right');
 
   // Vertical dashed divider at 100× + dashed gold trajectory extending into Unexplored Compute Regime.
-  const unexp = on(b, 'unexplored'), dash = on(b, 'dashed'), buy = on(b, 'buying');
   if (unexp > .005) {
     g.line([SX1, SY1, SX1, SY0], P.axis, 1.4, .65*unexp, false, false, true);
     ink(g, 'Unexplored', (SX1+SX_MAX)/2, 650, 23, unexp, P.gold);
@@ -201,14 +214,14 @@ export function scaling(g:Stage, b:Clock) {
   const srv = on(b, 'serving'), syn = on(b, 'synth'), ext = on(b, 'extra');
   if (srv > .005) {
     g.dot(1020, 610, 5, P.cyan, srv);
-    ink(g, 'Serving Efficiency · 推理效率', 1038, 610, 22, srv, P.white, 'left');
+    ink(g, '推理效率', 1038, 610, 22, srv, P.white, 'left');
   }
   if (syn > .005) {
     g.dot(1020, 656, 5, P.lightCyan, syn);
-    ink(g, 'Task Synthesis · 任务合成', 1038, 656, 22, syn, P.white, 'left');
+    ink(g, '任务合成', 1038, 656, 22, syn, P.white, 'left');
   }
   if (ext > .005) {
-    const [p0, c1, c2, p1] = sCtl([1330, 632], [1510, 354]);
+    const [p0, c1, c2, p1] = sCtl([1180, 632], [1510, 354]);
     g.bezier(p0, c1, c2, p1, P.gold, {st:2.2, a:.9*ext, t:ext, arrow:true});
   }
 
@@ -221,26 +234,27 @@ export function scaling(g:Stage, b:Clock) {
 // layer as we zoom into attention — ZERO "Act 2..7" text anywhere!
 type Layer = [cue:string, en:string, zh:string, color:string];
 const STACK:readonly Layer[] = [
-  ['a2', 'MSA2 · Sparse Attention', '稀疏注意力与键值压缩', P.cyan],
-  ['a3', 'Multimodal & 10-Step Muon', '原生多模态 · 视觉路由 · FP4 QAT', P.lightCyan],
+  ['a2', 'MSA2 Sparse Attention', '稀疏注意力与键值压缩', P.cyan],
+  ['a3', 'Multimodal & 10-Step Muon', '原生多模态与 FP4 QAT', P.lightCyan],
   ['a4', 'Hardware Roofline & 4 KiB SSD', '硬件 Roofline 与固态页对齐', P.green],
   ['a5', 'Cluster-Scale Training', '大规模稀疏训练底座', P.gold],
-  ['a67', 'Serving, Supernodes & 1M', '国产超节点 · MFlashKV · AFD · 功耗墙', P.orange],
+  ['a67', 'Serving, Supernodes & 1M', '国产超节点与功耗墙架构', P.orange],
 ];
 
 const LX0 = 430, LW = 1060, LH_LAYER = 84, LGAP = 24;
 const layerY = (i:number) => 672-i*(LH_LAYER+LGAP);
 
 export function roadmap(g:Stage, b:Clock) {
-  const f = b.frame, intro = ramp(f, 0, 36);
+  const f = b.frame;
   const enter = ramp(f, at(b, 'enter')-48, 68);
 
   // Gentle camera zoom into the bottom MSA2 layer as we transition naturally into attention.
   if (enter > 0) g.camera(1+.13*enter, 0, 0, [960, layerY(0)+LH_LAYER/2]);
 
-  // Clean centered architectural heading floating on pure black (ZERO "Act N" or "7 Acts").
-  ink(g, 'MiniMax-M4 Full-Stack Architecture', 960, 102, 32, on(b, 'part1')*(1-.65*enter), P.white);
-  ink(g, '底层全栈协同架构 · Sections 1–5', 960, 140, 21, on(b, 'sections')*(1-.65*enter), P.gloss);
+  // Clean centered architectural heading floating on pure black, fading smoothly before camera zoom climbs.
+  const headFade = 1-clamp(enter*2.2);
+  ink(g, 'MiniMax-M4 Full-Stack Architecture', 960, 108, 32, on(b, 'part1')*headFade, P.white);
+  ink(g, '底层全栈协同架构', 960, 144, 21, on(b, 'sections')*headFade, P.gloss);
 
   // Render the 5 vertical architectural cross-section layers (bottom = MSA2, top = Serving & 1M).
   STACK.forEach(([cue, en, zh, color], i) => {
@@ -279,10 +293,10 @@ export function roadmap(g:Stage, b:Clock) {
   }
 
   // Quiet purple dashed horizon above the stack hinting at RL Scaling ahead (zero "Act" text).
-  const p2 = on(b, 'part2')*(1-.75*enter);
+  const p2 = on(b, 'part2')*headFade;
   if (p2 > .005) {
     const yTopLine = layerY(4)-42;
     g.line([LX0+120, yTopLine, LX0+LW-120, yTopLine], P.purple, 1.6, p2, false, false, true);
-    ink(g, 'RL Scaling · 28 Specialists & MOPD', 960, yTopLine-22, 21, p2, P.purple);
+    ink(g, 'RL 扩展：28 专家与 MOPD', 960, yTopLine-22, 21, p2, P.purple);
   }
 }

@@ -28,7 +28,7 @@ export const asymmetry:Draw = (g, b) => {
   // Floating centered Eq (19) directly on pure black (3B1B Write animation, zero static floor).
   const eq19 = `${vIffn}(${vNe}) = \\frac{6 h f\\, ${vNe}}{3 ${vBeta} h f + ${vC}\\, ${vNe}} = ${vImax} \\cdot \\frac{${vNe}}{${vNe} + ${vNh}}`;
   tex(g, eq19, 960, 114, 38, {a:1, write:intOn});
-  ink(g, 'Eq 19 · §3.3.3', 1760, 82, 18, .40*Math.max(intro*.4, eqOn), P.gloss, 'right', 'source');
+  ink(g, 'Eq 19 (§3.3.3)', 1760, 82, 18, .40*Math.max(intro*.4, eqOn), P.gloss, 'right', 'source');
 
   // Crisp FP4 SwiGLU parameter line floating quietly beneath Eq 19 (no card!).
   if (fp4On > .005) {
@@ -72,7 +72,7 @@ export const asymmetry:Draw = (g, b) => {
     subPts.push([hx, OY]);
     g.poly(subPts, {fill:P.blue, a:belowOn, fillAlpha:.18, line:P.blue, st:0, main:true});
     ink(g, 'Weight-Bound', (OX+hx)/2, OY-76, 22, belowOn, P.lightCyan, 'center', 'anchor', 700);
-    ink(g, 'Flat Latency · 延迟平直', (OX+hx)/2, OY-42, 20, belowOn, P.gloss);
+    ink(g, '延迟平直', (OX+hx)/2, OY-42, 20, belowOn, P.gloss);
   }
 
   // Crisp hyperbolic saturation curve traced in matte P.purple.
@@ -90,7 +90,6 @@ export const asymmetry:Draw = (g, b) => {
   }
 
   // Opposing operating points: Colocation ties them together; Attention wants LEFT (small b), FFN wants RIGHT (large n_e)!
-  const sep = Math.max(oppOn*.45, Math.max(largeOn, smallOn));
   const attU = mix(.22, .065, Math.max(oppOn*.6, smallOn));
   const ffnU = mix(.22, .72, Math.max(oppOn*.6, largeOn));
   const [ax, ay] = pt(attU);
@@ -102,27 +101,28 @@ export const asymmetry:Draw = (g, b) => {
     const tetherA = markerA*(1-largeOn*.35);
     g.line([ax, ay, fx, fy], P.coral, 2, .70*tetherA, false, false, true);
     if (oppOn > .05 && largeOn < .9) {
-      ink(g, 'Colocation Forces One Batch Size · 合置被迫共享批尺寸', (ax+fx)/2, Math.min(ay, fy)-46, 22,
+      ink(g, '合置被迫共享批尺寸', (ax+fx)/2, Math.min(ay, fy)-46, 22,
         oppOn*(1-largeOn*.7), P.coral);
     }
 
-    // Attention operating dot (pulling LEFT for low latency).
+    // Attention operating dot (pulling LEFT for low latency; stacked label stays far left of hx=524!).
     g.dot(ax, ay, 10, P.lightCyan, markerA, true);
     g.dot(ax, ay, 3.8, P.bg, markerA);
     if (smallOn > .05 || oppOn > .1) {
       const sa = Math.max(oppOn*.7, smallOn);
-      g.line([ax+14, ay-38, Math.max(OX+24, ax-46), ay-38], P.lightCyan, 2.4, sa, true);
-      ink(g, 'Attention · 小微批低延迟', OX+26, ay-72, 22, sa, P.lightCyan, 'left', 'anchor', 700);
+      g.line([ax+14, ay-26, Math.max(OX+24, ax-46), ay-26], P.lightCyan, 2.4, sa, true);
+      ink(g, 'Attention', OX+24, ay-84, 22, sa, P.lightCyan, 'left', 'anchor', 700);
+      ink(g, '小微批低延迟', OX+24, ay-54, 20, sa*.9, P.gloss, 'left');
     }
 
-    // MoE FFN operating dot (pulling RIGHT past n_{1/2} for compute saturation).
+    // MoE FFN operating dot (pulling RIGHT past n_{1/2} for compute saturation; cleanly between gridlines!).
     g.dot(fx, fy, 10, P.purple, markerA, true);
     g.dot(fx, fy, 3.8, P.bg, markerA);
     if (largeOn > .05 || oppOn > .1) {
       const la = Math.max(oppOn*.7, largeOn);
-      g.line([fx-54, fy+48, fx+54, fy+48], P.purple, 2.4, la, true);
-      ink(g, 'MoE FFN · 渴望大批量', fx, fy+82, 22, la, P.purple, 'center', 'anchor', 700);
-      ink(g, 'Absorbs Larger Batches', fx, fy+114, 20, largeOn, P.gloss);
+      g.line([fx-54, fy+36, fx+54, fy+36], P.purple, 2.4, la, true);
+      ink(g, 'MoE FFN (渴望大批量)', fx, fy+66, 22, la, P.purple, 'center', 'anchor', 700);
+      ink(g, 'Absorbs Larger Batches', fx, fy+96, 20, largeOn, P.gloss);
     }
   }
 };
@@ -154,12 +154,12 @@ export const aggregate:Draw = (g, b) => {
 
   // Quiet vertical divider directly on pure black (p2_05.png side-by-side layout, ZERO outer cards!).
   g.line([820, 108, 820, 818], P.axis, 1.2, .32*Math.max(intro*.4, afdOn), false, true);
-  ink(g, 'Eq 20 · §3.3.3', 1760, 82, 18, .40*eqOn, P.gloss, 'right', 'source');
+  ink(g, 'Eq 20 (§3.3.3)', 1760, 82, 18, .40*eqOn, P.gloss, 'right', 'source');
 
   // ── LEFT SIDE: Colocation (x=130..770) ──
   const LCX = 450;
   const la = Math.max(intro*.55, coOn)*leftFocus;
-  ink(g, 'Colocation · 合置模式', LCX, 106, 30, la, P.white, 'center', 'anchor', 700);
+  ink(g, 'Colocation (合置模式)', LCX, 106, 30, la, P.white, 'center', 'anchor', 700);
 
   const coLatex = `n_{e}^{\\mathrm{co}} = \\frac{s\\, K\\, ${vDD}\\, ${vBco}}{E}`;
   tex(g, coLatex, LCX, 198, 36, {a:leftFocus, write:meanOn});
@@ -183,7 +183,7 @@ export const aggregate:Draw = (g, b) => {
   if (sloOn > .005) {
     cross(g, 232, 574, 12, P.coral, sloOn*leftFocus);
     tex(g, `${vBco} \\uparrow`, 262, 574, 24, {a:sloOn*leftFocus, align:'left'});
-    ink(g, 'Breaks Latency SLO · 撞破延迟红线', 352, 574, 22, sloOn*leftFocus, P.coral, 'left');
+    ink(g, 'Breaks Latency SLO (撞破延迟红线)', 352, 574, 22, sloOn*leftFocus, P.coral, 'left');
   }
   if (fanOn > .005) {
     cross(g, 232, 636, 12, P.coral, fanOn*leftFocus);
@@ -195,13 +195,13 @@ export const aggregate:Draw = (g, b) => {
   // ── RIGHT SIDE: AFD Disaggregated Pools & Eq (20) (x=880..1760) ──
   if (rightFocus > .005) {
     const RCX = 1320;
-    ink(g, 'AFD  ·  Attention–FFN Disaggregation', RCX, 106, 30, rightFocus, P.white, 'center', 'anchor', 700);
+    ink(g, 'AFD: Attention–FFN Disaggregation', RCX, 106, 30, rightFocus, P.white, 'center', 'anchor', 700);
 
     // Floating Eq (20) with 3B1B Write animation + gold SurroundingRectangle around b R_A / 12 g!
     const eq20 = `n_{e}^{\\mathrm{AFD}} = \\frac{s\\, K\\, ${vBb}\\,(${vRA}/${vGg})}{E} \\approx \\frac{${vBb}\\,${vRA}}{12\\,${vGg}}`;
     tex(g, eq20, RCX, 198, 36, {a:rightFocus, write:eqOn});
     if (ratioOn > .005) {
-      surround(g, [RCX+182, 152, 146, 92], P.gold, ratioOn*rightFocus, {st:1.8});
+      surround(g, [RCX+182, 152, 146, 92], P.gold, ratioOn*rightFocus, {st:1.5});
     }
 
     // Left column: R_A Attention ranks (small micro-batch b).
@@ -244,8 +244,11 @@ export const aggregate:Draw = (g, b) => {
 
     // Bottom steady-state pipeline cadence floating cleanly directly on black.
     if (steadyOn > .005) {
-      ink(g, 'Steady-State Interval · 稳态流水节拍', RCX, 710, 22, steadyOn, P.gloss);
+      ink(g, 'Steady-State Interval (稳态流水节拍)', RCX, 706, 22, steadyOn, P.gloss);
       tex(g, `\\Delta t = \\max(${vTA},\\; ${vTF},\\; ${vTC})`, RCX, 766, 36, {a:steadyOn, write:maxOn});
+      if (maxOn > .4) {
+        surround(g, [RCX-210, 734, 420, 64], P.gold, clamp((maxOn-.4)/.5)*steadyOn*.75, {st:1.5});
+      }
     }
   }
 };
@@ -280,6 +283,21 @@ export const epQuestion:Draw = (g, b) => {
   const bw = 270;
   const x8 = 360, x16 = 825, x32 = 1290;
   const h8 = 340, h16 = 170, h32 = 85;
+
+  // Crisp Y-axis reference ticks & whisper-quiet dashed projection hairlines broken cleanly around bars.
+  mono(g, '2×', OX-18, OY-h8, 20, baseA*.85, P.purple, 'right');
+  mono(g, '1×', OX-18, OY-h16, 20, Math.max(baseA*.5, ep16On), P.cyan, 'right');
+  mono(g, '0.5×', OX-18, OY-h32, 20, Math.max(baseA*.25, whyOn), P.gold, 'right');
+  g.line([OX, OY-h8, x8-4, OY-h8], P.purple, 1.2, .45*baseA, false, false, true);
+  const a16Guide = .45*Math.max(baseA*.4, ep16On);
+  g.line([OX, OY-h16, x8-4, OY-h16], P.cyan, 1.2, a16Guide, false, false, true);
+  g.line([x8+bw+4, OY-h16, x16-4, OY-h16], P.cyan, 1.2, a16Guide, false, false, true);
+  if (whyOn > .05) {
+    const a32Guide = .35*whyOn;
+    g.line([OX, OY-h32, x8-4, OY-h32], P.gold, 1.2, a32Guide, false, false, true);
+    g.line([x8+bw+4, OY-h32, x16-4, OY-h32], P.gold, 1.2, a32Guide, false, false, true);
+    g.line([x16+bw+4, OY-h32, x32-4, OY-h32], P.gold, 1.2, a32Guide, false, false, true);
+  }
 
   // Spotlight evolution: EP8 dims slightly once ruled out; EP16 stays crisp; EP32 spotlights on question!
   const a8 = baseA*dimTo(1-ruleOn*.45+dblOn*.35-halveOn*.40, .42);

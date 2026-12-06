@@ -67,8 +67,8 @@ export function textRouter(g:Stage, b:Clock) {
     baseFill:P.purple, hiFill:P.purple, baseAlpha:.32, lit:() => 0, main:true,
   });
   g.line([960, 80, 960, 134], P.gold, 2.2, intro*mix(.4, 1, modA));
-  ink(g, 'Text · 文本', 140, 150, 21, intro*mix(.55, 1, txtOn), P.cyan, 'left');
-  ink(g, 'Visual · 视觉', 1780, 150, 21, intro*visFade, P.gloss, 'right');
+  ink(g, 'Text', 140, 150, 21, intro*mix(.55, 1, txtOn), P.cyan, 'left');
+  ink(g, 'Visual', 1780, 150, 21, intro*visFade, P.gloss, 'right');
 
   // Clean matte Bezier fan from active text token into the 8-expert plane (smooth dual-layer color crossfade).
   const exA = intro*mix(.34, 1, on(b, 'each', 30));
@@ -207,7 +207,7 @@ export function textRouter(g:Stage, b:Clock) {
         g.line([x, 744-12*s, x, 744+12*s], P.gold, 2.2, a*now, true);
       }
     });
-    ink(g, 'Reversal → Reset + Nudge · 反转清零回弹', L, 804, 21, on(b, 'reversal', 28)*bc, P.coral, 'left');
+    ink(g, '反转清零回弹', L, 804, 21, on(b, 'reversal', 28)*bc, P.coral, 'left');
   }
 
   ink(g, 'Eq 9', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
@@ -225,8 +225,8 @@ export function hotspot(g:Stage, b:Clock) {
   const qA = on(b, 'strictly', 36);
 
   // Top mixed token ribbon floating directly on pure black.
-  ink(g, 'Mixed Sequence · 混合序列', 148, 74, 21, intro, P.gloss, 'left');
-  ink(g, 'High Visual Similarity · 视觉词元高度同质', 1774, 74, 21, alike, P.cyan, 'right');
+  ink(g, 'Mixed Sequence', 148, 74, 21, intro, P.gloss, 'left');
+  ink(g, '视觉词元高度同质', 1774, 74, 21, alike, P.cyan, 'right');
   tokenRibbon(g, 104, 40, intro, mix(1, .28, vis), f);
 
   // Left-upper: compact Token-Choice Router matte block + subtle S-ribbon from visual tokens.
@@ -236,14 +236,14 @@ export function hotspot(g:Stage, b:Clock) {
     line:P.cyan, st:1.2, a:.48*rtA, fillAlpha:.1, t:rtA,
   });
   matteBox(g, [RX, RY, RW, RH], P.cyan, rtA, {line:P.white, st:1.4, fillAlpha:.86, main:true});
-  ink(g, 'Token-Choice · 词元选专家', RX+RW/2, RY+34, 22, rtA, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Token-Choice', RX+RW/2, RY+34, 22, rtA, P.bg, 'center', 'anchor', 700);
 
   // Right: 8-expert matte bars — starts smooth, then visual herding pushes E2 & E5 through the capacity hairline!
   const ld = on(b, 'tc', 48), hot = on(b, 'hot', 64), balA = on(b, 'balance', 28);
   expertAxis(g, BASE8, intro, e => HOT[e] > .5 ? 1 : mix(1, .34, hot),
     e => [P.coral, HOT[e] > .5 ? hot : 0]);
   g.line([922, CAP8, 1774, CAP8], P.white, 1.6, intro*mix(.35, 1, balA), false, false, true);
-  ink(g, 'Capacity · 容量上限', 1774, CAP8-22, 20, balA, P.white, 'right');
+  ink(g, 'Capacity', 1774, CAP8-22, 20, balA, P.white, 'right');
 
   for (let e = 0; e < E; e++) {
     const big = HOT[e] > .5;
@@ -275,7 +275,7 @@ export function hotspot(g:Stage, b:Clock) {
   // Corrupted text bias state b_e (triggered strictly on `corrupt`).
   const tcA = on(b, 'tc', 30), cr = on(b, 'corrupt', 36);
   const BY = 386;
-  ink(g, 'Text Bias · 文本偏置', RX, BY-28, 21, tcA, P.gloss, 'left');
+  ink(g, 'Text Bias', RX, BY-28, 21, tcA, P.gloss, 'left');
   tex(g, vBe, RX-18, BY+14, 28, {align:'right', a:tcA});
   matteIntervals(g, [RX, BY, RW, 28], 8, tcA, {
     baseFill:P.green, hiFill:P.coral, baseAlpha:.52, hiAlpha:.9,
@@ -286,21 +286,21 @@ export function hotspot(g:Stage, b:Clock) {
     g.bezier(...hCtl(p0, p1), P.coral, {st:2.2, a:cr, t:cr, arrow:true, dashed:true});
     const cp = hPath(p0, p1, 22);
     for (let j = 0; j < 2; j++) packet(g, cp, cycle(f, 72, j/2), P.coral, cr*off(b, 'strictly', 36), 5);
-    ink(g, 'Corrupted by Visual Hotspots · 逆向污染', RX, BY+54, 21, cr, P.coral, 'left');
+    ink(g, '视觉热点逆向污染', RX, BY+54, 21, cr, P.coral, 'left');
   }
 
   // Left-lower: Naive Sequence-Wide Expert Choice → Causal Leakage (strictly x <= 770, zero collision with timer).
   const sw = on(b, 'seqwide', 36), leak = on(b, 'future', 36), vio = on(b, 'violate', 28);
   if (sw > .005) {
-    ink(g, 'Sequence-Wide Expert Choice · 跨整序列专家选择', 148, 514, 22, sw, P.white, 'left');
+    ink(g, 'Sequence-Wide Expert Choice', 148, 514, 22, sw, P.white, 'left');
     const SX = 148, SY = 610, SW = 44, SP = 52;
     for (let i = 0; i < 12; i++) {
       const a = sw*ramp(f, at(b, 'seqwide')+4*i, 20), x = SX+i*SP;
       const fill = i === 4 ? P.gold : i < 4 ? P.cyan : P.axis;
       matteBox(g, [x, SY, SW, 34], fill, a, {line:P.white, st:1.1, fillAlpha:i > 4 ? .36 : .86, main:true});
     }
-    ink(g, 'Past · 过去', SX+2*SP-6, SY+56, 20, sw, P.cyan);
-    ink(g, 'Future · 未来', SX+8.5*SP, SY+56, 20, sw, P.gloss);
+    ink(g, 'Past', SX+2*SP-6, SY+56, 20, sw, P.cyan);
+    ink(g, 'Future', SX+8.5*SP, SY+56, 20, sw, P.gloss);
     for (const t of [8, 10]) {
       const x0 = SX+4*SP+SW/2, x1 = SX+t*SP+SW/2;
       const pts:XY[] = Array.from({length:25}, (_, k) => {
@@ -310,7 +310,7 @@ export function hotspot(g:Stage, b:Clock) {
       g.path(trace(pts, leak), P.coral, 2.2, leak, false, true);
     }
     cross(g, SX+7*SP+SW/2, SY-38, 14, P.coral, vio, vio);
-    ink(g, 'Causal Leakage · 偷看未来导致因果泄漏', 456, 718, 23, on(b, 'causality', 28), P.coral);
+    ink(g, 'Causal Leakage · 因果泄漏', 456, 718, 23, on(b, 'causality', 28), P.coral);
   }
 
   // Question prompt: giant matte gold ? above experts, prompt cleanly right of x = 1120 (timer at (960, 831) wide open!).
@@ -355,12 +355,8 @@ export function blockChoice(g:Stage, b:Clock) {
 
   const defA = on(b, 'defines', 28);
   const b1Mid = (b1x0+b1x1)/2, b2Mid = (b2x0+b2x1)/2;
-  const b1W = texW(col(P.green, 'B_{1}'), 25);
-  ink(g, 'Visual Block', b1Mid-b1W/2-8, 156, 21, defA, P.green, 'right');
-  tex(g, col(P.green, 'B_{1}'), b1Mid+b1W/2+6, 156, 25, {a:defA});
-  const b2W = texW(col(P.green, 'B_{2}'), 25);
-  ink(g, 'Visual Block', b2Mid-b2W/2-8, 156, 21, defA, P.green, 'right');
-  tex(g, col(P.green, 'B_{2}'), b2Mid+b2W/2+6, 156, 25, {a:defA});
+  tex(g, col(P.green, 'B_{1}'), b1Mid, 156, 26, {a:defA});
+  tex(g, col(P.green, 'B_{2}'), b2Mid, 156, 26, {a:defA});
 
   // Subtle matte S-ribbon opening Visual Block B_1 down into the 8×8 Expert-Choice matrix.
   g.zoomRibbon([b1x0, b1x1, 130], [CX, CX+8*CC, CY], P.green, {
@@ -370,7 +366,7 @@ export function blockChoice(g:Stage, b:Clock) {
   // Left: 8×8 matte Expert-Choice board for B_1 (rows = experts, columns = tokens in B_1).
   const bxW = texW(col(P.green, 'B_{1}'), 24);
   tex(g, col(P.green, 'B_{1}'), CX, CY-28, 24, {align:'left', a:bd});
-  ink(g, '块内专家反向选词元 · Experts Pick Top Tokens', CX+bxW+22, CY-28, 21, bd, P.white, 'left');
+  ink(g, '块内专家反向选词元', CX+bxW+22, CY-28, 21, bd, P.white, 'left');
 
   for (let e = 0; e < E; e++) {
     mono(g, 'E'+(e+1), CX-22, CY+e*CC+CC/2, 20, bd, P.gloss, 'right');
@@ -397,21 +393,24 @@ export function blockChoice(g:Stage, b:Clock) {
 
   const lkA = on(b, 'leakage', 28);
   check(g, CX+10, 826, 20, P.green, lkA);
-  ink(g, 'Zero Cross-Block Causal Leakage · 零跨块因果泄漏', CX+36, 826, 22, lkA, P.green, 'left');
+  ink(g, 'Zero Causal Leakage · 零跨块因果泄漏', CX+36, 826, 22, lkA, P.green, 'left');
 
   // Right-upper: Floating Eq 10 directly on pure black (zero frame).
   const eq10 = `${vCB} = \\min\\!\\left(\\left\\lceil \\frac{k\\,|${vBlk}|}{E} \\right\\rceil,\\; |${vBlk}|\\right)`;
   tex(g, eq10, 888, 226, 40, {align:'left', a:on(b, 'cb', 16), write:on(b, 'cb', 52)});
-  ink(g, 'Hard Visual Capacity Cap · 视觉负载数学封顶', 888, 304, 22, on(b, 'ceiling', 28), P.gloss, 'left');
+  ink(g, '视觉负载数学封顶', 888, 304, 22, on(b, 'ceiling', 28), P.gloss, 'left');
 
   // Right-middle: Exact 8 expert matte bars from 3.8 smoothly flattening & crossfading onto the emerald hard cap c_B!
   expertAxis(g, BASE9, intro, () => 1, () => [P.green, flat]);
   const oldCapY = BASE9-166, newCapY = BASE9-136;
-  g.line([922, oldCapY, 1774, oldCapY], P.white, 1.3, intro*(1-flat)*.65, false, false, true);
+  // Retire old dashed cap cleanly before Hard Cap + c_B labels appear 30px above newCapY (zero line-thru!).
+  const oldCapA = intro*clamp(1-flat*3.2)*.65;
+  const capLabA = clamp((flat-.36)/.45);
+  g.line([922, oldCapY, 1774, oldCapY], P.white, 1.3, oldCapA, false, false, true);
   g.line([922, newCapY, 1774, newCapY], P.green, 2.2, flat, false, true);
   const cbW = texW(vCB, 26);
-  tex(g, vCB, 1774-cbW, newCapY-28, 26, {align:'left', a:flat});
-  ink(g, 'Hard Cap · 严格封顶', 1774-cbW-22, newCapY-28, 21, flat, P.green, 'right');
+  tex(g, vCB, 1774-cbW, newCapY-30, 26, {align:'left', a:capLabA});
+  ink(g, 'Hard Cap', 1774-cbW-18, newCapY-30, 21, capLabA, P.green, 'right');
 
   for (let e = 0; e < E; e++) {
     const big = HOT[e] > .5;
@@ -432,7 +431,7 @@ export function blockChoice(g:Stage, b:Clock) {
       arrow(g, [888, WY], [WX-24, WY], visBlk, P.cyan, .85*visBlk, 2.2);
       packet(g, [[888, WY], [WX-40, WY]], cycle(f, 70), P.cyan, visBlk*(1-.65*pert), 5);
       cross(g, WX-30, WY, 12, P.coral, pert, pert);
-      ink(g, 'Visual · 视觉', 1002, WY-28, 21, visBlk, P.cyan);
+      ink(g, 'Visual', 1002, WY-28, 21, visBlk, P.cyan);
     }
     ink(g, 'Text-Only →', WX+28, 724, 23, wall, P.white, 'left');
     tex(g, `${vBe}\\;\\&\\;\\mathcal{L}_{\\text{aux}}`, WX+194, 724, 27, {
@@ -441,5 +440,5 @@ export function blockChoice(g:Stage, b:Clock) {
     ink(g, '仅文本更新偏置与辅助损失', WX+28, 770, 21, on(b, 'aux', 26), P.gloss, 'left');
   }
 
-  ink(g, 'Eq 10 · Fig 3', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
+  ink(g, 'Eq 10, Fig 3', 1840, 856, 18, intro*.4, P.gloss, 'right', 'source');
 }

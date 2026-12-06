@@ -1,9 +1,9 @@
 // Act 2.3–2.5: Shared-KV MQA 128→1 fan-in, matte 3D VO-RoPE rounding trap (question), and Paper Card #1 (Eq 1).
 import {drawAxes3D, drawCurve3D, drawGrid3D, makeCam3D, type Cam3D, type Vec3} from '../../cinema3d';
 import {
-  Clock, Stage, P, at, braceH, braceV, check, clamp, col, cross, crossBox, dimTo, hPath, ink,
-  lin, matteBox, mix, on, ramp, stream, surroundingRect, tex, texW, trace, vCj, vHkv, vHq, vKj,
-  vRj, vVj, type XY,
+  Clock, Stage, P, at, braceH, braceV, check, clamp, col, cross, crossBox, dimTo, glideRect,
+  hPath, ink, lin, matteBox, mix, on, ramp, stream, surroundingRect, tex, texW, trace, vCj, vHkv,
+  vHq, vKj, vRj, vVj, type Bounds, type XY,
 } from './kit';
 
 const proj = (cam:Cam3D, p:Vec3):XY => { const q = cam.project(p); return [q.x, q.y]; };
@@ -20,7 +20,8 @@ export function sharedKv(g:Stage, b:Clock) {
   const dimA = on(b, 'dim', 20);
   const wLeft = texW(`H_{q} = 128`, 40);
   const wMid = texW(`\\longrightarrow\\; H_{kv} = 1`, 40);
-  const topX = 960-(wLeft+wMid+220)/2;
+  const wDim = texW(`,\\quad c_{j} \\in \\mathbb{R}^{256}`, 36);
+  const topX = 960-(wLeft+wMid+wDim+50)/2;
   tex(g, `${vHq} = 128`, topX, 92, 40, {align:'left', a:hqA, write:Math.max(clamp(f/42), on(b, 'hq', 40))});
   tex(g, `\\longrightarrow\\; ${vHkv} = 1`, topX+wLeft+18, 92, 40, {
     align:'left', a:hkvA, write:on(b, 'hkv', 42),
@@ -28,6 +29,15 @@ export function sharedKv(g:Stage, b:Clock) {
   tex(g, `,\\quad ${vCj} \\in \\mathbb{R}^{256}`, topX+wLeft+wMid+32, 92, 36, {
     align:'left', a:dimA, write:on(b, 'dim', 42),
   });
+  // Gliding 1.5px Manim term frame: H_q=128 → H_kv=1 → c_j ∈ R^256!
+  const bHq:Bounds = [topX-10, 62, wLeft+20, 60];
+  const bHkv:Bounds = [topX+wLeft+60, 62, wMid-40, 60];
+  const bDim:Bounds = [topX+wLeft+wMid+56, 62, wDim-18, 60];
+  const g1 = on(b, 'hkv', 36), g2 = on(b, 'dim', 36), gOut = 1-on(b, 'packing', 36);
+  if (hqA > .005 && gOut > .005) {
+    const m01:Bounds = [mix(bHq[0], bHkv[0], g1), 62, mix(bHq[2], bHkv[2], g1), 60];
+    glideRect(g, m01, bDim, g2, P.gold, hqA*gOut*.78, 1.5);
+  }
 
   // Left-to-center: 128 query heads fanning cleanly into ONE matte shared 256-D vector c_j.
   const QX = 176, QY0 = 210, QY1 = 746, LINES = 32;
@@ -50,16 +60,18 @@ export function sharedKv(g:Stage, b:Clock) {
       stream(g, f, at(b, 'share')+i*5, hPath([QX+24, y0], [CX-6, y1], 24), 96, 1, P.cyan, conv*.88, 4.5);
     }
   }
-  ink(g, '128 Query Heads · 128 查询头', QX, 784, 22, qOn, P.cyan, 'left');
+  ink(g, '128 查询头', QX, 784, 22, qOn, P.cyan, 'left');
 
-  // One shared matte 256-D vector column c_j.
+  // One shared matte 256-D vector column c_j (c_j floats cleanly ABOVE column on pure black — zero line-thru!).
   const cjA = Math.max(base*.4, on(b, 'one', 36));
   matteBox(g, [CX, CY-CH/2, CW, CH], P.green, cjA, {fillAlpha:.86, edge:P.white, st:1.5, main:true});
   for (let r = 1; r < 8; r++) g.line([CX+2, CY-CH/2+r*CH/8, CX+CW-2, CY-CH/2+r*CH/8], P.white, .8, .35*cjA);
-  tex(g, `${vCj}`, CX+CW/2, CY, 36, {a:Math.max(cjA*.6, on(b, 'cj', 24)), color:P.bg});
+  const cjLabA = Math.max(cjA*.65, on(b, 'cj', 24));
+  tex(g, `${vCj}`, CX+CW/2, CY-CH/2-30, 36, {a:cjLabA, color:P.green});
+  surroundingRect(g, [CX+CW/2-28, CY-CH/2-54, 56, 46], P.green, on(b, 'cj', 30)*(1-on(b, 'packing', 36))*.8, 1.5);
   braceV(g, CY-CH/2, CY+CH/2, CX-14, -1, P.gloss, on(b, 'dim', 30)*.8, 14);
   ink(g, '256-D', CX-42, CY, 20, on(b, 'dim', 30), P.gloss, 'right', 'number');
-  ink(g, 'Shared K & V · 键值同源', CX+CW/2, CY+CH/2+34, 20, on(b, 'keys', 30), P.green);
+  ink(g, '键值同源共享', CX+CW/2, CY+CH/2+34, 20, on(b, 'keys', 30), P.green);
 
   // Clean outgoing K and V vector arrows (no bulky ribbons!).
   const kvK = on(b, 'keys', 30), kvV = on(b, 'values', 30);
@@ -82,7 +94,7 @@ export function sharedKv(g:Stage, b:Clock) {
   const shrink = ramp(f, at(b, 'cuts'), 96);
   const x4A = on(b, 'x4', 28);
   if (cutA > .005) {
-    ink(g, 'Per-Token KV Cache · 单词元 KV 显存', RX, RY-28, 22, cutA, P.gloss, 'left');
+    ink(g, '单词元 KV 显存', RX, RY-28, 22, cutA, P.gloss, 'left');
     // Subtle ghost footprints of the 3 eliminated columns once collapsed.
     for (let i = 1; i < 4; i++) {
       const gx = RX+i*(COL_W+GAP);
@@ -113,7 +125,7 @@ export function sharedKv(g:Stage, b:Clock) {
   const liftA = on(b, 'lifts', 36), liftT = ramp(f, at(b, 'lifts'), 110);
   if (liftA > .005) {
     const GX = RX, GY = 668, GW = 540, GH = 156;
-    ink(g, 'Arithmetic Intensity · 算术强度', GX, GY-GH-26, 22, liftA, P.gloss, 'left');
+    ink(g, '算术强度 (Arithmetic Intensity)', GX, GY-GH-26, 22, liftA, P.gloss, 'left');
     g.line([GX, GY, GX+GW, GY], P.axis, 1.4, liftA, false, true);
     g.line([GX, GY, GX, GY-GH], P.axis, 1.4, liftA, false, true);
     const fullCurve:XY[] = Array.from({length:41}, (_, i) => {
@@ -135,9 +147,9 @@ export function sharedKv(g:Stage, b:Clock) {
   // Concise bottom bonuses (no cards).
   const amA = on(b, 'amortizes', 30), trA = on(b, 'trims', 30);
   check(g, RX+10, 742, 20, P.cyan, amA);
-  ink(g, 'Amortizes Softmax · 摊薄 Softmax', RX+38, 742, 22, amA, P.white, 'left');
+  ink(g, '摊薄 Softmax 开销', RX+38, 742, 22, amA, P.white, 'left');
   check(g, RX+10, 788, 20, P.green, trA);
-  ink(g, 'Trims Backward Traffic · 缩减反向流量', RX+38, 788, 22, trA, P.white, 'left');
+  ink(g, '缩减反向流量', RX+38, 788, 22, trA, P.white, 'left');
 }
 
 // ── 2.4 (QUESTION) · VO-RoPE Rounding Trap ──────────────────────────────────
@@ -146,15 +158,17 @@ export function voRope(g:Stage, b:Clock) {
   const f = b.frame;
   const base = clamp(f/20);
 
-  // Top centered floating mathematical equation on pure black (no slide header!).
+  // Top centered floating mathematical equation on pure black (strict 10f non-overlap breath!).
   const exactA = on(b, 'exact', 20);
-  const brkA = on(b, 'brk', 24);
+  const brkF = at(b, 'brk');
+  const idOut = 1-ramp(f, brkF-22, 22);
+  const brkA = ramp(f, brkF+10, 24);
   const idLatex = `${vRj}^{-1}\\,${vRj}\\,${vCj} = ${vCj}`;
   const trapLatex = `${vRj}^{-1}\\,${col(P.coral, 'Q')}(${vRj}\\,${vCj}) \\;${col(P.gold, '\\neq')}\\; ${vCj}`;
 
-  // Before `brk`, show clean identity at top center; on `brk`, smoothly crossfade into the broken inequality!
-  tex(g, idLatex, 960, 84, 42, {a:exactA*(1-brkA), write:on(b, 'exact', 46)});
-  tex(g, trapLatex, 960, 84, 46, {a:brkA, write:on(b, 'brk', 48)});
+  // Clean fade-out completes 10 frames BEFORE broken inequality fades & writes in (0 overlap!).
+  tex(g, idLatex, 960, 84, 42, {a:exactA*idOut, write:on(b, 'exact', 46)});
+  tex(g, trapLatex, 960, 84, 46, {a:brkA, write:ramp(f, brkF+10, 46)});
   const tw = texW(`R_{j}^{-1}\\,Q(R_{j}\\,c_{j}) \\;\\neq\\; c_{j}`, 46);
   surroundingRect(g, [960-tw/2-22, 48, tw+44, 72], P.gold, on(b, 'fp8', 30)*.9, 1.6);
 
@@ -245,26 +259,28 @@ export function voRope(g:Stage, b:Clock) {
     g.line([sx, sy, tx, ty], color, 1.2, .68*a);
     g.dot(tx, ty, 3.5, color, a);
   };
-  call('Original · 原向量', 120, 676, 200, 656, [rLen, 0, 0], base, P.green, 'left');
-  call('Rotated Key · 旋转键', 120, 224, 240, 240, rEnd3, ropeA, P.cyan, 'left');
-  call('Outlier + Quantization · 离群舍入', 530, 166, 530, 188, [rEnd3[0], rEnd3[1], 1.36], qSnap, P.coral, 'center');
-  call('Residual Error · 残差失真', 120, 728, 300, 716, [1.66, -.44, 0], fp8A, P.gold, 'left');
+  call('原向量', 120, 676, 200, 656, [rLen, 0, 0], base, P.green, 'left');
+  call('旋转键', 120, 224, 240, 240, rEnd3, ropeA, P.cyan, 'left');
+  call('离群值舍入', 530, 166, 530, 188, [rEnd3[0], rEnd3[1], 1.36], qSnap, P.coral, 'center');
+  call('残差失真', 120, 728, 300, 716, [1.66, -.44, 0], fp8A, P.gold, 'left');
 
   // Right derivation column floating directly on #000000 (ZERO boxes, ZERO accent stripes, clear of countdown!).
   const RX = 1090;
   const leakA = on(b, 'leaks', 28);
-  const step1Dim = dimTo(1-invA*.55, .32);
+  const step1Dim = dimTo(1-invA*.55, .28);
   tex(g, `${vKj} = ${vRj}\\,${vCj}`, RX, 224, 40, {align:'left', a:on(b, 'rope', 20)*step1Dim, write:on(b, 'rope', 44)});
-  ink(g, 'Reusing as V leaks position · 位置相位泄漏', RX, 282, 22, leakA*step1Dim, P.coral, 'left');
+  ink(g, '位置相位泄漏', RX, 282, 22, leakA*step1Dim, P.coral, 'left');
 
-  const exactDim = dimTo(1-brkA, .26);
-  ink(g, 'VO-RoPE · Exact Arithmetic (精确算术)', RX, 366, 22, invA*exactDim, P.purple, 'left');
+  const exactDim = dimTo(1-brkA, .24);
+  ink(g, 'VO-RoPE 精确算术', RX, 366, 22, invA*exactDim, P.purple, 'left');
   tex(g, idLatex, RX, 424, 40, {align:'left', a:exactA*exactDim, write:on(b, 'exact', 46)});
-  check(g, RX+texW(`R_{j}^{-1}\\,R_{j}\\,c_{j} = c_{j}`, 40)+30, 424, 20, P.green, on(b, 'identity', 24)*exactDim);
+  const idW = texW(`R_{j}^{-1}\\,R_{j}\\,c_{j} = c_{j}`, 40);
+  surroundingRect(g, [RX-12, 394, idW+24, 60], P.purple, on(b, 'identity', 28)*(1-brkA)*.78, 1.5);
+  check(g, RX+idW+30, 424, 20, P.green, on(b, 'identity', 24)*exactDim);
 
   g.line([RX, 492, 1740, 492], P.axis, 1.1, .45*Math.max(base*.4, brkA), false, true);
 
-  ink(g, 'BF16 / FP8 Low Precision · 低精度训练', RX, 540, 24, qSnap, P.coral, 'left');
+  ink(g, 'BF16 / FP8 低精度训练', RX, 540, 24, qSnap, P.coral, 'left');
   const selfA = on(b, 'self', 28);
   tex(g, `\\text{At } ${col(P.gold, 'j = i')} \\;:\\; \\text{Why Does Cancellation Break?}`, RX, 622, 30, {
     align:'left', a:selfA, write:on(b, 'self', 46), color:P.gold,
@@ -279,19 +295,19 @@ export function eqOne(g:Stage, b:Clock) {
   g.paper([110, 108, 1700, 758], a);
 
   // Subtle textbook section running label & citation (no heavy slide bar).
-  ink(g, '§2.1 · Rotary-Free Value', 178, 152, 22, a*.78, P.axis, 'left', 'source');
-  ink(g, 'MiniMax-M4 §2.1 · Fig 3 & Eq 1', 1742, 838, 18, a*.78, P.axis, 'right', 'source');
+  ink(g, '§2.1  Rotary-Free Value', 178, 152, 22, a*.78, P.axis, 'left', 'source');
+  ink(g, 'MiniMax-M4 §2.1  (Fig 3, Eq 1)', 1742, 838, 18, a*.78, P.axis, 'right', 'source');
 
-  // ── UPPER HALF: Why VO-RoPE Fails (dims cleanly to 0.28 once Eq 1 arrives) ──
+  // ── UPPER HALF: Why VO-RoPE Fails (dims cleanly to 0.24 once Eq 1 arrives) ──
   const eqA = on(b, 'eq1', 36);
-  const topDim = dimTo(1-eqA, .28);
+  const topDim = dimTo(1-eqA, .24);
 
   // Upper-Left: Rotary pair (outlier + normal) passing through BF16/FP8 rounding gate.
   const bx = 180, by = 186;
   const outA = on(b, 'outlier', 30)*a*topDim;
   const rndA = on(b, 'rounding', 30)*a*topDim;
   const undA = on(b, 'inverse', 30)*a*topDim;
-  ink(g, 'Rotary Pair · 旋转成对通道', bx, by, 22, on(b, 'when', 30)*a*topDim, P.bg, 'left', 'anchor', 700);
+  ink(g, '旋转成对通道', bx, by, 22, on(b, 'when', 30)*a*topDim, P.bg, 'left', 'anchor', 700);
   g.line([bx, by+188, bx+640, by+188], P.bg, 1.4, a*topDim, false, true);
 
   // Pre-quantization: tall outlier (coral) + small partner (blue).
@@ -311,12 +327,12 @@ export function eqOne(g:Stage, b:Clock) {
   matteBox(g, [bx+506, by+66, 52, 122], P.coral, undA, {fillAlpha:.82, edge:P.bg, st:1.2, main:true});
   g.rect([bx+572, by+162, 52, 26], P.coral, 1.6, undA, false, true);
   cross(g, bx+598, by+175, 10, P.coral, undA);
-  ink(g, 'Lost · 失真', bx+598, by+210, 20, undA, P.coral);
+  ink(g, '失真', bx+598, by+210, 20, undA, P.coral);
 
   // Upper-Right: Archival-ink relative Value gradient error spiking at j = i (smooth float trace!).
   const gx = 960, gy = 186, gw = 760, gh = 188;
   const errA = on(b, 'error', 36)*a*topDim;
-  ink(g, 'Value Gradient Relative Error · 梯度相对误差', gx, gy, 22, errA, P.bg, 'left', 'anchor', 700);
+  ink(g, 'Value 梯度相对误差', gx, gy, 22, errA, P.bg, 'left', 'anchor', 700);
   g.line([gx, gy+gh, gx+gw, gy+gh], P.bg, 1.5, errA, false, true);
   g.line([gx, gy+gh, gx, gy+36], P.bg, 1.5, errA, false, true);
   const errCurve:XY[] = Array.from({length:41}, (_, k) => {
@@ -333,25 +349,29 @@ export function eqOne(g:Stage, b:Clock) {
   const peak = errCurve[40];
   g.dot(peak[0], peak[1], 7, P.coral, on(b, 'jeqi', 24)*topDim, true);
   tex(g, 'j = i', peak[0]-8, gy+gh+24, 24, {align:'right', a:on(b, 'jeqi', 24)*topDim, color:P.coral});
-  ink(g, 'Trailing Token Spike · 自注意尖峰', peak[0]-22, peak[1]+10, 20, on(b, 'trailing', 24)*topDim, P.coral, 'right');
+  ink(g, '自注意尖峰', peak[0]-22, peak[1]+10, 20, on(b, 'trailing', 24)*topDim, P.coral, 'right');
 
   // Subtle horizontal textbook divider.
-  g.line([178, 434, 1742, 434], P.axis, 1.1, .5*eqA*a);
+  g.line([178, 428, 1742, 428], P.axis, 1.1, .5*eqA*a);
 
   // ── LOWER HALF: Eq 1 — Clean 256-D Split into 64 RoPE + 192 Untouched Value ──
-  const SX = 180, SY = 492, SW = 660, SH = 58;
+  const SX = 180, SY = 502, SW = 660, SH = 56;
   const w64 = SW*.25, w192 = SW*.75;
   const d64A = on(b, 'd64', 30)*a;
   const d192A = on(b, 'd192', 30)*a;
   const splitGap = 14*on(b, 'd64', 44);
 
-  // Single 256-D bar physically cleaving cleanly into 64 orange (RoPE) + 192 green (Non-Rotary)!
-  matteBox(g, [SX, SY, w64-splitGap*.3, SH], P.orange, Math.max(eqA*.55, d64A)*a, {fillAlpha:.86, edge:P.bg, st:1.5, main:true});
-  matteBox(g, [SX+w64+splitGap*.7, SY, w192-splitGap*.7, SH], P.green, Math.max(eqA*.55, d192A)*a, {fillAlpha:.86, edge:P.bg, st:1.5, main:true});
-  tex(g, 'c_{j}^{R}\\;(64)', SX+(w64-splitGap*.3)/2, SY+SH/2, 24, {a:Math.max(eqA*.6, d64A)*a, color:P.bg});
-  tex(g, 'c_{j}^{N}\\;(192)', SX+w64+splitGap*.7+(w192-splitGap*.7)/2, SY+SH/2, 26, {a:Math.max(eqA*.6, d192A)*a, color:P.bg});
-  ink(g, 'RoPE (64)', SX+w64/2, SY-24, 20, on(b, 'rope', 24)*a, P.orange);
-  ink(g, 'Non-Rotary (192) · 纯非旋转子空间', SX+w64+w192/2, SY-24, 20, on(b, 'nonrot', 24)*a, P.bg);
+  // Single 256-D bar physically cleaving cleanly into 64 orange (RoPE) + 192 green (Non-Rotary) with Manim curly braces!
+  const x64a = SX, x64b = SX+w64-splitGap*.3;
+  const x192a = SX+w64+splitGap*.7, x192b = SX+SW;
+  matteBox(g, [x64a, SY, x64b-x64a, SH], P.orange, Math.max(eqA*.55, d64A)*a, {fillAlpha:.86, edge:P.bg, st:1.5, main:true});
+  matteBox(g, [x192a, SY, x192b-x192a, SH], P.green, Math.max(eqA*.55, d192A)*a, {fillAlpha:.86, edge:P.bg, st:1.5, main:true});
+  tex(g, 'c_{j}^{R}\\;(64)', (x64a+x64b)/2, SY+SH/2, 24, {a:Math.max(eqA*.6, d64A)*a, color:P.bg});
+  tex(g, 'c_{j}^{N}\\;(192)', (x192a+x192b)/2, SY+SH/2, 26, {a:Math.max(eqA*.6, d192A)*a, color:P.bg});
+  braceH(g, x64a, x64b, SY-6, -1, P.orange, on(b, 'rope', 28)*a, 12);
+  braceH(g, x192a, x192b, SY-6, -1, P.green, on(b, 'nonrot', 28)*a, 12);
+  ink(g, '64 RoPE', (x64a+x64b)/2, SY-36, 20, on(b, 'rope', 24)*a, P.orange);
+  ink(g, '192 纯非旋转子空间', (x192a+x192b)/2, SY-36, 20, on(b, 'nonrot', 24)*a, P.bg);
 
   // Clean vertical drop lines into Full 256-D Key and Pure 192-D Rotary-Free Value!
   const keyA = on(b, 'd256', 30)*a, valA = on(b, 'values', 30)*a;
@@ -368,18 +388,25 @@ export function eqOne(g:Stage, b:Clock) {
     ink(g, 'Pure 192-D Rotary-Free Value', SX+w64+w192/2, 752, 22, valA, P.bg, 'center', 'anchor', 700);
   }
 
-  // Lower-Right: Crisp archival-ink Eq 1 LaTeX!
+  // Lower-Right: Crisp archival-ink Eq 1 LaTeX with smoothly gliding Manim term frame!
   const EX = 948;
   const eq1C = `c_{j} = [\\,${col(P.orange, 'c_{j}^{R}')}\\,;\\; ${col(P.green, 'c_{j}^{N}')}\\,] \\in \\mathbb{R}^{256}`;
   const eq1K = `k_{j} = [\\,${col(P.orange, 'R_{j}\\,c_{j}^{R}')}\\,;\\; ${col(P.blue, 'c_{j}^{N}')}\\,] \\in \\mathbb{R}^{256}`;
   const eq1V = `v_{j} = ${col(P.green, 'c_{j}^{N}')} \\in \\mathbb{R}^{192}`;
+  const d256A = on(b, 'd256', 24)*a;
   tex(g, eq1C, EX, 522, 34, {align:'left', a:eqA*a, write:on(b, 'eq1', 44), color:P.bg});
   tex(g, eq1K, EX, 610, 36, {align:'left', a:on(b, 'd256', 18)*a, write:on(b, 'd256', 44), color:P.bg});
   tex(g, eq1V, EX, 704, 42, {align:'left', a:d192A, write:on(b, 'd192', 44), color:P.bg});
+  const cw = texW(`c_{j} = [\\,c_{j}^{R}\\,;\\; c_{j}^{N}\\,] \\in \\mathbb{R}^{256}`, 34);
+  const kw = texW(`k_{j} = [\\,R_{j}\\,c_{j}^{R}\\,;\\; c_{j}^{N}\\,] \\in \\mathbb{R}^{256}`, 36);
   const vw = texW(`v_{j} = c_{j}^{N} \\in \\mathbb{R}^{192}`, 42);
-  surroundingRect(g, [EX-14, 672, vw+28, 64], P.green, d192A*.85, 1.6);
+  const bc:Bounds = [EX-14, 494, cw+28, 56];
+  const bk:Bounds = [EX-14, 580, kw+28, 58];
+  const bv:Bounds = [EX-14, 672, vw+28, 64];
+  const midCK:Bounds = [EX-14, mix(bc[1], bk[1], d256A), mix(bc[2], bk[2], d256A), mix(bc[3], bk[3], d256A)];
+  glideRect(g, midCK, bv, d192A, P.green, eqA*a*.85, 1.6);
 
   const zA = on(b, 'zero', 30)*a;
   check(g, EX+10, 782, 20, P.green, zA);
-  ink(g, 'Zero Inverse RoPE · +0 B KV', EX+38, 782, 22, zA, P.bg, 'left', 'anchor', 700);
+  ink(g, 'Zero Inverse RoPE (+0 B KV)', EX+38, 782, 22, zA, P.bg, 'left', 'anchor', 700);
 }

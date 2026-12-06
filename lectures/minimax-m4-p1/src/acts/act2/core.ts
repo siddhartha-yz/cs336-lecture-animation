@@ -1,8 +1,8 @@
 // Act 2.1–2.2: MSA2 two-branch engine across all 68 layers, and the four interlocking advances.
 import {
-  Clock, Stage, P, at, braceH, clamp, col, cross, crossBox, cycle, dimTo, hPath, ink, matteBox,
-  matteRing, matteStrip, mix, on, pieGauge, pulse, ramp, sCtl, sPath, stream, surroundingRect,
-  tex, texW, vBk, vHI, vHq, vVj, type XY,
+  Clock, Stage, P, at, braceH, clamp, col, cross, crossBox, cycle, dimTo, glideRect, hPath, ink,
+  matteBox, matteRing, matteStrip, mix, on, pieGauge, pulse, ramp, sCtl, sPath, stream,
+  surroundingRect, tex, texW, vBk, vHI, vHq, vVj, type Bounds, type XY,
 } from './kit';
 
 // ── 2.1 · MSA2 Two-Branch Foundation (Fig 3) ────────────────────────────────
@@ -58,14 +58,14 @@ export function foundation(g:Stage, b:Clock) {
     g.line([sx, BY-10, sx, BY+BH+10], P.purple, 3, env);
     g.dot(sx, BY-12, 4.5, P.purple, env);
   }
-  ink(g, 'Causal Context · 因果历史上下文', BX, BY-24, 22, stripA, P.gloss, 'left');
+  ink(g, '因果历史上下文', BX, BY-24, 22, stripA, P.gloss, 'left');
 
   // Spotlight envelope between Right (Index Branch) and Left (Main Branch).
   const idxA = on(b, 'right', 36);
   const mainA = on(b, 'left', 36);
   const bothA = on(b, 'cutting', 40);
-  const idxF = dimTo(idxA*(1-mainA*.68)+bothA*.68, .28);
-  const mainF = dimTo(mainA, .28);
+  const idxF = dimTo(idxA*(1-mainA*.68)+bothA*.68, .24);
+  const mainF = dimTo(mainA, .24);
 
   // ── RIGHT APPARATUS: Index Branch (open matte scoring spectrum on thin baseline, NO card!) ──
   const IX = 1170, IW = 490, IBASE = 592, IH = 152;
@@ -82,13 +82,13 @@ export function foundation(g:Stage, b:Clock) {
       const hot = i === 2 || i === 6 || i === 10 || i === 13;
       const bw = 20, bx = IX+14+i*29.5;
       const bh = Math.max(6, IDX_BARS[i]*IH*barGrow);
-      const cellA = idxA*idxF*(hot ? 1 : mix(.65, .24, sparseOn));
+      const cellA = idxA*idxF*(hot ? 1 : mix(.65, .22, sparseOn));
       crossBox(g, [bx, IBASE-bh, bw, bh], P.purple, P.gold, hot ? sparseOn : 0, cellA, {
         fillAlpha:.86, edge:P.white, st:1.1, main:true,
       });
     }
-    ink(g, 'Index Branch · 索引分支', IX+IW/2, IBASE+32, 24, idxA*idxF, P.purple);
-    ink(g, 'Block Granularity Scoring · 块粒度打分', IX+IW/2, IBASE+64, 20, on(b, 'index', 30)*idxF, P.gloss);
+    ink(g, 'Index Branch', IX+IW/2, IBASE+32, 24, idxA*idxF, P.purple);
+    ink(g, '块粒度打分', IX+IW/2, IBASE+64, 20, on(b, 'index', 30)*idxF, P.gloss);
   }
 
   // ── CENTER LINK: Selected Block Subset flowing Right → Left ──
@@ -101,7 +101,7 @@ export function foundation(g:Stage, b:Clock) {
     });
     const bridgeP = hPath(p0, p1, 28);
     stream(g, f, at(b, 'sparse')+24, bridgeP, 96, 2, P.gold, linkA, 5);
-    ink(g, 'Sparse KV Subset · 稀疏键值块', (p0[0]+p1[0])/2, 456, 20, on(b, 'kv', 30), P.gold);
+    ink(g, '稀疏键值块', (p0[0]+p1[0])/2, 456, 20, on(b, 'kv', 30), P.gold);
   }
 
   // ── LEFT APPARATUS: Main Branch (6 selected matte exact-softmax bars + tiny pie gauges!) ──
@@ -127,7 +127,30 @@ export function foundation(g:Stage, b:Clock) {
       });
       pieGauge(g, bx+bw/2, MBASE+28, 13, MAIN_W[k]*.85*softGrow, P.green, mainA*mainF*.9);
     }
-    ink(g, 'Main Branch · Exact Softmax', MX+MW/2, MBASE+66, 24, mainA*mainF, P.cyan);
+    ink(g, 'Main Branch (Exact Softmax)', MX+MW/2, MBASE+66, 24, mainA*mainF, P.cyan);
+  }
+
+  // Smooth gliding 1.5px Manim frame: Index spectrum → Main softmax → O(N·k B_k) complexity!
+  const targetTex = `${col(P.green, `O(N \\cdot k\\,${vBk})`)}`;
+  const tW = texW(`O(N \\cdot k\\,B_{k})`, 40);
+  const yBot = 772;
+  const idxBox:Bounds = [IX-12, IBASE-IH-16, IW+24, IH+28];
+  const mainBox:Bounds = [MX-12, MBASE-MH-16, MW+24, MH+28];
+  const eqBox:Bounds = [854, yBot-32, tW+28, 64];
+  const toMain = on(b, 'left', 44);
+  const toEq = on(b, 'recall', 42);
+  if (idxA > .005) {
+    const midBox:Bounds = [
+      mix(idxBox[0], mainBox[0], toMain),
+      mix(idxBox[1], mainBox[1], toMain),
+      mix(idxBox[2], mainBox[2], toMain),
+      mix(idxBox[3], mainBox[3], toMain),
+    ];
+    const frameA = idxA*(1-toMain)*.55 + mainA*(1-toEq)*.55;
+    if (frameA > .005) {
+      glideRect(g, idxBox, mainBox, toMain, P.purple, idxA*(1-toMain)*.55, 1.5);
+      glideRect(g, midBox, eqBox, toEq, P.cyan, mainA*(1-toEq)*.55*toMain, 1.5);
+    }
   }
 
   // ── BOTTOM COMPLEXITY REDUCTION: O(N^2) crossed out → O(N · k B_k) in Manim frame ──
@@ -136,18 +159,16 @@ export function foundation(g:Stage, b:Clock) {
   const recA = on(b, 'recall', 30);
   if (cutA > .005) {
     const qW = texW('O(N^{2})', 40);
-    const qx = 690, yBot = 772;
+    const qx = 690;
     tex(g, 'O(N^{2})', qx, yBot, 40, {a:cutA*dimTo(1-quadA*.55, .42), color:P.coral});
     const xT = ramp(f, at(b, 'quadratic'), 32);
     if (xT > 0) {
       g.line([qx-qW/2-8, yBot+14, qx-qW/2-8+(qW+16)*xT, yBot-14], P.coral, 3, cutA);
     }
-    const targetTex = `${col(P.green, `O(N \\cdot k\\,${vBk})`)}`;
-    const tW = texW(`O(N \\cdot k\\,B_{k})`, 40);
     tex(g, `\\longrightarrow`, 800, yBot, 36, {a:quadA, color:P.white});
     tex(g, targetTex, 868, yBot, 40, {align:'left', a:quadA, write:on(b, 'quadratic', 48)});
-    surroundingRect(g, [854, yBot-32, tW+28, 64], P.gold, recA*.9, 1.6);
-    ink(g, 'Sharp Long-Context Recall · 精准长程检索', 868+tW+54, yBot, 22, recA, P.gloss, 'left');
+    surroundingRect(g, eqBox, P.gold, recA*.92, 1.6);
+    ink(g, '精准长程检索', 868+tW+52, yBot, 24, recA, P.gloss, 'left');
   }
 }
 
@@ -168,7 +189,7 @@ export function overview(g:Stage, b:Clock) {
   if (milA > .005) {
     const wMil = 1460*on(b, 'million', 55);
     matteBox(g, [230, 103, wMil, 10], P.coral, .72*milA*bDim, {fillAlpha:.85, edge:P.white, st:.6, main:false});
-    ink(g, '1M Context · 百万词元', 1690, 82, 20, on(b, 'million', 30)*bDim, P.coral, 'right');
+    ink(g, '1M Context', 1690, 82, 20, on(b, 'million', 30)*bDim, P.coral, 'right');
   }
 
   // Three Bottlenecks: razor-sharp hairline gauges directly on pure black (no boxes!).
@@ -192,7 +213,7 @@ export function overview(g:Stage, b:Clock) {
 
   // Four interlocking advances: 4 crisp matte geometric rings floating cleanly on pure black!
   const advs = [
-    {cue:'shared', next:'fine', color:P.cyan, en:'Shared-KV MQA', zh:'共享 KV · 去旋转 V',
+    {cue:'shared', next:'fine', color:P.cyan, en:'Shared-KV MQA', zh:'共享键值与去旋转',
       sym1:`${vHq}=128`, sym2:`${vVj}\\in\\mathbb{R}^{192}`, sz1:24, sz2:22, from:0},
     {cue:'fine', next:'idx', color:P.purple, en:'Fine Blocks', zh:'16 词元块稀疏',
       sym1:`${vBk}=16`, sym2:'k=128', sz1:24, sz2:24, from:1},
@@ -222,6 +243,13 @@ export function overview(g:Stage, b:Clock) {
     g.line([x0, DY, mix(x0, x1, a), DY], P.white, 2, a*.85, true);
   }
 
+  // Gliding 1.5px Manim spotlight frame sliding smoothly across the 4 rings before `derive` unifies them!
+  const s0 = on(b, 'shared', 36), s1 = on(b, 'fine', 40), s2 = on(b, 'idx', 40), s3 = on(b, 'look', 40);
+  if (s0 > .005 && deriveA < .99) {
+    const gx = mix(mix(mix(ADV_X[0], ADV_X[1], s1), ADV_X[2], s2), ADV_X[3], s3);
+    surroundingRect(g, [gx-DR-18, DY-DR-18, (DR+18)*2, (DR+18)*2], P.gold, s0*(1-deriveA)*.78, 1.5);
+  }
+
   // Bottom return loop closing the 4-part interlock on `derive`.
   if (deriveA > .005) {
     const lp:XY[] = [[ADV_X[3], 710], [ADV_X[3], 780], [ADV_X[0], 780], [ADV_X[0], 710]];
@@ -230,7 +258,7 @@ export function overview(g:Stage, b:Clock) {
     });
     stream(g, f, at(b, 'derive')+12, lp, 110, 3, P.gold, deriveA, 5);
     braceH(g, ADV_X[0], ADV_X[3], 804, 1, P.axis, deriveA*.55, 14);
-    ink(g, 'Four Interlocking Advances · 四维闭环协同', 960, 846, 22, deriveA, P.gold);
+    ink(g, '四维闭环协同', 960, 846, 24, deriveA, P.gold);
   }
 
   // Spotlight each advance ring as it enters, dimming earlier ones until `derive` unifies all four!
@@ -238,8 +266,8 @@ export function overview(g:Stage, b:Clock) {
     const cx = ADV_X[i];
     const lit = on(b, ad.cue, 40);
     const nextOff = ad.next === 'derive' ? 0 : on(b, ad.next, 36);
-    const active = lit*(1-nextOff*.65)+deriveA*.65*lit;
-    const spot = Math.max(fourA*.26, dimTo(active, .28)*Math.max(fourA, lit));
+    const active = lit*(1-nextOff*.68)+deriveA*.68*lit;
+    const spot = Math.max(fourA*.24, dimTo(active, .24)*Math.max(fourA, lit));
     const t = ramp(f, at(b, ad.cue), 58);
 
     matteRing(g, cx, DY, DR, t, ad.color, spot);

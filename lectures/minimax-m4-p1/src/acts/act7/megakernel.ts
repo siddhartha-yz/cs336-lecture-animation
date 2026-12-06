@@ -61,7 +61,7 @@ export const persistentChain: Scene = (g, b) => {
   tex(g, chainEq, 960, 88, 34, {a: pKernels, write: pKernels, color: P.white});
   ink(
     g,
-    '每层 2 枚持久巨核 · 早启动依赖链零主机同步',
+    '每层 2 枚持久巨核，早启动依赖链零主机同步',
     960,
     134,
     22,
@@ -131,7 +131,8 @@ export const persistentChain: Scene = (g, b) => {
       matte(g, [splitX + 3, ly, xM1 + 26 - splitX, laneH], P.orange, pEarly * 0.88, {fillAlpha: 0.82, st: 0.9, main: false});
       g.dot(splitX, ly + laneH * 0.5, 3.2, P.gold, pRelay);
     }
-    ink(g, 'Early Dependent Launch · 先完工计算单元直接交接下一核', 510, 344, 21, pEarly * 0.94, P.gold, 'left');
+    ink(g, 'Early Dependent Launch', 510, 328, 22, pEarly * 0.96, P.gold, 'left');
+    ink(g, '先完工计算单元直接交接下一核', 510, 358, 20, pEarly * 0.84, P.gloss, 'left', 'gloss');
   }
 
   // 2 Captured Graphs / 0 Host Sync brace along bottom of upper chain
@@ -139,7 +140,7 @@ export const persistentChain: Scene = (g, b) => {
     braceH(g, leftStart, rightStart + 4 * tileW + 3 * gap, 396, 1, P.lightCyan, pGraphs * 0.9, 12);
     ink(
       g,
-      '2 Captured Graphs · 0 Host Sync · 2 个捕获执行图零主机同步',
+      '2 Captured Graphs — 0 Host Sync (2 个捕获执行图零主机同步)',
       960,
       432,
       22,
@@ -164,7 +165,7 @@ export const persistentChain: Scene = (g, b) => {
 
   // Subtle top bracket line defining the 1 Workgroup / CU stage (NO filled dashboard box!)
   g.line([250, wgTop, 1670, wgTop], P.axis, 1.3, wgA * 0.55, false, true);
-  ink(g, '1 Persistent Workgroup / Compute Unit · 每计算单元常驻 1 工作组', 960, wgTop - 18, 21, wgA * 0.9, P.white);
+  ink(g, '1 Persistent Workgroup / Compute Unit', 960, wgTop - 18, 21, wgA * 0.9, P.white);
 
   // Left: Producer Warps (x: 270..680)
   const prodA = wgA * dimTo(clamp(0.35 + pProd * 0.65), 0.3);
@@ -177,8 +178,8 @@ export const persistentChain: Scene = (g, b) => {
   const pKvPath = seg([478, wgMid + 28], [866, wgMid + 28]);
   g.line([478, wgMid - 28, 862, wgMid - 28], P.gold, 2.0, prodA * clamp(0.3 + 0.7 * pW), true);
   g.line([478, wgMid + 28, 862, wgMid + 28], P.lightCyan, 2.0, prodA * clamp(0.3 + 0.7 * pKv), true);
-  ink(g, 'Weights · 权重页', 670, wgMid - 48, 20, prodA * pW, P.gold);
-  ink(g, 'KV Rows · 异步块拷贝', 670, wgMid + 54, 20, prodA * pKv, P.lightCyan);
+  ink(g, 'Weights 权重页', 670, wgMid - 48, 20, prodA * pW, P.gold);
+  ink(g, 'KV 异步块拷贝', 670, wgMid + 54, 20, prodA * pKv, P.lightCyan);
   stream(g, f, at(b, 'weights'), pWeightPath, 66, 2, P.gold, prodA * pW, 5);
   stream(g, f, at(b, 'kv'), pKvPath, 72, 2, P.lightCyan, prodA * pKv, 5);
 
@@ -248,7 +249,7 @@ export const allReduce: Scene = (g, b) => {
     36,
     {a: clamp(0.35 * intro + 0.65 * pAr), write: 1},
   );
-  ink(g, '核内融合通信 · 零全局栅栏 · 零外部集合通信库', 960, 134, 22, clamp(pScat * 0.5 + pGath * 0.5) * 0.88, P.gloss, 'center', 'gloss');
+  ink(g, '核内融合通信，零全局栅栏与外部集合通信库', 960, 134, 22, clamp(pScat * 0.5 + pGath * 0.5) * 0.88, P.gloss, 'center', 'gloss');
 
   // ── Upper Hero Apparatus: 16-Byte Epoch-Tagged Record Anatomy (y: 200..395) ──
   const rx0 = 320;
@@ -257,27 +258,29 @@ export const allReduce: Scene = (g, b) => {
   const ry = 232;
   const recA = clamp(0.28 * intro + 0.72 * pRec);
 
-  ink(g, '16-Byte Epoch-Tagged Record · 16 字节带纪元标记记录', 960, 198, 23, recA, P.white);
+  ink(g, '16-Byte Epoch-Tagged Record', 960, 198, 23, recA, P.white);
   for (let i = 0; i < 16; i++) {
     const isTag = i >= 12;
     const cx = rx0 + i * cellW;
     const fill = isTag ? P.gold : P.cyan;
     const cellA = isTag ? recA * clamp(0.4 + 0.6 * pEpoch) : recA;
     matte(g, [cx, ry, cellW - 2, cellH], fill, cellA, {fillAlpha: isTag ? 0.88 : 0.8, st: 1.2});
-    mono(g, String(i), cx + cellW * 0.5 - 1, ry + cellH * 0.5 + 1, 20, cellA, isTag ? P.bg : P.white);
+    if (i === 0 || i === 3 || i === 7 || i === 11 || i === 12 || i === 15) {
+      mono(g, String(i), cx + cellW * 0.5 - 1, ry + cellH * 0.5 + 1, 20, cellA, isTag ? P.bg : P.white);
+    }
   }
   // Sub-braces for 12B Payload vs 4B Epoch Tag
   braceH(g, rx0, rx0 + 12 * cellW - 2, ry + cellH + 10, 1, P.cyan, recA * 0.9, 11);
-  ink(g, 'Slice Data · 切片数据', rx0 + 6 * cellW, ry + cellH + 40, 21, recA * 0.95, P.cyan);
+  ink(g, '12B Slice Data (切片数据)', rx0 + 6 * cellW, ry + cellH + 40, 21, recA * 0.95, P.cyan);
   braceH(g, rx0 + 12 * cellW, rx0 + 16 * cellW - 2, ry + cellH + 10, 1, P.gold, recA * clamp(0.35 + 0.65 * pEpoch), 11);
-  ink(g, 'Epoch Tag · 纪元标签', rx0 + 14 * cellW, ry + cellH + 40, 21, recA * clamp(0.35 + 0.65 * pEpoch), P.gold);
+  ink(g, '4B Epoch Tag (纪元标签)', rx0 + 14 * cellW, ry + cellH + 40, 21, recA * clamp(0.35 + 0.65 * pEpoch), P.gold);
 
   // Single-Copy-Atomic 128-bit SurroundingRectangle snapping around all 16 bytes!
   if (pAtom > 0.01) {
     surround(g, [rx0 - 8, ry - 8, 16 * cellW + 14, cellH + 16], P.gold, pAtom, 1.8);
     ink(
       g,
-      'Single-Copy-Atomic Load (Data + Tag in 1 Instruction) · 单拷贝原子读数与标签',
+      'Single-Copy-Atomic Load (单拷贝原子读数与标签)',
       960,
       388,
       22,
@@ -347,7 +350,7 @@ export const allReduce: Scene = (g, b) => {
       surround(g, [sx - 4, sy - 4, slotW + 8, slotH + 8], P.gold, pPoll, 1.8);
     }
   }
-  ink(g, 'Poll Only Needed Tag · 仅轮询目标标签', 945, 766, 20, pPoll * 0.94, P.gold);
+  ink(g, '仅轮询目标纪元标签', 945, 766, 20, pPoll * 0.94, P.gold);
 
   // Right: Receiver Workgroup -> Atomic Load -> Next Layer Norm
   const recvA = clamp(0.25 * flowA + 0.75 * pRecv);
@@ -465,7 +468,8 @@ export const dedicatedIndexer: Scene = (g, b) => {
     g.line([c2x + 16, 526, c2x + 26, 542], P.gold, 3.2, pPush);
     g.line([c2x + 38, 528, c2x + 26, 542], P.gold, 3.2, pPush);
     stream(g, f, at(b, 'push'), pushPts, 64, 2, P.gold, pPush, 5.5);
-    ink(g, '128 Block IDs · 超前 1 层直推块号', 1125, 466, 21, pPush, P.gold, 'right');
+    ink(g, '128 Block IDs', 1170, 444, 21, pPush, P.gold, 'right', 'anchor', 700);
+    ink(g, '超前 1 层直推块号', 1170, 472, 20, pPush * 0.9, P.gold, 'right', 'gloss');
   }
 
   // ── Lower Row: Ranks 1–7 Main Branch (y: 540..750) ──────────────────────
@@ -474,7 +478,7 @@ export const dedicatedIndexer: Scene = (g, b) => {
 
   ink(g, 'Ranks 1–7', 375, yM + 34, 26, mA, P.cyan, 'right', 'anchor', 700);
   ink(g, 'Main Branch', 375, yM + 70, 21, mA, P.white, 'right');
-  ink(g, '128 Q Heads · 主分支', 375, yM + 104, 20, mA * clamp(0.35 + 0.65 * pHeads), P.gloss, 'right', 'gloss');
+  ink(g, '128 Q Heads (主分支)', 375, yM + 104, 20, mA * clamp(0.35 + 0.65 * pHeads), P.gloss, 'right', 'gloss');
 
   // Layer n-1 & Layer n on Ranks 1-7 (context dimming when Layer n+1 overlap activates)
   const mainCtxDim = dimTo(1 - pProd * 0.65, 0.28);
@@ -517,6 +521,6 @@ export const dedicatedIndexer: Scene = (g, b) => {
   if (pNorm > 0.02) {
     surround(g, [n1X - 5, yM, normW + 10, 172], P.gold, pNorm * 0.9, 1.6);
     braceH(g, n1X, n1X + normW, yM + 180, 1, P.gold, pNorm, 12);
-    ink(g, 'Full Prefetch Overlap · 零等待并行隐藏', n1X + normW * 0.5, yM + 214, 20, pNorm, P.gold);
+    ink(g, 'Full Prefetch Overlap (零等待并行隐藏)', n1X + normW * 0.5, yM + 214, 20, pNorm, P.gold);
   }
 };

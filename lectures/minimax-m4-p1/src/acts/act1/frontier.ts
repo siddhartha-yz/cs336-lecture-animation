@@ -1,7 +1,7 @@
 // Act 1.1–1.2 · Pure 3B1B Matte: 68-layer sparse MoE stack + balance scale, and HBM vertical vessel.
 import {
   Clock, Stage, P, at, clamp, col, crossBar, crossInk, cycle, hash, hCtl, hPath, ink, lin,
-  matteBar, mattePacket, mix, off, on, ramp, tex,
+  matteBar, mattePacket, mix, off, on, ramp, surround, tex,
 } from './kit';
 
 // ── 1.1: m4_compute_constraints_opening ─────────────────────────────────────
@@ -29,12 +29,16 @@ export function opening(g:Stage, b:Clock) {
   const ctxA = ramp(f, 20, 32), grow = ramp(f, at(b, 'ctx')-24, 68);
   const ry = 148, xEnd = mix(TX+44, TX+TW, grow);
   g.line([TX, ry, TX+TW, ry], P.axis, 1.4, .55*ctxA);
+  for (const frac of [.25, .5, .75]) {
+    const tx = TX+TW*frac;
+    g.line([tx, ry-5, tx, ry+5], P.axis, 1.2, .5*ctxA);
+  }
   g.line([TX, ry, xEnd, ry], P.lightCyan, 2.8, ctxA, false, true);
   g.line([TX, ry-9, TX, ry+9], P.lightCyan, 1.8, ctxA);
   g.line([xEnd, ry-9, xEnd, ry+9], P.lightCyan, 1.8, ctxA);
   ink(g, '0', TX-16, ry, 22, ctxA, P.gloss, 'right', 'number');
   ink(g, '1M', TX+TW+16, ry, 24, grow, P.lightCyan, 'left', 'number');
-  ink(g, '1M Context · 上下文窗口', TX+TW/2, ry-32, 24, grow, P.lightCyan);
+  ink(g, '1M 上下文窗口', TX+TW/2, ry-32, 24, grow, P.lightCyan);
 
   // Subtle 68-layer outer hairline boundary (structural silhouette, zero glass fill).
   const totalOn = on(b, 'total', 36)*(1-on(b, 'active', 36));
@@ -104,13 +108,13 @@ export function opening(g:Stage, b:Clock) {
   // Clean color-linked LaTeX parameter telemetry floating directly below the 68-layer stack.
   const totA = on(b, 'total', 20);
   tex(g, `${col(P.cyan, '2.74\\,\\text{T}')}`, TX+140, 804, 42, {a:totA, write:on(b, 'total', 44)});
-  ink(g, 'Total MoE · 总参数', TX+140, 850, 21, totA, P.gloss);
+  ink(g, '总参数', TX+140, 850, 21, totA, P.gloss);
 
   tex(g, `${col(P.gold, '66\\,\\text{B}')}`, TX+410, 804, 42, {a:actOn, write:on(b, 'active', 44)});
-  ink(g, 'Active (4+1) · 激活参数', TX+410, 850, 21, actOn, P.gloss);
+  ink(g, '激活参数 (4+1)', TX+410, 850, 21, actOn, P.gloss);
 
   tex(g, `${col(P.coral, '2.4\\%')}`, TX+615, 804, 38, {a:actOn, write:on(b, 'active', 48)});
-  ink(g, 'Active · 激活率', TX+615, 850, 21, actOn, P.gloss);
+  ink(g, '激活率', TX+615, 850, 21, actOn, P.gloss);
 
   // Right stage: Phase A floating minimal typography → Phase B minimalist physical balance scale.
   const cx = 1390;
@@ -119,9 +123,9 @@ export function opening(g:Stage, b:Clock) {
 
   if (phaseA > .002) {
     ink(g, 'MiniMax-M4', cx, 326, 76, phaseA, P.white);
-    ink(g, 'Open-Weight · 开源权重', cx, 422, 26, on(b, 'open')*off(b, 'agents', 28), P.green);
-    ink(g, 'Native Multimodal · 原生多模态', cx, 476, 26, on(b, 'multi')*off(b, 'agents', 28), P.lightCyan);
-    ink(g, 'Mixture-of-Experts · 混合专家', cx, 530, 26, on(b, 'moe')*off(b, 'agents', 28), P.cyan);
+    ink(g, '开源权重', cx, 422, 26, on(b, 'open')*off(b, 'agents', 28), P.green);
+    ink(g, '原生多模态', cx, 476, 26, on(b, 'multi')*off(b, 'agents', 28), P.lightCyan);
+    ink(g, '混合专家架构', cx, 530, 26, on(b, 'moe')*off(b, 'agents', 28), P.cyan);
   }
 
   if (scaleA > .002) {
@@ -132,6 +136,7 @@ export function opening(g:Stage, b:Clock) {
     const rx = cx+L*Math.cos(tilt), ry = py-L*Math.sin(tilt);
 
     // Minimalist geometric balance scale directly on pure black.
+    g.line([cx-70, py, cx+70, py], P.axis, 1, .35*scaleA, false, false, true);
     g.line([cx, py+24, cx, 560], P.axis, 2.2, scaleA, false, true);
     g.line([lx, ly, rx, ry], P.white, 2.8, scaleA, false, true);
     g.poly([[cx-18, py+26], [cx, py], [cx+18, py+26]], {
@@ -145,8 +150,8 @@ export function opening(g:Stage, b:Clock) {
     g.line([lx, ly, lx+90, ly+94], P.axis, 1.3, lA);
     g.dot(lx, ly, 4.5, P.green, lA);
     matteBar(g, [lx-110, ly+94, 220, 12], P.green, lA, {line:P.white, st:1, fillAlpha:.9, main:true});
-    ink(g, 'Frontier Intelligence', lx, ly+142, 24, lA*dual, P.green);
-    ink(g, '开源智能边界', lx, ly+178, 21, lA*dual, P.gloss);
+    ink(g, 'Frontier Intelligence', lx, ly+142, 23, lA*dual, P.green);
+    ink(g, '开源智能边界', lx, ly+176, 20, lA*dual, P.gloss);
 
     // Right pan: Intelligence / Compute (matte gold platform + crisp suspension lines).
     const rA = scaleA*mix(.35, 1, comp);
@@ -154,15 +159,15 @@ export function opening(g:Stage, b:Clock) {
     g.line([rx, ry, rx+90, ry+94], P.axis, 1.3, rA);
     g.dot(rx, ry, 4.5, P.gold, rA);
     matteBar(g, [rx-110, ry+94, 220, 12], P.gold, rA, {line:P.white, st:1, fillAlpha:.9, main:true});
-    ink(g, 'Intelligence / Compute', rx, ry+142, 24, rA*dual, P.gold);
-    ink(g, '单位算力智能收益', rx, ry+178, 21, rA*dual, P.gloss);
+    ink(g, 'Intelligence / Compute', rx, ry+142, 23, rA*dual, P.gold);
+    ink(g, '单位算力智能收益', rx, ry+176, 20, rA*dual, P.gloss);
 
     // Three flat matte co-design foundation strata supporting the fulcrum pedestal.
     const cd = on(b, 'codesign')*scaleA;
     const strata:readonly [string, string, string][] = [
-      ['model', 'Model · 模型', P.cyan],
-      ['system', 'System · 系统', P.gold],
-      ['hardware', 'Hardware · 硬件', P.coral],
+      ['model', '模型', P.cyan],
+      ['system', '系统', P.gold],
+      ['hardware', '硬件', P.coral],
     ];
     strata.forEach(([cue, label, c], i) => {
       const sy = 568+i*60, lit = on(b, cue, 28);
@@ -228,7 +233,7 @@ export function hbmWall(g:Stage, b:Clock) {
       });
     }
   });
-  ink(g, 'Growing KV Cache · KV 持续膨胀', 324, 740, 22, on(b, 'kv'), P.orange, 'left');
+  ink(g, 'KV 持续膨胀', 324, 740, 22, on(b, 'kv'), P.orange, 'left');
 
   // Crisp matte curved flow from trajectory into HBM vessel.
   const kvFlow = on(b, 'kv');
@@ -239,9 +244,13 @@ export function hbmWall(g:Stage, b:Clock) {
     for (let k = 0; k < 2; k++) mattePacket(g, path, cycle(f-at(b, 'kv'), 64, k/2), P.coral, kvFlow, 5.5);
   }
 
-  // Center: Single clean matte HBM vertical vessel (open top, crisp 1.8px white U-frame).
+  // Center: Single clean matte HBM vertical vessel (open top, crisp 1.8px white U-frame + graduation ticks).
   const mx = (VX0+VX1)/2;
   g.path([[VX0, VTOP], [VX0, VBOT], [VX1, VBOT], [VX1, VTOP]], P.white, 2, .9*intro, true);
+  for (let t = 1; t <= 5; t++) {
+    const ty = mix(VBOT, VTOP, t/6);
+    g.line([VX0, ty, VX0+10, ty], P.axis, 1.2, .5*intro);
+  }
 
   // Dashed HBM Capacity ceiling line descending cleanly on 'tight'.
   const tight = on(b, 'tight', 40), capA = intro*mix(.55, 1, hbm);
@@ -268,20 +277,23 @@ export function hbmWall(g:Stage, b:Clock) {
   // Right: Phase A tight heterogeneous pool outlines → Phase B live concurrency readout + 2 minimal callouts.
   const pool = on(b, 'pools')*off(b, 'concurrent', 28);
   if (pool > .005) {
-    ink(g, 'Heterogeneous Pool · 异构算力池', 1500, 356, 25, pool, P.white);
+    ink(g, '异构算力池', 1500, 356, 25, pool, P.white);
     [.46, .64, .34, .54].forEach((frac, i) => {
       const x = 1308+i*104;
       g.rect([x, 404, 72, 160], P.axis, 1.4, pool, false);
       matteBar(g, [x+3, 561-154*frac, 66, 154*frac], P.blue, pool, {line:P.white, st:1, fillAlpha:.82, main:false});
     });
-    ink(g, 'Tight HBM Budgets · 显存紧张', 1500, 606, 22, pool, P.gloss);
+    ink(g, 'HBM 显存紧张', 1500, 606, 22, pool, P.gloss);
   }
 
   const conc = on(b, 'concurrent');
   if (conc > .005) {
-    ink(g, 'Concurrent Slots · 并发请求数', 1500, 348, 25, conc, P.gloss);
+    ink(g, '并发请求数', 1500, 348, 25, conc, P.gloss);
     const low = clamp((4-alive)/2);
     crossInk(g, String(alive), 1500, 444, 100, conc, P.gold, P.coral, low, 'center', 'number');
+    if (low > .05) {
+      surround(g, [1438, 386, 124, 114], P.coral, conc*low, 1.5);
+    }
     for (let j = 0; j < REQS; j++) {
       const live = clamp(bricks[j].a), x = 1346+j*44;
       g.dot(x, 532, 10, P.coral, conc*live, true);
@@ -291,11 +303,11 @@ export function hbmWall(g:Stage, b:Clock) {
     const sA = on(b, 'serving'), rA = on(b, 'rollouts');
     if (sA > .005) {
       g.line([1312, 600, 1312, 646], P.coral, 2.6, sA, true);
-      ink(g, 'Online Serving · 线上吞吐受限', 1336, 623, 23, sA, P.white, 'left');
+      ink(g, '线上吞吐受限', 1336, 623, 23, sA, P.white, 'left');
     }
     if (rA > .005) {
       g.line([1312, 686, 1312, 732], P.coral, 2.6, rA, true);
-      ink(g, 'RL Rollouts · 强化学习采样变慢', 1336, 709, 23, rA, P.white, 'left');
+      ink(g, 'RL 采样变慢', 1336, 709, 23, rA, P.white, 'left');
     }
   }
 }

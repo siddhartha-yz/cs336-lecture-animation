@@ -1,8 +1,8 @@
 // Act 2.8–2.10: Eq 3 128→16→1 multi-head indexer, Eq 4 4× key pooling, Eq 5 exp-free scoring & detached KL alignment.
 import {
-  Clock, Stage, P, at, braceH, check, clamp, col, crossBox, dimTo, hPath, hRibbon, hash, ink,
-  matteBox, matteStrip, mix, on, ramp, stream, surroundingRect, tex, texW, vAi, vDI, vDR, vHI,
-  vHq, vKI, vKbar, vQhat, type XY,
+  Clock, Stage, P, at, braceH, braceV, check, clamp, col, crossBox, dimTo, glideRect, hPath,
+  hRibbon, hash, ink, matteBox, matteStrip, mix, on, ramp, stream, surroundingRect, tex, texW,
+  vAi, vDI, vDR, vHI, vHq, vKI, vKbar, vQhat, type Bounds, type XY,
 } from './kit';
 
 // ── 2.8 · Eq 3: 128 → 16 → 1 Compressed Multi-Head Indexer ──────────────────
@@ -12,16 +12,24 @@ export function indexHeads(g:Stage, b:Clock) {
 
   // Top centered floating Eq 3 directly on pure black (ZERO slide header, ZERO accent bar!).
   const eqA = Math.max(base*.8, on(b, 'eq3', 20));
+  const qRaw = `[\\,q^{I}_{(1,i)};\\,\\dots;\\,q^{I}_{(16,i)}\\,] = \\operatorname{RoPE}(\\operatorname{Norm}(W^{IQ} x^{I}_{i}))`;
+  const kRaw = `k^{I}_{j} = \\operatorname{RoPE}(\\operatorname{Norm}(W^{IK} x^{I}_{j}))`;
   const qEq = `[\\,${col(P.purple, 'q^{I}_{(1,i)}')};\\,\\dots;\\,${col(P.purple, 'q^{I}_{(16,i)}')}\\,] = ${col(P.orange, '\\operatorname{RoPE}')}(\\operatorname{Norm}(W^{IQ} x^{I}_{i}))`;
   const kEq = `${col(P.lightCyan, 'k^{I}_{j}')} = ${col(P.orange, '\\operatorname{RoPE}')}(\\operatorname{Norm}(W^{IK} x^{I}_{j}))`;
   tex(g, qEq, 960, 78, 34, {a:eqA, write:Math.max(clamp(f/45), on(b, 'eq3', 50))});
   tex(g, kEq, 960, 146, 34, {a:on(b, 'single', 18), write:on(b, 'single', 46)});
   ink(g, 'Eq 3', 1760, 78, 18, .40*eqA, P.gloss, 'right', 'source');
+  // Smooth gliding 1.5px Manim frame tracking Eq 3 query → key projection!
+  const qW3 = texW(qRaw, 34), kW3 = texW(kRaw, 34);
+  const fH16 = on(b, 'h16', 36), fSgl = on(b, 'single', 36), fMapOut = 1-on(b, 'map', 36);
+  if (fH16 > .005 && fMapOut > .005) {
+    glideRect(g, [960-qW3/2-14, 52, qW3+28, 52], [960-kW3/2-14, 120, kW3+28, 52], fSgl, P.gold, fH16*fMapOut*.75, 1.5);
+  }
 
   // Quiet shared block set badge floating cleanly on left margin.
   const setA = on(b, 'set', 24);
   tex(g, `${vAi}`, 236, 146, 30, {a:setA, write:on(b, 'set', 36)});
-  ink(g, 'Shared Block Set · 共享选块', 236, 186, 20, setA, P.gloss);
+  ink(g, '共享选块', 236, 186, 20, setA, P.gloss);
 
   // Main architectural diagram: 128 Main Query Heads → 16 Index Query Heads (8:1) → 1 Index Key Head.
   const Y0 = 278, Y1 = 744, H = Y1-Y0;
@@ -85,7 +93,7 @@ export function indexHeads(g:Stage, b:Clock) {
   const eightA = on(b, 'eight', 30);
   if (eightA > .005) {
     const fy = Y0+(FOCUS+.5)*(H/16);
-    ink(g, '8 : 1 Group · 每 8 头一组', (MX+MW+IX)/2, fy-28, 22, eightA, P.gold);
+    ink(g, '每 8 头一组 (8 : 1)', (MX+MW+IX)/2, fy-28, 22, eightA, P.gold);
   }
 
   // Column 2: 16 Index Query Heads (H_I = 16).
@@ -128,7 +136,9 @@ export function indexHeads(g:Stage, b:Clock) {
 
   // Column 3: Single Index Key Head (d_I = 128, crisp flat matte split: 64 RoPE + 64 Non-RoPE, NO card box!).
   const ropeA = on(b, 'rope', 30);
-  ink(g, '1 Index Key Head · 唯一索引键头', KX+KW/2, KY-28, 22, k1A, P.lightCyan);
+  ink(g, '唯一索引键头', KX+KW/2, KY-44, 22, k1A, P.lightCyan);
+  braceH(g, KX, KX+KW/2-3, KY-6, -1, P.orange, ropeA*.9, 12);
+  braceH(g, KX+KW/2+3, KX+KW, KY-6, -1, P.lightCyan, ropeA*.9, 12);
   matteBox(g, [KX, KY, KW/2, KH], P.orange, k1A*mix(.40, 1, ropeA), {fillAlpha:.86, edge:P.white, st:1.3, main:true});
   matteBox(g, [KX+KW/2, KY, KW/2, KH], P.lightCyan, k1A, {fillAlpha:.84, edge:P.white, st:1.3, main:true});
   tex(g, `${vDR}=64`, KX+KW*.25, KY+KH/2, 24, {a:k1A*mix(.55, 1, ropeA), color:P.bg});
@@ -137,7 +147,7 @@ export function indexHeads(g:Stage, b:Clock) {
   tex(g, `${vDI} = 128`, KX+KW/2, KY+KH+66, 28, {a:on(b, 'd128', 24)});
 
   // Concise bottom synthesis directly on pure black.
-  ink(g, 'Lightweight Indexing · Diverse Retrieval · 轻量高效与多元检索', 960, 846, 22, on(b, 'balancing', 30), P.green);
+  ink(g, '轻量高效与多元检索', 960, 846, 24, on(b, 'balancing', 30), P.green);
 }
 
 // ── 2.9 · Eq 4: 4× Key-Sequence Compression Pooling ─────────────────────────
@@ -154,14 +164,26 @@ export function poolKeys(g:Stage, b:Clock) {
 
   // Top centered floating Eq 4 directly on pure black (NO slide header!).
   const eq4A = Math.max(base*.85, on(b, 'eq4', 20));
+  const wRaw = `w_{j} = \\operatorname{softmax}_{j\\in W}\\!\\left(\\hat{q}^{\\top} k^{I}_{j}\\right)`;
+  const kRaw = `\\bar{k}^{I}_{W} = \\sum_{j\\in W} w_{j}\\,k^{I}_{j}`;
   const wEq = `w_{j} = \\operatorname{softmax}_{j\\in W}\\!\\left(${vQhat}^{\\top} ${vKI}\\right)`;
   const kEq = `${vKbar} = \\sum_{j\\in W} w_{j}\\,${vKI}`;
   const fullEq4 = `${wEq}, \\qquad ${kEq}`;
   tex(g, fullEq4, 960, 84, 34, {a:eq4A, write:Math.max(clamp(f/45), on(b, 'eq4', 52))});
   ink(g, 'Eq 4', 1760, 84, 18, .40*eq4A, P.gloss, 'right', 'source');
+  // Smooth gliding Manim SurroundingRectangle: softmax weights w_j → pooled key \bar{k}^I_W!
+  const fullW4 = texW(`${wRaw}, \\qquad ${kRaw}`, 34);
+  const wW4 = texW(wRaw, 34), kW4 = texW(kRaw, 34);
+  const eq4L = 960-fullW4/2, eq4R = 960+fullW4/2;
+  const fSoft = on(b, 'softmax', 36), fRep = on(b, 'rep', 36);
+  if (fSoft > .005) {
+    const bW:Bounds = [eq4L-12, 54, wW4+24, 60];
+    const bK:Bounds = [eq4R-kW4-12, 54, kW4+24, 60];
+    glideRect(g, bW, bK, fRep, P.gold, fSoft*(1-on(b, 'cuts', 40)*.4)*.82, 1.5);
+  }
 
   // Quiet quadratic note before `cuts`, fading softly once 4× compression takes over.
-  ink(g, '1M Raw Keys · Quadratic Scan', 160, 146, 20, on(b, 'million', 30)*dimTo(1-on(b, 'cuts', 40), .24), P.coral, 'left');
+  ink(g, '1M Raw Keys (Quadratic Scan)', 160, 146, 20, on(b, 'million', 30)*dimTo(1-on(b, 'cuts', 40), .24), P.coral, 'left');
 
   // Row 1: 16 raw matte index keys grouped into 4 document-aligned windows W_1..W_4.
   const Y0 = 212, H0 = 64;
@@ -217,7 +239,7 @@ export function poolKeys(g:Stage, b:Clock) {
     });
     tex(g, `\\bar{k}^{I}_{W_{${wi+1}}}`, cx, Y1+H1/2, 26, {a:repA*t, color:P.bg});
   }
-  ink(g, '4 Compressed Keys per 16-Token Block · 每 16 词元块仅留 4 压缩键', 960, Y1+H1+32, 22,
+  ink(g, '每 16 词元块仅留 4 压缩键', 960, Y1+H1+32, 22,
     on(b, 'leaving', 30), P.green);
 
   // Lower-Left: Twin 4× Compression Bars (Indexer Compute ÷ 4 & Index Cache ÷ 4) on hairline tracks!
@@ -232,18 +254,18 @@ export function poolKeys(g:Stage, b:Clock) {
     matteBox(g, [LX, y, wNow, 34], color, cutA, {fillAlpha:.86, edge:P.white, st:1.25, main:true});
     tex(g, `4\\times\\;\\text{Cut}`, LX+BW/4+28, y+17, 28, {align:'left', a:x4A*t, color:P.gold});
   };
-  drawCutBar(604, 'Indexer Compute · 索引器算力', cT, P.cyan);
-  drawCutBar(710, 'Index Key Cache · 索引键缓存', sT, P.purple);
+  drawCutBar(604, '索引器算力 (Indexer Compute)', cT, P.cyan);
+  drawCutBar(710, '索引键缓存 (Index Cache)', sT, P.purple);
 
   // Lower-Right: Main Branch KV remains 100% uncompressed!
   const RX = 1080, RBW = 660;
   const mainA = on(b, 'main', 32);
   if (mainA > .005) {
-    ink(g, 'Main Branch KV · 主干原始键值', RX, 626, 22, mainA, P.cyan, 'left');
+    ink(g, '主干原始键值 (Main Branch KV)', RX, 626, 22, mainA, P.cyan, 'left');
     matteBox(g, [RX, 650, RBW, 44], P.cyan, mainA, {fillAlpha:.86, edge:P.white, st:1.4, main:true});
     ink(g, '100% Uncompressed', RX+RBW/2, 672, 22, mainA, P.bg, 'center', 'anchor', 700);
     check(g, RX+12, 738, 20, P.green, on(b, 'uncompressed', 30));
-    ink(g, 'Main Branch attends to lossless K & V · 主干读取无损键值', RX+42, 738, 22,
+    ink(g, '主干读取无损键值', RX+42, 738, 22,
       on(b, 'uncompressed', 30), P.green, 'left');
   }
 }
@@ -252,7 +274,7 @@ export function poolKeys(g:Stage, b:Clock) {
 export function scoreBlocks(g:Stage, b:Clock) {
   const f = b.frame, base = clamp(f/20);
   const trA = on(b, 'training', 40);
-  const leftDim = dimTo(1-trA*.68, .28);
+  const leftDim = dimTo(1-trA*.72, .24);
 
   // Top centered floating Eq 5 directly on pure black (NO slide header!).
   const eqA = Math.max(base*.85, on(b, 'eq5', 20));
@@ -268,12 +290,13 @@ export function scoreBlocks(g:Stage, b:Clock) {
   const maxA = on(b, 'max', 38);
   const PEAK_R = 2, PEAK_C = 2;
 
-  ink(g, '4 Compressed Windows · 4 压缩窗', GX+GW/2, GY-24, 20, on(b, 'four', 30)*leftDim, P.lightCyan);
+  ink(g, '4 压缩窗', GX+GW/2, GY-24, 20, on(b, 'four', 30)*leftDim, P.lightCyan);
+  braceV(g, GY, GY+GH, GX-12, -1, P.purple, on(b, 'h16', 30)*leftDim*.85, 14);
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const peak = r === PEAK_R && c === PEAK_C;
       const v = .20+.46*hash(r*11+c*7, 3);
-      const cellA = gridA*(peak ? 1 : v*mix(1, .32, maxA));
+      const cellA = gridA*(peak ? 1 : v*mix(1, .28, maxA));
       crossBox(g, [GX+c*cw+2, GY+r*rh+2, cw-4, rh-4], P.purple, P.gold, peak ? maxA : 0, cellA, {
         fillAlpha:.86, edge:P.white, st:.9, main:true,
       });
@@ -282,7 +305,7 @@ export function scoreBlocks(g:Stage, b:Clock) {
   if (maxA > .02) {
     surroundingRect(g, [GX+PEAK_C*cw-2, GY+PEAK_R*rh-2, cw+4, rh+4], P.gold, maxA*leftDim, 1.8);
   }
-  ink(g, '16 Index Heads · 16 索引头', GX+GW/2, GY+GH+28, 20, on(b, 'h16', 30)*leftDim, P.purple);
+  ink(g, '16 索引头', GX+GW/2, GY+GH+28, 20, on(b, 'h16', 30)*leftDim, P.purple);
 
   // Max reduction arrow from peak cell → matte S_{i,b} block!
   const px = GX+(PEAK_C+.5)*cw, py = GY+(PEAK_R+.5)*rh;
@@ -311,9 +334,9 @@ export function scoreBlocks(g:Stage, b:Clock) {
     matteBox(g, [TX, TY, TW/20, TH], P.gold, pinA, {fillAlpha:.90, edge:P.white, st:1.4, main:true});
     matteBox(g, [TX+18*TW/20, TY, 2*TW/20, TH], P.cyan, pinA, {fillAlpha:.88, edge:P.white, st:1.4, main:true});
   }
-  ink(g, 'Sink · 首块', TX+12, TY+TH+26, 20, pinA, P.gold, 'left');
-  ink(g, 'TopK Selected · 最高分块', TX+TW*.46, TY+TH+26, 20, tkA, P.green);
-  ink(g, 'Local · 局部块', TX+TW, TY+TH+26, 20, on(b, 'local', 30)*leftDim, P.cyan, 'right');
+  ink(g, 'Sink 首块', TX+12, TY+TH+26, 20, pinA, P.gold, 'left');
+  ink(g, 'TopK 最高分块', TX+TW*.46, TY+TH+26, 20, tkA, P.green);
+  ink(g, 'Local 局部块', TX+TW, TY+TH+26, 20, on(b, 'local', 30)*leftDim, P.cyan, 'right');
 
   // Crossed-out exp(·) floating cleanly on pure black.
   const zA = on(b, 'zero', 24)*leftDim;
@@ -321,13 +344,13 @@ export function scoreBlocks(g:Stage, b:Clock) {
     const expW = texW('\\exp(\\cdot)', 38);
     tex(g, '\\exp(\\cdot)', 250, 766, 38, {a:zA, color:P.coral});
     g.line([250-expW/2-8, 780, 250+expW/2+8, 752], P.coral, 3, zA);
-    ink(g, 'Zero Exponentials · 推理零指数运算', 348, 766, 24, on(b, 'exps', 24)*leftDim, P.green, 'left');
+    ink(g, '推理零指数运算', 348, 766, 24, on(b, 'exps', 24)*leftDim, P.green, 'left');
   }
 
   // ── CENTER DIVIDER: Crisp Dashed Stop-Grad Boundary ──
   const detA = on(b, 'detach', 36);
   g.line([1018, 198, 1018, 804], P.coral, 2, Math.max(base*.20, detA), false, true, true);
-  ink(g, 'Stop-Grad · 断开梯度', 1018, 174, 20, detA, P.coral);
+  ink(g, '断开梯度 (Stop-Grad)', 1018, 174, 20, detA, P.coral);
 
   // ── RIGHT ZONE (x = 1094..1760): Training — Detached 8:1 KL Alignment ──
   const RX = 1096, RW = 656;
@@ -335,7 +358,7 @@ export function scoreBlocks(g:Stage, b:Clock) {
   const alT = ramp(f, at(b, 'aligning'), 96);
 
   if (Math.max(base*.20, trA) > .005) {
-    ink(g, '8 Main Branch Query Heads · 主干 8 头', RX+RW/2, 218, 22, trA, P.cyan);
+    ink(g, '主干 8 查询头', RX+RW/2, 218, 22, trA, P.cyan);
     matteStrip(g, [RX, 246, RW, 48], 8, Math.max(base*.20, trA), {
       baseFill:P.cyan, hiFill:P.cyan, baseAlpha:.84, edge:P.white, main:true,
     });
@@ -349,11 +372,14 @@ export function scoreBlocks(g:Stage, b:Clock) {
     g.poly([...avgP, [RX+RW, 392], [RX, 392]], {fill:P.cyan, a:trA, fillAlpha:.18, main:false});
     g.path(avgP, P.cyan, 2.8, trA, true);
 
-    // Clean KL formula & vertical alignment arrow.
+    // Clean KL formula & vertical alignment arrow with Manim SurroundingRectangle!
     if (klA > .005) {
       g.line([RX+RW/2, 412, RX+RW/2, 444], P.purple, 2, klA, true);
+      const klRaw = `\\mathcal{L}_{\\text{KL}} = D_{\\text{KL}}\\!\\left(\\bar{p}_{8}\\;\\|\\;p^{I}_{h}\\right)`;
+      const klW = texW(klRaw, 34);
       tex(g, `\\mathcal{L}_{\\text{KL}} = D_{\\text{KL}}\\!\\left(${col(P.cyan, '\\bar{p}_{8}')}\\;\\|\\;${col(P.purple, 'p^{I}_{h}')}\\right)`,
         RX+RW/2, 482, 34, {a:klA, write:on(b, 'kl', 48)});
+      surroundingRect(g, [RX+RW/2-klW/2-14, 454, klW+28, 56], P.gold, on(b, 'aligning', 30)*.82, 1.5);
       g.line([RX+RW/2, 518, RX+RW/2, 550], P.purple, 2, klA, true);
     }
 
@@ -371,7 +397,7 @@ export function scoreBlocks(g:Stage, b:Clock) {
     matteBox(g, [RX+176, 676, RW-352, 48], P.purple, Math.max(base*.20, trA), {
       fillAlpha:.88, edge:P.white, st:1.4, main:true,
     });
-    ink(g, '1 Index Head · 1 索引头', RX+RW/2, 700, 22, trA, P.white, 'center', 'anchor', 700);
-    ink(g, 'Detached Backbone · 主干梯度解耦', RX+RW/2, 766, 22, on(b, 'eight', 30), P.gold);
+    ink(g, '1 索引头', RX+RW/2, 700, 22, trA, P.white, 'center', 'anchor', 700);
+    ink(g, '主干梯度解耦', RX+RW/2, 766, 22, on(b, 'eight', 30), P.gold);
   }
 }

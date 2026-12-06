@@ -62,7 +62,7 @@ export const powerWall: Scene = (g, b) => {
   ink(g, '功耗感知核函数与流水线优化', 960, 122, 23, preTitleA * 0.85, P.gloss, 'center', 'gloss');
 
   tex(g, `T_{\\text{total}} \\neq \\sum_{k} T_{k}^{\\text{isolated}}`, 960, 88, 38, {a: pIso, write: pIso, color: P.white});
-  ink(g, '延迟不再简单相加 · Sustained Prefill Hits Power Wall', 960, 138, 22, pIso * 0.85, P.gloss, 'center', 'gloss');
+  ink(g, '持续预填充撞上功耗墙，算子延迟不再简单相加', 960, 138, 22, pIso * 0.85, P.gloss, 'center', 'gloss');
 
   // ── Left-Center Oscilloscope (Upper: Chip Clock f_clk, Lower: Power Bars) ──
   const x0 = 165;
@@ -96,7 +96,7 @@ export const powerWall: Scene = (g, b) => {
     const u = i / N;
     const x = mix(x0, x1, u);
     // QKV / O: throttled right from Layer 1
-    const qY = 398 + 10 * Math.sin(u * 26) + 14 * ease(u * 1.4);
+    const qY = 402 + 8 * Math.sin(u * 24) + 12 * ease(u * 1.4);
     // MSA2 & MoE: start at nominal boost, progressively sag due to shared clock state
     const sag = 1 - Math.exp(-3.1 * u);
     const msaY = mix(260, 356, sag) + 5 * Math.sin(u * 18 + 0.8);
@@ -136,10 +136,10 @@ export const powerWall: Scene = (g, b) => {
   ink(g, 'MoE', x1 + 18, 382, 22, tipA * focusDown, OPS.moe, 'left');
   ink(g, 'QKV / O', x1 + 18, 418, 22, tipA * focusQkv, OPS.qkv, 'left');
 
-  // Layer 1 callout marker for QKV immediate throttling
+  // Layer 1 callout marker for QKV immediate throttling (cleanly above y=428 gridline & below y=368)
   if (pLayer > 0.01) {
     g.dot(qkvPts[0][0] + 6, qkvPts[0][1], 6, OPS.qkv, pLayer);
-    ink(g, 'Layer 1 即压频', x0 + 22, 428, 20, pLayer * 0.9, OPS.qkv, 'left', 'gloss');
+    ink(g, 'Layer 1 即压频', x0 + 22, 384, 20, pLayer * 0.92, OPS.qkv, 'left', 'gloss');
   }
 
   // Lower plot: Power vs Power Wall (matte solid operator bars)
@@ -233,7 +233,8 @@ export const powerWall: Scene = (g, b) => {
 
     g.path(arc(loopCx, nodeCy, 36, 0, Math.PI * 2, 48), P.gold, 2.2, sharedA, true);
     tex(g, vf, loopCx, nodeCy + 2, 27, {a: sharedA, color: P.gold});
-    ink(g, 'Shared Chip State · 共享时钟', loopCx, nodeCy + 60, 20, sharedA * 0.92, P.white);
+    ink(g, 'Shared Chip State', loopCx, nodeCy + 56, 20, sharedA * 0.92, P.white);
+    ink(g, '共享时钟状态', loopCx, nodeCy + 82, 20, sharedA * 0.78, P.gloss, 'center', 'gloss');
 
     // Sweeping matte feedback curve back into oscilloscope clock line
     const fbPts = bezPts([loopCx - 42, nodeCy], [1335, nodeCy], [1310, 340], [x1 + 8, 340], 36);
@@ -266,7 +267,7 @@ export const ablation: Scene = (g, b) => {
 
   const extEq = `T_{\\text{eff}} = T_{\\text{op}} + \\Delta T_{\\text{downstream}}(${vf})`;
   tex(g, extEq, 960, 88, 36, {a: pExt, write: pExt, color: P.white});
-  ink(g, '跨算子功耗外部性 · Cross-Operator Power Externality', 960, 138, 22, pExt * 0.88, P.gold, 'center', 'gloss');
+  ink(g, '跨算子功耗外部性', 960, 138, 22, pExt * 0.88, P.gold, 'center', 'gloss');
 
   // Shared timeline coordinates
   const x0 = 320;
@@ -281,8 +282,8 @@ export const ablation: Scene = (g, b) => {
   const totalBaseW = baseSegs.reduce((s, v) => s + v.w, 0); // 1210 -> x1 = 1530
   const x1 = x0 + totalBaseW;
 
-  // Subtle vertical baseline finish guideline
-  g.line([x1, 215, x1, 695], P.axis, 1.4, clamp(intro * 0.45 + pGain * 0.4), false, false, true);
+  // Subtle vertical baseline finish guideline (terminates cleanly above bottom brace/caption)
+  g.line([x1, 215, x1, 654], P.axis, 1.4, clamp(intro * 0.45 + pGain * 0.4), false, false, true);
 
   // ── Track A: Baseline (Upper) ───────────────────────────────────────────
   const yA = 305;
@@ -377,7 +378,7 @@ export const ablation: Scene = (g, b) => {
       if (gapW > 8) {
         matte(g, [endB + 2, yB, gapW - 4, barH], P.gold, pGain * 0.45, {fillAlpha: 0.16, line: P.gold, st: 1.4, main: false});
         braceH(g, endB + 2, x1, yB + barH + 12, 1, P.gold, pGain, 14);
-        ink(g, 'Saved ~10%', (endB + x1) * 0.5, yB + barH + 46, 22, pGain, P.gold);
+        ink(g, 'Saved ~10%', x1 - 22, yB + barH + 46, 22, pGain, P.gold, 'right');
       }
       surround(g, [x1 + 26, yB + 6, 210, 76], P.gold, pGain, 1.6);
       ink(g, '~10% Faster', x1 + 131, yB + 34, 27, pGain, P.gold, 'center', 'number', 700);
@@ -394,7 +395,7 @@ export const ablation: Scene = (g, b) => {
   if (pSkip > 0.02) {
     ink(
       g,
-      'Beats bypassing the projections altogether · 收益甚至超过直接跳过投影',
+      '收益甚至超过直接跳过投影',
       960,
       772,
       24,
@@ -593,7 +594,7 @@ export const energy: Scene = (g, b) => {
     const regW = mix(180, 445, pReg);
     matte(g, [rx0, uy + 76, regW, 42], P.coral, pCap, {fillAlpha: 0.85, st: 1.25});
     ink(g, '+60% to +150% Slower', rx0 + regW + 18, uy + 97, 25, pReg, P.coral, 'left', 'number', 700);
-    ink(g, '严格负优化 · Strict Regression', rx0, uy + 142, 20, pReg * 0.88, P.gloss, 'left', 'gloss');
+    ink(g, '严格负优化', rx0, uy + 142, 20, pReg * 0.88, P.gloss, 'left', 'gloss');
   }
 
   // Lower Winning Mechanism: Energy-Centric O-Proj Tuning -> ~6% Prefill Latency Cut
@@ -623,7 +624,7 @@ export const energy: Scene = (g, b) => {
     ink(g, 'Before', rx0 + 14, barBaseY + 19, 20, pBoost * 0.8, P.gloss, 'left');
 
     matte(g, [rx0, barBaseY + 52, baseW - saveW, 44], P.green, pBoost, {fillAlpha: 0.84, st: 1.25});
-    ink(g, 'After · 能效调优', rx0 + 14, barBaseY + 74, 21, pBoost, P.white, 'left');
+    ink(g, 'After', rx0 + 14, barBaseY + 74, 21, pBoost, P.white, 'left');
 
     // Reclaimed latency segment split into O-proj + >50% Downstream MSA2/MoE
     if (pLat > 0.02 && saveW > 12) {
@@ -650,7 +651,7 @@ export const energy: Scene = (g, b) => {
       matte(g, [abX + i * 38, abY - 14, 30, 28], seq[i][1], pAbba * 0.88, {fillAlpha: 0.78, st: 1.1, main: false});
       mono(g, seq[i][0], abX + i * 38 + 15, abY + 1, 20, pAbba, P.white);
     }
-    ink(g, 'ABBA Alternating End-to-End Validation · 交替测频验证', abX + 168, abY + 1, 20, pAbba * 0.9, P.gloss, 'left', 'gloss');
+    ink(g, 'ABBA 交替端到端测频验证', abX + 168, abY + 1, 20, pAbba * 0.9, P.gloss, 'left', 'gloss');
   }
   // Keep right bound cleanly used for visual balance
   if (intro > 0.01) g.line([rx0, 442, rx1, 442], P.axis, 1, intro * 0.28);

@@ -10,10 +10,10 @@ const proj = (cam:Cam3D, p:Vec3):XY => { const q = cam.project(p); return [q.x, 
 
 // ── 3.10 · Unified QAT Precision Flow (1M Mid-Training → SFT → RL → Serving) ─
 const STAGES = [
-  {name:'1M Mid-Training · 1M 中训', cue:'m1'},
-  {name:'SFT · 微调', cue:'training'},
-  {name:'RL Rollouts · RL 采样', cue:'rl'},
-  {name:'Serving · 线上推理', cue:'serving'},
+  {name:'1M Mid-Train', cue:'m1'},
+  {name:'SFT', cue:'training'},
+  {name:'RL Rollouts', cue:'rl'},
+  {name:'Serving', cue:'serving'},
 ] as const;
 
 export function precision(g:Stage, b:Clock) {
@@ -37,6 +37,7 @@ export function precision(g:Stage, b:Clock) {
   });
   const sweep = on(b, 'm1', 72);
   g.path(trace([[tlX, tlY+tlH+5], [tlX+tlW, tlY+tlH+5]], sweep), P.gold, 2.2, base*sweep, true);
+  surround(g, [tlX-4, tlY-4, tlW+8, tlH+8], P.gold, base*on(b, 'serving', 32), {st:1.5});
 
   // Spotlight dimming across the 3 precision lanes (1 active lane = 1.0, neighbors = 0.26; all light up on `selection`).
   const f1 = dimTo(on(b, 'moe', 30)*off(b, 'attn', 40)+on(b, 'selection', 40), .26)*on(b, 'moe', 32);
@@ -62,7 +63,7 @@ export function precision(g:Stage, b:Clock) {
   ink(g, '1D Block-Scaled FP4', blockX+blockW/2, 224, 21, l1*on(b, 'fp4', 24), P.gold);
   const fus = on(b, 'fusing', 30);
   hBrace(g, blockX, blockX+blockW, 304, 1, 14, P.gold, l1*fus);
-  ink(g, 'Fused Scale + Pack · 融合缩放打包', blockX+170, 344, 21, l1*fus, P.white);
+  ink(g, 'Fused Scale + Pack', blockX+170, 344, 21, l1*fus, P.white);
 
   const had = on(b, 'had', 28);
   ink(g, 'Randomized Hadamard', 874, 224, 20, l1*had, P.gloss, 'left');
@@ -93,7 +94,7 @@ export function precision(g:Stage, b:Clock) {
     baseFill:P.blue, hiFill:P.lightCyan, baseAlpha:.32, hiAlpha:.86,
     lit:i => on(b, 'shared', 24)*ramp(f, at(b, 'fp8')+6*i, 24), main:true,
   });
-  ink(g, 'Proj & Shared · FP8', 635, 424, 20, l2*fp8, P.lightCyan);
+  ink(g, 'Proj & Shared (FP8)', 635, 424, 20, l2*fp8, P.lightCyan);
 
   matteIntervals(g, [480, 504, 360, 38], 6, l2*sp, {
     baseFill:P.blue, hiFill:P.cyan, baseAlpha:.28, hiAlpha:.88,
@@ -178,8 +179,8 @@ export function dspark(g:Stage, b:Clock) {
     lit:i => i === 0 ? preOn*(1-m1On*.7) : m1On, main:true,
   });
   const preAct = preOn*(1-m1On);
-  crossInk(g, 'Pre-Training · 预训练', 335, 150, 21, base*mix(.42, 1, preAct*leftFocus), P.gloss, P.lightCyan, preAct);
-  crossInk(g, '1M → Post-Training · 后训练', 677, 150, 21, base*mix(.42, 1, m1On*leftFocus), P.gloss, P.green, m1On);
+  crossInk(g, 'Pre-Training', 335, 150, 21, base*mix(.42, 1, preAct*leftFocus), P.gloss, P.lightCyan, preAct);
+  crossInk(g, '1M → Post-Training', 677, 150, 21, base*mix(.42, 1, m1On*leftFocus), P.gloss, P.green, m1On);
 
   // Matte M4 Backbone column + thin emerald SurroundingRectangle when protected by Stop-Grad.
   const bbX = 156, bbY = 248, bbW = 192, bbH = 384;
@@ -189,7 +190,6 @@ export function dspark(g:Stage, b:Clock) {
   surround(g, [bbX-6, bbY-6, bbW+12, bbH+12], P.green, unp*leftFocus, {st:2, main:true});
   ink(g, 'M4 Backbone', bbX+bbW/2, bbY-26, 24, base*leftFocus, P.white);
   ink(g, '主干模型', bbX+bbW/2, bbY+bbH+28, 21, base*leftFocus, P.gloss);
-  ink(g, 'Unperturbed · 表征零扰动', bbX+bbW/2, bbY+bbH+68, 21, unp*leftFocus, P.green);
 
   // Forward hidden-state arrow (Backbone → Draft).
   const fwdLane = hPath([bbX+bbW+10, 358], [596, 358]);
@@ -197,7 +197,7 @@ export function dspark(g:Stage, b:Clock) {
   g.bezier(...hCtl([bbX+bbW+10, 358], [596, 358]), P.cyan, {
     st:2.5, a:.88*leftFocus*Math.max(.25*base, mtpA), t:Math.max(.25*base, mtpA), arrow:true,
   });
-  ink(g, 'Forward · 隐藏状态', 472, 328, 20, leftFocus*mtpA, P.lightCyan);
+  ink(g, 'Hidden State', 472, 328, 20, leftFocus*mtpA, P.lightCyan);
   for (let k = 0; k < 2; k++) packet(g, fwdLane, cycle(f, 80, k/2), P.cyan, leftFocus*mtpA, 5);
 
   // Phase 1: Single 1-Step MTP (fades cleanly into 5-Layer Dense DSpark).
@@ -210,7 +210,7 @@ export function dspark(g:Stage, b:Clock) {
     const jLane = hPath([596, 506], [bbX+bbW+10, 506]);
     g.bezier(...hCtl([596, 506], [bbX+bbW+10, 506]), P.lightCyan, {st:2.4, a:.88*jnt, t:on(b, 'jointly', 40), arrow:true});
     for (let k = 0; k < 2; k++) packet(g, jLane, cycle(f, 84, k/2), P.lightCyan, jnt, 5);
-    ink(g, 'Joint Gradients · 联合训练加速收敛', 510, 772, 23, on(b, 'conv', 30)*early*leftFocus, P.lightCyan);
+    ink(g, '联合训练加速收敛', 510, 772, 23, on(b, 'conv', 30)*early*leftFocus, P.lightCyan);
   }
 
   // Phase 2: 5-Layer Dense DSpark matte emerald stack.
@@ -241,7 +241,7 @@ export function dspark(g:Stage, b:Clock) {
       a:valve, write:on(b, 'never', 44),
     });
     ink(g, 'Stop-Grad · 梯度隔离', 472, 626, 21, valve, P.coral);
-    ink(g, '梯度解耦 · 主干表征零扰动', 510, 772, 23, unp*leftFocus, P.green);
+    ink(g, '梯度解耦，主干表征零扰动', 510, 772, 23, unp*leftFocus, P.green);
   }
 
   // ── RIGHT: Unified 1D RoPE + YaRN (No Temp Scaling) + Constant 2,048 ─────
@@ -252,7 +252,7 @@ export function dspark(g:Stage, b:Clock) {
     baseFill:P.blue, hiFill:P.gold, baseAlpha:.32, hiAlpha:.88,
     lit:i => tokKinds[i] ? on(b, 'text', 30)*ramp(f, at(b, 'text')+6*i, 22) : 0, main:true,
   });
-  ink(g, 'Unified 1D RoPE (Text + Vision) · 统一 1D 旋转位置', 1410, 150, 21, Math.max(.35*rBase, uni), P.white);
+  ink(g, 'Unified 1D RoPE (Text + Vision)', 1410, 150, 21, Math.max(.35*rBase, uni), P.white);
 
   // Razor-sharp matte YaRN stretching sine waves across Main & Index Branches.
   const stretch = on(b, 'extended', 96);
@@ -274,9 +274,9 @@ export function dspark(g:Stage, b:Clock) {
 
   // Struck-out Attention Temperature Scaling.
   const om = on(b, 'omit', 28)*rightFocus, tmp = on(b, 'temp', 30)*rightFocus;
-  ink(g, 'Attention Temp Scaling · 注意力温度缩放', 1410, 466, 23, om, P.gloss);
-  strike(g, 1170, 1650, 466, tmp, tmp*.88, P.coral);
-  cross(g, 1676, 466, 10, P.coral, tmp, on(b, 'temp', 36));
+  ink(g, 'Attention Temp Scaling', 1410, 466, 23, om, P.gloss);
+  strike(g, 1280, 1540, 466, tmp, tmp*.88, P.coral);
+  cross(g, 1566, 466, 10, P.coral, tmp, on(b, 'temp', 36));
 
   // Clean coordinate plot: constant 2,048 Selected (gold) vs linear Dense O(N) (coral dashed).
   const cX0 = 1110, cX1 = 1760, cY0 = 556, cY1 = 762;
@@ -300,19 +300,20 @@ export function dspark(g:Stage, b:Clock) {
 }
 
 // ── 3.12 · Architecture Blueprint → 128, 256, 16 Morphing Onto Hardware Roofline ─
-// ZERO "Act 4" text anywhere! Zero glow! The 3 clean integers physically glide onto the rising roofline slope!
+// ZERO "Act 4" text anywhere! Zero glow! The 3 clean integers physically glide onto the rising roofline slope,
+// each integer staying cleanly ABOVE its subtitle (>= 42px center-to-center) at EVERY frame with zero collision!
 const DIE_SPECS = [
   {
-    n:'128', en:'Query Heads', law:'Registers · 寄存器', numCue:'n128', lawCue:'register',
-    color:P.gold, x0:290, y0:686, roofU:.30, diePt:[-1.3, -1.2, 0] as Vec3,
+    n:'128', en:'Query Heads', law:'Registers', numCue:'n128', lawCue:'register',
+    color:P.gold, x0:320, y0:606, roofU:.25, diePt:[-1.3, -1.2, 0] as Vec3,
   },
   {
-    n:'256', en:'Head Dim', law:'Atomic Writes · 原子写', numCue:'n256', lawCue:'atomic',
-    color:P.green, x0:620, y0:686, roofU:.64, diePt:[0.0, -1.2, 0] as Vec3,
+    n:'256', en:'Head Dim', law:'Atomic Writes', numCue:'n256', lawCue:'atomic',
+    color:P.green, x0:660, y0:606, roofU:.56, diePt:[0.0, -1.2, 0] as Vec3,
   },
   {
-    n:'16', en:'Token Block', law:'4 KiB SSD Page · 固态页', numCue:'n16', lawCue:'kib',
-    color:P.purple, x0:950, y0:686, roofU:.98, diePt:[1.3, -1.2, 0] as Vec3,
+    n:'16', en:'Token Block', law:'4 KiB SSD Page', numCue:'n16', lawCue:'kib',
+    color:P.purple, x0:1000, y0:606, roofU:.87, diePt:[1.3, -1.2, 0] as Vec3,
   },
 ] as const;
 
@@ -320,13 +321,13 @@ export function silicon(g:Stage, b:Clock) {
   const f = b.frame, base = clamp(f/20);
   const bp = Math.max(.48*base, on(b, 'blueprint', 32));
   const hw = on(b, 'silicon', 52);
-  const morph = ramp(f, at(b, 'let'), 112); // Smooth physical morph of 128, 256, 16 onto the rising roofline!
-  const upperDim = mix(1, .22, morph);
-  const barDim = mix(1, 0, clamp(morph*1.6));
+  const preLetOut = off(b, 'let', 24); // Strict fade-out BEFORE roofline morph starts!
+  const morph = ramp(f, at(b, 'let'), 78);
+  const upperDim = mix(1, .20, morph);
 
   // ── Upper-Left: Matte 3D Silicon Plane (MMA Tiles + HBM Bus, zero glow) ──
   const yaw = mix(-.54, -.34, lin(f, 0, b.row.frames));
-  const cam = makeCam3D({yaw, pitch:.54, dist:7.0, cx:604, cy:314, scale:980, target:[0, 0, .15]});
+  const cam = makeCam3D({yaw, pitch:.54, dist:7.0, cx:604, cy:296, scale:960, target:[0, 0, .15]});
   drawGrid3D(g, cam, {
     xRange:[-2.3, 2.3], yRange:[-1.5, 1.5], stepX:.76, stepY:.75,
     color:P.axis, borderColor:P.lightCyan, a:.26*bp*upperDim, borderAlpha:.7*bp*upperDim, main:true,
@@ -354,7 +355,7 @@ export function silicon(g:Stage, b:Clock) {
   }
   const bpTag = bp*off(b, 'fewer', 45)*upperDim;
   if (bpTag > .005) {
-    const specs:[string, Vec3][] = [['MSA2', [-1.35, 1.32, zArch+.18]], ['MoE · FP4', [0, 1.32, zArch+.18]], ['ViT · 3D RoPE', [1.35, 1.32, zArch+.18]]];
+    const specs:[string, Vec3][] = [['MSA2', [-1.35, 1.32, zArch+.18]], ['MoE / FP4', [0, 1.32, zArch+.18]], ['ViT / 3D RoPE', [1.35, 1.32, zArch+.18]]];
     specs.forEach(([s, p]) => {
       const [px, py] = proj(cam, p);
       ink(g, s, px, Math.max(82, py-14), 21, bpTag, P.lightCyan);
@@ -366,87 +367,88 @@ export function silicon(g:Stage, b:Clock) {
   g.path(hbmPts, P.green, 3, hw*upperDim, true);
   for (let k = 0; k < 3; k++) packet(g, hbmPts, cycle(f, 82, k/3), P.green, hw*upperDim, 5);
 
-  if (hw*upperDim > .01) {
+  if (hw*preLetOut > .01) {
     const [tx, ty] = proj(cam, [-1.85, .95, .04]);
-    ink(g, 'MMA Tiles', 148, 134, 22, hw*upperDim, P.cyan, 'left');
-    g.line([268, 138, tx, ty], P.cyan, 1.3, .75*hw*upperDim);
+    ink(g, 'MMA Tiles', 148, 124, 22, hw*preLetOut, P.cyan, 'left');
+    g.line([268, 128, tx, ty], P.cyan, 1.3, .75*hw*preLetOut);
     const [hx, hy] = proj(cam, [-2.05, -1.40, .03]);
-    ink(g, 'HBM Bus', 148, 396, 22, hw*upperDim, P.green, 'left');
-    g.line([254, 396, hx, hy], P.green, 1.3, .75*hw*upperDim);
+    ink(g, 'HBM Bus', 148, 378, 22, hw*preLetOut, P.green, 'left');
+    g.line([254, 378, hx, hy], P.green, 1.3, .75*hw*preLetOut);
   }
 
   // ── Upper-Right: Stark Matte Contrast (Paper FLOPs ↓ vs Silicon Time ↑) ──
   const bx = 1196, bw = 540;
-  const fl = on(b, 'flops', 32)*barDim, ms = on(b, 'ms', 32)*barDim;
+  const fl = on(b, 'flops', 32)*preLetOut, ms = on(b, 'ms', 32)*preLetOut;
   const fewer = on(b, 'fewer', 56), slow = on(b, 'slow', 56);
 
-  ink(g, 'Paper FLOPs · 纸面算力', bx, 114, 23, fl, P.white, 'left');
+  ink(g, 'Paper FLOPs', bx, 114, 23, fl, P.white, 'left');
   g.rect([bx, 140, bw, 32], P.axis, 1.3, fl, true, true);
   const flW = mix(bw, bw*.3, fewer);
   matteBox(g, [bx, 140, flW, 32], P.gold, fl, {line:P.white, st:1.2, fillAlpha:.88, main:true});
   ink(g, '↓', bx+flW+18, 156, 26, fl*fewer, P.gold, 'left');
 
-  ink(g, 'Silicon Time · 硅片耗时 (ms)', bx, 224, 23, ms, P.white, 'left');
+  ink(g, 'Silicon Time (ms)', bx, 224, 23, ms, P.white, 'left');
   const baseMsW = bw*.54;
   g.rect([bx, 250, baseMsW, 32], P.axis, 1.3, ms, true, true);
   const msW = mix(baseMsW, bw, slow);
   matteBox(g, [bx, 250, msW, 32], P.coral, ms, {line:P.white, st:1.2, fillAlpha:.9, main:true});
 
-  const krn = on(b, 'kernel', 30)*barDim;
+  const krn = on(b, 'kernel', 30)*preLetOut;
   ink(g, 'Fewer Tokens ≠ Faster Kernel', bx, 336, 27, krn, P.coral, 'left', 'anchor', 700);
   ink(g, '算得少不等于跑得快', bx, 376, 22, krn, P.gloss, 'left');
 
-  // ── Rising Hardware Roofline Stage (Center-Right, emerges cleanly on `let` / `derive` / `roofline`) ──
-  const rfOn = on(b, 'let', 36), drv = on(b, 'derive', 68), rfTxt = on(b, 'roofline', 28);
-  const rx0 = 1040, rx1 = 1760, ryB = 784, ryT = 500, rKnee = 1480;
+  // ── Wide Hardware Roofline Stage (spans x = 180..1760 so 128, 256, 16 NEVER cross the Y-axis!) ──
+  const rfOn = on(b, 'let', 32), drv = on(b, 'derive', 64), rfTxt = on(b, 'roofline', 28);
+  const rx0 = 180, rx1 = 1760, ryB = 794, ryT = 472, rKnee = 1420;
 
   if (rfOn > .005) {
     g.line([rx0, ryB, rx1+12, ryB], P.white, 1.8, rfOn, true, true);
     g.line([rx0, ryB, rx0, ryT-24], P.white, 1.8, rfOn, true, true);
-    ink(g, 'Arithmetic Intensity · 算术强度', (rx0+rx1)/2, ryB+36, 21, rfOn, P.gloss);
+    ink(g, 'Arithmetic Intensity', (rx0+rx1)/2, ryB+36, 21, rfOn, P.gloss);
     ink(g, 'Perf', rx0-18, ryT-10, 20, rfOn, P.gloss, 'right');
 
-    const roofCurve:XY[] = [[rx0+12, ryB-12], [rKnee, ryT], [rx1-12, ryT]];
-    g.poly([[rx0+12, ryB], [rx0+12, ryB-12], [rKnee, ryT], [rx1-12, ryT], [rx1-12, ryB]], {
+    const roofCurve:XY[] = [[rx0+24, ryB-16], [rKnee, ryT], [rx1-12, ryT]];
+    g.poly([[rx0+24, ryB], [rx0+24, ryB-16], [rKnee, ryT], [rx1-12, ryT], [rx1-12, ryB]], {
       fill:P.green, a:rfOn*drv, fillAlpha:.10, main:false,
     });
     g.path(trace(roofCurve, drv), P.green, 3.6, rfOn, true);
     g.line([rKnee, ryT, rKnee, ryB], P.axis, 1.2, .45*rfOn*drv, false, false, true);
-    ink(g, 'Hardware Roofline · 硬件 Roofline', rKnee+120, ryT-24, 24, Math.max(.55*on(b, 's31', 28), rfTxt), P.green);
+    ink(g, 'Hardware Roofline · 硬件 Roofline', (rKnee+rx1)/2, ryT-32, 23, Math.max(.55*on(b, 's31', 28), rfTxt), P.green);
   }
 
   // ── The 3 Clean Integers (128, 256, 16) Physically Morphing Onto the Rising Roofline Slope! ──
   DIE_SPECS.forEach(({n, en, law, numCue, lawCue, color, x0, y0, roofU, diePt}) => {
     const na = on(b, numCue, 28), la = on(b, lawCue, 30);
-    // Point along the rising memory-bound roofline slope (roofU ∈ [0, 1] → from foot to ridge knee).
-    const rtx = mix(rx0+36, rKnee, roofU);
-    const rty = mix(ryB-28, ryT, roofU);
+    // Operating point along the rising memory-bound slope (strictly right of rx0 = 180).
+    const rtx = mix(rx0+24, rKnee, roofU);
+    const rty = mix(ryB-16, ryT, roofU);
 
-    // Subtle leader from 3D die before morph begins.
+    // Subtle leader from 3D die retires completely BEFORE morph begins (zero line-thru!).
     const [dx, dy] = proj(cam, diePt);
-    if (na*(1-morph) > .01) {
-      g.line([dx, dy+6, x0, y0-44], color, 1.4, .55*na*(1-morph), false, false, true);
+    if (na*preLetOut > .01) {
+      g.line([dx, dy+6, x0, y0-44], color, 1.4, .55*na*preLetOut, false, false, true);
     }
 
-    // Smooth physical glide of each integer directly onto its operating point on the roofline slope!
+    // Smooth physical glide: integer ALWAYS stays >= 42px cleanly ABOVE its subtitle at every frame!
     const cx = mix(x0, rtx, morph);
-    const cy = mix(y0, rty-52, morph);
+    const numY = mix(y0, rty-92, morph);
+    const lawY = mix(y0+84, rty-50, morph);
 
-    // Drop-line & matte operating dot on the roofline curve as the integer lands.
-    if (morph > .12) {
-      const land = clamp((morph-.12)/.88);
+    // Dashed drop-line & matte operating dot emerge cleanly once the integer settles above the slope.
+    if (morph > .72) {
+      const land = clamp((morph-.72)/.28);
       g.line([rtx, rty, rtx, ryB], color, 1.3, .55*land, false, false, true);
       g.dot(rtx, rty, 7.5, color, land, true);
       g.dot(rtx, rty, 2.8, P.white, land);
     }
 
-    // Hero color-linked LaTeX integer + hardware law label.
-    tex(g, col(color, n), cx, cy, 48, {a:na, write:on(b, numCue, 40)});
-    ink(g, en, x0, y0+46, 22, na*(1-.72*morph), P.white);
-    ink(g, law, mix(x0, rtx, morph), mix(y0+84, rty-92, morph), 21, la, color);
+    // Hero color-linked LaTeX integer + hardware law label (`en` retires cleanly before morph starts).
+    tex(g, col(color, n), cx, numY, 48, {a:na, write:on(b, numCue, 40)});
+    ink(g, en, x0, y0+46, 22, na*preLetOut, P.white);
+    ink(g, law, cx, lawY, 21, la, color);
   });
 
-  // Clean horizontal brace tying the 3 integers on the left before they rise onto the slope.
-  hBrace(g, 210, 1030, 816, 1, 14, P.axis, on(b, 'laws', 28)*(1-morph));
-  ink(g, '§3.1 · Hardware Roofline', 1840, 856, 18, base*.4, P.gloss, 'right', 'source');
+  // Clean horizontal brace tying the 3 integers before they rise onto the roofline.
+  hBrace(g, 220, 1100, 738, 1, 14, P.axis, on(b, 'laws', 28)*preLetOut);
+  ink(g, '§3.1 Hardware Roofline', 1840, 856, 18, base*.4, P.gloss, 'right', 'source');
 }

@@ -29,18 +29,21 @@ export function specs(g:Stage, b:Clock) {
   ink(g, 'NVIDIA GB300', BX+342, 129, 25, nv, P.gloss, 'left');
   ink(g, '950DT / GB300', 1730, 129, 23, on(b, 'r1'), P.gold, 'center');
 
-  // Subtle vertical baseline at 0 and 1.0x reference.
+  // Subtle vertical baseline at 0, fractional 0.25/0.50/0.75 hairlines, and 1.0x reference.
   g.line([BX, 196, BX, 756], P.axis, 1.2, .65*intro);
-  g.line([BX+BW, 196, BX+BW, 756], P.axis, 1, .35*intro, false, false, true);
+  for (const frac of [.25, .5, .75]) {
+    g.line([BX+BW*frac, 196, BX+BW*frac, 756], P.axis, 1, .18*intro, false, false, true);
+  }
+  g.line([BX+BW, 196, BX+BW, 756], P.axis, 1, .38*intro, false, false, true);
 
   SPECS.forEach(([en, zh, pairText, ratio, ratioTex, color, show, c950, cgb, cr], i) => {
     const yc = 252+152*i;
     const rowA = ramp(f, 6+14*i, 28)*mix(.5, 1, on(b, 'table'));
     const lit = on(b, show), g950 = on(b, c950, 40), ggb = on(b, cgb, 40), r = on(b, cr, 42);
-    // Gentle spotlight emphasis: active row at 1.0, others stay clean and readable.
+    // Clean spotlight dimming: active row at 1.0, neighbors quiet at 0.42 until all 4 resolve at r4.
     const nextCue = i < 3 ? SPECS[i+1][7] : '';
     const settled = nextCue ? on(b, nextCue, 30) : 0;
-    const focus = mix(.55, 1, lit)*mix(1, .84, settled*(1-on(b, 'r4', 30)));
+    const focus = mix(.38, 1, lit)*mix(1, .46, settled*(1-on(b, 'r4', 30)));
 
     ink(g, en, BX-30, yc-15, 27, rowA*focus, P.white, 'right');
     ink(g, zh, BX-30, yc+21, 21, rowA*focus, P.gloss, 'right');
@@ -101,12 +104,12 @@ type PlaneReveal = {axes:number; g200:number; g300:number; line:number; peerDim?
 
 function paretoPlane(g:Stage, r:PlaneReveal) {
   const {axes, g200, g300, line, peerDim = 1, g200Dim = 1} = r;
-  // Quiet horizontal gridlines (1px P.axis at alpha 0.28).
+  // Quiet horizontal gridlines (1px P.axis at alpha 0.28) + sparse clean major tick labels (0, 1k, 2k).
   [0, 500, 1000, 1500, 2000, 2500].forEach((v, i) => {
     const y = py(v);
-    if (i) g.line([X0+1, y, X1, y], P.axis, 1, .28*axes);
-    g.line([X0-7, y, X0, y], P.white, 1.5, axes);
-    ink(g, i ? (v/1000)+'k' : '0', X0-18, y, 21, axes, P.gloss, 'right', 'number');
+    if (i) g.line([X0+1, y, X1, y], P.axis, 1, (v%1000 === 0 ? .32 : .18)*axes);
+    g.line([X0-(v%1000 === 0 ? 7 : 4), y, X0, y], P.white, v%1000 === 0 ? 1.5 : 1, axes);
+    if (v%1000 === 0) ink(g, i ? (v/1000)+'k' : '0', X0-18, y, 21, axes, P.gloss, 'right', 'number');
   });
   // Crisp matte axes with minimal arrowheads.
   g.line([X0, Y0, X1+16, Y0], P.white, 2, axes, true, true);
@@ -116,16 +119,16 @@ function paretoPlane(g:Stage, r:PlaneReveal) {
     g.line([px(v), Y0, px(v), Y0+7], P.white, 1.5, axes);
     ink(g, String(v), px(v), Y0+30, 21, axes, v === 100 ? P.gold : P.gloss, 'center', 'number');
   });
-  ink(g, 'Per-Chip Throughput (tps/chip) · 单卡吞吐', X0, 126, 23, axes, P.white, 'left');
+  ink(g, '单卡吞吐 (tps/chip)', X0, 126, 23, axes, P.white, 'left');
   // Right-aligned X-axis title keeps x=960, y=800..885 completely empty for the countdown ring.
-  ink(g, 'Per-User Speed (tps/user) · 单用户速度', X1, 760, 22, axes, P.gloss, 'right');
+  ink(g, '单用户速度 (tps/user)', X1, 760, 22, axes, P.gloss, 'right');
 
   // Quiet dashed GB200 baselines.
   GB200.forEach((c, i) => {
     const pts = trace(frontier(c), clamp(g200*1.15-.08*i));
     g.path(pts, P.gloss, 1.8, (g200 > 0 ? .58 : 0)*g200Dim, true, true);
   });
-  ink(g, 'GB200 Baselines', px(136), py(620)+18, 20, g200*.75*g200Dim, P.gloss, 'left');
+  ink(g, 'GB200', px(138), py(620)+18, 20, g200*.75*g200Dim, P.gloss, 'left');
 
   // Crisp cyan GB300 peer curves + directly attached labels (zero legend card!).
   GB300.forEach((c, i) => {
@@ -134,7 +137,7 @@ function paretoPlane(g:Stage, r:PlaneReveal) {
   });
   // Directly attached GB300 peer labels cleanly stacked on the right (y spaced by 34px, zero overlap).
   const peerLabelY = [py(1650)-16, py(1420), py(1180)+8];
-  ink(g, 'GB300 Peers', X1+16, peerLabelY[0]-36, 21, g300*peerDim, P.white, 'left');
+  ink(g, 'GB300', X1+16, peerLabelY[0]-36, 21, g300*peerDim, P.white, 'left');
   GB300.forEach(([name], i) => {
     ink(g, name, X1+16, peerLabelY[i], 20, g300*peerDim, P.lightCyan, 'left', 'number');
   });
@@ -157,25 +160,24 @@ export function puzzle(g:Stage, b:Clock) {
   });
 
   // Left: Minimalist floating hardware-deficit recap directly on pure black (zero boxes!).
-  const chips:readonly [string, string, string, number, string][] = [
-    ['hbm', 'HBM Cap', '0.50×', .50, P.coral],
-    ['bw', 'HBM BW', '0.50×', .50, P.coral],
-    ['fp4', 'FP4 Peak', '0.13×', .133, P.orange],
+  const chips:readonly [string, string, number, string][] = [
+    ['hbm', 'HBM Cap   0.50×', .50, P.coral],
+    ['bw', 'HBM BW    0.50×', .50, P.coral],
+    ['fp4', 'FP4 Peak  0.13×', .133, P.orange],
   ];
-  chips.forEach(([cue, label, ratio, frac, color], i) => {
-    const a = on(b, cue), y = 216+78*i;
+  chips.forEach(([cue, label, frac, color], i) => {
+    const a = on(b, cue), y = 220+80*i;
     if (a <= .002) return;
-    ink(g, label, 126, y, 22, a, P.gloss, 'left');
-    ink(g, ratio, 404, y, 26, a, color, 'right', 'number');
+    ink(g, label, 126, y, 22, a, color, 'left', 'number');
     matteBar(g, [126, y+20, 278, 10], P.axis, a, {line:P.axis, st:.8, fillAlpha:.3, main:false});
     matteBar(g, [126, y+20, 278*frac*a, 10], color, a, {line:P.white, st:.8, fillAlpha:.9, main:false});
   });
 
   const m = on(b, 'm4'), big = on(b, 'size');
   if (m > .005) {
-    ink(g, 'MiniMax-M4 · 950DT', 265, 486, 23, m, P.white);
-    tex(g, `${col(P.gold, '2.74\\,\\text{T}')}`, 265, 558, 60, {a:on(b, 'size', 18), write:on(b, 'size', 44)});
-    ink(g, '总参数 · Parameters', 265, 616, 21, big, P.gloss);
+    ink(g, 'MiniMax-M4 (950DT)', 265, 492, 22, m, P.white);
+    tex(g, `${col(P.gold, '2.74\\,\\text{T}')}`, 265, 562, 60, {a:on(b, 'size', 18), write:on(b, 'size', 44)});
+    ink(g, '总参数', 265, 618, 21, big, P.gloss);
   }
 
   // Quiet golden '?' hovering cleanly at (100 tps/user, 1,589 tps/chip) — zero glow!
@@ -213,9 +215,11 @@ export function reveal(g:Stage, b:Clock) {
     }
   }
 
-  // Exact landing point (100 tps/user, 1,589 tps/chip) + thin 1.5px yellow SurroundingRectangle!
+  // Exact landing point (100 tps/user, 1,589 tps/chip) + dashed horizontal projection hairline + 1.5px gold frame.
   const pin = on(b, 'hits'), y1589 = py(1589);
   if (pin > .005) {
+    g.line([X0, y1589, X100-8, y1589], P.gold, 1.2, .65*pin, false, false, true);
+    g.dot(X0, y1589, 3.8, P.gold, pin);
     g.dot(X100, y1589, 7.5, P.gold, pin, true);
     g.dot(X100, y1589, 2.8, P.white, pin);
     // Clean callout cleanly above-right of the pinned dot with 1.5px Manim SurroundingRectangle.
@@ -232,39 +236,38 @@ export function reveal(g:Stage, b:Clock) {
     if (ca > .005) check(g, X1-12, peerLabelY[i], 14, P.gold, ca);
   });
 
-  // Left: Clean floating hero count-up & datasheet-vs-delivered contrast directly on pure black.
+  // Left: Clean floating hero count-up + phase-swapped checklist → datasheet-vs-delivered bars.
   const countT = ramp(f, at(b, 'hits'), 66), heroA = on(b, 'speed');
   if (heroA > .005) {
-    ink(g, counted(1589, countT), 265, 226, 86, heroA, P.gold, 'center', 'number');
-    ink(g, 'tps/chip @ 100 tps/user', 265, 294, 22, heroA, P.white, 'center', 'number');
-    ink(g, 'M4 2.74T · Ascend 950DT', 265, 330, 21, heroA, P.gloss);
+    ink(g, counted(1589, countT), 265, 228, 86, heroA, P.gold, 'center', 'number');
+    ink(g, 'tps/chip (Ascend 950DT)', 265, 300, 22, heroA, P.white, 'center', 'number');
   }
 
-  const beatsA = on(b, 'beats'), matchA = on(b, 'matches');
+  // Phase 1 checkmarks fade cleanly to 0 with 10f separation BEFORE Phase 2 utilization bars appear.
+  const checksOut = 1-ramp(f, at(b, 'peak')-26, 16);
+  const beatsA = on(b, 'beats')*checksOut, matchA = on(b, 'matches')*checksOut;
   if (beatsA > .005) {
-    check(g, 118, 404, 15, P.green, beatsA);
-    ink(g, 'Beats All GB200', 148, 404, 22, beatsA, P.white, 'left');
+    check(g, 118, 412, 15, P.green, beatsA);
+    ink(g, 'Beats All GB200', 148, 412, 22, beatsA, P.white, 'left');
   }
   if (matchA > .005) {
-    check(g, 118, 452, 15, P.green, matchA);
-    ink(g, 'Matches GB300 Peers', 148, 452, 22, matchA, P.white, 'left');
+    check(g, 118, 464, 15, P.green, matchA);
+    ink(g, 'Matches GB300 Peers', 148, 464, 22, matchA, P.white, 'left');
   }
 
-  // Stark matte bar comparison: 0.13× datasheet FP4 vs ≈ 1.0× delivered decode throughput.
+  // Phase 2: Stark matte bar comparison (0.13× datasheet FP4 vs ≈ 1.0× delivered decode throughput).
   const pk = on(b, 'peak'), ut = on(b, 'util');
   if (pk > .005) {
-    ink(g, 'FP4 Peak · 纸面峰值', 118, 534, 21, pk, P.gloss, 'left');
-    matteBar(g, [118, 556, 300, 26], P.axis, pk, {line:P.axis, st:1, fillAlpha:.3, main:false});
-    matteBar(g, [118, 556, 300*(2/15)*pk, 26], P.coral, pk, {line:P.white, st:1.2, fillAlpha:.9, main:false});
-    ink(g, '0.13×', 170, 569, 21, pk, P.coral, 'left', 'number');
+    ink(g, 'FP4 峰值 0.13×', 118, 424, 21, pk, P.coral, 'left', 'number');
+    matteBar(g, [118, 446, 300, 26], P.axis, pk, {line:P.axis, st:1, fillAlpha:.3, main:false});
+    matteBar(g, [118, 446, 300*(2/15)*pk, 26], P.coral, pk, {line:P.white, st:1.2, fillAlpha:.9, main:false});
 
-    ink(g, 'Decode · 实测吞吐', 118, 616, 21, pk, P.gloss, 'left');
-    matteBar(g, [118, 638, 300*pk, 32], P.green, pk, {line:P.white, st:1.25, fillAlpha:.88, main:false});
-    ink(g, '≈ 1.00× GB300', 268, 654, 21, pk, P.white, 'center', 'number');
+    ink(g, '实测吞吐 ≈ 1.00× GB300', 118, 514, 21, pk, P.green, 'left', 'number');
+    matteBar(g, [118, 536, 300*pk, 32], P.green, pk, {line:P.white, st:1.25, fillAlpha:.88, main:false});
   }
   tex(g, `${col(P.coral, '0.13\\times')} \\;\\longrightarrow\\; ${col(P.green, '\\approx 1.0\\times')}`,
-    265, 734, 30, {a:on(b, 'util', 18), write:on(b, 'util', 46)});
-  ink(g, 'Effective Utilization · 有效利用率', 265, 782, 21, ut, P.gold);
+    265, 642, 32, {a:on(b, 'util', 18), write:on(b, 'util', 46)});
+  ink(g, '有效利用率', 265, 694, 22, ut, P.gold);
 
-  cite(g, 'SemiAnalysis InferenceX · Fig 1b', heroA, 1820, 854);
+  cite(g, 'SemiAnalysis InferenceX (Fig 1b)', heroA, 1820, 854);
 }

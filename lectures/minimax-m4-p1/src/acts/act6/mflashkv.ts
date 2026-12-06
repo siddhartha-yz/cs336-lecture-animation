@@ -1,7 +1,7 @@
 // Pure 3B1B matte scenes for §3.3.2 MFlashKV SSD Offloading (Fig 11, Scenes 4–6).
 import {
-  P, at, bead, braceH, check, clamp, cross, cycle, dimTo, hPath, ink, matte, mix, mono, off, on,
-  sPath, stream, surround, tex, trace, type Draw, type XY,
+  P, at, bead, braceH, check, clamp, cross, cycle, dimTo, ease, hPath, ink, matte, mix, mono, off,
+  on, sPath, stream, surround, tex, trace, type Draw, type XY,
 } from './kit';
 
 // ── 6.4 mflashkv_ssd_hierarchy_fig11 ─────────────────────────────────────────
@@ -21,8 +21,8 @@ export const hierarchy:Draw = (g, b) => {
   const scaleOn = on(b, 'scale', 42);
 
   // Quiet top concept + faint empirical citation (no box, no pill).
-  ink(g, 'MFlashKV  ·  Model–Storage Co-Design', 960, 92, 34, Math.max(intro*.5, tierOn), P.white);
-  ink(g, 'Fig 11 · §3.3.2', 1760, 82, 18, .40*Math.max(intro*.4, tierOn), P.gloss, 'right', 'source');
+  ink(g, 'MFlashKV: Model–Storage Co-Design', 960, 92, 34, Math.max(intro*.5, tierOn), P.white);
+  ink(g, 'Fig 11 (§3.3.2)', 1760, 82, 18, .40*Math.max(intro*.4, tierOn), P.gloss, 'right', 'source');
 
   // ── UPPER TIER: Compact Accelerator HBM Slab (x=540..1380, y=190..310) ──
   const HX = 540, HY = 194, HW = 840, HH = 112;
@@ -44,7 +44,7 @@ export const hierarchy:Draw = (g, b) => {
     }
     if (overOn > .05) {
       g.line([HX+HW, HY-18, HX+HW, HY+HH+22], P.coral, 2.5, overOn*spillA, false, false, true);
-      ink(g, 'HBM Capacity Overflow · 显存溢出', HX+HW+20, HY-26, 22, overOn*spillA, P.coral, 'left');
+      ink(g, 'HBM Overflow (显存溢出)', HX+HW+20, HY-26, 22, overOn*spillA, P.coral, 'left');
     }
   }
 
@@ -58,14 +58,14 @@ export const hierarchy:Draw = (g, b) => {
     const x0 = HX+6, x1 = x0+wIdx+6, x2 = x1+wPin+6;
     const by = HY+10, bh = HH-20;
 
-    // Spotlight dimming across the 3 hot tiers, settling cleanly together at `scale`.
-    const fIdx = Math.max(idxOn*(1-pinOn*.65), settle);
-    const fPin = Math.max(pinOn*(1-cacheOn*.65), settle);
+    // Spotlight dimming across the 3 hot tiers (1.0 active vs 0.24 neighbors), settling cleanly at `scale`.
+    const fIdx = Math.max(idxOn*(1-pinOn*.75), settle);
+    const fPin = Math.max(pinOn*(1-cacheOn*.75), settle);
     const fCache = Math.max(cacheOn, settle);
 
-    const aIdx = tierOn*dimTo(fIdx, .30);
-    const aPin = tierOn*dimTo(fPin, .30);
-    const aCache = tierOn*dimTo(fCache, .30);
+    const aIdx = tierOn*dimTo(fIdx, .24);
+    const aPin = tierOn*dimTo(fPin, .24);
+    const aCache = tierOn*dimTo(fCache, .24);
 
     matte(g, [x0, by, wIdx, bh], P.gold, aIdx, {fillAlpha:.86, main:true});
     ink(g, '4× Indices', x0+wIdx/2, by+bh/2-12, 22, aIdx, P.bg, 'center', 'anchor', 700);
@@ -79,9 +79,17 @@ export const hierarchy:Draw = (g, b) => {
     ink(g, 'Hot KV Cache', x2+wCache/2, by+bh/2-12, 22, aCache, P.white, 'center', 'anchor', 700);
     ink(g, '热点历史缓存', x2+wCache/2, by+bh/2+18, 20, aCache, P.white);
 
+    // Gliding 1.5px gold SurroundingRectangle tracking the currently narrated HBM tier.
+    const spotIdx = idxOn*(1-pinOn);
+    const spotPin = pinOn*(1-cacheOn);
+    const spotCache = cacheOn*(1-settle);
+    if (spotIdx > .05) surround(g, [x0-3, by-3, wIdx+6, bh+6], P.gold, spotIdx*tierOn, {st:1.5});
+    if (spotPin > .05) surround(g, [x1-3, by-3, wPin+6, bh+6], P.gold, spotPin*tierOn, {st:1.5});
+    if (spotCache > .05) surround(g, [x2-3, by-3, wCache+6, bh+6], P.gold, spotCache*tierOn, {st:1.5});
+
     // Top curly brace summarizing HBM working set.
     braceH(g, HX, HX+HW, HY-10, -1, P.cyan, hotOn);
-    ink(g, 'Compact Hot Working State · 仅驻三样热态', 960, HY-44, 22, hotOn, P.lightCyan);
+    ink(g, 'Compact Hot Working State (仅驻三样热态)', 960, HY-44, 22, hotOn, P.lightCyan);
   }
 
   // ── VERTICAL ASYNC PREFETCH & OFFLOAD LANES (y=310..560) ──
@@ -102,8 +110,8 @@ export const hierarchy:Draw = (g, b) => {
         stream(g, f, at(b, 'ssd')+i*14, upPath, 76, 2, P.green, ssdOn, 5.2);
       }
     });
-    ink(g, 'Async 4 KiB Prefetch · 异步预取', 1520, 428, 22, Math.max(ssdOn*.7, scaleOn), P.green);
-    ink(g, '2-Layer Lookahead · 零延迟损耗', 1520, 462, 20, scaleOn, P.gloss);
+    ink(g, 'Async 4 KiB Prefetch', 1520, 428, 22, Math.max(ssdOn*.7, scaleOn), P.green);
+    ink(g, '两层前瞻异步预取', 1520, 462, 20, scaleOn, P.gloss);
   }
 
   // ── LOWER TIER: Vast Local / Remote SSD Pool (x=230..1690, y=556..744) ──
@@ -127,8 +135,8 @@ export const hierarchy:Draw = (g, b) => {
       }
     }
 
-    ink(g, 'Local / Remote SSD Pool · 本地与远端 SSD 池', 960, SY+SH+36, 26, ssdA, P.green, 'center', 'anchor', 700);
-    ink(g, 'Complete Multi-Turn Cold Histories  ·  Up to 372 TB  ·  突破 HBM 并发上限', 960, SY+SH+72, 22,
+    ink(g, 'Local / Remote SSD Pool', 960, SY+SH+36, 26, ssdA, P.green, 'center', 'anchor', 700);
+    ink(g, '本地与远端 SSD 池  突破 HBM 并发上限 (372 TB)', 960, SY+SH+72, 22,
       Math.max(ssdA*.55, scaleOn), P.gloss);
   }
 };
@@ -150,9 +158,9 @@ export const planner:Draw = (g, b) => {
   const waitOn = on(b, 'wait', 36);
   const exactOn = on(b, 'exact', 32);
 
-  // Floating centered LaTeX lookahead equation at top (zero header bar).
+  // Floating centered LaTeX lookahead equation at top (zero header bar, zero static write floor).
   const topTex = `\\text{Layer } n-2 \\;\\xrightarrow{\\text{Eq (6) Lookahead}}\\; \\text{Layer } n`;
-  tex(g, topTex, 960, 108, 34, {a:1, write:Math.max(intro*.01, lookOn)});
+  tex(g, topTex, 960, 108, 34, {a:1, write:lookOn});
   ink(g, '两层前瞻选块规划器', 960, 160, 22, eqOn, P.gloss);
 
   // Horizontal transformation flow directly on pure black:
@@ -193,7 +201,7 @@ export const planner:Draw = (g, b) => {
 
   // Stage 2: Deduplicated Unique IDs.
   if (dedupT > .005) {
-    ink(g, 'Deduplicate · 去重', col2X+tw/2, 214, 22, dedupT, P.lightCyan);
+    ink(g, 'Deduplicate', col2X+tw/2, 214, 22, dedupT, P.lightCyan);
     uniqLabels.forEach((lbl, j) => {
       const y = uniqY[j];
       const a = dedupT*dimTo(1-hitOn*.35, .48);
@@ -210,7 +218,7 @@ export const planner:Draw = (g, b) => {
 
   // Stage 3: HBM Lookup (Hits short-circuit in Cyan; Misses reserve 4 KiB slots in Gold).
   if (hitOn > .005) {
-    ink(g, 'HBM Lookup · 查表', col3X+84, 214, 22, hitOn, P.cyan);
+    ink(g, 'HBM Lookup', col3X+84, 214, 22, hitOn, P.cyan);
     uniqLabels.forEach((lbl, j) => {
       const y = uniqY[j];
       const hit = isHit[j];
@@ -240,11 +248,11 @@ export const planner:Draw = (g, b) => {
     [2, 3].forEach((j, k) => {
       const y = uniqY[j];
       matte(g, [col4X, y-slotH/2, slotW, slotH], P.green, resOn, {fillAlpha:.82, main:true});
-      surround(g, [col4X-5, y-slotH/2-5, slotW+10, slotH+10], P.gold, Math.max(resOn*.4, pageOn), {st:1.8});
-      ink(g, `${uniqLabels[j]} · 4 KiB Page`, col4X+slotW/2, y, 22, resOn, P.bg, 'center', 'anchor', 700);
+      surround(g, [col4X-5, y-slotH/2-5, slotW+10, slotH+10], P.gold, Math.max(resOn*.4, pageOn), {st:1.5});
+      ink(g, `${uniqLabels[j]}  4 KiB Page`, col4X+slotW/2, y, 22, resOn, P.bg, 'center', 'anchor', 700);
       if (k === 1 && pageOn > .005) {
         braceH(g, col4X, col4X+slotW, y+slotH/2+14, 1, P.gold, pageOn);
-        ink(g, 'Unified 4 KiB Unit · 统一 4 KiB 页', col4X+slotW/2, y+slotH/2+48, 20, pageOn, P.gold);
+        ink(g, '统一 4 KiB 页', col4X+slotW/2, y+slotH/2+48, 20, pageOn, P.gold);
       }
     });
   }
@@ -266,9 +274,9 @@ export const planner:Draw = (g, b) => {
     ink(g, 'Late SSD Read', lx+93, ly, 20, lateOn, P.bg);
     g.line([lx+194, ly, lx+294, ly], P.gold, 2.2, waitOn, true);
     matte(g, [lx+302, ly-22, 236, 44], P.green, Math.max(lateOn*.4, waitOn), {fillAlpha:.84, main:true});
-    ink(g, 'Safe Wait · Exact', lx+420, ly, 20, Math.max(lateOn*.4, waitOn), P.bg, 'center', 'anchor', 700);
+    ink(g, 'Safe Wait (Exact)', lx+420, ly, 20, Math.max(lateOn*.4, waitOn), P.bg, 'center', 'anchor', 700);
     check(g, lx+562, ly, 15, P.green, exactOn);
-    ink(g, '只等不改选块 · 数学无损', lx+278, ly+46, 20, Math.max(waitOn*.6, exactOn), P.green);
+    ink(g, '只等不改选块  数学无损', lx+278, ly+46, 20, Math.max(waitOn*.6, exactOn), P.green);
   }
 };
 
@@ -280,7 +288,6 @@ export const asyncIO:Draw = (g, b) => {
   const gpuOn = on(b, 'gpu', 32);
   const cpuOn = on(b, 'cpu', 34);
   const pollOn = on(b, 'poll', 38);
-  const splitT = on(b, 'split', 52);
   const idxOn = on(b, 'idx', 34);
   const subOn = on(b, 'submit', 36);
   const readOn = on(b, 'read', 44);
@@ -292,12 +299,14 @@ export const asyncIO:Draw = (g, b) => {
   const zeroOn = on(b, 'zero', 34);
 
   // Quiet top conceptual anchor + subtle citation (zero slide header bar).
-  ink(g, 'GPU-Driven Async I/O  ·  Zero Per-I/O CPU Work', 960, 96, 32, Math.max(intro*.5, gpuOn), P.white);
-  ink(g, 'Fig 11 · §3.3.2', 1760, 82, 18, .40*Math.max(intro*.4, gpuOn), P.gloss, 'right', 'source');
+  ink(g, 'GPU-Driven Async I/O (Zero Per-I/O CPU Work)', 960, 96, 32, Math.max(intro*.5, gpuOn), P.white);
+  ink(g, 'Fig 11 (§3.3.2)', 1760, 82, 18, .40*Math.max(intro*.4, gpuOn), P.gloss, 'right', 'source');
 
   // Four crisp horizontal execution tracks directly on pure black.
-  const X0 = 360, X1 = 1710, TW = X1-X0;
+  // Swimlane dividers sit cleanly BETWEEN lanes (never slicing through text blocks!).
+  const X0 = 360, X1 = 1710;
   const ys = [232, 376, 520, 664];
+  const BH = 64;
   const labels = [
     {en:'Main Stream', zh:'主计算流', c:P.lightCyan},
     {en:'Indexer Stream', zh:'索引流', c:P.purple},
@@ -306,13 +315,15 @@ export const asyncIO:Draw = (g, b) => {
   ];
   const trackA = Math.max(intro*.55, gpuOn);
   ys.forEach((y, i) => {
-    g.line([X0, y, X1, y], P.axis, 1.4, .42*trackA, false, i === 0 || i === 3);
+    if (i < ys.length-1) {
+      const divY = (y+ys[i+1])/2;
+      g.line([X0, divY, X1, divY], P.axis, 1.2, .34*trackA, false, i === 0 || i === 2);
+    }
     ink(g, labels[i].en, X0-26, y-12, 22, trackA, labels[i].c, 'right', 'anchor', 700);
     ink(g, labels[i].zh, X0-26, y+18, 20, trackA*.8, P.gloss, 'right');
   });
 
   // Track 1: Main Stream (Attn n-2, MoE n-2, Attn n-1, MoE n-1, Attn n).
-  const BH = 64;
   const mainBlocks = [
     {x:X0+16, w:210, label:'Attn', sub:'n-2', c:P.lightCyan},
     {x:X0+236, w:210, label:'MoE', sub:'n-2', c:P.purple},
@@ -337,46 +348,56 @@ export const asyncIO:Draw = (g, b) => {
   ink(g, 'Idx', idxX+idxW/2-14, ys[1], 22, aIdx, P.white, 'right', 'anchor', 700);
   tex(g, 'n', idxX+idxW/2-4, ys[1], 24, {a:aIdx, color:P.gold, align:'left'});
 
-  // Crossed-out legacy CPU & Resident Polling antipattern (visible at `cpu`/`poll`, dissolves cleanly at `split`!).
-  const oldPollA = Math.max(cpuOn*.6, pollOn)*(1-splitT);
+  // Strict non-overlapping handoff at `split`: old polling fades completely to 0 BEFORE new Submit/Complete fade in!
+  const splitF = at(b, 'split');
+  const splitFadeOut = clamp(1-(f-splitF)/18);
+  const splitFadeIn = ease((f-(splitF+28))/24);
+  const oldPollA = Math.max(cpuOn*.6, pollOn)*splitFadeOut;
   const subX = X0+452, subW = 104;
   const compX = X0+998, compW = 116;
   if (oldPollA > .005) {
     matte(g, [subX, ys[2]-BH/2, compX+compW-subX, BH], P.coral, oldPollA, {fillAlpha:.38, line:P.coral, st:1.8, main:true});
-    ink(g, 'Resident Polling Kernel (Burns Compute) · 常驻轮询占算力', (subX+compX+compW)/2, ys[2], 22, oldPollA, P.coral);
-    cross(g, X0+220, ys[2], 14, P.coral, cpuOn*(1-splitT));
-    ink(g, 'CPU Polling', X0+250, ys[2], 20, cpuOn*(1-splitT), P.coral, 'left');
+    ink(g, 'Resident Polling Kernel (常驻轮询占算力)', (subX+compX+compW)/2, ys[2], 22, oldPollA, P.coral);
+    cross(g, X0+220, ys[2], 14, P.coral, cpuOn*splitFadeOut);
+    ink(g, 'CPU Polling', X0+250, ys[2], 20, cpuOn*splitFadeOut, P.coral, 'left');
   }
 
   // Track 3 (MFlashKV Split): Two brief kernels — Submit (exits immediately) & Complete (verifies visibility).
-  if (splitT > .005) {
-    const aSub = Math.max(splitT*.55, subOn);
-    const aComp = Math.max(splitT*.45, compOn);
+  if (splitFadeIn > .005) {
+    const aSub = Math.max(splitFadeIn*.6, subOn);
+    const aComp = Math.max(splitFadeIn*.5, compOn);
 
     // Brief Submit kernel right after Idx n!
     matte(g, [subX, ys[2]-BH/2, subW, BH], P.gold, aSub, {fillAlpha:.90, main:true});
+    if (subOn > .05) {
+      surround(g, [subX-4, ys[2]-BH/2-4, subW+8, BH+8], P.gold, subOn*(1-compOn*.65), {st:1.5});
+    }
     ink(g, 'Submit', subX+subW/2, ys[2], 20, aSub, P.bg, 'center', 'anchor', 700);
     // Vertical dashed trigger from Idx n -> Submit.
     g.line([idxX+idxW, ys[1]+BH/2+4, subX+10, ys[2]-BH/2-4], P.gold, 2, aSub, true, false, true);
 
     // Immediate Exit indicator!
     if (exitOn > .005) {
-      g.bezier([subX+subW, ys[2]-16], [subX+subW+34, ys[2]-58], [subX+subW+72, ys[2]-58], [subX+subW+104, ys[2]-50],
+      g.bezier([subX+subW, ys[2]-14], [subX+subW+34, ys[2]-46], [subX+subW+72, ys[2]-46], [subX+subW+104, ys[2]-42],
         P.gold, {st:2, a:exitOn, t:exitOn, arrow:true});
-      ink(g, 'Exits Immediately · 发完即退', subX+subW+116, ys[2]-50, 20, exitOn, P.gold, 'left');
+      ink(g, 'Exits Immediately (发完即退)', subX+subW+116, ys[2]-42, 20, exitOn, P.gold, 'left');
     }
 
     // Vast empty idle stretch on I/O Stream proving zero resident polling!
-    ink(g, 'Zero Resident Polling · 零常驻轮询核', (subX+subW+compX)/2, ys[2]+10, 22,
+    ink(g, 'Zero Resident Polling (零常驻轮询核)', (subX+subW+compX)/2, ys[2]+12, 22,
       Math.max(exitOn*.7, zeroOn), P.gloss);
 
     // Brief Complete kernel right before Attn n!
     matte(g, [compX, ys[2]-BH/2, compW, BH], P.green, aComp, {fillAlpha:.90, main:true});
+    if (compOn > .05) {
+      surround(g, [compX-4, ys[2]-BH/2-4, compW+8, BH+8], P.gold, compOn, {st:1.5});
+    }
     ink(g, 'Complete', compX+compW/2, ys[2], 20, aComp, P.bg, 'center', 'anchor', 700);
     // Vertical dashed trigger from Complete -> Attn n!
     g.line([compX+compW, ys[2]-BH/2-4, X0+1124, ys[0]+BH/2+4], P.green, 2.2, Math.max(aComp*.6, visOn), true, false, true);
     if (visOn > .005) {
-      ink(g, 'Visible in HBM', compX+compW/2, ys[2]+52, 20, visOn, P.green);
+      // Positioned cleanly to the right of Complete in open air (zero arrow crossings!).
+      ink(g, 'Visible in HBM', compX+compW+26, ys[2], 20, visOn, P.green, 'left');
     }
   }
 
@@ -401,7 +422,7 @@ export const asyncIO:Draw = (g, b) => {
 
     // Quiet bottom brace summarizing hidden latency under Layer n-1 compute.
     braceH(g, ioX, ioX+ioW, ys[3]+BH/2+26, 1, P.green, Math.max(modOn*.5, zeroOn));
-    ink(g, 'Hidden Under Layer n-1 · Zero Polling · Zero CPU Overhead', (ioX+ioX+ioW)/2, ys[3]+BH/2+66, 22,
+    ink(g, 'Hidden Under Layer n-1 (Zero Polling & Zero CPU Overhead)', (ioX+ioX+ioW)/2, ys[3]+BH/2+66, 22,
       Math.max(modOn*.4, zeroOn), P.green);
   }
 };

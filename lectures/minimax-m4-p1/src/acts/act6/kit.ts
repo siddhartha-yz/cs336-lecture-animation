@@ -21,7 +21,7 @@ export const off = (b:Clock, cue:string, frames=24) => 1-ease((b.frame-at(b, cue
 export const ramp = (f:number, start:number, length:number) => ease((f-start)/length);
 export const lin = (f:number, start:number, length:number) => clamp((f-start)/length);
 /** Spotlight dimming: 1.0 when active, smoothly dimmed to `low` when inactive. */
-export const dimTo = (active:number, low=.26) => mix(low, 1, clamp(active));
+export const dimTo = (active:number, low=.24) => mix(low, 1, clamp(active));
 
 const HAN = /\p{Script=Han}/u;
 
@@ -139,7 +139,7 @@ export function axes(g:Stage, ox:number, oy:number, pw:number, ph:number, a=1,
   if (a <= .002) return;
   for (let i = 1; i <= gridLines; i++) {
     const gy = oy-ph*(i/gridLines);
-    g.line([ox, gy, ox+pw, gy], gridColor, 1, .28*a);
+    g.line([ox, gy, ox+pw, gy], gridColor, 1, .18*a);
   }
   g.line([ox, oy, ox+pw+12, oy], axisColor, 1.8, .82*a, false, main);
   g.line([ox, oy, ox, oy-ph-12], axisColor, 1.8, .82*a, false, main);

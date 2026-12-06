@@ -1,6 +1,7 @@
 // 3rd & final warm .paper() literature slice (Scene 10): Fig 12 — INT8 Combine crossover & per-expert collapse.
 import {
-  P, check, clamp, ink, mix, off, on, surround, tex, trace, type Draw, type Stage, type XY,
+  P, at, check, clamp, ease, ink, mix, off, on, surround, tex, trace, type Draw, type Stage,
+  type XY,
 } from './kit';
 
 // Qualitative Fig 12 geometry: one local-expert workload unit scales both axes by local experts per GPU.
@@ -18,7 +19,7 @@ function drawPaperAxes(g:Stage, ox:number, oy:number, pw:number, ph:number, a:nu
   if (a <= .002) return;
   for (let i = 1; i <= 4; i++) {
     const gy = oy-ph*(i/4);
-    g.line([ox, gy, ox+pw, gy], P.axis, 1, .24*a);
+    g.line([ox, gy, ox+pw, gy], P.axis, 1, .16*a);
   }
   g.line([ox, oy, ox+pw+12, oy], P.bg, 2.0, a, false, true);
   g.line([ox, oy, ox, oy-ph-12], P.bg, 2.0, a, false, true);
@@ -63,11 +64,11 @@ export const crossover:Draw = (g, b) => {
   const zero = on(b, 'zero', 34);
   const half = on(b, 'half', 34);
   const smaller = on(b, 'smaller', 34);
-  const sweet = on(b, 'sweet', 32);
+  const sweet = ease((f-(at(b, 'sweet')+6))/28);
   const prior = off(b, 'sweet', 24);
 
   // Academic figure caption & inline legend inside generous top margin (y=156).
-  ink(g, 'Fig 12 · INT8 Combine Crossover & Per-Expert Normalization', 172, 156, 30,
+  ink(g, 'Fig 12: INT8 Combine Crossover & Per-Expert Normalization', 172, 156, 30,
     Math.max(a*.8, on(b, 'paper', 28)), P.bg, 'left', 'anchor', 700);
 
   // Clean inline print legend (right side, well inside x=1748).
@@ -88,10 +89,10 @@ export const crossover:Draw = (g, b) => {
 
   // ── Panel (a): Per-Layer Time vs Tokens / Rank ──
   const aLeft = Math.max(a*.35, left);
-  ink(g, '(a) Per-Layer Time · 每层耗时', OX_A, 224, 24, aLeft, P.bg, 'left', 'anchor', 700);
+  ink(g, '(a) Per-Layer Time', OX_A, 224, 24, aLeft, P.bg, 'left', 'anchor', 700);
   drawPaperAxes(g, OX_A, OY, PW, PH, aLeft);
-  ink(g, 'Time · 耗时', OX_A+10, OY-PH-26, 20, aLeft, P.bg, 'left');
-  ink(g, 'Tokens / Rank · 每卡词元数', OX_A+PW/2, OY+40, 20, aLeft, P.bg);
+  ink(g, 'Time', OX_A+10, OY-PH-26, 20, aLeft, P.bg, 'left');
+  ink(g, 'Tokens / Rank', OX_A+PW/2, OY+40, 20, aLeft, P.bg);
 
   if (combine > .002) {
     const combA:XY[] = [[OX_A, OY], [OX_A+PW, OY-PH]];
@@ -101,15 +102,27 @@ export const crossover:Draw = (g, b) => {
     const t = j === 2 ? ep32 : width;
     drawFfnCurve(g, OX_A, OY, PW, PH, scale, color, t, aLeft, crossOn, 7);
     if (t > .4) {
-      const lx = OX_A+PW*scale*.84, ly = OY-PH*scale*ffnCurve(.84)-18;
-      ink(g, `EP${ep}`, lx, ly, 20, aLeft*t, color);
+      if (ep === 32) {
+        const lx = OX_A+PW*scale+12, ly = OY-PH*scale*ffnCurve(1)+4;
+        ink(g, `EP${ep}`, lx, ly, 20, aLeft*t, color, 'left');
+      } else {
+        const lx = OX_A+PW*scale*.84, ly = OY-PH*scale*ffnCurve(.84)-18;
+        ink(g, `EP${ep}`, lx, ly, 20, aLeft*t, color);
+      }
     }
   });
+  // Crisp dashed projection hairlines from EP16 crossover dot to Panel (a) axes.
+  if (crossOn > .005 && width > .5) {
+    const x16 = OX_A+PW*.5*CROSSING, y16 = OY-PH*.5*CROSSING;
+    g.line([x16, OY, x16, y16], P.blue, 1.3, .55*crossOn*aLeft, false, false, true);
+    g.line([OX_A, y16, x16, y16], P.blue, 1.3, .55*crossOn*aLeft, false, false, true);
+  }
   if (crossOn > .005 && ep32 > .3) {
     const x8 = OX_A+PW*CROSSING, y8 = OY-PH*CROSSING;
     const x32 = OX_A+PW*.25*CROSSING, y32 = OY-PH*.25*CROSSING;
     g.line([x8-26, y8-20, x32-10, y32-34], P.bg, 2.0, crossOn*ep32, true);
-    ink(g, 'Time Halves · 耗时折半', OX_A+156, OY-242, 20, crossOn*ep32, P.bg);
+    ink(g, 'Time Halves', OX_A+156, OY-256, 20, crossOn*ep32, P.bg, 'center', 'anchor', 700);
+    ink(g, '耗时折半', OX_A+156, OY-228, 20, crossOn*ep32*.85, P.bg);
   }
 
   // ── Center Normalization Bridge (Panel a -> Panel b) ──
@@ -122,9 +135,9 @@ export const crossover:Draw = (g, b) => {
 
   // ── Panel (b): Normalized Time / Local Expert vs Mean Tokens / Expert ──
   if (norm > .002) {
-    ink(g, '(b) Normalized per Local Expert · 单专家归一化', OX_B, 224, 24, norm, P.bg, 'left', 'anchor', 700);
+    ink(g, '(b) Normalized per Local Expert', OX_B, 224, 24, norm, P.bg, 'left', 'anchor', 700);
     drawPaperAxes(g, OX_B, OY, PW, PH, norm);
-    ink(g, 'Time / Expert · 单专家耗时', OX_B+10, OY-PH-26, 20, norm, P.bg, 'left');
+    ink(g, 'Time / Expert', OX_B+10, OY-PH-26, 20, norm, P.bg, 'left');
     ink(g, 'Mean Tokens / Expert', OX_B+PW/2+58, OY+40, 20, Math.max(norm*.5, tokens), P.bg, 'right');
     tex(g, 'n_{e}', OX_B+PW/2+76, OY+40, 22, {a:Math.max(norm*.5, tokens), color:P.bg, align:'left'});
 
@@ -151,25 +164,29 @@ export const crossover:Draw = (g, b) => {
     });
 
     if (same > .002) {
-      g.line([xCross, OY, xCross, yCross], P.coral, 1.8, same*norm, false, false, true);
-      ink(g, 'Identical Limit · 三线合一', xCross+12, yCross-104, 22, same*norm, P.coral, 'center', 'anchor', 700);
-      g.line([xCross, yCross-16, xCross, yCross-80], P.coral, 1.6, same*norm, false, false, true);
+      // Crisp dashed vertical AND horizontal projection hairlines from the collapsed crossover to both axes.
+      g.line([xCross, OY, xCross, yCross], P.coral, 1.6, same*norm, false, false, true);
+      g.line([OX_B, yCross, xCross, yCross], P.coral, 1.4, .65*same*norm, false, false, true);
+      surround(g, [xCross-18, yCross-18, 36, 36], P.gold, same*norm, {st:1.5});
+      ink(g, 'Identical Limit', xCross+12, yCross-124, 22, same*norm, P.coral, 'center', 'anchor', 700);
+      ink(g, '三线合一', xCross+12, yCross-96, 20, same*norm*.9, P.coral);
+      g.line([xCross, yCross-22, xCross, yCross-78], P.coral, 1.5, same*norm, false, false, true);
     }
   }
 
   // ── Bottom Diagnosis -> Crisp EP16 Sweet Spot Takeaway ──
   const BY = 746;
   if (prior > .005) {
-    if (zero > .002) ink(g, 'EP32: 0 Extra Tokens / Expert · 不增单专家批次', 420, BY, 22, zero*prior, P.bg);
-    if (half > .002) ink(g, '½ Crossover Time · 交叉时间折半', 970, BY, 22, half*prior, P.coral);
-    if (smaller > .002) ink(g, 'Attention Micro-Batch Drops · 跌出饱和区', 1480, BY, 22, smaller*prior, P.coral);
+    if (zero > .002) ink(g, 'EP32: 0 Extra Tokens / Expert', 420, BY, 22, zero*prior, P.bg);
+    if (half > .002) ink(g, '½ Crossover Time', 970, BY, 22, half*prior, P.coral);
+    if (smaller > .002) ink(g, 'Attention Micro-Batch Drops', 1480, BY, 22, smaller*prior, P.coral);
   }
   if (sweet > .002) {
-    surround(g, [440, BY-26, 1040, 52], P.blue, sweet, {st:2.2, main:true});
+    surround(g, [440, BY-26, 1040, 52], P.blue, sweet, {st:1.8, main:true});
     check(g, 492, BY, 18, P.green, sweet);
-    ink(g, 'EP16 Sweet Spot · 兼顾低延迟与注意力高效饱和区', 974, BY, 26, sweet, P.bg, 'center', 'anchor', 700);
+    ink(g, 'EP16 Sweet Spot: 兼顾低延迟与注意力高效饱和区', 974, BY, 26, sweet, P.bg, 'center', 'anchor', 700);
   }
 
   // Quiet academic print source footnote well inside bottom-right margin.
-  ink(g, 'MiniMax-M4 §3.3.3 · Fig 12 & Eq 19–20', 1748, 836, 18, a, P.bg, 'right', 'source');
+  ink(g, 'MiniMax-M4 §3.3.3 (Fig 12 & Eq 19–20)', 1748, 836, 18, a, P.bg, 'right', 'source');
 };

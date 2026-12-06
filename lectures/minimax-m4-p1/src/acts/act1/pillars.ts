@@ -16,15 +16,22 @@ export function pillarOne(g:Stage, b:Clock) {
     960, 96, 34, {a:on(b, 'msa2', 20), write:on(b, 'msa2', 46)});
 
   // Dashed coral HBM Capacity Wall across y = 216 that physically splits open on 'freeing'.
-  const wallA = on(b, 'wall', 32), free = on(b, 'freeing', 48);
+  const wallA = on(b, 'wall', 32), freeStart = at(b, 'freeing'), free = ramp(f, freeStart, 48);
   const gap = 520*free;
   const wallFade = wallA*(1-.72*free);
+  // Strict 10f dark separation between outgoing HBM Capacity Wall label and incoming Concurrency Freed label.
+  const wallLabelA = wallA*(1-ramp(f, freeStart, 16));
+  const freedLabelA = ramp(f, freeStart+26, 22);
   if (wallFade > .005) {
     g.line([280, 216, 960-gap, 216], P.coral, 2.4, wallFade, false, true, true);
     g.line([960+gap, 216, 1640, 216], P.coral, 2.4, wallFade, false, true, true);
-    ink(g, 'HBM Capacity Wall · 显存容量墙', 960, 186, 22, wallA*(1-free), P.coral);
+    if (free > .02) {
+      g.line([960-gap, 208, 960-gap, 224], P.coral, 2, wallFade);
+      g.line([960+gap, 208, 960+gap, 224], P.coral, 2, wallFade);
+    }
   }
-  ink(g, 'Concurrency Freed · 长上下文并发松绑', 960, 186, 23, free, P.green);
+  if (wallLabelA > .002) ink(g, 'HBM 显存容量墙', 960, 186, 22, wallLabelA, P.coral);
+  if (freedLabelA > .002) ink(g, '长上下文并发松绑', 960, 186, 23, freedLabelA, P.green);
 
   // Upper stage: 8 wide matte KV blocks (1120px) compressing 4× into 280px thin cyan MSA2 Shared-KV.
   const kvA = ramp(f, 24, 34), sh = ramp(f, at(b, 'shrink')+6, 56);
@@ -36,7 +43,7 @@ export function pillarOne(g:Stage, b:Clock) {
   if (sh > .01) {
     g.rect([fullX, yTop, fullW, barH], P.axis, 1.2, .45*sh*kvA, false, true);
     brace(g, fullX+curW+8, fullX+fullW, yTop+barH+10, 1, P.gloss, sh);
-    ink(g, '75% HBM Reclaimed · 释放显存空间', fullX+curW+(fullW-curW)/2, yTop+barH+42, 21, sh, P.gloss);
+    ink(g, '释放 75% HBM 显存', fullX+curW+(fullW-curW)/2, yTop+barH+42, 21, sh, P.gloss);
   }
 
   for (let i = 0; i < blocks; i++) {
@@ -45,7 +52,7 @@ export function pillarOne(g:Stage, b:Clock) {
       line:P.white, st:1.25, fillAlpha:.88, main:i === 0 || i === blocks-1,
     });
   }
-  ink(g, 'Per-Token KV Cache · 全量键值缓存', fullX+fullW/2, yTop+barH/2, 25, kvA*(1-clamp(sh*3)), P.white);
+  ink(g, '全量 KV 缓存', fullX+fullW/2, yTop+barH/2, 25, kvA*(1-clamp(sh*3)), P.white);
 
   // Clean MSA2 Shared-KV + Hot Index labels once compressed.
   const msaShow = ramp(f, at(b, 'shrink')+44, 24);
@@ -59,7 +66,6 @@ export function pillarOne(g:Stage, b:Clock) {
       line:P.white, st:1.25, fillAlpha:.85, main:false,
     });
     ink(g, 'Hot Index', fullX+curW+122, yTop+54, 21, idxA, P.bg, 'center', 'anchor', 700);
-    ink(g, '热索引', fullX+curW+122, yTop+100, 20, idxA, P.gold);
   }
 
   // Lower stage: Spacious emerald SSD Pool (2 rows × 16 crisp 4 KiB matte green page blocks).
@@ -75,7 +81,7 @@ export function pillarOne(g:Stage, b:Clock) {
       const box:[number, number, number, number] = [sx0+22+c*pw+3, sy0+18+r*ph+3, pw-6, ph-6];
       crossBar(g, box, P.green, P.lightCyan, hi, a, {line:P.white, st:1, fillAlpha:mix(.74, .92, hi), main:false});
     }
-    ink(g, 'SSD Cold KV Pool · 4 KiB 页对齐固态冷池', 960, sy0+shH+32, 23, ssd, P.green);
+    ink(g, '4 KiB 页对齐 SSD 冷池', 960, sy0+shH+32, 23, ssd, P.green);
   }
 
   // Asynchronous curved paths between HBM and SSD Pool (crisp matte packets, zero glow).
@@ -85,15 +91,15 @@ export function pillarOne(g:Stage, b:Clock) {
     g.bezier(p0, c1, c2, p1, P.orange, {st:2.4, a:offA, t:offA, arrow:true});
     const path = sPath([500, yTop+barH+8], [560, sy0-10], 24);
     for (let k = 0; k < 3; k++) mattePacket(g, path, cycle(f-at(b, 'offload'), 66, k/3), P.orange, offA, 6);
-    ink(g, 'Cold KV Offload · 冷卸载', 476, 496, 22, offA, P.orange, 'right');
+    ink(g, '冷 KV 卸载', 476, 496, 22, offA, P.orange, 'right');
   }
   if (preA > .005) {
     const [p0, c1, c2, p1] = sCtl([1280, sy0-10], [1160, yTop+barH+8]);
     g.bezier(p0, c1, c2, p1, P.lightCyan, {st:2.4, a:preA, t:preA, arrow:true});
     const path = sPath([1280, sy0-10], [1160, yTop+barH+8], 24);
     for (let k = 0; k < 3; k++) mattePacket(g, path, cycle(f-at(b, 'prefetch'), 58, k/3), P.lightCyan, preA, 6);
-    ink(g, 'Async Prefetch · 2 Layers Ahead', 1296, 480, 22, on(b, 'layers'), P.lightCyan, 'left');
-    ink(g, 'No Latency Penalty · 零延迟惩罚', 1296, 518, 21, on(b, 'latency'), P.green, 'left');
+    ink(g, '提前 2 层异步预取', 1296, 480, 22, on(b, 'layers'), P.lightCyan, 'left');
+    ink(g, '零延迟惩罚', 1296, 518, 21, on(b, 'latency'), P.green, 'left');
   }
 
   // Quiet MFlashKV anchor label when introduced.
@@ -127,17 +133,20 @@ export function pillarTwo(g:Stage, b:Clock) {
     ink(g, cue.toUpperCase(), x, 118, 26, a, P.purple, 'center', 'number');
     if (i < 2) g.dot(x+120, 118, 3, P.axis, on(b, cue, 26));
   });
-  ink(g, 'Operator Precision · 多精度算子协同', 960, 156, 20, on(b, 'bf16'), P.gloss);
+  ink(g, '多精度算子协同', 960, 156, 20, on(b, 'bf16'), P.gloss);
 
   // Quiet horizontal track outline from 0% up to the Hardware Power Wall.
   g.rect([bx0, barY, bwTotal, barH], P.axis, 1.2, .45*intro, true, true);
   ink(g, '0%', bx0, barY+barH+26, 20, intro, P.gloss, 'center', 'number');
 
-  // Crisp coral dashed Hardware Power Wall ceiling at x = bx1 (1560).
-  g.line([bx1, 210, bx1, 594], P.coral, 2.8, wallA*(1-pushed), false, true, true);
-  g.line([bx1, 210, bx1, 594], P.gold, 2.8, wallA*pushed, false, true, true);
-  crossInk(g, 'Hardware Power Wall', bx1, 182, 25, wallA, P.coral, P.gold, pushed, 'center');
-  ink(g, '硬件功耗墙上限', bx1, 214, 21, wallA, P.gloss, 'center');
+  // Crisp coral dashed Hardware Power Wall ceiling at x = bx1 (1560), cleanly below labels (y >= 248).
+  g.line([bx1, 248, bx1, 594], P.coral, 2.8, wallA*(1-pushed), false, true, true);
+  g.line([bx1, 248, bx1, 594], P.gold, 2.8, wallA*pushed, false, true, true);
+  crossInk(g, 'Hardware Power Wall', bx1, 178, 25, wallA, P.coral, P.gold, pushed, 'center');
+  ink(g, '硬件功耗墙上限', bx1, 212, 21, wallA, P.gloss, 'center');
+  if (pushed > .005) {
+    ink(g, '100%', bx1, 616, 21, pushed, P.gold, 'center', 'number');
+  }
 
   // Horizontal matte utilization segments climbing stage-by-stage; stall/bubble gaps close smoothly!
   const stallGap = 16*(1-closeStalls), bubbleGap = 16*(1-closeBubbles);
@@ -271,16 +280,19 @@ export function pillarThree(g:Stage, b:Clock) {
       }
     }
 
-    // Crisp domain label floating cleanly in the pure-black corridor between mxL and mxR (zero line crossings!).
+    // Crisp single-language domain label floating cleanly in the pure-black corridor (zero middot spam!).
     if (labelA > .005) {
-      crossInk(g, `${en} · ${zh}`, (mxL+mxR)/2, domCenterY, 20, labelA, color, P.white, named, 'center');
+      crossInk(g, zh, (mxL+mxR)/2, domCenterY, 22, labelA, color, P.white, named, 'center');
+      if (named > .01 && scaleIn < .99) {
+        surround(g, [mxL+28, domCenterY-20, mxR-mxL-56, 40], color, named*(1-scaleIn), 1.4);
+      }
     }
   });
 
-  // Clean count labels floating above/below the fan.
-  ink(g, '7+ Domains · 28 Specialists', (mxL+mxR)/2, 834, 22, on(b, 'n28'), P.gloss);
-  ink(g, 'Scale-Out · 先扩', (ox+mxL)/2-20, 210, 24, out, P.cyan);
-  ink(g, 'Scale-In · 后收', (mxR+lx)/2+16, 210, 24, scaleIn, P.gold);
+  // Clean count labels floating above/below the fan (no middots; Scale-Out / MOPD already in hero LaTeX).
+  ink(g, '7+ 领域 / 28 专家', (mxL+mxR)/2, 834, 22, on(b, 'n28'), P.gloss);
+  ink(g, '先扩', (ox+mxL)/2-20, 210, 24, out, P.cyan);
+  ink(g, '后收', (mxR+lx)/2+16, 210, 24, scaleIn, P.gold);
 
   // MOPD geometric convergence diamond lens at (lx, ly).
   if (scaleIn > .005) {

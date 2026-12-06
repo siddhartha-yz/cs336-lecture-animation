@@ -19,14 +19,19 @@ export const at = (b:Clock, cue:string) => {
 export const on = (b:Clock, cue:string, frames=28) => ease((b.frame-at(b, cue))/frames);
 /** 1 → 0 over `frames`, finishing on the cue frame. */
 export const off = (b:Clock, cue:string, frames=24) => 1-ease((b.frame-at(b, cue)+frames)/frames);
+/** Strictly separated swap-out: 1 → 0 finishing `gap` frames BEFORE `cue` (zero text overlap). */
+export const swapOut = (b:Clock, cue:string, outFrames=22, gap=10) =>
+  1-ease((b.frame-(at(b, cue)-gap-outFrames))/outFrames);
+/** Strictly separated swap-in: 0 → 1 starting AT `cue` after the `gap`-frame clean breath. */
+export const swapIn = (b:Clock, cue:string, inFrames=26) => ease((b.frame-at(b, cue))/inFrames);
 export const ramp = (f:number, start:number, length:number) => ease((f-start)/length);
 export const lin = (f:number, start:number, length:number) => clamp((f-start)/length);
 export const between = (b:Clock, startCue:string, endCue:string) => {
   const s = at(b, startCue), e = at(b, endCue);
   return ease((b.frame-s)/Math.max(1, e-s));
 };
-/** Spotlight envelope: full ink while active, gracefully dimmed context otherwise. */
-export const dimTo = (active:number, low=.26) => mix(low, 1, clamp(active));
+/** Spotlight envelope: full ink (1.0) while active, gracefully dimmed context (0.24) otherwise. */
+export const dimTo = (active:number, low=.24) => mix(low, 1, clamp(active));
 
 const HAN = /\p{Script=Han}/u;
 /** Clean serif/math ink (Latin Modern + Noto Serif SC; Han glyphs rise gently). */
@@ -69,27 +74,27 @@ export const vRatio = col(P.gold, '\\frac{\\max}{\\text{mean}} > 1.5');
 export const vKL = col(P.purple, '\\text{KL}_{\\text{bwd}}');
 
 // ── Pure 3B1B Matte Primitives (zero glow, zero gradient sheen) ─────────────
-/** Flat matte data block with crisp 1.25px white stroke (Manim Rectangle). */
+/** Flat matte data block with razor-sharp 1px white stroke (Manim Rectangle). */
 export function matte(g:Stage, [x, y, w, h]:Bounds, fill:Ink, a:number,
-    {line=P.white as Ink, st=1.25, fillAlpha=.86, main=true}={}) {
+    {line=P.white as Ink, st=1.0, fillAlpha=.86, main=true}={}) {
   if (a <= .002 || w <= .5 || h <= .5) return;
   g.poly([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], {fill, line, st, a:clamp(a), fillAlpha, main});
 }
 /** Smooth dual-layer color crossfade between two flat matte fills (zero hard cuts). */
 export function crossMatte(g:Stage, box:Bounds, fillA:Ink, fillB:Ink, t:number, a:number,
-    {line=P.white as Ink, st=1.25, fillAlpha=.86, main=true}={}) {
+    {line=P.white as Ink, st=1.0, fillAlpha=.86, main=true}={}) {
   const u = clamp(t);
   if (1-u > .004) matte(g, box, fillA, a*(1-u), {line, st, fillAlpha, main});
   if (u > .004) matte(g, box, fillB, a*u, {line, st, fillAlpha, main});
 }
 /** Hollow black-interior vector cell (like Compression is Intelligence letter/token boxes). */
 export function cell(g:Stage, box:Bounds, a:number,
-    {line=P.white as Ink, st=1.35, main=true, dashed=false}={}) {
+    {line=P.white as Ink, st=1.25, main=true, dashed=false}={}) {
   if (a <= .002 || box[2] <= .5 || box[3] <= .5) return;
   g.rect(box, line, st, clamp(a), main, dashed);
 }
-/** Single thin Manim SurroundingRectangle spotlighting ONE key formula term or cell. */
-export function surround(g:Stage, box:Bounds, color:Ink, a:number, st=1.6) {
+/** Single thin 1.5px Manim SurroundingRectangle spotlighting ONE key formula term or cell. */
+export function surround(g:Stage, box:Bounds, color:Ink, a:number, st=1.5) {
   if (a <= .002) return;
   g.rect(box, color, st, clamp(a), false, false);
 }

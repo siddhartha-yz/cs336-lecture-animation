@@ -25,21 +25,21 @@ export function throughput(g:Stage, b:Clock) {
   const f = b.frame, a = clamp(f/16);
   // Museum-print warm #F2F1EC sheet with generous >= 60px internal margins.
   g.paper([110, 114, 1700, 754], a);
-  ink(g, 'Figure 6 · 稀疏注意力核函数吞吐', 180, 168, 32, a, P.bg, 'left');
-  ink(g, 'Relative Kernel TFLOP/s · MSA = 1×', 1740, 168, 22, on(b, 'measuring', 30)*a, P.axis, 'right');
+  ink(g, 'Figure 6: 稀疏注意力核函数吞吐', 180, 166, 32, a, P.bg, 'left');
+  ink(g, 'Relative Kernel TFLOP/s (MSA = 1×)', 1740, 166, 22, on(b, 'measuring', 30)*a, P.axis, 'right');
 
   // Crisp flat matte legend swatches.
   METHODS.forEach(({name, color, cue}, i) => {
     const x = 290+286*i, la = on(b, i === 3 ? 'relative' : cue, 28)*a;
-    matte(g, [x, 212, 26, 18], color, la, {fillAlpha:.92, line:P.bg, st:.8, main:false});
-    ink(g, name, x+38, 221, 22, la, P.bg, 'left');
+    matte(g, [x, 208, 26, 18], color, la, {fillAlpha:.92, line:P.bg, st:.8, main:false});
+    ink(g, name, x+38, 217, 22, la, P.bg, 'left');
   });
 
-  const BASE = 734, S = 53, X0 = 236, X1 = 1736;
+  const BASE = 742, S = 57, X0 = 236, X1 = 1736;
   const axis = on(b, 'measuring', 30)*a;
   for (const n of [0, 2, 4, 6, 8]) {
     const y = BASE-n*S;
-    g.line([X0, y, X1, y], n === 0 ? P.bg : P.axis, n === 0 ? 1.8 : .9, (n === 0 ? .95 : .28)*axis, false, n === 0);
+    g.line([X0, y, X1, y], n === 0 ? P.bg : P.axis, n === 0 ? 1.8 : .9, (n === 0 ? .95 : .18)*axis, false, n === 0);
     ink(g, String(n)+'×', X0-14, y, 20, axis, P.bg, 'right', 'number');
   }
   g.line([X0, BASE-S, X1, BASE-S], P.green, 1.4, .75*on(b, 'relative', 30), false, false, true);
@@ -49,7 +49,7 @@ export function throughput(g:Stage, b:Clock) {
   LOADS.forEach(({name, cue, v}, gi) => {
     const x0 = 286+362*gi;
     const ga = gi === 3 ? 1 : mix(1, .56, decodeSpot);
-    ink(g, name, x0+145, 772, 22, axis*ga, P.bg);
+    ink(g, name, x0+145, 778, 22, axis*ga, P.bg);
     v.forEach((val, i) => {
       const grow = ramp(f, at(b, i === 4 ? cue : i === 3 ? 'relative' : METHODS[i].cue)+(i < 4 ? 8*gi : 0), 46);
       const h = val*S*grow, x = x0+60*i;
@@ -57,10 +57,14 @@ export function throughput(g:Stage, b:Clock) {
         matte(g, [x, BASE-h, 48, h], METHODS[i].color, grow*ga, {fillAlpha:.92, line:P.bg, st:.9});
       }
       if (i === 4) {
-        ink(g, val.toFixed(2)+'×', x+24, BASE-val*S-22, 24, on(b, cue, 28)*ga, P.bg, 'center', 'number', 700);
+        // Place 1.54× cleanly below the 2× gridline (y=628) and above the bar top (y=654).
+        const ly = gi === 1 ? BASE-val*S-14 : BASE-val*S-22;
+        ink(g, val.toFixed(2)+'×', x+24, ly, 24, on(b, cue, 28)*ga, P.bg, 'center', 'number', 700);
       } else if (gi === 3 && i < 3) {
         const lc = i === 2 ? 'f630' : i === 1 ? 'f388' : 'beating';
-        ink(g, val.toFixed(2)+'×', x+24, BASE-val*S-18, 20, on(b, lc, 28), P.bg, 'center', 'number');
+        // Place 0.70× cleanly in the gap between the 1× line (y=685) and bar top (y=702).
+        const ly = i === 0 ? BASE-val*S-8 : BASE-val*S-18;
+        ink(g, val.toFixed(2)+'×', x+24, ly, 20, on(b, lc, 28), P.bg, 'center', 'number');
       }
     });
   });
@@ -68,7 +72,7 @@ export function throughput(g:Stage, b:Clock) {
   // Razor-thin ink frame around the 8.00× decode winner (zero glow!).
   const bx = 286+362*3+60*4;
   surround(g, [bx-6, BASE-8*S-6, 60, 8*S+6], P.bg, decodeSpot, 2);
-  ink(g, 'MiniMax-M4 §3.1 · Fig 6 & Eq 14–17', 1740, 840, 18, a*.75, P.axis, 'right', 'source');
+  ink(g, 'MiniMax-M4 §3.1 (Fig 6, Eq 14–17)', 1740, 842, 18, a*.75, P.axis, 'right', 'source');
 }
 
 // ── 4.11: Four Interlocking Knobs Derived Backward from Hardware Boundaries ─
@@ -102,32 +106,32 @@ export function fourKnobs(g:Stage, b:Clock) {
   ink(g, 'Shared-KV', DX[2], DY+24, 20, kFocus(2), P.gloss);
   tex(g, `${vB} = 16`, DX[3], DY, 36, {a:kFocus(3)});
 
-  // Concise gains floating directly beneath each dial (zero boxes!).
+  // Concise gains floating directly beneath each dial (zero boxes, zero middot clutter!).
   const sub = (i:number, y:number, s:string, cue:string, color:string = P.white, latex?:string) => {
     const al = on(b, cue, 28)*dimTo(clamp(on(b, knobs[i].cue, 24)*(1-on(b, knobs[i].next, 24))+allOn), .42);
     if (!latex) { ink(g, s, DX[i], y, 22, al, color); return; }
-    const tw = texW(latex, 26), gw = s.length*10.5, x0 = DX[i]-(tw+16+gw)/2;
+    const tw = texW(latex, 26), gw = s.length*11, x0 = DX[i]-(tw+14+gw)/2;
     tex(g, latex, x0, y, 26, {a:al, align:'left', color:P.gold});
-    ink(g, s, x0+tw+16, y, 22, al, color, 'left');
+    ink(g, s, x0+tw+14, y, 22, al, color, 'left');
   };
-  sub(0, 366, 'KV Reuse · 拉满复用', 'g');
-  sub(0, 404, 'Full MMA Tiles · 瓦片满载', 'g', P.gloss);
-  sub(1, 366, 'SFU Balance · 指数平衡', 'head');
-  sub(1, 404, 'Backward SRAM · 反向缓存', 'head', P.gloss);
-  sub(2, 366, 'Fewer Reads · 读减', 'shared', P.white, '8\\times');
-  sub(2, 404, 'Atomics · 原子写', 'atomics', P.gloss, '57.1\\%');
-  sub(3, 366, 'Finer · 细粒度', 'block', P.white, '8\\times');
-  sub(3, 404, '4 KiB SSD Page · 单页', 'kib4', P.gloss);
-  sub(3, 442, '32-bit TopK · 打包排序', 'topk', P.gloss);
+  sub(0, 366, 'KV Reuse', 'g');
+  sub(0, 404, 'Full MMA Tiles', 'g', P.gloss);
+  sub(1, 366, 'SFU Balance', 'head');
+  sub(1, 404, 'Backward SRAM', 'head', P.gloss);
+  sub(2, 366, 'Fewer Reads', 'shared', P.white, '8\\times');
+  sub(2, 404, 'Atomics', 'atomics', P.gloss, '57.1\\%');
+  sub(3, 366, 'Finer Blocks', 'block', P.white, '8\\times');
+  sub(3, 404, '4 KiB SSD Page', 'kib4', P.gloss);
+  sub(3, 442, '32-bit TopK', 'topk', P.gloss);
 
   // Clean horizontal hardware-boundary axis (zero gradient cards!) + upward causal Bezier arrows.
   const hw = on(b, 'none', 36), AX_Y = 668;
   g.line([200, AX_Y, 1720, AX_Y], P.axis, 1.5, .7*hw, false, true);
   const segs = [
-    {name:'Registers · 寄存器', cue:'registers', x:330, to:1},
-    {name:'Memory · 显存', cue:'memory', x:750, to:0},
-    {name:'Atomics · 原子通道', cue:'atomics2', x:1170, to:2},
-    {name:'SSD Pages · 固态页', cue:'storage', x:1590, to:3},
+    {name:'寄存器', cue:'registers', x:330, to:1},
+    {name:'显存', cue:'memory', x:750, to:0},
+    {name:'原子通道', cue:'atomics2', x:1170, to:2},
+    {name:'固态页', cue:'storage', x:1590, to:3},
   ];
   segs.forEach(({name, cue, x, to}, i) => {
     const lit = on(b, cue, 28), c = knobs[to].color;
@@ -143,7 +147,7 @@ export function fourKnobs(g:Stage, b:Clock) {
 
   // Bottom 4-segment matte Roofline efficiency bar climbing notch by notch to Peak 8.00×.
   const BX = 240, BW = 1440, BY = 772, BH = 26;
-  ink(g, 'Roofline Efficiency · 实测效率', BX, BY-22, 20, a, P.gloss, 'left');
+  ink(g, 'Roofline Efficiency', BX, BY-22, 20, a, P.gloss, 'left');
   g.rect([BX, BY, BW, BH], P.axis, 1.4, a, true);
   knobs.forEach(({cue, color}, i) => {
     const gSeg = ramp(f, at(b, cue), 58);
@@ -151,7 +155,7 @@ export function fourKnobs(g:Stage, b:Clock) {
       matte(g, [BX+BW*i/4+1, BY+1, (BW/4-2)*gSeg, BH-2], color, a, {fillAlpha:.86, line:P.white, st:1, main:false});
     }
   });
-  ink(g, 'Derived Backward from Hardware · 从硬件边界一路反推', 960, 846, 24, on(b, 'derived', 30), P.gold);
+  ink(g, '从硬件边界一路反推', 960, 846, 24, on(b, 'derived', 30), P.gold);
 }
 
 // ── 4.12: Organic Zoom-Out from One Matte Chip Tile into Accelerator Lattice (ZERO "Act 5" text!) ──
@@ -160,6 +164,20 @@ const HOT = {
   moe:(i:number, j:number) => i >= 5 && i <= 8 && j >= -6 && j <= -3,
 };
 const FAIL = [[3, 5], [-4, -5], [10, 3]] as const;
+const segHitsBox = (x1:number, y1:number, x2:number, y2:number, bx0:number, by0:number, bx1:number, by1:number) => {
+  const dx = x2-x1, dy = y2-y1;
+  let t0 = 0, t1 = 1;
+  const p = [-dx, dx, -dy, dy], q = [x1-bx0, bx1-x1, y1-by0, by1-y1];
+  for (let k = 0; k < 4; k++) {
+    if (p[k] === 0) { if (q[k] < 0) return false; }
+    else {
+      const r = q[k]/p[k];
+      if (p[k] < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+      else { if (r < t0) return false; if (r < t1) t1 = r; }
+    }
+  }
+  return t0 <= t1;
+};
 
 export function clusterBridge(g:Stage, b:Clock) {
   const f = b.frame;
@@ -177,15 +195,26 @@ export function clusterBridge(g:Stage, b:Clock) {
   const node = (i:number, j:number) => P2([.5*i, .5*j, 0]);
 
   const [ox, oy] = node(0, 0);
-  const csz = (() => { const pA = P2([-.18, -.18, 0]), pC = P2([.18, -.18, 0]); return Math.hypot(pC[0]-pA[0], pC[1]-pA[1]); })();
-  const tagA = clamp((110-csz)/40), tagY = oy-csz/2-30;
+  const corners = ([[-.18, -.18], [.18, -.18], [.18, .18], [-.18, .18]] as const).map(([x, y]) => P2([x, y, .001]));
+  const pts = corners.map(([x, y]) => [x, y] as XY);
+  const sz = Math.hypot(pts[1][0]-pts[0][0], pts[1][1]-pts[0][1]);
+  const inside = clamp((sz-150)/80)*clamp(f/14);
+  const tagA = clamp((110-sz)/40), tagY = oy-sz/2-30;
   const bar = on(b, 'barriers', 40)*(1-heal);
-  const q3 = P2([-6.3, -1.5, .9]), barX = q3[0]+10, barY = q3[1]-30;
+  const q3 = P2([-6.3, -1.5, .9]), barX = q3[0]+10, barY = q3[1]-34;
+  // Exact segment-vs-box label masks so NO 3D lattice link EVER slices through a label!
   const masks:[number, number, number, number, number][] = [
-    [ox-104, ox+104, tagY-24, tagY+24, tagA],
-    [barX-14, barX+414, barY-24, barY+24, bar],
+    [ox-124, ox+124, oy-72, oy+68, clamp(inside*8)],
+    [ox-108, ox+108, tagY-26, tagY+26, clamp(tagA*8)],
+    [barX-14, barX+210, barY-26, barY+26, clamp(bar*8)],
+    [200, 380, 268, 320, clamp(vit*8)],
+    [1495, 1705, 260, 312, clamp(failA*(1-fixed)*8)],
+    [1545, 1755, 670, 722, clamp(moe*8)],
+    [450, 670, 784, 836, clamp(cp*8)],
   ];
-  const masked = (x:number, y:number) => masks.reduce((m, [x0, x1, y0, y1, al]) => x > x0 && x < x1 && y > y0 && y < y1 ? Math.max(m, al) : m, 0);
+  const maskedPt = (x:number, y:number) => masks.reduce((m, [x0, x1, y0, y1, al]) => x > x0 && x < x1 && y > y0 && y < y1 ? Math.max(m, al) : m, 0);
+  const maskedSeg = (x1:number, y1:number, x2:number, y2:number) =>
+    masks.reduce((m, [x0, x1b, y0, y1b, al]) => al > m && segHitsBox(x1, y1, x2, y2, x0, y0, x1b, y1b) ? al : m, 0);
 
   // Grid links (smooth dual-layer alpha cross-fade on CP stall links — zero threshold ternaries, zero glow!).
   for (let i = -12; i <= 12; i++) for (let j = -8; j <= 8; j++) {
@@ -195,14 +224,14 @@ export function clusterBridge(g:Stage, b:Clock) {
       if (i+di > 12 || j+dj > 8) continue;
       const [x2, y2, d2] = node(i+di, j+dj);
       if (d2 < 0) continue;
-      const v = Math.min(vis(x, y), vis(x2, y2))*(1-masked((x+x2)/2, (y+y2)/2));
+      const v = Math.min(vis(x, y), vis(x2, y2))*(1-maskedSeg(x, y, x2, y2));
       if (v <= .005) continue;
       const stall = dj === 0 && j === -5 && i >= -4 && i < 6;
       if (stall) {
-        g.line([x, y, x2, y2], P.axis, 1, v*.24*(1-cp));
+        g.line([x, y, x2, y2], P.axis, 1, v*.20*(1-cp));
         g.line([x, y, x2, y2], P.magenta, 2.6, v*cp, false, false, true);
       } else {
-        g.line([x, y, x2, y2], P.axis, 1, v*.24);
+        g.line([x, y, x2, y2], P.axis, 1, v*.20);
       }
     }
   }
@@ -212,7 +241,7 @@ export function clusterBridge(g:Stage, b:Clock) {
     if (i === 0 && j === 0) continue;
     const [x, y, d] = node(i, j);
     if (d < 0) continue;
-    const v = vis(x, y)*(1-masked(x, y));
+    const v = vis(x, y)*(1-maskedPt(x, y));
     if (v <= .005) continue;
     const r = Math.min(8.5, 34/d)+1.8;
     const isFail = FAIL.some(([fi, fj]) => fi === i && fj === j);
@@ -234,23 +263,19 @@ export function clusterBridge(g:Stage, b:Clock) {
   }
 
   // Hero MSA2 kernel tile at origin: crisp flat matte cyan with white border (zero glow!).
-  const corners = ([[-.18, -.18], [.18, -.18], [.18, .18], [-.18, .18]] as const).map(([x, y]) => P2([x, y, .001]));
-  const pts = corners.map(([x, y]) => [x, y] as XY);
-  const sz = Math.hypot(pts[1][0]-pts[0][0], pts[1][1]-pts[0][1]);
   g.poly(pts, {fill:P.cyan, line:P.white, st:1.8, a:1, fillAlpha:.9});
-  const [cx, cy] = node(0, 0), inside = clamp((sz-150)/80);
-  ink(g, 'MSA2 Kernel', cx, cy-34, 34, inside*clamp(f/14), P.bg, 'center', 'anchor', 700);
-  tex(g, '8.00\\times', cx, cy+26, 48, {a:inside*clamp(f/14), color:P.bg});
-  ink(g, 'MSA2 · 8.00×', cx, tagY, 22, tagA, P.gold);
+  ink(g, 'MSA2 Kernel', ox, oy-34, 34, inside, P.bg, 'center', 'anchor', 700);
+  tex(g, '8.00\\times', ox, oy+26, 48, {a:inside, color:P.bg});
+  ink(g, 'MSA2 (8.00×)', ox, tagY, 22, tagA, P.gold);
 
   // Floating concept text at top (causal cluster transition — ZERO "Act 5" or chapter announcement!).
   const topA = on(b, 'thousands', 40)*off(b, 'scheduling', 36);
-  ink(g, '2.74T Multimodal MoE · 千卡集群', 960, 88, 34, topA, P.white);
-  ink(g, '1M Context · 百万上下文联合训练', 960, 134, 22, topA, P.gloss);
+  ink(g, '2.74T Multimodal MoE', 960, 88, 34, topA, P.white);
+  ink(g, '百万上下文联合训练', 960, 134, 22, topA, P.gloss);
 
   const resA = on(b, 'scheduling', 36);
-  ink(g, 'Co-Designed Distributed Training · 分布式训练协同', 960, 88, 34, resA, P.white);
-  ink(g, 'Scheduling & Automated Fault Tolerance · 编排与自动容错', 960, 134, 22, resA, P.gold);
+  ink(g, 'Co-Designed Distributed Training', 960, 88, 34, resA, P.white);
+  ink(g, '分布式编排与自动容错', 960, 134, 22, resA, P.gold);
 
   // Crisp margin callouts with thin leader hairlines (zero glow).
   const callout = (s:string, lx:number, ly:number, sx:number, sy:number, p:Vec3, al:number, color:string) => {
@@ -261,21 +286,21 @@ export function clusterBridge(g:Stage, b:Clock) {
     g.dot(sx, sy, 3, color, al);
     g.dot(tx, ty, 4.5, color, al);
   };
-  callout('ViT Skew · 视觉偏斜', 290, 294, 290, 316, [-4.25, 1.75, 0], vit, P.orange);
-  callout('Node Failures · 硬件故障', 1600, 286, 1440, 296, [5, 1.5, 0], failA*(1-fixed), P.coral);
-  callout('MoE Hotspots · 热门专家', 1650, 696, 1500, 684, [3.25, -2.25, 0], moe, P.coral);
-  callout('CP Comm Stalls · 通信阻塞', 560, 810, 560, 790, [-1.5, -2.5, 0], cp, P.magenta);
+  callout('ViT Skew', 290, 294, 290, 316, [-4.25, 1.75, 0], vit, P.orange);
+  callout('Node Failures', 1600, 286, 1440, 296, [5, 1.5, 0], failA*(1-fixed), P.coral);
+  callout('MoE Hotspots', 1650, 696, 1500, 684, [3.25, -2.25, 0], moe, P.coral);
+  callout('CP Comm Stalls', 560, 810, 560, 790, [-1.5, -2.5, 0], cp, P.magenta);
 
   // Global synchronization barrier plane cutting cleanly across the lattice.
   if (bar > .005) {
     const q = ([[-6.3, -1.5, 0], [6.3, -1.5, 0], [6.3, -1.5, .9], [-6.3, -1.5, .9]] as const)
       .map(p => { const [x, y] = P2(p as Vec3); return [x, y] as XY; });
     g.poly(q, {fill:P.gold, line:P.gold, st:1.8, a:bar, fillAlpha:.12});
-    ink(g, 'Global Barrier · 全局同步屏障', barX, barY, 24, bar, P.gold, 'left');
+    ink(g, 'Global Barrier', barX, barY, 24, bar, P.gold, 'left');
   }
 
   // Bottom cluster stability pillars floating cleanly on black.
-  ink(g, 'Distributed Scheduling · 分布式编排', 400, 838, 24, on(b, 'scheduling', 30), P.cyan);
-  ink(g, 'High Utilization · 高利用率', 960, 838, 24, on(b, 'utilization', 30), P.green);
-  ink(g, 'Auto Fault Tolerance · 自动容错', 1520, 838, 24, on(b, 'fault', 30), P.lightCyan);
+  ink(g, '分布式编排', 400, 838, 24, on(b, 'scheduling', 30), P.cyan);
+  ink(g, '高利用率', 960, 838, 24, on(b, 'utilization', 30), P.green);
+  ink(g, '自动容错', 1520, 838, 24, on(b, 'fault', 30), P.lightCyan);
 }

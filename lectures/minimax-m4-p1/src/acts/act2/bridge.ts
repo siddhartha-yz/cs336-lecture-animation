@@ -1,7 +1,7 @@
 // Act 2.11–2.12: 2-layer indexer lookahead (Eq 6) and organic visual widening from MSA2 to full-model architecture.
 import {
   Clock, Stage, P, arc, at, bez, braceH, check, clamp, col, dimTo, hPath, ink, matteBox,
-  matteRing, mix, on, ramp, stream, tex, vBk, vXp, type XY,
+  matteRing, mix, on, ramp, stream, surroundingRect, tex, texW, vBk, vXp, type XY,
 } from './kit';
 
 // ── 2.11 · Eq 6: Two-Layer Indexer Lookahead (m = 2) ────────────────────────
@@ -10,13 +10,17 @@ export function lookahead(g:Stage, b:Clock) {
 
   // Top centered floating Eq 6 directly on pure black (NO slide header!).
   const eqA = Math.max(base*.85, on(b, 'eq6', 20));
+  const eq6Raw = `x^{I}_{n} = \\operatorname{RMSNorm}_{n}\\!\\left(x'_{n-2}\\right), \\quad n \\ge 2 \\;\\;(m = 2)`;
+  const m2W = texW(`(m = 2)`, 36);
+  const eq6W = texW(eq6Raw, 36);
   tex(g, `x^{I}_{n} = \\operatorname{RMSNorm}_{n}\\!\\left(${vXp}\\right), \\quad n \\ge 2 \\;\\;(${col(P.gold, 'm = 2')})`,
     960, 84, 36, {a:eqA, write:Math.max(clamp(f/45), on(b, 'eq6', 54))});
+  surroundingRect(g, [960+eq6W/2-m2W-8, 56, m2W+16, 56], P.gold, on(b, 'l2', 30)*.82, 1.5);
   ink(g, 'Eq 6', 1760, 84, 18, .40*eqA, P.gloss, 'right', 'source');
-  ink(g, 'Layers 0, 1: Direct Input · 前两层直接索引', 960, 138, 20, on(b, 'layers01', 30), P.gloss);
+  ink(g, '前两层直接索引 (Layers 0, 1)', 960, 138, 20, on(b, 'layers01', 30), P.gloss);
 
   // Horizontal 3-layer matte timeline: Layer n-2 → Layer n-1 → Layer n.
-  const PY = 388, PH = 72;
+  const PY = 388, PH = 72, MIDY = PY+PH/2;
   const blocks = [
     {x:126, w:204, name:'Attn', sub:'n-2', fill:P.blue, isWin:false},
     {x:428, w:232, name:'MoE', sub:'n-2', fill:P.orange, isWin:true},
@@ -26,20 +30,26 @@ export function lookahead(g:Stage, b:Clock) {
     {x:1562, w:204, name:'MoE', sub:'n', fill:P.orange, isWin:false},
   ];
   const winA = on(b, 'window', 36);
-  const laySpot = (idx:number) => idx === 4 ? 1 : (blocks[idx].isWin ? mix(.82, 1, winA) : dimTo(1-winA*.65, .36));
+  const laySpot = (idx:number) => idx === 4 ? 1 : (blocks[idx].isWin ? mix(.82, 1, winA) : dimTo(1-winA*.65, .32));
 
   // Quiet layer group labels above timeline.
   ink(g, 'Layer n − 2', 228, 352, 20, base*.8, P.gloss);
   ink(g, 'Layer n − 1', 926, 352, 20, base*.8, P.gloss);
   ink(g, 'Layer n', 1532, 352, 22, base, P.green);
 
-  // Residual spine hairline.
-  g.line([112, PY+PH/2, 1784, PY+PH/2], P.axis, 1.8, base*.75, false, true);
+  // Broken residual spine segments strictly in the gaps between blocks (ZERO line crossing any label!).
+  g.line([92, MIDY, 122, MIDY], P.axis, 1.8, base*.75, true, true);
+  for (let i = 0; i < blocks.length-1; i++) {
+    const x0 = blocks[i].x+blocks[i].w+2, x1 = blocks[i+1].x-2;
+    g.line([x0, MIDY, x1, MIDY], P.axis, 1.8, base*.75, x1-x0 >= 40, true);
+  }
+  g.line([1768, MIDY, 1800, MIDY], P.axis, 1.8, base*.75, true, true);
   blocks.forEach((bl, idx) => {
     const a = base*laySpot(idx);
     matteBox(g, [bl.x, PY, bl.w, PH], bl.fill, a, {fillAlpha:.86, edge:P.white, st:1.4, main:true});
-    tex(g, `\\text{${bl.name}}_{${bl.sub}}`, bl.x+bl.w/2, PY+PH/2, 26, {a, color:P.bg});
+    tex(g, `\\text{${bl.name}}_{${bl.sub}}`, bl.x+bl.w/2, MIDY, 26, {a, color:P.bg});
   });
+  surroundingRect(g, [1290, PY-8, 248, PH+16], P.green, on(b, 'prefetch', 32)*.88, 1.6);
 
   // Crisp matte Pre-MoE tap point x'_{n-2} right between Attn_{n-2} and MoE_{n-2}!
   const tapX = 378, tapY = PY+PH/2;
@@ -87,18 +97,18 @@ export function lookahead(g:Stage, b:Clock) {
   const WX0 = 428, WX1 = 1160, WW = WX1-WX0;
   if (winA > .005) {
     braceH(g, WX0, WX1, 476, 1, P.gold, winA, 20);
-    ink(g, 'Scheduling Window = 2 MoE + 1 Attn · 宽裕重叠调度窗', (WX0+WX1)/2, 526, 24,
+    ink(g, '宽裕重叠调度窗 (2 MoE + 1 Attn)', (WX0+WX1)/2, 526, 24,
       Math.max(winA, on(b, 'twomoe', 30)), P.gold);
 
     // Parallel overlapped matte bar 1: Indexing + EP Comm.
     const ovA = on(b, 'overlap', 36);
     matteBox(g, [WX0, 578, WW, 46], P.purple, ovA, {fillAlpha:.82, edge:P.white, st:1.3, main:true});
-    ink(g, 'Indexer + EP Comm Overlap · 索引与专家通信重叠', (WX0+WX1)/2, 601, 22, ovA, P.white, 'center', 'anchor', 700);
+    ink(g, '索引与专家通信重叠 (Indexer + EP Comm)', (WX0+WX1)/2, 601, 22, ovA, P.white, 'center', 'anchor', 700);
 
     // Parallel overlapped matte bar 2: Async KV Prefetch (Host DRAM / NVMe SSD).
     const preA = on(b, 'async', 36);
     matteBox(g, [WX0, 654, WW, 50], P.green, preA, {fillAlpha:.86, edge:P.white, st:1.4, main:true});
-    ink(g, 'Async KV Prefetch (Host DRAM / SSD) · 异步预取', (WX0+WX1)/2, 679, 22, preA, P.bg, 'center', 'anchor', 700);
+    ink(g, '异步 KV 预取 (Host DRAM / SSD)', (WX0+WX1)/2, 679, 22, preA, P.bg, 'center', 'anchor', 700);
 
     // Clean delivery arc arriving BEFORE Attn_n starts!
     const delA = on(b, 'prefetch', 36);
@@ -115,7 +125,7 @@ export function lookahead(g:Stage, b:Clock) {
   }
 
   // Concise bottom line directly on pure black.
-  ink(g, 'Welds Sparse Attention to Storage · 算法与存储层协同', 960, 816, 22, on(b, 'kv', 28), P.gloss);
+  ink(g, '算法与存储层协同', 960, 816, 22, on(b, 'kv', 28), P.gloss);
 }
 
 // ── 2.12 · Organic Evolution from MSA2 Core to Full-Model Architecture ──────
@@ -140,8 +150,8 @@ export function multimodal(g:Stage, b:Clock) {
 
   const builtA = on(b, 'built', 36);
   const sats = [
-    {ang:-Math.PI*.75, cue:'shared', next:'blocks16', color:P.cyan, title:'Shared-KV · 4×', sub:'192-D Value', isTex:false},
-    {ang:-Math.PI*.25, cue:'blocks16', next:'comp', color:P.purple, title:'Fine Blocks · 8×', sub:'16-Token Sparse', isTex:true},
+    {ang:-Math.PI*.75, cue:'shared', next:'blocks16', color:P.cyan, title:'Shared-KV (4×)', sub:'192-D Value', isTex:false},
+    {ang:-Math.PI*.25, cue:'blocks16', next:'comp', color:P.purple, title:'Fine Blocks (8×)', sub:'16-Token Sparse', isTex:true},
     {ang:Math.PI*.25, cue:'comp', next:'look', color:P.lightCyan, title:'4× Indexer', sub:'Zero exp()', isTex:false},
     {ang:Math.PI*.75, cue:'look', next:'built', color:P.gold, title:'m = 2 Lookahead', sub:'Off Critical Path', isTex:false},
   ];
@@ -151,8 +161,8 @@ export function multimodal(g:Stage, b:Clock) {
     const ux = dx/len, uy = dy/len;
     const lit = on(b, st.cue, 36);
     const nextOff = st.next === 'built' ? 0 : on(b, st.next, 36);
-    const active = lit*(1-nextOff*.62)+builtA*.62*lit;
-    const sa = Math.max(base*.28, dimTo(active, .28)*Math.max(base*.5, lit));
+    const active = lit*(1-nextOff*.66)+builtA*.66*lit;
+    const sa = Math.max(base*.24, dimTo(active, .24)*Math.max(base*.5, lit));
     const t = ramp(f, at(b, st.cue), 56);
 
     g.line([cx+R_CORE*ux, cy+R_CORE*uy, sx-(R_SAT+12)*ux, sy-(R_SAT+12)*uy], st.color, 1.8, sa*.8);
@@ -167,21 +177,30 @@ export function multimodal(g:Stage, b:Clock) {
     ink(g, st.sub, sx, ly+(st.ang < 0 ? -30 : 30), 20, sa*(1-widen*.35), P.gloss);
   });
 
-  // Right: Organic widening into 4 iconic matte architectural primitives.
+  // Right: Organic widening into 4 iconic matte architectural primitives with spotlight dimming!
   if (widen <= .005) return;
   const targets = [
-    {cue:'vision', y:214, color:P.green, en:'Native Multimodal Vision', zh:'原生视觉时空压缩'},
-    {cue:'muon', y:376, color:P.purple, en:'10-Step Muon Orthogonalization', zh:'自研 10 步 Muon 优化器'},
-    {cue:'routing', y:538, color:P.orange, en:'Block-Wise Visual Routing', zh:'块级视觉路由与负载均衡'},
-    {cue:'fp4', y:700, color:P.gold, en:'Unified FP4 QAT (1M Context)', zh:'1M 阶段全链路 FP4 训练'},
+    {cue:'vision', next:'muon', y:214, color:P.green, en:'Native Multimodal Vision', zh:'原生视觉时空压缩'},
+    {cue:'muon', next:'routing', y:376, color:P.purple, en:'10-Step Muon Orthogonalization', zh:'自研 10 步 Muon 优化器'},
+    {cue:'routing', next:'fp4', y:538, color:P.orange, en:'Block-Wise Visual Routing', zh:'块级视觉路由与负载均衡'},
+    {cue:'fp4', next:'training', y:700, color:P.gold, en:'Unified FP4 QAT (1M Context)', zh:'1M 阶段全链路 FP4 训练'},
   ];
   const GX = 1096; // Iconic matte glyph center-left X
   const LX = 1216; // Clean bilingual label X
+  const allOn = on(b, 'training', 36);
+  // Smooth gliding 1.5px Manim spotlight bar tracking each active pillar before `training` unifies all 4!
+  const v0 = on(b, 'vision', 34), v1 = on(b, 'muon', 36), v2 = on(b, 'routing', 36), v3 = on(b, 'fp4', 36);
+  if (v0 > .005 && allOn < .99) {
+    const gy = mix(mix(mix(214, 376, v1), 538, v2), 700, v3);
+    surroundingRect(g, [GX-22, gy-54, 676, 108], P.gold, v0*(1-allOn)*.72, 1.5);
+  }
 
   targets.forEach((tg, i) => {
-    const a = on(b, tg.cue, 36);
+    const lit = on(b, tg.cue, 36);
     const t = ramp(f, at(b, tg.cue), 50);
-    if (a <= .005) return;
+    if (lit <= .005) return;
+    const nextOff = tg.next === 'training' ? 0 : on(b, tg.next, 36);
+    const a = lit*dimTo(1-nextOff*.64+allOn*.64, .32);
     const x0 = cx+R_ORBX+66;
     const y0 = cy+(-1.5+i)*26;
 

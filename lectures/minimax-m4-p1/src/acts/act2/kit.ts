@@ -150,6 +150,16 @@ export function surroundingRect(g:Stage, [x, y, w, h]:Bounds, color:Ink, a:numbe
   if (a <= .002) return;
   g.rect([x, y, w, h], color, st, clamp(a), main);
 }
+/** Smoothly gliding 1.5px Manim SurroundingRectangle interpolating across boxes. */
+export function glideRect(g:Stage, b0:Bounds, b1:Bounds, t:number, color:Ink, a:number, st=1.6, main=false) {
+  const u = clamp(t);
+  surroundingRect(g, [
+    mix(b0[0], b1[0], u),
+    mix(b0[1], b1[1], u),
+    mix(b0[2], b1[2], u),
+    mix(b0[3], b1[3], u),
+  ], color, a, st, main);
+}
 /** Flat matte segmented token/block strip with smooth dual-layer spotlight cross-fading. */
 export function matteStrip(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
     {baseFill=P.blue as Ink, hiFill=P.gold as Ink, baseAlpha=.24, hiAlpha=.90,

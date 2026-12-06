@@ -22,7 +22,7 @@ export const fabric:Draw = (g, b) => {
 
   // Quiet top concept floating directly on pure black (no slide title bar or pill).
   const topA = Math.max(intro*.45, on(b, 'opening', 28));
-  ink(g, 'Zhenwu M890  ·  Ascend 950DT', 960, 96, 36, topA, P.white);
+  ink(g, 'Zhenwu M890  &  Ascend 950DT', 960, 96, 36, topA, P.white);
   ink(g, '§3.3.1', 1760, 82, 18, .40*on(b, 'section', 24), P.gloss, 'right', 'source');
 
   // Spotlight envelope: upper fabric stays vivid early, dims gently when the 3 optimizations enter.
@@ -62,7 +62,8 @@ export const fabric:Draw = (g, b) => {
       stream(g, f, at(b, 'link')+i*8, p, 42, 3, P.cyan, linkA, 4.8);
     }
   });
-  ink(g, 'Ultra-Fast Inter-Device Fabric · 卡间通信极快', 960, LY-28, 22, linkOn*fabricDim, P.lightCyan);
+  ink(g, 'Ultra-Fast Inter-Device Fabric', 960, LY-46, 22, linkOn*fabricDim, P.lightCyan);
+  ink(g, '卡间通信极快', 960, LY-16, 20, linkOn*fabricDim*.85, P.gloss);
 
   // Compute vs Memory BW balance lever below the interconnect bridge.
   const balA = Math.max(compOn, memOn)*fabricDim;
@@ -80,15 +81,15 @@ export const fabric:Draw = (g, b) => {
     ink(g, 'Compute', lp[0], lp[1]-52, 20, compOn*fabricDim, P.cyan);
     matte(g, [rp[0]-42, rp[1]-34, 84, 30], P.green, memOn*fabricDim, {fillAlpha:.82, main:true});
     ink(g, 'Memory BW', rp[0], rp[1]-52, 20, memOn*fabricDim, P.green);
-    ink(g, 'Tightly Balanced · 算力与带宽咬合极紧', cx, cy+62, 22, balOn*fabricDim, P.gold);
+    ink(g, '算力与带宽咬合极紧', cx, cy+62, 22, balOn*fabricDim, P.gold);
   }
 
   // Three floating critical-path optimizations below (NO dashboard cards — crisp matte markers + hairlines).
   if (threeOn > .005) {
     const items = [
       {x:390, en:'Speculative Softmax', zh:'投机在线 Softmax', sub:'~10% MSA2 Speedup', color:P.green, t:softOn, next:idxOn},
-      {x:960, en:'Standalone Indexer', zh:'独立两层前瞻索引器', sub:'-10% Latency · <2% Cost', color:P.purple, t:idxOn, next:tpOn},
-      {x:1530, en:'Fused TP QK / O GEMM', zh:'融合张量并行矩阵乘', sub:'-8% Latency · 0 HBM Trip', color:P.cyan, t:tpOn, next:0},
+      {x:960, en:'Standalone Indexer', zh:'独立两层前瞻索引器', sub:'-10% Latency (<2% Cost)', color:P.purple, t:idxOn, next:tpOn},
+      {x:1530, en:'Fused TP QK / O GEMM', zh:'融合张量并行矩阵乘', sub:'-8% Latency (0 HBM Trip)', color:P.cyan, t:tpOn, next:0},
     ];
     const rowY = 668;
     // Quiet horizontal baseline spine.
@@ -96,10 +97,14 @@ export const fabric:Draw = (g, b) => {
     items.forEach((it, idx) => {
       // Spotlight each one as named, then bring all three up evenly near scene end.
       const settle = on(b, 'tp', 60);
-      const focus = Math.max(it.t*(1-it.next*.65), settle);
-      const a = threeOn*dimTo(focus, .26);
-      // Matte index square (pure data indicator, not a boxed card).
+      const activeOnly = it.t*(1-it.next);
+      const focus = Math.max(it.t*(1-it.next*.72), settle);
+      const a = threeOn*dimTo(focus, .24);
+      // Matte index square (pure data indicator, not a boxed card) + gliding 1.5px gold spotlight frame.
       matte(g, [it.x-22, rowY-64, 44, 44], it.color, a, {fillAlpha:.85, main:true});
+      if (activeOnly > .05) {
+        surround(g, [it.x-28, rowY-70, 56, 56], P.gold, activeOnly*(1-settle*.65), {st:1.5});
+      }
       mono(g, String(idx+1), it.x, rowY-42, 24, a, P.bg);
       ink(g, it.en, it.x, rowY+14, 24, a, P.white, 'center', 'anchor', 700);
       ink(g, it.zh, it.x, rowY+48, 20, a*.85, P.gloss);
@@ -132,8 +137,7 @@ export const softmax:Draw = (g, b) => {
   const eqLatex = `\\operatorname{softmax}(${vS}, V) = \\frac{\\sum_{j} \\exp(${vSj} - ${vM})\\, V_{j}}{\\sum_{j} \\exp(${vSj} - ${vM})}`;
   tex(g, eqLatex, 960, 114, 42, {a:1, write:invOn});
   if (denomOn > .005) {
-    // Crisp Manim SurroundingRectangle lightly framing the shared reference m.
-    ink(g, 'Same reference m in numerator & denominator · 分子分母同享参考值 m', 960, 186, 21, denomOn, P.gold);
+    ink(g, '分子分母同享参考值 m', 960, 186, 21, denomOn, P.gold);
   }
 
   // Hero apparatus: Descending Top-128 matte score bars (16 representative bars).
@@ -142,7 +146,7 @@ export const softmax:Draw = (g, b) => {
   const baseA = Math.max(intro*.4, scoresOn);
   axes(g, OX, OY, PW, PH, baseA, {gridLines:4});
   ink(g, 'Score S', OX-18, OY-PH-24, 22, baseA, P.cyan, 'left');
-  ink(g, 'Selected Top-128 KV Blocks · 按索引降序排放的 KV 块', OX+PW/2, OY+46, 22, Math.max(baseA*.5, topOn), P.gloss);
+  ink(g, 'Selected Top-128 KV Blocks (按索引降序)', OX+PW/2, OY+46, 22, Math.max(baseA*.5, topOn), P.gloss);
 
   // Representative unsorted vs descending heights (Block 1 holds true running max m!).
   const descH = [.90, .80, .74, .69, .64, .58, .54, .49, .45, .41, .38, .35, .32, .29, .26, .23];
@@ -175,6 +179,9 @@ export const softmax:Draw = (g, b) => {
     if (isFirst) {
       matte(g, [bx, by, barW, bh], P.cyan, a*(1-maxOn), {fillAlpha:.84, main:true});
       matte(g, [bx, by, barW, bh], P.gold, a*maxOn, {fillAlpha:.88, main:true});
+      if (firstOn > .05) {
+        surround(g, [bx-4, by-4, barW+8, bh+8], P.gold, Math.max(firstOn*(1-expOn*.6), maxOn*.65), {st:1.5});
+      }
     } else if (i === 11 && violEnv > .005) {
       matte(g, [bx, by, barW, bh], P.blue, a*(1-violEnv), {fillAlpha:.78, main:true});
       matte(g, [bx, by, barW, bh], P.coral, a*violEnv, {fillAlpha:.88, main:true});
@@ -208,16 +215,16 @@ export const softmax:Draw = (g, b) => {
     const xStart = OX+16+barStep+barW/2;
     const xEnd = OX+16+15*barStep+barW/2;
     const arcY = mY-52;
-    g.bezier([xStart, mY-10], [mix(xStart, xEnd, .25), arcY-46], [mix(xStart, xEnd, .75), arcY-46],
+    g.bezier([xStart, mY-10], [mix(xStart, xEnd, .25), arcY-52], [mix(xStart, xEnd, .75), arcY-52],
       [xEnd, mY-10], P.green, {st:3, a:skipOn, t:skipOn, arrow:true, main:true});
     const skipMid = (xStart+xEnd)/2;
-    tex(g, `${vP} = \\exp(${vS} - ${vM})`, skipMid, arcY-46, 26, {a:expOn*skipOn});
-    // Crossed-out skipped ops cleanly floating without boxes.
-    const opsY = mY+42;
-    ink(g, 'Max Reduction', skipMid-130, opsY, 20, rescaleOn*.7, P.gloss);
-    g.line([skipMid-206, opsY, skipMid-54, opsY], P.coral, 2, rescaleOn);
-    ink(g, 'Output Rescaling', skipMid+135, opsY, 20, rescaleOn*.7, P.gloss);
-    g.line([skipMid+48, opsY, skipMid+222, opsY], P.coral, 2, rescaleOn);
+    tex(g, `${vP} = \\exp(${vS} - ${vM})`, skipMid, arcY-54, 26, {a:expOn*skipOn});
+    // Crossed-out skipped ops cleanly floating INSIDE the open arch above mY (zero vertical line crossings!).
+    const opsY = mY-34;
+    ink(g, 'Max Reduction', skipMid-185, opsY, 20, rescaleOn*.78, P.gloss);
+    g.line([skipMid-256, opsY, skipMid-114, opsY], P.coral, 2, rescaleOn);
+    ink(g, 'Output Rescaling', skipMid+75, opsY, 20, rescaleOn*.78, P.gloss);
+    g.line([skipMid-8, opsY, skipMid+158, opsY], P.coral, 2, rescaleOn);
   }
 
   // Right-side rare-violation exact fallback indicator (floating cleanly on black, zero box).
@@ -247,7 +254,8 @@ export const softmax:Draw = (g, b) => {
     matte(g, [sx, sy+38, specW, 24], P.green, speedOn, {fillAlpha:.86, main:true});
     // Bracket showing ~10% saved time.
     braceH(g, sx+fastW, sx+fullW, sy+68, 1, P.gold, pctOn);
-    ink(g, '~10% Faster · MSA2 提速约 10%', sx+fullW+24, sy+50, 24, Math.max(speedOn*.5, pctOn), P.gold, 'left', 'anchor', 700);
+    ink(g, '~10% Faster', sx+fullW+24, sy+34, 24, Math.max(speedOn*.5, pctOn), P.gold, 'left', 'anchor', 700);
+    ink(g, 'MSA2 提速约 10%', sx+fullW+24, sy+66, 20, Math.max(speedOn*.5, pctOn)*.9, P.gloss, 'left');
   }
 };
 
@@ -283,25 +291,32 @@ export const gemm:Draw = (g, b) => {
 
   ink(g, 'Main Device', UX-24, UY1+BH/2, 22, uA, P.white, 'right');
   ink(g, 'Standalone', UX-24, UY2+BH/2, 22, uA*Math.max(.22, standT), P.purple, 'right');
-  g.line([UX, UY1+BH+14, 1660, UY1+BH+14], P.axis, 1, .30*uA);
-  g.line([UX, UY2+BH+14, 1660, UY2+BH+14], P.axis, 1, .28*uA*Math.max(.25, standT));
-
-  // Tiny Comm sliver shrinks because supernode interconnect is already ultra-fast.
+  // Quiet horizontal track dividers broken cleanly around sliding Indexer block so no line ever slices text!
+  const divY1 = UY1+BH+18;
   const commW = mix(150, 62, fastOn);
   const idxW = 240, mainW = 740;
+  const idxX = mix(UX+commW+6, UX+4, standT);
+  const idxY = mix(UY1, UY2, standT);
+  if (idxY < divY1 && idxY+BH > divY1) {
+    if (idxX-10 > UX) g.line([UX, divY1, idxX-10, divY1], P.axis, 1, .28*uA);
+    g.line([idxX+idxW+10, divY1, 1660, divY1], P.axis, 1, .28*uA);
+  } else {
+    g.line([UX, divY1, 1660, divY1], P.axis, 1, .28*uA);
+  }
+  g.line([UX, UY2+BH+14, 1660, UY2+BH+14], P.axis, 1, .26*uA*Math.max(.25, standT));
+
+  // Tiny Comm sliver shrinks because supernode interconnect is already ultra-fast.
   matte(g, [UX, UY1, commW, BH], P.orange, uA, {fillAlpha:.82, main:true});
   ink(g, 'Comm', UX+commW/2, UY1+BH/2, 20, uA, P.bg);
 
   // Indexer block physically slides from serialized on Main Device down to parallel Standalone Device!
-  const idxX = mix(UX+commW+6, UX+4, standT);
-  const idxY = mix(UY1, UY2, standT);
   matte(g, [idxX, idxY, idxW, BH], P.purple, Math.max(uA*.6, lookOn*topFocus), {fillAlpha:.86, main:true});
   ink(g, '2-Layer Indexer', idxX+idxW/2, idxY+BH/2, 20, Math.max(uA*.6, lookOn*topFocus), P.white);
 
   // Main Attention + MoE block slides smoothly LEFT once Indexer moves off the critical path!
   const mainX = mix(UX+commW+idxW+12, UX+commW+6, standT);
   matte(g, [mainX, UY1, mainW, BH], P.lightCyan, uA, {fillAlpha:.82, main:true});
-  ink(g, 'Attn + MoE Critical Path · 主干计算', mainX+mainW/2, UY1+BH/2, 22, uA, P.bg);
+  ink(g, 'Attn + MoE Critical Path', mainX+mainW/2, UY1+BH/2, 22, uA, P.bg);
 
   // Saved latency gap measured by crisp curly brace!
   if (latOn > .005) {
@@ -319,7 +334,7 @@ export const gemm:Draw = (g, b) => {
   // ── LOWER TRACK: Fused TP QK/O GEMM (Zero HBM Round Trips, -8% Latency) ──
   if (botFocus > .005) {
     const LX = 230, LY = 486, H = 68, hbmY = 742;
-    ink(g, 'Small-Batch TP Decode · 小批张量并行解码', 960, 434, 24, botFocus, P.white);
+    ink(g, 'Small-Batch TP Decode (小批张量并行解码)', 960, 434, 24, botFocus, P.white);
 
     // Thin HBM memory rail at bottom.
     g.line([LX, hbmY, 1690, hbmY], P.axis, 2, .75*botFocus, false, true);
@@ -340,44 +355,50 @@ export const gemm:Draw = (g, b) => {
       {label:'KV Write', w:114, color:P.green, t:Math.max(botFocus*.5, kvOn)},
     ];
     const gapB = mix(34, 0, qkFuse);
+    const qkTripA = botFocus*clamp(1-qkFuse*2.4);
+    const qkLblA = botFocus*clamp((qkFuse-.58)/.34);
     let cx = LX+dpW+28;
     const qkStartX = cx;
     parts.forEach((p, idx) => {
       matte(g, [cx, LY, p.w, H], p.color, p.t*botFocus, {fillAlpha:.84, line:P.white, st:1.25, main:true});
       ink(g, p.label, cx+p.w/2, LY+H/2, 20, p.t*botFocus, p.color === P.gold || p.color === P.lightCyan ? P.bg : P.white);
-      // Unfused coral HBM round-trip arrows between blocks — smoothly vanish as qkFuse → 1!
-      if (idx < parts.length-1 && qkFuse < .99) {
+      // Unfused coral HBM round-trip arrows finish fading cleanly BEFORE the fused label enters!
+      if (idx < parts.length-1 && qkTripA > .005) {
         const ax = cx+p.w+gapB/2;
-        const tripA = botFocus*(1-qkFuse);
-        g.line([ax-5, LY+H+6, ax-5, hbmY-8], P.coral, 1.8, tripA, true);
-        g.line([ax+5, hbmY-8, ax+5, LY+H+6], P.coral, 1.8, tripA, true);
+        g.line([ax-5, LY+H+6, ax-5, hbmY-8], P.coral, 1.8, qkTripA, true);
+        g.line([ax+5, hbmY-8, ax+5, LY+H+6], P.coral, 1.8, qkTripA, true);
       }
       cx += p.w+gapB;
     });
     const qkEndX = cx-gapB;
     if (qkFuse > .05) {
-      surround(g, [qkStartX-4, LY-4, qkEndX-qkStartX+8, H+8], P.cyan, qkFuse*botFocus, {st:2});
-      ink(g, 'Fused QK Kernel · 零中间访存', (qkStartX+qkEndX)/2, LY+H+34, 20, qkFuse*botFocus, P.cyan);
+      surround(g, [qkStartX-4, LY-4, qkEndX-qkStartX+8, H+8], P.cyan, qkFuse*botFocus, {st:1.8});
+    }
+    if (qkLblA > .005) {
+      ink(g, 'Fused QK Kernel (零中间访存)', (qkStartX+qkEndX)/2, LY+H+34, 20, qkLblA, P.cyan);
     }
 
     // Stage C: O GEMM + Reduce-Scatter welding together!
     const oGap = mix(38, 0, outFuse);
+    const oTripA = botFocus*clamp(1-outFuse*2.4);
+    const oLblA = botFocus*clamp((outFuse-.58)/.34);
     const oX = mix(1270, qkEndX+42, qkFuse);
     const oW = 148, rsW = 180;
     matte(g, [oX, LY, oW, H], P.purple, botFocus, {fillAlpha:.84, main:true});
     ink(g, 'O GEMM', oX+oW/2, LY+H/2, 20, botFocus, P.white);
-    if (outFuse < .99) {
+    if (oTripA > .005) {
       const ax = oX+oW+oGap/2;
-      const tripA = botFocus*(1-outFuse);
-      g.line([ax-5, LY+H+6, ax-5, hbmY-8], P.coral, 1.8, tripA, true);
-      g.line([ax+5, hbmY-8, ax+5, LY+H+6], P.coral, 1.8, tripA, true);
+      g.line([ax-5, LY+H+6, ax-5, hbmY-8], P.coral, 1.8, oTripA, true);
+      g.line([ax+5, hbmY-8, ax+5, LY+H+6], P.coral, 1.8, oTripA, true);
     }
     const rsX = oX+oW+oGap;
     matte(g, [rsX, LY, rsW, H], P.orange, botFocus, {fillAlpha:.84, main:true});
     ink(g, 'Reduce-Scatter', rsX+rsW/2, LY+H/2, 20, botFocus, P.bg);
     if (outFuse > .05) {
-      surround(g, [oX-4, LY-4, oW+oGap+rsW+8, H+8], P.purple, outFuse*botFocus, {st:2});
-      ink(g, 'Fused O + RS', oX+(oW+oGap+rsW)/2, LY+H+34, 20, outFuse*botFocus, P.purple);
+      surround(g, [oX-4, LY-4, oW+oGap+rsW+8, H+8], P.purple, outFuse*botFocus, {st:1.8});
+    }
+    if (oLblA > .005) {
+      ink(g, 'Fused O + RS', oX+(oW+oGap+rsW)/2, LY+H+34, 20, oLblA, P.purple);
     }
 
     // Final saved latency brace & HBM zero-trip confirmation.
@@ -389,8 +410,8 @@ export const gemm:Draw = (g, b) => {
         braceH(g, fusedEnd, unfusedEnd, LY-14, -1, P.green, gainOn*botFocus);
         ink(g, '-8% Latency', (fusedEnd+unfusedEnd)/2, LY-42, 24, gainOn*botFocus, P.green, 'center', 'anchor', 700);
       }
-      check(g, 770, hbmY+44, 15, P.green, gainOn*botFocus);
-      ink(g, 'Zero HBM Round Trips · 消除 HBM 往返再降 ~8%', 980, hbmY+44, 24, gainOn*botFocus, P.green);
+      check(g, 748, hbmY+44, 15, P.green, gainOn*botFocus);
+      ink(g, 'Zero HBM Round Trips (消除 HBM 往返再降 ~8%)', 980, hbmY+44, 24, gainOn*botFocus, P.green);
     }
   }
 };
