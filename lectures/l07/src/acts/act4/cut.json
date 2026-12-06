@@ -1,0 +1,1790 @@
+{
+  "lecture": 7,
+  "title": "跨卡通信与并行原语：从 NCCL 到 DDP、FSDP 与流水线",
+  "act": 4,
+  "fps": 60,
+  "format": "master",
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "audioTag": "l07-40m-act4",
+  "scenes": [
+    {
+      "id": "deep_mlp_testbed_and_three_sharding_axes",
+      "kind": "number",
+      "frames": 1962,
+      "title": "四层方阵实验台 · 4-Layer 1024×1024 MLP",
+      "cues": {
+        "open": 0,
+        "pytorch": 280,
+        "mlp": 732,
+        "batch": 792,
+        "dimension": 910,
+        "gelu": 1072,
+        "flops": 1202,
+        "axes": 1430,
+        "batchAxis": 1554,
+        "widthAxis": 1598,
+        "depthAxis": 1638,
+        "slice": 1743
+      },
+      "stableFrames": [
+        1050,
+        1350,
+        1880
+      ],
+      "captions": [
+        [
+          0,
+          94,
+          "进入第四幕下半场，"
+        ],
+        [
+          94,
+          219,
+          "我们要亲手用几十行裸 PyTorch "
+        ],
+        [
+          219,
+          349,
+          "写出工业界三大并行训练范式。"
+        ],
+        [
+          349,
+          490,
+          "Percy 没有一上来就"
+        ],
+        [
+          490,
+          645,
+          "堆砌繁琐的多头注意力代码，"
+        ],
+        [
+          645,
+          732,
+          "而是选了一座极简却极具代表性的"
+        ],
+        [
+          732,
+          910,
+          "四层深层多层感知机 MLP：批大小 128、"
+        ],
+        [
+          910,
+          1054,
+          "隐藏维度 1,024，"
+        ],
+        [
+          1054,
+          1140,
+          "层间夹 GELU 激活。"
+        ],
+        [
+          1140,
+          1244,
+          "别忘了在真实 Transformer 里，"
+        ],
+        [
+          1244,
+          1430,
+          "前馈网络独占近八成矩阵乘算力！"
+        ],
+        [
+          1430,
+          1598,
+          "面对数据批次、"
+        ],
+        [
+          1598,
+          1695,
+          "隐藏层宽度与网络深度这三根正交坐标轴，"
+        ],
+        [
+          1695,
+          1962,
+          "第一刀我们先顺着批次维度切下去。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "pytorch",
+          "wordFrame": 280,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mlp",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 792,
+          "kind": "number"
+        },
+        {
+          "cue": "dimension",
+          "wordFrame": 910,
+          "kind": "number"
+        },
+        {
+          "cue": "gelu",
+          "wordFrame": 1072,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flops",
+          "wordFrame": 1202,
+          "kind": "number"
+        },
+        {
+          "cue": "axes",
+          "wordFrame": 1430,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batchAxis",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "widthAxis",
+          "wordFrame": 1598,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depthAxis",
+          "wordFrame": 1638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "wordFrame": 1743,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "ddp_data_parallel_slicing_across_four_ranks",
+      "kind": "number",
+      "frames": 1836,
+      "title": "批次均分四片 · 128 / 4 = 32 Rows/GPU",
+      "cues": {
+        "open": 0,
+        "divide": 281,
+        "shape": 470,
+        "cut": 584,
+        "local": 851,
+        "rank0": 923,
+        "rank1": 1064,
+        "rank2": 1203,
+        "rank3": 1395,
+        "cuda": 1519,
+        "disk": 1589
+      },
+      "stableFrames": [
+        800,
+        1330,
+        1790
+      ],
+      "captions": [
+        [
+          0,
+          231,
+          "打开数据并行主函数，"
+        ],
+        [
+          231,
+          358,
+          "看四张显卡如何瓜分 "
+        ],
+        [
+          358,
+          584,
+          "128 条样本组成的输入矩阵。"
+        ],
+        [
+          584,
+          758,
+          "总批大小 128 除以世界大小 4，"
+        ],
+        [
+          758,
+          923,
+          "算出每张卡的局部批大小等于 32："
+        ],
+        [
+          923,
+          1064,
+          "0 号卡切走第 0 到 31 行，"
+        ],
+        [
+          1064,
+          1203,
+          "1 号卡领走第 32 到 63 行，"
+        ],
+        [
+          1203,
+          1395,
+          "2 号卡拿 64 到 95 行，"
+        ],
+        [
+          1395,
+          1519,
+          "3 号卡拿最后 32 行并搬上各自显卡。"
+        ],
+        [
+          1519,
+          1645,
+          "课堂上为演示方便先生成总表再切片，"
+        ],
+        [
+          1645,
+          1719,
+          "在工业实战中每张卡直接从磁盘"
+        ],
+        [
+          1719,
+          1836,
+          "独立流式读取自己的那一份即可。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "divide",
+          "wordFrame": 281,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shape",
+          "wordFrame": 470,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cut",
+          "wordFrame": 584,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "wordFrame": 851,
+          "kind": "number"
+        },
+        {
+          "cue": "rank0",
+          "wordFrame": 923,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank1",
+          "wordFrame": 1064,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank2",
+          "wordFrame": 1203,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank3",
+          "wordFrame": 1395,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuda",
+          "wordFrame": 1519,
+          "kind": "highlight"
+        },
+        {
+          "cue": "disk",
+          "wordFrame": 1589,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "ddp_replicated_params_and_local_forward_backward",
+      "kind": "number",
+      "frames": 1782,
+      "title": "全量权重与优化器副本 · Full Model & AdamW Copy",
+      "cues": {
+        "open": 0,
+        "weights": 182,
+        "replicas": 449,
+        "identical": 588,
+        "size": 773,
+        "adam": 1006,
+        "forward": 1167,
+        "sample": 1290,
+        "loss": 1446,
+        "backward": 1597,
+        "localGrad": 1637
+      },
+      "stableFrames": [
+        1040,
+        1420,
+        1690
+      ],
+      "captions": [
+        [
+          0,
+          228,
+          "数据切开了，模型参数怎么办？"
+        ],
+        [
+          228,
+          449,
+          "朴素分布式数据并行 DDP 的做法直白得惊人："
+        ],
+        [
+          449,
+          646,
+          "每一张显卡都在自己显存里完整持有"
+        ],
+        [
+          646,
+          773,
+          "一模一样的四层 1024×1024 权重矩阵"
+        ],
+        [
+          773,
+          966,
+          "（靠相同随机种子或开局广播对齐），"
+        ],
+        [
+          966,
+          1129,
+          "并且各自独立维护一份完整的 AdamW 优化器状态！"
+        ],
+        [
+          1129,
+          1210,
+          "前向传播时，"
+        ],
+        [
+          1210,
+          1349,
+          "2 号卡只拿自己那 32 条样本"
+        ],
+        [
+          1349,
+          1446,
+          "一路乘过四层矩阵加 GELU，"
+        ],
+        [
+          1446,
+          1563,
+          "算出平方均值损失"
+        ],
+        [
+          1563,
+          1782,
+          "并调用 loss.backward() 求出本地梯度。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "weights",
+          "wordFrame": 182,
+          "kind": "number"
+        },
+        {
+          "cue": "replicas",
+          "wordFrame": 449,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "wordFrame": 588,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "wordFrame": 773,
+          "kind": "number"
+        },
+        {
+          "cue": "adam",
+          "wordFrame": 1006,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "wordFrame": 1167,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sample",
+          "wordFrame": 1290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loss",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "wordFrame": 1597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "localGrad",
+          "wordFrame": 1637,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "ddp_single_line_all_reduce_elegance",
+      "kind": "prose",
+      "frames": 2166,
+      "title": "一行代码化神奇 · One-Line All-Reduce AVG",
+      "cues": {
+        "open": 0,
+        "loss": 88,
+        "distinct": 370,
+        "grad": 606,
+        "diverge": 702,
+        "loop": 1041,
+        "call": 1257,
+        "avg": 1368,
+        "linear": 1616,
+        "global": 1806,
+        "step": 1952,
+        "identical": 2073
+      },
+      "stableFrames": [
+        730,
+        1725,
+        2070
+      ],
+      "captions": [
+        [
+          0,
+          286,
+          "注意此刻的微妙状态："
+        ],
+        [
+          286,
+          436,
+          "因为四张卡吃进去的 32 条样本各不相同，"
+        ],
+        [
+          436,
+          552,
+          "实测打印出的本地损失值各不相同，"
+        ],
+        [
+          552,
+          702,
+          "反向求出的原始 param.grad 自然也各不相同！"
+        ],
+        [
+          702,
+          792,
+          "如果直接各自更新，"
+        ],
+        [
+          792,
+          950,
+          "四张卡的权重瞬间就会分道扬镳。"
+        ],
+        [
+          950,
+          1041,
+          "DDP 的全部魔法"
+        ],
+        [
+          1041,
+          1249,
+          "浓缩在 optimizer.step() 前面短短一行代码里："
+        ],
+        [
+          1249,
+          1329,
+          "遍历每个参数，"
+        ],
+        [
+          1329,
+          1467,
+          "对 param.grad 发起求均值 All-Reduce！"
+        ],
+        [
+          1467,
+          1635,
+          "由于求导满足线性可加性，"
+        ],
+        [
+          1635,
+          1765,
+          "四份局部梯度的均值"
+        ],
+        [
+          1765,
+          1952,
+          "严格等于全量 128 样本的真实梯度，"
+        ],
+        [
+          1952,
+          2166,
+          "四张卡步调一致更新后权重永远分毫不差！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "loss",
+          "wordFrame": 88,
+          "kind": "highlight"
+        },
+        {
+          "cue": "distinct",
+          "wordFrame": 370,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grad",
+          "wordFrame": 606,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diverge",
+          "wordFrame": 702,
+          "kind": "highlight"
+        },
+        {
+          "cue": "loop",
+          "wordFrame": 1041,
+          "kind": "highlight"
+        },
+        {
+          "cue": "call",
+          "wordFrame": 1257,
+          "kind": "highlight"
+        },
+        {
+          "cue": "avg",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "linear",
+          "wordFrame": 1616,
+          "kind": "highlight"
+        },
+        {
+          "cue": "global",
+          "wordFrame": 1806,
+          "kind": "number"
+        },
+        {
+          "cue": "step",
+          "wordFrame": 1952,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identical",
+          "wordFrame": 2073,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "ddp_batch_constraints_and_transformer_modularity",
+      "kind": "prose",
+      "frames": 1753,
+      "title": "最小批大小约束 · Batch Size ≥ World Size",
+      "cues": {
+        "open": 0,
+        "bound": 325,
+        "minimum": 441,
+        "multiple": 559,
+        "local": 707,
+        "swap": 936,
+        "transformer": 1051,
+        "blackBox": 1243,
+        "grad": 1489,
+        "wrap": 1549
+      },
+      "stableFrames": [
+        700,
+        1090,
+        1620
+      ],
+      "captions": [
+        [
+          0,
+          105,
+          "课堂答疑时"
+        ],
+        [
+          105,
+          315,
+          "同学们敏锐追问了两个边界条件："
+        ],
+        [
+          315,
+          517,
+          "第一，DDP 要求全局批大小至少不小于显卡总数 W，"
+        ],
+        [
+          517,
+          645,
+          "且最好是 W 的大整数倍，"
+        ],
+        [
+          645,
+          856,
+          "否则每张卡连一条样本都分不到或算术强度暴跌。"
+        ],
+        [
+          856,
+          975,
+          "第二，如果把四层 MLP "
+        ],
+        [
+          975,
+          1074,
+          "换成上百层的完整 Transformer 代码会变复杂吗？"
+        ],
+        [
+          1074,
+          1165,
+          "答案是几乎零改动！"
+        ],
+        [
+          1165,
+          1377,
+          "因为 DDP 把前向与反向计算当成纯粹黑盒，"
+        ],
+        [
+          1377,
+          1536,
+          "只在梯度算完后做一次均值全归约，"
+        ],
+        [
+          1536,
+          1753,
+          "对任何网络架构都天然正交解耦。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "bound",
+          "wordFrame": 325,
+          "kind": "highlight"
+        },
+        {
+          "cue": "minimum",
+          "wordFrame": 441,
+          "kind": "number"
+        },
+        {
+          "cue": "multiple",
+          "wordFrame": 559,
+          "kind": "number"
+        },
+        {
+          "cue": "local",
+          "wordFrame": 707,
+          "kind": "number"
+        },
+        {
+          "cue": "swap",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "transformer",
+          "wordFrame": 1051,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blackBox",
+          "wordFrame": 1243,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grad",
+          "wordFrame": 1489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wrap",
+          "wordFrame": 1549,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "ddp_redundant_memory_wall_80gb_oom",
+      "kind": "number",
+      "frames": 2067,
+      "title": "每参数十六字节 · 12–16 Bytes/Param Static",
+      "cues": {
+        "open": 0,
+        "wall": 256,
+        "ledger": 374,
+        "weights": 627,
+        "grads": 669,
+        "moments": 763,
+        "master": 905,
+        "total": 957,
+        "copies": 1159,
+        "model": 1531,
+        "cost": 1745,
+        "crash": 1837,
+        "cluster": 2021
+      },
+      "stableFrames": [
+        1300,
+        1760,
+        2000
+      ],
+      "captions": [
+        [
+          0,
+          124,
+          "优雅归优雅，"
+        ],
+        [
+          124,
+          268,
+          "朴素 DDP 却藏着一处致命的显存死穴！"
+        ],
+        [
+          268,
+          425,
+          "回想第二讲算过的静态显存账："
+        ],
+        [
+          425,
+          539,
+          "在混合精度 AdamW 下，"
+        ],
+        [
+          539,
+          753,
+          "每个参数要占 2 字节权重、2 字节梯度、"
+        ],
+        [
+          753,
+          860,
+          "外加 8 到 12 字节 "
+        ],
+        [
+          860,
+          936,
+          "FP32 一二阶动量与主权重副本，"
+        ],
+        [
+          936,
+          1076,
+          "合计每参数 12 到 16 字节。"
+        ],
+        [
+          1076,
+          1346,
+          "在 DDP 里，每张卡都傻乎乎地全量复制了这整套家当"
+        ],
+        [
+          1346,
+          1526,
+          "并重复跑着一模一样的优化器更新！"
+        ],
+        [
+          1526,
+          1646,
+          "训一个 700 亿参数模型"
+        ],
+        [
+          1646,
+          1837,
+          "光静态状态就要 840 到 1,120 GB，"
+        ],
+        [
+          1837,
+          1974,
+          "哪怕给你一千张 80 GB 的 H100，"
+        ],
+        [
+          1974,
+          2067,
+          "照样在初始化第一秒全员显存爆炸！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "wall",
+          "wordFrame": 256,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ledger",
+          "wordFrame": 374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weights",
+          "wordFrame": 627,
+          "kind": "number"
+        },
+        {
+          "cue": "grads",
+          "wordFrame": 669,
+          "kind": "number"
+        },
+        {
+          "cue": "moments",
+          "wordFrame": 763,
+          "kind": "number"
+        },
+        {
+          "cue": "master",
+          "wordFrame": 905,
+          "kind": "number"
+        },
+        {
+          "cue": "total",
+          "wordFrame": 957,
+          "kind": "number"
+        },
+        {
+          "cue": "copies",
+          "wordFrame": 1159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "model",
+          "wordFrame": 1531,
+          "kind": "number"
+        },
+        {
+          "cue": "cost",
+          "wordFrame": 1745,
+          "kind": "number"
+        },
+        {
+          "cue": "crash",
+          "wordFrame": 1837,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cluster",
+          "wordFrame": 2021,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "sharding_optimizer_via_decomposition_q",
+      "kind": "question",
+      "frames": 2091,
+      "holdFrames": 180,
+      "title": "劈开全归约原语 · Split All-Reduce Open",
+      "cues": {
+        "open": 0,
+        "copies": 128,
+        "reduce": 520,
+        "grads": 727,
+        "opt": 1049,
+        "identity": 1193,
+        "split": 1458,
+        "middle": 1552,
+        "fraction": 1740,
+        "traffic": 1850,
+        "byte": 1984
+      },
+      "stableFrames": [
+        1000,
+        1530,
+        2030
+      ],
+      "captions": [
+        [
+          0,
+          217,
+          "盯着 DDP 这一幕荒诞的冗余，"
+        ],
+        [
+          217,
+          410,
+          "破局之门其实已经握在你手里了："
+        ],
+        [
+          410,
+          557,
+          "DDP 之所以用完整的 All-Reduce "
+        ],
+        [
+          557,
+          804,
+          "把全部平均梯度发给每一张卡，"
+        ],
+        [
+          804,
+          967,
+          "纯粹是为了让每张卡各自更新"
+        ],
+        [
+          967,
+          1107,
+          "那份 100% 重复的 AdamW 状态！"
+        ],
+        [
+          1107,
+          1225,
+          "既然我们在第二幕刚刚证明了"
+        ],
+        [
+          1225,
+          1401,
+          "「All-Reduce = Reduce-Scatter + All-Gather」，"
+        ],
+        [
+          1401,
+          1565,
+          "怎样从正中间劈开 All-Reduce "
+        ],
+        [
+          1565,
+          1681,
+          "插入优化器更新，"
+        ],
+        [
+          1681,
+          1850,
+          "才能在不增加哪怕一字节跨卡通信量的前提下，"
+        ],
+        [
+          1850,
+          2091,
+          "把每张卡的优化器状态与梯度显存直接砍成 W 分之一？"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "copies",
+          "wordFrame": 128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "wordFrame": 520,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grads",
+          "wordFrame": 727,
+          "kind": "number"
+        },
+        {
+          "cue": "opt",
+          "wordFrame": 1049,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "split",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "middle",
+          "wordFrame": 1552,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fraction",
+          "wordFrame": 1740,
+          "kind": "number"
+        },
+        {
+          "cue": "traffic",
+          "wordFrame": 1850,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byte",
+          "wordFrame": 1984,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "zero_stage1_stage2_intervening_inside_all_reduce",
+      "kind": "reveal",
+      "frames": 2340,
+      "title": "嵌入局部更新 · Reduce-Scatter → Step → All-Gather",
+      "cues": {
+        "open": 0,
+        "zero": 106,
+        "pry": 270,
+        "scatter": 720,
+        "free": 885,
+        "owner": 1154,
+        "state": 1350,
+        "step": 1495,
+        "gather": 1713,
+        "everyone": 1925,
+        "wire": 2030
+      },
+      "stableFrames": [
+        1100,
+        1580,
+        2000,
+        2260
+      ],
+      "captions": [
+        [
+          0,
+          191,
+          "这正是微软 ZeRO 第一、二阶段"
+        ],
+        [
+          191,
+          379,
+          "惊艳全场的神来之笔！"
+        ],
+        [
+          379,
+          477,
+          "反向传播算完梯度后，"
+        ],
+        [
+          477,
+          630,
+          "别再调笼统的 All-Reduce，"
+        ],
+        [
+          630,
+          791,
+          "改调前半程 Reduce-Scatter："
+        ],
+        [
+          791,
+          975,
+          "现在 k 号卡手里只留有"
+        ],
+        [
+          975,
+          1154,
+          "归它管的那 W 分之一参数的全局平均梯度，"
+        ],
+        [
+          1154,
+          1306,
+          "其余梯度分片当场释放！"
+        ],
+        [
+          1306,
+          1429,
+          "紧接着 k 号卡只用维护这 W 分之一的 FP32 动量状态"
+        ],
+        [
+          1429,
+          1619,
+          "并完成局部 AdamW 更新，"
+        ],
+        [
+          1619,
+          1765,
+          "最后调后半程 All-Gather "
+        ],
+        [
+          1765,
+          2030,
+          "把更新好的薄权重拼回全员！"
+        ],
+        [
+          2030,
+          2182,
+          "一散一聚总通信量依旧是 2M 字节，"
+        ],
+        [
+          2182,
+          2340,
+          "梯度与优化器显存却瞬间缩水 W 倍！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "zero",
+          "wordFrame": 106,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pry",
+          "wordFrame": 270,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scatter",
+          "wordFrame": 720,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "wordFrame": 885,
+          "kind": "highlight"
+        },
+        {
+          "cue": "owner",
+          "wordFrame": 1154,
+          "kind": "highlight"
+        },
+        {
+          "cue": "state",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "wordFrame": 1495,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 1713,
+          "kind": "highlight"
+        },
+        {
+          "cue": "everyone",
+          "wordFrame": 1925,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wire",
+          "wordFrame": 2030,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "zero_stage3_fsdp_sharding_weights_too",
+      "kind": "number",
+      "frames": 1968,
+      "title": "连权重一并分片 · Shard Parameters Too (ZeRO-3 / FSDP)",
+      "cues": {
+        "open": 0,
+        "terabytes": 281,
+        "overflow": 518,
+        "zero3": 816,
+        "shard": 1093,
+        "ranks": 1282,
+        "layer": 1350,
+        "gather": 1533,
+        "matmul": 1662,
+        "free": 1767,
+        "released": 1852
+      },
+      "stableFrames": [
+        850,
+        1275,
+        1695,
+        1910
+      ],
+      "captions": [
+        [
+          0,
+          119,
+          "如果模型大到连单份 2 字节 BF16 权重副本"
+        ],
+        [
+          119,
+          389,
+          "（比如万亿参数光权重就占 2 TB）"
+        ],
+        [
+          389,
+          574,
+          "都塞不进单卡怎么办？"
+        ],
+        [
+          574,
+          776,
+          "那就再往前推一步，"
+        ],
+        [
+          776,
+          865,
+          "迈入 ZeRO 第三阶段，"
+        ],
+        [
+          865,
+          949,
+          "也就是 PyTorch 著名的"
+        ],
+        [
+          949,
+          1093,
+          "完全分片数据并行 FSDP！"
+        ],
+        [
+          1093,
+          1303,
+          "连模型权重本身也按 W 分之一永久分片存放；"
+        ],
+        [
+          1303,
+          1533,
+          "前向与反向传播算到第 i 层前夕，"
+        ],
+        [
+          1533,
+          1604,
+          "临时发起一次 All-Gather "
+        ],
+        [
+          1604,
+          1767,
+          "拼出该层完整权重算矩阵乘，"
+        ],
+        [
+          1767,
+          1852,
+          "算完这层当场扔掉非本卡分片，"
+        ],
+        [
+          1852,
+          1968,
+          "真正做到全静态状态无死角除以 W！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "terabytes",
+          "wordFrame": 281,
+          "kind": "number"
+        },
+        {
+          "cue": "overflow",
+          "wordFrame": 518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero3",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shard",
+          "wordFrame": 1093,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ranks",
+          "wordFrame": 1282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layer",
+          "wordFrame": 1350,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "free",
+          "wordFrame": 1767,
+          "kind": "highlight"
+        },
+        {
+          "cue": "released",
+          "wordFrame": 1852,
+          "kind": "highlight"
+        }
+      ],
+      "black_tail": 12
+    },
+    {
+      "id": "ddp_vs_zero_vs_fsdp_memory_and_comm_ledger",
+      "kind": "number",
+      "frames": 2359,
+      "title": "六十四卡七百亿账本 · 70B across 64 × H100",
+      "cues": {
+        "open": 0,
+        "model": 138,
+        "bytes": 409,
+        "ddp": 549,
+        "ddpValue": 584,
+        "ddpWire": 885,
+        "zero2": 1090,
+        "divide": 1319,
+        "sameWire": 1596,
+        "fsdp": 1703,
+        "fit": 1907,
+        "wire": 2159
+      },
+      "stableFrames": [
+        750,
+        1500,
+        2250
+      ],
+      "captions": [
+        [
+          0,
+          266,
+          "把 700 亿参数模型"
+        ],
+        [
+          266,
+          409,
+          "（按 16 字节口径共 1,120 GB 静态状态）"
+        ],
+        [
+          409,
+          530,
+          "摆上 8 卡或 64 卡 H100 账本一比便知高下："
+        ],
+        [
+          530,
+          718,
+          "朴素 DDP 每卡硬扛 1,120 GB "
+        ],
+        [
+          718,
+          868,
+          "直接崩盘，"
+        ],
+        [
+          868,
+          1090,
+          "每步通信量为 2 倍参数字节；"
+        ],
+        [
+          1090,
+          1296,
+          "ZeRO-2 保留 140 GB 权重"
+        ],
+        [
+          1296,
+          1489,
+          "并将梯度与优化器除以卡数，"
+        ],
+        [
+          1489,
+          1665,
+          "通信量仍锁死 2 倍；"
+        ],
+        [
+          1665,
+          1751,
+          "而 ZeRO-3 / FSDP "
+        ],
+        [
+          1751,
+          1877,
+          "把全部 1,120 GB 统统除以卡数，"
+        ],
+        [
+          1877,
+          2050,
+          "在 64 张卡上每卡仅占 17.5 GB 静态显存，"
+        ],
+        [
+          2050,
+          2159,
+          "代价只是反向传播多做一次权重 All-Gather，"
+        ],
+        [
+          2159,
+          2359,
+          "总通信从 2 倍温和升至 3 倍！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "model",
+          "wordFrame": 138,
+          "kind": "number"
+        },
+        {
+          "cue": "bytes",
+          "wordFrame": 409,
+          "kind": "number"
+        },
+        {
+          "cue": "ddp",
+          "wordFrame": 549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ddpValue",
+          "wordFrame": 584,
+          "kind": "number"
+        },
+        {
+          "cue": "ddpWire",
+          "wordFrame": 885,
+          "kind": "number"
+        },
+        {
+          "cue": "zero2",
+          "wordFrame": 1090,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "wordFrame": 1319,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sameWire",
+          "wordFrame": 1596,
+          "kind": "number"
+        },
+        {
+          "cue": "fsdp",
+          "wordFrame": 1703,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "wordFrame": 1907,
+          "kind": "number"
+        },
+        {
+          "cue": "wire",
+          "wordFrame": 2159,
+          "kind": "number"
+        }
+      ],
+      "paper": {
+        "source": "Rajbhandari et al. (2020), ZeRO; Zhao et al. (2023), PyTorch FSDP",
+        "ref": "intake/l07/sources.md#act-4"
+      },
+      "black_head": 12,
+      "black_tail": 12
+    },
+    {
+      "id": "hand_coded_fsdp_mlp_loop_walkthrough",
+      "kind": "prose",
+      "frames": 1987,
+      "title": "手写微缩分片循环 · Bare-Bones FSDP Loop",
+      "cues": {
+        "open": 0,
+        "rewrite": 135,
+        "init": 303,
+        "allocate": 416,
+        "quarter": 483,
+        "adam": 678,
+        "forward": 698,
+        "gather": 836,
+        "materialized": 985,
+        "multiply": 1232,
+        "discard": 1282,
+        "backward": 1445,
+        "regather": 1504,
+        "derive": 1575,
+        "reduce": 1714,
+        "grad": 1847,
+        "step": 1914
+      },
+      "stableFrames": [
+        565,
+        1210,
+        1635,
+        1920
+      ],
+      "captions": [
+        [
+          0,
+          198,
+          "如果把课堂那段裸 DDP 循环原地改写成微缩版 FSDP，"
+        ],
+        [
+          198,
+          296,
+          "代码脉络清晰得就像搭积木："
+        ],
+        [
+          296,
+          416,
+          "初始化时每张卡"
+        ],
+        [
+          416,
+          579,
+          "只申请四分之一大小的权重分片"
+        ],
+        [
+          579,
+          698,
+          "并交给本地 AdamW；"
+        ],
+        [
+          698,
+          836,
+          "前向循环每进一层，"
+        ],
+        [
+          836,
+          985,
+          "先调 All-Gather "
+        ],
+        [
+          985,
+          1274,
+          "拼齐 1024×1024 临时权重完成矩阵乘，"
+        ],
+        [
+          1274,
+          1428,
+          "出层即毁；"
+        ],
+        [
+          1428,
+          1575,
+          "反向逐层回传时同样临时拼齐权重"
+        ],
+        [
+          1575,
+          1657,
+          "求完本层全梯度，"
+        ],
+        [
+          1657,
+          1787,
+          "立刻调 Reduce-Scatter "
+        ],
+        [
+          1787,
+          1902,
+          "把平均梯度收回本地四分之一槽位，"
+        ],
+        [
+          1902,
+          1987,
+          "最后全员各自独立完成轻量更新。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "rewrite",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "init",
+          "wordFrame": 303,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allocate",
+          "wordFrame": 416,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quarter",
+          "wordFrame": 483,
+          "kind": "number"
+        },
+        {
+          "cue": "adam",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "wordFrame": 698,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 836,
+          "kind": "highlight"
+        },
+        {
+          "cue": "materialized",
+          "wordFrame": 985,
+          "kind": "highlight"
+        },
+        {
+          "cue": "multiply",
+          "wordFrame": 1232,
+          "kind": "highlight"
+        },
+        {
+          "cue": "discard",
+          "wordFrame": 1282,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backward",
+          "wordFrame": 1445,
+          "kind": "highlight"
+        },
+        {
+          "cue": "regather",
+          "wordFrame": 1504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "derive",
+          "wordFrame": 1575,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reduce",
+          "wordFrame": 1714,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grad",
+          "wordFrame": 1847,
+          "kind": "highlight"
+        },
+        {
+          "cue": "step",
+          "wordFrame": 1914,
+          "kind": "highlight"
+        }
+      ],
+      "black_head": 12
+    },
+    {
+      "id": "when_data_parallelism_hits_critical_batch_wall",
+      "kind": "prose",
+      "frames": 1955,
+      "title": "临界批大小天花板 · Critical Batch Size Wall",
+      "cues": {
+        "open": 0,
+        "fsdp": 35,
+        "workers": 256,
+        "limit": 712,
+        "scale": 1173,
+        "double": 1331,
+        "flat": 1405,
+        "waste": 1544,
+        "fixed": 1682,
+        "width": 1814
+      },
+      "stableFrames": [
+        812,
+        1350,
+        1690,
+        1900
+      ],
+      "captions": [
+        [
+          0,
+          226,
+          "既然 FSDP 已经能把静态显存按卡数无限摊薄，"
+        ],
+        [
+          226,
+          341,
+          "为什么训前沿大模型不能一招鲜"
+        ],
+        [
+          341,
+          498,
+          "全靠数据并行跑满一万张卡？"
+        ],
+        [
+          498,
+          698,
+          "Percy 在课末点出了优化理论的硬边界——"
+        ],
+        [
+          698,
+          815,
+          "「临界批大小」Critical Batch Size！"
+        ],
+        [
+          815,
+          1055,
+          "每多扩一倍数据并行卡数，"
+        ],
+        [
+          1055,
+          1308,
+          "全局批大小就得跟着翻倍；"
+        ],
+        [
+          1308,
+          1405,
+          "一旦批大小越过临界点，"
+        ],
+        [
+          1405,
+          1544,
+          "继续堆大单步样本量几乎不再加快模型收敛，"
+        ],
+        [
+          1544,
+          1629,
+          "多出来的算力全在空转浪费。"
+        ],
+        [
+          1629,
+          1790,
+          "要想在固定批大小下继续动用更多显卡，"
+        ],
+        [
+          1790,
+          1955,
+          "第五幕我们必须向模型宽度挥刀！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "fsdp",
+          "wordFrame": 35,
+          "kind": "highlight"
+        },
+        {
+          "cue": "workers",
+          "wordFrame": 256,
+          "kind": "highlight"
+        },
+        {
+          "cue": "limit",
+          "wordFrame": 712,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scale",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "double",
+          "wordFrame": 1331,
+          "kind": "number"
+        },
+        {
+          "cue": "flat",
+          "wordFrame": 1405,
+          "kind": "highlight"
+        },
+        {
+          "cue": "waste",
+          "wordFrame": 1544,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fixed",
+          "wordFrame": 1682,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "wordFrame": 1814,
+          "kind": "highlight"
+        }
+      ]
+    }
+  ]
+}

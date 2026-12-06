@@ -1,0 +1,1635 @@
+{
+  "lecture": 7,
+  "title": "跨卡通信与并行原语：从 NCCL 到 DDP、FSDP 与流水线",
+  "act": 5,
+  "fps": 60,
+  "format": "master",
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "audioTag": "l07-40m-act5",
+  "scenes": [
+    {
+      "id": "cutting_along_width_tensor_parallelism_idea",
+      "kind": "prose",
+      "frames": 1917,
+      "title": "切分隐藏宽度 · Tensor parallelism",
+      "cues": {
+        "open": 0,
+        "batch": 135,
+        "large": 267,
+        "rotate": 344,
+        "width": 609,
+        "examples": 864,
+        "share": 1140,
+        "copies": 1273,
+        "size": 1310,
+        "slice": 1460,
+        "weight": 1586,
+        "cooperate": 1660,
+        "product": 1778
+      },
+      "stableFrames": [
+        793,
+        1837
+      ],
+      "captions": [
+        [
+          0,
+          75,
+          "欢迎来到第五幕！"
+        ],
+        [
+          75,
+          260,
+          "当单步批大小已经撞上临界上限、"
+        ],
+        [
+          260,
+          335,
+          "或者单层矩阵庞大得需要多卡合力吞吐时，"
+        ],
+        [
+          335,
+          609,
+          "我们把手术刀转向第二根正交坐标轴——"
+        ],
+        [
+          609,
+          692,
+          "隐藏层宽度，"
+        ],
+        [
+          692,
+          926,
+          "正式请出「张量并行」Tensor Parallelism！"
+        ],
+        [
+          926,
+          1140,
+          "这一回我们不再切割样本行，"
+        ],
+        [
+          1140,
+          1310,
+          "四张 GPU 面对的是同一批"
+        ],
+        [
+          1310,
+          1444,
+          " 128 条输入样本；"
+        ],
+        [
+          1444,
+          1660,
+          "我们直接把每一层内部的巨型权重矩阵劈成四瓣，"
+        ],
+        [
+          1660,
+          1917,
+          "让四张卡在同一时刻合算同一次矩阵乘法！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "batch",
+          "wordFrame": 135,
+          "kind": "highlight"
+        },
+        {
+          "cue": "large",
+          "wordFrame": 267,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotate",
+          "wordFrame": 344,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "wordFrame": 609,
+          "kind": "highlight"
+        },
+        {
+          "cue": "examples",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "share",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        },
+        {
+          "cue": "copies",
+          "wordFrame": 1273,
+          "kind": "highlight"
+        },
+        {
+          "cue": "size",
+          "wordFrame": 1310,
+          "kind": "number"
+        },
+        {
+          "cue": "slice",
+          "wordFrame": 1460,
+          "kind": "highlight"
+        },
+        {
+          "cue": "weight",
+          "wordFrame": 1586,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cooperate",
+          "wordFrame": 1660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "product",
+          "wordFrame": 1778,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "column_sharding_params_1024_by_256",
+      "kind": "number",
+      "frames": 2078,
+      "title": "列分片 · Column-wise TP",
+      "cues": {
+        "open": 0,
+        "inputSize": 487,
+        "divide": 655,
+        "world": 858,
+        "localDim": 962,
+        "layers": 1088,
+        "allocate": 1210,
+        "width": 1417,
+        "cut": 1541,
+        "ribbons": 1719,
+        "quarter": 1785
+      },
+      "stableFrames": [
+        1125,
+        1998
+      ],
+      "captions": [
+        [
+          0,
+          194,
+          "走进张量并行主函数"
+        ],
+        [
+          194,
+          364,
+          "看具体的矩阵分块尺寸。"
+        ],
+        [
+          364,
+          622,
+          "输入数据形状依然是 128 乘 1,024；"
+        ],
+        [
+          622,
+          865,
+          "我们把总隐藏维度 1,024 除以世界大小 4，"
+        ],
+        [
+          865,
+          1047,
+          "定义局部维度等于 256。"
+        ],
+        [
+          1047,
+          1177,
+          "初始化四层网络时，"
+        ],
+        [
+          1177,
+          1331,
+          "每张卡每层只申请一块"
+        ],
+        [
+          1331,
+          1541,
+          " 1,024 行乘 256 列的窄长权重条——"
+        ],
+        [
+          1541,
+          1702,
+          "相当于拿一把垂直切刀顺着列方向"
+        ],
+        [
+          1702,
+          1886,
+          "把原本 1024×1024 的方阵劈成四列竖条，"
+        ],
+        [
+          1886,
+          2078,
+          "业内称之为「按列张量并行」！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "inputSize",
+          "wordFrame": 487,
+          "kind": "number"
+        },
+        {
+          "cue": "divide",
+          "wordFrame": 655,
+          "kind": "highlight"
+        },
+        {
+          "cue": "world",
+          "wordFrame": 858,
+          "kind": "number"
+        },
+        {
+          "cue": "localDim",
+          "wordFrame": 962,
+          "kind": "number"
+        },
+        {
+          "cue": "layers",
+          "wordFrame": 1088,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allocate",
+          "wordFrame": 1210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "wordFrame": 1417,
+          "kind": "number"
+        },
+        {
+          "cue": "cut",
+          "wordFrame": 1541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ribbons",
+          "wordFrame": 1719,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quarter",
+          "wordFrame": 1785,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "local_matmul_and_free_elementwise_gelu",
+      "kind": "number",
+      "frames": 1979,
+      "title": "逐元素激活 · Local GELU",
+      "cues": {
+        "open": 0,
+        "multiply": 75,
+        "rank": 200,
+        "data": 290,
+        "inner": 298,
+        "weights": 482,
+        "output": 674,
+        "narrow": 842,
+        "gelu": 1144,
+        "element": 1384,
+        "independent": 1647,
+        "zero": 1857
+      },
+      "stableFrames": [
+        923,
+        1899
+      ],
+      "captions": [
+        [
+          0,
+          200,
+          "前向循环一开跑，分块线性代数的美感跃然纸上！"
+        ],
+        [
+          200,
+          453,
+          "第 r 号卡拿 128×1024 的全量激活"
+        ],
+        [
+          453,
+          715,
+          "左乘自己手里那块 1024×256 的列权重分片，"
+        ],
+        [
+          715,
+          977,
+          "直接算出 128×256 的局部激活竖条。"
+        ],
+        [
+          977,
+          1263,
+          "紧接着下一行调用非线性激活 F.gelu(x)——"
+        ],
+        [
+          1263,
+          1451,
+          "妙就妙在 GELU 是纯粹的逐元素独立函数，"
+        ],
+        [
+          1451,
+          1647,
+          "算第 k 列的值根本不需要偷看隔壁卡的列，"
+        ],
+        [
+          1647,
+          1857,
+          "因此四张卡各自原地跑完 GELU"
+        ],
+        [
+          1857,
+          1979,
+          " 全程零通信！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "multiply",
+          "wordFrame": 75,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rank",
+          "wordFrame": 200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "data",
+          "wordFrame": 290,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inner",
+          "wordFrame": 298,
+          "kind": "number"
+        },
+        {
+          "cue": "weights",
+          "wordFrame": 482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "wordFrame": 674,
+          "kind": "highlight"
+        },
+        {
+          "cue": "narrow",
+          "wordFrame": 842,
+          "kind": "number"
+        },
+        {
+          "cue": "gelu",
+          "wordFrame": 1144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "element",
+          "wordFrame": 1384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "independent",
+          "wordFrame": 1647,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "wordFrame": 1857,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "all_gather_and_cat_for_next_layer",
+      "kind": "number",
+      "frames": 2090,
+      "title": "收集与拼接 · All-Gather",
+      "cues": {
+        "open": 0,
+        "required": 188,
+        "short": 626,
+        "gather": 893,
+        "allocate": 975,
+        "launch": 1254,
+        "cat": 1482,
+        "restored": 1762,
+        "forward": 1979
+      },
+      "stableFrames": [
+        783,
+        2010
+      ],
+      "captions": [
+        [
+          0,
+          173,
+          "可刚过完 GELU，下一层的考验立刻来了："
+        ],
+        [
+          173,
+          341,
+          "第二层手里的列权重分片高达 1,024 行，"
+        ],
+        [
+          341,
+          481,
+          "必须吃进完整的 128×1024 输入激活才能做内积，"
+        ],
+        [
+          481,
+          755,
+          "而此刻每张卡手里只有 256 列的残片！"
+        ],
+        [
+          755,
+          953,
+          "怎么办？第二幕学的 All-Gather 派上了用场："
+        ],
+        [
+          953,
+          1223,
+          "每张卡预留四个 128×256 空槽，"
+        ],
+        [
+          1223,
+          1474,
+          "调一次全收集原语收齐四方分片，"
+        ],
+        [
+          1474,
+          1679,
+          "再沿列维度 dim=1 执行 torch.cat"
+        ],
+        [
+          1679,
+          1934,
+          " 无缝拼回完整的 128×1024 激活，"
+        ],
+        [
+          1934,
+          2090,
+          "稳稳送入下一层！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "required",
+          "wordFrame": 188,
+          "kind": "number"
+        },
+        {
+          "cue": "short",
+          "wordFrame": 626,
+          "kind": "number"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 893,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allocate",
+          "wordFrame": 975,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cat",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "restored",
+          "wordFrame": 1762,
+          "kind": "number"
+        },
+        {
+          "cue": "forward",
+          "wordFrame": 1979,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "intrusive_model_surgery_vs_ddp_modularity",
+      "kind": "prose",
+      "frames": 1936,
+      "title": "层内改造 · Distributed matmul",
+      "cues": {
+        "open": 0,
+        "ddp": 158,
+        "sealed": 342,
+        "tensor": 514,
+        "every": 776,
+        "rewrite": 963,
+        "matmul": 1181,
+        "call": 1295,
+        "divide": 1548,
+        "memory": 1593,
+        "compute": 1684,
+        "batch": 1773
+      },
+      "stableFrames": [
+        870,
+        1856
+      ],
+      "captions": [
+        [
+          0,
+          135,
+          "对比刚才第四幕的 DDP，"
+        ],
+        [
+          135,
+          200,
+          "张量并行的工程侵入性立马显现出来。"
+        ],
+        [
+          200,
+          388,
+          "DDP 把整座神经网络当成密封黑盒，"
+        ],
+        [
+          388,
+          514,
+          "前向代码半个字都不用改；"
+        ],
+        [
+          514,
+          776,
+          "而张量并行逼着我们亲手拆开"
+        ],
+        [
+          776,
+          948,
+          "每一层的线性代数内脏，"
+        ],
+        [
+          948,
+          1231,
+          "把大矩阵乘法改写成分布式子块乘法"
+        ],
+        [
+          1231,
+          1386,
+          "加集合拼接。"
+        ],
+        [
+          1386,
+          1523,
+          "付出这份代码改造代价换来的回报同样诱人："
+        ],
+        [
+          1523,
+          1651,
+          "无需撑大全局批大小，"
+        ],
+        [
+          1651,
+          1773,
+          "四张卡的显存与算力"
+        ],
+        [
+          1773,
+          1936,
+          "就能同时倾注在同一批词元上！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "ddp",
+          "wordFrame": 158,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sealed",
+          "wordFrame": 342,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "wordFrame": 514,
+          "kind": "highlight"
+        },
+        {
+          "cue": "every",
+          "wordFrame": 776,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rewrite",
+          "wordFrame": 963,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matmul",
+          "wordFrame": 1181,
+          "kind": "highlight"
+        },
+        {
+          "cue": "call",
+          "wordFrame": 1295,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "memory",
+          "wordFrame": 1593,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "wordFrame": 1684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 1773,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "tp_backward_duality_all_gather_to_reduce_scatter",
+      "kind": "prose",
+      "frames": 2039,
+      "title": "反向对偶 · Collective adjoints",
+      "cues": {
+        "open": 0,
+        "plain": 518,
+        "custom": 1006,
+        "forward": 1166,
+        "gather": 1246,
+        "reverse": 1422,
+        "scatter": 1690,
+        "sum": 1748,
+        "chain": 1922
+      },
+      "stableFrames": [
+        954,
+        1959
+      ],
+      "captions": [
+        [
+          0,
+          218,
+          "Percy 把张量并行的反向传播留作了课后思考题，"
+        ],
+        [
+          218,
+          487,
+          "并在课堂问答里点破了背后的数学对偶律："
+        ],
+        [
+          487,
+          662,
+          "如果你只傻调一句原生 loss.backward()，"
+        ],
+        [
+          662,
+          927,
+          "单卡自动微分压根不知道隔壁三张卡的存在！"
+        ],
+        [
+          927,
+          1095,
+          "在手动或自定义求导函数里，"
+        ],
+        [
+          1095,
+          1190,
+          "前向与反向的集合原语严格互为对偶——"
+        ],
+        [
+          1190,
+          1292,
+          "凡是前向把一份输入广播给四列分片的地方，"
+        ],
+        [
+          1292,
+          1422,
+          "反向就得跨卡归约梯度；"
+        ],
+        [
+          1422,
+          1690,
+          "凡是前向做 All-Gather 拼接激活的地方，"
+        ],
+        [
+          1690,
+          1793,
+          "反向回传就对应着"
+        ],
+        [
+          1793,
+          2039,
+          "把梯度切散聚合的 Reduce-Scatter！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "plain",
+          "wordFrame": 518,
+          "kind": "highlight"
+        },
+        {
+          "cue": "custom",
+          "wordFrame": 1006,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "wordFrame": 1166,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 1246,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reverse",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scatter",
+          "wordFrame": 1690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 1748,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chain",
+          "wordFrame": 1922,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "row_parallel_linear_inner_contraction",
+      "kind": "number",
+      "frames": 2289,
+      "title": "内维缩并 · Row-wise TP",
+      "cues": {
+        "open": 0,
+        "rotate": 249,
+        "rows": 315,
+        "input": 652,
+        "inputSize": 779,
+        "weight": 911,
+        "rowSize": 1087,
+        "multiply": 1284,
+        "contract": 1401,
+        "inner": 1467,
+        "partial": 1596,
+        "sum": 2025
+      },
+      "stableFrames": [
+        893,
+        2209
+      ],
+      "captions": [
+        [
+          0,
+          136,
+          "除了竖着切列，"
+        ],
+        [
+          136,
+          249,
+          "Percy 还顺带提到了第二种切法——"
+        ],
+        [
+          249,
+          396,
+          "顺着行方向横着切开权重矩阵，"
+        ],
+        [
+          396,
+          498,
+          "即「按行张量并行」！"
+        ],
+        [
+          498,
+          652,
+          "设想每张卡手里的输入激活"
+        ],
+        [
+          652,
+          892,
+          "恰好已经是按列切好的 128×256 分片，"
+        ],
+        [
+          892,
+          1087,
+          "而本层权重按行切成"
+        ],
+        [
+          1087,
+          1284,
+          " 256×1024 横条："
+        ],
+        [
+          1284,
+          1401,
+          "两者直接相乘，"
+        ],
+        [
+          1401,
+          1596,
+          "内维 256 局部缩并，"
+        ],
+        [
+          1596,
+          1693,
+          "每张卡都会吐出一块"
+        ],
+        [
+          1693,
+          1918,
+          "完整形状 128×1024 的「部分和矩阵」！"
+        ],
+        [
+          1918,
+          2014,
+          "根据分块矩阵乘法定义，"
+        ],
+        [
+          2014,
+          2113,
+          "把四张卡的部分和做一次求和 All-Reduce，"
+        ],
+        [
+          2113,
+          2289,
+          "结果就严格等于全矩阵乘积！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "rotate",
+          "wordFrame": 249,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rows",
+          "wordFrame": 315,
+          "kind": "highlight"
+        },
+        {
+          "cue": "input",
+          "wordFrame": 652,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inputSize",
+          "wordFrame": 779,
+          "kind": "number"
+        },
+        {
+          "cue": "weight",
+          "wordFrame": 911,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rowSize",
+          "wordFrame": 1087,
+          "kind": "number"
+        },
+        {
+          "cue": "multiply",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contract",
+          "wordFrame": 1401,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inner",
+          "wordFrame": 1467,
+          "kind": "number"
+        },
+        {
+          "cue": "partial",
+          "wordFrame": 1596,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sum",
+          "wordFrame": 2025,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "megatron_mlp_halving_collectives_q",
+      "kind": "question",
+      "frames": 2050,
+      "holdFrames": 180,
+      "title": "两层前馈网络 · Transformer MLP",
+      "cues": {
+        "open": 0,
+        "row": 87,
+        "naive": 508,
+        "gather": 691,
+        "two": 792,
+        "how": 1316,
+        "pair": 1421,
+        "middle": 1676,
+        "halve": 1873
+      },
+      "stableFrames": [
+        751,
+        1970
+      ],
+      "captions": [
+        [
+          0,
+          174,
+          "把「按列切」与「按行切」摆在一起，"
+        ],
+        [
+          174,
+          431,
+          "一道经典的工业级优化谜题呼之欲出！"
+        ],
+        [
+          431,
+          561,
+          "在 Percy 的极简演示代码里，"
+        ],
+        [
+          561,
+          728,
+          "每一层矩阵乘后面都硬跟了一次 All-Gather，"
+        ],
+        [
+          728,
+          957,
+          "如果照搬进包含升维 W1 与降维 W2"
+        ],
+        [
+          957,
+          1146,
+          " 两层线性变换的标准 Transformer MLP 块，"
+        ],
+        [
+          1146,
+          1316,
+          "每过一块就得做两次跨卡集合通信！"
+        ],
+        [
+          1316,
+          1421,
+          "英伟达著名的 Megatron-LM"
+        ],
+        [
+          1421,
+          1612,
+          " 是怎样巧妙搭配 W1 与 W2 的切分方向，"
+        ],
+        [
+          1612,
+          1873,
+          "从而彻底省掉中间激活拼接、"
+        ],
+        [
+          1873,
+          2050,
+          "把通信次数直接砍掉一半的呢？"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "row",
+          "wordFrame": 87,
+          "kind": "highlight"
+        },
+        {
+          "cue": "naive",
+          "wordFrame": 508,
+          "kind": "highlight"
+        },
+        {
+          "cue": "gather",
+          "wordFrame": 691,
+          "kind": "highlight"
+        },
+        {
+          "cue": "two",
+          "wordFrame": 792,
+          "kind": "number"
+        },
+        {
+          "cue": "how",
+          "wordFrame": 1316,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "wordFrame": 1421,
+          "kind": "highlight"
+        },
+        {
+          "cue": "middle",
+          "wordFrame": 1676,
+          "kind": "highlight"
+        },
+        {
+          "cue": "halve",
+          "wordFrame": 1873,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "megatron_column_then_row_zero_middle_sync",
+      "kind": "reveal",
+      "frames": 2106,
+      "title": "先列后行 · Megatron-LM",
+      "cues": {
+        "open": 0,
+        "column": 74,
+        "row": 191,
+        "quarter": 503,
+        "gelu": 752,
+        "zero": 809,
+        "middle": 984,
+        "clear": 1059,
+        "horizontal": 1179,
+        "fit": 1358,
+        "local": 1504,
+        "one": 1651,
+        "reduce": 1679,
+        "heads": 1933
+      },
+      "stableFrames": [
+        1075,
+        2026
+      ],
+      "captions": [
+        [
+          0,
+          267,
+          "答案精妙绝伦：「前层按列切、后层按行切」！"
+        ],
+        [
+          267,
+          442,
+          "第一层升维矩阵 W1 竖着按列切成四瓣，"
+        ],
+        [
+          442,
+          642,
+          "各卡算出局部隐藏状态后"
+        ],
+        [
+          642,
+          886,
+          "原地过完逐元素 GELU，"
+        ],
+        [
+          886,
+          1096,
+          "此时千万别做 All-Gather——"
+        ],
+        [
+          1096,
+          1234,
+          "直接把这份 1/4 宽度的激活喂进"
+        ],
+        [
+          1234,
+          1358,
+          "按行横切成四瓣的第二层降维矩阵 W2！"
+        ],
+        [
+          1358,
+          1574,
+          "两块分片在本地严丝合缝完成内维相乘，"
+        ],
+        [
+          1574,
+          1729,
+          "直到整座两层 MLP 出口处"
+        ],
+        [
+          1729,
+          1883,
+          "才发起唯一一次求和 All-Reduce"
+        ],
+        [
+          1883,
+          2106,
+          "（多头自注意力的 QKV 分头与输出投影 O 同样照此办理）！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "column",
+          "wordFrame": 74,
+          "kind": "highlight"
+        },
+        {
+          "cue": "row",
+          "wordFrame": 191,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quarter",
+          "wordFrame": 503,
+          "kind": "number"
+        },
+        {
+          "cue": "gelu",
+          "wordFrame": 752,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "wordFrame": 809,
+          "kind": "highlight"
+        },
+        {
+          "cue": "middle",
+          "wordFrame": 984,
+          "kind": "highlight"
+        },
+        {
+          "cue": "clear",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "horizontal",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fit",
+          "wordFrame": 1358,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "wordFrame": 1504,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "wordFrame": 1651,
+          "kind": "number"
+        },
+        {
+          "cue": "reduce",
+          "wordFrame": 1679,
+          "kind": "highlight"
+        },
+        {
+          "cue": "heads",
+          "wordFrame": 1933,
+          "kind": "highlight"
+        }
+      ],
+      "paper": {
+        "source": "Shoeybi et al., 2019, Megatron-LM",
+        "ref": "arXiv:1909.08053, Fig. 3(a,b)"
+      }
+    },
+    {
+      "id": "tp_per_layer_activation_traffic_calculation",
+      "kind": "number",
+      "frames": 2106,
+      "title": "串行关键路径 · Critical path",
+      "cues": {
+        "open": 0,
+        "layers": 530,
+        "attention": 640,
+        "both": 773,
+        "count": 865,
+        "ddp": 1119,
+        "overlap": 1300,
+        "tp": 1419,
+        "wait": 1769,
+        "cores": 1964
+      },
+      "stableFrames": [
+        1052,
+        2026
+      ],
+      "captions": [
+        [
+          0,
+          263,
+          "即便用上 Megatron 砍半奇招，"
+        ],
+        [
+          263,
+          506,
+          "张量并行的通信频率依旧高得惊人！"
+        ],
+        [
+          506,
+          725,
+          "在每层含注意力与 MLP 的 80 层大模型里，"
+        ],
+        [
+          725,
+          843,
+          "每跑一步前向加反向"
+        ],
+        [
+          843,
+          1033,
+          "仍要串行穿过 320 次跨卡集合通信！"
+        ],
+        [
+          1033,
+          1119,
+          "更关键的是，"
+        ],
+        [
+          1119,
+          1300,
+          "DDP 的梯度同步可以藏在反向算子背后"
+        ],
+        [
+          1300,
+          1419,
+          "悄悄并行，"
+        ],
+        [
+          1419,
+          1620,
+          "而张量并行的每一次激活同步"
+        ],
+        [
+          1620,
+          1769,
+          "都死死横在下一层开算前的串行关键路径上："
+        ],
+        [
+          1769,
+          1915,
+          "上一层没拼完，"
+        ],
+        [
+          1915,
+          2106,
+          "下一层张量核心就只能干瞪眼空等！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "layers",
+          "wordFrame": 530,
+          "kind": "number"
+        },
+        {
+          "cue": "attention",
+          "wordFrame": 640,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "wordFrame": 773,
+          "kind": "highlight"
+        },
+        {
+          "cue": "count",
+          "wordFrame": 865,
+          "kind": "number"
+        },
+        {
+          "cue": "ddp",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "wordFrame": 1300,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tp",
+          "wordFrame": 1419,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "wordFrame": 1769,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cores",
+          "wordFrame": 1964,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "why_tp_must_stay_inside_nvlink_domain",
+      "kind": "number",
+      "frames": 1833,
+      "title": "节点内互联 · NVLink domain",
+      "cues": {
+        "open": 0,
+        "domain": 489,
+        "eight": 594,
+        "rack": 715,
+        "hopper": 791,
+        "blackwell": 896,
+        "flow": 1080,
+        "latency": 1204,
+        "cross": 1305,
+        "cable": 1503,
+        "stall": 1688
+      },
+      "stableFrames": [
+        952,
+        1753
+      ],
+      "captions": [
+        [
+          0,
+          210,
+          "这笔高频通信账直接锁死了张量并行的物理生存半径！"
+        ],
+        [
+          210,
+          328,
+          "正如 Percy 在课上反复叮嘱的，"
+        ],
+        [
+          328,
+          530,
+          "张量并行几乎只能圈定在"
+        ],
+        [
+          530,
+          652,
+          "单机 8 卡 NVLink 交换域"
+        ],
+        [
+          652,
+          791,
+          "（或昂贵的 NVL72 整机柜）内部运行——"
+        ],
+        [
+          791,
+          1015,
+          "靠着每秒 900 GB 到 1.8 TB 的恐怖带宽"
+        ],
+        [
+          1015,
+          1080,
+          "与不足一毫秒的延迟，"
+        ],
+        [
+          1080,
+          1305,
+          "层间激活才能在眨眼间聚散完毕。"
+        ],
+        [
+          1305,
+          1471,
+          "一旦贸然把张量并行拉扯到跨机柜的"
+        ],
+        [
+          1471,
+          1588,
+          "低速 InfiniBand 或以太网上，"
+        ],
+        [
+          1588,
+          1833,
+          "昂贵的计算集群立刻沦为等网线的昂贵暖气片！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "domain",
+          "wordFrame": 489,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "wordFrame": 594,
+          "kind": "number"
+        },
+        {
+          "cue": "rack",
+          "wordFrame": 715,
+          "kind": "number"
+        },
+        {
+          "cue": "hopper",
+          "wordFrame": 791,
+          "kind": "number"
+        },
+        {
+          "cue": "blackwell",
+          "wordFrame": 896,
+          "kind": "number"
+        },
+        {
+          "cue": "flow",
+          "wordFrame": 1080,
+          "kind": "highlight"
+        },
+        {
+          "cue": "latency",
+          "wordFrame": 1204,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cross",
+          "wordFrame": 1305,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cable",
+          "wordFrame": 1503,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stall",
+          "wordFrame": 1688,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "beyond_single_node_need_for_depth_sharding",
+      "kind": "prose",
+      "frames": 1666,
+      "title": "按深度切分 · Pipeline parallelism",
+      "cues": {
+        "open": 0,
+        "model": 78,
+        "trillion": 137,
+        "overflow": 210,
+        "eight": 268,
+        "nodes": 426,
+        "link": 614,
+        "choke": 832,
+        "batch": 882,
+        "turn": 997,
+        "depth": 1185,
+        "slice": 1317,
+        "layers": 1446,
+        "next": 1536
+      },
+      "stableFrames": [
+        931,
+        1586
+      ],
+      "captions": [
+        [
+          0,
+          70,
+          "那么问题来了："
+        ],
+        [
+          70,
+          210,
+          "当你要训的数千亿乃至万亿参数巨兽"
+        ],
+        [
+          210,
+          335,
+          "连整整一台 8 卡节点都装不下，"
+        ],
+        [
+          335,
+          572,
+          "必须跨越几台甚至几十台机器，"
+        ],
+        [
+          572,
+          846,
+          "而跨机网线又承受不起张量并行的层层轰炸时，"
+        ],
+        [
+          846,
+          990,
+          "该往哪里下第三刀？"
+        ],
+        [
+          990,
+          1168,
+          "答案就在神经网络尚未触碰的"
+        ],
+        [
+          1168,
+          1317,
+          "第三根正交维度上——"
+        ],
+        [
+          1317,
+          1467,
+          "顺着层数深度把整座高塔一截截分给不同机器，"
+        ],
+        [
+          1467,
+          1666,
+          "在第六幕开启「流水线并行」！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "model",
+          "wordFrame": 78,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trillion",
+          "wordFrame": 137,
+          "kind": "number"
+        },
+        {
+          "cue": "overflow",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "wordFrame": 268,
+          "kind": "number"
+        },
+        {
+          "cue": "nodes",
+          "wordFrame": 426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "link",
+          "wordFrame": 614,
+          "kind": "highlight"
+        },
+        {
+          "cue": "choke",
+          "wordFrame": 832,
+          "kind": "highlight"
+        },
+        {
+          "cue": "batch",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "turn",
+          "wordFrame": 997,
+          "kind": "highlight"
+        },
+        {
+          "cue": "depth",
+          "wordFrame": 1185,
+          "kind": "highlight"
+        },
+        {
+          "cue": "slice",
+          "wordFrame": 1317,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers",
+          "wordFrame": 1446,
+          "kind": "highlight"
+        },
+        {
+          "cue": "next",
+          "wordFrame": 1536,
+          "kind": "highlight"
+        }
+      ]
+    }
+  ]
+}
