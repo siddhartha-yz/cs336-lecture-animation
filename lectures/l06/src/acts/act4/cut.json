@@ -1,0 +1,1675 @@
+{
+  "title": "手写算子核函数：性能剖析、CUDA 与 Triton 实战",
+  "lecture": 6,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "en",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 4,
+  "audioTag": "l06-40m-act4",
+  "scenes": [
+    {
+      "id": "openai_triton_block_programming_paradigm",
+      "kind": "body",
+      "title": "块级编程范式 · Block-Level Programming",
+      "apparatus": "granularity-lens",
+      "frames": 1911,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        810,
+        1515,
+        1807
+      ],
+      "cues": {
+        "open": 0,
+        "origin": 16,
+        "tillet": 125,
+        "year": 235,
+        "python": 513,
+        "scalar": 838,
+        "vector": 1079,
+        "tensor": 1382,
+        "tileLoad": 1675,
+        "chip": 1802,
+        "store": 1836
+      },
+      "captions": [
+        [
+          6,
+          159,
+          "为把研究者从繁琐的 C++ 线程账本里解放出来，"
+        ],
+        [
+          159,
+          417,
+          "OpenAI 于 2021 年推出了如今大模型界标配的核函数语言 Triton！"
+        ],
+        [
+          417,
+          790,
+          "它带来两大变革：第一，直接用 Python 语法写核函数；"
+        ],
+        [
+          790,
+          1036,
+          "第二，思考粒度从「单个标量线程干什么」"
+        ],
+        [
+          1036,
+          1280,
+          "跃升为「整个线程块 Thread Block 干什么」！"
+        ],
+        [
+          1280,
+          1611,
+          "块作为连接全局矩阵与底层标量的黄金中间层，"
+        ],
+        [
+          1611,
+          1911,
+          "让分块搬运与片上计算变得格外自然。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "origin",
+          "word": "Triton",
+          "wordFrame": 16,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tillet",
+          "word": "Tillet",
+          "wordFrame": 125,
+          "kind": "highlight"
+        },
+        {
+          "cue": "year",
+          "word": "2021",
+          "wordFrame": 235,
+          "kind": "number"
+        },
+        {
+          "cue": "python",
+          "word": "Python",
+          "wordFrame": 513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scalar",
+          "word": "scalar",
+          "wordFrame": 838,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vector",
+          "word": "vector",
+          "wordFrame": 1079,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tensor",
+          "word": "PyTorch's",
+          "wordFrame": 1382,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tileLoad",
+          "word": "loads",
+          "wordFrame": 1675,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chip",
+          "word": "chip",
+          "wordFrame": 1802,
+          "kind": "highlight"
+        },
+        {
+          "cue": "store",
+          "word": "stores",
+          "wordFrame": 1836,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "cuda_vs_triton_division_of_labor",
+      "kind": "body",
+      "title": "片内脏活全自动 · Coalescing · SRAM · Warps Auto",
+      "apparatus": "responsibility-matrix",
+      "frames": 2045,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        675,
+        1130,
+        1900
+      ],
+      "cues": {
+        "open": 0,
+        "table": 245,
+        "dram": 440,
+        "cudaDram": 607,
+        "autoDram": 642,
+        "shared": 775,
+        "cudaShared": 1015,
+        "autoShared": 1073,
+        "warp": 1205,
+        "cudaWarp": 1381,
+        "autoWarp": 1448,
+        "across": 1597,
+        "both": 1782,
+        "tile": 1950
+      },
+      "captions": [
+        [
+          35,
+          223,
+          "升维到「线程块」究竟替我们省了多少力？"
+        ],
+        [
+          223,
+          431,
+          "看课堂代码里的四行职责对比表："
+        ],
+        [
+          431,
+          607,
+          "第一，从 DRAM 抓数据的访存合并，"
+        ],
+        [
+          607,
+          719,
+          "CUDA 手写，Triton 全自动；"
+        ],
+        [
+          719,
+          1015,
+          "第二，片上共享内存划拨与存取编排，"
+        ],
+        [
+          1015,
+          1195,
+          "CUDA 手写，Triton 全自动；"
+        ],
+        [
+          1195,
+          1381,
+          "第三，单个 SM 内的线程束调度与同步，"
+        ],
+        [
+          1381,
+          1572,
+          "CUDA 手写，Triton 全自动！"
+        ],
+        [
+          1572,
+          1823,
+          "唯独第四行——跨 SM 的网格切分与分块算法设计，"
+        ],
+        [
+          1823,
+          2045,
+          "留给程序员亲手掌控！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "table",
+          "word": "table",
+          "wordFrame": 245,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dram",
+          "word": "memory",
+          "wordFrame": 440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cudaDram",
+          "word": "manual",
+          "wordFrame": 607,
+          "kind": "highlight"
+        },
+        {
+          "cue": "autoDram",
+          "word": "automatic",
+          "wordFrame": 642,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 775,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cudaShared",
+          "word": "manual",
+          "wordFrame": 1015,
+          "kind": "highlight"
+        },
+        {
+          "cue": "autoShared",
+          "word": "automatic",
+          "wordFrame": 1073,
+          "kind": "highlight"
+        },
+        {
+          "cue": "warp",
+          "word": "warp",
+          "wordFrame": 1205,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cudaWarp",
+          "word": "manual",
+          "wordFrame": 1381,
+          "kind": "highlight"
+        },
+        {
+          "cue": "autoWarp",
+          "word": "automatic",
+          "wordFrame": 1448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "across",
+          "word": "scheduling",
+          "wordFrame": 1597,
+          "kind": "highlight"
+        },
+        {
+          "cue": "both",
+          "word": "manual",
+          "wordFrame": 1782,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tile",
+          "word": "tile",
+          "wordFrame": 1950,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "triton_gelu_host_launcher_and_pointers",
+      "kind": "body",
+      "title": "显式预分输出 · torch.empty_like(x)",
+      "apparatus": "host-grid-and-buffers",
+      "frames": 2035,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        890,
+        1585,
+        1890
+      ],
+      "cues": {
+        "open": 0,
+        "elements": 313,
+        "cuda": 595,
+        "contiguous": 629,
+        "allocate": 759,
+        "pointers": 1192,
+        "width": 1395,
+        "ceil": 1633,
+        "launch": 1656,
+        "grid": 1755,
+        "args": 1875
+      },
+      "captions": [
+        [
+          31,
+          217,
+          "马上拆解第一颗 Triton 核函数 triton gelu！"
+        ],
+        [
+          217,
+          508,
+          "先看外层 Python 启动器："
+        ],
+        [
+          508,
+          705,
+          "断言输入张量 x 在 GPU 上且连续，"
+        ],
+        [
+          705,
+          1003,
+          "调 torch.empty like(x) 显式开辟输出张量 y——"
+        ],
+        [
+          1003,
+          1336,
+          "因为核函数靠指针原地写显存而非返回对象。"
+        ],
+        [
+          1336,
+          1541,
+          "接着把 8192 等任意长度按每块 1024 切分，"
+        ],
+        [
+          1541,
+          1737,
+          "调 triton.cdiv 算出块数，"
+        ],
+        [
+          1737,
+          1875,
+          "用方括号网格语法 [(num blocks,)] "
+        ],
+        [
+          1875,
+          2035,
+          "传入首地址与块宽。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "elements",
+          "word": "eight-thousand-one-hundred-ninety-two-element",
+          "wordFrame": 313,
+          "kind": "number"
+        },
+        {
+          "cue": "cuda",
+          "word": "CUDA",
+          "wordFrame": 595,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contiguous",
+          "word": "contiguous",
+          "wordFrame": 629,
+          "kind": "highlight"
+        },
+        {
+          "cue": "allocate",
+          "word": "allocate",
+          "wordFrame": 759,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pointers",
+          "word": "pointers",
+          "wordFrame": 1192,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "one",
+          "wordFrame": 1395,
+          "kind": "number"
+        },
+        {
+          "cue": "ceil",
+          "word": "cdiv",
+          "wordFrame": 1633,
+          "kind": "highlight"
+        },
+        {
+          "cue": "launch",
+          "word": "launch",
+          "wordFrame": 1656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "grid",
+          "word": "square-bracket",
+          "wordFrame": 1755,
+          "kind": "highlight"
+        },
+        {
+          "cue": "args",
+          "word": "passing",
+          "wordFrame": 1875,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "program_id_arange_and_pointer_vectors",
+      "kind": "body",
+      "title": "块身份标识 · tl.program_id(axis=0)",
+      "apparatus": "program-address-ruler",
+      "frames": 1973,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        905,
+        1450,
+        1880
+      ],
+      "cues": {
+        "open": 0,
+        "jit": 216,
+        "ptr": 487,
+        "constexpr": 740,
+        "power": 881,
+        "wake": 1068,
+        "pid": 1211,
+        "start": 1376,
+        "arange": 1564,
+        "width": 1742
+      },
+      "captions": [
+        [
+          33,
+          263,
+          "加上 @triton.jit 进入核函数本体："
+        ],
+        [
+          263,
+          574,
+          "x ptr 和 y ptr 此刻是指向 HBM 首地址的整数指针，"
+        ],
+        [
+          574,
+          1037,
+          "BLOCK SIZE 则标为编译期常量 tl.constexpr。"
+        ],
+        [
+          1037,
+          1176,
+          "当前块醒来后，"
+        ],
+        [
+          1176,
+          1343,
+          "先调 tl.program id(axis=0) 查清块号 pid，"
+        ],
+        [
+          1343,
+          1494,
+          "乘 BLOCK SIZE 得到起点下标；"
+        ],
+        [
+          1494,
+          1713,
+          "再加一句 tl.arange(0, BLOCK SIZE)，"
+        ],
+        [
+          1713,
+          1973,
+          "一口气生成整整 1024 个连续整数构成的偏移向量 offsets！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "jit",
+          "word": "jit",
+          "wordFrame": 216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptr",
+          "word": "x",
+          "wordFrame": 487,
+          "kind": "highlight"
+        },
+        {
+          "cue": "constexpr",
+          "word": "constexpr",
+          "wordFrame": 740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "power",
+          "word": "power-of-two",
+          "wordFrame": 881,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wake",
+          "word": "block",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pid",
+          "word": "program",
+          "wordFrame": 1211,
+          "kind": "highlight"
+        },
+        {
+          "cue": "start",
+          "word": "pid",
+          "wordFrame": 1376,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arange",
+          "word": "arange",
+          "wordFrame": 1564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "one-thousand-twenty-four-element",
+          "wordFrame": 1742,
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "masked_block_load_and_exponential_tanh",
+      "kind": "body",
+      "title": "布尔掩码护栏 · mask = offsets < num_elements",
+      "apparatus": "tail-mask-and-arithmetic",
+      "frames": 2035,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        815,
+        1320,
+        1950
+      ],
+      "cues": {
+        "open": 0,
+        "length": 101,
+        "mask": 448,
+        "valid": 621,
+        "invalid": 684,
+        "address": 921,
+        "load": 1193,
+        "chip": 1307,
+        "exp": 1533,
+        "divide": 1628,
+        "result": 1836,
+        "writeMask": 1919,
+        "store": 1970
+      },
+      "captions": [
+        [
+          0,
+          178,
+          "张量长度没有固定值，"
+        ],
+        [
+          178,
+          351,
+          "很难恰好被 1024 整除。"
+        ],
+        [
+          351,
+          588,
+          "用 mask = offsets < num_elements 计算布尔掩码向量。"
+        ],
+        [
+          588,
+          837,
+          "有效元素标为真，尾部越界的位置标为假。"
+        ],
+        [
+          837,
+          1000,
+          "指针加上偏移量，也就是 x_ptr + offsets，"
+        ],
+        [
+          1000,
+          1167,
+          "就得到一整块元素的全局地址。"
+        ],
+        [
+          1167,
+          1415,
+          "tl.load 按掩码把有效的浮点数读到片上。"
+        ],
+        [
+          1415,
+          1533,
+          "双曲正切可以用指数来算，"
+        ],
+        [
+          1533,
+          1793,
+          "用 tl.exp 求出 (exp(2a)-1)/(exp(2a)+1)。"
+        ],
+        [
+          1793,
+          1919,
+          "在寄存器里算出 GELU 的结果 y，"
+        ],
+        [
+          1919,
+          2035,
+          "最后调 tl.store 带掩码一次性写回 HBM！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "length",
+          "word": "tensor",
+          "wordFrame": 101,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mask",
+          "word": "mask",
+          "wordFrame": 448,
+          "kind": "highlight"
+        },
+        {
+          "cue": "valid",
+          "word": "valid",
+          "wordFrame": 621,
+          "kind": "highlight"
+        },
+        {
+          "cue": "invalid",
+          "word": "out-of-bounds",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "address",
+          "word": "x",
+          "wordFrame": 921,
+          "kind": "highlight"
+        },
+        {
+          "cue": "load",
+          "word": "load",
+          "wordFrame": 1193,
+          "kind": "highlight"
+        },
+        {
+          "cue": "chip",
+          "word": "chip",
+          "wordFrame": 1307,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exp",
+          "word": "exp",
+          "wordFrame": 1533,
+          "kind": "highlight"
+        },
+        {
+          "cue": "divide",
+          "word": "divided",
+          "wordFrame": 1628,
+          "kind": "highlight"
+        },
+        {
+          "cue": "result",
+          "word": "Y",
+          "wordFrame": 1836,
+          "kind": "highlight"
+        },
+        {
+          "cue": "writeMask",
+          "word": "masked",
+          "wordFrame": 1919,
+          "kind": "highlight"
+        },
+        {
+          "cue": "store",
+          "word": "store",
+          "wordFrame": 1970,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "triton_interpret_debugging_vs_speed_trap",
+      "kind": "body",
+      "title": "单步调试神器 · TRITON_INTERPRET=1 (pdb)",
+      "apparatus": "interpreter-switch",
+      "frames": 1825,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        853,
+        1210,
+        1665
+      ],
+      "cues": {
+        "open": 0,
+        "interpret": 497,
+        "step": 534,
+        "pdb": 682,
+        "pid": 803,
+        "offsets": 811,
+        "mask": 856,
+        "flip": 1067,
+        "native": 1160,
+        "emulation": 1299,
+        "noPtx": 1466,
+        "jit": 1542,
+        "run": 1686
+      },
+      "captions": [
+        [
+          0,
+          159,
+          "Percy 分享了两条 Triton 使用经验，"
+        ],
+        [
+          159,
+          290,
+          "跑分前就用得上。"
+        ],
+        [
+          290,
+          513,
+          "第一，把环境变量 TRITON_INTERPRET 设为 1，"
+        ],
+        [
+          513,
+          756,
+          "就能用普通 Python 调试器在 CPU 上逐行单步跟踪核函数，"
+        ],
+        [
+          756,
+          971,
+          "像看 NumPy 数组一样检查 pid、offsets 和 mask。"
+        ],
+        [
+          971,
+          1180,
+          "第二，把 TRITON_INTERPRET 改回 0，"
+        ],
+        [
+          1180,
+          1253,
+          "再开始测速。"
+        ],
+        [
+          1253,
+          1499,
+          "解释模式在主机 CPU 上逐块模拟，速度慢，也不会生成 PTX。"
+        ],
+        [
+          1499,
+          1672,
+          "而 JIT 模式会编译出原生 GPU 代码，"
+        ],
+        [
+          1672,
+          1825,
+          "速度几乎和 PyTorch 内置实现一样快。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "interpret",
+          "word": "one",
+          "wordFrame": 497,
+          "kind": "number"
+        },
+        {
+          "cue": "step",
+          "word": "step",
+          "wordFrame": 534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pdb",
+          "word": "debugger",
+          "wordFrame": 682,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pid",
+          "word": "pid",
+          "wordFrame": 803,
+          "kind": "highlight"
+        },
+        {
+          "cue": "offsets",
+          "word": "offsets",
+          "wordFrame": 811,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mask",
+          "word": "masks",
+          "wordFrame": 856,
+          "kind": "highlight"
+        },
+        {
+          "cue": "flip",
+          "word": "flip",
+          "wordFrame": 1067,
+          "kind": "highlight"
+        },
+        {
+          "cue": "native",
+          "word": "zero",
+          "wordFrame": 1160,
+          "kind": "number"
+        },
+        {
+          "cue": "emulation",
+          "word": "emulates",
+          "wordFrame": 1299,
+          "kind": "highlight"
+        },
+        {
+          "cue": "noPtx",
+          "word": "zero",
+          "wordFrame": 1466,
+          "kind": "number"
+        },
+        {
+          "cue": "jit",
+          "word": "JIT",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "run",
+          "word": "runs",
+          "wordFrame": 1686,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "python_on_gpu_illusion_q",
+      "kind": "question",
+      "title": "显卡怎跑 Python · How Does Python Run?",
+      "apparatus": "sm-question-probes",
+      "frames": 1852,
+      "holdFrames": 180,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        1050,
+        1490,
+        1827
+      ],
+      "cues": {
+        "open": 0,
+        "python": 526,
+        "load": 833,
+        "width": 994,
+        "silicon": 1202,
+        "shared": 1353,
+        "thread": 1561,
+        "stall": 1761
+      },
+      "captions": [
+        [
+          0,
+          183,
+          "讲到这里，一位同学举手发问。"
+        ],
+        [
+          183,
+          421,
+          "这个问题直指 Triton 的工作原理。"
+        ],
+        [
+          421,
+          605,
+          "显卡上显然没有装 Python 解释器！"
+        ],
+        [
+          605,
+          763,
+          "当我们在 @triton.jit 里"
+        ],
+        [
+          763,
+          918,
+          "写下 x = tl.load(x_ptr + offsets)，"
+        ],
+        [
+          918,
+          1066,
+          "一次加载 1024 个元素时，"
+        ],
+        [
+          1066,
+          1234,
+          "硅片底层到底发生了什么？"
+        ],
+        [
+          1234,
+          1404,
+          "这些数据会先经过共享内存，"
+        ],
+        [
+          1404,
+          1536,
+          "还是直接进入线程的寄存器？"
+        ],
+        [
+          1536,
+          1718,
+          "每条硬件线程实际分担几个元素？"
+        ],
+        [
+          1718,
+          1852,
+          "等待 HBM 读取时 SM 难道在干等吗？"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "python",
+          "word": "Python",
+          "wordFrame": 526,
+          "kind": "highlight"
+        },
+        {
+          "cue": "load",
+          "word": "load",
+          "wordFrame": 833,
+          "kind": "highlight"
+        },
+        {
+          "cue": "width",
+          "word": "twenty-four",
+          "wordFrame": 994,
+          "kind": "highlight"
+        },
+        {
+          "cue": "silicon",
+          "word": "silicon",
+          "wordFrame": 1202,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "shared",
+          "wordFrame": 1353,
+          "kind": "highlight"
+        },
+        {
+          "cue": "thread",
+          "word": "elements",
+          "wordFrame": 1561,
+          "kind": "highlight"
+        },
+        {
+          "cue": "stall",
+          "word": "stall",
+          "wordFrame": 1761,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "ptx_virtual_isa_and_register_anatomy",
+      "kind": "body",
+      "title": "虚拟汇编揭秘 · NVIDIA PTX ISA",
+      "apparatus": "ptx-trace-and-load-path",
+      "frames": 2016,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        855,
+        1453,
+        1940
+      ],
+      "cues": {
+        "open": 0,
+        "cache": 210,
+        "ptx": 323,
+        "virtual": 458,
+        "compiler": 919,
+        "single": 1119,
+        "cta": 1313,
+        "tid": 1440,
+        "load": 1613,
+        "hbm": 1724,
+        "float": 1814
+      },
+      "captions": [
+        [
+          0,
+          232,
+          "Percy 打开了 Triton 的编译缓存，"
+        ],
+        [
+          232,
+          334,
+          "从里面调出生成的 PTX。"
+        ],
+        [
+          334,
+          596,
+          "PTX 即「并行线程执行指令集」，是英伟达 GPU 的虚拟汇编。"
+        ],
+        [
+          596,
+          703,
+          "看一眼 PTX 就能明白，"
+        ],
+        [
+          703,
+          947,
+          "Python 代码其实是写给编译器的规格说明。"
+        ],
+        [
+          947,
+          1208,
+          "「线程块」抽象已被编译器彻底拆解还原为单线程指令流！"
+        ],
+        [
+          1208,
+          1421,
+          "每条线程靠特殊寄存器 %ctaid.x 认领块号、"
+        ],
+        [
+          1421,
+          1585,
+          "%tid.x 认领线程号；"
+        ],
+        [
+          1585,
+          1735,
+          "ld.global 从 HBM 读出浮点数，"
+        ],
+        [
+          1735,
+          1866,
+          "直接放进每条线程的 %f 寄存器，"
+        ],
+        [
+          1866,
+          2016,
+          "整个过程都不经过共享内存。"
+        ]
+      ],
+      "paper": {
+        "source": "Triton Generated PTX · lecture_06.py",
+        "ref": "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_06.json&step=8214"
+      },
+      "beats": [
+        {
+          "cue": "cache",
+          "word": "cache",
+          "wordFrame": 210,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptx",
+          "word": "PTX",
+          "wordFrame": 323,
+          "kind": "highlight"
+        },
+        {
+          "cue": "virtual",
+          "word": "virtual",
+          "wordFrame": 458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compiler",
+          "word": "compiler",
+          "wordFrame": 919,
+          "kind": "highlight"
+        },
+        {
+          "cue": "single",
+          "word": "single-thread",
+          "wordFrame": 1119,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cta",
+          "word": "ctaid",
+          "wordFrame": 1313,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tid",
+          "word": "tid",
+          "wordFrame": 1440,
+          "kind": "highlight"
+        },
+        {
+          "cue": "load",
+          "word": "ld",
+          "wordFrame": 1613,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 1724,
+          "kind": "highlight"
+        },
+        {
+          "cue": "float",
+          "word": "F",
+          "wordFrame": 1814,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "automatic_eight_element_thread_coarsening",
+      "kind": "body",
+      "title": "自动线程粗化 · Auto 8× Thread Coarsening",
+      "apparatus": "two-vector-loads",
+      "frames": 1742,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        756,
+        1410,
+        1676
+      ],
+      "cues": {
+        "open": 0,
+        "register": 128,
+        "firstLoad": 523,
+        "secondLoad": 645,
+        "eight": 689,
+        "block": 969,
+        "coarse": 1324,
+        "threads": 1540,
+        "wide": 1608
+      },
+      "captions": [
+        [
+          0,
+          235,
+          "继续往下翻看这份 PTX 汇编，"
+        ],
+        [
+          235,
+          456,
+          "第二个编译器惊喜跃然屏上："
+        ],
+        [
+          456,
+          625,
+          "数一数单条线程名下并排展开的加载槽，"
+        ],
+        [
+          625,
+          822,
+          "一条硬件线程居然一口气并行吞下了 8 个浮点数！"
+        ],
+        [
+          822,
+          1218,
+          "这正是第一幕讲过的「线程粗化 Thread Coarsening」："
+        ],
+        [
+          1218,
+          1390,
+          "Triton 编译器看穿逐元素计算很轻巧，"
+        ],
+        [
+          1390,
+          1578,
+          "自动把 1024 个元素分给 128 条线程（4 束 Warp），"
+        ],
+        [
+          1578,
+          1742,
+          "每条线程用宽向量指令连算 8 个元素！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "register",
+          "word": "register",
+          "wordFrame": 128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "firstLoad",
+          "word": "load",
+          "wordFrame": 523,
+          "kind": "highlight"
+        },
+        {
+          "cue": "secondLoad",
+          "word": "loads",
+          "wordFrame": 645,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 689,
+          "kind": "number"
+        },
+        {
+          "cue": "block",
+          "word": "block",
+          "wordFrame": 969,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coarse",
+          "word": "coarsening",
+          "wordFrame": 1324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "threads",
+          "word": "twenty-eight",
+          "wordFrame": 1540,
+          "kind": "number"
+        },
+        {
+          "cue": "wide",
+          "word": "vectorized",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "ptx_fma_ex2_and_st_global_walkthrough",
+      "kind": "body",
+      "title": "融合乘加指令 · fma.rn.f32",
+      "apparatus": "register-instruction-trace",
+      "frames": 1869,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        770,
+        1296,
+        1788
+      ],
+      "cues": {
+        "open": 0,
+        "integer": 65,
+        "float": 159,
+        "mul": 617,
+        "fma": 722,
+        "eight": 982,
+        "ex2": 1196,
+        "baseTwo": 1306,
+        "div": 1513,
+        "store": 1638,
+        "hbm": 1841
+      },
+      "captions": [
+        [
+          20,
+          236,
+          "顺着寄存器编号往下读，"
+        ],
+        [
+          236,
+          404,
+          "公式在硅片上的落点纤毫毕现："
+        ],
+        [
+          404,
+          584,
+          "%r 整数寄存器算好内存地址，"
+        ],
+        [
+          584,
+          722,
+          "%f 浮点寄存器依次执行 mul.f32 乘法"
+        ],
+        [
+          722,
+          1055,
+          "与 fma.rn.f32 融合乘加算完三次多项式，"
+        ],
+        [
+          1055,
+          1306,
+          "接着调硬件超越函数指令 ex2.approx "
+        ],
+        [
+          1306,
+          1591,
+          "算以 2 为底的指数并相除得出 tanh，"
+        ],
+        [
+          1591,
+          1869,
+          "最后由 st.global 把每线程 8 个结果写回 HBM。"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "integer",
+          "word": "R",
+          "wordFrame": 65,
+          "kind": "highlight"
+        },
+        {
+          "cue": "float",
+          "word": "F",
+          "wordFrame": 159,
+          "kind": "highlight"
+        },
+        {
+          "cue": "mul",
+          "word": "mul",
+          "wordFrame": 617,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fma",
+          "word": "fma",
+          "wordFrame": 722,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "eight",
+          "wordFrame": 982,
+          "kind": "number"
+        },
+        {
+          "cue": "ex2",
+          "word": "ex2",
+          "wordFrame": 1196,
+          "kind": "highlight"
+        },
+        {
+          "cue": "baseTwo",
+          "word": "base-two",
+          "wordFrame": 1306,
+          "kind": "highlight"
+        },
+        {
+          "cue": "div",
+          "word": "division",
+          "wordFrame": 1513,
+          "kind": "highlight"
+        },
+        {
+          "cue": "store",
+          "word": "st",
+          "wordFrame": 1638,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "HBM",
+          "wordFrame": 1841,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "warp_scheduler_hiding_tl_load_latency",
+      "kind": "body",
+      "title": "寄存器依赖挂起 · Register Dependency Stall",
+      "apparatus": "resident-warp-issue-clock",
+      "frames": 1688,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        786,
+        1200,
+        1654
+      ],
+      "cues": {
+        "open": 0,
+        "latency": 345,
+        "dependency": 460,
+        "load": 718,
+        "need": 861,
+        "wait": 1021,
+        "hundreds": 1055,
+        "scheduler": 1173,
+        "switchWarp": 1279,
+        "tick": 1328,
+        "resident": 1404,
+        "return": 1549,
+        "resume": 1630
+      },
+      "captions": [
+        [
+          40,
+          362,
+          "至于同学担心的「等待 HBM 读数时线程干等」，"
+        ],
+        [
+          362,
+          620,
+          "结合 PTX 视角也彻底解开："
+        ],
+        [
+          620,
+          909,
+          "当第 0 号线程束执行 ld.global 触发几百拍显存等待时，"
+        ],
+        [
+          909,
+          1128,
+          "就像一次零成本硬件挂起；"
+        ],
+        [
+          1128,
+          1363,
+          "SM 上的线程束调度器在下一拍立刻切去就绪的另一束线程猛做乘加，"
+        ],
+        [
+          1363,
+          1549,
+          "等数据落入 %f 寄存器再切回继续推进，"
+        ],
+        [
+          1549,
+          1688,
+          "完美藏住访存延迟！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "latency",
+          "word": "load",
+          "wordFrame": 345,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dependency",
+          "word": "dependency",
+          "wordFrame": 460,
+          "kind": "highlight"
+        },
+        {
+          "cue": "load",
+          "word": "ld",
+          "wordFrame": 718,
+          "kind": "highlight"
+        },
+        {
+          "cue": "need",
+          "word": "needing",
+          "wordFrame": 861,
+          "kind": "highlight"
+        },
+        {
+          "cue": "wait",
+          "word": "stalls",
+          "wordFrame": 1021,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hundreds",
+          "word": "hundreds",
+          "wordFrame": 1055,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scheduler",
+          "word": "scheduler",
+          "wordFrame": 1173,
+          "kind": "highlight"
+        },
+        {
+          "cue": "switchWarp",
+          "word": "switches",
+          "wordFrame": 1279,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tick",
+          "word": "clock",
+          "wordFrame": 1328,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resident",
+          "word": "resident",
+          "wordFrame": 1404,
+          "kind": "highlight"
+        },
+        {
+          "cue": "return",
+          "word": "hiding",
+          "wordFrame": 1549,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resume",
+          "word": "cleanly",
+          "wordFrame": 1630,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "id": "ptx_to_sass_compiler_stack_summary",
+      "kind": "body",
+      "title": "多层编译下降 · Python → IR → PTX → SASS",
+      "apparatus": "compiler-lowering-inspection",
+      "frames": 1793,
+      "black_head": 0,
+      "black_tail": 0,
+      "stableFrames": [
+        785,
+        1090,
+        1660
+      ],
+      "cues": {
+        "open": 0,
+        "asm": 89,
+        "python": 746,
+        "ir": 858,
+        "coalesce": 932,
+        "layout": 1028,
+        "coarse": 1058,
+        "ptx": 1179,
+        "sass": 1408,
+        "inspect": 1541,
+        "graph": 1714
+      },
+      "captions": [
+        [
+          31,
+          149,
+          "在绝大多数工程里，"
+        ],
+        [
+          149,
+          305,
+          "你完全不必手写晦涩的 PTX"
+        ],
+        [
+          305,
+          588,
+          "（除非在新一代加速卡上压榨编译器尚未支持的硬件指令）。"
+        ],
+        [
+          588,
+          819,
+          "现代编译栈从顶层 Triton Python 出发，"
+        ],
+        [
+          819,
+          1086,
+          "经中间层自动完成访存合并与线程粗化，"
+        ],
+        [
+          1086,
+          1265,
+          "吐出虚拟汇编 PTX，"
+        ],
+        [
+          1265,
+          1466,
+          "最终编译为特定架构的机器码 SASS。"
+        ],
+        [
+          1466,
+          1793,
+          "读懂 PTX，就握住了随时核查编译器底牌的终极放大镜！"
+        ]
+      ],
+      "beats": [
+        {
+          "cue": "asm",
+          "word": "PTX",
+          "wordFrame": 89,
+          "kind": "highlight"
+        },
+        {
+          "cue": "python",
+          "word": "Python",
+          "wordFrame": 746,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ir",
+          "word": "IR",
+          "wordFrame": 858,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coalesce",
+          "word": "coalescing",
+          "wordFrame": 932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layout",
+          "word": "layout",
+          "wordFrame": 1028,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coarse",
+          "word": "coarsening",
+          "wordFrame": 1058,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ptx",
+          "word": "PTX",
+          "wordFrame": 1179,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sass",
+          "word": "SASS",
+          "wordFrame": 1408,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inspect",
+          "word": "PTX",
+          "wordFrame": 1541,
+          "kind": "highlight"
+        },
+        {
+          "cue": "graph",
+          "word": "did",
+          "wordFrame": 1714,
+          "kind": "highlight"
+        }
+      ]
+    }
+  ]
+}
