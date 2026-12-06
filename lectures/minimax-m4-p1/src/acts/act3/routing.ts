@@ -1,211 +1,481 @@
-// Act 3.7–3.9: text-side stateful bias (Eq 9), the visual hotspot question, Block-Wise Expert Choice (Eq 10).
-import {Clock, Stage, P, at, arrow, check, chip, clamp, cross, cycle, ease, hash, ink, mix, on, off, packet,
-  ramp, trace, type XY} from './kit';
+// Act 3.7–3.9 · Cinema v3: text-side stateful bias (Eq 9), visual hotspot question, Block-Wise Expert Choice (Eq 10).
+import {
+  Clock, Stage, P, at, arrow, check, clamp, col, cross, cycle, dial, dimTo, ease, hCtl, hPath, hash,
+  ink, intervals, mix, mono, off, on, packet, ramp, sCtl, sPath, tex, texW, trace,
+  vBe, vBlk, vCB, vGate, vS, type XY,
+} from './kit';
 
-// Shared expert plane: 8 experts, one origin and one scale across 3.7 → 3.9.
-const E = 8, EX = (e:number) => 950+100*e, BASE = 600, BW = 56, CAP = 460;
-function experts(g:Stage, a:number, lit:(e:number) => number = () => 1) {
-  g.line([890, BASE, 1710, BASE], P.white, 1.5, a, true);
-  for (let e = 0; e < E; e++) ink(g, 'E' + (e+1), EX(e), BASE+28, 22, a*mix(.45, 1, lit(e)), P.white, 'center', 'number');
+// Shared 8-expert plane across 3.7 → 3.9: one origin and one rhythm.
+const E = 8;
+const EX = (e:number) => 990+102*e;
+const BW = 54;
+
+function expertAxis(g:Stage, baseY:number, a:number, lit:(e:number) => number = () => 1,
+    colorOf:(e:number) => string = () => P.white) {
+  if (a <= .002) return;
+  g.line([920, baseY, 1775, baseY], P.white, 2, a, false, true);
+  for (let e = 0; e < E; e++) {
+    mono(g, 'E'+(e+1), EX(e), baseY+30, 22, a*mix(.38, 1, lit(e)), colorOf(e));
+  }
 }
-// Token strip shared by 3.8 → 3.9: T T | 8 visual (B₁) | T T | 4 visual (B₂) | T T T T.
-const KIND = [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0];
-const TX = (i:number) => 200+76*i;
-function strip(g:Stage, a:number, textA:number, b:Clock, f:number) {
+
+// Shared 20-token mixed sequence across 3.8 → 3.9: T T | 8 Visual (B1) | T T | 4 Visual (B2) | T T T T.
+const KIND = [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0] as const;
+const TW = 68, TP = 82, TX0 = 148;
+const TX = (i:number) => TX0+TP*i;
+
+function tokenRibbon(g:Stage, y:number, h:number, a:number, textDim:number, visGlow:number, f:number) {
+  if (a <= .002) return;
   KIND.forEach((v, i) => {
-    const tone = v ? (hash(i, 3) > .5 ? P.cyan : P.blue) : P.gloss;
-    g.data([TX(i), 150, 60, 40], tone, .85*a*(v ? 1 : textA)*ramp(f, 4*i, 20));
+    const show = a*ramp(f, 3*i, 20);
+    if (show <= .002) return;
+    if (v) {
+      const c1 = hash(i, 3) > .5 ? P.blue : P.cyan;
+      g.gradRect([TX(i), y, TW, h], c1, P.lightCyan, {a:show, line:P.white, st:1.25, glow:visGlow});
+    } else {
+      g.gradRect([TX(i), y, TW, h], P.axis, P.gloss, {a:show*textDim, line:P.gloss, st:1});
+    }
   });
 }
 
-// ── 3.7 ─────────────────────────────────────────────────────────────────────
-const S = [.62, .48, .71, .35, .55, .66, .40, .52];
-const B = [0, .12, -.10, .05, .15, -.08, 0, .06];
-const PICK = [0, 4]; // top-2 of s + b (illustrative k = 2)
+// ── 3.7 · Text Routing with Stateful Bias (Eq 9) ────────────────────────────
+const S_AFF = [.62, .48, .71, .35, .55, .66, .40, .52];
+const B_VAL = [0, .12, -.10, .05, .15, -.08, 0, .06];
+const PICK = [0, 4]; // Top-2 of s + b (illustrative k = 2)
 const SKEW = [1, 1, 1, 1, 1, 1, -1, 1, 1, -1, -1, -1];
+const BASE7 = 716;
+
 export function textRouter(g:Stage, b:Clock) {
-  const f = b.frame, intro = ramp(f, 0, 40);
-  ink(g, 'Modality-Separated MoE · 模态分离 MoE', 960, 132, 30, on(b, 'moe', 40), P.white);
-  chip(g, [160, 176, 400, 68], P.gloss, 'Text Tokens · 文本词元', on(b, 'text'), 24, .4);
-  chip(g, [1360, 176, 400, 68], P.cyan, 'Visual Tokens · 视觉词元', on(b, 'modality')*.45, 24, .25, P.gloss);
-  // Eq 9.
-  ink(g, 'Eq 9 · Stateful Bias Routing · 有状态偏置路由', 160, 290, 24, on(b, 'eq9'), P.gold, 'left');
-  ink(g, 'sᵢₑ = σ(ℓᵢₑ)', 160, 350, 32, on(b, 'sigmoid'), P.white, 'left', 'formula');
-  ink(g, 'Bias-Free Affinity · 无偏置亲和力', 470, 350, 22, on(b, 'aff'), P.gloss, 'left');
-  ink(g, 'TopKₑ(sᵢₑ + bₑ, k)', 160, 420, 32, on(b, 'topk'), P.white, 'left', 'formula');
-  ink(g, 'Select · 选专家', 470, 420, 22, on(b, 'adjusted'), P.gloss, 'left');
-  ink(g, 'gᵢₑ = sᵢₑ / Σ sᵢₑ', 160, 490, 32, on(b, 'renorm'), P.green, 'left', 'formula');
-  ink(g, 'Gate: Bias-Free Only · 门控只用无偏置分数', 450, 490, 22, on(b, 'bfree2'), P.gloss, 'left');
-  // Expert columns.
-  const ex = on(b, 'each', 40), pk = on(b, 'picks', 30), rn = on(b, 'renorm', 40);
-  experts(g, ex, e => PICK.includes(e) ? 1 : 1-.6*pk);
+  const f = b.frame;
+  const intro = clamp(f/18);
+  const modA = on(b, 'modality', 28);
+  const txtOn = on(b, 'text', 32);
+
+  // Subtle camera breath toward the active workspace.
+  g.camera(mix(1, 1.012, ramp(f, at(b, 'bounded'), 560)), 0, 0, [960, 450]);
+
+  // Header & top modality-separated sequence strip (visible immediately from frame 18).
+  ink(g, 'Modality-Separated MoE · 模态分离路由', 960, 72, 32, intro*mix(.7, 1, on(b, 'moe', 28)), P.white);
+  const visFade = dimTo(1-txtOn, .24);
+  intervals(g, [120, 114, 796, 40], 10, intro,
+    {c1:P.blue, c2:P.cyan, hi1:P.cyan, hi2:P.lightCyan, base:.42, lit:i => txtOn*(i === 4 ? 1 : .42), glow:10});
+  intervals(g, [996, 114, 796, 40], 10, intro*visFade,
+    {c1:P.blue, c2:P.purple, base:.38, lit:() => 0});
+  g.line([956, 108, 956, 160], P.gold, 2.5, intro*mix(.4, 1, modA), false, false, false, 8*modA);
+  ink(g, 'Text Tokens · 文本词元', 120, 178, 22, intro*mix(.6, 1, txtOn), P.cyan, 'left');
+  ink(g, 'Visual Tokens · 视觉词元', 1792, 178, 22, intro*visFade, P.gloss, 'right');
+
+  // Flowing bezier trunk from active text token into the 8-expert routing manifold.
+  const exA = intro*mix(.35, 1, on(b, 'each', 30));
+  const pk = on(b, 'picks', 32);
+  const rn = on(b, 'renorm', 36);
+  const hub:XY = [1347, 250];
+  const srcPt:XY = [120+4.5*(796/10), 154];
+  const [ta, tc1, tc2, td] = sCtl(srcPt, hub);
+  const trunkT = on(b, 'each', 40);
+  g.bezier(ta, tc1, tc2, td, P.cyan, {st:2.5, a:.72*trunkT, t:trunkT, glow:8});
+  const trunkPath = sPath(srcPt, hub, 28);
+  for (let j = 0; j < 2; j++) {
+    packet(g, trunkPath, cycle(f, 78, j/2), P.cyan, trunkT*on(b, 'sigmoid', 24), 6.5);
+  }
+  g.dot(hub[0], hub[1], 7, P.gold, trunkT, false, 12);
+  g.dot(hub[0], hub[1], 3, P.white, trunkT);
+
+  // Fan-out lanes from router hub to each expert column.
   for (let e = 0; e < E; e++) {
-    const x = EX(e)-BW/2, sel = PICK.includes(e), dim = sel ? 1 : 1-.55*pk;
-    const hs = 300*S[e]*ramp(f, at(b, 'bfree')+6*e, 30);
-    g.data([x, BASE-hs, BW, hs], P.lightCyan, .86*ex*dim);
-    const bias = on(b, 'plus', 30)*(1-.75*rn), hb = 300*B[e];
-    if (B[e] > 0) g.data([x, BASE-hs-hb, BW, hb], P.gold, .9*bias*dim);
-    if (B[e] < 0) g.rect([x, BASE-hs, BW, -hb], P.coral, 2, bias*dim, true, true);
-    if (sel) {
-      g.rect([x-6, BASE-300*(S[e]+B[e])-8, BW+12, 300*(S[e]+B[e])+8], P.gold, 2.5, pk*(1-rn*.6), true);
-      check(g, EX(e)-14, BASE-300*(S[e]+B[e])-34, 28, P.gold, pk);
-      // Normalized gate from bias-free scores only.
-      const share = S[e]/(S[0]+S[4]);
-      g.data([x+BW+4, BASE-220*share*rn, 14, 220*share*rn], P.green, .9*rn);
+    const sel = PICK.includes(e);
+    const dst:XY = [EX(e), 438];
+    const [la, lc1, lc2, ld] = sCtl(hub, dst);
+    const laneA = trunkT*(sel ? mix(.42, .95, pk) : mix(.38, .14, pk));
+    const laneCol = sel && pk > .25 ? P.gold : P.lightCyan;
+    g.bezier(la, lc1, lc2, ld, laneCol, {st:sel ? mix(1.4, 2.6, pk) : 1.2, a:laneA, t:trunkT, glow:sel ? 10*pk : 0});
+    g.dot(dst[0], dst[1], sel ? mix(3.5, 5.5, pk) : 3, laneCol, laneA, false, sel ? 10*pk : 0);
+    if (sel && pk > .1) {
+      const lp = sPath(hub, dst, 24);
+      packet(g, lp, cycle(f, 68, e*.17), P.gold, pk, 6);
     }
   }
-  // Legend.
-  const lg = on(b, 'each', 40);
-  const items:[string, string, number][] = [['sᵢₑ · 亲和力', P.lightCyan, lg], ['bₑ · 偏置', P.gold, on(b, 'plus')], ['gᵢₑ · 门控', P.green, rn]];
-  items.forEach(([s, c, a], i) => {
-    g.data([930+i*270, 268, 28, 20], c, .9*a);
-    ink(g, s, 983+i*270, 278, 22, a, P.white, 'left', 'formula');
-  });
-  // Bounded signed imbalance counter: same-direction skew grows the step to a cap; a reversal resets it.
-  const bc = on(b, 'bounded', 40);
-  ink(g, 'Bounded Signed Imbalance Counter · 有界符号不平衡计数器', 160, 569, 24, bc, P.lightCyan, 'left');
-  const GX = 470, UNIT = 54, LIM = 4;
-  g.line([GX-LIM*UNIT-20, 676, GX+LIM*UNIT+20, 676], P.axis, 2, bc, true);
-  for (const s of [-1, 1]) {
-    g.line([GX+s*(LIM*UNIT+10), 650, GX+s*(LIM*UNIT+10), 702], P.lightCyan, 4, bc, true);
-    ink(g, s < 0 ? '−cap' : '+cap', GX+s*(LIM*UNIT+10), 618, 22, on(b, 'cap')*bc, P.lightCyan, 'center', 'formula');
-  }
-  g.line([GX, 664, GX, 688], P.white, 1.5, bc);
-  // Integer step state is a table lookup; the needle eases between consecutive states.
-  const start = at(b, 'persistent'), PER = 40;
-  const vals:number[] = [0];
-  for (let n = 0, prev = 0, c = 0; n < SKEW.length; n++) {
-    c = SKEW[n] === prev ? Math.min(c+1, LIM) : 0;
-    if (SKEW[n] === prev || n === 0) c = Math.max(c, 1);
-    prev = SKEW[n];
-    vals.push(SKEW[n]*c);
-  }
-  let n = 0;
-  while (n < SKEW.length && f >= start+PER*(n+1)) n++;
-  const u = ease((f-start-PER*n)/18), cur = f < start ? 0 : mix(vals[n], vals[Math.min(n+1, SKEW.length)], u);
-  g.dot(GX+cur*UNIT, 676, 13, P.gold, bc*on(b, 'persistent'), true);
-  ink(g, 'Δbₑ Step · 修正步长', 160, 744, 22, on(b, 'grows')*bc, P.white, 'left');
-  g.data([400, 732, 70*Math.abs(cur), 24], P.gold, .88*on(b, 'grows')*bc);
-  g.line([400+70*LIM, 724, 400+70*LIM, 764], P.lightCyan, 3, on(b, 'cap')*bc);
-  // Skew history.
-  SKEW.forEach((s, i) => {
-    const x = 200+48*i, a = bc*ramp(f, start+PER*i, 12), now = clamp(1-Math.abs(f-start-PER*i-20)/24);
-    const rev = i > 0 && s !== SKEW[i-1];
-    g.line([x, 806-12*s, x, 806+12*s], rev ? P.coral : now > 0 ? P.gold : P.gloss, 2.5, a*mix(.6, 1, now), true);
-  });
-  ink(g, 'Reversal → Reset + Nudge · 反转即复位回弹', 800, 806, 22, on(b, 'reversal')*bc, P.coral, 'left');
-  ink(g, 'MiniMax-M4 · §2.4.1 · Eq 9 (pp. 9–10)', 1840, 852, 20, intro, P.gloss, 'right', 'source');
-}
 
-// ── 3.8 ─────────────────────────────────────────────────────────────────────
-// Token-choice routing of near-identical patches herds them onto E2 and E5.
-const HOT = [.18, 1, .2, .15, .95, .22, .12, .17];
-export function hotspot(g:Stage, b:Clock) {
-  const f = b.frame, intro = ramp(f, 0, 40);
-  const vis = on(b, 'visual', 40);
-  strip(g, intro, mix(1, .35, vis), b, f);
-  ink(g, 'High Visual Similarity · 视觉词元高度同质', 940, 236, 22, on(b, 'alike')*off(b, 'strictly'), P.cyan, 'left');
-  chip(g, [160, 270, 380, 72], P.cyan, 'Token-Choice Router · 词元选专家', on(b, 'router'), 21, .4);
-  for (let i = 2; i < 10; i += 3) arrow(g, [TX(i)+30, 196], [mix(TX(i)+30, 350, .7), 262], on(b, 'router', 30), P.cyan, .7, 1.5);
-  // Load bars climb; the two hot experts blow past capacity.
-  const ld = on(b, 'tc', 60), hot = on(b, 'hot', 60);
-  experts(g, intro, e => HOT[e] > .5 ? 1 : .6);
-  g.line([890, CAP, 1710, CAP], P.white, 2, on(b, 'balance'), false, true);
-  ink(g, 'Capacity · 容量', 1700, 430, 22, on(b, 'balance'), P.white, 'right');
+  // Left column: Eq 9 written beat by beat with colour-linked symbols (no glass cards).
+  const L = 116;
+  const accent = (y:number, c:string, a:number) => g.data([L-24, y-22, 6, 44], c, a);
+
+  ink(g, 'Eq 9 · Stateful Bias Routing · 有状态偏置路由', L, 232, 24, on(b, 'eq9', 26), P.gold, 'left');
+
+  const eqS = `${vS} = \\sigma(\\ell_{i,e})`;
+  const aSig = on(b, 'sigmoid', 16);
+  accent(294, P.cyan, aSig);
+  tex(g, eqS, L, 294, 38, {align:'left', a:aSig, write:on(b, 'sigmoid', 42)});
+  ink(g, '无偏置亲和力 · Bias-Free', L+texW(eqS, 38)+24, 294, 22, on(b, 'aff', 26), P.gloss, 'left');
+
+  const eqTop = `\\operatorname{TopK}_{e}\\!(${vS} + ${vBe},\\, k)`;
+  const aTop = on(b, 'topk', 16);
+  accent(368, P.orange, aTop);
+  tex(g, eqTop, L, 368, 36, {align:'left', a:aTop, write:on(b, 'topk', 44)});
+  ink(g, '加偏置选专家 · Select', L+texW(eqTop, 36)+24, 368, 22, on(b, 'adjusted', 26), P.gloss, 'left');
+
+  const eqGate = `${vGate} = \\frac{${vS}}{\\sum_{e' \\in \\mathcal{S}_{i}} ${col(P.cyan, 's_{i,e\'}')}}`;
+  const aRn = on(b, 'renorm', 16);
+  accent(462, P.gold, aRn);
+  tex(g, eqGate, L, 462, 36, {align:'left', a:aRn, write:on(b, 'renorm', 48), glow:10*on(b, 'gating', 30)});
+  ink(g, '无偏置归一化门控', L+texW(eqGate, 36)+24, 462, 22, on(b, 'bfree2', 26), P.gold, 'left');
+
+  // Right column: 8 expert columns — affinity gradient bars, orange bias caps, golden bias-free gates.
+  expertAxis(g, BASE7, exA, e => PICK.includes(e) ? 1 : 1-.6*pk, e => PICK.includes(e) && pk > .3 ? P.gold : P.white);
+  const biasEnv = on(b, 'plus', 30)*(1-.7*rn);
   for (let e = 0; e < E; e++) {
-    const big = HOT[e] > .5, h = big ? mix(60, 270, hot)*ld : 270*HOT[e]*ld;
-    g.data([EX(e)-BW/2, BASE-h, BW, h], big ? P.coral : P.cyan, .86*intro*ld);
+    const x = EX(e)-BW/2, sel = PICK.includes(e), dim = sel ? 1 : 1-.58*pk;
+    const hs = 280*S_AFF[e]*ramp(f, at(b, 'bfree')+6*e, 32);
+    if (hs > 1) {
+      g.gradRect([x, BASE7-hs, BW, hs], P.blue, P.cyan, {dir:'y', a:exA*dim, glow:sel ? 10*pk : 0});
+    }
+    const hb = 280*B_VAL[e];
+    if (B_VAL[e] > 0 && biasEnv > .01) {
+      g.gradRect([x, BASE7-hs-hb, BW, hb], P.orange, P.gold, {dir:'y', a:biasEnv*dim, glow:8*biasEnv});
+    } else if (B_VAL[e] < 0 && biasEnv > .01) {
+      g.rect([x+2, BASE7-hs, BW-4, -hb], P.coral, 2, biasEnv*dim, false, true);
+    }
+    if (sel && pk > .01) {
+      const topH = 280*(S_AFF[e]+B_VAL[e]);
+      g.rect([x-5, BASE7-topH-6, BW+10, topH+6], P.gold, 2.5, pk*(1-.55*rn), false, false, 10*pk);
+      check(g, EX(e), BASE7-topH-26, 22, P.gold, pk);
+      const share = S_AFF[e]/(S_AFF[0]+S_AFF[4]);
+      const hg = 220*share*rn;
+      if (hg > 1) {
+        g.gradRect([x+BW+6, BASE7-hg, 14, hg], P.gold, P.yellow, {dir:'y', a:rn, glow:12*rn});
+      }
+    }
   }
-  const herd = on(b, 'hot', 30);
-  for (const e of [1, 4]) {
-    arrow(g, [540, 306], [EX(e)-34, 352], herd, P.coral, .8, 2);
-    for (let j = 0; j < 3; j++) packet(g, [[540, 306], [EX(e)-34, 352]], cycle(f, 70, j/3+e*.1), P.cyan, herd*off(b, 'switch', 40), 6);
-  }
-  ink(g, 'Severe Expert Hotspots · 严重专家热点', 1250, 289, 26, on(b, 'severe')*off(b, 'strictly', 30), P.coral);
-  // Hotspot statistics leak back into the text-side bias state.
-  const cr = on(b, 'corrupt', 40);
-  chip(g, [160, 400, 380, 72], cr > .5 ? P.coral : P.gloss, 'Text Bias bₑ · 文本偏置状态', on(b, 'tc'), 22, mix(.3, .45, cr));
-  arrow(g, [EX(1)-34, 400], [552, 436], cr, P.coral, 1, 2.5, true);
-  ink(g, 'Corrupted · 被污染', 350, 506, 22, on(b, 'biases'), P.coral);
-  // Sequence-wide expert choice would let token i compete with future tokens.
-  const sw = on(b, 'seqwide', 40), leak = on(b, 'future', 30);
-  ink(g, 'Sequence-Wide Expert Choice · 跨整序列专家选词元', 160, 554, 22, sw, P.white, 'left');
-  for (let i = 0; i < 12; i++) {
-    const x = 170+46*i, now = i === 4;
-    g.data([x, 640, 34, 34], now ? P.gold : i > 4 ? P.axis : P.cyan, .85*sw*ramp(f, at(b, 'seqwide')+4*i, 20));
-  }
-  for (const t of [8, 10]) {
-    const pts:XY[] = Array.from({length:25}, (_, k) => {
-      const u = k/24, x0 = 170+46*4+17, x1 = 170+46*t+17;
-      return [mix(x0, x1, u), 632-46*Math.sin(Math.PI*u)] as XY;
+
+  // Clean bottom-right legend (aligned with the 3 symbols, >= 22px spacing).
+  const legY = 804;
+  g.gradRect([940, legY-9, 24, 18], P.blue, P.cyan, {a:exA});
+  tex(g, vS, 976, legY, 26, {align:'left', a:exA});
+  ink(g, '亲和力', 976+texW(vS, 26)+22, legY, 22, exA, P.gloss, 'left');
+
+  const aPlus = on(b, 'plus', 26);
+  g.gradRect([1200, legY-9, 24, 18], P.orange, P.gold, {a:aPlus});
+  tex(g, vBe, 1236, legY, 26, {align:'left', a:aPlus});
+  ink(g, '状态偏置', 1236+texW(vBe, 26)+22, legY, 22, aPlus, P.gloss, 'left');
+
+  g.gradRect([1480, legY-9, 24, 18], P.gold, P.yellow, {a:rn});
+  tex(g, vGate, 1516, legY, 26, {align:'left', a:rn});
+  ink(g, '无偏置门控', 1516+texW(vGate, 26)+22, legY, 22, rn, P.gold, 'left');
+
+  // Bottom-left: Bounded Signed Imbalance Counter (spring track + step-size dial + skew pulse strip).
+  const bc = on(b, 'bounded', 34);
+  if (bc > .005) {
+    ink(g, 'Bounded Signed Imbalance Counter · 有界符号不平衡计数器', L, 560, 23, bc, P.lightCyan, 'left');
+    const GX = 408, GY = 660, UNIT = 54, LIM = 4;
+    const xL = GX-LIM*UNIT, xR = GX+LIM*UNIT;
+    g.gradRect([xL, GY-7, xR-xL, 14], P.blue, P.orange, {a:.22*bc, line:P.axis, st:1});
+    g.line([xL-14, GY, xR+14, GY], P.axis, 1.5, bc, false, false);
+    for (let k = -LIM; k <= LIM; k++) {
+      const tx = GX+k*UNIT;
+      g.line([tx, GY-(k ? 8 : 16), tx, GY+(k ? 8 : 16)], k ? P.gloss : P.white, k ? 1.2 : 2, .75*bc);
+    }
+    // Hard cap stops.
+    const capA = on(b, 'cap', 26)*bc;
+    for (const s of [-1, 1]) {
+      const sx = GX+s*(LIM*UNIT+10);
+      g.line([sx, GY-26, sx, GY+26], P.lightCyan, 4, bc, false, true, false, 10*capA);
+      tex(g, s < 0 ? '-\\text{cap}' : '+\\text{cap}', sx, GY-44, 24, {a:capA, color:P.lightCyan});
+    }
+    // Continuous eased needle across the signed skew history.
+    const start = at(b, 'persistent'), PER = 42;
+    const vals:number[] = [0];
+    for (let n = 0, prev = 0, c = 0; n < SKEW.length; n++) {
+      c = SKEW[n] === prev ? Math.min(c+1, LIM) : 0;
+      if (SKEW[n] === prev || n === 0) c = Math.max(c, 1);
+      prev = SKEW[n];
+      vals.push(SKEW[n]*c);
+    }
+    let idx = 0;
+    while (idx < SKEW.length && f >= start+PER*(idx+1)) idx++;
+    const u = ease((f-start-PER*idx)/18);
+    const cur = f < start ? 0 : mix(vals[idx], vals[Math.min(idx+1, SKEW.length)], u);
+    const nx = GX+cur*UNIT;
+    if (Math.abs(cur) > .02) {
+      const x0 = Math.min(GX, nx), w = Math.abs(nx-GX);
+      g.gradRect([x0, GY-5, w, 10], cur > 0 ? P.orange : P.cyan, P.gold, {a:bc*on(b, 'persistent', 20), glow:8});
+    }
+    g.dot(nx, GY, 12, P.gold, bc*on(b, 'persistent', 20), true, 14);
+    g.dot(nx, GY, 4.5, P.white, bc*on(b, 'persistent', 20));
+
+    // Step-magnitude dial on the right of the track.
+    const grA = on(b, 'grows', 28)*bc;
+    const dialR = 40, dialX = 766, dialY = GY;
+    dial(g, dialX, dialY, dialR, Math.abs(cur)/LIM, P.gold, grA, clamp(Math.abs(cur)/LIM));
+    tex(g, `|\\Delta ${vBe}|`, dialX, dialY, 22, {a:grA, color:P.gold});
+    ink(g, '步长上限', dialX, dialY+dialR+28, 20, capA, P.lightCyan);
+
+    // Skew impulse timeline below the track.
+    SKEW.forEach((s, i) => {
+      const x = 148+46*i, a = bc*ramp(f, start+PER*i, 12);
+      const now = clamp(1-Math.abs(f-start-PER*i-20)/24);
+      const rev = i > 0 && s !== SKEW[i-1];
+      const colI = rev ? P.coral : now > 0 ? P.gold : P.gloss;
+      g.line([x, 748-13*s, x, 748+13*s], colI, 2.5, a*mix(.55, 1, now), true, false, false, rev ? 8*now : 0);
     });
-    g.path(trace(pts, leak), P.coral, 2.5, leak, false, true);
+    ink(g, 'Reversal → Reset + Nudge · 反转清零并反向微调', L, 804, 22, on(b, 'reversal', 28)*bc, P.coral, 'left');
   }
-  cross(g, 170+46*7+17, 600, 14, P.coral, on(b, 'violate'), ramp(f, at(b, 'violate'), 24));
-  ink(g, 'Causal Leakage · 因果泄漏', 440, 712, 24, on(b, 'causality'), P.coral);
-  // The question.
-  const q = on(b, 'strictly', 40);
-  ink(g, '?', 1200, 250, 84, on(b, 'strictly', 40), P.gold, 'center', 'question');
-  ink(g, 'Bound Visual Load + Zero Causal Leakage → ?', 1070, 712, 30, q, P.gold, 'left', 'question');
-  ink(g, '无泄漏如何封顶负载？', 1070, 760, 26, on(b, 'guarantee'), P.gloss, 'left');
-  ink(g, 'MiniMax-M4 · Fig 3 top-right (p. 10)', 1840, 852, 20, intro*(1-q), P.gloss, 'right', 'source');
+
+  ink(g, 'MiniMax-M4 · §2.4.1 · Eq 9 (pp. 9–10)', 1840, 856, 18, intro, P.gloss, 'right', 'source');
 }
 
-// ── 3.9 ─────────────────────────────────────────────────────────────────────
-// Inside block B₁ (8 tokens), every expert picks its own top-c_B tokens; capacity is identical.
-const CB = 2, CX = 230, CY = 330, CC = 52;
-function picks(e:number) {
-  const ranked = Array.from({length:8}, (_, t) => t).sort((p, q) => hash(e+11, q)-hash(e+11, p));
-  return ranked.slice(0, CB);
-}
-export function blockChoice(g:Stage, b:Clock) {
-  const f = b.frame, intro = ramp(f, 0, 40);
-  strip(g, intro, .35+.65*on(b, 'text'), b, f);
-  // Lock each maximal contiguous visual run as a block.
-  const lock = on(b, 'maximal', 40);
-  g.rect([TX(2)-8, 142, TX(9)-TX(2)+76, 56], P.green, 3, lock, true);
-  g.rect([TX(12)-8, 142, TX(15)-TX(12)+76, 56], P.green, 3, on(b, 'contig', 40), true);
-  ink(g, 'Visual Block B₁', (TX(2)+TX(9)+60)/2, 228, 22, on(b, 'defines'), P.green);
-  ink(g, 'Visual Block B₂', (TX(12)+TX(15)+60)/2, 228, 22, on(b, 'defines'), P.green);
-  // Expert-choice board for B₁: rows = experts, columns = tokens.
-  const bd = on(b, 'inside', 40), pk = on(b, 'picks', 40);
-  ink(g, 'Experts Pick Tokens in B₁ · 块内专家选词元', CX, 290, 22, bd, P.white, 'left');
+// ── 3.8 · Visual Hotspot Routing Question (kind = question) ─────────────────
+// Keep x ∈ [850, 1070], y > 740 completely clear for the 3.0s gold countdown ring at (960, 831) r=38.
+const HOT = [.18, 1, .20, .15, .95, .22, .12, .17];
+const BASE8 = 590, CAP8 = 420;
+
+export function hotspot(g:Stage, b:Clock) {
+  const f = b.frame;
+  const intro = clamp(f/18);
+  const vis = on(b, 'visual', 32);
+  const alike = on(b, 'alike', 32);
+  const qA = on(b, 'strictly', 36);
+
+  // Top mixed token ribbon (shared continuity into 3.9).
+  ink(g, 'Mixed Sequence · 混合输入序列', 148, 76, 23, intro, P.gloss, 'left');
+  ink(g, 'High Visual Similarity · 视觉词元高度同质', 1774, 76, 23, alike, P.cyan, 'right');
+  tokenRibbon(g, 106, 42, intro, mix(1, .32, vis), 10*alike, f);
+
+  // Left-upper: Token-Choice Router manifold fed by S zoom-ribbon from the 8 visual patches.
+  const rtA = on(b, 'router', 32);
+  const RX = 160, RY = 258, RW = 340, RH = 52;
+  g.zoomRibbon([TX(2), TX(9)+TW, 148], [RX, RX+RW, RY], P.cyan,
+    {fill2:P.blue, line:P.cyan, st:1.4, a:.55*rtA, fillAlpha:.12, t:rtA});
+  g.gradRect([RX, RY, RW, RH], P.blue, P.cyan, {a:.88*rtA, line:P.white, st:1.5, glow:8*rtA});
+  ink(g, 'Token-Choice Router · 词元选专家', RX+RW/2, RY+RH/2, 22, rtA, P.bg, 'center', 'anchor', 700);
+
+  // Right: 8-expert plane — starts smooth, then visual herding drives E2 & E5 through the roof.
+  const ld = on(b, 'tc', 48), hot = on(b, 'hot', 64), balA = on(b, 'balance', 28);
+  expertAxis(g, BASE8, intro, e => HOT[e] > .5 ? 1 : mix(1, .45, hot),
+    e => HOT[e] > .5 && hot > .35 ? P.coral : P.white);
+  g.line([920, CAP8, 1775, CAP8], P.white, 2, intro*mix(.35, 1, balA), false, false, true);
+  ink(g, 'Capacity · 容量上限', 1774, CAP8-24, 21, balA, P.white, 'right');
+
   for (let e = 0; e < E; e++) {
-    ink(g, 'E' + (e+1), CX-28, CY+e*CC+CC/2, 20, bd, P.gloss, 'right', 'number');
+    const big = HOT[e] > .5;
+    const hBase = 104+16*Math.sin(e*1.7);
+    const hTarget = big ? 290 : 240*HOT[e];
+    const h = mix(hBase, hTarget, ld*(big ? mix(.2, 1, hot) : 1));
+    const c1 = big ? P.orange : P.blue;
+    const c2 = big ? P.coral : P.cyan;
+    const x = EX(e)-BW/2;
+    if (big) {
+      g.gradRect([x, BASE8-h, BW, h], P.blue, P.cyan, {dir:'y', a:intro*(1-hot)});
+      g.gradRect([x, BASE8-h, BW, h], c1, c2, {dir:'y', a:intro*hot, glow:16*hot});
+    } else {
+      g.gradRect([x, BASE8-h, BW, h], P.blue, P.cyan, {dir:'y', a:intro*mix(.85, .52, hot)});
+    }
+  }
+
+  // Glowing coral bezier herding lanes from the Token-Choice manifold straight into E2 and E5.
+  const herd = on(b, 'hot', 34);
+  if (herd > .005) {
+    for (const e of [1, 4]) {
+      const p0:XY = [RX+RW, RY+RH/2], p1:XY = [EX(e)-30, 344];
+      const [ha, hc1, hc2, hd] = hCtl(p0, p1);
+      g.bezier(ha, hc1, hc2, hd, P.coral, {st:2.5, a:.82*herd, t:herd, arrow:true, glow:10});
+      const hp = hPath(p0, p1, 28);
+      for (let j = 0; j < 3; j++) {
+        packet(g, hp, cycle(f, 66, j/3+e*.13), P.cyan, herd*off(b, 'switch', 36), 6.5);
+      }
+    }
+  }
+  ink(g, 'Severe Expert Hotspots · 严重专家热点', 1350, 224, 28, on(b, 'severe', 28)*off(b, 'strictly', 32), P.coral);
+
+  // Corrupted text bias feedback loop (triggered strictly on `corrupt` = 984, NOT `biases` = 48).
+  const tcA = on(b, 'tc', 30), cr = on(b, 'corrupt', 36);
+  const BY = 398;
+  ink(g, 'Text Bias State · 文本偏置状态', RX, BY-32, 22, tcA, P.gloss, 'left');
+  tex(g, vBe, RX-22, BY+14, 30, {align:'right', a:tcA});
+  intervals(g, [RX, BY, RW, 28], 8, tcA,
+    {c1:P.blue, c2:P.green, hi1:P.orange, hi2:P.coral, base:.55, lit:i => cr*(i === 1 || i === 4 ? 1 : .35), glow:12});
+  if (cr > .005) {
+    const p0:XY = [EX(1)-30, 446], p1:XY = [RX+RW+10, BY+14];
+    const [ca, cc1, cc2, cd] = hCtl(p0, p1);
+    g.bezier(ca, cc1, cc2, cd, P.coral, {st:2.5, a:cr, t:cr, arrow:true, dashed:true, glow:10});
+    const cp = hPath(p0, p1, 24);
+    for (let j = 0; j < 2; j++) {
+      packet(g, cp, cycle(f, 72, j/2), P.coral, cr*off(b, 'strictly', 36), 6);
+    }
+    ink(g, 'Corrupted by Visual Hotspots · 热点逆向污染', RX, BY+56, 22, cr, P.coral, 'left');
+  }
+
+  // Left-lower: Naive Sequence-Wide Expert Choice → Causal Leakage (entirely x <= 770, clear of countdown).
+  const sw = on(b, 'seqwide', 36), leak = on(b, 'future', 36), vio = on(b, 'violate', 28);
+  if (sw > .005) {
+    ink(g, 'Sequence-Wide Expert Choice · 跨整序列专家选词元', 148, 526, 23, sw, P.white, 'left');
+    const SX = 148, SY = 626, SW = 44, SP = 52;
+    for (let i = 0; i < 12; i++) {
+      const a = sw*ramp(f, at(b, 'seqwide')+4*i, 20);
+      const x = SX+i*SP;
+      if (i === 4) g.gradRect([x, SY, SW, 36], P.gold, P.orange, {a, glow:10});
+      else if (i < 4) g.gradRect([x, SY, SW, 36], P.blue, P.cyan, {a:.85*a});
+      else g.gradRect([x, SY, SW, 36], P.axis, P.gloss, {a:.42*a, line:P.axis, st:1});
+    }
+    ink(g, 'Past · 过去', SX+2*SP-6, SY+58, 20, sw, P.cyan);
+    ink(g, 'Future · 未来', SX+8.5*SP, SY+58, 20, sw, P.gloss);
+    for (const t of [8, 10]) {
+      const x0 = SX+4*SP+SW/2, x1 = SX+t*SP+SW/2;
+      const pts:XY[] = Array.from({length:25}, (_, k) => {
+        const u = k/24;
+        return [mix(x1, x0, u), SY-6-52*Math.sin(Math.PI*u)] as XY;
+      });
+      g.path(trace(pts, leak), P.coral, 2.5, leak, false, true, 8*leak);
+    }
+    cross(g, SX+7*SP+SW/2, SY-42, 16, P.coral, vio, vio);
+    ink(g, 'Causal Leakage · 偷看未来导致因果泄漏', 456, 738, 25, on(b, 'causality', 28), P.coral);
+  }
+
+  // Question prompt: giant gold ? above experts, and prompt strictly right of x = 1090 (clear of timer).
+  if (qA > .005) {
+    ink(g, '?', 1350, 224, 80, qA, P.gold, 'center', 'question');
+    g.data([1100, 684, 6, 108], P.gold, qA, 14*qA);
+    ink(g, 'Bound Load + Zero Leakage → ?', 1126, 712, 30, qA, P.gold, 'left', 'question');
+    ink(g, '无泄漏如何硬性封顶视觉负载？', 1126, 766, 24, on(b, 'guarantee', 28), P.white, 'left');
+  }
+
+  ink(g, 'MiniMax-M4 · Fig 3 top-right (p. 10)', 1840, 856, 18, intro, P.gloss, 'right', 'source');
+}
+
+// ── 3.9 · Block-Wise Expert Choice Reveal (Eq 10) ───────────────────────────
+const CB_SHOW = 2;
+const CX = 198, CY = 294, CC = 52;
+const BASE9 = 602;
+
+function rankedScore(e:number, t:number) { return hash(e+11, t); }
+function picks(e:number) {
+  return Array.from({length:8}, (_, t) => t)
+    .sort((p, q) => rankedScore(e, q)-rankedScore(e, p))
+    .slice(0, CB_SHOW);
+}
+
+export function blockChoice(g:Stage, b:Clock) {
+  const f = b.frame;
+  const intro = clamp(f/18);
+  const lock1 = on(b, 'maximal', 34);
+  const lock2 = on(b, 'contig', 34);
+  const bd = on(b, 'inside', 36);
+  const pk = on(b, 'picks', 36);
+  const normA = on(b, 'normalize', 32);
+  const flat = ramp(f, at(b, 'capping'), 90);
+
+  // Header & exact same 20-token sequence strip from 3.8.
+  ink(g, 'Block-Wise Expert Choice · 视觉块级专家选择', 148, 72, 28, intro*mix(.6, 1, on(b, 'bw', 28)), P.white, 'left');
+  ink(g, 'Eq 10 · Fig 3 top-right', 1774, 72, 22, intro, P.gold, 'right');
+  tokenRibbon(g, 102, 40, intro, mix(.32, 1, on(b, 'text', 36)), 6*lock1, f);
+
+  // Lock each maximal contiguous visual span as an isolated visual block.
+  const b1x0 = TX(2)-6, b1x1 = TX(9)+TW+6;
+  const b2x0 = TX(12)-6, b2x1 = TX(15)+TW+6;
+  g.rect([b1x0, 96, b1x1-b1x0, 52], P.green, 3, lock1, true, false, 12*lock1);
+  g.rect([b2x0, 96, b2x1-b2x0, 52], P.green, 3, lock2, true, false, 12*lock2);
+
+  const defA = on(b, 'defines', 28);
+  const b1Mid = (b1x0+b1x1)/2, b2Mid = (b2x0+b2x1)/2;
+  const b1W = texW(col(P.green, 'B_{1}'), 26);
+  ink(g, 'Visual Block', b1Mid-b1W/2-8, 168, 22, defA, P.green, 'right');
+  tex(g, col(P.green, 'B_{1}'), b1Mid+b1W/2+6, 168, 26, {a:defA, align:'center'});
+  const b2W = texW(col(P.green, 'B_{2}'), 26);
+  ink(g, 'Visual Block', b2Mid-b2W/2-8, 168, 22, defA, P.green, 'right');
+  tex(g, col(P.green, 'B_{2}'), b2Mid+b2W/2+6, 168, 26, {a:defA, align:'center'});
+
+  // Part-3 S zoom-ribbon expanding Visual Block B_1 down into the 8×8 Expert-Choice board.
+  g.zoomRibbon([b1x0, b1x1, 148], [CX, CX+8*CC, CY], P.green,
+    {fill2:P.cyan, line:P.green, st:1.4, a:.62*bd, fillAlpha:.11, t:bd});
+
+  // Left: 8×8 Expert-Choice matrix for B_1 (rows = experts, columns = tokens in B_1).
+  const bxW = texW(col(P.green, 'B_{1}'), 24);
+  tex(g, col(P.green, 'B_{1}'), CX, CY-28, 24, {align:'left', a:bd});
+  ink(g, '块内专家反向选词元 · Experts Pick Top Tokens', CX+bxW+24, CY-28, 22, bd, P.white, 'left');
+
+  for (let e = 0; e < E; e++) {
+    mono(g, 'E'+(e+1), CX-24, CY+e*CC+CC/2, 20, bd, P.gloss, 'right');
     const chosen = picks(e);
     for (let t = 0; t < 8; t++) {
       const x = CX+t*CC, y = CY+e*CC, sel = chosen.includes(t);
-      g.rect([x+3, y+3, CC-6, CC-6], P.axis, 1, bd*.7, true);
-      if (sel) g.data([x+3, y+3, CC-6, CC-6], P.green, .88*pk*ramp(f, at(b, 'picks')+5*e, 20));
+      const sc = rankedScore(e, t);
+      g.gradRect([x+3, y+3, CC-6, CC-6], P.blue, P.cyan, {a:bd*(.12+.22*sc), line:P.axis, st:.9});
+      if (sel) {
+        const hit = pk*ramp(f, at(b, 'picks')+6*e, 24);
+        g.gradRect([x+3, y+3, CC-6, CC-6], P.cyan, P.green, {a:hit, line:P.white, st:1.5, glow:10*hit});
+      }
     }
   }
-  g.rect([CX-4, CY-4, 8*CC+8, 8*CC+8], P.green, 2, lock*bd, true);
-  // Eq 10.
-  const eq = on(b, 'cb', 40);
-  ink(g, 'c_B = min(⌈k·|B| / E⌉, |B|)', 1300, 279, 36, eq, P.gold, 'center', 'formula');
-  ink(g, 'Eq 10 · Block-Wise Expert Choice · 块级专家选择', 1300, 333, 22, on(b, 'ceiling', 40), P.white);
-  // Load bars: the 3.8 hotspots flatten onto the hard cap.
-  const flat = ramp(f, at(b, 'capping'), 90);
-  experts(g, intro);
-  g.line([890, CAP, 1710, CAP], P.white, 2, intro*(1-flat), false, true);
-  const capY = BASE-150;
-  g.line([890, capY, 1710, capY], P.green, 2.5, flat, false, true);
-  ink(g, 'Hard Cap c_B · 严格封顶', 1700, capY-30, 22, flat, P.green, 'right');
-  for (let e = 0; e < E; e++) {
-    const big = HOT[e] > .5, h0 = big ? 270 : 270*HOT[e], h = mix(h0, 150, flat);
-    g.data([EX(e)-BW/2, BASE-h, BW, h], big ? P.coral : P.cyan, .86*intro*(1-flat));
-    g.data([EX(e)-BW/2, BASE-h, BW, h], P.green, .86*intro*flat);
+  g.rect([CX-4, CY-4, 8*CC+8, 8*CC+8], P.green, 2.5, lock1*bd, true, false, 8*bd);
+
+  // Per-token normalization highlight on column 3.
+  if (normA > .01) {
+    const colX = CX+3*CC;
+    g.rect([colX, CY-2, CC, 8*CC+4], P.gold, 2.5, normA, false, false, 12*normA);
   }
-  // Per-token renormalization, zero leakage, modality wall.
-  ink(g, 'Per-Token Gate Renorm · 词元跨选中专家归一化', CX, 790, 22, on(b, 'normalize'), P.white, 'left');
-  ink(g, 'Zero Cross-Block Leakage · 无跨块因果泄漏', CX, 834, 24, on(b, 'leakage'), P.green, 'left');
-  const wall = on(b, 'text', 40);
-  g.line([1120, 680, 1120, 800], P.gold, 3, wall, true, true);
-  g.glass([1160, 685, 600, 108], P.gloss, .32*wall);
-  ink(g, 'Text-Only Load Stats → bₑ & Aux Loss', 1460, 722, 22, wall, P.white);
-  ink(g, '仅文本词元更新偏置与辅助损失', 1460, 763, 22, on(b, 'aux'), P.gloss);
-  arrow(g, [900, 740], [1098, 740], on(b, 'vision', 30), P.cyan, .8, 2);
-  cross(g, 1080, 740, 10, P.coral, on(b, 'perturbs'), ramp(f, at(b, 'perturbs'), 20));
-  ink(g, 'Vision', 900, 712, 22, on(b, 'vision', 30), P.cyan, 'left');
-  ink(g, 'MiniMax-M4 · Eq 10 & Fig 3 (p. 10)', 1840, 852, 20, intro, P.gloss, 'right', 'source');
+
+  // Bottom-left: per-token EC gate renormalization equation + zero-leakage guarantee.
+  const eqEC = `${col(P.gold, 'g^{\\text{EC}}_{i,e}')} = \\frac{${vS}}{\\sum_{e' \\ni i} ${col(P.cyan, 's_{i,e\'}')}}`;
+  const aNorm = on(b, 'normalize', 16);
+  g.data([CX-24, 744, 6, 48], P.gold, aNorm);
+  tex(g, eqEC, CX, 768, 30, {align:'left', a:aNorm, write:on(b, 'normalize', 44)});
+  ink(g, '跨选中专家归一化 · Per-Token', CX+texW(eqEC, 30)+20, 768, 22, on(b, 'selecting', 26), P.gloss, 'left');
+
+  const lkA = on(b, 'leakage', 28);
+  check(g, CX+10, 836, 22, P.green, lkA);
+  ink(g, 'Zero Cross-Block Causal Leakage · 天然零跨块因果泄漏', CX+34, 836, 23, lkA, P.green, 'left');
+
+  // Right-upper: Eq 10 written on cue.
+  const eq10 = `${vCB} = \\min\\!\\left(\\left\\lceil \\frac{k\\,|${vBlk}|}{E} \\right\\rceil,\\; |${vBlk}|\\right)`;
+  const a10 = on(b, 'cb', 16);
+  g.data([824, 232, 6, 56], P.green, a10);
+  tex(g, eq10, 848, 260, 38, {align:'left', a:a10, write:on(b, 'cb', 52), glow:10*on(b, 'ceiling', 30)});
+  ink(g, 'Hard Visual Capacity Cap · 视觉负载数学封顶', 848, 340, 23, on(b, 'ceiling', 28), P.gloss, 'left');
+
+  // Right-middle: the exact 8 expert bars from 3.8 flattening onto the green hard cap c_B.
+  expertAxis(g, BASE9, intro, () => 1, () => flat > .5 ? P.green : P.white);
+  const oldCapY = BASE9-166;
+  const newCapY = BASE9-136;
+  g.line([920, oldCapY, 1775, oldCapY], P.white, 1.5, intro*(1-flat)*.7, false, false, true);
+  g.line([920, newCapY, 1775, newCapY], P.green, 2.5, flat, false, true, false, 10*flat);
+  const cbW = texW(vCB, 26);
+  tex(g, vCB, 1774-cbW, newCapY-28, 26, {align:'left', a:flat});
+  ink(g, 'Hard Cap · 严格封顶', 1774-cbW-24, newCapY-28, 22, flat, P.green, 'right');
+
+  for (let e = 0; e < E; e++) {
+    const big = HOT[e] > .5;
+    const h0 = big ? 224 : 204*HOT[e];
+    const h = mix(h0, 136, flat);
+    const x = EX(e)-BW/2;
+    if (1-flat > .005) {
+      g.gradRect([x, BASE9-h, BW, h], big ? P.orange : P.blue, big ? P.coral : P.cyan,
+        {dir:'y', a:intro*(1-flat), glow:big ? 12*(1-flat) : 0});
+    }
+    if (flat > .005) {
+      g.gradRect([x, BASE9-h, BW, h], P.cyan, P.green, {dir:'y', a:intro*flat, glow:10*flat});
+    }
+  }
+
+  // Right-lower: Modality Isolation Firewall — visual stats blocked, text-only stats drive b_e & aux loss.
+  const wall = on(b, 'text', 32), visBlk = on(b, 'vision', 28), pert = on(b, 'perturbs', 24);
+  if (wall > .005) {
+    const WX = 1140, WY = 748;
+    // Gold firewall barrier.
+    g.line([WX, 694, WX, 804], P.gold, 4, wall, false, true, false, 14*wall);
+    // Blocked visual lane arriving from left.
+    if (visBlk > .005) {
+      arrow(g, [848, WY], [WX-24, WY], visBlk, P.cyan, .85*visBlk, 2.5);
+      packet(g, [[848, WY], [WX-42, WY]], cycle(f, 70), P.cyan, visBlk*(1-.6*pert), 6);
+      cross(g, WX-30, WY, 13, P.coral, pert, pert);
+      ink(g, 'Visual · 视觉', 974, WY-30, 22, visBlk, P.cyan);
+    }
+    // Text-only lane to the right of the firewall.
+    g.data([WX+26, 706, 6, 86], P.gold, wall);
+    const pre = 'Text-Only Stats →';
+    ink(g, pre, WX+48, 728, 24, wall, P.white, 'left');
+    tex(g, `${vBe}\\;\\&\\;\\mathcal{L}_{\\text{aux}}`, WX+304, 728, 28,
+      {align:'left', a:on(b, 'be', 16), write:on(b, 'be', 36)});
+    ink(g, '仅文本词元更新偏置与辅助损失 · Isolated', WX+48, 774, 22, on(b, 'aux', 26), P.gloss, 'left');
+  }
+
+  ink(g, 'MiniMax-M4 · Eq 10 & Fig 3 (p. 10)', 1840, 856, 18, intro, P.gloss, 'right', 'source');
 }
