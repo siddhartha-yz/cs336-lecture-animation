@@ -1,4 +1,4 @@
-// Act 1 · Pure 3Blue1Brown matte vector kit. Every coordinate is a 1080p pixel; glow is strictly 0.
+// Act 1 · Refined 3Blue1Brown Cinema kit: luminous adjacent-hue gradients, crisp vector edges, restrained focal glow.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -52,6 +52,25 @@ export function tex(g:Stage, latex:string, x:number, y:number, size:number,
 export const texW = (latex:string, size:number) => measureTex(latex, size).width;
 export const col = (c:Ink, s:string) => `\\textcolor{${c}}{${s}}`;
 
+/** Luminous adjacent-hue gradient bar (strictly glow = 0 on rect, crisp 1–1.4px edge). */
+export function gradBar(g:Stage, [x, y, w, h]:Bounds, fill1:Ink, fill2:Ink, a=1,
+    {dir='x' as 'x'|'y', line=P.white as Ink, st=1.25, fillAlpha=.88, main=true}={}) {
+  if (a <= .002 || w <= .4 || h <= .4) return;
+  const alpha = clamp(a);
+  if (fillAlpha >= .72 || st <= 0) {
+    g.gradRect([x, y, w, h], fill1, fill2, {dir, line, st, a:alpha*fillAlpha, glow:0, main});
+  } else {
+    g.gradRect([x, y, w, h], fill1, fill2, {dir, line:fill1, st:0, a:alpha*fillAlpha, glow:0, main:false});
+    g.rect([x, y, w, h], line, st, alpha, main);
+  }
+}
+/** Smooth dual-layer gradient bar cross-fading cleanly from [f0a, f0b] to [f1a, f1b] (zero hard color swaps). */
+export function crossGradBar(g:Stage, box:Bounds, fill0:readonly [Ink, Ink], fill1:readonly [Ink, Ink],
+    blend:number, a=1, {dir='x' as 'x'|'y', line=P.white as Ink, st=1.25, fillAlpha=.88, main=true}={}) {
+  const t = clamp(blend);
+  if (a*(1-t) > .002) gradBar(g, box, fill0[0], fill0[1], a*(1-t), {dir, line, st, fillAlpha, main});
+  if (a*t > .002) gradBar(g, box, fill1[0], fill1[1], a*t, {dir, line, st, fillAlpha, main});
+}
 /** Flat matte 3B1B rectangle (solid fillOpacity 0.80-0.90 + crisp 1.25px white edge, zero glow). */
 export function matteBar(g:Stage, [x, y, w, h]:Bounds, fill:Ink, a=1,
     {line=P.white as Ink, st=1.25, fillAlpha=.86, main=true}={}) {
@@ -64,6 +83,13 @@ export function crossBar(g:Stage, box:Bounds, fill0:Ink, fill1:Ink, blend:number
   const t = clamp(blend);
   if (a*(1-t) > .002) matteBar(g, box, fill0, a*(1-t), {line, st, fillAlpha, main});
   if (a*t > .002) matteBar(g, box, fill1, a*t, {line, st, fillAlpha, main});
+}
+/** Restrained focal accent dot (glow strictly 5..7) for a single hero curve tip or moving focal marker. */
+export function accentDot(g:Stage, x:number, y:number, r:number, color:Ink, a=1, glow=6) {
+  if (a <= .002 || r <= .5) return;
+  const al = clamp(a), gl = Math.min(7, Math.max(0, glow));
+  g.dot(x, y, r, color, al, true, gl*al);
+  g.dot(x, y, r*.36, P.white, al);
 }
 /** Manim SurroundingRectangle: thin 1.5px unfilled spotlight frame, zero glow. */
 export function surround(g:Stage, box:Bounds, color:Ink=P.gold, a=1, st=1.5) {
@@ -108,15 +134,15 @@ export function arc(cx:number, cy:number, r:number, a0:number, a1:number, n=48):
     return [cx+r*Math.cos(q), cy+r*Math.sin(q)] as XY;
   });
 }
-/** Minimalist matte proportion pie-circle (pure 3B1B geometric budget gauge, zero glow). */
-export function pieCircle(g:Stage, cx:number, cy:number, r:number, frac:number, color:Ink, a=1) {
+/** Luminous proportion pie-circle (pure 3B1B geometric budget gauge with adjacent-hue gradient wedge, zero glow). */
+export function pieCircle(g:Stage, cx:number, cy:number, r:number, frac:number, color:Ink, a=1, color2?:Ink) {
   if (a <= .002 || r <= 1) return;
   const f = clamp(frac);
   g.path(arc(cx, cy, r, 0, 2*Math.PI, 48), P.axis, 1.3, .55*a, false);
   if (f > .003) {
     const start = -Math.PI/2, end = start+2*Math.PI*f;
     const pts:XY[] = [[cx, cy], ...arc(cx, cy, r, start, end, 36)];
-    g.poly(pts, {fill:color, line:P.white, st:1.25, a:clamp(a), fillAlpha:.88, main:false});
+    g.poly(pts, {fill:color, fill2:color2, line:P.white, st:1.25, a:clamp(a), fillAlpha:.88, main:false});
   }
   g.dot(cx, cy, 2.2, P.white, a);
 }

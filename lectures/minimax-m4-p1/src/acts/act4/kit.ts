@@ -1,4 +1,4 @@
-// Act 4 · Pure 3Blue1Brown Matte Vector Kit (glow = 0 always, flat matte fills, crisp 1–1.5px strokes).
+// Act 4 · Refined 3Blue1Brown Cinema Kit (luminous adjacent-hue gradients, crisp 1–1.5px strokes, glow = 0 on rect/text).
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -59,12 +59,18 @@ export const vS = col(P.lightCyan, 's_{KV}');
 export const vB = col(P.purple, 'B_{k}');
 export const vT = col(P.pink, 'T');
 
-// ── Pure Matte 3B1B Primitives ──────────────────────────────────────────────
-/** Flat matte solid data rectangle with crisp 1–1.5px stroke (zero gradient, zero glow). */
+// ── Refined 3B1B Cinema Primitives ───────────────────────────────────────────
+/** Solid or vertical-gradient data rectangle with crisp 1–1.5px stroke (strictly glow = 0). */
 export function matte(g:Stage, [x, y, w, h]:Bounds, fill:Ink, a=1,
-    {fillAlpha=.86, line=P.white as Ink|undefined, st=1.25, main=true}={}) {
+    {fill2=undefined as Ink|undefined, fillAlpha=.88, line=P.white as Ink|undefined, st=1.2, main=true}={}) {
   if (a <= .002 || w <= .2 || h <= .2) return;
-  g.poly([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], {fill, line, st:line ? st : 0, a:clamp(a), fillAlpha, main});
+  g.poly([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], {fill, fill2, line, st:line ? st : 0, a:clamp(a), fillAlpha, main});
+}
+/** Luminous adjacent-hue gradient rectangle (strictly glow = 0, crisp border). */
+export function grad(g:Stage, [x, y, w, h]:Bounds, c1:Ink, c2:Ink, a=1,
+    {dir='x' as 'x'|'y', line=P.white as Ink, st=1.1, main=true}={}) {
+  if (a <= .002 || w <= .2 || h <= .2) return;
+  g.gradRect([x, y, w, h], c1, c2, {dir, line, st, a:clamp(a), glow:0, main});
 }
 /** Thin Manim SurroundingRectangle spotlighting one key equation term or cell. */
 export function surround(g:Stage, [x, y, w, h]:Bounds, color:Ink=P.gold, a=1, st=1.6, main=false) {
@@ -152,22 +158,23 @@ export function packet(g:Stage, path:XY[], u:number, color:Ink, a=1, r=6.5) {
 export const cycle = (frame:number, period:number, offset=0) => ((frame/period+offset)%1+1)%1;
 
 /**
- * Pure 3B1B matte segmented interval strip: flat muted base + crisp 1px white dividers +
- * spotlight-lit matte cells (zero gradients, zero glow).
+ * Luminous 3B1B Cinema segmented interval strip: subtle gradient base + crisp white dividers +
+ * spotlight-lit adjacent-hue gradient cells (strictly glow = 0 on all rects).
  */
 export function intervals(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
-    {baseColor=P.blue as Ink, hiColor=P.cyan as Ink, base=.22, lit=((_:number) => 0) as (i:number) => number, edge=P.white as Ink}={}) {
+    {baseColor=P.blue as Ink, baseColor2=P.lightCyan as Ink, hiColor=P.cyan as Ink, hiColor2=P.green as Ink,
+      base=.22, lit=((_:number) => 0) as (i:number) => number, edge=P.white as Ink}={}) {
   if (a <= .002) return;
   const cw = w/n;
-  matte(g, [x, y, w, h], baseColor, a, {fillAlpha:base, line:edge, st:1.1});
-  for (let i = 1; i < n; i++) g.line([x+i*cw, y, x+i*cw, y+h], edge, .9, .38*a);
+  matte(g, [x, y, w, h], baseColor, a, {fill2:baseColor2, fillAlpha:base, line:edge, st:1.1});
+  for (let i = 1; i < n; i++) g.line([x+i*cw, y, x+i*cw, y+h], edge, .9, .42*a);
   for (let i = 0; i < n; i++) {
     const l = clamp(lit(i));
-    if (l > .01) matte(g, [x+i*cw, y, cw, h], hiColor, a*l, {fillAlpha:.88, line:P.white, st:1.25});
+    if (l > .01) grad(g, [x+i*cw, y, cw, h], hiColor, hiColor2, a*l, {line:P.white, st:1.15});
   }
 }
-/** Minimalist matte circular progress dial (zero glow, crisp thin track + solid arc). */
-export function dial(g:Stage, cx:number, cy:number, r:number, t:number, color:Ink, a:number, lit:number) {
+/** Minimalist circular progress dial (optional subtle focal tipGlow <= 6 ONLY on active hero knob). */
+export function dial(g:Stage, cx:number, cy:number, r:number, t:number, color:Ink, a:number, lit:number, tipGlow=0) {
   if (a <= .002) return;
   g.path(arc(cx, cy, r, 0, 2*Math.PI, 72), P.axis, 3, .45*a, true);
   for (let i = 0; i < 12; i++) {
@@ -177,7 +184,7 @@ export function dial(g:Stage, cx:number, cy:number, r:number, t:number, color:In
   if (t > .002) {
     const q1 = -Math.PI/2+2*Math.PI*.86*clamp(t);
     g.path(arc(cx, cy, r, -Math.PI/2, q1, 64), color, 5.5, a*mix(.32, 1, lit), true);
-    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 6.5, color, a*mix(.4, 1, lit), true);
+    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 6.5, color, a*mix(.4, 1, lit), true, tipGlow > 0 ? tipGlow*lit : 0);
     g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 2.8, P.white, a*mix(.4, 1, lit));
   }
 }

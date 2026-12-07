@@ -1,19 +1,19 @@
-// Act 1.3–1.5 · Pure 3B1B Matte: 4 paired hardware spec bars, Fig 1b Pareto question, and 1,589 tps/chip reveal.
+// Act 1.3–1.5 · Refined 3B1B Cinema: luminous paired hardware bars, Fig 1b Pareto question, and 1,589 tps/chip reveal.
 import {
-  Clock, Stage, P, along, arc, at, check, cite, clamp, col, counted, crossInk, ink, lin,
-  matteBar, mix, off, on, ramp, surround, tex, trace, type XY,
+  Clock, Stage, P, accentDot, along, arc, at, check, cite, clamp, col, counted, crossInk, gradBar,
+  ink, lin, mix, off, on, ramp, surround, tex, trace, type XY,
 } from './kit';
 
 // ── 1.3: ascend_950dt_vs_gb300_specs ────────────────────────────────────────
-// Four ultra-clean matte paired horizontal bars directly on pure black (zero boxes):
-// quiet gray GB300 full bar vs solid matte coral/orange Ascend 950DT fraction.
-type Spec = [en:string, zh:string, pairText:string, ratio:number, ratioTex:string, color:string,
+// Four clean paired horizontal gradient bars directly on pure black (zero boxes):
+// cool blue→lightCyan GB300 reference bar vs warm coral→orange / orange→gold Ascend 950DT fraction.
+type Spec = [en:string, zh:string, pairText:string, ratio:number, ratioTex:string, c1:string, c2:string,
   show:string, c950:string, cgb:string, cr:string];
 const SPECS:Spec[] = [
-  ['HBM Capacity', '显存容量', '144 vs 288 GB', 144/288, '0.50\\times', P.coral, 'memory', 'cap', 'cap2', 'r1'],
-  ['HBM Bandwidth', '显存带宽', '4 vs 8 TB/s', 4/8, '0.50\\times', P.coral, 'memory', 'bw', 'bw2', 'r2'],
-  ['FP8 Peak', 'FP8 峰值', '1 vs 5 PF', 1/5, '0.20\\times', P.orange, 'peak', 'fp8', 'fp8b', 'r3'],
-  ['FP4 Peak', 'FP4 峰值', '2 vs 15 PF', 2/15, '0.13\\times', P.orange, 'peak', 'fp4', 'fp4b', 'r4'],
+  ['HBM Capacity', '显存容量', '144 vs 288 GB', 144/288, '0.50\\times', P.coral, P.orange, 'memory', 'cap', 'cap2', 'r1'],
+  ['HBM Bandwidth', '显存带宽', '4 vs 8 TB/s', 4/8, '0.50\\times', P.coral, P.orange, 'memory', 'bw', 'bw2', 'r2'],
+  ['FP8 Peak', 'FP8 峰值', '1 vs 5 PF', 1/5, '0.20\\times', P.orange, P.gold, 'peak', 'fp8', 'fp8b', 'r3'],
+  ['FP4 Peak', 'FP4 峰值', '2 vs 15 PF', 2/15, '0.13\\times', P.orange, P.gold, 'peak', 'fp4', 'fp4b', 'r4'],
 ];
 const BX = 420, BW = 940;
 
@@ -21,11 +21,11 @@ export function specs(g:Stage, b:Clock) {
   const f = b.frame, intro = ramp(f, 0, 36);
   g.camera(mix(1, 1.014, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
 
-  // Minimalist inline legend floating directly on pure black (zero header rules, zero boxes).
+  // Minimalist inline gradient legend floating directly on pure black (zero header rules, zero boxes).
   const hw = on(b, 'huawei'), nv = on(b, 'gb300');
-  matteBar(g, [BX, 118, 28, 22], P.coral, hw, {line:P.white, st:1, fillAlpha:.88, main:false});
+  gradBar(g, [BX, 118, 28, 22], P.coral, P.orange, hw, {line:P.white, st:1, fillAlpha:.90, main:false});
   ink(g, 'Ascend 950DT', BX+42, 129, 25, hw, P.white, 'left');
-  matteBar(g, [BX+300, 118, 28, 22], P.axis, nv, {line:P.gloss, st:1, fillAlpha:.45, main:false});
+  gradBar(g, [BX+300, 118, 28, 22], P.blue, P.lightCyan, nv, {line:P.gloss, st:1, fillAlpha:.45, main:false});
   ink(g, 'NVIDIA GB300', BX+342, 129, 25, nv, P.gloss, 'left');
   ink(g, '950DT / GB300', 1730, 129, 23, on(b, 'r1'), P.gold, 'center');
 
@@ -36,29 +36,29 @@ export function specs(g:Stage, b:Clock) {
   }
   g.line([BX+BW, 196, BX+BW, 756], P.axis, 1, .38*intro, false, false, true);
 
-  SPECS.forEach(([en, zh, pairText, ratio, ratioTex, color, show, c950, cgb, cr], i) => {
+  SPECS.forEach(([en, zh, pairText, ratio, ratioTex, c1, c2, show, c950, cgb, cr], i) => {
     const yc = 252+152*i;
     const rowA = ramp(f, 6+14*i, 28)*mix(.5, 1, on(b, 'table'));
     const lit = on(b, show), g950 = on(b, c950, 40), ggb = on(b, cgb, 40), r = on(b, cr, 42);
     // Clean spotlight dimming: active row at 1.0, neighbors quiet at 0.42 until all 4 resolve at r4.
-    const nextCue = i < 3 ? SPECS[i+1][7] : '';
+    const nextCue = i < 3 ? SPECS[i+1][8] : '';
     const settled = nextCue ? on(b, nextCue, 30) : 0;
     const focus = mix(.38, 1, lit)*mix(1, .46, settled*(1-on(b, 'r4', 30)));
 
     ink(g, en, BX-30, yc-15, 27, rowA*focus, P.white, 'right');
     ink(g, zh, BX-30, yc+21, 21, rowA*focus, P.gloss, 'right');
 
-    // Quiet gray full bar for NVIDIA GB300 (1.00× reference).
+    // Subtle cool blue→lightCyan full bar for NVIDIA GB300 (1.00× reference).
     g.rect([BX, yc-24, BW, 48], P.axis, 1.2, rowA*(1-ggb)*.6, true, true);
     if (ggb > .005) {
-      matteBar(g, [BX, yc-24, BW*ggb, 48], P.axis, ggb*focus, {
-        line:P.gloss, st:1.25, fillAlpha:.36, main:true,
+      gradBar(g, [BX, yc-24, BW*ggb, 48], P.blue, P.lightCyan, ggb*focus, {
+        dir:'x', line:P.gloss, st:1.15, fillAlpha:.34, main:true,
       });
     }
-    // Solid matte coral/orange fraction bar for Ascend 950DT overlaid from the same zero origin.
+    // Luminous warm adjacent-hue fraction bar for Ascend 950DT overlaid from the same zero origin.
     if (g950 > .005) {
-      matteBar(g, [BX, yc-24, BW*ratio*g950, 48], color, g950*focus, {
-        line:P.white, st:1.25, fillAlpha:.90, main:true,
+      gradBar(g, [BX, yc-24, BW*ratio*g950, 48], c1, c2, g950*focus, {
+        dir:'x', line:P.white, st:1.3, fillAlpha:.90, main:true,
       });
     }
 
@@ -100,6 +100,12 @@ function frontier([, y100, k]:Curve):XY[] {
   return pts;
 }
 
+function bandPoly(upper:Curve, lower:Curve, t:number):XY[] {
+  const top = trace(frontier(upper), clamp(t));
+  const bot = trace(frontier(lower), clamp(t)).slice().reverse();
+  return top.length >= 2 && bot.length >= 2 ? [...top, ...bot] : [];
+}
+
 type PlaneReveal = {axes:number; g200:number; g300:number; line:number; peerDim?:number; g200Dim?:number};
 
 function paretoPlane(g:Stage, r:PlaneReveal) {
@@ -111,7 +117,7 @@ function paretoPlane(g:Stage, r:PlaneReveal) {
     g.line([X0-(v%1000 === 0 ? 7 : 4), y, X0, y], P.white, v%1000 === 0 ? 1.5 : 1, axes);
     if (v%1000 === 0) ink(g, i ? (v/1000)+'k' : '0', X0-18, y, 21, axes, P.gloss, 'right', 'number');
   });
-  // Crisp matte axes with minimal arrowheads.
+  // Crisp axes with minimal arrowheads.
   g.line([X0, Y0, X1+16, Y0], P.white, 2, axes, true, true);
   g.line([X0, Y0, X0, Y1-16], P.white, 2, axes, true, true);
 
@@ -130,7 +136,13 @@ function paretoPlane(g:Stage, r:PlaneReveal) {
   });
   ink(g, 'GB200', px(138), py(620)+18, 20, g200*.75*g200Dim, P.gloss, 'left');
 
-  // Crisp cyan GB300 peer curves + directly attached labels (zero legend card!).
+  // Subtle shaded GB300 Pareto envelope for depth (zero glow) + crisp cyan peer curves.
+  if (g300 > .05) {
+    const band = bandPoly(GB300[0], GB300[2], g300);
+    if (band.length >= 4) {
+      g.poly(band, {fill:P.lightCyan, fill2:P.blue, a:g300*peerDim, fillAlpha:.11, main:false});
+    }
+  }
   GB300.forEach((c, i) => {
     const pts = trace(frontier(c), clamp(g300*1.15-.08*i));
     g.path(pts, P.lightCyan, 2.4, (g300 > 0 ? .90 : 0)*peerDim, true, false);
@@ -159,18 +171,20 @@ export function puzzle(g:Stage, b:Clock) {
     line:on(b, 'hundred'),
   });
 
-  // Left: Minimalist floating hardware-deficit recap directly on pure black (zero boxes!).
-  const chips:readonly [string, string, number, string][] = [
-    ['hbm', 'HBM Cap   0.50×', .50, P.coral],
-    ['bw', 'HBM BW    0.50×', .50, P.coral],
-    ['fp4', 'FP4 Peak  0.13×', .133, P.orange],
+  // Left: Minimalist floating hardware-deficit recap directly on pure black (luminous gradient mini-bars).
+  const chips:readonly [string, string, number, string, string][] = [
+    ['hbm', 'HBM Cap   0.50×', .50, P.coral, P.orange],
+    ['bw', 'HBM BW    0.50×', .50, P.coral, P.orange],
+    ['fp4', 'FP4 Peak  0.13×', .133, P.orange, P.gold],
   ];
-  chips.forEach(([cue, label, frac, color], i) => {
+  chips.forEach(([cue, label, frac, c1, c2], i) => {
     const a = on(b, cue), y = 220+80*i;
     if (a <= .002) return;
-    ink(g, label, 126, y, 22, a, color, 'left', 'number');
-    matteBar(g, [126, y+20, 278, 10], P.axis, a, {line:P.axis, st:.8, fillAlpha:.3, main:false});
-    matteBar(g, [126, y+20, 278*frac*a, 10], color, a, {line:P.white, st:.8, fillAlpha:.9, main:false});
+    ink(g, label, 126, y, 22, a, c1, 'left', 'number');
+    g.rect([126, y+20, 278, 10], P.axis, .8, .35*a, false);
+    gradBar(g, [126, y+20, 278*frac*a, 10], c1, c2, a, {
+      dir:'x', line:P.white, st:.8, fillAlpha:.90, main:false,
+    });
   });
 
   const m = on(b, 'm4'), big = on(b, 'size');
@@ -202,26 +216,24 @@ export function reveal(g:Stage, b:Clock) {
   const beatDim = mix(1, .35, on(b, 'beats', 28)*off(b, 'matches', 28));
   paretoPlane(g, {axes:1, g200:1, g300:1, line:1, g200Dim:beatDim});
 
-  // Crisp solid matte coral curve for MiniMax-M4 on Ascend 950DT shooting past all GB200 baselines.
+  // Crisp coral curve for MiniMax-M4 on Ascend 950DT shooting past all GB200 baselines.
   const draw = ramp(f, at(b, 'm4'), Math.max(30, at(b, 'hits')-at(b, 'm4')));
   const m4Pts = frontier(M4), part = trace(m4Pts, draw);
-  const curveA = clamp(draw*8);
+  const curveA = clamp(draw*8), pin = on(b, 'hits');
   if (part.length >= 2) {
     g.path(part, P.coral, 3.8, curveA, true, false);
-    if (draw < .99) {
+    if (draw < .99 && pin <= .005) {
       const tip = along(m4Pts, draw);
-      g.dot(tip[0], tip[1], 6.5, P.gold, curveA, true);
-      g.dot(tip[0], tip[1], 2.5, P.white, curveA);
+      accentDot(g, tip[0], tip[1], 6.5, P.gold, curveA, 6);
     }
   }
 
-  // Exact landing point (100 tps/user, 1,589 tps/chip) + dashed horizontal projection hairline + 1.5px gold frame.
-  const pin = on(b, 'hits'), y1589 = py(1589);
+  // Exact landing point (100 tps/user, 1,589 tps/chip) + single restrained focal glow (glow = 6.5).
+  const y1589 = py(1589);
   if (pin > .005) {
     g.line([X0, y1589, X100-8, y1589], P.gold, 1.2, .65*pin, false, false, true);
     g.dot(X0, y1589, 3.8, P.gold, pin);
-    g.dot(X100, y1589, 7.5, P.gold, pin, true);
-    g.dot(X100, y1589, 2.8, P.white, pin);
+    accentDot(g, X100, y1589, 7.6, P.gold, pin, 6.5);
     // Clean callout cleanly above-right of the pinned dot with 1.5px Manim SurroundingRectangle.
     const bx = X100+26, by = y1589-92;
     g.line([X100+8, y1589-8, bx+10, by+52], P.gold, 1.4, pin);
@@ -236,7 +248,7 @@ export function reveal(g:Stage, b:Clock) {
     if (ca > .005) check(g, X1-12, peerLabelY[i], 14, P.gold, ca);
   });
 
-  // Left: Clean floating hero count-up + phase-swapped checklist → datasheet-vs-delivered bars.
+  // Left: Clean floating hero count-up + phase-swapped checklist → luminous gradient comparison bars.
   const countT = ramp(f, at(b, 'hits'), 66), heroA = on(b, 'speed');
   if (heroA > .005) {
     ink(g, counted(1589, countT), 265, 228, 86, heroA, P.gold, 'center', 'number');
@@ -255,15 +267,19 @@ export function reveal(g:Stage, b:Clock) {
     ink(g, 'Matches GB300 Peers', 148, 464, 22, matchA, P.white, 'left');
   }
 
-  // Phase 2: Stark matte bar comparison (0.13× datasheet FP4 vs ≈ 1.0× delivered decode throughput).
+  // Phase 2: Stark luminous gradient bar comparison (0.13× datasheet FP4 vs ≈ 1.0× delivered throughput).
   const pk = on(b, 'peak'), ut = on(b, 'util');
   if (pk > .005) {
     ink(g, 'FP4 峰值 0.13×', 118, 424, 21, pk, P.coral, 'left', 'number');
-    matteBar(g, [118, 446, 300, 26], P.axis, pk, {line:P.axis, st:1, fillAlpha:.3, main:false});
-    matteBar(g, [118, 446, 300*(2/15)*pk, 26], P.coral, pk, {line:P.white, st:1.2, fillAlpha:.9, main:false});
+    g.rect([118, 446, 300, 26], P.axis, 1, .35*pk, false);
+    gradBar(g, [118, 446, 300*(2/15)*pk, 26], P.coral, P.orange, pk, {
+      dir:'x', line:P.white, st:1.2, fillAlpha:.90, main:false,
+    });
 
     ink(g, '实测吞吐 ≈ 1.00× GB300', 118, 514, 21, pk, P.green, 'left', 'number');
-    matteBar(g, [118, 536, 300*pk, 32], P.green, pk, {line:P.white, st:1.25, fillAlpha:.88, main:false});
+    gradBar(g, [118, 536, 300*pk, 32], P.cyan, P.green, pk, {
+      dir:'x', line:P.white, st:1.3, fillAlpha:.88, main:false,
+    });
   }
   tex(g, `${col(P.coral, '0.13\\times')} \\;\\longrightarrow\\; ${col(P.green, '\\approx 1.0\\times')}`,
     265, 642, 32, {a:on(b, 'util', 18), write:on(b, 'util', 46)});

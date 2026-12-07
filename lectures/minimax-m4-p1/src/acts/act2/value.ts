@@ -1,9 +1,9 @@
-// Act 2.3–2.5: Shared-KV MQA 128→1 fan-in, matte 3D VO-RoPE rounding trap (question), and Paper Card #1 (Eq 1).
-import {drawAxes3D, drawCurve3D, drawGrid3D, makeCam3D, type Cam3D, type Vec3} from '../../cinema3d';
+// Act 2.3–2.5: Shared-KV MQA 128→1 fan-in, 3D VO-RoPE rounding trap (question), and archival Paper Card #1 (Eq 1).
+import {drawAxes3D, drawCurve3D, drawGrid3D, drawSurface3D, makeCam3D, type Cam3D, type Vec3} from '../../cinema3d';
 import {
-  Clock, Stage, P, at, braceH, braceV, check, clamp, col, cross, crossBox, dimTo, glideRect,
-  hPath, ink, lin, matteBox, mix, on, ramp, stream, surroundingRect, tex, texW, trace, vCj, vHkv,
-  vHq, vKj, vRj, vVj, type Bounds, type XY,
+  Clock, Stage, P, at, braceH, braceV, check, clamp, col, cross, crossGradBox, dimTo, glideRect,
+  gradBox, hPath, ink, lin, matteBox, mix, on, ramp, stream, surroundingRect, tex, texW, trace,
+  vCj, vHkv, vHq, vKj, vRj, vVj, type Bounds, type XY,
 } from './kit';
 
 const proj = (cam:Cam3D, p:Vec3):XY => { const q = cam.project(p); return [q.x, q.y]; };
@@ -45,8 +45,8 @@ export function sharedKv(g:Stage, b:Clock) {
   const qOn = Math.max(base*.55, on(b, 'q128', 36));
   const conv = on(b, 'share', 48);
 
-  // Slim matte query head column (H_q = 128).
-  matteBox(g, [QX, QY0, 22, QY1-QY0], P.cyan, qOn, {fillAlpha:.84, edge:P.white, st:1.2, main:true});
+  // Slim luminous query head column (H_q = 128).
+  gradBox(g, [QX, QY0, 22, QY1-QY0], P.blue, P.lightCyan, qOn, {dir:'y', fillAlpha:.88, edge:P.white, st:1.25, main:true});
   for (let i = 0; i < LINES; i++) {
     const u = i/(LINES-1);
     const y0 = mix(QY0+8, QY1-8, u);
@@ -62,9 +62,9 @@ export function sharedKv(g:Stage, b:Clock) {
   }
   ink(g, '128 查询头', QX, 784, 22, qOn, P.cyan, 'left');
 
-  // One shared matte 256-D vector column c_j (c_j floats cleanly ABOVE column on pure black — zero line-thru!).
+  // One shared luminous 256-D vector column c_j (c_j floats cleanly ABOVE column on pure black — zero line-thru!).
   const cjA = Math.max(base*.4, on(b, 'one', 36));
-  matteBox(g, [CX, CY-CH/2, CW, CH], P.green, cjA, {fillAlpha:.86, edge:P.white, st:1.5, main:true});
+  gradBox(g, [CX, CY-CH/2, CW, CH], P.blue, P.green, cjA, {dir:'y', fillAlpha:.90, edge:P.white, st:1.4, main:true});
   for (let r = 1; r < 8; r++) g.line([CX+2, CY-CH/2+r*CH/8, CX+CW-2, CY-CH/2+r*CH/8], P.white, .8, .35*cjA);
   const cjLabA = Math.max(cjA*.65, on(b, 'cj', 24));
   tex(g, `${vCj}`, CX+CW/2, CY-CH/2-30, 36, {a:cjLabA, color:P.green});
@@ -100,13 +100,13 @@ export function sharedKv(g:Stage, b:Clock) {
       const gx = RX+i*(COL_W+GAP);
       g.rect([gx, RY, COL_W, COL_H], P.axis, 1.2, cutA*shrink*.42, false, true);
     }
-    // 4 matte columns physically slide into column 0 and smoothly crossfade coral → green!
+    // 4 luminous columns physically slide into column 0 and smoothly crossfade coral→orange → cyan→green!
     for (let i = 3; i >= 0; i--) {
       const startX = RX+i*(COL_W+GAP);
       const curX = mix(startX, RX, shrink);
       const colA = i === 0 ? cutA : cutA*(1-shrink*.82);
-      crossBox(g, [curX, RY, COL_W, COL_H], P.coral, P.green, shrink, colA, {
-        fillAlpha:.86, edge:P.white, st:1.3, main:true,
+      crossGradBox(g, [curX, RY, COL_W, COL_H], [P.coral, P.orange], [P.cyan, P.green], shrink, colA, {
+        dir:'y', fillAlpha:.90, edge:P.white, st:1.35, main:true,
       });
     }
     ink(g, '1×', RX+COL_W/2, RY+COL_H/2, 26, x4A, P.bg, 'center', 'number', 700);
@@ -134,7 +134,7 @@ export function sharedKv(g:Stage, b:Clock) {
     });
     const shown = trace(fullCurve, liftT);
     if (shown.length >= 2) {
-      g.poly([...shown, [shown[shown.length-1][0], GY], [GX, GY]], {fill:P.green, a:liftA, fillAlpha:.18, main:false});
+      g.poly([...shown, [shown[shown.length-1][0], GY], [GX, GY]], {fill:P.green, fill2:P.cyan, a:liftA, fillAlpha:.24, main:false});
       g.path(shown, P.green, 3, liftA, true);
       const tip = shown[shown.length-1];
       g.dot(tip[0], tip[1], 6.5, P.gold, liftA, true);
@@ -172,16 +172,22 @@ export function voRope(g:Stage, b:Clock) {
   const tw = texW(`R_{j}^{-1}\\,Q(R_{j}\\,c_{j}) \\;\\neq\\; c_{j}`, 46);
   surroundingRect(g, [960-tw/2-22, 48, tw+44, 72], P.gold, on(b, 'fp8', 30)*.9, 1.6);
 
-  // Left-Center: Clean matte 3D RoPE rotary plane (makeCam3D, ZERO glow!).
+  // Left-Center: Luminous dual-tone shaded 3D RoPE rotary plane (makeCam3D + drawSurface3D).
   const yaw = mix(-.76, -.46, lin(f, 0, b.row.frames));
   const cam = makeCam3D({yaw, pitch:.44, dist:6.6, cx:530, cy:456, scale:960, target:[0, 0, .32]});
+  drawSurface3D(g, cam, (_u, _v) => 0, [-1.8, 1.8], [-1.8, 1.8], {
+    nu:12, nv:12, color:P.blue, color2:P.lightCyan, wireColor:P.cyan, wireSt:.55,
+    a:.32*base, shadeStrength:.42,
+    opacityFn:(u, v, _z, shade) => clamp((.16+.22*Math.exp(-(u*u+v*v)/2.4))*shade)*base,
+    main:true,
+  });
   drawGrid3D(g, cam, {
     xRange:[-1.8, 1.8], yRange:[-1.8, 1.8], stepX:.6, stepY:.6,
-    color:P.axis, borderColor:P.gloss, a:.26*base, borderAlpha:.52*base, st:1, main:true,
+    color:P.blue, borderColor:P.lightCyan, a:.34*base, borderAlpha:.78*base, st:1.1, main:true,
   });
   drawAxes3D(g, cam, {
     xRange:[-1.8, 2.0], yRange:[-1.8, 2.0], zRange:[0, 1.75],
-    origin:[-1.8, -1.8, 0], ticks:0, color:P.axis, a:.72*base, st:1.6, main:true,
+    origin:[-1.8, -1.8, 0], ticks:0, color:P.lightCyan, a:.74*base, st:1.7, main:true,
   });
 
   // Base vector c_j along +X on the rotary plane.
@@ -189,10 +195,10 @@ export function voRope(g:Stage, b:Clock) {
   const ang = 1.08*ramp(f, at(b, 'rope'), 75);
   const o2 = proj(cam, [0, 0, 0]);
   const cEnd = proj(cam, [rLen, 0, 0]);
-  g.line([o2[0], o2[1], cEnd[0], cEnd[1]], P.green, 3.2, base, true, true);
+  g.line([o2[0], o2[1], cEnd[0], cEnd[1]], P.green, 3.4, base, true, true);
   g.dot(cEnd[0], cEnd[1], 6, P.green, base, true);
 
-  // Forward RoPE rotation arc R_j and rotated key vector R_j c_j.
+  // Forward RoPE rotation arc R_j, dual-tone swept sector, and rotated key vector R_j c_j.
   const ropeA = on(b, 'rope', 30);
   const rEnd3:Vec3 = [rLen*Math.cos(ang), rLen*Math.sin(ang), 0];
   const rEnd = proj(cam, rEnd3);
@@ -201,9 +207,15 @@ export function voRope(g:Stage, b:Clock) {
       const q = ang*i/27;
       return [rLen*Math.cos(q), rLen*Math.sin(q), .01] as Vec3;
     });
-    drawCurve3D(g, cam, fArc, P.orange, {st:2.8, a:ropeA, main:true});
-    g.line([o2[0], o2[1], rEnd[0], rEnd[1]], P.cyan, 3.2, ropeA, true, true);
-    g.dot(rEnd[0], rEnd[1], 6.5, P.cyan, ropeA, true);
+    if (ang > .02) {
+      const wedge:XY[] = [o2, ...fArc.map(p => proj(cam, p))];
+      g.poly(wedge, {fill:P.cyan, fill2:P.blue, a:ropeA, fillAlpha:.22, main:false});
+    }
+    drawCurve3D(g, cam, fArc, P.orange, {st:3.0, a:ropeA, main:true});
+    g.line([o2[0], o2[1], rEnd[0], rEnd[1]], P.cyan, 3.4, ropeA, true, true);
+    // Restrained focal accent bead (glow = 6 on the active rotated key tip ONLY).
+    g.dot(rEnd[0], rEnd[1], 7.5, P.cyan, ropeA, true, 6);
+    g.dot(rEnd[0], rEnd[1], 2.8, P.white, ropeA, true);
   }
 
   // Ideal VO-RoPE inverse rotation R_j^{-1} sweeps smoothly back toward c_j.
@@ -247,6 +259,9 @@ export function voRope(g:Stage, b:Clock) {
     });
     drawCurve3D(g, cam, errArc, P.coral, {st:3, a:fp8A, main:true});
     const ep = proj(cam, err3);
+    if (fp8A > .005) {
+      g.poly([o2, cEnd, ep], {fill:P.gold, fill2:P.orange, a:fp8A, fillAlpha:.22, main:false});
+    }
     g.dot(ep[0], ep[1], 7, P.gold, fp8A, true);
     g.line([cEnd[0], cEnd[1], ep[0], ep[1]], P.gold, 3, fp8A, true, true);
   }

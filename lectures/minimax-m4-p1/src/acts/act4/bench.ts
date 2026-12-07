@@ -1,17 +1,17 @@
-// Act 4.10–4.12: Museum-Print Fig 6 Paper Slice (#2), Four Co-Design Knobs, and Organic Kernel → Cluster Bridge.
+// Act 4.10–4.12: Museum-Print Fig 6 Paper Slice (#2), Four Co-Design Knobs, and Enriched 3D Kernel → Cluster Bridge.
 import {makeCam3D, type Vec3} from '../../cinema3d';
 import {
-  Clock, Stage, P, at, clamp, dial, dimTo, ease, ink, lin, matte, mix, off, on, ramp, surround, tex, texW,
+  Clock, Stage, P, at, clamp, dial, dimTo, ease, grad, ink, lin, mix, off, on, ramp, surround, tex, texW,
   vB, vDh, vG, type XY,
 } from './kit';
 
-// ── 4.10 (Warm Archival .paper() Card #2 — Ultra-Clean Museum Print, Zero Glow!) ──
+// ── 4.10 (Warm Archival .paper() Card #2 — Ultra-Clean Museum Print with Subtle Bar Gradients, Zero Glow!) ──
 const METHODS = [
-  {name:'QSA', color:P.axis, cue:'qsa'},
-  {name:'GLM DSA', color:P.blue, cue:'glm'},
-  {name:'V4-Pro CSA', color:P.purple, cue:'deepseek'},
-  {name:'MSA', color:P.green, cue:'relative'},
-  {name:'MSA2', color:P.coral, cue:'msa2'},
+  {name:'QSA', color:P.axis, color2:P.gloss, cue:'qsa'},
+  {name:'GLM DSA', color:P.blue, color2:P.lightCyan, cue:'glm'},
+  {name:'V4-Pro CSA', color:P.purple, color2:P.magenta, cue:'deepseek'},
+  {name:'MSA', color:P.green, color2:P.cyan, cue:'relative'},
+  {name:'MSA2', color:P.coral, color2:P.orange, cue:'msa2'},
 ] as const;
 // MiniMax-M4 Fig 6, relative sparse attention kernel TFLOP/s (MSA = 1×).
 const LOADS = [
@@ -28,10 +28,10 @@ export function throughput(g:Stage, b:Clock) {
   ink(g, 'Figure 6: 稀疏注意力核函数吞吐', 180, 166, 32, a, P.bg, 'left');
   ink(g, 'Relative Kernel TFLOP/s (MSA = 1×)', 1740, 166, 22, on(b, 'measuring', 30)*a, P.axis, 'right');
 
-  // Crisp flat matte legend swatches.
-  METHODS.forEach(({name, color, cue}, i) => {
+  // Clean archival legend swatches with subtle vertical gradient.
+  METHODS.forEach(({name, color, color2, cue}, i) => {
     const x = 290+286*i, la = on(b, i === 3 ? 'relative' : cue, 28)*a;
-    matte(g, [x, 208, 26, 18], color, la, {fillAlpha:.92, line:P.bg, st:.8, main:false});
+    grad(g, [x, 208, 26, 18], color, color2, la, {dir:'y', line:P.bg, st:.8, main:false});
     ink(g, name, x+38, 217, 22, la, P.bg, 'left');
   });
 
@@ -54,7 +54,7 @@ export function throughput(g:Stage, b:Clock) {
       const grow = ramp(f, at(b, i === 4 ? cue : i === 3 ? 'relative' : METHODS[i].cue)+(i < 4 ? 8*gi : 0), 46);
       const h = val*S*grow, x = x0+60*i;
       if (h > .5) {
-        matte(g, [x, BASE-h, 48, h], METHODS[i].color, grow*ga, {fillAlpha:.92, line:P.bg, st:.9});
+        grad(g, [x, BASE-h, 48, h], METHODS[i].color, METHODS[i].color2, grow*ga*.94, {dir:'y', line:P.bg, st:.9});
       }
       if (i === 4) {
         // Place 1.54× cleanly below the 2× gridline (y=628) and above the bar top (y=654).
@@ -80,20 +80,20 @@ const DX = [330, 750, 1170, 1590], DY = 232, DR = 78;
 export function fourKnobs(g:Stage, b:Clock) {
   const f = b.frame, a = clamp(f/18);
   const knobs = [
-    {cue:'g', next:'head', color:P.gold},
-    {cue:'head', next:'shared', color:P.green},
-    {cue:'shared', next:'block', color:P.cyan},
-    {cue:'block', next:'none', color:P.purple},
+    {cue:'g', next:'head', color:P.gold, color2:P.orange},
+    {cue:'head', next:'shared', color:P.green, color2:P.cyan},
+    {cue:'shared', next:'block', color:P.blue, color2:P.lightCyan},
+    {cue:'block', next:'none', color:P.purple, color2:P.magenta},
   ] as const;
   const allOn = on(b, 'none', 36);
 
-  // Spotlight dimming per knob as each is explained, then all 4 harmonize at `none`.
+  // Spotlight dimming per knob as each is explained (focal tipGlow = 5 ONLY on active knob), then all 4 harmonize.
   knobs.forEach(({cue, next, color}, i) => {
     const t = ramp(f, at(b, cue), 68);
     const active = on(b, cue, 28)*(1-on(b, next, 28));
     const lit = clamp(active+allOn);
     const kA = a*dimTo(lit, .30);
-    dial(g, DX[i], DY, DR, t, color, kA, lit);
+    dial(g, DX[i], DY, DR, t, color, kA, lit, 5*active);
   });
 
   const kFocus = (i:number) => {
@@ -145,14 +145,14 @@ export function fourKnobs(g:Stage, b:Clock) {
     g.bezier(p0, [p0[0], ym], [p1[0], ym], p1, c, {st:2, a:hw*mix(.35, .95, lit), t:tArr, arrow:true});
   });
 
-  // Bottom 4-segment matte Roofline efficiency bar climbing notch by notch to Peak 8.00×.
+  // Bottom 4-segment luminous gradient Roofline efficiency bar climbing notch by notch to Peak 8.00×.
   const BX = 240, BW = 1440, BY = 772, BH = 26;
   ink(g, 'Roofline Efficiency', BX, BY-22, 20, a, P.gloss, 'left');
   g.rect([BX, BY, BW, BH], P.axis, 1.4, a, true);
-  knobs.forEach(({cue, color}, i) => {
+  knobs.forEach(({cue, color, color2}, i) => {
     const gSeg = ramp(f, at(b, cue), 58);
     if (gSeg > .005) {
-      matte(g, [BX+BW*i/4+1, BY+1, (BW/4-2)*gSeg, BH-2], color, a, {fillAlpha:.86, line:P.white, st:1, main:false});
+      grad(g, [BX+BW*i/4+1, BY+1, (BW/4-2)*gSeg, BH-2], color, color2, a, {line:P.white, st:1, main:false});
     }
   });
   ink(g, '从硬件边界一路反推', 960, 846, 24, on(b, 'derived', 30), P.gold);
@@ -228,10 +228,10 @@ export function clusterBridge(g:Stage, b:Clock) {
       if (v <= .005) continue;
       const stall = dj === 0 && j === -5 && i >= -4 && i < 6;
       if (stall) {
-        g.line([x, y, x2, y2], P.axis, 1, v*.20*(1-cp));
+        g.line([x, y, x2, y2], P.blue, 1, v*.20*(1-cp));
         g.line([x, y, x2, y2], P.magenta, 2.6, v*cp, false, false, true);
       } else {
-        g.line([x, y, x2, y2], P.axis, 1, v*.20);
+        g.line([x, y, x2, y2], P.blue, 1, v*.20);
       }
     }
   }
@@ -262,8 +262,15 @@ export function clusterBridge(g:Stage, b:Clock) {
     }
   }
 
-  // Hero MSA2 kernel tile at origin: crisp flat matte cyan with white border (zero glow!).
-  g.poly(pts, {fill:P.cyan, line:P.white, st:1.8, a:1, fillAlpha:.9});
+  // Hero 3D MSA2 kernel tile at origin: subtle extruded silicon base + luminous cyan→green top facet!
+  const baseCorners = ([[-.18, -.18], [.18, -.18], [.18, .18], [-.18, .18]] as const).map(([x, y]) => P2([x, y, -.045]));
+  const bPts = baseCorners.map(([x, y]) => [x, y] as XY);
+  if (inside > .02) {
+    g.poly([bPts[0], bPts[1], pts[1], pts[0]], {fill:P.blue, fill2:P.cyan, line:P.lightCyan, st:1.1, a:inside, fillAlpha:.75});
+    g.poly([bPts[1], bPts[2], pts[2], pts[1]], {fill:P.blue, fill2:P.cyan, line:P.lightCyan, st:1.1, a:inside, fillAlpha:.55});
+  }
+  g.poly(pts, {fill:P.cyan, fill2:P.green, line:P.white, st:1.8, a:1, fillAlpha:.92});
+  if (tagA > .02) g.dot(ox, oy, 7, P.cyan, tagA, true, 6);
   ink(g, 'MSA2 Kernel', ox, oy-34, 34, inside, P.bg, 'center', 'anchor', 700);
   tex(g, '8.00\\times', ox, oy+26, 48, {a:inside, color:P.bg});
   ink(g, 'MSA2 (8.00×)', ox, tagY, 22, tagA, P.gold);
@@ -291,11 +298,11 @@ export function clusterBridge(g:Stage, b:Clock) {
   callout('MoE Hotspots', 1650, 696, 1500, 684, [3.25, -2.25, 0], moe, P.coral);
   callout('CP Comm Stalls', 560, 810, 560, 790, [-1.5, -2.5, 0], cp, P.magenta);
 
-  // Global synchronization barrier plane cutting cleanly across the lattice.
+  // Luminous gold→orange 3D Global Synchronization Barrier plane cutting cleanly across the lattice.
   if (bar > .005) {
     const q = ([[-6.3, -1.5, 0], [6.3, -1.5, 0], [6.3, -1.5, .9], [-6.3, -1.5, .9]] as const)
       .map(p => { const [x, y] = P2(p as Vec3); return [x, y] as XY; });
-    g.poly(q, {fill:P.gold, line:P.gold, st:1.8, a:bar, fillAlpha:.12});
+    g.poly(q, {fill:P.gold, fill2:P.orange, line:P.gold, st:1.8, a:bar, fillAlpha:.16});
     ink(g, 'Global Barrier', barX, barY, 24, bar, P.gold, 'left');
   }
 

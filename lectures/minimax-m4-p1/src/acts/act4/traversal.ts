@@ -1,15 +1,15 @@
-// Act 4.4–4.6: Pure 3Blue1Brown Backward Traversal Question, Eq 14–16 (8× Reveal), Shared-KV Atomics (Eq 17).
+// Act 4.4–4.6: Refined 3B1B Cinema Backward Traversal Question, Eq 14–16 (8× Reveal), Shared-KV Atomics (Eq 17).
 import {
-  Clock, Stage, P, along, arc, at, bez, braceV, clamp, col, cycle, dimTo, ink, matte, mix, on, packet, ramp, sPath,
-  surround, tex, texW, vB, vD, vDk, vDv, vG, vIO, vT, type XY,
+  Clock, Stage, P, along, arc, at, bez, braceV, clamp, col, cycle, dimTo, grad, ink, matte, mix, on, packet, ramp,
+  sPath, surround, tex, texW, vB, vD, vDk, vDv, vG, vIO, vT, type XY,
 } from './kit';
 
-/** Matte rectangular block riding a path (zero glow). */
+/** Luminous gradient rectangular block riding a path (strictly glow = 0). */
 function rider(g:Stage, path:XY[], u:number, color:string, a:number, w=26, h=16) {
   if (a <= .002 || u <= 0 || u >= 1) return;
   const env = clamp(u/.08)*clamp((1-u)/.08)*a;
   const [x, y] = along(path, u);
-  matte(g, [x-w/2, y-h/2, w, h], color, env, {fillAlpha:.9, line:P.white, st:1, main:false});
+  grad(g, [x-w/2, y-h/2, w, h], color, P.magenta, env, {line:P.white, st:1, main:false});
 }
 /** A looping stream of matte packets along `path`, starting on frame `start`. */
 function stream(g:Stage, f:number, start:number, path:XY[], period:number, count:number, color:string, a:number,
@@ -32,9 +32,9 @@ const LB = [220, 224, 420, 276] as const, RB = [1280, 224, 420, 276] as const;
 export function question(g:Stage, b:Clock) {
   const f = b.frame, top = clamp(f/18);
 
-  // Quiet HBM horizontal memory bus rail at top (no slide title, no filled gradient bar).
-  g.line([180, 118, 1740, 118], P.axis, 1.8, .75*top, false, true);
-  ink(g, 'Global Memory (HBM)', 960, 86, 24, top, P.gloss);
+  // Subtle luminous HBM horizontal memory bus bar at top (clean clearance above and below).
+  matte(g, [180, 108, 1560, 22], P.blue, top, {fill2:P.purple, fillAlpha:.28, line:P.lightCyan, st:1.2});
+  ink(g, 'Global Memory (HBM)', 960, 80, 24, top, P.gloss);
 
   const boxes = on(b, 'gpu', 30);
   // Spotlight dimming: Q-outer shines first, then KV-outer shines, then both balance for the question.
@@ -47,19 +47,19 @@ export function question(g:Stage, b:Clock) {
   ink(g, 'Workgroup', lx+16, ly+22, 20, boxes*lf, P.gloss, 'left');
   for (let i = 0; i < 8; i++) {
     const a = ramp(f, at(b, 'g128')+5*i, 22)*lf;
-    matte(g, [lx+32, ly+44+24*i, 168, 18], P.cyan, a, {fillAlpha:.86, line:P.white, st:1});
+    grad(g, [lx+32, ly+44+24*i, 168, 18], P.blue, P.cyan, a, {line:P.white, st:1});
   }
   tex(g, `${vG} = 128`, lx+116, ly+254, 24, {a:on(b, 'g128', 24)*lf});
 
   const acc = ramp(f, at(b, 'accum'), 240);
   g.rect([lx+304, ly+44, 56, 188], P.gold, 1.5, on(b, 'accum', 24)*lf);
-  matte(g, [lx+307, ly+47+182*(1-acc), 50, 182*acc], P.gold, on(b, 'accum', 24)*lf, {fillAlpha:.86, line:P.white, st:1, main:false});
+  grad(g, [lx+307, ly+47+182*(1-acc), 50, 182*acc], P.gold, P.orange, on(b, 'accum', 24)*lf, {dir:'y', line:P.white, st:1, main:false});
   tex(g, 'dQ', lx+332, ly+254, 24, {a:on(b, 'accum', 24)*lf, color:P.gold});
 
-  const kvLane = [...sPath([280, 120], [lx, ly+142], 18), ...segPts([lx, ly+142], [lx+224, ly+142], 10).slice(1)];
+  const kvLane = [...sPath([280, 130], [lx, ly+142], 18), ...segPts([lx, ly+142], [lx+224, ly+142], 10).slice(1)];
   g.path(kvLane, P.purple, 1.5, .4*on(b, 'streams', 30)*lf, false, true);
   stream(g, f, at(b, 'streams'), kvLane, 72, 3, P.purple, lf, 'block');
-  const atomL = sPath([lx+332, ly], [720, 120], 18);
+  const atomL = sPath([lx+332, ly], [720, 130], 18);
   g.path(atomL, P.coral, 1.5, .42*on(b, 'writes', 30)*lf, false, true);
   stream(g, f, at(b, 'writes'), atomL, 68, 2, P.coral, lf);
 
@@ -76,13 +76,13 @@ export function question(g:Stage, b:Clock) {
   g.rect([rx, ry, rw, rh], P.white, 1.5, boxes*rf, true);
   ink(g, 'Workgroup', rx+16, ry+22, 20, boxes*rf, P.gloss, 'left');
   const blk = on(b, 'blocks', 30);
-  matte(g, [rx+230, ry+104, 124, 68], P.purple, blk*rf, {fillAlpha:.88, line:P.white, st:1.25});
+  grad(g, [rx+230, ry+104, 124, 68], P.purple, P.magenta, blk*rf, {line:P.white, st:1.2});
   tex(g, `${vB} = 16`, rx+292, ry+254, 24, {a:blk*rf});
 
-  const qLane = [...sPath([1220, 120], [rx, ry+138], 18), ...segPts([rx, ry+138], [rx+222, ry+138], 10).slice(1)];
+  const qLane = [...sPath([1220, 130], [rx, ry+138], 18), ...segPts([rx, ry+138], [rx+222, ry+138], 10).slice(1)];
   g.path(qLane, P.cyan, 1.5, .42*on(b, 'reloads', 30)*rf, false, true);
   stream(g, f, at(b, 'reloads'), qLane, 56, 7, P.cyan, rf, 'dot', 6.5);
-  const atomR = sPath([rx+332, ry], [1680, 120], 18);
+  const atomR = sPath([rx+332, ry], [1680, 130], 18);
   g.path(atomR, P.coral, 1.5, .42*on(b, 'updates', 30)*rf, false, true);
   stream(g, f, at(b, 'updates'), atomR, 52, 4, P.coral, rf);
 
@@ -148,34 +148,34 @@ export function reveal(g:Stage, b:Clock) {
   tex(g, r8x, x8, 444, 54, {align:'left', a:on(b, 'full', 16), write:on(b, 'full', 36)});
   surround(g, [x8-14, 404, w3+28, 78], P.gold, fullA, 1.6);
 
-  // Lower matte bar comparison: 1× Q-outer vs 8× KV-outer stretching smoothly as B_k drops 128 → 16.
+  // Lower luminous gradient bar comparison: 1× Q-outer vs 8× KV-outer stretching smoothly as B_k drops 128 → 16.
   const lb = mix(7, 4, ramp(f, at(b, 'scaling'), 165)), ratio = 2**(7-lb);
   const qa = on(b, 'eq14', 30), ka = on(b, 'eq15', 30);
   g.line([QX, 742, QX+8*UNIT+20, 742], P.axis, 1.4, put, false, true);
   for (let k = 0; k <= 8; k++) g.line([QX+k*UNIT, 560, QX+k*UNIT, 742], P.axis, .9, .18*put);
 
-  matte(g, [QX, 574, UNIT, 42], P.cyan, qa, {fillAlpha:.86, line:P.white, st:1.25});
+  grad(g, [QX, 574, UNIT, 42], P.blue, P.cyan, qa, {line:P.white, st:1.2});
   ink(g, 'Q-outer', QX-18, 595, 24, qa, P.cyan, 'right');
 
-  // 8× matte bar drawn in crisp 1× units with 1.25px white borders (zero gradients).
-  matte(g, [QX, 678, UNIT*ratio, 42], P.coral, ka, {fillAlpha:.86, line:P.white, st:1.25});
+  // 8× luminous coral→orange bar drawn with crisp 1× white borders.
+  grad(g, [QX, 678, UNIT*ratio, 42], P.coral, P.orange, ka, {line:P.white, st:1.2});
   for (let k = 1; k < 8; k++) {
     if (k < ratio-.02) g.line([QX+k*UNIT, 678, QX+k*UNIT, 720], P.white, 1.25, ka*clamp(ratio-k));
   }
   ink(g, 'KV-outer', QX-18, 699, 24, ka, P.coral, 'right');
 
-  // Delicate matte zoomRibbon fans connecting the single 1× Q-outer load onto all 8 KV-outer repeats.
+  // Delicate luminous zoomRibbon fans connecting the single 1× Q-outer load onto all 8 KV-outer repeats.
   const kk = 8*ramp(f, at(b, 'ratio'), 240);
   for (let j = 0; j < 8; j++) {
     const lj = clamp(kk-j);
     if (lj <= .002) continue;
     g.zoomRibbon([QX, QX+UNIT, 616], [QX+j*UNIT, QX+(j+1)*UNIT, 678], P.lightCyan,
-      {line:P.white, st:1, a:.45*lj, fillAlpha:.07, t:lj});
+      {fill2:P.cyan, line:P.white, st:1, a:.48*lj, fillAlpha:.09, t:lj});
     ink(g, String(j+1)+'×', QX+(j+.5)*UNIT, 699, 20, lj, P.bg, 'center', 'number', 700);
   }
   tex(g, '8\\times', QX+8*UNIT+24, 699, 44, {align:'left', a:on(b, 'full', 16), write:on(b, 'full', 38), color:P.gold});
 
-  // Clean B_k log₂ slider on the right (128 → 64 → 32 → 16).
+  // Clean B_k log₂ slider on the right (128 → 64 → 32 → 16) with focal glow = 6 moving bead.
   const sl = on(b, 'kvouter', 30), SX0 = 1480, SX1 = 1760, SY = 602;
   g.line([SX0, SY, SX1, SY], P.white, 2, sl, false, true);
   [128, 64, 32, 16].forEach((v, i) => {
@@ -184,7 +184,7 @@ export function reveal(g:Stage, b:Clock) {
     ink(g, String(v), x, SY+34, 20, sl, v === 16 ? P.purple : P.gloss, 'center', 'number');
   });
   const kx = mix(SX0, SX1, (7-lb)/3);
-  g.dot(kx, SY, 9, P.purple, sl, true);
+  g.dot(kx, SY, 9.5, P.purple, sl, true, 6);
   g.dot(kx, SY, 3.5, P.white, sl);
   tex(g, `${vB} =`, SX0, SY-42, 30, {a:sl, align:'left'});
   ink(g, String(Math.round(2**lb)), SX0+texW(`${vB} =`, 30)+16, SY-42, 30, sl, P.purple, 'left', 'number');
@@ -192,7 +192,7 @@ export function reveal(g:Stage, b:Clock) {
   tex(g, `\\propto 1/${vB}`, QX, 792, 32, {align:'left', a:on(b, 'scaling', 24), color:P.coral});
   ink(g, '随块缩小反比暴涨', QX+texW(`\\propto 1/${vB}`, 32)+18, 792, 22, on(b, 'scaling', 30), P.coral, 'left');
 
-  // Bottom-right: Q-outer packs scattered small blocks into one crisp matte green MMA tile.
+  // Bottom-right: Q-outer packs scattered small blocks into one crisp luminous cyan→green MMA tile.
   const pk = on(b, 'packs', 30);
   if (pk > .002) {
     const TX = 1480, TY = 766, TW = 280, TH = 80;
@@ -203,7 +203,7 @@ export function reveal(g:Stage, b:Clock) {
       const p0:XY = [QX+(1.5+2*i)*UNIT, 699], p1:XY = [TX+TW/2, TY+10+20*i];
       const [x, y] = bez(p0, [p0[0], p0[1]+100], [p1[0]-220, p1[1]], p1, t);
       const bw = mix(54, TW-6, t);
-      matte(g, [x-bw/2, y-7.5, bw, 15], P.green, pk, {fillAlpha:.86, line:P.white, st:1, main:false});
+      grad(g, [x-bw/2, y-7.5, bw, 15], P.cyan, P.green, pk, {line:P.white, st:1, main:false});
     }
   }
 }
@@ -217,21 +217,21 @@ export function atomics(g:Stage, b:Clock) {
   for (let k = 0; k <= 4; k++) g.line([AX+k*AL, 118, AX+k*AL, 286], P.axis, 1, .18*rd);
   g.line([AX, 118, AX, 286], P.white, 1.8, rd, false, true);
 
-  matte(g, [AX, 134, AL, 42], P.cyan, rd, {fillAlpha:.88, line:P.white, st:1.25});
+  grad(g, [AX, 134, AL, 42], P.blue, P.cyan, rd, {line:P.white, st:1.2});
   ink(g, 'K/V Read', AX-18, 155, 22, rd, P.cyan, 'right');
   ink(g, 'FP32 Atomics', AX-18, 236, 22, rd, P.coral, 'right');
 
   const split = on(b, 'traffic', 38), dn = ramp(f, at(b, 'down'), 85);
   const W4 = 4*AL, WK = W4*256/448, WV = W4-WK;
 
-  // Before split: 4× coral bar with 1× white dividers.
-  matte(g, [AX, 215, W4*grow, 42], P.coral, rd*(1-split), {fillAlpha:.86, line:P.white, st:1.25});
+  // Before split: 4× luminous coral→orange bar with 1× white dividers.
+  grad(g, [AX, 215, W4*grow, 42], P.coral, P.orange, rd*(1-split), {line:P.white, st:1.2});
   for (let k = 1; k < 4; k++) g.line([AX+k*AL, 215, AX+k*AL, 257], P.white, 1.25, rd*clamp(grow*4-k)*(1-split));
 
-  // After split: matte green d_k = 256 stays solid while matte magenta d_v = 192 shrinks away leaving a dashed ghost!
-  matte(g, [AX, 215, WK, 42], P.green, split, {fillAlpha:.88, line:P.white, st:1.25});
+  // After split: luminous cyan→green d_k = 256 stays solid while purple→magenta d_v = 192 shrinks away!
+  grad(g, [AX, 215, WK, 42], P.cyan, P.green, split, {line:P.white, st:1.2});
   g.rect([AX+WK, 215, WV, 42], P.axis, 1.3, split*dn*.55, false, true);
-  if (1-dn > .005) matte(g, [AX+WK, 215, WV*(1-dn), 42], P.magenta, split*(1-.2*dn), {fillAlpha:.84, line:P.white, st:1.25});
+  if (1-dn > .005) grad(g, [AX+WK, 215, WV*(1-dn), 42], P.purple, P.magenta, split*(1-.2*dn), {line:P.white, st:1.2});
 
   tex(g, 'd_{k} = 256', AX+WK/2, 236, 24, {a:split, color:P.bg});
   tex(g, 'd_{v} = 192', AX+WK+WV/2, 236, 24, {a:split*(1-on(b, 'down', 28)), color:P.bg});

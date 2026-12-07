@@ -1,6 +1,6 @@
 // 3rd & final warm .paper() literature slice (Scene 10): Fig 12 — INT8 Combine crossover & per-expert collapse.
 import {
-  P, at, check, clamp, ease, ink, mix, off, on, surround, tex, trace, type Draw, type Stage,
+  P, at, check, clamp, ease, heroDot, ink, mix, off, on, surround, tex, trace, type Draw, type Stage,
   type XY,
 } from './kit';
 
@@ -144,9 +144,9 @@ export const crossover:Draw = (g, b) => {
     const xCross = OX_B+PW*CROSSING, yCross = OY-PH*CROSSING;
     const xKnee = OX_B+PW*KNEE, yKnee = OY-PH*ffnCurve(KNEE);
     if (roof > .002) {
-      // Flat matte gap shading between Combine crossover and Compute Roofline knee.
+      // Archival two-tone tint between Combine crossover and Compute Roofline knee.
       g.poly([[xCross, OY], [xCross, yCross], [xKnee, yKnee], [xKnee, OY]],
-        {fill:P.orange, a:roof*norm, fillAlpha:.16, line:P.orange, st:0});
+        {fill:P.orange, fill2:P.gold, a:roof*norm, fillAlpha:.15, line:P.orange, st:0});
       g.line([xKnee, OY, xKnee, OY-PH+6], P.bg, 2.0, roof*norm, false, false, true);
       // Generous right margin: anchored comfortably inside paper edge (x=1640 << 1820)!
       ink(g, 'Compute Roofline', xKnee, OY-PH-26, 20, roof*norm, P.bg, 'center', 'anchor', 700);
@@ -167,6 +167,7 @@ export const crossover:Draw = (g, b) => {
       // Crisp dashed vertical AND horizontal projection hairlines from the collapsed crossover to both axes.
       g.line([xCross, OY, xCross, yCross], P.coral, 1.6, same*norm, false, false, true);
       g.line([OX_B, yCross, xCross, yCross], P.coral, 1.4, .65*same*norm, false, false, true);
+      heroDot(g, xCross, yCross, 9.5, P.coral, same*norm, {core:P.paper, glow:5.5});
       surround(g, [xCross-18, yCross-18, 36, 36], P.gold, same*norm, {st:1.5});
       ink(g, 'Identical Limit', xCross+12, yCross-124, 22, same*norm, P.coral, 'center', 'anchor', 700);
       ink(g, '三线合一', xCross+12, yCross-96, 20, same*norm*.9, P.coral);

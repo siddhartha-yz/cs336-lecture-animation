@@ -76,13 +76,67 @@ export const vTA = col(P.lightCyan, 'T_{A}');
 export const vTF = col(P.purple, 'T_{F}');
 export const vTC = col(P.orange, 'T_{C}');
 
-// ── Pure 3B1B matte geometric primitives (ZERO glow, ZERO gradients) ─────────
-/** Flat matte data block with crisp 1.25px stroke (Compression is Intelligence style). */
+// ── Refined 3B1B Cinema geometric primitives (luminous gradients, ZERO rect glow, ZERO glass) ──
+/** Luminous adjacent-hue gradient block with crisp 1px bright border (glow ALWAYS 0). */
+export function grad(g:Stage, [x, y, w, h]:Bounds, fill:Ink, fill2:Ink, a=1,
+    {dir='x' as 'x'|'y', fillAlpha=.90, line=P.white as Ink, st=1, main=true}:
+    {dir?:'x'|'y'; fillAlpha?:number; line?:Ink; st?:number; main?:boolean}={}) {
+  if (a <= .002 || w <= .2 || h <= .2) return;
+  if (fillAlpha >= .99) {
+    g.gradRect([x, y, w, h], fill, fill2, {dir, line, st, a:clamp(a), main});
+  } else {
+    g.gradRect([x, y, w, h], fill, fill2, {dir, line:'', st:0, a:clamp(a)*fillAlpha, main});
+    if (line && st > 0) g.rect([x, y, w, h], line, st, clamp(a), false);
+  }
+}
+
+/** Flat matte data block with crisp 1.25px stroke (kept for neutral reference bars). */
 export function matte(g:Stage, [x, y, w, h]:Bounds, fill:Ink, a=1,
     {fillAlpha=.84, line=P.white as Ink, st=1.25, main=true}:
     {fillAlpha?:number; line?:Ink; st?:number; main?:boolean}={}) {
   if (a <= .002 || w <= .2 || h <= .2) return;
   g.poly([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], {fill, line, st, a:clamp(a), fillAlpha, main});
+}
+
+/** Segmented luminous gradient interval bar (glow ALWAYS 0 on all rects). */
+export function intervals(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
+    {c1=P.blue as Ink, c2=P.lightCyan as Ink, hi1=P.cyan as Ink, hi2=P.green as Ink,
+      base=.28, lit=((_:number) => 0) as (i:number) => number, edge=P.white as Ink}={}) {
+  if (a <= .002 || w <= .2 || h <= .2) return;
+  const cw = w/n;
+  grad(g, [x, y, w, h], c1, c2, a, {fillAlpha:base, line:edge, st:1, main:true});
+  for (let i = 1; i < n; i++) g.line([x+i*cw, y, x+i*cw, y+h], edge, 1, .45*a);
+  for (let i = 0; i < n; i++) {
+    const l = clamp(lit(i));
+    if (l > .01) grad(g, [x+i*cw, y, cw, h], hi1, hi2, a*l, {fillAlpha:.92, line:edge, st:1, main:true});
+  }
+}
+
+/** Circular utilization dial (crisp arc with zero neon wash; optional subtle tip dot glow <= 7). */
+export function dial(g:Stage, cx:number, cy:number, r:number, t:number, color:Ink, a:number,
+    lit:number, dotGlow=0) {
+  if (a <= .002) return;
+  g.path(arc(cx, cy, r, 0, 2*Math.PI, 72), P.axis, 4.5, .62*a, true);
+  for (let i = 0; i < 24; i++) {
+    const q = -Math.PI/2+i*Math.PI/12, r0 = r+7, r1 = r+(i%6 ? 11 : 15);
+    g.line([cx+r0*Math.cos(q), cy+r0*Math.sin(q), cx+r1*Math.cos(q), cy+r1*Math.sin(q)], P.gloss, 1.3, .42*a);
+  }
+  if (t > .002) {
+    const q1 = -Math.PI/2+2*Math.PI*.86*clamp(t);
+    g.path(arc(cx, cy, r, -Math.PI/2, q1, 64), color, 7, a*mix(.6, 1, lit), true);
+    const dg = Math.min(7, Math.max(0, dotGlow));
+    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 7.5, color, a, true, dg);
+    g.dot(cx+r*Math.cos(q1), cy+r*Math.sin(q1), 3, P.white, a);
+  }
+}
+
+/** Focal moving hero dot / crossover bead with restrained accent glow (5..7 max). */
+export function heroDot(g:Stage, x:number, y:number, r:number, color:Ink, a=1,
+    {core=P.white as Ink, glow=6, main=true}:{core?:Ink; glow?:number; main?:boolean}={}) {
+  if (a <= .002) return;
+  const gClamped = Math.min(7, Math.max(0, glow));
+  g.dot(x, y, r, color, clamp(a), main, gClamped);
+  g.dot(x, y, Math.max(2.6, r*.36), core, clamp(a));
 }
 
 /** Crisp unfilled Manim SurroundingRectangle spotlighting a key formula term or cell. */

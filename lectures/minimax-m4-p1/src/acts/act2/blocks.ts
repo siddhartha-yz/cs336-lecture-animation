@@ -1,7 +1,7 @@
 // Act 2.6–2.7: Fine-grained block-sparse attention (Eq 2, 8× finer area conservation) and why B_k = 16 beats B_k = 1.
 import {
-  Clock, Stage, P, at, braceH, check, clamp, col, cross, crossDot, dimTo, glideRect, hash, ink,
-  matteBox, matteStrip, mix, on, ramp, surroundingRect, tex, texW, vAi, vBk, vHq, vK, type Bounds,
+  Clock, Stage, P, at, braceH, check, clamp, col, cross, crossDot, dimTo, glideRect, gradBox,
+  gradStrip, hash, ink, mix, on, ramp, tex, texW, vAi, vBk, vHq, vK, type Bounds,
 } from './kit';
 
 // ── 2.6 · Fine-Grained Block Sparsity (Eq 2: 8× Finer, Same 2,048 Area) ─────
@@ -25,8 +25,8 @@ export function blockSparse(g:Stage, b:Clock) {
   const Y1 = 204, H1 = 56;
   const origA = Math.max(base*.55, on(b, 'original', 30))*topDim;
   const b128A = on(b, 'b128', 30)*topDim;
-  matteStrip(g, [X0, Y1, W, H1], 16, origA, {
-    baseFill:P.blue, hiFill:P.coral, baseAlpha:.24, hiAlpha:.86,
+  gradStrip(g, [X0, Y1, W, H1], 16, origA, {
+    c1:P.blue, c2:P.lightCyan, hi1:P.coral, hi2:P.orange, baseAlpha:.26, hiAlpha:.88,
     lit:i => COARSE_PICK.includes(i) ? on(b, 'bulky', 36) : 0, edge:P.white, main:true,
   });
   // Dispersed gold signal needles along the context strip.
@@ -41,12 +41,12 @@ export function blockSparse(g:Stage, b:Clock) {
   tex(g, `${vBk} = 128,\\; ${vK} = 16`, X0+W, Y1-34, 28, {align:'right', a:b128A, write:on(b, 'b128', 40)});
   ink(g, '巨块包含大量无关词元', X0+W/2, Y1+H1+26, 20, on(b, 'bulky', 30)*topDim, P.coral);
 
-  // Center bridge: crisp matte area-conservation zoomRibbon slicing 1 bulky block → 8 fine blocks!
+  // Center bridge: luminous area-conservation zoomRibbon slicing 1 bulky block → 8 fine blocks!
   const Y2 = 548, H2 = 56;
   const decA = on(b, 'sharedkv', 30);
   const zm = on(b, 'bk16', 48);
   g.zoomRibbon([X0+7*CW16, X0+8*CW16, Y1+H1+2], [X0+26*CW64, X0+34*CW64, Y2-2], P.cyan, {
-    line:P.lightCyan, st:1.5, a:.68*zm, fillAlpha:.14, t:ramp(f, at(b, 'bk16'), 55), main:false,
+    fill2:P.green, line:P.lightCyan, st:1.5, a:.72*zm, fillAlpha:.18, t:ramp(f, at(b, 'bk16'), 55), main:false,
   });
 
   // Left of ribbon: Shared-KV compute density decoupling (floating cleanly on pure black).
@@ -65,10 +65,10 @@ export function blockSparse(g:Stage, b:Clock) {
   glideRect(g, qBox, budBox, on(b, 'budget', 44), P.gold, Math.max(q128A*.75, on(b, 'x8', 30)*.9), 1.5);
   ink(g, '完全相同 2,048 词元预算', 1440, 460, 20, budA, P.gloss);
 
-  // Lower track: MSA2 fine-grained blocks (B_k = 16, k = 128) with p1_10 spotlight contrast!
+  // Lower track: MSA2 fine-grained blocks (B_k = 16, k = 128) with luminous spotlight contrast!
   const k128A = on(b, 'k128', 30);
-  matteStrip(g, [X0, Y2, W, H2], 64, Math.max(base*.25, fineOn), {
-    baseFill:P.blue, hiFill:P.cyan, baseAlpha:.18, hiAlpha:.90,
+  gradStrip(g, [X0, Y2, W, H2], 64, Math.max(base*.25, fineOn), {
+    c1:P.blue, c2:P.green, hi1:P.cyan, hi2:P.green, baseAlpha:.22, hiAlpha:.92,
     lit:i => {
       const idx = SIGNALS.indexOf(i);
       return idx < 0 ? 0 : ramp(f, at(b, 'bk16')+10*idx, 28);
@@ -105,8 +105,8 @@ export function granularity(g:Stage, b:Clock) {
   const x128 = RX0, x16 = 960, x1 = RX1;
   g.line([RX0, RY, RX1, RY], P.axis, 1.8, base, false, true);
   const at16 = on(b, 'at16', 36);
-  // Crisp matte green bracket around the B_k = 16 sweet spot.
-  matteBox(g, [x16-120, RY-5, 240, 10], P.green, .82*at16, {fillAlpha:.85, edge:P.white, st:.8, main:false});
+  // Luminous cyan→green bracket around the B_k = 16 sweet spot.
+  gradBox(g, [x16-120, RY-5, 240, 10], P.cyan, P.green, .86*at16, {dir:'x', fillAlpha:.90, edge:P.white, st:.9, main:false});
   ([[x128, '128', P.gloss], [x16, '16', P.gold], [x1, '1', P.coral]] as const).forEach(([x, s, c]) => {
     g.line([x, RY-12, x, RY+12], c, 2, base);
     tex(g, `${vBk} = ${s}`, x, RY-36, s === '16' ? 34 : 26, {a:base, color:c});
@@ -120,7 +120,7 @@ export function granularity(g:Stage, b:Clock) {
   // Left zone (x = 140..420, dims to 0.24): B_k = 128 coarse block.
   const lDim = base*dimTo(1-at16, .24);
   ink(g, '粗粒度', 280, 244, 22, lDim, P.gloss);
-  matteBox(g, [146, 284, 268, 66], P.blue, lDim, {fillAlpha:.45, edge:P.white, st:1.2, main:true});
+  gradBox(g, [146, 284, 268, 66], P.blue, P.lightCyan, lDim, {dir:'x', fillAlpha:.54, edge:P.white, st:1.25, main:true});
   ink(g, '128 Tokens', 280, 317, 22, lDim, P.white);
 
   // Right zone (x = 1450..1780): B_k = 1 token-level fragmentation storm (no solid card box!).
@@ -150,46 +150,46 @@ export function granularity(g:Stage, b:Clock) {
   const cA = Math.max(base*.42, on(b, 'at16', 36));
   const CX = 570, CW = 760;
 
-  // 1) Candidate pool physically collapsing 16× narrower (flat matte, zero glow).
+  // 1) Candidate pool physically collapsing 16× narrower (luminous gradients, zero glow).
   const shT = ramp(f, at(b, 'shrinks'), 85);
   const shA = on(b, 'retain', 30);
   if (shA > .005) {
     ink(g, '候选池缩小 16×', CX+CW/2, 240, 24, shA, P.white);
-    matteStrip(g, [CX, 272, CW, 34], 32, shA*dimTo(1-shT*.65, .28), {
-      baseFill:P.coral, hiFill:P.coral, baseAlpha:.52, edge:P.white, main:true,
+    gradStrip(g, [CX, 272, CW, 34], 32, shA*dimTo(1-shT*.65, .28), {
+      c1:P.coral, c2:P.orange, hi1:P.coral, hi2:P.orange, baseAlpha:.56, edge:P.white, main:true,
     });
     const smW = mix(CW, CW*.24, shT);
     const smX = CX+(CW-smW)/2;
     const shrOn = on(b, 'shrinks', 30);
     g.zoomRibbon([CX, CX+CW, 308], [smX, smX+smW, 368], P.green, {
-      line:P.green, st:1.3, a:.55*shrOn, fillAlpha:.14, t:on(b, 'shrinks', 45), main:false,
+      fill2:P.cyan, line:P.green, st:1.3, a:.58*shrOn, fillAlpha:.18, t:on(b, 'shrinks', 45), main:false,
     });
-    matteBox(g, [smX, 368, smW, 42], P.green, shrOn, {fillAlpha:.88, edge:P.white, st:1.4, main:true});
+    gradBox(g, [smX, 368, smW, 42], P.cyan, P.green, shrOn, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     tex(g, `16\\times\\;\\text{Smaller}`, CX+CW/2, 389, 26, {a:on(b, 'x16', 20), color:P.bg});
     ink(g, '压缩 TopK 排序位宽', CX+CW/2, 444, 20, on(b, 'bits', 30), P.gold);
   }
 
-  // 2) Contiguous 16-token matte memory segment aligning 1:1 with HBM burst & 4 KiB SSD Page!
+  // 2) Contiguous 16-token luminous memory segment aligning 1:1 with HBM burst & 4 KiB SSD Page!
   const memA = on(b, 'contiguous', 36);
   const segX = 640, segY = 514, segW = 620, segH = 52;
-  matteStrip(g, [segX, segY, segW, segH], 16, Math.max(cA*.35, memA), {
-    baseFill:P.green, hiFill:P.cyan, baseAlpha:.84, edge:P.white, main:true,
+  gradStrip(g, [segX, segY, segW, segH], 16, Math.max(cA*.35, memA), {
+    c1:P.blue, c2:P.green, hi1:P.cyan, hi2:P.green, baseAlpha:.88, edge:P.white, main:true,
   });
   ink(g, '工整连续 16 词元切片', 950, segY-26, 22, memA, P.lightCyan);
 
-  // Clean braces & arrows down to HBM Burst (left) and 4 KiB SSD Page (right) — flat matte slabs!
+  // Clean braces & arrows down to HBM Burst (left) and 4 KiB SSD Page (right) — luminous gradient slabs!
   const hbmA = on(b, 'hbm', 36), ssdA = on(b, 'ssd', 36), byteA = on(b, 'byte', 30);
   if (hbmA > .005) {
     braceH(g, segX, segX+segW/2-12, segY+segH+8, 1, P.cyan, hbmA, 16);
     g.line([segX+segW*.25-6, segY+segH+26, 745, 678], P.cyan, 1.8, hbmA, true);
-    matteBox(g, [588, 686, 314, 52], P.cyan, hbmA, {fillAlpha:.86, edge:P.white, st:1.4, main:true});
+    gradBox(g, [588, 686, 314, 52], P.blue, P.lightCyan, hbmA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     ink(g, 'HBM Burst Transfer', 745, 712, 22, hbmA, P.bg, 'center', 'anchor', 700);
     ink(g, '连续突发传输', 745, 764, 20, hbmA, P.cyan);
   }
   if (ssdA > .005) {
     braceH(g, segX+segW/2+12, segX+segW, segY+segH+8, 1, P.green, ssdA, 16);
     g.line([segX+segW*.75+6, segY+segH+26, 1155, 678], P.green, 1.8, ssdA, true);
-    matteBox(g, [998, 686, 314, 52], P.green, ssdA, {fillAlpha:.86, edge:P.white, st:1.4, main:true});
+    gradBox(g, [998, 686, 314, 52], P.cyan, P.green, ssdA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     ink(g, '4 KiB SSD Page', 1155, 712, 22, ssdA, P.bg, 'center', 'anchor', 700);
     ink(g, '单页物理对齐', 1155, 764, 20, ssdA, P.green);
   }

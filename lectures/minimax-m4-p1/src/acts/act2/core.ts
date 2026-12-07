@@ -1,7 +1,7 @@
 // Act 2.1–2.2: MSA2 two-branch engine across all 68 layers, and the four interlocking advances.
 import {
-  Clock, Stage, P, at, braceH, clamp, col, cross, crossBox, cycle, dimTo, glideRect, hPath, ink,
-  matteBox, matteRing, matteStrip, mix, on, pieGauge, pulse, ramp, sCtl, sPath, stream,
+  Clock, Stage, P, at, braceH, clamp, col, cross, crossGradBox, cycle, dimTo, glideRect, gradBox,
+  gradStrip, hPath, ink, matteRing, mix, on, pieGauge, pulse, ramp, sCtl, sPath, stream,
   surroundingRect, tex, texW, vBk, vHI, vHq, vVj, type Bounds, type XY,
 } from './kit';
 
@@ -21,22 +21,22 @@ export function foundation(g:Stage, b:Clock) {
   ink(g, 'MiniMax Sparse Attention 2 · 稀疏注意力双分支', 960, 134, 22, on(b, 'msa2', 36), P.gloss);
   ink(g, 'Fig 3', 1730, 86, 18, .40*on(b, 'fig', 30), P.gloss, 'right', 'source');
 
-  // Quiet 68-layer vertical tick spine on far left (matte, zero glow).
+  // Quiet 68-layer vertical tick spine on far left (luminous dual-tone ticks, zero glow).
   const l68 = on(b, 'l68', 36);
   if (l68 > .005) {
     const spX = 114;
     for (let i = 0; i < 34; i++) {
       const y = 216+i*15;
       const wv = .5+.5*Math.sin(f*.06-i*.24);
-      matteBox(g, [spX, y, 16, 7], i%2 === 0 ? P.cyan : P.blue, l68*(.26+.54*wv), {
-        fillAlpha:.82, edge:P.white, st:.6, main:false,
+      gradBox(g, [spX, y, 16, 7], i%2 === 0 ? P.blue : P.cyan, i%2 === 0 ? P.lightCyan : P.green, l68*(.30+.56*wv), {
+        dir:'x', fillAlpha:.88, edge:P.white, st:.8, main:false,
       });
     }
     ink(g, '68', spX+8, 190, 22, l68, P.lightCyan, 'center', 'number');
     ink(g, '全 68 层', spX+8, 750, 20, l68, P.gloss);
   }
 
-  // Causal context strip floating cleanly on #000000 (32 matte blocks).
+  // Causal context strip floating cleanly on #000000 (32 luminous gradient blocks).
   const BX = 236, BW = 1480, BY = 206, BH = 44, N = 32, CW = BW/N;
   const stripA = Math.max(base*.55, on(b, 'two', 36));
   const scanT = ramp(f, at(b, 'causal'), 160);
@@ -46,10 +46,10 @@ export function foundation(g:Stage, b:Clock) {
     if (k < 0) return 0;
     return ramp(f, at(b, 'sparse')+14*k, 30);
   };
-  // Spotlight dimming: unselected context dims gently to 0.20 once sparse blocks light up!
-  const ctxBase = mix(.36, .18, sparseOn);
-  matteStrip(g, [BX, BY, BW, BH], N, stripA, {
-    baseFill:P.blue, hiFill:P.gold, baseAlpha:ctxBase, hiAlpha:.90, lit:pick, edge:P.white, main:true,
+  // Spotlight dimming: unselected context dims gently to 0.22 once sparse blocks light up!
+  const ctxBase = mix(.38, .22, sparseOn);
+  gradStrip(g, [BX, BY, BW, BH], N, stripA, {
+    c1:P.blue, c2:P.green, hi1:P.gold, hi2:P.orange, baseAlpha:ctxBase, hiAlpha:.90, lit:pick, edge:P.white, main:true,
   });
   // Crisp matte purple scanning hairline sweeping across causal blocks.
   if (scanT > 0 && scanT < 1) {
@@ -70,21 +70,21 @@ export function foundation(g:Stage, b:Clock) {
   // ── RIGHT APPARATUS: Index Branch (open matte scoring spectrum on thin baseline, NO card!) ──
   const IX = 1170, IW = 490, IBASE = 592, IH = 152;
   if (idxA > .005) {
-    // Clean matte fan line from causal context down to Index Branch.
+    // Luminous fan ribbon from causal context down to Index Branch.
     const fb = on(b, 'causal', 42);
     g.zoomRibbon([BX+BW*.42, BX+BW*.95, BY+BH+4], [IX+24, IX+IW-24, IBASE-IH-34], P.purple, {
-      line:P.purple, st:1.2, a:.38*idxA*idxF*fb, fillAlpha:.10, t:fb, main:false,
+      fill2:P.blue, line:P.purple, st:1.25, a:.42*idxA*idxF*fb, fillAlpha:.14, t:fb, main:false,
     });
-    // Quiet horizontal baseline + 16 crisp matte spectrum bars (p1_10 spotlight aesthetic!).
+    // Quiet horizontal baseline + 16 luminous gradient spectrum bars.
     g.line([IX, IBASE, IX+IW, IBASE], P.axis, 1.4, idxA*idxF, false, true);
     const barGrow = on(b, 'block', 44);
     for (let i = 0; i < IDX_BARS.length; i++) {
       const hot = i === 2 || i === 6 || i === 10 || i === 13;
       const bw = 20, bx = IX+14+i*29.5;
       const bh = Math.max(6, IDX_BARS[i]*IH*barGrow);
-      const cellA = idxA*idxF*(hot ? 1 : mix(.65, .22, sparseOn));
-      crossBox(g, [bx, IBASE-bh, bw, bh], P.purple, P.gold, hot ? sparseOn : 0, cellA, {
-        fillAlpha:.86, edge:P.white, st:1.1, main:true,
+      const cellA = idxA*idxF*(hot ? 1 : mix(.68, .24, sparseOn));
+      crossGradBox(g, [bx, IBASE-bh, bw, bh], [P.purple, P.magenta], [P.gold, P.orange], hot ? sparseOn : 0, cellA, {
+        dir:'y', fillAlpha:.88, edge:P.white, st:1.15, main:true,
       });
     }
     ink(g, 'Index Branch', IX+IW/2, IBASE+32, 24, idxA*idxF, P.purple);
@@ -116,16 +116,16 @@ export function foundation(g:Stage, b:Clock) {
         pulse(g, sPath(p0, p1, 24), cycle(f-at(b, 'selected')-k*14, 96), P.gold, mainA*mainF, 4.5);
       }
     });
-    // Quiet horizontal baseline + 6 matte cyan softmax bars + tiny 3B1B pie gauges underneath!
+    // Quiet horizontal baseline + 6 luminous cyan→green softmax bars + tiny 3B1B pie gauges underneath!
     g.line([MX, MBASE, MX+MW, MBASE], P.axis, 1.4, mainA*mainF, false, true);
     const softGrow = on(b, 'exact', 42);
     for (let k = 0; k < SEL_BLOCKS.length; k++) {
       const bx = MX+36+k*82, bw = 40;
       const bh = Math.max(8, MAIN_W[k]*MH*softGrow);
-      matteBox(g, [bx, MBASE-bh, bw, bh], P.cyan, mainA*mainF, {
-        fillAlpha:.86, edge:P.white, st:1.25, main:true,
+      gradBox(g, [bx, MBASE-bh, bw, bh], P.cyan, P.green, mainA*mainF, {
+        dir:'y', fillAlpha:.90, edge:P.white, st:1.3, main:true,
       });
-      pieGauge(g, bx+bw/2, MBASE+28, 13, MAIN_W[k]*.85*softGrow, P.green, mainA*mainF*.9);
+      pieGauge(g, bx+bw/2, MBASE+28, 13, MAIN_W[k]*.85*softGrow, P.green, mainA*mainF*.92, P.white, P.cyan);
     }
     ink(g, 'Main Branch (Exact Softmax)', MX+MW/2, MBASE+66, 24, mainA*mainF, P.cyan);
   }
@@ -188,7 +188,7 @@ export function overview(g:Stage, b:Clock) {
   g.line([230, 108, 230+1460*milGrow, 108], P.axis, 1.4, base*.65, false, true);
   if (milA > .005) {
     const wMil = 1460*on(b, 'million', 55);
-    matteBox(g, [230, 103, wMil, 10], P.coral, .72*milA*bDim, {fillAlpha:.85, edge:P.white, st:.6, main:false});
+    gradBox(g, [230, 103, wMil, 10], P.coral, P.orange, .78*milA*bDim, {dir:'x', fillAlpha:.88, edge:P.white, st:.8, main:false});
     ink(g, '1M Context', 1690, 82, 20, on(b, 'million', 30)*bDim, P.coral, 'right');
   }
 
@@ -204,7 +204,7 @@ export function overview(g:Stage, b:Clock) {
     const fill = ramp(f, at(b, bt.cue), 50)*bt.lvl*(1-.42*brk);
     g.line([cx-w/2, y+18, cx+w/2, y+18], P.axis, 1.2, a, false, true);
     if (fill > .01) {
-      matteBox(g, [cx-w/2, y, w*fill, 18], P.coral, a, {fillAlpha:.84, edge:P.white, st:1, main:true});
+      gradBox(g, [cx-w/2, y, w*fill, 18], P.coral, P.orange, a, {dir:'x', fillAlpha:.88, edge:P.white, st:1.1, main:true});
     }
     ink(g, bt.en, cx, y-22, 22, a, P.coral);
     ink(g, bt.zh, cx, y+40, 20, a, P.gloss);

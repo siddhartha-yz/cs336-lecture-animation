@@ -1,7 +1,7 @@
-// Act 4.7–4.9: Pure 3Blue1Brown Logical vs Compute Tiles, 16×256×1B = 4 KiB Tetris Lock, 32-Bit Packed TopK Keys.
+// Act 4.7–4.9: Refined 3B1B Cinema Logical vs Compute Tiles, 16×256×1B = 4 KiB Tetris Lock, 32-Bit Packed TopK Keys.
 import {
-  Clock, Stage, P, at, bez, braceH, braceV, check, clamp, col, ink, intervals, matte, mix, mono, off, on, ramp, sCtl,
-  surround, tex, texW, vB, vDh, type XY,
+  Clock, Stage, P, at, bez, braceH, braceV, check, clamp, col, grad, ink, intervals, matte, mix, mono, off, on, ramp,
+  sCtl, surround, tex, texW, vB, vDh, type XY,
 } from './kit';
 
 // ── 4.7: Decoupled 16-Token Logical Blocks → Large Matte MMA Compute Tile ───
@@ -13,10 +13,12 @@ export function gatherTile(g:Stage, b:Clock) {
   const SX = 160, SW = 1600, SY = 148, SH = 48, N = 80, CW = SW/N;
   const TX = 600, TW = 720, TY = 540, RH = 35;
 
-  // Million-token sequence strip: quiet matte blue base, 8 scattered 16-token blocks spotlighted in flat cyan.
+  // Million-token sequence strip: luminous blue→lightCyan base, 8 scattered 16-token blocks spotlighted in cyan→green.
   const seq = clamp(f/18);
   const pick = (i:number) => { const k = SEL.indexOf(i); return k < 0 ? 0 : ramp(f, at(b, 'tiny')+14*k, 24); };
-  intervals(g, [SX, SY, SW, SH], N, seq, {baseColor:P.blue, hiColor:P.cyan, base:.18, lit:pick});
+  intervals(g, [SX, SY, SW, SH], N, seq, {
+    baseColor:P.blue, baseColor2:P.lightCyan, hiColor:P.cyan, hiColor2:P.green, base:.20, lit:pick,
+  });
   ink(g, '1M-Token Context', SX, 112, 24, seq, P.white, 'left');
   ink(g, '16-Token Logical Blocks', SX+SW, 112, 24, on(b, 'tiny', 30), P.cyan, 'right');
 
@@ -38,23 +40,23 @@ export function gatherTile(g:Stage, b:Clock) {
   ink(g, 'Tensor Cores 大计算瓦片', TX-24, TY+156, 22, big, P.gloss, 'right');
   ink(g, '跑满吞吐', TX+TW+24, TY+130, 24, on(b, 'saturate', 30), P.gloss, 'left');
 
-  // Sparse Gather: delicate matte gold funnel + thin white S-curves; each logical block flies down and fills one row!
+  // Sparse Gather: delicate luminous gold→orange funnel + thin white S-curves; each logical block flies down and fills one row!
   const fn = on(b, 'gather', 48);
-  g.zoomRibbon([SX, SX+SW, SY+SH], [TX, TX+TW, TY], P.gold, {line:P.gold, st:1.25, a:.5*fn, fillAlpha:.05, t:fn});
+  g.zoomRibbon([SX, SX+SW, SY+SH], [TX, TX+TW, TY], P.gold, {fill2:P.orange, line:P.gold, st:1.25, a:.54*fn, fillAlpha:.07, t:fn});
   ink(g, 'Sparse Gather', TX+TW+24, TY+38, 26, fn, P.gold, 'left');
   ink(g, 'Q-outer Traversal', TX+TW+24, TY+80, 22, on(b, 'qouter', 30)*fn, P.cyan, 'left');
 
   SEL.forEach((s, i) => {
     const p0:XY = [SX+(s+.5)*CW, SY+SH], p1:XY = [TX+TW/2, TY+RH*i+RH/2];
     const [a, c1, c2, d] = sCtl(p0, [p1[0], TY-6]);
-    g.bezier(a, c1, c2, d, P.white, {st:1.4, a:.36*fn, t:ramp(f, at(b, 'gather')+6*i, 48)});
+    g.bezier(a, c1, c2, d, P.white, {st:1.4, a:.38*fn, t:ramp(f, at(b, 'gather')+6*i, 48)});
     const t = ramp(f, at(b, 'assembles')+22*i, 68);
     if (t <= .002) return;
     const [x, y] = t < .82 ? bez(a, c1, c2, d, t/.82) : [mix(d[0], p1[0], (t-.82)/.18), mix(d[1], p1[1], (t-.82)/.18)];
     const w = mix(CW, TW-6, ramp(t, .52, .48)), h = mix(SH, RH-6, ramp(t, .52, .48));
     const settled = ramp(t, .75, .25);
-    matte(g, [x-w/2, y-h/2, w, h], P.cyan, 1-settled, {fillAlpha:.9, line:P.white, st:1.1, main:false});
-    matte(g, [x-w/2, y-h/2, w, h], P.green, settled, {fillAlpha:.88, line:P.white, st:1.1, main:false});
+    grad(g, [x-w/2, y-h/2, w, h], P.blue, P.cyan, 1-settled, {line:P.white, st:1.1, main:false});
+    grad(g, [x-w/2, y-h/2, w, h], P.cyan, P.green, settled, {line:P.white, st:1.1, main:false});
   });
 
   // Clean Manim SurroundingRectangle on saturated tile.
@@ -93,21 +95,22 @@ export function pageFit(g:Stage, b:Clock) {
   // Dashed origin ghost left behind once the slab drops.
   g.rect([KX, KY, KW, KH], P.axis, 1.4, .4*on(b, 'every', 36), true, true);
 
-  // Crisp flat matte slab (16 rows, subtle alternating blue/cyan matte fill, crisp 1px white row & column grid).
+  // Luminous 16-row memory slab (smooth blue→green adjacent-hue gradients, crisp white row & column grid).
   const dims = on(b, 'dim256', 30);
   for (let r = 0; r < 16; r++) {
     const ra = ramp(f, at(b, 'tok16')+4*r, 20);
     if (ra > .005) {
-      matte(g, [KX+1, y0+KR*r+1, KW-2, KR-2], r%2 ? P.blue : P.cyan, ra, {fillAlpha:.84, line:P.white, st:.75, main:false});
+      grad(g, [KX+1, y0+KR*r+1, KW-2, KR-2], r%2 ? P.blue : P.cyan, r%2 ? P.lightCyan : P.green, ra, {line:P.white, st:.75, main:false});
     }
   }
   for (let c = 1; c < 16; c++) g.line([KX+c*KW/16, y0, KX+c*KW/16, y0+KH], P.white, .9, .38*dims);
   g.rect([KX, y0, KW, KH], P.white, 1.6, slab, true);
 
-  // Clean crisp 2px white scanline sweeping across the 256 dims (zero glow).
+  // Clean luminous scanline sweeping across the 256 dims (glow = 0).
   const sw = ramp(f, at(b, 'dim256'), 95);
   if (sw > .01 && sw < .99) {
     const sa = clamp(5*sw)*clamp(5*(1-sw));
+    matte(g, [KX+KW*sw-14, y0, 14, KH], P.lightCyan, sa*.32, {fill2:P.white, fillAlpha:1, line:undefined, st:0, main:false});
     g.line([KX+KW*sw, y0, KX+KW*sw, y0+KH], P.white, 3, sa);
   }
 
@@ -143,15 +146,15 @@ export function pageFit(g:Stage, b:Clock) {
   ink(g, '1:1 Exact Fit', KX+KW+62, PY+44, 26, click, P.green, 'left');
   ink(g, '单页整读', KX+KW+24, PY+86, 22, click, P.green, 'left');
 
-  // Minimalist Read Amplification gauge (smooth dual-layer alpha cross-fade from coral → green, ZERO threshold ternary!).
+  // Luminous Read Amplification gauge (coral→orange gradient bar + focal glow = 6 moving bead).
   const m = on(b, 'eliminating', 30), done = ramp(f, at(b, 'amplification'), 85), v = 1-done;
   const GX = 1500, GW = 284, GY = 744;
   ink(g, 'Read Amplification', GX, GY-26, 20, m, P.gloss, 'left');
   g.rect([GX, GY, GW, 20], P.axis, 1.4, m);
-  if (v > .005) matte(g, [GX+1, GY+1, (GW-2)*v, 18], P.coral, m*clamp(v*12), {fillAlpha:.86, line:P.white, st:.8, main:false});
+  if (v > .005) grad(g, [GX+1, GY+1, (GW-2)*v, 18], P.coral, P.orange, m*clamp(v*12), {line:P.white, st:.8, main:false});
   const dx = GX+GW*v;
-  g.dot(dx, GY+10, 7.5, P.gold, m*(1-done), true);
-  g.dot(dx, GY+10, 7.5, P.green, m*done, true);
+  g.dot(dx, GY+10, 8, P.gold, m*(1-done), true, 6);
+  g.dot(dx, GY+10, 8, P.green, m*done, true, 6);
   g.dot(dx, GY+10, 3, P.white, m);
   ink(g, '1.0× Zero Waste', GX+GW, GY+48, 24, on(b, 'amplification', 30)*ramp(f, at(b, 'amplification')+50, 30), P.green, 'right');
 
@@ -184,15 +187,15 @@ export function packedKeys(g:Stage, b:Clock) {
     ex += ws[i]+16;
   });
 
-  // 1M-token context strip zooming cleanly into 16 candidate 16-token blocks (clean sparse ID labels).
-  intervals(g, [180, 186, 1560, 34], 32, top, {baseColor:P.blue, hiColor:P.cyan, base:.24});
+  // 1M-token context strip zooming cleanly into 16 candidate 16-token blocks (luminous blue→lightCyan / gold→orange).
+  intervals(g, [180, 186, 1560, 34], 32, top, {baseColor:P.blue, baseColor2:P.lightCyan, hiColor:P.cyan, hiColor2:P.green, base:.24});
   mono(g, '0', 180, 242, 20, top, P.gloss, 'left');
   ink(g, '1,048,576 Tokens', 1740, 242, 20, top, P.gloss, 'right');
 
   const zm = on(b, 'by16', 38), HI = 11, fitA = on(b, 'fits', 30);
-  g.zoomRibbon([1240, 1290, 220], [180, 1740, 294], P.cyan, {line:P.lightCyan, st:1.1, a:.55*zm, fillAlpha:.08, t:zm});
+  g.zoomRibbon([1240, 1290, 220], [180, 1740, 294], P.cyan, {fill2:P.blue, line:P.lightCyan, st:1.1, a:.58*zm, fillAlpha:.10, t:zm});
   intervals(g, [180, 294, 1560, 38], 16, zm, {
-    baseColor:P.blue, hiColor:P.gold, base:.22, lit:i => i === HI ? fitA : 0,
+    baseColor:P.blue, baseColor2:P.lightCyan, hiColor:P.gold, hiColor2:P.orange, base:.22, lit:i => i === HI ? fitA : 0,
   });
   for (const i of [0, 5, 10, HI, 12, 15]) {
     const isHi = i === HI;
@@ -201,15 +204,14 @@ export function packedKeys(g:Stage, b:Clock) {
   }
   ink(g, '65,536 Candidate Blocks', 960, 366, 24, on(b, 'k65536', 30), P.gold);
 
-  // 32-Bit Native Key: 4×4-bit FP16 score nibbles (gold) + 4×4-bit block ID nibbles (cyan) with crisp bit ticks.
+  // 32-Bit Native Key: 4×4-bit FP16 score nibbles (gold→orange) + 4×4-bit block ID nibbles (cyan→blue).
   const KX0 = 360, NW = 150, KY0 = 492, KH = 52;
   const shell = top*mix(.28, 1, on(b, 'k65536', 30)), lo = on(b, 'fits', 36), hi = on(b, 'fp16', 36);
   g.zoomRibbon([180+97.5*HI, 180+97.5*(HI+1), 332], [960, 1560, KY0], P.cyan,
-    {line:P.cyan, st:1.1, a:.48*lo*off(b, 'key32', 36), fillAlpha:.1, t:ramp(f, at(b, 'fits'), 48)});
+    {fill2:P.blue, line:P.cyan, st:1.1, a:.5*lo*off(b, 'key32', 36), fillAlpha:.12, t:ramp(f, at(b, 'fits'), 48)});
 
   g.rect([KX0, KY0, 8*NW, KH], P.white, 1.2, .45*shell, true);
   for (let i = 1; i < 8; i++) g.line([KX0+NW*i, KY0, KX0+NW*i, KY0+KH], P.white, i === 4 ? 1.8 : .9, .38*shell);
-  // Subtle 7px inner bit-boundary ticks along bottom of register showing all 32 individual bits cleanly.
   for (let i = 1; i < 32; i++) {
     if (i%4 === 0) continue;
     g.line([KX0+37.5*i, KY0+KH-7, KX0+37.5*i, KY0+KH], P.white, .8, .35*shell);
@@ -218,9 +220,9 @@ export function packedKeys(g:Stage, b:Clock) {
   const sn = nibbles(SCORE), ibn = nibbles(ID);
   for (let i = 0; i < 4; i++) {
     const ah = hi*ramp(f, at(b, 'fp16')+9*i, 20), al = lo*ramp(f, at(b, 'fits')+9*i, 20);
-    matte(g, [KX0+NW*i+1, KY0+1, NW-2, KH-2], P.gold, ah, {fillAlpha:.88, line:P.white, st:.9, main:false});
+    grad(g, [KX0+NW*i+1, KY0+1, NW-2, KH-2], P.gold, P.orange, ah, {dir:'y', line:P.white, st:.9, main:false});
     mono(g, sn[i], KX0+NW*(i+.5), KY0+KH/2-2, 24, ah, P.bg);
-    matte(g, [KX0+NW*(4+i)+1, KY0+1, NW-2, KH-2], P.cyan, al, {fillAlpha:.88, line:P.white, st:.9, main:false});
+    grad(g, [KX0+NW*(4+i)+1, KY0+1, NW-2, KH-2], P.cyan, P.blue, al, {dir:'y', line:P.white, st:.9, main:false});
     mono(g, ibn[i], KX0+NW*(4.5+i), KY0+KH/2-2, 24, al, P.bg);
   }
   braceH(g, KX0, KX0+4*NW, KY0-10, -1, P.gold, on(b, 'order', 30), 12, 1.5);
@@ -232,7 +234,7 @@ export function packedKeys(g:Stage, b:Clock) {
   surround(g, [KX0-6, KY0-6, 8*NW+12, KH+12], P.white, k32, 1.8, true);
   ink(g, '32-bit Native Key', 960, 578, 24, k32, P.white);
 
-  // Native 32-bit GPU subgroup reduction tree (spotlight dimming on winning branch, zero glow, zero threshold ternaries).
+  // Native 32-bit GPU subgroup reduction tree (luminous gradient halves, zero glow on rects, zero threshold ternaries).
   const tr = on(b, 'letting', 38);
   if (tr > .002) {
     const levels = [[638, 8], [708, 4], [776, 2], [842, 1]] as const;
@@ -245,8 +247,8 @@ export function packedKeys(g:Stage, b:Clock) {
       for (let i = 0; i < n; i++) {
         const cx = xs(n, i), w = 112, isWin = i === win[L];
         const nodeA = a*(isWin ? 1 : mix(.55, .24, sortA));
-        matte(g, [cx-w/2, y-9, w/2, 18], P.gold, nodeA, {fillAlpha:.88, line:P.white, st:.9});
-        matte(g, [cx, y-9, w/2, 18], P.cyan, nodeA, {fillAlpha:.88, line:P.white, st:.9});
+        grad(g, [cx-w/2, y-9, w/2, 18], P.gold, P.orange, nodeA, {line:P.white, st:.9});
+        grad(g, [cx, y-9, w/2, 18], P.cyan, P.blue, nodeA, {line:P.white, st:.9});
         if (L > 0) for (const c of [2*i, 2*i+1]) {
           const px = xs(levels[L-1][1], c), py = levels[L-1][0];
           const hot = c === win[L-1] && isWin;

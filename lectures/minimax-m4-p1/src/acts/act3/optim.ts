@@ -1,17 +1,17 @@
-// Act 3.5–3.6 · Pure 3Blue1Brown matte redesign:
+// Act 3.5–3.6 · Refined 3Blue1Brown Cinema:
 // Muon scaling & semantic matrix boundaries; 10-step quintic Newton–Schulz live march + Eq 37, Table 3 & Fig 5.
 import {
-  Clock, Stage, P, at, clamp, col, dimTo, hBrace, ink, lin,
-  matteBox, mix, off, on, ramp, surround, tex, trace, vAdam, vMuon, vSigma, type XY,
+  Clock, Stage, P, at, clamp, col, dimTo, gradBox, hBrace, ink, lin,
+  mix, off, on, ramp, surround, tex, trace, vAdam, vMuon, vSigma, type XY,
 } from './kit';
 
 // ── 3.5 · Muon Scaling & Semantic Matrix Boundaries ─────────────────────────
-type SplitRow = {label:string; cue:string; nextCue:string; parts:string[]; isTex:boolean; fill:string};
+type SplitRow = {label:string; cue:string; nextCue:string; parts:string[]; isTex:boolean; c1:string; c2:string};
 const SPLIT_ROWS:SplitRow[] = [
-  {label:'QKV → by Head', cue:'qkv', nextCue:'fc1', parts:['h_{1}', 'h_{2}', 'h_{3}', 'h_{4}', 'h_{5}', 'h_{6}'], isTex:true, fill:P.cyan},
-  {label:'MLP fc1 → gate | up', cue:'fc1', nextCue:'mtp', parts:['gate', 'up'], isTex:false, fill:P.green},
-  {label:'MTP Fusion → embed | hidden', cue:'mtp', nextCue:'msa2', parts:['embed', 'hidden'], isTex:false, fill:P.purple},
-  {label:'MSA2 Index-Q → by Head', cue:'msa2', nextCue:'orth', parts:['h_{1}', 'h_{2}', 'h_{3}', 'h_{4}'], isTex:true, fill:P.gold},
+  {label:'QKV → by Head', cue:'qkv', nextCue:'fc1', parts:['h_{1}', 'h_{2}', 'h_{3}', 'h_{4}', 'h_{5}', 'h_{6}'], isTex:true, c1:P.blue, c2:P.lightCyan},
+  {label:'MLP fc1 → gate | up', cue:'fc1', nextCue:'mtp', parts:['gate', 'up'], isTex:false, c1:P.cyan, c2:P.green},
+  {label:'MTP Fusion → embed | hidden', cue:'mtp', nextCue:'msa2', parts:['embed', 'hidden'], isTex:false, c1:P.purple, c2:P.magenta},
+  {label:'MSA2 Index-Q → by Head', cue:'msa2', nextCue:'orth', parts:['h_{1}', 'h_{2}', 'h_{3}', 'h_{4}'], isTex:true, c1:P.gold, c2:P.orange},
 ];
 const RX = 920, RW = 840;
 
@@ -37,7 +37,8 @@ export function muon(g:Stage, b:Clock) {
   if (drawn.length >= 2) {
     const last = drawn[drawn.length-1];
     g.path(drawn, P.lightCyan, 2.8, intro, true);
-    g.dot(last[0], last[1], 5.5, P.gold, on(b, 'spike', 24), true);
+    g.dot(last[0], last[1], 6, P.gold, on(b, 'spike', 24), true, 6);
+    g.dot(last[0], last[1], 2.4, P.white, on(b, 'spike', 24));
   }
   ink(g, '0 Loss Spikes · 0 次损失尖峰', LX1, 216, 24, on(b, 'spike', 30), P.gold, 'right', 'number');
 
@@ -46,13 +47,13 @@ export function muon(g:Stage, b:Clock) {
   const gx = 156, gy = 408, gw = 168, gh = 112;
   for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
     const a = mu*ramp(f, at(b, 'updates')+2*(r+c), 20);
-    matteBox(g, [gx+c*28, gy+r*28, 25, 25], P.gold, a, {line:P.white, st:.9, fillAlpha:.82, main:true});
+    gradBox(g, [gx+c*28, gy+r*28, 25, 25], P.gold, P.orange, a, {dir:'y', line:P.white, st:.9, main:true});
   }
   tex(g, `${vMuon}\\;\\cdot\\;m\\times n`, gx+gw+28, gy+30, 30, {align:'left', a:mu, write:on(b, 'twod', 36)});
   ink(g, '主干二维权重正交更新', gx+gw+28, gy+72, 21, on(b, 'twod', 28), P.gloss, 'left');
   ink(g, 'Per-Head QK-Norm', gx+gw+28, gy+110, 21, on(b, 'qk', 28), P.cyan, 'left');
 
-  // C · Bottom-left: AdamW exceptions (flat matte structural blocks, dark crisp ink).
+  // C · Bottom-left: AdamW exceptions (luminous blue→lightCyan structural blocks, dark crisp ink).
   const ad = on(b, 'emb', 34);
   tex(g, `${vAdam}\\;\\cdot\\;\\text{Exceptions}`, 156, 616, 28, {align:'left', a:ad, write:on(b, 'emb', 38)});
   const excs:[string, string, number, number][] = [
@@ -62,11 +63,11 @@ export function muon(g:Stage, b:Clock) {
   ];
   excs.forEach(([cue, label, x, w]) => {
     const a = on(b, cue, 28);
-    matteBox(g, [x, 654, w, 44], P.lightCyan, a, {line:P.white, st:1.25, fillAlpha:.86, main:true});
+    gradBox(g, [x, 654, w, 44], P.blue, P.lightCyan, a, {dir:'y', line:P.white, st:1.25, main:true});
     ink(g, label, x+w/2, 676, 21, a, P.bg, 'center', 'anchor', 700);
   });
 
-  // D · Right column: Semantic Matrix Boundaries — fused matte matrices split cleanly, orthogonalize, rejoin.
+  // D · Right column: Semantic Matrix Boundaries — fused gradient matrices split cleanly, orthogonalize, rejoin.
   const sem = on(b, 'semantic', 34);
   const ghost = Math.max(intro*.16, sem);
   const rejoin = ramp(f, at(b, 'orth')+44, 72);
@@ -85,7 +86,7 @@ export function muon(g:Stage, b:Clock) {
     const gap = 18*cut*(1-rejoin), n = row.parts.length, w = (RW-(n-1)*gap)/n;
     row.parts.forEach((part, i) => {
       const x = RX+i*(w+gap);
-      matteBox(g, [x, y, w, 56], row.fill, show*rowSpot, {line:P.white, st:1.25, fillAlpha:.86, main:true});
+      gradBox(g, [x, y, w, 56], row.c1, row.c2, show*rowSpot, {dir:'y', line:P.white, st:1.25, main:true});
       const labelA = sem*mix(.52, 1, cut)*rowSpot;
       if (row.isTex) tex(g, part, x+w/2, y+28, 23, {a:labelA, color:P.bg});
       else ink(g, part, x+w/2, y+28, 22, labelA, P.bg, 'center', 'anchor', 700);
@@ -204,8 +205,8 @@ export function schulz(g:Stage, b:Clock) {
       const low = v < .15, x = 216+i*96;
       const h = 1140*v*ramp(f, at(b, 'update')+5*i, 28);
       if (h > 1) {
-        matteBox(g, [x, PY0-h, 60, h], low ? P.coral : P.blue, phaseA*on(b, 'update', 24), {
-          line:P.white, st:1.1, fillAlpha:low ? .9 : .55, main:true,
+        gradBox(g, [x, PY0-h, 60, h], low ? P.coral : P.blue, low ? P.orange : P.lightCyan, phaseA*on(b, 'update', 24), {
+          dir:'y', line:P.white, st:1.15, fillAlpha:low ? 1 : .66, main:true,
         });
       }
     });
@@ -281,10 +282,10 @@ export function schulz(g:Stage, b:Clock) {
           g.line([mx0, head[1], head[0]-8, head[1]], P.coral, 1.2, .45*phaseB, false, false, true);
           g.line([head[0], head[1]+8, head[0], myBot], P.coral, 1.2, .45*phaseB, false, false, true);
         }
-        g.dot(head[0], head[1], isHero ? 7.5 : 5, color, phaseB, isHero);
-        if (isHero) g.dot(head[0], head[1], 2.8, P.white, phaseB);
+        g.dot(head[0], head[1], isHero ? 8 : 5, color, phaseB, isHero, isHero ? 7 : 0);
+        if (isHero) g.dot(head[0], head[1], 3, P.white, phaseB);
       } else {
-        g.dot(pts[0][0], pts[0][1], isHero ? 7 : 5, color, phaseB, isHero);
+        g.dot(pts[0][0], pts[0][1], isHero ? 7.5 : 5, color, phaseB, isHero, isHero ? 7 : 0);
       }
       if (isHero && marchK > 8.5) {
         const finA = clamp((marchK-8.5)/1.5)*phaseB;
@@ -329,7 +330,7 @@ export function schulz(g:Stage, b:Clock) {
       const zTop = ly(1.03), zBot = ly(.97);
       surround(g, [lx(-5), zTop, LX1-lx(-5), zBot-zTop], P.lightCyan, .75*zoom*ax, {st:1.2, dashed:true});
       g.poly([[LX1, zTop], [RX0, PY1], [RX0, PY0], [LX1, zBot]], {
-        fill:P.lightCyan, a:.25*zoom*ax, fillAlpha:.12, line:P.lightCyan, st:.9, main:false,
+        fill:P.blue, fill2:P.lightCyan, a:.28*zoom*ax, fillAlpha:.15, line:P.lightCyan, st:.9, main:false,
       });
     }
 
@@ -344,10 +345,10 @@ export function schulz(g:Stage, b:Clock) {
 
     const e5 = on(b, 'e5', 28);
     const y5 = ly(sig((-5+5.55)/.13));
-    // Crisp 3B1B dashed coordinate drop-lines to both axes at 10^-5.
+    // Crisp 3B1B dashed coordinate drop-lines to both axes at 10^-5 + 1 focal hero glow dot.
     g.line([lx(-5), PY0, lx(-5), y5+8], P.gold, 1.6, e5*ax, false, false, true);
     g.line([LX0, y5, lx(-5)-8, y5], P.gold, 1.6, e5*ax, false, false, true);
-    g.dot(lx(-5), y5, 7, P.gold, e5*ax, true);
+    g.dot(lx(-5), y5, 7.5, P.gold, e5*ax, true, 6);
     g.dot(lx(-5), y5, 2.8, P.white, e5*ax);
     tex(g, `\\approx 1\\;@\\;${col(P.gold, '10^{-5}')}`, lx(-5)+16, 294, 25, {align:'left', a:e5*ax});
 
@@ -366,13 +367,13 @@ export function schulz(g:Stage, b:Clock) {
     const tb = on(b, 'table', 34);
     tex(g, col(P.gold, 'a_{k}'), 886, 720, 26, {align:'right', a:tb});
     g.line([908, 782, 1776, 782], P.white, 1.5, tb, true, true);
-    const known:Record<number, [number, string, string, string]> = {
-      0:[4.7325, '4.7325', 'c1', P.gold],
-      3:[3.6404, '3.6404', 'c4', P.cyan],
-      4:[3.6404, '3.6404', 'c4', P.cyan],
-      5:[3.6404, '3.6404', 'c4', P.cyan],
-      6:[3.6404, '3.6404', 'c4', P.cyan],
-      9:[2.0, '2.0', 'c10', P.green],
+    const known:Record<number, [number, string, string, string, string]> = {
+      0:[4.7325, '4.7325', 'c1', P.gold, P.orange],
+      3:[3.6404, '3.6404', 'c4', P.blue, P.lightCyan],
+      4:[3.6404, '3.6404', 'c4', P.blue, P.lightCyan],
+      5:[3.6404, '3.6404', 'c4', P.blue, P.lightCyan],
+      6:[3.6404, '3.6404', 'c4', P.blue, P.lightCyan],
+      9:[2.0, '2.0', 'c10', P.cyan, P.green],
     };
     for (let k = 0; k < 10; k++) {
       const x = 924+k*84, kn = known[k];
@@ -383,10 +384,10 @@ export function schulz(g:Stage, b:Clock) {
         g.rect([x, 756, 60, 26], P.axis, 1.2, .55*tb, false, true);
         continue;
       }
-      const [v, s, cue, fill] = kn;
+      const [v, s, cue, c1, c2] = kn;
       const a = on(b, cue, 28)*ramp(f, at(b, cue)+4*(k > 0 ? k-3 : 0), 22);
       const h = 34*v*a;
-      if (h > 1) matteBox(g, [x, 782-h, 60, h], fill, a, {line:P.white, st:1.1, fillAlpha:.86, main:true});
+      if (h > 1) gradBox(g, [x, 782-h, 60, h], c1, c2, a, {dir:'y', line:P.white, st:1.2, main:true});
       if (k === 0 || k === 9) ink(g, s, x+30, 782-34*v-22, 20, a, P.white, 'center', 'number');
     }
     const c4A = on(b, 'c4', 28);

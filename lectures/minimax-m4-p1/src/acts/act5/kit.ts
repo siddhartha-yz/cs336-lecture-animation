@@ -1,5 +1,5 @@
-// Act 5 · Pure 3Blue1Brown (Compression is Intelligence, 2026) matte vector kit.
-// Every coordinate is a 1080p pixel; glow is strictly 0 everywhere; every motion is float-eased.
+// Act 5 · Refined 3Blue1Brown Cinema kit (luminous adjacent-hue gradients, 3D cluster stages, restrained focal glow).
+// Every coordinate is a 1080p pixel; glow is strictly 0 on all rect & text; every motion is float-eased.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -73,8 +73,31 @@ export const vCost = col(P.lightCyan, 'p + \\alpha\\,p^{2}');
 export const vRatio = col(P.gold, '\\frac{\\max}{\\text{mean}} > 1.5');
 export const vKL = col(P.purple, '\\text{KL}_{\\text{bwd}}');
 
-// ── Pure 3B1B Matte Primitives (zero glow, zero gradient sheen) ─────────────
-/** Flat matte data block with razor-sharp 1px white stroke (Manim Rectangle). */
+// ── Refined 3B1B Cinema Gradient & Vector Primitives (glow strictly 0 on rect/text) ──
+export type GradPair = readonly [Ink, Ink];
+export const G = Object.freeze({
+  blueCyan: [P.blue, P.lightCyan] as GradPair,
+  blueGreen: [P.blue, P.green] as GradPair,
+  cyanGreen: [P.cyan, P.green] as GradPair,
+  purpleMag: [P.purple, P.magenta] as GradPair,
+  goldOrange: [P.gold, P.orange] as GradPair,
+  coralOrange: [P.coral, P.orange] as GradPair,
+});
+
+/** Luminous smooth adjacent-hue gradient block with crisp 1px bright border (strictly glow = 0). */
+export function gradBlock(g:Stage, [x, y, w, h]:Bounds, c1:Ink, c2:Ink, a:number,
+    {dir='x' as 'x'|'y', line=P.white as Ink, st=1.0, fillAlpha=.90, main=true}={}) {
+  if (a <= .002 || w <= .5 || h <= .5) return;
+  g.gradRect([x, y, w, h], c1, c2, {dir, line, st, a:clamp(a)*fillAlpha, glow:0, main});
+}
+/** Smooth dual-layer color crossfade between two adjacent-hue gradient blocks (zero hard cuts). */
+export function crossGrad(g:Stage, box:Bounds, pairA:GradPair, pairB:GradPair, t:number, a:number,
+    {dir='x' as 'x'|'y', line=P.white as Ink, st=1.0, fillAlpha=.90, main=true}={}) {
+  const u = clamp(t);
+  if (1-u > .004) gradBlock(g, box, pairA[0], pairA[1], a*(1-u), {dir, line, st, fillAlpha, main});
+  if (u > .004) gradBlock(g, box, pairB[0], pairB[1], a*u, {dir, line, st, fillAlpha, main});
+}
+/** Flat matte data block with razor-sharp 1px white stroke (Manim Rectangle, glow = 0). */
 export function matte(g:Stage, [x, y, w, h]:Bounds, fill:Ink, a:number,
     {line=P.white as Ink, st=1.0, fillAlpha=.86, main=true}={}) {
   if (a <= .002 || w <= .5 || h <= .5) return;
@@ -98,11 +121,13 @@ export function surround(g:Stage, box:Bounds, color:Ink, a:number, st=1.5) {
   if (a <= .002) return;
   g.rect(box, color, st, clamp(a), false, false);
 }
-/** Smooth dual-layer color crossfade for matte dots (zero hard cuts). */
-export function crossDot(g:Stage, x:number, y:number, r:number, colA:Ink, colB:Ink, t:number, a:number, main=true) {
+/** Smooth dual-layer color crossfade for dots (zero hard cuts; optional restrained focal glow <= 7). */
+export function crossDot(g:Stage, x:number, y:number, r:number, colA:Ink, colB:Ink, t:number, a:number,
+    main=true, glowB=0) {
   const u = clamp(t);
-  if (1-u > .004) g.dot(x, y, r, colA, clamp(a*(1-u)), main);
-  if (u > .004) g.dot(x, y, r, colB, clamp(a*u), main);
+  const gb = Math.min(7, Math.max(0, glowB));
+  if (1-u > .004) g.dot(x, y, r, colA, clamp(a*(1-u)), main, 0);
+  if (u > .004) g.dot(x, y, r, colB, clamp(a*u), main, gb*u);
 }
 /** Ultra-quiet 1px horizontal reference hairlines. */
 export function hGrid(g:Stage, x0:number, x1:number, ys:number[], a:number, color:Ink=P.axis) {
@@ -114,18 +139,17 @@ export function rail(g:Stage, x0:number, x1:number, y:number, a:number, color:In
   if (a <= .002) return;
   g.line([x0, y, x1, y], color, 1.5, clamp(a), true, true);
 }
-/** Authentic 3B1B circular pie gauge (matte sector inside crisp 1.3px white ring). */
+/** Authentic 3B1B circular pie gauge (luminous adjacent-hue wedge inside crisp 1.4px white ring). */
 export function pieGauge(g:Stage, cx:number, cy:number, r:number, frac:number, fill:Ink, a:number,
-    {bgFill=P.axis as Ink, bgAlpha=.18, ring=P.white as Ink, main=true}={}) {
+    {fill2=undefined as Ink|undefined, bgFill=P.axis as Ink, bgFill2=undefined as Ink|undefined, bgAlpha=.18, ring=P.white as Ink, main=true}={}) {
   if (a <= .002) return;
   const al = clamp(a), f = clamp(frac);
-  // Subtle dark interior disk + full ring
   const fullPts = arc(cx, cy, r, 0, 2*Math.PI, 48);
-  g.poly(fullPts, {fill:bgFill, st:0, a:al, fillAlpha:bgAlpha, main});
+  g.poly(fullPts, {fill:bgFill, fill2:bgFill2, st:0, a:al, fillAlpha:bgAlpha, main});
   if (f > .004) {
     const segs = Math.max(8, Math.ceil(48*f));
     const wedge:XY[] = [[cx, cy], ...arc(cx, cy, r, -Math.PI/2, -Math.PI/2+2*Math.PI*f, segs)];
-    g.poly(wedge, {fill, st:0, a:al, fillAlpha:.88, main});
+    g.poly(wedge, {fill, fill2, st:0, a:al, fillAlpha:.90, main});
   }
   g.path(fullPts, ring, 1.4, al, main);
 }
@@ -205,23 +229,24 @@ export function sPath(p0:XY, p1:XY, n=28):XY[] {
   return bezPts(a, c1, c2, d, n);
 }
 export const cycle = (frame:number, period:number, offset=0) => ((frame/period+offset)%1+1)%1;
-/** Crisp matte travelling dot (glow = 0, no outer halo rings). */
-export function pulseDot(g:Stage, path:XY[], u:number, color:Ink, a=1, r=5.5) {
+/** Crisp travelling dot with optional restrained focal glow (clamped <= 7). */
+export function pulseDot(g:Stage, path:XY[], u:number, color:Ink, a=1, r=5.5, glow=0) {
   if (a <= .002 || u <= 0 || u >= 1) return;
   const env = clamp(u/.08)*clamp((1-u)/.08)*clamp(a);
   if (env <= .002) return;
   const [x, y] = along(path, u);
-  g.dot(x, y, r, color, env);
+  const gl = Math.min(7, Math.max(0, glow));
+  g.dot(x, y, r, color, env, false, gl*env);
   g.dot(x, y, r*.38, P.white, env);
 }
-/** Looping stream of crisp matte dots along a path. */
+/** Looping stream of travelling dots along a path (optional restrained focal glow <= 7). */
 export function streamDots(g:Stage, f:number, start:number, path:XY[], period:number, count:number,
-    color:Ink, a:number, r=5.5) {
+    color:Ink, a:number, r=5.5, glow=0) {
   if (f < start || a <= .002) return;
   const env = clamp((f-start)/24)*a;
   for (let k = 0; k < count; k++) {
     const age = f-start-k*period/count;
     if (age < 0) continue;
-    pulseDot(g, path, cycle(age, period), color, env, r);
+    pulseDot(g, path, cycle(age, period), color, env, r, glow);
   }
 }

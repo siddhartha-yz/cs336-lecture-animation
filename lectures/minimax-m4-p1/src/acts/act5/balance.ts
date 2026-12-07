@@ -1,9 +1,9 @@
-// Act 5.4–5.5 · Pure 3B1B Matte Vector Implementation:
+// Act 5.4–5.5 · Refined 3B1B Cinema Implementation:
 // s04: Fig 8 Three-Tier Cascaded ViT Load Balancing (DP metadata -> Image LPT -> Adaptive Token ViT-CP)
 // s05: Fig 9 MagiSparse Padding-Free CP & Dual-Branch Forward/Backward Communication Overlap
 import {
-  Clock, Stage, P, braceH, cell, cite, clamp, col, dimTo,
-  hGrid, ink, matte, mix, on, rail, surround, swapIn, swapOut, tex, vCost, vRatio,
+  Clock, Stage, P, G, at, bezPts, braceH, cell, cite, clamp, col, dimTo, gradBlock,
+  hGrid, ink, mix, on, rail, streamDots, surround, swapIn, swapOut, tex, vCost, vRatio, type GradPair,
 } from './kit';
 
 // ── s04 · vit_three_tier_load_balance_fig8 ───────────────────────────────────
@@ -60,8 +60,8 @@ export function balance(g:Stage, b:Clock) {
     ink(g, '1.5×', 156, Y_THRESH, 20, maxA*.95, P.coral, 'right', 'number');
   }
 
-  // Helper to paint one 4-rank stacked matte histogram directly on pure black
-  type Seg = {h:number; fill:string; label:string; fg:string};
+  // Helper to paint one 4-rank stacked luminous gradient histogram directly on pure black
+  type Seg = {h:number; fill:GradPair; label:string; fg:string};
   const drawChart = (x0:number, title:string, sub:string, accent:string, cols:Seg[][], a:number) => {
     if (a <= .004) return;
     const w = 3*COL_STEP + COLW;
@@ -77,7 +77,7 @@ export function balance(g:Stage, b:Clock) {
       for (const s of segs) {
         if (s.h <= 1) continue;
         curY -= s.h;
-        matte(g, [rx, curY, COLW, s.h], s.fill, a, {fillAlpha:.86});
+        gradBlock(g, [rx, curY, COLW, s.h], s.fill[0], s.fill[1], a, {dir:'y', fillAlpha:.92});
         if (s.label && s.h >= 34) {
           ink(g, s.label, rx+COLW/2, curY+s.h/2, 20, a, s.fg, 'center', 'anchor', 700);
         }
@@ -90,18 +90,18 @@ export function balance(g:Stage, b:Clock) {
   const t1 = assA;
   const c1:Seg[][] = [
     [
-      {h:308*Math.max(.35, hugeA), fill:P.coral, label:'B', fg:P.white},
-      {h:mix(120, 0, t1)*Math.max(.35, hugeA), fill:P.cyan, label:'A', fg:P.bg},
+      {h:308*Math.max(.35, hugeA), fill:G.coralOrange, label:'B', fg:P.bg},
+      {h:mix(120, 0, t1)*Math.max(.35, hugeA), fill:G.blueCyan, label:'A', fg:P.bg},
     ],
     [
-      {h:mix(48, 86, t1), fill:P.blue, label:'C', fg:P.white},
-      {h:mix(0, 185, t1), fill:P.cyan, label:'A', fg:P.bg},
+      {h:mix(48, 86, t1), fill:G.blueCyan, label:'C', fg:P.bg},
+      {h:mix(0, 185, t1), fill:G.cyanGreen, label:'A', fg:P.bg},
     ],
     [
-      {h:mix(56, 118, t1), fill:P.blue, label:'D', fg:P.white},
+      {h:mix(56, 118, t1), fill:G.blueCyan, label:'D', fg:P.bg},
     ],
     [
-      {h:mix(44, 108, t1), fill:P.blue, label:'E', fg:P.white},
+      {h:mix(44, 108, t1), fill:G.blueCyan, label:'E', fg:P.bg},
     ],
   ];
   drawChart(205, 'Tier 1: DP Level', '', P.cyan, c1, a1);
@@ -120,24 +120,24 @@ export function balance(g:Stage, b:Clock) {
   const t2 = lptA;
   const c2:Seg[][] = [
     [
-      {h:308, fill:P.coral, label:'B', fg:P.white},
+      {h:308, fill:G.coralOrange, label:'B', fg:P.bg},
     ],
     [
-      {h:86, fill:P.blue, label:'C', fg:P.white},
-      {h:mix(185, 86, t2), fill:P.cyan, label:'A1', fg:P.bg},
+      {h:86, fill:G.blueCyan, label:'C', fg:P.bg},
+      {h:mix(185, 86, t2), fill:G.cyanGreen, label:'A1', fg:P.bg},
     ],
     [
-      {h:118, fill:P.blue, label:'D', fg:P.white},
-      {h:mix(0, 56, t2), fill:P.lightCyan, label:'A2', fg:P.bg},
+      {h:118, fill:G.blueCyan, label:'D', fg:P.bg},
+      {h:mix(0, 56, t2), fill:G.blueCyan, label:'A2', fg:P.bg},
     ],
     [
-      {h:108, fill:P.blue, label:'E', fg:P.white},
-      {h:mix(0, 62, t2), fill:P.lightCyan, label:'A3', fg:P.bg},
+      {h:108, fill:G.blueCyan, label:'E', fg:P.bg},
+      {h:mix(0, 62, t2), fill:G.blueCyan, label:'A3', fg:P.bg},
     ],
   ];
   drawChart(765, 'Tier 2: Image LPT', '最小堆单图迁移', P.lightCyan, c2, a2);
 
-  // Curved matte transfer arcs showing images A2, A3 migrating from R1 -> R2, R3
+  // Curved transfer arcs showing images A2, A3 migrating from R1 -> R2, R3
   if (t2 > .05) {
     const arcA = a2*t2;
     const xR1 = 765+COL_STEP+COLW/2;
@@ -154,33 +154,35 @@ export function balance(g:Stage, b:Clock) {
   const movedH = mix(0, 154, t3);
   const c3:Seg[][] = [
     [
-      {h:mix(0, 52, t3), fill:P.blue, label:'', fg:P.white},
-      {h:splitH, fill:P.coral, label:'', fg:P.white},
+      {h:mix(0, 52, t3), fill:G.blueCyan, label:'', fg:P.bg},
+      {h:splitH, fill:G.coralOrange, label:'', fg:P.bg},
     ],
     [
-      {h:86, fill:P.blue, label:'C', fg:P.white},
-      {h:119, fill:P.cyan, label:'A1', fg:P.bg},
+      {h:86, fill:G.blueCyan, label:'C', fg:P.bg},
+      {h:119, fill:G.cyanGreen, label:'A1', fg:P.bg},
     ],
     [
-      {h:118, fill:P.blue, label:'D', fg:P.white},
-      {h:87, fill:P.lightCyan, label:'A2', fg:P.bg},
+      {h:118, fill:G.blueCyan, label:'D', fg:P.bg},
+      {h:87, fill:G.blueCyan, label:'A2', fg:P.bg},
     ],
     [
-      {h:mix(108, 51, t3), fill:P.blue, label:'', fg:P.white},
-      {h:movedH, fill:P.green, label:'B2', fg:P.bg},
+      {h:mix(108, 51, t3), fill:G.blueCyan, label:'', fg:P.bg},
+      {h:movedH, fill:G.blueGreen, label:'B2', fg:P.bg},
     ],
   ];
   drawChart(1325, 'Tier 3: Token ViT-CP', '按需词元切分', P.green, c3, a3);
   const b1Y = Y_BASE - mix(0, 52, t3) - splitH/2;
   // Strictly separated B -> B1 swap (zero overlap!)
-  ink(g, 'B', 1325+COLW/2, b1Y, 20, a3*cpOut, P.white, 'center', 'anchor', 700);
-  ink(g, 'B1', 1325+COLW/2, b1Y, 20, a3*cpIn, P.white, 'center', 'anchor', 700);
+  ink(g, 'B', 1325+COLW/2, b1Y, 20, a3*cpOut, P.bg, 'center', 'anchor', 700);
+  ink(g, 'B1', 1325+COLW/2, b1Y, 20, a3*cpIn, P.bg, 'center', 'anchor', 700);
 
-  // Crisp gold transfer arc from B1 (R0) -> B2 (R3), label cleanly ABOVE the arc apex
+  // Crisp gold transfer arc from B1 (R0) -> B2 (R3) with restrained focal pulse dot
   if (t3 > .05) {
     const x0 = 1325 + COLW/2;
     const x3 = 1325 + 3*COL_STEP + COLW/2;
     g.bezier([x0, Y_BASE-210], [x0+70, 355], [x3-70, 355], [x3, Y_BASE-185], P.gold, {st:2.2, a:a3*t3, t:t3, arrow:true});
+    const splitPath = bezPts([x0, Y_BASE-210], [x0+70, 355], [x3-70, 355], [x3, Y_BASE-185], 24);
+    streamDots(g, b.frame, at(b, 'cp'), splitPath, 70, 1, P.gold, a3*t3, 5.5, 5.5);
     ink(g, 'Token Split (ViT-CP = 2)', (x0+x3)/2, 332, 20, a3*t3, P.gold);
     // 1.5px gold SurroundingRectangle spotlighting the flattened Tier 3 group once balanced
     if (thrA > .05) {
@@ -235,11 +237,13 @@ export function branchOverlap(g:Stage, b:Clock) {
     const SX = 210, SY = 320, SH = 78;
     const segs = [92, 118, 84, 81, 108, 76, 114, 77, 98, 92, 95, 90, 122, 74, 88, 91];
     const paletteSeq = [P.cyan, P.blue, P.green, P.lightCyan];
+    const gradSeq:GradPair[] = [G.blueCyan, G.cyanGreen, G.blueGreen, G.blueCyan];
     let cx = SX;
     segs.forEach((w, i) => {
       const rankIdx = Math.floor(i/4);
       const sa = p1A*clamp((f - i*4)/24);
-      matte(g, [cx, SY, w-2, SH], paletteSeq[rankIdx], sa, {fillAlpha:.84});
+      const [c1, c2] = gradSeq[rankIdx];
+      gradBlock(g, [cx, SY, w-2, SH], c1, c2, sa, {fillAlpha:.92});
       cx += w;
     });
     for (let r = 0; r < 4; r++) {
@@ -285,28 +289,28 @@ export function branchOverlap(g:Stage, b:Clock) {
 
     const w1 = 440, x1 = X0;
     const p1F = Math.max(fwdA*.6, mainA, ikA);
-    matte(g, [x1, YFC, w1, BH], P.blue, aFwd*Math.max(.45, p1F), {fillAlpha:.86});
-    ink(g, 'Main Q/K/V Proj', x1+w1/2, YFC+BH/2, 22, aFwd*Math.max(.45, p1F), P.white, 'center', 'anchor', 700);
+    gradBlock(g, [x1, YFC, w1, BH], P.blue, P.lightCyan, aFwd*Math.max(.45, p1F), {fillAlpha:.92});
+    ink(g, 'Main Q/K/V Proj', x1+w1/2, YFC+BH/2, 22, aFwd*Math.max(.45, p1F), P.bg, 'center', 'anchor', 700);
     if (ikA > .01) {
-      matte(g, [x1, YFT, w1, BH], P.magenta, aFwd*ikA, {fillAlpha:.82});
-      ink(g, 'Index K Exchange', x1+w1/2, YFT+BH/2, 22, aFwd*ikA, P.white, 'center', 'anchor', 700);
+      gradBlock(g, [x1, YFT, w1, BH], P.purple, P.magenta, aFwd*ikA, {fillAlpha:.90});
+      ink(g, 'Index K Exchange', x1+w1/2, YFT+BH/2, 22, aFwd*ikA, P.bg, 'center', 'anchor', 700);
       g.line([x1, YFC+BH, x1, YFT], P.gold, 1.4, aFwd*ikA*.75, false, false, true);
       g.line([x1+w1, YFC+BH, x1+w1, YFT], P.gold, 1.4, aFwd*ikA*.75, false, false, true);
     }
 
     const w2 = 450, x2 = x1 + w1 + 16;
     const p2F = Math.max(fwdA*.5, kvA, scA);
-    matte(g, [x2, YFC, w2, BH], P.purple, aFwd*Math.max(.45, p2F), {fillAlpha:.86});
-    ink(g, 'Index Scoring + TopK', x2+w2/2, YFC+BH/2, 22, aFwd*Math.max(.45, p2F), P.white, 'center', 'anchor', 700);
+    gradBlock(g, [x2, YFC, w2, BH], P.purple, P.magenta, aFwd*Math.max(.45, p2F), {fillAlpha:.92});
+    ink(g, 'Index Scoring + TopK', x2+w2/2, YFC+BH/2, 22, aFwd*Math.max(.45, p2F), P.bg, 'center', 'anchor', 700);
     if (kvA > .01) {
-      matte(g, [x2, YFT, w2, BH], P.lightCyan, aFwd*kvA, {fillAlpha:.86});
+      gradBlock(g, [x2, YFT, w2, BH], P.blue, P.lightCyan, aFwd*kvA, {fillAlpha:.92});
       ink(g, 'Main KV Exchange', x2+w2/2, YFT+BH/2, 22, aFwd*kvA, P.bg, 'center', 'anchor', 700);
       g.line([x2, YFC+BH, x2, YFT], P.gold, 1.4, aFwd*kvA*.75, false, false, true);
       g.line([x2+w2, YFC+BH, x2+w2, YFT], P.gold, 1.4, aFwd*kvA*.75, false, false, true);
     }
 
     const w3 = X1 - (x2 + w2 + 16), x3 = x2 + w2 + 16;
-    matte(g, [x3, YFC, w3, BH], P.cyan, aFwd*Math.max(.45, scA), {fillAlpha:.86});
+    gradBlock(g, [x3, YFC, w3, BH], P.cyan, P.green, aFwd*Math.max(.45, scA), {fillAlpha:.92});
     ink(g, 'Main Sparse Attn + KL', x3+w3/2, YFC+BH/2, 22, aFwd*Math.max(.45, scA), P.bg, 'center', 'anchor', 700);
 
     // Quiet single horizontal hairline between Forward & Backward
@@ -321,30 +325,30 @@ export function branchOverlap(g:Stage, b:Clock) {
     g.line([X0, YBT+BH+8, X1, YBT+BH+8], P.axis, 1, aBwd*.32, false, true);
 
     const bw1 = 440, bx1 = X0;
-    matte(g, [bx1, YBC, bw1, BH], P.cyan, aBwd*Math.max(.4, hisA), {fillAlpha:.86});
+    gradBlock(g, [bx1, YBC, bw1, BH], P.cyan, P.green, aBwd*Math.max(.4, hisA), {fillAlpha:.92});
     ink(g, 'Main Sparse Bwd', bx1+bw1/2, YBC+BH/2, 22, aBwd*Math.max(.4, hisA), P.bg, 'center', 'anchor', 700);
     if (hisA > .01) {
-      matte(g, [bx1, YBT, bw1, BH], P.magenta, aBwd*hisA, {fillAlpha:.82});
-      ink(g, 'Index History Exchange', bx1+bw1/2, YBT+BH/2, 22, aBwd*hisA, P.white, 'center', 'anchor', 700);
+      gradBlock(g, [bx1, YBT, bw1, BH], P.purple, P.magenta, aBwd*hisA, {fillAlpha:.90});
+      ink(g, 'Index History Exchange', bx1+bw1/2, YBT+BH/2, 22, aBwd*hisA, P.bg, 'center', 'anchor', 700);
       g.line([bx1, YBC+BH, bx1, YBT], P.gold, 1.4, aBwd*hisA*.75, false, false, true);
       g.line([bx1+bw1, YBC+BH, bx1+bw1, YBT], P.gold, 1.4, aBwd*hisA*.75, false, false, true);
     }
 
     const bw2 = 450, bx2 = bx1 + bw1 + 16;
-    matte(g, [bx2, YBC, bw2, BH], P.purple, aBwd*Math.max(.4, dkvA), {fillAlpha:.86});
-    ink(g, 'Index KL Bwd', bx2+bw2/2, YBC+BH/2, 22, aBwd*Math.max(.4, dkvA), P.white, 'center', 'anchor', 700);
+    gradBlock(g, [bx2, YBC, bw2, BH], P.purple, P.magenta, aBwd*Math.max(.4, dkvA), {fillAlpha:.92});
+    ink(g, 'Index KL Bwd', bx2+bw2/2, YBC+BH/2, 22, aBwd*Math.max(.4, dkvA), P.bg, 'center', 'anchor', 700);
     if (dkvA > .01) {
-      matte(g, [bx2, YBT, bw2, BH], P.gold, aBwd*dkvA, {fillAlpha:.88});
+      gradBlock(g, [bx2, YBT, bw2, BH], P.gold, P.orange, aBwd*dkvA, {fillAlpha:.94});
       ink(g, 'Main dKV Reduce', bx2+bw2/2, YBT+BH/2, 22, aBwd*dkvA, P.bg, 'center', 'anchor', 700);
       g.line([bx2, YBC+BH, bx2, YBT], P.gold, 1.4, aBwd*dkvA*.75, false, false, true);
       g.line([bx2+bw2, YBC+BH, bx2+bw2, YBT], P.gold, 1.4, aBwd*dkvA*.75, false, false, true);
     }
 
     const bw3 = X1 - (bx2 + bw2 + 16), bx3 = bx2 + bw2 + 16;
-    matte(g, [bx3, YBC, bw3, BH], P.blue, aBwd*Math.max(.4, dkA), {fillAlpha:.86});
-    ink(g, 'Main QKV Bwd', bx3+bw3/2, YBC+BH/2, 22, aBwd*Math.max(.4, dkA), P.white, 'center', 'anchor', 700);
+    gradBlock(g, [bx3, YBC, bw3, BH], P.blue, P.lightCyan, aBwd*Math.max(.4, dkA), {fillAlpha:.92});
+    ink(g, 'Main QKV Bwd', bx3+bw3/2, YBC+BH/2, 22, aBwd*Math.max(.4, dkA), P.bg, 'center', 'anchor', 700);
     if (dkA > .01) {
-      matte(g, [bx3, YBT, bw3, BH], P.green, aBwd*dkA, {fillAlpha:.86});
+      gradBlock(g, [bx3, YBT, bw3, BH], P.blue, P.green, aBwd*dkA, {fillAlpha:.92});
       ink(g, 'Index dK Reduce', bx3+bw3/2, YBT+BH/2, 22, aBwd*dkA, P.bg, 'center', 'anchor', 700);
       g.line([bx3, YBC+BH, bx3, YBT], P.gold, 1.4, aBwd*dkA*.75, false, false, true);
       g.line([bx3+bw3, YBC+BH, bx3+bw3, YBT], P.gold, 1.4, aBwd*dkA*.75, false, false, true);

@@ -1,7 +1,7 @@
-// Pure 3B1B matte scenes for §3.3.2 MFlashKV SSD Offloading (Fig 11, Scenes 4–6).
+// Refined 3B1B Cinema scenes for §3.3.2 MFlashKV SSD Offloading (Fig 11, Scenes 4–6).
 import {
-  P, at, bead, braceH, check, clamp, cross, cycle, dimTo, ease, hPath, ink, matte, mix, mono, off,
-  on, sPath, stream, surround, tex, trace, type Draw, type XY,
+  P, along, at, bead, braceH, check, clamp, cross, cycle, dimTo, ease, grad, heroDot, hPath, ink,
+  mix, mono, on, sPath, stream, surround, tex, trace, type Draw, type XY,
 } from './kit';
 
 // ── 6.4 mflashkv_ssd_hierarchy_fig11 ─────────────────────────────────────────
@@ -38,9 +38,9 @@ export const hierarchy:Draw = (g, b) => {
     for (let i = 0; i < numBlocks; i++) {
       const bx = HX+12+i*(bw+6);
       const isSpill = bx+bw > HX+HW;
-      const colFill = isSpill ? P.coral : P.blue;
       const ba = spillA*clamp((pressOn*1.3)-i*.08)*(isSpill ? overOn : 1);
-      matte(g, [bx, HY+16, bw, HH-32], colFill, ba, {fillAlpha:.80, main:true});
+      grad(g, [bx, HY+16, bw, HH-32], isSpill ? P.coral : P.blue, isSpill ? P.orange : P.lightCyan, ba,
+        {fillAlpha:.86, line:P.white, st:1, main:true});
     }
     if (overOn > .05) {
       g.line([HX+HW, HY-18, HX+HW, HY+HH+22], P.coral, 2.5, overOn*spillA, false, false, true);
@@ -67,17 +67,17 @@ export const hierarchy:Draw = (g, b) => {
     const aPin = tierOn*dimTo(fPin, .24);
     const aCache = tierOn*dimTo(fCache, .24);
 
-    matte(g, [x0, by, wIdx, bh], P.gold, aIdx, {fillAlpha:.86, main:true});
+    grad(g, [x0, by, wIdx, bh], P.gold, P.orange, aIdx, {fillAlpha:.92, line:P.white, st:1, main:true});
     ink(g, '4× Indices', x0+wIdx/2, by+bh/2-12, 22, aIdx, P.bg, 'center', 'anchor', 700);
     ink(g, '压缩 4× 索引', x0+wIdx/2, by+bh/2+18, 20, aIdx, P.bg);
 
-    matte(g, [x1, by, wPin, bh], P.cyan, aPin, {fillAlpha:.84, main:true});
+    grad(g, [x1, by, wPin, bh], P.blue, P.lightCyan, aPin, {fillAlpha:.92, line:P.white, st:1, main:true});
     ink(g, 'Sink + Local', x1+wPin/2, by+bh/2-12, 22, aPin, P.bg, 'center', 'anchor', 700);
     ink(g, '常驻首块与局部块', x1+wPin/2, by+bh/2+18, 20, aPin, P.bg);
 
-    matte(g, [x2, by, wCache, bh], P.blue, aCache, {fillAlpha:.84, main:true});
-    ink(g, 'Hot KV Cache', x2+wCache/2, by+bh/2-12, 22, aCache, P.white, 'center', 'anchor', 700);
-    ink(g, '热点历史缓存', x2+wCache/2, by+bh/2+18, 20, aCache, P.white);
+    grad(g, [x2, by, wCache, bh], P.cyan, P.green, aCache, {fillAlpha:.92, line:P.white, st:1, main:true});
+    ink(g, 'Hot KV Cache', x2+wCache/2, by+bh/2-12, 22, aCache, P.bg, 'center', 'anchor', 700);
+    ink(g, '热点历史缓存', x2+wCache/2, by+bh/2+18, 20, aCache, P.bg);
 
     // Gliding 1.5px gold SurroundingRectangle tracking the currently narrated HBM tier.
     const spotIdx = idxOn*(1-pinOn);
@@ -96,18 +96,25 @@ export const hierarchy:Draw = (g, b) => {
   const SY = 556, SH = 188, SX = 230, SW = 1460;
   if (coldOn > .005) {
     const laneXs = [640, 820, 1020, 1200, 1320];
-    // Subtle matte flow ribbon connecting SSD expanse up into HBM Hot KV Cache.
+    // Luminous two-tone flow ribbon connecting SSD expanse up into HBM Hot KV Cache.
     g.zoomRibbon([SX+120, SX+SW-120, SY-4], [HX+HW-340, HX+HW-16, HY+HH+4], P.green,
-      {line:P.green, st:1.2, a:.75*Math.max(coldOn, ssdOn), fillAlpha:.12, t:Math.max(coldOn, ssdOn), main:true});
+      {fill2:P.cyan, line:P.green, st:1.4, a:.82*Math.max(coldOn, ssdOn), fillAlpha:.16, t:Math.max(coldOn, ssdOn), main:true});
 
     laneXs.forEach((lx, i) => {
       const topX = mix(HX+510, HX+HW-44, i/(laneXs.length-1));
       const botX = mix(SX+240, SX+SW-240, i/(laneXs.length-1));
       const upPath = sPath([botX, SY-6], [topX, HY+HH+8], 24);
-      g.path(trace(upPath, ssdOn), P.green, 1.5, .45*ssdOn);
-      // Lively matte prefetch beads gliding UP from SSD into HBM just before attention fires!
+      g.path(trace(upPath, ssdOn), P.green, 1.5, .48*ssdOn);
+      // Lively prefetch beads gliding UP from SSD into HBM just before attention fires!
       if (ssdOn > .1) {
         stream(g, f, at(b, 'ssd')+i*14, upPath, 76, 2, P.green, ssdOn, 5.2);
+        // 1 restrained focal hero bead on the center lane (glow = 6).
+        if (i === 2) {
+          const u = cycle(Math.max(0, f-at(b, 'ssd')), 76);
+          const env = clamp(u/.08)*clamp((1-u)/.08)*ssdOn;
+          const [hx, hy] = along(upPath, u);
+          heroDot(g, hx, hy, 7, P.gold, env, {core:P.white, glow:6});
+        }
       }
     });
     ink(g, 'Async 4 KiB Prefetch', 1520, 428, 22, Math.max(ssdOn*.7, scaleOn), P.green);
@@ -130,8 +137,8 @@ export const hierarchy:Draw = (g, b) => {
         // Subtle wave of active cold-block fetches across the SSD pool.
         const activePulse = .5+.5*Math.sin(f*.05+c*.7+r*1.9);
         const isFetched = (c+r*5)%7 === 0 && ssdOn > .2;
-        matte(g, [bx, by, cw, ch], P.green, ssdA*reveal,
-          {fillAlpha:isFetched ? mix(.26, .74, activePulse*ssdOn) : .22+.10*activePulse, line:P.green, st:1, main:true});
+        grad(g, [bx, by, cw, ch], isFetched ? P.cyan : P.blue, P.green, ssdA*reveal,
+          {dir:'y', fillAlpha:isFetched ? mix(.30, .78, activePulse*ssdOn) : .24+.12*activePulse, line:P.green, st:1, main:true});
       }
     }
 
@@ -188,7 +195,7 @@ export const planner:Draw = (g, b) => {
   ink(g, 'Query Selections', col1X+tw/2, 214, 22, aIds, P.white);
   rawIds.forEach((r, idx) => {
     const ra = aIds*clamp(aIds*1.5-idx*.10)*dimTo(1-dedupT*.45, .42);
-    matte(g, [col1X, r.y-th/2, tw, th], P.blue, ra, {fillAlpha:.78, main:true});
+    grad(g, [col1X, r.y-th/2, tw, th], P.blue, P.lightCyan, ra, {fillAlpha:.32, line:P.lightCyan, st:1, main:true});
     mono(g, r.id, col1X+tw/2, r.y, 22, ra, P.white);
 
     // Smooth S-curve merging duplicate IDs into unique column!
@@ -205,7 +212,7 @@ export const planner:Draw = (g, b) => {
     uniqLabels.forEach((lbl, j) => {
       const y = uniqY[j];
       const a = dedupT*dimTo(1-hitOn*.35, .48);
-      matte(g, [col2X, y-th/2, tw, th], P.lightCyan, a, {fillAlpha:.82, main:true});
+      grad(g, [col2X, y-th/2, tw, th], P.blue, P.lightCyan, a, {fillAlpha:.90, line:P.white, st:1, main:true});
       mono(g, lbl, col2X+tw/2, y, 22, a, P.bg);
 
       if (hitOn > .005) {
@@ -216,7 +223,7 @@ export const planner:Draw = (g, b) => {
     });
   }
 
-  // Stage 3: HBM Lookup (Hits short-circuit in Cyan; Misses reserve 4 KiB slots in Gold).
+  // Stage 3: HBM Lookup (Hits short-circuit in Cyan->Green; Misses reserve 4 KiB slots in Gold->Orange).
   if (hitOn > .005) {
     ink(g, 'HBM Lookup', col3X+84, 214, 22, hitOn, P.cyan);
     uniqLabels.forEach((lbl, j) => {
@@ -224,11 +231,11 @@ export const planner:Draw = (g, b) => {
       const hit = isHit[j];
       const boxW = 168;
       if (hit) {
-        matte(g, [col3X, y-th/2, boxW, th], P.cyan, hitOn, {fillAlpha:.84, main:true});
+        grad(g, [col3X, y-th/2, boxW, th], P.blue, P.lightCyan, hitOn, {fillAlpha:.90, line:P.white, st:1, main:true});
         ink(g, `${lbl}  HBM Hit`, col3X+boxW/2, y, 20, hitOn, P.bg, 'center', 'anchor', 700);
         check(g, col3X+boxW+24, y, 13, P.green, hitOn);
       } else {
-        matte(g, [col3X, y-th/2, boxW, th], P.orange, hitOn, {fillAlpha:.84, main:true});
+        grad(g, [col3X, y-th/2, boxW, th], P.gold, P.orange, hitOn, {fillAlpha:.90, line:P.white, st:1, main:true});
         ink(g, `${lbl}  SSD Miss`, col3X+boxW/2, y, 20, hitOn, P.bg, 'center', 'anchor', 700);
 
         // Route misses cleanly to Protected 4 KiB HBM Slots!
@@ -236,6 +243,13 @@ export const planner:Draw = (g, b) => {
           const p = hPath([col3X+boxW+6, y], [col4X-8, y], 20);
           g.path(trace(p, resOn), P.gold, 2.2, resOn);
           stream(g, f, at(b, 'reserve')+j*16, p, 56, 2, P.gold, resOn, 4.8);
+          // 1 restrained focal hero bead on the primary miss route (j === 2).
+          if (j === 2 && resOn > .2) {
+            const u = cycle(Math.max(0, f-at(b, 'reserve')), 56);
+            const env = clamp(u/.08)*clamp((1-u)/.08)*resOn;
+            const [hx, hy] = along(p, u);
+            heroDot(g, hx, hy, 6.5, P.gold, env, {core:P.white, glow:6});
+          }
         }
       }
     });
@@ -247,7 +261,7 @@ export const planner:Draw = (g, b) => {
     ink(g, 'Protected HBM Slots', col4X+slotW/2, 424, 22, resOn, P.gold, 'center', 'anchor', 700);
     [2, 3].forEach((j, k) => {
       const y = uniqY[j];
-      matte(g, [col4X, y-slotH/2, slotW, slotH], P.green, resOn, {fillAlpha:.82, main:true});
+      grad(g, [col4X, y-slotH/2, slotW, slotH], P.cyan, P.green, resOn, {fillAlpha:.90, line:P.white, st:1, main:true});
       surround(g, [col4X-5, y-slotH/2-5, slotW+10, slotH+10], P.gold, Math.max(resOn*.4, pageOn), {st:1.5});
       ink(g, `${uniqLabels[j]}  4 KiB Page`, col4X+slotW/2, y, 22, resOn, P.bg, 'center', 'anchor', 700);
       if (k === 1 && pageOn > .005) {
@@ -261,19 +275,19 @@ export const planner:Draw = (g, b) => {
   g.line([240, 706, 1680, 706], P.axis, 1, .28*Math.max(warmOn, lateOn));
   if (warmOn > .005) {
     const wx = 260, wy = 768;
-    matte(g, [wx, wy-22, 168, 44], P.purple, warmOn, {fillAlpha:.80, main:true});
-    ink(g, 'Prefill', wx+84, wy, 20, warmOn, P.white);
+    grad(g, [wx, wy-22, 168, 44], P.purple, P.magenta, warmOn, {fillAlpha:.88, line:P.white, st:1, main:true});
+    ink(g, 'Prefill', wx+84, wy, 20, warmOn, P.white, 'center', 'anchor', 700);
     g.line([wx+176, wy, wx+276, wy], P.cyan, 2.2, warmOn, true);
-    matte(g, [wx+284, wy-22, 210, 44], P.blue, warmOn, {fillAlpha:.80, main:true});
-    ink(g, 'Warm Decode Cache', wx+389, wy, 20, warmOn, P.white);
+    grad(g, [wx+284, wy-22, 210, 44], P.blue, P.lightCyan, warmOn, {fillAlpha:.88, line:P.white, st:1, main:true});
+    ink(g, 'Warm Decode Cache', wx+389, wy, 20, warmOn, P.bg, 'center', 'anchor', 700);
     ink(g, '预填充预热解码缓存', wx+245, wy+46, 20, warmOn*.85, P.gloss);
   }
   if (lateOn > .005) {
     const lx = 1020, ly = 768;
-    matte(g, [lx, ly-22, 186, 44], P.orange, lateOn, {fillAlpha:.80, main:true});
-    ink(g, 'Late SSD Read', lx+93, ly, 20, lateOn, P.bg);
+    grad(g, [lx, ly-22, 186, 44], P.gold, P.orange, lateOn, {fillAlpha:.88, line:P.white, st:1, main:true});
+    ink(g, 'Late SSD Read', lx+93, ly, 20, lateOn, P.bg, 'center', 'anchor', 700);
     g.line([lx+194, ly, lx+294, ly], P.gold, 2.2, waitOn, true);
-    matte(g, [lx+302, ly-22, 236, 44], P.green, Math.max(lateOn*.4, waitOn), {fillAlpha:.84, main:true});
+    grad(g, [lx+302, ly-22, 236, 44], P.cyan, P.green, Math.max(lateOn*.4, waitOn), {fillAlpha:.90, line:P.white, st:1, main:true});
     ink(g, 'Safe Wait (Exact)', lx+420, ly, 20, Math.max(lateOn*.4, waitOn), P.bg, 'center', 'anchor', 700);
     check(g, lx+562, ly, 15, P.green, exactOn);
     ink(g, '只等不改选块  数学无损', lx+278, ly+46, 20, Math.max(waitOn*.6, exactOn), P.green);
@@ -307,6 +321,18 @@ export const asyncIO:Draw = (g, b) => {
   const X0 = 360, X1 = 1710;
   const ys = [232, 376, 520, 664];
   const BH = 64;
+  const subX = X0+452, subW = 104;
+  const compX = X0+998, compW = 116;
+
+  // Delicate translucent two-tone overlap ribbon behind tracks showing SSD I/O hidden under Layer n-1.
+  if (readOn > .05 && modOn > .05) {
+    const ioX = subX+subW-10;
+    const ioW = compX-ioX+10;
+    const growW = ioW*readOn;
+    g.zoomRibbon([ioX, ioX+growW, ys[0]+BH/2+2], [ioX, ioX+growW, ys[3]-BH/2-2], P.cyan,
+      {fill2:P.green, line:P.green, st:1, a:.55*modOn*readOn, fillAlpha:.08, t:1, main:false});
+  }
+
   const labels = [
     {en:'Main Stream', zh:'主计算流', c:P.lightCyan},
     {en:'Indexer Stream', zh:'索引流', c:P.purple},
@@ -325,26 +351,26 @@ export const asyncIO:Draw = (g, b) => {
 
   // Track 1: Main Stream (Attn n-2, MoE n-2, Attn n-1, MoE n-1, Attn n).
   const mainBlocks = [
-    {x:X0+16, w:210, label:'Attn', sub:'n-2', c:P.lightCyan},
-    {x:X0+236, w:210, label:'MoE', sub:'n-2', c:P.purple},
-    {x:X0+462, w:270, label:'Attn', sub:'n-1', c:P.lightCyan},
-    {x:X0+742, w:270, label:'MoE', sub:'n-1', c:P.purple},
-    {x:X0+1124, w:210, label:'Attn', sub:'n', c:P.lightCyan},
+    {x:X0+16, w:210, label:'Attn', sub:'n-2', c1:P.blue, c2:P.lightCyan, darkInk:true},
+    {x:X0+236, w:210, label:'MoE', sub:'n-2', c1:P.purple, c2:P.magenta, darkInk:false},
+    {x:X0+462, w:270, label:'Attn', sub:'n-1', c1:P.blue, c2:P.lightCyan, darkInk:true},
+    {x:X0+742, w:270, label:'MoE', sub:'n-1', c1:P.purple, c2:P.magenta, darkInk:false},
+    {x:X0+1124, w:210, label:'Attn', sub:'n', c1:P.cyan, c2:P.green, darkInk:true},
   ];
   mainBlocks.forEach((mb, idx) => {
     const isTarget = idx === 4;
     const isMid = idx === 2 || idx === 3;
     const boost = isTarget ? Math.max(.55, attnOn) : isMid ? Math.max(.65, modOn) : .85;
     const a = trackA*boost;
-    matte(g, [mb.x, ys[0]-BH/2, mb.w, BH], mb.c, a, {fillAlpha:.84, main:true});
-    ink(g, mb.label, mb.x+mb.w/2-24, ys[0], 22, a, mb.c === P.lightCyan ? P.bg : P.white, 'right', 'anchor', 700);
-    tex(g, mb.sub, mb.x+mb.w/2-14, ys[0], 22, {a, color:mb.c === P.lightCyan ? P.bg : P.white, align:'left'});
+    grad(g, [mb.x, ys[0]-BH/2, mb.w, BH], mb.c1, mb.c2, a, {fillAlpha:.90, line:P.white, st:1, main:true});
+    ink(g, mb.label, mb.x+mb.w/2-24, ys[0], 22, a, mb.darkInk ? P.bg : P.white, 'right', 'anchor', 700);
+    tex(g, mb.sub, mb.x+mb.w/2-14, ys[0], 22, {a, color:mb.darkInk ? P.bg : P.white, align:'left'});
   });
 
   // Track 2: Indexer Stream (Idx n completes at end of Layer n-2).
   const idxX = X0+240, idxW = 206;
   const aIdx = Math.max(trackA*.5, idxOn);
-  matte(g, [idxX, ys[1]-BH/2, idxW, BH], P.purple, aIdx, {fillAlpha:.86, main:true});
+  grad(g, [idxX, ys[1]-BH/2, idxW, BH], P.purple, P.magenta, aIdx, {fillAlpha:.90, line:P.white, st:1, main:true});
   ink(g, 'Idx', idxX+idxW/2-14, ys[1], 22, aIdx, P.white, 'right', 'anchor', 700);
   tex(g, 'n', idxX+idxW/2-4, ys[1], 24, {a:aIdx, color:P.gold, align:'left'});
 
@@ -353,10 +379,8 @@ export const asyncIO:Draw = (g, b) => {
   const splitFadeOut = clamp(1-(f-splitF)/18);
   const splitFadeIn = ease((f-(splitF+28))/24);
   const oldPollA = Math.max(cpuOn*.6, pollOn)*splitFadeOut;
-  const subX = X0+452, subW = 104;
-  const compX = X0+998, compW = 116;
   if (oldPollA > .005) {
-    matte(g, [subX, ys[2]-BH/2, compX+compW-subX, BH], P.coral, oldPollA, {fillAlpha:.38, line:P.coral, st:1.8, main:true});
+    grad(g, [subX, ys[2]-BH/2, compX+compW-subX, BH], P.coral, P.orange, oldPollA, {fillAlpha:.34, line:P.coral, st:1.5, main:true});
     ink(g, 'Resident Polling Kernel (常驻轮询占算力)', (subX+compX+compW)/2, ys[2], 22, oldPollA, P.coral);
     cross(g, X0+220, ys[2], 14, P.coral, cpuOn*splitFadeOut);
     ink(g, 'CPU Polling', X0+250, ys[2], 20, cpuOn*splitFadeOut, P.coral, 'left');
@@ -368,7 +392,7 @@ export const asyncIO:Draw = (g, b) => {
     const aComp = Math.max(splitFadeIn*.5, compOn);
 
     // Brief Submit kernel right after Idx n!
-    matte(g, [subX, ys[2]-BH/2, subW, BH], P.gold, aSub, {fillAlpha:.90, main:true});
+    grad(g, [subX, ys[2]-BH/2, subW, BH], P.gold, P.orange, aSub, {fillAlpha:.94, line:P.white, st:1, main:true});
     if (subOn > .05) {
       surround(g, [subX-4, ys[2]-BH/2-4, subW+8, BH+8], P.gold, subOn*(1-compOn*.65), {st:1.5});
     }
@@ -388,7 +412,7 @@ export const asyncIO:Draw = (g, b) => {
       Math.max(exitOn*.7, zeroOn), P.gloss);
 
     // Brief Complete kernel right before Attn n!
-    matte(g, [compX, ys[2]-BH/2, compW, BH], P.green, aComp, {fillAlpha:.90, main:true});
+    grad(g, [compX, ys[2]-BH/2, compW, BH], P.cyan, P.green, aComp, {fillAlpha:.94, line:P.white, st:1, main:true});
     if (compOn > .05) {
       surround(g, [compX-4, ys[2]-BH/2-4, compW+8, BH+8], P.gold, compOn, {st:1.5});
     }
@@ -406,18 +430,22 @@ export const asyncIO:Draw = (g, b) => {
     const ioX = subX+subW-10;
     const ioW = compX-ioX+10;
     const growW = ioW*readOn;
-    matte(g, [ioX, ys[3]-BH/2, growW, BH], P.green, readOn, {fillAlpha:.80, main:true});
+    grad(g, [ioX, ys[3]-BH/2, growW, BH], P.blue, P.green, readOn, {fillAlpha:.90, line:P.white, st:1, main:true});
     ink(g, 'Async SSD Read (Local / Remote KV)', ioX+growW/2, ys[3], 22, clamp((readOn-.35)/.4), P.bg, 'center', 'anchor', 700);
 
     // Vertical handoff arrows: Submit -> Async SSD Read, Async SSD Read -> Complete.
     g.line([subX+subW/2, ys[2]+BH/2+4, ioX+18, ys[3]-BH/2-4], P.gold, 2, readOn, true);
     g.line([ioX+ioW-18, ys[3]-BH/2-4, compX+compW/2, ys[2]+BH/2+4], P.green, 2, compOn, true);
 
-    // Crisp matte data beads gliding smoothly across the Async SSD I/O lane!
+    // Crisp data beads + 1 focal hero bead gliding smoothly across the Async SSD I/O lane!
     if (readOn > .5) {
       const ioPath:XY[] = [[ioX+16, ys[3]+BH/2+14], [ioX+ioW-16, ys[3]+BH/2+14]];
       g.path(ioPath, P.green, 1.5, .45*readOn);
       stream(g, f, at(b, 'read')+20, ioPath, 64, 3, P.green, readOn, 4.8);
+      const u = cycle(Math.max(0, f-(at(b, 'read')+20)), 64);
+      const env = clamp(u/.08)*clamp((1-u)/.08)*readOn;
+      const [hx, hy] = along(ioPath, u);
+      heroDot(g, hx, hy, 6.5, P.gold, env, {core:P.white, glow:6});
     }
 
     // Quiet bottom brace summarizing hidden latency under Layer n-1 compute.

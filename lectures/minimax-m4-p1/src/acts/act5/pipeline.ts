@@ -1,10 +1,10 @@
-// Act 5.1–5.3 · Pure 3B1B Matte Vector Implementation:
+// Act 5.1–5.3 · Refined 3B1B Cinema Implementation:
 // s01: Fig 7a Decoupled ViT & Interleaved Combined-1F1B (PP=4, VPP=2, 8 micro-batches)
 // s02: Selective Recomputation vs Activation Offloading (PCIe/RDMA contention & immediate free)
 // s03: Fig 7b UltraEP Async Replica Weights & DMA Copy-Engine Gradient Reduction
 import {
-  Clock, Stage, P, at, braceH, cell, cite, clamp, col, dimTo, ease,
-  hGrid, hPath, ink, matte, mix, on, rail, streamDots, surround, swapIn, swapOut, tex, type XY,
+  Clock, Stage, P, G, at, bezPts, braceH, cell, cite, clamp, col, dimTo, ease, gradBlock,
+  hGrid, hPath, ink, mix, on, rail, streamDots, surround, swapIn, swapOut, tex, type GradPair, type XY,
 } from './kit';
 
 // ── s01 · decoupled_vit_combined_1f1b_fig7a ──────────────────────────────────
@@ -72,7 +72,7 @@ export function schedule(g:Stage, b:Clock) {
     const sweep = ease((f - at(b, 'vision') - r*4)/30);
     const w = mix(VW*.35, VW, Math.max(sweep, repA*.35));
     const al = Math.max(intro*.28, repA)*aVit;
-    matte(g, [VX, y, w, RH], P.green, al, {fillAlpha:.84});
+    gradBlock(g, [VX, y, w, RH], P.blue, P.green, al, {fillAlpha:.92});
     // Label top representative rank cleanly (zero visual clutter across identical replicas)
     if (r === 0 && w > 110) {
       ink(g, 'ViT fwd', VX+w/2, y+RH/2, 22, al*clamp((w-100)/40), P.bg, 'center', 'anchor', 700);
@@ -93,7 +93,7 @@ export function schedule(g:Stage, b:Clock) {
 
   // ── Zone 2: LLM Interleaved Combined-1F1B (x = 430..1266) ────────────────
   const LX = 430, CW = 56, GAP = 4, STEP = CW+GAP; // 14 slots => 836px -> x=1266
-  // Authentic PP=4, VPP=2 staggered pattern: warmup F (coral), steady F&B (split coral/cyan), cooldown B (cyan)
+  // Authentic PP=4, VPP=2 staggered pattern: warmup F (coral->orange), steady F&B (split), cooldown B (blue->lightCyan)
   for (let r = 0; r < 4; r++) {
     const y = rankY(r);
     const warmStart = r;
@@ -106,20 +106,20 @@ export function schedule(g:Stage, b:Clock) {
       const bx = LX + s*STEP;
       const al = slotA*aLlm;
       if (s >= warmStart && s < warmStart+warmLen) {
-        matte(g, [bx, y, CW, RH], P.coral, al, {fillAlpha:.84});
+        gradBlock(g, [bx, y, CW, RH], P.coral, P.orange, al, {fillAlpha:.92});
         // Iconic representative warmup F label on Rank 0 first slot only
-        if (r === 0 && s === 0) ink(g, 'F', bx+CW/2, y+RH/2, 22, al, P.white, 'center', 'anchor', 700);
+        if (r === 0 && s === 0) ink(g, 'F', bx+CW/2, y+RH/2, 22, al, P.bg, 'center', 'anchor', 700);
       } else if (s >= warmStart+warmLen && s < warmStart+warmLen+steadyLen) {
         const hh = RH/2;
-        matte(g, [bx, y, CW, hh], P.coral, al, {fillAlpha:.86});
-        matte(g, [bx, y+hh, CW, hh], P.cyan, al, {fillAlpha:.86});
+        gradBlock(g, [bx, y, CW, hh], P.coral, P.orange, al, {fillAlpha:.92});
+        gradBlock(g, [bx, y+hh, CW, hh], P.blue, P.lightCyan, al, {fillAlpha:.92});
         // Iconic representative merged F&B label on spotlighted brick (Rank 0, slot 5)
         if (r === 0 && s === 5) {
-          ink(g, 'F', bx+CW/2, y+hh/2, 20, al, P.white, 'center', 'anchor', 700);
+          ink(g, 'F', bx+CW/2, y+hh/2, 20, al, P.bg, 'center', 'anchor', 700);
           ink(g, 'B', bx+CW/2, y+hh+hh/2, 20, al, P.bg, 'center', 'anchor', 700);
         }
       } else if (s >= warmStart+warmLen+steadyLen && s < warmStart+warmLen+steadyLen+coolLen) {
-        matte(g, [bx, y, CW, RH], P.cyan, al, {fillAlpha:.84});
+        gradBlock(g, [bx, y, CW, RH], P.blue, P.lightCyan, al, {fillAlpha:.92});
         // Iconic representative cooldown B label on Rank 0 & Rank 3 tail
         if (r === 0 && s === 10) ink(g, 'B', bx+CW/2, y+RH/2, 22, al, P.bg, 'center', 'anchor', 700);
       }
@@ -140,25 +140,25 @@ export function schedule(g:Stage, b:Clock) {
     const y = rankY(r);
     const al = recA*aTail;
     if (al <= .004) continue;
-    // Upper half: ViT Recompute + Backward (matte green)
+    // Upper half: ViT Recompute + Backward (luminous blue -> green)
     const uh = 35;
-    matte(g, [TX, y, TW, uh], P.green, al, {fillAlpha:.85});
+    gradBlock(g, [TX, y, TW, uh], P.blue, P.green, al, {fillAlpha:.92});
     if (r === 0) {
       ink(g, 'ViT Recomp', TX+TW/2, y+uh/2, 20, al*bwdOut, P.bg, 'center', 'anchor', 700);
       ink(g, 'ViT Recomp + Bwd', TX+TW/2, y+uh/2, 20, al*bwdIn, P.bg, 'center', 'anchor', 700);
     }
 
-    // Lower half: Concurrent LLM DP All-Gather (gold) + Grad-Reduce (purple)
+    // Lower half: Concurrent LLM DP All-Gather (gold -> orange) + Grad-Reduce (purple -> magenta)
     const lh = 35, ly = y+uh+4;
     const gA = gatA*aTail;
     const rA = redA*aTail;
     if (gA > .004) {
-      matte(g, [TX, ly, 138, lh], P.gold, gA, {fillAlpha:.86});
+      gradBlock(g, [TX, ly, 138, lh], P.gold, P.orange, gA, {fillAlpha:.92});
       if (r === 0) ink(g, 'All-Gather', TX+69, ly+lh/2, 20, gA, P.bg, 'center', 'anchor', 700);
     }
     if (rA > .004) {
-      matte(g, [TX+144, ly, 146, lh], P.purple, rA, {fillAlpha:.86});
-      if (r === 0) ink(g, 'Grad-Reduce', TX+144+73, ly+lh/2, 20, rA, P.white, 'center', 'anchor', 700);
+      gradBlock(g, [TX+144, ly, 146, lh], P.purple, P.magenta, rA, {fillAlpha:.92});
+      if (r === 0) ink(g, 'Grad-Reduce', TX+144+73, ly+lh/2, 20, rA, P.bg, 'center', 'anchor', 700);
     }
 
     // Optimizer step at far right (crisp hollow cell on pure black)
@@ -247,13 +247,13 @@ export function memory(g:Stage, b:Clock) {
   g.line([340, 455, 765, 455], P.axis, 2.5, aL*Math.max(.3, rdmaA), false, true);
   g.line([765, 455, 765, 595], P.coral, 2.5, aL*rdmaA, true, true);
 
-  // Travelling matte dots: offload stream vs RDMA MoE dispatch/combine stream
+  // Travelling dots: offload stream vs RDMA MoE dispatch/combine stream (restrained focal glow = 5 on contention)
   if (pcieA > .05) {
-    streamDots(g, f, at(b, 'pcie'), pOffload, 52, 3, P.lightCyan, aL*pcieA, 5.5);
+    streamDots(g, f, at(b, 'pcie'), pOffload, 52, 3, P.lightCyan, aL*pcieA, 5.5, 5*fightA);
   }
   if (rdmaA > .05) {
     const rdmaLine:XY[] = [[340, 595], [340, 455], [765, 455], [765, 595]];
-    streamDots(g, f, at(b, 'rdma'), rdmaLine, 48, 4, P.coral, aL*rdmaA, 5.5);
+    streamDots(g, f, at(b, 'rdma'), rdmaLine, 48, 4, P.coral, aL*rdmaA, 5.5, 5*fightA);
     ink(g, 'MoE Dispatch / Combine', 710, 420, 21, aL*rdmaA, P.coral);
   }
 
@@ -268,11 +268,11 @@ export function memory(g:Stage, b:Clock) {
     ink(g, '带宽争抢', 525, 365, 23, aL*fightA, P.coral);
   }
   if (bwA > .01) {
-    // Simple matte utilization choke bar beneath left diagram
+    // Luminous adjacent-hue utilization choke bar beneath left diagram
     const bx = 235, by = 735, bw = 635, bh = 28;
     cell(g, [bx, by, bw, bh], aL*bwA, {line:P.axis, st:1.2});
-    matte(g, [bx, by, bw*.52, bh], P.lightCyan, aL*bwA, {fillAlpha:.82});
-    matte(g, [bx+bw*.52, by, bw*.48, bh], P.coral, aL*bwA, {fillAlpha:.82});
+    gradBlock(g, [bx, by, bw*.52, bh], P.blue, P.lightCyan, aL*bwA, {fillAlpha:.90});
+    gradBlock(g, [bx+bw*.52, by, bw*.48, bh], P.coral, P.orange, aL*bwA, {fillAlpha:.90});
     ink(g, 'Shared Interconnect + HBM BW', bx+bw/2, by+52, 21, aL*bwA, P.gloss);
   }
 
@@ -308,7 +308,7 @@ export function memory(g:Stage, b:Clock) {
   const curveDraw = Math.max(recA, peakA);
   if (curveDraw > .01) {
     const polyPts:XY[] = [[GX0, GY1], ...curvePts, [GX1, GY1]];
-    g.poly(polyPts, {fill:P.green, st:0, a:aR*curveDraw, fillAlpha:.22, main:true});
+    g.poly(polyPts, {fill:P.green, fill2:P.blue, st:0, a:aR*curveDraw, fillAlpha:.24, main:true});
     g.path(curvePts, P.green, 2.8, aR*curveDraw, true);
   }
 
@@ -323,22 +323,22 @@ export function memory(g:Stage, b:Clock) {
   }
 
   // 4 Immediate-Free Tensor Lifetime Bars below the curve (y = 525..785)
-  const tensors:readonly [string, number, string][] = [
-    ['MoE Activations', moeA, P.cyan],
-    ['FC1 Outputs', fc1A, P.blue],
-    ['EP Comm Buffers', epA, P.lightCyan],
-    ['Permutation Grads', permA, P.green],
+  const tensors:readonly [string, number, GradPair][] = [
+    ['MoE Activations', moeA, G.blueCyan],
+    ['FC1 Outputs', fc1A, G.cyanGreen],
+    ['EP Comm Buffers', epA, G.blueCyan],
+    ['Permutation Grads', permA, G.blueGreen],
   ];
   const BX0 = 1295, BMAX = 445, BH = 36, BGAP = 62;
   if (relA > .01) {
     ink(g, '用毕即释', GX0, 504, 23, aR*relA, P.white, 'left');
-    tensors.forEach(([label, tA, colFill], i) => {
+    tensors.forEach(([label, tA, [c1, c2]], i) => {
       const y = 532 + i*BGAP;
       const al = aR*relA*dimTo(tA, .28);
       ink(g, label, BX0-18, y+BH/2, 21, al, P.gloss, 'right');
       cell(g, [BX0, y, BMAX, BH], al*.42, {line:P.axis, st:1, dashed:true});
       const liveW = mix(BMAX, BMAX*(.32 + .05*i), tA*Math.max(.55, lastA));
-      matte(g, [BX0, y, liveW, BH], colFill, al, {fillAlpha:.84});
+      gradBlock(g, [BX0, y, liveW, BH], c1, c2, al, {fillAlpha:.90});
       if (tA > .2) {
         const rx = BX0+liveW;
         g.line([rx, y-6, rx, y+BH+6], P.gold, 2, al*tA);
@@ -398,16 +398,16 @@ export function ultra(g:Stage, b:Clock) {
 
   // ── Track 1: 6 Combined F&B Compute Blocks (MB6 Fwd + MB1 Bwd) ───────────
   const BW = 232, GAP = 12, BSTEP = BW+GAP;
-  const compBlocks:readonly [string, string, string, string][] = [
-    ['Attn Fwd', 'MB 6', P.blue, P.white],
-    ['MLP Bwd', 'MB 1', P.cyan, P.bg],
-    ['MLP Wgrad', 'MB 1', P.lightCyan, P.bg],
-    ['MLP Fwd', 'Expert GEMM', P.coral, P.white],
-    ['Attn Bwd', 'MB 1', P.blue, P.white],
-    ['Attn Wgrad', 'MB 1', P.lightCyan, P.bg],
+  const compBlocks:readonly [string, string, GradPair][] = [
+    ['Attn Fwd', 'MB 6', G.blueCyan],
+    ['MLP Bwd', 'MB 1', G.cyanGreen],
+    ['MLP Wgrad', 'MB 1', G.blueCyan],
+    ['MLP Fwd', 'Expert GEMM', G.coralOrange],
+    ['Attn Bwd', 'MB 1', G.blueCyan],
+    ['Attn Wgrad', 'MB 1', G.blueGreen],
   ];
   const compBaseA = dimTo(1 - resA*.72, .26);
-  compBlocks.forEach(([title, sub, fill, fg], i) => {
+  compBlocks.forEach(([title, sub, [c1, c2]], i) => {
     const bx = X0 + i*BSTEP;
     const isGemm = i === 3;
     const isAttnFwd = i === 0;
@@ -417,9 +417,9 @@ export function ultra(g:Stage, b:Clock) {
       : isAttnBwd ? Math.max(compBaseA, dmaA)
       : compBaseA;
     const al = intro*clamp((f - i*8)/26)*spot;
-    matte(g, [bx, Y1, BW, H1], fill, al, {fillAlpha:.86});
-    ink(g, title, bx+BW/2, Y1+29, 23, al, fg, 'center', 'anchor', 700);
-    ink(g, sub, bx+BW/2, Y1+60, 20, al*.88, fg);
+    gradBlock(g, [bx, Y1, BW, H1], c1, c2, al, {fillAlpha:.92});
+    ink(g, title, bx+BW/2, Y1+29, 23, al, P.bg, 'center', 'anchor', 700);
+    ink(g, sub, bx+BW/2, Y1+60, 20, al*.88, P.bg, 'center', 'anchor', 700);
   });
 
   // Spotlight 1.5px gold SurroundingRectangle around Expert GEMM on release/acquire
@@ -445,10 +445,10 @@ export function ultra(g:Stage, b:Clock) {
   if (repA > .01 && deepOut > .01) {
     const ra = repA*deepOut;
     const ex = X0 + 40, ey = Y3+12;
-    matte(g, [ex, ey, 165, 56], P.purple, ra, {fillAlpha:.84});
-    ink(g, 'Hot Expert', ex+82, ey+28, 21, ra, P.white, 'center', 'anchor', 700);
+    gradBlock(g, [ex, ey, 165, 56], P.purple, P.magenta, ra, {fillAlpha:.92});
+    ink(g, 'Hot Expert', ex+82, ey+28, 21, ra, P.bg, 'center', 'anchor', 700);
     g.bezier([ex+165, ey+28], [ex+245, ey+8], [ex+245, ey+48], [ex+320, ey+28], P.gold, {st:2, a:ra, arrow:true});
-    matte(g, [ex+325, ey, 165, 56], P.gold, ra, {fillAlpha:.86});
+    gradBlock(g, [ex+325, ey, 165, 56], P.gold, P.orange, ra, {fillAlpha:.92});
     ink(g, 'Replica', ex+325+82, ey+28, 21, ra, P.bg, 'center', 'anchor', 700);
   }
 
@@ -458,23 +458,23 @@ export function ultra(g:Stage, b:Clock) {
     const c1x = X0 + 30, c1w = 340;
     const c2x = X0 + 2*BSTEP + 70, c2w = 340;
     const c3x = X0 + 4*BSTEP + 20, c3w = 330;
-    matte(g, [c1x, Y2, c1w, H2], P.purple, deepA*dSpot, {fillAlpha:.80});
-    ink(g, 'DeepEP Dispatch / Combine', c1x+c1w/2, Y2+H2/2, 20, deepA*dSpot, P.white);
-    matte(g, [c2x, Y2, c2w, H2], P.magenta, deepA*dSpot, {fillAlpha:.80});
-    ink(g, 'DeepEP Dispatch', c2x+c2w/2, Y2+H2/2, 20, deepA*dSpot, P.white);
-    matte(g, [c3x, Y2, c3w, H2], P.purple, deepA*dSpot, {fillAlpha:.80});
-    ink(g, 'DeepEP Combine', c3x+c3w/2, Y2+H2/2, 20, deepA*dSpot, P.white);
+    gradBlock(g, [c1x, Y2, c1w, H2], P.purple, P.magenta, deepA*dSpot, {fillAlpha:.90});
+    ink(g, 'DeepEP Dispatch / Combine', c1x+c1w/2, Y2+H2/2, 20, deepA*dSpot, P.bg, 'center', 'anchor', 700);
+    gradBlock(g, [c2x, Y2, c2w, H2], P.magenta, P.purple, deepA*dSpot, {fillAlpha:.90});
+    ink(g, 'DeepEP Dispatch', c2x+c2w/2, Y2+H2/2, 20, deepA*dSpot, P.bg, 'center', 'anchor', 700);
+    gradBlock(g, [c3x, Y2, c3w, H2], P.purple, P.magenta, deepA*dSpot, {fillAlpha:.90});
+    ink(g, 'DeepEP Combine', c3x+c3w/2, Y2+H2/2, 20, deepA*dSpot, P.bg, 'center', 'anchor', 700);
   }
 
   // ── Track 3 (Restructured): Async Replica Weights + DMA Bulk-Copy Reduce ─
   if (wgtA > .01) {
     const wSpot = dimTo(wgtA*(1-chkA*.55) + chkA*.30, .36);
     const wx = X0, ww = BW;
-    matte(g, [wx, Y3, ww, H3], P.gold, wgtA*wSpot, {fillAlpha:.88});
+    gradBlock(g, [wx, Y3, ww, H3], P.gold, P.orange, wgtA*wSpot, {fillAlpha:.94});
     ink(g, 'Replica Weights', wx+ww/2, Y3+27, 21, wgtA*wSpot, P.bg, 'center', 'anchor', 700);
-    ink(g, '异步权重', wx+ww/2, Y3+57, 20, wgtA*wSpot, P.bg);
+    ink(g, '异步权重', wx+ww/2, Y3+57, 20, wgtA*wSpot, P.bg, 'center', 'anchor', 700);
 
-    // Per-peer release/acquire curve from end of Replica Weights to start of Expert GEMM
+    // Per-peer release/acquire curve from end of Replica Weights to start of Expert GEMM + hero gold focal pulse!
     if (peerA > .01) {
       const p0:XY = [wx+ww, Y3+H3/2];
       const p1:XY = [X0+3*BSTEP, Y1+H1];
@@ -483,9 +483,9 @@ export function ultra(g:Stage, b:Clock) {
       g.bezier(p0, c1, c2, p1, P.gold, {st:2.4, a:peerA*wSpot, t:peerA, arrow:true});
       const mid:XY = [801, 521];
       g.poly([[mid[0], mid[1]-9], [mid[0]+9, mid[1]], [mid[0], mid[1]+9], [mid[0]-9, mid[1]]],
-        {fill:P.gold, line:P.white, st:1.2, a:peerA*wSpot, main:false});
+        {fill:P.gold, fill2:P.orange, line:P.white, st:1.2, a:peerA*wSpot, main:false});
       ink(g, 'Per-Peer Release / Acquire', mid[0]+18, mid[1]+16, 20, peerA*wSpot, P.gold, 'left');
-      streamDots(g, f, at(b, 'peer'), [p0, [mix(p0[0], p1[0], .35), mix(p0[1], p1[1], .2)], [mix(p0[0], p1[0], .72), mix(p0[1], p1[1], .55)], p1], 64, 2, P.gold, peerA*wSpot, 5);
+      streamDots(g, f, at(b, 'peer'), bezPts(p0, c1, c2, p1, 28), 64, 2, P.gold, peerA*wSpot, 6, 6.5);
     }
   }
 
@@ -498,7 +498,7 @@ export function ultra(g:Stage, b:Clock) {
     for (let k = 0; k < chunks; k++) {
       const ca = chkA*clamp((f - at(b, 'chunk') - k*7)/22);
       const cx = dx0 + k*(cw+6);
-      matte(g, [cx, Y3, cw, H3], P.green, ca, {fillAlpha:.86});
+      gradBlock(g, [cx, Y3, cw, H3], P.blue, P.green, ca, {fillAlpha:.92});
       ink(g, `C${k+1}`, cx+cw/2, Y3+H3/2, 20, ca, P.bg, 'center', 'anchor', 700);
     }
     if (dmaA > .01) {

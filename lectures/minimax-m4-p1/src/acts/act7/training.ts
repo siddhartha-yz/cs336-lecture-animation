@@ -1,5 +1,7 @@
 // Act 7 · Scenes s08–s10 (§4 Pre-Training & §5 Mid-Training 24K -> 192K -> 1M SFT).
-// Pure 3Blue1Brown matte geometry on #000000 black. Zero neon, zero glass cards.
+// Refined 3B1B Cinema v3: 3D executable environment + luminous adjacent-hue gradients on #000000 black.
+// Strictly glow = 0 on all rect & text; restrained focal glow (5..6) only on hero dots/stars.
+import {drawAxes3D, drawGrid3D, makeCam3D, type Cam3D, type Vec3} from '../../cinema3d';
 import {
   P,
   at,
@@ -10,7 +12,8 @@ import {
   dimTo,
   gridH,
   ink,
-  matte,
+  lin,
+  lume,
   mix,
   mono,
   on,
@@ -22,6 +25,11 @@ import {
   type Scene,
   type XY,
 } from './kit';
+
+const proj = (cam: Cam3D, p: Vec3): XY => {
+  const q = cam.project(p);
+  return [q.x, q.y];
+};
 
 // ── s08: Pre-Training Blueprint (68 Layers, 384 Top-4 + 1 Shared, WSD 24K) ─
 export const pretraining: Scene = (g, b) => {
@@ -83,23 +91,36 @@ export const pretraining: Scene = (g, b) => {
   const towerA = clamp(0.35 * intro + 0.65 * pBack);
   const towerDim = dimTo(1 - pWsd * 0.3, 0.55);
 
-  // Bottom 4 Dense layers (2 matte cyan slabs, each = 2 layers)
+  // Bottom 4 Dense layers (2 luminous blue -> lightCyan slabs, each = 2 layers)
   for (let i = 0; i < 2; i++) {
     const ly = towerBot - (i + 1) * 26;
-    matte(g, [towerX, ly, towerW, 20], P.cyan, towerA * towerDim * clamp(0.4 + 0.6 * pDense), {fillAlpha: 0.88, st: 1.1});
+    lume(g, [towerX, ly, towerW, 20], P.blue, P.lightCyan, towerA * towerDim * clamp(0.4 + 0.6 * pDense), {
+      dir: 'x',
+      line: P.lightCyan,
+      st: 1.1,
+      fillAlpha: 0.9,
+    });
   }
-  // Upper 64 MoE layers (32 crisp matte gold slices, each = 2 layers)
+  // Upper 64 MoE layers (32 crisp luminous gold -> orange slices, each = 2 layers)
   const moeBaseY = towerBot - 60;
   for (let i = 0; i < 32; i++) {
     const ly = moeBaseY - (i + 1) * 14.8;
     const isHighlight = i === 18;
-    const sliceA = towerA * towerDim * clamp(0.3 + 0.7 * pMoe) * (isHighlight ? 1 : 0.76);
-    matte(g, [towerX, ly, towerW, 11.2], isHighlight ? P.yellow : P.gold, sliceA, {
-      fillAlpha: isHighlight ? 0.94 : 0.74,
-      line: isHighlight ? P.white : P.gold,
-      st: isHighlight ? 1.4 : 0.6,
-      main: i === 0 || i === 31,
-    });
+    const sliceA = towerA * towerDim * clamp(0.3 + 0.7 * pMoe) * (isHighlight ? 1 : 0.78);
+    lume(
+      g,
+      [towerX, ly, towerW, 11.2],
+      isHighlight ? P.yellow : P.gold,
+      isHighlight ? P.gold : P.orange,
+      sliceA,
+      {
+        dir: 'x',
+        line: isHighlight ? P.white : P.gold,
+        st: isHighlight ? 1.3 : 0.65,
+        fillAlpha: isHighlight ? 0.96 : 0.8,
+        main: i === 0 || i === 31,
+      },
+    );
   }
   // Vertical braces & labels for 4 Dense + 64 MoE
   braceV(g, towerX - 10, towerBot - 52, towerBot - 6, -1, P.cyan, towerA * pDense, 9);
@@ -108,7 +129,7 @@ export const pretraining: Scene = (g, b) => {
   ink(g, '64 MoE', towerX - 24, moeBaseY - 235, 21, towerA * pMoe, P.gold, 'right');
   ink(g, '全层 MSA2 稀疏注意力', towerX + towerW * 0.5, towerBot + 32, 20, towerA * pMsa * 0.95, P.lightCyan);
 
-  // 384-Expert 24x16 Matte Micro-Lattice right of highlighted MoE layer (x: 785..1125, y: 270..540)
+  // 384-Expert 24x16 Micro-Lattice right of highlighted MoE layer (x: 785..1125, y: 270..540)
   const gx0 = 795;
   const gy0 = 282;
   const cols = 24;
@@ -116,7 +137,7 @@ export const pretraining: Scene = (g, b) => {
   const dx = 13.5;
   const dy = 14.5;
   const expA = clamp(0.18 * intro + 0.82 * pExp) * towerDim;
-  const activeExperts = new Set([42, 137, 251, 338]); // Top-4 routed experts!
+  const activeExperts = new Set([42, 137, 251, 338]); // Top-4 routed experts
 
   // Clean connector from highlighted MoE layer (i=18) into the 384-expert lattice
   const hiY = moeBaseY - 19 * 14.8 + 5;
@@ -130,16 +151,21 @@ export const pretraining: Scene = (g, b) => {
       const py = gy0 + r * dy;
       const isTop4 = activeExperts.has(idx);
       const dotA = isTop4 ? expA * clamp(0.45 + 0.55 * pTop) : expA * mix(0.42, 0.22, pTop);
-      g.dot(px, py, isTop4 ? 4.8 : 2.6, isTop4 ? P.gold : P.blue, dotA, isTop4);
+      g.dot(px, py, isTop4 ? 4.8 : 2.6, isTop4 ? P.gold : P.blue, dotA, isTop4, isTop4 ? 5 * pTop : 0);
       if (isTop4 && pTop > 0.05) {
         g.dot(px, py, 2.0, P.white, expA * pTop);
       }
     }
   }
-  // + 1 Shared Expert matte cyan block directly underneath the 384-expert lattice
+  // + 1 Shared Expert luminous cyan -> green block directly underneath the 384-expert lattice
   const shY = gy0 + rows * dy + 34;
   if (pShared > 0.01) {
-    matte(g, [gx0, shY, 175, 44], P.cyan, expA * pShared, {fillAlpha: 0.85, st: 1.25});
+    lume(g, [gx0, shY, 175, 44], P.cyan, P.green, expA * pShared, {
+      dir: 'x',
+      line: P.white,
+      st: 1.15,
+      fillAlpha: 0.9,
+    });
     ink(g, '+ 1 Shared Expert', gx0 + 88, shY + 22, 20, expA * pShared, P.bg, 'center', 'anchor', 700);
     tex(g, 'f = 5{,}120', gx0 + 198, shY + 22, 23, {a: expA * pShared, color: P.white, align: 'left'});
   }
@@ -166,7 +192,7 @@ export const pretraining: Scene = (g, b) => {
   g.line([knee2X, yPeak, knee2X, wyBot], P.axis, 1.3, wsdA * pWsd * 0.55, false, false, true);
   tex(g, '2 \\times 10^{-5}', wx1 - 12, yPeak - 22, 24, {a: wsdA * pPeak, color: P.gold, align: 'right'});
 
-  // Main WSD trapezoid path
+  // Main WSD trapezoid path + smooth luminous cyan -> bg gradient area fill
   const wsdPts: XY[] = [
     [wx0, wyBot],
     [knee1X, yPeak],
@@ -174,10 +200,22 @@ export const pretraining: Scene = (g, b) => {
     [wx1 - 12, wyBot - 24],
   ];
   const wsdTr = trace(wsdPts, clamp(0.2 * intro + 0.8 * pWsd));
-  if (wsdTr.length >= 2) g.path(wsdTr, P.cyan, 3.2, wsdA, true);
+  if (wsdTr.length >= 2) {
+    const lastPt = wsdTr[wsdTr.length - 1];
+    g.poly([...wsdTr, [lastPt[0], wyBot], [wx0, wyBot]], {
+      fill: P.cyan,
+      fill2: P.bg,
+      a: wsdA * pWsd,
+      fillAlpha: 0.18,
+      main: false,
+    });
+    g.path(wsdTr, P.cyan, 3.2, wsdA, true);
+  }
   if (pWsd > 0.2) {
-    g.dot(knee1X, yPeak, 4.5, P.gold, wsdA * pWsd);
-    g.dot(knee2X, yPeak, 4.5, P.gold, wsdA * pWsd);
+    g.dot(knee1X, yPeak, 5.2, P.gold, wsdA * pWsd, false, 5 * pPeak);
+    g.dot(knee2X, yPeak, 5.2, P.gold, wsdA * pWsd, false, 5 * pPeak);
+    g.dot(knee1X, yPeak, 2.2, P.white, wsdA * pWsd);
+    g.dot(knee2X, yPeak, 2.2, P.white, wsdA * pWsd);
   }
   ink(g, 'Warmup', wx0 + 34, wyBot + 24, 18, wsdA * 0.78, P.gloss, 'center', 'source');
   ink(g, 'Stable', (knee1X + knee2X) * 0.5, wyBot + 24, 20, wsdA * 0.85, P.cyan);
@@ -211,8 +249,9 @@ export const pretraining: Scene = (g, b) => {
   }
 };
 
-// ── s09: Mid-Training Trajectory Refinement, 6 Verticals & 5 Reasoning Efforts ──
+// ── s09: Mid-Training Trajectory Refinement, 3D Env Space, 6 Verticals & 5 Efforts ──
 export const trajectories: Scene = (g, b) => {
+  const f = b.frame;
   const intro = b.intro(0.5);
   const pFilt = on(b, 'filter', 28);
   const pDedup = on(b, 'dedup', 28);
@@ -250,7 +289,7 @@ export const trajectories: Scene = (g, b) => {
     if (i < 3) g.line([gx + 105, 178, gates[i + 1][1] - 110, 178], P.axis, 1.4, vis * 0.7, true);
   }
 
-  // 10 crisp matte conversation turns T1..T10 (label anchors T1, T4, T7, T10 for spacious focus)
+  // 10 crisp luminous conversation turns T1..T10
   const tx0 = 205;
   const tw = 138;
   const tGap = 14;
@@ -258,52 +297,114 @@ export const trajectories: Scene = (g, b) => {
   const th = 68;
   for (let i = 0; i < 10; i++) {
     const x = tx0 + i * (tw + tGap);
-    const isRewrite = i === 3; // T4: weak segment rewritten -> crisp green
+    const isRewrite = i === 3; // T4: weak segment rewritten -> luminous cyan -> green
     const isMasked = i === 6; // T7: flawed turn -> loss masked (dimmed + diagonal slash)
     if (isRewrite) {
-      // Smooth dual-layer cross-fade coral -> green (zero ternary!)
-      matte(g, [x, ty, tw, th], P.coral, intro * stripDim * (1 - pRew), {fillAlpha: 0.78, st: 1.2});
-      matte(g, [x, ty, tw, th], P.green, intro * stripDim * pRew, {fillAlpha: 0.86, st: 1.3});
+      // Smooth dual-layer cross-fade coral->orange -> cyan->green (zero ternary!)
+      lume(g, [x, ty, tw, th], P.coral, P.orange, intro * stripDim * (1 - pRew), {
+        dir: 'x',
+        line: P.coral,
+        st: 1.15,
+        fillAlpha: 0.84,
+      });
+      lume(g, [x, ty, tw, th], P.cyan, P.green, intro * stripDim * pRew, {
+        dir: 'x',
+        line: P.white,
+        st: 1.2,
+        fillAlpha: 0.9,
+      });
       ink(g, 'T4', x + tw * 0.5, ty + 26, 20, intro * stripDim, P.white);
       ink(g, 'Rewrite', x + tw * 0.5, ty + 52, 18, intro * stripDim * pRew, P.bg, 'center', 'source', 700);
     } else if (isMasked) {
-      const mAlpha = intro * stripDim * mix(0.82, 0.24, pMask);
-      matte(g, [x, ty, tw, th], P.coral, mAlpha, {fillAlpha: 0.65, st: 1.15});
+      const mAlpha = intro * stripDim * mix(0.84, 0.24, pMask);
+      lume(g, [x, ty, tw, th], P.coral, P.orange, mAlpha, {
+        dir: 'x',
+        line: P.coral,
+        st: 1.1,
+        fillAlpha: 0.72,
+      });
       ink(g, 'T7', x + tw * 0.5, ty + 26, 20, intro * stripDim * mix(1, 0.45, pMask), P.white);
       if (pMask > 0.02) {
         g.line([x + 12, ty + th - 10, x + tw - 12, ty + 10], P.coral, 2.4, pMask * stripDim);
         ink(g, 'Loss = 0', x + tw * 0.5, ty + th + 24, 18, pMask * stripDim, P.coral, 'center', 'source');
       }
     } else {
-      matte(g, [x, ty, tw, th], P.cyan, intro * stripDim * 0.82, {fillAlpha: 0.72, st: 1.15});
+      lume(g, [x, ty, tw, th], P.blue, P.lightCyan, intro * stripDim * 0.86, {
+        dir: 'x',
+        line: P.lightCyan,
+        st: 1.1,
+        fillAlpha: 0.8,
+      });
       if (i === 0 || i === 9) {
         mono(g, `T${i + 1}`, x + tw * 0.5, ty + th * 0.5 + 1, 20, intro * stripDim, P.white);
       }
     }
   }
 
-  // ── Middle Apparatus: 3-Axis Environment Space -> 6 Verticals (y: 385..655) ──
+  // ── Middle Left: Restored 3D Perspective Executable Environment Space (x: 110..610, y: 385..685) ──
   const envA = clamp(0.18 * intro + 0.82 * pEnv);
-  const envOrigin: XY = [310, 566];
-  // 3 orthogonal/perspective matte axes (Task, File System, OS)
-  g.line([envOrigin[0], envOrigin[1], envOrigin[0], envOrigin[1] - 132], P.cyan, 2.4, envA * clamp(0.35 + 0.65 * pTask), true, true);
-  g.line([envOrigin[0], envOrigin[1], envOrigin[0] + 150, envOrigin[1]], P.green, 2.4, envA * clamp(0.35 + 0.65 * pFile), true, true);
-  g.line([envOrigin[0], envOrigin[1], envOrigin[0] - 96, envOrigin[1] + 66], P.gold, 2.4, envA * clamp(0.35 + 0.65 * pOs), true, true);
-  g.dot(envOrigin[0], envOrigin[1], 5, P.white, envA);
-
-  ink(g, 'Task', envOrigin[0], envOrigin[1] - 152, 21, envA * pTask, P.cyan);
-  ink(g, 'File System', envOrigin[0] + 162, envOrigin[1] + 2, 21, envA * pFile, P.green, 'left');
-  ink(g, 'OS', envOrigin[0] - 102, envOrigin[1] + 88, 20, envA * pOs, P.gold);
-
-  // 6 Verticals in clean open 3x2 matte tile grid (NO outer card!)
-  const verticals: Array<{name: string; zh: string; cue: string; color: string}> = [
-    {name: 'Coding', zh: '编程', cue: 'coding', color: P.cyan},
-    {name: 'Cowork', zh: '协作', cue: 'cowork', color: P.blue},
-    {name: 'CUA', zh: '电脑操作', cue: 'cua', color: P.green},
-    {name: 'Design', zh: '设计', cue: 'design', color: P.gold},
-    {name: 'RSI', zh: '递归自改进', cue: 'rsi', color: P.purple},
-    {name: 'Cyber', zh: '网络安全', cue: 'cyber', color: P.orange},
+  const verticals: Array<{name: string; zh: string; cue: string; c1: string; c2: string; line: string; p: Vec3}> = [
+    {name: 'Coding', zh: '编程', cue: 'coding', c1: P.blue, c2: P.lightCyan, line: P.lightCyan, p: [0.76, -0.4, 0.45]},
+    {name: 'Cowork', zh: '协作', cue: 'cowork', c1: P.blue, c2: P.cyan, line: P.cyan, p: [-0.36, 0.56, 0.48]},
+    {name: 'CUA', zh: '电脑操作', cue: 'cua', c1: P.blue, c2: P.green, line: P.green, p: [0.6, 0.65, 0.88]},
+    {name: 'Design', zh: '设计', cue: 'design', c1: P.gold, c2: P.orange, line: P.gold, p: [-0.6, -0.36, 0.74]},
+    {name: 'RSI', zh: '递归自改进', cue: 'rsi', c1: P.purple, c2: P.magenta, line: P.purple, p: [0.18, 0.1, 1.0]},
+    {name: 'Cyber', zh: '网络安全', cue: 'cyber', c1: P.coral, c2: P.orange, line: P.coral, p: [0.54, -0.68, 0.84]},
   ];
+
+  const yaw = mix(-0.7, -0.38, lin(f, at(b, 'env'), Math.max(1, b.row.frames - at(b, 'env'))));
+  const envCam = makeCam3D({
+    yaw,
+    pitch: 0.39,
+    dist: 6.3,
+    cx: 356,
+    cy: 562,
+    scale: 590,
+    target: [0, 0, 0.5],
+  });
+  // Crisp subtle perspective floor grid + 3 orthogonal 3D axes
+  drawGrid3D(g, envCam, {
+    xRange: [-1.0, 1.0],
+    yRange: [-1.0, 1.0],
+    stepX: 0.5,
+    stepY: 0.5,
+    color: P.blue,
+    borderColor: P.cyan,
+    a: 0.19 * envA,
+    borderAlpha: 0.56 * envA,
+    st: 1.1,
+  });
+  drawAxes3D(g, envCam, {
+    xRange: [-1.0, 1.18],
+    yRange: [-1.0, 1.18],
+    zRange: [0, 1.18],
+    origin: [-1.0, -1.0, 0],
+    ticks: 0,
+    color: P.white,
+    a: 0.84 * envA,
+    st: 2.0,
+    main: true,
+  });
+
+  // 6 Vertical 3D star pins rising from the perspective floor grid with focal star tips (glow = 5)
+  for (const v of verticals) {
+    const va = on(b, v.cue, 24);
+    if (va <= 0.01) continue;
+    const top = proj(envCam, v.p);
+    const foot = proj(envCam, [v.p[0], v.p[1], 0]);
+    g.line([top[0], top[1], foot[0], foot[1]], v.line, 1.3, 0.62 * va * envA, false, false, true);
+    g.dot(foot[0], foot[1], 3.2, v.line, 0.65 * va * envA);
+    g.dot(top[0], top[1], 6.8, v.line, va * envA, true, 5 * va);
+    g.dot(top[0], top[1], 2.6, P.white, va * envA);
+  }
+
+  // Axis labels anchored cleanly OUTSIDE the 3D grid & axis perimeter (0 line-through-text!)
+  const osTip = proj(envCam, [-1.0, -1.0, 1.22]);
+  ink(g, 'OS', osTip[0], osTip[1] - 24, 21, envA * pOs, P.gold, 'center');
+  ink(g, 'File System', 132, 672, 20, envA * pFile, P.green, 'left');
+  ink(g, 'Task', 524, 672, 21, envA * pTask, P.lightCyan, 'center');
+
+  // ── Middle Right: 6 Verticals in clean open 3x2 luminous tile grid (NO outer card!) ──
   const vx0 = 640;
   const vy0 = 416;
   const vw = 344;
@@ -320,9 +421,15 @@ export const trajectories: Scene = (g, b) => {
     const x = vx0 + colIdx * (vw + vGapX);
     const y = vy0 + rowIdx * (vh + vGapY);
     const aTile = vertBaseA * mix(0.28, 1, va);
-    matte(g, [x, y, vw, vh], v.color, aTile, {fillAlpha: 0.78, st: 1.25});
-    ink(g, v.name, x + vw * 0.5, y + 32, 25, aTile, P.bg, 'center', 'anchor', 700);
-    ink(g, v.zh, x + vw * 0.5, y + 64, 20, aTile, P.bg, 'center', 'gloss', 700);
+    lume(g, [x, y, vw, vh], v.c1, v.c2, aTile, {
+      dir: 'x',
+      line: v.line,
+      st: 1.2,
+      fillAlpha: 0.86,
+    });
+    const textInk = v.name === 'RSI' || v.name === 'Cyber' ? P.white : P.bg;
+    ink(g, v.name, x + vw * 0.5, y + 32, 25, aTile, textInk, 'center', 'anchor', 700);
+    ink(g, v.zh, x + vw * 0.5, y + 64, 20, aTile, textInk, 'center', 'gloss', 700);
   }
   ink(g, '数百回合专家长程规划轨迹', vx0 + (3 * vw + 2 * vGapX) * 0.5, 648, 21, pExp * 0.94, P.white);
 
@@ -343,28 +450,45 @@ export const trajectories: Scene = (g, b) => {
       const [label, cue] = harnesses[i];
       const ha = on(b, cue, 22);
       const isNative = i === 5;
-      ink(g, label, hXs[i], hY, 22, pHarn * mix(0.32, 1, ha), isNative ? P.gold : P.lightCyan, 'left', 'anchor', isNative ? 700 : 400);
+      ink(
+        g,
+        label,
+        hXs[i],
+        hY,
+        22,
+        pHarn * mix(0.32, 1, ha),
+        isNative ? P.gold : P.lightCyan,
+        'left',
+        'anchor',
+        isNative ? 700 : 400,
+      );
     }
   }
 
-  // Right: 5 Explicit Reasoning Efforts Matte Staircase (low -> max)
+  // Right: 5 Explicit Reasoning Efforts Luminous Staircase (low -> max)
   if (pEff > 0.01) {
     const ex0 = 1230;
     const eBaseY = 796;
-    const levels: Array<[string, number, string]> = [
-      ['low', 26, P.blue],
-      ['medium', 42, P.cyan],
-      ['high', 58, P.green],
-      ['xhigh', 74, P.gold],
-      ['max', 92, P.orange],
+    const levels: Array<[string, number, string, string, string]> = [
+      ['low', 26, P.blue, P.cyan, P.lightCyan],
+      ['medium', 42, P.blue, P.lightCyan, P.lightCyan],
+      ['high', 58, P.cyan, P.green, P.green],
+      ['xhigh', 74, P.gold, P.orange, P.gold],
+      ['max', 92, P.coral, P.orange, P.gold],
     ];
     ink(g, '5 Reasoning Efforts', ex0 + 255, 696, 20, pEff * 0.9, P.white);
     for (let i = 0; i < levels.length; i++) {
-      const [lbl, bh, c] = levels[i];
+      const [lbl, bh, c1, c2, ln] = levels[i];
       const stepOn = ramp(b.frame, at(b, 'low') + i * 11, 22);
       const curH = bh * clamp(0.3 * pEff + 0.7 * stepOn);
       const bx = ex0 + i * 106;
-      matte(g, [bx, eBaseY - curH, 86, curH], c, pEff * mix(0.4, 1, stepOn), {fillAlpha: 0.85, st: 1.2, main: i === 4});
+      lume(g, [bx, eBaseY - curH, 86, curH], c2, c1, pEff * mix(0.4, 1, stepOn), {
+        dir: 'y',
+        line: ln,
+        st: 1.15,
+        fillAlpha: 0.88,
+        main: i === 4,
+      });
       ink(g, lbl, bx + 43, eBaseY + 24, 20, pEff * clamp(0.45 + 0.55 * (i === 4 ? pMax : pLow)), i === 4 ? P.gold : P.white);
     }
   }
@@ -403,34 +527,54 @@ export const contextExtension: Scene = (g, b) => {
   g.line([xAxis, yFloor, 1745, yFloor], P.white, 1.5, intro * 0.85, false, true);
   ink(g, 'Context', xAxis - 16, 208, 20, intro * 0.8, P.gloss, 'right');
 
-  // Step 0: 24K Base Pedestal (x: 205..420)
+  // Step 0: 24K Base Pedestal (x: 205..420, luminous blue -> cyan gradient)
   const baseH = 68;
   const baseA = clamp(0.4 * intro + 0.6 * pBase);
-  matte(g, [205, yFloor - baseH, 215, baseH], P.blue, baseA, {fillAlpha: 0.78, st: 1.25});
+  lume(g, [205, yFloor - baseH, 215, baseH], P.cyan, P.blue, baseA, {
+    dir: 'y',
+    line: P.lightCyan,
+    st: 1.2,
+    fillAlpha: 0.86,
+  });
   ink(g, '24K Base', 312, yFloor - baseH * 0.5 + 2, 24, baseA, P.white, 'center', 'number', 700);
   ink(g, '预训练基线', 312, yFloor + 26, 20, baseA * 0.85, P.gloss, 'center', 'gloss');
 
-  // Phase I: 24K -> 192K (x: 475..855)
+  // Phase I: 24K -> 192K (x: 475..855, luminous lightCyan -> blue gradient)
   const s1H = 166 * clamp(0.18 * intro + 0.82 * p192);
   const s1A = clamp(0.24 * intro + 0.76 * p1);
-  matte(g, [475, yFloor - s1H, 380, s1H], P.cyan, s1A, {fillAlpha: 0.82, st: 1.25});
+  lume(g, [475, yFloor - s1H, 380, s1H], P.lightCyan, P.blue, s1A, {
+    dir: 'y',
+    line: P.lightCyan,
+    st: 1.2,
+    fillAlpha: 0.88,
+  });
   ink(g, '192K', 665, yFloor - s1H + 42, 34, s1A * p192, P.bg, 'center', 'number', 700);
   ink(g, '24K → 192K', 665, yFloor - s1H + 84, 21, s1A * p1, P.bg, 'center', 'anchor', 700);
   ink(g, 'Long Docs + Traces', 665, yFloor - s1H + 118, 20, s1A * pNat, P.bg, 'center', 'gloss', 700);
 
-  // Phase II: 192K -> 1M + FP4/FP8 QAT + 5-Layer DSpark (x: 910..1295)
+  // Phase II: 192K -> 1M + FP4/FP8 QAT + 5-Layer DSpark (x: 910..1295, luminous green -> blue gradient)
   const s2H = 262 * clamp(0.14 * intro + 0.86 * p1m);
   const s2A = clamp(0.2 * intro + 0.8 * p2);
-  matte(g, [910, yFloor - s2H, 385, s2H], P.green, s2A, {fillAlpha: 0.82, st: 1.25});
+  lume(g, [910, yFloor - s2H, 385, s2H], P.green, P.blue, s2A, {
+    dir: 'y',
+    line: P.green,
+    st: 1.2,
+    fillAlpha: 0.88,
+  });
   ink(g, '1M Context', 1102, yFloor - s2H + 46, 34, s2A * p1m, P.bg, 'center', 'number', 700);
   ink(g, '1M 长度桶', 1102, yFloor - s2H + 92, 21, s2A * pBuck, P.bg, 'center', 'anchor', 700);
   ink(g, 'FP4 / FP8 QAT', 1102, yFloor - s2H + 134, 22, s2A * pQat, P.bg, 'center', 'anchor', 700);
   ink(g, '5-Layer DSpark', 1102, yFloor - s2H + 170, 22, s2A * pDraft, P.bg, 'center', 'anchor', 700);
 
-  // Phase III: 1M ChatML SFT Cold-Start Policy (x: 1350..1735)
+  // Phase III: 1M ChatML SFT Cold-Start Policy (x: 1350..1735, luminous gold -> orange gradient)
   const s3H = 262 * clamp(0.14 * intro + 0.86 * p3);
   const s3A = clamp(0.2 * intro + 0.8 * p3);
-  matte(g, [1350, yFloor - s3H, 385, s3H], P.gold, s3A, {fillAlpha: 0.86, st: 1.3});
+  lume(g, [1350, yFloor - s3H, 385, s3H], P.gold, P.orange, s3A, {
+    dir: 'y',
+    line: P.gold,
+    st: 1.25,
+    fillAlpha: 0.9,
+  });
   ink(g, '1M ChatML SFT', 1542, yFloor - s3H + 46, 30, s3A * pSft, P.bg, 'center', 'anchor', 700);
   ink(g, '轨迹主导微调', 1542, yFloor - s3H + 92, 21, s3A * pSft, P.bg, 'center', 'gloss', 700);
   ink(g, 'Cold-Start Policy', 1542, yFloor - s3H + 140, 23, s3A * pCold, P.bg, 'center', 'anchor', 700);
@@ -466,39 +610,75 @@ export const contextExtension: Scene = (g, b) => {
   g.line([xAxis, lrBot, 1745, lrBot], P.white, 1.5, intro * 0.85, false, true);
   ink(g, 'LR', xAxis - 16, lrTop + 14, 20, intro * 0.85, P.gloss, 'right');
 
-  // Phase I LR: Linear warmup + linear decay (475..855) + peak coordinate projection drop-line
+  // Phase I LR: Linear warmup + linear decay (475..855) + gradient area fill
   const lr1Pts: XY[] = [
     [475, lrBot],
     [535, lrTop + 16],
     [855, lrTop + 82],
   ];
   const lr1A = clamp(0.25 * intro + 0.75 * pLin);
+  const lr1Tr = trace(lr1Pts, clamp(0.15 * intro + 0.85 * pLin));
   g.line([535, lrTop + 16, 535, lrBot], P.cyan, 1.2, lr1A * pLin * 0.55, false, false, true);
-  g.path(trace(lr1Pts, clamp(0.15 * intro + 0.85 * pLin)), P.cyan, 3.0, lr1A, true);
-  g.dot(535, lrTop + 16, 4.5, P.cyan, lr1A * pLin);
+  if (lr1Tr.length >= 2) {
+    const end1 = lr1Tr[lr1Tr.length - 1];
+    g.poly([...lr1Tr, [end1[0], lrBot], [475, lrBot]], {
+      fill: P.cyan,
+      fill2: P.bg,
+      a: lr1A * pLin,
+      fillAlpha: 0.18,
+      main: false,
+    });
+    g.path(lr1Tr, P.cyan, 3.0, lr1A, true);
+  }
+  g.dot(535, lrTop + 16, 4.8, P.cyan, lr1A * pLin, false, 5 * pLin);
   ink(g, 'Linear Warmup → Decay', 665, lrBot + 26, 20, pLin * 0.92, P.cyan);
 
-  // Phase II LR: Constant hold at Phase I final LR (910..1295) + horizontal continuation projection
+  // Phase II LR: Constant hold at Phase I final LR (910..1295) + gradient area fill
   const lr2Pts: XY[] = [
     [910, lrTop + 82],
     [1295, lrTop + 82],
   ];
+  const lr2Tr = trace(lr2Pts, pRate);
   g.line([855, lrTop + 82, 910, lrTop + 82], P.green, 1.3, pRate * 0.65, false, false, true);
-  g.path(trace(lr2Pts, pRate), P.green, 3.0, pRate, true);
-  g.dot(910, lrTop + 82, 4.2, P.green, pRate);
+  if (lr2Tr.length >= 2) {
+    const end2 = lr2Tr[lr2Tr.length - 1];
+    g.poly([...lr2Tr, [end2[0], lrBot], [910, lrBot]], {
+      fill: P.green,
+      fill2: P.bg,
+      a: pRate,
+      fillAlpha: 0.18,
+      main: false,
+    });
+    g.path(lr2Tr, P.green, 3.0, pRate, true);
+  }
+  g.dot(910, lrTop + 82, 4.5, P.green, pRate, false, 5 * pRate);
   ink(g, 'Constant Final LR', 1102, lrBot + 26, 20, pRate * 0.94, P.green);
 
-  // Phase III LR: Short warmup + smooth cosine decay (1350..1735) + warmup peak projection drop-line
-  const lr3Pts: XY[] = [[1350, lrBot], [1395, lrTop + 42]];
+  // Phase III LR: Short warmup + smooth cosine decay (1350..1735) + gradient area fill
+  const lr3Pts: XY[] = [
+    [1350, lrBot],
+    [1395, lrTop + 42],
+  ];
   for (let i = 1; i <= 24; i++) {
     const u = i / 24;
     const x = mix(1395, 1735, u);
     const y = mix(lrTop + 42, lrBot - 6, 0.5 * (1 - Math.cos(Math.PI * u)));
     lr3Pts.push([x, y]);
   }
+  const lr3Tr = trace(lr3Pts, pCos);
   g.line([1395, lrTop + 42, 1395, lrBot], P.gold, 1.2, pCos * 0.55, false, false, true);
-  g.path(trace(lr3Pts, pCos), P.gold, 3.0, pCos, true);
-  g.dot(1395, lrTop + 42, 4.5, P.gold, pCos);
+  if (lr3Tr.length >= 2) {
+    const end3 = lr3Tr[lr3Tr.length - 1];
+    g.poly([...lr3Tr, [end3[0], lrBot], [1350, lrBot]], {
+      fill: P.gold,
+      fill2: P.bg,
+      a: pCos,
+      fillAlpha: 0.18,
+      main: false,
+    });
+    g.path(lr3Tr, P.gold, 3.0, pCos, true);
+  }
+  g.dot(1395, lrTop + 42, 4.8, P.gold, pCos, false, 5 * pCos);
   ink(g, 'Short Warmup + Cosine', 1542, lrBot + 26, 20, pCos * 0.95, P.gold);
 
   // Gliding 1.5px gold SurroundingRectangle tracking active phase: 24K -> 192K -> 1M -> 1M ChatML SFT

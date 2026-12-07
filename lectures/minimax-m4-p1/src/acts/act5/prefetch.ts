@@ -1,9 +1,9 @@
-// Act 5.6–5.7 · Pure 3B1B Matte Vector Implementation:
+// Act 5.6–5.7 · Refined 3B1B Cinema Implementation:
 // s06: Fig 10a MoE Dispatch-Backward Stall Question (kind=question, holdFrames=180; y <= 750 strictly!)
 // s07: Fig 10b KL Backward Prefetch Reveal (Forward-Only Dependency -> Physical Glide Erasing Both Stalls)
 import {
-  Clock, Stage, P, braceH, cell, cite, clamp, col, dimTo, ink, matte, mix, on, rail,
-  surround, swapIn, swapOut, tex, vKL,
+  Clock, Stage, P, at, braceH, cell, cite, clamp, col, dimTo, gradBlock, ink, mix, on, rail,
+  streamDots, surround, swapIn, swapOut, tex, vKL,
 } from './kit';
 
 // ── s06 · moe_stall_kl_prefetch_question (kind=question, holdFrames=180) ─────
@@ -59,16 +59,16 @@ export function stall(g:Stage, b:Clock) {
 
   // 1) MLP Forward (Compute track)
   const mlpW = 232;
-  matte(g, [X0, Y_COMP, mlpW, BH], P.blue, Math.max(intro*.55, combA, mlpA)*otherA, {fillAlpha:.86});
-  ink(g, 'MLP Fwd', X0+mlpW/2, Y_COMP+BH/2, 23, Math.max(intro*.55, combA, mlpA)*otherA, P.white, 'center', 'anchor', 700);
+  gradBlock(g, [X0, Y_COMP, mlpW, BH], P.blue, P.lightCyan, Math.max(intro*.55, combA, mlpA)*otherA, {fillAlpha:.92});
+  ink(g, 'MLP Fwd', X0+mlpW/2, Y_COMP+BH/2, 23, Math.max(intro*.55, combA, mlpA)*otherA, P.bg, 'center', 'anchor', 700);
 
   // 2) Long Inter-Node MoE Dispatch Backward bar (MoE Comm track)
   const moeW = 684;
   if (dispA > .01) {
     const curW = mix(140, moeW, dispA);
-    matte(g, [X0, Y_MOE, curW, MH], P.coral, dispA*Math.max(otherA, barA*.85), {fillAlpha:.86});
+    gradBlock(g, [X0, Y_MOE, curW, MH], P.coral, P.orange, dispA*Math.max(otherA, barA*.85), {fillAlpha:.92});
     if (curW > 360) {
-      ink(g, 'MoE Dispatch Backward (Inter-Node)', X0+curW/2, Y_MOE+MH/2, 22, dispA*Math.max(otherA, barA*.85), P.white, 'center', 'anchor', 700);
+      ink(g, 'MoE Dispatch Backward (Inter-Node)', X0+curW/2, Y_MOE+MH/2, 22, dispA*Math.max(otherA, barA*.85), P.bg, 'center', 'anchor', 700);
     }
     const bx = X0 + moeW;
     g.line([bx, Y_COMP-20, bx, Y_MOE+MH], P.coral, 1.6, stalA*.85, false, false, true);
@@ -96,7 +96,7 @@ export function stall(g:Stage, b:Clock) {
     cell(g, [kvX, Y_COMP, kvW, BH], ka, {line:P.lightCyan, st:1.5, dashed:true});
     ink(g, 'Wait KV', kvX+kvW/2, Y_COMP+BH/2, 22, ka, P.lightCyan, 'center', 'anchor', 700);
 
-    matte(g, [kvX, Y_KV, kvW, KH], P.lightCyan, ka, {fillAlpha:.86});
+    gradBlock(g, [kvX, Y_KV, kvW, KH], P.blue, P.lightCyan, ka, {fillAlpha:.92});
     ink(g, 'Main KV Exch', kvX+kvW/2, Y_KV+KH/2, 20, ka, P.bg, 'center', 'anchor', 700);
     g.line([kvX+kvW, Y_COMP+BH, kvX+kvW, Y_KV], P.lightCyan, 1.3, ka*.65, false, false, true);
   }
@@ -104,15 +104,15 @@ export function stall(g:Stage, b:Clock) {
   // 5) Sparse Attn Recomp
   const attnX = kvX + kvW + 12, attnW = 240;
   if (attnA > .01) {
-    matte(g, [attnX, Y_COMP, attnW, BH], P.cyan, attnA*otherA, {fillAlpha:.86});
+    gradBlock(g, [attnX, Y_COMP, attnW, BH], P.cyan, P.green, attnA*otherA, {fillAlpha:.92});
     ink(g, 'Sparse Attn Recomp', attnX+attnW/2, Y_COMP+BH/2, 21, attnA*otherA, P.bg, 'center', 'anchor', 700);
   }
 
   // 6) Indexer KL Backward (Spotlighted hero block!)
   const klX = attnX + attnW + 12, klW = X1 - klX; // ~298px
   if (klA > .01) {
-    matte(g, [klX, Y_COMP, klW, BH], P.purple, klA, {fillAlpha:.88});
-    ink(g, 'Indexer KL Bwd', klX+klW/2, Y_COMP+BH/2, 22, klA, P.white, 'center', 'anchor', 700);
+    gradBlock(g, [klX, Y_COMP, klW, BH], P.purple, P.magenta, klA, {fillAlpha:.94});
+    ink(g, 'Indexer KL Bwd', klX+klW/2, Y_COMP+BH/2, 22, klA, P.bg, 'center', 'anchor', 700);
     if (inspA > .01) {
       surround(g, [klX-6, Y_COMP-6, klW+12, BH+12], P.gold, inspA, 1.5);
     }
@@ -167,10 +167,13 @@ export function prefetch(g:Stage, b:Clock) {
     cell(g, [295, 148, 340, 56], causA*Math.max(.4, fwdA), {line:P.green, st:1.5});
     ink(g, 'Fwd Tensors + Saved Stats', 465, 176, 21, causA*Math.max(.4, fwdA), P.green);
 
-    matte(g, [790, 148, 250, 56], P.purple, causA, {fillAlpha:.86});
-    ink(g, 'Indexer KL Bwd', 915, 176, 22, causA, P.white, 'center', 'anchor', 700);
+    gradBlock(g, [790, 148, 250, 56], P.purple, P.magenta, causA, {fillAlpha:.92});
+    ink(g, 'Indexer KL Bwd', 915, 176, 22, causA, P.bg, 'center', 'anchor', 700);
 
     g.line([640, 176, 782, 176], P.green, 2.4, causA*Math.max(.4, staA), true);
+    if (fwdA > .05) {
+      streamDots(g, b.frame, at(b, 'forward'), [[640, 176], [782, 176]], 54, 1, P.green, causA*fwdA, 5, 5.5);
+    }
 
     const rightNodeA = causA*dimTo(1 - detA*.76, .24);
     cell(g, [1205, 148, 355, 56], rightNodeA*Math.max(.35, dwnA), {line:P.coral, st:1.4, dashed:true});
@@ -209,7 +212,7 @@ export function prefetch(g:Stage, b:Clock) {
   const projW = 164;
   const curProjW = projW * mProj;
   if (curProjW > 2) {
-    matte(g, [X0, Y_COMP, curProjW, BH], P.green, mProj, {fillAlpha:.86});
+    gradBlock(g, [X0, Y_COMP, curProjW, BH], P.blue, P.green, mProj, {fillAlpha:.92});
     const projLblA = clamp((curProjW - 126)/34);
     if (projLblA > .01) {
       ink(g, 'Proj Recomp', X0+curProjW/2, Y_COMP+BH/2, 20, projLblA, P.bg, 'center', 'anchor', 700);
@@ -219,14 +222,14 @@ export function prefetch(g:Stage, b:Clock) {
   // ── 2) MLP Fwd stays flush right of Proj Recomp on every frame ───────────
   const mlpX = X0 + curProjW + 10*mProj;
   const mlpW = 232;
-  matte(g, [mlpX, Y_COMP, mlpW, BH], P.blue, intro, {fillAlpha:.86});
-  ink(g, 'MLP Fwd', mlpX+mlpW/2, Y_COMP+BH/2, 22, intro, P.white, 'center', 'anchor', 700);
+  gradBlock(g, [mlpX, Y_COMP, mlpW, BH], P.blue, P.lightCyan, intro, {fillAlpha:.92});
+  ink(g, 'MLP Fwd', mlpX+mlpW/2, Y_COMP+BH/2, 22, intro, P.bg, 'center', 'anchor', 700);
 
   // ── 3) MoE Dispatch-Backward (anchored beneath MLP Fwd -> Sparse/KL window)
   const moeX = mlpX;
   const moeW = 708;
-  matte(g, [moeX, Y_MOE, moeW, MH], P.coral, intro, {fillAlpha:.84});
-  ink(g, 'MoE Dispatch Backward (Inter-Node)', moeX+moeW/2, Y_MOE+MH/2, 22, intro, P.white, 'center', 'anchor', 700);
+  gradBlock(g, [moeX, Y_MOE, moeW, MH], P.coral, P.orange, intro, {fillAlpha:.90});
+  ink(g, 'MoE Dispatch Backward (Inter-Node)', moeX+moeW/2, Y_MOE+MH/2, 22, intro, P.bg, 'center', 'anchor', 700);
 
   // ── 4) Old Idle Gap smoothly collapses; label fades out cleanly before Sparse glides in!
   const gapCollapse = mKl;
@@ -247,7 +250,7 @@ export function prefetch(g:Stage, b:Clock) {
   const kvX1 = mlpX;
   const kvX = mix(kvX0, kvX1, mKv);
   const kvW = mix(196, mlpW, mKv);
-  matte(g, [kvX, Y_KV, kvW, KH], P.lightCyan, Math.max(intro*.8, mKv), {fillAlpha:.86});
+  gradBlock(g, [kvX, Y_KV, kvW, KH], P.blue, P.lightCyan, Math.max(intro*.8, mKv), {fillAlpha:.92});
   ink(g, 'K & KV Exchange', kvX+kvW/2, Y_KV+KH/2, 20, Math.max(intro*.8, mKv), P.bg, 'center', 'anchor', 700);
   if (mKv > .2) {
     g.line([kvX, Y_COMP+BH, kvX, Y_KV], P.gold, 1.4, mKv*.75, false, false, true);
@@ -258,14 +261,14 @@ export function prefetch(g:Stage, b:Clock) {
   const spTargetX = mlpX + mlpW + 10;
   const spW = 224;
   const spX = mix(X0+904, spTargetX, mKl);
-  matte(g, [spX, Y_COMP, spW, BH], P.cyan, Math.max(intro*.85, sprA), {fillAlpha:.86});
+  gradBlock(g, [spX, Y_COMP, spW, BH], P.cyan, P.green, Math.max(intro*.85, sprA), {fillAlpha:.92});
   ink(g, 'Sparse Attn Recomp', spX+spW/2, Y_COMP+BH/2, 20, Math.max(intro*.85, sprA), P.bg, 'center', 'anchor', 700);
 
   const klTargetX = spTargetX + spW + 10;
   const klW = (moeX + moeW) - klTargetX;
   const klX = mix(X0+1140, klTargetX, mKl);
-  matte(g, [klX, Y_COMP, klW, BH], P.purple, Math.max(intro*.9, indA), {fillAlpha:.88});
-  ink(g, 'Indexer KL Bwd', klX+klW/2, Y_COMP+BH/2, 21, Math.max(intro*.9, indA), P.white, 'center', 'anchor', 700);
+  gradBlock(g, [klX, Y_COMP, klW, BH], P.purple, P.magenta, Math.max(intro*.9, indA), {fillAlpha:.94});
+  ink(g, 'Indexer KL Bwd', klX+klW/2, Y_COMP+BH/2, 21, Math.max(intro*.9, indA), P.bg, 'center', 'anchor', 700);
 
   // Subtle 1.5px gold SurroundingRectangle hugging the filled KL prefetch window once seated
   if (fillA > .01) {
@@ -277,15 +280,15 @@ export function prefetch(g:Stage, b:Clock) {
   const mainX = moeX + moeW + 12;
   const mainW = 304;
   if (mainA > .01) {
-    matte(g, [mainX, Y_COMP, mainW, BH], P.blue, mainA, {fillAlpha:.86});
-    ink(g, 'Main Attn Bwd', mainX+mainW/2, Y_COMP+BH/2, 22, mainA, P.white, 'center', 'anchor', 700);
+    gradBlock(g, [mainX, Y_COMP, mainW, BH], P.blue, P.lightCyan, mainA, {fillAlpha:.92});
+    ink(g, 'Main Attn Bwd', mainX+mainW/2, Y_COMP+BH/2, 22, mainA, P.bg, 'center', 'anchor', 700);
     const tailX = mainX + mainW + 10, tailW = Math.max(120, X1 - tailX);
-    matte(g, [tailX, Y_COMP, tailW, BH], P.cyan, mainA*.9, {fillAlpha:.82});
+    gradBlock(g, [tailX, Y_COMP, tailW, BH], P.cyan, P.green, mainA*.9, {fillAlpha:.90});
     ink(g, 'MLP Bwd', tailX+tailW/2, Y_COMP+BH/2, 21, mainA*.9, P.bg, 'center', 'anchor', 700);
   }
   if (dkA > .01) {
     const rW = X1 - mainX;
-    matte(g, [mainX, Y_KV, rW, KH], P.gold, dkA, {fillAlpha:.88});
+    gradBlock(g, [mainX, Y_KV, rW, KH], P.gold, P.orange, dkA, {fillAlpha:.94});
     ink(g, 'dK + dKV Reduce (Overlapped)', mainX+rW/2, Y_KV+KH/2, 20, dkA, P.bg, 'center', 'anchor', 700);
     g.line([mainX, Y_COMP+BH, mainX, Y_KV], P.gold, 1.4, dkA*.75, false, false, true);
   }

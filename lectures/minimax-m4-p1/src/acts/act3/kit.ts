@@ -1,4 +1,4 @@
-// Act 3 · Pure 3Blue1Brown matte vector kit (zero glow, crisp 1px-1.5px strokes, 16+1 palette only).
+// Act 3 · Refined 3Blue1Brown Cinema kit (luminous adjacent-hue gradients, crisp 1px-1.5px borders, zero glass, zero rect/text glow).
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -90,12 +90,22 @@ export const vGate = col(P.gold, 'g_{i,e}');
 export const vBlk = col(P.green, 'B');
 export const vCB = col(P.green, 'c_{B}');
 
-// ── Pure 3B1B Matte Vector Primitives (zero glow, zero gradient sheen) ───────
+// ── Refined 3B1B Cinema Vector Primitives (smooth adjacent-hue gradients, zero glow on rects, zero glass) ──
 /** Flat matte solid data rectangle with crisp 1px-1.5px stroke (Manim / 3B1B block). */
 export function matteBox(g:Stage, [x, y, w, h]:Bounds, fill:Ink, a=1,
     {line=P.white as Ink, st=1.25, fillAlpha=.86, main=true}={}) {
   if (a <= .002 || w <= .2 || h <= .2) return;
   g.poly([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], {fill, line, st, a:clamp(a), fillAlpha, main});
+}
+/** Jewel-like luminous gradient rectangle (zero glow, zero glass, crisp 1px-1.5px border). */
+export function gradBox(g:Stage, [x, y, w, h]:Bounds, fill:Ink, fill2:Ink, a=1,
+    {dir='y' as 'x'|'y', line=P.white as Ink, st=1.25, fillAlpha=1, main=true}={}) {
+  if (a <= .002 || w <= .2 || h <= .2) return;
+  if (fillAlpha < .99 && dir === 'y') {
+    g.poly([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], {fill, fill2, line, st, a:clamp(a), fillAlpha, main});
+  } else {
+    g.gradRect([x, y, w, h], fill, fill2, {dir, line, st, a:clamp(a)*fillAlpha, main});
+  }
 }
 /** Smooth two-layer color crossfade between two matte data boxes. */
 export function crossMatteBox(g:Stage, box:Bounds, fillFrom:Ink, fillTo:Ink, t:number, a=1,
@@ -104,6 +114,14 @@ export function crossMatteBox(g:Stage, box:Bounds, fillFrom:Ink, fillTo:Ink, t:n
   const u = clamp(t);
   if (1-u > .003) matteBox(g, box, fillFrom, a*(1-u), {line, st, fillAlpha, main});
   if (u > .003) matteBox(g, box, fillTo, a*u, {line, st, fillAlpha, main});
+}
+/** Smooth two-layer crossfade between two luminous adjacent-hue gradient boxes (zero hard cuts). */
+export function crossGradBox(g:Stage, box:Bounds, from:readonly [Ink, Ink], to:readonly [Ink, Ink], t:number, a=1,
+    {dir='y' as 'x'|'y', line=P.white as Ink, st=1.25, fillAlpha=1, main=true}={}) {
+  if (a <= .002) return;
+  const u = clamp(t);
+  if (1-u > .003) gradBox(g, box, from[0], from[1], a*(1-u), {dir, line, st, fillAlpha, main});
+  if (u > .003) gradBox(g, box, to[0], to[1], a*u, {dir, line, st, fillAlpha, main});
 }
 /** Thin 1.5px Manim SurroundingRectangle lightly spotlighting one key cell or formula term. */
 export function surround(g:Stage, box:Bounds, color:Ink=P.gold, a=1, {st=1.6, dashed=false, main=false}={}) {
@@ -123,9 +141,26 @@ export function matteIntervals(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
     if (l > .003) matteBox(g, cell, hiFill, a*l, {line:edge, st:1.25, fillAlpha:hiAlpha, main});
   }
 }
-/** Minimalist circular pie gauge (3B1B p1_10.png style: matte sector + crisp 1.2px white rim). */
+/** Luminous adjacent-hue gradient segmented bar (zero glow, crisp 1px cell dividers). */
+export function gradIntervals(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
+    {c1=P.blue as Ink, c2=P.lightCyan as Ink, hi1=P.cyan as Ink, hi2=P.green as Ink, dir='y' as 'x'|'y',
+      base=.34, hi=.92, lit=((_:number) => 0) as (i:number) => number, edge=P.white as Ink, main=true}={}) {
+  if (a <= .002 || n <= 0) return;
+  const cw = w/n;
+  for (let i = 0; i < n; i++) {
+    const l = clamp(lit(i));
+    const cell:Bounds = [x+i*cw, y, cw, h];
+    if (1-l > .003) {
+      gradBox(g, cell, c1, c2, a*(1-l), {dir, line:edge, st:1, fillAlpha:base, main});
+    }
+    if (l > .003) {
+      gradBox(g, cell, hi1, hi2, a*l, {dir, line:edge, st:1.25, fillAlpha:hi, main});
+    }
+  }
+}
+/** Minimalist circular pie gauge (3B1B p1_10.png style: gradient sector + crisp 1.35px white rim). */
 export function pieGauge(g:Stage, cx:number, cy:number, r:number, frac:number, fill:Ink, a:number,
-    {rim=P.white as Ink, main=false}={}) {
+    {fill2, rim=P.white as Ink, main=false}:{fill2?:Ink; rim?:Ink; main?:boolean}={}) {
   if (a <= .002) return;
   const u = clamp(frac);
   // Subtle dark-axis base disk + crisp circular rim.
@@ -134,7 +169,7 @@ export function pieGauge(g:Stage, cx:number, cy:number, r:number, frac:number, f
   if (u > .005) {
     const segs = Math.max(8, Math.ceil(36*u));
     const wedge:XY[] = [[cx, cy], ...arc(cx, cy, r, -Math.PI/2, -Math.PI/2+2*Math.PI*u, segs)];
-    g.poly(wedge, {fill, a, fillAlpha:.88, main});
+    g.poly(wedge, {fill, fill2, a, fillAlpha:.92, main});
   }
   g.path(circle, rim, 1.35, a, main);
 }
@@ -206,14 +241,16 @@ export function hPath(p0:XY, p1:XY, n=28):XY[] {
   const [a, c1, c2, d] = hCtl(p0, p1);
   return Array.from({length:n+1}, (_, i) => bez(a, c1, c2, d, i/n));
 }
-/** Crisp matte travelling data pulse (zero glow). */
-export function packet(g:Stage, path:XY[], u:number, color:Ink, a=1, r=5.5) {
+/** Crisp travelling data pulse with subtle short afterimage (zero glow; focal glow reserved for 1 hero bead/scene). */
+export function packet(g:Stage, path:XY[], u:number, color:Ink, a=1, r=5.5, glow=0) {
   if (a <= .002 || u <= 0 || u >= 1) return;
-  const env = clamp(u/.07)*clamp((1-u)/.07)*a;
-  if (env <= .002) return;
-  const [x, y] = along(path, u);
-  g.dot(x, y, r, color, env);
-  g.dot(x, y, r*.36, P.white, env);
+  for (const [lag, rad, op] of [[.028, .68, .38], [0, 1, 1]]) {
+    const t = u-lag, env = clamp(t/.07)*clamp((1-u)/.07)*a;
+    if (env <= .002) continue;
+    const [x, y] = along(path, t);
+    g.dot(x, y, r*rad, color, env*op, false, lag ? 0 : glow);
+    if (!lag) g.dot(x, y, r*.36, P.white, env);
+  }
 }
 /** Periodic phase in [0, 1). */
 export const cycle = (frame:number, period:number, offset=0) => ((frame/period+offset)%1+1)%1;

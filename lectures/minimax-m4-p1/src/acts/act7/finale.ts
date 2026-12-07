@@ -1,5 +1,6 @@
 // Act 7 · Scenes s11–s12 (Part 1 Full-Stack Synthesis & Bridge to Part 2 RL Scaling).
-// Pure 3Blue1Brown poetic matte geometry on #000000 black. Zero neon, zero glass cards, zero "Act N".
+// Refined 3B1B Cinema v3: luminous adjacent-hue gradients & focal RL frontier tip on #000000 black.
+// Strictly glow = 0 on all rect & text; zero glass cards, zero "Act N".
 import {
   P,
   arc,
@@ -10,7 +11,7 @@ import {
   dimTo,
   gridH,
   ink,
-  matte,
+  lume,
   mix,
   on,
   stream,
@@ -78,41 +79,42 @@ export const synthesis: Scene = (g, b) => {
   ink(g, 'Training & Serving', c3x + c3w * 0.5, 184, 20, clamp(0.25 * intro + 0.75 * pMuon) * 0.82 * tier3Focus, P.green);
   ink(g, 'Cold-Start Engine', c4x + c4w * 0.5, 184, 20, clamp(0.25 * intro + 0.75 * pReady) * 0.9, P.gold);
 
-  // Column 1: 3 Silicon Constraints
+  // Column 1: 3 Silicon Constraints (luminous coral -> orange gradient)
   const col1 = [
     {y: 255, title: '0.50× HBM', sub: '显存带宽约束', a: clamp(0.32 * intro + 0.68 * pHbm) * tier1Focus},
     {y: 445, title: '0.13× FP4', sub: '峰值算力约束', a: clamp(0.32 * intro + 0.68 * pFp4) * tier1Focus},
     {y: 635, title: 'Power Wall', sub: '芯片功耗墙', a: clamp(0.32 * intro + 0.68 * pSil) * tier1Focus},
   ];
   for (const n of col1) {
-    matte(g, [c1x, n.y, c1w, 92], P.coral, n.a, {fillAlpha: 0.8, st: 1.25});
+    lume(g, [c1x, n.y, c1w, 92], P.coral, P.orange, n.a, {dir: 'x', line: P.coral, st: 1.2, fillAlpha: 0.86});
     ink(g, n.title, c1x + c1w * 0.5, n.y + 34, 25, n.a, P.white, 'center', 'number', 700);
     ink(g, n.sub, c1x + c1w * 0.5, n.y + 66, 20, n.a * 0.9, P.white, 'center', 'gloss');
   }
 
-  // Column 2: 3 Attention & Kernel Foundations
+  // Column 2: 3 Attention & Kernel Foundations (luminous blue -> cyan / lightCyan gradients)
   const col2 = [
-    {y: 245, title: 'Shared-KV (192-D)', sub: '去旋转共享键值', color: P.cyan, a: clamp(0.2 * intro + 0.8 * pKv) * tier2Focus},
-    {y: 445, title: '16-Token = 4 KiB', sub: '精确对齐 SSD 物理页', color: P.blue, a: clamp(0.2 * intro + 0.8 * pBlock) * tier2Focus},
-    {y: 645, title: '8× Q-Outer / 8.00×', sub: '反向与解码核加速', color: P.lightCyan, a: clamp(0.2 * intro + 0.8 * pBack) * tier2Focus},
+    {y: 245, title: 'Shared-KV (192-D)', sub: '去旋转共享键值', c1: P.blue, c2: P.lightCyan, ln: P.lightCyan, a: clamp(0.2 * intro + 0.8 * pKv) * tier2Focus},
+    {y: 445, title: '16-Token = 4 KiB', sub: '精确对齐 SSD 物理页', c1: P.blue, c2: P.cyan, ln: P.cyan, a: clamp(0.2 * intro + 0.8 * pBlock) * tier2Focus},
+    {y: 645, title: '8× Q-Outer / 8.00×', sub: '反向与解码核加速', c1: P.cyan, c2: P.lightCyan, ln: P.white, a: clamp(0.2 * intro + 0.8 * pBack) * tier2Focus},
   ];
   for (const n of col2) {
-    matte(g, [c2x, n.y, c2w, 94], n.color, n.a, {fillAlpha: 0.82, st: 1.25});
+    lume(g, [c2x, n.y, c2w, 94], n.c1, n.c2, n.a, {dir: 'x', line: n.ln, st: 1.2, fillAlpha: 0.88});
     ink(g, n.title, c2x + c2w * 0.5, n.y + 34, 23, n.a, P.bg, 'center', 'anchor', 700);
     ink(g, n.sub, c2x + c2w * 0.5, n.y + 66, 20, n.a, P.bg, 'center', 'gloss', 700);
   }
 
-  // Column 3: 4 Training & Serving Systems
+  // Column 3: 4 Training & Serving Systems (rich adjacent-hue gradients)
   const col3 = [
-    {y: 225, title: '10-Step Muon + Block EC', sub: '优化与块级视觉路由', color: P.purple, a: clamp(0.18 * intro + 0.82 * pMuon) * tier3Focus},
-    {y: 372, title: 'MagiSparse + MGraph', sub: 'KL 预取与稀疏诊断', color: P.cyan, a: clamp(0.18 * intro + 0.82 * pSparse) * tier3Focus},
-    {y: 519, title: 'MFlashKV + EP16 AFD', sub: '零轮询存储与解耦服务', color: P.green, a: clamp(0.18 * intro + 0.82 * pFlash) * tier3Focus},
-    {y: 666, title: 'Power-Aware + 136 Kernels', sub: '功耗调优与持久巨核链', color: P.orange, a: clamp(0.18 * intro + 0.82 * pPower) * tier3Focus},
+    {y: 225, title: '10-Step Muon + Block EC', sub: '优化与块级视觉路由', c1: P.purple, c2: P.magenta, ln: P.purple, dark: false, a: clamp(0.18 * intro + 0.82 * pMuon) * tier3Focus},
+    {y: 372, title: 'MagiSparse + MGraph', sub: 'KL 预取与稀疏诊断', c1: P.blue, c2: P.lightCyan, ln: P.lightCyan, dark: true, a: clamp(0.18 * intro + 0.82 * pSparse) * tier3Focus},
+    {y: 519, title: 'MFlashKV + EP16 AFD', sub: '零轮询存储与解耦服务', c1: P.cyan, c2: P.green, ln: P.green, dark: true, a: clamp(0.18 * intro + 0.82 * pFlash) * tier3Focus},
+    {y: 666, title: 'Power-Aware + 136 Kernels', sub: '功耗调优与持久巨核链', c1: P.gold, c2: P.orange, ln: P.gold, dark: true, a: clamp(0.18 * intro + 0.82 * pPower) * tier3Focus},
   ];
   for (const n of col3) {
-    matte(g, [c3x, n.y, c3w, 90], n.color, n.a, {fillAlpha: 0.82, st: 1.25});
-    ink(g, n.title, c3x + c3w * 0.5, n.y + 32, 22, n.a, P.bg, 'center', 'anchor', 700);
-    ink(g, n.sub, c3x + c3w * 0.5, n.y + 64, 20, n.a, P.bg, 'center', 'gloss', 700);
+    lume(g, [c3x, n.y, c3w, 90], n.c1, n.c2, n.a, {dir: 'x', line: n.ln, st: 1.2, fillAlpha: 0.88});
+    const inkC = n.dark ? P.bg : P.white;
+    ink(g, n.title, c3x + c3w * 0.5, n.y + 32, 22, n.a, inkC, 'center', 'anchor', 700);
+    ink(g, n.sub, c3x + c3w * 0.5, n.y + 64, 20, n.a, inkC, 'center', 'gloss', 700);
   }
 
   // Clean cubic Bézier causal filaments linking Col 1 -> Col 2 -> Col 3 -> Col 4
@@ -153,7 +155,7 @@ export const synthesis: Scene = (g, b) => {
     g.path(trace(pts, clamp(0.15 * intro + 0.85 * pReady)), P.gold, 2.2, clamp(0.18 * intro + 0.82 * pReady) * 0.88);
     if (pReady > 0.1) {
       g.dot(p1[0], p1[1], 3.5, P.gold, pReady * 0.85);
-      stream(g, f, at(b, 'ready'), pts, 78 + i * 9, 1, P.gold, pReady * 0.92, 4.6);
+      stream(g, f, at(b, 'ready'), pts, 78 + i * 9, 1, P.gold, pReady * 0.92, 4.8, 5);
     }
   }
 
@@ -163,6 +165,15 @@ export const synthesis: Scene = (g, b) => {
   const by = 335;
   const bw = c4w;
   const bh = 310;
+  g.poly(
+    [
+      [bx, by],
+      [bx + bw, by],
+      [bx + bw, by + bh],
+      [bx, by + bh],
+    ],
+    {fill: P.gold, fill2: P.bg, a: rA, fillAlpha: 0.08, main: false},
+  );
   surround(g, [bx, by, bw, bh], P.gold, rA, 2.0, false, true);
   ink(g, 'MiniMax-M4', bx + bw * 0.5, by + 50, 32, rA, P.gold, 'center', 'anchor', 700);
   g.line([bx + 36, by + 84, bx + bw - 36, by + 84], P.axis, 1.2, rA * 0.65);
@@ -237,11 +248,11 @@ export const bridge: Scene = (g, b) => {
   const curveProg = clamp(0.12 * intro + 0.22 * pSynth + 0.22 * pExp + 0.22 * pMopd + 0.22 * pForge);
   const shownCurve = trace(curvePts, curveProg);
 
-  // Subtle matte gold area under curve for 21% RL Compute + crisp 1.5px gold SurroundingRectangle
+  // Smooth luminous vertical gold -> bg gradient area under curve for 21% RL Compute
   if (pBud > 0.01 && shownCurve.length >= 2) {
     const lastPt = shownCurve[shownCurve.length - 1];
     const polyPts: XY[] = [...shownCurve, [lastPt[0], baseY], [startX, baseY]];
-    g.poly(polyPts, {fill: P.gold, a: pBud, fillAlpha: 0.12, main: false});
+    g.poly(polyPts, {fill: P.gold, fill2: P.bg, a: pBud, fillAlpha: 0.17, main: false});
     surround(g, [1156, 622, 278, 82], P.gold, pBud * 0.85, 1.5);
     ink(g, '21% RL Compute', 1295, 648, 28, pBud, P.gold, 'center', 'number', 700);
     ink(g, '非饱和强化学习算力攀升', 1295, 684, 20, pBud * 0.9, P.white, 'center', 'gloss');
@@ -249,6 +260,10 @@ export const bridge: Scene = (g, b) => {
 
   if (shownCurve.length >= 2) {
     g.path(shownCurve, P.gold, 3.4, clamp(0.35 * intro + 0.65 * pRl), true);
+    // Restrained focal accent glow = 6 on the ascending RL frontier curve tip!
+    const tipNow = shownCurve[shownCurve.length - 1];
+    g.dot(tipNow[0], tipNow[1], 6.5, P.gold, clamp(0.35 * intro + 0.65 * pRl), true, 6);
+    g.dot(tipNow[0], tipNow[1], 2.6, P.white, clamp(0.35 * intro + 0.65 * pRl));
   }
 
   // ── 4 Milestone Nodes Along the RL Scaling Curve (all cleanly clear of gridlines [280,390,500,610]) ──
@@ -330,9 +345,9 @@ export const bridge: Scene = (g, b) => {
     }
   }
 
-  // Travelling matte gold pulse climbing the RL scaling frontier
+  // Travelling golden pulse (focal glow = 6) climbing the RL scaling frontier
   if (pRl > 0.2) {
-    stream(g, f, at(b, 'rl'), curvePts, 130, 1, P.gold, clamp(pRl * (1 - pBye * 0.5)), 5.2);
+    stream(g, f, at(b, 'rl'), curvePts, 130, 1, P.gold, clamp(pRl * (1 - pBye * 0.5)), 5.8, 6);
   }
 
   // ── Frontier Breakthrough Rays (Finance / Cryptanalysis / 7 nm EDA) ────

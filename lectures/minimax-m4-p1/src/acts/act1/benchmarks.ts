@@ -1,6 +1,6 @@
-// Act 1.6 · Pure 3B1B Matte: 2×3 minimalist bar groups floating directly on pure black with spotlight dimming.
+// Act 1.6 · Refined 3B1B Cinema: 2×3 luminous gradient benchmark bar groups floating on pure black with spotlight dimming.
 import {
-  Clock, Stage, P, at, cite, clamp, counted, ink, lin, matteBar, mix, on, ramp, surround,
+  Clock, Stage, P, at, cite, clamp, counted, gradBar, ink, lin, mix, on, ramp, surround,
 } from './kit';
 
 // Exact Fig 1a open-weight SOTA scores for all 6 core agentic benchmarks.
@@ -44,15 +44,13 @@ export function benchmarks(g:Stage, b:Clock) {
 
   // Clean centered concept header floating directly on pure black (zero frame, zero divider bar).
   ink(g, '6 项智能体基准全面领先', 960, 86, 30, on(b, 'fig'), P.white);
-  // Minimal inline legend swatches directly under concept title.
-  matteBar(g, [778, 122, 20, 16], P.coral, sota, {line:P.white, st:1, fillAlpha:.9, main:false});
+  // Minimal inline gradient legend swatches directly under concept title.
+  gradBar(g, [778, 122, 20, 16], P.coral, P.orange, sota, {dir:'y', line:P.white, st:1, fillAlpha:.90, main:false});
   ink(g, 'MiniMax-M4', 808, 130, 21, sota, P.white, 'left');
-  matteBar(g, [978, 122, 20, 16], P.blue, sota, {line:P.gloss, st:1, fillAlpha:.55, main:false});
+  gradBar(g, [978, 122, 20, 16], P.lightCyan, P.blue, sota, {dir:'y', line:P.gloss, st:1, fillAlpha:.60, main:false});
   ink(g, 'Open-Weight Peers', 1008, 130, 21, sota, P.gloss, 'left');
 
-  // Determine continuous spotlight envelope for each of the 6 groups:
-  // Once 'fc' starts, the currently spoken group stays at 1.0 and neighbors dim cleanly to 0.24;
-  // at 'arch', all 6 return smoothly to 1.0 together.
+  // Continuous spotlight envelope: spoken group stays at 1.0, neighbors dim to 0.24, all return at 'arch'.
   const anyNamed = on(b, 'fc', 24);
   const cues = BENCHES.map(item => at(b, item.cue));
 
@@ -64,23 +62,22 @@ export function benchmarks(g:Stage, b:Clock) {
     const spotlight = mix(1, mix(.24, 1, clamp(activeWin+arch)), anyNamed);
     const groupA = intro*mix(.42, 1, six)*spotlight;
 
-    // Single crisp canonical benchmark title floating cleanly above the bars (zero duplicate translation clutter).
+    // Single crisp canonical benchmark title floating cleanly above the bars.
     ink(g, item.en, cx, baseY-MAX_H-60, 24, groupA, P.white);
 
-    // Subtle 1px baseline (no distracting top reference line so rising scores always float in pure black).
+    // Subtle 1.4px baseline.
     const x0 = cx-148, x1 = cx+148;
     g.line([x0, baseY, x1, baseY], P.axis, 1.4, groupA, false, true);
 
-    // 4 crisp matte vertical bars (Bar 0 = MiniMax-M4 solid matte coral; Bars 1..3 = quiet matte blue peers).
+    // 4 luminous vertical gradient columns (Bar 0 = MiniMax-M4 coral→orange; Bars 1..3 = lightCyan→blue peers).
     const grow = mix(.18*sota, 1, ramp(f, startF, 42));
     const peerGrow = mix(.2*sota, 1, Math.max(sota, enter));
     const leftEdge = cx-(4*BAR_W+3*BAR_GAP)/2;
 
-    // M4 hero bar (Bar 0) — flat matte coral with crisp 1.25px white edge.
     const m4H = MAX_H*grow;
     if (m4H > 1) {
-      matteBar(g, [leftEdge, baseY-m4H, BAR_W, m4H], P.coral, groupA, {
-        line:P.white, st:1.25, fillAlpha:.92, main:true,
+      gradBar(g, [leftEdge, baseY-m4H, BAR_W, m4H], P.orange, P.coral, groupA, {
+        dir:'y', line:P.white, st:1.3, fillAlpha:.90, main:true,
       });
     }
     // Exact published score floating directly above M4 bar, framed with 1.5px gold SurroundingRectangle while spotlighted.
@@ -94,13 +91,13 @@ export function benchmarks(g:Stage, b:Clock) {
       }
     }
 
-    // 3 quiet open-weight peer bars.
+    // 3 quiet luminous blue→lightCyan open-weight peer bars.
     item.peerFracs.forEach((frac, p) => {
       const bx = leftEdge+(p+1)*(BAR_W+BAR_GAP);
       const bh = MAX_H*frac*peerGrow;
       if (bh > 1) {
-        matteBar(g, [bx, baseY-bh, BAR_W, bh], P.blue, groupA*.68, {
-          line:P.gloss, st:1, fillAlpha:.52, main:p === 2,
+        gradBar(g, [bx, baseY-bh, BAR_W, bh], P.lightCyan, P.blue, groupA*.72, {
+          dir:'y', line:P.gloss, st:1.0, fillAlpha:.56, main:p === 2,
         });
       }
       if (item.peerScores && sota > .005) {

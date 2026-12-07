@@ -1,5 +1,6 @@
-// Act 7 · Pure 3Blue1Brown (Compression is Intelligence, 2026) vector kit.
-// Razor-sharp matte geometry on velvet #000000 black. Zero neon, zero glass cards, zero slide headers.
+// Act 7 · Refined 3Blue1Brown Cinema v3 vector kit.
+// Luminous adjacent-hue gradients & 3D perspective stages on velvet #000000 black.
+// Zero neon boxes, zero glass cards, zero slide headers, strictly glow = 0 on all rect & text.
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -95,7 +96,45 @@ export const vE = col(P.green, 'E_{\\text{op}}');
 export const vK = col(P.purple, '\\kappa');
 export const OPS = {qkv: P.coral, msa: P.cyan, moe: P.green} as const;
 
-// ── Matte 3B1B Primitives ──────────────────────────────────────────────────
+// ── Refined 3B1B Cinema Primitives ─────────────────────────────────────────
+
+/** Adjacent-hue luminous gradient pairs for refined 3B1B Cinema surfaces. */
+export const GRAD = {
+  cyan: [P.blue, P.lightCyan, P.lightCyan] as const,
+  blue: [P.blue, P.cyan, P.lightCyan] as const,
+  green: [P.blue, P.green, P.green] as const,
+  tealGreen: [P.cyan, P.green, P.white] as const,
+  gold: [P.gold, P.orange, P.gold] as const,
+  orange: [P.coral, P.orange, P.gold] as const,
+  coral: [P.coral, P.orange, P.coral] as const,
+  purple: [P.purple, P.magenta, P.purple] as const,
+} as const;
+
+/** Luminous smooth adjacent-hue gradient rectangle with crisp 1px bright border (strictly glow = 0). */
+export function lume(
+  g: Stage,
+  [x, y, w, h]: Bounds,
+  fill: Ink,
+  fill2: Ink,
+  a = 1,
+  {
+    dir = 'x' as 'x' | 'y',
+    line = P.white as Ink | undefined,
+    st = 1.15,
+    fillAlpha = 0.88,
+    main = true,
+  } = {},
+) {
+  if (a <= 0.002 || w <= 0.2 || h <= 0.2) return;
+  g.gradRect([x, y, w, h], fill, fill2, {
+    dir,
+    line,
+    st: line ? st : 0,
+    a: clamp(a * fillAlpha),
+    glow: 0,
+    main,
+  });
+}
 
 /** Flat matte solid data rectangle with crisp 1.25px border (zero gradient sheen). */
 export function matte(
@@ -245,17 +284,18 @@ export const bezPts = (p0: XY, c1: XY, c2: XY, p1: XY, n = 28): XY[] =>
 export const seg = (p0: XY, p1: XY, n = 24): XY[] =>
   Array.from({length: n + 1}, (_, i) => [mix(p0[0], p1[0], i / n), mix(p0[1], p1[1], i / n)] as XY);
 
-/** Crisp matte travelling dot (zero glow, zero halo). */
-export function pulse(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5.5) {
+/** Crisp travelling dot with optional restrained focal accent glow (clamped <= 7, hero beads only). */
+export function pulse(g: Stage, path: XY[], u: number, color: Ink, a = 1, r = 5.5, glow = 0) {
   if (a <= 0.002 || u <= 0 || u >= 1) return;
   const env = clamp(u / 0.08) * clamp((1 - u) / 0.08) * a;
   if (env <= 0.002) return;
   const [x, y] = along(path, u);
-  g.dot(x, y, r, color, env);
+  const gVal = Math.min(7, Math.max(0, glow));
+  g.dot(x, y, r, color, env, false, gVal);
   g.dot(x, y, r * 0.42, P.white, env);
 }
 
-/** Looping stream of crisp matte pulses along `path`. */
+/** Looping stream of crisp pulses along `path` (optional restrained focal glow <= 7). */
 export function stream(
   g: Stage,
   f: number,
@@ -266,13 +306,14 @@ export function stream(
   color: Ink,
   a = 1,
   r = 5.2,
+  glow = 0,
 ) {
   if (f < start || a <= 0.002) return;
   const env = clamp((f - start) / 24) * a;
   for (let k = 0; k < count; k++) {
     const age = f - start - (k * period) / count;
     if (age < 0) continue;
-    pulse(g, path, cycle(age, period), color, env, r);
+    pulse(g, path, cycle(age, period), color, env, r, glow);
   }
 }
 

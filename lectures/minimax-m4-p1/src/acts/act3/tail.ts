@@ -1,9 +1,9 @@
-// Act 3.10–3.12 · Pure 3Blue1Brown matte redesign:
+// Act 3.10–3.12 · Refined 3Blue1Brown Cinema:
 // Unified 1M QAT precision flow, 5-layer gradient-decoupled DSpark + YaRN, and 128/256/16 morphing onto Hardware Roofline.
 import {drawCurve3D, drawGrid3D, makeCam3D, type Cam3D, type Vec3} from '../../cinema3d';
 import {
-  Clock, Stage, P, at, clamp, col, cross, crossInk, cycle, dimTo, hBrace, hCtl, hPath, ink, lin,
-  matteBox, matteIntervals, mix, mono, off, on, packet, ramp, strike, surround, tex, trace, type XY,
+  Clock, Stage, P, at, clamp, col, cross, crossInk, cycle, dimTo, gradBox, gradIntervals,
+  hBrace, hCtl, hPath, ink, lin, mix, mono, off, on, packet, ramp, strike, surround, tex, trace, type XY,
 } from './kit';
 
 const proj = (cam:Cam3D, p:Vec3):XY => { const q = cam.project(p); return [q.x, q.y]; };
@@ -20,10 +20,10 @@ export function precision(g:Stage, b:Clock) {
   const f = b.frame, base = clamp(f/20);
   g.camera(mix(1, 1.012, ramp(f, at(b, 'moe'), 1400)), 0, 0, [960, 450]);
 
-  // Top unified 4-stage matte timeline floating directly on pure black (zero slide header).
+  // Top unified 4-stage luminous timeline floating directly on pure black (zero slide header).
   const tlX = 160, tlW = 1600, tlY = 104, tlH = 34, cellW = tlW/4;
-  matteIntervals(g, [tlX, tlY, tlW, tlH], 4, base, {
-    baseFill:P.blue, hiFill:P.green, baseAlpha:.24, hiAlpha:.86,
+  gradIntervals(g, [tlX, tlY, tlW, tlH], 4, base, {
+    c1:P.blue, c2:P.lightCyan, hi1:P.cyan, hi2:P.green, base:.28, hi:.92,
     lit:i => {
       const c = i === 0 ? 'm1' : i === 1 ? 'training' : i === 2 ? 'rl' : 'serving';
       return Math.max(on(b, c, 32), on(b, 'm1', 50)*ramp(f, at(b, 'm1')+18*i, 36));
@@ -56,8 +56,8 @@ export function precision(g:Stage, b:Clock) {
 
   const b1d = on(b, 'block1d', 32), packed = on(b, 'pack', 52);
   const blockW = mix(344, 232, packed), blockX = 480;
-  matteIntervals(g, [blockX, 254, blockW, 42], 8, l1*b1d, {
-    baseFill:P.orange, hiFill:P.gold, baseAlpha:.34, hiAlpha:.9,
+  gradIntervals(g, [blockX, 254, blockW, 42], 8, l1*b1d, {
+    c1:P.coral, c2:P.orange, hi1:P.gold, hi2:P.orange, base:.38, hi:.95,
     lit:i => on(b, 'fp4', 24)*ramp(f, at(b, 'fp4')+5*i, 24), main:true,
   });
   ink(g, '1D Block-Scaled FP4', blockX+blockW/2, 224, 21, l1*on(b, 'fp4', 24), P.gold);
@@ -72,7 +72,7 @@ export function precision(g:Stage, b:Clock) {
 
   const fwd1 = hPath([blockX+blockW+12, 274], [1232, 260]);
   g.bezier(...hCtl([blockX+blockW+12, 274], [1232, 260]), P.gold, {st:2.4, a:.85*l1*on(b, 'pts', 30), t:on(b, 'pts', 42), arrow:true});
-  for (let k = 0; k < 2; k++) packet(g, fwd1, cycle(f, 88, k/2), P.gold, l1*on(b, 'pack', 30), 5);
+  for (let k = 0; k < 2; k++) packet(g, fwd1, cycle(f, 88, k/2), P.gold, l1*on(b, 'pack', 30), 5.5, k === 0 ? 6 : 0);
 
   const bwd1 = on(b, 'bf16', 32), deq1 = on(b, 'deq', 36);
   const bwd1Path = hPath([1232, 304], [blockX+blockW+12, 294]);
@@ -90,14 +90,14 @@ export function precision(g:Stage, b:Clock) {
   tex(g, col(P.cyan, '\\text{FP8}'), 160, 550, 26, {align:'left', a:on(b, 'fp8', 24)*l2, write:on(b, 'fp8', 36)});
 
   const fp8 = on(b, 'fp8', 30), sp = on(b, 'sparse', 30), e4 = on(b, 'e4m3', 32);
-  matteIntervals(g, [480, 448, 310, 32], 6, l2*fp8, {
-    baseFill:P.blue, hiFill:P.lightCyan, baseAlpha:.32, hiAlpha:.86,
+  gradIntervals(g, [480, 448, 310, 32], 6, l2*fp8, {
+    c1:P.blue, c2:P.cyan, hi1:P.blue, hi2:P.lightCyan, base:.34, hi:.92,
     lit:i => on(b, 'shared', 24)*ramp(f, at(b, 'fp8')+6*i, 24), main:true,
   });
   ink(g, 'Proj & Shared (FP8)', 635, 424, 20, l2*fp8, P.lightCyan);
 
-  matteIntervals(g, [480, 504, 360, 38], 6, l2*sp, {
-    baseFill:P.blue, hiFill:P.cyan, baseAlpha:.28, hiAlpha:.88,
+  gradIntervals(g, [480, 504, 360, 38], 6, l2*sp, {
+    c1:P.blue, c2:P.cyan, hi1:P.cyan, hi2:P.green, base:.30, hi:.94,
     lit:i => e4*ramp(f, at(b, 'e4m3')+7*i, 24), main:true,
   });
   ink(g, 'Unscaled FP8 E4M3 · 无块缩放稀疏注意', 660, 568, 21, l2*on(b, 'unscaled', 28), P.cyan);
@@ -123,8 +123,8 @@ export function precision(g:Stage, b:Clock) {
   tex(g, col(P.purple, 'Q_{I}, K_{I}'), 160, 766, 26, {align:'left', a:on(b, 'keys', 24)*l3, write:on(b, 'keys', 36)});
 
   const qk = on(b, 'keys', 28), fp4q = on(b, 'fp4q', 32), sc = on(b, 'score', 32), sel = on(b, 'selection', 32);
-  matteIntervals(g, [480, 688, 176, 40], 4, l3*qk, {
-    baseFill:P.purple, hiFill:P.purple, baseAlpha:.36, hiAlpha:.88,
+  gradIntervals(g, [480, 688, 176, 40], 4, l3*qk, {
+    c1:P.purple, c2:P.magenta, hi1:P.purple, hi2:P.magenta, base:.40, hi:.92,
     lit:i => qk*ramp(f, at(b, 'keys')+5*i, 20), main:true,
   });
   ink(g, 'Index Q, K', 568, 660, 20, l3*qk, P.purple);
@@ -133,8 +133,8 @@ export function precision(g:Stage, b:Clock) {
   g.line([666, 708, mix(666, 766, fp4q), 708], P.gold, 2.4, l3*fp4q, fp4q > .95);
   packet(g, qLane, cycle(f, 64, 0), P.gold, l3*fp4q, 5);
 
-  matteIntervals(g, [778, 688, 208, 40], 4, l3*fp4q, {
-    baseFill:P.orange, hiFill:P.gold, baseAlpha:.36, hiAlpha:.9,
+  gradIntervals(g, [778, 688, 208, 40], 4, l3*fp4q, {
+    c1:P.coral, c2:P.orange, hi1:P.gold, hi2:P.orange, base:.38, hi:.95,
     lit:i => fp4q*ramp(f, at(b, 'fp4q')+6*i, 20), main:true,
   });
   ink(g, 'Block-Scaled FP4', 882, 660, 20, l3*on(b, 'bs', 28), P.gold);
@@ -144,7 +144,7 @@ export function precision(g:Stage, b:Clock) {
   packet(g, dLane, cycle(f, 70, .3), P.lightCyan, l3*sc, 5);
   tex(g, `${col(P.gold, '\\text{FP4}')} \\to ${col(P.lightCyan, '\\text{BF16}')}`, 1080, 664, 24, {a:l3*sc, write:on(b, 'score', 40)});
 
-  matteBox(g, [1174, 686, 176, 44], P.lightCyan, l3*sc, {line:P.white, st:1.25, fillAlpha:.88, main:true});
+  gradBox(g, [1174, 686, 176, 44], P.blue, P.lightCyan, l3*sc, {dir:'y', line:P.white, st:1.25, main:true});
   ink(g, 'BF16 Score', 1262, 708, 22, l3*sc, P.bg, 'center', 'anchor', 700);
 
   const sLane = hPath([1360, 708], [1424, 708]);
@@ -152,8 +152,8 @@ export function precision(g:Stage, b:Clock) {
   packet(g, sLane, cycle(f, 60, .5), P.green, l3*sel, 5);
 
   const topIdx = new Set([1, 4, 6]);
-  matteIntervals(g, [1436, 688, 324, 40], 8, l3*sel, {
-    baseFill:P.blue, hiFill:P.green, baseAlpha:.22, hiAlpha:.9,
+  gradIntervals(g, [1436, 688, 324, 40], 8, l3*sel, {
+    c1:P.blue, c2:P.green, hi1:P.cyan, hi2:P.green, base:.24, hi:.96,
     lit:i => topIdx.has(i) ? sel*ramp(f, at(b, 'selection')+8*i, 24) : 0, main:true,
   });
   ink(g, 'Adapts to Quant Error · 选块适应量化误差', 1598, 760, 21, l3*on(b, 'qerr', 30), P.green);
@@ -174,18 +174,18 @@ export function dspark(g:Stage, b:Clock) {
 
   // ── LEFT: Draft Evolution (1-Step MTP → 5-Layer Dense DSpark + Stop-Grad) ─
   const preOn = on(b, 'pre', 28), m1On = on(b, 'm1', 32);
-  matteIntervals(g, [164, 92, 684, 34], 2, base*leftFocus, {
-    baseFill:P.blue, hiFill:P.green, baseAlpha:.26, hiAlpha:.86,
+  gradIntervals(g, [164, 92, 684, 34], 2, base*leftFocus, {
+    c1:P.blue, c2:P.lightCyan, hi1:P.cyan, hi2:P.green, base:.28, hi:.92,
     lit:i => i === 0 ? preOn*(1-m1On*.7) : m1On, main:true,
   });
   const preAct = preOn*(1-m1On);
   crossInk(g, 'Pre-Training', 335, 150, 21, base*mix(.42, 1, preAct*leftFocus), P.gloss, P.lightCyan, preAct);
   crossInk(g, '1M → Post-Training', 677, 150, 21, base*mix(.42, 1, m1On*leftFocus), P.gloss, P.green, m1On);
 
-  // Matte M4 Backbone column + thin emerald SurroundingRectangle when protected by Stop-Grad.
+  // Luminous M4 Backbone column + thin emerald SurroundingRectangle when protected by Stop-Grad.
   const bbX = 156, bbY = 248, bbW = 192, bbH = 384;
   const unp = on(b, 'unpert', 36);
-  matteBox(g, [bbX, bbY, bbW, bbH], P.blue, base*leftFocus, {line:P.lightCyan, st:1.5, fillAlpha:.34, main:true});
+  gradBox(g, [bbX, bbY, bbW, bbH], P.blue, P.cyan, base*leftFocus, {dir:'y', line:P.lightCyan, st:1.5, fillAlpha:.38, main:true});
   for (let i = 1; i < 8; i++) g.line([bbX+10, bbY+i*bbH/8, bbX+bbW-10, bbY+i*bbH/8], P.white, 1, .2*base*leftFocus);
   surround(g, [bbX-6, bbY-6, bbW+12, bbH+12], P.green, unp*leftFocus, {st:2, main:true});
   ink(g, 'M4 Backbone', bbX+bbW/2, bbY-26, 24, base*leftFocus, P.white);
@@ -203,7 +203,7 @@ export function dspark(g:Stage, b:Clock) {
   // Phase 1: Single 1-Step MTP (fades cleanly into 5-Layer Dense DSpark).
   const early = off(b, 'replaces', 36), mtpShow = mtpA*early*leftFocus;
   if (mtpShow > .005) {
-    matteBox(g, [608, 384, 256, 92], P.lightCyan, mtpShow, {line:P.white, st:1.4, fillAlpha:.88, main:true});
+    gradBox(g, [608, 384, 256, 92], P.blue, P.lightCyan, mtpShow, {dir:'y', line:P.white, st:1.4, main:true});
     ink(g, '1-Step MTP', 736, 430, 27, mtpShow, P.bg, 'center', 'anchor', 700);
     ink(g, '单步多词元预测', 736, 506, 21, mtpShow, P.lightCyan);
     const jnt = on(b, 'jointly', 32)*early*leftFocus;
@@ -213,14 +213,14 @@ export function dspark(g:Stage, b:Clock) {
     ink(g, '联合训练加速收敛', 510, 772, 23, on(b, 'conv', 30)*early*leftFocus, P.lightCyan);
   }
 
-  // Phase 2: 5-Layer Dense DSpark matte emerald stack.
+  // Phase 2: 5-Layer Dense DSpark luminous cyan→green stack.
   const ds = on(b, 'five', 34)*leftFocus;
   if (ds > .005) {
     ink(g, '5-Layer Dense DSpark', 736, 224, 24, on(b, 'dspark', 28)*leftFocus, P.green);
     for (let i = 0; i < 5; i++) {
       const a = ramp(f, at(b, 'five')+10*i, 28)*leftFocus;
       const y = 270+i*66;
-      matteBox(g, [608, y, 256, 46], P.green, a, {line:P.white, st:1.3, fillAlpha:.88, main:true});
+      gradBox(g, [608, y, 256, 46], P.cyan, P.green, a, {dir:'y', line:P.white, st:1.3, main:true});
       mono(g, `DSpark L${i+1}`, 736, y+23, 21, a, P.bg);
     }
     ink(g, '5 层稠密草稿模型', 736, 616, 21, on(b, 'dspark', 28)*leftFocus, P.gloss);
@@ -248,8 +248,8 @@ export function dspark(g:Stage, b:Clock) {
   const rBase = Math.max(.36*base, on(b, 'positional', 32))*rightFocus;
   const uni = on(b, 'unified', 32)*rightFocus;
   const tokKinds = [0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0];
-  matteIntervals(g, [1040, 92, 740, 34], 12, Math.max(.42*rBase, on(b, 'text', 30)*rightFocus), {
-    baseFill:P.blue, hiFill:P.gold, baseAlpha:.32, hiAlpha:.88,
+  gradIntervals(g, [1040, 92, 740, 34], 12, Math.max(.42*rBase, on(b, 'text', 30)*rightFocus), {
+    c1:P.blue, c2:P.purple, hi1:P.gold, hi2:P.orange, base:.34, hi:.95,
     lit:i => tokKinds[i] ? on(b, 'text', 30)*ramp(f, at(b, 'text')+6*i, 22) : 0, main:true,
   });
   ink(g, 'Unified 1D RoPE (Text + Vision)', 1410, 150, 21, Math.max(.35*rBase, uni), P.white);
@@ -291,7 +291,7 @@ export function dspark(g:Stage, b:Clock) {
   const flatY = 678;
   const flatEnd = mix(cX0+80, cX1-16, Math.max(n20*.5, grow));
   g.path([[cX0, flatY], [flatEnd, flatY]], P.gold, 3.6, n20, true);
-  g.dot(flatEnd, flatY, 7, P.gold, n20, true);
+  g.dot(flatEnd, flatY, 7.5, P.gold, n20, true, 6);
   g.dot(flatEnd, flatY, 2.8, P.white, n20);
   tex(g, `${col(P.gold, '2{,}048')}\\;\\text{Selected}`, 1320, 618, 34, {a:n20, write:on(b, 'n2048', 44)});
   ink(g, '序列变长，选取数恒定', 1435, 724, 21, on(b, 'never2', 30)*rightFocus, P.gold);
@@ -325,21 +325,35 @@ export function silicon(g:Stage, b:Clock) {
   const morph = ramp(f, at(b, 'let'), 78);
   const upperDim = mix(1, .20, morph);
 
-  // ── Upper-Left: Matte 3D Silicon Plane (MMA Tiles + HBM Bus, zero glow) ──
+  // ── Upper-Left: Enriched 3D Silicon Wafer Die (Substrate Bevel + Gradient MMA Tiles + HBM Bus) ──
   const yaw = mix(-.54, -.34, lin(f, 0, b.row.frames));
   const cam = makeCam3D({yaw, pitch:.54, dist:7.0, cx:604, cy:296, scale:960, target:[0, 0, .15]});
+  // Physical 3D wafer thickness facets (front + right bevel) for tangible silicon depth.
+  const zSub = -.14;
+  const frontBevel:XY[] = [
+    proj(cam, [-2.3, -1.5, 0]), proj(cam, [2.3, -1.5, 0]),
+    proj(cam, [2.3, -1.5, zSub]), proj(cam, [-2.3, -1.5, zSub]),
+  ];
+  const rightBevel:XY[] = [
+    proj(cam, [2.3, -1.5, 0]), proj(cam, [2.3, 1.5, 0]),
+    proj(cam, [2.3, 1.5, zSub]), proj(cam, [2.3, -1.5, zSub]),
+  ];
+  g.poly(frontBevel, {fill:P.blue, fill2:P.cyan, line:P.lightCyan, st:1, a:bp*upperDim, fillAlpha:.22, main:false});
+  g.poly(rightBevel, {fill:P.blue, fill2:P.purple, line:P.lightCyan, st:1, a:bp*upperDim, fillAlpha:.18, main:false});
+
   drawGrid3D(g, cam, {
     xRange:[-2.3, 2.3], yRange:[-1.5, 1.5], stepX:.76, stepY:.75,
-    color:P.axis, borderColor:P.lightCyan, a:.26*bp*upperDim, borderAlpha:.7*bp*upperDim, main:true,
+    color:P.blue, borderColor:P.lightCyan, a:.28*bp*upperDim, borderAlpha:.78*bp*upperDim, main:true,
   });
 
   for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
     const x0 = -1.92+c*.98, y0 = -.90+r*.78, dx = .78, dy = .60;
     const pts = ([[x0, y0], [x0+dx, y0], [x0+dx, y0+dy], [x0, y0+dy]] as const).map(([u, v]) => proj(cam, [u, v, .02]));
     const tileLit = hw*ramp(f, at(b, 'silicon')+5*(r+c), 24);
+    const pulse = .84+.16*Math.sin(f*.06+r+c);
     g.poly(pts, {
-      fill:P.cyan, line:P.lightCyan, st:1.1,
-      a:Math.max(.22*bp, tileLit)*upperDim, fillAlpha:mix(.08, .38, tileLit), main:true,
+      fill:P.blue, fill2:P.lightCyan, line:P.lightCyan, st:1.15,
+      a:Math.max(.26*bp, tileLit)*upperDim, fillAlpha:mix(.12, .52*pulse, tileLit), main:true,
     });
   }
 
@@ -362,7 +376,7 @@ export function silicon(g:Stage, b:Clock) {
     });
   }
 
-  // Matte emerald HBM bus along the front edge of the die.
+  // Emerald HBM bus along the front edge of the die.
   const hbmPts:XY[] = Array.from({length:25}, (_, i) => proj(cam, [mix(-2.2, 2.2, i/24), -1.44, .03]));
   g.path(hbmPts, P.green, 3, hw*upperDim, true);
   for (let k = 0; k < 3; k++) packet(g, hbmPts, cycle(f, 82, k/3), P.green, hw*upperDim, 5);
@@ -376,7 +390,7 @@ export function silicon(g:Stage, b:Clock) {
     g.line([254, 378, hx, hy], P.green, 1.3, .75*hw*preLetOut);
   }
 
-  // ── Upper-Right: Stark Matte Contrast (Paper FLOPs ↓ vs Silicon Time ↑) ──
+  // ── Upper-Right: Stark Luminous Gradient Contrast (Paper FLOPs ↓ vs Silicon Time ↑) ──
   const bx = 1196, bw = 540;
   const fl = on(b, 'flops', 32)*preLetOut, ms = on(b, 'ms', 32)*preLetOut;
   const fewer = on(b, 'fewer', 56), slow = on(b, 'slow', 56);
@@ -384,14 +398,14 @@ export function silicon(g:Stage, b:Clock) {
   ink(g, 'Paper FLOPs', bx, 114, 23, fl, P.white, 'left');
   g.rect([bx, 140, bw, 32], P.axis, 1.3, fl, true, true);
   const flW = mix(bw, bw*.3, fewer);
-  matteBox(g, [bx, 140, flW, 32], P.gold, fl, {line:P.white, st:1.2, fillAlpha:.88, main:true});
+  gradBox(g, [bx, 140, flW, 32], P.gold, P.green, fl, {dir:'x', line:P.white, st:1.25, main:true});
   ink(g, '↓', bx+flW+18, 156, 26, fl*fewer, P.gold, 'left');
 
   ink(g, 'Silicon Time (ms)', bx, 224, 23, ms, P.white, 'left');
   const baseMsW = bw*.54;
   g.rect([bx, 250, baseMsW, 32], P.axis, 1.3, ms, true, true);
   const msW = mix(baseMsW, bw, slow);
-  matteBox(g, [bx, 250, msW, 32], P.coral, ms, {line:P.white, st:1.2, fillAlpha:.9, main:true});
+  gradBox(g, [bx, 250, msW, 32], P.orange, P.coral, ms, {dir:'x', line:P.white, st:1.25, main:true});
 
   const krn = on(b, 'kernel', 30)*preLetOut;
   ink(g, 'Fewer Tokens ≠ Faster Kernel', bx, 336, 27, krn, P.coral, 'left', 'anchor', 700);
@@ -409,7 +423,7 @@ export function silicon(g:Stage, b:Clock) {
 
     const roofCurve:XY[] = [[rx0+24, ryB-16], [rKnee, ryT], [rx1-12, ryT]];
     g.poly([[rx0+24, ryB], [rx0+24, ryB-16], [rKnee, ryT], [rx1-12, ryT], [rx1-12, ryB]], {
-      fill:P.green, a:rfOn*drv, fillAlpha:.10, main:false,
+      fill:P.cyan, fill2:P.green, a:rfOn*drv, fillAlpha:.14, main:false,
     });
     g.path(trace(roofCurve, drv), P.green, 3.6, rfOn, true);
     g.line([rKnee, ryT, rKnee, ryB], P.axis, 1.2, .45*rfOn*drv, false, false, true);
@@ -434,11 +448,11 @@ export function silicon(g:Stage, b:Clock) {
     const numY = mix(y0, rty-92, morph);
     const lawY = mix(y0+84, rty-50, morph);
 
-    // Dashed drop-line & matte operating dot emerge cleanly once the integer settles above the slope.
+    // Dashed drop-line & operating dot emerge cleanly once the integer settles above the slope (1 hero focal glow on 256).
     if (morph > .72) {
       const land = clamp((morph-.72)/.28);
       g.line([rtx, rty, rtx, ryB], color, 1.3, .55*land, false, false, true);
-      g.dot(rtx, rty, 7.5, color, land, true);
+      g.dot(rtx, rty, 7.5, color, land, true, n === '256' ? 6 : 0);
       g.dot(rtx, rty, 2.8, P.white, land);
     }
 

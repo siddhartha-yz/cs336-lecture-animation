@@ -1,25 +1,25 @@
-// Act 3.1–3.4 · Pure 3Blue1Brown matte redesign:
-// dynamic 28px alignment & 631M ViT, within-segment bidirectional mask, 3D RoPE (Eq 7), 4×/8× compression (Eq 8).
+// Act 3.1–3.4 · Refined 3Blue1Brown Cinema:
+// dynamic 28px alignment & 631M ViT, within-segment bidirectional mask, enriched 3D RoPE (Eq 7), 4×/8× compression (Eq 8).
 import {drawAxes3D, drawGrid3D, drawSurface3D, makeCam3D, type Cam3D, type Vec3} from '../../cinema3d';
 import {
-  Clock, Stage, P, at, arc, check, clamp, col, cross, cycle, dimTo, hBrace, hCtl, hPath, ink, lin,
-  matteBox, matteIntervals, mix, off, on, packet, ramp, stairs, strike, surround, tex, texW,
+  Clock, Stage, P, at, arc, check, clamp, col, cross, cycle, dimTo, gradBox, gradIntervals,
+  hBrace, hCtl, hPath, ink, lin, mix, off, on, packet, ramp, stairs, strike, surround, tex, texW,
   vEm, vH, vHi, vT, vTheta, vW, vZ, type XY,
 } from './kit';
 
 const proj = (cam:Cam3D, p:Vec3):XY => { const q = cam.project(p); return [q.x, q.y]; };
 
 // ── 3.1 · Dynamic 28 px Alignment & 32-Layer 631M MiniMax ViT ───────────────
-// Zero "ACT 3" card, zero slide header, zero glow: crisp matte frames snap to 28px grid → clean 32-slab ViT.
-type FrameBox = {x:number; y:number; w0:number; h0:number; w:number; h:number; fill:string};
-const LAND:FrameBox = {x:164, y:268, w0:435, h0:255, w:448, h:252, fill:P.blue};
-const PORT:FrameBox = {x:656, y:268, w0:155, h0:236, w:168, h:252, fill:P.cyan};
-const VID:FrameBox = {x:164, y:568, w0:296, h0:152, w:308, h:168, fill:P.purple};
+// Zero "ACT 3" card, zero slide header, zero rect glow: jewel-gradient frames snap to 28px grid → 32-slab ViT.
+type FrameBox = {x:number; y:number; w0:number; h0:number; w:number; h:number; c1:string; c2:string};
+const LAND:FrameBox = {x:164, y:268, w0:435, h0:255, w:448, h:252, c1:P.blue, c2:P.lightCyan};
+const PORT:FrameBox = {x:656, y:268, w0:155, h0:236, w:168, h:252, c1:P.cyan, c2:P.lightCyan};
+const VID:FrameBox = {x:164, y:568, w0:296, h0:152, w:308, h:168, c1:P.purple, c2:P.magenta};
 
 function mediaFrame(g:Stage, m:FrameBox, k:number, snap:number, a:number, dx=0, dy=0, g28=0, g14=0) {
   if (a <= .002) return;
   const w = mix(m.w0*k, m.w, snap), h = mix(m.h0*k, m.h, snap), x = m.x+dx, y = m.y+dy;
-  matteBox(g, [x, y, w, h], m.fill, a, {line:P.white, st:1.4, fillAlpha:.34, main:true});
+  gradBox(g, [x, y, w, h], m.c1, m.c2, a, {dir:'y', line:P.white, st:1.4, fillAlpha:.38, main:true});
   // Clean geometric ridge silhouette so aspect preservation reads instantly.
   g.path([
     [x+.08*w, y+.70*h], [x+.34*w, y+.42*h], [x+.56*w, y+.62*h], [x+.78*w, y+.34*h], [x+.92*w, y+.70*h],
@@ -62,9 +62,9 @@ export function pathway(g:Stage, b:Clock) {
       g.bezier(p0, c1, c2, p1, color, {st:2, a:.85*m, t:on(b, cue, 36)});
     });
     const barOn = on(b, 'videos', 36)*topRetire;
-    matteIntervals(g, [560, 98, 560, 32], 10, barOn, {
-      baseFill:P.blue, hiFill:P.green, baseAlpha:.32, hiAlpha:.82,
-      lit:i => clamp(ramp(f, at(b, 'videos')+4*i, 26))*.85, main:true,
+    gradIntervals(g, [560, 98, 560, 32], 10, barOn, {
+      c1:P.blue, c2:P.lightCyan, hi1:P.cyan, hi2:P.green, base:.34, hi:.92,
+      lit:i => clamp(ramp(f, at(b, 'videos')+4*i, 26))*.88, main:true,
     });
     ink(g, 'Unified Pre-Training · 联合预训练', 840, 70, 23, barOn, P.white);
   }
@@ -102,11 +102,11 @@ export function pathway(g:Stage, b:Clock) {
   if (mw > .002) {
     const v = (f-at(b, 'm22'))/44, tri = 13-Math.abs(13-v%26);
     const wx = LAND.x+28*(1+stairs(tri)), wy = LAND.y+28*3;
-    matteBox(g, [wx, wy, 28, 28], P.gold, .38*mw, {line:P.gold, st:2, fillAlpha:1, main:false});
+    gradBox(g, [wx, wy, 28, 28], P.gold, P.orange, mw, {dir:'y', line:P.gold, st:2, fillAlpha:.45, main:false});
     surround(g, [wx-2, wy-2, 32, 32], P.gold, mw, {st:1.8});
   }
 
-  // D · Right-center 32-Layer 631M MiniMax ViT: 32 crisp stacked matte slabs directly on black (NO outer frame).
+  // D · Right-center 32-Layer 631M MiniMax ViT: 32 luminous blue→green gradient slabs directly on black.
   const vit = on(b, 'patches', 38);
   const VX = 1094, VW = 186, VY = 250, VH = 516;
   ink(g, 'MiniMax ViT', VX+VW/2, 220, 26, Math.max(intro*.22, vit), P.white);
@@ -114,10 +114,10 @@ export function pathway(g:Stage, b:Clock) {
   for (let i = 0; i < 32; i++) {
     const y = VY+VH-14-i*16;
     const la = Math.max(intro*.14, vit*ramp(f, at(b, 'layers')+4*i, 22));
-    matteBox(g, [VX, y, VW, 10], P.green, la, {line:P.white, st:.75, fillAlpha:.82, main:true});
+    gradBox(g, [VX, y, VW, 10], P.blue, P.green, la, {dir:'x', line:P.white, st:.75, main:true});
   }
 
-  // Clean matte Bezier trajectories carrying packets from the 3 aligned inputs into the ViT stack.
+  // Clean Bezier trajectories carrying packets from the 3 aligned inputs into the ViT stack (1 hero glow bead on lane 0).
   const lanes:[XY, XY, string][] = [
     [[LAND.x+LAND.w+6, LAND.y+LAND.h/2], [VX-10, 412], P.cyan],
     [[PORT.x+PORT.w+6, PORT.y+PORT.h/2], [VX-10, 476], P.lightCyan],
@@ -128,7 +128,7 @@ export function pathway(g:Stage, b:Clock) {
     const lt = ramp(f, at(b, 'patches')+10*i, 42);
     g.bezier(a0, c1, c2, d0, color, {st:2, a:.82*vit, t:lt, arrow:lt > .96});
     if (vit > .25) {
-      packet(g, hPath(p0, p1, 24), cycle(f, 84, i/3), P.gold, vit*ramp(f, at(b, 'patches')+36, 24), 5);
+      packet(g, hPath(p0, p1, 24), cycle(f, 84, i/3), P.gold, vit*ramp(f, at(b, 'patches')+36, 24), 5.5, i === 0 ? 6 : 0);
     }
   });
 
@@ -179,30 +179,30 @@ export function segments(g:Stage, b:Clock) {
   tex(g, `F_{\\max} = ${col(P.gold, '4')}`, 1608, 128, 46, {a:on(b, 'c4', 18), write:on(b, 'c4', 44)});
   ink(g, '≤ 4 压缩帧 (8 采样帧)', 1608, 184, 21, s8, P.gloss);
 
-  // Upper strip: 12 sampled frames → subtle matte ribbons → 6 compressed frames (Seg 1: 4, Seg 2: 2).
+  // Upper strip: 12 sampled frames → luminous two-tone ribbons → 6 compressed frames (Seg 1: 4, Seg 2: 2).
   ink(g, 'Sampled', FX-18, 92, 21, vid, P.gloss, 'right');
-  matteIntervals(g, [FX, 74, FW, 34], 12, vid, {
-    baseFill:P.cyan, hiFill:P.coral, baseAlpha:.58, hiAlpha:.78,
+  gradIntervals(g, [FX, 74, FW, 34], 12, vid, {
+    c1:P.blue, c2:P.lightCyan, hi1:P.coral, hi2:P.orange, base:.72, hi:.92,
     lit:i => i >= 8 ? 1 : 0, main:true,
   });
 
   for (let c = 0; c < 6; c++) {
     const x0 = FX+c*CW, ra = ramp(f, at(b, 'c4')+10*c, 28);
-    const fill = c < 4 ? P.cyan : P.coral;
-    g.zoomRibbon([x0+4, x0+CW-4, 110], [x0+10, x0+CW-10, 174], fill, {
-      line:fill, st:1, a:.55*ra, fillAlpha:.14, t:ra, main:false,
+    const [c1, c2] = c < 4 ? [P.blue, P.lightCyan] : [P.coral, P.orange];
+    g.zoomRibbon([x0+4, x0+CW-4, 110], [x0+10, x0+CW-10, 174], c1, {
+      fill2:c2, line:c2, st:1, a:.58*ra, fillAlpha:.16, t:ra, main:false,
     });
-    matteBox(g, [x0+4, 176, CW-8, 40], fill, ra, {line:P.white, st:1.25, fillAlpha:.84, main:true});
+    gradBox(g, [x0+4, 176, CW-8, 40], c1, c2, ra, {dir:'y', line:P.white, st:1.25, main:true});
   }
 
   // Surrounding Text + Static Image (1 independent segment).
-  matteIntervals(g, [144, 178, 114, 36], 3, intro, {baseFill:P.axis, baseAlpha:.42, main:true});
-  matteIntervals(g, [1278, 178, 114, 36], 3, intro, {baseFill:P.axis, baseAlpha:.42, main:true});
+  gradIntervals(g, [144, 178, 114, 36], 3, intro, {c1:P.axis, c2:P.gloss, base:.44, main:true});
+  gradIntervals(g, [1278, 178, 114, 36], 3, intro, {c1:P.axis, c2:P.gloss, base:.44, main:true});
   ink(g, 'Text', 201, 246, 20, intro, P.gloss);
   ink(g, 'Text', 1335, 246, 20, intro, P.gloss);
 
   const img = on(b, 'static', 30);
-  matteBox(g, [296, 176, 152, 40], P.lightCyan, img, {line:P.white, st:1.25, fillAlpha:.84, main:true});
+  gradBox(g, [296, 176, 152, 40], P.blue, P.lightCyan, img, {dir:'y', line:P.white, st:1.25, main:true});
   ink(g, 'Image', 372, 246, 20, img, P.lightCyan);
 
   // Explicit gold boundary walls (never cross text or image boundaries).
@@ -231,10 +231,10 @@ export function segments(g:Stage, b:Clock) {
     g.rect([x+3, y+3, MC-6, MC-6], P.axis, 1, .35*mk, true);
     if (same) {
       const a = bi*ramp(f, at(b, 'bidir')+5*(r+c), 24);
-      const fill = segOf(r) ? P.coral : P.cyan;
+      const [c1, c2] = segOf(r) ? [P.coral, P.orange] : [P.blue, P.lightCyan];
       const hit = clamp(1-Math.abs(activeRow-r)*1.6);
       const dim = mix(1, dimTo(hit, .34), sweep);
-      matteBox(g, [x+3, y+3, MC-6, MC-6], fill, a*dim, {line:P.white, st:1.2, fillAlpha:.86, main:true});
+      gradBox(g, [x+3, y+3, MC-6, MC-6], c1, c2, a*dim, {dir:'y', line:P.white, st:1.2, main:true});
       if (sweep*hit > .01) surround(g, [x+2, y+2, MC-4, MC-4], P.gold, sweep*hit, {st:1.8});
     }
   }
@@ -252,16 +252,16 @@ export function segments(g:Stage, b:Clock) {
   ink(g, '段间严格零关注', RX, 462, 23, on(b, 'cross', 30), P.coral, 'left');
 
   const pk = on(b, 'packed', 34), vl = on(b, 'varlen', 48), zp = on(b, 'zero', 30);
-  const seqs:[string, number][] = [[P.cyan, 4], [P.coral, 2], [P.lightCyan, 1]];
+  const seqs:[string, string, number][] = [[P.blue, P.lightCyan, 4], [P.coral, P.orange, 2], [P.cyan, P.green, 1]];
   const PX = 1090, U = 44, PAD_GAP = 22;
 
   // Ghost padded slots stay faintly behind with dashed wasted cells cleanly crossed out.
   ink(g, 'Padded', PX-20, 588, 22, pk*mix(1, .38, vl), P.gloss, 'right');
-  seqs.forEach(([fill, n], s) => {
+  seqs.forEach(([c1, c2, n], s) => {
     const sx = PX+s*(4*U+PAD_GAP);
     for (let i = 0; i < 4; i++) {
       const x = sx+i*U;
-      if (i < n) matteBox(g, [x, 568, U-6, 38], fill, pk*mix(.85, .22, vl), {line:P.white, st:1, fillAlpha:.8, main:true});
+      if (i < n) gradBox(g, [x, 568, U-6, 38], c1, c2, pk*mix(.88, .24, vl), {dir:'y', line:P.white, st:1, main:true});
       else g.rect([x, 568, U-6, 38], P.axis, 1.3, pk*mix(.75, .2, vl), false, true);
     }
   });
@@ -270,13 +270,13 @@ export function segments(g:Stage, b:Clock) {
   // Active segments physically compact downward & leftward into edge-to-edge packed varlen sequence!
   ink(g, 'Packed Varlen', PX-20, 718, 22, vl, P.white, 'right');
   let cursor = PX;
-  seqs.forEach(([fill, n], s) => {
+  seqs.forEach(([c1, c2, n], s) => {
     const sx = PX+s*(4*U+PAD_GAP);
     const slide = ramp(f, at(b, 'varlen')+8*s, 46);
     for (let i = 0; i < n; i++) {
       const x = mix(sx+i*U, cursor+i*U, slide);
       const y = mix(568, 698, slide);
-      matteBox(g, [x, y, U-6, 40], fill, vl, {line:P.white, st:1.25, fillAlpha:.88, main:true});
+      gradBox(g, [x, y, U-6, 40], c1, c2, vl, {dir:'y', line:P.white, st:1.25, main:true});
     }
     cursor += n*U;
     if (s < 2) g.line([cursor-3, 690, cursor-3, 746], P.gold, 2.4, vl*slide);
@@ -290,17 +290,17 @@ export function segments(g:Stage, b:Clock) {
 
 // ── 3.3 · 3D RoPE: 26t + 26h + 26w + 2 & Eq (7) ────────────────────────────
 const HX = 180, DPX = 19.5, HY = 588;
-const BANDS:[string, string, number, number, string][] = [
-  ['Time', 'n26t', 0, 26, P.purple],
-  ['Height', 'n26h', 26, 26, P.cyan],
-  ['Width', 'n26w', 52, 26, P.green],
-  ['Unchanged', 'two', 78, 2, P.gloss],
+const BANDS:[string, string, number, number, string, string, string][] = [
+  ['Time', 'n26t', 0, 26, P.purple, P.purple, P.magenta],
+  ['Height', 'n26h', 26, 26, P.cyan, P.blue, P.lightCyan],
+  ['Width', 'n26w', 52, 26, P.green, P.cyan, P.green],
+  ['Unchanged', 'two', 78, 2, P.gloss, P.axis, P.gloss],
 ];
 
 export function rope(g:Stage, b:Clock) {
   const f = b.frame, intro = clamp(f/20);
 
-  // A · Top-left matte 3D (t, h, w) coordinate prism (zero glow, crisp color-linked triad axes).
+  // A · Top-left enriched 3D (t, h, w) coordinate prism (dual-hue gradient facets + 1 focal hero point).
   const yaw = mix(-.76, -.48, lin(f, 0, b.row.frames));
   const cam = makeCam3D({yaw, pitch:.38, dist:6.6, cx:384, cy:266, scale:720, target:[0, 0, .55]});
   const lat = Math.max(intro*.45, on(b, 'each', 36));
@@ -309,11 +309,11 @@ export function rope(g:Stage, b:Clock) {
 
   drawGrid3D(g, cam, {
     xRange:[-xSpan, xSpan], yRange:[-1.2, 1.2], stepX:xSpan/2, stepY:.6,
-    color:P.axis, borderColor:P.gloss, a:.24*lat, borderAlpha:.58*lat,
+    color:P.blue, borderColor:P.lightCyan, a:.28*lat, borderAlpha:.68*lat,
   });
   drawAxes3D(g, cam, {
     xRange:[-xSpan, xSpan+.35], yRange:[-1.2, 1.55], zRange:[0, 1.45],
-    origin:[-xSpan, -1.2, 0], ticks:3, color:P.white, a:.85*lat, st:1.8,
+    origin:[-xSpan, -1.2, 0], ticks:3, color:P.white, a:.88*lat, st:1.8,
   });
   // Color-linked triad arrows from origin matching the 26t + 26h + 26w bar below.
   {
@@ -321,25 +321,25 @@ export function rope(g:Stage, b:Clock) {
     const pw = proj(cam, [xSpan+.35, -1.2, 0]);
     const pt = proj(cam, [-xSpan, 1.55, 0]);
     const ph = proj(cam, [-xSpan, -1.2, 1.45]);
-    g.line([o[0], o[1], pw[0], pw[1]], P.green, 2.2, .9*lat, true);
-    g.line([o[0], o[1], pt[0], pt[1]], P.purple, 2.2, .9*lat, true);
-    g.line([o[0], o[1], ph[0], ph[1]], P.cyan, 2.2, .9*lat, true);
+    g.line([o[0], o[1], pw[0], pw[1]], P.green, 2.2, .92*lat, true);
+    g.line([o[0], o[1], pt[0], pt[1]], P.purple, 2.2, .92*lat, true);
+    g.line([o[0], o[1], ph[0], ph[1]], P.cyan, 2.2, .92*lat, true);
   }
 
   const sliceA = on(b, 'each', 36);
   const tSlices = [
-    {y:-.7, c:P.cyan, a:.20*sliceA},
-    {y:.15, c:P.purple, a:.22*on(b, 'restart', 36)},
-    {y:.95, c:P.coral, a:.22*on(b, 'boundary', 36)},
+    {y:-.7, c1:P.blue, c2:P.lightCyan, w:P.lightCyan, a:.28*sliceA},
+    {y:.15, c1:P.purple, c2:P.magenta, w:P.purple, a:.30*on(b, 'restart', 36)},
+    {y:.95, c1:P.coral, c2:P.orange, w:P.coral, a:.30*on(b, 'boundary', 36)},
   ];
   for (const sl of tSlices) {
     if (sl.a <= .005) continue;
     drawSurface3D(g, cam, (u, v) => [mix(-xSpan, xSpan, u), sl.y, mix(.08, 1.15, v)], [0, 1], [0, 1], {
-      nu:6, nv:4, color:sl.c, wireColor:sl.c, wireSt:.7, a:sl.a, yMaxScreen:415, main:true,
+      nu:8, nv:5, color:sl.c1, color2:sl.c2, wireColor:sl.w, wireSt:.75, a:sl.a, yMaxScreen:415, main:true,
     });
   }
 
-  // Highlighted patch coordinate (t, h, w) with crisp dashed drop-lines to the 3 axes.
+  // Highlighted patch coordinate (t, h, w) with crisp dashed drop-lines + 1 restrained hero focal glow dot.
   const pick = on(b, 'coord', 30);
   const px3:Vec3 = [mix(.2, .65, wide), mix(-.7, .15, on(b, 'restart', 40)), .78];
   if (pick > .005) {
@@ -354,8 +354,8 @@ export function rope(g:Stage, b:Clock) {
     g.dot(pH[0], pH[1], 4.5, P.cyan, pick);
     g.dot(pW[0], pW[1], 4.5, P.green, pick);
     g.dot(pT[0], pT[1], 4.5, P.purple, pick);
-    g.dot(p[0], p[1], 8, P.gold, pick, true);
-    g.dot(p[0], p[1], 3, P.white, pick);
+    g.dot(p[0], p[1], 8.5, P.gold, pick, true, 7);
+    g.dot(p[0], p[1], 3.2, P.white, pick);
   }
   { const [x, y] = proj(cam, [xSpan+.48, -1.2, 0]); tex(g, vW, x+6, Math.min(400, y), 28, {a:lat, align:'left'}); }
   { const [x, y] = proj(cam, [-xSpan, 1.72, 0]); tex(g, vT, x-4, Math.min(400, y-6), 28, {a:lat, align:'right'}); }
@@ -410,15 +410,15 @@ export function rope(g:Stage, b:Clock) {
     g.dot(cx, cy, 3.5, P.white, a);
   });
 
-  // E · 80-Dim Attention Head Matte Bar (26t + 26h + 26w + 2) with spotlight dimming.
+  // E · 80-Dim Attention Head Gradient Bar (26t + 26h + 26w + 2) with spotlight dimming.
   ink(g, '80-Dim Attention Head · 80 维注意力头', HX, 554, 23, head, P.white, 'left');
   g.rect([HX, HY, 80*DPX, 64], P.white, 1.4, head, true);
-  BANDS.forEach(([label, cue, d0, n, fill], i) => {
+  BANDS.forEach(([label, cue, d0, n, fill, c1, c2], i) => {
     const a = on(b, cue, 30), x = HX+DPX*d0, w = DPX*n;
     if (a <= .005) return;
     const spot = dimTo(Math.max(activeBand[i], allLit), .36);
-    matteIntervals(g, [x, HY, w*a, 64], i < 3 ? 13 : 2, a, {
-      baseFill:fill, hiFill:fill, baseAlpha:.86*spot, hiAlpha:.86*spot, lit:() => 0, edge:P.white, main:true,
+    gradIntervals(g, [x, HY, w*a, 64], i < 3 ? 13 : 2, a, {
+      c1, c2, hi1:c1, hi2:c2, base:.92*spot, hi:.92*spot, lit:() => 0, edge:P.white, main:true,
     });
     if (activeBand[i] > .02) surround(g, [x-3, HY-3, w+6, 70], P.gold, activeBand[i], {st:1.6});
     if (i < 3) {
@@ -461,12 +461,12 @@ export function compress(g:Stage, b:Clock) {
   surround(g, [332, fY, GRID, GRID], P.magenta, inp*.26, {st:1.1, dashed:true, main:false});
   for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
     const dx = c*(SZ+GAP), dy = r*(SZ+GAP);
-    // Frame t (purple)
-    matteBox(g, [f1X+dx, fY+dy, SZ, SZ], P.purple, inp*(1-.45*mergeT), {line:P.white, st:1.25, fillAlpha:.86, main:true});
-    // Frame t+1 (magenta, fades cleanly into unified compressed frame)
-    matteBox(g, [f2X+dx, fY+dy, SZ, SZ], P.magenta, inp*(1-mergeT*.85), {line:P.white, st:1.25, fillAlpha:.82, main:true});
-    // Merged compressed patch (cyan, emerges smoothly as the two frames fuse)
-    matteBox(g, [492+dx, fY+dy, SZ, SZ], P.cyan, cf, {line:P.white, st:1.35, fillAlpha:.88, main:true});
+    // Frame t (purple → magenta)
+    gradBox(g, [f1X+dx, fY+dy, SZ, SZ], P.purple, P.magenta, inp*(1-.45*mergeT), {dir:'y', line:P.white, st:1.25, main:true});
+    // Frame t+1 (magenta → pink, fades cleanly into unified compressed frame)
+    gradBox(g, [f2X+dx, fY+dy, SZ, SZ], P.magenta, P.pink, inp*(1-mergeT*.85), {dir:'y', line:P.white, st:1.25, main:true});
+    // Merged compressed patch (blue → lightCyan, emerges smoothly as the two frames fuse)
+    gradBox(g, [492+dx, fY+dy, SZ, SZ], P.blue, P.lightCyan, cf, {dir:'y', line:P.white, st:1.35, main:true});
   }
   ink(g, 'Frame t', 164+GRID/2, fY-28, 21, inp*(1-mergeT), P.purple);
   ink(g, 'Frame t+1', 332+GRID/2, fY-28, 21, inp*(1-mergeT), P.magenta);
@@ -481,17 +481,17 @@ export function compress(g:Stage, b:Clock) {
   });
   ink(g, '时域 2× 压缩', 164, 636, 22, convA, P.purple, 'left');
 
-  // Stage 2 (Center-Left, x = 708..796): Slender 32-Layer ViT matte pillar.
+  // Stage 2 (Center-Left, x = 708..796): Slender 32-Layer ViT luminous blue→green pillar.
   const vit = Math.max(intro*.3, on(b, 'ends', 36));
   const VX = 716, VW = 84, VY = 204, VH = 370;
   ink(g, '32-Layer ViT', VX+VW/2, VY-26, 21, vit, P.green);
   for (let i = 0; i < 32; i++) {
     const la = vit*ramp(f, at(b, 'ends')+2.5*i, 18);
-    matteBox(g, [VX, VY+VH-10-i*11.4, VW, 7], P.green, la, {line:P.white, st:.6, fillAlpha:.82, main:true});
+    gradBox(g, [VX, VY+VH-10-i*11.4, VW, 7], P.blue, P.green, la, {dir:'x', line:P.white, st:.6, main:true});
   }
   const inP = hPath([492+GRID+10, fY+GRID/2], [VX-10, fY+GRID/2], 20);
   g.bezier(...hCtl([492+GRID+10, fY+GRID/2], [VX-10, fY+GRID/2]), P.cyan, {st:2, a:.8*cf, t:cf, arrow:cf > .95});
-  packet(g, inP, cycle(f, 76, 0), P.cyan, cf*off(b, 'interleave', 30), 5);
+  packet(g, inP, cycle(f, 76, 0), P.cyan, cf*off(b, 'interleave', 30), 5.5, 6);
 
   // Stage 3 (Center-Right, x = 880..1460): 2×2 window of 4 patches physically folds & merges into 1 gold token e_m!
   const out = on(b, 'output', 34), prj = on(b, 'projects', 36), fuse = ramp(f, at(b, 'fuses'), 72);
@@ -505,7 +505,7 @@ export function compress(g:Stage, b:Clock) {
   // 2×2 source patch window stays softly visible as ghost once projected.
   P0.forEach(([x, y], i) => {
     const pa = out*ramp(f, at(b, 'output')+6*i, 20);
-    matteBox(g, [x, y, SZ, SZ], P.blue, pa*mix(1, .36, fuse), {line:P.white, st:1.25, fillAlpha:.86, main:true});
+    gradBox(g, [x, y, SZ, SZ], P.blue, P.cyan, pa*mix(1, .36, fuse), {dir:'y', line:P.white, st:1.25, main:true});
     tex(g, `h_{${i}}`, x+SZ/2, y+SZ/2, 22, {a:pa*mix(1, .36, fuse), color:P.bg});
   });
   surround(g, [898, fY-8, GRID+16, GRID+16], P.gold, on(b, 'win', 28)*mix(1, .38, fuse), {st:1.8});
@@ -519,7 +519,7 @@ export function compress(g:Stage, b:Clock) {
     const bw = mix(78, 68, mg), bh = mix(42, 60, mg);
     g.bezier(...hCtl([906+GRID+10, i < 2 ? fY+SZ/2 : fY+SZ+GAP+SZ/2], [zx0-6, zy0+21]),
       P.lightCyan, {st:1.6, a:.72*a*(1-.6*mg), t:a});
-    matteBox(g, [cx, cy, bw, bh], P.lightCyan, a*(1-.82*mg), {line:P.white, st:1.2, fillAlpha:.84, main:true});
+    gradBox(g, [cx, cy, bw, bh], P.cyan, P.lightCyan, a*(1-.82*mg), {dir:'y', line:P.white, st:1.2, main:true});
     tex(g, `z_{${i}}`, cx+bw/2, cy+bh/2, 22, {a:a*(1-mg), color:P.bg});
     if (fuse > .05) {
       g.bezier(...hCtl([zx0+78, zy0+21], [emX-40, emY]), P.gold, {st:1.8, a:.72*fuse, t:fuse});
@@ -530,7 +530,7 @@ export function compress(g:Stage, b:Clock) {
   // Target token slot outline appears on `fuses`, then fills solidly as the single merged token e_m!
   surround(g, [emX-36, emY-32, 72, 64], P.gold, fuse*.45, {st:1.3, dashed:true, main:true});
   const emA = ramp(f, at(b, 'merge')+20, 28);
-  matteBox(g, [emX-36, emY-32, 72, 64], P.gold, emA, {line:P.white, st:1.6, fillAlpha:.92, main:true});
+  gradBox(g, [emX-36, emY-32, 72, 64], P.gold, P.orange, emA, {dir:'y', line:P.white, st:1.6, main:true});
   surround(g, [emX-42, emY-38, 84, 76], P.gold, emA*off(b, 'interleave', 24), {st:1.6});
   tex(g, 'e_{m}', emX, emY, 28, {a:emA, color:P.bg});
   ink(g, '1 Token', emX, emY+56, 21, emA, P.gold);
@@ -549,8 +549,8 @@ export function compress(g:Stage, b:Clock) {
   const SX = 906, SW = 46, SG = 8;
   kinds.forEach((v, i) => {
     const a = il*ramp(f, at(b, 'interleave')+4*i, 20);
-    matteBox(g, [SX+i*(SW+SG), 690, SW, 34], v ? P.gold : P.axis, a, {
-      line:P.white, st:1.1, fillAlpha:v ? .88 : .42, main:true,
+    gradBox(g, [SX+i*(SW+SG), 690, SW, 34], v ? P.gold : P.axis, v ? P.orange : P.gloss, a, {
+      dir:'y', line:P.white, st:1.1, fillAlpha:v ? 1 : .45, main:true,
     });
   });
   hBrace(g, SX, SX+12*(SW+SG)-SG, 732, 1, 16, P.lightCyan, r1);

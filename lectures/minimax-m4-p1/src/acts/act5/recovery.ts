@@ -1,9 +1,11 @@
-// Act 5.11–5.12 · Pure 3B1B Matte Vector Implementation:
+// Act 5.11–5.12 · Refined 3B1B Cinema Implementation:
 // s11: Fast Recovery — 5 Shrinking Restart Bars (T_restart) + Pinned /dev/shm Async Checkpoint Funnel (T_reload)
-// s12: Training-to-Inference Causal Pivot — High MFU/ETTR Stack -> Expanding Inference Compute Share (zero meta chapter labels)
+// s12: Training-to-Inference Causal Pivot — Luminous Training Stack -> 3D Inference Horizon Stage (zero meta signposts)
+import {drawGrid3D, makeCam3D} from '../../cinema3d';
 import {
-  Clock, Stage, P, at, braceH, cell, check, clamp, col, dimTo, ink, matte, mix, mono,
-  on, pieGauge, rail, streamDots, surround, swapIn, swapOut, tex, vTrel, vTrest, type XY,
+  Clock, Stage, P, G, at, bezPts, braceH, cell, check, clamp, col, crossGrad, dimTo,
+  gradBlock, ink, lin, mix, mono, on, pieGauge, rail, streamDots, surround, swapIn, swapOut, tex,
+  vTrel, vTrest, type GradPair, type XY,
 } from './kit';
 
 // ── s11 · fast_recovery_devshm_async_ckpt ────────────────────────────────────
@@ -54,7 +56,7 @@ export function recovery(g:Stage, b:Clock) {
     ink(g, label, BX0-20, y+BH/2, 21, al, P.gloss, 'right');
     cell(g, [BX0, y, BMAX, BH], al*.40, {line:P.axis, st:1.1, dashed:true});
     const w = mix(BMAX, BMAX*finalFrac, shrinkT);
-    matte(g, [BX0, y, w, BH], P.gold, al, {fillAlpha:.86});
+    crossGrad(g, [BX0, y, w, BH], G.goldOrange, G.blueGreen, shrinkT, al, {fillAlpha:.92});
     if (shrinkT > .15) {
       g.line([BX0+BMAX-8, y+BH/2, BX0+w+12, y+BH/2], P.green, 1.8, al*shrinkT, true);
       check(g, BX0+w/2, y+BH/2, 16, P.bg, al*shrinkT);
@@ -68,10 +70,10 @@ export function recovery(g:Stage, b:Clock) {
 
   const TX0 = 1040, TW = 700, TY = 250, TH = 58;
   const pauseX = TX0 + 235, pauseW = 48;
-  matte(g, [TX0, TY, pauseX-TX0-4, TH], P.green, aR, {fillAlpha:.84});
+  gradBlock(g, [TX0, TY, pauseX-TX0-4, TH], P.blue, P.green, aR, {fillAlpha:.92});
   ink(g, 'Train', TX0+(pauseX-TX0)/2, TY+TH/2, 21, aR, P.bg, 'center', 'anchor', 700);
-  matte(g, [pauseX, TY, pauseW, TH], P.gold, aR*Math.max(.4, pauA), {fillAlpha:.92});
-  matte(g, [pauseX+pauseW+4, TY, TX0+TW-(pauseX+pauseW+4), TH], P.green, aR, {fillAlpha:.84});
+  gradBlock(g, [pauseX, TY, pauseW, TH], P.gold, P.orange, aR*Math.max(.4, pauA), {fillAlpha:.95});
+  gradBlock(g, [pauseX+pauseW+4, TY, TX0+TW-(pauseX+pauseW+4), TH], P.blue, P.green, aR, {fillAlpha:.92});
   ink(g, 'Training Resumes Immediately', pauseX+pauseW+4+(TX0+TW-(pauseX+pauseW+4))/2, TY+TH/2, 21, aR, P.bg, 'center', 'anchor', 700);
   if (pauA > .01) {
     ink(g, 'Tiny Copy Pause', pauseX+pauseW/2, TY-22, 20, aR*pauA, P.gold);
@@ -79,12 +81,12 @@ export function recovery(g:Stage, b:Clock) {
 
   const SHM_X = 1130, SHM_Y = 448, SHM_W = 520, SHM_H = 74;
   if (wgtA > .01) {
-    g.zoomRibbon([pauseX, pauseX+pauseW, TY+TH+2], [SHM_X+40, SHM_X+SHM_W-40, SHM_Y-2], P.cyan,
-      {line:P.cyan, st:1.5, a:aR*wgtA, fillAlpha:.22, t:wgtA});
+    g.zoomRibbon([pauseX, pauseX+pauseW, TY+TH+2], [SHM_X+40, SHM_X+SHM_W-40, SHM_Y-2], P.gold,
+      {fill2:P.cyan, line:P.cyan, st:1.5, a:aR*wgtA, fillAlpha:.22, t:wgtA});
     ink(g, 'Weights + Optimizer States', 1425, 378, 20, aR*wgtA, P.lightCyan);
   }
 
-  matte(g, [SHM_X, SHM_Y, SHM_W, SHM_H], P.cyan, aR*Math.max(.35, shmA), {fillAlpha:.84});
+  gradBlock(g, [SHM_X, SHM_Y, SHM_W, SHM_H], P.blue, P.lightCyan, aR*Math.max(.35, shmA), {fillAlpha:.92});
   mono(g, '/dev/shm', SHM_X+SHM_W/2, SHM_Y+24, 24, aR*Math.max(.35, shmA), P.bg);
   ink(g, 'Pinned Local Memory', SHM_X+SHM_W/2, SHM_Y+55, 20, aR*Math.max(.35, shmA), P.bg, 'center', 'anchor', 700);
   if (shmA > .01) {
@@ -95,7 +97,7 @@ export function recovery(g:Stage, b:Clock) {
   if (fluA > .01) {
     const pFlush:XY[] = [[SHM_X+SHM_W/2, SHM_Y+SHM_H+2], [STO_X+STO_W/2, STO_Y-4]];
     g.line([pFlush[0][0], pFlush[0][1], pFlush[1][0], pFlush[1][1]], P.blue, 2.2, aR*fluA, true);
-    streamDots(g, f, at(b, 'flush'), pFlush, 42, 3, P.cyan, aR*fluA, 5.5);
+    streamDots(g, f, at(b, 'flush'), pFlush, 42, 2, P.cyan, aR*fluA, 5.8, 6);
     ink(g, 'Background Flusher', SHM_X+SHM_W/2+20, 580, 20, aR*fluA, P.lightCyan, 'left');
     cell(g, [STO_X, STO_Y, STO_W, STO_H], aR*fluA, {line:P.gloss, st:1.4});
     ink(g, 'Persistent Storage', STO_X+STO_W/2, STO_Y+STO_H/2, 20, aR*fluA, P.white);
@@ -112,6 +114,7 @@ export function recovery(g:Stage, b:Clock) {
 
 // ── s12 · training_to_inference_bridge (causal pivot, zero meta chapter labels) ─
 export function bridge(g:Stage, b:Clock) {
+  const f = b.frame;
   const intro = b.intro(.5);
   const vitA = on(b, 'vit', 26);
   const ultA = on(b, 'ultra', 26);
@@ -135,37 +138,48 @@ export function bridge(g:Stage, b:Clock) {
     const eq1 = `\\text{Cluster Training Stack}\\;\\Longrightarrow\\;${col(P.green, '\\text{High MFU}')}\\;+\\;${col(P.cyan, '\\text{High ETTR}')}`;
     tex(g, eq1, 960, 90, 38, {a:p1, write:on(b, 'vit', 44)});
 
-    const pillars:readonly [string, string, string, string, number][] = [
-      ['Decoupled ViT + Combined-1F1B', P.green, P.bg, '解耦调度', vitA],
-      ['Copy-Engine UltraEP', P.gold, P.bg, '异步副本', ultA],
-      ['3-Tier ViT + MagiSparse KL', P.cyan, P.bg, '均衡与预取', Math.max(balA, magA)],
-      ['MGraph + /dev/shm Recovery', P.purple, P.white, '容错与快启', grpA],
+    const pillars:readonly [string, GradPair, string, number][] = [
+      ['Decoupled ViT + Combined-1F1B', G.blueGreen, '解耦调度', vitA],
+      ['Copy-Engine UltraEP', G.goldOrange, '异步副本', ultA],
+      ['3-Tier ViT + MagiSparse KL', G.blueCyan, '均衡与预取', Math.max(balA, magA)],
+      ['MGraph + /dev/shm Recovery', G.purpleMag, '容错与快启', grpA],
     ];
     const PX = 210, PW = 720, PH = 72, PGAP = 104, PY0 = 248;
-    pillars.forEach(([title, fill, fg, zh, pa], i) => {
+    pillars.forEach(([title, [c1, c2], zh, pa], i) => {
       const y = PY0 + i*PGAP;
       const al = p1*Math.max(.35, pa);
       const w = mix(PW*.65, PW, Math.max(.2, pa));
-      matte(g, [PX, y, w, PH], fill, al, {fillAlpha:.86});
-      ink(g, title, PX+28, y+PH/2, 23, al, fg, 'left', 'anchor', 700);
-      ink(g, zh, PX+w-24, y+PH/2, 20, al*.88, fg, 'right');
+      gradBlock(g, [PX, y, w, PH], c1, c2, al, {fillAlpha:.92});
+      ink(g, title, PX+28, y+PH/2, 23, al, P.bg, 'left', 'anchor', 700);
+      ink(g, zh, PX+w-24, y+PH/2, 20, al*.90, P.bg, 'right', 'anchor', 700);
     });
 
     const gA = p1*Math.max(.35, mfuA);
     const mfuVal = mix(.42, .86, mfuA);
-    pieGauge(g, 1215, 445, 112, mfuVal, P.green, gA);
+    pieGauge(g, 1215, 445, 112, mfuVal, P.green, gA, {fill2:P.cyan});
     ink(g, 'High MFU', 1215, 445, 25, gA, P.bg, 'center', 'anchor', 700);
     ink(g, '算力利用率', 1215, 594, 21, gA*.88, P.green);
 
     const eA = p1*Math.max(.35, ettrA);
     const ettrVal = mix(.55, .95, ettrA);
-    pieGauge(g, 1565, 445, 112, ettrVal, P.cyan, eA);
+    pieGauge(g, 1565, 445, 112, ettrVal, P.cyan, eA, {fill2:P.lightCyan});
     ink(g, 'High ETTR', 1565, 445, 25, eA, P.bg, 'center', 'anchor', 700);
     ink(g, '有效训练工时', 1565, 594, 21, eA*.88, P.cyan);
   }
 
   // ── PHASE 2 (pivot@834 .. end, includes stableFrames[1]=1938; strict 14f dark breath!):
   if (p2In > .005) {
+    // Restored Signature 3D Inference Horizon Floor strictly in open corridor y ≈ 408..516 (zero text hits!)
+    const pivF = at(b, 'pivot');
+    const cam = makeCam3D({
+      yaw:mix(-.22, -.06, lin(f, pivF, Math.max(1, b.row.frames - pivF))),
+      pitch:.26, dist:9.2, cx:960, cy:466, scale:860, target:[0, 0, 0],
+    });
+    drawGrid3D(g, cam, {
+      xRange:[-4.8, 4.8], yRange:[-1.3, 1.3], stepX:.96, stepY:.65,
+      color:P.blue, borderColor:P.cyan, a:.22*p2In, borderAlpha:.52*p2In, main:true,
+    });
+
     const eq2 = `\\text{Total Compute}\\;=\\;${col(P.blue, '\\text{Training}')}\\;+\\;${col(P.coral, '\\text{Inference (Serving + RL)}')}`;
     tex(g, eq2, 960, 92, 38, {a:p2In, write:on(b, 'pivot', 44)});
 
@@ -174,14 +188,14 @@ export function bridge(g:Stage, b:Clock) {
     const trainW = BW*mix(.68, .38, expandT);
     const infW = BW - trainW;
 
-    matte(g, [BX, BY, trainW, BH], P.blue, p2In*dimTo(1-infA*.58, .38), {fillAlpha:.84});
-    ink(g, 'Training Cluster', BX+trainW/2, BY+46, 25, p2In*dimTo(1-infA*.58, .42), P.white, 'center', 'anchor', 700);
-    ink(g, 'High MFU & ETTR', BX+trainW/2, BY+84, 20, p2In*dimTo(1-infA*.58, .42), P.lightCyan);
+    gradBlock(g, [BX, BY, trainW, BH], P.blue, P.lightCyan, p2In*dimTo(1-infA*.58, .38), {fillAlpha:.90});
+    ink(g, 'Training Cluster', BX+trainW/2, BY+46, 25, p2In*dimTo(1-infA*.58, .42), P.bg, 'center', 'anchor', 700);
+    ink(g, 'High MFU & ETTR', BX+trainW/2, BY+84, 20, p2In*dimTo(1-infA*.58, .42), P.bg, 'center', 'anchor', 700);
 
     const infX = BX + trainW;
-    matte(g, [infX, BY, infW, BH], P.coral, p2In, {fillAlpha:.88});
-    ink(g, 'Inference Compute Share', infX+infW/2, BY+46, 27, p2In, P.white, 'center', 'anchor', 700);
-    ink(g, 'Online Serving + RL Rollouts', infX+infW/2, BY+86, 21, p2In*Math.max(.55, rlA), P.white);
+    gradBlock(g, [infX, BY, infW, BH], P.coral, P.orange, p2In, {fillAlpha:.92});
+    ink(g, 'Inference Compute Share', infX+infW/2, BY+46, 27, p2In, P.bg, 'center', 'anchor', 700);
+    ink(g, 'Online Serving + RL Rollouts', infX+infW/2, BY+86, 21, p2In*Math.max(.55, rlA), P.bg, 'center', 'anchor', 700);
 
     if (rlA > .01) {
       surround(g, [infX-5, BY-5, infW+10, BH+10], P.gold, p2In*rlA*(1-domA*.45)*.92, 1.5);
@@ -194,21 +208,24 @@ export function bridge(g:Stage, b:Clock) {
       ink(g, 'Inference Share Growing', seamX-56, BY-18, 20, p2In, P.gold, 'right');
     }
 
-    const branches:readonly [string, string, string, number, number][] = [
-      ['Domestic Supernode Kernels', '国产超节点算子', P.gold, 420, domA],
-      ['MFlashKV (SSD Offload)', 'SSD 卸载与高速缓存', P.cyan, 960, flsA],
-      ['AFD (Attn–FFN Disagg)', '注意力与前馈解耦', P.green, 1500, afdA],
+    const branches:readonly [string, string, string, GradPair, number, number, string][] = [
+      ['Domestic Supernode Kernels', '国产超节点算子', P.gold, G.goldOrange, 420, domA, 'domestic'],
+      ['MFlashKV (SSD Offload)', 'SSD 卸载与高速缓存', P.cyan, G.blueCyan, 960, flsA, 'flash'],
+      ['AFD (Attn–FFN Disagg)', '注意力与前馈解耦', P.green, G.blueGreen, 1500, afdA, 'afd'],
     ];
     const BY2 = 555, BW2 = 460, BH2 = 112;
     const srcX = infX + infW/2, srcY = BY + BH + 6;
-    for (const [title, zh, accent, cxPos, ba] of branches) {
+    for (const [title, zh, accent, [c1, c2], cxPos, ba, cue] of branches) {
       if (ba <= .005) continue;
-      g.bezier([srcX, srcY], [srcX, (srcY+BY2)/2], [cxPos, (srcY+BY2)/2], [cxPos, BY2-6], accent,
-        {st:2.2, a:p2In*ba, t:ba, arrow:true});
+      const p0:XY = [srcX, srcY], c1p:XY = [srcX, (srcY+BY2)/2], c2p:XY = [cxPos, (srcY+BY2)/2], p1p:XY = [cxPos, BY2-6];
+      g.bezier(p0, c1p, c2p, p1p, accent, {st:2.2, a:p2In*ba, t:ba, arrow:true});
+      if (ba > .2) {
+        streamDots(g, f, at(b, cue), bezPts(p0, c1p, c2p, p1p, 24), 76, 1, accent, p2In*ba, 5.5, 6);
+      }
       cell(g, [cxPos-BW2/2, BY2, BW2, BH2], p2In*ba, {line:accent, st:1.5});
-      matte(g, [cxPos-BW2/2, BY2, BW2, 10], accent, p2In*ba, {line:accent, st:0, fillAlpha:.92});
-      ink(g, title, cxPos, BY2+46, 23, p2In*ba, P.white, 'center', 'anchor', 700);
-      ink(g, zh, cxPos, BY2+82, 20, p2In*ba*.88, accent);
+      gradBlock(g, [cxPos-BW2/2, BY2, BW2, 12], c1, c2, p2In*ba, {line:accent, st:0, fillAlpha:.94});
+      ink(g, title, cxPos, BY2+48, 23, p2In*ba, P.white, 'center', 'anchor', 700);
+      ink(g, zh, cxPos, BY2+84, 20, p2In*ba*.88, accent);
     }
 
     rail(g, 200, 1720, 742, p2In*.55, P.axis);

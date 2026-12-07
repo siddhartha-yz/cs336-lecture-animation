@@ -1,6 +1,6 @@
 // Act 2.11–2.12: 2-layer indexer lookahead (Eq 6) and organic visual widening from MSA2 to full-model architecture.
 import {
-  Clock, Stage, P, arc, at, bez, braceH, check, clamp, col, dimTo, hPath, ink, matteBox,
+  Clock, Stage, P, arc, at, bez, braceH, check, clamp, col, dimTo, gradBox, hPath, ink,
   matteRing, mix, on, ramp, stream, surroundingRect, tex, texW, vBk, vXp, type XY,
 } from './kit';
 
@@ -19,15 +19,15 @@ export function lookahead(g:Stage, b:Clock) {
   ink(g, 'Eq 6', 1760, 84, 18, .40*eqA, P.gloss, 'right', 'source');
   ink(g, '前两层直接索引 (Layers 0, 1)', 960, 138, 20, on(b, 'layers01', 30), P.gloss);
 
-  // Horizontal 3-layer matte timeline: Layer n-2 → Layer n-1 → Layer n.
+  // Horizontal 3-layer luminous timeline: Layer n-2 → Layer n-1 → Layer n.
   const PY = 388, PH = 72, MIDY = PY+PH/2;
   const blocks = [
-    {x:126, w:204, name:'Attn', sub:'n-2', fill:P.blue, isWin:false},
-    {x:428, w:232, name:'MoE', sub:'n-2', fill:P.orange, isWin:true},
-    {x:692, w:204, name:'Attn', sub:'n-1', fill:P.blue, isWin:true},
-    {x:928, w:232, name:'MoE', sub:'n-1', fill:P.orange, isWin:true},
-    {x:1298, w:232, name:'Attn', sub:'n', fill:P.green, isWin:false},
-    {x:1562, w:204, name:'MoE', sub:'n', fill:P.orange, isWin:false},
+    {x:126, w:204, name:'Attn', sub:'n-2', c1:P.blue, c2:P.lightCyan, isWin:false},
+    {x:428, w:232, name:'MoE', sub:'n-2', c1:P.orange, c2:P.gold, isWin:true},
+    {x:692, w:204, name:'Attn', sub:'n-1', c1:P.blue, c2:P.lightCyan, isWin:true},
+    {x:928, w:232, name:'MoE', sub:'n-1', c1:P.orange, c2:P.gold, isWin:true},
+    {x:1298, w:232, name:'Attn', sub:'n', c1:P.cyan, c2:P.green, isWin:false},
+    {x:1562, w:204, name:'MoE', sub:'n', c1:P.orange, c2:P.gold, isWin:false},
   ];
   const winA = on(b, 'window', 36);
   const laySpot = (idx:number) => idx === 4 ? 1 : (blocks[idx].isWin ? mix(.82, 1, winA) : dimTo(1-winA*.65, .32));
@@ -46,7 +46,7 @@ export function lookahead(g:Stage, b:Clock) {
   g.line([1768, MIDY, 1800, MIDY], P.axis, 1.8, base*.75, true, true);
   blocks.forEach((bl, idx) => {
     const a = base*laySpot(idx);
-    matteBox(g, [bl.x, PY, bl.w, PH], bl.fill, a, {fillAlpha:.86, edge:P.white, st:1.4, main:true});
+    gradBox(g, [bl.x, PY, bl.w, PH], bl.c1, bl.c2, a, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     tex(g, `\\text{${bl.name}}_{${bl.sub}}`, bl.x+bl.w/2, MIDY, 26, {a, color:P.bg});
   });
   surroundingRect(g, [1290, PY-8, 248, PH+16], P.green, on(b, 'prefetch', 32)*.88, 1.6);
@@ -78,15 +78,15 @@ export function lookahead(g:Stage, b:Clock) {
   const rmsA = on(b, 'rmsnorm', 30);
   const runA = on(b, 'runs', 30);
   if (rmsA > .005) {
-    matteBox(g, [rmsX-88, rmsY-26, 176, 52], P.purple, rmsA, {fillAlpha:.86, edge:P.white, st:1.4, main:true});
+    gradBox(g, [rmsX-88, rmsY-26, 176, 52], P.purple, P.magenta, rmsA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     tex(g, '\\text{RMSNorm}_{n}', rmsX, rmsY, 22, {a:rmsA, color:P.white});
     g.line([rmsX+90, rmsY, mix(rmsX+90, idxX-6, runA), rmsY], P.gold, 2.6, runA, true);
     stream(g, f, at(b, 'runs')+10, leg2, 56, 1, P.gold, runA, 5);
   }
   if (runA > .005) {
-    matteBox(g, [idxX, idxY-idxH/2, idxW, idxH], P.purple, runA, {fillAlpha:.88, edge:P.white, st:1.5, main:true});
+    gradBox(g, [idxX, idxY-idxH/2, idxW, idxH], P.purple, P.magenta, runA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     ink(g, 'Layer n Indexer', idxX+idxW/2, idxY-12, 20, runA, P.white, 'center', 'anchor', 700);
-    ink(g, '第 n 层索引器', idxX+idxW/2, idxY+18, 20, runA, P.gloss);
+    ink(g, '第 n 层索引器', idxX+idxW/2, idxY+18, 20, runA*.94, P.white);
     g.bezier([idxX+idxW, rmsY], [1414, rmsY], [1414, 306], [1414, PY-6], P.gold, {
       st:2.8, a:runA, t:ramp(f, at(b, 'runs')+12, 48), arrow:true,
     });
@@ -100,14 +100,14 @@ export function lookahead(g:Stage, b:Clock) {
     ink(g, '宽裕重叠调度窗 (2 MoE + 1 Attn)', (WX0+WX1)/2, 526, 24,
       Math.max(winA, on(b, 'twomoe', 30)), P.gold);
 
-    // Parallel overlapped matte bar 1: Indexing + EP Comm.
+    // Parallel overlapped luminous bar 1: Indexing + EP Comm.
     const ovA = on(b, 'overlap', 36);
-    matteBox(g, [WX0, 578, WW, 46], P.purple, ovA, {fillAlpha:.82, edge:P.white, st:1.3, main:true});
+    gradBox(g, [WX0, 578, WW, 46], P.purple, P.magenta, ovA, {dir:'x', fillAlpha:.86, edge:P.white, st:1.35, main:true});
     ink(g, '索引与专家通信重叠 (Indexer + EP Comm)', (WX0+WX1)/2, 601, 22, ovA, P.white, 'center', 'anchor', 700);
 
-    // Parallel overlapped matte bar 2: Async KV Prefetch (Host DRAM / NVMe SSD).
+    // Parallel overlapped luminous bar 2: Async KV Prefetch (Host DRAM / NVMe SSD).
     const preA = on(b, 'async', 36);
-    matteBox(g, [WX0, 654, WW, 50], P.green, preA, {fillAlpha:.86, edge:P.white, st:1.4, main:true});
+    gradBox(g, [WX0, 654, WW, 50], P.cyan, P.green, preA, {dir:'x', fillAlpha:.90, edge:P.white, st:1.4, main:true});
     ink(g, '异步 KV 预取 (Host DRAM / SSD)', (WX0+WX1)/2, 679, 22, preA, P.bg, 'center', 'anchor', 700);
 
     // Clean delivery arc arriving BEFORE Attn_n starts!
@@ -144,6 +144,7 @@ export function multimodal(g:Stage, b:Clock) {
     return [cx+R_ORBX*Math.cos(q), cy+R_ORBY*Math.sin(q)];
   });
   g.path(orbPts, P.axis, 1.4, .48*base, true, true);
+  g.poly(arc(cx, cy, R_CORE, 0, 2*Math.PI, 48), {fill:P.blue, fill2:P.cyan, a:base, fillAlpha:.18, main:false});
   g.path(arc(cx, cy, R_CORE, 0, 2*Math.PI, 64), P.cyan, 2.6, base, true);
   ink(g, 'MSA2', cx, cy-10, 36, base, P.white, 'center', 'anchor', 700);
   ink(g, '68 Layers', cx, cy+26, 20, base, P.lightCyan);
@@ -210,15 +211,15 @@ export function multimodal(g:Stage, b:Clock) {
     });
     stream(g, f, at(b, tg.cue)+14, hPath([x0, y0], [GX-22, tg.y], 24), 88, 1, tg.color, a, 4.5);
 
-    // Iconic matte mathematical glyph directly on #000000 (no card container!):
+    // Iconic luminous mathematical glyph directly on #000000 (no card container!):
     if (i === 0) {
-      // 1) Vision: 3×3 matte patch grid compressing smoothly toward its center!
+      // 1) Vision: 3×3 luminous patch grid compressing smoothly toward its center!
       const comp = .5+.5*Math.sin(f*.04);
       const step = mix(24, 18, comp);
       for (let r = -1; r <= 1; r++) {
         for (let c = -1; c <= 1; c++) {
-          matteBox(g, [GX+28+c*step-7, tg.y+r*step-7, 14, 14], P.green, a*(r === 0 && c === 0 ? 1 : .58), {
-            fillAlpha:.84, edge:P.white, st:1, main:true,
+          gradBox(g, [GX+28+c*step-7, tg.y+r*step-7, 14, 14], P.cyan, P.green, a*(r === 0 && c === 0 ? 1 : .66), {
+            dir:'y', fillAlpha:.88, edge:P.white, st:1.0, main:true,
           });
         }
       }
@@ -237,12 +238,12 @@ export function multimodal(g:Stage, b:Clock) {
         [ox+sq*vx, oy-sq*vy],
       ], P.white, 1.4, a*.8);
     } else if (i === 2) {
-      // 3) Visual Routing: Crisp matte 1 → 3 balanced expert split!
+      // 3) Visual Routing: Crisp luminous 1 → 3 balanced expert split!
       const ox = GX-4, oy = tg.y;
       [-26, 0, 26].forEach((dy, k) => {
         g.bezier([ox, oy], [ox+28, oy], [ox+30, oy+dy], [ox+58, oy+dy], P.orange, {st:2, a, arrow:false});
-        matteBox(g, [ox+60, oy+dy-7, 16, 14], k === 1 ? P.gold : P.orange, a, {
-          fillAlpha:.86, edge:P.white, st:1, main:true,
+        gradBox(g, [ox+60, oy+dy-7, 16, 14], k === 1 ? P.gold : P.orange, k === 1 ? P.orange : P.gold, a, {
+          dir:'x', fillAlpha:.90, edge:P.white, st:1.05, main:true,
         });
       });
     } else {

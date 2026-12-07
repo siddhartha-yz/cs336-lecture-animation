@@ -1,12 +1,15 @@
-// Act 5.8–5.10 · Pure 3B1B Matte Vector Implementation:
-// s08: Eq 18 T_lost = T_detect + T_diagnose + T_restart + T_reload + Cluster Dot Grid + ETTR Pie Gauge
+// Act 5.8–5.10 · Refined 3B1B Cinema Implementation:
+// s08: Eq 18 T_lost = T_detect + T_diagnose + T_restart + T_reload + 3D GPU Cluster Lattice + ETTR Pie Gauge
 // s09: Three-Layer Full-Stack Telemetry (Hardware -> Middleware/Flight Recorder -> App Global Clock)
 // s10: Diagnostic LLM Agent + MGraph All-Rank Dependency Graph & Counterfactual What-If Replay
+import {drawGrid3D, makeCam3D, type Cam3D, type Vec3} from '../../cinema3d';
 import {
-  Clock, Stage, P, arc, at, braceH, cell, cite, clamp, col, crossDot, dimTo,
-  ink, matte, mix, mono, on, pieGauge, streamDots, surround, swapIn, swapOut, tex,
-  vTdet, vTdiag, vTlost, vTrel, vTrest, type XY,
+  Clock, Stage, P, G, arc, at, braceH, cell, cite, clamp, col, crossDot, crossGrad, cycle, dimTo,
+  gradBlock, ink, lin, mix, mono, on, pieGauge, pulseDot, streamDots, surround, swapIn, swapOut, tex,
+  vTdet, vTdiag, vTlost, vTrel, vTrest, type GradPair, type XY,
 } from './kit';
+
+const proj3 = (cam:Cam3D, p:Vec3):XY => { const q = cam.project(p); return [q.x, q.y]; };
 
 // ── s08 · cluster_failure_tlost_eq18 ─────────────────────────────────────────
 export function lostTime(g:Stage, b:Clock) {
@@ -39,54 +42,62 @@ export function lostTime(g:Stage, b:Clock) {
     tex(g, eqFull, 960, 102, 44, {a:eqIn, write:on(b, 'eq', 50)});
   }
 
-  // Spotlight: cluster grid active before Eq 18, then gracefully dims while Eq 18 bar + ETTR lead
-  const gridSpot = dimTo(1 - eqA*.62, .34);
+  // Spotlight: 3D cluster lattice active before Eq 18, then gracefully dims while Eq 18 bar + ETTR lead
+  const gridSpot = dimTo(1 - eqA*.58, .38);
 
-  // ── Upper-Left: Clean 16×6 Matte Cluster Dot Grid (x = 190..1180, y = 215..455)
-  const COLS = 16, ROWS = 6;
-  const GX0 = 205, GY0 = 235, DX = 64, DY = 42;
-  const faultMap = new Map<number, {col:string; a:number}>([
-    [19, {col:P.coral, a:timA}], [20, {col:P.coral, a:timA}], [35, {col:P.coral, a:timA}],
-    [54, {col:P.orange, a:eccA}], [55, {col:P.orange, a:eccA}],
-    [41, {col:P.gold, a:nanA}], [73, {col:P.gold, a:nanA}],
-    [87, {col:P.purple, a:sdcA}],
-  ]);
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const idx = r*COLS + c;
-      const x = GX0 + c*DX, y = GY0 + r*DY;
-      const enter = intro*clamp((f - (c*2 + r*3))/24);
-      const fault = faultMap.get(idx);
-      if (fault && fault.a > .005) {
-        crossDot(g, x, y, mix(5.5, 8.5, fault.a), P.blue, fault.col, fault.a, enter*Math.max(gridSpot, .78), true);
-      } else {
-        const stopDim = 1 - stopA*.35*(1-eqA);
-        g.dot(x, y, 5.5, P.blue, enter*gridSpot*.55*stopDim, true);
-      }
+  // ── Upper-Left: Restored Signature 3D GPU Cluster Lattice (x ≈ 215..885, y ≈ 215..525)
+  const clA = Math.max(intro*.85, cluA)*gridSpot;
+  const yaw = mix(-.64, -.38, lin(f, 0, b.row.frames));
+  const cam = makeCam3D({yaw, pitch:.54, dist:9.6, cx:545, cy:374, scale:685, target:[0, 0, 0]});
+  drawGrid3D(g, cam, {
+    xRange:[-2.5, 2.5], yRange:[-2.0, 2.0], stepX:.625, stepY:.5,
+    color:P.blue, borderColor:P.cyan, a:.34*clA, borderAlpha:.82*clA, main:true,
+  });
+
+  // 9 × 9 GPU nodes on the 3D floor (smooth dual-layer blue -> green crossfade on compress, zero hard cuts)
+  const stopDim = 1 - stopA*.30*(1-eqA);
+  for (let i = -4; i <= 4; i++) {
+    for (let j = -4; j <= 4; j++) {
+      const [px, py] = proj3(cam, [i*.56, j*.44, 0]);
+      const enter = intro*clamp((f - ((i+4)*2 + (j+4)*2))/24);
+      crossDot(g, px, py, 3.4, P.blue, P.green, cmpA, enter*clA*.78*stopDim, true);
     }
   }
-  const legendItems:readonly [string, string, number, number][] = [
-    ['EP Timeout', P.coral, timA, 220],
-    ['ECC Error', P.orange, eccA, 480],
-    ['NaN', P.gold, nanA, 730],
-    ['Silent SDC', P.purple, sdcA, 920],
-  ];
-  for (const [label, cCol, la, lx] of legendItems) {
-    if (la <= .01) continue;
-    g.dot(lx, 192, 6, cCol, la*gridSpot);
-    ink(g, label, lx+16, 192, 20, la*gridSpot, cCol, 'left');
-  }
 
-  // ── Upper-Right: Authentic 3B1B ETTR Pie Gauge (x = 1520, y = 340, r = 104)
+  // 4 distinct 3D fault beacons rising from the cluster lattice + restrained focal glow (glow = 6.5) on active tips
+  const faultBeacons:readonly [string, string, number, number, number][] = [
+    ['EP Timeout', P.coral, timA, 2.0, -1.6],
+    ['ECC Error', P.orange, eccA, -2.5, 1.0],
+    ['NaN', P.gold, nanA, 0.0, 2.2],
+    ['Silent SDC', P.purple, sdcA, 2.6, 1.8],
+  ];
+  const pulse = .5 + .5*Math.sin(f/9);
+  faultBeacons.forEach(([label, cCol, la, gi, gj], idx) => {
+    if (la <= .01) return;
+    const ba = la*Math.max(gridSpot, .78);
+    const base = proj3(cam, [gi*.56, gj*.44, 0]);
+    const tip = proj3(cam, [gi*.56, gj*.44, .82]);
+    g.line([base[0], base[1], tip[0], tip[1]], cCol, 2.2, ba*.92, false, false, false);
+    g.dot(base[0], base[1], 7.5 + 2.5*pulse, cCol, ba*.34, false, 0);
+    g.dot(tip[0], tip[1], 6.8, cCol, ba, true, 6.5*ba);
+    g.dot(tip[0], tip[1], 2.6, P.white, ba, false, 0);
+
+    // Clean vertical fault legend strictly in the open center column (x = 975..1240, zero grid intersection!)
+    const ly = 266 + idx*58;
+    g.dot(988, ly, 6, cCol, ba, false, 5*ba);
+    ink(g, label, 1008, ly, 21, ba, cCol, 'left');
+  });
+
+  // ── Upper-Right: Luminous 3B1B ETTR Pie Gauge (x = 1520, y = 345, r = 104)
   const pieA = Math.max(cluA*.32, ettrA);
   const lostFrac = mix(.22, .05, cmpA);
   const ettrFrac = 1 - lostFrac;
-  pieGauge(g, 1520, 340, 104, ettrFrac, P.green, pieA, {bgFill:P.coral, bgAlpha:.82});
-  ink(g, 'ETTR', 1520, 326, 28, pieA, P.bg, 'center', 'anchor', 700);
-  ink(g, `${Math.round(ettrFrac*100)}%`, 1520, 360, 24, pieA, P.bg, 'center', 'number', 700);
-  ink(g, 'Effective Training Time Ratio', 1520, 476, 20, pieA*.88, P.gloss);
+  pieGauge(g, 1520, 345, 104, ettrFrac, P.green, pieA, {fill2:P.cyan, bgFill:P.coral, bgFill2:P.orange, bgAlpha:.86});
+  ink(g, 'ETTR', 1520, 331, 28, pieA, P.bg, 'center', 'anchor', 700);
+  ink(g, `${Math.round(ettrFrac*100)}%`, 1520, 365, 24, pieA, P.bg, 'center', 'number', 700);
+  ink(g, 'Effective Training Time Ratio', 1520, 480, 20, pieA*.88, P.gloss);
 
-  // ── Lower Hero Apparatus: 4-Segment Proportional T_lost Bar (y = 575..670) ─
+  // ── Lower Hero Apparatus: 4-Segment Proportional T_lost Bar (y = 575..661) ─
   const BX0 = 190, TOTAL_W = 1540, BY = 575, BH = 86;
   const shrink = mix(1, .56, cmpA);
   const wDet = 330*shrink, wDia = 450*shrink, wRes = 390*shrink, wRel = 370*shrink;
@@ -94,23 +105,27 @@ export function lostTime(g:Stage, b:Clock) {
 
   if (cmpA > .01) {
     cell(g, [BX0, BY, TOTAL_W, BH], cmpA*.42, {line:P.axis, st:1.2, dashed:true});
+    const recX = BX0 + barW + 8, recW = Math.max(0, BX0 + TOTAL_W - recX);
+    if (recW > 12) {
+      gradBlock(g, [recX, BY, recW, BH], P.blue, P.green, cmpA*.32, {line:P.green, st:1.2, fillAlpha:.85});
+    }
     g.line([BX0+TOTAL_W-10, BY+BH/2, BX0+barW+16, BY+BH/2], P.green, 2.2, cmpA, true);
     ink(g, 'Compress All 4 Terms', (BX0+barW+BX0+TOTAL_W)/2, BY-24, 21, cmpA, P.green);
   }
 
-  // Spotlight per term as narrated, then all 4 full ink on ettr/compress (Chinese inside + English LaTeX below!)
+  // Spotlight per term as narrated, then all 4 full ink on ettr/compress (luminous adjacent-hue gradients)
   const allFull = Math.max(ettrA, cmpA);
-  const segs:readonly [number, number, string, string, string, string, number, number][] = [
-    [BX0, wDet, P.coral, P.white, '发现', vTdet, detA, Math.max(detA*(1-diaA*.76), allFull)],
-    [BX0+wDet, wDia, P.orange, P.white, '定位', vTdiag, diaA, Math.max(diaA*(1-resA*.76), allFull)],
-    [BX0+wDet+wDia, wRes, P.gold, P.bg, '重启', vTrest, resA, Math.max(resA*(1-relA*.76), allFull)],
-    [BX0+wDet+wDia+wRes, wRel, P.cyan, P.bg, '重载', vTrel, relA, Math.max(relA*(1-ettrA*.4), allFull)],
+  const segs:readonly [number, number, GradPair, string, string, number, number][] = [
+    [BX0, wDet, G.coralOrange, '发现', vTdet, detA, Math.max(detA*(1-diaA*.76), allFull)],
+    [BX0+wDet, wDia, [P.orange, P.gold], '定位', vTdiag, diaA, Math.max(diaA*(1-resA*.76), allFull)],
+    [BX0+wDet+wDia, wRes, G.goldOrange, '重启', vTrest, resA, Math.max(resA*(1-relA*.76), allFull)],
+    [BX0+wDet+wDia+wRes, wRel, G.blueCyan, '重载', vTrel, relA, Math.max(relA*(1-ettrA*.4), allFull)],
   ];
-  for (const [sx, sw, fill, fg, lbl, texSym, enterA, spot] of segs) {
+  for (const [sx, sw, [c1, c2], lbl, texSym, enterA, spot] of segs) {
     if (enterA <= .005) continue;
-    const al = enterA*dimTo(spot, .26);
-    matte(g, [sx, BY, sw, BH], fill, al, {fillAlpha:.88});
-    if (sw > 120) ink(g, lbl, sx+sw/2, BY+BH/2, 24, al, fg, 'center', 'anchor', 700);
+    const al = enterA*dimTo(spot, .28);
+    gradBlock(g, [sx, BY, sw, BH], c1, c2, al, {fillAlpha:.92});
+    if (sw > 120) ink(g, lbl, sx+sw/2, BY+BH/2, 24, al, P.bg, 'center', 'anchor', 700);
     tex(g, texSym, sx+sw/2, BY+BH+42, 28, {a:al});
   }
 
@@ -161,7 +176,7 @@ export function telemetry(g:Stage, b:Clock) {
 
   // ── BOTTOM STRATUM (y = 620..785): Hardware Layer ────────────────────────
   const Y_HW = 635;
-  matte(g, [X0, Y_HW, 12, 126], P.blue, aHw, {line:P.blue, st:0, fillAlpha:.92});
+  gradBlock(g, [X0, Y_HW, 12, 126], P.blue, P.lightCyan, aHw, {dir:'y', line:P.lightCyan, st:0, fillAlpha:.94});
   ink(g, 'Hardware Layer', X0+28, Y_HW+28, 26, aHw, P.blue, 'left', 'anchor', 700);
   ink(g, '硬件巡检 / 网络诊断 / 节点监控', X0+28, Y_HW+62, 20, aHw*.85, P.gloss, 'left');
   ink(g, 'GPU / Link / Node', X0+28, Y_HW+98, 20, aHw*.72, P.lightCyan, 'left');
@@ -174,21 +189,20 @@ export function telemetry(g:Stage, b:Clock) {
     const isSlow = i === 5;
     const normalH = 42 + 6*Math.sin(f*.06 + i*1.2);
     const barH = isSlow ? mix(normalH, 114, slowA) : normalH;
-    const barCol = isSlow ? P.coral : P.blue;
     if (isSlow && slowA > .01) {
-      matte(g, [bx, hwBaseY-barH, 64, barH], P.blue, aHw*(1-slowA), {fillAlpha:.84});
-      matte(g, [bx, hwBaseY-barH, 64, barH], P.coral, aHw*slowA, {fillAlpha:.88});
+      crossGrad(g, [bx, hwBaseY-barH, 64, barH], G.blueCyan, G.coralOrange, slowA, aHw, {dir:'y', fillAlpha:.92});
       surround(g, [bx-6, hwBaseY-barH-6, 76, barH+12], P.coral, aHw*slowA, 1.5);
-      ink(g, 'Fail-Slow', bx+32, hwBaseY-barH-22, 20, aHw*slowA, P.coral, 'center', 'anchor', 700);
+      g.dot(bx+32, hwBaseY-barH-8, 5, P.coral, aHw*slowA, false, 6*slowA);
+      ink(g, 'Fail-Slow', bx+32, hwBaseY-barH-26, 20, aHw*slowA, P.coral, 'center', 'anchor', 700);
     } else {
-      matte(g, [bx, hwBaseY-barH, 64, barH], barCol, aHw, {fillAlpha:.82});
+      gradBlock(g, [bx, hwBaseY-barH, 64, barH], P.blue, P.lightCyan, aHw, {dir:'y', fillAlpha:.90});
     }
     ink(g, `G${i}`, bx+32, hwBaseY+22, 20, aHw*.78, P.gloss, 'center', 'number');
   }
 
   // ── MIDDLE STRATUM (y = 420..585): Middleware Layer + Flight Recorder ────
   const Y_MID = 434;
-  matte(g, [X0, Y_MID, 12, 134], P.lightCyan, aMid, {line:P.lightCyan, st:0, fillAlpha:.92});
+  gradBlock(g, [X0, Y_MID, 12, 134], P.cyan, P.lightCyan, aMid, {dir:'y', line:P.lightCyan, st:0, fillAlpha:.94});
   ink(g, 'Middleware Layer', X0+28, Y_MID+28, 26, aMid, P.lightCyan, 'left', 'anchor', 700);
   ink(g, '通信探针 / 核调试 / 飞行记录仪', X0+28, Y_MID+62, 20, aMid*.85, P.gloss, 'left');
 
@@ -213,7 +227,7 @@ export function telemetry(g:Stage, b:Clock) {
       const q = -Math.PI/2 + (k/cellsN)*2*Math.PI;
       const dx = cx + r*Math.cos(q), dy = cy + r*Math.sin(q);
       const active = Math.exp(-(((k - (freezePhase%cellsN) + cellsN)%cellsN)**2)/3.5);
-      crossDot(g, dx, dy, mix(5, 8, active), P.lightCyan, P.gold, hangA*active, aMid*fliA, true);
+      crossDot(g, dx, dy, mix(5, 8, active), P.lightCyan, P.gold, hangA*active, aMid*fliA, true, 5.5*active);
     }
     g.path(arc(cx, cy, r, 0, 2*Math.PI, 48), P.axis, 1.2, aMid*fliA*.45);
     ink(g, 'Flight Recorder', cx+r+18, cy-14, 20, aMid*fliA, P.white, 'left', 'anchor', 700);
@@ -222,7 +236,7 @@ export function telemetry(g:Stage, b:Clock) {
 
   // ── TOP STRATUM (y = 215..380): Application Layer & Fine-Grained Profiling
   const Y_APP = 228;
-  matte(g, [X0, Y_APP, 12, 134], P.green, aApp, {line:P.green, st:0, fillAlpha:.92});
+  gradBlock(g, [X0, Y_APP, 12, 134], P.blue, P.green, aApp, {dir:'y', line:P.green, st:0, fillAlpha:.94});
   ink(g, 'Application Layer', X0+28, Y_APP+28, 26, aApp, P.green, 'left', 'anchor', 700);
   ink(g, '结构化日志 / 逐卡算子剖析', X0+28, Y_APP+62, 20, aApp*.85, P.gloss, 'left');
   ink(g, 'Structured Logs + GPU Events', X0+28, Y_APP+98, 20, aApp*.75*Math.max(.4, logA), P.green, 'left');
@@ -232,13 +246,13 @@ export function telemetry(g:Stage, b:Clock) {
     const ry = Y_APP + 12 + r*31;
     g.line([AX0, ry+11, AX1, ry+11], P.axis, 1, aApp*.30);
     ink(g, `R${r}`, AX0-16, ry+11, 20, aApp*.82, P.gloss, 'right', 'number');
-    const ops:readonly [number, number, string][] = [
-      [0, 185, P.blue], [198, 220, P.cyan], [430, 145, P.green],
-      [588, 250, P.purple], [850, 175, P.lightCyan],
+    const ops:readonly [number, number, GradPair][] = [
+      [0, 185, G.blueCyan], [198, 220, G.cyanGreen], [430, 145, G.blueGreen],
+      [588, 250, G.purpleMag], [850, 175, G.blueCyan],
     ];
-    for (const [ox, ow, oc] of ops) {
+    for (const [ox, ow, [c1, c2]] of ops) {
       const jitter = r === 2 && ox === 588 ? 42 : 0;
-      matte(g, [AX0+ox, ry, ow+jitter, 22], oc, aApp*Math.max(.35, evtA), {fillAlpha:.84});
+      gradBlock(g, [AX0+ox, ry, ow+jitter, 22], c1, c2, aApp*Math.max(.35, evtA), {fillAlpha:.90});
     }
   }
 
@@ -247,11 +261,12 @@ export function telemetry(g:Stage, b:Clock) {
     const beamX = 1388; // Strictly clear of GPU Kernel Debug (..1290), Fail-Slow (..1362), Flight Recorder (1411..), G6 (1418..)
     const yEnd = mix(208, 775, gloA);
     g.line([beamX, 208, beamX, yEnd], P.gold, 2.2, gloA*.92, false, true);
-    g.dot(beamX, 208, 6, P.gold, gloA);
+    g.dot(beamX, 208, 6, P.gold, gloA, false, 6*gloA);
     if (yEnd > 295) g.dot(beamX, 295, 5.5, P.gold, gloA);
     if (yEnd > 502) g.dot(beamX, 502, 5.5, P.gold, gloA);
     if (yEnd > 700) g.dot(beamX, 700, 5.5, P.gold, gloA);
-    if (yEnd > 760) g.dot(beamX, 775, 6, P.gold, gloA);
+    if (yEnd > 760) g.dot(beamX, 775, 6, P.gold, gloA, false, 6*gloA);
+    pulseDot(g, [[beamX, 208], [beamX, 775]], cycle(f-at(b, 'global'), 96), P.gold, gloA, 6, 6.5);
     ink(g, 'Global Aligned Clock', beamX, 188, 22, gloA, P.gold, 'center', 'anchor', 700);
   }
 }
@@ -286,21 +301,26 @@ export function replay(g:Stage, b:Clock) {
     return [ax + ar*Math.cos(q), ay + ar*Math.sin(q)];
   });
   const agA = Math.max(intro*.5, ageA);
-  g.poly(hexPts, {fill:P.purple, line:P.white, st:1.6, a:agA, fillAlpha:.22, main:true});
+  g.path(arc(ax, ay, ar+12, 0, 2*Math.PI, 48), P.purple, 1.5, agA*.55, false, true);
+  g.poly(hexPts, {fill:P.purple, fill2:P.magenta, line:P.white, st:1.6, a:agA, fillAlpha:.26, main:true});
+  for (let s = 0; s < 3; s++) {
+    const q = f/110 + s*2*Math.PI/3;
+    g.dot(ax + (ar+12)*Math.cos(q), ay + (ar+12)*Math.sin(q), 4.5, P.gold, agA*Math.max(.35, ageA), false, 5*agA);
+  }
   ink(g, 'LLM', ax, ay-12, 24, agA, P.white, 'center', 'anchor', 700);
   ink(g, 'Agent', ax, ay+16, 22, agA, P.purple, 'center', 'anchor', 700);
-  ink(g, '诊断技能库', ax, ay+104, 21, agA*.85, P.gloss);
+  ink(g, '诊断技能库', ax, ay+108, 21, agA*.85, P.gloss);
 
   const inputs = ['HW', 'MW', 'App'];
   inputs.forEach((lbl, i) => {
     const iy = ay - 56 + i*56;
-    g.line([165, iy, ax-ar-8, iy], P.axis, 1.3, agA*.7, true);
+    g.line([165, iy, ax-ar-18, iy], P.axis, 1.3, agA*.7, true);
     ink(g, lbl, 152, iy, 20, agA*.8, P.gloss, 'right');
   });
 
-  g.line([ax+ar+12, ay, 535, ay], P.purple, 2.2, agA*Math.max(.35, grpA), true);
+  g.line([ax+ar+18, ay, 535, ay], P.purple, 2.2, agA*Math.max(.35, grpA), true);
   if (grpA > .1) {
-    streamDots(g, f, at(b, 'graph'), [[ax+ar+12, ay], [535, ay]], 56, 2, P.purple, agA*grpA, 5);
+    streamDots(g, f, at(b, 'graph'), [[ax+ar+18, ay], [535, ay]], 56, 2, P.purple, agA*grpA, 5, 5);
   }
 
   // ── RIGHT HERO: MGraph All-Rank Dependency DAG (4 Ranks × 5 Stages) ──────
@@ -340,6 +360,9 @@ export function replay(g:Stage, b:Clock) {
   if (pthA > .01) {
     const critPts:XY[] = [pos(1, 0), pos(1, 1), pos(2, 2), pos(1, 3), pos(0, 4)];
     g.path(critPts, P.gold, 3.0, pthA*(1-isoA*.45));
+    if (repA > .05) {
+      pulseDot(g, critPts, cycle(f-at(b, 'replay'), 110), P.gold, repA*(1-isoA*.4), 6, 6.5);
+    }
   }
 
   for (let r = 0; r < R; r++) {
@@ -353,8 +376,8 @@ export function replay(g:Stage, b:Clock) {
         const stayCoral = clamp(degA*(1-testGreen));
         const baseBlue = clamp(1 - degA);
         if (baseBlue > .005) g.dot(nx, ny, 18, P.blue, enter*baseBlue, true);
-        if (stayCoral > .005) g.dot(nx, ny, mix(18, 22, degA), P.coral, enter*stayCoral, true);
-        if (testGreen > .005) g.dot(nx, ny, 21, P.green, enter*testGreen, true);
+        if (stayCoral > .005) g.dot(nx, ny, mix(18, 22, degA), P.coral, enter*stayCoral, true, 6.5*stayCoral);
+        if (testGreen > .005) g.dot(nx, ny, 21, P.green, enter*testGreen, true, 6*testGreen);
         g.path(arc(nx, ny, 22, 0, 2*Math.PI, 36), P.white, 1.5, enter*.9);
         if (isoA > .01) {
           surround(g, [nx-34, ny-34, 68, 68], P.gold, isoA, 1.5);
@@ -391,8 +414,7 @@ export function replay(g:Stage, b:Clock) {
     const rec = Math.max(heaA*.5, recA);
     cell(g, [BX, BY, BW, BH], repA*.55, {line:P.coral, st:1.3, dashed:true});
     const liveW = mix(BW, BW*.56, rec);
-    matte(g, [BX, BY, liveW, BH], P.coral, repA*(1-rec), {fillAlpha:.82});
-    matte(g, [BX, BY, liveW, BH], P.green, repA*rec, {fillAlpha:.86});
+    crossGrad(g, [BX, BY, liveW, BH], G.coralOrange, G.blueGreen, rec, repA, {fillAlpha:.92});
     ink(g, 'Step Time', BX-20, BY+BH/2, 20, repA*.9, P.gloss, 'right');
     if (rec > .15) {
       braceH(g, BX+liveW, BX+BW, BY+BH+8, 1, P.gold, repA*rec);

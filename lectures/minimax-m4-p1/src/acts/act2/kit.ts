@@ -1,4 +1,4 @@
-// Act 2 · Pure 3Blue1Brown matte vector kit (zero glow, zero glass cards, float eases).
+// Act 2 · Refined 3Blue1Brown Cinema kit (luminous adjacent-hue gradients, zero rect/text glow, float eases).
 import {Clock, Stage, clamp, ease, mix, type Bounds, type Point, type TextRole} from '../../stage';
 import {measureTex} from '../../tex';
 import {PALETTE as P} from '../../theme/palette';
@@ -123,12 +123,18 @@ export function hash(i:number, j=0) {
   return ((s%1)+1)%1;
 }
 
-// ── Pure 3Blue1Brown Matte Primitives (ZERO glow, ZERO gradient) ────────────
-/** Flat matte data block with crisp 1px–1.5px white (or custom) border. */
+// ── Refined 3Blue1Brown Cinema Primitives (luminous gradients, ZERO rect/text glow) ──
+/** Flat matte data block (preserved for archival warm paper cards). */
 export function matteBox(g:Stage, [x, y, w, h]:Bounds, fill:Ink, a:number,
     {fillAlpha=.86, edge=P.white as Ink, st=1.25, main=true}={}) {
   if (a <= .002 || w <= 0 || h <= 0) return;
   g.poly([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], {fill, line:st > 0 ? edge : undefined, st, a:clamp(a), fillAlpha, main});
+}
+/** Luminous adjacent-hue gradient slab with crisp 1px–1.4px highlight border (strictly glow = 0). */
+export function gradBox(g:Stage, [x, y, w, h]:Bounds, fill:Ink, fill2:Ink, a:number,
+    {dir='x' as 'x'|'y', fillAlpha=.88, edge=P.white as Ink, st=1.25, main=true}={}) {
+  if (a <= .002 || w <= 0 || h <= 0) return;
+  g.gradRect([x, y, w, h], fill, fill2, {dir, line:edge, st:Math.max(.6, st), a:clamp(a*fillAlpha), glow:0, main});
 }
 /** Smooth dual-layer colour cross-fade for a matte box (zero hard-cut threshold flips). */
 export function crossBox(g:Stage, box:Bounds, c0:Ink, c1:Ink, t:number, a:number,
@@ -137,6 +143,14 @@ export function crossBox(g:Stage, box:Bounds, c0:Ink, c1:Ink, t:number, a:number
   if (a <= .002) return;
   if (1-u > .005) matteBox(g, box, c0, a*(1-u), {fillAlpha, edge, st, main});
   if (u > .005) matteBox(g, box, c1, a*u, {fillAlpha, edge, st, main});
+}
+/** Smooth dual-layer gradient cross-fade between two adjacent-hue pairs (zero hard-cut flips). */
+export function crossGradBox(g:Stage, box:Bounds, c0:[Ink, Ink], c1:[Ink, Ink], t:number, a:number,
+    {dir='x' as 'x'|'y', fillAlpha=.88, edge=P.white as Ink, st=1.2, main=true}={}) {
+  const u = clamp(t);
+  if (a <= .002) return;
+  if (1-u > .005) gradBox(g, box, c0[0], c0[1], a*(1-u), {dir, fillAlpha, edge, st, main});
+  if (u > .005) gradBox(g, box, c1[0], c1[1], a*u, {dir, fillAlpha, edge, st, main});
 }
 /** Smooth dual-layer colour cross-fade for a matte dot. */
 export function crossDot(g:Stage, x:number, y:number, r:number, c0:Ink, c1:Ink, t:number, a:number, main=false) {
@@ -173,6 +187,23 @@ export function matteStrip(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
     if (l > .005) matteBox(g, [cx, y, cw, h], hiFill, a*l, {fillAlpha:hiAlpha, edge:P.white, st:1.4, main});
   }
 }
+/** Luminous gradient segmented token/block strip with sweeping base horizon and bright focal cells. */
+export function gradStrip(g:Stage, [x, y, w, h]:Bounds, n:number, a:number,
+    {c1=P.blue as Ink, c2=P.lightCyan as Ink, hi1=P.gold as Ink, hi2=P.orange as Ink,
+      baseAlpha=.28, hiAlpha=.90, lit=((_:number) => 0) as (i:number) => number, edge=P.white as Ink, main=true}={}) {
+  if (a <= .002) return;
+  const cw = w/n;
+  g.gradRect([x, y, w, h], c1, c2, {dir:'x', line:edge, st:1.15, a:clamp(a*baseAlpha), glow:0, main});
+  const borderA = clamp(a*Math.max(baseAlpha, .48));
+  if (baseAlpha < .65) g.rect([x, y, w, h], edge, 1.1, borderA, main);
+  for (let i = 1; i < n; i++) g.line([x+i*cw, y, x+i*cw, y+h], edge, .95, clamp(a*mix(.42, .68, baseAlpha)));
+  for (let i = 0; i < n; i++) {
+    const l = clamp(lit(i));
+    if (l > .005) {
+      gradBox(g, [x+i*cw, y, cw, h], hi1, hi2, a*l, {dir:'y', fillAlpha:hiAlpha, edge:P.white, st:1.35, main});
+    }
+  }
+}
 /** Crisp Manim-style horizontal curly brace (dir = +1 points down, -1 points up). */
 export function braceH(g:Stage, x0:number, x1:number, y:number, dir:1|-1, color:Ink, a:number, depth=18) {
   if (a <= .002 || Math.abs(x1-x0) < 12) return;
@@ -205,14 +236,15 @@ export function braceV(g:Stage, y0:number, y1:number, x:number, dir:1|-1, color:
   ];
   g.path([...top, ...bot], color, 1.8, clamp(a), false);
 }
-/** Tiny 3Blue1Brown pie gauge (thin crisp ring + flat matte wedge). */
-export function pieGauge(g:Stage, cx:number, cy:number, r:number, frac:number, fill:Ink, a:number, edge:Ink=P.white) {
+/** Tiny 3Blue1Brown pie gauge (thin crisp ring + luminous optional gradient wedge). */
+export function pieGauge(g:Stage, cx:number, cy:number, r:number, frac:number, fill:Ink, a:number,
+    edge:Ink=P.white, fill2?:Ink) {
   if (a <= .002) return;
   const f = clamp(frac);
   if (f > .005) {
     const n = Math.max(8, Math.ceil(36*f));
     const pts:XY[] = [[cx, cy], ...arc(cx, cy, r-.5, -Math.PI/2, -Math.PI/2+2*Math.PI*f, n)];
-    g.poly(pts, {fill, a:clamp(a), fillAlpha:.88, main:false});
+    g.poly(pts, {fill, fill2, a:clamp(a), fillAlpha:.90, main:false});
   }
   g.path(arc(cx, cy, r, 0, 2*Math.PI, 40), edge, 1.4, clamp(a), false);
 }
@@ -245,9 +277,9 @@ export function stream(g:Stage, f:number, start:number, path:XY[], period:number
     pulse(g, path, cycle(age, period), color, env, r);
   }
 }
-/** Flat matte horizontal S-ribbon connecting vertical span [y0a,y0b] at x0 to [y1a,y1b] at x1. */
+/** Luminous horizontal S-ribbon connecting vertical span [y0a,y0b] at x0 to [y1a,y1b] at x1. */
 export function hRibbon(g:Stage, x0:number, [y0a, y0b]:[number, number], x1:number, [y1a, y1b]:[number, number],
-    color:Ink, {a=1, fillAlpha=.16, line=color as Ink, st=1.1, t=1}:{a?:number; fillAlpha?:number; line?:Ink; st?:number; t?:number}={}) {
+    color:Ink, {a=1, fillAlpha=.18, fill2, line=color as Ink, st=1.1, t=1}:{a?:number; fillAlpha?:number; fill2?:Ink; line?:Ink; st?:number; t?:number}={}) {
   if (a <= .002 || t <= 0) return;
   const xm = (x0+x1)/2, n = 20, top:XY[] = [], bot:XY[] = [];
   for (let i = 0; i <= n; i++) {
@@ -255,7 +287,7 @@ export function hRibbon(g:Stage, x0:number, [y0a, y0b]:[number, number], x1:numb
     top.push(bez([x0, y0a], [xm, y0a], [xm, y1a], [x1, y1a], u));
     bot.push(bez([x0, y0b], [xm, y0b], [xm, y1b], [x1, y1b], u));
   }
-  g.poly([...top, ...bot.reverse()], {fill:color, a:clamp(a), fillAlpha, main:false});
+  g.poly([...top, ...bot.reverse()], {fill:color, fill2, a:clamp(a), fillAlpha, main:false});
   if (st > 0) { g.path(top, line, st, clamp(a), false); g.path(bot.reverse(), line, st, clamp(a), false); }
 }
 /** Crisp matte check mark. */
