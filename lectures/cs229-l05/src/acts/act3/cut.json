@@ -1,0 +1,257 @@
+{
+  "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
+  "lecture": 5,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 3,
+  "audioTag": "cs229-l05-40m-act3",
+  "scenes": [
+    {
+      "id": "l05_21_gda_model_equations",
+      "kind": "body",
+      "title": "l05 21 gda model equations",
+      "apparatus": "lanes",
+      "frames": 2110,
+      "stableFrames": [
+        982,
+        1794
+      ],
+      "cues": {
+        "focus": 942,
+        "speechEnd": 2110
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "给",
+          "wordFrame": 942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_22_joint_log_likelihood",
+      "kind": "body",
+      "title": "l05 22 joint log likelihood",
+      "apparatus": "lanes",
+      "frames": 2071,
+      "stableFrames": [
+        970,
+        1760
+      ],
+      "cues": {
+        "focus": 930,
+        "speechEnd": 2071
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "于",
+          "wordFrame": 930,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_23_indicator_function_phi",
+      "kind": "body",
+      "title": "l05 23 indicator function phi",
+      "apparatus": "lanes",
+      "frames": 1746,
+      "stableFrames": [
+        808,
+        1484
+      ],
+      "cues": {
+        "focus": 768,
+        "speechEnd": 1746
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "来",
+          "wordFrame": 768,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_24_mle_means_mu0_mu1",
+      "kind": "body",
+      "title": "l05 24 mle means mu0 mu1",
+      "apparatus": "lanes",
+      "frames": 2340,
+      "stableFrames": [
+        1090,
+        1989
+      ],
+      "cues": {
+        "focus": 1050,
+        "speechEnd": 2340
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "mu",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_25_mle_shared_covariance",
+      "kind": "body",
+      "title": "l05 25 mle shared covariance",
+      "apparatus": "lanes",
+      "frames": 2030,
+      "stableFrames": [
+        940,
+        1726
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 2030
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "每",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_26_intuition_vs_rigorous_mle",
+      "kind": "body",
+      "title": "l05 26 intuition vs rigorous mle",
+      "apparatus": "lanes",
+      "frames": 1922,
+      "stableFrames": [
+        910,
+        1634
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1922
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "严",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_27_gda_mle_formulas_card",
+      "kind": "body",
+      "title": "l05 27 gda mle formulas card",
+      "apparatus": "lanes",
+      "frames": 1558,
+      "stableFrames": [
+        730,
+        1324
+      ],
+      "cues": {
+        "focus": 690,
+        "speechEnd": 1558
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "以",
+          "wordFrame": 690,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_28_gda_vs_logreg_visual_race",
+      "kind": "body",
+      "title": "l05 28 gda vs logreg visual race",
+      "apparatus": "lanes",
+      "frames": 1893,
+      "stableFrames": [
+        892,
+        1609
+      ],
+      "cues": {
+        "focus": 852,
+        "speechEnd": 1893
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "直",
+          "wordFrame": 852,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_29_why_shared_sigma_linear",
+      "kind": "body",
+      "title": "l05 29 why shared sigma linear",
+      "apparatus": "lanes",
+      "frames": 1826,
+      "stableFrames": [
+        856,
+        1552
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1826
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "负",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_30_separate_sigmas_quadratic",
+      "kind": "body",
+      "title": "l05 30 separate sigmas quadratic",
+      "apparatus": "lanes",
+      "frames": 1846,
+      "stableFrames": [
+        880,
+        1569
+      ],
+      "cues": {
+        "focus": 840,
+        "speechEnd": 1846
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "先",
+          "wordFrame": 840,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

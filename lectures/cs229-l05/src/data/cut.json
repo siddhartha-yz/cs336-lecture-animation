@@ -1,0 +1,1459 @@
+{
+  "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
+  "lecture": 5,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "scenes": [
+    {
+      "id": "l05_01_generative_opening",
+      "kind": "body",
+      "title": "l05 01 generative opening",
+      "apparatus": "lanes",
+      "frames": 1735,
+      "stableFrames": [
+        820,
+        1475
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1735
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "天",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_02_discriminative_boundary_search",
+      "kind": "body",
+      "title": "l05 02 discriminative boundary search",
+      "apparatus": "lanes",
+      "frames": 1689,
+      "stableFrames": [
+        802,
+        1436
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1689
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "一",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_03_generative_two_analogies",
+      "kind": "body",
+      "title": "l05 03 generative two analogies",
+      "apparatus": "lanes",
+      "frames": 1828,
+      "stableFrames": [
+        856,
+        1554
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1828
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "再",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_04_formalizing_pxy_and_prior",
+      "kind": "body",
+      "title": "l05 04 formalizing pxy and prior",
+      "apparatus": "lanes",
+      "frames": 2213,
+      "stableFrames": [
+        1054,
+        1881
+      ],
+      "cues": {
+        "focus": 1014,
+        "speechEnd": 2213
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "反",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_05_bayes_rule_framework",
+      "kind": "body",
+      "title": "l05 05 bayes rule framework",
+      "apparatus": "lanes",
+      "frames": 1963,
+      "stableFrames": [
+        922,
+        1669
+      ],
+      "cues": {
+        "focus": 882,
+        "speechEnd": 1963
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 882,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_06_joint_vs_conditional_likelihood",
+      "kind": "body",
+      "title": "l05 06 joint vs conditional likelihood",
+      "apparatus": "lanes",
+      "frames": 2005,
+      "stableFrames": [
+        952,
+        1704
+      ],
+      "cues": {
+        "focus": 912,
+        "speechEnd": 2005
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 912,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_07_argmin_argmax_notation",
+      "kind": "body",
+      "title": "l05 07 argmin argmax notation",
+      "apparatus": "lanes",
+      "frames": 2092,
+      "stableFrames": [
+        982,
+        1778
+      ],
+      "cues": {
+        "focus": 942,
+        "speechEnd": 2092
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_08_dropping_denominator_px",
+      "kind": "body",
+      "title": "l05 08 dropping denominator px",
+      "apparatus": "lanes",
+      "frames": 2392,
+      "stableFrames": [
+        1114,
+        2033
+      ],
+      "cues": {
+        "focus": 1074,
+        "speechEnd": 2392
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_09_continuous_vs_discrete_roadmap",
+      "kind": "body",
+      "title": "l05 09 continuous vs discrete roadmap",
+      "apparatus": "lanes",
+      "frames": 1736,
+      "stableFrames": [
+        820,
+        1476
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1736
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "如",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_10_dropping_intercept_x0",
+      "kind": "body",
+      "title": "l05 10 dropping intercept x0",
+      "apparatus": "lanes",
+      "frames": 1804,
+      "stableFrames": [
+        850,
+        1533
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1804
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "成",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_11_multivariate_gaussian_def",
+      "kind": "body",
+      "title": "l05 11 multivariate gaussian def",
+      "apparatus": "lanes",
+      "frames": 1831,
+      "stableFrames": [
+        862,
+        1556
+      ],
+      "cues": {
+        "focus": 822,
+        "speechEnd": 1831
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "变",
+          "wordFrame": 822,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_12_mean_and_covariance_matrix",
+      "kind": "body",
+      "title": "l05 12 mean and covariance matrix",
+      "apparatus": "lanes",
+      "frames": 1984,
+      "stableFrames": [
+        940,
+        1686
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 1984
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "去",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_13_gaussian_pdf_anatomy",
+      "kind": "body",
+      "title": "l05 13 gaussian pdf anatomy",
+      "apparatus": "lanes",
+      "frames": 2080,
+      "stableFrames": [
+        970,
+        1768
+      ],
+      "cues": {
+        "focus": 930,
+        "speechEnd": 2080
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "乘",
+          "wordFrame": 930,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_14_scaling_covariance_volume",
+      "kind": "body",
+      "title": "l05 14 scaling covariance volume",
+      "apparatus": "lanes",
+      "frames": 2030,
+      "stableFrames": [
+        952,
+        1726
+      ],
+      "cues": {
+        "focus": 912,
+        "speechEnd": 2030
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "山",
+          "wordFrame": 912,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_15_positive_off_diagonals",
+      "kind": "body",
+      "title": "l05 15 positive off diagonals",
+      "apparatus": "lanes",
+      "frames": 1812,
+      "stableFrames": [
+        856,
+        1540
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1812
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "把",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_16_negative_offdiag_question",
+      "kind": "question",
+      "title": "l05 16 negative offdiag question",
+      "apparatus": "lanes",
+      "frames": 1498,
+      "stableFrames": [
+        712,
+        1273
+      ],
+      "cues": {
+        "focus": 672,
+        "speechEnd": 1498
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "比",
+          "wordFrame": 672,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l05_17_negative_correlation_contours",
+      "kind": "body",
+      "title": "l05 17 negative correlation contours",
+      "apparatus": "lanes",
+      "frames": 1701,
+      "stableFrames": [
+        802,
+        1446
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1701
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "脊",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_18_symmetry_and_eigenvectors",
+      "kind": "body",
+      "title": "l05 18 symmetry and eigenvectors",
+      "apparatus": "lanes",
+      "frames": 2322,
+      "stableFrames": [
+        1132,
+        1974
+      ],
+      "cues": {
+        "focus": 1092,
+        "speechEnd": 2322
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "1",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_19_shifting_mean_vector",
+      "kind": "body",
+      "title": "l05 19 shifting mean vector",
+      "apparatus": "lanes",
+      "frames": 1755,
+      "stableFrames": [
+        832,
+        1492
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1755
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "整",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_20_gaussian_ready_for_gda",
+      "kind": "body",
+      "title": "l05 20 gaussian ready for gda",
+      "apparatus": "lanes",
+      "frames": 1379,
+      "stableFrames": [
+        664,
+        1172
+      ],
+      "cues": {
+        "focus": 624,
+        "speechEnd": 1379
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "刀",
+          "wordFrame": 624,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_21_gda_model_equations",
+      "kind": "body",
+      "title": "l05 21 gda model equations",
+      "apparatus": "lanes",
+      "frames": 2110,
+      "stableFrames": [
+        982,
+        1794
+      ],
+      "cues": {
+        "focus": 942,
+        "speechEnd": 2110
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "给",
+          "wordFrame": 942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_22_joint_log_likelihood",
+      "kind": "body",
+      "title": "l05 22 joint log likelihood",
+      "apparatus": "lanes",
+      "frames": 2071,
+      "stableFrames": [
+        970,
+        1760
+      ],
+      "cues": {
+        "focus": 930,
+        "speechEnd": 2071
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "于",
+          "wordFrame": 930,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_23_indicator_function_phi",
+      "kind": "body",
+      "title": "l05 23 indicator function phi",
+      "apparatus": "lanes",
+      "frames": 1746,
+      "stableFrames": [
+        808,
+        1484
+      ],
+      "cues": {
+        "focus": 768,
+        "speechEnd": 1746
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "来",
+          "wordFrame": 768,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_24_mle_means_mu0_mu1",
+      "kind": "body",
+      "title": "l05 24 mle means mu0 mu1",
+      "apparatus": "lanes",
+      "frames": 2340,
+      "stableFrames": [
+        1090,
+        1989
+      ],
+      "cues": {
+        "focus": 1050,
+        "speechEnd": 2340
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "mu",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_25_mle_shared_covariance",
+      "kind": "body",
+      "title": "l05 25 mle shared covariance",
+      "apparatus": "lanes",
+      "frames": 2030,
+      "stableFrames": [
+        940,
+        1726
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 2030
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "每",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_26_intuition_vs_rigorous_mle",
+      "kind": "body",
+      "title": "l05 26 intuition vs rigorous mle",
+      "apparatus": "lanes",
+      "frames": 1922,
+      "stableFrames": [
+        910,
+        1634
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1922
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "严",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_27_gda_mle_formulas_card",
+      "kind": "body",
+      "title": "l05 27 gda mle formulas card",
+      "apparatus": "lanes",
+      "frames": 1558,
+      "stableFrames": [
+        730,
+        1324
+      ],
+      "cues": {
+        "focus": 690,
+        "speechEnd": 1558
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "以",
+          "wordFrame": 690,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_28_gda_vs_logreg_visual_race",
+      "kind": "body",
+      "title": "l05 28 gda vs logreg visual race",
+      "apparatus": "lanes",
+      "frames": 1893,
+      "stableFrames": [
+        892,
+        1609
+      ],
+      "cues": {
+        "focus": 852,
+        "speechEnd": 1893
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "直",
+          "wordFrame": 852,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_29_why_shared_sigma_linear",
+      "kind": "body",
+      "title": "l05 29 why shared sigma linear",
+      "apparatus": "lanes",
+      "frames": 1826,
+      "stableFrames": [
+        856,
+        1552
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1826
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "负",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_30_separate_sigmas_quadratic",
+      "kind": "body",
+      "title": "l05 30 separate sigmas quadratic",
+      "apparatus": "lanes",
+      "frames": 1846,
+      "stableFrames": [
+        880,
+        1569
+      ],
+      "cues": {
+        "focus": 840,
+        "speechEnd": 1846
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "先",
+          "wordFrame": 840,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_31_plotting_posterior_setup",
+      "kind": "body",
+      "title": "l05 31 plotting posterior setup",
+      "apparatus": "lanes",
+      "frames": 1889,
+      "stableFrames": [
+        892,
+        1606
+      ],
+      "cues": {
+        "focus": 852,
+        "speechEnd": 1889
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "假",
+          "wordFrame": 852,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_32_sweeping_left_mid_right",
+      "kind": "body",
+      "title": "l05 32 sweeping left mid right",
+      "apparatus": "lanes",
+      "frames": 1811,
+      "stableFrames": [
+        856,
+        1539
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1811
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "几",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_33_twin_bells_intersection_3d",
+      "kind": "body",
+      "title": "l05 33 twin bells intersection 3d",
+      "apparatus": "lanes",
+      "frames": 1608,
+      "stableFrames": [
+        766,
+        1367
+      ],
+      "cues": {
+        "focus": 726,
+        "speechEnd": 1608
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "的",
+          "wordFrame": 726,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_34_posterior_shape_question",
+      "kind": "question",
+      "title": "l05 34 posterior shape question",
+      "apparatus": "lanes",
+      "frames": 1288,
+      "stableFrames": [
+        622,
+        1095
+      ],
+      "cues": {
+        "focus": 582,
+        "speechEnd": 1288
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "停",
+          "wordFrame": 582,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l05_35_exact_sigmoid_proof_sketch",
+      "kind": "body",
+      "title": "l05 35 exact sigmoid proof sketch",
+      "apparatus": "lanes",
+      "frames": 2291,
+      "stableFrames": [
+        1072,
+        1947
+      ],
+      "cues": {
+        "focus": 1032,
+        "speechEnd": 2291
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "分",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_36_one_way_implication_logic",
+      "kind": "body",
+      "title": "l05 36 one way implication logic",
+      "apparatus": "lanes",
+      "frames": 2117,
+      "stableFrames": [
+        988,
+        1799
+      ],
+      "cues": {
+        "focus": 948,
+        "speechEnd": 2117
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "推",
+          "wordFrame": 948,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_37_poisson_and_exp_family_funnel",
+      "kind": "body",
+      "title": "l05 37 poisson and exp family funnel",
+      "apparatus": "lanes",
+      "frames": 2390,
+      "stableFrames": [
+        1306,
+        2032
+      ],
+      "cues": {
+        "focus": 1266,
+        "speechEnd": 2390
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "然",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_38_efficiency_vs_robustness_tradeoff",
+      "kind": "body",
+      "title": "l05 38 efficiency vs robustness tradeoff",
+      "apparatus": "lanes",
+      "frames": 2115,
+      "stableFrames": [
+        1006,
+        1798
+      ],
+      "cues": {
+        "focus": 966,
+        "speechEnd": 2115
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "统",
+          "wordFrame": 966,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_39_small_data_vs_big_data_craft",
+      "kind": "body",
+      "title": "l05 39 small data vs big data craft",
+      "apparatus": "lanes",
+      "frames": 2276,
+      "stableFrames": [
+        1066,
+        1935
+      ],
+      "cues": {
+        "focus": 1026,
+        "speechEnd": 2276
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "实",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_40_computational_speed_bridge",
+      "kind": "body",
+      "title": "l05 40 computational speed bridge",
+      "apparatus": "lanes",
+      "frames": 1934,
+      "stableFrames": [
+        910,
+        1644
+      ],
+      "cues": {
+        "focus": 870,
+        "speechEnd": 1934
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "代",
+          "wordFrame": 870,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_41_text_classification_motivation",
+      "kind": "body",
+      "title": "l05 41 text classification motivation",
+      "apparatus": "lanes",
+      "frames": 1799,
+      "stableFrames": [
+        844,
+        1529
+      ],
+      "cues": {
+        "focus": 804,
+        "speechEnd": 1799
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "还",
+          "wordFrame": 804,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_42_vocabulary_feature_vector",
+      "kind": "body",
+      "title": "l05 42 vocabulary feature vector",
+      "apparatus": "lanes",
+      "frames": 2320,
+      "stableFrames": [
+        1084,
+        1972
+      ],
+      "cues": {
+        "focus": 1044,
+        "speechEnd": 2320
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "的",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_43_curse_of_exponential_params",
+      "kind": "body",
+      "title": "l05 43 curse of exponential params",
+      "apparatus": "lanes",
+      "frames": 3038,
+      "stableFrames": [
+        1408,
+        2582
+      ],
+      "cues": {
+        "focus": 1368,
+        "speechEnd": 3038
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "合",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_44_chain_rule_and_nb_assumption",
+      "kind": "body",
+      "title": "l05 44 chain rule and nb assumption",
+      "apparatus": "lanes",
+      "frames": 2577,
+      "stableFrames": [
+        1180,
+        2190
+      ],
+      "cues": {
+        "focus": 1140,
+        "speechEnd": 2577
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "再",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_45_conditional_vs_marginal_indep",
+      "kind": "body",
+      "title": "l05 45 conditional vs marginal indep",
+      "apparatus": "lanes",
+      "frames": 2580,
+      "stableFrames": [
+        1180,
+        2193
+      ],
+      "cues": {
+        "focus": 1140,
+        "speechEnd": 2580
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "条",
+          "wordFrame": 1140,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_46_nb_parameters_linear_savings",
+      "kind": "body",
+      "title": "l05 46 nb parameters linear savings",
+      "apparatus": "lanes",
+      "frames": 2093,
+      "stableFrames": [
+        994,
+        1779
+      ],
+      "cues": {
+        "focus": 954,
+        "speechEnd": 2093
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "常",
+          "wordFrame": 954,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_47_nb_joint_mle_counting",
+      "kind": "body",
+      "title": "l05 47 nb joint mle counting",
+      "apparatus": "lanes",
+      "frames": 2245,
+      "stableFrames": [
+        1049,
+        1908
+      ],
+      "cues": {
+        "focus": 1009,
+        "speechEnd": 2245
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "j",
+          "wordFrame": 1009,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_48_nb_prediction_and_speed",
+      "kind": "body",
+      "title": "l05 48 nb prediction and speed",
+      "apparatus": "lanes",
+      "frames": 2263,
+      "stableFrames": [
+        1054,
+        1924
+      ],
+      "cues": {
+        "focus": 1014,
+        "speechEnd": 2263
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "单",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_49_discretizing_continuous_features",
+      "kind": "body",
+      "title": "l05 49 discretizing continuous features",
+      "apparatus": "lanes",
+      "frames": 2372,
+      "stableFrames": [
+        1108,
+        2016
+      ],
+      "cues": {
+        "focus": 1068,
+        "speechEnd": 2372
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "果",
+          "wordFrame": 1068,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_50_unseen_word_crash_question",
+      "kind": "question",
+      "title": "l05 50 unseen word crash question",
+      "apparatus": "lanes",
+      "frames": 2301,
+      "stableFrames": [
+        1072,
+        1956
+      ],
+      "cues": {
+        "focus": 1032,
+        "speechEnd": 2301
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "了",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l05_51_zero_over_zero_collapse",
+      "kind": "body",
+      "title": "l05 51 zero over zero collapse",
+      "apparatus": "lanes",
+      "frames": 2203,
+      "stableFrames": [
+        1024,
+        1873
+      ],
+      "cues": {
+        "focus": 984,
+        "speechEnd": 2203
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "负",
+          "wordFrame": 984,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_52_laplace_smoothing_card",
+      "kind": "body",
+      "title": "l05 52 laplace smoothing card",
+      "apparatus": "lanes",
+      "frames": 2143,
+      "stableFrames": [
+        1006,
+        1822
+      ],
+      "cues": {
+        "focus": 966,
+        "speechEnd": 2143
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "改",
+          "wordFrame": 966,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_53_laplace_properties_and_simplex",
+      "kind": "body",
+      "title": "l05 53 laplace properties and simplex",
+      "apparatus": "lanes",
+      "frames": 2050,
+      "stableFrames": [
+        964,
+        1742
+      ],
+      "cues": {
+        "focus": 924,
+        "speechEnd": 2050
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "分",
+          "wordFrame": 924,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_54_neurips_rescued_walkthrough",
+      "kind": "body",
+      "title": "l05 54 neurips rescued walkthrough",
+      "apparatus": "lanes",
+      "frames": 1694,
+      "stableFrames": [
+        802,
+        1440
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1694
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "的",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_55_bernoulli_event_model_review",
+      "kind": "body",
+      "title": "l05 55 bernoulli event model review",
+      "apparatus": "lanes",
+      "frames": 2104,
+      "stableFrames": [
+        988,
+        1788
+      ],
+      "cues": {
+        "focus": 948,
+        "speechEnd": 2104
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "头",
+          "wordFrame": 948,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_56_multinomial_event_model",
+      "kind": "body",
+      "title": "l05 56 multinomial event model",
+      "apparatus": "lanes",
+      "frames": 2504,
+      "stableFrames": [
+        1162,
+        2128
+      ],
+      "cues": {
+        "focus": 1122,
+        "speechEnd": 2504
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "的",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_57_multinomial_mle_and_laplace",
+      "kind": "body",
+      "title": "l05 57 multinomial mle and laplace",
+      "apparatus": "lanes",
+      "frames": 2143,
+      "stableFrames": [
+        1006,
+        1822
+      ],
+      "cues": {
+        "focus": 966,
+        "speechEnd": 2143
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "普",
+          "wordFrame": 966,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_58_bernoulli_vs_multinomial_text",
+      "kind": "body",
+      "title": "l05 58 bernoulli vs multinomial text",
+      "apparatus": "lanes",
+      "frames": 2000,
+      "stableFrames": [
+        940,
+        1700
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 2000
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "小",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_59_generative_vs_discriminative_panorama",
+      "kind": "body",
+      "title": "l05 59 generative vs discriminative panorama",
+      "apparatus": "lanes",
+      "frames": 2246,
+      "stableFrames": [
+        1054,
+        1909
+      ],
+      "cues": {
+        "focus": 1014,
+        "speechEnd": 2246
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "生",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_60_closing_and_svm_preview",
+      "kind": "body",
+      "title": "l05 60 closing and svm preview",
+      "apparatus": "lanes",
+      "frames": 1637,
+      "stableFrames": [
+        778,
+        1391
+      ],
+      "cues": {
+        "focus": 738,
+        "speechEnd": 1637
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "再",
+          "wordFrame": 738,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 90
+    }
+  ]
+}

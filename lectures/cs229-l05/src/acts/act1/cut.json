@@ -1,0 +1,257 @@
+{
+  "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
+  "lecture": 5,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 1,
+  "audioTag": "cs229-l05-40m-act1",
+  "scenes": [
+    {
+      "id": "l05_01_generative_opening",
+      "kind": "body",
+      "title": "l05 01 generative opening",
+      "apparatus": "lanes",
+      "frames": 1735,
+      "stableFrames": [
+        820,
+        1475
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1735
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "天",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_02_discriminative_boundary_search",
+      "kind": "body",
+      "title": "l05 02 discriminative boundary search",
+      "apparatus": "lanes",
+      "frames": 1689,
+      "stableFrames": [
+        802,
+        1436
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1689
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "一",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_03_generative_two_analogies",
+      "kind": "body",
+      "title": "l05 03 generative two analogies",
+      "apparatus": "lanes",
+      "frames": 1828,
+      "stableFrames": [
+        856,
+        1554
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1828
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "再",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_04_formalizing_pxy_and_prior",
+      "kind": "body",
+      "title": "l05 04 formalizing pxy and prior",
+      "apparatus": "lanes",
+      "frames": 2213,
+      "stableFrames": [
+        1054,
+        1881
+      ],
+      "cues": {
+        "focus": 1014,
+        "speechEnd": 2213
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "反",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_05_bayes_rule_framework",
+      "kind": "body",
+      "title": "l05 05 bayes rule framework",
+      "apparatus": "lanes",
+      "frames": 1963,
+      "stableFrames": [
+        922,
+        1669
+      ],
+      "cues": {
+        "focus": 882,
+        "speechEnd": 1963
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 882,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_06_joint_vs_conditional_likelihood",
+      "kind": "body",
+      "title": "l05 06 joint vs conditional likelihood",
+      "apparatus": "lanes",
+      "frames": 2005,
+      "stableFrames": [
+        952,
+        1704
+      ],
+      "cues": {
+        "focus": 912,
+        "speechEnd": 2005
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 912,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_07_argmin_argmax_notation",
+      "kind": "body",
+      "title": "l05 07 argmin argmax notation",
+      "apparatus": "lanes",
+      "frames": 2092,
+      "stableFrames": [
+        982,
+        1778
+      ],
+      "cues": {
+        "focus": 942,
+        "speechEnd": 2092
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 942,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_08_dropping_denominator_px",
+      "kind": "body",
+      "title": "l05 08 dropping denominator px",
+      "apparatus": "lanes",
+      "frames": 2392,
+      "stableFrames": [
+        1114,
+        2033
+      ],
+      "cues": {
+        "focus": 1074,
+        "speechEnd": 2392
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "of",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_09_continuous_vs_discrete_roadmap",
+      "kind": "body",
+      "title": "l05 09 continuous vs discrete roadmap",
+      "apparatus": "lanes",
+      "frames": 1736,
+      "stableFrames": [
+        820,
+        1476
+      ],
+      "cues": {
+        "focus": 780,
+        "speechEnd": 1736
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "如",
+          "wordFrame": 780,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_10_dropping_intercept_x0",
+      "kind": "body",
+      "title": "l05 10 dropping intercept x0",
+      "apparatus": "lanes",
+      "frames": 1804,
+      "stableFrames": [
+        850,
+        1533
+      ],
+      "cues": {
+        "focus": 810,
+        "speechEnd": 1804
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "成",
+          "wordFrame": 810,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}

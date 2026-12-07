@@ -1,0 +1,258 @@
+{
+  "title": "生成学习算法：高斯判别分析（GDA）与朴素贝叶斯",
+  "lecture": 5,
+  "fps": 60,
+  "format": "standard",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "cs229-l05-40m-act2",
+  "scenes": [
+    {
+      "id": "l05_11_multivariate_gaussian_def",
+      "kind": "body",
+      "title": "l05 11 multivariate gaussian def",
+      "apparatus": "lanes",
+      "frames": 1831,
+      "stableFrames": [
+        862,
+        1556
+      ],
+      "cues": {
+        "focus": 822,
+        "speechEnd": 1831
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "变",
+          "wordFrame": 822,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_12_mean_and_covariance_matrix",
+      "kind": "body",
+      "title": "l05 12 mean and covariance matrix",
+      "apparatus": "lanes",
+      "frames": 1984,
+      "stableFrames": [
+        940,
+        1686
+      ],
+      "cues": {
+        "focus": 900,
+        "speechEnd": 1984
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "去",
+          "wordFrame": 900,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_13_gaussian_pdf_anatomy",
+      "kind": "body",
+      "title": "l05 13 gaussian pdf anatomy",
+      "apparatus": "lanes",
+      "frames": 2080,
+      "stableFrames": [
+        970,
+        1768
+      ],
+      "cues": {
+        "focus": 930,
+        "speechEnd": 2080
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "乘",
+          "wordFrame": 930,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_14_scaling_covariance_volume",
+      "kind": "body",
+      "title": "l05 14 scaling covariance volume",
+      "apparatus": "lanes",
+      "frames": 2030,
+      "stableFrames": [
+        952,
+        1726
+      ],
+      "cues": {
+        "focus": 912,
+        "speechEnd": 2030
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "山",
+          "wordFrame": 912,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_15_positive_off_diagonals",
+      "kind": "body",
+      "title": "l05 15 positive off diagonals",
+      "apparatus": "lanes",
+      "frames": 1812,
+      "stableFrames": [
+        856,
+        1540
+      ],
+      "cues": {
+        "focus": 816,
+        "speechEnd": 1812
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "把",
+          "wordFrame": 816,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_16_negative_offdiag_question",
+      "kind": "question",
+      "title": "l05 16 negative offdiag question",
+      "apparatus": "lanes",
+      "frames": 1498,
+      "stableFrames": [
+        712,
+        1273
+      ],
+      "cues": {
+        "focus": 672,
+        "speechEnd": 1498
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "比",
+          "wordFrame": 672,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "l05_17_negative_correlation_contours",
+      "kind": "body",
+      "title": "l05 17 negative correlation contours",
+      "apparatus": "lanes",
+      "frames": 1701,
+      "stableFrames": [
+        802,
+        1446
+      ],
+      "cues": {
+        "focus": 762,
+        "speechEnd": 1701
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "脊",
+          "wordFrame": 762,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_18_symmetry_and_eigenvectors",
+      "kind": "body",
+      "title": "l05 18 symmetry and eigenvectors",
+      "apparatus": "lanes",
+      "frames": 2322,
+      "stableFrames": [
+        1132,
+        1974
+      ],
+      "cues": {
+        "focus": 1092,
+        "speechEnd": 2322
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "1",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_19_shifting_mean_vector",
+      "kind": "body",
+      "title": "l05 19 shifting mean vector",
+      "apparatus": "lanes",
+      "frames": 1755,
+      "stableFrames": [
+        832,
+        1492
+      ],
+      "cues": {
+        "focus": 792,
+        "speechEnd": 1755
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "整",
+          "wordFrame": 792,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "l05_20_gaussian_ready_for_gda",
+      "kind": "body",
+      "title": "l05 20 gaussian ready for gda",
+      "apparatus": "lanes",
+      "frames": 1379,
+      "stableFrames": [
+        664,
+        1172
+      ],
+      "cues": {
+        "focus": 624,
+        "speechEnd": 1379
+      },
+      "beats": [
+        {
+          "cue": "focus",
+          "word": "刀",
+          "wordFrame": 624,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
