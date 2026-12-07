@@ -1,0 +1,2109 @@
+{
+  "title": "算力约束下的底层重构：MSA2、硬件 Roofline 与极限推理底座",
+  "lecture": 1,
+  "fps": 60,
+  "format": "master",
+  "demo": false,
+  "audioLanguage": "zh",
+  "subtitleLanguage": "zh",
+  "speed_clamp": [
+    0.97,
+    1.04
+  ],
+  "act": 2,
+  "audioTag": "minimax-m4-p1-zh-40m-act2",
+  "scenes": [
+    {
+      "id": "msa_two_branch_foundation",
+      "kind": "body",
+      "title": "MSA2 双分支：索引选块 + 主干精确 Softmax",
+      "apparatus": "two-branch-circuit",
+      "frames": 1694,
+      "stableFrames": [
+        1528,
+        1683
+      ],
+      "cues": {
+        "act": 42,
+        "engine": 42,
+        "l68": 156,
+        "msa2": 366,
+        "fig": 492,
+        "two": 648,
+        "right": 798,
+        "index": 810,
+        "causal": 936,
+        "block": 1122,
+        "sparse": 1122,
+        "kv": 1122,
+        "left": 1200,
+        "main": 1242,
+        "exact": 1296,
+        "selected": 1410,
+        "cutting": 1452,
+        "quadratic": 1482,
+        "recall": 1608,
+        "speechEnd": 1694
+      },
+      "beats": [
+        {
+          "cue": "act",
+          "word": "开",
+          "wordFrame": 42,
+          "kind": "number"
+        },
+        {
+          "cue": "engine",
+          "word": "开",
+          "wordFrame": 42,
+          "kind": "highlight"
+        },
+        {
+          "cue": "l68",
+          "word": "68",
+          "wordFrame": 156,
+          "kind": "number"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2",
+          "wordFrame": 366,
+          "kind": "number"
+        },
+        {
+          "cue": "fig",
+          "word": "图",
+          "wordFrame": 492,
+          "kind": "number"
+        },
+        {
+          "cue": "two",
+          "word": "爽",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "right",
+          "word": "级",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "索",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "causal",
+          "word": "因",
+          "wordFrame": 936,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "块",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sparse",
+          "word": "块",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "块",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "left",
+          "word": "分",
+          "wordFrame": 1200,
+          "kind": "highlight"
+        },
+        {
+          "cue": "main",
+          "word": "在",
+          "wordFrame": 1242,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "词",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "selected",
+          "word": "意",
+          "wordFrame": 1410,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cutting",
+          "word": "砍",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quadratic",
+          "word": "次",
+          "wordFrame": 1482,
+          "kind": "highlight"
+        },
+        {
+          "cue": "recall",
+          "word": "上",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "msa2_four_evolutions_overview",
+      "kind": "body",
+      "title": "MSA v1 三大瓶颈 → MSA2 四项演进",
+      "apparatus": "bottleneck-to-four-modules",
+      "frames": 1947,
+      "stableFrames": [
+        1846,
+        1934
+      ],
+      "cues": {
+        "first": 54,
+        "established": 90,
+        "frontier": 294,
+        "million": 360,
+        "bottlenecks": 540,
+        "kv": 564,
+        "arith": 708,
+        "indexing": 816,
+        "brk": 882,
+        "msa2": 1050,
+        "four": 1050,
+        "shared": 1182,
+        "fine": 1386,
+        "idx": 1584,
+        "look": 1716,
+        "derive": 1818,
+        "speechEnd": 1947
+      },
+      "beats": [
+        {
+          "cue": "first",
+          "word": "然",
+          "wordFrame": 54,
+          "kind": "highlight"
+        },
+        {
+          "cue": "established",
+          "word": "MSA",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frontier",
+          "word": "大",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "和",
+          "wordFrame": 360,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bottlenecks",
+          "word": "刻",
+          "wordFrame": 540,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "KV",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "arith",
+          "word": "子",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "indexing",
+          "word": "上",
+          "wordFrame": 816,
+          "kind": "highlight"
+        },
+        {
+          "cue": "brk",
+          "word": "高",
+          "wordFrame": 882,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2",
+          "wordFrame": 1050,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "MSA2",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "环",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fine",
+          "word": "共",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "idx",
+          "word": "4",
+          "wordFrame": 1584,
+          "kind": "number"
+        },
+        {
+          "cue": "look",
+          "word": "及",
+          "wordFrame": 1716,
+          "kind": "number"
+        },
+        {
+          "cue": "derive",
+          "word": "我",
+          "wordFrame": 1818,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "shared_kv_mqa_128_to_1",
+      "kind": "body",
+      "title": "128 查询头共享 1 个 256 维向量",
+      "apparatus": "mqa-fan-in",
+      "frames": 1914,
+      "stableFrames": [
+        1849,
+        1907
+      ],
+      "cues": {
+        "start": 0,
+        "shared": 90,
+        "msa2": 258,
+        "q128": 330,
+        "share": 402,
+        "hq": 564,
+        "hkv": 690,
+        "one": 732,
+        "token": 792,
+        "dim": 960,
+        "cj": 1020,
+        "keys": 1032,
+        "values": 1074,
+        "packing": 1092,
+        "cuts": 1284,
+        "x4": 1542,
+        "lifts": 1542,
+        "magnitude": 1644,
+        "amortizes": 1662,
+        "trims": 1806,
+        "speechEnd": 1914
+      },
+      "beats": [
+        {
+          "cue": "start",
+          "word": "先",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "共",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "msa2",
+          "word": "MSA2",
+          "wordFrame": 258,
+          "kind": "number"
+        },
+        {
+          "cue": "q128",
+          "word": "128",
+          "wordFrame": 330,
+          "kind": "number"
+        },
+        {
+          "cue": "share",
+          "word": "头",
+          "wordFrame": 402,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hq",
+          "word": "H",
+          "wordFrame": 564,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hkv",
+          "word": "H",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "one",
+          "word": "1",
+          "wordFrame": 732,
+          "kind": "number"
+        },
+        {
+          "cue": "token",
+          "word": "妙",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dim",
+          "word": "256",
+          "wordFrame": 960,
+          "kind": "number"
+        },
+        {
+          "cue": "cj",
+          "word": "c",
+          "wordFrame": 1020,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "j",
+          "wordFrame": 1032,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "时",
+          "wordFrame": 1074,
+          "kind": "highlight"
+        },
+        {
+          "cue": "packing",
+          "word": "当",
+          "wordFrame": 1092,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuts",
+          "word": "到",
+          "wordFrame": 1284,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x4",
+          "word": "4",
+          "wordFrame": 1542,
+          "kind": "number"
+        },
+        {
+          "cue": "lifts",
+          "word": "4",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "magnitude",
+          "word": "数",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "amortizes",
+          "word": "级",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trims",
+          "word": "削",
+          "wordFrame": 1806,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "vo_rope_rounding_trap_question",
+      "kind": "question",
+      "title": "VO-RoPE 逆旋转为何在低精度失效",
+      "apparatus": "vo-rope-trap",
+      "frames": 1953,
+      "stableFrames": [
+        1398,
+        1948
+      ],
+      "cues": {
+        "sharing": 0,
+        "x4": 132,
+        "snag": 288,
+        "keys": 348,
+        "rope": 384,
+        "reusing": 558,
+        "rotated": 594,
+        "value": 660,
+        "leaks": 678,
+        "output": 822,
+        "deepseek": 897,
+        "vorope": 960,
+        "inversely": 1044,
+        "subspace": 1182,
+        "exact": 1236,
+        "forward": 1302,
+        "inverse": 1380,
+        "identity": 1458,
+        "cancel": 1554,
+        "brk": 1608,
+        "bf16": 1608,
+        "fp8": 1650,
+        "self": 1752,
+        "j": 1878,
+        "i": 1911,
+        "speechEnd": 1953
+      },
+      "beats": [
+        {
+          "cue": "sharing",
+          "word": "共",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x4",
+          "word": "4",
+          "wordFrame": 132,
+          "kind": "number"
+        },
+        {
+          "cue": "snag",
+          "word": "键",
+          "wordFrame": 288,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keys",
+          "word": "向",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 384,
+          "kind": "highlight"
+        },
+        {
+          "cue": "reusing",
+          "word": "如",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rotated",
+          "word": "完",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "value",
+          "word": "的",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "leaks",
+          "word": "值",
+          "wordFrame": 678,
+          "kind": "highlight"
+        },
+        {
+          "cue": "output",
+          "word": "力",
+          "wordFrame": 822,
+          "kind": "highlight"
+        },
+        {
+          "cue": "deepseek",
+          "word": "DeepSeek",
+          "wordFrame": 897,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vorope",
+          "word": "VO",
+          "wordFrame": 960,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inversely",
+          "word": "输",
+          "wordFrame": 1044,
+          "kind": "highlight"
+        },
+        {
+          "cue": "subspace",
+          "word": "转",
+          "wordFrame": 1182,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exact",
+          "word": "位",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "forward",
+          "word": "精",
+          "wordFrame": 1302,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inverse",
+          "word": "乘",
+          "wordFrame": 1380,
+          "kind": "highlight"
+        },
+        {
+          "cue": "identity",
+          "word": "等",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cancel",
+          "word": "么",
+          "wordFrame": 1554,
+          "kind": "highlight"
+        },
+        {
+          "cue": "brk",
+          "word": "BF16",
+          "wordFrame": 1608,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bf16",
+          "word": "BF16",
+          "wordFrame": 1608,
+          "kind": "number"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 1650,
+          "kind": "number"
+        },
+        {
+          "cue": "self",
+          "word": "里",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        },
+        {
+          "cue": "j",
+          "word": "的",
+          "wordFrame": 1878,
+          "kind": "highlight"
+        },
+        {
+          "cue": "i",
+          "word": "意",
+          "wordFrame": 1911,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "holdFrames": 180
+    },
+    {
+      "id": "rotary_free_value_192_reveal",
+      "kind": "body",
+      "title": "Eq 1：去旋转 192 维 Value",
+      "apparatus": "paper-eq1-rounding",
+      "frames": 2032,
+      "stableFrames": [
+        1866,
+        2016
+      ],
+      "cues": {
+        "here": 0,
+        "section": 108,
+        "when": 144,
+        "bf16": 258,
+        "fp8": 311,
+        "rotations": 378,
+        "outlier": 414,
+        "pair": 432,
+        "irrev": 558,
+        "rounding": 600,
+        "inverse": 648,
+        "undo": 732,
+        "error": 750,
+        "self": 870,
+        "jeqi": 954,
+        "relerr": 1072,
+        "trailing": 1128,
+        "eq1": 1254,
+        "avoids": 1296,
+        "rope": 1374,
+        "d64": 1578,
+        "d256": 1578,
+        "key": 1620,
+        "values": 1668,
+        "d192": 1758,
+        "nonrot": 1818,
+        "zero": 1896,
+        "cache": 1896,
+        "speechEnd": 2032
+      },
+      "beats": [
+        {
+          "cue": "here",
+          "word": "第",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "section",
+          "word": "开",
+          "wordFrame": 108,
+          "kind": "number"
+        },
+        {
+          "cue": "when",
+          "word": "当",
+          "wordFrame": 144,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bf16",
+          "word": "BF16",
+          "wordFrame": 258,
+          "kind": "number"
+        },
+        {
+          "cue": "fp8",
+          "word": "FP8",
+          "wordFrame": 311,
+          "kind": "number"
+        },
+        {
+          "cue": "rotations",
+          "word": "次",
+          "wordFrame": 378,
+          "kind": "highlight"
+        },
+        {
+          "cue": "outlier",
+          "word": "间",
+          "wordFrame": 414,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pair",
+          "word": "旋",
+          "wordFrame": 432,
+          "kind": "highlight"
+        },
+        {
+          "cue": "irrev",
+          "word": "会",
+          "wordFrame": 558,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rounding",
+          "word": "逆",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inverse",
+          "word": "后",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "undo",
+          "word": "本",
+          "wordFrame": 732,
+          "kind": "highlight"
+        },
+        {
+          "cue": "error",
+          "word": "原",
+          "wordFrame": 750,
+          "kind": "highlight"
+        },
+        {
+          "cue": "self",
+          "word": "j",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "jeqi",
+          "word": "打",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "relerr",
+          "word": "梯",
+          "wordFrame": 1072,
+          "kind": "highlight"
+        },
+        {
+          "cue": "trailing",
+          "word": "的",
+          "wordFrame": 1128,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq1",
+          "word": "1",
+          "wordFrame": 1254,
+          "kind": "number"
+        },
+        {
+          "cue": "avoids",
+          "word": "脆",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d64",
+          "word": "64",
+          "wordFrame": 1578,
+          "kind": "number"
+        },
+        {
+          "cue": "d256",
+          "word": "64",
+          "wordFrame": 1578,
+          "kind": "number"
+        },
+        {
+          "cue": "key",
+          "word": "上",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "值",
+          "wordFrame": 1668,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d192",
+          "word": "192",
+          "wordFrame": 1758,
+          "kind": "number"
+        },
+        {
+          "cue": "nonrot",
+          "word": "旋",
+          "wordFrame": 1818,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "KV",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cache",
+          "word": "KV",
+          "wordFrame": 1896,
+          "kind": "highlight"
+        }
+      ],
+      "captions": [],
+      "paper": {
+        "source": "MiniMax-M4 Technical Report",
+        "ref": "§2.1 · Fig 3 & Eq 1"
+      }
+    },
+    {
+      "id": "fine_grained_block_sparse_eq2",
+      "kind": "body",
+      "title": "Eq 2：B_k = 16, k = 128 细化 8×",
+      "apparatus": "dual-track-blocks",
+      "frames": 2094,
+      "stableFrames": [
+        1990,
+        2084
+      ],
+      "cues": {
+        "next": 0,
+        "eq2": 114,
+        "fine": 138,
+        "original": 336,
+        "bulky": 426,
+        "b128": 426,
+        "k16": 546,
+        "sustain": 690,
+        "sharedkv": 792,
+        "density": 1014,
+        "q128": 1074,
+        "indep": 1176,
+        "decoupling": 1326,
+        "bk16": 1404,
+        "k128": 1518,
+        "budget": 1632,
+        "x8": 1860,
+        "gran": 1860,
+        "capture": 1926,
+        "dispersed": 1932,
+        "precisely": 2022,
+        "speechEnd": 2094
+      },
+      "beats": [
+        {
+          "cue": "next",
+          "word": "接",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq2",
+          "word": "2",
+          "wordFrame": 114,
+          "kind": "number"
+        },
+        {
+          "cue": "fine",
+          "word": "项",
+          "wordFrame": 138,
+          "kind": "highlight"
+        },
+        {
+          "cue": "original",
+          "word": "MSA",
+          "wordFrame": 336,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bulky",
+          "word": "128",
+          "wordFrame": 426,
+          "kind": "highlight"
+        },
+        {
+          "cue": "b128",
+          "word": "128",
+          "wordFrame": 426,
+          "kind": "number"
+        },
+        {
+          "cue": "k16",
+          "word": "16",
+          "wordFrame": 546,
+          "kind": "number"
+        },
+        {
+          "cue": "sustain",
+          "word": "度",
+          "wordFrame": 690,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sharedkv",
+          "word": "共",
+          "wordFrame": 792,
+          "kind": "highlight"
+        },
+        {
+          "cue": "density",
+          "word": "就",
+          "wordFrame": 1014,
+          "kind": "highlight"
+        },
+        {
+          "cue": "q128",
+          "word": "算",
+          "wordFrame": 1074,
+          "kind": "number"
+        },
+        {
+          "cue": "indep",
+          "word": "这",
+          "wordFrame": 1176,
+          "kind": "highlight"
+        },
+        {
+          "cue": "decoupling",
+          "word": "以",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bk16",
+          "word": "16",
+          "wordFrame": 1404,
+          "kind": "number"
+        },
+        {
+          "cue": "k128",
+          "word": "128",
+          "wordFrame": 1518,
+          "kind": "number"
+        },
+        {
+          "cue": "budget",
+          "word": "2048",
+          "wordFrame": 1632,
+          "kind": "number"
+        },
+        {
+          "cue": "x8",
+          "word": "8",
+          "wordFrame": 1860,
+          "kind": "number"
+        },
+        {
+          "cue": "gran",
+          "word": "8",
+          "wordFrame": 1860,
+          "kind": "highlight"
+        },
+        {
+          "cue": "capture",
+          "word": "准",
+          "wordFrame": 1926,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dispersed",
+          "word": "捕",
+          "wordFrame": 1932,
+          "kind": "highlight"
+        },
+        {
+          "cue": "precisely",
+          "word": "键",
+          "wordFrame": 2022,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "why_16_beats_token_level_1",
+      "kind": "body",
+      "title": "B_k = 16 甜点：规避逐词元碎片化",
+      "apparatus": "granularity-spectrum",
+      "frames": 1769,
+      "stableFrames": [
+        1679,
+        1759
+      ],
+      "cues": {
+        "one": 0,
+        "token": 120,
+        "bk1": 204,
+        "stops": 294,
+        "at16": 432,
+        "indexing": 444,
+        "frag": 510,
+        "retain": 534,
+        "shrinks": 636,
+        "x16": 726,
+        "bits": 840,
+        "topk": 966,
+        "equally": 1026,
+        "contiguous": 1206,
+        "aligned": 1266,
+        "hardware": 1464,
+        "hbm": 1464,
+        "ssd": 1542,
+        "byte": 1624,
+        "act4": 1716,
+        "speechEnd": 1769
+      },
+      "beats": [
+        {
+          "cue": "one",
+          "word": "有",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "token",
+          "word": "细",
+          "wordFrame": 120,
+          "kind": "highlight"
+        },
+        {
+          "cue": "bk1",
+          "word": "1",
+          "wordFrame": 204,
+          "kind": "number"
+        },
+        {
+          "cue": "stops",
+          "word": "底",
+          "wordFrame": 294,
+          "kind": "highlight"
+        },
+        {
+          "cue": "at16",
+          "word": "16",
+          "wordFrame": 432,
+          "kind": "number"
+        },
+        {
+          "cue": "indexing",
+          "word": "正",
+          "wordFrame": 444,
+          "kind": "highlight"
+        },
+        {
+          "cue": "frag",
+          "word": "严",
+          "wordFrame": 510,
+          "kind": "highlight"
+        },
+        {
+          "cue": "retain",
+          "word": "的",
+          "wordFrame": 534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shrinks",
+          "word": "保",
+          "wordFrame": 636,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x16",
+          "word": "16",
+          "wordFrame": 726,
+          "kind": "number"
+        },
+        {
+          "cue": "bits",
+          "word": "缩",
+          "wordFrame": 840,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "word": "Top",
+          "wordFrame": 966,
+          "kind": "highlight"
+        },
+        {
+          "cue": "equally",
+          "word": "紧",
+          "wordFrame": 1026,
+          "kind": "highlight"
+        },
+        {
+          "cue": "contiguous",
+          "word": "16",
+          "wordFrame": 1206,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aligned",
+          "word": "保",
+          "wordFrame": 1266,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hardware",
+          "word": "硬",
+          "wordFrame": 1464,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hbm",
+          "word": "硬",
+          "wordFrame": 1464,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ssd",
+          "word": "合",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "byte",
+          "word": "节",
+          "wordFrame": 1624,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act4",
+          "word": "整",
+          "wordFrame": 1716,
+          "kind": "number"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "compressed_multi_head_indexer_eq3",
+      "kind": "body",
+      "title": "Eq 3：16 头轻量索引器",
+      "apparatus": "indexer-head-groups",
+      "frames": 1701,
+      "stableFrames": [
+        1618,
+        1694
+      ],
+      "cues": {
+        "q128": 132,
+        "share": 174,
+        "set": 258,
+        "index": 324,
+        "diverse": 420,
+        "eq3": 648,
+        "third": 660,
+        "h16": 726,
+        "single": 864,
+        "dim": 953,
+        "d128": 1027,
+        "norm": 1132,
+        "rope": 1132,
+        "d64": 1218,
+        "those": 1236,
+        "map": 1374,
+        "groups": 1428,
+        "eight": 1428,
+        "balancing": 1488,
+        "coverage": 1662,
+        "speechEnd": 1701
+      },
+      "beats": [
+        {
+          "cue": "q128",
+          "word": "128",
+          "wordFrame": 132,
+          "kind": "number"
+        },
+        {
+          "cue": "share",
+          "word": "询",
+          "wordFrame": 174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "set",
+          "word": "出",
+          "wordFrame": 258,
+          "kind": "highlight"
+        },
+        {
+          "cue": "index",
+          "word": "索",
+          "wordFrame": 324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "diverse",
+          "word": "轻",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq3",
+          "word": "3",
+          "wordFrame": 648,
+          "kind": "highlight"
+        },
+        {
+          "cue": "third",
+          "word": "给",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h16",
+          "word": "16",
+          "wordFrame": 726,
+          "kind": "number"
+        },
+        {
+          "cue": "single",
+          "word": "d",
+          "wordFrame": 864,
+          "kind": "highlight"
+        },
+        {
+          "cue": "dim",
+          "word": "引",
+          "wordFrame": 953,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d128",
+          "word": "加",
+          "wordFrame": 1027,
+          "kind": "number"
+        },
+        {
+          "cue": "norm",
+          "word": "RoPE",
+          "wordFrame": 1132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rope",
+          "word": "RoPE",
+          "wordFrame": 1132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d64",
+          "word": "16",
+          "wordFrame": 1218,
+          "kind": "number"
+        },
+        {
+          "cue": "those",
+          "word": "索",
+          "wordFrame": 1236,
+          "kind": "highlight"
+        },
+        {
+          "cue": "map",
+          "word": "主",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "groups",
+          "word": "8",
+          "wordFrame": 1428,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "8",
+          "wordFrame": 1428,
+          "kind": "number"
+        },
+        {
+          "cue": "balancing",
+          "word": "组",
+          "wordFrame": 1488,
+          "kind": "highlight"
+        },
+        {
+          "cue": "coverage",
+          "word": "得",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "four_x_key_compression_eq4",
+      "kind": "body",
+      "title": "Eq 4：4 键加权池化为 1",
+      "apparatus": "key-pooling-windows",
+      "frames": 1853,
+      "stableFrames": [
+        1760,
+        1842
+      ],
+      "cues": {
+        "lean": 59,
+        "scoring": 90,
+        "million": 216,
+        "quad": 336,
+        "eq4": 492,
+        "keyseq": 534,
+        "doc": 654,
+        "window": 708,
+        "consec": 786,
+        "pooled": 852,
+        "rep": 948,
+        "softmax": 1098,
+        "learned": 1098,
+        "qhat": 1164,
+        "cuts": 1254,
+        "compute": 1320,
+        "storage": 1392,
+        "x4": 1446,
+        "leaving": 1458,
+        "block": 1542,
+        "main": 1656,
+        "uncompressed": 1740,
+        "values": 1794,
+        "speechEnd": 1853
+      },
+      "beats": [
+        {
+          "cue": "lean",
+          "word": "器",
+          "wordFrame": 59,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scoring",
+          "word": "精",
+          "wordFrame": 90,
+          "kind": "highlight"
+        },
+        {
+          "cue": "million",
+          "word": "每",
+          "wordFrame": 216,
+          "kind": "highlight"
+        },
+        {
+          "cue": "quad",
+          "word": "分",
+          "wordFrame": 336,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq4",
+          "word": "4",
+          "wordFrame": 492,
+          "kind": "highlight"
+        },
+        {
+          "cue": "keyseq",
+          "word": "文",
+          "wordFrame": 534,
+          "kind": "highlight"
+        },
+        {
+          "cue": "doc",
+          "word": "压",
+          "wordFrame": 654,
+          "kind": "highlight"
+        },
+        {
+          "cue": "window",
+          "word": "问",
+          "wordFrame": 708,
+          "kind": "highlight"
+        },
+        {
+          "cue": "consec",
+          "word": "续",
+          "wordFrame": 786,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pooled",
+          "word": "窗",
+          "wordFrame": 852,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rep",
+          "word": "学",
+          "wordFrame": 948,
+          "kind": "highlight"
+        },
+        {
+          "cue": "softmax",
+          "word": "Softmax",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "learned",
+          "word": "Softmax",
+          "wordFrame": 1098,
+          "kind": "highlight"
+        },
+        {
+          "cue": "qhat",
+          "word": "1",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cuts",
+          "word": "一",
+          "wordFrame": 1254,
+          "kind": "highlight"
+        },
+        {
+          "cue": "compute",
+          "word": "计",
+          "wordFrame": 1320,
+          "kind": "highlight"
+        },
+        {
+          "cue": "storage",
+          "word": "空",
+          "wordFrame": 1392,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x4",
+          "word": "4",
+          "wordFrame": 1446,
+          "kind": "number"
+        },
+        {
+          "cue": "leaving",
+          "word": "每",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "block",
+          "word": "块",
+          "wordFrame": 1542,
+          "kind": "highlight"
+        },
+        {
+          "cue": "main",
+          "word": "主",
+          "wordFrame": 1656,
+          "kind": "highlight"
+        },
+        {
+          "cue": "uncompressed",
+          "word": "缩",
+          "wordFrame": 1740,
+          "kind": "highlight"
+        },
+        {
+          "cue": "values",
+          "word": "上",
+          "wordFrame": 1794,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "exp_free_scoring_and_kl_align_eq5",
+      "kind": "body",
+      "title": "Eq 5：零指数打分 + 分组 KL 对齐",
+      "apparatus": "score-and-kl-split",
+      "frames": 1791,
+      "stableFrames": [
+        1717,
+        1785
+      ],
+      "cues": {
+        "compressed": 48,
+        "eq5": 104,
+        "scores": 132,
+        "cand": 162,
+        "hwf": 162,
+        "each": 348,
+        "max": 420,
+        "h16": 420,
+        "four": 660,
+        "windows": 684,
+        "topk": 684,
+        "sink": 834,
+        "local": 870,
+        "pinned": 900,
+        "inference": 912,
+        "matrix": 1050,
+        "maxred": 1122,
+        "zero": 1188,
+        "exps": 1194,
+        "training": 1296,
+        "detach": 1374,
+        "backbone": 1422,
+        "kl": 1452,
+        "aligning": 1548,
+        "eight": 1632,
+        "heads": 1752,
+        "speechEnd": 1791
+      },
+      "beats": [
+        {
+          "cue": "compressed",
+          "word": "缩",
+          "wordFrame": 48,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq5",
+          "word": "5",
+          "wordFrame": 104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "scores",
+          "word": "纯",
+          "wordFrame": 132,
+          "kind": "highlight"
+        },
+        {
+          "cue": "cand",
+          "word": "硬",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "hwf",
+          "word": "硬",
+          "wordFrame": 162,
+          "kind": "highlight"
+        },
+        {
+          "cue": "each",
+          "word": "个",
+          "wordFrame": 348,
+          "kind": "highlight"
+        },
+        {
+          "cue": "max",
+          "word": "16",
+          "wordFrame": 420,
+          "kind": "highlight"
+        },
+        {
+          "cue": "h16",
+          "word": "16",
+          "wordFrame": 420,
+          "kind": "number"
+        },
+        {
+          "cue": "four",
+          "word": "后",
+          "wordFrame": 660,
+          "kind": "highlight"
+        },
+        {
+          "cue": "windows",
+          "word": "Top",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "topk",
+          "word": "Top",
+          "wordFrame": 684,
+          "kind": "highlight"
+        },
+        {
+          "cue": "sink",
+          "word": "聚",
+          "wordFrame": 834,
+          "kind": "highlight"
+        },
+        {
+          "cue": "local",
+          "word": "末",
+          "wordFrame": 870,
+          "kind": "highlight"
+        },
+        {
+          "cue": "pinned",
+          "word": "部",
+          "wordFrame": 900,
+          "kind": "highlight"
+        },
+        {
+          "cue": "inference",
+          "word": "块",
+          "wordFrame": 912,
+          "kind": "highlight"
+        },
+        {
+          "cue": "matrix",
+          "word": "阵",
+          "wordFrame": 1050,
+          "kind": "highlight"
+        },
+        {
+          "cue": "maxred",
+          "word": "完",
+          "wordFrame": 1122,
+          "kind": "highlight"
+        },
+        {
+          "cue": "zero",
+          "word": "算",
+          "wordFrame": 1188,
+          "kind": "highlight"
+        },
+        {
+          "cue": "exps",
+          "word": "训",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "training",
+          "word": "引",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "detach",
+          "word": "开",
+          "wordFrame": 1374,
+          "kind": "highlight"
+        },
+        {
+          "cue": "backbone",
+          "word": "小",
+          "wordFrame": 1422,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kl",
+          "word": "KL",
+          "wordFrame": 1452,
+          "kind": "highlight"
+        },
+        {
+          "cue": "aligning",
+          "word": "个",
+          "wordFrame": 1548,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eight",
+          "word": "8",
+          "wordFrame": 1632,
+          "kind": "number"
+        },
+        {
+          "cue": "heads",
+          "word": "分",
+          "wordFrame": 1752,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "indexer_lookahead_m2_eq6",
+      "kind": "body",
+      "title": "Eq 6：m = 2 两层索引前瞻",
+      "apparatus": "lookahead-layer-stack",
+      "frames": 1901,
+      "stableFrames": [
+        1813,
+        1891
+      ],
+      "cues": {
+        "fourth": 0,
+        "welds": 60,
+        "storage": 150,
+        "lookahead": 324,
+        "eq6": 324,
+        "from": 330,
+        "l2": 396,
+        "taps": 522,
+        "premoe": 594,
+        "resid": 594,
+        "xprime": 726,
+        "nminus": 726,
+        "attn": 798,
+        "rmsnorm": 846,
+        "runs": 954,
+        "params": 1056,
+        "layers01": 1104,
+        "direct": 1170,
+        "tapping": 1170,
+        "opens": 1296,
+        "window": 1368,
+        "twomoe": 1386,
+        "oneattn": 1458,
+        "overlap": 1644,
+        "comm": 1644,
+        "async": 1662,
+        "prefetch": 1704,
+        "kv": 1854,
+        "ssds": 1854,
+        "speechEnd": 1901
+      },
+      "beats": [
+        {
+          "cue": "fourth",
+          "word": "第",
+          "wordFrame": 0,
+          "kind": "highlight"
+        },
+        {
+          "cue": "welds",
+          "word": "革",
+          "wordFrame": 60,
+          "kind": "highlight"
+        },
+        {
+          "cue": "storage",
+          "word": "接",
+          "wordFrame": 150,
+          "kind": "highlight"
+        },
+        {
+          "cue": "lookahead",
+          "word": "前",
+          "wordFrame": 324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "eq6",
+          "word": "前",
+          "wordFrame": 324,
+          "kind": "highlight"
+        },
+        {
+          "cue": "from",
+          "word": "瞻",
+          "wordFrame": 330,
+          "kind": "highlight"
+        },
+        {
+          "cue": "l2",
+          "word": "2",
+          "wordFrame": 396,
+          "kind": "number"
+        },
+        {
+          "cue": "taps",
+          "word": "n",
+          "wordFrame": 522,
+          "kind": "highlight"
+        },
+        {
+          "cue": "premoe",
+          "word": "MoE",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "resid",
+          "word": "后",
+          "wordFrame": 594,
+          "kind": "highlight"
+        },
+        {
+          "cue": "xprime",
+          "word": "prime",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "nminus",
+          "word": "prime",
+          "wordFrame": 726,
+          "kind": "highlight"
+        },
+        {
+          "cue": "attn",
+          "word": "第",
+          "wordFrame": 798,
+          "kind": "highlight"
+        },
+        {
+          "cue": "rmsnorm",
+          "word": "RMSNorm",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "runs",
+          "word": "自",
+          "wordFrame": 954,
+          "kind": "highlight"
+        },
+        {
+          "cue": "params",
+          "word": "有",
+          "wordFrame": 1056,
+          "kind": "highlight"
+        },
+        {
+          "cue": "layers01",
+          "word": "第",
+          "wordFrame": 1104,
+          "kind": "highlight"
+        },
+        {
+          "cue": "direct",
+          "word": "提",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "tapping",
+          "word": "提",
+          "wordFrame": 1170,
+          "kind": "highlight"
+        },
+        {
+          "cue": "opens",
+          "word": "状",
+          "wordFrame": 1296,
+          "kind": "highlight"
+        },
+        {
+          "cue": "window",
+          "word": "了",
+          "wordFrame": 1368,
+          "kind": "highlight"
+        },
+        {
+          "cue": "twomoe",
+          "word": "个",
+          "wordFrame": 1386,
+          "kind": "highlight"
+        },
+        {
+          "cue": "oneattn",
+          "word": "注",
+          "wordFrame": 1458,
+          "kind": "highlight"
+        },
+        {
+          "cue": "overlap",
+          "word": "掩",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "comm",
+          "word": "掩",
+          "wordFrame": 1644,
+          "kind": "highlight"
+        },
+        {
+          "cue": "async",
+          "word": "起",
+          "wordFrame": 1662,
+          "kind": "highlight"
+        },
+        {
+          "cue": "prefetch",
+          "word": "提",
+          "wordFrame": 1704,
+          "kind": "highlight"
+        },
+        {
+          "cue": "kv",
+          "word": "KV",
+          "wordFrame": 1854,
+          "kind": "highlight"
+        },
+        {
+          "cue": "ssds",
+          "word": "KV",
+          "wordFrame": 1854,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    },
+    {
+      "id": "msa2_to_multimodal_bridge",
+      "kind": "body",
+      "title": "MSA2 心脏晶片 → 第三幕多模态",
+      "apparatus": "heart-chip-bridge",
+      "frames": 1784,
+      "stableFrames": [
+        1099,
+        1767
+      ],
+      "cues": {
+        "four": 114,
+        "interlock": 174,
+        "shared": 186,
+        "d192": 186,
+        "cuts": 396,
+        "density": 498,
+        "blocks16": 510,
+        "sharpen": 600,
+        "x8": 738,
+        "comp": 810,
+        "elim": 846,
+        "look": 936,
+        "shifts": 996,
+        "critical": 1059,
+        "built": 1164,
+        "act3": 1194,
+        "native": 1326,
+        "vision": 1434,
+        "muon": 1500,
+        "routing": 1620,
+        "fp4": 1680,
+        "training": 1722,
+        "speechEnd": 1784
+      },
+      "beats": [
+        {
+          "cue": "four",
+          "word": "四",
+          "wordFrame": 114,
+          "kind": "highlight"
+        },
+        {
+          "cue": "interlock",
+          "word": "此",
+          "wordFrame": 174,
+          "kind": "highlight"
+        },
+        {
+          "cue": "shared",
+          "word": "合",
+          "wordFrame": 186,
+          "kind": "highlight"
+        },
+        {
+          "cue": "d192",
+          "word": "192",
+          "wordFrame": 186,
+          "kind": "number"
+        },
+        {
+          "cue": "cuts",
+          "word": "显",
+          "wordFrame": 396,
+          "kind": "highlight"
+        },
+        {
+          "cue": "density",
+          "word": "算",
+          "wordFrame": 498,
+          "kind": "highlight"
+        },
+        {
+          "cue": "blocks16",
+          "word": "16",
+          "wordFrame": 510,
+          "kind": "number"
+        },
+        {
+          "cue": "sharpen",
+          "word": "在",
+          "wordFrame": 600,
+          "kind": "highlight"
+        },
+        {
+          "cue": "x8",
+          "word": "8",
+          "wordFrame": 738,
+          "kind": "number"
+        },
+        {
+          "cue": "comp",
+          "word": "倍",
+          "wordFrame": 810,
+          "kind": "highlight"
+        },
+        {
+          "cue": "elim",
+          "word": "压",
+          "wordFrame": 846,
+          "kind": "highlight"
+        },
+        {
+          "cue": "look",
+          "word": "数",
+          "wordFrame": 936,
+          "kind": "number"
+        },
+        {
+          "cue": "shifts",
+          "word": "层",
+          "wordFrame": 996,
+          "kind": "highlight"
+        },
+        {
+          "cue": "critical",
+          "word": "索",
+          "wordFrame": 1059,
+          "kind": "highlight"
+        },
+        {
+          "cue": "built",
+          "word": "注",
+          "wordFrame": 1164,
+          "kind": "highlight"
+        },
+        {
+          "cue": "act3",
+          "word": "之",
+          "wordFrame": 1194,
+          "kind": "highlight"
+        },
+        {
+          "cue": "native",
+          "word": "余",
+          "wordFrame": 1326,
+          "kind": "highlight"
+        },
+        {
+          "cue": "vision",
+          "word": "视",
+          "wordFrame": 1434,
+          "kind": "highlight"
+        },
+        {
+          "cue": "muon",
+          "word": "Muon",
+          "wordFrame": 1500,
+          "kind": "highlight"
+        },
+        {
+          "cue": "routing",
+          "word": "路",
+          "wordFrame": 1620,
+          "kind": "highlight"
+        },
+        {
+          "cue": "fp4",
+          "word": "FP4",
+          "wordFrame": 1680,
+          "kind": "number"
+        },
+        {
+          "cue": "training",
+          "word": "量",
+          "wordFrame": 1722,
+          "kind": "highlight"
+        }
+      ],
+      "captions": []
+    }
+  ]
+}
