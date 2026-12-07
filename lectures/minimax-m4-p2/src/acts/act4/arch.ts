@@ -39,9 +39,6 @@ export const threeChallenges: Draw = (g, b) => {
   const env = b.intro(0.45);
   if (env <= 0.002) return;
 
-  // Gentle breathing camera — ultra-calm, authentic 3B1B Cinema feel.
-  g.camera(1 + 0.008 * Math.sin(f / 320), 0, 0, [960, 440]);
-
   // Subtle 3D architectural floor plane strictly below pillar labels (y=758..845, zero text crossing).
   const floorCam = makeCam3D({
     yaw: mix(-0.14, 0.14, lin(f, 0, b.row.frames)),
@@ -178,8 +175,7 @@ export const threeChallenges: Draw = (g, b) => {
     write: 1,
   });
 
-  ink(g, 'Stability', m1Cx, 690, 28, a1, P.white, 'center', 'anchor', 700);
-  ink(g, '稳定性', m1Cx, 728, 21, a1 * 0.8, P.cyan);
+  ink(g, 'Stability', m1Cx, 704, 30, a1, P.white, 'center', 'anchor', 700);
 
   // ── MOTIF 2 (Center, x = 735..1185): Spiky Burst Wave Smoothing Out ─────
   const m2X0 = 745;
@@ -251,8 +247,7 @@ export const threeChallenges: Draw = (g, b) => {
   }
   ink(g, '40+ Experts', m2X0 + 236, m2Y0 + 38, 20, a2 * mix(0.35, 0.85, expertHint), P.magenta, 'left');
 
-  ink(g, 'Efficiency', m2Cx, 690, 28, a2, P.white, 'center', 'anchor', 700);
-  ink(g, '效率', m2Cx, 728, 21, a2 * 0.8, P.orange);
+  ink(g, 'Efficiency', m2Cx, 704, 30, a2, P.white, 'center', 'anchor', 700);
 
   // ── MOTIF 3 (Right, x = 1335..1765): Clean Proxy Bridge for Black-Box Harnesses ──
   const m3Cx = 1550;
@@ -320,8 +315,7 @@ export const threeChallenges: Draw = (g, b) => {
   braceH(g, prX - 8, prX + prW + 8, prY + prH + 20, 1, P.gold, a3 * 0.9, 12);
   ink(g, 'Zero-Intrusion Proxy', m3Cx + 30, prY + prH + 56, 20, a3 * 0.9, P.gold);
 
-  ink(g, 'Flexibility', m3Cx, 690, 28, a3, P.white, 'center', 'anchor', 700);
-  ink(g, '零侵入', m3Cx, 728, 21, a3 * 0.8, P.purple);
+  ink(g, 'Flexibility', m3Cx, 704, 30, a3, P.white, 'center', 'anchor', 700);
 };
 
 // ── Scene 2 · forge_overall_architecture_fig20 (2173f, stable=[1003, 1847]) ─
@@ -508,7 +502,6 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
   );
   // Placed cleanly above top-left corner of 3D deck (well clear of vertical drop at x=850!).
   ink(g, 'Colocated Accelerator Pool', 444, 212, 20, env * 0.82, P.lightCyan, 'left');
-  ink(g, '共址算力池', 444, 804, 20, env * 0.72, P.gloss, 'left');
 
   // EPD Rollout Column (x = 468..942)
   // 2a. Vision Encoder
@@ -536,10 +529,9 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
     st: 1.15,
     main: true,
   });
-  ink(g, 'Prefill', 572, 470, 25, aPD, P.bg, 'center', 'anchor', 700);
-  ink(g, '预填充', 572, 506, 20, aPD * 0.9, P.bg);
-  ink(g, 'Regular Decode', 838, 470, 23, aPD, P.bg, 'center', 'anchor', 700);
-  ink(g, '常规解码', 838, 506, 20, aPD * 0.9, P.bg);
+  ink(g, 'Prefill', 572, 483, 26, aPD, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Regular', 838, 469, 24, aPD, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Decode', 838, 501, 24, aPD, P.bg, 'center', 'anchor', 700);
   surround(g, [460, 414, 490, 138], P.gold, env * fPD * 0.85, 1.5, false);
 
   // Clean bidirectional hot-switch arrows between Prefill and Decode.
@@ -579,8 +571,8 @@ export const forgeArchitectureFig20: Draw = (g, b) => {
       }
     }
   }
-  ink(g, 'Trainer', 1148, 476, 28, aTrainer, P.bg, 'center', 'anchor', 700);
-  ink(g, '分布式训练', 1148, 516, 21, aTrainer * 0.92, P.bg);
+  ink(g, 'Trainer', 1148, 474, 28, aTrainer, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Distributed', 1148, 512, 20, aTrainer * 0.92, P.bg);
   surround(g, [trBox[0] - 8, trBox[1] - 8, trBox[2] + 16, trBox[3] + 16], P.gold, env * fTrainer * 0.85, 1.5, false);
 
   // Shared Vision Encoder -> Trainer link + Colocated Rollout <-> Trainer role flip.
@@ -767,7 +759,7 @@ export const iterationTimelineFig21: Draw = (g, b) => {
 
   // ── UPPER RIBBON: Standard RL Iteration (y = 190..428) ──────────────────
   ink(g, 'Standard RL', 244, 232, 24, env * 0.94, P.white, 'right', 'anchor', 700);
-  ink(g, '标准迭代', 244, 266, 20, env * 0.7, P.gloss, 'right');
+  ink(g, 'Iteration', 244, 264, 20, env * 0.7, P.gloss, 'right');
 
   ink(g, 'Fast Lane', 244, 376, 22, env * 0.9, P.gold, 'right', 'anchor', 700);
   ink(g, 'MegaEngine', 244, 406, 20, env * 0.7, P.gloss, 'right');
@@ -881,14 +873,14 @@ export const iterationTimelineFig21: Draw = (g, b) => {
     main: true,
   });
   ink(g, 'WS', (xTrn + x1) * 0.5, r1Y + 46, 25, aWS, P.white, 'center', 'anchor', 700);
-  ink(g, '权重同步', (xTrn + x1) * 0.5, r1Y + 80, 20, aWS * 0.9, P.white);
+  ink(g, 'Weight Sync', (xTrn + x1) * 0.5, r1Y + 78, 20, aWS * 0.9, P.white);
 
   // ── LOWER RIBBON: OPD Parallel Overlay (y = 586..700) ───────────────────
   // Subtle horizontal separator hairline between Standard RL and OPD overlay.
   g.line([x0, 536, x1, 536], P.axis, 1.0, env * 0.32);
 
   ink(g, 'OPD Overlay', 244, 636, 24, aOpdRow, P.magenta, 'right', 'anchor', 700);
-  ink(g, '多师蒸馏叠加', 244, 672, 20, aOpdRow * 0.78, P.gloss, 'right');
+  ink(g, 'Multi-Teacher', 244, 668, 20, aOpdRow * 0.78, P.gloss, 'right');
 
   const r3Y = 586;
   const r3H = 114;
@@ -902,8 +894,8 @@ export const iterationTimelineFig21: Draw = (g, b) => {
     st: 1.15,
     main: true,
   });
-  ink(g, 'OPD Expert Scoring (Parallel)', (opdStart + xDyn) * 0.5, r3Y + 44, 23, aOpdRow, P.white, 'center', 'anchor', 700);
-  ink(g, '并行专家打分', (opdStart + xDyn) * 0.5, r3Y + 80, 20, aOpdRow * 0.9, P.white);
+  ink(g, 'OPD Expert Scoring', (opdStart + xDyn) * 0.5, r3Y + 44, 23, aOpdRow, P.white, 'center', 'anchor', 700);
+  ink(g, 'Parallel Logprobs', (opdStart + xDyn) * 0.5, r3Y + 78, 20, aOpdRow * 0.9, P.white);
 
   // OPD Residual Straggler Decoding during Trainer phase
   jewelBox(g, [xDyn, r3Y, xTrn - xDyn - 4, r3H], P.pink, P.magenta, aOpdRow, {
@@ -913,8 +905,8 @@ export const iterationTimelineFig21: Draw = (g, b) => {
     st: 1.15,
     main: true,
   });
-  ink(g, 'Residual Straggler Fast Lane', (xDyn + xTrn) * 0.5, r3Y + 44, 23, aOpdRow, P.bg, 'center', 'anchor', 700);
-  ink(g, '专家节点兼任残余拖尾解码', (xDyn + xTrn) * 0.5, r3Y + 80, 20, aOpdRow * 0.9, P.bg);
+  ink(g, 'Residual Fast Lane', (xDyn + xTrn) * 0.5, r3Y + 44, 23, aOpdRow, P.bg, 'center', 'anchor', 700);
+  ink(g, 'Expert Nodes Aid Tails', (xDyn + xTrn) * 0.5, r3Y + 78, 20, aOpdRow * 0.9, P.bg);
 
   // Quiet OPD sync cap
   jewelBox(g, [xTrn, r3Y, x1 - xTrn, r3H], P.purple, P.magenta, aOpdRow * 0.76, {
