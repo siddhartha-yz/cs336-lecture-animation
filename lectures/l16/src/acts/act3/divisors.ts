@@ -69,30 +69,38 @@ export const correction: Draw = (g,b) => {
   // The clipped surrogate is positively homogeneous in A. Isolating 1/σ
   // outside it makes both removed factors separately addressable on paper.
   g.paper([173,98,1574,713]);
-  texWithGloss(g, '删双分母 · Drop', '\\frac{1}{L_i} \\text{ \\& } \\frac{1}{\\sigma}', 501, 165, 25, {glossColor: P.bg, texColor: P.bg, texSize: 22});
-  text(g,'GRPO',330,265,37,P.bg);
-  g.tex('J = \\mathbb{E}\\bigl[\\frac{1}{G}\\sum_i', 645, 265, 30, 'formula', {color: P.bg});
-  g.tex('\\frac{1}{L_i}', 915, 265, 30, 'formula', {color: P.bg});
-  g.tex('\\sum_t', 1090, 265, 30, 'formula', {color: P.bg});
-  g.tex('\\frac{1}{\\sigma}', 1205, 265, 30, 'formula', {color: P.bg});
-  g.tex('S_{i,t}(R_i - \\mu)\\bigr]', 1445, 265, 34, 'formula', {color: P.bg});
-  g.line([865,282,mix(865,965,length),mix(282,245,length)],P.coral,6,length,false,true);
-  g.line([1160,282,mix(1160,1250,sigma),mix(282,245,sigma)],P.coral,6,sigma,false,true);
-  g.line([258,326,1662,326],P.axis,1);
-  text(g,'Dr. GRPO',330,398,35,P.bg,compare);
-  g.tex('J = \\mathbb{E}\\bigl[\\frac{1}{G}\\sum_i', 645, 398, 30, 'formula', {color: P.bg, a: compare});
-  g.tex('\\frac{1}{L_{\\max}}', 925, 398, 30, 'formula', {color: P.bg, a: compare});
-  g.tex('\\sum_t', 1090, 398, 30, 'formula', {color: P.bg, a: compare});
-  g.tex('S_{i,t}(R_i - \\mu)\\bigr]', 1445, 398, 34, 'formula', {color: P.bg, a: compare});
-  bracket(g,850,1000,446,10,P.blue,budget);
-  text(g,'固定生成预算',925,487,23,P.bg,budget);
-  bracket(g,1375,1525,446,10,P.green,mean);
-  anchor(g,'保留去均 · Keep Mean Centering',1450,487,mean,P.bg);
-  g.tex('S_{i,t}(A) = \\min\\!\\left(r_{i,t} A,\\; \\operatorname{clip}(r_{i,t}, 1 - \\varepsilon, 1 + \\varepsilon)\\, A\\right)', 779, 562, 26, 'formula', {color: P.bg, a: compare});
-  g.tex('r_{i,t} = \\frac{\\pi_\\theta}{\\pi_{\\text{old}}}', 1436, 562, 24, 'formula', {color: P.bg, a: compare});
-  g.line([258,617,1662,617],P.axis,1);
-  anchor(g,'无偏回归 · Dr. GRPO Fix',474,689,compare,P.bg);
-  text(g,'在线采样点 · 未触发截断',987,689,30,P.bg,online);
-  g.path([[1449,687],[1467,705],[1512,654]],P.green,7,online,true);
+  texWithGloss(g, '消除双分母偏差', '\\frac{1}{L_i},\\;\\frac{1}{\\sigma}', 515, 162, 25, {glossColor: P.bg, texColor: P.coral, texSize: 24});
+  text(g,'GRPO',325,268,36,P.bg);
+  g.tex(
+    `J = \\mathbb{E}\\!\\left[\\frac{1}{G}\\sum_{i=1}^{G} \\textcolor{${P.coral}}{\\frac{1}{L_i}} \\sum_{t=1}^{L_i} \\textcolor{${P.coral}}{\\frac{1}{\\sigma}} \\, S_{i,t}(R_i - \\mu)\\right]`,
+    1055,
+    268,
+    33,
+    'formula',
+    {color: P.bg},
+  );
+  // Exact underlines aligned pixel-perfect beneath 1/L_i and 1/σ
+  g.line([995,314,mix(995,1040,length),314],P.coral,4,length,false,true);
+  g.line([1102,314,mix(1102,1138,sigma),314],P.coral,4,sigma,false,true);
+  g.line([258,334,1662,334],P.axis,1);
+  text(g,'Dr. GRPO',325,404,34,P.bg,compare);
+  g.tex(
+    `J = \\mathbb{E}\\!\\left[\\frac{1}{G}\\sum_{i=1}^{G} \\textcolor{${P.blue}}{\\frac{1}{L_{\\max}}} \\sum_{t=1}^{L_i} \\, S_{i,t}(R_i - \\mu)\\right]`,
+    1055,
+    404,
+    33,
+    'formula',
+    {color: P.bg, a: compare},
+  );
+  bracket(g,994,1074,458,10,P.blue,budget);
+  text(g,'固定生成预算',1034,496,23,P.bg,budget);
+  bracket(g,1140,1308,458,10,P.green,mean);
+  text(g,'保留组内去均值',1224,496,23,P.bg,mean);
+  g.tex('S_{i,t}(A) = \\min\\!\\left(r_{i,t} A,\\; \\operatorname{clip}(r_{i,t},\\, 1 - \\varepsilon,\\, 1 + \\varepsilon)\\, A\\right)', 785, 568, 28, 'formula', {color: P.bg, a: compare});
+  g.tex('r_{i,t} = \\frac{\\pi_\\theta}{\\pi_{\\text{old}}}', 1455, 568, 28, 'formula', {color: P.bg, a: compare});
+  g.line([258,622,1662,622],P.axis,1);
+  text(g,'无偏回归目标',460,692,28,P.bg,compare);
+  text(g,'在线采样点 · 未触发截断',987,692,29,P.bg,online);
+  g.path([[1449,690],[1467,708],[1512,657]],P.green,7,online,true);
   text(g,'Liu et al., 2025',1620,771,20,P.bg,1,'source');
 };

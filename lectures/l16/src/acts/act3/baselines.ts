@@ -37,12 +37,25 @@ export const zeroBias: Draw = (g, b) => {
   const collect = cue(b,'probability',100), zero = cue(b,'zero',72);
   anchor(g,'提出常数 · Pull Out b(x)',480,174);
   g.glass([234,239,1452,126],P.blue);
-  g.tex('\\mathbb{E}_y[b(x)\\nabla\\log\\pi(y\\mid x)]', 534, 301, 36, 'formula', {color: P.white});
-  g.tex('=', 818, 301, 38, 'formula', {color: P.white});
-  // Carry the factor across the summation sign, leaving its operand in place.
-  g.tex('\\sum_y', mix(915, 1065, pull), 301, 34, 'formula', {color: P.white});
-  g.tex('b(x)', mix(1034, 926, pull), 301, 38, 'formula', {color: P.cyan});
-  g.tex('\\pi(y\\mid x)\\nabla\\log\\pi(y\\mid x)', 1354, 301, 34, 'formula', {color: P.white});
+  // Two complete unified equations with non-overlapping sequential handoff (zero floating gaps, zero ghosting)
+  const prePull = Math.max(0, Math.min(1, 1 - pull * 2.4));
+  const postPull = Math.max(0, Math.min(1, (pull - 0.52) * 2.2));
+  g.tex(
+    `\\mathbb{E}_y\\!\\left[\\textcolor{${P.cyan}}{b(x)}\\,\\nabla\\log\\pi(y \\mid x)\\right] = \\sum_y \\textcolor{${P.cyan}}{b(x)}\\,\\pi(y \\mid x)\\nabla\\log\\pi(y \\mid x)`,
+    960,
+    301,
+    34,
+    'formula',
+    {color: P.white, a: prePull},
+  );
+  g.tex(
+    `\\mathbb{E}_y\\!\\left[\\textcolor{${P.cyan}}{b(x)}\\,\\nabla\\log\\pi(y \\mid x)\\right] = \\textcolor{${P.cyan}}{b(x)} \\sum_y \\pi(y \\mid x)\\nabla\\log\\pi(y \\mid x)`,
+    960,
+    301,
+    34,
+    'formula',
+    {color: P.white, a: postPull},
+  );
   const mass = [0.16,0.26,0.36,0.22], colors = [P.blue,P.lightCyan,P.cyan,P.gold];
   anchor(g,'概率归一 · Sum of π Equals 1',573,446);
   let left = 279;
@@ -56,8 +69,10 @@ export const zeroBias: Draw = (g, b) => {
   g.tex('\\sum_y \\pi(y \\mid x) = 1', 579, 689, 30, 'formula', {color: P.gold, a: collect});
   g.line([949,418,949,729],P.axis,2);
   anchor(g,'零偏恒等 · Exact Zero Bias',1301,446);
-  g.tex('b(x)\\sum_y \\nabla\\pi(y \\mid x)', 1301, 524, 32, 'formula', {color: P.lightCyan, a: identity * (1 - collect)});
-  g.tex('b(x)\\nabla\\sum_y \\pi(y \\mid x)', 1301, 524, 32, 'formula', {color: P.lightCyan, a: collect});
+  const preCol = identity * Math.max(0, Math.min(1, 1 - collect * 2.4));
+  const postCol = Math.max(0, Math.min(1, (collect - 0.52) * 2.2));
+  g.tex('b(x)\\sum_y \\nabla\\pi(y \\mid x)', 1301, 524, 32, 'formula', {color: P.lightCyan, a: preCol});
+  g.tex('b(x)\\nabla\\sum_y \\pi(y \\mid x)', 1301, 524, 32, 'formula', {color: P.lightCyan, a: postCol});
   g.glass([1047,583,505,113],P.green);
   g.tex('b(x) \\cdot \\nabla(1) = 0', 1301, 639, 40, 'formula', {color: P.white, a: zero, write: zero});
 };
@@ -81,9 +96,14 @@ export const finiteGroup: Draw = (g,b) => {
   texWithGloss(g, '固定倍率 · Constant', '\\frac{G-1}{G}', 1376, 169, 25, {glossColor: P.white, texColor: P.gold, texSize: 22});
   g.glass([1103,235,577,304],P.gold);
   g.tex('G\\mu = R_i + (G - 1)\\,\\mu_{(-i)}', 1392, 326, 32, 'formula', {color: P.white, a: split});
-  g.tex('R_i - \\mu =', 1219, 444, 28, 'formula', {color: P.white});
-  g.tex('\\frac{G-1}{G}', 1371, 444, 26, 'formula', {color: P.gold, a: factor});
-  g.tex('(R_i - \\mu_{(-i)})', 1546, 444, 30, 'formula', {color: P.lightCyan, a: split});
+  g.tex(
+    `R_i - \\mu = \\textcolor{${P.gold}}{\\frac{G-1}{G}}\\,\\textcolor{${P.lightCyan}}{(R_i - \\mu_{(-i)})}`,
+    1392,
+    444,
+    30,
+    'formula',
+    {color: P.white, a: Math.max(split, factor), write: Math.max(split, factor)},
+  );
   g.line([234,599,1680,599],P.axis,1.5);
   anchor(g,'非真偏差 · Harmless Scaling',648,679);
   // Common origin, parallel reference vectors. Only the magnitude changes.
