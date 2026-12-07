@@ -64,12 +64,12 @@ export function question(g:Stage, b:Clock) {
   stream(g, f, at(b, 'writes'), atomL, 68, 2, P.coral, lf);
 
   ink(g, 'Q-outer / KV-inner', lx+lw/2, 542, 32, on(b, 'loops', 30)*lf, P.cyan);
-  ink(g, '外层固定查询', lx+lw/2, 582, 22, on(b, 'qouter', 30)*lf, P.gloss);
+  ink(g, 'Pin Q On-Chip', lx+lw/2, 582, 22, on(b, 'qouter', 30)*lf, P.gloss);
   const ld = (cue:string) => on(b, cue, 30)*lf;
   tex(g, 'dQ', lx+42, 640, 28, {a:ld('accum'), color:P.gold, align:'left'});
-  ink(g, '片上累加', lx+42+texW('dQ', 28)+18, 640, 22, ld('accum'), P.white, 'left');
+  ink(g, 'On-Chip Accum', lx+42+texW('dQ', 28)+18, 640, 22, ld('accum'), P.white, 'left');
   tex(g, 'dK,\\,dV', lx+42, 686, 28, {a:ld('atomics'), color:P.coral, align:'left'});
-  ink(g, '全局原子写', lx+42+texW('dK,\\,dV', 28)+18, 686, 22, ld('atomics'), P.white, 'left');
+  ink(g, 'Global Atomics', lx+42+texW('dK,\\,dV', 28)+18, 686, 22, ld('atomics'), P.white, 'left');
 
   // Right · KV-outer / Q-inner: holds 1 logical 16-token block, repeatedly reloads Q & dO.
   const [rx, ry, rw, rh] = RB;
@@ -87,12 +87,12 @@ export function question(g:Stage, b:Clock) {
   stream(g, f, at(b, 'updates'), atomR, 52, 4, P.coral, rf);
 
   ink(g, 'KV-outer / Q-inner', rx+rw/2, 542, 32, on(b, 'loops', 30)*rf, P.magenta);
-  ink(g, '外层固定 KV 块', rx+rw/2, 582, 22, on(b, 'kvouter', 30)*rf, P.gloss);
+  ink(g, 'Pin KV Block', rx+rw/2, 582, 22, on(b, 'kvouter', 30)*rf, P.gloss);
   const rd = (cue:string) => on(b, cue, 30)*rf;
   tex(g, 'Q,\\,dO', rx+42, 640, 28, {a:rd('reloads'), color:P.cyan, align:'left'});
-  ink(g, '每块重读', rx+42+texW('Q,\\,dO', 28)+18, 640, 22, rd('reloads'), P.white, 'left');
+  ink(g, 'Reload / Block', rx+42+texW('Q,\\,dO', 28)+18, 640, 22, rd('reloads'), P.white, 'left');
   tex(g, 'dQ', rx+42, 686, 28, {a:rd('updates'), color:P.coral, align:'left'});
-  ink(g, '全局原子写', rx+42+texW('dQ', 28)+18, 686, 22, rd('updates'), P.white, 'left');
+  ink(g, 'Global Atomics', rx+42+texW('dQ', 28)+18, 686, 22, rd('updates'), P.white, 'left');
 
   // Center floating parameters & question (all strictly above y = 730 so (960, 831) countdown is spaciously clear!).
   const hot = (cue:string) => mix(.55, 1, on(b, cue, 30));
@@ -114,7 +114,7 @@ export function reveal(g:Stage, b:Clock) {
   // Top floating definitions & Eq 14–15 tied by a crisp vertical Manim curly brace.
   const tA = on(b, 'let', 16);
   tex(g, `${vT} = k\\,${vB}`, L, 92, 38, {align:'left', a:tA, write:on(b, 'let', 40)});
-  ink(g, '每个查询选中的总词元数', L+texW(`${vT} = k\\,${vB}`, 38)+22, 92, 22, tA, P.gloss, 'left');
+  ink(g, 'Selected Tokens / Query', L+texW(`${vT} = k\\,${vB}`, 38)+22, 92, 22, tA, P.gloss, 'left');
 
   const e14 = on(b, 'eq14', 16), e15 = on(b, 'eq15', 16);
   braceV(g, L-24, 152, 326, -1, P.axis, put*mix(.35, .85, e14), 14, 1.5, true);
@@ -123,9 +123,8 @@ export function reveal(g:Stage, b:Clock) {
   const q14 = `${vIO}^{\\text{Q-outer}}_{\\text{read}\\,K,V} = 2\\,H_{kv}\\,N\\,${vT}\\,${vD}`;
   tex(g, q14, L, 186, 40, {align:'left', a:e14, write:on(b, 'eq14', 48)});
   const dp = on(b, 'depend', 30), dx = L+texW(q14, 40)+36;
-  ink(g, '与', dx, 186, 24, dp, P.green, 'left');
-  tex(g, vB, dx+40, 186, 30, {a:dp, align:'left'});
-  ink(g, '完全无关', dx+40+texW(vB, 30)+18, 186, 24, dp, P.green, 'left');
+  ink(g, 'Independent of', dx, 186, 24, dp, P.green, 'left');
+  tex(g, vB, dx+154, 186, 30, {a:dp, align:'left'});
 
   ink(g, 'Eq 15', L-48, 290, 18, put*.65, P.gloss, 'right', 'source');
   const tb = `\\frac{${vT}}{${vB}}`;
@@ -190,7 +189,7 @@ export function reveal(g:Stage, b:Clock) {
   ink(g, String(Math.round(2**lb)), SX0+texW(`${vB} =`, 30)+16, SY-42, 30, sl, P.purple, 'left', 'number');
 
   tex(g, `\\propto 1/${vB}`, QX, 792, 32, {align:'left', a:on(b, 'scaling', 24), color:P.coral});
-  ink(g, '随块缩小反比暴涨', QX+texW(`\\propto 1/${vB}`, 32)+18, 792, 22, on(b, 'scaling', 30), P.coral, 'left');
+  ink(g, 'Inverse Block Scaling', QX+texW(`\\propto 1/${vB}`, 32)+18, 792, 22, on(b, 'scaling', 30), P.coral, 'left');
 
   // Bottom-right: Q-outer packs scattered small blocks into one crisp luminous cyan→green MMA tile.
   const pk = on(b, 'packs', 30);
@@ -257,9 +256,9 @@ export function atomics(g:Stage, b:Clock) {
   // Crisp matte register merge circle (zero glow).
   g.path(arc(NX, NY, 42, 0, 2*Math.PI, 60), P.gold, 2.4, rd*mix(.38, 1, lit), true);
   tex(g, '+', NX, NY, 38, {a:lit, color:P.gold});
-  ink(g, '片上合并', NX, 578, 24, lit, P.gold);
+  ink(g, 'On-Chip Merge', NX, 578, 24, lit, P.gold);
   tex(g, 'K \\equiv V', NX, 404, 32, {a:on(b, 'because', 16), write:on(b, 'because', 40), color:P.lightCyan});
-  ink(g, '共享张量', NX, 358, 22, on(b, 'tensor', 30), P.lightCyan);
+  ink(g, 'Shared Tensor', NX, 358, 22, on(b, 'tensor', 30), P.lightCyan);
 
   // Outgoing atomic lanes: dual-layer smooth cross-fade from 2 streams (dK, dV) to 1 stream (dK + dV).
   const outK = Array.from({length:21}, (_, k) => bez([NX+42, NY-8], [1150, NY-8], [1250, 452], [SKX, 452], k/20));
@@ -276,7 +275,7 @@ export function atomics(g:Stage, b:Clock) {
   tex(g, 'dK', SKX+135, 452, 28, {a:rd*(1-merged), color:P.coral});
   tex(g, 'dV', SKX+135, 548, 28, {a:rd*(1-merged), color:P.magenta});
   tex(g, 'dK + dV', SKX+135, 500, 30, {a:merged, color:P.green});
-  ink(g, '全局原子累加', SKX+135, 616, 22, rd, P.gloss);
+  ink(g, 'Global Atomics', SKX+135, 616, 22, rd, P.gloss);
 
   // Bottom Eq 17 floating cleanly on pure black.
   const e17 = on(b, 'eq17', 16);
@@ -292,5 +291,5 @@ export function atomics(g:Stage, b:Clock) {
   tex(g, frL, 212, 812, 42, {align:'left', a:on(b, 'shrinking', 16), write:on(b, 'shrinking', 52)});
   tex(g, frR, 212+wL+16, 812, 44, {align:'left', a:on(b, 'p571', 16), write:on(b, 'p571', 36)});
   surround(g, [212+wL+4, 778, wR+24, 68], P.gold, on(b, 'p571', 30), 1.6);
-  ink(g, '−42.9% 原子争用', 1760, 812, 26, on(b, 'p571', 30), P.coral, 'right');
+  ink(g, '−42.9% Atomics', 1760, 812, 26, on(b, 'p571', 30), P.coral, 'right');
 }

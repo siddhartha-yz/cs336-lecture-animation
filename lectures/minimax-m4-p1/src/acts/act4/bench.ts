@@ -1,11 +1,12 @@
 // Act 4.10–4.12: Museum-Print Fig 6 Paper Slice (#2), Four Co-Design Knobs, and Enriched 3D Kernel → Cluster Bridge.
 import {makeCam3D, type Vec3} from '../../cinema3d';
+import {PAPER_INK} from '../../paper-texture';
 import {
   Clock, Stage, P, at, clamp, dial, dimTo, ease, grad, ink, lin, mix, off, on, ramp, surround, tex, texW,
   vB, vDh, vG, type XY,
 } from './kit';
 
-// ── 4.10 (Warm Archival .paper() Card #2 — Ultra-Clean Museum Print with Subtle Bar Gradients, Zero Glow!) ──
+// ── 4.10 (Warm Archival .paper() Card #2 — 300gsm Cotton Rag Monograph Print) ──
 const METHODS = [
   {name:'QSA', color:P.axis, color2:P.gloss, cue:'qsa'},
   {name:'GLM DSA', color:P.blue, color2:P.lightCyan, cue:'glm'},
@@ -23,56 +24,60 @@ const LOADS = [
 
 export function throughput(g:Stage, b:Clock) {
   const f = b.frame, a = clamp(f/16);
-  // Museum-print warm #F2F1EC sheet with generous >= 60px internal margins.
+  // Museum-print 300gsm warm cotton rag sheet with generous >= 60px internal margins.
   g.paper([110, 114, 1700, 754], a);
-  ink(g, 'Figure 6: 稀疏注意力核函数吞吐', 180, 166, 32, a, P.bg, 'left');
-  ink(g, 'Relative Kernel TFLOP/s (MSA = 1×)', 1740, 166, 22, on(b, 'measuring', 30)*a, P.axis, 'right');
+  ink(g, 'Figure 6: Sparse Kernel Throughput', 180, 162, 32, a, PAPER_INK.carbon, 'left', 'anchor', 700);
+  ink(g, 'Relative Kernel TFLOP/s (MSA = 1×)', 1740, 162, 22, on(b, 'measuring', 30)*a, PAPER_INK.sepia, 'right');
+  g.booktabsRule(180, 1740, 192, PAPER_INK.faintRule, {a:a*.85, t:clamp(f/24), double:true});
 
   // Clean archival legend swatches with subtle vertical gradient.
   METHODS.forEach(({name, color, color2, cue}, i) => {
     const x = 290+286*i, la = on(b, i === 3 ? 'relative' : cue, 28)*a;
-    grad(g, [x, 208, 26, 18], color, color2, la, {dir:'y', line:P.bg, st:.8, main:false});
-    ink(g, name, x+38, 217, 22, la, P.bg, 'left');
+    grad(g, [x, 214, 26, 18], color, color2, la, {dir:'y', line:PAPER_INK.carbon, st:.8, main:false});
+    ink(g, name, x+38, 223, 22, la, PAPER_INK.carbon, 'left');
   });
 
-  const BASE = 742, S = 57, X0 = 236, X1 = 1736;
+  const BASE = 742, S = 56, X0 = 236, X1 = 1736;
   const axis = on(b, 'measuring', 30)*a;
   for (const n of [0, 2, 4, 6, 8]) {
     const y = BASE-n*S;
-    g.line([X0, y, X1, y], n === 0 ? P.bg : P.axis, n === 0 ? 1.8 : .9, (n === 0 ? .95 : .18)*axis, false, n === 0);
-    ink(g, String(n)+'×', X0-14, y, 20, axis, P.bg, 'right', 'number');
+    g.line([X0, y, X1, y], n === 0 ? PAPER_INK.carbon : PAPER_INK.faintRule, n === 0 ? 1.8 : .9, (n === 0 ? .95 : .24)*axis, false, n === 0);
+    ink(g, String(n)+'×', X0-14, y, 20, axis, PAPER_INK.carbon, 'right', 'number');
   }
-  g.line([X0, BASE-S, X1, BASE-S], P.green, 1.4, .75*on(b, 'relative', 30), false, false, true);
+  g.line([X0, BASE-S, X1, BASE-S], PAPER_INK.emerald, 1.5, .78*on(b, 'relative', 30), false, false, true);
 
   // Spotlight dimming on FP8 Decode when 8.00× arrives (earlier groups stay readable at 0.56).
   const decodeSpot = on(b, 'f800', 36);
+  const bx = 286+362*3+60*4;
+  g.watercolor([bx-12, BASE-8*S-38, 72, 30], PAPER_INK.goldWash, {a:decodeSpot*.95, t:decodeSpot, style:'wash', seed:4101});
+  g.watercolor([286+362*3+76, 792, 138, 9], PAPER_INK.vermilionWash, {a:decodeSpot*.9, t:decodeSpot, style:'underline', seed:4102});
+
   LOADS.forEach(({name, cue, v}, gi) => {
     const x0 = 286+362*gi;
     const ga = gi === 3 ? 1 : mix(1, .56, decodeSpot);
-    ink(g, name, x0+145, 778, 22, axis*ga, P.bg);
+    ink(g, name, x0+145, 778, 22, axis*ga, PAPER_INK.carbon);
     v.forEach((val, i) => {
       const grow = ramp(f, at(b, i === 4 ? cue : i === 3 ? 'relative' : METHODS[i].cue)+(i < 4 ? 8*gi : 0), 46);
       const h = val*S*grow, x = x0+60*i;
       if (h > .5) {
-        grad(g, [x, BASE-h, 48, h], METHODS[i].color, METHODS[i].color2, grow*ga*.94, {dir:'y', line:P.bg, st:.9});
+        grad(g, [x, BASE-h, 48, h], METHODS[i].color, METHODS[i].color2, grow*ga*.94, {dir:'y', line:PAPER_INK.carbon, st:.9});
       }
       if (i === 4) {
-        // Place 1.54× cleanly below the 2× gridline (y=628) and above the bar top (y=654).
+        // Place 1.54× cleanly below the 2× gridline (y=630) and above the bar top (y=656).
         const ly = gi === 1 ? BASE-val*S-14 : BASE-val*S-22;
-        ink(g, val.toFixed(2)+'×', x+24, ly, 24, on(b, cue, 28)*ga, P.bg, 'center', 'number', 700);
+        ink(g, val.toFixed(2)+'×', x+24, ly, 24, on(b, cue, 28)*ga, PAPER_INK.carbon, 'center', 'number', 700);
       } else if (gi === 3 && i < 3) {
         const lc = i === 2 ? 'f630' : i === 1 ? 'f388' : 'beating';
-        // Place 0.70× cleanly in the gap between the 1× line (y=685) and bar top (y=702).
-        const ly = i === 0 ? BASE-val*S-8 : BASE-val*S-18;
-        ink(g, val.toFixed(2)+'×', x+24, ly, 20, on(b, lc, 28), P.bg, 'center', 'number');
+        // Place 0.70× cleanly in the gap between the 1× line (y=686) and bar top (y=703).
+        const ly = i === 0 ? BASE-val*S-7 : BASE-val*S-18;
+        ink(g, val.toFixed(2)+'×', x+24, ly, 20, on(b, lc, 28), PAPER_INK.carbon, 'center', 'number');
       }
     });
   });
 
-  // Razor-thin ink frame around the 8.00× decode winner (zero glow!).
-  const bx = 286+362*3+60*4;
-  surround(g, [bx-6, BASE-8*S-6, 60, 8*S+6], P.bg, decodeSpot, 2);
-  ink(g, 'MiniMax-M4 §3.1 (Fig 6, Eq 14–17)', 1740, 842, 18, a*.75, P.axis, 'right', 'source');
+  // Razor-thin archival carbon frame around the 8.00× decode winner (zero glow!).
+  surround(g, [bx-6, BASE-8*S-6, 60, 8*S+6], PAPER_INK.carbon, decodeSpot, 2);
+  ink(g, 'MiniMax-M4 §3.1 (Fig 6, Eq 14–17)', 1740, 842, 18, a*.82, PAPER_INK.sepia, 'right', 'source');
 }
 
 // ── 4.11: Four Interlocking Knobs Derived Backward from Hardware Boundaries ─
@@ -128,10 +133,10 @@ export function fourKnobs(g:Stage, b:Clock) {
   const hw = on(b, 'none', 36), AX_Y = 668;
   g.line([200, AX_Y, 1720, AX_Y], P.axis, 1.5, .7*hw, false, true);
   const segs = [
-    {name:'寄存器', cue:'registers', x:330, to:1},
-    {name:'显存', cue:'memory', x:750, to:0},
-    {name:'原子通道', cue:'atomics2', x:1170, to:2},
-    {name:'固态页', cue:'storage', x:1590, to:3},
+    {name:'Registers', cue:'registers', x:330, to:1},
+    {name:'Memory', cue:'memory', x:750, to:0},
+    {name:'Atomics', cue:'atomics2', x:1170, to:2},
+    {name:'SSD Pages', cue:'storage', x:1590, to:3},
   ];
   segs.forEach(({name, cue, x, to}, i) => {
     const lit = on(b, cue, 28), c = knobs[to].color;
@@ -155,7 +160,7 @@ export function fourKnobs(g:Stage, b:Clock) {
       grad(g, [BX+BW*i/4+1, BY+1, (BW/4-2)*gSeg, BH-2], color, color2, a, {line:P.white, st:1, main:false});
     }
   });
-  ink(g, '从硬件边界一路反推', 960, 846, 24, on(b, 'derived', 30), P.gold);
+  ink(g, 'Hardware-First Co-Design', 960, 846, 24, on(b, 'derived', 30), P.gold);
 }
 
 // ── 4.12: Organic Zoom-Out from One Matte Chip Tile into Accelerator Lattice (ZERO "Act 5" text!) ──
@@ -278,11 +283,10 @@ export function clusterBridge(g:Stage, b:Clock) {
   // Floating concept text at top (causal cluster transition — ZERO "Act 5" or chapter announcement!).
   const topA = on(b, 'thousands', 40)*off(b, 'scheduling', 36);
   ink(g, '2.74T Multimodal MoE', 960, 88, 34, topA, P.white);
-  ink(g, '百万上下文联合训练', 960, 134, 22, topA, P.gloss);
+  ink(g, '1M-Context Training', 960, 134, 22, topA, P.gloss);
 
   const resA = on(b, 'scheduling', 36);
-  ink(g, 'Co-Designed Distributed Training', 960, 88, 34, resA, P.white);
-  ink(g, '分布式编排与自动容错', 960, 134, 22, resA, P.gold);
+  ink(g, 'Distributed Training', 960, 102, 36, resA, P.white);
 
   // Crisp margin callouts with thin leader hairlines (zero glow).
   const callout = (s:string, lx:number, ly:number, sx:number, sy:number, p:Vec3, al:number, color:string) => {
@@ -306,8 +310,8 @@ export function clusterBridge(g:Stage, b:Clock) {
     ink(g, 'Global Barrier', barX, barY, 24, bar, P.gold, 'left');
   }
 
-  // Bottom cluster stability pillars floating cleanly on black.
-  ink(g, '分布式编排', 400, 838, 24, on(b, 'scheduling', 30), P.cyan);
-  ink(g, '高利用率', 960, 838, 24, on(b, 'utilization', 30), P.green);
-  ink(g, '自动容错', 1520, 838, 24, on(b, 'fault', 30), P.lightCyan);
+  // Bottom cluster stability anchors floating cleanly on black.
+  ink(g, 'Scheduling', 400, 838, 24, on(b, 'scheduling', 30), P.cyan);
+  ink(g, 'High Utilization', 960, 838, 24, on(b, 'utilization', 30), P.green);
+  ink(g, 'Fault Tolerance', 1520, 838, 24, on(b, 'fault', 30), P.lightCyan);
 }

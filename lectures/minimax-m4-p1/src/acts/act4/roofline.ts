@@ -22,14 +22,12 @@ const KNOBS = [
 
 export function myth(g:Stage, b:Clock) {
   const f = b.frame;
-  g.camera(mix(1, 1.025, ramp(f, 516, 1300)), 0, 0, [960, 480]);
 
   // Top centered concept equation floating directly on pure black.
   const eqIn = ramp(f, 198, 30), neqIn = ramp(f, 342, 26), fastIn = ramp(f, 430, 26);
-  ink(g, 'Fewer Tokens', 884, 96, 40, eqIn, P.white, 'right');
-  tex(g, '\\neq', 936, 96, 44, {a:neqIn, color:P.coral});
-  ink(g, 'Faster', 988, 96, 40, fastIn, P.coral, 'left');
-  ink(g, '选得少不等于更快', 960, 144, 24, fastIn, P.gloss);
+  ink(g, 'Fewer Tokens', 884, 114, 42, eqIn, P.white, 'right');
+  tex(g, '\\neq', 936, 114, 46, {a:neqIn, color:P.coral});
+  ink(g, 'Faster', 988, 114, 42, fastIn, P.coral, 'left');
 
   // Token strip directly underneath: luminous blue→lightCyan base, cyan→green active cells; 19 of 20 fade away.
   const barA = clamp(f/18)*dimTo(1-ramp(f, 762, 60), .42);
@@ -81,7 +79,7 @@ export function myth(g:Stage, b:Clock) {
     ink(g, 'Sparse', sx-20, sy-26, 24, sp*clamp((.50-u)/.08)*clamp(1-4*healed), P.coral, 'right');
     ink(g, 'MSA2', sx, RTOP-32, 24, sp*clamp((u-.62)/.06)*clamp(4*healed-1), P.green, 'center');
   }
-  ink(g, 'Low KV Reuse → Low Intensity', RX1, 254, 22,
+  ink(g, 'Low KV Reuse', RX1, 254, 22,
     ramp(f, 960, 30)*(1-ramp(f, 1494, 30)), P.gold, 'right');
 
   // Right side Phase 1: Luminous gradient MMA Tile showing wasted padding & causal mask.
@@ -105,20 +103,20 @@ export function myth(g:Stage, b:Clock) {
     const gain = mix(1, .12, ramp(f, 1416, 65));
     grad(g, [TX, 656, TW*gain, 24], P.green, P.cyan, ins, {line:P.white, st:1});
     g.rect([TX, 656, TW, 24], P.axis, 1.2, ins);
-    ink(g, '稀疏红利', TX+TW/2, 706, 22, ins, P.gloss);
+    ink(g, 'Sparse Speedup', TX+TW/2, 706, 22, ins, P.gloss);
   }
 
   // Right side Phase 2: MSA2 calibrates 4 hardware knobs in sequence.
   const kn = ramp(f, 1510, 36);
   if (kn > .002) {
-    ink(g, 'MSA2 4 Hardware Knobs', 1530, 296, 24, kn*mix(.55, 1, ramp(f, 1620, 30)), P.white);
+    ink(g, 'Four Hardware Knobs', 1530, 296, 24, kn*mix(.55, 1, ramp(f, 1620, 30)), P.white);
     const labels = [
-      () => tex(g, `${vG} = H_{q}/H_{kv}`, 1384, 374-14, 30, {a:kn, align:'left', write:on(b, 'ratio', 42)}),
-      () => tex(g, `${vDh}`, 1384, 486-14, 34, {a:kn, align:'left', write:on(b, 'head', 42)}),
+      () => tex(g, `${vG} = H_{q}/H_{kv}`, 1384, 374-14, 30, {a:kn, align:'left', write:on(b, 'ratio', 26)}),
+      () => tex(g, `${vDh}`, 1384, 486-14, 34, {a:kn, align:'left', write:on(b, 'head', 28)}),
       () => ink(g, 'Shared-KV / Q-outer', 1384, 598-14, 28, kn*on(b, 'shared', 28), P.cyan, 'left'),
-      () => tex(g, `${vB}`, 1384, 710-14, 34, {a:kn, align:'left', write:on(b, 'block', 42)}),
+      () => tex(g, `${vB}`, 1384, 710-14, 34, {a:kn, align:'left', write:on(b, 'block', 28)}),
     ];
-    const gloss = ['Q/KV 头比', '头维度', '反向遍历', 'KV 块大小'];
+    const gloss = ['Q/KV Ratio', 'Head Dim', 'Backward Loop', 'KV Block'];
     KNOBS.forEach(({cue, color}, i) => {
       const y = 374+112*i, t = on(b, cue, 46);
       dial(g, 1330, y, 22, t, color, kn, t);
@@ -222,15 +220,15 @@ export function intensity(g:Stage, b:Clock) {
   const gDef = `${vG} = \\frac{H_{q}}{H_{kv}}`, gW = texW(gDef, 46);
   tex(g, gDef, L, 132, 46, {align:'left', a:rA, write:on(b, 'ratio', 48)});
   surround(g, [L-12, 82, gW+24, 100], P.gold, on(b, 'ratio', 36)*(1-on(b, 'eq11', 28)), 1.5);
-  ink(g, 'Q/KV 头比', L+gW+26, 132, 24, on(b, 'ratio', 30), P.gloss, 'left');
+  ink(g, 'Q/KV Ratio', L+gW+26, 132, 24, on(b, 'ratio', 30), P.gloss, 'left');
 
   // Compact symbol definitions.
   tex(g, 'N', L, 224, 32, {align:'left', a:on(b, 'seq', 16), write:on(b, 'seq', 30)});
-  ink(g, '序列长度', L+texW('N', 32)+14, 224, 21, on(b, 'seq', 24), P.gloss, 'left');
+  ink(g, 'Seq Len', L+texW('N', 32)+14, 224, 21, on(b, 'seq', 24), P.gloss, 'left');
   tex(g, `k\\,${vB}`, 280, 224, 32, {align:'left', a:on(b, 'blocks', 16), write:on(b, 'blocks', 30)});
-  ink(g, '选中词元', 280+texW(`k\\,${vB}`, 32)+14, 224, 21, on(b, 'blocks', 24), P.gloss, 'left');
+  ink(g, 'Selected', 280+texW(`k\\,${vB}`, 32)+14, 224, 21, on(b, 'blocks', 24), P.gloss, 'left');
   tex(g, `${vD}`, 516, 224, 32, {align:'left', a:on(b, 'dims', 16), write:on(b, 'dims', 30)});
-  ink(g, '键/值维度', 516+texW(vD, 32)+14, 224, 21, on(b, 'dims', 24), P.gloss, 'left');
+  ink(g, 'K/V Dims', 516+texW(vD, 32)+14, 224, 21, on(b, 'dims', 24), P.gloss, 'left');
 
   // Quiet vertical Manim brace tying Eq 11 & Eq 12 together.
   const e11 = on(b, 'eq11', 16), e12 = on(b, 'eq12', 16);
@@ -251,7 +249,7 @@ export function intensity(g:Stage, b:Clock) {
     {align:'left', a:e12*domOut, write:on(b, 'eq12', 48)});
   tex(g, `${vIO} \\approx \\textcolor{${P.axis}}{H_{q}N(s_{Q}+s_{O})} + H_{kv}\\,N\\,k\\,${vB}\\,${vS}`, L, 472, 34,
     {align:'left', a:e12*domIn});
-  ink(g, '查询头沿行打包复用 KV', L, 524, 20, on(b, 'rows', 30), P.gloss, 'left');
+  ink(g, 'Shared KV Load', L, 524, 20, on(b, 'rows', 30), P.gloss, 'left');
 
   // Cancellation → clean hero arithmetic intensity framed by thin gold SurroundingRectangle.
   const res = on(b, 'simplify', 16), resLit = on(b, 'result', 30);
@@ -259,7 +257,7 @@ export function intensity(g:Stage, b:Clock) {
   const heroW = texW(heroTex, 48);
   tex(g, heroTex, L+14, 634, 48, {align:'left', a:res, write:on(b, 'simplify', 56)});
   surround(g, [L-4, 574, heroW+36, 120], P.gold, resLit, 1.5, true);
-  ink(g, '算术强度', L+heroW+48, 634, 22, resLit, P.gold, 'left');
+  ink(g, 'Intensity', L+heroW+48, 634, 22, resLit, P.gold, 'left');
 
   // Luminous continuous blue → cyan → green MMA Tile Rows strip underneath (8 groups of 16 rows = 128).
   const rowsA = base*mix(.30, 1, on(b, 'rows', 30)), fill = 2**lg/128;
@@ -273,7 +271,7 @@ export function intensity(g:Stage, b:Clock) {
   if (SW-fw > 4) g.rect([L+fw, SY, SW-fw, SH], P.coral, 1.3, rowsA*clamp((1-fill)*6)*.75, false, true);
   for (let i = 1; i < 8; i++) g.line([L+SW*i/8, SY, L+SW*i/8, SY+SH], P.white, 1, .55*rowsA);
   g.rect([L, SY, SW, SH], P.white, 1.35, rowsA, true);
-  ink(g, '零填充', L+SW, SY+SH+30, 24, on(b, 'padding', 30), P.green, 'right');
+  ink(g, 'Zero Padding', L+SW, SY+SH+30, 24, on(b, 'padding', 30), P.green, 'right');
 }
 
 // ── 4.3: SFU Exponential Wall & 3D Dual-Surface d_h = 256 Golden Valley (Eq 13) ──
@@ -291,7 +289,7 @@ export function sfuWall(g:Stage, b:Clock) {
   const eqShift = ramp(f, at(b, 'wider'), 65);
   const eq13Ratio = `\\frac{${vF}}{${vNexp}} = 2\\,${vD}`;
   tex(g, eq13Ratio, mix(1420, 960, eqShift), mix(376, 98, eqShift), mix(54, 46, eqShift),
-    {a:on(b, 'flops', 16), write:on(b, 'flops', 54)});
+    {a:on(b, 'flops', 16), write:on(b, 'flops', 42)});
 
   // Phase A: Asymmetric scaling (Tensor Core / MMA rockets up while SFU exp() crawls).
   if (A > .002) {
@@ -337,14 +335,13 @@ export function sfuWall(g:Stage, b:Clock) {
     const gap = on(b, 'lowprec', 40)*A, gx = CX+CW+28;
     const topY = mma[48][1], botY = sf[48][1];
     g.line([gx, botY-6, gx, mix(botY-6, topY+6, gap)], P.gold, 2.5, gap, true, true);
-    ink(g, 'Gap Widens', gx+16, (topY+botY)/2-14, 20, gap, P.gold, 'left');
-    ink(g, '差距扩大', gx+16, (topY+botY)/2+16, 20, gap, P.gloss, 'left');
+    ink(g, 'Gap Widens', gx+16, (topY+botY)/2, 22, gap, P.gold, 'left');
     ink(g, 'Bottleneck → Softmax exp()', CX+CW/2, 700, 26, on(b, 'shifting', 36)*A, P.coral);
 
     // Eq 13 right column.
     ink(g, 'Eq 13', 1420, 210, 18, on(b, 'eq13', 24)*A*.65, P.gloss, 'center', 'source');
     tex(g, `${vNexp} = H_{q}\\,N\\,k\\,${vB}`, 1420, 272, 42, {a:on(b, 'eq13', 16)*A, write:on(b, 'eq13', 48)});
-    ink(g, '每次指数分摊算力', 1420, 474, 22, on(b, 'ratio', 30)*A, P.gloss);
+    ink(g, 'FLOPs per exp()', 1420, 474, 22, on(b, 'ratio', 30)*A, P.gloss);
 
     // d_h preview ruler along bottom of Phase A with luminous coral→bg SFU wall zone.
     const RU0 = 260, RU1 = 1660, RY = 790;
@@ -417,9 +414,9 @@ export function sfuWall(g:Stage, b:Clock) {
   // Sweet-spot callout floating cleanly in open black sky directly above the golden valley.
   const tag = `${vDh} = 256`, tw = texW(tag, 44);
   const tagX = 870, tagY = 198;
-  tex(g, tag, tagX, tagY, 44, {a:on(b, 'setting', 16), write:on(b, 'setting', 48)});
+  tex(g, tag, tagX, tagY, 44, {a:on(b, 'setting', 16), write:on(b, 'setting', 28)});
   surround(g, [tagX-tw/2-18, tagY-34, tw+36, 66], P.gold, d256, 1.5);
-  ink(g, '双向甜点', tagX, tagY+56, 22, d256, P.gold);
+  ink(g, 'Sweet Spot', tagX, tagY+56, 22, d256, P.gold);
 
   // Luminous On-Chip SRAM buffer stack on the right showing operands + intermediates + accumulators.
   if (chipOn > .002) {
