@@ -193,7 +193,7 @@ export function openAssistant(g: Stage, b: Clock) {
     leafLabels.forEach(([txt, frac, c1, c2], idx) => {
       const ly = 252 + idx * 152;
       const barA = mix(0.35, 1, human) * dark;
-      const barW = mix(260, 820 * frac, rich);
+      const barW = mix(380, 820 * frac, rich);
       g.bezier([682, ly], [740, ly], [770, ly], [824, ly], P.lightCyan, {st: 1.8, a: barA * 0.72});
       tile(g, [836, ly - 24, barW, 48], c1, c2, {a: barA * 0.88, main: idx === 0 || idx === 3});
       label(g, txt, 858, ly, 22, barA, 'left', P.bg, 700);
