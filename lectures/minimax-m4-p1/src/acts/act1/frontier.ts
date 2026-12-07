@@ -140,25 +140,24 @@ export function opening(g:Stage, b:Clock) {
   g.line([RX0+fillW, ry-11, RX0+fillW, ry+11], P.lightCyan, 1.8, ctxA);
   ink(g, '0', RX0-16, ry, 22, ctxA, P.gloss, 'right', 'number');
   ink(g, '1M', RX0+RW+16, ry, 24, grow, P.lightCyan, 'left', 'number');
-  ink(g, '1M 上下文窗口', RX0+RW/2, ry-34, 24, grow, P.lightCyan);
+  ink(g, '1M Context', RX0+RW/2, ry-34, 24, grow, P.lightCyan);
 
   // Restored signature 3D 2.74T MoE monolith on the left stage.
   monolith3D(g, b);
 
   // Quiet vertical layer count annotation on the far left of the 3D monolith.
-  ink(g, '68 Layers', 164, 474, 21, intro, P.gloss, 'right', 'number');
-  ink(g, '68 层', 164, 506, 20, intro, P.axis, 'right');
+  ink(g, '68 Layers', 164, 486, 22, intro, P.gloss, 'right', 'number');
 
   // Clean color-linked LaTeX parameter telemetry floating directly below the 3D monolith.
   const totA = on(b, 'total', 20), actOn = on(b, 'active', 32);
   tex(g, `${col(P.cyan, '2.74\\,\\text{T}')}`, RX0+136, 804, 42, {a:totA, write:on(b, 'total', 44)});
-  ink(g, '总参数', RX0+136, 850, 21, totA, P.gloss);
+  ink(g, 'Total Params', RX0+136, 850, 21, totA, P.gloss);
 
   tex(g, `${col(P.gold, '66\\,\\text{B}')}`, RX0+406, 804, 42, {a:actOn, write:on(b, 'active', 44)});
-  ink(g, '激活参数 (4+1)', RX0+406, 850, 21, actOn, P.gloss);
+  ink(g, 'Active (4+1)', RX0+406, 850, 21, actOn, P.gloss);
 
   tex(g, `${col(P.coral, '2.4\\%')}`, RX0+616, 804, 38, {a:actOn, write:on(b, 'active', 48)});
-  ink(g, '激活率', RX0+616, 850, 21, actOn, P.gloss);
+  ink(g, 'Active Ratio', RX0+616, 850, 21, actOn, P.gloss);
 
   // Right stage: Phase A floating minimal typography → Phase B minimalist physical balance scale.
   const cx = 1398;
@@ -167,9 +166,9 @@ export function opening(g:Stage, b:Clock) {
 
   if (phaseA > .002) {
     ink(g, 'MiniMax-M4', cx, 326, 76, phaseA, P.white);
-    ink(g, '开源权重', cx, 422, 26, on(b, 'open')*off(b, 'agents', 28), P.green);
-    ink(g, '原生多模态', cx, 476, 26, on(b, 'multi')*off(b, 'agents', 28), P.lightCyan);
-    ink(g, '混合专家架构', cx, 530, 26, on(b, 'moe')*off(b, 'agents', 28), P.cyan);
+    ink(g, 'Open-Weight', cx, 422, 26, on(b, 'open')*off(b, 'agents', 28), P.green);
+    ink(g, 'Native Multimodal', cx, 476, 26, on(b, 'multi')*off(b, 'agents', 28), P.lightCyan);
+    ink(g, 'Sparse MoE', cx, 530, 26, on(b, 'moe')*off(b, 'agents', 28), P.cyan);
   }
 
   if (scaleA > .002) {
@@ -194,8 +193,7 @@ export function opening(g:Stage, b:Clock) {
     g.line([lx, ly, lx+90, ly+94], P.axis, 1.3, lA);
     g.dot(lx, ly, 4.5, P.green, lA);
     gradBar(g, [lx-110, ly+94, 220, 12], P.cyan, P.green, lA, {line:P.white, st:1, fillAlpha:.90, main:true});
-    ink(g, 'Frontier Intelligence', lx, ly+142, 23, lA*dual, P.green);
-    ink(g, '开源智能边界', lx, ly+176, 20, lA*dual, P.gloss);
+    ink(g, 'Frontier Intelligence', lx, ly+148, 24, lA*dual, P.green);
 
     // Right pan: Intelligence / Compute (luminous gold→orange gradient platform).
     const rA = scaleA*mix(.35, 1, comp);
@@ -203,15 +201,14 @@ export function opening(g:Stage, b:Clock) {
     g.line([rx, ry, rx+90, ry+94], P.axis, 1.3, rA);
     g.dot(rx, ry, 4.5, P.gold, rA);
     gradBar(g, [rx-110, ry+94, 220, 12], P.gold, P.orange, rA, {line:P.white, st:1, fillAlpha:.90, main:true});
-    ink(g, 'Intelligence / Compute', rx, ry+142, 23, rA*dual, P.gold);
-    ink(g, '单位算力智能收益', rx, ry+176, 20, rA*dual, P.gloss);
+    ink(g, 'Intelligence / Compute', rx, ry+148, 24, rA*dual, P.gold);
 
     // Three luminous gradient co-design foundation strata supporting the fulcrum pedestal.
     const cd = on(b, 'codesign')*scaleA;
     const strata:readonly [string, string, string, string][] = [
-      ['model', '模型', P.blue, P.lightCyan],
-      ['system', '系统', P.gold, P.orange],
-      ['hardware', '硬件', P.coral, P.orange],
+      ['model', 'Model', P.blue, P.lightCyan],
+      ['system', 'System', P.gold, P.orange],
+      ['hardware', 'Hardware', P.coral, P.orange],
     ];
     strata.forEach(([cue, label, c1, c2], i) => {
       const sy = 568+i*60, lit = on(b, cue, 28);
@@ -282,7 +279,7 @@ export function hbmWall(g:Stage, b:Clock) {
       });
     }
   });
-  ink(g, 'KV 持续膨胀', 324, 740, 22, on(b, 'kv'), P.orange, 'left');
+  ink(g, 'Growing KV', 324, 740, 22, on(b, 'kv'), P.orange, 'left');
 
   // Crisp curved flow from trajectory into HBM vessel.
   const kvFlow = on(b, 'kv');
@@ -310,15 +307,13 @@ export function hbmWall(g:Stage, b:Clock) {
   // Dashed HBM Capacity ceiling line descending cleanly on 'tight'.
   g.line([VX0-24, capY, VX1+24, capY], P.white, 2.6, capA*(1-tight), false, true, true);
   g.line([VX0-24, capY, VX1+24, capY], P.coral, 2.6, capA*tight, false, true, true);
-  crossInk(g, 'HBM Capacity', VX1+34, capY-14, 24, capA, P.white, P.coral, tight, 'left');
-  ink(g, '单卡显存容量墙', VX1+34, capY+20, 21, capA, P.gloss, 'left');
+  crossInk(g, 'HBM Capacity', VX1+34, capY, 24, capA, P.white, P.coral, tight, 'left');
 
   // Base: Luminous blue→lightCyan vertical gradient Model Weights block.
   gradBar(g, [VX0+6, wTop, VX1-VX0-12, VBOT-6-wTop], P.lightCyan, P.blue, intro, {
     dir:'y', line:P.white, st:1.3, fillAlpha:.86, main:true,
   });
-  ink(g, 'Model Weights', mx, (wTop+VBOT)/2-18, 26, intro, P.white);
-  ink(g, '模型权重常驻显存', mx, (wTop+VBOT)/2+20, 22, .92*intro, P.white);
+  ink(g, 'Model Weights', mx, (wTop+VBOT)/2, 26, intro, P.white);
 
   // Stacked KV bricks cross-fading smoothly from gold→orange to orange→coral under ceiling pressure.
   bricks.forEach(({top, bottom, a, red, label}, j) => {
@@ -333,7 +328,7 @@ export function hbmWall(g:Stage, b:Clock) {
   // Right: Phase A heterogeneous pool chips → Phase B live concurrency readout + 2 minimal callouts.
   const pool = on(b, 'pools')*off(b, 'concurrent', 28);
   if (pool > .005) {
-    ink(g, '异构算力池', 1500, 356, 25, pool, P.white);
+    ink(g, 'Heterogeneous Pool', 1500, 356, 24, pool, P.white);
     [.46, .64, .34, .54].forEach((frac, i) => {
       const x = 1308+i*104;
       g.rect([x, 404, 72, 160], P.axis, 1.4, pool, false);
@@ -341,12 +336,12 @@ export function hbmWall(g:Stage, b:Clock) {
         dir:'y', line:P.white, st:1, fillAlpha:.84, main:false,
       });
     });
-    ink(g, 'HBM 显存紧张', 1500, 606, 22, pool, P.gloss);
+    ink(g, 'Tight HBM', 1500, 606, 22, pool, P.gloss);
   }
 
   const conc = on(b, 'concurrent');
   if (conc > .005) {
-    ink(g, '并发请求数', 1500, 348, 25, conc, P.gloss);
+    ink(g, 'Concurrency', 1500, 348, 25, conc, P.gloss);
     const low = clamp((4-alive)/2);
     crossInk(g, String(alive), 1500, 444, 100, conc, P.gold, P.coral, low, 'center', 'number');
     if (low > .05) {
@@ -361,11 +356,11 @@ export function hbmWall(g:Stage, b:Clock) {
     const sA = on(b, 'serving'), rA = on(b, 'rollouts');
     if (sA > .005) {
       g.line([1312, 600, 1312, 646], P.coral, 2.6, sA, true);
-      ink(g, '线上吞吐受限', 1336, 623, 23, sA, P.white, 'left');
+      ink(g, 'Serving Throttled', 1336, 623, 23, sA, P.white, 'left');
     }
     if (rA > .005) {
       g.line([1312, 686, 1312, 732], P.coral, 2.6, rA, true);
-      ink(g, 'RL 采样变慢', 1336, 709, 23, rA, P.white, 'left');
+      ink(g, 'Slow RL Rollouts', 1336, 709, 23, rA, P.white, 'left');
     }
   }
 }

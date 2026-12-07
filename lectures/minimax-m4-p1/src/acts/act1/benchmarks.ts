@@ -8,7 +8,6 @@ import {
 type Bench = {
   cue:string;
   en:string;
-  zh:string;
   score:number;
   decimals:number;
   peerFracs:[number, number, number];
@@ -18,17 +17,17 @@ type Bench = {
 };
 
 const BENCHES:readonly Bench[] = [
-  {cue:'fc', en:'FrontierCode-AA 2.0', zh:'前沿代码评测', score:33.0, decimals:1,
+  {cue:'fc', en:'FrontierCode-AA 2.0', score:33.0, decimals:1,
     peerFracs:[28.2/33.0, 25.5/33.0, 21.6/33.0], peerScores:[28.2, 25.5, 21.6], colIdx:0, rowIdx:0},
-  {cue:'code', en:'Code Arena (WebDev)', zh:'代码竞技场', score:1725, decimals:0,
+  {cue:'code', en:'Code Arena (WebDev)', score:1725, decimals:0,
     peerFracs:[.93, .89, .85], colIdx:1, rowIdx:0},
-  {cue:'agent', en:'Agent Arena', zh:'智能体竞技场', score:1194, decimals:0,
+  {cue:'agent', en:'Agent Arena', score:1194, decimals:0,
     peerFracs:[.92, .87, .82], colIdx:2, rowIdx:0},
-  {cue:'post', en:'Posttrain Bench v1.2', zh:'后训练基准', score:38.2, decimals:1,
+  {cue:'post', en:'Posttrain Bench v1.2', score:38.2, decimals:1,
     peerFracs:[.88, .82, .75], colIdx:0, rowIdx:1},
-  {cue:'fin', en:'Finance Agent v2.1', zh:'金融智能体', score:66.7, decimals:1,
+  {cue:'fin', en:'Finance Agent v2.1', score:66.7, decimals:1,
     peerFracs:[.91, .84, .78], colIdx:1, rowIdx:1},
-  {cue:'design', en:'Design Arena (HTML)', zh:'设计竞技场', score:1440, decimals:0,
+  {cue:'design', en:'Design Arena (HTML)', score:1440, decimals:0,
     peerFracs:[.93, .88, .83], colIdx:2, rowIdx:1},
 ];
 
@@ -42,8 +41,8 @@ export function benchmarks(g:Stage, b:Clock) {
   const six = on(b, 'six'), sota = on(b, 'sota'), arch = on(b, 'arch', 42);
   g.camera(mix(1, 1.014, lin(f, 0, b.row.frames)), 0, 0, [960, 480]);
 
-  // Clean centered concept header floating directly on pure black (zero frame, zero divider bar).
-  ink(g, '6 项智能体基准全面领先', 960, 86, 30, on(b, 'fig'), P.white);
+  // Clean centered concept label floating directly on pure black (zero frame, zero divider bar).
+  ink(g, 'Agentic SOTA', 960, 86, 30, on(b, 'fig'), P.white);
   // Minimal inline gradient legend swatches directly under concept title.
   gradBar(g, [778, 122, 20, 16], P.coral, P.orange, sota, {dir:'y', line:P.white, st:1, fillAlpha:.90, main:false});
   ink(g, 'MiniMax-M4', 808, 130, 21, sota, P.white, 'left');

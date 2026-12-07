@@ -22,13 +22,11 @@ export const lin = (f:number, start:number, length:number) => clamp((f-start)/le
 /** Spotlight dimming envelope: full ink while active, quiet context otherwise. */
 export const dimTo = (active:number, low=.26) => mix(low, 1, clamp(active));
 
-const HAN = /\p{Script=Han}/u;
-/** Bilingual crisp matte label (Latin Modern + Noto Serif SC). */
+/** Pure-English crisp matte label (Latin Modern). */
 export function ink(g:Stage, s:string, x:number, y:number, size:number, a=1, color:Ink=P.white,
     align:'left'|'center'|'right'='center', role:TextRole='anchor', weight:400|700=400) {
   if (a <= .002) return;
-  g.text(s, x, y, size, role, {a:clamp(a), color, align, font:'math', weight,
-    rise:HAN.test(s) ? clamp(4*a) : 1});
+  g.text(s, x, y, size, role, {a:clamp(a), color, align, font:'math', weight, rise:1});
 }
 /** Smooth dual-layer color cross-fade for text (zero hard color swaps). */
 export function crossInk(g:Stage, s:string, x:number, y:number, size:number, a:number,

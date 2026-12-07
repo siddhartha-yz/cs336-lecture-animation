@@ -7,13 +7,13 @@ import {
 // ── 1.3: ascend_950dt_vs_gb300_specs ────────────────────────────────────────
 // Four clean paired horizontal gradient bars directly on pure black (zero boxes):
 // cool blue→lightCyan GB300 reference bar vs warm coral→orange / orange→gold Ascend 950DT fraction.
-type Spec = [en:string, zh:string, pairText:string, ratio:number, ratioTex:string, c1:string, c2:string,
+type Spec = [en:string, pairText:string, ratio:number, ratioTex:string, c1:string, c2:string,
   show:string, c950:string, cgb:string, cr:string];
 const SPECS:Spec[] = [
-  ['HBM Capacity', '显存容量', '144 vs 288 GB', 144/288, '0.50\\times', P.coral, P.orange, 'memory', 'cap', 'cap2', 'r1'],
-  ['HBM Bandwidth', '显存带宽', '4 vs 8 TB/s', 4/8, '0.50\\times', P.coral, P.orange, 'memory', 'bw', 'bw2', 'r2'],
-  ['FP8 Peak', 'FP8 峰值', '1 vs 5 PF', 1/5, '0.20\\times', P.orange, P.gold, 'peak', 'fp8', 'fp8b', 'r3'],
-  ['FP4 Peak', 'FP4 峰值', '2 vs 15 PF', 2/15, '0.13\\times', P.orange, P.gold, 'peak', 'fp4', 'fp4b', 'r4'],
+  ['HBM Capacity', '144 vs 288 GB', 144/288, '0.50\\times', P.coral, P.orange, 'memory', 'cap', 'cap2', 'r1'],
+  ['HBM Bandwidth', '4 vs 8 TB/s', 4/8, '0.50\\times', P.coral, P.orange, 'memory', 'bw', 'bw2', 'r2'],
+  ['FP8 Peak', '1 vs 5 PF', 1/5, '0.20\\times', P.orange, P.gold, 'peak', 'fp8', 'fp8b', 'r3'],
+  ['FP4 Peak', '2 vs 15 PF', 2/15, '0.13\\times', P.orange, P.gold, 'peak', 'fp4', 'fp4b', 'r4'],
 ];
 const BX = 420, BW = 940;
 
@@ -36,17 +36,16 @@ export function specs(g:Stage, b:Clock) {
   }
   g.line([BX+BW, 196, BX+BW, 756], P.axis, 1, .38*intro, false, false, true);
 
-  SPECS.forEach(([en, zh, pairText, ratio, ratioTex, c1, c2, show, c950, cgb, cr], i) => {
+  SPECS.forEach(([en, pairText, ratio, ratioTex, c1, c2, show, c950, cgb, cr], i) => {
     const yc = 252+152*i;
     const rowA = ramp(f, 6+14*i, 28)*mix(.5, 1, on(b, 'table'));
     const lit = on(b, show), g950 = on(b, c950, 40), ggb = on(b, cgb, 40), r = on(b, cr, 42);
     // Clean spotlight dimming: active row at 1.0, neighbors quiet at 0.42 until all 4 resolve at r4.
-    const nextCue = i < 3 ? SPECS[i+1][8] : '';
+    const nextCue = i < 3 ? SPECS[i+1][7] : '';
     const settled = nextCue ? on(b, nextCue, 30) : 0;
     const focus = mix(.38, 1, lit)*mix(1, .46, settled*(1-on(b, 'r4', 30)));
 
-    ink(g, en, BX-30, yc-15, 27, rowA*focus, P.white, 'right');
-    ink(g, zh, BX-30, yc+21, 21, rowA*focus, P.gloss, 'right');
+    ink(g, en, BX-30, yc, 27, rowA*focus, P.white, 'right');
 
     // Subtle cool blue→lightCyan full bar for NVIDIA GB300 (1.00× reference).
     g.rect([BX, yc-24, BW, 48], P.axis, 1.2, rowA*(1-ggb)*.6, true, true);
@@ -125,9 +124,9 @@ function paretoPlane(g:Stage, r:PlaneReveal) {
     g.line([px(v), Y0, px(v), Y0+7], P.white, 1.5, axes);
     ink(g, String(v), px(v), Y0+30, 21, axes, v === 100 ? P.gold : P.gloss, 'center', 'number');
   });
-  ink(g, '单卡吞吐 (tps/chip)', X0, 126, 23, axes, P.white, 'left');
+  ink(g, 'Throughput (tps/chip)', X0, 126, 23, axes, P.white, 'left');
   // Right-aligned X-axis title keeps x=960, y=800..885 completely empty for the countdown ring.
-  ink(g, '单用户速度 (tps/user)', X1, 760, 22, axes, P.gloss, 'right');
+  ink(g, 'Speed (tps/user)', X1, 760, 22, axes, P.gloss, 'right');
 
   // Quiet dashed GB200 baselines.
   GB200.forEach((c, i) => {
@@ -191,7 +190,7 @@ export function puzzle(g:Stage, b:Clock) {
   if (m > .005) {
     ink(g, 'MiniMax-M4 (950DT)', 265, 492, 22, m, P.white);
     tex(g, `${col(P.gold, '2.74\\,\\text{T}')}`, 265, 562, 60, {a:on(b, 'size', 18), write:on(b, 'size', 44)});
-    ink(g, '总参数', 265, 618, 21, big, P.gloss);
+    ink(g, 'Total Params', 265, 618, 21, big, P.gloss);
   }
 
   // Quiet golden '?' hovering cleanly at (100 tps/user, 1,589 tps/chip) — zero glow!
@@ -270,20 +269,20 @@ export function reveal(g:Stage, b:Clock) {
   // Phase 2: Stark luminous gradient bar comparison (0.13× datasheet FP4 vs ≈ 1.0× delivered throughput).
   const pk = on(b, 'peak'), ut = on(b, 'util');
   if (pk > .005) {
-    ink(g, 'FP4 峰值 0.13×', 118, 424, 21, pk, P.coral, 'left', 'number');
+    ink(g, 'FP4 Peak  0.13×', 118, 424, 21, pk, P.coral, 'left', 'number');
     g.rect([118, 446, 300, 26], P.axis, 1, .35*pk, false);
     gradBar(g, [118, 446, 300*(2/15)*pk, 26], P.coral, P.orange, pk, {
       dir:'x', line:P.white, st:1.2, fillAlpha:.90, main:false,
     });
 
-    ink(g, '实测吞吐 ≈ 1.00× GB300', 118, 514, 21, pk, P.green, 'left', 'number');
+    ink(g, 'Measured  ≈ 1.00× GB300', 118, 514, 21, pk, P.green, 'left', 'number');
     gradBar(g, [118, 536, 300*pk, 32], P.cyan, P.green, pk, {
       dir:'x', line:P.white, st:1.3, fillAlpha:.88, main:false,
     });
   }
   tex(g, `${col(P.coral, '0.13\\times')} \\;\\longrightarrow\\; ${col(P.green, '\\approx 1.0\\times')}`,
     265, 642, 32, {a:on(b, 'util', 18), write:on(b, 'util', 46)});
-  ink(g, '有效利用率', 265, 694, 22, ut, P.gold);
+  ink(g, 'Effective Utilization', 265, 694, 22, ut, P.gold);
 
   cite(g, 'SemiAnalysis InferenceX (Fig 1b)', heroA, 1820, 854);
 }
