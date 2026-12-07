@@ -17,23 +17,34 @@
       "id": "compositional_loss_pipeline",
       "kind": "body",
       "title": "compositional loss pipeline",
-      "apparatus": "lanes",
+      "apparatus": "pipeline",
       "frames": 2992,
       "stableFrames": [
-        1372,
-        2543
+        1450,
+        2860
       ],
       "cues": {
+        "modular": 540,
+        "mm": 948,
+        "sigma": 1092,
+        "conv": 1236,
         "focus": 1332,
+        "lossMod": 1488,
+        "scalarJ": 1890,
+        "eq764": 1980,
+        "footnote6": 2628,
         "speechEnd": 2992
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "and",
-          "wordFrame": 1332,
-          "kind": "highlight"
-        }
+        { "cue": "modular", "word": "modular", "wordFrame": 540, "kind": "reveal" },
+        { "cue": "mm", "word": "matrix", "wordFrame": 948, "kind": "reveal" },
+        { "cue": "sigma", "word": "nonlinear", "wordFrame": 1092, "kind": "reveal" },
+        { "cue": "conv", "word": "two-dimensional", "wordFrame": 1236, "kind": "reveal" },
+        { "cue": "focus", "word": "and", "wordFrame": 1332, "kind": "highlight" },
+        { "cue": "lossMod", "word": "the", "wordFrame": 1488, "kind": "reveal" },
+        { "cue": "scalarJ", "word": "to", "wordFrame": 1890, "kind": "highlight" },
+        { "cue": "eq764", "word": "Equation", "wordFrame": 1980, "kind": "reveal" },
+        { "cue": "footnote6", "word": "footnote", "wordFrame": 2628, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -41,23 +52,32 @@
       "id": "parameterized_vs_fixed_modules",
       "kind": "body",
       "title": "parameterized vs fixed modules",
-      "apparatus": "lanes",
+      "apparatus": "mlp-chain",
       "frames": 2766,
       "stableFrames": [
-        1300,
-        2351
+        1420,
+        2700
       ],
       "cues": {
+        "mlp": 258,
+        "m1": 636,
+        "m2": 1050,
         "focus": 1260,
+        "mkm1": 1644,
+        "mk": 1926,
+        "theta": 2190,
+        "empty": 2586,
         "speechEnd": 2766
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "M",
-          "wordFrame": 1260,
-          "kind": "highlight"
-        }
+        { "cue": "mlp", "word": "multi-layer", "wordFrame": 258, "kind": "reveal" },
+        { "cue": "m1", "word": "M", "wordFrame": 636, "kind": "reveal" },
+        { "cue": "m2", "word": "M", "wordFrame": 1050, "kind": "reveal" },
+        { "cue": "focus", "word": "M", "wordFrame": 1260, "kind": "highlight" },
+        { "cue": "mkm1", "word": "M", "wordFrame": 1644, "kind": "reveal" },
+        { "cue": "mk", "word": "M", "wordFrame": 1926, "kind": "reveal" },
+        { "cue": "theta", "word": "parameter", "wordFrame": 2190, "kind": "highlight" },
+        { "cue": "empty", "word": "empty", "wordFrame": 2586, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -65,23 +85,34 @@
       "id": "forward_pass_activations",
       "kind": "body",
       "title": "forward pass activations",
-      "apparatus": "lanes",
+      "apparatus": "forward-tower",
       "frames": 2692,
       "stableFrames": [
-        1240,
-        2288
+        1280,
+        2630
       ],
       "cues": {
+        "twoPass": 114,
+        "eqF": 552,
+        "activations": 882,
+        "u0": 1116,
         "focus": 1200,
+        "u1": 1554,
+        "u2": 1728,
+        "uk": 1956,
+        "saveMem": 2472,
         "speechEnd": 2692
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "to",
-          "wordFrame": 1200,
-          "kind": "highlight"
-        }
+        { "cue": "twoPass", "word": "two", "wordFrame": 114, "kind": "reveal" },
+        { "cue": "eqF", "word": "equation", "wordFrame": 552, "kind": "reveal" },
+        { "cue": "activations", "word": "activations", "wordFrame": 882, "kind": "highlight" },
+        { "cue": "u0", "word": "u", "wordFrame": 1116, "kind": "reveal" },
+        { "cue": "focus", "word": "to", "wordFrame": 1200, "kind": "highlight" },
+        { "cue": "u1", "word": "u", "wordFrame": 1554, "kind": "reveal" },
+        { "cue": "u2", "word": "u", "wordFrame": 1728, "kind": "reveal" },
+        { "cue": "uk", "word": "final", "wordFrame": 1956, "kind": "reveal" },
+        { "cue": "saveMem", "word": "saves", "wordFrame": 2472, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -89,23 +120,34 @@
       "id": "backward_activation_chain",
       "kind": "body",
       "title": "backward activation chain",
-      "apparatus": "lanes",
+      "apparatus": "backward-tower",
       "frames": 2637,
       "stableFrames": [
-        1216,
-        2241
+        1240,
+        2580
       ],
       "cues": {
+        "sweepDown": 198,
+        "seed": 450,
+        "mkDeriv": 690,
+        "stepDown": 1008,
         "focus": 1176,
+        "markovF": 1368,
+        "markovG": 1668,
+        "eqB1": 1806,
+        "toU0": 2484,
         "speechEnd": 2637
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "partial",
-          "wordFrame": 1176,
-          "kind": "highlight"
-        }
+        { "cue": "sweepDown", "word": "backward", "wordFrame": 198, "kind": "reveal" },
+        { "cue": "seed", "word": "seed", "wordFrame": 450, "kind": "highlight" },
+        { "cue": "mkDeriv", "word": "final", "wordFrame": 690, "kind": "reveal" },
+        { "cue": "stepDown", "word": "step", "wordFrame": 1008, "kind": "reveal" },
+        { "cue": "focus", "word": "partial", "wordFrame": 1176, "kind": "highlight" },
+        { "cue": "markovF", "word": "Markovian", "wordFrame": 1368, "kind": "reveal" },
+        { "cue": "markovG", "word": "treat", "wordFrame": 1668, "kind": "highlight" },
+        { "cue": "eqB1", "word": "Equation", "wordFrame": 1806, "kind": "reveal" },
+        { "cue": "toU0", "word": "sweeping", "wordFrame": 2484, "kind": "highlight" }
       ],
       "captions": []
     },
@@ -113,23 +155,32 @@
       "id": "parameters_as_second_inputs",
       "kind": "body",
       "title": "parameters as second inputs",
-      "apparatus": "lanes",
+      "apparatus": "dual-input-module",
       "frames": 2499,
       "stableFrames": [
-        1174,
-        2124
+        1240,
+        2440
       ],
       "cues": {
+        "gap": 150,
+        "u0Only": 300,
+        "needTheta": 648,
         "focus": 1134,
+        "actIn": 1344,
+        "paramIn": 1476,
+        "holdFixed": 1620,
+        "eqB2": 2016,
         "speechEnd": 2499
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "each",
-          "wordFrame": 1134,
-          "kind": "highlight"
-        }
+        { "cue": "gap", "word": "spotting", "wordFrame": 150, "kind": "reveal" },
+        { "cue": "u0Only", "word": "partial", "wordFrame": 300, "kind": "highlight" },
+        { "cue": "needTheta", "word": "gradients", "wordFrame": 648, "kind": "highlight" },
+        { "cue": "focus", "word": "each", "wordFrame": 1134, "kind": "highlight" },
+        { "cue": "actIn", "word": "activation", "wordFrame": 1344, "kind": "reveal" },
+        { "cue": "paramIn", "word": "parameter", "wordFrame": 1476, "kind": "reveal" },
+        { "cue": "holdFixed", "word": "activation", "wordFrame": 1620, "kind": "highlight" },
+        { "cue": "eqB2", "word": "equation", "wordFrame": 2016, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -137,23 +188,26 @@
       "id": "modular_backprop_equations",
       "kind": "body",
       "title": "modular backprop equations",
-      "apparatus": "lanes",
+      "apparatus": "cotton-paper-plate",
       "frames": 2470,
       "stableFrames": [
-        1150,
-        2100
+        1280,
+        2400
       ],
       "cues": {
+        "fig75": 30,
+        "leftCol": 336,
+        "midCol": 1014,
         "focus": 1110,
+        "rightCol": 1800,
         "speechEnd": 2470
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "descends",
-          "wordFrame": 1110,
-          "kind": "highlight"
-        }
+        { "cue": "fig75", "word": "Figure", "wordFrame": 30, "kind": "reveal" },
+        { "cue": "leftCol", "word": "left", "wordFrame": 336, "kind": "reveal" },
+        { "cue": "midCol", "word": "middle", "wordFrame": 1014, "kind": "reveal" },
+        { "cue": "focus", "word": "descends", "wordFrame": 1110, "kind": "highlight" },
+        { "cue": "rightCol", "word": "right", "wordFrame": 1800, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -161,23 +215,28 @@
       "id": "activation_memory_question",
       "kind": "question",
       "title": "activation memory question",
-      "apparatus": "lanes",
+      "apparatus": "memory-stack-3d",
       "frames": 1943,
       "stableFrames": [
-        910,
-        1652
+        960,
+        1860
       ],
       "cues": {
+        "horizArrows": 72,
+        "m2u2": 486,
+        "neverReads": 750,
         "focus": 870,
+        "dominates": 1380,
+        "whyFail": 1494,
         "speechEnd": 1943
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "pure",
-          "wordFrame": 870,
-          "kind": "highlight"
-        }
+        { "cue": "horizArrows", "word": "horizontal", "wordFrame": 72, "kind": "reveal" },
+        { "cue": "m2u2", "word": "module", "wordFrame": 486, "kind": "reveal" },
+        { "cue": "neverReads", "word": "never", "wordFrame": 750, "kind": "highlight" },
+        { "cue": "focus", "word": "pure", "wordFrame": 870, "kind": "highlight" },
+        { "cue": "dominates", "word": "dominates", "wordFrame": 1380, "kind": "highlight" },
+        { "cue": "whyFail", "word": "Why", "wordFrame": 1494, "kind": "reveal" }
       ],
       "captions": [],
       "holdFrames": 180
@@ -186,23 +245,28 @@
       "id": "interleaving_and_memory_release",
       "kind": "body",
       "title": "interleaving and memory release",
-      "apparatus": "lanes",
+      "apparatus": "systems-schedule",
       "frames": 2445,
       "stableFrames": [
-        1138,
-        2078
+        1280,
+        2390
       ],
       "cues": {
+        "depend": 162,
+        "jacobian": 816,
         "focus": 1098,
+        "seqVsPar": 1746,
+        "memFreed": 2040,
+        "gpuComm": 2268,
         "speechEnd": 2445
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "the",
-          "wordFrame": 1098,
-          "kind": "highlight"
-        }
+        { "cue": "depend", "word": "dependency", "wordFrame": 162, "kind": "reveal" },
+        { "cue": "jacobian", "word": "Discard", "wordFrame": 816, "kind": "highlight" },
+        { "cue": "focus", "word": "the", "wordFrame": 1098, "kind": "highlight" },
+        { "cue": "seqVsPar", "word": "activation", "wordFrame": 1746, "kind": "reveal" },
+        { "cue": "memFreed", "word": "cached", "wordFrame": 2040, "kind": "highlight" },
+        { "cue": "gpuComm", "word": "finished", "wordFrame": 2268, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -210,23 +274,30 @@
       "id": "module_granularity_theorem_proof",
       "kind": "body",
       "title": "module granularity theorem proof",
-      "apparatus": "lanes",
+      "apparatus": "atomic-lattice",
       "frames": 2481,
       "stableFrames": [
-        1144,
-        2109
+        1220,
+        2410
       ],
       "cues": {
+        "remark": 12,
+        "smallFast": 582,
+        "atomic": 786,
         "focus": 1104,
+        "o1Cost": 1410,
+        "circuitN": 1836,
+        "proofON": 2232,
         "speechEnd": 2481
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "division",
-          "wordFrame": 1104,
-          "kind": "highlight"
-        }
+        { "cue": "remark", "word": "Remark", "wordFrame": 12, "kind": "reveal" },
+        { "cue": "smallFast", "word": "small", "wordFrame": 582, "kind": "reveal" },
+        { "cue": "atomic", "word": "atomic", "wordFrame": 786, "kind": "reveal" },
+        { "cue": "focus", "word": "division", "wordFrame": 1104, "kind": "highlight" },
+        { "cue": "o1Cost", "word": "exact", "wordFrame": 1410, "kind": "reveal" },
+        { "cue": "circuitN", "word": "differentiable", "wordFrame": 1836, "kind": "highlight" },
+        { "cue": "proofON", "word": "proves", "wordFrame": 2232, "kind": "reveal" }
       ],
       "captions": []
     },
@@ -234,23 +305,34 @@
       "id": "macro_module_engineering",
       "kind": "body",
       "title": "macro module engineering",
-      "apparatus": "lanes",
+      "apparatus": "macro-coalesce",
       "frames": 2748,
       "stableFrames": [
-        1258,
-        2336
+        1420,
+        2660
       ],
       "cues": {
+        "overhead": 162,
+        "coarser": 768,
+        "mm": 990,
+        "sigma": 1110,
         "focus": 1218,
+        "ln": 1296,
+        "tailored": 1620,
+        "matchRuntime": 2064,
+        "boundAndMod": 2394,
         "speechEnd": 2748
       },
       "beats": [
-        {
-          "cue": "focus",
-          "word": "convolutions",
-          "wordFrame": 1218,
-          "kind": "highlight"
-        }
+        { "cue": "overhead", "word": "billion-parameter", "wordFrame": 162, "kind": "reveal" },
+        { "cue": "coarser", "word": "modularize", "wordFrame": 768, "kind": "morph" },
+        { "cue": "mm", "word": "matrix", "wordFrame": 990, "kind": "reveal" },
+        { "cue": "sigma", "word": "activations", "wordFrame": 1110, "kind": "reveal" },
+        { "cue": "focus", "word": "convolutions", "wordFrame": 1218, "kind": "highlight" },
+        { "cue": "ln", "word": "normalization", "wordFrame": 1296, "kind": "reveal" },
+        { "cue": "tailored", "word": "tailored", "wordFrame": 1620, "kind": "reveal" },
+        { "cue": "matchRuntime", "word": "formulas", "wordFrame": 2064, "kind": "highlight" },
+        { "cue": "boundAndMod", "word": "Theorem", "wordFrame": 2394, "kind": "reveal" }
       ],
       "captions": []
     }
