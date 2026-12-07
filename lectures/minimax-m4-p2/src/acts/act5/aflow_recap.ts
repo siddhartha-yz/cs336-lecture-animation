@@ -45,7 +45,7 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
   // Top centered gateway decoupling mapping (floating cleanly on #000000)
   tex(
     g,
-    `\\text{Black-Box Harness}\\;\\xrightarrow{\\;${col(P.gold, '\\text{Inference Gateway}')}\\;}\\;\\bigl(${col(P.cyan, 'x_{1:T}')},\\;${col(P.gold, '\\log\\pi_{\\mathrm{old}}')},\\;${col(P.green, '\\text{mask}\\in\\{0,1\\}')}\\bigr)`,
+    `\\text{Black-Box Harness}\\;\\xrightarrow{\\;${col(P.gold, '\\text{Gateway}')}\\;}\\;\\bigl(${col(P.cyan, 'x_{1:T}')},\\;${col(P.gold, '\\log\\pi_{\\mathrm{old}}')},\\;${col(P.green, '\\text{mask}\\in\\{0,1\\}')}\\bigr)`,
     960,
     82,
     29,
@@ -57,7 +57,7 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
   const gwVis = mix(0.28, 1, gwIn);
   g.line([gwX, 195, gwX, 795], P.gold, 2.2, a * leftIn * gwVis, false, true, true);
   ink(g, 'Inference Gateway', gwX, 166, 23, a * leftIn * gwVis, P.gold, 'center', 'anchor', 700);
-  ink(g, 'OpenAI / Anthropic 兼容边界', gwX, 822, 20, a * leftIn * gwVis, P.gloss);
+  ink(g, 'OpenAI / Anthropic API', gwX, 822, 20, a * leftIn * gwVis, P.gloss);
 
   // ── Left of Boundary: 4 Unmodified Black-Box Agent Harnesses (x: 140..475) ──
   const harnesses: readonly [string, Ink][] = [
@@ -71,7 +71,7 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
   const hH = 74;
   const hYs = [240, 372, 504, 636];
 
-  ink(g, '0 Source Edits · 黑盒源码零修改', hX + hW / 2, 204, 21, a * ramp(f, 240, 36), P.gloss);
+  ink(g, '0 Source Edits', hX + hW / 2, 204, 21, a * ramp(f, 240, 36), P.gloss);
 
   harnesses.forEach(([name, colH], i) => {
     const enter = ramp(f, 120 + i * 55, 32);
@@ -109,7 +109,6 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
   // ── Right of Boundary: 3 Color-Coded Selective Gradient Mask Tracks (x: 1030..1780) ──
   type MaskTrack = {
     en: string;
-    zh: string;
     maskTex: string;
     color: Ink;
     y: number;
@@ -121,7 +120,6 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
   const tracks: readonly MaskTrack[] = [
     {
       en: 'Main Dialogue Turns',
-      zh: '主对话轮次',
       maskTex: '\\mathrm{mask} = 1',
       color: P.green,
       y: 256,
@@ -130,7 +128,6 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
     },
     {
       en: 'Context Compactions',
-      zh: '上下文压缩',
       maskTex: '\\mathrm{mask} \\in \\{0,1\\}',
       color: P.gold,
       y: 444,
@@ -139,7 +136,6 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
     },
     {
       en: 'Auxiliary Utility Calls',
-      zh: '辅助工具调用 屏蔽梯度',
       maskTex: '\\mathrm{mask} = 0',
       color: P.coral,
       y: 632,
@@ -168,7 +164,6 @@ export function aflowZeroIntrusionGateway(g: Stage, b: Clock) {
 
     // Track header & LaTeX mask readout
     ink(g, tr.en, tX, tr.y - 22, 22, Math.max(rightStandby * 0.7, activeAlpha), tr.color, 'left', 'anchor', 700);
-    ink(g, tr.zh, tX + 275, tr.y - 22, 20, Math.max(rightStandby * 0.5, activeAlpha * 0.9), P.gloss, 'left', 'gloss');
     tex(g, col(tr.color, tr.maskTex), tX + tW, tr.y - 22, 23, {
       a: Math.max(rightStandby * 0.6, activeAlpha),
       align: 'right',
@@ -228,7 +223,7 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
 
   // Enriched Cinema 3D perspective stage (cinema3d.ts dual-tone gradient facets + focal packet dot)
   const cam = makeCam3D({
-    yaw: -0.58 + 0.04 * Math.sin(f / 320),
+    yaw: mix(-0.62, -0.54, clamp(f / Math.max(1, end))),
     pitch: 0.42,
     dist: 6.4,
     cx: 505,
@@ -388,7 +383,6 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
     z: number;
     y: number;
     title: string;
-    zh: string;
     line1: string;
     line2: string;
     color: Ink;
@@ -399,9 +393,8 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
       z: z3,
       y: 256,
       title: 'Tier 3: Stateful Runtime',
-      zh: '有状态长程运行时',
-      line1: '1,000s Isolated Long-Horizon Sessions',
-      line2: 'Dual-Agent & Multi-Worker Topologies',
+      line1: '1,000s Isolated Sessions',
+      line2: 'Dual-Agent & Multi-Worker',
       color: P.green,
       alpha: t3A,
     },
@@ -409,9 +402,8 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
       z: z2,
       y: 472,
       title: 'Tier 2: Abstraction',
-      zh: '智能体与服务原语抽象',
-      line1: 'Agent: White-Box, Claude Code, Codex, OpenCode, MiniMax',
-      line2: 'Service: Sandboxes, Redis, Composite Rewards',
+      line1: 'Agent: White-Box + 4 Harnesses',
+      line2: 'Service: Sandboxes, Redis, Rewards',
       color: P.gold,
       alpha: t2A,
     },
@@ -419,9 +411,8 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
       z: z1,
       y: 688,
       title: 'Tier 1: Task Representation',
-      zh: '声明式任务数据层',
-      line1: 'Native Declarative Schema Ingestion',
-      line2: 'AFlow, Harbor, Uni-Agent Formats',
+      line1: 'Declarative Task Schemas',
+      line2: 'AFlow, Harbor, Uni-Agent',
       color: P.blue,
       alpha: t1A,
     },
@@ -434,10 +425,9 @@ export function aflowThreeTierArchitecture(g: Stage, b: Clock) {
       g.line([anchor3.x + 8, anchor3.y, textX - 24, c.y], c.color, 1.4, c.alpha * 0.72, false, true, true);
       g.dot(anchor3.x + 8, anchor3.y, 4.2, c.color, c.alpha);
     }
-    ink(g, c.title, textX, c.y - 24, 26, c.alpha, c.color, 'left', 'anchor', 700);
-    ink(g, c.zh, textX, c.y + 8, 20, c.alpha * 0.9, P.gloss, 'left', 'gloss');
-    ink(g, c.line1, textX, c.y + 38, 20, c.alpha, P.white, 'left');
-    ink(g, c.line2, textX, c.y + 66, 20, c.alpha * 0.86, P.gloss, 'left', 'gloss');
+    ink(g, c.title, textX, c.y - 20, 26, c.alpha, c.color, 'left', 'anchor', 700);
+    ink(g, c.line1, textX, c.y + 14, 21, c.alpha, P.white, 'left');
+    ink(g, c.line2, textX, c.y + 44, 20, c.alpha * 0.86, P.gloss, 'left', 'gloss');
   }
 }
 
@@ -475,7 +465,7 @@ export function forgeFullStackRecap(g: Stage, b: Clock) {
   const innerHub = arc(cx, cy, 86, 0, Math.PI * 2, 48);
   g.path(innerHub, P.axis, 1.0, a * ringIn * 0.45);
   ink(g, 'Forge + AFlow', cx, cy - 16, 26, a * ringIn, P.gold, 'center', 'anchor', 700);
-  ink(g, '全栈 RL 闭环', cx, cy + 20, 21, a * ringIn, P.white);
+  ink(g, 'Full-Stack RL', cx, cy + 20, 21, a * ringIn, P.white);
 
   type Spoke = {
     name: string;
@@ -496,9 +486,6 @@ export function forgeFullStackRecap(g: Stage, b: Clock) {
     {name: 'HBM Recovery', metric: '~7 s Reclaim', angle: -(3 * Math.PI) / 4, color: P.coral, s0: 1765, e0: 1930},
   ];
 
-  // Slow graceful angular drift (+0.04 rad over scene) so the ring feels subtly alive without crowding
-  const drift = 0.03 * Math.sin(f / 460);
-
   spokes.forEach((sp, idx) => {
     const enter = ramp(f, 110 + idx * 24, 30);
     const active = clamp(spotWin(f, sp.s0, sp.s0 + 38, sp.e0, sp.e0 + 42) + finale);
@@ -507,7 +494,7 @@ export function forgeFullStackRecap(g: Stage, b: Clock) {
     const sa = a * ringIn * enter * mix(0.75, dimTo(active, 0.24), tourOn);
     if (sa <= 0.004) return;
 
-    const ang = sp.angle + drift;
+    const ang = sp.angle;
     const cosA = Math.cos(ang);
     const sinA = Math.sin(ang);
     const nx = cx + rx * cosA;
@@ -592,7 +579,7 @@ export function infraToBenchmarksBridge(g: Stage, b: Clock) {
     e0: number;
   };
   const streams: readonly StreamSpec[] = [
-    {name: 'MSynth + Mill', sub: 'Verifiable Tasks · 任务合成', color: P.cyan, y: 215, s0: 185, e0: 385},
+    {name: 'MSynth + Mill', sub: 'Verifiable Tasks', color: P.cyan, y: 215, s0: 185, e0: 385},
     {name: '28 Specialists', sub: 'FP4 CISPO + Joint Penalty', color: P.gold, y: 365, s0: 385, e0: 695},
     {name: 'Adaptive MOPD', sub: 'Muon + Staged Horizons', color: P.purple, y: 515, s0: 695, e0: 1015},
     {name: 'Forge + AFlow', sub: 'Full-Stack RL Infra', color: P.green, y: 665, s0: 1015, e0: 1215},
@@ -643,7 +630,7 @@ export function infraToBenchmarksBridge(g: Stage, b: Clock) {
   matteRect(g, [mX, mY, mW, mH], P.gold, ckptA, {fill2: P.orange, fillA: 0.14, line: P.white, st: 1.8, main: true});
   surroundRect(g, [mX + 6, mY + 6, mW - 12, mH - 12], P.gold, ckptA * 0.9, {st: 1.3});
   ink(g, 'MiniMax-M4', mX + mW / 2, mY + 42, 30, ckptA, P.white, 'center', 'anchor', 700);
-  ink(g, 'Unified Checkpoint · 统一权重', mX + mW / 2, mY + 80, 20, ckptA, P.gold);
+  ink(g, 'Unified Checkpoint', mX + mW / 2, mY + 80, 20, ckptA, P.gold);
 
   // ── Right: 30 Quiet Standardized Benchmark Tick Marks (5 Domains × 6 Ticks, x: 1320..1785) ──
   const domains: readonly [string, Ink][] = [
@@ -659,8 +646,7 @@ export function infraToBenchmarksBridge(g: Stage, b: Clock) {
   const benchVis = a * mix(0.20, 1, benchIn) * ramp(f, 180, 40);
 
   if (benchIn > 0.01) {
-    ink(g, '30 Benchmarks', (bX0 + bX1) * 0.5, 166, 30, a * benchIn, P.white, 'center', 'number', 700);
-    ink(g, '30 项标准基准检验', (bX0 + bX1) * 0.5, 200, 20, a * benchIn, P.gloss);
+    ink(g, '30 Benchmarks', (bX0 + bX1) * 0.5, 180, 30, a * benchIn, P.white, 'center', 'number', 700);
   }
 
   domains.forEach(([dom, colD], row) => {
@@ -695,7 +681,6 @@ export function infraToBenchmarksBridge(g: Stage, b: Clock) {
   // Quiet empirical comparison footer (pure causal handoff, zero meta-text)
   const peerA = a * ramp(f, 1710, 38);
   if (peerA > 0.004) {
-    ink(g, 'Open-Weight Peers  vs  Proprietary Frontier', (bX0 + bX1) * 0.5, 742, 21, peerA, P.white);
-    ink(g, '开源与闭源同台直面检验', (bX0 + bX1) * 0.5, 774, 20, peerA, P.gloss);
+    ink(g, 'Open-Weight vs Proprietary Frontier', (bX0 + bX1) * 0.5, 748, 21, peerA, P.white);
   }
 }

@@ -75,7 +75,6 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
   const iterH = 78;
 
   ink(g, 'RL Training Compute', x0, iterY - 46, 22, a * timelineIn, P.white, 'left', 'anchor', 700);
-  ink(g, '训练主算力连续推进 · 零阻塞', x0 + 245, iterY - 46, 20, a * timelineIn, P.gloss, 'left', 'gloss');
 
   const iters = ['k', 'k+1', 'k+2', 'k+3', 'k+4'] as const;
   for (let i = 0; i < 5; i++) {
@@ -83,8 +82,9 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
     const enter = ramp(f, 150 + i * 95, 34);
     if (enter <= 0.004) continue;
 
-    // Weight mutation label above each iteration
-    tex(g, col(P.cyan, `\\theta_{${iters[i]}}`), ix + iterW / 2, iterY - 18, 22, {a: a * enter * 0.85});
+    // Weight mutation label above each iteration (Iter k+2 slides cleanly left when fault cross appears)
+    const thetaX = i === 2 ? ix + mix(iterW / 2, iterW * 0.24, faultOn) : ix + iterW / 2;
+    tex(g, col(P.cyan, `\\theta_{${iters[i]}}`), thetaX, iterY - 18, 22, {a: a * enter * 0.85});
 
     if (i === 2 && faultOn > 0.005) {
       // Split Iter k+2 at fault point (58% along block): partial slice turns coral, then resumes cleanly!
@@ -137,7 +137,6 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
   const railVis = mix(0.26, 1, asyncOn);
   g.line([x0, railY, x0 + 4 * iterStep + iterW, railY], P.axis, 1.3, a * timelineIn * railVis * 0.75, false, true, true);
   ink(g, 'Async Snapshots (Background)', x0, railY + 34, 21, a * timelineIn * railVis, P.cyan, 'left', 'anchor', 700);
-  ink(g, '后台异步落盘', x0 + 336, railY + 34, 20, a * timelineIn * railVis, P.gloss, 'left', 'gloss');
 
   // Snapshot arcs dipping gently from Iter k, k+1, k+2, k+3 into matte pills seated cleanly ABOVE railY = 502
   for (let i = 0; i < 4; i++) {
@@ -196,7 +195,7 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
         g.dot(rx, ry, 2.2, P.white, a);
       }
       hBrace(g, x0 + 2 * iterStep, fx, iterY + iterH + 10, 1, P.gold, a * rollbackT, 12);
-      ink(g, 'Lost <= 1 Iter', x0 + 2 * iterStep + iterW * 0.28, iterY + iterH + 42, 21, a * rollbackT, P.gold, 'center', 'number', 700);
+      ink(g, 'Lost ≤ 1 Iter', x0 + 2 * iterStep + iterW * 0.24, iterY + iterH + 42, 21, a * rollbackT, P.gold, 'center', 'number', 700);
     }
   }
 
@@ -219,7 +218,6 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
     main: true,
   });
   ink(g, 'Host Snapshot RAM', hostX + hostMaxW / 2, memY - 22, 21, a * timelineIn * memVis, P.cyan, 'center', 'anchor', 700);
-  ink(g, '落盘即释放主机内存', hostX + hostMaxW / 2, memY + memH + 26, 20, a * timelineIn * memVis, P.gloss);
 
   // Curved recycling path carrying freed host RAM -> Distributed KV Cache Pool
   const kvX = 1040;
@@ -252,7 +250,6 @@ export function rlFaultToleranceAsyncSnapshots(g: Stage, b: Clock) {
     });
   }
   ink(g, 'Distributed KV Cache Pool', kvX + kvMaxW / 2, memY - 22, 22, a * timelineIn * memVis, P.green, 'center', 'anchor', 700);
-  ink(g, '主机内存归还分布式 KV 缓存池', kvX + kvMaxW / 2, memY + memH + 26, 20, a * timelineIn * memVis, P.gloss);
 }
 
 // ── Scene 8: HBM-Resident 7s Recovery & Preemptible Standby Hot-Swap (1959f, stableFrames: [916, 1666]) ──
@@ -342,7 +339,7 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
     main: true,
   });
   ink(g, 'HBM Weights', hX + hW / 2, hY + 34, 24, lA, P.bg, 'center', 'anchor', 700);
-  ink(g, '常驻显存权重 零重载', hX + hW / 2, hY + 66, 20, lA, P.bg);
+  ink(g, 'Zero Reload', hX + hW / 2, hY + 66, 20, lA, P.bg);
 
   // Worker <-> HBM handle line (breaks on crash, reconnects on respawn)
   const oldLinkA = lA * (1 - span(f, 115, 190));
@@ -370,7 +367,7 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
     main: true,
   });
   ink(g, 'Holder Daemon', hX + hW / 2, hdY + 29, 23, hdA, P.bg, 'center', 'anchor', 700);
-  ink(g, '本地句柄守护 按引用持有', hX + hW / 2, hdY + 60, 20, hdA, P.bg);
+  ink(g, 'Pinned Ref', hX + hW / 2, hdY + 60, 20, hdA, P.bg);
   g.line([hX + hW / 2, hdY, hX + hW / 2, hY + hH + 4], P.gold, 2.4, hdA, true);
   ink(g, 'Ref Handle', hX + hW / 2 + 16, (hdY + hY + hH) * 0.5, 20, lA * hdIn, P.gold, 'left');
 
@@ -411,7 +408,7 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
   const intactA = lA * ramp(f, 1085, 35);
   if (intactA > 0.004) {
     g.dot(182, 772, 6, P.green, intactA);
-    ink(g, 'AFlow Sandboxes & Prefixes Intact · 沙箱与前缀零丢失', 202, 772, 21, intactA, P.green, 'left');
+    ink(g, 'AFlow Sandboxes & Prefixes Intact', 202, 772, 21, intactA, P.green, 'left');
   }
 
   // ── RIGHT SIDE: 5-Node Cluster Grid + Preemptible Standby Hot-Swap (x: 1020..1800) ──
@@ -537,6 +534,5 @@ export function hbmResident7sRecovery(g: Stage, b: Clock) {
 
   // Dual-use standby annotation below (f = 1620..1959)
   const dualA = rA * ramp(f, 1610, 35);
-  ink(g, 'Idle Duty: Low-Priority Rollout + DRAM / SSD Storage', 1410, 714, 21, dualA, P.white);
-  ink(g, '平日低优采样与存储 无重启热替', 1410, 750, 20, dualA, P.gloss);
+  ink(g, 'Idle: Low-Pri Rollout + DRAM / SSD', 1410, 718, 21, dualA, P.white);
 }

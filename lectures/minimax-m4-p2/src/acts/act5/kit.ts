@@ -22,9 +22,7 @@ export const cycle = (frame: number, period: number, offset = 0) => ((frame / pe
 export const spotWin = (f: number, s0: number, s1: number, e0: number, e1: number) =>
   clamp(span(f, s0, s1) * (1 - span(f, e0, e1)));
 
-const HAN = /\p{Script=Han}/u;
-
-/** Crisp 3B1B label: Latin Modern for Latin, Noto Serif SC for Han; Han glyphs rise in. */
+/** Crisp 3B1B label: Latin Modern pure-English typography (True 3B1B v4). */
 export function ink(
   g: Stage,
   s: string,
@@ -44,7 +42,7 @@ export function ink(
     align,
     font: 'math',
     weight,
-    rise: HAN.test(s) ? clamp(4 * a) : 1,
+    rise: 1,
   });
 }
 
